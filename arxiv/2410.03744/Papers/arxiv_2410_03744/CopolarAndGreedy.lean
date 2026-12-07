@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Petr Blaschke, "Coval description of the
-   boundary of a numerical range and the secondary values of a matrix", arXiv:2410.03744 (v1),
+   boundary of a numerical range and the secondary values of a matrix", arXiv:2410.03744 (v3),
    https://arxiv.org/abs/2410.03744. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ import Mathlib.Tactic.FinCases
 
 Formalization of Section 4.1 and Proposition `\label{n2prop}` (Section 1) of
 Petr Blaschke's *Coval description of the boundary of a numerical range and the secondary values of
-a matrix* (`arXiv:2410.03744v1`).
+a matrix* (`arXiv:2410.03744v3`).
 
 ## Main declarations
 
@@ -61,7 +61,7 @@ a matrix* (`arXiv:2410.03744v1`).
 
 ## Source correspondence
 
-- `covalnumrange3rev.tex` §1 & §4.1 (`arXiv:2410.03744v1`): Proposition `\label{n2prop}`
+- `covalnumrange3rev.tex` §1 & §4.1 (`arXiv:2410.03744v3`): Proposition `\label{n2prop}`
   (L155–164, second proof L1106–1128), Proposition `\label{numrangecopolar}` (L1014–1025,
   proof L1036–1078), Remark `\label{copolarineq}` (L1026–1034), Proposition (L1132–1150),
   Lemma `\label{greedyalglemma}` (L1206–1296).

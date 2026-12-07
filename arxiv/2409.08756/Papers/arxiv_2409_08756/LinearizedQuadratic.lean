@@ -26,14 +26,10 @@ import Mathlib.Tactic.Ring
 Formalization of Lemma 3 and Proposition 4 from Appendix A of Bubel et al., "Cubature-based
 uncertainty estimation for nonlinear regression models" (`arXiv:2409.08756v1`):
 
-1. **Linearized least-squares estimator
-   (`lm:least-squares-estimator-linearized-toy-example-multivariate`,
-   `\eqref{eq:estimated-linearized-quadratic-model}`)**:
+1. **Linearized least-squares estimator (Lemma 3, Eq. `(109)`)**:
    `quadModelParamGrad`, `quadLinearizedLsEstimate`,
    `isUniqueLeastSquaresEstimate_quadLinearizedModel`, and `quadLinearizedModel_estimate_eq`.
-2. **Linearized prediction uncertainty
-   (`prop:linearized-prediction-uncertainty-toy-example-multivariate`,
-   `\eqref{eq:linearized-prediction-uncertainty}`)**:
+2. **Linearized prediction uncertainty (Proposition 4, Eq. `(113)`)**:
    `isUnit_informationMatrix_quadModel_det` and `linearized_predictionUncertainty_quadModel`.
 
 ## Main declarations
@@ -49,11 +45,11 @@ uncertainty estimation for nonlinear regression models" (`arXiv:2409.08756v1`):
 ## Formalization Notes
 
 - Lemma 3 uses the corrected linear formula in `quadLinearizedLsEstimate` (without the extraneous
-  exponent `2` printed in `appendix.tex`, `\eqref{eq:ls-estimator-linearized-quadratic-model}`);
+  exponent `2` printed in `appendix.tex`, Eq. `(107)`);
   see `README.md#formalization-notes` and `Papers/arxiv_2409_08756/Errata.lean`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -65,8 +61,8 @@ namespace Papers.arxiv_2409_08756
 /-! ### 1. Linearized Least-Squares Estimator for the Quadratic Model (Lemma 3) -/
 
 /-- Parameter gradient $\nabla_\theta f(x, \bar{\theta}) \in \mathbb{R}^{d_x + 1}$ of
-`quadModel α β` (`\eqref{eq:linearizedmodel}`). -/
-def quadModelParamGrad {dx : ℕ} (α β : Fin dx → ℝ) (x : Fin dx → ℝ)
+`quadModel α β` (Eq. `(16)`). -/
+@[expose] def quadModelParamGrad {dx : ℕ} (α β : Fin dx → ℝ) (x : Fin dx → ℝ)
     (θBar : Fin (dx + 1) → ℝ) : Fin (dx + 1) → ℝ :=
   Fin.cases 1 (fun k ↦ α k * x k + β k * θBar k.succ * x k ^ 2)
 
@@ -89,7 +85,7 @@ $\hat{\theta}_{f_{\bar{\theta}}^{\mathrm{LIN}}}(\tilde{x}, \tilde{y})$ for the l
 quadratic model on an orthogonal corner design
 (`lm:least-squares-estimator-linearized-toy-example-multivariate`, with the linear formula in
 `∑ i, xDesign i k * zRes i`). -/
-def quadLinearizedLsEstimate {n dx : ℕ} (α β : Fin dx → ℝ) (xDesign : Fin n → Fin dx → ℝ)
+@[expose] def quadLinearizedLsEstimate {n dx : ℕ} (α β : Fin dx → ℝ) (xDesign : Fin n → Fin dx → ℝ)
     (θBar : Fin (dx + 1) → ℝ) (y : EuclideanSpace ℝ (Fin n)) : Fin (dx + 1) → ℝ :=
   let zRes : Fin n → ℝ := fun i ↦
     y i - (quadModel α β (xDesign i) θBar -
@@ -347,7 +343,7 @@ theorem isUniqueLeastSquaresEstimate_quadLinearizedModel {n dx : ℕ} (hn : 0 < 
 /-- **Lemma 3 (Part II)**: Explicit formula for the estimated linearized quadratic model
 $f_{\bar{\theta}}^{\mathrm{LIN}}(x,
 \hat{\theta}_{f_{\bar{\theta}}^{\mathrm{LIN}}}(\tilde{x}, \tilde{y}))$
-(`\eqref{eq:estimated-linearized-quadratic-model}`). -/
+(Eq. `(109)`). -/
 theorem quadLinearizedModel_estimate_eq {n dx : ℕ} (hn : 0 < n)
     {α : Fin dx → ℝ} (hα : ∀ k, α k ≠ 0) (β : Fin dx → ℝ)
     (xDesign : Fin n → Fin dx → ℝ) (θBar : Fin (dx + 1) → ℝ)
@@ -504,7 +500,7 @@ $V_{\tilde{x}, \tilde{y}}^{\mathrm{LIN}}(x) =
 \frac{\sigma^2}{n}\left(1 + \sum_{k=1}^{d_x}\left(x_k +
 \frac{\beta_k}{\alpha_k}(x_k^2 - 1)\bar{\theta}_k\right)^2\right)$
 to the prediction uncertainty of `quadModel α β`
-(`\eqref{eq:linearized-prediction-uncertainty}`). -/
+(Eq. `(113)`). -/
 theorem linearized_predictionUncertainty_quadModel {n dx : ℕ} (hn : 0 < n)
     {α : Fin dx → ℝ} (hα : ∀ k, α k ≠ 0) (β : Fin dx → ℝ)
     {xDesign : Fin n → Fin dx → ℝ} (hxD : IsOrthogonalCornerDesign xDesign)

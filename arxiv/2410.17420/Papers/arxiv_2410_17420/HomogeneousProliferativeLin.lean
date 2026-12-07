@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Martina Conte, Romina Travaglini, "A
    kinetic derivation of spatial distributed models for tumor-immune system interactions",
-   arXiv:2410.17420 (v1), https://arxiv.org/abs/2410.17420, DOI:
+   arXiv:2410.17420 (v3), https://arxiv.org/abs/2410.17420, DOI:
    https://doi.org/10.1016/j.chaos.2025.116969. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,7 +26,7 @@ import TauCeti.Analysis.ODE.ScalarLinear
 # Spatially Homogeneous Proliferative Linear-Diffusion System
 
 Formalization of Section 4.2 part 1 (`Homo_3pop_Lin2`) from Conte–Travaglini
-(`arXiv:2410.17420v1`): dimensional rescaling, sign erratum at eq. (686), positive invariance of
+(`arXiv:2410.17420v3`): dimensional rescaling, sign erratum at eq. (686), positive invariance of
 the nonnegative octant via `ODE.mem_nonnegOrthant_of_inward_locallyLipschitz`, disease-free
 equilibria `E₁, E₂` (`E1E2Pos`), coexistence equilibria `E₃, E₄` (`E3E4Pos`) with repaired
 `A`-factor in `Ȳ₃^±`, correspondence with `Homo_2pop_Nonlin`, and Figure 3 parameter witnesses.

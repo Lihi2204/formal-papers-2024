@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Blixt, Alejandro Jiménez Cano, Aneta
    Wojnar, "Foliation-generating observers under Lorentz transformations", arXiv:2408.16513
-   (v1), https://arxiv.org/abs/2408.16513, DOI: https://doi.org/10.3390/sym16101384. Original
+   (v2), https://arxiv.org/abs/2408.16513, DOI: https://doi.org/10.3390/sym16101384. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import TauCeti.Geometry.Manifold.VectorField.LieBracket
 This module formalizes the Nijenhuis-tensor foliation characterization of Section 2.2.3 and the
 flat-spacetime constant, global splitting, trivial-tetrad, and Rindler observer examples of
 Sections 2.2.1, 2.2.3, and 4.1 of Blixt, Jiménez Cano, and Wojnar, *Foliation-generating observers
-under Lorentz transformations* (`arXiv:2408.16513v1`), on open chart domains of `(m + 1)`- and
+under Lorentz transformations* (`arXiv:2408.16513v2`), on open chart domains of `(m + 1)`- and
 `4`-dimensional Minkowski spacetime under standard Lean axioms.
 
 ## Main declarations
@@ -53,7 +53,7 @@ under Lorentz transformations* (`arXiv:2408.16513v1`), on open chart domains of 
 
 ## Source correspondence
 
-* `mainv2.tex` (`arXiv:2408.16513v1`):
+* `mainv2.tex` (`arXiv:2408.16513v2`):
   - Sec. 2.2.3 (line 226): `AlmostProductStructure.nijenhuis`,
     `AlmostProductStructure.nijenhuis_apply_mlieBracket`,
     `ObserverField.nijenhuis_eq_eight_vorticity`,

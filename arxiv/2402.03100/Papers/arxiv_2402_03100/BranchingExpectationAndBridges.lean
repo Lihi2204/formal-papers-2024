@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Viktor Bezborodov, Tyll Krueger, Cornelia
    Pokalyuk, Piotr Szymański, Aurélien Velleret, "Inter-city infections and the role of size
-   heterogeneity in containment strategies", arXiv:2402.03100 (v1),
-   https://arxiv.org/abs/2402.03100v1. Original paper copyright (c) 2025 the author(s), licensed
+   heterogeneity in containment strategies", arXiv:2402.03100 (v4),
+   https://arxiv.org/abs/2402.03100v4. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,7 +24,7 @@ import PaperLib.Statistics.GoodnessOfFit.VarianceAccountedFor
 # Analytical Bridges and Multi-Type Branching Expectations
 
 This module formalizes the remaining analytical bridges and the multi-type branching expectation
-identity (`\eqref{Muk}`) for `arXiv:2402.03100v1` under standard Lean axioms:
+identity (`\eqref{Muk}`) for `arXiv:2402.03100v4` under standard Lean axioms:
 
 1. **Analytical bridges**: exact asymptotic-kernel decomposition and limit of `kernelEdgeProb`
    (§3.2.2), linear burden relations `I_P = p_\vee Q_P` and `I_U = L_\vee \int \pi_U d\beta`
@@ -53,9 +53,9 @@ identity (`\eqref{Muk}`) for `arXiv:2402.03100v1` under standard Lean axioms:
 
 ## Source correspondence
 
-* `arXiv:2402.03100v1`, `JTB_ELS_Main_content.tex`:
+* `arXiv:2402.03100v4`, `JTB_ELS_Main_content.tex`:
   `\label{sec_inf_cities}`, `\label{sec_val_R0}`.
-* `arXiv:2402.03100v1`, `JTB_Supplementary_material.tex`:
+* `arXiv:2402.03100v4`, `JTB_Supplementary_material.tex`:
   `\label{sec_r0_spec}`, `\label{Muk}`.
 
 ## Formalization Notes

@@ -1,5 +1,7 @@
 # Lyapunov Stability of Compact Sets in Locally Compact Metric Spaces
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Reza Hadadi, *"Lyapunov stability of compact sets in locally compact metric spaces"*, `arXiv:2412.07100v1`. All definitions, lemmas, propositions, and theorems in the compiled source are formalized inside `namespace Papers.arxiv_2412_07100` and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero additional axioms or external assumptions.
 
 ## Source & Attribution

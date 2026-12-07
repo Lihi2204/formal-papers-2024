@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: C. Quesne, "Quasi-exactly solvable
-   potentials in Wigner-Dunkl quantum mechanics", arXiv:2401.04586 (v1),
+   potentials in Wigner-Dunkl quantum mechanics", arXiv:2401.04586 (v2),
    https://arxiv.org/abs/2401.04586. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 /-!
 # Planar Dunkl-Coulomb and Quasi-Exactly Solvable Planar Coulomb Eigenstates
 
-Formalizes Section 4 of Quesne (2024), `arXiv:2401.04586v1`
+Formalizes Section 4 of Quesne (2024), `arXiv:2401.04586v2`
 (`main.tex` lines 232–302, Eqs. (20)–(27)) under standard Lean
 axioms:
 1. Polar separation and radial similarity transformation for the planar Dunkl-Coulomb problem.

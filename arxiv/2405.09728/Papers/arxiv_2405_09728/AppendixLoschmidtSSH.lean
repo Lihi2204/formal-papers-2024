@@ -6,8 +6,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: K. Monkman, J. Sirker, "Hidden zero modes
-   and topology of multiband non-Hermitian systems", arXiv:2405.09728 (v4),
-   https://arxiv.org/abs/2405.09728v4, DOI: https://doi.org/10.1103/PhysRevLett.134.056601.
+   and topology of multiband non-Hermitian systems", arXiv:2405.09728 (v3),
+   https://arxiv.org/abs/2405.09728v3, DOI: https://doi.org/10.1103/PhysRevLett.134.056601.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ module
 public import Papers.arxiv_2405_09728.AppendixLoschmidt
 
 /-!
-# SSH Chain Generalized Loschmidt Echo Comparisons (`arXiv:2405.09728v4`, App. B)
+# SSH Chain Generalized Loschmidt Echo Comparisons (`arXiv:2405.09728v3`, App. B)
 
 Formalizes the non-Hermitian Su--Schrieffer--Heeger (SSH) chain generalized Loschmidt echo
 comparisons in Appendix B (`hidden_arxiv_v4.tex`, line 318, `Fig_Loschmidt` lower panel):
@@ -32,7 +32,7 @@ comparisons in Appendix B (`hidden_arxiv_v4.tex`, line 318, `Fig_Loschmidt` lowe
 
 ## Source correspondence
 
-Monkman and Sirker (`arXiv:2405.09728v4`, `hidden_arxiv_v4.tex`):
+Monkman and Sirker (`arXiv:2405.09728v3`, `hidden_arxiv_v4.tex`):
 Appendix B, line 318, and Fig. 5 (`supFig2lower.pdf`). All results rely solely on standard Lean
 axioms.
 -/

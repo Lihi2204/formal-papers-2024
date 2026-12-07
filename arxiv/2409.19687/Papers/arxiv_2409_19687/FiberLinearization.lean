@@ -44,18 +44,18 @@ eigenvalue `1` whenever `c` lies in the standard simplex.
 
 ## Source correspondence
 
-* Section 2, zero-parameter observations and fiber decomposition `\label{ss}` (lines 423–442):
+* Section 2, zero-parameter observations and fiber decomposition Eq. (2.2) (lines 423–442):
   `locusSum`, `fiberSimplex`, `mapsTo_manyLociOp_fiberSimplex`,
   `iUnion_fiberSimplex_eq_stdSimplex`.
-* Section 2, Lemma `\label{lem2}` and equation `\label{chiz}` (lines 444–452):
+* Section 2, Lemma 2 and Eq. (2.3) (lines 444–452):
   `manyLociOp_oddIdx_of_locusSum_eq`, `manyLociOp_evenIdx_of_locusSum_eq`, `fiberLinearMap`,
   `manyLociOp_eq_fiberLinearMap_of_locusSum_eq`, `eqOn_manyLociOp_fiberLinearMap`.
-* Section 2, fiber matrix `\label{b}`, odd-coordinate box `J_c`, and trajectory equations
-  `\label{lmn}`, `\label{lme}` (lines 456–479):
+* Section 2, fiber matrix Eq. (2.4), odd-coordinate box `J_c`, and trajectory equations
+  Eqs. (2.5)–(2.6) (lines 456–479):
   `oddBox`, `interleaveVec`, `interleaveFiberEquiv`, `fiberMatrix`,
   `mapsTo_mulVec_fiberMatrix_oddBox`, `manyLociOp_interleaveVec`,
   `iterate_manyLociOp_interleaveVec`, `oddProj_iterate_manyLociOp_of_locusSum_eq`.
-* Section 2, Lemma `\label{Bi}` (lines 481–486):
+* Section 2, Lemma 3 (lines 481–486):
   `fiberMatrix_mulVec_self`, `hasEigenvalue_one_fiberMatrix`, `one_mem_spectrum_fiberMatrix`.
 
 ## Formalization Notes
@@ -63,7 +63,7 @@ eigenvalue `1` whenever `c` lies in the standard simplex.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2409_19687
 
@@ -87,10 +87,10 @@ locus marginals `Fin m → ℝ`. -/
 def locusSum {m : ℕ} (x : Fin (2 * m) → ℝ) : Fin m → ℝ := fun i ↦ x (oddIdx i) + x (evenIdx i)
 
 theorem locusSum_def {m : ℕ} (x : Fin (2 * m) → ℝ) :
-    locusSum x = fun i ↦ x (oddIdx i) + x (evenIdx i) := rfl
+    locusSum x = fun i ↦ x (oddIdx i) + x (evenIdx i) := by rfl
 
 @[simp, grind =] theorem locusSum_apply {m : ℕ} (x : Fin (2 * m) → ℝ) (i : Fin m) :
-    locusSum x i = x (oddIdx i) + x (evenIdx i) := rfl
+    locusSum x i = x (oddIdx i) + x (evenIdx i) := by rfl
 
 @[fun_prop] theorem continuous_locusSum {m : ℕ} : Continuous (locusSum (m := m)) :=
   continuous_pi fun i ↦ (continuous_apply (oddIdx i)).add (continuous_apply (evenIdx i))
@@ -127,11 +127,13 @@ def fiberSimplex {m : ℕ} (c : Fin m → ℝ) : Set (Fin (2 * m) → ℝ) :=
 
 theorem fiberSimplex_def {m : ℕ} (c : Fin m → ℝ) :
     fiberSimplex c =
-      {x ∈ Set.range (fun s : StdSimplex ℝ (Fin (2 * m)) => ⇑s.weights) | locusSum x = c} := rfl
+      {x ∈ Set.range (fun s : StdSimplex ℝ (Fin (2 * m)) => ⇑s.weights) | locusSum x = c} := by
+  rfl
 
 @[simp, grind =] theorem mem_fiberSimplex_iff {m : ℕ} {c : Fin m → ℝ} {x : Fin (2 * m) → ℝ} :
     x ∈ fiberSimplex c ↔
-      x ∈ Set.range (fun s : StdSimplex ℝ (Fin (2 * m)) => ⇑s.weights) ∧ locusSum x = c := Iff.rfl
+      x ∈ Set.range (fun s : StdSimplex ℝ (Fin (2 * m)) => ⇑s.weights) ∧ locusSum x = c := by
+  rfl
 
 /-- Every fiber `fiberSimplex c` is a subset of the standard simplex on `Fin (2 * m)`. -/
 theorem fiberSimplex_subset_stdSimplex {m : ℕ} (c : Fin m → ℝ) :
@@ -175,10 +177,10 @@ def oddBox {m : ℕ} (c : Fin m → ℝ) : Set (Fin m → ℝ) :=
   {u | (∀ i, 0 ≤ u i ∧ u i ≤ c i) ∧ ∑ j, u j ≤ 1}
 
 theorem oddBox_def {m : ℕ} (c : Fin m → ℝ) :
-    oddBox c = {u | (∀ i, 0 ≤ u i ∧ u i ≤ c i) ∧ ∑ j, u j ≤ 1} := rfl
+    oddBox c = {u | (∀ i, 0 ≤ u i ∧ u i ≤ c i) ∧ ∑ j, u j ≤ 1} := by rfl
 
 @[simp, grind =] theorem mem_oddBox_iff {m : ℕ} {c u : Fin m → ℝ} :
-    u ∈ oddBox c ↔ (∀ i, 0 ≤ u i ∧ u i ≤ c i) ∧ ∑ j, u j ≤ 1 := Iff.rfl
+    u ∈ oddBox c ↔ (∀ i, 0 ≤ u i ∧ u i ≤ c i) ∧ ∑ j, u j ≤ 1 := by rfl
 
 /-- For `c` in the standard simplex, the sum bound `∑ j, u j ≤ 1` in `oddBox c` is automatic from
 `0 ≤ u i ≤ c i`. -/
@@ -206,7 +208,7 @@ def interleaveVec {m : ℕ} (c u : Fin m → ℝ) : Fin (2 * m) → ℝ :=
 
 theorem interleaveVec_def {m : ℕ} (c u : Fin m → ℝ) :
     interleaveVec c u = fun k ↦
-      let i : Fin m := ⟨k.val / 2, by omega⟩; if k.val % 2 = 0 then u i else c i - u i := rfl
+      let i : Fin m := ⟨k.val / 2, by omega⟩; if k.val % 2 = 0 then u i else c i - u i := by rfl
 
 @[simp, grind =]
 theorem interleaveVec_oddIdx {m : ℕ} (c u : Fin m → ℝ) (i : Fin m) :
@@ -261,10 +263,10 @@ theorem oddProj_mem_oddBox_of_mem_fiberSimplex {m : ℕ} {c : Fin m → ℝ} {x 
     (hx : x ∈ fiberSimplex c) : oddProj x ∈ oddBox c := by
   obtain ⟨hxS, hxc⟩ := mem_fiberSimplex_iff.mp hx
   obtain ⟨hx0, hx1⟩ := StdSimplex.mem_range_toFun_comp_weights_iff.mp hxS
-  rw [mem_oddBox_iff]
+  simp only [mem_oddBox_iff, oddProj_apply]
   refine ⟨fun i ↦ ⟨hx0 (oddIdx i), ?_⟩, ?_⟩
   · have hxi : x (oddIdx i) + x (evenIdx i) = c i := congrFun hxc i
-    rw [oddProj_apply]; linarith [hx0 (evenIdx i)]
+    linarith [hx0 (evenIdx i)]
   · calc ∑ j : Fin m, x (oddIdx j) ≤ ∑ j : Fin m, (x (oddIdx j) + x (evenIdx j)) :=
         sum_le_sum fun j _ ↦ le_add_of_nonneg_right (hx0 (evenIdx j))
       _ = 1 := by rw [← sum_fin_two_mul, hx1]
@@ -280,11 +282,11 @@ noncomputable def interleaveFiberEquiv {m : ℕ} {c : Fin m → ℝ}
 
 @[simp] theorem interleaveFiberEquiv_apply {m : ℕ} {c : Fin m → ℝ}
     (hc : c ∈ Set.range fun s : StdSimplex ℝ (Fin m) => ⇑s.weights) (u : oddBox c) :
-    (interleaveFiberEquiv hc u : Fin (2 * m) → ℝ) = interleaveVec c u.1 := rfl
+    (interleaveFiberEquiv hc u : Fin (2 * m) → ℝ) = interleaveVec c u.1 := by rfl
 
 @[simp] theorem interleaveFiberEquiv_symm_apply {m : ℕ} {c : Fin m → ℝ}
     (hc : c ∈ Set.range fun s : StdSimplex ℝ (Fin m) => ⇑s.weights) (x : fiberSimplex c) :
-    ((interleaveFiberEquiv hc).symm x : Fin m → ℝ) = oddProj x.1 := rfl
+    ((interleaveFiberEquiv hc).symm x : Fin m → ℝ) = oddProj x.1 := by rfl
 
 end FiberAndBox
 
@@ -370,7 +372,7 @@ theorem fiberLinearMap_def {m : ℕ} (A : Matrix (Fin m) (Fin m) ℝ) (c : Fin m
           c i * ∑ j ∈ univ.erase i, A i j * x (oddIdx j)
       else
         (1 - ∑ j ∈ univ.erase i, A i j * c j) * x (evenIdx i) +
-          c i * ∑ j ∈ univ.erase i, A i j * x (evenIdx j) := rfl
+          c i * ∑ j ∈ univ.erase i, A i j * x (evenIdx j) := by rfl
 
 @[simp, grind =]
 theorem fiberLinearMap_oddIdx {m : ℕ} (A : Matrix (Fin m) (Fin m) ℝ) (c : Fin m → ℝ)
@@ -413,11 +415,11 @@ def fiberMatrix {m : ℕ} (A : Matrix (Fin m) (Fin m) ℝ) (c : Fin m → ℝ) :
 
 theorem fiberMatrix_def {m : ℕ} (A : Matrix (Fin m) (Fin m) ℝ) (c : Fin m → ℝ) :
     fiberMatrix A c = Matrix.of fun i k ↦
-      if i = k then 1 - ∑ j ∈ univ.erase i, A i j * c j else c i * A i k := rfl
+      if i = k then 1 - ∑ j ∈ univ.erase i, A i j * c j else c i * A i k := by rfl
 
 theorem fiberMatrix_apply {m : ℕ} (A : Matrix (Fin m) (Fin m) ℝ) (c : Fin m → ℝ) (i k : Fin m) :
     fiberMatrix A c i k =
-      if i = k then 1 - ∑ j ∈ univ.erase i, A i j * c j else c i * A i k := rfl
+      if i = k then 1 - ∑ j ∈ univ.erase i, A i j * c j else c i * A i k := by rfl
 
 @[simp]
 theorem fiberMatrix_diag {m : ℕ} (A : Matrix (Fin m) (Fin m) ℝ) (c : Fin m → ℝ) (i : Fin m) :

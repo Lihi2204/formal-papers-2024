@@ -17,7 +17,7 @@ import Mathlib.Tactic
 # Extended Equilibrium Classification and Algebraic Lyapunov Structures
 
 This module formalizes the equilibrium classification and algebraic Lyapunov analysis of
-Section 7.2 (`\label{E7.4}`, Sections 7.2.1 and 7.2.2) of `arXiv:2405.15532v1` under standard Lean
+Section 7.2 (Eq. (17), Sections 7.2.1 and 7.2.2) of `arXiv:2405.15532v1` under standard Lean
 axioms:
 
 1. **Extended non-negative equilibrium classification**:
@@ -54,7 +54,7 @@ axioms:
 ## Source correspondence
 
 - `paper.tex` (`arXiv:2405.15532v1`):
-  Section 7.2 (`\label{E7.4}`, Sections 7.2.1 and 7.2.2) and Table 4 (`\label{Tab4}`).
+  Section 7.2 (Eq. (17), Sections 7.2.1 and 7.2.2) and Table 4.
 -/
 
 public section

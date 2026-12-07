@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gianluca Audone, Francesco Della Santa,
    Emma Perracchione, Sandra Pieraccini, "A Recipe for Learning Variably Scaled Kernels via
-   Discontinuous Neural Networks", arXiv:2407.10651v2, https://arxiv.org/abs/2407.10651v2, DOI:
+   Discontinuous Neural Networks", arXiv:2407.10651v3, https://arxiv.org/abs/2407.10651v3, DOI:
    https://doi.org/10.1016/j.cam.2025.116653. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 This module formalizes discontinuous neural network ($\delta$NN) layers with trainable jump
 parameters alongside the residual $\delta$NN architecture used to learn variably scaled kernel
 (VSK) scaling functions in *A Recipe for Learning Variably Scaled Kernels via Discontinuous
-Neural Networks* (`arXiv:2407.10651v2`).
+Neural Networks* (`arXiv:2407.10651v3`).
 
 ## Main declarations
 
@@ -79,7 +79,7 @@ Neural Networks* (`arXiv:2407.10651v2`).
 
 ## Source correspondence
 
-Corresponds to `arXiv:2407.10651v2` (declarations live in
+Corresponds to `arXiv:2407.10651v3` (declarations live in
 `Papers.arxiv_2407_10651.DiscontinuousNeuralNetwork`):
 - Section 3.2 (Eqs. (8)–(9)): `heavisideStep`,
   `fcLayer`, `FCLayer`, `deltaLayer`, `DiscontinuousLayer`, `deltaLayer_apply_ite`,

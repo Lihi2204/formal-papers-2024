@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jineon Baek, Seewoo Lee, "Formalizing
-   Mason-Stothers Theorem and its Corollaries in Lean 4", arXiv:2408.15180 (v1),
-   https://arxiv.org/abs/2408.15180v1. Original paper copyright (c) 2025 the author(s), licensed
+   Mason-Stothers Theorem and its Corollaries in Lean 4", arXiv:2408.15180 (v2),
+   https://arxiv.org/abs/2408.15180v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ import Mathlib.RingTheory.UniqueFactorizationDomain.Multiplicative
 
 This module formalizes the foundational definitions and lemmas from Sections 1, 3, 4, and 7.2 of
 Jineon Baek and Seewoo Lee, *Formalizing Mason--Stothers Theorem and its Corollaries in Lean 4*
-(`arXiv:2408.15180v1`) directly on the canonical `Polynomial.wronskian`,
+(`arXiv:2408.15180v2`) directly on the canonical `Polynomial.wronskian`,
 `UniqueFactorizationMonoid.primeFactors`, `UniqueFactorizationMonoid.radical`,
 `EuclideanDomain.divRadical`, and `TauCeti.AbcConjecture` carriers:
 

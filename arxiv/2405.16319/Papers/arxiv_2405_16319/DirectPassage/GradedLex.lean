@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Scott McCullough, Georgios Tsikalas, "The
    complete Pick property for pairs of kernels and Shimorin's factorization", arXiv:2405.16319,
-   https://arxiv.org/abs/2405.16319v2, DOI: https://doi.org/10.1112/jlms.70325. Original paper
+   https://arxiv.org/abs/2405.16319v3, DOI: https://doi.org/10.1112/jlms.70325. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ graded-lexicographic well-order and canonical enumeration of `Fin g → ℕ`, th
 realization separating initial graded-lexicographic segments from their tails, and the standard
 orthonormal monomial basis of `ℓ²(ℕ^g)` for Section 5.4 of McCullough
 and Tsikalas, *"The complete Pick property for pairs of kernels and Shimorin's factorization"*
-(`arXiv:2405.16319v2`), proved under standard Lean axioms:
+(`arXiv:2405.16319v3`), proved under standard Lean axioms:
 
 1. **One-dimensional orthogonal projection limits**:
    `tendsto_starProjection_sup_span_singleton_nhdsWithin` and
@@ -62,11 +62,11 @@ and Tsikalas, *"The complete Pick property for pairs of kernels and Shimorin's f
 
 Cites `The_complete_Pick_property_for_pairs_of_kernels_and_`
 `Shimorins_factorization.tex`:
-* `\label{l:Pconverge:1}`: `tendsto_starProjection_sup_span_singleton_nhdsWithin`,
+* Lemma 5.14 (l:Pconverge:1): `tendsto_starProjection_sup_span_singleton_nhdsWithin`,
   `tendsto_starProjection_sup_span_singleton_nhdsWithin_Ioi`.
 * Section 5.4 (lines 1855–1869, 1931): `gradedLexLt`, `gradedLexRank`, `gradedLexEnum`,
   `gradedLexInitial`, `gradedLexTailKernel`, `stdBasisVec`, `diagFeatureVec_zero_eq`.
-* `\eqref{expdiffrev}` (lines 1877–1886): `expWeights`, `weighted_sum_lt_of_gradedLexLt`
+* Eq. (5.101) (expdiffrev) (lines 1877–1886): `expWeights`, `weighted_sum_lt_of_gradedLexLt`
   (using base `B = multiLen c + 2` so the strict inequality holds uniformly even when
   `multiLen c ≤ 1`).
 * Section 5.4 (lines 2001–2003): `isCoinvariant_gradedLexInitial`,

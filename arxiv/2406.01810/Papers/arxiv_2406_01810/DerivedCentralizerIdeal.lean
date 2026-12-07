@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Czesław Bagiński, Kamil Zabielski, "The
    Modular Isomorphism Problem – the alternative perspective on counterexamples",
-   arXiv:2406.01810 (v1), https://arxiv.org/abs/2406.01810, DOI:
+   arXiv:2406.01810 (v2), https://arxiv.org/abs/2406.01810, DOI:
    https://doi.org/10.1016/j.jpaa.2024.107826. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -47,7 +47,7 @@ Brauer–Jennings–Zassenhaus factor orders $|\mathcal{M}_i(N) / \mathcal{M}_{i
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2406.01810v1`), lines 339–363:
+* `main.tex` (`arXiv:2406.01810v2`), lines 339–363:
   * `\label{lem:baginski-caranti}` (lines 341–346): `baginskiCarantiSubspace`,
     `baginskiCarantiSubalgebra`, `baginskiCarantiSubring`, `mem_baginskiCarantiSubspace_iff`,
     `baginski_caranti_ideal_and_factors`.

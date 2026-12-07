@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arian L. von Blanckenburg, Philip K.
    Schwartz, "On gauge transformations in twistless-torsional Newton--Cartan geometry",
-   arXiv:2402.05105 (v1), https://arxiv.org/abs/2402.05105v1, DOI:
+   arXiv:2402.05105 (v3), https://arxiv.org/abs/2402.05105v3, DOI:
    https://doi.org/10.1088/1361-6382/ae1801. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 This module formalizes the Section 3.2 coordinate analysis and counterexamples together with the
 Type I Hamilton--Jacobi gauge-fixing theorem of Section 3.1 and Section 4.1 of von Blanckenburg
 and Schwartz
-(`arXiv:2402.05105v1`), under standard Lean axioms:
+(`arXiv:2402.05105v3`), under standard Lean axioms:
 
 1. **Section 3.2 coordinate Lie derivative, repaired Eq. (3.10), and counterexamples**:
    evaluates `L_λ τ = (λ^a ∂_a f / f) τ` (Eq. 3.7) and `φ̂ ↦ φ̂ - λ^a ∂_a f / f` (Eq. 3.8) on

@@ -25,7 +25,7 @@ import TauCeti.FieldTheory.Finite.EulerCriterion
 # Section 3: Graph Stabilizers of $\varphi_{m,\sigma}$ (`arXiv:2402.14742`)
 
 Formalizes Section 3 (`\label{sec:stabil}`, `main.tex` lines 495–623) of Smaldore, Zanella, and
-Zullo, *"New scattered linearized quadrinomials"* (`arXiv:2402.14742v1`): Proposition 3.1,
+Zullo, *"New scattered linearized quadrinomials"* (`arXiv:2402.14742v5`): Proposition 3.1,
 Theorem 3.2, and Remarks 3.3 and 3.4.
 -/
 

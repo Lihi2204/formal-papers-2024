@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Florian J. Hindenlang, Gabriel G. Plunk,
    Omar Maj, "Computing MHD equilibria of stellarators with a flexible coordinate frame",
-   arXiv:2410.17595 (v1), https://arxiv.org/abs/2410.17595v1. Original paper copyright (c) 2024
+   arXiv:2410.17595 (v3), https://arxiv.org/abs/2410.17595v3. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Conventional Frenet Frame Discontinuities (Flips) and Curvature Radius
 
 Formalizes Section 3.1 and the Frenet curvature-radius remark of Section 2.2 in Hindenlang,
-Plunk, and Maj (`arXiv:2410.17595v1`):
+Plunk, and Maj (`arXiv:2410.17595v3`):
 
 1. **Arc-length and Frenet apparatus bridge** (`arcLength`, `hasDerivAt_arcLength`,
    `frenet_serret_equations_arcLength`, `frenetCurvature_eq_zero_iff_cross3_eq_zero`).

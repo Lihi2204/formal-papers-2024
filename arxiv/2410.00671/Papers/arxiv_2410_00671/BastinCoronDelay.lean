@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Martin Gugat, "New Lyapunov functions for
-   systems with source terms", arXiv:2410.00671, https://arxiv.org/abs/2410.00671. Original
+   systems with source terms", arXiv:2410.00671v1, https://arxiv.org/abs/2410.00671. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -39,11 +39,10 @@ import Mathlib.Topology.Order.IntermediateValue
 /-!
 # Destabilizing Effect of Large Boundary Feedback Delay in the Bastin--Coron System
 
-This module formalizes Section 6 (`\label{delay}`, `\eqref{riemannfeedback0delay}`,
-`\eqref{zentral}`, and Proposition 5 `\label{proposition1delay}`) of Martin Gugat,
-*New Lyapunov functions for systems with source terms* (`arXiv:2410.00671`).
+This module formalizes Section 6 (`main.tex:1144-1553`, Eq. (10), Eq. (15), and Proposition 5)
+of Martin Gugat, *New Lyapunov functions for systems with source terms* (`arXiv:2410.00671v1`).
 
-When the instantaneous boundary feedback `\eqref{riemannfeedback0}` is replaced by the delayed
+When the instantaneous boundary feedback Eq. (3) is replaced by the delayed
 feedback law $\delta_+(t, 0) = k\,\delta_-(t - \tau, 0)$ for $t \ge 2\tau$ (with a compatible
 smooth starting delay phase on $[0, 2\tau]$), Proposition 5 proves that for any $\hat{k} > 0$,
 whenever $\mathcal{M} L \in (\frac{3}{4}\pi, \pi)$ and $\tau > 0$ is sufficiently large, no
@@ -55,8 +54,7 @@ with $\sigma \ge \sigma_0 > 0$.
 
 - `Papers.arxiv_2410_00671.HyperbolicBalance.IsDelayedBastinCoronSol`:
   classical $C^1$ solution predicate for the closed-loop Bastin--Coron system with time delay
-  $\tau > 0$ (`\eqref{bastincoron1}`, `\eqref{bastincoron2}`, `\eqref{riemannfeedback0delay}`,
-  `\eqref{rb15062018a}`).
+  $\tau > 0$ (Eqs. (1)--(2), Eq. (10), Eq. (4)).
 - `Papers.arxiv_2410_00671.HyperbolicBalance.IsExponentiallyStableDelayedBastinCoron`,
   `Papers.arxiv_2410_00671.HyperbolicBalance.isExponentiallyStableDelayedBastinCoron_def`:
   exponential $L^2$ stability predicate for the delayed closed-loop system (bounding the energy
@@ -70,7 +68,7 @@ with $\sigma \ge \sigma_0 > 0$.
   `Papers.arxiv_2410_00671.HyperbolicBalance.delayEigenmodeG`,
   `Papers.arxiv_2410_00671.HyperbolicBalance.delayCharFun`:
   spatial eigenmode profiles $f(x), g(x)$ and characteristic function $H(\sigma, k, \tau)$
-  (`\eqref{zentral}`).
+  (Eq. (15)).
 - `Papers.arxiv_2410_00671.HyperbolicBalance.isDelayedBastinCoronSol_of_delayCharFun_eq_zero`:
   verification that every root $\sigma \in (0, \mathcal{M})$ of $H(\sigma, k, \tau) = 0$ with
   $\cos(\sqrt{\mathcal{M}^2 - \sigma^2}\,L) \ne 0$ and $k e^{-\sigma \tau} + 1 \ne 0$ generates a
@@ -91,30 +89,35 @@ with $\sigma \ge \sigma_0 > 0$.
 
 ## Source correspondence
 
-- `main.tex`, Section 6:
-  - Delayed boundary condition `\eqref{riemannfeedback0delay}` and compatible starting phase:
+- `main.tex`, Section 6 (`main.tex:1144-1553`):
+  - Delayed boundary condition Eq. (10) (`main.tex:1189`) and compatible starting phase:
     `Papers.arxiv_2410_00671.HyperbolicBalance.IsDelayedBastinCoronSol`,
     `Papers.arxiv_2410_00671.HyperbolicBalance.IsExponentiallyStableDelayedBastinCoron`,
     `Papers.arxiv_2410_00671.HyperbolicBalance.compatibleStartingDelay`.
-  - Separation ansatz and characteristic equation `\eqref{zentral}`:
+  - Separation ansatz and characteristic equation Eq. (15) (`main.tex:1400`):
     `Papers.arxiv_2410_00671.HyperbolicBalance.delayEigenmodeF`,
     `Papers.arxiv_2410_00671.HyperbolicBalance.delayEigenmodeG`,
     `Papers.arxiv_2410_00671.HyperbolicBalance.delayCharFun`,
     `Papers.arxiv_2410_00671.HyperbolicBalance.isDelayedBastinCoronSol_of_delayCharFun_eq_zero`.
-  - Proposition 5 (`\label{proposition1delay}`, `\eqref{assumption09082023}`):
+  - Proposition 5 (`main.tex:1213-1230`), Eq. (11):
     `Papers.arxiv_2410_00671.HyperbolicBalance.bastinCoron_delay_destabilization`,
     `Papers.arxiv_2410_00671.HyperbolicBalance.bastinCoron_delay_not_exponentiallyStable`,
     `HyperbolicBalance.bastinCoron_delay_exponentiallyStable_of_zero_source`.
 
 ## Formalization notes
 
-In `main.tex` (line 1536, proof of Proposition 5), the inequality
-$e^{\sigma_0 \tau} < \hat{k}$ for sufficiently large $\tau > 0$ has a minor direction typo and
-should read $e^{\sigma_0 \tau} > \hat{k}$ (equivalently $\hat{k} e^{-\sigma_0 \tau} < 1$, ensuring
-the denominator $k e^{-\sigma \tau} + 1 > 0$ for $|k| < \hat{k}$ and $\sigma \ge \sigma_0$).
+- In `main.tex` (line 1536, proof of Proposition 5), the inequality
+  $e^{\sigma_0 \tau} < \hat{k}$ for sufficiently large $\tau > 0$ has a minor direction typo and
+  should read $e^{\sigma_0 \tau} > \hat{k}$ (equivalently $\hat{k} e^{-\sigma_0 \tau} < 1$,
+  ensuring the denominator $k e^{-\sigma \tau} + 1 > 0$ for $|k| < \hat{k}$ and
+  $\sigma \ge \sigma_0$).
+- `IsDelayedBastinCoronSol` enforces Eq. (10) ($\delta_+(t, 0) = k\,\delta_-(t - \tau, 0)$) for
+  $t \ge 2\tau$, matching Proposition 5's equation list (1), (2), (10), (4) (`main.tex:1226-1228`)
+  and separation ansatz on $t \ge 2\tau$, while the smooth cubic starting-phase delay $\zeta(t)$
+  on $[0, 2\tau]$ (`main.tex:1199-1209`) is verified separately in `compatibleStartingDelay_props`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2410_00671.HyperbolicBalance
 
@@ -124,12 +127,12 @@ open scoped Topology
 /-! ### 1. Delayed Bastin--Coron System and Compatible Starting Phase -/
 
 /-- Classical $C^1$ solution predicate on $[0, \infty) \times [0, L]$ for the delayed Bastin--Coron
-system (`\eqref{bastincoron1}`, `\eqref{bastincoron2}`, `\eqref{riemannfeedback0delay}`,
-`\eqref{rb15062018a}`):
+system (Eqs. (1)--(2), Eq. (10), Eq. (4)):
 - $(\delta_+)_t + (\delta_+)_x + \mathcal{M}\delta_- = 0$ and
   $(\delta_-)_t - (\delta_-)_x + \mathcal{M}\delta_+ = 0$ on $[0, \infty) \times [0, L]$,
 - $\delta_+(t, 0) = k\,\delta_-(t - \tau, 0)$ for all $t \ge 2\tau$,
 - $\delta_-(t, L) = \delta_+(t, L)$ for all $t \ge 0$. -/
+@[expose]
 def IsDelayedBastinCoronSol (L M k τ : ℝ) (δPos δNeg : ℝ → ℝ → ℝ) : Prop :=
   (0 < L ∧ 0 < τ) ∧
     ContDiffOn ℝ 1 (Function.uncurry δPos) (Ici 0 ×ˢ Icc 0 L) ∧
@@ -165,7 +168,7 @@ theorem isExponentiallyStableDelayedBastinCoron_def (L M k τ : ℝ) :
               C * Real.exp (-γ * (t - 2 * τ)) *
                 (((1 / 2) * ∫ x in (0 : ℝ)..L, ((δPos (2 * τ) x) ^ 2 + (δNeg (2 * τ) x) ^ 2)) +
                   (1 / 2) * ∫ s in τ..(2 * τ), (δNeg s 0) ^ 2) :=
-  rfl
+  by rw [IsExponentiallyStableDelayedBastinCoron]
 
 /-- Smooth cubic starting-phase delay function $\zeta(t) = \frac{t^2}{4\tau}(3 - t/\tau)$ on
 $[0, 2\tau]$ used in Section 6 to glue $t = 0$ to the delayed feedback
@@ -223,7 +226,7 @@ theorem compatibleStartingDelay_props {τ : ℝ} (hτ : 0 < τ) :
         div_nonneg hnonneg (by positivity)
       linarith
 
-/-! ### 2. Separation-of-Variables Eigenmodes and Characteristic Equation (`\eqref{zentral}`) -/
+/-! ### 2. Separation-of-Variables Eigenmodes and Characteristic Equation (Eq. (15)) -/
 
 /-- Forward spatial eigenmode profile
 $$f(x) = (\mathcal{M} + k e^{-\sigma \tau}\sigma)\sin(\omega x)
@@ -241,7 +244,7 @@ noncomputable def delayEigenmodeG (M k τ σ x : ℝ) : ℝ :=
   -(σ + k * Real.exp (-σ * τ) * M) * Real.sin (ω * x) -
     ω * Real.cos (ω * x)
 
-/-- Characteristic function `\eqref{zentral}` for the delayed Bastin--Coron system:
+/-- Characteristic function Eq. (15) (`main.tex:1400`) for the delayed Bastin--Coron system:
 $$H(\sigma, k, \tau) = (\sigma + \mathcal{M})\frac{\tan(\sqrt{\mathcal{M}^2 - \sigma^2}\,L)}
   {\sqrt{\mathcal{M}^2 - \sigma^2}} - \frac{k e^{-\sigma \tau} - 1}{k e^{-\sigma \tau} + 1}.$$ -/
 noncomputable def delayCharFun (L M k τ σ : ℝ) : ℝ :=
@@ -260,7 +263,7 @@ theorem delayEigenmode_zero (M k τ σ : ℝ) :
 
 /-- At $x = L$, when $\omega = \sqrt{\mathcal{M}^2 - \sigma^2} \ne 0$,
 $\cos(\omega L) \ne 0$, and $k e^{-\sigma \tau} + 1 \ne 0$, the right-boundary condition
-$f(L) = g(L)$ holds if and only if $H(\sigma, k, \tau) = 0$ (`\eqref{zentral}`). -/
+$f(L) = g(L)$ holds if and only if $H(\sigma, k, \tau) = 0$ (Eq. (15)). -/
 theorem delayEigenmode_eq_at_L_iff {L M k τ σ : ℝ}
     (hω : Real.sqrt (M ^ 2 - σ ^ 2) ≠ 0)
     (hcos : Real.cos (Real.sqrt (M ^ 2 - σ ^ 2) * L) ≠ 0)
@@ -614,14 +617,13 @@ private lemma continuousOn_delayCharFun {L M k τ σ₀ σ₂ : ℝ}
   exact ((continuousAt_id.add continuousAt_const).mul (htan_cont.div hω_cont hω_ne)).sub
     hrat_cont |>.continuousWithinAt
 
-/-- **Proposition 5**: let $\hat{k} > 0$ and suppose
-$\mathcal{M} L \in (\frac{3}{4}\pi, \pi)$ (`\eqref{assumption09082023}`, with $\mathcal{M} > 0$,
+/-- **Proposition 5 (`main.tex:1213-1230`)**: let $\hat{k} > 0$ and suppose
+$\mathcal{M} L \in (\frac{3}{4}\pi, \pi)$ (Eq. (11), with $\mathcal{M} > 0$,
 $L > 0$). Then there exist $\sigma_0 > 0$ and $\tau_0 > 0$ such that for every time delay
 $\tau \ge \tau_0$ and every feedback gain $k \in (-\hat{k}, \hat{k})$, there exists
 $\sigma \ge \sigma_0$ producing a non-zero $C^\infty$ eigenmode solution $(\delta_+, \delta_-)$
-of the delayed Bastin--Coron system (`\eqref{bastincoron1}`, `\eqref{bastincoron2}`,
-`\eqref{riemannfeedback0delay}`, `\eqref{rb15062018a}`) whose $L^2(0, L)^2$ energy grows
-exponentially with rate $2\sigma > 0$. -/
+of the delayed Bastin--Coron system (Eqs. (1)--(2), Eq. (10), Eq. (4)) whose $L^2(0, L)^2$
+energy grows exponentially with rate $2\sigma > 0$. -/
 theorem bastinCoron_delay_destabilization
     {L M kHat : ℝ} (hL : 0 < L) (hM : 0 < M) (hkHat : 0 < kHat)
     (hML_lo : (3 / 4) * Real.pi < M * L) (hML_hi : M * L < Real.pi) :
@@ -817,8 +819,8 @@ theorem bastinCoron_delay_destabilization
       (hcos_ne σ hσ_mem) hden_σ hσ_root
   exact ⟨σ, _, _, hσ_mem.1, hsol, hg0, E₀, hE₀_pos, hE_growth⟩
 
-/-- **Proposition 5 (`\label{proposition1delay}`, non-stabilizability form)**: for any
-$\hat{k} > 0$ and $\mathcal{M} L \in (\frac{3}{4}\pi, \pi)$ (`\eqref{assumption09082023}`),
+/-- **Proposition 5 (`main.tex:1213-1230`, non-stabilizability form)**: for any
+$\hat{k} > 0$ and $\mathcal{M} L \in (\frac{3}{4}\pi, \pi)$ (Eq. (11)),
 there exists $\tau_0 > 0$ such that for all time delays $\tau \ge \tau_0$ and all feedback gains
 $k \in (-\hat{k}, \hat{k})$, the delayed Bastin--Coron closed-loop system is not exponentially
 $L^2$-stable. -/

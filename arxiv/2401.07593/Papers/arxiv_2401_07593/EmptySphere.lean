@@ -96,7 +96,7 @@ and Section 3.1 of Netzer Moriya, *The Largest Empty Sphere Problem in 3D Hollow
     `not_isMaxOn_auxPhi_of_radius_pos`, `not_bddAbove_auxPhi_of_unconstrained_radius`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2401_07593
 
@@ -119,10 +119,10 @@ noncomputable def clearanceRadius (P : Finset X) (hP : P.Nonempty) (c : X) : ℝ
 /-- Definitional equality for `clearanceRadius`. -/
 lemma clearanceRadius_def (P : Finset X) (hP : P.Nonempty) (c : X) :
     clearanceRadius P hP c = P.inf' hP (fun p ↦ dist c p) :=
-  rfl
+  by rfl
 
 /-- Lower-bound characterization of `clearanceRadius`. -/
-@[simp, grind =]
+@[grind =]
 lemma le_clearanceRadius_iff {P : Finset X} (hP : P.Nonempty) {c : X} {r : ℝ} :
     r ≤ clearanceRadius P hP c ↔ ∀ p ∈ P, r ≤ dist c p :=
   Finset.le_inf'_iff hP (fun p ↦ dist c p)
@@ -250,7 +250,7 @@ noncomputable def auxPhi (P : Finset X) (hP : P.Nonempty) (c : X) (r : ℝ) : �
 /-- Definitional equality for `auxPhi`. -/
 lemma auxPhi_def (P : Finset X) (hP : P.Nonempty) (c : X) (r : ℝ) :
     auxPhi P hP c r = clearanceRadius P hP c - r :=
-  rfl
+  by rfl
 
 /-- At radius `0`, `auxPhi P hP c 0` equals `clearanceRadius P hP c`. -/
 @[simp, grind =]
@@ -259,7 +259,7 @@ lemma auxPhi_zero (P : Finset X) (hP : P.Nonempty) (c : X) :
   sub_zero _
 
 /-- Nonnegativity of `auxPhi P hP c r` expressed as a universal distance lower bound. -/
-@[simp, grind =]
+@[grind =]
 lemma auxPhi_nonneg_iff {P : Finset X} (hP : P.Nonempty) {c : X} {r : ℝ} :
     0 ≤ auxPhi P hP c r ↔ ∀ p ∈ P, r ≤ dist c p := by
   rw [auxPhi_def, sub_nonneg, le_clearanceRadius_iff hP]
@@ -322,10 +322,10 @@ def IsFeasibleEmptySphere (P : Finset X) (Ω : Set X) (s : EuclideanGeometry.Sph
 lemma isFeasibleEmptySphere_def (P : Finset X) (Ω : Set X) (s : EuclideanGeometry.Sphere X) :
     IsFeasibleEmptySphere P Ω s =
       (s.center ∈ Ω ∧ 0 ≤ s.radius ∧ EuclideanGeometry.IsEmptyCircle P s.center s.radius) :=
-  rfl
+  by rfl
 
 /-- Unfolding equivalence for `IsFeasibleEmptySphere`. -/
-@[simp, grind =]
+@[grind =]
 lemma isFeasibleEmptySphere_iff {P : Finset X} {Ω : Set X} {s : EuclideanGeometry.Sphere X} :
     IsFeasibleEmptySphere P Ω s ↔
       s.center ∈ Ω ∧ 0 ≤ s.radius ∧ EuclideanGeometry.IsEmptyCircle P s.center s.radius :=
@@ -349,10 +349,10 @@ lemma isLargestEmptySphere_def (P : Finset X) (Ω : Set X) (s : EuclideanGeometr
     IsLargestEmptySphere P Ω s =
       (IsFeasibleEmptySphere P Ω s ∧
         ∀ s' : EuclideanGeometry.Sphere X, IsFeasibleEmptySphere P Ω s' → s'.radius ≤ s.radius) :=
-  rfl
+  by rfl
 
 /-- Unfolding equivalence for `IsLargestEmptySphere`. -/
-@[simp, grind =]
+@[grind =]
 lemma isLargestEmptySphere_iff {P : Finset X} {Ω : Set X} {s : EuclideanGeometry.Sphere X} :
     IsLargestEmptySphere P Ω s ↔
       IsFeasibleEmptySphere P Ω s ∧

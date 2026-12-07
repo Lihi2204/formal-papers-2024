@@ -48,9 +48,9 @@ closed form (Theorem 2 / Appendix A) and expected target count (Definition 3), s
 ## Source correspondence
 
 - `main.tex` (`arXiv:2412.00441v1`):
-  - Section 2.1 (`\subsubsection{\ac{BLCP}}`): `blpDomain`, `blpLineMeasure`,
+  - Section 2.1 (BLCP, `main.tex:261-266`): `blpDomain`, `blpLineMeasure`,
     `isProbabilityMeasure_blpLineMeasure`, `IsBinomialLineProcess`.
-  - Section 3.2, Lemma 2 (`\label{le:radial_d}`, `\label{eq:lemm_3}`): `diskChordLength`,
+  - Section 3.2, Lemma 2 (`le:radial_d`, `eq:lemm_3`): `diskChordLength`,
     `volume_param_needleOrientedLine_inter_closedBall`,
     `hausdorffMeasure_needleOrientedLine_inter_closedBall`, `blpExpectedDiskLength`,
     `blp_expected_disk_length`, `blpRadialLineDensity`, `blp_radial_line_density_eq_deriv`,

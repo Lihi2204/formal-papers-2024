@@ -17,11 +17,12 @@ module
 
 public import PaperLib.Analysis.PDE.NormalizedPLaplace.RegularityPillars
 public import PaperLib.Analysis.PDE.NormalizedPLaplace.Viscosity
-public import Papers.arxiv_2403_03784.Defs
 
-import PaperLib.Analysis.Viscosity.Semijet
 import Mathlib.Analysis.Calculus.MeanValue
+import PaperLib.Analysis.Viscosity.Semijet
+import Papers.arxiv_2403_03784.Defs
 import TauCeti.Analysis.Calculus.FDeriv.Norm
+import TauCeti.Analysis.Calculus.Gradient
 
 /-!
 # Maximum Principle and Boundary Barriers for Regularized Normalized $p(\cdot)$-Laplace Equations
@@ -40,7 +41,7 @@ regularized Dirichlet problem on concentric balls $B(z, R) \Subset U$:
 
 ## Source correspondence
 
-* Section 4 (`\label{neq4-1}`, `main.tex` L1601–1604) of `arXiv:2403.03784v1`.
+* Section 4 (eq. (4.3), `main.tex` L1601–1604) of `arXiv:2403.03784v1`.
 
 ## Formalization notes
 
@@ -66,12 +67,12 @@ private lemma gradient_eq_zero_and_hessianOperator_nonpos_of_isLocalMax {n : ℕ
     exact hmax
   have hjet := mem_upperSemijet_of_touchesFromAboveOn contDiffAt_const htouch
   have heq := eq_gradient_and_le_hessianOperator_of_mem_upperSemijet isOpen_univ hw hjet
-  have h0_grad : ∇ (fun _ : EuclideanSpace ℝ (Fin n) ↦ w x₀) x₀ = 0 := by
-    simp [gradient]
+  have h0_grad : ∇ (fun _ : EuclideanSpace ℝ (Fin n) ↦ w x₀) x₀ = 0 :=
+    gradient_fun_const x₀ (w x₀)
   have h0_hess : TauCeti.hessianOperator (fun _ : EuclideanSpace ℝ (Fin n) ↦ w x₀) x₀ = 0 := by
     rw [← TauCeti.fderiv_gradient]
-    have hfun : ∇ (fun _ : EuclideanSpace ℝ (Fin n) ↦ w x₀) = 0 := by
-      ext y; simp [gradient]
+    have hfun : ∇ (fun _ : EuclideanSpace ℝ (Fin n) ↦ w x₀) = 0 :=
+      funext fun y ↦ gradient_fun_const y (w x₀)
     rw [hfun]; simp
   rw [h0_grad] at heq
   refine ⟨heq.1.symm, fun v ↦ ?_⟩
@@ -216,9 +217,9 @@ theorem abs_le_of_isClassicalRegNormalizedPLaplaceSolution {n : ℕ}
   have hv_neg_sol : IsClassicalRegNormalizedPLaplaceSolution (ball z R) p (-g) ε (-v) := by
     rw [isClassicalRegNormalizedPLaplaceSolution_iff]
     refine ⟨(isClassicalRegNormalizedPLaplaceSolution_iff.mp hv_sol).1.neg, fun y hy ↦ ?_⟩
-    have hgrad_neg : ∇ (-v) y = -∇ v y := by simp [gradient, fderiv_neg]
+    have hgrad_neg : ∇ (-v) y = -∇ v y := TauCeti.gradient_neg
     have hhess_neg : TauCeti.hessianOperator (-v) y = -TauCeti.hessianOperator v y := by
-      have hfun : ∇ (-v) = -∇ v := funext fun t ↦ by simp [gradient, fderiv_neg]
+      have hfun : ∇ (-v) = -∇ v := funext fun _ ↦ TauCeti.gradient_neg
       rw [← TauCeti.fderiv_gradient, ← TauCeti.fderiv_gradient, hfun, fderiv_neg]
     rw [hgrad_neg, hhess_neg, regNormalizedPLaplaceOp_neg]
     have heq := (isClassicalRegNormalizedPLaplaceSolution_iff.mp hv_sol).2 y hy
@@ -414,12 +415,15 @@ private lemma boundary_barrier_estimate {n : ℕ} (hn : 2 ≤ n)
             filter_upwards [isOpen_ball.mem_nhds hx₀_ball] with t ht
             have hvt : DifferentiableAt ℝ v t :=
               (hv_cd.differentiableOn (by norm_num) t ht).differentiableAt (isOpen_ball.mem_nhds ht)
-            have hf : HasFDerivAt d
-                (s • fderiv ℝ v t - fderiv ℝ W t) t :=
-              ((hvt.hasFDerivAt.sub_const (u y₀)).const_mul s).sub
-                (hW_cd.differentiable (by norm_num) t).hasFDerivAt
-            rw [gradient, hf.fderiv]
-            simp [gradient]
+            have hwt : DifferentiableAt ℝ W t := hW_cd.differentiable (by norm_num) t
+            have h1 : ∇ d t = ∇ (fun x ↦ s * (v x - u y₀)) t - ∇ W t :=
+              TauCeti.gradient_sub ((hvt.sub_const (u y₀)).const_mul s) hwt
+            have h2 : ∇ (fun x ↦ s * (v x - u y₀)) t = s • ∇ (fun x ↦ v x - u y₀) t := by
+              simpa [Pi.smul_def] using
+                TauCeti.gradient_const_smul (f := fun x ↦ v x - u y₀) (x := t) s
+            have h3 : ∇ (fun x ↦ v x - u y₀) t = ∇ v t := by
+              simp [sub_eq_add_neg]
+            rw [h1, h2, h3]
           have hfd_eq : fderiv ℝ (∇ d) x₀ =
               fderiv ℝ (fun t ↦ s • ∇ v t - ∇ W t) x₀ := hgrad_ev.fderiv_eq
           have hvd : DifferentiableAt ℝ (∇ v) x₀ :=
@@ -653,8 +657,8 @@ theorem equicontinuousOn_closedBall_of_regNormalizedPLaplace {n : ℕ} (hn : 2 �
           (ball_subset_ball hr_in_lt.le hy)).differentiableAt
           (isOpen_ball.mem_nhds (ball_subset_ball hr_in_lt.le hy)))
         (fun y hy ↦ ?_) hx0_ball hx_ball
-      have hnorm : ‖fderiv ℝ (v_k k) y‖ = ‖∇ (v_k k) y‖ := by
-        rw [gradient, LinearIsometryEquiv.norm_map]
+      have hnorm : ‖fderiv ℝ (v_k k) y‖ = ‖∇ (v_k k) y‖ :=
+        (TauCeti.norm_gradient_eq_norm_fderiv (v_k k) y).symm
       rw [hnorm]
       exact hgrad_k y hy
     have hdist_le : C_grad * dist x.1 x₀.1 < η := by

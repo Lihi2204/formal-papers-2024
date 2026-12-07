@@ -1,8 +1,10 @@
 # Existence of Solutions to Systems of General Quadratic Functional Equations in $\mathbb{C}^n$
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of
 Molla Basir Ahamed and Sanju Mandal, *Existence of Solutions to Systems of General Quadratic
-Functional Equations in $\mathbb{C}^n$* (`arXiv:2404.11102`, 2025-11-10; compiled LaTeX source
+Functional Equations in $\mathbb{C}^n$* (`arXiv:2404.11102v2`, 2025-11-10; compiled LaTeX source
 `Aha-Man-NTP2-07-11-2025.tex`).
 
 ## Scope

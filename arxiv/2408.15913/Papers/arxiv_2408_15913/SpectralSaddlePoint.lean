@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Ondrej Maxian, Aleksandar Donev, "A
    simulation platform for slender, semiflexible, and inextensible fibers with Brownian
    hydrodynamics and steric repulsion", arXiv:2408.15913 (v2; initial submission v1),
-   https://arxiv.org/abs/2408.15913v2.
+   https://arxiv.org/abs/2408.15913v3.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -61,7 +61,7 @@ system, and single-resistance-solve Brownian fluctuation formulation under stand
 
 ## Source correspondence
 
-Corresponds to `NonLocalHydroTemporal.tex` (`arXiv:2408.15913v2`):
+Corresponds to `NonLocalHydroTemporal.tex` (`arXiv:2408.15913v3`):
 - Section 2.2 (`\label{sec:SpatDisc}`, lines 288--359) and Section 3.2 (line 451):
   `chebyshevType1Node`, `upsampleMatrix1D`, `upsampleMatrix3D`, `l2Weights1D`, `l2Weights3D`,
   `l2Weights1D_dotProduct_eval_eq_integral`, `l2Weights1D_eq_of_quadrature_exact`,

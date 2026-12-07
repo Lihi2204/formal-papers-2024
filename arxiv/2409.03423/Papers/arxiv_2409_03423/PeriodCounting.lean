@@ -19,7 +19,7 @@ public import Papers.arxiv_2409_03423.ZakTransform
 
 Formalization of Lemma 13 and the first part of Proposition 1 from Sections 2 and 4 of Najib
 Khachiaa, *"Discrete Zak Transform and Multi-window Gabor Systems on Discrete Periodic Sets"*
-(`arXiv:2409.03423v1`):
+(`arXiv:2409.03423v3`):
 
 - **Lemma 13** (`\label{lem4.1}`, `card_periodSection_eq_sum_card_indexSetK`,
   `card_periodSection_le_of_card_indexSetK_le`, `card_periodSection_eq_iff_card_indexSetK_eq`):

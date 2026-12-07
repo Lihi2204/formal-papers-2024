@@ -29,7 +29,7 @@ import TauCeti.RingTheory.MvPolynomial.Symmetric.Schur.Basic
 # Theorem 1.5, Box-Choice Corollaries, Algorithm 1, and `GL_m(ℂ)` Hom-Multiplicity
 
 This module completes the formalization, under standard Lean axioms, of Section 1
-(`\label{thm:main}`, box-choice remarks, Algorithm 1 `\label{a:alg1}`, and
+(Theorem 1.5, box-choice remarks, Algorithm 1, and
 `\mathrm{GL}_m(\mathbb{C})` representation multiplicities) of Calvert–Grizelj–Krutov–Pandžić
 (`arXiv:2411.11663v1`):
 
@@ -89,13 +89,13 @@ This module completes the formalization, under standard Lean axioms, of Section 
 - `main.tex` (`arXiv:2411.11663v1`):
   - Section 1, lines 563–566 (`\dim\Hom_{GL_m(\mathbb{C})}(V_\nu, V_\lambda \otimes V_\mu) =
     c^\nu_{\lambda\mu}`): `finrank_intertwiningMap_weylRepOfShape_tprod`.
-  - Section 1, Theorem 1.5 (`\label{thm:main}`, lines 608–620):
+  - Section 1, Theorem 1.5 (lines 608–620):
     `theorem_main_hadamard_exteriorInvariants`, `theorem_main_hadamard_exteriorDualInvariants`,
     `theorem_main_boxSchurSubspace_hadamard`, `theorem_main_schubertRing_hadamard`,
     `theorem_main_matrix_equation`, `thmMain_box_dimension_erratum`.
   - Section 1, box-choice corollaries (lines 628–631): `fitsInBox_of_card_le`,
     `lrCoeff_recovered_at_double_degree_box`, `lrCoeff_recovered_in_containing_box`.
-  - Section 1, Algorithm 1 (`\label{a:alg1}`, lines 635–665): `algorithm1Repaired`,
+  - Section 1, Algorithm 1 (lines 635–665): `algorithm1Repaired`,
     `algorithm1Repaired_eq_lrCoeff`, `alg1SourceRhoList`,
     `alg1_source_rho_length_and_noninjective`, `alg1_untransposed_mulVec_counterexample_ex31`.
 
@@ -689,7 +689,7 @@ end DegreeProjAndSchubert
 
 section TheoremMain
 
-/-- **Theorem 1.5 (`\label{thm:main}`, Part 1 — Exterior algebra `(⋀ 𝔭)^𝔨`)**:
+/-- **Theorem 1.5 (Part 1 — Exterior algebra `(⋀ 𝔭)^𝔨`)**:
 `gr α(s_λ) ∧ gr α(s_μ)` equals the top homogeneous exterior component
 `(equivExterior (α(s_λ) •_H α(s_μ)))_{[2|λ| + 2|μ|]}` expressed in the orthogonal projection
 basis `{cliffordSpinProj hk σ}`. -/
@@ -705,7 +705,7 @@ theorem theorem_main_hadamard_exteriorInvariants {n k : ℕ} (hk : k ≤ n)
         extComp_equivExterior_mem_invariants _ _⟩ := by
   rw [grAlphaSchur_wedge_eq_cliffordMul_extComp hk lam mu, ← alphaSchur_mul_eq_sum_hadamard]
 
-/-- **Theorem 1.5 (`\label{thm:main}`, Part 1 — Cohomology model `(⋀ 𝔭^*)^𝔨`)**:
+/-- **Theorem 1.5 (Part 1 — Cohomology model `(⋀ 𝔭^*)^𝔨`)**:
 the same Hadamard multiplication formula inside the Cartan–Borel cohomology model `(⋀ 𝔭^*)^𝔨` of
 `Gr(k, ℂ^n)`. -/
 theorem theorem_main_hadamard_exteriorDualInvariants {n k : ℕ} (hk : k ≤ n)
@@ -722,7 +722,7 @@ theorem theorem_main_hadamard_exteriorDualInvariants {n k : ℕ} (hk : k ≤ n)
           extComp_equivExterior_mem_invariants _ _⟩ := by
   rw [← map_mul, theorem_main_hadamard_exteriorInvariants]
 
-/-- **Theorem 1.5 (`\label{thm:main}`, Part 2 — Linear isomorphism on `boxSchurSubspace`)**:
+/-- **Theorem 1.5 (Part 2 — Linear isomorphism on `boxSchurSubspace`)**:
 transporting `α(s_λ) * α(s_μ)` back along `(alphaBoxEquiv hk).symm : Cl(𝔭)^𝔨 →ₗ[ℂ] 𝒫_{k × (n-k)}`
 and projecting via `P_{[|λ| + |μ|]}` expands directly in `boxSchurBasis` with Littlewood–Richardson
 coefficients `c_{λ, μ}^ν`. -/
@@ -769,7 +769,7 @@ theorem theorem_main_boxSchurSubspace_hadamard {n k : ℕ} (hk : k ≤ n)
   refine Finset.sum_congr rfl fun ν _ ↦ ?_
   rw [hadamard_degProj_eq_lrCoeff ℂ k (n - k) (weylVector_injective ℂ (k + (n - k))) lam mu ν]
 
-/-- **Theorem 1.5 (`\label{thm:main}`, Part 2 — Cohomology ring `H^*(Gr(k, ℂ^n))`)**:
+/-- **Theorem 1.5 (Part 2 — Cohomology ring `H^*(Gr(k, ℂ^n))`)**:
 passing `theorem_main_boxSchurSubspace_hadamard` to `SchubertRing ℂ k (n - k)` yields
 `σ_λ * σ_μ`. -/
 theorem theorem_main_schubertRing_hadamard {n k : ℕ} (hk : k ≤ n)
@@ -804,7 +804,7 @@ theorem theorem_main_schubertRing_hadamard {n k : ℕ} (hk : k ≤ n)
   rw [LinearMap.map_smul, LinearMap.map_smul]
   exact congrArg ((Nat.card (TauCeti.LRTableau lam.1 ν.1 mu.1) : ℂ) • ·) h1
 
-/-- **Theorem 1.5 (`\label{thm:main}`, Part 2 — Matrix-Hadamard form on `boxSchurSubspace`)**:
+/-- **Theorem 1.5 (Part 2 — Matrix-Hadamard form on `boxSchurSubspace`)**:
 explicit matrix formulation `P_{[|λ| + |μ|]} M⁻¹ (M e_λ •_H M e_μ)` over any field `K` of
 characteristic zero and any injective weight `ρ`. -/
 theorem theorem_main_matrix_equation (K : Type*) [Field K] [CharZero K] (k m : ℕ)

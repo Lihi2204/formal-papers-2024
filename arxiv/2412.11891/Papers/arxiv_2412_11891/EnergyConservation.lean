@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dongxiao Zhao, Hussein Aluie, "Calculating
-   Spectra by Sequential High-Pass Filtering", arXiv:2412.11891 (v1),
-   https://arxiv.org/abs/2412.11891v1. Original paper copyright (c) 2024 the author(s), licensed
+   Spectra by Sequential High-Pass Filtering", arXiv:2412.11891 (v2),
+   https://arxiv.org/abs/2412.11891v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Measure.Prod
 /-!
 # Energy Conservation of the High-Pass Filtering Spectrum
 
-Formalizes Section 3.3 equations (21)–(22) of Zhao and Aluie (arXiv:2412.11891v1): finite-band
+Formalizes Section 3.3 equations (21)–(22) of Zhao and Aluie (arXiv:2412.11891v2): finite-band
 and improper-integral Fundamental Theorem of Calculus identities for
 $\overline{E}'(k_\ell) = -\frac{\mathrm{d}}{\mathrm{d}k_\ell}\mathcal{E}'(k_\ell)$, orthogonal
 mean/fluctuation energy decomposition on `UnitAddTorus (Fin n)`, and unconditional proofs of

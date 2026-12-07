@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Takeru Matsuda, Yuji Nakatsukasa,
    "Polynomial approximation of noisy functions", arXiv:2410.02317,
-   https://arxiv.org/abs/2410.02317v2, DOI: https://doi.org/10.1007/s00211-025-01485-4. Original
+   https://arxiv.org/abs/2410.02317v3, DOI: https://doi.org/10.1007/s00211-025-01485-4. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.Normed.Lp.PiLp
 # Weighted Least-Squares Formulation and Mallows' $C_p$ Degree Selection (`NoisyChebtrunc`)
 
 This module formalizes Section 2 of Matsuda and Nakatsukasa, *"Polynomial approximation of noisy
-functions"* (`arXiv:2410.02317v2`), establishing the algebraic equivalence between truncated
+functions"* (`arXiv:2410.02317v3`), establishing the algebraic equivalence between truncated
 Chebyshev–Lobatto interpolation (`NoisyChebtrunc`) and weighted discrete least squares on
 Chebyshev–Lobatto nodes, specializing generalized Mallows' $C_p$ unbiasedness to the
 Chebyshev–Lobatto diagonal weight matrix, simplifying $C_p(\ell)$ and the tail variance estimator

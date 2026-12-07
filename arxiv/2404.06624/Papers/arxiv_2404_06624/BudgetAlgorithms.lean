@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lorenzo Maggi, Alois Herzog, Azra
    Zejnilagic, Christophe Grangeat, "Smooth Actual EIRP Control for EMF Compliance with Minimum
-   Traffic Guarantees", arXiv:2404.06624 (v1), https://arxiv.org/abs/2404.06624. Original paper
+   Traffic Guarantees", arXiv:2404.06624 (v5), https://arxiv.org/abs/2404.06624. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_2404_06624.Budget
 This module formalizes Sections III-B and III-C, Appendices C--F, and the conservative-budget
 exactness regimes discussed in Section IV-C of Lorenzo Maggi, Aloïs Herzog, Azra Zejnilagic, and
 Christophe Grangeat, *Smooth Actual EIRP Control for EMF Compliance with Minimum Traffic
-Guarantees* (`arXiv:2404.06624v1`).
+Guarantees* (`arXiv:2404.06624v5`).
 
 ## Main declarations
 

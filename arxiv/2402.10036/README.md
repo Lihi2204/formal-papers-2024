@@ -1,7 +1,9 @@
-# Predictive Linear Online Tracking for Unknown Targets (`arXiv:2402.10036v1`)
+# Predictive Linear Online Tracking for Unknown Targets (`arXiv:2402.10036v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical definitions, algorithms, intermediate lemmas, and
-regret theorems of *Predictive Linear Online Tracking for Unknown Targets* (`arXiv:2402.10036v1`),
+regret theorems of *Predictive Linear Online Tracking for Unknown Targets* (`arXiv:2402.10036v3`),
 verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
@@ -10,11 +12,11 @@ verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`
   `HasBoundedMultiStep` includes $t = -1$ ($1 \le k \le T + 1$), matching the known initial
   regressor $z_{-1}$ (`formulation.tex:6`) and the first $t = k - 1$ step of Algorithm 1.
 - **Discrepancies and repairs**: Seven mathematical statement/proof discrepancies in
-  `arXiv:2402.10036v1` (affecting Proposition B.1, Appendix B.2, Lemma 4.4, Lemma D.2,
+  `arXiv:2402.10036v3` (affecting Proposition B.1, Appendix B.2, Lemma 4.4, Lemma D.2,
   Theorem D.1 at $T=0$, Theorem 4.5, Lemma C.3 and its Theorem 4.1 invocation, and Corollary 4.2)
   are recorded below with formal counterexamples and sharp amended theorems.
 
-All references below target `arXiv:2402.10036v1` (the source archive).
+All references below target `arXiv:2402.10036v3` (the source archive).
 Every discrepancy listed below is witnessed by a compiling formal counterexample on canonical
 `Matrix` / `Fin` types under all standing and local assumptions of the paper in
 `Papers/arxiv_2402_10036/Counterexamples.lean` and paired with its amended theorem.
@@ -154,14 +156,14 @@ Every discrepancy listed below is witnessed by a compiling formal counterexample
 - **Title**: *Predictive Linear Online Tracking for Unknown Targets*
 - **Author(s)**: Anastasios Tsiamis, Aren Karapetyan, Yueshan Li, Efe C. Balta, John Lygeros
 - **Copyright**: Copyright © 2024 Anastasios Tsiamis, Aren Karapetyan, Yueshan Li, Efe C. Balta, John Lygeros (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2402.10036 (`arXiv:2402.10036v1`); arXiv eess.SY (2024)
+- **Source**: https://arxiv.org/abs/2402.10036 (`arXiv:2402.10036v3`); arXiv eess.SY (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and accompanying documentation are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Scope**: Formalizes 100% of the compiled mathematical theory of `arXiv:2402.10036v1`
+- **Scope**: Formalizes 100% of the compiled mathematical theory of `arXiv:2402.10036v3`
   (Sections 1–4 and Appendices B–E in the source archive): problem formulation
   and LQT optimality, Assumptions 2.1–2.4 and Assumption $2.3'$, Algorithms 1–3 (RLS and PLOT)
   with causality, Proposition B.1, disturbed-LQR equivalence, Lemma 4.4, Examples C.1–C.2 and

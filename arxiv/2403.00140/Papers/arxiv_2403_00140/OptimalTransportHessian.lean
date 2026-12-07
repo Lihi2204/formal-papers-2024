@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Polina Arsenteva, Mohamed Amine Benadjaoud,
    Hervé Cardot, "Bootstrap inference for linear regression between variables that are never
-   jointly observed: application in in vivo experiments", arXiv:2403.00140 (v1),
+   jointly observed: application in in vivo experiments", arXiv:2403.00140 (v4),
    https://arxiv.org/abs/2403.00140. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ feasible balls around $(\boldsymbol{\beta}, \sigma_\epsilon^2)$, explicit Euclid
 optimal-transport Hessian $\mathbf{H}(\boldsymbol{\beta}, \sigma_\epsilon^2)$ for Polina
 Arsenteva, Mohamed Amine Benadjaoud, and Hervé Cardot, *"Bootstrap inference for linear regression
 between variables that are never jointly observed: application in in vivo experiments"*,
-`arXiv:2403.00140v1`, under standard Lean axioms.
+`arXiv:2403.00140v4`, under standard Lean axioms.
 
 ## Main declarations
 
@@ -67,7 +67,7 @@ between variables that are never jointly observed: application in in vivo experi
 
 ## Source correspondence
 
-Source: `Vivo_LR_11-24.tex` (`arXiv:2403.00140v1`).
+Source: `Vivo_LR_11-24.tex` (`arXiv:2403.00140v4`).
 
 - `\label{def:gradvarphi_n}` (`Vivo_LR_11-24.tex:663-669`): `otGrad`, `gradient_otLoss_eq`,
   `gradient_otEmpiricalLoss_eq`.

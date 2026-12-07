@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dhrubajyoti Ghosh, Tucker McElroy,
    Soumendra Lahiri, "Polyspectral Mean Estimation of General Nonlinear Processes",
-   arXiv:2410.15187 (v1, arXiv:2410.15187v1), https://arxiv.org/abs/2410.15187. Original paper
+   arXiv:2410.15187 (v1, arXiv:2410.15187v2), https://arxiv.org/abs/2410.15187. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -25,9 +25,9 @@ import TauCeti.Probability.Distributions.Gaussian.ChiSquared
 import TauCeti.Probability.Distributions.Gaussian.Multivariate
 
 /-!
-# Theorem 2: Asymptotic Null Distribution of the BLT Statistic (`arXiv:2410.15187v1`)
+# Theorem 2: Asymptotic Null Distribution of the BLT Statistic (`arXiv:2410.15187v2`)
 
-Formalizes Theorem 2 (`\label{thm:lin-test}`) of `arXiv:2410.15187v1` under standard Lean axioms:
+Formalizes Theorem 2 (`\label{thm:lin-test}`) of `arXiv:2410.15187v2` under standard Lean axioms:
 * `posSemidef_bltCovMatrix`, `posSemidef_bltCovMatrix_twoSidedLinearProcess`:
   positive semidefiniteness of the normalized BLT covariance matrix `\mathbb{CV}_{BLT}^{(M)}`;
 * `bltEigenval`, `bltEigenval_nonneg`, `bltEigenval_mem_spectrum`: eigenvalues

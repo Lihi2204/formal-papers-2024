@@ -7,8 +7,11 @@ module
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
    authors is implied. See README.md. -/
 
+public import PaperLib.Combinatorics.Additive.CubeAnticoncentration
 public import PaperLib.Combinatorics.Additive.CubeEquidistribution
-public import Papers.arxiv_2405_04391.SunflowerBalls
+public import PaperLib.Combinatorics.Additive.SumsetThreshold
+
+import Papers.arxiv_2405_04391.SunflowerBalls
 
 import Mathlib.Analysis.Complex.ExponentialBounds
 
@@ -40,12 +43,12 @@ by Erdős–Rado sunflower extraction).
 
 * Section 3.3, greedy maximal `(r + 1)`-separated subset argument (`lines 302–309`) ↔
   `Papers.arxiv_2405_04391.exists_separated_sub_or_ball_partition`.
-* Section 3.3, equation `\eqref{four terms}` and fixed-`ε` bound (`lines 310–312`) ↔
+* Section 3.3, equation (8) and fixed-`ε` bound (`lines 310–312`) ↔
   `Papers.arxiv_2405_04391.cubeDensity_le_eps_of_sep_and_k_ge`.
 
 ## Formalization Notes
 
-* On `line 312` (`\eqref{four terms}`) of `arXiv:2405.04391v1`, the displayed sufficiency threshold
+* On `line 312` (equation (8)) of `arXiv:2405.04391v1`, the displayed sufficiency threshold
   writes `k ≤ p ^ u p ^ r r! (β(p, S)⁻¹ log(p ε⁻¹) + 2) ^ r` with `≤` reversed for `≥` and exponent
   `r` in place of `r + 1` (matching Proposition 3.2); `cubeDensity_le_eps_of_sep_and_k_ge` proves
   the bound `≤ ε` under the lower bound `p ^ u * p ^ r * r! * (β⁻¹ * log (p / ε) + 2) ^ (r + 1) ≤ k`
@@ -232,7 +235,10 @@ private lemma log_div_eps_pos {p : ℕ} [Fact p.Prime] {ε : ℝ}
   have hlt2 : ε < 2 := hε1.trans_lt (div_lt_self two_pos (by linarith [Real.exp_one_gt_two]))
   exact Real.log_pos ((one_lt_div hε0).mpr (hlt2.trans_le hp2))
 
-private lemma cubeDensity_le_eps_of_separated_sub {p n k u r : ℕ} [Fact p.Prime]
+/-- Quantitative Fourier equidistribution bound for the separated-subset branch of Section 3.3:
+for `0 < ε ≤ 2 / Real.exp 1`, `u = ⌈p * log (2 / ε)⌉₊`, `r = ⌊5 * p ^ 4 * log (2 / ε)⌋₊`, if `φ`
+contains a `u`-element `(r + 1)`-separated subset `I`, then the cube density is at most `ε`. -/
+theorem cubeDensity_le_eps_of_separated_sub {p n k u r : ℕ} [Fact p.Prime]
     {S : Finset (ZMod p)} (hS : 2 ≤ S.card)
     {E : Fin k → Finset (ZMod p)} (hE : ∀ t, E t ≠ Finset.univ)
     {φ : Fin k → (Fin n → ZMod p) →ₗ[ZMod p] ZMod p}

@@ -77,14 +77,15 @@ abbrev witnessUcal : Set E(2) := Metric.ball (0 : E(2)) 4
 
 private lemma romAugLag_eq (P : ParametricHDM) {n : ℕ} (Phi : Matrix (Fin P.Nu) (Fin n) ℝ)
     (y : E(n)) (μ : E(P.Nμ)) (θ : E(P.Nc)) (τ : ℝ) :
-    romAugLag P Phi y μ θ τ = augLag P (matToCLM Phi y) μ θ τ := rfl
+    romAugLag P Phi y μ θ τ = augLag P (matToCLM Phi y) μ θ τ := by rw [romAugLag_def]
 
 private lemma eqpReducedAugLag_eq (P : ParametricHDM) {n : ℕ} (Phi : Matrix (Fin P.Nu) (Fin n) ℝ)
     (yStar : E(P.Nμ) → E(n)) (μ : E(P.Nμ)) (ρ : E(P.Ne)) (θ : E(P.Nc)) (τ : ℝ) :
-    eqpReducedAugLag P Phi yStar μ ρ θ τ = eqpAugLag P Phi (yStar μ) μ ρ θ τ := rfl
+    eqpReducedAugLag P Phi yStar μ ρ θ τ = eqpAugLag P Phi (yStar μ) μ ρ θ τ := by
+  rw [eqpReducedAugLag_def]
 
 private lemma romElemBasis_eq (P : ParametricHDM) {n : ℕ} (Phi : Matrix (Fin P.Nu) (Fin n) ℝ)
-    (e : Fin P.Ne) : romElemBasis P Phi e = (P.Pe e)ᵀ * Phi := rfl
+    (e : Fin P.Ne) : romElemBasis P Phi e = (P.Pe e)ᵀ * Phi := by rw [romElemBasis_def]
 
 private def coordCLM {d : ℕ} (i : Fin d) : E(d) →L[ℝ] ℝ :=
   EuclideanSpace.proj (𝕜 := ℝ) i
@@ -149,7 +150,8 @@ private lemma sideConstraint_witnessHDM (u μ : E(2)) :
 private lemma augLag_witnessHDM (u μ : E(2)) (θ : E(1)) (τ : ℝ) :
     augLag witnessHDM u μ θ τ =
       qoi witnessHDM u μ - ⟪θ, sideConstraint witnessHDM u μ⟫_ℝ +
-        (τ / 2) * ‖sideConstraint witnessHDM u μ‖ ^ 2 := rfl
+        (τ / 2) * ‖sideConstraint witnessHDM u μ‖ ^ 2 := by
+  rw [augLag_def, augLagLagrangian_def]
 
 private lemma contDiff_residual_witnessHDM :
     ContDiff ℝ ⊤ (fun p : E(2) × E(2) ↦ residual witnessHDM p.1 p.2) := by
@@ -202,8 +204,10 @@ private lemma contDiff_reducedAugLag_witnessHDM (θ : E(1)) (τ : ℝ) :
     ContDiff ℝ ⊤ (fun ν : E(2) ↦ reducedAugLag witnessHDM witnessUStar ν θ τ) := by
   have hpair : ContDiff ℝ ⊤ (fun ν : E(2) ↦ (witnessUStar ν, ν)) :=
     contDiff_witnessUStar.prodMk contDiff_id
-  change ContDiff ℝ ⊤ ((fun p : E(2) × E(2) ↦ augLag witnessHDM p.1 p.2 θ τ) ∘
-    fun ν : E(2) ↦ (witnessUStar ν, ν))
+  rw [show (fun ν : E(2) ↦ reducedAugLag witnessHDM witnessUStar ν θ τ) =
+      (fun p : E(2) × E(2) ↦ augLag witnessHDM p.1 p.2 θ τ) ∘
+        fun ν : E(2) ↦ (witnessUStar ν, ν) from
+    funext fun ν ↦ reducedAugLag_def _ _ _ _ _]
   exact (contDiff_augLag_witnessHDM θ τ).comp hpair
 
 /-! ### Exact residual Jacobian and `HdmRegularity` for `witnessHDM` -/
@@ -466,7 +470,7 @@ theorem witnessHDM_hdmRegularity :
       have b := hMD (u₁, u₂) ⟨Metric.ball_subset_closedBall hu₁, Metric.ball_subset_closedBall hu₂⟩
       rw [Real.norm_of_nonneg (norm_nonneg _)] at b
       exact b.trans (le_max_left _ _)⟩
-    unique_sol_bounded := ⟨fun μ _ ↦ ⟨by
+    unique_sol_bounded := ⟨(isUniquePrimalSol_iff witnessHDM).mpr fun μ _ ↦ ⟨by
       rw [residual_witnessHDM]
       ext i
       fin_cases i
@@ -492,7 +496,8 @@ theorem witnessHDM_hdmParamDerivBounded :
   obtain ⟨M, hM⟩ := hK.exists_bound_of_continuousOn
     (fderiv_mu_contDiff (f := residual witnessHDM)
       contDiff_residual_witnessHDM).continuous.norm.continuousOn
-  refine ⟨max M 0, le_max_right _ _, fun u hu μ hμ ↦ ?_⟩
+  refine (hdmParamDerivBounded_iff witnessHDM witnessUcal).mpr ⟨max M 0, le_max_right _ _,
+    fun u hu μ hμ ↦ ?_⟩
   have b := hM (u, μ) ⟨Metric.ball_subset_closedBall hu, Metric.ball_subset_closedBall hμ⟩
   rw [Real.norm_of_nonneg (norm_nonneg _)] at b
   exact b.trans (le_max_left _ _)
@@ -548,8 +553,8 @@ private lemma reducedBasis_orthogonal {μ : ℕ → E(2)} (hμ0 : (μ 0) 0 = 0)
   have hleft : (matToCLM Phiᵀ).comp (matToCLM Phi) = ContinuousLinearMap.id ℝ _ := by
     refine ContinuousLinearMap.ext fun y ↦ ext_inner_right ℝ fun z ↦ ?_
     rw [ContinuousLinearMap.comp_apply, ← inner_matToCLM_right, ContinuousLinearMap.id_apply]
-    change ⟪matToCLM (vecsToMatrix (reducedBasisCols witnessHDM witnessUStar μ 0 1 k hp hq)) y,
-      matToCLM (vecsToMatrix (reducedBasisCols witnessHDM witnessUStar μ 0 1 k hp hq)) z⟫_ℝ = _
+    dsimp only [Phi]
+    rw [reducedBasis_def]
     rw [matToCLM_vecsToMatrix_apply, matToCLM_vecsToMatrix_apply,
       horth.inner_sum (fun j ↦ y j) (fun j ↦ z j) Finset.univ,
       EuclideanSpace.inner_eq_star_dotProduct, dotProduct]
@@ -722,7 +727,7 @@ private lemma witness_state_feasible (k : ℕ) :
     rw [hμ_next, hΔ_next]
     refine ⟨?_, ?_, ?_⟩
     · split_ifs
-      · exact hc.1
+      · rw [mem_trustRegionSet_iff] at hc; exact hc.1
       · exact hμk
     · split_ifs <;> positivity
     · split_ifs
@@ -748,9 +753,12 @@ private lemma eqpWeights_unique_allOnes {μ : ℕ → E(2)}
       eqpFeasibleWeights witnessHDM Phi Xi yHatStar lamHatStar dyHatStar 0 1 2 (fun _ ↦ 1)
         witnessTolerances :=
     allOnesWeights_mem_eqpFeasibleWeights witnessHDM Phi Xi yHatStar lamHatStar dyHatStar 0
-      hvol ⟨by norm_num [witnessTolerances], le_rfl, le_rfl, le_rfl, le_rfl, le_rfl, le_rfl,
-        by norm_num [witnessTolerances], by norm_num [witnessTolerances]⟩ zero_lt_one
+      hvol ((EqpTolerances.nonneg_iff _).mpr ⟨by norm_num [witnessTolerances], le_rfl, le_rfl,
+        le_rfl, le_rfl, le_rfl, le_rfl, by norm_num [witnessTolerances],
+        by norm_num [witnessTolerances]⟩) zero_lt_one
+  rw [isEqpOptimalWeights_iff]
   refine ⟨hfeas, fun ρ hρ ↦ ?_⟩
+  rw [eqpFeasibleWeights_def, eqpConstraintIntersection_def] at hρ
   rcases hρ.2 with ⟨⟨⟨⟨⟨⟨_, h_lga⟩, _⟩, _⟩, _⟩, _⟩, _⟩
   have h0 := (mem_eqpLagGradSet_iff witnessHDM Phi Xi yHatStar).mp h_lga 0 h0Xi
   have hzero_eval : ∀ j : Fin 2,
@@ -775,9 +783,7 @@ private lemma eqpWeights_unique_allOnes {μ : ℕ → E(2)}
     have heq : (fun ν : E(2) ↦ eqpQoi witnessHDM Phi (yHatStar 0) ν w) =
         fun ν ↦ w 0 * (1 / 8 + ν 0) + w 1 * ν 1 := by
       ext ν
-      change (∑ e : Fin 2, w e * witnessHDM.je e (matToCLM (romElemBasis witnessHDM Phi e)
-        (yHatStar 0)) ν) = _
-      rw [Fin.sum_univ_two, hy0, map_zero, map_zero]
+      rw [eqpQoi_def, Fin.sum_univ_two, hy0, map_zero, map_zero]
       have h0 : witnessHDM.je 0 0 ν = 1 / 8 + ν 0 := by
         change (1 / 2 : ℝ) * (0 - 1 / 2) ^ 2 + ν 0 = _; ring
       have h1 : witnessHDM.je 1 0 ν = ν 1 := by
@@ -810,9 +816,7 @@ private lemma eqpWeights_unique_allOnes {μ : ℕ → E(2)}
         fun ν ↦ matToCLM Phiᵀ (w 0 • ((-4 * ν 0) • EuclideanSpace.single (0 : Fin 2) (1 : ℝ)) +
           w 1 • ((-4 * ν 1) • EuclideanSpace.single (1 : Fin 2) (1 : ℝ))) := by
       funext ν
-      change (∑ e : Fin 2, w e • matToCLM (romElemBasis witnessHDM Phi e)ᵀ
-        (witnessHDM.re e (matToCLM (romElemBasis witnessHDM Phi e) (yHatStar 0))
-          (matToCLM (romNeighborBasis witnessHDM Phi e) (yHatStar 0)) ν)) = _
+      rw [eqpResidual_def]
       have hPhi0 : romElemBasis witnessHDM Phi (0 : Fin 2) = Phi := by rw [romElemBasis_eq]; simp
       have hPhi1 : romElemBasis witnessHDM Phi (1 : Fin 2) = Phi := by rw [romElemBasis_eq]; simp
       have hv0 : witnessHDM.re 0 0 0 ν =
@@ -829,13 +833,7 @@ private lemma eqpWeights_unique_allOnes {μ : ℕ → E(2)}
         (EuclideanSpace.single j (1 : ℝ)) =
       if j = 0 then w 0 * (1 / 2) else w 1 := by
     intro w j
-    change (fderiv ℝ (fun ν : E(2) ↦ eqpQoi witnessHDM Phi (yHatStar 0) ν w) 0 -
-        (innerSL ℝ (0 : E(1))).comp
-          (fderiv ℝ (fun ν : E(2) ↦ eqpSideConstraint witnessHDM Phi (yHatStar 0) ν w) 0) -
-        (innerSL ℝ (lamHatStar 0)).comp
-          (fderiv ℝ (fun ν : E(2) ↦ eqpResidual witnessHDM Phi (yHatStar 0) ν w) 0))
-        (EuclideanSpace.single j (1 : ℝ)) = _
-    rw [hqoi_fderiv w, hres_fderiv w]
+    rw [eqpGradReconstructLagrangian_def, hqoi_fderiv w, hres_fderiv w]
     simp only [sub_apply, add_apply, smul_apply, ContinuousLinearMap.comp_apply,
       innerSL_apply_apply, map_zero, ContinuousLinearMap.zero_comp, sub_zero, smul_eq_mul]
     rw [inner_matToCLM_right, Matrix.transpose_transpose, hlam0]
@@ -874,8 +872,8 @@ private lemma eqpWeights_unique_allOnes {μ : ℕ → E(2)}
     simp only [↓reduceIte, allOnesWeights_apply] at h0'
     simp only [show (1 : Fin 2) ≠ 0 by decide, ↓reduceIte, allOnesWeights_apply] at h1'
     ext i; fin_cases i
-    · change ρ 0 = 1; linarith
-    · change ρ 1 = 1; linarith
+    · change ρ 0 = allOnesWeights 2 0; rw [allOnesWeights_apply]; linarith
+    · change ρ 1 = allOnesWeights 2 1; rw [allOnesWeights_apply]; linarith
   change ∑ e : Fin witnessHDM.Ne, (allOnesWeights 2) e ≤ ∑ e : Fin witnessHDM.Ne, ρ e
   rw [heq]
 
@@ -932,8 +930,7 @@ private lemma reducedAugLag_witnessHDM_apply (ν : E(2)) :
       (1 / 2 : ℝ) * (ν 0 - 1 / 2) ^ 2 + ν 0 +
         (1 / 2 : ℝ) * (ν 1 + (ν 0) ^ 2 / 64) ^ 2 + ν 1 +
         (1 / 2 : ℝ) * (ν 1 + (ν 0) ^ 2 / 64) ^ 2 := by
-  change augLag witnessHDM (witnessUStar ν) ν 0 1 = _
-  rw [augLag_witnessHDM, qoi_witnessHDM]
+  rw [reducedAugLag_def, augLag_witnessHDM, qoi_witnessHDM]
   have hc : sideConstraint witnessHDM (witnessUStar ν) ν =
       WithLp.toLp 2 ![ν 1 + (ν 0) ^ 2 / 64] := by
     rw [sideConstraint_witnessHDM]
@@ -1220,49 +1217,55 @@ theorem witnessHDM_globconv_nonvacuous :
     simpa [yHatStar, Ycal, Metric.mem_ball, dist_zero_right] using
       ((matToCLM (Phi k)ᵀ).le_opNorm _).trans_lt
         ((mul_le_of_le_one_left (norm_nonneg _) (hPhiT_le1 k)).trans_lt hu4)
-  have hrom_sol : ∀ k, IsUniqueRomPrimalSol witnessHDM (Phi k) (yHatStar k) := fun k ν hν ↦ by
-    refine ⟨?_, fun y hy ↦ ?_⟩
-    · rw [romResidual_def]
-      have h1 := congrArg (fun f ↦ f (witnessUStar ν)) (horth k).2
-      simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.id_apply] at h1
-      dsimp [yHatStar]; rw [h1, (hAH.unique_sol_bounded.1 ν hν).1, map_zero]
-    · rw [romResidual_def] at hy
-      have hinj : Function.Injective (matToCLM (Phi k)ᵀ) := fun a b hab ↦ by
-        have h1 := congrArg (fun f ↦ f a) (horth k).2
-        have h2 := congrArg (fun f ↦ f b) (horth k).2
-        simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.id_apply] at h1 h2
-        rw [← h1, ← h2, hab]
-      have hu_eq := (hAH.unique_sol_bounded.1 ν hν).2 _ (hinj (hy.trans (map_zero _).symm))
-      have h1 := congrArg (fun f ↦ f y) (horth k).1
-      simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.id_apply] at h1
-      dsimp [yHatStar]; rw [← h1, hu_eq]
-  have hAR : ∀ k, EqpRegularity witnessHDM (Phi k) Rcal (Ycal k) 0 1 (yTildeStar k) := by
-    intro k ρ hρ; rw [Set.mem_singleton_iff] at hρ; subst hρ
-    exact {
-      toEqpCoreRegularityAt := eqp_regularity_one_to_nine_of_hdm witnessHDM (Phi k)
-        Metric.isOpen_ball Metric.isOpen_ball (hsub k) hAH.toHdmCoreRegularity
-      D_inv_bounded := ⟨MD, hMD_nn, hD_conj k⟩
-      unique_sol_bounded := ⟨fun ν hν ↦ ⟨by
-        change eqpResidual witnessHDM (Phi k) (yHatStar k ν) ν (allOnesWeights 2) = 0
-        rw [eqpResidual_allOnes]; exact (hrom_sol k ν hν).1,
-        fun y hy ↦ by
-          change eqpResidual witnessHDM (Phi k) y ν (allOnesWeights 2) = 0 at hy
-          rw [eqpResidual_allOnes] at hy; exact (hrom_sol k ν hν).2 y hy⟩,
-        Metric.isBounded_ball.subset fun x ⟨ν, hν, hEq⟩ ↦ by rw [← hEq]; exact hy_mem k ν hν⟩ }
+  have hrom_sol : ∀ k, IsUniqueRomPrimalSol witnessHDM (Phi k) (yHatStar k) := fun k ↦
+    (isUniqueRomPrimalSol_iff witnessHDM (Phi k)).mpr fun ν hν ↦ by
+      refine ⟨?_, fun y hy ↦ ?_⟩
+      · rw [romResidual_def]
+        have h1 := congrArg (fun f ↦ f (witnessUStar ν)) (horth k).2
+        simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.id_apply] at h1
+        dsimp [yHatStar]
+        rw [h1, ((isUniquePrimalSol_iff witnessHDM).mp hAH.unique_sol_bounded.1 ν hν).1, map_zero]
+      · rw [romResidual_def] at hy
+        have hinj : Function.Injective (matToCLM (Phi k)ᵀ) := fun a b hab ↦ by
+          have h1 := congrArg (fun f ↦ f a) (horth k).2
+          have h2 := congrArg (fun f ↦ f b) (horth k).2
+          simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.id_apply] at h1 h2
+          rw [← h1, ← h2, hab]
+        have hu_eq := ((isUniquePrimalSol_iff witnessHDM).mp hAH.unique_sol_bounded.1 ν hν).2 _
+          (hinj (hy.trans (map_zero _).symm))
+        have h1 := congrArg (fun f ↦ f y) (horth k).1
+        simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.id_apply] at h1
+        dsimp [yHatStar]; rw [← h1, hu_eq]
+  have hAR : ∀ k, EqpRegularity witnessHDM (Phi k) Rcal (Ycal k) 0 1 (yTildeStar k) := fun k ↦
+    (eqpRegularity_iff witnessHDM (Phi k) Rcal (Ycal k) 0 1 (yTildeStar k)).mpr fun ρ hρ ↦ by
+      rw [Set.mem_singleton_iff] at hρ; subst hρ
+      exact {
+        toEqpCoreRegularityAt := eqp_regularity_one_to_nine_of_hdm witnessHDM (Phi k)
+          Metric.isOpen_ball Metric.isOpen_ball (hsub k) hAH.toHdmCoreRegularity
+        D_inv_bounded := ⟨MD, hMD_nn, hD_conj k⟩
+        unique_sol_bounded := ⟨(isUniqueEqpPrimalSol_iff _ _ _ _).mpr fun ν hν ↦ ⟨by
+          dsimp only [yTildeStar]
+          rw [eqpResidual_allOnes]
+          exact ((isUniqueRomPrimalSol_iff _ _).mp (hrom_sol k) ν hν).1,
+          fun y hy ↦ by
+            rw [eqpResidual_allOnes] at hy
+            exact ((isUniqueRomPrimalSol_iff _ _).mp (hrom_sol k) ν hν).2 y hy⟩,
+          Metric.isBounded_ball.subset fun x ⟨ν, hν, hEq⟩ ↦ by rw [← hEq]; exact hy_mem k ν hν⟩ }
   obtain ⟨Lℓ, hLℓ⟩ := hAH.l_lip; obtain ⟨Lru, hLru⟩ := hAH.r_du_lip
   obtain ⟨Llu, hLlu⟩ := hAH.l_du_lip; obtain ⟨Lrmu, hLrmu⟩ := hAH.r_dmu_lip
   obtain ⟨Llmu, hLlmu⟩ := hAH.l_dmu_lip
   obtain ⟨ζ1, _, _, hζ1_nn, _, _, hcb⟩ := hAH.c_bounded
-  obtain ⟨Mrmu, hMrmu_nn, hMrmu⟩ := hB
+  obtain ⟨Mrmu, hMrmu_nn, hMrmu⟩ := (hdmParamDerivBounded_iff witnessHDM witnessUcal).mp hB
   have hPhi_lip : ∀ k (y₁ y₂ : E(reducedBasisDim witnessHDM witnessUStar witnessMu 0 1 k
       (hp k) (hq k))), ‖matToCLM (Phi k) y₁ - matToCLM (Phi k) y₂‖ ≤ ‖y₁ - y₂‖ := fun k y₁ y₂ ↦ by
     rw [← map_sub]
     exact ((matToCLM (Phi k)).le_opNorm _).trans
       (mul_le_of_le_one_left (norm_nonneg _) (hPhi_le1 k))
   have hAR_unif : UniformEqpBounds witnessHDM 0 1 Phi Ycal (fun _ ↦ allOnesWeights 2) :=
-    ⟨Lℓ, Lru, Llu, Lrmu, Llmu, MD, Mrmu, ζ1, hMD_nn, hMrmu_nn, hζ1_nn,
+    (uniformEqpBounds_iff witnessHDM 0 1 Phi Ycal (fun _ ↦ allOnesWeights 2)).mpr
+      ⟨Lℓ, Lru, Llu, Lrmu, Llmu, MD, Mrmu, ζ1, hMD_nn, hMrmu_nn, hζ1_nn,
       fun k ν hν ↦ lipschitzOnWith_iff_norm_sub_le.mpr fun y₁ hy₁ y₂ hy₂ ↦ by
-        dsimp only; rw [eqpAugLag_allOnes, eqpAugLag_allOnes, romAugLag_eq, romAugLag_eq]
+        rw [eqpAugLag_allOnes, eqpAugLag_allOnes, romAugLag_eq, romAugLag_eq]
         exact ((hLℓ ν hν).norm_sub_le (hsub k ⟨y₁, hy₁, rfl⟩) (hsub k ⟨y₂, hy₂, rfl⟩)).trans
           (mul_le_mul_of_nonneg_left (hPhi_lip k y₁ y₂) Lℓ.coe_nonneg),
       fun k ν hν ↦ lipschitzOnWith_iff_norm_sub_le.mpr fun y₁ hy₁ y₂ hy₂ ↦ by
@@ -1317,7 +1320,6 @@ theorem witnessHDM_globconv_nonvacuous :
         exact (ContinuousLinearMap.opNorm_comp_le _ _).trans
           ((mul_le_mul (hPhiT_le1 k) h1 (norm_nonneg _) zero_le_one).trans_eq (one_mul _)),
       fun k ν hν ↦ lipschitzOnWith_iff_norm_sub_le.mpr fun y₁ hy₁ y₂ hy₂ ↦ by
-        dsimp only
         have heq : ∀ y, (fun ω ↦ eqpAugLag witnessHDM (Phi k) y ω (allOnesWeights 2) 0 1) =
             fun ω ↦ augLag witnessHDM (matToCLM (Phi k) y) ω 0 1 :=
           fun y ↦ funext fun ω ↦ by rw [eqpAugLag_allOnes, romAugLag_eq]
@@ -1325,7 +1327,7 @@ theorem witnessHDM_globconv_nonvacuous :
         exact ((hLlmu ν hν).norm_sub_le (hsub k ⟨y₁, hy₁, rfl⟩) (hsub k ⟨y₂, hy₂, rfl⟩)).trans
           (mul_le_mul_of_nonneg_left (hPhi_lip k y₁ y₂) Llmu.coe_nonneg),
       fun k y hy ν hν ↦ by
-        dsimp only; rw [eqpSideConstraint_allOnes, romSideConstraint_def]
+        rw [eqpSideConstraint_allOnes, romSideConstraint_def]
         exact (hcb _ (hsub k ⟨y, hy, rfl⟩) ν hν).1,
       hD_conj,
       fun k y hy ν hν ↦ by
@@ -1343,7 +1345,7 @@ theorem witnessHDM_globconv_nonvacuous :
     rw [eqpReducedAugLag_eq, eqpAugLag_allOnes, romAugLag_eq]
     have h1 := congrArg (fun f ↦ f (witnessUStar ν)) (horth k).2
     simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.id_apply] at h1
-    dsimp [yTildeStar, yHatStar, F]; rw [h1]; rfl
+    dsimp [yTildeStar, yHatStar, F]; rw [h1]; exact (reducedAugLag_def _ _ _ _ _).symm
   have hm_eq : ∀ k, m k = Optimization.quadraticModel (F (witnessMu k))
       (gradient F (witnessMu k)) (Optimization.gradHessian F (witnessMu k))
       (witnessMu k) := fun k ↦ funext fun x ↦ by
@@ -1403,8 +1405,10 @@ theorem witnessHDM_globconv_nonvacuous :
       eqp_tol_cond := fun k ↦ by
         have hmin : 0 ≤ min ‖critMeasure (m k) witnessHDM.μl witnessHDM.μu (witnessMu k)‖
             (witnessDelta k) := le_min (norm_nonneg _) (witness_state_feasible k).2.1.le
-        refine ⟨⟨by norm_num [witnessTolerances], le_rfl, le_rfl, le_rfl, le_rfl, le_rfl, le_rfl,
-          by norm_num [witnessTolerances], by norm_num [witnessTolerances]⟩,
+        refine (eqpTolCond_iff _ _ _ _ _ _ _ _ _ _ _).mpr
+          ⟨(EqpTolerances.nonneg_iff _).mpr ⟨by norm_num [witnessTolerances], le_rfl, le_rfl,
+            le_rfl, le_rfl, le_rfl, le_rfl, by norm_num [witnessTolerances],
+            by norm_num [witnessTolerances]⟩,
           by norm_num [witnessTolerances], by norm_num [witnessTolerances],
           by norm_num [witnessTolerances], ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
           (dsimp [witnessTolerances]; positivity)
@@ -1443,7 +1447,6 @@ theorem witnessHDM_globconv_nonvacuous :
   have hconv := thm_globconv hseq Metric.isOpen_ball (convex_ball _ _) Ycal
     (fun _ ↦ Metric.isOpen_ball) (fun _ ↦ convex_ball _ _)
     ((contDiff_reducedAugLag_witnessHDM 0 1).contDiffOn.of_le le_top) hF_bdd
-    (fun k ↦ by rw [hFeq k]; exact (contDiff_reducedAugLag_witnessHDM 0 1).contDiffAt.of_le le_top)
     ⟨max ζ₁ 1, by positivity, max ζ₁ 1 + 1, by linarith [le_max_right ζ₁ 1], fun x hx ↦ by
       have b := hζ₁ x (Metric.ball_subset_closedBall hx)
       rw [Real.norm_of_nonneg (norm_nonneg _)] at b; exact b.trans (le_max_left _ _),
@@ -1454,7 +1457,6 @@ theorem witnessHDM_globconv_nonvacuous :
         rw [Real.norm_of_nonneg (norm_nonneg _)] at b
         exact (b.trans (le_max_left _ _)).trans_eq (by ring)⟩
     hAH witnessHDM_hdmParamDerivBounded
-    (contDiff_witnessUStar.differentiable (by simp)).differentiableOn
     (fun ν hν ↦ witnessUStar_mem_witnessUcal hν) hAR hAR_unif hrom_sol
     (fun k ν hνX ↦ by
       have hν := hXi_sub k hνX
@@ -1476,8 +1478,6 @@ theorem witnessHDM_globconv_nonvacuous :
         (by dsimp [yHatStar]; rw [h1]; exact hr_at)
         (by dsimp [yHatStar]; rw [h1]; exact hl_at)]
       dsimp [lamHatStar, yHatStar]; rw [h1, h2, hadj, map_zero])
-    (fun k ↦ ((matToCLM (Phi k)ᵀ).differentiable.comp
-      (contDiff_witnessUStar.differentiable (by simp))).differentiableOn)
     (fun k ν hνX ↦ hy_mem k ν (hXi_sub k hνX)) (fun k ν hν ↦ hy_mem k ν hν)
   rcases hconv with ⟨_, _, _, _, hm_lim, hF_lim, _⟩
   rcases witnessStep0_active with ⟨hcrit_ne, hrho0_ge, hmu1_ne⟩

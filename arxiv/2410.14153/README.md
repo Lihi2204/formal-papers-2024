@@ -1,8 +1,10 @@
-# Wireless Human-Machine Collaboration in Industry 5.0 (`arXiv:2410.14153v1`)
+# Wireless Human-Machine Collaboration in Industry 5.0 (`arXiv:2410.14153v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of *Wireless Human-Machine Collaboration in Industry 5.0* by Gaoyang Pang,
 Wanchun Liu, Dusit Niyato, Daniel Quevedo, Branka Vucetic, and Yonghui Li
-(`arXiv:2410.14153v1`, October 2024).
+(`arXiv:2410.14153v2`, October 2024).
 
 All definitions, theorems, and proofs live inside `namespace Papers.arxiv_2410_14153` on
 canonical types from `Mathlib`, `TauCeti`, and `PaperLib`, and are proved with zero `sorry`s
@@ -12,7 +14,6 @@ under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 | Module | Source Coverage | Key Declarations |
 | --- | --- | --- |
-| [Papers/arxiv_2410_14153.lean](Papers/arxiv_2410_14153/) | Root export umbrella | Public re-export of all submodules |
 | [Defs.lean](Papers/arxiv_2410_14153/Defs.lean) | Sec. II, Sec. III-A.1, Sec. III-B Def. 1 & Assump. 1, Sec. IV-B Def. 2 | `plantTrajectory`, `machineControlInput`, `humanControlInput`, `humanLoopDuration`, `fblBlockErrorRate`, `tiHarqErrorProb`, `ccHarqErrorProb`, `irHarqErrorProb`, `openMachineProb`, `openHumanProb`, `IsLyapunovLike`, `IsStochasticallyStable`, `ControlLoopCase`, `IsLyapunovGainBound`, `machineStepFactor`, `humanStepFactor`, `controlPerformanceCost` |
 | [HarqChannelDistributions.lean](Papers/arxiv_2410_14153/HarqChannelDistributions.lean) | Sec. III-A.2 Eqs. (12)–(14), Sec. III-C fading model | `freeSpacePathLoss`, `rayleighSnr`, `hasLaw_rayleighSnr`, `hasLaw_sum_rayleighSnr_gammaMeasure`, `pdf_sum_rayleighSnr_eq_erlang`, `fblBlockErrorRate_strictAntiOn_snr`, `tiHarqErrorProb_zero`, `tiHarqErrorProb_antitone`, `ccHarqErrorProb_antitone`, `irHarqErrorProb_mem_Ioo`, `shDelayProb`, `hasSum_shDelayProb_eq_one`, `shDelayPMF`, `shDelayProb_tail_mono`, `shDelayProb_errorFree` |
 | [ControlLoopDistributions.lean](Papers/arxiv_2410_14153/ControlLoopDistributions.lean) | Sec. III-A.3 Eqs. (15)–(20) | `openHumanCountProb`, `tsum_nat_mul_openHumanCountProb`, `openHumanCountProb_eq_geometricMeasure`, `shDelayConv`, `paperShDelayConv`, `hasSum_shDelayConv_eq_one`, `pmf_sum_eq_shDelayConv`, `lagSumProb`, `lagSumProb_eq_markovChainLaw`, `closedLoopIntervalCondProb`, `paperClosedLoopIntervalCondProb`, `prob_sum_shDelay_add_markovLag_add_eq_closedLoopIntervalCondProb`, `closedLoopIntervalProb`, `hasSum_closedLoopIntervalProb_eq_one`, `summable_rpow_mul_closedLoopIntervalProb`, `summable_nat_mul_closedLoopIntervalProb`, `tsum_nat_mul_closedLoopIntervalProb` |
@@ -23,7 +24,7 @@ under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Scope, Modeling Notes, and Limitations
 
-- **Mathematical clarifications and formalization notes**: Several statements in `arXiv:2410.14153v1` require
+- **Mathematical clarifications and formalization notes**: Several statements in `arXiv:2410.14153v2` require
   hypotheses or index corrections to hold as stated (for instance, explicit inter-cycle
   independence `iIndepFun L P` and the `(l - 1)` cycle-cost exponent or `1 ≤ Ω` condition in
   Theorem 1 / Eq. (25) / Eq. (26); off-by-one convolution indices in Eq. (18) and Eq. (20);
@@ -32,8 +33,8 @@ under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
   verified Lean counterexamples and sharp amended theorems in `## Formalization Notes`.
 - **Non-theorem empirical and numerical content**: The source paper also reports Monte Carlo
   simulations for IR-HARQ block error rates (Eq. (12)), numerical stability
-  region plots (Fig. 3, Fig. 5), human-subject cart-pole trajectory estimation in Section IV-C
-  (resulting in the four-decimal empirical parameters and Fig. 6 plots), and rounded display values
+  region plots (Fig. 4, Fig. 5), human-subject cart-pole trajectory estimation in Section IV-C
+  (resulting in the four-decimal empirical parameters and Fig. 7 plots), and rounded display values
   `(0.3723, 0.6277)` for the exact quantized Markov stationary distribution `(4404/11828,
   7424/11828)` (`cartPoleHumanStationary_approx`). Those empirical measurements and plots lie outside
   deductive theorem proving, whereas all exact algebraic identities, convexity comparisons,
@@ -47,7 +48,7 @@ under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 ## Formalization Notes
 
 The discrepancies below were identified while formalizing the compiled claims and proofs of
-`arXiv:2410.14153v1` (`Human_Machine_Collaboration.tex`). Each item cites the exact location in
+`arXiv:2410.14153v2` (`Human_Machine_Collaboration.tex`). Each item cites the exact location in
 the preprint, summarizes the mathematical issue, and points to both a compiling counterexample and
 the amended formulation in Lean 4.
 
@@ -173,7 +174,7 @@ the amended formulation in Lean 4.
 - **Title**: *Wireless Human-Machine Collaboration in Industry 5.0*
 - **Author(s)**: Gaoyang Pang, Wanchun Liu, Dusit Niyato, Daniel Quevedo, Branka Vucetic, Yonghui Li
 - **Copyright**: Copyright © 2024 Gaoyang Pang, Wanchun Liu, Dusit Niyato, Daniel Quevedo, Branka Vucetic, Yonghui Li (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.14153 (`arXiv:2410.14153v1`); arXiv cs.IT (2024)
+- **Source**: https://arxiv.org/abs/2410.14153 (`arXiv:2410.14153v2`); arXiv cs.IT (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daiki Suruga, "Direct sum theorems beyond
-   query complexity", arXiv:2408.15570, https://arxiv.org/abs/2408.15570, DOI:
+   query complexity", arXiv:2408.15570v1, https://arxiv.org/abs/2408.15570, DOI:
    https://doi.org/10.1109/ISIT63088.2025.11195428. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -23,9 +23,9 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Quantum Oracle Problems, Minimax Duality, Additivity, Continuity, and Optimal Algorithms
 
 Sections 2.2, 4, 5 (positive error `ε > 0`), 6, and Appendix B (`Preliminaries.tex:90–126`,
-`Proof_additivity.tex:99–196`, `Proof_continuity.tex:176–215`, `Proof_algorithms.tex:66–100`,
+`Proof_additivity.tex:102–141`, `Proof_continuity.tex:176–215`, `Proof_algorithms.tex:95–126`,
 `Appendix.tex:36–88`) of Daiki Suruga, *Direct sum theorems beyond query complexity*
-(`arXiv:2408.15570`):
+(`arXiv:2408.15570v1`):
 
 ## Main definitions & results
 
@@ -151,7 +151,7 @@ coordinate-wise marginal error `≤ ε` (`Preliminaries.tex:93–94`). -/
 
 theorem feasible_mono (P : QDistProblem Θ QIn QOut HOut d) {ε₁ ε₂ : ℝ} (h : ε₁ ≤ ε₂) :
     P.feasible ε₁ ⊆ P.feasible ε₂ :=
-  fun _ hπ ↦ hπ.trans h
+  fun π (hπ : π.distErrorProb (fun _ ↦ P.oracle) P.target P.dist ≤ ε₁) ↦ hπ.trans h
 
 /-- Joint feasibility `[P_{QD}^n, ε]` implies coordinate feasibility `[P_{QD}, ε]^n`. -/
 theorem feasibleJoint_subset_feasibleCoord (P : QDistProblem Θ QIn QOut HOut d) (n : ℕ) (ε : ℝ) :
@@ -383,7 +383,7 @@ all `n` coordinates simultaneously for every `θ ∈ Θ^n` (`Introduction.tex:14
 
 theorem feasible_mono (P : QRandProblem Θ QIn QOut HOut d) {ε₁ ε₂ : ℝ} (h : ε₁ ≤ ε₂) :
     P.feasible ε₁ ⊆ P.feasible ε₂ :=
-  fun _ hπ θ ↦ (hπ θ).trans h
+  fun π (hπ : ∀ θ, π.errorProbAt (fun _ ↦ P.oracle) P.target θ ≤ ε₁) θ ↦ (hπ θ).trans h
 
 theorem feasible_subset_dist (P : QRandProblem Θ QIn QOut HOut d)
     (μ : ProbabilityMeasure Θ) (ε : ℝ) :
@@ -462,7 +462,8 @@ theorem mixFin_mem_feasible (P : QRandProblem Θ QIn QOut HOut d) {ε : ℝ} {m 
     _ = ε := by rw [← sum_mul, hw1, one_mul]
 
 theorem exp_nonneg (P : QRandProblem Θ QIn QOut HOut d) (ε : ℝ) : 0 ≤ P.exp ε :=
-  Real.iInf_nonneg fun π ↦ Real.iSup_nonneg fun μ ↦ π.1.expectedCost_nonneg _ μ
+  Real.iInf_nonneg fun π ↦ Real.iSup_nonneg fun μ ↦
+    π.1.expectedCost_nonneg (fun _ ↦ P.oracle) μ
 
 theorem exp_anti (P : QRandProblem Θ QIn QOut HOut d) {ε₁ ε₂ : ℝ} (h : ε₁ ≤ ε₂)
     (hne : (P.feasible ε₁).Nonempty) :
@@ -708,7 +709,7 @@ private theorem iidProb_eq_piProb_q (n : ℕ) (μ : ProbabilityMeasure Θ) :
     iidProb n μ = piProb fun _ : Fin n ↦ μ :=
   Subtype.ext (by simp [coe_iidProb, coe_piProb])
 
-/-- **Lemma `Lem_nleq_QD`** (`Proof_additivity.tex:101–118`):
+/-- **Lemma `Lem_nleq_QD`** (`Proof_additivity.tex:105–111`):
 `n · QD̄([P_{QD}, ε]) ≤ QD̄([P_{QD}, ε]^n)` whenever `[P_{QD}, ε] ≠ ∅`. -/
 theorem lem_nleq_qd (P : QDistProblem Θ QIn QOut HOut d) (n : ℕ) {ε : ℝ}
     (hfeas : (P.feasible ε).Nonempty) :
@@ -732,7 +733,7 @@ theorem lem_nleq_qd (P : QDistProblem Θ QIn QOut HOut d) (n : ℕ) {ε : ℝ}
         π.sum_expectedCost_simulateCoord P.oracle μs
     _ = π.expectedCost (fun j ↦ P.oracle.onCoord j) (iidProb n P.dist) := by rw [hiid]
 
-/-- **Lemma `Lem_leqn_QD`** (`Proof_additivity.tex:120–135`):
+/-- **Lemma `Lem_leqn_QD`** (`Proof_additivity.tex:113–119`):
 `QD̄([P_{QD}, ε]^n) ≤ n · QD̄([P_{QD}, ε])` whenever `[P_{QD}, ε] ≠ ∅`. -/
 theorem lem_leqn_qd (P : QDistProblem Θ QIn QOut HOut d) (n : ℕ) {ε : ℝ}
     (hfeas : (P.feasible ε).Nonempty) :
@@ -765,14 +766,14 @@ theorem lem_leqn_qd (P : QDistProblem Θ QIn QOut HOut d) (n : ℕ) {ε : ℝ}
           have hn0 : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hn.ne'
           field_simp
 
-/-- **Proposition `Prop_equal_QD`** (`Proof_additivity.tex:137–142`):
+/-- **Proposition `Prop_equal_QD`** (`Proof_additivity.tex:123–125`):
 `QD̄([P_{QD}, ε]^n) = n · QD̄([P_{QD}, ε])` whenever `[P_{QD}, ε] ≠ ∅`. -/
 theorem prop_equal_qd (P : QDistProblem Θ QIn QOut HOut d) (n : ℕ) {ε : ℝ}
     (hfeas : (P.feasible ε).Nonempty) :
     P.expCoord n ε = (n : ℝ) * P.exp ε :=
   le_antisymm (lem_leqn_qd P n hfeas) (lem_nleq_qd P n hfeas)
 
-/-- **Lemma `Lem_nE_randomized_QD`** (`Proof_additivity.tex:145–167`):
+/-- **Lemma `Lem_nleq_QR`** (`Proof_additivity.tex:129–132`):
 `n · QR̄([P_{QR}, ε]) ≤ QR̄([P_{QR}, ε]^n)` whenever `[P_{QR}, ε] ≠ ∅`. -/
 theorem lem_nleq_qr [Nonempty Θ] (P : QRandProblem Θ QIn QOut HOut d) (n : ℕ) {ε : ℝ}
     (hfeas : (P.feasible ε).Nonempty) :
@@ -829,7 +830,7 @@ theorem lem_nleq_qr [Nonempty Θ] (P : QRandProblem Θ QIn QOut HOut d) (n : ℕ
           ⟨(π.worstCost : ℝ), by
             rintro _ ⟨μ, rfl⟩; exact π.expectedCost_le_worstCost _ (piProb μ)⟩ μs
 
-/-- **Lemma `Lem_En_randomized_QD`** (`Proof_additivity.tex:169–182`):
+/-- **Lemma `Lem_leqn_QR`** (`Proof_additivity.tex:134–137`):
 `QR̄([P_{QR}, ε]^n) ≤ n · QR̄([P_{QR}, ε])` whenever `[P_{QR}, ε] ≠ ∅`. -/
 theorem lem_leqn_qr [Nonempty Θ] (P : QRandProblem Θ QIn QOut HOut d) (n : ℕ) {ε : ℝ}
     (hfeas : (P.feasible ε).Nonempty) :
@@ -874,7 +875,7 @@ theorem lem_leqn_qr [Nonempty Θ] (P : QRandProblem Θ QIn QOut HOut d) (n : ℕ
           have hn0 : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hn.ne'
           field_simp
 
-/-- **Proposition `Prop_direct_sum_randomized_QD`** (`Proof_additivity.tex:185–190`):
+/-- **Proposition `Prop_equal_QR`** (`Proof_additivity.tex:139–141`):
 `QR̄([P_{QR}, ε]^n) = n · QR̄([P_{QR}, ε])` whenever `[P_{QR}, ε] ≠ ∅`. -/
 theorem prop_equal_qr [Nonempty Θ] (P : QRandProblem Θ QIn QOut HOut d) (n : ℕ) {ε : ℝ}
     (hfeas : (P.feasible ε).Nonempty) :
@@ -1225,7 +1226,7 @@ private theorem lem_algo_qd_aux (P : QDistProblem Θ QIn QOut HOut d) {β α : �
       simpa using hk_lim.add tendsto_q_rpow_neg_eighth
     exact hlim.congr' (by filter_upwards [hgood_ev] with n hn; simp [err, hn])
 
-/-- **Lemma `Lem_algo_QD`** (`Proof_algorithms.tex:68–77`, positive error `ε > 0`):
+/-- **Lemma `Lem_algo_QD`** (`Proof_algorithms.tex:99–111`, positive error `ε > 0`):
 For every `ε > 0` and `α ∈ (0, ε)`, there exist `π_n ∈ [P_{QD}, ε]^n` satisfying
 `|π_n| / n ≤ QD̄([P_{QD}, ε - α]) + o(1)`. -/
 theorem lem_algo_qd (P : QDistProblem Θ QIn QOut HOut d) {ε α : ℝ} (hα0 : 0 < α) (hαε : α < ε) :
@@ -1237,7 +1238,7 @@ theorem lem_algo_qd (P : QDistProblem Θ QIn QOut HOut d) {ε α : ℝ} (hα0 : 
     lem_algo_qd_aux P (P.feasible_pos (ε - α) (sub_pos.mpr hαε)) hα0
   exact ⟨πs, err, fun n ↦ by simpa using hcoord n, hcost, hlim⟩
 
-/-- **Lemma `Lem_algo_QD` at `ε = 0`** (`Proof_algorithms.tex:68–77`, with `[P_{QD}, 0] ≠ ∅`):
+/-- **Lemma `Lem_algo_QD` at `ε = 0`** (`Proof_algorithms.tex:99–111`, with `[P_{QD}, 0] ≠ ∅`):
 For every `α > 0`, there exist `π_n ∈ [P_{QD}^n, α]` satisfying
 `|π_n| / n ≤ QD̄([P_{QD}, 0]) + o(1)`. -/
 theorem lem_algo_qd_zero (P : QDistProblem Θ QIn QOut HOut d) (hfeas0 : (P.feasible 0).Nonempty)
@@ -1374,7 +1375,7 @@ private theorem lem_algo_qr_aux [Nonempty Θ] (P : QRandProblem Θ QIn QOut HOut
       simpa using hk_lim.add tendsto_q_rpow_neg_eighth
     exact hlim.congr' (by filter_upwards [hgood_ev] with n hn; simp [err, hn])
 
-/-- **Lemma `Lem_algo_QR`** (`Proof_algorithms.tex:88–97`, positive error `ε > 0`):
+/-- **Lemma `Lem_algo_QR`** (`Proof_algorithms.tex:114–126`, positive error `ε > 0`):
 For every `ε > 0` and `α ∈ (0, ε)`, there exist `π_n ∈ [P_{QR}, ε]^n` satisfying
 `|π_n| / n ≤ QR̄([P_{QR}, ε - α]) + o(1)`. -/
 theorem lem_algo_qr [Nonempty Θ] (P : QRandProblem Θ QIn QOut HOut d)
@@ -1387,7 +1388,7 @@ theorem lem_algo_qr [Nonempty Θ] (P : QRandProblem Θ QIn QOut HOut d)
     lem_algo_qr_aux P (P.feasible_pos (ε - α) (sub_pos.mpr hαε)) hα0
   exact ⟨πs, err, fun n ↦ by simpa using hcoord n, hcost, hlim⟩
 
-/-- **Lemma `Lem_algo_QR` at `ε = 0`** (`Proof_algorithms.tex:88–97`, with `[P_{QR}, 0] ≠ ∅`):
+/-- **Lemma `Lem_algo_QR` at `ε = 0`** (`Proof_algorithms.tex:114–126`, with `[P_{QR}, 0] ≠ ∅`):
 For every `α > 0`, there exist `π_n ∈ [P_{QR}^n, α]` satisfying
 `|π_n| / n ≤ QR̄([P_{QR}, 0]) + o(1)`. -/
 theorem lem_algo_qr_zero [Nonempty Θ] (P : QRandProblem Θ QIn QOut HOut d)

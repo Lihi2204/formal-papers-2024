@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Andrzej Dudek, Jarosław Grytczuk, Andrzej Ruciński, "Largest bipartite sub-matchings of a random
-ordered matching or a problem with socks", arXiv:2402.02223v1, https://arxiv.org/abs/2402.02223.
+ordered matching or a problem with socks", arXiv:2402.02223v2, https://arxiv.org/abs/2402.02223.
 Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -18,7 +18,7 @@ Formalization of collectable `r`-patterns, uniform boundedness `z_P(M) = O(1)` f
 non-collectable patterns, uniqueness of `P_0 = AABABB` as the sole non-collectable `3`-pattern,
 and the `r`-partite pattern family `\mathcal{Q}^{(r)}` from Section 4 of Andrzej Dudek, Jarosław
 Grytczuk, and Andrzej Ruciński, *Largest bipartite sub-matchings of a random ordered matching or a
-problem with socks* (`arXiv:2402.02223v1`, `main.tex`).
+problem with socks* (`arXiv:2402.02223v2`, `main.tex`).
 
 ## Main declarations
 

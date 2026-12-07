@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jannik Irmai, Lucas Fabian Naumann, Bjoern
-   Andres, "Chorded cycle facets of the clique partitioning polytope", arXiv:2411.03407 (v1),
+   Andres, "Chorded cycle facets of the clique partitioning polytope", arXiv:2411.03407 (v3),
    https://arxiv.org/abs/2411.03407. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,12 +34,12 @@ coefficient $b_{\{i, i+p\}}$ vanishes for $q + 1 \le p \le \lfloor k / 2 \rfloor
 
 ## Source correspondence
 
-- `sections/chorded-cycles.tex` (`arXiv:2411.03407v1`, Section 4,
+- `sections/chorded-cycles.tex` (`arXiv:2411.03407v3`, Section 4,
   lines 252–347): vanishing of $b_{\{i, i+p\}}$ for $p \in \{q + 1, \dots, \lfloor k / 2 \rfloor\}$.
 
 ## Formalization notes
 
-- In `sections/chorded-cycles.tex` (`arXiv:2411.03407v1`, Section 4,
+- In `sections/chorded-cycles.tex` (`arXiv:2411.03407v3`, Section 4,
   lines 331–335), the unnumbered 4-term $\psi$-display for $b_{\{i, i + s q + q\}}$ uses block size
   $3 > q$ in its fourth tuple when $q = 2$ (`long_chord_sq_add_q_tuple_not_kq_feasible_q2`) and,
   for $q \ge 3$ ($k = 17, q = 4, s = 1$), evaluates on the basis functional $e_{\{14, 8\}}$ to

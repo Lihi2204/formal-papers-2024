@@ -106,13 +106,13 @@ theorem weaken_eq_minSubsumes_canon {bv : Finset V} (L : BoundedLang Sig V bv) (
 lemma weaken_subset_canon {bv : Finset V} (L : BoundedLang Sig V bv) (bo : L.BaseOrder)
     (φ : L.Form) (st : FOState.{u, v, w, s} Sig V) :
     L.weaken bo φ st ⊆ L.canonSet bo := by
-  rw [weaken_eq_minSubsumes_canon]
+  rw [L.weaken_eq_minSubsumes_canon bo φ st]
   exact fun _ h => (L.minSubsumes_subset _ h).1
 
 lemma weaken_isAntichain {bv : Finset V} (L : BoundedLang Sig V bv) (bo : L.BaseOrder)
     (φ : L.Form) (st : FOState.{u, v, w, s} Sig V) :
     IsAntichain L.Subsumes (L.weaken bo φ st) :=
-  L.minSubsumes_isAntichain _
+  L.minSubsumes_isAntichain (L.canon bo '' {ψ : L.Form | L.Subsumes φ ψ ∧ L.Realize st ψ})
 
 lemma subsumes_of_mem_weaken {bv : Finset V} (L : BoundedLang Sig V bv) (bo : L.BaseOrder)
     {φ θ : L.Form} {st : FOState.{u, v, w, s} Sig V} (h : θ ∈ L.weaken bo φ st) :

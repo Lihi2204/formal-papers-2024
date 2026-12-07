@@ -1,7 +1,9 @@
 # A Monadic Calculus with Episodic Flows (`arXiv:2412.07939`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Sotirios Henning, *A Monadic Calculus with Episodic Flows*
-(`arXiv:2412.07939v1`), proved entirely under standard Lean axioms (`propext`, `Classical.choice`,
+(`arXiv:2412.07939v2`), proved entirely under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`) inside namespace `Papers.arxiv_2412_07939`.
 
 ## Source & Attribution
@@ -9,7 +11,7 @@ Lean 4 formalization of Sotirios Henning, *A Monadic Calculus with Episodic Flow
 - **Title**: *A Monadic Calculus with Episodic Flows*
 - **Author(s)**: Sotirios Henning
 - **Copyright**: Copyright © 2024 Sotirios Henning (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2412.07939 (`arXiv:2412.07939v1`)
+- **Source**: https://arxiv.org/abs/2412.07939 (`arXiv:2412.07939v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -31,7 +33,7 @@ carriers (`CategoryTheory.Cat`, `CategoryTheory.Paths`, `CategoryTheory.Groupoid
 
 ## Formalization Notes
 
-During formalization of `main.tex` (`arXiv:2412.07939v1`), several
+During formalization of `main.tex` (`arXiv:2412.07939v2`), several
 statements required small hypothesis or indexing clarifications to hold unconditionally. In each
 case, we formalize both a compiling counterexample/witness under standard Lean axioms and the
 repaired statement:

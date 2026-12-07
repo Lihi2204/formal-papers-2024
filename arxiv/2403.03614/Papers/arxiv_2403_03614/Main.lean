@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oothan Nweit, Daqing Yang, "On the mod $k$
-   chromatic index of graphs", arXiv:2403.03614v2 (arXiv:2403.03614),
+   chromatic index of graphs", arXiv:2403.03614v3 (arXiv:2403.03614),
    https://arxiv.org/abs/2403.03614, DOI: https://doi.org/10.46298/dmtcs.13187. Original paper
    copyright (c) 2024 Oothan Nweit, Daqing Yang, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (Section 5 of
@@ -20,11 +20,11 @@ import Papers.arxiv_2403_03614.PartialColoring
 import Papers.arxiv_2403_03614.SplitColoring
 
 /-!
-# Main Bounds on the Mod `k` Chromatic Index (`arXiv:2403.03614v2`)
+# Main Bounds on the Mod `k` Chromatic Index (`arXiv:2403.03614v3`)
 
 Formalizes the main theorem, Botler–Colucci–Kohayakawa's bound, the exact `171k - 87`
 split-ordering bound from Section 2's `\remark`, the `[Finite V]` interface to Conjecture
-`\label{conj}`, and intended-domain non-vacuity benchmarks for Nweit–Yang (`arXiv:2403.03614v2`),
+`\label{conj}`, and intended-domain non-vacuity benchmarks for Nweit–Yang (`arXiv:2403.03614v3`),
 *"On the mod $k$ chromatic index of graphs"*:
 
 1. **Maximal `1 mod k` subgraph decomposition (`exists_decomp_orientation`)**:
@@ -67,7 +67,7 @@ split-ordering bound from Section 2's `\remark`, the `[Finite V]` interface to C
 
 ## Source correspondence
 
-- `mkkk-11-07-dmtcs-episciences.tex` (`arXiv:2403.03614v2`):
+- `mkkk-11-07-dmtcs-episciences.tex` (`arXiv:2403.03614v3`):
   - Theorem `\label{BCK}` (`lines 134–136`): `modEdgeChromaticIndex_le_bck`.
   - Conjecture `\label{conj}` (`lines 139–141`):
     `exists_constant_modEdgeChromaticIndex_le_of_bckConjecture`.

@@ -68,14 +68,14 @@ Sections 4.1 and 4.2):
 Formalizes `section_decbranching.tex` (lines 114–282 and 373–383,
 `arXiv:2410.22147v1`):
 
-- `\label{eq:example:epsilon}`, `\label{fig:example:epsilon}` (`section_decbranching.tex:116-252`):
+- Eq. (17), Figure 2 (`section_decbranching.tex:116-252`):
   `epsExampleMIP`, `fig2_block1_vertices`, `fig2_block2_vertices`,
   `mem_epsExampleMIP_lpRelaxation_iff`, `mem_epsExampleMIP_feasibleSet_iff`,
   `epsExampleMIP_isOptimal_iff`.
 - Initial DB root iteration (`section_decbranching.tex:254-262`):
   `epsExampleMIP_root_lp_opt`, `epsExampleMIP_root_subproblem0_empty`,
   `epsExampleMIP_iter_lp_opt`.
-- `\label{remark:DB:epsilon}` (`section_decbranching.tex:263-281`):
+- Remark 4.1 (`section_decbranching.tex:263-281`):
   `epsExampleMIP_remark_many_iterations`,
   `epsExampleMIP_remark_block1_infeasible_cutoff`,
   `epsExampleMIP_remark_block2_suboptimal_cutoff`.
@@ -112,9 +112,9 @@ def epsExampleMIP :
   g q i := match q.val, i.val with
     | 0, 0 => 2 | 0, 1 => -3 | 0, _ => 0
     | _, 0 => 0 | _, 1 => -2 | _, 2 => 0 | _, _ => -1
-  A_row _ := Matrix.of fun _ _ ↦ 1
-  B_row _ := Matrix.of fun _ _ ↦ 0
-  g_row _ := 1
+  ARow _ := Matrix.of fun _ _ ↦ 1
+  BRow _ := Matrix.of fun _ _ ↦ 0
+  gRow _ := 1
 
 /-- Assemble scalar coordinates `(x₁, x₂, y₁, y₂)` into a candidate solution pair of
 `epsExampleMIP`. -/

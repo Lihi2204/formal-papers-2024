@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: James Yang, Trevor Hastie, "A Fast
    Coordinate Descent Method for High-Dimensional Non-Negative Least Squares using a Unified
-   Sparse Regression Framework", arXiv:2410.03014 (v1), https://arxiv.org/abs/2410.03014.
+   Sparse Regression Framework", arXiv:2410.03014 (v2), https://arxiv.org/abs/2410.03014.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,11 +20,11 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
 /-!
-# Compiled Source Discrepancy Counterexamples (arXiv:2410.03014v1)
+# Compiled Source Discrepancy Counterexamples (arXiv:2410.03014v2)
 
 This module formalizes six explicit matrix and polyhedral counterexamples to statements in
 James Yang and Trevor Hastie, *A Fast Coordinate Descent Method for High-Dimensional Non-Negative
-Least Squares using a Unified Sparse Regression Framework* (`arXiv:2410.03014v1`):
+Least Squares using a Unified Sparse Regression Framework* (`arXiv:2410.03014v2`):
 
 - `erratum_polyhedron_interior_counterexample`: when a half-space presentation
   `A.halfspacePolyhedron b` contains a zero row `A i = 0` with `b i = 0`, the topological interior
@@ -73,7 +73,7 @@ Least Squares using a Unified Sparse Regression Framework* (`arXiv:2410.03014v1`
 ## Formalization Notes
 
 Each declaration in this module provides a verified Lean counterexample on `Matrix` and `Set`
-carriers satisfying the standing assumptions of `arXiv:2410.03014v1`.
+carriers satisfying the standing assumptions of `arXiv:2410.03014v2`.
 -/
 
 public section

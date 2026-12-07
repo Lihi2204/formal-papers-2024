@@ -84,8 +84,8 @@ noncomputable def cpcLocalDiv (D : Finset ℚ) (inp : (ℕ × List (List ℕ)) �
 monomial `μ` (even for arbitrary raw `idxPts`). -/
 theorem cpcLocalDiv_wf_of_wf (D : Finset ℚ) {r : ℕ} (idxPts : List (List ℕ)) {μ : RawMonom}
     (hμ : RawMonom.WF r μ) :
-    let rem := (cpcLocalDiv D ((r, idxPts), μ)).1
-    RawPoly.WF r rem ∧ ∀ u ∈ rem, u.1.length ≤ μ.length := by
+    RawPoly.WF r (cpcLocalDiv D ((r, idxPts), μ)).1 ∧
+      ∀ u ∈ (cpcLocalDiv D ((r, idxPts), μ)).1, u.1.length ≤ μ.length := by
   have hlocG_wf : ∀ g ∈ (fglmOnIdxPts D (r, idxPts)).1,
       RawPoly.WF r g ∧ ∀ u ∈ g, u.1.length ≤ (g.headD ([], 0)).1.length := by
     have hfstep : ∀ (pts : List (List ℚ))
@@ -279,20 +279,18 @@ theorem cpcLocalDiv_spec (D : Finset ℚ) {r : ℕ} {idxPts : List (List ℕ)} {
     (hidx_ne : idxPts ≠ [])
     (_hidx_rows : ∀ row ∈ idxPts, row.length = r ∧ ∀ a ∈ row, a < D.card)
     (hμ : RawMonom.WF r μ) :
-    let locG := (fglmOnIdxPts D (r, idxPts)).1
-    let res := cpcLocalDiv D ((r, idxPts), μ)
-    let rem := res.1
-    let steps := res.2
-    RawPoly.WF r rem ∧
-    (∀ t ∈ rem, t.1.length ≤ μ.length ∧ ¬ rawMonomLt μ t.1 = true ∧
-      ∀ g ∈ locG, ¬ rawToMonom r (g.headD ([], 0)).1 ≤ rawToMonom r t.1) ∧
-    (∀ st ∈ steps, RawMonom.WF r st.1.1 ∧ st.1.2 ≠ 0 ∧ st.2 ∈ locG ∧
+    RawPoly.WF r (cpcLocalDiv D ((r, idxPts), μ)).1 ∧
+    (∀ t ∈ (cpcLocalDiv D ((r, idxPts), μ)).1, t.1.length ≤ μ.length ∧ ¬ rawMonomLt μ t.1 = true ∧
+      ∀ g ∈ (fglmOnIdxPts D (r, idxPts)).1, ¬ rawToMonom r (g.headD ([], 0)).1 ≤ rawToMonom r t.1) ∧
+    (∀ st ∈ (cpcLocalDiv D ((r, idxPts), μ)).2,
+      RawMonom.WF r st.1.1 ∧ st.1.2 ≠ 0 ∧ st.2 ∈ (fglmOnIdxPts D (r, idxPts)).1 ∧
       st.1.1.length + (st.2.headD ([], 0)).1.length ≤ μ.length ∧
       _root_.MonomialOrder.degLex.toSyn
         (rawToMonom r st.1.1 + rawToMonom r (st.2.headD ([], 0)).1) ≤
         _root_.MonomialOrder.degLex.toSyn (rawToMonom r μ)) ∧
-    monomial (rawToMonom r μ) (1 : ℚ) = rawToMvPoly r rem +
-      (steps.map fun st ↦ monomial (rawToMonom r st.1.1) st.1.2 * rawToMvPoly r st.2).sum := by
+    monomial (rawToMonom r μ) (1 : ℚ) = rawToMvPoly r (cpcLocalDiv D ((r, idxPts), μ)).1 +
+      ((cpcLocalDiv D ((r, idxPts), μ)).2.map
+        fun st ↦ monomial (rawToMonom r st.1.1) st.1.2 * rawToMvPoly r st.2).sum := by
   set pts := idxPts.map fun row ↦ row.map fun a ↦ (domList D).getD a 0
   have hpts_ne : pts ≠ [] := fun h ↦ hidx_ne (by simpa [pts] using h)
   have hfg := (fglmRun_spec r hpts_ne).2.1
@@ -696,10 +694,9 @@ theorem cpcLocalDivLookup_spec (D : Finset ℚ) (d : ℕ) :
       ∀ u ∈ (cpcLocalDivLookup D d ((r, idxPts), μ)).1, u.1.length ≤ μ.length) ∧
     (∃ Δ M L : ℕ, 1 ≤ Δ ∧ 1 ≤ M ∧ 1 ≤ L ∧
       ∀ inp,
-        let out := cpcLocalDivLookup D d inp
-        out.1.length ≤ L ∧ out.2.length ≤ L ∧
-        (∀ t ∈ out.1, t.2.den ∣ Δ ∧ t.2.num.natAbs ≤ M) ∧
-        (∀ s ∈ out.2, s.1.2.den ∣ Δ ∧ s.1.2.num.natAbs ≤ M ∧
+        (cpcLocalDivLookup D d inp).1.length ≤ L ∧ (cpcLocalDivLookup D d inp).2.length ≤ L ∧
+        (∀ t ∈ (cpcLocalDivLookup D d inp).1, t.2.den ∣ Δ ∧ t.2.num.natAbs ≤ M) ∧
+        (∀ s ∈ (cpcLocalDivLookup D d inp).2, s.1.2.den ∣ Δ ∧ s.1.2.num.natAbs ≤ M ∧
           s.2.length ≤ L ∧ ∀ t ∈ s.2, t.2.den ∣ Δ ∧ t.2.num.natAbs ≤ M)) := by
   obtain ⟨hpoly, hle, hwf, hbnd⟩ := boundedDivLookup_spec (cpcLocalDiv D)
     (fun _ idxPts _ hμ ↦ cpcLocalDiv_wf_of_wf D idxPts hμ) (fglmDivBound D.card d)

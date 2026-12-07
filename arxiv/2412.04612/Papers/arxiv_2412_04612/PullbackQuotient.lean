@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dali Zangurashvili, "The criteria for the
    uniqueness of a weight homomorphism of a baric algebra", arXiv:2412.04612,
-   https://arxiv.org/abs/2412.04612v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2412.04612v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -41,15 +41,16 @@ sharp `IsBaric` repair for Corollary 4.8 and an explicit non-baric counterexampl
   `Papers.arxiv_2412_04612.lemma_4_2_commutes`,
   `Papers.arxiv_2412_04612.lemma_4_2_unique`,
   `Papers.arxiv_2412_04612.lemma_4_2_isPullback`,
-  `Papers.arxiv_2412_04612.corollary_4_3`: pullback square and fiber bijection.
+  `Papers.arxiv_2412_04612.corollary43`: pullback square and fiber bijection.
 * `Papers.arxiv_2412_04612.semiNaturalWeightMap`,
   `Papers.arxiv_2412_04612.lemma_4_4`,
   `Papers.arxiv_2412_04612.lemma_4_5`,
   `Papers.arxiv_2412_04612.lemma_4_6`: the weight-assignment map `G : S → W` and its fibers.
 * `Papers.arxiv_2412_04612.semiNaturalCosetSetoid`,
-  `Papers.arxiv_2412_04612.proposition_4_7`: bijection between left-coset classes of
+  `Papers.arxiv_2412_04612.proposition47`: bijection between left-coset classes of
   semi-natural bases and weight homomorphisms.
 * `Papers.arxiv_2412_04612.corollary_4_8_equiv_iii_iv`,
+  `Papers.arxiv_2412_04612.corollary_4_8_imp_ii_of_i`,
   `Papers.arxiv_2412_04612.corollary_4_8_baric_equiv_i_ii`,
   `Papers.arxiv_2412_04612.corollary_4_8_semiNatural_tfae`,
   `Papers.arxiv_2412_04612.corollary_4_8_unrepaired_counterexample`: Corollary 4.8 and its
@@ -63,14 +64,15 @@ sharp `IsBaric` repair for Corollary 4.8 and an explicit non-baric counterexampl
   - Lemma 4.1 (lines 341–343) -> `lemma_4_1`
   - Lemma 4.2 (lines 352–360) -> `SemiNaturalBasis`, `semiNaturalTransitionMap`,
     `inducedEtheringtonMap`, `lemma_4_2_commutes`, `lemma_4_2_unique`, `lemma_4_2_isPullback`
-  - Corollary 4.3 (lines 362–364) -> `corollary_4_3`
+  - Corollary 4.3 (lines 362–364) -> `corollary43`
   - Lemma 4.4 (lines 369–384) -> `semiNaturalWeightMap`, `lemma_4_4`
   - Lemma 4.5 (lines 388–394) -> `lemma_4_5`
   - Lemma 4.6 (lines 396–402) -> `lemma_4_6`
-  - Proposition 4.7 (lines 405–411) -> `semiNaturalCosetSetoid`, `proposition_4_7`
+  - Proposition 4.7 (lines 405–411) -> `semiNaturalCosetSetoid`, `proposition47`
   - Corollary 4.8 (lines 414–432) -> `corollary_4_8_equiv_iii_iv`, `corollary_4_8_imp_ii_of_iii`,
-    `corollary_4_8_imp_i_of_iii`, `corollary_4_8_baric_equiv_i_ii`,
-    `corollary_4_8_semiNatural_tfae`, `corollary_4_8_unrepaired_counterexample`
+    `corollary_4_8_imp_i_of_iii`, `corollary_4_8_imp_ii_of_i`,
+    `corollary_4_8_baric_equiv_i_ii`, `corollary_4_8_semiNatural_tfae`,
+    `corollary_4_8_unrepaired_counterexample`
 
 ## Formalization Notes
 
@@ -261,7 +263,7 @@ theorem lemma_4_2_isPullback [Nonempty ι] (f : Module.Basis ι K A) {X : Type*}
 
 /-- **Corollary 4.3**: For any basis `f` of `A`, the set `S` of semi-natural bases is in
 bijection with the preimage of `Eth(f)` under `rowSumMap : GL_ι(K) → K^ι \ {0}`. -/
-noncomputable def corollary_4_3 [Nonempty ι] (f : Module.Basis ι K A) :
+noncomputable def corollary43 [Nonempty ι] (f : Module.Basis ι K A) :
     SemiNaturalBasis ι K A ≃
       {M : Matrix.GeneralLinearGroup ι K // (rowSumMap M).1 ∈ f.etheringtonSolutions} where
   toFun e := ⟨semiNaturalTransitionMap f e, (inducedEtheringtonMap f e).2⟩
@@ -359,12 +361,12 @@ lemma lemma_4_6 [Nonempty ι] (f : Module.Basis ι K A) :
   have hM_mem : (rowSumMap M).1 ∈ f.etheringtonSolutions := by
     rw [rowSumMap_val, hM_mulVec]
     exact x.2
-  let e : SemiNaturalBasis ι K A := (corollary_4_3 f).symm ⟨M, hM_mem⟩
+  let e : SemiNaturalBasis ι K A := (corollary43 f).symm ⟨M, hM_mem⟩
   refine ⟨e, (proposition_2_1 f).injective ?_⟩
   rw [← lemma_4_5 f e]
   apply Subtype.ext
   have hMe : semiNaturalTransitionMap f e = M :=
-    congrArg Subtype.val ((corollary_4_3 f).apply_symm_apply ⟨M, hM_mem⟩)
+    congrArg Subtype.val ((corollary43 f).apply_symm_apply ⟨M, hM_mem⟩)
   change (rowSumMap (semiNaturalTransitionMap f e)).1 = x.1
   rw [hMe, rowSumMap_val, hM_mulVec]
 
@@ -407,7 +409,7 @@ lemma semiNaturalCosetSetoid_iff_weightMap_eq [Nonempty ι] (f : Module.Basis ι
 /-- **Proposition 4.7**: The set `NonAssocRing.weightHomSet K A` of weight homomorphisms of `A`
 is in bijection with the quotient `Quotient (semiNaturalCosetSetoid f)` of semi-natural bases by
 left-coset equivalence modulo `Matrix.rowSumOneSubgroup ι K`. -/
-noncomputable def proposition_4_7 [Nonempty ι] (f : Module.Basis ι K A) :
+noncomputable def proposition47 [Nonempty ι] (f : Module.Basis ι K A) :
     Quotient (semiNaturalCosetSetoid f) ≃ NonAssocRing.weightHomSet K A :=
   Equiv.ofBijective
     (Quotient.lift semiNaturalWeightMap (fun _ _ h =>
@@ -437,8 +439,8 @@ theorem corollary_4_8_equiv_iii_iv [Nonempty ι] (f : Module.Basis ι K A) :
     · rintro ⟨e, rfl⟩
       exact (inducedEtheringtonMap f e).2
     · intro hM
-      exact ⟨(corollary_4_3 f).symm ⟨M, hM⟩,
-        congrArg Subtype.val ((corollary_4_3 f).apply_symm_apply ⟨M, hM⟩)⟩
+      exact ⟨(corollary43 f).symm ⟨M, hM⟩,
+        congrArg Subtype.val ((corollary43 f).apply_symm_apply ⟨M, hM⟩)⟩
   rw [hrange]
 
 omit [SMulCommClass K A A] [IsScalarTower K A A] in
@@ -475,13 +477,30 @@ theorem corollary_4_8_imp_i_of_iii [Nonempty ι] (f : Module.Basis ι K A)
   have hbaric : NonAssocRing.IsBaric K A := (theorem_2_4 f).mpr ⟨e₀.1, e₀.2⟩
   obtain ⟨ω₀, hω₀⟩ := (NonAssocRing.isBaric_iff K A).mp hbaric
   refine ⟨ω₀, hω₀, fun ω hω => ?_⟩
-  let q := (proposition_4_7 f).symm ⟨ω, (NonAssocRing.mem_weightHomSet K A).mpr hω⟩
-  let q₀ := (proposition_4_7 f).symm ⟨ω₀, (NonAssocRing.mem_weightHomSet K A).mpr hω₀⟩
+  let q := (proposition47 f).symm ⟨ω, (NonAssocRing.mem_weightHomSet K A).mpr hω⟩
+  let q₀ := (proposition47 f).symm ⟨ω₀, (NonAssocRing.mem_weightHomSet K A).mpr hω₀⟩
   have hqq₀ : q = q₀ := by
     refine Quotient.inductionOn₂ q q₀ fun e e' => Quotient.sound ?_
     exact corollary_4_8_imp_ii_of_iii f hiii e e'
-  have hw := congrArg (fun z => ((proposition_4_7 f) z).1) hqq₀
+  have hw := congrArg (fun z => ((proposition47 f) z).1) hqq₀
   simpa [q, q₀] using hw
+
+/-- **Corollary 4.8 ((i) ⇒ (ii))**: If `A` has a unique weight homomorphism, then for any basis
+`f`, all semi-natural bases have transition matrices to `f` in the same left coset of
+`RS_n(K)` (this direction holds without assuming `IsBaric K A` separately). -/
+theorem corollary_4_8_imp_ii_of_i [Nonempty ι] (f : Module.Basis ι K A)
+    (hi : ∃! ω : A →ₙₐ[K] K, ω ≠ 0) :
+    ∀ e e' : SemiNaturalBasis ι K A,
+      ∃ R ∈ Matrix.rowSumOneSubgroup ι K,
+        semiNaturalTransitionMap f e = semiNaturalTransitionMap f e' * R := by
+  rcases hi with ⟨_, _, huniq⟩
+  intro e e'
+  have hw_eq : semiNaturalWeightMap e = semiNaturalWeightMap e' := by
+    apply Subtype.ext
+    exact
+      (huniq _ ((NonAssocRing.mem_weightHomSet K A).mp (semiNaturalWeightMap e).2)).trans
+        (huniq _ ((NonAssocRing.mem_weightHomSet K A).mp (semiNaturalWeightMap e').2)).symm
+  exact (semiNaturalCosetSetoid_iff_weightMap_eq f e e').mpr hw_eq
 
 /-- **Corollary 4.8 (Repaired equivalence `(i) ⇔ (ii)` for baric algebras)**: When `A` is baric,
 `A` has a unique weight homomorphism if and only if for any basis `f`, all semi-natural bases
@@ -493,21 +512,15 @@ theorem corollary_4_8_baric_equiv_i_ii [Nonempty ι] (f : Module.Basis ι K A)
         ∃ R ∈ Matrix.rowSumOneSubgroup ι K,
           semiNaturalTransitionMap f e = semiNaturalTransitionMap f e' * R := by
   constructor
-  · rintro ⟨ω, hω, huniq⟩ e e'
-    have hw_eq : semiNaturalWeightMap e = semiNaturalWeightMap e' := by
-      apply Subtype.ext
-      exact
-        (huniq _ ((NonAssocRing.mem_weightHomSet K A).mp (semiNaturalWeightMap e).2)).trans
-          (huniq _ ((NonAssocRing.mem_weightHomSet K A).mp (semiNaturalWeightMap e').2)).symm
-    exact (semiNaturalCosetSetoid_iff_weightMap_eq f e e').mpr hw_eq
+  · exact corollary_4_8_imp_ii_of_i f
   · intro hii
     obtain ⟨ω₀, hω₀⟩ := (NonAssocRing.isBaric_iff K A).mp hbaric
     refine ⟨ω₀, hω₀, fun ω hω => ?_⟩
-    let q := (proposition_4_7 f).symm ⟨ω, (NonAssocRing.mem_weightHomSet K A).mpr hω⟩
-    let q₀ := (proposition_4_7 f).symm ⟨ω₀, (NonAssocRing.mem_weightHomSet K A).mpr hω₀⟩
+    let q := (proposition47 f).symm ⟨ω, (NonAssocRing.mem_weightHomSet K A).mpr hω⟩
+    let q₀ := (proposition47 f).symm ⟨ω₀, (NonAssocRing.mem_weightHomSet K A).mpr hω₀⟩
     have hqq₀ : q = q₀ :=
       Quotient.inductionOn₂ q q₀ fun e e' => Quotient.sound (hii e e')
-    have hw := congrArg (fun z => ((proposition_4_7 f) z).1) hqq₀
+    have hw := congrArg (fun z => ((proposition47 f) z).1) hqq₀
     simpa [q, q₀] using hw
 
 /-- **Corollary 4.8 (Four-way equivalence when `f` is semi-natural)**: If `f` is a semi-natural

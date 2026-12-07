@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Iván Jiménez and Dragan Vukotić, "Non-normable spaces of analytic functions",
-arXiv:2407.21212 (v1), https://arxiv.org/abs/2407.21212v1. Original paper copyright (c) 2024 the
+arXiv:2407.21212 (v2), https://arxiv.org/abs/2407.21212v2. Original paper copyright (c) 2024 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -15,7 +15,7 @@ public import PaperLib.Analysis.Complex.DiskSpace.QuasiRadialLimit
 # Preliminary Facts on Quasi-Normed Disc Hardy and Bergman Spaces
 
 Formalizes Section 2 of Iván Jiménez and Dragan Vukotić,
-*Non-normable spaces of analytic functions* (`arXiv:2407.21212v1`), proved under standard Lean
+*Non-normable spaces of analytic functions* (`arXiv:2407.21212v2`), proved under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 * **Section 2.1**: monotonicity and limit characterization of the radial
@@ -70,7 +70,7 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2407.21212v1`, Section 2,
+Corresponds to `main.tex` (`arXiv:2407.21212v2`, Section 2,
 ):
 * : `Papers.arxiv_2407_21212.radialMean_mono_hardy`,
   `Papers.arxiv_2407_21212.tendsto_radialMean_hardy`,

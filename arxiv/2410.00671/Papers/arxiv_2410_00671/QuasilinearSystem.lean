@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Martin Gugat, "New Lyapunov functions for systems with source terms", arXiv:2410.00671,
+Martin Gugat, "New Lyapunov functions for systems with source terms", arXiv:2410.00671v1,
 https://arxiv.org/abs/2410.00671. Original paper copyright (c) 2024 Martin Gugat, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -32,9 +32,9 @@ import Mathlib.MeasureTheory.Measure.Interval
 
 This module formalizes the $2 \times 2$ diagonal quasilinear hyperbolic balance law system with
 linear boundary feedback controls and weighted quadratic Lyapunov functionals from Sections 7--8
-of Martin Gugat, *New Lyapunov functions for systems with source terms* (`arXiv:2410.00671`),
-together with exact time differentiation, integration by parts, coercivity bounds, exponential
-Grönwall decay, and monotonicity on $[0, T]$.
+(`main.tex:1655-2559`) of Martin Gugat, *New Lyapunov functions for systems with source terms*
+(`arXiv:2410.00671v1`), together with exact time differentiation, integration by parts, coercivity
+bounds, exponential Grönwall decay, and monotonicity on $[0, T]$.
 
 ## Main declarations
 
@@ -75,14 +75,14 @@ Grönwall decay, and monotonicity on $[0, T]$.
 
 ## Source correspondence
 
-- `main.tex`, Sections 7--8:
-  - `\eqref{hydrodiag}`, `\eqref{riemannfeedback0a}`, `\eqref{rb15062018astrich}`:
+- `main.tex`, Sections 7--8 (`main.tex:1655-2559`):
+  - Eqs. (17)--(19) (`main.tex:1671,1703,1708`):
     `HyperbolicBalance.IsClassicalQuasilinearSol`.
-  - `\eqref{sourcetermassumption}`, `\eqref{aprioribound1lemma}`:
+  - Eqs. (20)--(21) (`main.tex:1722,1727`):
     `HyperbolicBalance.HasQuasilinearSpeedBounds`.
-  - `\eqref{quelltermvoraussetzung}`: `HyperbolicBalance.HasLinearSourceUpperBound`.
-  - `\eqref{quelltermvoraussetzungdesta}`: `HyperbolicBalance.HasDestabilizingSourceLowerBound`.
-  - `\eqref{evontdefi}` and the Lyapunov differentiation / integration-by-parts identity:
+  - Eq. (22) (`main.tex:1739`): `HyperbolicBalance.HasLinearSourceUpperBound`.
+  - Eq. (30) (`main.tex:2176`): `HyperbolicBalance.HasDestabilizingSourceLowerBound`.
+  - Eq. (23) (`main.tex:1747`) and the Lyapunov differentiation / integration-by-parts identity:
     `HyperbolicBalance.quasilinearLyapunov`, `HyperbolicBalance.quasilinearEnergyL2`,
     `HyperbolicBalance.hasDerivWithinAt_quasilinearLyapunov`,
     `HyperbolicBalance.le_mul_exp_of_hasDerivWithinAt_le_neg_mul_Icc`,
@@ -93,7 +93,7 @@ Grönwall decay, and monotonicity on $[0, T]$.
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped Topology
@@ -147,7 +147,7 @@ theorem isClassicalQuasilinearSol_def (L T : ℝ) (lamPlus lamMinus GPlus GMinus
               GMinus (δPlus t x) (δMinus t x))
             (Icc 0 T) t) ∧
         (∀ t ∈ Icc 0 T, δPlus t 0 = k₀ * δMinus t 0 ∧ δMinus t L = kL * δPlus t L)) :=
-  rfl
+  by rw [IsClassicalQuasilinearSol]
 
 /-- Unfolding characterization of `HyperbolicBalance.IsClassicalQuasilinearSol`. -/
 @[simp, grind =]
@@ -167,7 +167,7 @@ theorem isClassicalQuasilinearSol_iff {L T : ℝ} {lamPlus lamMinus GPlus GMinus
               GMinus (δPlus t x) (δMinus t x))
             (Icc 0 T) t) ∧
         (∀ t ∈ Icc 0 T, δPlus t 0 = k₀ * δMinus t 0 ∧ δMinus t L = kL * δPlus t L) :=
-  Iff.rfl
+  by rw [isClassicalQuasilinearSol_def]
 
 section Projections
 
@@ -356,8 +356,8 @@ end SystemDefinition
 
 section SpeedBounds
 
-/-- Uniform hyperbolicity speed bounds `\eqref{aprioribound1lemma}` and spatial gradient bound
-`\eqref{sourcetermassumption}` for the characteristic speeds $\lambda_+(\delta)$ and
+/-- Uniform hyperbolicity speed bounds Eq. (21) and spatial gradient bound
+Eq. (20) (`main.tex:1722-1737`) for the characteristic speeds $\lambda_+(\delta)$ and
 $\lambda_-(\delta)$ on $[0, T] \times [0, L]$. -/
 def HasQuasilinearSpeedBounds (L T c d ε₀ : ℝ) (lamPlus lamMinus : ℝ → ℝ → ℝ)
     (δPlus δMinus : ℝ → ℝ → ℝ) : Prop :=
@@ -396,7 +396,7 @@ theorem hasQuasilinearSpeedBounds_def (L T c d ε₀ : ℝ) (lamPlus lamMinus : 
               (derivWithin (fun y ↦ lamMinus (δPlus t y) (δMinus t y)) (Icc 0 L) x)
               (Icc 0 L) x ∧
               |derivWithin (fun y ↦ lamMinus (δPlus t y) (δMinus t y)) (Icc 0 L) x| ≤ ε₀))) :=
-  rfl
+  by rw [HasQuasilinearSpeedBounds]
 
 /-- Unfolding characterization of `HyperbolicBalance.HasQuasilinearSpeedBounds`. -/
 @[simp, grind =]
@@ -419,7 +419,7 @@ theorem hasQuasilinearSpeedBounds_iff {L T c d ε₀ : ℝ} {lamPlus lamMinus : 
               (derivWithin (fun y ↦ lamMinus (δPlus t y) (δMinus t y)) (Icc 0 L) x)
               (Icc 0 L) x ∧
               |derivWithin (fun y ↦ lamMinus (δPlus t y) (δMinus t y)) (Icc 0 L) x| ≤ ε₀)) :=
-  Iff.rfl
+  by rw [hasQuasilinearSpeedBounds_def]
 
 section SpeedProjections
 
@@ -615,7 +615,7 @@ end SpeedBounds
 
 section SourceBounds
 
-/-- Linear upper growth bound `\eqref{quelltermvoraussetzung}` on the source terms:
+/-- Linear upper growth bound Eq. (22) (`main.tex:1739`) on the source terms:
 $|G_\pm(u, v)| \le M (|u| + |v|)$ with $M \ge 0$. -/
 def HasLinearSourceUpperBound (M : ℝ) (GPlus GMinus : ℝ → ℝ → ℝ) : Prop :=
   0 ≤ M ∧ ∀ u v, |GPlus u v| ≤ M * (|u| + |v|) ∧ |GMinus u v| ≤ M * (|u| + |v|)
@@ -624,14 +624,14 @@ def HasLinearSourceUpperBound (M : ℝ) (GPlus GMinus : ℝ → ℝ → ℝ) : P
 theorem hasLinearSourceUpperBound_def (M : ℝ) (GPlus GMinus : ℝ → ℝ → ℝ) :
     HasLinearSourceUpperBound M GPlus GMinus =
       (0 ≤ M ∧ ∀ u v, |GPlus u v| ≤ M * (|u| + |v|) ∧ |GMinus u v| ≤ M * (|u| + |v|)) :=
-  rfl
+  by rw [HasLinearSourceUpperBound]
 
 /-- Unfolding characterization of `HyperbolicBalance.HasLinearSourceUpperBound`. -/
 @[simp, grind =]
 theorem hasLinearSourceUpperBound_iff {M : ℝ} {GPlus GMinus : ℝ → ℝ → ℝ} :
     HasLinearSourceUpperBound M GPlus GMinus ↔
       0 ≤ M ∧ ∀ u v, |GPlus u v| ≤ M * (|u| + |v|) ∧ |GMinus u v| ≤ M * (|u| + |v|) :=
-  Iff.rfl
+  by rw [hasLinearSourceUpperBound_def]
 
 /-- Nonnegativity of the source bound constant `M`. -/
 theorem HasLinearSourceUpperBound.nonneg {M : ℝ} {GPlus GMinus : ℝ → ℝ → ℝ}
@@ -684,7 +684,7 @@ theorem hasLinearSourceUpperBound_zero {M : ℝ} (hM : 0 ≤ M) :
   ⟨hM, fun u v ↦ ⟨by simpa using mul_nonneg hM (add_nonneg (abs_nonneg u) (abs_nonneg v)),
     by simpa using mul_nonneg hM (add_nonneg (abs_nonneg u) (abs_nonneg v))⟩⟩
 
-/-- Destabilizing source lower bound `\eqref{quelltermvoraussetzungdesta}`:
+/-- Destabilizing source lower bound Eq. (30) (`main.tex:2176`):
 $u\, G_+(u, v) \ge N u^2$ and $v\, G_-(u, v) \ge N v^2$. -/
 def HasDestabilizingSourceLowerBound (N : ℝ) (GPlus GMinus : ℝ → ℝ → ℝ) : Prop :=
   ∀ u v, N * u ^ 2 ≤ u * GPlus u v ∧ N * v ^ 2 ≤ v * GMinus u v
@@ -693,14 +693,14 @@ def HasDestabilizingSourceLowerBound (N : ℝ) (GPlus GMinus : ℝ → ℝ → �
 theorem hasDestabilizingSourceLowerBound_def (N : ℝ) (GPlus GMinus : ℝ → ℝ → ℝ) :
     HasDestabilizingSourceLowerBound N GPlus GMinus =
       (∀ u v, N * u ^ 2 ≤ u * GPlus u v ∧ N * v ^ 2 ≤ v * GMinus u v) :=
-  rfl
+  by rw [HasDestabilizingSourceLowerBound]
 
 /-- Unfolding characterization of `HyperbolicBalance.HasDestabilizingSourceLowerBound`. -/
 @[simp, grind =]
 theorem hasDestabilizingSourceLowerBound_iff {N : ℝ} {GPlus GMinus : ℝ → ℝ → ℝ} :
     HasDestabilizingSourceLowerBound N GPlus GMinus ↔
       ∀ u v, N * u ^ 2 ≤ u * GPlus u v ∧ N * v ^ 2 ≤ v * GMinus u v :=
-  Iff.rfl
+  by rw [hasDestabilizingSourceLowerBound_def]
 
 /-- Lower bound `N * u ^ 2 ≤ u * GPlus u v`. -/
 theorem HasDestabilizingSourceLowerBound.le_mul_GPlus {N : ℝ} {GPlus GMinus : ℝ → ℝ → ℝ}
@@ -726,9 +726,10 @@ end SourceBounds
 
 section LyapunovAndCalculus
 
-/-- Weighted quadratic Lyapunov functional `\eqref{evontdefi}`:
+/-- Weighted quadratic Lyapunov functional Eq. (23) (`main.tex:1747`):
 $$\mathcal{E}(t) = \frac{1}{2} \int_0^L
   \bigl(w_+(x)\,\delta_+(t, x)^2 + w_-(x)\,\delta_-(t, x)^2\bigr)\,dx.$$ -/
+@[expose]
 noncomputable def quasilinearLyapunov (L : ℝ) (wPlus wMinus : ℝ → ℝ)
     (δPlus δMinus : ℝ → ℝ → ℝ) (t : ℝ) : ℝ :=
   (1 / 2 : ℝ) * ∫ x in (0 : ℝ)..L, wPlus x * (δPlus t x) ^ 2 + wMinus x * (δMinus t x) ^ 2
@@ -737,7 +738,7 @@ noncomputable def quasilinearLyapunov (L : ℝ) (wPlus wMinus : ℝ → ℝ)
 theorem quasilinearLyapunov_def (L : ℝ) (wPlus wMinus : ℝ → ℝ) (δPlus δMinus : ℝ → ℝ → ℝ) :
     quasilinearLyapunov L wPlus wMinus δPlus δMinus = fun t ↦
       (1 / 2 : ℝ) * ∫ x in (0 : ℝ)..L, wPlus x * (δPlus t x) ^ 2 + wMinus x * (δMinus t x) ^ 2 :=
-  rfl
+  by funext t; rw [quasilinearLyapunov]
 
 /-- Pointwise evaluation of `HyperbolicBalance.quasilinearLyapunov`. -/
 @[simp, grind =]
@@ -746,7 +747,7 @@ theorem quasilinearLyapunov_apply (L : ℝ) (wPlus wMinus : ℝ → ℝ) (δPlus
     quasilinearLyapunov L wPlus wMinus δPlus δMinus t =
       (1 / 2 : ℝ) * ∫ x in (0 : ℝ)..L,
         wPlus x * (δPlus t x) ^ 2 + wMinus x * (δMinus t x) ^ 2 :=
-  rfl
+  by rw [quasilinearLyapunov]
 
 /-- Unweighted squared $L^2(0, L)$ norm of $(\delta_+(t, \cdot), \delta_-(t, \cdot))$. -/
 noncomputable def quasilinearEnergyL2 (L : ℝ) (δPlus δMinus : ℝ → ℝ → ℝ) (t : ℝ) : ℝ :=
@@ -756,14 +757,14 @@ noncomputable def quasilinearEnergyL2 (L : ℝ) (δPlus δMinus : ℝ → ℝ �
 theorem quasilinearEnergyL2_def (L : ℝ) (δPlus δMinus : ℝ → ℝ → ℝ) :
     quasilinearEnergyL2 L δPlus δMinus =
       fun t ↦ ∫ x in (0 : ℝ)..L, (δPlus t x) ^ 2 + (δMinus t x) ^ 2 :=
-  rfl
+  by funext t; rw [quasilinearEnergyL2]
 
 /-- Pointwise evaluation of `HyperbolicBalance.quasilinearEnergyL2`. -/
 @[simp, grind =]
 theorem quasilinearEnergyL2_apply (L : ℝ) (δPlus δMinus : ℝ → ℝ → ℝ) (t : ℝ) :
     quasilinearEnergyL2 L δPlus δMinus t =
       ∫ x in (0 : ℝ)..L, (δPlus t x) ^ 2 + (δMinus t x) ^ 2 :=
-  rfl
+  by rw [quasilinearEnergyL2]
 
 /-- With unit weights `wPlus ≡ 1, wMinus ≡ 1`, `quasilinearLyapunov` equals half the $L^2$
 energy. -/

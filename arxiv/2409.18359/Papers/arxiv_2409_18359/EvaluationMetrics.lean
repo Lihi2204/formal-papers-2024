@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Roberto Molinaro, Samuel Lanthaler, Bogdan
    Raonić, Tobias Rohner, Victor Armegioiu, Stephan Simonis, Dana Grund, Yannick Ramic, Zhong Yi
    Wan, Fei Sha, Siddhartha Mishra, Leonardo Zepeda-Núñez, "Generative AI for fast and accurate
-   statistical computation of fluids", arXiv:2409.18359 (v1), https://arxiv.org/abs/2409.18359.
+   statistical computation of fluids", arXiv:2409.18359 (v2), https://arxiv.org/abs/2409.18359.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import Papers.arxiv_2409_18359.OptimalDenoiser
 Formalization of the EDM denoiser preconditioning scalings, unit-variance identities, weighted
 denoising loss equivalence, variance-capturing loss bounds, and ensemble evaluation metrics
 ($e_\mu$, $e_\sigma$, $L^1$ CRPS energy score, and quadratic CRPS) from *Generative AI for fast
-and accurate statistical computation of fluids* (`arXiv:2409.18359v1`) under standard Lean axioms.
+and accurate statistical computation of fluids* (`arXiv:2409.18359v2`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -55,7 +55,7 @@ and accurate statistical computation of fluids* (`arXiv:2409.18359v1`) under sta
 
 ## Source correspondence
 
-Corresponds to `Arxiv2/06SL.tex` (`arXiv:2409.18359v1`):
+Corresponds to `Arxiv2/06SL.tex` (`arXiv:2409.18359v2`):
 * SI Section 1.3.2 (`eq:loss1`, `eq:square-loss`, lines 277–330): EDM preconditioning scalings,
   unit-variance identities, weighted target loss equivalence, and variance-capturing loss bounds.
 * SI Section 1.5 (`eq:merr`, `eq:sderr`, `eq:crps`, lines 916–955): mean error, standard
@@ -63,14 +63,14 @@ Corresponds to `Arxiv2/06SL.tex` (`arXiv:2409.18359v1`):
 
 ## Formalization Notes
 
-* In `arXiv:2409.18359v1`, `06SL.tex` lines 295–300 print
+* In `arXiv:2409.18359v2`, `06SL.tex` lines 295–300 print
   $c_{\mathrm{out}}(\sigma) = \sigma \sqrt{\sigma^2 + \sigma_{\mathrm{data}}^2}$ and
   $c_{\mathrm{skip}}(\sigma) = \sigma_{\mathrm{data}} / (\sigma^2 + \sigma_{\mathrm{data}}^2)$
   rather than $\sigma \sigma_{\mathrm{data}} / \sqrt{\sigma^2 + \sigma_{\mathrm{data}}^2}$ and
   $\sigma_{\mathrm{data}}^2 / (\sigma^2 + \sigma_{\mathrm{data}}^2)$;
   `edmLit_erratum_counterexample` exhibits the failure of the unit-variance and weight identities
   at $(\sigma, \sigma_{\mathrm{data}}) = (1, 1/2)$.
-* In `arXiv:2409.18359v1`, `06SL.tex` `\eqref{eq:crps}` (lines 940–944) prints squared norms
+* In `arXiv:2409.18359v2`, `06SL.tex` `\eqref{eq:crps}` (lines 940–944) prints squared norms
   $\|\cdot\|_2^2$ inside the CRPS formula; `ensembleCRPSQuad_eq_norm_mean_sub_sq` and
   `ensembleCRPSQuad_spread_insensitivity_counterexample` show that this reduces to
   $\|\bar{u} - y\|^2$ and is insensitive to ensemble spread.

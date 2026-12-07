@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adrian Göß, Robert Burlacu, Alexander
-   Martin, "Parabolic Approximation & Relaxation for MINLP", arXiv:2407.06143 (v1),
+   Martin, "Parabolic Approximation & Relaxation for MINLP", arXiv:2407.06143 (v2),
    https://arxiv.org/abs/2407.06143. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 # Verified Source Discrepancy Counterexamples
 
 Self-contained Lean 4 counterexamples on genuine `BoxIntegral.Box`, `Paraboloid`, and `ℝ`-valued
-`l1LipschitzOn` carriers certifying four mathematical discrepancies in `arXiv:2407.06143v1`,
+`l1LipschitzOn` carriers certifying four mathematical discrepancies in `arXiv:2407.06143v2`,
 under standard Lean axioms:
 
 1. **Boundary-slope omission in raw `(5d)`** (`approximation.tex:97-99, 208-212, 225`):

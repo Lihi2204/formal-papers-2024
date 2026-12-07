@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikola B. Kovachki, Samuel Lanthaler,
-   Hrushikesh Mhaskar, "Data Complexity Estimates for Operator Learning", arXiv:2405.15992 (v1),
+   Hrushikesh Mhaskar, "Data Complexity Estimates for Operator Learning", arXiv:2405.15992 (v2),
    https://arxiv.org/abs/2405.15992. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import all Papers.arxiv_2405_15992.FNOArchitecture
 import all Papers.arxiv_2405_15992.FNOLayers
 
 /-!
-# Empirical Risk, Hilbert Retraction Covering, and Relative Bernstein Bounds (`arXiv:2405.15992v1`)
+# Empirical Risk, Hilbert Retraction Covering, and Relative Bernstein Bounds (`arXiv:2405.15992v2`)
 
 This module develops the statistical learning theory machinery for Section 3.0.3 and Appendix
 E.1–E.3 of Kovachki, Lanthaler, and Mhaskar (`paper.tex`, lines 660–710, 1535–1686, and
@@ -52,7 +52,7 @@ E.1–E.3 of Kovachki, Lanthaler, and Mhaskar (`paper.tex`, lines 660–710, 153
 
 ## Source correspondence
 
-* `paper.tex` (`arXiv:2405.15992v1`):
+* `paper.tex` (`arXiv:2405.15992v2`):
   - Section 3.0.3 (lines 677–692): `eq:hL`, `eq:erm`, `eq:cL`.
   - Section 3.0.3 & Appendix E.1–E.3 (lines 1535–1686, 1815–2125): Lemma E.1 (`lem:erm-decomp`),
     Lemma E.2 (`eq:bernstein-relative`), Lemma E.3 (`lem:estprob`), Corollary E.4 (`cor:estprob`),

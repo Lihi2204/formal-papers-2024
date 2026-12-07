@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander W. Byard, Brian Cai, Nathan P.
-   Jones, Lucy H. Vuong, David N. Yetter, "On Profinite Quandles", arXiv:2406.15387v1,
+   Jones, Lucy H. Vuong, David N. Yetter, "On Profinite Quandles", arXiv:2406.15387v2,
    https://arxiv.org/abs/2406.15387. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2406_15387.InverseSystem
 # Products, Disjoint Unions, and Subquandles of Profinite Quandles
 
 This module formalizes the categorical constructions and subobject theory for profinite quandles
-from Byard, Cai, Jones, Vuong, and Yetter, *On Profinite Quandles* (`arXiv:2406.15387v1`), proved
+from Byard, Cai, Jones, Vuong, and Yetter, *On Profinite Quandles* (`arXiv:2406.15387v2`), proved
 under standard Lean axioms:
 
 - **Binary products**: product inverse systems `QuandleInverseSystem.prod` over `Δ × Λ`, the

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thomas Hillen, Maria R. D’Orsogna, Jacob C.
    Mantooth, Alan E. Lindsay, "Mean First Passage Times for Transport Equations",
-   arXiv:2404.00400v2, https://arxiv.org/abs/2404.00400v2, DOI: https://doi.org/10.1137/24m1647667.
+   arXiv:2404.00400v3, https://arxiv.org/abs/2404.00400v3, DOI: https://doi.org/10.1137/24m1647667.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,20 +18,20 @@ import TauCeti.Analysis.Calculus.ParametricFDeriv
 /-!
 # Anisotropic Mean First Passage Time Equations
 
-Formalization of Section 4 (`\label{s:anisotropicMFPT}`, L691–783) of
+Formalization of Section 4 (L691–783) of
 Hillen–D'Orsogna–Mantooth–Lindsay (*Mean First Passage Times for Transport Equations*,
 arXiv:2404.00400).
 
 ## Main declarations
 
-- **Rank-one specialization & non-overlap (`\eqref{T3assumpt}`, L704–711)**:
+- **Rank-one specialization & non-overlap (Eq. (38), L704–711)**:
   `adjointTurnKernel_rankOne_eq`, `integral_adjointTurnKernel_rankOne_eq`,
   `integral_adjointTurnKernel_rankOne_eq_one_iff`,
   `integral_adjointTurnKernel_rankOne_forall_eq_one_iff`,
   `isAnisotropicTurnKernel_of_rankOne`, `isDiffusiveTurnKernel_iff_of_isAnisotropic`,
   `not_isDiffusiveTurnKernel_of_isAnisotropic_ne_const`.
-- **Time-integration derivation (`\eqref{survive_dyn2}`, `\eqref{cons2a}`, `\eqref{weqa}`,
-  `\eqref{anisotropicMFPT}`)**: `qWeightedSurvival`, `qWeightedSurvival_zero_eq_one`,
+- **Time-integration derivation (Eq. (39), Eq. (40), Eq. (41), Eq. (42))**:
+  `qWeightedSurvival`, `qWeightedSurvival_zero_eq_one`,
   `qWeightedGradFlux`, `qWeightedGradFlux_zero_eq_zero`, `backwardTransportGen_rankOne_eq`,
   `backwardTransportGen_rankOne_eq_sub_add`, `deriv_sub_fderiv_eq_of_backwardTransportGen_rankOne`,
   `deriv_qWeightedSurvival_sub_qWeightedGradFlux_eq_zero`,
@@ -39,8 +39,8 @@ arXiv:2404.00400).
   `integral_qWeightedGradFlux_eq_neg_one`,
   `integral_qWeightedHessian_sub_mul_integral_qWeightedGradFlux_eq_zero`,
   `fderiv_fderiv_meanFirstPassageTime_eq_integral`, `anisotropicMFPT_of_time_eq_neg_one`.
-- **Direct kinetic derivation & contraction (`\eqref{help1}`–`\eqref{help4}`,
-  `\eqref{anisotropicMFPT}`)**: `backwardTransportGen_rankOne_eq_neg_one_iff`,
+- **Direct kinetic derivation & contraction (Eqs. (43)–(46), Eq. (42))**:
+  `backwardTransportGen_rankOne_eq_neg_one_iff`,
   `integral_mul_fderiv_eq_neg_one_of_rankOne_kinetic`, `fderiv_integral_mul_of_dominated`,
   `fderiv_rankOne_kinetic_eq_zero`, `integral_mul_fderiv_eq_inv_mul_hessian`,
   `anisotropicMFPT_of_kinetic_eq_neg_one`, `inv_mul_integral_hessian_eq_doubleContraction`,
@@ -51,13 +51,11 @@ arXiv:2404.00400).
 
 ## Source correspondence
 
-`main.tex`: §4 (`\label{s:anisotropicMFPT}`, L691–783):
-`\eqref{T3assumpt}`, `\eqref{assumptionT3}`, `\eqref{assumptionq}`, `\eqref{survive_dyn2}`,
-`\eqref{cons2a}`, `\eqref{weqa}`, `\eqref{anisotropicMFPT}`, `\eqref{help1}`, `\eqref{help2}`,
-`\eqref{help3}`, and `\eqref{help4}`.
+`main.tex`: §4 (L691–783): Eq. (38) (Eqs. (38a)–(38b)), Eq. (39), Eq. (40), Eq. (41), Eq. (42),
+and Eqs. (43)–(46).
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open MeasureTheory Metric Set Filter Topology
@@ -91,7 +89,7 @@ private lemma integral_linearMap_mul_eq_zero_of_symm {E : Type*} [NormedAddCommG
     (L.integrable_comp hqv_int).congr (ae_of_all _ fun v ↦ by simp)
   exact integral_mul_eq_zero_of_symm hν hq_even (fun v ↦ L.map_neg v) hL_int
 
-/-! ### 1. Rank-One Specialization & Non-Overlap Remarks (`\eqref{T3assumpt}`) -/
+/-! ### 1. Rank-One Specialization & Non-Overlap Remarks (Eq. (38)) -/
 section NonOverlap
 variable {X V : Type*}
 
@@ -152,12 +150,13 @@ theorem not_isDiffusiveTurnKernel_of_isAnisotropic_ne_const [Neg V] {ν : Measur
   exact hne
 end NonOverlap
 
-/-! ### 2. Time-Integration Derivation (`\eqref{survive_dyn2}`, `\eqref{cons2a}`, `\eqref{weqa}`) -/
+/-! ### 2. Time-Integration Derivation (Eqs. (39)–(41)) -/
 section TimeIntegration
 section Quantities
 variable {E V : Type*} [MeasurableSpace V]
 
 /-- `q`-weighted marginal survival `n(x, t) = ∫_V q(x, v) s(x, v, t) dν(v)`. -/
+@[expose]
 def qWeightedSurvival (ν : Measure V) (q : E → V → ℝ) (s : E → V → ℝ → ℝ) (x : E) (t : ℝ) :
     ℝ :=
   ∫ v, q x v * s x v t ∂ν
@@ -247,6 +246,7 @@ section WeightedEvolution
 variable [MeasurableSpace E]
 
 /-- `q`-weighted gradient flux `w(x, t) = ∫_V q(x, v) (v · ∇_x s(x, v, t)) dν(v)`. -/
+@[expose]
 def qWeightedGradFlux (ν : Measure E) (q : E → E → ℝ) (s : E → E → ℝ → ℝ) (x : E) (t : ℝ) :
     ℝ :=
   ∫ v, q x v * fderiv ℝ (fun y ↦ s y v t) x v ∂ν

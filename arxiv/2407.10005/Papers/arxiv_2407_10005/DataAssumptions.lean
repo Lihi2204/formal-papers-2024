@@ -58,17 +58,17 @@ together with demonstration exchangeability and Gaussian transfer lemmas.
 ## Source correspondence
 
 - `sec/setup.tex`:
-  `\eqref{obj gd wpgd}`, `\eqref{obj att ssm}`,
-  `\label{lemma:eqv}` (conditional i.i.d. demonstration hypothesis).
+  Eq. (5), Eq. (6),
+  Proposition 1 (conditional i.i.d. demonstration hypothesis).
 - `app/simplified.tex`:
-  `\eqref{obj all app}`, `\eqref{lemma ssm=wpgd eq2}`.
+  Eq. (16), Eq. (23).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Matrix
 open scoped Matrix NNReal ProbabilityTheory
@@ -83,7 +83,7 @@ variable {Ω : Type*} [MeasurableSpace Ω] {n d : ℕ}
 
 /-- Population squared-error risk $\mathcal{L}_{\mathrm{gd}}(W) =
 \mathbb{E}[(y - g_{\mathrm{gd}}(Z))^2]$ of the 1-step PGD predictor. -/
-noncomputable def pgdRisk (P : Measure Ω) (X : Ω → Matrix (Fin n) (Fin d) ℝ)
+@[expose] noncomputable def pgdRisk (P : Measure Ω) (X : Ω → Matrix (Fin n) (Fin d) ℝ)
     (x β : Ω → Fin d → ℝ) (ξ : Ω → Fin n → ℝ) (ξ_query : Ω → ℝ)
     (W : Matrix (Fin d) (Fin d) ℝ) : ℝ :=
   ∫ ω, (linearQueryLabel (x ω) (β ω) (ξ_query ω) -
@@ -93,7 +93,7 @@ theorem pgdRisk_def (P : Measure Ω) (X : Ω → Matrix (Fin n) (Fin d) ℝ) (x 
     (ξ : Ω → Fin n → ℝ) (ξ_query : Ω → ℝ) (W : Matrix (Fin d) (Fin d) ℝ) :
     pgdRisk P X x β ξ ξ_query W =
       ∫ ω, (linearQueryLabel (x ω) (β ω) (ξ_query ω) -
-        pgdPred W (X ω) (linearDemoLabels (X ω) (β ω) (ξ ω)) (x ω)) ^ 2 ∂P := rfl
+        pgdPred W (X ω) (linearDemoLabels (X ω) (β ω) (ξ ω)) (x ω)) ^ 2 ∂P := by rfl
 
 theorem pgdRisk_nonneg (P : Measure Ω) (X : Ω → Matrix (Fin n) (Fin d) ℝ) (x β : Ω → Fin d → ℝ)
     (ξ : Ω → Fin n → ℝ) (ξ_query : Ω → ℝ) (W : Matrix (Fin d) (Fin d) ℝ) :
@@ -101,7 +101,7 @@ theorem pgdRisk_nonneg (P : Measure Ω) (X : Ω → Matrix (Fin n) (Fin d) ℝ) 
 
 /-- Population squared-error risk $\mathcal{L}_{\mathrm{wpgd}}(W, \omega) =
 \mathbb{E}[(y - g_{\mathrm{wpgd}}(Z))^2]$ of the 1-step WPGD predictor. -/
-noncomputable def wpgdRisk (P : Measure Ω) (X : Ω → Matrix (Fin n) (Fin d) ℝ)
+@[expose] noncomputable def wpgdRisk (P : Measure Ω) (X : Ω → Matrix (Fin n) (Fin d) ℝ)
     (x β : Ω → Fin d → ℝ) (ξ : Ω → Fin n → ℝ) (ξ_query : Ω → ℝ)
     (W : Matrix (Fin d) (Fin d) ℝ) (ω_w : Fin n → ℝ) : ℝ :=
   ∫ ω, (linearQueryLabel (x ω) (β ω) (ξ_query ω) -
@@ -111,7 +111,7 @@ theorem wpgdRisk_def (P : Measure Ω) (X : Ω → Matrix (Fin n) (Fin d) ℝ) (x
     (ξ : Ω → Fin n → ℝ) (ξ_query : Ω → ℝ) (W : Matrix (Fin d) (Fin d) ℝ) (ω_w : Fin n → ℝ) :
     wpgdRisk P X x β ξ ξ_query W ω_w =
       ∫ ω, (linearQueryLabel (x ω) (β ω) (ξ_query ω) -
-        wpgdPred W ω_w (X ω) (linearDemoLabels (X ω) (β ω) (ξ ω)) (x ω)) ^ 2 ∂P := rfl
+        wpgdPred W ω_w (X ω) (linearDemoLabels (X ω) (β ω) (ξ ω)) (x ω)) ^ 2 ∂P := by rfl
 
 theorem wpgdRisk_nonneg (P : Measure Ω) (X : Ω → Matrix (Fin n) (Fin d) ℝ) (x β : Ω → Fin d → ℝ)
     (ξ : Ω → Fin n → ℝ) (ξ_query : Ω → ℝ) (W : Matrix (Fin d) (Fin d) ℝ) (ω_w : Fin n → ℝ) :
@@ -141,7 +141,7 @@ theorem attRisk_def (P : Measure Ω) (X : Ω → Matrix (Fin n) (Fin d) ℝ) (x 
     (Wk Wq Wv : Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ) (v : Fin (d + 1) → ℝ) :
     attRisk P X x β ξ ξ_query Wk Wq Wv v =
       ∫ ω, (linearQueryLabel (x ω) (β ω) (ξ_query ω) -
-        attPred Wk Wq Wv v (X ω) (linearDemoLabels (X ω) (β ω) (ξ ω)) (x ω)) ^ 2 ∂P := rfl
+        attPred Wk Wq Wv v (X ω) (linearDemoLabels (X ω) (β ω) (ξ ω)) (x ω)) ^ 2 ∂P := by rfl
 
 theorem attRisk_nonneg (P : Measure Ω) (X : Ω → Matrix (Fin n) (Fin d) ℝ) (x β : Ω → Fin d → ℝ)
     (ξ : Ω → Fin n → ℝ) (ξ_query : Ω → ℝ)
@@ -170,7 +170,7 @@ theorem ssmRisk_def (P : Measure Ω) (X : Ω → Matrix (Fin n) (Fin d) ℝ) (x 
     (f : Fin (n + 1) → ℝ) :
     ssmRisk P X x β ξ ξ_query Wk Wq Wv v f =
       ∫ ω, (linearQueryLabel (x ω) (β ω) (ξ_query ω) -
-        ssmPred Wk Wq Wv v f (X ω) (linearDemoLabels (X ω) (β ω) (ξ ω)) (x ω)) ^ 2 ∂P := rfl
+        ssmPred Wk Wq Wv v f (X ω) (linearDemoLabels (X ω) (β ω) (ξ ω)) (x ω)) ^ 2 ∂P := by rfl
 
 theorem ssmRisk_nonneg (P : Measure Ω) (X : Ω → Matrix (Fin n) (Fin d) ℝ) (x β : Ω → Fin d → ℝ)
     (ξ : Ω → Fin n → ℝ) (ξ_query : Ω → ℝ)
@@ -202,7 +202,7 @@ noncomputable def optPgdRisk (P : Measure Ω) (X : Ω → Matrix (Fin n) (Fin d)
 
 theorem optPgdRisk_def (P : Measure Ω) (X : Ω → Matrix (Fin n) (Fin d) ℝ) (x β : Ω → Fin d → ℝ)
     (ξ : Ω → Fin n → ℝ) (ξ_query : Ω → ℝ) :
-    optPgdRisk P X x β ξ ξ_query = sInf (Set.range (pgdRisk P X x β ξ ξ_query)) := rfl
+    optPgdRisk P X x β ξ ξ_query = sInf (Set.range (pgdRisk P X x β ξ ξ_query)) := by rfl
 
 theorem optPgdRisk_le (P : Measure Ω) (X : Ω → Matrix (Fin n) (Fin d) ℝ) (x β : Ω → Fin d → ℝ)
     (ξ : Ω → Fin n → ℝ) (ξ_query : Ω → ℝ) (W : Matrix (Fin d) (Fin d) ℝ) :
@@ -217,7 +217,8 @@ noncomputable def optWpgdRisk (P : Measure Ω) (X : Ω → Matrix (Fin n) (Fin d
 
 theorem optWpgdRisk_def (P : Measure Ω) (X : Ω → Matrix (Fin n) (Fin d) ℝ) (x β : Ω → Fin d → ℝ)
     (ξ : Ω → Fin n → ℝ) (ξ_query : Ω → ℝ) :
-    optWpgdRisk P X x β ξ ξ_query = sInf {r | ∃ W ω_w, wpgdRisk P X x β ξ ξ_query W ω_w = r} := rfl
+    optWpgdRisk P X x β ξ ξ_query = sInf {r | ∃ W ω_w, wpgdRisk P X x β ξ ξ_query W ω_w = r} := by
+  rfl
 
 theorem optWpgdRisk_le (P : Measure Ω) (X : Ω → Matrix (Fin n) (Fin d) ℝ) (x β : Ω → Fin d → ℝ)
     (ξ : Ω → Fin n → ℝ) (ξ_query : Ω → ℝ) (W : Matrix (Fin d) (Fin d) ℝ) (ω_w : Fin n → ℝ) :
@@ -233,7 +234,7 @@ noncomputable def optAttRisk (P : Measure Ω) (X : Ω → Matrix (Fin n) (Fin d)
 theorem optAttRisk_def (P : Measure Ω) (X : Ω → Matrix (Fin n) (Fin d) ℝ) (x β : Ω → Fin d → ℝ)
     (ξ : Ω → Fin n → ℝ) (ξ_query : Ω → ℝ) :
     optAttRisk P X x β ξ ξ_query =
-      sInf {r | ∃ Wk Wq Wv v, attRisk P X x β ξ ξ_query Wk Wq Wv v = r} := rfl
+      sInf {r | ∃ Wk Wq Wv v, attRisk P X x β ξ ξ_query Wk Wq Wv v = r} := by rfl
 
 theorem optAttRisk_le (P : Measure Ω) (X : Ω → Matrix (Fin n) (Fin d) ℝ) (x β : Ω → Fin d → ℝ)
     (ξ : Ω → Fin n → ℝ) (ξ_query : Ω → ℝ)
@@ -251,7 +252,7 @@ noncomputable def optSsmRisk (P : Measure Ω) (X : Ω → Matrix (Fin n) (Fin d)
 theorem optSsmRisk_def (P : Measure Ω) (X : Ω → Matrix (Fin n) (Fin d) ℝ) (x β : Ω → Fin d → ℝ)
     (ξ : Ω → Fin n → ℝ) (ξ_query : Ω → ℝ) :
     optSsmRisk P X x β ξ ξ_query =
-      sInf {r | ∃ Wk Wq Wv v f, ssmRisk P X x β ξ ξ_query Wk Wq Wv v f = r} := rfl
+      sInf {r | ∃ Wk Wq Wv v f, ssmRisk P X x β ξ ξ_query Wk Wq Wv v f = r} := by rfl
 
 theorem optSsmRisk_le (P : Measure Ω) (X : Ω → Matrix (Fin n) (Fin d) ℝ) (x β : Ω → Fin d → ℝ)
     (ξ : Ω → Fin n → ℝ) (ξ_query : Ω → ℝ)
@@ -268,29 +269,29 @@ abbrev DataCoordIdx (n d : ℕ) : Type := (Fin n × Fin d) ⊕ Fin d ⊕ Fin d
 
 /-- Coordinate lookup returning the scalar entry of $(X, x, \beta)$ indexed by
 `u : DataCoordIdx n d`. -/
-def dataCoord (X : Matrix (Fin n) (Fin d) ℝ) (x β : Fin d → ℝ) : DataCoordIdx n d → ℝ
+@[expose] def dataCoord (X : Matrix (Fin n) (Fin d) ℝ) (x β : Fin d → ℝ) : DataCoordIdx n d → ℝ
   | Sum.inl (i, k) => X i k
   | Sum.inr (Sum.inl k) => x k
   | Sum.inr (Sum.inr k) => β k
 
 @[simp, grind =]
 theorem dataCoord_inl (X : Matrix (Fin n) (Fin d) ℝ) (x β : Fin d → ℝ) (i : Fin n) (k : Fin d) :
-    dataCoord X x β (Sum.inl (i, k)) = X i k := rfl
+    dataCoord X x β (Sum.inl (i, k)) = X i k := by rfl
 
 @[simp, grind =]
 theorem dataCoord_inr_inl (X : Matrix (Fin n) (Fin d) ℝ) (x β : Fin d → ℝ) (k : Fin d) :
-    dataCoord X x β (Sum.inr (Sum.inl k)) = x k := rfl
+    dataCoord X x β (Sum.inr (Sum.inl k)) = x k := by rfl
 
 @[simp, grind =]
 theorem dataCoord_inr_inr (X : Matrix (Fin n) (Fin d) ℝ) (x β : Fin d → ℝ) (k : Fin d) :
-    dataCoord X x β (Sum.inr (Sum.inr k)) = β k := rfl
+    dataCoord X x β (Sum.inr (Sum.inr k)) = β k := by rfl
 
 /-- Coordinate lookup for the $(n + 1)$ label-noise variables $(\xi_1, \dots, \xi_n, \xi_{n+1})$.
 -/
-def noiseCoord (ξ : Fin n → ℝ) (ξ_query : ℝ) : Fin (n + 1) → ℝ := Fin.snoc ξ ξ_query
+@[expose] def noiseCoord (ξ : Fin n → ℝ) (ξ_query : ℝ) : Fin (n + 1) → ℝ := Fin.snoc ξ ξ_query
 
 theorem noiseCoord_def (ξ : Fin n → ℝ) (ξ_query : ℝ) :
-    noiseCoord ξ ξ_query = Fin.snoc ξ ξ_query := rfl
+    noiseCoord ξ ξ_query = Fin.snoc ξ ξ_query := by rfl
 
 @[simp, grind =]
 theorem noiseCoord_castSucc (ξ : Fin n → ℝ) (ξ_query : ℝ) (i : Fin n) :
@@ -301,7 +302,7 @@ theorem noiseCoord_last (ξ : Fin n → ℝ) (ξ_query : ℝ) :
     noiseCoord ξ ξ_query (Fin.last n) = ξ_query := by simp [noiseCoord]
 
 /-- Finite polynomial-moment integrability condition for all entries of $(X, x, \beta)$. -/
-def HasDataMoments (P : Measure Ω) (X : Ω → Matrix (Fin n) (Fin d) ℝ)
+@[expose] def HasDataMoments (P : Measure Ω) (X : Ω → Matrix (Fin n) (Fin d) ℝ)
     (x β : Ω → Fin d → ℝ) : Prop :=
   ∀ (k : ℕ) (idx : Fin k → DataCoordIdx n d),
     Integrable (fun ω ↦ ∏ r : Fin k, dataCoord (X ω) (x ω) (β ω) (idx r)) P
@@ -315,7 +316,7 @@ theorem hasDataMoments_def (P : Measure Ω) (X : Ω → Matrix (Fin n) (Fin d) �
 /-- Vanishing odd-order cross-moments condition on the entries of $(X, x, \beta)$: all finite
 monomial products of entries of $(X, x, \beta)$ are $P$-integrable, and every monomial product of
 odd total degree has expectation zero. -/
-def HasZeroOddDataMoments (P : Measure Ω) (X : Ω → Matrix (Fin n) (Fin d) ℝ)
+@[expose] def HasZeroOddDataMoments (P : Measure Ω) (X : Ω → Matrix (Fin n) (Fin d) ℝ)
     (x β : Ω → Fin d → ℝ) : Prop :=
   HasDataMoments P X x β ∧
   (∀ (k : ℕ) (idx : Fin k → DataCoordIdx n d), Odd k →
@@ -407,7 +408,7 @@ theorem hasZeroOddDataMoments_iff_multiIndex (P : Measure Ω)
 $(\xi, \xi_{\mathrm{query}})$ is independent of $(X, x, \beta)$, all five random variables are
 $P$-a.e. measurable, all finite monomial products of noise entries are $P$-integrable, and every
 noise monomial product of odd total degree has expectation zero. -/
-def HasIndependentZeroOddNoise (P : Measure Ω) (X : Ω → Matrix (Fin n) (Fin d) ℝ)
+@[expose] def HasIndependentZeroOddNoise (P : Measure Ω) (X : Ω → Matrix (Fin n) (Fin d) ℝ)
     (x β : Ω → Fin d → ℝ) (ξ : Ω → Fin n → ℝ) (ξ_query : Ω → ℝ) : Prop :=
   IndepFun (fun ω ↦ (ξ ω, ξ_query ω)) (fun ω ↦ (X ω, x ω, β ω)) P ∧
   (AEMeasurable X P ∧ AEMeasurable x P ∧ AEMeasurable β P ∧
@@ -434,7 +435,7 @@ $Z_i(\omega) = (x(\omega)^\top W x_i(\omega)) y_i(\omega)$ and
 $y_q(\omega) = x(\omega)^\top \beta(\omega) + \xi_{\mathrm{query}}(\omega)$, the moments
 $\mathbb{E}[Z_i^2]$, $\mathbb{E}[Z_i Z_j]$ ($i \ne j$), and $\mathbb{E}[y_q Z_i]$ are invariant
 under permutation of demonstration indices. -/
-def HasExchangeableDemos (P : Measure Ω) (X : Ω → Matrix (Fin n) (Fin d) ℝ)
+@[expose] def HasExchangeableDemos (P : Measure Ω) (X : Ω → Matrix (Fin n) (Fin d) ℝ)
     (x β : Ω → Fin d → ℝ) (ξ : Ω → Fin n → ℝ) (ξ_query : Ω → ℝ) : Prop :=
   ∀ W : Matrix (Fin d) (Fin d) ℝ,
     let Z_i : Fin n → Ω → ℝ := fun i ω ↦
@@ -518,11 +519,11 @@ def demoPair (X : Matrix (Fin n) (Fin d) ℝ) (β : Fin d → ℝ) (ξ : Fin n �
   (X i, linearDemoLabels X β ξ i)
 
 theorem demoPair_def (X : Matrix (Fin n) (Fin d) ℝ) (β : Fin d → ℝ) (ξ : Fin n → ℝ)
-    (i : Fin n) : demoPair X β ξ i = (X i, linearDemoLabels X β ξ i) := rfl
+    (i : Fin n) : demoPair X β ξ i = (X i, linearDemoLabels X β ξ i) := by rfl
 
 @[simp, grind =]
 theorem demoPair_apply (X : Matrix (Fin n) (Fin d) ℝ) (β : Fin d → ℝ) (ξ : Fin n → ℝ)
-    (i : Fin n) : demoPair X β ξ i = (X i, X i ⬝ᵥ β + ξ i) := rfl
+    (i : Fin n) : demoPair X β ξ i = (X i, X i ⬝ᵥ β + ξ i) := by rfl
 
 private lemma measurable_demoPair (i : Fin n) :
     Measurable (fun q : Matrix (Fin n) (Fin d) ℝ × (Fin d → ℝ) × (Fin n → ℝ) ↦

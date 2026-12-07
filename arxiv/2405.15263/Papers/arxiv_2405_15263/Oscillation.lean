@@ -26,7 +26,7 @@ import Mathlib.Topology.UniformSpace.Real
 
 This module formalizes Section 3 ("Functions with the hereditary small oscillation property on
 large sets") of Marek Balcerzak, Tomasz Natkaniec, and Piotr Szuca, *Point-set games and
-functions with the hereditary small oscillation property* (`arXiv:2405.15263v1`), in Lean with
+functions with the hereditary small oscillation property* (`arXiv:2405.15263v2`), in Lean with
 standard axioms.
 
 For a real-valued function `f : X → ℝ` and a family `S` of subsets of `X`, we relate Mathlib's

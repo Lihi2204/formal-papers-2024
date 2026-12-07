@@ -28,7 +28,7 @@ polynomial* (`arXiv:2409.14528v1`, *Discrete Mathematics*, 2026):
   `\Mult_e(G)` (`multContaining`);
 - Lemma `lem:multcontraction`: order isomorphism between `\Mult_e(G)` and
   `\Mult(\widetilde{\mathcal{C}}_e(G))` (`mpContractNoXLoops_isMultipathSet_iff`,
-  `mpContract_isMultipathSet_iff`, `lem_multcontraction`);
+  `mpContract_isMultipathSet_iff`, `lemMultContraction`);
 - Remark `rmk:delcontr`: MP-digraphs are closed under edge deletion and non-loop MP-contraction
   (`rmk_delcontr_del`, `rmk_delcontr_contract`, `rmk_delcontr`);
 - Proposition `prop:isodelcontr`: `M_{G \setminus e} = M_G \setminus e` and
@@ -38,7 +38,7 @@ polynomial* (`arXiv:2409.14528v1`, *Discrete Mathematics*, 2026):
   multipath matroid (`cor_tuttegraph_loop`, `cor_tuttegraph_coloop`, `cor_tuttegraph_ordinary`,
   `cor_tuttegraph`).
 
-All declarations live strictly inside `namespace Papers.«arxiv-2409.14528»`.
+All declarations live strictly inside `namespace Papers.arxiv_2409_14528`.
 -/
 
 public section
@@ -147,13 +147,13 @@ theorem mpContractNoXLoops_edgeSet [DecidableEq V] (G : MPDigraph V E) (e : E) :
 theorem mpContractNoXLoops_src [DecidableEq V] (G : MPDigraph V E) (e a : E) :
     (G.mpContractNoXLoops e).src a = (G.mpContract e).src a := by
   dsimp only [mpContractNoXLoops]
-  exact restrictEdges_src _ _ a
+  exact (G.mpContract e).restrictEdges_src _ a
 
 @[simp]
 theorem mpContractNoXLoops_tgt [DecidableEq V] (G : MPDigraph V E) (e a : E) :
     (G.mpContractNoXLoops e).tgt a = (G.mpContract e).tgt a := by
   dsimp only [mpContractNoXLoops]
-  exact restrictEdges_tgt _ _ a
+  exact (G.mpContract e).restrictEdges_tgt _ a
 
 /-- Poset `\Mult_e(G)` of multipath edge sets of `G` containing `e`, ordered by inclusion. -/
 abbrev multContaining (G : MPDigraph V E) (e : E) : Type _ :=
@@ -963,7 +963,7 @@ theorem mpContract_isMultipathSet_iff [DecidableEq V] (G : MPDigraph V E) {e : E
 
 /-- Lemma `lem:multcontraction`: for any non-loop edge `e ∈ E(G)`, MP-contraction induces a poset
 isomorphism `\mathcal{C}_e : \Mult_e(G) ≃o \Mult(\widetilde{\mathcal{C}}_e(G))`. -/
-noncomputable def lem_multcontraction [DecidableEq V] (G : MPDigraph V E) {e : E}
+noncomputable def lemMultContraction [DecidableEq V] (G : MPDigraph V E) {e : E}
     (he : e ∈ G.edgeSet) (hne : G.src e ≠ G.tgt e) :
     G.multContaining e ≃o (G.mpContractNoXLoops e).PathPoset where
   toFun I :=
@@ -992,14 +992,14 @@ noncomputable def lem_multcontraction [DecidableEq V] (G : MPDigraph V E) {e : E
 @[simp]
 theorem lem_multcontraction_apply_val [DecidableEq V] (G : MPDigraph V E) {e : E}
     (he : e ∈ G.edgeSet) (hne : G.src e ≠ G.tgt e) (I : G.multContaining e) :
-    (G.lem_multcontraction he hne I).1 = I.1 \ {e} := by
-  dsimp only [lem_multcontraction]; rfl
+    (G.lemMultContraction he hne I).1 = I.1 \ {e} := by
+  cases G; dsimp only [lemMultContraction]; rfl
 
 @[simp]
 theorem lem_multcontraction_symm_apply_val [DecidableEq V] (G : MPDigraph V E) {e : E}
     (he : e ∈ G.edgeSet) (hne : G.src e ≠ G.tgt e) (I' : (G.mpContractNoXLoops e).PathPoset) :
-    ((G.lem_multcontraction he hne).symm I').1 = insert e I'.1 := by
-  dsimp only [lem_multcontraction]; rfl
+    ((G.lemMultContraction he hne).symm I').1 = insert e I'.1 := by
+  cases G; dsimp only [lemMultContraction]; rfl
 
 /-! ### 4. Remark `rmk:delcontr` and Proposition `prop:isodelcontr` -/
 

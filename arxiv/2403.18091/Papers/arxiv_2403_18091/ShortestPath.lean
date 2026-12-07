@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Sarah K. Schaumann, Abhishake Kundu, Juan
    C. Pina-Pardo, Matthias Winkenbach, Ricardo A. Gatica, Stephan M. Wagner, Timothy I. Matis,
    "The flying sidekick traveling salesman problem with multiple drops: A simple and effective
-   heuristic approach", arXiv:2403.18091 (v1), https://arxiv.org/abs/2403.18091. Original paper
+   heuristic approach", arXiv:2403.18091 (v4), https://arxiv.org/abs/2403.18091. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_2403_18091.ArcTimes
 
 Formalization of tour partition prefixes, full tour partitions, shortest-path completion times
 $\delta(0, r)$, Bellman optimality substructure, and the upper bound $|P| \le n + 1$ with
-truck-only equality characterization, from Schaumann et al. (`arXiv:2403.18091v1`).
+truck-only equality characterization, from Schaumann et al. (`arXiv:2403.18091v4`).
 
 ## Main declarations
 

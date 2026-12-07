@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Radu Curticapean, Daniel Neuen, "Counting
-   Small Induced Subgraphs: Hardness via Fourier Analysis", arXiv:2407.07051,
+   Small Induced Subgraphs: Hardness via Fourier Analysis", arXiv:2407.07051v3,
    https://arxiv.org/abs/2407.07051. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,25 +30,19 @@ This module combines the alternating-enumerator degree lower bounds (Sections 4�
 parameterized `#W[1]` / `Mod_p W[1]` hardness reductions (`ParamHardness`), the fine-grained `ETH`
 / `rETH` lower bounds (`FineGrainedHardness`), the unconditional sublinear lower bounds
 (`SublinearIndSub`), and the treewidth edge bound `|E(H)| ≤ tw(H) · |V(H)|` to prove every
-main hardness theorem and corollary of Curticapean and Neuen (`arXiv:2407.07051`):
+main hardness theorem and corollary of Curticapean and Neuen (`arXiv:2407.07051v3`):
 
 * `card_edgeFinset_le_treewidth_mul`: folklore bound `|E(H)| ≤ tw(H) · k` via chordal completion.
 * `cor_hardness_small`, `cor_hardness_small_mod`, `thm_intro_hardness_small`,
-  `thm_intro_hardness_hereditary`: Corollaries 4.2–4.3 and Theorem 1.1
+  `thm_intro_hardness_hereditary`: Corollaries 4.4–4.5 and Theorem 1.2
   (`thm:intro-hardness-small`, including non-meager hereditary graph properties).
 * `cor_hardness_monotone`, `cor_hardness_monotone_mod`, `thm_intro_hardness_monotone`:
-  Corollaries 4.5–4.6 and Theorem 1.2 (`thm:intro-hardness-monotone`).
-* `cor_hardness_symmetric`, `thm_intro_hardness_symmetric`: Corollary 4.9 and Theorem 1.3
+  Corollaries 4.14–4.15 and Theorem 1.3 (`thm:intro-hardness-monotone`).
+* `cor_hardness_symmetric`, `thm_intro_hardness_symmetric`: Corollary 4.19 and Theorem 1.4
   (`thm:intro-hardness-symmetric`).
-* `IsOmegaInf`, `cor_hardness_hw`, `counterexample_intro_hardness_hw_zero`,
-  `thm_intro_hardness_hw`: Corollary 4.12 and Theorem 1.4 (`thm:intro-hardness-hw`), including the
-  zero-invariant counterexample when `β_Φ = 0` and the sharp repair under `0 < β_Φ`.
-* `IsInfOftenMonotoneSublinearImage`, `cor_hardness_monotone_small_image`: Corollary 4.15
+* `IsOmegaInf`, `IsInfOftenMonotoneSublinearImage`: asymptotic growth predicates used in
+  `MainResults` for Corollary 4.25, Theorem 1.5 (`thm:intro-hardness-hw`), and Corollary 4.29
   (`cor:hardness-monotone-small-image`).
-* `cor_hardness_alleven`, `thm_intro_hardness_alleven`, `cor_hardness_alleven_small`:
-  Corollary 5.2, Theorem 1.5 (`thm:intro-hardness-alleven-small`), and Corollary 5.6
-  (`cor:hardness-alleven-small`).
-* Unconditional non-degenerate joint-hypothesis non-vacuity witnesses (`nonvacuity_*`).
 -/
 
 public section
@@ -408,11 +402,11 @@ private theorem min_inv_two_mul_le_half {N₀ k : ℕ} (δ₀ : ℝ) (hN₀ : 1 
 
 end Helpers
 
-/-! ### Section 2: Moderately Sparse & Hereditary Invariants (Corollaries 4.2–4.3, Theorem 1.1) -/
+/-! ### Section 2: Moderately Sparse & Hereditary Invariants (Corollaries 4.4–4.5, Theorem 1.2) -/
 
 section SparseAndHereditary
 
-/-- **Corollary 4.2 (`cor:hardness-small`)**: For every `0 < ε < 1`:
+/-- **Corollary 4.4 (`cor:hardness-small`)**: For every `0 < ε < 1`:
 1. Assuming `ETH`, there exist `N₀ ≥ 1` and `δ > 0` such that for all `k ≥ N₀` and every `k`-vertex
    graph invariant `Φ : GraphInvariant ℚ` with `1 ≤ |supp_k(Φ)| ≤ (2 - ε)^(k.choose 2)`, no
    deterministic multi-tape Turing machine computes `#IndSub(Φ → G)` in time `O((n + 1)^(δ · k))`.
@@ -503,7 +497,7 @@ theorem cor_hardness_small {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1) :
       (fun w => ⟨w, (hex_tw w).choose_spec.choose_spec.1⟩)
       (fun t => (hex_tw t).choose_spec.choose_spec.2)
 
-/-- **Corollary 4.3 (`cor:hardness-small-mod`)**: Modular counting analogue of Corollary 4.2 over
+/-- **Corollary 4.5 (`cor:hardness-small-mod`)**: Modular counting analogue of Corollary 4.4 over
 `ZMod p` for every prime `p`, replacing `ETH` by `rETH` and `#W[1]` by `Mod_p W[1]`. -/
 theorem cor_hardness_small_mod {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1) :
     (rETH → ∃ (N₀ : ℕ) (δ : ℝ), 1 ≤ N₀ ∧ 0 < δ ∧
@@ -590,7 +584,7 @@ theorem cor_hardness_small_mod {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1) :
       (fun w => ⟨w, (hex_tw w).choose_spec.choose_spec.1⟩)
       (fun t => (hex_tw t).choose_spec.choose_spec.2)
 
-/-- **Theorem 1.1 (`thm:intro-hardness-small`, sparse invariants over `ℚ` and `ZMod p`)**:
+/-- **Theorem 1.2 (`thm:intro-hardness-small`, sparse invariants over `ℚ` and `ZMod p`)**:
 For every `0 < ε < 1`, both the `ETH`/`#W[1]` bounds over `ℚ` and the `rETH`/`Mod_p W[1]` bounds
 over `ZMod p` hold for **every** `k ≥ 1`. -/
 theorem thm_intro_hardness_small {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1) :
@@ -660,7 +654,7 @@ theorem thm_intro_hardness_small {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1) :
           (not_isKTrivial_of_supp_bounds hpos hlt)
         exact modIndSub_not_sublinear hΦ hex hδk_le
 
-/-- **Theorem 1.1 (`thm:intro-hardness-small`, hereditary graph properties)**:
+/-- **Theorem 1.2 (`thm:intro-hardness-small`, hereditary graph properties)**:
 For every computable hereditary graph property `Φ` that is not meager:
 1. `#ParIndSub(Φ)` is `#W[1]`-hard (over `ℚ`); and
 2. For every prime `p`, `#_p ParIndSub(Φ)` is `Mod_p W[1]`-hard (over `ZMod p`). -/
@@ -718,11 +712,11 @@ theorem thm_intro_hardness_hereditary :
 
 end SparseAndHereditary
 
-/-! ### Section 3: Edge-Monotone Properties (Corollaries 4.5–4.6, Theorem 1.2) -/
+/-! ### Section 3: Edge-Monotone Properties (Corollaries 4.14–4.15, Theorem 1.3) -/
 
 section MonotoneHardness
 
-/-- **Corollary 4.5 (`cor:hardness-monotone`)**:
+/-- **Corollary 4.14 (`cor:hardness-monotone`)**:
 1. Assuming `ETH`, there exist `N₀ ≥ 1` and `δ > 0` such that for every `k ≥ N₀` and every
    `k`-vertex graph property `Φ : GraphInvariant ℚ` that is monotone and not `k`-trivial, no
    deterministic TM computes `#IndSub(Φ → G)` in time `O((n + 1)^(δ · k))`.
@@ -792,7 +786,7 @@ theorem cor_hardness_monotone :
       (fun w => ⟨w, (hex_tw w).choose_spec.choose_spec.1⟩)
       (fun t => (hex_tw t).choose_spec.choose_spec.2)
 
-/-- **Corollary 4.6 (`cor:hardness-monotone-mod`)**: For every fixed prime `p`:
+/-- **Corollary 4.15 (`cor:hardness-monotone-mod`)**: For every fixed prime `p`:
 1. Assuming `rETH`, there exist `N₀ ≥ 1` and `δ > 0` such that for every `k ≥ N₀` and every
    `k`-vertex graph property `Φ : GraphInvariant (ZMod p)` that is monotone and not `k`-trivial, no
    deterministic TM computes `#_p IndSub(Φ → G)` in time `O((n + 1)^(δ · k))`.
@@ -881,7 +875,7 @@ theorem cor_hardness_monotone_mod (p : ℕ) [Fact p.Prime] :
       (fun w => ⟨w, (hex_tw w).choose_spec.choose_spec.1⟩)
       (fun t => (hex_tw t).choose_spec.choose_spec.2)
 
-/-- **Theorem 1.2 (`thm:intro-hardness-monotone`)**: All-`k` (`k ≥ 1`) fine-grained and
+/-- **Theorem 1.3 (`thm:intro-hardness-monotone`)**: All-`k` (`k ≥ 1`) fine-grained and
 parameterized hardness for edge-monotone graph properties over `ℚ` (`ETH` / `#W[1]`) and over
 `ZMod p` for every fixed prime `p` (`rETH` / `Mod_p W[1]`). -/
 theorem thm_intro_hardness_monotone :
@@ -927,11 +921,11 @@ theorem thm_intro_hardness_monotone :
 
 end MonotoneHardness
 
-/-! ### Section 4: Fully Symmetric Properties (Corollary 4.9, Theorem 1.3) -/
+/-! ### Section 4: Fully Symmetric Properties (Corollary 4.19, Theorem 1.4) -/
 
 section SymmetricHardness
 
-/-- **Corollary 4.9 (`cor:hardness-symmetric`)**:
+/-- **Corollary 4.19 (`cor:hardness-symmetric`)**:
 1. Assuming `ETH`, there exist `N₀ ≥ 1` and `δ > 0` such that for every `k ≥ N₀` and every
    `k`-vertex graph property `Φ : GraphInvariant ℚ` that is fully symmetric and not `k`-trivial, no
    deterministic TM computes `#IndSub(Φ → G)` in time `O((n + 1)^(δ · k))`.
@@ -1009,7 +1003,7 @@ theorem cor_hardness_symmetric :
       (fun w => ⟨w, (hex_tw w).choose_spec.choose_spec.1⟩)
       (fun t => (hex_tw t).choose_spec.choose_spec.2)
 
-/-- **Theorem 1.3 (`thm:intro-hardness-symmetric`)**: All-`k` (`k ≥ 1`) fine-grained (`ETH`) and
+/-- **Theorem 1.4 (`thm:intro-hardness-symmetric`)**: All-`k` (`k ≥ 1`) fine-grained (`ETH`) and
 parameterized (`#W[1]`) hardness for fully symmetric graph properties. -/
 theorem thm_intro_hardness_symmetric :
     (ETH → ∃ δ : ℝ, 0 < δ ∧

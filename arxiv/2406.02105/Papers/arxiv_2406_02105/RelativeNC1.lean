@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vignesh Kothapalli, Tom Tirer, "Can Kernel
-   Methods Explain How the Data Affects Neural Collapse?", arXiv:2406.02105 (v1),
+   Methods Explain How the Data Affects Neural Collapse?", arXiv:2406.02105 (v3),
    https://arxiv.org/abs/2406.02105. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
 This module formalizes Appendix F, Definition F.1 (`def:relative_nc1`, Eq. (148)) and the 1D linear
 data kernel moments and algebraic leading-order ratio identities of Corollary F.2
 (`cor:exp_rel_nc_nngp_1d_relu`, Eqs. (147)–(155)) in Vignesh Kothapalli and Tom Tirer, *"Can Kernel
-Methods Explain How the Data Affects Neural Collapse?"* (`arXiv:2406.02105v1`), under standard
+Methods Explain How the Data Affects Neural Collapse?"* (`arXiv:2406.02105v3`), under standard
 Lean axioms. Full stochastic expected-ratio convergence for Corollary F.2 is proved in
 `Papers.arxiv_2406_02105.RelativeNC1Asymptotics`.
 
@@ -69,7 +69,7 @@ Lean axioms. Full stochastic expected-ratio convergence for Corollary F.2 is pro
 
 ## Formalization Notes
 
-* **Imbalanced-class propagation in Appendix F (`arXiv:2406.02105v1`, Appendix F, Corollary F.2,
+* **Imbalanced-class propagation in Appendix F (`arXiv:2406.02105v3`, Appendix F, Corollary F.2,
   Eq. (149))**: Inheriting the unweighted $1 / C$ subtraction from Theorem 4.1 (`SetupAndNC1`) and
   Appendix C (`GenericExpectations`), the general-$n_c$ display for
   $\mathbb{E}[\mathcal{N}\mathcal{C}_1(\mathbf{H}_{GP})] /

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohamed Elfiatoure, Mohammadali Mohammadi,
    Hien Quoc Ngo, Hyundong Shin, Michail Matthaiou, "Multiple-Target Detection in Cell-Free
-   Massive MIMO-Assisted ISAC", arXiv:2404.17263 (v1), https://arxiv.org/abs/2404.17263.
+   Massive MIMO-Assisted ISAC", arXiv:2404.17263 (v2), https://arxiv.org/abs/2404.17263.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -35,7 +35,7 @@ of the penalized objective `p2PenaltyObj`, and the real scalar variable count `A
 
 ## Source correspondence
 
-- `Final.tex` (`arXiv:2404.17263v1`, Section IV-A):
+- `Final.tex` (`arXiv:2404.17263v2`, Section IV-A):
   - Eq. `(53)`: `p3FeasibleSet`, `convex_p3FeasibleSet`,
     `concaveOn_p2PenaltyObj`.
   - Complexity paragraph (`L1272`): `finrank_p3Space`, `finrank_p3Space_self`.

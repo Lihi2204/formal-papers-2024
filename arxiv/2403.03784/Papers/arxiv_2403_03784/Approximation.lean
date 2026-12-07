@@ -18,13 +18,13 @@ module
 public import PaperLib.Analysis.PDE.NormalizedPLaplace.RegularityPillars
 public import PaperLib.Analysis.PDE.NormalizedPLaplace.Viscosity
 public import Papers.arxiv_2403_03784.Defs
-public import Papers.arxiv_2403_03784.Regularization
 
 import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 import Mathlib.Analysis.Calculus.ContDiff.Convolution
 import Mathlib.Analysis.Calculus.ContDiff.Defs
 import Mathlib.Analysis.Calculus.UniformLimitsDeriv
 import Mathlib.Topology.ContinuousMap.Bounded.ArzelaAscoli
+import Papers.arxiv_2403_03784.Regularization
 import Papers.arxiv_2403_03784.Stability
 import TauCeti.Analysis.Calculus.BumpFunction.Convolution
 import TauCeti.Analysis.Calculus.Gradient
@@ -47,8 +47,8 @@ $p(\cdot) \in C^{0,1}(\Omega;(1,\infty))$.
 
 ## Source correspondence
 
-* Section 4 mollification, Dirichlet approximation, and gradient convergence (`\label{neq4-1}`,
-  `\label{vvv}`, `\label{xx}`, `main.tex` L1571–1614) of `arXiv:2403.03784v1`.
+* Section 4 mollification, Dirichlet approximation, and gradient convergence (eqs. (4.3)–(4.5),
+  `main.tex` L1571–1614) of `arXiv:2403.03784v1`.
 
 ## Formalization notes
 
@@ -360,15 +360,14 @@ private lemma exists_global_contDiff_eq_nhds {n : ℕ}
   have hev_x0 : φ_ext =ᶠ[𝓝 x₀] φ := by
     filter_upwards [χ.eventuallyEq_one_of_mem_ball (mem_ball_self (half_pos hr))] with t ht
     simp [φ_ext, ht]
-  have hgrad_x0 : ∇ φ_ext x₀ = ∇ φ x₀ := by
-    simp only [gradient, hev_x0.fderiv_eq]
+  have hgrad_x0 : ∇ φ_ext x₀ = ∇ φ x₀ := hev_x0.gradient_eq
   have hgrad_ev : ∇ φ_ext =ᶠ[𝓝 x₀] ∇ φ := by
     filter_upwards [Metric.ball_mem_nhds x₀ (half_pos hr)] with t ht
     have hball_eq : φ_ext =ᶠ[𝓝 t] φ := by
       filter_upwards [IsOpen.mem_nhds isOpen_ball ht] with s hs
       have hchi : χ s = 1 := χ.one_of_mem_closedBall (ball_subset_closedBall hs)
       simp [φ_ext, hchi]
-    simp only [gradient, hball_eq.fderiv_eq]
+    exact hball_eq.gradient_eq
   have hhess_x0 : TauCeti.hessianOperator φ_ext x₀ = TauCeti.hessianOperator φ x₀ := by
     rw [← TauCeti.fderiv_gradient, ← TauCeti.fderiv_gradient, hgrad_ev.fderiv_eq]
   exact ⟨φ_ext, hcd, hev_x0, hgrad_x0, hhess_x0⟩

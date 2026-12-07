@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: El Mahdi Chayti, Martin Jaggi, "A New
-   First-Order Meta-Learning Algorithm with Convergence Guarantees", arXiv:2409.03682 (v1),
+   First-Order Meta-Learning Algorithm with Convergence Guarantees", arXiv:2409.03682 (v2),
    https://arxiv.org/abs/2409.03682. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -54,20 +54,20 @@ outer objective `bmamlObj` on a complete real Hilbert space `H` under standard L
 
 ## Source correspondence
 
-* `arXiv:2409.03682v1`, Section 5.2 (`prop:smooth`, `main.tex:417-421`) & Appendix C.4
+* `arXiv:2409.03682v2`, Section 5.2 (`prop:smooth`, `main.tex:417-421`) & Appendix C.4
   (`eq:AppSM`, `main.tex:801-842`): `smoothConstL0`, `smoothConstL1`, `taskSmoothModulus`,
   `sharpSmoothConstL0`, `sharpSmoothConstL1`, `sharpTaskSmoothModulus`, `metaGradBound`,
   `classicalSmoothConst`, `sharpClassicalSmoothConst`,
   `norm_gradient_bmamlTaskObj_sub_contraction_le`, `norm_gradient_bmamlTaskObj_sub_le_innerSol`,
   `norm_gradient_bmamlTaskObj_sub_le`, `norm_gradient_bmamlTaskObj_sub_sharp_le`,
   `norm_gradient_bmamlTaskObj_sub_classical_le`, `norm_gradient_bmamlObj_sub_classical_le`.
-* `arXiv:2409.03682v1`, Section 5.3 (`Th1`, `Th2`, `main.tex:426-440`): `outerSmoothModulus`,
+* `arXiv:2409.03682v2`, Section 5.3 (`Th1`, `Th2`, `main.tex:426-440`): `outerSmoothModulus`,
   `sharpOuterSmoothModulus`, `sum_norm_gradient_bmamlTaskObj_le`,
   `norm_gradient_bmamlObj_sub_le`, `norm_gradient_bmamlObj_sub_sharp_le`.
 
 ## Formalization Notes
 
-* In `arXiv:2409.03682v1`, Proposition 3 (`main.tex:420`) and Appendix C.4 (`main.tex:821-825`)
+* In `arXiv:2409.03682v2`, Proposition 3 (`main.tex:420`) and Appendix C.4 (`main.tex:821-825`)
   write `L(θ) = L₁ / 4 + (L̂₂ / (4 λ)) ‖∇F_i(θ)‖`, inverting the factor `2 × 2 = 4` from
   `(1 - L̂₁ / λ)⁻¹ ≤ 2` and `‖φ★_{i,0}(θ) - φ★_{i,0}(θ')‖ ≤ 2 ‖θ - θ'‖`; `smoothConstL0` and
   `smoothConstL1` record the repaired factor `4` alongside the sharp `(lam / μ) ^ 2` constants.

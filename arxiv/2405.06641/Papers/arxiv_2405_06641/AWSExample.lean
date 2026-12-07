@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Srivathsa Acharya, P. Vijay Kumar, and
 Viveck R. Cadambe, "On Existence of Latency Optimal Uncoded Storage Schemes in Geo-Distributed
-Data Storage Systems", arXiv:2405.06641 (v1), https://arxiv.org/abs/2405.06641v1. Original paper
+Data Storage Systems", arXiv:2405.06641 (v2), https://arxiv.org/abs/2405.06641v2. Original paper
 copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Linarith
 Formalization of the 6-node, 4-file Amazon Web Services (AWS) public cloud geo-distributed
 data-storage system application (Section V, Figures 5 and 6, and Table II) from Srivathsa Acharya,
 P. Vijay Kumar, and Viveck R. Cadambe, *On Existence of Latency Optimal Uncoded Storage Schemes in
-Geo-Distributed Data Storage Systems* (`arXiv:2405.06641v1`), under standard Lean axioms.
+Geo-Distributed Data Storage Systems* (`arXiv:2405.06641v2`), under standard Lean axioms.
 
 The six AWS regions are indexed by `Fin 6` as Seoul (`S = 0`), Mumbai (`M = 1`), Ireland (`I = 2`),
 London (`L = 3`), California (`C = 4`), and Oregon (`O = 5`), and the four information files are

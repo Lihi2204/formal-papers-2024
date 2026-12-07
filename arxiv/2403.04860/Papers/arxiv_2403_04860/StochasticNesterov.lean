@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hedy Attouch, Jalal Fadili, and Vyacheslav
    Kungurtsev, "The stochastic Ravine accelerated gradient method with general extrapolation
-   coefficients", arXiv:2403.04860 (v1), https://arxiv.org/abs/2403.04860. Original paper
+   coefficients", arXiv:2403.04860 (v2), https://arxiv.org/abs/2403.04860. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -28,11 +28,11 @@ import Mathlib.Topology.Order.LiminfLimsup
 Stochastic Lyapunov functionals, thresholded (`K₀ ≥ 1`) convergence engine for `snagGenIter`, and
 convergence of `(SNAG)_{\alpha_k}` (`snagIter`) under standard Lean axioms from Section 4.1 of
 Hedy Attouch, Jalal Fadili, and Vyacheslav Kungurtsev, *"The stochastic Ravine accelerated
-gradient method with general extrapolation coefficients"* (`arXiv:2403.04860v1`).
+gradient method with general extrapolation coefficients"* (`arXiv:2403.04860v2`).
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2403.04860v1`):
+From `main.tex` (`arXiv:2403.04860v2`):
 - Anchor `z_k` and energies `V_k`, `W_k` (`\label{eq:zkrec}`, lines 896–898, 923, 1000):
   `snagAnchor`, `snagAnchor_succ_sub`, `snagLyapunovV`, `snagLyapunovW`.
 - Theorem 4.1 (`\label{thm:SNAG}`, claims `(i)`–`(iii)`, lines 833–1117):

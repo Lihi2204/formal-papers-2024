@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Priyanka Sharma, Ashutosh Singh, Om Prakash,
-"DNA codes from (θ, d, γ)-constacyclic codes over Z_4 + ω Z_4", arXiv:2412.10212 (v1),
+"DNA codes from (θ, d, γ)-constacyclic codes over Z_4 + ω Z_4", arXiv:2412.10212 (v2),
 https://arxiv.org/abs/2412.10212. Original paper copyright (c) 2024 the author(s), licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ This module formalizes the linear code preliminaries from Section 2 (lines 97–
 Section 3 ($(\text{\textbaro}, \mathfrak{d}, \gamma)$-CC codes over $\mathfrak{R}$, lines 165–268),
 and Section 5 Example 1 (lines 519–525) of Priyanka Sharma, Ashutosh Singh, and Om Prakash,
 *"DNA codes from $(\text{\textbaro}, \mathfrak{d}, \gamma)$-constacyclic codes over
-$\mathbb{Z}_4 + \omega\mathbb{Z}_4$"* (`arXiv:2412.10212v1`):
+$\mathbb{Z}_4 + \omega\mathbb{Z}_4$"* (`arXiv:2412.10212v2`):
 
 1. **Linear codes, Gray image of a code, and minimum Lee distance** (Section 2, lines 97–103):
    * Linear codes over $\mathfrak{R}$ (`LinearCodeR`) and over $\mathbb{Z}_4$ (`LinearCodeZ4`),

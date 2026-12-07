@@ -12,6 +12,8 @@ module
 
 public import Papers.arxiv_2412_01918.ConvexDirichletTwoD
 
+import Papers.arxiv_2412_01918.NarrowConvexSobolev
+
 /-!
 # Unified Convex Dirichlet Poisson $H^2$ Solvability and Laplacian Isomorphism
 

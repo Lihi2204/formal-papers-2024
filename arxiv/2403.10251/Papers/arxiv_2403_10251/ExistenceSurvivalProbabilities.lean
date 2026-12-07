@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Akinori Nishino, Naomichi Hatano, "Exact
    time-evolving scattering states in open quantum-dot systems with an interaction: Discovery of
-   time-evolving resonant states", arXiv:2403.10251 (v1), https://arxiv.org/abs/2403.10251, DOI:
+   time-evolving resonant states", arXiv:2403.10251 (v3), https://arxiv.org/abs/2403.10251, DOI:
    https://doi.org/10.1088/1751-8121/ad4d31. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 # Existence and Survival Probabilities of Time-Evolving Resonant States
 
 This module formalizes the general Section 4.3 formulas (`\label{sec:probabilities}`, lines
-2360–2419 and 2520–2545) of Nishino and Hatano (`arXiv:2403.10251v1`):
+2360–2419 and 2520–2545) of Nishino and Hatano (`arXiv:2403.10251v3`):
 - lead existence probability distributions $P_m^{(1)}(x, t)$ and
   $P_{m\mathrm{d}}^{(2)}(x, t)$,
 - independence of $P_{m\mathrm{d}}^{(2)}(x, t)$ from the interdot Coulomb interaction $U'$,
@@ -43,7 +43,7 @@ in `Papers.arxiv_2403_10251.ParallelDQDProbabilities`.
 
 ## Source correspondence
 
-- `t-dep-DQD_20240223_arXiv.tex` (`arXiv:2403.10251v1`):
+- `t-dep-DQD_20240223_arXiv.tex` (`arXiv:2403.10251v3`):
   - General existence probabilities and $U'$-independence: lines 2370–2399.
   - General survival probabilities: lines 2520–2545.
 

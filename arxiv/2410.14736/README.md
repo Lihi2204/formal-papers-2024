@@ -1,5 +1,7 @@
 # Pair Space in Classical Mechanics II. N-Body Central Configurations
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization of Alon Drory, *Pair Space in Classical Mechanics II. N-Body Central Configurations* (`arXiv:2410.14736v1`) in Lean 4 inside `namespace Papers.arxiv_2410_14736`, reusing canonical carriers from `Mathlib`, `TauCeti`, and `PaperLib`.
 
 ## Formalization Notes

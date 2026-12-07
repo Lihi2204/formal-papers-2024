@@ -15,15 +15,14 @@ public import Papers.arxiv_2410_09214.CauchyFluxCubes
 /-!
 # Continuity and Two-Sided Identity for Hyperplane Cube Slices
 
-This module formalizes Lemma 7.13 (`\label{lem:flux_cube_continuity}`) of Gui-Qiang G. Chen,
+This module formalizes Lemma 7.13 of Gui-Qiang G. Chen,
 Christopher Irving, and Monica Torres, *Extended Divergence-Measure Fields, the Gauss-Green Formula
 and Cauchy Fluxes* (`arXiv:2410.09214v1`), together with a two-dimensional counterexample showing
 why the cube endpoints $\{a_j, b_j\}$ must be excluded from the continuity domain.
 
 ## Main declarations & source correspondence
 
-- **Cube-slice continuity and two-sided identity** (Lemma 7.13, `\label{lem:flux_cube_continuity}`,
-  `\label{eq:Q_flux_map}`, `\label{eq:hyperplane_cube_twosided}`, lines 3137–3247):
+- **Cube-slice continuity and two-sided identity** (Lemma 7.13, lines 3137–3247):
   `cubeSideBoundary`, `cubeFluxBadSet`, `volume_cubeFluxBadSet`,
   `extendedCauchyFluxMeasure_openCube_pos_eq_neg`,
   `continuousOn_extendedCauchyFluxMeasure_openCube`,
@@ -586,8 +585,8 @@ private lemma openCube_inter_coordHyperplane_eq_empty_of_notMem_Ioo {a b : Fin n
     iff_false, not_and]
   intro hx hxt; exact ht (hxt ▸ hx j)
 
-/-- **Two-sided hyperplane identity on a good cube** (Lemma 7.13,
-`\label{eq:hyperplane_cube_twosided}`): for every $t \notin \mathcal{N}_{j,Q}$,
+/-- **Two-sided hyperplane identity on a good cube** (Lemma 7.13
+): for every $t \notin \mathcal{N}_{j,Q}$,
 $\mathcal{F}_{H_{j,+}^t}(Q \cap \partial H_{j,+}^t) =
 -\mathcal{F}_{H_{j,-}^t}(Q \cap \partial H_{j,-}^t)$. -/
 theorem extendedCauchyFluxMeasure_openCube_pos_eq_neg {Ω : Set (Euc (Fin n))} {σ : SignM n}
@@ -643,8 +642,8 @@ theorem extendedCauchyFluxMeasure_openCube_pos_eq_neg {Ω : Set (Euc (Fin n))} {
     linarith
   · rw [openCube_inter_coordHyperplane_eq_empty_of_notMem_Ioo hmem]; simp
 
-/-- **Continuity of the hyperplane flux map on a good cube** (Lemma 7.13,
-`\label{lem:flux_cube_continuity}`, repaired with $\{a_j, b_j\} \subseteq \mathcal{N}_{j,Q}$):
+/-- **Continuity of the hyperplane flux map on a good cube** (Lemma 7.13
+, repaired with $\{a_j, b_j\} \subseteq \mathcal{N}_{j,Q}$):
 `t ↦ extendedCauchyFluxMeasure Ω ℱ (coordHalfSpacePos j t) (openCube a b ∩ coordHyperplane j t)`
 is continuous on `(cubeFluxBadSet Ω σ μ a b j)ᶜ`. -/
 theorem continuousOn_extendedCauchyFluxMeasure_openCube {Ω : Set (Euc (Fin n))} {σ : SignM n}
@@ -753,12 +752,12 @@ theorem nullMeasurable_extendedCauchyFluxMeasure_openCube {Ω : Set (Euc (Fin n)
       volume :=
   (aemeasurable_extendedCauchyFluxMeasure_openCube hℱ hab hQΩ hgood hskel j).nullMeasurable
 
-/-- **Repaired Lemma 7.13** (`\label{lem:flux_cube_continuity}`): packaging the Borel null set
+/-- **Repaired Lemma 7.13**: packaging the Borel null set
 $\mathcal{N}_{j,Q} \subseteq \mathbb{R}$ (containing
 $\mathcal{N}_{j,\mu} \cup \mathcal{M}_{j,\sigma} \cup \{a_j, b_j\}$) together with its interior
 trace $\mathcal{N}'_{j,Q} \subseteq (a_j, b_j)$, continuity on
 $\mathbb{R} \setminus \mathcal{N}_{j,Q}$ (and on $(a_j, b_j) \setminus \mathcal{N}'_{j,Q}$),
-Lebesgue measurability, and the two-sided identity `\eqref{eq:hyperplane_cube_twosided}`. -/
+Lebesgue measurability, and the two-sided identity Eq. (7.74). -/
 theorem exists_null_set_cube_flux_continuity {Ω : Set (Euc (Fin n))} {σ : SignM n}
     {μ : Measure (Euc (Fin n))} {ℱ : Set (Euc (Fin n)) → Set (Euc (Fin n)) → ℝ}
     (hℱ : IsCauchyFlux Ω σ μ ℱ) {a b : Fin n → ℝ} (hab : ∀ i : Fin n, a i < b i)

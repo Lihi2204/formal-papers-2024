@@ -1,5 +1,7 @@
 # On Integer Partitions and the Wilcoxon Rank-Sum Statistic
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Andrew V. Sills, *On integer partitions and the Wilcoxon rank-sum
 statistic* (`arXiv:2409.05741`, *Communications in Statistics - Theory and Methods*, 53(24),
 8954–8963 (2024)).
@@ -78,7 +80,7 @@ Routine notation or typographical slips (such as writing $n_1(n + 1)/2$ for $n_1
 - **Title**: *On integer partitions and the Wilcoxon rank-sum statistic*
 - **Author(s)**: Andrew V. Sills
 - **Copyright**: Copyright © 2024 Andrew V. Sills (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2409.05741 (`arXiv:2409.05741`, `v1`); DOI: https://doi.org/10.1080/03610926.2024.2315297; *Communications in Statistics - Theory and Methods*, 53(24), 8954–8963 (2024)
+- **Source**: https://arxiv.org/abs/2409.05741 (`arXiv:2409.05741v1`, `v1`); DOI: https://doi.org/10.1080/03610926.2024.2315297; *Communications in Statistics - Theory and Methods*, 53(24), 8954–8963 (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andersen Ang, Waqas Bin Hamed, Hans De
-   Sterck, "Sum-of-norms regularized Nonnegative Matrix Factorization", arXiv:2407.00706 (v1),
-   https://arxiv.org/abs/2407.00706v1. Original paper copyright (c) 2025 the author(s), licensed
+   Sterck, "Sum-of-norms regularized Nonnegative Matrix Factorization", arXiv:2407.00706 (v2),
+   https://arxiv.org/abs/2407.00706v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -48,7 +48,7 @@ maximal cluster imbalance $(n - K + 1, 1, \dots, 1)$.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2407.00706v1`), Section 2.1:
+- `main.tex` (`arXiv:2407.00706v2`), Section 2.1:
   - Lines 393–398: 5-column, 3-cluster identity (`son21Graph_five_col_three_cluster_example`).
   - Lines 423–440: cluster decomposition of $\mathrm{SON}_{2,1}$ (`son21_eq_sum_clusterCard`) and
     repaired upper bound (`son21_le_max_card_mul_max_dist_mul`,

@@ -1,8 +1,10 @@
-# Holographic Phase Retrieval via Wirtinger Flow: Cartesian Form with Auxiliary Amplitude (`arXiv:2403.10560v1`)
+# Holographic Phase Retrieval via Wirtinger Flow: Cartesian Form with Auxiliary Amplitude (`arXiv:2403.10560v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-The notes below record mathematical discrepancies identified in the compiled LaTeX source (`arXiv:2403.10560v1`) during formalization in Lean 4, together with formal counterexamples on genuine domain carriers in [`Counterexamples.lean`](Papers/arxiv_2403_10560/Counterexamples.lean) and sharp amended theorems in [`WirtingerGradient.lean`](Papers/arxiv_2403_10560/WirtingerGradient.lean) and [`GeometryAndBounds.lean`](Papers/arxiv_2403_10560/GeometryAndBounds.lean).
+The notes below record mathematical discrepancies identified in the compiled LaTeX source (`arXiv:2403.10560v3`) during formalization in Lean 4, together with formal counterexamples on genuine domain carriers in [`Counterexamples.lean`](Papers/arxiv_2403_10560/Counterexamples.lean) and sharp amended theorems in [`WirtingerGradient.lean`](Papers/arxiv_2403_10560/WirtingerGradient.lean) and [`GeometryAndBounds.lean`](Papers/arxiv_2403_10560/GeometryAndBounds.lean).
 
 ---
 
@@ -53,14 +55,14 @@ The notes below record mathematical discrepancies identified in the compiled LaT
 - **Title**: *Holographic Phase Retrieval via Wirtinger Flow: Cartesian Form with Auxiliary Amplitude*
 - **Author(s)**: Ittetsu Uchiyama, Chihiro Tsutake, Keita Takahashi, Toshiaki Fujii
 - **Copyright**: Copyright © 2024 Ittetsu Uchiyama, Chihiro Tsutake, Keita Takahashi, Toshiaki Fujii (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2403.10560 (`arXiv:2403.10560v1`); DOI: https://doi.org/10.1364/OE.523855; Optics Express 32 (2024) 20600-20617
+- **Source**: https://arxiv.org/abs/2403.10560 (`arXiv:2403.10560v3`); DOI: https://doi.org/10.1364/OE.523855; Optics Express 32 (2024) 20600-20617
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview
 
-This directory contains a complete, `sorry`-free Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of the mathematical framework, definitions, lemmas, theorems, corollary, and FFT-based algorithm in `arXiv:2403.10560v1`, all enclosed in `namespace Papers.arxiv_2403_10560`.
+This directory contains a complete, `sorry`-free Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of the mathematical framework, definitions, lemmas, theorems, corollary, and FFT-based algorithm in `arXiv:2403.10560v3`, all enclosed in `namespace Papers.arxiv_2403_10560`.
 
 In phase-only computer-generated holography (CGH), Wirtinger flow in polar form (WFPF) optimizes phase angles $\boldsymbol{\phi} \in \mathbb{R}^N$ directly on a circle of fixed amplitude $A$, whereas Wirtinger flow in Cartesian form with auxiliary amplitude (WFCF) parameterizes the unit-modulus hologram via $h_n(c_n) = c_n / |c_n|$ for $c_n \in \mathbb{C} \setminus \{0\}$. Every gradient step of WFCF is orthogonal to the current complex iterate $c_n[\tau]$, increasing the auxiliary amplitude $|c_n[\tau]|$ monotonically and thereby inducing an adaptive decay of the effective angular step size without manual step-size scheduling.
 
@@ -94,6 +96,6 @@ In phase-only computer-generated holography (CGH), Wirtinger flow in polar form 
 
 ## Scope
 
-- All mathematical definitions, lemmas, theorems, corollary, and algorithmic identities in Sections 2–3 and Appendices A–B of `arXiv:2403.10560v1` are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and no additional axioms.
+- All mathematical definitions, lemmas, theorems, corollary, and algorithmic identities in Sections 2–3 and Appendices A–B of `arXiv:2403.10560v3` are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and no additional axioms.
 - Section 4 and Appendix C of the preprint present numerical optical simulations and hardware spatial-light-modulator (SLM) experiments (PSNR/SSIM benchmarks and optical reconstructions), which are empirical evaluations rather than mathematical theorems and are outside the scope of this formalization.
-- Three minor mathematical discrepancies in `arXiv:2403.10560v1` (a factor-of-2 scalar prefactor in Eqs. (27) and (39), stationary-point degeneracy in Theorem 1, and the unitary DFT normalization $w_{mn} = N^{-1/2} e^{-2\pi i m n / N}$ required in Theorem 2 / Appendix B) are documented with formal counterexamples and amended statements in `## Formalization Notes`.
+- Three minor mathematical discrepancies in `arXiv:2403.10560v3` (a factor-of-2 scalar prefactor in Eqs. (27) and (39), stationary-point degeneracy in Theorem 1, and the unitary DFT normalization $w_{mn} = N^{-1/2} e^{-2\pi i m n / N}$ required in Theorem 2 / Appendix B) are documented with formal counterexamples and amended statements in `## Formalization Notes`.

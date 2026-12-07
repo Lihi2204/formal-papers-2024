@@ -17,7 +17,7 @@ import TauCeti.Topology.Algebra.Module.WeakSpace
 /-!
 # Convergence of Generic Adaptive PDHG for Semidefinite Programming (Theorem 2.1)
 
-Formalization of the convergence theorem for Generic Adaptive PDHG (`\label{algm:pdhg_sdp}`,
+Formalization of the convergence theorem for Generic Adaptive PDHG (Algorithm 1,
 `pdhgSeq`) from Section 2.2 of Wang, Lan, and Ye,
 *A Tuning-Free Primal-Dual Splitting Algorithm for Large-Scale Semidefinite Programming*
 (`arXiv:2402.00311`):
@@ -34,7 +34,7 @@ Formalization of the convergence theorem for Generic Adaptive PDHG (`\label{algm
    `(X k, y k) = pdhgSeq A b C α β θ X₀ y₀ k` converge (both strongly and weakly) to a primal–dual
    KKT pair `(X*, y*)` satisfying `IsSdpKktPair A b C X* y*` and `IsSdpSubdiffKkt A b C X*`.
 3. **Vanilla constant-stepsize specialization**: specialization to $\theta_k = 1$,
-   $\alpha_k = \alpha$, $\beta_k = \beta$ (`\cite{souto2022exploiting}`).
+   $\alpha_k = \alpha$, $\beta_k = \beta$ (Souto et al., 2022).
 
 ## Main declarations
 
@@ -46,16 +46,16 @@ Unless prefixed by a root namespace, declarations live in namespace `Papers.arxi
 
 ## Source correspondence
 
-- `Algm_Conv.tex`: Algorithm 1,
+- `Algm_Conv.tex`: Algorithm 1 (lines 67–80),
   constant-stepsize reduction ($\theta_k \equiv 1$, lines 26–30), and Theorem 2.1
-  (`\label{theorem_pdhg4sdp}`, lines 82–89).
+  (lines 82–89).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Metric Set Topology
 open scoped InnerProductSpace Matrix
@@ -82,7 +82,7 @@ theorem pdhgLyapunov_def (A : Fin m → Matrix.SymmFrobenius (Fin n)) (R α : �
     (XStar : Matrix.SymmFrobenius (Fin n)) (yStar : EuclideanSpace ℝ (Fin m)) :
     pdhgLyapunov A R α X y XStar yStar =
       (2 * α)⁻¹ * ‖X - XStar‖ ^ 2 + α / (2 * R) * ‖y - yStar‖ ^ 2 -
-        inner ℝ (y - yStar) (sdpForwardOp A (X - XStar)) := rfl
+        inner ℝ (y - yStar) (sdpForwardOp A (X - XStar)) := by rfl
 
 private lemma inner_sub_sdpForwardOp_le {A : Fin m → Matrix.SymmFrobenius (Fin n)}
     {R α : ℝ} (hR : 0 < R) (hα : 0 < α)
@@ -173,12 +173,14 @@ theorem pdhgLyapunov_step_le
           inner ℝ (st.2 - y) (sdpForwardOp A (st.1 - X))) +
         (θ - 1) * inner ℝ (st.2 - yStar) (sdpForwardOp A (st.1 - X)) := by
   intro st
+  have hkkt' := isSdpKktPair_iff.mp hkkt
   have hβ_pos : 0 < β := by
     have hmul : 0 < α * β := hR_eq ▸ hR
     exact pos_of_mul_pos_right hmul hα.le
   have hβ_inv : β⁻¹ = α / R := by
     rw [← hR_eq, div_mul_eq_div_div, div_self hα.ne', one_div]
-  have hX_proj : st.1 = (ProperCone.psdCone (Fin n)).proj (X - α • (sdpAdjointOp A y + C)) := rfl
+  have hX_proj : st.1 = (ProperCone.psdCone (Fin n)).proj (X - α • (sdpAdjointOp A y + C)) :=
+    pdhgStep_fst A b C α β θ X y
   have hX_mem : st.1 ∈ ProperCone.psdCone (Fin n) := by
     rw [hX_proj]
     exact ProperCone.proj_mem (ProperCone.psdCone (Fin n)) _
@@ -187,10 +189,10 @@ theorem pdhgLyapunov_step_le
     (ProperCone.psdCone (Fin n)).convex (X - α • (sdpAdjointOp A y + C))
   rw [VariationalAnalysis.nearestPointProj_properCone_eq_proj, ← hX_proj] at hvar
   have hvar_kkt : inner ℝ (X - α • (sdpAdjointOp A y + C) - st.1) (XStar - st.1) ≤ 0 :=
-    (VariationalAnalysis.mem_convexNormalCone_iff.mp hvar).2 XStar hkkt.1
+    (VariationalAnalysis.mem_convexNormalCone_iff.mp hvar).2 XStar hkkt'.1
   have hkkt_ineq : 0 ≤ inner ℝ (C + sdpAdjointOp A yStar) (st.1 - XStar) := by
-    rw [inner_sub_right, hkkt.2.2.2, sub_zero]
-    exact ProperCone.inner_nonneg_of_mem_psdCone hkkt.2.2.1 hX_mem
+    rw [inner_sub_right, hkkt'.2.2.2, sub_zero]
+    exact ProperCone.inner_nonneg_of_mem_psdCone hkkt'.2.2.1 hX_mem
   have hprimal_raw : 0 ≤ inner ℝ (st.1 - X) (XStar - st.1) +
       α * inner ℝ (y - yStar) (sdpForwardOp A (XStar - st.1)) := by
     have h1 : 0 ≤ inner ℝ (st.1 - X + α • (sdpAdjointOp A y + C)) (XStar - st.1) := by
@@ -252,7 +254,7 @@ theorem pdhgLyapunov_step_le
   have hdual_eq : β⁻¹ • (st.2 - y) =
       sdpForwardOp A (st.1 - XStar) + θ • sdpForwardOp A (st.1 - X) := by
     rw [pdhgStep_snd, add_sub_cancel_left, inv_smul_smul₀ hβ_pos.ne', map_add, map_smul,
-      map_sub, map_sub, hkkt.2.1]
+      map_sub, map_sub, hkkt'.2.1]
     abel
   have hdual_inner : inner ℝ (β⁻¹ • (st.2 - y)) (yStar - st.2) =
       inner ℝ (sdpForwardOp A (st.1 - XStar)) (yStar - st.2) +
@@ -422,7 +424,8 @@ private lemma pdhg_lyapunov_tail_properties
         omega
       have ht_ge : K₁ ≤ t := le_trans htm1_ge (Nat.sub_le t 1)
       have hst : seq (t + 1) =
-          pdhgStep A b C (α t) (β t) (θ t) (seq t).1 (seq t).2 := rfl
+          pdhgStep A b C (α t) (β t) (θ t) (seq t).1 (seq t).2 :=
+        pdhgSeq_succ A b C α β θ X₀ y₀ t
       have hstep_le := pdhgLyapunov_step_le hR (hα_pos t) (hR_eq t) hkkt
         (seq t).1 (seq t).2 (θ := θ t)
       rw [← hst] at hstep_le
@@ -867,6 +870,7 @@ theorem theorem_pdhg4sdp
       have hdiff : Tendsto (fun k ↦ seq (φ k + 1) - seq (φ k)) atTop (𝓝 0) :=
         ((hdX0.comp hφ.tendsto_atTop).prodMk_nhds (hdy0.comp hφ.tendsto_atTop))
       simpa using hlim.add hdiff
+    simp_rw [seq, pdhgSeq_succ] at hsucc_lim
     have hfix : pdhgStep A b C αLim (R / αLim) 1 Xw yw = (Xw, yw) :=
       tendsto_nhds_unique hstep_cont hsucc_lim
     have hβLim_ne : R / αLim ≠ 0 := div_ne_zero hR.ne' hαLim_pos.ne'

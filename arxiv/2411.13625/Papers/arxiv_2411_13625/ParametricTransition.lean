@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Rebecca Maria Kuntz, Heinrich von Campe,
    Tobias Röspel, Maximilian Philipp Herzog, Björn Malte Schäfer, "Partition function approach
    to non-Gaussian likelihoods: information theory and state variables for Bayesian inference",
-   arXiv:2411.13625 (v1), https://arxiv.org/abs/2411.13625, DOI:
+   arXiv:2411.13625 (v2), https://arxiv.org/abs/2411.13625, DOI:
    https://doi.org/10.33232/001c.131858. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ import Mathlib.Analysis.Calculus.ParametricIntegral
 # Parametric Transition from Prior to Posterior
 
 Formalization of the first half of Section 2 (`partition_info_new.tex`, lines 192–236,
-Eqs. (8)–(15)) of `arXiv:2411.13625v1`, modeling a continuous Bayesian update (`λ : 0 → 1`) via the
+Eqs. (8)–(15)) of `arXiv:2411.13625v2`, modeling a continuous Bayesian update (`λ : 0 → 1`) via the
 tempered partition function `Z_λ[T]`, its tempered entropy `S_λ(T)`, entropy difference
 `ΔS_{π → λ}(T)`, Gaussian precision scaling, and `λ`-derivative of entropy at `T = 1`.
 

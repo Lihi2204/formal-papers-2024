@@ -14,36 +14,36 @@ public import Papers.arxiv_2404_03761.BernsteinMajorants
 /-!
 # Best $s$-Term, Lower/Anchored-Set, and Weighted Legendre Convergence
 
-Formalizes Theorems `t:best-s-term`, `t:best-s-term-anchored`, and `t:best-s-term-weighted`
+Formalizes Theorems 4.1, 6.4, and 6.6
 from Sections 4.4, 6.3, and 6.4 of `arXiv:2404.03761v1`, together with Hilbert $L^2_{\varrho}$
 and uniform $L^{\infty}$ hyperbolic-cross truncation bounds and the explicit counterexample
-refuting the literal $\sigma_s(\bm{c})_{p; \cV}$ subscript typo in Theorem `t:best-s-term`.
+refuting the literal $\sigma_s(\bm{c})_{p; \cV}$ subscript typo in Theorem 4.1.
 
 ## Main declarations
 
-* **Best $s$-term algebraic convergence (`\label{t:best-s-term}`)**:
+* **Best $s$-term algebraic convergence (Theorem 4.1)**:
   `best_s_term_algebraic_convergence`, `best_s_term_l2_convergence`,
   `best_s_term_p_subscript_counterexample`.
-* **Lower and anchored sets & hyperbolic cross (`\label{t:best-s-term-anchored}`)**:
+* **Lower and anchored sets & hyperbolic cross (Theorem 6.4)**:
   `best_s_term_lowerSet_convergence`, `best_s_term_anchoredSet_convergence`,
   `l2BochnerNorm_sub_hyperbolicCross_le`, `norm_sub_hyperbolicCross_le`.
-* **Weighted $k$-term approximation (`\label{t:best-s-term-weighted}`)**:
+* **Weighted $k$-term approximation (Theorem 6.6)**:
   `best_s_term_weighted_convergence`, `best_s_term_weighted_l2_convergence`.
 
 ## Source correspondence
 
 * `adcock-smooth-high-dim-arXiv.tex` (`arXiv:2404.03761v1`):
-  - Section 4.4 (`\label{t:best-s-term}`): `best_s_term_algebraic_convergence`,
+  - Section 4.4 (Theorem 4.1): `best_s_term_algebraic_convergence`,
     `best_s_term_l2_convergence`, `best_s_term_p_subscript_counterexample`.
-  - Section 6.3 (`\label{t:best-s-term-anchored}`, `\label{HCI-def}`):
+  - Section 6.3 (Theorem 6.4, Eq. (6.12)):
     `best_s_term_lowerSet_convergence`, `best_s_term_anchoredSet_convergence`,
     `l2BochnerNorm_sub_hyperbolicCross_le`, `norm_sub_hyperbolicCross_le`.
-  - Section 6.4 (`\label{t:best-s-term-weighted}`):
+  - Section 6.4 (Theorem 6.6):
     `best_s_term_weighted_convergence`, `best_s_term_weighted_l2_convergence`.
 
 ## Formalization notes
 
-See `Papers/arxiv-2404.03761/README.md` (`## Formalization Notes`) for Theorem `t:best-s-term`'s
+See `README.md` (`## Formalization Notes`) for Theorem 4.1's
 left-hand subscript `\sigma_s(c)_{p;V}` vs. `\sigma_s(c)_{q;V}`.
 -/
 
@@ -54,7 +54,7 @@ open scoped BigOperators ENNReal NNReal Real
 
 namespace Papers.arxiv_2404_03761
 
-/-! ### 1. Best `s`-Term Algebraic Convergence (`\label{t:best-s-term}`) & Counterexample -/
+/-! ### 1. Best `s`-Term Algebraic Convergence (Theorem 4.1) & Counterexample -/
 
 section BestSTermUnstructured
 
@@ -66,7 +66,7 @@ private lemma majorant_norm_le_of_weighted {p : ℝ} {d : (ℕ →₀ ℕ) → �
     ‖legendreCoeff f ν‖ ≤ d ν :=
   (le_mul_of_one_le_left (norm_nonneg _) (one_le_legendreWeight ν)).trans (h ν).2
 
-/-- **Algebraic convergence of the best `s`-term approximation (`\label{t:best-s-term}`, repaired
+/-- **Algebraic convergence of the best `s`-term approximation (Theorem 4.1, repaired
 subscript `q`)**: for `0 < p < 1` and `b ∈ ℓ^p(ℕ)` (`b ≥ 0`), there exists `C > 0` depending only
 on `b` and `p` such that for every `1 ≤ s`, `p ≤ q ≤ 2`, Banach space `V`, and
 `f ∈ InHoloClass b`, there exists a finite index set `S` (uniform over `V` and `f`) with
@@ -108,7 +108,7 @@ theorem best_s_term_algebraic_convergence {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) 
   exact ⟨h1, h2.trans hD_le⟩
 
 /-- **Hilbert-space `L^2_ϱ(U; V)` best `s`-term convergence** (`q = 2` corollary of
-`t:best-s-term`). -/
+Theorem 4.1). -/
 theorem best_s_term_l2_convergence {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) {b : ℕ → ℝ}
     (hb : ∀ j, 0 ≤ b j) (hb_lp : InLpSeq p b) :
     ∃ C : ℝ, 0 < C ∧ ∀ {s : ℕ}, 1 ≤ s →
@@ -133,7 +133,7 @@ theorem best_s_term_l2_convergence {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) {b : �
   exact heq ▸ h2
 
 /-- **Explicit counterexample refuting the literal left-hand subscript `\sigma_s(c)_{p;V}` in
-`\label{t:best-s-term}`**: for `V = ℝ`, `p = 1/2`, `q = 2`, and `s = 1`, there exist `b ≥ 0`
+Theorem 4.1**: for `V = ℝ`, `p = 1/2`, `q = 2`, and `s = 1`, there exist `b ≥ 0`
 (`b = ![1/4, 1/4, 1/4, 0, ...]`) in `ℓ^{1/2}(ℕ)` and `f ∈ InHoloClass b`
 (`f(y) = (1/15)(y_0 + y_1 + y_2)`) such that for every `S` with `S.card ≤ 1`,
 `bestSTermError 1 (1/2) (legendreCoeff f) >
@@ -290,11 +290,11 @@ theorem best_s_term_p_subscript_counterexample :
 
 end BestSTermUnstructured
 
-/-! ### 2. Lower Sets, Anchored Sets, and Hyperbolic Cross (`\label{t:best-s-term-anchored}`) -/
+/-! ### 2. Lower Sets, Anchored Sets, and Hyperbolic Cross (Theorem 6.4) -/
 
 section LowerAnchoredAndHyperbolicCross
 
-/-- **Algebraic convergence in lower sets (`\label{t:best-s-term-anchored}`)**: for `0 < p < 1`
+/-- **Algebraic convergence in lower sets (Theorem 6.4)**: for `0 < p < 1`
 and `b ∈ ℓ^p(ℕ)` (`b ≥ 0`), there exists a uniform finite lower set `S` with `S.card ≤ s`
 attaining the `C s^{1/q - 1/p}` tail bound uniformly over all `f ∈ InHoloClass b`. -/
 theorem best_s_term_lowerSet_convergence {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) {b : ℕ → ℝ}
@@ -325,7 +325,7 @@ theorem best_s_term_lowerSet_convergence {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) {
     exact mul_le_mul_of_nonneg_right (by linarith) (Real.rpow_nonneg hs_pos.le _)
   exact h2.trans hle
 
-/-- **Algebraic convergence in anchored sets (`\label{t:best-s-term-anchored}`)**: under
+/-- **Algebraic convergence in anchored sets (Theorem 6.4)**: under
 `InMonotoneLp p b` (`0 < p < 1`, `b ≥ 0`), the uniform near-best set `S` (`S.card ≤ s`) can be
 chosen to be anchored (`IsAnchoredSet`). -/
 theorem best_s_term_anchoredSet_convergence {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) {b : ℕ → ℝ}
@@ -481,12 +481,12 @@ theorem norm_sub_hyperbolicCross_le {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) {b : �
 
 end LowerAnchoredAndHyperbolicCross
 
-/-! ### 3. Weighted `k`-Term Approximation (`\label{t:best-s-term-weighted}`) -/
+/-! ### 3. Weighted `k`-Term Approximation (Theorem 6.6) -/
 
 section WeightedBestSTerm
 
 /-- **Algebraic convergence of the weighted best `k`-term approximation
-(`\label{t:best-s-term-weighted}`)**: for `0 < p < 1` and `b ∈ ℓ^p(ℕ)` (`b ≥ 0`), there exists
+(Theorem 6.6)**: for `0 < p < 1` and `b ∈ ℓ^p(ℕ)` (`b ≥ 0`), there exists
 `C > 0` depending only on `b` and `p` such that for every `k > 0` and `p ≤ q ≤ 2`, there exists
 a finite index set `S` (uniform over `V` and `f`) with
 `Matrix.weightedSupportCard legendreWeight S ≤ k` and
@@ -560,7 +560,7 @@ theorem best_s_term_weighted_convergence {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) {
   exact (htsum.trans hbound).trans hD_le
 
 /-- **Hilbert `L^2_ϱ(U; V)` weighted `k`-term convergence** (`q = 2` corollary of
-`t:best-s-term-weighted`). -/
+Theorem 6.6). -/
 theorem best_s_term_weighted_l2_convergence {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) {b : ℕ → ℝ}
     (hb : ∀ j, 0 ≤ b j) (hb_lp : InLpSeq p b) :
     ∃ C : ℝ, 0 < C ∧ ∀ {k : ℝ}, 0 < k →

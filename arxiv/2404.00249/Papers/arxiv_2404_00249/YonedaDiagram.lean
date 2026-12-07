@@ -62,16 +62,16 @@ mutually inverse, yielding both the element bijection `yonedaBijection` and the 
 
 ## Source correspondence
 
-* Section 3 (`\label{sec:Yoneda}`, lines 171–172; Appendix D `\label{fig:indexes1}`): elements as
+* Section 3 (`sec:Yoneda`, lines 171–172; Appendix D `fig:indexes1`): elements as
   morphisms `1 ⟶ X` and functions constructed from element outputs — `elementMor`, `evalElement`,
   `elementEquiv`, `hom_ext_elements`, `homEquivElementMap`.
-* Section 3 (`\label{sec:Yoneda}`, lines 173–182, Figure `\label{fig:hom-ee}`): covariant
+* Section 3 (`sec:Yoneda`, lines 173–182, `fig:hom-ee`): covariant
   hom-functor action on elements — `coyonedaObj_map_element`, `coyonedaObj_map_unique`.
-* Section 3 (`\label{sec:Yoneda}`, Theorem 1, lines 186–244, Figures Y1–Y13): covariant Yoneda
+* Section 3 (`sec:Yoneda`, Theorem 1, lines 186–244, Figures Y1–Y13): covariant Yoneda
   lemma and two-map diagrammatic proof — `yonedaStar`, `elementMor_comp_yonedaStar_app`,
   `yonedaDagger`, `elementMor_yonedaDagger`, `yonedaDagger_yonedaStar`, `yonedaStar_yonedaDagger`,
   `yonedaBijection`, `yonedaBijection_eq_coyonedaEquiv`.
-* Section 3 (`\label{sec:Yoneda}`, lines 247–254, Figure `\label{fig:yoneda}`): diagrammatic
+* Section 3 (`sec:Yoneda`, lines 247–254, `fig:yoneda`): diagrammatic
   jumping rule between element morphisms and natural transformations — `yonedaJumpEquiv`,
   `elementMor_comp_yonedaJumpEquiv_symm_app`, `yonedaJumpEquiv_comp_map`.
 

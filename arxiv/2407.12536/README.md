@@ -1,5 +1,7 @@
 # Lean 4 Formalization of *An Efficient TLS 1.3 Handshake Protocol with VC Certificate Type*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This package formalizes the protocol specification, security and privacy analysis, and structural
 resource-accounting claims of Leonardo Perugini and Andrea Vesco, *An Efficient TLS 1.3 Handshake
 Protocol with VC Certificate Type* (`arXiv:2407.12536`, DOI
@@ -20,7 +22,7 @@ benchmarking evaluation rather than mathematical theorems.
 - **Title**: *An Efficient TLS 1.3 Handshake Protocol with VC Certificate Type*
 - **Author(s)**: Leonardo Perugini, Andrea Vesco
 - **Copyright**: Copyright © 2024 Leonardo Perugini, Andrea Vesco (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2407.12536 (`arXiv:2407.12536`); DOI: https://doi.org/10.1109/CCNC54725.2025.10975914
+- **Source**: https://arxiv.org/abs/2407.12536 (`arXiv:2407.12536v1`); DOI: https://doi.org/10.1109/CCNC54725.2025.10975914
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Deeksha Tomer, Bankim Chandra Mandal,
    "Dirichlet-Neumann and Neumann-Neumann Waveform Relaxation Methods for PDEs with Time Delay",
-   arXiv:2408.11171 (v1), https://arxiv.org/abs/2408.11171v1. Original paper copyright (c) 2024 the
+   arXiv:2408.11171 (v2), https://arxiv.org/abs/2408.11171v2. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -29,11 +29,11 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Parabolic Delay PDE: Bromwich Non-Vacuity Witnesses (`arXiv:2408.11171v1`)
+# Parabolic Delay PDE: Bromwich Non-Vacuity Witnesses (`arXiv:2408.11171v2`)
 
 Explicit Bromwich Laplace-inversion witnesses establishing joint non-vacuity of the parabolic
 Laplace-admissibility predicates and the DNWR/NNWR Laplace-domain convergence theorems in
-`Papers.arxiv_2408_11171.LaplaceParabolic` (`arXiv:2408.11171v1`, Section 2, Theorems 1–2),
+`Papers.arxiv_2408_11171.LaplaceParabolic` (`arXiv:2408.11171v2`, Section 2, Theorems 1–2),
 proved in Lean with standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations

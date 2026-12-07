@@ -32,7 +32,7 @@ This module sets up the algebraic and order-theoretic foundations for Amartya Go
 - **Integral quantale identities**: `one_eq_top` (`(1 : L) = ⊤`), `mul_top` (`x * ⊤ = x`), and
   `top_mul` (`⊤ * x = x`), exposing the unital-integral laws from
   `MultiplicativeLattice.IsIntegral L` for rewriting across the formalization.
-- **Elementary arithmetic (Lemma 0.1 / `\label{bip}`)**: `MulLattice.mul_le_inf`,
+- **Elementary arithmetic (Lemma 0.1)**: `MulLattice.mul_le_inf`,
   `MulLattice.mul_bot`, `MulLattice.mul_le_mul_left'`, `MulLattice.mul_le_mul_of_le`,
   `MulLattice.bip_bundle`.
 - **Distinguished element classes & radicals**: `properSet` (`\mathrm{Prop}(L)`), `primeSet`
@@ -67,12 +67,12 @@ This module sets up the algebraic and order-theoretic foundations for Amartya Go
 - `arXiv:2407.04665v1`, Section 1 (Introduction and preliminaries):
   - Axioms (1)--(4): `[CompleteLattice L] [CommMonoid L] [IsQuantale L]
     [MultiplicativeLattice.IsIntegral L]`
-  - Lemma `\label{bip}`: `MulLattice.mul_le_inf`, `MulLattice.bip_bundle`
+  - Lemma 0.1: `MulLattice.mul_le_inf`, `MulLattice.bip_bundle`
   - Distinguished classes & radicals: `MulLattice.properSet` through `MulLattice.completeIrredSet`
   - Section 2 setup: `MulLattice.LowerSpace`, `MulLattice.LowerSpace.hull`
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_04665
 
@@ -108,7 +108,7 @@ theorem le_one (x : L) : x ≤ 1 := by
   rw [one_eq_top]
   exact le_top
 
-/-- Lemma `\label{bip}`(1): `x * y ≤ x ⊓ y` for all `x, y : L`. -/
+/-- Lemma 0.1(1): `x * y ≤ x ⊓ y` for all `x, y : L`. -/
 theorem mul_le_inf (x y : L) : x * y ≤ x ⊓ y := by
   have hx : x * y ≤ x := by
     calc x * y ≤ x * 1 := mul_le_mul_right (le_one y) x
@@ -119,21 +119,21 @@ theorem mul_le_inf (x y : L) : x * y ≤ x ⊓ y := by
   exact le_inf hx hy
 
 omit [MultiplicativeLattice.IsIntegral L] in
-/-- Lemma `\label{bip}`(2): `x * ⊥ = ⊥` for all `x : L`. -/
+/-- Lemma 0.1(2): `x * ⊥ = ⊥` for all `x : L`. -/
 theorem mul_bot (x : L) : x * ⊥ = ⊥ :=
   Quantale.mul_bot
 
 omit [MultiplicativeLattice.IsIntegral L] in
-/-- Lemma `\label{bip}`(3): `x ≤ y → x * z ≤ y * z`. -/
+/-- Lemma 0.1(3): `x ≤ y → x * z ≤ y * z`. -/
 theorem mul_le_mul_right' {x y : L} (z : L) (h : x ≤ y) : x * z ≤ y * z :=
   mul_le_mul_left h z
 
 omit [MultiplicativeLattice.IsIntegral L] in
-/-- Lemma `\label{bip}`(4): `x ≤ y → u ≤ v → x * u ≤ y * v`. -/
+/-- Lemma 0.1(4): `x ≤ y → u ≤ v → x * u ≤ y * v`. -/
 theorem mul_le_mul_of_le {x y u v : L} (hxy : x ≤ y) (huv : u ≤ v) : x * u ≤ y * v :=
   mul_le_mul' hxy huv
 
-/-- Bundled statement of Lemma `\label{bip}` (1)--(4) for a multiplicative lattice `L`. -/
+/-- Bundled statement of Lemma 0.1 (1)--(4) for a multiplicative lattice `L`. -/
 theorem bip_bundle :
     (∀ x y : L, x * y ≤ x ⊓ y) ∧
     (∀ x : L, x * ⊥ = ⊥) ∧
@@ -148,12 +148,12 @@ section CanonicalInstances
 
 /-- The lattice of ideals `Ideal R` of any commutative semiring `R` is integral (hence a
 multiplicative lattice together with `Ideal.instIsQuantale`). -/
-instance instIsIntegralIdeal (R : Type*) [CommSemiring R] :
+scoped instance instIsIntegralIdeal (R : Type*) [CommSemiring R] :
     MultiplicativeLattice.IsIntegral (Ideal R) where
   one_eq_top := Ideal.one_eq_top
 
 /-- Any power set `Set α` with intersection as multiplication is a multiplicative lattice. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def setCommMonoid (α : Type*) : CommMonoid (Set α) where
   mul := (· ∩ ·)
   mul_assoc := inter_assoc
@@ -198,26 +198,26 @@ section OrderOnly
 variable (L : Type*) [CompleteLattice L]
 
 /-- The set of proper elements `\mathrm{Prop}(L) = {x ∈ L | x ≠ ⊤}`. -/
-def properSet : Set L := {x : L | x ≠ ⊤}
+@[expose] def properSet : Set L := {x : L | x ≠ ⊤}
 
 /-- The set of maximal (proper) elements `\mathrm{Max}(L)`. -/
-def maximalSet : Set L := {m : L | m ≠ ⊤ ∧ ∀ n : L, m ≤ n → n ≠ ⊤ → m = n}
+@[expose] def maximalSet : Set L := {m : L | m ≠ ⊤ ∧ ∀ n : L, m ≤ n → n ≠ ⊤ → m = n}
 
 /-- A multiplicative lattice `L` satisfies the *max-bounded* property if every proper element is
 bounded above by a maximal element. -/
-def IsMaxBounded : Prop := ∀ x : L, x ≠ ⊤ → ∃ m ∈ maximalSet L, x ≤ m
+@[expose] def IsMaxBounded : Prop := ∀ x : L, x ≠ ⊤ → ∃ m ∈ maximalSet L, x ≤ m
 
 /-- The Jacobson radical `\mathrm{Jac}(L)` is the infimum of all maximal elements of `L`. -/
 noncomputable def jacRadical : L := sInf (maximalSet L)
 
 /-- The set of strongly irreducible elements `\mathrm{Irr}^+(L)`. -/
-def stronglyIrredSet : Set L := {s : L | InfPrime s}
+@[expose] def stronglyIrredSet : Set L := {s : L | InfPrime s}
 
 /-- The set of irreducible elements `\mathrm{Irr}(L)`. -/
-def irredSet : Set L := {s : L | InfIrred s}
+@[expose] def irredSet : Set L := {s : L | InfIrred s}
 
 /-- The set of completely irreducible elements `\mathrm{Irr}^{++}(L)`. -/
-def completeIrredSet : Set L := {s : L | CompleteInfIrred s}
+@[expose] def completeIrredSet : Set L := {s : L | CompleteInfIrred s}
 
 /-- The `s`-radical `\sqrt[s]{L}` is the infimum of all strongly irreducible elements of `L`. -/
 noncomputable def sRadical : L := sInf (stronglyIrredSet L)
@@ -226,7 +226,7 @@ variable {L}
 
 @[simp, grind =] theorem mem_properSet_iff {x : L} : x ∈ properSet L ↔ x ≠ ⊤ := Iff.rfl
 
-@[simp, grind =] theorem mem_maximalSet_iff {m : L} :
+@[grind =] theorem mem_maximalSet_iff {m : L} :
     m ∈ maximalSet L ↔ m ≠ ⊤ ∧ ∀ n : L, m ≤ n → n ≠ ⊤ → m = n := Iff.rfl
 
 theorem mem_maximalSet_iff_isCoatom {m : L} : m ∈ maximalSet L ↔ IsCoatom m := by
@@ -240,7 +240,9 @@ theorem mem_maximalSet_iff_isCoatom {m : L} : m ∈ maximalSet L ↔ IsCoatom m 
 theorem isMaxBounded_iff :
     IsMaxBounded L ↔ ∀ x : L, x ≠ ⊤ → ∃ m ∈ maximalSet L, x ≤ m := Iff.rfl
 
-theorem jacRadical_def : jacRadical L = sInf (maximalSet L) := rfl
+theorem jacRadical_def : jacRadical L = sInf (maximalSet L) := by
+  unfold jacRadical
+  rfl
 
 @[simp, grind =] theorem mem_stronglyIrredSet_iff {s : L} :
     s ∈ stronglyIrredSet L ↔ InfPrime s := Iff.rfl
@@ -251,7 +253,9 @@ theorem jacRadical_def : jacRadical L = sInf (maximalSet L) := rfl
 @[simp, grind =] theorem mem_completeIrredSet_iff {s : L} :
     s ∈ completeIrredSet L ↔ CompleteInfIrred s := Iff.rfl
 
-theorem sRadical_def : sRadical L = sInf (stronglyIrredSet L) := rfl
+theorem sRadical_def : sRadical L = sInf (stronglyIrredSet L) := by
+  unfold sRadical
+  rfl
 
 /-- Every strongly irreducible element is irreducible (`Irr^+(L) ⊆ Irr(L)`). -/
 theorem stronglyIrredSet_subset_irredSet : stronglyIrredSet L ⊆ irredSet L :=
@@ -277,7 +281,7 @@ section MonoidOnly
 variable (L : Type*) [Monoid L]
 
 /-- An element `x : L` is *idempotent* if `x * x = x`. -/
-def IsIdempotent (x : L) : Prop := x * x = x
+@[expose] def IsIdempotent (x : L) : Prop := x * x = x
 
 @[simp, grind =] theorem isIdempotent_iff {x : L} : IsIdempotent L x ↔ x * x = x := Iff.rfl
 
@@ -289,10 +293,10 @@ variable (L : Type*) [CompleteLattice L] [CommMonoid L]
 
 /-- The prime spectrum `\mathrm{Spec}(L)` of proper elements `p` satisfying
 `x * y ≤ p → x ≤ p ∨ y ≤ p`. -/
-def primeSet : Set L := {p : L | p ≠ ⊤ ∧ ∀ x y : L, x * y ≤ p → x ≤ p ∨ y ≤ p}
+@[expose] def primeSet : Set L := {p : L | p ≠ ⊤ ∧ ∀ x y : L, x * y ≤ p → x ≤ p ∨ y ≤ p}
 
 /-- The set of minimal prime elements of `L`. -/
-def minimalPrimeSet : Set L := {p : L | p ∈ primeSet L ∧ ∀ q ∈ primeSet L, q ≤ p → q = p}
+@[expose] def minimalPrimeSet : Set L := {p : L | p ∈ primeSet L ∧ ∀ q ∈ primeSet L, q ≤ p → q = p}
 
 variable {L} in
 /-- The radical `\sqrt{x}` of an element `x : L`, defined as the infimum of all prime elements
@@ -306,13 +310,13 @@ noncomputable def compactRadical (x : L) : L :=
   sSup {y : L | IsCompactElement y ∧ ∃ n : ℕ, 1 ≤ n ∧ y ^ n ≤ x}
 
 /-- The set of radical elements `\mathrm{Rad}(L) = {r ∈ L | elemRadical r = r}`. -/
-def radSet : Set L := {r : L | elemRadical r = r}
+@[expose] def radSet : Set L := {r : L | elemRadical r = r}
 
 /-- The set of nilpotent elements `\mathrm{Nil}(L) = {x ∈ L | ∃ n ≥ 1, x^n = ⊥}`. -/
-def nilSet : Set L := {x : L | ∃ n : ℕ, 1 ≤ n ∧ x ^ n = ⊥}
+@[expose] def nilSet : Set L := {x : L | ∃ n : ℕ, 1 ≤ n ∧ x ^ n = ⊥}
 
 /-- The set of primary elements `\mathrm{Prim}(L)`. -/
-def primarySet : Set L :=
+@[expose] def primarySet : Set L :=
   {q : L | ∀ x y : L, x * y ≤ q → x ≤ q ∨ y ≤ elemRadical q}
 
 /-- The `p`-radical `\sqrt[p]{L}` is the infimum of all prime elements of `L`. -/
@@ -320,27 +324,33 @@ noncomputable def pRadical : L := sInf (primeSet L)
 
 variable {L}
 
-@[simp, grind =] theorem mem_primeSet_iff {p : L} :
+@[grind =] theorem mem_primeSet_iff {p : L} :
     p ∈ primeSet L ↔ p ≠ ⊤ ∧ ∀ x y : L, x * y ≤ p → x ≤ p ∨ y ≤ p := Iff.rfl
 
-@[simp, grind =] theorem mem_minimalPrimeSet_iff {p : L} :
+@[grind =] theorem mem_minimalPrimeSet_iff {p : L} :
     p ∈ minimalPrimeSet L ↔ p ∈ primeSet L ∧ ∀ q ∈ primeSet L, q ≤ p → q = p := Iff.rfl
 
 theorem elemRadical_def (x : L) :
-    elemRadical x = sInf {p : L | p ∈ primeSet L ∧ x ≤ p} := rfl
+    elemRadical x = sInf {p : L | p ∈ primeSet L ∧ x ≤ p} := by
+  unfold elemRadical
+  rfl
 
 theorem compactRadical_def (x : L) :
-    compactRadical x = sSup {y : L | IsCompactElement y ∧ ∃ n : ℕ, 1 ≤ n ∧ y ^ n ≤ x} := rfl
+    compactRadical x = sSup {y : L | IsCompactElement y ∧ ∃ n : ℕ, 1 ≤ n ∧ y ^ n ≤ x} := by
+  unfold compactRadical
+  rfl
 
 @[simp, grind =] theorem mem_radSet_iff {r : L} : r ∈ radSet L ↔ elemRadical r = r := Iff.rfl
 
-@[simp, grind =] theorem mem_nilSet_iff {x : L} :
+@[grind =] theorem mem_nilSet_iff {x : L} :
     x ∈ nilSet L ↔ ∃ n : ℕ, 1 ≤ n ∧ x ^ n = ⊥ := Iff.rfl
 
-@[simp, grind =] theorem mem_primarySet_iff {q : L} :
+@[grind =] theorem mem_primarySet_iff {q : L} :
     q ∈ primarySet L ↔ ∀ x y : L, x * y ≤ q → x ≤ q ∨ y ≤ elemRadical q := Iff.rfl
 
-theorem pRadical_def : pRadical L = sInf (primeSet L) := rfl
+theorem pRadical_def : pRadical L = sInf (primeSet L) := by
+  unfold pRadical
+  rfl
 
 /-- Every element `x` satisfies `x ≤ elemRadical x`. -/
 theorem le_elemRadical (x : L) : x ≤ elemRadical x :=
@@ -503,7 +513,7 @@ namespace LowerSpace
 variable {L : Type*} [CompleteLattice L]
 
 /-- The subbasic closed hull `v(x) = {l ∈ S | x ≤ l}` in `LowerSpace L S`. -/
-def hull (S : Set L) (x : L) : Set (LowerSpace L S) :=
+@[expose] def hull (S : Set L) (x : L) : Set (LowerSpace L S) :=
   Subtype.val ⁻¹' Ici (WithLower.toLower x)
 
 theorem hull_def (S : Set L) (x : L) :

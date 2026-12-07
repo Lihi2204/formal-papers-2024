@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Haolin Zou, Arnab Auddy, Kamiar Rahnama Rad, Arian Maleki, "Theoretical Analysis of Leave-one-out
 Cross Validation for Non-differentiable Penalties under High-dimensional Settings",
-arXiv:2402.08543 (v1), https://arxiv.org/abs/2402.08543. Original paper copyright (c) 2024 the
+arXiv:2402.08543 (v2), https://arxiv.org/abs/2402.08543. Original paper copyright (c) 2024 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -21,13 +21,13 @@ import Mathlib.Analysis.Convex.Deriv
 import TauCeti.Analysis.Convex.Differentiability
 
 /-!
-# Proximal Fixed-Point Optimality and Metric Projection Calculus (`arXiv:2402.08543v1`)
+# Proximal Fixed-Point Optimality and Metric Projection Calculus (`arXiv:2402.08543v2`)
 
 Formalization of the proximal and metric-projection fixed-point characterizations and the metric
 projection integral-matrix representation from Section 3.1 and Appendix D.2 of Haolin Zou, Arnab
 Auddy, Kamiar Rahnama Rad, and Arian Maleki, *Theoretical Analysis of Leave-one-out Cross
 Validation for Non-differentiable Penalties under High-dimensional Settings*
-(`arXiv:2402.08543v1`), built on `Mathlib`, `TauCeti`, `VariationalAnalysis`, and `Optimization`
+(`arXiv:2402.08543v2`), built on `Mathlib`, `TauCeti`, `VariationalAnalysis`, and `Optimization`
 (and re-exporting `Papers.«arxiv-2402.08543».GaussianSmoothing`):
 
 1. **Proximal and metric-projection fixed-point optimality (`lem:fix_eq_prox`, `eq:fix_eq_proj`)**:
@@ -63,7 +63,7 @@ Validation for Non-differentiable Penalties under High-dimensional Settings*
 
 ## Source correspondence
 
-Anchored to `Consistency_LO.tex` (`arXiv:2402.08543v1`):
+Anchored to `Consistency_LO.tex` (`arXiv:2402.08543v2`):
 - `\label{lem:fix_eq_prox}`, `\label{eq:fix_eq_prox}`, `\label{eq:min_L_R}`, and
   `\label{eq:fix_eq_proj}` (lines 457–495).
 - `\label{lem:proj_property}` (lines 508–517), `\label{subsec:proof_proj_property}`

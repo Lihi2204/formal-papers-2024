@@ -1,5 +1,7 @@
 # Relations Between Chebyshev, Fibonacci, and Lucas Polynomials via Trigonometric Sums
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Lejla Smajlović, Zenan Šabanac, and Lamija Šćeta, *Relations between Chebyshev, Fibonacci and Lucas polynomials via trigonometric sums* (`arXiv:2403.12516v1`).
 
 ## Formalization Notes

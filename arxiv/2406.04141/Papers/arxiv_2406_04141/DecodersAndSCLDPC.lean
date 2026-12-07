@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roman Sokolovskii, Parv Agarwal, Luis
    Alberto Croquevielle, Zijian Zhou, Thomas Heinis, "Coding Over Coupon Collector Channels for
-   Combinatorial Motif-Based DNA Storage", arXiv:2406.04141 (v1),
-   https://arxiv.org/abs/2406.04141v1, DOI: https://doi.org/10.1109/TCOMM.2024.3506938. Original
+   Combinatorial Motif-Based DNA Storage", arXiv:2406.04141 (v3),
+   https://arxiv.org/abs/2406.04141v3, DOI: https://doi.org/10.1109/TCOMM.2024.3506938. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,12 +12,12 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Combinatorics.Enumerative.CentralBinomial
 public import Papers.arxiv_2406_04141.CouponCollectorChannel
 public import Mathlib.Combinatorics.SimpleGraph.Basic
 public import Mathlib.Data.Matrix.Basic
 public import Mathlib.Data.ZMod.Basic
 
+import PaperLib.Combinatorics.Enumerative.CentralBinomial
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Data.Nat.Prime.Basic
 
@@ -67,7 +67,7 @@ Section 5 of Sokolovskii et al.:
   `Papers.arxiv_2406_04141.runningExampleWitnesses`.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 open Filter Finset Matrix
@@ -77,13 +77,13 @@ namespace Papers.arxiv_2406_04141
 section TannerGraphAndCodes
 
 /-- Multiplicative information-rate loss factor `log₂ q / log₂ binom(n, k)` incurred by mapping
-`q` combinatorial symbols into the prime field `GF(q)` (`\label{sec:ldpc}`, line 682). -/
+`q` combinatorial symbols into the prime field `GF(q)` (Section 4, `coupon.tex:682`). -/
 noncomputable def primeAlphabetRateLoss (n k q : ℕ) : ℝ :=
   Real.logb 2 q / Real.logb 2 (n.choose k)
 
 /-- Definitional unfolding of `primeAlphabetRateLoss`. -/
 lemma primeAlphabetRateLoss_def (n k q : ℕ) :
-    primeAlphabetRateLoss n k q = Real.logb 2 q / Real.logb 2 (n.choose k) :=
+    primeAlphabetRateLoss n k q = Real.logb 2 q / Real.logb 2 (n.choose k) := by
   rfl
 
 /-- `primeAlphabetRateLoss n k q ≤ 1` whenever `1 ≤ q ≤ binom(n, k)` and `2 ≤ binom(n, k)`. -/
@@ -98,30 +98,30 @@ theorem primeAlphabetRateLoss_le_one {n k q : ℕ} (hq1 : 1 ≤ q) (hq : q ≤ n
     (Nat.cast_pos.2 (by omega))).2 (Nat.cast_le.2 hq)
 
 /-- Linear code over `ZMod q` defined by the parity-check equation `H *ᵥ x = 0`
-(`\label{sec:ldpc}`, line 678). -/
+(Section 4, `coupon.tex:678`). -/
 def ParityCheckCode {M N q : ℕ} (H : Matrix (Fin M) (Fin N) (ZMod q)) : Type :=
   {x : Fin N → ZMod q // H.mulVec x = 0}
 
 /-- Variable-node neighborhood `N_i = {j : Fin N | H i j ≠ 0}` of check node `c_i`
-(`\label{sec:ldpc}`, line 679). -/
+(Section 4, `coupon.tex:679`). -/
 def varNeighbors {M N q : ℕ} (H : Matrix (Fin M) (Fin N) (ZMod q)) (i : Fin M) :
     Finset (Fin N) :=
   Finset.univ.filter fun j : Fin N ↦ H i j ≠ 0
 
 /-- Definitional unfolding of `varNeighbors`. -/
 lemma varNeighbors_def {M N q : ℕ} (H : Matrix (Fin M) (Fin N) (ZMod q)) (i : Fin M) :
-    varNeighbors H i = Finset.univ.filter fun j : Fin N ↦ H i j ≠ 0 :=
+    varNeighbors H i = Finset.univ.filter fun j : Fin N ↦ H i j ≠ 0 := by
   rfl
 
 /-- Check-node neighborhood `M_j = {i : Fin M | H i j ≠ 0}` of variable node `v_j`
-(`\label{sec:ldpc}`, line 679). -/
+(Section 4, `coupon.tex:679`). -/
 def checkNeighbors {M N q : ℕ} (H : Matrix (Fin M) (Fin N) (ZMod q)) (j : Fin N) :
     Finset (Fin M) :=
   Finset.univ.filter fun i : Fin M ↦ H i j ≠ 0
 
 /-- Definitional unfolding of `checkNeighbors`. -/
 lemma checkNeighbors_def {M N q : ℕ} (H : Matrix (Fin M) (Fin N) (ZMod q)) (j : Fin N) :
-    checkNeighbors H j = Finset.univ.filter fun i : Fin M ↦ H i j ≠ 0 :=
+    checkNeighbors H j = Finset.univ.filter fun i : Fin M ↦ H i j ≠ 0 := by
   rfl
 
 /-- Duality equivalence `j ∈ varNeighbors H i ↔ i ∈ checkNeighbors H j`. -/
@@ -132,7 +132,7 @@ theorem mem_varNeighbors_iff_mem_checkNeighbors {M N q : ℕ}
   simp [varNeighbors_def, checkNeighbors_def]
 
 /-- Bipartite Tanner graph on `Fin M ⊕ Fin N` with an edge between check node `inl i` and
-variable node `inr j` iff `H i j ≠ 0` (`\label{sec:ldpc}`, line 679). -/
+variable node `inr j` iff `H i j ≠ 0` (Section 4, `coupon.tex:679`). -/
 def tannerGraph {M N q : ℕ} (H : Matrix (Fin M) (Fin N) (ZMod q)) :
     SimpleGraph (Fin M ⊕ Fin N) where
   Adj u v :=
@@ -149,13 +149,13 @@ end TannerGraphAndCodes
 section SetBasedDecoder
 
 /-- Pairwise Minkowski sum `A + B = {a + b | a ∈ A, b ∈ B}` of finite subsets of `ZMod q`
-(`\label{sse:no_interference}`, line 697). -/
+(Section 4.1, `coupon.tex:697`). -/
 def setAdd {q : ℕ} (A B : Finset (ZMod q)) : Finset (ZMod q) :=
   (A ×ˢ B).image fun p ↦ p.1 + p.2
 
 /-- Definitional unfolding of `setAdd`. -/
 lemma setAdd_def {q : ℕ} (A B : Finset (ZMod q)) :
-    setAdd A B = (A ×ˢ B).image fun p ↦ p.1 + p.2 :=
+    setAdd A B = (A ×ˢ B).image fun p ↦ p.1 + p.2 := by
   rfl
 
 /-- Membership characterization for `setAdd`. -/
@@ -170,13 +170,13 @@ theorem mem_setAdd_iff {q : ℕ} {A B : Finset (ZMod q)} {x : ZMod q} :
     exact ⟨a, b, ⟨ha, hb⟩, rfl⟩
 
 /-- Scalar multiplication `c • A = {c * a | a ∈ A}` of a finite subset of `ZMod q`
-(`\label{sse:no_interference}`, line 697). -/
+(Section 4.1, `coupon.tex:697`). -/
 def setSmul {q : ℕ} (c : ZMod q) (A : Finset (ZMod q)) : Finset (ZMod q) :=
   A.image fun a ↦ c * a
 
 /-- Definitional unfolding of `setSmul`. -/
 lemma setSmul_def {q : ℕ} (c : ZMod q) (A : Finset (ZMod q)) :
-    setSmul c A = A.image fun a ↦ c * a :=
+    setSmul c A = A.image fun a ↦ c * a := by
   rfl
 
 /-- Membership characterization for `setSmul`. -/
@@ -209,7 +209,7 @@ lemma setDecoderCNUpdate_def {M N q : ℕ} (H : Matrix (Fin M) (Fin N) (ZMod q))
     (S : Fin N → Finset (ZMod q)) (i : Fin M) (j : Fin N) :
     setDecoderCNUpdate H S i j =
       setSmul (-(H i j)⁻¹)
-        (finsetSetSum ((varNeighbors H i).erase j) fun t ↦ setSmul (H i t) (S t)) :=
+        (finsetSetSum ((varNeighbors H i).erase j) fun t ↦ setSmul (H i t) (S t)) := by
   rfl
 
 /-- Variable-node update `S_j ← (⋂_{i ∈ M_j} S_{ij}) ∩ S_j`. -/
@@ -221,11 +221,10 @@ def setDecoderVNUpdate {M N q : ℕ} (H : Matrix (Fin M) (Fin N) (ZMod q))
 lemma setDecoderVNUpdate_def {M N q : ℕ} (H : Matrix (Fin M) (Fin N) (ZMod q))
     (S : Fin N → Finset (ZMod q)) (j : Fin N) :
     setDecoderVNUpdate H S j =
-      (S j).filter fun a ↦ ∀ i ∈ checkNeighbors H j, a ∈ setDecoderCNUpdate H S i j :=
+      (S j).filter fun a ↦ ∀ i ∈ checkNeighbors H j, a ∈ setDecoderCNUpdate H S i j := by
   rfl
 
-/-- One synchronous iteration of the set-based decoder (`\label{eq:noint_cnupdate}`--
-`\label{eq:noint_vnupdate}`). -/
+/-- One synchronous iteration of the set-based decoder (Equations (22)–(23)). -/
 def setDecoderStep {M N q : ℕ} (H : Matrix (Fin M) (Fin N) (ZMod q))
     (S : Fin N → Finset (ZMod q)) : Fin N → Finset (ZMod q) :=
   fun j ↦ setDecoderVNUpdate H S j
@@ -293,7 +292,7 @@ theorem setDecoderRun_antitone {M N q : ℕ}
     Antitone (setDecoderRun H S₀) :=
   antitone_nat_of_succ_le fun T j ↦ setDecoderRun_succ_subset H S₀ T j
 
-/-- **Finite termination of the set-based decoder (`\label{sse:no_interference}`, step 3)**:
+/-- **Finite termination of the set-based decoder (Section 4.1, step 3)**:
 there exists `T ≤ N * q` at which `setDecoderRun H S₀ (T + 1) = setDecoderRun H S₀ T`. -/
 theorem exists_setDecoder_fixedPoint {M N q : ℕ} [NeZero q]
     (H : Matrix (Fin M) (Fin N) (ZMod q)) (S₀ : Fin N → Finset (ZMod q)) :
@@ -353,7 +352,7 @@ lemma qspaCNUpdate_def {M N q : ℕ} [NeZero q] (H : Matrix (Fin M) (Fin N) (ZMo
     qspaCNUpdate H Q i j a =
       ∑ s : ((varNeighbors H i).erase j) → ZMod q,
         (if (∑ t : (varNeighbors H i).erase j, H i t.1 * s t) + H i j * a = 0 then (1 : ℝ) else 0) *
-          ∏ t : (varNeighbors H i).erase j, Q i t.1 (s t) :=
+          ∏ t : (varNeighbors H i).erase j, Q i t.1 (s t) := by
   rfl
 
 /-- Unnormalized QSPA variable-node message update `P_j^a * ∏_{t ∈ M_j \ {i}} S_{tj}^a`. -/
@@ -366,7 +365,7 @@ def qspaVNUpdateUnnorm {M N q : ℕ} (H : Matrix (Fin M) (Fin N) (ZMod q))
 lemma qspaVNUpdateUnnorm_def {M N q : ℕ} (H : Matrix (Fin M) (Fin N) (ZMod q))
     (P : Fin N → ZMod q → ℝ) (S : Fin M → Fin N → ZMod q → ℝ)
     (i : Fin M) (j : Fin N) (a : ZMod q) :
-    qspaVNUpdateUnnorm H P S i j a = P j a * ∏ t ∈ (checkNeighbors H j).erase i, S t j a :=
+    qspaVNUpdateUnnorm H P S i j a = P j a * ∏ t ∈ (checkNeighbors H j).erase i, S t j a := by
   rfl
 
 /-- Symbol-wise MAP posterior score `P_j^a * ∏_{t ∈ M_j} S_{tj}^a`. -/
@@ -381,7 +380,7 @@ def circConv {q : ℕ} [NeZero q] (f g : ZMod q → ℝ) (a : ZMod q) : ℝ :=
 
 /-- Definitional unfolding of `circConv`. -/
 lemma circConv_def {q : ℕ} [NeZero q] (f g : ZMod q → ℝ) (a : ZMod q) :
-    circConv f g a = ∑ b : ZMod q, f b * g (a - b) :=
+    circConv f g a = ∑ b : ZMod q, f b * g (a - b) := by
   rfl
 
 private lemma circConv_comm {q : ℕ} [NeZero q] (f g : ZMod q → ℝ) :
@@ -527,31 +526,31 @@ end QSPAAndCircularConvolution
 section SpatiallyCoupledLDPC
 
 /-- Parameters `(d_v, d_c, L_p, N_p)` of a terminated protograph-based regular SC-LDPC ensemble
-(`\label{sse:sc_ldpc}`, lines 794--801). -/
+(Section 4.3, `coupon.tex:794-801`). -/
 structure SCLDPCParams where
   /-- Variable-node degree `d_v ≥ 1`. -/
-  d_v : ℕ
+  dv : ℕ
   /-- Check-node degree `d_c ≥ 1` of the underlying uncoupled regular LDPC ensemble. -/
-  d_c : ℕ
+  dc : ℕ
   /-- Spatial coupling chain length `L_p ≥ 1`. -/
-  L_p : ℕ
+  lp : ℕ
   /-- Lifting factor / variable nodes per spatial position `N_p ≥ 1`. -/
-  N_p : ℕ
+  np : ℕ
   /-- Positivity of variable-node degree. -/
-  hd_v : 0 < d_v
+  hdv : 0 < dv
   /-- Divisibility `d_v ∣ d_c` so `d_c / d_v` is an integer. -/
-  hdvd_deg : d_v ∣ d_c
+  hdvdDeg : dv ∣ dc
   /-- Positivity of chain length. -/
-  hL_p : 0 < L_p
+  hlp : 0 < lp
   /-- Positivity of lifting factor. -/
-  hN_p : 0 < N_p
+  hnp : 0 < np
   /-- Divisibility `(d_c / d_v) ∣ N_p` so `(d_v / d_c) * N_p` is an integer. -/
-  hdvd_lift : (d_c / d_v) ∣ N_p
+  hdvdLift : (dc / dv) ∣ np
 
-/-- Protograph spatial incidence relation (`\label{sse:sc_ldpc}`, line 794): variable-node
+/-- Protograph spatial incidence relation (Section 4.3, `coupon.tex:794`): variable-node
 position `i ∈ Fin L_p` connects to check-node positions `c ∈ Fin (L_p + d_v - 1)` satisfying
 `i ≤ c < i + d_v`. -/
-def scProtographAdj (d_v L_p : ℕ) (i : Fin L_p) (c : Fin (L_p + d_v - 1)) : Prop :=
+@[expose] def scProtographAdj (d_v L_p : ℕ) (i : Fin L_p) (c : Fin (L_p + d_v - 1)) : Prop :=
   i.1 ≤ c.1 ∧ c.1 < i.1 + d_v
 
 instance instDecidableScProtographAdj (d_v L_p : ℕ) (i : Fin L_p) (c : Fin (L_p + d_v - 1)) :
@@ -601,14 +600,14 @@ theorem card_scProtograph_interior_cn_neighbors {d_v L_p : ℕ} (hd_v : 0 < d_v)
   rw [hbij, Finset.card_range]
 
 /-- Total number of variable nodes `N = L_p * N_p` in the lifted SC-LDPC Tanner graph
-(`\label{sse:sc_ldpc}`, line 796). -/
+(Section 4.3, `coupon.tex:796`). -/
 def SCLDPCParams.totalVNs (p : SCLDPCParams) : ℕ :=
-  p.L_p * p.N_p
+  p.lp * p.np
 
 /-- Total number of check nodes `M = (N_p / (d_c / d_v)) * (L_p + d_v - 1)` in the lifted
-SC-LDPC Tanner graph (`\label{sse:sc_ldpc}`, line 796). -/
+SC-LDPC Tanner graph (Section 4.3, `coupon.tex:796`). -/
 def SCLDPCParams.totalCNs (p : SCLDPCParams) : ℕ :=
-  (p.N_p / (p.d_c / p.d_v)) * (p.L_p + p.d_v - 1)
+  (p.np / (p.dc / p.dv)) * (p.lp + p.dv - 1)
 
 /-- Design rate `R_SC = 1 - (d_v / d_c) * ((L_p + d_v - 1) / L_p)` of the terminated SC-LDPC
 ensemble. -/
@@ -618,7 +617,7 @@ noncomputable def scDesignRate (d_v d_c L_p : ℕ) : ℝ :=
 /-- Definitional unfolding of `scDesignRate`. -/
 lemma scDesignRate_def (d_v d_c L_p : ℕ) :
     scDesignRate d_v d_c L_p =
-      1 - ((d_v : ℝ) / (d_c : ℝ)) * (((L_p + d_v - 1 : ℕ) : ℝ) / (L_p : ℝ)) :=
+      1 - ((d_v : ℝ) / (d_c : ℝ)) * (((L_p + d_v - 1 : ℕ) : ℝ) / (L_p : ℝ)) := by
   rfl
 
 /-- Algebraic forms of `scDesignRate`:
@@ -635,22 +634,22 @@ theorem scDesignRate_eq_one_sub_mul_one_add {d_v d_c L_p : ℕ} (hd_v : 0 < d_v)
 
 /-- Compatibility of `1 - M / N` with `scDesignRate` for any `SCLDPCParams`. -/
 theorem SCLDPCParams.one_sub_totalCNs_div_totalVNs (p : SCLDPCParams) :
-    1 - (p.totalCNs : ℝ) / (p.totalVNs : ℝ) = scDesignRate p.d_v p.d_c p.L_p := by
-  rcases Nat.eq_zero_or_pos p.d_c with hdc0 | hdc_pos
+    1 - (p.totalCNs : ℝ) / (p.totalVNs : ℝ) = scDesignRate p.dv p.dc p.lp := by
+  rcases Nat.eq_zero_or_pos p.dc with hdc0 | hdc_pos
   · simp [SCLDPCParams.totalCNs, scDesignRate_def, hdc0]
-  · have hd_v_ne : (p.d_v : ℝ) ≠ 0 := Nat.cast_ne_zero.2 p.hd_v.ne'
-    have hd_c_ne : (p.d_c : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hdc_pos.ne'
-    have hL_ne : (p.L_p : ℝ) ≠ 0 := Nat.cast_ne_zero.2 p.hL_p.ne'
-    have hN_ne : (p.N_p : ℝ) ≠ 0 := Nat.cast_ne_zero.2 p.hN_p.ne'
-    have hq : ((p.d_c / p.d_v : ℕ) : ℝ) = (p.d_c : ℝ) / (p.d_v : ℝ) :=
-      Nat.cast_div p.hdvd_deg hd_v_ne
-    have hquot : ((p.N_p / (p.d_c / p.d_v) : ℕ) : ℝ) =
-        (p.N_p : ℝ) / ((p.d_c : ℝ) / (p.d_v : ℝ)) := by
-      rw [Nat.cast_div p.hdvd_lift (hq ▸ div_ne_zero hd_c_ne hd_v_ne), hq]
+  · have hdv_ne : (p.dv : ℝ) ≠ 0 := Nat.cast_ne_zero.2 p.hdv.ne'
+    have hdc_ne : (p.dc : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hdc_pos.ne'
+    have hL_ne : (p.lp : ℝ) ≠ 0 := Nat.cast_ne_zero.2 p.hlp.ne'
+    have hN_ne : (p.np : ℝ) ≠ 0 := Nat.cast_ne_zero.2 p.hnp.ne'
+    have hq : ((p.dc / p.dv : ℕ) : ℝ) = (p.dc : ℝ) / (p.dv : ℝ) :=
+      Nat.cast_div p.hdvdDeg hdv_ne
+    have hquot : ((p.np / (p.dc / p.dv) : ℕ) : ℝ) =
+        (p.np : ℝ) / ((p.dc : ℝ) / (p.dv : ℝ)) := by
+      rw [Nat.cast_div p.hdvdLift (hq ▸ div_ne_zero hdc_ne hdv_ne), hq]
     simp only [SCLDPCParams.totalCNs, SCLDPCParams.totalVNs, Nat.cast_mul, hquot, scDesignRate_def]
-    field_simp [hd_v_ne, hd_c_ne, hL_ne, hN_ne]
+    field_simp [hdv_ne, hdc_ne, hL_ne, hN_ne]
 
-/-- Asymptotic design rate limit (`\label{sse:sc_ldpc}`, line 802):
+/-- Asymptotic design rate limit (Section 4.3, `coupon.tex:802`):
 `scDesignRate d_v d_c L_p → 1 - d_v / d_c` as `L_p → ∞`. -/
 theorem tendsto_scDesignRate {d_v d_c : ℕ} (hd_v : 0 < d_v) :
     Tendsto (fun L_p : ℕ ↦ scDesignRate d_v d_c L_p) atTop
@@ -755,7 +754,7 @@ theorem tendsto_logb_two_mul_choose_sub :
   · filter_upwards [eventually_ge_atTop 1] with m hm
     linarith [logb_two_mul_choose_lt hm]
 
-/-- Library-splitting symbol type (`\label{sse:explosion}`, line 831): splitting a library of
+/-- Library-splitting symbol type (Section 4.4, `coupon.tex:831`): splitting a library of
 `n = a * n_tilde` motifs into `a` groups of size `n_tilde` and choosing `k_tilde` motifs within
 each group yields an `a`-tuple of `CombinatorialSymbol (Fin n_tilde) k_tilde`. -/
 abbrev SplitSymbol (a n_tilde k_tilde : ℕ) : Type :=
@@ -783,7 +782,7 @@ theorem logb_card_splitSymbol {a n_tilde k_tilde : ℕ}
 /-- Capacity formula of the `a`-group library-splitting scheme over the interference-free Coupon
 Collector Channel:
 `C_{a × CC} = a * ∑ r = 1..R, C_CC(n_tilde, k_tilde, r) * binom(R, r) * (1/a)^r *
-(1 - 1/a)^(R - r)`. (Note: the source equation `\label{eq:capacity_splits}` contains a dummy-index
+(1 - 1/a)^(R - r)`. (Note: Equation (33) in `coupon.tex:846-850` contains a dummy-index
 misprint writing `\binom{R}{i}` inside the sum over `r = 1, \dots, R`; the intended binomial
 coefficient is `\binom{R}{r}`.) -/
 noncomputable def splitChannelCapacity (a n_tilde k_tilde R : ℕ) : ℝ :=
@@ -798,7 +797,7 @@ lemma splitChannelCapacity_def (a n_tilde k_tilde R : ℕ) :
       (a : ℝ) *
         ∑ r ∈ Finset.Icc 1 R,
           ccCapacityFormula n_tilde k_tilde r * (R.choose r : ℝ) *
-            (1 / (a : ℝ)) ^ r * (1 - 1 / (a : ℝ)) ^ (R - r) :=
+            (1 / (a : ℝ)) ^ r * (1 - 1 / (a : ℝ)) ^ (R - r) := by
   rfl
 
 end CombinatorialExplosionAndLibrarySplitting
@@ -817,9 +816,9 @@ theorem runningExampleWitnesses :
     (Nat.choose 8 4 = 70 ∧ Nat.Prime 67 ∧ 67 ≤ Nat.choose 8 4) ∧
     (0 < nbecCapacityFormula 8 4 6 ∧ nbecCapacityFormula 8 4 6 < ccCapacityFormula 8 4 6) ∧
     (let p : SCLDPCParams :=
-      { d_v := 4, d_c := 12, L_p := 50, N_p := 1002
-        hd_v := by decide, hdvd_deg := by decide, hL_p := by decide, hN_p := by decide
-        hdvd_lift := by decide }
+      { dv := 4, dc := 12, lp := 50, np := 1002
+        hdv := by decide, hdvdDeg := by decide, hlp := by decide, hnp := by decide
+        hdvdLift := by decide }
      p.totalVNs = 50100 ∧ p.totalCNs = 17702 ∧ scDesignRate 4 12 50 = 97 / 150) ∧
     (Fintype.card (SplitSymbol 10 8 4) = 70 ^ 10 ∧ 70 ^ 10 < Nat.choose 80 40) := by
   refine ⟨⟨by decide, by decide, by decide⟩, ⟨?_, ?_⟩, ⟨by decide, by decide, ?_⟩, ?_⟩

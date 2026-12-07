@@ -69,7 +69,7 @@ from Section 4 of `arXiv:2401.04563`:
   `Papers.arxiv_2401_04563.not_rdgaGreedyDistEvals_quadratic`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2401_04563
 
@@ -1035,7 +1035,7 @@ section LowerBoundFamily
 /-- Single-zone three-cross-aisle JOSABPP family of size `n` (`n` single-item orders requesting
 article `0`, `n` items placed at distinct racks `(1, 1), …, (n, 1)` on aisle `1`, `itemGoal = n`,
 `picklistVol = 1`, `maxOrdersPerBatch = n`). -/
-def gridCounterexample (n : ℕ) : Josabpp (Fin 1) (Fin 1) (Fin n) (Fin n) where
+@[expose] def gridCounterexample (n : ℕ) : Josabpp (Fin 1) (Fin 1) (Fin n) (Fin n) where
   toWarehouse := threeCrossAisleWarehouse 0 50 100
     (fun _ ↦ ⟨1, zero_lt_one⟩)
     (fun _ ↦ {0})

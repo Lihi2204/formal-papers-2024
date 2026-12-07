@@ -1,13 +1,15 @@
-# Formalization of `arXiv:2410.11787v1`
+# Formalization of `arXiv:2410.11787v3`
 
-Complete Lean 4 formalization of Valery V. Ryzhikov, *"Non-recurrence and divergent $\bf ({p(n)},{q(n)})$-averages for deterministic automorphisms"* (`arXiv:2410.11787v1`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Complete Lean 4 formalization of Valery V. Ryzhikov, *"Non-recurrence and divergent $\bf ({p(n)},{q(n)})$-averages for deterministic automorphisms"* (`arXiv:2410.11787v3`).
 
 ## Source & Attribution
 
 - **Title**: *Non-recurrence and divergent $\bf ({p(n)},{q(n)})$-averages for deterministic automorphisms*
 - **Author(s)**: Valery V. Ryzhikov
 - **Copyright**: Copyright © 2024 Valery V. Ryzhikov (retained under CC BY 4.0).
-- **Source**: [https://arxiv.org/abs/2410.11787](https://arxiv.org/abs/2410.11787) (`arXiv:2410.11787`, pinned version `arXiv:2410.11787v1`, submitted 2024-10-15, `arXiv math.DS (2024)`)
+- **Source**: [https://arxiv.org/abs/2410.11787](https://arxiv.org/abs/2410.11787) (`arXiv:2410.11787`, pinned version `arXiv:2410.11787v3`, submitted 2024-10-15, `arXiv math.DS (2024)`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: Pursuant to Section 5 of CC BY 4.0, the source paper and this formalization are provided "as-is" without warranties of any kind.
 - **Modifications / Adaptation Notice**: AI-generated Lean 4 formalization and accompanying documentation translating and formalizing the mathematical definitions, constructions, and proofs of the source preprint into Lean 4. No endorsement by the original author is implied.
@@ -15,7 +17,7 @@ Complete Lean 4 formalization of Valery V. Ryzhikov, *"Non-recurrence and diverg
 ## Scope
 
 - **Axiom footprint**: Every theorem in `Papers.arxiv_2410_11787` depends strictly on standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero additional axioms or external axiom pillars. In particular, the fourth-power correlation summability and singular continuous base spectrum cited in Section 4 (Ryzhikov, *Mat. Sb.* 215:7 (2024)) are proved unconditionally from first principles in the quadratic and cubic $B_3$ Sidon modules (`SidonRankOne`, `CubicSidon*`).
-- **Compiled source coverage**: Covers 100% of compiled claims in `main.tex` lines 1–250 (`arXiv:2410.11787v1`); uncompiled draft notes appearing after `\end{document}` are excluded.
+- **Compiled source coverage**: Covers 100% of compiled claims in `main.tex` lines 1–250 (`arXiv:2410.11787v3`); uncompiled draft notes appearing after `\end{document}` are excluded.
 - **Suspension models**: Both Theorem 1 (`DivergentAveragesMain.lean`) and the Section 4 non-recurrence constructions (`LinearNonRecurrence.lean`, `SidonSpectrum.lean`) are formalized on the Poisson suspension `(Measure PhaseSpace, phaseVol.poissonLaw)` via `poissonAut`, whose zero-mean Koopman representation is unitarily equivalent via `poissonFockEquiv` to the symmetric Fock exponential operator $\exp(\mathbf{S})$ (shared with the Gaussian suspension remarked in the abstract and Section 2).
 - **Source discrepancy notes**: Two minor source discrepancies—the strict inequality `<` in `main.tex:200` and the literal two-block Katok spacer formula in `main.tex:170`—have formal counterexamples, sharp repairs, and complete downstream proofs documented under `## Formalization Notes` below.
 
@@ -59,11 +61,11 @@ Root re-export module: [`Papers/arxiv-2410.11787.lean`](Papers/arxiv_2410_11787/
 
 ## Formalization Notes
 
-This section records two minor source-text discrepancies in Valery V. Ryzhikov, *"Non-recurrence and divergent $\bf ({p(n)},{q(n)})$-averages for deterministic automorphisms"* (`main.tex`, `arXiv:2410.11787v1`, compiled lines 1–250), each equipped with a formal counterexample under the standing hypotheses of the paper, a sharp repaired statement, and complete `sorry`-free proofs of all downstream theorems under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This section records two minor source-text discrepancies in Valery V. Ryzhikov, *"Non-recurrence and divergent $\bf ({p(n)},{q(n)})$-averages for deterministic automorphisms"* (`main.tex`, `arXiv:2410.11787v3`, compiled lines 1–250), each equipped with a formal counterexample under the standing hypotheses of the paper, a sharp repaired statement, and complete `sorry`-free proofs of all downstream theorems under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
-### 1. Non-strict inequality in the Section 4 cylinder overlap bound (`main.tex:200`, `arXiv:2410.11787v1`)
+### 1. Non-strict inequality in the Section 4 cylinder overlap bound (`main.tex:200`, `arXiv:2410.11787v3`)
 
-- **Compiled source location**: `main.tex`, line 200 (`\section{Linear non-recurrence}`), `arXiv:2410.11787v1`.
+- **Compiled source location**: `main.tex`, line 200 (`\section{Linear non-recurrence}`), `arXiv:2410.11787v3`.
 - **Literal source statement**:
   $$\mu_\circ(RD \cap T^{-n}RT^n D) < \mathrm{const} \cdot \mu(\mathbf{T}^n F \cap F).$$
 - **Mathematical discrepancy**: When $\mu(\mathbf{T}^n F \cap F) = 0$, the left-hand side is $0$ (because $\mathbf{T}^{-n}\mathbf{R}\mathbf{T}^n$ acts identically on $F$ outside a null set, making $(T^{-n}RT^n)^{-1}D$ agree with $D$ up to a null set while $RD \cap D = \emptyset$), whereas any non-negative measure cannot be strictly less than $\mathrm{const} \cdot 0 = 0$.
@@ -72,9 +74,9 @@ This section records two minor source-text discrepancies in Valery V. Ryzhikov, 
   $$\mu_\circ(RD \cap (T^{-n} \circ R \circ T^n)^{-1} D) \le 2 \cdot \mathrm{phaseVol}(T_{\mathrm{base}}^n F \cap F).$$
 - **Downstream status**: All Section 4 results (`Papers.arxiv_2410_11787.sidonFourFold_spec`, `Papers.arxiv_2410_11787.exists_linearNonRecurrent_zeroEntropy_pair`, `Papers.arxiv_2410_11787.cubicFourFold_spec`, and `Papers.arxiv_2410_11787.exists_linearNonRecurrent_zeroEntropy_singular_lebesgue_pair`) are proved in full from the repaired bound.
 
-### 2. Two-block Katok-spacer formula in Section 3 (`main.tex:170`, `arXiv:2410.11787v1`)
+### 2. Two-block Katok-spacer formula in Section 3 (`main.tex:170`, `arXiv:2410.11787v3`)
 
-- **Compiled source location**: `main.tex`, line 170 (`\bf Modification. \rm`), `arXiv:2410.11787v1`.
+- **Compiled source location**: `main.tex`, line 170 (`\bf Modification. \rm`), `arXiv:2410.11787v3`.
 - **Literal source statement**:
   *"For some rare set of stages $j$, we can modify the parameters of the above construction $\mathbf{S}$ so that the weak closure of its powers will possesses all possible polynomial. For this let $r_j = 2j$, $s_j(i) = 0$ as $i \le j$, and $s_j(i) = 1$ as $i \le 2j$ (Katok's spacers). This provides simple spectrum for the operator $\exp(\mathbf{S})$."*
 - **Mathematical discrepancy**: Literally, the overlapping index ranges $i \le j$ ($s_j(i) = 0$) and $i \le 2j$ ($s_j(i) = 1$) contradict each other at $i = 1$ for every $j \ge 1$. On the intended piecewise two-block interpretation (`Papers.arxiv_2410_11787.RankOneParams.HasTwoBlockKatokStage`: $r_j = 2j$ columns whose spacers are $0$ on the first $j$ columns and $1$ on the remaining $j$ columns), the stage height satisfies $h_{j+1} = 2j \cdot h_j + j$. Along stage $j$, column $i < j$ advances by $h_j + 1$ steps (net shift $+1$ inside each subsequent column, giving $U$) and column $j \le i < 2j$ advances by $h_j + 1$ steps with spacer $1$ (net shift $0$, giving $I$). Consequently, as $j \to \infty$ along such stages, the weak operator limit of $U^{h_j + 1}$ is $\frac{1}{2} I + \frac{1}{2} U$ alone, rather than all sub-Markovian polynomials in $U$.

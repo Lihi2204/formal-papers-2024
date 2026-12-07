@@ -1,23 +1,25 @@
-# Sobolev Spaces of Vector-Valued Functions on Compact Groups (`arXiv:2406.10191v1`)
+# Sobolev Spaces of Vector-Valued Functions on Compact Groups (`arXiv:2406.10191v3`)
 
-Formalization of Yaogan Mensah, *"Sobolev spaces of vector-valued functions on compact groups"* (`arXiv:2406.10191v1`, 2024-06-14), in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero additional axioms.
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization of Yaogan Mensah, *"Sobolev spaces of vector-valued functions on compact groups"* (`arXiv:2406.10191v3`, 2024-06-14), in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero additional axioms.
 
 ## Formalization Notes
 
-All references below are to the compiled text of Yaogan Mensah, *"Sobolev spaces of vector-valued functions on compact groups"* (`main.tex`, `arXiv:2406.10191v1`, `2024-06-14`). Section 2 (`main.tex:121-123, 137`) recalls the $L^2(G, E)$ Fourier inversion formula and isometric Plancherel correspondence $L^2(G, E) \simeq \mathscr{S}_2(\widehat{G}, E)$ from Assiamoua and Olubummo (`\cite{Assiamoua}`), where $E$ is assumed to be a Hilbert space, and Section 3 then applies them—along with the vector-valued inverse Hausdorff–Young inequality from Garc\'{\i}a-Cuerva and Parcet (`\cite{Garcia}`)—to an arbitrary complex Banach space $E$ in Theorems 3.1, 3.3, and 3.9. By Kwapie\'n's theorem, $L^2(G, E)$ satisfies Plancherel's isometry for infinite compact $G$ only when $E$ is isomorphic to a Hilbert space, and the inverse Hausdorff–Young inequality $\|f\|_{L^{\alpha'}} \le C \|\widehat{f}\|_{\mathscr{S}_\alpha}$ ($1 < \alpha < 2$) holds only when $E$ has Fourier type $\alpha$ (with constant $1$ when $E$ is a Hilbert space).
+All references below are to the compiled text of Yaogan Mensah, *"Sobolev spaces of vector-valued functions on compact groups"* (`main.tex`, `arXiv:2406.10191v3`, `2024-06-14`). Section 2 (`main.tex:121-123, 137`) recalls the $L^2(G, E)$ Fourier inversion formula and isometric Plancherel correspondence $L^2(G, E) \simeq \mathscr{S}_2(\widehat{G}, E)$ from Assiamoua and Olubummo (`\cite{Assiamoua}`), where $E$ is assumed to be a Hilbert space, and Section 3 then applies them—along with the vector-valued inverse Hausdorff–Young inequality from Garc\'{\i}a-Cuerva and Parcet (`\cite{Garcia}`)—to an arbitrary complex Banach space $E$ in Theorems 3.1, 3.3, and 3.9. By Kwapie\'n's theorem, $L^2(G, E)$ satisfies Plancherel's isometry for infinite compact $G$ only when $E$ is isomorphic to a Hilbert space, and the inverse Hausdorff–Young inequality $\|f\|_{L^{\alpha'}} \le C \|\widehat{f}\|_{\mathscr{S}_\alpha}$ ($1 < \alpha < 2$) holds only when $E$ has Fourier type $\alpha$ (with constant $1$ when $E$ is a Hilbert space).
 
-### 1. Theorem 3.1 (`main.tex:158-163`, `arXiv:2406.10191v1`): Completeness of $H_\gamma^s(G, E)$
+### 1. Theorem 3.1 (`main.tex:158-163`, `arXiv:2406.10191v3`): Completeness of $H_\gamma^s(G, E)$
 
-- **Source statement** (`arXiv:2406.10191v1`, `main.tex:158-163`): Theorem 3.1 states that $H_\gamma^s(G, E)$ is a Banach space for an arbitrary complex Banach space $E$ and $s \ge 0$, arguing that $f \mapsto (1 + \gamma(\sigma)^2)^{s/2}\widehat{f}$ is an isometric bijection onto $\mathscr{S}_2(\widehat{G}, E)$.
+- **Source statement** (`arXiv:2406.10191v3`, `main.tex:158-163`): Theorem 3.1 states that $H_\gamma^s(G, E)$ is a Banach space for an arbitrary complex Banach space $E$ and $s \ge 0$, arguing that $f \mapsto (1 + \gamma(\sigma)^2)^{s/2}\widehat{f}$ is an isometric bijection onto $\mathscr{S}_2(\widehat{G}, E)$.
 - **Note**: While $f \mapsto (1 + \gamma(\sigma)^2)^{s/2}\widehat{f}$ is always a linear isometry into $\mathscr{S}_2(\widehat{G}, E)$ by definition of the $H_\gamma^s(G, E)$ norm, its image need not be all of $\mathscr{S}_2(\widehat{G}, E)$ or even closed in $\mathscr{S}_2(\widehat{G}, E)$ when $E$ is not Hilbert-isomorphic and $\sum_\sigma d_\sigma^3 / (1 + \gamma(\sigma)^2)^s = \infty$. In fact, $H_\gamma^s(G, E)$ can fail to be complete.
 - **Lean counterexample**: `Papers.arxiv_2406_10191.not_completeSpace_sobolevSpace_circle_l1` in `Papers/arxiv_2406_10191/Counterexamples.lean` proves that for $G = \mathrm{Circle}$, $E = \ell^1(\mathbb{N}, \mathbb{C})$, $\gamma \equiv 0$, and every $s \in \mathbb{R}$, the sequence $f_N(z) = \sum_{m=0}^{N-1} (m + 1)^{-3/4} z^m e_m$ is Cauchy in $H_0^s(\mathrm{Circle}, \ell^1)$ because $\sum_{m=0}^\infty (m + 1)^{-3/2} < \infty$, yet has no limit $g \in H_0^s(\mathrm{Circle}, \ell^1)$ because any limit would belong to $L^1(\mathrm{Circle}, \ell^1)$ and satisfy $\sum_{m=0}^{N-1} (m + 1)^{-3/4} \le \int_{\mathrm{Circle}} \|g(z)\|_{\ell^1}\,dz < \infty$ for all $N$, contradicting divergence of $\sum (m + 1)^{-3/4}$. Thus `¬ CompleteSpace (SobolevSpace Circle l1Seq (fun _ ↦ 0) s)`.
 - **Amended statements formalized**:
   - When $E$ is a complex Hilbert space and $0 \le s$, `sobolevEquivSchatten` constructs the surjective linear isometric equivalence $H_\gamma^s(G, E) \simeq_{\mathbb{C}} \mathscr{S}_2(\widehat{G}, E)$ and `completeSpace_sobolevSpace_hilbert` proves `CompleteSpace (SobolevSpace G E γ s)`.
   - For an arbitrary complex Banach space $E$ satisfying the supercritical weight summability condition $\sum_{\sigma \in \widehat{G}} d_\sigma^3 / (1 + \gamma(\sigma)^2)^s < \infty$, `sobolevEquivSchattenOfSummable` and `completeSpace_sobolevSpace_of_summable` prove completeness via uniform $\mathscr{S}_1$ Fourier synthesis.
 
-### 2. Theorem 3.3 (`main.tex:171-182`, `arXiv:2406.10191v1`): Continuous Embedding $H_\gamma^s(G, E) \hookrightarrow L^2(G, E)$
+### 2. Theorem 3.3 (`main.tex:171-182`, `arXiv:2406.10191v3`): Continuous Embedding $H_\gamma^s(G, E) \hookrightarrow L^2(G, E)$
 
-- **Source statement** (`arXiv:2406.10191v1`, `main.tex:171-182`): Theorem 3.3 states that $H_\gamma^s(G, E) \hookrightarrow L^2(G, E)$ with $\|f\|_{L^2} \le \|f\|_{H_\gamma^s}$ for an arbitrary complex Banach space $E$ and $s \ge 0$, using $\|f\|_{L^2}^2 = \|\widehat{f}\|_{\mathscr{S}_2}^2$.
+- **Source statement** (`arXiv:2406.10191v3`, `main.tex:171-182`): Theorem 3.3 states that $H_\gamma^s(G, E) \hookrightarrow L^2(G, E)$ with $\|f\|_{L^2} \le \|f\|_{H_\gamma^s}$ for an arbitrary complex Banach space $E$ and $s \ge 0$, using $\|f\|_{L^2}^2 = \|\widehat{f}\|_{\mathscr{S}_2}^2$.
 - **Note**:
   1. Even in finite dimension, the constant-$1$ inequality $\|f\|_{L^2} \le \|f\|_{H_\gamma^s}$ can fail when $E$ is not Hilbertian.
   2. In infinite dimension, the embedding $H_\gamma^s(G, E) \hookrightarrow L^2(G, E)$ can fail to be bounded altogether (for any constant $C$) when $E$ lacks cotype/Hilbert structure.
@@ -28,9 +30,9 @@ All references below are to the compiled text of Yaogan Mensah, *"Sobolev spaces
   - When $E$ is a complex Hilbert space and $0 \le s$, `sobolevToL2Hilbert` and `norm_sobolevToL2Hilbert_le` prove $\|f\|_{L^2} \le \|f\|_{H_\gamma^s}$.
   - For an arbitrary complex Banach space $E$ under supercritical weight summability $\sum_{\sigma \in \widehat{G}} d_\sigma^3 / (1 + \gamma(\sigma)^2)^s < \infty$, `sobolevToL2OfSummable` and `norm_sobolevToL2OfSummable_le` prove the continuous embedding with $\|f\|_{L^2} \le C(\gamma, s) \|f\|_{H_\gamma^s}$.
 
-### 3. Theorem 3.9 (`main.tex:260-299`, `arXiv:2406.10191v1`): Subcritical Embedding $H_\gamma^s(G, E) \hookrightarrow L^{\alpha'}(G, E)$
+### 3. Theorem 3.9 (`main.tex:260-299`, `arXiv:2406.10191v3`): Subcritical Embedding $H_\gamma^s(G, E) \hookrightarrow L^{\alpha'}(G, E)$
 
-- **Source statement** (`arXiv:2406.10191v1`, `main.tex:260-299`): For $t > s > 0$, $\alpha' = 2t/(t - s)$, and $\sum_{\sigma \in \widehat{G}} d_\sigma^3 / (1 + \gamma(\sigma)^2)^t < \infty$, Theorem 3.9 states for an arbitrary complex Banach space $E$ that $H_\gamma^s(G, E) \hookrightarrow L^{\alpha'}(G, E)$ with
+- **Source statement** (`arXiv:2406.10191v3`, `main.tex:260-299`): For $t > s > 0$, $\alpha' = 2t/(t - s)$, and $\sum_{\sigma \in \widehat{G}} d_\sigma^3 / (1 + \gamma(\sigma)^2)^t < \infty$, Theorem 3.9 states for an arbitrary complex Banach space $E$ that $H_\gamma^s(G, E) \hookrightarrow L^{\alpha'}(G, E)$ with
   $$\|f\|_{L^{\alpha'}} \le \left(\sum_{\sigma \in \widehat{G}} \frac{d_\sigma^3}{(1 + \gamma(\sigma)^2)^t}\right)^{\frac{s}{2t}} \|f\|_{H_\gamma^s},$$
   citing the inverse Hausdorff–Young inequality $\|f\|_{L^{\alpha'}} \le \|\widehat{f}\|_{\mathscr{S}_\alpha}$ for $\alpha = 2t/(s + t) \in (1, 2)$.
 - **Note**: In Garc\'{\i}a-Cuerva and Parcet (`\cite{Garcia}` in the paper), the vector-valued Hausdorff–Young and inverse Hausdorff–Young inequalities in $L^{\alpha'}(G, E)$ require $E$ to have Fourier type $\alpha$ (with constant $1$ when $E$ is a Hilbert space). Without a Fourier-type or Hilbert hypothesis, both the stated constant and boundedness of $H_\gamma^s(G, E) \hookrightarrow L^{\alpha'}(G, E)$ can fail even when $\sum_{\sigma \in \widehat{G}} d_\sigma^3 / (1 + \gamma(\sigma)^2)^t < \infty$.
@@ -46,14 +48,14 @@ All references below are to the compiled text of Yaogan Mensah, *"Sobolev spaces
 - **Title**: *Sobolev spaces of vector-valued functions on compact groups*
 - **Author(s)**: Yaogan Mensah
 - **Copyright**: Copyright © 2024 Yaogan Mensah (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2406.10191 (`arXiv:2406.10191v1`, submitted `2024-06-14`); arXiv math.FA (2024)
+- **Source**: https://arxiv.org/abs/2406.10191 (`arXiv:2406.10191v3`, submitted `2024-06-14`); arXiv math.FA (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Faithfulness & Repaired Banach Hypotheses**: Every formalizable definition, lemma, and theorem of Sections 2 and 3 in `arXiv:2406.10191v1` (`main.tex`) is formalized on shared `Mathlib`, `TauCeti`, and `PaperLib` carriers. Theorems 3.1, 3.3, and 3.9 in Section 3 are proved faithfully under their sharp hypotheses—complex Hilbert spaces $E$ or supercritical weight summability $\sum_\sigma d_\sigma^3 / (1 + \gamma(\sigma)^2)^s < \infty$—and refuted in full generality for arbitrary complex Banach spaces $E$ via compiling Lean counterexamples in `Papers/arxiv_2406_10191/Counterexamples.lean` and documented in `## Formalization Notes`.
+- **Faithfulness & Repaired Banach Hypotheses**: Every formalizable definition, lemma, and theorem of Sections 2 and 3 in `arXiv:2406.10191v3` (`main.tex`) is formalized on shared `Mathlib`, `TauCeti`, and `PaperLib` carriers. Theorems 3.1, 3.3, and 3.9 in Section 3 are proved faithfully under their sharp hypotheses—complex Hilbert spaces $E$ or supercritical weight summability $\sum_\sigma d_\sigma^3 / (1 + \gamma(\sigma)^2)^s < \infty$—and refuted in full generality for arbitrary complex Banach spaces $E$ via compiling Lean counterexamples in `Papers/arxiv_2406_10191/Counterexamples.lean` and documented in `## Formalization Notes`.
 
 ## Module Structure
 
@@ -86,4 +88,4 @@ All references below are to the compiled text of Yaogan Mensah, *"Sobolev spaces
 - `Papers/arxiv_2406_10191/Counterexamples.lean`:
   - Finite-dimensional counterexamples on $O(1)$ with $\ell^\infty_2(\mathbb{C})$ (`not_norm_toLp_le_sobolev_finiteDim`, `not_subcritical_lp_le_sobolev_finiteDim`) and infinite-dimensional counterexamples on $\mathrm{Circle}$ with $\ell^1(\mathbb{N}, \mathbb{C})$ (`not_bounded_sobolev_to_L2_circle_l1`, `not_bounded_sobolev_to_subcritical_Lp_circle_l1`, `not_completeSpace_sobolevSpace_circle_l1`).
 - `Papers/arxiv_2406_10191.lean`: Root module exporting all paper modules.
-- `## Formalization Notes`: Detailed statement discrepancies in `arXiv:2406.10191v1`, amended versions, and counterexamples.
+- `## Formalization Notes`: Detailed statement discrepancies in `arXiv:2406.10191v3`, amended versions, and counterexamples.

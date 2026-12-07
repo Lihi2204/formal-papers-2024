@@ -40,7 +40,7 @@ import TauCeti.Geometry.Manifold.VectorField.Regularity
 
 This module provides reusable local geometric criteria for Section 5 of Sjors Heefer,
 *Berwald $m$-Kropina spaces of arbitrary signature: Metrizability and Ricci-flatness*
-(`arXiv:2407.00094v3`), under standard Lean axioms:
+(`arXiv:2407.00094v2`), under standard Lean axioms:
 
 - Signature preservation under positive conformal rescaling (`isLorentzianMetric_rescale_of_pos`);
 - Smoothness of `log √| |b|² |` (`contMDiff_log_sqrt_abs_covectorNormSq`);

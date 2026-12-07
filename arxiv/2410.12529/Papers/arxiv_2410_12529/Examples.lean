@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian Ferko, Eashan Iyer, Kasra
-   Mossayebi, Gregor Sanfey, "Hodge Theory for Entanglement Cohomology", arXiv:2410.12529 (v1),
-   https://arxiv.org/abs/2410.12529v1. Original paper copyright (c) 2025 the author(s), licensed
+   Mossayebi, Gregor Sanfey, "Hodge Theory for Entanglement Cohomology", arXiv:2410.12529 (v4),
+   https://arxiv.org/abs/2410.12529v4. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -15,7 +15,7 @@ public import Papers.arxiv_2410_12529.HodgeInnerProduct
 # Two-Qubit Examples: Product vs. EPR Entangled State
 
 This module formalizes Section 4 of *Hodge Theory for
-Entanglement Cohomology* (`arXiv:2410.12529v1`) under standard Lean axioms, comparing the
+Entanglement Cohomology* (`arXiv:2410.12529v4`) under standard Lean axioms, comparing the
 two-qubit product state $\ket{\psi^{(P)}} = \ket{0_A 0_B}$ and the EPR entangled state
 $\ket{\psi^{(E)}} = \frac{1}{\sqrt{2}}(\ket{0_A 0_B} + \ket{1_A 1_B})$ on
 $\mathbb{C}^2 \otimes \mathbb{C}^2$: states, density matrices, support projections, full-system

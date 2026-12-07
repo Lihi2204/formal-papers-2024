@@ -1,18 +1,20 @@
-# Universal Batch Learning Under the Misspecification Setting (`arXiv:2405.07252v1`)
+# Universal Batch Learning Under the Misspecification Setting (`arXiv:2405.07252v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Universal Batch Learning Under The Misspecification Setting*
 - **Author(s)**: Shlomi Vituri, Meir Feder
 - **Copyright**: Copyright © 2024 Shlomi Vituri, Meir Feder (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.07252 (`arXiv:2405.07252v1`); arXiv cs.LG (2024)
+- **Source**: https://arxiv.org/abs/2405.07252 (`arXiv:2405.07252v2`); arXiv cs.LG (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This directory formalizes the mathematical definitions, lemmas, theorems, repaired corollary, algorithms, and exact algebraic identities of Shlomi Vituri and Meir Feder, *Universal Batch Learning Under The Misspecification Setting* (`arXiv:2405.07252v1`), inside `namespace Papers.arxiv_2405_07252`.
+This directory formalizes the mathematical definitions, lemmas, theorems, repaired corollary, algorithms, and exact algebraic identities of Shlomi Vituri and Meir Feder, *Universal Batch Learning Under The Misspecification Setting* (`arXiv:2405.07252v2`), inside `namespace Papers.arxiv_2405_07252`.
 
 - **Source erratum repaired**: Corollary 1 in Section V-A-3 (`main.tex:769-788`) omits the $1/L$ normalization factor present in the definition of $R^*_{N,L}(\Theta, \Phi)$ (`main.tex:677`) and Theorem 4 (`main.tex:693`). The formalization proves the repaired $1/L$-normalized sandwich (`corCombinedArimotoBlahut_sandwich`) and includes a formal counterexample (`unscaledCombLowerBound_counterexample`) showing that the literal unscaled lower bound fails for $N = 1$, $L = 2$; see [Formalization Notes](#formalization-notes).
 - **Empirical / heuristic illustrations & minor notation typos**:
@@ -43,9 +45,9 @@ This directory formalizes the mathematical definitions, lemmas, theorems, repair
 
 ## Formalization Notes
 
-### Formalization Errata and Discrepancy Notes (`arXiv:2405.07252v1`)
+### Formalization Errata and Discrepancy Notes (`arXiv:2405.07252v2`)
 
-All line numbers below refer to `main.tex` in `arXiv:2405.07252v1`.
+All line numbers below refer to `main.tex` in `arXiv:2405.07252v2`.
 
 ### 1. Statement Discrepancy Repaired
 

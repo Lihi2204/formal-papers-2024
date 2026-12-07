@@ -39,7 +39,7 @@ increment formulas, and deterministic-integrand integration by parts used in Sec
 3. **Itô product rule, deterministic `C¹` factor rule, and separable finite sums
    (`isItoProcess_mul`, `isItoProcess_det_mul`, `isItoProcess_separable_sum`)**:
    proved by polarizing `x ↦ x ^ 2` via `IsItoProcess.comp_contDiff`, yielding the product-rule
-   expansions used in Lemma 3(2) (`\eqref{du}`, `\eqref{dL}`), Proposition 1 (`\eqref{dE}`), and
+   expansions used in Lemma 3(2) (Eqs. (3.6) and (3.7)), Proposition 1 (Eq. (3.15)), and
    the separable Bernstein step of the space-time `C²` Itô formula.
 4. **Space-time `C²` partial-derivative regularity and support bounds (`contDiff_partials_two`,
    `abs_partial_snd_le_of_supp`)**:

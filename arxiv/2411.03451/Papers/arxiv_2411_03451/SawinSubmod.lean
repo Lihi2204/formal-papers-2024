@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joshua Brakensiek, Venkatesan Guruswami,
-   "Redundancy Is All You Need (for CSP Sparsification)", arXiv:2411.03451 (v1),
+   "Redundancy Is All You Need (for CSP Sparsification)", arXiv:2411.03451 (v2),
    https://arxiv.org/abs/2411.03451. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -28,7 +28,7 @@ import Papers.arxiv_2411_03451.SawinCerts
 /-!
 # Submodularity of Sawin's Binary-OR Entropy Ratio (Lemma S1)
 
-Formalization of Lemma S1 (`sawinRatio_submod`) in §4.2 of `arXiv:2411.03451v1` (*Redundancy Is
+Formalization of Lemma S1 (`sawinRatio_submod`) in §4.2 of `arXiv:2411.03451v2` (*Redundancy Is
 All You Need (for CSP Sparsification)* by Joshua Brakensiek and Venkatesan Guruswami), proved under
 standard Lean axioms via William Sawin's submodularity transformation
 `L(z) = log(binEntropy(e^{-z}))` and four rational-Bernstein certificates from `SawinCerts`.
@@ -40,7 +40,7 @@ standard Lean axioms via William Sawin's submodularity transformation
     Real.binEntropy (x * y)`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_03451
 

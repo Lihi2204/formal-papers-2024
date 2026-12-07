@@ -11,14 +11,24 @@ module
    authors is implied. See README.md.
 -/
 
+public import PaperLib.Probability.BrownianMotion.HermiteMartingale
+public import PaperLib.Probability.FunctionalLimit.BrownianGluing
 public import PaperLib.Probability.FunctionalLimit.Donsker
-public import Papers.arxiv_2403_19959.ItoUniqueness
+public import Papers.arxiv_2403_19959.Defs
+public import Papers.arxiv_2403_19959.DeterministicIto
+public import Papers.arxiv_2403_19959.GaussianSDE
+public import Papers.arxiv_2403_19959.TravelingWaves
 
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2403_19959.AdditiveNoise
+import Papers.arxiv_2403_19959.AdvectionNoise
+import Papers.arxiv_2403_19959.ItoChainRule
+import Papers.arxiv_2403_19959.ItoUniqueness
+import Papers.arxiv_2403_19959.SpaceTimeIto
 import TauCeti.MeasureTheory.Measure.NNReal
 
 /-!
@@ -27,7 +37,7 @@ import TauCeti.MeasureTheory.Measure.NNReal
 Formalization of Section 3 Example 1 (`main.tex` lines 550–601) and Example 3 (`main.tex` lines
 744–797) of Adjibi et al., *Exact Solutions of Stochastic Burgers-KdV Equation with Variable
 Coefficients* (`arXiv:2403.19959v1`), together with the stochastic counterexample on
-`stdWienerInfinitePi` refuting `\eqref{solnex01}`. (Example 2 and its errata counterexamples live
+`stdWienerInfinitePi` refuting Eq. (3.21). (Example 2 and its errata counterexamples live
 in `Papers.arxiv_2403_19959.Example2`.)
 
 ## Main declarations
@@ -92,6 +102,7 @@ theorem example1_general_solution_on_Icc (hW : IsFilteredPreBrownianReal ℱ W P
 
 /-- Repaired deterministic traveling-wave profile for unit dispersion and advection (`δ = β = 1`)
 at effective viscosity `μ̃ = 1 - 1/2 = 1/2`, `kdvBurgersTravelingWave 1 (1 / 2) 1`. -/
+@[nolint defsWithUnderscore]
 def example1RepairedWave (t x : ℝ) : ℝ := kdvBurgersTravelingWave 1 (1 / 2) 1 t x
 
 /-- Unapplied definitional characterization of `example1RepairedWave`. -/
@@ -117,6 +128,7 @@ theorem example1RepairedWave_eq (t x : ℝ) :
 
 /-- Repaired unit-parameter exact stochastic wave (`δ = β = μ = α = σ = 1`):
 `u(t, z) = example1RepairedWave t (z + t + W_t)`. -/
+@[nolint defsWithUnderscore]
 def example1RepairedSolution (W : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (z : ℝ) (ω : Ω) : ℝ :=
   example1RepairedWave (t : ℝ) (z + (t : ℝ) + W t ω)
 
@@ -162,6 +174,7 @@ theorem example1_repaired_solvesAdvectionKdVBurgersSPDEOn
 
 /-- Negated-sign unit-viscosity candidate wave composed with `z + t + W_t`:
 `kdvBurgersPaperWave 1 1 1 t (z + t + W_t)`. -/
+@[nolint defsWithUnderscore]
 def example1PaperSolution (W : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (z : ℝ) (ω : Ω) : ℝ :=
   kdvBurgersPaperWave 1 1 1 (t : ℝ) (z + (t : ℝ) + W t ω)
 
@@ -322,12 +335,14 @@ theorem example3_position_ae_eq (hW : IsFilteredPreBrownianReal ℱ W P)
   have hc_rhs : ∀ᵐ ω ∂P, ContinuousOn (fun t : ℝ≥0 ↦
       z + Real.exp (t : ℝ) * W t ω -
         deterministicItoIntegral hW (fun s ↦ Real.exp (s : ℝ)) 0 t ω) (Icc 0 1) :=
-    (hc.and (ae_continuous_deterministicItoIntegral hW hc hB_c 0)).mono fun _ ⟨hWc, hIc⟩ ↦
+    (hc.and (ae_continuous_deterministicItoIntegral hW hc hB_c.measurable
+      (locallyBounded_of_continuous hB_c) 0)).mono fun _ ⟨hWc, hIc⟩ ↦
       ((continuous_const.add (hB_c.mul hWc)).sub hIc).continuousOn
   exact ae_forall_Icc_of_forall_ae_eq zero_le_one hc_lhs hc_rhs fun t _ ↦ hpt t
 
 /-- Exponential additive-noise Burgers explicit process:
 `u(t, z) = W_t + 2 / (1 + exp(-1 - z - exp(t) - exp(t) W_t + ∫_0^t exp(s) dW_s))`. -/
+@[nolint defsWithUnderscore]
 def example3Solution (hW : IsFilteredPreBrownianReal ℱ W P)
     (t : ℝ≥0) (z : ℝ) (ω : Ω) : ℝ :=
   W t ω + 2 / (1 + Real.exp (-1 - z - Real.exp (t : ℝ) -
@@ -368,7 +383,8 @@ theorem example3Solution_solvesAdditiveKdVBurgersSPDEOn
   let N : ℝ≥0 → Ω → ℝ := fun t ω ↦ Real.exp (t : ℝ) * W t ω
   have hZ_tilde : IsItoProcess ℱ W P Z_tilde N 0 := by
     have h1 := isItoProcess_det_mul Real.contDiff_exp (IsItoProcess.of_brownian hW hc hWp)
-    have h2 := isItoProcess_deterministicItoIntegral_zero hW hc hB_c
+    have h2 := isItoProcess_deterministicItoIntegral_zero hW hc hB_c.measurable
+      (locallyBounded_of_continuous hB_c)
     refine isItoProcess_congr (isItoProcess_sub h1 h2) rfl (by ext t ω; simp [N])
       (by ext t ω; simp)
   have hN_div : IsItoProcess ℱ W P

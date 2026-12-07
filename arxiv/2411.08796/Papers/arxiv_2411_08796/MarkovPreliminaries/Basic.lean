@@ -27,10 +27,10 @@ Fabián Crocce and Ernesto Mordecki, *"Optimal stopping for Markov processes wit
 
 1. **Right-continuous stopping times, discount factors, and left-quasi-continuity** (lines 338–355):
    `isStoppingTime_iff_measurableSet_lt`, `expNegDiscount`, and `IsLeftQuasiContinuous`.
-2. **Standard Markov processes** (`Definition 2.1`, `\label{def:standardMarkov}`, lines 357–361):
+2. **Standard Markov processes** (`Definition 2.1`, lines 357–361):
    `IsStandardMarkovProcess`, Borel début bridge `isStoppingTime_hittingAfter`, transition
    expectation measurability, and strong Markov post-shift disintegration `lintegral_mul_postShift`.
-3. **α-Green kernel and resolvent** (lines 380–396, `\eqref{eq:resolvent}`, `\eqref{eq:RafGa}`):
+3. **α-Green kernel and resolvent** (lines 380–396, `Eq. (5)`, `Eq. (6)`):
    `discountTimeMeasure`, `greenMeasure`, `resolvent`, `greenMeasure_univ`,
    `measurable_greenMeasure`, and `resolvent_eq_integral_greenMeasure`.
 
@@ -40,7 +40,7 @@ Fabián Crocce and Ernesto Mordecki, *"Optimal stopping for Markov processes wit
   lines 322–396).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set TopologicalSpace
 open scoped ENNReal NNReal Topology
@@ -122,14 +122,18 @@ noncomputable def expNegDiscount (α : ℝ) (t : WithTop ℝ≥0) : ℝ :=
   match t with | ⊤ => 0 | (s : ℝ≥0) => Real.exp (-α * (s : ℝ))
 
 theorem expNegDiscount_def (α : ℝ) (t : WithTop ℝ≥0) :
-    expNegDiscount α t = match t with | ⊤ => 0 | (s : ℝ≥0) => Real.exp (-α * (s : ℝ)) := rfl
+    expNegDiscount α t = match t with | ⊤ => 0 | (s : ℝ≥0) => Real.exp (-α * (s : ℝ)) := by
+  unfold expNegDiscount; rfl
 
-@[simp, grind =] theorem expNegDiscount_top (α : ℝ) : expNegDiscount α ⊤ = 0 := rfl
+@[simp, grind =] theorem expNegDiscount_top (α : ℝ) : expNegDiscount α ⊤ = 0 := by
+  unfold expNegDiscount; rfl
 @[grind =] theorem expNegDiscount_coe (α : ℝ) (s : ℝ≥0) :
-    expNegDiscount α (s : WithTop ℝ≥0) = Real.exp (-α * (s : ℝ)) := rfl
+    expNegDiscount α (s : WithTop ℝ≥0) = Real.exp (-α * (s : ℝ)) := by
+  unfold expNegDiscount; rfl
 
 @[simp, grind =] theorem expNegDiscount_coe_ennreal (α : ℝ) (s : ℝ≥0) :
-    expNegDiscount α (s : ℝ≥0∞) = Real.exp (-α * (s : ℝ)) := rfl
+    expNegDiscount α (s : ℝ≥0∞) = Real.exp (-α * (s : ℝ)) := by
+  unfold expNegDiscount; rfl
 
 @[simp] theorem expNegDiscount_zero (α : ℝ) : expNegDiscount α 0 = 1 := by
   have hz : (0 : WithTop ℝ≥0) = ((0 : ℝ≥0) : WithTop ℝ≥0) := rfl
@@ -199,7 +203,7 @@ theorem isLeftQuasiContinuous_def (ℱ : Filtration ℝ≥0 mΩ) (P : ℝ → Me
           ∀ x : ℝ, ∀ᵐ ω ∂(P x), τ ω ≠ ⊤ →
             Tendsto (fun n ↦ stoppedValue X (τSeq n) ω) atTop (𝓝 (stoppedValue X τ ω)) := Iff.rfl
 
-@[simp, grind =] theorem isLeftQuasiContinuous_iff {ℱ : Filtration ℝ≥0 mΩ} {P : ℝ → Measure Ω}
+@[grind =] theorem isLeftQuasiContinuous_iff {ℱ : Filtration ℝ≥0 mΩ} {P : ℝ → Measure Ω}
     {X : ℝ≥0 → Ω → ℝ} :
     IsLeftQuasiContinuous ℱ P X ↔
       (∀ (τ : Ω → WithTop ℝ≥0) (hτ : IsStoppingTime ℱ τ),
@@ -380,7 +384,7 @@ theorem isStandardMarkovProcess_def (ℱ : Filtration ℝ≥0 mΩ) (P : ℝ → 
         P x (A ∩ {ω | τ ω ≠ ⊤ ∧ X ((τ ω).untopA + s) ω ∈ H}) =
           ∫⁻ ω in A ∩ {ω | τ ω ≠ ⊤}, P (stoppedValue X τ ω) (X s ⁻¹' H) ∂(P x) := Iff.rfl
 
-@[simp, grind =] theorem isStandardMarkovProcess_iff {ℱ : Filtration ℝ≥0 mΩ} {P : ℝ → Measure Ω}
+@[grind =] theorem isStandardMarkovProcess_iff {ℱ : Filtration ℝ≥0 mΩ} {P : ℝ → Measure Ω}
     {X : ℝ≥0 → Ω → ℝ} :
     IsStandardMarkovProcess ℱ P X ↔
       (∀ x : ℝ, IsProbabilityMeasure (P x)) ∧ StronglyAdapted ℱ X ∧ ℱ.IsRightContinuous ∧
@@ -626,7 +630,8 @@ noncomputable def discountTimeMeasure (α : ℝ) : Measure ℝ≥0 :=
 
 theorem discountTimeMeasure_def (α : ℝ) :
     discountTimeMeasure α =
-      TauCeti.nnvolume.withDensity (fun t : ℝ≥0 ↦ ENNReal.ofReal (Real.exp (-α * (t : ℝ)))) := rfl
+      TauCeti.nnvolume.withDensity (fun t : ℝ≥0 ↦ ENNReal.ofReal (Real.exp (-α * (t : ℝ)))) := by
+  rw [discountTimeMeasure]
 
 private lemma measurable_exp_neg_mul_nnreal (α : ℝ) :
     Measurable (fun t : ℝ≥0 ↦ ENNReal.ofReal (Real.exp (-α * (t : ℝ)))) :=
@@ -697,9 +702,10 @@ noncomputable def greenMeasure {Ω : Type*} {mΩ : MeasurableSpace Ω} (P : ℝ 
 theorem greenMeasure_def {Ω : Type*} {mΩ : MeasurableSpace Ω} (P : ℝ → Measure Ω)
     (X : ℝ≥0 → Ω → ℝ) (α : ℝ) (x : ℝ) :
     greenMeasure P X α x =
-      Measure.map (Function.uncurry X) ((discountTimeMeasure α).prod (P x)) := rfl
+      Measure.map (Function.uncurry X) ((discountTimeMeasure α).prod (P x)) := by
+  rw [greenMeasure]
 
-/-- **α-resolvent operator** `R_α f(x) = ∫_0^∞ e^{-α t} E_x[f(X_t)] dt` (`\eqref{eq:resolvent}`). -/
+/-- **α-resolvent operator** `R_α f(x) = ∫_0^∞ e^{-α t} E_x[f(X_t)] dt` (`Eq. (5)`). -/
 noncomputable def resolvent {Ω : Type*} {mΩ : MeasurableSpace Ω} (P : ℝ → Measure Ω)
     (X : ℝ≥0 → Ω → ℝ) (α : ℝ) (f : ℝ → ℝ) (x : ℝ) : ℝ :=
   ∫ t : ℝ≥0, Real.exp (-α * (t : ℝ)) * (∫ ω, f (X t ω) ∂(P x)) ∂TauCeti.nnvolume
@@ -707,7 +713,8 @@ noncomputable def resolvent {Ω : Type*} {mΩ : MeasurableSpace Ω} (P : ℝ →
 theorem resolvent_def {Ω : Type*} {mΩ : MeasurableSpace Ω} (P : ℝ → Measure Ω)
     (X : ℝ≥0 → Ω → ℝ) (α : ℝ) (f : ℝ → ℝ) (x : ℝ) :
     resolvent P X α f x =
-      ∫ t : ℝ≥0, Real.exp (-α * (t : ℝ)) * (∫ ω, f (X t ω) ∂(P x)) ∂TauCeti.nnvolume := rfl
+      ∫ t : ℝ≥0, Real.exp (-α * (t : ℝ)) * (∫ ω, f (X t ω) ∂(P x)) ∂TauCeti.nnvolume := by
+  rw [resolvent]
 
 namespace IsStandardMarkovProcess
 
@@ -871,7 +878,7 @@ theorem integrable_greenMeasure_iff (hM : IsStandardMarkovProcess ℱ P X) (α :
   rw [hM.lintegral_greenMeasure α x (g := fun y ↦ ENNReal.ofReal |f y|)
     (ENNReal.measurable_ofReal.comp (continuous_abs.measurable.comp hf))]
 
-/-- **Fubini resolvent–Green measure identity (`\eqref{eq:RafGa}`)**: for any Borel function
+/-- **Fubini resolvent–Green measure identity (`Eq. (6)`)**: for any Borel function
 `f : ℝ → ℝ` integrable against `greenMeasure P X α x`, `resolvent P X α f x` coincides with
 `∫ y, f y ∂(greenMeasure P X α x)`. -/
 theorem resolvent_eq_integral_greenMeasure (hM : IsStandardMarkovProcess ℱ P X) (α : ℝ) (x : ℝ)

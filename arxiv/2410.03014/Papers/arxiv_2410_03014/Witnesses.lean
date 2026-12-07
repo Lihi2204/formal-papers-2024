@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: James Yang, Trevor Hastie, "A Fast
    Coordinate Descent Method for High-Dimensional Non-Negative Least Squares using a Unified
-   Sparse Regression Framework", arXiv:2410.03014 (v1), https://arxiv.org/abs/2410.03014.
+   Sparse Regression Framework", arXiv:2410.03014 (v2), https://arxiv.org/abs/2410.03014.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,12 +22,12 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
 /-!
-# Intended-Domain Joint-Satisfiability and Sparsity Witnesses (arXiv:2410.03014v1)
+# Intended-Domain Joint-Satisfiability and Sparsity Witnesses (arXiv:2410.03014v2)
 
 Concrete, non-degenerate high-dimensional (`p > n`) domain witnesses demonstrating joint
 satisfiability of the hypotheses and conclusions of the main theorems of James Yang and Trevor
 Hastie, *A Fast Coordinate Descent Method for High-Dimensional Non-Negative Least Squares using a
-Unified Sparse Regression Framework* (`arXiv:2410.03014v1`):
+Unified Sparse Regression Framework* (`arXiv:2410.03014v2`):
 
 - `witness_caratheodory_hull_and_local_uniqueness`: joint satisfiability of `caratheodory_hull`,
   `localUniqueness_rank_cond_iff`, and `exists_locally_unique_caratheodory_hull` on the probability

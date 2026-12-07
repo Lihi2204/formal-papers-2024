@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dragomir Ž. Đoković, "Two classes of
    Hadamard matrices of Goethals-Seidel type", arXiv:2404.14375,
-   https://arxiv.org/abs/2404.14375v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2404.14375v3. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ import Mathlib.Tactic.NormNum.Prime
 # Prime Chains, Safe-Prime Observations, and Asymptotic Triviality
 
 This module formalizes Section 5 ("Appendix: Prime chains") of Dragomir Ž. Đoković,
-*"Two classes of Hadamard matrices of Goethals-Seidel type"* (`arXiv:2404.14375v1`).
+*"Two classes of Hadamard matrices of Goethals-Seidel type"* (`arXiv:2404.14375v3`).
 
 Motivated by small prime parameters `v ≡ 3 (mod 4)` for which Hadamard matrices of order `4v`
 were historically hard or remain unknown (`v ∈ {23, 107, 167, 179, 223}`), the appendix studies

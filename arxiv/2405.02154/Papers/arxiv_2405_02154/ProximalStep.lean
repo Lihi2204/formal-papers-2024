@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roussel Desmond Nzoyem, David A. W. Barton,
    Tom Deakin, "Neural Context Flows for Meta-Learning of Dynamical Systems", arXiv:2405.02154
-   (v1), https://arxiv.org/abs/2405.02154v1. Original paper copyright (c) 2025 the author(s),
+   (v6), https://arxiv.org/abs/2405.02154v6. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -33,7 +33,7 @@ import TauCeti.Analysis.Normed.Lp.ProdLp
 # Proximal Alternating Minimization Operator and Unstable Saddle Linearization
 
 Single-step variational, contraction, regularity, and spectral theory of Proximal Alternating
-Minimization (`PAM`) for bi-smooth `L : E₁ → E₂ → ℝ` with `L_lip < β` (`arXiv:2405.02154v1`):
+Minimization (`PAM`) for bi-smooth `L : E₁ → E₂ → ℝ` with `L_lip < β` (`arXiv:2405.02154v6`):
 - `IsBiSmooth`, `IsSecondOrderStationary`, `proxObjective_strong_convex`, `proxTheta`, `proxXi`,
   `pamStep`, `isExactPamSeq_iff_pamStep`, `pamStep_eq_self_iff_gradient_eq_zero`.
 - `contractingWith_innerGdStep`, `tendsto_innerGd_proxTheta`, `tendsto_innerGd_proxXi`,

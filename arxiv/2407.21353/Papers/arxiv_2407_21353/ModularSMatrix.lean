@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Takahilo Tanaka, Yu Nakayama, "Infinitely
    many new renormalization group flows between Virasoro minimal models from non-invertible
-   symmetries", arXiv:2407.21353 (v1), https://arxiv.org/abs/2407.21353. Original paper
+   symmetries", arXiv:2407.21353 (v3), https://arxiv.org/abs/2407.21353. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ $S^2 = I$ on identified primaries `Primary p q`.
 ## Source correspondence
 
 - `minimalmodelRGflow.tex`
-  (`arXiv:2407.21353v1`):
+  (`arXiv:2407.21353v3`):
   - Eq. (6) (`minimalmodelRGflow.tex:183`): `modularS`, `Primary.sMatrix`, `Primary.sMatrix_symm`.
   - Section 2.1 / Eq. `\label{Verlinde}` orthogonality prerequisite: `Primary.sMatrix_orthog`.
 

@@ -1,19 +1,9 @@
 module
 
-/- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Jay Jorgenson, Anders Karlsson, Lejla
-   Smajlović, "Constructing heat kernels on infinite graphs", arXiv:2404.11535,
-   https://arxiv.org/abs/2404.11535. Original paper copyright (c) 2024 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
--/
-
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Jay Jorgenson, Anders Karlsson, and Lejla
-Smajlović, "Constructing heat kernels on infinite graphs", arXiv:2404.11535 (v1),
+Smajlović, "Constructing heat kernels on infinite graphs", arXiv:2404.11535 (v2),
 https://arxiv.org/abs/2404.11535. Original paper copyright (c) 2024 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/, legalcode:
 https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties (Section 5).
@@ -37,7 +27,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Time-Space Graph Convolution and Iterated Convolution Bounds on $L^p(\theta)$
 
 This module formalizes the time-space convolution $(F_1 * F_2)(x, y; t)$ on weighted graphs,
-proves the Beta-integral Hölder convolution estimate (Lemma 2), and establishes inductive
+proves the Beta-integral Hölder convolution estimate (Lemma 4), and establishes inductive
 $L^1(\theta)$, pointwise, and time-continuity bounds for the iterated convolutions $(f)^{*\ell}$.
 
 ## Main declarations
@@ -50,13 +40,13 @@ $L^1(\theta)$, pointwise, and time-continuity bounds for the iterated convolutio
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2404.11535v1`):
-- Section 3 (`\label{sec: conv on a graph}`): Definition 1 (`\label{def. conv}`,
-  `\label{def: convolution}`), Lemma 2 (`\label{lem:convolution bounds}`), and the inductive
-  estimates in Lemma 3 (`\label{lem:convergence of the series}`).
+Corresponds to `main.tex` (`arXiv:2404.11535v2`):
+- Section 3 (`main.tex:425–565`): Definition 3 (`main.tex:433–444`),
+  Lemma 4 (`main.tex:451–471`), and the inductive estimates in Lemma 5
+  (`main.tex:496–524`).
 -/
 
-@[expose] public section
+public section
 
 open scoped ENNReal NNReal Topology Filter Interval
 
@@ -75,7 +65,7 @@ noncomputable def graphConv {V : Type*} (θ : V → ℝ)
 
 lemma graphConv_def {V : Type*} (θ : V → ℝ) (F₁ F₂ : V → V → ℝ → ℝ) (x y : V) (t : ℝ) :
     graphConv θ F₁ F₂ x y t =
-      ∫ r in (0 : ℝ)..t, thetaInner θ (fun z ↦ F₁ x z (t - r)) (fun z ↦ F₂ z y r) := rfl
+      ∫ r in (0 : ℝ)..t, thetaInner θ (fun z ↦ F₁ x z (t - r)) (fun z ↦ F₂ z y r) := by rfl
 
 @[simp, grind =]
 lemma graphConv_zero_time {V : Type*} (θ : V → ℝ) (F₁ F₂ : V → V → ℝ → ℝ) (x y : V) :
@@ -249,11 +239,11 @@ noncomputable def iterConv {V : Type*} (θ : V → ℝ) (f : V → V → ℝ →
 
 @[simp, grind =]
 lemma iterConv_zero {V : Type*} (θ : V → ℝ) (f : V → V → ℝ → ℝ) :
-    iterConv θ f 0 = f := rfl
+    iterConv θ f 0 = f := by rfl
 
 @[simp, grind =]
 lemma iterConv_succ {V : Type*} (θ : V → ℝ) (f : V → V → ℝ → ℝ) (n : ℕ) :
-    iterConv θ f (n + 1) = graphConv θ f (iterConv θ f n) := rfl
+    iterConv θ f (n + 1) = graphConv θ f (iterConv θ f n) := by rfl
 
 private lemma tendsto_tsum_of_dominated {V : Type*} {α : Type*} {l : Filter α}
     {u : α → V → ℝ} {v : V → ℝ} {w : V → ℝ}
@@ -383,6 +373,7 @@ private lemma continuousOn_graphConv_of_bounds {V : Type*} [Countable V] {θ : V
       rw [MeasureTheory.Measure.restrict_restrict measurableSet_Ioo,
         Set.inter_eq_left.mpr (Set.Ioo_subset_Ioc_self.trans (Set.Ioc_subset_Ioc_right hs_ab.2.le))]
     rw [hrest]
+    simp_rw [thetaInner_def]
     refine (AEMeasurable.tsum fun z ↦ ?_).aestronglyMeasurable
     have hcf : ContinuousOn (fun r : ℝ ↦ f x z (s.1 - r)) (Set.Ioo 0 s.1) :=
       (hf_cont x z).comp (continuous_const.sub continuous_id).continuousOn

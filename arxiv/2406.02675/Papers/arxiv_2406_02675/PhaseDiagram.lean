@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Masataka Watanabe, "On perturbation around
-   closed exclusion processes", arXiv:2406.02675 (v1), https://arxiv.org/abs/2406.02675v1, DOI:
+   closed exclusion processes", arXiv:2406.02675 (v3), https://arxiv.org/abs/2406.02675v3, DOI:
    https://doi.org/10.21468/SciPostPhys.17.3.092. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -27,7 +27,7 @@ thermodynamic phase diagram (low-density, coexistence, and high-density phases),
 sector-weight representation of the open ASEP with Langmuir kinetics (open ASEP-LK) at $q = 0$
 together with the boundary-factor corrections at $i = 1$ and $N = L$, and the large-$L$
 hydrodynamic scaling ratio and domain-wall phase boundaries for general $0 \le q < 1$ from
-Masataka Watanabe, *On perturbation around closed exclusion processes* (`arXiv:2406.02675v1`).
+Masataka Watanabe, *On perturbation around closed exclusion processes* (`arXiv:2406.02675v3`).
 
 ## Main declarations
 
@@ -90,13 +90,13 @@ Masataka Watanabe, *On perturbation around closed exclusion processes* (`arXiv:2
 
 ## Source correspondence
 
-- `scipost.tex` (`arXiv:2406.02675v1`):
+- `scipost.tex` (`arXiv:2406.02675v3`):
   - Section 4.1, eq. (4.17)–(4.21) and Figures 1–2.
   - Section 4.2, eq. (4.22)–(4.27) and Figures 3–4.
 
 ## Formalization Notes
 
-- In Section 4.2, eq. (4.24) (`arXiv:2406.02675v1`, p. 11), the $q = 0$ Pochhammer expression
+- In Section 4.2, eq. (4.24) (`arXiv:2406.02675v3`, p. 11), the $q = 0$ Pochhammer expression
   $p_N = (-a/b)^N \frac{(-L - \alpha/a + 1)_N}{(\beta/b)_N}$ uses the bulk formula
   $A_{i-1} = a(i - 2)$ at $i = 1$ (giving $A_L - A_0 = \alpha + a(L - 1)$ instead of the actual
   boundary value $A_L - A_0 = A_L = \alpha + a(L - 2)$ since $A_0 = 0$) and the bulk formula

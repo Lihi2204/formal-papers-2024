@@ -1,5 +1,7 @@
 # Using Finite Automata to Compute the Base-$b$ Representation of the Golden Ratio and Other Quadratic Irrationals
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 * **Authors**: Aaron Barnoff, Curtis Bright, and Jeffrey Shallit
 * **Title**: *Using finite automata to compute the base-$b$ representation of the golden ratio and other quadratic irrationals*
 * **arXiv**: `arXiv:2405.02727v1` (<https://arxiv.org/abs/2405.02727>)

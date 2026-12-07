@@ -1,5 +1,7 @@
 # One-dimensional coefficient inverse problems by transformation operators (`arXiv:2407.12205v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of **Oleg Imanuvilov** and **Masahiro Yamamoto**,
 *One-dimensional coefficient inverse problems by transformation operators*,
 [`arXiv:2407.12205v1`](https://arxiv.org/abs/2407.12205), published in *Inverse Problems*
@@ -7,8 +9,7 @@ Lean 4 (`v4.36.0`) formalization of **Oleg Imanuvilov** and **Masahiro Yamamoto*
 All sound theorems and supporting machinery from `arXiv:2407.12205v1` are formalized under
 standard Lean axioms; however, the literal hypothesis packages of `Theorem 4` (labeled `Moon1`
 in `main.tex`) and `Corollary 5` (labeled `Moon3` in `main.tex`) are jointly unsatisfiable and
-are formally refuted (see [`## Refuted Key Results`](#refuted-key-results) and
-[Formalization Notes](#formalization-notes)).
+are formally refuted (see [Formalization Notes](#formalization-notes)).
 
 ## Source & Attribution
 
@@ -49,40 +50,11 @@ axioms** (`propext`, `Classical.choice`, `Quot.sound`), building on canonical `M
   of `Theorem 4` (`Moon1`) and `Corollary 5` (`Moon3`) are jointly unsatisfiable
   under the paper's standing regularity assumptions (`u, ∂_t^m u ∈ C^{1,2}([0, T] × [0, ℓ])` with
   zero initial data and `σ ≠ 0` forces `∂_t^m ∂_x u(0, 0) = 0`, contradicting `(1.14)`). Both
-  statements are formally refuted under standard Lean axioms (see [`## Refuted Key Results`](#refuted-key-results)
-  and [Formalization Notes](#formalization-notes)), and positive uniqueness wrappers depending on those unsatisfiable
-  hypotheses are omitted.
+  statements are formally refuted under standard Lean axioms (see [Formalization Notes](#formalization-notes)),
+  and positive uniqueness wrappers depending on those unsatisfiable hypotheses are omitted.
 - **Section 5 (`main.tex:1471–1523`)**: Prose concluding remarks only (discusses reducing
   `σ ∂_t u = ∂_x(p(x) ∂_x u)` via the Liouville transform with details omitted; the Liouville
   reduction itself is formalized in `ZeroInitialUniqueness.lean`).
-
-## Refuted Key Results
-
-- **`Theorem 4` (TeX label `Moon1`, `main.tex:532–562`, `arXiv:2407.12205v1`)**:
-  Refuted unconditionally under standard Lean axioms by
-  `Papers.arxiv_2407_12205.moon1_deriv_zero_of_hypotheses` and
-  `Papers.arxiv_2407_12205.moon1_hypotheses_unsatisfiable` (with standing-hypothesis
-  non-vacuity `Papers.arxiv_2407_12205.moon1_standing_hypotheses_nonvacuous` and nontrivial
-  consistency excluding `(1.14)` in `Papers.arxiv_2407_12205.moon1_without_nonvanishing_consistent`).
-  See [Formalization Notes](#formalization-notes).
-  - Downstream results not formalized (depend on refuted `Theorem 4` (`Moon1`)): `Corollary 5`
-    (`Moon3`, `main.tex:621–661`), whose literal hypotheses inherit the same unsatisfiable
-    nonvanishing condition `(1.18)` and whose paper proof reduces to `Theorem 4` via the Liouville
-    gauge.
-- **`Corollary 5` (TeX label `Moon3`, `main.tex:621–661`, `arXiv:2407.12205v1`)**:
-  Directly refuted unconditionally under standard Lean axioms by
-  `Papers.arxiv_2407_12205.moon3_deriv_zero_of_hypotheses` and
-  `Papers.arxiv_2407_12205.moon3_hypotheses_unsatisfiable` (with standing-hypothesis
-  non-vacuity `Papers.arxiv_2407_12205.moon3_standing_hypotheses_nonvacuous` and nontrivial
-  consistency excluding `∂_t^m ∂_x u(0, 0) ≠ 0` in
-  `Papers.arxiv_2407_12205.moon3_without_nonvanishing_consistent`). See [Formalization Notes](#formalization-notes).
-
-Meanwhile, the underlying Section 3 mathematical argument—inhomogeneous half-interval uniqueness for
-`L_Q w = -R(t) K(x, 0)` with `R(0) ≠ 0` and Liouville gauge reduction `W = exp(-(1/2) ∫_0^x r) u`—is
-sound and formalized in `Papers.arxiv_2407_12205.section3_inhomog_half_interval_uniqueness`,
-`Papers.arxiv_2407_12205.liouville_gauge_transform`,
-`Papers.arxiv_2407_12205.section3_advection_inhomog_half_interval_uniqueness`, and
-`Papers.arxiv_2407_12205.section3_advection_goursat_inhomog_half_interval_uniqueness`.
 
 ## Module & Theorem Map
 

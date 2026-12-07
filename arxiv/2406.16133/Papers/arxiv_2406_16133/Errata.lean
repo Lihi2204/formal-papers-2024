@@ -17,7 +17,7 @@ public import Papers.arxiv_2406_16133.Lindenbaum
 
 This module provides self-contained counterexamples on genuine first-order modal carriers
 documenting four mathematical discrepancies in `main.tex`
-(`arXiv:2406.16133v1`), paired with the repaired statements proved in
+(`arXiv:2406.16133v2`), paired with the repaired statements proved in
 `Papers.arxiv_2406_16133.ProofSystem`, `Papers.arxiv_2406_16133.Lindenbaum`, and
 `Papers.arxiv_2406_16133.Completeness`.
 
@@ -54,7 +54,7 @@ documenting four mathematical discrepancies in `main.tex`
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2406.16133v1`): Abstract (line 62), Section 3
+- `main.tex` (`arXiv:2406.16133v2`): Abstract (line 62), Section 3
   (`\label{6}`, line 119), Section 4 (`\label{satisfation}`, lines 147–153;
   `\label{lemmaconsistentset1}`, lines 176–183), and Section 5 (final theorem proof, line 266).
   Verified under standard Lean axioms.

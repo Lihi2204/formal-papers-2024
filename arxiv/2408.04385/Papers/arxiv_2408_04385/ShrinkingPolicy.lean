@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Simon Dima, Simon Fischer, Jobst Heitzig,
    Joss Oliver, "Non-maximizing policies that fulfill multi-criterion aspirations in
-   expectation", arXiv:2408.04385 (v1), https://arxiv.org/abs/2408.04385, DOI:
+   expectation", arXiv:2408.04385 (v2), https://arxiv.org/abs/2408.04385, DOI:
    https://doi.org/10.1007/978-3-031-73903-3_8. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,7 +26,7 @@ a concrete non-degenerate two-step $d = 2$ stochastic environment `twoStepEnv2D`
 hypotheses jointly on a non-singleton compact convex polyhedral aspiration, and a strictness
 witness showing that direct tracing images strictly exceed $\mathcal{E}_a$, completing Section 4
 (lines 364–370 and Algorithm 2 assembly) of Dima, Fischer, Heitzig, and Oliver
-(`arXiv:2408.04385v1`) under standard Lean axioms.
+(`arXiv:2408.04385v2`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -45,7 +45,7 @@ witness showing that direct tracing images strictly exceed $\mathcal{E}_a$, comp
 
 ## Source correspondence
 
-`MAIN.tex` (`arXiv:2408.04385v1`, Section 4):
+`MAIN.tex` (`arXiv:2408.04385v2`, Section 4):
 - Direct tracing-image strictness (Section 4.1, lines 366–369):
   `strict_ssubset_pmfSetExpect_tracingMap_twoStep2D`.
 - End-to-end shrinking policy construction & fulfillment (Sections 3–4, lines 250–266, 371–387,

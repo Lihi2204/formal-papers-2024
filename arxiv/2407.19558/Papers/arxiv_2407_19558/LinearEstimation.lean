@@ -13,8 +13,6 @@ module
 public import Papers.arxiv_2407_19558.Defs
 public import PaperLib.Statistics.LinearModel.MultipleOLS
 public import Mathlib.Data.Multiset.Sort
-public import Mathlib.Probability.Distributions.Gaussian.Real
-public import Mathlib.Probability.Independence.Basic
 
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.Pairwise
@@ -22,43 +20,39 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Papers.arxiv_2407_19558.LinearIdentification
 
 /-!
-# Linear IV Estimators, Confidence Sets, and Two-Sample Summary MR
+# Linear IV Estimators and Confidence Sets
 
-Formalization of the finite-sample estimators, pointwise and uniformly valid confidence sets, and
-two-sample summary data Mendelian randomization model from Sections 2.3 and 2.4 of Kang, Guo, Liu,
-and Small (`arXiv:2407.19558v1`): projection matrices and oracle TSLS, Han's (2008) median
-estimator, Kang et al.'s (2016) SISVIVE two-step Lasso reformulation, Kolesár et al.'s (2015)
-`k`-class and orthogonality identification, Windmeijer et al.'s (2019, 2021) adaptive Lasso and
-CIM, Guo et al.'s (2018) TSHT voting selection, Kang et al.'s (2022) union confidence interval,
-Guo's (2023) searching and search-and-sampling confidence sets, and the two-sample summary data MR
-model (with ZEMPA and balanced horizontal pleiotropy).
+Formalization of the finite-sample estimators and pointwise and uniformly valid confidence sets from
+Section 2.3 of Kang, Guo, Liu, and Small (`arXiv:2407.19558v1`): projection matrices and oracle
+TSLS, Han's (2008) median estimator, Kang et al.'s (2016) SISVIVE two-step Lasso reformulation,
+Kolesár et al.'s (2015) `k`-class and orthogonality identification, Windmeijer et al.'s (2019, 2021)
+adaptive Lasso and CIM, Guo et al.'s (2018) TSHT voting selection, Kang et al.'s (2022) union
+confidence interval, and Guo's (2023) searching and search-and-sampling confidence sets.
 
 ## Source correspondence
 
 Compiled source: `Revision_vFinal.tex` (`arXiv:2407.19558v1`).
 
-- Sec. 2.3.1, `\ref{eq:tsls_est}` (ll. 219–226): `projMatrix`, `residualProjMatrix`,
+- Sec. 2.3.1, Eq. (7) (ll. 219–226): `projMatrix`, `residualProjMatrix`,
   `vecProjMatrix`, `submatrixCompl`, `tslsObjective`, `tslsObjective_eq_zero_of_noiseless`,
   `tslsObjective_unique_min_of_noiseless`.
-- Sec. 2.3.1, `\ref{eq:med_est}` (ll. 227–248): `olsGammaHat`, `olsgammaHat`, `instrumentRatio`,
+- Sec. 2.3.1, Eq. (9) (ll. 227–248): `olsGammaHat`, `olsgammaHat`, `instrumentRatio`,
   `finiteMedian`, `medianEstimator`, `abs_finiteMedian_sub_le_of_majority`,
   `medianEstimator_eq_of_satisfiesMajorityRule`, `medianEstimator_tendsto_of_satisfiesMajorityRule`.
-- Sec. 2.3.1, `\ref{eq:sisVIVE}` (ll. 251–261): `l1Norm`, `sisviveJointObjective`,
+- Sec. 2.3.1, Eq. (10) (ll. 251–261): `l1Norm`, `sisviveJointObjective`,
   `sisviveBetaOfPi`, `sisviveProfileObjective`, `sisviveJointObjective_eq_profile_add`,
   `isMinOn_sisviveJointObjective_iff`.
-- Sec. 2.3.1, `\ref{eq:ortho}` (ll. 263–275): `kClassParameter`, `kClassEstimator`,
+- Sec. 2.3.1, Eq. (11) (ll. 263–275): `kClassParameter`, `kClassEstimator`,
   `causalEffect_eq_of_ortho_cov`, `causalEffect_eq_of_ortho`.
 - Sec. 2.3.2 (ll. 281–322): `adaptiveLassoInitialPi`, `adaptiveLassoObjective`,
   `adaptiveLassoBetaOfPi`, `tshtVotingMatrix`, `tshtVoteCount`, `tshtSelectedSet`,
   `tshtSelectedSet_eq_validInstruments`, `cimWorkingInterval`, `IsPairwiseOverlappingCluster`,
   `cimSelectedClusters`.
-- Sec. 2.3.3, `\ref{eq: thresholding searching}`–`\ref{eq: shrink thre}` (ll. 349–396):
+- Sec. 2.3.3, Eqs. (13)–(14) (ll. 349–396):
   `unionConfidenceSet`, `unionConfidenceSet_coverage`, `searchingVoteCount`,
   `searchingConfidenceSet`, `mem_searchingConfidenceSet_of_forall_valid`,
   `searchingConfidenceSet_coverage`, `resampledSearchingSet`, `activeResampledIndices`,
   `searchAndSamplingInterval`.
-- Sec. 2.4, `\ref{eq:summaryMR}` (ll. 401–411): `TwoSampleSummaryMRModel`, `SatisfiesZempa`,
-  `IsBalancedPleiotropy`, `twoSampleSummaryMRWitness`.
 
 ## Formalization Notes
 
@@ -70,7 +64,7 @@ public section
 namespace Papers.arxiv_2407_19558
 
 open MeasureTheory ProbabilityTheory
-open scoped Matrix NNReal
+open scoped Matrix NNReal ENNReal
 
 /-! ### 1. Projection Matrices & Oracle Two-Stage Least Squares -/
 
@@ -840,22 +834,74 @@ theorem adaptiveLassoInitialPi_apply [Fintype ι] (ΓHat γHat : ι → ℝ) (j 
     adaptiveLassoInitialPi ΓHat γHat j = ΓHat j - medianEstimator ΓHat γHat * γHat j := by
   simp [adaptiveLassoInitialPi_def]
 
-/-- Adaptive Lasso SISVIVE objective (Windmeijer et al. 2019):
-`(1/2) ‖(𝐏_Z - 𝐏_{𝐏_Z D})(Y - Z π)‖₂² + λ ∑ j, |π_j| / |π̂_{med,j}|`. -/
+/-- Adaptive Lasso SISVIVE objective (Windmeijer et al. 2019), valued in `ℝ≥0∞` so that
+`πMed j = 0` incurs infinite penalty `⊤` when `0 < lam` and `π j ≠ 0` (`0 / 0 = 0` at `π j = 0`). -/
 noncomputable def adaptiveLassoObjective [Fintype n] [Fintype ι] [DecidableEq ι]
-    (Z : Matrix n ι ℝ) (D Y : n → ℝ) (lam : ℝ) (πMed π : ι → ℝ) : ℝ :=
-  (1 / 2 : ℝ) *
-      (∑ i : n, (((projMatrix Z - vecProjMatrix (projMatrix Z *ᵥ D)) *ᵥ (Y - Z *ᵥ π)) i) ^ 2) +
-    lam * ∑ j : ι, (1 / |πMed j|) * |π j|
+    (Z : Matrix n ι ℝ) (D Y : n → ℝ) (lam : ℝ) (πMed π : ι → ℝ) : ℝ≥0∞ :=
+  ENNReal.ofReal ((1 / 2 : ℝ) * ∑ i : n,
+      (((projMatrix Z - vecProjMatrix (projMatrix Z *ᵥ D)) *ᵥ (Y - Z *ᵥ π)) i) ^ 2) +
+    ENNReal.ofReal lam * ∑ j : ι, ENNReal.ofReal |π j| / ENNReal.ofReal |πMed j|
 
 /-- Definition lemma for `adaptiveLassoObjective`. -/
 theorem adaptiveLassoObjective_def [Fintype n] [Fintype ι] [DecidableEq ι]
     (Z : Matrix n ι ℝ) (D Y : n → ℝ) (lam : ℝ) (πMed π : ι → ℝ) :
     adaptiveLassoObjective Z D Y lam πMed π =
-      (1 / 2 : ℝ) *
-          (∑ i : n,
-            (((projMatrix Z - vecProjMatrix (projMatrix Z *ᵥ D)) *ᵥ (Y - Z *ᵥ π)) i) ^ 2) +
-        lam * ∑ j : ι, (1 / |πMed j|) * |π j| := by rfl
+      ENNReal.ofReal ((1 / 2 : ℝ) * ∑ i : n,
+          (((projMatrix Z - vecProjMatrix (projMatrix Z *ᵥ D)) *ᵥ (Y - Z *ᵥ π)) i) ^ 2) +
+        ENNReal.ofReal lam * ∑ j : ι, ENNReal.ofReal |π j| / ENNReal.ofReal |πMed j| := by rfl
+
+/-- If `0 < lam`, `πMed j = 0` and `π j ≠ 0` yield `adaptiveLassoObjective = ⊤`. -/
+theorem adaptiveLassoObjective_eq_top_of_zero_ne [Fintype n] [Fintype ι] [DecidableEq ι]
+    (Z : Matrix n ι ℝ) (D Y : n → ℝ) {lam : ℝ} (hlam : 0 < lam)
+    (πMed π : ι → ℝ) {j : ι} (hmed : πMed j = 0) (hπ : π j ≠ 0) :
+    adaptiveLassoObjective Z D Y lam πMed π = ⊤ := by
+  have hterm : ENNReal.ofReal |π j| / ENNReal.ofReal |πMed j| = ⊤ := by
+    rw [hmed, abs_zero, ENNReal.ofReal_zero,
+      ENNReal.div_zero (ENNReal.ofReal_pos.mpr (abs_pos.mpr hπ)).ne']
+  have hsum : ∑ k : ι, ENNReal.ofReal |π k| / ENNReal.ofReal |πMed k| = ⊤ :=
+    eq_top_iff.mpr (hterm ▸ Finset.single_le_sum
+      (f := fun k ↦ ENNReal.ofReal |π k| / ENNReal.ofReal |πMed k|)
+      (fun _ _ ↦ bot_le) (Finset.mem_univ j))
+  rw [adaptiveLassoObjective_def, hsum, ENNReal.mul_top (ENNReal.ofReal_pos.mpr hlam).ne', add_top]
+
+/-- Any global minimizer of `adaptiveLassoObjective` (`0 < lam`) forces `πHat j = 0` whenever
+`πMed j = 0`. -/
+theorem isMinOn_adaptiveLassoObjective_support [Fintype n] [Fintype ι] [DecidableEq ι]
+    (Z : Matrix n ι ℝ) (D Y : n → ℝ) {lam : ℝ} (hlam : 0 < lam)
+    (πMed πHat : ι → ℝ) (hmin : IsMinOn (adaptiveLassoObjective Z D Y lam πMed) Set.univ πHat)
+    {j : ι} (hmed : πMed j = 0) : πHat j = 0 := by
+  by_contra hπ
+  have hle : adaptiveLassoObjective Z D Y lam πMed πHat ≤
+      adaptiveLassoObjective Z D Y lam πMed 0 := hmin (Set.mem_univ (0 : ι → ℝ))
+  rw [adaptiveLassoObjective_eq_top_of_zero_ne Z D Y hlam πMed πHat hmed hπ] at hle
+  have h0_ne_top : adaptiveLassoObjective Z D Y lam πMed 0 ≠ ⊤ := by
+    rw [adaptiveLassoObjective_def]
+    refine ENNReal.add_ne_top.mpr ⟨ENNReal.ofReal_ne_top, ?_⟩
+    simp
+  exact h0_ne_top (top_le_iff.mp hle)
+
+/-- On `{π | ∀ j, πMed j = 0 → π j = 0}`, `adaptiveLassoObjective` agrees with `ENNReal.ofReal`
+of the real-valued objective (for `0 ≤ lam`). -/
+theorem adaptiveLassoObjective_eq_ofReal_of_support [Fintype n] [Fintype ι] [DecidableEq ι]
+    (Z : Matrix n ι ℝ) (D Y : n → ℝ) {lam : ℝ} (hlam : 0 ≤ lam) (πMed π : ι → ℝ)
+    (hsupp : ∀ j : ι, πMed j = 0 → π j = 0) :
+    adaptiveLassoObjective Z D Y lam πMed π = ENNReal.ofReal ((1 / 2 : ℝ) * ∑ i : n,
+        (((projMatrix Z - vecProjMatrix (projMatrix Z *ᵥ D)) *ᵥ (Y - Z *ᵥ π)) i) ^ 2 +
+      lam * ∑ j : ι, (1 / |πMed j|) * |π j|) := by
+  have hterm : ∀ j : ι,
+      ENNReal.ofReal |π j| / ENNReal.ofReal |πMed j| = ENNReal.ofReal ((1 / |πMed j|) * |π j|) := by
+    intro j; by_cases hmed : πMed j = 0
+    · simp [hsupp j hmed]
+    · rw [← ENNReal.ofReal_div_of_pos (abs_pos.mpr hmed), one_div, inv_mul_eq_div]
+  have hsum : (∑ j : ι, ENNReal.ofReal |π j| / ENNReal.ofReal |πMed j|) =
+      ENNReal.ofReal (∑ j : ι, (1 / |πMed j|) * |π j|) := by
+    simp_rw [hterm]
+    exact (ENNReal.ofReal_sum_of_nonneg fun _ _ ↦
+      mul_nonneg (one_div_nonneg.mpr (abs_nonneg _)) (abs_nonneg _)).symm
+  rw [adaptiveLassoObjective_def, hsum, ← ENNReal.ofReal_mul hlam, ← ENNReal.ofReal_add
+    (mul_nonneg (by norm_num) (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _))
+    (mul_nonneg hlam (Finset.sum_nonneg fun _ _ ↦
+      mul_nonneg (one_div_nonneg.mpr (abs_nonneg _)) (abs_nonneg _)))]
 
 /-- Adaptive Lasso second-step estimator `β̂_adlasso = (𝐏_Z D)ᵀ (Y - Z π̂_adp) / ‖𝐏_Z D‖₂²`. -/
 noncomputable def adaptiveLassoBetaOfPi [Fintype n] [Fintype ι] [DecidableEq ι]
@@ -866,14 +912,73 @@ noncomputable def adaptiveLassoBetaOfPi [Fintype n] [Fintype ι] [DecidableEq ι
 theorem adaptiveLassoBetaOfPi_def [Fintype n] [Fintype ι] [DecidableEq ι]
     (Z : Matrix n ι ℝ) (D Y : n → ℝ) (πAdp : ι → ℝ) :
     adaptiveLassoBetaOfPi Z D Y πAdp =
-      ((projMatrix Z *ᵥ D) ⬝ᵥ (Y - Z *ᵥ πAdp)) / ((projMatrix Z *ᵥ D) ⬝ᵥ (projMatrix Z *ᵥ D)) := by
-  rfl
+      ((projMatrix Z *ᵥ D) ⬝ᵥ (Y - Z *ᵥ πAdp)) /
+        ((projMatrix Z *ᵥ D) ⬝ᵥ (projMatrix Z *ᵥ D)) := by rfl
 
 /-- Agreement between `adaptiveLassoBetaOfPi` and `sisviveBetaOfPi`. -/
 theorem adaptiveLassoBetaOfPi_eq_sisviveBetaOfPi [Fintype n] [Fintype ι] [DecidableEq ι]
     (Z : Matrix n ι ℝ) (D Y : n → ℝ) (πAdp : ι → ℝ) :
     adaptiveLassoBetaOfPi Z D Y πAdp = sisviveBetaOfPi Z D Y πAdp := by
   rw [adaptiveLassoBetaOfPi_def, sisviveBetaOfPi_def]
+
+/-- When all instruments are valid and noiseless (`Y = β • D + ε`, `Zᵀ *ᵥ ε = 0`) and `0 < lam`,
+`π = 0` is the unique global minimizer of `adaptiveLassoObjective` and
+`adaptiveLassoBetaOfPi Z D Y 0 = β`. -/
+theorem adaptiveLassoObjective_unique_min_of_allValid [Fintype n] [Fintype ι] [DecidableEq ι]
+    {Z : Matrix n ι ℝ} (hZ : IsUnit (gramMatrix Z).det) {D Y ε : n → ℝ}
+    (hD : projMatrix Z *ᵥ D ≠ 0) {β : ℝ} (hY : Y = β • D + ε) (hε : Zᵀ *ᵥ ε = 0)
+    {lam : ℝ} (hlam : 0 < lam) (πMed : ι → ℝ) :
+    (∀ πHat : ι → ℝ, IsMinOn (adaptiveLassoObjective Z D Y lam πMed) Set.univ πHat ↔ πHat = 0) ∧
+      adaptiveLassoBetaOfPi Z D Y 0 = β := by
+  have hproj_ε : projMatrix Z *ᵥ ε = 0 := by
+    rw [projMatrix_def, ← Matrix.mulVec_mulVec, hε, Matrix.mulVec_zero]
+  have hdot_ε : (projMatrix Z *ᵥ D) ⬝ᵥ ε = 0 := by
+    rw [dotProduct_projMatrix_eq hZ D ε, hproj_ε, dotProduct_zero]
+  have hdot_D : (projMatrix Z *ᵥ D) ⬝ᵥ D = (projMatrix Z *ᵥ D) ⬝ᵥ (projMatrix Z *ᵥ D) :=
+    dotProduct_projMatrix_eq hZ D D
+  have hpos_D : (projMatrix Z *ᵥ D) ⬝ᵥ (projMatrix Z *ᵥ D) ≠ 0 :=
+    (dotProduct_self_pos_of_ne_zero hD).ne'
+  have hvec_ε : vecProjMatrix (projMatrix Z *ᵥ D) *ᵥ ε = 0 := by
+    rw [vecProjMatrix_mulVec, hdot_ε, zero_div, zero_smul]
+  have hvec_D : vecProjMatrix (projMatrix Z *ᵥ D) *ᵥ D = projMatrix Z *ᵥ D := by
+    rw [vecProjMatrix_mulVec, hdot_D, div_self hpos_D, one_smul]
+  have hres0 : (projMatrix Z - vecProjMatrix (projMatrix Z *ᵥ D)) *ᵥ (Y - Z *ᵥ 0) = 0 := by
+    rw [Matrix.mulVec_zero, sub_zero, hY, Matrix.sub_mulVec, Matrix.mulVec_add, Matrix.mulVec_add,
+      Matrix.mulVec_smul, Matrix.mulVec_smul, hproj_ε, hvec_ε, add_zero, add_zero, hvec_D, sub_self]
+  have hobj0 : adaptiveLassoObjective Z D Y lam πMed 0 = 0 := by
+    rw [adaptiveLassoObjective_def, hres0]; simp
+  refine ⟨fun πHat ↦ ⟨fun hmin ↦ ?_, fun h0 ↦ ?_⟩, ?_⟩
+  · have hle : adaptiveLassoObjective Z D Y lam πMed πHat ≤
+        adaptiveLassoObjective Z D Y lam πMed 0 := hmin (Set.mem_univ 0)
+    rw [hobj0] at hle
+    have h0_val : adaptiveLassoObjective Z D Y lam πMed πHat = 0 := le_antisymm hle bot_le
+    by_contra hne
+    obtain ⟨j, hj⟩ : ∃ j : ι, πHat j ≠ 0 := not_forall.mp (fun h ↦ hne (funext h))
+    have hpos_term : 0 < ENNReal.ofReal |πHat j| / ENNReal.ofReal |πMed j| := by
+      by_cases hmed : πMed j = 0
+      · have htop : ENNReal.ofReal |πHat j| / ENNReal.ofReal |πMed j| = ⊤ :=
+          ENNReal.div_eq_top.mpr <|
+            Or.inl ⟨(ENNReal.ofReal_pos.mpr (abs_pos.mpr hj)).ne', by simp [hmed]⟩
+        rw [htop]
+        exact bot_lt_top
+      · rw [← ENNReal.ofReal_div_of_pos (abs_pos.mpr hmed)]
+        exact ENNReal.ofReal_pos.mpr (div_pos (abs_pos.mpr hj) (abs_pos.mpr hmed))
+    have hpos_sum : 0 < ∑ k : ι, ENNReal.ofReal |πHat k| / ENNReal.ofReal |πMed k| :=
+      lt_of_lt_of_le hpos_term (Finset.single_le_sum
+        (f := fun k ↦ ENNReal.ofReal |πHat k| / ENNReal.ofReal |πMed k|)
+        (fun _ _ ↦ bot_le) (Finset.mem_univ j))
+    have hpos_pen : 0 < ENNReal.ofReal lam *
+        ∑ k : ι, ENNReal.ofReal |πHat k| / ENNReal.ofReal |πMed k| :=
+      ENNReal.mul_pos (ENNReal.ofReal_pos.mpr hlam).ne' hpos_sum.ne'
+    exact (lt_of_lt_of_le hpos_pen (by rw [adaptiveLassoObjective_def]; exact le_add_self)).ne'
+      h0_val
+  · subst h0
+    intro π _
+    change adaptiveLassoObjective Z D Y lam πMed 0 ≤ adaptiveLassoObjective Z D Y lam πMed π
+    rw [hobj0]
+    exact bot_le
+  · rw [adaptiveLassoBetaOfPi_def, Matrix.mulVec_zero, sub_zero, hY, dotProduct_add,
+      dotProduct_smul, hdot_ε, add_zero, hdot_D, smul_eq_mul, mul_div_cancel_right₀ _ hpos_D]
 
 /-- TSHT voting matrix `H_{j,k} = 1{|Γ̂_j/γ̂_j - Γ̂_k/γ̂_k| ≤ crit · seDiff j k}`
 (Guo et al. 2018). -/
@@ -1271,201 +1376,6 @@ theorem searchAndSamplingInterval_eq_Ioo_inf'_sup' [Fintype ι] [Fintype M]
   rw [searchAndSamplingInterval, hinf, hsup]
 
 end UniformInference
-
-/-! ### 6. Two-Sample Summary Data Mendelian Randomization -/
-
-section TwoSampleSummaryMR
-
-/-- Two-sample summary data Mendelian randomization model: `Γ = β γ + π` with independent normal
-summary estimates `Γ̂_j ~ N(Γ_j, σ_j²)`, `γ̂_j ~ N(γ_j, ω_j²)`, and sample independence
-`Γ̂ ⟂ᵢ γ̂`. -/
-structure TwoSampleSummaryMRModel (Ω ι : Type*) [MeasurableSpace Ω] [Fintype ι] where
-  /-- Underlying probability measure. -/
-  μ : Measure Ω
-  /-- Outcome summary-statistic vector `Γ̂`. -/
-  ΓHat : Ω → ι → ℝ
-  /-- Exposure summary-statistic vector `γ̂`. -/
-  γHat : Ω → ι → ℝ
-  /-- True reduced-form outcome association vector `Γ`. -/
-  Γ : ι → ℝ
-  /-- True first-stage instrument-exposure association vector `γ`. -/
-  γ : ι → ℝ
-  /-- Structural causal effect `β`. -/
-  β : ℝ
-  /-- Horizontal pleiotropy / invalidity vector `π`. -/
-  π : ι → ℝ
-  /-- Variance vector `(σ_j²)` of `Γ̂`. -/
-  σSq : ι → ℝ≥0
-  /-- Variance vector `(ω_j²)` of `γ̂`. -/
-  ωSq : ι → ℝ≥0
-  /-- `μ` is a probability measure. -/
-  isProbabilityMeasure : IsProbabilityMeasure μ
-  /-- Reduced-form relation `Γ = β • γ + π`. -/
-  reducedForm_eq : IsReducedFormDecomposition γ Γ β π
-  /-- Marginal Gaussian laws `Γ̂_j ~ N(Γ_j, σ_j²)`. -/
-  hasLaw_ΓHat : ∀ j : ι, HasLaw (fun ω ↦ ΓHat ω j) (gaussianReal (Γ j) (σSq j)) μ
-  /-- Marginal Gaussian laws `γ̂_j ~ N(γ_j, ω_j²)`. -/
-  hasLaw_γHat : ∀ j : ι, HasLaw (fun ω ↦ γHat ω j) (gaussianReal (γ j) (ωSq j)) μ
-  /-- Mutual independence across instruments of `Γ̂_j`. -/
-  iIndepFun_ΓHat : iIndepFun (fun j ω ↦ ΓHat ω j) μ
-  /-- Mutual independence across instruments of `γ̂_j`. -/
-  iIndepFun_γHat : iIndepFun (fun j ω ↦ γHat ω j) μ
-  /-- Independence between the two samples' summary vectors `Γ̂` and `γ̂`. -/
-  indepFun_ΓHat_γHat : IndepFun ΓHat γHat μ
-
-attribute [instance] TwoSampleSummaryMRModel.isProbabilityMeasure
-
-/-- Zero Modal Pleiotropy Assumption (ZEMPA), identical to the plurality rule. -/
-def SatisfiesZempa {ι : Type*} [Fintype ι] (π γ : ι → ℝ) : Prop :=
-  SatisfiesPluralityRule π γ
-
-/-- Definition lemma for `SatisfiesZempa`. -/
-theorem satisfiesZempa_def {ι : Type*} [Fintype ι] (π γ : ι → ℝ) :
-    SatisfiesZempa π γ = SatisfiesPluralityRule π γ := by rfl
-
-/-- Characterization of `SatisfiesZempa`. -/
-@[simp]
-theorem satisfiesZempa_iff {ι : Type*} [Fintype ι] (π γ : ι → ℝ) :
-    SatisfiesZempa π γ ↔ SatisfiesPluralityRule π γ := by rfl
-
-/-- Balanced horizontal pleiotropy: random pleiotropy terms `π_j ~ N(0, τ²)` are mutually
-independent across `j` and jointly independent of `(Γ̂, γ̂)`. -/
-def IsBalancedPleiotropy {Ω ι : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
-    (πRV ΓHat γHat : Ω → ι → ℝ) (τSq : ℝ≥0) : Prop :=
-  (∀ j : ι, HasLaw (fun ω ↦ πRV ω j) (gaussianReal 0 τSq) μ) ∧
-    iIndepFun (fun j ω ↦ πRV ω j) μ ∧
-    IndepFun πRV (fun ω ↦ (ΓHat ω, γHat ω)) μ
-
-/-- Characterization of `IsBalancedPleiotropy`. -/
-theorem isBalancedPleiotropy_iff {Ω ι : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
-    (πRV ΓHat γHat : Ω → ι → ℝ) (τSq : ℝ≥0) :
-    IsBalancedPleiotropy μ πRV ΓHat γHat τSq ↔
-      (∀ j : ι, HasLaw (fun ω ↦ πRV ω j) (gaussianReal 0 τSq) μ) ∧
-        iIndepFun (fun j ω ↦ πRV ω j) μ ∧
-        IndepFun πRV (fun ω ↦ (ΓHat ω, γHat ω)) μ := by rfl
-
-/-- Unbiasedness of `Γ̂_j` for `Γ_j` in the two-sample summary MR model. -/
-theorem TwoSampleSummaryMRModel.integral_ΓHat_eq {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι]
-    (M : TwoSampleSummaryMRModel Ω ι) (j : ι) :
-    ∫ ω, M.ΓHat ω j ∂M.μ = M.Γ j :=
-  (M.hasLaw_ΓHat j).integral_eq.trans integral_id_gaussianReal
-
-/-- Unbiasedness of `γ̂_j` for `γ_j` in the two-sample summary MR model. -/
-theorem TwoSampleSummaryMRModel.integral_γHat_eq {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι]
-    (M : TwoSampleSummaryMRModel Ω ι) (j : ι) :
-    ∫ ω, M.γHat ω j ∂M.μ = M.γ j :=
-  (M.hasLaw_γHat j).integral_eq.trans integral_id_gaussianReal
-
-/-- Identification compatibility: for any relevant valid instrument `j`, `β` equals the ratio of
-expected summary statistics `𝔼[Γ̂_j] / 𝔼[γ̂_j]`. -/
-theorem TwoSampleSummaryMRModel.causalEffect_eq_div_integral {Ω ι : Type*} [MeasurableSpace Ω]
-    [Fintype ι] (M : TwoSampleSummaryMRModel Ω ι) {j : ι} (hγ : M.γ j ≠ 0)
-    (hval : IsValidInstrument M.π j) :
-    M.β = (∫ ω, M.ΓHat ω j ∂M.μ) / (∫ ω, M.γHat ω j ∂M.μ) := by
-  rw [M.integral_ΓHat_eq, M.integral_γHat_eq]
-  exact causalEffect_eq_of_isValidInstrument M.reducedForm_eq hγ hval
-
-/-- ZEMPA identification: under relevant instruments, any alternative decomposition `(β', π')`
-with the same `(γ, Γ)` satisfying ZEMPA agrees with `(M.β, M.π)`. -/
-theorem TwoSampleSummaryMRModel.unique_of_satisfiesZempa {Ω ι : Type*} [MeasurableSpace Ω]
-    [Fintype ι] (M : TwoSampleSummaryMRModel Ω ι) (hγ : ∀ j : ι, M.γ j ≠ 0)
-    (hzempa : SatisfiesZempa M.π M.γ) {β' : ℝ} {π' : ι → ℝ}
-    (hdec' : IsReducedFormDecomposition M.γ M.Γ β' π') (hzempa' : SatisfiesZempa π' M.γ) :
-    M.β = β' ∧ M.π = π' :=
-  unique_of_satisfiesPluralityRule hγ M.reducedForm_eq hdec' hzempa hzempa'
-
-section SummaryMRWitness
-
-private def witnessMRGamma : Fin 3 → ℝ := ![1, 2, 3]
-private def witnessMRPi : Fin 3 → ℝ := ![0, 0, 5]
-private def witnessMRGammaOut : Fin 3 → ℝ := ![2, 4, 11]
-
-private noncomputable def witnessMRMeasure1 : Measure (Fin 3 → ℝ) :=
-  Measure.pi fun j : Fin 3 ↦ gaussianReal (witnessMRGammaOut j) 1
-
-private noncomputable def witnessMRMeasure2 : Measure (Fin 3 → ℝ) :=
-  Measure.pi fun j : Fin 3 ↦ gaussianReal (witnessMRGamma j) 1
-
-private lemma witnessMRMeasure1_isProb : IsProbabilityMeasure witnessMRMeasure1 := by
-  dsimp [witnessMRMeasure1]
-  infer_instance
-
-private lemma witnessMRMeasure2_isProb : IsProbabilityMeasure witnessMRMeasure2 := by
-  dsimp [witnessMRMeasure2]
-  infer_instance
-
-/-- Non-degenerate three-instrument Gaussian product-space witness for `TwoSampleSummaryMRModel`,
-with unit variances `σ_j² = ω_j² = 1`, two valid instruments (`0, 1`), and one invalid instrument
-(`2`). -/
-noncomputable def twoSampleSummaryMRWitness :
-    TwoSampleSummaryMRModel ((Fin 3 → ℝ) × (Fin 3 → ℝ)) (Fin 3) :=
-  have : IsProbabilityMeasure witnessMRMeasure1 := witnessMRMeasure1_isProb
-  have : IsProbabilityMeasure witnessMRMeasure2 := witnessMRMeasure2_isProb
-  { μ := witnessMRMeasure1.prod witnessMRMeasure2
-    ΓHat := Prod.fst
-    γHat := Prod.snd
-    Γ := witnessMRGammaOut
-    γ := witnessMRGamma
-    β := 2
-    π := witnessMRPi
-    σSq := fun _ ↦ 1
-    ωSq := fun _ ↦ 1
-    isProbabilityMeasure := inferInstance
-    reducedForm_eq := by
-      rw [isReducedFormDecomposition_iff]
-      ext j
-      fin_cases j <;> simp [witnessMRGammaOut, witnessMRGamma, witnessMRPi] <;> norm_num
-    hasLaw_ΓHat := fun j ↦
-      (measurePreserving_eval (fun k : Fin 3 ↦ gaussianReal (witnessMRGammaOut k) 1) j).hasLaw.comp
-        measurePreserving_fst.hasLaw
-    hasLaw_γHat := fun j ↦
-      (measurePreserving_eval (fun k : Fin 3 ↦ gaussianReal (witnessMRGamma k) 1) j).hasLaw.comp
-        measurePreserving_snd.hasLaw
-    iIndepFun_ΓHat := by
-      refine (iIndepFun_iff_map_fun_eq_pi_map fun j ↦
-        ((measurable_pi_apply j).comp measurable_fst).aemeasurable).mpr ?_
-      have hfst : (witnessMRMeasure1.prod witnessMRMeasure2).map Prod.fst = witnessMRMeasure1 :=
-        measurePreserving_fst.map_eq
-      have hfun : (fun (ω : (Fin 3 → ℝ) × (Fin 3 → ℝ)) (i : Fin 3) ↦
-          ((fun f : Fin 3 → ℝ ↦ f i) ∘ Prod.fst) ω) = Prod.fst := rfl
-      rw [hfun, hfst]
-      dsimp only [witnessMRMeasure1]
-      congr 1
-      ext j : 1
-      rw [← Measure.map_map (measurable_pi_apply j) measurable_fst, measurePreserving_fst.map_eq,
-        (measurePreserving_eval (fun k : Fin 3 ↦ gaussianReal (witnessMRGammaOut k) 1) j).map_eq]
-    iIndepFun_γHat := by
-      refine (iIndepFun_iff_map_fun_eq_pi_map fun j ↦
-        ((measurable_pi_apply j).comp measurable_snd).aemeasurable).mpr ?_
-      have hsnd : (witnessMRMeasure1.prod witnessMRMeasure2).map Prod.snd = witnessMRMeasure2 :=
-        measurePreserving_snd.map_eq
-      have hfun : (fun (ω : (Fin 3 → ℝ) × (Fin 3 → ℝ)) (i : Fin 3) ↦
-          ((fun f : Fin 3 → ℝ ↦ f i) ∘ Prod.snd) ω) = Prod.snd := rfl
-      rw [hfun, hsnd]
-      dsimp only [witnessMRMeasure2]
-      congr 1
-      ext j : 1
-      rw [← Measure.map_map (measurable_pi_apply j) measurable_snd, measurePreserving_snd.map_eq,
-        (measurePreserving_eval (fun k : Fin 3 ↦ gaussianReal (witnessMRGamma k) 1) j).map_eq]
-    indepFun_ΓHat_γHat := indepFun_prod measurable_id measurable_id }
-
-/-- The concrete two-sample summary MR witness satisfies ZEMPA (`SatisfiesPluralityRule`). -/
-theorem twoSampleSummaryMRWitness_satisfiesZempa :
-    SatisfiesZempa twoSampleSummaryMRWitness.π twoSampleSummaryMRWitness.γ := by
-  classical
-  have hval : validInstruments twoSampleSummaryMRWitness.π = ({0, 1} : Finset (Fin 3)) := by
-    ext j
-    fin_cases j <;> simp [twoSampleSummaryMRWitness, witnessMRPi]
-  have hmaj : SatisfiesMajorityRule twoSampleSummaryMRWitness.π := by
-    rw [satisfiesMajorityRule_iff, hval]
-    decide
-  have hγ : ∀ j : Fin 3, twoSampleSummaryMRWitness.γ j ≠ 0 := fun j ↦ by
-    fin_cases j <;> simp [twoSampleSummaryMRWitness, witnessMRGamma]
-  exact (satisfiesZempa_iff _ _).mpr (satisfiesPluralityRule_of_satisfiesMajorityRule hγ hmaj)
-
-end SummaryMRWitness
-
-end TwoSampleSummaryMR
 
 end Papers.arxiv_2407_19558
 

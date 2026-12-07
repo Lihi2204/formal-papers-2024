@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Philippe Malbos, Tanguy Massacrier, Georg
    Struth, "Single-set cubical categories and their formalisation with a proof assistant
-   (extended version)", arXiv:2401.10553 (v1), https://arxiv.org/abs/2401.10553. Original paper
+   (extended version)", arXiv:2401.10553 (v3), https://arxiv.org/abs/2401.10553. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Data.Fin.Basic
 # Single-Set Categories, Catoids, and Bridge to Street One-Categories
 
 This module formalizes the foundation of single-set categories from Malbos, Massacrier, and Struth
-(`arXiv:2401.10553v1`, Sections 2.1 and 4.2):
+(`arXiv:2401.10553v3`, Sections 2.1 and 4.2):
 
 1. **Multioperations and Catoids**: `Multimagma`, `Multisemigroup`, `StOp`, `StMultimagma`, and
    `Catoid`, capturing multioperational composition `mcomp : S → S → Set S` and face maps
@@ -46,7 +46,7 @@ This module formalizes the foundation of single-set categories from Malbos, Mass
 ## Source correspondence
 
 Compiled source `formal_arXiv_ExtendedVersion_V1.tex`
-(`arXiv:2401.10553v1`):
+(`arXiv:2401.10553v3`):
 
 - Section 2.1: `\label{SSS:SingleSetOneCategories}`, fixed points $\Scal^\delta$.
 - Section 4.2: `multimagma`, `multisemigroup`, `st_op`, `st_multimagma`,

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Haim Bar, Vladimir Pozdnyakov, "High
-   Dimensional Space Oddity", arXiv:2409.13046 (v1), https://arxiv.org/abs/2409.13046. Original
+   Dimensional Space Oddity", arXiv:2409.13046 (v2), https://arxiv.org/abs/2409.13046. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,13 +31,13 @@ import Papers.arxiv_2409_13046.RatioNormality
 import TauCeti.Probability.Distributions.Gaussian.Cdf
 
 /-!
-# Random-Line Nearest-Vertex Geometry and Blocked-Light Phase Transition (`arXiv:2409.13046v1`)
+# Random-Line Nearest-Vertex Geometry and Blocked-Light Phase Transition (`arXiv:2409.13046v2`)
 
 This module formalizes the uniform-sphere bridge, Euclidean projection formulas, sign-vertex
 optimality, half-normal distributional representations, law of large numbers and delta-method
 asymptotic normality for the nearest-vertex angle and distance, the three-regime blocked-light
 phase transition, and the Section 4 worked examples in Bar and Pozdnyakov, *High Dimensional Space
-Oddity* (`arXiv:2409.13046v1`), under standard Lean axioms.
+Oddity* (`arXiv:2409.13046v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -79,7 +79,7 @@ Oddity* (`arXiv:2409.13046v1`), under standard Lean axioms.
 
 ## Formalization Notes
 
-* `SpaceOddity.tex` lines 298 and 312 (`arXiv:2409.13046v1`):
+* `SpaceOddity.tex` lines 298 and 312 (`arXiv:2409.13046v2`):
   `unadjusted_angle_denom_gt_one_counterexample` and
   `halfNormalSeqMeasure_sum_gt_mul_sum_sq_pos`; see `Papers/arxiv_2409_13046/README.md`.
 -/

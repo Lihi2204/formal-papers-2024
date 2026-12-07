@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Juntong Chen, Johannes Schmidt-Hieber,
    Claire Donnat, Olga Klopp, "Understanding the Effect of GCN Convolutions in Regression
-   Tasks", arXiv:2410.20068 (v1), https://arxiv.org/abs/2410.20068v1. Original paper copyright (c)
+   Tasks", arXiv:2410.20068 (v2), https://arxiv.org/abs/2410.20068v2. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ public import Papers.arxiv_2410_20068.Defs
 # Bias-Variance Risk Bounds for Deep Linear GCNs and Local Averaging
 
 This module formalizes Section 4 and Appendix A of Chen, Schmidt-Hieber, Donnat, and Klopp
-(`arXiv:2410.20068v1`), including second-moment identities for the fixed-design noise model,
+(`arXiv:2410.20068v2`), including second-moment identities for the fixed-design noise model,
 the exact bias-variance decomposition for linear graph estimators, the MSE risk upper bounds for
 deep linear GraphSAGE and GCN estimators (Theorem 1), open-space and closed existential
 counterexamples showing that the literal exponent sign in equation (7) violates the $P = T$ bound

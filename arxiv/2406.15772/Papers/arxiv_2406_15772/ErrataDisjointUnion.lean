@@ -16,7 +16,7 @@ public import Papers.arxiv_2406_15772.Basic
 # Disjoint-Union Distance Counterexample and Repaired Metric
 
 This module formalizes the disjoint-union metric analysis for Section 3 of Badra and Singh,
-*Center and radius of a subset of metric space* (`arXiv:2406.15772v1`), proved under standard Lean
+*Center and radius of a subset of metric space* (`arXiv:2406.15772v2`), proved under standard Lean
 axioms.
 
 On the countable disjoint union `⨆ n : ℕ, [0, 1]`, the formula
@@ -41,11 +41,11 @@ subset `A = ⨆ n ≥ 3, [1/n, 1 - 1/n]`, namely empty center, infinite radius, 
 
 ## Source correspondence
 
-- `arXiv:2406.15772v1`, Section 3, unnumbered example at lines 176–180.
+- `arXiv:2406.15772v2`, Section 3, unnumbered example at lines 176–180.
 
 ## Formalization Notes
 
-In `arXiv:2406.15772v1`, Section 3 (line 176), the factor `(2 - δ_i^j)` in the disjoint-union
+In `arXiv:2406.15772v2`, Section 3 (line 176), the factor `(2 - δ_i^j)` in the disjoint-union
 distance formula breaks the triangle inequality at `(0, 0)`, `(1, 0)`, and `(1, 1)`. Replacing
 `(2 - δ_i^j)` by `1` restores the metric space axioms while preserving empty center, infinite
 radius, and semi-radius `1/2`; see `README.md#formalization-notes`, item 1.

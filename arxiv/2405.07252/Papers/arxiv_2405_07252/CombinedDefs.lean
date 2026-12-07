@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shlomi Vituri, Meir Feder, "Universal Batch
-   Learning Under The Misspecification Setting", arXiv:2405.07252 (v1),
+   Learning Under The Misspecification Setting", arXiv:2405.07252 (v2),
    https://arxiv.org/abs/2405.07252. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 Core sequence splitting, block conditional KL divergences, combined min-max regret, Bayesian
 mixture predictor, conditional mutual information, and combined conditional capacity for
-Section V-A (`Combined Batch and Online Learning`, `main.tex:671-703`) of `arXiv:2405.07252v1`.
+Section V-A (`Combined Batch and Online Learning`, `main.tex:671-703`) of `arXiv:2405.07252v2`.
 
 ## Source correspondence
 
@@ -221,7 +221,7 @@ lemma combPrefixBindKernel_combModelCondKernel [Fintype Y] [Nonempty Y] (N L : �
       ENNReal.ofReal_toReal (PMF.apply_ne_top _ _), ENNReal.ofReal_toReal (PMF.apply_ne_top _ _),
       ENNReal.mul_div_cancel hu (PMF.apply_ne_top _ _)]
 
-/-- Block conditional KL divergence $D_{c,N,L}(P_\phi \Vert Q)$ (`arXiv:2405.07252v1`, eq. 38). -/
+/-- Block conditional KL divergence $D_{c,N,L}(P_\phi \Vert Q)$ (`arXiv:2405.07252v2`, eq. 38). -/
 @[expose] def combCondKLDiv (N L : ℕ) (P : PMF (Fin (N + L) → Y))
     (Q : (Fin N → Y) → PMF (Fin L → Y)) : ℝ≥0∞ :=
   @klDiv (Fin (N + L) → Y) ⊤ (@PMF.toMeasure (Fin (N + L) → Y) ⊤ P)
@@ -232,7 +232,7 @@ lemma combCondKLDiv_def (N L : ℕ) (P : PMF (Fin (N + L) → Y))
       @klDiv (Fin (N + L) → Y) ⊤ (@PMF.toMeasure (Fin (N + L) → Y) ⊤ P)
         (@PMF.toMeasure (Fin (N + L) → Y) ⊤ (combPrefixBindKernel N L P Q)) := rfl
 
-/-- Block conditional KL divergence $D_{c,N,L}(P_\phi \Vert P_\theta)$ (`arXiv:2405.07252v1`). -/
+/-- Block conditional KL divergence $D_{c,N,L}(P_\phi \Vert P_\theta)$ (`arXiv:2405.07252v2`). -/
 @[expose] def combCondKLDivModel [Fintype Y] [Nonempty Y] (N L : ℕ)
     (P_φ P_θ : PMF (Fin (N + L) → Y)) : ℝ≥0∞ :=
   combCondKLDiv N L P_φ (combModelCondKernel N L P_θ)
@@ -248,7 +248,7 @@ lemma combCondKLDivModel_def [Fintype Y] [Nonempty Y] (N L : ℕ)
   exact @klDiv_self (Fin (N + L) → Y) m (@PMF.toMeasure (Fin (N + L) → Y) m P) _
 
 /-- Block conditional KL divergence $D_{c,N,L}(P_\phi \Vert \Theta) = \inf_{P_\theta \in \Theta}
-D_{c,N,L}(P_\phi \Vert P_\theta)$ (`arXiv:2405.07252v1`, `main.tex:683`). -/
+D_{c,N,L}(P_\phi \Vert P_\theta)$ (`arXiv:2405.07252v2`, `main.tex:683`). -/
 @[expose] def combCondSetDiv [Fintype Y] [Nonempty Y] (N L : ℕ)
     (P_φ : PMF (Fin (N + L) → Y)) (Θ : Set (PMF (Fin (N + L) → Y))) : ℝ≥0∞ :=
   ⨅ P_θ ∈ Θ, combCondKLDivModel N L P_φ P_θ

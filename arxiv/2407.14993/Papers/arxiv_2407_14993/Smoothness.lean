@@ -48,15 +48,14 @@ summation laws for localized perturbations.
 
 * Notation 2.1 (`sec_model.tex`) — `strictFloor`, `strictFloorNat`.
 * Section 2 smoothness model (`sec_model.tex`) — `odeSmoothClass`, `holderClassVec`.
-* Notation A.2 (`\label{not:analytical}`,
-  `sec_app_kernel.tex`) — `basisVec`, `coordProj`, `deleteCoordProj`.
+* Notation A.2 (`sec_app_kernel.tex`) — `basisVec`, `coordProj`, `deleteCoordProj`.
 * Section A.1 (`sec_app_kernel.tex`) — `IsTimesDifferentiable`, `iteratedDirDeriv`,
   `UnitDirections`, `norm_iteratedFDeriv_le_iff_forall_unitDirections`.
-* Definition A.3 (`\label{def:Hoelder}`, `sec_app_kernel.tex`) — `holderSeminormClass`,
+* Definition A.3 (`sec_app_kernel.tex`) — `holderSeminormClass`,
   `holderClassScalar`, `holderClassVec`.
-* Lemma A.4 (`\label{app:diff:lem}`, `sec_app_kernel.tex`) —
+* Lemma A.4 (`sec_app_kernel.tex`) —
   `mem_holderSeminormClass_natCast_of_norm_iteratedFDeriv_le`.
-* Lemma A.5 (`\label{lem:general:smoothness}`, `sec_app_kernel.tex`) —
+* Lemma A.5 (`sec_app_kernel.tex`) —
   `scaledShift_mem_holderClassScalar`, `scaledShift_cond_one_iff_two`,
   `scaledShift_cond_one_iff_three`.
 

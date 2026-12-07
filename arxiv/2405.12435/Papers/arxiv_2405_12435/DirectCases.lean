@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Toufik Mansour, Mark Shattuck, "Avoidance
-   of vincular patterns by Catalan words", arXiv:2405.12435 (v1),
+   of vincular patterns by Catalan words", arXiv:2405.12435 (v2),
    https://arxiv.org/abs/2405.12435. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2405_12435.Basic
 # Direct Combinatorial Enumerations: `1-32`, `1-22`, `2-31`, `22-1`, and `32-1`
 
 Direct enumerations from Sections 2.1 and 3.1 of Toufik Mansour and Mark Shattuck,
-*"Avoidance of vincular patterns by Catalan words"* (`arXiv:2405.12435v1`), proved under
+*"Avoidance of vincular patterns by Catalan words"* (`arXiv:2405.12435v2`), proved under
 standard Lean axioms:
 - **`1-32`** (`avoidsVincular12_132_iff`, `c12_132_eq_fib`): `c_n(1-32) = F_{2n-1}` (`n ≥ 1`).
 - **Level-free** (`card_catalanWords_avoidsLevels_eq_motzkin`):

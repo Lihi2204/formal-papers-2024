@@ -20,7 +20,7 @@ import Mathlib.Tactic.Linarith
 Formalizes the `splitEdge` branch (`descend_ascend_splitEdge`) and completes the global one-step
 invariant and rollback specification (`descend_ascend_wf_spec`, `descendWeiner_wf`,
 `ascendWeiner_descendWeiner`) for Theorem `\label{t:compute_rand}` of Shay Golan and Arseny M.
-Shur, *Expected Density of Random Minimizers* (`arXiv:2410.16968v1`, `CC BY 4.0`), under standard
+Shur, *Expected Density of Random Minimizers* (`arXiv:2410.16968v2`, `CC BY 4.0`), under standard
 Lean axioms.
 
 ## Main declarations
@@ -33,7 +33,7 @@ Lean axioms.
 
 Corresponds to the edge-splitting and one-step invariant verification in the proof of Theorem
 `\label{t:compute_rand}` (Section 2, lines 199–235) of `arxiv.tex`
-(`arXiv:2410.16968v1`).
+(`arXiv:2410.16968v2`).
 
 ## Formalization Notes
 

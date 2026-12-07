@@ -21,16 +21,16 @@ public import Papers.arxiv_2405_04927.BackwardGauge
 /-!
 # Main Well-Posedness Theorem, Constant-Roots Corollary, and Explicit Low-Order Formulas
 
-Formalizes Section 1.1, the Example at the end of Section 2.1, Section 3.1 (`Theorem 3.2` /
-`\label{main_theo}` and `Corollary 3.3` / `\label{cor_roots}`), and Section 3.2 (`m = 3` model) of
-Garetto and Sabitbek (`arXiv:2405.04927v1`):
+Formalizes Section 1.1, Example 2.4 at the end of Section 2.1, Section 3.1 (Theorem 3.2 and
+Corollary 3.3), and Section 3.2 (`m = 3` model, eq. (13)) of Garetto and Sabitbek
+(`arXiv:2405.04927v1`):
 - explicit entry formulas for the Schur transformation `T` and inverse `T⁻¹` for orders `m = 2, 3,
-  4` (Section 2.1, Example lines 591–641);
-- **`main_theo`** (`Theorem 3.2`, lines 305–320 and 818–835): existence, uniqueness on `[0, T]`,
+  4` (Section 2.1, Example 2.4, lines 591–641);
+- **`main_theo`** (Theorem 3.2, lines 305–320 and 818–835): existence, uniqueness on `[0, T]`,
   and spatial `C^∞(ℝⁿ, ℂ)` smoothness of solutions to the `m`-th order hyperbolic Cauchy problem
   under `IsHigherOrderHyperbolicOp` and `MeetsHyperbolicLevi`;
 - vanishing and last-subdiagonal formulas for `E = T⁻¹ D_t T` when the first `m - 2` characteristic
-  roots have zero time derivative, yielding the repaired **`cor_roots`** (`Corollary 3.3`, lines
+  roots have zero time derivative, yielding the repaired **`cor_roots`** (Corollary 3.3, lines
   323–331 and 863–873, with `(D_t λ_{m-2}) ⟨ξ⟩⁻¹` in place of the printed `(D_t λ_{m-2}) ⟨ξ⟩`);
 - explicit Section 3.2 entry formulas for `D`, `E`, and the exact Levi conditions for `m = 3`
   (lines 876–994).
@@ -38,16 +38,16 @@ Garetto and Sabitbek (`arXiv:2405.04927v1`):
 ## Source correspondence
 
 - `higher-order-pseudos-final.tex` (`arXiv:2405.04927v1`):
-  - Section 2.1 Example (lines 591–641): `schurMatrixSym_two_entries`, `schurInvSym_two_entries`,
-    `schurMatrixSym_three_entries`, `schurInvSym_three_entries`, `schurMatrixSym_four_entries`,
-    `schurInvSym_four_entries`.
-  - Section 1.1 & Section 3.1, Theorem 3.2 (`\label{main_theo}`, lines 305–320, 658, 798, 818–835):
+  - Section 2.1, Example 2.4 (lines 591–641): `schurMatrixSym_two_entries`,
+    `schurInvSym_two_entries`, `schurMatrixSym_three_entries`, `schurInvSym_three_entries`,
+    `schurMatrixSym_four_entries`, `schurInvSym_four_entries`.
+  - Section 1.1 & Section 3.1, Theorem 3.2 (lines 305–320, 658, 798, 818–835):
     `main_theo`, `main_theo_schwartz`, `main_theo_compactSupport`.
-  - Section 1.1 & Section 3.1, Corollary 3.3 (`\label{cor_roots}`, lines 323–331, 658, 849–873):
+  - Section 1.1 & Section 3.1, Corollary 3.3 (lines 323–331, 658, 849–873):
     `eMatrixSym_eq_zero_of_dlam_zero`, `eMatrixSym_subdiag_last`,
     `meetsHyperbolicLevi_of_cor_roots`, `cor_roots`, `cor_roots_schwartz`,
     `cor_roots_compactSupport`.
-  - Section 3.2 (`\label{eq-3HE}`, lines 876–994): `dLastRowSym_three_entries`,
+  - Section 3.2, eq. (13) (lines 876–994): `dLastRowSym_three_entries`,
     `eMatrixSym_three_entries`, `meetsHyperbolicLevi_three_iff`.
 -/
 
@@ -182,13 +182,49 @@ theorem schurInvSym_four_entries (lam : ℕ → ℝ → Symbol n ℂ ℂ 1) (t :
 
 end LowOrderSchurExamples
 
-/-! ### Main Theorem (`Theorem 3.2` / `\label{main_theo}`) -/
+/-! ### Main Theorem (Theorem 3.2) -/
 
 section MainWellPosedness
 
 variable {n m : ℕ}
 
-/-- **Main Theorem (`Theorem 3.2` / `\label{main_theo}`, Section 1.1 & Section 3.1)**:
+/-- Well-posedness conclusion (`H^∞` existence, uniqueness on `[0, T]`, and a.e. spatial
+`C^∞(ℝⁿ, ℂ)` representation) for the `m`-th order hyperbolic Cauchy problem. -/
+abbrev IsHigherOrderSmoothWellPosed (T : ℝ)
+    (A : ∀ j : Fin m, ℝ → Symbol n ℂ ℂ ((m - j.1 : ℕ) : ℝ))
+    (g : Fin m → 𝓢'(CoordinateSpace n, ℂ)) (hg : ∀ k, MemSmoothSobolev (g k))
+    (f : ℝ → 𝓢'(CoordinateSpace n, ℂ)) (hf : ∀ t, MemSmoothSobolev (f t)) : Prop :=
+  (∃ u : ℝ → 𝓢'(CoordinateSpace n, ℂ), IsHigherOrderSmoothSol T A g hg f hf u) ∧
+  (∀ u₁ u₂ : ℝ → 𝓢'(CoordinateSpace n, ℂ),
+    IsHigherOrderSmoothSol T A g hg f hf u₁ →
+    IsHigherOrderSmoothSol T A g hg f hf u₂ →
+    ∀ t ∈ Icc 0 T, u₁ t = u₂ t) ∧
+  ∀ (u : ℝ → 𝓢'(CoordinateSpace n, ℂ)) (hu : ∀ t, MemSmoothSobolev (u t)),
+    IsHigherOrderSmoothSol T A g hg f hf u →
+    ∀ t ∈ Icc 0 T,
+      ∃ u_smooth : CoordinateSpace n → ℂ,
+        ContDiff ℝ ∞ u_smooth ∧ ((hu t).toBessel 0).toLp =ᵐ[volume] u_smooth
+
+/-- Well-posedness conclusion specialized to Schwartz initial data `g` and forcing `f`. -/
+abbrev IsHigherOrderSchwartzWellPosed (T : ℝ)
+    (A : ∀ j : Fin m, ℝ → Symbol n ℂ ℂ ((m - j.1 : ℕ) : ℝ))
+    (g : Fin m → 𝓢(CoordinateSpace n, ℂ)) (f : ℝ → 𝓢(CoordinateSpace n, ℂ)) : Prop :=
+  IsHigherOrderSmoothWellPosed T A
+    (fun k ↦ (g k : 𝓢'(CoordinateSpace n, ℂ))) (fun k ↦ schwartzMap_memSmoothSobolev (g k))
+    (fun t ↦ (f t : 𝓢'(CoordinateSpace n, ℂ))) (fun t ↦ schwartzMap_memSmoothSobolev (f t))
+
+/-- Well-posedness conclusion specialized to compactly supported smooth data `g` and `f`. -/
+abbrev IsHigherOrderCompactSupportWellPosed (T : ℝ)
+    (A : ∀ j : Fin m, ℝ → Symbol n ℂ ℂ ((m - j.1 : ℕ) : ℝ))
+    (g : Fin m → CoordinateSpace n → ℂ) (hg_smooth : ∀ k, ContDiff ℝ ∞ (g k))
+    (hg_supp : ∀ k, HasCompactSupport (g k))
+    (f : ℝ → CoordinateSpace n → ℂ) (hf_smooth : ∀ t, ContDiff ℝ ∞ (f t))
+    (hf_supp : ∀ t, HasCompactSupport (f t)) : Prop :=
+  IsHigherOrderSchwartzWellPosed T A
+    (fun k ↦ (hg_supp k).toSchwartzMap (hg_smooth k))
+    (fun t ↦ (hf_supp t).toSchwartzMap (hf_smooth t))
+
+/-- **Main Theorem (Theorem 3.2, Section 1.1 & Section 3.1)**:
 Let `n ≥ 1`, `m ≥ 2`, and `0 < T`. Suppose the `m`-th order weakly hyperbolic pseudodifferential
 operator `D_t^m u - ∑_{j=0}^{m-1} A_{m-j}(t, x, D_x) D_t^j u` satisfies
 `IsHigherOrderHyperbolicOp T A Aprin Bdiff lam dlam` and the Levi conditions
@@ -297,7 +333,7 @@ private theorem toBessel_schwartzMap_memSmoothSobolev (r : ℝ)
   apply BesselPotentialSpace.ext
   rw [MemSmoothSobolev.toDistr_toBessel, SchwartzMap.toDistr_toBesselPotentialSpaceCLM]
 
-/-- **Main Theorem (`Theorem 3.2` / `\label{main_theo}`) for Schwartz data**:
+/-- **Main Theorem (Theorem 3.2) for Schwartz data**:
 Direct specialization of `main_theo` to Schwartz initial data `g : Fin m → 𝓢(ℝⁿ, ℂ)` and
 continuous-in-time Schwartz right-hand side `f : ℝ → 𝓢(ℝⁿ, ℂ)` (`ContinuousOn f (Icc 0 T)`). -/
 theorem main_theo_schwartz {T : ℝ}
@@ -309,20 +345,7 @@ theorem main_theo_schwartz {T : ℝ}
     (g : Fin m → 𝓢(CoordinateSpace n, ℂ))
     (f : ℝ → 𝓢(CoordinateSpace n, ℂ))
     (hf_cont : ContinuousOn f (Icc 0 T)) :
-    let gD : Fin m → 𝓢'(CoordinateSpace n, ℂ) := fun k ↦ (g k : 𝓢'(CoordinateSpace n, ℂ))
-    let hg : ∀ k, MemSmoothSobolev (gD k) := fun k ↦ schwartzMap_memSmoothSobolev (g k)
-    let fD : ℝ → 𝓢'(CoordinateSpace n, ℂ) := fun t ↦ (f t : 𝓢'(CoordinateSpace n, ℂ))
-    let hf : ∀ t, MemSmoothSobolev (fD t) := fun t ↦ schwartzMap_memSmoothSobolev (f t)
-    (∃ u : ℝ → 𝓢'(CoordinateSpace n, ℂ), IsHigherOrderSmoothSol T A gD hg fD hf u) ∧
-    (∀ u₁ u₂ : ℝ → 𝓢'(CoordinateSpace n, ℂ),
-      IsHigherOrderSmoothSol T A gD hg fD hf u₁ →
-      IsHigherOrderSmoothSol T A gD hg fD hf u₂ →
-      ∀ t ∈ Icc 0 T, u₁ t = u₂ t) ∧
-    ∀ (u : ℝ → 𝓢'(CoordinateSpace n, ℂ)) (hu : ∀ t, MemSmoothSobolev (u t)),
-      IsHigherOrderSmoothSol T A gD hg fD hf u →
-      ∀ t ∈ Icc 0 T,
-        ∃ u_smooth : CoordinateSpace n → ℂ,
-          ContDiff ℝ ∞ u_smooth ∧ ((hu t).toBessel 0).toLp =ᵐ[volume] u_smooth := by
+    IsHigherOrderSchwartzWellPosed T A g f := by
   refine main_theo hHyp hLevi (fun k ↦ (g k : 𝓢'(CoordinateSpace n, ℂ)))
     (fun k ↦ schwartzMap_memSmoothSobolev (g k))
     (fun t ↦ (f t : 𝓢'(CoordinateSpace n, ℂ)))
@@ -333,7 +356,7 @@ theorem main_theo_schwartz {T : ℝ}
   rw [hfun]
   exact (SchwartzMap.toBesselPotentialSpaceCLM r 2).continuous.comp_continuousOn hf_cont
 
-/-- **Main Theorem (`Theorem 3.2` / `\label{main_theo}`) for compactly supported smooth data**
+/-- **Main Theorem (Theorem 3.2) for compactly supported smooth data**
 (`higher-order-pseudos-final.tex`, line 658: *"the Cauchy problem is `C^∞` well-posed when we choose
 right-hand side and initial data that are smooth with respect to `x` and compactly supported"*):
 Direct specialization of `main_theo` to classical `C_c^∞(ℝⁿ, ℂ)` initial data `g` and forcing `f`
@@ -351,22 +374,7 @@ theorem main_theo_compactSupport {T : ℝ}
     (hf_smooth : ∀ t, ContDiff ℝ ∞ (f t))
     (hf_supp : ∀ t, HasCompactSupport (f t))
     (hf_cont : ContinuousOn (fun t ↦ (hf_supp t).toSchwartzMap (hf_smooth t)) (Icc 0 T)) :
-    let gS : Fin m → 𝓢(CoordinateSpace n, ℂ) := fun k ↦ (hg_supp k).toSchwartzMap (hg_smooth k)
-    let fS : ℝ → 𝓢(CoordinateSpace n, ℂ) := fun t ↦ (hf_supp t).toSchwartzMap (hf_smooth t)
-    let gD : Fin m → 𝓢'(CoordinateSpace n, ℂ) := fun k ↦ (gS k : 𝓢'(CoordinateSpace n, ℂ))
-    let hg : ∀ k, MemSmoothSobolev (gD k) := fun k ↦ schwartzMap_memSmoothSobolev (gS k)
-    let fD : ℝ → 𝓢'(CoordinateSpace n, ℂ) := fun t ↦ (fS t : 𝓢'(CoordinateSpace n, ℂ))
-    let hf : ∀ t, MemSmoothSobolev (fD t) := fun t ↦ schwartzMap_memSmoothSobolev (fS t)
-    (∃ u : ℝ → 𝓢'(CoordinateSpace n, ℂ), IsHigherOrderSmoothSol T A gD hg fD hf u) ∧
-    (∀ u₁ u₂ : ℝ → 𝓢'(CoordinateSpace n, ℂ),
-      IsHigherOrderSmoothSol T A gD hg fD hf u₁ →
-      IsHigherOrderSmoothSol T A gD hg fD hf u₂ →
-      ∀ t ∈ Icc 0 T, u₁ t = u₂ t) ∧
-    ∀ (u : ℝ → 𝓢'(CoordinateSpace n, ℂ)) (hu : ∀ t, MemSmoothSobolev (u t)),
-      IsHigherOrderSmoothSol T A gD hg fD hf u →
-      ∀ t ∈ Icc 0 T,
-        ∃ u_smooth : CoordinateSpace n → ℂ,
-          ContDiff ℝ ∞ u_smooth ∧ ((hu t).toBessel 0).toLp =ᵐ[volume] u_smooth :=
+    IsHigherOrderCompactSupportWellPosed T A g hg_smooth hg_supp f hf_smooth hf_supp :=
   main_theo_schwartz hHyp hLevi
     (fun k ↦ (hg_supp k).toSchwartzMap (hg_smooth k))
     (fun t ↦ (hf_supp t).toSchwartzMap (hf_smooth t))
@@ -374,7 +382,7 @@ theorem main_theo_compactSupport {T : ℝ}
 
 end MainWellPosedness
 
-/-! ### Constant-roots Corollary (`Corollary 3.3` / `\label{cor_roots}`, repaired) -/
+/-! ### Constant-roots Corollary (Corollary 3.3, repaired) -/
 
 section ConstantRootsCorollary
 
@@ -472,7 +480,7 @@ theorem eMatrixSym_subdiag_last {lam dlam : ℕ → ℝ → Symbol n ℂ ℂ 1}
   simp [hd r hr']
 
 /-- Sufficient condition for `MeetsHyperbolicLevi` when `λ_0, ..., λ_{m - 3}` have zero time
-derivative on `[0, T]` (repaired `Corollary 3.3` / `\label{cor_roots}`, lines 863–873). -/
+derivative on `[0, T]` (repaired Corollary 3.3, lines 863–873). -/
 theorem meetsHyperbolicLevi_of_cor_roots {T : ℝ}
     {Bdiff : Fin m → ℝ → Symbol n ℂ ℂ 0}
     {lam dlam : ℕ → ℝ → Symbol n ℂ ℂ 1}
@@ -509,7 +517,7 @@ theorem meetsHyperbolicLevi_of_cor_roots {T : ℝ}
         hlSub_eq t ht]
       apply symbol_scalar_ext; intro x ξ; simp
 
-/-- **Corollary (`Corollary 3.3` / `\label{cor_roots}`, repaired, lines 323–331 & 863–873)**:
+/-- **Corollary (Corollary 3.3, repaired, lines 323–331 & 863–873)**:
 Under `IsHigherOrderHyperbolicOp T A Aprin Bdiff lam dlam`, if the first `m - 2` characteristic
 roots are time-independent (`dlam r t = 0` for `r < m - 2`), `d_{m, k} ∈ C([0, T], S^{k - (m-1)})`
 for `0 ≤ k < m - 2`, and `d_{m, m-2} - (D_t λ_{m-2}) ⟨ξ⟩⁻¹ ∈ C([0, T], S^{-1})` (in 0-based
@@ -545,7 +553,7 @@ theorem cor_roots {T : ℝ}
           ContDiff ℝ ∞ u_smooth ∧ ((hu t).toBessel 0).toLp =ᵐ[volume] u_smooth :=
   main_theo hHyp (meetsHyperbolicLevi_of_cor_roots hdlam_const hd_low hd_sub) g hg f hf hf_cont
 
-/-- **Corollary (`Corollary 3.3` / `\label{cor_roots}`, repaired) for Schwartz data**:
+/-- **Corollary (Corollary 3.3, repaired) for Schwartz data**:
 Direct specialization of `cor_roots` to Schwartz initial data `g : Fin m → 𝓢(ℝⁿ, ℂ)` and
 continuous-in-time Schwartz right-hand side `f : ℝ → 𝓢(ℝⁿ, ℂ)`. -/
 theorem cor_roots_schwartz {T : ℝ}
@@ -566,24 +574,11 @@ theorem cor_roots_schwartz {T : ℝ}
     (g : Fin m → 𝓢(CoordinateSpace n, ℂ))
     (f : ℝ → 𝓢(CoordinateSpace n, ℂ))
     (hf_cont : ContinuousOn f (Icc 0 T)) :
-    let gD : Fin m → 𝓢'(CoordinateSpace n, ℂ) := fun k ↦ (g k : 𝓢'(CoordinateSpace n, ℂ))
-    let hg : ∀ k, MemSmoothSobolev (gD k) := fun k ↦ schwartzMap_memSmoothSobolev (g k)
-    let fD : ℝ → 𝓢'(CoordinateSpace n, ℂ) := fun t ↦ (f t : 𝓢'(CoordinateSpace n, ℂ))
-    let hf : ∀ t, MemSmoothSobolev (fD t) := fun t ↦ schwartzMap_memSmoothSobolev (f t)
-    (∃ u : ℝ → 𝓢'(CoordinateSpace n, ℂ), IsHigherOrderSmoothSol T A gD hg fD hf u) ∧
-    (∀ u₁ u₂ : ℝ → 𝓢'(CoordinateSpace n, ℂ),
-      IsHigherOrderSmoothSol T A gD hg fD hf u₁ →
-      IsHigherOrderSmoothSol T A gD hg fD hf u₂ →
-      ∀ t ∈ Icc 0 T, u₁ t = u₂ t) ∧
-    ∀ (u : ℝ → 𝓢'(CoordinateSpace n, ℂ)) (hu : ∀ t, MemSmoothSobolev (u t)),
-      IsHigherOrderSmoothSol T A gD hg fD hf u →
-      ∀ t ∈ Icc 0 T,
-        ∃ u_smooth : CoordinateSpace n → ℂ,
-          ContDiff ℝ ∞ u_smooth ∧ ((hu t).toBessel 0).toLp =ᵐ[volume] u_smooth :=
+    IsHigherOrderSchwartzWellPosed T A g f :=
   main_theo_schwartz hHyp (meetsHyperbolicLevi_of_cor_roots hdlam_const hd_low hd_sub) g f hf_cont
 
-/-- **Corollary (`Corollary 3.3` / `\label{cor_roots}`, repaired) for compactly supported smooth
-data** (`higher-order-pseudos-final.tex`, line 658):
+/-- **Corollary (Corollary 3.3, repaired) for compactly supported smooth data**
+(`higher-order-pseudos-final.tex`, line 658):
 Direct specialization of `cor_roots` to classical `C_c^∞(ℝⁿ, ℂ)` initial data `g` and forcing `f`
 (`ContDiff ℝ ∞` and `HasCompactSupport`). -/
 theorem cor_roots_compactSupport {T : ℝ}
@@ -608,22 +603,7 @@ theorem cor_roots_compactSupport {T : ℝ}
     (hf_smooth : ∀ t, ContDiff ℝ ∞ (f t))
     (hf_supp : ∀ t, HasCompactSupport (f t))
     (hf_cont : ContinuousOn (fun t ↦ (hf_supp t).toSchwartzMap (hf_smooth t)) (Icc 0 T)) :
-    let gS : Fin m → 𝓢(CoordinateSpace n, ℂ) := fun k ↦ (hg_supp k).toSchwartzMap (hg_smooth k)
-    let fS : ℝ → 𝓢(CoordinateSpace n, ℂ) := fun t ↦ (hf_supp t).toSchwartzMap (hf_smooth t)
-    let gD : Fin m → 𝓢'(CoordinateSpace n, ℂ) := fun k ↦ (gS k : 𝓢'(CoordinateSpace n, ℂ))
-    let hg : ∀ k, MemSmoothSobolev (gD k) := fun k ↦ schwartzMap_memSmoothSobolev (gS k)
-    let fD : ℝ → 𝓢'(CoordinateSpace n, ℂ) := fun t ↦ (fS t : 𝓢'(CoordinateSpace n, ℂ))
-    let hf : ∀ t, MemSmoothSobolev (fD t) := fun t ↦ schwartzMap_memSmoothSobolev (fS t)
-    (∃ u : ℝ → 𝓢'(CoordinateSpace n, ℂ), IsHigherOrderSmoothSol T A gD hg fD hf u) ∧
-    (∀ u₁ u₂ : ℝ → 𝓢'(CoordinateSpace n, ℂ),
-      IsHigherOrderSmoothSol T A gD hg fD hf u₁ →
-      IsHigherOrderSmoothSol T A gD hg fD hf u₂ →
-      ∀ t ∈ Icc 0 T, u₁ t = u₂ t) ∧
-    ∀ (u : ℝ → 𝓢'(CoordinateSpace n, ℂ)) (hu : ∀ t, MemSmoothSobolev (u t)),
-      IsHigherOrderSmoothSol T A gD hg fD hf u →
-      ∀ t ∈ Icc 0 T,
-        ∃ u_smooth : CoordinateSpace n → ℂ,
-          ContDiff ℝ ∞ u_smooth ∧ ((hu t).toBessel 0).toLp =ᵐ[volume] u_smooth :=
+    IsHigherOrderCompactSupportWellPosed T A g hg_smooth hg_supp f hf_smooth hf_supp :=
   main_theo_compactSupport hHyp (meetsHyperbolicLevi_of_cor_roots hdlam_const hd_low hd_sub)
     g hg_smooth hg_supp f hf_smooth hf_supp hf_cont
 

@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julia Liebert, Federico Castillo,
    Jean-Philippe Labbé, Tomasz Maciazek, Christian Schilling, "Solving one-body ensemble
-   N-representability problems with spin", arXiv:2412.01805 (v1),
-   https://arxiv.org/abs/2412.01805v1, DOI: https://doi.org/10.22331/q-2025-12-02-1921. Original
+   N-representability problems with spin", arXiv:2412.01805 (v2),
+   https://arxiv.org/abs/2412.01805v2, DOI: https://doi.org/10.22331/q-2025-12-02-1921. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,8 +31,8 @@ import Mathlib.Tactic.Ring
 
 Shared singlet polytope helpers (`patchVec`, prefix-sum identities, lineup vertex bounds, abelian
 cone reduction, two-ray dual decomposition `ray_decomp_two_le`, window score differences, and
-`validLineup_singlet_head`) and the `r = 2` singlet spectral polytope (`Eqs. (32)–(34)`) from
-Section 4.4 of Liebert–Castillo–Labbé–Maciazek–Schilling (`arXiv:2412.01805v1`), under standard
+`validLineup_singlet_head`) and the `r = 2` singlet spectral polytope (`Eqs. (46)–(48)`) from
+Section 4.4 of Liebert–Castillo–Labbé–Maciazek–Schilling (`arXiv:2412.01805v2`), under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
@@ -47,8 +47,8 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source correspondence
 
-* `w-spin-v5quantum.tex` (`arXiv:2412.01805v1`), Section 4.4
-  (`\label{sec:singlet}`, Eqs. (32)–(34)).
+* `w-spin-v5quantum.tex` (`arXiv:2412.01805v2`), Section 4.4
+  (Singlet constraints, `w-spin-v5quantum.tex:557`, Eqs. (46)–(48)).
 
 ## Formalization Notes
 
@@ -68,9 +68,13 @@ section PolytopeHelpers
 /-- Real prefix-sum form of `∑ k ∈ Finset.Iic j.castSucc, x k`. -/
 theorem prefixSum_castSucc_eq_sum_Iic {d' : ℕ} (j : Fin d') (x : Fin (d' + 1) → ℝ) :
     ∑ k ∈ Finset.Iic j.castSucc, x k = TauCeti.prefixSum (j.1 + 1) x := by
-  rw [TauCeti.prefixSum_def]
-  exact Finset.sum_congr (by ext k; simp only [Finset.mem_Iic, Finset.mem_filter,
-    Finset.mem_univ, true_and, Fin.le_def, Fin.val_castSucc]; omega) fun _ _ ↦ rfl
+  have hset : Finset.Iic j.castSucc =
+      Finset.univ.filter fun k : Fin (d' + 1) ↦ k.1 < j.1 + 1 := by
+    ext k
+    simp only [Finset.mem_Iic, Finset.mem_filter, Finset.mem_univ, true_and, Fin.le_def,
+      Fin.val_castSucc]
+    omega
+  rw [TauCeti.prefixSum_def, hset]
 
 /-- Step recurrence for `TauCeti.prefixSum` on `Fin d → ℝ` without requiring `m < d`. -/
 theorem prefixSum_succ_eq {d : ℕ} (x : Fin d → ℝ) (m : ℕ) :
@@ -95,9 +99,13 @@ theorem decSort_bounds_of_majorizedBy {d : ℕ} {lam v : Fin d → ℝ}
     0 ≤ TauCeti.decSort lam i ∧ TauCeti.decSort lam i ≤ 2 := by
   obtain ⟨σ, hσ⟩ := TauCeti.exists_perm_decSort lam
   have hmaj' : TauCeti.MajorizedBy (TauCeti.decSort lam) v := by
-    rw [hσ]; exact hmaj.comp_perm_left σ
-  exact ⟨hmaj'.weaklySupermajorizedBy.le_of_forall_le hv0 i,
-    hmaj'.weaklySubmajorizedBy.le_of_forall_le hv2 i⟩
+    rw [hσ]
+    exact hmaj.comp_perm_left σ
+  have hlo : 0 ≤ TauCeti.decSort lam i :=
+    hmaj'.weaklySupermajorizedBy.le_of_forall_le hv0 i
+  have hhi : TauCeti.decSort lam i ≤ 2 :=
+    hmaj'.weaklySubmajorizedBy.le_of_forall_le hv2 i
+  exact ⟨hlo, hhi⟩
 
 /-- Real patch vector: `2` below `m`, `a` on `[m, m + k)`, and `0` above. -/
 def patchVec (d m k : ℕ) (a : Fin k → ℝ) (i : Fin d) : ℝ :=
@@ -257,7 +265,13 @@ theorem abel_sum_le_of_cone {d' : ℕ} {η x v : Fin (d' + 1) → ℝ}
     (hpref : ∑ j : Fin d', (η j.castSucc - η j.succ) * ∑ k ∈ Finset.Iic j.castSucc, x k ≤
       ∑ j : Fin d', (η j.castSucc - η j.succ) * ∑ k ∈ Finset.Iic j.castSucc, v k) :
     ∑ i, η i * x i ≤ ∑ i, η i * v i := by
-  rw [Convex.sum_mul_eq_abel_summation η x, Convex.sum_mul_eq_abel_summation η v, hsum]
+  have hx := Convex.sum_mul_eq_abel_summation η x
+  have hv := Convex.sum_mul_eq_abel_summation η v
+  have htail :
+      η (Fin.last d') * ∑ k : Fin (d' + 1), x k =
+        η (Fin.last d') * ∑ k : Fin (d' + 1), v k := by
+    rw [hsum]
+  rw [hx, hv, htail]
   exact add_le_add hpref le_rfl
 
 /-- Two-ray dual decomposition lemma on `Fin d'` with `bad`-index cancellation. -/

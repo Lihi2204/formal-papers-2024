@@ -11,7 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2401_00367.Defs
-public import Papers.arxiv_2401_00367.SquareTheory
+import Papers.arxiv_2401_00367.SquareTheory
 
 import Mathlib.Algebra.BigOperators.Pi
 
@@ -76,18 +76,18 @@ Formalization of the non-square matrix stability results from Steven W. Su's pre
 ## Source correspondence
 
 * `VO2.tex`:
-  - Lemma 2 (`\label{pailiezuhe_Lemma}`, lines 280–318): `cardBettingPayoff` through
+  - Lemma 2 (`VO2.tex:280–318`): `cardBettingPayoff` through
     `sum_prod_smul_squaredMatrix_apply`.
-  - Note 1 and Lemma 3 (`\label{simul_lemma22a}`, lines 273–275 and 323–404):
+  - Note 1 and Lemma 3 (`VO2.tex:273–275` and `VO2.tex:323–404`):
     `isVolterraLyapunovStable_sum_smul` through
     `IsSimultaneousPosDiagBalancedDominant.isNonSquareDStable`.
-  - Theorem 2 (`\label{mainreslt}`, lines 446–457): generalized (without off-diagonal sign
+  - Theorem 2 (`VO2.tex:446–457`): generalized (without off-diagonal sign
     hypotheses) in `theorem2_normal_isPosStable` through `theorem2_normal_isDStable_exists`.
-  - Note after Conjecture 1 (lines 470–472): `singleRedundantChannel_isNonSquareDStable` through
+  - Note after Conjecture 1 (`VO2.tex:470–472`): `singleRedundantChannel_isNonSquareDStable` through
     `conjecture1_of_all_p_eq_one`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix BigOperators
 
@@ -99,7 +99,7 @@ section CardBetting
 
 /-- Product payoff for a choice `ζ : ∀ i : Fin m, Fin (p i)` of one card per group with
 per-group card ratios `κ i : Fin (p i) → ℝ`. -/
-def cardBettingPayoff {m : ℕ} (p : Fin m → ℕ) (κ : ∀ i : Fin m, Fin (p i) → ℝ)
+@[expose] def cardBettingPayoff {m : ℕ} (p : Fin m → ℕ) (κ : ∀ i : Fin m, Fin (p i) → ℝ)
     (ζ : ∀ i : Fin m, Fin (p i)) : ℝ :=
   ∏ i : Fin m, κ i (ζ i)
 
@@ -181,7 +181,7 @@ theorem eq_cardBettingPayoff_of_conditions {m : ℕ} {p : Fin m → ℕ} (hp : �
 
 /-- Average recorded payoff allocated to card `j` of group `k` across all combinations `ζ`
 containing card `j` at coordinate `k`. -/
-noncomputable def cardRecordedPayoff (m : ℕ) (p : Fin m → ℕ)
+@[expose] noncomputable def cardRecordedPayoff (m : ℕ) (p : Fin m → ℕ)
     (γ : (∀ i : Fin m, Fin (p i)) → ℝ) (k : Fin m) (j : Fin (p k)) : ℝ :=
   (1 / (m : ℝ)) * ∑ ζ : (∀ i : Fin m, Fin (p i)), if ζ k = j then γ ζ else 0
 

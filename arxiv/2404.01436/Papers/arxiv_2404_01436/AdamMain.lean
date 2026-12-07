@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Qi Zhang, Yi Zhou, Shaofeng Zou,
 "Convergence Guarantees for RMSProp and Adam in Generalized-smooth Non-convex Optimization
-with Affine Noise Variance", arXiv:2404.01436 (v1), https://arxiv.org/abs/2404.01436v1.
+with Affine Noise Variance", arXiv:2404.01436 (v3), https://arxiv.org/abs/2404.01436v3.
 Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -19,7 +19,7 @@ import Mathlib.Tactic
 This module completes the convergence analysis of Adam (Algorithm 1) from
 Section 4 and Appendices G and H of Qi Zhang,
 Yi Zhou, and Shaofeng Zou, *"Convergence Guarantees for RMSProp and Adam in Generalized-smooth
-Non-convex Optimization with Affine Noise Variance"*, arXiv:2404.01436 (v1):
+Non-convex Optimization with Affine Noise Variance"*, arXiv:2404.01436 (v3):
 
 * the Stage I weighted-gradient bound keeping the explicit linear-in-`e` coefficient
   (`adam_weighted_grad_sq_avg_le_raw`, Equation `\label{eq:7bound}`) and its simplified form
@@ -60,7 +60,7 @@ Non-convex Optimization with Affine Noise Variance"*, arXiv:2404.01436 (v1):
 ## Formalization Notes
 
 As documented in `README.md#formalization-notes`, the second branch of `C₅` in Appendix H
-(`arXiv:2404.01436v1`) omits a square root on the denominator
+(`arXiv:2404.01436v3`) omits a square root on the denominator
 `336 D₁ C₁ C₄ (1 - β₁) d`. `adam_convergence` proves the exact convergence bound of Theorem 2 /
 Theorem 4 for all positive parameters using `adamC5Repaired`, while
 `adam_convergence_paper_C5` establishes the verbatim `adamC5Paper` statement whenever

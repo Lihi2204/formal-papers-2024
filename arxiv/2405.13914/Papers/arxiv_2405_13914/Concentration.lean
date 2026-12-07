@@ -17,7 +17,7 @@ import PaperLib.Probability.Martingale.Transform.Isometry
 /-!
 # Predictable Quadratic Variation and Concentration of Triangle-Matching Size
 
-This module completes the Section 6 martingale-concentration argument of `arXiv:2405.13914v1` and
+This module completes the Section 6 martingale-concentration argument of `arXiv:2405.13914v2` and
 establishes the `n^{3/2} q^{3/2}` concentration of the maximum triangle-matching size `s(G(n, q))`
 when `n⁻¹ log n ≪ q ≪ n^{-2/3}`:
 
@@ -67,7 +67,7 @@ when `n⁻¹ log n ≪ q ≪ n^{-2/3}`:
 
 ## Formalization notes
 
-- In `arXiv:2405.13914v1`, Section 6, Lemma 6.1 (`\label{Freedman}`, display `\eqref{PPP}`), the
+- In `arXiv:2405.13914v2`, Section 6, Lemma 6.1 (`\label{Freedman}`, display `\eqref{PPP}`), the
   two-sided tail bound `ℙ(|X_n - X_0| ≥ t) ≤ exp(-t² / (2σ² + r t)) + ℙ(V_n ≥ σ²)` omits the
   standard factor of `2` in front of the exponential term when passing from the one-sided Freedman
   inequality to `|X_n - X_0| ≥ t`: for a one-step symmetric Rademacher martingale (`X_0 = 0`,

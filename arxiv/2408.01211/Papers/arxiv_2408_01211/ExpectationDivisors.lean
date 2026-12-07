@@ -51,7 +51,7 @@ Section 2 of Stijn Cambie and Jun Yan, *Descents and inversions in powers of per
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2408.01211v1`):
+- `main.tex` (`arXiv:2408.01211v2`):
   - Inversion and non-inversion definitions (lines 61, 227): `inversionSet`, `inversionCount`,
     `nonInversionSet`, `nonInversionCount`, `inversionCount_add_nonInversionCount`.
   - Divisor definitions and parity note (lines 69, 284, 286): `oddDivisorCount`,

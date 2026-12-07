@@ -1,33 +1,35 @@
 # Wedderburn Decomposition of Commutative Semisimple Group Algebras Using the Combinatorial Nullstellensatz
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-The notes below record statement discrepancies and standing-convention clarifications encountered when formalizing Robert Christian Subroto, *Wedderburn decomposition of commutative semisimple group algebras using the Combinatorial Nullstellensatz* (`arXiv:2406.11436v1`, `CiA_paper4_v1.tex`).
+The notes below record statement discrepancies and standing-convention clarifications encountered when formalizing Robert Christian Subroto, *Wedderburn decomposition of commutative semisimple group algebras using the Combinatorial Nullstellensatz* (`arXiv:2406.11436v2`, `CiA_paper4_v1.tex`).
 
 ### 1. Divisor-Quotient Indexing in Local Orbit Counts (Section 4.4)
 
-- **Source location**: `CiA_paper4_v1.tex` (`arXiv:2406.11436v1`), Section 4.4, Proposition 4.10 (lines 1004–1025) and Theorem 4.11(2) (lines 1037–1041).
+- **Source location**: `CiA_paper4_v1.tex` (`arXiv:2406.11436v2`), Section 4.4, Proposition 4.10 (lines 1004–1025) and Theorem 4.11(2) (lines 1037–1041).
 - **Note**: By Lemma 4.3 and Remark 4.4(2) (line 875), the stratum $\mathbb{Z}_{\vec{m}}(\vec{d})$ is in bijection with $\mathbb{Z}^*_{\vec{m}/\vec{d}}$ and has cardinality $\prod_{i=1}^n \varphi(m_i / d_i)$. In Proposition 4.10 and Theorem 4.11(2), the numerator of the local orbit count on $\mathbb{Z}_{\vec{m}}(\vec{d})$ is written as $\prod_{i=1}^n \varphi(m_i)$ rather than $\prod_{i=1}^n \varphi(m_i / d_i)$.
 - **Standing-assumption counterexample**: In [`ModularOrbit.lean`](Papers/arxiv_2406_11436/ModularOrbit.lean), `Papers.arxiv_2406_11436.local_orbit_count_unedited_counterexample` checks the standing parameters $n = 2$, $\vec{m} = (5, 5)$, $q = \#\mathbb{F}_2 = 2$, and $\vec{d} = (5, 5) \in \mathrm{Div}_{(5,5)}$. The stratum $\mathbb{Z}_{(5,5)}(5, 5) = \{0\}$ consists of a single orbit of length $1$, whereas evaluating $\bigl(\prod_{i=1}^2 \varphi(m_i)\bigr) / \mathrm{lcm}_{1 \le i \le 2} \mathrm{ord}_{m_i/d_i}(q)$ yields $\varphi(5)^2 / 1 = 16 \ne 1$.
 - **Amended formalization**: `Papers.arxiv_2406_11436.natCard_orbits_gcdStratum` in [`ModularOrbit.lean`](Papers/arxiv_2406_11436/ModularOrbit.lean) proves that the number of $\langle \vec{q} \rangle$-orbits in $\mathbb{Z}_{\vec{m}}(\vec{d})$ equals $\bigl(\prod_{i=1}^n \varphi(m_i / d_i)\bigr) / \mathrm{lcm}_{1 \le i \le n}\, \mathrm{ord}_{m_i/d_i}(q)$.
 
 ### 2. Mixed Divisor/Quotient Indexing in the Total Orbit Count (Section 4.4)
 
-- **Source location**: `CiA_paper4_v1.tex` (`arXiv:2406.11436v1`), Section 4.4, Theorem 4.11(3) (lines 1042–1045).
+- **Source location**: `CiA_paper4_v1.tex` (`arXiv:2406.11436v2`), Section 4.4, Theorem 4.11(3) (lines 1042–1045).
 - **Note**: Summing the local orbit counts over $\vec{d} \in \mathrm{Div}_{\vec{m}}$ yields $\sum_{\vec{d} \in \mathrm{Div}_{\vec{m}}} \frac{\prod_{i=1}^n \varphi(m_i / d_i)}{\mathrm{lcm}_{1 \le i \le n}\, \mathrm{ord}_{m_i/d_i}(q)}$, or equivalently (under the involution $\vec{d} \mapsto \vec{m} / \vec{d}$) $\sum_{\vec{d} \in \mathrm{Div}_{\vec{m}}} \frac{\prod_{i=1}^n \varphi(d_i)}{\mathrm{lcm}_{1 \le i \le n}\, \mathrm{ord}_{d_i}(q)}$. The displayed formula in Theorem 4.11(3) mixes the two indexings as $\sum_{(d_1, \dots, d_n) \in \mathrm{Div}_{\vec{m}}} \frac{\prod_{i=1}^n \varphi(d_i)}{\mathrm{lcm}_{1 \le i \le n}\, \mathrm{ord}_{m_i/d_i}(q)}$.
 - **Standing-assumption counterexample**: In [`ModularOrbit.lean`](Papers/arxiv_2406_11436/ModularOrbit.lean), `Papers.arxiv_2406_11436.total_orbit_count_unedited_counterexample` evaluates $n = 2$, $\vec{m} = (5, 5)$, $q = \#\mathbb{F}_2 = 2$. The total number of $\langle \vec{2} \rangle$-orbits on $\mathbb{Z}_5 \times \mathbb{Z}_5$ is $7$ (matching Subsection 4.5, line 1122), whereas the mixed-index sum evaluates to $\frac{1}{4} + \frac{4}{4} + \frac{4}{4} + \frac{16}{1} = \frac{73}{4} \ne 7$ in $\mathbb{Q}$ (and $18 \ne 7$ under natural-number division).
 - **Amended formalization**: `Papers.arxiv_2406_11436.natCard_orbits_eq_sum_div` and `Papers.arxiv_2406_11436.natCard_orbits_eq_sum_totient_div` in [`ModularOrbit.lean`](Papers/arxiv_2406_11436/ModularOrbit.lean) prove both consistent forms of the total orbit count.
 
 ### 3. Multiplicity Numerator in the Finite-Field Wedderburn Decomposition (Section 4.4)
 
-- **Source location**: `CiA_paper4_v1.tex` (`arXiv:2406.11436v1`), Section 4.4, Theorem 4.13 (lines 1072–1080).
+- **Source location**: `CiA_paper4_v1.tex` (`arXiv:2406.11436v2`), Section 4.4, Theorem 4.13 (lines 1072–1080).
 - **Note**: Inheriting the numerator from Proposition 4.10, Theorem 4.13 defines $\eta_{\vec{m}/\mathbb{F}_q}(\vec{d}) := \frac{\prod_{i=1}^n \varphi(m_i)}{\nu_{\vec{m}, q}(\vec{d})}$ rather than $\frac{\prod_{i=1}^n \varphi(m_i / d_i)}{\nu_{\vec{m}/\mathbb{F}_q}(\vec{d})}$.
 - **Standing-assumption counterexample**: In [`FiniteFieldWedderburn.lean`](Papers/arxiv_2406_11436/FiniteFieldWedderburn.lean), `Papers.arxiv_2406_11436.CirculantRing.finiteField_wedderburn_unedited_counterexample` verifies that for $\vec{m} = (5, 5)$, $q = \#\mathbb{F}_2 = 2$, and $\vec{d} = (5, 5)$, the multiplicity of the $\mathbb{F}_2$ factor is $1$, whereas $\prod_{i=1}^2 \varphi(5) / \nu_{(5,5)/\mathbb{F}_2}(5, 5) = 16 / 1 = 16$.
 - **Amended formalization**: `Papers.arxiv_2406_11436.orbitCount`, `Papers.arxiv_2406_11436.CirculantRing.finiteFieldWedderburnEquiv`, and `Papers.arxiv_2406_11436.CirculantRing.wedderburn_finiteField` in [`FiniteFieldWedderburn.lean`](Papers/arxiv_2406_11436/FiniteFieldWedderburn.lean) state and prove the finite-field Wedderburn decomposition with $\eta_{\vec{m}/\mathbb{F}_q}(\vec{d}) = \bigl(\prod_{i=1}^n \varphi(m_i / d_i)\bigr) / \nu_{\vec{m}/\mathbb{F}_q}(\vec{d})$.
 
 ### 4. Swapped Table Rows in the Worked Example (Section 4.5)
 
-- **Source location**: `CiA_paper4_v1.tex` (`arXiv:2406.11436v1`), Subsection 4.5, Table 1 (lines 1105–1118).
+- **Source location**: `CiA_paper4_v1.tex` (`arXiv:2406.11436v2`), Subsection 4.5, Table 1 (lines 1105–1118).
 - **Note**: In Table 1 for $\mathcal{C}_{(5,5)/\mathbb{F}_2}$, the row $\vec{d} = (1, 1)$ lists $(\nu, \eta) = (1, 1)$ and the row $\vec{d} = (5, 5)$ lists $(\nu, \eta) = (4, 4)$. With $\nu_{(5,5)/\mathbb{F}_2}(\vec{d}) = \mathrm{lcm}_{1 \le i \le 2} \mathrm{ord}_{5/d_i}(2)$ and $\eta_{(5,5)/\mathbb{F}_2}(\vec{d}) = \bigl(\prod_{i=1}^2 \varphi(5/d_i)\bigr) / \nu_{(5,5)/\mathbb{F}_2}(\vec{d})$, the values at $\vec{d} = (1, 1)$ are $(\nu, \eta) = (4, 4)$ and the values at $\vec{d} = (5, 5)$ are $(\nu, \eta) = (1, 1)$. The total number of components $4 + 1 + 1 + 1 = 7$ and the decomposition $\mathcal{C}_{(5,5)/\mathbb{F}_2} \cong \mathbb{F}_2 \oplus (\mathbb{F}_{2^4})^6$ (lines 1120–1127) remain valid.
 - **Formalization**: `Papers.arxiv_2406_11436.CirculantRing.workedExample_nu_eta_values`, `workedExample_num_components`, and `workedExample_wedderburnEquiv` in [`FiniteFieldWedderburn.lean`](Papers/arxiv_2406_11436/FiniteFieldWedderburn.lean) verify the exact table values, the component count $7$, and the $\mathbb{F}_2$-algebra decomposition.
 
@@ -41,18 +43,18 @@ The notes below record statement discrepancies and standing-convention clarifica
 - **Title**: *Wedderburn decomposition of commutative semisimple group algebras using the Combinatorial Nullstellensatz*
 - **Author(s)**: Robert Christian Subroto
 - **Copyright**: Copyright © 2024 Robert Christian Subroto (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2406.11436 (`arXiv:2406.11436v1`); arXiv math.RA (2024)
+- **Source**: https://arxiv.org/abs/2406.11436 (`arXiv:2406.11436v2`); arXiv math.RA (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-This repository formalizes the complete mathematical development of `arXiv:2406.11436v1` (Sections 1.2, 2.1–2.2, 3.1–3.3, and 4.1–4.5) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero additional axioms.
+This repository formalizes the complete mathematical development of `arXiv:2406.11436v2` (Sections 1.2, 2.1–2.2, 3.1–3.3, and 4.1–4.5) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero additional axioms.
 
 All definitions and theorems are stated on canonical Mathlib algebraic and field-theoretic carriers (`MvPolynomial`, `Ideal.Quotient`, `AddMonoidAlgebra`, `MonoidAlgebra`, `AlgebraicClosure`, `IntermediateField`, `MulAction`, `ZMod`, `FiniteField.Extension`) and isolated inside `namespace Papers.arxiv_2406_11436`.
 
-A small number of indexing typos and standing-assumption edge cases in `arXiv:2406.11436v1` are documented with compiling counterexamples and amended statements in `## Formalization Notes`:
+A small number of indexing typos and standing-assumption edge cases in `arXiv:2406.11436v2` are documented with compiling counterexamples and amended statements in `## Formalization Notes`:
 - Divisor-quotient indexing $\prod_{i=1}^n \varphi(m_i / d_i)$ in the local and global orbit counts (Proposition 4.10, Theorem 4.11(2)–(3), Theorem 4.13) and swapped $(\nu, \eta)$ table entries for $(1, 1)$ and $(5, 5)$ in Subsection 4.5.
 - Explicit normalization $m_i > 1$ for uniqueness in the invariant-factor decomposition (Theorem 2.4) and invertibility $(m_i : k) \ne 0$ / exponential-characteristic coprimality in characteristic $0$ (Lemma 3.1).
 

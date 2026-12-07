@@ -40,7 +40,7 @@ This module formalizes the beginning of Section 3 and all of Section 3.1 of Tobi
    $\log|y| = \Omega(n^{-(d-4)}(\gamma / \gamma_{d-3})^n)$).
 -/
 
-@[expose] public section
+public section
 
 open Filter Module NumberField NumberField.InfinitePlace NumberField.Units
 open Polynomial TauCeti.GlobalNumberFields TauCeti.NumberField TauCeti.NumberField.Units
@@ -172,7 +172,7 @@ theorem two_le_abs_y_of_not_mem_trivialSolutions {n : ℕ} (hn : F.rootThreshold
 /-! ### Linear Forms $\beta^{(i)} = x - \alpha^{(i)} y$ and Solution Type $j$ -/
 
 /-- The conjugate linear form $\beta^{(i)}(n, x, y) = x - \alpha^{(i)}(n) y \in \mathbb{R}$. -/
-noncomputable def betaConj (n : ℕ) (x y : ℤ) (i : Fin d) : ℝ :=
+@[expose] noncomputable def betaConj (n : ℕ) (x y : ℤ) (i : Fin d) : ℝ :=
   (x : ℝ) - F.approxRoot n i * (y : ℝ)
 
 theorem betaConj_def (n : ℕ) (x y : ℤ) (i : Fin d) :
@@ -312,7 +312,7 @@ theorem realEmbeddingK_betaUnit {n : ℕ} (hn : F.rootThreshold ≤ n)
 
 /-- A solution $(x, y)$ has **type $j$** if $|\beta^{(j)}(n, x, y)|$ minimizes
 $|\beta^{(i)}(n, x, y)|$ over all $i \in \text{Fin } d$. -/
-def IsSolutionType (n : ℕ) (x y : ℤ) (j : Fin d) : Prop :=
+@[expose] def IsSolutionType (n : ℕ) (x y : ℤ) (j : Fin d) : Prop :=
   ∀ i : Fin d, |F.betaConj n x y j| ≤ |F.betaConj n x y i|
 
 /-- Every $(n, x, y)$ admits at least one solution type $j \in \text{Fin } d$. -/
@@ -1100,7 +1100,7 @@ theorem sum_log_abs_eta_col_eq_zero {n : ℕ} (hn : F.rootThreshold ≤ n) (c : 
   rw [← Real.log_prod hne, habs_prod, Real.log_one]
 
 /-- Helper embedding `Fin (d - 1) ↪ Fin d` skipping index `j`. -/
-def skipIdx (j : Fin d) (r : Fin (d - 1)) : Fin d :=
+@[expose] def skipIdx (j : Fin d) (r : Fin (d - 1)) : Fin d :=
   ((j.cast (by have := F.hd; omega : d = (d - 1) + 1)).succAbove r).cast
     (by have := F.hd; omega : (d - 1) + 1 = d)
 
@@ -1137,7 +1137,7 @@ theorem exists_skipIdx_eq {j i : Fin d} (hij : i ≠ j) :
 
 /-- The $(d - 1) \times (d - 1)$ matrix
 $M_j(n) = (\log|\eta_c^{(i)}(n)|)_{i \ne j,\, 0 \le c < d-1}$. -/
-noncomputable def typeSubmatrix (n : ℕ) (j : Fin d) :
+@[expose] noncomputable def typeSubmatrix (n : ℕ) (j : Fin d) :
     Matrix (Fin (d - 1)) (Fin (d - 1)) ℝ :=
   Matrix.of fun r c ↦ Real.log |F.eta n (F.skipIdx j r) ⟨c.1, by have := F.hd; omega⟩|
 

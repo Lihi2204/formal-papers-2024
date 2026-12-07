@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fumio Hiroshima, Noriaki Teranishi,
-   "Conjugate Operators of 1D-harmonic Oscillator", arXiv:2404.12286 (v1),
+   "Conjugate Operators of 1D-harmonic Oscillator", arXiv:2404.12286 (v3),
    https://arxiv.org/abs/2404.12286. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,7 +15,7 @@ import Mathlib.Algebra.QuadraticDiscriminant
 import Mathlib.Analysis.PSeries
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
-/-! # Galapon and Generalized Galapon Operators (Sections 5.1–5.2, `arXiv:2404.12286v1`) -/
+/-! # Galapon and Generalized Galapon Operators (Sections 5.1–5.2, `arXiv:2404.12286v3`) -/
 @[expose] public section
 noncomputable section
 open Filter MeasureTheory Topology Finset

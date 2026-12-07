@@ -21,7 +21,7 @@ import PaperLib.Probability.StochasticApproximation.Storm
 
 Explicit absorption and rate constants and two-stage adaptive clipped step-size absorption bounds
 (`compositionalStorm_absorption`, `compositionalStorm_avg_v_norm_le`,
-`compositionalStorm_error_sum_bound`) for Compositional STORM (`arXiv:2406.01959v1`, Appendix C,
+`compositionalStorm_error_sum_bound`) for Compositional STORM (`arXiv:2406.01959v2`, Appendix C,
 `eq. 923-941`).
 
 ## Main declarations

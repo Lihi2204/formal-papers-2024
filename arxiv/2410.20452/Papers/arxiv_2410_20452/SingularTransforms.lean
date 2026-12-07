@@ -63,18 +63,18 @@ standard Lean axioms.
 ## Source correspondence
 
 * `main.tex` (`arXiv:2410.20452v1`):
-  - `\label{lem-sing}`, `\label{Hilbert-table}`:
+  - Lemma 1, Eq. (15):
     `Papers.arxiv_2410_20452.lemma_1_hasPeriodicHilbertPV_abs_rpow_sub_one`.
-  - `\label{lem-sing-2}`, `\label{Hilbert-table-2}`:
+  - Lemma 2, Eq. (16):
     `Papers.arxiv_2410_20452.lemma_2_hasPeriodicHilbertPV_abs_rpow_sub_one_sign`.
-  - `\label{Babenko}`, `\label{fixed-point}`:
+  - Eq. (4), Eq. (13):
     `Papers.arxiv_2410_20452.deepWaterBabenkoResidual`,
     `Papers.arxiv_2410_20452.deepWaterFixedPointOp`,
     `Papers.arxiv_2410_20452.deepWaterBabenkoEq_iff_fixedPoint`.
-  - `\label{exp-3}`, `\label{exp-5}`:
+  - Eq. (19), Eq. (21):
     `Papers.arxiv_2410_20452.leading_singular_coeff_identity`,
     `Papers.arxiv_2410_20452.leading_singular_coeff_from_cot_identity`.
-  - `\label{Grant-eq}`:
+  - Eq. (11):
     `Papers.arxiv_2410_20452.two_thirds_tan_pi_mul`,
     `Papers.arxiv_2410_20452.two_thirds_tan_pi_half_mul`,
     `Papers.arxiv_2410_20452.two_thirds_singular_cancellation`,
@@ -82,7 +82,10 @@ standard Lean axioms.
 
 ## Formalization Notes
 
-None.
+- In `lemma_2_hasPeriodicHilbertPV_abs_rpow_sub_one_sign` (Lemma 2 of `main.tex`), the identity
+  is stated on the punctured interval `Ioo (-u₀) u₀ \ {0}` (and almost everywhere on `(-u₀, u₀)` in
+  `PaperLib.Analysis.HarmonicAnalysis.PeriodicHilbertPV.PeriodicPower`) because $|u|^{\nu - 1}$ and
+  the principal-value transform diverge at $u = 0$ for $\nu \in (0, 1)$.
 -/
 
 public section

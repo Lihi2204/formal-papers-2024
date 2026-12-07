@@ -51,7 +51,7 @@ thinning theorem establishing independence and exact marginals of `U(t)` and `V(
 ## Source correspondence
 
 * `MarchioneOrsingher_-_Arxiv.tex` (`arXiv:2408.01825`):
-  - Section 1, p. 2 & `\label{fig:directionchanges}`: `directionStep`, `directionStep_coin_law`.
+  - Section 1, p. 2 & Figure 1: `directionStep`, `directionStep_coin_law`.
   - Section 2, Theorems 2–3: `telegraphLaw`,
     `isProbabilityMeasure_telegraphLaw`, `charFun_telegraphLaw`.
 
@@ -60,7 +60,7 @@ thinning theorem establishing independence and exact marginals of `U(t)` and `V(
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -86,7 +86,7 @@ theorem telegraphLaw_def (mu v t : ℝ) :
       ((1 / 2 : ℝ≥0∞) * ENNReal.ofReal (Real.exp (-(mu * t)))) • Measure.dirac (v * t) +
         ((1 / 2 : ℝ≥0∞) * ENNReal.ofReal (Real.exp (-(mu * t)))) • Measure.dirac (-(v * t)) +
         volume.withDensity (fun u ↦
-          if |u| < v * t then ENNReal.ofReal (Real.telegraphKernel mu v t u) else 0) := rfl
+          if |u| < v * t then ENNReal.ofReal (Real.telegraphKernel mu v t u) else 0) := by rfl
 
 private lemma measurable_telegraphDensityENNReal (mu v t : ℝ) :
     Measurable fun u : ℝ ↦
@@ -445,20 +445,25 @@ from vertical `d_1, d_3`), while `b = false` flips the `+`-diagonal sign. -/
 def directionStep (j : Fin 4) (b : Bool) : Fin 4 :=
   dirToSigns.symm (xor (dirToSigns j).1 (!b), xor (dirToSigns j).2 b)
 
+/-- Definitional unfolding of `directionStep`. -/
+theorem directionStep_def (j : Fin 4) (b : Bool) :
+    directionStep j b =
+      dirToSigns.symm (xor (dirToSigns j).1 (!b), xor (dirToSigns j).2 b) := by rfl
+
 /-- Exact transition probabilities of `directionStep j` under `coinMeasure p` (`0 ≤ p ≤ 1`),
-matching the direction-dependent turn rule in Section 1 and `\label{fig:directionchanges}`:
+matching the direction-dependent turn rule in Section 1 and Figure 1:
 from horizontal directions `d_0, d_2`, counterclockwise turns (`j + 1`) occur with probability `p`
 and clockwise turns (`j - 1`) with probability `1 - p`; from vertical directions `d_1, d_3`,
 counterclockwise turns (`j + 1`) occur with probability `1 - p` and clockwise turns (`j - 1`) with
 probability `p`. -/
-private lemma directionStep_0_true : directionStep 0 true = 1 := rfl
-private lemma directionStep_0_false : directionStep 0 false = 3 := rfl
-private lemma directionStep_1_true : directionStep 1 true = 0 := rfl
-private lemma directionStep_1_false : directionStep 1 false = 2 := rfl
-private lemma directionStep_2_true : directionStep 2 true = 3 := rfl
-private lemma directionStep_2_false : directionStep 2 false = 1 := rfl
-private lemma directionStep_3_true : directionStep 3 true = 2 := rfl
-private lemma directionStep_3_false : directionStep 3 false = 0 := rfl
+private lemma directionStep_0_true : directionStep 0 true = 1 := by simp [directionStep]
+private lemma directionStep_0_false : directionStep 0 false = 3 := by simp [directionStep]
+private lemma directionStep_1_true : directionStep 1 true = 0 := by simp [directionStep]
+private lemma directionStep_1_false : directionStep 1 false = 2 := by simp [directionStep]
+private lemma directionStep_2_true : directionStep 2 true = 3 := by simp [directionStep]
+private lemma directionStep_2_false : directionStep 2 false = 1 := by simp [directionStep]
+private lemma directionStep_3_true : directionStep 3 true = 2 := by simp [directionStep]
+private lemma directionStep_3_false : directionStep 3 false = 0 := by simp [directionStep]
 
 theorem directionStep_coin_law {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (j : Fin 4) :
     (coinMeasure p).map (directionStep j) =

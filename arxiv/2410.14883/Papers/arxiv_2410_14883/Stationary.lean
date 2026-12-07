@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: María Jesús Lopez-Herrero, Diana Taipe,
-   "Disease Incidence in a Stochastic SVIRS Model with Waning Immunity", arXiv:2410.14883 (v1),
+   "Disease Incidence in a Stochastic SVIRS Model with Waning Immunity", arXiv:2410.14883 (v3),
    https://arxiv.org/abs/2410.14883. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import Mathlib.Tactic.Ring
 Formalization of the long-term behavior and equilibrium analysis of the compartmental SVIRS
 continuous-time Markov chain (CTMC) on `SVIRSState N`, following María Jesús Lopez-Herrero and
 Diana Taipe, *Disease Incidence in a Stochastic SVIRS Model with Waning Immunity*
-(`arXiv:2410.14883v1`).
+(`arXiv:2410.14883v3`).
 
 ## Main declarations
 
@@ -68,7 +68,7 @@ Diana Taipe, *Disease Incidence in a Stochastic SVIRS Model with Waning Immunity
 
 ## Source correspondence
 
-* `Eurocast24LH_DT.tex` (`arXiv:2410.14883v1`), Section 2.1
+* `Eurocast24LH_DT.tex` (`arXiv:2410.14883v3`), Section 2.1
   ("Long term behavior", `\label{s2.1}`):
   - Stationary binomial distribution `p_s` for `0 ≤ s ≤ N` (`stationarySusceptibleProb`,
     `stationarySusceptibleProb_eq_ratio`, `sum_stationarySusceptibleProb`).

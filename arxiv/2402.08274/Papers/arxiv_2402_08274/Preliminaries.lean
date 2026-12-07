@@ -13,7 +13,7 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Dror Chawin, Ishay Haviv,
-"Nearly Orthogonal Sets over Finite Fields", arXiv:2402.08274 (v1),
+"Nearly Orthogonal Sets over Finite Fields", arXiv:2402.08274 (v2),
 https://arxiv.org/abs/2402.08274. Original paper copyright (c) 2024 the author(s),
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -38,7 +38,7 @@ import Mathlib.LinearAlgebra.Dimension.Finite
 
 This module formalizes the introductory definitions, elementary upper and lower bounds, and
 finiteness / extremal-cardinality properties from Section 1 of Dror Chawin and Ishay Haviv,
-*Nearly Orthogonal Sets over Finite Fields* (`arXiv:2402.08274v1`). All proofs use only standard
+*Nearly Orthogonal Sets over Finite Fields* (`arXiv:2402.08274v2`). All proofs use only standard
 Lean axioms.
 
 ## Main declarations
@@ -60,7 +60,7 @@ Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `nearly.tex` (`arXiv:2402.08274v1`), Section 1:
+Corresponds to `nearly.tex` (`arXiv:2402.08274v2`), Section 1:
 orthogonality definitions, `k = 1` evaluation, Ramsey upper bound, `k * d`
 lower bound, and bipartite nearly orthogonal sets (Section 1.1 &
 Theorem 4.1).

@@ -37,8 +37,11 @@ theorem list_sum_range_eq_finset {α : Type} [AddCommMonoid α] (n : ℕ) (f : �
 theorem thm5_list_sum_flatMap_Q {α : Type} (l : List α) (f : α → List Debt) (g : Debt → ℚ) :
     ((l.flatMap f).map g).sum = (l.map fun a => ((f a).map g).sum).sum := by
   induction l with
-  | nil => simp
-  | cons a as ih => simp [List.flatMap_cons, List.map_append, List.sum_append, ih]
+  | nil => rfl
+  | cons a as ih =>
+    change ((f a ++ as.flatMap f).map g).sum =
+      ((f a).map g).sum + (as.map fun x => ((f x).map g).sum).sum
+    simp [List.map_append, List.sum_append, ih]
 
 theorem fin_debts_sum_eq_list_map_sum (I : IDMInstance) (g : Debt → ℚ) :
     (∑ e : Fin I.debts.length, g I.debts[e]) = (I.debts.map g).sum := by
@@ -102,7 +105,9 @@ theorem thm5NoInstance_not_perfect (variant : PaymentVariant) :
 
 theorem sourcedDigraphValidBool_eq_true_iff (G : SourcedDigraph) :
     sourcedDigraphValidBool G = true ↔ G.IsValid := by
-  dsimp only [sourcedDigraphValidBool, SourcedDigraph.IsValid_eq]
+  change (decide (1 ≤ G.numNodes) &&
+      (G.edges.all fun e => decide (e.1 < G.numNodes ∧ e.2 < G.numNodes ∧ e.1 ≠ e.2))) = true ↔
+    1 ≤ G.numNodes ∧ ∀ e ∈ G.edges, e.1 < G.numNodes ∧ e.2 < G.numNodes ∧ e.1 ≠ e.2
   simp [Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq]
 
 /-- Normalized duplicate-free edge list of `G` restricted to `u, v < G.numNodes, u ≠ v`. -/

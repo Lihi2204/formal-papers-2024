@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Blixt, Alejandro Jiménez Cano, Aneta
    Wojnar, "Foliation-generating observers under Lorentz transformations", arXiv:2408.16513
-   (v1), https://arxiv.org/abs/2408.16513, DOI: https://doi.org/10.3390/sym16101384. Original
+   (v2), https://arxiv.org/abs/2408.16513, DOI: https://doi.org/10.3390/sym16101384. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ This module formalizes observer `n`-fields, their associated almost-product stru
 kinematic characteristics of Definition 2.1 (`\label{defkinem}`), the covariant derivative
 decomposition `\eqref{eq:decom_Du}`, and Theorems 2.2 and 2.3 (`\label{th:condit}`) of Blixt,
 Jiménez Cano, and Wojnar, *Foliation-generating observers under Lorentz transformations*
-(`arXiv:2408.16513v1`), on any smooth pseudo-Riemannian manifold `(M, g)` modelled on a real
+(`arXiv:2408.16513v2`), on any smooth pseudo-Riemannian manifold `(M, g)` modelled on a real
 normed space `E` using `TauCeti.Manifold.ContMDiffNondegenerateMetric`, `g.leviCivitaConnection`,
 `TauCeti.Manifold.divVec`, `TauCeti.Manifold.TimeOrientation`, and `AlmostProductStructure`.
 
@@ -57,7 +57,7 @@ normed space `E` using `TauCeti.Manifold.ContMDiffNondegenerateMetric`, `g.leviC
 
 ## Source correspondence
 
-* `mainv2.tex` (`arXiv:2408.16513v1`):
+* `mainv2.tex` (`arXiv:2408.16513v2`):
   - Sec. 2.2.1--2.2.2 & Appendix A Eq. (879): `ObserverField`, `ObserverField.almostProduct`,
     `ObserverField.spatialDist`, `ObserverField.timelikeDist`.
   - Sec. 2.2.3, Definition 2.1 (`\label{defkinem}`): `spatialProj`, `accel`, `expansion`,

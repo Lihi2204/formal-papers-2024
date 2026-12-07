@@ -25,7 +25,7 @@ This module formalizes the edge splitting
 $\mathrm{Spl}(\mathcal{T}, e) = \{\mathcal{T}_1, \mathcal{T}_2\}$ of a decorated tree along an
 edge, its coprime parameters, graph and decoration API, path-weight preservation, multiplicity
 preservation at old `0`-cells, and the good-pair property of $(z_i, v_i)$ under standard Lean
-axioms, following Cassou-Noguès and Daigle (`arXiv:2409.11559v1`).
+axioms, following Cassou-Noguès and Daigle (`arXiv:2409.11559v3`).
 
 ## Main declarations
 

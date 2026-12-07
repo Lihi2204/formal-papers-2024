@@ -29,7 +29,7 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 # Symmetric Morawetz, Time-Weighted Spatial Energy, and Delay Transport Estimates
 
 This module establishes the observability estimates for the linearized delayed Hirota–Satsuma
-system (`arXiv:2408.15705v1`, Section 3.2, `\eqref{eq:trace1}`, `\eqref{eq:Kato.time}`,
+system (`arXiv:2408.15705v2`, Section 3.2, `\eqref{eq:trace1}`, `\eqref{eq:Kato.time}`,
 `\eqref{eq:Kato.delay}`, and `\eqref{eq:Obs.2}`):
 
 1. **Symmetric Morawetz identity and `\eqref{eq:trace1}`**: proves
@@ -58,7 +58,7 @@ system (`arXiv:2408.15705v1`, Section 3.2, `\eqref{eq:trace1}`, `\eqref{eq:Kato.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2408.15705v1`):
+* `main.tex` (`arXiv:2408.15705v2`):
   * Section 3.2 (`\label{eq:trace1}`): `symmetric_morawetz_identity_of_mem_domain` and
     `norm_sq_linearTraceVx0_le_symmetric`.
   * Section 3.2 (`\label{eq:Kato.time}`): `time_weighted_spatial_energy_identity`.
@@ -68,10 +68,10 @@ system (`arXiv:2408.15705v1`, Section 3.2, `\eqref{eq:trace1}`, `\eqref{eq:Kato.
 
 ## Source notes
 
-* In `arXiv:2408.15705v1` (`main.tex:707`), the transport identity writes `u_x^2(t, 0)` on the
+* In `arXiv:2408.15705v2` (`main.tex:707`), the transport identity writes `u_x^2(t, 0)` on the
   left-hand side; since `z(t, 0) = u_x(t, L)`, the exact boundary term is `z(t, 0)^2 = u_x(t, L)^2`,
   as formalized in `transport_energy_identity`.
-* In `arXiv:2408.15705v1` (`main.tex:686`), the symmetric Morawetz trace constant uses the
+* In `arXiv:2408.15705v2` (`main.tex:686`), the symmetric Morawetz trace constant uses the
   unweighted constant from `\eqref{eq:Katotr0}`; here `norm_sq_linearTraceVx0_le_symmetric` uses
   the exact `katoSmoothingConst L α β`.
 -/
@@ -1164,7 +1164,7 @@ private lemma isClosed_transport_energy (T : ℝ) [Fact (0 < T)] :
 $T > 0$,
 `‖linearTraceUxRCLM L α β h hcond T U₀‖ ^ 2 + h * ‖U₀.z‖ ^ 2 =`
 `‖linearTraceZ1RCLM L α β h hcond T U₀‖ ^ 2 + h * ‖(S(T) U₀).z‖ ^ 2`.
-(In `arXiv:2408.15705v1` `main.tex:707`, the left boundary term is printed with a typographical
+(In `arXiv:2408.15705v2` `main.tex:707`, the left boundary term is printed with a typographical
 `u_x^2(t, 0)` in place of `z(t, 0)^2 = u_x(t, L)^2`.) -/
 theorem transport_energy_identity (T : ℝ) [Fact (0 < T)] (U₀ : HirotaSatsumaState L β h) :
     ‖linearTraceUxRCLM L α β h hcond T U₀‖ ^ 2 + h * ‖U₀.z‖ ^ 2 =

@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2403.18859v1`: Local Vaccine Mandates and Counter-Intuitive Outbreak Risk
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record places where a formula, inequality, or qualitative claim in the compiled preprint (`Paper.tex`, `arXiv:2403.18859v1`) requires qualification or amendment under the paper's standing assumptions, together with the formalized statements and counterexamples in `Papers/arxiv_2403_18859/`.

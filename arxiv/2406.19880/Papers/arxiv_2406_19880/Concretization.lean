@@ -40,8 +40,8 @@ from Baumeister et al., `arXiv:2406.19880`.
 * `concretize_sound`: Every satisfying `ConcretizeWitness` expands to a valid concrete execution
   in `CS(A)`.
 * `lem_gen_cov_pathequiv`: Lemma 1 (`lem:gen-cov-pathequiv`), equivalence of general coverability
-  between `CS(A)` and non-spurious paths of `ACS(Ā)` under unit updates and unit-separated
-  thresholds.
+  between `CS(A)` and non-spurious paths of `ACS(Ā)` under unit updates and interval
+  integer-nonemptiness.
 * `lem_reach_cov_pathequiv`: Lemma 2 (`lem:reach-cov-pathequiv`), equivalence of reachability
   between `CS(A)` and non-spurious paths of `ACS(Ā)`.
 * `acs_path_to_zcs`, `lem_zcsacs_reach`, `lem_zcsacs_cover`: Lemma 6 (`lem:zcsacs`), unconditional
@@ -433,22 +433,23 @@ theorem concretize_sound {L : Type u} {Γ : Type v} {P : Type w} {d : ℕ}
       exact reachableCS_iff.mpr ⟨σ₀, path ++ List.replicate c r, hinit, hmtr.comp _ hblock⟩
   exact hprefix rs.length (by omega)
 
-/-! ### Concrete-to-Abstract Simulation under Unit Updates & Unit-Separated Thresholds -/
+/-! ### Concrete-to-Abstract Simulation under Unit Updates & Interval Integer-Nonemptiness -/
 
 /-- A single concrete shared-variable transition simulates an abstract shared-variable transition
-under unit updates (`uv ∈ {-1, 0, 1}`) and unit-separated thresholds (`dᵢ + 1 ≤ d_{i+1}`). -/
+under unit updates (`uv ∈ {-1, 0, 1}`) and interval integer-nonemptiness (`IntervalsNonempty`). -/
 theorem concrete_to_abs_sharedStep {L : Type u} {Γ : Type v} {P : Type w} {d : ℕ}
     [DecidableEq Γ] [Fintype P]
     {A : ThresholdAutomaton L Γ P} {D : ThresholdDomain P d}
-    (hsep : D.UnitSeparated A.resilience) (hunit : A.UnitUpdates)
+    (hnonempty : D.IntervalsNonempty A.resilience) (hunit : A.UnitUpdates)
     {p : P → ℕ} (hp : A.Admissible p) {r : Rule L Γ P} (hr : r ∈ A.rules)
     {g g' : Γ → ℕ}
     (hg : ∀ x : Γ, (x ∈ r.resets → g' x = 0) ∧
       (x ∉ r.resets → (g' x : ℤ) = (g x : ℤ) + r.update x)) :
     absSharedStep (D.absRule r)
       (fun x => D.abstractVal p (g x)) (fun x => D.abstractVal p (g' x)) := by
-  have hord := hsep.strictlyOrdered
-  have hsep' := ThresholdDomain.unitSeparated_iff.mp hsep
+  have hord := hnonempty.strictlyOrdered
+  have hord' := ThresholdDomain.strictlyOrdered_iff.mp hord
+  have hnonempty' := ThresholdDomain.intervalsNonempty_iff.mp hnonempty
   have hunit' := ThresholdAutomaton.unitUpdates_iff.mp hunit
   intro x
   by_cases hxr : x ∈ r.resets
@@ -482,15 +483,20 @@ theorem concrete_to_abs_sharedStep {L : Type u} {Γ : Type v} {P : Type w} {d : 
           rw [prevInterval_val]; omega
         refine (D.abstractVal_eq_iff hord hp (g' x) (prevInterval c)).mpr
           (ThresholdDomain.inInterval_iff.mpr ⟨?_, fun hsucc => ?_⟩)
-        · have hsep_c : (D.thresh (prevInterval c)).eval p + 1 ≤ (D.thresh c).eval p := by
-            have := hsep' p hp ⟨c.val - 1, by omega⟩
-            have h1 : (⟨c.val - 1, by omega⟩ : Fin (d + 1)).castSucc = prevInterval c := by
-              ext; simp
-            have h2 : (⟨c.val - 1, by omega⟩ : Fin (d + 1)).succ = c := by
-              ext; simp; omega
-            rwa [h1, h2] at this
-          have hcast : (g x : ℚ) = (g' x : ℚ) + 1 := by exact_mod_cast hgp_eq.symm
-          linarith [hc_in.1]
+        · obtain ⟨m, hm⟩ := hnonempty' p hp ⟨c.val - 1, by omega⟩
+          have hcast_prev : (⟨c.val - 1, by omega⟩ : Fin (d + 1)).castSucc = prevInterval c := by
+            ext; simp
+          rw [hcast_prev] at hm
+          have hm_in := ThresholdDomain.inInterval_iff.mp hm
+          have hm_hi : (m : ℚ) < (D.thresh c).eval p := by
+            have h := hm_in.2 (by rw [hprev_succ]; exact c.isLt)
+            have hEq : (⟨(prevInterval c).val + 1, by rw [hprev_succ]; exact c.isLt⟩ :
+                Fin (d + 2)) = c := by ext; exact hprev_succ
+            rwa [hEq] at h
+          have hm_lt_g : (m : ℚ) < (g x : ℚ) := lt_of_lt_of_le hm_hi hc_in.1
+          have hm_lt_g' : m < g x := by exact_mod_cast hm_lt_g
+          have hm_le_gp : (m : ℚ) ≤ (g' x : ℚ) := by exact_mod_cast (by omega : m ≤ g' x)
+          exact le_trans hm_in.1 hm_le_gp
         · have hEq : (⟨(prevInterval c).val + 1, hsucc⟩ : Fin (d + 2)) = c := by
             ext; exact hprev_succ
           rw [hEq]; exact hge
@@ -510,19 +516,12 @@ theorem concrete_to_abs_sharedStep {L : Type u} {Γ : Type v} {P : Type w} {d : 
         refine (D.abstractVal_eq_iff hord hp 1 1).mpr
           (ThresholdDomain.inInterval_iff.mpr ⟨?_, fun hsucc => ?_⟩)
         · simp [D.thresh_one]
-        · have hsucc' : 2 < d + 2 := by
-            simp only [Fin.val_one] at hsucc; exact hsucc
-          have h12 := hsep' p hp ⟨1, by omega⟩
-          have h1 : (⟨1, by omega⟩ : Fin (d + 1)).castSucc = (1 : Fin (d + 2)) := by
-            ext; simp
-          have h2 : (⟨1, by omega⟩ : Fin (d + 1)).succ =
-              (⟨(1 : Fin (d + 2)).val + 1, hsucc⟩ : Fin (d + 2)) := by
-            ext; simp
-          rw [h1, h2, D.thresh_one, Threshold.eval_one] at h12
-          have h12' : (2 : ℚ) ≤ (D.thresh ⟨(1 : Fin (d + 2)).val + 1, hsucc⟩).eval p := by
-            linarith
+        · have hlt : (1 : Fin (d + 2)) < ⟨(1 : Fin (d + 2)).val + 1, hsucc⟩ := by
+            change 1 < 1 + 1; omega
+          have h12 := hord' p hp _ _ hlt
+          rw [D.thresh_one, Threshold.eval_one] at h12
           have hcast1 : ((1 : ℕ) : ℚ) = 1 := by norm_num
-          rw [hcast1]; linarith
+          rw [hcast1]; exact h12
       · simp only [hc0, ↓reduceIte]
         by_cases hlt : c.val + 1 < d + 2
         · by_cases hstay : (g' x : ℚ) < (D.thresh ⟨c.val + 1, hlt⟩).eval p
@@ -537,15 +536,16 @@ theorem concrete_to_abs_sharedStep {L : Type u} {Γ : Type v} {P : Type w} {d : 
             rw [hnext]
             refine (D.abstractVal_eq_iff hord hp (g' x) ⟨c.val + 1, hlt⟩).mpr
               (ThresholdDomain.inInterval_iff.mpr ⟨hstay, fun hsucc => ?_⟩)
-            have hsucc' : c.val + 1 + 1 < d + 2 := hsucc
-            have hsep_next := hsep' p hp ⟨c.val + 1, by omega⟩
-            have h1 : (⟨c.val + 1, by omega⟩ : Fin (d + 1)).castSucc =
+            have hc1_lt : c.val + 1 < d + 1 := by simpa using hsucc
+            obtain ⟨m, hm⟩ := hnonempty' p hp ⟨c.val + 1, hc1_lt⟩
+            have hcast_cur : (⟨c.val + 1, hc1_lt⟩ : Fin (d + 1)).castSucc =
                 (⟨c.val + 1, hlt⟩ : Fin (d + 2)) := by ext; simp
-            have h2 : (⟨c.val + 1, by omega⟩ : Fin (d + 1)).succ =
-                (⟨(⟨c.val + 1, hlt⟩ : Fin (d + 2)).val + 1, hsucc⟩ : Fin (d + 2)) := by ext; simp
-            rw [h1, h2] at hsep_next
-            have hcast : (g' x : ℚ) = (g x : ℚ) + 1 := by exact_mod_cast hgp_eq
-            linarith [hc_in.2 hlt]
+            rw [hcast_cur] at hm
+            have hm_in := ThresholdDomain.inInterval_iff.mp hm
+            have hg_lt_m : (g x : ℚ) < (m : ℚ) := lt_of_lt_of_le (hc_in.2 hlt) hm_in.1
+            have hg_lt_m' : g x < m := by exact_mod_cast hg_lt_m
+            have hgp_le_m : (g' x : ℚ) ≤ (m : ℚ) := by exact_mod_cast (by omega : g' x ≤ m)
+            exact lt_of_le_of_lt hgp_le_m (hm_in.2 hsucc)
         · left
           refine (D.abstractVal_eq_iff hord hp (g' x) c).mpr
             (ThresholdDomain.inInterval_iff.mpr ⟨?_, fun hsucc => absurd hsucc hlt⟩)
@@ -574,7 +574,7 @@ vector exactly. -/
 theorem cs_path_to_acs_nonspurious {L : Type u} {Γ : Type v} {P : Type w} {d : ℕ}
     [DecidableEq L] [Fintype Γ] [DecidableEq Γ] [Fintype P]
     {A : ThresholdAutomaton L Γ P} {N : (P → ℕ) → ℕ} {D : ThresholdDomain P d}
-    (hcov : D.CoversTA A) (hsep : D.UnitSeparated A.resilience) (hunit : A.UnitUpdates)
+    (hcov : D.CoversTA A) (hnonempty : D.IntervalsNonempty A.resilience) (hunit : A.UnitUpdates)
     {σ₀ σₘ : Config L Γ P} {rs : List (Rule L Γ P)} {ss : List (Config L Γ P)}
     (hpath : CSPath A N σ₀ rs σₘ ss) :
     ACSPath (A.toAbsTA D) (σ₀.toAbsConfig D) (rs.map D.absRule) (σₘ.toAbsConfig D)
@@ -582,7 +582,7 @@ theorem cs_path_to_acs_nonspurious {L : Type u} {Γ : Type v} {P : Type w} {d : 
     ∃ w : ConcretizeWitness A N D (rs.map D.absRule)
         ((ss.map (Config.toAbsConfig D)).map AbsConfig.g),
       w.lastK = σₘ.k := by
-  have hord := hsep.strictlyOrdered
+  have hord := hnonempty.strictlyOrdered
   obtain ⟨hinit, hex⟩ := csPath_iff.mp hpath
   have hinit' := isInitialConfig_iff.mp hinit
   have hinit_abs : IsInitialAbsConfig (A.toAbsTA D) (σ₀.toAbsConfig D) := by
@@ -606,7 +606,7 @@ theorem cs_path_to_acs_nonspurious {L : Type u} {Γ : Type v} {P : Type w} {d : 
       · change absSharedStep (D.absRule r)
           (fun x => D.abstractVal s₁.p (s₁.g x)) (fun x => D.abstractVal s₂.p (s₂.g x))
         rw [hp]
-        exact concrete_to_abs_sharedStep hsep hunit hadm hrmem hsh
+        exact concrete_to_abs_sharedStep hnonempty hunit hadm hrmem hsh
   have hp_all : ∀ i (hi : i < ss.length), (ss[i]'hi).p = σ₀.p := by
     intro i hi
     have htake := hex.take i hi
@@ -684,18 +684,18 @@ private lemma acsExecution_guard_eval {L : Type u} {Γ : Type v} {d : ℕ}
   simp only [List.getElem_map]
   exact (absCounterSystem_tr_iff.mp (hex.trans i hi)).2.2.1
 
-/-- **Lemma 1 (`lem:gen-cov-pathequiv`)**: Under unit updates and unit-separated thresholds,
+/-- **Lemma 1 (`lem:gen-cov-pathequiv`)**: Under unit updates and interval integer-nonemptiness,
 `ACS(Ā)` has a non-spurious path covering `Σ_spec` if and only if `CS(A)` has a path covering
 `Σ_spec`. -/
 theorem lem_gen_cov_pathequiv {L : Type u} {Γ : Type v} {P : Type w} {d : ℕ}
     [DecidableEq L] [Fintype Γ] [DecidableEq Γ] [Fintype P]
     {A : ThresholdAutomaton L Γ P} {N : (P → ℕ) → ℕ} {D : ThresholdDomain P d}
-    (hcov : D.CoversTA A) (hsep : D.UnitSeparated A.resilience) (hunit : A.UnitUpdates)
+    (hcov : D.CoversTA A) (hnonempty : D.IntervalsNonempty A.resilience) (hunit : A.UnitUpdates)
     (spec : GenCoverSpec L Γ P) :
     (∃ σ₀ rs σₘ ss, ACSPath (A.toAbsTA D) σ₀ rs σₘ ss ∧ CoversSpec spec σₘ.k ∧
       IsNonSpuriousCover A N D rs (ss.map AbsConfig.g) σₘ.k) ↔
     CSCoversSpec A N spec := by
-  have hord := hsep.strictlyOrdered
+  have hord := hnonempty.strictlyOrdered
   constructor
   · rintro ⟨σ₀, rs, σₘ, ss, hacs, hcovs, hns⟩
     obtain ⟨_, hex⟩ := acsPath_iff.mp hacs
@@ -709,7 +709,7 @@ theorem lem_gen_cov_pathequiv {L : Type u} {Γ : Type v} {P : Type w} {d : ℕ}
   · intro hcs
     obtain ⟨σₘ, hreach, hspec⟩ := csCoversSpec_iff.mp hcs
     obtain ⟨σ₀, rs, ss, hpath⟩ := reachableCS_iff_exists_path.mp hreach
-    obtain ⟨habs, w, hlastK⟩ := cs_path_to_acs_nonspurious hcov hsep hunit hpath
+    obtain ⟨habs, w, hlastK⟩ := cs_path_to_acs_nonspurious hcov hnonempty hunit hpath
     refine ⟨σ₀.toAbsConfig D, rs.map D.absRule, σₘ.toAbsConfig D,
       ss.map (Config.toAbsConfig D), habs, hspec, isNonSpuriousCover_iff.mpr ⟨w, fun l => ?_⟩⟩
     rw [hlastK, Config.toAbsConfig_k]
@@ -718,12 +718,12 @@ theorem lem_gen_cov_pathequiv {L : Type u} {Γ : Type v} {P : Type w} {d : ℕ}
 theorem lem_cov_pathequiv {L : Type u} {Γ : Type v} {P : Type w} {d : ℕ}
     [DecidableEq L] [Fintype Γ] [DecidableEq Γ] [Fintype P]
     {A : ThresholdAutomaton L Γ P} {N : (P → ℕ) → ℕ} {D : ThresholdDomain P d}
-    (hcov : D.CoversTA A) (hsep : D.UnitSeparated A.resilience) (hunit : A.UnitUpdates)
+    (hcov : D.CoversTA A) (hnonempty : D.IntervalsNonempty A.resilience) (hunit : A.UnitUpdates)
     (Lpos : CoverSpec L) :
     (∃ σ₀ rs σₘ ss, ACSPath (A.toAbsTA D) σ₀ rs σₘ ss ∧ SatisfiesCover Lpos σₘ.k ∧
       IsNonSpuriousCover A N D rs (ss.map AbsConfig.g) σₘ.k) ↔
     CSSatisfiesCover A N Lpos := by
-  have hord := hsep.strictlyOrdered
+  have hord := hnonempty.strictlyOrdered
   constructor
   · rintro ⟨σ₀, rs, σₘ, ss, hacs, hsat, hns⟩
     obtain ⟨_, hex⟩ := acsPath_iff.mp hacs
@@ -737,23 +737,23 @@ theorem lem_cov_pathequiv {L : Type u} {Γ : Type v} {P : Type w} {d : ℕ}
   · intro hcs
     obtain ⟨σₘ, hreach, hsat⟩ := csSatisfiesCover_iff.mp hcs
     obtain ⟨σ₀, rs, ss, hpath⟩ := reachableCS_iff_exists_path.mp hreach
-    obtain ⟨habs, w, hlastK⟩ := cs_path_to_acs_nonspurious hcov hsep hunit hpath
+    obtain ⟨habs, w, hlastK⟩ := cs_path_to_acs_nonspurious hcov hnonempty hunit hpath
     refine ⟨σ₀.toAbsConfig D, rs.map D.absRule, σₘ.toAbsConfig D,
       ss.map (Config.toAbsConfig D), habs, hsat, isNonSpuriousCover_iff.mpr ⟨w, fun l => ?_⟩⟩
     rw [hlastK, Config.toAbsConfig_k]
 
-/-- **Lemma 2 (`lem:reach-cov-pathequiv`)**: Under unit updates and unit-separated thresholds,
+/-- **Lemma 2 (`lem:reach-cov-pathequiv`)**: Under unit updates and interval integer-nonemptiness,
 `ACS(Ā)` has a non-spurious path satisfying reachability specification `L_spec` if and only if
 `CS(A)` has a path satisfying `L_spec`. -/
 theorem lem_reach_cov_pathequiv {L : Type u} {Γ : Type v} {P : Type w} {d : ℕ}
     [DecidableEq L] [Fintype Γ] [DecidableEq Γ] [Fintype P]
     {A : ThresholdAutomaton L Γ P} {N : (P → ℕ) → ℕ} {D : ThresholdDomain P d}
-    (hcov : D.CoversTA A) (hsep : D.UnitSeparated A.resilience) (hunit : A.UnitUpdates)
+    (hcov : D.CoversTA A) (hnonempty : D.IntervalsNonempty A.resilience) (hunit : A.UnitUpdates)
     (spec : ReachSpec L) :
     (∃ σ₀ rs σₘ ss, ACSPath (A.toAbsTA D) σ₀ rs σₘ ss ∧ SatisfiesReach spec σₘ.k ∧
       IsNonSpuriousReach A N D rs (ss.map AbsConfig.g) σₘ.k) ↔
     CSSatisfiesReach A N spec := by
-  have hord := hsep.strictlyOrdered
+  have hord := hnonempty.strictlyOrdered
   constructor
   · rintro ⟨σ₀, rs, σₘ, ss, hacs, hsat, hns⟩
     obtain ⟨_, hex⟩ := acsPath_iff.mp hacs
@@ -771,7 +771,7 @@ theorem lem_reach_cov_pathequiv {L : Type u} {Γ : Type v} {P : Type w} {d : ℕ
   · intro hcs
     obtain ⟨σₘ, hreach, hsat⟩ := csSatisfiesReach_iff.mp hcs
     obtain ⟨σ₀, rs, ss, hpath⟩ := reachableCS_iff_exists_path.mp hreach
-    obtain ⟨habs, w, hlastK⟩ := cs_path_to_acs_nonspurious hcov hsep hunit hpath
+    obtain ⟨habs, w, hlastK⟩ := cs_path_to_acs_nonspurious hcov hnonempty hunit hpath
     refine ⟨σ₀.toAbsConfig D, rs.map D.absRule, σₘ.toAbsConfig D,
       ss.map (Config.toAbsConfig D), habs, hsat, isNonSpuriousReach_iff.mpr ⟨w, fun l => ?_⟩⟩
     rw [hlastK, Config.toAbsConfig_k]
@@ -812,17 +812,17 @@ theorem acs_path_to_zcs {L : Type u} {Γ : Type v} {d : ℕ}
 
 /-- **Unconditional precision of `(0, 1)`-abstraction for reachability** (Section 6, line 967):
 `ZCS(Ā)` has a non-spurious path satisfying `L_spec` iff `CS(A)` has a path satisfying `L_spec`.
-Notably, this requires no guard or reset restrictions beyond unit updates and unit-separated
-thresholds. -/
+Notably, this requires no guard or reset restrictions beyond unit updates and interval
+integer-nonemptiness. -/
 theorem zcs_nonspurious_reach_iff_cs {L : Type u} {Γ : Type v} {P : Type w} {d : ℕ}
     [DecidableEq L] [Fintype Γ] [DecidableEq Γ] [Fintype P]
     {A : ThresholdAutomaton L Γ P} {N : (P → ℕ) → ℕ} {D : ThresholdDomain P d}
-    (hcov : D.CoversTA A) (hsep : D.UnitSeparated A.resilience) (hunit : A.UnitUpdates)
+    (hcov : D.CoversTA A) (hnonempty : D.IntervalsNonempty A.resilience) (hunit : A.UnitUpdates)
     (spec : ReachSpec L) :
     (∃ z₀ rs zₘ zs, ZCSPath (A.toAbsTA D) z₀ rs zₘ zs ∧ SatisfiesReachZ spec zₘ.k ∧
       IsNonSpuriousZReach A N D rs (zs.map ZConfig.g) zₘ.k) ↔
     CSSatisfiesReach A N spec := by
-  have hord := hsep.strictlyOrdered
+  have hord := hnonempty.strictlyOrdered
   constructor
   · rintro ⟨z₀, rs, zₘ, zs, hzpath, ⟨hzero, hpos⟩, hns⟩
     obtain ⟨_, hex⟩ := zcsPath_iff.mp hzpath
@@ -847,7 +847,7 @@ theorem zcs_nonspurious_reach_iff_cs {L : Type u} {Γ : Type v} {P : Type w} {d 
   · intro hcs
     obtain ⟨σₘ, hreach, hsat⟩ := csSatisfiesReach_iff.mp hcs
     obtain ⟨σ₀, rs, ss, hpath⟩ := reachableCS_iff_exists_path.mp hreach
-    obtain ⟨habs, w, hlastK⟩ := cs_path_to_acs_nonspurious hcov hsep hunit hpath
+    obtain ⟨habs, w, hlastK⟩ := cs_path_to_acs_nonspurious hcov hnonempty hunit hpath
     have hzpath := acs_path_to_zcs habs
     have hgmap : ((ss.map (Config.toAbsConfig D)).map AbsConfig.toZConfig).map ZConfig.g =
         (ss.map (Config.toAbsConfig D)).map AbsConfig.g := by
@@ -864,12 +864,12 @@ theorem zcs_nonspurious_reach_iff_cs {L : Type u} {Γ : Type v} {P : Type w} {d 
 theorem zcs_nonspurious_cover_iff_cs {L : Type u} {Γ : Type v} {P : Type w} {d : ℕ}
     [DecidableEq L] [Fintype Γ] [DecidableEq Γ] [Fintype P]
     {A : ThresholdAutomaton L Γ P} {N : (P → ℕ) → ℕ} {D : ThresholdDomain P d}
-    (hcov : D.CoversTA A) (hsep : D.UnitSeparated A.resilience) (hunit : A.UnitUpdates)
+    (hcov : D.CoversTA A) (hnonempty : D.IntervalsNonempty A.resilience) (hunit : A.UnitUpdates)
     (Lpos : CoverSpec L) :
     (∃ z₀ rs zₘ zs, ZCSPath (A.toAbsTA D) z₀ rs zₘ zs ∧ SatisfiesCoverZ Lpos zₘ.k ∧
       IsNonSpuriousZReach A N D rs (zs.map ZConfig.g) zₘ.k) ↔
     CSSatisfiesCover A N Lpos := by
-  have h := zcs_nonspurious_reach_iff_cs (N := N) hcov hsep hunit Lpos.toReachSpec
+  have h := zcs_nonspurious_reach_iff_cs (N := N) hcov hnonempty hunit Lpos.toReachSpec
   simpa only [satisfiesReachZ_toReachSpec_iff, csSatisfiesReach_iff, csSatisfiesCover_iff,
     satisfiesReach_toReachSpec_iff] using h
 

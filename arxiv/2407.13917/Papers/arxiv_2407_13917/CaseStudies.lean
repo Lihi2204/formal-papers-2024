@@ -82,15 +82,15 @@ Formalization of the three constrained decision and optimization case studies fr
 
 ## Source correspondence
 
-- Section 4.2, Eqs. (18)/(18a)–(18d) & Eq. (19) (TSP-SE and TSP-PRI): `IsTSPSEMatrix`,
+- Section 4.2, Eqs. (17)/(17a)–(17d) & Eq. (18) (TSP-SE and TSP-PRI): `IsTSPSEMatrix`,
   `IsBinaryTSPSEMatrix`, `IsTSPPRIMatrix`, `IsBinaryTSPPRIMatrix`, `tspTourCost`,
   `permToMatrix`, `binaryTSPSE_iff_exists_perm`, `tspTourCost_permToMatrix`,
   `binaryTSPPRI_iff_exists_perm`, `exists_tspSE_feasible`, `exists_tspPRI_feasible`.
-- Section 5.2, Eqs. (20)/(20a)–(20c) (Partial Graph Matching with Outliers): `IsPartialGMMatrix`,
+- Section 5.2, Eqs. (19a)–(19c) (Partial Graph Matching with Outliers): `IsPartialGMMatrix`,
   `IsBinaryPartialGMMatrix`, `IsPartialBijectionMatrix`,
   `binaryPartialGM_iff_partialBijection`, `IsGraphPreservingPartialMatch`,
   `graphIsoToMatrix`, `doublyStochastic_subset_partialGM`.
-- Section 6.2 & 6.4, Eq. (21) (Portfolio Allocation and S&P 500 Benchmark): `sharpeRatio`,
+- Section 6.2 & 6.4, Eq. (20) (Portfolio Allocation and S&P 500 Benchmark): `sharpeRatio`,
   `portfolioReturn`, `IsPortfolioFeasible`, `exists_portfolioFeasible_iff_of_pos`,
   `exists_portfolioFeasible_iff_of_nonpos`, `exists_portfolioFeasible_sp500_benchmark`.
 
@@ -99,7 +99,7 @@ Formalization of the three constrained decision and optimization case studies fr
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_13917
 
@@ -240,7 +240,7 @@ def tspTourCost {n : ℕ} (D : Matrix (Fin n) (Fin n) ℝ) (X : Matrix (Fin n) (
 /-- Unfolding lemma for `tspTourCost`. -/
 lemma tspTourCost_def {n : ℕ} (D : Matrix (Fin n) (Fin n) ℝ) (X : Matrix (Fin n) (Fin n) ℝ) :
     tspTourCost D X =
-      ∑ i, ∑ j, D i j * ∑ k : Fin (n - 1), X i ⟨k.val, by omega⟩ * X j ⟨k.val + 1, by omega⟩ :=
+      ∑ i, ∑ j, D i j * ∑ k : Fin (n - 1), X i ⟨k.val, by omega⟩ * X j ⟨k.val + 1, by omega⟩ := by
   rfl
 
 /-- Nonnegativity of `tspTourCost` when `D` and `X` have nonnegative entries. -/
@@ -276,7 +276,7 @@ def permToMatrix {n : ℕ} (σ : Equiv.Perm (Fin n)) : Matrix (Fin n) (Fin n) �
 /-- Entrywise evaluation lemma for `permToMatrix`. -/
 @[simp]
 lemma permToMatrix_apply {n : ℕ} (σ : Equiv.Perm (Fin n)) (i k : Fin n) :
-    permToMatrix σ i k = if σ k = i then 1 else 0 :=
+    permToMatrix σ i k = if σ k = i then 1 else 0 := by
   rfl
 
 /-- Every permutation matrix `permToMatrix σ` is doubly stochastic. -/
@@ -611,7 +611,7 @@ def reverseTourMatrix {n : ℕ} (X : Matrix (Fin n) (Fin n) ℝ) : Matrix (Fin n
 /-- Entrywise evaluation lemma for `reverseTourMatrix`. -/
 @[simp]
 lemma reverseTourMatrix_apply {n : ℕ} (X : Matrix (Fin n) (Fin n) ℝ) (i k : Fin n) :
-    reverseTourMatrix X i k = X i ⟨n - 1 - k.val, by have := k.isLt; omega⟩ :=
+    reverseTourMatrix X i k = X i ⟨n - 1 - k.val, by have := k.isLt; omega⟩ := by
   rfl
 
 /-- Reversing the tour order twice recovers the original matrix. -/
@@ -767,7 +767,7 @@ def graphIsoToMatrix {n₁ n₂ : ℕ} {G₁ : SimpleGraph (Fin n₁)} {G₂ : S
 @[simp]
 lemma graphIsoToMatrix_apply {n₁ n₂ : ℕ} {G₁ : SimpleGraph (Fin n₁)} {G₂ : SimpleGraph (Fin n₂)}
     (e : G₁ ≃g G₂) (i : Fin n₁) (j : Fin n₂) :
-    graphIsoToMatrix e i j = if e i = j then 1 else 0 :=
+    graphIsoToMatrix e i j = if e i = j then 1 else 0 := by
   rfl
 
 /-- Every graph isomorphism `e : G₁ ≃g G₂` induces a binary partial graph matching matrix for
@@ -873,7 +873,7 @@ def partialDiagMatrix (n₁ n₂ k : ℕ) : Matrix (Fin n₁) (Fin n₂) ℝ :=
 /-- Entrywise evaluation lemma for `partialDiagMatrix`. -/
 @[simp]
 lemma partialDiagMatrix_apply (n₁ n₂ k : ℕ) (i : Fin n₁) (j : Fin n₂) :
-    partialDiagMatrix n₁ n₂ k i j = if i.val = j.val ∧ i.val < k then 1 else 0 :=
+    partialDiagMatrix n₁ n₂ k i j = if i.val = j.val ∧ i.val < k then 1 else 0 := by
   rfl
 
 /-- Feasibility of `partialDiagMatrix n₁ n₂ k` whenever `k ≤ n₁`, `k ≤ n₂`, and `(k : ℝ) ≤ φ`. -/
@@ -946,7 +946,7 @@ noncomputable def sharpeRatio (expectedReturn riskFreeRate risk : ℝ) : ℝ :=
 
 /-- Unfolding lemma for `sharpeRatio`. -/
 lemma sharpeRatio_def (expectedReturn riskFreeRate risk : ℝ) :
-    sharpeRatio expectedReturn riskFreeRate risk = (expectedReturn - riskFreeRate) / risk :=
+    sharpeRatio expectedReturn riskFreeRate risk = (expectedReturn - riskFreeRate) / risk := by
   rfl
 
 /-- Strict positivity of the Sharpe ratio when expected return exceeds the risk-free rate and
@@ -988,7 +988,7 @@ def portfolioReturn {n : ℕ} (assetReturns x : Fin n → ℝ) : ℝ :=
 
 /-- Unfolding lemma for `portfolioReturn`. -/
 lemma portfolioReturn_def {n : ℕ} (assetReturns x : Fin n → ℝ) :
-    portfolioReturn assetReturns x = ∑ i, assetReturns i * x i :=
+    portfolioReturn assetReturns x = ∑ i, assetReturns i * x i := by
   rfl
 
 /-- Portfolio feasibility predicate combining box bounds `x_i ∈ [0, 1]`, the budget simplex

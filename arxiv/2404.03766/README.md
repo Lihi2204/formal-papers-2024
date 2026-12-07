@@ -1,5 +1,7 @@
 # Finite-Time Linear-Quadratic Optimal Control of Partial Differential-Algebraic Equations
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ala' Alalabi and Kirsten Morris, *Finite-time Linear-Quadratic optimal
 control of partial differential-algebraic equations* (`arXiv:2404.03766v1`).
 

@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ashok Vardhan Makkuva, Marco Bondaschi,
    Chanakya Ekbote, Adway Girish, Alliot Nagle, Hyeji Kim, Michael Gastpar, "Local to Global:
-   Learning Dynamics and Effect of Initialization for Transformers", arXiv:2406.03072 (v1),
-   https://arxiv.org/abs/2406.03072v1. Original paper copyright (c) 2024 the author(s), licensed
+   Learning Dynamics and Effect of Initialization for Transformers", arXiv:2406.03072 (v2),
+   https://arxiv.org/abs/2406.03072v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -56,11 +56,11 @@ identity on `{θ | θ 1 ≠ 0 ∨ θ 0 = 0}`, and counterexamples showing non-di
 
 ## Source correspondence
 
-- `arXiv:2406.03072v1`, `loss_wo_bias.tex` and `proofs_wo_bias.tex`.
+- `arXiv:2406.03072v2`, `loss_wo_bias.tex` and `proofs_wo_bias.tex`.
 
 ## Formalization Notes
 
-In `arXiv:2406.03072v1`, `loss_wo_bias.tex`, the block Schur-complement
+In `arXiv:2406.03072v2`, `loss_wo_bias.tex`, the block Schur-complement
 Hessian formula `H(θ) = H_θθ - H_bθᵀ H_bb⁻¹ H_bθ` is stated for all `θ ∈ ℝ²`. Because
 `w ↦ w |w|` fails to be twice differentiable at `w = 0`, at any `!₂[e, 0]` with `e ≠ 0` and
 `e² ≠ eStar p q`, neither the 2D Hessian of `L(θ)` nor the 3D Hessian of `L(b_*(θ), θ)` exists

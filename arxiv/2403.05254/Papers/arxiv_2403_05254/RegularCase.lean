@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Saieed Akbari, Reza Hosseini Dolatabadi,
    Mohsen Jamaali, Sandi Klavžar, Nazanin Movarraei, "On the Δ-edge stability number of
-   graphs", arXiv:2403.05254 (v1), https://arxiv.org/abs/2403.05254, DOI:
+   graphs", arXiv:2403.05254 (v2), https://arxiv.org/abs/2403.05254, DOI:
    https://doi.org/10.1016/j.ejc.2025.104167. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -31,7 +31,7 @@ import Mathlib.Tactic.Ring
 # The Regular Case and Asymptotic Maximum-Degree Bounds
 
 This module formalizes Section 4 (`\label{sec:regular}`, lines 276–495 of `main.tex`) of Akbari,
-Hosseini Dolatabadi, Jamaali, Klavžar, and Movarraei (`arXiv:2403.05254v1`) on canonical `Mathlib`
+Hosseini Dolatabadi, Jamaali, Klavžar, and Movarraei (`arXiv:2403.05254v2`) on canonical `Mathlib`
 and `PaperLib` `SimpleGraph` carriers under standard Lean axioms:
 
 - **Theorem 4.1 (`\label{thm:mike&anders}`, Henning–Yeo 2007)**: matching lower bounds and
@@ -89,13 +89,13 @@ and `PaperLib` `SimpleGraph` carriers under standard Lean axioms:
 
 ## Formalization notes
 
-- **Corollary 4.3** (`main.tex`, lines 323–328, `arXiv:2403.05254v1`) omits the small odd-order
+- **Corollary 4.3** (`main.tex`, lines 323–328, `arXiv:2403.05254v2`) omits the small odd-order
   regular exceptions where `(n + 1) / 2` strictly exceeds `(1 - (k^2 + 4)/(2(k^2 + k + 2))) * n`:
   on `K_5` (`k = 4`, `n = 5`), `edgeStability = 3 > 30 / 11`
   (`counterexample_even_maxDegree_ge_four_small_odd`). Adding the necessary and sufficient side
   condition `¬ G.IsRegularOfDegree k ∨ Even n ∨ k^2 + k + 2 ≤ (k - 2) * n` repairs the corollary
   (`edgeStability_le_of_connected_even_maxDegree`, `not_edgeStability_le_of_regular_odd_card_lt`).
-- **Corollary 4.4** (`main.tex`, lines 468–473, `arXiv:2403.05254v1`) omits connectedness: disjoint
+- **Corollary 4.4** (`main.tex`, lines 468–473, `arXiv:2403.05254v2`) omits connectedness: disjoint
   unions of `m` copies of the `16`-vertex connected `3`-regular Henning–Yeo tight graph violate
   `(f(3) + ε) * n` for arbitrarily large `n` (`counterexample_odd_maxDegree_disconnected`). Adding
   `G.Connected` yields the uniform asymptotic bound (`edgeStability_le_odd_maxDegree_asymptotic`).

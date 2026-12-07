@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2403.09456`: Edge-Apexing in Hereditary Classes of Graphs
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Jagdeep Singh and Vaidy Sivaraman, *"Edge-apexing in hereditary classes of graphs"*, verifying every compiled definition, lemma, proposition, theorem, Algorithm 1, and all 32 minimal forbidden induced subgraphs for edge-apex cographs across orders 5–8 (`Figures 1–4`) under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of Jagdeep Singh and Vaidy Sivaraman, *"Edge-apexing in her
 - **Title**: *Edge-apexing in hereditary classes of graphs*
 - **Author(s)**: Jagdeep Singh, Vaidy Sivaraman
 - **Copyright**: Copyright © 2025 Jagdeep Singh, Vaidy Sivaraman (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2403.09456 (`arXiv:2403.09456`); DOI: https://doi.org/10.1016/j.disc.2024.114234; Discrete Mathematics (Rank #107)
+- **Source**: https://arxiv.org/abs/2403.09456 (`arXiv:2403.09456v1`); DOI: https://doi.org/10.1016/j.disc.2024.114234; Discrete Mathematics (Rank #107)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohsen Fathi, J. R. Villanueva, Thiago R.
    P. Caramês, Alejandro Morales-Díaz, "Null geodesics around a black hole with weakly coupled
-   global monopole charge", arXiv:2409.17031 (v1), https://arxiv.org/abs/2409.17031v1, DOI:
+   global monopole charge", arXiv:2409.17031 (v2), https://arxiv.org/abs/2409.17031v2, DOI:
    https://doi.org/10.1016/j.aop.2024.169863. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -44,13 +44,13 @@ charge.
 
 ## Source correspondence
 
-Formalized from `arXiv:2409.17031v1` (`Article_main.tex`, `sec:overview`, `sec:dynamics`,
+Formalized from `arXiv:2409.17031v2` (`Article_main.tex`, `sec:overview`, `sec:dynamics`,
 `subsec:angular`): metric functions (`eq:A(r)`, `eq:B(r)`), effective potential (`eq:V(r)_0`,
 `eq:drdphi_0`), and orbital polynomials (`eq:drdphi_1`).
 
 ## Formalization Notes
 
-In `arXiv:2409.17031v1` (`subsec:angular`, `\bar{a}_3` of `\mathcal{P}_4(r)`), the cubic
+In `arXiv:2409.17031v2` (`subsec:angular`, `\bar{a}_3` of `\mathcal{P}_4(r)`), the cubic
 coefficient is printed as `15 r_s \alpha b^2 (1 - \delta)` instead of `-r_s b^2`.
 `MonopoleBHParams.orbitalPolyFour` uses `-p.schwarzschildRadius * b ^ 2` so that
 `\mathcal{P}_4(r) = b^2 r^4 B(r)` holds identically.

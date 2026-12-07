@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Zuyev, Lihong Feng, Peter Benner,
    "Estimates of the Kolmogorov n-width for nonlinear transformations with application to
-   distributed-parameter control systems", arXiv:2403.06029 (v1),
+   distributed-parameter control systems", arXiv:2403.06029 (v2),
    https://arxiv.org/abs/2403.06029, DOI: https://doi.org/10.1109/LCSYS.2024.3418314. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,7 +23,7 @@ import Mathlib.LinearAlgebra.Dimension.Free
 
 This module formalizes Section 3 (`sec_nonlinear`, lines 173–310) of Alexander Zuyev, Lihong Feng,
 and Peter Benner, *Estimates of the Kolmogorov n-width for nonlinear transformations with
-application to distributed-parameter control systems* (`arXiv:2403.06029v1`).
+application to distributed-parameter control systems* (`arXiv:2403.06029v2`).
 
 We study nonlinear operators $\pi : X \to Y$ between normed spaces over a general nontrivially
 normed field $\mathbb{k}$ (covering both $\mathbb{R}$ and $\mathbb{C}$) decomposed in the form
@@ -65,7 +65,7 @@ d_n(K)_{\mathbb{C}}$.
 ## Source correspondence
 
 * `Kolmogorov-width-preprint_1_.tex` (`sec_nonlinear`, lines 173–310,
-  `arXiv:2403.06029v1`):
+  `arXiv:2403.06029v2`):
   - Operator decomposition `pi_general` (lines 174–183):
     `Papers.«arxiv-2403.06029».affineOperatorImage`.
   - Lemma `lem4`, equations `pi_inclusion`, `Wy`, `r2_ineq` (lines 196–227):
@@ -86,7 +86,7 @@ d_n(K)_{\mathbb{C}}$.
     `Papers.«arxiv-2403.06029».kolmogorovWidth_real_le_complex`.
 -/
 
-@[expose] public section
+public section
 
 open scoped NNReal ENNReal Pointwise
 
@@ -498,6 +498,94 @@ theorem kolmogorovWidth_real_le_complex {E : Type*}
     kolmogorovWidth_eq_toReal_eKolmogorovWidth]
   exact ENNReal.toReal_mono (eKolmogorovWidth_ne_top_of_isBounded ℂ hK n)
     (eKolmogorovWidth_real_le_complex K n)
+
+private lemma exists_complexSubmodule_superset_of_rank_le {E : Type*} [AddCommGroup E]
+    [Module ℂ E] (V : Submodule ℝ E) {n : ℕ} (hV : Module.rank ℝ V ≤ n) :
+    ∃ W : Submodule ℂ E, (V : Set E) ⊆ (W : Set E) ∧ Module.rank ℂ W ≤ n := by
+  have hfinR : Module.Finite ℝ V :=
+    Module.rank_lt_aleph0_iff.mp (hV.trans_lt Cardinal.natCast_lt_aleph0)
+  let b := Module.finBasis ℝ V
+  let W : Submodule ℂ E := Submodule.span ℂ (Set.range fun i ↦ (b i : E))
+  refine ⟨W, ?_, ?_⟩
+  · intro x hx
+    have hmem : (⟨x, hx⟩ : V) ∈ Submodule.span ℝ (Set.range b) := by
+      rw [b.span_eq]; trivial
+    have hmem_map : x ∈ (Submodule.span ℝ (Set.range b)).map V.subtype :=
+      ⟨⟨x, hx⟩, hmem, rfl⟩
+    rw [Submodule.map_span] at hmem_map
+    have hrange : (⇑V.subtype '' Set.range b) = Set.range fun i ↦ (b i : E) := by
+      ext y; simp
+    rw [hrange] at hmem_map
+    have hsub : Submodule.span ℝ (Set.range fun i ↦ (b i : E)) ≤ W.restrictScalars ℝ := by
+      refine Submodule.span_le.mpr ?_
+      rintro y ⟨i, rfl⟩
+      exact Submodule.subset_span ⟨i, rfl⟩
+    exact hsub hmem_map
+  · classical
+    have hrange_fin : (Set.range fun i ↦ (b i : E)) =
+        ↑(Finset.univ.image fun i ↦ (b i : E)) := by
+      ext y; simp
+    have hrank_le : Module.rank ℂ W ≤ ((Module.finrank ℝ V : ℕ) : Cardinal) := by
+      calc
+        Module.rank ℂ W ≤ Cardinal.mk (Set.range fun i ↦ (b i : E)) := rank_span_le _
+        _ = ((Finset.univ.image fun i ↦ (b i : E)).card : Cardinal) := by
+          rw [hrange_fin, Finset.coe_sort_coe, Cardinal.mk_coe_finset]
+        _ ≤ ((Finset.univ : Finset (Fin (Module.finrank ℝ V))).card : Cardinal) := by
+          exact_mod_cast Finset.card_image_le
+        _ = (Module.finrank ℝ V : Cardinal) := by simp
+    have hfinrankR : Module.finrank ℝ V ≤ n :=
+      Nat.cast_le.mp ((Module.finrank_eq_rank ℝ V).trans_le hV)
+    exact hrank_le.trans (Nat.cast_le.mpr hfinrankR)
+
+/-- Complex-to-real upper comparison for extended affine Kolmogorov widths in `ℝ≥0∞`:
+$d_n(K)_{\mathbb{C}} \le d_n(K)_{\mathbb{R}}$. -/
+theorem eAffineKolmogorovWidth_complex_le_real {E : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℂ E] (K : Set E) (n : ℕ) :
+    eAffineKolmogorovWidth ℂ K n ≤ eAffineKolmogorovWidth ℝ K n := by
+  refine le_eAffineKolmogorovWidth_iff.mpr fun W ⟨⟨c, hc⟩, hrank⟩ ↦ ?_
+  obtain ⟨V, hsub, hVrank⟩ := exists_complexSubmodule_superset_of_rank_le W.direction hrank
+  let W_ℂ : AffineSubspace ℂ E := AffineSubspace.mk' c V
+  have hW_sub : (W : Set E) ⊆ (W_ℂ : Set E) := by
+    intro x hx
+    change x -ᵥ c ∈ V
+    rw [vsub_eq_sub]
+    have hdir : x - c ∈ W.direction := AffineSubspace.vsub_mem_direction hx hc
+    exact hsub hdir
+  have hW_ℂ : IsAffineSubspaceOfRankLe ℂ E n W_ℂ := by
+    refine ⟨⟨c, AffineSubspace.self_mem_mk' c V⟩, ?_⟩
+    rw [AffineSubspace.direction_mk']
+    exact hVrank
+  exact (eAffineKolmogorovWidth_le_eWorstSetApproxError hW_ℂ).trans
+    (eWorstSetApproxError_anti_set hW_sub)
+
+/-- Complex-to-real upper comparison for affine Kolmogorov widths on bounded sets:
+$d_n(K)_{\mathbb{C}} \le d_n(K)_{\mathbb{R}}$. -/
+theorem affineKolmogorovWidth_complex_le_real {E : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℂ E] {K : Set E} (hK : Bornology.IsBounded K) (n : ℕ) :
+    affineKolmogorovWidth ℂ K n ≤ affineKolmogorovWidth ℝ K n := by
+  rw [affineKolmogorovWidth_eq_toReal_eAffineKolmogorovWidth,
+    affineKolmogorovWidth_eq_toReal_eAffineKolmogorovWidth]
+  exact ENNReal.toReal_mono (eAffineKolmogorovWidth_ne_top_of_isBounded ℝ hK n)
+    (eAffineKolmogorovWidth_complex_le_real K n)
+
+/-- Complex-to-real upper comparison for extended linear Kolmogorov widths in `ℝ≥0∞`:
+$D_n(K)_{\mathbb{C}} \le D_n(K)_{\mathbb{R}}$. -/
+theorem eKolmogorovWidth_complex_le_real {E : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℂ E] (K : Set E) (n : ℕ) :
+    eKolmogorovWidth ℂ K n ≤ eKolmogorovWidth ℝ K n := by
+  refine le_eKolmogorovWidth_iff.mpr fun V hV ↦ ?_
+  obtain ⟨W, hsub, hWrank⟩ := exists_complexSubmodule_superset_of_rank_le V hV
+  exact (eKolmogorovWidth_le_eWorstSetApproxError hWrank).trans (eWorstSetApproxError_anti_set hsub)
+
+/-- Complex-to-real upper comparison for linear Kolmogorov widths on bounded sets:
+$D_n(K)_{\mathbb{C}} \le D_n(K)_{\mathbb{R}}$. -/
+theorem kolmogorovWidth_complex_le_real {E : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℂ E] {K : Set E} (hK : Bornology.IsBounded K) (n : ℕ) :
+    Metric.kolmogorovWidth ℂ K n ≤ Metric.kolmogorovWidth ℝ K n := by
+  rw [kolmogorovWidth_eq_toReal_eKolmogorovWidth,
+    kolmogorovWidth_eq_toReal_eKolmogorovWidth]
+  exact ENNReal.toReal_mono (eKolmogorovWidth_ne_top_of_isBounded ℝ hK n)
+    (eKolmogorovWidth_complex_le_real K n)
 
 end RankSplittingAndComplex
 

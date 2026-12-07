@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2401.13143` — Are Most Boolean Functions Determined by Low Frequencies?
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Roman Vershynin, *"Are most Boolean functions determined by low frequencies?"*, `arXiv:2401.13143` (`nonuniqueness-final.tex`, 2024-01-23).
 
 ## Formalization Notes
@@ -49,7 +51,7 @@ All items below refer strictly to compiled text in `nonuniqueness-final.tex` pri
 - **Title**: *Are most Boolean functions determined by low frequencies?*
 - **Author / Creator**: Roman Vershynin (Department of Mathematics, University of California, Irvine)
 - **Copyright**: Copyright © 2024 Roman Vershynin (retained under the Creative Commons license below)
-- **Source**: [https://arxiv.org/abs/2401.13143](https://arxiv.org/abs/2401.13143) (`arXiv:2401.13143`, dated 2024-01-23; compiled source file `nonuniqueness-final.tex`; no separate `vN` revision tag is supplied in the local source license metadata)
+- **Source**: [https://arxiv.org/abs/2401.13143](https://arxiv.org/abs/2401.13143) (`arXiv:2401.13143v2`, dated 2024-01-23; compiled source file `nonuniqueness-final.tex`; no separate `vN` revision tag is supplied in the local source license metadata)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The source work and this adapted formalization are provided as-is and without warranties of any kind (see Section 5 of the CC BY 4.0 license at [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2401_13143/` (and `Papers/arxiv_2401_13143.lean`) together with `README.md` are an AI-generated formalization adapted from the source preprint, translating and formalizing its mathematical definitions, theorems, and proofs into Lean 4 (including explicit statement repairs and counterexamples documented in `## Formalization Notes`). No endorsement by or affiliation with Roman Vershynin or the copyright holder is implied.

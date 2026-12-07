@@ -1,5 +1,7 @@
 # On an Erdős-Szekeres Game (`arXiv:2411.17875`)
 
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Lara Pudwell's paper *On an Erdős-Szekeres Game* (`ESgame_final.tex`),
 verified unconditionally **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`)
 with zero custom axioms and zero `sorry`s.
@@ -7,7 +9,7 @@ with zero custom axioms and zero `sorry`s.
 ## Formalization Notes
 
 Formalized from Lara Pudwell, *On an Erdős-Szekeres Game*,
-`ESgame_final.tex` (`arXiv:2411.17875v2`, *Discrete Mathematics &
+`ESgame_final.tex` (`arXiv:2411.17875v5`, *Discrete Mathematics &
 Theoretical Computer Science*, vol. 27:1, Permutation Patterns 2024, Special issues,
 published 2026-02-27, issue date 2026-03-09, `dmtcs:14855`, DOI `10.46298/dmtcs.14855`).
 
@@ -124,7 +126,7 @@ results of the paper hold unconditionally under the repaired invariants.
 - **Title**: *On an Erdős-Szekeres Game*
 - **Author(s)**: Lara Pudwell
 - **Copyright**: Copyright © 2026 Lara Pudwell (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2411.17875 (`arXiv:2411.17875v2`, submitted 2024-11-28; DOI:
+- **Source**: https://arxiv.org/abs/2411.17875 (`arXiv:2411.17875v5`, submitted 2024-11-28; DOI:
   https://doi.org/10.46298/dmtcs.14855; *Discrete Mathematics & Theoretical Computer Science*, vol.
   27:1, Permutation Patterns 2024, Special issues, published 2026-02-27, issue date 2026-03-09,
   `dmtcs:14855`).

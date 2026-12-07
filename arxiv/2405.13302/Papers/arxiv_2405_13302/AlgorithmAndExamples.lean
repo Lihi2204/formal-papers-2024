@@ -13,9 +13,9 @@ module
 public import Papers.arxiv_2405_13302.HypergraphCurvature
 
 /-!
-# Algorithm 1, Source Erratum Counterexample, and Sharp Curvature Benchmarks
+# Algorithm 1, Sum-Range Discrepancy Counterexample, and Sharp Curvature Benchmarks
 
-Formalization of Section 4 (`\label{alg:ricci_curvature}`, `main.tex`, lines 244–277) of Kang and
+Formalization of Section 4 (Algorithm 1, `main.tex`, lines 244–277) of Kang and
 Park (`arXiv:2405.13302v1`), comparing the verbatim pseudocode of Algorithm 1 against the
 repaired common-neighbor algorithm and establishing non-vacuity and sharpness across graphs,
 lazy walks, weighted graphs, and hypergraphs.
@@ -23,8 +23,8 @@ lazy walks, weighted graphs, and hypergraphs.
 ## Main declarations
 
 - `Papers.arxiv_2405_13302.verbatimAlgorithm1`: literal formalization of Algorithm 1
-  (`\label{alg:ricci_curvature}`, `main.tex`, lines 253–275), summing `max(ν_x(v), ν_y(v))` and
-  min(ν_x(v), ν_y(v))` over all `v ∈ V`.
+  (`main.tex`, lines 253–275), summing `max(ν_x(v), ν_y(v))` and
+  `min(ν_x(v), ν_y(v))` over all `v ∈ V`.
 - `Papers.arxiv_2405_13302.repairedAlgorithm1`,
   `Papers.arxiv_2405_13302.repairedAlgorithm1_eq_fastWassersteinBound`,
   `Papers.arxiv_2405_13302.wassersteinEDist_le_repairedAlgorithm1`: repaired `O(n)` algorithm
@@ -41,32 +41,32 @@ lazy walks, weighted graphs, and hypergraphs.
 
 ## Source correspondence
 
-- `\label{alg:ricci_curvature}` (`main.tex`, lines 253–275):
+- Algorithm 1 (`main.tex`, lines 253–275):
   `verbatimAlgorithm1`, `repairedAlgorithm1`, `wassersteinEDist_le_repairedAlgorithm1`.
 
 ## Formalization Notes
 
-- Algorithm 1 (`\label{alg:ricci_curvature}`, `main.tex`, line 260) sums over all vertices
+- Algorithm 1 (`main.tex`, line 260) sums over all vertices
   `v ∈ V` instead of common neighbors `v ~ x, v ~ y` (as stated in Theorem 3, lines 234–235).
   On `treeSixGraph` (edge `0 — 1` with two leaves attached to `0` and two leaves attached to `1`),
   `verbatimAlgorithm1` outputs `4 / 3 < 5 / 3 = W₁(μ_0, μ_1)`, violating the upper bound.
   See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory
 open scoped ENNReal NNReal BigOperators
 
 namespace Papers.arxiv_2405_13302
 
-/-! ### 1. Algorithm 1 (`\label{alg:ricci_curvature}`, `main.tex`, lines 253–275) -/
+/-! ### 1. Algorithm 1 (`main.tex`, lines 253–275) -/
 
 section AlgorithmOne
 
 variable {X : Type*} [MetricSpace X] [MeasurableSpace X]
 
-/-- Literal formalization of Algorithm 1 (`\label{alg:ricci_curvature}`, `main.tex`, lines 253–275),
+/-- Literal formalization of Algorithm 1 (`main.tex`, lines 253–275),
 which iterates `for all v ∈ V` over the entire vertex set `V`. -/
 noncomputable def verbatimAlgorithm1 (V : Finset X) (μ : X → Measure X) (x y : X) : ℝ :=
   let α := lazinessParam μ x y
@@ -82,9 +82,27 @@ noncomputable def verbatimAlgorithm1 (V : Finset X) (μ : X → Measure X) (x y 
     else w1
   α + (1 - α) * w2
 
+omit [MetricSpace X] in
+/-- Definitional unfolding for `verbatimAlgorithm1`. -/
+lemma verbatimAlgorithm1_def (V : Finset X) (μ : X → Measure X) (x y : X) :
+    verbatimAlgorithm1 V μ x y =
+      let α := lazinessParam μ x y
+      let ν := nonLazyComponent α μ
+      let maxSum := ∑ v ∈ V, max ((ν x {v}).toReal) ((ν y {v}).toReal)
+      let minSum := ∑ v ∈ V, min ((ν x {v}).toReal) ((ν y {v}).toReal)
+      let w0 := 1 - minSum
+      let w1 := if 1 - (ν x {y}).toReal - (ν y {x}).toReal - maxSum > 0 then
+          w0 + (1 - (ν x {y}).toReal - (ν y {x}).toReal - maxSum)
+        else w0
+      let w2 := if 1 - (ν x {y}).toReal - (ν y {x}).toReal - minSum > 0 then
+          w1 + (1 - (ν x {y}).toReal - (ν y {x}).toReal - minSum)
+        else w1
+      α + (1 - α) * w2 := by
+  rfl
+
 /-- Repaired Algorithm 1, restricting the loop in line 260 to
 the common-neighbor set `C = {v ∈ X | dist x v = 1 ∧ dist y v = 1}` in accordance with Theorem 3
-(`\label{thm:main}`, lines 234–235). -/
+(`main.tex`, lines 234–235). -/
 noncomputable def repairedAlgorithm1 (C : Finset X) (μ : X → Measure X) (x y : X) : ℝ :=
   let α := lazinessParam μ x y
   let ν := nonLazyComponent α μ
@@ -131,6 +149,14 @@ noncomputable def finsetUnivWithGraphDist {n : ℕ} (G : SimpleGraph (Fin n)) :
     Finset G.WithGraphDist := by
   classical
   exact (Finset.univ : Finset (Fin n)).image (SimpleGraph.WithGraphDist.ofVert (Γ := G))
+
+/-- Definitional characterization of `finsetUnivWithGraphDist` for any `DecidableEq` instance. -/
+lemma finsetUnivWithGraphDist_eq {n : ℕ} (G : SimpleGraph (Fin n))
+    [DecidableEq G.WithGraphDist] :
+    finsetUnivWithGraphDist G =
+      (Finset.univ : Finset (Fin n)).image (SimpleGraph.WithGraphDist.ofVert (Γ := G)) := by
+  ext z
+  simp [finsetUnivWithGraphDist]
 
 private lemma nonLazyComponent_zero_singleton {X : Type*} [MeasurableSpace X]
     [DiscreteMeasurableSpace X] (μ : X → Measure X) (x z : X) :
@@ -203,16 +229,16 @@ section Counterexample
 
 /-- Adjacency predicate for the 6-vertex tree `T₆`: edge `0 — 1` with two leaves `2, 3` attached to
 `0` and two leaves `4, 5` attached to `1`. -/
-def treeSixAdj (u v : Fin 6) : Bool :=
+@[expose] def treeSixAdj (u v : Fin 6) : Bool :=
   (u == 0 && (v == 1 || v == 2 || v == 3)) ||
   (v == 0 && (u == 1 || u == 2 || u == 3)) ||
   (u == 1 && (v == 4 || v == 5)) ||
   (v == 1 && (u == 4 || u == 5))
 
 /-- Connected 6-vertex tree `T₆` (`0 — 1` with two leaves on each endpoint), demonstrating that
-Algorithm 1 (`\label{alg:ricci_curvature}`, line 260) fails when summing over `v ∈ V` instead of
+Algorithm 1 (`main.tex`, line 260) fails when summing over `v ∈ V` instead of
 common neighbors. -/
-def treeSixGraph : SimpleGraph (Fin 6) where
+@[expose] def treeSixGraph : SimpleGraph (Fin 6) where
   Adj u v := treeSixAdj u v = true
   symm := ⟨fun u v ↦ by fin_cases u <;> fin_cases v <;> simp [treeSixAdj]⟩
   loopless := ⟨fun u ↦ by fin_cases u <;> simp [treeSixAdj]⟩
@@ -368,8 +394,10 @@ theorem four_thirds_lt_wassersteinEDist_treeSixGraph :
       (SimpleGraph.WithGraphDist.ofVert (Γ := treeSixGraph) 1))
     (ν := graphNeighborMeasure treeSixGraph
       (SimpleGraph.WithGraphDist.ofVert (Γ := treeSixGraph) 0))
-    (isFinitelySupported_graphNeighborMeasure treeSixGraph _).choose_spec
-    (isFinitelySupported_graphNeighborMeasure treeSixGraph _).choose_spec
+    ((isFinitelySupported_def _).1
+      (isFinitelySupported_graphNeighborMeasure treeSixGraph) _).choose_spec
+    ((isFinitelySupported_def _).1
+      (isFinitelySupported_graphNeighborMeasure treeSixGraph) _).choose_spec
     hlip
   have hfin : Finite treeSixGraph.WithGraphDist :=
     Finite.of_injective (fun x ↦ x.toVert) (fun _ _ h ↦ SimpleGraph.WithGraphDist.ext h)
@@ -544,8 +572,8 @@ theorem lazy_K3_curvature_benchmark :
     fin_cases v <;> simp [hd0, hd1, hd2]
   have hlazy_ge := ollivierCurvature_lazyMeasure_ge (α := 1 / 2) (by norm_num) (by norm_num)
     (graphNeighborMeasure K3)
-    (isFinitelySupported_graphNeighborMeasure K3 x0).choose_spec
-    (isFinitelySupported_graphNeighborMeasure K3 x1).choose_spec hd
+    ((isFinitelySupported_def _).1 (isFinitelySupported_graphNeighborMeasure K3) x0).choose_spec
+    ((isFinitelySupported_def _).1 (isFinitelySupported_graphNeighborMeasure K3) x1).choose_spec hd
   have hbase := fastCurvatureBound_K3_sharp.2
   change (1 / 2 : ℝ) ≤ ollivierCurvature (localKernel (graphNeighborMeasure K3)) x0 x1 at hbase
   linarith
@@ -553,6 +581,12 @@ theorem lazy_K3_curvature_benchmark :
 /-- Symmetric positive edge weights on `K₃` with `w(0, 1) = 2` and `w(0, 2) = w(1, 2) = 1`. -/
 def weightedK3Weight (u v : Fin 3) : ℝ :=
   if u = v then 0 else if (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 0) then 2 else 1
+
+/-- Definitional unfolding for `weightedK3Weight`. -/
+lemma weightedK3Weight_def (u v : Fin 3) :
+    weightedK3Weight u v =
+      if u = v then 0 else if (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 0) then 2 else 1 := by
+  rfl
 
 /-- `weightedK3Weight` is a valid positive symmetric edge weight on `K₃`. -/
 theorem isPosEdgeWeight_weightedK3 :
@@ -603,6 +637,14 @@ def hyperThreeGraph : Hypergraph (Fin 4) where
     intro e _ x _
     exact Set.mem_univ x
 
+/-- Definitional unfolding for `hyperThreeGraph`'s vertex and edge sets. -/
+lemma hyperThreeGraph_def :
+    hyperThreeGraph.vertexSet = Set.univ ∧
+      hyperThreeGraph.edgeSet =
+        {((({0, 1, 2} : Finset (Fin 4)) : Set (Fin 4))),
+         ((({1, 2, 3} : Finset (Fin 4)) : Set (Fin 4)))} := by
+  exact ⟨rfl, rfl⟩
+
 /-- `hyperThreeGraph` is connected (`Fact hyperThreeGraph.IsConnected`). -/
 instance instFactConnectedHyperThreeGraph : Fact hyperThreeGraph.IsConnected := by
   refine ⟨⟨⟨0, Set.mem_univ 0⟩, fun u _ v _ ↦ ?_⟩⟩
@@ -628,6 +670,7 @@ instance instFactConnectedHyperThreeGraph : Fact hyperThreeGraph.IsConnected := 
     · exact SimpleGraph.Adj.reachable h01
     · exact SimpleGraph.Adj.reachable h02
     · exact (SimpleGraph.Adj.reachable h01).trans (SimpleGraph.Adj.reachable h13)
+  rw [← hyperPrimalGraph_def]
   exact (h0 u).symm.trans (h0 v)
 
 /-- **Hypergraph Curvature Benchmark.**
@@ -673,6 +716,7 @@ theorem hyperThreeGraph_equalNodes_benchmark :
           by decide, by decide⟩ (by decide)⟩
   have hsupp := isUnitBallSupported_equalNodesMeasure hyperThreeGraph
   have hfin : IsFinitelySupported (equalNodesMeasure hyperThreeGraph) := by
+    rw [isFinitelySupported_def]
     intro _
     let S : Finset (hyperPrimalGraph hyperThreeGraph).WithGraphDist :=
       (Finset.univ : Finset (Fin 4)).image fun w ↦

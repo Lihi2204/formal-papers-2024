@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Juan Vidal Alegría, Ove Edfors, "Channel
-   Orthogonalization in Panel-Based LIS", arXiv:2405.01919 (v1),
-   https://arxiv.org/abs/2405.01919v1. Original paper copyright (c) 2025 the author(s), licensed
+   Orthogonalization in Panel-Based LIS", arXiv:2405.01919 (v2),
+   https://arxiv.org/abs/2405.01919v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,7 +18,7 @@ public import Papers.arxiv_2405_01919.Defs
 This module formalizes the system model, receive-and-retransmit (RRTx) signal recurrence,
 space-time inter-symbol interference (ISI) channel matrix, and block-tridiagonal Gram matrix
 decomposition for panel-based large intelligent surfaces (P-LIS) from Juan Vidal Alegría and
-Ove Edfors, *"Channel Orthogonalization in Panel-Based LIS"*, `arXiv:2405.01919v1`, under standard
+Ove Edfors, *"Channel Orthogonalization in Panel-Based LIS"*, `arXiv:2405.01919v2`, under standard
 Lean axioms.
 
 ## Main declarations

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shikhamoni Nath, Arpan Chandra Mazumder,
    Dhiren Kumar Basnet, "Primitive normal pairs with prescribed traces over finite fields",
-   arXiv:2405.19068 (v1), https://arxiv.org/abs/2405.19068. Original paper copyright (c) 2024 the
+   arXiv:2405.19068 (v4), https://arxiv.org/abs/2405.19068. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 # Prime-Sieve Inequality and Refutations of Section 4 Sieve Bounds
 
 This module formalizes Section 4 of *Primitive normal pairs with prescribed traces over finite
-fields* (`arXiv:2405.19068v1`), together with membership of $1 / (X^k (X - 1))$ in
+fields* (`arXiv:2405.19068v4`), together with membership of $1 / (X^k (X - 1))$ in
 $\mathcal{R}_{q^m}^{k+1}$ and joint non-vacuity witnesses, under standard Lean axioms.
 
 ## Main declarations
@@ -44,7 +44,7 @@ $\mathcal{R}_{q^m}^{k+1}$ and joint non-vacuity witnesses, under standard Lean a
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2405.19068v1`):
+* `main.tex` (`arXiv:2405.19068v4`):
   * Lemma `\label{sieve1}` (`main.tex:294-300`): `sieve1_ineq`.
   * Lemma `\label{sieve2}` (`main.tex:302-311`): `not_sieve2_bound`,
     `sieve2_hypotheses_nonvacuous`.

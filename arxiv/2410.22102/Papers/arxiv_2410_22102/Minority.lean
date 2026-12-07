@@ -93,10 +93,33 @@ theorem minorityTruncatedGB_isTruncatedReducedGroebnerBasis
       fun p _ _ _ ↦ ⟨1, rfl, by simp⟩⟩
   | some pivots =>
     obtain ⟨hpiv, _, hpiv_sol⟩ := (gf2RREFPivots_spec n eqs heqs_len).2 pivots hpiv_opt
-    obtain ⟨B, _, hdlen, hnd, hkv_free, hdict, _, hG2, hG2_B, hG2_pw, hcons, _⟩ :=
+    obtain ⟨B, _, hdlen, hnd, hkv_free, hdict_raw, _, hG2, hG2_B, hG2_pw, hcons, _⟩ :=
       runAlg1_prefix_invariant C hpiv_opt d _ (List.prefix_refl _)
     set G2 := (runAlg1OnMonoms n (pivotsToVarExpr n pivots) (enumMonomsPosUpTo n d)).1
     set dict := (runAlg1OnMonoms n (pivotsToVarExpr n pivots) (enumMonomsPosUpTo n d)).2
+    have hdict : ∀ (idx : ℕ) (hi : idx < B.length),
+        RawMonom.WF n B[idx] ∧ B[idx].length ≤ d ∧
+        (dict[idx]'(hdlen ▸ hi)).1 = monomCharMask n (pivotsToVarExpr n pivots) B[idx] ∧
+        RawPoly.WF n (dict[idx]'(hdlen ▸ hi)).2 ∧
+        (dict[idx]'(hdlen ▸ hi)).2.length ≤ puTermBound B[idx].length ∧
+        (rawToMvPoly n (dict[idx]'(hdlen ▸ hi)).2 -
+          whChar (maskSupport n (dict[idx]'(hdlen ▸ hi)).1) ∈ C.combinatorialIdeal) ∧
+        (∀ t ∈ (dict[idx]'(hdlen ▸ hi)).2, t.1 ∈ B ∧
+          (t.1 = B[idx] ∨ rawMonomLt t.1 B[idx] = true) ∧
+          t.2.den = 1 ∧ t.2.num.natAbs ≤ puNumBound B[idx].length) ∧
+        (B[idx] = [] ∧ (dict[idx]'(hdlen ▸ hi)).2 = [([], 1)] ∨
+         1 ≤ B[idx].length ∧ ∃ s : ℚ,
+           (s = (2 : ℚ) ^ B[idx].length ∨ s = -((2 : ℚ) ^ B[idx].length)) ∧
+           (dict[idx]'(hdlen ▸ hi)).2 = (B[idx], s) :: (dict[idx]'(hdlen ▸ hi)).2.tail ∧
+           ∀ t ∈ (dict[idx]'(hdlen ▸ hi)).2.tail, t.1.length < B[idx].length) := fun idx hi ↦ by
+      have hi' := hdict_raw idx hi
+      have hd_get : alg1DictAt C.numVars pivots (enumMonomsPosUpTo C.numVars d) idx =
+          dict[idx]'(hdlen ▸ hi) := by
+        have hlen : idx < dict.length := hdlen ▸ hi
+        change dict.getD idx ([], []) = dict[idx]'(hdlen ▸ hi)
+        simp [List.getD_eq_getElem?_getD, hlen]
+      rw [hd_get] at hi'
+      exact hi'
     have hset : (((canonRawBasis G2).map (rawToMvPoly n)).toFinset :
         Set (MvPolynomial (Fin n) ℚ)) = {f | ∃ g ∈ G2, f = rawToMvPoly n g} := by
       ext f
@@ -450,21 +473,24 @@ nonempty solution set, Algorithm 1 computes its unique 2-truncated reduced monic
 basis, and the characteristic Table 1 polynomials (rows 9, 10, 16, 19) all belong to
 `appendixMinorityInst.combinatorialIdeal` while `X 0 ∉ appendixMinorityInst.combinatorialIdeal`. -/
 theorem appendix_minority_example_verified :
-    let C := appendixMinorityInst
-    let G₂ := minorityTruncatedGB appendixMinorityLang_isMinorityClosed 2 C
-    let x : Fin 5 → MvPolynomial (Fin 5) ℚ := X
-    C.solutions.Nonempty ∧
+    appendixMinorityInst.solutions.Nonempty ∧
       IsTruncatedReducedGroebnerBasis _root_.MonomialOrder.degLex 2
-        (G₂ : Set (MvPolynomial (Fin C.numVars) ℚ)) C.combinatorialIdeal ∧
-      (x 2 * x 4 - MvPolynomial.C (1 / 2 : ℚ) * (x 1 + x 2 + x 4 - 1) ∈
-        C.combinatorialIdeal) ∧
-      (x 2 * x 3 - MvPolynomial.C (1 / 2 : ℚ) * (-x 0 + x 2 + x 3) ∈
-        C.combinatorialIdeal) ∧
-      (x 0 * x 4 + x 1 * x 3 - MvPolynomial.C (1 / 2 : ℚ) * (x 0 + x 1 + x 3 + x 4 - 1) ∈
-        C.combinatorialIdeal) ∧
-      (x 0 * x 1 + x 3 * x 4 - MvPolynomial.C (1 / 2 : ℚ) * (x 0 + x 1 + x 3 + x 4 - 1) ∈
-        C.combinatorialIdeal) ∧
-      x 0 ∉ C.combinatorialIdeal := by
+        (minorityTruncatedGB appendixMinorityLang_isMinorityClosed 2 appendixMinorityInst :
+          Set (MvPolynomial (Fin appendixMinorityInst.numVars) ℚ))
+        appendixMinorityInst.combinatorialIdeal ∧
+      ((X 2 : MvPolynomial (Fin 5) ℚ) * X 4 -
+          MvPolynomial.C (1 / 2 : ℚ) * (X 1 + X 2 + X 4 - 1) ∈
+        appendixMinorityInst.combinatorialIdeal) ∧
+      ((X 2 : MvPolynomial (Fin 5) ℚ) * X 3 -
+          MvPolynomial.C (1 / 2 : ℚ) * (-X 0 + X 2 + X 3) ∈
+        appendixMinorityInst.combinatorialIdeal) ∧
+      ((X 0 : MvPolynomial (Fin 5) ℚ) * X 4 + X 1 * X 3 -
+          MvPolynomial.C (1 / 2 : ℚ) * (X 0 + X 1 + X 3 + X 4 - 1) ∈
+        appendixMinorityInst.combinatorialIdeal) ∧
+      ((X 0 : MvPolynomial (Fin 5) ℚ) * X 1 + X 3 * X 4 -
+          MvPolynomial.C (1 / 2 : ℚ) * (X 0 + X 1 + X 3 + X 4 - 1) ∈
+        appendixMinorityInst.combinatorialIdeal) ∧
+      (X 0 : MvPolynomial (Fin 5) ℚ) ∉ appendixMinorityInst.combinatorialIdeal := by
   have hsol_iff : ∀ φ : Fin 5 → booleanDomain, φ ∈ appendixMinorityInst.solutions ↔
       xor (booleanDomainEquivBool (φ 0))
         (xor (booleanDomainEquivBool (φ 2)) (booleanDomainEquivBool (φ 3))) = false ∧

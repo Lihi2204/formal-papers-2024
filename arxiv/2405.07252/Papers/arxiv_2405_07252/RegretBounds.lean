@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shlomi Vituri, Meir Feder, "Universal Batch
-   Learning Under The Misspecification Setting", arXiv:2405.07252 (v1),
+   Learning Under The Misspecification Setting", arXiv:2405.07252 (v2),
    https://arxiv.org/abs/2405.07252. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,12 +20,12 @@ import Mathlib.Analysis.SpecificLimits.Basic
 # Min-Max Regret Bounds and Epsilon-Shell Localization
 
 Formalization of Section III-B (`Bounding the Min-Max Regret`, Lemma 1 `\label{lemma1}`, and
-Theorem 2 `\label{Thm2}`, `main.tex:352-457`) of `arXiv:2405.07252v1`.
+Theorem 2 `\label{Thm2}`, `main.tex:352-457`) of `arXiv:2405.07252v2`.
 
 ## Source correspondence
 
-* Section III-A (`main.tex:348`) in `arXiv:2405.07252v1`: `regret_eq_condCapacity_of_setDiv_eq_top`.
-* Section III-B (`Bounding the Min-Max Regret`, `main.tex:352-457`) in `arXiv:2405.07252v1`:
+* Section III-A (`main.tex:348`) in `arXiv:2405.07252v2`: `regret_eq_condCapacity_of_setDiv_eq_top`.
+* Section III-B (`Bounding the Min-Max Regret`, `main.tex:352-457`) in `arXiv:2405.07252v2`:
   Lemma 1 (`\label{lemma1}`, `main.tex:358-367`) and Theorem 2 (`\label{Thm2}`,
   `main.tex:408-457`).
 
@@ -109,7 +109,7 @@ lemma minimaxBatchRegret_ne_top [Fintype Y] [Nonempty Y] {N : ℕ} (hN : 1 ≤ N
   ne_top_of_le_ne_top (by simpa using condCapacity_ne_top hN Φ)
     (minimaxBatchRegret_le_condCapacity hN Θ Φ)
 
-/-- Lower bound of Theorem 2 (`arXiv:2405.07252v1`, eq. 26): for nonempty $\Theta \subseteq \Phi$,
+/-- Lower bound of Theorem 2 (`arXiv:2405.07252v2`, eq. 26): for nonempty $\Theta \subseteq \Phi$,
 $C_{c,N}(\Theta) \le R^*_N(\Theta, \Phi)$. -/
 theorem condCapacity_le_minimaxBatchRegret [Fintype Y] [Nonempty Y] {N : ℕ} (hN : 1 ≤ N)
     {Θ Φ : Set (PMF (Fin N → Y))} (hΘ : Θ.Nonempty) (hsub : Θ ⊆ Φ) :
@@ -297,7 +297,7 @@ private lemma priorExpectation_condKLDiv_mix_sub [Fintype Y] [Nonempty Y] {N : �
     rw [prefixPMF_apply_eq_sum, ENNReal.toReal_sum (fun _ _ ↦ PMF.apply_ne_top _ _)]
   linarith
 
-/-- Mixture sub-concavity of conditional mutual information (`arXiv:2405.07252v1`, proof of
+/-- Mixture sub-concavity of conditional mutual information (`arXiv:2405.07252v2`, proof of
 Lemma 1, eq. `\ref{lem4}`). -/
 lemma priorCondMutualInfo_mix_le [Fintype Y] [Nonempty Y] {N : ℕ} (hN : 1 ≤ N)
     {a b : ℝ≥0} (hab : a + b = 1) {p₁ p₀ : PMF (PMF (Fin N → Y))}
@@ -397,7 +397,7 @@ section TheoremTwo
 variable {Y : Type*}
 
 /-- The $\epsilon$-KL shell $\Theta_\epsilon = \{P_\phi \in \Phi : D_{c,N}(P_\phi \| \Theta) <
-\epsilon\}$ (`arXiv:2405.07252v1`, Theorem 2, `main.tex:416`). -/
+\epsilon\}$ (`arXiv:2405.07252v2`, Theorem 2, `main.tex:416`). -/
 @[expose] def epsShell [Fintype Y] [Nonempty Y] {N : ℕ} (hN : 1 ≤ N)
     (Θ Φ : Set (PMF (Fin N → Y))) (ε : ℝ) : Set (PMF (Fin N → Y)) :=
   {P ∈ Φ | condSetDiv hN P Θ < ENNReal.ofReal ε}

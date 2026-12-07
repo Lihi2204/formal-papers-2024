@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Bruno Galvan, "Cournot's principle for measure-theoretic probability", arXiv:2410.05228v2
+Bruno Galvan, "Cournot's principle for measure-theoretic probability", arXiv:2410.05228v4
 (submitted 2024-10-07, revised 2025-01-27), https://arxiv.org/abs/2410.05228v2. Original paper
 copyright (c) 2024 Bruno Galvan, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -15,7 +15,7 @@ public import Mathlib.MeasureTheory.Constructions.Pi
 # Foundations for Cournot's Principle in Measure-Theoretic Probability
 
 Core definitions and structural APIs for Bruno Galvan's
-*Cournot's principle for measure-theoretic probability* (`arXiv:2410.05228v2`).
+*Cournot's principle for measure-theoretic probability* (`arXiv:2410.05228v4`).
 
 ## Main declarations
 

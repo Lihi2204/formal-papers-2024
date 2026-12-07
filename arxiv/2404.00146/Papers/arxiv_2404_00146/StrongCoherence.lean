@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Huiyuan Yu, Jia He, Maggie Cheng, "Fast
-   Orthogonal Matching Pursuit through Successive Regression", arXiv:2404.00146 (v1),
+   Orthogonal Matching Pursuit through Successive Regression", arXiv:2404.00146 (v3),
    https://arxiv.org/abs/2404.00146. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical

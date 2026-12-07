@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Milan Jirasek, Martin Horak, Emma La Malfa
    Ribolla, Chiara Bonvissuto, "Shear-flexible geometrically exact beam element based on finite
-   differences", arXiv:2410.04915 (v2), https://arxiv.org/abs/2410.04915v2, DOI:
+   differences", arXiv:2410.04915 (v3), https://arxiv.org/abs/2410.04915v3, DOI:
    https://doi.org/10.1016/j.cma.2024.117671. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -29,7 +29,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 Variational formulation, integration-by-parts first variation, differential and static boundary
 equilibrium equivalences, analytical integration to the first-order Reissner ordinary differential
 equations, and shear-rigid Kirchhoff local-displacement reduction under standard Lean axioms for
-Milan Jirásek, Martin Horák, Emma La Malfa Ribolla, and Chiara Bonvissuto (`arXiv:2410.04915v2`,
+Milan Jirásek, Martin Horák, Emma La Malfa Ribolla, and Chiara Bonvissuto (`arXiv:2410.04915v3`,
 Section 2.2 and Appendix A.1).
 -/
 

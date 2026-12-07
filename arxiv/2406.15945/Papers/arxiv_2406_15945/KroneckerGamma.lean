@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yumeng Zhang, Xiaodan Shao, Hongyu Li,
    Bruno Clerckx, Rui Zhang, "Full-Space Wireless Sensing Enabled by Multi-Sector Intelligent
-   Surfaces", arXiv:2406.15945 (v1), https://arxiv.org/abs/2406.15945. Original paper copyright
+   Surfaces", arXiv:2406.15945 (v2), https://arxiv.org/abs/2406.15945. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -50,7 +50,7 @@ Appendix A.1 sign-erratum proofs (`sum_weighted_star_deriv_rxSteeringSector_ne_p
 
 ## Formalization Notes
 
-* In Section III.A `\label{eq_CRB_conclusion3}` (arXiv:2406.15945v1, line 315), the intermediate
+* In Section III.A `\label{eq_CRB_conclusion3}` (arXiv:2406.15945v2, line 315), the intermediate
   algebraic display omits the $+$ sign at the line break between the two Fisher-information summands
   and omits the exponent $2$ on the inner-product norms $\|\dot{\mathbf{b}}^T \mathbf{b}^*\|$ and
   $\|\dot{\mathbf{a}}^{\mathrm{p}}(\theta)^H \mathbf{a}^{\mathrm{p}}(\theta)\|$ (both present in
@@ -59,7 +59,7 @@ Appendix A.1 sign-erratum proofs (`sum_weighted_star_deriv_rxSteeringSector_ne_p
   $\Gamma_{\mathrm{S}}(\theta)$ relative to line 315 and line 635
   (`kronecker_fisher_info_eq_gammaFactorExact` and
   `gammaFactorNoSqTypo_ne_gammaFactorExact_counterexample`).
-* In Appendix A.1 `\label{eq_app_a_derivative_a}` (arXiv:2406.15945v1, line 644), the asymptotic
+* In Appendix A.1 `\label{eq_app_a_derivative_a}` (arXiv:2406.15945v2, line 644), the asymptotic
   leading-order ($M_{\mathrm{S}}^2$) inner product $\dot{\mathbf{a}}^{\mathrm{p}}(\theta)^H
   \mathbf{a}^{\mathrm{p}}(\theta)$ prints a minus sign $-j \pi F_{\mathrm{S}}^2(\theta, l)
   \frac{M_{\mathrm{S}}^2}{2 \tan(\pi / L)} \sin(\theta - \phi_l)$, whereas conjugating the

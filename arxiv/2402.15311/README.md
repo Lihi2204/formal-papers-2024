@@ -1,11 +1,13 @@
 # Scaling Limit of the Kuramoto Model on Random Geometric Graphs (`arXiv:2402.15311`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Scaling Limit of the Kuramoto Model on Random Geometric Graphs*
 - **Author(s)**: Francisco Cirelli, Pablo Groisman, Ruojun Huang, Hernán Vivas
 - **Copyright**: Copyright © 2025 Francisco Cirelli, Pablo Groisman, Ruojun Huang, Hernán Vivas (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2402.15311 (`arXiv:2402.15311`); DOI: https://doi.org/10.1137/24m1641518; SIAM Journal on Applied Mathematics
+- **Source**: https://arxiv.org/abs/2402.15311 (`arXiv:2402.15311v3`); DOI: https://doi.org/10.1137/24m1641518; SIAM Journal on Applied Mathematics
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

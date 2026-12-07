@@ -38,7 +38,7 @@ Craig Interpolation proof.
 ## Formalization Notes
 
 - Replaces the four invalid $\downarrow_{\bm{x}}(\dots)[\bm{j}_2/\bm{x}]$ steps in
-  `\label{thm::Interpolation}` with `bindUnivNom` / `bindExNom` (`Form.univWorld` / `Form.exWorld`).
+  Theorem 10 (`main.tex:811`) with `bindUnivNom` / `bindExNom` (`Form.univWorld` / `Form.exWorld`).
 -/
 
 public section
@@ -288,7 +288,7 @@ lemma sat_withNom_self [DecidableEq Nom]
     (M : TenseModel.{u, v, w, u₁, u₂} Pred Cons Nom) (t : M.frame.Time) (v : Assignment M.frame)
     (j : Nom) (φ : Form Pred Cons Nom) :
     Sat (M.withNom j (M.interpNom j)) t v φ ↔ Sat M t v φ :=
-  sat_model_coincidence (F := M.frame) (fun k _ ↦ by
+  sat_model_coincidence (F := M.frame) (v := v) (fun k _ ↦ by
     by_cases hk : k = j <;> simp [hk]) (fun _ _ ↦ rfl) (fun _ _ _ _ ↦ rfl)
 
 /-! ### High-Level Eliminator Combinators for `IsBiasedInterp` -/

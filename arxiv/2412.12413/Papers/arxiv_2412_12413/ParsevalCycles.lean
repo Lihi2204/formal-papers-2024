@@ -1,18 +1,21 @@
 module
 
-public import PaperLib.Combinatorics.Enumerative.Twelvefold
-public import PaperLib.Combinatorics.Enumerative.Multinomial.Deficient
-public import Mathlib.Analysis.Asymptotics.Lemmas
 public import Mathlib.Analysis.InnerProductSpace.Basic
-public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Mathlib.Combinatorics.Enumerative.Stirling
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.Data.Fintype.Perm
+public import Mathlib.Data.Nat.Choose.Multinomial
 public import Mathlib.Data.Sym.Card
-public import Mathlib.GroupTheory.GroupAction.Quotient
 
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Analysis.Asymptotics.Lemmas
 import Mathlib.Analysis.Complex.Basic
+import Mathlib.Combinatorics.SimpleGraph.Acyclic
 import Mathlib.Data.List.Sort
+import Mathlib.GroupTheory.GroupAction.Quotient
 import Mathlib.Tactic.FinCases
+import PaperLib.Combinatorics.Enumerative.Multinomial.Deficient
+import PaperLib.Combinatorics.Enumerative.Twelvefold
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Albert Senen-Cerda, "The suboptimality
@@ -75,12 +78,11 @@ ratio of projective measurements restricted to low-rank subspaces"*, `arXiv:2412
 
 - Source TeX (`arXiv:2412.12413v1`),
   `Suboptimality-projective-measurements-restricted-low-rank-subspaces.tex`:
-  - Appendix A.1 (`\label{secappendix:preliminaries}`, Definition `\ref{def:cycle}`):
+  - Appendix A.1 (lines 1755–2137, Definition 6 at line 1999):
     `cycleBlockEquiv`, `partitionSet`, `CycleFactor`, `CycleFactor.eval`,
     `CycleFactor.norm_eval_le`, `ValidCycle`.
-  - Appendix A.2 (`\label{secappendix:tracking}`, Definition `\ref{def:L_index_set}`,
-    Lemmas `\ref{lem:constraints_cycle}`, `\ref{lem:diagonal_elements}`, `\ref{lem:stirling}`,
-    `\ref{lem:bound_prob_cycle}`): `ExpIndex`, `appearingFactors`, `allAppearingFactors`,
+  - Appendix A.2 (lines 2139–2405, Definition 7 at line 2182, Lemmas 11–14 at lines 2195,
+    2241, 2252, 2287): `ExpIndex`, `appearingFactors`, `allAppearingFactors`,
     `ExpFactorData`, `AppearsInForPerm`, `AppearsIn`, `constraints_cycle`,
     `diagonal_of_appearsIn_of_numDistinct_eq`, `factorial_mul_stirlingSecond_eq_sum`,
     `stirlingSecond_le_pow_div_factorial`, `CycleFactor.numSubcycles`,
@@ -88,22 +90,20 @@ ratio of projective measurements restricted to low-rank subspaces"*, `arXiv:2412
 
 ## Formalization Notes
 
-1. In Lemma 13 (`\label{lem:stirling}`, Eq. `\eqref{eqn:proof_lemma_bound_prob_cycle_3}` and the
-   preceding Stirling display in `arXiv:2412.12413v1`), the printed alternating sum writes
-   $\binom{d}{j}$ in place of $\binom{n}{j}$ (for $d = 3, n = 2$, $2! \genfrac{\{}{\}}{0pt}{}{3}{2}
-   = 6$ whereas $\sum_{j=0}^{1} (-1)^j (2-j)^3 \binom{3}{j} = 5$);
-   `factorial_mul_stirlingSecond_eq_sum` formalizes the exact inclusion--exclusion identity with
-   $\binom{n}{j}$.
-2. In Lemma 14, Part (i) ($n(V) > n(\Gamma)$), the printed bound
-   omits the combinatorial factor bounding the choice of the $n(\Gamma) - 1$ transition-matching
-   vertex pairs among the $n(V)$ distinct vertices of $V$ (for $T = 2, r = 3, k = 4$ with
-   $m = T r = 6$, $\ell = (0, 0, 1, 1)$, and $V = (0, 1)(1, 0)(3, 4)(4, 3)$, there are $144 > 108$
-   ordered placements giving $\mathbb{P}_\pi[V \in B(\Gamma, \pi)] = \frac{1}{5} > \frac{3}{20}$,
-   verified in `lemma_bound_prob_cycle_counterexample`); `permProb_appearsInForPerm_le` proves the
-   sharp repaired upper bound carrying the transition-matching factor $n(V)^{2(n(\Gamma) - 1)}$.
+1. In Lemma 13 (`arXiv:2412.12413v1`, Eq. (117) at line 2255 and proof display at line 2383),
+   the printed alternating sum writes $\binom{d}{j}$ instead of $\binom{n}{j}$ (for $d = 3,
+   n = 2$, $2! \genfrac{\{}{\}}{0pt}{}{3}{2} = 6 \ne 5 = \sum_{j=0}^{1} (-1)^j (2-j)^3
+   \binom{3}{j}$); `factorial_mul_stirlingSecond_eq_sum` proves the exact identity.
+2. In Lemma 14, Part (i) ($n(V) > n(\Gamma)$, lines 2292–2295 and Eq. (128) at line 2398),
+   the printed bound omits the combinatorial factor bounding the choice of the $n(\Gamma) - 1$
+   transition-matching vertex pairs among the $n(V)$ distinct vertices of $V$ (for $T = 2, r = 3,
+   k = 4$ with $m = 6$, $\ell = (0, 0, 1, 1)$, and $V = (0, 1)(1, 0)(3, 4)(4, 3)$, there are
+   $144 > 108$ ordered placements giving $\mathbb{P}_\pi[V \in B(\Gamma, \pi)] = \frac{1}{5} >
+   \frac{3}{20}$, verified in `lemma_bound_prob_cycle_counterexample`);
+   `permProb_appearsInForPerm_le` proves the sharp bound carrying $n(V)^{2(n(\Gamma) - 1)}$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -117,8 +117,7 @@ section CycleFactorsAndValidCycles
 
 /-- Equivalence identifying block-position pairs `(t, q) : Fin T × Fin r` with linear frame
 indices in `Fin (T * r)`. -/
-def cycleBlockEquiv (T r : ℕ) : Fin T × Fin r ≃ Fin (T * r) :=
-  finProdFinEquiv
+@[expose] def cycleBlockEquiv (T r : ℕ) : Fin T × Fin r ≃ Fin (T * r) := finProdFinEquiv
 
 theorem cycleBlockEquiv_def (T r : ℕ) : cycleBlockEquiv T r = finProdFinEquiv := rfl
 
@@ -129,7 +128,7 @@ theorem cycleBlockEquiv_apply (T r : ℕ) (t : Fin T) (q : Fin r) :
 
 /-- Partition block index $t \in \mathrm{Fin}\, T$ of a vertex $u \in \mathrm{Fin}\, (T r)$ under
 a permutation $\pi \in S_{T r}$. -/
-def permBlock {T r : ℕ} (π : Equiv.Perm (Fin (T * r))) (u : Fin (T * r)) : Fin T :=
+@[expose] def permBlock {T r : ℕ} (π : Equiv.Perm (Fin (T * r))) (u : Fin (T * r)) : Fin T :=
   ((cycleBlockEquiv T r).symm (π.symm u)).1
 
 theorem permBlock_def {T r : ℕ} (π : Equiv.Perm (Fin (T * r))) (u : Fin (T * r)) :
@@ -137,7 +136,7 @@ theorem permBlock_def {T r : ℕ} (π : Equiv.Perm (Fin (T * r))) (u : Fin (T * 
 
 /-- Within-block relative position $q \in \mathrm{Fin}\, r$ of a vertex
 $u \in \mathrm{Fin}\, (T r)$ under $\pi^{-1}$. -/
-def permPos {T r : ℕ} (π : Equiv.Perm (Fin (T * r))) (u : Fin (T * r)) : Fin r :=
+@[expose] def permPos {T r : ℕ} (π : Equiv.Perm (Fin (T * r))) (u : Fin (T * r)) : Fin r :=
   ((cycleBlockEquiv T r).symm (π.symm u)).2
 
 theorem permPos_def {T r : ℕ} (π : Equiv.Perm (Fin (T * r))) (u : Fin (T * r)) :
@@ -145,7 +144,8 @@ theorem permPos_def {T r : ℕ} (π : Equiv.Perm (Fin (T * r))) (u : Fin (T * r)
 
 /-- Vertex $\pi(t, q) \in \mathrm{Fin}\, (T r)$ at block $t$ and relative position $q$ under
 permutation $\pi$. -/
-def permVertex {T r : ℕ} (π : Equiv.Perm (Fin (T * r))) (t : Fin T) (q : Fin r) : Fin (T * r) :=
+@[expose] def permVertex {T r : ℕ} (π : Equiv.Perm (Fin (T * r))) (t : Fin T) (q : Fin r) :
+    Fin (T * r) :=
   π (cycleBlockEquiv T r (t, q))
 
 @[simp, grind =]
@@ -213,7 +213,7 @@ instance (m k : ℕ) : Fintype (CycleFactor m k) :=
 
 /-- Evaluation $V_\gamma(v) = \prod_{(a,b) \in V_\gamma} \langle v_a, v_b \rangle_{\mathbb{C}}$ of a
 cycle factor on a family of vectors $v : \mathrm{Fin}\, m \to S$. -/
-def CycleFactor.eval {m k : ℕ} {S : Type*} [NormedAddCommGroup S] [InnerProductSpace ℂ S]
+@[expose] def CycleFactor.eval {m k : ℕ} {S : Type*} [NormedAddCommGroup S] [InnerProductSpace ℂ S]
     (V : CycleFactor m k) (v : Fin m → S) : ℂ :=
   (V.edges.map fun e ↦ ⟪v e.1, v e.2⟫_ℂ).prod
 
@@ -222,7 +222,7 @@ theorem CycleFactor.eval_def {m k : ℕ} {S : Type*} [NormedAddCommGroup S]
     V.eval v = (V.edges.map fun e ↦ ⟪v e.1, v e.2⟫_ℂ).prod := rfl
 
 /-- Multiplicity $k_i$ of vertex $i \in \mathrm{Fin}\, m$ as a primal (and dual) endpoint in $V$. -/
-def CycleFactor.mult {m k : ℕ} (V : CycleFactor m k) (i : Fin m) : ℕ :=
+@[expose] def CycleFactor.mult {m k : ℕ} (V : CycleFactor m k) (i : Fin m) : ℕ :=
   (V.edges.filter (·.1 = i)).card
 
 theorem CycleFactor.mult_def {m k : ℕ} (V : CycleFactor m k) (i : Fin m) :
@@ -248,21 +248,21 @@ private lemma multiset_sum_card_filter {α β : Type*} [Fintype β] [DecidableEq
           (Ne.symm (Finset.ne_of_mem_erase hb))]
     rw [hrest]; omega
 
-theorem CycleFactor.sum_mult {m k : ℕ} (V : CycleFactor m k) :
-    ∑ i : Fin m, V.mult i = k := by
+theorem CycleFactor.sum_mult {m k : ℕ} (V : CycleFactor m k) : ∑ i : Fin m, V.mult i = k := by
   simpa [CycleFactor.mult, V.card_eq] using multiset_sum_card_filter V.edges Prod.fst
 
 /-- Support $N(V) \subseteq \mathrm{Fin}\, m$ of vertices appearing in $V$. -/
-def CycleFactor.support {m k : ℕ} (V : CycleFactor m k) : Finset (Fin m) :=
+@[expose] def CycleFactor.support {m k : ℕ} (V : CycleFactor m k) : Finset (Fin m) :=
   Finset.univ.filter fun i ↦ 0 < V.mult i
 
 @[simp, grind =]
 theorem CycleFactor.mem_support_iff {m k : ℕ} (V : CycleFactor m k) (i : Fin m) :
-    i ∈ V.support ↔ 0 < V.mult i := by simp [CycleFactor.support]
+    i ∈ V.support ↔ 0 < V.mult i := by
+  rw [show V.support = Finset.univ.filter fun j ↦ 0 < V.mult j from rfl]; simp
 
 theorem CycleFactor.mult_eq_zero_of_notMem_support {m k : ℕ} (V : CycleFactor m k)
     {i : Fin m} (hi : i ∉ V.support) : V.mult i = 0 := by
-  simp only [CycleFactor.mem_support_iff, not_lt, Nat.le_zero] at hi; exact hi
+  rw [V.mem_support_iff] at hi; omega
 
 theorem CycleFactor.mem_support_iff_exists_fst {m k : ℕ} (V : CycleFactor m k) (i : Fin m) :
     i ∈ V.support ↔ ∃ b : Fin m, (i, b) ∈ V.edges := by
@@ -286,7 +286,7 @@ theorem CycleFactor.sum_mult_support {m k : ℕ} (V : CycleFactor m k) :
     V.mult_eq_zero_of_notMem_support hi).trans V.sum_mult
 
 /-- Number $n(V) = |N(V)|$ of distinct vertices appearing in $V$. -/
-def CycleFactor.numDistinct {m k : ℕ} (V : CycleFactor m k) : ℕ := V.support.card
+@[expose] def CycleFactor.numDistinct {m k : ℕ} (V : CycleFactor m k) : ℕ := V.support.card
 
 theorem CycleFactor.numDistinct_le {m k : ℕ} (V : CycleFactor m k) :
     V.numDistinct ≤ k :=
@@ -357,7 +357,7 @@ theorem CycleFactor.norm_eval_le {m k : ℕ} {S : Type*} [NormedAddCommGroup S]
   rw [V.mult_snd_eq i, ← pow_add, two_mul]; rfl
 
 /-- Predicate stating that every edge in `V` is a diagonal self-pair `(i, i)`. -/
-def CycleFactor.isDiagonal {m k : ℕ} (V : CycleFactor m k) : Prop :=
+@[expose] def CycleFactor.isDiagonal {m k : ℕ} (V : CycleFactor m k) : Prop :=
   ∀ e ∈ V.edges, e.1 = e.2
 
 instance {m k : ℕ} (V : CycleFactor m k) : Decidable V.isDiagonal :=
@@ -402,7 +402,7 @@ private lemma card_filter_replicate_pair {m : ℕ} (g : Fin m → ℕ) (x : Fin 
 
 /-- Construction of a diagonal cycle factor $\prod_i |v_i|^{2 g_i}$ from a multiplicity profile
 $g : \mathrm{Fin}\, m \to \mathbb{N}$ summing to $k$. -/
-def CycleFactor.ofDiag {m k : ℕ} (g : Fin m → ℕ) (hg : ∑ i : Fin m, g i = k) :
+@[expose] def CycleFactor.ofDiag {m k : ℕ} (g : Fin m → ℕ) (hg : ∑ i : Fin m, g i = k) :
     CycleFactor m k where
   edges := Finset.univ.val.bind fun i : Fin m ↦ Multiset.replicate (g i) (i, i)
   card_eq := by rw [Multiset.card_bind, sum_map_finset_univ]; simp [hg]
@@ -447,7 +447,7 @@ theorem CycleFactor.eq_ofDiag_of_isDiagonal {m k : ℕ} {V : CycleFactor m k}
       Multiset.count_eq_zero.mpr fun h ↦ hab ((CycleFactor.isDiagonal_ofDiag _ _) (a, b) h)]
 
 /-- Cyclic successor `(j + 1) mod k` on `Fin k` for arbitrary `k : ℕ`. -/
-def finNext {k : ℕ} (j : Fin k) : Fin k :=
+@[expose] def finNext {k : ℕ} (j : Fin k) : Fin k :=
   ⟨(j.1 + 1) % k, Nat.mod_lt _ j.pos⟩
 
 theorem finNext_def {k : ℕ} (j : Fin k) :
@@ -475,7 +475,7 @@ structure ValidCycle (T r k : ℕ) (π : Equiv.Perm (Fin (T * r))) where
       (fun e ↦ e.2 = x)).card
 
 /-- Cycle factor $V_\gamma$ associated to a valid cycle $\gamma$. -/
-def ValidCycle.toCycleFactor {T r k : ℕ} {π : Equiv.Perm (Fin (T * r))}
+@[expose] def ValidCycle.toCycleFactor {T r k : ℕ} {π : Equiv.Perm (Fin (T * r))}
     (γ : ValidCycle T r k π) : CycleFactor (T * r) k where
   edges := Finset.univ.val.map fun j : Fin k ↦
     (permVertex π (γ.block j) (γ.pos j), permVertex π (γ.block j) (γ.pos (finNext j)))
@@ -486,14 +486,15 @@ def ValidCycle.toCycleFactor {T r k : ℕ} {π : Equiv.Perm (Fin (T * r))}
 abbrev ExpIndex (T k : ℕ) := Fin k → Fin T
 
 /-- Support $N(\ell) \subseteq \mathrm{Fin}\, T$ of distinct block indices appearing in $\ell$. -/
-def expIndexSupport {T k : ℕ} (ℓ : ExpIndex T k) : Finset (Fin T) := Finset.univ.image ℓ
+@[expose] def expIndexSupport {T k : ℕ} (ℓ : ExpIndex T k) : Finset (Fin T) :=
+  Finset.univ.image ℓ
 
 @[simp, grind =]
 theorem mem_expIndexSupport_iff {T k : ℕ} (ℓ : ExpIndex T k) (t : Fin T) :
     t ∈ expIndexSupport ℓ ↔ ∃ j : Fin k, ℓ j = t := by simp [expIndexSupport]
 
 /-- Number $n(\ell) = |N(\ell)|$ of distinct block indices appearing in $\ell$. -/
-def expIndexCard {T k : ℕ} (ℓ : ExpIndex T k) : ℕ := (expIndexSupport ℓ).card
+@[expose] def expIndexCard {T k : ℕ} (ℓ : ExpIndex T k) : ℕ := (expIndexSupport ℓ).card
 
 theorem expIndexCard_le_min {T k : ℕ} (ℓ : ExpIndex T k) :
     expIndexCard ℓ ≤ min T k :=
@@ -506,7 +507,7 @@ theorem expIndexCard_pos_of_pos {T k : ℕ} (hk : 0 < k) (ℓ : ExpIndex T k) :
 
 /-- Multiplicity of block index $t \in \mathrm{Fin}\, T$ in $\ell : \mathrm{Fin}\, k \to
 \mathrm{Fin}\, T$. -/
-def expIndexMult {T k : ℕ} (ℓ : ExpIndex T k) (t : Fin T) : ℕ :=
+@[expose] def expIndexMult {T k : ℕ} (ℓ : ExpIndex T k) (t : Fin T) : ℕ :=
   (Finset.univ.filter fun j : Fin k ↦ ℓ j = t).card
 
 theorem expIndexMult_def {T k : ℕ} (ℓ : ExpIndex T k) (t : Fin T) :
@@ -548,7 +549,7 @@ theorem mem_appearingFactors_iff {T r k : ℕ} (ℓ : ExpIndex T k)
       ∃ pos : Fin k → Fin r,
         (Finset.univ.val.map fun j : Fin k ↦
           (permVertex π (ℓ j) (pos j), permVertex π (ℓ j) (pos (finNext j)))) = V.edges := by
-  simp [appearingFactors]
+  rw [appearingFactors, Finset.mem_filter]; exact and_iff_right (Finset.mem_univ V)
 
 theorem mem_appearingFactors_iff_validCycle {T r k : ℕ} (ℓ : ExpIndex T k)
     (π : Equiv.Perm (Fin (T * r))) (V : CycleFactor (T * r) k) :
@@ -568,7 +569,8 @@ def allAppearingFactors (T r k : ℕ) (ℓ : ExpIndex T k) :
 theorem mem_allAppearingFactors_iff {T r k : ℕ} (ℓ : ExpIndex T k) (V : CycleFactor (T * r) k) :
     V ∈ allAppearingFactors T r k ℓ ↔
       ∃ π : Equiv.Perm (Fin (T * r)), V ∈ appearingFactors T r k ℓ π := by
-  simp [allAppearingFactors]
+  rw [allAppearingFactors, Finset.mem_biUnion]
+  exact ⟨fun ⟨π, _, h⟩ ↦ ⟨π, h⟩, fun ⟨π, h⟩ ↦ ⟨π, Finset.mem_univ π, h⟩⟩
 
 /-- Element $\Gamma = \{\ell, B(\ell)\} \in \mathcal{G}(k)$ pairing an exp-index $\ell$ with
 its appearing factor set $B(\ell)$. -/
@@ -584,19 +586,19 @@ instance (T r k : ℕ) : Fintype (ExpFactorData T r k) :=
   Fintype.ofEquiv (ExpIndex T k) ⟨fun ℓ ↦ ⟨ℓ⟩, fun Γ ↦ Γ.index, fun _ ↦ rfl, fun _ ↦ rfl⟩
 
 /-- Appearing factor set $B(\Gamma) = B(\ell)$ associated to $\Gamma \in \mathcal{G}(k)$. -/
-def ExpFactorData.factors {T r k : ℕ} (Γ : ExpFactorData T r k) :
+@[expose] def ExpFactorData.factors {T r k : ℕ} (Γ : ExpFactorData T r k) :
     Finset (CycleFactor (T * r) k) := allAppearingFactors T r k Γ.index
 
 /-- Support $N(\Gamma) = N(\ell)$ of distinct block indices in $\Gamma$. -/
-def ExpFactorData.support {T r k : ℕ} (Γ : ExpFactorData T r k) : Finset (Fin T) :=
+@[expose] def ExpFactorData.support {T r k : ℕ} (Γ : ExpFactorData T r k) : Finset (Fin T) :=
   expIndexSupport Γ.index
 
 /-- Number $n(\Gamma) = n(\ell)$ of distinct block indices in $\Gamma$. -/
-def ExpFactorData.numDistinct {T r k : ℕ} (Γ : ExpFactorData T r k) : ℕ :=
+@[expose] def ExpFactorData.numDistinct {T r k : ℕ} (Γ : ExpFactorData T r k) : ℕ :=
   expIndexCard Γ.index
 
 /-- Factor $V$ appears in $\Gamma$ for permutation $\pi$ ($V \in B(\Gamma, \pi)$). -/
-def AppearsInForPerm {T r k : ℕ} (V : CycleFactor (T * r) k) (Γ : ExpFactorData T r k)
+@[expose] def AppearsInForPerm {T r k : ℕ} (V : CycleFactor (T * r) k) (Γ : ExpFactorData T r k)
     (π : Equiv.Perm (Fin (T * r))) : Prop :=
   V ∈ appearingFactors T r k Γ.index π
 
@@ -605,13 +607,13 @@ instance {T r k : ℕ} (V : CycleFactor (T * r) k) (Γ : ExpFactorData T r k) :
   fun π ↦ inferInstanceAs (Decidable (V ∈ appearingFactors T r k Γ.index π))
 
 /-- Factor $V$ appears in $\Gamma$ ($V \in B(\Gamma)$). -/
-def AppearsIn {T r k : ℕ} (V : CycleFactor (T * r) k) (Γ : ExpFactorData T r k) : Prop :=
+@[expose] def AppearsIn {T r k : ℕ} (V : CycleFactor (T * r) k) (Γ : ExpFactorData T r k) : Prop :=
   V ∈ Γ.factors
 
 theorem appearsIn_iff_exists_perm {T r k : ℕ} (V : CycleFactor (T * r) k)
     (Γ : ExpFactorData T r k) :
     AppearsIn V Γ ↔ ∃ π : Equiv.Perm (Fin (T * r)), AppearsInForPerm V Γ π := by
-  rw [AppearsIn, ExpFactorData.factors, mem_allAppearingFactors_iff]; rfl
+  rw [AppearsIn, ExpFactorData.factors, mem_allAppearingFactors_iff Γ.index V]; rfl
 
 /-- Necessary conditions for a valid cycle $\gamma$ to generate a factor in $B(\Gamma, \pi)$:
 - every edge lies within a single partition cell $\mathcal{V}_t^\pi$ with $t \in N(\Gamma)$,
@@ -790,13 +792,13 @@ theorem stirlingSecond_le_pow_div_factorial (d n : ℕ) :
 
 /-- Undirected support graph of a cycle factor $V$, whose connected components correspond to the
 maximal connected subcycles $\delta_1, \dots, \delta_{d(V)}$ of $V$. -/
-def cycleFactorGraph {m k : ℕ} (V : CycleFactor m k) : SimpleGraph V.support where
+@[expose] def cycleFactorGraph {m k : ℕ} (V : CycleFactor m k) : SimpleGraph V.support where
   Adj x y := x ≠ y ∧ ((x.1, y.1) ∈ V.edges ∨ (y.1, x.1) ∈ V.edges)
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, h.2.symm⟩⟩
   loopless := ⟨fun _ h ↦ h.1 rfl⟩
 
 /-- Number $d(V)$ of maximal connected subcycles decomposing $V$. -/
-noncomputable def CycleFactor.numSubcycles {m k : ℕ} (V : CycleFactor m k) : ℕ :=
+@[expose] noncomputable def CycleFactor.numSubcycles {m k : ℕ} (V : CycleFactor m k) : ℕ :=
   Nat.card (cycleFactorGraph V).ConnectedComponent
 
 theorem CycleFactor.numSubcycles_le_numDistinct {m k : ℕ} (V : CycleFactor m k) :
@@ -849,7 +851,7 @@ theorem expIndexCard_le_numSubcycles {T r k : ℕ} {V : CycleFactor (T * r) k}
 
 /-- Multinomial coefficient $\binom{k}{\mathbf{k}(\ell)}$ of the block-index multiplicities of
 $\ell \in \mathfrak{L}(k)$. -/
-def expIndexMultinomial {T k : ℕ} (ℓ : ExpIndex T k) : ℕ :=
+@[expose] def expIndexMultinomial {T k : ℕ} (ℓ : ExpIndex T k) : ℕ :=
   Nat.multinomial (expIndexSupport ℓ) (expIndexMult ℓ)
 
 theorem prod_factorial_expIndexMult_mul_multinomial {T k : ℕ} (ℓ : ExpIndex T k) :
@@ -858,16 +860,16 @@ theorem prod_factorial_expIndexMult_mul_multinomial {T k : ℕ} (ℓ : ExpIndex 
     sum_expIndexMult_support]
 
 /-- Distinct positive block-index multiplicities occurring in $\ell$. -/
-def metaMultFinset {T k : ℕ} (ℓ : ExpIndex T k) : Finset ℕ :=
+@[expose] def metaMultFinset {T k : ℕ} (ℓ : ExpIndex T k) : Finset ℕ :=
   (expIndexSupport ℓ).image (expIndexMult ℓ)
 
 /-- Meta-multiplicity $z_m(\ell)$: number of block indices $t \in N(\ell)$ having multiplicity
 $m$ in $\ell$. -/
-def metaMult {T k : ℕ} (ℓ : ExpIndex T k) (m : ℕ) : ℕ :=
+@[expose] def metaMult {T k : ℕ} (ℓ : ExpIndex T k) (m : ℕ) : ℕ :=
   ((expIndexSupport ℓ).filter fun t ↦ expIndexMult ℓ t = m).card
 
 /-- Multinomial coefficient $\binom{n(\ell)}{\mathbf{z}(\ell)}$ of the meta-multiplicities. -/
-def metaMultinomial {T k : ℕ} (ℓ : ExpIndex T k) : ℕ :=
+@[expose] def metaMultinomial {T k : ℕ} (ℓ : ExpIndex T k) : ℕ :=
   Nat.multinomial (metaMultFinset ℓ) (metaMult ℓ)
 
 theorem prod_factorial_metaMult_mul_metaMultinomial {T k : ℕ} (ℓ : ExpIndex T k) :
@@ -880,7 +882,7 @@ theorem prod_factorial_metaMult_mul_metaMultinomial {T k : ℕ} (ℓ : ExpIndex 
   rw [hsum]
 
 /-- Uniform probability $\mathbb{P}_{\pi \sim \mathrm{Unif}(S_m)}[P(\pi)]$ on $S_m$. -/
-def permProb {m : ℕ} (P : Equiv.Perm (Fin m) → Prop) [DecidablePred P] : ℝ :=
+@[expose] def permProb {m : ℕ} (P : Equiv.Perm (Fin m) → Prop) [DecidablePred P] : ℝ :=
   ((Finset.univ.filter P).card : ℝ) / ((m !) : ℝ)
 
 theorem permProb_def {m : ℕ} (P : Equiv.Perm (Fin m) → Prop) [DecidablePred P] :
@@ -1407,8 +1409,7 @@ theorem permProb_appearsInForPerm_le {T r k : ℕ}
       have hbridgeT : T_walk.IsBridge s(b.1 u, b.1 v) :=
         SimpleGraph.isAcyclic_iff_forall_adj_isBridge.mp hTree.isAcyclic
           (SimpleGraph.mem_edgeFinset.mp (he₀ ▸ (eEquiv i₀).2))
-      rw [SimpleGraph.isBridge_iff] at hbridgeT ⊢
-      rintro ⟨w⟩
+      rw [SimpleGraph.isBridge_iff] at hbridgeT ⊢; rintro ⟨w⟩
       refine hbridgeT ⟨w.map
         { toFun := b.1
           map_rel' := by

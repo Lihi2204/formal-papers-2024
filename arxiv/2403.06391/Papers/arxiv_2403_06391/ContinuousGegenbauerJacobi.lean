@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ryu Sasaki, "Towards verifications of
-   Krylov complexity", arXiv:2403.06391 (v1), https://arxiv.org/abs/2403.06391v1, DOI:
+   Krylov complexity", arXiv:2403.06391 (v2), https://arxiv.org/abs/2403.06391v2, DOI:
    https://doi.org/10.1093/ptep/ptae073. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -28,7 +28,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Continuous Exactly Solvable Systems: Gegenbauer and Jacobi
 
 Formalizes Section 6.3 (`\label{sec:GegJac}`, `main.tex:1724-1764`) of Ryu Sasaki, *Towards
-verifications of Krylov complexity* (`arXiv:2403.06391v1`), under standard Lean axioms:
+verifications of Krylov complexity* (`arXiv:2403.06391v2`), under standard Lean axioms:
 
 1. **Gegenbauer trigonometric system (`1 < g`, `0 < β`)** on `L²((0, π))`
    (`Lp ℂ 2 (volume.restrict (Ioo 0 Real.pi))`):
@@ -55,7 +55,7 @@ verifications of Krylov complexity* (`arXiv:2403.06391v1`), under standard Lean 
 ## Source correspondence
 
 - `main.tex` `\label{sec:GegJac}` (`main.tex:1724-1764`) and `\eqref{mainthb}`
-  (`arXiv:2403.06391v1`).
+  (`arXiv:2403.06391v2`).
 
 ## Formalization Notes
 

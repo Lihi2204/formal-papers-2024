@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Elisha Dayag, Kevin Bui, Fredrick Park,
    Jack Xin, "An Image Segmentation Model with Transformed Total Variation", arXiv:2406.00571
-   (v1), https://arxiv.org/abs/2406.00571v1. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2406.00571v2. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -19,8 +19,8 @@ public import Papers.arxiv_2406_00571.DiscreteOperators
 
 Formalizes the discrete fuzzy membership simplex and pixelwise Euclidean simplex projection used
 for the `U`-subproblem in Section 2 of Elisha Dayag, Kevin Bui, Fredrick Park, and Jack Xin,
-*An Image Segmentation Model with Transformed Total Variation*, `arXiv:2406.00571v1`
-(`https://arxiv.org/abs/2406.00571v1`), built directly on `Optimization.stdSimplex` and
+*An Image Segmentation Model with Transformed Total Variation*, `arXiv:2406.00571v2`
+(`https://arxiv.org/abs/2406.00571v2`), built directly on `Optimization.stdSimplex` and
 `Optimization.projSimplex` together with the finite Chen--Ye (2011) sorting-and-thresholding
 characterization.
 
@@ -37,7 +37,7 @@ characterization.
 
 ## Source correspondence
 
-`arXiv:2406.00571v1` (`conference_101719.tex`), Section 2:
+`arXiv:2406.00571v2` (`conference_101719.tex`), Section 2:
 
 * Pixelwise fuzzy membership simplex `\mathcal{S}` (lines 127–135; matching the pixelwise phase
   simplex `\sum_{k=1}^N u_k = 1, u_k \ge 0` from  lines 100–102): `fuzzySimplex`,

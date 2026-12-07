@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Emily Casey, "Quantitative control on the
-   Carleson $\varepsilon$-function determines regularity", arXiv:2410.18422 (v1),
-   https://arxiv.org/abs/2410.18422v1. Original paper copyright (c) 2024 the author(s), licensed
+   Carleson $\varepsilon$-function determines regularity", arXiv:2410.18422 (v2),
+   https://arxiv.org/abs/2410.18422v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -38,7 +38,7 @@ approximating lines at all scales $0 < r \le 1$.
 
 ## Source correspondence
 - Intended-domain non-vacuity witness for the standing hypotheses of Emily Casey, *"Quantitative
-  control on the Carleson $\varepsilon$-function determines regularity"*, `arXiv:2410.18422v1`,
+  control on the Carleson $\varepsilon$-function determines regularity"*, `arXiv:2410.18422v2`,
   Section 1, Section 3, and
   Section 4.
 

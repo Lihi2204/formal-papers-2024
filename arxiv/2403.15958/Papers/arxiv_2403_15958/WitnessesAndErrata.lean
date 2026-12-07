@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohamed Camil Belhadjoudja, Miroslav
    Krstic, Emmanuel Witrant, "Convection-Enabled Boundary Control of a 2D Channel Flow",
-   arXiv:2403.15958 (v1), https://arxiv.org/abs/2403.15958. Original paper copyright (c) 2024
+   arXiv:2403.15958 (v2), https://arxiv.org/abs/2403.15958. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ This module formalizes the concrete parameter instantiations, smooth 2D divergen
 error witnesses, time-dependent strong channel solution witness, closed-loop Theorem 1
 non-vacuity, and source discrepancy analyses for Mohamed Camil Belhadjoudja, Miroslav Krstic,
 and Emmanuel Witrant, *"Convection-Enabled Boundary Control of a 2D Channel Flow"*
-(`arXiv:2403.15958v1`), under standard Lean axioms:
+(`arXiv:2403.15958v2`), under standard Lean axioms:
 
 1. **Section IV numerical example instantiation**: Reynolds number $R = 5 \times 10^4 > 5772$,
    channel dimensions $L_x = L_y = 1$, equilibrium pressure gradient $a = 4 / R$ and offset

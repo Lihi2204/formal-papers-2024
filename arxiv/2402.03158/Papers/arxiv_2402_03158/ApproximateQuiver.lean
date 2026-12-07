@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ran Ben-Basat, Yaniv Ben-Itzhak, Michael
    Mitzenmacher, Shay Vargaftik, "Optimal and Near-Optimal Adaptive Vector Quantization",
-   arXiv:2402.03158 (v1), https://arxiv.org/abs/2402.03158v1. Original paper copyright (c) 2025
+   arXiv:2402.03158 (v2), https://arxiv.org/abs/2402.03158v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the Approximate QUIVER (`ApxQUIVER`) algorithm, its linear-time bucketed
 preprocessing, quadrangle property, SMAWK-accelerated dynamic programming, and approximation
-guarantees from `neurips_2024.tex` (`arXiv:2402.03158v1`), under
+guarantees from `neurips_2024.tex` (`arXiv:2402.03158v2`), under
 standard Lean axioms.
 
 ## Main declarations
@@ -45,7 +45,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `neurips_2024.tex` (`arXiv:2402.03158v1`): §6
+Corresponds to `neurips_2024.tex` (`arXiv:2402.03158v2`): §6
 (`\label{sec:approximate}`, Lemma 6.1 `\label{approxQUIV}`), Appendix E
 (`\label{app:apxquivPreprocessing}`, Algorithm 4 `\label{alg:approxdp}`), Appendix F, and §8
 (unsorted input remark).

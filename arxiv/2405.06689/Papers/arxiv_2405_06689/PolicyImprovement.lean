@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mikoto Kudo, Youhei Akimoto, "Policy
-   Iteration for Two-Player General-Sum Stochastic Stackelberg Games", arXiv:2405.06689 (v1),
-   https://arxiv.org/abs/2405.06689v1. Original paper copyright (c) 2026 the author(s), licensed
+   Iteration for Two-Player General-Sum Stochastic Stackelberg Games", arXiv:2405.06689 (v2),
+   https://arxiv.org/abs/2405.06689v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ import Mathlib.Tactic.Linarith
 
 Formalization of Section 6.2 and Appendices C, D, and E
 of Kudo and Akimoto,
-*Policy Iteration for Two-Player General-Sum Stochastic Stackelberg Games* (`arXiv:2405.06689v1`):
+*Policy Iteration for Two-Player General-Sum Stochastic Stackelberg Games* (`arXiv:2405.06689v2`):
 
 - **Action-policy Q-function (`leaderQValue`)**: one-step evaluation $Q_A^{f'\dag}(s, f) =
   r_A(s, f(s), R_B^*(s, f)) + \gamma_A \mathbb{E}_{s'}[V_A^{f'\dag}(s')]$ of candidate leader
@@ -69,7 +69,7 @@ of Kudo and Akimoto,
 
 ## Formalization Notes
 
-In `arXiv:2405.06689v1`, the sufficient-condition theorem (`\label{thrm:lemma_impliesPO}`,
+In `arXiv:2405.06689v2`, the sufficient-condition theorem (`\label{thrm:lemma_impliesPO}`,
 lines 795–806; Appendix E, line 1381) concludes `IsPOPolicy G f'` (undominatedness in
 $\mathrm{cl}\,\mathcal{V}$) from a pairwise condition on policies $f \in \mathcal{W}_A$ (which
 only ranges over $\mathcal{V}$); when $\mathcal{V}$ is not closed, a limit point in

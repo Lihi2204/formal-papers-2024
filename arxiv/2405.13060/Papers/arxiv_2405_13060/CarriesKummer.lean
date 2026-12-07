@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chaim Goodman-Strauss, "Remark on Pascal's
-   Triangle", arXiv:2405.13060 (v1), https://arxiv.org/abs/2405.13060. Original paper copyright
+   Triangle", arXiv:2405.13060 (v2), https://arxiv.org/abs/2405.13060. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 # Base-`b` Addition Carries, Theorem 4, and Kummer's Theorem (1852)
 
 This module formalizes the addition-carry theory and Kummer's theorem from Chaim Goodman-Strauss,
-*Remark on Pascal's Triangle* (`arXiv:2405.13060v1`, `remarkonpascalstriangle.tex`, lines 232–275):
+*Remark on Pascal's Triangle* (`arXiv:2405.13060v2`, `remarkonpascalstriangle.tex`, lines 232–275):
 column-by-column carries `carryAt b i j k` and total carry count `carryCount b i j`, the relation
 `c = (I + J - N) / (b - 1)` between carries and base-`b` digit sums (Theorem 4), and Kummer's
 1852 theorem equating `v_p(n! / (i! * j!))` with the number of base-`p` carries in `i + j = n`,

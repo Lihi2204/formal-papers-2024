@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yaogan Mensah, "Sobolev spaces of
-   vector-valued functions on compact groups", arXiv:2406.10191v1 (2024-06-14),
-   https://arxiv.org/abs/2406.10191v1. Original paper copyright (c) 2024 the author(s), licensed
+   vector-valued functions on compact groups", arXiv:2406.10191v3 (2024-06-14),
+   https://arxiv.org/abs/2406.10191v3. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ import TauCeti.RepresentationTheory.Compact.PeterWeyl
 
 This module formalizes Lemmas 3.4–3.6, Theorem 3.7, Lemma 3.8, and Theorem 3.9 in Section 3 of
 Yaogan Mensah, *"Sobolev spaces of vector-valued functions on
-compact groups"* (`arXiv:2406.10191v1`, 2024-06-14):
+compact groups"* (`arXiv:2406.10191v3`, 2024-06-14):
 
 1. **Continuity of matrix coefficients (Lemma 3.4)**:
    `exists_nhds_norm_inner_rep_sub_lt` and `exists_nhds_dist_matrixCoeffFn_lt`.
@@ -105,7 +105,7 @@ compact groups"* (`arXiv:2406.10191v1`, 2024-06-14):
 
 ## Source correspondence
 
-* Section 3 of `arXiv:2406.10191v1`:
+* Section 3 of `arXiv:2406.10191v3`:
   * Theorem 3.3 (`main.tex:171-182`, general Banach case under supercritical summability):
     `sobolevToL2OfSummable`, `norm_sobolevToL2OfSummable_le`.
   * Lemma 3.4 (`\label{Strong}`, `main.tex:184-198`): `exists_nhds_norm_inner_rep_sub_lt`,
@@ -129,7 +129,7 @@ compact groups"* (`arXiv:2406.10191v1`, 2024-06-14):
 
 ## Formalization Notes
 
-* Theorem 3.9 (`main.tex:260-299`) of `arXiv:2406.10191v1` invokes the constant-$1$ inverse
+* Theorem 3.9 (`main.tex:260-299`) of `arXiv:2406.10191v3` invokes the constant-$1$ inverse
   Hausdorff–Young inequality $\|f\|_{L^{\alpha'}} \le \|\widehat{f}\|_{\mathscr{S}_\alpha}$ for
   an arbitrary complex Banach space $E$, whereas for general Banach spaces $E$ the inverse
   Hausdorff–Young inequality requires Fourier type $\alpha$ (with $E$ a complex Hilbert space

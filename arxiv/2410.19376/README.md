@@ -1,10 +1,12 @@
-# Elementary Real Analysis Without Compactness Argument (`arXiv:2410.19376v1`)
+# Elementary Real Analysis Without Compactness Argument (`arXiv:2410.19376v2`)
 
-Lean 4 formalization of Claude-Alain Faure's paper *Elementary real analysis without compactness argument* (`arXiv:2410.19376v1`), proving ten classical theorems of single-variable real analysis via two interval-induction principles rather than compactness, Heine–Borel, or nested-interval bisection arguments.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Claude-Alain Faure's paper *Elementary real analysis without compactness argument* (`arXiv:2410.19376v2`), proving ten classical theorems of single-variable real analysis via two interval-induction principles rather than compactness, Heine–Borel, or nested-interval bisection arguments.
 
 ## Formalization Notes
 
-No mathematical discrepancies or statement discrepancies were encountered in Claude-Alain Faure, *Elementary real analysis without compactness argument* (`arXiv:2410.19376v1`, `main.tex`).
+No mathematical discrepancies or statement discrepancies were encountered in Claude-Alain Faure, *Elementary real analysis without compactness argument* (`arXiv:2410.19376v2`, `main.tex`).
 
 ### Formalization Notes
 
@@ -16,14 +18,14 @@ No mathematical discrepancies or statement discrepancies were encountered in Cla
 - **Title**: *Elementary real analysis without compactness argument*
 - **Author(s)**: Claude-Alain Faure
 - **Copyright**: Copyright © 2024 Claude-Alain Faure (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.19376 (`arXiv:2410.19376v1`); arXiv math.HO (2024)
+- **Source**: https://arxiv.org/abs/2410.19376 (`arXiv:2410.19376v2`); arXiv math.HO (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All formalizable definitions, key lemmas, theorems, and corollaries of `arXiv:2410.19376v1` (`main.tex`, lines 1–601) are formalized inside `namespace Papers.arxiv_2410_19376` and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Each proof follows the paper's interval-induction strategy using the First and Second key-lemmas rather than appealing to Mathlib's compactness theorems.
+All formalizable definitions, key lemmas, theorems, and corollaries of `arXiv:2410.19376v2` (`main.tex`, lines 1–601) are formalized inside `namespace Papers.arxiv_2410_19376` and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Each proof follows the paper's interval-induction strategy using the First and Second key-lemmas rather than appealing to Mathlib's compactness theorems.
 
 ## Module & Declaration Index
 

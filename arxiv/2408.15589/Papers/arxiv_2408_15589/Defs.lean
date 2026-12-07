@@ -54,7 +54,7 @@ and canonical existence properties.
   Section 2.1 (`Notation`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2408_15589
 
@@ -85,15 +85,21 @@ structure IsRademacherRMF {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
 noncomputable def partialSum {Ω : Type*} (f : ℕ → Ω → ℝ) (σ x : ℝ) (ω : Ω) : ℝ :=
   ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, f n ω / (n : ℝ) ^ σ
 
-/-- Weighted tail sum `\sum_{n > y} f(n, \omega) n^{-\sigma}` written as a `tsum` over `ℕ`. -/
+/-- Weighted tail sum `\sum_{n > y} f(n, \omega) n^{-\sigma}` written as an unconditional `tsum`
+over `ℕ` (non-degenerate for `\sigma > 1`; for `\sigma \in (1/2, 1]`, the series is only
+conditionally convergent a.s. and theorems use `partialSum` with `Filter.Tendsto`). -/
 noncomputable def tailSum {Ω : Type*} (f : ℕ → Ω → ℝ) (σ y : ℝ) (ω : Ω) : ℝ :=
   ∑' n : ℕ, if y < (n : ℝ) then f n ω / (n : ℝ) ^ σ else 0
 
-/-- Full random Dirichlet series `\sum_{n \ge 1} f(n, \omega) n^{-\sigma}`. -/
+/-- Full random Dirichlet series `\sum_{n \ge 1} f(n, \omega) n^{-\sigma}` written as an
+unconditional `tsum` (non-degenerate for `\sigma > 1`; theorems for `\sigma \in (1/2, 1]` use
+ordered limits of `partialSum`). -/
 noncomputable def dirichletSeries {Ω : Type*} (f : ℕ → Ω → ℝ) (σ : ℝ) (ω : Ω) : ℝ :=
   ∑' n : ℕ, if 1 ≤ n then f n ω / (n : ℝ) ^ σ else 0
 
-/-- Prime random Dirichlet series `\sum_p f(p, \omega) p^{-\sigma}` indexed by `Nat.Primes`. -/
+/-- Prime random Dirichlet series `\sum_p f(p, \omega) p^{-\sigma}` written as an unconditional
+`tsum` over `Nat.Primes` (non-degenerate for `\sigma > 1`; theorems for `\sigma \in (1/2, 1]` use
+ordered prime partial sums with `Filter.Tendsto`). -/
 noncomputable def primeDirichletSeries {Ω : Type*} (f : ℕ → Ω → ℝ) (σ : ℝ) (ω : Ω) : ℝ :=
   ∑' p : Nat.Primes, f p.1 ω / (p.1 : ℝ) ^ σ
 
@@ -103,19 +109,19 @@ noncomputable def criticalScale (θ σ : ℝ) : ℝ :=
   Real.exp ((σ - 1 / 2) ^ (-(1 / θ)))
 
 lemma partialSum_def {Ω : Type*} (f : ℕ → Ω → ℝ) (σ x : ℝ) (ω : Ω) :
-    partialSum f σ x ω = ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, f n ω / (n : ℝ) ^ σ := rfl
+    partialSum f σ x ω = ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, f n ω / (n : ℝ) ^ σ := by rfl
 
 lemma tailSum_def {Ω : Type*} (f : ℕ → Ω → ℝ) (σ y : ℝ) (ω : Ω) :
-    tailSum f σ y ω = ∑' n : ℕ, if y < (n : ℝ) then f n ω / (n : ℝ) ^ σ else 0 := rfl
+    tailSum f σ y ω = ∑' n : ℕ, if y < (n : ℝ) then f n ω / (n : ℝ) ^ σ else 0 := by rfl
 
 lemma dirichletSeries_def {Ω : Type*} (f : ℕ → Ω → ℝ) (σ : ℝ) (ω : Ω) :
-    dirichletSeries f σ ω = ∑' n : ℕ, if 1 ≤ n then f n ω / (n : ℝ) ^ σ else 0 := rfl
+    dirichletSeries f σ ω = ∑' n : ℕ, if 1 ≤ n then f n ω / (n : ℝ) ^ σ else 0 := by rfl
 
 lemma primeDirichletSeries_def {Ω : Type*} (f : ℕ → Ω → ℝ) (σ : ℝ) (ω : Ω) :
-    primeDirichletSeries f σ ω = ∑' p : Nat.Primes, f p.1 ω / (p.1 : ℝ) ^ σ := rfl
+    primeDirichletSeries f σ ω = ∑' p : Nat.Primes, f p.1 ω / (p.1 : ℝ) ^ σ := by rfl
 
 lemma criticalScale_def (θ σ : ℝ) :
-    criticalScale θ σ = Real.exp ((σ - 1 / 2) ^ (-(1 / θ))) := rfl
+    criticalScale θ σ = Real.exp ((σ - 1 / 2) ^ (-(1 / θ))) := by rfl
 
 /-- The logarithm of `criticalScale θ σ` equals `(σ - 1/2)^{-1/θ}`. -/
 @[simp]
@@ -476,7 +482,7 @@ functions. -/
 abbrev CanonicalRademacherSpace : Type := Nat.Primes → ℝ
 
 /-- Canonical infinite product Rademacher probability measure on `CanonicalRademacherSpace`. -/
-noncomputable def canonicalRademacherMeasure : Measure CanonicalRademacherSpace :=
+@[expose] noncomputable def canonicalRademacherMeasure : Measure CanonicalRademacherSpace :=
   Measure.infinitePi (fun _ : Nat.Primes => TauCeti.Probability.rademacherMeasure)
 
 /-- Canonical Rademacher random multiplicative function on `CanonicalRademacherSpace`,

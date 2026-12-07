@@ -309,6 +309,141 @@ theorem scheduleMakespan_scheduleOfIMSAssignment (inst : MultiBotInstance)
     rw [← periodLoad_scheduleOfIMSAssignment]
     exact periodLoad_le_scheduleMakespan _ t
 
+/-- Reconstruct a `Multi_Bot` schedule from an arbitrary list of grouped `BlockItem`s and an
+`IMS` period assignment `σ`. -/
+@[expose] def scheduleOfBlockList (inst : MultiBotInstance)
+    (items : List (BlockItem inst.P inst.K)) (σ : Fin items.length → Fin inst.T) :
+    Schedule inst.P inst.K inst.T :=
+  fun p k t ↦
+    ∑ i : Fin items.length with σ i = t ∧ items[i].config = p ∧ items[i].job = k,
+      items[i].mult
+
+private theorem sum_blockItems (inst : MultiBotInstance) (π : Packing inst.P inst.K)
+    {items : List (BlockItem inst.P inst.K)} (hperm : items.Perm (polyIMSItems inst π))
+    (f : BlockItem inst.P inst.K → ℕ) :
+    ∑ i : Fin items.length, f items[i] =
+      ∑ p : Fin inst.P, ∑ k : Fin inst.K, ((pairBlockItems inst π p k).map f).sum := by
+  rw [fin_sum_list_eq_sum_map, (hperm.map f).sum_eq, ← fin_sum_list_eq_sum_map]
+  exact sum_polyIMSItems inst π f
+
+/-- The associated packing of `scheduleOfBlockList` for any permutation of `polyIMSItems inst π`
+is `π`. -/
+theorem associatedPacking_scheduleOfBlockList (inst : MultiBotInstance)
+    (π : Packing inst.P inst.K) {items : List (BlockItem inst.P inst.K)}
+    (hperm : items.Perm (polyIMSItems inst π)) (σ : Fin items.length → Fin inst.T) :
+    associatedPacking (scheduleOfBlockList inst items σ) = π := by
+  refine associatedPacking_eq_of_sum _ _ fun p k ↦ ?_
+  simp only [scheduleOfBlockList]
+  have hfib : ∀ t : Fin inst.T,
+      ∑ i : Fin items.length with
+        σ i = t ∧ items[i].config = p ∧ items[i].job = k, items[i].mult =
+      ∑ i ∈ (Finset.univ.filter fun i : Fin items.length ↦
+          items[i].config = p ∧ items[i].job = k)
+        with σ i = t, items[i].mult := by
+    intro t
+    refine Finset.sum_congr (Finset.ext fun i ↦ ?_) fun _ _ ↦ rfl
+    simp [and_comm]
+  simp_rw [hfib]
+  rw [Finset.sum_fiberwise_of_maps_to (fun _ _ ↦ Finset.mem_univ _), Finset.sum_filter]
+  rw [sum_blockItems inst π hperm (fun b ↦ if b.config = p ∧ b.job = k then b.mult else 0)]
+  have hpair : ∀ (p' : Fin inst.P) (k' : Fin inst.K),
+      ((pairBlockItems inst π p' k').map
+        fun b ↦ if b.config = p ∧ b.job = k then b.mult else 0).sum =
+      if p' = p ∧ k' = k then π p k else 0 := by
+    intro p' k'
+    by_cases hpk : p' = p ∧ k' = k
+    · rcases hpk with ⟨rfl, rfl⟩
+      rw [ite_eq_left ⟨rfl, rfl⟩]
+      have hcongr : (pairBlockItems inst π p' k').map
+          (fun b ↦ if b.config = p' ∧ b.job = k' then b.mult else 0) =
+          (pairBlockItems inst π p' k').map BlockItem.mult := by
+        refine List.map_congr_left fun b hb ↦ ?_
+        rw [ite_eq_left (mem_pairBlockItems_eq inst π p' k' hb)]
+      rw [hcongr, sum_mult_pairBlockItems]
+    · rw [ite_eq_right hpk]
+      have hcongr : (pairBlockItems inst π p' k').map
+          (fun b ↦ if b.config = p ∧ b.job = k then b.mult else 0) =
+          (pairBlockItems inst π p' k').map (fun _ ↦ 0) := by
+        refine List.map_congr_left fun b hb ↦ ?_
+        have heq := mem_pairBlockItems_eq inst π p' k' hb
+        have hne : ¬ (b.config = p ∧ b.job = k) := fun h ↦
+          hpk ⟨heq.1.symm.trans h.1, heq.2.symm.trans h.2⟩
+        rw [ite_eq_right hne]
+      rw [hcongr, List.sum_eq_zero]
+      intro x hx
+      rcases List.mem_map.mp hx with ⟨_, _, rfl⟩
+      rfl
+  simp_rw [hpair]
+  rw [Finset.sum_eq_single p]
+  · rw [Finset.sum_eq_single k]
+    · simp
+    · intro k' _ hk'; simp [hk']
+    · intro hk; exact (hk (Finset.mem_univ k)).elim
+  · intro p' _ hp'
+    refine Finset.sum_eq_zero fun k' _ ↦ ?_
+    simp [hp']
+  · intro hp; exact (hp (Finset.mem_univ p)).elim
+
+/-- If `π` satisfies all demands and `items` is a permutation of `polyIMSItems inst π`, then
+`scheduleOfBlockList inst items σ` is a feasible `Multi_Bot` schedule. -/
+theorem scheduleFeasible_scheduleOfBlockList (inst : MultiBotInstance)
+    {π : Packing inst.P inst.K} (hπ : PackingSatisfiesDemands inst π)
+    {items : List (BlockItem inst.P inst.K)} (hperm : items.Perm (polyIMSItems inst π))
+    (σ : Fin items.length → Fin inst.T) :
+    ScheduleFeasible inst (scheduleOfBlockList inst items σ) := by
+  rw [scheduleFeasible_iff_associatedPacking, associatedPacking_scheduleOfBlockList inst π hperm σ]
+  exact hπ
+
+/-- Each period load of `scheduleOfBlockList` equals the corresponding `IMS` machine load. -/
+theorem periodLoad_scheduleOfBlockList (inst : MultiBotInstance)
+    (items : List (BlockItem inst.P inst.K)) (σ : Fin items.length → Fin inst.T)
+    (t : Fin inst.T) :
+    periodLoad (scheduleOfBlockList inst items σ) t =
+      Cslib.Algorithms.Lean.Scheduling.load (fun i : Fin items.length ↦ items[i].size) σ t := by
+  rw [periodLoad_eq_sum_product, Cslib.Algorithms.Lean.Scheduling.load_def]
+  simp only [scheduleOfBlockList, BlockItem.size]
+  have hmul : ∀ kp ∈ (Finset.univ : Finset (Fin inst.K)) ×ˢ (Finset.univ : Finset (Fin inst.P)),
+      (kp.2.val + 1) *
+        ∑ i : Fin items.length with
+          σ i = t ∧ items[i].config = kp.2 ∧ items[i].job = kp.1,
+          items[i].mult =
+      ∑ i : Fin items.length with
+        σ i = t ∧ items[i].config = kp.2 ∧ items[i].job = kp.1,
+        (items[i].config.val + 1) * items[i].mult := by
+    intro kp _
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun i hi ↦ ?_
+    rw [(Finset.mem_filter.mp hi).2.2.1]
+  rw [Finset.sum_congr rfl hmul]
+  have hfib := Finset.sum_fiberwise_of_maps_to
+    (s := Finset.univ.filter fun i : Fin items.length ↦ σ i = t)
+    (t := (Finset.univ : Finset (Fin inst.K)) ×ˢ (Finset.univ : Finset (Fin inst.P)))
+    (g := fun i : Fin items.length ↦ (items[i].job, items[i].config))
+    (f := fun i : Fin items.length ↦ (items[i].config.val + 1) * items[i].mult)
+    (fun _ _ ↦ Finset.mem_product.mpr ⟨Finset.mem_univ _, Finset.mem_univ _⟩)
+  rw [← hfib]
+  refine Finset.sum_congr rfl fun kp _ ↦ ?_
+  refine Finset.sum_congr (Finset.ext fun i ↦ ?_) fun _ _ ↦ rfl
+  simp [Prod.ext_iff, and_comm]
+
+/-- The makespan of `scheduleOfBlockList` equals the `IMS` makespan of `σ`. -/
+theorem scheduleMakespan_scheduleOfBlockList (inst : MultiBotInstance)
+    (items : List (BlockItem inst.P inst.K)) (σ : Fin items.length → Fin inst.T) :
+    let _ : NeZero inst.T := ⟨inst.hT.ne'⟩
+    scheduleMakespan (scheduleOfBlockList inst items σ) =
+      Cslib.Algorithms.Lean.Scheduling.makespan
+        (fun i : Fin items.length ↦ items[i].size) σ := by
+  let _ : NeZero inst.T := ⟨inst.hT.ne'⟩
+  refine le_antisymm ?_ ?_
+  · rw [scheduleMakespan_le_iff]
+    intro t
+    rw [periodLoad_scheduleOfBlockList]
+    exact Cslib.Algorithms.Lean.Scheduling.load_le_makespan _ σ t
+  · rw [Cslib.Algorithms.Lean.Scheduling.makespan_le_iff]
+    intro t
+    rw [← periodLoad_scheduleOfBlockList]
+    exact periodLoad_le_scheduleMakespan _ t
+
 /-! ### Lemma 2 (`le:poly_input`, `main.tex:379-395`) -/
 
 /-- **Lemma 2(1) (`le:poly_input`, explicit bound)**: `I(π)` contains at most `P K (6T + 1)`
@@ -1002,5 +1137,127 @@ theorem lpt_approx_small_optH_rat (inst : MultiBotInstance)
   have hq : (3 : ℚ) * (scheduleMakespan (lptScheduleOfPacking inst π) : ℚ) ≤
       (4 : ℚ) * (optH inst : ℚ) := by exact_mod_cast hnat
   exact ⟨hfeas, by linarith⟩
+
+/-- List-based Theorem 3 (`th:approx_1`): for any permutation `items` of `polyIMSItems inst π`
+and any list schedule `σ`, if `vol(π) ≤ vol(π*)` and `H* ≥ 3P`, then `3 · H ≤ 4 · H*`. -/
+theorem lpt_approx_large_optH_of_list (inst : MultiBotInstance)
+    {π : Packing inst.P inst.K} {xStar : Schedule inst.P inst.K inst.T}
+    (hxStar : IsOptSchedule inst xStar)
+    (hdem : PackingSatisfiesDemands inst π)
+    (hvol : packingVolume π ≤ packingVolume (associatedPacking xStar))
+    (hH : 3 * inst.P ≤ optH inst)
+    {items : List (BlockItem inst.P inst.K)} (hperm : items.Perm (polyIMSItems inst π))
+    {σ : Fin items.length → Fin inst.T}
+    (hlist : Cslib.Algorithms.Lean.Scheduling.IsListSchedule
+      (fun i : Fin items.length ↦ items[i].size) σ) :
+    ScheduleFeasible inst (scheduleOfBlockList inst items σ) ∧
+      3 * scheduleMakespan (scheduleOfBlockList inst items σ) ≤ 4 * optH inst := by
+  refine ⟨scheduleFeasible_scheduleOfBlockList inst hdem hperm σ, ?_⟩
+  let _ : NeZero inst.T := ⟨inst.hT.ne'⟩
+  have hitem_le : ∀ i : Fin items.length, 3 * items[i].size ≤ optH inst := by
+    intro i
+    have hmem : items[i] ∈ polyIMSItems inst π := hperm.mem_iff.mp (List.getElem_mem i.isLt)
+    obtain ⟨j, hj⟩ := List.mem_iff_getElem.mp hmem
+    have hsz : items[i].size = (polyIMS inst π).size ⟨j, hj.1⟩ := by
+      simp [polyIMS, hj.2]
+    rw [hsz]
+    by_cases hgt : 3 * inst.P * inst.T < packingVolume π
+    · exact polyIMS_item_size_le_third_optH inst hxStar hgt hvol ⟨j, hj.1⟩
+    · have hle : packingVolume π ≤ 3 * inst.P * inst.T := Nat.le_of_not_gt hgt
+      set b := (polyIMSItems inst π)[j]'hj.1
+      have hmem' : b ∈ polyIMSItems inst π := List.getElem_mem hj.1
+      obtain ⟨p, k, hmem_pk⟩ := (mem_polyIMSItems_iff inst π b).mp hmem'
+      unfold pairBlockItems at hmem_pk
+      rw [ite_eq_left hle] at hmem_pk
+      rcases List.mem_replicate.mp hmem_pk with ⟨_, hb⟩
+      have hsize : b.size = p.val + 1 := by simp [hb, BlockItem.size]
+      have hp : p.val + 1 ≤ inst.P := p.isLt
+      change 3 * b.size ≤ optH inst
+      omega
+  have hsum_s : ∑ i : Fin items.length, items[i].size ≤ inst.T * optH inst := by
+    calc ∑ i : Fin items.length, items[i].size
+        = ∑ i : Fin (polyIMS inst π).n, (polyIMS inst π).size i := by
+          rw [fin_sum_list_eq_sum_map, (hperm.map BlockItem.size).sum_eq,
+            ← fin_sum_list_eq_sum_map]
+      _ = packingVolume π := polyIMS_volume_eq inst π
+      _ ≤ packingVolume (associatedPacking xStar) := hvol
+      _ ≤ inst.T * scheduleMakespan xStar := packingVolume_associatedPacking_le xStar
+      _ = inst.T * optH inst := by rw [hxStar.2]
+  rw [scheduleMakespan_scheduleOfBlockList]
+  refine three_mul_makespan_le_of_completion _ σ fun j ↦ ?_
+  have hpre : Cslib.Algorithms.Lean.Scheduling.prefixLoad
+      (fun i : Fin items.length ↦ items[i].size) σ j (σ j) ≤ optH inst :=
+    prefixLoad_le_of_sum_le inst.hT hlist hsum_s j
+  have hsj : 3 * items[j].size ≤ optH inst := hitem_le j
+  omega
+
+/-- List-based Theorem 4 (`th:approx_2`): for any descending-sorted permutation `items` of
+`polyIMSItems inst π` and any list schedule `σ`, if `vol(π) ≤ vol(π*)`, `max(π) ≤ H*`,
+`scale_{H*}(π) ≤ T`, and `H* < 3P`, then `3 · H ≤ 4 · H*`. -/
+theorem lpt_approx_small_optH_of_list (inst : MultiBotInstance)
+    {π : Packing inst.P inst.K} {xStar : Schedule inst.P inst.K inst.T}
+    (hxStar : IsOptSchedule inst xStar)
+    (hdem : PackingSatisfiesDemands inst π)
+    (hvol : packingVolume π ≤ packingVolume (associatedPacking xStar))
+    (hmax : packingMax π ≤ optH inst)
+    (hscale : packingScale (optH inst) π ≤ (inst.T : ℚ))
+    (hH : optH inst < 3 * inst.P)
+    {items : List (BlockItem inst.P inst.K)} (hperm : items.Perm (polyIMSItems inst π))
+    (hsort : items.Pairwise fun a b ↦ b.size ≤ a.size)
+    {σ : Fin items.length → Fin inst.T}
+    (hlist : Cslib.Algorithms.Lean.Scheduling.IsListSchedule
+      (fun i : Fin items.length ↦ items[i].size) σ) :
+    ScheduleFeasible inst (scheduleOfBlockList inst items σ) ∧
+      3 * scheduleMakespan (scheduleOfBlockList inst items σ) ≤ 4 * optH inst := by
+  refine ⟨scheduleFeasible_scheduleOfBlockList inst hdem hperm σ, ?_⟩
+  let _ : NeZero inst.T := ⟨inst.hT.ne'⟩
+  set H := optH inst
+  have hvol_le_TH : packingVolume π ≤ inst.T * H := by
+    calc packingVolume π
+        ≤ packingVolume (associatedPacking xStar) := hvol
+      _ ≤ inst.T * scheduleMakespan xStar := packingVolume_associatedPacking_le xStar
+      _ = inst.T * H := by rw [hxStar.2]
+  have hvol_le_3PT : packingVolume π ≤ 3 * inst.P * inst.T := by
+    have hmul : inst.T * H ≤ inst.T * (3 * inst.P) := Nat.mul_le_mul_left _ hH.le
+    linarith
+  have hsum_s : ∑ i : Fin items.length, items[i].size ≤ inst.T * H := by
+    calc ∑ i : Fin items.length, items[i].size
+        = ∑ i : Fin (polyIMS inst π).n, (polyIMS inst π).size i := by
+          rw [fin_sum_list_eq_sum_map, (hperm.map BlockItem.size).sum_eq,
+            ← fin_sum_list_eq_sum_map]
+      _ = packingVolume π := polyIMS_volume_eq inst π
+      _ ≤ inst.T * H := hvol_le_TH
+  have hitem_le_H : ∀ i : Fin items.length, items[i].size ≤ H := by
+    intro i
+    have hmem : items[i] ∈ polyIMSItems inst π := hperm.mem_iff.mp (List.getElem_mem i.isLt)
+    obtain ⟨p, k, hmem_pk⟩ := (mem_polyIMSItems_iff inst π items[i]).mp hmem
+    unfold pairBlockItems at hmem_pk
+    rw [ite_eq_left hvol_le_3PT] at hmem_pk
+    rcases List.mem_replicate.mp hmem_pk with ⟨hne_zero, hb⟩
+    have hsize : items[i].size = p.val + 1 := by simp [hb, BlockItem.size]
+    rw [hsize]
+    by_contra hgt
+    exact hne_zero ((packingMax_le_iff π).mp hmax p k (Nat.lt_of_not_ge hgt))
+  have hscale_items : ∑ i : Fin items.length, scaleWeight H items[i].size ≤ 2 * inst.T := by
+    have heq_w : ∑ i : Fin items.length, scaleWeight H items[i].size = twiceScale H π := by
+      calc ∑ i : Fin items.length, scaleWeight H items[i].size
+          = ∑ p : Fin inst.P, ∑ k : Fin inst.K,
+              ((pairBlockItems inst π p k).map (fun b ↦ scaleWeight H b.size)).sum :=
+            sum_blockItems inst π hperm (fun b ↦ scaleWeight H b.size)
+        _ = ∑ p : Fin inst.P, ∑ k : Fin inst.K, scaleWeight H (p.val + 1) * π p k := by
+            refine Finset.sum_congr rfl fun p _ ↦ Finset.sum_congr rfl fun k _ ↦ ?_
+            simp only [pairBlockItems, ite_eq_left hvol_le_3PT, List.map_replicate,
+              List.sum_replicate, smul_eq_mul, BlockItem.size, mul_one]
+            exact mul_comm _ _
+        _ = twiceScale H π := by rw [twiceScale_eq_sum_swap]
+    rw [heq_w]
+    exact (packingScale_le_nat_iff H π inst.T).mp hscale
+  have hanti : Antitone (fun i : Fin items.length ↦ items[i].size) := by
+    intro i j hij
+    rcases eq_or_lt_of_le hij with rfl | hlt
+    · exact le_rfl
+    · exact (List.pairwise_iff_getElem.mp hsort) i.val j.val i.isLt j.isLt hlt
+  rw [scheduleMakespan_scheduleOfBlockList]
+  exact three_mul_makespan_le_of_scale inst.hT hanti hlist hsum_s hitem_le_H hscale_items
 
 end Papers.arxiv_2401_00419

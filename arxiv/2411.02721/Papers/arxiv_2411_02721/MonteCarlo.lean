@@ -24,26 +24,25 @@ import Mathlib.Probability.StrongLaw
 /-!
 # Spherical-Radial Monte Carlo Approximation: Uniform Consistency and Asymptotic Normality
 
-Formalizes the naive and spherical-radial Monte Carlo estimators (`\label{eq:sampleaverage}`,
-`\label{eq:MCMCprob}`), Theorem 2 (`\label{thm:limitecontinuo}`, uniform strong law of large
-numbers over compact `X`), Corollary 1 (`\label{prop:erroresnormales}`, asymptotic normality of
-`Φ_N(x)` and `∇Φ_N(x)`), Corollary 2 (convergence in probability), and the asymptotic variance
-inequality `\tilde{σ}_x^2 ≥ σ_x^2` from Section 4 and Appendix C of `arXiv:2411.02721`
-(2026-07-08).
+Formalizes the naive and spherical-radial Monte Carlo estimators (Eqs. (11) and (12)),
+Theorem 4.1 (uniform strong law of large numbers over compact `X`), Corollary 1
+(asymptotic normality of `Φ_N(x)` and `∇Φ_N(x)`), Corollary 2 (convergence in probability),
+and the asymptotic variance inequality `\tilde{σ}_x^2 ≥ σ_x^2` from Section 4 and Appendix C
+of `arXiv:2411.02721` (2026-07-08).
 
 ## Main declarations
 
 * `Papers.«arxiv-2411.02721».naiveMCProb`: naive indicator Monte Carlo estimator `\tilde{Φ}_N(x)`
-  (`\eqref{eq:sampleaverage}`).
+  (Eq. (11)).
 * `Papers.«arxiv-2411.02721».sphericalMCProb`, `Papers.«arxiv-2411.02721».sphericalMCGrad`:
-  spherical-radial Monte Carlo estimators `Φ_N(x)` and `∇Φ_N(x)` (`\eqref{eq:MCMCprob}`),
+  spherical-radial Monte Carlo estimators `Φ_N(x)` and `∇Φ_N(x)` (Eq. (12)),
   together with `[0, 1]` and `κ̂` uniform norm bounds.
-* `Papers.«arxiv-2411.02721».theorem2_uniform_slln`: Theorem 2 (`\label{thm:limitecontinuo}`),
+* `Papers.«arxiv-2411.02721».theorem2_uniform_slln`: Theorem 4.1,
   almost-sure uniform convergence of `Φ_N` and `∇Φ_N` to `Φ` and `∇Φ` on any compact set `X`
   satisfying the `z`-uniform Slater and exponential growth conditions.
 * `Papers.«arxiv-2411.02721».sphericalAsympVar`, `Papers.«arxiv-2411.02721».sphericalAsympCov`,
-  `Papers.«arxiv-2411.02721».corollary1_asymptotic_normality`: Corollary 1
-  (`\label{prop:erroresnormales}`), nonnegativity / positive semidefiniteness of `σ_x^2` and
+  `Papers.«arxiv-2411.02721».corollary1_asymptotic_normality`: Corollary 1,
+  nonnegativity / positive semidefiniteness of `σ_x^2` and
   `Σ_x^2` and central limit theorems for `√N (Φ_N(x) - Φ(x))` and `√N (∇Φ_N(x) - ∇Φ(x))`.
 * `Papers.«arxiv-2411.02721».corollary2_tendstoInMeasure`: Corollary 2, convergence in probability
   of `Φ_N(x)` and `∇Φ_N(x)`.
@@ -54,12 +53,12 @@ inequality `\tilde{σ}_x^2 ≥ σ_x^2` from Section 4 and Appendix C of `arXiv:2
 ## Source correspondence
 
 `Differentiability_Gaussian_Mixture_Models.tex` (`arXiv:2411.02721`,
-2026-07-08), Section 4 (`\label{SectAprx_prob_MC}`) and Appendix C:
+2026-07-08), Section 4 and Appendix C:
 
-* `\label{eq:sampleaverage}`: `naiveMCProb`.
-* `\label{eq:MCMCprob}`: `sphericalMCProb`, `sphericalMCGrad`.
-* `\label{thm:limitecontinuo}` (Theorem 2): `theorem2_uniform_slln`.
-* `\label{prop:erroresnormales}` (Corollary 1): `sphericalAsympVar`, `sphericalAsympCov`,
+* Eq. (11): `naiveMCProb`.
+* Eq. (12): `sphericalMCProb`, `sphericalMCGrad`.
+* Theorem 4.1: `theorem2_uniform_slln`.
+* Corollary 1: `sphericalAsympVar`, `sphericalAsympCov`,
   `corollary1_asymptotic_normality`.
 * Corollary 2: `corollary2_tendstoInMeasure`.
 * Variance comparison: `naiveAsympVar`, `sphericalAsympVar_le_naiveAsympVar`.
@@ -76,14 +75,14 @@ open scoped Topology InnerProductSpace Matrix ENNReal NNReal Matrix.Norms.Elemen
 
 namespace Papers.arxiv_2411_02721
 
-/-! ### 1. Monte Carlo Estimators (`\eqref{eq:sampleaverage}`, `\eqref{eq:MCMCprob}`) -/
+/-! ### 1. Monte Carlo Estimators (Eqs. (11) and (12)) -/
 
 section Estimators
 
 variable {n m : ℕ} {C : Type*}
 
 /-- Naive indicator Monte Carlo approximation `\tilde{Φ}_N(x) = N⁻¹ ∑_{i < N} 1_{g(x, ξ_i) ≤ 0}`
-(`\eqref{eq:sampleaverage}`). -/
+(Eq. (11)). -/
 def naiveMCProb {Ω : Type*}
     (g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m) → ℝ)
     (ξ : ℕ → Ω → EuclideanSpace ℝ (Fin m))
@@ -140,7 +139,7 @@ theorem naiveMCProb_le_one {Ω : Type*}
       _ = 1 := inv_mul_cancel₀ (hN_pos.ne' : (N : ℝ) ≠ 0)
 
 /-- Spherical-radial Monte Carlo probability estimator `Φ_N(x) = N⁻¹ ∑_{i < N} e_{c_i}(x, v_i)`
-(`\eqref{eq:MCMCprob}`). -/
+(Eq. (12)). -/
 def sphericalMCProb {Ω : Type*}
     (z : C → EuclideanSpace ℝ (Fin m)) (L : C → Matrix (Fin m) (Fin m) ℝ)
     (g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m) → ℝ)
@@ -201,7 +200,7 @@ theorem sphericalMCProb_le_one [NeZero m] {Ω : Type*}
       _ = 1 := inv_mul_cancel₀ hN_pos.ne'
 
 /-- Spherical-radial Monte Carlo gradient estimator
-`∇Φ_N(x) = N⁻¹ ∑_{i < N} ∇_x e_{c_i}(x, v_i)` (`\eqref{eq:MCMCprob}`). -/
+`∇Φ_N(x) = N⁻¹ ∑_{i < N} ∇_x e_{c_i}(x, v_i)` (Eq. (12)). -/
 def sphericalMCGrad {Ω : Type*}
     (z : C → EuclideanSpace ℝ (Fin m)) (L : C → Matrix (Fin m) (Fin m) ℝ)
     (g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m) → ℝ)
@@ -267,7 +266,7 @@ theorem norm_sphericalMCGrad_le_of_forall {Ω : Type*}
 
 end Estimators
 
-/-! ### 2. Theorem 2 (`\label{thm:limitecontinuo}` — Uniform Strong Law of Large Numbers) -/
+/-! ### 2. Theorem 4.1 (Uniform Strong Law of Large Numbers) -/
 
 section UniformSLLN
 
@@ -516,7 +515,7 @@ private lemma exists_compact_covering_data [NeZero m] [MeasurableSpace C] {ν : 
           (Metric.isOpen_ball.mem_nhds (hball_of' hx₀X hx_ball')))
     exact hcont_grad.continuousWithinAt
 
-/-- **Theorem 2 (`\label{thm:limitecontinuo}` — Uniform Strong Law of Large Numbers)**:
+/-- **Theorem 4.1 (Uniform Strong Law of Large Numbers)**:
 Under the `z`-uniform Slater and exponential growth conditions on a compact set `X ⊆ ℝ^n` with
 measurable, uniformly bounded mixture parameters and `C¹` convex-in-`ξ` constraint `g`, for any
 i.i.d. sequence `{(v_i, c_i)}_{i ∈ ℕ}` drawn from `ν_Θ ⊗ ν`, almost surely both `Φ_N(x)` and
@@ -1001,14 +1000,14 @@ theorem theorem2_uniform_slln [NeZero m] [MeasurableSpace C] {ν : Measure C}
 
 end UniformSLLN
 
-/-! ### 3. Corollary 1 (`\label{prop:erroresnormales}`) and Corollary 2 -/
+/-! ### 3. Corollary 1 and Corollary 2 -/
 
 section Asymptotics
 
 variable {n m : ℕ} {C : Type*}
 
 /-- Asymptotic variance `σ_x^2 = ∫_{S^{m-1} × C} e_c(x, v)^2 d(ν_Θ ⊗ ν) - Φ(x)^2`
-of the spherical-radial probability estimator `\eqref{prop:erroresnormales}`. -/
+of the spherical-radial probability estimator (Corollary 1). -/
 def sphericalAsympVar [MeasurableSpace C] (ν : Measure C)
     (z : C → EuclideanSpace ℝ (Fin m)) (L : C → Matrix (Fin m) (Fin m) ℝ)
     (g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m) → ℝ)
@@ -1042,7 +1041,7 @@ theorem sphericalAsympVar_apply [MeasurableSpace C] (ν : Measure C)
 
 /-- Asymptotic covariance matrix
 `Σ_x^2 = ∫_{S^{m-1} × C} ∇_x e_c(x, v) ∇_x e_c(x, v)ᵀ d(ν_Θ ⊗ ν) - ∇Φ(x) ∇Φ(x)ᵀ`
-of the spherical-radial gradient estimator `\eqref{prop:erroresnormales}`. -/
+of the spherical-radial gradient estimator (Corollary 1). -/
 def sphericalAsympCov [MeasurableSpace C] (ν : Measure C)
     (z : C → EuclideanSpace ℝ (Fin m)) (L : C → Matrix (Fin m) (Fin m) ℝ)
     (g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m) → ℝ)
@@ -1098,8 +1097,8 @@ private lemma tendstoInDistribution_congr_ae_seq {ι E Ω : Type*} [TopologicalS
   rw [heq]
   exact h.tendsto
 
-/-- **Corollary 1 (`\label{prop:erroresnormales}` — Asymptotic Normality)**:
-Under the hypotheses of Theorem 2, for every `x ∈ X`, `σ_x^2 ≥ 0`, `Σ_x^2` is symmetric positive
+/-- **Corollary 1 (Asymptotic Normality)**:
+Under the hypotheses of Theorem 4.1, for every `x ∈ X`, `σ_x^2 ≥ 0`, `Σ_x^2` is symmetric positive
 semidefinite, `√N (Φ_N(x) - Φ(x)) →_d N(0, σ_x^2)`, and `√N (∇Φ_N(x) - ∇Φ(x)) →_d N(0, Σ_x^2)`. -/
 theorem corollary1_asymptotic_normality [NeZero m] [MeasurableSpace C] {ν : Measure C}
     [IsProbabilityMeasure ν]
@@ -1325,7 +1324,7 @@ theorem corollary1_asymptotic_normality [NeZero m] [MeasurableSpace C] {ν : Mea
   exact ⟨hvar_nn, hcov_psd, hclt_scalar, tendstoInDistribution_congr_ae_seq hae_vec hclt_vec⟩
 
 /-- **Corollary 2 (Convergence in Probability)**:
-Under the hypotheses of Theorem 2, for every `x ∈ X`, `Φ_N(x) →_P Φ(x)` and
+Under the hypotheses of Theorem 4.1, for every `x ∈ X`, `Φ_N(x) →_P Φ(x)` and
 `∇Φ_N(x) →_P ∇Φ(x)` as `N → ∞`. -/
 theorem corollary2_tendstoInMeasure [NeZero m] [MeasurableSpace C] {ν : Measure C}
     [IsProbabilityMeasure ν]

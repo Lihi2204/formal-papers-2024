@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antonio Padilla, Robert G. C. Smith,
-   "Smoothed asymptotics: from number theory to QFT", arXiv:2401.10981 (v1),
+   "Smoothed asymptotics: from number theory to QFT", arXiv:2401.10981 (v2),
    https://arxiv.org/abs/2401.10981. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,35 +26,35 @@ import TauCeti.MeasureTheory.Integral.Exp.Decay
 /-!
 # Schwinger Proper-Time Regulators (Algorithm 3)
 
-This module formalizes Algorithm 3 of Section 2.2 of Padilla and Smith (`arXiv:2401.10981v1`,
+This module formalizes Algorithm 3 of Section 2.2 of Padilla and Smith (`arXiv:2401.10981v2`,
 lines 302–315 and 334): the Schwinger proper-time family $\lambda_n(x)$, sharp cutoff
 regularity conditions `IsSchwingerCutoff` on $\rho(u)$, continuous extension at $x = 0$, the
 complementary integral representation proving $C^\infty$ smoothness and half-line Schwartz decay,
-the Mellin transform identity `\eqref{Mellinlam}`, the enhanced linear combination
-`\eqref{enhlam}`, and the sign-change theorem for enhanced regulators under standard Lean axioms.
+the Mellin transform identity Eq. (29), the enhanced linear combination
+Eq. (30), and the sign-change theorem for enhanced regulators under standard Lean axioms.
 
 ## Main declarations
 
-- `lambdaIntegral`, `lambdaRegulator`, `lambdaComplement`: `\eqref{lambdan}`, its continuous
+- `lambdaIntegral`, `lambdaRegulator`, `lambdaComplement`: Eq. (28), its continuous
   extension $\lambda_n(0) = 1$, and its complementary representation.
 - `IsSchwingerCutoff`, `isSchwingerCutoff_smoothTransition`: sharp cutoff hypotheses on $\rho$
   and a smooth-transition witness.
 - `lambdaRegulator_eq_lambdaComplement`, `contDiff_lambdaRegulator`,
   `isHalfLineSchwartz_lambdaRegulator`, `isRegulator_lambdaRegulator`: smoothness and
   regulator verification for $\lambda_n$ ($n \ge 1$).
-- `integrableOn_schwingerCutoff_mul_rpow`, `mellinMoment_lambdaRegulator`: `\eqref{Mellinlam}`.
+- `integrableOn_schwingerCutoff_mul_rpow`, `mellinMoment_lambdaRegulator`: Eq. (29).
 - `schwingerCoeff`, `schwingerCoeff_strictAnti`, `enhLambdaRegulator`,
-  `isRegulator_enhLambdaRegulator`, `enhLambdaRegulator_isEnhancedOrder`: `\eqref{enhlam}`.
+  `isRegulator_enhLambdaRegulator`, `enhLambdaRegulator_isEnhancedOrder`: Eq. (30).
 - `exists_neg_of_isEnhancedOrder`: sign-change theorem for enhanced regulators (`line 334`).
 
 ## Source correspondence
 
-- `QFT1PRDv1revised.tex` (`arXiv:2401.10981v1`):
-  Section 2.2 (`\label{SectTaosmoothasymptotics}`, lines 302–315 and 334).
+- `QFT1PRDv1revised.tex` (`arXiv:2401.10981v2`):
+  Section 2.2 (lines 302–315 and 334).
 
 ## Formalization Notes
 
-- At `QFT1PRDv1revised.tex:304-306`, the integral `\eqref{lambdan}` vanishes at $x = 0$ and is
+- At `QFT1PRDv1revised.tex:304-306`, the integral Eq. (28) vanishes at $x = 0$ and is
   continuously extended here by `lambdaRegulator n ρ 0 = 1`; rapid decay of $1 - \rho(u)$ as
   $u \to \infty$ (and continuity on $(0, \infty)$) is required for smoothness at $x = 0$.
 -/
@@ -68,7 +68,7 @@ open scoped Topology ContDiff
 
 /-! ### 1. Schwinger Proper-Time Integral and Continuous Extension -/
 
-/-- Schwinger proper-time integral `\eqref{lambdan}`:
+/-- Schwinger proper-time integral Eq. (28):
 $\frac{1}{(n-1)!} \int_0^\infty u^{-1} \rho(u) (ux^2)^n e^{-ux^2}\,du$. -/
 noncomputable def lambdaIntegral (n : ℕ) (ρ : ℝ → ℝ) (x : ℝ) : ℝ :=
   ((n - 1).factorial : ℝ)⁻¹ *
@@ -623,7 +623,7 @@ theorem isRegulator_lambdaRegulator {n : ℕ} (hn : 1 ≤ n) {ρ : ℝ → ℝ} 
     IsRegulator (lambdaRegulator n ρ) :=
   (isRegulator_iff _).mpr ⟨isHalfLineSchwartz_lambdaRegulator hn hρ, lambdaRegulator_zero n ρ⟩
 
-/-! ### 4. Mellin Transform Formula `\eqref{Mellinlam}` -/
+/-! ### 4. Mellin Transform Formula Eq. (29) -/
 
 private lemma integrableOn_abs_schwingerCutoff_mul_rpow {ρ : ℝ → ℝ} (hρ : IsSchwingerCutoff ρ)
     (z : ℕ) :
@@ -698,7 +698,7 @@ private lemma integral_pow_mul_exp_neg_sq (k : ℕ) {u : ℝ} (hu : 0 < u) :
     (by linarith [Nat.cast_nonneg (α := ℝ) k]) hu]
   congr 1; ring
 
-/-- Mellin transform formula `\eqref{Mellinlam}` for Schwinger proper-time regulators:
+/-- Mellin transform formula Eq. (29) for Schwinger proper-time regulators:
 $C_z[\lambda_n] = \frac{\Gamma(n + (z+1)/2)}{2(n-1)!} \int_0^\infty \rho(u)\,u^{-(z+3)/2}\,du$. -/
 theorem mellinMoment_lambdaRegulator {n : ℕ} (hn : 1 ≤ n) {ρ : ℝ → ℝ}
     (hρ : IsSchwingerCutoff ρ) (z : ℕ) :
@@ -765,10 +765,10 @@ theorem mellinMoment_lambdaRegulator {n : ℕ} (hn : 1 ≤ n) {ρ : ℝ → ℝ}
       ← hu_pow_simpl u hu]; ring
   rw [h_inner]; ring
 
-/-! ### 5. Enhanced Schwinger Regulators `\eqref{enhlam}` and Sign-Change Property -/
+/-! ### 5. Enhanced Schwinger Regulators Eq. (30) and Sign-Change Property -/
 
 /-- Normalization coefficient $c_{n, z} = \frac{(n-1)!}{\Gamma(n + (z+1)/2)}$ appearing in
-`\eqref{enhlam}`. -/
+Eq. (30). -/
 noncomputable def schwingerCoeff (n z : ℕ) : ℝ :=
   ((n - 1).factorial : ℝ) / Real.Gamma ((n : ℝ) + ((z : ℝ) + 1) / 2)
 
@@ -825,7 +825,7 @@ theorem schwingerCoeff_ne_of_ne {n m : ℕ} (hn : 1 ≤ n) (hm : 1 ≤ m) (hnm :
   · exact (schwingerCoeff_strictAnti z hn hm hlt).ne'
   · exact (schwingerCoeff_strictAnti z hm hn hgt).ne
 
-/-- Enhanced Schwinger regulator `\eqref{enhlam}` of order `z`:
+/-- Enhanced Schwinger regulator Eq. (30) of order `z`:
 $\eta_{[z]}(x) = \frac{c_{n,z}\lambda_n(x) - c_{m,z}\lambda_m(x)}{c_{n,z} - c_{m,z}}$. -/
 noncomputable def enhLambdaRegulator (n m z : ℕ) (ρ : ℝ → ℝ) (x : ℝ) : ℝ :=
   (schwingerCoeff n z * lambdaRegulator n ρ x - schwingerCoeff m z * lambdaRegulator m ρ x) /
@@ -869,7 +869,7 @@ theorem isRegulator_enhLambdaRegulator {n m : ℕ} (hn : 1 ≤ n) (hm : 1 ≤ m)
   exact (((isHalfLineSchwartz_lambdaRegulator hn hρ).smul _).smul _).sub
     (((isHalfLineSchwartz_lambdaRegulator hm hρ).smul _).smul _)
 
-/-- The enhanced Schwinger combination `\eqref{enhlam}` is an enhanced regulator of order `z`
+/-- The enhanced Schwinger combination Eq. (30) is an enhanced regulator of order `z`
 (`IsEnhancedOrder z`) for all `1 ≤ n`, `1 ≤ m` with `n ≠ m` and `IsSchwingerCutoff ρ`. -/
 theorem enhLambdaRegulator_isEnhancedOrder {n m : ℕ} (hn : 1 ≤ n) (hm : 1 ≤ m) (hnm : n ≠ m)
     (z : ℕ) {ρ : ℝ → ℝ} (hρ : IsSchwingerCutoff ρ) :

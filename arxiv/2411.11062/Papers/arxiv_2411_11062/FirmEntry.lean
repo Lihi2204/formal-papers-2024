@@ -60,29 +60,28 @@ optimality, and concrete counterexamples documenting two compiled-source discrep
 
 ## Source correspondence
 
-Corresponds to `opt.tex` (`arXiv:2411.11062v2`), Section 5.3:
-- Equation `\label{eq:fbe}`: `Papers.arxiv_2411_11062.FirmEntryModel.bellmanOp`.
-- Equation `\label{eq:tsd}`: `Papers.arxiv_2411_11062.FirmEntryModel.policyOp`.
-- Lemma `\label{l:tsi}`: `Papers.arxiv_2411_11062.FirmEntryModel.isGloballyStable_policyOp`.
-- Theorem `\label{t:ost}`: `Papers.arxiv_2411_11062.FirmEntryModel.firmEntry_optimality`,
+Corresponds to `opt.tex` (`arXiv:2411.11062v3`), Section 5.3:
+- Equation (15): `Papers.arxiv_2411_11062.FirmEntryModel.bellmanOp`.
+- Equation (16): `Papers.arxiv_2411_11062.FirmEntryModel.policyOp`.
+- Lemma 5.6: `Papers.arxiv_2411_11062.FirmEntryModel.isGloballyStable_policyOp`.
+- Theorem 5.4: `Papers.arxiv_2411_11062.FirmEntryModel.firmEntry_optimality`,
   `Papers.arxiv_2411_11062.FirmEntryModel.bellmanOp_unique_fixedPoint`,
   `Papers.arxiv_2411_11062.FirmEntryModel.monotone_and_continuous_valueFunction`,
   `Papers.arxiv_2411_11062.FirmEntryModel.exists_optimalPolicy`.
-- Lemma `\label{l:vmx}`:
+- Lemma 5.7:
   `Papers.arxiv_2411_11062.FirmEntryModel.lifetimeValue_ae_eq_valueFunction_of_eq_at_cont`.
-- Lemma `\label{l:cnc}`: `Papers.arxiv_2411_11062.eq_of_monotone_le_continuous_ae_eq`.
-- Theorem `\label{t:oslbk}`:
+- Lemma 5.8: `Papers.arxiv_2411_11062.eq_of_monotone_le_continuous_ae_eq`.
+- Theorem 5.5:
   `Papers.arxiv_2411_11062.FirmEntryModel.isOptimalPolicy_of_monotone_lifetimeValue_eq_at_cont`,
   `Papers.arxiv_2411_11062.FirmEntryModel.isOptimalPolicy_of_invariantMonotone_eq_at_cont`.
 
 ## Formalization Notes
 
-Two genuine mathematical discrepancies in Section 5.3 of `arXiv:2411.11062v2` are documented via
+Two genuine mathematical discrepancies in Section 5.3 of `arXiv:2411.11062v3` are documented via
 compiling counterexamples on `Papers.arxiv_2411_11062.firmEntryCounterexampleModel` (where
 $Q(x, \cdot) = \mathcal{N}(0, 1)$, $\beta \equiv 1/2$, $c = 0$, and
 $\pi(x) = \max(-1, \min(1, x))$ satisfy all standing assumptions of Section 5.3) and repaired:
-1. **Policy class $\Sigma_{\mathrm{inv}}$ vs. all Borel measurable policies in Theorem
-   `\label{t:ost}`**:
+1. **Policy class $\Sigma_{\mathrm{inv}}$ vs. all Borel measurable policies in Theorem 5.4**:
    Defining $\Sigma$ as the set of policies $\sigma$ for which $T_\sigma(ib\mathbb{R}) \subseteq
    ib\mathbb{R}$ restricts $\Sigma$ on `firmEntryCounterexampleModel` to the two constant
    policies $\sigma \equiv 0$ and $\sigma \equiv 1$ (since $ib\mathbb{R}$ contains arbitrarily
@@ -94,17 +93,16 @@ $\pi(x) = \max(-1, \min(1, x))$ satisfy all standing assumptions of Section 5.3)
    over all Borel measurable policies $\sigma : \mathbb{R} \to \{0, 1\}$ (`FirmEntryPolicy`, which
    is exact for $T_\sigma : b\mathbb{R} \to b\mathbb{R}$ since $1 - \sigma(x) =
    ((T_\sigma \mathbf{1})(x) - (T_\sigma 0)(x)) / \beta(x)$) restores all three parts of
-   Theorem `\label{t:ost}`.
-2. **Continuation-state requirement $\sigma(x) = 0$ in Lemma `\label{l:vmx}` and Theorem
-   `\label{t:oslbk}`**:
-   In the proof of Lemma `\label{l:vmx}`, $(T_\sigma v_\sigma)(x) = (T_\sigma v^*)(x)$ expands to
+   Theorem 5.4.
+2. **Continuation-state requirement $\sigma(x) = 0$ in Lemma 5.7 and Theorem 5.5**:
+   In the proof of Lemma 5.7, $(T_\sigma v_\sigma)(x) = (T_\sigma v^*)(x)$ expands to
    $\sigma(x)\pi(x) + (1 - \sigma(x))[-c + (Kv_\sigma)(x)] = \sigma(x)\pi(x) +
    (1 - \sigma(x))[-c + (Kv^*)(x)]$, which cancels to $(Kv_\sigma)(x) = (Kv^*)(x)$ only when
    $1 - \sigma(x) \ne 0$, i.e., $\sigma(x) = 0$. On `firmEntryCounterexampleModel`, the policy
    $\sigma \equiv 1$ belongs to $\Sigma_{\mathrm{inv}}$, has increasing lifetime value
    $v_\sigma = \pi$, and satisfies $v_\sigma(1) = 1 = v^*(1)$, yet
-   $v_\sigma(z) < 0 \le v^*(z)$ for all $z < 0$, refuting both unguarded Lemma `\label{l:vmx}`
-   (`not_lifetimeValue_ae_eq_alwaysEnter_counterexample`) and unguarded Theorem `\label{t:oslbk}`
+   $v_\sigma(z) < 0 \le v^*(z)$ for all $z < 0$, refuting both unguarded Lemma 5.7
+   (`not_lifetimeValue_ae_eq_alwaysEnter_counterexample`) and unguarded Theorem 5.5
    (`not_isOptimalPolicy_alwaysEnter_counterexample`). Requiring $v_\sigma(x) = v^*(x)$ at a
    continuation state ($\sigma(x) = 0$) repairs both results cleanly, with joint non-vacuity
    verified on non-constant optimal threshold policies
@@ -131,7 +129,7 @@ $S^n v \to \bar v$ in the supremum norm for every $v \in b\mathsf{X}$. -/
     (∀ w : BoundedMeasurable X, Function.IsFixedPt S w → w = vBar) ∧
     ∀ v : BoundedMeasurable X, Tendsto (fun n ↦ S^[n] v) atTop (𝓝 vBar)
 
-@[simp, grind =]
+@[grind =]
 lemma isGloballyStable_iff {X : Type*} [MeasurableSpace X]
     {S : BoundedMeasurable X → BoundedMeasurable X} :
     IsGloballyStable S ↔
@@ -212,7 +210,7 @@ private lemma posCLM_mono {X : Type*} [MeasurableSpace X]
     {f g : BoundedMeasurable X} (hfg : f ≤ g) :
     K f ≤ K g := by
   have hsub : 0 ≤ g - f := fun x ↦ sub_nonneg.mpr (hfg x)
-  have hKsub : 0 ≤ K (g - f) := hK hsub
+  have hKsub : 0 ≤ K (g - f) := isPositiveCLM_iff.mp hK hsub
   intro x
   have hx := hKsub x
   rw [map_sub, BoundedMeasurable.sub_apply] at hx
@@ -330,7 +328,7 @@ lemma norm_discountOp_le {X : Type*} [MeasurableSpace X] (Q : Kernel X X) [IsMar
 lemma isPositiveCLM_discountOp {X : Type*} [MeasurableSpace X] (Q : Kernel X X)
     [IsMarkovKernel Q] {β : BoundedMeasurable X} (hβ : ∀ x : X, 0 ≤ β x) :
     IsPositiveCLM (discountOp Q β) :=
-  fun _ hf x ↦ mul_nonneg (hβ x) (markovOp_nonneg Q hf x)
+  isPositiveCLM_iff.mpr fun _ hf x ↦ mul_nonneg (hβ x) (markovOp_nonneg Q hf x)
 
 lemma abs_discountOp_le {X : Type*} [MeasurableSpace X] (Q : Kernel X X) [IsMarkovKernel Q]
     {β : BoundedMeasurable X} (hβ : ∀ x : X, 0 ≤ β x) (f : BoundedMeasurable X) :
@@ -596,11 +594,11 @@ $ib\mathbb{R}$. -/
 def IsInvariantMonotonePolicy (M : FirmEntryModel) (σ : FirmEntryPolicy) : Prop :=
   ∀ v : BoundedMeasurable ℝ, Monotone (v : ℝ → ℝ) → Monotone (M.policyOp σ v : ℝ → ℝ)
 
-@[simp, grind =]
+@[grind =]
 lemma isInvariantMonotonePolicy_iff (M : FirmEntryModel) (σ : FirmEntryPolicy) :
     M.IsInvariantMonotonePolicy σ ↔
       ∀ v : BoundedMeasurable ℝ, Monotone (v : ℝ → ℝ) → Monotone (M.policyOp σ v : ℝ → ℝ) :=
-  Iff.rfl
+  by rfl
 
 lemma isInvariantMonotonePolicy_neverEnter (M : FirmEntryModel) :
     M.IsInvariantMonotonePolicy FirmEntryPolicy.neverEnter := by
@@ -649,7 +647,7 @@ lemma policyOp_le_bellmanOp (M : FirmEntryModel) (σ : FirmEntryPolicy)
     (v : BoundedMeasurable ℝ) :
     M.policyOp σ v ≤ M.bellmanOp v := by
   intro x
-  simp only [policyOp_apply, bellmanOp_apply]
+  rw [M.policyOp_apply σ v x, M.bellmanOp_apply v x]
   rcases σ.mem_zero_one x with hx | hx
   · rw [hx, zero_mul, sub_zero, one_mul, zero_add]
     exact le_max_right _ _
@@ -813,10 +811,10 @@ $x \in \mathbb{R}$. -/
 def IsOptimalPolicy (M : FirmEntryModel) (σ : FirmEntryPolicy) : Prop :=
   ∀ x : ℝ, M.lifetimeValue σ x = M.valueFunction x
 
-@[simp, grind =]
+@[grind =]
 lemma isOptimalPolicy_iff (M : FirmEntryModel) (σ : FirmEntryPolicy) :
     M.IsOptimalPolicy σ ↔ ∀ x : ℝ, M.lifetimeValue σ x = M.valueFunction x :=
-  Iff.rfl
+  by rfl
 
 /-- The value function $v^*$ belongs to $b\mathbb{R}$ and is the unique solution to the Bellman
 equation $Tv = v$ in $b\mathbb{R}$. -/

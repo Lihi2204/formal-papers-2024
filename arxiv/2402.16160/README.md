@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2402.16160v1` — *The Hankel determinants for the generalized derangement polynomials of order $r$*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Factual statement discrepancies noted while formalizing Ghania Guettai, Diffalah Laissaoui, and Mourad Rahmani, *The Hankel determinants for the generalized derangement polynomials of order $r$* (`arXiv:2402.16160v1`, `main.tex`). All other definitions, lemmas, theorems, remarks, and corollaries in the compiled source hold as stated.

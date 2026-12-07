@@ -8,7 +8,7 @@ public import Papers.arxiv_2408_01913.Parameters
 
 This module establishes the operator-transpose right-collar gluing machinery and multiscale
 parameter inequalities needed for finite-volume and infinite-volume Hölder regularity of the
-integrated density of states in `arXiv:2408.01913v1`:
+integrated density of states in `arXiv:2408.01913v2`:
 
 1. **Operator transpose, right-collar elimination, and 3-zone outer-block row bound**:
    Defines the matrix-entry transpose `transposeOp` on `L2Op d`, deduces right-collar gluing and
@@ -36,7 +36,7 @@ integrated density of states in `arXiv:2408.01913v1`:
 
 ## Source correspondence
 
-Corresponds to `ShiWen-manuscript.tex` (`arXiv:2408.01913v1`), Section 1.1.2 (`\eqref{ids}`,
+Corresponds to `ShiWen-manuscript.tex` (`arXiv:2408.01913v2`), Section 1.1.2 (`\eqref{ids}`,
 Theorem `\ref{tids}`, lines 304–327) and Section 7 (`\eqref{et}`, `\eqref{ets}`,
 `\eqref{idsql}`, `\eqref{et-1}`, lines 2893–3025).
 -/

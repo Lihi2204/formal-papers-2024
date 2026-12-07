@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Slavomír Hanzely, Farshed Abdukhakimov,
    Martin Takáč, "Newton Method Revisited: Global Convergence Rates up to $\mathcal
    {O}\left(k^{-3} \right)$ for Stepsize Schedules and Linesearch Procedures", arXiv:2405.18926
-   (v1), https://arxiv.org/abs/2405.18926. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2405.18926. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -25,7 +25,7 @@ Formalization of Appendix B on `EuclideanSpace ℝ (Fin d)`: the
 comparison between Greedy Newton objective decrease and the `GRLS` ratio, the general
 `IsLocalHolderSmoothQ` segment gradient bound, the `IsLocalHessianHolder`
 endpoint-and-one maximum bound, the `ν = 0` linear segment bound, and counterexamples documenting
-four sign/factor discrepancies in `UN.tex` (`arXiv:2405.18926v1`).
+four sign/factor discrepancies in `UN.tex` (`arXiv:2405.18926v2`).
 
 ## Main declarations
 
@@ -48,13 +48,13 @@ four sign/factor discrepancies in `UN.tex` (`arXiv:2405.18926v1`).
 
 ## Source correspondence
 
-- `UN.tex` (`arXiv:2405.18926v1`):
+- `UN.tex` (`arXiv:2405.18926v2`):
   - Appendix B (`\label{sec:greedy_newton}`, lines 923–1019).
 
 ## Formalization notes
 
 - **Sign reversal on negative objective differences (`UN.tex`, lines 939–940,
-  `arXiv:2405.18926v1`)**: Since `f y - f x ≤ 0` and
+  `arXiv:2405.18926v2`)**: Since `f y - f x ≤ 0` and
   `‖∇f(y)‖_x^* ≤ c_bar * ‖∇f(x)‖_x^*`, dividing the negative difference `f y - f x` by a smaller
   squared dual norm reverses the direction of the inequality:
   `c_bar ^ 2 * ((f y - f x) / ‖∇f(y)‖_x^{*2}) ≤ (f y - f x) / ‖∇f(x)‖_x^{*2}`
@@ -62,16 +62,16 @@ four sign/factor discrepancies in `UN.tex` (`arXiv:2405.18926v1`).
   nonnegative decreases `f x - f y ≥ 0`), as formalized in `greedy_decrease_ratio_ge` and witnessed
   by `exists_counterexample_appendix_b_sign_reversal`.
 - **Monotonicity direction in `\label{eq:aup_limit}` (`UN.tex`, lines 979–980,
-  `arXiv:2405.18926v1`)**: When `‖∇f(x^k)‖_{x^k}^* ≤ ‖∇f(x^0)‖_{x^0}^*`, `(9 * M_q) ^ (1/(q-1)) *
+  `arXiv:2405.18926v2`)**: When `‖∇f(x^k)‖_{x^k}^* ≤ ‖∇f(x^0)‖_{x^0}^*`, `(9 * M_q) ^ (1/(q-1)) *
   ‖∇f(x^k)‖_{x^k}^{* (q-2)/(q-1)} ≤ (9 * M_q) ^ (1/(q-1)) * ‖∇f(x^0)‖_{x^0}^{* (q-2)/(q-1)}`, so
   taking reciprocals yields `(1 + ... x^0 ...)⁻¹ ≤ (1 + ... x^k ...)⁻¹` rather than the reversed
   inequality printed in line 980 (`aup_limit_inv_le_of_dualNorm_le` and
   `exists_counterexample_appendix_b_aup_limit`).
-- **Endpoint condition `1 ∈ [α_low, α_up]` (`UN.tex`, line 998, `arXiv:2405.18926v1`)**:
+- **Endpoint condition `1 ∈ [α_low, α_up]` (`UN.tex`, line 998, `arXiv:2405.18926v2`)**:
   The upper bound `max {φ α_low, φ α_up, φ 1}` holds unconditionally when `0 ≤ α_low ≤ α_up`,
   whereas exact equality `sSup (φ '' [α_low, α_up]) = max {φ α_low, φ α_up, φ 1}` requires
   `α_low ≤ 1 ≤ α_up` (`sSup_hessianSegmentBound_eq_max`).
-- **Missing factor `2` in Remark 3 (`UN.tex`, lines 1010–1015, `arXiv:2405.18926v1`)**:
+- **Missing factor `2` in Remark 3 (`UN.tex`, lines 1010–1015, `arXiv:2405.18926v2`)**:
   For `IsLocalHessianHolder f 0 L` with `1 ≤ L`, the derivative bound is `|1 - α| + L * α` rather
   than `|1 - α| + (L / 2) * α` (`IsLocalHessianHolder.localDualNorm_dampedNewton_zero_le` and
   `exists_counterexample_appendix_b_remark_three_half`).
@@ -119,7 +119,7 @@ theorem greedy_decrease_ratio_ge {f : EuclideanSpace ℝ (Fin d) → ℝ} (hf : 
       -(c_bar ^ 2 * ((f x - f y) / localDualNorm f x (gradient f y) ^ 2)) := by ring
   linarith
 
-/-- Sharpness counterexample for literal `UN.tex` lines 939–940 (`arXiv:2405.18926v1`): on
+/-- Sharpness counterexample for literal `UN.tex` lines 939–940 (`arXiv:2405.18926v2`): on
 `f(t) = (1 / 2) * t ^ 2` at `x = 1`, `α_low = 1 / 2`, `α_up = 1 / 2`, and `c_bar = 1`, every
 `y ∈ newtonSegmentOn f x α_low α_up` satisfies `‖∇f(y)‖_x^* ≤ c_bar * ‖∇f(x)‖_x^*`, yet
 `c_bar ^ 2 * ((f y - f x) / ‖∇f(y)‖_x^{*2}) < (f y - f x) / ‖∇f(x)‖_x^{*2}` (`-3 / 2 < -3 / 8`). -/
@@ -289,7 +289,7 @@ theorem aup_limit_inv_le_of_dualNorm_le {f : EuclideanSpace ℝ (Fin d) → ℝ}
   exact inv_anti₀ (by linarith [rnTheta_nonneg f q hM x]) (by linarith)
 
 /-- Sharpness counterexample for the reversed inequality printed in `\label{eq:aup_limit}`
-(`UN.tex`, line 980, `arXiv:2405.18926v1`): on `f(t) = (1 / 2) * t ^ 2` with `q = 3, M_q = 1`,
+(`UN.tex`, line 980, `arXiv:2405.18926v2`): on `f(t) = (1 / 2) * t ^ 2` with `q = 3, M_q = 1`,
 `x₀ = 2`, and `x = 1`, we have `‖∇f(x)‖_x^* < ‖∇f(x₀)‖_{x₀}^*` while
 `(1 + rnTheta f 3 1 x₀)⁻¹ < (1 + rnTheta f 3 1 x)⁻¹`. -/
 theorem exists_counterexample_appendix_b_aup_limit :
@@ -509,7 +509,7 @@ theorem IsLocalHessianHolder.localDualNorm_newtonSegmentOn_zero_le
   exact h1.trans (mul_le_mul_of_nonneg_right hmon (localDualNorm_nonneg _ _ _))
 
 /-- Sharpness counterexample for the factor `L / 2` in Appendix B Remark 3 (`UN.tex`,
-lines 1010–1015, `arXiv:2405.18926v1`): `f(t) = (1 / 2) * t ^ 2 - (1 / 50) * log (1 + exp (-10 t))
+lines 1010–1015, `arXiv:2405.18926v2`): `f(t) = (1 / 2) * t ^ 2 - (1 / 50) * log (1 + exp (-10 t))
 - (3 / 5) * t` on `EuclideanSpace ℝ (Fin 1)` satisfies `IsLocalHessianHolder f 0 1`, yet at `x = 0`
 and `[α_low, α_up] = [0, 1]`, the Newton step `y = x - 1 • newtonDir f x` strictly exceeds the
 `L / 2` bound `(α_up * (L / 2) + |1 - α_up|) * ‖∇f(x)‖_x^*`. -/

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francisco Daunas, Iñaki Esnaola, Samir M.
    Perlaza, H. Vincent Poor, "Equivalence of the Empirical Risk Minimization to Regularization
-   on the Family of f-Divergences", arXiv:2402.00501 (v1), https://arxiv.org/abs/2402.00501v1.
+   on the Family of f-Divergences", arXiv:2402.00501 (v2), https://arxiv.org/abs/2402.00501v2.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 /-!
 # Properties of the Normalization Function, KL Closed Form, and Eq. (22)
 
-This module formalizes Section IV-B and IV-C of `arXiv:2402.00501v1` (Lemma 2, the KL
+This module formalizes Section IV-B and IV-C of `arXiv:2402.00501v2` (Lemma 2, the KL
 normalization function, Eq. (22), and their repaired statements and counterexamples), under standard
 Lean axioms.
 

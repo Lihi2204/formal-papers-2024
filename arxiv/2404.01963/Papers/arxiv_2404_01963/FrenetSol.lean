@@ -36,14 +36,14 @@ and torsion $\tau$ of unit-speed Frenet curves in $\mathrm{Sol}$ for `arXiv:2404
 
 ## Source correspondence
 
-* `\label{sec-preliminaries}` (`main.tex`, Section 2):
-  - `\label{T}`: `solUnitTangent`, `frameCoord1_solUnitTangent`, `frameCoord2_solUnitTangent`,
+* Section 2 (`main.tex:153`):
+  - Eq. (2.6): `solUnitTangent`, `frameCoord1_solUnitTangent`, `frameCoord2_solUnitTangent`,
     `frameCoord3_solUnitTangent`.
-  - `\label{Frenet-field}`: `IsSolFrenetCurveOn`, `orthonormal_solFrenetFrame`,
+  - Eq. (2.7): `IsSolFrenetCurveOn`, `orthonormal_solFrenetFrame`,
     `alongCurveWithin_solUnitTangent`, `alongCurveWithin_solPrincipalNormal`,
     `alongCurveWithin_solBinormal`.
-  - `\label{geodesiccurvaturegeneral}`: `solGeodesicCurvature_sq_eq`.
-  - `\label{torsionegeneral}`: `solTorsionNum`, `solTorsionDenom`, `solTorsion_eq_div`.
+  - Eq. (2.9): `solGeodesicCurvature_sq_eq`.
+  - Eq. (2.10): `solTorsionNum`, `solTorsionDenom`, `solTorsion_eq_div`.
 
 ## Formalization notes
 
@@ -318,7 +318,7 @@ theorem IsSolFrenetCurveOn.solCovAccel_eq_frame {γ : ℝ → Sol} {U : Set ℝ}
     linear_combination -deriv (fun r ↦ (γ r).x) s ^ 2 * he1 +
       deriv (fun r ↦ (γ r).y) s ^ 2 * he2
 
-/-- **Explicit geodesic curvature formula** (`\label{geodesiccurvaturegeneral}`):
+/-- **Explicit geodesic curvature formula** (Eq. (2.9)):
 $$\kappa^2(s) = e^{2z}(x'' + 2x'z')^2 + e^{-2z}(y'' - 2y'z')^2
   + (z'' - e^{2z}x'^2 + e^{-2z}y'^2)^2.$$ -/
 theorem IsSolFrenetCurveOn.solGeodesicCurvature_sq_eq {γ : ℝ → Sol} {U : Set ℝ}
@@ -347,7 +347,7 @@ theorem IsSolFrenetCurveOn.solGeodesicCurvature_sq_eq {γ : ℝ → Sol} {U : Se
     (deriv (deriv (fun r ↦ (γ r).y)) s - 2 * deriv (fun r ↦ (γ r).y) s *
       deriv (fun r ↦ (γ r).z) s) ^ 2 * he2
 
-/-! ### 3. Orthonormality and Frenet–Serret equations (`\label{Frenet-field}`) -/
+/-! ### 3. Orthonormality and Frenet–Serret equations (Eq. (2.7)) -/
 
 /-- Along a Frenet curve in `Sol`, the covariant acceleration $\nabla_T T(s)$ is orthogonal to the
 unit tangent $T(s)$ at every $s \in U$. -/
@@ -646,7 +646,7 @@ private theorem hasDerivWithinAt_inner_sol_of_isOpen {γ : ℝ → Sol}
   exact hd.congr (fun r _ ↦ inner_eq_frameCoord (γ r) (V r) (W r))
     (inner_eq_frameCoord (γ s) (V s) (W s))
 
-/-- **First Frenet–Serret equation** (`\label{Frenet-field}`): $\nabla_T T(s) = \kappa(s) N(s)$. -/
+/-- **First Frenet–Serret equation** (Eq. (2.7)): $\nabla_T T(s) = \kappa(s) N(s)$. -/
 theorem IsSolFrenetCurveOn.alongCurveWithin_solUnitTangent {γ : ℝ → Sol} {U : Set ℝ}
     (hγ : IsSolFrenetCurveOn γ U) {s : ℝ} (hs : s ∈ U) :
     alongCurveWithin solLeviCivita γ (solUnitTangent γ U) U s =
@@ -654,7 +654,7 @@ theorem IsSolFrenetCurveOn.alongCurveWithin_solUnitTangent {γ : ℝ → Sol} {U
   rw [← solCovAccel_def, solPrincipalNormal_def,
     smul_inv_smul₀ (hγ.curvature_pos s hs).ne']
 
-/-- **Third Frenet–Serret equation** (`\label{Frenet-field}`): $\nabla_T B(s) = -\tau(s) N(s)$. -/
+/-- **Third Frenet–Serret equation** (Eq. (2.7)): $\nabla_T B(s) = -\tau(s) N(s)$. -/
 theorem IsSolFrenetCurveOn.alongCurveWithin_solBinormal {γ : ℝ → Sol} {U : Set ℝ}
     (hγ : IsSolFrenetCurveOn γ U) {s : ℝ} (hs : s ∈ U) :
     alongCurveWithin solLeviCivita γ (solBinormal γ U) U s =
@@ -732,7 +732,7 @@ theorem IsSolFrenetCurveOn.alongCurveWithin_solBinormal {γ : ℝ → Sol} {U : 
   rw [hdecomp (alongCurveWithin solLeviCivita γ (solBinormal γ U) U s), hBT, hBB, solTorsion_def]
   simp [N]
 
-/-- **Second Frenet–Serret equation** (`\label{Frenet-field}`):
+/-- **Second Frenet–Serret equation** (Eq. (2.7)):
 $\nabla_T N(s) = -\kappa(s) T(s) + \tau(s) B(s)$. -/
 theorem IsSolFrenetCurveOn.alongCurveWithin_solPrincipalNormal {γ : ℝ → Sol} {U : Set ℝ}
     (hγ : IsSolFrenetCurveOn γ U) {s : ℝ} (hs : s ∈ U) :
@@ -829,10 +829,10 @@ theorem IsSolFrenetCurveOn.alongCurveWithin_solPrincipalNormal {γ : ℝ → Sol
   rw [hdecomp (alongCurveWithin solLeviCivita γ (solPrincipalNormal γ U) U s), hNT, hNN, hNB]
   simp [T, B]
 
-/-! ### 4. Explicit coordinate torsion formula (`\label{torsionegeneral}`) -/
+/-! ### 4. Explicit coordinate torsion formula (Eq. (2.10)) -/
 
 /-- Numerator polynomial $\mathcal{A}(s)$ in the explicit coordinate torsion formula
-$\tau(s) = \mathcal{A}(s)/\mathcal{B}(s)$ (`\label{torsionegeneral}`). -/
+$\tau(s) = \mathcal{A}(s)/\mathcal{B}(s)$ (Eq. (2.10)). -/
 @[expose] def solTorsionNum (γ : ℝ → Sol) (s : ℝ) : ℝ :=
   let x' := deriv (fun r ↦ (γ r).x) s
   let x'' := deriv (deriv (fun r ↦ (γ r).x)) s
@@ -859,7 +859,7 @@ $\tau(s) = \mathcal{A}(s)/\mathcal{B}(s)$ (`\label{torsionegeneral}`). -/
         z' * (y''' * x'' - y'' * (x''' + 6 * x'' * z')))
 
 /-- Denominator polynomial $\mathcal{B}(s)$ in the explicit coordinate torsion formula
-$\tau(s) = \mathcal{A}(s)/\mathcal{B}(s)$ (`\label{torsionegeneral}`). -/
+$\tau(s) = \mathcal{A}(s)/\mathcal{B}(s)$ (Eq. (2.10)). -/
 @[expose] def solTorsionDenom (γ : ℝ → Sol) (s : ℝ) : ℝ :=
   let x' := deriv (fun r ↦ (γ r).x) s
   let x'' := deriv (deriv (fun r ↦ (γ r).x)) s
@@ -943,7 +943,7 @@ theorem IsSolFrenetCurveOn.solTorsionDenom_pos {γ : ℝ → Sol} {U : Set ℝ}
   rw [hγ.solTorsionDenom_eq hs]
   exact mul_pos (exp_pos _) (sq_pos_of_pos (hγ.curvature_pos s hs))
 
-/-- **Explicit torsion formula** (`\label{torsionegeneral}`):
+/-- **Explicit torsion formula** (Eq. (2.10)):
 $\tau(s) = \mathcal{A}(s) / \mathcal{B}(s)$ along any Frenet curve in `Sol`. -/
 theorem IsSolFrenetCurveOn.solTorsion_eq_div {γ : ℝ → Sol} {U : Set ℝ}
     (hγ : IsSolFrenetCurveOn γ U) {s : ℝ} (hs : s ∈ U) :

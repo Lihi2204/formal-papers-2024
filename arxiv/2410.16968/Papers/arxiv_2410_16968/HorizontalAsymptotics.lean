@@ -32,7 +32,7 @@ Formalizes the $X + Y + Z$ decomposition and two-sided asymptotic bounds for $\D
 ($11 \le w \le k - 1$) and the horizontal behavior of the expected density factor
 $\mathcal{DFR}_\sigma(k, w) = (w + 1)\,\mathcal{DR}_\sigma(k, w)$ across small and large windows
 $w \le k$, from Section 3.3 (second part) of Shay Golan and Arseny M. Shur, *Expected Density of
-Random Minimizers* (`arXiv:2410.16968v1`, `CC BY 4.0`), under standard Lean axioms. (Sharp
+Random Minimizers* (`arXiv:2410.16968v2`, `CC BY 4.0`), under standard Lean axioms. (Sharp
 thresholds for $\sigma = 2$ and $\sigma = 10$ appear in
 `Papers.arxiv_2410_16968.HorizontalThresholds`.)
 
@@ -54,11 +54,11 @@ thresholds for $\sigma = 2$ and $\sigma = 10$ appear in
 ## Source correspondence
 
 Corresponds to `arxiv.tex` (Section 3.3, lines 537–597,
-`arXiv:2410.16968v1`): `\label{l:delta_bigw}` and `\label{t:horiz}`.
+`arXiv:2410.16968v2`): `\label{l:delta_bigw}` and `\label{t:horiz}`.
 
 ## Formalization Notes
 
-In part (ii) of `\label{t:horiz}` (`arxiv.tex`, line 587, `arXiv:2410.16968v1`), the text states
+In part (ii) of `\label{t:horiz}` (`arxiv.tex`, line 587, `arXiv:2410.16968v2`), the text states
 $2 - \mathcal{DFR}_\sigma(k, w) = \Theta\!\left(\frac{1}{w\sigma^k}\right)$ for
 $w_\sigma' \le w \le k$. Because $\mathrm{dev}_\sigma(w) = -\Theta(\sigma^w / w)$
 (`neg_devFormula_bounds`), the unscaled density gap satisfies

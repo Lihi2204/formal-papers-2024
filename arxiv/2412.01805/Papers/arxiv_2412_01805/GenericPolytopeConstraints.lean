@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julia Liebert, Federico Castillo,
    Jean-Philippe Labbé, Tomasz Maciazek, Christian Schilling, "Solving one-body ensemble
-   N-representability problems with spin", arXiv:2412.01805 (v1),
-   https://arxiv.org/abs/2412.01805v1, DOI: https://doi.org/10.22331/q-2025-12-02-1921. Original
+   N-representability problems with spin", arXiv:2412.01805 (v2),
+   https://arxiv.org/abs/2412.01805v2, DOI: https://doi.org/10.22331/q-2025-12-02-1921. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,14 +27,14 @@ import Mathlib.Tactic.Ring
 /-!
 # Generic Spin-Adapted Spectral Polytope Constraints (`r = 2`)
 
-Formalization of Section 4.2, Eqs. (28)–(29), Appendix A.1 (`r = 2`), and Figure 7 of
-Liebert–Castillo–Labbé–Maciazek–Schilling (`arXiv:2412.01805v1`), under standard Lean axioms
+Formalization of Section 4.2, Eqs. (40)–(41), Appendix A.1 (`r = 2`), and Figure 7 of
+Liebert–Castillo–Labbé–Maciazek–Schilling (`arXiv:2412.01805v2`), under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`):
 
-1. **Generic `r = 2` V-rep (`Sec. 4.2`, Eq. (28))**:
+1. **Generic `r = 2` V-rep (`Sec. 4.2`, Eq. (40))**:
    `genericV2_1`, `genericV2_2`, and `generatingVertices_generic_two` proving that under
    `SatisfiesStability N twoS d 2` the generating vertices are `{v⁽¹⁾, v⁽²⁾}`.
-2. **Generic `r = 2` H-rep equivalence (`Sec. 4.2`, Eq. (29), App. A.1)**:
+2. **Generic `r = 2` H-rep equivalence (`Sec. 4.2`, Eq. (41), App. A.1)**:
    `SatisfiesGenericR2Constraints` and `generic_r2_vrep_iff_hrep` via the 2-cone normal-cone ray
    decomposition (`f_K + f_J`).
 3. **Figure 7 witnesses (`fig7_generic_r2_witnesses`)**:
@@ -55,9 +55,9 @@ For `r = 1` (`Sec. 4.1`), see `SpinPauliPolytope.lean`; for excitation and ray h
 
 ## Source correspondence
 
-* `w-spin-v5quantum.tex` (`arXiv:2412.01805v1`), Section 4.2
-  (`\label{sec:r2}`, Eqs. (28)–(29)), Appendix A.1 (`\label{app:genS}`, Eqs. (45)–(48)), and
-  Figure 7 (`\label{fig:poly_S1}`, `polytopes_S1.pdf`).
+* `w-spin-v5quantum.tex` (`arXiv:2412.01805v2`), Section 4.2
+  (`w-spin-v5quantum.tex:498`, Eqs. (40)–(41)), Appendix A.1 (`w-spin-v5quantum.tex:724`,
+  Eqs. (64)–(70)), and Figure 7 (`w-spin-v5quantum.tex:529`, `polytopes_S1.pdf`).
 
 ## Formalization Notes
 
@@ -72,7 +72,7 @@ open Finset Function
 
 section GenericR2
 
-/-- First generating vertex `v⁽¹⁾` for generic `r = 2` (`Eq. (28)`). -/
+/-- First generating vertex `v⁽¹⁾` for generic `r = 2` (`Eq. (40)`). -/
 def genericV2_1 (N twoS d : ℕ) (w : Fin 2 → ℝ) : Fin d → ℝ := fun i ↦
   if i.1 < (N - twoS) / 2 then 2
   else if i.1 = (N + twoS) / 2 - 1 then w 0
@@ -101,7 +101,7 @@ theorem genericV2_1_apply (N twoS d : ℕ) (w : Fin 2 → ℝ) (i : Fin d) :
       else 0 := by
   rw [genericV2_1_def]
 
-/-- Second generating vertex `v⁽²⁾` for generic `r = 2` (`Eq. (28)`). -/
+/-- Second generating vertex `v⁽²⁾` for generic `r = 2` (`Eq. (40)`). -/
 def genericV2_2 (N twoS d : ℕ) (w : Fin 2 → ℝ) : Fin d → ℝ := fun i ↦
   if i.1 < (N - twoS) / 2 - 1 then 2
   else if i.1 = (N - twoS) / 2 - 1 then 1 + w 0
@@ -130,7 +130,7 @@ theorem genericV2_2_apply (N twoS d : ℕ) (w : Fin 2 → ℝ) (i : Fin d) :
       else 0 := by
   rw [genericV2_2_def]
 
-/-- Generic `r = 2` spectral polytope hyperplane constraints (`Eq. (29)`). -/
+/-- Generic `r = 2` spectral polytope hyperplane constraints (`Eq. (41)`). -/
 def SatisfiesGenericR2Constraints (N twoS d : ℕ) (w : Fin 2 → ℝ) (lam : Fin d → ℝ) : Prop :=
   SatisfiesSpinPauliConstraints N twoS d lam ∧
     2 * (∑ i : Fin d with i.1 < (N - twoS) / 2, TauCeti.decSort lam i) +
@@ -365,7 +365,7 @@ private lemma isValidLineup_r2_pair {N twoS d' : ℕ} (hle : twoS ≤ N) (heven 
     hcheck c₂ hc₂ sB sA (Or.inr hsB_cfg) (Or.inl hsA_cfg) hneAB.symm hdiff₂⟩
 
 /-- Under `SatisfiesStability N twoS d 2` and `w 0 + w 1 = 1`, `generatingVertices` for `r = 2`
-consists of the two vertices `{genericV2_1, genericV2_2}` (`Eq. (28)`). -/
+consists of the two vertices `{genericV2_1, genericV2_2}` (`Eq. (40)`). -/
 theorem generatingVertices_generic_two {N twoS d : ℕ} (hstab : SatisfiesStability N twoS d 2)
     {w : Fin 2 → ℝ} (hwsum : w 0 + w 1 = 1) :
     generatingVertices N twoS d 2 w =
@@ -472,7 +472,7 @@ private lemma prefixSum_genericV2_2 {N twoS d : ℕ} (hle : twoS ≤ N) (heven :
   · simp only [hm, show ¬ ((N - twoS) / 2 - 1 < m ∧ m ≤ (N - twoS) / 2) from by omega,
       ↓reduceIte, hw1]; ring
 
-/-- **Exact `r = 2` V-rep = H-rep (`Sec. 4.2`, `Eq. (29)`, Appendix A.1)**: under
+/-- **Exact `r = 2` V-rep = H-rep (`Sec. 4.2`, `Eq. (41)`, Appendix A.1)**: under
 `SatisfiesStability N twoS d 2`, nonnegative antitone `w : Fin 2 → ℝ` with `w 0 + w 1 = 1`,
 `lam ∈ spectralPolytopeVRep N twoS d 2 w ↔ SatisfiesGenericR2Constraints N twoS d w lam`. -/
 theorem generic_r2_vrep_iff_hrep {N twoS d : ℕ} (hstab : SatisfiesStability N twoS d 2)

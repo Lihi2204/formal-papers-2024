@@ -1,5 +1,7 @@
 # Towards odd-sunflowers: Temperate families and lightnings (`arxiv-2406.18437`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization under standard Lean axioms of Jan Petr and Pavel Turek, *Towards odd-sunflowers: temperate families and lightnings* (`arXiv:2406.18437`, `main.tex`). All paper-level declarations are scoped inside `namespace Papers.arxiv_2406_18437` and built on canonical `Mathlib` and `PaperLib` set-family carriers.
 
 ## Formalization Notes
@@ -66,7 +68,7 @@ This document notes four minor edge-case discrepancies in the compiled source of
 - **Title**: *Towards odd-sunflowers: Temperate families and lightnings*
 - **Author(s)**: Jan Petr, Pavel Turek
 - **Copyright**: Copyright © 2026 Jan Petr, Pavel Turek (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2406.18437 (`arXiv:2406.18437`); DOI: https://doi.org/10.1016/j.jcta.2025.106133; Journal of Combinatorial Theory, Series A (Rank #42). The staged LaTeX bundle (`NOTICE`) identifies the paper as `arXiv:2406.18437` without an explicit `vN` revision suffix and corresponds to the published JCTA 2026 version (`DOI: 10.1016/j.jcta.2025.106133`).
+- **Source**: https://arxiv.org/abs/2406.18437 (`arXiv:2406.18437v2`); DOI: https://doi.org/10.1016/j.jcta.2025.106133; Journal of Combinatorial Theory, Series A (Rank #42). The staged LaTeX bundle (`NOTICE`) identifies the paper as `arXiv:2406.18437` without an explicit `vN` revision suffix and corresponds to the published JCTA 2026 version (`DOI: 10.1016/j.jcta.2025.106133`).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

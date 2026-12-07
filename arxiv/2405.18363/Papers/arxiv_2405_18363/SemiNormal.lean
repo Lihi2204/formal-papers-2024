@@ -25,21 +25,22 @@ Mixed Precision Iterative Refinement Approaches for Least-Squares Problems* (`ar
 
 1. **Algorithm 3.1**: exact semi-normal correction
    `semiNormalExactCorrection` and step `semiNormalExactStep` with one-step convergence to $x^*$,
-   plus perturbed two-precision steps `(3.12)–(3.14)` (`semiNormalPerturbedResidual`,
+   plus perturbed two-precision steps Eqs. `(15)–(17)` (`semiNormalPerturbedResidual`,
    `semiNormalPerturbedCorrection`, `semiNormalPerturbedStep`).
-2. **Computed $R$-factor via Householder QR (Section 3.1, `(3.1)–(3.7)`)**: bounds on
+2. **Computed $R$-factor via Householder QR (Section 3.1, Eqs. `(4)–(10)`)**: bounds on
    $\|\widehat{R}\|_2$, Gram perturbation $F$, $\|\widehat{R}^{-1}\|_2$, $\kappa_2(\widehat{R})$,
    and $\|A \widehat{R}^{-1}\|_2$.
-3. **Solution recognition at $x_i = x^*$ (Section 3.2, `(3.8)–(3.10)`)**:
+3. **Solution recognition at $x_i = x^*$ (Section 3.2, Eq. `(11)`)**:
    `SemiNormalRecognitionCond`, `SemiNormalUnitNormRecognitionCond`, exact-solve and
    two-triangular-solve recognition bounds, and a $3 \times 2$ separation witness
    (`semiNormalRecognition_beats_golubWilkinson_fin_three_two`) where `GolubWilkinsonCond` fails.
-4. **Forward error analysis (Section 3.3, Theorem 3.2, Observation 3.3, Section 3.3.1)**:
-   error recurrence `(3.15)`, iteration-matrix bound `(3.17)`, triangular backward-error bounds
-   `(3.19)–(3.22)`, Theorem 3.2 (`semiNormal_forward_error_bound`), multi-step convergence
-   (`semiNormal_multistep_forward_error_bound`), and corrected semi-normal equations (CSNE) bounds
-   (`csne_one_step_forward_error_bound`, `csne_working_precision_of_cond`,
-   `csne_uniform_precision_floor`).
+4. **Forward error analysis (Section 3.3, Theorem 3.1, Observation 3.2, Section 3.3.1)**:
+   error recurrence Eq. `(18)`, iteration-matrix bound Eq. `(20)`, triangular backward-error bounds
+   Eqs. `(22)–(25)`, Theorem 3.1 (`semiNormal_forward_error_general`,
+   `semiNormal_forward_error_bound`; see `SemiNormalFL.lean` for the concrete floating-point
+   Algorithm 3.1 step bridge), multi-step convergence (`semiNormal_multistep_forward_error_bound`),
+   and corrected semi-normal equations (CSNE) bounds (`csne_one_step_forward_error_bound`,
+   `csne_working_precision_of_cond`, `csne_uniform_precision_floor`).
 -/
 
 public section
@@ -117,11 +118,11 @@ private lemma norm_rhat_mul_of_perturbed_triangular {n : ℕ}
   have hfac : R_hatᵀ * ((1 + (R_hat⁻¹)ᵀ * M₁) * ((1 + M₂ * R_hat⁻¹) * R_hat)) =
       (R_hatᵀ + M₁) * (R_hat + M₂) := by
     have hL : R_hatᵀ * (1 + (R_hat⁻¹)ᵀ * M₁) = R_hatᵀ + M₁ := by
-      rw [Matrix.mul_add, Matrix.mul_one, ← Matrix.mul_assoc,
-        Matrix.transpose_nonsing_inv, Matrix.mul_nonsing_inv R_hatᵀ hdetT, Matrix.one_mul]
+      rw [Matrix.mul_add, Matrix.mul_one, ← Matrix.mul_assoc, Matrix.transpose_nonsing_inv,
+        Matrix.mul_nonsing_inv R_hatᵀ hdetT, Matrix.one_mul]
     have hR' : (1 + M₂ * R_hat⁻¹) * R_hat = R_hat + M₂ := by
-      rw [Matrix.add_mul, Matrix.one_mul, Matrix.mul_assoc,
-        Matrix.nonsing_inv_mul R_hat hdet, Matrix.mul_one]
+      rw [Matrix.add_mul, Matrix.one_mul, Matrix.mul_assoc, Matrix.nonsing_inv_mul R_hat hdet,
+        Matrix.mul_one]
     rw [← Matrix.mul_assoc, hL, hR']
   have h1 : (R_hatᵀ * ((1 + (R_hat⁻¹)ᵀ * M₁) * ((1 + M₂ * R_hat⁻¹) * R_hat))).toEuclideanLin δx =
       rhs := by rwa [hfac]
@@ -143,14 +144,12 @@ private lemma norm_rhat_mul_of_perturbed_triangular {n : ℕ}
   have hinv₂' : ‖(1 + M₂ * R_hat⁻¹)⁻¹‖ ≤ 1 / (1 - β) :=
     hinv₂.trans (div_le_div_of_nonneg_left zero_le_one hden_pos (sub_le_sub_left hM₂ 1))
   rw [h4, sq, ← one_div_mul_one_div]
-  refine (norm_toEuclideanLin_le _ _).trans
-    ((mul_le_mul hinv₂' (norm_toEuclideanLin_le _ _) (norm_nonneg _)
-      (div_nonneg zero_le_one hden_pos.le)).trans ?_)
+  refine (norm_toEuclideanLin_le _ _).trans ((mul_le_mul hinv₂' (norm_toEuclideanLin_le _ _)
+    (norm_nonneg _) (div_nonneg zero_le_one hden_pos.le)).trans ?_)
   rw [← mul_assoc]
   exact (mul_le_mul_of_nonneg_right
     (mul_le_mul_of_nonneg_left hinv₁' (div_nonneg zero_le_one hden_pos.le))
-    (norm_nonneg ((R_hatᵀ)⁻¹.toEuclideanLin rhs))).trans_eq
-    (by rw [Matrix.transpose_nonsing_inv])
+    (norm_nonneg ((R_hatᵀ)⁻¹.toEuclideanLin rhs))).trans_eq (by rw [Matrix.transpose_nonsing_inv])
 
 end Helpers
 
@@ -178,10 +177,9 @@ noncomputable def semiNormalExactCorrection {m n : ℕ} (A : Matrix (Fin m) (Fin
   simp [semiNormalExactCorrection]
 
 /-- At $x_i = x^*$, `semiNormalExactCorrection A R b x* = 0` since $A^T r^* = 0$. -/
-@[simp, grind =] theorem semiNormalExactCorrection_trueSol {m n : ℕ}
-    (A : Matrix (Fin m) (Fin n) ℝ) (R : Matrix (Fin n) (Fin n) ℝ)
-    (b : EuclideanSpace ℝ (Fin m)) : semiNormalExactCorrection A R b (trueSol A b) = 0 := by
-  simp [semiNormalExactCorrection]
+@[simp, grind =] theorem semiNormalExactCorrection_trueSol {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
+    (R : Matrix (Fin n) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m)) :
+    semiNormalExactCorrection A R b (trueSol A b) = 0 := by simp [semiNormalExactCorrection]
 
 /-- For `IsUnit R`, `semiNormalExactCorrection` satisfies $(R^T R) \delta x_i = A^T r_i$. -/
 theorem transpose_mul_self_toEuclideanLin_semiNormalExactCorrection {m n : ℕ}
@@ -245,9 +243,12 @@ noncomputable def semiNormalPerturbedResidual {m n : ℕ} (A : Matrix (Fin m) (F
     (f : EuclideanSpace ℝ (Fin m)) : EuclideanSpace ℝ (Fin m) :=
   lsSystemResidual A b x_i + f
 
+theorem semiNormalPerturbedResidual_def {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
+    (b : EuclideanSpace ℝ (Fin m)) (x_i : EuclideanSpace ℝ (Fin n)) (f : EuclideanSpace ℝ (Fin m)) :
+    semiNormalPerturbedResidual A b x_i f = lsSystemResidual A b x_i + f := by rfl
+
 @[simp, grind =] theorem semiNormalPerturbedResidual_zero_pert {m n : ℕ}
-    (A : Matrix (Fin m) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m))
-    (x_i : EuclideanSpace ℝ (Fin n)) :
+    (A : Matrix (Fin m) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m)) (x_i : EuclideanSpace ℝ (Fin n)) :
     semiNormalPerturbedResidual A b x_i 0 = lsSystemResidual A b x_i := by
   simp [semiNormalPerturbedResidual]
 
@@ -258,8 +259,14 @@ noncomputable def semiNormalPerturbedCorrection {m n : ℕ} (A : Matrix (Fin m) 
     (R_hat : Matrix (Fin n) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m))
     (x_i : EuclideanSpace ℝ (Fin n)) (f : EuclideanSpace ℝ (Fin m))
     (k : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
-  (R_hatᵀ * R_hat)⁻¹.toEuclideanLin
-    (Aᵀ.toEuclideanLin (semiNormalPerturbedResidual A b x_i f) + k)
+  (R_hatᵀ * R_hat)⁻¹.toEuclideanLin (Aᵀ.toEuclideanLin (semiNormalPerturbedResidual A b x_i f) + k)
+
+theorem semiNormalPerturbedCorrection_def {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
+    (R_hat : Matrix (Fin n) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m))
+    (x_i : EuclideanSpace ℝ (Fin n)) (f : EuclideanSpace ℝ (Fin m)) (k : EuclideanSpace ℝ (Fin n)) :
+    semiNormalPerturbedCorrection A R_hat b x_i f k =
+      (R_hatᵀ * R_hat)⁻¹.toEuclideanLin
+        (Aᵀ.toEuclideanLin (semiNormalPerturbedResidual A b x_i f) + k) := by rfl
 
 @[simp, grind =] theorem semiNormalPerturbedCorrection_zero_pert {m n : ℕ}
     (A : Matrix (Fin m) (Fin n) ℝ) (R_hat : Matrix (Fin n) (Fin n) ℝ)
@@ -288,6 +295,13 @@ noncomputable def semiNormalPerturbedStep {m n : ℕ} (A : Matrix (Fin m) (Fin n
     (k e : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   x_i + semiNormalPerturbedCorrection A R_hat b x_i f k + e
 
+theorem semiNormalPerturbedStep_def {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
+    (R_hat : Matrix (Fin n) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m))
+    (x_i : EuclideanSpace ℝ (Fin n)) (f : EuclideanSpace ℝ (Fin m))
+    (k e : EuclideanSpace ℝ (Fin n)) :
+    semiNormalPerturbedStep A R_hat b x_i f k e =
+      x_i + semiNormalPerturbedCorrection A R_hat b x_i f k + e := by rfl
+
 @[simp, grind =] theorem semiNormalPerturbedStep_zero_pert {m n : ℕ}
     (A : Matrix (Fin m) (Fin n) ℝ) (R_hat : Matrix (Fin n) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (x_i : EuclideanSpace ℝ (Fin n)) :
@@ -296,7 +310,7 @@ noncomputable def semiNormalPerturbedStep {m n : ℕ} (A : Matrix (Fin m) (Fin n
 
 end SemiNormalAlgorithm
 
-/-! ### 2. Computed $R$-factor of $A$ via Householder QR (Section 3.1, `(3.1)–(3.7)`) -/
+/-! ### 2. Computed $R$-factor of $A$ via Householder QR (Section 3.1, Eqs. (4)–(10)) -/
 
 section ComputedRFactor
 
@@ -307,8 +321,7 @@ theorem hhqr_perturbed_r_opNorm_le {m n : ℕ} {A E Q_tilde : Matrix (Fin m) (Fi
     (hAE : A + E = Q_tilde * R_hat) {c u : ℝ} (hc : 0 ≤ c) (hu : 0 ≤ u)
     (hlt : c * ((m * n : ℕ) : ℝ) * u < 1)
     (hE : Real.sqrt (∑ i : Fin m, ∑ j : Fin n, (E i j) ^ 2) ≤
-      FloatingPoint.gammaTilde c (m * n) u *
-        Real.sqrt (∑ i : Fin m, ∑ j : Fin n, (A i j) ^ 2)) :
+      FloatingPoint.gammaTilde c (m * n) u * Real.sqrt (∑ i : Fin m, ∑ j : Fin n, (A i j) ^ 2)) :
     ‖R_hat‖ ≤ (1 + Real.sqrt n * FloatingPoint.gammaTilde c (m * n) u) * ‖A‖ := by
   simpa only [Fintype.card_fin] using
     hQ_tilde.l2_opNorm_perturbed_r_le hAE (FloatingPoint.gammaTilde_nonneg hc hu hlt) hE
@@ -320,8 +333,7 @@ theorem hhqr_qrGramPerturbation_opNorm_le {m n : ℕ} {A E Q : Matrix (Fin m) (F
     {R : Matrix (Fin n) (Fin n) ℝ} (hQ : Q.IsUnitaryCols) (hR : IsUnit R) (hA : A = Q * R)
     {c u : ℝ} (hc : 0 ≤ c) (hu : 0 ≤ u) (hlt : c * ((m * n : ℕ) : ℝ) * u < 1)
     (hE : Real.sqrt (∑ i : Fin m, ∑ j : Fin n, (E i j) ^ 2) ≤
-      FloatingPoint.gammaTilde c (m * n) u *
-        Real.sqrt (∑ i : Fin m, ∑ j : Fin n, (A i j) ^ 2)) :
+      FloatingPoint.gammaTilde c (m * n) u * Real.sqrt (∑ i : Fin m, ∑ j : Fin n, (A i j) ^ 2)) :
     let γ := FloatingPoint.gammaTilde c (m * n) u
     ‖Matrix.qrGramPerturbation Q R E‖ ≤
       2 * Real.sqrt n * γ * rectCondNumber A + (n : ℝ) * γ ^ 2 * rectCondNumber A ^ 2 := by
@@ -338,8 +350,7 @@ theorem hhqr_perturbed_r_isUnit_and_inv_opNorm_le {m n : ℕ}
     (hQ_tilde : Q_tilde.IsUnitaryCols) (hAE : A + E = Q_tilde * R_hat) {c u : ℝ} (hc : 0 ≤ c)
     (hu : 0 ≤ u) (hlt : c * ((m * n : ℕ) : ℝ) * u < 1)
     (hE : Real.sqrt (∑ i : Fin m, ∑ j : Fin n, (E i j) ^ 2) ≤
-      FloatingPoint.gammaTilde c (m * n) u *
-        Real.sqrt (∑ i : Fin m, ∑ j : Fin n, (A i j) ^ 2))
+      FloatingPoint.gammaTilde c (m * n) u * Real.sqrt (∑ i : Fin m, ∑ j : Fin n, (A i j) ^ 2))
     (hquad : 2 * (Real.sqrt n * FloatingPoint.gammaTilde c (m * n) u * rectCondNumber A) +
       (Real.sqrt n * FloatingPoint.gammaTilde c (m * n) u * rectCondNumber A) ^ 2 < 1) :
     let γ := FloatingPoint.gammaTilde c (m * n) u
@@ -355,8 +366,7 @@ theorem hhqr_perturbed_r_condNumber_le {m n : ℕ} {A E Q Q_tilde : Matrix (Fin 
     (hQ_tilde : Q_tilde.IsUnitaryCols) (hAE : A + E = Q_tilde * R_hat) {c u : ℝ} (hc : 0 ≤ c)
     (hu : 0 ≤ u) (hlt : c * ((m * n : ℕ) : ℝ) * u < 1)
     (hE : Real.sqrt (∑ i : Fin m, ∑ j : Fin n, (E i j) ^ 2) ≤
-      FloatingPoint.gammaTilde c (m * n) u *
-        Real.sqrt (∑ i : Fin m, ∑ j : Fin n, (A i j) ^ 2))
+      FloatingPoint.gammaTilde c (m * n) u * Real.sqrt (∑ i : Fin m, ∑ j : Fin n, (A i j) ^ 2))
     (hquad : 2 * (Real.sqrt n * FloatingPoint.gammaTilde c (m * n) u * rectCondNumber A) +
       (Real.sqrt n * FloatingPoint.gammaTilde c (m * n) u * rectCondNumber A) ^ 2 < 1) :
     let α := Real.sqrt n * FloatingPoint.gammaTilde c (m * n) u * rectCondNumber A
@@ -379,8 +389,7 @@ theorem hhqr_mul_inv_opNorm_le {m n : ℕ} {A E Q Q_tilde : Matrix (Fin m) (Fin 
     (hQ_tilde : Q_tilde.IsUnitaryCols) (hAE : A + E = Q_tilde * R_hat) {c u : ℝ} (hc : 0 ≤ c)
     (hu : 0 ≤ u) (hlt : c * ((m * n : ℕ) : ℝ) * u < 1)
     (hE : Real.sqrt (∑ i : Fin m, ∑ j : Fin n, (E i j) ^ 2) ≤
-      FloatingPoint.gammaTilde c (m * n) u *
-        Real.sqrt (∑ i : Fin m, ∑ j : Fin n, (A i j) ^ 2))
+      FloatingPoint.gammaTilde c (m * n) u * Real.sqrt (∑ i : Fin m, ∑ j : Fin n, (A i j) ^ 2))
     (hquad : 2 * (Real.sqrt n * FloatingPoint.gammaTilde c (m * n) u * rectCondNumber A) +
       (Real.sqrt n * FloatingPoint.gammaTilde c (m * n) u * rectCondNumber A) ^ 2 < 1) :
     let γ := FloatingPoint.gammaTilde c (m * n) u
@@ -401,9 +410,8 @@ theorem hhqr_mul_inv_opNorm_le {m n : ℕ} {A E Q Q_tilde : Matrix (Fin m) (Fin 
     rwa [hQ.l2_opNorm_pinv_eq_of_eq_mul_of_isUnit hR hA]
   have hstep2 : ‖A * R_hat⁻¹‖ ≤ 1 + α * (1 + 2 * α) := by
     have hmul : Real.sqrt n * FloatingPoint.gammaTilde c (m * n) u * ‖A‖ * ‖R_hat⁻¹‖ ≤
-        α * (1 + 2 * α) :=
-      (mul_le_mul_of_nonneg_left hinv_pinv (by positivity)).trans_eq
-        (by simp only [α, Matrix.rectCondNumber_def]; ring)
+        α * (1 + 2 * α) := (mul_le_mul_of_nonneg_left hinv_pinv (by positivity)).trans_eq
+      (by simp only [α, Matrix.rectCondNumber_def]; ring)
     linarith
   have hα_lt : α < 1 / 2 := by nlinarith [sq_nonneg (α - 1 / 2)]
   exact ⟨hraw, hstep2, hstep2.trans (by nlinarith)⟩
@@ -413,8 +421,7 @@ private lemma hhqr_rhat_summary {m n : ℕ} {A E Q Q_tilde : Matrix (Fin m) (Fin
     (hQ_tilde : Q_tilde.IsUnitaryCols) (hAE : A + E = Q_tilde * R_hat) (hAne : A ≠ 0)
     {c u : ℝ} (hc : 0 ≤ c) (hu : 0 ≤ u) (hlt : c * ((m * n : ℕ) : ℝ) * u < 1)
     (hE : Real.sqrt (∑ i : Fin m, ∑ j : Fin n, (E i j) ^ 2) ≤
-      FloatingPoint.gammaTilde c (m * n) u *
-        Real.sqrt (∑ i : Fin m, ∑ j : Fin n, (A i j) ^ 2))
+      FloatingPoint.gammaTilde c (m * n) u * Real.sqrt (∑ i : Fin m, ∑ j : Fin n, (A i j) ^ 2))
     (hquad : 2 * (Real.sqrt n * FloatingPoint.gammaTilde c (m * n) u * rectCondNumber A) +
       (Real.sqrt n * FloatingPoint.gammaTilde c (m * n) u * rectCondNumber A) ^ 2 < 1) :
     IsUnit R_hat ∧ ‖R_hat⁻¹‖ ≤ 2 * (rectCondNumber A / ‖A‖) ∧
@@ -422,19 +429,16 @@ private lemma hhqr_rhat_summary {m n : ℕ} {A E Q Q_tilde : Matrix (Fin m) (Fin
   have hA_pos : 0 < ‖A‖ := norm_pos_iff.mpr hAne
   obtain ⟨hunit, hinv_R⟩ :=
     hhqr_perturbed_r_isUnit_and_inv_opNorm_le hQ hR hA hQ_tilde hAE hc hu hlt hE hquad
-  obtain ⟨-, hcond4⟩ :=
-    hhqr_perturbed_r_condNumber_le hQ hR hA hQ_tilde hAE hc hu hlt hE hquad
-  obtain ⟨-, -, hQbar⟩ :=
-    hhqr_mul_inv_opNorm_le hQ hR hA hQ_tilde hAE hc hu hlt hE hquad
+  obtain ⟨-, hcond4⟩ := hhqr_perturbed_r_condNumber_le hQ hR hA hQ_tilde hAE hc hu hlt hE hquad
+  obtain ⟨-, -, hQbar⟩ := hhqr_mul_inv_opNorm_le hQ hR hA hQ_tilde hAE hc hu hlt hE hquad
   set α := Real.sqrt n * FloatingPoint.gammaTilde c (m * n) u * rectCondNumber A
   have hα_nn : 0 ≤ α := mul_nonneg (mul_nonneg (Real.sqrt_nonneg _)
     (FloatingPoint.gammaTilde_nonneg hc hu hlt)) (rectCondNumber_nonneg A)
   have hα_lt : α < 1 / 2 := by nlinarith [sq_nonneg (α - 1 / 2)]
   have h1 : ‖R_hat⁻¹‖ ≤ (1 + 2 * α) * (rectCondNumber A / ‖A‖) := by
-    have h1' : ‖R_hat⁻¹‖ ≤ (1 + 2 * α) * ‖R⁻¹‖ := by simpa only [α, mul_assoc] using hinv_R
     rw [Matrix.rectCondNumber_def, mul_div_cancel_left₀ _ hA_pos.ne',
       hQ.l2_opNorm_pinv_eq_of_eq_mul_of_isUnit hR hA]
-    exact h1'
+    simpa only [α, mul_assoc] using hinv_R
   exact ⟨hunit, h1.trans (mul_le_mul_of_nonneg_right (by linarith)
       (div_nonneg (rectCondNumber_nonneg A) (norm_nonneg A))),
     (show R_hat.l2CondNumber ≤ (1 + 4 * α) * rectCondNumber A from hcond4).trans
@@ -442,7 +446,7 @@ private lemma hhqr_rhat_summary {m n : ℕ} {A E Q Q_tilde : Matrix (Fin m) (Fin
 
 end ComputedRFactor
 
-/-! ### 3. Solution recognition at $x_i = x^*$ (Section 3.2, `(3.8)–(3.10)`) -/
+/-! ### 3. Solution recognition at $x_i = x^*$ (Section 3.2, Eq. (11)) -/
 
 section SolutionRecognition
 
@@ -455,7 +459,7 @@ def SemiNormalRecognitionCond {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
 @[simp, grind =] theorem semiNormalRecognitionCond_iff {m n : ℕ} {A : Matrix (Fin m) (Fin n) ℝ}
     {b : EuclideanSpace ℝ (Fin m)} {u : ℝ} :
     SemiNormalRecognitionCond A b u ↔
-      rectCondNumber A ^ 2 * (‖trueResidual A b‖ / (‖A‖ * ‖trueSol A b‖)) < u⁻¹ := by rfl
+      rectCondNumber A ^ 2 * (‖trueResidual A b‖ / (‖A‖ * ‖trueSol A b‖)) < u⁻¹ := Iff.rfl
 
 /-- Unit-norm (`‖A‖ = 1`) specialization of `SemiNormalRecognitionCond`:
 $\kappa_2(A)^2 \frac{\|r^*\|_2}{\|x^*\|_2} < u^{-1}$. -/
@@ -466,7 +470,7 @@ def SemiNormalUnitNormRecognitionCond {m n : ℕ} (A : Matrix (Fin m) (Fin n) �
 @[simp, grind =] theorem semiNormalUnitNormRecognitionCond_iff {m n : ℕ}
     {A : Matrix (Fin m) (Fin n) ℝ} {b : EuclideanSpace ℝ (Fin m)} {u : ℝ} :
     SemiNormalUnitNormRecognitionCond A b u ↔
-      rectCondNumber A ^ 2 * (‖trueResidual A b‖ / ‖trueSol A b‖) < u⁻¹ := by rfl
+      rectCondNumber A ^ 2 * (‖trueResidual A b‖ / ‖trueSol A b‖) < u⁻¹ := Iff.rfl
 
 theorem semiNormalRecognitionCond_iff_unitNorm {m n : ℕ} {A : Matrix (Fin m) (Fin n) ℝ}
     (hAnorm : ‖A‖ = 1) (b : EuclideanSpace ℝ (Fin m)) (u : ℝ) :
@@ -476,6 +480,14 @@ theorem semiNormalRecognitionCond_iff_unitNorm {m n : ℕ} {A : Matrix (Fin m) (
 theorem semiNormalRecognitionCond_of_trueResidual_eq_zero {m n : ℕ} {A : Matrix (Fin m) (Fin n) ℝ}
     {b : EuclideanSpace ℝ (Fin m)} {u : ℝ} (hu : 0 < u) (hr : trueResidual A b = 0) :
     SemiNormalRecognitionCond A b u := by simp [hr, inv_pos.mpr hu]
+
+/-- When `0 < u_r ≤ u^2` and `u ≤ 1`, `SemiNormalRecognitionCond A b u` (`< u⁻¹`) implies the
+weaker condition `SemiNormalRecognitionCond A b u_r` (`< u_r⁻¹`). -/
+theorem semiNormalRecognitionCond_of_le_sq {m n : ℕ} {A : Matrix (Fin m) (Fin n) ℝ}
+    {b : EuclideanSpace ℝ (Fin m)} {u u_r : ℝ} (hu : 0 < u) (hur : 0 < u_r)
+    (hur_le : u_r ≤ u ^ 2) (hu1 : u ≤ 1) (hrec : SemiNormalRecognitionCond A b u) :
+    SemiNormalRecognitionCond A b u_r :=
+  (semiNormalRecognitionCond_iff.mp hrec).trans_le (inv_anti₀ hur (hur_le.trans (by nlinarith)))
 
 private lemma rel_bound_of_semiNormalRecognitionCond {m n : ℕ} {A : Matrix (Fin m) (Fin n) ℝ}
     {b : EuclideanSpace ℝ (Fin m)} (hAne : A ≠ 0) (hx : trueSol A b ≠ 0) {u u_r C : ℝ}
@@ -503,8 +515,7 @@ theorem semiNormal_exact_solve_recognition_le {m n : ℕ}
     (b : EuclideanSpace ℝ (Fin m)) (h_i : EuclideanSpace ℝ (Fin m)) {c u u_r : ℝ}
     (hc : 0 ≤ c) (hu : 0 < u) (hur : 0 ≤ u_r) (hlt : c * ((m * n : ℕ) : ℝ) * u < 1)
     (hE : Real.sqrt (∑ i : Fin m, ∑ j : Fin n, (E i j) ^ 2) ≤
-      FloatingPoint.gammaTilde c (m * n) u *
-        Real.sqrt (∑ i : Fin m, ∑ j : Fin n, (A i j) ^ 2))
+      FloatingPoint.gammaTilde c (m * n) u * Real.sqrt (∑ i : Fin m, ∑ j : Fin n, (A i j) ^ 2))
     (hquad : 2 * (Real.sqrt n * FloatingPoint.gammaTilde c (m * n) u * rectCondNumber A) +
       (Real.sqrt n * FloatingPoint.gammaTilde c (m * n) u * rectCondNumber A) ^ 2 < 1)
     (hh : ‖h_i‖ ≤ u_r * ‖trueResidual A b‖) :
@@ -546,7 +557,9 @@ $\|\Delta R_j\|_2 \le \sqrt{n}\gamma_n \|\widehat{R}\|_2$ and
 $\sqrt{n}\gamma_n \kappa_2(\widehat{R}) \le 1/2$,
 $\|\delta \tilde{x}_i - \delta \widehat{x}_i\|_2 \le
 120 \sqrt{n}\gamma_n u_r \kappa_2(A)^2 (\|r^*\|_2 / \|A\|_2)$, giving $\mathcal{O}(u)$
-relative error under `SemiNormalRecognitionCond A b u` ($u_r \le u^2$). -/
+$\ell_\infty/\ell_2$ relative error under the weaker condition `SemiNormalRecognitionCond A b u_r`
+($< u_r^{-1}$, without $u_r \le u^2$) and $\mathcal{O}(u^2)$ under `SemiNormalRecognitionCond A b u`
+with $u_r \le u^2$. -/
 theorem semiNormal_perturbed_solve_recognition_le {m n : ℕ}
     {A E Q Q_tilde : Matrix (Fin m) (Fin n) ℝ} {R R_hat ΔR₁ ΔR₂ : Matrix (Fin n) (Fin n) ℝ}
     (hQ : Q.IsUnitaryCols) (hR : IsUnit R) (hA : A = Q * R)
@@ -556,8 +569,7 @@ theorem semiNormal_perturbed_solve_recognition_le {m n : ℕ}
     (hc : 0 ≤ c) (hu : 0 < u) (hur : 0 ≤ u_r)
     (hlt : c * ((m * n : ℕ) : ℝ) * u < 1) (hltn : (n : ℝ) * u < 1)
     (hE : Real.sqrt (∑ i : Fin m, ∑ j : Fin n, (E i j) ^ 2) ≤
-      FloatingPoint.gammaTilde c (m * n) u *
-        Real.sqrt (∑ i : Fin m, ∑ j : Fin n, (A i j) ^ 2))
+      FloatingPoint.gammaTilde c (m * n) u * Real.sqrt (∑ i : Fin m, ∑ j : Fin n, (A i j) ^ 2))
     (hquad : 2 * (Real.sqrt n * FloatingPoint.gammaTilde c (m * n) u * rectCondNumber A) +
       (Real.sqrt n * FloatingPoint.gammaTilde c (m * n) u * rectCondNumber A) ^ 2 < 1)
     (hΔR₁ : ‖ΔR₁‖ ≤ Real.sqrt n * FloatingPoint.triGammaConst n u * ‖R_hat‖)
@@ -573,8 +585,14 @@ theorem semiNormal_perturbed_solve_recognition_le {m n : ℕ}
       (trueSol A b ≠ 0 → u_r ≤ u ^ 2 → SemiNormalRecognitionCond A b u →
         ‖WithLp.ofLp (δx_tilde - δx_hat)‖ / ‖trueSol A b‖ ≤ ‖δx_tilde - δx_hat‖ / ‖trueSol A b‖ ∧
         ‖δx_tilde - δx_hat‖ / ‖trueSol A b‖ ≤ 120 * (Real.sqrt n * γn) * u ∧
-        (Real.sqrt n * γn ≤ 1 → ‖δx_tilde - δx_hat‖ / ‖trueSol A b‖ ≤ 120 * u)) := by
+        (Real.sqrt n * γn ≤ 1 → ‖δx_tilde - δx_hat‖ / ‖trueSol A b‖ ≤ 120 * u)) ∧
+      (0 < u_r → trueSol A b ≠ 0 → SemiNormalRecognitionCond A b u_r →
+        ‖WithLp.ofLp (δx_tilde - δx_hat)‖ / ‖trueSol A b‖ ≤ ‖δx_tilde - δx_hat‖ / ‖trueSol A b‖ ∧
+        ‖δx_tilde - δx_hat‖ / ‖trueSol A b‖ ≤ 120 * (Real.sqrt n * γn) ∧
+        ((n : ℝ) * u ≤ 1 / 2 →
+          ‖δx_tilde - δx_hat‖ / ‖trueSol A b‖ ≤ 240 * Real.sqrt n * (n : ℝ) * u)) := by
   intro δx_tilde γn
+  have hγn_nn : 0 ≤ γn := FloatingPoint.triGammaConst_nonneg hu.le hltn
   rcases eq_or_ne A 0 with rfl | hAne
   · have : IsEmpty (Fin n) :=
       isEmpty_of_zero_mulVec_injective (hQ.mulVec_injective_of_eq_mul_of_isUnit hR hA)
@@ -591,7 +609,6 @@ theorem semiNormal_perturbed_solve_recognition_le {m n : ℕ}
     have hRR : R_hat⁻¹ * R_hat = 1 := Matrix.nonsing_inv_mul R_hat hdet
     have hRinvT_norm : ‖(R_hat⁻¹)ᵀ‖ = ‖R_hat⁻¹‖ := l2_opNorm_transpose_eq R_hat⁻¹
     set β := Real.sqrt n * γn * R_hat.l2CondNumber
-    have hγn_nn : 0 ≤ γn := FloatingPoint.triGammaConst_nonneg hu.le hltn
     have hβ_nn : 0 ≤ β := mul_nonneg (mul_nonneg (Real.sqrt_nonneg _) hγn_nn)
       R_hat.l2CondNumber_nonneg
     have hM₁ : ‖(R_hat⁻¹)ᵀ * ΔR₁‖ ≤ β :=
@@ -655,17 +672,34 @@ theorem semiNormal_perturbed_solve_recognition_le {m n : ℕ}
       have hκ_nn : 0 ≤ rectCondNumber A := (rectCondNumber_nonneg A)
       exact (h1.trans (mul_le_mul (mul_le_mul hinv_le hD_step (norm_nonneg _) (by positivity))
         hRδh_norm (norm_nonneg _) (by positivity))).trans_eq (by ring)
-    refine ⟨hdiff_bound, fun hx hur_le hrec ↦ ?_⟩
-    have hx_pos : 0 < ‖trueSol A b‖ := norm_pos_iff.mpr hx
-    have hlinf : ‖WithLp.ofLp (δx_tilde - δx_hat)‖ ≤ ‖δx_tilde - δx_hat‖ :=
-      (pi_norm_le_iff_of_nonneg (norm_nonneg _)).mpr fun i ↦ PiLp.norm_apply_le _ i
     have hC_nn : 0 ≤ 120 * (Real.sqrt n * γn) :=
       mul_nonneg (by norm_num) (mul_nonneg (Real.sqrt_nonneg _) hγn_nn)
-    have hrel : ‖δx_tilde - δx_hat‖ / ‖trueSol A b‖ ≤ 120 * (Real.sqrt n * γn) * u :=
-      ((div_le_div_of_nonneg_right hdiff_bound hx_pos.le).trans_eq (by ring)).trans
-        (rel_bound_of_semiNormalRecognitionCond hAne hx hu hur hur_le hC_nn hrec)
-    exact ⟨div_le_div_of_nonneg_right hlinf hx_pos.le, hrel, fun hγ1 ↦
-      hrel.trans (mul_le_mul_of_nonneg_right (by nlinarith) hu.le)⟩
+    have hlinf : ‖WithLp.ofLp (δx_tilde - δx_hat)‖ ≤ ‖δx_tilde - δx_hat‖ :=
+      (pi_norm_le_iff_of_nonneg (norm_nonneg _)).mpr fun i ↦ PiLp.norm_apply_le _ i
+    refine ⟨hdiff_bound, fun hx hur_le hrec ↦ ?_, fun hur_pos hx hrec_ur ↦ ?_⟩
+    · have hx_pos : 0 < ‖trueSol A b‖ := norm_pos_iff.mpr hx
+      have hrel : ‖δx_tilde - δx_hat‖ / ‖trueSol A b‖ ≤ 120 * (Real.sqrt n * γn) * u :=
+        ((div_le_div_of_nonneg_right hdiff_bound hx_pos.le).trans_eq (by ring)).trans
+          (rel_bound_of_semiNormalRecognitionCond hAne hx hu hur hur_le hC_nn hrec)
+      exact ⟨div_le_div_of_nonneg_right hlinf hx_pos.le, hrel, fun hγ1 ↦
+        hrel.trans (mul_le_mul_of_nonneg_right (by nlinarith) hu.le)⟩
+    · have hx_pos : 0 < ‖trueSol A b‖ := norm_pos_iff.mpr hx
+      have hur_bound : u_r * rectCondNumber A ^ 2 *
+          (‖trueResidual A b‖ / (‖A‖ * ‖trueSol A b‖)) ≤ 1 := by
+        have h1 := mul_le_mul_of_nonneg_left (semiNormalRecognitionCond_iff.mp hrec_ur).le hur
+        rw [mul_inv_cancel₀ hur_pos.ne'] at h1; linarith
+      have hrel_ur : ‖δx_tilde - δx_hat‖ / ‖trueSol A b‖ ≤ 120 * (Real.sqrt n * γn) := by
+        have hstep1 : ‖δx_tilde - δx_hat‖ / ‖trueSol A b‖ ≤
+            (120 * (Real.sqrt n * γn)) *
+              (u_r * rectCondNumber A ^ 2 * (‖trueResidual A b‖ / (‖A‖ * ‖trueSol A b‖))) := by
+          refine (div_le_div_of_nonneg_right hdiff_bound hx_pos.le).trans_eq ?_
+          rw [mul_div_assoc, div_div]; ring
+        exact hstep1.trans ((mul_le_mul_of_nonneg_left hur_bound hC_nn).trans_eq (mul_one _))
+      refine ⟨div_le_div_of_nonneg_right hlinf hx_pos.le, hrel_ur, fun hnu ↦ hrel_ur.trans ?_⟩
+      have hγ_le := FloatingPoint.triGammaConst_le_two_mul hu.le hnu
+      calc 120 * (Real.sqrt n * γn)
+          ≤ 120 * (Real.sqrt n * (2 * (n : ℝ) * u)) := by gcongr
+        _ = 240 * Real.sqrt n * (n : ℝ) * u := by ring
 
 /-- **Separation between semi-normal and least-squares recognition (`Fin 3 × Fin 2`)**: on the
 Golub–Wilkinson obstruction family $A = \mathrm{diag}(\sigma, 1)$ padded with a zero row and
@@ -709,7 +743,7 @@ theorem semiNormalRecognition_beats_golubWilkinson_fin_three_two {σ ρ u : ℝ}
 
 end SolutionRecognition
 
-/-! ### 4. Forward error analysis (Section 3.3, Theorem 3.2) -/
+/-! ### 4. Forward error analysis (Section 3.3, Theorem 3.1) -/
 
 section ForwardErrorTheorem
 
@@ -743,8 +777,7 @@ theorem hhqr_semiNormalIterMatrix_opNorm_le {m n : ℕ}
     (hQ_tilde : Q_tilde.IsUnitaryCols) (hAE : A + E = Q_tilde * R_hat) {c u : ℝ} (hc : 0 ≤ c)
     (hu : 0 ≤ u) (hlt : c * ((m * n : ℕ) : ℝ) * u < 1)
     (hE : Real.sqrt (∑ i : Fin m, ∑ j : Fin n, (E i j) ^ 2) ≤
-      FloatingPoint.gammaTilde c (m * n) u *
-        Real.sqrt (∑ i : Fin m, ∑ j : Fin n, (A i j) ^ 2))
+      FloatingPoint.gammaTilde c (m * n) u * Real.sqrt (∑ i : Fin m, ∑ j : Fin n, (A i j) ^ 2))
     (hquad : 2 * (Real.sqrt n * FloatingPoint.gammaTilde c (m * n) u * rectCondNumber A) +
       (Real.sqrt n * FloatingPoint.gammaTilde c (m * n) u * rectCondNumber A) ^ 2 < 1) :
     let γ := FloatingPoint.gammaTilde c (m * n) u
@@ -909,19 +942,19 @@ theorem semiNormal_triangular_backward_error_le {m n : ℕ} (A : Matrix (Fin m) 
 
 /-- Explicit positive polynomial constant $c_1(m, n)$ in the semi-normal relative forward
 error bound. -/
-def semiNormal_forward_error_c1 (c : ℝ) (m n : ℕ) : ℝ :=
+@[expose] def semiNormalForwardErrorC1 (c : ℝ) (m n : ℕ) : ℝ :=
   (36 * c * (m : ℝ) + 240) * ((n : ℝ) ^ 2 + 1)
 
 theorem semiNormal_forward_error_c1_pos {c : ℝ} (hc : 0 ≤ c) (m n : ℕ) :
-    0 < semiNormal_forward_error_c1 c m n := by unfold semiNormal_forward_error_c1; positivity
+    0 < semiNormalForwardErrorC1 c m n := by unfold semiNormalForwardErrorC1; positivity
 
-/-- Explicit positive polynomial constant $c_2(m, n)$ in the semi-normal relative forward
-error bound. -/
-def semiNormal_forward_error_c2 (c_r : ℝ) (n : ℕ) : ℝ :=
+/-- Explicit positive polynomial constant $c_2(n)$ in the semi-normal relative forward
+error bound (Theorem 3.1). -/
+@[expose] def semiNormalForwardErrorC2 (c_r : ℝ) (n : ℕ) : ℝ :=
   (48 * c_r + 96) * ((n : ℝ) ^ 2 + 1)
 
 theorem semiNormal_forward_error_c2_pos {c_r : ℝ} (hcr : 0 ≤ c_r) (n : ℕ) :
-    0 < semiNormal_forward_error_c2 c_r n := by unfold semiNormal_forward_error_c2; positivity
+    0 < semiNormalForwardErrorC2 c_r n := by unfold semiNormalForwardErrorC2; positivity
 
 private lemma quad_div_sq_le_ten_mul {β : ℝ} (hβ0 : 0 ≤ β) (hβ : β ≤ 1 / 2) :
     (2 * β + β ^ 2) / (1 - β) ^ 2 ≤ 10 * β := by
@@ -929,25 +962,22 @@ private lemma quad_div_sq_le_ten_mul {β : ℝ} (hβ0 : 0 ≤ β) (hβ : β ≤ 
   have hnum_le : 2 * β + β ^ 2 ≤ (5 / 2) * β := by nlinarith
   rw [div_le_iff₀ (by linarith)]; nlinarith
 
-/-- **One-step relative forward error bound for two-precision semi-normal iterative refinement**:
-$$\frac{\|x^* - \widehat{x}_{i+1}\|_2}{\|x^*\|_2} \le
-c_1(m, n) u \kappa_2(A)^2 \frac{\|x^* - \widehat{x}_i\|_2}{\|x^*\|_2} +
-u \frac{\|\widehat{x}_{i+1}\|_2}{\|x^*\|_2} +
-c_2(m, n) u_r \kappa_2(A)^2 \frac{\|A\|_2 \|\widehat{x}_i\|_2 + \|b\|_2}{\|A\|_2 \|x^*\|_2}.$$ -/
-theorem semiNormal_forward_error_bound {m n : ℕ}
+/-- Generalized one-step relative forward error bound for two-precision semi-normal iterative
+refinement (parameterized by inner-product length `m_k1`, update constant `c_e`, and `C₂`). -/
+theorem semiNormal_forward_error_general {m n m_k1 : ℕ}
     {A E Q Q_tilde : Matrix (Fin m) (Fin n) ℝ} {R R_hat ΔR₁ ΔR₂ : Matrix (Fin n) (Fin n) ℝ}
     (hQ : Q.IsUnitaryCols) (hR : IsUnit R) (hA : A = Q * R)
     (hQ_tilde : Q_tilde.IsUnitaryCols) (hAE : A + E = Q_tilde * R_hat)
     {b : EuclideanSpace ℝ (Fin m)} (hx : trueSol A b ≠ 0)
     (x_i : EuclideanSpace ℝ (Fin n)) (f : EuclideanSpace ℝ (Fin m))
-    (k₁ k₂ e : EuclideanSpace ℝ (Fin n)) {c c_r u u_r : ℝ}
+    (k₁ k₂ e : EuclideanSpace ℝ (Fin n)) {c c_r c_e u u_r C₂ : ℝ}
     (hc : 0 ≤ c) (hcr : 0 ≤ c_r) (hu : 0 ≤ u) (hur : 0 ≤ u_r)
-    (hmn_u : c * ((m * n : ℕ) : ℝ) * u ≤ 1 / 2)
-    (hnu : (n : ℝ) * u ≤ 1 / 2) (hnu_r : (n : ℝ) * u_r ≤ 1 / 2)
-    (hcn_ur : c_r * (n : ℝ) * u_r ≤ 1 / 2) (hn2_ur : 2 * c_r * (n : ℝ) ^ 2 * u_r ≤ 1)
+    (hmn_u : c * ((m * n : ℕ) : ℝ) * u ≤ 1 / 2) (hnu : (n : ℝ) * u ≤ 1 / 2)
+    (hmk_ur : (m_k1 : ℝ) * u_r ≤ 1 / 2) (hcn_ur : c_r * (n : ℝ) * u_r ≤ 1 / 2)
+    (hn2_ur : 2 * c_r * (n : ℝ) ^ 2 * u_r ≤ 1)
+    (hC₂ : 48 * c_r * (n : ℝ) ^ 2 + 96 * (m_k1 : ℝ) * (n : ℝ) ≤ C₂)
     (hE : Real.sqrt (∑ i : Fin m, ∑ j : Fin n, (E i j) ^ 2) ≤
-      FloatingPoint.gammaTilde c (m * n) u *
-        Real.sqrt (∑ i : Fin m, ∑ j : Fin n, (A i j) ^ 2))
+      FloatingPoint.gammaTilde c (m * n) u * Real.sqrt (∑ i : Fin m, ∑ j : Fin n, (A i j) ^ 2))
     (hquad : 2 * (Real.sqrt n * FloatingPoint.gammaTilde c (m * n) u * rectCondNumber A) +
       (Real.sqrt n * FloatingPoint.gammaTilde c (m * n) u * rectCondNumber A) ^ 2 < 1)
     (hΔR₁ : ‖ΔR₁‖ ≤ Real.sqrt n * FloatingPoint.triGammaConst n u * ‖R_hat‖)
@@ -957,24 +987,23 @@ theorem semiNormal_forward_error_bound {m n : ℕ}
       (semiNormalPerturbedCorrection A R_hat b x_i f (k₁ + k₂)) =
       Aᵀ.toEuclideanLin (semiNormalPerturbedResidual A b x_i f) + k₁)
     (hf : ‖f‖ ≤ Real.sqrt n * FloatingPoint.gammaTilde c_r n u_r * (‖A‖ * ‖x_i‖ + ‖b‖))
-    (hk₁ : ‖k₁‖ ≤ Real.sqrt n * FloatingPoint.triGammaConst n u_r *
+    (hk₁ : ‖k₁‖ ≤ Real.sqrt n * FloatingPoint.triGammaConst m_k1 u_r *
       ‖A‖ * ‖semiNormalPerturbedResidual A b x_i f‖)
-    (he : ‖e‖ ≤ u * ‖semiNormalPerturbedStep A R_hat b x_i f (k₁ + k₂) e‖) :
+    (he : ‖e‖ ≤ c_e * u * ‖semiNormalPerturbedStep A R_hat b x_i f (k₁ + k₂) e‖) :
     let x_next := semiNormalPerturbedStep A R_hat b x_i f (k₁ + k₂) e
     ‖trueSol A b - x_next‖ / ‖trueSol A b‖ ≤
-      semiNormal_forward_error_c1 c m n * u * rectCondNumber A ^ 2 *
+      semiNormalForwardErrorC1 c m n * u * rectCondNumber A ^ 2 *
         (‖trueSol A b - x_i‖ / ‖trueSol A b‖) +
-      u * (‖x_next‖ / ‖trueSol A b‖) +
-      semiNormal_forward_error_c2 c_r n * u_r * rectCondNumber A ^ 2 *
+      c_e * u * (‖x_next‖ / ‖trueSol A b‖) +
+      C₂ * u_r * rectCondNumber A ^ 2 *
         ((‖A‖ * ‖x_i‖ + ‖b‖) / (‖A‖ * ‖trueSol A b‖)) := by
   intro x_next
   have hAne : A ≠ 0 := fun h0 ↦ hx (by simp [h0])
   have hx_pos : 0 < ‖trueSol A b‖ := norm_pos_iff.mpr hx
   suffices hunnorm : ‖trueSol A b - x_next‖ ≤
-      semiNormal_forward_error_c1 c m n * u * rectCondNumber A ^ 2 * ‖trueSol A b - x_i‖ +
-      u * ‖x_next‖ +
-      semiNormal_forward_error_c2 c_r n * u_r * rectCondNumber A ^ 2 *
-        ((‖A‖ * ‖x_i‖ + ‖b‖) / ‖A‖) from
+      semiNormalForwardErrorC1 c m n * u * rectCondNumber A ^ 2 * ‖trueSol A b - x_i‖ +
+      c_e * u * ‖x_next‖ +
+      C₂ * u_r * rectCondNumber A ^ 2 * ((‖A‖ * ‖x_i‖ + ‖b‖) / ‖A‖) from
     (div_le_div_of_nonneg_right hunnorm hx_pos.le).trans_eq
       (by rw [add_div, add_div, mul_div_assoc, mul_div_assoc, mul_div_assoc, div_div])
   have hA_ne : ‖A‖ ≠ 0 := (norm_pos_iff.mpr hAne).ne'
@@ -984,9 +1013,8 @@ theorem semiNormal_forward_error_bound {m n : ℕ}
   have hlt_n : (n : ℝ) * u < 1 := by linarith
   obtain ⟨hunit, hinv_le, hκ_le, hQbar_le⟩ :=
     hhqr_rhat_summary hQ hR hA hQ_tilde hAE hAne hc hu hlt_mn hE hquad
-  obtain ⟨-, hM_le⟩ :=
-    hhqr_semiNormalIterMatrix_opNorm_le hQ hR hA hQ_tilde hAE hc hu hlt_mn hE hquad
-  have hM_bound := hM_le hmn_u
+  have hM_bound := (hhqr_semiNormalIterMatrix_opNorm_le hQ hR hA hQ_tilde hAE hc hu hlt_mn hE
+    hquad).2 hmn_u
   set S : ℝ := ‖A‖ * ‖x_i‖ + ‖b‖
   have hS_nn : 0 ≤ S := by positivity
   have hf_le : ‖f‖ ≤ 2 * c_r * (n : ℝ) ^ 2 * u_r * S :=
@@ -1001,22 +1029,21 @@ theorem semiNormal_forward_error_bound {m n : ℕ}
     have hf_le_S : ‖f‖ ≤ S :=
       hf_le.trans (by simpa only [one_mul] using mul_le_mul_of_nonneg_right hn2_ur hS_nn)
     dsimp only [S] at hf_le_S ⊢; linarith
-  have hk₁_le : ‖k₁‖ ≤ 4 * (n : ℝ) ^ 2 * u_r * ‖A‖ * S := by
-    have hprod1 : Real.sqrt n * FloatingPoint.triGammaConst n u_r ≤ 2 * (n : ℝ) ^ 2 * u_r :=
-      (mul_le_mul (sqrt_nat_le n) (FloatingPoint.triGammaConst_le_two_mul hur hnu_r)
+  have hk₁_le : ‖k₁‖ ≤ 4 * (m_k1 : ℝ) * (n : ℝ) * u_r * ‖A‖ * S := by
+    have hprod1 : Real.sqrt n * FloatingPoint.triGammaConst m_k1 u_r ≤
+        2 * (m_k1 : ℝ) * (n : ℝ) * u_r :=
+      (mul_le_mul (sqrt_nat_le n) (FloatingPoint.triGammaConst_le_two_mul hur hmk_ur)
         (FloatingPoint.triGammaConst_nonneg hur (by linarith)) (Nat.cast_nonneg n)).trans_eq
         (by ring)
     exact (hk₁.trans (mul_le_mul (mul_le_mul_of_nonneg_right hprod1 (norm_nonneg A)) hrhat_le
       (norm_nonneg _) (by positivity))).trans_eq (by ring)
   obtain ⟨-, hk₂_raw⟩ := semiNormal_triangular_backward_error_le A hunit b x_i f
-    (semiNormalPerturbedCorrection A R_hat b x_i f (k₁ + k₂)) k₁ k₂ hu hlt_n
-    hΔR₁ hΔR₂ hβ
+    (semiNormalPerturbedCorrection A R_hat b x_i f (k₁ + k₂)) k₁ k₂ hu hlt_n hΔR₁ hΔR₂ hβ
     (transpose_mul_self_toEuclideanLin_semiNormalPerturbedCorrection A hunit b x_i f (k₁ + k₂))
     hpert_tri
   set β := Real.sqrt n * FloatingPoint.triGammaConst n u * R_hat.l2CondNumber
   have hγn_nn : 0 ≤ FloatingPoint.triGammaConst n u := FloatingPoint.triGammaConst_nonneg hu hlt_n
-  have hβ_nn : 0 ≤ β := mul_nonneg (mul_nonneg (Real.sqrt_nonneg _) hγn_nn)
-    R_hat.l2CondNumber_nonneg
+  have hβ_nn : 0 ≤ β := mul_nonneg (by positivity) R_hat.l2CondNumber_nonneg
   have hβ_le_poly : β ≤ 6 * (n : ℝ) ^ 2 * u * rectCondNumber A :=
     (mul_le_mul (mul_le_mul (sqrt_nat_le n) (FloatingPoint.triGammaConst_le_two_mul hu hnu) hγn_nn
       (Nat.cast_nonneg n)) hκ_le R_hat.l2CondNumber_nonneg (by positivity)).trans_eq (by ring)
@@ -1026,7 +1053,7 @@ theorem semiNormal_forward_error_bound {m n : ℕ}
       (add_le_add (mul_le_mul_of_nonneg_right hQbar_le (by positivity)) le_rfl)
       (by positivity) (by positivity))
   have hRinv_k₁ : ‖R_hat⁻¹‖ ^ 2 * ‖k₁‖ ≤
-      16 * (n : ℝ) ^ 2 * u_r * rectCondNumber A ^ 2 * (S / ‖A‖) :=
+      16 * (m_k1 : ℝ) * (n : ℝ) * u_r * rectCondNumber A ^ 2 * (S / ‖A‖) :=
     (mul_le_mul (pow_le_pow_left₀ (norm_nonneg _) hinv_le 2) hk₁_le (norm_nonneg _)
       (by positivity)).trans_eq (by field_simp; ring)
   have hRinv_f_step : ‖R_hat⁻¹‖ * ‖A * R_hat⁻¹‖ * ‖f‖ ≤
@@ -1039,7 +1066,8 @@ theorem semiNormal_forward_error_bound {m n : ℕ}
       (mul_le_mul_of_nonneg_left hκ_le_sq (by positivity)) (by positivity))
   have hk₂_exp : ‖R_hat⁻¹‖ * ‖(R_hat⁻¹)ᵀ.toEuclideanLin k₂‖ ≤
       240 * (n : ℝ) ^ 2 * u * rectCondNumber A ^ 2 * ‖trueSol A b - x_i‖ +
-      (40 * c_r + 80) * (n : ℝ) ^ 2 * u_r * rectCondNumber A ^ 2 * (S / ‖A‖) := by
+      (40 * c_r * (n : ℝ) ^ 2 + 80 * (m_k1 : ℝ) * (n : ℝ)) *
+        u_r * rectCondNumber A ^ 2 * (S / ‖A‖) := by
     have h10β_le_5 : 10 * β ≤ 5 := by linarith
     have ha : ‖R_hat⁻¹‖ * (10 * β) * 2 * ‖A‖ ≤ 240 * (n : ℝ) ^ 2 * u * rectCondNumber A ^ 2 :=
       (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
@@ -1056,7 +1084,7 @@ theorem semiNormal_forward_error_bound {m n : ℕ}
       hb_step.trans (mul_le_mul_of_nonneg_right
         (mul_le_mul_of_nonneg_left hκ_le_sq (by positivity)) (by positivity))
     have hc_term : 5 * (‖R_hat⁻¹‖ ^ 2 * ‖k₁‖) ≤
-        80 * (n : ℝ) ^ 2 * u_r * rectCondNumber A ^ 2 * (S / ‖A‖) :=
+        80 * (m_k1 : ℝ) * (n : ℝ) * u_r * rectCondNumber A ^ 2 * (S / ‖A‖) :=
       (mul_le_mul_of_nonneg_left hRinv_k₁ (by norm_num)).trans_eq (by ring)
     have hf_t := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
       (mul_le_mul_of_nonneg_left h10β_le_5 (norm_nonneg R_hat⁻¹)) (zero_le_two : (0 : ℝ) ≤ 2))
@@ -1069,8 +1097,8 @@ theorem semiNormal_forward_error_bound {m n : ℕ}
     have h1 : ‖R_hat⁻¹‖ * ‖(R_hat⁻¹)ᵀ.toEuclideanLin k₂‖ ≤
         240 * (n : ℝ) ^ 2 * u * rectCondNumber A ^ 2 * ‖trueSol A b - x_i‖ +
         ‖R_hat⁻¹‖ * 5 * 2 * ‖f‖ + 5 * (‖R_hat⁻¹‖ ^ 2 * ‖k₁‖) :=
-      h1_raw.trans
-        (add_le_add (add_le_add (mul_le_mul_of_nonneg_right ha (norm_nonneg _)) hf_t) hk_t)
+      h1_raw.trans (add_le_add (add_le_add (mul_le_mul_of_nonneg_right ha (norm_nonneg _)) hf_t)
+        hk_t)
     linarith [h1, hb, hc_term]
   have hinv_split : (R_hatᵀ * R_hat)⁻¹.toEuclideanLin (Aᵀ.toEuclideanLin f + (k₁ + k₂)) =
       (R_hat⁻¹ * (A * R_hat⁻¹)ᵀ).toEuclideanLin f + (R_hat⁻¹ * (R_hat⁻¹)ᵀ).toEuclideanLin k₁ +
@@ -1098,32 +1126,74 @@ theorem semiNormal_forward_error_bound {m n : ℕ}
       norm_add_le ((R_hat⁻¹ * (A * R_hat⁻¹)ᵀ).toEuclideanLin f)
         ((R_hat⁻¹ * (R_hat⁻¹)ᵀ).toEuclideanLin k₁),
       hp2, hp3, norm_toEuclideanLin_le R_hat⁻¹ ((R_hat⁻¹)ᵀ.toEuclideanLin k₂)]
-  have hn2_le : (n : ℝ) ^ 2 ≤ (n : ℝ) ^ 2 + 1 := by linarith
-  have hsum_c1 : (36 * c * (m : ℝ) + 240) * (n : ℝ) ^ 2 ≤ semiNormal_forward_error_c1 c m n := by
-    unfold semiNormal_forward_error_c1; exact mul_le_mul_of_nonneg_left hn2_le (by positivity)
-  have hsum_c2 : (48 * c_r + 96) * (n : ℝ) ^ 2 ≤ semiNormal_forward_error_c2 c_r n := by
-    unfold semiNormal_forward_error_c2; exact mul_le_mul_of_nonneg_left hn2_le (by positivity)
+  have hsum_c1 : (36 * c * (m : ℝ) + 240) * (n : ℝ) ^ 2 ≤ semiNormalForwardErrorC1 c m n := by
+    unfold semiNormalForwardErrorC1
+    exact mul_le_mul_of_nonneg_left (by linarith : (n : ℝ) ^ 2 ≤ (n : ℝ) ^ 2 + 1) (by positivity)
   have hc1_step : ‖Matrix.semiNormalIterMatrix A R_hat‖ * ‖trueSol A b - x_i‖ +
       240 * (n : ℝ) ^ 2 * u * rectCondNumber A ^ 2 * ‖trueSol A b - x_i‖ ≤
-      semiNormal_forward_error_c1 c m n * u * rectCondNumber A ^ 2 * ‖trueSol A b - x_i‖ :=
+      semiNormalForwardErrorC1 c m n * u * rectCondNumber A ^ 2 * ‖trueSol A b - x_i‖ :=
     ((add_le_add (mul_le_mul_of_nonneg_right hM_bound (norm_nonneg _)) le_rfl).trans_eq
       (by ring)).trans ((mul_le_mul_of_nonneg_right hsum_c1
         (by positivity : 0 ≤ u * rectCondNumber A ^ 2 * ‖trueSol A b - x_i‖)).trans_eq (by ring))
   have hc2_step : 8 * c_r * (n : ℝ) ^ 2 * u_r * rectCondNumber A ^ 2 * (S / ‖A‖) +
-      16 * (n : ℝ) ^ 2 * u_r * rectCondNumber A ^ 2 * (S / ‖A‖) +
-      (40 * c_r + 80) * (n : ℝ) ^ 2 * u_r * rectCondNumber A ^ 2 * (S / ‖A‖) ≤
-      semiNormal_forward_error_c2 c_r n * u_r * rectCondNumber A ^ 2 * (S / ‖A‖) :=
-    ((mul_le_mul_of_nonneg_right hsum_c2
+      16 * (m_k1 : ℝ) * (n : ℝ) * u_r * rectCondNumber A ^ 2 * (S / ‖A‖) +
+      (40 * c_r * (n : ℝ) ^ 2 + 80 * (m_k1 : ℝ) * (n : ℝ)) *
+        u_r * rectCondNumber A ^ 2 * (S / ‖A‖) ≤ C₂ * u_r * rectCondNumber A ^ 2 * (S / ‖A‖) :=
+    ((mul_le_mul_of_nonneg_right hC₂
       (by positivity : 0 ≤ u_r * rectCondNumber A ^ 2 * (S / ‖A‖))).trans_eq' (by ring)).trans_eq
       (by ring)
-  have hcomb := add_le_add (add_le_add (add_le_add (add_le_add
+  linarith [htot, add_le_add (add_le_add (add_le_add (add_le_add
     (le_rfl : ‖Matrix.semiNormalIterMatrix A R_hat‖ * ‖trueSol A b - x_i‖ ≤ _)
-    hRinv_f) hRinv_k₁) hk₂_exp) he
-  linarith [htot, hcomb, hc1_step, hc2_step]
+    hRinv_f) hRinv_k₁) hk₂_exp) he, hc1_step, hc2_step]
+
+/-- **One-step relative forward error bound for two-precision semi-normal iterative refinement**
+(Theorem 3.1):
+$$\frac{\|x^* - \widehat{x}_{i+1}\|_2}{\|x^*\|_2} \le
+c_1(m, n) u \kappa_2(A)^2 \frac{\|x^* - \widehat{x}_i\|_2}{\|x^*\|_2} +
+u \frac{\|\widehat{x}_{i+1}\|_2}{\|x^*\|_2} +
+c_2(n) u_r \kappa_2(A)^2 \frac{\|A\|_2 \|\widehat{x}_i\|_2 + \|b\|_2}{\|A\|_2 \|x^*\|_2}.$$ -/
+theorem semiNormal_forward_error_bound {m n : ℕ}
+    {A E Q Q_tilde : Matrix (Fin m) (Fin n) ℝ} {R R_hat ΔR₁ ΔR₂ : Matrix (Fin n) (Fin n) ℝ}
+    (hQ : Q.IsUnitaryCols) (hR : IsUnit R) (hA : A = Q * R)
+    (hQ_tilde : Q_tilde.IsUnitaryCols) (hAE : A + E = Q_tilde * R_hat)
+    {b : EuclideanSpace ℝ (Fin m)} (hx : trueSol A b ≠ 0)
+    (x_i : EuclideanSpace ℝ (Fin n)) (f : EuclideanSpace ℝ (Fin m))
+    (k₁ k₂ e : EuclideanSpace ℝ (Fin n)) {c c_r u u_r : ℝ}
+    (hc : 0 ≤ c) (hcr : 0 ≤ c_r) (hu : 0 ≤ u) (hur : 0 ≤ u_r)
+    (hmn_u : c * ((m * n : ℕ) : ℝ) * u ≤ 1 / 2)
+    (hnu : (n : ℝ) * u ≤ 1 / 2) (hnu_r : (n : ℝ) * u_r ≤ 1 / 2)
+    (hcn_ur : c_r * (n : ℝ) * u_r ≤ 1 / 2) (hn2_ur : 2 * c_r * (n : ℝ) ^ 2 * u_r ≤ 1)
+    (hE : Real.sqrt (∑ i : Fin m, ∑ j : Fin n, (E i j) ^ 2) ≤
+      FloatingPoint.gammaTilde c (m * n) u * Real.sqrt (∑ i : Fin m, ∑ j : Fin n, (A i j) ^ 2))
+    (hquad : 2 * (Real.sqrt n * FloatingPoint.gammaTilde c (m * n) u * rectCondNumber A) +
+      (Real.sqrt n * FloatingPoint.gammaTilde c (m * n) u * rectCondNumber A) ^ 2 < 1)
+    (hΔR₁ : ‖ΔR₁‖ ≤ Real.sqrt n * FloatingPoint.triGammaConst n u * ‖R_hat‖)
+    (hΔR₂ : ‖ΔR₂‖ ≤ Real.sqrt n * FloatingPoint.triGammaConst n u * ‖R_hat‖)
+    (hβ : Real.sqrt n * FloatingPoint.triGammaConst n u * R_hat.l2CondNumber ≤ 1 / 2)
+    (hpert_tri : ((R_hatᵀ + ΔR₁ᵀ) * (R_hat + ΔR₂)).toEuclideanLin
+      (semiNormalPerturbedCorrection A R_hat b x_i f (k₁ + k₂)) =
+      Aᵀ.toEuclideanLin (semiNormalPerturbedResidual A b x_i f) + k₁)
+    (hf : ‖f‖ ≤ Real.sqrt n * FloatingPoint.gammaTilde c_r n u_r * (‖A‖ * ‖x_i‖ + ‖b‖))
+    (hk₁ : ‖k₁‖ ≤ Real.sqrt n * FloatingPoint.triGammaConst n u_r *
+      ‖A‖ * ‖semiNormalPerturbedResidual A b x_i f‖)
+    (he : ‖e‖ ≤ u * ‖semiNormalPerturbedStep A R_hat b x_i f (k₁ + k₂) e‖) :
+    let x_next := semiNormalPerturbedStep A R_hat b x_i f (k₁ + k₂) e
+    ‖trueSol A b - x_next‖ / ‖trueSol A b‖ ≤
+      semiNormalForwardErrorC1 c m n * u * rectCondNumber A ^ 2 *
+        (‖trueSol A b - x_i‖ / ‖trueSol A b‖) +
+      u * (‖x_next‖ / ‖trueSol A b‖) +
+      semiNormalForwardErrorC2 c_r n * u_r * rectCondNumber A ^ 2 *
+        ((‖A‖ * ‖x_i‖ + ‖b‖) / (‖A‖ * ‖trueSol A b‖)) := by
+  have hC₂ : 48 * c_r * (n : ℝ) ^ 2 + 96 * (n : ℝ) * (n : ℝ) ≤
+      semiNormalForwardErrorC2 c_r n := by
+    unfold semiNormalForwardErrorC2; nlinarith [sq_nonneg (n : ℝ)]
+  simpa only [one_mul] using semiNormal_forward_error_general (c_e := 1) hQ hR hA hQ_tilde hAE hx
+    x_i f k₁ k₂ e hc hcr hu hur hmn_u hnu hnu_r hcn_ur hn2_ur hC₂ hE hquad hΔR₁ hΔR₂ hβ
+    hpert_tri hf hk₁ (by simpa only [one_mul] using he)
 
 end ForwardErrorTheorem
 
-/-! ### 5. Multi-step convergence (Observation 3.3) and CSNE comparison (Section 3.3.1) -/
+/-! ### 5. Multi-step convergence (Observation 3.2) and CSNE comparison (Section 3.3.1) -/
 
 section MultiStepAndCSNE
 
@@ -1175,15 +1245,15 @@ theorem semiNormal_multistep_forward_error_bound {m n : ℕ} {A : Matrix (Fin m)
     (hc : 0 ≤ c) (hcr : 0 ≤ c_r) (hu : 0 ≤ u) (hur : 0 ≤ u_r)
     (hstep : ∀ k : ℕ,
       ‖trueSol A b - x (k + 1)‖ / ‖trueSol A b‖ ≤
-        semiNormal_forward_error_c1 c m n * u * rectCondNumber A ^ 2 *
+        semiNormalForwardErrorC1 c m n * u * rectCondNumber A ^ 2 *
           (‖trueSol A b - x k‖ / ‖trueSol A b‖) +
         u * (‖x (k + 1)‖ / ‖trueSol A b‖) +
-        semiNormal_forward_error_c2 c_r n * u_r * rectCondNumber A ^ 2 *
+        semiNormalForwardErrorC2 c_r n * u_r * rectCondNumber A ^ 2 *
           ((‖A‖ * ‖x k‖ + ‖b‖) / (‖A‖ * ‖trueSol A b‖)))
-    (hconv : u + semiNormal_forward_error_c1 c m n * u * rectCondNumber A ^ 2 +
-      semiNormal_forward_error_c2 c_r n * u_r * rectCondNumber A ^ 2 < 1) :
-    let q := semiNormal_forward_error_c1 c m n * u * rectCondNumber A ^ 2
-    let p := semiNormal_forward_error_c2 c_r n * u_r * rectCondNumber A ^ 2
+    (hconv : u + semiNormalForwardErrorC1 c m n * u * rectCondNumber A ^ 2 +
+      semiNormalForwardErrorC2 c_r n * u_r * rectCondNumber A ^ 2 < 1) :
+    let q := semiNormalForwardErrorC1 c m n * u * rectCondNumber A ^ 2
+    let p := semiNormalForwardErrorC2 c_r n * u_r * rectCondNumber A ^ 2
     let q_eff := (q + p) / (1 - u)
     let floor_num := u + p * (2 + ‖trueResidual A b‖ / (‖A‖ * ‖trueSol A b‖))
     0 ≤ q_eff ∧ q_eff < 1 ∧
@@ -1191,10 +1261,10 @@ theorem semiNormal_multistep_forward_error_bound {m n : ℕ} {A : Matrix (Fin m)
         q_eff ^ i * (‖trueSol A b - x 0‖ / ‖trueSol A b‖) +
           floor_num / (1 - u - q - p)) ∧
       (u_r * rectCondNumber A ^ 2 * (2 + ‖trueResidual A b‖ / (‖A‖ * ‖trueSol A b‖)) < u →
-        floor_num ≤ (1 + semiNormal_forward_error_c2 c_r n) * u) ∧
+        floor_num ≤ (1 + semiNormalForwardErrorC2 c_r n) * u) ∧
       (0 < u → u_r = u ^ 2 →
         rectCondNumber A ^ 2 * (2 + ‖trueResidual A b‖ / (‖A‖ * ‖trueSol A b‖)) < u⁻¹ →
-        floor_num ≤ (1 + semiNormal_forward_error_c2 c_r n) * u) := by
+        floor_num ≤ (1 + semiNormalForwardErrorC2 c_r n) * u) := by
   intro q p q_eff floor_num
   have hAne : A ≠ 0 := fun h0 ↦ hx (by simp [h0])
   have hA_ne : ‖A‖ ≠ 0 := (norm_pos_iff.mpr hAne).ne'
@@ -1231,11 +1301,11 @@ theorem semiNormal_multistep_forward_error_bound {m n : ℕ} {A : Matrix (Fin m)
     rw [hsub_u]; linarith
   have hfloor_of_ur : u_r * rectCondNumber A ^ 2 *
       (2 + ‖trueResidual A b‖ / (‖A‖ * ‖trueSol A b‖)) < u →
-      floor_num ≤ (1 + semiNormal_forward_error_c2 c_r n) * u := by
+      floor_num ≤ (1 + semiNormalForwardErrorC2 c_r n) * u := by
     intro hcond_ur; dsimp only [floor_num, p]
     have h1 := mul_le_mul_of_nonneg_left hcond_ur.le (semiNormal_forward_error_c2_pos hcr n).le
-    linarith [show semiNormal_forward_error_c2 c_r n * u_r * rectCondNumber A ^ 2 *
-      (2 + ‖trueResidual A b‖ / (‖A‖ * ‖trueSol A b‖)) = semiNormal_forward_error_c2 c_r n *
+    linarith [show semiNormalForwardErrorC2 c_r n * u_r * rectCondNumber A ^ 2 *
+      (2 + ‖trueResidual A b‖ / (‖A‖ * ‖trueSol A b‖)) = semiNormalForwardErrorC2 c_r n *
         (u_r * rectCondNumber A ^ 2 * (2 + ‖trueResidual A b‖ / (‖A‖ * ‖trueSol A b‖))) by ring]
   refine ⟨hqeff_nn, hqeff_lt1, fun i ↦ ?_, hfloor_of_ur, fun hu_pos hur_sq hcond_u2 ↦ ?_⟩
   · have hgeo := semiNormal_multistep_geometric_bound
@@ -1259,16 +1329,16 @@ theorem csne_one_step_forward_error_bound {m n : ℕ} {A : Matrix (Fin m) (Fin n
     (hc : 0 ≤ c) (hcr : 0 ≤ c_r) (hc₀ : 0 ≤ c₀) (hu : 0 ≤ u) (hur : 0 ≤ u_r)
     (hx₀ : ‖trueSol A b - x₀‖ ≤ c₀ * u * rectCondNumber A * (‖trueSol A b‖ + ‖b‖ / ‖A‖))
     (hstep : ‖trueSol A b - x₁‖ / ‖trueSol A b‖ ≤
-      semiNormal_forward_error_c1 c m n * u * rectCondNumber A ^ 2 *
+      semiNormalForwardErrorC1 c m n * u * rectCondNumber A ^ 2 *
         (‖trueSol A b - x₀‖ / ‖trueSol A b‖) +
       u * (‖x₁‖ / ‖trueSol A b‖) +
-      semiNormal_forward_error_c2 c_r n * u_r * rectCondNumber A ^ 2 *
+      semiNormalForwardErrorC2 c_r n * u_r * rectCondNumber A ^ 2 *
         ((‖A‖ * ‖x₀‖ + ‖b‖) / (‖A‖ * ‖trueSol A b‖))) :
     let ρ_r := ‖trueResidual A b‖ / (‖A‖ * ‖trueSol A b‖)
     ‖trueSol A b - x₁‖ / ‖trueSol A b‖ ≤
-      (semiNormal_forward_error_c1 c m n * c₀) * u ^ 2 * rectCondNumber A ^ 3 * (2 + ρ_r) +
+      (semiNormalForwardErrorC1 c m n * c₀) * u ^ 2 * rectCondNumber A ^ 3 * (2 + ρ_r) +
       u * (‖x₁‖ / ‖trueSol A b‖) +
-      semiNormal_forward_error_c2 c_r n * u_r * rectCondNumber A ^ 2 *
+      semiNormalForwardErrorC2 c_r n * u_r * rectCondNumber A ^ 2 *
         ((1 + c₀ * u * rectCondNumber A) * (2 + ρ_r)) := by
   intro ρ_r
   have hAne : A ≠ 0 := fun h0 ↦ hx (by simp [h0])
@@ -1282,9 +1352,9 @@ theorem csne_one_step_forward_error_bound {m n : ℕ} {A : Matrix (Fin m) (Fin n
   have hx₀_rel : ‖trueSol A b - x₀‖ / ‖trueSol A b‖ ≤ c₀ * u * rectCondNumber A * (2 + ρ_r) :=
     ((div_le_div_of_nonneg_right hx₀ hx_pos.le).trans_eq (by ring)).trans
       (mul_le_mul_of_nonneg_left h1b (mul_nonneg (mul_nonneg hc₀ hu) (rectCondNumber_nonneg A)))
-  have hterm1 : semiNormal_forward_error_c1 c m n * u * rectCondNumber A ^ 2 *
+  have hterm1 : semiNormalForwardErrorC1 c m n * u * rectCondNumber A ^ 2 *
       (‖trueSol A b - x₀‖ / ‖trueSol A b‖) ≤
-      (semiNormal_forward_error_c1 c m n * c₀) * u ^ 2 * rectCondNumber A ^ 3 * (2 + ρ_r) :=
+      (semiNormalForwardErrorC1 c m n * c₀) * u ^ 2 * rectCondNumber A ^ 3 * (2 + ρ_r) :=
     (mul_le_mul_of_nonneg_left hx₀_rel
       (mul_nonneg (mul_nonneg (semiNormal_forward_error_c1_pos hc m n).le hu)
         (sq_nonneg _))).trans_eq (by ring)
@@ -1310,16 +1380,16 @@ theorem csne_working_precision_of_cond {m n : ℕ} {A : Matrix (Fin m) (Fin n) �
     (hc : 0 ≤ c) (hcr : 0 ≤ c_r) (hc₀ : 0 ≤ c₀) (hu : 0 ≤ u) (hu_half : u ≤ 1 / 2)
     (hx₀ : ‖trueSol A b - x₀‖ ≤ c₀ * u * rectCondNumber A * (‖trueSol A b‖ + ‖b‖ / ‖A‖))
     (hstep : ‖trueSol A b - x₁‖ / ‖trueSol A b‖ ≤
-      semiNormal_forward_error_c1 c m n * u * rectCondNumber A ^ 2 *
+      semiNormalForwardErrorC1 c m n * u * rectCondNumber A ^ 2 *
         (‖trueSol A b - x₀‖ / ‖trueSol A b‖) +
       u * (‖x₁‖ / ‖trueSol A b‖) +
-      semiNormal_forward_error_c2 c_r n * u ^ 2 * rectCondNumber A ^ 2 *
+      semiNormalForwardErrorC2 c_r n * u ^ 2 * rectCondNumber A ^ 2 *
         ((‖A‖ * ‖x₀‖ + ‖b‖) / (‖A‖ * ‖trueSol A b‖)))
     (hcsne : u * rectCondNumber A ^ 3 *
       (2 + ‖trueResidual A b‖ / (‖A‖ * ‖trueSol A b‖)) < 1) :
     ‖trueSol A b - x₁‖ / ‖trueSol A b‖ ≤
-      2 * (1 + semiNormal_forward_error_c1 c m n * c₀ +
-        semiNormal_forward_error_c2 c_r n * (1 + c₀)) * u := by
+      2 * (1 + semiNormalForwardErrorC1 c m n * c₀ +
+        semiNormalForwardErrorC2 c_r n * (1 + c₀)) * u := by
   have hAne : A ≠ 0 := fun h0 ↦ hx (by simp [h0])
   have hx_pos : 0 < ‖trueSol A b‖ := norm_pos_iff.mpr hx
   have hκ_ge : 1 ≤ rectCondNumber A := Matrix.one_le_rectCondNumber_of_ne_zero hAne
@@ -1330,8 +1400,8 @@ theorem csne_working_precision_of_cond {m n : ℕ} {A : Matrix (Fin m) (Fin n) �
   have hc1_nn := (semiNormal_forward_error_c1_pos hc m n).le
   have hc2_nn := (semiNormal_forward_error_c2_pos hcr n).le
   have hcsne_le : u * rectCondNumber A ^ 3 * (2 + ρ_r) ≤ 1 := hcsne.le
-  have h1 : (semiNormal_forward_error_c1 c m n * c₀) * u ^ 2 * rectCondNumber A ^ 3 * (2 + ρ_r) ≤
-      (semiNormal_forward_error_c1 c m n * c₀) * u :=
+  have h1 : (semiNormalForwardErrorC1 c m n * c₀) * u ^ 2 * rectCondNumber A ^ 3 * (2 + ρ_r) ≤
+      (semiNormalForwardErrorC1 c m n * c₀) * u :=
     ((mul_le_mul_of_nonneg_left hcsne_le (mul_nonneg (mul_nonneg hc1_nn hc₀) hu)).trans_eq
       (mul_one _)).trans_eq' (by ring)
   have hcuκ : u * rectCondNumber A ≤ 1 :=
@@ -1343,16 +1413,16 @@ theorem csne_working_precision_of_cond {m n : ℕ} {A : Matrix (Fin m) (Fin n) �
       hcsne_le
   have hfactor : (1 + c₀ * u * rectCondNumber A) * (2 + ρ_r) ≤ (1 + c₀) * (2 + ρ_r) :=
     mul_le_mul_of_nonneg_right (by nlinarith) (by linarith)
-  have h2a : semiNormal_forward_error_c2 c_r n * u ^ 2 * rectCondNumber A ^ 2 *
+  have h2a : semiNormalForwardErrorC2 c_r n * u ^ 2 * rectCondNumber A ^ 2 *
       ((1 + c₀ * u * rectCondNumber A) * (2 + ρ_r)) ≤
-      (semiNormal_forward_error_c2 c_r n * (1 + c₀) * u) *
+      (semiNormalForwardErrorC2 c_r n * (1 + c₀) * u) *
         (u * rectCondNumber A ^ 2 * (2 + ρ_r)) :=
     (mul_le_mul_of_nonneg_left hfactor
       (mul_nonneg (mul_nonneg hc2_nn (sq_nonneg u)) (sq_nonneg (rectCondNumber A)))).trans_eq
         (by ring)
-  have h2 : semiNormal_forward_error_c2 c_r n * u ^ 2 * rectCondNumber A ^ 2 *
+  have h2 : semiNormalForwardErrorC2 c_r n * u ^ 2 * rectCondNumber A ^ 2 *
       ((1 + c₀ * u * rectCondNumber A) * (2 + ρ_r)) ≤
-      semiNormal_forward_error_c2 c_r n * (1 + c₀) * u :=
+      semiNormalForwardErrorC2 c_r n * (1 + c₀) * u :=
     h2a.trans ((mul_le_mul_of_nonneg_left hκ2_term
       (mul_nonneg (mul_nonneg hc2_nn (by linarith)) hu)).trans_eq (mul_one _))
   have hbase := csne_one_step_forward_error_bound hx x₀ x₁ hc hcr hc₀ hu (sq_nonneg u) hx₀ hstep
@@ -1360,8 +1430,8 @@ theorem csne_working_precision_of_cond {m n : ℕ} {A : Matrix (Fin m) (Fin n) �
   have hmul_u := mul_le_mul_of_nonneg_left (norm_div_le_one_add_sub_div (y := x₁) hx) hu
   have hsum := hbase.trans (add_le_add (add_le_add h1 hmul_u) h2)
   have hraw : ‖trueSol A b - x₁‖ / ‖trueSol A b‖ ≤
-      2 * ((1 + semiNormal_forward_error_c1 c m n * c₀ +
-        semiNormal_forward_error_c2 c_r n * (1 + c₀)) * u) :=
+      2 * ((1 + semiNormalForwardErrorC1 c m n * c₀ +
+        semiNormalForwardErrorC2 c_r n * (1 + c₀)) * u) :=
     le_two_mul_of_le_add_mul (div_nonneg (norm_nonneg (trueSol A b - x₁)) hx_pos.le) hu_half
       (by linarith)
   exact hraw.trans_eq (by ring)
@@ -1376,16 +1446,16 @@ theorem csne_uniform_precision_floor {m n : ℕ} {A : Matrix (Fin m) (Fin n) ℝ
     (hc₀_uκ : c₀ * u * rectCondNumber A ≤ 1)
     (hx₀ : ‖trueSol A b - x₀‖ ≤ c₀ * u * rectCondNumber A * (‖trueSol A b‖ + ‖b‖ / ‖A‖))
     (hstep : ‖trueSol A b - x₁‖ / ‖trueSol A b‖ ≤
-      semiNormal_forward_error_c1 c m n * u * rectCondNumber A ^ 2 *
+      semiNormalForwardErrorC1 c m n * u * rectCondNumber A ^ 2 *
         (‖trueSol A b - x₀‖ / ‖trueSol A b‖) +
       u * (‖x₁‖ / ‖trueSol A b‖) +
-      semiNormal_forward_error_c2 c_r n * u * rectCondNumber A ^ 2 *
+      semiNormalForwardErrorC2 c_r n * u * rectCondNumber A ^ 2 *
         ((‖A‖ * ‖x₀‖ + ‖b‖) / (‖A‖ * ‖trueSol A b‖))) :
     let floor_term := u * rectCondNumber A ^ 2 *
       (2 + ‖trueResidual A b‖ / (‖A‖ * ‖trueSol A b‖))
     ‖trueSol A b - x₁‖ / ‖trueSol A b‖ ≤
-      2 * (semiNormal_forward_error_c1 c m n * c₀ * u * rectCondNumber A +
-        2 * semiNormal_forward_error_c2 c_r n) * floor_term + 2 * u := by
+      2 * (semiNormalForwardErrorC1 c m n * c₀ * u * rectCondNumber A +
+        2 * semiNormalForwardErrorC2 c_r n) * floor_term + 2 * u := by
   intro floor_term
   have hx_pos : 0 < ‖trueSol A b‖ := norm_pos_iff.mpr hx
   set ρ_r := ‖trueResidual A b‖ / (‖A‖ * ‖trueSol A b‖)
@@ -1393,27 +1463,27 @@ theorem csne_uniform_precision_floor {m n : ℕ} {A : Matrix (Fin m) (Fin n) ℝ
   have hc2_nn := (semiNormal_forward_error_c2_pos hcr n).le
   have hbase := csne_one_step_forward_error_bound hx x₀ x₁ hc hcr hc₀ hu hu hx₀ hstep
   dsimp only at hbase
-  have h1 : (semiNormal_forward_error_c1 c m n * c₀) * u ^ 2 * rectCondNumber A ^ 3 * (2 + ρ_r) =
-      (semiNormal_forward_error_c1 c m n * c₀ * u * rectCondNumber A) * floor_term := by
+  have h1 : (semiNormalForwardErrorC1 c m n * c₀) * u ^ 2 * rectCondNumber A ^ 3 * (2 + ρ_r) =
+      (semiNormalForwardErrorC1 c m n * c₀ * u * rectCondNumber A) * floor_term := by
     dsimp only [floor_term, ρ_r]; ring
   have hfactor : (1 + c₀ * u * rectCondNumber A) * (2 + ρ_r) ≤ 2 * (2 + ρ_r) :=
     mul_le_mul_of_nonneg_right (by linarith) (by linarith)
-  have h2a : semiNormal_forward_error_c2 c_r n * u * rectCondNumber A ^ 2 *
+  have h2a : semiNormalForwardErrorC2 c_r n * u * rectCondNumber A ^ 2 *
       ((1 + c₀ * u * rectCondNumber A) * (2 + ρ_r)) ≤
-      semiNormal_forward_error_c2 c_r n * u * rectCondNumber A ^ 2 * (2 * (2 + ρ_r)) :=
+      semiNormalForwardErrorC2 c_r n * u * rectCondNumber A ^ 2 * (2 * (2 + ρ_r)) :=
     mul_le_mul_of_nonneg_left hfactor
       (mul_nonneg (mul_nonneg hc2_nn hu) (sq_nonneg (rectCondNumber A)))
-  have h2 : semiNormal_forward_error_c2 c_r n * u * rectCondNumber A ^ 2 *
+  have h2 : semiNormalForwardErrorC2 c_r n * u * rectCondNumber A ^ 2 *
       ((1 + c₀ * u * rectCondNumber A) * (2 + ρ_r)) ≤
-      (2 * semiNormal_forward_error_c2 c_r n) * floor_term :=
+      (2 * semiNormalForwardErrorC2 c_r n) * floor_term :=
     h2a.trans_eq (by dsimp only [floor_term, ρ_r]; ring)
   have hmul_u := mul_le_mul_of_nonneg_left (norm_div_le_one_add_sub_div (y := x₁) hx) hu
   dsimp only [ρ_r] at h1
   have hsum := hbase.trans (add_le_add (add_le_add h1.le hmul_u) h2)
   dsimp only [floor_term] at h1 h2 hsum
   have hraw : ‖trueSol A b - x₁‖ / ‖trueSol A b‖ ≤
-      2 * ((semiNormal_forward_error_c1 c m n * c₀ * u * rectCondNumber A +
-        2 * semiNormal_forward_error_c2 c_r n) * floor_term + u) :=
+      2 * ((semiNormalForwardErrorC1 c m n * c₀ * u * rectCondNumber A +
+        2 * semiNormalForwardErrorC2 c_r n) * floor_term + u) :=
     le_two_mul_of_le_add_mul (div_nonneg (norm_nonneg (trueSol A b - x₁)) hx_pos.le) hu_half
       (by linarith)
   exact hraw.trans_eq (by ring)

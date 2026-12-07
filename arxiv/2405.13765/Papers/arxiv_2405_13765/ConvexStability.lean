@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Travis E. Gibson, Sawal Acharya, Anjali Parashar, Joseph E. Gaudio, and Anuradha M. Annaswamy,
 "On the stability of gradient descent with second order dynamics for time-varying cost
-functions", arXiv:2405.13765 (v1), https://arxiv.org/abs/2405.13765. Original paper copyright
+functions", arXiv:2405.13765 (v3), https://arxiv.org/abs/2405.13765. Original paper copyright
 (c) 2024-2025 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -20,7 +20,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 Formalization of the Lyapunov stability and suboptimality convergence theorems for discrete-time
 High-Order Tuner (HT) dynamics on smooth time-varying convex objective functions from Gibson,
 Acharya, Parashar, Gaudio, and Annaswamy (*On the stability of gradient descent with second order
-dynamics for time-varying cost functions*, `arXiv:2405.13765v1`, Sections 2.1–2.2).
+dynamics for time-varying cost functions*, `arXiv:2405.13765v3`, Sections 2.1–2.2).
 
 ## Main declarations
 
@@ -56,18 +56,16 @@ dynamics for time-varying cost functions*, `arXiv:2405.13765v1`, Sections 2.1–
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2405.13765v1`):
+From `main.tex` (`arXiv:2405.13765v3`):
 
-- Section 2.1, `\label{prop:1}`, `\eqref{eq:thm1:conditions}`–`\eqref{eq:thm1:5}`,
-  `\eqref{eq:lyap_diff_bound_1}`:
+- Section 2.1, Proposition 1, Eqs. (3a)–(3c), (4), (12), (14):
   `Papers.arxiv_2405_13765.prop1_lyap_step_le_at`,
   `Papers.arxiv_2405_13765.prop1_lyap_succ_le_at`,
   `Papers.arxiv_2405_13765.prop1_lyap_antitone`,
   `Papers.arxiv_2405_13765.prop1_signals_bounded`,
   `Papers.arxiv_2405_13765.prop1_tendsto`,
   `Papers.arxiv_2405_13765.prop1`.
-- Section 2.2, `\label{thm:2}` (compiled Theorem 1),
-  `\eqref{eq:thm2:conditions}`–`\eqref{eq:thm2:lyap}`:
+- Section 2.2, Theorem 1, Eqs. (15)–(17):
   `Papers.arxiv_2405_13765.thm2QuadCondCleared`,
   `Papers.arxiv_2405_13765.thm2C5_neg_imp_gamma_pos`,
   `Papers.arxiv_2405_13765.thm2_lyap_step_le_at`,
@@ -77,7 +75,7 @@ From `main.tex` (`arXiv:2405.13765v1`):
   `Papers.arxiv_2405_13765.thm2_convergent_cleared`,
   `Papers.arxiv_2405_13765.thm2_convergent`,
   `Papers.arxiv_2405_13765.thm2`.
-- Section 2.2, `\label{cor:1}` (compiled Corollary 1.1), `\eqref{eq:cor1:hyper}`:
+- Section 2.2, Corollary 1.1, Eqs. (23a)–(23c):
   `Papers.arxiv_2405_13765.cor1_quadCondCleared_bounded`,
   `Papers.arxiv_2405_13765.cor1_bounded`,
   `Papers.arxiv_2405_13765.cor1_quadCondCleared_convergent`,
@@ -85,7 +83,7 @@ From `main.tex` (`arXiv:2405.13765v1`):
   `Papers.arxiv_2405_13765.cor1_convergent`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -227,7 +225,7 @@ section Proposition1
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
-/-- Single-step Lyapunov decrease bound for Proposition 1 (`\label{prop:1}`): when
+/-- Single-step Lyapunov decrease bound for Proposition 1: when
 `γ_t = μ_t / 2`, `μ_t ∈ [0, 1]`, `β_t ∈ [0, 1]`, and `L_t ≤ normP_t` (`0 < normP_t`),
 `V_{t+1} - V_t ≤ (μ_t / normP_t) * (f_t(x*) - f_t(x_t))`. -/
 theorem prop1_lyap_step_le_at {f : ℕ → E → ℝ} {g : ℕ → E → E}
@@ -293,7 +291,7 @@ theorem prop1_lyap_succ_le_at {f : ℕ → E → ℝ} {g : ℕ → E → E}
   linarith
 
 /-- Non-increasing monotonicity and uniform boundedness of `lyapV xStar y z` under the hypotheses
-of Proposition 1 (`\label{prop:1}`). -/
+of Proposition 1. -/
 theorem prop1_lyap_antitone {f : ℕ → E → ℝ} {g : ℕ → E → E}
     {L γ μ β normP : ℕ → ℝ} {x y z : ℕ → E} {xStar : E} {ε : ℝ}
     (hf : IsSmoothConvexBounded f g L) (hmin : HasCommonMinimizer f xStar)
@@ -310,7 +308,7 @@ theorem prop1_lyap_antitone {f : ℕ → E → ℝ} {g : ℕ → E → E}
   exact ⟨hanti, bddAbove_range_of_le (lyapV xStar y z 0) fun t ↦ hanti (Nat.zero_le t)⟩
 
 /-- Uniform boundedness of all High-Order Tuner states, gradients, and suboptimality gaps under
-the hypotheses of Proposition 1 (`\label{prop:1}`). -/
+the hypotheses of Proposition 1. -/
 theorem prop1_signals_bounded {f : ℕ → E → ℝ} {g : ℕ → E → E}
     {L γ μ β normP : ℕ → ℝ} {x y z : ℕ → E} {xStar : E} {ε : ℝ}
     (hf : IsSmoothConvexBounded f g L) (hmin : HasCommonMinimizer f xStar)
@@ -353,8 +351,7 @@ theorem prop1_signals_bounded {f : ℕ → E → ℝ} {g : ℕ → E → E}
     signals_bounded_of_norm_bounds hf hmin hz hyz hxz
   exact ⟨h1, h2, h3, h4, h6, h7, h8, h9, h10⟩
 
-/-- Asymptotic convergence `f_t(x_t) - f_t(x*) → 0` under the hypotheses of Proposition 1
-(`\label{prop:1}`). -/
+/-- Asymptotic convergence `f_t(x_t) - f_t(x*) → 0` under the hypotheses of Proposition 1. -/
 theorem prop1_tendsto {f : ℕ → E → ℝ} {g : ℕ → E → E}
     {L γ μ β normP : ℕ → ℝ} {x y z : ℕ → E} {xStar : E} {ε : ℝ}
     (hf : IsSmoothConvexBounded f g L) (hmin : HasCommonMinimizer f xStar)
@@ -383,7 +380,7 @@ theorem prop1_tendsto {f : ℕ → E → ℝ} {g : ℕ → E → E}
     mul_le_mul_of_nonpos_right hratio hsub
   exact hstep.trans hmul
 
-/-- **Proposition 1 (`\label{prop:1}`):** for time-varying `L_t`-smooth convex objectives
+/-- **Proposition 1:** for time-varying `L_t`-smooth convex objectives
 `f_t` (`L ∈ ℓ_∞`) sharing a global minimizer `x*`, smoothness upper bounds `L_t ≤ normP_t`
 (`0 < normP_t`, `normP ∈ ℓ_∞`), and High-Order Tuner hyperparameters `β_t ∈ [0, 1]`,
 `μ_t ∈ [ε, 1]` (`ε > 0`), `γ_t = μ_t / 2`, the Lyapunov candidate
@@ -416,11 +413,11 @@ theorem prop1 {f : ℕ → E → ℝ} {g : ℕ → E → E}
 
 end Proposition1
 
-/-! ### Repaired Theorem 2: General weighted Lyapunov stability and convergence -/
+/-! ### Repaired Theorem 1: General weighted Lyapunov stability and convergence -/
 
 section Theorem2
 
-/-- Cleared-denominator quadratic stability condition for Theorem 2 (`\label{thm:2}`):
+/-- Cleared-denominator quadratic stability condition for Theorem 1:
 `c_5 < 0` and `c_6 ^ 2 (1 - β_t) ^ 2 ≤ 4 c_5 d_7`, avoiding division by `(1 - β_t) ^ 2`
 and `4 c_5`. -/
 def thm2QuadCondCleared (γ μ β ξ lam : ℕ → ℝ) (t : ℕ) : Prop :=
@@ -431,10 +428,10 @@ def thm2QuadCondCleared (γ μ β ξ lam : ℕ → ℝ) (t : ℕ) : Prop :=
 theorem thm2QuadCondCleared_def (γ μ β ξ lam : ℕ → ℝ) (t : ℕ) :
     thm2QuadCondCleared γ μ β ξ lam t =
       (thm2C5 γ μ ξ lam t < 0 ∧
-        thm2C6 γ μ ξ t ^ 2 * (1 - β t) ^ 2 ≤ 4 * thm2C5 γ μ ξ lam t * thm2D7 ξ β t) := rfl
+        thm2C6 γ μ ξ t ^ 2 * (1 - β t) ^ 2 ≤ 4 * thm2C5 γ μ ξ lam t * thm2D7 ξ β t) := by rfl
 
 /-- Characterization of `Papers.arxiv_2405_13765.thm2QuadCondCleared`. -/
-@[simp, grind =]
+@[grind =]
 theorem thm2QuadCondCleared_iff {γ μ β ξ lam : ℕ → ℝ} {t : ℕ} :
     thm2QuadCondCleared γ μ β ξ lam t ↔
       thm2C5 γ μ ξ lam t < 0 ∧
@@ -477,7 +474,7 @@ section Theorem2Spaces
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
-/-- Single-step weighted Lyapunov decrease bound for Theorem 2 (`\label{thm:2}`): under
+/-- Single-step weighted Lyapunov decrease bound for Theorem 1: under
 `thm2QuadCondCleared` with `0 ≤ λ_t` and `0 ≤ ξ_{t+1}`,
 `W_{t+1} - W_t ≤ 2 (1 - λ_t) (γ_t / normP_t) (f_t(x*) - f_t(x_t))`. -/
 theorem thm2_lyap_step_le_at {f : ℕ → E → ℝ} {g : ℕ → E → E}
@@ -616,7 +613,7 @@ theorem thm2_bounded_cleared {f : ℕ → E → ℝ} {g : ℕ → E → E}
     (fun t ↦ ⟨(hlam t).1, (hlam t).2.trans (sub_le_self 1 hε.le)⟩) hξ hquad
 
 /-- Monotonicity and uniform boundedness of `lyapW` and all trajectory, gradient, and
-suboptimality signals under `thm2QuadCond` (Theorem 2, `\label{thm:2}`). -/
+suboptimality signals under `thm2QuadCond` (Theorem 1). -/
 theorem thm2_bounded {f : ℕ → E → ℝ} {g : ℕ → E → E}
     {L γ μ β normP ξ lam : ℕ → ℝ} {x y z : ℕ → E} {xStar : E} {ε : ℝ}
     (hf : IsSmoothConvexBounded f g L) (hmin : HasCommonMinimizer f xStar)
@@ -692,7 +689,7 @@ theorem thm2_convergent {f : ℕ → E → ℝ} {g : ℕ → E → E}
   thm2_convergent_cleared hf hmin hN hNpos hht hε hlam hξ hγMin hγ
     fun t ↦ (hquad t).to_cleared (hε.trans_le (hξ (t + 1)))
 
-/-- **Repaired Theorem 2 (`\label{thm:2}`):** under Assumptions 1–3, `0 < normP_t`,
+/-- **Repaired Theorem 1:** under Assumptions 1–3, `0 < normP_t`,
 `IsHighOrderTuner`, `λ_t ∈ [0, 1 - ε]`, `ξ_t ≥ ε > 0`, uniform positive step lower bound
 `0 < γMin ≤ γ_t`, and the quadratic stability condition `thm2QuadCond`, the weighted Lyapunov
 candidate `W_t = ‖z_t - x*‖ ^ 2 + ξ_t ‖y_t - z_t‖ ^ 2` is non-increasing and uniformly bounded,
@@ -728,7 +725,7 @@ end Theorem2Spaces
 
 end Theorem2
 
-/-! ### Corollary 2.1: Explicit time-varying hyperparameter family -/
+/-! ### Corollary 1.1: Explicit time-varying hyperparameter family -/
 
 section Corollary1
 
@@ -739,7 +736,7 @@ private lemma cor1_discriminant_identity (g lam : ℝ) (hg : g ≠ 0) :
   field_simp
   ring
 
-/-- Verification of `thm2QuadCondCleared` for the Corollary 2.1 (`\label{cor:1}`) boundedness
+/-- Verification of `thm2QuadCondCleared` for the Corollary 1.1 boundedness
 parameter family `γ_t ∈ [1, 3/2]`, `μ_t = 1`, `β_t = 1 / γ_t` with `ξ_t = 1` and `λ_t = 1`. -/
 theorem cor1_quadCondCleared_bounded {γ μ β : ℕ → ℝ} {t : ℕ}
     (hγ : γ t ∈ Set.Icc (1 : ℝ) (3 / 2)) (hμ : μ t = 1) (hβ : β t = 1 / γ t) :
@@ -763,7 +760,7 @@ theorem cor1_quadCondCleared_bounded {γ μ β : ℕ → ℝ} {t : ℕ}
     div_nonneg hnum (by linarith)
   linarith
 
-/-- Boundedness part of **Corollary 2.1 (`\label{cor:1}`):** for `γ_t ∈ [1, 3/2]`, `μ_t = 1`,
+/-- Boundedness part of **Corollary 1.1:** for `γ_t ∈ [1, 3/2]`, `μ_t = 1`,
 and `β_t = 1 / γ_t`, the Lyapunov function `V_t` and all states, gradients, and suboptimality gaps
 remain uniformly bounded. -/
 theorem cor1_bounded {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
@@ -793,7 +790,7 @@ theorem cor1_bounded {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E
   exact ⟨hV, hz, hzN, hyz, hyN, hxS, hxN, hgN, hfS, hfAbs⟩
 
 /-- Verification of `thm2QuadCondCleared` and parameter bounds on the full closed interval
-`γ_t ∈ [1, γBar]` (`γBar < 3/2`) for Corollary 2.1 (`\label{cor:1}`). -/
+`γ_t ∈ [1, γBar]` (`γBar < 3/2`) for Corollary 1.1. -/
 theorem cor1_quadCondCleared_convergent {γ μ β : ℕ → ℝ} {γBar : ℝ} (hγBar : γBar < 3 / 2)
     {t : ℕ} (hγ : γ t ∈ Set.Icc (1 : ℝ) γBar) (hμ : μ t = 1) (hβ : β t = 1 / γ t) :
     let ξ : ℕ → ℝ := fun _ ↦ 1
@@ -852,7 +849,7 @@ theorem cor1_quadCondCleared_convergent {γ μ β : ℕ → ℝ} {γBar : ℝ} (
   linarith
 
 /-- Verification of `thm2QuadCond` and parameter bounds on `γ_t ∈ (1, γBar]` (`γBar < 3/2`)
-for Corollary 2.1 (`\label{cor:1}`). -/
+for Corollary 1.1. -/
 theorem cor1_quadCond_convergent {γ μ β : ℕ → ℝ} {γBar : ℝ} (hγBar : γBar < 3 / 2)
     {t : ℕ} (hγ : γ t ∈ Set.Ioc (1 : ℝ) γBar) (hμ : μ t = 1) (hβ : β t = 1 / γ t) :
     let ξ : ℕ → ℝ := fun _ ↦ 1
@@ -867,7 +864,7 @@ theorem cor1_quadCond_convergent {γ μ β : ℕ → ℝ} {γBar : ℝ} (hγBar 
     exact inv_ne_one.2 hγ.1.ne'
   exact ⟨hε, hlam, hξ, hγ1, hcleared.to_thm2QuadCond hβne⟩
 
-/-- Full **Corollary 2.1 (`\label{cor:1}`):** when `γBar < 3/2`, `γ_t ∈ [1, γBar]`, `μ_t = 1`,
+/-- Full **Corollary 1.1:** when `γBar < 3/2`, `γ_t ∈ [1, γBar]`, `μ_t = 1`,
 and `β_t = 1 / γ_t`, all boundedness conclusions of `cor1_bounded` hold together with
 asymptotic convergence `f_t(x_t) - f_t(x*) → 0`. -/
 theorem cor1_convergent {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]

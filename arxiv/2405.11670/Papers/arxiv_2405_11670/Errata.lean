@@ -1,6 +1,6 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Themba Dube, Amartya Goswami, "On z-elements of multiplicative lattices", arXiv:2405.11670,
+Themba Dube, Amartya Goswami, "On z-elements of multiplicative lattices", arXiv:2405.11670v1,
 https://arxiv.org/abs/2405.11670. Original paper copyright (c) 2024 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -8,12 +8,12 @@ proofs translated and formalized in Lean 4; no endorsement by the original autho
 See README.md. -/
 
 public import PaperLib.Order.MultiplicativeLattice.Noether
-public import Mathlib.Data.Fintype.Order
 public import Papers.arxiv_2405_11670.ZStarElements
 
 import Mathlib.Algebra.Order.Archimedean.Basic
 import Mathlib.Algebra.Ring.Subring.Basic
 import Mathlib.Data.Fintype.Card
+import Mathlib.Data.Fintype.Order
 import Mathlib.Data.Int.GCD
 import Mathlib.Data.Nat.Prime.Int
 import Mathlib.Data.Rat.Floor
@@ -64,14 +64,14 @@ This module establishes:
 
 ## Source correspondence
 
-Counterexamples and witnesses for `main.tex` (`arXiv:2405.11670`):
+Counterexamples and witnesses for `main.tex` (`arXiv:2405.11670v1`):
 - Lemma 3.2(6): `ConvRatSeq.erratum_lemma3_2_6_counterexample`.
 - Propositions 3.11 & 3.12: `erratum_prop3_11_and_3_12_counterexample`.
 - Proposition 4.6: `ConvRatSeq.erratum_prop4_2_counterexample`.
 - Theorem 4.9: `erratum_thm4_5_literal_counterexample`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2405_11670
 

@@ -46,13 +46,13 @@ François Glineur, *"Global minimization of a minimum of a finite collection of 
 
 ## Formalization Notes
 
-- **Unconstrained $m = 0$ iteration bound (`\label{theorem_ulo}`, line 659)**: because Section 1.1
-  casts unconstrained problems as $m = 0$ instances of `(MS)`, $m = 0$ is in scope; $K \le
-  \min\{n, m + 1\}$ holds for all $m \ge 1$, whereas $m = 0, n \ge 2$ has sharp bound $\min\{n, 2\}$
-  (`exists_ulo_m_zero_iters_eq_two`).
+- **Unconstrained $m = 0$ iteration bound (Theorem 3.2, `interacttfssample.tex:654–660`)**: because
+  Section 1.1 casts unconstrained problems as $m = 0$ instances of `(MS)`, $m = 0$ is in scope;
+  $K \le \min\{n, m + 1\}$ holds for all $m \ge 1$, whereas $m = 0, n \ge 2$ has sharp bound
+  $\min\{n, 2\}$ (`exists_ulo_m_zero_iters_eq_two`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped Topology NNReal ENNReal
@@ -147,8 +147,21 @@ inductive ULOLoopRun (O : SubproblemOracle P) (ρ ε εTilde : ℝ) :
       ULOLoopRun O ρ ε εTilde k calls iHat H S fHat fCheck x res
 
 /-- Universal sample-path execution predicate for `ULO(iHat₀, εTilde, ε)`. -/
+@[expose]
 def IsULORun (O : SubproblemOracle P) (ρ ε εTilde : ℝ) (iHat₀ : Fin n) (res : ULOOut d n m) :
     Prop := ULOLoopRun O ρ ε εTilde 0 0 iHat₀ ∅ ∅ ⊤ ⊥ 0 res
+
+/-- Definitional unfolding of `IsULORun`. -/
+theorem isULORun_def (O : SubproblemOracle P) (ρ ε εTilde : ℝ) (iHat₀ : Fin n)
+    (res : ULOOut d n m) :
+    IsULORun O ρ ε εTilde iHat₀ res =
+      ULOLoopRun O ρ ε εTilde 0 0 iHat₀ ∅ ∅ ⊤ ⊥ 0 res := by rfl
+
+/-- Characterization of `IsULORun` in terms of `ULOLoopRun`. -/
+theorem isULORun_iff (O : SubproblemOracle P) (ρ ε εTilde : ℝ) (iHat₀ : Fin n)
+    (res : ULOOut d n m) :
+    IsULORun O ρ ε εTilde iHat₀ res ↔
+      ULOLoopRun O ρ ε εTilde 0 0 iHat₀ ∅ ∅ ⊤ ⊥ 0 res := by rfl
 
 private lemma uloLoopRun_le_iters {O : SubproblemOracle P} {ρ ε εTilde : ℝ}
     {k calls : ℕ} {iHat : Fin n} {H : Finset (Fin n)} {S : Finset (Fin m)}
@@ -160,6 +173,7 @@ private lemma uloLoopRun_le_iters {O : SubproblemOracle P} {ρ ε εTilde : ℝ}
   | step _ _ _ _ _ ih => omega
 
 /-- Monadic uniform-random `PMF` for the outer `ULO` loop. -/
+@[expose]
 noncomputable def uloLoopPMF (O : SubproblemOracle P) (ρ ε εTilde : ℝ) :
     ℕ → ℕ → ℕ → Fin n → Finset (Fin n) → Finset (Fin m) → EReal → EReal →
       EuclideanSpace ℝ (Fin d) → PMF (ULOOut d n m)
@@ -180,9 +194,41 @@ noncomputable def uloLoopPMF (O : SubproblemOracle P) (ρ ε εTilde : ℝ) :
              (PMF.pure ⟨outA.xNext, outA.fHatNext, outB.fCheckNext, outA.HPlus, outB.SPlus,
                k + 1, calls'⟩))
 
+/-- Zero-fuel unfolding of `uloLoopPMF`. -/
+theorem uloLoopPMF_zero (O : SubproblemOracle P) (ρ ε εTilde : ℝ) (k calls : ℕ) (iHat : Fin n)
+    (H : Finset (Fin n)) (S : Finset (Fin m)) (fHat fCheck : EReal)
+    (x : EuclideanSpace ℝ (Fin d)) :
+    uloLoopPMF O ρ ε εTilde 0 k calls iHat H S fHat fCheck x =
+      PMF.pure ⟨x, fHat, fCheck, H, S, k, calls⟩ := by rfl
+
+/-- Step unfolding of `uloLoopPMF`. -/
+theorem uloLoopPMF_succ (O : SubproblemOracle P) (ρ ε εTilde : ℝ) (fuel k calls : ℕ)
+    (iHat : Fin n) (H : Finset (Fin n)) (S : Finset (Fin m)) (fHat fCheck : EReal)
+    (x : EuclideanSpace ℝ (Fin d)) :
+    uloLoopPMF O ρ ε εTilde (fuel + 1) k calls iHat H S fHat fCheck x =
+      (phaseAPMF O ρ iHat H fHat x).bind fun outA ↦
+        (phaseBPMF O outA.iStar S fCheck outA.HPlus).bind fun outB ↦
+          let calls' := calls + outA.oracleCalls + outB.oracleCalls
+          let decEq := Classical.propDecidable (outB.fCheckNext = outA.fHatNext)
+          @ite _ (outB.fCheckNext = outA.fHatNext) decEq
+            (PMF.pure ⟨outA.xNext, outA.fHatNext, outB.fCheckNext, outA.HPlus, outB.SPlus,
+              k + 1, calls'⟩)
+            (let decCont := Classical.propDecidable
+               (uloContinue ε εTilde outA.fHatNext outB.fCheckNext)
+             @ite _ (uloContinue ε εTilde outA.fHatNext outB.fCheckNext) decCont
+               (uloLoopPMF O ρ ε εTilde fuel (k + 1) calls' outB.iHatNext outA.HPlus outB.SPlus
+                 outA.fHatNext outB.fCheckNext outA.xNext)
+               (PMF.pure ⟨outA.xNext, outA.fHatNext, outB.fCheckNext, outA.HPlus, outB.SPlus,
+                 k + 1, calls'⟩)) := by rfl
+
 /-- Monadic uniform-random `PMF` for `ULO(iHat₀, εTilde, ε)` with fuel `n`. -/
+@[expose]
 noncomputable def uloPMF (O : SubproblemOracle P) (ρ ε εTilde : ℝ) (iHat₀ : Fin n) :
     PMF (ULOOut d n m) := uloLoopPMF O ρ ε εTilde n 0 0 iHat₀ ∅ ∅ ⊤ ⊥ 0
+
+/-- Definitional unfolding of `uloPMF`. -/
+theorem uloPMF_def (O : SubproblemOracle P) (ρ ε εTilde : ℝ) (iHat₀ : Fin n) :
+    uloPMF O ρ ε εTilde iHat₀ = uloLoopPMF O ρ ε εTilde n 0 0 iHat₀ ∅ ∅ ⊤ ⊥ 0 := by rfl
 
 private lemma support_uloLoopPMF_subset (O : SubproblemOracle P)
     (hcont : ∀ i, ContinuousOn (P.piece i) P.baseSet) {ρ : ℝ} (hρ : 0 ≤ ρ) (ε εTilde : ℝ) :
@@ -386,8 +432,8 @@ theorem IsULORun.optimality_and_iter_bound_of_convexPieces {O : SubproblemOracle
     res.x ∈ P.fullFeasible ∧ P.IsLocalMin res.x ∧
       P.minPiece res.x - O.optReal ≤ max ε (max 1 |P.minPiece res.x| * εTilde) ∧
       1 ≤ res.iters ∧ (0 < m → res.iters ≤ min n (m + 1)) ∧ (m = 0 → res.iters ≤ min n 2) ∧
-      res.oracleCalls ≤ n + res.iters * n := by
-  obtain ⟨hx, hloc, hgap, _, _, _, hlo, _, hpos, hzero, _, hcalls⟩ :=
+      res.oracleCalls ≤ res.iters * n := by
+  obtain ⟨hx, hloc, hgap, _, _, _, hlo, _, hpos, hzero, hcalls, _⟩ :=
     hrun.optimality_and_iter_bound hP.continuousOn_baseSet hρ hε hεTilde
   exact ⟨hx, hloc, hgap, hlo, hpos, hzero, hcalls⟩
 
@@ -403,10 +449,10 @@ theorem uloPMF_support_optimality_and_iter_bound (O : SubproblemOracle P)
             P.minPiece res.x = O.optReal ∧ IsMinOn P.minPiece P.fullFeasible res.x) ∧
           1 ≤ res.iters ∧ res.iters ≤ min n (max 2 (m + 1)) ∧
           (0 < m → res.iters ≤ min n (m + 1)) ∧ (m = 0 → res.iters ≤ min n 2) ∧
-          res.oracleCalls ≤ n + res.iters * n := by
+          res.oracleCalls ≤ res.iters * n := by
   refine ⟨PMF.support_nonempty _, fun res hres ↦ ?_⟩
   have hrun := support_uloPMF_subset O hcont hρ ε εTilde iHat₀ hres
-  obtain ⟨hx, hloc, hgap, _, _, hexact, hlo, hhi, hpos, hzero, _, hcalls⟩ :=
+  obtain ⟨hx, hloc, hgap, _, _, hexact, hlo, hhi, hpos, hzero, hcalls, _⟩ :=
     hrun.optimality_and_iter_bound hcont hρ hε hεTilde
   exact ⟨hx, hloc, hgap, hexact, hlo, hhi, hpos, hzero, hcalls⟩
 
@@ -418,7 +464,7 @@ theorem uloPMF_toOuterMeasure_eq_one (O : SubproblemOracle P)
       {res | res.x ∈ P.fullFeasible ∧ P.IsLocalMin res.x ∧
         P.minPiece res.x - O.optReal ≤ max ε (max 1 |P.minPiece res.x| * εTilde) ∧
         1 ≤ res.iters ∧ res.iters ≤ min n (max 2 (m + 1)) ∧
-        (0 < m → res.iters ≤ min n (m + 1)) ∧ res.oracleCalls ≤ n + res.iters * n} = 1 := by
+        (0 < m → res.iters ≤ min n (m + 1)) ∧ res.oracleCalls ≤ res.iters * n} = 1 := by
   rw [PMF.toOuterMeasure_apply_eq_one_iff]; intro res hres
   obtain ⟨hx, hloc, hgap, _, hlo, hhi, hpos, _, hcalls⟩ :=
     (uloPMF_support_optimality_and_iter_bound O hcont hρ hε hεTilde iHat₀).2 res hres
@@ -460,7 +506,7 @@ theorem exists_ulo_localMin_and_optGap_of_isCompact (P : MSProblem d n m)
       P.minPiece res.x - P.optVal.toReal ≤ max ε (max 1 |P.minPiece res.x| * εTilde) ∧
       (ε = 0 ∧ εTilde = 0 → IsMinOn P.minPiece P.fullFeasible res.x) ∧
       1 ≤ res.iters ∧ res.iters ≤ min n (max 2 (m + 1)) ∧
-      (0 < m → res.iters ≤ min n (m + 1)) ∧ res.oracleCalls ≤ n + res.iters * n := by
+      (0 < m → res.iters ≤ min n (m + 1)) ∧ res.oracleCalls ≤ res.iters * n := by
   obtain ⟨Ofull⟩ := P.nonempty_fullSubproblemOracle_of_isCompact hK hfeas hf hc
   let O := Ofull.toSubproblemOracle
   obtain ⟨⟨res, hres_mem⟩, hprop⟩ :=
@@ -482,10 +528,24 @@ private lemma vec1_mem_closedBall_two (c : ℝ) (hc : -2 ≤ c ∧ c ≤ 2) :
   rw [hnorm, abs_le]; exact hc
 
 /-- Unconstrained two-piece `MSProblem 1 2 0` on $\mathcal{X} = [-2, 2]$ witnessing $K = 2$. -/
+@[expose]
 noncomputable def unconstrainedTwoPieceProblem : MSProblem 1 2 0 where
   baseSet := Metric.closedBall 0 2
   piece i x := if i = 0 then (x 0 - 1) ^ 2 + 1 else (x 0 + 1) ^ 2
   constraint := Fin.elim0
+
+/-- Base set of `unconstrainedTwoPieceProblem`. -/
+theorem unconstrainedTwoPieceProblem_baseSet :
+    unconstrainedTwoPieceProblem.baseSet = Metric.closedBall 0 2 := by rfl
+
+/-- Piece evaluation of `unconstrainedTwoPieceProblem`. -/
+theorem unconstrainedTwoPieceProblem_piece (i : Fin 2) (x : EuclideanSpace ℝ (Fin 1)) :
+    unconstrainedTwoPieceProblem.piece i x =
+      if i = 0 then (x 0 - 1) ^ 2 + 1 else (x 0 + 1) ^ 2 := by rfl
+
+/-- Constraint evaluation of `unconstrainedTwoPieceProblem`. -/
+theorem unconstrainedTwoPieceProblem_constraint (j : Fin 0) (x : EuclideanSpace ℝ (Fin 1)) :
+    unconstrainedTwoPieceProblem.constraint j x = Fin.elim0 j := Fin.elim0 j
 
 /-- Explicit deterministic `FullSubproblemOracle` for `unconstrainedTwoPieceProblem`. -/
 noncomputable def unconstrainedTwoPieceFullOracle :

@@ -45,12 +45,16 @@ inequality constraints on a real topological vector space `X`:
   evenly convex.
 * `fenchelLagrangeConjSet`, `mem_fenchelLagrangeConjSet_zero_zero_pos_iff`,
   `hasCConjFenchelLagrangeWeakDuality_iff_subset`,
+  `ePrimeConvexSetHull_fenchelLagrangeConjSet_inter_eq_of_zeroDualityGap`,
   `hasCConjFenchelLagrangeZeroDualityGap_iff_ePrimeConvexSetHull_inter_eq`,
   `hasCConjFenchelLagrangeStrongDuality_iff_inter_eq`: dual-epigraph set `K''` and
   characterizations of weak duality, zero duality gap, and strong duality for `(P)–(D̄_{FL})`.
+* `exists_ePrimeConvexSetHull_inter_eq_not_zeroDualityGap`: concrete counterexample showing
+  that the literal converse of Theorem 6.2 (ii) fails even for proper evenly convex functions
+  with `g = 0`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -68,12 +72,10 @@ private lemma le_coe_sub_comm {r : ℝ} {a b : EReal} :
     a ≤ (r : EReal) - b ↔ b ≤ (r : EReal) - a := by
   induction a <;> induction b <;> simp [← EReal.coe_sub, le_sub_iff_add_le, add_comm]
 
-private lemma neg_le_coe_iff {a : EReal} {r : ℝ} :
-    -a ≤ (r : EReal) ↔ ((-r : ℝ) : EReal) ≤ a := by
+private lemma neg_le_coe_iff {a : EReal} {r : ℝ} : -a ≤ (r : EReal) ↔ ((-r : ℝ) : EReal) ≤ a := by
   induction a <;> simp [← EReal.coe_neg, neg_le]
 
-private lemma coe_le_neg_iff {a : EReal} {r : ℝ} :
-    (r : EReal) ≤ -a ↔ a ≤ ((-r : ℝ) : EReal) := by
+private lemma coe_le_neg_iff {a : EReal} {r : ℝ} : (r : EReal) ≤ -a ↔ a ≤ ((-r : ℝ) : EReal) := by
   induction a <;> simp [← EReal.coe_neg, le_neg]
 
 private lemma coe_sub_iSup {ι : Sort*} (r : ℝ) (f : ι → EReal) :
@@ -89,12 +91,10 @@ private lemma coe_add_iSup {ι : Sort*} (r : ℝ) (f : ι → EReal) :
   rw [h1, ← EReal.iSup_sub_coe]
   exact iSup_congr fun i ↦ (h1 (f i)).symm
 
-private lemma sub_coe_le_iff {z a : EReal} {r : ℝ} :
-    z - (r : EReal) ≤ a ↔ z ≤ a + (r : EReal) := by
+private lemma sub_coe_le_iff {z a : EReal} {r : ℝ} : z - (r : EReal) ≤ a ↔ z ≤ a + (r : EReal) := by
   induction z <;> induction a <;> simp [← EReal.coe_sub, ← EReal.coe_add]
 
-private lemma le_sub_coe_iff {a z : EReal} {r : ℝ} :
-    a ≤ z - (r : EReal) ↔ a + (r : EReal) ≤ z := by
+private lemma le_sub_coe_iff {a z : EReal} {r : ℝ} : a ≤ z - (r : EReal) ↔ a + (r : EReal) ≤ z := by
   induction z <;> induction a <;> simp [← EReal.coe_sub, ← EReal.coe_add, le_sub_iff_add_le]
 
 private lemma iInf_sub_coe {ι : Sort*} (f : ι → EReal) (r : ℝ) :
@@ -104,20 +104,16 @@ private lemma iInf_sub_coe {ι : Sort*} (f : ι → EReal) (r : ℝ) :
   rw [le_sub_coe_iff]
   exact le_iInf fun i ↦ le_sub_coe_iff.1 (iInf_le (fun j ↦ f j - (r : EReal)) i)
 
-private lemma neg_sub_coe (a : EReal) (r : ℝ) :
-    -(a - (r : EReal)) = (r : EReal) - a := by
+private lemma neg_sub_coe (a : EReal) (r : ℝ) : -(a - (r : EReal)) = (r : EReal) - a := by
   induction a <;> simp [← EReal.coe_sub, ← EReal.coe_neg]
 
-private lemma neg_iSup {ι : Sort*} (f : ι → EReal) :
-    -(⨆ i, f i) = ⨅ i, (-f i) := by
+private lemma neg_iSup {ι : Sort*} (f : ι → EReal) : -(⨆ i, f i) = ⨅ i, (-f i) := by
   simpa only [EReal.coe_zero, zero_sub] using coe_sub_iSup 0 f
 
-private lemma neg_iInf {ι : Sort*} (f : ι → EReal) :
-    -(⨅ i, f i) = ⨆ i, (-f i) := by
+private lemma neg_iInf {ι : Sort*} (f : ι → EReal) : -(⨅ i, f i) = ⨆ i, (-f i) := by
   simpa only [neg_neg] using (congrArg Neg.neg (neg_iSup fun i ↦ -f i)).symm
 
-private lemma eq_coe_of_ne_top_ne_bot {z : EReal} (htop : z ≠ ⊤) (hbot : z ≠ ⊥) :
-    ∃ r : ℝ, z = r :=
+private lemma eq_coe_of_ne_top_ne_bot {z : EReal} (htop : z ≠ ⊤) (hbot : z ≠ ⊥) : ∃ r : ℝ, z = r :=
   ⟨z.toReal, (EReal.coe_toReal htop hbot).symm⟩
 
 private lemma eq_top_of_forall_coe_le {a : EReal} (h : ∀ r : ℝ, (r : EReal) ≤ a) : a = ⊤ := by
@@ -136,6 +132,7 @@ variable {X T : Type*} [TopologicalSpace X] [AddCommGroup X] [Module ℝ X]
 
 /-- Inner objective `-cConj (primalObj f g) (-w.1, -w.2.1, w.2.2) - cConj (lagrangeTerm h lam) w`
 of the standard `c`-conjugate Fenchel–Lagrange dual `(D_{FL})`. -/
+@[expose]
 def fenchelLagrangeInner (f g : X → EReal) (h : T → X → EReal) (lam : T →₀ NNReal)
     (w : StrongDual ℝ X × StrongDual ℝ X × ℝ) : EReal :=
   -EvenlyConvex.cConj (primalObj f g) (-w.1, -w.2.1, w.2.2) -
@@ -150,6 +147,7 @@ theorem fenchelLagrangeInner_def (f g : X → EReal) (h : T → X → EReal) (la
   rfl
 
 /-- Optimal value `v(D_{FL})` of the standard `c`-conjugate Fenchel–Lagrange dual problem. -/
+@[expose]
 def fenchelLagrangeDualVal (f g : X → EReal) (h : T → X → EReal) : EReal :=
   ⨆ (lam : T →₀ NNReal) (w : StrongDual ℝ X × StrongDual ℝ X × ℝ) (_ : 0 < w.2.2),
     fenchelLagrangeInner f g h lam w
@@ -176,6 +174,7 @@ theorem fenchelLagrangeDualVal_le_iff {f g : X → EReal} {h : T → X → EReal
   simp only [fenchelLagrangeDualVal_def, iSup_le_iff]
 
 /-- Inner objective of the alternative `c`-conjugate Fenchel–Lagrange dual `(D̄_{FL})`. -/
+@[expose]
 def cConjFenchelLagrangeInner (f g : X → EReal) (h : T → X → EReal) (lam : T →₀ NNReal)
     (w : StrongDual ℝ X × StrongDual ℝ X × ℝ) : EReal :=
   (⨅ u ∈ {u | EvenlyConvex.cConj g u ≠ ⊤},
@@ -192,6 +191,7 @@ theorem cConjFenchelLagrangeInner_def (f g : X → EReal) (h : T → X → EReal
   rfl
 
 /-- Optimal value `v(D̄_{FL})` of the alternative `c`-conjugate Fenchel–Lagrange dual problem. -/
+@[expose]
 def cConjFenchelLagrangeDualVal (f g : X → EReal) (h : T → X → EReal) : EReal :=
   ⨆ (lam : T →₀ NNReal) (w : StrongDual ℝ X × StrongDual ℝ X × ℝ) (_ : 0 < w.2.2),
     cConjFenchelLagrangeInner f g h lam w
@@ -700,8 +700,9 @@ section Theorem62
 
 variable {X T : Type*} [TopologicalSpace X] [AddCommGroup X] [Module ℝ X]
 
-/-- Auxiliary dual-epigraph set `K''` (`\eqref{eq:Set_Kpp_FL}`) governing weak duality, zero
+/-- Auxiliary dual-epigraph set `K''` (Eq. (19)) governing weak duality, zero
 duality gap, and strong duality for `(P)–(D̄_{FL})`. -/
+@[expose]
 def fenchelLagrangeConjSet (f g : X → EReal) (h : T → X → EReal) :
     Set ((StrongDual ℝ X × StrongDual ℝ X × ℝ) × ℝ) :=
   {p | ∃ (lam : T →₀ NNReal) (yStar vStar : StrongDual ℝ X) (α : ℝ),
@@ -1196,6 +1197,297 @@ theorem hasCConjFenchelLagrangeStrongDuality_iff_inter_eq {f g : X → EReal} {h
 
 end Theorem62
 
-end Papers.arxiv_2403_11248
+/-! ### 5. Counterexample to the literal converse of Theorem 6.2 (ii) -/
 
+section Theorem62Counterexamples
+
+private def ce62F (p : ℝ × ℝ) : EReal := by
+  classical exact if 0 ≤ p.1 ∧ 0 ≤ p.2 then ((-Real.sqrt (p.1 * p.2) : ℝ) : EReal) else ⊤
+
+private lemma ce62F_of_nonneg {p : ℝ × ℝ} (h1 : 0 ≤ p.1) (h2 : 0 ≤ p.2) :
+    ce62F p = ((-Real.sqrt (p.1 * p.2) : ℝ) : EReal) := by rw [ce62F]; exact ite_eq_left ⟨h1, h2⟩
+
+private lemma ce62F_of_not_nonneg {p : ℝ × ℝ} (hnot : ¬(0 ≤ p.1 ∧ 0 ≤ p.2)) : ce62F p = ⊤ := by
+  rw [ce62F]; exact ite_eq_right hnot
+
+private lemma ce62F_ne_bot (p : ℝ × ℝ) : ce62F p ≠ ⊥ := by
+  by_cases h : 0 ≤ p.1 ∧ 0 ≤ p.2
+  · exact (ce62F_of_nonneg h.1 h.2).symm ▸ EReal.coe_ne_bot _
+  · exact (ce62F_of_not_nonneg h).symm ▸ top_ne_bot
+
+private abbrev ce62Idx : Type := {u : ℝ × ℝ // u.1 < 0 ∧ u.2 < 0 ∧ (1 / 4 : ℝ) ≤ u.1 * u.2}
+
+private lemma ce62F_iSup_swap (x y : ℝ) :
+    (⨆ u : ce62Idx, ((u.1.1 * x + u.1.2 * y : ℝ) : EReal)) =
+      ⨆ u : ce62Idx, ((u.1.1 * y + u.1.2 * x : ℝ) : EReal) :=
+  let sw (u : ce62Idx) : ce62Idx := ⟨(u.1.2, u.1.1), u.2.2.1, u.2.1, by linarith [u.2.2.2]⟩
+  le_antisymm
+    (iSup_le fun u ↦ le_iSup_of_le (sw u)
+      (by rw [show u.1.1 * x + u.1.2 * y = (sw u).1.1 * y + (sw u).1.2 * x by dsimp [sw]; ring]))
+    (iSup_le fun u ↦ le_iSup_of_le (sw u)
+      (by rw [show u.1.1 * y + u.1.2 * x = (sw u).1.1 * x + (sw u).1.2 * y by dsimp [sw]; ring]))
+
+private lemma ce62F_zero_le_iSup {y : ℝ} (hy : 0 ≤ y) :
+    (0 : EReal) ≤ ⨆ u : ce62Idx, ((u.1.1 * 0 + u.1.2 * y : ℝ) : EReal) := by
+  by_contra hlt; rw [not_le] at hlt
+  obtain ⟨r, hr_lt, hr_gt⟩ := EReal.exists_between_coe_real hlt
+  rw [← EReal.coe_zero, EReal.coe_lt_coe_iff] at hr_gt
+  set a : ℝ := (y + 1) / (4 * (-r)); have ha : 0 < a := div_pos (by linarith) (by linarith)
+  have hle := (le_iSup_of_le ⟨(-a, -(1 / (4 * a))), neg_lt_zero.2 ha,
+    neg_lt_zero.2 (div_pos one_pos (by positivity)),
+    by rw [neg_mul_neg]; field_simp [ha.ne']; exact le_rfl⟩ le_rfl).trans hr_lt.le
+  rw [EReal.coe_le_coe_iff, mul_zero, zero_add, neg_mul] at hle
+  rw [show 1 / (4 * a) * y = (-r) * (y / (y + 1)) by
+    dsimp [a]; field_simp [ha.ne', (by linarith : y + 1 ≠ 0)]] at hle
+  have hlt1 : (-r) * (y / (y + 1)) < -r :=
+    mul_lt_of_lt_one_right (by linarith) ((div_lt_one (by linarith : 0 < y + 1)).2 (by linarith))
+  linarith
+
+private lemma ce62F_neg_eq_top {x y : ℝ} (hx : x < 0) :
+    (⊤ : EReal) = ⨆ u : ce62Idx, ((u.1.1 * x + u.1.2 * y : ℝ) : EReal) := by
+  refine (eq_top_of_forall_coe_le fun r ↦ ?_).symm
+  set a : ℝ := max 1 ((max r 0 + |y| + 1) / (-x)); have ha1 : 1 ≤ a := le_max_left _ _
+  refine le_iSup_of_le ⟨(-a, -(1 / (4 * a))), neg_lt_zero.2 (by linarith),
+    neg_lt_zero.2 (div_pos one_pos (by positivity)),
+    by rw [neg_mul_neg]; field_simp [(by linarith : a ≠ 0)]; exact le_rfl⟩ ?_
+  rw [EReal.coe_le_coe_iff]
+  have h1 : max r 0 + |y| + 1 ≤ (-a) * x := by
+    rw [neg_mul, ← mul_neg]; exact (div_le_iff₀ (neg_pos.2 hx)).1 (le_max_right _ _)
+  have hb_pos : 0 < 1 / (4 * a) := by positivity
+  have hb_le : 1 / (4 * a) ≤ 1 := (div_le_one (by positivity)).2 (by linarith)
+  nlinarith [neg_abs_le y, le_abs_self y, le_max_left r 0]
+
+private lemma ce62_sqrt_mul_eq {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
+    Real.sqrt (y / x) * x = Real.sqrt (x * y) := by
+  conv_lhs => arg 2; rw [← Real.sqrt_sq hx.le]
+  rw [← Real.sqrt_mul (div_pos hy hx).le]; congr 1; field_simp [hx.ne']
+
+private lemma ce62F_eq_iSup_affine (p : ℝ × ℝ) :
+    ce62F p = ⨆ u : ce62Idx, ((u.1.1 * p.1 + u.1.2 * p.2 : ℝ) : EReal) := by
+  refine le_antisymm ?_ (iSup_le fun u ↦ ?_)
+  · by_cases h : 0 ≤ p.1 ∧ 0 ≤ p.2
+    · rw [ce62F_of_nonneg h.1 h.2]
+      rcases h.1.eq_or_lt with h1 | h1
+      · rw [← h1, zero_mul, Real.sqrt_zero, neg_zero, EReal.coe_zero]; exact ce62F_zero_le_iSup h.2
+      · rcases h.2.eq_or_lt with h2 | h2
+        · rw [← h2, mul_zero, Real.sqrt_zero, neg_zero, EReal.coe_zero, ce62F_iSup_swap]
+          exact ce62F_zero_le_iSup h.1
+        · set a := Real.sqrt (p.2 / p.1) / 2; set b := Real.sqrt (p.1 / p.2) / 2
+          have hab : (1 / 4 : ℝ) ≤ (-a) * (-b) := by
+            rw [neg_mul_neg]; dsimp [a, b]
+            rw [div_mul_div_comm, ← Real.sqrt_mul (div_pos h2 h1).le, div_mul_div_comm,
+              mul_comm p.2 p.1, div_self (mul_pos h1 h2).ne', Real.sqrt_one]; norm_num
+          refine le_iSup_of_le ⟨(-a, -b), neg_lt_zero.2 (by positivity),
+            neg_lt_zero.2 (by positivity), hab⟩ (le_of_eq ?_)
+          congr 1; dsimp [a, b]; rw [neg_mul, div_mul_eq_mul_div, ce62_sqrt_mul_eq h1 h2,
+            neg_mul, div_mul_eq_mul_div, ce62_sqrt_mul_eq h2 h1, mul_comm p.2 p.1]; ring
+    · rw [ce62F_of_not_nonneg h]; rcases not_and_or.1 h with h1 | h2
+      · exact (ce62F_neg_eq_top (lt_of_not_ge h1)).le
+      · rw [ce62F_iSup_swap]; exact (ce62F_neg_eq_top (lt_of_not_ge h2)).le
+  · by_cases h : 0 ≤ p.1 ∧ 0 ≤ p.2
+    · rw [ce62F_of_nonneg h.1 h.2, EReal.coe_le_coe_iff]; rcases u with ⟨⟨u₁, u₂⟩, hu₁, hu₂, hub⟩
+      have hsq : Real.sqrt (p.1 * p.2) ≤ (-u₁) * p.1 + (-u₂) * p.2 :=
+        Real.sqrt_le_iff.2 ⟨by nlinarith [h.1, h.2],
+          by nlinarith [sq_nonneg ((-u₁) * p.1 - (-u₂) * p.2), mul_nonneg h.1 h.2]⟩
+      linarith
+    · rw [ce62F_of_not_nonneg h]; exact le_top
+
+private lemma isEvenlyConvexFun_ce62F : EvenlyConvex.IsEvenlyConvexFun ce62F := by
+  rw [show ce62F = fun p ↦ ⨆ u : ce62Idx, (((u.1.1 • ContinuousLinearMap.fst ℝ ℝ ℝ +
+    u.1.2 • ContinuousLinearMap.snd ℝ ℝ ℝ) p + (0 : ℝ) : ℝ) : EReal) by
+      ext p; rw [ce62F_eq_iSup_affine]; simp [smul_eq_mul]]
+  exact EvenlyConvex.isEvenlyConvexFun_iSup fun _ ↦
+    EvenlyConvex.isEvenlyConvexFun_continuousAffine _ 0
+
+private def ce62H (_ : Unit) (p : ℝ × ℝ) : EReal := (p.1 : EReal)
+
+private lemma strongDual_prod_apply (φ : StrongDual ℝ (ℝ × ℝ)) (p : ℝ × ℝ) :
+    φ p = p.1 * φ (1, 0) + p.2 * φ (0, 1) := by
+  conv_lhs => rw [show p = p.1 • ((1 : ℝ), (0 : ℝ)) + p.2 • ((0 : ℝ), (1 : ℝ)) by ext <;> simp]
+  rw [map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul]
+
+private lemma cConj_ce62F_eq_zero {uStar vStar : StrongDual ℝ (ℝ × ℝ)} {α : ℝ}
+    (hv₁ : vStar (1, 0) ≤ 0) (hv₂ : vStar (0, 1) ≤ 0) (hα : 0 < α)
+    (hu₁ : uStar (1, 0) < 0) (hu₂ : uStar (0, 1) < 0)
+    (hub : (1 / 4 : ℝ) ≤ uStar (1, 0) * uStar (0, 1)) :
+    EvenlyConvex.cConj ce62F (uStar, vStar, α) = 0 := by
+  refine le_antisymm (EvenlyConvex.cConj_le fun p ↦ ?_) (le_trans (by
+    rw [EvenlyConvex.cCoupling_of_lt (by simpa [show ((0 : ℝ), (0 : ℝ)) = 0 from rfl] using hα),
+      show ((0 : ℝ), (0 : ℝ)) = 0 from rfl, map_zero, ce62F_of_nonneg le_rfl le_rfl]; simp)
+    (EvenlyConvex.sub_le_cConj ce62F (0, 0) (uStar, vStar, α)))
+  by_cases h : 0 ≤ p.1 ∧ 0 ≤ p.2
+  · rw [EvenlyConvex.cCoupling_of_lt (by rw [strongDual_prod_apply]; nlinarith [h.1, h.2]),
+      ce62F_of_nonneg h.1 h.2, ← EReal.coe_sub, EReal.coe_nonpos, strongDual_prod_apply]
+    have hle : ((uStar (1, 0) * p.1 + uStar (0, 1) * p.2 : ℝ) : EReal) ≤ ce62F p :=
+      ce62F_eq_iSup_affine p ▸ le_iSup_of_le ⟨(uStar (1, 0), uStar (0, 1)), hu₁, hu₂, hub⟩ le_rfl
+    rw [ce62F_of_nonneg h.1 h.2, EReal.coe_le_coe_iff] at hle; linarith
+  · rw [ce62F_of_not_nonneg h, EReal.sub_top]; exact bot_le
+
+private lemma cConj_ce62F_eq_top_of_snd_zero {uStar vStar : StrongDual ℝ (ℝ × ℝ)} {α : ℝ}
+    (hu₂ : uStar (0, 1) = 0) : EvenlyConvex.cConj ce62F (uStar, vStar, α) = ⊤ := by
+  by_cases hsub : {p : ℝ × ℝ | 0 ≤ p.1 ∧ 0 ≤ p.2} ⊆ {p | vStar p < α}
+  · refine eq_top_of_forall_coe_le fun r ↦ le_trans ?_
+      (EvenlyConvex.sub_le_cConj ce62F (1, (max r 0 - uStar (1, 0)) ^ 2 + 1) (uStar, vStar, α))
+    rw [EvenlyConvex.cCoupling_of_lt (hsub ⟨zero_le_one, by positivity⟩),
+      ce62F_of_nonneg zero_le_one (by positivity), ← EReal.coe_sub, EReal.coe_le_coe_iff,
+      strongDual_prod_apply, hu₂, mul_zero, add_zero, one_mul, one_mul]
+    have hsq : (max r 0 - uStar (1, 0)) ^ 2 ≤ (max r 0 - uStar (1, 0)) ^ 2 + 1 := by linarith
+    linarith [Real.le_sqrt_of_sq_le hsq, le_max_left r 0]
+  · refine EvenlyConvex.cConj_eq_top_of_not_subset fun hsub' ↦ hsub fun p hp ↦ hsub' ?_
+    rw [mem_ofPred_eq, ce62F_of_nonneg hp.1 hp.2]; exact EReal.coe_ne_top _
+
+private lemma cConj_ce62H_lam_ne_top_imp {lam : Unit →₀ NNReal}
+    {w : StrongDual ℝ (ℝ × ℝ) × StrongDual ℝ (ℝ × ℝ) × ℝ}
+    (hw : EvenlyConvex.cConj (lagrangeTerm ce62H lam) w ≠ ⊤) : w.1 (0, 1) = 0 := by
+  have hlne (p : ℝ × ℝ) : lagrangeTerm ce62H lam p ≠ ⊤ :=
+    (lagrangeTerm_ne_top_iff (fun _ _ ↦ EReal.coe_ne_bot _) lam p).2 fun _ _ ↦ EReal.coe_ne_top _
+  have hsub (p : ℝ × ℝ) : w.2.1 p < w.2.2 := by
+    by_contra hnot
+    exact hw <| EvenlyConvex.cConj_eq_top_of_not_subset fun hsub' ↦ hnot (hsub' (hlne p))
+  obtain ⟨c, hc⟩ := eq_coe_of_ne_top_ne_bot hw
+    (EvenlyConvex.cConj_ne_bot_of_exists_ne_top ⟨(0, 0), hlne _⟩ w)
+  by_contra hne
+  have hle := EvenlyConvex.sub_le_cConj (lagrangeTerm ce62H lam) (0, (max c 0 + 1) / w.1 (0, 1)) w
+  rw [EvenlyConvex.cCoupling_of_lt (hsub _), strongDual_prod_apply, zero_mul, zero_add,
+    lagrangeTerm_def, Finsupp.sum] at hle
+  simp only [ce62H, EReal.coe_zero, mul_zero, Finset.sum_const_zero, sub_zero, hc,
+    EReal.coe_le_coe_iff] at hle
+  rw [div_mul_cancel₀ _ hne] at hle; linarith [le_max_left c 0]
+
+private lemma cConj_ce62H_lam_fst_eq_zero {lam : Unit →₀ NNReal} {α : ℝ} (hα : 0 < α) :
+    EvenlyConvex.cConj (lagrangeTerm ce62H lam)
+      ((lam () : ℝ) • ContinuousLinearMap.fst ℝ ℝ ℝ, 0, α) = 0 := by
+  have hlam (p : ℝ × ℝ) : lagrangeTerm ce62H lam p = (((lam () : ℝ) * p.1 : ℝ) : EReal) := by
+    rw [lagrangeTerm_def, Finsupp.sum_fintype _ _ (fun _ ↦ by simp)]; simp [ce62H]
+  refine le_antisymm (EvenlyConvex.cConj_le fun p ↦ ?_) (le_trans (by
+    rw [EvenlyConvex.cCoupling_of_lt (by simpa using hα), hlam (0, 0), mul_zero]; simp)
+    (EvenlyConvex.sub_le_cConj (lagrangeTerm ce62H lam) (0, 0) _))
+  rw [EvenlyConvex.cCoupling_of_lt (by simpa using hα), hlam p, ← EReal.coe_sub, EReal.coe_nonpos]
+  simp [smul_eq_mul]
+
+/-- **Counterexample to the literal converse of Theorem 6.2 (ii)**:
+even when `X = ℝ × ℝ`, `f, g, h` are proper and evenly convex with `g = 0`, `dom f ⊆ dom g`,
+`(feasibleSet h).Nonempty`, and `primalVal f g h = 0 ≠ ⊤`, one can have
+`ePrimeConvexSetHull K'' ∩ B = epi (f - g + δ_A)^c ∩ B` while `v(D̄_{FL}) = ⊥ < 0 = v(P)`,
+so `HasCConjFenchelLagrangeZeroDualityGap f g h` fails. -/
+theorem exists_ePrimeConvexSetHull_inter_eq_not_zeroDualityGap :
+    ∃ (f g : (ℝ × ℝ) → EReal) (h : Unit → (ℝ × ℝ) → EReal),
+      TauCeti.IsProper f ∧ EvenlyConvex.IsEvenlyConvexFun f ∧
+      TauCeti.IsProper g ∧ EvenlyConvex.IsEvenlyConvexFun g ∧
+      (∀ t, TauCeti.IsProper (h t) ∧ EvenlyConvex.IsEvenlyConvexFun (h t)) ∧
+      (∀ x, f x ≠ ⊤ → g x ≠ ⊤) ∧ (feasibleSet h).Nonempty ∧ primalVal f g h ≠ ⊤ ∧
+      EvenlyConvex.ePrimeConvexSetHull (fenchelLagrangeConjSet f g h) ∩
+          {p | p.1.1 = 0 ∧ p.1.2.1 = 0 ∧ 0 < p.1.2.2} =
+        {p | EvenlyConvex.cConj
+          (fun x ↦ primalObj f g x + TauCeti.erealIndicator (feasibleSet h) x) p.1 ≤
+            (p.2 : EReal)} ∩
+          {p | p.1.1 = 0 ∧ p.1.2.1 = 0 ∧ 0 < p.1.2.2} ∧
+      ¬ HasCConjFenchelLagrangeZeroDualityGap f g h := by
+  have hP0 : primalVal ce62F 0 ce62H = 0 := by
+    refine le_antisymm ((primalVal_le ce62F 0 ce62H (x := (0, 0)) (fun _ ↦ by simp [ce62H])).trans
+        (by simp [primalObj_of_ne_top, ce62F_of_nonneg])) (le_iInf fun p ↦ ?_)
+    by_cases hp : p ∈ feasibleSet ce62H
+    · rw [TauCeti.erealIndicator_of_mem hp, add_zero]
+      by_cases hnn : 0 ≤ p.1 ∧ 0 ≤ p.2
+      · rw [primalObj_of_ne_top (by simp [ce62F_of_nonneg hnn.1 hnn.2]),
+          ce62F_of_nonneg hnn.1 hnn.2, le_antisymm (by simpa [ce62H] using hp ()) hnn.1,
+          zero_mul, Real.sqrt_zero, neg_zero]; simp
+      · rw [primalObj_eq_top_of_eq_top (ce62F_of_not_nonneg hnn)]; exact le_top
+    · rw [TauCeti.erealIndicator_of_notMem hp,
+        EReal.add_top_of_ne_bot (primalObj_ne_bot (ce62F_ne_bot p) fun _ ↦ EReal.coe_ne_top 0)]
+      exact le_top
+  have hc0 (u : StrongDual ℝ (ℝ × ℝ) × StrongDual ℝ (ℝ × ℝ) × ℝ) :
+      EvenlyConvex.cConj (0 : (ℝ × ℝ) → EReal) u =
+        @ite EReal (u.1 = 0 ∧ u.2.1 = 0 ∧ 0 < u.2.2) (Classical.propDecidable _) 0 ⊤ := by
+    simpa [show (0 : (ℝ × ℝ) → EReal) = fun _ ↦ ((0 : ℝ) : EReal) from rfl] using
+      EvenlyConvex.cConj_const (E := ℝ × ℝ) 0 u
+  refine ⟨ce62F, 0, ce62H, TauCeti.isProper_iff.2 ⟨ce62F_ne_bot, (0, 0),
+      by simp [ce62F_of_nonneg]⟩, isEvenlyConvexFun_ce62F, TauCeti.isProper_coe 0,
+    EvenlyConvex.isEvenlyConvexFun_const 0, fun _ ↦ ⟨TauCeti.isProper_coe _, ?_⟩,
+    fun _ _ ↦ EReal.coe_ne_top 0, ⟨(0, 0), fun _ ↦ by simp [ce62H]⟩,
+    by rw [hP0]; exact EReal.coe_ne_top 0, ?_, ?_⟩
+  · rw [show ce62H () = fun p : ℝ × ℝ ↦ ((ContinuousLinearMap.fst ℝ ℝ ℝ p + (0 : ℝ) : ℝ) : EReal)
+      by ext p; simp [ce62H]]; exact EvenlyConvex.isEvenlyConvexFun_continuousAffine _ 0
+  · refine Subset.antisymm ?_ ?_
+    · intro p ⟨hpHull, hpB⟩; refine ⟨?_, hpB⟩
+      have hsub := fenchelLagrangeConjSet_subset_epigraph_ecoG (f := ce62F) (g := 0) (h := ce62H)
+        ce62F_ne_bot ⟨(0, 0), EReal.coe_ne_top 0⟩ (fun _ _ ↦ EReal.coe_ne_bot _)
+        (fun _ _ ↦ EReal.coe_ne_top _)
+      have hzero : EvenlyConvex.cPrimeConj (EvenlyConvex.cConj (0 : (ℝ × ℝ) → EReal)) = 0 :=
+        (EvenlyConvex.isEvenlyConvexFun_const (0 : EReal)).cPrimeConj_cConj_eq
+          (fun _ ↦ EReal.coe_ne_bot _)
+      rw [hzero] at hsub; exact EvenlyConvex.ePrimeConvexSetHull_min hsub
+        (EvenlyConvex.isEPrimeConvexFun_cConj _).isEPrimeConvexSet_epigraph hpHull
+    · rintro ⟨⟨_, _, δ⟩, β⟩ ⟨hpE, rfl, rfl, hδ⟩
+      rw [mem_ofPred_eq, cConj_primalObj_add_indicator_zero_zero_pos ce62F 0 ce62H hδ, hP0,
+        neg_zero] at hpE
+      change (0 : EReal) ≤ (β : EReal) at hpE; rw [← EReal.coe_zero, EReal.coe_le_coe_iff] at hpE
+      refine ⟨EvenlyConvex.mem_ePrimeConvexSetHull_iff.2 fun K hK hsub ↦ ?_, rfl, rfl, hδ⟩
+      obtain ⟨k, hk, rfl⟩ := EvenlyConvex.isEPrimeConvexSet_iff.1 hK
+      obtain ⟨D, hkD⟩ := EvenlyConvex.isEPrimeConvexFun_iff.1 hk
+      rw [mem_ofPred_eq, hkD]; refine iSup_le fun d ↦ iSup_le fun hdD ↦ ?_
+      rw [EvenlyConvex.cCoupling_zero_dual d.1 hδ, zero_sub, ← EReal.coe_neg, EReal.coe_le_coe_iff]
+      have h_nonneg : 0 ≤ d.2 := by
+        by_contra hneg; push Not at hneg
+        set ε : ℝ := -d.2 / (2 * (|d.1.2| + 1))
+        have hε : 0 < ε := div_pos (neg_pos.2 hneg) (by positivity)
+        set xStarε : StrongDual ℝ (ℝ × ℝ) := (-ε) • ContinuousLinearMap.snd ℝ ℝ ℝ
+        set lamε : Unit →₀ NNReal := Finsupp.single () ⟨1 / (4 * ε), by positivity⟩
+        have hq_mem : ((xStarε, 0, δ), (0 : ℝ)) ∈ fenchelLagrangeConjSet ce62F 0 ce62H := by
+          have hf_eq : -((-1 / (4 * ε) : ℝ) • ContinuousLinearMap.fst ℝ ℝ ℝ) =
+              ((lamε () : ℝ) • ContinuousLinearMap.fst ℝ ℝ ℝ) := by
+            rw [← neg_smul]; congr 1; dsimp [lamε]; erw [Finsupp.single_eq_same]
+            rw [neg_div, neg_neg]; rfl
+          have hev : (xStarε + (-1 / (4 * ε) : ℝ) • ContinuousLinearMap.fst ℝ ℝ ℝ) (1, 0) =
+              -1 / (4 * ε) ∧
+              (xStarε + (-1 / (4 * ε) : ℝ) • ContinuousLinearMap.fst ℝ ℝ ℝ) (0, 1) = -ε := by
+            dsimp only [xStarε]; constructor <;>
+              (rw [add_apply, smul_apply, smul_apply, ContinuousLinearMap.coe_snd',
+                ContinuousLinearMap.coe_fst', smul_eq_mul, smul_eq_mul]; dsimp only; ring)
+          refine mem_fenchelLagrangeConjSet_iff.2 ⟨lamε,
+            (-1 / (4 * ε) : ℝ) • ContinuousLinearMap.fst ℝ ℝ ℝ, 0, 1, one_pos, ?_, ?_⟩
+          · rw [neg_zero, hf_eq, cConj_ce62H_lam_fst_eq_zero one_pos]; exact EReal.coe_ne_top 0
+          · intro w hw; rw [mem_ofPred_eq, hc0 w] at hw; rw [hc0 w]; split_ifs at hw with hw_cond
+            · rw [ite_eq_left hw_cond, hw_cond.1, add_zero, neg_zero, EReal.coe_zero, zero_add,
+                hf_eq, cConj_ce62H_lam_fst_eq_zero one_pos, sub_zero,
+                cConj_erealDomSub_cCoupling_zero_zero_pos ce62F _ 0 1 xStarε hδ,
+                cConj_ce62F_eq_zero le_rfl le_rfl one_pos
+                  (hev.1.symm ▸ div_neg_of_neg_of_pos (by norm_num) (by positivity))
+                  (hev.2.symm ▸ neg_lt_zero.2 hε)
+                  (by rw [hev.1, hev.2]; field_simp [hε.ne']; exact le_rfl)]
+            · exact absurd rfl hw
+        have hqK := hsub hq_mem; rw [mem_ofPred_eq, hkD] at hqK
+        have hterm := (le_iSup_of_le d (le_iSup_of_le hdD le_rfl)).trans hqK
+        rw [EvenlyConvex.cCoupling_of_lt (by simpa using hδ), ← EReal.coe_sub] at hterm
+        dsimp only at hterm; rw [EReal.coe_le_coe_iff] at hterm
+        simp only [xStarε, smul_apply, ContinuousLinearMap.coe_snd', smul_eq_mul, neg_mul] at hterm
+        have h2 : ε * |d.1.2| = (-d.2) * (|d.1.2| / (2 * (|d.1.2| + 1))) := by dsimp [ε]; ring
+        have h3 : |d.1.2| / (2 * (|d.1.2| + 1)) < 1 :=
+          (div_lt_one (by positivity)).2 (by linarith [abs_nonneg d.1.2])
+        nlinarith [neg_abs_le d.1.2, le_abs_self d.1.2]
+      linarith
+  · intro hzg
+    have hD_bot : cConjFenchelLagrangeDualVal ce62F 0 ce62H = ⊥ := by
+      simp only [cConjFenchelLagrangeDualVal_def, iSup_eq_bot, cConjFenchelLagrangeInner_def]
+      intro lam w _
+      by_cases hL : EvenlyConvex.cConj (lagrangeTerm ce62H lam) w = ⊤
+      · rw [hL, EReal.sub_top]
+      · have hu2 := cConj_ce62H_lam_ne_top_imp hL
+        have hinf : (⨅ u ∈ {u | EvenlyConvex.cConj (0 : (ℝ × ℝ) → EReal) u ≠ ⊤},
+            (EvenlyConvex.cConj (0 : (ℝ × ℝ) → EReal) u -
+              EvenlyConvex.cConj ce62F (u.1 - w.1, -w.2.1, w.2.2))) = ⊥ := by
+          rw [← le_bot_iff]
+          refine (iInf_le_of_le ((0 : StrongDual ℝ (ℝ × ℝ)), (0 : StrongDual ℝ (ℝ × ℝ)), (1 : ℝ))
+            (iInf_le_of_le ?_ le_rfl)).trans (le_of_eq ?_)
+          · rw [mem_ofPred_eq, hc0, ite_eq_left ⟨rfl, rfl, one_pos⟩]; exact EReal.coe_ne_top 0
+          · rw [hc0, ite_eq_left ⟨rfl, rfl, one_pos⟩, zero_sub,
+              cConj_ce62F_eq_top_of_snd_zero (by simp [hu2])]; rfl
+        obtain ⟨l, hl⟩ := eq_coe_of_ne_top_ne_bot hL
+          (cConj_lagrangeTerm_ne_bot (h := ce62H) ⟨(0, 0), fun _ ↦ by simp [ce62H]⟩ lam w)
+        rw [hinf, hl, EReal.bot_sub]
+    rw [hasCConjFenchelLagrangeZeroDualityGap_iff, hD_bot, hP0] at hzg
+    exact EReal.bot_ne_coe 0 hzg
+
+end Theorem62Counterexamples
+end Papers.arxiv_2403_11248
 end

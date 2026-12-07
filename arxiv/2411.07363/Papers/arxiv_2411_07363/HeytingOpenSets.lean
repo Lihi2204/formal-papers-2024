@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Safal Raman Aryal, "Intuitionistic logic,
-   dual intuitionistic logic, and modality", arXiv:2411.07363 (v1),
+   dual intuitionistic logic, and modality", arXiv:2411.07363 (v4),
    https://arxiv.org/abs/2411.07363. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import PaperLib.Logic.NonClassical.EsakiaDuality
 # Section 1: Open Sets, Heyting Algebras, and Intuitionistic Logic
 
 This module formalizes Section 1 of Safal Raman Aryal, *Intuitionistic logic, dual intuitionistic
-logic, and modality* (`arXiv:2411.07363v1`), under standard Lean axioms.
+logic, and modality* (`arXiv:2411.07363v4`), under standard Lean axioms.
 
 Starting from the lattice `TopologicalSpace.Opens X` of open subsets of a topological space `X`,
 we establish its bounded distributive lattice and Heyting algebra operations, construct the

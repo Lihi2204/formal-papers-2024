@@ -25,6 +25,7 @@ sources:
     url: "https://arxiv.org/abs/2409.09810"
     source_category: "arxiv"
     arxiv: "2409.09810"
+    arxiv_version: "v3"
 
 related_formalizations:
   - id: "https://github.com/google-deepmind/formal-papers"

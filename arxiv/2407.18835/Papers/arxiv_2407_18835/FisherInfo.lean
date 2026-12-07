@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Max Welz, Patrick Mair, Andreas Alfons,
-   "Robust Estimation of Polychoric Correlation", arXiv:2407.18835 (v1),
+   "Robust Estimation of Polychoric Correlation", arXiv:2407.18835 (v5),
    https://arxiv.org/abs/2407.18835, DOI: https://doi.org/10.1017/psy.2025.10066. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -45,7 +45,7 @@ definiteness, and invertibility on `polychoricParamSet K_X K_Y`.
 
 ## Source correspondence
 
-Formalizes `robpolycor.tex` (`arXiv:2407.18835v1`) under standard
+Formalizes `robpolycor.tex` (`arXiv:2407.18835v5`) under standard
 Lean axioms:
 - Appendix A.2.2 (`\label{app:derivatives}`, `(eq:pxyhessianapp)`, lines 1209–1333): closed-form
   symmetric Hessian `polychoricProbHessian` and all coordinate second-derivative blocks.
@@ -55,7 +55,7 @@ Lean axioms:
 
 ## Formalization notes
 
-In `arXiv:2407.18835v1`, Appendix A.2.2 (lines 1289–1298), the displayed formula for the
+In `arXiv:2407.18835v5`, Appendix A.2.2 (lines 1289–1298), the displayed formula for the
 cross-threshold second partial derivative $\partial^2 p_{xy}(\boldsymbol{\theta}) /
 (\partial a_k \partial b_l)$ writes $\pm \frac{\partial^2}{\partial a_k \partial b_l}
 \Phi_2(a_x, b_y; \rho)$, evaluating the upper-right corner $\Phi_2(a_x, b_y; \rho)$ (or its

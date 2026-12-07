@@ -13,6 +13,8 @@ module
 
 public import Papers.arxiv_2407_19946.RuntimeBound
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
+import Papers.arxiv_2407_19946.PoissonProcesses
+import Papers.arxiv_2407_19946.PoissonTail
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Data.Nat.Log
 import Mathlib.Tactic.FieldSimp

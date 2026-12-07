@@ -1,22 +1,24 @@
-# Formalization of `arXiv:2402.13803v1`: *Collapse of inelastic hard spheres in dimension $d \geq 2$*
+# Formalization of `arXiv:2402.13803v2`: *Collapse of inelastic hard spheres in dimension $d \geq 2$*
 
-Lean 4 formalization of *Collapse of inelastic hard spheres in dimension $d \geq 2$* by Théophile Dolmaire and Juan J. L. Velázquez (`arXiv:2402.13803v1`, DOI `10.1007/s00332-024-10082-y`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *Collapse of inelastic hard spheres in dimension $d \geq 2$* by Théophile Dolmaire and Juan J. L. Velázquez (`arXiv:2402.13803v2`, DOI `10.1007/s00332-024-10082-y`).
 
 ## Source & Attribution
 
 - **Title**: *Collapse of inelastic hard spheres in dimension $d \geq 2$*
 - **Author(s)**: Théophile Dolmaire, Juan J. L. Velázquez
 - **Copyright**: Copyright © 2024 Théophile Dolmaire, Juan J. L. Velázquez (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2402.13803 (`arXiv:2402.13803v1`); DOI: https://doi.org/10.1007/s00332-024-10082-y (published in *Journal of Nonlinear Science*, Springer).
+- **Source**: https://arxiv.org/abs/2402.13803 (`arXiv:2402.13803v2`); DOI: https://doi.org/10.1007/s00332-024-10082-y (published in *Journal of Nonlinear Science*, Springer).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All definitions, propositions, lemmas, theorems, and appendix results in `main.tex` (`arXiv:2402.13803v1`) are formalized in `Papers/arxiv_2402_13803/` strictly inside `namespace Papers.arxiv_2402_13803` using canonical `Mathlib` Euclidean inner product spaces (`EuclideanSpace ℝ (Fin d)`), matrices, polynomials, and asymptotic filters. Every declaration builds under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
+All definitions, propositions, lemmas, theorems, and appendix results in `main.tex` (`arXiv:2402.13803v2`) are formalized in `Papers/arxiv_2402_13803/` strictly inside `namespace Papers.arxiv_2402_13803` using canonical `Mathlib` Euclidean inner product spaces (`EuclideanSpace ℝ (Fin d)`), matrices, polynomials, and asymptotic filters. Every declaration builds under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
 
-Four statement discrepancies in `arXiv:2402.13803v1` are accompanied by compiling counterexamples and sharp repaired formulations in [Formalization Notes](#formalization-notes) and [`Errata.lean`](Papers/arxiv_2402_13803/Errata.lean), and minor proof and notation adjustments are summarized in [Formalization Notes](#formalization-notes).
+Four statement discrepancies in `arXiv:2402.13803v2` are accompanied by compiling counterexamples and sharp repaired formulations in [Formalization Notes](#formalization-notes) and [`Errata.lean`](Papers/arxiv_2402_13803/Errata.lean), and minor proof and notation adjustments are summarized in [Formalization Notes](#formalization-notes).
 
 ## Module Overview
 
@@ -63,9 +65,9 @@ lake exe axioms --module Papers.arxiv_2402_13803
 
 ## Formalization Notes
 
-### Statement Discrepancies and Sharp Repairs (`arXiv:2402.13803v1`)
+### Statement Discrepancies and Sharp Repairs (`arXiv:2402.13803v2`)
 
-This section records four statement discrepancies identified during the Lean 4 formalization of Théophile Dolmaire and Juan J. L. Velázquez, *Collapse of inelastic hard spheres in dimension $d \geq 2$* (`arXiv:2402.13803v1`). Each item is paired with a compiling counterexample in [`Errata.lean`](Papers/arxiv_2402_13803/Errata.lean) satisfying the standing and local assumptions of `arXiv:2402.13803v1`, together with the sharp repaired statement verified in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This section records four statement discrepancies identified during the Lean 4 formalization of Théophile Dolmaire and Juan J. L. Velázquez, *Collapse of inelastic hard spheres in dimension $d \geq 2$* (`arXiv:2402.13803v2`). Each item is paired with a compiling counterexample in [`Errata.lean`](Papers/arxiv_2402_13803/Errata.lean) satisfying the standing and local assumptions of `arXiv:2402.13803v2`, together with the sharp repaired statement verified in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ---
 

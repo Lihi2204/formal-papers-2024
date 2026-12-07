@@ -19,9 +19,9 @@ import TauCeti.Probability.PointProcess.Poisson.Law
 /-!
 # Shot-Noise Representation, Characteristic Functions, and Stationarity
 
-Formalization of the sufficient $L^1$ conditions (`\eqref{eqf}`, `\eqref{eqNu}`), the simplified
-multivariate characteristic function (`\eqref{eqCharfX(t)}`), the shot-noise representation
-(`\eqref{eqX(t)SN}`), integrability and almost-sure identification with the jointly measurable
+Formalization of the sufficient $L^1$ conditions (Eq. (5), Eq. (6)), the simplified
+multivariate characteristic function (Eq. (7)), the shot-noise representation
+(Eq. (8)), integrability and almost-sure identification with the jointly measurable
 modification `idMovingAverageJoint` / `idMovingAverageRealJoint`, and strict stationarity for
 `arXiv:2407.06806`.
 
@@ -29,10 +29,10 @@ modification `idMovingAverageJoint` / `idMovingAverageRealJoint`, and strict sta
 
 * Sufficient $L^1$ conditions (without compact-support restrictions):
   `integrable_abs_implies_rajputRosinski`, `integrable_abs_implies_rajputRosinskiReal`.
-* Characteristic functions (`\eqref{eqCharfX(t)}`) and finite linear combinations:
+* Characteristic functions (Eq. (7)) and finite linear combinations:
   `charFun_idMovingAverage`, `charFun_idMovingAverageReal`,
   `charFun_sum_idMovingAverage`, `charFun_sum_idMovingAverageReal`.
-* Shot-noise representations (`\eqref{eqX(t)SN}`):
+* Shot-noise representations (Eq. (8)):
   `idMovingAverage_ae_eq_shotNoise`, `idMovingAverageReal_ae_eq_shotNoise`.
 * Joint modification agreement and $L^1$ integrability:
   `idMovingAverageJoint_ae_eq`, `idMovingAverageRealJoint_ae_eq`,
@@ -88,7 +88,7 @@ private lemma measurable_boxIntegral_of_monotone_antitone {ν : Measure ℝ}
 
 end BoxHelpers
 
-/-! ### Sufficient $L^1$ conditions (`\eqref{eqf}`, `\eqref{eqNu}`) -/
+/-! ### Sufficient $L^1$ conditions (Eq. (5), Eq. (6)) -/
 
 section SufficientL1
 
@@ -193,7 +193,7 @@ private lemma integrable_abs_implies_rajputRosinski_gen {E : Type*} [AddGroup E]
     (measurable_snd.mul (hf_meas.comp (measurable_fst.const_sub t)))
     (shiftKernel_integrable_gen hf1 hν1 t)⟩
 
-/-- **Sufficient $L^1$ conditions in `ℝ^d`** (`\eqref{eqf}` + `\eqref{eqNu}`), without compact
+/-- **Sufficient $L^1$ conditions in `ℝ^d`** (Eq. (5) + Eq. (6)), without compact
 support assumptions. -/
 theorem integrable_abs_implies_rajputRosinski {d : ℕ} {ν : Measure ℝ}
     {f : EuclideanSpace ℝ (Fin d) → ℝ} (hf_meas : Measurable f) (hf1 : Integrable f volume)
@@ -207,7 +207,7 @@ theorem integrable_abs_implies_rajputRosinski {d : ℕ} {ν : Measure ℝ}
     fun t ↦ funext (shiftKernel_apply f t)]
   exact integrable_abs_implies_rajputRosinski_gen hf_meas hf1 hν1
 
-/-- **Sufficient $L^1$ conditions in `ℝ`** (`\eqref{eqf}` + `\eqref{eqNu}` for `d = 1`), without
+/-- **Sufficient $L^1$ conditions in `ℝ`** (Eq. (5) + Eq. (6) for `d = 1`), without
 compact support assumptions. -/
 theorem integrable_abs_implies_rajputRosinskiReal {ν : Measure ℝ}
     {f : ℝ → ℝ} (hf_meas : Measurable f) (hf1 : Integrable f volume)
@@ -222,8 +222,7 @@ theorem integrable_abs_implies_rajputRosinskiReal {ν : Measure ℝ}
 
 end SufficientL1
 
-/-! ### Characteristic functions (`\eqref{eqCharfX(t)}`) and shot-noise representation
-(`\eqref{eqX(t)SN}`) -/
+/-! ### Characteristic functions (Eq. (7)) and shot-noise representation (Eq. (8)) -/
 
 section CharFunAndShotNoise
 
@@ -347,7 +346,7 @@ theorem charFun_sum_idMovingAverageReal {ν : Measure ℝ} [SigmaFinite ν] {m :
   exact charFun_sum_idMovingAverage_gen (levyControlMeasureReal ν) (levyControlMeasureReal_def ν)
     f hf_meas hf1 hν1 l z
 
-/-- **Characteristic function of `X(t)` under $L^1$ conditions** (`\eqref{eqCharfX(t)}`). -/
+/-- **Characteristic function of `X(t)` under $L^1$ conditions** (Eq. (7)). -/
 theorem charFun_idMovingAverage {d : ℕ} {ν : Measure ℝ} [SigmaFinite ν]
     {f : EuclideanSpace ℝ (Fin d) → ℝ} (hf_meas : Measurable f) (hf1 : Integrable f volume)
     (hν1 : Integrable (fun y : ℝ ↦ |y|) ν) (t : EuclideanSpace ℝ (Fin d)) (z : ℝ) :
@@ -360,7 +359,7 @@ theorem charFun_idMovingAverage {d : ℕ} {ν : Measure ℝ} [SigmaFinite ν]
   simpa [mul_assoc] using charFun_sum_idMovingAverage (fun _ : Fin 1 ↦ f)
     (fun _ ↦ hf_meas) (fun _ ↦ hf1) hν1 (fun _ ↦ t) (fun _ ↦ z)
 
-/-- One-dimensional **characteristic function of `X(t)`** (`\eqref{eqCharfX(t)}` for `d = 1`). -/
+/-- One-dimensional **characteristic function of `X(t)`** (Eq. (7) for `d = 1`). -/
 theorem charFun_idMovingAverageReal {ν : Measure ℝ} [SigmaFinite ν]
     {f : ℝ → ℝ} (hf_meas : Measurable f) (hf1 : Integrable f volume)
     (hν1 : Integrable (fun y : ℝ ↦ |y|) ν) (t z : ℝ) :
@@ -395,7 +394,7 @@ private lemma idMovingAverage_ae_eq_shotNoise_gen {E : Type*} [AddGroup E] [Meas
     (continuous_abs.measurable.comp hk_meas) measurable_const
   rw [hθ, hμ, (integral_indicator hms).symm]; linarith
 
-/-- **Stationary shot-noise representation in `ℝ^d`** (`\eqref{eqX(t)SN}`). -/
+/-- **Stationary shot-noise representation in `ℝ^d`** (Eq. (8)). -/
 theorem idMovingAverage_ae_eq_shotNoise {d : ℕ} {ν : Measure ℝ} [SigmaFinite ν]
     {f : EuclideanSpace ℝ (Fin d) → ℝ} (hf_meas : Measurable f) (hf1 : Integrable f volume)
     (hν1 : Integrable (fun y : ℝ ↦ |y|) ν) (t : EuclideanSpace ℝ (Fin d)) :
@@ -407,7 +406,7 @@ theorem idMovingAverage_ae_eq_shotNoise {d : ℕ} {ν : Measure ℝ} [SigmaFinit
   simpa only [idMovingAverage_apply, rosinskiShiftDrift_def, shotNoiseDrift_def,
     funext (shiftKernel_apply f t)] using hθ
 
-/-- One-dimensional **stationary shot-noise representation** (`\eqref{eqX(t)SN}` for `d = 1`). -/
+/-- One-dimensional **stationary shot-noise representation** (Eq. (8) for `d = 1`). -/
 theorem idMovingAverageReal_ae_eq_shotNoise {ν : Measure ℝ} [SigmaFinite ν]
     {f : ℝ → ℝ} (hf_meas : Measurable f) (hf1 : Integrable f volume)
     (hν1 : Integrable (fun y : ℝ ↦ |y|) ν) (t : ℝ) :

@@ -23,9 +23,10 @@ sources:
     year: 2024
     url: "https://arxiv.org/abs/2406.14221v3"
     source_category: "arxiv"
-    arxiv: "2406.14221v3"
+    arxiv: "2406.14221"
+    arxiv_version: "v3"
     submitted_date: "2024-06-20"
-    updated_date: "2026-04-01"
+    updated_date: "2026-06-01"
     doi: "10.1080/00029890.2026.2660614"
 
 classification:

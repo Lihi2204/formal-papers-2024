@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dhrubajyoti Ghosh, Tucker McElroy,
    Soumendra Lahiri, "Polyspectral Mean Estimation of General Nonlinear Processes",
-   arXiv:2410.15187 (v1, arXiv:2410.15187v1), https://arxiv.org/abs/2410.15187. Original paper
+   arXiv:2410.15187 (v1, arXiv:2410.15187v2), https://arxiv.org/abs/2410.15187. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -16,7 +16,7 @@ import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
 /-!
-# Cumulant Decay via Bipartite Incidence Forests and Boundary `L²` Decay (`arXiv:2410.15187v1`)
+# Cumulant Decay via Bipartite Incidence Forests and Boundary `L²` Decay (`arXiv:2410.15187v2`)
 
 Implements the unified bipartite incidence spanning-forest rank lemma over `ZMod T`, the
 `O(T^{-(r-1)})` joint cumulant decay for signed/conjugated polyspectral mean estimators

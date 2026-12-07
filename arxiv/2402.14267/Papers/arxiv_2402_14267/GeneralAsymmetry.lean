@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alessandro Bravetti, Miguel Ángel García
    Ariza, Pablo Padilla, "Asymmetric Relaxations Through the Lens of Information Geometry",
-   arXiv:2402.14267 (v1), https://arxiv.org/abs/2402.14267v1. Original paper copyright (c) 2024
+   arXiv:2402.14267 (v2), https://arxiv.org/abs/2402.14267v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -27,7 +27,7 @@ import Mathlib.Topology.Order.IntermediateValue
 /-!
 # General Geometric Criterion for Asymmetric Relaxations
 
-This module formalizes Section 5 of `arXiv:2402.14267v1` under standard Lean
+This module formalizes Section 5 of `arXiv:2402.14267v2` under standard Lean
 axioms:
 
 - **Real-analysis critical-point criterion**: `pos_of_zero_tendsto_zero_of_crit_strictMax` proves
@@ -48,7 +48,7 @@ axioms:
 
 ## Formalization Notes
 
-- `drafta.tex` (`arXiv:2402.14267v1`, Theorem 2 `\label{thm:main}`,
+- `drafta.tex` (`arXiv:2402.14267v2`, Theorem 2 `\label{thm:main}`,
   lines 508–517) states a non-strict inequality `C(γ̇¹, γ̇¹, γ̇¹) ≥ C(γ̇², γ̇², γ̇²)` and leaves
   `λ > 0`, equal initial divergence, and asymptotic equilibration implicit;
   `thm_main_nonstrict_counterexample` shows strict inequality is needed for strict faster
@@ -92,7 +92,7 @@ private lemma not_isLocalMin_of_crit_strictMax {f : ℝ → ℝ}
     div_nonneg (sub_nonneg.mpr hfb) (sub_pos.mpr hcb).le
   linarith
 
-/-- **Strict positivity from local-maximum critical points** (`arXiv:2402.14267v1`, Section 5):
+/-- **Strict positivity from local-maximum critical points** (`arXiv:2402.14267v2`, Section 5):
 if `f 0 = 0`, `f` is continuous on `[0, ∞)`, differentiable on `(0, ∞)`, tends to `0` at `+∞`,
 and every critical point `t > 0` (`deriv f t = 0`) admits `f'' < 0` with
 `HasDerivAt (deriv f) f'' t`, then `0 < f t` for all `t > 0`. -/
@@ -141,7 +141,7 @@ section SecondDerivAlongGradFlow
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- **Time derivative of squared Hessian speed along a gradient flow**
-(`arXiv:2402.14267v1`, Eq. `(18)`):
+(`arXiv:2402.14267v2`, Eq. `(18)`):
 `d/dt [g_{γ t}(γ̇ t, γ̇ t)] = -C_{γ t}(γ̇ t, γ̇ t, γ̇ t) - 2 λ g_{γ t}(γ̇ t, γ̇ t)`. -/
 theorem hasDerivAt_hessSpeedSq_along_gradFlow
     {φ : E → ℝ} {q : E} {lam : ℝ} {gInv : E → (E →L[ℝ] ℝ) → E}
@@ -177,7 +177,7 @@ theorem hasDerivAt_hessSpeedSq_along_gradFlow
   linarith
 
 /-- **First derivative of Bregman divergence along a Hessian gradient flow**
-(`arXiv:2402.14267v1`, Eq. `(11)`):
+(`arXiv:2402.14267v2`, Eq. `(11)`):
 `d/dt D_φ(γ(t) ‖ q) = -(1 / λ) g_{γ(t)}(γ̇(t), γ̇(t))`. -/
 theorem hasDerivAt_bregmanDivergence_along_gradFlow
     {φ : E → ℝ} {q : E} {lam : ℝ} {γ : ℝ → E} {s : Set ℝ} {t : ℝ}
@@ -200,7 +200,7 @@ theorem hasDerivAt_bregmanDivergence_along_gradFlow
   field_simp [hlam]
 
 /-- **Second derivative of Bregman divergence along a Hessian gradient flow**
-(`arXiv:2402.14267v1`, Eq. `(18)`):
+(`arXiv:2402.14267v2`, Eq. `(18)`):
 `d²/dt² D_φ(γ(t) ‖ q) = (C_{γ(t)}(γ̇(t), γ̇(t), γ̇(t)) + 2 λ g_{γ(t)}(γ̇(t), γ̇(t))) / λ`. -/
 theorem secondDeriv_bregmanDivergence_along_gradFlow
     {φ : E → ℝ} {q : E} {lam : ℝ} {gInv : E → (E →L[ℝ] ℝ) → E}
@@ -228,7 +228,7 @@ theorem secondDeriv_bregmanDivergence_along_gradFlow
   field_simp [hlam]
   ring
 
-/-- **Equal-speed second-derivative difference** (`arXiv:2402.14267v1`,
+/-- **Equal-speed second-derivative difference** (`arXiv:2402.14267v2`,
 `drafta.tex:502`): at any time `t` where `g_{γ₂ t}(γ̇₂ t, γ̇₂ t) = g_{γ₁ t}(γ̇₁ t, γ̇₁ t)`, the
 difference `ΔD*(t) = D_φ(γ₂(t) ‖ q) - D_φ(γ₁(t) ‖ q)` has `ΔḊ*(t) = 0` and
 `ΔD̈*(t) = (C(γ̇₂, γ̇₂, γ̇₂) - C(γ̇₁, γ̇₁, γ₁)) / λ`. -/
@@ -290,7 +290,7 @@ theorem equalSpeed_secondDeriv_diff
     rw [heq]
     ring
 
-/-- **Theorem 2: General Asymmetric Relaxation Criterion** (`arXiv:2402.14267v1`,
+/-- **Theorem 2: General Asymmetric Relaxation Criterion** (`arXiv:2402.14267v2`,
 Section 5 `\label{thm:main}`): for two Hessian gradient flows `γ₁, γ₂` with rate `λ > 0`
 starting from equidistant initial states `D_φ(γ₁(0) ‖ q) = D_φ(γ₂(0) ‖ q)` and relaxing to
 `0` relative divergence (`ΔD*(t) → 0`), if at every equal-speed time `t > 0` the strict
@@ -368,7 +368,7 @@ section DualCoordinateAsymmetry
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- **First derivative of dual Bregman divergence along a dual-coordinate flow**
-(`arXiv:2402.14267v1`, Eqs. `(7)` & `(11)`): if `η̇(t) = -λ (η(t) - η_q)` with `λ ≠ 0`, then
+(`arXiv:2402.14267v2`, Eqs. `(7)` & `(11)`): if `η̇(t) = -λ (η(t) - η_q)` with `λ ≠ 0`, then
 `d/dt [D_ψ(η_q ‖ η(t))] = -(1 / λ) g_{η(t)}(η̇(t), η̇(t))`. -/
 theorem hasDerivAt_bregmanDivergence_dual_along_flow
     {ψ : E → ℝ} {ηq : E} {lam : ℝ} {η : ℝ → E} {t : ℝ}
@@ -403,7 +403,7 @@ theorem hasDerivAt_bregmanDivergence_dual_along_flow
   ring
 
 /-- **Second derivative of dual Bregman divergence along a dual-coordinate flow**
-(`arXiv:2402.14267v1`, Eq. `(18)` and Section 5): if `η̇ = -λ (η - η_q)` on a neighborhood `s`
+(`arXiv:2402.14267v2`, Eq. `(18)` and Section 5): if `η̇ = -λ (η - η_q)` on a neighborhood `s`
 of `t`, then `d²/dt² [D_ψ(η_q ‖ η(t))] = (C*(η̇, η̇, η̇) + 2 λ g(η̇, η̇)) / λ` where
 `C*(u, v, w) = -D³ψ(η)(u, v, w)` is `amariChentsovDual`. -/
 theorem secondDeriv_bregmanDivergence_dual_along_flow
@@ -453,7 +453,7 @@ theorem tendsto_bregmanDivergence_right_of_tendsto
       (hfd.clm_apply (continuousAt_const.sub continuousAt_id))
   simpa [bregmanDivergence_self, Function.comp_def] using hcont.tendsto.comp hη
 
-/-- **Dual `η`-coordinate Theorem 2** (`arXiv:2402.14267v1`, Section 5):
+/-- **Dual `η`-coordinate Theorem 2** (`arXiv:2402.14267v2`, Section 5):
 for two dual-coordinate relaxation flows `η₁, η₂` solving `η̇ = -λ (η - η_q)` with `λ > 0`,
 equal initial divergence `D_ψ(η_q ‖ η₁(0)) = D_ψ(η_q ‖ η₂(0))`, and `ΔD*(t) → 0` at `+∞`,
 strict dual Amari–Chentsov inequality `C*(η̇₂, η̇₂, η̇₂) < C*(η̇₁, η̇₁, η̇₁)` at every equal-speed
@@ -627,7 +627,7 @@ theorem amariChentsovDual_real (ψ : ℝ → ℝ) (η u v w : ℝ) :
   rw [amariChentsovDual_def, thirdFDeriv_real]
   ring
 
-/-- **One-dimensional dual-coordinate Theorem 2** (`arXiv:2402.14267v1`, Eq. `(19)` and
+/-- **One-dimensional dual-coordinate Theorem 2** (`arXiv:2402.14267v2`, Eq. `(19)` and
 Sections 5–6): specialization of `asymmetric_relaxation_dual` to scalar dual coordinates
 `η₁, η₂ : ℝ → ℝ` evolving in an open domain `Ω ⊆ ℝ` where `ψ` is `C³`. -/
 theorem asymmetric_relaxation_dual_1d
@@ -669,7 +669,7 @@ end DualCoordinateAsymmetry
 section NonstrictErratumCounterexample
 
 /-- **Counterexample showing strict inequality is necessary in Theorem 2**
-(`arXiv:2402.14267v1`, Theorem 2 `\label{thm:main}` at `drafta.tex:514`):
+(`arXiv:2402.14267v2`, Theorem 2 `\label{thm:main}` at `drafta.tex:514`):
 for the strictly convex quadratic potential `φ(x) = x² / 2` with `q = 0`, `λ = 1`, and distinct
 equidistant trajectories `γ₁(t) = exp(-t)` and `γ₂(t) = -exp(-t)`, we have
 `C(γ̇₂, γ̇₂, γ̇₂) ≤ C(γ̇₁, γ̇₁, γ̇₁)` identically (both vanish since `D³φ = 0`), while

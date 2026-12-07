@@ -22,7 +22,7 @@ import TauCeti.Order.Partition.Finpartition
 This module formalizes set partitions of type $B$, their $r$-distinguished refinements, restricted
 growth words of the second kind in types $A$ and $B$, and the bijections linking restricted growth
 words to set partitions for Eli Bagno and David Garber, *Combinatorics of $q,r$-analogues of
-Stirling numbers of type $B$* (`arXiv:2401.08365v2`).
+Stirling numbers of type $B$* (`arXiv:2401.08365v1`).
 
 ## Main declarations
 

@@ -22,6 +22,7 @@ sources:
     url: "https://arxiv.org/abs/2401.10347"
     source_category: "arxiv"
     arxiv: "2401.10347"
+    arxiv_version: "v3"
     submitted_date: "2025-04-29"
     doi: "10.1007/s00013-025-02125-x"
     venue: "Archiv der Mathematik (Rank #192)"

@@ -1,5 +1,7 @@
 # Formalization of *The Penults of Tak* (`arXiv:2408.01837v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **The Penults of Tak: Adventures in impartial, normal-play, positional games** (`arXiv:2408.01837v1`) under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with every declaration strictly isolated inside `namespace Papers.arxiv_2408_01837`.
 
 ## Source & Attribution

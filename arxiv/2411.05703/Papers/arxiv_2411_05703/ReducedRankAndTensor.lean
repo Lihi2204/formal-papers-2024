@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mithilesh Kumar, "On properties of Schmidt
-   Decomposition", arXiv:2411.05703 (v1), https://arxiv.org/abs/2411.05703. Original paper
+   Decomposition", arXiv:2411.05703 (v2), https://arxiv.org/abs/2411.05703. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ states, equality between Schmidt number and subsystem reduced density matrix ran
 reverse-triangle Schmidt rank bound for linear combinations (with its nonzero-scalar errata repair
 and 3-qutrit counterexample), non-closure of Schmidt decomposability under linear combinations, and
 Schmidt dimensions of regrouped tensor products in Mithilesh Kumar, *"On properties of Schmidt
-Decomposition"*, `arXiv:2411.05703v1`.
+Decomposition"*, `arXiv:2411.05703v2`.
 
 ## Main declarations
 
@@ -57,7 +57,7 @@ Decomposition"*, `arXiv:2411.05703v1`.
 
 ## Formalization notes
 
-In `arXiv:2411.05703v1`, Theorem 8 (lines 386–391) omits the hypothesis $\alpha \neq 0, \beta \neq
+In `arXiv:2411.05703v2`, Theorem 8 (lines 386–391) omits the hypothesis $\alpha \neq 0, \beta \neq
 0$ used at line 408 ($\mathrm{rank}(\alpha A_\phi) = \mathrm{rank}(A_\phi)$); when $\alpha = 0$ and
 $\beta = 1$, normalized 3-qutrit states violate the unguarded bound
 (`errata_thm8_zero_coeff_counterexample`). See `README.md#formalization-notes`.

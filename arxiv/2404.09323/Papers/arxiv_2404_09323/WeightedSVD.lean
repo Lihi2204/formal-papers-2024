@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xuejian Li, John R. Singler, Xiaoming He,
    "Incremental data compression for PDE-constrained optimization with a data assimilation
-   application", arXiv:2404.09323, https://arxiv.org/abs/2404.09323. Original paper copyright
+   application", arXiv:2404.09323v3, https://arxiv.org/abs/2404.09323v3. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,10 +21,10 @@ import Mathlib.Algebra.Order.Star.Real
 # Weighted Euclidean Spaces, Gram Isometry, Core M-Weighted SVD, and Unsquared Counterexamples
 
 Formalization of the weighted inner-product space `ℝ^m_M`, Gram isometry, core `M`-weighted
-singular value decomposition (`WSVD`) from Section 2.1 of Xuejian Li, John R. Singler, and
+singular value decomposition (Definition 2) from Section 2.1 of Xuejian Li, John R. Singler, and
 Xiaoming He, "Incremental data compression for PDE-constrained optimization with a data assimilation
-application" (`arXiv:2404.09323`), together with explicit finite-dimensional counterexamples for the
-unsquared inequalities in `\label{PODproblem}`, `\label{H1}`, and `\label{H2}`.
+application" (`arXiv:2404.09323v3`), together with explicit finite-dimensional counterexamples for
+the unsquared inequalities in eqs. (1), (3), and (4).
 
 ## Main declarations
 
@@ -40,25 +40,25 @@ unsquared inequalities in `\label{PODproblem}`, `\label{H1}`, and `\label{H2}`.
   `IsCoreWeightedSVD.rank_eq`, `IsCoreWeightedSVD.proj_eq`: core `M`-weighted SVD API.
 * `Papers.arxiv_2404_09323.exists_isCoreWeightedSVD_finTwo_witness`,
   `Papers.arxiv_2404_09323.counterexample_unsquared_pod_H1_H2`: concrete non-identity `2 × 2`
-  weighted SVD witness and counterexample refuting the unsquared `\label{PODproblem}`,
-  `\label{H1}`, and `\label{H2}` inequalities.
+  weighted SVD witness and counterexample refuting the unsquared eqs. (1), (3), and (4)
+  inequalities.
 
 ## Source correspondence
 
 Section 2.1 ("POD and Hilbert-Schmidt operators") of `sn-article.tex`
-(`WSVD`, Gram matrix identification, and `\label{PODproblem}`, `\label{H1}`, `\label{H2}`).
+(Definition 2, Gram matrix identification, and eqs. (1), (3), (4)).
 
 ## Formalization notes
 
-* `\label{PODproblem}` and `\label{H1}` print unsquared `‖u_j - P_r u_j‖` / `‖U - K‖_HS` norms,
-  and `\label{H2}` prints the unsquared middle term `‖U - U_r‖_HS` alongside squared
+* Eqs. (1) and (3) print unsquared `‖u_j - P_r u_j‖` / `‖U - K‖_HS` norms,
+  and eq. (4) prints the unsquared middle term `‖U - U_r‖_HS` alongside squared
   `∑ ‖u_j - P_r u_j‖^2` and `∑_{j ≥ r+1} σ_j^2`. Counterexample `counterexample_unsquared_pod_H1_H2`
   exhibits a 4-snapshot family in `EuclideanSpace ℝ (Fin 2)` where optimal rank-1 `X₁ = span{(1,0)}`
   satisfies `∑ ‖u_j - P₁ u_j‖ = 3 > 2` against `K = span{(0,1)}` and
   `‖U - P₁ U‖_HS = √3 ≠ 3 = ∑ ‖u_j - P₁ u_j‖ = ∑ ‖u_j - P₁ u_j‖^2 = ∑_{i ≥ 1} σ_i^2`.
 -/
 
-@[expose] public section
+public section
 
 open scoped InnerProductSpace ENNReal Matrix
 
@@ -117,7 +117,7 @@ private theorem toVec_sum {ι : Type*} (s : Finset ι) (f : ι → WeightedEucli
   induction s using Finset.induction_on with | empty => simp | insert _ _ ha ih => simp [ha, ih]
 
 /-- Pre-inner-product core structure on `WeightedEuclidean M hM` defined by `xᵀ M y`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 noncomputable def innerCore (M : Matrix (Fin m) (Fin m) ℝ) (hM : M.PosDef) :
     InnerProductSpace.Core ℝ (WeightedEuclidean M hM) where
   inner x y := x.toVec ⬝ᵥ M *ᵥ y.toVec
@@ -178,7 +178,7 @@ variable {m n : ℕ} {M : Matrix (Fin m) (Fin m) ℝ} (hM : M.PosDef)
 
 /-- Bounded linear operator `EuclideanSpace ℝ (Fin n) →L[ℝ] WeightedEuclidean M hM` induced by
 `U : Matrix (Fin m) (Fin n) ℝ`. -/
-noncomputable def weightedMatrixOp (U : Matrix (Fin m) (Fin n) ℝ) :
+@[expose] noncomputable def weightedMatrixOp (U : Matrix (Fin m) (Fin n) ℝ) :
     EuclideanSpace ℝ (Fin n) →L[ℝ] WeightedEuclidean M hM :=
   LinearMap.toContinuousLinearMap
     { toFun := fun z ↦ WeightedEuclidean.ofVec (U *ᵥ z.ofLp)
@@ -233,7 +233,7 @@ end WeightedMatrixOp
 section GramIsometry
 
 /-- The Gram matrix `G_{ij} = ⟪φ i, φ j⟫_ℝ` of a finite family `φ : Fin m → X`. -/
-def gramMatrix {m : ℕ} {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
+@[expose] def gramMatrix {m : ℕ} {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
     (φ : Fin m → X) : Matrix (Fin m) (Fin m) ℝ := Matrix.gram ℝ φ
 theorem gramMatrix_def {m : ℕ} {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
     (φ : Fin m → X) : gramMatrix φ = Matrix.gram ℝ φ := rfl
@@ -280,7 +280,7 @@ section CoreWeightedSVD
 
 /-- Core `M`-weighted singular value decomposition (`WSVD`):
 `U = V * diagonal σ * Wᵀ` with `Vᵀ * M * V = 1`, `Wᵀ * W = 1`, `Antitone σ`, and `∀ i, 0 < σ i`. -/
-def IsCoreWeightedSVD {m n s : ℕ} (M : Matrix (Fin m) (Fin m) ℝ)
+@[expose] def IsCoreWeightedSVD {m n s : ℕ} (M : Matrix (Fin m) (Fin m) ℝ)
     (U : Matrix (Fin m) (Fin n) ℝ) (V : Matrix (Fin m) (Fin s) ℝ)
     (σ : Fin s → ℝ) (W : Matrix (Fin n) (Fin s) ℝ) : Prop :=
   U = V * Matrix.diagonal σ * Wᵀ ∧ Vᵀ * M * V = 1 ∧ Wᵀ * W = 1 ∧ Antitone σ ∧ ∀ i : Fin s, 0 < σ i
@@ -495,7 +495,7 @@ end CoreWeightedSVD
 
 section WitnessAndCounterexamples
 /-- Non-identity `2 × 2` positive definite weight matrix `M = diag(2, 3)`. -/
-def finTwoWeightMatrix : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![2, 3]
+@[expose] def finTwoWeightMatrix : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![2, 3]
 theorem finTwoWeightMatrix_def : finTwoWeightMatrix = Matrix.diagonal ![2, 3] := rfl
 /-- `finTwoWeightMatrix` is positive definite. -/
 theorem posDef_finTwoWeightMatrix : finTwoWeightMatrix.PosDef :=
@@ -537,13 +537,12 @@ theorem exists_isCoreWeightedSVD_finTwo_witness :
     rw [hWSVD.hilbertSchmidtNorm_sq_eq posDef_finTwoWeightMatrix]; norm_num [Fin.sum_univ_two, σ]
   exact ⟨U, V, σ, W, hWSVD, hV_ne, hW_ne, by norm_num [σ], hhs⟩
 
-/-- Counterexample refuting the unsquared printed equalities/inequalities in `\label{PODproblem}`,
-`\label{H1}`, and `\label{H2}`: for `u = ![(2,0), (0,1), (0,1), (0,1)]` in `ℝ²`, the optimal rank-1
-POD subspace `X₁ = span{(1,0)}` minimizes the squared projection error (`3 < 4` vs
-`K = span{(0,1)}`), yet fails unsquared optimality (`2 < 3`), unsquared `\label{H1}`
-(`‖U - P₁ U‖_HS = √3 ≠ 3 = ∑ ‖u_j - P₁ u_j‖`), and the middle-term equalities of `\label{H2}`
-(`‖U - P₁ U‖_HS = √3 ≠ 3 = ∑ ‖u_j - P₁ u_j‖^2` and `‖U - P₁ U‖_HS = √3 ≠ 3 = ∑_{i ≥ 1} σ_i^2`).
--/
+/-- Counterexample refuting the unsquared printed equalities/inequalities in eqs. (1), (3), and
+(4): for `u = ![(2,0), (0,1), (0,1), (0,1)]` in `ℝ²`, the optimal rank-1 POD subspace
+`X₁ = span{(1,0)}` minimizes the squared projection error (`3 < 4` vs `K = span{(0,1)}`), yet fails
+unsquared optimality (`2 < 3`), unsquared eq. (3) (`‖U - P₁ U‖_HS = √3 ≠ 3 = ∑ ‖u_j - P₁ u_j‖`),
+and the middle-term equalities of eq. (4) (`‖U - P₁ U‖_HS = √3 ≠ 3 = ∑ ‖u_j - P₁ u_j‖^2` and
+`‖U - P₁ U‖_HS = √3 ≠ 3 = ∑_{i ≥ 1} σ_i^2`). -/
 theorem counterexample_unsquared_pod_H1_H2 :
     let e₀ : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1, 0]
     let e₁ : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![0, 1]

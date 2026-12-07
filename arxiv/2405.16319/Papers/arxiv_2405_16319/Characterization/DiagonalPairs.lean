@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Scott McCullough, Georgios Tsikalas, "The
    complete Pick property for pairs of kernels and Shimorin's factorization", arXiv:2405.16319,
-   https://arxiv.org/abs/2405.16319v2, DOI: https://doi.org/10.1112/jlms.70325. Original paper
+   https://arxiv.org/abs/2405.16319v3, DOI: https://doi.org/10.1112/jlms.70325. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,11 +13,15 @@ module
 
 public import Papers.arxiv_2405_16319.Characterization.BergmanLike
 public import Papers.arxiv_2405_16319.Characterization.Domains
-public import Papers.arxiv_2405_16319.DirectPassage.Passage
-public import Papers.arxiv_2405_16319.Sufficiency.GeneralSufficiency
+
+import Papers.arxiv_2405_16319.DirectPassage.Passage
+import Papers.arxiv_2405_16319.Sufficiency.GeneralSufficiency
 
 import Papers.arxiv_2405_16319.Bergman.NonDiagonal
+import Papers.arxiv_2405_16319.Caratheodory.Equivalence
+import Papers.arxiv_2405_16319.Caratheodory.MasterCert
 import Papers.arxiv_2405_16319.Certificates.Holomorphic
+import Papers.arxiv_2405_16319.HolomorphicDomains
 import TauCeti.Analysis.Matrix.PosSemidef.Basic
 
 /-!
@@ -25,15 +29,16 @@ import TauCeti.Analysis.Matrix.PosSemidef.Basic
 
 This module establishes the main characterization theorems for diagonal holomorphic complete Pick
 pairs from McCullough and Tsikalas, *"The complete Pick property for pairs of kernels and
-Shimorin's factorization"* (`arXiv:2405.16319v2`), proved under standard Lean axioms:
+Shimorin's factorization"* (`arXiv:2405.16319v3`), proved under standard Lean axioms:
 
 1. **Positive constant rescaling equivalences**: invariance of `IsCompletePickKernel`,
    `IsCompletePickPair`, `HasStrongShimorinCertificate`, and `HasShimorinCertificate` under
    positive scalar rescaling of kernels.
 2. **Master-certificate quotient positivity**: proving `Ω ⊆ diagUnitDomain (masterCertCoeff kc)`
    and upgrading `ℓ = q * masterCertKernel kc` (`q ⪰ 0`) to a strong Shimorin certificate on `Ω`.
-3. **Complete characterization for normalized diagonal holomorphic pairs** (`\label{mainextmain}`,
-   `\eqref{inclusions}`): the maximal domain chain, the 7-way TFAE linking complete Pick pairs,
+3. **Complete characterization for normalized diagonal holomorphic pairs** (Theorem 6.4
+   (mainextmain), Eq. (6.2) (inclusions)): the maximal domain chain, the 7-way TFAE linking
+   complete Pick pairs,
    complete Carathéodory pairs, the master certificate, diagonal holomorphic strong Shimorin
    certificates, strong Shimorin certificates, and Shimorin certificates, together with domain
    independence.
@@ -68,21 +73,21 @@ general unnormalized
 
 Cites `The_complete_Pick_property_for_pairs_of_kernels_and_`
 `Shimorins_factorization.tex`:
-* `\label{intromain}` (lines 244–247): `isCompletePickPair_iff_hasStrongShimorinCertificate`.
-* `\label{introextmain}` (lines 286–304): `introextmain_domains_and_tfae`.
-* `\label{CPisCC}` (lines 334–336): `isCompletePickPair_iff_isCompleteCaratheodoryPair`.
-* `\label{mainextmain}`, `\eqref{inclusions}` (lines 2204–2246):
+* Theorem 1.4 (intromain) (lines 244–247): `isCompletePickPair_iff_hasStrongShimorinCertificate`.
+* Theorem 1.6 (introextmain) (lines 286–304): `introextmain_domains_and_tfae`.
+* Theorem 1.7 (CPisCC) (lines 334–336): `isCompletePickPair_iff_isCompleteCaratheodoryPair`.
+* Theorem 6.4 (mainextmain), Eq. (6.2) (inclusions) (lines 2204–2246):
   `domains_of_isCompletePickPair_normalized`,
   `isCompletePickPair_normalizedDiagHolomorphic_tfae`,
   `isCompletePickPair_normalizedDiagHolomorphic_iff_on_domain`.
-* `\label{canoncorol}` (lines 2251–2271):
+* Corollary 6.5 (canoncorol) (lines 2251–2271):
   `exists_nonDiag_strongShimorinCertificate_not_div_masterCertKernel`,
   `not_canoncorol_unrestricted`,
   `exists_posSemidef_mul_masterCertKernel_of_isDiagHolomorphic_strongShimorinCertificate`.
 
 ## Formalization Notes
 
-* In Corollary `\label{canoncorol}` (lines 2251–2259), the prose immediately preceding the
+* In Corollary 6.5 (canoncorol) (lines 2251–2259), the prose immediately preceding the
   corollary (lines 2248–2249) states that `s = (1 - ϑ)⁻¹` is minimum among *diagonal holomorphic*
   strong Shimorin certificates, whereas the corollary statement at line 2257 omits the hypothesis
   that `s̃` is diagonal holomorphic. The literal unrestricted statement is disproved in

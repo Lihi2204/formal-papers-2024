@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: V. Arvind Rameshwar, V. Lalitha, "An
-   Analysis of RPA Decoding of Reed-Muller Codes Over the BSC", arXiv:2412.08129 (v1),
-   https://arxiv.org/abs/2412.08129v1. Original paper copyright (c) 2025 the author(s), licensed
+   Analysis of RPA Decoding of Reed-Muller Codes Over the BSC", arXiv:2412.08129 (v2),
+   https://arxiv.org/abs/2412.08129v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -31,7 +31,7 @@ import Mathlib.Tactic.Ring
 This module defines the canonical objects and establishes the deterministic structural properties
 for Recursive Projection-Aggregation (RPA) decoding of binary Reed–Muller codes over the binary
 symmetric channel (V. Arvind Rameshwar and V. Lalitha, *An Analysis of RPA Decoding of
-Reed-Muller Codes Over the BSC*, `arXiv:2412.08129v1`), proved under standard Lean axioms.
+Reed-Muller Codes Over the BSC*, `arXiv:2412.08129v2`), proved under standard Lean axioms.
 
 ## Main declarations
 

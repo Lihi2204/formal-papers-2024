@@ -67,7 +67,7 @@ Corresponds to Section 4 (*The strain-displacement relations*, eqs. (12)–(18))
 ## Formalization Notes
 
 Two minor typographical slips in `arXiv:2406.05997v2` are repaired here:
-1. In Remark 4.2 (`\eqref{eq:compati_R3}`), the first numerator is printed as
+1. In Remark 4.2 (eq. (20)), the first numerator is printed as
    $\psi_\alpha - p \psi$ instead of $\psi_\alpha - p \vartheta$ (eq. (24) uses the correct
    $\psi_\alpha - p \vartheta$).
 2. In Section 5, eq. (23), the layer shear strain numerator is printed with
@@ -278,7 +278,7 @@ private lemma paramTangent_deformedSurface_expand {r : ℝ² → ℝ³} {U : Set
     paramTangent_add h12 h3 i, paramTangent_add h1 h2 i]
 
 /-- First tangent vector of the deformed surface $\mathbf{R}_\alpha$ (multiplied-through form of
-`\eqref{eq:deform_tangent}`). -/
+eq. (16)). -/
 theorem paramTangent_deformedSurface_zero {r : ℝ² → ℝ³} {U : Set ℝ²} {u v w : ℝ² → ℝ}
     (hr : IsCurvatureLineOn r U) {x : ℝ²} (hx : x ∈ U)
     (hu : DifferentiableAt ℝ u x) (hv : DifferentiableAt ℝ v x) (hw : DifferentiableAt ℝ w x) :
@@ -312,7 +312,7 @@ theorem paramTangent_deformedSurface_zero {r : ℝ² → ℝ³} {U : Set ℝ²} 
   rw [hR]; simp only [smul_sub, smul_smul, neg_smul, add_smul, sub_smul]; module
 
 /-- Second tangent vector of the deformed surface $\mathbf{R}_\beta$ (multiplied-through form of
-`\eqref{eq:deform_tangent}`). -/
+eq. (16)). -/
 theorem paramTangent_deformedSurface_one {r : ℝ² → ℝ³} {U : Set ℝ²} {u v w : ℝ² → ℝ}
     (hr : IsCurvatureLineOn r U) {x : ℝ²} (hx : x ∈ U)
     (hu : DifferentiableAt ℝ u x) (hv : DifferentiableAt ℝ v x) (hw : DifferentiableAt ℝ w x) :
@@ -346,7 +346,7 @@ theorem paramTangent_deformedSurface_one {r : ℝ² → ℝ³} {U : Set ℝ²} {
       ← neg_smul, hc3]
   rw [hR]; simp only [smul_sub, smul_smul, neg_smul, add_smul, sub_smul]; module
 
-/-- Normalized first tangent vector $A_1^{-1} \mathbf{R}_\alpha$ (`\eqref{eq:deform_tangent}`). -/
+/-- Normalized first tangent vector $A_1^{-1} \mathbf{R}_\alpha$ (eq. (16)). -/
 theorem inv_metricA1_smul_paramTangent_deformedSurface_zero {r : ℝ² → ℝ³} {U : Set ℝ²}
     {u v w : ℝ² → ℝ} (hr : IsCurvatureLineOn r U) {x : ℝ²} (hx : x ∈ U)
     (hu : DifferentiableAt ℝ u x) (hv : DifferentiableAt ℝ v x) (hw : DifferentiableAt ℝ w x) :
@@ -356,7 +356,7 @@ theorem inv_metricA1_smul_paramTangent_deformedSurface_zero {r : ℝ² → ℝ³
   rw [paramTangent_deformedSurface_zero hr hx hu hv hw, smul_smul, one_div,
     inv_mul_cancel₀ (hr.metricA1_pos hx).ne', one_smul]
 
-/-- Normalized second tangent vector $A_2^{-1} \mathbf{R}_\beta$ (`\eqref{eq:deform_tangent}`). -/
+/-- Normalized second tangent vector $A_2^{-1} \mathbf{R}_\beta$ (eq. (16)). -/
 theorem inv_metricA2_smul_paramTangent_deformedSurface_one {r : ℝ² → ℝ³} {U : Set ℝ²}
     {u v w : ℝ² → ℝ} (hr : IsCurvatureLineOn r U) {x : ℝ²} (hx : x ∈ U)
     (hu : DifferentiableAt ℝ u x) (hv : DifferentiableAt ℝ v x) (hw : DifferentiableAt ℝ w x) :
@@ -594,10 +594,10 @@ theorem deformedTanField_compat_iff {r : ℝ² → ℝ³} {U : Set ℝ²}
   constructor <;> rintro ⟨h1, h2, h3⟩ <;>
     exact ⟨by linear_combination h1, by linear_combination -h2, by linear_combination -h3⟩
 
-/-- **Lemma 4.1 (`\eqref{eq:compati_R12}`)**: Given scalar fields satisfying the third (normal)
-component of compatibility (Remark 4.2, eq. (16)), $(\mathbf{R}_\alpha)_\beta =
+/-- **Lemma 4.1 (eq. (18))**: Given scalar fields satisfying the third (normal)
+component of compatibility (Remark 4.2, eq. (19)), $(\mathbf{R}_\alpha)_\beta =
 (\mathbf{R}_\beta)_\alpha$ holds if and only if the two tangential compatibility equations
-`\eqref{eq:compati_R12}` are satisfied. -/
+(eq. (18)) are satisfied. -/
 theorem lemma_4_1_compat_iff {r : ℝ² → ℝ³} {U : Set ℝ²}
     {ε₁ ε₂ ω₁ ω₂ ϑ ψ : ℝ² → ℝ} (hr : IsCurvatureLineOn r U) {x : ℝ²} (hx : x ∈ U)
     (hε₁ : DifferentiableAt ℝ ε₁ x) (hε₂ : DifferentiableAt ℝ ε₂ x)
@@ -671,7 +671,7 @@ theorem deformedSurface_compat_eqs {r : ℝ² → ℝ³} {U : Set ℝ²} {u v w 
       (d1 (contDiffOn_omega2 hr hu hv)) (d1 (contDiffOn_thetaDefl hr hu hw))
       (d1 (contDiffOn_psiDefl hr hv hw))).mp htan_eq
 
-/-- **Remark 4.2 (eq. (16))**: The third (normal) component of
+/-- **Remark 4.2 (eq. (19))**: The third (normal) component of
 $(\mathbf{R}_\alpha)_\beta = (\mathbf{R}_\beta)_\alpha$ holds identically for all $C^2$
 displacement fields $u, v, w$ on `U`. -/
 theorem remark_4_2_third_component {r : ℝ² → ℝ³} {U : Set ℝ²} {u v w : ℝ² → ℝ}
@@ -684,7 +684,7 @@ theorem remark_4_2_third_component {r : ℝ² → ℝ³} {U : Set ℝ²} {u v w 
         metricA1 r x * metricA2 r x = 0 :=
   (deformedSurface_compat_eqs hr hu hv hw hx).2.2
 
-/-- **Remark 4.2 (repaired `\eqref{eq:compati_R3}`)**: Dividing eq. (16) by $A_1 A_2$ yields
+/-- **Remark 4.2 (repaired eq. (20))**: Dividing eq. (19) by $A_1 A_2$ yields
 $(\psi_\alpha - p \vartheta) / A_1 + \omega_2 / R_1 =
 (\vartheta_\beta - q \psi) / A_2 + \omega_1 / R_2$. -/
 theorem remark_4_2_twist_identity {r : ℝ² → ℝ³} {U : Set ℝ²} {u v w : ℝ² → ℝ}
@@ -707,14 +707,14 @@ theorem remark_4_2_twist_identity {r : ℝ² → ℝ³} {U : Set ℝ²} {u v w :
   field_simp [hA1, hA2]
   linear_combination -h3
 
-/-- Intrinsic strain-based quantity $P$ (`\eqref{eq:deformed_PQ}`):
+/-- Intrinsic strain-based quantity $P$ (eq. (21)):
 $P = A_2^{-1}((A_1 \varepsilon_1)_\beta - (A_2 \omega)_\alpha - \varepsilon_2 (A_1)_\beta)$. -/
 def strainP (A₁ A₂ ε₁ ε₂ ω : ℝ² → ℝ) (x : ℝ²) : ℝ :=
   (1 / A₂ x) *
     (MinimalSurface.partialY (fun y ↦ A₁ y * ε₁ y) x -
       MinimalSurface.partialX (fun y ↦ A₂ y * ω y) x - ε₂ x * MinimalSurface.partialY A₁ x)
 
-/-- Intrinsic strain-based quantity $Q$ (`\eqref{eq:deformed_PQ}`):
+/-- Intrinsic strain-based quantity $Q$ (eq. (21)):
 $Q = A_1^{-1}((A_2 \varepsilon_2)_\alpha - (A_1 \omega)_\beta - \varepsilon_1 (A_2)_\alpha)$. -/
 def strainQ (A₁ A₂ ε₁ ε₂ ω : ℝ² → ℝ) (x : ℝ²) : ℝ :=
   (1 / A₁ x) *
@@ -742,7 +742,7 @@ theorem strainQ_def (A₁ A₂ ε₁ ε₂ ω : ℝ² → ℝ) :
         MinimalSurface.partialY (fun y ↦ A₁ y * ω y) x -
         ε₁ x * MinimalSurface.partialX A₂ x) := by rfl
 
-/-- First identity of `\eqref{eq:deformed_PQ}`: for $C^2$ displacements on `U`,
+/-- First identity of eq. (21): for $C^2$ displacements on `U`,
 $P = -((\omega_1)_\alpha + H_\circ \psi)$. -/
 theorem strainP_eq_neg_partialX_omega1_add {r : ℝ² → ℝ³} {U : Set ℝ²} {u v w : ℝ² → ℝ}
     (hr : IsCurvatureLineOn r U)
@@ -754,7 +754,7 @@ theorem strainP_eq_neg_partialX_omega1_add {r : ℝ² → ℝ³} {U : Set ℝ²}
   have hA2 : metricA2 r x ≠ 0 := (hr.metricA2_pos hx).ne'
   field_simp [hA2]
 
-/-- Second identity of `\eqref{eq:deformed_PQ}`: for $C^2$ displacements on `U`,
+/-- Second identity of eq. (21): for $C^2$ displacements on `U`,
 $Q = -((\omega_2)_\beta + K_\circ \vartheta)$. -/
 theorem strainQ_eq_neg_partialY_omega2_add {r : ℝ² → ℝ³} {U : Set ℝ²} {u v w : ℝ² → ℝ}
     (hr : IsCurvatureLineOn r U)

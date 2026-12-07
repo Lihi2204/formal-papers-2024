@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Konstantin Burlachenko, Peter Richtárik,
-   "Unlocking FedNL: Self-Contained Compute-Optimized Implementation", arXiv:2410.08760 (v1),
+   "Unlocking FedNL: Self-Contained Compute-Optimized Implementation", arXiv:2410.08760 (v2),
    https://arxiv.org/abs/2410.08760. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Set
 /-!
 # Adaptive TopLEK Contractive Compressor
 
-Formalization of Section 8 and Appendix D of `fednl-in-practice.tex` (`arXiv:2410.08760v1`),
+Formalization of Section 8 and Appendix D of `fednl-in-practice.tex` (`arXiv:2410.08760v2`),
 under standard Lean axioms: Top-$K$ scaling homogeneity and sharp pessimism locus
 ($|u_{j_1}| = |u_{j_2}|$); the adaptive `TopLEK` compressor (Algorithm 4) with measurability and
 exact contraction $(1 - k/d)\|u\|^2$; Frobenius-norm matrix class $\mathcal{C}(\delta)$ and
@@ -45,7 +45,7 @@ exact contraction $(1 - k/d)\|u\|^2$; Frobenius-norm matrix class $\mathcal{C}(\
 
 ## Source correspondence
 
-Anchored to `fednl-in-practice.tex` (`arXiv:2410.08760v1`):
+Anchored to `fednl-in-practice.tex` (`arXiv:2410.08760v2`):
 Appendix D, Eq. (6) (contractive compressor class), pessimism analysis, Algorithm 4 (`TopLEK`),
 and matrix class $\mathcal{C}(\delta)$. See `README.md` (`Formalization Notes`) for the exact
 contraction locus (`topK_alpha_eq_div_iff_abs_eq`, `sign_flipped_topK_sharpness`) and Algorithm 4

@@ -10,11 +10,11 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.Algebra.Category.ModuleCat.Basic
 public import Mathlib.Analysis.Calculus.ContDiff.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.CategoryTheory.Category.Preorder
+public import Mathlib.CategoryTheory.Types.Basic
 public import Mathlib.Order.Interval.Set.OrdConnected
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.Deriv.Add
@@ -70,16 +70,18 @@ port-controlled systems"* (`arXiv:2406.01303v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-- Definition 2.1 (`\label{def:Behaviour}`, lines 113--115): `WillemsSystem`.
-- Equation (2.1) (`\label{eq:IVP}`, lines 118--126): `riccatiBlowupSol`, `riccatiMaxInterval`,
+- Definition 2.1 (`Behavioural_arxiv.tex:113-115`): `WillemsSystem`.
+- Equation (2.1) (`Behavioural_arxiv.tex:118-126`): `riccatiBlowupSol`, `riccatiMaxInterval`,
   `hasDerivAt_riccatiBlowupSol`, `riccatiBlowupSol_unique_and_maximal`,
   `not_exists_common_timeAxis_riccati`.
-- Definition 2.2 and Remark 2.3 (lines 129--153): Mathlib `CategoryTheory.SmallCategory`,
-  `CategoryTheory.Functor`, and `presheaf_natTrans_naturality_apply`.
-- Example 2.4 (`\label{ex:unzureichend}`, lines 155--165): `ZeroOpenInterval`,
+- Definition 2.2 and Remark 2.3 (`Behavioural_arxiv.tex:129-153`): Mathlib
+  `CategoryTheory.SmallCategory`, `CategoryTheory.Functor`, and
+  `presheaf_natTrans_naturality_apply`.
+- Example 2.4 (`Behavioural_arxiv.tex:155-165`): `ZeroOpenInterval`,
   `IsOpenIntervalODESol`, `openIntervalODEPresheaf`.
-- Definition 2.5 (lines 169--188): `ContInterval`, `ContIntervalHom`, `IsContIntervalSheaf`,
-  `ContIntervalSheaf`, `ContIntervalSheaf.mono_iff_injective`, `ContIntervalSheaf.prod`.
+- Definition 2.5 (`Behavioural_arxiv.tex:169-188`): `ContInterval`, `ContIntervalHom`,
+  `IsContIntervalSheaf`, `ContIntervalSheaf`, `ContIntervalSheaf.mono_iff_injective`,
+  `ContIntervalSheaf.prod`.
 
 ## Formalization Notes
 
@@ -97,7 +99,7 @@ port-controlled systems"* (`arXiv:2406.01303v1`), under standard Lean axioms.
   that the literal line-178 antecedent fails to imply $x = y$ on `contCurveShiftSheaf 1`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2406_01303
 
@@ -118,7 +120,7 @@ structure WillemsSystem where
 
 /-- Explicit maximal solution of the scalar Riccati initial value problem $\dot{x} = x^2$,
 $x(0) = x_0$, equal to $0$ for $x_0 = 0$ and $(x_0^{-1} - t)^{-1}$ for $x_0 \neq 0$. -/
-noncomputable def riccatiBlowupSol (x₀ t : ℝ) : ℝ :=
+@[expose] noncomputable def riccatiBlowupSol (x₀ t : ℝ) : ℝ :=
   if x₀ = 0 then 0 else (x₀⁻¹ - t)⁻¹
 
 /-- Definitional unfolding of `riccatiBlowupSol`. -/
@@ -128,7 +130,7 @@ theorem riccatiBlowupSol_def (x₀ t : ℝ) :
 /-- Maximal open existence interval containing $0$ for the scalar Riccati initial value problem
 $\dot{x} = x^2$, $x(0) = x_0$: $(-\infty, x_0^{-1})$ when $x_0 > 0$, $(x_0^{-1}, \infty)$ when
 $x_0 < 0$, and $\mathbb{R}$ when $x_0 = 0$. -/
-noncomputable def riccatiMaxInterval (x₀ : ℝ) : Set ℝ :=
+@[expose] noncomputable def riccatiMaxInterval (x₀ : ℝ) : Set ℝ :=
   if 0 < x₀ then Set.Iio x₀⁻¹ else if x₀ < 0 then Set.Ioi x₀⁻¹ else Set.univ
 
 /-- Definitional unfolding of `riccatiMaxInterval`. -/
@@ -409,7 +411,7 @@ instance : PartialOrder ZeroOpenInterval where
 theorem ZeroOpenInterval.le_iff {I J : ZeroOpenInterval} : I ≤ J ↔ I.carrier ⊆ J.carrier := Iff.rfl
 
 /-- The whole real line $\mathbb{R}$ as an open interval containing $0$. -/
-def ZeroOpenInterval.univ : ZeroOpenInterval where
+@[expose] def ZeroOpenInterval.univ : ZeroOpenInterval where
   carrier := Set.univ
   isOpen := by exact isOpen_univ
   ordConnected := by exact Set.ordConnected_univ
@@ -420,7 +422,7 @@ instance : Inhabited ZeroOpenInterval := ⟨ZeroOpenInterval.univ⟩
 
 /-- Predicate stating that $x : I \to \mathbb{R}^n$ is a $C^1$ curve on the open interval $I$
 solving the ordinary differential equation $\dot{x}(t) = f(t, x(t))$ at every $t \in I$. -/
-def IsOpenIntervalODESol (n : ℕ) (f : ℝ × (Fin n → ℝ) → (Fin n → ℝ))
+@[expose] def IsOpenIntervalODESol (n : ℕ) (f : ℝ × (Fin n → ℝ) → (Fin n → ℝ))
     (I : ZeroOpenInterval) (x : I.carrier → (Fin n → ℝ)) : Prop :=
   ∃ xExt : ℝ → (Fin n → ℝ), ContDiffOn ℝ 1 xExt I.carrier ∧
     (∀ t : I.carrier, xExt t.1 = x t) ∧
@@ -432,7 +434,7 @@ theorem IsOpenIntervalODESol_def (n : ℕ) (f : ℝ × (Fin n → ℝ) → (Fin 
     IsOpenIntervalODESol n f I x ↔
       ∃ xExt : ℝ → (Fin n → ℝ), ContDiffOn ℝ 1 xExt I.carrier ∧
         (∀ t : I.carrier, xExt t.1 = x t) ∧
-        ∀ t : I.carrier, derivWithin xExt I.carrier t.1 = f (t.1, x t) := Iff.rfl
+        ∀ t : I.carrier, derivWithin xExt I.carrier t.1 = f (t.1, x t) := by rfl
 
 /-- Restricting a $C^1$ open-interval ODE solution from $I$ to a subinterval $J \subseteq I$
 yields a $C^1$ ODE solution on $J$. -/
@@ -448,7 +450,7 @@ theorem IsOpenIntervalODESol.restrict {n : ℕ} {f : ℝ × (Fin n → ℝ) → 
 /-- The `Type`-valued presheaf $\mathfrak{B}_{f,0}$ over `ZeroOpenInterval` assigning to each
 open interval $I \ni 0$ the set of $C^1$ solutions of $\dot{x}(t) = f(t, x(t))$ on $I$, with
 restriction maps given by restriction of functions to subintervals. -/
-def openIntervalODEPresheaf (n : ℕ)
+@[expose] def openIntervalODEPresheaf (n : ℕ)
     (f : ℝ × (Fin n → ℝ) → (Fin n → ℝ)) : ZeroOpenIntervalᵒᵖ ⥤ Type where
   obj I := { x : I.unop.carrier → (Fin n → ℝ) // IsOpenIntervalODESol n f I.unop x }
   map ψ := TypeCat.ofHom fun x ↦
@@ -475,7 +477,7 @@ structure ContInterval where
   nonneg : 0 ≤ val
 
 /-- The degenerate continuous interval $[0, 0]$ of length $0$. -/
-def zeroInterval : ContInterval where
+@[expose] def zeroInterval : ContInterval where
   val := 0
   nonneg := by exact le_refl 0
 
@@ -487,7 +489,7 @@ theorem zeroInterval_val : zeroInterval.val = 0 := rfl
 instance : Inhabited ContInterval := ⟨zeroInterval⟩
 
 /-- Complementary continuous interval of length $t - \tau$ for $0 \le \tau \le t$. -/
-def subInterval (t τ : ContInterval) (h : τ.val ≤ t.val) : ContInterval where
+@[expose] def subInterval (t τ : ContInterval) (h : τ.val ≤ t.val) : ContInterval where
   val := t.val - τ.val
   nonneg := by exact sub_nonneg.mpr h
 
@@ -545,7 +547,7 @@ theorem contInterval_comp_offset {a b c : ContInterval} (f : a ⟶ b) (g : b ⟶
     (f ≫ g).offset = f.offset + g.offset := rfl
 
 /-- Left subinterval inclusion $[0, \tau] \hookrightarrow [0, t]$ at offset $0$. -/
-def leftHom (τ t : ContInterval) (h : τ.val ≤ t.val) : τ ⟶ t where
+@[expose] def leftHom (τ t : ContInterval) (h : τ.val ≤ t.val) : τ ⟶ t where
   offset := 0
   offset_nonneg := by exact le_refl 0
   offset_le := by exact sub_nonneg.mpr h
@@ -556,7 +558,7 @@ theorem leftHom_offset (τ t : ContInterval) (h : τ.val ≤ t.val) :
     (leftHom τ t h).offset = 0 := rfl
 
 /-- Right subinterval inclusion $[0, t - \tau] \hookrightarrow [0, t]$ at offset $\tau$. -/
-def rightHom (τ t : ContInterval) (h : τ.val ≤ t.val) : subInterval t τ h ⟶ t where
+@[expose] def rightHom (τ t : ContInterval) (h : τ.val ≤ t.val) : subInterval t τ h ⟶ t where
   offset := τ.val
   offset_nonneg := by exact τ.nonneg
   offset_le := by simp [subInterval]
@@ -567,7 +569,7 @@ theorem rightHom_offset (τ t : ContInterval) (h : τ.val ≤ t.val) :
     (rightHom τ t h).offset = τ.val := rfl
 
 /-- Left endpoint inclusion $[0, 0] \hookrightarrow [0, a]$ at offset $0$. -/
-def startPtHom (a : ContInterval) : zeroInterval ⟶ a where
+@[expose] def startPtHom (a : ContInterval) : zeroInterval ⟶ a where
   offset := 0
   offset_nonneg := by exact le_refl 0
   offset_le := by simp [zeroInterval, a.nonneg]
@@ -577,7 +579,7 @@ def startPtHom (a : ContInterval) : zeroInterval ⟶ a where
 theorem startPtHom_offset (a : ContInterval) : (startPtHom a).offset = 0 := rfl
 
 /-- Right endpoint inclusion $[0, 0] \hookrightarrow [0, a]$ at offset $a$. -/
-def endPtHom (a : ContInterval) : zeroInterval ⟶ a where
+@[expose] def endPtHom (a : ContInterval) : zeroInterval ⟶ a where
   offset := a.val
   offset_nonneg := by exact a.nonneg
   offset_le := by simp [zeroInterval]
@@ -742,7 +744,7 @@ theorem mono_iff_injective {F G : ContIntervalSheaf} (f : F ⟶ G) :
       (congr_arg (fun η : H ⟶ G ↦ η.app (op τ)) hcomp)) z
 
 /-- Binary product $A \times E$ of two continuous interval sheaves, computed sectionwise. -/
-def prod (A E : ContIntervalSheaf) : ContIntervalSheaf where
+@[expose] def prod (A E : ContIntervalSheaf) : ContIntervalSheaf where
   presheaf :=
     { obj := fun X ↦ A.presheaf.obj X × E.presheaf.obj X
       map := fun f ↦ TypeCat.ofHom fun p ↦ (A.presheaf.map f p.1, E.presheaf.map f p.2)
@@ -768,7 +770,7 @@ theorem prod_presheaf_map_apply (A E : ContIntervalSheaf) {X Y : ContIntervalᵒ
     (A.prod E).presheaf.map f p = (A.presheaf.map f p.1, E.presheaf.map f p.2) := rfl
 
 /-- First projection morphism $A \times E \to A$ of continuous interval sheaves. -/
-def prodFst {A E : ContIntervalSheaf} : A.prod E ⟶ A where
+@[expose] def prodFst {A E : ContIntervalSheaf} : A.prod E ⟶ A where
   natTrans :=
     { app := fun _ ↦ TypeCat.ofHom Prod.fst
       naturality := fun {X Y} f ↦ by ext ⟨a, e⟩; rfl }
@@ -780,7 +782,7 @@ theorem prodFst_app_apply {A E : ContIntervalSheaf} (X : ContIntervalᵒᵖ)
     (prodFst (A := A) (E := E)).app X p = p.1 := rfl
 
 /-- Second projection morphism $A \times E \to E$ of continuous interval sheaves. -/
-def prodSnd {A E : ContIntervalSheaf} : A.prod E ⟶ E where
+@[expose] def prodSnd {A E : ContIntervalSheaf} : A.prod E ⟶ E where
   natTrans :=
     { app := fun _ ↦ TypeCat.ofHom Prod.snd
       naturality := fun {X Y} f ↦ by ext ⟨a, e⟩; rfl }
@@ -793,7 +795,7 @@ theorem prodSnd_app_apply {A E : ContIntervalSheaf} (X : ContIntervalᵒᵖ)
 
 /-- Universal pairing morphism $\langle f, g \rangle : B \to A \times E$ into the binary product
 of continuous interval sheaves. -/
-def prodLift {B A E : ContIntervalSheaf} (f : B ⟶ A) (g : B ⟶ E) : B ⟶ A.prod E where
+@[expose] def prodLift {B A E : ContIntervalSheaf} (f : B ⟶ A) (g : B ⟶ E) : B ⟶ A.prod E where
   natTrans :=
     { app := fun X ↦ TypeCat.ofHom fun b ↦ (f.app X b, g.app X b)
       naturality := fun {X Y} s ↦ by
@@ -915,7 +917,7 @@ instance (n : ℕ) (τ : ContInterval) : Module ℝ (ContCurve n τ) where
 /-- Restriction (shift) of a continuous curve $u \in \mathcal{C}([0, \tau_1], \mathbb{R}^n)$ along
 a morphism $f : \tau_0 \to \tau_1$ in $\mathbf{Int}$, sending $t \mapsto u(t + f.\mathrm{offset})$.
 -/
-def shift {n : ℕ} {τ₁ τ₀ : ContInterval} (f : τ₀ ⟶ τ₁) (u : ContCurve n τ₁) :
+@[expose] def shift {n : ℕ} {τ₁ τ₀ : ContInterval} (f : τ₀ ⟶ τ₁) (u : ContCurve n τ₁) :
     ContCurve n τ₀ where
   toFun t := u.toFun ⟨t.1 + f.offset, f.add_offset_mem_Icc t.2⟩
   continuous_toFun := by
@@ -941,7 +943,7 @@ theorem shift_comp {n : ℕ} {τ₂ τ₁ τ₀ : ContInterval} (f : τ₀ ⟶ �
   ext_apply fun t ↦ congr_arg u.toFun (Subtype.ext (add_assoc t.1 f.offset g.offset).symm)
 
 /-- `ContCurve.shift f` bundled as an $\mathbb{R}$-linear map. -/
-def shiftLinearMap {n : ℕ} {τ₁ τ₀ : ContInterval} (f : τ₀ ⟶ τ₁) :
+@[expose] def shiftLinearMap {n : ℕ} {τ₁ τ₀ : ContInterval} (f : τ₀ ⟶ τ₁) :
     ContCurve n τ₁ →ₗ[ℝ] ContCurve n τ₀ where
   toFun := shift f
   map_add' _ _ := by apply ContCurve.ext; rfl
@@ -994,7 +996,7 @@ theorem exists_glued_continuous_curve {n : ℕ} (t τ : ContInterval) (h : τ.va
 
 /-- Continuous interval sheaf of continuous curves $\tau \mapsto \mathcal{C}([0, \tau],
 \mathbb{R}^n)$ with restriction by translation. -/
-def contCurveSheaf (n : ℕ) : ContIntervalSheaf where
+@[expose] def contCurveSheaf (n : ℕ) : ContIntervalSheaf where
   presheaf :=
     { obj := fun A ↦ ContCurve n A.unop
       map := fun f ↦ TypeCat.ofHom (ContCurve.shift f.unop)
@@ -1025,7 +1027,7 @@ theorem contCurveSheaf_map_apply (n : ℕ) {τ₁ τ₀ : ContInterval} (f : τ�
 
 /-- Continuous interval sheaf $\tau \mapsto \mathcal{C}([0, \tau], \mathbb{R}^n) \times \mathbb{R}$
 shifting pairs by $(u, \vartheta) \mapsto (u(\cdot + \sigma), \vartheta - \sigma)$. -/
-def contCurveShiftSheaf (n : ℕ) : ContIntervalSheaf where
+@[expose] def contCurveShiftSheaf (n : ℕ) : ContIntervalSheaf where
   presheaf :=
     { obj := fun A ↦ ContCurve n A.unop × ℝ
       map := fun f ↦ TypeCat.ofHom fun p ↦ (p.1.shift f.unop, p.2 - f.unop.offset)

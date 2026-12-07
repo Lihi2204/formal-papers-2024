@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Georgios Grekas, Charalambos G. Makridakis,
    "Deep Ritz-Finite Element methods: Neural Network Methods trained with Finite Elements",
-   arXiv:2409.08362 (v1), https://arxiv.org/abs/2409.08362, DOI:
+   arXiv:2409.08362 (v4), https://arxiv.org/abs/2409.08362, DOI:
    https://doi.org/10.1016/j.cma.2025.117798. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 # 2D Model Poisson Problem, Uniform Triangulation, and Smooth ResNet Architecture
 
 Formalization of Section 3 (`\label{NR}`) from `DeepRitz_FE.tex`
-(`arXiv:2409.08362v1`): unit square domain `(0, 1)²` (`modelSquareOpen`), exact minimizer
+(`arXiv:2409.08362v4`): unit square domain `(0, 1)²` (`modelSquareOpen`), exact minimizer
 `u_e(x₁, x₂) = sin(2π x₁) sin(2π x₂)` (`\eqref{eq:uexact}`), forcing `f = 8π² u_e`, weak
 solvability and unique minimization `E(u_e) = -π² < 0` on `H¹_0((0, 1)²)`, uniform `2 M²`
 triangulation (`modelTriMesh`), collocation/Nitsche parameters (`c = 40`, `α = 40`), and the

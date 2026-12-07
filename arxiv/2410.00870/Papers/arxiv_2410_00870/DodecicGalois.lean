@@ -40,7 +40,7 @@ degree invariants for an irreducible rational trinomial `f(x) = x^{12} + a x^6 +
 
 ## Source correspondence
 
-Corresponds to `dodecics-v2.tex` (`arXiv:2410.00870v2`),
+Corresponds to `dodecics-v2.tex` (`arXiv:2410.00870v3`),
 Sections `\label{G12a}` and `\label{G12b}`, lines 231–464.
 
 ## Formalization Notes

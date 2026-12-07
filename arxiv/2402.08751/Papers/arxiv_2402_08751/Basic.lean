@@ -160,7 +160,7 @@ def NNRep.negate {n : ℕ} {f : BooleanFunction n} (r : NNRep f) :
 
 @[simp] theorem NNRep.size_negate {n : ℕ} {f : BooleanFunction n} (r : NNRep f) :
     r.negate.size = r.size :=
-  Nat.add_comm _ _
+  Nat.add_comm r.neg.card r.pos.card
 
 /-- Every Boolean function admits a trivial NN representation of size `2 ^ n` using all binary
 input vectors as anchors. -/
@@ -379,6 +379,31 @@ theorem ratResolution_half : ratResolution (1 / 2 : ℚ) = 2 := by
   rw [h1, h2]
   simp [clog_two_two, clog_two_three]
 
+theorem ratResolution_neg (q : ℚ) : ratResolution (-q) = ratResolution q := by
+  simp [ratResolution_eq_max_clog, Rat.neg_num, Rat.neg_den]
+
+theorem ratResolution_neg_one : ratResolution (-1) = 1 := by
+  rw [show (-1 : ℚ) = -(1 : ℚ) from rfl, ratResolution_neg, ratResolution_one]
+
+theorem ratResolution_neg_two : ratResolution (-2) = 2 := by
+  rw [show (-2 : ℚ) = -(2 : ℚ) from rfl, ratResolution_neg]
+  have h2 : ratResolution (2 : ℚ) = 2 := by
+    rw [show (2 : ℚ) = ((2 : ℤ) : ℚ) from rfl, ratResolution_intCast]
+    simp [clog_two_three]
+  exact h2
+
+theorem abs_num_add_one_le_natAbs_add_one (q : ℚ) :
+    |(q.num : ℝ) + 1| ≤ (q.num.natAbs : ℝ) + 1 := by
+  calc
+    |(q.num : ℝ) + 1| ≤ |(q.num : ℝ)| + |(1 : ℝ)| := abs_add_le _ _
+    _ = (q.num.natAbs : ℝ) + 1 := by simp [Int.cast_abs]
+
+/-- Literal `|a + 1|` from Definition 3 (`main.tex:223`) vanishes at `a = -1` (hitting `log₂ 0`)
+and differs on `±2`, unlike `ratResolution`. -/
+theorem ratResolution_literal_num_defect :
+    |((-1 : ℤ) : ℝ) + 1| = 0 ∧ |((-2 : ℤ) : ℝ) + 1| < |((2 : ℤ) : ℝ) + 1| := by
+  norm_num
+
 /-- Resolution of a rational vector `v : Fin m → ℚ`. -/
 noncomputable def vecResolution {m : ℕ} (v : Fin m → ℚ) : ℕ :=
   Finset.univ.sup fun i => ratResolution (v i)
@@ -487,8 +512,8 @@ noncomputable def RationalNNRep.toNNRep {n : ℕ} {f : BooleanFunction n}
     (r : RationalNNRep f) : r.toNNRep.size = r.size := by
   classical
   simp only [RationalNNRep.toNNRep, NNRep.size, RationalNNRep.size]
-  rw [Finset.card_image_of_injective _ ratVecToEucl_injective,
-    Finset.card_image_of_injective _ ratVecToEucl_injective]
+  rw [Finset.card_image_of_injective r.pos ratVecToEucl_injective,
+    Finset.card_image_of_injective r.neg ratVecToEucl_injective]
 
 theorem RationalNNRep.nnComplexity_le {n : ℕ} {f : BooleanFunction n} (r : RationalNNRep f) :
     nnComplexity f ≤ r.size := by
@@ -504,7 +529,7 @@ theorem RationalNNRep.resolution_le {n : ℕ} {f : BooleanFunction n} (r : Ratio
   intro a ha
   rw [Finset.sup_le_iff]
   intro j _
-  rcases Finset.mem_union.mp ha with hp | hq
+  rcases Finset.mem_union.mp (ha : a ∈ r.pos ∪ r.neg) with hp | hq
   · exact hP a hp j
   · exact hN a hq j
 
@@ -519,7 +544,7 @@ def RationalNNRep.negate {n : ℕ} {f : BooleanFunction n} (r : RationalNNRep f)
 
 @[simp] theorem RationalNNRep.size_negate {n : ℕ} {f : BooleanFunction n}
     (r : RationalNNRep f) : r.negate.size = r.size :=
-  Nat.add_comm _ _
+  Nat.add_comm r.neg.card r.pos.card
 
 @[simp] theorem RationalNNRep.resolution_negate {n : ℕ} {f : BooleanFunction n}
     (r : RationalNNRep f) : r.negate.resolution = r.resolution := by
@@ -684,12 +709,16 @@ def RationalNNRep.congr {n : ℕ} {f g : BooleanFunction n} (h : ∀ x, f x = g 
 
 @[simp] theorem RationalNNRep.size_congr {n : ℕ} {f g : BooleanFunction n}
     (h : ∀ x, f x = g x) (r : RationalNNRep f) : (r.congr h).size = r.size := by
-  simp [RationalNNRep.congr, RationalNNRep.size]
+  have hpos : (r.congr h).pos = r.pos := by simp [RationalNNRep.congr]
+  have hneg : (r.congr h).neg = r.neg := by simp [RationalNNRep.congr]
+  simp [RationalNNRep.size, hpos, hneg]
 
 @[simp] theorem RationalNNRep.resolution_congr {n : ℕ} {f g : BooleanFunction n}
     (h : ∀ x, f x = g x) (r : RationalNNRep f) :
     (r.congr h).resolution = r.resolution := by
-  simp [RationalNNRep.congr, RationalNNRep.resolution]
+  have hpos : (r.congr h).pos = r.pos := by simp [RationalNNRep.congr]
+  have hneg : (r.congr h).neg = r.neg := by simp [RationalNNRep.congr]
+  simp [RationalNNRep.resolution, hpos, hneg]
 
 /-! ### Threshold Functions, Polytopes, and Regularity Conditions -/
 

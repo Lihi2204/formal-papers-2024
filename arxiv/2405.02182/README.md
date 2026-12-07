@@ -1,5 +1,7 @@
 # Hybridizable Discontinuous Galerkin Methods for Solving the Two-Fluid Plasma Model (`arXiv:2405.02182`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical derivations, stability theorems, HDG algebraic reductions,
 and analytical PDE/dispersion models in Andrew Ho and Uri Shumlak,
 *"Hybridizable discontinuous Galerkin methods for solving the two-fluid plasma model"*.
@@ -9,7 +11,7 @@ and analytical PDE/dispersion models in Andrew Ho and Uri Shumlak,
 - **Title**: *Hybridizable discontinuous Galerkin methods for solving the two-fluid plasma model*
 - **Author(s)**: Andrew Ho, Uri Shumlak
 - **Copyright**: Copyright © 2024 Andrew Ho, Uri Shumlak (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.02182 (`arXiv:2405.02182`, 2024-05-03); arXiv math.NA
+- **Source**: https://arxiv.org/abs/2405.02182 (`arXiv:2405.02182v1`, 2024-05-03); arXiv math.NA
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

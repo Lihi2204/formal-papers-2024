@@ -19,39 +19,39 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 This module formalizes the bi-Lipschitz, expansive hyperbolic, and self-similar metric predicates
 from Artigue, Ferrari, and Groisman (*Nonstandard analysis of asymptotic points of expansive
-systems*, `arXiv:2412.10201`), together with Lemma `\ref{lemahiper}` on exponential contraction
+systems*, `arXiv:2412.10201v1`), together with Lemma 6.2 on exponential contraction
 along bounded semi-orbits.
 
 ## Main declarations
 
-- `Papers.«arxiv-2412.10201».IsBiLipschitzMetric`, `isBiLipschitzMetric_def`,
+- `Papers.arxiv_2412_10201.IsBiLipschitzMetric`, `isBiLipschitzMetric_def`,
   `isBiLipschitzMetric_iff`, `IsBiLipschitzMetric.symm`, `isBiLipschitzMetric_symm_iff`,
   `IsBiLipschitzMetric.zpow_dist_le`:
   bi-Lipschitz metrics for homeomorphisms and integer-iterate distortion bounds.
-- `Papers.«arxiv-2412.10201».IsExpansiveHyperbolicMetric`, `isExpansiveHyperbolicMetric_def`,
+- `Papers.arxiv_2412_10201.IsExpansiveHyperbolicMetric`, `isExpansiveHyperbolicMetric_def`,
   `isExpansiveHyperbolicMetric_iff`, `IsExpansiveHyperbolicMetric.symm`,
   `isExpansiveHyperbolicMetric_symm_iff`:
   expansive hyperbolic metrics and inversion symmetry.
-- `Papers.«arxiv-2412.10201».IsSelfSimilarMetric`, `isSelfSimilarMetric_def`,
+- `Papers.arxiv_2412_10201.IsSelfSimilarMetric`, `isSelfSimilarMetric_def`,
   `isSelfSimilarMetric_iff`, `IsSelfSimilarMetric.isExpansiveHyperbolicMetric`,
   `IsSelfSimilarMetric.symm`, `isSelfSimilarMetric_symm_iff`,
   `isSelfSimilarMetric_of_forall_dist_le_eq`:
   self-similar metrics, upgrade to expansive hyperbolic metrics, and sufficiency from local
   maximum-distance equality.
-- `Papers.«arxiv-2412.10201».IsExpansiveHyperbolicMetric.dist_zpow_le_div_nat`,
-  `Papers.«arxiv-2412.10201».IsExpansiveHyperbolicMetric.dist_neg_zpow_le_div_nat`:
-  exponential contraction along forward and backward bounded semi-orbits (`\ref{lemahiper}`).
+- `Papers.arxiv_2412_10201.IsExpansiveHyperbolicMetric.dist_zpow_le_div_nat`,
+  `Papers.arxiv_2412_10201.IsExpansiveHyperbolicMetric.dist_neg_zpow_le_div_nat`:
+  exponential contraction along forward and backward bounded semi-orbits (Lemma 6.2).
 
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2412.10201v1`):
 - §1 (line 175) and §2 (lines 335–353): `IsBiLipschitzMetric`, `IsExpansiveHyperbolicMetric`,
   `IsSelfSimilarMetric`.
-- §6, `\label{lemahiper}` (lines 805–819): `IsExpansiveHyperbolicMetric.dist_zpow_le_div_nat`,
+- §6, Lemma 6.2 (lines 805–819): `IsExpansiveHyperbolicMetric.dist_zpow_le_div_nat`,
   `IsExpansiveHyperbolicMetric.dist_neg_zpow_le_div_nat`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2412_10201
 
@@ -63,7 +63,7 @@ section MetricDefs
 
 /-- A pseudometric is bi-Lipschitz for a homeomorphism `f : X ≃ₜ X` with Lipschitz constant `lam`
 if `max (dist (f x) (f y)) (dist (f.symm x) (f.symm y)) ≤ lam * dist x y` for all `x, y : X`. -/
-def IsBiLipschitzMetric {X : Type*} [PseudoMetricSpace X] (lam : ℝ) (f : X ≃ₜ X) : Prop :=
+@[expose] def IsBiLipschitzMetric {X : Type*} [PseudoMetricSpace X] (lam : ℝ) (f : X ≃ₜ X) : Prop :=
   ∀ x y : X, max (dist (f x) (f y)) (dist (f.symm x) (f.symm y)) ≤ lam * dist x y
 
 /-- Definitional unfolding of `IsBiLipschitzMetric`. -/
@@ -118,7 +118,8 @@ theorem IsBiLipschitzMetric.zpow_dist_le {X : Type*} [PseudoMetricSpace X]
 `c` and expanding factor `lam` if `1 < lam`, `IsTwoSidedExpansiveWith c f`, and every pair at
 distance `≤ c` satisfies `lam * dist x y ≤ max (dist (f x) (f y)) (dist (f.symm x) (f.symm y))`.
 -/
-def IsExpansiveHyperbolicMetric {X : Type*} [MetricSpace X] (c lam : ℝ) (f : X ≃ₜ X) : Prop :=
+@[expose] def IsExpansiveHyperbolicMetric {X : Type*} [MetricSpace X] (c lam : ℝ) (f : X ≃ₜ X) :
+    Prop :=
   1 < lam ∧ IsTwoSidedExpansiveWith c f ∧
     ∀ x y : X, dist x y ≤ c → lam * dist x y ≤ max (dist (f x) (f y)) (dist (f.symm x) (f.symm y))
 
@@ -152,7 +153,7 @@ theorem isExpansiveHyperbolicMetric_symm_iff {X : Type*} [MetricSpace X] {c lam 
 /-- A metric on `X` is self-similar for `f : X ≃ₜ X` with expansivity constant `c` and expanding
 factor `lam` if `1 < lam`, `IsTwoSidedExpansiveWith c f`, and every pair with `dist x y ≤ c`
 satisfies `max (dist (f x) (f y)) (dist (f.symm x) (f.symm y)) = lam * dist x y`. -/
-def IsSelfSimilarMetric {X : Type*} [MetricSpace X] (c lam : ℝ) (f : X ≃ₜ X) : Prop :=
+@[expose] def IsSelfSimilarMetric {X : Type*} [MetricSpace X] (c lam : ℝ) (f : X ≃ₜ X) : Prop :=
   1 < lam ∧ IsTwoSidedExpansiveWith c f ∧
     ∀ x y : X, dist x y ≤ c → max (dist (f x) (f y)) (dist (f.symm x) (f.symm y)) = lam * dist x y
 

@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2410.01126"
     source_category: "arxiv"
     arxiv: "2410.01126"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2024-11-06"
     doi: "10.1017/S0004972724001199"
     venue: "Bull. Aust. Math. Soc. 112 (2025) 274-289"

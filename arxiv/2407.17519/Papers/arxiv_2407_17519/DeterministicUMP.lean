@@ -71,10 +71,10 @@ Section 5, lines 824–827):
 
 For mathematical notes on the $(k + 1)$-point ergodic normalization, the initial-scale term
 $\|g(z_0)\|$, and the parallelogram estimate in Equation (33), see
-`Papers/arxiv_2407_17519/README.md` (`## Formalization Notes`, Sections 1–2).
+`README.md` (`## Formalization Notes`, Sections 1–2).
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Set
 open scoped InnerProductSpace Topology
@@ -92,7 +92,7 @@ variable {n : ℕ} (Q : Set (EuclideanSpace ℝ (Fin n)))
 /-- Trajectory `(z_k, L_k)` of the deterministic Universal Mirror Proximal method on `Q ⊆ ℝ^n`
 for operator `g`, diameter bound `D`, initial anchor `z₀`, and general initial step-size scale
 `L₀`. -/
-noncomputable def umpIterGen : ℕ → EuclideanSpace ℝ (Fin n) × ℝ
+@[expose] noncomputable def umpIterGen : ℕ → EuclideanSpace ℝ (Fin n) × ℝ
   | 0 => (z₀, L₀)
   | k + 1 =>
     let p := umpIterGen k
@@ -114,21 +114,22 @@ theorem umpIterGen_succ (k : ℕ) :
 
 /-- Anchor sequence `z_k` of the deterministic Universal Mirror Proximal method with general
 initial scale `L₀`. -/
-noncomputable def umpZGen (k : ℕ) : EuclideanSpace ℝ (Fin n) := (umpIterGen Q g D z₀ L₀ k).1
+@[expose] noncomputable def umpZGen (k : ℕ) : EuclideanSpace ℝ (Fin n) :=
+  (umpIterGen Q g D z₀ L₀ k).1
 
 /-- Definitional unfolding of `umpZGen`. -/
 theorem umpZGen_def (k : ℕ) : umpZGen Q g D z₀ L₀ k = (umpIterGen Q g D z₀ L₀ k).1 := rfl
 
 /-- Adaptive step-size scale sequence `L_k` of the deterministic Universal Mirror Proximal method
 with general initial scale `L₀`. -/
-noncomputable def umpLGen (k : ℕ) : ℝ := (umpIterGen Q g D z₀ L₀ k).2
+@[expose] noncomputable def umpLGen (k : ℕ) : ℝ := (umpIterGen Q g D z₀ L₀ k).2
 
 /-- Definitional unfolding of `umpLGen`. -/
 theorem umpLGen_def (k : ℕ) : umpLGen Q g D z₀ L₀ k = (umpIterGen Q g D z₀ L₀ k).2 := rfl
 
 /-- Extragradient midpoint sequence `w_k = proxMin Q (g z_k) z_k L_k` of the deterministic
 Universal Mirror Proximal method with general initial scale `L₀`. -/
-noncomputable def umpWGen (k : ℕ) : EuclideanSpace ℝ (Fin n) :=
+@[expose] noncomputable def umpWGen (k : ℕ) : EuclideanSpace ℝ (Fin n) :=
   proxMin Q (g (umpZGen Q g D z₀ L₀ k)) (umpZGen Q g D z₀ L₀ k) (umpLGen Q g D z₀ L₀ k)
 
 /-- Definitional unfolding of `umpWGen`. -/
@@ -169,21 +170,21 @@ theorem umpLGen_succ (k : ℕ) :
 
 /-- Canonical anchor sequence `z_k` of the deterministic Universal Mirror Proximal method with
 initial scale `L_0 = ‖g z₀‖`. -/
-noncomputable def umpZ (k : ℕ) : EuclideanSpace ℝ (Fin n) := umpZGen Q g D z₀ ‖g z₀‖ k
+@[expose] noncomputable def umpZ (k : ℕ) : EuclideanSpace ℝ (Fin n) := umpZGen Q g D z₀ ‖g z₀‖ k
 
 /-- Definitional unfolding of `umpZ`. -/
 theorem umpZ_def (k : ℕ) : umpZ Q g D z₀ k = umpZGen Q g D z₀ ‖g z₀‖ k := rfl
 
 /-- Canonical adaptive step-size sequence `L_k` of the deterministic Universal Mirror Proximal
 method with initial scale `L_0 = ‖g z₀‖`. -/
-noncomputable def umpL (k : ℕ) : ℝ := umpLGen Q g D z₀ ‖g z₀‖ k
+@[expose] noncomputable def umpL (k : ℕ) : ℝ := umpLGen Q g D z₀ ‖g z₀‖ k
 
 /-- Definitional unfolding of `umpL`. -/
 theorem umpL_def (k : ℕ) : umpL Q g D z₀ k = umpLGen Q g D z₀ ‖g z₀‖ k := rfl
 
 /-- Canonical midpoint sequence `w_k` of the deterministic Universal Mirror Proximal method with
 initial scale `L_0 = ‖g z₀‖`. -/
-noncomputable def umpW (k : ℕ) : EuclideanSpace ℝ (Fin n) := umpWGen Q g D z₀ ‖g z₀‖ k
+@[expose] noncomputable def umpW (k : ℕ) : EuclideanSpace ℝ (Fin n) := umpWGen Q g D z₀ ‖g z₀‖ k
 
 /-- Definitional unfolding of `umpW`. -/
 theorem umpW_def (k : ℕ) : umpW Q g D z₀ k = umpWGen Q g D z₀ ‖g z₀‖ k := rfl
@@ -220,7 +221,7 @@ theorem umpL_succ (k : ℕ) :
 
 /-- Normalized `(k + 1)`-point ergodic midpoint average `((k + 1)⁻¹) • ∑_{i = 0}^k w_i` for general
 initial scale `L₀`. -/
-noncomputable def umpAvgGen (k : ℕ) : EuclideanSpace ℝ (Fin n) :=
+@[expose] noncomputable def umpAvgGen (k : ℕ) : EuclideanSpace ℝ (Fin n) :=
   ((k + 1 : ℝ)⁻¹) • ∑ i ∈ Finset.range (k + 1), umpWGen Q g D z₀ L₀ i
 
 /-- Definitional unfolding of `umpAvgGen`. -/
@@ -235,7 +236,8 @@ theorem umpAvgGen_zero : umpAvgGen Q g D z₀ L₀ 0 = umpWGen Q g D z₀ L₀ 0
 
 /-- Canonical `(k + 1)`-point ergodic midpoint average `((k + 1)⁻¹) • ∑_{i = 0}^k w_i` with
 `L_0 = ‖g z₀‖`. -/
-noncomputable def umpAvg (k : ℕ) : EuclideanSpace ℝ (Fin n) := umpAvgGen Q g D z₀ ‖g z₀‖ k
+@[expose] noncomputable def umpAvg (k : ℕ) : EuclideanSpace ℝ (Fin n) :=
+  umpAvgGen Q g D z₀ ‖g z₀‖ k
 
 /-- Definitional unfolding of `umpAvg`. -/
 theorem umpAvg_def (k : ℕ) : umpAvg Q g D z₀ k = umpAvgGen Q g D z₀ ‖g z₀‖ k := rfl
@@ -820,6 +822,7 @@ theorem ump_isApproxVISolution_of_ge {k : ℕ}
 
 /-- Set of Hölder iteration-complexity values `(16 * Lν / ε) ^ (2 / (1 + ν)) * D ^ 2` ranged over
 all valid Hölder parameter pairs `(ν, Lν)` for `g` on `Q`. -/
+@[expose]
 noncomputable def umpHolderComplexitySet (Q : Set (EuclideanSpace ℝ (Fin n)))
     (g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)) (D ε : ℝ) : Set ℝ :=
   (fun p : ℝ × ℝ ↦ (16 * p.2 / ε) ^ (2 / (1 + p.1)) * D ^ 2) ''
@@ -913,18 +916,16 @@ private lemma isMinOn_half_norm_sq_zero {n : ℕ} (Q : Set (EuclideanSpace ℝ (
   simp only [norm_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, mul_zero]
   positivity
 
-private lemma abs_sqrt_sub_sqrt_le_1d (a b : ℝ) :
+private lemma abs_sqrt_sub_sqrt_le_1d {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
     |Real.sqrt a - Real.sqrt b| ≤ Real.sqrt |a - b| := by
   wlog hab : a ≤ b generalizing a b
-  · rw [abs_sub_comm, abs_sub_comm a b]; exact this b a (le_of_not_ge hab)
+  · rw [abs_sub_comm, abs_sub_comm a b]; exact this hb ha (le_of_not_ge hab)
   rw [show |a - b| = b - a by rw [abs_sub_comm, abs_of_nonneg (sub_nonneg.mpr hab)],
     abs_sub_comm, abs_of_nonneg (sub_nonneg.mpr (Real.sqrt_le_sqrt hab))]
-  rcases le_or_gt a 0 with ha | ha
-  · rw [Real.sqrt_eq_zero_of_nonpos ha, sub_zero]; exact Real.sqrt_le_sqrt (by linarith)
-  · refine Real.le_sqrt_of_sq_le ?_
-    have hprod : 0 ≤ Real.sqrt a * (Real.sqrt b - Real.sqrt a) :=
-      mul_nonneg (Real.sqrt_nonneg a) (sub_nonneg.mpr (Real.sqrt_le_sqrt hab))
-    nlinarith [Real.mul_self_sqrt ha.le, Real.mul_self_sqrt (ha.le.trans hab)]
+  refine Real.le_sqrt_of_sq_le ?_
+  have hprod : 0 ≤ Real.sqrt a * (Real.sqrt b - Real.sqrt a) :=
+    mul_nonneg (Real.sqrt_nonneg a) (sub_nonneg.mpr (Real.sqrt_le_sqrt hab))
+  nlinarith [Real.mul_self_sqrt ha, Real.mul_self_sqrt hb]
 
 section Counterexamples1D
 
@@ -1086,7 +1087,7 @@ theorem exists_counterexample_paper_lemma2 :
     dsimp only [f]
     rw [max_eq_right hs.1, max_eq_right ht.1, ← Real.sqrt_eq_rpow, one_mul,
       show |10 + Real.sqrt s - (10 + Real.sqrt t)| = |Real.sqrt s - Real.sqrt t| by ring_nf]
-    exact abs_sqrt_sub_sqrt_le_1d s t
+    exact abs_sqrt_sub_sqrt_le_1d hs.1 ht.1
   have hgz₀ : ‖g 0‖ = 10 := by
     rw [norm_fin1]
     simp only [g, f, PiLp.zero_apply, max_self, Real.sqrt_zero, add_zero, single_zero_apply]
@@ -1241,7 +1242,7 @@ theorem exists_counterexample_paper_theorem1 :
       abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 100)]
     have hdiff : |(s + 10) - (t + 10)| = |s - t| := by ring_nf
     exact mul_le_mul_of_nonneg_left
-      (hdiff ▸ abs_sqrt_sub_sqrt_le_1d (s + 10) (t + 10)) (by norm_num)
+      (hdiff ▸ abs_sqrt_sub_sqrt_le_1d (by linarith [hs.1]) (by linarith [ht.1])) (by norm_num)
   set γ₀ : ℝ := 1 + (1 / 100) * Real.sqrt 10
   have hγ₀_pos : 0 < γ₀ := by positivity
   have hL₀_eq : ‖g 0‖ = γ₀ := by
@@ -1404,7 +1405,17 @@ theorem exists_deterministicUMP_witness_fin2 :
       rw [← Real.sqrt_sq (norm_nonneg r), hr_sq, Real.sqrt_sq_eq_abs, ← Real.sqrt_eq_rpow]
       have hcoord : |x 0 - y 0| ≤ ‖x - y‖ := by
         simpa [Real.norm_eq_abs] using PiLp.norm_apply_le (x - y) 0
-      exact (abs_sqrt_sub_sqrt_le_1d (x 0 + 1) (y 0 + 1)).trans
+      have hx0 : 0 ≤ x 0 + 1 := by
+        have h1 : |x 0| ≤ 1 := le_trans
+          (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le x 0)
+          (by simpa [Q, Metric.mem_closedBall, dist_zero_right] using hx)
+        linarith [(abs_le.mp h1).1]
+      have hy0 : 0 ≤ y 0 + 1 := by
+        have h1 : |y 0| ≤ 1 := le_trans
+          (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le y 0)
+          (by simpa [Q, Metric.mem_closedBall, dist_zero_right] using hy)
+        linarith [(abs_le.mp h1).1]
+      exact (abs_sqrt_sub_sqrt_le_1d hx0 hy0).trans
         ((show |(x 0 + 1) - (y 0 + 1)| = |x 0 - y 0| by ring_nf) ▸ Real.sqrt_le_sqrt hcoord)
     have hs_norm : ‖s‖ ≤ 2 * ‖x - y‖ ^ (1 / 2 : ℝ) := by
       have hs_eq : ‖s‖ = ‖x - y‖ := (sq_eq_sq₀ (norm_nonneg s) (norm_nonneg (x - y))).mp <| by

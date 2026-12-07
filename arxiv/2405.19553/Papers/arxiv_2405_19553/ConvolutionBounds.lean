@@ -25,7 +25,7 @@ import TauCeti.Probability.Distributions.Gaussian.Affine
 # Convolution Log-Sobolev Subadditivity, TRE TV Bounds, and Initialization Bounds
 
 This module formalizes Sections 3.2.2–3.3 (`main.tex:873–952`) of Holden Lee & Matheau
-Santana-Gijzen (`arXiv:2405.19553v1`), establishing subadditivity of log-Sobolev constants under
+Santana-Gijzen (`arXiv:2405.19553v2`), establishing subadditivity of log-Sobolev constants under
 convolution, total variation convergence bounds for Telescoping Ratio Estimation (TRE), and
 warm Gaussian initialization and discretization bounds:
 

@@ -26,7 +26,7 @@ import PaperLib.Probability.Combinatorics.SetBernoulli.SecondMoment
 This module establishes disjoint-edge indicator moment factorization, joint cumulant vanishing for
 edge-disconnected subgraph families, variance upper and lower bounds for `G.copyCount H`, and the
 necessity direction (`rucinski_clt_necessity`) of Ruciński's 1988 subgraph central limit theorem
-(Theorem 5.1 `\label{lem:Rucinski}` in Section 5 of `arXiv:2405.13914v1`).
+(Theorem 5.1 `\label{lem:Rucinski}` in Section 5 of `arXiv:2405.13914v2`).
 
 ## Main declarations
 
@@ -41,7 +41,7 @@ necessity direction (`rucinski_clt_necessity`) of Ruciński's 1988 subgraph cent
 
 ## Source correspondence
 
-Corresponds to Section 5 (Theorem 5.1 `\label{lem:Rucinski}`) of `arXiv:2405.13914v1`.
+Corresponds to Section 5 (Theorem 5.1 `\label{lem:Rucinski}`) of `arXiv:2405.13914v2`.
 
 ## Formalization notes
 

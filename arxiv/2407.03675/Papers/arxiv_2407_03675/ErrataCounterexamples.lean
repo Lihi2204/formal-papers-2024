@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrei Vasin, "Characterization of weakly
-   porous sets via dyadic coverings", arXiv:2407.03675v1, https://arxiv.org/abs/2407.03675.
+   porous sets via dyadic coverings", arXiv:2407.03675v2, https://arxiv.org/abs/2407.03675.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 Formal `sorry`-free counterexamples proved under standard Lean axioms, witnessing the errata items
 in `README.md#formalization-notes` for `main.tex`
-(`arXiv:2407.03675v1`):
+(`arXiv:2407.03675v2`):
 
 1. **Omitted $R \cap E \neq \emptyset$ hypothesis**: `singletonZero = {0}` with `farUnitCube`,
    `farDyadicCube`, and `farBigCube` refutes the unguarded Proposition 2 estimates and the
@@ -44,7 +44,7 @@ The fat Cantor counterexample (`svcSet`) for $|\overline{E}| = 0$ lives in
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2407.03675v1`, Remark 1, Proposition 2 /
+- `main.tex` (`arXiv:2407.03675v2`, Remark 1, Proposition 2 /
   `p_en`, Theorem 6 / `t_main`, and Theorem 7 / `cor3`); see `README.md#formalization-notes`.
 
 ## Formalization notes

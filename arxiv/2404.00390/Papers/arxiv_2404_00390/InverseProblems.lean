@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Younes Belkouchi, Jean-Christophe Pesquet,
    Audrey Repetti, Hugues Talbot, "Learning truly monotone operators with applications to
-   nonlinear inverse problems", arXiv:2404.00390 (v1), https://arxiv.org/abs/2404.00390v1.
+   nonlinear inverse problems", arXiv:2404.00390 (v2), https://arxiv.org/abs/2404.00390v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 Formalization of Section 4.2 (direct regularized and least-squares regularized monotone inclusion
 formulations, existence and uniqueness, PnP-FBF convergence, and zero-regularization inversion)
 for Belkouchi, Pesquet, Repetti, and Talbot, *Learning truly monotone operators with applications
-to nonlinear inverse problems* (`arXiv:2404.00390v1`), under standard Lean axioms.
+to nonlinear inverse problems* (`arXiv:2404.00390v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -51,7 +51,7 @@ to nonlinear inverse problems* (`arXiv:2404.00390v1`), under standard Lean axiom
 
 ## Source correspondence
 
-Corresponds to `arXiv:2404.00390v1` (`main_learning_monotone.tex`):
+Corresponds to `arXiv:2404.00390v2` (`main_learning_monotone.tex`):
 - Section 4.2 (`\eqref{e:maininverse}`, `\eqref{e:problem_functions}`): reduction theorems.
 - Proposition 4.1: existence and strong-convexity uniqueness.
 - Section 4.2 PnP-FBF convergence (lines 1355–1357): Armijo–Goldstein convergence theorems.

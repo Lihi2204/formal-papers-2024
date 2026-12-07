@@ -20,10 +20,10 @@ and 4 of `arXiv:2401.11548v1`:
 1. Finite-horizon Markov bridge `hasPureBirthCylinderLaw_caBirthEvent` proving that `caBirthEvent`
    under `caTrajMeasure G₁ uniformAttachmentFun 0 2` satisfies `HasPureBirthCylinderLaw`.
 2. Exact trajectory indicator identities, Lemma 1
-   (`\label{lem0}` + connected/disconnected counterexamples to `#(Ẽ₁ ∩ E₁) = #Ṽ₁ + 1`), Lemma 2
-   (`\label{lem2}` + `K₃` equality witness at `n = 2`), Lemma 3, Lemma 4
-   (`\label{lem3}` + `quadDiagGraph` counterexample to `\label{lem3-01}`), Theorem 1, Corollary
-   1, Corollary 2 (`\label{cor}` + `\label{c11-a}`),
+   (plus connected/disconnected counterexamples to `#(Ẽ₁ ∩ E₁) = #Ṽ₁ + 1`), Lemma 2
+   (plus `K₃` equality witness at `n = 2`), Lemma 3, Lemma 4
+   (plus `quadDiagGraph` counterexample to Eq. (21)), Theorem 1, Corollary
+   1, Corollary 2 (with Eq. (26)),
    and concrete non-vacuity theorems on `triangleInitialGraph` and `quadDiagGraph`.
 
 ## Main declarations
@@ -47,31 +47,30 @@ and 4 of `arXiv:2401.11548v1`:
 
 ## Source correspondence (`CA-08.tex`, `arXiv:2401.11548v1`)
 
-- Section 4.1 (Lemma 1 `\label{lem0}`, Lemma 2 `\label{lem2}`, Lemma 3 `\label{borel}`, Lemma 4
-  `\label{lem3}`): `ca_lem0_stepProb_pos`, `ca_lem0_stepProb_strictAnti`,
+- Section 5.1 (Lemma 1, Lemma 2, Lemma 3, Lemma 4):
+  `ca_lem0_stepProb_pos`, `ca_lem0_stepProb_strictAnti`,
   `ca_lem0_active_handshaking_ae`, `ca_lem2_cond_le_prob`, `ca_lem2_cond_lt_prob`,
   `ca_lem3_borel_cantelli`, `ca_lem4_pairwise_neg_corr`.
-- Section 2 & 4.2 (`\label{c01}`, Theorem 1 `\label{main}`,
-  Corollary 1 `\label{cor0}`, Corollary 2 `\label{cor}`):
+- Section 2 & Section 5.2 (Eq. (22), Theorem 1, Corollary 1, Corollary 2):
   `caTotalTrianglesAt_sub_init_ae`, `caCardActiveVerticesAt_sub_init_ae`,
   `caTotalTrianglesAt_eq_card_active_ae`, `ca_main_totalTriangles_tendsto_atTop_ae`,
   `ca_cor0_card_activeVertices_tendsto_atTop_ae`, `ca_cor_expectation_totalTriangles_gt_log`.
 
 ## Formalization Notes
 
-- Lemma 1 (`\label{lem0}`, `CA-08.tex:527`): `ca_lem0_erratum_counterexamples` shows that both
+- Lemma 1 (`CA-08.tex:527`): `ca_lem0_erratum_counterexamples` shows that both
   `twoTrianglesGraph` and `connectedTwoTrianglesGraph` satisfy `#Ṽ₁ = 6 > 3` with
   `#(Ẽ₁ ∩ E₁) = 6 ≠ 7 = #Ṽ₁ + 1`, whereas `#(Ẽ₁ ∩ E₁) > #Ṽ₁ - 1` holds.
-- Lemma 2 (`\label{lem2}`, `CA-08.tex:551`): `ca_lem2_erratum_equality_at_two` shows equality
+- Lemma 2 (`CA-08.tex:551`): `ca_lem2_erratum_equality_at_two` shows equality
   `5 / 6 = 5 / 6` on `K₃` at `n = 2`.
-- Lemma 4 (`\label{lem3}`, `CA-08.tex:615`): `ca_lem4_erratum_counterexample` shows on
-  `quadDiagGraph` at `n = 1, k = 2` that the unnormalized RHS of `\label{lem3-01}` equals
-  `103 / 189` whereas `P(B₃ | B₁) = 63 / 100`.
-- Eq. (`\label{c11-a}`, `CA-08.tex:726`): `ca_c11a_erratum_equality_on_triangle` shows equality
+- Lemma 4 (`CA-08.tex:615`): `ca_lem4_erratum_counterexample` shows on
+  `quadDiagGraph` at `n = 1, k = 2` that the unnormalized RHS of Eq. (21) equals
+  `113 / 180` whereas `P(B₃ | B₁) = 63 / 100`.
+- Eq. (26) (`CA-08.tex:726`): `ca_c11a_erratum_equality_on_triangle` shows equality
   when `#Ṽ₁ = 3`, while strict inequality holds for all `n ≥ 3` when `#Ṽ₁ ≥ 4`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2401_11548
 
@@ -537,31 +536,42 @@ theorem caTotalTrianglesAt_eq_card_active_ae (G₁ : SimpleGraph V₀) [Decidabl
       ∑ j ∈ Finset.Icc 1 (n - 1), (caBirthEvent V₀ j).indicator (fun _ ↦ (1 : ℕ)) ω := hc.2.2
   omega
 
-/-- Lemma 1 (`\label{lem0}`, Eq. `\label{c03-0a}`): `0 < p_n(G_k)` for all `k ≤ n`. -/
+/-- Lemma 1 (Eq. (14)): almost surely along CA trajectories,
+`0 < p_n(G_k)` for all `1 ≤ k ≤ n`. -/
 theorem ca_lem0_stepProb_pos (G₁ : SimpleGraph V₀) [DecidableRel G₁.Adj]
-    (hactive : 2 ≤ (activeVertexFinset G₁ uniformAttachmentFun).card) {k n : ℕ} (_ : k ≤ n) :
-    0 < caStepProb (activeVertexFinset G₁ uniformAttachmentFun).card
-      (completeEdgeFinset (activeVertexFinset G₁ uniformAttachmentFun) ∩ G₁.edgeFinset).card
-      (n - k) :=
-  caStepProb_pos
-    (three_le_card_activeVertexFinset_of_two_le G₁
-      isZeroAtZeroPosOnIoc_uniformAttachmentFun hactive)
-    (card_activeVertexFinset_le_card_inter_edgeFinset G₁ isZeroAtZeroPosOnIoc_uniformAttachmentFun)
-
-/-- Lemma 1 (`\label{lem0}`, Eq. `\label{c03-0}`): `p_n(G_k) > p_{n+1}(G_k)` for all `k ≤ n`. -/
-theorem ca_lem0_stepProb_strictAnti (G₁ : SimpleGraph V₀) [DecidableRel G₁.Adj]
-    (hactive : 2 ≤ (activeVertexFinset G₁ uniformAttachmentFun).card) {k n : ℕ} (hkn : k ≤ n) :
-    caStepProb (activeVertexFinset G₁ uniformAttachmentFun).card
-        (completeEdgeFinset (activeVertexFinset G₁ uniformAttachmentFun) ∩ G₁.edgeFinset).card
-        (n + 1 - k) <
-      caStepProb (activeVertexFinset G₁ uniformAttachmentFun).card
-        (completeEdgeFinset (activeVertexFinset G₁ uniformAttachmentFun) ∩ G₁.edgeFinset).card
+    (hactive : 2 ≤ (activeVertexFinset G₁ uniformAttachmentFun).card) :
+    ∀ᵐ ω ∂(caTrajMeasure G₁ uniformAttachmentFun 0 2), ∀ k n : ℕ, 1 ≤ k → k ≤ n →
+      0 < caStepProb (caActiveVerticesAt V₀ k ω).card (caActiveEdgesAt V₀ k ω).card
         (n - k) := by
-  rw [show n + 1 - k = (n - k) + 1 by omega]
-  exact caStepProb_succ_lt hactive
-    (card_activeVertexFinset_le_card_inter_edgeFinset G₁ isZeroAtZeroPosOnIoc_uniformAttachmentFun)
+  have hv1 := three_le_card_activeVertexFinset_of_two_le G₁
+    isZeroAtZeroPosOnIoc_uniformAttachmentFun hactive
+  have hve1 := card_activeVertexFinset_le_card_inter_edgeFinset G₁
+    isZeroAtZeroPosOnIoc_uniformAttachmentFun
+  filter_upwards [ae_mem_validCATraj G₁ hactive] with ω hω k n hk _
+  have hc := validCATraj_cumulative_counts hω (k - 1)
+  rw [Nat.sub_add_cancel hk] at hc
+  exact caStepProb_pos (by omega) (by omega)
 
-/-- Lemma 1 (`\label{lem0}`, Eq. `\label{c03-1}`): almost surely at every step `k ≥ 1`,
+/-- Lemma 1 (Eq. (15)): almost surely along CA trajectories,
+`p_{n+1}(G_k) < p_n(G_k)` for all `1 ≤ k ≤ n`. -/
+theorem ca_lem0_stepProb_strictAnti (G₁ : SimpleGraph V₀) [DecidableRel G₁.Adj]
+    (hactive : 2 ≤ (activeVertexFinset G₁ uniformAttachmentFun).card) :
+    ∀ᵐ ω ∂(caTrajMeasure G₁ uniformAttachmentFun 0 2), ∀ k n : ℕ, 1 ≤ k → k ≤ n →
+      caStepProb (caActiveVerticesAt V₀ k ω).card (caActiveEdgesAt V₀ k ω).card
+          (n + 1 - k) <
+        caStepProb (caActiveVerticesAt V₀ k ω).card (caActiveEdgesAt V₀ k ω).card
+          (n - k) := by
+  have hv1 := three_le_card_activeVertexFinset_of_two_le G₁
+    isZeroAtZeroPosOnIoc_uniformAttachmentFun hactive
+  have hve1 := card_activeVertexFinset_le_card_inter_edgeFinset G₁
+    isZeroAtZeroPosOnIoc_uniformAttachmentFun
+  filter_upwards [ae_mem_validCATraj G₁ hactive] with ω hω k n hk hkn
+  have hc := validCATraj_cumulative_counts hω (k - 1)
+  rw [Nat.sub_add_cancel hk] at hc
+  rw [show n + 1 - k = (n - k) + 1 by omega]
+  exact caStepProb_succ_lt (by omega) (by omega)
+
+/-- Lemma 1 (Eq. (16)): almost surely at every step `k ≥ 1`,
 `#Ṽ_k - 1 < #(Ẽ_k ∩ E_k)`. -/
 theorem ca_lem0_active_handshaking_ae (G₁ : SimpleGraph V₀) [DecidableRel G₁.Adj]
     (hactive : 2 ≤ (activeVertexFinset G₁ uniformAttachmentFun).card) :
@@ -576,7 +586,7 @@ theorem ca_lem0_active_handshaking_ae (G₁ : SimpleGraph V₀) [DecidableRel G�
   rw [Nat.sub_add_cancel hk] at hc
   omega
 
-/-- Erratum witness for Lemma 1 (`\label{lem0}`, `CA-08.tex:527`): both `twoTrianglesGraph`
+/-- Erratum witness for Lemma 1 (`CA-08.tex:527`): both `twoTrianglesGraph`
 (disconnected, `Fin 6`) and `connectedTwoTrianglesGraph` (connected, `Fin 7`) satisfy `#Ṽ₁ = 6 > 3`
 and `#(Ẽ₁ ∩ E₁) = 6 ≠ 7 = #Ṽ₁ + 1`, while still satisfying `#(Ẽ₁ ∩ E₁) > #Ṽ₁ - 1`. -/
 theorem ca_lem0_erratum_counterexamples :
@@ -600,7 +610,7 @@ theorem ca_lem0_erratum_counterexamples :
   · rw [card_activeVertexFinset_connectedTwoTrianglesGraph,
       card_active_edges_connectedTwoTrianglesGraph]; decide
 
-/-- Lemma 2 (`\label{lem2}`, Eq. `\label{c06}`): non-strict inequality
+/-- Lemma 2 (Eq. (17)): non-strict inequality
 `P(B_n | B_1 ∩ ... ∩ B_{n-1}) ≤ P(B_n)` for all `n ≥ 2`. -/
 theorem ca_lem2_cond_le_prob (G₁ : SimpleGraph V₀) [DecidableRel G₁.Adj]
     (hactive : 2 ≤ (activeVertexFinset G₁ uniformAttachmentFun).card) {n : ℕ} (hn : 2 ≤ n) :
@@ -611,7 +621,7 @@ theorem ca_lem2_cond_le_prob (G₁ : SimpleGraph V₀) [DecidableRel G₁.Adj]
   exact (hB.cond_eq_caStepProb hv hve (by omega)).trans_le
     (hB.caStepProb_le_measureReal hv hve he hn)
 
-/-- Lemma 2 (`\label{lem2}`, Eq. `\label{c06}`): strict inequality
+/-- Lemma 2 (Eq. (17)): strict inequality
 `P(B_n | B_1 ∩ ... ∩ B_{n-1}) < P(B_n)` for `n ≥ 2` whenever `n ≥ 3` or `G₁[Ṽ₁]` is incomplete. -/
 theorem ca_lem2_cond_lt_prob (G₁ : SimpleGraph V₀) [DecidableRel G₁.Adj]
     (hactive : 2 ≤ (activeVertexFinset G₁ uniformAttachmentFun).card) {n : ℕ} (hn : 2 ≤ n)
@@ -625,7 +635,7 @@ theorem ca_lem2_cond_lt_prob (G₁ : SimpleGraph V₀) [DecidableRel G₁.Adj]
   rw [card_completeEdgeFinset] at hstrict
   exact hB.cond_lt_measureReal hv hve he hn hstrict
 
-/-- Erratum witness for Lemma 2 (`\label{lem2}`, `CA-08.tex:551`): on `G₁ = triangleInitialGraph`
+/-- Erratum witness for Lemma 2 (`CA-08.tex:551`): on `G₁ = triangleInitialGraph`
 (`K₃`) at `n = 2`, both `P(B₂ | B₁)` and `P(B₂)` equal `5 / 6`. -/
 theorem ca_lem2_erratum_equality_at_two :
     (ProbabilityTheory.cond (caTrajMeasure triangleInitialGraph uniformAttachmentFun 0 2)
@@ -647,7 +657,7 @@ theorem ca_lem2_erratum_equality_at_two :
       card_active_edges_triangleInitialGraph]
     simp [caIterProb_succ, caStepProb_def]; norm_num
 
-/-- Lemma 3 (`\label{borel}`, Fristedt–Gray p. 79): pairwise negatively correlated second
+/-- Lemma 3 (Fristedt–Gray p. 79): pairwise negatively correlated second
 Borel–Cantelli lemma for `1`-indexed event sequences. -/
 theorem ca_lem3_borel_cantelli {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {C : ℕ → Set Ω} (hC : ∀ n, 1 ≤ n → MeasurableSet (C n))
@@ -656,7 +666,7 @@ theorem ca_lem3_borel_cantelli {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω
     P.real (Filter.limsup C Filter.atTop) = 1 :=
   measureReal_limsup_eq_one_of_pairwise_neg_corr_one_based hC hneg hdiv
 
-/-- Lemma 4 (`\label{lem3}`, Eq. `\label{lem3-0a}`): pairwise negative correlation
+/-- Lemma 4 (Eq. (18)): pairwise negative correlation
 `P(B_u ∩ B_v) ≤ P(B_u) P(B_v)` for all `1 ≤ u, v` with `u ≠ v`. -/
 theorem ca_lem4_pairwise_neg_corr (G₁ : SimpleGraph V₀) [DecidableRel G₁.Adj]
     (hactive : 2 ≤ (activeVertexFinset G₁ uniformAttachmentFun).card) {u v : ℕ} (hu : 1 ≤ u)
@@ -667,25 +677,102 @@ theorem ca_lem4_pairwise_neg_corr (G₁ : SimpleGraph V₀) [DecidableRel G₁.A
   obtain ⟨hB, hv, hve, he⟩ := initial_active_invariants G₁ hactive
   exact hB.pairwise_neg_corr hv hve he hu hv1 huv
 
-/-- Erratum witness for Lemma 4 (`\label{lem3-01}`, `CA-08.tex:615`): on `G₁ = quadDiagGraph`
-(`v₁ = 4, e₁ = 5`) at `n = 1, k = 2`, the unnormalized RHS of `\label{lem3-01}` equals
-`103 / 189` whereas the true conditional probability `P(B₃ | B₁)` equals `63 / 100`. -/
+/-- Erratum witness for Lemma 4 (Eq. (21), `CA-08.tex:615`): on `G₁ = quadDiagGraph`
+(`v₁ = 4, e₁ = 5`) at `n = 1, k = 2`, the unnormalized RHS of Eq. (21) equals
+`113 / 180` whereas the true conditional probability `P(B₃ | B₁)` equals `63 / 100`. -/
 theorem ca_lem4_erratum_counterexample :
     let p₀ := caStepProb 4 5 0
     let p₁ := caStepProb 4 5 1
     let p₂ := caStepProb 4 5 2
-    let p₃ := caStepProb 4 5 3
-    let jTerm := p₃ * (p₀ * p₁) + p₂ * (p₀ * (1 - p₁))
-    let rhsUnnorm := jTerm + p₃ * ((1 - p₀) * p₀) + p₂ * ((1 - p₀) * (1 - p₀))
+    let jTerm := p₂ * (p₀ * p₁) + p₁ * (p₀ * (1 - p₁))
+    let rhsUnnorm := jTerm + p₂ * ((1 - p₀) * p₀) + p₁ * ((1 - p₀) * (1 - p₀))
     let condTrue := p₂ * p₁ + p₁ * (1 - p₁)
-    rhsUnnorm = 103 / 189 ∧ condTrue = 63 / 100 ∧ rhsUnnorm ≠ condTrue := by
+    rhsUnnorm = 113 / 180 ∧ condTrue = 63 / 100 ∧
+      (ProbabilityTheory.cond (caTrajMeasure quadDiagGraph uniformAttachmentFun 0 2)
+        (caBirthEvent (Fin 4) 1)).real (caBirthEvent (Fin 4) 3) = condTrue ∧
+      rhsUnnorm ≠ condTrue := by
   have h6 : (4 * (4 - 1) / 2 : ℕ) = 6 := by decide
+  have hact : 2 ≤ (activeVertexFinset quadDiagGraph uniformAttachmentFun).card := by
+    rw [card_activeVertexFinset_quadDiagGraph]; decide
+  have hB := hasPureBirthCylinderLaw_caBirthEvent quadDiagGraph hact
+  rw [card_activeVertexFinset_quadDiagGraph, card_active_edges_quadDiagGraph] at hB
+  let μ := caTrajMeasure quadDiagGraph uniformAttachmentFun 0 2
+  let B := caBirthEvent (Fin 4)
+  have hB1_eq : B 1 = ⋂ j : Fin 1, if (![true] : Fin 1 → Bool) j then B (j.1 + 1)
+      else (B (j.1 + 1))ᶜ := by
+    ext ω; simp [B]
+  have hB1_prob : μ.real (B 1) = caStepProb 4 5 0 := by
+    rw [hB1_eq, hB.2 1 ![true]]; simp
+  have hB13_eq : B 1 ∩ B 3 =
+      (⋂ j : Fin 3, if (![true, true, true] : Fin 3 → Bool) j then B (j.1 + 1)
+        else (B (j.1 + 1))ᶜ) ∪
+      (⋂ j : Fin 3, if (![true, false, true] : Fin 3 → Bool) j then B (j.1 + 1)
+        else (B (j.1 + 1))ᶜ) := by
+    ext ω; simp [Fin.forall_fin_succ, B]; tauto
+  have hdisj : Disjoint
+      (⋂ j : Fin 3, if (![true, true, true] : Fin 3 → Bool) j then B (j.1 + 1)
+        else (B (j.1 + 1))ᶜ)
+      (⋂ j : Fin 3, if (![true, false, true] : Fin 3 → Bool) j then B (j.1 + 1)
+        else (B (j.1 + 1))ᶜ) := by
+    rw [Set.disjoint_left]
+    intro ω h1 h2
+    have h1' := Set.mem_iInter.mp h1 1
+    have h2' := Set.mem_iInter.mp h2 1
+    change ω ∈ B 2 at h1'
+    change ω ∈ (B 2)ᶜ at h2'
+    exact h2' h1'
+  have hm2 : MeasurableSet (⋂ j : Fin 3, if (![true, false, true] : Fin 3 → Bool) j then
+      B (j.1 + 1) else (B (j.1 + 1))ᶜ) :=
+    MeasurableSet.iInter fun j ↦ by
+      fin_cases j
+      · exact measurableSet_caBirthEvent _ _
+      · exact (measurableSet_caBirthEvent _ _).compl
+      · exact measurableSet_caBirthEvent _ _
+  have hB13_prob : μ.real (B 1 ∩ B 3) =
+      caStepProb 4 5 0 * (caStepProb 4 5 2 * caStepProb 4 5 1 +
+        caStepProb 4 5 1 * (1 - caStepProb 4 5 1)) := by
+    rw [hB13_eq, measureReal_union (μ := μ) hdisj hm2, hB.2 3 ![true, true, true],
+      hB.2 3 ![true, false, true]]
+    have h1 : (∏ j : Fin 3, if (![true, true, true] : Fin 3 → Bool) j then
+        caStepProb 4 5 #(Finset.univ.filter fun i : Fin 3 ↦
+          i < j ∧ ![true, true, true] i = true)
+        else 1 - caStepProb 4 5 #(Finset.univ.filter fun i : Fin 3 ↦
+          i < j ∧ ![true, true, true] i = true)) =
+        caStepProb 4 5 0 * caStepProb 4 5 1 * caStepProb 4 5 2 := by
+      simp only [Fin.prod_univ_three, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
+        Matrix.cons_val, ↓reduceIte]
+      rw [show #(Finset.univ.filter fun i : Fin 3 ↦
+            i < 0 ∧ ![true, true, true] i = true) = 0 by decide,
+        show #(Finset.univ.filter fun i : Fin 3 ↦
+            i < 1 ∧ ![true, true, true] i = true) = 1 by decide,
+        show #(Finset.univ.filter fun i : Fin 3 ↦
+            i < 2 ∧ ![true, true, true] i = true) = 2 by decide]
+    have h2 : (∏ j : Fin 3, if (![true, false, true] : Fin 3 → Bool) j then
+        caStepProb 4 5 #(Finset.univ.filter fun i : Fin 3 ↦
+          i < j ∧ ![true, false, true] i = true)
+        else 1 - caStepProb 4 5 #(Finset.univ.filter fun i : Fin 3 ↦
+          i < j ∧ ![true, false, true] i = true)) =
+        caStepProb 4 5 0 * (1 - caStepProb 4 5 1) * caStepProb 4 5 1 := by
+      simp only [Fin.prod_univ_three, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
+        Matrix.cons_val, ↓reduceIte, Bool.false_eq_true]
+      rw [show #(Finset.univ.filter fun i : Fin 3 ↦
+            i < 0 ∧ ![true, false, true] i = true) = 0 by decide,
+        show #(Finset.univ.filter fun i : Fin 3 ↦
+            i < 1 ∧ ![true, false, true] i = true) = 1 by decide,
+        show #(Finset.univ.filter fun i : Fin 3 ↦
+            i < 2 ∧ ![true, false, true] i = true) = 1 by decide]
+    rw [h1, h2]; ring
+  have hcond : (ProbabilityTheory.cond μ (B 1)).real (B 3) =
+      caStepProb 4 5 2 * caStepProb 4 5 1 + caStepProb 4 5 1 * (1 - caStepProb 4 5 1) := by
+    rw [measureReal_def, cond_apply (measurableSet_caBirthEvent _ 1) μ (B 3),
+      ENNReal.toReal_mul, ENNReal.toReal_inv, ← measureReal_def, ← measureReal_def,
+      hB13_prob, hB1_prob]
+    have hp0 : caStepProb 4 5 0 ≠ 0 := by simp [caStepProb_def, h6]
+    field_simp [hp0]
   dsimp only
-  simp only [caStepProb_def]
-  rw [h6]
-  norm_num
+  refine ⟨?_, ?_, hcond, ?_⟩ <;> · simp only [caStepProb_def]; rw [h6]; norm_num
 
-/-- Theorem 1 (`\label{main}`, Eq. `\label{a06}`): for every finite initial graph `G₁` with
+/-- Theorem 1 (Eq. (7)): for every finite initial graph `G₁` with
 `2 ≤ #(activeVertexFinset G₁ uniformAttachmentFun)` (`#Ṽ₁ ≥ 2`), the total triangle count
 `Δ_n` diverges to `+∞` almost surely as `n → ∞`. -/
 theorem ca_main_totalTriangles_tendsto_atTop_ae (G₁ : SimpleGraph V₀) [DecidableRel G₁.Adj]
@@ -741,7 +828,7 @@ theorem ca_cor0_card_activeVertices_tendsto_atTop_ae (G₁ : SimpleGraph V₀) [
   have h2 := heq n (le_trans (le_max_right N 1) hn)
   omega
 
-/-- Corollary 2 (`\label{cor}`, Eq. `\label{a07}`): for every `n ≥ 2`,
+/-- Corollary 2 (Eq. (8)): for every `n ≥ 2`,
 `E[Δ_n] - Δ_1 > (#(Ẽ_1 ∩ E_1) / (3 #Ẽ_1)) * ln(n - 1)`. -/
 theorem ca_cor_expectation_totalTriangles_gt_log (G₁ : SimpleGraph V₀) [DecidableRel G₁.Adj]
     (hactive : 2 ≤ (activeVertexFinset G₁ uniformAttachmentFun).card) {n : ℕ} (hn : 2 ≤ n) :
@@ -793,7 +880,7 @@ theorem ca_cor_expectation_totalTriangles_gt_log (G₁ : SimpleGraph V₀) [Deci
   rw [hint_eq, card_completeEdgeFinset]
   exact hB.sum_measureReal_gt_log hv hve he hn
 
-/-- Eq. (`\label{c11-a}`, `CA-08.tex:726`) non-strict bound: for all `n ≥ 3`,
+/-- Eq. (26) (`CA-08.tex:726`) non-strict bound: for all `n ≥ 3`,
 `(#(Ẽ₁ ∩ E₁) + 2(n - 1)) / (n #Ẽ₁ + (n - 1)(n - 2) / 2) ≤ p_n(G₁)`. -/
 theorem ca_c11a_le {v₁ e₁ n : ℕ} (hv : 3 ≤ v₁) (hn : 3 ≤ n) :
     ((e₁ : ℝ) + 2 * ((n : ℝ) - 1)) /
@@ -816,7 +903,7 @@ theorem ca_c11a_le {v₁ e₁ n : ℕ} (hv : 3 ≤ v₁) (hn : 3 ≤ n) :
   have hnum_nonneg : 0 ≤ (e₁ : ℝ) + 2 * ((n - 1 : ℕ) : ℝ) := by positivity
   rw [← hn1]; refine div_le_div_of_nonneg_left hnum_nonneg hden_pos ?_; rw [hn1]; nlinarith
 
-/-- Eq. (`\label{c11-a}`, `CA-08.tex:726`) strict bound whenever `#Ṽ₁ ≥ 4` and `n ≥ 3`. -/
+/-- Eq. (26) (`CA-08.tex:726`) strict bound whenever `#Ṽ₁ ≥ 4` and `n ≥ 3`. -/
 theorem ca_c11a_strict_of_four_le {v₁ e₁ n : ℕ} (hv : 4 ≤ v₁) (hn : 3 ≤ n) :
     ((e₁ : ℝ) + 2 * ((n : ℝ) - 1)) /
         ((n : ℝ) * ((v₁ * (v₁ - 1) / 2 : ℕ) : ℝ) + ((n : ℝ) - 1) * ((n : ℝ) - 2) / 2) <
@@ -839,8 +926,8 @@ theorem ca_c11a_strict_of_four_le {v₁ e₁ n : ℕ} (hv : 4 ≤ v₁) (hn : 3 
   rw [← hn1]
   refine div_lt_div_of_pos_left hnum_pos hden_pos ?_; rw [hn1]; nlinarith
 
-/-- Erratum witness for Eq. (`\label{c11-a}`, `CA-08.tex:726`): when `#Ṽ₁ = 3` (`#Ẽ₁ = 3`), both
-sides of `\label{c11-a}` are equal for every `n ≥ 1`. -/
+/-- Erratum witness for Eq. (26) (`CA-08.tex:726`): when `#Ṽ₁ = 3` (`#Ẽ₁ = 3`), both
+sides of Eq. (26) are equal for every `n ≥ 1`. -/
 theorem ca_c11a_erratum_equality_on_triangle {e₁ n : ℕ} (hn : 1 ≤ n) :
     ((e₁ : ℝ) + 2 * ((n : ℝ) - 1)) /
         ((n : ℝ) * ((3 * (3 - 1) / 2 : ℕ) : ℝ) + ((n : ℝ) - 1) * ((n : ℝ) - 2) / 2) =
@@ -862,8 +949,7 @@ theorem nonvacuous_ca_main_triangleInitialGraph :
   ca_main_totalTriangles_tendsto_atTop_ae triangleInitialGraph
     (by rw [card_activeVertexFinset_triangleInitialGraph]; decide)
 
-/-- Non-vacuity instantiation of Theorem 1 on `G₁ = quadDiagGraph` (Example 1
-`\label{Exam2.1}`). -/
+/-- Non-vacuity instantiation of Theorem 1 on `G₁ = quadDiagGraph` (Example 1). -/
 theorem nonvacuous_ca_main_quadDiagGraph :
     ∀ᵐ ω ∂(caTrajMeasure quadDiagGraph uniformAttachmentFun 0 2),
       Filter.Tendsto (fun n ↦ caTotalTrianglesAt (Fin 4) n ω) Filter.atTop Filter.atTop :=

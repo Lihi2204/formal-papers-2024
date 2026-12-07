@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anina Gruica, Maria Montanucci, Ferdinando
-   Zullo, "The Geometry of Codes for Random Access in DNA Storage", arXiv:2411.08924 (v1),
-   https://arxiv.org/abs/2411.08924v1. Original paper copyright (c) 2025 the author(s), licensed
+   Zullo, "The Geometry of Codes for Random Access in DNA Storage", arXiv:2411.08924 (v2),
+   https://arxiv.org/abs/2411.08924v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ counterexamples at $k = 4$ showing why the literal wording at `main.tex:1061, 11
 all base cases and the recursive lower bound for $\beta_N(\mathcal{G}_k, s)$ in Proposition 5.7
 (`\label{prop:recN}`, `main.tex:1039-1054`), and the unified piecewise lower bound matching
 `BinomialAsymptotics.rateHalf_chooseSub_pascal_reduction` from Section 5 of
-*The Geometry of Codes for Random Access in DNA Storage* (`arXiv:2411.08924v1`), under standard
+*The Geometry of Codes for Random Access in DNA Storage* (`arXiv:2411.08924v2`), under standard
 Lean axioms.
 
 ## Main declarations

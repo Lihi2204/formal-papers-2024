@@ -40,31 +40,30 @@ models built over `Papers.arxiv-2402.07503.JumpLaplace`:
 
 ## Main declarations
 
-- `Papers.«arxiv-2402.07503».exists_power_sum_of_generating_laplace_eq`,
-  `Papers.«arxiv-2402.07503».exists_pos_power_sum_of_generating_laplace_eq`,
-  `Papers.«arxiv-2402.07503».generating_laplace_eq_zero_profile`,
-  `Papers.«arxiv-2402.07503».levy_measure_decomposition_of_power_sum`.
-- `Papers.«arxiv-2402.07503».rpow_sub_rpow_gt_mul_eventually`,
-  `Papers.«arxiv-2402.07503».rpow_sub_rpow_lt_eventually`,
-  `Papers.«arxiv-2402.07503».planar_generating_pair_single_power_iff`,
-  `Papers.«arxiv-2402.07503».planar_generating_pair_two_powers_iff`,
-  `Papers.«arxiv-2402.07503».not_planar_generating_pair_two_powers_of_eq_index`,
-  `Papers.«arxiv-2402.07503».threeDimG₁`,
-  `Papers.«arxiv-2402.07503».threeDimG₁_apply`,
-  `Papers.«arxiv-2402.07503».threeDimG₂`,
-  `Papers.«arxiv-2402.07503».threeDimG₂_apply`,
-  `Papers.«arxiv-2402.07503».three_dim_generating_pair_eq`,
-  `Papers.«arxiv-2402.07503».exists_distinct_three_dim_generating_pairs`.
+- `Papers.arxiv_2402_07503.exists_power_sum_of_generating_laplace_eq`,
+  `Papers.arxiv_2402_07503.exists_pos_power_sum_of_generating_laplace_eq`,
+  `Papers.arxiv_2402_07503.generating_laplace_eq_zero_profile`,
+  `Papers.arxiv_2402_07503.levy_measure_decomposition_of_power_sum`.
+- `Papers.arxiv_2402_07503.rpow_sub_rpow_gt_mul_eventually`,
+  `Papers.arxiv_2402_07503.rpow_sub_rpow_lt_eventually`,
+  `Papers.arxiv_2402_07503.planar_generating_pair_single_power_iff`,
+  `Papers.arxiv_2402_07503.planar_generating_pair_two_powers_iff`,
+  `Papers.arxiv_2402_07503.not_planar_generating_pair_two_powers_of_eq_index`,
+  `Papers.arxiv_2402_07503.threeDimG₁`,
+  `Papers.arxiv_2402_07503.threeDimG₁_apply`,
+  `Papers.arxiv_2402_07503.threeDimG₂`,
+  `Papers.arxiv_2402_07503.threeDimG₂_apply`,
+  `Papers.arxiv_2402_07503.three_dim_generating_pair_eq`,
+  `Papers.arxiv_2402_07503.exists_distinct_three_dim_generating_pairs`.
 
 ## Source correspondence
 
 Corresponds to `CIR_independent_new12022024.tex`
 (`arXiv:2402.07503`):
-- Analytical core of `\label{TwNiez}` and `\label{cor o postaci mu}`:
+- Analytical core of Theorem 3.1 and Corollary 3.2:
   `exists_power_sum_of_generating_laplace_eq`, `exists_pos_power_sum_of_generating_laplace_eq`,
   `generating_laplace_eq_zero_profile`, `levy_measure_decomposition_of_power_sum`.
-- Analytical core of `\label{tw d=2 independent coord.}`, Section `\ref{proof_d2}`,
-  `\label{prop o braku rozwiazan}`, and Section `\ref{section Example in higher dimensions}`:
+- Analytical core of Theorem 3.11, Section 5.2, Proposition 5.2, and Section 3.4:
   `rpow_sub_rpow_gt_mul_eventually`, `rpow_sub_rpow_lt_eventually`,
   `planar_generating_pair_single_power_iff`, `planar_generating_pair_two_powers_iff`,
   `not_planar_generating_pair_two_powers_of_eq_index`, `threeDimG₁`, `threeDimG₂`,
@@ -72,18 +71,18 @@ Corresponds to `CIR_independent_new12022024.tex`
 
 ## Formalization notes
 
-- In `\label{TwNiez}` under assumption `\eqref{ass2}` ($G(0) = 0$), the identically zero profile
+- In Theorem 3.1 under assumption (3.4) ($G(0) = 0$), the identically zero profile
   $G \equiv 0$ satisfies the generating Laplace equation with $c = 0$ and $\mu = 0$, corresponding
   to $g = 0$ active power terms; `exists_power_sum_of_generating_laplace_eq` covers general
   $0 \le g \le d$, `exists_pos_power_sum_of_generating_laplace_eq` isolates $1 \le g \le d$ under
   $\exists i, \exists x > 0, 0 < G_i(x)$, and `generating_laplace_eq_zero_profile` records the
   $G \equiv 0$ boundary witness.
-- In `\label{tw d=2 independent coord.}` Part II, strict inequality $\alpha_1 > \alpha_2$ between
+- In Theorem 3.11 Part II, strict inequality $\alpha_1 > \alpha_2$ between
   the regular-variation indices of the two driving coordinates is required (verified by
   `not_planar_generating_pair_two_powers_of_eq_index`).
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open Filter Function MeasureTheory Set
@@ -1178,7 +1177,7 @@ theorem not_planar_generating_pair_two_powers_of_eq_index
 /-- First coordinate diffusion profile
 $G_1(x) = ((x \eta_1 - \gamma_3 G_3(x)^{\alpha_1}) / \gamma_1)^{1 / \alpha_1}$ in the
 three-dimensional two-index family. -/
-def threeDimG₁ (α₁ η₁ γ₁ γ₃ : ℝ) (G₃ : ℝ → ℝ) (x : ℝ) : ℝ :=
+@[expose] def threeDimG₁ (α₁ η₁ γ₁ γ₃ : ℝ) (G₃ : ℝ → ℝ) (x : ℝ) : ℝ :=
   ((x * η₁ - γ₃ * (G₃ x) ^ α₁) / γ₁) ^ (α₁⁻¹)
 
 /-- Definitional unfolding of `threeDimG₁`. -/
@@ -1189,7 +1188,7 @@ theorem threeDimG₁_apply (α₁ η₁ γ₁ γ₃ : ℝ) (G₃ : ℝ → ℝ) 
 /-- Second coordinate diffusion profile
 $G_2(x) = ((x \eta_2 - \tilde{\gamma}_3 G_3(x)^{\alpha_2}) / \gamma_2)^{1 / \alpha_2}$ in the
 three-dimensional two-index family. -/
-def threeDimG₂ (α₂ η₂ γ₂ γ₃Tilde : ℝ) (G₃ : ℝ → ℝ) (x : ℝ) : ℝ :=
+@[expose] def threeDimG₂ (α₂ η₂ γ₂ γ₃Tilde : ℝ) (G₃ : ℝ → ℝ) (x : ℝ) : ℝ :=
   ((x * η₂ - γ₃Tilde * (G₃ x) ^ α₂) / γ₂) ^ (α₂⁻¹)
 
 /-- Definitional unfolding of `threeDimG₂`. -/

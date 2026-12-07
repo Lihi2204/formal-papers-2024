@@ -57,18 +57,21 @@ claim in the source text, using standard Lean axioms.
   `Papers.arxiv_2412_01897.not_forall_ballGuessingProb_eq_one_of_not_separableSpace`,
   `Papers.arxiv_2412_01897.countable_ballGuessingProb_discreteMetric_of_le_one`,
   `Papers.arxiv_2412_01897.countable_ballGuessingProb_discreteReal_of_le_one`,
-  `Papers.arxiv_2412_01897.not_separableSpace_lp_infty_nat`: positive `2ε`-separated countability
-  and Zorn non-separable witness theorems, together with the discrete `ℝ` and `ℓ^∞(ℕ)` examples.
+  `Papers.arxiv_2412_01897.not_separableSpace_lp_infty_nat`,
+  `Papers.arxiv_2412_01897.not_forall_ballGuessingProb_eq_one_lp_infty_nat`: positive
+  `2ε`-separated countability and Zorn non-separable witness theorems, together with the discrete
+  `ℝ` and `ℓ^∞(ℕ)` examples.
 * `Papers.arxiv_2412_01897.counterexample_ballGuessingProb_large_eps_discreteReal`,
-  `Papers.arxiv_2412_01897.counterexample_ballGuessingProb_all_eps_prod`: counterexamples showing
-  that unqualified non-separability of `(X, d)` does not force `{g_ε ≠ 0}` to be countable either
-  at large radius `ε = 2` on `BMetric.DiscreteMetric ℝ` or at arbitrary `ε > 0` on
-  `ℝ × BMetric.DiscreteMetric ℝ`.
+  `Papers.arxiv_2412_01897.counterexample_ballGuessingProb_all_eps_prod`,
+  `Papers.arxiv_2412_01897.counterexample_ballGuessingProb_all_eps_lp_infty_nat`: counterexamples
+  showing that unqualified non-separability of `(X, d)` does not force `{g_ε ≠ 0}` to be
+  countable either at large radius `ε = 2` on `BMetric.DiscreteMetric ℝ`, or at arbitrary `ε > 0`
+  on `ℝ × BMetric.DiscreteMetric ℝ` or on Footnote 3's `lp (fun _ : ℕ ↦ ℂ) ⊤`.
 
 ## Source correspondence
 
 Corresponds to Section 1 of `main.tex` (`arXiv:2412.01897v1`):
-* Theorem 1 (`\label{thm:test}`, `main.tex:89-106`): `countable_povm_singleton_ne_zero`,
+* Theorem 1 (`thm:test`, `main.tex:89-106`): `countable_povm_singleton_ne_zero`,
   `countable_guessingProb_ne_zero`, `l2Strategy`, `l2Strategy_guessingProb_eq_one`,
   `not_separableSpace_l2_of_not_countable`, `hilbert_separability_test`,
   `hilbert_separability_test_real`.
@@ -85,7 +88,7 @@ Corresponds to Section 1 of `main.tex` (`arXiv:2412.01897v1`):
   `not_forall_ballGuessingProb_eq_one_of_not_separableSpace`,
   `countable_ballGuessingProb_discreteMetric_of_le_one`,
   `countable_ballGuessingProb_discreteReal_of_le_one`,
-  `not_separableSpace_lp_infty_nat`.
+  `not_separableSpace_lp_infty_nat`, `not_forall_ballGuessingProb_eq_one_lp_infty_nat`.
 
 ## Formalization Notes
 
@@ -96,14 +99,18 @@ subset. While `{y ∈ Y | g_ε(y) ≠ 0}` is always countable on any `2ε`-separ
 (`countable_ballGuessingProb_ne_zero_of_separated`) and every non-separable metric space admits
 some `ε > 0` and an uncountable `2ε`-separated subset `Y` preventing `g_ε ≡ 1`
 (`exists_uncountable_separated_of_not_separableSpace`,
-`not_forall_ballGuessingProb_eq_one_of_not_separableSpace`), the unqualified countability of
-`{x ∈ X | g_ε(x) ≠ 0}` on all of `X` fails in two ways:
+`not_forall_ballGuessingProb_eq_one_of_not_separableSpace`), global countability of
+`{x ∈ X | g_ε(x) ≠ 0}` on all of `X` fails whenever `X` contains an uncountable open `ε`-ball:
 1. On Footnote 3's bounded discrete metric space `BMetric.DiscreteMetric ℝ`, taking `ε = 2 > 0`
    gives `B_2(x) = X` for all `x`, so a strategy on `lp (fun _ : ℕ ↦ ℂ) 2` achieves `g_2(x) = 1`
    on all uncountably many points (`counterexample_ballGuessingProb_large_eps_discreteReal`).
 2. On the product metric space `ℝ × BMetric.DiscreteMetric ℝ`, which is non-separable, for every
    `ε > 0` simultaneously a strategy on `lp (fun _ : ℕ ↦ ℂ) 2` achieves `g_ε = 1` on the
    uncountable open interval slice `(-ε, ε) × {0}` (`counterexample_ballGuessingProb_all_eps_prod`).
+3. Even on Footnote 3's non-separable sequence space `lp (fun _ : ℕ ↦ ℂ) ⊤`, although `g_ε ≡ 1`
+   fails for every `ε > 0` (`not_forall_ballGuessingProb_eq_one_lp_infty_nat`), for every `ε > 0`
+   simultaneously a point-mass strategy at `0` on `lp (fun _ : ℕ ↦ ℂ) 2` achieves `g_ε = 1` on the
+   uncountable open ball `B_ε(0)` (`counterexample_ballGuessingProb_all_eps_lp_infty_nat`).
 See `README.md#formalization-notes`.
 -/
 
@@ -261,8 +268,9 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteS
 
 /-- Mixed-state extension of the separability test: on a separable complex Hilbert space `H`, for
 any positive operator-valued measure `E` and any family of trace-class preparations
-`ρ : X → TauCeti.TraceClassEnd H`, the set `{x : X | mixedGuessingProb E hsingleton ρ x ≠ 0}` is
-countable because `{g ≠ 0} ⊆ {E({x}) ≠ 0}`. -/
+`ρ : X → PaperLib.OperatorIdeal.TraceClassEnd H`, the set
+`{x : X | mixedGuessingProb E hsingleton ρ x ≠ 0}` is countable because
+`{g ≠ 0} ⊆ {E({x}) ≠ 0}`. -/
 theorem countable_mixedGuessingProb_ne_zero [TopologicalSpace.SeparableSpace H]
     (hsingleton : ∀ x : X, MeasurableSet ({x} : Set X))
     (E : PositiveOperatorMeasure X H) (ρ : X → PaperLib.OperatorIdeal.TraceClassEnd H) :
@@ -276,9 +284,10 @@ theorem countable_mixedGuessingProb_ne_zero [TopologicalSpace.SeparableSpace H]
   rw [mixedGuessingProb_apply, hzero, hmul, map_zero, Complex.zero_re]
 
 /-- On an uncountable measurable space `X` with measurable singletons and a separable Hilbert space
-`H`, no POVM `E` and family of quantum density states `ρ : X → TauCeti.TraceClassEnd H` satisfying
-`TauCeti.IsDensityState` can achieve unit mixed-state guessing probability
-`mixedGuessingProb E hsingleton ρ x = 1` for all `x : X`. -/
+`H`, no POVM `E` and family of quantum density states
+`ρ : X → PaperLib.OperatorIdeal.TraceClassEnd H` satisfying `PaperLib.OperatorIdeal.IsDensityState`
+can achieve unit mixed-state guessing probability `mixedGuessingProb E hsingleton ρ x = 1` for all
+`x : X`. -/
 theorem not_forall_mixedGuessingProb_eq_one_of_separableSpace [TopologicalSpace.SeparableSpace H]
     (huncount : ¬ Countable X) (hsingleton : ∀ x : X, MeasurableSet ({x} : Set X))
     (E : PositiveOperatorMeasure X H) :
@@ -292,8 +301,9 @@ theorem not_forall_mixedGuessingProb_eq_one_of_separableSpace [TopologicalSpace.
   rw [Set.mem_ofPred_eq, hall x]
   exact one_ne_zero
 
-/-- On `lp (fun _ : X ↦ ℂ) 2`, pure rank-one density states satisfy `TauCeti.IsDensityState` and
-attain `mixedGuessingProb = 1` identically for all `x : X`. -/
+/-- On `lp (fun _ : X ↦ ℂ) 2`, pure rank-one density states satisfy
+`PaperLib.OperatorIdeal.IsDensityState` and attain `mixedGuessingProb = 1` identically for all
+`x : X`. -/
 theorem exists_densityOperator_mixedGuessingProb_eq_one_l2
     (hsingleton : ∀ x : X, MeasurableSet ({x} : Set X)) :
     ∃ (E : PositiveOperatorMeasure X (lp (fun _ : X ↦ ℂ) 2))
@@ -762,6 +772,57 @@ theorem not_separableSpace_lp_infty_nat :
   rw [hall y]
   exact one_ne_zero
 
+private lemma boolSeqToLpInfty_norm_le_one (s : ℕ → Bool) : ‖boolSeqToLpInfty s‖ ≤ 1 := by
+  refine lp.norm_le_of_forall_le (by norm_num) fun n ↦ ?_
+  change ‖if s n then (1 : ℂ) else 0‖ ≤ 1
+  cases h : s n <;> simp
+
+private lemma boolSeqToLpInfty_injective : Function.Injective boolSeqToLpInfty := by
+  intro s t hst
+  by_contra hne
+  have h1 := dist_boolSeqToLpInfty_ge_one hne
+  rw [hst, dist_self] at h1
+  linarith
+
+private lemma uncountable_boolSeq : ¬ Countable (ℕ → Bool) := by
+  rw [← Cardinal.mk_le_aleph0_iff, Cardinal.mk_arrow, Cardinal.mk_nat, Cardinal.mk_bool,
+    Cardinal.lift_uzero, Cardinal.lift_uzero, Cardinal.two_power_aleph0, not_le]
+  exact Cardinal.aleph0_lt_continuum
+
+/-- On `lp (fun _ : ℕ ↦ ℂ) ⊤`, `g_ε ≡ 1` fails on every separable Hilbert space `H` for every
+accuracy `ε > 0` (by scaling `boolSeqToLpInfty` by `2 * ε`). -/
+theorem not_forall_ballGuessingProb_eq_one_lp_infty_nat
+    (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    [TopologicalSpace.SeparableSpace H]
+    (S : PrepareAndMeasureStrategy (lp (fun _ : ℕ ↦ ℂ) ⊤) H)
+    {ε : ℝ} (hε : 0 < ε) :
+    ¬ ∀ x : lp (fun _ : ℕ ↦ ℂ) ⊤, S.ballGuessingProb ε x = 1 := by
+  intro hall
+  let f : (ℕ → Bool) → lp (fun _ : ℕ ↦ ℂ) ⊤ :=
+    fun s ↦ ((2 * ε : ℝ) : ℂ) • boolSeqToLpInfty s
+  have h2ε_ne : ((2 * ε : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (by linarith)
+  have hinj : Function.Injective f := fun s t hst ↦
+    boolSeqToLpInfty_injective (smul_right_injective _ h2ε_ne hst)
+  have huncount_range : ¬ (Set.range f).Countable := fun hcnt ↦ by
+    have _ : Countable ↥(Set.range f) := hcnt.to_subtype
+    exact uncountable_boolSeq (Function.Injective.countable
+      (fun a b (hab : Set.rangeFactorization f a = Set.rangeFactorization f b) ↦
+        hinj (congrArg Subtype.val hab)))
+  have hsep : (Set.range f).Pairwise fun x y ↦ 2 * ε ≤ dist x y := by
+    rintro _ ⟨s, rfl⟩ _ ⟨t, rfl⟩ hne
+    have hst : s ≠ t := fun h ↦ hne (congrArg f h)
+    calc 2 * ε
+        = (2 * ε) * 1 := (mul_one _).symm
+      _ ≤ (2 * ε) * dist (boolSeqToLpInfty s) (boolSeqToLpInfty t) :=
+          mul_le_mul_of_nonneg_left (dist_boolSeqToLpInfty_ge_one hst) (by linarith)
+      _ = ‖((2 * ε : ℝ) : ℂ)‖ * ‖boolSeqToLpInfty s - boolSeqToLpInfty t‖ := by
+          rw [Complex.norm_real, Real.norm_of_nonneg (by linarith), dist_eq_norm]
+      _ = dist (f s) (f t) := by
+          rw [← norm_smul, smul_sub, dist_eq_norm]
+  refine huncount_range ((countable_ballGuessingProb_ne_zero_of_separated S hε _ hsep).mono ?_)
+  intro y hy
+  exact ⟨hy, by rw [hall y]; exact one_ne_zero⟩
+
 end NonSeparableMetricBall
 
 /-! ### Source Discrepancy Counterexamples for Unqualified Non-Separable `g_ε` Claim -/
@@ -887,6 +948,42 @@ theorem counterexample_ballGuessingProb_all_eps_prod :
       rw [Real.dist_eq, zero_sub, abs_neg, abs_lt]
       exact ht
   exact (hcnt.image Prod.fst).mono himg
+
+/-- Footnote 3 sequence-space counterexample (every `ε > 0` simultaneously): even on the
+non-separable space `lp (fun _ : ℕ ↦ ℂ) ⊤` (which contains no separable open balls), a single
+point-mass strategy at `0` on the separable Hilbert space `lp (fun _ : ℕ ↦ ℂ) 2` yields
+`g_ε(x) = 1` on the entire uncountable open ball `Metric.ball 0 ε` for every `ε > 0`. -/
+theorem counterexample_ballGuessingProb_all_eps_lp_infty_nat :
+    ¬ TopologicalSpace.SeparableSpace (lp (fun _ : ℕ ↦ ℂ) ⊤) ∧
+      TopologicalSpace.SeparableSpace (lp (fun _ : ℕ ↦ ℂ) 2) ∧
+      ∃ S : PrepareAndMeasureStrategy (lp (fun _ : ℕ ↦ ℂ) ⊤) (lp (fun _ : ℕ ↦ ℂ) 2),
+        ∀ ε : ℝ, 0 < ε →
+          ¬ {x : lp (fun _ : ℕ ↦ ℂ) ⊤ | S.ballGuessingProb ε x ≠ 0}.Countable := by
+  have hnot_sep := not_separableSpace_lp_infty_nat.{0}.1
+  have hsep_l2 : TopologicalSpace.SeparableSpace (lp (fun _ : ℕ ↦ ℂ) 2) :=
+    lp.separableSpace ENNReal.ofNat_ne_top
+  let S : PrepareAndMeasureStrategy (lp (fun _ : ℕ ↦ ℂ) ⊤) (lp (fun _ : ℕ ↦ ℂ) 2) :=
+    diracStrategy (0 : lp (fun _ : ℕ ↦ ℂ) ⊤)
+  refine ⟨hnot_sep, hsep_l2, S, fun ε hε hcnt ↦ ?_⟩
+  let g : (ℕ → Bool) → lp (fun _ : ℕ ↦ ℂ) ⊤ :=
+    fun s ↦ ((ε / 2 : ℝ) : ℂ) • boolSeqToLpInfty s
+  have hhalf_ne : ((ε / 2 : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (by linarith)
+  have hinj : Function.Injective g := fun s t hst ↦
+    boolSeqToLpInfty_injective (smul_right_injective _ hhalf_ne hst)
+  have hsub : Set.range g ⊆ {x : lp (fun _ : ℕ ↦ ℂ) ⊤ | S.ballGuessingProb ε x ≠ 0} := by
+    rintro _ ⟨s, rfl⟩
+    rw [Set.mem_ofPred_eq, diracStrategy_ballGuessingProb_eq_one 0 (g s)]
+    · exact one_ne_zero
+    · rw [Metric.mem_ball, dist_zero_left, norm_smul, Complex.norm_real,
+        Real.norm_of_nonneg (by linarith)]
+      have hle : (ε / 2) * ‖boolSeqToLpInfty s‖ ≤ (ε / 2) * 1 :=
+        mul_le_mul_of_nonneg_left (boolSeqToLpInfty_norm_le_one s) (by linarith)
+      linarith
+  have hrange_cnt : (Set.range g).Countable := hcnt.mono hsub
+  have _ : Countable ↥(Set.range g) := hrange_cnt.to_subtype
+  exact uncountable_boolSeq (Function.Injective.countable
+    (fun a b (hab : Set.rangeFactorization g a = Set.rangeFactorization g b) ↦
+      hinj (congrArg Subtype.val hab)))
 
 end SourceDiscrepancyCounterexamples
 

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pratik Rathore, Weimu Lei, Zachary
    Frangella, Lu Lu, Madeleine Udell, "Challenges in Training PINNs: A Loss Landscape
-   Perspective", arXiv:2402.01868 (v1), https://arxiv.org/abs/2402.01868. Original paper
+   Perspective", arXiv:2402.01868 (v2), https://arxiv.org/abs/2402.01868. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.LinearAlgebra.Eigenspace.Comp
 /-!
 # Population and Empirical PINN Hessians, Block NTK, and Differential Operator Spectrum
 
-This module formalizes Appendices F.1 and F.2 of `arXiv:2402.01868v1`: Hessian decompositions of
+This module formalizes Appendices F.1 and F.2 of `arXiv:2402.01868v2`: Hessian decompositions of
 least-squares, empirical, and population PINN objectives; block Jacobians, block NTK, scaled
 empirical least-squares bridges, and sorted-eigenvalue/interlacing identities; and the Hilbert-space
 factorization $G_\infty(w) = T^*(w) \mathcal{A} T(w)$ and spectral correspondence with

@@ -1,5 +1,7 @@
 # Distributed Recursion Revisited (`arXiv:2411.09554`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory of pooling formulations, Distributed Recursion (DR), Flow-Formulation Successive Linear Programming (`SLP-F`), and Penalty Distributed Recursion (PDR), proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and no additional axioms.
 
 ## Formalization Notes
@@ -29,7 +31,7 @@ The notes below record two statement discrepancies in the compiled source of Zha
 - **Title**: *Distributed Recursion Revisited*
 - **Author(s)**: Wei-Yang Zhang, Feng-Lian Dong, Zhi-Wei Wei, Yan-Ru Wang, Ze-Jin Xu, Wei-Kun Chen, Yu-Hong Dai
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2411.09554 (`arXiv:2411.09554`, submitted 2024-11-14; single arXiv version); arXiv math.OC (2024)
+- **Source**: https://arxiv.org/abs/2411.09554 (`arXiv:2411.09554v1`, submitted 2024-11-14; single arXiv version); arXiv math.OC (2024)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

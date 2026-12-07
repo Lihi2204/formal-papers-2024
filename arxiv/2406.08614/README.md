@@ -1,6 +1,8 @@
 # Percolation with Random One-Dimensional Reinforcements (`arXiv:2406.08614`)
 
-Formalization in Lean 4 of A. Nascimento, R. Sanchis, and D. Ungaretti, *Percolation with random one-dimensional reinforcements*, [`arXiv:2406.08614v2`](https://arxiv.org/abs/2406.08614v2) (`main.tex`).
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of A. Nascimento, R. Sanchis, and D. Ungaretti, *Percolation with random one-dimensional reinforcements*, [`arXiv:2406.08614v1`](https://arxiv.org/abs/2406.08614v1) (`main.tex`).
 
 ## Formalization Notes
 
@@ -9,7 +11,7 @@ Formalization in Lean 4 of A. Nascimento, R. Sanchis, and D. Ungaretti, *Percola
 - **Layer alignment & joint shifts in Theorem 1**: `OverlapCones.lean` and `Overlap.lean` align the cone-layer sum index to `Set.Ici n₀`, use threshold `2 * n₀` from Definition 2, and shift the joint event `{Λ ∈ overlapGoodEnv} ∩ {annealedConfig ∈ overlapConeDisconnEvent}`.
 - **Bounded radii, generalized inverse & `q = 0` in Theorem 2**: `inhomBondTheta_stack_eq_zero_ae_of_integrable_log_ball` handles bounded $X$ via deterministic finite cylinders (`inhomBondTheta_cylinder_eq_zero`), `stackPhiInv` gives the right-continuous generalized inverse $\psi(y) = \sup\{m \in \mathbb{N} \mid \varphi(m) \le y\}$ for discrete ball cardinalities, and at $q = 0$ the Stack box $B_0$ gives $p_c^{R(\Lambda)}(0) = 1$, with equality $p_c^{R(\Lambda)}(q) = p_c(G \square \mathbb{Z})$ on $(p_c(G \square \mathbb{Z}), 1)$.
 
-Verified discrepancies in `main.tex` (`arXiv:2406.08614v2`) relative to the paper's standing and local assumptions, together with compiling Lean 4 counterexamples and proved adjusted formulations in `Papers.arxiv_2406_08614`.
+Verified discrepancies in `main.tex` (`arXiv:2406.08614v1`) relative to the paper's standing and local assumptions, together with compiling Lean 4 counterexamples and proved adjusted formulations in `Papers.arxiv_2406_08614`.
 
 ### 1. Exponential Metric-Ball Growth Bound (Equation (3), `main.tex` lines 189–191)
 
@@ -48,7 +50,7 @@ Verified discrepancies in `main.tex` (`arXiv:2406.08614v2`) relative to the pape
 - **Title**: *Percolation with random one-dimensional reinforcements*
 - **Author(s)**: A. Nascimento, R. Sanchis, D. Ungaretti
 - **Copyright**: Copyright © 2025 A. Nascimento, R. Sanchis, D. Ungaretti (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2406.08614v2 (`arXiv:2406.08614v2`); DOI: https://doi.org/10.1016/j.spa.2025.104704; Stochastic Processes and their Applications
+- **Source**: https://arxiv.org/abs/2406.08614v1 (`arXiv:2406.08614v1`); DOI: https://doi.org/10.1016/j.spa.2025.104704; Stochastic Processes and their Applications
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -49,10 +49,9 @@ Karthik Sridharan and Seung Won Wilson Yoo, *"Online Learning with Unknown Const
 
 ## Source correspondence
 
-- `sec_examples.tex`: `\label{as:ex:mab}`,
-  `ℓ₁`/`ℓ_∞` remark (lines 56–58), `\label{lem:ex:glmrelaxation}`.
-- `sec_appendix.tex`: `\label{lem:ap:scaling}`,
-  `\label{eq:ap:glmscalinglowerbound}` (lines 345–512).
+- `sec_examples.tex`: Assumption 5.1, Lemma 5.1, Assumption 5.2, Lemma 5.2, `ℓ₁`/`ℓ_∞` remark
+  (lines 56–58), Lemma 5.5.
+- `sec_appendix.tex`: Lemma C.1, Lemma C.2, Eq. (2) (lines 345–512).
 -/
 
 public section
@@ -492,12 +491,12 @@ theorem mab_optimalKappa_le {A X Y : Type*} [Fintype A] [MeasurableSpace A]
     (hF₀_safe : F_₀ ⊆ initialSafeClass F A₀) (hF_seq : ∀ t < T, F_seq t ⊆ F_₀)
     (hF_bdd : ∀ f ∈ F_₀, ∀ u : A × X, |f u| ≤ B_f)
     (hℓ : ∀ a ∈ A_set, ∀ x : X, ∀ y : Y, ℓ a x y ∈ Set.Icc (0 : ℝ) 1) :
-    optimalKappa A_set ℓ T F_seq (fun _ ↦ mabMapping) ≤ 1 / Δ₀ := by
+    optimalKappa A_set ℓ T F_seq (fun _ ↦ mabMapping) ≤ ENNReal.ofReal (1 / Δ₀) := by
   rw [optimalKappa_def]
   refine optimalKappaOn_le (by have := hsep.1; positivity) fun t ht x q hp y ↦ ?_
-  exact (mab_ratio_package hsep
+  exact mab_loss_diff_le_inv_sep_mul_width y hsep
     (initialSafe_subset_pessimisticSet hA₀_sub ((hF_seq t ht).trans hF₀_safe) x)
-    (hF_seq t ht) hF_bdd (fun a ha ↦ hℓ a ha x) hp).1 y
+    (hF_seq t ht) hF_bdd (fun a ha ↦ hℓ a ha x y) hp
 
 /-- **Lemma 5.1 (`lem:ex:mabrelaxation`, literal pessimistic-domain `literalPessimisticKappa`)**.
 -/
@@ -508,14 +507,14 @@ theorem mab_literalPessimisticKappa_le {A X Y : Type*} [Fintype A] [MeasurableSp
     (hF₀_safe : F_₀ ⊆ initialSafeClass F A₀) (hF_seq : ∀ t < T, F_seq t ⊆ F_₀)
     (hF_bdd : ∀ f ∈ F_₀, ∀ u : A × X, |f u| ≤ B_f)
     (hℓ : ∀ a ∈ A_set, ∀ x : X, ∀ y : Y, ℓ a x y ∈ Set.Icc (0 : ℝ) 1) :
-    literalPessimisticKappa A_set ℓ T F_seq (fun _ ↦ mabMapping) ≤ 1 / Δ₀ := by
+    literalPessimisticKappa A_set ℓ T F_seq (fun _ ↦ mabMapping) ≤ ENNReal.ofReal (1 / Δ₀) := by
   rw [literalPessimisticKappa_def]
   refine optimalKappaOn_le (by have := hsep.1; positivity) fun t ht x q hp y ↦ ?_
   have hp_opt := hp.mono (pessimisticSet_subset_optimisticSet (L := -B_f) fun a _ g hg ↦
     (abs_le.mp (hF_bdd g (hF_seq t ht hg) (a, x))).1)
-  exact (mab_ratio_package hsep
+  exact mab_loss_diff_le_inv_sep_mul_width y hsep
     (initialSafe_subset_pessimisticSet hA₀_sub ((hF_seq t ht).trans hF₀_safe) x)
-    (hF_seq t ht) hF_bdd (fun a ha ↦ hℓ a ha x) hp_opt).1 y
+    (hF_seq t ht) hF_bdd (fun a ha ↦ hℓ a ha x y) hp_opt
 
 /-- **Lemma 5.1 (`lem:ex:mabrelaxation`, `stepTradeoff` at `optimalKappa`)**. -/
 theorem mab_stepTradeoff_optimalKappa_le_zero {A X Y : Type*} [Fintype A] [MeasurableSpace A]
@@ -527,17 +526,13 @@ theorem mab_stepTradeoff_optimalKappa_le_zero {A X Y : Type*} [Fintype A] [Measu
     (hF_bdd : ∀ f ∈ F_₀, ∀ u : A × X, |f u| ≤ B_f)
     (hℓ : ∀ a ∈ A_set, ∀ x' : X, ∀ y : Y, ℓ a x' y ∈ Set.Icc (0 : ℝ) 1)
     (ht : t < T) (hp : IsSupportedProbMeasure pTilde (optimisticSet A_set (F_seq t) x)) :
-    stepTradeoff ℓ (optimalKappa A_set ℓ T F_seq (fun _ ↦ mabMapping)) pTilde
+    stepTradeoff ℓ (optimalKappa A_set ℓ T F_seq (fun _ ↦ mabMapping)).toReal pTilde
       (mabMapping pTilde (pessimisticSet A_set (F_seq t) x) (F_seq t) x) (F_seq t) x ≤ 0 := by
-  rw [optimalKappa_def]
-  refine stepTradeoff_optimalKappaOn_le_zero (K := 1 / Δ₀) (fun s hs x' q hq y ↦ ?_) ht hp
-    fun hzero y ↦ ?_
-  · exact (mab_ratio_package hsep
-      (initialSafe_subset_pessimisticSet hA₀_sub ((hF_seq s hs).trans hF₀_safe) x')
-      (hF_seq s hs) hF_bdd (fun a ha ↦ hℓ a ha x') hq).1 y
-  · exact (mab_ratio_package hsep
-      (initialSafe_subset_pessimisticSet hA₀_sub ((hF_seq t ht).trans hF₀_safe) x)
-      (hF_seq t ht) hF_bdd (fun a ha ↦ hℓ a ha x) hp).2.1 hzero y
+  have hfin : optimalKappa A_set ℓ T F_seq (fun _ ↦ mabMapping) ≠ ⊤ :=
+    ne_top_of_le_ne_top ENNReal.ofReal_ne_top
+      (mab_optimalKappa_le hsep hA₀_sub hF₀_safe hF_seq hF_bdd hℓ)
+  rw [optimalKappa_def] at hfin ⊢
+  exact stepTradeoff_optimalKappaOn_le_zero hfin ht hp
 
 /-! ### Section 5.2: Linear Constraints, `ℓ₁`/`ℓ_∞` Duality, and Radial Scaling Mapping -/
 
@@ -964,11 +959,11 @@ theorem linear_optimalKappa_le {d : ℕ} {Y : Type*} {b D_ℓ D_a : ℝ}
     (hℓ_lip : ∀ a ∈ X_act, ∀ a' ∈ X_act, ∀ y : Y, |ℓ a () y - ℓ a' () y| ≤ D_ℓ * ‖a - a'‖)
     (hF_seq : ∀ t < T, F_seq t ⊆ unitLinearConstraintClass d b) :
     optimalKappa X_act ℓ T F_seq (fun _ pTilde P_t _ _ ↦ linearScalingMapping pTilde P_t) ≤
-      D_ℓ * D_a / b := by
+      ENNReal.ofReal (D_ℓ * D_a / b) := by
   rw [optimalKappa_def]; refine optimalKappaOn_le (by positivity) fun t ht x pTilde hp y ↦ ?_
   cases x
-  exact (linear_ratio_package hb hD_ℓ hD_a hX_closed hconv h0 hX_bdd hℓ_lip
-    (hF_seq t ht) hp).1 y
+  exact linear_loss_diff_le_mul_width y hb hD_ℓ hD_a hX_closed hconv h0 hX_bdd
+    (fun a ha a' ha' ↦ hℓ_lip a ha a' ha' y) (hF_seq t ht) hp
 
 /-- **Lemma 5.2 (`lem:ex:linearrelaxation`, literal pessimistic-domain
 `literalPessimisticKappa`)**. -/
@@ -982,7 +977,8 @@ theorem linear_literalPessimisticKappa_le {d : ℕ} {Y : Type*} {b D_ℓ D_a : �
     (hℓ_lip : ∀ a ∈ X_act, ∀ a' ∈ X_act, ∀ y : Y, |ℓ a () y - ℓ a' () y| ≤ D_ℓ * ‖a - a'‖)
     (hF_seq : ∀ t < T, F_seq t ⊆ unitLinearConstraintClass d b) :
     literalPessimisticKappa X_act ℓ T F_seq
-      (fun _ pTilde P_t _ _ ↦ linearScalingMapping pTilde P_t) ≤ D_ℓ * D_a / b := by
+      (fun _ pTilde P_t _ _ ↦ linearScalingMapping pTilde P_t) ≤
+      ENNReal.ofReal (D_ℓ * D_a / b) := by
   rw [literalPessimisticKappa_def]
   refine optimalKappaOn_le (by positivity) fun t ht x pTilde hp y ↦ ?_
   cases x
@@ -992,8 +988,8 @@ theorem linear_literalPessimisticKappa_le {d : ℕ} {Y : Type*} {b D_ℓ D_a : �
     have h1 := (abs_real_inner_le_norm w a).trans
       (by simpa using mul_le_mul hw (hX_bdd a ha) (norm_nonneg a) zero_le_one)
     linarith [(abs_le.mp h1).1]
-  exact (linear_ratio_package hb hD_ℓ hD_a hX_closed hconv h0 hX_bdd hℓ_lip
-    (hF_seq t ht) hp_opt).1 y
+  exact linear_loss_diff_le_mul_width y hb hD_ℓ hD_a hX_closed hconv h0 hX_bdd
+    (fun a ha a' ha' ↦ hℓ_lip a ha a' ha' y) (hF_seq t ht) hp_opt
 
 /-- **Lemma 5.2 (`lem:ex:linearrelaxation`, `stepTradeoff` at `optimalKappa`)**. -/
 theorem linear_stepTradeoff_optimalKappa_le_zero {d : ℕ} {Y : Type*} {b D_ℓ D_a : ℝ}
@@ -1008,17 +1004,14 @@ theorem linear_stepTradeoff_optimalKappa_le_zero {d : ℕ} {Y : Type*} {b D_ℓ 
     (hF_seq : ∀ s < T, F_seq s ⊆ unitLinearConstraintClass d b) (ht : t < T)
     (hp : IsSupportedProbMeasure pTilde (optimisticSet X_act (F_seq t) ())) :
     stepTradeoff ℓ
-      (optimalKappa X_act ℓ T F_seq (fun _ q P_t _ _ ↦ linearScalingMapping q P_t))
+      (optimalKappa X_act ℓ T F_seq (fun _ q P_t _ _ ↦ linearScalingMapping q P_t)).toReal
       pTilde (linearScalingMapping pTilde (pessimisticSet X_act (F_seq t) ())) (F_seq t) () ≤
         0 := by
-  rw [optimalKappa_def]
-  refine stepTradeoff_optimalKappaOn_le_zero (K := D_ℓ * D_a / b)
-    (fun s hs x' q hq y ↦ by
-      cases x'
-      exact (linear_ratio_package hb hD_ℓ hD_a hX_closed hconv h0 hX_bdd hℓ_lip
-        (hF_seq s hs) hq).1 y) ht hp
-    fun hzero y ↦ (linear_ratio_package hb hD_ℓ hD_a hX_closed hconv h0 hX_bdd hℓ_lip
-      (hF_seq t ht) hp).2.1 hzero y
+  have hfin : optimalKappa X_act ℓ T F_seq (fun _ q P_t _ _ ↦ linearScalingMapping q P_t) ≠ ⊤ :=
+    ne_top_of_le_ne_top ENNReal.ofReal_ne_top
+      (linear_optimalKappa_le hb hD_ℓ hD_a hX_closed hconv h0 hX_bdd hℓ_lip hF_seq)
+  rw [optimalKappa_def] at hfin ⊢
+  exact stepTradeoff_optimalKappaOn_le_zero hfin ht hp
 
 /-! ### Section 5.3: Generalized Linear Constraints -/
 
@@ -1335,13 +1328,13 @@ theorem glm_optimalKappa_le {d : ℕ} {Y : Type*} {σ : ℝ → ℝ} {b D_ℓ D_
     (hσ_deriv : ∀ z ∈ Set.Icc (-(D_a + b)) (D_a + b), c_low ≤ deriv σ z ∧ deriv σ z ≤ c_high)
     (hF_seq : ∀ t < T, F_seq t ⊆ glmConstraintClass d σ b) :
     optimalKappa X_act ℓ T F_seq (fun _ pTilde P_t _ _ ↦ linearScalingMapping pTilde P_t) ≤
-      (c_high / c_low) * D_ℓ * D_a / (b * c_low) := by
+      ENNReal.ofReal ((c_high / c_low) * D_ℓ * D_a / (b * c_low)) := by
   have h0_mem : (0 : ℝ) ∈ Set.Icc (-(D_a + b)) (D_a + b) := ⟨by linarith, by linarith⟩
   have hc_high : 0 < c_high := hc_low.trans_le ((hσ_deriv 0 h0_mem).1.trans (hσ_deriv 0 h0_mem).2)
   rw [optimalKappa_def]; refine optimalKappaOn_le (by positivity) fun t ht x pTilde hp y ↦ ?_
   cases x
-  exact (glm_ratio_package hb hD_ℓ hD_a hc_low hX_closed hconv h0 hX_bdd hℓ_lip hσ0 hσ_diff
-    hσ_deriv (hF_seq t ht) hp).1 y
+  exact glm_loss_diff_le_mul_width y hb hD_ℓ hD_a hc_low hX_closed hconv h0 hX_bdd
+    (fun a ha a' ha' ↦ hℓ_lip a ha a' ha' y) hσ0 hσ_diff hσ_deriv (hF_seq t ht) hp
 
 /-- **Lemma 5.5 (`lem:ex:glmrelaxation`, literal pessimistic-domain
 `literalPessimisticKappa`)**. -/
@@ -1358,7 +1351,7 @@ theorem glm_literalPessimisticKappa_le {d : ℕ} {Y : Type*} {σ : ℝ → ℝ}
     (hF_seq : ∀ t < T, F_seq t ⊆ glmConstraintClass d σ b) :
     literalPessimisticKappa X_act ℓ T F_seq
       (fun _ pTilde P_t _ _ ↦ linearScalingMapping pTilde P_t) ≤
-      (c_high / c_low) * D_ℓ * D_a / (b * c_low) := by
+      ENNReal.ofReal ((c_high / c_low) * D_ℓ * D_a / (b * c_low)) := by
   have h0_mem : (0 : ℝ) ∈ Set.Icc (-(D_a + b)) (D_a + b) := ⟨by linarith, by linarith⟩
   have hc_high : 0 < c_high := hc_low.trans_le ((hσ_deriv 0 h0_mem).1.trans (hσ_deriv 0 h0_mem).2)
   rw [literalPessimisticKappa_def]
@@ -1372,8 +1365,8 @@ theorem glm_literalPessimisticKappa_le {d : ℕ} {Y : Type*} {σ : ℝ → ℝ}
     have habs := abs_link_sub_le_of_deriv_mem_Icc hc_low.le hσ_diff hσ_deriv hz h0_mem
     rw [hσ0, sub_zero, sub_zero] at habs
     exact (abs_le.mp (habs.trans (mul_le_mul_of_nonneg_left (abs_le.mpr hz) hc_high.le))).1
-  exact (glm_ratio_package hb hD_ℓ hD_a hc_low hX_closed hconv h0 hX_bdd hℓ_lip hσ0 hσ_diff
-    hσ_deriv (hF_seq t ht) hp_opt).1 y
+  exact glm_loss_diff_le_mul_width y hb hD_ℓ hD_a hc_low hX_closed hconv h0 hX_bdd
+    (fun a ha a' ha' ↦ hℓ_lip a ha a' ha' y) hσ0 hσ_diff hσ_deriv (hF_seq t ht) hp_opt
 
 /-- **Lemma 5.5 (`lem:ex:glmrelaxation`, `stepTradeoff` at `optimalKappa`)**. -/
 theorem glm_stepTradeoff_optimalKappa_le_zero {d : ℕ} {Y : Type*} {σ : ℝ → ℝ}
@@ -1390,21 +1383,18 @@ theorem glm_stepTradeoff_optimalKappa_le_zero {d : ℕ} {Y : Type*} {σ : ℝ �
     (hF_seq : ∀ s < T, F_seq s ⊆ glmConstraintClass d σ b) (ht : t < T)
     (hp : IsSupportedProbMeasure pTilde (optimisticSet X_act (F_seq t) ())) :
     stepTradeoff ℓ
-      (optimalKappa X_act ℓ T F_seq (fun _ q P_t _ _ ↦ linearScalingMapping q P_t))
+      (optimalKappa X_act ℓ T F_seq (fun _ q P_t _ _ ↦ linearScalingMapping q P_t)).toReal
       pTilde (linearScalingMapping pTilde (pessimisticSet X_act (F_seq t) ())) (F_seq t) () ≤
         0 := by
-  rw [optimalKappa_def]
-  refine stepTradeoff_optimalKappaOn_le_zero
-    (K := (c_high / c_low) * D_ℓ * D_a / (b * c_low))
-    (fun s hs x' q hq y ↦ by
-      cases x'
-      exact (glm_ratio_package hb hD_ℓ hD_a hc_low hX_closed hconv h0 hX_bdd hℓ_lip hσ0 hσ_diff
-        hσ_deriv (hF_seq s hs) hq).1 y) ht hp
-    fun hzero y ↦ (glm_ratio_package hb hD_ℓ hD_a hc_low hX_closed hconv h0 hX_bdd hℓ_lip hσ0
-      hσ_diff hσ_deriv (hF_seq t ht) hp).2.1 hzero y
+  have hfin : optimalKappa X_act ℓ T F_seq (fun _ q P_t _ _ ↦ linearScalingMapping q P_t) ≠ ⊤ :=
+    ne_top_of_le_ne_top ENNReal.ofReal_ne_top
+      (glm_optimalKappa_le hb hD_ℓ hD_a hc_low hX_closed hconv h0 hX_bdd hℓ_lip hσ0 hσ_diff
+        hσ_deriv hF_seq)
+  rw [optimalKappa_def] at hfin ⊢
+  exact stepTradeoff_optimalKappaOn_le_zero hfin ht hp
 
 /-- When `D_a + b ≤ 1`, derivative bounds on `[-1, 1]` directly imply Lemma 5.5 (`optimalKappa ≤
-(c_high / c_low) * D_ℓ * D_a / (b * c_low)`). -/
+ENNReal.ofReal ((c_high / c_low) * D_ℓ * D_a / (b * c_low))`). -/
 theorem glm_optimalKappa_le_of_add_le_one {d : ℕ} {Y : Type*} {σ : ℝ → ℝ}
     {b D_ℓ D_a c_low c_high : ℝ} {X_act : Set (EuclideanSpace ℝ (Fin d))}
     {F_seq : ℕ → Set (EuclideanSpace ℝ (Fin d) × Unit → ℝ)}
@@ -1417,7 +1407,7 @@ theorem glm_optimalKappa_le_of_add_le_one {d : ℕ} {Y : Type*} {σ : ℝ → �
     (hσ_deriv : ∀ z ∈ Set.Icc (-1 : ℝ) 1, c_low ≤ deriv σ z ∧ deriv σ z ≤ c_high)
     (hF_seq : ∀ t < T, F_seq t ⊆ glmConstraintClass d σ b) :
     optimalKappa X_act ℓ T F_seq (fun _ pTilde P_t _ _ ↦ linearScalingMapping pTilde P_t) ≤
-      (c_high / c_low) * D_ℓ * D_a / (b * c_low) := by
+      ENNReal.ofReal ((c_high / c_low) * D_ℓ * D_a / (b * c_low)) := by
   have hsub : Set.Icc (-(D_a + b)) (D_a + b) ⊆ Set.Icc (-1 : ℝ) 1 :=
     Set.Icc_subset_Icc (by linarith) hsum
   exact glm_optimalKappa_le hb hD_ℓ hD_a hc_low hX_closed hconv h0 hX_bdd hℓ_lip hσ0
@@ -1429,8 +1419,7 @@ theorem glm_optimalKappa_le_of_add_le_one {d : ℕ} {Y : Type*} {σ : ℝ → �
 (1 / 2)` on `Metric.closedBall 0 1` admits a strictly optimistic point
 `aTilde ∈ optimisticSet \ pessimisticSet` with `1 / 5 ≤ scalingFactor P_t aTilde < 1`. -/
 theorem exists_nontrivial_linear_scaling_witness :
-    ∃ (X_act : Set (EuclideanSpace ℝ (Fin 2)))
-      (F_t : Set (EuclideanSpace ℝ (Fin 2) × Unit → ℝ)) (aTilde : EuclideanSpace ℝ (Fin 2)),
+    ∃ (X_act : Set (EuclideanSpace ℝ (Fin 2))) (F_t : _) (aTilde : EuclideanSpace ℝ (Fin 2)),
       IsClosed X_act ∧ Convex ℝ X_act ∧ (0 : EuclideanSpace ℝ (Fin 2)) ∈ X_act ∧
       F_t = unitLinearConstraintClass 2 (1 / 2) ∧ aTilde ∈ optimisticSet X_act F_t () ∧
       aTilde ∉ pessimisticSet X_act F_t () ∧
@@ -1443,18 +1432,18 @@ theorem exists_nontrivial_linear_scaling_witness :
   have h0_X : (0 : EuclideanSpace ℝ (Fin 2)) ∈ X_act := by simp [X_act]
   have hconv : Convex ℝ X_act := convex_closedBall 0 1
   have hclosed : IsClosed X_act := Metric.isClosed_closedBall
-  let f_neg : EuclideanSpace ℝ (Fin 2) × Unit → ℝ := fun p ↦ @inner ℝ _ _ (-e₀) p.1 - (1 / 2 : ℝ)
-  let f_pos : EuclideanSpace ℝ (Fin 2) × Unit → ℝ := fun p ↦ @inner ℝ _ _ e₀ p.1 - (1 / 2 : ℝ)
   have he₀_opt : e₀ ∈ optimisticSet X_act F_t () := by
     refine mem_optimisticSet_of_exists_le_zero (L := -(3 / 2 : ℝ)) (by simp [X_act, he₀_norm])
-      (fun g hg ↦ ?_) ⟨f_neg, ⟨-e₀, by simp [he₀_norm], fun _ ↦ rfl⟩, ?_⟩
+      (fun g hg ↦ ?_) ⟨fun p ↦ @inner ℝ _ _ (-e₀) p.1 - (1 / 2 : ℝ),
+        ⟨-e₀, by simp [he₀_norm], fun _ ↦ rfl⟩, ?_⟩
     · obtain ⟨w, hw, hgw⟩ := hg; rw [hgw (e₀, ())]
       have h1 := abs_real_inner_le_norm w e₀; rw [he₀_norm, mul_one] at h1
       linarith [(abs_le.mp (h1.trans hw)).1]
-    · dsimp [f_neg]; rw [inner_neg_left, real_inner_self_eq_norm_sq, he₀_norm]; norm_num
+    · dsimp; rw [inner_neg_left, real_inner_self_eq_norm_sq, he₀_norm]; norm_num
   have he₀_not_pess : e₀ ∉ pessimisticSet X_act F_t () := fun hpess ↦ by
-    have hle := (mem_pessimisticSet_iff.mp hpess).2 f_pos ⟨e₀, by simp [he₀_norm], fun _ ↦ rfl⟩
-    dsimp [f_pos] at hle; rw [real_inner_self_eq_norm_sq, he₀_norm] at hle; norm_num at hle
+    have hle := (mem_pessimisticSet_iff.mp hpess).2 (fun p ↦ @inner ℝ _ _ e₀ p.1 - (1 / 2 : ℝ))
+      ⟨e₀, by simp [he₀_norm], fun _ ↦ rfl⟩
+    dsimp at hle; rw [real_inner_self_eq_norm_sq, he₀_norm] at hle; norm_num at hle
   have hlb_scale := le_scalingFactor_pessimisticSet_linear (b := 1 / 2) (by norm_num) h0_X hconv
     Set.Subset.rfl he₀_opt
   have hw_le : ProbabilityTheory.classWidth F_t (e₀, ()) ≤ 2 := by

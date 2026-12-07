@@ -1,5 +1,7 @@
 # Investigating Ocean Circulation Dynamics Through Data Assimilation (`arXiv:2404.07134`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of the mathematical analysis, dynamical-systems results, and ensemble data
 assimilation equations of Smith, Shiney-Ajay, Fleurantin, and Pasmans (`arXiv:2404.07134v2`). All
 declarations live strictly inside `namespace Papers.arxiv_2404_07134` and are proved under
@@ -32,6 +34,17 @@ posterior mean, covariance, and precision updates:
   ensemble covariance, gain, and transform matrix, yielding exact equivalence with the Kalman
   posterior covariance (`etkf_analysis_covariance_eq_kalman`) and Woodbury precision identity
   (`etkf_analysis_precision_woodbury`).
+- **Harmonic surface forcing and phase shift (Section 3.2, Eq. (15), Tables 3–4)**: General
+  harmonic surface regressions (`harmonicForcing` with arbitrary cosine term `T_{\cos}`) satisfy
+  `nondimEta1_harmonic_diff_general` and `nondimEta2_harmonic_diff_general`, matching Eqs. (10)–(11)
+  (`forcingEta1`, `forcingEta2`) with seasonal amplitude `\sqrt{\Delta_{\cos}^2 + \Delta_{\sin}^2}`
+  and a constant phase shift `\varphi`; `nondimEta1_harmonic_diff` and `nondimEta2_harmonic_diff`
+  record the zero-phase (`T_{\cos} = 0`) specialization.
+- **Bayesian filtering density recursion (Appendix B, Eq. (18))**: The inductive prediction–update
+  density integral recursion (`bayesPriorDensity`, `bayesPostDensity`,
+  `bayesFilter_inductive_wellposed`, `bayesFilter_eq_bayes_integral`), the deterministic model
+  pushforward `bayesDeterministicStepMeasure`, and the 7D-to-4D Gaussian likelihood instantiation
+  (`stommel_bayesFilter_wellposed`) are formalized under `MeasureTheory`.
 
 ## Source & Attribution
 
@@ -52,13 +65,11 @@ posterior mean, covariance, and precision updates:
   EN4 oceanographic dataset tables, Python/DAPPER RK4 numerical twin experiments, and forecast plots
   for 2004–2104; those empirical simulation experiments and data plots are not mathematical theorems
   and are outside theorem-proving scope (while the analytical forcing laws, weighted-average
-  formulas, parameter initialization objective, ETKF update, and log-normal mode formula used by
-  those sections are formalized).
+  formulas, parameter initialization objective, Bayesian density recursion, ETKF update, and
+  log-normal mode formula used by those sections are formalized).
 
 ## Module Map
 
-- [Umbrella module](Papers/arxiv_2404_07134/): re-exports all four paper modules under
-  `Papers.arxiv_2404_07134`.
 - [`StommelModel.lean`](Papers/arxiv_2404_07134/StommelModel.lean): Section 2.1 (The Stommel Box Model, Eqs. (1)–(9)) —
   dimensional 4-box Stommel ODEs, linear equation of state, density-driven transport,
   nondimensionalization reduction at zero freshwater discharge, TH/SA equilibrium curves, Non-Smooth
@@ -75,12 +86,13 @@ posterior mean, covariance, and precision updates:
 - [`DataAssimilation.lean`](Papers/arxiv_2404_07134/DataAssimilation.lean): Section 3.2 (Observations and Model Parameters,
   Eqs. (13)–(16)), Sections 4–5, and Appendix B (Ensemble Kalman Filter, Eq. (18) and analysis
   update) — EN4 box geometry and volume conservation,
-  volume-weighted box averages and variances, diagonal observation error covariance, harmonic
-  surface regression and nondimensional scales, Greenland melt and Arctic-amplification forcing
-  laws, parameter initialization objective, augmented 7-to-4 ETKF update (including spectral
-  square root `W = Q \Lambda^{1/2} Q^{\mathsf{T}}`, Kalman posterior covariance equivalence, and
-  Woodbury precision update), and strict global maximization at the multivariate log-normal mode
-  `\exp(\mu - \Sigma \mathbf{1})`.
+  volume-weighted box averages and variances, diagonal observation error covariance, general
+  phase-shifted and zero-phase harmonic surface regression with nondimensional scales, Greenland
+  melt and Arctic-amplification forcing laws, parameter initialization objective, inductive
+  Bayesian filtering density recursion (`Eq. (18)`), augmented 7-to-4 ETKF update (including
+  spectral square root `W = Q \Lambda^{1/2} Q^{\mathsf{T}}`, Kalman posterior covariance
+  equivalence, and Woodbury precision update), and strict global maximization at the multivariate
+  log-normal mode `\exp(\mu - \Sigma \mathbf{1})`.
 
 ## Reusing Canonical Upstream Foundations
 
@@ -91,8 +103,9 @@ posterior mean, covariance, and precision updates:
   `ProbabilityTheory.kalmanInnovCov`, `ProbabilityTheory.kalmanFilterGain`,
   `ProbabilityTheory.kalmanMeasUpdateCov`, `ProbabilityTheory.inv_kalmanMeasUpdateCov_eq_precision`,
   `ProbabilityTheory.ensembleMean`, `ProbabilityTheory.ensembleAnomalyMatrix`,
-  `ProbabilityTheory.ensembleCovarianceMatrix`, and
-  `ProbabilityTheory.smul_ensembleCovarianceMatrix_eq_mul_transpose`.
-- **ODE Grönwall Uniqueness & Matrix Spectral Theory (`Mathlib`)**:
+  `ProbabilityTheory.ensembleCovarianceMatrix`,
+  `ProbabilityTheory.smul_ensembleCovarianceMatrix_eq_mul_transpose`, and
+  `ProbabilityTheory.gaussianObsLikelihood`.
+- **ODE Grönwall Uniqueness, Matrix Spectral Theory & Fubini–Tonelli (`Mathlib`)**:
   `dist_le_of_trajectories_ODE_of_mem`, `Matrix.PosDef`, `Matrix.IsHermitian.spectral_theorem`,
-  and `Matrix.add_mul_mul_inv_eq_sub`.
+  `Matrix.add_mul_mul_inv_eq_sub`, and `MeasureTheory.integral_integral_swap`.

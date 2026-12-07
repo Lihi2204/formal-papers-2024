@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kosio Beshkov, Gaute T. Einevoll, "A rank
    decomposition for the topological classification of neural representations", arXiv:2404.19710
-   (v1), https://arxiv.org/abs/2404.19710. Original paper copyright (c) 2024 the author(s),
+   (v3), https://arxiv.org/abs/2404.19710. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -23,12 +23,12 @@ public import TauCeti.AlgebraicTopology.Singular.Torus.Basic
 /-!
 # Classifying Spaces of $S^1$ and $T^2$ via Relative Singular Homology
 
-This module formalizes Appendix Section 6.4 of Beshkov and Einevoll (`arXiv:2404.19710v1`) under
+This module formalizes Appendix Section 6.4 of Beshkov and Einevoll (`arXiv:2404.19710v3`) under
 standard Lean axioms:
 
 1. **Exact-sequence and clopen Mayer–Vietoris homology tools**: rank-nullity exactness helpers,
    vanishing singular homology of empty spaces (`isZero_singularHomology_of_isEmpty`), clopen
-   disjoint-union biproduct decomposition (`subspaceHomology_union_iso_biprod`,
+   disjoint-union biproduct decomposition (`subspaceHomologyUnionIsoBiprod`,
    `finrank_subspaceHomology_union_of_isClosed_disjoint`), and inclusion-map image rank behavior.
 2. **Circle $S^1$ classifying space $[W]_{S^1}$ (Equations (12)–(14))**: Betti numbers of $S^1$,
    diagram chase `circle_relativeHomology_rank_of_disjoint_segments`, `circleClassifyingSpace`
@@ -52,7 +52,7 @@ disjoint grid `torus2Grid` and the $(2, 2)$ Table 3 counterexample reside in
 * `Papers.arxiv_2404_19710.subspaceHomology`,
   `Papers.arxiv_2404_19710.subspaceInclusionHomologyMap`,
   `Papers.arxiv_2404_19710.subspaceH₁ImageRank`
-* `Papers.arxiv_2404_19710.subspaceHomology_union_iso_biprod`,
+* `Papers.arxiv_2404_19710.subspaceHomologyUnionIsoBiprod`,
   `Papers.arxiv_2404_19710.finrank_subspaceHomology_union_of_isClosed_disjoint`,
   `Papers.arxiv_2404_19710.subspaceH₁ImageRank_union_eq_right_of_left_zero`
 * `Papers.arxiv_2404_19710.circleClassifyingSpace`,
@@ -375,7 +375,7 @@ private theorem subspaceHomologyUnionBiprodIso_hom_comp
 
 /-- For disjoint closed subsets $A, B \subseteq X$, $H_n(A \cup B; K) \cong H_n(A; K) \oplus
 H_n(B; K)$ in every degree $n \in \mathbb{N}$. -/
-noncomputable def subspaceHomology_union_iso_biprod
+noncomputable def subspaceHomologyUnionIsoBiprod
     (K : Type u) [CommRing K] {X : TopCat.{u}} {A B : Set X}
     (hA : IsClosed A) (hB : IsClosed B) (hAB : Disjoint A B) (n : ℕ) :
     subspaceHomology K (A ∪ B) n ≅ subspaceHomology K A n ⊞ subspaceHomology K B n :=
@@ -392,7 +392,7 @@ theorem finrank_subspaceHomology_union_of_isClosed_disjoint
     Module.Finite K (subspaceHomology K (A ∪ B) n) ∧
       Module.finrank K (subspaceHomology K (A ∪ B) n) =
         Module.finrank K (subspaceHomology K A n) + Module.finrank K (subspaceHomology K B n) := by
-  let iso := (subspaceHomology_union_iso_biprod K hA hB hAB n).trans
+  let iso := (subspaceHomologyUnionIsoBiprod K hA hB hAB n).trans
     (ModuleCat.biprodIsoProd (subspaceHomology K A n) (subspaceHomology K B n))
   have hfin : Module.Finite K (subspaceHomology K (A ∪ B) n) :=
     Module.Finite.equiv iso.symm.toLinearEquiv
@@ -411,7 +411,7 @@ theorem isZero_subspaceHomology_union_of_isClosed_disjoint
     IsZero (subspaceHomology K (A ∪ B) n) := by
   have : Subsingleton (subspaceHomology K A n) := ModuleCat.isZero_iff_subsingleton.mp hZA
   have : Subsingleton (subspaceHomology K B n) := ModuleCat.isZero_iff_subsingleton.mp hZB
-  let iso := (subspaceHomology_union_iso_biprod K hA hB hAB n).trans
+  let iso := (subspaceHomologyUnionIsoBiprod K hA hB hAB n).trans
     (ModuleCat.biprodIsoProd (subspaceHomology K A n) (subspaceHomology K B n))
   exact ModuleCat.isZero_iff_subsingleton.mpr iso.toLinearEquiv.toEquiv.subsingleton
 

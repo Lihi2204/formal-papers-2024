@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thomas M. Bendall, James Kent, "SWIFT: A
    Monotonic, Flux-Form Semi-Lagrangian Tracer Transport Scheme for Flow with Large Courant
-   Numbers", arXiv:2405.20006 (v1), https://arxiv.org/abs/2405.20006v1. Original paper (c) 2024
+   Numbers", arXiv:2405.20006 (v3), https://arxiv.org/abs/2405.20006v3. Original paper (c) 2024
    Crown Copyright, Met Office, and the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -16,7 +16,7 @@ public import Papers.arxiv_2405_20006.ThreeDimSWIFT
 /-!
 # Three-Dimensional SWIFT Scheme for Co-Located Conservative Tracers
 
-This module formalizes Section 5.1.2 of Bendall & Kent (`arXiv:2405.20006v1`): three-dimensional
+This module formalizes Section 5.1.2 of Bendall & Kent (`arXiv:2405.20006v3`): three-dimensional
 conservative tracer transport combining vertical Strang splitting with horizontal two-dimensional
 SWIFT splitting on co-located hexahedral meshes.
 

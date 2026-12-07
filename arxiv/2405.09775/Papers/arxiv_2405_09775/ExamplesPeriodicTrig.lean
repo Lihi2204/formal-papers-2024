@@ -22,7 +22,7 @@ import TauCeti.Analysis.Fourier.AddCircle
 /-!
 # Periodic Trigonometric Polynomials on `L²(𝕋)` and `L^∞(𝕋)`-Valued Approximation Spaces
 
-Formalizes Section 4, Example 2 of `arXiv:2405.09775v1` (`oll2024.tex` lines 781–812):
+Formalizes Section 4, Example 2 of `arXiv:2405.09775v2` (`oll2024.tex` lines 781–812):
 1. **Part 2a (`L²(𝕋)` & trig polynomials on `UnitAddCircle`)**: `TrigPolyMeanZero`, `TrigPolySpace`,
    separated couples, Parseval `E`-identities, bilateral bounds (`j ≥ 1`), printed regimes, and
    sharpness on `1`.

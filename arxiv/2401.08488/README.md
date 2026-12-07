@@ -1,5 +1,7 @@
 # A Novel Approach in Solving Stochastic Generalized Linear Regression via Nonconvex Programming
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All references below are to the compiled LaTeX source `templateArxiv.tex` of Vu Duc Anh, Tran Anh Tuan, Tran Ngoc Thang, and Nguyen Thi Ngoc Anh, *A Novel Approach in Solving Stochastic Generalized Linear Regression via Nonconvex Programming* (`arXiv:2401.08488v1`). Compiling Lean 4 counterexamples on canonical carriers satisfying the paper's standing assumptions are proved in [`Papers/arxiv_2401_08488/Errata.lean`](Papers/arxiv_2401_08488/Errata.lean), alongside the corresponding sharp amended theorems in [`ConvexityPrelims.lean`](Papers/arxiv_2401_08488/ConvexityPrelims.lean) and [`ChanceConstrainedSLR.lean`](Papers/arxiv_2401_08488/ChanceConstrainedSLR.lean).

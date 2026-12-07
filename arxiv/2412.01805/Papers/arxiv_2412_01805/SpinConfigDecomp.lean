@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julia Liebert, Federico Castillo,
    Jean-Philippe Labbé, Tomasz Maciazek, Christian Schilling, "Solving one-body ensemble
-   N-representability problems with spin", arXiv:2412.01805 (v1),
-   https://arxiv.org/abs/2412.01805v1, DOI: https://doi.org/10.22331/q-2025-12-02-1921. Original
+   N-representability problems with spin", arXiv:2412.01805 (v2),
+   https://arxiv.org/abs/2412.01805v2, DOI: https://doi.org/10.22331/q-2025-12-02-1921. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ import Mathlib.Tactic.Ring
 
 Connects `FermionHilbertSpace N d` (`FermionAlgebra.lean`) to `OrbitalConfig N d` and
 `SpinConfigState N twoS d` (`SpinMultiplicities.lean`) from Sections 2.1 and 3.1 of
-`w-spin-v5quantum.tex` (`arXiv:2412.01805v1`), under standard Lean
+`w-spin-v5quantum.tex` (`arXiv:2412.01805v2`), under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Spatial configuration subspaces (`configSubspace`)**: orthogonal decomposition by
@@ -111,6 +111,7 @@ noncomputable def configSubspace (N d : ℕ) (c : OrbitalConfig N d) :
 theorem configSubspace_def (N d : ℕ) (c : OrbitalConfig N d) :
     configSubspace N d c = Submodule.span ℂ ((EuclideanSpace.basisFun
       { s : Finset (SpinOrbital d) // s.card = N } ℂ) '' { s | slaterConfig N d s = c }) := by
+  show configSubspace N d c = _
   rw [configSubspace]
 
 /-- Coordinatewise support characterization of `configSubspace`. -/
@@ -416,7 +417,8 @@ noncomputable def configSubspaceEquivTensor {N d : ℕ} (c : OrbitalConfig N d) 
 @[simp] theorem configSubspaceEquivTensor_apply {N d : ℕ} (c : OrbitalConfig N d)
     (v : configSubspace N d c) (σ : Fin c.unpairedCount → Fin 2) :
     configSubspaceEquivTensor c v σ = v.1 (configSlater c σ) := by
-  rw [configSubspaceEquivTensor]; rfl
+  exact show configSubspaceEquivTensor c v σ = v.1 (configSlater c σ) by
+    rw [configSubspaceEquivTensor]; rfl
 
 /-- Coordinatewise evaluation of `(configSubspaceEquivTensor c).symm`. -/
 @[simp] theorem configSubspaceEquivTensor_symm_apply {N d : ℕ} (c : OrbitalConfig N d)

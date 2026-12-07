@@ -28,7 +28,7 @@ cocycle `twoIntervalPerm L r h₀ h₁` on `[0, L)`:
   Lebesgue measure `< L / 100`, then both `h₀` and `h₁` stabilize `C₀`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_00078
 
@@ -39,10 +39,12 @@ section TwoIntervalSkew
 
 /-- Two-interval interval-exchange rotation `R_{L, r}` on `[0, L)`: translates by `+r` on
 `[0, L - r)` and by `+(r - L)` on `[L - r, L)`. -/
+@[expose]
 noncomputable def twoIntervalStep (L r y : ℝ) : ℝ :=
   if y < L - r then y + r else y + r - L
 
 /-- Piecewise permutation cocycle `h₀` on `[0, L - r)` and `h₁` on `[L - r, L)`. -/
+@[expose]
 noncomputable def twoIntervalPerm {Sq : Type*} (L r : ℝ) (h₀ h₁ : Equiv.Perm Sq) (y : ℝ) :
     Equiv.Perm Sq :=
   if y < L - r then h₀ else h₁

@@ -3,12 +3,12 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marc Basquens, Antonio Lasanta, Emanuel
    Mompó, Valle Varo, Eduardo J. S. Villaseñor, "Spacetime symmetries and geometric diffusion",
-   arXiv:2403.12270 (v1), https://arxiv.org/abs/2403.12270, DOI:
+   arXiv:2403.12270 (v2), https://arxiv.org/abs/2403.12270, DOI:
    https://doi.org/10.1088/1751-8121/ad5a57. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
-   original authors is implied. See Papers/arxiv-2403.12270/README.md and
+   original authors is implied. See README.md and
    README.md#formalization-notes.
 -/
 
@@ -20,11 +20,11 @@ import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Coordinate.Fra
 /-!
 # Relativistic Currents, Entropy Production & Energy-Momentum Balance Laws
 
-Section 3.3 (`\label{mean_particle}`, `\label{J_conserved}`, Theorems 11–13, and Corollary 14) of
-`arXiv:2403.12270v1` on `(U^m_x M, σ^m_x)` with genuine Levi-Civita divergences and zero unproved
+Section 3.3 (Eqs. (19) and (21), Theorems 13–15, and Corollary 16) of
+`arXiv:2403.12270v2` on `(U^m_x M, σ^m_x)` with genuine Levi-Civita divergences and zero unproved
 transport or integration-by-parts binders (`DeSitterBalanceLaws.lean` and
-`README.md#formalization-notes` cover
-Cauchy flux conservation and the `1/m²` mass-scaling erratum in Theorem 13).
+`README.md#formalization-notes` cover Cauchy flux conservation and the `1/m²` mass-scaling
+clarification in Theorem 15).
 -/
 
 public section
@@ -63,7 +63,8 @@ private lemma mdifferentiableAt_sum_finset {ι : Type*} (s : Finset ι) {f : ι 
 Let `B` be a field of continuous bilinear forms on a boundaryless time-oriented Lorentzian manifold
 `(M, g, τ_or)` given near `x₀` by the fiber second moment
 `B_y(u₁, u₂) = m⁻¹ ∫_{U^m_y M} g_y(u₁, v) g_y(u₂, v) Φ(y, v) dσ^m_y(v)`.
-Under local `C¹` regularity and exponential decay of `fderiv (chartTrivializedScalar x₀ Φ)` along
+Under local `C¹` regularity and optimal polynomial decay
+`‖fderiv (chartTrivializedScalar x₀ Φ)‖ ≤ C_dom * (-g(τ, v))^(-p_dom)` (`p_dom > n + 2`) along
 `MassShellFiber`, `B` pairs smooth vector fields to differentiable functions at `x₀` and its
 intrinsic Levi-Civita divergence `g.divBilin g.leviCivitaConnection B` satisfies
 `(div_g B)_{x₀}(z₀) = m⁻¹ ∫_{U^m_{x₀} M} (𝓛_{L_m} Φ)(x₀, v) g_{x₀}(z₀, v) dσ^m_{x₀}(v)`. -/
@@ -80,14 +81,14 @@ theorem divBilin_fiberSecondMomentTensor [I.Boundaryless] [MeasurableSpace E] [B
       Integrable (fun v : MassShellFiber τ_or m x₀ ↦ g x₀ u₁ v.1 * g x₀ u₂ v.1 * Φ ⟨x₀, v.1⟩)
         (massShellHyperbolicMeasure hg τ_or hm x₀))
     {U_dom : Set M} (hU_dom_nhds : U_dom ∈ 𝓝 x₀)
-    {C_dom c_exp : ℝ} {k_deg : ℕ} (hc_exp : 0 < c_exp)
+    {C_dom p_dom : ℝ} (hp_dom : (n : ℝ) + 2 < p_dom)
     (hΦ_c1 : ∀ y ∈ U_dom, ∀ v : MassShellFiber τ_or m y,
       ContDiffAt ℝ 1 (chartTrivializedScalar (I := I) x₀ Φ)
         (extChartAt I x₀ y, (trivializationAt E (TangentSpace I) x₀ ⟨y, v.1⟩).2))
     (hΦ_dom : ∀ y ∈ U_dom, ∀ v : MassShellFiber τ_or m y,
       ‖fderiv ℝ (chartTrivializedScalar (I := I) x₀ Φ)
           (extChartAt I x₀ y, (trivializationAt E (TangentSpace I) x₀ ⟨y, v.1⟩).2)‖ ≤
-        C_dom * (-g y (τ_or y) v.1) ^ k_deg * Real.exp (-c_exp * (-g y (τ_or y) v.1))) :
+        C_dom * (-g y (τ_or y) v.1) ^ (-p_dom)) :
     (∀ ⦃σ τ : Π y : M, TangentSpace I y⦄, MDiffAt (T% σ) x₀ → MDiffAt (T% τ) x₀ →
       MDiffAt (fun y ↦ B y (σ y) (τ y)) x₀) ∧
     ∀ z₀_vec : TangentSpace I x₀,
@@ -202,7 +203,8 @@ theorem divBilin_fiberSecondMomentTensor [I.Boundaryless] [MeasurableSpace E] [B
           mvfderiv I (fun y : M ↦ ∫ w : Fin n → ℝ, κ₂ K L w * Φ ⟨y, V w y⟩ ∂volume) x₀ u =
             ∫ w : Fin n → ℝ, κ₂ K L w * mvfderiv I (fun y ↦ Φ ⟨y, V w y⟩) x₀ u ∂volume :=
     fun K L ↦ mvfderiv_integral_massShellFrameSection (hg := hg) hm hU_open hx₀_U hU_sub hE_smooth
-      hb_single hb_ortho (hκ₂_cont K L) (hκ₂_le K L) (hκ₂_int K L) hU_dom_nhds hc_exp hΦ_c1 hΦ_dom
+      hb_single hb_ortho (hκ₂_cont K L) (hκ₂_le K L) (hκ₂_int K L) hU_dom_nhds
+      (by push_cast; linarith) hΦ_c1 hΦ_dom
   have hB_KL_mdiff : ∀ K L : Fin (1 + n), MDiffAt (fun y : M ↦ B y (E_vec K y) (E_vec L y)) x₀ :=
     fun K L ↦ (MDifferentiableAt.const_smul (hmaster₂ K L).1 m⁻¹).congr_of_eventuallyEq
       (hB_KL_ev K L)
@@ -382,7 +384,8 @@ theorem divBilin_fiberSecondMomentTensor [I.Boundaryless] [MeasurableSpace E] [B
           mvfderiv I (fun y : M ↦ ∫ w : Fin n → ℝ, κZ K w * Φ ⟨y, V w y⟩ ∂volume) x₀ u =
             ∫ w : Fin n → ℝ, κZ K w * mvfderiv I (fun y ↦ Φ ⟨y, V w y⟩) x₀ u ∂volume :=
     fun K ↦ mvfderiv_integral_massShellFrameSection (hg := hg) hm hU_open hx₀_U hU_sub hE_smooth
-      hb_single hb_ortho (hκZ_cont K) (hκZ_le K) (hκZ_int K) hU_dom_nhds hc_exp hΦ_c1 hΦ_dom
+      hb_single hb_ortho (hκZ_cont K) (hκZ_le K) (hκZ_int K) hU_dom_nhds
+      (by push_cast; linarith) hΦ_c1 hΦ_dom
   let b_x0 : Module.Basis (Fin (1 + n)) ℝ (TangentSpace I x₀) :=
     (Pi.basisFun ℝ (Fin (1 + n))).map (b_loc x₀)
   have hb_x0_apply : ∀ K : Fin (1 + n), b_x0 K = E_vec K x₀ := fun K ↦ by
@@ -503,7 +506,7 @@ theorem divBilin_fiberSecondMomentTensor [I.Boundaryless] [MeasurableSpace E] [B
 
 end TensorEhlers
 
-/-! ### 2. Particle Current `𝒥` & Theorem 11 (`div_g 𝒥 = 0`) -/
+/-! ### 2. Particle Current `𝒥` & Theorem 13 (`div_g 𝒥 = 0`) -/
 
 section RelativisticCurrents
 
@@ -567,7 +570,7 @@ theorem particleCurrentEval_def [MeasurableSpace E] [BorelSpace E]
     (particleCurrentCovector g (hg := hg) (τ_or := τ_or) hm f hf_int x)
 
 /-- Metric pairing `g_x(𝒥_x, w) = m⁻¹ ∫_{U^m_x M} g_x(w, v) f(x, v) dσ^m_x(v)`
-(`\label{mean_particle}`, lines 753, 762). -/
+(Eq. (19), `main.tex:753, 762`). -/
 theorem particleCurrentVec_apply [MeasurableSpace E] [BorelSpace E]
     (g : ContMDiffNondegenerateMetric (I := I) (M := M))
     {hg : IsLorentzianMetric n g} {τ_or : TimeOrientation g} {m : ℝ} (hm : 0 < m)
@@ -583,16 +586,17 @@ theorem particleCurrentVec_apply [MeasurableSpace E] [BorelSpace E]
     (particleCurrentCovector g (hg := hg) (τ_or := τ_or) hm f hf_int x) w
 
 /-- Average number of particle world lines crossing a Cauchy hypersurface `Σ`:
-`𝓝(Σ) := m⁻¹ ∫_Σ g(𝒥, n_Σ) vol_Σ` (Section 3.3, line 796). -/
+`𝓝(Σ) := N(𝒮_Σ) = m⁻¹ ∫_{𝒮_Σ} f ω_m = ∫_Σ g(𝒥, n_Σ) vol_Σ` (Section 3.3, lines 753, 757, 767,
+and 796; see `README.md#formalization-notes` on the outer `m⁻¹` typo in line 796). -/
 @[expose] def cauchyParticleFlux [MeasurableSpace M] [MeasurableSpace E] [BorelSpace E]
     (g : ContMDiffNondegenerateMetric (I := I) (M := M))
-    {hg : IsLorentzianMetric n g} {τ_or : TimeOrientation g} {m : ℝ} (hm : 0 < m)
+    {hg : IsLorentzianMetric n g} {τ_or : TimeOrientation g} {m : ℝ} (_hm : 0 < m)
     (f : TotalSpace E (TangentSpace I (M := M)) → ℝ)
     (hf_int : ∀ (x : M) (α : TangentSpace I x →ₗ[ℝ] ℝ),
       Integrable (fun w : MassShellFiber τ_or m x ↦ α w.1 * f ⟨x, w.1⟩)
-        (massShellHyperbolicMeasure hg τ_or hm x))
+        (massShellHyperbolicMeasure hg τ_or _hm x))
     (μHyp : Measure M) (nHyp : ∀ x : M, TangentSpace I x) : ℝ :=
-  m⁻¹ * ∫ x : M, g x (particleCurrentVec g (hg := hg) (τ_or := τ_or) hm f hf_int x) (nHyp x) ∂μHyp
+  ∫ x : M, g x (particleCurrentVec g (hg := hg) (τ_or := τ_or) _hm f hf_int x) (nHyp x) ∂μHyp
 
 theorem cauchyParticleFlux_def [MeasurableSpace M] [MeasurableSpace E] [BorelSpace E]
     (g : ContMDiffNondegenerateMetric (I := I) (M := M))
@@ -603,11 +607,11 @@ theorem cauchyParticleFlux_def [MeasurableSpace M] [MeasurableSpace E] [BorelSpa
         (massShellHyperbolicMeasure hg τ_or hm x))
     (μHyp : Measure M) (nHyp : ∀ x : M, TangentSpace I x) :
     cauchyParticleFlux g (hg := hg) (τ_or := τ_or) hm f hf_int μHyp nHyp =
-      m⁻¹ * ∫ x : M,
+      ∫ x : M,
         g x (particleCurrentVec g (hg := hg) (τ_or := τ_or) hm f hf_int x) (nHyp x) ∂μHyp := rfl
 
-/-- Expansion `𝓝(Σ) = m⁻¹ ∫_Σ (m⁻¹ ∫_{U^m_x M} g(n_x, v) f(v) dσ^m_x(v)) vol_Σ(x)`
-connecting `cauchyParticleFlux` to `\label{mean_particle}` (lines 753, 796). -/
+/-- Expansion `𝓝(Σ) = ∫_Σ (m⁻¹ ∫_{U^m_x M} g(n_x, v) f(v) dσ^m_x(v)) vol_Σ(x)`
+connecting `cauchyParticleFlux` to Eq. (19) (`main.tex:753, 757, 796`). -/
 theorem cauchyParticleFlux_eq_fiber_integral [MeasurableSpace M] [MeasurableSpace E] [BorelSpace E]
     (g : ContMDiffNondegenerateMetric (I := I) (M := M))
     {hg : IsLorentzianMetric n g} {τ_or : TimeOrientation g}
@@ -618,16 +622,16 @@ theorem cauchyParticleFlux_eq_fiber_integral [MeasurableSpace M] [MeasurableSpac
         (massShellHyperbolicMeasure hg τ_or hm x))
     (μHyp : Measure M) (nHyp : ∀ x : M, TangentSpace I x) :
     cauchyParticleFlux g (hg := hg) (τ_or := τ_or) hm f hf_int μHyp nHyp =
-      m⁻¹ * ∫ x : M,
+      ∫ x : M,
         (m⁻¹ * ∫ v : MassShellFiber τ_or m x, g x (nHyp x) v.1 * f ⟨x, v.1⟩
           ∂(massShellHyperbolicMeasure hg τ_or hm x)) ∂μHyp := by
   simp only [cauchyParticleFlux, particleCurrentVec_apply]
 
-/-- **Theorem 11 (`div_g 𝒥 = 0`, Section 3.3, lines 776–793)**:
+/-- **Theorem 13 (`div_g 𝒥 = 0`, Section 3.3, lines 776–793)**:
 For any solution `f` of `SatisfiesMassShellFokkerPlanck g m σ f` (`m > 0`) on a boundaryless
-time-oriented Lorentzian manifold `(M, g, τ_or, o)` satisfying local `C¹` exponential domination
-near `x₀` and `C²` fiber regularity with `L¹` hyperbolic Laplacian flux on `U^m_{x₀} M`, the
-particle current `𝒥 = particleCurrentVec` is differentiable at `x₀` and satisfies
+time-oriented Lorentzian manifold `(M, g, τ_or, o)` satisfying local `C¹` polynomial decay
+`p_dom > n + 1` near `x₀` and `C²` fiber regularity with `L¹` hyperbolic Laplacian flux on
+`U^m_{x₀} M`, the particle current `𝒥 = particleCurrentVec` is differentiable at `x₀` and satisfies
 `spacetimeDivergence g 𝒥 x₀ = 0` with ZERO unproved Ehlers or IBP binders. -/
 theorem div_particleCurrent_eq_zero [I.Boundaryless] [MeasurableSpace E] [BorelSpace E]
     {hg : IsLorentzianMetric n g} {τ_or : TimeOrientation g}
@@ -641,14 +645,14 @@ theorem div_particleCurrent_eq_zero [I.Boundaryless] [MeasurableSpace E] [BorelS
         (massShellHyperbolicMeasure hg τ_or hm x))
     (hfp : SatisfiesMassShellFokkerPlanck (hg := hg) (τ_or := τ_or) (o := o) g m σ f)
     {U_dom : Set M} (hU_dom_nhds : U_dom ∈ 𝓝 x₀)
-    {C_dom c_exp : ℝ} {k_deg : ℕ} (hc_exp : 0 < c_exp)
+    {C_dom p_dom : ℝ} (hp_dom : (n : ℝ) + 1 < p_dom)
     (hΦ_c1 : ∀ y ∈ U_dom, ∀ v : MassShellFiber τ_or m y,
       ContDiffAt ℝ 1 (chartTrivializedScalar (I := I) x₀ f)
         (extChartAt I x₀ y, (trivializationAt E (TangentSpace I) x₀ ⟨y, v.1⟩).2))
     (hΦ_dom : ∀ y ∈ U_dom, ∀ v : MassShellFiber τ_or m y,
       ‖fderiv ℝ (chartTrivializedScalar (I := I) x₀ f)
           (extChartAt I x₀ y, (trivializationAt E (TangentSpace I) x₀ ⟨y, v.1⟩).2)‖ ≤
-        C_dom * (-g y (τ_or y) v.1) ^ k_deg * Real.exp (-c_exp * (-g y (τ_or y) v.1)))
+        C_dom * (-g y (τ_or y) v.1) ^ (-p_dom))
     (hf_c2 : ContDiff ℝ 2 (fun z : E ↦ f ⟨x₀, z⟩))
     (hW_int : ∀ i : Fin n, Integrable (massShellLaplacianFlux m
       (fun w' ↦ f ⟨x₀, (massShellCoordHomeomorph hg hb hm w').1⟩) i) volume)
@@ -664,7 +668,7 @@ theorem div_particleCurrent_eq_zero [I.Boundaryless] [MeasurableSpace E] [BorelS
     Filter.Eventually.of_forall fun y u ↦
       particleCurrentVec_apply g (hg := hg) (τ_or := τ_or) hm f hf_int y u
   have hehlers := spacetimeDivergence_fiberMomentVec (hg := hg) (τ_or := τ_or) hm hpair
-    (fun u ↦ hf_int x₀ (g x₀ u).toLinearMap) hU_dom_nhds hc_exp hΦ_c1 hΦ_dom
+    (fun u ↦ hf_int x₀ (g x₀ u).toLinearMap) hU_dom_nhds hp_dom hΦ_c1 hΦ_dom
   refine ⟨hehlers.1, ?_⟩
   rw [hehlers.2,
     integral_sprayDeriv_massShellFiber_eq_zero hm hne hb f hfp hf_c2 hW_int hdW_int, mul_zero]
@@ -684,16 +688,15 @@ theorem integral_div_particleCurrent_eq_zero [I.Boundaryless]
       Integrable (fun w : MassShellFiber τ_or m x ↦ α w.1 * f ⟨x, w.1⟩)
         (massShellHyperbolicMeasure hg τ_or hm x))
     (hfp : SatisfiesMassShellFokkerPlanck (hg := hg) (τ_or := τ_or) (o := o) g m σ f)
-    {C_dom : M → ℝ} {c_exp : M → ℝ} {k_deg : M → ℕ} {U_dom : M → Set M}
-    (hU_dom : ∀ x ∈ Ω, U_dom x ∈ 𝓝 x) (hc_exp : ∀ x ∈ Ω, 0 < c_exp x)
+    {C_dom p_dom : M → ℝ} {U_dom : M → Set M}
+    (hU_dom : ∀ x ∈ Ω, U_dom x ∈ 𝓝 x) (hp_dom : ∀ x ∈ Ω, (n : ℝ) + 1 < p_dom x)
     (hΦ_c1 : ∀ x ∈ Ω, ∀ y ∈ U_dom x, ∀ v : MassShellFiber τ_or m y,
       ContDiffAt ℝ 1 (chartTrivializedScalar (I := I) x f)
         (extChartAt I x y, (trivializationAt E (TangentSpace I) x ⟨y, v.1⟩).2))
     (hΦ_dom : ∀ x ∈ Ω, ∀ y ∈ U_dom x, ∀ v : MassShellFiber τ_or m y,
       ‖fderiv ℝ (chartTrivializedScalar (I := I) x f)
           (extChartAt I x y, (trivializationAt E (TangentSpace I) x ⟨y, v.1⟩).2)‖ ≤
-        C_dom x * (-g y (τ_or y) v.1) ^ (k_deg x) *
-          Real.exp (-(c_exp x) * (-g y (τ_or y) v.1)))
+        C_dom x * (-g y (τ_or y) v.1) ^ (-p_dom x))
     (hf_c2 : ∀ x ∈ Ω, ContDiff ℝ 2 (fun z : E ↦ f ⟨x, z⟩))
     (hW_int : ∀ (x : M) (hx : x ∈ Ω) (i : Fin n), Integrable (massShellLaplacianFlux m
       (fun w' ↦ f ⟨x, (massShellCoordHomeomorph hg (hb_of x hx) hm w').1⟩) i) volume)
@@ -707,11 +710,11 @@ theorem integral_div_particleCurrent_eq_zero [I.Boundaryless]
   have hzero : ∀ x ∈ Ω,
       spacetimeDivergence g (particleCurrentVec g (hg := hg) (τ_or := τ_or) hm f hf_int) x = 0 :=
     fun x hx ↦ (div_particleCurrent_eq_zero hm (hne x hx) (hb_of x hx) f hf_int hfp
-      (hU_dom x hx) (hc_exp x hx) (hΦ_c1 x hx) (hΦ_dom x hx) (hf_c2 x hx)
+      (hU_dom x hx) (hp_dom x hx) (hΦ_c1 x hx) (hΦ_dom x hx) (hf_c2 x hx)
       (hW_int x hx) (hdW_int x hx)).2
   rw [setIntegral_congr_fun hΩ_meas hzero, integral_zero]
 
-/-! ### 3. Entropy Current `𝒮` & Theorem 12 (`div_g 𝒮 ≥ 0`) -/
+/-! ### 3. Entropy Current `𝒮` & Theorem 14 (`div_g 𝒮 ≥ 0`) -/
 
 /-- Pointwise evaluation `𝒮_x^♭(α) = -(k_B / m) ∫_{U^m_x M} α(v) f(x, v) log(f(x, v)) dσ^m_x(v)`
 of the entropy current for mass `m > 0` (Section 3.3, eq. on line 802). -/
@@ -839,14 +842,14 @@ private theorem spacetimeDivergence_entropyCurrentVec_raw [I.Boundaryless]
         α w.1 * (f ⟨x, w.1⟩ * Real.log (f ⟨x, w.1⟩)))
         (massShellHyperbolicMeasure hg τ_or hm x))
     {U_dom : Set M} (hU_dom_nhds : U_dom ∈ 𝓝 x₀)
-    {C_dom c_exp : ℝ} {k_deg : ℕ} (hc_exp : 0 < c_exp)
+    {C_dom p_dom : ℝ} (hp_dom : (n : ℝ) + 1 < p_dom)
     (hflog_c1 : ∀ y ∈ U_dom, ∀ v : MassShellFiber τ_or m y,
       ContDiffAt ℝ 1 (chartTrivializedScalar (I := I) x₀ (fun p ↦ f p * Real.log (f p)))
         (extChartAt I x₀ y, (trivializationAt E (TangentSpace I) x₀ ⟨y, v.1⟩).2))
     (hflog_dom : ∀ y ∈ U_dom, ∀ v : MassShellFiber τ_or m y,
       ‖fderiv ℝ (chartTrivializedScalar (I := I) x₀ (fun p ↦ f p * Real.log (f p)))
           (extChartAt I x₀ y, (trivializationAt E (TangentSpace I) x₀ ⟨y, v.1⟩).2)‖ ≤
-        C_dom * (-g y (τ_or y) v.1) ^ k_deg * Real.exp (-c_exp * (-g y (τ_or y) v.1))) :
+        C_dom * (-g y (τ_or y) v.1) ^ (-p_dom)) :
     MDiffAt (T% (entropyCurrentVec g (hg := hg) (τ_or := τ_or) k_B hm f hf_int)) x₀ ∧
       spacetimeDivergence g (entropyCurrentVec g (hg := hg) (τ_or := τ_or) k_B hm f hf_int) x₀ =
         m⁻¹ * ∫ v : MassShellFiber τ_or m x₀,
@@ -886,8 +889,7 @@ private theorem spacetimeDivergence_entropyCurrentVec_raw [I.Boundaryless]
   have hΦS_dom : ∀ y ∈ U_dom, ∀ v : MassShellFiber τ_or m y,
       ‖fderiv ℝ (chartTrivializedScalar (I := I) x₀ Φ_S)
           (extChartAt I x₀ y, (trivializationAt E (TangentSpace I) x₀ ⟨y, v.1⟩).2)‖ ≤
-        (|k_B| * C_dom) * (-g y (τ_or y) v.1) ^ k_deg *
-          Real.exp (-c_exp * (-g y (τ_or y) v.1)) := by
+        (|k_B| * C_dom) * (-g y (τ_or y) v.1) ^ (-p_dom) := by
     intro y hy v; rw [hΦS_eq]
     have hsm : fderiv ℝ
         (fun q ↦ -k_B * chartTrivializedScalar (I := I) x₀ (fun p ↦ f p * Real.log (f p)) q)
@@ -896,12 +898,12 @@ private theorem spacetimeDivergence_entropyCurrentVec_raw [I.Boundaryless]
           (extChartAt I x₀ y, (trivializationAt E (TangentSpace I) x₀ ⟨y, v.1⟩).2) :=
       congrFun (fderiv_const_smul_field (𝕜 := ℝ)
         (f := chartTrivializedScalar (I := I) x₀ (fun p ↦ f p * Real.log (f p))) (-k_B)) _
-    rw [hsm, norm_smul, Real.norm_eq_abs, abs_neg, mul_assoc, mul_assoc]
-    exact mul_le_mul_of_nonneg_left (by rw [← mul_assoc]; exact hflog_dom y hy v) (abs_nonneg k_B)
+    rw [hsm, norm_smul, Real.norm_eq_abs, abs_neg, mul_assoc]
+    exact mul_le_mul_of_nonneg_left (hflog_dom y hy v) (abs_nonneg k_B)
   exact spacetimeDivergence_fiberMomentVec (hg := hg) (τ_or := τ_or) hm hS_pair hΦS_int
-    hU_dom_nhds hc_exp hΦS_c1 hΦS_dom
+    hU_dom_nhds hp_dom hΦS_c1 hΦS_dom
 
-/-- **Theorem 12 (H-theorem / nonnegative entropy production `div_g 𝒮 ≥ 0`, lines 808–819)**:
+/-- **Theorem 14 (H-theorem / nonnegative entropy production `div_g 𝒮 ≥ 0`, lines 808–819)**:
 `spacetimeDivergence g 𝒮 x₀ = (k_B σ² / (2 m)) ∫_{U^m_{x₀} M} (‖grad f‖² / f) dσ^m_{x₀} ≥ 0`. -/
 theorem div_entropyCurrent_nonneg [I.Boundaryless] [MeasurableSpace E] [BorelSpace E]
     {hg : IsLorentzianMetric n g} {τ_or : TimeOrientation g}
@@ -917,7 +919,7 @@ theorem div_entropyCurrent_nonneg [I.Boundaryless] [MeasurableSpace E] [BorelSpa
         (massShellHyperbolicMeasure hg τ_or hm x))
     (hfp : SatisfiesMassShellFokkerPlanck (hg := hg) (τ_or := τ_or) (o := o) g m σ f)
     {U_dom : Set M} (hU_dom_nhds : U_dom ∈ 𝓝 x₀)
-    {C_dom c_exp : ℝ} {k_deg : ℕ} (hc_exp : 0 < c_exp)
+    {C_dom p_dom : ℝ} (hp_dom : (n : ℝ) + 1 < p_dom)
     (hf_c1_at : ∀ v : MassShellFiber τ_or m x₀,
       DifferentiableAt ℝ (chartTrivializedScalar (I := I) x₀ f)
         (extChartAt I x₀ x₀,
@@ -928,7 +930,7 @@ theorem div_entropyCurrent_nonneg [I.Boundaryless] [MeasurableSpace E] [BorelSpa
     (hflog_dom : ∀ y ∈ U_dom, ∀ v : MassShellFiber τ_or m y,
       ‖fderiv ℝ (chartTrivializedScalar (I := I) x₀ (fun p ↦ f p * Real.log (f p)))
           (extChartAt I x₀ y, (trivializationAt E (TangentSpace I) x₀ ⟨y, v.1⟩).2)‖ ≤
-        C_dom * (-g y (τ_or y) v.1) ^ k_deg * Real.exp (-c_exp * (-g y (τ_or y) v.1)))
+        C_dom * (-g y (τ_or y) v.1) ^ (-p_dom))
     (hf_c2 : ContDiff ℝ 2 (fun z : E ↦ f ⟨x₀, z⟩))
     (hW_flog_int : ∀ i : Fin n, Integrable (massShellLaplacianFlux m
       (fun w' ↦ f ⟨x₀, (massShellCoordHomeomorph hg hb hm w').1⟩ *
@@ -953,7 +955,7 @@ theorem div_entropyCurrent_nonneg [I.Boundaryless] [MeasurableSpace E] [BorelSpa
       0 ≤ spacetimeDivergence g
         (entropyCurrentVec g (hg := hg) (τ_or := τ_or) k_B hm f hf_int) x₀ := by
   have hehlers := spacetimeDivergence_entropyCurrentVec_raw hm f hf_int
-    hU_dom_nhds hc_exp hflog_c1 hflog_dom (k_B := k_B)
+    hU_dom_nhds hp_dom hflog_c1 hflog_dom (k_B := k_B)
   have hflog_c2 : ContDiff ℝ 2 (fun z : E ↦ f ⟨x₀, z⟩ * Real.log (f ⟨x₀, z⟩)) :=
     hf_c2.mul (contDiff_iff_contDiffAt.mpr fun z ↦ by
       have hc : ContDiffAt ℝ 2 (Real.log ∘ fun z' : E ↦ f ⟨x₀, z'⟩) z :=
@@ -993,7 +995,7 @@ theorem div_entropyCurrent_nonneg [I.Boundaryless] [MeasurableSpace E] [BorelSpa
       div_nonneg (massShellFiberGradNormSq_nonneg m f (boostToMassShellFrame hm u₀ v))
         (hf_pos v.1).le)
 
-/-! ### 4. Energy-Momentum Tensor `𝒯`, Sharp Theorem 13 & Corollary 14 -/
+/-! ### 4. Energy-Momentum Tensor `𝒯`, Sharp Theorem 15 & Corollary 16 -/
 
 /-- Pointwise evaluation `𝒯_x(α, β) = m⁻¹ ∫_{U^m_x M} α(v) β(v) f(x, v) dσ^m_x(v)` of the
 energy-momentum tensor for mass `m > 0` (Section 3.3, eq. on line 828). -/
@@ -1209,14 +1211,14 @@ theorem verticalLaplacian_linearCovector
   rw [symmL_trivializationAt_self u.1 (tangentToModel (frameBasisVec u 0))]
   rfl
 
-/-- **Sharp Theorem 13 (`div_g 𝒯 = (σ² n / (2 m²)) 𝒥`, Section 3.3, lines 837–849, with exact
+/-- **Sharp Theorem 15 (`div_g 𝒯 = (σ² n / (2 m²)) 𝒥`, Section 3.3, lines 837–849, with exact
 mass scaling)**:
-For any solution `f` of `SatisfiesMassShellFokkerPlanck g m σ f` (`m > 0`), combining the genuine
-`(0, 2)`-tensor Ehlers divergence identity (`divBilin_fiberSecondMomentTensor`), unweighted
-self-adjointness of `Δ^{\mathrm{ver}}_m` on `(U^m_{x₀} M, σ^m_{x₀})`
-(`integral_massShellVerticalLaplacian_selfAdjoint`, with NO `m²` factor), and the eigenfunction
-identity `Δ^{\mathrm{ver}}_m F^β = (n / m²) F^β` (`massShellVerticalLaplacian_linearCovector`)
-gives:
+For any solution `f` of `SatisfiesMassShellFokkerPlanck g m σ f` (`m > 0`) satisfying local `C¹`
+polynomial decay `p_dom > n + 2` near `x₀`, combining the genuine `(0, 2)`-tensor Ehlers divergence
+identity (`divBilin_fiberSecondMomentTensor`), unweighted self-adjointness of
+`Δ^{\mathrm{ver}}_m` on `(U^m_{x₀} M, σ^m_{x₀})` (`integral_massShellVerticalLaplacian_selfAdjoint`,
+with NO `m²` factor), and the eigenfunction identity `Δ^{\mathrm{ver}}_m F^β = (n / m²) F^β`
+(`massShellVerticalLaplacian_linearCovector`) gives:
 1. `(div_g 𝒯^♭)_{x₀}(g♯ β) = ((σ² n) / (2 m²)) 𝒥_{x₀}^♭(β)` for every `β ∈ T^*_{x₀} M`, and
 2. `(div_g 𝒯)_{x₀} = ((σ² n) / (2 m²)) 𝒥_{x₀}` as tangent vectors in `T_{x₀} M`,
 proved with ZERO `hehlers_T` and ZERO `hself_adj` binders. -/
@@ -1235,14 +1237,14 @@ theorem div_energyMomentum_eq [I.Boundaryless] [MeasurableSpace E] [BorelSpace E
         (massShellHyperbolicMeasure hg τ_or hm y))
     (hfp : SatisfiesMassShellFokkerPlanck (hg := hg) (τ_or := τ_or) (o := o) g m σ f)
     {U_dom : Set M} (hU_dom_nhds : U_dom ∈ 𝓝 x₀)
-    {C_dom c_exp : ℝ} {k_deg : ℕ} (hc_exp : 0 < c_exp)
+    {C_dom p_dom : ℝ} (hp_dom : (n : ℝ) + 2 < p_dom)
     (hΦ_c1 : ∀ y ∈ U_dom, ∀ v : MassShellFiber τ_or m y,
       ContDiffAt ℝ 1 (chartTrivializedScalar (I := I) x₀ f)
         (extChartAt I x₀ y, (trivializationAt E (TangentSpace I) x₀ ⟨y, v.1⟩).2))
     (hΦ_dom : ∀ y ∈ U_dom, ∀ v : MassShellFiber τ_or m y,
       ‖fderiv ℝ (chartTrivializedScalar (I := I) x₀ f)
           (extChartAt I x₀ y, (trivializationAt E (TangentSpace I) x₀ ⟨y, v.1⟩).2)‖ ≤
-        C_dom * (-g y (τ_or y) v.1) ^ k_deg * Real.exp (-c_exp * (-g y (τ_or y) v.1)))
+        C_dom * (-g y (τ_or y) v.1) ^ (-p_dom))
     (hf_c2 : ContDiff ℝ 2 (fun z : E ↦ f ⟨x₀, z⟩))
     (hG_int : ∀ (β_E : E →L[ℝ] ℝ) (i : Fin n),
       Integrable (massShellGreenFlux m
@@ -1278,7 +1280,7 @@ theorem div_energyMomentum_eq [I.Boundaryless] [MeasurableSpace E] [BorelSpace E
   have hf_int2_x0 := mem_of_mem_nhds hf_int2
   have hehlers2 := divBilin_fiberSecondMomentTensor (hg := hg) (τ_or := τ_or) hm hB_eval
     (fun u₁ u₂ ↦ hf_int2_x0 (g x₀ u₁).toLinearMap (g x₀ u₂).toLinearMap)
-    hU_dom_nhds hc_exp hΦ_c1 hΦ_dom
+    hU_dom_nhds hp_dom hΦ_c1 hΦ_dom
   have hz_eval : ∀ z₀_vec : TangentSpace I x₀,
       energyMomentumDivCovector g (hg := hg) (τ_or := τ_or) hm f x₀ z₀_vec =
         ((σ ^ 2 * (n : ℝ)) / (2 * m ^ 2)) *
@@ -1356,7 +1358,7 @@ theorem div_energyMomentum_eq [I.Boundaryless] [MeasurableSpace E] [BorelSpace E
     rw [hz_eval z₀_vec]
     simp [particleCurrentCovector, LinearMap.smul_apply, smul_eq_mul]
 
-/-- **Unit-mass specialization of Theorem 13 (`m = 1`, matching `main.tex:838` verbatim)**:
+/-- **Unit-mass specialization of Theorem 15 (`m = 1`, matching `main.tex:838` verbatim)**:
 At `m = 1`, `(div_g 𝒯^♭)_{x₀}(g♯ β) = (σ² / 2) n 𝒥_{x₀}^♭(β)` and
 `(div_g 𝒯)_{x₀} = ((σ² / 2) n) 𝒥_{x₀}`. -/
 theorem div_energyMomentum_one_eq [I.Boundaryless] [MeasurableSpace E] [BorelSpace E]
@@ -1374,14 +1376,14 @@ theorem div_energyMomentum_one_eq [I.Boundaryless] [MeasurableSpace E] [BorelSpa
         (massShellHyperbolicMeasure hg τ_or zero_lt_one y))
     (hfp : SatisfiesMassShellFokkerPlanck (hg := hg) (τ_or := τ_or) (o := o) g 1 σ f)
     {U_dom : Set M} (hU_dom_nhds : U_dom ∈ 𝓝 x₀)
-    {C_dom c_exp : ℝ} {k_deg : ℕ} (hc_exp : 0 < c_exp)
+    {C_dom p_dom : ℝ} (hp_dom : (n : ℝ) + 2 < p_dom)
     (hΦ_c1 : ∀ y ∈ U_dom, ∀ v : MassShellFiber τ_or 1 y,
       ContDiffAt ℝ 1 (chartTrivializedScalar (I := I) x₀ f)
         (extChartAt I x₀ y, (trivializationAt E (TangentSpace I) x₀ ⟨y, v.1⟩).2))
     (hΦ_dom : ∀ y ∈ U_dom, ∀ v : MassShellFiber τ_or 1 y,
       ‖fderiv ℝ (chartTrivializedScalar (I := I) x₀ f)
           (extChartAt I x₀ y, (trivializationAt E (TangentSpace I) x₀ ⟨y, v.1⟩).2)‖ ≤
-        C_dom * (-g y (τ_or y) v.1) ^ k_deg * Real.exp (-c_exp * (-g y (τ_or y) v.1)))
+        C_dom * (-g y (τ_or y) v.1) ^ (-p_dom))
     (hf_c2 : ContDiff ℝ 2 (fun z : E ↦ f ⟨x₀, z⟩))
     (hG_int : ∀ (β_E : E →L[ℝ] ℝ) (i : Fin n),
       Integrable (massShellGreenFlux 1
@@ -1406,13 +1408,13 @@ theorem div_energyMomentum_one_eq [I.Boundaryless] [MeasurableSpace E] [BorelSpa
     energyMomentumDivVec g (hg := hg) (τ_or := τ_or) zero_lt_one f x₀ =
       ((σ ^ 2 / 2) * (n : ℝ)) •
         particleCurrentVec g (hg := hg) (τ_or := τ_or) zero_lt_one f hf_int1 x₀ := by
-  have h := div_energyMomentum_eq zero_lt_one hne hb f hf_int1 hf_int2 hfp hU_dom_nhds hc_exp
+  have h := div_energyMomentum_eq zero_lt_one hne hb f hf_int1 hf_int2 hfp hU_dom_nhds hp_dom
     hΦ_c1 hΦ_dom hf_c2 hG_int hdG_int hΔ_int
   have hscale : (σ ^ 2 * (n : ℝ)) / (2 * (1 : ℝ) ^ 2) = (σ ^ 2 / 2) * (n : ℝ) := by ring
   rw [hscale] at h
   exact h
 
-/-- **Sharp Corollary 14 (`div_g(div_g 𝒯) = 0`, Section 3.3, lines 851–854)**:
+/-- **Sharp Corollary 16 (`div_g(div_g 𝒯) = 0`, Section 3.3, lines 851–854)**:
 Combining `div_energyMomentum_eq` (`div_g 𝒯 = (σ² n / (2 m²)) 𝒥` near `x₀`) with
 `div_particleCurrent_eq_zero` (`MDiffAt (T% 𝒥) x₀` and `div_g 𝒥(x₀) = 0`) and
 `spacetimeDivergence_smul_const` yields
@@ -1433,16 +1435,15 @@ theorem div_div_energyMomentum_eq_zero [I.Boundaryless] [MeasurableSpace E] [Bor
       Integrable (fun v : MassShellFiber τ_or m x ↦ α v.1 * β v.1 * f ⟨x, v.1⟩)
         (massShellHyperbolicMeasure hg τ_or hm x))
     (hfp : SatisfiesMassShellFokkerPlanck (hg := hg) (τ_or := τ_or) (o := o) g m σ f)
-    {C_dom : M → ℝ} {c_exp : M → ℝ} {k_deg : M → ℕ} {U_dom : M → Set M}
-    (hU_dom : ∀ y ∈ V_nhds, U_dom y ∈ 𝓝 y) (hc_exp : ∀ y ∈ V_nhds, 0 < c_exp y)
+    {C_dom p_dom : M → ℝ} {U_dom : M → Set M}
+    (hU_dom : ∀ y ∈ V_nhds, U_dom y ∈ 𝓝 y) (hp_dom : ∀ y ∈ V_nhds, (n : ℝ) + 2 < p_dom y)
     (hΦ_c1 : ∀ y ∈ V_nhds, ∀ z ∈ U_dom y, ∀ v : MassShellFiber τ_or m z,
       ContDiffAt ℝ 1 (chartTrivializedScalar (I := I) y f)
         (extChartAt I y z, (trivializationAt E (TangentSpace I) y ⟨z, v.1⟩).2))
     (hΦ_dom : ∀ y ∈ V_nhds, ∀ z ∈ U_dom y, ∀ v : MassShellFiber τ_or m z,
       ‖fderiv ℝ (chartTrivializedScalar (I := I) y f)
           (extChartAt I y z, (trivializationAt E (TangentSpace I) y ⟨z, v.1⟩).2)‖ ≤
-        C_dom y * (-g z (τ_or z) v.1) ^ (k_deg y) *
-          Real.exp (-(c_exp y) * (-g z (τ_or z) v.1)))
+        C_dom y * (-g z (τ_or z) v.1) ^ (-p_dom y))
     (hf_c2 : ∀ y ∈ V_nhds, ContDiff ℝ 2 (fun z : E ↦ f ⟨y, z⟩))
     (hW_int : ∀ i : Fin n, Integrable (massShellLaplacianFlux m
       (fun w' ↦ f ⟨x₀, (massShellCoordHomeomorph hg (hb_of x₀ hx₀_V) hm w').1⟩) i) volume)
@@ -1466,7 +1467,7 @@ theorem div_div_energyMomentum_eq_zero [I.Boundaryless] [MeasurableSpace E] [Bor
         (massShellHyperbolicMeasure hg τ_or hm y)) :
     spacetimeDivergence g (energyMomentumDivVec g (hg := hg) (τ_or := τ_or) hm f) x₀ = 0 := by
   have hJ := div_particleCurrent_eq_zero hm (hne x₀ hx₀_V) (hb_of x₀ hx₀_V) f hf_int1 hfp
-    (hU_dom x₀ hx₀_V) (hc_exp x₀ hx₀_V) (hΦ_c1 x₀ hx₀_V) (hΦ_dom x₀ hx₀_V)
+    (hU_dom x₀ hx₀_V) (by linarith [hp_dom x₀ hx₀_V]) (hΦ_c1 x₀ hx₀_V) (hΦ_dom x₀ hx₀_V)
     (hf_c2 x₀ hx₀_V) hW_int hdW_int
   let c_m : ℝ := (σ ^ 2 * (n : ℝ)) / (2 * m ^ 2)
   have hdiv_ev :
@@ -1475,7 +1476,7 @@ theorem div_div_energyMomentum_eq_zero [I.Boundaryless] [MeasurableSpace E] [Bor
     filter_upwards [hV_open.mem_nhds hx₀_V] with y hy
     exact (div_energyMomentum_eq hm (hne y hy) (hb_of y hy)
       f hf_int1 (Filter.Eventually.of_forall fun z ↦ hf_int2 z) hfp
-      (hU_dom y hy) (hc_exp y hy) (hΦ_c1 y hy) (hΦ_dom y hy) (hf_c2 y hy)
+      (hU_dom y hy) (hp_dom y hy) (hΦ_c1 y hy) (hΦ_dom y hy) (hf_c2 y hy)
       (hG_int y hy) (hdG_int y hy) (hΔ_int y hy)).2
   have hsm_mdiff : MDiffAt
       (T% (fun y ↦ c_m • particleCurrentVec g (hg := hg) (τ_or := τ_or) hm f hf_int1 y)) x₀ :=
@@ -1492,7 +1493,5 @@ theorem div_div_energyMomentum_eq_zero [I.Boundaryless] [MeasurableSpace E] [Bor
       hdivT_mdiff hsm_mdiff univ_mem hdiv_ev
   rw [spacetimeDivergence_def, hconn_eq, ← spacetimeDivergence_def,
     spacetimeDivergence_smul_const g c_m _ x₀ hJ.1, hJ.2, mul_zero]
-
 end RelativisticCurrents
-
 end Papers.arxiv_2403_12270

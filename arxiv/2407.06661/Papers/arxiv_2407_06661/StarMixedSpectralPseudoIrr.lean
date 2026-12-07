@@ -27,7 +27,7 @@ import TauCeti.Analysis.Normed.Lp.Basic
 # Non-Equilateral Pseudo-Eigenfunction Spectral Theory on Mixed Star Networks
 
 This module formalizes Section 6.4 (`ammari_bonnetier_duca.tex:1348-1369`) of
-Ammari--Bonnetier--Duca (`arXiv:2407.06661v1`) for `starMixedAltOperator` (`Ã_mix : ψ ↦ -ψ''`
+Ammari--Bonnetier--Duca (`arXiv:2407.06661v2`) for `starMixedAltOperator` (`Ã_mix : ψ ↦ -ψ''`
 on `D(Ã_mix) = D(A_mix)`) under standard Lean axioms:
 1. Irrational-ratio eigenvalue simplicity (`starMixedAltIrr_pos_eigenvalue_simple`,
    `starMixedAltIrr_eigenvalue_simple`), exact `L1350` cot/tan dispersion

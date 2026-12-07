@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xiang-Gen Xia, Wei Wang, "Discrete Spectrum
-   Analysis of Vector OFDM Signals", arXiv:2407.19503 (v1), https://arxiv.org/abs/2407.19503.
+   Analysis of Vector OFDM Signals", arXiv:2407.19503 (v2), https://arxiv.org/abs/2407.19503.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2407_19503.Defs
 
 This module formalizes Section II (lines 214–265) and the zero-spectrum verification setups of
 Section III (lines 357–386) of Xiang-Gen Xia and Wei Wang, *Discrete Spectrum Analysis of Vector
-OFDM Signals* (`arXiv:2407.19503v1`), proved under standard Lean axioms.
+OFDM Signals* (`arXiv:2407.19503v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ OFDM Signals* (`arXiv:2407.19503v1`), proved under standard Lean axioms.
 ## Source correspondence
 
 * `paper_1c.tex`, Section II, lines 214–265, eq. `(6)`, Theorem 1,
-  and Section III, lines 357–386 (`arXiv:2407.19503v1`).
+  and Section III, lines 357–386 (`arXiv:2407.19503v2`).
 
 ## Formalization notes
 

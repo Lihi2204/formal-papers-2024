@@ -527,11 +527,11 @@ theorem inODEAlg_leNat :
   have heq : (fun v : Fin 2 → ℕ ↦ if v 0 ≤ v 1 then 1 else 0) =
       fun v ↦ 1 - sgNat (v 0 - v 1) := by
     funext v
-    by_cases h : v 0 ≤ v 1
-    · have hs : v 0 - v 1 = 0 := Nat.sub_eq_zero_of_le h
+    rcases le_or_gt (v 0) (v 1) with h | h
+    · have hs : v 0 - v 1 = 0 := Nat.sub_eq_zero_iff_le.mpr h
       simp [h, hs]
     · have : 0 < v 0 - v 1 := by omega
-      simp [h, sgNat, this]
+      simp [show ¬(v 0 ≤ v 1) by omega, sgNat, this]
   rw [heq]
   exact inODEAlg_of_bin .sub (.constOne 2)
     (inODEAlg_of_un .sg (inODEAlg_of_bin .sub (.proj 2 0) (.proj 2 1)))

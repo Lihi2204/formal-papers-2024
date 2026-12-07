@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luis Adrián Lizama-Pérez, "Introducing a
-   Novel Quantum-Resistant Secret Key Establishment Method", arXiv:2403.00992 (v1),
+   Novel Quantum-Resistant Secret Key Establishment Method", arXiv:2403.00992 (v2),
    https://arxiv.org/abs/2403.00992. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Tactic.Ring
 # Security Analysis of the Key Establishment Method
 
 This module formalizes the security analysis of the key establishment method of Luis Adrián
-Lizama-Pérez (`arXiv:2403.00992v1`) under a discrete-logarithm oracle across three threat models:
+Lizama-Pérez (`arXiv:2403.00992v2`) under a discrete-logarithm oracle across three threat models:
 public-key-only eavesdropping, passive channel transcript eavesdropping, and active/passive
 key recovery by a malicious receiver.
 
@@ -52,11 +52,11 @@ key recovery by a malicious receiver.
 ## Source correspondence
 
 Formalizes the public-key analysis, channel analysis, and malicious-receiver secret-key analysis
-in `SECRET.tex` (`arXiv:2403.00992v1`).
+in `SECRET.tex` (`arXiv:2403.00992v2`).
 
 ## Formalization notes
 
-Two discrepancies in the security analysis of `arXiv:2403.00992v1` are documented and repaired:
+Two discrepancies in the security analysis of `arXiv:2403.00992v2` are documented and repaired:
 1. In the channel analysis, the text treats `w_a` and `w_b` as independent variables, concluding
    that a system of six equations in eight variables prevents an eavesdropper with a
    discrete-logarithm oracle from recovering the private keys. Because `w_a = (x_a + y_a)⁻¹` and

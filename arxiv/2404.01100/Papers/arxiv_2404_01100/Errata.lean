@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anastasios Tsiamis, Mohamed Abdalmoaty, Roy
    S. Smith, John Lygeros, "Finite Sample Frequency Domain Identification", arXiv:2404.01100
-   (v1), https://arxiv.org/abs/2404.01100. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2404.01100. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -28,7 +28,7 @@ import TauCeti.Probability.Distributions.Rademacher.Basic
 
 This module formalizes concrete counterexamples on the system, sequence-space, and estimator
 carriers witnessing the four statement discrepancies noted in the source text of
-`arXiv:2404.01100v1`, under all standing assumptions of the respective results:
+`arXiv:2404.01100v2`, under all standing assumptions of the respective results:
 
 1. **Input-dimension factor $\sqrt{d_u}$ in the deterministic transient bound**: for $d_y = 1$,
    $d_u = 2$, $M = 1$, $N = 2$, $D_u = 1$, $\sigma_u = 3/5$, impulse response $g_1 = [1, 0]$
@@ -66,7 +66,7 @@ carriers witnessing the four statement discrepancies noted in the source text of
 
 ## Source correspondence
 
-From `arXiv:2404.01100v1` (`sections/formulation.tex`, `sections/analysis.tex`,
+From `arXiv:2404.01100v2` (`sections/formulation.tex`, `sections/analysis.tex`,
 `sections/appendix.tex`):
 
 * `\label{lem:deterministic_transient}` (`sections/analysis.tex:62-67`):

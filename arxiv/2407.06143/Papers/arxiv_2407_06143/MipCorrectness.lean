@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adrian Göß, Robert Burlacu, Alexander
-   Martin, "Parabolic Approximation & Relaxation for MINLP", arXiv:2407.06143 (v1),
+   Martin, "Parabolic Approximation & Relaxation for MINLP", arXiv:2407.06143 (v2),
    https://arxiv.org/abs/2407.06143. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 # MIP Existence and Global Approximation Correctness
 
 Formalization of the three main MIP approximation theorems of Göß, Burlacu, and Martin
-(`arXiv:2407.06143v1`) under standard Lean axioms, together with an explicit joint
+(`arXiv:2407.06143v2`) under standard Lean axioms, together with an explicit joint
 intended-domain non-vacuity witness on `[0, 1]²`.
 
 ## Main declarations
@@ -53,7 +53,7 @@ intended-domain non-vacuity witness on `[0, 1]²`.
 
 ## Source correspondence
 
-Corresponds to `arXiv:2407.06143v1`:
+Corresponds to `arXiv:2407.06143v2`:
 
 - `approximation.tex` (Theorem `thm:upper-bound-K`, lines 124–133) and
   `appendix.tex` (§A.1 `subsec:proof-thm-existence`, lines 3–94).

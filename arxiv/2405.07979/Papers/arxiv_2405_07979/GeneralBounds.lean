@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matthew Eichhorn, Samir Khan, Johan
    Ugander, Christina Lee Yu, "Low-order outcomes and clustered designs: combining design and
-   analysis for causal inference under network interference", arXiv:2405.07979 (v1),
+   analysis for causal inference under network interference", arXiv:2405.07979 (v5),
    https://arxiv.org/abs/2405.07979. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -64,14 +64,14 @@ and its cluster-reduced counterpart `clusterTteHat`:
 
 ## Source correspondence
 
-* `4_bias.tex` (`arXiv:2405.07979v1`): `thm:bias_bound_general`,
+* `4_bias.tex` (`arXiv:2405.07979v5`): `thm:bias_bound_general`,
   `eq:tte_bias_exact` (`bias_tteHat_eq`), `cor:gcr_unbiased`
   (`unbiased_tteHat_of_thetaVec_mem_col`, `unbiased_tteHat_of_le_of_thetaVec_mem_col`).
-* `5_variance.tex` (`arXiv:2405.07979v1`): `thm:tte_var_bound`,
+* `5_variance.tex` (`arXiv:2405.07979v5`): `thm:tte_var_bound`,
   `eq:tte_var_bound`, `eq:tte_var`, `eq:tte_var_ub`, `eq:B_bound` (`variance_tteHat_le`,
   `variance_tteHat_le_pos_cov_le_not_indep`, `variance_tteHat_le_of_covariance_nonpos`), and
   Remark 2 (`integral_sq_sub_sq_le_variance_unitEst`, `mul_gammaParam_sq_le_integral_unitEst_sq`).
-* `a2_CRD.tex` (`arXiv:2405.07979v1`): `eq:tte_var_bound_W`
+* `a2_CRD.tex` (`arXiv:2405.07979v5`): `eq:tte_var_bound_W`
   (`variance_clusterTteHat_le_of_covariance_nonpos`, `variance_clusterTteHat_le`,
   `variance_clusterTteHat_le_pos_cov`).
 

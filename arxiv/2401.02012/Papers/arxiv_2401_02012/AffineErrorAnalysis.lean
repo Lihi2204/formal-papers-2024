@@ -10,9 +10,10 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import PaperLib.NumericalAnalysis.NeuralNetwork.SigmoidUniversal
 public import PaperLib.Optimization.TrustRegion.QuadraticModel
+public import Mathlib.Analysis.SpecialFunctions.Sigmoid
 
+import PaperLib.NumericalAnalysis.NeuralNetwork.SigmoidUniversal
 import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Analysis.Calculus.Taylor
 import Mathlib.Analysis.Convex.Deriv
@@ -55,7 +56,10 @@ Optimization for Fairness in Machine Learning* (`arXiv:2401.02012v1`,
   `Optimization.affineQuadLagrangian`, `Optimization.affineQuadLagrangian_def`,
   `Optimization.quadraticModel_affineLogisticLoss_eq`,
   `Optimization.hasGradientAt_affineQuadLagrangian`,
-  `Optimization.gradient_affineExactLagrangian_sub_quad`.
+  `Optimization.gradient_affineExactLagrangian_sub_quad`,
+  `Optimization.neg_affineExactLagrangian_neg_lam`,
+  `Optimization.neg_affineQuadLagrangian_neg_lam`,
+  `Optimization.norm_negAffineLagrangian_grad_discrepancy_le`.
 - **Taylor remainder bounds and trust-region radius scaling**:
   `Optimization.abs_sigmoid_sub_linear_taylor_le`,
   `Optimization.abs_sigmoid_sub_linear_taylor_le_one_twentieth`,
@@ -72,25 +76,26 @@ Optimization for Fairness in Machine Learning* (`arXiv:2401.02012v1`,
 ## Source correspondence
 
 From `03_02_analysis.tex` (`arXiv:2401.02012v1`, Section 3.2):
-- `\label{analysis-affine-sigmoid-loss}` (lines 4–10): `logisticLoss`, `affineLogisticLoss`,
+- Eq. (3.10) (lines 4–10): `logisticLoss`, `affineLogisticLoss`,
   `convexOn_affineLogisticLoss`.
-- `\label{eq:analysis-loss}`, `\label{eq:analysis-actual}` (lines 12–23): `affineExactLagrangian`,
-  `hasGradientAt_affineExactLagrangian`.
-- `\label{eq:analysis-approx}` (lines 25–47): `hasGradientAt_affineLogisticLoss`,
+- Eqs. (3.11)–(3.12) (lines 12–23): `affineExactLagrangian`,
+  `hasGradientAt_affineExactLagrangian` (note that Eqs. (3.11)–(3.16) write `+L` instead of
+  the negated maximization Lagrangian `-L` of Sections 2.2 and 3.1; see `README.md`).
+- Eqs. (3.13)–(3.16) (lines 25–47): `hasGradientAt_affineLogisticLoss`,
   `gradHessian_affineLogisticLoss_apply`, `affineLogisticHessianMatrix`,
   `affineLogisticHessianMatrix_posSemidef`, `affineQuadLagrangian`,
   `hasGradientAt_affineQuadLagrangian`.
-- `\label{eq:analysis-comp}`, `\label{eq:analysis-comp-expansion}` (lines 48–59):
+- Eqs. (3.17)–(3.18) (lines 48–59):
   `gradient_affineExactLagrangian_sub_quad`, `abs_sigmoid_sub_linear_taylor_le`,
   `norm_affineLagrangian_grad_discrepancy_le`, `abs_affineLogisticLoss_sub_quad_taylor_le`.
-- `\label{fig:ourapp-sigmoid-flat}` (`sigmoid_function.png`, lines 59–65):
+- Figure 2 (`sigmoid_function.png`, lines 59–65):
   `deriv_sigmoid_eq_mul`, `secondDeriv_sigmoid_eq`, `abs_secondDeriv_sigmoid_le_sharp`,
   `abs_secondDeriv_sigmoid_lt_one_tenth`, `norm_sq_le_of_abs_coord_le_one`,
   `affineError_radius_one_tenth_bound`.
 
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix Set Optimization
 open scoped ContDiff Gradient InnerProductSpace Topology
@@ -168,7 +173,7 @@ section LogisticLoss
 
 /-- Binary logistic cross-entropy loss
 `L(z, y) = -y \ln(\sigma(z)) - (1 - y) \ln(1 - \sigma(z))`. -/
-noncomputable def logisticLoss (z y : ℝ) : ℝ :=
+@[expose] noncomputable def logisticLoss (z y : ℝ) : ℝ :=
   -y * Real.log (Real.sigmoid z) - (1 - y) * Real.log (1 - Real.sigmoid z)
 
 lemma logisticLoss_def (z y : ℝ) :
@@ -242,7 +247,7 @@ theorem strictConvexOn_logisticLoss (y : ℝ) :
 
 /-- Affine-sigmoid logistic cross-entropy loss
 `x ↦ L(\langle w, x \rangle + b, y)` on a real inner product space `X`. -/
-noncomputable def affineLogisticLoss {X : Type*} [SeminormedAddCommGroup X]
+@[expose] noncomputable def affineLogisticLoss {X : Type*} [SeminormedAddCommGroup X]
     [InnerProductSpace ℝ X] (w : X) (b y : ℝ) (x : X) : ℝ :=
   logisticLoss (⟪w, x⟫_ℝ + b) y
 
@@ -350,7 +355,7 @@ theorem gradHessian_affineLogisticLoss_apply {X : Type*} [NormedAddCommGroup X]
   simp only [ContinuousLinearMap.smulRight_apply, smul_apply, smul_eq_mul, innerSL_apply_apply]
 
 /-- Explicit rank-1 Hessian matrix `\sigma'(w^\top x + b) w w^\top` in `ℝ^n`. -/
-noncomputable def affineLogisticHessianMatrix {n : ℕ} (w x : Fin n → ℝ) (b : ℝ) :
+@[expose] noncomputable def affineLogisticHessianMatrix {n : ℕ} (w x : Fin n → ℝ) (b : ℝ) :
     Matrix (Fin n) (Fin n) ℝ :=
   (Real.sigmoid (dotProduct w x + b) * (1 - Real.sigmoid (dotProduct w x + b))) •
     Matrix.vecMulVec w w
@@ -391,10 +396,13 @@ theorem gradHessian_euclidean_eq_hessianMatrix_mulVec {n : ℕ}
     Matrix.vecMulVec_apply, dotProduct, Finset.mul_sum,
     mul_assoc, mul_left_comm, mul_comm]
 
-/-- Exact trust-region Lagrangian
+/-- Exact trust-region Lagrangian from Section 3.2 (`03_02_analysis.tex`, eq. (3.11)):
 `\mathcal{L}_{\mathrm{aff}}(\delta, \lambda) = L(\langle w, x + \delta \rangle + b, y) +
-\frac{\lambda}{2} (\|\delta\|^2 - r^2)`. -/
-noncomputable def affineExactLagrangian {X : Type*} [NormedAddCommGroup X]
+\frac{\lambda}{2} (\|\delta\|^2 - r^2)`.
+Note that Section 3.2 writes `+L` rather than the negated inner-maximization Lagrangian `-L` of
+Sections 2.2 (eq. (2.3)) and 3.1 (eq. (3.2)), so `lam` here corresponds to `-lam` relative to the
+dual-feasible maximization multiplier (`neg_affineExactLagrangian_neg_lam`). -/
+@[expose] noncomputable def affineExactLagrangian {X : Type*} [NormedAddCommGroup X]
     [InnerProductSpace ℝ X] (w : X) (b : ℝ) (x : X) (y r : ℝ) (δ : X) (lam : ℝ) : ℝ :=
   affineLogisticLoss w b y (x + δ) + (lam / 2) * (‖δ‖ ^ 2 - r ^ 2)
 
@@ -419,11 +427,13 @@ theorem hasGradientAt_affineExactLagrangian {X : Type*} [NormedAddCommGroup X]
       (hasGradientAt_affineLogisticLoss w b y (x + δ)).hasFDerivAt.comp δ hshift
   exact hasGradientAt_add h1 (hasGradientAt_half_lam_norm_sq_sub r lam δ)
 
-/-- Second-order Taylor quadratic Lagrangian
+/-- Second-order Taylor quadratic Lagrangian from Section 3.2 (`03_02_analysis.tex`, eq. (3.15)):
 `\tilde{\mathcal{L}}_{\mathrm{aff}}(\delta, \lambda) = L(x) + \langle \nabla L(x), \delta \rangle +
 \frac{1}{2} \langle \delta, \nabla^2 L(x) \delta \rangle +
-\frac{\lambda}{2} (\|\delta\|^2 - r^2)`. -/
-noncomputable def affineQuadLagrangian {X : Type*} [NormedAddCommGroup X]
+\frac{\lambda}{2} (\|\delta\|^2 - r^2)`.
+As in `affineExactLagrangian`, Section 3.2 omits the outer negation of Sections 2.2/3.1
+(`neg_affineQuadLagrangian_neg_lam`). -/
+@[expose] noncomputable def affineQuadLagrangian {X : Type*} [NormedAddCommGroup X]
     [InnerProductSpace ℝ X] (w : X) (b : ℝ) (x : X) (y r : ℝ) (δ : X) (lam : ℝ) : ℝ :=
   affineLogisticLoss w b y x +
     ⟪(-y + Real.sigmoid (⟪w, x⟫_ℝ + b)) • w, δ⟫_ℝ +
@@ -504,6 +514,29 @@ theorem gradient_affineExactLagrangian_sub_quad {X : Type*} [NormedAddCommGroup 
     deriv_sigmoid_eq_mul]
   simp only [add_smul, sub_smul, neg_smul]
   abel
+
+/-- Negation bridge linking Section 3.2's `affineExactLagrangian` (eq. (3.11), `+L`) to the
+inner-maximization Lagrangian convention of Section 2.2 (eq. (2.3), `-L + (λ/2)(‖δ‖² - r²)`):
+`-affineExactLagrangian w b x y r δ (-lam) = -L(x + δ) + (lam / 2) * (‖δ‖ ^ 2 - r ^ 2)`. -/
+theorem neg_affineExactLagrangian_neg_lam {X : Type*} [NormedAddCommGroup X]
+    [InnerProductSpace ℝ X] (w : X) (b : ℝ) (x : X) (y r : ℝ) (δ : X) (lam : ℝ) :
+    -affineExactLagrangian w b x y r δ (-lam) =
+      -affineLogisticLoss w b y (x + δ) + (lam / 2) * (‖δ‖ ^ 2 - r ^ 2) := by
+  rw [affineExactLagrangian_def]
+  ring
+
+/-- Negation bridge linking Section 3.2's `affineQuadLagrangian` (eq. (3.15), `+L`) to the
+negated quadratic trust-region Lagrangian of Section 3.1 (eq. (3.2)):
+`-affineQuadLagrangian w b x y r δ (-lam) = -q(δ) + (lam / 2) * (‖δ‖ ^ 2 - r ^ 2)`. -/
+theorem neg_affineQuadLagrangian_neg_lam {X : Type*} [NormedAddCommGroup X]
+    [InnerProductSpace ℝ X] [CompleteSpace X] (w : X) (b : ℝ) (x : X) (y r : ℝ) (δ : X)
+    (lam : ℝ) :
+    -affineQuadLagrangian w b x y r δ (-lam) =
+      -quadraticModel (affineLogisticLoss w b y x) (∇ (affineLogisticLoss w b y) x)
+          (gradHessian (affineLogisticLoss w b y) x) 0 δ +
+        (lam / 2) * (‖δ‖ ^ 2 - r ^ 2) := by
+  rw [affineQuadLagrangian_def, quadraticModel_affineLogisticLoss_eq]
+  ring
 
 end GradientHessianLagrangian
 
@@ -622,6 +655,31 @@ theorem norm_affineLagrangian_grad_discrepancy_le {X : Type*} [NormedAddCommGrou
     _ ≤ ((Real.sqrt 3 / 36) * (‖w‖ ^ 2 * ‖δ‖ ^ 2)) * ‖w‖ := by
           gcongr
     _ = (Real.sqrt 3 / 36) * ‖w‖ ^ 3 * ‖δ‖ ^ 2 := by ring
+
+/-- Sign invariance of the sharp Lagrangian gradient discrepancy bound under the negated
+inner-maximization sign convention (`-L + (λ/2)(‖δ‖² - r²)`). -/
+theorem norm_negAffineLagrangian_grad_discrepancy_le {X : Type*} [NormedAddCommGroup X]
+    [InnerProductSpace ℝ X] [CompleteSpace X] (w : X) (b : ℝ) (x : X) (y r : ℝ) (δ : X)
+    (lam : ℝ) :
+    ‖gradient (fun d ↦ -affineExactLagrangian w b x y r d (-lam)) δ -
+        gradient (fun d ↦ -affineQuadLagrangian w b x y r d (-lam)) δ‖ ≤
+      (Real.sqrt 3 / 36) * ‖w‖ ^ 3 * ‖δ‖ ^ 2 := by
+  have h1 : HasGradientAt (fun d ↦ -affineExactLagrangian w b x y r d (-lam))
+      (-((-y + Real.sigmoid (⟪w, x + δ⟫_ℝ + b)) • w + (-lam) • δ)) δ := by
+    rw [hasGradientAt_iff_hasFDerivAt, map_neg]
+    exact (hasGradientAt_affineExactLagrangian w b x y r δ (-lam)).hasFDerivAt.neg
+  have h2 : HasGradientAt (fun d ↦ -affineQuadLagrangian w b x y r d (-lam))
+      (-((-y + Real.sigmoid (⟪w, x⟫_ℝ + b)) • w +
+        (Real.sigmoid (⟪w, x⟫_ℝ + b) * (1 - Real.sigmoid (⟪w, x⟫_ℝ + b)) *
+          ⟪w, δ⟫_ℝ) • w +
+        (-lam) • δ)) δ := by
+    rw [hasGradientAt_iff_hasFDerivAt, map_neg]
+    exact (hasGradientAt_affineQuadLagrangian w b x y r δ (-lam)).hasFDerivAt.neg
+  rw [h1.gradient, h2.gradient,
+    ← (hasGradientAt_affineExactLagrangian w b x y r δ (-lam)).gradient,
+    ← (hasGradientAt_affineQuadLagrangian w b x y r δ (-lam)).gradient,
+    neg_sub_neg, norm_sub_rev]
+  exact norm_affineLagrangian_grad_discrepancy_le w b x y r δ (-lam)
 
 /-- Numerical upper bound `\frac{1}{20} \|w\|^3 \|\delta\|^2` on the Lagrangian gradient
 discrepancy. -/

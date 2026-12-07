@@ -1,10 +1,12 @@
-# Functionally-Identical Pruning of Boosted Tree Ensembles (`arXiv:2408.16167v1`)
+# Functionally-Identical Pruning of Boosted Tree Ensembles (`arXiv:2408.16167v2`)
 
-Lean 4 formalization of the mathematical definitions, optimization models, separation oracle, finite termination theorem, computational complexity proof, and illustrative pruning example from **Youssouf Emine, Alexandre Forel, Idriss Malek, and Thibaut Vidal**, *Free Lunch in the Forest: Functionally-Identical Pruning of Boosted Tree Ensembles* (`arXiv:2408.16167v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical definitions, optimization models, separation oracle, finite termination theorem, computational complexity proof, and illustrative pruning example from **Youssouf Emine, Alexandre Forel, Idriss Malek, and Thibaut Vidal**, *Free Lunch in the Forest: Functionally-Identical Pruning of Boosted Tree Ensembles* (`arXiv:2408.16167v2`).
 
 ## Formalization Notes
 
-All references below are to the compiled LaTeX source of **Youssouf Emine, Alexandre Forel, Idriss Malek, and Thibaut Vidal**, *Free Lunch in the Forest: Functionally-Identical Pruning of Boosted Tree Ensembles*, `arXiv:2408.16167v1`.
+All references below are to the compiled LaTeX source of **Youssouf Emine, Alexandre Forel, Idriss Malek, and Thibaut Vidal**, *Free Lunch in the Forest: Functionally-Identical Pruning of Boosted Tree Ensembles*, `arXiv:2408.16167v2`.
 
 ### 1. Non-Strict Separation Objective and Tie-Breaking (`sections/4-oracle.tex:18`)
 
@@ -25,14 +27,14 @@ All references below are to the compiled LaTeX source of **Youssouf Emine, Alexa
 - **Title**: *Free Lunch in the Forest: Functionally-Identical Pruning of Boosted Tree Ensembles*
 - **Author(s)**: Youssouf Emine, Alexandre Forel, Idriss Malek, Thibaut Vidal
 - **Copyright**: Copyright © 2024 Youssouf Emine, Alexandre Forel, Idriss Malek, Thibaut Vidal (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2408.16167 (`arXiv:2408.16167v1`); arXiv cs.LG (2024)
+- **Source**: https://arxiv.org/abs/2408.16167 (`arXiv:2408.16167v2`); arXiv cs.LG (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- Every theoretical definition, optimization formulation, algorithm, lemma, proposition, and theorem in `arXiv:2408.16167v1` (Sections 1–4 and Appendix A) is formalized and proved inside `namespace Papers.arxiv_2408_16167` **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero custom axioms.
+- Every theoretical definition, optimization formulation, algorithm, lemma, proposition, and theorem in `arXiv:2408.16167v2` (Sections 1–4 and Appendix A) is formalized and proved inside `namespace Papers.arxiv_2408_16167` **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero custom axioms.
 - Section 5 and Appendix B report empirical computational benchmarks (`AdaBoost`, `Gradient Boosting`, `LightGBM`, `XGBoost`, and `Random Forest` tables/plots using Python and Gurobi), which contain no mathematical theorems and lie outside theorem-proving scope.
 - One compiled statement boundary in `sections/4-oracle.tex:18` (strict vs. non-strict separation inequality under deterministic tie-breaking) is documented with a compiling counterexample and adjusted formulation in `## Formalization Notes`.
 
@@ -40,7 +42,7 @@ All references below are to the compiled LaTeX source of **Youssouf Emine, Alexa
 
 | Module | Source Correspondence | Key Formalized Results |
 |:--- |:--- |:--- |
-| [`Papers/arxiv_2408_16167.lean`](Papers/arxiv_2408_16167/) | Root export umbrella | Exports all formalization modules for `arXiv:2408.16167v1` |
+| [`Papers/arxiv_2408_16167.lean`](Papers/arxiv_2408_16167/) | Root export umbrella | Exports all formalization modules for `arXiv:2408.16167v2` |
 | [`Defs.lean`](Papers/arxiv_2408_16167/Defs.lean) | Section 2 (Equation (1), Definition 1, Problem (2)) | Multi-class ensemble voting `ensemblePredict` with deterministic tie-breaking; global & subset functional identity `IsFunctionallyIdentical`, `IsFunctionallyIdenticalOn`; lossless preservation of arbitrary aggregated metrics (`aggregatedLoss_eq_of_isFunctionallyIdenticalOn`); minimum-size $\ell_0$ pruning `IsFIPEOptimal` and existence (`exists_isFIPEOptimal`); piecewise-constant decision-tree interface on `BinaryDecisionTree.ObliqueDecisionTree` (`treeEnsemblePredict_eq_of_all_routedLeaf_eq`) |
 | [`FinitePruner.lean`](Papers/arxiv_2408_16167/FinitePruner.lean) | Section 3.1 (Equations (3)–(4), Problems (5)–(6)) | Strict and linearized margin formulations (`SatisfiesStrictFiniteMargins`, `SatisfiesLinearFiniteMargins`) and positive-rescaling equivalence (`exists_linearMargins_of_strictMargins`); exact $\ell_0$ MILP pruner (`IsMILPFinitePrunerOptimal`, `milpOptimal_achieves_minLinearSupport`); $\ell_1$-norm LP relaxation (`IsLPFinitePrunerOptimal`, `isFunctionallyIdenticalOn_of_lpOptimal`); `IsFaithfulPruner` and `canonicalMinimalPruner` |
 | [`SeparationOracle.lean`](Papers/arxiv_2408_16167/SeparationOracle.lean) | Section 3.2 (Problem (7), Equations (8)–(13b)) & Appendix A.2 (Equations (14a)–(16b)) | Pairwise separation oracle (`IsSeparationOracle`, `pairSeparationObjective`, `isFunctionallyIdentical_of_nonpos_separation`); continuous tree path-flow constraints (`SatisfiesTreeFlowConstraints`) with $\{0, 1\}$-forcing and unique-active-leaf characterization (`treeFlow_eq_zero_or_one`, `treeFlow_unique_active_leaf`); linearized leaf-flow objective equivalence (`leafFlowScoreDiff_eq_pairSeparationObjective`); soundness and witness realizability for continuous, binary, and categorical feature consistency constraints |

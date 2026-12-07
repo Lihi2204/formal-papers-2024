@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seyed Mohammad Azimi-Abarghouyi, Viktoria
    Fodor, "A Hierarchical Federated Learning Approach for the Internet of Things",
-   arXiv:2403.01540 (v1), https://arxiv.org/abs/2403.01540. Public domain dedication under CC0
+   arXiv:2403.01540 (v2), https://arxiv.org/abs/2403.01540. Public domain dedication under CC0
    1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -36,7 +36,7 @@ import Papers.arxiv_2403_01540.QHetFedSeqRegularity
 /-!
 # Multi-Round Convergence Theorem for `QHetFed`
 
-Formalizes Theorem 1 of `arXiv:2403.01540v1`: the `T`-round expected optimality gap contraction
+Formalizes Theorem 1 of `arXiv:2403.01540v2`: the `T`-round expected optimality gap contraction
 and steady-state error bound for `QHetFed` under the repaired learning-rate conditions
 `qhetFedStepCond1Repaired` and `qhetFedStepCond2Repaired` and repaired steady-state error
 `qhetFedErrorRepaired`, for deterministic initialization (`qhetFed_convergence_sum`,

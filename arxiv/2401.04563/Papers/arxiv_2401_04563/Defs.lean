@@ -55,7 +55,7 @@ Allocation, Batching and Picking Problem (JOSABPP) introduced in Sections 2 and 
 
 ## Source correspondence
 
-- `sections/problemdefinition.tex` (`\label{tab:definitions}`):
+- `sections/problemdefinition.tex` (Table 1):
   `Papers.arxiv_2401_04563.WarehouseLocation`, `Papers.arxiv_2401_04563.Warehouse`,
   `Papers.arxiv_2401_04563.Josabpp`, `Papers.arxiv_2401_04563.Warehouse.HasSufficientInventory`.
 - `sections/problemdefinition.tex`, Section 3, Definition 1:
@@ -67,7 +67,7 @@ Allocation, Batching and Picking Problem (JOSABPP) introduced in Sections 2 and 
 - `sections/experiments.tex`: `Papers.arxiv_2401_04563.IsAllOrdersFeasiblePlan`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2401_04563
 
@@ -88,7 +88,7 @@ structure WarehouseLocation (Zone : Type*) where
 deriving DecidableEq
 
 /-- Two-dimensional `(rack, aisle)` coordinates within a zone. -/
-def WarehouseLocation.coords {Zone : Type*} (l : WarehouseLocation Zone) : ℤ × ℤ :=
+@[expose] def WarehouseLocation.coords {Zone : Type*} (l : WarehouseLocation Zone) : ℤ × ℤ :=
   (l.rack, l.aisle)
 
 /-- Definitional formula for `WarehouseLocation.coords`. -/
@@ -100,7 +100,7 @@ theorem WarehouseLocation.coords_mk {Zone : Type*} (z : Zone) (r a : ℤ) :
     (WarehouseLocation.mk z r a).coords = (r, a) := rfl
 
 /-- Sorting key `(aisle, rack)` used to order items within a zone. -/
-def WarehouseLocation.aisleRackKey {Zone : Type*} (l : WarehouseLocation Zone) : ℤ × ℤ :=
+@[expose] def WarehouseLocation.aisleRackKey {Zone : Type*} (l : WarehouseLocation Zone) : ℤ × ℤ :=
   (l.aisle, l.rack)
 
 /-- Definitional formula for `WarehouseLocation.aisleRackKey`. -/
@@ -134,7 +134,7 @@ section WarehouseAPI
 variable {Article Zone Order Item : Type*} (W : Warehouse Article Zone Order Item)
 
 /-- Real-valued article volume `vol(a) > 0`. -/
-def Warehouse.volVal (a : Article) : ℝ := (W.vol a).1
+@[expose] def Warehouse.volVal (a : Article) : ℝ := (W.vol a).1
 
 /-- Definitional formula for `Warehouse.volVal`. -/
 theorem Warehouse.volVal_def (a : Article) : W.volVal a = (W.vol a).1 := rfl
@@ -143,7 +143,7 @@ theorem Warehouse.volVal_def (a : Article) : W.volVal a = (W.vol a).1 := rfl
 theorem Warehouse.volVal_pos (a : Article) : 0 < W.volVal a := (W.vol a).2
 
 /-- Real-valued same-zone walking distance `d(x, y) ≥ 0`. -/
-def Warehouse.distVal (z : Zone) (x y : ℤ × ℤ) : ℝ := (W.dist z x y : ℝ)
+@[expose] def Warehouse.distVal (z : Zone) (x y : ℤ × ℤ) : ℝ := (W.dist z x y : ℝ)
 
 /-- Definitional formula for `Warehouse.distVal`. -/
 theorem Warehouse.distVal_def (z : Zone) (x y : ℤ × ℤ) : W.distVal z x y = (W.dist z x y : ℝ) :=
@@ -154,25 +154,25 @@ theorem Warehouse.distVal_nonneg (z : Zone) (x y : ℤ × ℤ) : 0 ≤ W.distVal
   NNReal.coe_nonneg _
 
 /-- Zone containing warehouse item `i`. -/
-def Warehouse.zoneOf (i : Item) : Zone := (W.loc i).zone
+@[expose] def Warehouse.zoneOf (i : Item) : Zone := (W.loc i).zone
 
 /-- Definitional formula for `Warehouse.zoneOf`. -/
 theorem Warehouse.zoneOf_def (i : Item) : W.zoneOf i = (W.loc i).zone := rfl
 
 /-- Rack coordinate of warehouse item `i`. -/
-def Warehouse.rackOf (i : Item) : ℤ := (W.loc i).rack
+@[expose] def Warehouse.rackOf (i : Item) : ℤ := (W.loc i).rack
 
 /-- Definitional formula for `Warehouse.rackOf`. -/
 theorem Warehouse.rackOf_def (i : Item) : W.rackOf i = (W.loc i).rack := rfl
 
 /-- Aisle coordinate of warehouse item `i`. -/
-def Warehouse.aisleOf (i : Item) : ℤ := (W.loc i).aisle
+@[expose] def Warehouse.aisleOf (i : Item) : ℤ := (W.loc i).aisle
 
 /-- Definitional formula for `Warehouse.aisleOf`. -/
 theorem Warehouse.aisleOf_def (i : Item) : W.aisleOf i = (W.loc i).aisle := rfl
 
 /-- Two-dimensional `(rack, aisle)` coordinates of warehouse item `i`. -/
-def Warehouse.coords (i : Item) : ℤ × ℤ := (W.loc i).coords
+@[expose] def Warehouse.coords (i : Item) : ℤ × ℤ := (W.loc i).coords
 
 /-- Definitional formula for `Warehouse.coords`. -/
 theorem Warehouse.coords_def (i : Item) : W.coords i = (W.loc i).coords := rfl
@@ -181,7 +181,7 @@ theorem Warehouse.coords_def (i : Item) : W.coords i = (W.loc i).coords := rfl
 theorem Warehouse.coords_eq (i : Item) : W.coords i = (W.rackOf i, W.aisleOf i) := rfl
 
 /-- Unique conveyor station location `C_z` for zone `z`. -/
-def Warehouse.conveyor (z : Zone) : WarehouseLocation Zone :=
+@[expose] def Warehouse.conveyor (z : Zone) : WarehouseLocation Zone :=
   ⟨z, (W.depot z).1, (W.depot z).2⟩
 
 /-- Definitional formula for `Warehouse.conveyor`. -/
@@ -196,7 +196,7 @@ theorem Warehouse.conveyor_coords (z : Zone) : (W.conveyor z).coords = W.depot z
 
 /-- Partial walking distance `d(x, y)` on `WarehouseLocation Zone`, defined (`some`) if and only
 if `x` and `y` lie in the same zone. -/
-def Warehouse.walkDist [DecidableEq Zone] (x y : WarehouseLocation Zone) : Option ℝ :=
+@[expose] def Warehouse.walkDist [DecidableEq Zone] (x y : WarehouseLocation Zone) : Option ℝ :=
   if x.zone = y.zone then some (W.distVal x.zone x.coords y.coords) else none
 
 /-- Definitional formula for `Warehouse.walkDist`. -/
@@ -222,7 +222,7 @@ theorem Warehouse.walkDist_isSome_iff [DecidableEq Zone] (x y : WarehouseLocatio
 
 /-- Standing inventory guarantee: the warehouse holds at least as many items of every article as
 requested across all customer orders combined. -/
-def Warehouse.HasSufficientInventory [Fintype Order] [Fintype Item] : Prop :=
+@[expose] def Warehouse.HasSufficientInventory [Fintype Order] [Fintype Item] : Prop :=
   (∑ o : Order, W.orderArticles o) ≤ ∑ i : Item, ({W.art i} : Multiset Article)
 
 /-- Definitional formula for `Warehouse.HasSufficientInventory`. -/
@@ -236,7 +236,7 @@ theorem Warehouse.hasSufficientInventory_iff [Fintype Order] [Fintype Item] :
       (∑ o : Order, W.orderArticles o) ≤ ∑ i : Item, ({W.art i} : Multiset Article) := Iff.rfl
 
 /-- Every customer order requests at least one article. -/
-def Warehouse.HasNonemptyOrders : Prop :=
+@[expose] def Warehouse.HasNonemptyOrders : Prop :=
   ∀ o : Order, W.orderArticles o ≠ 0
 
 /-- Definitional formula for `Warehouse.HasNonemptyOrders`. -/
@@ -249,7 +249,7 @@ theorem Warehouse.hasNonemptyOrders_iff :
 
 /-- Metricity of the per-zone walking distance: zero self-distance, symmetry, and the triangle
 inequality inside every zone. -/
-def Warehouse.IsMetricZoneDist : Prop :=
+@[expose] def Warehouse.IsMetricZoneDist : Prop :=
   (∀ z x, W.dist z x x = 0) ∧
   (∀ z x y, W.dist z x y = W.dist z y x) ∧
   (∀ z x y u, W.dist z x u ≤ W.dist z x y + W.dist z y u)
@@ -283,7 +283,7 @@ structure Josabpp (Article Zone Order Item : Type*) extends
   maxOrdersPerBatch : ℕ
 
 /-- Real-valued picklist volume capacity `V > 0`. -/
-def Josabpp.picklistVolVal {Article Zone Order Item : Type*}
+@[expose] def Josabpp.picklistVolVal {Article Zone Order Item : Type*}
     (J : Josabpp Article Zone Order Item) : ℝ := J.picklistVol.1
 
 /-- Definitional formula for `Josabpp.picklistVolVal`. -/
@@ -301,7 +301,7 @@ section Picklist
 variable {Article Zone Order Item : Type*}
 
 /-- Walking cost from `prev` through a sequence of coordinates `xs` and back to depot `c`. -/
-def walkChainCost (d : (ℤ × ℤ) → (ℤ × ℤ) → ℝ) (c prev : ℤ × ℤ) : List (ℤ × ℤ) → ℝ
+@[expose] def walkChainCost (d : (ℤ × ℤ) → (ℤ × ℤ) → ℝ) (c prev : ℤ × ℤ) : List (ℤ × ℤ) → ℝ
   | [] => d prev c
   | y :: ys => d prev y + walkChainCost d c y ys
 
@@ -323,7 +323,7 @@ theorem walkChainCost_nonneg {d : (ℤ × ℤ) → (ℤ × ℤ) → ℝ} (hd : �
 
 /-- Closed walking tour cost starting at depot `c`, visiting `xs` in order, and returning to `c`
 (with `0` for an empty list). -/
-def walkTourCost (d : (ℤ × ℤ) → (ℤ × ℤ) → ℝ) (c : ℤ × ℤ) : List (ℤ × ℤ) → ℝ
+@[expose] def walkTourCost (d : (ℤ × ℤ) → (ℤ × ℤ) → ℝ) (c : ℤ × ℤ) : List (ℤ × ℤ) → ℝ
   | [] => 0
   | x :: xs => d c x + walkChainCost d c x xs
 
@@ -387,7 +387,7 @@ theorem walkTourCost_eq_sum_fin (d : (ℤ × ℤ) → (ℤ × ℤ) → ℝ) (c :
 
 /-- Tour cost `cost(p)` of a picklist `p` in warehouse `W`. For nonempty `p`, uses the zone `z_p`
 of `p`'s head item and starts and ends at `W.depot z_p`. -/
-def picklistCost (W : Warehouse Article Zone Order Item) : List Item → ℝ
+@[expose] def picklistCost (W : Warehouse Article Zone Order Item) : List Item → ℝ
   | [] => 0
   | i :: is =>
     let z := W.zoneOf i
@@ -415,7 +415,7 @@ theorem picklistCost_singleton (W : Warehouse Article Zone Order Item) (i : Item
     picklistCost W [i] =
       W.distVal (W.zoneOf i) (W.depot (W.zoneOf i)) (W.coords i) +
         W.distVal (W.zoneOf i) (W.coords i) (W.depot (W.zoneOf i)) := by
-  simp [picklistCost_cons]
+  simp [picklistCost_cons W i []]
 
 /-- Nonnegativity of `picklistCost`. -/
 theorem picklistCost_nonneg (W : Warehouse Article Zone Order Item) (p : List Item) :
@@ -458,7 +458,7 @@ theorem picklistCost_eq_sum_fin (W : Warehouse Article Zone Order Item) {z : Zon
       List.getElem_cons_zero]
 
 /-- Total article volume `∑_{i ∈ p} vol(art(i))` of a picklist `p`. -/
-def picklistVolSum (W : Warehouse Article Zone Order Item) (p : List Item) : ℝ :=
+@[expose] def picklistVolSum (W : Warehouse Article Zone Order Item) (p : List Item) : ℝ :=
   (p.map (fun i ↦ W.volVal (W.art i))).sum
 
 /-- Definitional formula for `picklistVolSum`. -/
@@ -483,7 +483,7 @@ theorem picklistVolSum_nonneg (W : Warehouse Article Zone Order Item) (p : List 
     exact add_nonneg (W.volVal_pos (W.art i)).le ih
 
 /-- Same-zone picklist condition: all items in picklist `p` lie in at most one zone. -/
-def PicklistSameZone [DecidableEq Zone] (W : Warehouse Article Zone Order Item)
+@[expose] def PicklistSameZone [DecidableEq Zone] (W : Warehouse Article Zone Order Item)
     (p : List Item) : Prop :=
   (p.map W.zoneOf).toFinset.card ≤ 1
 
@@ -495,12 +495,12 @@ theorem picklistSameZone_def [DecidableEq Zone] (W : Warehouse Article Zone Orde
 @[simp]
 theorem picklistSameZone_nil [DecidableEq Zone] (W : Warehouse Article Zone Order Item) :
     PicklistSameZone W [] := by
-  simp [PicklistSameZone]
+  simp [picklistSameZone_def W []]
 
 @[simp]
 theorem picklistSameZone_singleton [DecidableEq Zone] (W : Warehouse Article Zone Order Item)
     (i : Item) : PicklistSameZone W [i] := by
-  simp [PicklistSameZone]
+  simp [picklistSameZone_def W [i]]
 
 /-- Characterization of `PicklistSameZone` by pairwise zone equality. -/
 theorem picklistSameZone_iff [DecidableEq Zone] {W : Warehouse Article Zone Order Item}
@@ -530,7 +530,7 @@ theorem picklistSameZone_iff_exists_zone [DecidableEq Zone]
 
 /-- Strict same-location picklist condition: all items in `p` share at most one full location
 `(zone, rack, aisle)`. -/
-def PicklistSameLocLiteral [DecidableEq Zone] (W : Warehouse Article Zone Order Item)
+@[expose] def PicklistSameLocLiteral [DecidableEq Zone] (W : Warehouse Article Zone Order Item)
     (p : List Item) : Prop :=
   (p.map W.loc).toFinset.card ≤ 1
 
@@ -580,7 +580,7 @@ section BatchAndProblem
 variable {Article Zone Order Item : Type*}
 
 /-- Finite set of all warehouse items appearing across the picklists of batch `b`. -/
-def Batch.items [DecidableEq Item] (b : Batch Order Item) : Finset Item :=
+@[expose] def Batch.items [DecidableEq Item] (b : Batch Order Item) : Finset Item :=
   b.picklists.biUnion List.toFinset
 
 /-- Definitional formula for `Batch.items`. -/
@@ -598,7 +598,7 @@ theorem Batch.items_empty [DecidableEq Item] (O_b : Finset Order) :
   simp [Batch.items_def]
 
 /-- Combined multiset of requested articles across all orders in batch `b`. -/
-def Batch.orderMultiset (W : Warehouse Article Zone Order Item)
+@[expose] def Batch.orderMultiset (W : Warehouse Article Zone Order Item)
     (b : Batch Order Item) : Multiset Article :=
   ∑ o ∈ b.orders, W.orderArticles o
 
@@ -608,7 +608,7 @@ theorem Batch.orderMultiset_def (W : Warehouse Article Zone Order Item)
     b.orderMultiset W = ∑ o ∈ b.orders, W.orderArticles o := rfl
 
 /-- Combined multiset of picked articles across all picklists in batch `b`. -/
-def Batch.picklistMultiset (W : Warehouse Article Zone Order Item)
+@[expose] def Batch.picklistMultiset (W : Warehouse Article Zone Order Item)
     (b : Batch Order Item) : Multiset Article :=
   ∑ p ∈ b.picklists, (p.map W.art : Multiset Article)
 
@@ -618,7 +618,7 @@ theorem Batch.picklistMultiset_def (W : Warehouse Article Zone Order Item)
     b.picklistMultiset W = ∑ p ∈ b.picklists, (p.map W.art : Multiset Article) := rfl
 
 /-- Total tour cost of all picklists in batch `b`. -/
-def Batch.cost (W : Warehouse Article Zone Order Item) (b : Batch Order Item) : ℝ :=
+@[expose] def Batch.cost (W : Warehouse Article Zone Order Item) (b : Batch Order Item) : ℝ :=
   ∑ p ∈ b.picklists, picklistCost W p
 
 /-- Definitional formula for `Batch.cost`. -/
@@ -627,11 +627,12 @@ theorem Batch.cost_def (W : Warehouse Article Zone Order Item) (b : Batch Order 
 
 /-- Nonnegativity of `Batch.cost`. -/
 theorem Batch.cost_nonneg (W : Warehouse Article Zone Order Item) (b : Batch Order Item) :
-    0 ≤ b.cost W :=
-  Finset.sum_nonneg fun p _ ↦ picklistCost_nonneg W p
+    0 ≤ b.cost W := by
+  rw [Batch.cost_def W b]
+  exact Finset.sum_nonneg fun p _ ↦ picklistCost_nonneg W p
 
 /-- Total picklist tour cost across a list of batches `B`. -/
-def totalCost (W : Warehouse Article Zone Order Item) (B : List (Batch Order Item)) : ℝ :=
+@[expose] def totalCost (W : Warehouse Article Zone Order Item) (B : List (Batch Order Item)) : ℝ :=
   (B.map (Batch.cost W)).sum
 
 /-- Definitional formula for `totalCost`. -/
@@ -655,6 +656,7 @@ theorem totalCost_nonneg (W : Warehouse Article Zone Order Item)
   | cons b bs ih => rw [totalCost_cons]; exact add_nonneg (b.cost_nonneg W) ih
 
 /-- Picklist cost per item `pcpi(B, I)` (guarded to `0` when `I.card = 0`). -/
+@[expose]
 noncomputable def pcpi (W : Warehouse Article Zone Order Item) (B : List (Batch Order Item))
     (I : Finset Item) : ℝ :=
   if I.card = 0 then 0 else totalCost W B / (I.card : ℝ)
@@ -668,7 +670,7 @@ theorem pcpi_def (W : Warehouse Article Zone Order Item) (B : List (Batch Order 
 theorem pcpi_eq_div (W : Warehouse Article Zone Order Item) (B : List (Batch Order Item))
     {I : Finset Item} (hI : 0 < I.card) :
     pcpi W B I = totalCost W B / (I.card : ℝ) := by
-  simp [pcpi_def, Nat.ne_of_gt hI]
+  simp [pcpi_def W B I, Nat.ne_of_gt hI]
 
 /-- Nonnegativity of `pcpi`. -/
 theorem pcpi_nonneg (W : Warehouse Article Zone Order Item) (B : List (Batch Order Item))
@@ -679,7 +681,7 @@ theorem pcpi_nonneg (W : Warehouse Article Zone Order Item) (B : List (Batch Ord
   · exact div_nonneg (totalCost_nonneg W B) (Nat.cast_nonneg _)
 
 /-- Union of batch order sets across a list of batches `B`. -/
-def unionBatchOrders [DecidableEq Order] (B : List (Batch Order Item)) : Finset Order :=
+@[expose] def unionBatchOrders [DecidableEq Order] (B : List (Batch Order Item)) : Finset Order :=
   B.foldr (fun b acc ↦ b.orders ∪ acc) ∅
 
 /-- Definitional formula for `unionBatchOrders`. -/
@@ -711,7 +713,7 @@ theorem mem_unionBatchOrders_iff [DecidableEq Order] {B : List (Batch Order Item
       · exact Or.inr ⟨b', hb', ho⟩
 
 /-- Union of picked item sets across a list of batches `B`. -/
-def unionBatchItems [DecidableEq Item] (B : List (Batch Order Item)) : Finset Item :=
+@[expose] def unionBatchItems [DecidableEq Item] (B : List (Batch Order Item)) : Finset Item :=
   B.foldr (fun b acc ↦ b.items ∪ acc) ∅
 
 /-- Definitional formula for `unionBatchItems`. -/
@@ -746,7 +748,7 @@ theorem mem_unionBatchItems_iff [DecidableEq Item] {B : List (Batch Order Item)}
 batches, disjoint nonempty `Nodup` picklists partitioning `I`, per-batch article-multiset
 conservation, same-zone picklists, picklist volume limits, per-batch order limits, and item goal
 satisfaction. -/
-def Josabpp.IsFeasiblePlan [DecidableEq Order] [DecidableEq Item] [DecidableEq Zone]
+@[expose] def Josabpp.IsFeasiblePlan [DecidableEq Order] [DecidableEq Item] [DecidableEq Zone]
     (J : Josabpp Article Zone Order Item) (O : Finset Order) (I : Finset Item)
     (B : List (Batch Order Item)) : Prop :=
   B.Pairwise (fun b₁ b₂ ↦ Disjoint b₁.orders b₂.orders) ∧
@@ -800,6 +802,7 @@ theorem Josabpp.isFeasiblePlan_iff [DecidableEq Order] [DecidableEq Item] [Decid
       J.itemGoal ≤ I.card := Iff.rfl
 
 /-- Feasibility under the literal same-location picklist restriction `|{loc(i) | i ∈ p}| ≤ 1`. -/
+@[expose]
 def Josabpp.IsFeasiblePlanLiteralLoc [DecidableEq Order] [DecidableEq Item] [DecidableEq Zone]
     (J : Josabpp Article Zone Order Item) (O : Finset Order) (I : Finset Item)
     (B : List (Batch Order Item)) : Prop :=
@@ -829,6 +832,7 @@ theorem Josabpp.isFeasiblePlan_of_literalLoc [DecidableEq Order] [DecidableEq It
     J.IsFeasiblePlan O I B := h.1
 
 /-- Restricted feasibility requiring all customer orders `O = Finset.univ` to be batched. -/
+@[expose]
 def Josabpp.IsAllOrdersFeasiblePlan [DecidableEq Order] [DecidableEq Item] [DecidableEq Zone]
     [Fintype Order] (J : Josabpp Article Zone Order Item) (O : Finset Order) (I : Finset Item)
     (B : List (Batch Order Item)) : Prop :=

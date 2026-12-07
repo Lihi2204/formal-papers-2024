@@ -20,7 +20,7 @@ one-step consensus-disagreement inequalities (`\label{lem:sequence_bounds}`,
 `eq:disagreement_x`–`eq:lemma_disagreement_z`), self-contained cumulative `ℓ₂` contraction
 (`cum_l2_contraction_le`), coupled cumulative bounds on `X^{(k)}` and `V^{(k)}`
 (`eq:sqrt_X_V_definition`–`eq:V_bound`), constructive step-size smallness thresholds, and the
-constant step-size remark (`sections/convergence_analysis.tex` Remark 1) for `arXiv:2402.06778v1`,
+constant step-size remark (`sections/convergence_analysis.tex` Remark 1) for `arXiv:2402.06778v2`,
 under standard Lean axioms.
 
 ## Main declarations
@@ -40,10 +40,10 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-* `sections/appendices/appendix.tex` (`arXiv:2402.06778v1`, §A `L14–116`): mean updates
+* `sections/appendices/appendix.tex` (`arXiv:2402.06778v2`, §A `L14–116`): mean updates
   (`eq:dqn_mean_x_update`–`eq:dqn_mean_z_update`), Lemma 2 (`\label{lem:sequence_bounds}`),
   and cumulative bounds (`eq:sqrt_X_V_definition`–`eq:V_bound`).
-* `sections/convergence_analysis.tex` (`arXiv:2402.06778v1`, `L27–29`): Remark 1 on constant
+* `sections/convergence_analysis.tex` (`arXiv:2402.06778v2`, `L27–29`): Remark 1 on constant
   step-sizes.
 -/
 

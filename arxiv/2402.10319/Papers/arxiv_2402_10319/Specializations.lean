@@ -13,6 +13,7 @@ module
 
 public import Papers.arxiv_2402_10319.BloodAlcoholModel
 
+import Papers.arxiv_2402_10319.SolutionRegularity
 import Mathlib.Analysis.Normed.Group.Tannery
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
@@ -24,16 +25,16 @@ Formalizes Section 3.2 of Wanassi and Torres (`arXiv:2402.10319v1`) together wit
 witnesses on concrete domains from Tables 5 and 7 and formal counterexamples for the five local
 source discrepancies logged in `README.md#formalization-notes`:
 
-- Error metric `\eqref{av:total:re}` (`totalSquareError`) and efficiency gain `\eqref{eq:gain}`
+- Error metric Eq. (13) (`totalSquareError`) and efficiency gain Eq. (20)
   (`efficiencyGain`).
 - Section 3.2.1: classical integer-order specialization ($\psi(t) = t$, $\alpha = \beta = 1$,
-  $B_0 = 0$) recovering `\eqref{Eq1:b}` (`stomachAlcohol_classical`), `\eqref{Eq02:b}`
+  $B_0 = 0$) recovering Eq. (15) (`stomachAlcohol_classical`), Eq. (16)
   (`bloodAlcohol_classical_of_ne`), the resonant case $k_1 = k_2$ (`bloodAlcohol_classical_of_eq`),
-  and the classical ODE system `\eqref{PL-int}`.
+  and the classical ODE system Eq. (14).
 - Section 3.2.2: standard Caputo fractional specialization ($\psi(t) = t$, $\alpha, \beta \in
-  (0, 1)$, $B_0 = 0$) recovering `\eqref{PL-fra}` and the repaired closed-form double series
+  (0, 1)$, $B_0 = 0$) recovering Eq. (21) and the repaired closed-form double series
   with the missing factor $k_1$ restored (`bloodAlcohol_caputo`).
-- Section 3.2.3: affine scale $\psi(t) = a_1 + a_2 t$ ($a_2 > 0$) recovering `\eqref{Eq2:b}`
+- Section 3.2.3: affine scale $\psi(t) = a_1 + a_2 t$ ($a_2 > 0$) recovering Eq. (23)
   (`bloodAlcohol_affine_doubleSeries`), the bivariate Mittag-Leffler form
   (`bloodAlcohol_affine_bivariate`), $a_1$-invariance (Table 5), exact operator scaling laws
   ($a_2^\alpha$ for the $\psi$-Riemann–Liouville integral; repaired $a_2^{-\alpha}$ for both the
@@ -41,7 +42,8 @@ source discrepancies logged in `README.md#formalization-notes`:
   classical Caputo (`isBloodAlcoholSolution_affine_iff`, `bloodAlcohol_affine_eq_caputo_rescaled`).
 - Non-vacuity witnesses for Table 7 ($\psi(t) = (t + 0.5)^{0.97}$, $\alpha = \beta = 0.972$),
   Table 5 ($\alpha, \beta > 1$), and joint inhabitation of all hypotheses of
-  `theorem_new_uniqueness_le_one` and Lemma 7 on the genuinely fractional Table 7 regime.
+  `theorem_new_uniqueness_le_one`, `theorem_new_uniqueness_le_one_of_isAbsContOn`, and complex
+  Lemma 7 on the genuinely fractional Table 7 regime.
 - Formal counterexamples under standard Lean axioms for all five compiled source discrepancies.
 
 ## Main declarations
@@ -66,7 +68,8 @@ source discrepancies logged in `README.md#formalization-notes`:
   `Papers.arxiv_2402_10319.bloodAlcohol_affine_eq_caputo_rescaled`
 - `Papers.arxiv_2402_10319.witness_table7_nonlinear_psi`,
   `Papers.arxiv_2402_10319.witness_table5_higher_order`,
-  `Papers.arxiv_2402_10319.witness_uniqueness_hypotheses`
+  `Papers.arxiv_2402_10319.witness_uniqueness_hypotheses`,
+  `Papers.arxiv_2402_10319.witness_uniqueness_ac_hypotheses`
 - `Papers.arxiv_2402_10319.erratum_eq_B_alternat_counterexample`,
   `Papers.arxiv_2402_10319.erratum_PL_int_lhs_counterexample`,
   `Papers.arxiv_2402_10319.erratum_caputo_missing_k1_counterexample`,
@@ -76,14 +79,14 @@ source discrepancies logged in `README.md#formalization-notes`:
 ## Source correspondence
 
 * `Wanassi_Torres-accepted.tex` (`arXiv:2402.10319v1`):
-  - Section 3.2 (`\eqref{av:total:re}`, `\eqref{eq:gain}`, L473–485, L588–599):
+  - Section 3.2 (Eq. (13), Eq. (20), L473–485, L588–599):
     `totalSquareError`, `efficiencyGain`.
-  - Section 3.2.1 (`\eqref{PL-int}`, `\eqref{Eq1:b}`, `\eqref{Eq02:b}`, L489–513):
+  - Section 3.2.1 (Eq. (14), Eq. (15), Eq. (16), L489–513):
     `stomachAlcohol_classical`, `bloodAlcohol_classical_of_ne`, `bloodAlcohol_classical_of_eq`,
     `classical_ode_solution`.
-  - Section 3.2.2 (`\eqref{PL-fra}`, L603–627): `stomachAlcohol_caputo`, `bloodAlcohol_caputo`,
+  - Section 3.2.2 (Eq. (21), L603–627): `stomachAlcohol_caputo`, `bloodAlcohol_caputo`,
     `caputo_fractional_solution`.
-  - Section 3.2.3 (`\eqref{Eq2:b}`, Table 5, Table 7, L678–845):
+  - Section 3.2.3 (Eq. (23), Table 5, Table 7, L678–845):
     `bloodAlcohol_affine_doubleSeries`, `bloodAlcohol_affine_bivariate`,
     `stomachAlcohol_affine_indep`, `bloodAlcohol_affine_indep`,
     `psiRiemannLiouvilleIntegral_affine`, `psiCaputoDeriv_affine`,
@@ -104,11 +107,11 @@ open scoped Topology
 
 namespace Papers.arxiv_2402_10319
 
-/-! ### Error Metric `\eqref{av:total:re}` and Efficiency Gain `\eqref{eq:gain}` -/
+/-! ### Error Metric Eq. (13) and Efficiency Gain Eq. (20) -/
 
 section ErrorMetrics
 
-/-- Total square error `\eqref{av:total:re}` between observed data `(tVal i, bObs i)` and model
+/-- Total square error Eq. (13) between observed data `(tVal i, bObs i)` and model
 predictions `B (tVal i)` over an index set `s`. -/
 def totalSquareError {ι : Type*} (s : Finset ι) (tVal bObs : ι → ℝ) (B : ℝ → ℝ) : ℝ :=
   ∑ i ∈ s, (bObs i - B (tVal i)) ^ 2
@@ -132,7 +135,7 @@ theorem totalSquareError_eq_zero_iff {ι : Type*} (s : Finset ι) (tVal bObs : �
   · intro h i hi
     rw [h i hi, sub_self, sq_eq_zero_iff]
 
-/-- Efficiency gain `\eqref{eq:gain}` comparing classical error $E_{\mathrm{classical}}$ and
+/-- Efficiency gain Eq. (20) comparing classical error $E_{\mathrm{classical}}$ and
 fractional error $E_{\mathrm{fractional}}$. -/
 noncomputable def efficiencyGain (eClassical eFractional : ℝ) : ℝ :=
   |(eClassical - eFractional) / eClassical|
@@ -152,13 +155,13 @@ end ErrorMetrics
 
 section ClassicalModel
 
-/-- **Section 3.2.1, equation `\eqref{Eq1:b}`**: for $\alpha = 1$ and $\psi = \mathrm{id}$,
+/-- **Section 3.2.1, Eq. (15)**: for $\alpha = 1$ and $\psi = \mathrm{id}$,
 `stomachAlcohol` simplifies to $A(t) = A_0 e^{-k_1 t}$. -/
 theorem stomachAlcohol_classical (k₁ A₀ t : ℝ) :
     stomachAlcohol 1 k₁ A₀ id t = A₀ * Real.exp (-k₁ * t) := by
   rw [stomachAlcohol_def, id_eq, id_eq, sub_zero, Real.rpow_one, Real.mittagLefflerOne_one]
 
-/-- **Section 3.2.1, equation `\eqref{Eq02:b}`**: for $\alpha = \beta = 1$, $\psi = \mathrm{id}$,
+/-- **Section 3.2.1, Eq. (16)**: for $\alpha = \beta = 1$, $\psi = \mathrm{id}$,
 $B_0 = 0$, $k_1 \neq k_2$, and $t \ge 0$, `bloodAlcohol` simplifies to
 $$B(t) = A_0 \frac{k_1}{k_2 - k_1} \bigl(e^{-k_1 t} - e^{-k_2 t}\bigr).$$ -/
 theorem bloodAlcohol_classical_of_ne {k₁ k₂ : ℝ} (hne : k₁ ≠ k₂) (A₀ : ℝ) {t : ℝ} (ht : 0 ≤ t) :
@@ -224,7 +227,7 @@ theorem bloodAlcohol_classical_of_eq (k₁ A₀ : ℝ) {t : ℝ} (ht : 0 ≤ t) 
     Real.volume_Ioo, ENNReal.toReal_ofReal (sub_nonneg.mpr ht), sub_zero, smul_eq_mul]
   ring
 
-/-- **Section 3.2.1, repaired classical ODE system `\eqref{PL-int}`**: the pair
+/-- **Section 3.2.1, repaired classical ODE system Eq. (14)**: the pair
 `(stomachAlcohol 1 k₁ A₀ id, bloodAlcohol 1 1 k₁ k₂ A₀ 0 id)` satisfies
 $A'(t) = -k_1 A(t)$, $B'(t) = k_1 A(t) - k_2 B(t)$, $A(0) = A_0$, $B(0) = 0$ for all $t > 0$. -/
 theorem classical_ode_solution (k₁ k₂ A₀ : ℝ) :
@@ -269,7 +272,7 @@ theorem bloodAlcohol_caputo {α β t : ℝ} (hα : 0 < α) (hβ : 0 < β) (k₁ 
     show ((n : ℝ) + 1) * β + α * (m : ℝ) = (n : ℝ) * β + β + (m : ℝ) * α by ring]
   ring
 
-/-- **Section 3.2.2, system `\eqref{PL-fra}`**: for $\alpha, \beta \in (0, 1)$,
+/-- **Section 3.2.2, system Eq. (21)**: for $\alpha, \beta \in (0, 1)$,
 `(stomachAlcohol α k₁ A₀ id, bloodAlcohol α β k₁ k₂ A₀ 0 id)` solves the standard Caputo
 blood alcohol system ${}^C D_{0^+}^\alpha A(t) = -k_1 A(t)$,
 ${}^C D_{0^+}^\beta B(t) = k_1 A(t) - k_2 B(t)$, $A(0) = A_0$, $B(0) = 0$. -/
@@ -318,7 +321,7 @@ theorem bloodAlcohol_affine_indep (α β k₁ k₂ A₀ B₀ a₁ a₂ t : ℝ) 
   have hsub : ∀ x y : ℝ, a₁ + a₂ * x - (a₁ + a₂ * y) = a₂ * x - a₂ * y := fun _ _ ↦ by ring
   simp only [bloodAlcohol_def, hderiv, hsub]
 
-/-- **Section 3.2.3, equation `\eqref{Eq2:b}`**: for $\psi(\tau) = a_1 + a_2 \tau$ with
+/-- **Section 3.2.3, Eq. (23)**: for $\psi(\tau) = a_1 + a_2 \tau$ with
 $a_2 > 0$, $\alpha, \beta > 0$, $B_0 = 0$, and $t \ge 0$,
 $$B(t) = k_1 A_0 \sum_{n=0}^\infty \sum_{m=0}^\infty
   \frac{(-k_2)^n (-k_1)^m}{\Gamma((n+1)\beta + \alpha m + 1)}
@@ -429,7 +432,7 @@ theorem psiRiemannLiouvilleDeriv_affine {E : Type*} [NormedAddCommGroup E] [Norm
     ← Real.rpow_neg ha₂.le, ← Real.rpow_add ha₂, show -(n : ℝ) + ((n : ℝ) - α) = -α by ring]
 
 /-- **Section 3.2.3, rescaling reduction for affine $\psi(t) = a_1 + a_2 t$ (L824–826)**:
-solving the $\psi$-Caputo blood alcohol system `\eqref{PL}` with $\psi(\tau) = a_1 + a_2 \tau$
+solving the $\psi$-Caputo blood alcohol system Eq. (9) with $\psi(\tau) = a_1 + a_2 \tau$
 ($a_2 > 0$) and rates $(k_1, k_2)$ is equivalent to solving the classical Caputo system
 ($\psi = \mathrm{id}$) for $(a_2^{\beta - \alpha} A, B)$ with rescaled parameters
 $(a_2^\alpha k_1, a_2^\beta k_2, a_2^{\beta - \alpha} A_0, B_0)$. -/
@@ -657,7 +660,7 @@ private lemma psiLaplaceIntegrable_psiDeriv_mittagLefflerOne_psi {α c s : ℝ} 
 /-- **Non-vacuity witness (Table 7)**: the genuinely nonlinear scale
 $\psi(t) = (t + 0.5)^{0.97}$ with $\alpha = \beta = 0.972$ and Table 7 parameters
 $A_0 = 850.085$, $k_1 = 0.030960$, $k_2 = 0.08887702$ satisfies `IsPsiScaleOnIci 0 ψ` and yields
-an explicit solution of `\eqref{PL}`. -/
+an explicit solution of Eq. (9). -/
 theorem witness_table7_nonlinear_psi :
     let ψ : ℝ → ℝ := fun t ↦ (t + 1 / 2) ^ ((97 : ℝ) / 100)
     IsPsiScaleOnIci 0 ψ ∧
@@ -672,7 +675,7 @@ theorem witness_table7_nonlinear_psi :
 
 /-- **Non-vacuity witness (Table 5, higher orders $\alpha, \beta > 1$)**: the optimal Table 5
 parameters $\alpha = 1.012392 > 1$, $\beta = 1.288845 > 1$, and $\psi(t) = a_1 + 0.621767 t$
-satisfy `IsPsiScaleOnIci 0 ψ` and yield an explicit solution of `\eqref{PL}` for every
+satisfy `IsPsiScaleOnIci 0 ψ` and yield an explicit solution of Eq. (9) for every
 $a_1 \in \mathbb{R}$. -/
 theorem witness_table5_higher_order (a₁ : ℝ) :
     let ψ : ℝ → ℝ := fun t ↦ a₁ + (621767 / 1000000 : ℝ) * t
@@ -781,13 +784,138 @@ theorem witness_uniqueness_hypotheses :
     hsol hA_cont hB_cont hA_cd hB_cd hA_int hB_int
   exact ⟨hψ, hsol, hA_cont, hB_cont, hA_cd, hB_cd, hA_int, hB_int, huniq.1, huniq.2⟩
 
+private lemma isPsiExpOrder_mono_exponent' {ψ : ℝ → ℝ} {c₁ c₂ : ℝ} {f : ℝ → ℝ}
+    (hψ : IsPsiScaleOnIci 0 ψ) (hcc : c₁ ≤ c₂) (hf : IsPsiExpOrder ψ c₁ f) :
+    IsPsiExpOrder ψ c₂ f := by
+  obtain ⟨M, hM, T, hT0, hT⟩ := isPsiExpOrder_iff.mp hf
+  obtain ⟨T₁, hT₁⟩ := (hψ.tendsto_atTop.eventually_ge_atTop 0).exists_forall_of_atTop
+  refine isPsiExpOrder_iff.mpr ⟨M, hM, max T (max T₁ 0), le_max_of_le_right (le_max_right _ _),
+    fun t ht ↦ ?_⟩
+  have htT : T < t := lt_of_le_of_lt (le_max_left _ _) ht
+  have htT₁ : T₁ ≤ t :=
+    (le_max_left T₁ 0 |>.trans (le_max_right T (max T₁ 0))).trans ht.le
+  exact (hT t htT).trans (mul_le_mul_of_nonneg_left
+    (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right hcc (hT₁ t htT₁))) hM.le)
+
+/-- **Joint non-vacuity witness for full $AC_\psi^n$, $\psi$-exponential order, and complex Lemma 7
+on the genuinely non-integer fractional Table 7 regime**: on $\psi(t) = (t + 0.5)^{0.97}$ with
+$\alpha = \beta = 0.972 \in (0, 1)$, $A_0 = 850.085$, $k_1 = 0.030960$, $k_2 = 0.08887702$, and
+$B_0 = 0$, the exact Mittag-Leffler solutions `(stomachAlcohol, bloodAlcohol)` are locally
+absolutely continuous on $[0, b]$ ($\forall b > 0$), have uniform $\psi$-exponential order $c > 0$
+together with their $\psi$-derivatives, satisfy the complex-$s$ Lemma 7 formula at a genuinely
+non-real frequency $s = (c + 1) + i$, and satisfy every hypothesis of
+`theorem_new_uniqueness_le_one_of_isAbsContOn`. -/
+theorem witness_uniqueness_ac_hypotheses :
+    let ψ : ℝ → ℝ := fun t ↦ (t + 1 / 2) ^ ((97 : ℝ) / 100)
+    let α : ℝ := 972 / 1000
+    let k₁ : ℝ := 3096 / 100000
+    let k₂ : ℝ := 8887702 / 100000000
+    let A₀ : ℝ := 850085 / 1000
+    let A : ℝ → ℝ := stomachAlcohol α k₁ A₀ ψ
+    let B : ℝ → ℝ := bloodAlcohol α α k₁ k₂ A₀ 0 ψ
+    IsPsiScaleOnIci 0 ψ ∧
+      IsBloodAlcoholSolution α α k₁ k₂ A₀ 0 ψ A B ∧
+      (∀ b > (0 : ℝ), IsAbsContOn A 0 b) ∧
+      (∀ b > (0 : ℝ), IsAbsContOn B 0 b) ∧
+      ∃ c > (0 : ℝ),
+        IsPsiExpOrder ψ c A ∧ IsPsiExpOrder ψ c (psiDeriv ψ A) ∧
+        IsPsiExpOrder ψ c B ∧ IsPsiExpOrder ψ c (psiDeriv ψ B) ∧
+        let s : ℂ := ((c + 1 : ℝ) : ℂ) + Complex.I
+        (PsiLaplaceIntegrableComplex ψ 0 (fun t ↦ (A t : ℂ)) s ∧
+          PsiLaplaceIntegrableComplex ψ 0 (fun t ↦ (B t : ℂ)) s ∧
+          psiLaplaceTransform ψ 0 (fun t ↦ (A t : ℂ)) s =
+            (A₀ : ℂ) * (s ^ ((α : ℂ) - 1) / (s ^ (α : ℂ) + (k₁ : ℂ))) ∧
+          psiLaplaceTransform ψ 0 (fun t ↦ (B t : ℂ)) s =
+            (k₁ : ℂ) * ((A₀ : ℂ) * (s ^ ((α : ℂ) - 1) / (s ^ (α : ℂ) + (k₁ : ℂ)))) /
+              (s ^ (α : ℂ) + (k₂ : ℂ))) ∧
+        EqOn A (stomachAlcohol α k₁ A₀ ψ) (Ici 0) ∧
+        EqOn B (bloodAlcohol α α k₁ k₂ A₀ 0 ψ) (Ici 0) := by
+  let ψ : ℝ → ℝ := fun t ↦ (t + 1 / 2) ^ ((97 : ℝ) / 100)
+  let α : ℝ := 972 / 1000
+  let k₁ : ℝ := 3096 / 100000
+  let k₂ : ℝ := 8887702 / 100000000
+  let A₀ : ℝ := 850085 / 1000
+  let A : ℝ → ℝ := stomachAlcohol α k₁ A₀ ψ
+  let B : ℝ → ℝ := bloodAlcohol α α k₁ k₂ A₀ 0 ψ
+  have hα0 : 0 < α := by norm_num [α]
+  have hα1 : α ≤ 1 := by norm_num [α]
+  have hψ : IsPsiScaleOnIci 0 ψ := isPsiScaleOnIci_shift_rpow (by norm_num) (by norm_num)
+  have hsol : IsBloodAlcoholSolution α α k₁ k₂ A₀ 0 ψ A B :=
+    theorem_new_existence hα0 hα0 k₁ k₂ A₀ 0 hψ
+  have hA_ac : ∀ b > (0 : ℝ), IsAbsContOn A 0 b := fun b hb ↦
+    isAbsContOn_stomachAlcohol hα0 k₁ A₀ hψ hb
+  have hB_ac : ∀ b > (0 : ℝ), IsAbsContOn B 0 b := fun b hb ↦
+    isAbsContOn_bloodAlcohol hα0 hα0 k₁ k₂ A₀ 0 hψ hb
+  obtain ⟨cA, hcA, hA_exp⟩ := exists_isPsiExpOrder_stomachAlcohol_iteratedPsiDeriv hα0 k₁ A₀ hψ
+  obtain ⟨cB, hcB, hB_exp⟩ :=
+    exists_isPsiExpOrder_bloodAlcohol_iteratedPsiDeriv hα0 hα0 k₁ k₂ A₀ 0 hψ
+  let c : ℝ := max cA cB
+  have hc_pos : 0 < c := lt_of_lt_of_le hcA (le_max_left _ _)
+  have hca : Nat.ceil α = 1 :=
+    le_antisymm (Nat.ceil_le.mpr (by exact_mod_cast hα1)) (Nat.ceil_pos.mpr hα0)
+  have hA0_exp : IsPsiExpOrder ψ c A := isPsiExpOrder_mono_exponent' hψ (le_max_left _ _)
+    (by simpa only [iteratedPsiDeriv_zero] using hA_exp 0 (Nat.zero_le _))
+  have hdA_exp : IsPsiExpOrder ψ c (psiDeriv ψ A) := isPsiExpOrder_mono_exponent' hψ
+    (le_max_left _ _) (by simpa only [iteratedPsiDeriv_one] using hA_exp 1 (hca ▸ le_rfl))
+  have hB0_exp : IsPsiExpOrder ψ c B := isPsiExpOrder_mono_exponent' hψ (le_max_right _ _)
+    (by simpa only [iteratedPsiDeriv_zero] using hB_exp 0 (Nat.zero_le _))
+  have hdB_exp : IsPsiExpOrder ψ c (psiDeriv ψ B) := isPsiExpOrder_mono_exponent' hψ
+    (le_max_right _ _) (by simpa only [iteratedPsiDeriv_one] using hB_exp 1 (hca ▸ le_rfl))
+  let s : ℂ := ((c + 1 : ℝ) : ℂ) + Complex.I
+  have hs_re : s.re = c + 1 := by simp [s]
+  have hs_gt : max c 0 < s.re := by rw [hs_re]; exact max_lt (by linarith) (by linarith)
+  have h1_lt_re : 1 < s.re := by rw [hs_re]; linarith
+  have hs_ne : s ≠ 0 := fun h ↦ by rw [h, Complex.zero_re] at h1_lt_re; linarith
+  have hs_norm : 1 < ‖s‖ := lt_of_lt_of_le h1_lt_re (Complex.re_le_norm s)
+  have hnorm_cpow : 1 < ‖s ^ (α : ℂ)‖ := by
+    have hnorm_eq : ‖s ^ (α : ℂ)‖ = ‖s‖ ^ α := by
+      rw [Complex.cpow_def_of_ne_zero hs_ne, Complex.norm_exp, Complex.mul_re, Complex.log_re,
+        Complex.ofReal_re, Complex.ofReal_im, mul_zero, sub_zero,
+        ← Real.rpow_def_of_pos (norm_pos_iff.mpr hs_ne)]
+    rw [hnorm_eq]
+    exact Real.one_lt_rpow hs_norm hα0
+  have hdenA : s ^ (α : ℂ) + (k₁ : ℂ) ≠ 0 := by
+    intro h
+    have heq : s ^ (α : ℂ) = -(k₁ : ℂ) := add_eq_zero_iff_eq_neg.mp h
+    have hn : ‖s ^ (α : ℂ)‖ = |k₁| := by
+      rw [heq, norm_neg, Complex.norm_real, Real.norm_eq_abs]
+    have hk1_lt : |k₁| < 1 := by norm_num [k₁]
+    linarith
+  have hdenB : s ^ (α : ℂ) + (k₂ : ℂ) ≠ 0 := by
+    intro h
+    have heq : s ^ (α : ℂ) = -(k₂ : ℂ) := add_eq_zero_iff_eq_neg.mp h
+    have hn : ‖s ^ (α : ℂ)‖ = |k₂| := by
+      rw [heq, norm_neg, Complex.norm_real, Real.norm_eq_abs]
+    have hk2_lt : |k₂| < 1 := by norm_num [k₂]
+    linarith
+  have hlap := theorem_new_psiLaplaceTransform_of_isPsiAbsContOn hψ hα0 hα0 hsol
+    (fun b hb ↦ by rw [hca, isPsiAbsContOn_one_iff]; exact hA_ac b hb)
+    (fun b hb ↦ by rw [hca, isPsiAbsContOn_one_iff]; exact hB_ac b hb)
+    (fun k hk ↦ by
+      rw [hca] at hk
+      rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hk with rfl | rfl
+      · simpa only [iteratedPsiDeriv_zero] using hA0_exp
+      · simpa only [iteratedPsiDeriv_one] using hdA_exp)
+    (fun k hk ↦ by
+      rw [hca] at hk
+      rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hk with rfl | rfl
+      · simpa only [iteratedPsiDeriv_zero] using hB0_exp
+      · simpa only [iteratedPsiDeriv_one] using hdB_exp)
+    (fun k hk1 hk2 ↦ by omega) (fun k hk1 hk2 ↦ by omega) hs_gt hdenA hdenB
+  have huniq := theorem_new_uniqueness_le_one_of_isAbsContOn hψ hα0 hα1 hα0 hα1
+    hsol hA_ac hB_ac hA0_exp hdA_exp hB0_exp hdB_exp
+  refine ⟨hψ, hsol, hA_ac, hB_ac, c, hc_pos, hA0_exp, hdA_exp, hB0_exp, hdB_exp, ?_,
+    huniq.1, huniq.2⟩
+  refine ⟨hlap.1, hlap.2.1, hlap.2.2.1, ?_⟩
+  rw [hlap.2.2.2, Complex.ofReal_zero, zero_mul, zero_add]
+
 end NonVacuityWitnesses
 
 /-! ### Formal Counterexamples to Compiled Source Discrepancies -/
 
 section ErrataCounterexamples
 
-/-- **Erratum 1 counterexample (`\eqref{eq:B:alternat}`, L449–450)**: the printed formula
+/-- **Erratum 1 counterexample (Eq. (12), L449–450)**: the printed formula
 $$B_{\mathrm{lit}}(t) = B_0 E_\alpha(-k_2 (\psi(t) - \psi(0))^\alpha) +
   \bigl((\psi(\cdot) - \psi(0))^{\alpha - 1}
     E_{\alpha, \alpha}(-k_2 (\psi(\cdot) - \psi(0))^\alpha) *_\psi A\bigr)(t)$$
@@ -855,9 +983,9 @@ theorem erratum_eq_B_alternat_counterexample :
       linarith
     linarith
 
-/-- **Erratum 2 counterexample (`\eqref{PL-int}`, L500)**: the extra factor $B(t)$ printed on
+/-- **Erratum 2 counterexample (Eq. (14), L500)**: the extra factor $B(t)$ printed on
 the left-hand side of $\frac{dB(t)}{dt} B(t) = k_1 A(t) - k_2 B(t)$ is violated under all
-standing assumptions ($k_1, k_2 \neq 0$) by the classical solution `\eqref{Eq1:b}`–`\eqref{Eq02:b}`
+standing assumptions ($k_1, k_2 \neq 0$) by the classical solution Eqs. (15)–(16)
 at $k_1 = 1$, $k_2 = 2$, $A_0 = 1$, $t = 1 > 0$. -/
 theorem erratum_PL_int_lhs_counterexample :
     deriv (bloodAlcohol 1 1 1 2 1 0 id) 1 * bloodAlcohol 1 1 1 2 1 0 id 1 ≠
@@ -1030,7 +1158,7 @@ theorem erratum_affine_deriv_scaling_counterexample :
 /-- **Erratum 5 counterexample (higher-order non-uniqueness for $\alpha > 1$ without additional
 initial conditions)**: for $\alpha = 2$, $\beta = 1$, $k_1 = 1$, $k_2 = 1$, $A_0 = B_0 = 0$,
 and $\psi = \mathrm{id}$, the pair $A(t) = \sin t$ and
-$B(t) = \frac{1}{2}(\sin t - \cos t + e^{-t})$ solves `\eqref{PL}` with $A(0) = B(0) = 0$, yet
+$B(t) = \frac{1}{2}(\sin t - \cos t + e^{-t})$ solves Eq. (9) with $A(0) = B(0) = 0$, yet
 $A(\pi / 2) = 1 \neq 0 = \text{stomachAlcohol}\,2\,1\,0\,\mathrm{id}\,(\pi / 2)$. -/
 theorem erratum_nonuniqueness_higher_order :
     let A : ℝ → ℝ := Real.sin

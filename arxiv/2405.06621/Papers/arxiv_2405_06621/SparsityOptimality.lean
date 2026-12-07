@@ -53,7 +53,7 @@ P. Vijay Kumar, *On Streaming Codes for Simultaneously Correcting Burst and Rand
   the exact same minimum nonzero count $(b + 1) + 3(n - (b + 1)) - (l_{(n, b)} - 2)$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2405_06621
 
@@ -469,7 +469,7 @@ private lemma two_le_colWeight_of_left_systematic {F : Type*} [Field F] [Decidab
     · exact h0
     · exact hb_ne
   calc 2 = ({0, rBot} : Finset (Fin (b + 1))).card := (Finset.card_pair h0_ne_rBot).symm
-    _ ≤ colWeight H j := Finset.card_le_card hsub
+    _ ≤ colWeight H j := by rw [colWeight_def]; exact Finset.card_le_card hsub
 
 private lemma eq_zero_of_colWeight_eq_two {F : Type*} [Field F] [DecidableEq F]
     {b n : ℕ} (hb : 1 ≤ b) (hbn : b + 1 < n) {H : Matrix (Fin (b + 1)) (Fin n) F}
@@ -514,8 +514,10 @@ private lemma three_le_colWeight_of_lt_two_mul {F : Type*} [Field F] [DecidableE
   let cb : Fin n := Fin.castLE hbn.le rBot
   let E : Set (Fin n) := {c0, cb, j}
   have hpat : IsTwoBurstPattern n b 1 E := by
+    rw [isTwoBurstPattern_def]
     refine ⟨b, 0, fun x hx ↦ ?_⟩
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff, E] at hx
+    simp only [Set.mem_union, mem_burstSet_iff]
     rcases hx with rfl | rfl | rfl
     · exact Or.inr ⟨le_rfl, Nat.lt_succ_self _⟩
     · exact Or.inl ⟨le_rfl, by dsimp only [cb, rBot]; simp only [Fin.val_castLE]; omega⟩
@@ -565,8 +567,10 @@ private lemma not_both_colWeight_two_of_sub_lt {F : Type*} [Field F] [DecidableE
   let c0 : Fin n := Fin.castLE hbn.le 0
   let E : Set (Fin n) := {c0, j₁, j₂}
   have hpat : IsTwoBurstPattern n b 1 E := by
+    rw [isTwoBurstPattern_def]
     refine ⟨j₁.1, 0, fun x hx ↦ ?_⟩
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff, E] at hx
+    simp only [Set.mem_union, mem_burstSet_iff]
     rcases hx with rfl | rfl | rfl
     · exact Or.inr ⟨le_rfl, Nat.lt_succ_self _⟩
     · exact Or.inl ⟨le_rfl, by omega⟩
@@ -656,6 +660,7 @@ theorem min_matrixNnz_le_of_inSystematicTwoBurstPCMFamily {F : Type*} [Field F] 
     {b n : ℕ} (hb : 1 ≤ b) (hbn : b + 1 < n) {H'' : Matrix (Fin (b + 1)) (Fin n) F}
     (hH : InSystematicTwoBurstPCMFamily b n H'') :
     (b + 1) + 3 * (n - (b + 1)) - (ceilDiv n b - 2) ≤ matrixNnz H'' := by
+  rw [inSystematicTwoBurstPCMFamily_def] at hH
   set Hrev := revMatrix H''
   have hrev_rec : IsTwoBurstRecoverable b 1 Hrev.checkedBy :=
     isTwoBurstRecoverable_revMatrix hH.2.1
@@ -808,6 +813,7 @@ theorem ceilDiv_sub_one_le_card_of_matrixNnz_eq {F : Type*} [Field F] [Fintype F
       have hdiv3 : (3 * b) / b = 3 := Nat.mul_div_left 3 (by omega)
       rw [hdiv3] at hlt
       exact hlt
+    rw [inSystematicTwoBurstPCMFamily_def] at hH
     set Hrev := revMatrix H''
     have hrev_rec : IsTwoBurstRecoverable b 1 Hrev.checkedBy :=
       isTwoBurstRecoverable_revMatrix hH.2.1
@@ -866,8 +872,10 @@ theorem ceilDiv_sub_one_le_card_of_matrixNnz_eq {F : Type*} [Field F] [Fintype F
       obtain ⟨h0₁, _⟩ := left_systematic_top_bot_ne_zero hb hbn hrev_rec hrev_I hj₁'.1
       obtain ⟨h0₂, _⟩ := left_systematic_top_bot_ne_zero hb hbn hrev_rec hrev_I hj₂'.1
       have hpat : IsTwoBurstPattern n b 1 {j₁, j₂} := by
+        rw [isTwoBurstPattern_def]
         refine ⟨j₁.1, j₂.1, fun x hx ↦ ?_⟩
         simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
+        simp only [Set.mem_union, mem_burstSet_iff]
         rcases hx with rfl | rfl
         · exact Or.inl ⟨le_rfl, by omega⟩
         · exact Or.inr ⟨le_rfl, Nat.lt_succ_self _⟩

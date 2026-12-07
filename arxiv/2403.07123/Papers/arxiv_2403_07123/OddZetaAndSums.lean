@@ -25,32 +25,34 @@ import Mathlib.Analysis.Normed.Ring.InfiniteSum
 /-!
 # Odd Harmonic Zeta Function, Parametric Euler Sums, and Series Evaluations
 
-Formalizes Section 5 (`\label{sec6}`) and the positive-integer identities `(20a)`–`(20c)` from
-Section 1 of `C_H_Zeta.tex` (`arXiv:2403.07123`):
+Formalizes Section 5 and the positive-integer identities Eqs. (10)–(12) from
+Section 1 of `C_H_Zeta.tex` (`arXiv:2403.07123v1`):
 
-- The shift relation `(18)` for `zetaH3`, Theorem `mteo3` expressing $S_{1,s}^{++}(0, 1/2)$ and
-  $\zeta_O(s)$ in terms of $\zeta_H(s)$, $\eta_H(s)$, and $\zeta_H(s, 1/2)$, and the Dirichlet
-  series representation `hasSum_zetaOdd` on $\mathrm{Re}(s) > 1$.
-- Positive-integer identities `(20a)`–`(20c)` relating $\eta_H(m)$, $\zeta_H(m, 1/2)$, and
+- The shift relation Eq. (38) for `zetaH3`, Theorem 1.3 (Eqs. (8)–(9)) expressing
+  $S_{1,s}^{++}(0, 1/2)$ and $\zeta_O(s)$ in terms of $\zeta_H(s)$, $\eta_H(s)$, and
+  $\zeta_H(s, 1/2)$, and the Dirichlet series representation `hasSum_zetaOdd` on
+  $\mathrm{Re}(s) > 1$.
+- Positive-integer identities Eqs. (10)–(12) relating $\eta_H(m)$, $\zeta_H(m, 1/2)$, and
   $\eta_{H^-}(m)$ to $\zeta_H(m)$, $\zeta_O(m)$, and $S_{1,m}^{++}(0, 1/2)$ for $m \ge 2$.
 - Removable singularity resolution at $s = 0$ (`tendsto_zetaOdd_zero`,
   `tendsto_paramEulerSumPP_zero`), full meromorphic analyticity `analyticOnNhd_zetaOdd`, and
-  radius-$2$ Laurent expansions (`ozetaL`, `dnL`) on $0 < \|s - 1\| < 2$ with closed-form
-  coefficients `gammaO_eq` and `dCoeff_eq`.
-- Simple-pole residues at $s = 1 - 2m$ ($m \ge 1$), vanishing of $\zeta_O(-2m)$, weight-$3$
-  evaluations $\zeta_O(2)$ and $S_{1,2}^{++}(0, 1/2)$, and the four factorial series sums.
+  radius-$2$ Laurent expansions (Corollaries 5.1–5.2) on $0 < \|s - 1\| < 2$ with closed-form
+  coefficients `gammaO_eq` (Eq. (39)) and `dCoeff_eq` (Eq. (40)).
+- Simple-pole residues at $s = 1 - 2m$ ($m \ge 1$), vanishing of $\zeta_O(-2m)$ (Corollary 5.4),
+  weight-$3$ evaluations $\zeta_O(2)$ and $S_{1,2}^{++}(0, 1/2)$, and the four factorial series
+  sums.
 
 ## Source correspondence (`C_H_Zeta.tex`)
 
-- Eq. `(18)` (L1635–1638) & Theorem `mteo3` (`(19)`, `(ozeta)`): `zetaH3_shift_half_eq`,
+- Eq. (38) (L1635–1638) & Theorem 1.3 (Eqs. (8)–(9)): `zetaH3_shift_half_eq`,
   `theorem_mteo3_paramEulerSumPP`, `theorem_mteo3_zetaOdd`, `hasSum_zetaOdd`.
-- Eqs. `(20a)`–`(20c)` (L412–421): `etaH_nat_eq`, `zetaH_half_nat_eq`, `etaHMinus_nat_eq`.
-- Corollaries `ozetaL` & `dnL` (L1695–1732): `analyticOnNhd_zetaOdd`,
+- Eqs. (10)–(12) (L412–421): `etaH_nat_eq`, `zetaH_half_nat_eq`, `etaHMinus_nat_eq`.
+- Corollaries 5.1 & 5.2 / Eqs. (39)–(40) (L1695–1732): `analyticOnNhd_zetaOdd`,
   `hasSum_zetaOdd_laurent_at_one`, `gammaO_eq`, `hasSum_paramEulerSumPP_laurent_at_one`,
   `dCoeff_eq`.
-- Poles, `cor0`, and `-2m` values (L1744–1796): `tendsto_paramEulerSumPP_residue_one_sub_two_mul`,
-  `tendsto_zetaOdd_residue_one_sub_two_mul`, `tendsto_paramEulerSumPP_zero`,
-  `tendsto_zetaOdd_zero`, `zetaOdd_neg_two_mul`.
+- Poles, Corollary 5.3, and Corollary 5.4 (L1744–1796):
+  `tendsto_paramEulerSumPP_residue_one_sub_two_mul`, `tendsto_zetaOdd_residue_one_sub_two_mul`,
+  `tendsto_paramEulerSumPP_zero`, `tendsto_zetaOdd_zero`, `zetaOdd_neg_two_mul`.
 - Weight-$3$ values and factorial series (L1813–1830): `zetaOdd_two`,
   `paramEulerSumPP_two_zero_half`, `hasSum_dCoeff_div_factorial`, `hasSum_gammaO_div_factorial`,
   `hasSum_neg_one_pow_gammaO_div_factorial`, `hasSum_neg_one_pow_dCoeff_div_factorial`.
@@ -58,8 +60,9 @@ Section 1 of `C_H_Zeta.tex` (`arXiv:2403.07123`):
 ## Formalization notes
 
 In `C_H_Zeta.tex` L1816, $\sum_{n=0}^\infty d_n / n! = \gamma$ reflects the printed value
-$S_{1,0}^{++}(0, 1/2) = 1$ in `cor0`; the true limit is $1 / 2$ (`tendsto_paramEulerSumPP_zero`),
-yielding $\sum_{n=0}^\infty d_n / n! = \gamma - 1 / 2$ (`hasSum_dCoeff_div_factorial`).
+$S_{1,0}^{++}(0, 1/2) = 1$ in Corollary 5.3; the true limit is $1 / 2$
+(`tendsto_paramEulerSumPP_zero`), yielding $\sum_{n=0}^\infty d_n / n! = \gamma - 1 / 2$
+(`hasSum_dCoeff_div_factorial`).
 -/
 
 public section
@@ -110,7 +113,7 @@ private lemma not_mem_poles_of_norm_sub_one_lt_half {z : ℂ} (hz1 : z ≠ 1)
     not_exists] at hodd ⊢
   exact ⟨⟨hodd.1, hz0⟩, hodd.2⟩
 
-/-! ### 1. Finite Harmonic Parity Identities, Eq. `(18)`, and Theorem `mteo3` -/
+/-! ### 1. Finite Harmonic Parity Identities, Eq. (38), and Theorem 1.3 -/
 
 private lemma two_mul_shiftedHarmonic_zero (a : ℂ) :
     2 * shiftedHarmonic 0 a = shiftedHarmonic 0 (a / 2) := by
@@ -237,7 +240,7 @@ private lemma zetaH3_shift_half_eq_of_re_gt_one {a : ℝ} (ha : 0 < a) {s : ℂ}
     one_mul] at hmul
   linear_combination -hmul
 
-/-- Shift-half relation (`C_H_Zeta.tex`, Eq. `(18)`): for `a > 0` and
+/-- Shift-half relation (`C_H_Zeta.tex`, Eq. (38)): for `a > 0` and
 $s \notin \{1, 0\} \cup \{1 - 2j : j \ge 1\}$,
 $$\zeta_H\left(s, \frac{a + 1}{2}, \frac{a + 1}{2} + \frac{1}{2}\right)
   = 2^s \bigl(\eta_H(s, a) + \zeta_H(s, a)\bigr) - \zeta_H\left(s, \frac{a}{2}\right).$$ -/
@@ -286,7 +289,7 @@ theorem zetaH3_shift_half_eq {a : ℝ} (ha : 0 < a) {s : ℂ}
   exact hLHS.eqOn_of_preconnected_of_eventuallyEq hRHS hpre h2_mem hev
     ⟨by dsimp [α]; linarith [min_le_right (0 : ℝ) (s.re - 1)], hs⟩
 
-/-- Evaluation of the parametric Euler sum (`C_H_Zeta.tex`, Theorem `mteo3`, Eq. `(19)`): for
+/-- Evaluation of the parametric Euler sum (`C_H_Zeta.tex`, Theorem 1.3, Eq. (8)): for
 $s \notin \{1, 0\} \cup \{1 - 2j : j \ge 1\}$,
 $$S_{1,s}^{++}\left(0, \frac{1}{2}\right)
   = 2^s \bigl(\eta_H(s) + \zeta_H(s)\bigr) - \zeta_H\left(s, \frac{1}{2}\right).$$ -/
@@ -298,7 +301,7 @@ theorem theorem_mteo3_paramEulerSumPP {s : ℂ}
     show (0 + 1 + 1 / 2 : ℝ) = 1 / 2 + 1 by norm_num, ← paramEulerSumPP_def] at h
   simpa using h
 
-/-- Formula for the odd harmonic zeta function (`C_H_Zeta.tex`, Theorem `mteo3`, Eq. `(ozeta)`):
+/-- Formula for the odd harmonic zeta function (`C_H_Zeta.tex`, Theorem 1.3, Eq. (9)):
 for $s \notin \{1, 0\} \cup \{1 - 2j : j \ge 1\}$,
 $$\zeta_O(s) = \frac{1}{2}(2^s - 1)\zeta_H(s) - 2^{s-1}\eta_H(s).$$ -/
 theorem theorem_mteo3_zetaOdd {s : ℂ}
@@ -307,7 +310,7 @@ theorem theorem_mteo3_zetaOdd {s : ℂ}
   zetaOdd_of_ne_zero fun h0 ↦ hs (Or.inl (Or.inr h0))
 
 /-- Dirichlet series representation of `zetaOdd s` (`C_H_Zeta.tex`, L1652–1688) for
-$\mathrm{Re}(s) > 1$, derived via Eq. `(18)` at $a = 2$ and $S_{1,s}^{++}(1/2, 1)$:
+$\mathrm{Re}(s) > 1$, derived via Eq. (38) at $a = 2$ and $S_{1,s}^{++}(1/2, 1)$:
 $$\zeta_O(s) = \sum_{n=1}^\infty \frac{O_n}{n^s}.$$ -/
 theorem hasSum_zetaOdd {s : ℂ} (hs : 1 < s.re) :
     HasSum (fun n : ℕ ↦ (Harmonic.oddHarmonic (n + 1) 1 : ℂ) / ((n + 1 : ℕ) : ℂ) ^ s)
@@ -357,7 +360,7 @@ theorem hasSum_zetaOdd {s : ℂ} (hs : 1 < s.re) :
     linear_combination -(1 / 2 : ℂ) * riemannZeta s * hpow2
   rwa [hval] at hsum_full
 
-/-! ### 2. Positive-Integer Relations `(20a)`–`(20c)` (`C_H_Zeta.tex` §1, L412–421) -/
+/-! ### 2. Positive-Integer Relations Eqs. (10)–(12) (`C_H_Zeta.tex` §1, L412–421) -/
 
 private lemma shiftedHarmonic_two_mul_add_skew (k : ℕ) :
     shiftedHarmonic (2 * k) 1 + shiftedSkewHarmonic (2 * k) 1 = shiftedHarmonic k (1 / 2) := by
@@ -459,7 +462,7 @@ private lemma natCast_not_mem_poles {m : ℕ} (hm : 2 ≤ m) :
     (fun h ↦ absurd (congrArg Complex.re h) (by
       simp only [Complex.natCast_re, Complex.one_re]; exact_mod_cast (by omega : m ≠ 1)))
 
-/-- Positive-integer identity (`C_H_Zeta.tex`, Eq. `(20a)`): for every $m \ge 2$,
+/-- Positive-integer identity (`C_H_Zeta.tex`, Eq. (10)): for every $m \ge 2$,
 $$2^{m-1}\eta_H(m) = \frac{1}{2}(2^m - 1)\zeta_H(m) - \zeta_O(m).$$ -/
 theorem etaH_nat_eq {m : ℕ} (hm : 2 ≤ m) :
     (2 : ℂ) ^ (m - 1) * etaH (m : ℂ) 1 =
@@ -472,7 +475,7 @@ theorem etaH_nat_eq {m : ℕ} (hm : 2 ≤ m) :
   rw [hpow1, hpow2] at h
   linear_combination h
 
-/-- Positive-integer identity (`C_H_Zeta.tex`, Eq. `(20b)`): for every $m \ge 2$,
+/-- Positive-integer identity (`C_H_Zeta.tex`, Eq. (11)): for every $m \ge 2$,
 $$\zeta_H\left(m, \frac{1}{2}\right) = (2^{m+1} - 1)\zeta_H(m) - 2\zeta_O(m) -
   S_{1,m}^{++}\left(0, \frac{1}{2}\right).$$ -/
 theorem zetaH_half_nat_eq {m : ℕ} (hm : 2 ≤ m) :
@@ -488,7 +491,7 @@ theorem zetaH_half_nat_eq {m : ℕ} (hm : 2 ≤ m) :
   rw [pow_succ', hpow2m]
   linear_combination h19 + 2 * h20a
 
-/-- Positive-integer identity (`C_H_Zeta.tex`, Eq. `(20c)`): for every $m \ge 2$,
+/-- Positive-integer identity (`C_H_Zeta.tex`, Eq. (12)): for every $m \ge 2$,
 $$2^m \eta_{H^-}(m) = 2^m \zeta_H(m) - 2\zeta_O(m) -
   S_{1,m}^{++}\left(0, \frac{1}{2}\right).$$ -/
 theorem etaHMinus_nat_eq {m : ℕ} (hm : 2 ≤ m) :
@@ -503,9 +506,9 @@ theorem etaHMinus_nat_eq {m : ℕ} (hm : 2 ≤ m) :
   rw [pow_succ'] at h20b
   linear_combination -h3 + h20b
 
-/-! ### 3. Analyticity at `s = 0` and Radius-`2` Laurent Expansions (`ozetaL`, `dnL`) -/
+/-! ### 3. Analyticity at `s = 0` and Radius-`2` Laurent Expansions (Corollaries 5.1–5.2) -/
 
-/-- Punctured limit $\lim_{s \to 0,\, s \neq 0} \zeta_O(s) = 0$ (`C_H_Zeta.tex`, Corollary `cor0`
+/-- Punctured limit $\lim_{s \to 0,\, s \neq 0} \zeta_O(s) = 0$ (`C_H_Zeta.tex`, Corollary 5.3
 and L1777–1782). -/
 theorem tendsto_zetaOdd_zero : Tendsto zetaOdd (𝓝[≠] (0 : ℂ)) (𝓝 (0 : ℂ)) := by
   have hd : HasDerivAt (fun z : ℂ ↦ (2 : ℂ) ^ z) (Real.log 2 : ℂ) 0 := by
@@ -587,7 +590,7 @@ theorem analyticOnNhd_zetaOdd :
     · exact hs (Or.inr ⟨j, hj⟩)
 
 /-- Punctured limit $\lim_{s \to 0,\, s \neq 0} S_{1,s}^{++}(0, 1/2) = \frac{1}{2}$
-(`C_H_Zeta.tex`, repaired `cor0`). -/
+(`C_H_Zeta.tex`, repaired Corollary 5.3). -/
 theorem tendsto_paramEulerSumPP_zero :
     Tendsto (fun s : ℂ ↦ paramEulerSumPP s 0 (1 / 2)) (𝓝[≠] (0 : ℂ)) (𝓝 (1 / 2 : ℂ)) := by
   have h0_mem : (0 : ℂ) ∈ ({(1 : ℂ)} ∪ Set.range (fun j : ℕ ↦ 1 - 2 * ((j + 1 : ℕ) : ℂ)))ᶜ :=
@@ -752,7 +755,7 @@ private lemma exists_analyticAt_zetaOdd_one :
   rw [hze, hz]
 
 /-- Local Laurent expansion of $\zeta_O(s)$ around $s = 1$ on $0 < \|s - 1\| < 2$
-(`C_H_Zeta.tex`, Corollary `ozetaL`):
+(`C_H_Zeta.tex`, Corollary 5.1):
 $$\zeta_O(s) - \frac{1}{2(s - 1)^2} - \frac{\log 2 + \gamma / 2}{s - 1}
   = \sum_{n=0}^\infty (-1)^n \frac{\gamma_O(n)}{n!} (s - 1)^n.$$ -/
 theorem hasSum_zetaOdd_laurent_at_one {s : ℂ} (hs0 : 0 < ‖s - 1‖) (hs2 : ‖s - 1‖ < 2) :
@@ -763,7 +766,7 @@ theorem hasSum_zetaOdd_laurent_at_one {s : ℂ} (hs0 : 0 < ‖s - 1‖) (hs2 : �
     hasSum_laurent_ball_two analyticOnNhd_zetaOdd exists_analyticAt_zetaOdd_one hs0 hs2
 
 /-- Closed-form expression for the odd harmonic Stieltjes constants $\gamma_O(n)$
-(`C_H_Zeta.tex`, Eq. `gammao`, L1704–1711). -/
+(`C_H_Zeta.tex`, Eq. (39), L1704–1711). -/
 theorem gammaO_eq (n : ℕ) :
     gammaO n =
       (-1 : ℂ) ^ n * ((Real.log 2 : ℂ) / ((n : ℂ) + 2) +
@@ -829,7 +832,7 @@ private lemma exists_analyticAt_paramEulerSumPP_one :
   rw [hzp, hz]
 
 /-- Local Laurent expansion of $S_{1,s}^{++}(0, 1/2)$ around $s = 1$ on $0 < \|s - 1\| < 2$
-(`C_H_Zeta.tex`, Corollary `dnL`):
+(`C_H_Zeta.tex`, Corollary 5.2):
 $$S_{1,s}^{++}\left(0, \frac{1}{2}\right) - \frac{1}{(s - 1)^2} - \frac{\gamma}{s - 1}
   = \sum_{n=0}^\infty (-1)^n \frac{d_n}{n!} (s - 1)^n.$$ -/
 theorem hasSum_paramEulerSumPP_laurent_at_one {s : ℂ} (hs0 : 0 < ‖s - 1‖) (hs2 : ‖s - 1‖ < 2) :
@@ -843,7 +846,7 @@ theorem hasSum_paramEulerSumPP_laurent_at_one {s : ℂ} (hs0 : 0 < ‖s - 1‖) 
     hasSum_laurent_ball_two han exists_analyticAt_paramEulerSumPP_one hs0 hs2
 
 /-- Closed-form expression for the Laurent coefficients $d_n$ of $S_{1,s}^{++}(0, 1/2)$
-(`C_H_Zeta.tex`, Eq. `dn`, L1723–1730). -/
+(`C_H_Zeta.tex`, Eq. (40), L1723–1730). -/
 theorem dCoeff_eq (n : ℕ) :
     dCoeff n =
       -gammaH n (1 / 2) +

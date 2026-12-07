@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sayar Karmakar, Moumanti Podder, Souvik
    Roy, Soumyarup Sadhukhan, "Percolation games on rooted, edge-weighted random trees",
-   arXiv:2406.00831, https://arxiv.org/abs/2406.00831v1. Original paper copyright (c) 2024 the
+   arXiv:2406.00831, https://arxiv.org/abs/2406.00831v2. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -15,11 +15,11 @@ public import Papers.arxiv_2406_00831.GameHorizon
 /-!
 # Finite-Horizon Exhaustion and Minimax Game Duration Bounds
 
-This module proves the finite-horizon exhaustion theorem (`Lemma~\ref{lem:compact}` and
-`\eqref{eq:compact}` of `arXiv:2406.00831v1`): `winPrime_eq_empty`, `lossPrime_eq_empty`,
+This module proves the finite-horizon exhaustion theorem (Lemma 2 and
+Eq. (6.2) of `arXiv:2406.00831v2`): `winPrime_eq_empty`, `lossPrime_eq_empty`,
 `winSet_eq_iUnion_winFinSet`, `lossSet_eq_iUnion_lossFinSet`, and `drawSet_eq_iInter_drawFinSet`.
-It deduces infinite-horizon capital monotonicity (`Lemma~\ref{lem:containment}`) and links
-`gameDuration` to finite-horizon sets (`\eqref{exp_time_1}`).
+It deduces infinite-horizon capital monotonicity (Lemma 1) and links
+`gameDuration` to finite-horizon sets (Eq. (6.51)).
 
 ## Main declarations
 
@@ -42,12 +42,12 @@ It deduces infinite-horizon capital monotonicity (`Lemma~\ref{lem:containment}`)
 
 ## Source correspondence
 
-- `arXiv:2406.00831v1` §6.1: `winSet_mono_left`,
+- `arXiv:2406.00831v2` §6.1: `winSet_mono_left`,
   `winSet_antitone_right`, `lossSet_antitone_left`, `lossSet_mono_right`.
-- `arXiv:2406.00831v1` §6.1 (`\label{lem:compact}`, `\eqref{eq:compact}`):
+- `arXiv:2406.00831v2` §6.1 (Lemma 2, Eq. (6.2)):
   `winPrime_eq_empty`, `lossPrime_eq_empty`, `winSet_eq_iUnion_winFinSet`,
   `lossSet_eq_iUnion_lossFinSet`, `drawSet_eq_iInter_drawFinSet`.
-- `arXiv:2406.00831v1` §6.5 (`\eqref{exp_time_1}`): `gameDuration_lt_natCast_subset_finSets`,
+- `arXiv:2406.00831v2` §6.5 (Eq. (6.51)): `gameDuration_lt_natCast_subset_finSets`,
   `finSets_subset_gameDuration_le_natCast`, `gameDuration_eq_top_iff_mem_drawSet`,
   `mem_drawFinSet_pred_of_le_gameDuration`.
 
@@ -56,7 +56,7 @@ It deduces infinite-horizon capital monotonicity (`Lemma~\ref{lem:containment}`)
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2406_00831
 
@@ -134,7 +134,7 @@ private lemma p1_override_child {t : GameTree} {κ i j m : ℕ} (hi0 : 1 ≤ i) 
     have hne : w ≠ u := fun heq ↦ by have := hw.length_le; subst heq; simp at this
     simp [σ, hne]
   have ho := congrArg (fun x ↦ x.2.2) hcon
-  change outcomeAt _ _ _ _ _ _ _ _ = outcomeAt _ _ _ _ _ _ _ _ at ho; rw [← ho]; exact hsh
+  simp_rw [← outcomeAt_def] at ho; rw [← ho]; exact hsh
 
 private lemma leafLoss_boundary_iff {t : GameTree} {κ n i j : ℕ}
     (hb : (κ ≤ i ∨ j = 0) ∨ (i = 0 ∨ κ ≤ j)) (u : List ℕ) :
@@ -228,8 +228,7 @@ private lemma leafLoss_iff_strategy (t : GameTree) (κ n : ℕ) : ∀ i j u,
                   rintro a ha rfl; rfl
                 exact congrArg (fun f ↦ f (u ++ [k] ++ s)) (hfn _ hk' hget)
               have ho := congrArg (fun x ↦ x.2.2) hcon
-              change outcomeAt _ _ _ _ _ _ _ _ = outcomeAt _ _ _ _ _ _ _ _ at ho
-              rw [hsh, ho]; exact hσ_fn k hk σ
+              simp_rw [← outcomeAt_def] at ho; rw [hsh, ho]; exact hσ_fn k hk σ
             · exact outcomeAt_isP2Wins_mono (Nat.zero_le (m + 1))
                 (by simp [stateOutcome_def, h1, h2, show t.1 u = 0 by omega])
           · refine (ih j _ (u ++ [k])).1.mpr
@@ -241,14 +240,14 @@ theorem winFinSet_subset_winSet (t : GameTree) (κ n i j : ℕ) :
     winFinSet t κ n i j ⊆ winSet t κ i j := fun u hu ↦
   let ⟨hal, σ, hσ⟩ := ((leafLoss_iff_strategy t κ n i j u).1).mp
     ((finSet_subset_leafLoss t κ n i j).1 hu)
-  ⟨hal, σ, fun τ ↦ ⟨n, hσ τ⟩⟩
+  mem_winSet_iff.mpr ⟨hal, σ, fun τ ↦ ⟨n, hσ τ⟩⟩
 
 /-- Every finite-horizon losing vertex belongs to `lossSet`. -/
 theorem lossFinSet_subset_lossSet (t : GameTree) (κ n i j : ℕ) :
     lossFinSet t κ n i j ⊆ lossSet t κ i j := fun u hu ↦
   let ⟨hal, τ, hτ⟩ := ((leafLoss_iff_strategy t κ n i j u).2).mp
     ((finSet_subset_leafLoss t κ n i j).2 hu)
-  ⟨hal, τ, fun σ ↦ ⟨n, hτ σ⟩⟩
+  mem_lossSet_iff.mpr ⟨hal, τ, fun σ ↦ ⟨n, hτ σ⟩⟩
 
 /-- Exhaustion complement $W'_{i,j}(t) = W_{i,j}(t) \setminus \bigcup_{n \ge 1} W^{(n)}_{i,j}(t)$.
 -/
@@ -262,11 +261,11 @@ def lossPrime (t : GameTree) (κ i j : ℕ) : Set (List ℕ) :=
 
 /-- Definitional unfolding of `winPrime`. -/
 theorem winPrime_def (t : GameTree) (κ i j : ℕ) :
-    winPrime t κ i j = winSet t κ i j \ ⋃ n : ℕ, winFinSet t κ (n + 1) i j := rfl
+    winPrime t κ i j = winSet t κ i j \ ⋃ n : ℕ, winFinSet t κ (n + 1) i j := by rfl
 
 /-- Definitional unfolding of `lossPrime`. -/
 theorem lossPrime_def (t : GameTree) (κ i j : ℕ) :
-    lossPrime t κ i j = lossSet t κ i j \ ⋃ n : ℕ, lossFinSet t κ (n + 1) i j := rfl
+    lossPrime t κ i j = lossSet t κ i j \ ⋃ n : ℕ, lossFinSet t κ (n + 1) i j := by rfl
 
 private lemma iUnion_winFinSet_succ_eq (t : GameTree) (κ i j : ℕ) :
     (⋃ n : ℕ, winFinSet t κ (n + 1) i j) = ⋃ n : ℕ, winFinSet t κ n i j :=
@@ -347,7 +346,7 @@ private lemma compact_step {t : GameTree} {κ : ℕ} {σ : Strategy} (st : Compa
       by_contra h0; have h : c = 0 := by omega
       have hw : v ∈ winFinSet t κ 0 st.c₂ c := by
         rw [winFinSet_of_win_boundary t κ 0 (Or.inr h)]; exact hval
-      rcases (winFinSet_subset_winSet t κ 0 st.c₂ c hw).2 with ⟨σ', hσ'⟩
+      rcases (mem_winSet_iff.mp (winFinSet_subset_winSet t κ 0 st.c₂ c hw)).2 with ⟨σ', hσ'⟩
       rcases hσ' σ with ⟨s₁, hs₁⟩; rcases hv_win σ' with ⟨s₂, hs₂⟩
       exact not_isP1Wins_and_isP2Wins hs₁ hs₂
     have hv_deg : 0 < t.1 v := by
@@ -369,7 +368,8 @@ private lemma compact_step {t : GameTree} {κ : ℕ} {σ : Strategy} (st : Compa
       by_contra hge; have h : κ ≤ c := by omega
       have hloss : w ∈ lossFinSet t κ 0 st.c₂ c := by
         rw [lossFinSet_of_loss_boundary t κ 0 (by omega) (Or.inr h)]; exact hwal
-      rcases (lossFinSet_subset_lossSet t κ 0 st.c₂ c hloss).2 with ⟨τ', hτ'⟩
+      rcases (mem_lossSet_iff.mp (lossFinSet_subset_lossSet t κ 0 st.c₂ c hloss)).2 with
+        ⟨τ', hτ'⟩
       rcases hw_win τ' with ⟨s₁, hs₁⟩; rcases hτ' σ with ⟨s₂, hs₂⟩
       exact not_isP1Wins_and_isP2Wins hs₁ hs₂
     have hc0 : 1 ≤ c := by
@@ -385,18 +385,20 @@ private lemma compact_step {t : GameTree} {κ : ℕ} {σ : Strategy} (st : Compa
       by rw [ite_eq_left (by omega)]; exact ⟨hw_win, hw_nw⟩⟩,
       rfl, fun h ↦ absurd h hr, hk, rfl, rfl, rfl⟩
 
-/-- Finite-horizon exhaustion for winning vertices (`Lemma~\ref{lem:compact}`):
+/-- Finite-horizon exhaustion for winning vertices (Lemma 2):
 $W'_{i,j}(t) = \emptyset$. -/
 theorem winPrime_eq_empty (t : GameTree) (κ i j : ℕ) : winPrime t κ i j = ∅ := by
   classical
   rw [winPrime_eq_diff_iUnion_nat, Set.eq_empty_iff_forall_notMem]
-  intro u₀ ⟨⟨hu₀_al, σ, hσ⟩, hu₀_not⟩; rw [mem_iUnion, not_exists] at hu₀_not
+  intro u₀ hu₀
+  rw [Set.mem_sdiff, mem_winSet_iff, mem_iUnion, not_exists] at hu₀
+  rcases hu₀ with ⟨⟨hu₀_al, σ, hσ⟩, hu₀_not⟩
   have h1 : ¬(κ ≤ i ∨ j = 0) := fun h ↦
     hu₀_not 0 (by rw [winFinSet_of_win_boundary t κ 0 h]; exact hu₀_al)
   have h2 : ¬(i = 0 ∨ κ ≤ j) := by
     intro h; have hl : u₀ ∈ lossFinSet t κ 0 i j := by
       rw [lossFinSet_of_loss_boundary t κ 0 h1 h]; exact hu₀_al
-    rcases (lossFinSet_subset_lossSet t κ 0 i j hl).2 with ⟨τ, hτ⟩
+    rcases (mem_lossSet_iff.mp (lossFinSet_subset_lossSet t κ 0 i j hl)).2 with ⟨τ, hτ⟩
     rcases hσ τ with ⟨s₁, hs₁⟩; rcases hτ σ with ⟨s₂, hs₂⟩
     exact not_isP1Wins_and_isP2Wins hs₁ hs₂
   have hi0 : 1 ≤ i := by omega
@@ -425,9 +427,8 @@ theorem winPrime_eq_empty (t : GameTree) (κ i j : ℕ) : winPrime t κ i j = �
       (if r % 2 = 0 then ((seq r).c₁, (seq r).c₂) else ((seq r).c₂, (seq r).c₁)), .draw) := by
     intro r; induction r with
     | zero =>
-      change (u₀, (i, j), stateOutcome t κ 0 u₀ i j) =
-        (u₀, (if (0 : ℕ) % 2 = 0 then (i, j) else (j, i)), .draw)
-      simp [stateOutcome_eq_draw_iff.mpr ⟨hi0, hiκ, hj0, hjκ, hu₀_deg⟩]
+      rw [playTrace_zero]
+      simp [seq, st₀, stateOutcome_eq_draw_iff.mpr ⟨hi0, hiκ, hj0, hjκ, hu₀_deg⟩]
     | succ m ih =>
       have hm_draw : outcomeAt t κ i j u₀ σ τ_bad m = .draw := by rw [outcomeAt_def]; rw [ih]
       have hsp := (compact_step (seq m)).choose_spec.choose_spec
@@ -453,16 +454,18 @@ theorem winPrime_eq_empty (t : GameTree) (κ i j : ℕ) : winPrime t κ i j = �
   have hdraw : outcomeAt t κ i j u₀ σ τ_bad r = .draw := by rw [outcomeAt_def]; rw [htrace r]
   rw [hdraw] at hr; simp at hr
 
-/-- Finite-horizon exhaustion for losing vertices (`Lemma~\ref{lem:compact}`):
+/-- Finite-horizon exhaustion for losing vertices (Lemma 2):
 $L'_{i,j}(t) = \emptyset$. -/
 theorem lossPrime_eq_empty (t : GameTree) (κ i j : ℕ) : lossPrime t κ i j = ∅ := by
   classical
   rw [lossPrime_eq_diff_iUnion_nat, Set.eq_empty_iff_forall_notMem]
-  intro u₀ ⟨⟨hu₀_al, τ, hτ⟩, hu₀_not⟩; rw [mem_iUnion, not_exists] at hu₀_not
+  intro u₀ hu₀
+  rw [Set.mem_sdiff, mem_lossSet_iff, mem_iUnion, not_exists] at hu₀
+  rcases hu₀ with ⟨⟨hu₀_al, τ, hτ⟩, hu₀_not⟩
   have h1 : ¬(κ ≤ i ∨ j = 0) := by
     intro h; have hw : u₀ ∈ winFinSet t κ 0 i j := by
       rw [winFinSet_of_win_boundary t κ 0 h]; exact hu₀_al
-    rcases (winFinSet_subset_winSet t κ 0 i j hw).2 with ⟨σ, hσ⟩
+    rcases (mem_winSet_iff.mp (winFinSet_subset_winSet t κ 0 i j hw)).2 with ⟨σ, hσ⟩
     rcases hσ τ with ⟨s₁, hs₁⟩; rcases hτ σ with ⟨s₂, hs₂⟩
     exact not_isP1Wins_and_isP2Wins hs₁ hs₂
   have h2 : ¬(i = 0 ∨ κ ≤ j) := fun h ↦
@@ -474,7 +477,8 @@ theorem lossPrime_eq_empty (t : GameTree) (κ i j : ℕ) : lossPrime t κ i j = 
   rcases exists_child_not_mem_winFinSet hi0 hiκ hj0 hjκ hu₀_al hu₀_not with ⟨k, hk, hv_nw⟩
   let v := u₀ ++ [k]; let c := capStep i (t.2 v)
   have hv_win : v ∈ winSet t κ j c := by
-    refine ⟨ProbabilityTheory.mem_ulamHarrisAliveSet_snoc_iff.mpr ⟨hu₀_al, hk⟩, τ, fun τ' ↦ ?_⟩
+    refine mem_winSet_iff.mpr
+      ⟨ProbabilityTheory.mem_ulamHarrisAliveSet_snoc_iff.mpr ⟨hu₀_al, hk⟩, τ, fun τ' ↦ ?_⟩
     rcases hτ (fun x ↦ if x = u₀ then k else τ' x) with ⟨s, hs⟩; cases s with
     | zero => simp [outcomeAt_zero, stateOutcome_def, h1, h2, (Nat.zero_lt_of_lt hk).ne'] at hs
     | succ m => exact ⟨m, by rw [← (p1_override_child hi0 hiκ hj0 hjκ hk τ τ').2]; exact hs⟩
@@ -482,7 +486,7 @@ theorem lossPrime_eq_empty (t : GameTree) (κ i j : ℕ) : lossPrime t κ i j = 
     rw [winPrime_eq_diff_iUnion_nat]; exact ⟨hv_win, by rwa [mem_iUnion, not_exists]⟩
   rw [winPrime_eq_empty] at hv_prime; exact hv_prime
 
-/-- `winSet` equals the countable union of `winFinSet` (`\eqref{eq:compact}`). -/
+/-- `winSet` equals the countable union of `winFinSet` (Eq. (6.2)). -/
 theorem winSet_eq_iUnion_winFinSet (t : GameTree) (κ i j : ℕ) :
     winSet t κ i j = ⋃ n : ℕ, winFinSet t κ n i j := by
   refine subset_antisymm ?_ (iUnion_subset fun n ↦ winFinSet_subset_winSet t κ n i j)
@@ -490,7 +494,7 @@ theorem winSet_eq_iUnion_winFinSet (t : GameTree) (κ i j : ℕ) :
   have hm : u ∈ winPrime t κ i j := by rw [winPrime_eq_diff_iUnion_nat]; exact ⟨hu, hnot⟩
   rw [winPrime_eq_empty] at hm; exact hm
 
-/-- `lossSet` equals the countable union of `lossFinSet` (`\eqref{eq:compact}`). -/
+/-- `lossSet` equals the countable union of `lossFinSet` (Eq. (6.2)). -/
 theorem lossSet_eq_iUnion_lossFinSet (t : GameTree) (κ i j : ℕ) :
     lossSet t κ i j = ⋃ n : ℕ, lossFinSet t κ n i j := by
   refine subset_antisymm ?_ (iUnion_subset fun n ↦ lossFinSet_subset_lossSet t κ n i j)
@@ -516,25 +520,25 @@ theorem drawSet_eq_iInter_drawFinSet (t : GameTree) (κ i j : ℕ) :
   exact ⟨fun ⟨ha, hw, hl⟩ n ↦ ⟨ha, hw n, hl n⟩,
     fun h ↦ ⟨(h 0).1, fun n ↦ (h n).2.1, fun n ↦ (h n).2.2⟩⟩
 
-/-- `winSet` is monotone in $P_1$'s initial capital `i` (`Lemma~\ref{lem:containment}`). -/
+/-- `winSet` is monotone in $P_1$'s initial capital `i` (Lemma 1). -/
 theorem winSet_mono_left (t : GameTree) (κ : ℕ) {i₁ i₂ j : ℕ} (hi : i₁ ≤ i₂) :
     winSet t κ i₁ j ⊆ winSet t κ i₂ j := by
   rw [winSet_eq_iUnion_winFinSet, winSet_eq_iUnion_winFinSet]
   exact iUnion_mono fun n ↦ winFinSet_mono_left t κ n hi
 
-/-- `winSet` is antitone in $P_2$'s initial capital `j` (`Lemma~\ref{lem:containment}`). -/
+/-- `winSet` is antitone in $P_2$'s initial capital `j` (Lemma 1). -/
 theorem winSet_antitone_right (t : GameTree) (κ : ℕ) {i j₁ j₂ : ℕ} (hj : j₁ ≤ j₂) :
     winSet t κ i j₂ ⊆ winSet t κ i j₁ := by
   rw [winSet_eq_iUnion_winFinSet, winSet_eq_iUnion_winFinSet]
   exact iUnion_mono fun n ↦ winFinSet_antitone_right t κ n hj
 
-/-- `lossSet` is antitone in $P_1$'s initial capital `i` (`Lemma~\ref{lem:containment}`). -/
+/-- `lossSet` is antitone in $P_1$'s initial capital `i` (Lemma 1). -/
 theorem lossSet_antitone_left (t : GameTree) (κ : ℕ) {i₁ i₂ j : ℕ} (hi : i₁ ≤ i₂) :
     lossSet t κ i₂ j ⊆ lossSet t κ i₁ j := by
   rw [lossSet_eq_iUnion_lossFinSet, lossSet_eq_iUnion_lossFinSet]
   exact iUnion_mono fun n ↦ lossFinSet_antitone_left t κ n hi
 
-/-- `lossSet` is monotone in $P_2$'s initial capital `j` (`Lemma~\ref{lem:containment}`). -/
+/-- `lossSet` is monotone in $P_2$'s initial capital `j` (Lemma 1). -/
 theorem lossSet_mono_right (t : GameTree) (κ : ℕ) {i j₁ j₂ : ℕ} (hj : j₁ ≤ j₂) :
     lossSet t κ i j₁ ⊆ lossSet t κ i j₂ := by
   rw [lossSet_eq_iUnion_lossFinSet, lossSet_eq_iUnion_lossFinSet]
@@ -570,10 +574,10 @@ theorem gameDuration_le_natCast_iff {t : GameTree} {κ i j n : ℕ} {u : List �
     · simp at hle
   · rcases hmem with h1 | h2
     · obtain ⟨hal, σ, hσ⟩ := ((leafLoss_iff_strategy t κ n i j u).1).mp h1
-      rw [gameDuration_def, ite_eq_left ⟨hal, σ, fun τ ↦ ⟨n, hσ τ⟩⟩]
+      rw [gameDuration_def, ite_eq_left (mem_winSet_iff.mpr ⟨hal, σ, fun τ ↦ ⟨n, hσ τ⟩⟩)]
       exact ⟨hal, iInf₂_le n ⟨σ, hσ⟩⟩
     · obtain ⟨hal, τ, hτ⟩ := ((leafLoss_iff_strategy t κ n i j u).2).mp h2
-      have hl : u ∈ lossSet t κ i j := ⟨hal, τ, fun σ ↦ ⟨n, hτ σ⟩⟩
+      have hl : u ∈ lossSet t κ i j := mem_lossSet_iff.mpr ⟨hal, τ, fun σ ↦ ⟨n, hτ σ⟩⟩
       rw [gameDuration_def,
         ite_eq_right (Set.disjoint_right.mp (disjoint_winSet_lossSet t κ i j) hl),
         ite_eq_left hl]
@@ -621,7 +625,7 @@ theorem root_gameDuration_eq_top_iff (t : GameTree) (κ i j : ℕ) :
   gameDuration_eq_top_iff_mem_drawSet (ProbabilityTheory.nil_mem_ulamHarrisAliveSet t.1)
 
 /-- For `1 ≤ n`, `n ≤ gameDuration` implies membership in `drawFinSet` at horizon `n - 1`
-(`\eqref{exp_time_1}`). -/
+(Eq. (6.51)). -/
 theorem mem_drawFinSet_pred_of_le_gameDuration {t : GameTree} {κ i j n : ℕ} {u : List ℕ}
     (hu : u ∈ ProbabilityTheory.ulamHarrisAliveSet t.1) (hn : 1 ≤ n)
     (hle : (n : ℕ∞) ≤ gameDuration t κ i j u) : u ∈ drawFinSet t κ (n - 1) i j := by

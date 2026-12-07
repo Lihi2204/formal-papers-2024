@@ -46,13 +46,11 @@ Chatzinotas (`arXiv:2404.16394v1`).
 
 ## Source correspondence
 
-- Section IV (`\label{SumSEMaximizationDesign}`): problem `(\mathcal{P}1)`
-  (`\label{Maximization1}`–`\label{Maximization30}`).
-- Section IV.B (`\label{ProblemFormulation3}`): problem `(\mathcal{P}3)`
-  (`\label{Maximization3}`–`\label{Maximization213}`), Proposition 2 (`\label{Proposition1}`),
-  and radar-free SINR (`\label{maxsinr1}`).
-- Appendix D (`\label{Prop1}`): Rayleigh-quotient optimal combiner `\mathbf{w}_z^\star` and
-  Sherman–Morrison reduction to `(\mathcal{P}4)`.
+- Section IV: problem `(\mathcal{P}1)` (eqs. (21a)–(21f)).
+- Section IV.B: problem `(\mathcal{P}3)` (eqs. (34a)–(34c)), Proposition 2, and radar-free SINR
+  (eq. (38)).
+- Appendix D: Rayleigh-quotient optimal combiner `\mathbf{w}_z^\star` and Sherman–Morrison
+  reduction to `(\mathcal{P}4)`.
 -/
 
 public section
@@ -309,7 +307,7 @@ theorem commSINRGauss_le_commSINRNoRadarGauss {K M Q Z : ℕ}
   exact div_le_div_of_nonneg_left (sigPower_nonneg (Rbsi k)) hbase (by linarith)
 
 /-- Equality `commSINRGauss = commSINRNoRadarGauss` holds iff `radarInterfTerm uBar Rr = 0` under
-positive link gain and signal power (`\label{maxsinr1}`). -/
+positive link gain and signal power (eq. (38)). -/
 theorem commSINRGauss_eq_commSINRNoRadarGauss_iff {K M N Q Z L : ℕ}
     {Rbsi : Fin K → Matrix (Fin M) (Fin M) ℂ} {βRk βRSk : ℝ} {Rr : Matrix (Fin Q) (Fin Q) ℂ}
     (hRr : Rr.PosSemidef) {Rris Φ : Matrix (Fin N) (Fin N) ℂ} (uBar : Fin Z → Fin Q → ℂ)

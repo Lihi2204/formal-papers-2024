@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arman Adibi, Sanjeev Kulkarni, H. Vincent
    Poor, Taposh Banerjee, Vahid Tarokh, "Asymptotically Optimal Change Detection for
-   Unnormalized Pre- and Post-Change Distributions", arXiv:2410.14615 (v1),
+   Unnormalized Pre- and Post-Change Distributions", arXiv:2410.14615 (v2),
    https://arxiv.org/abs/2410.14615. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ import TauCeti.Probability.Moments.Basic
 
 This module formalizes Section 5.3 and Appendix E (Theorem `thm:asy_opt` and Remark 1) of
 Adibi et al., *Asymptotically Optimal Change Detection for Unnormalized Pre- and Post-Change
-Distributions* (`arXiv:2410.14615v1`), under standard Lean axioms:
+Distributions* (`arXiv:2410.14615v2`), under standard Lean axioms:
 
 - Definition and basic properties of the calibrated scaling parameter
   `gammaCalibrated σSq ε D i = 1 - (σSq + 2 * ε) / (2 * i * D)`, including positivity for large

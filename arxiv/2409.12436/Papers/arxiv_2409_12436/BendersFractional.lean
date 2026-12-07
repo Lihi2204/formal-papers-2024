@@ -12,7 +12,6 @@ module
 
 public import PaperLib.Optimization.Benders.Basic
 public import PaperLib.Optimization.PiecewiseLinear.BoxMinCost
-public import Papers.arxiv_2409_12436.Defs
 public import Papers.arxiv_2409_12436.Formulation
 public import Papers.arxiv_2409_12436.BendersInteger
 
@@ -20,6 +19,7 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2409_12436.Defs
 
 /-!
 # Analytical Benders Separation at Fractional Solutions
@@ -71,13 +71,13 @@ Corresponds to `Manuscript.tex` (`arXiv:2409.12436`):
 - Section 3.2.2, Proposition 2 and Appendix A.1.2, Eqs. `(A.6)`–`(A.7)`:
   `IsSPFeasible.isNSPFeasible`, `spOptVal_le_nspOptVal`, `prop2_isNSPFeasible_iff_isSPFeasible`,
   `prop2_nspOptVal_eq_spOptVal`.
-- Section 3.2.2, Eqs. `(27a)`–`(27c)` (`[nDSP_i]`), Proposition 3 (`\label{prop:frac1}`,
-  Eqs. `(28)`–`(29)`), Cut `(30)`, and Appendix A.1.3, Eqs. `(A.8)`–`(A.11)`:
+- Section 3.2.2, Eqs. `(27a)`–`(27c)` (`[nDSP_i]`), Proposition 3 (Eqs. `(28)`–`(29)`),
+  Cut `(30)`, and Appendix A.1.3, Eqs. `(A.8)`–`(A.11)`:
   `IsNDSPFeasible`, `ndspObj`, `ndspOptVal`, `ndspObj_eq_neg_boxMinLine`, `IsCriticalIndex`,
   `existsUnique_isCriticalIndex`, `prop3Lam`, `prop3Eta`, `prop3PrimalY`,
   `prop3PrimalY_eq_strict_set`, `prop3_primal_feasible`, `prop3_complementary_slackness`,
   `prop3_ndspObj_eq_spObj`, `prop3_ndsp_optimal`, `prop3_strong_duality`, `betaBendersCut`.
-- Section 3.2.2, Proposition 4 (`\label{prop:frac2}`, Eqs. `(31)`–`(33)`) and
+- Section 3.2.2, Proposition 4 (Eqs. `(31)`–`(33)`) and
   Appendix A.1.4, Eqs. `(A.13)`–`(A.17)`: `nspBetaArgmin`, `prop4LiteralNuPrime`,
   `prop4LiteralMuPrime`, `prop4LiteralCut`, `prop4NuPrime`, `prop4MuPrime`, `fractionalBendersCut`,
   `fractionalBendersCut_eq_expanded`, `ndspObj_nspBeta_le_fractionalBendersCut`,

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Haolin Zou, Arnab Auddy, Kamiar Rahnama Rad, Arian Maleki, "Theoretical Analysis of Leave-one-out
 Cross Validation for Non-differentiable Penalties under High-dimensional Settings",
-arXiv:2402.08543 (v1), https://arxiv.org/abs/2402.08543. Original paper copyright (c) 2024 the
+arXiv:2402.08543 (v2), https://arxiv.org/abs/2402.08543. Original paper copyright (c) 2024 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -23,7 +23,7 @@ import TauCeti.Probability.Distributions.Gaussian.Moments
 /-!
 # Main Leave-One-Out Risk Consistency Theorem, Smoothing Bridge, Errata, and Non-Vacuity
 
-Completes the Lean 4 formalization of Zou, Auddy, Rahnama Rad, and Maleki (`arXiv:2402.08543v1`):
+Completes the Lean 4 formalization of Zou, Auddy, Rahnama Rad, and Maleki (`arXiv:2402.08543v2`):
 - **Smoothing bridge** (`SmoothingBridge`): `tendsto_rermMinimizerSubset_gaussianSmooth`,
   `tendsto_rermMinimizer_gaussianSmooth`, `tendsto_rermMinimizerLeaveOne_gaussianSmooth`,
   `tendsto_rermMinimizerSubset_gaussianSmooth_seminorm`,

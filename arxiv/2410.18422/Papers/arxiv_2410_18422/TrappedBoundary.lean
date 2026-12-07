@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Emily Casey, "Quantitative control on the
-   Carleson $\varepsilon$-function determines regularity", arXiv:2410.18422 (v1),
-   https://arxiv.org/abs/2410.18422v1. Original paper copyright (c) 2024 the author(s), licensed
+   Carleson $\varepsilon$-function determines regularity", arXiv:2410.18422 (v2),
+   https://arxiv.org/abs/2410.18422v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ import Mathlib.Geometry.Euclidean.Angle.Unoriented.TriangleInequality
 Affine lines spanned by pairs of points, unoriented acute line angles, shortest circular arcs on
 $\partial B(x, t)$, complementary-domain arc decompositions, the Trapped Boundary Lemma, the
 Line Choice Corollary, and good approximating lines from Section 2 of Emily Casey, *"Quantitative
-control on the Carleson $\varepsilon$-function determines regularity"*, `arXiv:2410.18422v1`.
+control on the Carleson $\varepsilon$-function determines regularity"*, `arXiv:2410.18422v2`.
 
 ## Main declarations
 - `lineThrough`, `lineAngle`, `infDist_eq_dist_mul_sin_lineAngle`.

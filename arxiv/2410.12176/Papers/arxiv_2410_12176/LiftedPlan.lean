@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xinran Liu, Rocío Díaz Martín, Yikun Bai,
    Ashkan Shahbazi, Matthew Thorpe, Akram Aldroubi, Soheil Kolouri, "Expected Sliced Transport
-   Plans", arXiv:2410.12176 (v1), https://arxiv.org/abs/2410.12176. Original paper copyright (c)
+   Plans", arXiv:2410.12176 (v2), https://arxiv.org/abs/2410.12176. Original paper copyright (c)
    2024 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import TauCeti.Probability.Distributions.Uniform.Sphere.Coordinate
 
 Formalizes the lifted transport plan construction, its marginal and pushforward identities, and the
 countable non-overlap and Borel measurability results of Liu et al., *Expected Sliced Transport
-Plans* (`arXiv:2410.12176v1`):
+Plans* (`arXiv:2410.12176v2`):
 
 1. **Lifted weights and lifted plans**:
    `liftedWeight`, `liftedPlan`, coupling marginals `isCoupling_liftedPlan`, pushforward
@@ -42,7 +42,7 @@ Plans* (`arXiv:2410.12176v1`):
 
 ## Source correspondence
 
-- `ExpST.tex` (`arXiv:2410.12176v1`):
+- `ExpST.tex` (`arXiv:2410.12176v2`):
   - Section 2.2.2 (`lines 271–295`, unnumbered display at `lines 273–278`, Eq. (9)
     `\label{eq: gamma theta for general discrete}`, and Lemma 2.3
     `\label{lem: gamma_theta discrete}`) & Appendix A.1 (`lines 616–630`): `liftedWeight`,

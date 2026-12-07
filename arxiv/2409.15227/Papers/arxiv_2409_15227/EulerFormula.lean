@@ -25,7 +25,7 @@ Proof of Euler's formula $|F(P)| + |V(P)| = |E(P)| + 2$ (`Papers.arxiv_2409_1522
 for every origin-interior convex $3$-polytope $P \subset \mathbb{R}^3$ via generic linear
 functional sweeping and $2$-dimensional vertex-figure hyperplane sections, supporting Section 3
 (*Steinitz Graphs and Triple Duality*) of Eleon Bach, Matthias Beck, and Sophie Rehberg,
-*Acyclotopes and Tocyclotopes* (`arXiv:2409.15227v1`, lines 561–633) in Lean 4 with standard
+*Acyclotopes and Tocyclotopes* (`arXiv:2409.15227v2`, lines 561–633) in Lean 4 with standard
 axioms.
 
 ## Main declarations

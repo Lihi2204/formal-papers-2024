@@ -1,5 +1,7 @@
 # The Least Primary Factor of the Multiplicative Group (`arXiv:2403.02548v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 This document records compiled mathematical discrepancies identified in Greg Martin and Chau Nguyen, *The least primary factor of the multiplicative group*, `arXiv:2403.02548v1` (`main.tex`), together with the committed formal counterexamples and amended statements in `Papers/arxiv_2403_02548/`.

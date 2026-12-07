@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pham Viet Hai, Waleed Noor, Osmar Reis
    Severiano, "Cyclicity of composition operators on the Paley-Wiener spaces", arXiv:2411.01339,
-   https://arxiv.org/abs/2411.01339v1, DOI: https://doi.org/10.5802/crmath.765. Original paper
+   https://arxiv.org/abs/2411.01339v4, DOI: https://doi.org/10.5802/crmath.765. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 
 This module formalizes Theorem 3.3 (`\label{cyclic}`, `main.tex:510–522`), the global parameter
 equivalence for Theorem 3.4 (`\label{cyclic vector}`, `main.tex:525–540`), and the complete Table 1
-classification (`main.tex:143–162`) of `arXiv:2411.01339v1` on the Paley–Wiener spaces $B^2_\sigma$
+classification (`main.tex:143–162`) of `arXiv:2411.01339v4` on the Paley–Wiener spaces $B^2_\sigma$
 (`MeasureTheory.PaleyWienerSpace`, $\sigma > 0$), proved under standard Lean axioms.
 
 ## Main declarations
@@ -44,7 +44,7 @@ classification (`main.tex:143–162`) of `arXiv:2411.01339v1` on the Paley–Wie
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2411.01339v1`), Sections 1 & 3:
+Corresponds to `main.tex` (`arXiv:2411.01339v4`), Sections 1 & 3:
 - Essential injectivity and multiplication-operator cyclicity (`main.tex:517–520`):
   `IsAeInjExpIcc`, `isAeInjExpIcc_iff_regime`, `isCyclic_expMulCLM_iff`.
 - Theorem 3.3 (`\label{cyclic}`, `main.tex:510–522`): `isCyclic_compOp_iff`, `isCyclic_compOp_iff'`,

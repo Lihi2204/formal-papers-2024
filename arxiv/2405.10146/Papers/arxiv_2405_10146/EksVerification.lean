@@ -15,12 +15,13 @@ public import Papers.arxiv_2405_10146.MethodVerification
 
 import PaperLib.Analysis.Matrix.SqrtLipschitz
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+import TauCeti.Analysis.Matrix.L2OpNorm
 
 /-!
 # Ensemble Kalman Sampling (EKS) Regularity, Kernel Propagation, and Counterexamples
 
-Formalization of non-adaptive ensemble Kalman sampling (EKS) in `ms.tex` (`\label{ex:intro:ipm:eks}`
-and Appendix A `\label{lmm:apdx-proofs:eks}`) under standard Lean axioms.
+Formalization of non-adaptive ensemble Kalman sampling (EKS) in `ms.tex` (Example 4,
+`ms.tex:113`, and Appendix A Lemma 11, `ms.tex:582`) under standard Lean axioms.
 
 ## Main declarations
 * `eksRegularizer`, `eksUpdate`, `eksImplicitEq`, `eksImplicitUpdate`, `eksImplicitEq_iff`,
@@ -32,8 +33,8 @@ and Appendix A `\label{lmm:apdx-proofs:eks}`) under standard Lean axioms.
   `eksRegularizer_non_contraction_fin_two`, `eksUpdate_ne_eksImplicitUpdate`.
 
 ## Source correspondence
-* `\label{ex:intro:ipm:eks}` (`ms.tex:116`): `eksImplicitEq`, `eksImplicitUpdate`.
-* `\label{lmm:apdx-proofs:eks}` (`ms.tex:583–601`): `isUpdateLipschitzOn_eksUpdate`,
+* Example 4 (`ms.tex:113`, line 116): `eksImplicitEq`, `eksImplicitUpdate`.
+* Lemma 11 (`ms.tex:582`, lines 583–601): `isUpdateLipschitzOn_eksUpdate`,
   `isUpdateLipschitzOn_eksImplicitUpdate`, `eks*_meanField_forall_sub_smul_posSemidef`.
 
 ## Formalization Notes
@@ -177,7 +178,7 @@ end SharedHelpers
 section EksDefinitions
 
 /-- Spectral-projected EKS regularizer $(I + \tau I^+(\theta_1) \Gamma_0^{-1})^{-1}$
-(`\label{lmm:apdx-proofs:eks}`, `ms.tex:589`). -/
+(Lemma 11, `ms.tex:589`). -/
 def eksRegularizer {d : ℕ} (τ : ℝ) (Γ₀ : Matrix (Fin d) (Fin d) ℝ)
     (θ₁ : selfAdjoint (Matrix (Fin d) (Fin d) ℝ)) : Matrix (Fin d) (Fin d) ℝ :=
   (1 + τ • (Matrix.isHermitian_iff_isSelfAdjoint.mpr θ₁.2).posSemidefPart * Γ₀⁻¹)⁻¹
@@ -204,7 +205,7 @@ theorem eksRegularizer_eq_of_posSemidef {d : ℕ} (τ : ℝ) (Γ₀ : Matrix (Fi
     eksRegularizer τ Γ₀ θ₁ = (1 + τ • (θ₁ : Matrix (Fin d) (Fin d) ℝ) * Γ₀⁻¹)⁻¹ := by
   rw [eksRegularizer_def, Matrix.IsHermitian.posSemidefPart_eq_self_of_posSemidef hθ₁]
 
-/-- Stabilized explicit EKS update map (`\label{lmm:apdx-proofs:eks}`, `ms.tex:589`) with `I⁺`
+/-- Stabilized explicit EKS update map (Lemma 11, `ms.tex:589`) with `I⁺`
 applied inside both `eksRegularizer` and `CFC.sqrt`. -/
 def eksUpdate {d dg : ℕ} (τ : ℕ → ℝ) (Γ : Matrix (Fin dg) (Fin dg) ℝ)
     (Γ₀ : Matrix (Fin d) (Fin d) ℝ) (y : EuclideanSpace ℝ (Fin dg)) (n : ℕ)
@@ -253,7 +254,7 @@ theorem eksUpdate_eq_of_posSemidef {d dg : ℕ} (τ : ℕ → ℝ) (Γ : Matrix 
   rw [eksUpdate_apply, eksRegularizer_eq_of_posSemidef _ _ hθ,
     Matrix.IsHermitian.posSemidefPart_eq_self_of_posSemidef hθ]
 
-/-- Exact implicit-equation solution of `\label{ex:intro:ipm:eks}` (`ms.tex:116`) with `I⁺`. -/
+/-- Exact implicit-equation solution of Example 4 (`ms.tex:113,116`) with `I⁺`. -/
 def eksImplicitUpdate {d dg : ℕ} (τ : ℕ → ℝ) (Γ : Matrix (Fin dg) (Fin dg) ℝ)
     (Γ₀ : Matrix (Fin d) (Fin d) ℝ) (y : EuclideanSpace ℝ (Fin dg)) (n : ℕ)
     (u : EuclideanSpace ℝ (Fin d)) (g : EuclideanSpace ℝ (Fin dg))
@@ -301,7 +302,7 @@ theorem eksImplicitUpdate_eq_of_posSemidef {d dg : ℕ} (τ : ℕ → ℝ) (Γ :
   rw [eksImplicitUpdate_apply, eksRegularizer_eq_of_posSemidef _ _ hθ,
     Matrix.IsHermitian.posSemidefPart_eq_self_of_posSemidef hθ]
 
-/-- Implicit EKS step equation (`\label{ex:intro:ipm:eks}`, `ms.tex:116`) with `I⁺` on `θ.1`. -/
+/-- Implicit EKS step equation (Example 4, `ms.tex:113,116`) with `I⁺` on `θ.1`. -/
 def eksImplicitEq {d dg : ℕ} (τ : ℕ → ℝ) (Γ : Matrix (Fin dg) (Fin dg) ℝ)
     (Γ₀ : Matrix (Fin d) (Fin d) ℝ) (y : EuclideanSpace ℝ (Fin dg)) (n : ℕ)
     (u : EuclideanSpace ℝ (Fin d)) (g : EuclideanSpace ℝ (Fin dg))
@@ -362,7 +363,7 @@ theorem eksImplicitEq_iff {d dg : ℕ} (τ : ℕ → ℝ) (Γ : Matrix (Fin dg) 
     rw [h', Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv A hAdet, Matrix.one_mulVec]
 
 /-- On positive semidefinite `θ.1`, `eksImplicitEq` reduces to the unprojected implicit equation
-of `\label{ex:intro:ipm:eks}` (`ms.tex:116`). -/
+of Example 4 (`ms.tex:113,116`). -/
 theorem eksImplicitEq_posSemidef_iff {d dg : ℕ} (τ : ℕ → ℝ) (Γ : Matrix (Fin dg) (Fin dg) ℝ)
     (Γ₀ : Matrix (Fin d) (Fin d) ℝ) (y : EuclideanSpace ℝ (Fin dg)) (n : ℕ)
     (u : EuclideanSpace ℝ (Fin d)) (g : EuclideanSpace ℝ (Fin dg))

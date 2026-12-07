@@ -1,13 +1,15 @@
 # Points Below a Parabola in Affine Planes of Prime Order
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Sam Adriaensen and Zsuzsa Weiner, *Points below a parabola in affine
-planes of prime order* (`arXiv:2411.19202v1`, DOI `10.36045/j.bbms.241203`), proved unconditionally
+planes of prime order* (`arXiv:2411.19202v2`, DOI `10.36045/j.bbms.241203`), proved unconditionally
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
 
 ## Formalization Notes
 
 Notes on four minor statement/proof discrepancies observed while formalizing Sam Adriaensen and
-Zsuzsa Weiner, *Points below a parabola in affine planes of prime order* (`arXiv:2411.19202v1`,
+Zsuzsa Weiner, *Points below a parabola in affine planes of prime order* (`arXiv:2411.19202v2`,
 `main.tex`). All counterexamples below are formalized and verified in
 `Papers/arxiv_2411_19202/Errata.lean`.
 
@@ -98,7 +100,7 @@ Zsuzsa Weiner, *Points below a parabola in affine planes of prime order* (`arXiv
 - **Title**: *Points below a parabola in affine planes of prime order*
 - **Author(s)**: Sam Adriaensen, Zsuzsa Weiner
 - **Copyright**: Copyright © 2024 Sam Adriaensen, Zsuzsa Weiner (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2411.19202 (`arXiv:2411.19202v1`); DOI:
+- **Source**: https://arxiv.org/abs/2411.19202 (`arXiv:2411.19202v2`); DOI:
   https://doi.org/10.36045/j.bbms.241203; Published (`math.CO`, DOI `10.36045/j.bbms.241203`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:

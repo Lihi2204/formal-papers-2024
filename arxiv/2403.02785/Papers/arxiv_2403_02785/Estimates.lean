@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuri Ashrafyan, Diogo Gomes, "A
-   Fully-discrete Semi-Lagrangian scheme for a price formation MFG model", arXiv:2403.02785 (v1),
+   Fully-discrete Semi-Lagrangian scheme for a price formation MFG model", arXiv:2403.02785 (v2),
    https://arxiv.org/abs/2403.02785. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Order
 /-!
 # Discrete Estimates, Compact Support, and Exponential Moment Tightness
 
-This module formalizes Section 5 of `arXiv:2403.02785v1` beyond Lemma 5.1:
+This module formalizes Section 5 of `arXiv:2403.02785v2` beyond Lemma 5.1:
 mass conservation and positivity (Lemma 5.2(i)), uniform value bounds on compact intervals and
 global spatial Lipschitz continuity with constant $L_u + T L_V$ (Lemma 5.2(ii)), unique price
 solvability and grid-independent price bounds (Lemma 5.2(iii)), uniform optimal control bounds
@@ -82,7 +82,7 @@ all proved in Lean with standard axioms.
 
 ## Formalization Notes
 
-* In `arXiv:2403.02785v1`, Lemma 5.2(ii) (`\label{lem:disc_estimates}`, line 627) states
+* In `arXiv:2403.02785v2`, Lemma 5.2(ii) (`\label{lem:disc_estimates}`, line 627) states
   $|u_k| \le C$ uniformly over compact sets while citing Lemma 5.1(i) (`BddBelow`) and Assumption 4
   (global Lipschitz convexity of $V, \bar{u}$); over all of $\mathbb{R}$, non-constant convex $V$ or
   $\bar{u}$ are unbounded (`convexOn_univ_const_of_bddAbove`), and for $V = \bar{u} =
@@ -90,7 +90,7 @@ all proved in Lean with standard axioms.
   (`slValueGrid_unbounded_linear_counterexample`). The repaired statement establishes uniform
   bounds on every compact interval `[-R, R]` (`slValueGrid_abs_le_on_Icc`) and global spatial
   Lipschitz continuity (`slValueGrid_gridLipschitz`).
-* In `arXiv:2403.02785v1`, Lemma 5.2(iii) (`\label{lem:disc_estimates}`, lines 685–701) derives the
+* In `arXiv:2403.02785v2`, Lemma 5.2(iii) (`\label{lem:disc_estimates}`, lines 685–701) derives the
   price bound from $J(\varpi) = \sum_i D_p H(\varpi + U_i) m_{i,k} \Delta x = -Q_k$ assuming $U_i$
   bounded; in the balance scheme, $U_i = D_p H^{-1}(-\alpha_{i,k}) = -l_0'(\alpha_{i,k})$ is
   bounded independently of $\varpi$ only at a coupled solution (`ϖNext = ϖ`), where the coupled

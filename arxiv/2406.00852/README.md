@@ -1,5 +1,7 @@
 # Formalization of arXiv:2406.00852
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Radu Ioan Boț and Dang-Khoa Nguyen, *"Tikhonov regularization of monotone operator flows not only ensures strong convergence of the trajectories but also speeds up the vanishing of the residuals"*, proving every compiled theorem, lemma, proposition, corollary, and remark construction in `main.tex` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) on arbitrary real Hilbert spaces `{H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]`.
 
 ## Formalization Notes
@@ -106,7 +108,7 @@ These notes document eight groups of statements in `main.tex` (Radu Ioan Boț an
 - **Title**: *Tikhonov regularization of monotone operator flows not only ensures strong convergence of the trajectories but also speeds up the vanishing of the residuals*
 - **Author(s)**: Radu Ioan Boț, Dang-Khoa Nguyen
 - **Copyright**: Copyright © 2024 Radu Ioan Boț, Dang-Khoa Nguyen (arXiv preprint, 2024); © 2026 (*Journal of Complexity*) (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2406.00852 (`arXiv:2406.00852v2`); DOI: https://doi.org/10.1016/j.jco.2026.102029; *Journal of Complexity*
+- **Source**: https://arxiv.org/abs/2406.00852 (`arXiv:2406.00852v4`); DOI: https://doi.org/10.1016/j.jco.2026.102029; *Journal of Complexity*
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint and published article. No endorsement by or affiliation with the original authors or copyright holders is implied.

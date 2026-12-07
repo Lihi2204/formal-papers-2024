@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tianya Li, Yongpeng Wu, Junyuan Gao, Wenjun
    Zhang, Xiang-Gen Xia, Derrick Wing Kwan Ng, Chengshan Xiao, "Asynchronous MIMO-OFDM Massive
-   Unsourced Random Access with Codeword Collisions", arXiv:2405.11883 (v1),
+   Unsourced Random Access with Codeword Collisions", arXiv:2405.11883 (v2),
    https://arxiv.org/abs/2405.11883. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import TauCeti.Probability.Distributions.Gaussian.ProperComplex.Affine
 # Oracle Bayesian Cramér–Rao Bound and O-MMSE Estimator
 
 Formalization of Section 5.1 (`equ-50`–`equ-51`) and `equ-38` of Tianya Li et al., "Asynchronous
-MIMO-OFDM Massive Unsourced Random Access with Codeword Collisions" (`arXiv:2405.11883v1`), using
+MIMO-OFDM Massive Unsourced Random Access with Codeword Collisions" (`arXiv:2405.11883v2`), using
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source correspondence (`main.tex`)

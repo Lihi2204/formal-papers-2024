@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Edith J. Zhang, James Scott, Qiang Du, Mason A. Porter,
-"Ginzburg--Landau Functionals in the Large-Graph Limit", arXiv:2408.00422 (v8),
+"Ginzburg--Landau Functionals in the Large-Graph Limit", arXiv:2408.00422 (v2),
 https://arxiv.org/abs/2408.00422. Original paper copyright (c) 2025 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -23,7 +23,7 @@ This module proves that dyadic step graph functions `stepGraphFunction (2 ^ k) v
 `L¹(unitMeasure)`. Using this density, `ValadierRecovery.lean` and `ValadierBinary.lean`
 construct deterministic step-graph recovery sequences `stepGraphFunction (m n) (u n)` converging
 narrowly to bounded and binary Young measures along any sequence `m n → ∞`, as used in
-Sections 5.2 and 6.1.2 of Zhang--Scott--Du--Porter (`arXiv:2408.00422v8`).
+Sections 5.2 and 6.1.2 of Zhang--Scott--Du--Porter (`arXiv:2408.00422v2`).
 
 ## Main declarations
 
@@ -36,7 +36,7 @@ Young measures plus binary deterministic recovery sequences are in `ValadierBina
 ## Source correspondence
 
 Corresponds to `GL-reformatted-v8-clean-arXiv.tex`
-(`arXiv:2408.00422v8`), Section 6.1.2, proof of Theorem `\label{thm: dirichlet gamma convergence}`
+(`arXiv:2408.00422v2`), Section 6.1.2, proof of Theorem `\label{thm: dirichlet gamma convergence}`
 (invoking Valadier's narrow density theorem `\cite[Proposition 8]{valadier1990young}`).
 
 ## Formalization Notes

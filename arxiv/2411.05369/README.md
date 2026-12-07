@@ -1,6 +1,8 @@
 # Stochastic games of parental vaccination decision making and bounded rationality
 
-Formalization in Lean 4 of Andras Balogh and Tamer Oraby, *"Stochastic games of parental vaccination decision making and bounded rationality"* (`arXiv:2411.05369v1`, `main_2.tex`, 1174 compiled lines).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of Andras Balogh and Tamer Oraby, *"Stochastic games of parental vaccination decision making and bounded rationality"* (`arXiv:2411.05369v3`, `main_2.tex`, 1174 compiled lines).
 
 Every declaration and proof in `Papers/arxiv_2411_05369/` and its reusable prerequisites in `PaperLib/` is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
 
@@ -9,7 +11,7 @@ Every declaration and proof in `Papers/arxiv_2411_05369/` and its reusable prere
 - **Title**: *Stochastic games of parental vaccination decision making and bounded rationality*
 - **Author(s)**: Andras Balogh, Tamer Oraby
 - **Copyright**: Copyright © 2024 Andras Balogh, Tamer Oraby (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2411.05369 (`arXiv:2411.05369v1`); arXiv math.PR (2024)
+- **Source**: https://arxiv.org/abs/2411.05369 (`arXiv:2411.05369v3`); arXiv math.PR (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -38,7 +40,7 @@ Every declaration and proof in `Papers/arxiv_2411_05369/` and its reusable prere
 
 ## Formalization Notes
 
-All compiled mathematical results in `main_2.tex` (`arXiv:2411.05369v1`) are formalized with sharp hypotheses and explicit counterexamples where an unqualified source statement admits boundary or sign exceptions (numerical Monte Carlo trajectory plots and empirical tables in Figures 1–6 and S1–S4 are outside the scope of symbolic theorem formalization):
+All compiled mathematical results in `main_2.tex` (`arXiv:2411.05369v3`) are formalized with sharp hypotheses and explicit counterexamples where an unqualified source statement admits boundary or sign exceptions (numerical Monte Carlo trajectory plots and empirical tables in Figures 1–6 and S1–S4 are outside the scope of symbolic theorem formalization):
 
 1. **Vaccination extinction threshold in Theorem `\ref{thm:vax}`, Part 1 (`main_2.tex:373`)**:
    - **Compiled statement**: Assuming $\bar{I}(t) \to I_0$ as $t \to \infty$, if $\omega + \frac{\kappa}{2}(\sigma_2^2 - \sigma_3^2) > \max(I_0 - \delta, \delta)$, then $x(t)$ has an almost sure logistically stable equilibrium at $x^* = 0$.

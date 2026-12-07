@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Unique Subedi, Ambuj Tewari, "Controlling
    Statistical, Discretization, and Truncation Errors in Learning Fourier Linear Operators",
-   arXiv:2408.09004 (v1), https://arxiv.org/abs/2408.09004v1. Original paper copyright (c) 2024
+   arXiv:2408.09004 (v2), https://arxiv.org/abs/2408.09004v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ import TauCeti.Topology.Instances.AddCircle.UnitAddTorus
 # Smooth Periodic Partials and Weak Mixed Partial Derivatives on $\mathbb{T}^d$
 
 This module formalizes the weak mixed partial derivatives $\partial^k u \in L^2(\mathbb{T}^d,
-\mathbb{R})$ underlying Section 2.3 of `arXiv:2408.09004v1`:
+\mathbb{R})$ underlying Section 2.3 of `arXiv:2408.09004v2`:
 iterated coordinate partial derivatives $\partial^k \varphi$ of smooth periodic test functions,
 the integration-by-parts weak-derivative relation `HasWeakMixedPartial`, its exact Fourier-symbol
 characterization `hasWeakMixedPartial_iff_fourier`, uniqueness, and $L^2$ existence criterion.
@@ -44,7 +44,7 @@ characterization `hasWeakMixedPartial_iff_fourier`, uniqueness, and $L^2$ existe
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2408.09004v1`), Section 2.3
+* `main.tex` (`arXiv:2408.09004v2`), Section 2.3
   (`\label{sec:Sobolev}`, `main.tex:230-243`).
 
 ## Formalization Notes

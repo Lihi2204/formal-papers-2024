@@ -50,7 +50,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-- Section 3, `main.tex` lines 308–338 (`\label{4.1}`–`\label{e3.10}`):
+- Section 3, `main.tex` lines 308–338 (Theorem 3.1, Eqs. (3.1)–(3.10)):
   `discreteAppellF2₁_fwdDiff_t₁_iter`, `discreteAppellF2₁_fwdDiff_t₂_iter`,
   `discreteAppellF2₁_eulerThetaX`, `discreteAppellF2₁_eulerPhiY`,
   `discreteAppellF2₁_mul_pow_iteratedDeriv_x`, `discreteAppellF2₁_mul_pow_iteratedDeriv_y`,
@@ -314,7 +314,7 @@ private lemma discreteAppellF2₁_fwdDiff_t₁_step (a b₁ b₂ c₁ c₂ : ℂ
   simp_rw [← Finset.mul_sum]
   rw [discreteAppellF2₁_eq_sum_range (a + 1) (b₁ + 1) b₂ (c₁ + 1) c₂ t₁ t₂ 1 k₂ le_rfl hk₂ x y]
 
-/-- Iterated forward-difference formula in `t₁` for `discreteAppellF2₁` (`\label{4.1}`):
+/-- Iterated forward-difference formula in `t₁` for `discreteAppellF2₁` (Eq. (3.1)):
 `Δ_{t₁}^r ℱ₂⁽¹⁾(a, b₁, b₂; c₁, c₂; t₁, t₂, 1, k₂, x, y) =`
 `((a)_r (b₁)_r x^r / (c₁)_r) ℱ₂⁽¹⁾(a + r, b₁ + r, b₂; c₁ + r, c₂; t₁, t₂, 1, k₂, x, y)`. -/
 theorem discreteAppellF2₁_fwdDiff_t₁_iter (a b₁ b₂ c₁ c₂ : ℂ) (t₁ t₂ k₂ r : ℕ)
@@ -363,7 +363,7 @@ theorem discreteAppellF2₁_fwdDiff_t₁_iter (a b₁ b₂ c₁ c₂ : ℂ) (t�
           (pc₁ * (c₁ + (r : ℂ)))) * F := by rw [div_mul_div_comm]; ring
       _ = _ := by rfl
 
-/-- Iterated forward-difference formula in `t₂` for `discreteAppellF2₁` (`\label{e32}`):
+/-- Iterated forward-difference formula in `t₂` for `discreteAppellF2₁` (Eq. (3.2)):
 `Δ_{t₂}^r ℱ₂⁽¹⁾(a, b₁, b₂; c₁, c₂; t₁, t₂, k₁, 1, x, y) =`
 `((a)_r (b₂)_r y^r / (c₂)_r) ℱ₂⁽¹⁾(a + r, b₁, b₂ + r; c₁, c₂ + r; t₁, t₂, k₁, 1, x, y)`. -/
 theorem discreteAppellF2₁_fwdDiff_t₂_iter (a b₁ b₂ c₁ c₂ : ℂ) (t₁ t₂ k₁ r : ℕ)
@@ -557,7 +557,7 @@ theorem discreteAppellF2₁_iteratedDeriv_y (a b₁ b₂ c₁ c₂ : ℂ) (t₁ 
   rw [hfun, discreteAppellF2₁_iteratedDeriv_x a b₂ b₁ c₂ c₁ t₂ t₁ k₂ k₁ r hk₂ hk₁ y x,
     discreteAppellF2₁_symm]
 
-/-- Repaired all-`r` formula in `y` (`y^r (∂/∂y)^r`, `main.tex` lines 322–324, `\label{e34}`). -/
+/-- Repaired all-`r` formula in `y` (`y^r (∂/∂y)^r`, Eq. (3.4), `main.tex` lines 322–324). -/
 theorem discreteAppellF2₁_mul_pow_iteratedDeriv_y (a b₁ b₂ c₁ c₂ : ℂ) (t₁ t₂ k₁ k₂ r : ℕ)
     (hk₁ : 1 ≤ k₁) (hk₂ : 1 ≤ k₂) (x y : ℂ) :
     y ^ r * iteratedDeriv r
@@ -789,7 +789,7 @@ private lemma term_factor_add_b (b : ℂ) (m r : ℕ) :
       (ascPochhammer ℂ r).eval b * (ascPochhammer ℂ m).eval (b + (r : ℂ)) := by
   rw [← ascPochhammer_eval_add_nat b m r, add_comm m r, ascPochhammer_eval_add_nat]
 
-/-- Weighted `x`-derivative formula in `b₁` (`\label{4.14}`, `main.tex` lines 325–326):
+/-- Weighted `x`-derivative formula in `b₁` (Eq. (3.5), `main.tex` lines 325–326):
 `(∂/∂x)^r [x^{b₁ + r - 1} ℱ₂⁽¹⁾(a, b₁, b₂; c₁, c₂; t₁, t₂, k₁, k₂, x, y)] =`
 `x^{b₁ - 1} (b₁)_r ℱ₂⁽¹⁾(a, b₁ + r, b₂; c₁, c₂; t₁, t₂, k₁, k₂, x, y)`. -/
 theorem discreteAppellF2₁_iteratedDeriv_pow_b₁_x (a b₁ b₂ c₁ c₂ : ℂ) (t₁ t₂ k₁ k₂ r : ℕ)
@@ -821,7 +821,7 @@ theorem discreteAppellF2₁_iteratedDeriv_pow_b₁_x (a b₁ b₂ c₁ c₂ : �
         rw [term_factor_add_b b₁ m r]
     _ = _ := by ring
 
-/-- Weighted `y`-derivative formula in `b₂` (`\label{e3.6}`, `main.tex` lines 327–328):
+/-- Weighted `y`-derivative formula in `b₂` (Eq. (3.6), `main.tex` lines 327–328):
 `(∂/∂y)^r [y^{b₂ + r - 1} ℱ₂⁽¹⁾(a, b₁, b₂; c₁, c₂; t₁, t₂, k₁, k₂, x, y)] =`
 `y^{b₂ - 1} (b₂)_r ℱ₂⁽¹⁾(a, b₁, b₂ + r; c₁, c₂; t₁, t₂, k₁, k₂, x, y)`. -/
 theorem discreteAppellF2₁_iteratedDeriv_pow_b₂_y (a b₁ b₂ c₁ c₂ : ℂ) (t₁ t₂ k₁ k₂ r : ℕ)
@@ -927,7 +927,7 @@ theorem discreteAppellF2₁_iteratedDeriv_pow_c₁_x (a b₁ b₂ c₁ c₂ : �
         rw [ascPochhammer_eval_add_sub_nat c₁ m r hc₁]
     _ = _ := by ring
 
-/-- Weighted `y`-derivative formula in `c₂` (`\label{e3.10}`, `main.tex` lines 335–336):
+/-- Weighted `y`-derivative formula in `c₂` (Eq. (3.10), `main.tex` lines 335–336):
 `(∂/∂y)^r [y^{c₂ - 1} ℱ₂⁽¹⁾(a, b₁, b₂; c₁, c₂; t₁, t₂, k₁, k₂, x, y)] =`
 `(-1)^r y^{c₂ - r - 1} (1 - c₂)_r ℱ₂⁽¹⁾(a, b₁, b₂; c₁, c₂ - r; t₁, t₂, k₁, k₂, x, y)`. -/
 theorem discreteAppellF2₁_iteratedDeriv_pow_c₂_y (a b₁ b₂ c₁ c₂ : ℂ) (t₁ t₂ k₁ k₂ r : ℕ)

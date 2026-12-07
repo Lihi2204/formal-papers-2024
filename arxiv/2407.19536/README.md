@@ -1,6 +1,8 @@
-# Reduction of unitary operators, quantum graphs and quantum channels (`arXiv:2407.19536v1`)
+# Reduction of unitary operators, quantum graphs and quantum channels (`arXiv:2407.19536v2`)
 
-This directory contains a complete Lean 4 formalization of L. L. Salcedo, *Reduction of unitary operators, quantum graphs and quantum channels* (`arXiv:2407.19536v1`, `paper.v2.tex`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+This directory contains a complete Lean 4 formalization of L. L. Salcedo, *Reduction of unitary operators, quantum graphs and quantum channels* (`arXiv:2407.19536v2`, `paper.v2.tex`).
 
 All definitions, lemmas, propositions, theorems, corollaries, examples, and figure-based constructions are formalized `sorry`-free in `namespace Papers.arxiv_2407_19536` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero additional axioms or external megatheorems.
 
@@ -9,7 +11,7 @@ All definitions, lemmas, propositions, theorems, corollaries, examples, and figu
 - **Title**: *Reduction of unitary operators, quantum graphs and quantum channels*
 - **Author(s)**: L. L. Salcedo
 - **Copyright**: Copyright © 2024 L. L. Salcedo (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2407.19536 (`arXiv:2407.19536v1`); DOI: https://doi.org/10.1088/1751-8121/ada2c8; J. Phys. A58 (2025) 035202
+- **Source**: https://arxiv.org/abs/2407.19536 (`arXiv:2407.19536v2`); DOI: https://doi.org/10.1088/1751-8121/ada2c8; J. Phys. A58 (2025) 035202
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

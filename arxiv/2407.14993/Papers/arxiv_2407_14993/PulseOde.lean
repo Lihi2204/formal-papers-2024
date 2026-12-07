@@ -39,9 +39,9 @@ Grönwall trajectory separation bounds (`arXiv:2407.14993v1`).
 
 ## Source correspondence
 
-* Lemma A.9 (`\label{lem:snake:lower:ODEprop}`, `sec_app_kernel.tex`) — `pulseField`,
+* Lemma A.9 (`sec_app_kernel.tex`) — `pulseField`,
   `pulseField_mem_odeSmoothClass`, `odeFlow_pulseField_symm`.
-* Lemma A.11 (`\label{lem:snake:lower:Gronwall:ODE}`, `sec_app_kernel.tex`) —
+* Lemma A.11 (`sec_app_kernel.tex`) —
   `pulseGronwallConst`, `norm_odeFlow_pulseField_sub_le_add`,
   `norm_odeFlow_pulseField_sub_le_mul_exp`.
 * Multi-pulse model (`sec_app_snake.tex`) — `pulseSumField`, `pulseSumField_mem_odeSmoothClass`.

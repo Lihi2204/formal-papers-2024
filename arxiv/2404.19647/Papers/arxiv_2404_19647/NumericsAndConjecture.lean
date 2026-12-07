@@ -12,7 +12,7 @@ import TauCeti.NumberTheory.LegendreSymbol.KroneckerSymbol
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Brian Conrey, "Character Sums and the
-   Riemann Hypothesis", arXiv:2404.19647, https://arxiv.org/abs/2404.19647. Original paper
+   Riemann Hypothesis", arXiv:2404.19647v1, https://arxiv.org/abs/2404.19647v1. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,13 +21,13 @@ import TauCeti.NumberTheory.LegendreSymbol.KroneckerSymbol
 -/
 
 /-!
-# Numerical Bounds for `q = 163`, Siegel's Range, and Conjecture 1 for `arXiv:2404.19647`
+# Numerical Bounds for `q = 163`, Siegel's Range, and Conjecture 1 for `arXiv:2404.19647v1`
 
 Formalization of the `q = 163` verification, Erratum #4 (non-constancy of `S_{163}(163 x)` on
 `[a/163, (a+1)/163)`), Corollary 2 (`f(x) ≥ 0` on `[0.043, 0.25]`), Siegel's small-`x`
 positivity range for `f_q(x)`, and the weighted-sum characterizations of `eqn:inequality` and
 Conjecture 1 from Brian Conrey's paper *"Character Sums and the Riemann Hypothesis"*
-(`arXiv:2404.19647`, compiled lines 173–206, 220–222, and 340–358):
+(`arXiv:2404.19647v1`, compiled lines 173–206, 220–222, and 340–358):
 
 - `conreySq_163_half_eq_one`: `S_{163}(163 / 2) = 1`.
 - `erratum_s163_not_const`: `S_{163}(1) = 0 ≠ 1 / 3 = S_{163}(3 / 2)`, refuting the claim on

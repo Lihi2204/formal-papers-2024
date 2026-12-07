@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gleb Smirnov,
-   "Detecting adversarial attacks on random samples", arXiv:2408.06166 (v1),
+   "Detecting adversarial attacks on random samples", arXiv:2408.06166 (v2),
    https://arxiv.org/abs/2408.06166. Original paper copyright (c) 2024 Gleb Smirnov,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -22,7 +22,7 @@ This module develops the analytic theory of the alternating Gaussian lattice ser
 $$g_a(x) = \frac{1}{\sqrt{2\pi}} \sum_{k \in \mathbb{Z}} (-1)^k e^{-(x + ka)^2 / 2},$$
 which governs the central-bin stay probability and sparsity threshold for $\{-a, 0, a\}$-valued
 and $\{-a, a\}$-valued adversarial perturbations of standard normal samples in Gleb Smirnov,
-*Detecting adversarial attacks on random samples* (`arXiv:2408.06166v1`).
+*Detecting adversarial attacks on random samples* (`arXiv:2408.06166v2`).
 
 We establish summability, even symmetry, $a$-anti-periodicity, boundary zeros at $\pm a / 2$,
 factorization through Mathlib's two-variable Jacobi theta function `jacobiTheta₂`, the
@@ -62,7 +62,7 @@ lemmas and Gaussian integral identities.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2408.06166v1`):
+- `main.tex` (`arXiv:2408.06166v2`):
   - Section 1 (`\label{intro}`), Equation (`\label{g}`, lines 187–190):
     `Papers.«arxiv-2408.06166».alternatingGaussian`.
   - Section 4 (`\label{g_testing}`), Poisson summation expansion (lines 532–555):

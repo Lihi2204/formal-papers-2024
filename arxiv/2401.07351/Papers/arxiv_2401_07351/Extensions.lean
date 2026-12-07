@@ -9,17 +9,18 @@ module
    Modifications: AI-generated Lean 4 formalization; no endorsement by the authors is implied.
 -/
 
+public import PaperLib.NumberTheory.Diophantine.PalindromicDigits.BinomialForm
 public import PaperLib.NumberTheory.Diophantine.PalindromicDigits.NagellLjunggren
-public import Papers.arxiv_2401_07351.Basic
 
 import Mathlib.Data.Nat.Digits.Lemmas
+import Papers.arxiv_2401_07351.Basic
 
 /-!
 # Extensions, Nagell--Ljunggren Classification, Conjectures, and Appendix Tables
 
-Formalization of Sections 3 and 4 and Appendix Table 4 (`\label{tab5}`) and Table 5
-(`\label{tab4}`) of Donald L. Kreher and Douglas R. Stinson, *On min-base palindromic
-representations of powers of 2* (`arXiv:2401.07351`, 2024-01-14). All declarations — including
+Formalization of Sections 3 and 4 and Appendix Table 4 and Table 5 of Donald L. Kreher and
+Douglas R. Stinson, *On min-base palindromic representations of powers of 2*
+(`arXiv:2401.07351`, 2024-01-14). All declarations — including
 `Papers.arxiv_2401_07351.theorem_bugeaud_mihailescu` via
 `PaperLib.Nat.bugeaudMihailescu_nagellLjunggren` — are proved unconditionally under standard Lean
 axioms.
@@ -43,11 +44,10 @@ axioms.
   digit expansions.
 - `Papers.arxiv_2401_07351.table5Entries`, `Papers.arxiv_2401_07351.table5Entries_def`,
   `Papers.arxiv_2401_07351.table5_verified`, `Papers.arxiv_2401_07351.table5_exhaustive`: exact
-  verification and completeness of Appendix Table 4 (`\label{tab5}`, `1 ≤ n ≤ 30` in base `3`).
+  verification and completeness of Appendix Table 4 (`1 ≤ n ≤ 30` in base `3`).
 - `Papers.arxiv_2401_07351.table4Entries`, `Papers.arxiv_2401_07351.table4Entries_def`,
   `Papers.arxiv_2401_07351.table4_verified`, `Papers.arxiv_2401_07351.table4_exhaustive`: exact
-  verification and completeness of Appendix Table 5 (`\label{tab4}`, `p ^ n < 2 ^ 30` for primes
-  `3 ≤ p ≤ 29`).
+  verification and completeness of Appendix Table 5 (`p ^ n < 2 ^ 30` for primes `3 ≤ p ≤ 29`).
 - `Papers.arxiv_2401_07351.ConjectureA`, `Papers.arxiv_2401_07351.conjectureA_def`,
   `Papers.arxiv_2401_07351.ConjectureB`, `Papers.arxiv_2401_07351.conjectureB_def`,
   `Papers.arxiv_2401_07351.ConjectureC`, `Papers.arxiv_2401_07351.conjectureC_def`,
@@ -62,12 +62,11 @@ axioms.
 ## Source correspondence
 
 - `main.tex`, Section 3 (lines 673--731):
-  - Theorem 3.1 (`\label{Leonard-p}`, lines 675--683): `theorem_leonard_p`,
-    `theorem_leonard_p_odd_k`.
-  - Theorem 3.2 (`\label{Easy}`, lines 687--694) and remark (line 697): `theorem_easy_I`,
+  - Theorem 3.1 (lines 675--683): `theorem_leonard_p`, `theorem_leonard_p_odd_k`.
+  - Theorem 3.2 (lines 687--694) and remark (line 697): `theorem_easy_I`,
     `theorem_easy_II`, `theorem_easy_III`, `corollary_easy_two_pow_pm_one`,
     `theorem_easy_III_counterexample`, `corollary_easy_zero_counterexample`.
-  - Nagell--Ljunggren equation `(4)` (`\label{NL}`, lines 701--709) and Theorem 3.3
+  - Nagell--Ljunggren equation `(4)` (lines 701--709) and Theorem 3.3
     (`[Bugeaud and Mihăilescu]`, lines 712--728): `nagellLjunggren_iff_palindromic_repunit`,
     `theorem_bugeaud_mihailescu`, `sporadic_nagellLjunggren_digits`.
 - `main.tex`, Section 4 (lines 736--749):
@@ -76,14 +75,14 @@ axioms.
     `conjectureE_def`, `conjectureB_implies_conjectureA`, `conjectureB_implies_conjectureE`,
     `minPalindromicBase_two_pow_sq_le`, `conjectureC_boundary_sharpness`.
 - `main.tex`, Appendix (lines 805--969):
-  - Table 4 (`\label{tab5}`, lines 810--851): `table5Entries`, `table5Entries_def`,
+  - Table 4 (lines 810--851): `table5Entries`, `table5Entries_def`,
     `table5_verified`, `table5_exhaustive`.
-  - Table 5 (`\label{tab4}`, lines 854--969): `table4Entries`, `table4Entries_def`,
+  - Table 5 (lines 854--969): `table4Entries`, `table4Entries_def`,
     `table4_verified`, `table4_exhaustive`.
 
 ## Formalization notes
 
-1. In Section 3, Theorem 3.2 (`\label{Easy}`, lines 687--694) and its remark (line 697):
+1. In Section 3, Theorem 3.2 (lines 687--694) and its remark (line 697):
    - Base `z ≥ 2` is required (`z = 1` is not a valid radix).
    - Parts (II) and (III) and `b(2 ^ n ± 1) = 2` require `1 ≤ n`; at `n = 0`, `2 ^ 0 + 1 = 2` has
      `PaperLib.Nat.minPalindromicBase 2 = 3 ≠ 2` (`corollary_easy_zero_counterexample`).
@@ -91,17 +90,17 @@ axioms.
      `(z ^ n - 1) / (z - 1)` and `z ^ n - 1` has `n` digits equal to `z - 1` (`theorem_easy_III`,
      `theorem_easy_III_counterexample`). The left-hand sides of (I)--(III) also print `z = (...)_z`
      in place of `z ^ n`, `z ^ n + 1`, and `z ^ n - 1`.
-2. On line 708, the repunit base subscript is printed as `z` instead of `x` from equation `(4)`
-   (`\label{NL}`).
-3. In Appendix Table 4 (`\label{tab5}`, line 813), the caption states `n ≤ 25` whereas the table
-   rows (lines 818--847) list `1 ≤ n ≤ 30`. (The Appendix tables also place `\label{tab5}` before
-   `\label{tab4}`, so they compile as Table 4 and Table 5 respectively.)
+2. On line 708, the repunit base subscript is printed as `z` instead of `x` from equation `(4)`.
+3. In Appendix Table 4 (line 813), the caption states `n ≤ 25` whereas the table rows
+   (lines 818--847) list `1 ≤ n ≤ 30`. (In `main.tex`, the two Appendix tables carry internal
+   `.tex` label identifiers `tab5` and `tab4` in reverse order, compiling as Table 4 and Table 5
+   respectively.)
 4. In Section 4 (lines 740--749), Conjectures (a) and (b) apply to `1 ≤ n` (at `n = 0`,
    `PaperLib.Nat.minPalindromicBase 1 = 2 ≠ 2 ^ x - 1`), and Conjecture (c) applies to `2 ≤ a`
    (`conjectureC_boundary_sharpness`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2401_07351
 
@@ -191,10 +190,11 @@ theorem sporadic_nagellLjunggren_digits :
     PaperLib.Nat.isNagellLjunggrenSolution_seven_twenty_four_two.digits_eq,
     PaperLib.Nat.isNagellLjunggrenSolution_eighteen_seven_three_three.digits_eq⟩
 
-/-! ### Appendix Table 4 (`\label{tab5}`): Base-3 Expansions of `2 ^ n` (`1 ≤ n ≤ 30`) -/
+/-! ### Appendix Table 4: Base-3 Expansions of `2 ^ n` (`1 ≤ n ≤ 30`) -/
 
 /-- All 30 rows `(n, α, beDigits)` representing `2 ^ n` in base `3` for `1 ≤ n ≤ 30`
 (big-endian digit lists scaled by `α`). -/
+@[expose]
 def table5Entries : List (ℕ × ℕ × List ℕ) :=
   [ (1, 2, [1]),
     (2, 1, [1, 1]),
@@ -335,11 +335,12 @@ theorem table5_exhaustive {n : ℕ} (h1 : 1 ≤ n) (h30 : n ≤ 30) :
   subst hm_n
   exact ⟨α, beDigits, hm_mem⟩
 
-/-! ### Appendix Table 5 (`\label{tab4}`): Prime Powers `p ^ n < 2 ^ 30` (`3 ≤ p ≤ 29`) -/
+/-! ### Appendix Table 5: Prime Powers `p ^ n < 2 ^ 30` (`3 ≤ p ≤ 29`) -/
 
 /-- All 82 rows `(p, n, b, α, beDigits)` covering every prime power `p ^ n < 2 ^ 30` with
 `3 ≤ p ≤ 29` prime and `1 ≤ n`, giving its minimum palindromic base `b`, multiplier `α`, and
 scaled big-endian base-`b` digits. -/
+@[expose]
 def table4Entries : List (ℕ × ℕ × ℕ × ℕ × List ℕ) :=
   [ (3, 1, 2, 1, [1, 1]), (3, 2, 2, 1, [1, 0, 0, 1]), (3, 3, 2, 1, [1, 1, 0, 1, 1]),
     (3, 4, 8, 1, [1, 2, 1]), (3, 5, 8, 3, [1, 2, 1]), (3, 6, 8, 1, [1, 3, 3, 1]),
@@ -560,6 +561,7 @@ theorem table4_exhaustive {p n : ℕ} (hp : p.Prime) (hp3 : 3 ≤ p) (hp29 : p �
 
 /-- Kreher--Stinson Conjecture (a): for every `n ≥ 1`,
 `PaperLib.Nat.minPalindromicBase (2 ^ n)` has the form `2 ^ x - 1` for some `x`. -/
+@[expose]
 def ConjectureA : Prop :=
   ∀ n : ℕ, 1 ≤ n → ∃ x : ℕ, PaperLib.Nat.minPalindromicBase (2 ^ n) = 2 ^ x - 1
 
@@ -570,6 +572,7 @@ theorem conjectureA_def :
 
 /-- Kreher--Stinson Conjecture (b): for every `n ≥ 1`, `2 ^ n` has binomial form in its minimum
 palindromic base. -/
+@[expose]
 def ConjectureB : Prop :=
   ∀ n : ℕ, 1 ≤ n →
     PaperLib.Nat.IsBinomialFormInBase (PaperLib.Nat.minPalindromicBase (2 ^ n)) (2 ^ n)
@@ -583,6 +586,7 @@ theorem conjectureB_def :
 
 /-- Kreher--Stinson Conjecture (c): for every `a ≥ 2`,
 `PaperLib.Nat.minPalindromicBase (2 ^ (a ^ 2)) = 2 ^ a - 1`. -/
+@[expose]
 def ConjectureC : Prop :=
   ∀ a : ℕ, 2 ≤ a → PaperLib.Nat.minPalindromicBase (2 ^ (a ^ 2)) = 2 ^ a - 1
 
@@ -593,6 +597,7 @@ theorem conjectureC_def :
 
 /-- Kreher--Stinson Conjecture (d): for every base `b > 1`, only finitely many powers `2 ^ n` have
 minimum palindromic base `b`. -/
+@[expose]
 def ConjectureD : Prop :=
   ∀ b : ℕ, 1 < b → {n : ℕ | PaperLib.Nat.minPalindromicBase (2 ^ n) = b}.Finite
 
@@ -603,6 +608,7 @@ theorem conjectureD_def :
 
 /-- Kreher--Stinson Conjecture (e): `PaperLib.Nat.minPalindromicBase (2 ^ n) = 3` if and only if
 `n ∈ {1, 2, 3, 4}`. -/
+@[expose]
 def ConjectureE : Prop :=
   ∀ n : ℕ, PaperLib.Nat.minPalindromicBase (2 ^ n) = 3 ↔ n = 1 ∨ n = 2 ∨ n = 3 ∨ n = 4
 

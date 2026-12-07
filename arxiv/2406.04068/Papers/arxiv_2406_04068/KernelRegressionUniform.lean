@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Muthu Chidambaram, Rong Ge, "Reassessing
    How to Compare and Improve the Calibration of Machine Learning Models", arXiv:2406.04068
-   (v1), https://arxiv.org/abs/2406.04068v1. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2406.04068v2. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
 
 This module completes the formalization of the repaired uniform kernel regression theorem
 (`theoremdevroye`) in Appendix C (`sec:calsharpproofs`) of Chidambaram and Ge (2024)
-(`arXiv:2406.04068v1`), together with its 1D specialization on compact intervals `[a, b]`
+(`arXiv:2406.04068v2`), together with its 1D specialization on compact intervals `[a, b]`
 (`a < b`):
 
 1. `levelThresh`, `levelWeight`, and `stepLevelApprox`: geometric level-set decomposition `S_J` of
@@ -37,7 +37,7 @@ This module completes the formalization of the repaired uniform kernel regressio
    `isAhlforsRegularDist_of_interval`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped BigOperators ENNReal NNReal Topology
@@ -47,13 +47,13 @@ namespace Papers.arxiv_2406_04068
 section GeometricLevelSets
 
 /-- Geometric level threshold `K* * (1 - θ)^j` used in the level-set decomposition. -/
-noncomputable def levelThresh (θ Kstar : ℝ) (j : ℕ) : ℝ := Kstar * (1 - θ) ^ j
+@[expose] noncomputable def levelThresh (θ Kstar : ℝ) (j : ℕ) : ℝ := Kstar * (1 - θ) ^ j
 
 lemma levelThresh_def (θ Kstar : ℝ) (j : ℕ) :
     levelThresh θ Kstar j = Kstar * (1 - θ) ^ j := rfl
 
 /-- Weight attached to the `j`-th level indicator in the truncated `J`-step approximation. -/
-noncomputable def levelWeight (θ Kstar : ℝ) (J j : ℕ) : ℝ :=
+@[expose] noncomputable def levelWeight (θ Kstar : ℝ) (J j : ℕ) : ℝ :=
   if j < J then levelThresh θ Kstar j - levelThresh θ Kstar (j + 1)
   else levelThresh θ Kstar J
 
@@ -62,7 +62,7 @@ lemma levelWeight_def (θ Kstar : ℝ) (J j : ℕ) :
       else levelThresh θ Kstar J := rfl
 
 /-- Geometric level-set step approximation `S_J(v)` of `v ∈ [0, K*]`. -/
-noncomputable def stepLevelApprox (θ Kstar : ℝ) (J : ℕ) (v : ℝ) : ℝ :=
+@[expose] noncomputable def stepLevelApprox (θ Kstar : ℝ) (J : ℕ) (v : ℝ) : ℝ :=
   ∑ j ∈ Finset.range (J + 1),
     levelWeight θ Kstar J j * (Set.Ici (levelThresh θ Kstar j)).indicator 1 v
 
@@ -191,24 +191,24 @@ end GeometricLevelSets
 section SlabPartition
 
 /-- Left endpoint of the `m`-th equal-width slab in `[-B, B]`. -/
-noncomputable def slabLeft (B : ℝ) (M₀ : ℕ) (m : Fin M₀) : ℝ :=
+@[expose] noncomputable def slabLeft (B : ℝ) (M₀ : ℕ) (m : Fin M₀) : ℝ :=
   -B + (m : ℝ) * (2 * B / (M₀ : ℝ))
 
 /-- Right endpoint of the `m`-th equal-width slab in `[-B, B]`. -/
-noncomputable def slabRight (B : ℝ) (M₀ : ℕ) (m : Fin M₀) : ℝ :=
+@[expose] noncomputable def slabRight (B : ℝ) (M₀ : ℕ) (m : Fin M₀) : ℝ :=
   -B + ((m : ℝ) + 1) * (2 * B / (M₀ : ℝ))
 
 /-- Midpoint center `y_m` of the `m`-th equal-width slab in `[-B, B]`. -/
-noncomputable def slabCenter (B : ℝ) (M₀ : ℕ) (m : Fin M₀) : ℝ :=
+@[expose] noncomputable def slabCenter (B : ℝ) (M₀ : ℕ) (m : Fin M₀) : ℝ :=
   -B + ((m : ℝ) + 1 / 2) * (2 * B / (M₀ : ℝ))
 
 /-- Measurable interval `A_m` of the `M₀`-part partition of `[-B, B]`. -/
-noncomputable def slabSet (B : ℝ) (M₀ : ℕ) (m : Fin M₀) : Set ℝ :=
+@[expose] noncomputable def slabSet (B : ℝ) (M₀ : ℕ) (m : Fin M₀) : Set ℝ :=
   if m.val + 1 < M₀ then Set.Ico (slabLeft B M₀ m) (slabRight B M₀ m)
   else Set.Icc (slabLeft B M₀ m) B
 
 /-- Step approximation `s_M(e) = ∑ m, y_m * 1_{A_m}(e)` on `[-B, B]`. -/
-noncomputable def slabStepFn (B : ℝ) (M₀ : ℕ) (e : ℝ) : ℝ :=
+@[expose] noncomputable def slabStepFn (B : ℝ) (M₀ : ℕ) (e : ℝ) : ℝ :=
   ∑ m : Fin M₀, slabCenter B M₀ m * (slabSet B M₀ m).indicator 1 e
 
 lemma slabStepFn_def (B : ℝ) (M₀ : ℕ) (e : ℝ) :
@@ -770,7 +770,7 @@ private lemma tendsto_essSup_zero_of_unif {α : Type*} [TopologicalSpace α] [Me
   rw [Real.dist_eq, sub_zero, abs_of_nonneg h0_le]
   linarith
 
-/-- **Repaired Devroye uniform convergence theorem** (`theoremdevroye`, `arXiv:2406.04068v1`,
+/-- **Repaired Devroye uniform convergence theorem** (`theoremdevroye`, `arXiv:2406.04068v2`,
 Appendix C): under `IsRepairedKernel d K` (`u^d L(u) → 0`), `IsAhlforsRegularDist d P`, `1 ≤ d`,
 `σ_n → 0`, and `n σ_n^{2d} / log n → ∞`, the Nadaraya–Watson estimator converges uniformly on
 `supp(P_X)` and in `essSup` almost surely, under standard Lean axioms. -/
@@ -851,15 +851,16 @@ end UniformConvergenceD
 section Specialization1D
 
 /-- 1D Nadaraya–Watson kernel denominator `∑ i, K ((x - X i) / σ)` on `ℝ`. -/
+@[expose]
 noncomputable def kernelRegDenom1D {n : ℕ} (K : ℝ → ℝ) (σ : ℝ) (X : Fin n → ℝ) (x : ℝ) : ℝ :=
   ∑ i : Fin n, K (σ⁻¹ * (x - X i))
 
 lemma kernelRegDenom1D_def {n : ℕ} (K : ℝ → ℝ) (σ : ℝ) (X : Fin n → ℝ) (x : ℝ) :
     kernelRegDenom1D K σ X x = ∑ i : Fin n, K (σ⁻¹ * (x - X i)) := rfl
 
-/-- 1D Nadaraya–Watson kernel regression estimator (`\eqref{kernelreg}`) on `ℝ` (guarded to `0`
+/-- 1D Nadaraya–Watson kernel regression estimator (Eq. (4.8)) on `ℝ` (guarded to `0`
 when the denominator vanishes). -/
-noncomputable def kernelRegEstimator1D {n : ℕ} (K : ℝ → ℝ) (σ : ℝ) (X : Fin n → ℝ)
+@[expose] noncomputable def kernelRegEstimator1D {n : ℕ} (K : ℝ → ℝ) (σ : ℝ) (X : Fin n → ℝ)
     (Y : Fin n → ℝ) (x : ℝ) : ℝ :=
   if kernelRegDenom1D K σ X x = 0 then 0
   else (∑ i : Fin n, K (σ⁻¹ * (x - X i)) * Y i) / kernelRegDenom1D K σ X x
@@ -888,7 +889,7 @@ lemma kernelRegEstimator1D_mem_Icc_of_zero_mem {n : ℕ} {K : ℝ → ℝ} (hK_n
   exact kernelRegEstimator_mem_Icc_of_zero_mem (fun _ ↦ hK_nn _) σ _ Y _ h0 hY
 
 /-- 1D analogue of `IsPaperKernel 1` (`kernelassumpt`) directly on `ℝ → ℝ`. -/
-def IsPaperKernel1D (K : ℝ → ℝ) : Prop :=
+@[expose] def IsPaperKernel1D (K : ℝ → ℝ) : Prop :=
   ∃ (L : ℝ → ℝ) (Kstar : ℝ), (∀ x, K x ∈ Set.Icc 0 Kstar) ∧ (∀ x, K x = L |x|) ∧
     AntitoneOn L (Set.Ici 0) ∧ Tendsto (fun u : ℝ ↦ u * L u) atTop (𝓝 0) ∧
     ∃ ustar > 0, 0 < L ustar
@@ -898,7 +899,6 @@ lemma isPaperKernel1D_def (K : ℝ → ℝ) :
       (∀ x, K x = L |x|) ∧ AntitoneOn L (Set.Ici 0) ∧
       Tendsto (fun u : ℝ ↦ u * L u) atTop (𝓝 0) ∧ ∃ ustar > 0, 0 < L ustar) := rfl
 
-@[simp]
 lemma isPaperKernel1D_iff {K : ℝ → ℝ} :
     IsPaperKernel1D K ↔ ∃ (L : ℝ → ℝ) (Kstar : ℝ), (∀ x, K x ∈ Set.Icc 0 Kstar) ∧
       (∀ x, K x = L |x|) ∧ AntitoneOn L (Set.Ici 0) ∧
@@ -915,7 +915,7 @@ lemma IsPaperKernel1D.toIsRepairedKernel_one {K : ℝ → ℝ} (hK : IsPaperKern
   rw [Function.comp_apply, heq, hnorm]
 
 /-- 1D analogue of `IsPaperDist 1` (`distassumpt`) directly on `ℝ × ℝ`. -/
-def IsPaperDist1D (P : Measure (ℝ × ℝ)) : Prop :=
+@[expose] def IsPaperDist1D (P : Measure (ℝ × ℝ)) : Prop :=
   IsCompact (P.map Prod.fst).support ∧
   ∃ (p : ℝ → ℝ) (m : ℝ → ℝ) (M B c₀ : ℝ),
     0 < c₀ ∧ 0 ≤ M ∧ 0 ≤ B ∧ (∀ x, 0 ≤ p x) ∧ Measurable p ∧
@@ -1141,6 +1141,114 @@ theorem theoremdevroye_interval_real
   filter_upwards [hae_1d] with ω hω
   exact ⟨hω, tendsto_essSup_zero_of_unif (P_1d.map Prod.fst) _
     fun ε hε ↦ (hω ε hε).mono fun _ hn x hx ↦ hn x (hsupp ▸ hx)⟩
+
+/-- Non-vacuity witness for `IsPaperKernel1D`: $K(x) = (1 + |x|)^{-2}$. -/
+theorem isPaperKernel1D_inv_one_add_abs_sq :
+    IsPaperKernel1D (fun x : ℝ ↦ ((1 + |x|) ^ 2)⁻¹) := by
+  refine ⟨fun u : ℝ ↦ ((1 + max u 0) ^ 2)⁻¹, 1, fun x ↦ ?_, fun x ↦ ?_, ?_, ?_, 1,
+    zero_lt_one, by norm_num⟩
+  · have h1 : 1 ≤ 1 + |x| := by linarith [abs_nonneg x]
+    exact ⟨inv_nonneg.mpr (by positivity), inv_le_one_of_one_le₀ (by nlinarith)⟩
+  · dsimp only
+    rw [max_eq_left (abs_nonneg x)]
+  · intro u hu v hv huv
+    rw [Set.mem_Ici] at hu hv
+    dsimp only
+    rw [max_eq_left hu, max_eq_left hv]
+    exact inv_anti₀ (by nlinarith) (by nlinarith)
+  · refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
+      tendsto_inv_atTop_zero ?_ ?_
+    · filter_upwards [eventually_ge_atTop (0 : ℝ)] with u hu
+      positivity
+    · filter_upwards [eventually_ge_atTop (1 : ℝ)] with u hu
+      have hu_nn : 0 ≤ u := zero_le_one.trans hu
+      have hsq : u ^ 2 ≤ (1 + u) ^ 2 := by nlinarith
+      rw [max_eq_left hu_nn]
+      calc u * ((1 + u) ^ 2)⁻¹
+          ≤ u * (u ^ 2)⁻¹ :=
+            mul_le_mul_of_nonneg_left (inv_anti₀ (sq_pos_of_pos (by linarith)) hsq) hu_nn
+        _ = u⁻¹ := by field_simp [(by linarith : (0 : ℝ) < u).ne']
+
+/-- Non-vacuity witness for `IsPaperDist1D`: uniform distribution on `[0, 1]` with `Y = X`. -/
+theorem isPaperDist1D_uniform_Icc :
+    IsPaperDist1D ((volume.restrict (Set.Icc (0 : ℝ) 1)).map (fun x : ℝ ↦ (x, x))) := by
+  classical
+  let μ₀ : Measure ℝ := volume.restrict (Set.Icc (0 : ℝ) 1)
+  let P : Measure (ℝ × ℝ) := μ₀.map (fun x : ℝ ↦ (x, x))
+  have : IsProbabilityMeasure μ₀ :=
+    ⟨by rw [Measure.restrict_apply_univ, Real.volume_Icc]; norm_num⟩
+  have hf_meas : Measurable (fun x : ℝ ↦ (x, x)) := measurable_id.prodMk measurable_id
+  have : IsProbabilityMeasure P :=
+    (Measure.isProbabilityMeasure_map_iff hf_meas.aemeasurable).mpr inferInstance
+  have hmap : P.map Prod.fst = μ₀ := by
+    rw [Measure.map_map measurable_fst hf_meas]
+    exact Measure.map_id
+  have hsupp : (P.map Prod.fst).support = Set.Icc (0 : ℝ) 1 := by
+    rw [hmap]
+    refine Set.Subset.antisymm ?_ ?_
+    · refine Measure.support_subset_of_isClosed (μ := μ₀) isClosed_Icc ?_
+      rw [mem_ae_iff, Measure.restrict_apply isClosed_Icc.measurableSet.compl,
+        Set.compl_inter_self, measure_empty]
+    · intro x hx
+      rw [Measure.mem_support_iff_forall]
+      intro U hU
+      obtain ⟨r, hr, hrU⟩ := Metric.mem_nhds_iff.mp hU
+      refine lt_of_lt_of_le ?_ (μ₀.mono hrU)
+      have hlt : max (0 : ℝ) (x - r / 2) < min 1 (x + r / 2) := by
+        simp only [lt_min_iff, max_lt_iff]
+        exact ⟨⟨zero_lt_one, by linarith [hx.2]⟩, ⟨by linarith [hx.1], by linarith⟩⟩
+      have hsub : Set.Ioo (max (0 : ℝ) (x - r / 2)) (min 1 (x + r / 2)) ⊆
+          Metric.ball x r ∩ Set.Icc (0 : ℝ) 1 := by
+        intro y hy
+        refine ⟨Metric.mem_ball.mpr ?_, ⟨?_, ?_⟩⟩
+        · rw [Real.dist_eq, abs_lt]
+          have h1 : x - r / 2 < y := (le_max_right _ _).trans_lt hy.1
+          have h2 : y < x + r / 2 := hy.2.trans_le (min_le_right _ _)
+          constructor <;> linarith
+        · exact ((le_max_left _ _).trans_lt hy.1).le
+        · exact (hy.2.trans_le (min_le_left _ _)).le
+      have hpos : 0 < volume (Set.Ioo (max (0 : ℝ) (x - r / 2)) (min 1 (x + r / 2))) := by
+        rw [Real.volume_Ioo]
+        exact ENNReal.ofReal_pos.mpr (sub_pos.mpr hlt)
+      change 0 < μ₀ (Metric.ball x r)
+      rw [Measure.restrict_apply Metric.isOpen_ball.measurableSet]
+      exact lt_of_lt_of_le hpos (measure_mono hsub)
+  have hPX_eq : P.map Prod.fst =
+      volume.withDensity (fun x : ℝ ↦ ENNReal.ofReal (if x ∈ Set.Icc (0 : ℝ) 1 then 1 else 0)) := by
+    rw [hmap]
+    refine Measure.ext fun s hs ↦ ?_
+    rw [Measure.restrict_apply hs, withDensity_apply _ hs]
+    have heq : (fun x : ℝ ↦ ENNReal.ofReal (if x ∈ Set.Icc (0 : ℝ) 1 then (1 : ℝ) else 0)) =
+        (Set.Icc (0 : ℝ) 1).indicator (1 : ℝ → ℝ≥0∞) := by
+      ext x; split_ifs with hx <;> simp [hx]
+    rw [heq, setLIntegral_indicator measurableSet_Icc]
+    simp [Set.inter_comm]
+  have hae : ∀ᵐ z ∂P, z.2 = z.1 := by
+    have hm_set : MeasurableSet {z : ℝ × ℝ | z.2 = z.1} :=
+      measurableSet_eq_fun measurable_snd measurable_fst
+    rw [ae_map_iff hf_meas.aemeasurable hm_set]
+    exact ae_of_all _ fun _ ↦ rfl
+  have hce : P[Prod.snd | MeasurableSpace.comap Prod.fst inferInstance] =ᵐ[P] fun z ↦ z.1 := by
+    have hcongr := condExp_congr_ae (m := MeasurableSpace.comap Prod.fst inferInstance) hae
+    have hsm : StronglyMeasurable[MeasurableSpace.comap Prod.fst inferInstance]
+        (fun z : ℝ × ℝ ↦ z.1) :=
+      (measurable_iff_comap_le.mpr le_rfl).stronglyMeasurable
+    have hzm : ∀ᵐ z ∂P, |z.1| ≤ 1 := by
+      have hm_set : MeasurableSet {z : ℝ × ℝ | |z.1| ≤ 1} :=
+        measurableSet_le (continuous_abs.measurable.comp measurable_fst) measurable_const
+      rw [ae_map_iff hf_meas.aemeasurable hm_set]
+      filter_upwards [ae_restrict_mem measurableSet_Icc] with x hx
+      exact abs_le.mpr ⟨by linarith [hx.1], hx.2⟩
+    have hint : Integrable (fun z : ℝ × ℝ ↦ z.1) P :=
+      Integrable.of_bound measurable_fst.aestronglyMeasurable 1
+        (by simpa [Real.norm_eq_abs] using hzm)
+    exact hcongr.trans (condExp_of_stronglyMeasurable measurable_fst.comap_le hsm hint).eventuallyEq
+  refine isPaperDist1D_of_interval ⟨0, 1, hsupp⟩ zero_lt_one le_rfl
+    (fun x ↦ by split_ifs <;> norm_num)
+    (Measurable.ite measurableSet_Icc measurable_const measurable_const)
+    hPX_eq (fun x hx ↦ by rw [hsupp] at hx; split_ifs with h <;> [exact le_rfl; exact absurd hx h])
+    measurable_id continuousOn_id hce ?_
+  filter_upwards [hae] with z hz; simp [hz]
 
 end Specialization1D
 

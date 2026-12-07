@@ -20,10 +20,10 @@ import Mathlib.MeasureTheory.Integral.Prod
 Formalizes the conditionally-complete-lattice weak minimax inequalities, single-letter plain Random
 Duality Theory (RDT) Lagrangians and exact Gaussian expectation identities (for 2-layer, 3-layer,
 and general `(d + 2)`-layer networks), partially lifted RDT cumulant saddle-point objectives, and
-the finite-`n`-to-asymptotic lower-bound bridge for `liftedDualPot2` and `phiBar0_2ScaledBall` from
-Mihailo Stojnic, *"Deep ReLU networks -- injectivity capacity upper bounds"*, `arXiv:2412.19677v1`
-(Sections 3.1.1, 3.1.2, 3.2, 4.1, and 4.2). Everything in this module is proved under standard
-Lean axioms.
+the finite-`n`-to-asymptotic lower-bound bridge for `liftedDualPot2` and `phiBar0TwoScaledBall`
+from Mihailo Stojnic, *"Deep ReLU networks -- injectivity capacity upper bounds"*,
+`arXiv:2412.19677v1` (Sections 3.1.1, 3.1.2, 3.2, 4.1, and 4.2). Everything in this module is
+proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -31,7 +31,7 @@ Lean axioms.
   `(eq:3layhrd8)`).
 - `lagrangian1_2`, `rdtKernel2`, `rdtObjective2`, `sInf_lagrangian1_2_eq`,
   `integral_sInf_lagrangian1_2_eq_rdtKernel2`: 2-layer plain RDT Lagrangian and expectation.
-- `lagrangian1_3`, `rdtKernel3`, `rdtObjective3`, `sInf_lagrangian1_3_eq`,
+- `lagrangian1Three`, `rdtKernel3`, `rdtObjective3`, `sInf_lagrangian1_3_eq`,
   `integral_sInf_lagrangian1_3_eq_rdtKernel3`: 3-layer plain RDT Lagrangian and expectation.
 - `prevRadius`, `rdtKernelMulti`, `rdtObjectiveMulti`, `rdtKernelMulti_zero_eq_rdtKernel2`,
   `rdtKernelMulti_one_eq_rdtKernel3`: general `(d + 2)`-layer plain RDT kernel and specializations.
@@ -41,13 +41,13 @@ Lean axioms.
 - `liftedCellLowerBound`, `integral_exp_liftedCellLowerBound_eq`,
   `eventually_ge_sub_liftedDualPot2`, `le_limUnder_liftedDualPot2`,
   `plRdtObjective2BallAtC3_le_phiBar0_2ScaledBall`: exact finite-`n` factored Gaussian MGF identity
-  and unconditional asymptotic lower bound on `phiBar0_2ScaledBall`.
+  and unconditional asymptotic lower bound on `phiBar0TwoScaledBall`.
 
 ## Source correspondence
 
 - `lagrangian1_2`, `rdtKernel2`, `rdtObjective2`: `(eq:hrd7)`, `(eq:hrd8)`, `(eq:hrd16)`,
   `(eq:hrd17)`.
-- `lagrangian1_3`, `rdtKernel3`, `rdtObjective3`: `(eq:3layhrd7)`, `(eq:3layhrd8)`,
+- `lagrangian1Three`, `rdtKernel3`, `rdtObjective3`: `(eq:3layhrd7)`, `(eq:3layhrd8)`,
   `(eq:3layhrd16)`, `(eq:3layhrd17)`.
 - `rdtKernelMulti`, `rdtObjectiveMulti`: `(eq:3layhrd18)`–`(eq:3layhrd20)`.
 - `plRdtKernel2`, `plRdtObjective2`, `plRdtObjective2BallAtC3_le_phiBar0_2ScaledBall`:
@@ -263,7 +263,7 @@ theorem integral_sInf_lagrangian1_2_eq_rdtKernel2 (mode : InjectivityMode) {α�
   rw [hI1, hI2, rdtKernel2_def]; dsimp [c₀, c₂, ν₁]; ring
 
 /-- Single-letter 3-layer asymptotic plain RDT Lagrangian `ℒ₁(ν, γ, γ₂)` from `(eq:3layhrd7)`. -/
-noncomputable def lagrangian1_3 (mode : InjectivityMode)
+noncomputable def lagrangian1Three (mode : InjectivityMode)
     (α₁ α₂ α₃ g₁ g₂ g₃ h₂ h₃ r r₂ gbar1 gbar2 gbar3 ν γ γ₂ z t t₁ : ℝ) : ℝ :=
   gbar1 + α₁ * ((g₁ - z) ^ 2 / (4 * gbar1) + relu z * h₂ + γ * relu z ^ 2) +
     r * (gbar2 + α₂ * ((g₂ - t / r) ^ 2 / (4 * gbar2) + relu (t / r) * h₃ +
@@ -274,14 +274,14 @@ noncomputable def lagrangian1_3 (mode : InjectivityMode)
 
 theorem lagrangian1_3_def (mode : InjectivityMode)
     (α₁ α₂ α₃ g₁ g₂ g₃ h₂ h₃ r r₂ gbar1 gbar2 gbar3 ν γ γ₂ z t t₁ : ℝ) :
-    lagrangian1_3 mode α₁ α₂ α₃ g₁ g₂ g₃ h₂ h₃ r r₂ gbar1 gbar2 gbar3 ν γ γ₂ z t t₁ =
+    lagrangian1Three mode α₁ α₂ α₃ g₁ g₂ g₃ h₂ h₃ r r₂ gbar1 gbar2 gbar3 ν γ γ₂ z t t₁ =
       gbar1 + α₁ * ((g₁ - z) ^ 2 / (4 * gbar1) + relu z * h₂ + γ * relu z ^ 2) +
         r * (gbar2 + α₂ * ((g₂ - t / r) ^ 2 / (4 * gbar2) + relu (t / r) * h₃ +
           γ₂ * relu (t / r) ^ 2)) +
         gbar3 + α₃ * (r₂ ^ 2 * ((g₃ - t₁ / r₂) ^ 2 +
           (4 * gbar3 * ν / r₂ ^ 2) * realSign (t₁ / r₂)) / (4 * gbar3)) -
         ν * (2 * (mode.threshold 1 : ℝ) - α₃) - γ * r ^ 2 - γ₂ * r₂ ^ 2 / r - 1 := by
-  unfold lagrangian1_3; rfl
+  unfold lagrangian1Three; rfl
 
 /-- Deterministic 3-layer plain RDT saddle-point kernel from `(eq:3layhrd7)`, `(eq:3layhrd16)`,
 and `(eq:3layhrd17)` (retaining `\gamma_2` from `(eq:3layhrd7)` and `(eq:3layhrd19)`). -/
@@ -316,14 +316,14 @@ theorem rdtObjective3_def (mode : InjectivityMode) (α₁ α₂ α₃ : ℝ) :
           w = rdtKernel3 mode α₁ α₂ α₃ r r₂ gbar1 gbar2 gbar3 ν γ γ₂}} := by
   unfold rdtObjective3; rfl
 
-/-- Exact inner minimization of `lagrangian1_3` over `(z, t, t₁) ∈ ℝ³`. -/
+/-- Exact inner minimization of `lagrangian1Three` over `(z, t, t₁) ∈ ℝ³`. -/
 theorem sInf_lagrangian1_3_eq (mode : InjectivityMode) {α₁ α₂ α₃ : ℝ}
     (hα₁ : 0 ≤ α₁) (hα₂ : 0 ≤ α₂) (hα₃ : 0 ≤ α₃) (g₁ g₂ g₃ h₂ h₃ : ℝ)
     {r r₂ gbar1 gbar2 gbar3 ν γ γ₂ : ℝ}
     (hr : 0 < r) (hr₂ : 0 < r₂) (hgbar1 : 0 < gbar1) (hgbar2 : 0 < gbar2) (hgbar3 : 0 < gbar3)
     (hν : 0 ≤ ν) (hden1 : 0 < 1 + 4 * γ * gbar1) (hden2 : 0 < 1 + 4 * γ₂ * gbar2) :
     sInf {v : ℝ | ∃ z t t₁ : ℝ,
-        v = lagrangian1_3 mode α₁ α₂ α₃ g₁ g₂ g₃ h₂ h₃ r r₂ gbar1 gbar2 gbar3 ν γ γ₂ z t t₁} =
+        v = lagrangian1Three mode α₁ α₂ α₃ g₁ g₂ g₃ h₂ h₃ r r₂ gbar1 gbar2 gbar3 ν γ γ₂ z t t₁} =
       gbar1 + α₁ * fq1Bar g₁ h₂ gbar1 γ - γ * r ^ 2 +
         r * (gbar2 + α₂ * fq1Bar g₂ h₃ gbar2 γ₂ - γ₂ * r₂ ^ 2 / r ^ 2) +
         gbar3 + (α₃ * r₂ ^ 2 / (4 * gbar3)) * (g₃ ^ 2 + fq2Bar g₃ (4 * gbar3 * ν / r₂ ^ 2)) -
@@ -338,7 +338,7 @@ theorem sInf_lagrangian1_3_eq (mode : InjectivityMode) {α₁ α₂ α₃ : ℝ}
   obtain ⟨z₀, hz₀⟩ := exists_fq1InnerObj_eq_fq1Bar (g₁ := g₁) (h₂ := h₂) hgbar1 hden1
   obtain ⟨w₀, hw₀⟩ := exists_fq1InnerObj_eq_fq1Bar (g₁ := g₂) (h₂ := h₃) hgbar2 hden2
   have hrew : ∀ z t t₁ : ℝ,
-      lagrangian1_3 mode α₁ α₂ α₃ g₁ g₂ g₃ h₂ h₃ r r₂ gbar1 gbar2 gbar3 ν γ γ₂ z t t₁ =
+      lagrangian1Three mode α₁ α₂ α₃ g₁ g₂ g₃ h₂ h₃ r r₂ gbar1 gbar2 gbar3 ν γ γ₂ z t t₁ =
         (gbar1 + α₁ * fq1InnerObj g₁ h₂ gbar1 γ z - γ * r ^ 2 +
           r * (gbar2 + α₂ * fq1InnerObj g₂ h₃ gbar2 γ₂ (t / r) - γ₂ * r₂ ^ 2 / r ^ 2) + gbar3 -
           ν * (2 * (mode.threshold 1 : ℝ) - α₃) - 1) + c * fq2InnerObj g₃ ν₁ (t₁ / r₂) := by
@@ -346,7 +346,7 @@ theorem sInf_lagrangian1_3_eq (mode : InjectivityMode) {α₁ α₂ α₃ : ℝ}
     dsimp [c, ν₁]; field_simp [hr.ne', hr₂.ne', hgbar1.ne', hgbar2.ne', hgbar3.ne']; ring
   have hres := sInf_affine_fq2InnerObj (g₂ := g₃) hc hν₁
     (S := {v : ℝ | ∃ z t t₁ : ℝ,
-      v = lagrangian1_3 mode α₁ α₂ α₃ g₁ g₂ g₃ h₂ h₃ r r₂ gbar1 gbar2 gbar3 ν γ γ₂ z t t₁})
+      v = lagrangian1Three mode α₁ α₂ α₃ g₁ g₂ g₃ h₂ h₃ r r₂ gbar1 gbar2 gbar3 ν γ γ₂ z t t₁})
     (b := b) ?_ ?_
   · rw [hres]; dsimp [b, c, ν₁]; ring
   · rintro _ ⟨z, t, t₁, rfl⟩; rw [hrew z t t₁]
@@ -361,7 +361,7 @@ theorem sInf_lagrangian1_3_eq (mode : InjectivityMode) {α₁ α₂ α₃ : ℝ}
       rw [hrew z₀ (r * w₀) (r₂ * u), hz₀, mul_div_cancel_left₀ w₀ hr.ne', hw₀,
         mul_div_cancel_left₀ u hr₂.ne']⟩
 
-/-- Exact Gaussian expectation of `inf_{z, t, t₁} lagrangian1_3` under `N(0, 1)⁵`, matching
+/-- Exact Gaussian expectation of `inf_{z, t, t₁} lagrangian1Three` under `N(0, 1)⁵`, matching
 `(eq:3layhrd16)` and `(eq:3layhrd17)`. -/
 theorem integral_sInf_lagrangian1_3_eq_rdtKernel3 (mode : InjectivityMode) {α₁ α₂ α₃ : ℝ}
     (hα₁ : 0 ≤ α₁) (hα₂ : 0 ≤ α₂) (hα₃ : 0 ≤ α₃) {r r₂ gbar1 gbar2 gbar3 ν γ γ₂ : ℝ}
@@ -369,7 +369,7 @@ theorem integral_sInf_lagrangian1_3_eq_rdtKernel3 (mode : InjectivityMode) {α�
     (hν : 0 ≤ ν) (hden1 : 0 < 1 + 4 * γ * gbar1) (hden2 : 0 < 1 + 4 * γ₂ * gbar2) :
     ∫ p : ℝ × ℝ × ℝ × ℝ × ℝ,
       sInf {v : ℝ | ∃ z t t₁ : ℝ,
-        v = lagrangian1_3 mode α₁ α₂ α₃ p.1 p.2.1 p.2.2.1 p.2.2.2.1 p.2.2.2.2
+        v = lagrangian1Three mode α₁ α₂ α₃ p.1 p.2.1 p.2.2.1 p.2.2.2.1 p.2.2.2.2
           r r₂ gbar1 gbar2 gbar3 ν γ γ₂ z t t₁}
       ∂((gaussianReal 0 1).prod ((gaussianReal 0 1).prod ((gaussianReal 0 1).prod
         ((gaussianReal 0 1).prod (gaussianReal 0 1))))) =
@@ -384,7 +384,7 @@ theorem integral_sInf_lagrangian1_3_eq_rdtKernel3 (mode : InjectivityMode) {α�
   let c₃ := α₃ * r₂ ^ 2 / (4 * gbar3)
   have hcongr : ∀ p : ℝ × ℝ × ℝ × ℝ × ℝ,
       sInf {v : ℝ | ∃ z t t₁ : ℝ,
-        v = lagrangian1_3 mode α₁ α₂ α₃ p.1 p.2.1 p.2.2.1 p.2.2.2.1 p.2.2.2.2
+        v = lagrangian1Three mode α₁ α₂ α₃ p.1 p.2.1 p.2.2.1 p.2.2.2.1 p.2.2.2.2
           r r₂ gbar1 gbar2 gbar3 ν γ γ₂ z t t₁} =
       ((c₀ + α₁ * fq1Bar p.1 p.2.2.2.1 gbar1 γ) +
         (r * α₂) * fq1Bar p.2.1 p.2.2.2.2 gbar2 γ₂) +
@@ -565,7 +565,7 @@ theorem plRdtObjective2AtC3_def (mode : InjectivityMode) (α₁ α₂ c₃ : ℝ
   unfold plRdtObjective2AtC3; rfl
 
 /-- Ball-bounded (`0 < r ≤ R₁`) fixed-`c₃` 2-layer partially lifted RDT saddle-point objective
-matching `phiBar0_2ScaledBall`. -/
+matching `phiBar0TwoScaledBall`. -/
 noncomputable def plRdtObjective2BallAtC3 (mode : InjectivityMode) (α₁ α₂ c₃ R₁ : ℝ) : ℝ :=
   sInf {val : ℝ | ∃ r gbar1 gbar2 : ℝ, 0 < r ∧ r ≤ R₁ ∧ 0 < gbar1 ∧ 0 < gbar2 ∧
     val = sSup {w : ℝ | ∃ ν γ : ℝ, IsValidPlDual2 c₃ r gbar1 gbar2 ν γ ∧
@@ -1421,7 +1421,7 @@ theorem le_limUnder_liftedDualPot2 (mode : InjectivityMode) {α₁ α₂ R₁ R�
   linarith
 
 /-- Unconditional asymptotic lower bound `plRdtObjective2BallAtC3 mode α₁ α₂ c₃ R₁ ≤
-phiBar0_2ScaledBall mode R₁ R₂ m c₃` (`(eq:plhrd6)` → `(eq:plhrd16)`) whenever each inner
+phiBar0TwoScaledBall mode R₁ R₂ m c₃` (`(eq:plhrd6)` → `(eq:plhrd16)`) whenever each inner
 `(ν, γ)`-supremum is bounded above and `liftedDualPot2` converges along `n → ∞`. -/
 theorem plRdtObjective2BallAtC3_le_phiBar0_2ScaledBall (mode : InjectivityMode)
     {α₁ α₂ R₁ R₂ c₃ : ℝ} {m : ℕ → Fin 3 → ℕ}
@@ -1432,7 +1432,7 @@ theorem plRdtObjective2BallAtC3_le_phiBar0_2ScaledBall (mode : InjectivityMode)
         w = plRdtKernel2 mode α₁ α₂ c₃ r gbar1 gbar2 ν γ})
     (hconv : ∀ r : ℝ, 0 < r → r ≤ R₁ →
       ∃ L : ℝ, Tendsto (liftedDualPot2 mode R₁ R₂ c₃ r m) atTop (𝓝 L)) :
-    plRdtObjective2BallAtC3 mode α₁ α₂ c₃ R₁ ≤ phiBar0_2ScaledBall mode R₁ R₂ m c₃ := by
+    plRdtObjective2BallAtC3 mode α₁ α₂ c₃ R₁ ≤ phiBar0TwoScaledBall mode R₁ R₂ m c₃ := by
   rw [phiBar0_2ScaledBall_def]; refine le_csInf ⟨_, R₁, hR₁, le_rfl, rfl⟩ ?_
   have hS_bdd : BddBelow {v : ℝ | ∃ r' g1 g2 : ℝ, 0 < r' ∧ r' ≤ R₁ ∧ 0 < g1 ∧ 0 < g2 ∧
       v = sSup {w : ℝ | ∃ ν γ : ℝ, IsValidPlDual2 c₃ r' g1 g2 ν γ ∧

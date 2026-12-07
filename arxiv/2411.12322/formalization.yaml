@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2411.12322"
     source_category: "arxiv"
     arxiv: "2411.12322"
-    arxiv_version: "v2"
+    arxiv_version: "v3"
     doi: "10.1093/imrn/rnaf110"
 
 related_formalizations:

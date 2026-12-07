@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Anastasios Papazafeiropoulos, Jiancheng An,
    Pandelis Kourtessis, Tharmalingam Ratnarajah, Symeon Chatzinotas, "Achievable Rate
    Optimization for Stacked Intelligent Metasurface-Assisted Holographic MIMO Communications",
-   arXiv:2402.16415 (v1), https://arxiv.org/abs/2402.16415. Original paper copyright (c) 2024
+   arXiv:2402.16415 (v2), https://arxiv.org/abs/2402.16415. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ public import Papers.arxiv_2402_16415.ChannelBounds
 
 This module completes Proposition 1 and Theorem 1 from Section IV.A and Appendices B–C of
 Papazafeiropoulos et al., *"Achievable Rate Optimization for Stacked Intelligent
-Metasurface-Assisted Holographic MIMO Communications"*, arXiv:2402.16415v1, and provides
+Metasurface-Assisted Holographic MIMO Communications"*, arXiv:2402.16415v2, and provides
 compiling counterexamples to the flawed formulas in Proposition 1 and Theorem 1.
 
 ## Main declarations
@@ -35,7 +35,7 @@ compiling counterexamples to the flawed formulas in Proposition 1 and Theorem 1.
 ## Source correspondence & errata
 
 Corresponds to Section IV.A (Definition 1 of `Λ`-smoothness, Proposition 1, Theorem 1) and
-Appendices B–C of `StackedMIMOCapacity.tex`. In `arXiv:2402.16415v1`, Proposition 1 omits
+Appendices B–C of `StackedMIMOCapacity.tex`. In `arXiv:2402.16415v2`, Proposition 1 omits
 `‖Q¹ - Q²‖`, drops `1/N_0` factors, and omits `‖K₁ - K₂‖` and off-layer phase differences;
 Theorem 1 builds a point-dependent `Λ` that fails on `unitSimConfig` at `N_0 = 0.01`.
 -/
@@ -1174,7 +1174,7 @@ end GlobalSmoothness
 /-! ### 3. Errata 2 and 3 Disproofs for Proposition 1 and Theorem 1 -/
 section SmoothnessErrata
 
-/-- Literal right-hand side of Proposition 1 in `arXiv:2402.16415v1`, which omits
+/-- Literal right-hand side of Proposition 1 in `arXiv:2402.16415v2`, which omits
 `‖Q¹ - Q²‖` and depends only on `‖P¹ - P²‖` and `‖Z¹ - Z²‖`. -/
 def paperProp1CovGradRhs (cfg : SimConfig) (b c d f : ℝ)
     (φ₁ φ₂ : TxPhaseSpace cfg) (ψ₁ ψ₂ : RxPhaseSpace cfg) : ℝ :=
@@ -1286,7 +1286,7 @@ theorem erratum_prop1_covGrad_rhs_counterexample (b c d f : ℝ) :
     linarith
   exact ⟨hQ₁, hQ₂, hφ₁, hψ₁, hrhs, hpos⟩
 
-/-- Formula from Theorem 1 of `arXiv:2402.16415v1` for the proposed smoothness
+/-- Formula from Theorem 1 of `arXiv:2402.16415v2` for the proposed smoothness
 parameter `Λ` in terms of `a_l, b_k, b, c, d, f, P, N_0`. -/
 def paperThm1Lambda (a_l b_k b c d f P N₀ : ℝ) : ℝ :=
   Real.sqrt (max

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jingze Ding, Zijian Zhou, Xiaodan Shao,
    Bingli Jiao, Rui Zhang, "Movable Antenna-Aided Near-Field Integrated Sensing and
-   Communication", arXiv:2412.19470 (v1), https://arxiv.org/abs/2412.19470, DOI:
+   Communication", arXiv:2412.19470 (v2), https://arxiv.org/abs/2412.19470, DOI:
    https://doi.org/10.1109/TWC.2025.3584833. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -18,7 +18,7 @@ import Mathlib.Topology.Algebra.Order.Field
 /-!
 # Near-Field Beamfocusing, FPA Benchmarks, and Joint Non-Vacuity
 
-This module formalizes Sections IV-C and IV-D of `arXiv:2412.19470v1` (*Movable Antenna-Aided
+This module formalizes Sections IV-C and IV-D of `arXiv:2412.19470v2` (*Movable Antenna-Aided
 Near-Field Integrated Sensing and Communication*), together with a concrete 3D intended-domain
 joint non-vacuity theorem matching the simulation geometry of Section IV-A (Table I). It covers
 the near-field spherical-wave array response, multi-point beamfocusing vector, and normalized

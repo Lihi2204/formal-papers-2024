@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Alex Kalbach, Ted Chinburg,
-"LLL Algorithm for Lattice Basis Reduction", arXiv:2410.22196 (v1),
-https://arxiv.org/abs/2410.22196v1. Original paper copyright (c) 2024 the author(s),
+"LLL Algorithm for Lattice Basis Reduction", arXiv:2410.22196 (v2),
+https://arxiv.org/abs/2410.22196v2. Original paper copyright (c) 2024 the author(s),
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4;
@@ -17,7 +17,7 @@ State-machine formalization of the Lenstra–Lenstra–Lovász (LLL) lattice bas
 in real inner product spaces and `ℝ^k`, Gram–Schmidt invariance and size-reduction bounds for the
 descending inner reduction loop, prefix LLL loop invariants and output correctness, and
 scalar-multiplication equivariance from Sections 2, 3, and 4 of Alex Kalbach and Ted Chinburg,
-*LLL Algorithm for Lattice Basis Reduction* (`arXiv:2410.22196v1`).
+*LLL Algorithm for Lattice Basis Reduction* (`arXiv:2410.22196v2`).
 
 ## Main declarations
 
@@ -53,7 +53,7 @@ scalar-multiplication equivariance from Sections 2, 3, and 4 of Alex Kalbach and
 ## Source correspondence
 
 Corresponds to Sections 2, 3, and 4 of `main.tex`
-(`arXiv:2410.22196v1`):
+(`arXiv:2410.22196v2`):
 - Section 2 (`main.tex:204`): `Papers.arxiv_2410_22196.projectionCoeff_sub_smul`,
   `Papers.arxiv_2410_22196.abs_projectionCoeff_sub_nearestInt_le_half`.
 - Section 3 (`main.tex:268-369`): `Papers.arxiv_2410_22196.lllReduceStep`,

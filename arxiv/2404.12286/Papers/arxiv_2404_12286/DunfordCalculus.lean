@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fumio Hiroshima, Noriaki Teranishi,
-   "Conjugate Operators of 1D-harmonic Oscillator", arXiv:2404.12286 (v1),
+   "Conjugate Operators of 1D-harmonic Oscillator", arXiv:2404.12286 (v3),
    https://arxiv.org/abs/2404.12286. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.MeasureTheory.Integral.Circle.Integral
 # Dunford Functional Calculus and CCR-Domain Nonexistence (Appendix A)
 
 Formalization of Appendix A (lines 2338–2448) of Fumio Hiroshima and Noriaki Teranishi,
-*Conjugate Operators of 1D-harmonic Oscillator* (`arXiv:2404.12286v1`,
+*Conjugate Operators of 1D-harmonic Oscillator* (`arXiv:2404.12286v3`,
 `CAOT2.tex`):
 
 - `dunfordOp`, `inner_dunfordOp`, `dunfordOp_eq_tsum`: Dunford integral and sesquilinear form

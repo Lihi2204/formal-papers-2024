@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sarah Chehade, Andrea Delgado, Shuzhou
    Wang, Zhenhua Wang, "Error estimates and higher order Trotter product formulas in
-   Jordan-Banach algebras", arXiv:2412.20604, https://arxiv.org/abs/2412.20604, DOI:
-   https://doi.org/10.1016/j.laa.2025.10.032. Original paper copyright (c) 2026 the author(s),
+   Jordan-Banach algebras", arXiv:2412.20604v3, https://arxiv.org/abs/2412.20604, DOI:
+   https://doi.org/10.1016/j.laa.2025.10.032. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -29,8 +29,8 @@ import Mathlib.Analysis.SpecialFunctions.Exponential
 /-!
 # Pauli Matrix Simulation, Error Scaling, and State Fidelity
 
-Formalization of Section 5 (`\label{sec:example}`, Subsections 5.1–5.2) of Chehade, Delgado,
-S. Wang, and Z. Wang (`arXiv:2412.20604`) under standard Lean axioms:
+Formalization of Section 5 (Subsections 5.1–5.2) of Chehade, Delgado,
+S. Wang, and Z. Wang (`arXiv:2412.20604v3`) under standard Lean axioms:
 
 1. **Associative product formulas**: `assocExactEvol`, `assocJ1`, `assocS2Ham`,
    `suzukiOrder3Param`, `assocS3`, and `assocQ3Ham`, time-reversal symmetry, and `O(t^2)`–`O(t^5)`
@@ -38,7 +38,7 @@ S. Wang, and Z. Wang (`arXiv:2412.20604`) under standard Lean axioms:
 2. **Pauli exponentials & Frobenius error**: sinusoidal
    exponentials for `TauCeti.pauli v`, $2\pi$/$4\pi$-periodicity of `assocJ1`, `assocS2Ham`, and
    `assocQ3Ham`, and axis exactness when `t * d₁ = 0` or `t * d₂ = 0`.
-3. **State fidelity (`\label{sec:statefidelity}`, Eq (5.7))**:
+3. **State fidelity (Subsection 5.2, Eq. (5.7))**:
    closed-form evolution for `H = α Z + β X`, `ketZero`, `stateError` bounds and scalings on
    general states and `|0⟩`, and strict separation at `α = β = 1`.
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Connor Roberts, Emir Sezik, Eloise Lardet,
-   "Ratchet-mediated resetting: Current, efficiency, and exact solution", arXiv:2405.10698 (v1),
+   "Ratchet-mediated resetting: Current, efficiency, and exact solution", arXiv:2405.10698 (v2),
    https://arxiv.org/abs/2405.10698, DOI: https://doi.org/10.1088/1751-8121/ad62c9. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -17,7 +17,7 @@ public import Papers.arxiv_2405_10698.TimeDependentLaplaceSolution
 # Full Laplace-Space BVP Closure: Mass Identity, Origin-Jump Solution, and `(B22)` Witness
 
 This module continues Appendix B (`App:Sec:DensitySolutions`, `main.tex` lines 734–765) of
-`arXiv:2405.10698v1`:
+`arXiv:2405.10698v2`:
 1. Mass conservation identity $1 - \Phi_0(s) = \frac{s}{s + r} + s \int_0^L \hat{P}_{R,0}(x, s)\,dx
    \ge \frac{s}{s + r} > 0$ (`one_sub_laplaceUnitJump_eq`).
 2. Closed-form origin jump $\hat{J}_R^{[2]}(L^-, s) - \hat{J}_R^{[1]}(0^+, s) =

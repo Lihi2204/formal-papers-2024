@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dhruv Shah, R. K. Shishir, Manjaree, Shreya
    Pithva, T. Y. Booritth Balaji, Rahul Agarwal Singh, "Non Gaussian statistics in static and
-   dynamic Galton boards", arXiv:2404.19478 (v1), https://arxiv.org/abs/2404.19478. Original
+   dynamic Galton boards", arXiv:2404.19478 (v2), https://arxiv.org/abs/2404.19478. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import TauCeti.Probability.Density
 # Dynamic Galton Board: 2D Characteristic Function, Cumulant-Generating Function, and Cumulants
 
 This module completes Section 4.4 (`main.tex:327–350`, Eqs. (30)–(32)), Section 5
-(`main.tex:351–356`), and Appendix B (`main.tex:392–410`, Eqs. (B.2)–(B.3)) of `arXiv:2404.19478v1`
+(`main.tex:351–356`), and Appendix B (`main.tex:392–410`, Eqs. (B.2)–(B.3)) of `arXiv:2404.19478v2`
 (*Non-Gaussian statistics in static and dynamic Galton Boards*).
 
 ## Main declarations
@@ -69,7 +69,7 @@ This module completes Section 4.4 (`main.tex:327–350`, Eqs. (30)–(32)), Sect
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2404.19478v1`):
+- `main.tex` (`arXiv:2404.19478v2`):
   - Section 4.4 (`main.tex:327–350`), Eqs. (30)–(32): `charFun2DFirstOrder`,
     `charFun2DFirstOrder_eq_bessel`, `cgf2D`, `iteratedDeriv_cgf2D_one`,
     `iteratedDeriv_cgf2D_two`, `iteratedDeriv_cgf2D_three`, `cumulant3_2D_eq_cos_sub_cos`,

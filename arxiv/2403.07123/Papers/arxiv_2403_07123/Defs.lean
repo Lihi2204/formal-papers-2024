@@ -48,12 +48,12 @@ harmonic zeta functions, and generalized Stieltjes constants introduced or analy
 
 ## Source correspondence (`C_H_Zeta.tex`)
 
-- Arithmetic definitions: L194, L245, L261, L276–279, Eq. `gAnk` (L332), Eq. `Ank` (L732), Eq.
-  `Dnk` (L954–973), Eq. `11` (L1473), Eq. `17` (L1631).
-- Analytic functions: L165, L174, Eq. `hhz` (L256), Eq. `hzetaL` (L266), Eq. `Isk` (L668), Eq.
-  `2` (L356), Eq. `azetaL` (L814), Eq. `gm-im` (L871), Eq. `Ck` (L1190), Eq. `5` (L1262), Lemma
-  `lem3` (L1271), Proposition `ghm1b2-2` (L1431), L1553–1576, Eq. `19` (L391), Eq. `ozeta` (L397),
-  Corollaries `ozetaL` (L1698) and `dnL` (L1718).
+- Arithmetic definitions: L194, L245, L261, L276–279, Eq. (5) (L332), Eq. (15) (L732), Eq. (21)
+  (L954–973), Eq. (31) (L1473), Eq. (37) (L1631).
+- Analytic functions: L165, L174, Eq. (2) (L256), Eq. (3) (L266), Eq. (13) (L668), Eq. (7)
+  (L356), Eq. (17) (L814), Eq. (20) (L871), Eq. (24) (L1190), Eq. (25) (L1262), Lemma 3.4
+  (L1271), Proposition 4.1 (L1431), L1553–1576, Eq. (8) (L391), Eq. (9) (L397),
+  Corollaries 5.1 (L1698) and 5.2 (L1718).
 
 ## Formalization notes
 

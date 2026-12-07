@@ -1,14 +1,16 @@
 # Separable Bregman Framework for Sparsity Constrained Nonlinear Optimization
 
-Formalization in Lean 4 (`v4.36.0`) of Fatih Selim Aktas and Mustafa Celebi Pinar, *"Separable Bregman Framework for Sparsity Constrained Nonlinear Optimization"* (`arXiv:2409.12343v1`, 18 September 2024).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 (`v4.36.0`) of Fatih Selim Aktas and Mustafa Celebi Pinar, *"Separable Bregman Framework for Sparsity Constrained Nonlinear Optimization"* (`arXiv:2409.12343v2`, 18 September 2024).
 
 ## Formalization Notes
 
-All citations below refer to the compiled LaTeX source of Fatih Selim Aktas and Mustafa Celebi Pinar, *"Separable Bregman Framework for Sparsity Constrained Nonlinear Optimization"*, `arXiv:2409.12343v1` (18 September 2024).
+All citations below refer to the compiled LaTeX source of Fatih Selim Aktas and Mustafa Celebi Pinar, *"Separable Bregman Framework for Sparsity Constrained Nonlinear Optimization"*, `arXiv:2409.12343v2` (18 September 2024).
 
 ### 1. Finite Sparsity Pattern Changes Without Boundedness (Section 4.2, Theorem 4.9)
 
-- **Source location**: Section 4.2, Theorem 4.9, `arXiv:2409.12343v1`.
+- **Source location**: Section 4.2, Theorem 4.9, `arXiv:2409.12343v2`.
 - **Note**: Theorem 4.9 states that in the setting of Lemma 4.3 ($f$ is $H$-smooth with $D \succ H$), if the number of sparsity pattern changes in the IWHT sequence $(x_k)$ is finite, then $(x_k)$ converges to an optimal point in the final sparsity pattern. Under the standing Section 1 assumptions ($f : \mathbb{R}^n \to \mathbb{R}$ continuously differentiable and convex) and $f$ bounded below on $\mathbb{R}^n$, without either boundedness of $(x_k)$ or attainment of a minimum on the final active-support subspace, $(x_k)$ can stabilize onto a constant sparsity pattern from iteration $0$ onward and diverge to $+\infty$.
 - **Lean counterexample**: `Papers.arxiv_2409_12343.erratum_finite_pattern_change_counterexample` in [RatesAndAlgorithms.lean](Papers/arxiv_2409_12343/RatesAndAlgorithms.lean), taking $n = 1$, $s = 1$, $H = (1)$, $D = (2)$, $f(x) = \sqrt{1 + x^2} - x$ (globally convex, $C^1$, bounded below by $0$, and $1$-smooth), and $x_0 = 1$. Every IWHT iterate satisfies $x_{k+1} = x_k + \frac{1}{2}\left(1 - \frac{x_k}{\sqrt{1 + x_k^2}}\right) > x_k \ge 1 > 0$, so $I_1(x_k) = \{0\}$ for all $k$ (zero sparsity pattern changes), yet $x_k \to +\infty$ and $(x_k)$ has no limit in $\mathbb{R}^1$.
 - **Amended statements**:
@@ -17,7 +19,7 @@ All citations below refer to the compiled LaTeX source of Fatih Selim Aktas and 
 
 ### 2. Fenchel-Conjugate Characterization of $L$-Bregman Stationarity (Appendix A, Lemma A.1)
 
-- **Source location**: Appendix A, Lemma A.1, `arXiv:2409.12343v1`.
+- **Source location**: Appendix A, Lemma A.1, `arXiv:2409.12343v2`.
 - **Statement discrepancies**:
   1. **Strict sparsity case ($\|x\|_0 < s$)**: The stated equivalence asserts that $x \in C_s$ is $L$-Bregman stationary if and only if $\nabla_i f(x) = 0$ for all $i \in I_1(x)$ and
      $$\min_{i \in I_1(x)} h_i^*(h_i'(x_i)) \ge \max_{j \in I_0(x)} h_j^*\!\left(h_j'(0) - \frac{\nabla_j f(x)}{L}\right).$$
@@ -35,16 +37,16 @@ All citations below refer to the compiled LaTeX source of Fatih Selim Aktas and 
 - **Title**: *Separable Bregman Framework for Sparsity Constrained Nonlinear Optimization*
 - **Author(s)**: Fatih Selim Aktas, Mustafa Celebi Pinar
 - **Copyright**: Copyright © 2024 Fatih Selim Aktas, Mustafa Celebi Pinar (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2409.12343 (`arXiv:2409.12343v1`, 2024-09-18); arXiv math.OC (2024)
+- **Source**: https://arxiv.org/abs/2409.12343 (`arXiv:2409.12343v2`, 2024-09-18); arXiv math.OC (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: This Lean 4 formalization and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Formalized coverage**: All mathematical definitions, optimality conditions, algorithms, convergence theorems, convergence rates, semidefinite programming duality and recovery results, block-coordinate maximization updates, and Appendix A–C derivations from `arXiv:2409.12343v1` (Sections 1–5, Section 6.1, and Appendices A–C).
+- **Formalized coverage**: All mathematical definitions, optimality conditions, algorithms, convergence theorems, convergence rates, semidefinite programming duality and recovery results, block-coordinate maximization updates, and Appendix A–C derivations from `arXiv:2409.12343v2` (Sections 1–5, Section 6.1, and Appendices A–C).
 - **Excluded experimental benchmarks**: Section 6.2 and Appendix D report empirical compressed-sensing recovery rates and CPU/wall-clock timings on synthetic linear systems rather than formal mathematical theorems and are not formalized.
-- **Statement discrepancies & repairs**: Where statements in `arXiv:2409.12343v1` omit necessary boundary cases or hypotheses (Theorem 4.9 and Lemma A.1), both explicit Lean counterexamples on genuine Euclidean carriers and amended theorems with exact hypotheses are included and documented in `## Formalization Notes`.
+- **Statement discrepancies & repairs**: Where statements in `arXiv:2409.12343v2` omit necessary boundary cases or hypotheses (Theorem 4.9 and Lemma A.1), both explicit Lean counterexamples on genuine Euclidean carriers and amended theorems with exact hypotheses are included and documented in `## Formalization Notes`.
 
 ## Section-to-Module Map
 

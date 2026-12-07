@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fumio Hiroshima, Noriaki Teranishi,
-   "Conjugate Operators of 1D-harmonic Oscillator", arXiv:2404.12286 (v1),
+   "Conjugate Operators of 1D-harmonic Oscillator", arXiv:2404.12286 (v3),
    https://arxiv.org/abs/2404.12286. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ Formalization of the operators `(a*)⁻¹ a`, `a (a*)⁻¹`, `S_0 = (i/2) log((a
 **Lemma 4.2 (`\label{super}`)**, **Lemma 4.3** (unboundedness), and the domain disjointness
 `D(S_0) ⊂ ℓ²_e`, `D(S_1) ⊂ ℓ²_o`, `D(S_0) ∩ D(S_1) = {0}` from Sections 4.1–4.2 of
 Fumio Hiroshima and Noriaki Teranishi, *Conjugate Operators of 1D-harmonic Oscillator*
-(`arXiv:2404.12286v1`).
+(`arXiv:2404.12286v3`).
 
 ## Main declarations
 
@@ -38,7 +38,7 @@ Fumio Hiroshima and Noriaki Teranishi, *Conjugate Operators of 1D-harmonic Oscil
 
 ## Source correspondence
 
-Corresponds to `CAOT2.tex` (`arXiv:2404.12286v1`):
+Corresponds to `CAOT2.tex` (`arXiv:2404.12286v3`):
 Section 4.1 (lines 684–735, 864–872) and Section 4.2 definitions (lines 966–974).
 -/
 

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted from: Elliot Krop, Aryan Mittal, and Michael C. Wigal,
-   "The Cordiality Game and the Game Cordiality Number", arXiv:2403.18060 (v2),
-   https://arxiv.org/abs/2403.18060v2 (DOI: 10.1007/s00373-024-02798-1).
+   "The Cordiality Game and the Game Cordiality Number", arXiv:2403.18060 (v1),
+   https://arxiv.org/abs/2403.18060v1 (DOI: 10.1007/s00373-024-02798-1).
    Copyright (c) 2024 Elliot Krop, Aryan Mittal, and Michael C. Wigal; licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties (CC BY 4.0
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Linarith
 This module formalizes Section 2 (small path base cases, the general path upper bound, and Open
 Question 1) together with the path lower bound and Open Question 2 of Section 4 of Elliot Krop,
 Aryan Mittal, and Michael C. Wigal, *The Cordiality Game and the Game Cordiality Number*
-(`arXiv:2403.18060v2`), on Mathlib's path graphs `SimpleGraph.pathGraph n` in Lean with standard
+(`arXiv:2403.18060v1`), on Mathlib's path graphs `SimpleGraph.pathGraph n` in Lean with standard
 axioms.
 
 ## Main declarations
@@ -81,7 +81,7 @@ axioms.
 
 ## Source correspondence
 
-- Section 2, Lemma 2.1 (`\label{base}`, `arXiv:2403.18060v2`, p. 3):
+- Section 2, Lemma 2.1 (`\label{base}`, `arXiv:2403.18060v1`, p. 3):
   - (i) `Papers.arxiv_2403_18060.gameCordialityNumber_pathGraph_three`,
     `Papers.arxiv_2403_18060.gameCordialityImpishNumber_pathGraph_three`,
     `Papers.arxiv_2403_18060.gameCordialityPassNumber_pathGraph_three`,
@@ -97,22 +97,22 @@ axioms.
   - (iv) `Papers.arxiv_2403_18060.gameCordialityNumber_pathGraph_six`,
     `Papers.arxiv_2403_18060.gameCordialityImpishNumber_pathGraph_six`,
     `Papers.arxiv_2403_18060.gameCordialityPassNumber_pathGraph_six`.
-- Section 2, Theorem 2.2 (`\label{ub}`, `arXiv:2403.18060v2`, pp. 4–5):
+- Section 2, Theorem 2.2 (`\label{ub}`, `arXiv:2403.18060v1`, pp. 4–5):
   `Papers.arxiv_2403_18060.gameCordialityNumber_pathGraph_step`,
   `Papers.arxiv_2403_18060.gameCordialityNumber_pathGraph_le_mod_six`,
   `Papers.arxiv_2403_18060.gameCordialityNumber_pathGraph_le`.
-- Section 2, Open Question 1 (`\label{lbc}`, `arXiv:2403.18060v2`, p. 5):
+- Section 2, Open Question 1 (`\label{lbc}`, `arXiv:2403.18060v1`, p. 5):
   `Papers.arxiv_2403_18060.PathGameCordialityZeroOneInfinitelyOften`.
-- Section 4, Theorem 4.1 (`\label{lb}`, `arXiv:2403.18060v2`, p. 11):
+- Section 4, Theorem 4.1 (`\label{lb}`, `arXiv:2403.18060v1`, p. 11):
   `Papers.arxiv_2403_18060.gameBalanceNumber_pathGraph_step`,
   `Papers.arxiv_2403_18060.gameBalanceNumber_pathGraph_nonneg`.
-- Section 4, Open Question 2 (`\label{blbc}`, `arXiv:2403.18060v2`, p. 12):
+- Section 4, Open Question 2 (`\label{blbc}`, `arXiv:2403.18060v1`, p. 12):
   `Papers.arxiv_2403_18060.GameBalanceNonnegQuestion`,
   `Papers.arxiv_2403_18060.gameBalanceNonnegQuestion_iff_forall`.
 
 ## Formalization Notes
 
-- Lemma 2.1(i) (`\label{base}`, Section 2, p. 3 of `arXiv:2403.18060v2`) states
+- Lemma 2.1(i) (`\label{base}`, Section 2, p. 3 of `arXiv:2403.18060v1`) states
   $c_g(P_3) = c'_g(P_3) = c^*_g(P_3) = 0$. While $c_g(P_3) = 0$
   (`Papers.arxiv_2403_18060.gameCordialityNumber_pathGraph_three`) and $c'_g(P_3) = 0$
   (`Papers.arxiv_2403_18060.gameCordialityImpishNumber_pathGraph_three`) hold, in the pass-once

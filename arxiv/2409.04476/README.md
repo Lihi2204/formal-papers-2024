@@ -1,5 +1,7 @@
 # QUBO Formulation for the Snake-in-the-Box and Coil-in-the-Box Problems (`arXiv:2409.04476v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record six mathematical discrepancies encountered when formalizing Federico Fuidio, Eduardo Canale, and Rafael Sotelo, *"QUBO formulation for the Snake-in-the-box and Coil-in-the-box problems"*, `arXiv:2409.04476v1` (2024-09-05). Each item is witnessed by a compiling formal counterexample in [`Papers/arxiv_2409_04476/Errata.lean`](Papers/arxiv_2409_04476/Errata.lean) under all standing hypotheses stated in the source preprint.

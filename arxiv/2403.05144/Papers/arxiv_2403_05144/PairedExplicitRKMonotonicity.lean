@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Daniel Doehring, Michael
    Schlottke-Lakemper, Gregor J. Gassner, Manuel Torrilhon, "Multirate Time-Integration based on
    Dynamic ODE Partitioning through Adaptively Refined Meshes for Compressible Fluid Dynamics",
-   arXiv:2403.05144, https://arxiv.org/abs/2403.05144v1, DOI:
+   arXiv:2403.05144, https://arxiv.org/abs/2403.05144v2, DOI:
    https://doi.org/10.1016/j.jcp.2024.113223. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ Formalizes Sections 3.2.1–3.2.5 (`\label{subsubsec:LinearAdvectionGodunov}`–
 `\label{eq:PERK_ButcherTableauEarlyShared}`) of Daniel Doehring, Michael Schlottke-Lakemper,
 Gregor J. Gassner, and Manuel Torrilhon, *Multirate Time-Integration based on Dynamic ODE
 Partitioning through Adaptively Refined Meshes for Compressible Fluid Dynamics*
-(`arXiv:2403.05144v1`, DOI `10.1016/j.jcp.2024.113223`) in Lean with standard axioms.
+(`arXiv:2403.05144v2`, DOI `10.1016/j.jcp.2024.113223`) in Lean with standard axioms.
 
 ## Main declarations
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 James Baglama, Jonathan A. Chávez-Casillas, and Vasilije Perović, "A Hybrid Algorithm for
 Computing a Partial Singular Value Decomposition Satisfying a Given Threshold",
-arXiv:2407.06306 (v1), https://arxiv.org/abs/2407.06306.
+arXiv:2407.06306 (v3), https://arxiv.org/abs/2407.06306.
 Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -18,7 +18,7 @@ public import Papers.arxiv_2407_06306.PartialSVD
 This module formalizes the one-sided explicit deflation operators and partial SVD block
 concatenation from Section 2 (`\label{alg1}`) of James Baglama, Jonathan A. Chávez-Casillas, and
 Vasilije Perović, *A Hybrid Algorithm for Computing a Partial Singular Value Decomposition
-Satisfying a Given Threshold* (`arXiv:2407.06306v1`):
+Satisfying a Given Threshold* (`arXiv:2407.06306v3`):
 
 1. **One-sided explicit deflation**:
    - Left deflation `deflateLeft` (`A - U * (Uᵀ * A)`, used when `m ≤ n`),
@@ -60,7 +60,7 @@ Satisfying a Given Threshold* (`arXiv:2407.06306v1`):
 ## Source correspondence
 
 Corresponds to `BagCP2024_ARXIV_Version_Submission.tex`
-(`arXiv:2407.06306v1`), Section 2 (`\label{sec:alg}`):
+(`arXiv:2407.06306v3`), Section 2 (`\label{sec:alg}`):
 * Algorithm 1 (`\label{alg1}`), lines 12–16 & Remark 2 (`\label{rem:irlbaR}`): `deflateLeft`,
   `deflateRight`, `deflateMatrix`, `deflateRight_transpose`,
   `deflateRight_transpose_eq_deflateLeft`, `deflateLeft_transpose_eq_deflateRight`,

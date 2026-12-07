@@ -11,16 +11,15 @@ module
    README.md.
 -/
 
-public import Papers.arxiv_2402_08288.Chaining
 public import Papers.arxiv_2402_08288.Defs
 public import Papers.arxiv_2402_08288.DistanceOracle
-public import Papers.arxiv_2402_08288.OperatorNormEstimator
-public import Papers.arxiv_2402_08288.SmallBall
 public import Papers.arxiv_2402_08288.VCRelativeDeviation
 
 import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 import Mathlib.MeasureTheory.Constructions.Pi
 import Mathlib.Probability.Moments.CovarianceBilin
+import Papers.arxiv_2402_08288.Chaining
+import Papers.arxiv_2402_08288.SmallBall
 import Papers.arxiv_2402_08288.Spectral
 import TauCeti.MeasureTheory.Constructions.Pi
 
@@ -41,7 +40,7 @@ Helper infrastructure for assembling Theorem `thm:main_result` in `MainResult.le
   and covariance matrix of the orthogonal projection `P_{E^⊥} X`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Matrix Set
 open scoped RealInnerProductSpace BigOperators ENNReal NNReal
@@ -58,6 +57,10 @@ def split4Idx {N : ℕ} (b : Fin 4) (i : Fin (N / 4)) : Fin N :=
     have h2 : (b.1 + 1) * (N / 4) ≤ 4 * (N / 4) := Nat.mul_le_mul_right _ b.2
     exact lt_of_lt_of_le h1 (h2.trans (Nat.mul_div_le N 4))⟩
 
+lemma split4Idx_def {N : ℕ} (b : Fin 4) (i : Fin (N / 4)) :
+    (split4Idx (N := N) b i).1 = b.1 * (N / 4) + i.1 := by
+  unfold split4Idx; rfl
+
 lemma split4Idx_injective {N : ℕ} :
     Function.Injective (fun p : Fin 4 × Fin (N / 4) ↦ split4Idx (N := N) p.1 p.2) := by
   intro p q hpq
@@ -71,6 +74,7 @@ lemma split4Idx_injective {N : ℕ} :
   exact Prod.ext (Fin.ext hb) (Fin.ext (by rw [hb] at hval; omega))
 
 /-- Four-way sample split extracting four disjoint sub-samples of size `N / 4`. -/
+@[expose]
 def split4 {α : Type*} {N : ℕ} (x : Fin N → α) :
     ((Fin (N / 4) → α) × (Fin (N / 4) → α)) × ((Fin (N / 4) → α) × (Fin (N / 4) → α)) :=
   ((fun i ↦ x (split4Idx 0 i), fun i ↦ x (split4Idx 1 i)),
@@ -540,6 +544,11 @@ lemma measureReal_prod_countable_cond {α β : Type*} [MeasurableSpace α] [Meas
 noncomputable def ratMatrixEnum (d : ℕ) : ℕ → Matrix (Fin d) (Fin d) ℚ :=
   fun n ↦ Matrix.of (Classical.choose (exists_surjective_nat (Fin d → Fin d → ℚ)) n)
 
+lemma ratMatrixEnum_def (d n : ℕ) :
+    ratMatrixEnum d n =
+      Matrix.of (Classical.choose (exists_surjective_nat (Fin d → Fin d → ℚ)) n) := by
+  unfold ratMatrixEnum; rfl
+
 lemma ratMatrixEnum_surjective (d : ℕ) : Function.Surjective (ratMatrixEnum d) := by
   intro M
   obtain ⟨n, hn⟩ :=
@@ -549,6 +558,7 @@ lemma ratMatrixEnum_surjective (d : ℕ) : Function.Surjective (ratMatrixEnum d)
   exact congrFun (congrFun hn i) j
 
 /-- Real matrix obtained by casting entries of `Q : Matrix (Fin d) (Fin d) ℚ` to `ℝ`. -/
+@[expose]
 def ratMatrixReal {d : ℕ} (Q : Matrix (Fin d) (Fin d) ℚ) : Matrix (Fin d) (Fin d) ℝ :=
   Q.map (Rat.cast : ℚ → ℝ)
 
@@ -556,6 +566,7 @@ lemma ratMatrixReal_def {d : ℕ} (Q : Matrix (Fin d) (Fin d) ℚ) :
     ratMatrixReal Q = Q.map (Rat.cast : ℚ → ℝ) := rfl
 
 /-- Symmetric 1-homogeneous seminorm proxy `u ↦ √(max 0 (uᵀ Q u))` induced by a rational matrix. -/
+@[expose]
 noncomputable def ratQuadStd {d : ℕ} (Q : Matrix (Fin d) (Fin d) ℚ)
     (u : EuclideanSpace ℝ (Fin d)) : ℝ :=
   Real.sqrt (max 0 (quadForm (ratMatrixReal Q) u))
@@ -582,6 +593,11 @@ noncomputable def subspaceSphereDense {d : ℕ}
     (E : Submodule ℝ (EuclideanSpace ℝ (Fin d))) : Set (EuclideanSpace ℝ (Fin d)) :=
   Classical.choose (exists_countable_dense_subset (subspaceUnitSphere E))
 
+lemma subspaceSphereDense_def {d : ℕ} (E : Submodule ℝ (EuclideanSpace ℝ (Fin d))) :
+    subspaceSphereDense E =
+      Classical.choose (exists_countable_dense_subset (subspaceUnitSphere E)) := by
+  unfold subspaceSphereDense; rfl
+
 lemma subspaceSphereDense_subset {d : ℕ} (E : Submodule ℝ (EuclideanSpace ℝ (Fin d))) :
     subspaceSphereDense E ⊆ subspaceUnitSphere E :=
   (Classical.choose_spec (exists_countable_dense_subset (subspaceUnitSphere E))).1
@@ -596,6 +612,7 @@ lemma subspaceSphereDense_dense {d : ℕ} (E : Submodule ℝ (EuclideanSpace ℝ
 
 /-- Compatibility predicate testing whether `ratMatrixEnum d j` matches `momVarianceEst` within
 factors `[3/4, 5/4]` on the countable dense set `subspaceSphereDense E`. -/
+@[expose]
 def IsGoodRatProxy {d N n m : ℕ} [NeZero n] (hnm : n * m ≤ N)
     (E : Submodule ℝ (EuclideanSpace ℝ (Fin d))) (j : ℕ)
     (x : Fin N → EuclideanSpace ℝ (Fin d)) : Prop :=
@@ -639,6 +656,7 @@ lemma measurableSet_isGoodRatProxy {d N n m : ℕ} [NeZero n] (hnm : n * m ≤ N
 
 /-- Measurable selector choosing the least rational matrix index `j` satisfying `IsGoodRatProxy`
 (or `0` if none exists). -/
+@[expose]
 noncomputable def proxyIdx {d N n m : ℕ} [NeZero n] (hnm : n * m ≤ N)
     (E : Submodule ℝ (EuclideanSpace ℝ (Fin d)))
     (x : Fin N → EuclideanSpace ℝ (Fin d)) : ℕ :=
@@ -920,6 +938,7 @@ lemma ratQuadStd_sandwich_of_good {d N n m : ℕ} [NeZero n] (hnm : n * m ≤ N)
 /-- Weighted positive semi-definite matrix projection: given a data-dependent directional
 variance estimate `νHat` and weight `wHat`, returns a PSD matrix `M` satisfying
 `∀ u ∈ unitSphere d, |quadForm M u - νHat u| ≤ wHat u` whenever one exists, and `0` otherwise. -/
+@[expose]
 noncomputable def weightedPsdProject {d : ℕ}
     (νHat wHat : EuclideanSpace ℝ (Fin d) → ℝ) : Matrix (Fin d) (Fin d) ℝ :=
   @dite _ (∃ M : Matrix (Fin d) (Fin d) ℝ, M.PosSemidef ∧

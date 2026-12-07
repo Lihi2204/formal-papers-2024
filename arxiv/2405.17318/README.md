@@ -1,6 +1,8 @@
-# Extremal Correlation Coefficient for Functional Data (`arXiv:2405.17318v1`)
+# Extremal Correlation Coefficient for Functional Data (`arXiv:2405.17318v3`)
 
-Lean 4 formalization of the mathematical theory, estimators, consistency proofs, and analytical simulation models in Mihyun Kim and Piotr Kokoszka, *"Extremal correlation coefficient for functional data"* (`arXiv:2405.17318v1`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical theory, estimators, consistency proofs, and analytical simulation models in Mihyun Kim and Piotr Kokoszka, *"Extremal correlation coefficient for functional data"* (`arXiv:2405.17318v3`).
 
 All definitions, lemmas, propositions, theorems, corollaries, and concrete $L^2([0,1])$ witnesses are proved completely without `sorry`, strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external axioms or megatheorems. All declarations live in `namespace Papers.arxiv_2405_17318`, built on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers (including `PaperLib.Probability.BanachRegularVariation` for $M_0$-convergence, homogeneous measures, polar disintegration, and vague convergence on $(0, \infty]$).
 
@@ -9,7 +11,7 @@ All definitions, lemmas, propositions, theorems, corollaries, and concrete $L^2(
 - **Title**: *Extremal correlation coefficient for functional data*
 - **Author(s)**: Mihyun Kim, Piotr Kokoszka
 - **Copyright**: Copyright © 2025 Mihyun Kim, Piotr Kokoszka (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.17318 (`arXiv:2405.17318v1`); arXiv math.ST (2025)
+- **Source**: https://arxiv.org/abs/2405.17318 (`arXiv:2405.17318v3`); arXiv math.ST (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -26,13 +28,13 @@ Numerical Monte Carlo simulation tables (`t:sim2`–`t:sim8`), empirical financi
 
 ## Formalization Notes
 
-During formalization of `ecc.tex` (`arXiv:2405.17318v1`), we recorded the following counterexamples, repairs, and precision clarifications (all proved strictly under standard Lean axioms):
+During formalization of `ecc.tex` (`arXiv:2405.17318v3`), we recorded the following counterexamples, repairs, and precision clarifications (all proved strictly under standard Lean axioms):
 
-1. **Unbounded compact intervals in Lemma `l:cont` (`ecc.tex:948-953, 957, 1069`, `arXiv:2405.17318v1`)**:
+1. **Unbounded compact intervals in Lemma `l:cont` (`ecc.tex:948-953, 957, 1069`, `arXiv:2405.17318v3`)**:
    - Lemma `l:cont` (`ecc.tex:948-953`) states that if $\gamma_n \xrightarrow{v} \nu_\alpha$ vaguely in $M_+(0, \infty]$, then $\int_K r^2\,\gamma_n(dr) \to \int_K r^2\,\nu_\alpha(dr)$ for any compact interval $K \subset (0, \infty]$, setting $K = [a, b]$ with $0 < a < b \le \infty$ (`ecc.tex:957`), and Lemma `l:alM` invokes Lemma `l:cont` with $K = [M, \infty]$ (`ecc.tex:1069`).
    - In the one-point compactification $(0, \infty]$, intervals $[a, \infty]$ ($a > 0$) are compact, yet $r \mapsto r^2$ is unbounded near $\infty$. Adding vanishing mass $(n + 1)^{-2}\delta_{n+1}$ (or $(n + 1)^{-1}\delta_{n+1}$) to $\nu_3$ preserves vague convergence $\gamma_n \xrightarrow{v} \nu_3$ while shifting $\int_{[1, \infty]} r^2\,d\gamma_n$ to $4 \neq 3 = \int_{[1,\infty]} r^2\,d\nu_3$ (or causing it to diverge to $+\infty$).
    - `Papers.arxiv_2405_17318.lemma_cont_unbounded_counterexample` and `Papers.arxiv_2405_17318.lemma_cont_unbounded_blowup` (`TailQuantile.lean`) formalize both counterexamples under standard Lean axioms. Restricting to bounded compact intervals $K = [a, b] \subset (0, \infty)$ ($0 < a \le b < \infty$) yields `Papers.arxiv_2405_17318.lemma_cont_bounded`, which suffices for Lemma `l:cont-2` (`Papers.arxiv_2405_17318.lemma_cont2`), while downstream Lemmas `l:cont_m0` (`BivariateRV.lean`) and `l:alM` (`TailSecondMoments.lean`) hold as stated and are proved directly via layer-cake integration and Karamata's theorem for $\alpha > 2$.
-2. **Factor of `2` in intermediate variance display in the proof of Lemma `l:sim2` (`ecc.tex:1463-1465` vs. `ecc.tex:1480, 1482, 1493`, `arXiv:2405.17318v1`)**:
+2. **Factor of `2` in intermediate variance display in the proof of Lemma `l:sim2` (`ecc.tex:1463-1465` vs. `ecc.tex:1480, 1482, 1493`, `arXiv:2405.17318v3`)**:
    - In the proof of Lemma `l:sim2` (`ecc.tex:1446-1495`), the intermediate display at `ecc.tex:1463-1465` writes $\sigma_X^2 = \frac{c\alpha}{\alpha - 2} p_A$, $\sigma_Y^2 = \frac{c\alpha}{\alpha - 2} p_B$, $\sigma_{XY} = \frac{c\alpha}{\alpha - 2} p_A p_B$, whereas the explicit derivation later in the same proof (`ecc.tex:1480, 1482, 1493`) yields the factor of $2$: $\sigma_X^2 = \frac{2c\alpha}{\alpha - 2} p_A$, $\sigma_Y^2 = \frac{2c\alpha}{\alpha - 2} p_B$, $\sigma_{XY} = \frac{2c\alpha}{\alpha - 2} p_A p_B$ (with unit-ball normalization $c = (2(p_A + p_B - p_A p_B))^{-1}$ and marginal non-degeneracy $0 < p_A, p_B \le 1$). Because the common factor $2c\alpha/(\alpha - 2)$ cancels in $\rho_{XY} = \sigma_{XY}/(\sigma_X \sigma_Y)$, the theorem statement $\rho_{XY} = p_A^{1/2} p_B^{1/2}$ (`ecc.tex:1455`) holds unchanged.
    - `Papers.arxiv_2405_17318.lemma_sim2_display_factor_two_discrepancy` (`OrthogonalChiModel.lean`) proves the disagreement with the factor-of-$2$-omitted display on $L^2([0, 1])$, while `Papers.arxiv_2405_17318.lemma_sim2_variances`, `Papers.arxiv_2405_17318.lemma_sim2`, and `Papers.arxiv_2405_17318.lemma_sim2_gaussian_witness` establish the exact formulas, $\rho_{XY} = \sqrt{p_A p_B}$, and a concrete $L^2([0, 1])$ Gaussian–Pareto witness.
 3. **Hypothesis scope and proof-step clarifications (statements unaffected)**:
@@ -40,15 +42,15 @@ During formalization of `ecc.tex` (`arXiv:2405.17318v1`), we recorded the follow
    - **Corollary `c:cs` (`ecc.tex:569`)**: makes explicit the standing marginal non-degeneracy assumptions (`0 < extremalVarFst μ`, `0 < extremalVarSnd μ`, or equivalently `marginalFstMeasure μ ≠ 0`, `marginalSndMeasure μ ≠ 0` from `ecc.tex:420-421`) and threshold asymptotics (`k m → ∞`, `k m / n m → 0` from `ecc.tex:546`).
    - **Estimator `eq:ecc` (`ecc.tex:542`)**: the indicator $I_{R_i \ge R_{(k)}}$ is formalized inside all three sums (matching `ecc.tex:546` and the ratio of `eq:ec` to the empirical marginal standard deviations).
    - **Lemma `l:cont_m0` (`ecc.tex:1017, 1022`)**: `BivariateRV.lean` proves `lemma_cont_m0` via $|\langle x, y \rangle| \le \|(x, y)\|^2$, Karamata tail second-moment convergence (`tendsto_seq_mul_integral_sq_Ici_of_seq`), and $M_0$-convergence on bounded annuli $\{1 < \|x\| \le M\}$.
-   - **Lemma `l:Bern` (`ecc.tex:1197`)**: the displayed inequality writes threshold `t` on the left-hand side while quantifying $\varepsilon \ge 0$ at `ecc.tex:1195` and writing $\varepsilon$ on the right-hand side and at `ecc.tex:1265`; `MartingaleBernstein.lean` uses a single threshold $\varepsilon \ge 0$ throughout.
+   - **Lemma `l:Bern` (`ecc.tex:1181-1199`)**: the displayed inequality (`ecc.tex:1197`) writes threshold `t` on the left-hand side while quantifying $\varepsilon \ge 0$ at `ecc.tex:1195` and writing $\varepsilon$ on the right-hand side and at `ecc.tex:1265`; both `DependentMartingaleBernstein.lean` (`lemma_bern` and `lemma_bern_euclidean_subset` for arbitrary, possibly dependent random variables in any nonempty `StandardBorelSpace` or measurable Euclidean subset via `ProbabilityTheory.condDistrib`) and `MartingaleBernstein.lean` (`mcdiarmid_bernstein_ge_le` and `measureReal_abs_sub_integral_ge_le_two_mul_exp_bernstein` for the mutually independent specialization `iIndepFun` invoked at `ecc.tex:1241` in `ConsistencyPropBar.lean`) use a single threshold $\varepsilon \ge 0$ throughout.
    - **Proposition `p:bar` (`ecc.tex:1250, 1261`)**: `ConsistencyPropBar.lean` proves Proposition `p:bar` as stated by truncating at $R_i \le M b(n/k)$ for uniform Bernstein bounds (`measureReal_abs_sub_integral_ge_le_two_mul_exp_bernstein`) and controlling the upper tail $R_i > M b(n/k)$ via Markov's inequality and Lemma `l:alM`.
 
 ## Module Map
 
 | Module | Contents & Source Mapping |
 | :--- | :--- |
-| [`Papers/arxiv-2405.17318.lean`](Papers/arxiv_2405_17318/) | Top-level umbrella re-exporting all 11 modules |
-| [`MartingaleBernstein.lean`](Papers/arxiv_2405_17318/MartingaleBernstein.lean) | Prefix splicing, martingale-difference deviations (`eq:gi`, `eq:b`, `eq:v`), McDiarmid–Bernstein inequality (`l:Bern`), two-sided concentration bound, and Rademacher non-vacuity witness |
+| [`DependentMartingaleBernstein.lean`](Papers/arxiv_2405_17318/DependentMartingaleBernstein.lean) | Regular conditional expectations (`condDistrib`), general dependent martingale-difference deviations (`condDeviationFun`), conditional variances (`condStepVar`), Lemma `l:Bern` (`lemma_bern`, `lemma_bern_euclidean_subset`, `lemma_bern_two_sided`), and dependent non-vacuity witness |
+| [`MartingaleBernstein.lean`](Papers/arxiv_2405_17318/MartingaleBernstein.lean) | Prefix splicing, independent-variable deviations (`eq:gi`, `eq:b`, `eq:v`), McDiarmid–Bernstein specialization under `iIndepFun`, two-sided concentration bound, and Rademacher non-vacuity witness |
 | [`TailQuantile.lean`](Papers/arxiv_2405_17318/TailQuantile.lean) | Descending $k$-th order statistics, empirical ray measures, tail quantiles, Karamata ray scaling, bounded repair & unbounded counterexamples for `l:cont`, and Lemma `l:cont-2` |
 | [`EmpiricalTailProcess.lean`](Papers/arxiv_2405_17318/EmpiricalTailProcess.lean) | Lemma `l:R` parts (i)–(iv) (norm regular variation, quantile-normalized empirical point process, order-statistic ratio consistency, and self-normalized empirical point process) |
 | [`TailSecondMoments.lean`](Papers/arxiv_2405_17318/TailSecondMoments.lean) | Karamata second-moment integrability ($\alpha > 2$), layer-cake identity, Lemma `l:alM`, and Lemma `l:22` (`eq:2k`, `eq:2b`) |

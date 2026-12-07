@@ -252,7 +252,7 @@ theorem isRealSpaceForm_iff {c : ℝ} :
           c • (inner ℝ Y Z • X - inner ℝ X Z • Y) := Iff.rfl
 
 /-- **Gauss equation in a real space form of constant sectional curvature `c`**
-(`\eqref{gauss-eq2}`): $g(R(X, Y)Z, W) = c(g(Y, Z)g(X, W) - g(X, Z)g(Y, W)) +
+(Eq. (5)): $g(R(X, Y)Z, W) = c(g(Y, Z)g(X, W) - g(X, Z)g(Y, W)) +
 \tilde{g}(h(X, W), h(Y, Z)) - \tilde{g}(h(X, Z), h(Y, W))$. -/
 theorem inner_curvatureTensor_eq_realSpaceForm_add_secondFundamentalForm
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]

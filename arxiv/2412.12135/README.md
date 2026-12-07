@@ -1,5 +1,7 @@
 # Controllability of a Class of Nonlinear Networked Systems (`arXiv:2412.12135v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, equivalences, solution operator, and
 Boyd–Wong controllability theorems from Aleena Thomas, Abhijith Ajayakumar, and Raju K. George,
 *Controllability of a Class of Nonlinear Networked Systems* (`arXiv:2412.12135v1`).
@@ -97,9 +99,9 @@ together with the exact amended statements and machine-checked counterexamples i
 
 ---
 
-### 4. Node matrix dimensions and external-input weights in Section 1 (`main.tex:36, 56`)
+### 4. Node matrix dimensions, external-input weights, and $\Psi$ notation (`main.tex:36, 56, 70–78`)
 
-- **Source location**: `main.tex`, Section 1, line 36 and lines 55–61 (Eqs. (1) and (2)).
+- **Source location**: `main.tex`, Section 1 (lines 36, 55–61, Eqs. (1) and (2)) and Section 2 (lines 70–78, 90–93).
 - **Note**:
   - `main.tex:36` states $B_i \in \mathbb{R}^{p_i \times n_i}$ and $C_i \in \mathbb{R}^{n_i \times m}$,
     which have transposed dimensions relative to the products $B_i u_i$ and $H_i C_j x_j$ in
@@ -117,6 +119,9 @@ together with the exact amended statements and machine-checked counterexamples i
     `isNodewiseControllable_iff_isCompactControllable`), and reduces to
     $\mathrm{blockdiag}\{B_1, \dots, B_N\}$ when $\delta_i = 1$ for all $i$
     (`aggregatedInputMatrix_ones`).
+  - `main.tex:70,73,78,90–93` writes $\Psi$ in place of $\mathcal{B}$ in Eqs. (3)–(4), the
+    bound $\|\Psi \Psi^T\| \le \beta$, and the proof of Theorem 2.1, without defining $\Psi$
+    separately. The formalization consistently uses $\mathcal{B}$ from Eq. (2).
 
 ## Source & Attribution
 
@@ -158,9 +163,11 @@ together with the exact amended statements and machine-checked counterexamples i
      that an autonomous jump-discontinuous forcing $F(t, x) = (1_{[1/2, 1]}(t), 0)$ satisfies all
      uniform operator bounds and Euclidean Lipschitz conditions ($\alpha = 0, \rho = 1$, $M = 0 < 1$)
      yet fails to be controllable.
-  4. In `main.tex:36,56`, the source states transposed dimensions for $B_i, C_i$ and omits the
-     $\delta_i$ weights from $\mathcal{B}$; `Defs.lean` uses conformable matrix dimensions and
-     retains $\delta_i$ in `aggregatedInputMatrix` to preserve exact node-wise/compact equivalence.
+  4. In `main.tex:36,56,70–78`, the source states transposed dimensions for $B_i, C_i$, omits the
+     $\delta_i$ weights from $\mathcal{B}$, and writes $\Psi$ for $\mathcal{B}$ in Eqs. (3)–(4) and
+     the proof; `Defs.lean` uses conformable matrix dimensions, retains $\delta_i$ in
+     `aggregatedInputMatrix` to preserve exact node-wise/compact equivalence, and uses
+     $\mathcal{B}$ throughout.
 
 ## Function Spaces: $C([t_0, t_1])$ and $\mathcal{L}^2[t_0, t_1]$
 
@@ -183,7 +190,6 @@ applying Cauchy–Schwarz in $L^2$. Both realizations are formalized:
 
 | Module | Declarations | Summary |
 |:--- |:--- |:--- |
-| `Papers/arxiv_2412_12135.lean` | Root aggregator | Re-exports all modules in `namespace Papers.arxiv_2412_12135`. |
 | `Papers/arxiv_2412_12135/Defs.lean` | `aggregatedStateMatrix`, `aggregatedInputMatrix`, `aggregatedNonlinearity`, `IsNodewiseClassicalSolution`, `IsCompactClassicalSolution`, `IsNodewiseMildSolution`, `IsCompactMildSolution`, `IsCompactControllable`, `IsNodewiseControllable`, `stateTransitionMatrix`, `continuousTimeGramian`, `steeringControl`, `solutionMap`, `paperContractionFactor`, `repairedContractionFactor` | Network aggregation (Eq. (1) to Eq. (2)), exact node-wise/compact solution and controllability equivalences, variation-of-constants propagator $\Phi(t, \tau)$, Gramian $\mathbb{W}$, feedback steering control $\tilde{u}$, solution operator $\mathcal{K}$ (Eq. (3)), and contraction factors $M$ and $M_{\mathrm{rep}}$. |
 | `Papers/arxiv_2412_12135/SolutionOperator.lean` | `isBoydWongGauge_mul_rpow`, `eq_one_and_lt_one_of_forall_mul_rpow_lt`, `continuousOn_solutionMap`, `isCompactClassicalSolution_of_solutionMap_eq`, `solutionMapBCF`, `dist_solutionMapBCF_le` | Boyd–Wong gauge characterization of $\chi(t) = M t^\rho$, regularity and endpoint recovery for $\mathcal{K}$, and the sup-norm contraction inequality on $C([t_0, t_1], \mathbb{R}^d)$. |
 | `Papers/arxiv_2412_12135/MainResult.lean` | `isCompactControllable_of_repaired_boydWong`, `isCompactControllable_of_boydWong_le_one`, `isNodewiseControllable_of_repaired_boydWong`, `isNodewiseControllable_of_boydWong_le_one`, `isNodewiseControllable_of_nodewise_lipschitz` | Theorem 2.1 for compact and node-wise heterogeneous nonlinear networked systems, its $t_1 - t_0 \le 1$ specialization, and its Lipschitz ($\rho = 1$) corollary. |

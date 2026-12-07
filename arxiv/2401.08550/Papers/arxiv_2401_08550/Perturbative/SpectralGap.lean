@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiaqi Leng, Joseph Li, Yuxiang Peng, Xiaodi
    Wu, "Expanding Hardware-Efficiently Manipulable Hilbert Space via Hamiltonian Embedding",
-   arXiv:2401.08550 (v1), https://arxiv.org/abs/2401.08550, DOI:
+   arXiv:2401.08550 (v2), https://arxiv.org/abs/2401.08550, DOI:
    https://doi.org/10.22331/q-2025-09-11-1857. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -42,7 +42,7 @@ ground-space gap preservation under Kronecker sums of penalties (`kronQubit_pena
 
 ## Source correspondence
 
-Corresponds to `arXiv:2401.08550v1`:
+Corresponds to `arXiv:2401.08550v2`:
 - `appendix.tex:100-106`: `weyl_spectral_gap_ge`, `eigenvalues₀_block_gap_ge`.
 - `appendix.tex:110-125`: `diagBlock_spectral_data`.
 - `appendix.tex:147-163`: `kronQubit_penalty_gap_ge`.

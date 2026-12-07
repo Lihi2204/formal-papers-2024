@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marianna Euler, Norbert Euler, "On
    2nd-order fully-nonlinear equations with links to 3rd-order fully-nonlinear equations",
-   arXiv:2406.07425 (v1), https://arxiv.org/abs/2406.07425v1, DOI:
+   arXiv:2406.07425 (v2), https://arxiv.org/abs/2406.07425v2, DOI:
    https://doi.org/10.46298/ocnmp.13765. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 # Section 3, Subcase 1.1: Potentialisation Link, Symmetry, and Integro-Differential Operator
 
 This module formalizes Subcase 1.1 ($\lambda_1 \ne 0$, $\lambda_2 \ne 0$) of Section 3 of
-`arXiv:2406.07425v1` under standard Lean axioms:
+`arXiv:2406.07425v2` under standard Lean axioms:
 
 - `subcase11ThirdOrderRHS` (eq. (3.2)): third-order evolution equation obtained from
   `fnThirdOrderG1RHS` (eq. (3.1)) via the zero-order potentialisation link (3.3)
@@ -64,7 +64,7 @@ This module formalizes Subcase 1.1 ($\lambda_1 \ne 0$, $\lambda_2 \ne 0$) of Sec
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2406.07425v1`), Section 3, lines 739–805
+- `main.tex` (`arXiv:2406.07425v2`), Section 3, lines 739–805
   (`\label{vt-3rd-case11}`, eqs. (3.2)–(3.6d)).
 
 ## Formalization Notes

@@ -10,8 +10,12 @@ module
    authors is implied. See README.md.
 -/
 
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.LinearAlgebra.Matrix.Symmetric
 public import Papers.arxiv_2409_10432.Defs
-public import Papers.arxiv_2409_10432.FullOrderModel
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Papers.arxiv_2409_10432.FullOrderModel
 
 /-!
 # Structure-Preserving Reduced-Order Modeling and Multi-Symplectic Conservation Laws
@@ -52,13 +56,19 @@ covering:
 
 ## Formalization Notes
 
-- In `rom.tex`, `\label{th:semi-discrete-local-energy}` (lines 79–81 and 89–90) prints
+- In `rom.tex`, Eq. (3.8) (line 39) and Theorem 2 (lines 79, 85, 87, 89–90) write `S(\hat z_m)` /
+  `\nabla_{\tilde z} S((V \tilde z)_m)` for `m = 1, ..., r`, mixing the `N`-node lifted vector
+  `ẑ = V z̃ ∈ ℝ^{d·N}` with the `r`-mode index `m`. `semiDiscrete_local_energy_conservation_law`
+  resolves this to the elementwise reduced Hamiltonian `S(z̃_m)` on `Fin d → ℝ`, while
+  `semiDiscrete_rom_global_energy_conserved` proves global conservation for the full
+  Galerkin-projected Hamiltonian `S_full(V z̃)`.
+- In `rom.tex`, Theorem 2 (lines 79–81 and 89–90) prints
   `F_m = \sum_{k=1}^r (\tilde D_x)_{m,k} \langle \tilde z_m, L(\tilde D_x \dot{\tilde z})_m \rangle`
   and omits the `1/2` factor inside the derivative bracket.
   `preprint_local_energy_flux_counterexample` exhibits a concrete `2 × 2` system where `F_m` as
   printed fails `E_m'(t) + F_m(t) = 0`, whereas `semiDiscrete_local_energy_conservation_law`
   proves exact conservation with `reducedElementEnergyFlux`.
-- In `rom.tex`, `\label{th:semi-discrete-cons-law}` writes 2-forms using exterior wedge products
+- In `rom.tex`, Theorem 1 writes 2-forms using exterior wedge products
   `(d\tilde z \wedge M d\tilde z)(ξ, η) = ξᵀ M η - ηᵀ M ξ`; normalizing `ω(ξ, η) = ξᵀ K_r η`
   corresponds to `κ(ξ, η) = ξᵀ (L_r D̃ₓ) η - ηᵀ (L_r D̃ₓ) ξ`, which vanishes identically when
   `L_r D̃ₓ` is symmetric.
@@ -281,7 +291,7 @@ theorem reducedElementEnergy_apply {d r : ℕ} (S : (Fin d → ℝ) → ℝ)
 
 /-- Exact elementwise local energy flux
 `F_m = (1 / 2) ∑_k (D̃ₓ)_{m,k} (⟨z̃_m, L z̃̇_k⟩ - ⟨z̃̇_m, L z̃_k⟩)`
-completing `rom.tex`, `\label{th:semi-discrete-local-energy}`. -/
+completing `rom.tex`, Theorem 2. -/
 @[expose] def reducedElementEnergyFlux {d r : ℕ}
     (L : Matrix (Fin d) (Fin d) ℝ) (Dtilde : Matrix (Fin r) (Fin r) ℝ)
     (z zt : Fin d × Fin r → ℝ) (m : Fin r) : ℝ :=
@@ -307,7 +317,7 @@ theorem reducedElementEnergyFlux_apply {d r : ℕ}
           symplecticForm L (nodeSlice zt m) (nodeSlice z k)) :=
   rfl
 
-/-- Un-repaired flux formula printed in `rom.tex` (`\label{th:semi-discrete-local-energy}`,
+/-- Un-repaired flux formula printed in `rom.tex` (Theorem 2,
 line 80): `∑_k (D̃ₓ)_{m,k} ⟨z̃_m, L (D̃ₓ z̃̇)_m⟩`. -/
 @[expose] def preprintElementEnergyFlux {d r : ℕ}
     (L : Matrix (Fin d) (Fin d) ℝ) (Dtilde : Matrix (Fin r) (Fin r) ℝ)
@@ -487,6 +497,7 @@ theorem preprint_local_energy_flux_counterexample :
     ∃ (K L Dtilde : Matrix (Fin 2) (Fin 2) ℝ) (S : (Fin 2 → ℝ) → ℝ)
       (gradS : (Fin 2 → ℝ) → Fin 2 → ℝ) (z zt : ℝ → Fin 2 × Fin 2 → ℝ) (m : Fin 2),
       IsSkewSymm K ∧ IsSkewSymm L ∧ IsSkewSymm Dtilde ∧
+      (∀ p, HasDerivAt (fun s ↦ z s p) (zt 0 p) 0) ∧
       (∀ n, K *ᵥ nodeSlice (zt 0) n +
         L *ᵥ nodeSlice (kronSpaceMat 2 Dtilde *ᵥ z 0) n = gradS (nodeSlice (z 0) n)) ∧
       (∀ n, HasDerivAt (fun s ↦ S (nodeSlice (z s) n))
@@ -530,6 +541,8 @@ theorem preprint_local_energy_flux_counterexample :
     ext p
     simp [z]
   have hzt_eq : zt 0 = z1 := rfl
+  have hderiv : ∀ p, HasDerivAt (fun s ↦ z s p) (zt 0 p) 0 := fun p ↦ by
+    simpa [z, hzt_eq] using ((hasDerivAt_id (0 : ℝ)).mul_const (z1 p)).const_add (z0 p)
   have helem : ∀ n, K *ᵥ nodeSlice (zt 0) n +
       L *ᵥ nodeSlice (kronSpaceMat 2 Dtilde *ᵥ z 0) n = gradS (nodeSlice (z 0) n) := by
     intro n
@@ -552,12 +565,9 @@ theorem preprint_local_energy_flux_counterexample :
     fin_cases n <;>
       simp [hz_eq, hzt_eq, gradS, z0, z1, Fin.sum_univ_two] <;>
       ring
-  refine ⟨K, L, Dtilde, S, gradS, z, zt, 1, hK, hL, hD, helem, hS,
+  refine ⟨K, L, Dtilde, S, gradS, z, zt, 1, hK, hL, hD, hderiv, helem, hS,
     -reducedElementEnergyFlux L Dtilde (z 0) (zt 0) 1, ?_, by ring, ?_⟩
-  · exact semiDiscrete_local_energy_conservation_law hK Dtilde 1
-      (fun p ↦ by
-        simpa [z] using ((hasDerivAt_id (0 : ℝ)).mul_const (z1 p)).const_add (z0 p))
-      (helem 1) (hS 1)
+  · exact semiDiscrete_local_energy_conservation_law hK Dtilde 1 hderiv (helem 1) (hS 1)
   · rw [hz_eq, hzt_eq]
     simp only [reducedElementEnergyFlux_apply, preprintElementEnergyFlux_apply,
       symplecticForm_apply, mulVec, dotProduct, nodeSlice_apply,

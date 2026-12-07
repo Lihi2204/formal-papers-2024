@@ -1,26 +1,28 @@
-# Formalization of *Good bounds for sets lacking skew corners* (`arXiv:2404.07180v1`)
+# Formalization of *Good bounds for sets lacking skew corners* (`arXiv:2404.07180v2`)
 
-This directory contains a complete Lean 4 formalization of Luka Milićević's paper *Good bounds for sets lacking skew corners* (`arXiv:2404.07180v1`), proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external `megatheorem` axioms and no open-conjecture hypotheses.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+This directory contains a complete Lean 4 formalization of Luka Milićević's paper *Good bounds for sets lacking skew corners* (`arXiv:2404.07180v2`), proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external `megatheorem` axioms and no open-conjecture hypotheses.
 
 ## Source & Attribution
 
 - **Title**: *Good bounds for sets lacking skew corners*
 - **Author(s)**: Luka Milićević
 - **Copyright**: Copyright © 2024 Luka Milićević (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2404.07180 (`arXiv:2404.07180v1`, version `arXiv:2404.07180v1`); arXiv math.CO (2024)
+- **Source**: https://arxiv.org/abs/2404.07180 (`arXiv:2404.07180v2`, version `arXiv:2404.07180v2`); arXiv math.CO (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Main Results
 
-All definitions, intermediate lemmas, propositions, and theorems from `main.tex` (`arXiv:2404.07180v1`) are formalized inside `namespace Papers.arxiv_2404_07180` on canonical `Mathlib` and `PaperLib` carriers (`AddChar.bohrFinset`, `ZMod.stdAddChar`, `IsCornerFree`, `ThreeAPFree`):
+All definitions, intermediate lemmas, propositions, and theorems from `main.tex` (`arXiv:2404.07180v2`) are formalized inside `namespace Papers.arxiv_2404_07180` on canonical `Mathlib` and `PaperLib` carriers (`AddChar.bohrFinset`, `ZMod.stdAddChar`, `IsCornerFree`, `ThreeAPFree`):
 
 - **Theorem 1 (`mainthm`, `MainTheorem.lean`)**: There exists an absolute constant `c > 0` such that every skew-corner-free subset `A ⊆ Finset.Icc (1 : ℤ) n ×ˢ Finset.Icc (1 : ℤ) n` satisfies `(#A : ℝ) ≤ Real.exp (-c * (Real.log (n : ℝ)) ^ c) * (n : ℝ) ^ 2`.
 - **Corollary 2 (`nonbinsys` and `nonbinsys_all`, `MainTheorem.lean`)**: Combines `mainthm` with a self-contained proof of the 1D Kelley–Meka Roth bound (`roth_kelley_meka_bound` and `roth_kelley_meka_bound_all`, `KelleyMeka1D.lean`) and Varnavides supersaturation (`exists_many_threeAP_of_roth_bound`, `KelleyMeka1DSifting.lean`) to prove `(#B : ℝ) ≤ Real.exp (-c' * (Real.log (n : ℝ)) ^ c') * (n : ℝ)` for sets `B ⊆ [1, n]` lacking non-trivial six-point configurations `(x, x + y, x + 2y, x + y + a, x + 2y + 2a, x + a)` (for `n ∉ {2, 3}`, or unconditionally for all `n : ℕ` with prefactor `2`).
 - **Proposition 11 (`densincprop`, `DensityIncrementExact.lean`; constructive six-step form `density_increment_sub` and `exists_density_increment_sub_const`, `DensityIncrement.lean`)**: Exact density increment on regular chordal Bohr sets with radius bound `B.radius * Real.exp (-d') / d ^ 3` directly on `X ∩ ({x₀} + B'.carrier)` under the sole necessary radius hypothesis `B.radius ≤ 2`, together with the constructive six-step form and explicit cyclic-group iteration `skewCornerFree_zmod_bound`.
 
-Several quantitative side hypotheses omitted in the informal statements of `arXiv:2404.07180v1` (`n ∉ {2, 3}` in Corollary 2, `ρ ≤ 2π` in Lemma 3(ii), `λ ≤ 1` in Corollary 6, `ε ≤ 1` and `ρ ≤ 2` in Theorem 7, `2 ≤ r` and `ε ≤ 1` in Lemma 10, and `B.radius ≤ 2` in Proposition 11) are documented in [Formalization Notes](#formalization-notes) alongside compiling counterexamples.
+Several quantitative side hypotheses omitted in the informal statements of `arXiv:2404.07180v2` (`n ∉ {2, 3}` in Corollary 2, `ρ ≤ 2π` in Lemma 3(ii), `λ ≤ 1` in Corollary 6, `ε ≤ 1` and `ρ ≤ 2` in Theorem 7, `2 ≤ r` and `ε ≤ 1` in Lemma 10, and `B.radius ≤ 2` in Proposition 11) are documented in [Formalization Notes](#formalization-notes) alongside compiling counterexamples.
 
 ## Module Structure
 
@@ -46,9 +48,9 @@ Several quantitative side hypotheses omitted in the informal statements of `arXi
 
 ## Formalization Notes
 
-### Statement Boundary & Formalization Notes (`arXiv:2404.07180v1`)
+### Statement Boundary & Formalization Notes (`arXiv:2404.07180v2`)
 
-All formalization notes below refer strictly to the compiled source `main.tex` (`arXiv:2404.07180v1`). Every item is paired with a compiling Lean 4 counterexample on the canonical carriers showing why the additional boundary condition is needed, together with the repaired theorem proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+All formalization notes below refer strictly to the compiled source `main.tex` (`arXiv:2404.07180v2`). Every item is paired with a compiling Lean 4 counterexample on the canonical carriers showing why the additional boundary condition is needed, together with the repaired theorem proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 1. **Corollary 2 (`main.tex:266–271`) — small-interval exceptions at `n ∈ {2, 3}`.**
    - *Source claim*: For all `n` and every `B ⊆ [n]` containing no non-trivial six-point configuration `(x, x + y, x + 2y, x + y + a, x + 2y + 2a, x + a)`, `|B| ≤ exp(-c' log^{c'} n) n` for an absolute constant `c' > 0`.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matthias Blau, Donald R. Youmans,
    "$\mathrm{SL}(2,\mathbb{R})$ Gauge Theory, Hyperbolic Geometry and Virasoro Coadjoint
-   Orbits", arXiv:2410.01302 (v1), https://arxiv.org/abs/2410.01302. Original paper copyright
+   Orbits", arXiv:2410.01302 (v2), https://arxiv.org/abs/2410.01302. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Algebra.Group.Conj
 # Table A.1 Summary of Virasoro Coadjoint Orbits and Stabilisers
 
 Formalization of the complete Table A.1 and Appendix A.7 summary theorem
-(`main.tex` lines 5169–5421) of Blau and Youmans (`arXiv:2410.01302v1`) under standard Lean
+(`main.tex` lines 5169–5421) of Blau and Youmans (`arXiv:2410.01302v2`) under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations

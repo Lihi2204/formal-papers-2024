@@ -37,11 +37,11 @@ Top-level synthesis of all theoretical and computational results from Jean-Marc 
   `exists_deg34_salem_finset` (`2`), `exists_deg36_salem_finset` (`4`),
   `exists_deg38_salem_finset` (`14`), `exists_deg40_salem_finset` (`45`),
   `exists_all65_salem_finset` (`65`).
-- `table1_flammang_conditional_bounds`: conditional Table 1 root-interval summary assuming
-  `Polynomial.FlammangAuxFunctionHypothesis` for `d = 17, 18, 19, 20`.
+- `table1_flammang_bounds`: unconditional Table 1 root-interval summary for `d = 17, 18, 19, 20`.
 - `paper_unconditional_summary`: full unconditional synthesis combining Section 1 examples,
-  Section 2.1 forward/converse correspondence, Section 2.2 Smyth bound and alternating-sign
-  linear feasibility, and all 65 certified Salem numbers across degrees `34, 36, 38, 40`.
+  Section 2.1 forward/converse correspondence, Section 2.2 Table 1 root-interval bounds,
+  Smyth bound, and alternating-sign linear feasibility, and all 65 certified Salem numbers across
+  degrees `34, 36, 38, 40`.
 
 ## Source correspondence
 
@@ -866,13 +866,9 @@ end TableSummaries
 
 section PaperSynthesis
 
-/-- Table 1 conditional root-interval summary under V. Flammang's 2016 auxiliary function
-hypotheses for degrees `d = 17, 18, 19, 20` and traces `2d - 3 = 31, 33, 35, 37`. -/
-theorem table1_flammang_conditional_bounds
-    (h17 : FlammangAuxFunctionHypothesis 17 31 6.69)
-    (h18 : FlammangAuxFunctionHypothesis 18 33 7.11)
-    (h19 : FlammangAuxFunctionHypothesis 19 35 7.50)
-    (h20 : FlammangAuxFunctionHypothesis 20 37 7.86) :
+/-- Table 1 unconditional root-interval summary for degrees `d = 17, 18, 19, 20` and traces
+`2d - 3 = 31, 33, 35, 37`. -/
+theorem table1_flammang_bounds :
     (∀ Q : ℤ[X], Q.Monic → Q.natDegree = 17 → -(Q.coeff 16) = 31 →
       (Q.map (algebraMap ℤ ℝ)).IsTotallyPositive → Irreducible (Q.map (Int.castRingHom ℚ)) →
       ∀ r ∈ (Q.map (algebraMap ℤ ℝ)).roots, 0 < r ∧ r < (6.69 : ℝ)) ∧
@@ -884,26 +880,37 @@ theorem table1_flammang_conditional_bounds
       ∀ r ∈ (Q.map (algebraMap ℤ ℝ)).roots, 0 < r ∧ r < (7.50 : ℝ)) ∧
     (∀ Q : ℤ[X], Q.Monic → Q.natDegree = 20 → -(Q.coeff 19) = 37 →
       (Q.map (algebraMap ℤ ℝ)).IsTotallyPositive → Irreducible (Q.map (Int.castRingHom ℚ)) →
-      ∀ r ∈ (Q.map (algebraMap ℤ ℝ)).roots, 0 < r ∧ r < (7.86 : ℝ)) := by
-  have h17' : FlammangAuxFunctionHypothesis 17 (2 * (17 : ℝ) - 3) (6.69 : ℝ) := by
-    convert h17 using 1; norm_num
-  have h18' : FlammangAuxFunctionHypothesis 18 (2 * (18 : ℝ) - 3) (7.11 : ℝ) := by
-    convert h18 using 1; norm_num
-  have h19' : FlammangAuxFunctionHypothesis 19 (2 * (19 : ℝ) - 3) (7.50 : ℝ) := by
-    convert h19 using 1; norm_num
-  have h20' : FlammangAuxFunctionHypothesis 20 (2 * (20 : ℝ) - 3) (7.86 : ℝ) := by
-    convert h20 using 1; norm_num
-  exact ⟨fun Q hm hd ht htp hi ↦ table1_deg17_root_interval h17' hm hd ht htp hi,
-    fun Q hm hd ht htp hi ↦ table1_deg18_root_interval h18' hm hd ht htp hi,
-    fun Q hm hd ht htp hi ↦ table1_deg19_root_interval h19' hm hd ht htp hi,
-    fun Q hm hd ht htp hi ↦ table1_deg20_root_interval h20' hm hd ht htp hi⟩
+      ∀ r ∈ (Q.map (algebraMap ℤ ℝ)).roots, 0 < r ∧ r < (7.86 : ℝ)) :=
+  ⟨fun _Q hm hd ht htp hi ↦ table1_deg17_root_interval hm hd ht htp hi,
+    fun _Q hm hd ht htp hi ↦ table1_deg18_root_interval hm hd ht htp hi,
+    fun _Q hm hd ht htp hi ↦ table1_deg19_root_interval hm hd ht htp hi,
+    fun _Q hm hd ht htp hi ↦ table1_deg20_root_interval hm hd ht htp hi⟩
+
+/-- Table 1 root-interval summary for degrees `d = 17, 18, 19, 20` and traces
+`2d - 3 = 31, 33, 35, 37`. Preserves the legacy declaration name unconditionally (now
+discharged without `FlammangAuxFunctionHypothesis` assumptions via `table1_flammang_bounds`). -/
+theorem table1_flammang_conditional_bounds :
+    (∀ Q : ℤ[X], Q.Monic → Q.natDegree = 17 → -(Q.coeff 16) = 31 →
+      (Q.map (algebraMap ℤ ℝ)).IsTotallyPositive → Irreducible (Q.map (Int.castRingHom ℚ)) →
+      ∀ r ∈ (Q.map (algebraMap ℤ ℝ)).roots, 0 < r ∧ r < (6.69 : ℝ)) ∧
+    (∀ Q : ℤ[X], Q.Monic → Q.natDegree = 18 → -(Q.coeff 17) = 33 →
+      (Q.map (algebraMap ℤ ℝ)).IsTotallyPositive → Irreducible (Q.map (Int.castRingHom ℚ)) →
+      ∀ r ∈ (Q.map (algebraMap ℤ ℝ)).roots, 0 < r ∧ r < (7.11 : ℝ)) ∧
+    (∀ Q : ℤ[X], Q.Monic → Q.natDegree = 19 → -(Q.coeff 18) = 35 →
+      (Q.map (algebraMap ℤ ℝ)).IsTotallyPositive → Irreducible (Q.map (Int.castRingHom ℚ)) →
+      ∀ r ∈ (Q.map (algebraMap ℤ ℝ)).roots, 0 < r ∧ r < (7.50 : ℝ)) ∧
+    (∀ Q : ℤ[X], Q.Monic → Q.natDegree = 20 → -(Q.coeff 19) = 37 →
+      (Q.map (algebraMap ℤ ℝ)).IsTotallyPositive → Irreducible (Q.map (Int.castRingHom ℚ)) →
+      ∀ r ∈ (Q.map (algebraMap ℤ ℝ)).roots, 0 < r ∧ r < (7.86 : ℝ)) :=
+  table1_flammang_bounds
 
 /-- Full unconditional synthesis of the paper's proved results under standard Lean axioms:
 Section 1 Salem polynomial families (`quarticSalemPoly` and `sexticZeroTracePoly`), Section 2.1
 bidirectionality for trace `-3` (`salem_trace_neg_three_forward`,
-`salem_trace_neg_three_converse`), Section 2.2 unconditional Smyth bound and alternating-sign
-linear feasibility criterion, and all 65 certified distinct trace-`-3` Salem numbers across
-degrees `34`, `36`, `38`, and `40`. -/
+`salem_trace_neg_three_converse`), Section 2.2 Table 1 root-interval bounds
+(`table1_deg17_root_interval`–`table1_deg20_root_interval`), unconditional Smyth bound and
+alternating-sign linear feasibility criterion, and all 65 certified distinct trace-`-3` Salem
+numbers across degrees `34`, `36`, `38`, and `40`. -/
 theorem paper_unconditional_summary :
     (∀ n : ℕ, 1 ≤ n → ∃ β : ℝ, 1 < β ∧ β.IsSalem ∧ minpoly ℤ β = quarticSalemPoly n ∧
       -(quarticSalemPoly n).coeff 3 = (n : ℤ)) ∧
@@ -924,6 +931,18 @@ theorem paper_unconditional_summary :
       (Q.map (algebraMap ℤ ℝ)).roots.countP (4 < ·) = 1 →
       ∃ β : ℝ, 1 < β ∧ β.IsSalem ∧ minpoly ℤ β = shiftedReciprocalLift d Q ∧
         -((minpoly ℤ β).coeff (2 * d - 1)) = -3) ∧
+    ((∀ Q : ℤ[X], Q.Monic → Q.natDegree = 17 → -(Q.coeff 16) = 31 →
+        (Q.map (algebraMap ℤ ℝ)).IsTotallyPositive → Irreducible (Q.map (Int.castRingHom ℚ)) →
+        ∀ r ∈ (Q.map (algebraMap ℤ ℝ)).roots, 0 < r ∧ r < (6.69 : ℝ)) ∧
+      (∀ Q : ℤ[X], Q.Monic → Q.natDegree = 18 → -(Q.coeff 17) = 33 →
+        (Q.map (algebraMap ℤ ℝ)).IsTotallyPositive → Irreducible (Q.map (Int.castRingHom ℚ)) →
+        ∀ r ∈ (Q.map (algebraMap ℤ ℝ)).roots, 0 < r ∧ r < (7.11 : ℝ)) ∧
+      (∀ Q : ℤ[X], Q.Monic → Q.natDegree = 19 → -(Q.coeff 18) = 35 →
+        (Q.map (algebraMap ℤ ℝ)).IsTotallyPositive → Irreducible (Q.map (Int.castRingHom ℚ)) →
+        ∀ r ∈ (Q.map (algebraMap ℤ ℝ)).roots, 0 < r ∧ r < (7.50 : ℝ)) ∧
+      (∀ Q : ℤ[X], Q.Monic → Q.natDegree = 20 → -(Q.coeff 19) = 37 →
+        (Q.map (algebraMap ℤ ℝ)).IsTotallyPositive → Irreducible (Q.map (Int.castRingHom ℚ)) →
+        ∀ r ∈ (Q.map (algebraMap ℤ ℝ)).roots, 0 < r ∧ r < (7.86 : ℝ))) ∧
     (∀ (d : ℕ) (Q : ℤ[X]), 2 ≤ d → Q.Monic → Q.natDegree = d →
       -(Q.coeff (d - 1)) = 2 * (d : ℤ) - 3 →
       (Q.map (algebraMap ℤ ℝ)).IsTotallyPositive → Irreducible (Q.map (Int.castRingHom ℚ)) →
@@ -939,7 +958,7 @@ theorem paper_unconditional_summary :
     (∃ S : Finset ℝ, S.card = 65 ∧ ∀ β ∈ S,
       β.IsSalem ∧ (minpoly ℤ β).natDegree ∈ ({34, 36, 38, 40} : Finset ℕ) ∧
         -((minpoly ℤ β).coeff ((minpoly ℤ β).natDegree - 1)) = -3) := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, exists_all65_salem_finset⟩
+  refine ⟨?_, ?_, ?_, ?_, table1_flammang_bounds, ?_, ?_, exists_all65_salem_finset⟩
   · intro n hn
     obtain ⟨β, h1, hsal, hmin, htr, _⟩ := quarticSalemPoly_isSalem hn
     exact ⟨β, h1, hsal, hmin, htr⟩

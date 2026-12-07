@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zejun Huang and Zhenhua Lyu, "Extremal
    digraphs containing at most $t$ paths of length 2 with the same endpoints", arXiv:2406.16101
-   (v1), https://arxiv.org/abs/2406.16101v1. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2406.16101v2. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4 (licensed under
@@ -21,7 +21,7 @@ import PaperLib.Combinatorics.Digraph.RobustCriteria
 This module formalizes the arithmetic extremal functions, threshold condition, open even-parity
 conjecture, local vertex/cut invariants, and foundational $P_{t+1, 2}$-free counting lemmas from
 Sections 1 and 2 of Zejun Huang and Zhenhua Lyu, *Extremal digraphs containing at most $t$ paths of
-length 2 with the same endpoints* (`arXiv:2406.16101v1`), over canonical strict directed graphs
+length 2 with the same endpoints* (`arXiv:2406.16101v2`), over canonical strict directed graphs
 (`Digraph V` with `Digraph.IsLoopless` and forbidden pattern `Digraph.multiTwoPath (t + 1)`):
 
 1. **Extremal size functions $g(n, t)$, $\phi(n, t)$, order threshold, and conjecture**:
@@ -75,7 +75,7 @@ length 2 with the same endpoints* (`arXiv:2406.16101v1`), over canonical strict 
 
 ## Source correspondence
 
-- `pk20240623.tex` (`arXiv:2406.16101v1`):
+- `pk20240623.tex` (`arXiv:2406.16101v2`):
   - Section 1, unnumbered display `g(n, t)` (lines 114–117) and Theorem 2 (`\label{th1}`) threshold
     (line 121): `Papers.arxiv_2406_16101.turanBoundG`,
     `turanBoundG_eq_ceil_mul_floor`, `mainThreshold`,

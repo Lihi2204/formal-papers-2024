@@ -27,7 +27,7 @@ import all Papers.arxiv_2407_06661.StarMixedSpectralStd
 # Equilateral Mixed Dirichlet--Neumann Star-Graph Completeness and Section 6.1 Errata
 
 Completes Section 6.1 (`\label{spec_diff_neumann}`, lines 1250--1291, `\eqref{nini}`) of
-Ammari--Bonnetier--Duca (`arXiv:2407.06661v1`) under standard Lean axioms for unit equilateral
+Ammari--Bonnetier--Duca (`arXiv:2407.06661v2`) under standard Lean axioms for unit equilateral
 (`L = 1`) mixed star networks (`NdPos + NnPos + NdNeg + NnNeg = N`, `1 ≤ NdPos + NdNeg`,
 `kMinus < 0`): coupled eigenpair verification, orthonormal eigenmode completeness (`StarMixedEqIdx`,
 `starMixedEqHilbertBasis`), coupled eigenvalue simplicity, infinite root existence on `(2,2,2,2)`

@@ -13,11 +13,11 @@ module
 
 public import PaperLib.Probability.EmpiricalProcess.Symmetrization
 public import PaperLib.Statistics.Nonparametric.MedianOfMeans
-public import Papers.arxiv_2402_08288.Defs
 
 import PaperLib.Probability.Concentration.BoundedDifferences
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Probability.Independence.Integration
+import Papers.arxiv_2402_08288.Defs
 import TauCeti.MeasureTheory.Constructions.Pi
 
 /-!
@@ -45,7 +45,7 @@ median-of-means estimator over a function class `ℱ` under small-ball/Chebyshev
   at L1153–1170.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Set Filter
 open scoped BigOperators Topology
@@ -57,6 +57,7 @@ section BlockEstimator
 variable {α : Type*}
 
 /-- Index of the `i`-th element in the `j`-th disjoint block of size `m` inside `Fin N`. -/
+@[expose]
 def blockIndex {N n m : ℕ} (hnm : n * m ≤ N) (j : Fin n) (i : Fin m) : Fin N :=
   ⟨j.1 * m + i.1, by
     have h1 : j.1 * m + i.1 < j.1 * m + m := Nat.add_lt_add_left i.2 _
@@ -79,6 +80,7 @@ lemma blockIndex_injective {N n m : ℕ} (hnm : n * m ≤ N) :
   exact Prod.ext (Fin.ext hj) (Fin.ext hi)
 
 /-- Block-view restriction of a sample `x : Fin N → α` into `n` disjoint blocks of size `m`. -/
+@[expose]
 def toBlocks {N n m : ℕ} (hnm : n * m ≤ N) (x : Fin N → α) : Fin n → Fin m → α :=
   fun j i ↦ x (blockIndex hnm j i)
 
@@ -86,6 +88,7 @@ lemma toBlocks_def {N n m : ℕ} (hnm : n * m ≤ N) (x : Fin N → α) :
     toBlocks hnm x = fun j i ↦ x (blockIndex hnm j i) := rfl
 
 /-- Sample mean of `f` on block `j` of a sample `x : Fin N → α`. -/
+@[expose]
 noncomputable def blockSampleMean {N n m : ℕ} (hnm : n * m ≤ N) (x : Fin N → α)
     (f : α → ℝ) (j : Fin n) : ℝ :=
   sampleMean (fun i : Fin m ↦ f (toBlocks hnm x j i))
@@ -95,6 +98,7 @@ lemma blockSampleMean_def {N n m : ℕ} (hnm : n * m ≤ N) (x : Fin N → α)
     blockSampleMean hnm x f j = sampleMean (fun i : Fin m ↦ f (toBlocks hnm x j i)) := rfl
 
 /-- Median-of-means estimator `F̂(f, x)` using `n` disjoint blocks of size `m` (`n * m ≤ N`). -/
+@[expose]
 noncomputable def momFuncEst {N n m : ℕ} [NeZero n] (hnm : n * m ≤ N) (x : Fin N → α)
     (f : α → ℝ) : ℝ :=
   medianOfMeans (fun j : Fin n ↦ fun i : Fin m ↦ f (toBlocks hnm x j i))
@@ -113,6 +117,7 @@ lemma momFuncEst_neg {N n m : ℕ} [NeZero n] (hnm : n * m ≤ N) (x : Fin N →
   rw [momFuncEst_def, momFuncEst_def]; exact medianOfMeans_neg _
 
 /-- The centered difference class `W̄ = {w - E w : w ∈ ℱ - ℱ}` (`main.tex:1164`). -/
+@[expose]
 noncomputable def centeredDiffClass [MeasurableSpace α] (μ : Measure α) (ℱ : Set (α → ℝ)) :
     Set (α → ℝ) :=
   {h : α → ℝ | ∃ f ∈ ℱ, ∃ g ∈ ℱ,

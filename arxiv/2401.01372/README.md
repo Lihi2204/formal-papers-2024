@@ -1,5 +1,7 @@
 # Hopf Algebras for the Shuffle Algebra and Fractions from Multiple Zeta Values (`arXiv:2401.01372`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Li Guo, Wenchuan Hu, Hongyu Xiang, and Bin Zhang, *Hopf algebras for the shuffle algebra and fractions from multiple zeta values*, verified **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external axiomatized theorems.
 
 ## Formalization Notes
@@ -39,7 +41,7 @@ The notes below record statement discrepancies identified in the compiled LaTeX 
 - **Title**: *Hopf algebras for the shuffle algebra and fractions from multiple zeta values*
 - **Author(s)**: Li Guo, Wenchuan Hu, Hongyu Xiang, Bin Zhang
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2401.01372 (`arXiv:2401.01372`, 2025-06-04); arXiv math.NT (2025); compiled source `Shuffle_Hopf_AlgebraMZV.tex` (1,563 lines).
+- **Source**: https://arxiv.org/abs/2401.01372 (`arXiv:2401.01372v3`, 2025-06-04); arXiv math.NT (2025); compiled source `Shuffle_Hopf_AlgebraMZV.tex` (1,563 lines).
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

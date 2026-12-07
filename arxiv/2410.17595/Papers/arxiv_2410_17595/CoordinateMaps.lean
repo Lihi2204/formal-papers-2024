@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Florian J. Hindenlang, Gabriel G. Plunk,
    Omar Maj, "Computing MHD equilibria of stellarators with a flexible coordinate frame",
-   arXiv:2410.17595 (v1), https://arxiv.org/abs/2410.17595v1. Original paper copyright (c) 2024
+   arXiv:2410.17595 (v3), https://arxiv.org/abs/2410.17595v3. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -33,7 +33,7 @@ import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 # Coordinate Mappings, Jacobian Identities, and Average Minor Radius
 
 Formalization of Sections 2.1, 2.2, and 5 and Appendix A of Hindenlang, Plunk, and Maj
-(`arXiv:2410.17595v1`), *Computing MHD equilibria of stellarators with a flexible coordinate
+(`arXiv:2410.17595v3`), *Computing MHD equilibria of stellarators with a flexible coordinate
 frame*, under standard Lean axioms.
 
 ## Source correspondence

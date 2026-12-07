@@ -42,19 +42,21 @@ directed path of length `L` (`L = 2` in Figure 16; `L = 3` in the literal theore
 @[expose] def pathBankMaxRestrictionBool (L : ℕ) (I : IDMInstance) : Bool :=
   (I.debts.any fun d => decide (d.deadline = 2)) &&
   (I.debts.all fun d => decide (d.deadline ≤ 2) && decide (d.creditor = d.debtor + 1)) &&
+  ((List.range L).all fun i =>
+    I.debts.any fun d => decide (d.debtor = i ∧ d.creditor = i + 1)) &&
   decide (I.initAssets.length = L + 1)
 
 private lemma pathBankMaxRestrictionBool_eq_true_iff {L : ℕ} {I : IDMInstance}
     (hI : I.IsWellFormed) :
     pathBankMaxRestrictionBool L I = true ↔ PathBankMaxRestriction L I := by
   dsimp only [pathBankMaxRestrictionBool, PathBankMaxRestriction, IDMInstance.IsDirectedPath_eq]
-  simp only [Bool.and_eq_true, List.any_eq_true, List.all_eq_true, decide_eq_true_eq, hI.1,
-    lifetime_eq_two_iff]
+  simp only [Bool.and_eq_true, List.any_eq_true, List.all_eq_true, List.mem_range,
+    decide_eq_true_eq, hI.1, lifetime_eq_two_iff]
   constructor
-  · rintro ⟨⟨hex, hall⟩, hnum⟩
-    exact ⟨⟨hex, fun d hd => (hall d hd).1⟩, hnum, fun d hd => (hall d hd).2⟩
-  · rintro ⟨⟨hex, hdl⟩, hnum, hpath⟩
-    exact ⟨⟨hex, fun d hd => ⟨hdl d hd, hpath d hd⟩⟩, hnum⟩
+  · rintro ⟨⟨⟨hex, hall⟩, hcov⟩, hnum⟩
+    exact ⟨⟨hex, fun d hd => (hall d hd).1⟩, hnum, fun d hd => (hall d hd).2, hcov⟩
+  · rintro ⟨⟨hex, hdl⟩, hnum, hpath, hcov⟩
+    exact ⟨⟨⟨hex, fun d hd => ⟨hdl d hd, hpath d hd⟩⟩, hcov⟩, hnum⟩
 
 private lemma computableInPolyTime_pathBankMaxRestrictionBool (L : ℕ) :
     ComputableInPolyTime (pathBankMaxRestrictionBool L) encIDM encBool := by
@@ -83,9 +85,29 @@ private lemma computableInPolyTime_pathBankMaxRestrictionBool (L : ℕ) :
     have hp := (show ComputableInPolyTime (fun s : ℕ × ℕ => decide (s.1 = s.2))
       (encPair encNat encNat) encBool by fun_prop).comp (hcred.prod hsucc)
     exact (hdl.prod hp).trans hand
+  have hcov : ComputableInPolyTime
+      (fun I : IDMInstance => (List.range L).all fun i =>
+        I.debts.any fun d => decide (d.debtor = i ∧ d.creditor = i + 1))
+      encIDM encBool := by
+    have hconst : ComputableInPolyTime (fun _ : IDMInstance => List.range L)
+        encIDM (encList encNat) := const (List.range L)
+    refine ComputableInPolyTime.allWithInput hconst ?_
+    refine ComputableInPolyTime.anyWithInput (hdebts.comp (fst encIDM encNat)) ?_
+    have hdb := encDebt_debtor_polyTime (snd (encPair encIDM encNat) encDebt)
+    have hcr := encDebt_creditor_polyTime (snd (encPair encIDM encNat) encDebt)
+    have hi := (snd encIDM encNat).comp (fst (encPair encIDM encNat) encDebt)
+    have hi1 := (show ComputableInPolyTime (fun n : ℕ => n + 1) encNat encNat by fun_prop).comp hi
+    have hdec : ComputableInPolyTime (fun s : ℕ × ℕ => decide (s.1 = s.2))
+        (encPair encNat encNat) encBool := by fun_prop
+    exact ((hdec.comp (hdb.prod hi)).prod (hdec.comp (hcr.prod hi1))).trans
+      (show ComputableInPolyTime (fun s : Bool × Bool => s.1 && s.2)
+        (encPair encBool encBool) encBool by fun_prop)
+      |>.of_enc_eq fun q => congrArg encBool (by
+        rw [Bool.eq_iff_iff]
+        simp only [Bool.and_eq_true, decide_eq_true_eq, Function.comp_apply])
   have h3 := (show ComputableInPolyTime (fun n : ℕ => decide (n = L + 1))
     encUnary encBool by fun_prop).comp ((ComputableInPolyTime.length_list encNat).comp hassets)
-  exact ((h1.prod h2).trans hand).prod h3 |>.trans hand
+  exact (((h1.prod h2).trans hand).prod hcov |>.trans hand).prod h3 |>.trans hand
 
 /-- Figure 16 reduction `SubsetSumInstance → IDMInstance × ℕ` on a directed path of length 2
 (`0 → 1 → 2`, `T = 2`). -/
@@ -1223,14 +1245,17 @@ private lemma thm8RedPath2_mem_iff (x : SubsetSumInstance) :
   have hrest : PathBankMaxRestriction 2 (thm8RedPath2 x).1 := by
     dsimp only [thm8RedPath2, PathBankMaxRestriction, IDMInstance.IsDirectedPath_eq]
     split_ifs with h0 hA
-    · exact ⟨by decide, rfl, by decide⟩
-    · exact ⟨by decide, rfl, by decide⟩
+    · exact ⟨by decide, rfl, by decide, by decide⟩
+    · exact ⟨by decide, rfl, by decide, by decide⟩
     · refine ⟨lifetime_eq_two_iff.mpr ⟨⟨_, List.mem_cons_self, rfl⟩, fun d hd => ?_⟩, rfl,
-        fun d hd => ?_⟩
+        fun d hd => ?_, fun i hi => ?_⟩
       · simp only [List.mem_cons, List.mem_map] at hd
         rcases hd with rfl | rfl | ⟨_, _, rfl⟩ <;> dsimp only <;> omega
       · simp only [List.mem_cons, List.mem_map] at hd
         rcases hd with rfl | rfl | ⟨_, _, rfl⟩ <;> rfl
+      · interval_cases i
+        · exact ⟨_, List.mem_cons_self, rfl, rfl⟩
+        · exact ⟨_, List.mem_cons_of_mem _ List.mem_cons_self, rfl, rfl⟩
   simp only [hrest, and_true]
   unfold thm8RedPath2
   dsimp only
@@ -1258,14 +1283,18 @@ private lemma thm8RedPath3_mem_iff (x : SubsetSumInstance) :
   have hrest : PathBankMaxRestriction 3 (thm8RedPath3 x).1 := by
     dsimp only [thm8RedPath3, PathBankMaxRestriction, IDMInstance.IsDirectedPath_eq]
     split_ifs with h0 hA
-    · exact ⟨by decide, rfl, by decide⟩
-    · exact ⟨by decide, rfl, by decide⟩
+    · exact ⟨by decide, rfl, by decide, by decide⟩
+    · exact ⟨by decide, rfl, by decide, by decide⟩
     · refine ⟨lifetime_eq_two_iff.mpr ⟨⟨_, List.mem_cons_self, rfl⟩, fun d hd => ?_⟩, rfl,
-        fun d hd => ?_⟩
+        fun d hd => ?_, fun i hi => ?_⟩
       · simp only [List.mem_cons, List.mem_map] at hd
         rcases hd with rfl | rfl | rfl | ⟨_, _, rfl⟩ <;> dsimp only <;> omega
       · simp only [List.mem_cons, List.mem_map] at hd
         rcases hd with rfl | rfl | rfl | ⟨_, _, rfl⟩ <;> rfl
+      · interval_cases i
+        · exact ⟨_, List.mem_cons_self, rfl, rfl⟩
+        · exact ⟨_, List.mem_cons_of_mem _ List.mem_cons_self, rfl, rfl⟩
+        · exact ⟨_, List.mem_cons_of_mem _ (List.mem_cons_of_mem _ List.mem_cons_self), rfl, rfl⟩
   simp only [hrest, and_true]
   unfold thm8RedPath3
   dsimp only
@@ -1427,7 +1456,7 @@ theorem thm8_path2_nonvacuous_no :
       thm8RedPath2 ⟨[2], 1⟩ ∉ BankruptcyMaximization .AoN := by
   have hrest : PathBankMaxRestriction 2 (thm8RedPath2 ⟨[2], 1⟩).1 := by
     dsimp only [thm8RedPath2, PathBankMaxRestriction, IDMInstance.IsDirectedPath_eq]
-    refine ⟨by decide, rfl, by decide⟩
+    refine ⟨by decide, rfl, by decide, by decide⟩
   refine ⟨hrest, fun h => ?_⟩
   have hss := (thm8RedPath2_mem_iff ⟨[2], 1⟩).mp ⟨h, hrest⟩
   rw [mem_SubsetSum_iff_sublist] at hss
@@ -1447,7 +1476,7 @@ theorem thm8_path3_nonvacuous_no :
       thm8RedPath3 ⟨[2], 1⟩ ∉ BankruptcyMaximization .AoN := by
   have hrest : PathBankMaxRestriction 3 (thm8RedPath3 ⟨[2], 1⟩).1 := by
     dsimp only [thm8RedPath3, PathBankMaxRestriction, IDMInstance.IsDirectedPath_eq]
-    refine ⟨by decide, rfl, by decide⟩
+    refine ⟨by decide, rfl, by decide, by decide⟩
   refine ⟨hrest, fun h => ?_⟩
   have hss := (thm8RedPath3_mem_iff ⟨[2], 1⟩).mp ⟨h, hrest⟩
   rw [mem_SubsetSum_iff_sublist] at hss

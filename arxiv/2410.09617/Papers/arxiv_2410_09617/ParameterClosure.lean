@@ -53,7 +53,7 @@ Corresponds to `main.tex` (in `Papers.«arxiv-2410.09617»`):
   `isMonotone_rainbowPartition`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2410_09617
 
@@ -65,6 +65,7 @@ section EditDistance
 
 /-- The **graph edit distance** between two simple graphs on the same finite vertex type `V`,
 defined as the cardinality of the symmetric difference of their edge finsets. -/
+@[expose]
 noncomputable def editDist {V : Type*} [Fintype V] (G H : SimpleGraph V) : ℕ := by
   classical exact #(symmDiff G.edgeFinset H.edgeFinset)
 
@@ -749,6 +750,7 @@ section RainbowPartition
 
 /-- The **rainbow Turán `GraphPartition`** associated with a forbidden graph `F`, whose allowed
 graphs are those admitting a proper edge-coloring without a rainbow copy of `F`. -/
+@[expose]
 def rainbowPartition {W : Type*} (F : SimpleGraph W) : GraphPartition :=
   GraphPartition.ofAllowed (fun ⦃_⦄ G ↦ AdmitsRainbowFreeProperEdgeColoring F G)
     (fun _ _ _ _ e ↦ (admitsRainbowFreeProperEdgeColoring_congr .refl e).mp)

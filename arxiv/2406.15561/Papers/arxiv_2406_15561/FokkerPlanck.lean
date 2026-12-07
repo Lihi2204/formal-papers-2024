@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francesco Coghi, "Current fluctuations of a
-   self-interacting diffusion on a ring", arXiv:2406.15561 (v1),
-   https://arxiv.org/abs/2406.15561v1, DOI: https://doi.org/10.1088/1751-8121/ad9788. Original
+   self-interacting diffusion on a ring", arXiv:2406.15561 (v4),
+   https://arxiv.org/abs/2406.15561v4, DOI: https://doi.org/10.1088/1751-8121/ad9788. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -39,7 +39,7 @@ import TauCeti.Analysis.SpecialFunctions.BesselI
 # Stationary Ring Fokker–Planck Equation and Invariant Densities
 
 Stationary Fokker–Planck analysis of the self-interacting diffusion on `[0, 2π)` from
-`arXiv:2406.15561v1`: drift reductions, empirical-occupation drift, probability current,
+`arXiv:2406.15561v4`: drift reductions, empirical-occupation drift, probability current,
 zero-current theorem, Gibbs densities, stationary classification, and non-autonomous equilibria.
 
 ## Main declarations
@@ -73,7 +73,7 @@ zero-current theorem, Gibbs densities, stationary classification, and non-autono
 
 ## Source correspondence
 
-* `SIDRing_JPAResub.tex` (`arXiv:2406.15561v1`):
+* `SIDRing_JPAResub.tex` (`arXiv:2406.15561v4`):
   §2.1 Eqs. (1)–(9) (`:109–184`), §2.2.1 Eqs. (10)–(19) (`:196–253`),
   Appendix A Eqs. (95)–(102) (`:863–930`).
 

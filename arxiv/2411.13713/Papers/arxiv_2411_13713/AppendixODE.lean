@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrei D. Polyanin, Nikolay A. Kudryashov,
    "Closed-form solutions of the nonlinear Schr\"odinger equation with arbitrary dispersion and
-   potential", arXiv:2411.13713 (v1), https://arxiv.org/abs/2411.13713v1. Original paper copyright
+   potential", arXiv:2411.13713 (v2), https://arxiv.org/abs/2411.13713v2. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -44,7 +44,7 @@ amplitude equation `h_{xx}'' - C_2^2 h^{-3} - C_1 r + r g(r) = 0` with `h = r f(
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2411.13713v1`), Appendix (`lines 875--919`),
+- `main.tex` (`arXiv:2411.13713v2`), Appendix (`lines 875--919`),
   equations `\eqref{eqq08*}`--`\eqref{eq08*d}`, and Section 3.2 equation `\eqref{eq08**}`
   (`line 477`).
 

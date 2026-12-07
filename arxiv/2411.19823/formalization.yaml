@@ -24,6 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2411.19823"
     source_category: "arxiv"
     arxiv: "2411.19823"
+    arxiv_version: "v2"
     venue: "Discrete Analysis 2025:23, 14 pp"
 
 related_formalizations:

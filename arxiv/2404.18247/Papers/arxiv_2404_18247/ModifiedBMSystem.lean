@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gabriel Lopes Cardoso, Damián Mayorga Peña,
    Suresh Nampuri, "Classical integrability in the presence of a cosmological constant: analytic
-   and machine learning results", arXiv:2404.18247 (v1), https://arxiv.org/abs/2404.18247, DOI:
+   and machine learning results", arXiv:2404.18247 (v3), https://arxiv.org/abs/2404.18247, DOI:
    https://doi.org/10.1002/prop.202400267. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,17 +20,17 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
-# Breitenlohner–Maison and Modified Linear Systems for `arXiv:2404.18247v1`
+# Breitenlohner–Maison and Modified Linear Systems for `arXiv:2404.18247v3`
 
 Formalization of Sections `\ref{sec:subsol}`–`\ref{sec:modLP}` of Cardoso–Mayorga Peña–Nampuri
-(`arXiv:2404.18247v1`) under standard Lean axioms, covering dual-coordinate Hodge star
+(`arXiv:2404.18247v3`) under standard Lean axioms, covering dual-coordinate Hodge star
 Cauchy–Riemann and harmonicity identities, the spectral parameter `τ`, the `V = 0`
 Breitenlohner–Maison Lax pair, and the `V ≠ 0` modified Lax pair (including the exact
 `[A_ρ, Ω]` commutator residual); see `CosetExamples2D` for the `SL(2, ℝ)/SO(2)` examples.
 
 ## Source correspondence
 
-- `fortschr.tex` (`arXiv:2404.18247v1`), lines `423-704`
+- `fortschr.tex` (`arXiv:2404.18247v3`), lines `423-704`
   (Section `\ref{sec:bmmod}`, Subsections 3.1–3.2).
 -/
 

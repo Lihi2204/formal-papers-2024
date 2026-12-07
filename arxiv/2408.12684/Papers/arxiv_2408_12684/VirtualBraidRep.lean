@@ -42,7 +42,7 @@ explicit non-triviality witnesses in $VB_2$ and $VB_3$ under standard Lean axiom
 
 ## Source correspondence
 
-- Section 3 (`arXiv:2408.12684v1`, lines 389–535): Equations `(S-eqn)`, `(T-eqn)`, `(map)`,
+- Section 3 (`arXiv:2408.12684v1`, lines 389–535): Equations (18)–(20),
   Lemma 3.1, Theorem 3.1, and Examples 3.1–3.3.
 
 ## Formalization Notes

@@ -15,13 +15,13 @@ public import PaperLib.Probability.BrownianMotion.HermiteMartingale
 public import PaperLib.Probability.FunctionalLimit.BrownianGluing
 public import PaperLib.Probability.FunctionalLimit.Donsker
 public import Papers.arxiv_2403_19959.AdditiveNoise
-public import Papers.arxiv_2403_19959.AdvectionNoise
 
 import PaperLib.Probability.StochasticCalculus.ItoIntegral.Elementary
 import PaperLib.Probability.StochasticCalculus.LocalIntegral.Localization
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Papers.arxiv_2403_19959.ItoChainRule
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -380,7 +380,8 @@ lemma ae_continuousOn_langevinPositionPath (hW : IsFilteredPreBrownianReal ℱ W
     (hc : ∀ᵐ ω ∂P, Continuous (fun t ↦ W t ω)) (B K : ℝ≥0 → ℝ)
     (hB : Continuous B) (hK : Continuous K) (z : ℝ) :
     ∀ᵐ ω ∂P, ContinuousOn (fun u : ℝ≥0 ↦ langevinPositionPath hW B K z 0 u ω) (Icc 0 1) :=
-  (ae_continuous_langevinVelocity hW hc hB hK 0).mono fun ω hv ↦ by
+  (ae_continuous_langevinVelocity hW hc hB hK.measurable
+    (locallyBounded_of_continuous hK) 0).mono fun ω hv ↦ by
     have hf : Continuous (fun s : ℝ ↦ langevinVelocity hW B K 0 s.toNNReal ω) :=
       hv.comp continuous_real_toNNReal
     simp_rw [langevinPositionPath_apply]

@@ -1,5 +1,7 @@
 # Decoupling technology for systems of evolutionary equations
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Author**: Petr N. Vabishchevich
 - **arXiv**: [arXiv:2408.13553v1](https://arxiv.org/abs/2408.13553) (`math.NA`, submitted 2024-08-24)
 - **License**: Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))

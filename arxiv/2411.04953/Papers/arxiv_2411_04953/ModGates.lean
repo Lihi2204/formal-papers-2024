@@ -774,23 +774,14 @@ theorem exists_exact_fanout_over_qncMod {p : ℕ} (hp : 2 ≤ p) :
 
 /-! ### Complexity-Class Collapses (`main.tex:116-118, 446-456, 545-550`) -/
 
-/-- `QNC^i_{wf} ⊆ QNC^i[p]` for every integer `p ≥ 2` and every `i : ℕ`. -/
-theorem qncWf_subset_qncMod {p : ℕ} (hp : 2 ≤ p) (i : ℕ) : QNCwf i ⊆ QNCMod p i := by
+private theorem sim_qncWfGate_over_qncMod {p : ℕ} (hp : 2 ≤ p) :
+    ∃ (dF sF aF : ℕ), ∀ {k : ℕ} (U : Gate k),
+      (⟨k, U⟩ : Σ k, Gate k) ∈ qncWfGates →
+        ∃ (a : ℕ) (C : LayeredCircuit (k + a)),
+          a ≤ aF * k ∧ C.depth ≤ max 1 dF ∧ C.size ≤ max 1 (sF * k) ∧
+          C.IsOver (qncModGates p) ∧ ExactImplements U C := by
   obtain ⟨dF, sF, aF, hF⟩ := exists_exact_fanout_over_qncMod hp
-  refine exactClass_subset_of_exact_gate_sim
-    (hasCNOT_of_qncGates_subset (qncGates_subset_qncModGates p))
-    (max 1 dF) (fun k => max 1 (sF * k)) (fun k => aF * k)
-    (isPolyBounded_iff.mpr ⟨max 1 sF, 1, fun k => by
-      simp only [pow_one]; rcases le_or_gt 1 sF with h | h
-      · rw [max_eq_right h]
-        rcases eq_or_ne k 0 with rfl | hk
-        · simp; omega
-        · have : 1 ≤ sF * k := Nat.mul_pos (by omega) (Nat.pos_of_ne_zero hk)
-          rw [max_eq_right this]; nlinarith
-      · have hs0 : sF = 0 := by omega
-        subst hs0; simp⟩)
-    (isPolyBounded_iff.mpr ⟨aF, 1, fun k => by simp; nlinarith⟩) ?_ i
-  intro k U hU
+  refine ⟨dF, sF, aF, fun {k} U hU => ?_⟩
   rcases hU with hqnc | ⟨n, hEq⟩
   · refine ⟨0, LayeredCircuit.singleGate ⟨k, U, Function.Embedding.refl _⟩, by omega,
       by simp, by simp,
@@ -803,6 +794,23 @@ theorem qncWf_subset_qncMod {p : ℕ} (hp : 2 ≤ p) (i : ℕ) : QNCwf i ⊆ QNC
   · cases hEq
     obtain ⟨a, C, ha, hd, hs, hB, hEx⟩ := hF n
     exact ⟨a, C, ha, hd.trans (le_max_right _ _), hs.trans (le_max_right _ _), hB, hEx⟩
+
+/-- `QNC^i_{wf} ⊆ QNC^i[p]` for every integer `p ≥ 2` and every `i : ℕ`. -/
+theorem qncWf_subset_qncMod {p : ℕ} (hp : 2 ≤ p) (i : ℕ) : QNCwf i ⊆ QNCMod p i := by
+  obtain ⟨dF, sF, aF, hsim⟩ := sim_qncWfGate_over_qncMod hp
+  refine exactClass_subset_of_exact_gate_sim
+    (hasCNOT_of_qncGates_subset (qncGates_subset_qncModGates p))
+    (max 1 dF) (fun k => max 1 (sF * k)) (fun k => aF * k)
+    (isPolyBounded_iff.mpr ⟨max 1 sF, 1, fun k => by
+      simp only [pow_one]; rcases le_or_gt 1 sF with h | h
+      · rw [max_eq_right h]
+        rcases eq_or_ne k 0 with rfl | hk
+        · simp; omega
+        · have : 1 ≤ sF * k := Nat.mul_pos (by omega) (Nat.pos_of_ne_zero hk)
+          rw [max_eq_right this]; nlinarith
+      · have hs0 : sF = 0 := by omega
+        subst hs0; simp⟩)
+    (isPolyBounded_iff.mpr ⟨aF, 1, fun k => by simp; nlinarith⟩) hsim i
 
 /-- **Theorem `NCMOD` (`main.tex:450-452`, generalized to all integers `p ≥ 2` and all `i : ℕ`)**:
 `QNC^i[p] = QNC^i_{wf}` for every `p ≥ 2` and `i : ℕ`. -/
@@ -838,6 +846,73 @@ theorem corollary_qncMod_gt_one {a : ℕ} (ha : 1 < a) : QNCMod a 0 = QNCwf 0 :=
 all primes `p`). -/
 theorem theorem_intro_mod {p : ℕ} (hp : 2 ≤ p) : QNCMod p 0 = QNCwf 0 :=
   theorem_ncmod hp 0
+
+/-- **Full Theorem 3 (`main.tex:116-118`, all integers `p, q ≥ 2`)**: constant-depth polynomial-size
+`QNC[p]` circuits implement `MOD_{n, q}` gates exactly, and therefore `QNC^0[p] = QNC^0[q]`. -/
+theorem theorem_intro_mod_pair {p q : ℕ} (hp : 2 ≤ p) (hq : 2 ≤ q) :
+    (∃ (dM Cs Ca : ℕ), ∀ n : ℕ,
+      ∃ (a : ℕ) (C : LayeredCircuit ((n + 1) + a)),
+        a ≤ Ca * (n + 1) ^ 6 ∧ C.depth ≤ dM ∧ C.size ≤ Cs * (n + 1) ^ 6 ∧
+        C.IsOver (qncModGates p) ∧ ExactImplements (modGate n q) C) ∧
+    QNCMod p 0 = QNCMod q 0 := by
+  classical
+  obtain ⟨dF, sF, aF, hsim⟩ := sim_qncWfGate_over_qncMod hp
+  refine ⟨⟨27 * max 1 dF, 44 + 660 * sF, 14 + 660 * aF, fun n => ?_⟩,
+    (theorem_ncmod hp 0).trans (theorem_ncmod hq 0).symm⟩
+  obtain ⟨a_wf, C_wf, ha_wf, hd_wf, hs_wf, hOver_wf, hEx_wf⟩ := exact_modGate_over_qncWf n q
+  let width : ℕ := (n + 1) + a_wf
+  let sim : GateSimSpec {g ∈ qncWfGates | g.1 ≤ width} (qncModGates p)
+      (max 1 dF) (max 1 (sF * width)) (aF * width) 0 :=
+    { anc := fun {k} U h => (hsim U h.1).choose
+      circ := fun {k} U h => (hsim U h.1).choose_spec.choose
+      anc_le := fun {k} U h =>
+        (hsim U h.1).choose_spec.choose_spec.1.trans (Nat.mul_le_mul_left aF h.2)
+      depth_le := fun {k} U h => (hsim U h.1).choose_spec.choose_spec.2.1
+      size_le := fun {k} U h =>
+        (hsim U h.1).choose_spec.choose_spec.2.2.1.trans
+          (max_le_max le_rfl (Nat.mul_le_mul_left sF h.2))
+      isOver := fun {k} U h => (hsim U h.1).choose_spec.choose_spec.2.2.2.1
+      approx := fun {k} U h => (hsim U h.1).choose_spec.choose_spec.2.2.2.2.toApprox le_rfl }
+  have hOverW : C_wf.IsOver {g ∈ qncWfGates | g.1 ≤ width} := by
+    rw [LayeredCircuit.isOver_iff]
+    intro L hL g hg
+    refine ⟨(LayeredCircuit.isOver_iff.mp hOver_wf) L hL g hg, ?_⟩
+    simpa only [Fintype.card_fin] using Fintype.card_le_of_injective g.wires g.wires.injective
+  let D : LayeredCircuit (width + C_wf.size * (aF * width)) := substituteLayered sim C_wf hOverW
+  let e : Fin (((n + 1) + a_wf) + C_wf.size * (aF * width)) ≃
+      Fin ((n + 1) + (a_wf + C_wf.size * (aF * width))) :=
+    finCongr (add_assoc (n + 1) a_wf _)
+  have hn1_pow3 : n + 1 ≤ (n + 1) ^ 3 := Nat.le_self_pow (by decide : 3 ≠ 0) (n + 1)
+  have hpow3_pow6 : (n + 1) ^ 3 ≤ (n + 1) ^ 6 :=
+    Nat.pow_le_pow_right (Nat.succ_pos n) (by decide)
+  have hpow6_eq : (n + 1) ^ 3 * (n + 1) ^ 3 = (n + 1) ^ 6 := by ring
+  have hwidth : width ≤ 15 * (n + 1) ^ 3 := by dsimp only [width]; nlinarith
+  refine ⟨a_wf + C_wf.size * (aF * width), D.mapWires e.toEmbedding, ?_, ?_, ?_,
+    LayeredCircuit.isOver_mapWires _ (isOver_substituteLayered sim C_wf hOverW),
+    exactImplements_comp_exact hEx_wf (exactImplements_substituteLayered sim C_wf hOverW)⟩
+  · have hmul : C_wf.size * (aF * width) ≤ 660 * aF * (n + 1) ^ 6 := by
+      have h1 : C_wf.size * (aF * width) ≤ (44 * (n + 1) ^ 3) * (aF * (15 * (n + 1) ^ 3)) :=
+        Nat.mul_le_mul hs_wf (Nat.mul_le_mul_left aF hwidth)
+      calc
+        C_wf.size * (aF * width) ≤ (44 * (n + 1) ^ 3) * (aF * (15 * (n + 1) ^ 3)) := h1
+        _ = 660 * aF * ((n + 1) ^ 3 * (n + 1) ^ 3) := by ring
+        _ = 660 * aF * (n + 1) ^ 6 := by rw [hpow6_eq]
+    have ha_wf6 : a_wf ≤ 14 * (n + 1) ^ 6 := ha_wf.trans (Nat.mul_le_mul_left 14 hpow3_pow6)
+    nlinarith
+  · rw [LayeredCircuit.depth_mapWires]
+    exact (depth_substituteLayered_le sim C_wf hOverW).trans (Nat.mul_le_mul_right _ hd_wf)
+  · rw [LayeredCircuit.size_mapWires]
+    have hs_inner : max 1 (sF * width) ≤ (1 + 15 * sF) * (n + 1) ^ 3 := by
+      have h1 : 1 ≤ (1 + 15 * sF) * (n + 1) ^ 3 :=
+        Nat.mul_pos (by omega) (pow_pos (Nat.succ_pos n) 3)
+      have h2 : sF * width ≤ (1 + 15 * sF) * (n + 1) ^ 3 := by nlinarith
+      exact max_le h1 h2
+    calc
+      D.size ≤ C_wf.size * max 1 (sF * width) := size_substituteLayered_le sim C_wf hOverW
+      _ ≤ (44 * (n + 1) ^ 3) * ((1 + 15 * sF) * (n + 1) ^ 3) :=
+          Nat.mul_le_mul hs_wf hs_inner
+      _ = (44 + 660 * sF) * ((n + 1) ^ 3 * (n + 1) ^ 3) := by ring
+      _ = (44 + 660 * sF) * (n + 1) ^ 6 := by rw [hpow6_eq]
 
 /-! ### Joint Non-Vacuity Witnesses for Main Complexity Classes and Theorem 2 -/
 

@@ -369,7 +369,7 @@ private lemma isAdmissible_of_isLipFutureCausalCurveOn
     IsAdmissibleTraj F U γ (γ 0) (γ t₁) t₁ := by
   obtain ⟨K, hLip⟩ := isLocalLipschitzCurveOn_Icc_iff_exists_lipschitzOnWith.mp
     hγ.isLocalLipschitzCurveOn
-  refine ⟨hγ.lt.le, ⟨K, hLip⟩, rfl, rfl, ?_⟩
+  refine (isAdmissibleTraj_def _ _ _ _ _ _).mpr ⟨hγ.lt.le, ⟨K, hLip⟩, rfl, rfl, ?_⟩
   filter_upwards [((isLipFutureCausalCurveOn_iff _ _ _ _).mp hγ).2.2] with t ⟨_, hfc⟩
   rw [curveVelocity_eq_deriv] at hfc; exact hFU (γ t) (deriv γ t) hfc
 
@@ -382,7 +382,7 @@ private lemma isLipFutureCausalCurveOn_of_isAdmissible
     (ht₁ : 0 < t₁) (hγ : IsAdmissibleTraj F U γ q₀ q₁ t₁)
     (hne : ∀ᵐ t ∂(volume.restrict (Icc 0 t₁)), deriv γ t ≠ 0) :
     IsLipFutureCausalCurveOn τ γ 0 t₁ := by
-  rcases hγ with ⟨_, ⟨K, hLip⟩, _, _, hae⟩
+  rcases (isAdmissibleTraj_def _ _ _ _ _ _).mp hγ with ⟨_, ⟨K, hLip⟩, _, _, hae⟩
   rw [isLipFutureCausalCurveOn_iff]
   refine ⟨ht₁, isLocalLipschitzCurveOn_Icc_iff_exists_lipschitzOnWith.mpr ⟨K, hLip⟩, ?_⟩
   filter_upwards [ae_differentiableAt_of_lipschitzOnWith_Icc ht₁.le hLip, hae, hne] with
@@ -459,11 +459,11 @@ theorem isFutureTimelikeCurve_timeOrientation1_normTraj1 (a θ₀ : ℝ) :
     IsFutureTimelikeCurve timeOrientation1 (normTraj1 a θ₀) := by
   rw [isFutureTimelikeCurve_iff]; refine ⟨?_, fun t ↦ ?_⟩
   · have hcd : ContDiff ℝ ∞ (normTraj1 a θ₀) := by
-      change ContDiff ℝ ∞ (fun t ↦
+      rw [show normTraj1 a θ₀ = fun t ↦
         (Real.tanh a * (Real.sin θ₀ - Real.sin (θ₀ - t * Real.cosh a)),
          Real.tanh a * (Real.cos (θ₀ - t * Real.cosh a) - Real.cos θ₀),
          t * (1 + Real.cosh a ^ 2) / (2 * Real.cosh a) +
-           Real.tanh a ^ 2 * Real.sin (t * Real.cosh a) / 2))
+           Real.tanh a ^ 2 * Real.sin (t * Real.cosh a) / 2) from funext (normTraj1_def a θ₀)]
       fun_prop
     exact hcd.contMDiff
   · rw [isFutureTimelikeVector_iff]
@@ -614,6 +614,7 @@ theorem isPastAdmissibleTraj_reverse_iff
     (γ : ℝ → ℝ × ℝ × ℝ) (q₀ q₁ : ℝ × ℝ × ℝ) (t₁ : ℝ) :
     IsPastAdmissibleTraj F U γ q₀ q₁ t₁ ↔
       IsAdmissibleTraj F U (fun t ↦ γ (t₁ - t)) q₁ q₀ t₁ := by
+  rw [isPastAdmissibleTraj_def, isAdmissibleTraj_def]
   constructor
   · rintro ⟨ht₁, ⟨K, hLip⟩, h0, h1, hae⟩
     refine ⟨ht₁, ⟨K, lipschitzOnWith_reverse_Icc hLip⟩, by simp [h1], by simp [h0], ?_⟩
@@ -917,9 +918,10 @@ private lemma hypArc_causalLe2 {s : ℝ} (hs : 0 < s) :
       LinearEquiv.symm_apply_apply _ _,
     mem_controlSet2_iff]
   refine ⟨⟨by linarith [Real.cosh_sq_sub_sinh_sq (t - s / 2)], (Real.cosh_pos _).le⟩, fun h0 ↦ ?_⟩
-  have h0' : (v : ℝ × ℝ × ℝ) = 0 := h0
+  have h0' : (v : ℝ × ℝ × ℝ) = (0 : ℝ × ℝ × ℝ) := h0
   have hcon := congrArg (fun p : ℝ × ℝ × ℝ ↦ ((frameEquiv12 (γ t)).symm p).1) h0'
   simp only [v, LinearEquiv.symm_apply_apply] at hcon
+  rw [frameEquiv12_symm_fst] at hcon
   exact (Real.cosh_pos _).ne' hcon
 
 private lemma causalLe_timeOrientation2_zero_of_mem {q : ℝ × ℝ × ℝ}

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tim S. Lyon, Kees van Berkel, "Proof Theory
-   and Decision Procedures for Deontic STIT Logics", arXiv:2402.03148 (v1),
+   and Decision Procedures for Deontic STIT Logics", arXiv:2402.03148 (v2),
    https://arxiv.org/abs/2402.03148. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Data.Finset.Max
 # Non-Termination of Literal `Prove_n^k`
 
 Formalizes the faithful transition system `LitProveStep` for literal `alg:ProveDSk-logical`
-(`proofsearch_new.tex:498-628`) of Lyon and van Berkel (`arXiv:2402.03148v1`) under standard
+(`proofsearch_new.tex:498-628`) of Lyon and van Berkel (`arXiv:2402.03148v2`) under standard
 Lean axioms, and proves that on `◇[0]p ∨ ◇[1]q` (`n = 2, k = 0`), literal `Prove_2^0` admits an
 infinite priority-respecting execution `litProve_exec` along which `Λ.labels.card`, `stitlc`
 applications, and `IoaOp` applications all grow unboundedly, refuting literal

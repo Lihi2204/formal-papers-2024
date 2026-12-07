@@ -10,17 +10,6 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-/-
-Source paper attribution (adapted work):
-Adapted (AI-generated Lean 4 formalization) from: Egon Peršak, Miguel F. Anjos,
-"Decision-Focused Forecasting: A Differentiable Multistage Optimisation Architecture",
-arXiv:2405.14719, https://arxiv.org/abs/2405.14719. Original paper copyright (c) 2025 the
-author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
-without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
-Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-endorsement by the original authors is implied. See README.md.
--/
-
 public import PaperLib.Optimization.Control.RolloutSensitivity
 public import PaperLib.Optimization.NonlinearProgramming.InactiveConstraint
 public import Papers.arxiv_2405_14719.DffArchitecture
@@ -58,8 +47,9 @@ Formalization of Section 3.1 (`Analysis of Gradients`, Equations (3)–(8),
 4. **Inactive-constraint intertemporal sensitivity (`Intertemporal Gradient`)**: vanishing partial
    intertemporal Fréchet derivative with respect to state coordinates `s^L` entering only strictly
    slack inequality constraints (`hasFDerivAt_intertemporal_inactive_zero`,
-   `fderiv_intertemporal_inactive_eq_zero`), plus an active-vs-inactive mismatch witness
-   (`intertemporal_inactive_active_mismatch_witness`).
+   `fderiv_intertemporal_inactive_eq_zero`), plus active-vs-inactive and mixed 2D witnesses
+   (`intertemporal_inactive_active_mismatch_witness`,
+   `intertemporal_mixed_active_inactive_witness`).
 
 ## Source correspondence
 
@@ -76,14 +66,15 @@ In `main.tex` (Section 3.1, `Analysis of Gradients`, lines 173–215):
   `dff_sub_dfl_decisionSensitivity_eq_statePathAdjustment`,
   `dff_eq_dfl_of_zero_intertemporal_jacobian`, `dfl_vs_dff_sign_reversal_witness`.
 - Paragraph `Intertemporal Gradient`: `hasFDerivAt_intertemporal_inactive_zero`,
-  `fderiv_intertemporal_inactive_eq_zero`, `intertemporal_inactive_active_mismatch_witness`.
+  `fderiv_intertemporal_inactive_eq_zero`, `intertemporal_inactive_active_mismatch_witness`,
+  `intertemporal_mixed_active_inactive_witness`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped Topology
 
@@ -178,7 +169,7 @@ theorem fderiv_dffStageCost_zero (f : X → Θ → ℝ) (P : X →L[ℝ] S)
     simpa only [Nat.add_zero] using hf₀.hasFDerivAt
   exact (hf₀'.comp w₀ hx₀.hasFDerivAt).fderiv
 
-/-- **Recursive stage-`k` decision Fréchet chain rule (Equation (8), )**:
+/-- **Recursive stage-`k` decision Fréchet chain rule (Equation (8))**:
 given incoming state sensitivity `Ds` of `s_{ψ₀ + k - 1}`, forecast sensitivity `Dmk` of
 `forecast (z (ψ₀ + k))`, and partial layer Jacobians `Jsk` and `Juk`, the stage-`k` decision
 has Fréchet derivative `Juk ∘L Dmk + Jsk ∘L Ds`. -/
@@ -272,7 +263,7 @@ variable {X S U Z W Θ : Type*}
 
 /-- Intertemporal state Jacobian `∂x^*_{ψ₀ + j}/∂s_{ψ₀ + j - 1}` of the stage optimization layer
 evaluated along the DFF rollout at `w₀`. -/
-noncomputable def dffStateJac (P : X →L[ℝ] S) (optLayer : ℕ → S × U → X)
+@[expose] noncomputable def dffStateJac (P : X →L[ℝ] S) (optLayer : ℕ → S × U → X)
     (forecast : Z → W → U) (z : ℕ → Z) (ψ₀ : ℕ) (sInit : S) (w₀ : W) (j : ℕ) : S →L[ℝ] X :=
   (fderiv ℝ (optLayer (ψ₀ + j))
     (dffStateSeq P optLayer forecast z ψ₀ sInit j w₀, forecast (z (ψ₀ + j)) w₀)).comp
@@ -280,21 +271,21 @@ noncomputable def dffStateJac (P : X →L[ℝ] S) (optLayer : ℕ → S × U →
 
 /-- Direct forecast Jacobian `∂x^*_{ψ₀ + j}/∂θ̂_{ψ₀ + j}` of the stage optimization layer
 evaluated along the DFF rollout at `w₀`. -/
-noncomputable def dffControlJac (P : X →L[ℝ] S) (optLayer : ℕ → S × U → X)
+@[expose] noncomputable def dffControlJac (P : X →L[ℝ] S) (optLayer : ℕ → S × U → X)
     (forecast : Z → W → U) (z : ℕ → Z) (ψ₀ : ℕ) (sInit : S) (w₀ : W) (j : ℕ) : U →L[ℝ] X :=
   (fderiv ℝ (optLayer (ψ₀ + j))
     (dffStateSeq P optLayer forecast z ψ₀ sInit j w₀, forecast (z (ψ₀ + j)) w₀)).comp
     (ContinuousLinearMap.inr ℝ S U)
 
 /-- Forecast-model Jacobian `∂m^h(z_{ψ₀ + j}; W)/∂W` evaluated at `w₀`. -/
-noncomputable def dffForecastJac (forecast : Z → W → U) (z : ℕ → Z) (ψ₀ : ℕ) (w₀ : W)
+@[expose] noncomputable def dffForecastJac (forecast : Z → W → U) (z : ℕ → Z) (ψ₀ : ℕ) (w₀ : W)
     (j : ℕ) : W →L[ℝ] U :=
   fderiv ℝ (forecast (z (ψ₀ + j))) w₀
 
 /-- **Unrolled DFF state-path gradient adjustment (`State-Path Gradient Adjustment`)**: cumulative
 downstream sensitivity at stage `k` induced by strictly earlier forecasts `j < k` propagating
 through `Dynamics.rolloutPropagator`. -/
-noncomputable def dffStatePathAdjustment (P : X →L[ℝ] S) (optLayer : ℕ → S × U → X)
+@[expose] noncomputable def dffStatePathAdjustment (P : X →L[ℝ] S) (optLayer : ℕ → S × U → X)
     (forecast : Z → W → U) (z : ℕ → Z) (ψ₀ : ℕ) (sInit : S) (w₀ : W) (k : ℕ) : W →L[ℝ] X :=
   Dynamics.statePathAdjustment P
     (dffStateJac P optLayer forecast z ψ₀ sInit w₀)
@@ -395,7 +386,7 @@ theorem hasFDerivAt_dffSubtaskLoss_unrolled {f : X → Θ → ℝ} {P : X →L[�
 
 /-- Conventional myopic DFL decision sensitivity at stage `k`, keeping only the direct
 stage-`k` forecast Jacobian and omitting intertemporal state propagation. -/
-noncomputable def dflMyopicDecisionSensitivity (P : X →L[ℝ] S) (optLayer : ℕ → S × U → X)
+@[expose] noncomputable def dflMyopicDecisionSensitivity (P : X →L[ℝ] S) (optLayer : ℕ → S × U → X)
     (forecast : Z → W → U) (z : ℕ → Z) (ψ₀ : ℕ) (sInit : S) (w₀ : W) (k : ℕ) : W →L[ℝ] X :=
   (dffControlJac P optLayer forecast z ψ₀ sInit w₀ k).comp (dffForecastJac forecast z ψ₀ w₀ k)
 
@@ -407,7 +398,7 @@ theorem dflMyopicDecisionSensitivity_def (P : X →L[ℝ] S) (optLayer : ℕ →
 
 /-- Conventional myopic DFL stage-`k` cost sensitivity
 `Df ∘L dflMyopicDecisionSensitivity ... k`. -/
-noncomputable def dflMyopicStageSensitivity (P : X →L[ℝ] S) (optLayer : ℕ → S × U → X)
+@[expose] noncomputable def dflMyopicStageSensitivity (P : X →L[ℝ] S) (optLayer : ℕ → S × U → X)
     (forecast : Z → W → U) (z : ℕ → Z) (ψ₀ : ℕ) (sInit : S) (w₀ : W)
     (Df : X →L[ℝ] ℝ) (k : ℕ) : W →L[ℝ] ℝ :=
   Df.comp (dflMyopicDecisionSensitivity P optLayer forecast z ψ₀ sInit w₀ k)
@@ -471,8 +462,8 @@ with `x_0^*(s, û_0) = û_0`, `s_1 = x_0`, `x_1^*(s_1, û_1) = û_1 - s_1`, iden
 theorem dfl_vs_dff_sign_reversal_witness :
     let P : ℝ →L[ℝ] ℝ := ContinuousLinearMap.id ℝ ℝ
     let optLayer : ℕ → ℝ × ℝ → ℝ := fun k p ↦ if k = 0 then p.2 else p.2 - p.1
-    let forecast : Unit → ℝ → ℝ := fun _ w ↦ w
-    let z : ℕ → Unit := fun _ ↦ ()
+    let forecast : ℕ → ℝ → ℝ := fun _ w ↦ w
+    let z : ℕ → ℕ := fun k ↦ k
     let theta : ℕ → ℝ := fun k ↦ if k = 0 then 1 else -3
     let cost : ℝ → ℝ → ℝ := fun x θ ↦ (x - θ) ^ 2
     let L : ℝ → ℝ := dffSubtaskLoss cost P optLayer forecast z theta 0 2 0
@@ -552,44 +543,122 @@ variable {X S SL U κ : Type*}
   [NormedAddCommGroup SL] [NormedSpace ℝ SL] [Finite κ]
 
 /-- **Zero partial intertemporal sensitivity for inactive constraints (`Intertemporal Gradient`)**:
-suppose at stage forecast `u₀ : U` and incoming state `s₀ : S`, the stage optimization layer
-`s ↦ optLayer (s, u₀)` locally selects minimizers of a strictly convex objective `J` over
-`Optimization.paramIneqFeasibleSet C g s` (where `C` and `J` do not depend on the state subspace
-`ιL : SL →L[ℝ] S`, and `g` models the inequality constraints parameterized by the incoming state).
-If all inequality constraints `g` are strictly slack at `(optLayer (s₀, u₀), s₀)`, then the partial
-intertemporal Fréchet derivative with respect to `s^L` vanishes at `0`. -/
+suppose at stage forecast `u₀ : U` and nominal incoming state `s₀ : S`, the stage optimization
+layer `s ↦ optLayer (s, u₀)` locally selects minimizers of a strictly convex objective `J` over
+`Optimization.paramIneqFeasibleSet (C s) g s` along the perturbation slice `δ ↦ s₀ + ιL δ` of a
+state subspace `ιL : SL →L[ℝ] S`, where:
+- the base constraint set `C : S → Set X` (encoding equalities and any constraints on complementary
+  state coordinates) is locally constant along `s₀ + ιL δ`, and
+- every inequality constraint `g j` is either strictly slack at `(optLayer (s₀, u₀), s₀)` (with
+  continuity in `x` and along `δ ↦ s₀ + ιL δ`) or locally constant along `s₀ + ιL δ` and convex
+  in `x` on `C s₀` (allowing active constraints on complementary state coordinates).
+
+Then the partial intertemporal Fréchet derivative with respect to `s^L` vanishes at `0`. -/
 theorem hasFDerivAt_intertemporal_inactive_zero (ιL : SL →L[ℝ] S)
-    {C : Set X} {J : X → ℝ} {g : κ → X → S → ℝ} {optLayer : S × U → X}
+    {C : S → Set X} {J : X → ℝ} {g : κ → X → S → ℝ} {optLayer : S × U → X}
     {s₀ : S} {u₀ : U}
-    (hJ : StrictConvexOn ℝ C J)
-    (hxOpt : ∀ᶠ s in 𝓝 s₀,
-      optLayer (s, u₀) ∈ Optimization.paramIneqFeasibleSet C g s ∧
-        IsMinOn J (Optimization.paramIneqFeasibleSet C g s) (optLayer (s, u₀)))
-    (hslack : Optimization.IsStrictlySlackAt g (optLayer (s₀, u₀)) s₀)
-    (hgx : ∀ j, ContinuousAt (fun x ↦ g j x s₀) (optLayer (s₀, u₀)))
-    (hgs : ∀ j, ContinuousAt (fun s ↦ g j (optLayer (s₀, u₀)) s) s₀) :
-    HasFDerivAt (fun δ : SL ↦ optLayer (s₀ + ιL δ, u₀)) (0 : SL →L[ℝ] X) 0 :=
-  Optimization.hasFDerivAt_partial_zero_of_strictConvexOn_isStrictlySlackAt
-    (xStar := fun s ↦ optLayer (s, u₀)) ιL hJ hxOpt hslack hgx hgs
+    (hC : ∀ᶠ δ in 𝓝 (0 : SL), C (s₀ + ιL δ) = C s₀)
+    (hJ : StrictConvexOn ℝ (C s₀) J)
+    (hxOpt : ∀ᶠ δ in 𝓝 (0 : SL),
+      optLayer (s₀ + ιL δ, u₀) ∈
+          Optimization.paramIneqFeasibleSet (C (s₀ + ιL δ)) g (s₀ + ιL δ) ∧
+        IsMinOn J
+          (Optimization.paramIneqFeasibleSet (C (s₀ + ιL δ)) g (s₀ + ιL δ))
+          (optLayer (s₀ + ιL δ, u₀)))
+    (hg : ∀ j,
+      (g j (optLayer (s₀, u₀)) s₀ < 0 ∧
+        ContinuousAt (fun x ↦ g j x s₀) (optLayer (s₀, u₀)) ∧
+        ContinuousAt (fun δ ↦ g j (optLayer (s₀, u₀)) (s₀ + ιL δ)) 0) ∨
+      ((∀ᶠ δ in 𝓝 (0 : SL), ∀ x ∈ C s₀, g j x (s₀ + ιL δ) = g j x s₀) ∧
+        ConvexOn ℝ (C s₀) (fun x ↦ g j x s₀))) :
+    HasFDerivAt (fun δ : SL ↦ optLayer (s₀ + ιL δ, u₀)) (0 : SL →L[ℝ] X) 0 := by
+  classical
+  let x₀ : X := optLayer (s₀, u₀)
+  let P_slack : κ → Prop := fun j ↦
+    g j x₀ s₀ < 0 ∧
+      ContinuousAt (fun x ↦ g j x s₀) x₀ ∧
+      ContinuousAt (fun δ ↦ g j x₀ (s₀ + ιL δ)) 0
+  let κSlack := {j : κ // P_slack j}
+  let κFixed := {j : κ // ¬ P_slack j}
+  let C_eff : Set X := {x ∈ C s₀ | ∀ j : κFixed, g j.1 x s₀ ≤ 0}
+  let g_slack : κSlack → X → SL → ℝ := fun j x δ ↦ g j.1 x (s₀ + ιL δ)
+  have hfixed_spec : ∀ j : κFixed,
+      (∀ᶠ δ in 𝓝 (0 : SL), ∀ x ∈ C s₀, g j.1 x (s₀ + ιL δ) = g j.1 x s₀) ∧
+        ConvexOn ℝ (C s₀) (fun x ↦ g j.1 x s₀) :=
+    fun j ↦ (hg j.1).resolve_left j.2
+  have hC_eff_convex : Convex ℝ C_eff := by
+    have heqC : C_eff = C s₀ ∩ ⋂ j : κFixed, {x ∈ C s₀ | g j.1 x s₀ ≤ 0} := by
+      ext x
+      simp only [C_eff, Set.mem_ofPred_eq, Set.mem_inter_iff, Set.mem_iInter]
+      exact ⟨fun ⟨hxC, hgx⟩ ↦ ⟨hxC, fun j ↦ ⟨hxC, hgx j⟩⟩,
+        fun ⟨hxC, hgx⟩ ↦ ⟨hxC, fun j ↦ (hgx j).2⟩⟩
+    rw [heqC]
+    exact hJ.1.inter (convex_iInter fun j ↦ (hfixed_spec j).2.convex_le 0)
+  have hJ_eff : StrictConvexOn ℝ C_eff J :=
+    ⟨hC_eff_convex, fun x hx y hy hne a b ha hb hab ↦ hJ.2 hx.1 hy.1 hne ha hb hab⟩
+  have hfixed_ev : ∀ᶠ δ in 𝓝 (0 : SL),
+      ∀ j : κFixed, ∀ x ∈ C s₀, g j.1 x (s₀ + ιL δ) = g j.1 x s₀ :=
+    Filter.eventually_all.mpr fun j ↦ (hfixed_spec j).1
+  have h_feas_eq : ∀ᶠ δ in 𝓝 (0 : SL),
+      Optimization.paramIneqFeasibleSet (C (s₀ + ιL δ)) g (s₀ + ιL δ) =
+        Optimization.paramIneqFeasibleSet C_eff g_slack δ := by
+    refine (hC.and hfixed_ev).mono fun δ ⟨hCδ, hfixδ⟩ ↦ ?_
+    ext x
+    simp only [Optimization.mem_paramIneqFeasibleSet_iff, hCδ, C_eff, g_slack,
+      Set.mem_ofPred_eq]
+    constructor
+    · rintro ⟨hxC, hgx⟩
+      exact ⟨⟨hxC, fun j ↦ (hfixδ j x hxC) ▸ hgx j.1⟩, fun j ↦ hgx j.1⟩
+    · rintro ⟨⟨hxC, hfix_le⟩, hslack_le⟩
+      refine ⟨hxC, fun j ↦ ?_⟩
+      by_cases hj : P_slack j
+      · exact hslack_le ⟨j, hj⟩
+      · rw [hfixδ ⟨j, hj⟩ x hxC]
+        exact hfix_le ⟨j, hj⟩
+  have hxStar : ∀ᶠ δ in 𝓝 (0 : SL),
+      optLayer (s₀ + ιL δ, u₀) ∈ Optimization.paramIneqFeasibleSet C_eff g_slack δ ∧
+        IsMinOn J (Optimization.paramIneqFeasibleSet C_eff g_slack δ)
+          (optLayer (s₀ + ιL δ, u₀)) :=
+    (hxOpt.and h_feas_eq).mono fun δ ⟨hopt, hfeq⟩ ↦ hfeq ▸ hopt
+  have hslack : Optimization.IsStrictlySlackAt g_slack (optLayer (s₀ + ιL 0, u₀)) 0 := by
+    intro j
+    simpa only [g_slack, map_zero, add_zero] using j.2.1
+  have hgx : ∀ j : κSlack, ContinuousAt (fun x ↦ g_slack j x 0) (optLayer (s₀ + ιL 0, u₀)) := by
+    intro j
+    simpa only [g_slack, map_zero, add_zero] using j.2.2.1
+  have hgδ : ∀ j : κSlack, ContinuousAt (fun δ ↦ g_slack j (optLayer (s₀ + ιL 0, u₀)) δ) 0 := by
+    intro j
+    simpa only [g_slack, map_zero, add_zero] using j.2.2.2
+  exact Optimization.hasFDerivAt_zero_of_strictConvexOn_isStrictlySlackAt
+    (xStar := fun δ ↦ optLayer (s₀ + ιL δ, u₀)) hJ_eff hxStar hslack hgx hgδ
 
 /-- Under the hypotheses of `hasFDerivAt_intertemporal_inactive_zero`, the partial intertemporal
 Fréchet derivative `fderiv ℝ (fun δ : SL ↦ optLayer (s₀ + ιL δ, u₀)) 0` is the zero operator. -/
 theorem fderiv_intertemporal_inactive_eq_zero (ιL : SL →L[ℝ] S)
-    {C : Set X} {J : X → ℝ} {g : κ → X → S → ℝ} {optLayer : S × U → X}
+    {C : S → Set X} {J : X → ℝ} {g : κ → X → S → ℝ} {optLayer : S × U → X}
     {s₀ : S} {u₀ : U}
-    (hJ : StrictConvexOn ℝ C J)
-    (hxOpt : ∀ᶠ s in 𝓝 s₀,
-      optLayer (s, u₀) ∈ Optimization.paramIneqFeasibleSet C g s ∧
-        IsMinOn J (Optimization.paramIneqFeasibleSet C g s) (optLayer (s, u₀)))
-    (hslack : Optimization.IsStrictlySlackAt g (optLayer (s₀, u₀)) s₀)
-    (hgx : ∀ j, ContinuousAt (fun x ↦ g j x s₀) (optLayer (s₀, u₀)))
-    (hgs : ∀ j, ContinuousAt (fun s ↦ g j (optLayer (s₀, u₀)) s) s₀) :
+    (hC : ∀ᶠ δ in 𝓝 (0 : SL), C (s₀ + ιL δ) = C s₀)
+    (hJ : StrictConvexOn ℝ (C s₀) J)
+    (hxOpt : ∀ᶠ δ in 𝓝 (0 : SL),
+      optLayer (s₀ + ιL δ, u₀) ∈
+          Optimization.paramIneqFeasibleSet (C (s₀ + ιL δ)) g (s₀ + ιL δ) ∧
+        IsMinOn J
+          (Optimization.paramIneqFeasibleSet (C (s₀ + ιL δ)) g (s₀ + ιL δ))
+          (optLayer (s₀ + ιL δ, u₀)))
+    (hg : ∀ j,
+      (g j (optLayer (s₀, u₀)) s₀ < 0 ∧
+        ContinuousAt (fun x ↦ g j x s₀) (optLayer (s₀, u₀)) ∧
+        ContinuousAt (fun δ ↦ g j (optLayer (s₀, u₀)) (s₀ + ιL δ)) 0) ∨
+      ((∀ᶠ δ in 𝓝 (0 : SL), ∀ x ∈ C s₀, g j x (s₀ + ιL δ) = g j x s₀) ∧
+        ConvexOn ℝ (C s₀) (fun x ↦ g j x s₀))) :
     fderiv ℝ (fun δ : SL ↦ optLayer (s₀ + ιL δ, u₀)) 0 = 0 :=
-  (hasFDerivAt_intertemporal_inactive_zero ιL hJ hxOpt hslack hgx hgs).fderiv
+  (hasFDerivAt_intertemporal_inactive_zero ιL hC hJ hxOpt hg).fderiv
 
 /-- **Active-vs-inactive intertemporal gradient mismatch witness**: for the strictly convex stage
 problem `min_x (x - u)^2` subject to `x - s ≤ 0` (`x^*(s, u) = min u s`) at nominal state `s₀ = 1`
 along `ιL = id : ℝ →L[ℝ] ℝ`:
+- `optLayer (s, u) = min u s` is feasible and globally minimizes `(x - u)^2` subject to
+  `x - s ≤ 0` for all `s, u`;
 - under true parameter `uTrue = 0 < 1`, the optimal decision `x^* = 0` is strictly slack (`-1 < 0`)
   and the intertemporal derivative `∂x^*/∂s^L` vanishes (`= 0`);
 - under predicted parameter `uPred = 2 > 1`, the optimal decision `x^* = 1` activates the
@@ -597,28 +666,61 @@ along `ιL = id : ℝ →L[ℝ] ℝ`:
   `∂x^*/∂s^L` is non-zero (`≠ 0`). -/
 theorem intertemporal_inactive_active_mismatch_witness :
     let ιL : ℝ →L[ℝ] ℝ := ContinuousLinearMap.id ℝ ℝ
-    let g : Unit → ℝ → ℝ → ℝ := fun _ x s ↦ x - s
+    let g : Fin 1 → ℝ → ℝ → ℝ := fun _ x s ↦ x - s
+    let obj : ℝ → ℝ → ℝ := fun x u ↦ (x - u) ^ 2
     let optLayer : ℝ × ℝ → ℝ := fun p ↦ min p.2 p.1
     let s₀ : ℝ := 1
     let uTrue : ℝ := 0
     let uPred : ℝ := 2
-    Optimization.IsStrictlySlackAt g (optLayer (s₀, uTrue)) s₀ ∧
+    (∀ s u,
+      optLayer (s, u) ∈ Optimization.paramIneqFeasibleSet Set.univ g s ∧
+        IsMinOn (fun x ↦ obj x u) (Optimization.paramIneqFeasibleSet Set.univ g s)
+          (optLayer (s, u))) ∧
+      Optimization.IsStrictlySlackAt g (optLayer (s₀, uTrue)) s₀ ∧
       fderiv ℝ (fun δ : ℝ ↦ optLayer (s₀ + ιL δ, uTrue)) 0 = 0 ∧
       ¬ Optimization.IsStrictlySlackAt g (optLayer (s₀, uPred)) s₀ ∧
       fderiv ℝ (fun δ : ℝ ↦ optLayer (s₀ + ιL δ, uPred)) 0 ≠ 0 := by
-  intro ιL g optLayer s₀ uTrue uPred
+  intro ιL g obj optLayer s₀ uTrue uPred
+  have hopt_all : ∀ s u,
+      optLayer (s, u) ∈ Optimization.paramIneqFeasibleSet Set.univ g s ∧
+        IsMinOn (fun x ↦ obj x u) (Optimization.paramIneqFeasibleSet Set.univ g s)
+          (optLayer (s, u)) := by
+    intro s u
+    refine ⟨⟨trivial, fun _ ↦ sub_nonpos.mpr (min_le_right u s)⟩, fun x hx ↦ ?_⟩
+    have hxs : x ≤ s := sub_nonpos.mp (hx.2 0)
+    dsimp only [optLayer, obj]
+    rcases le_total u s with hus | hsu
+    · rw [min_eq_left hus, sub_self, zero_pow two_ne_zero]; exact sq_nonneg _
+    · rw [min_eq_right hsu]
+      exact sub_nonneg.mp <| by
+        calc (0 : ℝ) ≤ (s - x) * (2 * u - s - x) := mul_nonneg (sub_nonneg.mpr hxs) (by linarith)
+          _ = (x - u) ^ 2 - (s - u) ^ 2 := by ring
   have hshift : ∀ u : ℝ, (fun δ : ℝ ↦ optLayer (s₀ + ιL δ, u)) =
       fun δ : ℝ ↦ min u (1 + δ) := fun _ ↦ rfl
-  refine ⟨fun _ ↦ ?_, ?_, fun hslack ↦ ?_, ?_⟩
+  refine ⟨hopt_all, fun _ ↦ ?_, ?_, fun hslack ↦ ?_, ?_⟩
   · change min (0 : ℝ) 1 - 1 < 0
     norm_num
-  · rw [hshift uTrue]
-    have heq : (fun δ : ℝ ↦ min (0 : ℝ) (1 + δ)) =ᶠ[𝓝 (0 : ℝ)] fun _ ↦ (0 : ℝ) :=
-      Filter.eventually_of_mem (Metric.ball_mem_nhds (0 : ℝ) zero_lt_one) fun δ hδ ↦ by
-        rw [Metric.mem_ball, dist_zero_right, Real.norm_eq_abs, abs_lt] at hδ
-        exact min_eq_left (by linarith)
-    exact ((hasFDerivAt_const (0 : ℝ) (0 : ℝ)).congr_of_eventuallyEq heq).fderiv
-  · have hlt : min (2 : ℝ) 1 - 1 < 0 := hslack ()
+  · have hJ : StrictConvexOn ℝ Set.univ (fun x : ℝ ↦ obj x uTrue) := by
+      refine ⟨convex_univ, fun x _ y _ hne a b ha hb hab ↦ ?_⟩
+      have hb' : b = 1 - a := by linarith
+      have hid : a * obj x uTrue + b * obj y uTrue - obj (a • x + b • y) uTrue =
+          a * b * (x - y) ^ 2 := by
+        dsimp [obj]
+        rw [hb']
+        ring
+      have hpos : 0 < a * b * (x - y) ^ 2 := by
+        have hsq : 0 < (x - y) ^ 2 := sq_pos_of_ne_zero (sub_ne_zero.mpr hne)
+        positivity
+      linarith [show a • obj x uTrue = a * obj x uTrue from rfl,
+        show b • obj y uTrue = b * obj y uTrue from rfl]
+    refine fderiv_intertemporal_inactive_eq_zero ιL
+      (C := fun _ ↦ Set.univ) (J := fun x ↦ obj x uTrue) (g := g) (optLayer := optLayer)
+      (s₀ := s₀) (u₀ := uTrue) (Filter.Eventually.of_forall fun _ ↦ rfl) hJ
+      (Filter.Eventually.of_forall fun δ ↦ hopt_all (s₀ + ιL δ) uTrue)
+      (fun _ ↦ Or.inl ⟨by change min (0 : ℝ) 1 - 1 < 0; norm_num,
+        continuousAt_id.sub continuousAt_const,
+        continuousAt_const.sub (continuousAt_const.add continuousAt_id)⟩)
+  · have hlt : min (2 : ℝ) 1 - 1 < 0 := hslack 0
     norm_num at hlt
   · rw [hshift uPred]
     have heq : (fun δ : ℝ ↦ min (2 : ℝ) (1 + δ)) =ᶠ[𝓝 (0 : ℝ)] fun δ : ℝ ↦ 1 + δ :=
@@ -630,6 +732,118 @@ theorem intertemporal_inactive_active_mismatch_witness :
     intro hzero
     have h1 := DFunLike.congr_fun (hfd.symm.trans hzero) (1 : ℝ)
     simp at h1
+
+/-- **Mixed active/inactive 2D intertemporal gradient witness**: on `X = ℝ × ℝ`, `S = ℝ × ℝ`,
+with complementary coordinate `s.1` entering an active constraint `x.1 - s.1 ≤ 0` and inactive
+subspace `SL = ℝ` (`ιL = inr`, coordinate `s.2`) entering a strictly slack constraint
+`x.2 - s.2 ≤ 0` at `s₀ = (1, 1)` and `u₀ = (2, 0)` for `min_x (x.1 - 2)^2 + (x.2 - 0)^2`:
+- `optLayer (s, u) = (min u.1 s.1, min u.2 s.2)` is the feasible global minimizer for all `s, u`;
+- constraint `0` (`x.1 - s.1 ≤ 0`) is active (`= 0`) while constraint `1` (`x.2 - s.2 ≤ 0`) is
+  strictly slack (`< 0`);
+- `hasFDerivAt_intertemporal_inactive_zero` yields zero partial derivative along `ιL = inr`, while
+  the partial derivative along the active complementary direction `ιA = inl` is non-zero. -/
+theorem intertemporal_mixed_active_inactive_witness :
+    let ιL : ℝ →L[ℝ] ℝ × ℝ := ContinuousLinearMap.inr ℝ ℝ ℝ
+    let ιA : ℝ →L[ℝ] ℝ × ℝ := ContinuousLinearMap.inl ℝ ℝ ℝ
+    let g : Fin 2 → (ℝ × ℝ) → (ℝ × ℝ) → ℝ := fun j x s ↦ if j = 0 then x.1 - s.1 else x.2 - s.2
+    let obj : (ℝ × ℝ) → (ℝ × ℝ) → ℝ := fun x u ↦ (x.1 - u.1) ^ 2 + (x.2 - u.2) ^ 2
+    let optLayer : (ℝ × ℝ) × (ℝ × ℝ) → ℝ × ℝ := fun p ↦ (min p.2.1 p.1.1, min p.2.2 p.1.2)
+    let s₀ : ℝ × ℝ := (1, 1)
+    let u₀ : ℝ × ℝ := (2, 0)
+    (∀ s u,
+      optLayer (s, u) ∈ Optimization.paramIneqFeasibleSet Set.univ g s ∧
+        IsMinOn (fun x ↦ obj x u) (Optimization.paramIneqFeasibleSet Set.univ g s)
+          (optLayer (s, u))) ∧
+      g 0 (optLayer (s₀, u₀)) s₀ = 0 ∧
+      g 1 (optLayer (s₀, u₀)) s₀ < 0 ∧
+      fderiv ℝ (fun δ : ℝ ↦ optLayer (s₀ + ιL δ, u₀)) 0 = 0 ∧
+      fderiv ℝ (fun δ : ℝ ↦ optLayer (s₀ + ιA δ, u₀)) 0 ≠ 0 := by
+  intro ιL ιA g obj optLayer s₀ u₀
+  have hopt_all : ∀ s u,
+      optLayer (s, u) ∈ Optimization.paramIneqFeasibleSet Set.univ g s ∧
+        IsMinOn (fun x ↦ obj x u) (Optimization.paramIneqFeasibleSet Set.univ g s)
+          (optLayer (s, u)) := by
+    intro s u
+    refine ⟨⟨trivial, fun j ↦ ?_⟩, fun x hx ↦ ?_⟩
+    · fin_cases j <;> simp [g, optLayer]
+    · have h0 : x.1 ≤ s.1 := sub_nonpos.mp (by simpa [g] using hx.2 0)
+      have h1 : x.2 ≤ s.2 := sub_nonpos.mp (by simpa [g] using hx.2 1)
+      have le1 : ((optLayer (s, u)).1 - u.1) ^ 2 ≤ (x.1 - u.1) ^ 2 := by
+        dsimp only [optLayer]
+        rcases le_total u.1 s.1 with hus | hsu
+        · rw [min_eq_left hus, sub_self, zero_pow two_ne_zero]; exact sq_nonneg _
+        · rw [min_eq_right hsu]
+          exact sub_nonneg.mp <| by
+            calc (0 : ℝ) ≤ (s.1 - x.1) * (2 * u.1 - s.1 - x.1) :=
+                  mul_nonneg (sub_nonneg.mpr h0) (by linarith)
+              _ = (x.1 - u.1) ^ 2 - (s.1 - u.1) ^ 2 := by ring
+      have le2 : ((optLayer (s, u)).2 - u.2) ^ 2 ≤ (x.2 - u.2) ^ 2 := by
+        dsimp only [optLayer]
+        rcases le_total u.2 s.2 with hus | hsu
+        · rw [min_eq_left hus, sub_self, zero_pow two_ne_zero]; exact sq_nonneg _
+        · rw [min_eq_right hsu]
+          exact sub_nonneg.mp <| by
+            calc (0 : ℝ) ≤ (s.2 - x.2) * (2 * u.2 - s.2 - x.2) :=
+                  mul_nonneg (sub_nonneg.mpr h1) (by linarith)
+              _ = (x.2 - u.2) ^ 2 - (s.2 - u.2) ^ 2 := by ring
+      exact add_le_add le1 le2
+  have hg0 : g 0 (optLayer (s₀, u₀)) s₀ = 0 := by
+    change min (2 : ℝ) 1 - 1 = 0
+    norm_num
+  have hg1 : g 1 (optLayer (s₀, u₀)) s₀ < 0 := by
+    change min (0 : ℝ) 1 - 1 < 0
+    norm_num
+  have hJ : StrictConvexOn ℝ Set.univ (fun x : ℝ × ℝ ↦ obj x u₀) := by
+    refine ⟨convex_univ, fun x _ y _ hne a b ha hb hab ↦ ?_⟩
+    have hb' : b = 1 - a := by linarith
+    have hid : a * obj x u₀ + b * obj y u₀ - obj (a • x + b • y) u₀ =
+        a * b * ((x.1 - y.1) ^ 2 + (x.2 - y.2) ^ 2) := by
+      dsimp [obj]
+      rw [hb']
+      ring
+    have hxy : 0 < (x.1 - y.1) ^ 2 + (x.2 - y.2) ^ 2 := by
+      by_cases h1 : x.1 = y.1
+      · have h2 : x.2 ≠ y.2 := fun h2 ↦ hne (Prod.ext h1 h2)
+        linarith [sq_nonneg (x.1 - y.1), sq_pos_of_ne_zero (sub_ne_zero.mpr h2)]
+      · linarith [sq_pos_of_ne_zero (sub_ne_zero.mpr h1), sq_nonneg (x.2 - y.2)]
+    have hpos : 0 < a * b * ((x.1 - y.1) ^ 2 + (x.2 - y.2) ^ 2) := by positivity
+    linarith [show a • obj x u₀ = a * obj x u₀ from rfl,
+      show b • obj y u₀ = b * obj y u₀ from rfl]
+  have hfderivL : fderiv ℝ (fun δ : ℝ ↦ optLayer (s₀ + ιL δ, u₀)) 0 = 0 := by
+    refine fderiv_intertemporal_inactive_eq_zero ιL
+      (C := fun _ ↦ Set.univ) (J := fun x ↦ obj x u₀) (g := g) (optLayer := optLayer)
+      (s₀ := s₀) (u₀ := u₀) (Filter.Eventually.of_forall fun _ ↦ rfl) hJ
+      (Filter.Eventually.of_forall fun δ ↦ hopt_all (s₀ + ιL δ) u₀) fun j ↦ ?_
+    rcases j with ⟨_ | _ | j, hj⟩
+    · refine Or.inr ⟨Filter.Eventually.of_forall fun δ x _ ↦ ?_, ?_⟩
+      · simp [g, ιL]
+      · refine ⟨convex_univ, fun x _ y _ a b ha hb hab ↦ ?_⟩
+        have hb' : b = 1 - a := by linarith
+        change (a • x + b • y).1 - s₀.1 ≤ a * (x.1 - s₀.1) + b * (y.1 - s₀.1)
+        simp only [Prod.fst_add, Prod.smul_fst, smul_eq_mul, hb']
+        linarith
+    · refine Or.inl ⟨hg1, ?_, ?_⟩
+      · change ContinuousAt (fun x : ℝ × ℝ ↦ x.2 - s₀.2) (optLayer (s₀, u₀))
+        exact continuousAt_snd.sub continuousAt_const
+      · change ContinuousAt (fun δ : ℝ ↦ (optLayer (s₀, u₀)).2 - (s₀.2 + δ)) 0
+        exact continuousAt_const.sub (continuousAt_const.add continuousAt_id)
+    · omega
+  refine ⟨hopt_all, hg0, hg1, hfderivL, ?_⟩
+  have heqA : (fun δ : ℝ ↦ optLayer (s₀ + ιA δ, u₀)) =ᶠ[𝓝 (0 : ℝ)] fun δ : ℝ ↦ (1 + δ, 0) :=
+    Filter.eventually_of_mem (Metric.ball_mem_nhds (0 : ℝ) zero_lt_one) fun δ hδ ↦ by
+      rw [Metric.mem_ball, dist_zero_right, Real.norm_eq_abs, abs_lt] at hδ
+      simp only [optLayer, ιA, s₀, u₀, ContinuousLinearMap.inl_apply, Prod.fst_add,
+        Prod.snd_add, add_zero]
+      exact Prod.ext (min_eq_right (by linarith)) (min_eq_left (by norm_num))
+  have hderivA : HasFDerivAt (fun δ : ℝ ↦ (1 + δ, (0 : ℝ)))
+      (ContinuousLinearMap.inl ℝ ℝ ℝ) 0 :=
+    ((hasFDerivAt_id (0 : ℝ)).const_add (1 : ℝ)).prodMk (hasFDerivAt_const (0 : ℝ) 0)
+  have hfdA : fderiv ℝ (fun δ : ℝ ↦ optLayer (s₀ + ιA δ, u₀)) 0 =
+      ContinuousLinearMap.inl ℝ ℝ ℝ :=
+    (hderivA.congr_of_eventuallyEq heqA).fderiv
+  intro hzero
+  have h1 := DFunLike.congr_fun (hfdA.symm.trans hzero) (1 : ℝ)
+  simp at h1
 
 end IntertemporalInactive
 

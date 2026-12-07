@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sixin Zhang, "Local convergence of
    simultaneous min-max algorithms to differential equilibrium on Riemannian manifold",
-   arXiv:2405.13392 (v1), https://arxiv.org/abs/2405.13392v1. Original paper copyright (c) 2025
+   arXiv:2405.13392 (v3), https://arxiv.org/abs/2405.13392v3. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -29,7 +29,7 @@ import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita.Vec
 # Intrinsic Differential Equilibria and Cross-Gradient Calculus
 
 Formalizes Section 2.1–2.2 and the cross-gradient adjoint symmetry (Proposition
-`eq:symmRcrossgrad`) of `arXiv:2405.13392v1`:
+`eq:symmRcrossgrad`) of `arXiv:2405.13392v3`:
 
 * Positive definiteness of linear endomorphisms (`IsOperatorPosDef`), invertibility, and basis
   quadratic-form characterization.

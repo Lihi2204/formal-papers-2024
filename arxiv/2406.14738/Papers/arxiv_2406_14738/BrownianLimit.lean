@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Albrecht, Sebastian Reich, "Parameter
-   estimation for partially observed second-order diffusion processes", arXiv:2406.14738 (v1),
+   estimation for partially observed second-order diffusion processes", arXiv:2406.14738 (v2),
    https://arxiv.org/abs/2406.14738. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -10,24 +10,38 @@ module
    authors is implied. See README.md.
 -/
 
+public import PaperLib.Probability.CentralLimitTheorem.FiniteDimConvergence
+public import PaperLib.Probability.SkorokhodSpace.HalfLine
 public import Papers.arxiv_2406_14738.InnovationsCovariance
 public import Papers.arxiv_2406_14738.StandardSGDBias
 
 import Mathlib.MeasureTheory.Function.Floor
+import PaperLib.Probability.SkorokhodSpace.Convergence
+import PaperLib.Probability.SkorokhodSpace.Cylindrical
 
 /-!
 # Brownian Motion Limit, General-Drift Carryover, and Shifted SGD Decomposition
 
-This module formalizes the Brownian motion limit of $Z_t$, the general-drift ($\theta_\ast \in
-\mathbb{R}$) variance carryover for $\tilde\Xi_n$, the drift-plus-noise decomposition of the
-shifted discrete-time SGD update, and a concrete nonzero-drift Ornstein–Uhlenbeck witness on
+This module formalizes the Brownian motion limit of $Z_t$ in the Skorokhod space
+$D([0, \infty), \mathbb{R})$ (via almost-sure locally uniform convergence, $J_1$ weak convergence
+`TendstoInDistribution`, finite-dimensional convergence `TendstoInFiniteDimDist`, and $O(\tau)$
+$L^2$ bounds), the general-drift ($\theta_\ast \in \mathbb{R}$) variance carryover for
+$\tilde\Xi_n$, the drift-plus-noise decomposition and $O(\tau^3)$ second-moment remainder bound of
+the shifted discrete-time SGD update, and a concrete nonzero-drift Ornstein–Uhlenbeck witness on
 `stdWienerInfinitePi` from Section 2 of Jan Albrecht and Sebastian Reich, *Parameter estimation
-for partially observed second-order diffusion processes* (`arXiv:2406.14738v1`). All results
+for partially observed second-order diffusion processes* (`arXiv:2406.14738v2`). All results
 are proved under standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.arxiv_2406_14738.IsLinearOU.variance_rescaledInnovPartialSum`,
+* `Papers.arxiv_2406_14738.isCadlag_rescaledInnovPartialSum`,
+  `Papers.arxiv_2406_14738.rescaledInnovPartialSumPath`,
+  `Papers.arxiv_2406_14738.brownianCenteredPath`,
+  `Papers.arxiv_2406_14738.IsLinearOU.tendstoLocallyUniformly_rescaledInnovPartialSum`,
+  `Papers.arxiv_2406_14738.IsLinearOU.ae_tendsto_skorokhod_rescaledInnovPartialSum`,
+  `Papers.arxiv_2406_14738.IsLinearOU.tendstoInDistribution_rescaledInnovPartialSum_skorokhod`,
+  `Papers.arxiv_2406_14738.IsLinearOU.tendstoInFiniteDimDist_rescaledInnovPartialSum`,
+  `Papers.arxiv_2406_14738.IsLinearOU.variance_rescaledInnovPartialSum`,
   `Papers.arxiv_2406_14738.IsLinearOU.integral_sq_rescaledInnovPartialSum_sub_brownian_le`,
   `Papers.arxiv_2406_14738.IsLinearOU.tendsto_rescaledInnovPartialSum_L2`,
   `Papers.arxiv_2406_14738.IsLinearOU.tendsto_rescaledInnovPartialSum_evalFinset_L2`.
@@ -36,6 +50,7 @@ are proved under standard Lean axioms.
 * `Papers.arxiv_2406_14738.shiftedSGDOUDriftRem`,
   `Papers.arxiv_2406_14738.IsLinearOU.shiftedSGDStepOU_eq_drift_add_noise`,
   `Papers.arxiv_2406_14738.IsLinearOU.integral_sq_shiftedSGDOUDriftRem_le`,
+  `Papers.arxiv_2406_14738.IsLinearOU.integral_sq_shiftedSGDOUDriftRem_cube_le`,
   `Papers.arxiv_2406_14738.IsLinearOU.integral_sq_velCenteredApprox_shift_sub_le`.
 * `Papers.arxiv_2406_14738.exists_wiener_ouProcess_general_drift_witness`.
 
@@ -45,13 +60,19 @@ are proved under standard Lean axioms.
   * Line 245 (general-drift $\theta_\ast \ne 0$ variance carryover):
     `IsLinearOU.integral_sq_xiTilde_sub_zeroDrift_le`,
     `IsLinearOU.tendsto_variance_xiTilde_general_drift`.
-  * Eq. (30) (lines 255–262): `IsLinearOU.variance_rescaledInnovPartialSum`,
+  * Eq. (30) (lines 255–262):
+    `IsLinearOU.tendstoLocallyUniformly_rescaledInnovPartialSum`,
+    `IsLinearOU.ae_tendsto_skorokhod_rescaledInnovPartialSum`,
+    `IsLinearOU.tendstoInDistribution_rescaledInnovPartialSum_skorokhod`,
+    `IsLinearOU.tendstoInFiniteDimDist_rescaledInnovPartialSum`,
+    `IsLinearOU.variance_rescaledInnovPartialSum`,
     `IsLinearOU.integral_sq_rescaledInnovPartialSum_sub_brownian_le`,
     `IsLinearOU.tendsto_rescaledInnovPartialSum_L2`,
     `IsLinearOU.tendsto_rescaledInnovPartialSum_evalFinset_L2`.
   * Eq. (31) (lines 264–270): `shiftedSGDOUDriftRem`,
     `IsLinearOU.shiftedSGDStepOU_eq_drift_add_noise`,
     `IsLinearOU.integral_sq_shiftedSGDOUDriftRem_le`,
+    `IsLinearOU.integral_sq_shiftedSGDOUDriftRem_cube_le`,
     `IsLinearOU.integral_sq_velCenteredApprox_shift_sub_le`.
 -/
 
@@ -68,6 +89,57 @@ section BrownianLimitProcess
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 
+private lemma rescaledInnovPartialSum_eq_telescoping_of_continuous {B : ℝ≥0 → Ω → ℝ} {ω : Ω}
+    (hBc : Continuous (B · ω)) {σ τ t : ℝ} (hσ : 0 < σ) (hτ : 0 < τ) (ht : 0 ≤ t)
+    {W X U : ℝ → Ω → ℝ} (hW : ∀ r ω, W r ω = B r.toNNReal ω) (hOU : IsLinearOU 0 σ W X U) :
+    rescaledInnovPartialSum (X · ω) σ τ t =
+      (B (gridTime τ ⌊t / τ⌋) ω - B 0 ω) + (1 / τ) * (integratedBrownian
+        (fun s ω' ↦ B (gridTime τ ⌊t / τ⌋ + s) ω' - B (gridTime τ ⌊t / τ⌋) ω') τ.toNNReal ω -
+      integratedBrownian (fun s ω' ↦ B (gridTime τ 0 + s) ω' - B (gridTime τ 0) ω')
+        τ.toNNReal ω) := by
+  by_cases hτt : τ ≤ t
+  · let M : ℤ := ⌊t / τ⌋
+    have hM1 : 1 ≤ M := Int.le_floor.mpr (by rw [Int.cast_one, one_le_div hτ]; exact hτt)
+    have hM0 : 0 ≤ M := by omega
+    have hWc : Continuous (W · ω) := by
+      simpa only [show (W · ω) = fun r ↦ B r.toNNReal ω from funext fun r ↦ hW r ω] using
+        continuous_toNNReal_comp hBc
+    rw [rescaledInnovPartialSum_def]; split_ifs with hlt
+    · exact absurd hlt (not_lt.mpr hτt)
+    have hterm (k : ℤ) : Real.sqrt τ * xiTilde (X · ω) σ τ k =
+        (1 / Real.sqrt σ) * (velHalfApprox (X · ω) τ k - velHalfApprox (X · ω) τ (k - 1)) := by
+      rw [xiTilde_def, Real.sqrt_mul hσ.le]
+      have := (Real.sqrt_pos.mpr hσ).ne'; have := (Real.sqrt_pos.mpr hτ).ne'; field_simp
+    simp_rw [hterm, ← Finset.mul_sum]; let m : ℕ := M.toNat
+    have hmM : (m : ℤ) = M := Int.toNat_of_nonneg hM0
+    have hIcc : Finset.Icc (1 : ℤ) M = (Finset.range m).image (fun j : ℕ ↦ (j : ℤ) + 1) := by
+      ext x; simp only [Finset.mem_Icc, Finset.mem_image, Finset.mem_range]
+      exact ⟨fun _ ↦ ⟨(x - 1).toNat, by omega, by omega⟩, fun ⟨_, _, h⟩ ↦ by subst h; omega⟩
+    have htele : ∑ k ∈ Finset.Icc (1 : ℤ) M,
+        (velHalfApprox (X · ω) τ k - velHalfApprox (X · ω) τ (k - 1)) =
+        velHalfApprox (X · ω) τ M - velHalfApprox (X · ω) τ 0 := by
+      rw [hIcc, Finset.sum_image fun _ _ _ _ h ↦ Int.natCast_inj.mp (add_right_cancel h)]
+      simp_rw [add_sub_cancel_right]
+      simpa [hmM] using Finset.sum_range_sub (fun j : ℕ ↦ velHalfApprox (X · ω) τ (j : ℤ)) m
+    have hcongr (k : ℤ) : (∫ s in sampleTime τ k..sampleTime τ (k + 1),
+        (W s ω - W (sampleTime τ k) ω)) = ∫ s in sampleTime τ k..sampleTime τ (k + 1),
+          (B s.toNNReal ω - B (sampleTime τ k).toNNReal ω) :=
+      intervalIntegral.integral_congr fun _ _ ↦ by rw [hW, hW]
+    rw [htele, hOU.velHalfApprox_eq (ω := ω) hWc hτ hM0,
+      hOU.velHalfApprox_eq (ω := ω) hWc hτ le_rfl,
+      hOU.zero_drift_vel le_rfl (sampleTime_nonneg hτ.le hM0) ω, hcongr M, hcongr 0,
+      intervalIntegral_sub_eq_integratedBrownian_shift B hτ.le hM0 ω,
+      intervalIntegral_sub_eq_integratedBrownian_shift B hτ.le le_rfl ω, sampleTime_zero,
+      show W (sampleTime τ M) ω = B (gridTime τ M) ω from by rw [hW, gridTime_def],
+      show W 0 ω = B 0 ω from by rw [hW, Real.toNNReal_zero]]
+    dsimp only [M]; have := (Real.sqrt_pos.mpr hσ).ne'; field_simp; ring
+  · have hlt : t < τ := lt_of_not_ge hτt
+    have hfl : ⌊t / τ⌋ = 0 :=
+      Int.floor_eq_zero_iff.mpr ⟨div_nonneg ht hτ.le, (div_lt_one hτ).mpr hlt⟩
+    rw [rescaledInnovPartialSum_def]
+    simp only [hlt, ↓reduceIte, hfl, gridTime_zero]
+    ring
+
 private lemma rescaledInnovPartialSum_ae_eq_telescoping {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ}
     (hB : IsBrownianReal B P) {σ τ t : ℝ} (hσ : 0 < σ) (hτ : 0 < τ) (hτt : τ ≤ t)
     {W X U : ℝ → Ω → ℝ} (hW : ∀ r ω, W r ω = B r.toNNReal ω) (hOU : IsLinearOU 0 σ W X U) :
@@ -76,41 +148,8 @@ private lemma rescaledInnovPartialSum_ae_eq_telescoping {P : Measure Ω} {B : �
         (fun s ω' ↦ B (gridTime τ ⌊t / τ⌋ + s) ω' - B (gridTime τ ⌊t / τ⌋) ω') τ.toNNReal ω -
       integratedBrownian (fun s ω' ↦ B (gridTime τ 0 + s) ω' - B (gridTime τ 0) ω')
         τ.toNNReal ω) := by
-  let M : ℤ := ⌊t / τ⌋
-  have hM1 : 1 ≤ M := Int.le_floor.mpr (by rw [Int.cast_one, one_le_div hτ]; exact hτt)
-  have hM0 : 0 ≤ M := by omega
   filter_upwards [hB.cont] with ω hBc
-  have hWc : Continuous (W · ω) := by
-    simpa only [show (W · ω) = fun r ↦ B r.toNNReal ω from funext fun r ↦ hW r ω] using
-      continuous_toNNReal_comp hBc
-  rw [rescaledInnovPartialSum_def]; split_ifs with hlt
-  · exact absurd hlt (not_lt.mpr hτt)
-  have hterm (k : ℤ) : Real.sqrt τ * xiTilde (X · ω) σ τ k =
-      (1 / Real.sqrt σ) * (velHalfApprox (X · ω) τ k - velHalfApprox (X · ω) τ (k - 1)) := by
-    rw [xiTilde_def, Real.sqrt_mul hσ.le]
-    have := (Real.sqrt_pos.mpr hσ).ne'; have := (Real.sqrt_pos.mpr hτ).ne'; field_simp
-  simp_rw [hterm, ← Finset.mul_sum]; let m : ℕ := M.toNat
-  have hmM : (m : ℤ) = M := Int.toNat_of_nonneg hM0
-  have hIcc : Finset.Icc (1 : ℤ) M = (Finset.range m).image (fun j : ℕ ↦ (j : ℤ) + 1) := by
-    ext x; simp only [Finset.mem_Icc, Finset.mem_image, Finset.mem_range]
-    exact ⟨fun _ ↦ ⟨(x - 1).toNat, by omega, by omega⟩, fun ⟨_, _, h⟩ ↦ by subst h; omega⟩
-  have htele : ∑ k ∈ Finset.Icc (1 : ℤ) M,
-      (velHalfApprox (X · ω) τ k - velHalfApprox (X · ω) τ (k - 1)) =
-      velHalfApprox (X · ω) τ M - velHalfApprox (X · ω) τ 0 := by
-    rw [hIcc, Finset.sum_image fun _ _ _ _ h ↦ Int.natCast_inj.mp (add_right_cancel h)]
-    simp_rw [add_sub_cancel_right]
-    simpa [hmM] using Finset.sum_range_sub (fun j : ℕ ↦ velHalfApprox (X · ω) τ (j : ℤ)) m
-  have hcongr (k : ℤ) : (∫ s in sampleTime τ k..sampleTime τ (k + 1),
-      (W s ω - W (sampleTime τ k) ω)) = ∫ s in sampleTime τ k..sampleTime τ (k + 1),
-        (B s.toNNReal ω - B (sampleTime τ k).toNNReal ω) :=
-    intervalIntegral.integral_congr fun _ _ ↦ by rw [hW, hW]
-  rw [htele, hOU.velHalfApprox_eq (ω := ω) hWc hτ hM0, hOU.velHalfApprox_eq (ω := ω) hWc hτ le_rfl,
-    hOU.zero_drift_vel le_rfl (sampleTime_nonneg hτ.le hM0) ω, hcongr M, hcongr 0,
-    intervalIntegral_sub_eq_integratedBrownian_shift B hτ.le hM0 ω,
-    intervalIntegral_sub_eq_integratedBrownian_shift B hτ.le le_rfl ω, sampleTime_zero,
-    show W (sampleTime τ M) ω = B (gridTime τ M) ω from by rw [hW, gridTime_def],
-    show W 0 ω = B 0 ω from by rw [hW, Real.toNNReal_zero]]
-  dsimp only [M]; have := (Real.sqrt_pos.mpr hσ).ne'; field_simp; ring
+  exact rescaledInnovPartialSum_eq_telescoping_of_continuous hBc hσ hτ (hτ.le.trans hτt) hW hOU
 
 private lemma integral_sub_mul_ib_eq_zero {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ}
     (hB : IsBrownianReal B P) {t₀ t₁ t₂ : ℝ≥0} (h01 : t₀ ≤ t₁) (h12 : t₁ ≤ t₂) :
@@ -324,6 +363,263 @@ theorem IsLinearOU.tendsto_rescaledInnovPartialSum_evalFinset_L2 {P : Measure Ω
     simpa only [zero_add] using (hOU.tendsto_rescaledInnovPartialSum_L2 hB hσ
       (hJ t (Finset.mem_insert_self t s)) hW).add
       (ih fun u hu ↦ hJ u (Finset.mem_insert_of_mem hu))
+
+private noncomputable def rescaledInnovPartialSumSeq (X : ℝ → ℝ) (σ τ : ℝ) (N : ℕ) : ℝ :=
+  ∑ k ∈ Finset.Icc (1 : ℤ) (N : ℤ), Real.sqrt τ * xiTilde X σ τ k
+
+/-- For any path $X : \mathbb{R} \to \mathbb{R}$ and step size $\tau > 0$, the rescaled partial-sum
+trajectory $t \mapsto Z_t$ on $[0, \infty)$ is càdlàg and hence belongs to
+`ProbabilityTheory.SkorokhodSpace ℝ` ($D([0, \infty), \mathbb{R})$). -/
+theorem isCadlag_rescaledInnovPartialSum (X : ℝ → ℝ) (σ : ℝ) {τ : ℝ} (hτ : 0 < τ) :
+    IsCadlag (fun t : ℝ≥0 ↦ rescaledInnovPartialSum X σ τ t) := by
+  have heq : (fun t : ℝ≥0 ↦ rescaledInnovPartialSum X σ τ t) =
+      fun t : ℝ≥0 ↦ rescaledInnovPartialSumSeq X σ τ ⌊(1 / τ) * (t : ℝ)⌋₊ := by
+    ext t
+    rw [rescaledInnovPartialSum_def]
+    by_cases hlt : (t : ℝ) < τ
+    · have h0 : ⌊τ⁻¹ * (t : ℝ)⌋₊ = 0 :=
+        Nat.floor_eq_zero.mpr (by rw [← one_div, one_div_mul_eq_div, div_lt_one hτ]; exact hlt)
+      simp [hlt, h0, rescaledInnovPartialSumSeq]
+    · have hfl : ⌊(t : ℝ) / τ⌋ = (⌊(1 / τ) * (t : ℝ)⌋₊ : ℤ) := by
+        rw [Int.floor_eq_iff, one_div_mul_eq_div]
+        have hn : 0 ≤ (t : ℝ) / τ := div_nonneg t.coe_nonneg hτ.le
+        push_cast
+        exact ⟨Nat.floor_le hn, Nat.lt_floor_add_one _⟩
+      simp [hlt, rescaledInnovPartialSumSeq, hfl]
+  rw [heq]
+  exact isCadlag_floor_mul (rescaledInnovPartialSumSeq X σ τ) (one_div_nonneg.mpr hτ.le)
+
+/-- The rescaled partial-sum process $Z$ viewed as a càdlàg path in the half-line Skorokhod space
+$D([0, \infty), \mathbb{R})$ (defined as the zero path when $\tau \le 0$). -/
+noncomputable def rescaledInnovPartialSumPath (X : ℝ → ℝ) (σ τ : ℝ) :
+    ProbabilityTheory.SkorokhodSpace ℝ :=
+  if hτ : 0 < τ then
+    ⟨fun t : ℝ≥0 ↦ rescaledInnovPartialSum X σ τ t,
+      isCadlag_rescaledInnovPartialSum X σ hτ⟩
+  else 0
+
+@[simp] theorem rescaledInnovPartialSumPath_apply {X : ℝ → ℝ} {σ τ : ℝ} (hτ : 0 < τ)
+    (t : ℝ≥0) :
+    rescaledInnovPartialSumPath X σ τ t = rescaledInnovPartialSum X σ τ t := by
+  simp [rescaledInnovPartialSumPath, hτ]
+
+/-- Centered Brownian motion sample path $t \mapsto B_t(\omega) - B_0(\omega)$ as an element of
+$D([0, \infty), \mathbb{R})$ (defaulting to the zero path off the continuity event). -/
+noncomputable def brownianCenteredPath (B : ℝ≥0 → Ω → ℝ) (ω : Ω) :
+    ProbabilityTheory.SkorokhodSpace ℝ := by
+  classical
+  exact if hBc : Continuous (B · ω) then
+    ProbabilityTheory.SkorokhodSpace.ofContinuous
+      ⟨fun t ↦ B t ω - B 0 ω, hBc.sub continuous_const⟩
+  else 0
+
+@[simp] theorem brownianCenteredPath_apply_of_continuous {B : ℝ≥0 → Ω → ℝ} {ω : Ω}
+    (hBc : Continuous (B · ω)) (t : ℝ≥0) :
+    brownianCenteredPath B ω t = B t ω - B 0 ω := by
+  simp [brownianCenteredPath, hBc]
+
+private lemma aemeasurable_rescaledInnovPartialSumPath {P : Measure Ω}
+    {X : ℝ → Ω → ℝ} (hX_meas : ∀ t : ℝ, 0 ≤ t → AEMeasurable (fun ω ↦ X t ω) P)
+    (σ τ : ℝ) :
+    AEMeasurable (fun ω ↦ rescaledInnovPartialSumPath (X · ω) σ τ) P := by
+  by_cases hτ : 0 < τ
+  · let step (g : ℕ → ℝ) (r : ℝ) : ℝ := g ⌊r / τ⌋₊
+    let Φ (g : ℕ → ℝ) : ProbabilityTheory.SkorokhodSpace ℝ :=
+      rescaledInnovPartialSumPath (step g) σ τ
+    have hΦ_eq (ω : Ω) :
+        rescaledInnovPartialSumPath (X · ω) σ τ = Φ (fun k ↦ X (sampleTime τ (k : ℤ)) ω) := by
+      ext t
+      rw [rescaledInnovPartialSumPath_apply hτ,
+        show Φ (fun k ↦ X (sampleTime τ (k : ℤ)) ω) t =
+          rescaledInnovPartialSum (step fun k ↦ X (sampleTime τ (k : ℤ)) ω) σ τ t from
+          rescaledInnovPartialSumPath_apply hτ t,
+        rescaledInnovPartialSum_def, rescaledInnovPartialSum_def]
+      split_ifs with hlt
+      · rfl
+      · refine Finset.sum_congr rfl fun k hk ↦ ?_
+        have hk1 : 1 ≤ k := (Finset.mem_Icc.mp hk).1
+        have hm (m : ℤ) (hm0 : 0 ≤ m) :
+            step (fun j ↦ X (sampleTime τ (j : ℤ)) ω) (sampleTime τ m) = X (sampleTime τ m) ω := by
+          have hm_cast : (m : ℝ) = (m.toNat : ℝ) := by exact_mod_cast (Int.toNat_of_nonneg hm0).symm
+          have hm_eq : ⌊sampleTime τ m / τ⌋₊ = m.toNat := by
+            rw [sampleTime_def, mul_div_cancel_right₀ _ hτ.ne', hm_cast, Nat.floor_natCast]
+          dsimp only [step]
+          rw [hm_eq]; simp only [sampleTime_def, Int.cast_natCast, hm_cast]
+        simp only [xiTilde_def, velHalfApprox_def, smul_eq_mul, sub_add_cancel,
+          hm (k + 1) (by omega), hm k (by omega), hm (k - 1) (by omega)]
+    have hΦ_meas : Measurable Φ := by
+      rw [measurable_iff_comap_le,
+        show ProbabilityTheory.SkorokhodSpace.instMeasurableSpace =
+          ProbabilityTheory.SkorokhodSpace.cylindricalMeasurableSpace from
+          ProbabilityTheory.SkorokhodSpace.instMeasurableSpace_eq_cylindricalMeasurableSpace,
+        ProbabilityTheory.SkorokhodSpace.cylindricalMeasurableSpace_def,
+        MeasurableSpace.comap_iSup, iSup_le_iff]
+      intro t
+      rw [MeasurableSpace.comap_comp, ← measurable_iff_comap_le]
+      change Measurable (fun g : ℕ → ℝ ↦ Φ g t)
+      simp_rw [Φ, rescaledInnovPartialSumPath_apply hτ, rescaledInnovPartialSum_def]
+      by_cases ht : (t : ℝ) < τ
+      · simp only [ht, ↓reduceIte, measurable_const]
+      · simp only [ht, ↓reduceIte]
+        refine Finset.measurable_sum _ fun k hk ↦ ?_
+        have hk1 : 1 ≤ k := (Finset.mem_Icc.mp hk).1
+        simp only [xiTilde_def, velHalfApprox_def, smul_eq_mul, sub_add_cancel]
+        have hm (m : ℤ) (hm0 : 0 ≤ m) : Measurable (fun g : ℕ → ℝ ↦ step g (sampleTime τ m)) := by
+          have hm_cast : (m : ℝ) = (m.toNat : ℝ) := by exact_mod_cast (Int.toNat_of_nonneg hm0).symm
+          have hm_eq : ⌊sampleTime τ m / τ⌋₊ = m.toNat := by
+            rw [sampleTime_def, mul_div_cancel_right₀ _ hτ.ne', hm_cast, Nat.floor_natCast]
+          have hstep : ∀ g : ℕ → ℝ, step g (sampleTime τ m) = g m.toNat := fun g ↦ by
+            dsimp only [step]; rw [hm_eq]
+          simp_rw [hstep]
+          exact measurable_pi_apply m.toNat
+        exact (((hm (k + 1) (by omega)).sub (hm k (by omega))).const_mul _ |>.sub
+          (((hm k (by omega)).sub (hm (k - 1) (by omega))).const_mul _)).const_mul _ |>.const_mul _
+    let G : Ω → ℕ → ℝ := fun ω k ↦ X (sampleTime τ (k : ℤ)) ω
+    have hG_meas (k : ℕ) : AEMeasurable (fun ω ↦ G ω k) P :=
+      hX_meas (sampleTime τ (k : ℤ)) (sampleTime_nonneg hτ.le (Nat.cast_nonneg k))
+    let G' : Ω → ℕ → ℝ := fun ω k ↦ (hG_meas k).mk (fun ω ↦ G ω k) ω
+    have hG'_meas : Measurable G' :=
+      measurable_pi_iff.mpr fun k ↦ (hG_meas k).measurable_mk
+    have hG_ae : G =ᵐ[P] G' := by
+      have hall : ∀ᵐ ω ∂P, ∀ k : ℕ, G ω k = G' ω k := ae_all_iff.mpr fun k ↦ (hG_meas k).ae_eq_mk
+      filter_upwards [hall] with ω hω
+      exact funext hω
+    exact (hΦ_meas.comp hG'_meas).aemeasurable.congr (by
+      filter_upwards [hG_ae] with ω hω; dsimp only [Function.comp_apply]; rw [← hω, hΦ_eq])
+  · simp only [rescaledInnovPartialSumPath, hτ, ↓reduceDIte]
+    exact aemeasurable_const
+
+/-- Pathwise locally uniform convergence on $[0, \infty)$ of $t \mapsto Z_t(\omega)$ to
+$t \mapsto B_t(\omega) - B_0(\omega)$ as $\tau \to 0^+$ along every continuous Brownian sample
+path $\omega$ (Eq. (30), `draft_v1.tex` lines 255–262). -/
+theorem IsLinearOU.tendstoLocallyUniformly_rescaledInnovPartialSum {B : ℝ≥0 → Ω → ℝ}
+    {σ : ℝ} (hσ : 0 < σ) {W X U : ℝ → Ω → ℝ} (hW : ∀ r ω, W r ω = B r.toNNReal ω)
+    (hOU : IsLinearOU 0 σ W X U) {ω : Ω} (hBc : Continuous (B · ω)) :
+    TendstoLocallyUniformly (fun τ t ↦ rescaledInnovPartialSumPath (X · ω) σ τ t)
+      (brownianCenteredPath B ω) (𝓝[>] 0) := by
+  rw [ProbabilityTheory.SkorokhodSpace.tendstoLocallyUniformly_iff_forall_Iic]
+  intro T ε hε
+  obtain ⟨δ, hδ, hδ_prop⟩ := Metric.uniformContinuousOn_iff.mp
+    ((isCompact_Icc (a := (0 : ℝ≥0)) (b := T + 1)).uniformContinuousOn_of_continuous
+      (f := (B · ω)) hBc.continuousOn)
+    (ε / 4) (by positivity)
+  filter_upwards [self_mem_nhdsWithin, Ioo_mem_nhdsGT (lt_min hδ one_pos)] with τ (hτ : 0 < τ) hτl
+  have hτ_lt_δ : τ < δ := lt_of_lt_of_le hτl.2 (min_le_left _ _)
+  have hτ_lt_1 : τ < 1 := lt_of_lt_of_le hτl.2 (min_le_right _ _)
+  intro t ht
+  rw [rescaledInnovPartialSumPath_apply hτ, brownianCenteredPath_apply_of_continuous hBc,
+    rescaledInnovPartialSum_eq_telescoping_of_continuous hBc hσ hτ t.coe_nonneg hW hOU,
+    Real.dist_eq]
+  let M : ℤ := ⌊(t : ℝ) / τ⌋
+  have hM0 : 0 ≤ M := Int.floor_nonneg.mpr (div_nonneg t.coe_nonneg hτ.le)
+  let tM := gridTime τ M
+  have htM_coe : (tM : ℝ) = (M : ℝ) * τ := coe_gridTime hτ.le hM0
+  have htM_le_t : tM ≤ t := by
+    rw [← NNReal.coe_le_coe, htM_coe]
+    exact (mul_le_mul_of_nonneg_right (Int.floor_le ((t : ℝ) / τ)) hτ.le).trans_eq
+      (div_mul_cancel₀ _ hτ.ne')
+  have ht_sub_lt : (t : ℝ) - (tM : ℝ) < τ := by
+    have h1 := (mul_lt_mul_iff_left₀ hτ).mpr (Int.sub_one_lt_floor ((t : ℝ) / τ))
+    rw [sub_mul, div_mul_cancel₀ _ hτ.ne', one_mul, ← htM_coe] at h1
+    linarith
+  have ht_mem : t ∈ Icc (0 : ℝ≥0) (T + 1) := ⟨zero_le, ht.trans (le_add_right le_rfl)⟩
+  have htM_mem : tM ∈ Icc (0 : ℝ≥0) (T + 1) := ⟨zero_le, htM_le_t.trans ht_mem.2⟩
+  have hdist_tM : dist tM t < δ := by
+    rw [NNReal.dist_eq, abs_sub_comm,
+      abs_of_nonneg (sub_nonneg.mpr (NNReal.coe_le_coe.mpr htM_le_t))]
+    exact ht_sub_lt.trans hτ_lt_δ
+  have hterm1 : |B tM ω - B t ω| < ε / 4 := by
+    simpa only [Real.dist_eq] using hδ_prop tM htM_mem t ht_mem hdist_tM
+  have hib_bound (t₀ : ℝ≥0) (ht₀ : t₀ ≤ T) :
+      |(1 / τ) * integratedBrownian (fun s ω' ↦ B (t₀ + s) ω' - B t₀ ω') τ.toNNReal ω| ≤
+        ε / 4 := by
+    rw [integratedBrownian_apply, Real.coe_toNNReal τ hτ.le, abs_mul,
+      abs_of_pos (one_div_pos.mpr hτ)]
+    have hnorm_le :
+        ∀ s ∈ uIoc (0 : ℝ) τ, ‖B (t₀ + s.toNNReal) ω - B t₀ ω‖ ≤ ε / 4 := by
+      intro s hs
+      rw [uIoc_of_le hτ.le] at hs
+      have hs0 : 0 < s := hs.1
+      have hsτ : s ≤ τ := hs.2
+      have ht0_mem : t₀ ∈ Icc (0 : ℝ≥0) (T + 1) := ⟨zero_le, ht₀.trans (le_add_right le_rfl)⟩
+      have hts_mem : t₀ + s.toNNReal ∈ Icc (0 : ℝ≥0) (T + 1) := by
+        refine ⟨zero_le, ?_⟩
+        rw [← NNReal.coe_le_coe, NNReal.coe_add, NNReal.coe_add, NNReal.coe_one,
+          Real.coe_toNNReal _ hs0.le]
+        have : (t₀ : ℝ) ≤ T := ht₀
+        linarith [hsτ, hτ_lt_1]
+      have hdist_s : dist (t₀ + s.toNNReal) t₀ < δ := by
+        rw [NNReal.dist_eq, NNReal.coe_add, Real.coe_toNNReal _ hs0.le, add_sub_cancel_left,
+          abs_of_pos hs0]
+        exact hsτ.trans_lt hτ_lt_δ
+      rw [Real.norm_eq_abs]
+      exact (hδ_prop (t₀ + s.toNNReal) hts_mem t₀ ht0_mem hdist_s).le
+    have hint_le := intervalIntegral.norm_integral_le_of_norm_le_const hnorm_le
+    rw [Real.norm_eq_abs, sub_zero, abs_of_pos hτ] at hint_le
+    calc (1 / τ) * |∫ s in (0 : ℝ)..τ, (B (t₀ + s.toNNReal) ω - B t₀ ω)|
+        ≤ (1 / τ) * ((ε / 4) * τ) := mul_le_mul_of_nonneg_left hint_le (one_div_nonneg.mpr hτ.le)
+      _ = ε / 4 := by have := hτ.ne'; field_simp
+  have hterm2 := hib_bound tM (htM_le_t.trans ht)
+  have hterm3 := hib_bound (gridTime τ 0) (by rw [gridTime_zero]; exact zero_le)
+  have hsplit : (B tM ω - B 0 ω) + (1 / τ) * (integratedBrownian
+        (fun s ω' ↦ B (tM + s) ω' - B tM ω') τ.toNNReal ω -
+      integratedBrownian (fun s ω' ↦ B (gridTime τ 0 + s) ω' - B (gridTime τ 0) ω')
+        τ.toNNReal ω) - (B t ω - B 0 ω) =
+      (B tM ω - B t ω) +
+        (1 / τ) * integratedBrownian (fun s ω' ↦ B (tM + s) ω' - B tM ω') τ.toNNReal ω -
+        (1 / τ) * integratedBrownian
+          (fun s ω' ↦ B (gridTime τ 0 + s) ω' - B (gridTime τ 0) ω') τ.toNNReal ω := by ring
+  dsimp only [tM, M] at hsplit hterm1 hterm2 ⊢
+  rw [hsplit]
+  exact ((abs_sub _ _).trans (add_le_add (abs_add_le _ _) le_rfl)).trans_lt (by linarith)
+
+/-- Almost-sure convergence of $Z$ to the centered Brownian path $t \mapsto B_t - B_0$ in the
+Skorokhod $J_1$ topology on $D([0, \infty), \mathbb{R})$ as $\tau \to 0^+$ (Eq. (30),
+`draft_v1.tex` lines 255–262). -/
+theorem IsLinearOU.ae_tendsto_skorokhod_rescaledInnovPartialSum {P : Measure Ω}
+    {B : ℝ≥0 → Ω → ℝ} (hB : IsBrownianReal B P) {σ : ℝ} (hσ : 0 < σ)
+    {W X U : ℝ → Ω → ℝ} (hW : ∀ r ω, W r ω = B r.toNNReal ω) (hOU : IsLinearOU 0 σ W X U) :
+    ∀ᵐ ω ∂P, Tendsto (fun τ : ℝ ↦ rescaledInnovPartialSumPath (X · ω) σ τ) (𝓝[>] 0)
+      (𝓝 (brownianCenteredPath B ω)) := by
+  filter_upwards [hB.cont] with ω hBc
+  exact ProbabilityTheory.SkorokhodSpace.tendsto_of_tendstoLocallyUniformly
+    (hOU.tendstoLocallyUniformly_rescaledInnovPartialSum hσ hW hBc)
+
+/-- Path-space weak convergence (`TendstoInDistribution` on `SkorokhodSpace ℝ` endowed with the
+Skorokhod $J_1$ topology) of the rescaled partial-sum process $Z$ to $t \mapsto B_t - B_0$ as
+$\tau \to 0^+$ (Eq. (30), `draft_v1.tex` lines 255–262). -/
+theorem IsLinearOU.tendstoInDistribution_rescaledInnovPartialSum_skorokhod {P : Measure Ω}
+    [IsProbabilityMeasure P] {B : ℝ≥0 → Ω → ℝ} (hB : IsBrownianReal B P) {σ : ℝ} (hσ : 0 < σ)
+    {W X U : ℝ → Ω → ℝ} (hW : ∀ r ω, W r ω = B r.toNNReal ω) (hOU : IsLinearOU 0 σ W X U)
+    (hX_meas : ∀ t : ℝ, 0 ≤ t → AEMeasurable (fun ω ↦ X t ω) P) :
+    TendstoInDistribution (fun τ ω ↦ rescaledInnovPartialSumPath (X · ω) σ τ) (𝓝[>] 0)
+      (brownianCenteredPath B) (fun _ ↦ P) P := by
+  have hX_ae := aemeasurable_rescaledInnovPartialSumPath hX_meas σ
+  have hae := hOU.ae_tendsto_skorokhod_rescaledInnovPartialSum hB hσ hW
+  exact MeasureTheory.tendstoInDistribution_of_ae_tendsto hX_ae
+    (aemeasurable_of_tendsto_metrizable_ae (𝓝[>] (0 : ℝ)) hX_ae hae) hae
+
+/-- Convergence in finite-dimensional distributions (`TendstoInFiniteDimDist`) of the rescaled
+partial-sum process $Z_t$ on $\mathbb{R}_{\ge 0}$ to $B_t - B_0$ as $\tau \to 0^+$ (Eq. (30),
+`draft_v1.tex` lines 255–262). -/
+theorem IsLinearOU.tendstoInFiniteDimDist_rescaledInnovPartialSum {P : Measure Ω}
+    [IsProbabilityMeasure P] {B : ℝ≥0 → Ω → ℝ} (hB : IsBrownianReal B P) {σ : ℝ} (hσ : 0 < σ)
+    {W X U : ℝ → Ω → ℝ} (hW : ∀ r ω, W r ω = B r.toNNReal ω) (hOU : IsLinearOU 0 σ W X U)
+    (hX_meas : ∀ t : ℝ, 0 ≤ t → AEMeasurable (fun ω ↦ X t ω) P) :
+    ProbabilityTheory.TendstoInFiniteDimDist
+      (fun τ (t : ℝ≥0) ω ↦ rescaledInnovPartialSumPath (X · ω) σ τ t) (𝓝[>] 0)
+      (fun (t : ℝ≥0) ω ↦ B t ω - B 0 ω) (fun _ ↦ P) P := by
+  rw [ProbabilityTheory.tendstoInFiniteDimDist_def]; intro k p
+  refine MeasureTheory.tendstoInDistribution_of_ae_tendsto
+    (fun τ ↦ aemeasurable_pi_iff.mpr fun j ↦
+      (ProbabilityTheory.SkorokhodSpace.measurable_eval (p j)).comp_aemeasurable
+        (aemeasurable_rescaledInnovPartialSumPath hX_meas σ τ))
+    (aemeasurable_pi_iff.mpr fun j ↦ (memLp_eval_sub hB (p j) 0).aemeasurable) ?_
+  filter_upwards [hB.cont] with ω hBc
+  rw [tendsto_pi_nhds]; intro j
+  have hloc := hOU.tendstoLocallyUniformly_rescaledInnovPartialSum hσ hW hBc
+  simpa only [brownianCenteredPath_apply_of_continuous hBc] using
+    hloc.tendstoLocallyUniformlyOn.tendsto_at (Set.mem_univ (p j))
 
 end BrownianLimitProcess
 
@@ -791,6 +1087,206 @@ theorem IsLinearOU.integral_sq_shiftedSGDOUDriftRem_le {P : Measure Ω} {B : ℝ
       (by simpa [show n + 1 + 2 = n + 3 by ring] using hnT) hU_int hU_bound hremm
       (by positivity) hpt).2
 
+private lemma shiftedSGDOUDriftRem_sub_const {U : ℝ → ℝ} (hUc : Continuous U)
+    (θ_star τ : ℝ) (n : ℤ) (c : ℝ) :
+    shiftedSGDOUDriftRem θ_star (fun u ↦ U u - c) τ n =
+      shiftedSGDOUDriftRem θ_star U τ n := by
+  let a := sampleTime τ (n + 1); let b := sampleTime τ (n + 2); let d := sampleTime τ (n + 3)
+  have hba : b - a = τ := by
+    dsimp only [a, b]; rw [show n + 2 = n + 1 + 1 by ring, sampleTime_add_one]; ring
+  have hdb : d - b = τ := by
+    dsimp only [b, d]; rw [show n + 3 = n + 2 + 1 by ring, sampleTime_add_one]; ring
+  have hsub1 (s t : ℝ) : ∫ u in s..t, (U u - c) = (∫ u in s..t, U u) - c * (t - s) := by
+    rw [intervalIntegral.integral_sub (hUc.intervalIntegrable s t) intervalIntegrable_const,
+      intervalIntegral.integral_const, smul_eq_mul]
+    ring
+  have hsub2 (s t : ℝ) :
+      ∫ r in s..t, ∫ u in s..r, (U u - c) =
+        (∫ r in s..t, ∫ u in s..r, U u) - c * ((t - s) ^ 2 / 2) := by
+    have hprim := intervalIntegral.continuous_primitive
+      (μ := volume) (fun x y ↦ hUc.intervalIntegrable x y) s
+    have h_inner : (fun r : ℝ ↦ ∫ u in s..r, (U u - c)) =
+        fun r ↦ (∫ u in s..r, U u) - (c * r - c * s) := funext fun r ↦ by
+      rw [hsub1 s r]; ring
+    rw [h_inner, intervalIntegral.integral_sub (hprim.intervalIntegrable s t)
+        ((by fun_prop : Continuous fun r : ℝ ↦ c * r - c * s).intervalIntegrable s t),
+      intervalIntegral.integral_sub
+        ((by fun_prop : Continuous fun r : ℝ ↦ c * r).intervalIntegrable s t)
+        intervalIntegrable_const,
+      intervalIntegral.integral_const_mul, intervalIntegral.integral_const, smul_eq_mul,
+      integral_id]
+    ring
+  rw [shiftedSGDOUDriftRem_def, shiftedSGDOUDriftRem_def]
+  rw [show sampleTime τ (n + 1) = a from rfl, show sampleTime τ (n + 2) = b from rfl,
+    show sampleTime τ (n + 3) = d from rfl]
+  rw [hsub2 b d, hsub2 a b, hsub1 b d, hsub1 a b, hdb, hba]
+  ring
+
+private lemma aestronglyMeasurable_uncurry_Ioc_U {P : Measure Ω}
+    {U : ℝ → Ω → ℝ} {T : ℝ} (hT : 0 < T) (hUc : ∀ ω, Continuous (U · ω))
+    (hU_mem : ∀ s ∈ Icc 0 T, MemLp (U s) 2 P) :
+    AEStronglyMeasurable (Function.uncurry U) ((volume.restrict (Ioc 0 T)).prod P) := by
+  let μ := volume.restrict (Ioc (0 : ℝ) T)
+  let K : ℕ := Nat.ceil T
+  let rgrid (n k : ℕ) : ℝ := min T ((k : ℝ) / ((n : ℝ) + 1))
+  let Hn (n : ℕ) (p : ℝ × Ω) : ℝ :=
+    ∑ k ∈ Finset.range (K * (n + 1) + 1),
+      (Set.indicator {r : ℝ | Nat.floor (((n : ℝ) + 1) * r) = k} (fun _ ↦ (1 : ℝ)) p.1) *
+        U (rgrid n k) p.2
+  have hU_ae (n k : ℕ) : AEStronglyMeasurable (U (rgrid n k)) P := by
+    have hr_mem : rgrid n k ∈ Icc 0 T := by
+      refine ⟨le_min hT.le (div_nonneg (Nat.cast_nonneg k) (by positivity)), min_le_left _ _⟩
+    exact (hU_mem (rgrid n k) hr_mem).aestronglyMeasurable
+  have hHn_meas (n : ℕ) : AEStronglyMeasurable (Hn n) (μ.prod P) :=
+    Finset.aestronglyMeasurable_fun_sum _ fun k _ ↦ ((measurable_const.indicator
+      ((Nat.measurable_floor.comp (measurable_const.mul measurable_id))
+        (measurableSet_singleton k))).comp measurable_fst).aestronglyMeasurable.mul
+      (hU_ae n k).comp_snd
+  refine aestronglyMeasurable_of_tendsto_ae atTop hHn_meas ?_
+  filter_upwards [Measure.quasiMeasurePreserving_fst.ae (ae_restrict_mem measurableSet_Ioc)]
+    with ⟨r, ω⟩ hr
+  have hfl_lt (n : ℕ) : Nat.floor (((n : ℝ) + 1) * r) < K * (n + 1) + 1 := by
+    rw [Nat.floor_lt (mul_nonneg (by positivity) hr.1.le)]; push_cast
+    nlinarith [hr.1, hr.2, Nat.le_ceil T]
+  have hEq (n : ℕ) : Hn n (r, ω) = U (rgrid n (Nat.floor (((n : ℝ) + 1) * r))) ω := by
+    dsimp only [Hn]; rw [Finset.sum_eq_single (Nat.floor (((n : ℝ) + 1) * r))]
+    · simp
+    · intro k _ hkne; simp [Set.indicator_of_notMem, hkne.symm]
+    · intro hnot; exact absurd (Finset.mem_range.mpr (hfl_lt n)) hnot
+  have ht_lim : Tendsto (fun n : ℕ ↦ rgrid n (Nat.floor (((n : ℝ) + 1) * r))) atTop (𝓝 r) := by
+    have hdiv_lim : Tendsto (fun n : ℕ ↦ (Nat.floor (((n : ℝ) + 1) * r) : ℝ) / ((n : ℝ) + 1))
+        atTop (𝓝 r) := by
+      have hlo : Tendsto (fun n : ℕ ↦ r - 1 / ((n : ℝ) + 1)) atTop (𝓝 r) := by
+        simpa only [sub_zero, Function.comp_apply, Nat.cast_add, Nat.cast_one] using
+          (tendsto_const_nhds (x := r)).sub ((tendsto_const_nhds (x := (1 : ℝ))).div_atTop
+            (tendsto_natCast_atTop_atTop.comp (tendsto_add_atTop_nat 1)))
+      refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hlo (tendsto_const_nhds (x := r)) ?_ ?_
+      · filter_upwards with n; have hn1 : (0 : ℝ) < (n : ℝ) + 1 := by positivity
+        rw [le_div_iff₀ hn1, sub_mul, div_mul_cancel₀ _ hn1.ne']
+        linarith [Nat.lt_floor_add_one (((n : ℝ) + 1) * r)]
+      · filter_upwards with n; have hn1 : (0 : ℝ) < (n : ℝ) + 1 := by positivity
+        rw [div_le_iff₀ hn1]
+        linarith [Nat.floor_le (mul_nonneg hn1.le hr.1.le)]
+    simpa only [min_eq_right hr.2] using (tendsto_const_nhds (x := T)).min hdiv_lim
+  exact ((hUc ω).tendsto r |>.comp ht_lim).congr (fun n ↦ (hEq n).symm)
+
+/-- Quantitative $O(\tau^3)$ second-moment bound on the higher-order drift remainder
+`shiftedSGDOUDriftRem` for general Ornstein–Uhlenbeck drift $\theta_\ast \in \mathbb{R}$,
+formalizing the $O(\tau^{3/2})$ scaling in Eq. (31) (`draft_v1.tex` lines 264–270) via the
+$O(\sqrt{\tau})$ $L^2$-continuity of velocity increments. -/
+theorem IsLinearOU.integral_sq_shiftedSGDOUDriftRem_cube_le {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ}
+    (hB : IsBrownianReal B P) {θ_star σ τ T M_U : ℝ} (hσ : 0 < σ) (hτ : 0 < τ)
+    {W X U : ℝ → Ω → ℝ} (hW : ∀ r ω, W r ω = B r.toNNReal ω) (hOU : IsLinearOU θ_star σ W X U)
+    (hX_meas : ∀ t : ℝ, 0 ≤ t → AEMeasurable (fun ω ↦ X t ω) P) (hUc : ∀ ω, Continuous (U · ω))
+    (hU_mem : ∀ s ∈ Icc 0 T, MemLp (U s) 2 P)
+    (hU_int : Integrable (fun p : ℝ × Ω ↦ (U p.1 p.2) ^ 2) ((volume.restrict (Ioc 0 T)).prod P))
+    (hU_bound : ∀ u ∈ Ioc (0 : ℝ) T, ∫ ω, (U u ω) ^ 2 ∂P ≤ M_U)
+    {n : ℤ} (hn : 1 ≤ n) (hnT : sampleTime τ (n + 3) ≤ T) :
+    ∫ ω, (shiftedSGDOUDriftRem θ_star (U · ω) τ n) ^ 2 ∂P ≤
+      9 * θ_star ^ 2 * (8 * θ_star ^ 2 * M_U * τ + 4 * σ) * τ ^ 3 := by
+  have := (hB.hasLaw_eval 0).isProbabilityMeasure
+  let a := sampleTime τ (n + 1); let b := sampleTime τ (n + 2); let c := sampleTime τ (n + 3)
+  have ha0 : 0 ≤ a := sampleTime_nonneg hτ.le (by omega)
+  have hba : b - a = τ := by
+    dsimp only [a, b]; rw [show n + 2 = n + 1 + 1 by ring, sampleTime_add_one]; ring
+  have hcb : c - b = τ := by
+    dsimp only [b, c]; rw [show n + 3 = n + 2 + 1 by ring, sampleTime_add_one]; ring
+  have hca : c - a = 2 * τ := by linarith
+  have hac : a ≤ c := by linarith
+  have hT : 0 < T := lt_of_lt_of_le (by linarith : 0 < c) hnT
+  have haT : a ∈ Icc 0 T := ⟨ha0, hac.trans hnT⟩
+  have hsub : Ioc a c ⊆ Ioc 0 T := Ioc_subset_Ioc ha0 hnT
+  have hpt (ω : Ω) : (shiftedSGDOUDriftRem θ_star (U · ω) τ n) ^ 2 ≤
+      (9 / 2 : ℝ) * θ_star ^ 2 * τ * ∫ u in a..c, (U u ω - U a ω) ^ 2 ∂volume := by
+    have hrem_eq : shiftedSGDOUDriftRem θ_star (U · ω) τ n = θ_star *
+        ((-1 / 2 : ℝ) * (∫ u in a..b, U u ω - U a ω) +
+          (1 / 2 : ℝ) * (∫ u in b..c, U u ω - U a ω) +
+          (-1 : ℝ) * ((1 / τ) * (∫ s in b..c, ∫ u in b..s, U u ω - U a ω) -
+            (1 / τ) * (∫ s in a..b, ∫ u in a..s, U u ω - U a ω))) := by
+      rw [← shiftedSGDOUDriftRem_sub_const (hUc ω) θ_star τ n (U a ω), shiftedSGDOUDriftRem_def]
+      dsimp only [a, b, c]; ring
+    have hsq := sq_three_term_integral_le (f := fun x ↦ U x ω - U a ω)
+      ((hUc ω).sub continuous_const) hτ hba hcb (-1 / 2) (1 / 2) (-1)
+    rw [show max (|-1 / 2| + |(-1 : ℝ)|) (|1 / 2| + |(-1 : ℝ)|) = (3 / 2 : ℝ) by norm_num] at hsq
+    rw [hrem_eq, mul_pow]
+    calc θ_star ^ 2 * _ ≤ θ_star ^ 2 * (2 * (3 / 2 : ℝ) ^ 2 * τ *
+          ∫ u in a..c, (U u ω - U a ω) ^ 2) := mul_le_mul_of_nonneg_left hsq (sq_nonneg _)
+      _ = _ := by ring
+  have hae : (fun ω ↦ shiftedSGDOUDriftRem θ_star (U · ω) τ n) =ᵐ[P] fun ω ↦
+      velHalfApprox (X · ω) τ (n + 2) - velHalfApprox (X · ω) τ (n + 1) -
+        Real.sqrt (σ * τ) * xiTildeOfIntegrated B τ (n + 2) ω +
+        θ_star * velCenteredApprox (X · ω) τ (n + 2) * τ := by
+    filter_upwards [hB.cont] with ω hBc
+    exact (velHalfApprox_shifted_diff_eq hOU hW hBc (hUc ω) hσ hτ hn).symm
+  have hvhm (k : ℤ) (hk : 0 ≤ k) : AEMeasurable (fun ω ↦ velHalfApprox (X · ω) τ k) P := by
+    simp_rw [velHalfApprox_def, smul_eq_mul]
+    exact ((hX_meas _ (sampleTime_nonneg hτ.le (by omega))).sub
+      (hX_meas _ (sampleTime_nonneg hτ.le hk))).const_mul _
+  have hvcm : AEMeasurable (fun ω ↦ velCenteredApprox (X · ω) τ (n + 2)) P := by
+    simp_rw [velCenteredApprox_def, smul_eq_mul, show n + 2 - 1 = n + 1 by ring]
+    exact ((hvhm (n + 2) (by omega)).add (hvhm (n + 1) (by omega))).const_mul _
+  have hremm : AEMeasurable (fun ω ↦ shiftedSGDOUDriftRem θ_star (U · ω) τ n) P :=
+    ((((hvhm (n + 2) (by omega)).sub (hvhm (n + 1) (by omega))).sub
+      ((memLp_xiTildeOfIntegrated hB τ (n + 2)).aemeasurable.const_mul _)).add
+      ((hvcm.const_mul _).mul_const _)).congr hae.symm
+  let μ_ac := (volume.restrict (Ioc a c)).prod P
+  have hU_ac2 : Integrable (fun p : ℝ × Ω ↦ (U p.1 p.2) ^ 2) μ_ac :=
+    hU_int.mono_measure (Measure.prod_mono (Measure.restrict_mono hsub le_rfl) le_rfl)
+  have hmeas_ac : AEStronglyMeasurable (Function.uncurry U) μ_ac :=
+    (aestronglyMeasurable_uncurry_Ioc_U hT hUc hU_mem).mono_measure
+      (Measure.prod_mono (Measure.restrict_mono hsub le_rfl) le_rfl)
+  have hMem_U : MemLp (Function.uncurry U) 2 μ_ac :=
+    (memLp_two_iff_integrable_sq hmeas_ac).mpr hU_ac2
+  have hMem_Ua : MemLp (fun p : ℝ × Ω ↦ U a p.2) 2 μ_ac := by
+    have hm : AEStronglyMeasurable (fun p : ℝ × Ω ↦ U a p.2) μ_ac :=
+      (hU_mem a haT).aestronglyMeasurable.comp_quasiMeasurePreserving
+        Measure.quasiMeasurePreserving_snd
+    refine (memLp_two_iff_integrable_sq hm).mpr ?_
+    change Integrable (fun p : ℝ × Ω ↦ (U a p.2) ^ 2) ((volume.restrict (Ioc a c)).prod P)
+    exact (integrableOn_const (C := (1 : ℝ)) (hs := by simp [Real.volume_Ioc])).integrable.mul_prod
+      (hU_mem a haT).integrable_sq |>.congr (ae_of_all _ fun ⟨_, ω⟩ ↦ by simp)
+  have hDiff_sq : Integrable (fun p : ℝ × Ω ↦ (U p.1 p.2 - U a p.2) ^ 2) μ_ac :=
+    (hMem_U.sub hMem_Ua).integrable_sq
+  have hrhs_int : Integrable (fun ω ↦ (9 / 2 : ℝ) * θ_star ^ 2 * τ *
+      ∫ u in a..c, (U u ω - U a ω) ^ 2 ∂volume) P := by
+    simp_rw [intervalIntegral.integral_of_le hac]
+    exact hDiff_sq.integral_prod_right.const_mul _
+  have hlhs_int : Integrable (fun ω ↦ (shiftedSGDOUDriftRem θ_star (U · ω) τ n) ^ 2) P :=
+    hrhs_int.mono' (hremm.pow_const 2).aestronglyMeasurable
+      (Eventually.of_forall fun ω ↦ by rw [Real.norm_of_nonneg (sq_nonneg _)]; exact hpt ω)
+  have hu_bound : ∀ u ∈ Ioc a c,
+      ∫ ω, (U u ω - U a ω) ^ 2 ∂P ≤ 8 * θ_star ^ 2 * M_U * τ ^ 2 + 4 * σ * τ := by
+    intro u hu
+    have huT : u ∈ Icc 0 T := ⟨ha0.trans hu.1.le, hu.2.trans hnT⟩
+    have h1 := integral_sq_vel_sub_le hB hσ.le hT hW hOU hUc hU_int hU_bound ha0 hu.1.le
+      huT.2 (hU_mem a haT) (hU_mem u huT)
+    have hua : u - a ≤ 2 * τ := by linarith [hu.2, hca]
+    have h2 : (u - a) ^ 2 ≤ (2 * τ) ^ 2 := by nlinarith [sub_nonneg.mpr hu.1.le]
+    have hM_nn : 0 ≤ M_U :=
+      le_trans (integral_nonneg fun _ ↦ sq_nonneg _) (hU_bound T ⟨hT, le_rfl⟩)
+    calc ∫ ω, (U u ω - U a ω) ^ 2 ∂P
+        ≤ 2 * θ_star ^ 2 * M_U * (u - a) ^ 2 + 2 * σ * (u - a) := h1
+      _ ≤ 2 * θ_star ^ 2 * M_U * (2 * τ) ^ 2 + 2 * σ * (2 * τ) := by gcongr
+      _ = 8 * θ_star ^ 2 * M_U * τ ^ 2 + 4 * σ * τ := by ring
+  have hbd_ac : ∫ ω, (∫ u in a..c, (U u ω - U a ω) ^ 2 ∂volume) ∂P ≤
+      (8 * θ_star ^ 2 * M_U * τ ^ 2 + 4 * σ * τ) * (2 * τ) := by
+    rw [show (fun ω ↦ ∫ u in a..c, (U u ω - U a ω) ^ 2 ∂volume) =
+          fun ω ↦ ∫ u in Ioc a c, (U u ω - U a ω) ^ 2 ∂volume by
+        ext ω; exact intervalIntegral.integral_of_le hac,
+      ← MeasureTheory.integral_integral_swap (f := fun u ω ↦ (U u ω - U a ω) ^ 2) hDiff_sq]
+    refine (setIntegral_mono_on hDiff_sq.integral_prod_left
+      (integrableOn_const (hs := by simp [Real.volume_Ioc])) measurableSet_Ioc hu_bound).trans_eq ?_
+    rw [setIntegral_const, smul_eq_mul, Measure.real, Real.volume_Ioc,
+      ENNReal.toReal_ofReal (sub_nonneg.mpr hac), hca, mul_comm]
+  calc ∫ ω, (shiftedSGDOUDriftRem θ_star (U · ω) τ n) ^ 2 ∂P
+      ≤ ∫ ω, (9 / 2 : ℝ) * θ_star ^ 2 * τ * ∫ u in a..c, (U u ω - U a ω) ^ 2 ∂volume ∂P :=
+        MeasureTheory.integral_mono hlhs_int hrhs_int hpt
+    _ = (9 / 2 : ℝ) * θ_star ^ 2 * τ * ∫ ω, (∫ u in a..c, (U u ω - U a ω) ^ 2 ∂volume) ∂P :=
+        integral_const_mul _ _
+    _ ≤ (9 / 2 : ℝ) * θ_star ^ 2 * τ * ((8 * θ_star ^ 2 * M_U * τ ^ 2 + 4 * σ * τ) * (2 * τ)) :=
+        mul_le_mul_of_nonneg_left hbd_ac (by positivity)
+    _ = 9 * θ_star ^ 2 * (8 * θ_star ^ 2 * M_U * τ + 4 * σ) * τ ^ 3 := by ring
+
 /-- Quantitative $O(\tau)$ $L^2$-difference bound between the shifted centered velocity
 approximation $\tilde U_{n+2}$ and $\tilde U_n$ justifying the drift replacement in Eq. (31b) for
 general Ornstein–Uhlenbeck drift $\theta_\ast \in \mathbb{R}$:
@@ -809,7 +1305,8 @@ theorem IsLinearOU.integral_sq_velCenteredApprox_shift_sub_le {P : Measure Ω} {
   have hdiff (ω : Ω) : velCenteredApprox (X · ω) τ (n + 2) - velCenteredApprox (X · ω) τ n =
       (Real.sqrt (σ * τ) / 2) * (xiTilde (X · ω) σ τ (n + 2) +
         2 * xiTilde (X · ω) σ τ (n + 1) + xiTilde (X · ω) σ τ n) := by
-    simp only [velCenteredApprox_def, xiTilde_def, smul_eq_mul, show n + 2 - 1 = n + 1 by ring]
+    simp only [velCenteredApprox_def, xiTilde_def, smul_eq_mul,
+      show n + 2 - 1 = n + 1 by ring, show n + 1 - 1 = n by ring]
     field_simp; ring
   have hk_props (k : ℤ) (hk1 : 1 ≤ k) (hkT : sampleTime τ (k + 1) ≤ T) :
       MemLp (fun ω ↦ xiTilde (X · ω) σ τ k) 2 P ∧
@@ -907,7 +1404,7 @@ private lemma integral_sq_ouVel_unit (u : ℝ) :
       rw [ouVel_def, Real.sqrt_one]]
   rw [hv]; simp only [mul_one, one_pow]
 
-private lemma ouVel_unit_prod_props (T : ℝ) :
+private lemma ouVel_unit_prod_props {T : ℝ} (hT : 0 < T) :
     let U := ouVel 1 1 0 gluedWienerProcess
     Integrable (fun p : ℝ × (ℕ → C(unitInterval, ℝ)) ↦ (U p.1 p.2) ^ 2)
       ((volume.restrict (Ioc (0 : ℝ) T)).prod stdWienerInfinitePi) ∧
@@ -919,52 +1416,17 @@ private lemma ouVel_unit_prod_props (T : ℝ) :
   have hU_eq (r : ℝ) (ω : ℕ → C(unitInterval, ℝ)) :
       U r ω = ornsteinUhlenbeckPathwise 1 0 1 0 gluedWienerProcess r.toNNReal ω := by
     dsimp only [U]; rw [ouVel_def, Real.sqrt_one]
-  have hU_ae (r : ℝ) : AEStronglyMeasurable (U r) P := by
+  have hU_mem (r : ℝ) : MemLp (U r) 2 P := by
     simp_rw [funext (hU_eq r)]
-    exact (hB.memLp_ornsteinUhlenbeckPathwise 1 0 1 0 r.toNNReal).aestronglyMeasurable
-  let K : ℕ := Nat.ceil T; let rgrid (n k : ℕ) : ℝ := (k : ℝ) / ((n : ℝ) + 1)
-  let Hn (n : ℕ) (p : ℝ × (ℕ → C(unitInterval, ℝ))) : ℝ :=
-    ∑ k ∈ Finset.range (K * (n + 1) + 1),
-      (Set.indicator {r : ℝ | Nat.floor (((n : ℝ) + 1) * r) = k} (fun _ ↦ (1 : ℝ)) p.1) *
-        U (rgrid n k) p.2
-  have hHn_meas (n : ℕ) : AEStronglyMeasurable (Hn n) (μ.prod P) :=
-    Finset.aestronglyMeasurable_fun_sum _ fun k _ ↦ ((measurable_const.indicator
-      ((Nat.measurable_floor.comp (measurable_const.mul measurable_id))
-        (measurableSet_singleton k))).comp measurable_fst).aestronglyMeasurable.mul
-      (hU_ae (rgrid n k)).comp_snd
-  have hU_meas : AEStronglyMeasurable (Function.uncurry U) (μ.prod P) := by
-    refine aestronglyMeasurable_of_tendsto_ae atTop hHn_meas ?_
-    filter_upwards [Measure.quasiMeasurePreserving_fst.ae (ae_restrict_mem measurableSet_Ioc)]
-      with ⟨r, ω⟩ hr
-    have hfl_lt (n : ℕ) : Nat.floor (((n : ℝ) + 1) * r) < K * (n + 1) + 1 := by
-      rw [Nat.floor_lt (mul_nonneg (by positivity) hr.1.le)]; push_cast
-      nlinarith [hr.1, hr.2, Nat.le_ceil T]
-    have hEq (n : ℕ) : Hn n (r, ω) = U (rgrid n (Nat.floor (((n : ℝ) + 1) * r))) ω := by
-      dsimp only [Hn]; rw [Finset.sum_eq_single (Nat.floor (((n : ℝ) + 1) * r))]
-      · simp
-      · intro k _ hkne; simp [Set.indicator_of_notMem, hkne.symm]
-      · intro hnot; exact absurd (Finset.mem_range.mpr (hfl_lt n)) hnot
-    have ht_lim : Tendsto (fun n : ℕ ↦ rgrid n (Nat.floor (((n : ℝ) + 1) * r))) atTop (𝓝 r) := by
-      have hlo : Tendsto (fun n : ℕ ↦ r - 1 / ((n : ℝ) + 1)) atTop (𝓝 r) := by
-        simpa only [sub_zero, Function.comp_apply, Nat.cast_add, Nat.cast_one] using
-          (tendsto_const_nhds (x := r)).sub ((tendsto_const_nhds (x := (1 : ℝ))).div_atTop
-            (tendsto_natCast_atTop_atTop.comp (tendsto_add_atTop_nat 1)))
-      refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hlo (tendsto_const_nhds (x := r)) ?_ ?_
-      · filter_upwards with n; have hn1 : (0 : ℝ) < (n : ℝ) + 1 := by positivity
-        dsimp only [rgrid]; rw [le_div_iff₀ hn1, sub_mul, div_mul_cancel₀ _ hn1.ne']
-        linarith [Nat.lt_floor_add_one (((n : ℝ) + 1) * r)]
-      · filter_upwards with n; have hn1 : (0 : ℝ) < (n : ℝ) + 1 := by positivity
-        dsimp only [rgrid]; rw [div_le_iff₀ hn1]
-        linarith [Nat.floor_le (mul_nonneg hn1.le hr.1.le)]
-    exact ((continuous_ouVel 1 1 0 (continuous_gluedWienerProcess ω)).tendsto r |>.comp
-      ht_lim).congr (fun n ↦ (hEq n).symm)
+    exact hB.memLp_ornsteinUhlenbeckPathwise 1 0 1 0 r.toNNReal
+  have hU_meas : AEStronglyMeasurable (Function.uncurry U) (μ.prod P) :=
+    aestronglyMeasurable_uncurry_Ioc_U hT
+      (fun ω ↦ continuous_ouVel 1 1 0 (continuous_gluedWienerProcess ω)) fun s _ ↦ hU_mem s
   have hU2_int : Integrable (fun p : ℝ × (ℕ → C(unitInterval, ℝ)) ↦ (U p.1 p.2) ^ 2)
       (μ.prod P) := by
     rw [integrable_prod_iff
       (f := fun p : ℝ × (ℕ → C(unitInterval, ℝ)) ↦ (U p.1 p.2) ^ 2) (hU_meas.pow 2)]
-    refine ⟨Eventually.of_forall fun r ↦ ?_, ?_⟩
-    · simp_rw [funext (hU_eq r)]
-      exact (hB.memLp_ornsteinUhlenbeckPathwise 1 0 1 0 r.toNNReal).integrable_sq
+    refine ⟨Eventually.of_forall fun r ↦ (hU_mem r).integrable_sq, ?_⟩
     dsimp only [U, P]; simp_rw [Real.norm_of_nonneg (sq_nonneg _), integral_sq_ouVel_unit]
     have : Continuous (fun r : ℝ ↦ (r.toNNReal : ℝ)) :=
       NNReal.continuous_coe.comp continuous_real_toNNReal
@@ -1009,10 +1471,10 @@ theorem exists_wiener_ouProcess_general_drift_witness :
       exact aemeasurable_const
     · rw [show (fun ω ↦ X t ω) = fun ω ↦ ∫ r in Ioc (0 : ℝ) t, U r ω ∂volume by
         ext ω; dsimp only [X, U]; simp [ouPos_def, intervalIntegral.integral_of_le htp.le]]
-      exact (ouVel_unit_prod_props t).2.integral_prod_right.aestronglyMeasurable.aemeasurable
+      exact (ouVel_unit_prod_props htp).2.integral_prod_right.aestronglyMeasurable.aemeasurable
   have hU_int : ∀ T : ℝ, 0 < T →
       Integrable (fun p : ℝ × (ℕ → C(unitInterval, ℝ)) ↦ (U p.1 p.2) ^ 2)
-        ((volume.restrict (Ioc (0 : ℝ) T)).prod P) := fun T _ ↦ (ouVel_unit_prod_props T).1
+        ((volume.restrict (Ioc (0 : ℝ) T)).prod P) := fun _ hT ↦ (ouVel_unit_prod_props hT).1
   have hU_bound : ∀ u : ℝ, ∫ ω, (U u ω) ^ 2 ∂P ≤ 1 / 2 := fun u ↦ by
     rw [show U = ouVel 1 1 0 gluedWienerProcess from rfl, integral_sq_ouVel_unit u]
     nlinarith [Real.exp_pos (-2 * (u.toNNReal : ℝ))]

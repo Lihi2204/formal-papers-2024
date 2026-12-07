@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antoine Aspeel, Necmiye Ozay, "A Simulation
-   Preorder for Koopman-like Lifted Control Systems", arXiv:2401.14909 (v1),
+   Preorder for Koopman-like Lifted Control Systems", arXiv:2401.14909 (v2),
    https://arxiv.org/abs/2401.14909. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2401_14909.VertexEnumeration
 Formalizes the mathematical model, lifting maps, assumption verifications, and disturbance
 polyhedron inflation monotonicity results of Section 5 (`Experiments and Discussion`,
 `arxiv_v2.tex:428–432`) of Antoine Aspeel and Necmiye Ozay, *A Simulation Preorder for Koopman-like
-Lifted Control Systems* (`arXiv:2401.14909v1`):
+Lifted Control Systems* (`arXiv:2401.14909v2`):
 
 1. **Discretized Duffing control system**: explicit-Euler discretization with time step `0.1` of
    `\ddot{x} = 2 x - 2 x^3 - 0.5 \dot{x} + u` on the canonical box polytopes
@@ -59,7 +59,7 @@ Lifted Control Systems* (`arXiv:2401.14909v1`):
 
 ## Source correspondence
 
-In `arxiv_v2.tex` (`arXiv:2401.14909v1`):
+In `arxiv_v2.tex` (`arXiv:2401.14909v2`):
 - Section 5, discretized Duffing system, boxes `X, U`, and Assumption 1 verification (lines
   429–430): `duffingStateSet`, `duffingInputSet`, `isPolytope_duffingStateSet`,
   `isFullDimensional_duffingStateSet`, `isPolytope_duffingInputSet`,

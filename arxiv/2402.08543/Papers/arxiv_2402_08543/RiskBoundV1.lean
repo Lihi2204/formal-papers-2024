@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Haolin Zou, Arnab Auddy, Kamiar Rahnama Rad, Arian Maleki, "Theoretical Analysis of Leave-one-out
 Cross Validation for Non-differentiable Penalties under High-dimensional Settings",
-arXiv:2402.08543 (v1), https://arxiv.org/abs/2402.08543. Original paper copyright (c) 2024 the
+arXiv:2402.08543 (v2), https://arxiv.org/abs/2402.08543. Original paper copyright (c) 2024 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Function.L2Space
 # Second-Moment Bound for Leave-One-Out Risk Error Term $V_1$
 
 This module formalizes Lemma `\label{lem:v1}` and its proof in Appendix `\label{sec:pf-lemv1}` of
-Zou, Auddy, Rahnama Rad, and Maleki (`arXiv:2402.08543v1`), bounding the second moment of the
+Zou, Auddy, Rahnama Rad, and Maleki (`arXiv:2402.08543v2`), bounding the second moment of the
 first cross-validation error decomposition term $V_1$ via leave-two-out conditional orthogonality
 and stability:
 
@@ -36,7 +36,7 @@ and stability:
 
 ## Source correspondence
 
-Corresponds to `Consistency_LO.tex` (`arXiv:2402.08543v1`):
+Corresponds to `Consistency_LO.tex` (`arXiv:2402.08543v2`):
 - Section 3.2, `\label{lem:v1}` (lines 815–823) and Appendix `\label{sec:pf-lemv1}`,
   `\label{eq:constant_v2}` (lines 1674–1816): `cv1Const`,
   `memLp_cvTermV1_and_integral_sq_le`.

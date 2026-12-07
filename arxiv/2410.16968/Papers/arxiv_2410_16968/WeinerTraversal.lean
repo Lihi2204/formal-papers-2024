@@ -30,7 +30,7 @@ import Mathlib.Tactic.Ring
 
 Completes the global rational accumulation and functional-correctness proofs for Theorem
 `\label{t:compute_rand}` of Shay Golan and Arseny M. Shur, *Expected Density of Random
-Minimizers* (`arXiv:2410.16968v1`, `CC BY 4.0`), under standard Lean axioms, building on the space
+Minimizers* (`arXiv:2410.16968v2`, `CC BY 4.0`), under standard Lean axioms, building on the space
 and time bounds (`WeinerBounds`) and invariant preservation (`WeinerDescent`).
 
 ## Main declarations
@@ -41,7 +41,7 @@ and time bounds (`WeinerBounds`) and invariant preservation (`WeinerDescent`).
 ## Source correspondence
 
 Corresponds to Theorem `\label{t:compute_rand}` (Section 2, lines 199–235) of
-`arxiv.tex` (`arXiv:2410.16968v1`).
+`arxiv.tex` (`arXiv:2410.16968v2`).
 
 ## Formalization Notes
 

@@ -1,5 +1,7 @@
 # A Generalization of Conjugation of Integer Partitions (`arXiv:2407.16043`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All references below cite compiled lines of `rc.tex` (`arXiv:2407.16043`, DOI `10.37236/13489`). Counterexamples on genuine mathematical carriers (without Lean totalization artifacts) and sharp amended theorems are formally verified in [`Errata.lean`](Papers/arxiv_2407_16043/Errata.lean), [`GeneratingFunctions.lean`](Papers/arxiv_2407_16043/GeneratingFunctions.lean), [`RemainderDiagram.lean`](Papers/arxiv_2407_16043/RemainderDiagram.lean), and [`CoefficientTheorem.lean`](Papers/arxiv_2407_16043/CoefficientTheorem.lean).
@@ -37,7 +39,7 @@ All references below cite compiled lines of `rc.tex` (`arXiv:2407.16043`, DOI `1
 - **Title**: *A Generalization of Conjugation of Integer Partitions*
 - **Author(s)**: Seamus Albion, Theresia Eisenkölbl, Ilse Fischer, Moritz Gangl, Hans Höngesberg, Christian Krattenthaler, Martin Rubey
 - **Copyright**: Copyright © 2025 Seamus Albion, Theresia Eisenkölbl, Ilse Fischer, Moritz Gangl, Hans Höngesberg, Christian Krattenthaler, Martin Rubey (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2407.16043 (`arXiv:2407.16043`); DOI: https://doi.org/10.37236/13489; The Electronic Journal of Combinatorics
+- **Source**: https://arxiv.org/abs/2407.16043 (`arXiv:2407.16043v2`); DOI: https://doi.org/10.37236/13489; The Electronic Journal of Combinatorics
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -31,7 +31,7 @@ This module formalizes the partially observed linear systems / Mori–Zwanzig co
 and the continuous-time linear delay differential generalization (Appendix D) from
 `mainREVISED.tex` (Harish S. Bhat, Hardeep Bassi, Karnamohit Ranka,
 and Christine M. Isborn, *Incorporating Memory into Propagation of 1-Electron Reduced Density
-Matrices*, `arXiv:2403.15596v2`), proved under standard Lean axioms.
+Matrices*, `arXiv:2403.15596v4`), proved under standard Lean axioms.
 
 ## Main declarations
 

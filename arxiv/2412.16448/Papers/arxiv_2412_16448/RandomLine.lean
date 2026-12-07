@@ -20,12 +20,12 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 # Random Line Expectation and Case A Parameter Optimization
 
 Formalization of Section 7 of Cosmas Kravaris, *"Lower bounds for the universal TSP on the
-plane"* (`main.tex`, `arXiv:2412.16448`, lines 482–516):
+plane"* (`main.tex`, `arXiv:2412.16448`, lines 620–656):
 
 1. `exists_good_line`: averaging over the `M` grid angles and offsets in `[-3, 3]` yields a line `L`
    whose bad-square weight satisfies `badSigma L r c choice ≥ r * w / (12 * c * M)`.
 2. `caseA_lower_bound`: optimizing `l = 0.01 M^(-4)`, `w = 1000 √(M log r / r)`, and
-   `c = ⌊log₂(√(r M) / 1440)⌋` yields a subset `S ⊆ [0, 1]^2` of size `2 ≤ |S| ≤ 2^(r + 5)` with
+   `c = ⌊log₂(1000 √(r M))⌋ + 1` yields a subset `S ⊆ [0, 1]^2` of size `2 ≤ |S| ≤ 2^(r + 5)` with
    competitive ratio `orderCost S / tsp S ≥ 10^(-10) √(r / (M^9 log r))`.
 
 ## Main declarations
@@ -35,14 +35,14 @@ plane"* (`main.tex`, `arXiv:2412.16448`, lines 482–516):
 
 ## Source correspondence
 
-- `main.tex`, Section 7 (lines 484–515).
+- `main.tex`, Section 7 (lines 620–656).
 
 ## Formalization Notes
 
 None in this module.
 -/
 
-@[expose] public section
+public section
 namespace Papers.arxiv_2412_16448
 private theorem gridAngle_def (M : ℕ) (k : ZMod M) :
     gridAngle M k = 2 * Real.pi * (k.val : ℝ) / (M : ℝ) := rfl
@@ -139,7 +139,7 @@ private theorem intervalIntegrable_badSigma {M r c : ℕ} {le : LinearOrder Unit
   refine intervalIntegrable_finset_sum _ _ fun t _ ↦ ?_; split_ifs
   exacts [intervalIntegrable_finset_sum _ _ fun Q _ ↦ intervalIntegrable_indicator_Icc _ _ _,
     intervalIntegrable_const]
-/-- **Random line expectation (`main.tex`, lines 484–498)**: averaging over `k : ZMod M` and
+/-- **Random line expectation (`main.tex`, lines 623–637)**: averaging over `k : ZMod M` and
 `b ∈ [-3, 3]` yields `∃ L : OrientedLine M, badSigma L r c choice ≥ r * w / (12 * c * M)`. -/
 theorem exists_good_line {M r c : ℕ} [NeZero M] {le : LinearOrder UnitSquare} {l w : ℝ}
     (hc : 1 ≤ c) (hw₀ : 0 < w) (hw₁ : w ≤ 1) (choice : BacktrackChoice M r le l w) :
@@ -249,6 +249,41 @@ theorem exists_good_line {M r c : ℕ} [NeZero M] {le : LinearOrder UnitSquare} 
   exact ⟨hL₀.trans ((le_ciSup ⟨B_sup, by rintro _ ⟨b, rfl⟩; exact hb_le k₀ b⟩ b₀).trans
     (le_ciSup ⟨B_sup, by rintro _ ⟨k, rfl⟩; exact ciSup_le (hb_le k)⟩ k₀)), ⟨⟨k₀, b₀⟩, hL₀⟩⟩
 /-! ### Section 7: Case A parameter optimization -/
+private theorem sixteen_le_of_M_bound {M r : ℕ} (hM : 180 ^ 2 < M)
+    (hM_bound : (M : ℝ) ≤ (1 / 10 ^ 5 : ℝ) * ((r : ℝ) / Real.log (r : ℝ)) ^ ((1 : ℝ) / 9)) :
+    16 ≤ r := by
+  by_contra hlt
+  have hr15 : r ≤ 15 := by omega
+  have hM_gt : (32400 : ℝ) < (M : ℝ) := by exact_mod_cast hM
+  rcases le_or_gt r 1 with hr1 | hr2
+  · have hlog0 : Real.log (r : ℝ) = 0 := by
+      have : r = 0 ∨ r = 1 := by omega
+      rcases this with rfl | rfl <;> simp
+    have h0 : ((r : ℝ) / Real.log (r : ℝ)) ^ ((1 : ℝ) / 9) = 0 := by
+      rw [hlog0, div_zero, Real.zero_rpow (by norm_num)]
+    linarith
+  · have hexp_half : Real.exp (1 / 2 : ℝ) < 2 := by
+      have hsq : (Real.exp (1 / 2 : ℝ)) ^ 2 < (2 : ℝ) ^ 2 := by
+        rw [← Real.exp_nat_mul]; norm_num
+        exact lt_trans Real.exp_one_lt_d9 (by norm_num)
+      nlinarith [Real.exp_pos (1 / 2 : ℝ)]
+    have hlog2 : (1 / 2 : ℝ) < Real.log 2 := by
+      have h := Real.log_lt_log (Real.exp_pos (1 / 2 : ℝ)) hexp_half
+      rwa [Real.log_exp] at h
+    have hlogr : (1 / 2 : ℝ) < Real.log (r : ℝ) :=
+      hlog2.trans_le (Real.log_le_log (by norm_num) (by exact_mod_cast hr2))
+    have hdiv_le : (r : ℝ) / Real.log (r : ℝ) ≤ 30 := by
+      have hr_real : (r : ℝ) ≤ 15 := by exact_mod_cast hr15
+      rw [div_le_iff₀ (by linarith)]
+      linarith
+    have hrpow_le : ((r : ℝ) / Real.log (r : ℝ)) ^ ((1 : ℝ) / 9) ≤ 30 := by
+      have h1 : ((r : ℝ) / Real.log (r : ℝ)) ^ ((1 : ℝ) / 9) ≤ (30 : ℝ) ^ ((1 : ℝ) / 9) :=
+        Real.rpow_le_rpow (by positivity) hdiv_le (by norm_num)
+      have h2 : (30 : ℝ) ^ ((1 : ℝ) / 9) ≤ (30 : ℝ) ^ (1 : ℝ) :=
+        Real.rpow_le_rpow_of_exponent_le (by norm_num) (by norm_num)
+      rw [Real.rpow_one] at h2
+      exact h1.trans h2
+    linarith
 private theorem log_pos_of_sixteen_le {r : ℕ} (hr : 16 ≤ r) : 2 < Real.log (r : ℝ) := by
   have hexp1 : Real.exp 1 < 3 := lt_trans Real.exp_one_lt_d9 (by norm_num)
   have hexp2 : Real.exp 2 < (r : ℝ) := by
@@ -258,114 +293,115 @@ private theorem log_pos_of_sixteen_le {r : ℕ} (hr : 16 ≤ r) : 2 < Real.log (
       _ < (r : ℝ) := by linarith
   have hlog := Real.log_lt_log (Real.exp_pos 2) hexp2; rwa [Real.log_exp] at hlog
 private theorem caseA_width_lt_length {M r : ℕ} (hM : 180 ^ 2 < M) (hr : 16 ≤ r)
-    (hM_bound : (M : ℝ) ≤ (1 / 10 ^ 12 : ℝ) * ((r : ℝ) / Real.log (r : ℝ)) ^ ((1 : ℝ) / 9)) :
+    (hM_bound : (M : ℝ) ≤ (1 / 10 ^ 5 : ℝ) * ((r : ℝ) / Real.log (r : ℝ)) ^ ((1 : ℝ) / 9)) :
     1000 * Real.sqrt ((M : ℝ) * Real.log (r : ℝ) / (r : ℝ)) < (1 / 100 : ℝ) / (M : ℝ) ^ 4 := by
   have hM_gt : (32400 : ℝ) < (M : ℝ) := by exact_mod_cast hM
   have hlog_gt := log_pos_of_sixteen_le hr; have hM_pos : (0 : ℝ) < (M : ℝ) := by positivity
   have hr_pos : (0 : ℝ) < (r : ℝ) := by positivity
   have hr_div_log_pos : 0 < (r : ℝ) / Real.log (r : ℝ) := by positivity
-  have hM9 : (M : ℝ) ^ 9 ≤ ((1 / 10 ^ 108 : ℝ) * (r : ℝ)) / Real.log (r : ℝ) := by
+  have hM9 : (M : ℝ) ^ 9 ≤ ((1 / 10 ^ 45 : ℝ) * (r : ℝ)) / Real.log (r : ℝ) := by
     have hpow := pow_le_pow_left₀ hM_pos.le hM_bound 9
     rw [mul_pow, ← Real.rpow_natCast (((r : ℝ) / Real.log (r : ℝ)) ^ ((1 : ℝ) / 9)) 9,
       ← Real.rpow_mul hr_div_log_pos.le,
-      show (1 / 10 ^ 12 : ℝ) ^ 9 = 1 / 10 ^ 108 by norm_num] at hpow
+      show (1 / 10 ^ 5 : ℝ) ^ 9 = 1 / 10 ^ 45 by norm_num] at hpow
     norm_num at hpow; rw [← mul_div_assoc] at hpow; norm_num at hpow ⊢; exact hpow
-  have hprod : (M : ℝ) * Real.log (r : ℝ) / (r : ℝ) ≤ ((1 / 10 ^ 54 : ℝ) / (M : ℝ) ^ 4) ^ 2 := by
-    rw [div_le_iff₀ hr_pos, show ((1 / 10 ^ 54 : ℝ) / (M : ℝ) ^ 4) ^ 2 * (r : ℝ) =
-      ((1 / 10 ^ 108 : ℝ) * (r : ℝ)) / (M : ℝ) ^ 8 by ring, le_div_iff₀ (by positivity)]
+  have hprod : (M : ℝ) * Real.log (r : ℝ) / (r : ℝ) ≤ ((1 / 10 ^ 22 : ℝ) / (M : ℝ) ^ 4) ^ 2 := by
+    rw [div_le_iff₀ hr_pos, show ((1 / 10 ^ 22 : ℝ) / (M : ℝ) ^ 4) ^ 2 * (r : ℝ) =
+      ((1 / 10 ^ 44 : ℝ) * (r : ℝ)) / (M : ℝ) ^ 8 by ring, le_div_iff₀ (by positivity)]
     have h1 := (le_div_iff₀ (by positivity : (0 : ℝ) < Real.log (r : ℝ))).mp hM9
     nlinarith [show (M : ℝ) * Real.log (r : ℝ) * (M : ℝ) ^ 8 = (M : ℝ) ^ 9 * Real.log (r : ℝ) by
       ring]
-  have hsqrt : Real.sqrt ((M : ℝ) * Real.log (r : ℝ) / (r : ℝ)) ≤ (1 / 10 ^ 54 : ℝ) / (M : ℝ) ^ 4 :=
+  have hsqrt : Real.sqrt ((M : ℝ) * Real.log (r : ℝ) / (r : ℝ)) ≤ (1 / 10 ^ 22 : ℝ) / (M : ℝ) ^ 4 :=
     (Real.sqrt_le_sqrt hprod).trans (Real.sqrt_sq (by positivity)).le
   exact (mul_le_mul_of_nonneg_left hsqrt (by norm_num)).trans_lt
-    ((div_lt_div_of_pos_right (by norm_num : 1000 * (1 / 10 ^ 54 : ℝ) < 1 / 100)
+    ((div_lt_div_of_pos_right (by norm_num : 1000 * (1 / 10 ^ 22 : ℝ) < 1 / 100)
       (by positivity : (0 : ℝ) < (M : ℝ) ^ 4)).trans_eq' (by ring))
 private theorem caseA_scale_params {M r : ℕ} (hM : 180 ^ 2 < M) (hr : 16 ≤ r)
-    (hM_bound : (M : ℝ) ≤ (1 / 10 ^ 12 : ℝ) * ((r : ℝ) / Real.log (r : ℝ)) ^ ((1 : ℝ) / 9)) :
-    let c := Nat.log 2 (Nat.floor (Real.sqrt ((r : ℝ) * (M : ℝ)) / 1440))
-    1 ≤ c ∧ (2 : ℝ) ^ c ≤ Real.sqrt ((r : ℝ) * (M : ℝ)) / 1440 ∧
-    Real.sqrt ((r : ℝ) * (M : ℝ)) / 1440 < (2 : ℝ) ^ (c + 1) ∧ (c : ℝ) < Real.log (r : ℝ) := by
+    (hM_bound : (M : ℝ) ≤ (1 / 10 ^ 5 : ℝ) * ((r : ℝ) / Real.log (r : ℝ)) ^ ((1 : ℝ) / 9)) :
+    let c := Nat.log 2 (Nat.floor (1000 * Real.sqrt ((r : ℝ) * (M : ℝ)))) + 1
+    1 ≤ c ∧ 1000 * Real.sqrt ((r : ℝ) * (M : ℝ)) < (2 : ℝ) ^ c ∧ (c : ℝ) < Real.log (r : ℝ) := by
   have hM_gt : (32400 : ℝ) < (M : ℝ) := by exact_mod_cast hM
   have hlog_gt := log_pos_of_sixteen_le hr
+  have hr_pos : (0 : ℝ) < (r : ℝ) := by positivity
+  have hM_pos : (0 : ℝ) < (M : ℝ) := by positivity
   have hr_div_log_pos : 0 < (r : ℝ) / Real.log (r : ℝ) := by positivity
-  have hrpow_ge : (32400 * 10 ^ 12 : ℝ) ≤ ((r : ℝ) / Real.log (r : ℝ)) ^ ((1 : ℝ) / 9) := by
-    linarith
-  have hr_div_ge : (32400 * 10 ^ 12 : ℝ) ^ 9 ≤ (r : ℝ) / Real.log (r : ℝ) := by
-    have hpow := pow_le_pow_left₀ (by positivity) hrpow_ge 9
-    rw [← Real.rpow_natCast (((r : ℝ) / Real.log (r : ℝ)) ^ ((1 : ℝ) / 9)) 9,
-      ← Real.rpow_mul hr_div_log_pos.le] at hpow
-    norm_num at hpow ⊢; exact hpow
-  have hr_ge_big : (1440 * 4 : ℝ) ^ 2 ≤ (r : ℝ) := by
-    have hmul := (le_div_iff₀ (by positivity : (0 : ℝ) < Real.log (r : ℝ))).mp hr_div_ge
-    nlinarith [show (1440 * 4 : ℝ) ^ 2 ≤ (32400 * 10 ^ 12 : ℝ) ^ 9 * 2 by norm_num]
-  let X : ℝ := Real.sqrt ((r : ℝ) * (M : ℝ)) / 1440
+  let X : ℝ := 1000 * Real.sqrt ((r : ℝ) * (M : ℝ))
   have hX_nonneg : 0 ≤ X := by dsimp [X]; positivity
-  have hX_ge : 4 ≤ X := by
-    rw [le_div_iff₀ (by norm_num), show (4 : ℝ) * 1440 = 1440 * 4 by ring,
-      ← Real.sqrt_sq (show (0 : ℝ) ≤ 1440 * 4 by norm_num)]
-    exact Real.sqrt_le_sqrt (by nlinarith)
-  let N : ℕ := Nat.floor X; have hN_ge : 4 ≤ N := Nat.le_floor hX_ge; let c : ℕ := Nat.log 2 N
-  have hc_ge : 1 ≤ c := (le_refl 1).trans ((by norm_num : 1 ≤ 2).trans
-    ((Nat.log_pow (by norm_num) 2).symm.trans_le (Nat.log_mono_right (by omega))))
-  have hc_lo : (2 : ℝ) ^ c ≤ X := by
-    have h2 : ((2 ^ c : ℕ) : ℝ) ≤ (N : ℝ) := by exact_mod_cast Nat.pow_log_le_self 2 (by omega)
-    push_cast at h2; exact h2.trans (Nat.floor_le hX_nonneg)
-  have hc_hi : X < (2 : ℝ) ^ (c + 1) := by
-    have h2 : ((N + 1 : ℕ) : ℝ) ≤ ((2 ^ (c + 1) : ℕ) : ℝ) := by
+  have hX_ge : 1000 ≤ X := by
+    have hrm : (1 : ℝ) ≤ (r : ℝ) * (M : ℝ) := by
+      nlinarith [show (16 : ℝ) ≤ (r : ℝ) by exact_mod_cast hr]
+    have hsqrt1 : 1 ≤ Real.sqrt ((r : ℝ) * (M : ℝ)) := by
+      rw [← Real.sqrt_one]; exact Real.sqrt_le_sqrt hrm
+    dsimp [X]; linarith
+  let N : ℕ := Nat.floor X
+  have hN_ge : 1000 ≤ N := Nat.le_floor hX_ge
+  let c : ℕ := Nat.log 2 N + 1
+  have hc_ge : 1 ≤ c := by omega
+  have hc_gt_X : X < (2 : ℝ) ^ c := by
+    have h2 : ((N + 1 : ℕ) : ℝ) ≤ ((2 ^ c : ℕ) : ℝ) := by
       exact_mod_cast Nat.lt_pow_succ_log_self (by norm_num) N
     push_cast at h2; exact (Nat.lt_floor_add_one X).trans_le h2
+  have hc_le_2X : (2 : ℝ) ^ c ≤ 2 * X := by
+    have h2 : ((2 ^ Nat.log 2 N : ℕ) : ℝ) ≤ (N : ℝ) := by
+      exact_mod_cast Nat.pow_log_le_self 2 (by omega)
+    push_cast at h2
+    have hpow : (2 : ℝ) ^ c = 2 * (2 : ℝ) ^ Nat.log 2 N := by
+      dsimp [c]; rw [pow_succ']
+    linarith [Nat.floor_le hX_nonneg]
   have hc_lt_log : (c : ℝ) < Real.log (r : ℝ) := by
     have hexp1 : Real.exp 1 < 2.7182818286 := Real.exp_one_lt_d9
     have hexp2 : Real.exp 2 < 8 := by
       calc Real.exp 2 = (Real.exp 1) ^ 2 := by rw [← Real.exp_nat_mul]; norm_num
         _ < 2.7182818286 ^ 2 := by gcongr
         _ < 8 := by norm_num
+    have hM9 : (M : ℝ) ^ 9 ≤ ((1 / 10 ^ 45 : ℝ) * (r : ℝ)) / Real.log (r : ℝ) := by
+      have hpow := pow_le_pow_left₀ hM_pos.le hM_bound 9
+      rw [mul_pow, ← Real.rpow_natCast (((r : ℝ) / Real.log (r : ℝ)) ^ ((1 : ℝ) / 9)) 9,
+        ← Real.rpow_mul hr_div_log_pos.le,
+        show (1 / 10 ^ 5 : ℝ) ^ 9 = 1 / 10 ^ 45 by norm_num] at hpow
+      norm_num at hpow; rw [← mul_div_assoc] at hpow; norm_num at hpow ⊢; exact hpow
+    have h1045 : 10 ^ 45 * (M : ℝ) ^ 9 ≤ (r : ℝ) := by
+      have hdiv : ((1 / 10 ^ 45 : ℝ) * (r : ℝ)) / Real.log (r : ℝ) ≤ (1 / 10 ^ 45 : ℝ) * (r : ℝ) :=
+        div_le_self (by positivity) (by linarith)
+      linarith
+    have h2X_cub : (2 * X) ^ 3 ≤ (r : ℝ) ^ 2 := by
+      refine le_of_pow_le_pow_left₀ (n := 2) (by norm_num) (by positivity) ?_
+      have hlhs : ((2 * X) ^ 3) ^ 2 = 2000 ^ 6 * ((r : ℝ) * (M : ℝ)) ^ 3 := by
+        dsimp [X]
+        rw [show ((2 * (1000 * Real.sqrt ((r : ℝ) * (M : ℝ)))) ^ 3) ^ 2 =
+          2000 ^ 6 * (Real.sqrt ((r : ℝ) * (M : ℝ)) ^ 2) ^ 3 by ring,
+          Real.sq_sqrt (by positivity)]
+      have hM_ge1 : (1 : ℝ) ≤ (M : ℝ) := by linarith
+      have hM3_le : 2000 ^ 6 * (M : ℝ) ^ 3 ≤ (r : ℝ) := by
+        have hpow3 : (M : ℝ) ^ 3 ≤ (M : ℝ) ^ 9 := pow_le_pow_right₀ hM_ge1 (by norm_num)
+        nlinarith [show (2000 : ℝ) ^ 6 ≤ 10 ^ 45 by norm_num]
+      calc ((2 * X) ^ 3) ^ 2 = 2000 ^ 6 * (M : ℝ) ^ 3 * (r : ℝ) ^ 3 := by rw [hlhs]; ring
+        _ ≤ (r : ℝ) * (r : ℝ) ^ 3 := mul_le_mul_of_nonneg_right hM3_le (by positivity)
+        _ = ((r : ℝ) ^ 2) ^ 2 := by ring
     have hexp_2c : Real.exp (2 * (c : ℝ)) < (r : ℝ) ^ 2 := by
       have hpow_lt := pow_lt_pow_left₀ hexp2 (Real.exp_pos 2).le (show c ≠ 0 by omega)
       have h8_eq : (8 : ℝ) ^ c = ((2 : ℝ) ^ c) ^ 3 := by
         rw [show (8 : ℝ) = (2 : ℝ) ^ 3 by norm_num, ← pow_mul, mul_comm 3 c, pow_mul]
-      have h2c_le : (2 : ℝ) ^ c ≤ Real.sqrt ((r : ℝ) * (M : ℝ)) := by
-        dsimp only [X] at hc_lo; have hsqrt_nn := Real.sqrt_nonneg ((r : ℝ) * (M : ℝ)); linarith
-      have hM_cbrt : (M : ℝ) ≤ (r : ℝ) ^ ((1 : ℝ) / 3) := by
-        have h1 := Real.rpow_le_rpow hr_div_log_pos.le
-          (div_le_self (by positivity) (show (1 : ℝ) ≤ Real.log (r : ℝ) by linarith))
-          (by norm_num : (0 : ℝ) ≤ 1 / 9)
-        have h2 := Real.rpow_le_rpow_of_exponent_le
-          (show (1 : ℝ) ≤ (r : ℝ) by linarith) (show (1 : ℝ) / 9 ≤ 1 / 3 by norm_num)
-        have h3 := hM_bound.trans (mul_le_mul_of_nonneg_left (h1.trans h2) (by norm_num))
-        nlinarith [show (0 : ℝ) ≤ (r : ℝ) ^ ((1 : ℝ) / 3) by positivity]
-      have h2c_cub : ((2 : ℝ) ^ c) ^ 3 ≤ (r : ℝ) ^ 2 := by
-        have hrm : (r : ℝ) * (M : ℝ) ≤ (r : ℝ) ^ ((4 : ℝ) / 3) := by
-          have h1 : (r : ℝ) * (r : ℝ) ^ ((1 : ℝ) / 3) = (r : ℝ) ^ ((4 : ℝ) / 3) := by
-            calc (r : ℝ) * (r : ℝ) ^ ((1 : ℝ) / 3)
-                = (r : ℝ) ^ (1 : ℝ) * (r : ℝ) ^ ((1 : ℝ) / 3) := by rw [Real.rpow_one]
-              _ = (r : ℝ) ^ ((4 : ℝ) / 3) := by rw [← Real.rpow_add (by positivity)]; norm_num
-          nlinarith [show (0 : ℝ) < (r : ℝ) by positivity]
-        have hsq_le : Real.sqrt ((r : ℝ) * (M : ℝ)) ≤ (r : ℝ) ^ ((2 : ℝ) / 3) := by
-          rw [Real.sqrt_eq_rpow]; exact (Real.rpow_le_rpow (by positivity) hrm (by norm_num)).trans
-            (by rw [← Real.rpow_mul (by positivity)]; norm_num)
-        have h3 : (((r : ℝ) ^ ((2 : ℝ) / 3)) ^ 3) = (r : ℝ) ^ 2 := by
-          rw [← Real.rpow_natCast, ← Real.rpow_mul (by positivity)]; norm_num
-        exact (pow_le_pow_left₀ (by positivity) (h2c_le.trans hsq_le) 3).trans_eq h3
+      have h2c_cub : ((2 : ℝ) ^ c) ^ 3 ≤ (r : ℝ) ^ 2 :=
+        (pow_le_pow_left₀ (by positivity) hc_le_2X 3).trans h2X_cub
       have hexp_eq : Real.exp (2 * (c : ℝ)) = (Real.exp 2) ^ c := by
         rw [← Real.exp_nat_mul]; congr 1; ring
       linarith
     have hlog := Real.log_lt_log (Real.exp_pos (2 * (c : ℝ))) hexp_2c
     rw [Real.log_exp, Real.log_pow] at hlog; push_cast at hlog; linarith
-  exact ⟨hc_ge, hc_lo, hc_hi, hc_lt_log⟩
-/-- **Case A lower bound (`main.tex`, lines 147 & 501–515)**: given `BacktrackChoice M r le l w`
-with `l = 0.01 M^(-4)` and `w = 1000 √(M log r / r)`, yields `2 ≤ |S| ≤ 2^(r + 5)` with
-`orderCost S / tsp S ≥ 10^(-10) √(r / (M^9 log r))`. -/
-theorem caseA_lower_bound {M r : ℕ} (hM : 180 ^ 2 < M) (hr : 16 ≤ r)
-    (hr_log : (10 ^ 13 : ℝ) ≤ Real.log (r : ℝ))
-    (hM_bound : (M : ℝ) ≤ (1 / 10 ^ 12 : ℝ) * ((r : ℝ) / Real.log (r : ℝ)) ^ ((1 : ℝ) / 9))
+  exact ⟨hc_ge, hc_gt_X, hc_lt_log⟩
+/-- **Case A lower bound (`main.tex`, Proposition 2.1, lines 220–223 & Section 7, lines 638–655)**:
+given `BacktrackChoice M r le l w` with `l = 0.01 M^(-4)` and `w = 1000 √(M log r / r)`, yields
+`2 ≤ |S| ≤ 2^(r + 5)` with `orderCost S / tsp S ≥ 10^(-10) √(r / (M^9 log r))`. -/
+theorem caseA_lower_bound {M r : ℕ} (hM : 180 ^ 2 < M)
+    (hM_bound : (M : ℝ) ≤ (1 / 10 ^ 5 : ℝ) * ((r : ℝ) / Real.log (r : ℝ)) ^ ((1 : ℝ) / 9))
     {le : LinearOrder UnitSquare} {l w : ℝ} (hl : l = (1 / 100 : ℝ) / (M : ℝ) ^ 4)
     (hw : w = 1000 * Real.sqrt ((M : ℝ) * Real.log (r : ℝ) / (r : ℝ)))
     (hchoice : Nonempty (BacktrackChoice M r le l w)) :
     ∃ S : Finset UnitSquare, 2 ≤ S.card ∧ S.card ≤ 2 ^ (r + 5) ∧
       (1 / 10 ^ 10 : ℝ) * Real.sqrt ((r : ℝ) / ((M : ℝ) ^ 9 * Real.log (r : ℝ))) ≤
         @orderCost UnitSquare _ le S / tsp S := by
+  have hr : 16 ≤ r := sixteen_le_of_M_bound hM hM_bound
   have : NeZero M := ⟨by omega⟩; have hM_gt : (32400 : ℝ) < (M : ℝ) := by exact_mod_cast hM
   have hlog_gt := log_pos_of_sixteen_le hr; have hM_pos : (0 : ℝ) < (M : ℝ) := by positivity
   have hr_pos : (0 : ℝ) < (r : ℝ) := (by positivity); have hl_pos : 0 < l := by rw [hl]; positivity
@@ -375,8 +411,8 @@ theorem caseA_lower_bound {M r : ℕ} (hM : 180 ^ 2 < M) (hr : 16 ≤ r)
   have hw_pos : 0 < w := by rw [hw]; positivity
   have hw_lt_l : w < l := by rw [hw, hl]; exact caseA_width_lt_length hM hr hM_bound
   have hw_le1 : w ≤ 1 := hw_lt_l.le.trans hl_le1; let choice := Classical.choice hchoice
-  let c := Nat.log 2 (Nat.floor (Real.sqrt ((r : ℝ) * (M : ℝ)) / 1440))
-  obtain ⟨hc_ge, hc_lo, hc_hi, hc_lt_log⟩ := caseA_scale_params hM hr hM_bound
+  let c := Nat.log 2 (Nat.floor (1000 * Real.sqrt ((r : ℝ) * (M : ℝ)))) + 1
+  obtain ⟨hc_ge, hc_gt, hc_lt_log⟩ := caseA_scale_params hM hr hM_bound
   have hc_pos : (0 : ℝ) < (c : ℝ) := Nat.cast_pos.mpr (by omega)
   obtain ⟨_, L, hL_sigma⟩ := exists_good_line hc_ge hw_pos hw_le1 choice
   have hw_sq : w ^ 2 = 1000000 * ((M : ℝ) * Real.log (r : ℝ) / (r : ℝ)) := by
@@ -388,22 +424,19 @@ theorem caseA_lower_bound {M r : ℕ} (hM : 180 ^ 2 < M) (hr : 16 ≤ r)
     nlinarith [show (r : ℝ) * w * w = (r : ℝ) * w ^ 2 by ring]
   have hc2 :
       34560 * (r : ℝ) / ((c : ℝ) * (2 : ℝ) ^ c) < (r : ℝ) * w / (24 * (c : ℝ) * (M : ℝ)) := by
-    have h2c_gt : Real.sqrt ((r : ℝ) * (M : ℝ)) / 2880 < (2 : ℝ) ^ c := by
-      have hpow : (2 : ℝ) ^ (c + 1) = 2 * (2 : ℝ) ^ c := by ring
-      linarith
     have hsqrt_prod : Real.sqrt ((M : ℝ) * Real.log (r : ℝ) / (r : ℝ)) *
         Real.sqrt ((r : ℝ) * (M : ℝ)) = (M : ℝ) * Real.sqrt (Real.log (r : ℝ)) := by
       have heq : ((M : ℝ) * Real.log (r : ℝ) / (r : ℝ)) * ((r : ℝ) * (M : ℝ)) =
           ((M : ℝ) * Real.sqrt (Real.log (r : ℝ))) ^ 2 := by
         rw [mul_pow, Real.sq_sqrt (by positivity)]; field_simp [hr_pos.ne']
       rw [← Real.sqrt_mul (by positivity), heq, Real.sqrt_sq (by positivity)]
-    have hsqrt_log : (3000000 : ℝ) ≤ Real.sqrt (Real.log (r : ℝ)) :=
-      (Real.sqrt_sq (by norm_num)).symm.trans_le (Real.sqrt_le_sqrt (by linarith))
+    have hsqrt_log : (1 : ℝ) ≤ Real.sqrt (Real.log (r : ℝ)) := by
+      rw [← Real.sqrt_one]; exact Real.sqrt_le_sqrt (by linarith)
     have hw2c : 829440 * (M : ℝ) < w * (2 : ℝ) ^ c := by
-      have hmul := mul_lt_mul_of_pos_left h2c_gt hw_pos
-      have hlhs : w * (Real.sqrt ((r : ℝ) * (M : ℝ)) / 2880) =
-          (1000 / 2880 : ℝ) * (M : ℝ) * Real.sqrt (Real.log (r : ℝ)) := by
-        rw [hw]; linear_combination (1000 / 2880 : ℝ) * hsqrt_prod
+      have hmul := mul_lt_mul_of_pos_left hc_gt hw_pos
+      have hlhs : w * (1000 * Real.sqrt ((r : ℝ) * (M : ℝ))) =
+          1000000 * (M : ℝ) * Real.sqrt (Real.log (r : ℝ)) := by
+        rw [hw]; linear_combination 1000000 * hsqrt_prod
       nlinarith
     rw [div_lt_div_iff₀ (by positivity) (by positivity)]
     have h1 : (r : ℝ) * (c : ℝ) * (829440 * (M : ℝ)) < (r : ℝ) * (c : ℝ) * (w * (2 : ℝ) ^ c) := by

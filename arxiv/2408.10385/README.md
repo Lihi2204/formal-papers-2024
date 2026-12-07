@@ -1,4 +1,6 @@
-# Forbidden Conductors and Sequences of $\pm 1$s (`arXiv:2408.10385v1`)
+# Forbidden Conductors and Sequences of $\pm 1$s (`arXiv:2408.10385v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Complete, unconditional Lean 4 (`v4.36.0`, `module` system) formalization in Lean with standard
 axioms of Maciej Radziejewski's paper establishing the density of forbidden conductors in $(0, 4)$
@@ -8,7 +10,7 @@ and positive accumulation points of rational forbidden conductors at $\frac{3 \p
 
 - **Title**: *Forbidden conductors and sequences of $\pm 1$s*
 - **Author**: Maciej Radziejewski
-- **Source**: https://arxiv.org/abs/2408.10385v1 (`arXiv:2408.10385v1`); published in *Functiones et
+- **Source**: https://arxiv.org/abs/2408.10385v2 (`arXiv:2408.10385v2`); published in *Functiones et
   Approximatio Commentarii Mathematici* **71**(1): 127–136 (September 2024),
   DOI: https://doi.org/10.7169/facm/2121
 - **Copyright**: Copyright © 2024 Maciej Radziejewski, retained under the Creative Commons
@@ -25,7 +27,7 @@ and positive accumulation points of rational forbidden conductors at $\frac{3 \p
 ## Scope
 
 All definitions, equations, facts, lemmas, propositions, main theorems, and concluding length-$5$
-algebraic remarks of `arXiv:2408.10385v1` (Introduction and Sections 1–4) are formalized completely
+algebraic remarks of `arXiv:2408.10385v2` (Introduction and Sections 1–4) are formalized completely
 in Lean 4 under standard Lean axioms.
 
 ## Module Architecture
@@ -62,7 +64,7 @@ in Lean 4 under standard Lean axioms.
 
 ## Formalization Notes
 
-All 9 numbered statements and concluding remarks of `arXiv:2408.10385v1` hold as stated. During formalization, the following minor proof-presentation details in the source paper were handled directly:
+All 9 numbered statements and concluding remarks of `arXiv:2408.10385v2` hold as stated. During formalization, the following minor proof-presentation details in the source paper were handled directly:
 
 1. **Lemma 5 (proof)**: In the displayed intermediate step in the proof of Lemma 5, the inner denominator ratio is written as $f_n / f_{n-1}$ where the recurrence shift requires $f_n / (\lambda f_{n-1})$. The statement of Lemma 5 is unaffected; the formalization proves it directly via `path_sq_bundle`, and `aeval_contPoly_div_mul_eq_inv` records the exact ratio identity.
 2. **Proposition 6 (proof)**: The proof partitions $(1 / q, +\infty]$ using $1 \le j \le h$ without explicitly defining $h = C(q) + 1$. At $j = C(q) + 1$, the bound $|1 / (q c(q, \mathbf{m}_i))| < 1$ follows directly from $|c(q, \mathbf{m}_i)| > 1 / q$, and the subsequent inductive arguments invoke the threshold intervals only for $1 \le j \le C(q)$ where $1 / (q x_j) \le 1$ holds.

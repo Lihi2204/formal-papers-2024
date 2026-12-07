@@ -46,19 +46,19 @@ connect parallel grid initial conditions in dimension `2` with smoothness `β = 
 
 ## Source correspondence
 
-* Section E.1 (`\label{eq:2dlipschtiz}`, `sec_app_run.tex`) — `zLeft`, `zRight`, `rotate90`,
+* Appendix E.1 (`sec_app_run.tex`, lines 60–89) — `zLeft`, `zRight`, `rotate90`,
   `speedOne`, `hBottom`, `singleTrajField`.
-* Lemma E.2 (`\label{lemE2}`, `sec_app_run.tex`) — `lipschitzWith_singleTrajField`,
+* Lemma E.2 (`sec_app_run.tex`) — `lipschitzWith_singleTrajField`,
   `iSup_norm_singleTrajField`, `singleTrajField_mem_odeSmoothClass`,
   `singleTrajField_apply_of_mem_unitCube`.
-* Lemma E.3 (`\label{lemE3}`, `sec_app_run.tex`) — `roundTime`, `roundTime_self_add_one`,
+* Lemma E.3 (`sec_app_run.tex`) — `roundTime`, `roundTime_self_add_one`,
   `singleTraj_at_roundTime`, `ode_solution_at_roundTime`.
-* Lemma E.1 (`\label{lmm:singleTraj}`, `sec_app_run.tex`) — `exists_single_trajectory_grid`,
+* Lemma E.1 (`sec_app_run.tex`) — `exists_single_trajectory_grid`,
   `exists_single_trajectory_grid_fin`, `not_exists_fin_K_range_eq_grid_succ`.
 
 ## Formalization Notes
 
-In `arXiv:2407.14993v1`, Lemma E.1(iii) (`\label{lmm:singleTraj}`, `sec_app_run.tex`, lines 16–20)
+In `arXiv:2407.14993v1`, Lemma E.1(iii) (`sec_app_run.tex`, lines 16–20)
 writes `{u(s_j) : j ∈ {1, …, K}} = {(0, k / K)^⊤ : k ∈ {0, …, J}}` with an unintroduced upper index
 `J` on the right-hand side. Lemma E.3 constructs `K + 1` grid times
 `s_0, …, s_K ∈ [0, T]` hitting `{(0, k / K)^⊤ : k ∈ {0, …, K}}` (`exists_single_trajectory_grid`),

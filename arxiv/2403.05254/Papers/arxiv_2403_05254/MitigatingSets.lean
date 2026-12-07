@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Saieed Akbari, Reza Hosseini Dolatabadi,
    Mohsen Jamaali, Sandi Klavžar, Nazanin Movarraei, "On the Δ-edge stability number of
-   graphs", arXiv:2403.05254 (v1), https://arxiv.org/abs/2403.05254, DOI:
+   graphs", arXiv:2403.05254 (v2), https://arxiv.org/abs/2403.05254, DOI:
    https://doi.org/10.1016/j.ejc.2025.104167. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ import Mathlib.Tactic.FinCases
 # Path-Component Mitigating Subgraphs and Independence Bound
 
 This module formalizes the first part of Section 2 (`\label{thm:components}`) of Akbari,
-Hosseini Dolatabadi, Jamaali, Klavžar, and Movarraei (`arXiv:2403.05254v1`) on canonical
+Hosseini Dolatabadi, Jamaali, Klavžar, and Movarraei (`arXiv:2403.05254v2`) on canonical
 `Mathlib` and `PaperLib` `SimpleGraph` carriers under standard Lean axioms:
 
 - **Path-component mitigating subgraphs (`\label{thm:components}` (i))**:

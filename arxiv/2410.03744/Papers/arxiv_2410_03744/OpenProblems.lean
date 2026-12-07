@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Petr Blaschke, "Coval description of the
-   boundary of a numerical range and the secondary values of a matrix", arXiv:2410.03744 (v1),
+   boundary of a numerical range and the secondary values of a matrix", arXiv:2410.03744 (v3),
    https://arxiv.org/abs/2410.03744. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import TauCeti.LinearAlgebra.Matrix.Triangular
 # Open Problems: Higher-Rank Numerical Ranges, 2-Normal Matrices, and Conjecture Disproof
 
 Formalization of Section 5 ("Open problems") of Petr Blaschke's *Coval description of the boundary
-of a numerical range and the secondary values of a matrix* (`arXiv:2410.03744v1`).
+of a numerical range and the secondary values of a matrix* (`arXiv:2410.03744v3`).
 
 ## Main declarations
 
@@ -57,7 +57,7 @@ of a numerical range and the secondary values of a matrix* (`arXiv:2410.03744v1`
 
 ## Source correspondence
 
-- `covalnumrange3rev.tex` §5 (`arXiv:2410.03744v1`):
+- `covalnumrange3rev.tex` §5 (`arXiv:2410.03744v3`):
   Higher-rank numerical ranges $\Lambda_k(A)$ (L2098–2111), Definition `\label{2normaldef}` and
   2-normal / binormal matrices (L2112–2140), referee example $A(b)$ (L2141–2162), and the false
   conjecture `\label{falsecon}` with $7 \times 7$ counterexample (L2163–2228).
@@ -1058,7 +1058,7 @@ private lemma det_pedalMatrix_neg_pi_div_two_eq {m : Type*} [Fintype m] [Decidab
   rw [hcp, ofReal_eval_polynomial]
 
 /-- The explicit $7 \times 7$ upper-triangular rational counterexample matrix from Section 5 of
-Blaschke (`arXiv:2410.03744v1`). -/
+Blaschke (`arXiv:2410.03744v3`). -/
 def falseConjecture7Matrix : Matrix (Fin 7) (Fin 7) ℂ :=
   !![ -27/10 + 46/15 * I, 14/15 + 89/30 * I, -67/30 + 27/10 * I, 23/30 + 17/30 * I,
       13/5 + 5/6 * I, -5/6 + 19/30 * I, -17/30 - 17/6 * I;

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhongze Cai, Hansheng Jiang, Xiaocheng Li,
-   "Out-of-distribution Robust Optimization", arXiv:2410.14899v1,
+   "Out-of-distribution Robust Optimization", arXiv:2410.14899v3,
    https://arxiv.org/abs/2410.14899. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -59,7 +59,7 @@ expressions, sharp repaired formulas, strict dominance, and opposite `s → +∞
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2410.14899v1`):
+From `main.tex` (`arXiv:2410.14899v3`):
 - Section 4 & Appendix C Gaussian laws (`main.tex:457-482, 738-783`): `toyCovMatrix`,
   `toyTrainDist`, `toyCovShiftDist`, `toyLabShiftDist`,
   `multivariateGaussian_toyCov_disintegrate_z`, `multivariateGaussian_toyCov_disintegrate_c`,

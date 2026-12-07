@@ -12,13 +12,13 @@ module
 -/
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Papers.arxiv_2403_01847.KineticClosures
 
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -98,7 +98,7 @@ Corresponds to `gpr_paper_23.tex` (`arXiv:2403.01847v1`):
    ($674751 \ne 503709.94\dots$).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2403_01847
 
@@ -107,18 +107,23 @@ namespace Papers.arxiv_2403_01847
 section HeatConduction1D
 
 /-- Initial resting temperature $T = 2.0$ for the 1D heat conduction test case. -/
+@[expose]
 def heatCondInitialTemp : ℝ := 2
 
 /-- Initial uniform pressure $p = 2.5$ for the 1D heat conduction test case. -/
+@[expose]
 def heatCondInitialPressure : ℝ := 2.5
 
 /-- Specific heat at constant volume $c_v = 0.718$. -/
+@[expose]
 def heatCondCv : ℝ := 0.718
 
 /-- Specific heat at constant pressure $c_p = 1.005$. -/
+@[expose]
 def heatCondCp : ℝ := 1.005
 
 /-- Ideal specific gas constant $R = c_p - c_v = 0.287$. -/
+@[expose]
 def heatCondGasConstant : ℝ := heatCondCp - heatCondCv
 
 /-- Exact identity $R = c_p - c_v = 0.287$. -/
@@ -135,6 +140,7 @@ theorem heatCond_initial_ideal_density :
 
 /-- Robin wall heat flux $q = \rho \alpha_{\mathrm{wall}} (T - T_B)$ with transmission
 coefficient $\alpha_{\mathrm{wall}} = 100 \lambda$. -/
+@[expose]
 def robinHeatFlux (ρ αWall T TB : ℝ) : ℝ := ρ * αWall * (T - TB)
 
 /-- Definitional equality for `robinHeatFlux`. -/
@@ -143,6 +149,7 @@ theorem robinHeatFlux_def (ρ αWall T TB : ℝ) :
 
 /-- Total 1D DG degree-of-freedom count for $256$ elements of polynomial degree $N = 2$:
 $256 \times (2 + 1) = 768$. -/
+@[expose]
 def heatCondDofCount : ℕ := 256 * (2 + 1)
 
 /-- Exact DOF count check $256 \times 3 = 768$. -/
@@ -170,6 +177,7 @@ section RayleighBenard2D
 
 /-- Physically consistent isothermal ideal-gas hydrostatic pressure profile
 $p(y) = p_0 \exp\bigl(-\frac{g y}{R T_0}\bigr)$ under downward gravity $-g \hat{\mathbf{y}}$. -/
+@[expose]
 noncomputable def isothermalHydrostaticPressure (p₀ g R T₀ y : ℝ) : ℝ :=
   p₀ * Real.exp (-(g * y) / (R * T₀))
 
@@ -219,6 +227,7 @@ theorem isothermalHydrostatic_strictAnti {p₀ g R T₀ y₁ y₂ : ℝ}
 
 /-- Literal printed Rayleigh–Bénard pressure formula $p_{\mathrm{print}}(y) =
 p_0 \exp\bigl(+\frac{g y}{T_0 k}\bigr)$ with positive exponent and $k = c_p / c_v$. -/
+@[expose]
 noncomputable def printedHydrostaticPressure (p₀ g T₀ k y : ℝ) : ℝ :=
   p₀ * Real.exp ((g * y) / (T₀ * k))
 
@@ -284,6 +293,7 @@ theorem printedHydrostatic_unphysical_increasing :
 
 /-- Cosine-perturbed Rayleigh–Bénard wall flux
 $q = \rho h (T - T_B) (1 + 0.1 \cos(8 \pi x))$. -/
+@[expose]
 noncomputable def rayleighBenardPerturbedFlux (ρ h T TB x : ℝ) : ℝ :=
   ρ * h * (T - TB) * (1 + (0.1 : ℝ) * Real.cos (8 * Real.pi * x))
 
@@ -333,6 +343,7 @@ theorem rayleighBenardPerturbedFlux_mean (ρ h T TB : ℝ) :
 
 /-- Thermal diffusivity $d_\alpha = \frac{\lambda}{\rho c_p}$ governing the parabolic time-step
 constraint of Euler–Fourier schemes. -/
+@[expose]
 noncomputable def thermalDiffusivity (lam ρ cp : ℝ) : ℝ := lam / (ρ * cp)
 
 /-- Definitional equality for `thermalDiffusivity`. -/
@@ -353,9 +364,11 @@ end RayleighBenard2D
 section LJTSShockTube
 
 /-- Saturated liquid dimensionless density $\rho_l = 0.6635$ in the LJTS shock tube. -/
+@[expose]
 def ljtsLeftRho : ℝ := 0.6635
 
 /-- Superheated vapor dimensionless density $\rho_v = 0.013844$ in the LJTS shock tube. -/
+@[expose]
 def ljtsRightRho : ℝ := 0.013844
 
 /-- Liquid-to-vapor density ratio $\rho_l / \rho_v > 47$ in the LJTS evaporating shock tube. -/
@@ -364,6 +377,7 @@ theorem ljts_density_ratio : 0 < ljtsRightRho ∧ (47 : ℝ) < ljtsLeftRho / ljt
 
 /-- LJTS reference time scale $t_{\mathrm{ref}} = \sigma_{\mathrm{ref}} \sqrt{m_{\mathrm{ref}} /
 \varepsilon_{\mathrm{ref}}}$. -/
+@[expose]
 noncomputable def ljtsRefTime (σRef mRef εRef : ℝ) : ℝ :=
   σRef * Real.sqrt (mRef / εRef)
 
@@ -386,13 +400,16 @@ end LJTSShockTube
 section DodecaneShockTube
 
 /-- Universal gas constant $R_u = 8.314462618\,\mathrm{J/(mol\cdot K)}$ (CODATA 2018). -/
+@[expose]
 def universalGasConstant : ℝ := 8.314462618
 
 /-- Peng–Robinson molar covolume parameter $b = 0.07780 \, \frac{R_u T_c}{p_c}$. -/
+@[expose]
 noncomputable def prCovolume (Ru Tc pc : ℝ) : ℝ := 0.07780 * (Ru * Tc / pc)
 
 /-- Peng–Robinson temperature-dependent attraction parameter
 $a(T) = 0.45724 \, \frac{R_u^2 T_c^2}{p_c} \bigl(1 + \kappa (1 - \sqrt{T / T_c})\bigr)^2$. -/
+@[expose]
 noncomputable def prAttraction (Ru Tc pc ω T : ℝ) : ℝ :=
   let κ := 0.37464 + 1.54226 * ω - 0.26992 * ω ^ 2
   0.45724 * (Ru ^ 2 * Tc ^ 2 / pc) * (1 + κ * (1 - Real.sqrt (T / Tc))) ^ 2
@@ -412,6 +429,7 @@ theorem prAttraction_at_critical (Ru Tc pc ω : ℝ) (hTc : 0 < Tc) :
 
 /-- Peng–Robinson cubic equation of state pressure $p(v, T) =
 \frac{R_u T}{v - b} - \frac{a(T)}{v^2 + 2 b v - b^2}$ in terms of molar volume $v$. -/
+@[expose]
 noncomputable def prPressure (a b Ru T v : ℝ) : ℝ :=
   Ru * T / (v - b) - a / (v ^ 2 + 2 * b * v - b ^ 2)
 
@@ -431,24 +449,30 @@ theorem prPressure_zero_ab (Ru T : ℝ) {v : ℝ} (hv : v ≠ 0) :
   ring
 
 /-- Critical compressibility factor $Z_c = \frac{p_c M}{\rho_c R_u T_c}$. -/
+@[expose]
 noncomputable def compressibilityFactor (pc M ρc Ru Tc : ℝ) : ℝ :=
   (pc * M) / (ρc * Ru * Tc)
 
 /-- Critical density $\rho_c = 226.55\,\mathrm{kg/m^3}$ of n-Dodecane from Table 3. -/
+@[expose]
 def dodecaneRhoC : ℝ := 226.55
 
 /-- Critical temperature $T_c = 658.1\,\mathrm{K}$ of n-Dodecane from Table 3. -/
+@[expose]
 def dodecaneTc : ℝ := 658.1
 
 /-- Molar mass $M = 0.1703\,\mathrm{kg/mol}$ of n-Dodecane from Table 3. -/
+@[expose]
 def dodecaneMolarMass : ℝ := 0.1703
 
 /-- Printed Table 3 value $p_{c,\mathrm{print}} = 18.17\,\mathrm{MPa} = 1.817 \times 10^7\,
 \mathrm{Pa}$ (a $10\times$ unit slip from $18.17\,\mathrm{bar}$). -/
+@[expose]
 def dodecanePcPrintedPa : ℝ := 18.17e6
 
 /-- Physical critical pressure of n-Dodecane $p_c = 1.817\,\mathrm{MPa} = 18.17\,\mathrm{bar}
 = 1.817 \times 10^6\,\mathrm{Pa}$. -/
+@[expose]
 def dodecanePcActualPa : ℝ := 1.817e6
 
 /-- **Formalization Note Witness for Table 3 n-Dodecane $p_c$**: using the printed value
@@ -517,6 +541,7 @@ end DodecaneShockTube
 section ShockDroplet2D
 
 /-- Aerodynamic Weber number $\mathrm{We} = \frac{\rho u^2 D}{\sigma}$. -/
+@[expose]
 noncomputable def weberNumber (ρ u D σ : ℝ) : ℝ := ρ * u ^ 2 * D / σ
 
 /-- Definitional equality for `weberNumber`. -/
@@ -528,6 +553,7 @@ the domain $[-2.5, 7.5]\,\mathrm{mm} \times [-5.0, 5.0]\,\mathrm{mm}$ has width 
 with $240$ DG elements ($24$ elements/mm), a droplet diameter of $2r = 2\,\mathrm{mm}$ spans
 $48$ DG elements, and with $N_{\mathrm{FV}} = 9$ subcells per DG element this yields
 $48 \times 9 = 432$ effective subcell DOFs per diameter. -/
+@[expose]
 def dropletEffectiveDofsPerDiam : ℕ := 240 / 10 * 2 * 9
 
 /-- Exact arithmetic verification of the paper's `432` DOFs per diameter figure. -/
@@ -548,6 +574,7 @@ theorem shockDropletWeber_check :
 $(\rho_2 - \rho_1)(p_2 - p_1) - \rho_1 \rho_2 (u_2 - u_1)^2$, which vanishes identically for
 any exact steady planar shock jumping between $(\rho_1, u_1, p_1)$ and $(\rho_2, u_2, p_2)$
 (independently of shock speed). -/
+@[expose]
 def normalShockRHResidual (ρ₁ u₁ p₁ ρ₂ u₂ p₂ : ℝ) : ℝ :=
   (ρ₂ - ρ₁) * (p₂ - p₁) - ρ₁ * ρ₂ * (u₂ - u₁) ^ 2
 

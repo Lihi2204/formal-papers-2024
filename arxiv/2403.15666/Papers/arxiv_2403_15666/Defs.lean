@@ -3,7 +3,7 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Sally Andria, Jacqueline Rojas, and
-Wállace Mangueira, "Maximal number of Skew lines on Fermat Surfaces", arXiv:2403.15666 (v1),
+Wállace Mangueira, "Maximal number of Skew lines on Fermat Surfaces", arXiv:2403.15666 (v2),
 https://arxiv.org/abs/2403.15666v1. Original paper copyright (c) 2024 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.RingTheory.RootsOfUnity.Complex
 Foundational definitions and algebraic-combinatorial infrastructure for lines and pairwise disjoint
 (skew) line families on the complex projective Fermat surface `F_d ⊆ ℙ³(ℂ)` cut out by
 `x^d - y^d - z^d + w^d = 0`, following Sally Andria, Jacqueline Rojas, and Wállace Mangueira,
-*Maximal number of Skew lines on Fermat Surfaces* (`arXiv:2403.15666v1`).
+*Maximal number of Skew lines on Fermat Surfaces* (`arXiv:2403.15666v2`).
 
 ## Main declarations
 

@@ -54,16 +54,12 @@ proved under standard Lean axioms:
 From `main.tex` (`arXiv:2411.03046v1`):
 - Section 2.1 (`main.tex:645-660`): Subalgebras, ideals, and homomorphisms of `λ`-DP / `λ`-mDP
   algebras.
-- Proposition 2.6, `\label{pro:oppo-alg}` (`main.tex:666-716`): Opposite `λ`-DP and `λ`-mDP
-  algebra structures.
-- Proposition 2.7, `\label{pro:Poi-tensor-alg}` (`main.tex:718-801`): Tensor product of `λ`-DP
-  algebras.
-- Proposition 2.8, `\label{pro:mPoi-tensor-alg}` (`main.tex:803-816`): Tensor product of `λ`-mDP
-  algebras.
-- Proposition 2.9, `\label{pro:Poi-quotient-alg}` (`main.tex:952-993`): Quotient `λ`-DP and
-  `λ`-mDP algebras.
-- Proposition 2.10, `\label{pro:i-iii}` (`main.tex:995-1052`): Kernel ideal, image subalgebra, and
-  first isomorphism theorem `A / ker f ≅ im f`.
+- Proposition 2.6 (`main.tex:666-716`): Opposite `λ`-DP and `λ`-mDP algebra structures.
+- Proposition 2.7 (`main.tex:718-801`): Tensor product of `λ`-DP algebras.
+- Proposition 2.8 (`main.tex:803-816`): Tensor product of `λ`-mDP algebras.
+- Proposition 2.9 (`main.tex:952-993`): Quotient `λ`-DP and `λ`-mDP algebras.
+- Proposition 2.10 (`main.tex:995-1052`): Kernel ideal, image subalgebra, and first isomorphism
+  theorem `A / ker f ≅ im f`.
 
 ## Formalization Notes
 

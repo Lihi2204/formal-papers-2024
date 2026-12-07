@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ziluo Zhang, Shurui Yuan, Shigeyuki Komura,
-   "Field Theory of Active Brownian Particles with Dry Friction", arXiv:2406.03817 (v1),
+   "Field Theory of Active Brownian Particles with Dry Friction", arXiv:2406.03817 (v2),
    https://arxiv.org/abs/2406.03817, DOI: https://doi.org/10.1088/1367-2630/ad748e. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -12,7 +12,7 @@ module
 -/
 
 public import Papers.arxiv_2406_03817.Model
-public import Papers.arxiv_2406_03817.PropagatorFourier
+import Papers.arxiv_2406_03817.PropagatorFourier
 public import Papers.arxiv_2406_03817.OneDimDiffusion
 public import Papers.arxiv_2406_03817.TwoDimDiffusion
 import Mathlib.Analysis.Calculus.Deriv.Add
@@ -20,6 +20,7 @@ import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
@@ -27,32 +28,35 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 Formalizes Section 5 (`sec:abp`) and Appendix A.2 (`app:observables_abp`) of Ziluo Zhang, Shurui
 Yuan, and Shigeyuki Komura, *Field Theory of Active Brownian Particles with Dry Friction*
-(`arXiv:2406.03817v1`).
+(`arXiv:2406.03817v2`).
 
 ## Main declarations
 
 - `abpFreeOp1D`, `abpDryFrictionOp1D`, `abpSelfPropulsionOp1D`: the 1D-projected active Brownian
-  particle Fokker–Planck operators (`eq:ABP_operator`, Eqs. 41a–41c), together with the mode
-  eigenvalue identity `abpFreeOp1DComplex_mode`.
+  particle Fokker–Planck operators (`eq:ABP_operator`, Eqs. 56a–56c), together with the mode
+  identities `abpFreeOp1D_hermite_cos`, `abpFreeOp1DComplex_mode`,
+  `abpDryFrictionOp1D_hermiteRightEigenfn_of_ne_zero`, and
+  `abpSelfPropulsionOp1D_hermiteRightEigenfn`.
 - `abpFrictionVertex`, `abpSelfPropulsionVertex`, `abpBarePropagator`: the dry-friction vertex
   $\Lambda^{m,n}_{\alpha',\alpha}$, the self-propulsion vertex $\Upsilon^{m,n}_{\alpha',\alpha}$,
   and the bare propagator $G(n, \alpha, \omega)$ (`eq:abp_vertices`, `eq:abp_bare_prop`,
-  Eqs. 44–45), together with `abpSelfPropulsionVertex_eq_integral`.
-- `abpPropagatorOrder`: the Dyson recurrence for $E_j(n, m, \alpha, \alpha', \omega)$
-  (`main.tex:1105`, Eq. 47).
+  Eqs. 61–62), together with `abpSelfPropulsionVertex_eq_integral`.
+- `abpPropagatorOrder` and `abpPropagatorOrder_one`: the Dyson recurrence for
+  $E_j(n, m, \alpha, \alpha', \omega)$ (`main.tex:1105`, Eq. 65) and first-order expansion
+  (`main.tex:1095`).
 - `abpStationaryPhi00`, `abpStationaryPhi20`, `abpStationaryPhi11`: the stationary observables
   $\langle\phi_{0,0}\tilde{\phi}_{0,0}\rangle$, $\langle\phi_{2,0}\tilde{\phi}_{0,0}\rangle$, and
   $\langle\phi_{1,\pm 1}\tilde{\phi}_{0,0}\rangle$ (`eq:ABP_time_independent_observable`,
-  Eqs. 50a–50c) and their diagrammatic geometric series derivations in Appendix A.2.
+  Eqs. 69a–69c) and their diagrammatic geometric series derivations in Appendix A.2.
 - `tsum_abpPropagator1010`, `tsum_abpPropagator1001`, and
   `tendsto_symmetric_invFourier_abpPropagator1001`: propagator resummations and inverse Fourier
   transforms (`main.tex:1148, 1157`).
 - `abpVelocityCorrX`, `abpEffDiffusion`, `greenKuboDiffusion_abpVelocityCorr`,
   `abpEffDiffusion_zero_beta`, and `abpEffDiffusion_sub_firstOrder`: the $x$-axis velocity
-  autocorrelation (`eq:abp_velo_corr`, Eq. 51), the effective diffusion coefficient
-  $D_{\mathrm{eff}}^{(2)}$ (`eq:abp_effD`, Eq. 52), its Green–Kubo derivation, the
-  zero-dry-friction limit $D_0 = D + w^2/(2D_{\mathrm{r}})$ (`eq:effeD_abp_no_fric`, Eq. 53),
-  and the first-order $\tilde{\beta}$ expansion (`eq:abp_effD_first_order`, Eq. 54).
+  autocorrelation (`eq:abp_velo_corr`, Eq. 72), the effective diffusion coefficient
+  $D_{\mathrm{eff}}^{(2)}$ (`eq:abp_effD`, Eq. 73), its Green–Kubo derivation, the
+  zero-dry-friction limit $D_0 = D + w^2/(2D_{\mathrm{r}})$ (`eq:effeD_abp_no_fric`, Eq. 74),
+  and the first-order $\tilde{\beta}$ expansion (`eq:abp_effD_first_order`, Eq. 75).
 
 ## Source correspondence
 
@@ -61,7 +65,7 @@ Yuan, and Shigeyuki Komura, *Field Theory of Active Brownian Particles with Dry 
 - `eq:abp_vertices` (`main.tex:1069`): `abpFrictionVertex`, `abpSelfPropulsionVertex`,
   `abpSelfPropulsionVertex_eq_integral`
 - `eq:abp_bare_prop` (`main.tex:1077`): `abpBarePropagator`
-- Dyson recurrence (`main.tex:1105`): `abpPropagatorOrder`
+- Dyson recurrence (`main.tex:1105`): `abpPropagatorOrder`, `abpPropagatorOrder_one`
 - `eq:ABP_time_independent_observable` (`main.tex:1129`): `abpStationaryPhi00`,
   `abpStationaryPhi20`, `abpStationaryPhi11`
 - `eq:abp_velo_corr` (`main.tex:1162`): `abpVelocityCorrX`,
@@ -74,6 +78,11 @@ Yuan, and Shigeyuki Komura, *Field Theory of Active Brownian Particles with Dry 
 
 ## Formalization notes
 
+- In `main.tex:1095-1096` (`eq:ABP_first_third_order`) and `main.tex:1105`, the velocity and
+  angular indices on $\Upsilon$ and $\Lambda$ are printed in inverted positions relative to their
+  definition in `eq:abp_vertices` (`main.tex:1071-1072`, where superscripts are velocity indices
+  and subscripts are angular indices). `abpPropagatorOrder` follows the `eq:abp_vertices`
+  convention.
 - In `main.tex:1334` (`eq:ABP_phi11_final_2`), the leading self-propulsion vertex is printed as
   $\Upsilon_{1,0}^{0,0}$ (which vanishes because $0 \ne 0 - 1$), whereas in `main.tex:1322`
   (`eq:ABP_phi20_final_2`) and `main.tex:1332` it is
@@ -96,6 +105,12 @@ noncomputable def abpFreeOp1D (D γ Dr : ℝ) (P : ℝ → ℝ → ℝ) (v θ : 
   freeVelocityFokkerPlanckOp1D D γ (fun u => P u θ) v +
     Dr * deriv (deriv (fun φ => P v φ)) θ
 
+theorem abpFreeOp1D_def (D γ Dr : ℝ) (P : ℝ → ℝ → ℝ) (v θ : ℝ) :
+    abpFreeOp1D D γ Dr P v θ =
+      freeVelocityFokkerPlanckOp1D D γ (fun u => P u θ) v +
+        Dr * deriv (deriv (fun φ => P v φ)) θ := by
+  simp [abpFreeOp1D]
+
 /-- Complex-valued extension of `abpFreeOp1D` acting on Fourier–Hermite modes
 $u_n(v)\mathrm{e}^{-i\alpha\theta}$. -/
 noncomputable def abpFreeOp1DComplex (D γ Dr : ℝ) (P : ℝ → ℝ → ℂ) (v θ : ℝ) : ℂ :=
@@ -103,17 +118,142 @@ noncomputable def abpFreeOp1DComplex (D γ Dr : ℝ) (P : ℝ → ℝ → ℂ) (
     ((γ : ℝ) : ℂ) * deriv (fun u : ℝ => (u : ℂ) * P u θ) v +
     ((Dr : ℝ) : ℂ) * deriv (deriv (fun φ : ℝ => P v φ)) θ
 
+theorem abpFreeOp1DComplex_def (D γ Dr : ℝ) (P : ℝ → ℝ → ℂ) (v θ : ℝ) :
+    abpFreeOp1DComplex D γ Dr P v θ =
+      ((D * γ ^ 2 : ℝ) : ℂ) * deriv (deriv (fun u : ℝ => P u θ)) v +
+        ((γ : ℝ) : ℂ) * deriv (fun u : ℝ => (u : ℂ) * P u θ) v +
+        ((Dr : ℝ) : ℂ) * deriv (deriv (fun φ : ℝ => P v φ)) θ := by
+  simp [abpFreeOp1DComplex]
+
 /-- Approximate isotropic 1D-projected dry-friction operator
 $\mathcal{L}'_\mu P(v, \theta) = \mu \mathrm{e}^{-1/4} \partial_v(\mathrm{sign}(v) P(v, \theta))$
 (`eq:ABP_operator`b, `main.tex:1026`). -/
 noncomputable def abpDryFrictionOp1D (μ : ℝ) (P : ℝ → ℝ → ℝ) (v θ : ℝ) : ℝ :=
   dryFrictionOp1D (μ * Real.exp (-(1 / 4 : ℝ))) (fun u => P u θ) v
 
+theorem abpDryFrictionOp1D_def (μ : ℝ) (P : ℝ → ℝ → ℝ) (v θ : ℝ) :
+    abpDryFrictionOp1D μ P v θ =
+      dryFrictionOp1D (μ * Real.exp (-(1 / 4 : ℝ))) (fun u => P u θ) v := by
+  simp [abpDryFrictionOp1D]
+
 /-- Self-propulsion drift operator
 $\mathcal{L}_w P(v, \theta) = -\gamma w \cos\theta\,\partial_v P(v, \theta)$
 (`eq:ABP_operator`c, `main.tex:1027`). -/
 noncomputable def abpSelfPropulsionOp1D (γ w : ℝ) (P : ℝ → ℝ → ℝ) (v θ : ℝ) : ℝ :=
   -γ * w * Real.cos θ * deriv (fun u => P u θ) v
+
+theorem abpSelfPropulsionOp1D_def (γ w : ℝ) (P : ℝ → ℝ → ℝ) (v θ : ℝ) :
+    abpSelfPropulsionOp1D γ w P v θ =
+      -γ * w * Real.cos θ * deriv (fun u => P u θ) v := by
+  simp [abpSelfPropulsionOp1D]
+
+/-- Eigenmode identity for the real 1D-projected free ABP operator `abpFreeOp1D` on
+$u_n(v)\cos(\alpha\theta)$ when $\Omega^2 = D\gamma$ and $\Omega \ne 0$. -/
+theorem abpFreeOp1D_hermite_cos {D γ Dr Ω : ℝ} (hΩ : Ω ≠ 0) (hΩsq : Ω ^ 2 = D * γ)
+    (n : ℕ) (α : ℝ) (v θ : ℝ) :
+    abpFreeOp1D D γ Dr (fun u φ => hermiteRightEigenfn Ω n u * Real.cos (α * φ)) v θ =
+      -(γ * (n : ℝ) + Dr * α ^ 2) * (hermiteRightEigenfn Ω n v * Real.cos (α * θ)) := by
+  rw [abpFreeOp1D_def, freeVelocityFokkerPlanckOp1D_def]
+  dsimp only
+  have h1 : D * γ ^ 2 = γ * Ω ^ 2 := by
+    calc D * γ ^ 2 = γ * (D * γ) := by ring
+      _ = γ * Ω ^ 2 := by rw [hΩsq]
+  have hd1 : deriv (hermiteRightEigenfn Ω n) =
+      fun u => -Ω⁻¹ * hermiteRightEigenfn Ω (n + 1) u := by
+    ext u; exact deriv_hermiteRightEigenfn hΩ n u
+  have hv1 :
+      deriv (fun u : ℝ => hermiteRightEigenfn Ω n u * Real.cos (α * θ)) =
+        fun u : ℝ => deriv (hermiteRightEigenfn Ω n) u * Real.cos (α * θ) := by
+    ext u
+    exact (differentiable_hermiteRightEigenfn hΩ n u).hasDerivAt.mul_const (Real.cos (α * θ))
+      |>.deriv
+  have hv2 :
+      deriv (deriv (fun u : ℝ => hermiteRightEigenfn Ω n u * Real.cos (α * θ))) v =
+        deriv (deriv (hermiteRightEigenfn Ω n)) v * Real.cos (α * θ) := by
+    rw [hv1]
+    have hdiff : DifferentiableAt ℝ (deriv (hermiteRightEigenfn Ω n)) v := by
+      rw [hd1]
+      exact (differentiable_hermiteRightEigenfn hΩ (n + 1) v).const_mul (-Ω⁻¹)
+    exact (hdiff.hasDerivAt.mul_const (Real.cos (α * θ))).deriv
+  have hx :
+      deriv (fun u : ℝ => u * (hermiteRightEigenfn Ω n u * Real.cos (α * θ))) v =
+        deriv (fun u : ℝ => u * hermiteRightEigenfn Ω n u) v * Real.cos (α * θ) := by
+    have hfn :
+        (fun u : ℝ => u * (hermiteRightEigenfn Ω n u * Real.cos (α * θ))) =
+        fun u : ℝ => (u * hermiteRightEigenfn Ω n u) * Real.cos (α * θ) := by
+      ext u; ring
+    rw [hfn]
+    have hdiff : DifferentiableAt ℝ (fun u : ℝ => u * hermiteRightEigenfn Ω n u) v :=
+      differentiableAt_id.mul (differentiable_hermiteRightEigenfn hΩ n v)
+    exact (hdiff.hasDerivAt.mul_const (Real.cos (α * θ))).deriv
+  have hθ1 :
+      deriv (fun φ : ℝ => hermiteRightEigenfn Ω n v * Real.cos (α * φ)) =
+        fun φ : ℝ => hermiteRightEigenfn Ω n v * (-α * Real.sin (α * φ)) := by
+    ext φ
+    have hlin : HasDerivAt (fun s : ℝ => α * s) α φ := by
+      simpa using (hasDerivAt_id φ).const_mul α
+    have hcos :
+        HasDerivAt (fun φ : ℝ => hermiteRightEigenfn Ω n v * Real.cos (α * φ))
+          (hermiteRightEigenfn Ω n v * (-Real.sin (α * φ) * α)) φ :=
+      ((Real.hasDerivAt_cos (α * φ)).comp φ hlin).const_mul (hermiteRightEigenfn Ω n v)
+    rw [hcos.deriv]
+    ring
+  have hθ2 :
+      deriv (deriv (fun φ : ℝ => hermiteRightEigenfn Ω n v * Real.cos (α * φ))) θ =
+        hermiteRightEigenfn Ω n v * (-α ^ 2 * Real.cos (α * θ)) := by
+    rw [hθ1]
+    have hlin : HasDerivAt (fun s : ℝ => α * s) α θ := by
+      simpa using (hasDerivAt_id θ).const_mul α
+    have hsin :
+        HasDerivAt (fun φ : ℝ => hermiteRightEigenfn Ω n v * (-α * Real.sin (α * φ)))
+          (hermiteRightEigenfn Ω n v * (-α * (Real.cos (α * θ) * α))) θ :=
+      (((Real.hasDerivAt_sin (α * θ)).comp θ hlin).const_mul (-α)).const_mul
+        (hermiteRightEigenfn Ω n v)
+    rw [hsin.deriv]
+    ring
+  rw [hv2, hx, hθ2]
+  have heig := hermite_eigen_eq hΩ n v
+  have hcomb :
+      D * γ ^ 2 * (deriv (deriv (hermiteRightEigenfn Ω n)) v * Real.cos (α * θ)) +
+          γ * (deriv (fun u : ℝ => u * hermiteRightEigenfn Ω n u) v * Real.cos (α * θ)) =
+        γ * (Ω ^ 2 * deriv (deriv (hermiteRightEigenfn Ω n)) v +
+          deriv (fun u : ℝ => u * hermiteRightEigenfn Ω n u) v) * Real.cos (α * θ) := by
+    rw [h1]; ring
+  rw [hcomb, heig]
+  ring
+
+/-- Action of `abpDryFrictionOp1D` on $u_n(v) g(\theta)$ away from $v = 0$ ($\Omega \ne 0$). -/
+theorem abpDryFrictionOp1D_hermiteRightEigenfn_of_ne_zero {μ Ω : ℝ} (hΩ : Ω ≠ 0)
+    (n : ℕ) (g : ℝ → ℝ) {v : ℝ} (hv : v ≠ 0) (θ : ℝ) :
+    abpDryFrictionOp1D μ (fun u φ => hermiteRightEigenfn Ω n u * g φ) v θ =
+      -(μ * Real.exp (-(1 / 4 : ℝ)) * regularizedSign v * Ω⁻¹) *
+        hermiteRightEigenfn Ω (n + 1) v * g θ := by
+  rw [abpDryFrictionOp1D_def, dryFrictionOp1D_apply]
+  have hev :
+      (fun x : ℝ => regularizedSign x * (hermiteRightEigenfn Ω n x * g θ)) =ᶠ[𝓝 v]
+        fun x : ℝ => regularizedSign v * (hermiteRightEigenfn Ω n x * g θ) := by
+    rcases lt_or_gt_of_ne hv with hvneg | hvpos
+    · filter_upwards [Iio_mem_nhds hvneg] with x hx
+      rw [regularizedSign_of_neg hx, regularizedSign_of_neg hvneg]
+    · filter_upwards [Ioi_mem_nhds hvpos] with x hx
+      rw [regularizedSign_of_pos hx, regularizedSign_of_pos hvpos]
+  rw [hev.deriv_eq]
+  have hd := (((hasDerivAt_hermiteRightEigenfn hΩ n v).mul_const (g θ)).const_mul
+    (regularizedSign v)).deriv
+  rw [hd]
+  ring
+
+/-- Action of the self-propulsion drift operator `abpSelfPropulsionOp1D` on
+$u_n(v) g(\theta)$ for $\Omega \ne 0$:
+$\mathcal{L}_w(u_n(v)g(\theta)) = (\gamma w / \Omega) \cos\theta\,u_{n+1}(v) g(\theta)$. -/
+theorem abpSelfPropulsionOp1D_hermiteRightEigenfn {γ w Ω : ℝ} (hΩ : Ω ≠ 0)
+    (n : ℕ) (g : ℝ → ℝ) (v θ : ℝ) :
+    abpSelfPropulsionOp1D γ w (fun u φ => hermiteRightEigenfn Ω n u * g φ) v θ =
+      (γ * w / Ω) * Real.cos θ * hermiteRightEigenfn Ω (n + 1) v * g θ := by
+  rw [abpSelfPropulsionOp1D_def]
+  have hd := ((hasDerivAt_hermiteRightEigenfn hΩ n v).mul_const (g θ)).deriv
+  rw [hd]
+  field_simp [hΩ]
 
 /-- Eigenvalue identity for $\mathcal{L}_0$ on the Fourier–Hermite basis mode
 $u_n(v)\mathrm{e}^{-i\alpha\theta}$ when $\Omega^2 = D\gamma$ (`main.tex:1054`):
@@ -370,12 +510,23 @@ theorem integral_cexp_mul_cos_two_pi (α α' : ℤ) :
 noncomputable def abpFrictionVertex (μ Ω : ℝ) (m n : ℕ) (α' α : ℤ) : ℝ :=
   if α = α' then frictionVertex1D (μ * Real.exp (-(1 / 4 : ℝ))) Ω m n else 0
 
+theorem abpFrictionVertex_def (μ Ω : ℝ) (m n : ℕ) (α' α : ℤ) :
+    abpFrictionVertex μ Ω m n α' α =
+      if α = α' then frictionVertex1D (μ * Real.exp (-(1 / 4 : ℝ))) Ω m n else 0 := by
+  simp [abpFrictionVertex]
+
 /-- Self-propulsion vertex $\Upsilon^{m,n}_{\alpha',\alpha} =
 \gamma w \frac{\delta_{\alpha+1,\alpha'} + \delta_{\alpha-1,\alpha'}}{2\Omega^2} \delta_{n,m-1}$
 (`eq:abp_vertices`b, `main.tex:1072`). -/
 noncomputable def abpSelfPropulsionVertex (γ w Ω : ℝ) (m n : ℕ) (α' α : ℤ) : ℝ :=
   γ * w * ((if α + 1 = α' then 1 else 0) + (if α - 1 = α' then 1 else 0)) / (2 * Ω ^ 2) *
     (if n + 1 = m then 1 else 0)
+
+theorem abpSelfPropulsionVertex_def (γ w Ω : ℝ) (m n : ℕ) (α' α : ℤ) :
+    abpSelfPropulsionVertex γ w Ω m n α' α =
+      γ * w * ((if α + 1 = α' then 1 else 0) + (if α - 1 = α' then 1 else 0)) / (2 * Ω ^ 2) *
+        (if n + 1 = m then 1 else 0) := by
+  simp [abpSelfPropulsionVertex]
 
 /-- Derivation of the self-propulsion vertex $\Upsilon^{m,n}_{\alpha',\alpha}$ from the velocity
 and angular overlap integrals in $\mathcal{A}_w$ (`main.tex:1061–1062`, `eq:abp_vertices`b). -/
@@ -455,7 +606,7 @@ theorem abpBarePropagator_apply (γ Dr r : ℝ) (n : ℕ) (α : ℤ) (ω : ℂ) 
   simp [abpBarePropagator]
 
 /-- $j$-th perturbative order $E_j(n, m, \alpha, \alpha', \omega)$ of the ABP full propagator
-(`main.tex:1105`, Eq. 47). -/
+(`main.tex:1105`, Eq. 65). -/
 noncomputable def abpPropagatorOrder (μ γ w Dr Ω r : ℝ) :
     ℕ → ℕ → ℕ → ℤ → ℤ → ℂ → ℂ
   | 0, n, m, α, α', ω =>
@@ -466,26 +617,99 @@ noncomputable def abpPropagatorOrder (μ γ w Dr Ω r : ℝ) :
         ((abpSelfPropulsionVertex γ w Ω n q α ν + abpFrictionVertex μ Ω n q α ν : ℝ) : ℂ) *
           abpPropagatorOrder μ γ w Dr Ω r j q m ν α' ω
 
+@[simp]
+theorem abpPropagatorOrder_zero (μ γ w Dr Ω r : ℝ) (n m : ℕ) (α α' : ℤ) (ω : ℂ) :
+    abpPropagatorOrder μ γ w Dr Ω r 0 n m α α' ω =
+      if n = m ∧ α = α' then (Ω : ℂ) * abpBarePropagator γ Dr r n α ω else 0 := by
+  simp [abpPropagatorOrder]
+
+theorem abpPropagatorOrder_succ (μ γ w Dr Ω r : ℝ) (j n m : ℕ) (α α' : ℤ) (ω : ℂ) :
+    abpPropagatorOrder μ γ w Dr Ω r (j + 1) n m α α' ω =
+      (Ω : ℂ) * abpBarePropagator γ Dr r n α ω *
+        ∑' q : ℕ, ∑' ν : ℤ,
+          ((abpSelfPropulsionVertex γ w Ω n q α ν + abpFrictionVertex μ Ω n q α ν : ℝ) : ℂ) *
+            abpPropagatorOrder μ γ w Dr Ω r j q m ν α' ω := by
+  simp [abpPropagatorOrder]
+
+/-- First-order ABP propagator (`main.tex:1095`):
+$E_1(n, m, \alpha, \alpha', \omega) = \Omega^2 G(n,\alpha,\omega)
+(\Upsilon^{n,m}_{\alpha,\alpha'} + \Lambda^{n,m}_{\alpha,\alpha'}) G(m,\alpha',\omega)$. -/
+theorem abpPropagatorOrder_one (μ γ w Dr Ω r : ℝ) (n m : ℕ) (α α' : ℤ) (ω : ℂ) :
+    abpPropagatorOrder μ γ w Dr Ω r 1 n m α α' ω =
+      (Ω : ℂ) ^ 2 * abpBarePropagator γ Dr r n α ω *
+        ((abpSelfPropulsionVertex γ w Ω n m α α' + abpFrictionVertex μ Ω n m α α' : ℝ) : ℂ) *
+        abpBarePropagator γ Dr r m α' ω := by
+  rw [abpPropagatorOrder_succ]
+  have hinner : ∀ q : ℕ,
+      (∑' ν : ℤ,
+        ((abpSelfPropulsionVertex γ w Ω n q α ν + abpFrictionVertex μ Ω n q α ν : ℝ) : ℂ) *
+          abpPropagatorOrder μ γ w Dr Ω r 0 q m ν α' ω) =
+        if q = m then
+          ((abpSelfPropulsionVertex γ w Ω n m α α' + abpFrictionVertex μ Ω n m α α' : ℝ) : ℂ) *
+            ((Ω : ℂ) * abpBarePropagator γ Dr r m α' ω)
+        else 0 := by
+    intro q
+    by_cases hqm : q = m
+    · subst hqm
+      have hterm :
+          (fun ν : ℤ =>
+            ((abpSelfPropulsionVertex γ w Ω n q α ν + abpFrictionVertex μ Ω n q α ν : ℝ) : ℂ) *
+              abpPropagatorOrder μ γ w Dr Ω r 0 q q ν α' ω) =
+          fun ν : ℤ => if ν = α' then
+            ((abpSelfPropulsionVertex γ w Ω n q α α' +
+                abpFrictionVertex μ Ω n q α α' : ℝ) : ℂ) *
+              ((Ω : ℂ) * abpBarePropagator γ Dr r q α' ω) else 0 := by
+        ext ν
+        by_cases hν : ν = α'
+        · subst hν; simp
+        · simp [hν]
+      rw [hterm, tsum_ite_eq]
+      simp only [↓reduceIte]
+    · have hterm :
+          (fun ν : ℤ =>
+            ((abpSelfPropulsionVertex γ w Ω n q α ν + abpFrictionVertex μ Ω n q α ν : ℝ) : ℂ) *
+              abpPropagatorOrder μ γ w Dr Ω r 0 q m ν α' ω) = fun _ => (0 : ℂ) := by
+        ext ν
+        simp [hqm]
+      rw [hterm, tsum_zero]
+      simp only [hqm, ↓reduceIte]
+  simp_rw [hinner]
+  rw [tsum_ite_eq]
+  ring
+
 /-! ### 3. Stationary ABP Observables and Appendix A.2 Geometric Series -/
 
 /-- Stationary diagonal zeroth-mode observable $\langle \phi_{0,0}\tilde{\phi}_{0,0} \rangle =
-\Omega$ (`eq:ABP_time_independent_observable_1`, Eq. 50a). -/
+\Omega$ (`eq:ABP_time_independent_observable_1`, Eq. 69a). -/
 def abpStationaryPhi00 (Ω : ℝ) : ℝ := Ω
+
+theorem abpStationaryPhi00_def (Ω : ℝ) : abpStationaryPhi00 Ω = Ω := by
+  simp [abpStationaryPhi00]
 
 /-- Second-order truncated stationary observable $\langle \phi_{2,0}\tilde{\phi}_{0,0} \rangle =
 -\Omega \frac{\tilde{\beta}}{2 + \tilde{\beta}} + \frac{w^2 \gamma}{4\Omega(\gamma +
 D_{\mathrm{r}} + \tilde{\beta}\gamma)(1 + \tilde{\beta}/2)}$
-(`eq:ABP_time_independent_observable_2`, Eq. 50b). -/
+(`eq:ABP_time_independent_observable_2`, Eq. 69b). -/
 noncomputable def abpStationaryPhi20 (Ω w γ Dr βtilde : ℝ) : ℝ :=
   -Ω * βtilde / (2 + βtilde) +
     w ^ 2 * γ / (4 * Ω * (γ + Dr + βtilde * γ) * (1 + βtilde / 2))
 
+theorem abpStationaryPhi20_def (Ω w γ Dr βtilde : ℝ) :
+    abpStationaryPhi20 Ω w γ Dr βtilde =
+      -Ω * βtilde / (2 + βtilde) +
+        w ^ 2 * γ / (4 * Ω * (γ + Dr + βtilde * γ) * (1 + βtilde / 2)) := by
+  simp [abpStationaryPhi20]
+
 /-- Second-order truncated stationary observable
 $\langle \phi_{1,\pm 1}\tilde{\phi}_{0,0} \rangle =
 \frac{w\gamma}{2(\gamma + D_{\mathrm{r}} + \tilde{\beta}\gamma)}$
-(`eq:ABP_time_independent_observable_3`, Eq. 50c). -/
+(`eq:ABP_time_independent_observable_3`, Eq. 69c). -/
 noncomputable def abpStationaryPhi11 (w γ Dr βtilde : ℝ) : ℝ :=
   w * γ / (2 * (γ + Dr + βtilde * γ))
+
+theorem abpStationaryPhi11_def (w γ Dr βtilde : ℝ) :
+    abpStationaryPhi11 w γ Dr βtilde = w * γ / (2 * (γ + Dr + βtilde * γ)) := by
+  simp [abpStationaryPhi11]
 
 /-- Discrepancy witness for `main.tex:1334` (`eq:ABP_phi11_final_2`): the printed vertex
 $\Upsilon^{0,0}_{1,0}$ vanishes identically because $0 \ne 0 - 1$, whereas $\Upsilon^{1,0}_{1,0} =
@@ -789,7 +1013,7 @@ theorem tendsto_symmetric_invFourier_abpPropagator1001 {γ w a b τ : ℝ}
 /-! ### 5. Velocity–Velocity Correlation Function and Effective Diffusion Coefficient -/
 
 /-- Second-order truncated stationary $x$-axis velocity–velocity correlation function
-$\langle v(t) v(t') \rangle$ for elapsed time $\tau = t - t'$ (`eq:abp_velo_corr`, Eq. 51). -/
+$\langle v(t) v(t') \rangle$ for elapsed time $\tau = t - t'$ (`eq:abp_velo_corr`, Eq. 72). -/
 noncomputable def abpVelocityCorrX (Ω w γ Dr βtilde τ : ℝ) : ℝ :=
   if 0 < τ then
     Ω ^ 2 * Real.exp (-γ * (1 + βtilde) * τ) * (1 - βtilde / (1 + βtilde / 2)) +
@@ -799,11 +1023,22 @@ noncomputable def abpVelocityCorrX (Ω w γ Dr βtilde τ : ℝ) : ℝ :=
         (w ^ 2 * γ ^ 2 / (2 * (γ + Dr + βtilde * γ)))
   else 0
 
+theorem abpVelocityCorrX_def (Ω w γ Dr βtilde τ : ℝ) :
+    abpVelocityCorrX Ω w γ Dr βtilde τ =
+      if 0 < τ then
+        Ω ^ 2 * Real.exp (-γ * (1 + βtilde) * τ) * (1 - βtilde / (1 + βtilde / 2)) +
+          γ * w ^ 2 * Real.exp (-γ * (1 + βtilde) * τ) /
+            (2 * (γ + Dr + γ * βtilde) * (1 + βtilde / 2)) +
+          ((Real.exp (-Dr * τ) - Real.exp (-γ * (1 + βtilde) * τ)) / (γ + βtilde * γ - Dr)) *
+            (w ^ 2 * γ ^ 2 / (2 * (γ + Dr + βtilde * γ)))
+      else 0 := by
+  simp [abpVelocityCorrX]
+
 theorem abpVelocityCorrX_of_nonpos {Ω w γ Dr βtilde τ : ℝ} (hτ : τ ≤ 0) :
     abpVelocityCorrX Ω w γ Dr βtilde τ = 0 := by
   simp [abpVelocityCorrX, not_lt.mpr hτ]
 
-/-- Mode-decomposition identity (`main.tex:1120`, Eq. 49): `abpVelocityCorrX` equals the exact
+/-- Mode-decomposition identity (`main.tex:1120`, Eq. 67): `abpVelocityCorrX` equals the exact
 diagrammatic combination
 $C_{10,10}(\tau)\bigl(2\langle\phi_{2,0}\tilde{\phi}_{0,0}\rangle +
 \langle\phi_{0,0}\tilde{\phi}_{0,0}\rangle\bigr) +
@@ -826,7 +1061,7 @@ theorem abpVelocityCorrX_eq_mode_combination {Ω w γ Dr βtilde τ : ℝ}
   ring
 
 /-- Second-order truncated effective diffusion coefficient $D_{\mathrm{eff}}^{(2)}$ for a 2D
-active Brownian particle with dry friction (`eq:abp_effD`, Eq. 52):
+active Brownian particle with dry friction (`eq:abp_effD`, Eq. 73):
 $D_{\mathrm{eff}}^{(2)} = \frac{D}{1 + \tilde{\beta}}\bigl(1 -
 \frac{\tilde{\beta}}{1 + \tilde{\beta}/2}\bigr) +
 \frac{w^2}{2(\gamma + D_{\mathrm{r}} + \gamma\tilde{\beta})(1 + \tilde{\beta})
@@ -838,9 +1073,16 @@ noncomputable def abpEffDiffusion (D w γ Dr βtilde : ℝ) : ℝ :=
     w ^ 2 / (2 * (γ + Dr + γ * βtilde) * (1 + βtilde) * (1 + βtilde / 2)) +
     w ^ 2 * γ / (2 * Dr * (γ + Dr + γ * βtilde) * (1 + βtilde))
 
-/-- Green–Kubo derivation of the ABP effective diffusion coefficient (`eq:abp_effD`, Eq. 52)
+theorem abpEffDiffusion_def (D w γ Dr βtilde : ℝ) :
+    abpEffDiffusion D w γ Dr βtilde =
+      (D / (1 + βtilde)) * (1 - βtilde / (1 + βtilde / 2)) +
+        w ^ 2 / (2 * (γ + Dr + γ * βtilde) * (1 + βtilde) * (1 + βtilde / 2)) +
+        w ^ 2 * γ / (2 * Dr * (γ + Dr + γ * βtilde) * (1 + βtilde)) := by
+  simp [abpEffDiffusion]
+
+/-- Green–Kubo derivation of the ABP effective diffusion coefficient (`eq:abp_effD`, Eq. 73)
 from the 1D projected velocity–velocity correlation function `abpVelocityCorrX` (`eq:abp_velo_corr`,
-Eq. 51) with $\Omega^2 = D\gamma$:
+Eq. 72) with $\Omega^2 = D\gamma$:
 $\int_0^\infty \langle v(\tau) v(0) \rangle\,\mathrm{d}\tau = D_{\mathrm{eff}}^{(2)}$. -/
 theorem greenKuboDiffusion_abpVelocityCorr {D w γ Dr βtilde : ℝ}
     (hD : 0 < D) (hγ : 0 < γ) (hDr : 0 < Dr) (hβ : -1 < βtilde)
@@ -890,7 +1132,7 @@ theorem greenKuboDiffusion_abpVelocityCorr {D w γ Dr βtilde : ℝ}
   have hu : (-Dr + βtilde * γ + γ)⁻¹ * (-Dr + βtilde * γ + γ) = 1 := inv_mul_cancel₀ hdiff'
   linear_combination (βtilde * γ + 2 * γ) * w ^ 2 * hu
 
-/-- Zero-dry-friction limit (`eq:effeD_abp_no_fric`, Eq. 53): when $\tilde{\beta} = 0$,
+/-- Zero-dry-friction limit (`eq:effeD_abp_no_fric`, Eq. 74): when $\tilde{\beta} = 0$,
 $D_{\mathrm{r}} \ne 0$, and $\gamma + D_{\mathrm{r}} \ne 0$, $D_{\mathrm{eff}}^{(2)}$ reduces to
 the isolated ABP diffusion coefficient $D_0 = D + w^2 / (2D_{\mathrm{r}})$. -/
 theorem abpEffDiffusion_zero_beta (D w : ℝ) {γ Dr : ℝ}
@@ -901,7 +1143,7 @@ theorem abpEffDiffusion_zero_beta (D w : ℝ) {γ Dr : ℝ}
   field_simp [hDr, hγDr]
   ring
 
-/-- First-order dry-friction expansion (`eq:abp_effD_first_order`, Eq. 54):
+/-- First-order dry-friction expansion (`eq:abp_effD_first_order`, Eq. 75):
 $D_{\mathrm{eff}}^{(2)} = D(1 - 2\tilde{\beta}) +
 \frac{w^2}{2D_{\mathrm{r}}}\bigl(1 - \frac{3D_{\mathrm{r}} + 4\gamma}{2(D_{\mathrm{r}} + \gamma)}
 \tilde{\beta}\bigr) + \mathcal{O}(\tilde{\beta}^2)$, with exact remainder proportional to

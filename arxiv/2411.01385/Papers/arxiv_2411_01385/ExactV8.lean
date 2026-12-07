@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hong Sheng Tan, "Optimal Cosine Polynomials
-   for Riemann Zeta Zero-Free Region", arXiv:2411.01385v1, https://arxiv.org/abs/2411.01385v1.
+   for Riemann Zeta Zero-Free Region", arXiv:2411.01385v2, https://arxiv.org/abs/2411.01385v2.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.Calculus.ContDiff.RCLike
 /-!
 # Primal Witness, Section 8 Reductions, Certified Enclosures, and Errata for $V_8$
 
-This module formalizes Section 8 and Theorem 1.2 of `arXiv:2411.01385v1` (`T_1`, `T_2`,
+This module formalizes Section 8 and Theorem 1.2 of `arXiv:2411.01385v2` (`T_1`, `T_2`,
 `T_{2,1..4}`, KKT necessary conditions under LICQ, coercive quadratic penalty convergence,
 interval reduction `VConst_eight_eq_sInf_Icc`, certified lower bound `VConst_eight_ge_lower`,
 sharp 8-decimal enclosure `VConst_eight_bounds`, and relaxed infimum identity
@@ -46,17 +46,17 @@ Section 8. All results are proved under standard Lean axioms.
 
 ## Source correspondence
 
-* `arXiv:2411.01385v1`, Theorem 1.2 and Section 8 (lines 194--197, 1862--2128):
+* `arXiv:2411.01385v2`, Theorem 1.2 and Section 8 (lines 194--197, 1862--2128):
   `x8WitnessVec`, `problemT2`, `problemT2_1..4`, `VConst_eight_eq_sInf_Icc`,
   `chi_eight_ratio_ge_lower`, `VConst_eight_bounds`, `VConst_eight_eq_sInf_t2Val`.
 
 ## Formalization Notes
 
-* `arXiv:2411.01385v1`, Theorem 1.2 and Section 8 (lines 196, 1957, 2123): the paper reports exact
+* `arXiv:2411.01385v2`, Theorem 1.2 and Section 8 (lines 196, 1957, 2123): the paper reports exact
   equality `V_8 = 34.5399155`, whereas the true extremal value satisfies
   `34.53991545 ≤ V_8 < 34.53991549`, strictly below `34.5399155` (`VConst_eight_lt_paper`,
   `VConst_eight_bounds`).
-* `arXiv:2411.01385v1`, Section 8 (lines 1961--1964, 2094--2097): the printed 7-digit vector
+* `arXiv:2411.01385v2`, Section 8 (lines 1961--1964, 2094--2097): the printed 7-digit vector
   `sec8PaperT` violates both the normalization `H_1(t) = 1` (`1 < fejerAutocorr 8 0 sec8PaperT`)
   and the inequality constraint `G_4(t) ≥ 0` (`fejerAutocorr 8 5 sec8PaperT < 0`), so
   `sec8PaperT ∉ (problemT2 a).feasibleSet` for every `a` (`sec8PaperT_not_feasible`).
@@ -867,7 +867,7 @@ theorem VConst_eight_eq_sInf_t2Val :
 
 /-! ### Part 4: Section 8 Source Discrepancies -/
 
-/-- The 7-digit rounded candidate vector `t` printed in Section 8 of `arXiv:2411.01385v1`. -/
+/-- The 7-digit rounded candidate vector `t` printed in Section 8 of `arXiv:2411.01385v2`. -/
 noncomputable def sec8PaperT : EuclideanSpace ℝ (Fin 9) :=
   WithLp.toLp 2 ![1246536 / 10000000, 3805581 / 10000000, 5968565 / 10000000,
     5888198 / 10000000, 3562317 / 10000000, 912429 / 10000000,

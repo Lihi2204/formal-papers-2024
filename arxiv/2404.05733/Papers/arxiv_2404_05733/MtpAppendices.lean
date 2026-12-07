@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bojan Banjac, Branko Malesevic, Milos
    Micovic, Bojana Mihailovic, Milica Savatovic, "The best possible constants approach for
-   Wilker-Cusa-Huygens inequalities via stratification", arXiv:2404.05733 (v1),
-   https://arxiv.org/abs/2404.05733v1, DOI: https://doi.org/10.2298/AADM240308012B. Original paper
+   Wilker-Cusa-Huygens inequalities via stratification", arXiv:2404.05733 (v2),
+   https://arxiv.org/abs/2404.05733v2, DOI: https://doi.org/10.2298/AADM240308012B. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,11 +20,11 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Mixed Trigonometric-Polynomial Positivity Proofs (`arXiv:2404.05733v1`, Appendices A1–A7)
+# Mixed Trigonometric-Polynomial Positivity Proofs (`arXiv:2404.05733v2`, Appendices A1–A7)
 
 This module defines the seven mixed trigonometric-polynomial (MTP) numerator functions
 `fA1` through `fA7` from Appendices A1–A7 of Banjac–Malešević–Mićović–Mihailović–Savatović
-(`arXiv:2404.05733v1`), along with `_def` and `@[simp]` `_apply` API lemmas and complete proofs
+(`arXiv:2404.05733v2`), along with `_def` and `@[simp]` `_apply` API lemmas and complete proofs
 that each function is strictly positive on its target subinterval of `(0, π / 2]`.
 
 Every proof follows the four-stage MTP scheme using canonical alternating Maclaurin bounds

@@ -1,6 +1,8 @@
 # A Decentralized Market Mechanism for Energy Communities under Operating Envelopes
 
-Lean 4 formalization of `arXiv:2402.17201v1` (*A Decentralized Market Mechanism for Energy
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2402.17201v3` (*A Decentralized Market Mechanism for Energy
 Communities under Operating Envelopes*, Ahmed S. Alahmed, Guido Cavraro, Andrey Bernstein, and
 Lang Tong, 2024), verified completely under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`) with zero `sorry`s and zero external megatheorems.
@@ -8,7 +10,7 @@ Lang Tong, 2024), verified completely under standard Lean axioms (`propext`, `Cl
 ## Formalization Notes
 
 The notes below record four minor statement discrepancies identified while formalizing
-`arXiv:2402.17201v1` (*A Decentralized Market Mechanism for Energy Communities under Operating
+`arXiv:2402.17201v3` (*A Decentralized Market Mechanism for Energy Communities under Operating
 Envelopes*, Ahmed S. Alahmed, Guido Cavraro, Andrey Bernstein, and Lang Tong, 2024) in Lean 4,
 together with the corresponding statement refinements and machine-checked counterexamples in
 `Papers/arxiv_2402_17201/ExamplesAndErrata.lean`. Every counterexample is instantiated on genuine
@@ -19,7 +21,7 @@ all standing community and operating-envelope assumptions of `ECmodel.tex`.
 
 ### Note 1 — Domain of the Dynamic Prices in Proposition 1 (`MktMech.tex:65-69`)
 
-- **Compiled source (`arXiv:2402.17201v1`, `MktMech.tex:65-69`, `appendixB_v2/PriceOrderLem.tex:1-8`)**:
+- **Compiled source (`arXiv:2402.17201v3`, `MktMech.tex:65-69`, `appendixB_v2/PriceOrderLem.tex:1-8`)**:
   Proposition 1 writes
   $$\chi^+(r_{\mathcal{N}}) \ge \pi^+ \ge \chi^z(r_{\mathcal{N}}) \ge \pi^- \ge \chi^-(r_{\mathcal{N}}) \ge 0$$
   at a single common argument $r_{\mathcal{N}}$, where `MktMech.tex:54-56` defines $\chi^+(r_{\mathcal{N}})$,
@@ -47,7 +49,7 @@ all standing community and operating-envelope assumptions of `ECmodel.tex`.
 
 ### Note 2 — Boundary & Plateau Conditions in Corollary 1 (`VoC.tex:8-16`)
 
-- **Compiled source (`arXiv:2402.17201v1`, `VoC.tex:8-16`, `appendixB_v2/VoCPve.tex:1`)**:
+- **Compiled source (`arXiv:2402.17201v3`, `VoC.tex:8-16`, `appendixB_v2/VoCPve.tex:1`)**:
   Under $\pi^- < \pi^+$, $\sum_{i\in\mathcal{N}} \overline{z}_i < \overline{z}_{\mathcal{N}}$, and
   $\sum_{i\in\mathcal{N}} \underline{z}_i > \underline{z}_{\mathcal{N}}$, Corollary 1 states that
   $\mathrm{VoC}_i^{\chi^*,\mathrm{NEM}} = 0$ if and only if one of three cases holds:
@@ -95,7 +97,7 @@ all standing community and operating-envelope assumptions of `ECmodel.tex`.
 
 ### Note 3 — Comparative Statics in Proposition 2 (`VoC.tex:30-61`, `appendixB_v2/CompStatics.tex:4-20`)
 
-- **Compiled source (`arXiv:2402.17201v1`, `VoC.tex:31-61`, `appendixB_v2/CompStatics.tex:4-20`)**:
+- **Compiled source (`arXiv:2402.17201v3`, `VoC.tex:31-61`, `appendixB_v2/CompStatics.tex:4-20`)**:
   1. `VoC.tex:35` states in prose that $\mathrm{VoC}_i^{\chi^*,\mathrm{NEM}}$ monotonically increases
      with $\pi^-$ when $r_{\mathcal{N}} \in (\sigma_3, \sigma_4)$ and $r_i \le \Delta_4^i$, whereas
      Table I (`\label{tab:PropDepiction}`, `VoC.tex:50-54`, column 4, blue symbols) shows `↓` for
@@ -136,7 +138,7 @@ all standing community and operating-envelope assumptions of `ECmodel.tex`.
 
 ### Note 4 — Closed Device Consumption Box in Lemma 3 (`appendixB_v2/WelfareLem_v2.tex:4`)
 
-- **Compiled source (`arXiv:2402.17201v1`, `appendixB_v2/WelfareLem_v2.tex:4,16`)**:
+- **Compiled source (`arXiv:2402.17201v3`, `appendixB_v2/WelfareLem_v2.tex:4,16`)**:
   Display equation (4) writes strict box inequalities $0 < d_i < \overline{d}_i$ in the centralized
   welfare maximization problem, while line 16 defines the optimizer on the closed interval via
   $d_i^x := [f_i(x)]_0^{\overline{d}_i}$ (matching the closed box
@@ -164,7 +166,7 @@ all standing community and operating-envelope assumptions of `ECmodel.tex`.
 - **Title**: *A Decentralized Market Mechanism for Energy Communities under Operating Envelopes*
 - **Author(s)**: Ahmed S. Alahmed, Guido Cavraro, Andrey Bernstein, Lang Tong
 - **Copyright**: Copyright © 2024 Ahmed S. Alahmed, Guido Cavraro, Andrey Bernstein, Lang Tong (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2402.17201 (`arXiv:2402.17201v1`); arXiv eess.SY (2024)
+- **Source**: https://arxiv.org/abs/2402.17201 (`arXiv:2402.17201v3`); arXiv eess.SY (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -172,7 +174,7 @@ all standing community and operating-envelope assumptions of `ECmodel.tex`.
 ## Scope & Highlights
 
 Every formalizable definition, pricing axiom, policy construction, proposition, lemma, theorem,
-corollary, and comparative-statics table entry of `arXiv:2402.17201v1` is formalized inside
+corollary, and comparative-statics table entry of `arXiv:2402.17201v3` is formalized inside
 `namespace Papers.arxiv_2402_17201` and exported via `Papers/arxiv_2402_17201.lean` under
 standard Lean axioms:
 

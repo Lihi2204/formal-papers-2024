@@ -26,17 +26,16 @@ import TauCeti.GroupTheory.Perm.Basic
 /-!
 # Rank-1 Kasteleyn Theory, Berezin Integrals, and Surface Dimer Counts
 
-Formalizes Section III (`\label{sec:rank_1_dimer}`, lines 406–654) and Appendix A
-(`\label{app:grassmann}`, lines 982–1101) of Sri Tata, *Rank-$N$ Dimer Models on Surfaces*
-(`arXiv:2408.12066v1`):
+Formalizes Section III (`main.tex:406–654`) and Appendix A (`main.tex:982–1101`) of Sri Tata,
+*Rank-$N$ Dimer Models on Surfaces* (`arXiv:2408.12066v1`):
 
-1. **Berezin determinant representation (Appendix A, `\ref{prop:grassmanInt_equals_det}`)**:
+1. **Berezin determinant representation (Appendix A, Proposition 7)**:
    exports `berezinIntegral_prod_one_sub_eq_det`, `berezinIntegral_nilpotentExp_eq_det`, and
    `berezinIntegral_exp_eq_det` wrapping `ExteriorAlgebra.berezinPairInt_*`.
 2. **Kasteleyn matrix and Leibniz dimer expansion**: defines the multigraph-safe
    `kasteleynMatrix R ε bIdx wIdx`, proves vertex gauge covariance under `(gB, gW)`, and expands
    `det(kasteleynMatrix)` over `DimerCover Γ` (`det_kasteleynMatrix_eq_sum_dimerCover`).
-3. **Alternating-cycle Grassmann sign identity (Lemma `\ref{lem:grassmann_equals_winding}`)**:
+3. **Alternating-cycle Grassmann sign identity (Lemma 2)**:
    specializes `ExteriorAlgebra.prod_alternatingCycle_grassmann` to `κ := Γ.B ⊕ Γ.W`, verifies
    the doubled-edge `m = 1` base case, proves `alternatingCycle_grassmann_coeff_eq_loopSpinSign`
    and `prod_alternatingCycle_grassmann_eq_loopSpinSign` on `AlternatingCycle` using
@@ -86,9 +85,8 @@ Formalizes Section III (`\label{sec:rank_1_dimer}`, lines 406–654) and Appendi
 
 ## Source correspondence
 
-- `main.tex`, `arXiv:2408.12066v1`, Section III
-  (lines 406–654, Lemma `\ref{lem:grassmann_equals_winding}`, Eqs. (20)–(21)) and Appendix A
-  (lines 982–1101, Proposition `\ref{prop:grassmanInt_equals_det}`).
+- `main.tex`, `arXiv:2408.12066v1`, Section III (lines 406–654, Lemma 2, Eqs. (20)–(21)) and
+  Appendix A (lines 982–1101, Proposition 7).
 -/
 
 public section
@@ -444,7 +442,7 @@ theorem prod_doubledEdge_grassmann_kasteleyn
     Fin.prod_univ_one, Nat.reduceAdd, neg_one_sq, units_int_cast_sq, one_smul] at h
   exact h
 
-/-- **Winding-to-Grassmann sign matching** (`lem:grassmann_equals_winding`,
+/-- **Winding-to-Grassmann sign matching** (Lemma 2,
 `main.tex:498–524`): for any bipartite alternating cycle `C : AlternatingCycle Γ R₀ m`
 (`m ≥ 1`), the Grassmann cycle coefficient equals
 `(PoincareHopf.loopSpinSign (C.relativeWinding ε) : R)`, where `C.relativeWinding ε` is the
@@ -459,7 +457,7 @@ theorem alternatingCycle_grassmann_coeff_eq_loopSpinSign
   have hcast := congrArg (Int.castRingHom R) hZ
   simpa using hcast.symm
 
-/-- **Alternating-cycle Grassmann equals winding** (`lem:grassmann_equals_winding`,
+/-- **Alternating-cycle Grassmann equals winding** (Lemma 2,
 `main.tex:504–524`): for any bipartite alternating cycle `C : AlternatingCycle Γ R₀ m`, the
 Grassmann product along `C` equals `(PoincareHopf.loopSpinSign (C.relativeWinding ε) : R)` times
 the ordered vertex monomial `∏ k, (ψ_{b_k} ψ̄_{b_k})(ψ_{w_k} ψ̄_{w_k})`. -/
@@ -590,8 +588,7 @@ theorem dimerGrassmannProd_def {R V : Type*} [CommRing R] [AddCommGroup V] [Modu
       (List.ofFn fun i : Fin n ↦
         (-(ε.sign (M.blackEdge (bIdx i)).1 : R)) •
           (ExteriorAlgebra.grassmannConjGen b (Sum.inl (bIdx i)) *
-            ExteriorAlgebra.grassmannGen b (Sum.inr (M.toEquiv (bIdx i))))).prod := by
-  rfl
+            ExteriorAlgebra.grassmannGen b (Sum.inr (M.toEquiv (bIdx i))))).prod := by rfl
 
 /-- Companion Grassmann product `∏_{i} (ε(e_i) ψ̄_{w_{τ(i)}} ψ_{b_i})` associated to the
 reference dimer cover `R` in the auxiliary variables `(ψ̄_w, ψ_b)`. -/
@@ -613,8 +610,7 @@ theorem refDimerConjGrassmannProd_def {S V : Type*} [CommRing S] [AddCommGroup V
       (List.ofFn fun i : Fin n ↦
         (ε.sign (R.blackEdge (bIdx i)).1 : S) •
           (ExteriorAlgebra.grassmannConjGen b (Sum.inr (R.toEquiv (bIdx i))) *
-            ExteriorAlgebra.grassmannGen b (Sum.inl (bIdx i)))).prod := by
-  rfl
+            ExteriorAlgebra.grassmannGen b (Sum.inl (bIdx i)))).prod := by rfl
 
 /-- Sign rewrite between `-ψ_{b_i} ψ̄_{w_{τ(i)}}` and `+ψ̄_{w_{τ(i)}} ψ_{b_i}` in the auxiliary
 Grassmann variables. -/
@@ -627,7 +623,7 @@ theorem refDimerConjGrassmannProd_eq_neg_swap {S V : Type*} [CommRing S] [AddCom
         (ExteriorAlgebra.grassmannGen b (Sum.inl (bIdx i)) *
           ExteriorAlgebra.grassmannConjGen b (Sum.inr (R.toEquiv (bIdx i))))).prod =
       refDimerConjGrassmannProd bIdx b R ε := by
-  rw [refDimerConjGrassmannProd_def]
+  rw [refDimerConjGrassmannProd_def bIdx b R ε]
   congr 1; congr 1; funext i
   rw [neg_smul, ← smul_neg]
   congr 1
@@ -917,8 +913,7 @@ noncomputable def refSign₁ {Γ : BipartiteRibbonGraph.{u}} {n : ℕ}
 theorem refSign₁_def {Γ : BipartiteRibbonGraph.{u}} {n : ℕ}
     (bIdx : Fin n ≃ Γ.B) (wIdx : Fin n ≃ Γ.W) (R : DimerCover Γ)
     (ε : KasteleynSigning Γ) :
-    refSign₁ bIdx wIdx R ε = (R.matchingPerm bIdx wIdx).sign * ∏ e ∈ R.edges, ε.sign e := by
-  rfl
+    refSign₁ bIdx wIdx R ε = (R.matchingPerm bIdx wIdx).sign * ∏ e ∈ R.edges, ε.sign e := by rfl
 
 /-- Covariance of `refSign₁` under vertex gauge transformations `(gB, gW)`. -/
 theorem refSign₁_gauge {Γ : BipartiteRibbonGraph.{u}} {n : ℕ}
@@ -944,7 +939,7 @@ theorem refSign₁_eq_of_sign_eq_one {Γ : BipartiteRibbonGraph.{u}} {n : ℕ}
     (bIdx : Fin n ≃ Γ.B) (wIdx : Fin n ≃ Γ.W) (R : DimerCover Γ)
     (ε : KasteleynSigning Γ) (hR : ∀ e ∈ R.edges, ε.sign e = 1) :
     refSign₁ bIdx wIdx R ε = (R.matchingPerm bIdx wIdx).sign := by
-  rw [refSign₁_def, Finset.prod_eq_one hR, mul_one]
+  rw [refSign₁_def bIdx wIdx R ε, Finset.prod_eq_one hR, mul_one]
 
 /-- **Rank-1 Kasteleyn theorem on surfaces**: over any commutative ring `S`, the Kasteleyn
 determinant equals `refSign₁ bIdx wIdx R ε` times the spin-weighted sum over dimer covers of `Γ`.
@@ -1036,8 +1031,7 @@ noncomputable def homologyDimerCount {Γ : BipartiteRibbonGraph.{u}} (R : DimerC
 theorem homologyDimerCount_def {Γ : BipartiteRibbonGraph.{u}} (R : DimerCover Γ)
     (ξ : SurfaceHomologyZ2 Γ) :
     homologyDimerCount R ξ =
-      Fintype.card {M : DimerCover Γ // toSurfaceHomology Γ (dimerDiffCycle M R) = ξ} := by
-  rfl
+      Fintype.card {M : DimerCover Γ // toSurfaceHomology Γ (dimerDiffCycle M R) = ξ} := by rfl
 
 /-- Partitioning `DimerCover Γ` by `[M ⊔ R] ∈ H_1(Σ, ZMod 2)` sums `homologyDimerCount R ξ` to
 `Fintype.card (DimerCover Γ)`. -/
@@ -1056,8 +1050,7 @@ noncomputable def signingOfSpin {Γ : BipartiteRibbonGraph.{u}} (R : DimerCover 
 /-- Definitional unfolding of `signingOfSpin`. -/
 theorem signingOfSpin_def {Γ : BipartiteRibbonGraph.{u}} (R : DimerCover Γ)
     (η : QuadraticRefinement (surfaceIntersectionForm Γ)) :
-    signingOfSpin R η = (exists_kasteleynSigning_ref_one R η).choose := by
-  rfl
+    signingOfSpin R η = (exists_kasteleynSigning_ref_one R η).choose := by rfl
 
 /-- `signingOfSpin R η` realizes the spin quadratic refinement `η`. -/
 @[simp]

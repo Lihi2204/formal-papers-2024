@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kaïs Ammari, Eric Bonnetier, Alessandro
    Duca, "Networks of sign-changing metamaterials: existence and spectral properties",
-   arXiv:2407.06661 (v1), https://arxiv.org/abs/2407.06661. Original paper copyright (c) 2024
+   arXiv:2407.06661 (v2), https://arxiv.org/abs/2407.06661. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (Section 5; see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import TauCeti.Analysis.Normed.Lp.Basic
 
 This module formalizes Section 7.2 (`\eqref{condis_tad1bis}`, `\eqref{id1}`, `\eqref{id2}`, and
 Proposition `\ref{prop-Riesz_1bis}`, `ammari_bonnetier_duca.tex:1458--1493`) of
-Ammari--Bonnetier--Duca (`arXiv:2407.06661v1`) under standard Lean axioms.
+Ammari--Bonnetier--Duca (`arXiv:2407.06661v2`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -64,7 +64,7 @@ Ammari--Bonnetier--Duca (`arXiv:2407.06661v1`) under standard Lean axioms.
 
 ## Formalization Notes
 
-* Proposition `\ref{prop-Riesz_1bis}` (`arXiv:2407.06661v1`, L1490--1492) asserts that the
+* Proposition `\ref{prop-Riesz_1bis}` (`arXiv:2407.06661v2`, L1490--1492) asserts that the
   positive-eigenvalue pseudo-eigenfunctions `(ψ̃^n)_{n ≥ 1}` of `Ã` (`tadpoleAltOperator`) form a
   Riesz basis of `L²(𝒯)` without requiring `kMinus > 0`. When `kMinus < 0`, this fails in two
   ways: (i) for every `-2 < kMinus < 0` (e.g. `L₁ = 2, L₂ = 1, kMinus = -1`), `Ã` has a

@@ -1,5 +1,7 @@
 # Generalized Variable Projection for Multiple Right-Hand Sides
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical foundations, matrix calculus derivations, generalized multiple right-hand side (MRHS) variable projection reduction, and atmospheric trace gas radiative transfer model from Adelina Bärligea, Philipp Hochstaffl, and Franz Schreier, *"A Generalized Variable Projection Algorithm for Least Squares Problems in Atmospheric Remote Sensing"* (`arXiv:2401.02301v1`, *Mathematics* 2023, 11, 2839).
 
 ## Formalization Notes

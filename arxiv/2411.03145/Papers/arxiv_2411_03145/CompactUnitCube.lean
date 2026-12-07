@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Philipp J. di Dio, "Absolutely Continuous
    Representing Measures of Moment Sequences with an Emphasis on the Regularity of the
-   Densities", arXiv:2411.03145v1, https://arxiv.org/abs/2411.03145. Original paper copyright (c)
+   Densities", arXiv:2411.03145v2, https://arxiv.org/abs/2411.03145. Original paper copyright (c)
    2024 Philipp J. di Dio, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode, Sec. 5).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -42,7 +42,7 @@ import TauCeti.MeasureTheory.VectorMeasure.WithDensity
 
 This module formalizes Section 3 (`\label{sec:full01}`, lines 468–606) of Philipp J. di Dio,
 *"Absolutely Continuous Representing Measures of Moment Sequences with an Emphasis on the
-Regularity of the Densities"* (`arXiv:2411.03145v1`), proved under standard Lean axioms.
+Regularity of the Densities"* (`arXiv:2411.03145v2`), proved under standard Lean axioms.
 Corollary 3.5 on `[0, 1]^n` is split into `Papers.arxiv_2411_03145.CompactUnitCubeMultiv`.
 
 ## Main declarations
@@ -79,14 +79,14 @@ Corollary 3.5 on `[0, 1]^n` is split into `Papers.arxiv_2411_03145.CompactUnitCu
 
 ## Formalization notes
 
-* **Theorem 3.2 (`\label{thm:AbsCont}`, lines 541–575, `arXiv:2411.03145v1`)**: Condition (i)
+* **Theorem 3.2 (`\label{thm:AbsCont}`, lines 541–575, `arXiv:2411.03145v2`)**: Condition (i)
   requires piecewise continuity of `f : [0, 1] → ℝ`, claiming on line 574 that `μ((-\infty, x])`
   is piecewise continuous for every `C([0, 1], ℝ)`-regular signed measure `μ`. Taking
   `μ = ∑_{m ≥ 0} 2^{-(m + 1)} (δ_{q_m} - δ_1)` over an enumeration `(q_m)` of `ℚ ∩ (0, 1)` gives
   a sequence satisfying (ii) with no `L¹` representative continuous outside a finite set
   (`absCont_piecewiseContinuous_counterexample`); bounded `volume`-a.e. continuity gives the sharp
   equivalence `absCont_unitInterval_iff`.
-* **Example 3.4 (`\label{exm:counter2}`, line 598, `arXiv:2411.03145v1`)**: The compiled formula
+* **Example 3.4 (`\label{exm:counter2}`, line 598, `arXiv:2411.03145v2`)**: The compiled formula
   `f'(x) = sin(x^{-2}) - 2 x^{-2} sin(x^{-2})` on `(0, 1)` has `sin` in place of `cos`, witnessed
   at `x = 1 / √π` in `counter2_compiled_deriv_typo_counterexample`.
 -/

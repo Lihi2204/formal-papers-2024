@@ -10,16 +10,18 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.Analysis.Calculus.ContDiff.Deriv
-public import Mathlib.Analysis.Calculus.Deriv.MeanValue
-public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
+public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Normed.Lp.lpSpace
 public import Mathlib.Dynamics.FixedPoints.Defs
-public import Mathlib.Dynamics.PeriodicPts.Defs
-public import Mathlib.Topology.Algebra.InfiniteSum.NatInt
+public import Mathlib.Topology.Algebra.InfiniteSum.Defs
 
+import Mathlib.Analysis.Calculus.ContDiff.Deriv
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Dynamics.OmegaLimit
+import Mathlib.Topology.Algebra.InfiniteSum.NatInt
 
 /-!
 # Preliminaries, Operators $F$ and $W$, and Reduction to Two Dimensions
@@ -30,17 +32,17 @@ U. A. Rozikov, *Dynamical systems of an infinite-dimensional non-linear operator
 ## Main declarations
 
 - `IsInvariantSet`, `IsAttractingFixedPt`, `IsRepellingFixedPt`, `IsHyperbolicFixedPt1D`,
-  `omegaLimitSet`: discrete-time dynamical systems notions (`\label{fp}`, Section 2).
+  `omegaLimitSet`: discrete-time dynamical systems notions (Definition 1, Section 2).
 - `isAttractingFixedPt_of_norm_deriv_lt_one`, `isRepellingFixedPt_of_one_lt_norm_deriv`:
   hyperbolic fixed-point stability and instability on $X \subset \mathbb{R}$.
 - `l1Pos`: the positive cone $\{x \in \ell^1(\mathbb{N}, \mathbb{R}) \mid \forall n, 0 < x_n\}$.
-- `opF`: the infinite-dimensional non-linear operator $F : l^1_+ \to l^1_+$ (`\eqref{e4o}`),
+- `opF`: the infinite-dimensional non-linear operator $F : l^1_+ \to l^1_+$ (Eq. (2.2)),
   incorporating invariance of $l^1_+$ (Lemma 1).
-- `opW`, `opWSym`: the two-dimensional operator $W$ (`\eqref{op}`) and its symmetric case
+- `opW`, `opWSym`: the two-dimensional operator $W$ (Eq. (2.3)) and its symmetric case
   $L_1 = L_2 = L$.
 - `projOddEven_opF`, `projOddEven_iterate_opF`, `isFixedPt_opF_iff`,
   `tendsto_iterate_opF_of_tendsto_iterate_opW`: exact reduction of trajectories, fixed points,
-  and limit points of $F$ to $W$ (`\label{Le}`, `\eqref{xab}`).
+  and limit points of $F$ to $W$ (Lemma 2, Remark 2, Eq. (2.4)).
 -/
 
 public section
@@ -160,10 +162,10 @@ end DynamicalSystems
 
 section OneDimHyperbolic
 
-/-- A fixed point `xStar` of `f : ℝ → ℝ` is hyperbolic if `|deriv f xStar| ≠ 1`
-(Section 2, Definition 3). -/
+/-- A fixed point `xStar` of `f : ℝ → ℝ` is hyperbolic if `f` is differentiable at `xStar`
+and `|deriv f xStar| ≠ 1` (Section 2, Definition 3). -/
 def IsHyperbolicFixedPt1D (f : ℝ → ℝ) (xStar : ℝ) : Prop :=
-  IsFixedPt f xStar ∧ |deriv f xStar| ≠ 1
+  IsFixedPt f xStar ∧ DifferentiableAt ℝ f xStar ∧ |deriv f xStar| ≠ 1
 
 /-- Theorem 1(1): if `X ⊆ ℝ` is open, `f : ℝ → ℝ` maps `X` into `X` and is
 `C^1` on `X`, and `xStar ∈ X` is a fixed point with `|deriv f xStar| < 1`, then `xStar` is an
@@ -336,12 +338,12 @@ abbrev l1Pos : Type :=
   {x : lp (fun _ : ℕ ↦ ℝ) 1 // ∀ n : ℕ, 0 < x n}
 
 /-- Sum of even-indexed coordinates `∑' k, x (2 * k)` (corresponding to odd 1-based indices
-`2n - 1` in `\eqref{e4o}`). -/
+`2n - 1` in Eq. (2.2)). -/
 noncomputable def oddSum (x : lp (fun _ : ℕ ↦ ℝ) 1) : ℝ :=
   ∑' k : ℕ, x (2 * k)
 
 /-- Sum of odd-indexed coordinates `∑' k, x (2 * k + 1)` (corresponding to even 1-based indices
-`2n` in `\eqref{e4o}`). -/
+`2n` in Eq. (2.2)). -/
 noncomputable def evenSum (x : lp (fun _ : ℕ ↦ ℝ) 1) : ℝ :=
   ∑' k : ℕ, x (2 * k + 1)
 
@@ -396,7 +398,7 @@ lemma oddSum_pos (x : l1Pos) : 0 < oddSum x.1 :=
 lemma evenSum_pos (x : l1Pos) : 0 < evenSum x.1 :=
   (summable_odd_l1 x.1).tsum_pos (fun k ↦ (x.2 (2 * k + 1)).le) 0 (x.2 1)
 
-/-- The raw coordinate formula for the infinite-dimensional operator `F` (`\eqref{e4o}`). -/
+/-- The raw coordinate formula for the infinite-dimensional operator `F` (Eq. (2.2)). -/
 noncomputable def opFRaw (θ : ℝ) (lam x : l1Pos) (n : ℕ) : ℝ :=
   if Even n then
     lam.1 n * ((1 + oddSum x.1) / (1 + θ + ‖x.1‖)) ^ 2
@@ -441,8 +443,8 @@ lemma opFRaw_memℓp {θ : ℝ} (hθ : 0 < θ) (lam x : l1Pos) :
   rw [Real.norm_eq_abs, abs_of_pos (opFRaw_pos hθ lam x n)]
   exact (opFRaw_lt_lam hθ lam x n).le
 
-/-- Lemma 1 (`\label{e4o}`, line 209): for `θ > 0` and `λ ∈ l¹₊`, the infinite-dimensional
-operator `F` maps `l¹₊` into itself. -/
+/-- Lemma 1 (line 209; operator of Eq. (2.2)): for `θ > 0` and `λ ∈ l¹₊`, the
+infinite-dimensional operator `F` maps `l¹₊` into itself. -/
 noncomputable def opF {θ : ℝ} (hθ : 0 < θ) (lam : l1Pos) (x : l1Pos) : l1Pos :=
   ⟨⟨opFRaw θ lam x, opFRaw_memℓp hθ lam x⟩, opFRaw_pos hθ lam x⟩
 
@@ -477,7 +479,7 @@ def R2Nonneg : Set (ℝ × ℝ) :=
 lemma mem_r2Nonneg_iff (z : ℝ × ℝ) : z ∈ R2Nonneg ↔ 0 ≤ z.1 ∧ 0 ≤ z.2 :=
   Iff.rfl
 
-/-- The two-dimensional non-linear operator `W : ℝ² → ℝ²` (`\eqref{op}`). -/
+/-- The two-dimensional non-linear operator `W : ℝ² → ℝ²` (Eq. (2.3)). -/
 @[expose] noncomputable def opW (θ L₁ L₂ : ℝ) (z : ℝ × ℝ) : ℝ × ℝ :=
   (L₁ * ((1 + z.1) / (1 + θ + z.1 + z.2)) ^ 2,
    L₂ * ((1 + z.2) / (1 + θ + z.1 + z.2)) ^ 2)
@@ -521,9 +523,9 @@ lemma mapsTo_opWSym_R2Nonneg {θ L : ℝ} (hL : 0 < L) :
   rintro ⟨x, y⟩ ⟨hx, hy⟩
   refine ⟨mul_nonneg hL.le (sq_nonneg _), mul_nonneg hL.le (sq_nonneg _)⟩
 
-/-! ### Reduction of the Infinite-Dimensional System `F` to `W` (Lemma 2 `\label{Le}`) -/
+/-! ### Reduction of the Infinite-Dimensional System `F` to `W` (Lemma 2) -/
 
-/-- Lemma 2 (`\label{Le}`, `\eqref{ef4}`): the coordinate-sum projection
+/-- Lemma 2 (lines 225–249): the coordinate-sum projection
 `x ↦ (oddSum x, evenSum x)` semi-conjugates `F` on `l¹₊` to `W` on `ℝ²₊`. -/
 theorem projOddEven_opF {θ : ℝ} (hθ : 0 < θ) (lam x : l1Pos) :
     (oddSum (opF hθ lam x).1, evenSum (opF hθ lam x).1) =
@@ -543,7 +545,7 @@ theorem projOddEven_opF {θ : ℝ} (hθ : 0 < θ) (lam x : l1Pos) :
     dsimp [evenSum]
     ring
 
-/-- Iterated semi-conjugacy (`\eqref{me}`): for all `m : ℕ`,
+/-- Iterated semi-conjugacy (lines 262–267): for all `m : ℕ`,
 `(oddSum (F^[m] x), evenSum (F^[m] x)) = W^[m] (oddSum x, evenSum x)`. -/
 theorem projOddEven_iterate_opF {θ : ℝ} (hθ : 0 < θ) (lam x : l1Pos) (m : ℕ) :
     (oddSum ((opF hθ lam)^[m] x).1, evenSum ((opF hθ lam)^[m] x).1) =
@@ -553,7 +555,7 @@ theorem projOddEven_iterate_opF {θ : ℝ} (hθ : 0 < θ) (lam x : l1Pos) (m : �
   | succ m ih =>
     rw [Function.iterate_succ_apply', Function.iterate_succ_apply', projOddEven_opF, ih]
 
-/-- Explicit coordinate reconstruction along trajectories (`\eqref{er}`): for `m ≥ 1`,
+/-- Explicit coordinate reconstruction along trajectories (lines 269–275): for `m ≥ 1`,
 every coordinate of `F^[m] x` is determined by `W^[m] (oddSum x, evenSum x)`. -/
 theorem iterate_opF_apply_even {θ : ℝ} (hθ : 0 < θ) (lam x : l1Pos) (m k : ℕ) :
     ((opF hθ lam)^[m + 1] x).1 (2 * k) =
@@ -636,7 +638,7 @@ lemma evenSum_liftToL1Pos (lam : l1Pos) {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
   rw [tsum_mul_left]
   exact div_mul_cancel₀ b hL2
 
-/-- Lemma 2 (`\label{Le}`, line 250): `(a, b) ∈ ℝ²₊` is a fixed point of `W` if and only if
+/-- Lemma 2 (line 250): `(a, b) ∈ ℝ²₊` is a fixed point of `W` if and only if
 `liftToL1Pos lam ha hb` is a fixed point of `F`, and every fixed point of `F` arises uniquely in
 this way. -/
 theorem isFixedPt_opF_iff {θ : ℝ} (hθ : 0 < θ) (lam x : l1Pos) :
@@ -703,7 +705,7 @@ theorem isFixedPt_opF_iff {θ : ℝ} (hθ : 0 < θ) (lam x : l1Pos) :
               field_simp [hL2]
         _ = b / evenSum lam.1 * lam.1 (2 * k + 1) := by rw [h2]
 
-/-- Remark 2 (`\label{ob}`, `\eqref{xab}`): if the 2D trajectory `W^[m](oddSum x₀, evenSum x₀)`
+/-- Remark 2 (Eq. (2.4), lines 278–286): if the 2D trajectory `W^[m](oddSum x₀, evenSum x₀)`
 converges to `(a, b) ∈ ℝ²₊`, then the infinite-dimensional trajectory `F^[m](x₀)` converges in
 `l¹₊` (in `ℓ¹` norm) to `liftToL1Pos lam ha hb`. -/
 theorem tendsto_iterate_opF_of_tendsto_iterate_opW {θ : ℝ} (hθ : 0 < θ) (lam x₀ : l1Pos)

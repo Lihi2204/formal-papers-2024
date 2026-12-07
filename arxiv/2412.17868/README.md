@@ -1,5 +1,7 @@
 # Monochromatic Translated Product and Answering Sahasrabudhe's Conjecture (`arXiv:2412.17868v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Sayan Goswami, *Monochromatic Translated Product and Answering Sahasrabudhe's Conjecture* (`Sayan__1_.tex`, `arXiv:2412.17868v3`, published in *Advances in Combinatorics*, 2026:2, 6 pp., DOI `10.19086/aic.2026.2`).
 
 ## Formalization Notes

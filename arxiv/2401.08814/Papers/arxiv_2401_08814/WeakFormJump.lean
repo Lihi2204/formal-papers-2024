@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Uditnarayan Kouskiya and Amit Acharya,
    "Inviscid Burgers as a degenerate elliptic problem", arXiv:2401.08814 (2024-01-16),
-   https://arxiv.org/abs/2401.08814v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2401.08814v6. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4 (licensed under Apache-2.0); no
@@ -26,7 +26,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 Equivalence between the distributional weak form of a one-dimensional conservation law on an open
 space-time rectangle and the piecewise classical PDE coupled with the Rankine–Hugoniot jump
 condition along a smooth discontinuity curve, from Appendix C.2 of Kouskiya and Acharya,
-*Inviscid Burgers as a degenerate elliptic problem* (`arXiv:2401.08814v1`,
+*Inviscid Burgers as a degenerate elliptic problem* (`arXiv:2401.08814v6`,
 `new_appendix.tex`).
 
 ## Main declarations
@@ -45,7 +45,7 @@ condition along a smooth discontinuity curve, from Appendix C.2 of Kouskiya and 
 
 ## Source correspondence
 
-- Source paper: `new_appendix.tex` (`arXiv:2401.08814v1`).
+- Source paper: `new_appendix.tex` (`arXiv:2401.08814v6`).
 - `\label{sec:weak_form_implications}`,
   `\label{eq:weak_jump}`: all declarations in `WeakFormImplications`.
 

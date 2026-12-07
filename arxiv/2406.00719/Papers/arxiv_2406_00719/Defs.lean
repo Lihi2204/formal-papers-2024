@@ -18,6 +18,7 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Data.Matrix.Block
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 
+import Mathlib.Analysis.Calculus.ContDiff.Basic
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 /-!
@@ -54,11 +55,11 @@ and amplitude spaces.
 ## Source correspondence
 
 - `main.tex` (`arXiv:2406.00719v1`):
-  - Section 1 (`main.tex:110-152`), eqs. `\eqref{mode}`, `\eqref{GNL}`, `\eqref{EL}`:
+  - Section 1 (`main.tex:110-152`), eqs. (1.2), (1.3), (1.5):
     `SatisfiesFirstOrderQuasilinear1D`, `SatisfiesFirstOrderBalance1D`, `IsEquilibrium1D`,
     `IsFirstOrderMode1D`, `IsGenuinelyNonlinear1D`.
-  - Section 2 (`main.tex:168-236`), eqs. `\eqref{sos}`, `\eqref{drsos}`, `\eqref{fos}`,
-    `\eqref{fosm}`, `\eqref{fosb}`: `LinearSecondOrderSystem`, `SatisfiesSecondOrderLinear`,
+  - Section 2 (`main.tex:168-236`), eqs. (2.1), (2.2), (2.3),
+    (2.4), (2.5): `LinearSecondOrderSystem`, `SatisfiesSecondOrderLinear`,
     `pencil`, `dispersionPoly`, `amplitudeSpace`, `IsSemiStrictlyDefinitelyHyperbolic`, `A0`,
     `Ak`, `linearLiftSolution`, `SatisfiesFirstOrderLinear`, `firstOrderDirMat`,
     `firstOrderPencil`, `firstOrderDispersionPoly`, `liftedAmplitudeSpace`.
@@ -69,6 +70,7 @@ public section
 namespace Papers.arxiv_2406_00719
 
 open Matrix Polynomial
+open scoped ContDiff
 
 /-! ### Section 1: 1D First-Order Systems and Genuine Nonlinearity -/
 
@@ -88,7 +90,6 @@ def SatisfiesFirstOrderQuasilinear1D (Ω : Set (Fin n → ℝ))
     deriv (fun t ↦ V t p.2 i) p.1 +
       (A (V p.1 p.2)).mulVec (fun j ↦ deriv (fun x ↦ V p.1 x j) p.2) i = 0
 
-@[simp]
 lemma satisfiesFirstOrderQuasilinear1D_iff {Ω : Set (Fin n → ℝ)}
     {A : (Fin n → ℝ) → Matrix (Fin n) (Fin n) ℝ} {D : Set (ℝ × ℝ)}
     {V : ℝ → ℝ → Fin n → ℝ} :
@@ -110,7 +111,6 @@ def SatisfiesFirstOrderBalance1D (Ω : Set (Fin n → ℝ))
     deriv (fun t ↦ V t p.2 i) p.1 +
       (A (V p.1 p.2)).mulVec (fun j ↦ deriv (fun x ↦ V p.1 x j) p.2) i = G (V p.1 p.2) i
 
-@[simp]
 lemma satisfiesFirstOrderBalance1D_iff {Ω : Set (Fin n → ℝ)}
     {A : (Fin n → ℝ) → Matrix (Fin n) (Fin n) ℝ} {G : (Fin n → ℝ) → Fin n → ℝ}
     {D : Set (ℝ × ℝ)} {V : ℝ → ℝ → Fin n → ℝ} :
@@ -128,28 +128,26 @@ def IsEquilibrium1D (Ω : Set (Fin n → ℝ)) (G : (Fin n → ℝ) → Fin n �
     (Vstar : Fin n → ℝ) : Prop :=
   Vstar ∈ Ω ∧ G Vstar = 0
 
-@[simp]
 lemma isEquilibrium1D_iff {Ω : Set (Fin n → ℝ)} {G : (Fin n → ℝ) → Fin n → ℝ}
     {Vstar : Fin n → ℝ} :
     IsEquilibrium1D Ω G Vstar ↔ Vstar ∈ Ω ∧ G Vstar = 0 := Iff.rfl
 
-/-- A smooth eigenpair mode $(\lambda, R)$ of $V_t + A(V) V_x = 0$ on an open neighborhood
-$\Omega^* \subseteq \Omega$: $(-\lambda(V) I + A(V)) R(V) = 0$ and $R(V) \neq 0$ on $\Omega^*$,
-with $\lambda, R$ differentiable on $\Omega^*$. -/
+/-- A smooth ($C^\infty$) eigenpair mode $(\lambda, R)$ of $V_t + A(V) V_x = 0$ on an open
+neighborhood $\Omega^* \subseteq \Omega$: $(-\lambda(V) I + A(V)) R(V) = 0$ and $R(V) \neq 0$
+on $\Omega^*$, with $\lambda, R \in C^\infty(\Omega^*)$. -/
 def IsFirstOrderMode1D (Ω Ωs : Set (Fin n → ℝ))
     (A : (Fin n → ℝ) → Matrix (Fin n) (Fin n) ℝ)
     (lam : (Fin n → ℝ) → ℝ) (R : (Fin n → ℝ) → Fin n → ℝ) : Prop :=
   IsOpen Ωs ∧ Ωs ⊆ Ω ∧
-    (∀ V ∈ Ωs, DifferentiableAt ℝ lam V ∧ DifferentiableAt ℝ R V) ∧
+    ContDiffOn ℝ ∞ lam Ωs ∧ ContDiffOn ℝ ∞ R Ωs ∧
     ∀ V ∈ Ωs, R V ≠ 0 ∧ (-lam V • (1 : Matrix (Fin n) (Fin n) ℝ) + A V).mulVec (R V) = 0
 
-@[simp]
 lemma isFirstOrderMode1D_iff {Ω Ωs : Set (Fin n → ℝ)}
     {A : (Fin n → ℝ) → Matrix (Fin n) (Fin n) ℝ}
     {lam : (Fin n → ℝ) → ℝ} {R : (Fin n → ℝ) → Fin n → ℝ} :
     IsFirstOrderMode1D Ω Ωs A lam R ↔
       IsOpen Ωs ∧ Ωs ⊆ Ω ∧
-        (∀ V ∈ Ωs, DifferentiableAt ℝ lam V ∧ DifferentiableAt ℝ R V) ∧
+        ContDiffOn ℝ ∞ lam Ωs ∧ ContDiffOn ℝ ∞ R Ωs ∧
         ∀ V ∈ Ωs, R V ≠ 0 ∧
           (-lam V • (1 : Matrix (Fin n) (Fin n) ℝ) + A V).mulVec (R V) = 0 := Iff.rfl
 
@@ -159,7 +157,6 @@ def IsGenuinelyNonlinear1D (Ωs : Set (Fin n → ℝ))
     (lam : (Fin n → ℝ) → ℝ) (R : (Fin n → ℝ) → Fin n → ℝ) (Vstar : Fin n → ℝ) : Prop :=
   Vstar ∈ Ωs ∧ DifferentiableAt ℝ lam Vstar ∧ fderiv ℝ lam Vstar (R Vstar) ≠ 0
 
-@[simp]
 lemma isGenuinelyNonlinear1D_iff {Ωs : Set (Fin n → ℝ)}
     {lam : (Fin n → ℝ) → ℝ} {R : (Fin n → ℝ) → Fin n → ℝ} {Vstar : Fin n → ℝ} :
     IsGenuinelyNonlinear1D Ωs lam R Vstar ↔
@@ -179,12 +176,11 @@ theorem isFirstOrderMode1D_burgers :
     IsFirstOrderMode1D Set.univ Set.univ burgersA1D
       (fun V : Fin 1 → ℝ ↦ V 0) (fun _ : Fin 1 → ℝ ↦ fun _ ↦ 1) := by
   let L : (Fin 1 → ℝ) →L[ℝ] ℝ := ContinuousLinearMap.proj 0
-  refine ⟨isOpen_univ, Set.Subset.rfl, fun V _ ↦ ?_, fun V _ ↦ ?_⟩
-  · exact ⟨L.differentiableAt, differentiableAt_const _⟩
-  · refine ⟨fun h ↦ by simpa using congrFun h 0, ?_⟩
-    ext i
-    fin_cases i
-    simp [Matrix.mulVec, dotProduct]
+  refine ⟨isOpen_univ, Set.Subset.rfl, L.contDiff.contDiffOn, contDiffOn_const, fun V _ ↦ ?_⟩
+  refine ⟨fun h ↦ by simpa using congrFun h 0, ?_⟩
+  ext i
+  fin_cases i
+  simp [Matrix.mulVec, dotProduct]
 
 /-- The Burgers mode $(\lambda(V), R(V)) = (V_0, 1)$ is genuinely nonlinear at every reference
 state $V^* \in \mathbb{R}$. -/
@@ -236,7 +232,6 @@ def LinearSecondOrderSystem.SatisfiesSecondOrderLinear
       ∑ j : Fin d, ∑ k : Fin d, (S.B j k).mulVec
         (fderiv ℝ (fun q ↦ fderiv ℝ U q (0, Pi.single j 1)) p (0, Pi.single k 1)) = 0
 
-@[simp]
 lemma LinearSecondOrderSystem.satisfiesSecondOrderLinear_iff
     {D : Set (ℝ × (Fin d → ℝ))} {U : (ℝ × (Fin d → ℝ)) → Fin n → ℝ} :
     S.SatisfiesSecondOrderLinear D U ↔
@@ -553,7 +548,6 @@ def LinearSecondOrderSystem.SatisfiesFirstOrderLinear
     S.A0.mulVec (fderiv ℝ V p (1, 0)) +
       ∑ k : Fin d, (S.Ak k).mulVec (fderiv ℝ V p (0, Pi.single k 1)) = 0
 
-@[simp]
 lemma LinearSecondOrderSystem.satisfiesFirstOrderLinear_iff
     {D : Set (ℝ × (Fin d → ℝ))} {V : (ℝ × (Fin d → ℝ)) → FirstOrderState d n} :
     S.SatisfiesFirstOrderLinear D V ↔
@@ -656,7 +650,6 @@ lemma LinearSecondOrderSystem.liftedAmplitudeSpace_def :
     S.liftedAmplitudeSpace = fun ξ₀ ξ ↦
       (S.amplitudeSpace ξ₀ ξ).map (liftAmplitudeLin ξ₀ ξ) := by rfl
 
-@[simp]
 lemma LinearSecondOrderSystem.mem_liftedAmplitudeSpace_iff
     {ξ₀ : ℝ} {ξ : EuclideanSpace ℝ (Fin d)} {v : FirstOrderState d n} :
     v ∈ S.liftedAmplitudeSpace ξ₀ ξ ↔
@@ -670,7 +663,6 @@ def LinearSecondOrderSystem.IsFirstOrderNonzeroMode (ξ : EuclideanSpace ℝ (Fi
     (lam : ℝ) (R : Submodule ℝ (FirstOrderState d n)) : Prop :=
   lam ≠ 0 ∧ R ≠ ⊥ ∧ R = LinearMap.ker ((-lam) • S.A0 + S.firstOrderDirMat ξ).mulVecLin
 
-@[simp]
 lemma LinearSecondOrderSystem.isFirstOrderNonzeroMode_iff
     {ξ : EuclideanSpace ℝ (Fin d)} {lam : ℝ} {R : Submodule ℝ (FirstOrderState d n)} :
     S.IsFirstOrderNonzeroMode ξ lam R ↔

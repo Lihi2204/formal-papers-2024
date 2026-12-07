@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuri Ashrafyan, Diogo Gomes, "A
-   Fully-discrete Semi-Lagrangian scheme for a price formation MFG model", arXiv:2403.02785 (v1),
+   Fully-discrete Semi-Lagrangian scheme for a price formation MFG model", arXiv:2403.02785 (v2),
    https://arxiv.org/abs/2403.02785. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Analysis.Calculus.MeanValue
 
 This module proves the attainment, monotonicity, constant-translation invariance, and $C^2$
 consistency properties of the discrete Semi-Lagrangian dynamic programming operator `slStepOp` from
-Section 5 (`\label{sec:prop_est}`, Lemma 5.1 `\label{lem:disc_prop}`) of `arXiv:2403.02785v1`,
+Section 5 (`\label{sec:prop_est}`, Lemma 5.1 `\label{lem:disc_prop}`) of `arXiv:2403.02785v2`,
 together with an explicit counterexample showing the necessity of a spatial Lipschitz/growth bound
 for Lemma 5.1(iii) and an explicit non-degenerate witness of `IsDiscreteMFGSolution`, all proved
 in Lean with standard axioms.
@@ -64,7 +64,7 @@ in Lean with standard axioms.
 
 ## Formalization Notes
 
-* In `arXiv:2403.02785v1`, Lemma 5.1(iii) (`\label{lem:disc_prop}`, lines 552–556) states
+* In `arXiv:2403.02785v2`, Lemma 5.1(iii) (`\label{lem:disc_prop}`, lines 552–556) states
   consistency of $S_{\rho_n, h_n}(f, i, k)$ for every $f \in C^2(\mathbb{R} \times [0, T])$ without
   a growth or spatial Lipschitz bound on $x \mapsto f(x, t)$. For
   $l_0(\alpha) = \frac{1}{2}\alpha^2$, $V = 0$, $\bar{u} = 0$, $\varpi = 0$, and $f(x, t) = -x^4$,

@@ -1,21 +1,23 @@
 # Sensing Resource Allocation Against Data-Poisoning Attacks in Traffic Routing
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Sensing Resource Allocation Against Data-Poisoning Attacks in Traffic
-Routing* (`arXiv:2404.02876v1`).
+Routing* (`arXiv:2404.02876v2`).
 
 ## Formalization Notes
 
 The notes below record mathematical discrepancies identified in the compiled LaTeX source of Yue Yu,
 Adam J. Thorpe, Jesse Milzman, David Fridovich-Keil, and Ufuk Topcu, *Sensing Resource Allocation
-Against Data-Poisoning Attacks in Traffic Routing* (`arXiv:2404.02876v1`), together with compiling
+Against Data-Poisoning Attacks in Traffic Routing* (`arXiv:2404.02876v2`), together with compiling
 Lean 4 counterexamples and adjusted formulations. All source citations refer strictly to the active
-compiled LaTeX of `arXiv:2404.02876v1`.
+compiled LaTeX of `arXiv:2404.02876v2`.
 
 ---
 
 ### 1. Clustering Objective in Optimization
 
-- **Source location (`arXiv:2404.02876v1`)**: `selection/selection.tex`, lines 88--92.
+- **Source location (`arXiv:2404.02876v2`)**: `selection/selection.tex`, lines 88--92.
 - **Printed statement**:
   $$\underset{v^1, v^2, \ldots, v^{n_c}}{\mathrm{minimize}} \; \sum_{j=1}^{n_c} \sum_{i=1}^{n_a}
   \|v^i - \hat{z}^j_\star\|_1.$$
@@ -39,7 +41,7 @@ compiled LaTeX of `arXiv:2404.02876v1`.
 
 ### 2. Difference Matrix Entry vs. Gaussian Kullback–Leibler Divergence
 
-- **Source location (`arXiv:2404.02876v1`)**: `selection/selection.tex`, lines 130--135.
+- **Source location (`arXiv:2404.02876v2`)**: `selection/selection.tex`, lines 130--135.
 - **Printed statement**:
   $$M_{ij} = (\xi^{pj} - \xi^{qj})^\top (\Lambda^{pj} + \Lambda^{qj})^\dagger (\xi^{pj} - \xi^{qj}),$$
   followed by the prose claim: *"The value $M_{ij}$ gives the Kullback–Leibler divergence between
@@ -71,7 +73,7 @@ compiled LaTeX of `arXiv:2404.02876v1`.
 
 ### 3. Sensing Selection Matrix Definition (`selection/optimal_routing.tex`, lines 8--13)
 
-- **Source location (`arXiv:2404.02876v1`)**: `selection/optimal_routing.tex`, lines 8--13 and
+- **Source location (`arXiv:2404.02876v2`)**: `selection/optimal_routing.tex`, lines 8--13 and
   lines 34--36.
 - **Printed statement**: Defines $E \in \mathbb{R}^{n_m \times n_l}$ by
   $$E_{ij} = \begin{cases} 1, & \text{if } j \in \mathcal{M}, \\ 0, & \text{otherwise,} \end{cases}$$
@@ -95,7 +97,7 @@ compiled LaTeX of `arXiv:2404.02876v1`.
 
 ### 4. Minor Notational Typos Handled Quietly in Formalization
 
-The following minor typographical slips in `arXiv:2404.02876v1` have clear intended meanings from
+The following minor typographical slips in `arXiv:2404.02876v2` have clear intended meanings from
 surrounding equations and are noted for completeness:
 
 - `routing/routing.tex`, line 26: prose refers to `$F_{ij}$` immediately before display
@@ -121,7 +123,7 @@ surrounding equations and are noted for completeness:
 - **Copyright**: Copyright © 2024 Yue Yu, Adam J. Thorpe, Jesse Milzman, David Fridovich-Keil, and
   Ufuk Topcu (retained under the Creative Commons Attribution 4.0 International license)
 - **Source**: [https://arxiv.org/abs/2404.02876](https://arxiv.org/abs/2404.02876)
-  (`arXiv:2404.02876v1`, published 2024-04-03)
+  (`arXiv:2404.02876v2`, published 2024-04-03)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) —
   [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/)
   (legal code:
@@ -132,7 +134,7 @@ surrounding equations and are noted for completeness:
   [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: This Lean 4 formalization (all `.lean` modules under
   `Papers/arxiv_2404_02876/`, `Papers/arxiv_2404_02876.lean`, and `README.md`) is an
-  AI-generated formalization adapted from `arXiv:2404.02876v1`, translating the mathematical
+  AI-generated formalization adapted from `arXiv:2404.02876v2`, translating the mathematical
   models, equations, and theoretical claims into machine-checked Lean 4 definitions and proofs.
   No endorsement by or affiliation with the original authors or copyright holders is implied.
 
@@ -141,7 +143,7 @@ surrounding equations and are noted for completeness:
 - **Formalized scope**: All mathematical definitions, optimization problems, Gaussian moment and
   pushforward identities, convexity/existence/uniqueness theorems, Kullback–Leibler divergence
   comparisons, and lexicographic binary allocation properties from Sections 2, 3, and 4.1 of
-  `arXiv:2404.02876v1`, together with compiling Lean counterexamples and adjusted formulations for
+  `arXiv:2404.02876v2`, together with compiling Lean counterexamples and adjusted formulations for
   discrepancies in the printed equations (`## Formalization Notes`).
 - **Outside scope**: Numerical Mosek solver outputs and empirical plots on the external 416-node,
   914-link Anaheim benchmark transportation dataset (Section 4.2, Figs. 2--4).

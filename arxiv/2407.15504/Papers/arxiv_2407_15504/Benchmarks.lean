@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Alliot Nagle, Adway Girish, Marco
    Bondaschi, Michael Gastpar, Ashok Vardhan Makkuva, Hyeji Kim, "Fundamental Limits of Prompt
    Compression: A Rate-Distortion Framework for Black-Box Language Models", arXiv:2407.15504
-   (v1), https://arxiv.org/abs/2407.15504v1. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2407.15504v2. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -22,7 +22,7 @@ import Mathlib.Tactic
 Exactness of the dual breakpoint algorithm for average and conditional query-aware prompt
 compression, together with concrete token-sequence witnesses demonstrating joint hypothesis
 satisfiability and strict separation between query-aware, variable-rate, and query-agnostic
-compression (`arXiv:2407.15504v1`).
+compression (`arXiv:2407.15504v2`).
 
 ## Main declarations
 
@@ -1052,7 +1052,7 @@ private lemma csInf_affine_pos {α : Type*} {P : α → Prop} {f g : α → ℝ}
     nlinarith
 
 /-- Strict separation benchmark at rate `3 / 4` on `BoundedTokenSeq Bool 2` under logarithmic loss
-`logLoss` (matching Section 3.3 and Remark 1 of `arXiv:2407.15504v1`):
+`logLoss` (matching Section 3.3 and Remark 1 of `arXiv:2407.15504v2`):
 (a) average query-aware compression strictly outperforms query-agnostic compression,
 (b) variable-rate average query-aware compression strictly outperforms per-query fixed-rate
     optimal compression, and

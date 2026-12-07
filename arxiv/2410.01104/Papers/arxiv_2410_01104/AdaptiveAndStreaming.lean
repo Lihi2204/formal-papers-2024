@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Petar Veličković, Christos
    Perivolaropoulos, Federico Barbero, Razvan Pascanu, "Softmax is not Enough (for Sharp Size
-   Generalisation)", arXiv:2410.01104 (v1), https://arxiv.org/abs/2410.01104v1. Original paper
+   Generalisation)", arXiv:2410.01104 (v3), https://arxiv.org/abs/2410.01104v3. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 This module formalizes the adaptive-temperature softmax scheme and the online $O(1)$-state
 streaming attentional entropy algorithm from Section 3 and Appendices F–G of Veličković,
 Perivolaropoulos, Barbero, and Pascanu, *"Softmax is not Enough (for Sharp Size
-Generalisation)"* (`arXiv:2410.01104v1`), in Lean with standard axioms:
+Generalisation)"* (`arXiv:2410.01104v3`), in Lean with standard axioms:
 
 1. **Adaptive temperature polynomial, clamping, and JAX equivalence**: defining the degree-4
    inverse-temperature polynomial `adaptivePoly`, temperature schedule `adaptiveTemp`, clamped
@@ -112,7 +112,7 @@ accumulator
 
 ## Formalization Notes
 
-- In `arXiv:2410.01104v1` (Appendix F), for a target item `i` that does not
+- In `arXiv:2410.01104v3` (Appendix F), for a target item `i` that does not
   have the strictly largest logit (`e i < max_k e k`), although `softmaxTemp θ e i → 0` as
   `θ → 0+` (`tendsto_softmaxTemp_nhdsGT_zero_of_lt_sup'`) and `softmaxTemp θ e i → 1 / n` as
   `θ → +∞` (`tendsto_softmaxTemp_atTop`), a finite positive optimal temperature `θ_opt > 0`
@@ -120,18 +120,18 @@ accumulator
   arithmetic mean `(∑ k, e k) / n` (`exists_pos_forall_softmaxTemp_le_iff_mean_lt`). When
   `e i ≤ (∑ k, e k) / n` (e.g., `e = ![0, 1, 5]`, `i = 1`), `softmaxTemp θ e i < 1 / n` for all
   `θ > 0` and no finite maximizer exists (`exists_softmaxTemp_no_pos_maximizer`).
-- In `arXiv:2410.01104v1` (Appendix F, Equation 18), the quartic
+- In `arXiv:2410.01104v3` (Appendix F, Equation 18), the quartic
   polynomial `adaptivePoly H` turns negative for large entropies (e.g., `adaptivePoly 10 =
   -71621 / 1000 < 0` in `adaptivePoly_ten_eq`), so the unguarded temperature formula
   $\min(\hat{f}(H), 1)$ produces a negative temperature `-1000 / 71621 < 0`
   (`adaptiveTemp_ten_lt_zero`), whereas the JAX implementation in Figure 4 clamps
   $\beta = \max(\mathrm{poly\_fit}(H), 1) \ge 1$ (`adaptiveBeta_ten_eq_one`).
-- In `arXiv:2410.01104v1` (Appendix G), the streaming entropy display
+- In `arXiv:2410.01104v3` (Appendix G), the streaming entropy display
   equations write $\mathcal{K}_i^{(n)} / \Lambda_i^{(n)} - m_i^{(n)} - \log \Lambda_i^{(n)}$
   (`paperWrittenStreamEntropy`), omitting the overall minus sign of Shannon entropy
   (`paperWrittenStreamEntropy_eq_neg`) and yielding `-Real.log 2 < 0` instead of `Real.log 2 > 0`
   on a uniform two-token input (`exists_paper_streamEntropy_sign_erratum`).
-- In `arXiv:2410.01104v1` (Appendix G), the streaming recurrence formulas
+- In `arXiv:2410.01104v3` (Appendix G), the streaming recurrence formulas
   for $\Lambda_i^{(N+1)}$ and $\mathcal{K}_i^{(N+1)}$ write the newly added term with
   $\lambda_{iN}^{(N)} = \exp(\mathbf{q}_i^\top \mathbf{k}_N - m_i^{(N)})$ scaled by the
   previous maximum $m_i^{(N)}$ rather than the updated maximum $m_i^{(N+1)}$

@@ -44,19 +44,17 @@ This module formalizes the matrix-analytic results of Chapters 3 and 4 of Vivek 
 ## Source correspondence
 
 Corresponds to `arXiv:2409.12102v1`:
-- `Chapter3/ch3-ouprocess.tex` (`\label{thm: OU Process Stationary Covariance Matrix Explicit
-  Formula}`, Foster–Lyapunov identity in `\label{thm: OU Process Ergodicity}`, and
-  `\label{eq: OU Process Lead Matrix}`).
-- `Chapter4/ch4-cyclicouprocess.tex` (`\label{thm: Cyclic OU Process Friction Matrix Stability
-  Condition}`, `\label{thm: Cyclic OU Process Lead Matrix Explicit Formula}`, eq. (4.4), and
-  asymptotic matrix big-O notation).
+- `Chapter3/ch3-ouprocess.tex` (Theorem 3.1, Foster–Lyapunov identity in Theorem 3.6, and the OU
+  lead matrix definition in §3.2).
+- `Chapter4/ch4-cyclicouprocess.tex` (Theorem 4.1, Theorem 4.2, eq. (4.4), and asymptotic matrix
+  big-O notation).
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -77,7 +75,7 @@ def ouGreen {N : ℕ} (B : Matrix (Fin N) (Fin N) ℝ) (t : ℝ) : Matrix (Fin N
 
 /-- Definitional unfolding of `ouGreen`. -/
 theorem ouGreen_def {N : ℕ} (B : Matrix (Fin N) (Fin N) ℝ) (t : ℝ) :
-    ouGreen B t = NormedSpace.exp ((-t) • B) := rfl
+    ouGreen B t = NormedSpace.exp ((-t) • B) := by rfl
 
 @[simp, grind =]
 theorem ouGreen_zero {N : ℕ} (B : Matrix (Fin N) (Fin N) ℝ) : ouGreen B 0 = 1 := by
@@ -89,7 +87,7 @@ def ouDiffusion {N M : ℕ} (S : Matrix (Fin N) (Fin M) ℝ) : Matrix (Fin N) (F
 
 /-- Definitional unfolding of `ouDiffusion`. -/
 theorem ouDiffusion_def {N M : ℕ} (S : Matrix (Fin N) (Fin M) ℝ) :
-    ouDiffusion S = (1 / 2 : ℝ) • (S * Sᵀ) := rfl
+    ouDiffusion S = (1 / 2 : ℝ) • (S * Sᵀ) := by rfl
 
 @[simp, grind =]
 theorem transpose_ouDiffusion {N M : ℕ} (S : Matrix (Fin N) (Fin M) ℝ) :
@@ -117,7 +115,7 @@ def ouStationaryCov {N M : ℕ} (B : Matrix (Fin N) (Fin N) ℝ) (S : Matrix (Fi
 theorem ouStationaryCov_def {N M : ℕ} (B : Matrix (Fin N) (Fin N) ℝ)
     (S : Matrix (Fin N) (Fin M) ℝ) :
     ouStationaryCov B S =
-      (2 : ℝ) • ∫ t in Set.Ioi (0 : ℝ), ouGreen B t * ouDiffusion S * (ouGreen B t)ᵀ := rfl
+      (2 : ℝ) • ∫ t in Set.Ioi (0 : ℝ), ouGreen B t * ouDiffusion S * (ouGreen B t)ᵀ := by rfl
 
 /-- The Ornstein–Uhlenbeck lead matrix `Q = (1 / 2) • (B * S - S * Bᵀ)`. -/
 def ouLeadMatrix {N M : ℕ} (B : Matrix (Fin N) (Fin N) ℝ) (S : Matrix (Fin N) (Fin M) ℝ) :
@@ -127,7 +125,8 @@ def ouLeadMatrix {N M : ℕ} (B : Matrix (Fin N) (Fin N) ℝ) (S : Matrix (Fin N
 /-- Definitional unfolding of `ouLeadMatrix`. -/
 theorem ouLeadMatrix_def {N M : ℕ} (B : Matrix (Fin N) (Fin N) ℝ)
     (S : Matrix (Fin N) (Fin M) ℝ) :
-    ouLeadMatrix B S = (1 / 2 : ℝ) • (B * ouStationaryCov B S - ouStationaryCov B S * Bᵀ) := rfl
+    ouLeadMatrix B S =
+      (1 / 2 : ℝ) • (B * ouStationaryCov B S - ouStationaryCov B S * Bᵀ) := by rfl
 
 /-- Exact bridge between `ouStationaryCov` and `Matrix.infiniteControllabilityGramian`:
 `ouStationaryCov B Σ = infiniteControllabilityGramian (-B) Σ`. -/
@@ -726,7 +725,7 @@ def perturbedCirculantFriction {N : ℕ} [NeZero N] (b : Fin N → ℝ) (ε : �
 /-- Definitional unfolding of `perturbedCirculantFriction`. -/
 theorem perturbedCirculantFriction_def {N : ℕ} [NeZero N] (b : Fin N → ℝ) (ε : ℝ) :
     perturbedCirculantFriction b ε =
-      rowCirculant (Function.update b 0 (ε - ∑ p ∈ Finset.univ.erase 0, b p)) := rfl
+      rowCirculant (Function.update b 0 (ε - ∑ p ∈ Finset.univ.erase 0, b p)) := by rfl
 
 @[simp, grind =]
 theorem perturbedCirculantFriction_apply_zero {N : ℕ} [NeZero N] (b : Fin N → ℝ) (ε : ℝ)
@@ -761,35 +760,37 @@ theorem isHurwitzStable_neg_perturbedCirculantFriction {N : ℕ} [NeZero N] {b :
 /-- Entrywise big-O asymptotic bound at `+∞`: a matrix family `M : ℝ → Matrix (Fin m) (Fin n) ℂ`
 is `O(g)` along `atTop` when every entry `fun ε ↦ M ε i j` satisfies
 `Asymptotics.IsBigO atTop (fun ε ↦ M ε i j) g`. -/
-def IsMatrixBigOAtTop {m n : ℕ} (M : ℝ → Matrix (Fin m) (Fin n) ℂ) (g : ℝ → ℝ) : Prop :=
+@[expose] def IsMatrixBigOAtTop {m n : ℕ} (M : ℝ → Matrix (Fin m) (Fin n) ℂ) (g : ℝ → ℝ) : Prop :=
   ∀ i : Fin m, ∀ j : Fin n, Asymptotics.IsBigO atTop (fun ε ↦ M ε i j) g
 
 /-- Definitional unfolding of `IsMatrixBigOAtTop`. -/
 theorem isMatrixBigOAtTop_def {m n : ℕ} (M : ℝ → Matrix (Fin m) (Fin n) ℂ) (g : ℝ → ℝ) :
     IsMatrixBigOAtTop M g =
-      ∀ i : Fin m, ∀ j : Fin n, Asymptotics.IsBigO atTop (fun ε ↦ M ε i j) g := rfl
+      ∀ i : Fin m, ∀ j : Fin n, Asymptotics.IsBigO atTop (fun ε ↦ M ε i j) g := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isMatrixBigOAtTop_iff {m n : ℕ} (M : ℝ → Matrix (Fin m) (Fin n) ℂ) (g : ℝ → ℝ) :
     IsMatrixBigOAtTop M g ↔
-      ∀ i : Fin m, ∀ j : Fin n, Asymptotics.IsBigO atTop (fun ε ↦ M ε i j) g := Iff.rfl
+      ∀ i : Fin m, ∀ j : Fin n, Asymptotics.IsBigO atTop (fun ε ↦ M ε i j) g := by
+  exact Iff.rfl
 
 /-- Entrywise right-hand big-O asymptotic bound at `0`: a matrix family
 `M : ℝ → Matrix (Fin m) (Fin n) ℂ` is `O(g)` along `𝓝[>] 0` when every entry `fun ε ↦ M ε i j`
 satisfies `Asymptotics.IsBigO (𝓝[>] 0) (fun ε ↦ M ε i j) g`. -/
-def IsMatrixBigOZeroRight {m n : ℕ} (M : ℝ → Matrix (Fin m) (Fin n) ℂ) (g : ℝ → ℝ) : Prop :=
+@[expose] def IsMatrixBigOZeroRight {m n : ℕ} (M : ℝ → Matrix (Fin m) (Fin n) ℂ) (g : ℝ → ℝ) :
+    Prop :=
   ∀ i : Fin m, ∀ j : Fin n, Asymptotics.IsBigO (𝓝[>] (0 : ℝ)) (fun ε ↦ M ε i j) g
 
 /-- Definitional unfolding of `IsMatrixBigOZeroRight`. -/
 theorem isMatrixBigOZeroRight_def {m n : ℕ} (M : ℝ → Matrix (Fin m) (Fin n) ℂ) (g : ℝ → ℝ) :
     IsMatrixBigOZeroRight M g =
-      ∀ i : Fin m, ∀ j : Fin n, Asymptotics.IsBigO (𝓝[>] (0 : ℝ)) (fun ε ↦ M ε i j) g := rfl
+      ∀ i : Fin m, ∀ j : Fin n, Asymptotics.IsBigO (𝓝[>] (0 : ℝ)) (fun ε ↦ M ε i j) g := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isMatrixBigOZeroRight_iff {m n : ℕ} (M : ℝ → Matrix (Fin m) (Fin n) ℂ) (g : ℝ → ℝ) :
     IsMatrixBigOZeroRight M g ↔
-      ∀ i : Fin m, ∀ j : Fin n, Asymptotics.IsBigO (𝓝[>] (0 : ℝ)) (fun ε ↦ M ε i j) g :=
-  Iff.rfl
+      ∀ i : Fin m, ∀ j : Fin n, Asymptotics.IsBigO (𝓝[>] (0 : ℝ)) (fun ε ↦ M ε i j) g := by
+  exact Iff.rfl
 
 end CyclicOU
 

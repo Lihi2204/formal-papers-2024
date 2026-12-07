@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Javier Pavez-Cornejo, "On the
    abelianization of certain groups of formal power series", arXiv:2407.14019,
-   https://arxiv.org/abs/2407.14019v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2407.14019v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -52,17 +52,17 @@ standard Lean axioms:
 
 ## Source correspondence
 
-* Section 3.3.1, Proposition 3.3.1 (`arXiv:2407.14019v1`, lines 927–947):
+* Section 3.3.1, Proposition 3.3.1 (`arXiv:2407.14019v2`, lines 927–947):
   `gammaIntComm_ofCoeffs_mod_four_eq_three`, `gammaIntComm_ofCoeffs_mod_four_eq_two`,
   `gammaIntComm_ofCoeffs_mod_four_eq_one`, and `gammaIntComm_ofCoeffs_mod_four_eq_zero`.
-* Section 3.3.1, Corollary 3.3.2 and its proof (`arXiv:2407.14019v1`, lines 951–974):
+* Section 3.3.1, Corollary 3.3.2 and its proof (`arXiv:2407.14019v2`, lines 951–974):
   `commutator_gammaGroup_int_mod_four_eq_three`, `commutator_gammaGroup_int_mod_four_eq_two`,
   `commutator_gammaGroup_int_mod_four_eq_one`, `gammaInt_comm_three_mul_add_one_generator`, and
   `commutator_gammaGroup_int_mod_four_eq_zero`.
 
 ## Formalization Notes
 
-* Section 3.3.1, Corollary 3.3.2(d) (`arXiv:2407.14019v1`, line 962): in the displayed generating
+* Section 3.3.1, Corollary 3.3.2(d) (`arXiv:2407.14019v2`, line 962): in the displayed generating
   set of `[\Gamma_k, \Gamma_k]` for `k ≡ 0 (mod 4)`, a comma is omitted between
   `p'(x + 4 x^{2k+3} + O(x^{3k+4}))` and `p'(x + 2 x^{2k+3} + x^{3k+3} + O(x^{3k+4}))`, turning
   those two generators into their product `p'(x + 6 x^{2k+3} + x^{3k+3} + O(x^{3k+4}))`. At

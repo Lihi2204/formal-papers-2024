@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Ondrej Maxian, Aleksandar Donev, "A
    simulation platform for slender, semiflexible, and inextensible fibers with Brownian
    hydrodynamics and steric repulsion", arXiv:2408.15913 (v2; initial submission v1),
-   https://arxiv.org/abs/2408.15913v2.
+   https://arxiv.org/abs/2408.15913v3.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Physical Scales, Multi-Fiber Suspension Dynamics, and Joint Non-Vacuity
 
 This module re-exports `SuspensionDynamics.SpectralOperators` and completes the formalization of
-Maxian and Donev (`arXiv:2408.15913v2`) under standard Lean axioms by formalizing the Section 6
+Maxian and Donev (`arXiv:2408.15913v3`) under standard Lean axioms by formalizing the Section 6
 physical timescales, dimensionless numbers, and sedimentation observables, assembling the coupled
 multi-fiber suspension operators (kinematics, bending stiffness, steric repulsion, transient
 cross-linkers, and gravity) with global force conservation, proving coupled deterministic and
@@ -56,7 +56,7 @@ three-dimensional two-fiber Chebyshev suspension.
 
 ## Source correspondence
 
-Corresponds to `NonLocalHydroTemporal.tex` (`arXiv:2408.15913v2`),
+Corresponds to `NonLocalHydroTemporal.tex` (`arXiv:2408.15913v3`),
 Sections 5--7 (`\label{sec:TInt}`, Eqs.
 `\eqref{eq:TauSm}` and `\eqref{eq:EGNum}`, lines 584--855).
 

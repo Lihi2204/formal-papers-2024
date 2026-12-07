@@ -335,7 +335,12 @@ private theorem runAlg1_state_enc_le {Γ : Language booleanDomain} {hΓ : Γ.IsM
   let encKV := encPair encBits encRawPoly
   have hdict_enc := length_encList_le encKV st.2 (b := (polyEncK + 4) * P 1) fun kv hkv ↦ by
     obtain ⟨idx, hidx, rfl⟩ := List.getElem_of_mem hkv
-    obtain ⟨_, hbd, _, hwf, hpl, _, htt, _⟩ := hdict idx (hdl ▸ hidx)
+    have hdict_i := hdict idx (hdl ▸ hidx)
+    have hdict_get : alg1DictAt C.numVars ps consumed idx = st.2[idx] := by
+      change st.2.getD idx ([], []) = st.2[idx]
+      simp [List.getD_eq_getElem?_getD, hidx]
+    rw [hdict_get] at hdict_i
+    obtain ⟨_, hbd, _, hwf, hpl, _, htt, _⟩ := hdict_i
     have hkl : st.2[idx].1.length = n := (hdk _ (List.getElem_mem hidx)).1
     have hpe := hpoly_bound st.2[idx].2 hwf
       ((hpl.trans (puTermBound_mono hbd)).trans (by
@@ -872,6 +877,12 @@ theorem thm_MainTheorem {Γ : Language booleanDomain} (hΓ : Γ.IsMinorityClosed
           RawPoly.WF n kv.2 ∧ ∀ t ∈ kv.2, t.2.den = 1 := fun kv hkv ↦ by
         obtain ⟨idx, hidx, rfl⟩ := List.getElem_of_mem hkv
         have hsp := hdict idx (hdl ▸ hidx)
+        have hsp_get : alg1DictAt C.numVars ps (monoms.take i) idx =
+            (runAlg1OnMonoms n ve (monoms.take i)).2[idx] := by
+          change (runAlg1OnMonoms n ve (monoms.take i)).2.getD idx ([], []) =
+            (runAlg1OnMonoms n ve (monoms.take i)).2[idx]
+          simp [List.getD_eq_getElem?_getD, hidx]
+        rw [hsp_get] at hsp
         exact ⟨hsp.2.2.2.1, fun t ht ↦ (hsp.2.2.2.2.2.2.1 t ht).2.2.1⟩
       dsimp only [algStepPair]
       rw [alg1StepFast_eq_alg1Step hd_int]

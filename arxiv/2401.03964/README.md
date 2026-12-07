@@ -1,5 +1,7 @@
 # Well-Balanced Convex Limiting for Finite Element Discretizations of Steady Convection-Diffusion-Reaction Equations
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Petr Knobloch, Dmitri Kuzmin, and Abhinav Jha, *"Well-balanced convex limiting for finite element discretizations of steady convection-diffusion-reaction equations"*, `arXiv:2401.03964v1` (2024).
 
 All definitions, intermediate constructions, lemmas, theorems, corollaries, benchmark PDE verifications, and non-vacuity witnesses are proved with zero `sorry`s **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).

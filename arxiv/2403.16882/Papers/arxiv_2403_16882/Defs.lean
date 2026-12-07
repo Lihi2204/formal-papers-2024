@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Georgii Oblapenko, Manuel Torrilhon,
-   "Entropy-conservative high-order methods for high-enthalpy gas flows", arXiv:2403.16882 (v1),
-   https://arxiv.org/abs/2403.16882v1. Original paper copyright (c) 2024 the author(s), licensed
+   "Entropy-conservative high-order methods for high-enthalpy gas flows", arXiv:2403.16882 (v2),
+   https://arxiv.org/abs/2403.16882v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 Foundational carriers, thermodynamic relations, entropy pairs, averaging operators, and two-point
 entropy-conservative numerical fluxes for two-dimensional single-species inviscid high-enthalpy
-compressible Euler gas flows (`arXiv:2403.16882v1`), proved under standard Lean axioms.
+compressible Euler gas flows (`arXiv:2403.16882v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ compressible Euler gas flows (`arXiv:2403.16882v1`), proved under standard Lean 
 
 ## Source correspondence
 
-Corresponds to `sn-article.tex` (`arXiv:2403.16882v1`):
+Corresponds to `sn-article.tex` (`arXiv:2403.16882v2`):
 - Section 2:
   state vectors, ideal gas law, total energy, and physical Euler fluxes.
 - Section 3.1:

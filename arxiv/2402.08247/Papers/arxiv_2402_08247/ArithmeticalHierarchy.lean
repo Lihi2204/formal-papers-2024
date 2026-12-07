@@ -10,11 +10,14 @@ module
    original authors is implied. See README.md.
 -/
 
-public import PaperLib.Computability.AlgorithmicRandomness.UniversalTest
 public import Papers.arxiv_2402_08247.Defs
-public import TauCeti.Computability.Hierarchy.One
+public import TauCeti.Computability.Hierarchy.Basic
 
+import PaperLib.Computability.AlgorithmicRandomness.UniversalTest
+import PaperLib.Computability.TuringDegree.Enumeration.Basic
 import TauCeti.Computability.Hierarchy.Closure
+import TauCeti.Computability.Hierarchy.One
+import TauCeti.Computability.RE
 
 /-!
 # Lightface Arithmetical Classes in Cantor Space: Measurability and Closure
@@ -62,7 +65,7 @@ Corresponds to `main.tex` (`arXiv:2402.08247v1`), Section 3
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2402_08247
 

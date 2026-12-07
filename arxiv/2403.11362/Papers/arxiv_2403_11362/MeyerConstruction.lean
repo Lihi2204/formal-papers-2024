@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Elias Zea, Marco Laudato, Joakim Andén, "A
    boostlet transform for wave-based acoustic signal processing in space-time", arXiv:2403.11362
-   (v1), https://arxiv.org/abs/2403.11362, DOI: https://doi.org/10.1016/j.sigpro.2026.110528.
+   (v2), https://arxiv.org/abs/2403.11362, DOI: https://doi.org/10.1016/j.sigpro.2026.110528.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,13 +12,14 @@ module
 -/
 
 public import Papers.arxiv_2403_11362.GroupAndMatrices
-public import Mathlib.Analysis.SpecialFunctions.Log.Base
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+
+import Mathlib.Analysis.SpecialFunctions.Log.Base
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 /-!
 # Meyer Wavelet and Boost Bump Construction for Discrete Boostlet Frames
 
-This module formalizes Section 4.2 of Zea, Laudato, and Andén (`arXiv:2403.11362v1`):
+This module formalizes Section 4.2 of Zea, Laudato, and Andén (`arXiv:2403.11362v2`):
 
 * Section 4.2.1 (`meyerAux`, `meyerDilationWavelet`): the polynomial transition function $\nu(u)$
   (Eq. 49), the Meyer dilation wavelet $\varphi_1(a)$ (Eq. 48), the two-scale identity
@@ -34,7 +35,7 @@ This module formalizes Section 4.2 of Zea, Laudato, and Andén (`arXiv:2403.1136
   (Eq. 55), the finite-scale partition of unity including $\ell \le L$ (repaired from $\ell < L$ in
   Eq. 56, with an explicit counterexample at $L = 0, a = 1/2$ in
   `erratum_paperScaling_lt_L_ne_one`), and the 2D scale-boost tensor partition of unity on the
-  radiation cones (Eqs. 47, 58–59).
+  radiation cones (Eqs. 57–59).
 -/
 
 public section
@@ -45,7 +46,7 @@ namespace Papers.arxiv_2403_11362
 
 /-! ### Section 4.2.1: Auxiliary Polynomial $\nu(u)$ and Dilation Wavelet $\varphi_1(a)$ -/
 
-/-- Auxiliary $C^3$-smooth transition polynomial $\nu(u)$ from Eq. (39):
+/-- Auxiliary $C^3$-smooth transition polynomial $\nu(u)$ from Eq. (49):
 $\nu(u) = 0$ for $u < 0$, $35u^4 - 84u^5 + 70u^6 - 20u^7$ for $0 \le u \le 1$,
 and $1$ for $u > 1$. -/
 noncomputable def meyerAux (u : ℝ) : ℝ :=
@@ -125,7 +126,7 @@ theorem meyerAux_symm (u : ℝ) : meyerAux (1 - u) = 1 - meyerAux u := by
 theorem meyerAux_add_symm (u : ℝ) : meyerAux u + meyerAux (1 - u) = 1 := by
   linarith [meyerAux_symm u]
 
-/-- Meyer dilation wavelet $\varphi_1(a)$ defined in Eq. (38). -/
+/-- Meyer dilation wavelet $\varphi_1(a)$ defined in Eq. (48). -/
 noncomputable def meyerDilationWavelet (a : ℝ) : ℝ :=
   if 1 / 3 ≤ |a| ∧ |a| ≤ 2 / 3 then
     Real.sin (Real.pi / 2 * meyerAux (3 * |a| - 1))
@@ -161,7 +162,7 @@ theorem meyerDilationWavelet_of_mem_second {a : ℝ} (ha1 : 2 / 3 < |a|) (ha2 : 
   unfold meyerDilationWavelet
   rw [ite_eq_right (fun h ↦ by linarith [h.2]), ite_eq_left ⟨ha1, ha2⟩]
 
-/-- Two-scale identity $\varphi_1^2(a) + \varphi_1^2(2a) = 1$ for $a \in [1/3, 2/3]$ (Eq. 40). -/
+/-- Two-scale identity $\varphi_1^2(a) + \varphi_1^2(2a) = 1$ for $a \in [1/3, 2/3]$ (Eq. 50). -/
 theorem meyerDilationWavelet_two_scale {a : ℝ} (ha1 : 1 / 3 ≤ a) (ha2 : a ≤ 2 / 3) :
     meyerDilationWavelet a ^ 2 + meyerDilationWavelet (2 * a) ^ 2 = 1 := by
   have ha_pos : 0 < a := by linarith
@@ -176,7 +177,7 @@ theorem meyerDilationWavelet_two_scale {a : ℝ} (ha1 : 1 / 3 ≤ a) (ha2 : a �
     exact Real.sin_sq_add_cos_sq _
 
 /-- Dyadic partition of unity $\sum_{\ell \in \mathbb{Z}} |\varphi_1(2^\ell a)|^2 = 1$ for all
-$a > 0$ (Eq. 41). -/
+$a > 0$ (Eq. 51). -/
 theorem hasSum_meyerDilationWavelet_sq {a : ℝ} (ha : 0 < a) :
     HasSum (fun ℓ : ℤ ↦ meyerDilationWavelet ((2 : ℝ) ^ ℓ * a) ^ 2) 1 := by
   set k : ℤ := ⌊Real.log (3 * a) / Real.log 2⌋
@@ -276,7 +277,7 @@ theorem erratum_paperBoostBump_not_partition :
   norm_num
 
 /-- Normalized boost bump $\varphi_2(\theta) = \sqrt{\nu(1 - |\theta|/\delta)}$ for $\delta > 0$,
-repaired from Eq. (42) so that Eqs. (43)–(44) hold for every $\delta > 0$. -/
+repaired from Eq. (52) so that Eqs. (53)–(54) hold for every $\delta > 0$. -/
 noncomputable def meyerBoostBump (δ θ : ℝ) : ℝ :=
   Real.sqrt (meyerAux (1 - |θ| / δ))
 
@@ -285,7 +286,7 @@ theorem meyerBoostBump_sq (δ θ : ℝ) :
   Real.sq_sqrt (meyerAux_nonneg _)
 
 /-- Two-shift partition identity $|\varphi_2(\theta)|^2 + |\varphi_2(\theta - \delta)|^2 = 1$ on
-$[0, \delta]$ for any $\delta > 0$ (Eq. 43). -/
+$[0, \delta]$ for any $\delta > 0$ (Eq. 53). -/
 theorem meyerBoostBump_two_shift {δ θ : ℝ} (hδ : 0 < δ) (h0 : 0 ≤ θ) (h1 : θ ≤ δ) :
     meyerBoostBump δ θ ^ 2 + meyerBoostBump δ (θ - δ) ^ 2 = 1 := by
   rw [meyerBoostBump_sq, meyerBoostBump_sq, abs_of_nonneg h0,
@@ -297,7 +298,7 @@ theorem meyerBoostBump_two_shift {δ θ : ℝ} (hδ : 0 < δ) (h0 : 0 ≤ θ) (h
   exact meyerAux_add_symm (1 - θ / δ)
 
 /-- Integer-shift partition of unity $\sum_{n \in \mathbb{Z}} |\varphi_2(\theta - n\delta)|^2 = 1$
-for all $\delta > 0$ and $\theta \in \mathbb{R}$ (Eq. 44). -/
+for all $\delta > 0$ and $\theta \in \mathbb{R}$ (Eq. 54). -/
 theorem hasSum_meyerBoostBump_sq {δ : ℝ} (hδ : 0 < δ) (θ : ℝ) :
     HasSum (fun n : ℤ ↦ meyerBoostBump δ (θ - (n : ℝ) * δ) ^ 2) 1 := by
   set n₀ : ℤ := ⌊θ / δ⌋
@@ -339,9 +340,9 @@ theorem hasSum_meyerBoostBump_sq {δ : ℝ} (hδ : 0 < δ) (θ : ℝ) :
   rw [← hfin]
   exact hasSum_sum_of_ne_finset_zero hsupp
 
-/-! ### Section 4.2.3: Scaling Function $\phi$ and Eq. (46) Counterexample -/
+/-! ### Section 4.2.3: Scaling Function $\phi$ and Eq. (56) Counterexample -/
 
-/-- 1D Meyer scaling function $\phi(a)$ defined in Eq. (45). -/
+/-- 1D Meyer scaling function $\phi(a)$ defined in Eq. (55). -/
 noncomputable def meyerScaling1D (a : ℝ) : ℝ :=
   if |a| ≤ 1 / 3 then 1
   else if |a| ≤ 2 / 3 then Real.cos (Real.pi / 2 * meyerAux (3 * |a| - 1))
@@ -360,7 +361,7 @@ theorem meyerScaling1D_of_gt_two_thirds {a : ℝ} (ha : 2 / 3 < |a|) : meyerScal
   unfold meyerScaling1D
   rw [ite_eq_right (fun h ↦ by linarith), ite_eq_right (fun h ↦ by linarith)]
 
-/-- Counterexample showing that summing strictly over $\ell < L$ in Eq. (46) omits the $\ell = L$
+/-- Counterexample showing that summing strictly over $\ell < L$ in Eq. (56) omits the $\ell = L$
 band: for $L = 0$ and $a = 1/2 > 0$,
 $|\phi(2^0 \cdot \tfrac{1}{2})|^2 + \sum_{k=0}^\infty |\varphi_1(2^{-k-1} \cdot \tfrac{1}{2})|^2
 = \tfrac{1}{2} + 0 \ne 1$. -/
@@ -392,7 +393,7 @@ theorem erratum_paperScaling_lt_L_ne_one :
     norm_num
   linarith
 
-/-- Repaired finite-scale partition of unity (Eq. 46 with $\ell \le L$, i.e., $\ell = L - k$ for
+/-- Repaired finite-scale partition of unity (Eq. 56 with $\ell \le L$, i.e., $\ell = L - k$ for
 $k \in \mathbb{N}$): for every $L \in \mathbb{Z}$ and $a > 0$,
 $\sum_{k=0}^\infty |\varphi_1(2^{L - k} a)|^2 = 1 - |\phi(2^L a)|^2$. -/
 theorem hasSum_meyerDilationWavelet_le_L {L : ℤ} {a : ℝ} (ha : 0 < a) :
@@ -510,7 +511,7 @@ theorem hasSum_meyerDilationWavelet_le_L {L : ℤ} {a : ℝ} (ha : 0 < a) :
       | inl k => exact absurd (Set.mem_range_self k) hp
       | inr k => rfl
 
-/-- Corollary (repaired Eq. 46): $|\phi(2^L a)|^2 + \sum_{k=0}^\infty |\varphi_1(2^{L-k} a)|^2 = 1$
+/-- Corollary (repaired Eq. 56): $|\phi(2^L a)|^2 + \sum_{k=0}^\infty |\varphi_1(2^{L-k} a)|^2 = 1$
 for all $L \in \mathbb{Z}$ and $a > 0$. -/
 theorem meyerScaling1D_sq_add_tsum_eq_one {L : ℤ} {a : ℝ} (ha : 0 < a) :
     meyerScaling1D ((2 : ℝ) ^ L * a) ^ 2 +
@@ -518,7 +519,7 @@ theorem meyerScaling1D_sq_add_tsum_eq_one {L : ℤ} {a : ℝ} (ha : 0 < a) :
   rw [(hasSum_meyerDilationWavelet_le_L ha).tsum_eq]
   ring
 
-/-! ### 2D Tensor Meyer Boostlets and Cone Partition of Unity (Eqs. 33–35, 47–49) -/
+/-! ### 2D Tensor Meyer Boostlets and Cone Partition of Unity (Eqs. 40–45, 57–59) -/
 
 theorem coneScale_pos_of_nearFieldCone {ξ : SpaceTime} (hξ : ξ ∈ nearFieldCone) :
     0 < coneScale ξ := by
@@ -564,30 +565,30 @@ theorem coneBoost_dilationBoost_nearFieldCone {a' : ℝ} (ha' : 0 < a') (θ' : �
     exact coneBoost_dilationBoost ha' θ' hpos_mem
 
 /-- Tensor product $\hat{\Psi}(a, \theta) = \varphi_1(a)\varphi_2(\theta)$ on scale-boost space
-(Eq. 33). -/
+(Eq. 45). -/
 noncomputable def meyerTensorSpec (δ a θ : ℝ) : ℝ :=
   meyerDilationWavelet a * meyerBoostBump δ θ
 
 /-- Near-field Meyer mother boostlet spectrum $\hat{\psi}(\xi)$ supported on
-$\mathcal{C}^{\mathrm{near}}$ (Eqs. 25, 33). -/
+$\mathcal{C}^{\mathrm{near}}$ (Eqs. 42, 45). -/
 noncomputable def meyerNearFieldSpec (δ : ℝ) (ξ : SpaceTime) : ℝ := by
   classical
   exact if ξ ∈ nearFieldCone then meyerTensorSpec δ (coneScale ξ) (coneBoost ξ) else 0
 
 /-- Far-field Meyer mother boostlet spectrum $\hat{\psi}^*(\xi) = \hat{\psi}(\omega, k)$ supported
-on $\mathcal{C}^{\mathrm{far}}$ (Eq. 17). -/
+on $\mathcal{C}^{\mathrm{far}}$ (Eq. 18). -/
 noncomputable def meyerFarFieldSpec (δ : ℝ) (ξ : SpaceTime) : ℝ :=
   meyerNearFieldSpec δ (mkST (ξ 1) (ξ 0))
 
 /-- 2D Meyer boostlet scaling function $\phi^{(L)}(k, \omega) = \phi(2^L a(k, \omega))$ on the
-near- and far-field radiation cones (Eq. 47). -/
+near- and far-field radiation cones (Eq. 57). -/
 noncomputable def meyerBoostletScaling (L : ℤ) (ξ : SpaceTime) : ℝ := by
   classical
   exact if ξ ∈ nearFieldCone then meyerScaling1D ((2 : ℝ) ^ L * coneScale ξ)
     else if ξ ∈ farFieldCone then meyerScaling1D ((2 : ℝ) ^ L * coneScale (mkST (ξ 1) (ξ 0)))
     else 0
 
-/-- Equivariance of the Meyer near-field mother boostlet under $D_{2^\ell} B_{n\delta}$ (Eq. 32):
+/-- Equivariance of the Meyer near-field mother boostlet under $D_{2^\ell} B_{n\delta}$ (Eq. 44):
 $\hat{\psi}(D_{2^\ell} B_{n\delta} \xi) = \hat{\Psi}(2^\ell a(\xi), \theta(\xi) - n\delta)$ for
 $\xi \in \mathcal{C}^{\mathrm{near}}$. -/
 theorem meyerNearFieldSpec_dilationBoost (δ : ℝ) (ℓ n : ℤ) {ξ : SpaceTime}
@@ -601,7 +602,7 @@ theorem meyerNearFieldSpec_dilationBoost (δ : ℝ) (ℓ n : ℤ) {ξ : SpaceTim
   rw [ite_eq_left hcone, coneScale_dilationBoost hpos ((n : ℝ) * δ) ξ,
     coneBoost_dilationBoost_nearFieldCone hpos ((n : ℝ) * δ) hξ]
 
-/-- Near-field dyadic-boost partition of unity (Eq. 31 / Eq. 35): for all $\delta > 0$ and
+/-- Near-field dyadic-boost partition of unity (Eq. 41 / Eq. 47): for all $\delta > 0$ and
 $\xi \in \mathcal{C}^{\mathrm{near}}$,
 $\sum_{\ell \in \mathbb{Z}} \sum_{n \in \mathbb{Z}}
 |\hat{\psi}(D_{2^\ell} B_{n\delta} \xi)|^2 = 1$. -/
@@ -621,7 +622,7 @@ theorem meyerNearFieldSpec_partition {δ : ℝ} (hδ : 0 < δ) {ξ : SpaceTime}
   simp_rw [hterm, tsum_mul_left, (hasSum_meyerBoostBump_sq hδ (coneBoost ξ)).tsum_eq, mul_one]
   exact (hasSum_meyerDilationWavelet_sq ha_pos).tsum_eq
 
-/-- Full radiation-cone partition of unity for the discrete Meyer boostlet system (Eq. 30):
+/-- Full radiation-cone partition of unity for the discrete Meyer boostlet system (Eq. 40):
 for all $\delta > 0$ and $\xi \in \mathcal{C}^{\mathrm{near}} \cup \mathcal{C}^{\mathrm{far}}$,
 $\sum_{\ell \in \mathbb{Z}} \sum_{n \in \mathbb{Z}}
 (|\hat{\psi}(D_{2^\ell} B_{n\delta} \xi)|^2 + |\hat{\psi}^*(D_{2^\ell} B_{n\delta} \xi)|^2) = 1$. -/
@@ -694,7 +695,7 @@ theorem meyerFullCone_partition {δ : ℝ} (hδ : 0 < δ) {ξ : SpaceTime}
     simp_rw [hnear0, zero_add, hfar_eq]
     exact meyerNearFieldSpec_partition hδ hswap_near
 
-/-- Finite-scale near-field partition of unity with scaling function $\phi^{(L)}$ (repaired Eq. 48):
+/-- Finite-scale near-field partition of unity with scaling function $\phi^{(L)}$ (repaired Eq. 58):
 for all $L \in \mathbb{Z}$, $\delta > 0$, and $\xi \in \mathcal{C}^{\mathrm{near}}$,
 $|\phi^{(L)}(\xi)|^2 + \sum_{k=0}^\infty \sum_{n \in \mathbb{Z}}
 |\hat{\psi}(D_{2^{L-k}} B_{n\delta} \xi)|^2 = 1$. -/
@@ -721,7 +722,7 @@ theorem meyerNearFieldScaling_partition (L : ℤ) {δ : ℝ} (hδ : 0 < δ) {ξ 
   simp_rw [hterm, tsum_mul_left, (hasSum_meyerBoostBump_sq hδ (coneBoost ξ)).tsum_eq, mul_one]
   exact meyerScaling1D_sq_add_tsum_eq_one ha_pos
 
-/-- Finite-scale full-cone partition of unity with scaling function $\phi^{(L)}$ (repaired Eq. 49):
+/-- Finite-scale full-cone partition of unity with scaling function $\phi^{(L)}$ (repaired Eq. 59):
 for all $L \in \mathbb{Z}$, $\delta > 0$, and $\xi \in \mathcal{C}^{\mathrm{near}} \cup
 \mathcal{C}^{\mathrm{far}}$,
 $|\phi^{(L)}(\xi)|^2 + \sum_{k=0}^\infty \sum_{n \in \mathbb{Z}}

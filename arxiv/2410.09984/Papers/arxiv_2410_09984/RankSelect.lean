@@ -2,7 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Itzhaki, "Asymptotically Optimal
-   Representation of Palindromic Structure", arXiv:2410.09984, https://arxiv.org/abs/2410.09984.
+   Representation of Palindromic Structure", arXiv:2410.09984v3,
+   https://arxiv.org/abs/2410.09984v3.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +28,7 @@ import Mathlib.Tactic.Zify
 This module formalizes the `O(m)`-bit, `O(1)`-time bit-vector rank, select, and predecessor
 structure referenced in Section 2 (`main.tex:232`, Jacobson 1989) and Section 5 (`main.tex:633`)
 of Michael Itzhaki, *"Asymptotically Optimal Representation of Palindromic Structure"*
-(`arXiv:2410.09984`).
+(`arXiv:2410.09984v3`).
 
 Built directly over `Cslib.DataStructure.Dictionary.KickTree.FourRussians` (`rank1`, `select1`,
 `popcount`) and `Cslib.BitString.equivFin`, the index uses direct tables for `m ≤ 64` and a
@@ -49,8 +50,9 @@ two-level sparse/dense Clark–Jacobson structure with block size `B = ⌊log₂
 * `Papers.«arxiv-2410.09984».RankSelect.select1_eq`: exact agreement with `specSelect1`.
 * `Papers.«arxiv-2410.09984».RankSelect.pred1_eq`: exact predecessor 1-bit lookup.
 * `Papers.«arxiv-2410.09984».RankSelect.rank1Steps_le`,
-  `Papers.«arxiv-2410.09984».RankSelect.select1Steps_le`: worst-case `O(1)` lookup counts
-  (`≤ 2` and `≤ 4` table lookups).
+  `Papers.«arxiv-2410.09984».RankSelect.select1Steps_le`,
+  `Papers.«arxiv-2410.09984».RankSelect.pred1Steps_le`: worst-case `O(1)` lookup counts
+  (`≤ 3`, `≤ 5`, and `≤ 8` table lookups including Four-Russians lookups).
 * `Papers.«arxiv-2410.09984».RankSelect.bitSize_le`: linear space bound `≤ 64 * m + 64` bits.
 -/
 
@@ -309,11 +311,12 @@ def RankSelect.rank1 (rs : RankSelect) (i : ℕ) : ℕ :=
       rs.blockRanks.getD b 0 + FourRussians.rank1 B blk ⟨off, hoff⟩
     else 0
 
-/-- Number of table lookups performed by `RankSelect.rank1` (`≤ 2`). -/
+/-- Number of table lookups performed by `RankSelect.rank1` (`≤ 3`, including block read,
+block prefix rank read, and `FourRussians.rank1` table lookup). -/
 def RankSelect.rank1Steps (rs : RankSelect) (i : ℕ) : ℕ :=
   if rs.len ≤ 64 then 1
   else if rs.len ≤ i then 1
-  else 2
+  else 3
 
 /-- **O(1)-time `select1` query**: position of the 0-indexed `r`-th 1-bit (`none` if
 `r ≥ rs.totalOnes`). -/
@@ -344,7 +347,8 @@ def RankSelect.select1 (rs : RankSelect) (r : ℕ) : Option ℕ :=
             let win := readWindow B rs.blocks p₀
             (FourRussians.select1 B win rem₂).map (fun off ↦ p₀ + off.val)
 
-/-- Number of table lookups performed by `RankSelect.select1` (`≤ 4`). -/
+/-- Number of table lookups performed by `RankSelect.select1` (`≤ 5`, counting group lookup,
+sub-group lookup, two block reads for `readWindow`, and `FourRussians.select1` lookup). -/
 def RankSelect.select1Steps (rs : RankSelect) (r : ℕ) : ℕ :=
   if rs.totalOnes ≤ r then 1
   else if rs.len ≤ 64 then 1
@@ -358,7 +362,7 @@ def RankSelect.select1Steps (rs : RankSelect) (r : ℕ) : ℕ :=
       else
         match grp.subGroups[(r % B) / w₂]? with
         | none => 2
-        | some sub => if sub.isMedium then 3 else 4
+        | some sub => if sub.isMedium then 3 else 5
 
 /-- **O(1)-time predecessor query `pred1`**: returns `some (p, r)` where `p ≤ u` is the largest
 1-bit position at or before `u` and `r = specRank1 v p` is its 0-indexed rank (`none` if no 1-bit
@@ -368,33 +372,37 @@ def RankSelect.pred1 (rs : RankSelect) (u : ℕ) : Option (ℕ × ℕ) :=
   if cnt = 0 then none
   else (rs.select1 (cnt - 1)).map (fun p ↦ (p, cnt - 1))
 
-/-- Number of table lookups performed by `RankSelect.pred1` (`≤ 6`). -/
+/-- Number of table lookups performed by `RankSelect.pred1` (`≤ 8`). -/
 def RankSelect.pred1Steps (rs : RankSelect) (u : ℕ) : ℕ :=
   let cnt := rs.rank1 (u + 1)
   rs.rank1Steps (u + 1) + if cnt = 0 then 0 else rs.select1Steps (cnt - 1)
 
-/-- Exact bit-space size of `RankSelect`, accounting for bit-packed blocks, block prefix ranks,
-Four Russians `rank1` and `select1` lookup tables, Level-1 group headers and sparse arrays, and
-Level-2 sub-group headers and medium arrays. -/
+/-- Exact bit-space size of `RankSelect`, accounting for scalar headers, top-level table pointers,
+bit-packed blocks, block prefix ranks, Four Russians `rank1` and `select1` lookup tables,
+Level-1 group headers + ragged-array pointers and sparse arrays, and Level-2 sub-group headers +
+ragged-array offsets and medium arrays. -/
 def RankSelect.bitSize (rs : RankSelect) : ℕ :=
   if rs.len ≤ 64 then
-    rs.directRank.size * 7 + rs.directSelect.size * 7
+    49 + rs.directRank.size * 7 + rs.directSelect.size * 7
   else
     let B := rs.blockWidth
     let w := rs.wordWidth
     let w₂ := rs.subWordWidth
-    rs.blocks.size * B + rs.blockRanks.size * w + w +
+    rs.blocks.size * B + rs.blockRanks.size * w + 9 * w +
       2 ^ B * (2 * B + 1) * B +
       rs.groups.foldl (fun acc grp ↦
-        acc + (w + 1) +
+        acc + (2 * w + 1) +
           if grp.isSparse then grp.positions.size * w
           else grp.subGroups.foldl (fun acc₂ sub ↦
-            acc₂ + (w₂ + 1) + if sub.isMedium then sub.offsets.size * w₂ else 0) 0) 0
+            acc₂ + (2 * w₂ + 1) + if sub.isMedium then sub.offsets.size * w₂ else 0) 0) 0
 
-theorem RankSelect.rank1Steps_le (rs : RankSelect) (i : ℕ) : rs.rank1Steps i ≤ 2 := by
-  simp only [RankSelect.rank1Steps]; split_ifs <;> omega
+theorem RankSelect.rank1Steps_le (rs : RankSelect) (i : ℕ) : rs.rank1Steps i ≤ 3 := by
+  simp only [RankSelect.rank1Steps]
+  by_cases h1 : rs.len ≤ 64
+  · simp only [h1, ↓reduceIte]; omega
+  · by_cases h2 : rs.len ≤ i <;> simp only [h1, h2, ↓reduceIte] <;> omega
 
-theorem RankSelect.select1Steps_le (rs : RankSelect) (r : ℕ) : rs.select1Steps r ≤ 4 := by
+theorem RankSelect.select1Steps_le (rs : RankSelect) (r : ℕ) : rs.select1Steps r ≤ 5 := by
   simp only [RankSelect.select1Steps]
   split_ifs
   · omega
@@ -409,7 +417,7 @@ theorem RankSelect.select1Steps_le (rs : RankSelect) (r : ℕ) : rs.select1Steps
         | none => dsimp only; omega
         | some sub => dsimp only; split_ifs <;> omega
 
-theorem RankSelect.pred1Steps_le (rs : RankSelect) (u : ℕ) : rs.pred1Steps u ≤ 6 := by
+theorem RankSelect.pred1Steps_le (rs : RankSelect) (u : ℕ) : rs.pred1Steps u ≤ 8 := by
   simp only [RankSelect.pred1Steps]
   have h1 := rs.rank1Steps_le (u + 1)
   split_ifs
@@ -1013,11 +1021,12 @@ theorem RankSelect.bitSize_le (v : Array Bool) :
       (Nat.le_log_iff_pow_le Nat.one_lt_two (by omega)).mpr (by omega)
     have hB3 : 3 ≤ B := by omega
     have hB_pos : 0 < B := by omega
-    have hw_le : w ≤ 3 * B := by
+    have hw_le2B : w ≤ 2 * B + 2 := by
       have h1 : w ≤ Nat.log 2 m + 1 := by
         rw [Nat.clog_le_iff_le_pow Nat.one_lt_two]
         exact Nat.lt_pow_succ_log_self Nat.one_lt_two m
       omega
+    have hw_le : w ≤ 3 * B := by omega
     have hw_pos : 0 < w := by
       have h1 := Nat.le_pow_clog Nat.one_lt_two (m + 1)
       by_contra h0; have : w = 0 := by omega
@@ -1090,10 +1099,22 @@ theorem RankSelect.bitSize_le (v : Array Bool) :
             nlinarith
         exact hcs (Nat.clog 2 B)
       omega
-    have hw₂_add_one : w₂ + 1 ≤ 3 * B := by
-      have hcl_le : Nat.clog 2 B ≤ B := by
+    have hw₂_le_2B : w₂ ≤ 2 * B := by
+      have hcl_le : Nat.clog 2 B ≤ B - 1 := by
         rw [Nat.clog_le_iff_le_pow Nat.one_lt_two]
-        exact le_of_lt Nat.lt_two_pow_self
+        have hstep : ∀ t ≥ 3, t ≤ 2 ^ (t - 1) := by
+          intro t ht
+          induction t with
+          | zero => omega
+          | succ t ih =>
+            rcases Nat.lt_or_ge t 3 with ht3 | ht3
+            · have ht2 : t = 2 := by omega
+              subst ht2; decide
+            · have := ih ht3
+              have hpow : 2 ^ (t + 1 - 1) = 2 * 2 ^ (t - 1) := by
+                rw [show t + 1 - 1 = (t - 1) + 1 by omega, Nat.pow_succ]; ring
+              omega
+        exact hstep B hB3
       omega
     have hblocks_bits : (m + B - 1) / B * B ≤ 2 * m := by
       have h1 : (m + B - 1) / B * B ≤ m + B - 1 := Nat.div_mul_le_self _ _
@@ -1116,30 +1137,30 @@ theorem RankSelect.bitSize_le (v : Array Bool) :
     set grps := Array.ofFn (fun g : Fin numG ↦ buildGroup pos B w w₂ g.val)
     have hfold_grps :
         grps.foldl (fun acc grp ↦
-          acc + (w + 1) +
+          acc + (2 * w + 1) +
             if grp.isSparse then grp.positions.size * w
             else grp.subGroups.foldl (fun acc₂ sub ↦
-              acc₂ + (w₂ + 1) + if sub.isMedium then sub.offsets.size * w₂ else 0) 0) 0 =
+              acc₂ + (2 * w₂ + 1) + if sub.isMedium then sub.offsets.size * w₂ else 0) 0) 0 =
         ∑ g : Fin numG,
-          ((w + 1) +
+          ((2 * w + 1) +
             if (buildGroup pos B w w₂ g.val).isSparse then
               (buildGroup pos B w w₂ g.val).positions.size * w
             else
               (buildGroup pos B w w₂ g.val).subGroups.foldl (fun acc₂ sub ↦
-                acc₂ + (w₂ + 1) + if sub.isMedium then sub.offsets.size * w₂ else 0) 0) := by
+                acc₂ + (2 * w₂ + 1) + if sub.isMedium then sub.offsets.size * w₂ else 0) 0) := by
       have hrew := foldl_map_add grps (fun (grp : RSGroup) ↦
-        (w + 1) +
+        (2 * w + 1) +
           if grp.isSparse then grp.positions.size * w
           else grp.subGroups.foldl (fun acc₂ sub ↦
-            acc₂ + (w₂ + 1) + if sub.isMedium then sub.offsets.size * w₂ else 0) 0) 0
-      have heq_f : (fun acc (grp : RSGroup) ↦ acc + (w + 1) +
+            acc₂ + (2 * w₂ + 1) + if sub.isMedium then sub.offsets.size * w₂ else 0) 0) 0
+      have heq_f : (fun acc (grp : RSGroup) ↦ acc + (2 * w + 1) +
             if grp.isSparse then grp.positions.size * w
             else grp.subGroups.foldl (fun acc₂ sub ↦
-              acc₂ + (w₂ + 1) + if sub.isMedium then sub.offsets.size * w₂ else 0) 0) =
-          (fun acc (grp : RSGroup) ↦ acc + ((w + 1) +
+              acc₂ + (2 * w₂ + 1) + if sub.isMedium then sub.offsets.size * w₂ else 0) 0) =
+          (fun acc (grp : RSGroup) ↦ acc + ((2 * w + 1) +
             if grp.isSparse then grp.positions.size * w
             else grp.subGroups.foldl (fun acc₂ sub ↦
-              acc₂ + (w₂ + 1) + if sub.isMedium then sub.offsets.size * w₂ else 0) 0)) := by
+              acc₂ + (2 * w₂ + 1) + if sub.isMedium then sub.offsets.size * w₂ else 0) 0)) := by
         funext acc grp; omega
       rw [heq_f, hrew, Nat.zero_add]
       have hsize_g : grps.size = numG := Array.size_ofFn
@@ -1149,13 +1170,13 @@ theorem RankSelect.bitSize_le (v : Array Bool) :
         let gStart := g.val * B
         let gEnd := min K (gStart + B)
         let gSpan := pos.getD (gEnd - 1) 0 - pos.getD gStart 0 + 1
-        ((w + 1) +
+        ((2 * w + 1) +
           if (buildGroup pos B w w₂ g.val).isSparse then
             (buildGroup pos B w w₂ g.val).positions.size * w
           else
             (buildGroup pos B w w₂ g.val).subGroups.foldl (fun acc₂ sub ↦
-              acc₂ + (w₂ + 1) + if sub.isMedium then sub.offsets.size * w₂ else 0) 0) ≤
-        (w + 1) + (gEnd - gStart) * 2 + (w₂ + 1) + 32 * gSpan := by
+              acc₂ + (2 * w₂ + 1) + if sub.isMedium then sub.offsets.size * w₂ else 0) 0) ≤
+        (2 * w + 1) + (gEnd - gStart) * 3 + (2 * w₂ + 1) + 32 * gSpan := by
       intro g
       set gStart := g.val * B
       set gEnd := min K (gStart + B)
@@ -1186,15 +1207,15 @@ theorem RankSelect.bitSize_le (v : Array Bool) :
         simp only [Bool.false_eq_true, ↓reduceIte]
         have hfold_s :
             subs.foldl (fun acc₂ sub ↦
-              acc₂ + (w₂ + 1) + if sub.isMedium then sub.offsets.size * w₂ else 0) 0 =
+              acc₂ + (2 * w₂ + 1) + if sub.isMedium then sub.offsets.size * w₂ else 0) 0 =
             ∑ s : Fin numSub,
-              ((w₂ + 1) +
+              ((2 * w₂ + 1) +
                 if (buildSubGroup pos B w₂ pFirst gStart gEnd s.val).isMedium then
                   (buildSubGroup pos B w₂ pFirst gStart gEnd s.val).offsets.size * w₂
                 else 0) := by
-          have heq_f : (fun acc₂ (sub : RSSubGroup) ↦ acc₂ + (w₂ + 1) +
+          have heq_f : (fun acc₂ (sub : RSSubGroup) ↦ acc₂ + (2 * w₂ + 1) +
                 if sub.isMedium then sub.offsets.size * w₂ else 0) =
-              (fun acc₂ sub ↦ acc₂ + ((w₂ + 1) +
+              (fun acc₂ sub ↦ acc₂ + ((2 * w₂ + 1) +
                 if sub.isMedium then sub.offsets.size * w₂ else 0)) := by
             funext acc₂ sub; omega
           rw [heq_f, foldl_map_add, Nat.zero_add]
@@ -1202,23 +1223,23 @@ theorem RankSelect.bitSize_le (v : Array Bool) :
           refine Finset.sum_equiv (finCongr hsize_s) (fun _ ↦ by simp) (fun i _ ↦ ?_)
           simp only [subs, Fin.getElem_fin, Array.getElem_ofFn, finCongr_apply, Fin.val_cast]
         rw [hfold_s, Finset.sum_add_distrib, Finset.sum_const, Finset.card_fin, smul_eq_mul]
-        have hnumSub_mul : numSub * (w₂ + 1) ≤ (gEnd - gStart) * 2 + (w₂ + 1) := by
+        have hnumSub_mul : numSub * (2 * w₂ + 1) ≤ (gEnd - gStart) * 3 + (2 * w₂ + 1) := by
           have h1 : numSub ≤ (gEnd - gStart) / w₂ + 1 := by
             have : gEnd - gStart + w₂ - 1 ≤ (gEnd - gStart) + w₂ := by omega
             have hdiv := Nat.div_le_div_right (c := w₂) this
             rw [Nat.add_div_right _ hw₂_pos] at hdiv
             exact hdiv
-          have h2 : (gEnd - gStart) / w₂ * (w₂ + 1) ≤ 2 * (gEnd - gStart) := by
+          have h2 : (gEnd - gStart) / w₂ * (2 * w₂ + 1) ≤ 3 * (gEnd - gStart) := by
             have hdm := Nat.div_mul_le_self (gEnd - gStart) w₂
-            have : (gEnd - gStart) / w₂ * (w₂ + 1) =
-                (gEnd - gStart) / w₂ * w₂ + (gEnd - gStart) / w₂ := by ring
+            have : (gEnd - gStart) / w₂ * (2 * w₂ + 1) =
+                2 * ((gEnd - gStart) / w₂ * w₂) + (gEnd - gStart) / w₂ := by ring
             have : (gEnd - gStart) / w₂ ≤ gEnd - gStart := Nat.div_le_self _ _
             omega
           calc
-            numSub * (w₂ + 1) ≤ ((gEnd - gStart) / w₂ + 1) * (w₂ + 1) :=
+            numSub * (2 * w₂ + 1) ≤ ((gEnd - gStart) / w₂ + 1) * (2 * w₂ + 1) :=
               Nat.mul_le_mul_right _ h1
-            _ = (gEnd - gStart) / w₂ * (w₂ + 1) + (w₂ + 1) := by ring
-            _ ≤ (gEnd - gStart) * 2 + (w₂ + 1) := by omega
+            _ = (gEnd - gStart) / w₂ * (2 * w₂ + 1) + (2 * w₂ + 1) := by ring
+            _ ≤ (gEnd - gStart) * 3 + (2 * w₂ + 1) := by omega
         have hmed_sum :
             ∑ s : Fin numSub,
               (if (buildSubGroup pos B w₂ pFirst gStart gEnd s.val).isMedium then
@@ -1413,51 +1434,51 @@ theorem RankSelect.bitSize_le (v : Array Bool) :
     have hsum_spans :
         ∑ g : Fin numG, (pos.getD (min K (g.val * B + B) - 1) 0 - pos.getD (g.val * B) 0 + 1) ≤ m :=
       sum_disjoint_spans_le hpos_lt hpos_strict hB_pos
-    have hnumG_le : numG * (w + 1 + (w₂ + 1)) ≤ 11 * m := by
+    have hnumG_le : numG * (2 * w + 1 + (2 * w₂ + 1)) ≤ 12 * m := by
       have h1 : numG * B ≤ K + B := by
         dsimp only [numG]
         have hdiv := Nat.div_mul_le_self (K + B - 1) B
         omega
-      have hw_sum : w + 1 + (w₂ + 1) ≤ 7 * B := by omega
+      have hw_sum : 2 * w + 1 + (2 * w₂ + 1) ≤ 10 * B := by omega
       calc
-        numG * (w + 1 + (w₂ + 1)) ≤ numG * (7 * B) := Nat.mul_le_mul_left _ hw_sum
-        _ = 7 * (numG * B) := by ring
-        _ ≤ 7 * (K + B) := Nat.mul_le_mul_left 7 h1
-        _ ≤ 11 * m := by omega
+        numG * (2 * w + 1 + (2 * w₂ + 1)) ≤ numG * (10 * B) := Nat.mul_le_mul_left _ hw_sum
+        _ = 10 * (numG * B) := by ring
+        _ ≤ 10 * (K + B) := Nat.mul_le_mul_left 10 h1
+        _ ≤ 12 * m := by omega
     have hgrps_total :
         grps.foldl (fun acc grp ↦
-          acc + (w + 1) +
+          acc + (2 * w + 1) +
             if grp.isSparse then grp.positions.size * w
             else grp.subGroups.foldl (fun acc₂ sub ↦
-              acc₂ + (w₂ + 1) + if sub.isMedium then sub.offsets.size * w₂ else 0) 0) 0 ≤
-        45 * m := by
+              acc₂ + (2 * w₂ + 1) + if sub.isMedium then sub.offsets.size * w₂ else 0) 0) 0 ≤
+        47 * m := by
       rw [hfold_grps]
       calc
         ∑ g : Fin numG,
-            ((w + 1) +
+            ((2 * w + 1) +
               if (buildGroup pos B w w₂ g.val).isSparse then
                 (buildGroup pos B w w₂ g.val).positions.size * w
               else
                 (buildGroup pos B w w₂ g.val).subGroups.foldl (fun acc₂ sub ↦
-                  acc₂ + (w₂ + 1) + if sub.isMedium then sub.offsets.size * w₂ else 0) 0)
+                  acc₂ + (2 * w₂ + 1) + if sub.isMedium then sub.offsets.size * w₂ else 0) 0)
           ≤ ∑ g : Fin numG,
-              ((w + 1) + (min K (g.val * B + B) - g.val * B) * 2 + (w₂ + 1) +
+              ((2 * w + 1) + (min K (g.val * B + B) - g.val * B) * 3 + (2 * w₂ + 1) +
                 32 * (pos.getD (min K (g.val * B + B) - 1) 0 - pos.getD (g.val * B) 0 + 1)) :=
             Finset.sum_le_sum fun g _ ↦ hgrp_bound g
-        _ = ∑ _g : Fin numG, (w + 1 + (w₂ + 1)) +
-            (∑ g : Fin numG, (min K (g.val * B + B) - g.val * B)) * 2 +
+        _ = ∑ _g : Fin numG, (2 * w + 1 + (2 * w₂ + 1)) +
+            (∑ g : Fin numG, (min K (g.val * B + B) - g.val * B)) * 3 +
             32 * ∑ g : Fin numG,
               (pos.getD (min K (g.val * B + B) - 1) 0 - pos.getD (g.val * B) 0 + 1) := by
             rw [Finset.sum_mul, Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
             refine Finset.sum_congr rfl fun g _ ↦ by ring
-        _ = numG * (w + 1 + (w₂ + 1)) + K * 2 +
+        _ = numG * (2 * w + 1 + (2 * w₂ + 1)) + K * 3 +
             32 * ∑ g : Fin numG,
               (pos.getD (min K (g.val * B + B) - 1) 0 - pos.getD (g.val * B) 0 + 1) := by
             rw [Finset.sum_const, Finset.card_fin, smul_eq_mul, hsum_counts]
-        _ ≤ 11 * m + K * 2 + 32 * m := by
+        _ ≤ 12 * m + K * 3 + 32 * m := by
             have := Nat.mul_le_mul_left 32 hsum_spans
             omega
-        _ ≤ 45 * m := by omega
+        _ ≤ 47 * m := by omega
     omega
 
 end Papers.arxiv_2410_09984

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shaohua Yue, Liang Liu, Boya Di,
    "Directivity-Aware Degrees of Freedom Analysis for Extremely Large-Scale MIMO",
-   arXiv:2412.14657 (v1), https://arxiv.org/abs/2412.14657. Original paper copyright (c) 2024
+   arXiv:2412.14657 (v2), https://arxiv.org/abs/2412.14657. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,7 +26,7 @@ wavenumber-domain channel capacity and its bridge to `instantaneousWavenumberCap
 joint intended-domain non-vacuity witness connecting the spatial-domain model, wavenumber
 coupling integrals, capacity equivalence, and EDoF bounds from Sections II–V of Shaohua Yue,
 Liang Liu, and Boya Di, *Directivity-Aware Degrees of Freedom Analysis for Extremely Large-Scale
-MIMO* (`arXiv:2412.14657v1`).
+MIMO* (`arXiv:2412.14657v2`).
 
 All results are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -69,20 +69,20 @@ All results are proved under standard Lean axioms (`propext`, `Classical.choice`
 ## Source correspondence
 
 * Section III-B in
-  `main_final_v0.tex` (`arXiv:2412.14657v1`):
+  `main_final_v0.tex` (`arXiv:2412.14657v2`):
   `totalCouplingPower`, `partialCouplingPower`, `meetsEDoFThreshold`, `sideEDoF`,
   `effectiveDoF`, `meetsEDoFThreshold_sideEDoF`, `sideEDoF_le_of_meetsEDoFThreshold`,
   `div_lt_of_lt_sideEDoF`, `one_le_sideEDoF`, `effectiveDoF_le_min`,
   `sideEDoF_mono_threshold`, `effectiveDoF_mono_threshold`, `sideEDoF_const_mul`.
 * Section III-B and Section V in
-  `main_final_v0.tex` (`arXiv:2412.14657v1`):
+  `main_final_v0.tex` (`arXiv:2412.14657v2`):
   `uniformCoupling`, `partialCouplingPower_div_total_uniformCoupling`,
   `meetsEDoFThreshold_uniformCoupling_iff`, `sideEDoF_uniformCoupling_eq_ceil`,
   `effectiveDoF_uniformCoupling_eq_ceil`, `sideEDoF_le_of_cumulative_dominance`,
   `chebyshev_partialCouplingPower_le`, `div_le_partialCouplingPower_div_total`,
   `sideEDoF_le_uniformCoupling`, `effectiveDoF_le_uniformCoupling`.
 * Section III-B and Section IV in
-  `main_final_v0.tex` (`arXiv:2412.14657v1`):
+  `main_final_v0.tex` (`arXiv:2412.14657v2`):
   `truncatedWavenumberCapacity`, `truncatedWavenumberCapacity_nonneg`,
   `truncatedWavenumberCapacity_mono`, `truncatedWavenumberCapacity_of_ge`,
   `truncatedWavenumberCapacity_sub_of_le`, `truncatedWavenumberCapacity_eq_of_tail_eq_zero`,

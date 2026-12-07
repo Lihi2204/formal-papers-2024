@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rom Pinchasi, "A Note on Lenses in
-   Arrangements of Pairwise Intersecting Circles in the Plane", arXiv:2403.05270,
-   https://arxiv.org/abs/2403.05270, DOI: https://doi.org/10.37236/12054. Original paper
+   Arrangements of Pairwise Intersecting Circles in the Plane", arXiv:2403.05270v1,
+   https://arxiv.org/abs/2403.05270v1, DOI: https://doi.org/10.37236/12054. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 Planar Euclidean geometry, circular-arc connectedness, local distance-decrease perturbations along
 circles, and clockwise strictly convex quadrilateral orientation lemmas supporting Section 2 of
 Rom Pinchasi, *"A note on lenses in arrangements of pairwise intersecting circles in the plane"*
-(`arXiv:2403.05270`, lines 275–407):
+(`arXiv:2403.05270v1`, lines 275–407):
 
 * **Quarter-turn and area-form identities (`rot90`, `orthonormal_rot90_decomp`,
   `lagrange_areaForm_identity`, `areaForm_sq_add_inner_sq`, `dist_sq_on_sphere_eq`)**:

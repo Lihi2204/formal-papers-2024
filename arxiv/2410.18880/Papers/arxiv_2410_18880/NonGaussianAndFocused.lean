@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shahar Mendelson, Grigoris Paouris, Roman
-   Vershynin, "Can we spot a fake?", arXiv:2410.18880 (v1), https://arxiv.org/abs/2410.18880.
+   Vershynin, "Can we spot a fake?", arXiv:2410.18880 (v2), https://arxiv.org/abs/2410.18880.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,11 +19,11 @@ import Papers.arxiv_2410_18880.MaureySamson
 import Papers.arxiv_2410_18880.UndetectableLower
 
 /-!
-# Non-Gaussian Extensions and Focused Width (`arXiv:2410.18880v1`, Sections 4–5)
+# Non-Gaussian Extensions and Focused Width (`arXiv:2410.18880v2`, Sections 4–5)
 
 This module formalizes the non-Gaussian detectability and undetectability theorems from Section 4
 and the focused width theory from Section 5 of Mendelson, Paouris, and Vershynin,
-*Can we spot a fake?* (`arXiv:2410.18880v1`), under standard Lean axioms:
+*Can we spot a fake?* (`arXiv:2410.18880v2`), under standard Lean axioms:
 
 - `detectable_upper_nonGaussian` (Theorem 4.1): Markov
   detectability for arbitrary random vectors `X` and origin-symmetric sets `T` when
@@ -70,17 +70,6 @@ private lemma bddAbove_scaledSup (H : Set (EuclideanSpace ℝ (Fin n))) (hρ : 0
     _ = ‖x‖ / ‖h‖ := by field_simp [hh_pos.ne']
     _ ≤ ‖x‖ / inradius H := div_le_div_of_nonneg_left (norm_nonneg _) hρ (inradius_le hh)
 
-private lemma scaledSup_le_norm_div (H : Set (EuclideanSpace ℝ (Fin n))) (hρ : 0 < inradius H)
-    (x : EuclideanSpace ℝ (Fin n)) :
-    scaledSup H x ≤ ‖x‖ / inradius H := by
-  refine csSup_le ((nonempty_of_inradius_pos hρ).image _) fun _ ⟨h, hh, h_eq⟩ ↦ h_eq ▸ ?_
-  have hh_pos : 0 < ‖h‖ := norm_pos_of_inradius_pos hρ hh
-  calc inner ℝ x h / ‖h‖ ^ 2
-      ≤ (‖x‖ * ‖h‖) / ‖h‖ ^ 2 :=
-        div_le_div_of_nonneg_right (real_inner_le_norm x h) (sq_nonneg _)
-    _ = ‖x‖ / ‖h‖ := by field_simp [hh_pos.ne']
-    _ ≤ ‖x‖ / inradius H := div_le_div_of_nonneg_left (norm_nonneg _) hρ (inradius_le hh)
-
 private lemma scaledSup_nonneg (H : Set (EuclideanSpace ℝ (Fin n)))
     (hH_sym : isOriginSymmetric H) (hρ : 0 < inradius H)
     (x : EuclideanSpace ℝ (Fin n)) :
@@ -100,18 +89,6 @@ private lemma scaledWidth_nonneg {Ω : Type*} [MeasurableSpace Ω]
     0 ≤ scaledWidth X P H :=
   integral_nonneg fun ω ↦ scaledSup_nonneg H hH_sym hρ (X ω)
 
-private lemma integrable_scaledSup {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    {X : Ω → EuclideanSpace ℝ (Fin n)} (hX_meas : Measurable X) (hX_int : Integrable X P)
-    {H : Set (EuclideanSpace ℝ (Fin n))} (hH_sym : isOriginSymmetric H)
-    (hρ : 0 < inradius H) :
-    Integrable (fun ω ↦ scaledSup H (X ω)) P := by
-  have hmeas : Measurable (fun ω ↦ scaledSup H (X ω)) :=
-    (lipschitzWith_scaledSup hρ).continuous.measurable.comp hX_meas
-  refine (hX_int.norm.const_mul (1 / inradius H)).mono' hmeas.aestronglyMeasurable ?_
-  refine Filter.Eventually.of_forall fun ω ↦ ?_
-  rw [Real.norm_of_nonneg (scaledSup_nonneg H hH_sym hρ (X ω)), one_div, inv_mul_eq_div]
-  exact scaledSup_le_norm_div H hρ (X ω)
-
 private lemma probReal_compl_eq {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {s : Set Ω} (hs : MeasurableSet s) :
     P.real sᶜ = 1 - P.real s := by
@@ -121,14 +98,15 @@ private lemma probReal_compl_eq {Ω : Type*} [MeasurableSpace Ω] {P : Measure �
 
 private lemma detectable_upper_of_scaledFocusedCover {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {X : Ω → EuclideanSpace ℝ (Fin n)}
-    (hX_meas : Measurable X) (hX_int : Integrable X P)
-    {T H : Set (EuclideanSpace ℝ (Fin n))} (hcov : IsScaledFocusedCover T H)
+    (hX_meas : Measurable X)
+    {T H : Set (EuclideanSpace ℝ (Fin n))}
+    (hH_sym : isOriginSymmetric H) (hH_ρ : 0 < inradius H)
+    (hTH : ∀ t ∈ T, ∃ h ∈ H, ‖h‖ ^ 2 ≤ inner ℝ t h)
+    (hfX_int : Integrable (fun ω ↦ scaledSup H (X ω)) P)
     {u r : ℝ} (hu : 0 < u) (hr : 2 * u * scaledWidth X P H < r) :
     ∃ A : Set (EuclideanSpace ℝ (Fin n)), MeasurableSet A ∧
       1 - 1 / u < P.real {ω | X ω ∈ A} ∧
       P.real {ω | X ω ∈ A - r • T} < 1 / u := by
-  rcases hcov with ⟨hH_sym, hH_ρ, hTH⟩
-  have hfX_int := integrable_scaledSup hX_meas hX_int hH_sym hH_ρ
   have hfX_meas : Measurable (fun ω ↦ scaledSup H (X ω)) :=
     (lipschitzWith_scaledSup hH_ρ).continuous.measurable.comp hX_meas
   have hw_nonneg : 0 ≤ scaledWidth X P H := scaledWidth_nonneg X P hH_sym hH_ρ
@@ -206,21 +184,25 @@ end ScaledSupport
 
 section Theorem41
 
-/-- **Theorem 4.1**: For an arbitrary integrable random vector
-`X` in `ℝⁿ` and an origin-symmetric set `T` with `0 < inradius T`, if `r > 2 u · w̄_X(T)` for
-`u > 0`, then the scaled half-space test `A = {x | sup_{t ∈ T} ⟪x, t / ‖t‖₂²⟫ < r / 2}` detects
-any perturbation in `r • T` with false-positive and false-negative probabilities `< 1 / u`. -/
+/-- **Theorem 4.1**: For an arbitrary random vector `X` in `ℝⁿ` and an origin-symmetric set `T`
+with `0 < inradius T` such that `ω ↦ sup_{t ∈ T} ⟪X ω, t⟫ / ‖t‖₂²` is integrable, if
+`r > 2 u · w̄_X(T)` for `u > 0`, then the scaled half-space test
+`A = {x | sup_{t ∈ T} ⟪x, t / ‖t‖₂²⟫ < r / 2}` detects any perturbation in `r • T` with
+false-positive and false-negative probabilities `< 1 / u`. -/
 theorem detectable_upper_nonGaussian {n : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {X : Ω → EuclideanSpace ℝ (Fin n)}
-    (hX_meas : Measurable X) (hX_int : Integrable X P)
+    (hX_meas : Measurable X)
     {T : Set (EuclideanSpace ℝ (Fin n))} (hT_sym : isOriginSymmetric T)
-    (hρ : 0 < inradius T) {u r : ℝ} (hu : 0 < u)
+    (hρ : 0 < inradius T)
+    (hX_int : Integrable (fun ω ↦
+      sSup ((fun t : EuclideanSpace ℝ (Fin n) ↦ inner ℝ (X ω) t / ‖t‖ ^ 2) '' T)) P)
+    {u r : ℝ} (hu : 0 < u)
     (hr : 2 * u * scaledWidth X P T < r) :
     ∃ A : Set (EuclideanSpace ℝ (Fin n)), MeasurableSet A ∧
       1 - 1 / u < P.real {ω | X ω ∈ A} ∧
       P.real {ω | X ω ∈ A - r • T} < 1 / u :=
-  detectable_upper_of_scaledFocusedCover hX_meas hX_int
-    ⟨hT_sym, hρ, fun t ht ↦ ⟨t, ht, by rw [real_inner_self_eq_norm_sq]⟩⟩ hu hr
+  detectable_upper_of_scaledFocusedCover hX_meas hT_sym hρ
+    (fun t ht ↦ ⟨t, ht, by rw [real_inner_self_eq_norm_sq]⟩) hX_int hu hr
 
 end Theorem41
 
@@ -405,7 +387,7 @@ theorem undetectable_lower_nonGaussian {n : ℕ} {Ω : Type*} [MeasurableSpace �
   let f : (Fin n → ℝ) → ℝ := fun x ↦
     sSup ((fun I : Finset (Fin n) ↦ restrictNorm I (WithLp.toLp 2 x) / supportMinNorm T I) ''
       (supportFamily T : Set (Finset (Fin n))))
-  have hf_lip_euclid := lipschitzWith_sSup_supportFamily hT_closed hT_sym hρ
+  have hf_lip_euclid := lipschitzWith_sSup_supportFamily hT_sym hρ
   have hf_cont : Continuous f := hf_lip_euclid.continuous.comp htoLp_cont
   have hf_conv : ConvexOn ℝ (Set.univ.pi fun _ : Fin n ↦ Set.Icc (0 : ℝ) 1) f := by
     refine ⟨convex_pi fun _ _ ↦ convex_Icc _ _, fun x _ y _ a b ha hb hab ↦ ?_⟩
@@ -450,7 +432,7 @@ theorem undetectable_lower_nonGaussian {n : ℕ} {Ω : Type*} [MeasurableSpace �
     simp_rw [hnorm_eq]
   have hint_eq : ∫ y, f y ∂(Measure.pi ν) = scaledWidth Xvec P T := by
     rw [← hpi_Y, integral_map hYcoord_meas.aemeasurable hf_cont.aestronglyMeasurable,
-      scaledWidth_eq_integral_sSup_supportFamily hT_closed hT_sym hρ]
+      scaledWidth_eq_integral_sSup_supportFamily hT_sym hρ]
     exact integral_congr_ae (Filter.Eventually.of_forall fun ω ↦ hf_abs_eq (Xcoord ω))
   let s : ℝ := u / (2 * inradius T)
   have hconc := convex_lipschitz_unitCube_lower_tail ν hsupp_Y hf_cont hf_conv
@@ -604,7 +586,7 @@ theorem undetectable_lower_nonGaussian {n : ℕ} {Ω : Type*} [MeasurableSpace �
 
 end Theorem42
 
-/-! ### Section 5: Focused Width and Focused Detectability (Eq. (5.4), Lemma 5.2, Theorem 5.3) -/
+/-! ### Section 5: Focused Width & Detectability (Eqs. (5.3)–(5.4), Lemma 5.2, Theorem 5.3) -/
 
 section Section5
 
@@ -635,19 +617,16 @@ private lemma inner_invScale_div_norm_sq {v : EuclideanSpace ℝ (Fin n)} (hv : 
   field_simp [hv_pos.ne']
 
 private lemma isScaledFocusedCover_invScale {T S : Set (EuclideanSpace ℝ (Fin n))}
-    (hS : IsFocusedCover T S) (hS_ne : (S \ {0}).Nonempty) :
+    (hS : IsFocusedCover T S) :
     IsScaledFocusedCover T (invScale '' (S \ {0})) := by
-  rcases hS with ⟨hS_sym, hS_bdd, hS_cov⟩
+  rcases hS with ⟨hS_sym, hS_cov⟩
   refine ⟨?_, ?_, ?_⟩
   · rintro _ ⟨s, ⟨hs, hs0⟩, rfl⟩
     exact ⟨-s, ⟨hS_sym s hs, neg_ne_zero.mpr hs0⟩, invScale_neg s⟩
-  · obtain ⟨R, hR_pos, hR⟩ := hS_bdd.exists_pos_norm_le
-    refine lt_of_lt_of_le (div_pos zero_lt_one hR_pos) (le_csInf ?_ ?_)
-    · obtain ⟨s₀, hs₀⟩ := hS_ne
-      exact ⟨‖invScale s₀‖, ⟨invScale s₀, ⟨s₀, hs₀, rfl⟩, rfl⟩⟩
-    · rintro _ ⟨_, ⟨s, ⟨hs, hs0⟩, rfl⟩, rfl⟩
-      rw [norm_invScale hs0]
-      exact div_le_div_of_nonneg_left zero_le_one (norm_pos_iff.mpr hs0) (hR s hs)
+  · rintro ⟨s, ⟨_, hs0⟩, hs_eq⟩
+    have hnorm : ‖invScale s‖ = 0 := by rw [hs_eq, norm_zero]
+    rw [norm_invScale hs0, one_div, inv_eq_zero] at hnorm
+    exact hs0 (norm_eq_zero.mp hnorm)
   · intro t ht
     obtain ⟨s, hs, hts⟩ := hS_cov t ht
     have hs0 : s ≠ 0 := by rintro rfl; simp at hts; linarith
@@ -655,213 +634,165 @@ private lemma isScaledFocusedCover_invScale {T S : Set (EuclideanSpace ℝ (Fin 
     rw [norm_invScale hs0, inner_invScale_right, one_div_pow]
     exact div_le_div_of_nonneg_right hts (sq_nonneg _)
 
-private lemma width_eq_scaledWidth_invScale {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    (X : Ω → EuclideanSpace ℝ (Fin n)) {S : Set (EuclideanSpace ℝ (Fin n))}
-    (hS_sym : isOriginSymmetric S) (hS_bdd : Bornology.IsBounded S)
-    (hS_ne : (S \ {0}).Nonempty) :
-    width X P S = scaledWidth X P (invScale '' (S \ {0})) := by
-  rw [width_def, scaledWidth_def]
-  congr 1; ext ω
-  have himg : (fun h ↦ inner ℝ (X ω) h / ‖h‖ ^ 2) '' (invScale '' (S \ {0})) =
-      (fun s ↦ inner ℝ (X ω) s) '' (S \ {0}) := by
-    ext r; simp only [Set.mem_image]
-    exact ⟨fun ⟨_, ⟨s, ⟨hs, hs0⟩, rfl⟩, h_eq⟩ ↦ ⟨s, ⟨hs, hs0⟩,
-      (inner_invScale_div_norm_sq hs0 _).symm.trans h_eq⟩,
-      fun ⟨s, ⟨hs, hs0⟩, h_eq⟩ ↦ ⟨invScale s, ⟨s, ⟨hs, hs0⟩, rfl⟩,
-        (inner_invScale_div_norm_sq hs0 _).trans h_eq⟩⟩
-  rw [himg]
-  by_cases h0 : (0 : EuclideanSpace ℝ (Fin n)) ∈ S
-  · obtain ⟨R, _, hR⟩ := hS_bdd.exists_pos_norm_le
-    have hbdd : BddAbove ((fun s ↦ inner ℝ (X ω) s) '' (S \ {0})) :=
-      ⟨‖X ω‖ * R, fun _ ⟨s, ⟨hs, _⟩, h_eq⟩ ↦ h_eq ▸
-        (real_inner_le_norm _ _).trans (mul_le_mul_of_nonneg_left (hR s hs) (norm_nonneg _))⟩
-    obtain ⟨s₀, hs₀, hs₀_ne⟩ := hS_ne
-    have h0_le : 0 ≤ sSup ((fun s ↦ inner ℝ (X ω) s) '' (S \ {0})) := by
-      have h1 : inner ℝ (X ω) s₀ ≤ sSup ((fun s ↦ inner ℝ (X ω) s) '' (S \ {0})) :=
-        le_csSup hbdd ⟨s₀, ⟨hs₀, hs₀_ne⟩, rfl⟩
-      have h2 : inner ℝ (X ω) (-s₀) ≤ sSup ((fun s ↦ inner ℝ (X ω) s) '' (S \ {0})) :=
-        le_csSup hbdd ⟨-s₀, ⟨hS_sym s₀ hs₀, neg_ne_zero.mpr hs₀_ne⟩, rfl⟩
-      rw [inner_neg_right] at h2; linarith
-    have hsplit : S = insert 0 (S \ {0}) := (Set.insert_sdiff_self_of_mem h0).symm
-    conv_lhs => rw [hsplit, Set.image_insert_eq,
-      csSup_insert hbdd ⟨inner ℝ (X ω) s₀, ⟨s₀, ⟨hs₀, hs₀_ne⟩, rfl⟩⟩]
-    rw [inner_zero_right]
-    exact max_eq_right h0_le
-  · rw [Set.sdiff_singleton_eq_self h0]
-
-/-- **Definition 5.1 Equivalence**: The focused `X`-width
-`w̃_X(T)` equals
-`inf { w̄_X(H) : H origin-symmetric, ρ(H) > 0, ∀ t ∈ T, ∃ h ∈ H, ⟪t, h⟫ ≥ ‖h‖₂² }`. -/
+/-- **Definition 5.1 Equivalence (Eqs. (5.3)–(5.4))**: The focused `X`-width
+`w̃_X(T)` equals `inf { ∫⁻ ω, sup_{h ∈ H} (⟪X(ω), h⟫ / ‖h‖₂²)₊ dP }` over origin-symmetric
+`H` with `0 ∉ H` and `∀ t ∈ T, ∃ h ∈ H, ⟪t, h⟫ ≥ ‖h‖₂²`. -/
 theorem focusedWidth_eq_sInf_scaledWidth {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} (X : Ω → EuclideanSpace ℝ (Fin n))
     (T : Set (EuclideanSpace ℝ (Fin n))) :
     focusedWidth X P T =
-      sInf {w : ℝ | ∃ H : Set (EuclideanSpace ℝ (Fin n)),
-        IsScaledFocusedCover T H ∧ w = scaledWidth X P H} := by
-  classical
+      ⨅ (H : Set (EuclideanSpace ℝ (Fin n))) (_ : IsScaledFocusedCover T H),
+        ∫⁻ ω, ⨆ h ∈ H, ENNReal.ofReal (inner ℝ (X ω) h / ‖h‖ ^ 2) ∂P := by
   rw [focusedWidth_def]
-  set lhsSet := {w : ℝ | ∃ S : Set (EuclideanSpace ℝ (Fin n)),
-    IsFocusedCover T S ∧ w = width X P S}
-  set rhsSet := {w : ℝ | ∃ H : Set (EuclideanSpace ℝ (Fin n)),
-    IsScaledFocusedCover T H ∧ w = scaledWidth X P H}
-  have hdir2 : ∀ H, IsScaledFocusedCover T H →
-      IsFocusedCover T (invScale '' H) ∧ scaledWidth X P H = width X P (invScale '' H) := by
-    rintro H ⟨hH_sym, hH_ρ, hH_cov⟩
-    refine ⟨⟨?_, ?_, ?_⟩, ?_⟩
-    · rintro _ ⟨h, hh, rfl⟩; exact ⟨-h, hH_sym h hh, invScale_neg h⟩
-    · rw [isBounded_iff_forall_norm_le]
-      refine ⟨1 / inradius H, ?_⟩
-      rintro _ ⟨h, hh, rfl⟩
-      rw [norm_invScale (ne_zero_of_inradius_pos hH_ρ hh)]
-      exact div_le_div_of_nonneg_left zero_le_one hH_ρ (inradius_le hh)
-    · intro t ht
-      obtain ⟨h, hh, hth⟩ := hH_cov t ht
-      have hh0 : h ≠ 0 := ne_zero_of_inradius_pos hH_ρ hh
-      have hh_pos : 0 < ‖h‖ ^ 2 := sq_pos_of_pos (norm_pos_iff.mpr hh0)
-      refine ⟨invScale h, ⟨h, hh, rfl⟩, ?_⟩
-      rw [inner_invScale_right]; exact (le_div_iff₀ hh_pos).mpr (by linarith)
-    · rw [width_def, scaledWidth_def]
-      congr 1; ext ω; congr 1
-      ext r; simp only [Set.mem_image]
-      exact ⟨fun ⟨h, hh, h_eq⟩ ↦ ⟨invScale h, ⟨h, hh, rfl⟩,
-        (inner_invScale_right (X ω) h).trans h_eq⟩,
-        fun ⟨_, ⟨h, hh, rfl⟩, h_eq⟩ ↦ ⟨h, hh, (inner_invScale_right (X ω) h).symm.trans h_eq⟩⟩
-  by_cases hT : T.Nonempty
-  · congr 1; ext w; simp only [lhsSet, rhsSet, Set.mem_ofPred_eq]
-    constructor
-    · rintro ⟨S, hS, rfl⟩
-      obtain ⟨t₀, ht₀⟩ := hT
-      obtain ⟨s₀, hs₀, hts₀⟩ := hS.2.2 t₀ ht₀
-      have hs₀_ne : s₀ ≠ 0 := by rintro rfl; simp at hts₀; linarith
-      exact ⟨invScale '' (S \ {0}), isScaledFocusedCover_invScale hS ⟨s₀, hs₀, hs₀_ne⟩,
-        width_eq_scaledWidth_invScale X hS.1 hS.2.1 ⟨s₀, hs₀, hs₀_ne⟩⟩
-    · rintro ⟨H, hH, rfl⟩
-      obtain ⟨hS, hw⟩ := hdir2 H hH
-      exact ⟨invScale '' H, hS, hw⟩
-  · rw [Set.not_nonempty_iff_eq_empty] at hT
-    subst hT
-    have hwidth_nonneg : ∀ S, IsFocusedCover ∅ S → 0 ≤ width X P S := by
-      intro S hS
-      by_cases hS_ne : (S \ {0}).Nonempty
-      · rw [width_eq_scaledWidth_invScale X hS.1 hS.2.1 hS_ne]
-        have hcov := isScaledFocusedCover_invScale hS hS_ne
-        exact scaledWidth_nonneg X P hcov.1 hcov.2.1
-      · rw [Set.not_nonempty_iff_eq_empty] at hS_ne
-        have hsub : S ⊆ {0} := Set.sdiff_eq_empty.mp hS_ne
-        have hval : width X P S = 0 := by
-          rw [width_def]
-          have : ∀ ω, sSup ((fun s ↦ inner ℝ (X ω) s) '' S) = 0 := fun ω ↦ by
-            rcases Set.subset_singleton_iff_eq.mp hsub with rfl | rfl <;> simp
-          simp [this]
-        exact hval.ge
-    have hlhs : sInf lhsSet = 0 := by
-      have h0_mem : (0 : ℝ) ∈ lhsSet :=
-        ⟨∅, ⟨fun _ h ↦ h.elim, Bornology.isBounded_empty, fun _ h ↦ h.elim⟩, by simp [width_def]⟩
-      exact le_antisymm (csInf_le ⟨0, fun _ ⟨S, hS, h_eq⟩ ↦ h_eq ▸ hwidth_nonneg S hS⟩ h0_mem)
-        (le_csInf ⟨0, h0_mem⟩ fun _ ⟨S, hS, h_eq⟩ ↦ h_eq ▸ hwidth_nonneg S hS)
-    rw [hlhs]
-    rcases Nat.eq_zero_or_pos n with rfl | hn
-    · have hempty : rhsSet = ∅ := by
-        ext w; simp only [rhsSet, Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
-        rintro ⟨H, ⟨_, hH_ρ, _⟩, _⟩
-        obtain ⟨h₀, hh₀⟩ := nonempty_of_inradius_pos hH_ρ
-        have h0 : h₀ = 0 := Subsingleton.elim _ _
-        have hle := inradius_le hh₀
-        rw [h0, norm_zero] at hle; linarith
-      rw [hempty, Real.sInf_empty]
-    · let e : EuclideanSpace ℝ (Fin n) := EuclideanSpace.single ⟨0, hn⟩ (1 : ℝ)
-      have he_norm : ‖e‖ = 1 := by simp [e]
-      let Hk : ℕ → Set (EuclideanSpace ℝ (Fin n)) := fun k ↦
-        {((k : ℝ) + 1) • e, -(((k : ℝ) + 1) • e)}
-      have hHk_cov : ∀ k : ℕ, IsScaledFocusedCover ∅ (Hk k) := by
-        intro k
-        refine ⟨?_, ?_, fun _ h ↦ h.elim⟩
-        · rintro h (rfl | rfl)
-          · exact Or.inr rfl
-          · exact Or.inl (neg_neg _)
-        · have hc : 0 < (k : ℝ) + 1 := by positivity
-          refine lt_of_lt_of_le hc (le_csInf ⟨‖((k : ℝ) + 1) • e‖,
-            ⟨((k : ℝ) + 1) • e, Or.inl rfl, rfl⟩⟩ ?_)
-          rintro _ ⟨h, (rfl | rfl), rfl⟩ <;>
-            simp [norm_smul, he_norm, Real.norm_of_nonneg hc.le]
-      have hHk_val : ∀ k : ℕ, scaledWidth X P (Hk k) =
-          (∫ ω, |(X ω).ofLp ⟨0, hn⟩| ∂P) / ((k : ℝ) + 1) := by
-        intro k
-        have hc : 0 < (k : ℝ) + 1 := by positivity
-        rw [scaledWidth_def, ← integral_div]
-        congr 1; ext ω
-        have hnorm_e : ‖((k : ℝ) + 1) • e‖ ^ 2 = ((k : ℝ) + 1) ^ 2 := by
-          rw [norm_smul, Real.norm_of_nonneg hc.le, he_norm, mul_one]
-        have h1 : inner ℝ (X ω) (((k : ℝ) + 1) • e) / ‖((k : ℝ) + 1) • e‖ ^ 2 =
-            (X ω).ofLp ⟨0, hn⟩ / ((k : ℝ) + 1) := by
-          rw [inner_smul_right, hnorm_e]
-          have hinner_e : inner ℝ (X ω) e = (X ω).ofLp ⟨0, hn⟩ := by
-            simp [e, EuclideanSpace.inner_single_right]
-          rw [hinner_e]; field_simp [hc.ne']
-        have h2 : inner ℝ (X ω) (-(((k : ℝ) + 1) • e)) / ‖-(((k : ℝ) + 1) • e)‖ ^ 2 =
-            -((X ω).ofLp ⟨0, hn⟩ / ((k : ℝ) + 1)) := by
-          rw [inner_neg_right, norm_neg, neg_div, h1]
-        have himg_k : (fun h ↦ inner ℝ (X ω) h / ‖h‖ ^ 2) '' (Hk k) =
-            {(X ω).ofLp ⟨0, hn⟩ / ((k : ℝ) + 1), -((X ω).ofLp ⟨0, hn⟩ / ((k : ℝ) + 1))} := by
-          ext r; simp only [Hk, Set.mem_image, Set.mem_insert_iff, Set.mem_singleton_iff]
-          constructor
-          · rintro ⟨_, (rfl | rfl), h_eq⟩
-            · exact Or.inl (h_eq.symm.trans h1)
-            · exact Or.inr (h_eq.symm.trans h2)
-          · rintro (rfl | rfl)
-            · exact ⟨((k : ℝ) + 1) • e, Or.inl rfl, h1⟩
-            · exact ⟨-(((k : ℝ) + 1) • e), Or.inr rfl, h2⟩
-        rw [himg_k, csSup_pair, ← abs_eq_max_neg, abs_div, abs_of_pos hc]
-      have hne_rhs : rhsSet.Nonempty := ⟨scaledWidth X P (Hk 0), Hk 0, hHk_cov 0, rfl⟩
-      have hbdd_rhs : BddBelow rhsSet := ⟨0, fun _ ⟨H, hH, h_eq⟩ ↦
-        h_eq ▸ scaledWidth_nonneg X P hH.1 hH.2.1⟩
-      refine le_antisymm
-        (le_csInf hne_rhs fun _ ⟨H, hH, h_eq⟩ ↦ h_eq ▸ scaledWidth_nonneg X P hH.1 hH.2.1) ?_
-      have htend : Filter.Tendsto (fun k : ℕ ↦ scaledWidth X P (Hk k)) Filter.atTop (nhds 0) := by
-        simp_rw [hHk_val, div_eq_mul_inv]
-        simpa using (tendsto_const_nhds (x := ∫ ω, |(X ω).ofLp ⟨0, hn⟩| ∂P)).mul
-          tendsto_one_div_add_atTop_nhds_zero_nat
-      exact ge_of_tendsto htend (Filter.Eventually.of_forall fun k ↦
-        csInf_le hbdd_rhs ⟨Hk k, hHk_cov k, rfl⟩)
+  refine le_antisymm ?_ ?_
+  · refine le_iInf fun H ↦ le_iInf fun hH ↦ ?_
+    let S : Set (EuclideanSpace ℝ (Fin n)) := invScale '' H
+    have hS : IsFocusedCover T S := by
+      refine ⟨?_, ?_⟩
+      · rintro _ ⟨h, hh, rfl⟩
+        exact ⟨-h, hH.1 h hh, invScale_neg h⟩
+      · intro t ht
+        obtain ⟨h, hh, hth⟩ := hH.2.2 t ht
+        have hh0 : h ≠ 0 := fun h0 ↦ hH.2.1 (h0 ▸ hh)
+        have hh_pos : 0 < ‖h‖ ^ 2 := sq_pos_of_pos (norm_pos_iff.mpr hh0)
+        refine ⟨invScale h, ⟨h, hh, rfl⟩, ?_⟩
+        rw [inner_invScale_right]
+        exact (le_div_iff₀ hh_pos).mpr (by linarith)
+    refine iInf₂_le_of_le S hS (le_of_eq ?_)
+    congr 1; ext ω
+    simp only [S, iSup_image, inner_invScale_right]
+  · refine le_iInf fun S ↦ le_iInf fun hS ↦ ?_
+    let H : Set (EuclideanSpace ℝ (Fin n)) := invScale '' (S \ {0})
+    have hH : IsScaledFocusedCover T H := isScaledFocusedCover_invScale hS
+    refine iInf₂_le_of_le H hH (lintegral_mono fun ω ↦ ?_)
+    refine iSup₂_le fun h hh ↦ ?_
+    rcases hh with ⟨s, ⟨hs, hs0⟩, rfl⟩
+    rw [inner_invScale_div_norm_sq hs0]
+    exact le_iSup₂ (f := fun s (_ : s ∈ S) ↦ ENNReal.ofReal (inner ℝ (X ω) s)) s hs
+
+/-- **Lemma 5.2 (extended-real form)**: For any random vector `X` in `ℝⁿ` and any
+origin-symmetric set `T` with `0 ∉ T`,
+`w̃_X(T) ≤ ∫⁻ ω, sup_{t ∈ T} (⟪X(ω), t⟫ / ‖t‖₂²)₊ dP`. -/
+theorem focusedWidth_le_lintegral_scaledSup {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} (X : Ω → EuclideanSpace ℝ (Fin n))
+    {T : Set (EuclideanSpace ℝ (Fin n))} (hT_sym : isOriginSymmetric T)
+    (hT0 : (0 : EuclideanSpace ℝ (Fin n)) ∉ T) :
+    focusedWidth X P T ≤
+      ∫⁻ ω, ⨆ t ∈ T, ENNReal.ofReal (inner ℝ (X ω) t / ‖t‖ ^ 2) ∂P := by
+  rw [focusedWidth_eq_sInf_scaledWidth]
+  exact iInf₂_le T ⟨hT_sym, hT0, fun t ht ↦ ⟨t, ht, by rw [real_inner_self_eq_norm_sq]⟩⟩
 
 /-- **Lemma 5.2 (Focusing can only reduce the width)**: For any random vector `X` in `ℝⁿ` and
-any origin-symmetric set `T` with `0 < inradius T`, `w̃_X(T) ≤ w̄_X(T)`. -/
+any origin-symmetric set `T` with `0 < inradius T` and integrable scaled support function,
+`w̃_X(T) ≤ ENNReal.ofReal (w̄_X(T))`. -/
 theorem focusedWidth_le_scaledWidth {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} (X : Ω → EuclideanSpace ℝ (Fin n))
     {T : Set (EuclideanSpace ℝ (Fin n))} (hT_sym : isOriginSymmetric T)
-    (hρ : 0 < inradius T) :
-    focusedWidth X P T ≤ scaledWidth X P T := by
-  rw [focusedWidth_eq_sInf_scaledWidth]
-  refine csInf_le ⟨0, fun _ ⟨H, hH, h_eq⟩ ↦ h_eq ▸ scaledWidth_nonneg X P hH.1 hH.2.1⟩
-    ⟨T, ⟨hT_sym, hρ, fun t ht ↦ ⟨t, ht, by rw [real_inner_self_eq_norm_sq]⟩⟩, rfl⟩
+    (hρ : 0 < inradius T)
+    (hX_int : Integrable (fun ω ↦
+      sSup ((fun t : EuclideanSpace ℝ (Fin n) ↦ inner ℝ (X ω) t / ‖t‖ ^ 2) '' T)) P) :
+    focusedWidth X P T ≤ ENNReal.ofReal (scaledWidth X P T) := by
+  have hT0 : (0 : EuclideanSpace ℝ (Fin n)) ∉ T := fun h0 ↦ by
+    have := inradius_le h0
+    rw [norm_zero] at this
+    linarith
+  refine (focusedWidth_le_lintegral_scaledSup X hT_sym hT0).trans ?_
+  have hlint : ∫⁻ ω, ⨆ t ∈ T, ENNReal.ofReal (inner ℝ (X ω) t / ‖t‖ ^ 2) ∂P ≤
+      ∫⁻ ω, ENNReal.ofReal (scaledSup T (X ω)) ∂P :=
+    lintegral_mono fun ω ↦ iSup₂_le fun t ht ↦
+      ENNReal.ofReal_le_ofReal (le_csSup (bddAbove_scaledSup T hρ (X ω)) ⟨t, ht, rfl⟩)
+  exact hlint.trans_eq (ofReal_integral_eq_lintegral_ofReal hX_int
+    (Filter.Eventually.of_forall fun ω ↦ scaledSup_nonneg T hT_sym hρ (X ω))).symm
 
-/-- **Theorem 5.3**: For any integrable random vector `X` in `ℝⁿ`
-and any origin-symmetric set `T` with `0 < inradius T`, if `r > 2 u · w̃_X(T)` for `u > 0`, then
-there exists a measurable acceptance region `A ⊆ ℝⁿ` such that
-`P(X ∈ A) > 1 - 1 / u` and `P(X ∈ A - r • T) < 1 / u`. -/
+/-- **Theorem 5.3**: For any random vector `X` in `ℝⁿ`, any origin-symmetric set `T`, and
+any `u > 0`, if `r > 2 u · w̃_X(T)`, then there exists a measurable acceptance region `A ⊆ ℝⁿ`
+such that `P(X ∈ A) > 1 - 1 / u` and `P(X ∈ A - r • T) < 1 / u`. -/
 theorem detectable_upper_focused {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {X : Ω → EuclideanSpace ℝ (Fin n)}
-    (hX_meas : Measurable X) (hX_int : Integrable X P)
+    (hX_meas : Measurable X)
     {T : Set (EuclideanSpace ℝ (Fin n))} (hT_sym : isOriginSymmetric T)
-    (hρ : 0 < inradius T) {u r : ℝ} (hu : 0 < u)
-    (hr : 2 * u * focusedWidth X P T < r) :
+    {u r : ℝ} (hu : 0 < u)
+    (hr : 2 * ENNReal.ofReal u * focusedWidth X P T < ENNReal.ofReal r) :
     ∃ A : Set (EuclideanSpace ℝ (Fin n)), MeasurableSet A ∧
       1 - 1 / u < P.real {ω | X ω ∈ A} ∧
       P.real {ω | X ω ∈ A - r • T} < 1 / u := by
-  rw [focusedWidth_eq_sInf_scaledWidth] at hr
-  have hlt : sInf {w : ℝ | ∃ H : Set (EuclideanSpace ℝ (Fin n)),
-      IsScaledFocusedCover T H ∧ w = scaledWidth X P H} < r / (2 * u) :=
-    (lt_div_iff₀' (by positivity)).mpr hr
-  have hbdd : BddBelow {w : ℝ | ∃ H : Set (EuclideanSpace ℝ (Fin n)),
-      IsScaledFocusedCover T H ∧ w = scaledWidth X P H} :=
-    ⟨0, fun _ ⟨H, hH, h_eq⟩ ↦ h_eq ▸ scaledWidth_nonneg X P hH.1 hH.2.1⟩
-  have hne : {w : ℝ | ∃ H : Set (EuclideanSpace ℝ (Fin n)),
-      IsScaledFocusedCover T H ∧ w = scaledWidth X P H}.Nonempty :=
-    ⟨scaledWidth X P T, T,
-      ⟨hT_sym, hρ, fun t ht ↦ ⟨t, ht, by rw [real_inner_self_eq_norm_sq]⟩⟩, rfl⟩
-  obtain ⟨w, ⟨H, hH, rfl⟩, hw_lt⟩ := (csInf_lt_iff hbdd hne).mp hlt
-  have hrH : 2 * u * scaledWidth X P H < r := (lt_div_iff₀' (by positivity)).mp hw_lt
-  exact detectable_upper_of_scaledFocusedCover hX_meas hX_int hH hu hrH
+  have _ := hT_sym
+  have hr_pos : 0 < r := by
+    by_contra hle
+    push Not at hle
+    rw [ENNReal.ofReal_of_nonpos hle] at hr
+    exact not_lt_zero hr
+  have hr2_pos : 0 < r / 2 := by positivity
+  have h2u_pos : 0 < 2 * u := by positivity
+  have h2eq : (2 : ℝ≥0∞) * ENNReal.ofReal u = ENNReal.ofReal (2 * u) := by
+    rw [← ENNReal.ofReal_ofNat 2, ← ENNReal.ofReal_mul (by positivity)]
+  have hfw_lt : focusedWidth X P T < ENNReal.ofReal (r / (2 * u)) := by
+    by_contra hge
+    push Not at hge
+    have hmul : ENNReal.ofReal r ≤ 2 * ENNReal.ofReal u * focusedWidth X P T := by
+      calc ENNReal.ofReal r
+          = ENNReal.ofReal (2 * u) * ENNReal.ofReal (r / (2 * u)) := by
+            rw [← ENNReal.ofReal_mul h2u_pos.le, mul_div_cancel₀ _ h2u_pos.ne']
+        _ = (2 * ENNReal.ofReal u) * ENNReal.ofReal (r / (2 * u)) := by rw [h2eq]
+        _ ≤ (2 * ENNReal.ofReal u) * focusedWidth X P T := by gcongr
+    exact not_lt_of_ge hmul hr
+  rw [focusedWidth_def] at hfw_lt
+  obtain ⟨S, hfw_lt'⟩ := iInf_lt_iff.mp hfw_lt
+  obtain ⟨hS, hS_lint⟩ := iInf_lt_iff.mp hfw_lt'
+  let Φ : EuclideanSpace ℝ (Fin n) → ℝ≥0∞ :=
+    fun x ↦ ⨆ s ∈ S, ENNReal.ofReal (inner ℝ x s)
+  have hΦ_lsc : LowerSemicontinuous Φ :=
+    lowerSemicontinuous_iSup fun s ↦ lowerSemicontinuous_iSup fun _ ↦
+      (ENNReal.continuous_ofReal.comp (continuous_id.inner continuous_const)).lowerSemicontinuous
+  have hΦ_meas : Measurable Φ := hΦ_lsc.measurable
+  let A : Set (EuclideanSpace ℝ (Fin n)) := {x | Φ x < ENNReal.ofReal (r / 2)}
+  have hA_meas : MeasurableSet A := measurableSet_lt hΦ_meas measurable_const
+  have hA_inner : ∀ x ∈ A, ∀ s ∈ S, inner ℝ x s < r / 2 := by
+    intro x hx s hs
+    have hle : ENNReal.ofReal (inner ℝ x s) ≤ Φ x :=
+      le_iSup₂ (f := fun s (_ : s ∈ S) ↦ ENNReal.ofReal (inner ℝ x s)) s hs
+    exact (ENNReal.ofReal_lt_ofReal_iff hr2_pos).mp (lt_of_le_of_lt hle hx)
+  have hdisj : Disjoint A (A - r • T) := by
+    rw [Set.disjoint_left]
+    rintro x hxA ⟨a, haA, b, ⟨t, htT, rfl⟩, hsub⟩
+    obtain ⟨s, hsS, hts⟩ := hS.2 t htT
+    have h1 := hA_inner x hxA (-s) (hS.1 s hsS)
+    have h2 := hA_inner a haA s hsS
+    rw [inner_neg_right] at h1
+    have ha_eq : a = x + r • t := by rw [← hsub, sub_add_cancel]
+    have hinner_eq : inner ℝ a s - inner ℝ x s = r * inner ℝ t s := by
+      rw [ha_eq, inner_add_left, inner_smul_left, RCLike.conj_to_real]; ring
+    nlinarith
+  have hmarkov := mul_meas_ge_le_lintegral (μ := P) (hΦ_meas.comp hX_meas) (ENNReal.ofReal (r / 2))
+  have hmeas_lt : P {ω | ENNReal.ofReal (r / 2) ≤ Φ (X ω)} < ENNReal.ofReal (1 / u) := by
+    have hprod_lt : ENNReal.ofReal (r / 2) * P {ω | ENNReal.ofReal (r / 2) ≤ Φ (X ω)} <
+        ENNReal.ofReal (r / 2) * ENNReal.ofReal (1 / u) := by
+      refine lt_of_le_of_lt hmarkov ?_
+      have hdiv_eq : r / 2 * (1 / u) = r / (2 * u) := by ring
+      rw [← ENNReal.ofReal_mul hr2_pos.le, hdiv_eq]
+      exact hS_lint
+    by_contra hge
+    push Not at hge
+    exact not_lt_of_ge (by gcongr : ENNReal.ofReal (r / 2) * ENNReal.ofReal (1 / u) ≤ _) hprod_lt
+  have htail : P.real {ω | ENNReal.ofReal (r / 2) ≤ Φ (X ω)} < 1 / u := by
+    have htoReal := ENNReal.toReal_strict_mono ENNReal.ofReal_ne_top hmeas_lt
+    rwa [ENNReal.toReal_ofReal (by positivity)] at htoReal
+  have hcomp : {ω | X ω ∈ A} = {ω | ENNReal.ofReal (r / 2) ≤ Φ (X ω)}ᶜ := by
+    ext ω; simp [A]
+  have hA_prob : 1 - 1 / u < P.real {ω | X ω ∈ A} := by
+    rw [hcomp]
+    have hmeas_ge : MeasurableSet {ω | ENNReal.ofReal (r / 2) ≤ Φ (X ω)} :=
+      measurableSet_le measurable_const (hΦ_meas.comp hX_meas)
+    rw [probReal_compl_eq hmeas_ge]
+    linarith
+  have hsub_compl : {ω | X ω ∈ A - r • T} ⊆ {ω | X ω ∈ A}ᶜ := fun ω hω1 hω2 ↦
+    Set.disjoint_left.mp hdisj hω2 hω1
+  have hsub_prob : P.real {ω | X ω ∈ A - r • T} < 1 / u := by
+    calc P.real {ω | X ω ∈ A - r • T}
+        ≤ P.real ({ω | X ω ∈ A}ᶜ) := measureReal_mono hsub_compl
+      _ = 1 - P.real {ω | X ω ∈ A} := probReal_compl_eq (hA_meas.preimage hX_meas)
+      _ < 1 / u := by linarith
+  exact ⟨A, hA_meas, hA_prob, hsub_prob⟩
 
 end Section5
 

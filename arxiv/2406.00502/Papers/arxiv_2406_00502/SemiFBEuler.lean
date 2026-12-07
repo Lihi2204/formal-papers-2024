@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hoang Phuc Hau Luu, Hanlin Yu, Bernardo
    Williams, Petrus Mikkola, Marcelo Hartmann, Kai Puolamäki, Arto Klami,
-   "Non-geodesically-convex optimization in the Wasserstein space", arXiv:2406.00502v1,
+   "Non-geodesically-convex optimization in the Wasserstein space", arXiv:2406.00502v3,
    https://arxiv.org/abs/2406.00502. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -63,7 +63,7 @@ problems in the quadratic Wasserstein space $\mathcal{P}_2(\mathbb{R}^d)$:
 
 ## Source correspondence
 
-* `arXiv:2406.00502v1` (`plain.tex`, Section 3.2, Section 4.1, Appendix A, and Appendix B.1–B.2):
+* `arXiv:2406.00502v3` (`plain.tex`, Section 3.2, Section 4.1, Appendix A, and Appendix B.1–B.2):
   `plain.tex` lines 340–362, `\label{lem:descent}`, `\label{assum:extra}`,
   `\label{lem:generalgeoineq}`, `\label{subsect:prooflemdescent}` (`\label{eq:Tmunnu}`,
   `\label{eq:Tmun1nu}`, `\label{eq:secondinequality}`), `\label{eq:TTcompose}`,

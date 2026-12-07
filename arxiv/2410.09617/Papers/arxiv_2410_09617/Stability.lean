@@ -51,7 +51,7 @@ Corresponds to `main.tex` (in `Papers.«arxiv-2410.09617»`):
   `isStronglyESSStable_edgeCountParameter`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2410_09617
 
@@ -63,6 +63,7 @@ section StabilityTransfer
 finite `k`-chromatic graph `F`, every sequence of `F`-free graphs `G n` on `Fin n` with
 `h (G n) ≥ (1 - o(1)) g_h(n, F)` is within `o(n ^ 2)` edge edits of a sequence of complete
 `(k - 1)`-partite graphs. -/
+@[expose]
 def GraphParameter.IsWeaklyESSStable (h : GraphParameter) (k : ℕ) : Prop :=
   h.IsWeaklyESS k ∧
   ∀ ⦃W : Type⦄ [Fintype W] (F : SimpleGraph W), F.chromaticNumber = (k : ℕ∞) →
@@ -90,6 +91,7 @@ lemma GraphParameter.isWeaklyESSStable_def (h : GraphParameter) (k : ℕ) :
 finite `k`-chromatic graph `F`, every sequence of `F`-free graphs `G n` on `Fin n` with
 `h (G n) ≥ (1 - o(1)) g_h(n, F)` is within `o(n ^ 2)` edge edits of graphs isomorphic to
 `turanGraph n (k - 1)`. -/
+@[expose]
 def GraphParameter.IsStronglyESSStable (h : GraphParameter) (k : ℕ) : Prop :=
   h.IsStronglyESS k ∧
   ∀ ⦃W : Type⦄ [Fintype W] (F : SimpleGraph W), F.chromaticNumber = (k : ℕ∞) →
@@ -116,6 +118,7 @@ lemma GraphParameter.isStronglyESSStable_def (h : GraphParameter) (k : ℕ) :
 /-- A graph parameter `h` is **weakly `k`-ESS-stable with respect to `P`** if every sequence of
 allowed graphs `G n` on `Fin n` with `h (G n) ≥ (1 - o(1)) g_h(n, P)` is within `o(n ^ 2)` edge
 edits of a sequence of complete `(k - 1)`-partite graphs. -/
+@[expose]
 def GraphParameter.IsWeaklyESSStableWrt (h : GraphParameter) (k : ℕ) (P : GraphPartition) : Prop :=
   ∀ G : ∀ n, SimpleGraph (Fin n),
     (∀ᶠ n in atTop, P.allowed (G n)) →
@@ -128,6 +131,7 @@ def GraphParameter.IsWeaklyESSStableWrt (h : GraphParameter) (k : ℕ) (P : Grap
 /-- A graph parameter `h` is **strongly `k`-ESS-stable with respect to `P`** if every sequence of
 allowed graphs `G n` on `Fin n` with `h (G n) ≥ (1 - o(1)) g_h(n, P)` is within `o(n ^ 2)` edge
 edits of graphs isomorphic to `turanGraph n (k - 1)`. -/
+@[expose]
 def GraphParameter.IsStronglyESSStableWrt (h : GraphParameter) (k : ℕ)
     (P : GraphPartition) : Prop :=
   ∀ G : ∀ n, SimpleGraph (Fin n),
@@ -500,8 +504,8 @@ private lemma editDist_twoDisjointBipartite_ge {n : ℕ} (hn : 8 ≤ n)
         have hu' := Finset.mem_filter.mp hu; have hv' := Finset.mem_filter.mp hv
         rw [hT_iff]; simp [hnadj_12 u hu'.1 v hv'.1, hu'.2, hv'.2])
 
-/-- **Erratum 1b counterexample**: weak `3`-ESS-stability does not transfer to an arbitrary
-suitable `GraphPartition` of abstract chromatic number `3`. -/
+/-- **Theorem 2.1 counterexample (weak case)**: weak `3`-ESS-stability does not transfer to an
+arbitrary suitable `GraphPartition` of abstract chromatic number `3`. -/
 theorem exists_counterexample_weaklyESSStable_suitable :
     ∃ (h : GraphParameter) (P : GraphPartition),
       h.IsWeaklyESSStable 3 ∧ P.IsSuitable ∧ P.abstractChromaticNumber = 3 ∧

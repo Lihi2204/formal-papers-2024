@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Jonathan Ebejer and Josef Lauri, "Using Schur Rings to Produce GRRs for Dihedral Groups.",
-arXiv:2401.02305 (v1), https://arxiv.org/abs/2401.02305. Original paper copyright (c) 2024 the
+arXiv:2401.02305 (v2), https://arxiv.org/abs/2401.02305. Original paper copyright (c) 2024 the
 authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ public import PaperLib.Combinatorics.SimpleGraph.GraphicalRegularRep
 
 This module formalizes all concrete constructions, figure verifications, and algebraic
 calculations in Section 1 of Jonathan Ebejer and Josef Lauri, *Using Schur Rings to Produce GRRs
-for Dihedral Groups.* (`arXiv:2401.02305v1`). All declarations live in
+for Dihedral Groups.* (`arXiv:2401.02305v2`). All declarations live in
 `namespace Papers.arxiv_2401_02305`.
 
 ## Main declarations

@@ -20,9 +20,9 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# Concurrent and Perturbed Desargues Frameworks (Example 11, Figure 4)
+# Concurrent and Perturbed Desargues Frameworks (Example 12, Figure 4)
 
-This module formalizes Example 11 and Figure 4 of Cooperband, McRobie, Millar, and Schulze,
+This module formalizes Example 12 and Figure 4 of Cooperband, McRobie, Millar, and Schulze,
 *Homology of Moment Frames* (`arXiv:2404.07184v1`):
 
 1. **Perspective concurrent Desargues framework (`desarguesGraph`,
@@ -53,7 +53,7 @@ This module formalizes Example 11 and Figure 4 of Cooperband, McRobie, Millar, a
 ## Source correspondence
 
 * `main2.tex` (`arXiv:2404.07184v1`):
-  - Section 5.1, Example 11, Figure 4: `desarguesGraph`,
+  - Section 5.1, Example 12, Figure 4: `desarguesGraph`,
     `desarguesConcurrentFramework`, `desargues_concurrent_homology_dimensions`,
     `desarguesPerturbedFramework`, `desargues_perturbed_homology_dimensions`.
 
@@ -62,13 +62,13 @@ This module formalizes Example 11 and Figure 4 of Cooperband, McRobie, Millar, a
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_07184
 
-open SimpleGraph
+open SimpleGraph PaperLib.SimpleGraph
 
-/-! ### Example 11 (Figure 4): Concurrent and Perturbed Desargues Frameworks -/
+/-! ### Example 12 (Figure 4): Concurrent and Perturbed Desargues Frameworks -/
 
 section DesarguesFrame
 
@@ -77,7 +77,7 @@ private lemma des_vec2_eq_iff {u v : EuclideanSpace ℝ (Fin 2)} :
   ⟨fun h ↦ h ▸ ⟨rfl, rfl⟩, fun ⟨h0, h1⟩ ↦ by ext i; fin_cases i <;> assumption⟩
 
 private lemma des_edgeContribution_dst {V : Type*} {G : SimpleGraph V} {R : Type*} [CommRing R]
-    (K : G.CellularCosheaf R) (orient : G.EdgeOrientation)
+    (K : CellularCosheaf G R) (orient : G.EdgeOrientation)
     (e : G.edgeSet) {v : V} (hv : orient.dst e = v) (x : K.edgeStalk e) :
     K.edgeContribution orient e x v =
       K.extendMap e v (hv ▸ orient.dst_mem e) x := by
@@ -85,7 +85,7 @@ private lemma des_edgeContribution_dst {V : Type*} {G : SimpleGraph V} {R : Type
   exact K.edgeContribution_dst orient e x
 
 private lemma des_edgeContribution_src {V : Type*} {G : SimpleGraph V} {R : Type*} [CommRing R]
-    (K : G.CellularCosheaf R) (orient : G.EdgeOrientation)
+    (K : CellularCosheaf G R) (orient : G.EdgeOrientation)
     (e : G.edgeSet) {v : V} (hv : orient.src e = v) (x : K.edgeStalk e) :
     K.edgeContribution orient e x v =
       - K.extendMap e v (hv ▸ orient.src_mem e) x := by
@@ -94,7 +94,7 @@ private lemma des_edgeContribution_src {V : Type*} {G : SimpleGraph V} {R : Type
 
 /-- The 6-vertex, 9-edge Desargues triangular-prism graph (`K_3 □ K_2`) on `Fin 6`, consisting of
 two triangles `{0, 1, 2}` and `{3, 4, 5}` joined by three bars `{0, 3}, {1, 4}, {2, 5}`. -/
-def desarguesGraph : SimpleGraph (Fin 6) :=
+@[expose] def desarguesGraph : SimpleGraph (Fin 6) :=
   SimpleGraph.fromRel fun i j : Fin 6 ↦
     (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 2) ∨ (i = 2 ∧ j = 0) ∨
     (i = 3 ∧ j = 4) ∨ (i = 4 ∧ j = 5) ∨ (i = 5 ∧ j = 3) ∨
@@ -553,7 +553,7 @@ private lemma desarguesAxialStressCoeff_ne_zero : desarguesAxialStressCoeff ≠ 
   have h := congr_fun h0 desE03
   simp [desarguesAxialStressCoeff, desE03] at h
 
-/-- **Example 11 (Figure 4(b))**: exact homology dimensions and map ranks over the concurrent
+/-- **Example 12 (Figure 4(b))**: exact homology dimensions and map ranks over the concurrent
 perspective Desargues framework (`dim H_1(F) = 1, dim H_0(F) = 4, dim H_1(M) = 12,
 dim H_0(M) = 3, dim H_1(N) = 12, dim H_0(N) = 0, rank φ_* = 1, rank π_* = 11`). -/
 theorem desargues_concurrent_homology_dimensions :
@@ -675,7 +675,7 @@ private lemma desarguesPerturbed_forceH1_subsingleton :
   · exact hw14
   · exact hw25
 
-/-- **Example 11 (Perturbed Desargues configuration)**: after breaking projective concurrency of
+/-- **Example 12 (Perturbed Desargues configuration)**: after breaking projective concurrency of
 the three perspective bars, `dim H_1(F)` drops from `1` to `0`, `dim H_0(F)` drops from `4` to
 `3`, and `π_* : H_1(M) → H_1(N)` becomes an isomorphism of rank `12`. -/
 theorem desargues_perturbed_homology_dimensions :

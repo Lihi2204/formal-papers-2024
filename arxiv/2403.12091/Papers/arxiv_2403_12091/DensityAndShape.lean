@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ken Yamamoto, Takashi Bando, Hirokazu
    Yanagawa, Yoshihiro Yamazaki, "Deformation of power law in the double Pareto distribution
-   using uniformly distributed observation time", arXiv:2403.12091 (v1),
+   using uniformly distributed observation time", arXiv:2403.12091 (v2),
    https://arxiv.org/abs/2403.12091, DOI: https://doi.org/10.1088/1742-5468/ad3a5c. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,7 +20,7 @@ public import Papers.arxiv_2403_12091.Defs
 # Probability Density, Tail Asymptotics, and Shape at $S_0$ (`arXiv:2403.12091` v1, Section 2)
 
 Formalization of Section 2 and Subsection 2.1 of Yamamoto, Bando, Yanagawa, and Yamazaki
-(`arXiv:2403.12091v1`):
+(`arXiv:2403.12091v2`):
 
 - Dimensionless time-scaling reduction from `[0, T_{\max}]` to `[0, 1]` and closed-form evaluation
   of $f_{\mathrm{uni}}(x)$ for $\tilde{\mu}_\ast \ne 0$ and $\tilde{\mu}_\ast = 0$
@@ -58,7 +58,7 @@ Formalization of Section 2 and Subsection 2.1 of Yamamoto, Bando, Yanagawa, and 
 
 ## Source correspondence
 
-`manuscript.tex` (`arXiv:2403.12091v1`):
+`manuscript.tex` (`arXiv:2403.12091v2`):
 - Section 2, Eq. (4): `uniformTimeGBMUnscaledPDF_eq_scaledIntegralPDF`,
   `uniformTimeGBMScaledIntegralPDF_eq_rpow_mul_integral`.
 - Section 2, Eqs. (7)–(8): `uniformTimeGBMScaledIntegralPDF_eq_uniformTimeGBMPDF`.
@@ -73,7 +73,7 @@ Formalization of Section 2 and Subsection 2.1 of Yamamoto, Bando, Yanagawa, and 
 
 ## Formalization Notes
 
-In `manuscript.tex` (`arXiv:2403.12091v1`), Eq. (10) (line 303), the $\tilde{\mu}_\ast = 0$
+In `manuscript.tex` (`arXiv:2403.12091v2`), Eq. (10) (line 303), the $\tilde{\mu}_\ast = 0$
 branch of $f_{\mathrm{uni}}'(S_0^+)$ is printed as $-2 / (\sqrt{2\pi}\,\sigma_\ast S_0^2)$,
 omitting the $-1 / (\sigma_\ast^2 S_0^2)$ contribution from differentiating
 $-|\ln(x/S_0)| / (\sigma_\ast^2 x)$ on $x > S_0$ (whereas the corresponding $+1 / (\sigma_\ast^2

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Radu Curticapean, Daniel Neuen, "Counting
-   Small Induced Subgraphs: Hardness via Fourier Analysis", arXiv:2407.07051,
+   Small Induced Subgraphs: Hardness via Fourier Analysis", arXiv:2407.07051v3,
    https://arxiv.org/abs/2407.07051. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,14 +23,14 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Fine-Grained ETH and rETH Lower Bounds: Theorem 3.7 (`thm:hardness-eth`)
+# Fine-Grained ETH and rETH Lower Bounds: Theorem 3.8 (`thm:hardness-eth`)
 
-This module proves **Theorem 3.7 (`thm:hardness-eth`)** parts (a) and (b) under standard Lean
+This module proves **Theorem 3.8 (`thm:hardness-eth`)** parts (a) and (b) under standard Lean
 axioms via fixed-pattern inclusion-exclusion with linear-bit-length rational arithmetic and
 Williams–Wang–Williams–Yu random vertex subsampling:
 
-* `hardness_eth_rat`: **Theorem 3.7 (`thm:hardness-eth`)**, part (a), under `ETH`.
-* `hardness_eth_mod`: **Theorem 3.7 (`thm:hardness-eth`)**, part (b), under `rETH`.
+* `hardness_eth_rat`: **Theorem 3.8 (`thm:hardness-eth`)**, part (a), under `ETH`.
+* `hardness_eth_mod`: **Theorem 3.8 (`thm:hardness-eth`)**, part (b), under `rETH`.
 -/
 
 public section
@@ -180,7 +180,7 @@ private theorem deleteColorsAndColorEdges_distinctVertices_le (G : EncColoredGra
       fun a b => by
         simp only [EncColoredGraph.memEdgeList_eq_true_iff, eq_iff_iff]
         exact ⟨fun ⟨hne, h⟩ => ⟨hne.symm, h.symm⟩, fun ⟨hne, h⟩ => ⟨hne.symm, h.symm⟩⟩⟩ e}
-  let iso := EncColoredGraph.deleteColorsAndColorEdges_iso G' hcol_lt X Y Xset Yset
+  let iso := EncColoredGraph.deleteColorsAndColorEdgesIso G' hcol_lt X Y Xset Yset
     (fun _ => Iff.rfl) (fun _ _ => Iff.rfl)
   let fInj : {v : ℕ // v ∈ G'.toGraph.vertices ∧ G'.colorOf v < k} →
       {v : ℕ // v ∈ G.toGraph.vertices} :=
@@ -708,7 +708,7 @@ private theorem computableInO_evalIESum_zmod {p : ℕ} [Fact p.Prime]
 
 end FixedHInclusionExclusion
 
-/-! ### Section 3: Theorem 3.7 (`thm:hardness-eth`), Parts (a) and (b) -/
+/-! ### Section 3: Theorem 3.8 (`thm:hardness-eth`), Parts (a) and (b) -/
 
 section Theorem37
 
@@ -783,7 +783,7 @@ private theorem nat_mul_mul_cast_le {a K b c : ℕ} {T1 T2 : ℝ} (h : a ≤ K *
     (mul_le_mul hb hc (Nat.cast_nonneg c) ((Nat.cast_nonneg b).trans hb)) (Nat.cast_nonneg K)
   linarith only [hR, hm, show (K : ℝ) * ((b : ℝ) * (c : ℝ)) = (K : ℝ) * (b : ℝ) * (c : ℝ) by ring]
 
-/-- **Theorem 3.7 (`thm:hardness-eth`), part (a)**: assuming `ETH`, there exist universal constants
+/-- **Theorem 3.8 (`thm:hardness-eth`), part (a)**: assuming `ETH`, there exist universal constants
 `α_ind > 0` and `N₀ ≥ 1` (indeed `N₀ = 1`) such that for all `k, ℓ ≥ 1` with `N₀ ≤ k * ℓ` and every
 `k`-vertex graph invariant `Φ : GraphInvariant ℚ` admitting a `k`-vertex graph `H` with
 `k * ℓ ≤ |E(H)|` and `Φ↓(H) ≠ 0`, no deterministic multi-tape Turing machine computes
@@ -1034,7 +1034,7 @@ theorem hardness_eth_rat (hETH : ETH) :
         (by positivity : (0 : ℝ) ≤ 2 ^ (δ_det * φ.length) * (((encCNF φ).length : ℝ) + 1) ^ E)
       linarith only [hm, Nat.cast_nonneg (α := ℝ) ⌈K0⌉₊]
 
-/-- **Theorem 3.7 (`thm:hardness-eth`), part (b)**: assuming `rETH`, there exist universal constants
+/-- **Theorem 3.8 (`thm:hardness-eth`), part (b)**: assuming `rETH`, there exist universal constants
 `α_ind > 0` and `N₀ ≥ 1` (indeed `N₀ = 1`) such that for every prime `p`, all `k, ℓ ≥ 1` with
 `N₀ ≤ k * ℓ`, and every `k`-vertex graph invariant `Φ : GraphInvariant (ZMod p)` admitting a
 `k`-vertex graph `H` with `k * ℓ ≤ |E(H)|` and `Φ↓(H) ≠ 0` in `ZMod p`, no deterministic multi-tape

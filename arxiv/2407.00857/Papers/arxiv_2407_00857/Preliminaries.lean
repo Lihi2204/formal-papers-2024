@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Najib Khachiaa, "$K-$frames for Super
-   Hilbert Spaces", arXiv:2407.00857, https://arxiv.org/abs/2407.00857v1. Original paper copyright
+   Hilbert Spaces", arXiv:2407.00857, https://arxiv.org/abs/2407.00857v2. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -44,7 +44,7 @@ the synthesis operator `synthesisOp v : lp (fun _ : ι ↦ 𝕜) 2 →L[𝕜] H`
 
 ## Source correspondence
 
-From Section 1 of `main.tex` (`arXiv:2407.00857v1`):
+From Section 1 of `main.tex` (`arXiv:2407.00857v2`):
 
 * Theorem 1.1 (lines 60–67): `douglas_theorem_tfae`, `range_le_iff_exists_pos_loewner_le`,
   `range_le_iff_exists_comp`, `exists_pos_loewner_le_iff_exists_comp`.

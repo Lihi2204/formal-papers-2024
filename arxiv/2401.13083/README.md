@@ -1,10 +1,12 @@
 # Generalized Models for Inflationary Preheating: Oscillations and Symmetries
 
-Lean 4 formalization of Leia Barrowes, Fred C. Adams, Anthony M. Bloch, John T. Giblin, Jr., and Scott Watson, *Generalized Models for Inflationary Preheating: Oscillations and Symmetries* (`arXiv:2401.13083v1`, *Phys. Rev. D* **110**, 123511 (2024)), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Leia Barrowes, Fred C. Adams, Anthony M. Bloch, John T. Giblin, Jr., and Scott Watson, *Generalized Models for Inflationary Preheating: Oscillations and Symmetries* (`arXiv:2401.13083v3`, *Phys. Rev. D* **110**, 123511 (2024)), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-The following discrepancies were identified in `quartic.tex` (`arXiv:2401.13083v1`, *Phys. Rev. D* **110**, 123511 (2024)) during formalization and verified with counterexample theorems in [`QuarticCouplings.lean`](Papers/arxiv_2401_13083/QuarticCouplings.lean):
+The following discrepancies were identified in `quartic.tex` (`arXiv:2401.13083v3`, *Phys. Rev. D* **110**, 123511 (2024)) during formalization and verified with counterexample theorems in [`QuarticCouplings.lean`](Papers/arxiv_2401_13083/QuarticCouplings.lean):
 
 1. **Omitted factor of $4$ in the mixed-potential period and frequency expressions (`quartic.tex:651, 661`)**:
    - *Source statement*: Equation `(651)` writes $P = 4 t(\theta=\pi/2) = (1+\mu^2)^{-1/2} \int_0^{\pi/2} d\theta / [1 - k^2 \sin^2\theta]^{1/2} = 4\sqrt{2}\,k\,K(k)$, and equation `(661)` writes $\omega = 2\pi / P = 2\pi / (\sqrt{2}\,k\,K(k))$.
@@ -43,7 +45,7 @@ The following discrepancies were identified in `quartic.tex` (`arXiv:2401.13083v
 - **Title**: *Generalized Models for Inflationary Preheating: Oscillations and Symmetries*
 - **Author(s)**: Leia Barrowes, Fred C. Adams, Anthony M. Bloch, John T. Giblin,, Scott Watson
 - **Copyright**: Copyright © 2024 Leia Barrowes, Fred C. Adams, Anthony M. Bloch, John T. Giblin,, Scott Watson (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2401.13083 (`arXiv:2401.13083v1`); DOI: https://doi.org/10.1103/PhysRevD.110.123511; Phys. Rev. D 110, 123511 (2024)
+- **Source**: https://arxiv.org/abs/2401.13083 (`arXiv:2401.13083v3`); DOI: https://doi.org/10.1103/PhysRevD.110.123511; Phys. Rev. D 110, 123511 (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

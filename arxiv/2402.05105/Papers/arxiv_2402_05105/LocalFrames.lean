@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arian L. von Blanckenburg, Philip K.
    Schwartz, "On gauge transformations in twistless-torsional Newton--Cartan geometry",
-   arXiv:2402.05105 (v1), https://arxiv.org/abs/2402.05105v1, DOI:
+   arXiv:2402.05105 (v3), https://arxiv.org/abs/2402.05105v3, DOI:
    https://doi.org/10.1088/1361-6382/ae1801. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,7 +19,7 @@ public import Papers.arxiv_2402_05105.Defs
 This module establishes the algebraic properties of the homogeneous Galilei group `Gal = O(n) ⋉ ℝ^n`
 and its Bargmann representation (Section 2, Eq. 2.6), together with the linear-algebraic and
 transformation properties of local Galilei frames `(v, e_a)` under spatial rotations and Milne
-boosts (Eqs. 2.2–2.4) in `arXiv:2402.05105v1`.
+boosts (Eqs. 2.2–2.4) in `arXiv:2402.05105v3`.
 
 ## Main results
 

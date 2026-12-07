@@ -64,6 +64,19 @@ noncomputable def ubError (k : ℕ) : ℝ :=
       ((1 - 2 / (d : ℝ)) ^ 2 * (1 - Real.log ((d ^ 2 : ℕ) : ℝ) / Real.log (k : ℝ))) - 1
   else Real.log (k : ℝ)
 
+/-- Equation lemma for `ubParamD`. -/
+theorem ubParamD_eq (k : ℕ) :
+    ubParamD k = Nat.floor (Real.sqrt (Real.log (k : ℝ))) := by rfl
+
+/-- Equation lemma for `ubError`. -/
+theorem ubError_eq (k : ℕ) :
+    ubError k =
+      if 16 ≤ Real.log (k : ℝ) then
+        let d := ubParamD k
+        (1 + 1 / (d : ℝ)) /
+          ((1 - 2 / (d : ℝ)) ^ 2 * (1 - Real.log ((d ^ 2 : ℕ) : ℝ) / Real.log (k : ℝ))) - 1
+      else Real.log (k : ℝ) := by rfl
+
 private theorem ubParamD_ge_four {k : ℕ} (h16 : 16 ≤ Real.log (k : ℝ)) : 4 ≤ ubParamD k := by
   unfold ubParamD
   rw [Nat.le_floor_iff (Real.sqrt_nonneg _)]
@@ -384,6 +397,12 @@ under single-step weight selection in Step 4 (`l = 3`, `m₁ = 6`, `m₂ = 4`). 
 def sketchCounterexampleArrivals : List (Finset ℕ) :=
   [Finset.Ico 0 6, Finset.Ico 6 12, Finset.Ico 12 18,
    Finset.Ico 0 4, Finset.Ico 6 10, Finset.Ico 10 14, Finset.Ico 14 18]
+
+/-- Equation lemma for `sketchCounterexampleArrivals`. -/
+theorem sketchCounterexampleArrivals_eq :
+    sketchCounterexampleArrivals =
+      [Finset.Ico 0 6, Finset.Ico 6 12, Finset.Ico 12 18,
+       Finset.Ico 0 4, Finset.Ico 6 10, Finset.Ico 10 14, Finset.Ico 14 18] := by rfl
 
 /-- Counterexample to the intermediate bound `y(E^\star) ≤ l` in the proof sketch of Theorem
 `thm:frac_ub` (`main.tex:626-628`) when Step 4 selects the `l` edges maximizing single-step weight

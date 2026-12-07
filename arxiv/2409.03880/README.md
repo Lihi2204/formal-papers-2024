@@ -1,5 +1,7 @@
 # Multi-color solitons and frequency combs in microresonators
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record mathematical and typographical discrepancies identified during formalization of *Multi-color solitons and frequency combs in microresonators* (`arXiv:2409.03880v1`). Items marked as formal counterexamples are proved in Lean against the paper's standing assumptions.

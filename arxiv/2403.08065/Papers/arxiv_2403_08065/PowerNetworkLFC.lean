@@ -14,6 +14,7 @@ module
 public import PaperLib.Optimization.Control.OutputFeedbackLMI
 public import PaperLib.Optimization.Control.ZeroOrderHold
 
+import Papers.arxiv_2403_08065.UnstableEstimatorDesign
 import Mathlib.Analysis.Calculus.FDeriv.Add
 import Mathlib.Analysis.Calculus.FDeriv.Basic
 import Mathlib.Analysis.Calculus.FDeriv.Comp
@@ -83,7 +84,7 @@ and zero-order hold discretized LTI models, and the grounded graph-Laplacian out
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -97,7 +98,7 @@ namespace Papers.arxiv_2403_08065
 section NetworkParameters
 
 /-- Generator inertia constants $M_i$ (in seconds) for the four control areas. -/
-def lfcInertia : Fin 4 → ℝ :=
+@[expose] def lfcInertia : Fin 4 → ℝ :=
   ![1667 / 10000, 2222 / 10000, 16 / 100, 1304 / 10000]
 
 /-- Definitional expression for `lfcInertia`. -/
@@ -114,7 +115,7 @@ theorem lfcInertia_pos (i : Fin 4) : 0 < lfcInertia i := by
   fin_cases i <;> norm_num
 
 /-- Load-damping coefficients $D_i$ for the four control areas. -/
-def lfcDamping : Fin 4 → ℝ :=
+@[expose] def lfcDamping : Fin 4 → ℝ :=
   ![83 / 10000, 88 / 10000, 80 / 10000, 88 / 10000]
 
 /-- Definitional expression for `lfcDamping`. -/
@@ -131,7 +132,7 @@ theorem lfcDamping_pos (i : Fin 4) : 0 < lfcDamping i := by
   fin_cases i <;> norm_num
 
 /-- Governor speed-droop constants $R_i$ for the four control areas. -/
-def lfcDroop : Fin 4 → ℝ :=
+@[expose] def lfcDroop : Fin 4 → ℝ :=
   ![24 / 10, 27 / 10, 25 / 10, 2]
 
 /-- Definitional expression for `lfcDroop`. -/
@@ -148,7 +149,7 @@ theorem lfcDroop_pos (i : Fin 4) : 0 < lfcDroop i := by
   fin_cases i <;> norm_num
 
 /-- Non-reheat turbine time constants $\tau_{t_i}$ for the four control areas. -/
-def lfcTurbineTau : Fin 4 → ℝ :=
+@[expose] def lfcTurbineTau : Fin 4 → ℝ :=
   ![3 / 10, 33 / 100, 35 / 100, 375 / 1000]
 
 /-- Definitional expression for `lfcTurbineTau`. -/
@@ -167,7 +168,7 @@ theorem lfcTurbineTau_pos (i : Fin 4) : 0 < lfcTurbineTau i := by
 /-- Symmetric tie-line power-flow susceptance matrix $B \in M_4(\mathbb{R})$ (in p.u. with unit
 terminal voltages $V_i = V_j = 1$): $B_{01} = B_{02} = B_{12} = B_{03} = 0.545$ and $0$
 otherwise. -/
-def lfcSusceptance : Matrix (Fin 4) (Fin 4) ℝ :=
+@[expose] def lfcSusceptance : Matrix (Fin 4) (Fin 4) ℝ :=
   Matrix.of
     ![![0, 545 / 1000, 545 / 1000, 545 / 1000],
       ![545 / 1000, 0, 545 / 1000, 0],
@@ -213,7 +214,7 @@ section NonlinearAndLinearizedDynamics
 
 /-- Canonical state-coordinate equivalence `(Fin 4 × Fin 3) ≃ Fin 12` ordering the 12 states as
 $[\theta_0, \omega_0, P_{t_0}, \dots, \theta_3, \omega_3, P_{t_3}]^\top$. -/
-def lfcStateEquiv : (Fin 4 × Fin 3) ≃ Fin 12 :=
+@[expose] def lfcStateEquiv : (Fin 4 × Fin 3) ≃ Fin 12 :=
   finProdFinEquiv
 
 /-- Definitional expression for `lfcStateEquiv`. -/
@@ -227,7 +228,7 @@ lemma lfcStateEquiv_apply (p : Fin 4 × Fin 3) :
 /-- Nonlinear continuous-time 4-area swing-turbine vector field $\dot{x} = f(x, u, w)$ on
 `(Fin 4 × Fin 3) → ℝ`, where `x (i, 0)` is rotor angle $\theta_i$, `x (i, 1)` is frequency
 deviation $\omega_i$, and `x (i, 2)` is turbine mechanical power $P_{t_i}$. -/
-def lfcNonlinearRHS (x : (Fin 4 × Fin 3) → ℝ) (u w : Fin 4 → ℝ) (p : Fin 4 × Fin 3) : ℝ :=
+@[expose] def lfcNonlinearRHS (x : (Fin 4 × Fin 3) → ℝ) (u w : Fin 4 → ℝ) (p : Fin 4 × Fin 3) : ℝ :=
   if p.2 = 0 then x (p.1, 1)
   else if p.2 = 1 then
     (-lfcDamping p.1 * x (p.1, 1) -
@@ -286,7 +287,7 @@ theorem lfcNonlinearRHS_eq_zero : lfcNonlinearRHS 0 0 0 = 0 := by
 
 /-- Linearized continuous-time state matrix $A_c \in M_{12}(\mathbb{R})$ (indexed by
 `Fin 4 × Fin 3`) of the 4-area LFC network around the synchronous equilibrium $x = 0$. -/
-def lfcContA : Matrix (Fin 4 × Fin 3) (Fin 4 × Fin 3) ℝ :=
+@[expose] def lfcContA : Matrix (Fin 4 × Fin 3) (Fin 4 × Fin 3) ℝ :=
   Matrix.of fun p q ↦
     if p.2 = 0 then
       if p.1 = q.1 ∧ q.2 = 1 then 1 else 0
@@ -384,7 +385,7 @@ theorem lfcContA_mulVec_two (v : (Fin 4 × Fin 3) → ℝ) (i : Fin 4) :
 
 /-- Linearized continuous-time control input matrix $B_c$ mapping area governor commands $u_i$
 to turbine-power rates $\dot{P}_{t_i}$ with weight $\tau_{t_i}^{-1}$. -/
-def lfcContB : Matrix (Fin 4 × Fin 3) (Fin 4) ℝ :=
+@[expose] def lfcContB : Matrix (Fin 4 × Fin 3) (Fin 4) ℝ :=
   Matrix.of fun p j ↦ if p.1 = j ∧ p.2 = 2 then (lfcTurbineTau p.1)⁻¹ else 0
 
 /-- Definitional expression for `lfcContB`. -/
@@ -414,7 +415,7 @@ theorem lfcContB_mulVec_two (u : Fin 4 → ℝ) (i : Fin 4) :
 
 /-- Linearized continuous-time load-disturbance matrix $D$ mapping area power demand disturbances
 $w_{p_i}$ to frequency-deviation rates $\dot{\omega}_i$ with weight $M_i^{-1}$. -/
-def lfcContD : Matrix (Fin 4 × Fin 3) (Fin 4) ℝ :=
+@[expose] def lfcContD : Matrix (Fin 4 × Fin 3) (Fin 4) ℝ :=
   Matrix.of fun p j ↦ if p.1 = j ∧ p.2 = 1 then (lfcInertia p.1)⁻¹ else 0
 
 /-- Definitional expression for `lfcContD`. -/
@@ -535,7 +536,7 @@ section OutputAndPerformanceMatrices
 /-- Grounded graph-Laplacian rotor-angle measurement matrix $L_g \in M_4(\mathbb{R})$ with
 tie-line incidences on $\{0,1\}, \{0,2\}, \{0,3\}, \{1,2\}$ and area 4 grounded against
 $\theta_{\mathrm{ref}} = 0$. -/
-def lfcGroundedLaplacian : Matrix (Fin 4) (Fin 4) ℝ :=
+@[expose] def lfcGroundedLaplacian : Matrix (Fin 4) (Fin 4) ℝ :=
   Matrix.of
     ![![3, -1, -1, -1],
       ![-1, 2, -1, 0],
@@ -592,7 +593,7 @@ theorem lfcGroundedLaplacian_posDef : lfcGroundedLaplacian.PosDef := by
 
 /-- Measurement output matrix $C \in M_{4 \times 12}(\mathbb{R})$ applying `lfcGroundedLaplacian`
 to the four rotor angles $\theta_i = x_{(i, 0)}$. -/
-def lfcOutputC : Matrix (Fin 4) (Fin 4 × Fin 3) ℝ :=
+@[expose] def lfcOutputC : Matrix (Fin 4) (Fin 4 × Fin 3) ℝ :=
   Matrix.of fun i q ↦ if q.2 = 0 then lfcGroundedLaplacian i q.1 else 0
 
 /-- Definitional expression for `lfcOutputC`. -/
@@ -622,7 +623,7 @@ theorem lfcOutputC_mulVec_eq (x : (Fin 4 × Fin 3) → ℝ) :
 
 /-- Regulated performance output matrix $C_z \in M_{4 \times 12}(\mathbb{R})$ extracting the four
 turbine mechanical powers $z_t = [P_{t_0}, P_{t_1}, P_{t_2}, P_{t_3}]^\top$. -/
-def lfcPerfCz : Matrix (Fin 4) (Fin 4 × Fin 3) ℝ :=
+@[expose] def lfcPerfCz : Matrix (Fin 4) (Fin 4 × Fin 3) ℝ :=
   Matrix.of fun i q ↦ if q.1 = i ∧ q.2 = 2 then 1 else 0
 
 /-- Definitional expression for `lfcPerfCz`. -/
@@ -651,7 +652,7 @@ section ZeroOrderHoldAndStability
 
 /-- Zero-order hold discrete-time state-transition matrix $A(\Delta t) = e^{A_c \Delta t}$ of
 the linearized 4-area LFC system. -/
-noncomputable def lfcDiscA (dt : ℝ) : Matrix (Fin 4 × Fin 3) (Fin 4 × Fin 3) ℝ :=
+@[expose] noncomputable def lfcDiscA (dt : ℝ) : Matrix (Fin 4 × Fin 3) (Fin 4 × Fin 3) ℝ :=
   Dynamics.zohStateMat lfcContA dt
 
 /-- Definitional expression for `lfcDiscA`. -/
@@ -667,7 +668,7 @@ theorem lfcDiscA_zero : lfcDiscA 0 = 1 := by
 
 /-- Zero-order hold discrete-time control input matrix $B(\Delta t)$ of the linearized 4-area
 LFC system. -/
-noncomputable def lfcDiscB (dt : ℝ) : Matrix (Fin 4 × Fin 3) (Fin 4) ℝ :=
+@[expose] noncomputable def lfcDiscB (dt : ℝ) : Matrix (Fin 4 × Fin 3) (Fin 4) ℝ :=
   Dynamics.zohInputMat lfcContA lfcContB dt
 
 /-- Definitional expression for `lfcDiscB`. -/
@@ -685,7 +686,7 @@ theorem lfcDiscB_eq_integral_exp_mul (dt : ℝ) :
 
 /-- Zero-order hold discrete-time disturbance input matrix $D(\Delta t)$ of the linearized
 4-area LFC system. -/
-noncomputable def lfcDiscD (dt : ℝ) : Matrix (Fin 4 × Fin 3) (Fin 4) ℝ :=
+@[expose] noncomputable def lfcDiscD (dt : ℝ) : Matrix (Fin 4 × Fin 3) (Fin 4) ℝ :=
   Dynamics.zohInputMat lfcContA lfcContD dt
 
 /-- Definitional expression for `lfcDiscD`. -/
@@ -819,7 +820,7 @@ theorem lfc_zoh_step_exact {T : ℝ} (hT : 0 < T) {N : ℕ} (hN : 0 < N)
 
 /-- Uniform synchronous rotor-angle shift vector $v_{\mathrm{sync}} \in \mathbb{R}^{12}$ with
 `1` on all four rotor angles `(i, 0)` and `0` on all frequency deviations and turbine powers. -/
-def syncAngleVec (p : Fin 4 × Fin 3) : ℝ :=
+@[expose] def syncAngleVec (p : Fin 4 × Fin 3) : ℝ :=
   if p.2 = 0 then 1 else 0
 
 /-- Definitional expression for `syncAngleVec`. -/
@@ -896,30 +897,56 @@ end ZeroOrderHoldAndStability
 section JointCoDesignWitnesses
 
 /-- **Joint controller–observer LMI feasibility witness on an open-loop unstable plant**:
-there exist an open-loop unstable discrete-time plant `(A, B, C, D, C_z, M_noise)`, symmetric
+there exist an open-loop unstable discrete-time plant `(A, B, C, D, C_z)`, symmetric
 positive-definite covariance variables `(X, Y, Z_bar, E_bar, Y_hat)`, strictly positive-definite
-noise covariances `(W, V, Γ_w, Γ_v, W_inv)`, and linearized gains `(Q, F, L, Z_hat)` such that
-`Dynamics.closedLoopGainLMI`, `Dynamics.closedLoopPerfLMI`, `Dynamics.observerLMI`, and
+noise covariances `(W, V)` and privacy precision matrices `(Γ_w, Γ_v)` (corresponding to input and
+output privacy covariances `W_p = Γ_w⁻¹` and `V_p = Γ_v⁻¹`), and linearized gains `(Q, F, L, Z_hat)`
+such that `Dynamics.closedLoopGainLMI`, `Dynamics.closedLoopPerfLMI`, `Dynamics.observerLMI`
+(with direct-sensor noise matrix `M_noise = Matrix.fromCols D B` and inverse noise covariance
+`W_inv = Matrix.fromBlocks (Matrix.fromBlocks W⁻¹ 0 0 Γ_w) 0 0 V⁻¹`), and
 `Matrix.fromBlocks E_bar 1 1 Y_hat` are all strictly positive definite and both the reconstructed
 dynamic controller closed-loop matrix and the observer error matrix are Schur stable. -/
 theorem exists_jointCoDesign_witness :
-    ∃ (A B C D C_z M_noise : Matrix (Fin 2) (Fin 2) ℝ)
+    ∃ (A B C D C_z : Matrix (Fin 2) (Fin 2) ℝ)
       (X Y S U Q F L Z_bar : Matrix (Fin 2) (Fin 2) ℝ)
       (W V Γ_w Γ_v : Matrix (Fin 2) (Fin 2) ℝ)
-      (Y_hat Z_hat E_bar : Matrix (Fin 2) (Fin 2) ℝ)
-      (W_inv : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) ℝ),
+      (Y_hat Z_hat E_bar : Matrix (Fin 2) (Fin 2) ℝ),
+      let M_noise := Matrix.fromCols D B
+      let W_inv := Matrix.fromBlocks (Matrix.fromBlocks W⁻¹ 0 0 Γ_w) 0 0 V⁻¹
       ¬ A.IsSchurStable ∧ X.IsSymm ∧ Y.IsSymm ∧
       W.PosDef ∧ V.PosDef ∧ Γ_w.PosDef ∧ Γ_v.PosDef ∧
       IsUnit S ∧ IsUnit U ∧ Y * X + S * U = 1 ∧ Y_hat.PosDef ∧ W_inv.PosDef ∧
-      (Dynamics.closedLoopGainLMI A B C D X Y Q F L W V Γ_w Γ_v).PosDef ∧
+      (Dynamics.closedLoopGainLMI A B C D X Y Q F L W Γ_w⁻¹ V Γ_v⁻¹).PosDef ∧
       (Dynamics.closedLoopPerfLMI Z_bar C_z X Y).PosDef ∧
       (Dynamics.observerLMI A C M_noise Y_hat Z_hat W_inv).PosDef ∧
       (Matrix.fromBlocks E_bar 1 1 Y_hat).PosDef ∧
       (Dynamics.closedLoopAugA A B C
         (S⁻¹ * (Q - Y * A * X - F * C * X - Y * B * L) * U⁻¹)
         (S⁻¹ * F) (L * U⁻¹)).IsSchurStable ∧
-      (A - (Y_hat⁻¹ * Z_hat) * C).IsSchurStable :=
-  Dynamics.exists_closedLoopAndObserverLMI_fin_two
+      (A - (Y_hat⁻¹ * Z_hat) * C).IsSchurStable := by
+  obtain ⟨A, B, C, D, C_z, X, Y, S, U, Q, F, L, Z_bar, E_bar, Y_hat, Z_hat, W, V, Γ_w, Γ_v,
+    hA, hX, hY, hW, hV, hΓw, hΓv, hS, hU, hYX, hYhat, hgain, hperf, hbound, _, hsens, _,
+    hcl_stab, herr_stab, _⟩ := exists_corollary1_and_corollary2_feasible_fin_two
+  have hzero1 : (0 : Matrix (Fin 2) (Fin 2) ℝ) = (0 : Matrix (Fin 2) (Fin 2) ℝ)ᵀ :=
+    Matrix.transpose_zero.symm
+  have hzero2 :
+      (0 : Matrix (Fin 2) (Fin 2 ⊕ Fin 2) ℝ) = (0 : Matrix (Fin 2 ⊕ Fin 2) (Fin 2) ℝ)ᵀ :=
+    Matrix.transpose_zero.symm
+  have h11 : (Matrix.fromBlocks W⁻¹ (0 : Matrix (Fin 2) (Fin 2) ℝ) 0 Γ_w).PosDef := by
+    nth_rw 2 [hzero1]
+    rw [Matrix.PosDef.fromBlocks₂₂_posDef W⁻¹ 0 hΓw]
+    simpa using hW.inv
+  have hWinv_pos :
+      (Matrix.fromBlocks (Matrix.fromBlocks W⁻¹ 0 0 Γ_w) 0 0 V⁻¹).PosDef := by
+    rw [hzero2, Matrix.PosDef.fromBlocks₂₂_posDef _ 0 hV.inv]
+    simpa using h11
+  have hobs :
+      (Dynamics.observerLMI A C (Matrix.fromCols D B) Y_hat Z_hat
+        (Matrix.fromBlocks (Matrix.fromBlocks W⁻¹ 0 0 Γ_w) 0 0 V⁻¹)).PosDef :=
+    (sensorEstGainLMI_posDef_iff_observerLMI A B C D Y_hat Z_hat W V Γ_w).mp hsens
+  exact ⟨A, B, C, D, C_z, X, Y, S, U, Q, F, L, Z_bar, W, V, Γ_w, Γ_v, Y_hat, Z_hat, E_bar,
+    hA, hX, hY, hW, hV, hΓw, hΓv, hS, hU, hYX, hYhat, hWinv_pos,
+    hgain, hperf, hobs, hbound, hcl_stab, herr_stab⟩
 
 private lemma posDef_fin_three_of_quadratic {M : Matrix (Fin 3) (Fin 3) ℝ}
     (hSymm : M.IsSymm) (hPos : ∀ x : Fin 3 → ℝ, x ≠ 0 → 0 < x ⬝ᵥ (M *ᵥ x)) :
@@ -1191,30 +1218,30 @@ private lemma witnessObs_posDef :
       (Matrix.fromCols (1 : Matrix (Fin 3) (Fin 3) ℝ) 1)
       ((4 : ℝ) • 1) ((4 : ℝ) • witnessA3)
       (Matrix.fromBlocks (Matrix.fromBlocks ((1 / 32 : ℝ) • (1 : Matrix (Fin 3) (Fin 3) ℝ))⁻¹
-        0 0 ((1 / 64 : ℝ) • (1 : Matrix (Fin 3) (Fin 3) ℝ))⁻¹)
-        0 0 ((1 / 32 : ℝ) • (1 : Matrix (Fin 3) (Fin 3) ℝ))⁻¹)).PosDef := by
+        0 0 ((1 / 32 : ℝ) • (1 : Matrix (Fin 3) (Fin 3) ℝ))⁻¹)
+        0 0 ((1 / 64 : ℝ) • (1 : Matrix (Fin 3) (Fin 3) ℝ))⁻¹)).PosDef := by
   let I3 : Matrix (Fin 3) (Fin 3) ℝ := 1
   let X := (4 : ℝ) • I3
   let W := (1 / 32 : ℝ) • I3
-  let W_p := (1 / 64 : ℝ) • I3
+  let V := (1 / 64 : ℝ) • I3
   let Z_hat := (4 : ℝ) • witnessA3
   let M_noise := Matrix.fromCols I3 I3
-  let W_inv := Matrix.fromBlocks (Matrix.fromBlocks W⁻¹ 0 0 W_p⁻¹) 0 0 W⁻¹
+  let W_inv := Matrix.fromBlocks (Matrix.fromBlocks W⁻¹ 0 0 W⁻¹) 0 0 V⁻¹
   have hX_pos : X.PosDef := Matrix.PosDef.one.smul (by norm_num)
   have hW_pos : W.PosDef := Matrix.PosDef.one.smul (by norm_num)
-  have hWp_pos : W_p.PosDef := Matrix.PosDef.one.smul (by norm_num)
+  have hV_pos : V.PosDef := Matrix.PosDef.one.smul (by norm_num)
   have hWinv_pos : W_inv.PosDef := by
     have hzero3 : (0 : Matrix (Fin 3) (Fin 3) ℝ) = (0 : Matrix (Fin 3) (Fin 3) ℝ)ᵀ :=
       Matrix.transpose_zero.symm
     have hzero6 :
         (0 : Matrix (Fin 3) (Fin 3 ⊕ Fin 3) ℝ) = (0 : Matrix (Fin 3 ⊕ Fin 3) (Fin 3) ℝ)ᵀ :=
       Matrix.transpose_zero.symm
-    have h11 : (Matrix.fromBlocks W⁻¹ (0 : Matrix (Fin 3) (Fin 3) ℝ) 0 W_p⁻¹).PosDef := by
+    have h11 : (Matrix.fromBlocks W⁻¹ (0 : Matrix (Fin 3) (Fin 3) ℝ) 0 W⁻¹).PosDef := by
       nth_rw 2 [hzero3]
-      rw [Matrix.PosDef.fromBlocks₂₂_posDef W⁻¹ 0 hWp_pos.inv]
+      rw [Matrix.PosDef.fromBlocks₂₂_posDef W⁻¹ 0 hW_pos.inv]
       simpa using hW_pos.inv
-    change (Matrix.fromBlocks (Matrix.fromBlocks W⁻¹ 0 0 W_p⁻¹) 0 0 W⁻¹).PosDef
-    rw [hzero6, Matrix.PosDef.fromBlocks₂₂_posDef _ 0 hW_pos.inv]
+    change (Matrix.fromBlocks (Matrix.fromBlocks W⁻¹ 0 0 W⁻¹) 0 0 V⁻¹).PosDef
+    rw [hzero6, Matrix.PosDef.fromBlocks₂₂_posDef _ 0 hV_pos.inv]
     simpa using h11
   have hXinv : X⁻¹ = (1 / 4 : ℝ) • I3 := by
     refine Matrix.inv_eq_right_inv ?_
@@ -1222,46 +1249,46 @@ private lemma witnessObs_posDef :
   have hWinv : W⁻¹ = (32 : ℝ) • I3 := by
     refine Matrix.inv_eq_right_inv ?_
     ext i j; fin_cases i <;> fin_cases j <;> simp [W, I3]
-  have hWpinv : W_p⁻¹ = (64 : ℝ) • I3 := by
+  have hVinv : V⁻¹ = (64 : ℝ) • I3 := by
     refine Matrix.inv_eq_right_inv ?_
-    ext i j; fin_cases i <;> fin_cases j <;> simp [W_p, I3]
+    ext i j; fin_cases i <;> fin_cases j <;> simp [V, I3]
   have hobs_iff := Dynamics.observerLMI_posDef_iff_lyapunov
     witnessA3 I3 M_noise X Z_hat witnessA3 W_inv hX_pos hWinv_pos (by simp [Z_hat, X, I3])
   dsimp only at hobs_iff
   rw [hobs_iff, hXinv]
-  have hWinv_inv : W_inv⁻¹ = Matrix.fromBlocks (Matrix.fromBlocks W 0 0 W_p) 0 0 W := by
+  have hWinv_inv : W_inv⁻¹ = Matrix.fromBlocks (Matrix.fromBlocks W 0 0 W) 0 0 V := by
     refine Matrix.inv_eq_right_inv ?_
     rw [Matrix.fromBlocks_multiply]
     simp only [Matrix.mul_zero, Matrix.zero_mul, add_zero, zero_add]
-    have hblk : Matrix.fromBlocks W⁻¹ (0 : Matrix (Fin 3) (Fin 3) ℝ) 0 W_p⁻¹ *
-        Matrix.fromBlocks W 0 0 W_p = 1 := by
+    have hblk : Matrix.fromBlocks W⁻¹ (0 : Matrix (Fin 3) (Fin 3) ℝ) 0 W⁻¹ *
+        Matrix.fromBlocks W 0 0 W = 1 := by
       rw [Matrix.fromBlocks_multiply]
-      simp only [Matrix.mul_zero, Matrix.zero_mul, add_zero, zero_add, hWinv, hWpinv]
-      ext (i | i) (j | j) <;> fin_cases i <;> fin_cases j <;> simp [W, W_p, I3]
-    have hW_mul : W⁻¹ * W = 1 := by
-      rw [hWinv]
-      ext i j; fin_cases i <;> fin_cases j <;> simp [W, I3]
-    rw [hblk, hW_mul, Matrix.fromBlocks_one]
+      simp only [Matrix.mul_zero, Matrix.zero_mul, add_zero, zero_add, hWinv]
+      ext (i | i) (j | j) <;> fin_cases i <;> fin_cases j <;> simp [W, I3]
+    have hV_mul : V⁻¹ * V = 1 := by
+      rw [hVinv]
+      ext i j; fin_cases i <;> fin_cases j <;> simp [V, I3]
+    rw [hblk, hV_mul, Matrix.fromBlocks_one]
   have hnoise_quad :
       Dynamics.observerNoiseMat M_noise witnessA3 * W_inv⁻¹ *
         (Dynamics.observerNoiseMat M_noise witnessA3)ᵀ =
-        (3 / 64 : ℝ) • I3 + (1 / 32 : ℝ) • (witnessA3 * witnessA3ᵀ) := by
+        (1 / 16 : ℝ) • I3 + (1 / 64 : ℝ) • (witnessA3 * witnessA3ᵀ) := by
     rw [hWinv_inv, Dynamics.observerNoiseMat_apply]
     have hL :
         fromCols (fromCols I3 I3) (-witnessA3) *
-            Matrix.fromBlocks (Matrix.fromBlocks W 0 0 W_p) 0 0 W =
-          fromCols (fromCols (I3 * W) (I3 * W_p)) (-(witnessA3 * W)) := by
+            Matrix.fromBlocks (Matrix.fromBlocks W 0 0 W) 0 0 V =
+          fromCols (fromCols (I3 * W) (I3 * W)) (-(witnessA3 * V)) := by
       rw [Matrix.fromCols_mul_fromBlocks]
       simp only [Matrix.mul_zero, add_zero, zero_add]
       rw [Matrix.fromCols_mul_fromBlocks]
       simp
     change fromCols (fromCols I3 I3) (-witnessA3) *
-        Matrix.fromBlocks (Matrix.fromBlocks W 0 0 W_p) 0 0 W *
+        Matrix.fromBlocks (Matrix.fromBlocks W 0 0 W) 0 0 V *
         (fromCols (fromCols I3 I3) (-witnessA3))ᵀ = _
     rw [hL, Matrix.transpose_fromCols, Matrix.transpose_fromCols, Matrix.transpose_neg,
       Matrix.fromCols_mul_fromRows, Matrix.fromCols_mul_fromRows]
     simp only [Matrix.neg_mul, Matrix.mul_one, Matrix.transpose_one,
-      Matrix.mul_smul, I3, W, W_p]
+      Matrix.mul_smul, I3, W, V]
     ext i j
     fin_cases i <;> fin_cases j <;> simp <;> ring
   rw [hnoise_quad, witnessA3_mul_transpose]
@@ -1272,9 +1299,9 @@ private lemma witnessObs_posDef :
     have hquad :
         v ⬝ᵥ (((1 / 4 : ℝ) • I3 -
             (witnessA3 - witnessA3 * I3) * ((1 / 4 : ℝ) • I3) * (witnessA3 - witnessA3 * I3)ᵀ -
-            ((3 / 64 : ℝ) • I3 + (1 / 32 : ℝ) • witnessAAt3)) *ᵥ v) =
-          (2 * ((v 0 - v 1) ^ 2 + (v 1 - v 2) ^ 2 + v 2 ^ 2) +
-            7 * v 0 ^ 2 + 5 * v 1 ^ 2 + 7 * v 2 ^ 2) / 64 := by
+            ((1 / 16 : ℝ) • I3 + (1 / 64 : ℝ) • witnessAAt3)) *ᵥ v) =
+          ((v 0 - v 1) ^ 2 + (v 1 - v 2) ^ 2 +
+            9 * v 0 ^ 2 + 8 * v 1 ^ 2 + 10 * v 2 ^ 2) / 64 := by
       rw [hAA]
       simp only [witnessAAt3, I3, dotProduct, Matrix.mulVec, Fin.sum_univ_three, Matrix.sub_apply,
         Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul,
@@ -1296,10 +1323,11 @@ private lemma witnessObs_posDef :
 /-- **Relative-degree-3 electromechanical chain joint co-design LMI witness**: for the 3-state
 open-loop unstable discrete integrator chain `A = !![1, 1, 0; 0, 1, 1; 0, 0, 1]` modeling
 single-area rotor-angle, frequency, and turbine-power integration (`¬ A.IsSchurStable`) with the
-5-block observer noise matrix `fromCols D B` and inverse noise covariance
-`fromBlocks (fromBlocks W⁻¹ 0 0 W_p⁻¹) 0 0 V⁻¹`, all closed-loop controller, regulated-performance,
-and observer LMIs are jointly strictly positive definite and both the closed-loop state matrix
-and the observer error matrix are Schur stable. -/
+observer noise matrix `fromCols D B`, inverse noise covariance
+`fromBlocks (fromBlocks W⁻¹ 0 0 W_p⁻¹) 0 0 V⁻¹`, and aligned closed-loop covariance tuple
+`(W, W_p, V, V_p)`, all closed-loop controller, regulated-performance, and observer LMIs are
+jointly strictly positive definite and both the closed-loop state matrix and the observer error
+matrix are Schur stable. -/
 theorem exists_relativeDegreeThree_jointCoDesign_witness :
     ∃ (A B C D C_z : Matrix (Fin 3) (Fin 3) ℝ)
       (X Y S U Q F L Z_bar : Matrix (Fin 3) (Fin 3) ℝ)
@@ -1310,7 +1338,7 @@ theorem exists_relativeDegreeThree_jointCoDesign_witness :
       ¬ A.IsSchurStable ∧ X.IsSymm ∧ Y.IsSymm ∧
       W.PosDef ∧ V.PosDef ∧ W_p.PosDef ∧ V_p.PosDef ∧
       IsUnit S ∧ IsUnit U ∧ Y * X + S * U = 1 ∧ Y_hat.PosDef ∧ W_inv.PosDef ∧
-      (Dynamics.closedLoopGainLMI A B C D X Y Q F L W V W_p V_p).PosDef ∧
+      (Dynamics.closedLoopGainLMI A B C D X Y Q F L W W_p V V_p).PosDef ∧
       (Dynamics.closedLoopPerfLMI Z_bar C_z X Y).PosDef ∧
       (Dynamics.observerLMI A C M_noise Y_hat Z_hat W_inv).PosDef ∧
       (Matrix.fromBlocks E_bar 1 1 Y_hat).PosDef ∧
@@ -1324,13 +1352,13 @@ theorem exists_relativeDegreeThree_jointCoDesign_witness :
   let F := (-4 : ℝ) • witnessA3
   let Z_bar := (5 : ℝ) • I3
   let W := (1 / 32 : ℝ) • I3
-  let W_p := (1 / 64 : ℝ) • I3
+  let V := (1 / 64 : ℝ) • I3
   let Z_hat := (4 : ℝ) • witnessA3
   let M_noise := Matrix.fromCols I3 I3
-  let W_inv := Matrix.fromBlocks (Matrix.fromBlocks W⁻¹ 0 0 W_p⁻¹) 0 0 W⁻¹
+  let W_inv := Matrix.fromBlocks (Matrix.fromBlocks W⁻¹ 0 0 W⁻¹) 0 0 V⁻¹
   have hX_symm : X.IsSymm := by simp [X, I3, Matrix.IsSymm]
   have hW_pos : W.PosDef := Matrix.PosDef.one.smul (by norm_num)
-  have hWp_pos : W_p.PosDef := Matrix.PosDef.one.smul (by norm_num)
+  have hV_pos : V.PosDef := Matrix.PosDef.one.smul (by norm_num)
   have hX_pos : X.PosDef := Matrix.PosDef.one.smul (by norm_num)
   have hU_pos : ((15 / 4 : ℝ) • I3).PosDef := Matrix.PosDef.one.smul (by norm_num)
   have hU_unit : IsUnit U := by
@@ -1344,12 +1372,12 @@ theorem exists_relativeDegreeThree_jointCoDesign_witness :
     have hzero6 :
         (0 : Matrix (Fin 3) (Fin 3 ⊕ Fin 3) ℝ) = (0 : Matrix (Fin 3 ⊕ Fin 3) (Fin 3) ℝ)ᵀ :=
       Matrix.transpose_zero.symm
-    have h11 : (Matrix.fromBlocks W⁻¹ (0 : Matrix (Fin 3) (Fin 3) ℝ) 0 W_p⁻¹).PosDef := by
+    have h11 : (Matrix.fromBlocks W⁻¹ (0 : Matrix (Fin 3) (Fin 3) ℝ) 0 W⁻¹).PosDef := by
       nth_rw 2 [hzero3]
-      rw [Matrix.PosDef.fromBlocks₂₂_posDef W⁻¹ 0 hWp_pos.inv]
+      rw [Matrix.PosDef.fromBlocks₂₂_posDef W⁻¹ 0 hW_pos.inv]
       simpa using hW_pos.inv
-    change (Matrix.fromBlocks (Matrix.fromBlocks W⁻¹ 0 0 W_p⁻¹) 0 0 W⁻¹).PosDef
-    rw [hzero6, Matrix.PosDef.fromBlocks₂₂_posDef _ 0 hW_pos.inv]
+    change (Matrix.fromBlocks (Matrix.fromBlocks W⁻¹ 0 0 W⁻¹) 0 0 V⁻¹).PosDef
+    rw [hzero6, Matrix.PosDef.fromBlocks₂₂_posDef _ 0 hV_pos.inv]
     simpa using h11
   have hXinv_eq : X⁻¹ = (1 / 4 : ℝ) • I3 := by
     refine Matrix.inv_eq_right_inv ?_
@@ -1360,11 +1388,11 @@ theorem exists_relativeDegreeThree_jointCoDesign_witness :
       show X - 1 * ((1 / 4 : ℝ) • I3) * 1ᵀ = (15 / 4 : ℝ) • I3 by
         ext i j; fin_cases i <;> fin_cases j <;> simp [X, I3]; all_goals norm_num]
     exact hU_pos
-  have hgain : (Dynamics.closedLoopGainLMI witnessA3 I3 I3 I3 X X 0 F F W W W_p W_p).PosDef :=
+  have hgain : (Dynamics.closedLoopGainLMI witnessA3 I3 I3 I3 X X 0 F F W W V V).PosDef :=
     witnessGain_posDef
   have hgain_iff := (Dynamics.closedLoopGainLMI_posDef_iff_lyapunov
-    witnessA3 I3 I3 I3 X X X U 0 F F W W W_p W_p
-    hX_symm hX_symm hW_pos hW_pos hWp_pos hWp_pos hX_pos.isUnit hU_unit hXX).mp hgain
+    witnessA3 I3 I3 I3 X X X U 0 F F W W V V
+    hX_symm hX_symm hW_pos hW_pos hV_pos hV_pos hX_pos.isUnit hU_unit hXX).mp hgain
   have hperf : (Dynamics.closedLoopPerfLMI Z_bar I3 X X).PosDef := by
     rw [Dynamics.closedLoopPerfLMI_posDef_iff_sub_and_fromBlocks Z_bar I3 X X hX_symm]
     refine ⟨?_, hX_hat⟩
@@ -1383,7 +1411,7 @@ theorem exists_relativeDegreeThree_jointCoDesign_witness :
         (X⁻¹ * (0 - X * witnessA3 * X - F * I3 * X - X * I3 * F) * U⁻¹)
         (X⁻¹ * F) (F * U⁻¹)).IsSchurStable :=
     Dynamics.isSchurStable_closedLoopAugA_of_lyapunov hgain_iff.2
-      (Dynamics.posDef_closedLoopNoiseCov hW_pos hW_pos hWp_pos hWp_pos).posSemidef hgain_iff.1
+      (Dynamics.posDef_closedLoopNoiseCov hW_pos hW_pos hV_pos hV_pos).posSemidef hgain_iff.1
   have hobs_stab : (witnessA3 - (X⁻¹ * Z_hat) * I3).IsSchurStable := by
     have hZ : Z_hat = X * witnessA3 := by simp [Z_hat, X, I3]
     rw [hZ, hXinv_eq, show (1 / 4 : ℝ) • I3 * (X * witnessA3) = witnessA3 by
@@ -1392,8 +1420,8 @@ theorem exists_relativeDegreeThree_jointCoDesign_witness :
       norm_num]
     exact Dynamics.isSchurStable_sub_mul_of_observerLMI
       witnessA3 I3 M_noise X Z_hat witnessA3 W_inv hX_pos hWinv_pos hZ hobs
-  exact ⟨witnessA3, I3, I3, I3, I3, X, X, X, U, 0, F, F, Z_bar, W, W, W_p, W_p, X, Z_hat, I3,
-    not_isSchurStable_witnessA3, hX_symm, hX_symm, hW_pos, hW_pos, hWp_pos, hWp_pos,
+  exact ⟨witnessA3, I3, I3, I3, I3, X, X, X, U, 0, F, F, Z_bar, W, V, W, V, X, Z_hat, I3,
+    not_isSchurStable_witnessA3, hX_symm, hX_symm, hW_pos, hV_pos, hW_pos, hV_pos,
     hX_pos.isUnit, hU_unit, hXX, hX_pos, hWinv_pos, hgain, hperf, hobs, herr, hcl_stab, hobs_stab⟩
 
 end JointCoDesignWitnesses

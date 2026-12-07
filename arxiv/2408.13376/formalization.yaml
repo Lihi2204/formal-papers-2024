@@ -27,7 +27,7 @@ sources:
     url: "https://arxiv.org/abs/2408.13376"
     source_category: "arxiv"
     arxiv: "2408.13376"
-    arxiv_version: "v1"
+    arxiv_version: "v3"
     submitted_date: "2025-03-11"
     updated_date: "2025-03-13"
     doi: "10.3233/faia240797"

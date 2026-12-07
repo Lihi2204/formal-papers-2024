@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Moritz Heinlein, Sankaranarayanan
    Subramanian, Sergio Lucia, "Robust Model Predictive Control Exploiting Monotonicity
-   Properties", arXiv:2408.17348 (v1), https://arxiv.org/abs/2408.17348, DOI:
+   Properties", arXiv:2408.17348 (v3), https://arxiv.org/abs/2408.17348, DOI:
    https://doi.org/10.1109/TAC.2025.3558137. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ import Mathlib.Topology.Order.Basic
 # Hyperrectangle Partition Constraints, Binary Split Trees, and Grid Partitions
 
 Formalizes the reachable-set partitioning constraints `h(x_k^{[1:μ_s]±}) ≤ 0` of Section III of
-Heinlein, Subramanian, and Lucia (`arXiv:2408.17348v1`):
+Heinlein, Subramanian, and Lucia (`arXiv:2408.17348v3`):
 
 ## Main declarations
 
@@ -50,7 +50,7 @@ Heinlein, Subramanian, and Lucia (`arXiv:2408.17348v1`):
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2408.17348v1`), Section III:
+Corresponds to `main.tex` (`arXiv:2408.17348v3`), Section III:
 eq. (5h), Figure 1, Figure 2a, Figure 2b, and the explicit 4-subregion partition equations on
 lines 951–955.
 -/

@@ -82,7 +82,7 @@ Read against `arXiv:2407.17519v2` (`cas-sc-template.tex`):
   `two_mul_holder_add_noise_sub_quad_le`, `rpow_succ_sub_rpow_le`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Set
 open scoped InnerProductSpace Topology
@@ -94,6 +94,7 @@ namespace Papers.arxiv_2407_17519
 /-- Proximal subproblem objective `x ↦ ⟪v, x - w⟫_ℝ + (L / 2) * ‖z - x‖ ^ 2` on Euclidean space
 `ℝ^n` associated with linear direction `v`, reference point `w`, proximal center `z`, and
 regularization parameter `L`. -/
+@[expose]
 noncomputable def proxSubproblemObj {n : ℕ} (v w z : EuclideanSpace ℝ (Fin n)) (L : ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   ⟪v, x - w⟫_ℝ + (L / 2) * ‖z - x‖ ^ 2
@@ -467,7 +468,7 @@ center `z`, and regularization weight `L : ℝ` (independent of the additive ref
 For `0 < L`, it returns the unique minimizer of `proxSubproblemObj v w z L` on `Q`; for `L ≤ 0`,
 it returns the Tikhonov limit along `L_m = 1 / (m + 1) → 0⁺`, which selects the point of `Q`
 closest to `z` among minimizers of `x ↦ ⟪v, x⟫_ℝ` on `Q`. -/
-noncomputable def proxMin {n : ℕ} (Q : Set (EuclideanSpace ℝ (Fin n)))
+@[expose] noncomputable def proxMin {n : ℕ} (Q : Set (EuclideanSpace ℝ (Fin n)))
     (v z : EuclideanSpace ℝ (Fin n)) (L : ℝ) : EuclideanSpace ℝ (Fin n) :=
   if 0 < L then
     Optimization.bregmanProx Q (fun x ↦ (1 / 2 : ℝ) * ‖x‖ ^ 2) (innerSL ℝ v) L z
@@ -654,6 +655,7 @@ theorem measurable_proxMin_comp {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
 /-- Adaptive step-size update for the Universal Mirror Proximal method:
 `umpNextL D L gw w z zNext =
   L + max 0 ((2 * ⟪gw, w - zNext⟫_ℝ - L * ‖z - zNext‖ ^ 2) / (D ^ 2 + ‖z - zNext‖ ^ 2))`. -/
+@[expose]
 noncomputable def umpNextL {n : ℕ} (D L : ℝ) (gw w z zNext : EuclideanSpace ℝ (Fin n)) : ℝ :=
   L + max 0 ((2 * ⟪gw, w - zNext⟫_ℝ - L * ‖z - zNext‖ ^ 2) / (D ^ 2 + ‖z - zNext‖ ^ 2))
 

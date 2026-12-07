@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kwara Nantomah, "On Gauss Calendar Formula:
-   An Application of Modular Arithmetic", arXiv:2402.04085 (v1),
-   https://arxiv.org/abs/2402.04085v1. Original paper copyright (c) 2024 the author(s), licensed
+   An Application of Modular Arithmetic", arXiv:2402.04085 (v2),
+   https://arxiv.org/abs/2402.04085v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -26,11 +26,11 @@ import all Std.Time.Internal.Bounded
 import all Std.Time.Internal.UnitVal
 
 /-!
-# Formalized Source Discrepancies (`arXiv:2402.04085v1`)
+# Formalized Source Discrepancies (`arXiv:2402.04085v2`)
 
 This module provides machine-checked counterexamples and exact boundary characterizations for
 three mathematical discrepancies in the compiled LaTeX source `arXiv:2402.04085`
-(`arXiv:2402.04085v1`), complementing `README.md#formalization-notes`.
+(`arXiv:2402.04085v2`), complementing `README.md#formalization-notes`.
 
 ## Main declarations
 

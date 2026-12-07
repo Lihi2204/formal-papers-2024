@@ -1,5 +1,7 @@
 # Remarks on the Construction of $K_\sigma$ Sets Associated to Trees Not Satisfying a Separation Condition
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Paul Hagelstein, Blanca Radillo-Murguia, and Alex Stokolos**, *Remarks on the construction of $K_\sigma$ sets associated to trees not satisfying a separation condition* (`arXiv:2409.12280`, compiled source `p51f.tex`, dated `2025-07-10`).
 
 ## Formalization Notes
@@ -20,7 +22,7 @@ The following minor definitional discrepancy was noted in the compiled LaTeX man
 - **Title**: *Remarks on the construction of $K_\sigma$ sets associated to trees not satisfying a separation condition*
 - **Authors / Creators**: Paul Hagelstein, Blanca Radillo-Murguia, and Alex Stokolos
 - **Copyright**: Copyright © 2025 Paul Hagelstein, Blanca Radillo-Murguia, Alex Stokolos (retained under CC BY 4.0).
-- **Source**: [https://arxiv.org/abs/2409.12280](https://arxiv.org/abs/2409.12280) (`arXiv:2409.12280`, compiled manuscript `p51f.tex`, publication date `2025-07-10`; `arXiv math.CA (2025)` in `SOURCE_LICENSE.txt`; no `arxiv_metadata.json` is present in the staged source directory)
+- **Source**: [https://arxiv.org/abs/2409.12280](https://arxiv.org/abs/2409.12280) (`arXiv:2409.12280v2`, compiled manuscript `p51f.tex`, publication date `2025-07-10`; `arXiv math.CA (2025)` in `SOURCE_LICENSE.txt`; no `arxiv_metadata.json` is present in the staged source directory)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: Provided as-is without warranties or conditions of any kind, as set forth in Section 5 (Disclaimer of Warranties and Limitation of Liability) of CC BY 4.0 ([https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2409_12280.lean` and `Papers/arxiv_2409_12280/*.lean`, together with this `README.md`, are an AI-generated mathematical formalization adapted from the source preprint.

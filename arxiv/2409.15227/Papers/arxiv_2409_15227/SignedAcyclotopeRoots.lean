@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 Formalization of the classical root-system dictionary, Zaslavsky's centrally symmetric signed
 acyclotope homothety, and Steinitz planar orientation duality from the Introduction (lines
 340–405) and Section 3 (*Steinitz Graphs and Triple Duality*, lines 625–632) of Eleon Bach,
-Matthias Beck, and Sophie Rehberg, *Acyclotopes and Tocyclotopes* (`arXiv:2409.15227v1`) under
+Matthias Beck, and Sophie Rehberg, *Acyclotopes and Tocyclotopes* (`arXiv:2409.15227v2`) under
 standard Lean axioms:
 
 1. **Classical root systems $A_{n-1}, B_n, C_n, D_n$ and Coxeter permutahedra**:

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marianna Euler, Norbert Euler, "On
    2nd-order fully-nonlinear equations with links to 3rd-order fully-nonlinear equations",
-   arXiv:2406.07425 (v1), https://arxiv.org/abs/2406.07425v1, DOI:
+   arXiv:2406.07425 (v2), https://arxiv.org/abs/2406.07425v2, DOI:
    https://doi.org/10.46298/ocnmp.13765. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,7 +23,7 @@ import Mathlib.Analysis.Calculus.Deriv.Pow
 
 This module establishes the symbolic commutator and residual reduction identities for the
 `ratJet` / `affJet` operator families appearing in Proposition 2 of
-`arXiv:2406.07425v1` under standard Lean axioms:
+`arXiv:2406.07425v2` under standard Lean axioms:
 
 - `diffCommCoeff2_eq_zero_of_sqrt_rat`: structural vanishing of the $\psi_{xx}$ commutator
   coefficient whenever $G_1[u] = k_1 s(u_x)/(u_{xx} + B(u_x))$ and
@@ -47,7 +47,7 @@ This module establishes the symbolic commutator and residual reduction identitie
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2406.07425v1`), Section 2,
+- `main.tex` (`arXiv:2406.07425v2`), Section 2,
   Proposition 2 (`\label{Prop-R-Diff-2}`, lines 531–717): symbolic reductions used across
   Cases 1, 2, 3.1, 3.2, and 4.
 

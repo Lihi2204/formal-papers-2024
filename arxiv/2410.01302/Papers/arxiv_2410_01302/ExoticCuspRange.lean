@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matthias Blau, Donald R. Youmans,
    "$\\mathrm{SL}(2,\\mathbb{R})$ Gauge Theory, Hyperbolic Geometry and Virasoro Coadjoint
-   Orbits", arXiv:2410.01302 (v1), https://arxiv.org/abs/2410.01302. Original paper copyright
+   Orbits", arXiv:2410.01302 (v2), https://arxiv.org/abs/2410.01302. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -39,7 +39,7 @@ import Mathlib.Topology.Order.IntermediateValue
 # Range of the Exotic Cusp Uniformisation Map $z_{L_{+,1}}$ (Appendix C)
 
 Formalization of Appendix C (`main.tex:5832–5986`, including `fig:cst_rho_curves_par`) of Blau
-and Youmans (`arXiv:2410.01302v1`) under standard Lean axioms (`propext`, `Classical.choice`,
+and Youmans (`arXiv:2410.01302v2`) under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`):
 
 - Turning-point analysis of constant-$\rho$ curves $\gamma_\rho(\varphi) = z_{L_{+,1}}(\rho,

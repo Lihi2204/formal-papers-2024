@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Penghua Chen, Bowen Yan, Shawn X. Cui,
    "Representing arbitrary ground states of the toric code by a restricted Boltzmann machine",
-   arXiv:2407.01451 (v1), https://arxiv.org/abs/2407.01451v1, DOI:
+   arXiv:2407.01451 (v3), https://arxiv.org/abs/2407.01451v3, DOI:
    https://doi.org/10.1103/PhysRevB.111.045101. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,12 +22,12 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
 /-!
-# Compiled-Source Discrepancies and Sharp Repairs (`arXiv:2407.01451v1`)
+# Compiled-Source Discrepancies and Sharp Repairs (`arXiv:2407.01451v3`)
 
 This module formalizes compiling genuine-carrier counterexamples and sharp mathematical repairs
 for the four compiled-source misstatements in Penghua Chen, Bowen Yan, and Shawn X. Cui,
 *Representing arbitrary ground states of the toric code by a restricted Boltzmann machine*
-(`arXiv:2407.01451v1`), verified under standard Lean axioms:
+(`arXiv:2407.01451v3`), verified under standard Lean axioms:
 
 1. **Erratum 1 — Modular period $\pmod{\pi}$ instead of $\pmod{\pi i}$ in Section 5 and
    Appendix A**: for the unrescaled hyperbolic weights entering
@@ -691,7 +691,7 @@ theorem erratum_vertex_mod_pi_I_repair (nb : ℤ) (mj : Fin 4 → ℤ) {w : Fin 
 
 /-! ## Erratum 2: Unmultiplied Hidden Bias $b$ in Section 8, Equation (25) -/
 
-/-- Literal left-hand side of Equation (25) in Section 8 of `arXiv:2407.01451v1`, where the
+/-- Literal left-hand side of Equation (25) in Section 8 of `arXiv:2407.01451v3`, where the
 hidden bias $b$ is added outside the factor of the hidden qudit variable $u \in \{0, \dots, N-1\}$:
 $\sum_{u=0}^{N-1} \exp(b + u \frac{2\pi i}{N} v_{\mathrm{sum}})$. -/
 noncomputable def znLiteralEq25Lhs (N : ℕ) (b : ℂ) (vSum : ℂ) : ℂ :=

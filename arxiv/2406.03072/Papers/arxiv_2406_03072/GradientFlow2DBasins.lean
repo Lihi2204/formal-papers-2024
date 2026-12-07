@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ashok Vardhan Makkuva, Marco Bondaschi,
    Chanakya Ekbote, Adway Girish, Alliot Nagle, Hyeji Kim, Michael Gastpar, "Local to Global:
-   Learning Dynamics and Effect of Initialization for Transformers", arXiv:2406.03072 (v1),
-   https://arxiv.org/abs/2406.03072v1. Original paper copyright (c) 2024 the author(s), licensed
+   Learning Dynamics and Effect of Initialization for Transformers", arXiv:2406.03072 (v2),
+   https://arxiv.org/abs/2406.03072v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -52,9 +52,9 @@ saddle asymptote in `{w < 0}` guaranteeing global-minimum convergence for every 
 
 ## Source correspondence
 
-- `arXiv:2406.03072v1`, `learning_dynamics.tex` (`\label{thm:gf_highswitch}`,
+- `arXiv:2406.03072v2`, `learning_dynamics.tex` (`\label{thm:gf_highswitch}`,
   `\calI_{\mathrm{common}}` at line 69).
-- `arXiv:2406.03072v1`, `gf_analysis.tex` (`\label{thm:gf_highswitch}` proof at lines 68-163,
+- `arXiv:2406.03072v2`, `gf_analysis.tex` (`\label{thm:gf_highswitch}` proof at lines 68-163,
   `\label{thm:gf_lowswitch}` and proof at lines 168-197).
 
 ## Formalization Notes

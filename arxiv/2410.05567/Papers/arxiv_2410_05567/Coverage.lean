@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zifeng Zhang, Peng Ding, Wen Zhou, Haonan
    Wang, "With random regressors, least squares inference is robust to correlated errors with
-   unknown correlation structure", arXiv:2410.05567, https://arxiv.org/abs/2410.05567v1. Original
+   unknown correlation structure", arXiv:2410.05567, https://arxiv.org/abs/2410.05567v2. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -37,7 +37,7 @@ import TauCeti.Probability.Moments.SubGaussian.Basic
 
 Formalizes the main uniform Kolmogorov bound on the OLS $t$-statistic
 $T_j = (\widehat{\beta}_j - \beta_j) / L_j$ (**Theorem 2.1**, `coverage_berryEsseen_bound`)
-under `RegularityConditions` (`arXiv:2410.05567v1`, Section 2 and Supplementary Materials
+under `RegularityConditions` (`arXiv:2410.05567v2`, Section 2 and Supplementary Materials
 Section B).
 
 ## Main declarations
@@ -46,7 +46,7 @@ Section B).
 
 ## Source correspondence
 
-From `ArxivVersionFinal.tex` (`arXiv:2410.05567v1`):
+From `ArxivVersionFinal.tex` (`arXiv:2410.05567v2`):
 - Lines 676--686 (`\label{Thm: subG coverage prob}`, Theorem 2.1).
 - Lines 2302--2480 (Proof of Theorem 2.1).
 
@@ -560,7 +560,7 @@ private lemma coverage_goodZ_event_bound {n₀ : ℕ} {d : ℕ → ℕ} {Ω : �
   have hm_tot := (measureReal_mono hsub (measure_ne_top (P n) _)).trans hm_u1
   linarith
 
-/-- **Theorem 2.1** (`\label{Thm: subG coverage prob}`, `arXiv:2410.05567v1` lines 676--686):
+/-- **Theorem 2.1** (`\label{Thm: subG coverage prob}`, `arXiv:2410.05567v2` lines 676--686):
 under Assumption 1 (`RegularityConditions`), there exist constants $C > 0$ (depending only on
 $K_w, K_z, V_{\mathrm{lo}}, V_{\mathrm{up}}$) and $N \ge n_0$ such that for every $n \ge N$,
 every coordinate $j \in \{0, \dots, d_n - 1\}$, and every regression vector

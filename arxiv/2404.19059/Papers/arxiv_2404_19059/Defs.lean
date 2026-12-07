@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tomasz Bochacik, Paweł Przybyłowicz,
    "Convergence and stability of randomized implicit two-stage Runge-Kutta schemes",
-   arXiv:2404.19059, https://arxiv.org/abs/2404.19059v1, DOI:
+   arXiv:2404.19059, https://arxiv.org/abs/2404.19059v3, DOI:
    https://doi.org/10.1007/s10543-024-01050-9. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -28,7 +28,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 Core mathematical objects, completed probability filtration, Hölder–Lipschitz IVP class,
 randomized implicit two-stage Runge–Kutta schemes `(S1)` and `(S2)`, and Dahlquist stability
-regions from Bochacik–Przybyłowicz (`arXiv:2404.19059v1`).
+regions from Bochacik–Przybyłowicz (`arXiv:2404.19059v3`).
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ regions from Bochacik–Przybyłowicz (`arXiv:2404.19059v1`).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2404.19059v1`):
+- `main.tex` (`arXiv:2404.19059v3`):
   - Section 1: initial problem, completed filtration, `eq:detRK2`,
     `eq:explRK2`, `eq:S1`, `eq:S2`, `eq:detS1`, `eq:detS2`.
   - Section 2: class `F^ϱ(a, b, d, K, L)` (`\label{itm:A0}`–`\label{itm:A4}`).

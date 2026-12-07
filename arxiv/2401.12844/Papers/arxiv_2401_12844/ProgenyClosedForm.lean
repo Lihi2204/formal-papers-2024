@@ -11,6 +11,7 @@ module
    authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2401_12844.Defs
 public import Papers.arxiv_2401_12844.LagrangeFormula
 public import Mathlib.Analysis.Analytic.Basic
 
@@ -42,7 +43,7 @@ in $t \in \mathbb{R}$, and linear-in-$\lvert \mathbf{n} \rvert$ derivative bound
 ## Source correspondence
 
 Corresponds to `multicomponent_smoluchowski_through_pde.tex`
-(`arXiv:2401.12844v1`), Section 3.4 (`\label{sec:proof_of_corollaries}`).
+(`arXiv:2401.12844v1`), Section 3.4 (proofs of Corollaries 2.4–2.6).
 -/
 
 public section

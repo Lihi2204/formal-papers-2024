@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Pavel Pudlák, Vojtěch Rödl, and William J. Wesley, "A lower bound on the Ramsey number
-R_k(k+1,k+1)", arXiv:2412.16637, https://arxiv.org/abs/2412.16637 (also published in Advances in
+R_k(k+1,k+1)", arXiv:2412.16637v4, https://arxiv.org/abs/2412.16637 (also published in Advances in
 Combinatorics 2026:3, DOI: 10.19086/aic.2026.3). Original paper copyright (c) 2024–2026 the
 authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,7 +14,7 @@ public import PaperLib.Combinatorics.Ramsey.ShiftGraph
 /-!
 # Off-Diagonal Hypergraph and Ordered Path Ramsey Lower Bounds
 
-This module formalizes the Appendix of Pudlák, Rödl, and Wesley (`arXiv:2412.16637`), deriving
+This module formalizes the Appendix of Pudlák, Rödl, and Wesley (`arXiv:2412.16637v4`), deriving
 off-diagonal lower bounds on `Finset.hypergraphRamsey₂` and `Finset.shiftPathRamsey₂` from
 `3`-colorings of finite shift graphs `Finset.shiftGraph`, together with the iterated tower bounds
 stated in the Abstract.
@@ -58,32 +58,32 @@ stated in the Abstract.
 
 ## Source correspondence
 
-Corresponds to `on-ramsey4.tex`:
-- Abstract (`on-ramsey4.tex`, line 35):
+Corresponds to `on_ramsey4.tex`:
+- Abstract (`on_ramsey4.tex`, line 96):
   `Finset.RamseyLowerBound.four_mul_tower_le_hypergraphRamsey₂_add_one_add_two`,
   `Finset.RamseyLowerBound.four_mul_tower_le_hypergraphRamsey₂_add_one_add_two_all`,
   `Finset.RamseyLowerBound.four_mul_tower_le_hypergraphRamsey₂_add_two_add_two`,
   `Finset.RamseyLowerBound.four_mul_tower_le_hypergraphRamsey₂_add_two_add_two_all`,
   `Finset.RamseyLowerBound.four_mul_tower_le_hypergraphRamsey₂_add_one_two_mul_add_one`.
-- Section 1, `\label{P<R}` (`on-ramsey4.tex`, lines 60–64): used via
+- Section 1, equation (2) (`on_ramsey4.tex`, lines 124–126): used via
   `Finset.shiftPathRamsey₂_le_hypergraphRamsey₂` in
   `shiftColorMax_le_shiftPathRamsey₂_and_hypergraphRamsey₂_two_three` and
   `shiftColorMax_le_shiftPathRamsey₂_and_hypergraphRamsey₂_three_three`.
-- Appendix remark (`on-ramsey4.tex`, line 286):
+- Appendix remark (`on_ramsey4.tex`, line 292):
   `Finset.RamseyLowerBound.shiftPathRamsey_three_two_eq`.
-- Appendix Proposition, item 1 (`on-ramsey4.tex`, lines 288–291, 297–318):
+- Appendix Proposition, item 1 (`on_ramsey4.tex`, lines 294–297, 303–324):
   `Finset.RamseyLowerBound.shiftColorMax_three_lt_shiftPathRamsey₂_two_three`,
   `Finset.RamseyLowerBound.shiftColorMax_le_shiftPathRamsey₂_and_hypergraphRamsey₂_two_three`
   (repaired to `5 ≤ k`).
-- Appendix Proposition, item 2 (`on-ramsey4.tex`, lines 288–292, 320–329):
+- Appendix Proposition, item 2 (`on_ramsey4.tex`, lines 294–298, 326–335):
   `Finset.RamseyLowerBound.shiftColorMax_three_lt_shiftPathRamsey₂_three_three`,
   `Finset.RamseyLowerBound.shiftColorMax_le_shiftPathRamsey₂_and_hypergraphRamsey₂_three_three`.
-- Appendix Proposition, item 3 (`on-ramsey4.tex`, lines 288–293, 331–334):
+- Appendix Proposition, item 3 (`on_ramsey4.tex`, lines 294–299, 337–340):
   `Finset.RamseyLowerBound.shiftColorMax_three_lt_hypergraphRamsey₂_two_mul_add_one`,
   `Finset.RamseyLowerBound.shiftColorMax_three_le_hypergraphRamsey₂_two_mul_add_one`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.«arxiv_2412_16637»
 
@@ -172,14 +172,14 @@ lemma fiveWindowColor_def {N k : ℕ} (hk : 5 ≤ k)
     (φ : (shiftGraph N (k - 4)).Coloring (Fin 3))
     (X : {e : Finset (Fin N) // e.card = k}) (j : Fin 5) :
     fiveWindowColor hk φ X j =
-      φ (consecWindow (X.1.orderEmbOfFin X.2) (k - 4) j.1 (by have := j.2; omega)) := rfl
+      φ (consecWindow (X.1.orderEmbOfFin X.2) (k - 4) j.1 (by have := j.2; omega)) := by rfl
 
 @[simp, grind =]
 lemma fiveWindowColor_apply {N k : ℕ} (hk : 5 ≤ k)
     (φ : (shiftGraph N (k - 4)).Coloring (Fin 3))
     (X : {e : Finset (Fin N) // e.card = k}) (j : Fin 5) :
     fiveWindowColor hk φ X j =
-      φ (consecWindow (X.1.orderEmbOfFin X.2) (k - 4) j.1 (by have := j.2; omega)) := rfl
+      φ (consecWindow (X.1.orderEmbOfFin X.2) (k - 4) j.1 (by have := j.2; omega)) := by rfl
 
 /-- Type I red condition on `5` consecutive `(k - 4)`-subset colors: `c 1 < c 2 ∧ c 3 < c 2`
 (corresponding to `c_2 < c_3 > c_4` in `1`-based indexing). -/
@@ -187,13 +187,13 @@ def IsRedTypeI (c : Fin 5 → Fin 3) : Prop :=
   c 1 < c 2 ∧ c 3 < c 2
 
 /-- Definitional equality for `Finset.RamseyLowerBound.IsRedTypeI`. -/
-lemma isRedTypeI_def (c : Fin 5 → Fin 3) : IsRedTypeI c = (c 1 < c 2 ∧ c 3 < c 2) := rfl
+lemma isRedTypeI_def (c : Fin 5 → Fin 3) : IsRedTypeI c = (c 1 < c 2 ∧ c 3 < c 2) := by rfl
 
-@[simp, grind =]
-lemma isRedTypeI_iff {c : Fin 5 → Fin 3} : IsRedTypeI c ↔ c 1 < c 2 ∧ c 3 < c 2 := Iff.rfl
+@[grind =]
+lemma isRedTypeI_iff {c : Fin 5 → Fin 3} : IsRedTypeI c ↔ c 1 < c 2 ∧ c 3 < c 2 := by rfl
 
 /-- Decidability of `IsRedTypeI`. -/
-instance instDecidableIsRedTypeI (c : Fin 5 → Fin 3) : Decidable (IsRedTypeI c) :=
+scoped instance instDecidableIsRedTypeI (c : Fin 5 → Fin 3) : Decidable (IsRedTypeI c) :=
   decidable_of_iff' _ isRedTypeI_iff
 
 /-- Type II red condition on `5` consecutive `(k - 4)`-subset colors:
@@ -204,14 +204,14 @@ def IsRedTypeII (c : Fin 5 → Fin 3) : Prop :=
 
 /-- Definitional equality for `Finset.RamseyLowerBound.IsRedTypeII`. -/
 lemma isRedTypeII_def (c : Fin 5 → Fin 3) :
-    IsRedTypeII c = (c 1 < c 0 ∧ c 2 < c 1 ∧ c 2 < c 3 ∧ c 3 < c 4) := rfl
+    IsRedTypeII c = (c 1 < c 0 ∧ c 2 < c 1 ∧ c 2 < c 3 ∧ c 3 < c 4) := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isRedTypeII_iff {c : Fin 5 → Fin 3} :
-    IsRedTypeII c ↔ c 1 < c 0 ∧ c 2 < c 1 ∧ c 2 < c 3 ∧ c 3 < c 4 := Iff.rfl
+    IsRedTypeII c ↔ c 1 < c 0 ∧ c 2 < c 1 ∧ c 2 < c 3 ∧ c 3 < c 4 := by rfl
 
 /-- Decidability of `IsRedTypeII`. -/
-instance instDecidableIsRedTypeII (c : Fin 5 → Fin 3) : Decidable (IsRedTypeII c) :=
+scoped instance instDecidableIsRedTypeII (c : Fin 5 → Fin 3) : Decidable (IsRedTypeII c) :=
   decidable_of_iff' _ isRedTypeII_iff
 
 /-- Explicit `2`-coloring of `k`-element subsets of `Fin N` (`5 ≤ k`) induced by a `3`-coloring
@@ -229,7 +229,7 @@ lemma twoThreePathColoring_def {N k : ℕ} (hk : 5 ≤ k)
     (φ : (shiftGraph N (k - 4)).Coloring (Fin 3)) :
     twoThreePathColoring hk φ = fun X ↦
       if IsRedTypeI (fiveWindowColor hk φ X) ∨ IsRedTypeII (fiveWindowColor hk φ X)
-      then 0 else 1 := rfl
+      then 0 else 1 := by rfl
 
 @[simp, grind =]
 lemma twoThreePathColoring_apply {N k : ℕ} (hk : 5 ≤ k)
@@ -237,7 +237,7 @@ lemma twoThreePathColoring_apply {N k : ℕ} (hk : 5 ≤ k)
     (X : {e : Finset (Fin N) // e.card = k}) :
     twoThreePathColoring hk φ X =
       if IsRedTypeI (fiveWindowColor hk φ X) ∨ IsRedTypeII (fiveWindowColor hk φ X)
-      then 0 else 1 := rfl
+      then 0 else 1 := by rfl
 
 private lemma twoThreePathColoring_eq_zero_iff {N k : ℕ} (hk : 5 ≤ k)
     (φ : (shiftGraph N (k - 4)).Coloring (Fin 3))
@@ -396,7 +396,7 @@ lemma monotoneStepColoring_def {N k : ℕ} (hk : 2 ≤ k)
     monotoneStepColoring hk φ = fun X ↦
       if φ (consecWindow (X.1.orderEmbOfFin X.2) (k - 1) 0 (by omega)) <
           φ (consecWindow (X.1.orderEmbOfFin X.2) (k - 1) 1 (by omega))
-      then 0 else 1 := rfl
+      then 0 else 1 := by rfl
 
 @[simp, grind =]
 lemma monotoneStepColoring_apply {N k : ℕ} (hk : 2 ≤ k)
@@ -405,7 +405,7 @@ lemma monotoneStepColoring_apply {N k : ℕ} (hk : 2 ≤ k)
     monotoneStepColoring hk φ X =
       if φ (consecWindow (X.1.orderEmbOfFin X.2) (k - 1) 0 (by omega)) <
           φ (consecWindow (X.1.orderEmbOfFin X.2) (k - 1) 1 (by omega))
-      then 0 else 1 := rfl
+      then 0 else 1 := by rfl
 
 /-- `monotoneStepColoring` contains no monochromatic ordered shift path of `3` vertices in either
 color. -/
@@ -500,12 +500,12 @@ def zeroClassColoring {N k : ℕ} (φ : (shiftGraph N k).Coloring (Fin 3)) :
 
 /-- Definitional equality for `Finset.RamseyLowerBound.zeroClassColoring`. -/
 lemma zeroClassColoring_def {N k : ℕ} (φ : (shiftGraph N k).Coloring (Fin 3)) :
-    zeroClassColoring φ = fun X ↦ if φ X = 0 then 0 else 1 := rfl
+    zeroClassColoring φ = fun X ↦ if φ X = 0 then 0 else 1 := by rfl
 
 @[simp, grind =]
 lemma zeroClassColoring_apply {N k : ℕ} (φ : (shiftGraph N k).Coloring (Fin 3))
     (X : {e : Finset (Fin N) // e.card = k}) :
-    zeroClassColoring φ X = if φ X = 0 then 0 else 1 := rfl
+    zeroClassColoring φ X = if φ X = 0 then 0 else 1 := by rfl
 
 /-- `zeroClassColoring` admits no `0`-monochromatic (red) `(k + 1)`-subset of `Fin N` when
 `1 ≤ k`. -/

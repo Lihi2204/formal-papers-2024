@@ -69,7 +69,7 @@ under standard Lean axioms.
     `bihypModeX0_smooth_and_ode` and `bihypModeX2_smooth_and_ode` formalize the intended ODEs.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open Laplacian Set Filter
@@ -84,7 +84,7 @@ private def coordCLM3 (i : Fin 3) : Vec3 →L[ℝ] ℝ := EuclideanSpace.proj i
 /-- Separated complex Bessel combination
 $t^{(\alpha + 1)/2} \left(c_1 J_{(\alpha + 1)/2}(\kappa t) + c_2 Y_{(\alpha + 1)/2}(\kappa t)
 \right)$. -/
-def besselPowerModeℂ (α : ℝ) (κ c₁ c₂ : ℂ) (t : ℝ) : ℂ :=
+@[expose] def besselPowerModeℂ (α : ℝ) (κ c₁ c₂ : ℂ) (t : ℝ) : ℂ :=
   ((t : ℂ) ^ (((α + 1) / 2 : ℝ) : ℂ)) *
     (c₁ * Complex.besselJ (((α + 1) / 2 : ℝ) : ℂ) (κ * (t : ℂ)) +
       c₂ * Complex.besselY (((α + 1) / 2 : ℝ) : ℂ) (κ * (t : ℂ)))
@@ -94,27 +94,28 @@ theorem besselPowerModeℂ_def (α : ℝ) (κ c₁ c₂ : ℂ) (t : ℝ) :
     besselPowerModeℂ α κ c₁ c₂ t =
       ((t : ℂ) ^ (((α + 1) / 2 : ℝ) : ℂ)) *
         (c₁ * Complex.besselJ (((α + 1) / 2 : ℝ) : ℂ) (κ * (t : ℂ)) +
-          c₂ * Complex.besselY (((α + 1) / 2 : ℝ) : ℂ) (κ * (t : ℂ))) := rfl
+          c₂ * Complex.besselY (((α + 1) / 2 : ℝ) : ℂ) (κ * (t : ℂ))) := by rfl
 
 /-- Separated $x_1$-mode
 $\varpi(x_1) = x_1^{(\alpha_1 + 1)/2}\left(c_1 J_{(\alpha_1+1)/2}(\lambda x_1) +
 c_2 Y_{(\alpha_1+1)/2}(\lambda x_1)\right)$ (real part). -/
-def bihypModeX1 (α₁ lam c₁ c₂ : ℝ) (x₁ : ℝ) : ℝ :=
+@[expose] def bihypModeX1 (α₁ lam c₁ c₂ : ℝ) (x₁ : ℝ) : ℝ :=
   (besselPowerModeℂ α₁ (lam : ℂ) (c₁ : ℂ) (c₂ : ℂ) x₁).re
 
 /-- Unfolding lemma for `bihypModeX1`. -/
 @[simp, grind =]
 theorem bihypModeX1_def (α₁ lam c₁ c₂ x₁ : ℝ) :
     bihypModeX1 α₁ lam c₁ c₂ x₁ =
-      (besselPowerModeℂ α₁ (lam : ℂ) (c₁ : ℂ) (c₂ : ℂ) x₁).re := rfl
+      (besselPowerModeℂ α₁ (lam : ℂ) (c₁ : ℂ) (c₂ : ℂ) x₁).re := by rfl
 
 /-- Separated $x_0$-mode $\Xi_\mu(x_0) = b_1 \cos(\mu x_0) + b_2 \sin(\mu x_0)$. -/
-def bihypModeX0 (mu b₁ b₂ : ℝ) (x₀ : ℝ) : ℝ := b₁ * Real.cos (mu * x₀) + b₂ * Real.sin (mu * x₀)
+@[expose] def bihypModeX0 (mu b₁ b₂ : ℝ) (x₀ : ℝ) : ℝ :=
+  b₁ * Real.cos (mu * x₀) + b₂ * Real.sin (mu * x₀)
 
 /-- Unfolding lemma for `bihypModeX0`. -/
 @[simp, grind =]
 theorem bihypModeX0_def (mu b₁ b₂ x₀ : ℝ) :
-    bihypModeX0 mu b₁ b₂ x₀ = b₁ * Real.cos (mu * x₀) + b₂ * Real.sin (mu * x₀) := rfl
+    bihypModeX0 mu b₁ b₂ x₀ = b₁ * Real.cos (mu * x₀) + b₂ * Real.sin (mu * x₀) := by rfl
 
 /-- Separated $x_2$-mode
 $\Upsilon_{\lambda, \mu}(x_2) = x_2^{(\alpha_2 + 1)/2}
@@ -130,7 +131,7 @@ theorem bihypModeX2_def (α₂ lam mu a₁ a₂ x₂ : ℝ) :
     bihypModeX2 α₂ lam mu a₁ a₂ x₂ =
       x₂ ^ ((α₂ + 1) / 2) *
         (a₁ * Real.besselI ((α₂ + 1) / 2) (Real.sqrt (lam ^ 2 + mu ^ 2) * x₂) +
-          a₂ * Real.besselK ((α₂ + 1) / 2) (Real.sqrt (lam ^ 2 + mu ^ 2) * x₂)) := rfl
+          a₂ * Real.besselK ((α₂ + 1) / 2) (Real.sqrt (lam ^ 2 + mu ^ 2) * x₂)) := by rfl
 
 /-- Single separated Bessel–trigonometric mode for $(\alpha_1, \alpha_2)$-bihyperbolic harmonic
 potentials. -/
@@ -142,7 +143,7 @@ def bihypMode (α₁ α₂ lam mu c₁ c₂ b₁ b₂ a₁ a₂ : ℝ) (x : Vec3
 theorem bihypMode_def (α₁ α₂ lam mu c₁ c₂ b₁ b₂ a₁ a₂ : ℝ) (x : Vec3) :
     bihypMode α₁ α₂ lam mu c₁ c₂ b₁ b₂ a₁ a₂ x =
       bihypModeX1 α₁ lam c₁ c₂ (x 1) * bihypModeX0 mu b₁ b₂ (x 0) *
-        bihypModeX2 α₂ lam mu a₁ a₂ (x 2) := rfl
+        bihypModeX2 α₂ lam mu a₁ a₂ (x 2) := by rfl
 
 /-- Finite superposition over $\mu \in S \subset \mathbb{Z}$ of separated Bessel modes. -/
 def bihypModeSum (α₁ α₂ lam c₁ c₂ : ℝ) (b₁ b₂ a₁ a₂ : ℤ → ℝ) (S : Finset ℤ) (x : Vec3) : ℝ :=
@@ -157,7 +158,7 @@ theorem bihypModeSum_def (α₁ α₂ lam c₁ c₂ : ℝ) (b₁ b₂ a₁ a₂ 
     bihypModeSum α₁ α₂ lam c₁ c₂ b₁ b₂ a₁ a₂ S x =
       bihypModeX1 α₁ lam c₁ c₂ (x 1) *
         ∑ mu ∈ S, bihypModeX0 (mu : ℝ) (b₁ mu) (b₂ mu) (x 0) *
-          bihypModeX2 α₂ lam (mu : ℝ) (a₁ mu) (a₂ mu) (x 2) := rfl
+          bihypModeX2 α₂ lam (mu : ℝ) (a₁ mu) (a₂ mu) (x 2) := by rfl
 
 private lemma hasDerivAt_ofReal_cpow {p : ℂ} {t : ℝ} (ht : 0 < t) :
     HasDerivAt (fun s : ℝ ↦ (s : ℂ) ^ p) (p * (t : ℂ) ^ (p - 1)) t := by

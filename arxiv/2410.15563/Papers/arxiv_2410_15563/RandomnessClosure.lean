@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ivan Titov, "Variants of Solovay
-   reducibility", arXiv:2410.15563, https://arxiv.org/abs/2410.15563v1. Original paper copyright
+   reducibility", arXiv:2410.15563, https://arxiv.org/abs/2410.15563v3. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import TauCeti.Computability.RE
 # Least Computable Lipschitz Degree and Randomness Upward Closure
 
 This module formalizes Section 2 of Ivan Titov's paper *Variants of Solovay reducibility*
-(`arXiv:2410.15563v1`) under standard Lean axioms:
+(`arXiv:2410.15563v3`) under standard Lean axioms:
 
 - **Type-2 rational evaluation**: `type2TolApprox` formalizes $g(q, m)$ with partial recursiveness
   `partrec_type2TolApprox`, domain/accuracy `type2TolApprox_dom_of_mem`, and Solovay distance
@@ -48,14 +48,14 @@ This module formalizes Section 2 of Ivan Titov's paper *Variants of Solovay redu
 
 ## Source correspondence
 
-- `Artikel.tex` (`arXiv:2410.15563v1`), Section 2:
+- `Artikel.tex` (`arXiv:2410.15563v3`), Section 2:
   `\label{computable-form-least-degree}` (L486–493),
   `\label{eq:g-fulfills-Solovay-distance-property}` (L512–524), and the randomness upward-closure
   proposition parts (a) and (b) (L500–558).
 
 ## Formalization Notes
 
-- Because Section 1.4 of `arXiv:2410.15563v1` fixes `0` as the left endpoint of `[0, β)` and
+- Because Section 1.4 of `arXiv:2410.15563v3` fixes `0` as the left endpoint of `[0, β)` and
   `[0, b]`, at `β = 0 ∈ [0, 1)` we have `[0, 0) = ∅`: pointwise downward computability closure and
   Martin-Löf randomness upward closure under `ComputablyLipschitzOpen` therefore require `0 < β`
   (`counterexample_computablyLipschitzOpen_at_nonpos`,

@@ -1,5 +1,7 @@
 # A Simple Construction of Tournaments with Finite and Uncountable Dichromatic Number
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Arpan Sadhukhan's preprint *"A Simple Construction of Tournaments with Finite and Uncountable Dichromatic Number"* (`arXiv:2401.00829v1`).
 
 ## Source & Attribution

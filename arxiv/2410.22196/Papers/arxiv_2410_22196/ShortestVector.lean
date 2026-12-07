@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Alex Kalbach, Ted Chinburg,
-"LLL Algorithm for Lattice Basis Reduction", arXiv:2410.22196 (v1),
-https://arxiv.org/abs/2410.22196v1. Original paper copyright (c) 2024 the author(s),
+"LLL Algorithm for Lattice Basis Reduction", arXiv:2410.22196 (v2),
+https://arxiv.org/abs/2410.22196v2. Original paper copyright (c) 2024 the author(s),
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4;
@@ -17,7 +17,7 @@ Gram–Schmidt lower bounds on nonzero lattice vectors, the general-parameter `(
 lower bound on the Euclidean norm of a shortest nonzero lattice vector for `δ`-LLL reduced bases,
 and the minimal-polynomial lattice search construction with the worked `√2 ≈ 1.414` example from
 Sections 5 and 6.1 of Alex Kalbach and Ted Chinburg, *LLL Algorithm for Lattice Basis Reduction*
-(`arXiv:2410.22196v1`).
+(`arXiv:2410.22196v2`).
 
 ## Main declarations
 
@@ -44,7 +44,7 @@ Sections 5 and 6.1 of Alex Kalbach and Ted Chinburg, *LLL Algorithm for Lattice 
 ## Source correspondence
 
 Corresponds to Sections 5 and 6.1 of `main.tex`
-(`arXiv:2410.22196v1`):
+(`arXiv:2410.22196v2`):
 - Section 5, Lemma 5.1 (`main.tex:644-662`):
   `Papers.arxiv_2410_22196.exists_gsoVec_norm_le_of_mem_latticeOf`,
   `Papers.arxiv_2410_22196.not_exists_gsoVec_norm_le_zero_stdPlanarBasis`.
@@ -70,7 +70,7 @@ Corresponds to Sections 5 and 6.1 of `main.tex`
 
 ## Formalization Notes
 
-In `main.tex` (`arXiv:2410.22196v1`, lines 644–646), the statement of
+In `main.tex` (`arXiv:2410.22196v2`, lines 644–646), the statement of
 the Gram–Schmidt lower bound omits `v ≠ 0`, though the proof uses `v ≠ 0` when selecting the
 largest index `m` with `z_m ≠ 0` (line 653). At `v = 0` on `stdPlanarBasis`, the unguarded
 inequality fails (`Papers.arxiv_2410_22196.not_exists_gsoVec_norm_le_zero_stdPlanarBasis`); the

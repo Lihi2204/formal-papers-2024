@@ -22,7 +22,7 @@ import Papers.arxiv_2412_21125.ProperlyConstrained
 
 This module formalizes Subsection 10.1 (`sec:meanbounded`) together with the `[0, 1]` coin-betting
 optimal e-class characterization (`sec:PCH`, `main.tex:265–267`, `592`) from Eugenio Clerico,
-*Optimal e-value testing for properly constrained hypotheses* (`arXiv:2412.21125v2`), under
+*Optimal e-value testing for properly constrained hypotheses* (`arXiv:2412.21125v3`), under
 standard Lean axioms:
 
 - First-moment probability space `probL1 X` (`𝒫_1`), fixed-mean hypotheses `meanHyp X μ`

@@ -61,11 +61,12 @@ Anchored to `arxiv.tex` (`arXiv:2412.14935v1`):
 - **Missing stepsize bound in Lemma 2 (`arxiv.tex:391-395`)**: the statement omits the
   stepsize restriction $\gamma < \frac{1}{\ell (1 + \alpha / n)}$ required by lines 456–462 of
   its proof (where $1 - \gamma \ell (1 + \alpha / n) > 0$ is needed to divide and preserve the
-  inequality). Whenever $\gamma \ge \frac{1}{\ell (1 + \alpha / n)}$ and $\alpha > 0$, the
-  stated bound fails at $K = 1$ for nonzero initial operator value $F(z^0) \neq 0$ (at
-  $\gamma = \frac{1}{\ell(1 + \alpha/n)}$ the denominator vanishes, and for
-  $\gamma > \frac{1}{\ell(1 + \alpha/n)}$ the right-hand side is strictly negative while the
-  left-hand side is strictly positive), as witnessed by
+  inequality). Whenever $F(z^0) \neq 0$ and $\gamma > \frac{1}{\ell(1 + \alpha/n)}$ (with
+  $\ell > 0$, $\alpha \ge 0$), the right-hand side is strictly negative while the left-hand side is
+  nonnegative, so the stated inequality fails; at the boundary
+  $\gamma_0 = \frac{1}{\ell(1 + \alpha/n)}$ the denominator $1 - \gamma_0 \ell (1 + \alpha / n)$
+  vanishes, and for non-degenerate compressors (e.g., Rademacher compression with $\alpha > 0$
+  and $F(z^0) \neq 0$) the left-hand side is strictly positive at $K = 1$—as witnessed by
   `Papers.arxiv_2412_14935.exists_counterexample_lemma_2_of_ge`.
 - **Minor proof notation discrepancies**: line 373 writes $\mu \|F(z^k) - F(z^{k-1})\|^2$ for
   $\mu \|z^k - z^{k-1}\|^2$ (line 377 uses the correct term); lines 361–377 and 446–456 omit
@@ -135,31 +136,31 @@ private lemma integral_prod_pi_norm_add_avg_sub_sq_eq
     (hC : IsUnbiasedCompressor C μ α) (hC_meas : StronglyMeasurable (Function.uncurry C))
     {u : Ω₀ → H} {v : Fin n → Ω₀ → H} (hu : MemLp u 2 P₀) (hv : ∀ i : Fin n, MemLp (v i) 2 P₀) :
     ∫ p : Ω₀ × (Fin n → Ξ),
-        ‖u p.1 + (n : ℝ)⁻¹ • ∑ i : Fin n, (C (p.2 i) (v i p.1) - v i p.1)‖ ^ 2
+        ‖u p.fst + (n : ℝ)⁻¹ • ∑ i : Fin n, (C (p.snd i) (v i p.fst) - v i p.fst)‖ ^ 2
       ∂(P₀.prod (Measure.pi fun _ : Fin n ↦ μ)) =
       ∫ ω, ‖u ω‖ ^ 2 ∂P₀ +
         ∫ p : Ω₀ × (Fin n → Ξ),
-            ‖(n : ℝ)⁻¹ • ∑ i : Fin n, (C (p.2 i) (v i p.1) - v i p.1)‖ ^ 2
+            ‖(n : ℝ)⁻¹ • ∑ i : Fin n, (C (p.snd i) (v i p.fst) - v i p.fst)‖ ^ 2
           ∂(P₀.prod (Measure.pi fun _ : Fin n ↦ μ)) := by
   let P_workers : Measure (Fin n → Ξ) := Measure.pi fun _ : Fin n ↦ μ
   let Δ : Ω₀ × (Fin n → Ξ) → H :=
-    fun p ↦ (n : ℝ)⁻¹ • ∑ i : Fin n, (C (p.2 i) (v i p.1) - v i p.1)
-  have hu_fst_mem : MemLp (fun p : Ω₀ × (Fin n → Ξ) ↦ u p.1) 2 (P₀.prod P_workers) :=
+    fun p ↦ (n : ℝ)⁻¹ • ∑ i : Fin n, (C (p.snd i) (v i p.fst) - v i p.fst)
+  have hu_fst_mem : MemLp (fun p : Ω₀ × (Fin n → Ξ) ↦ u p.fst) 2 (P₀.prod P_workers) :=
     hu.comp_fst P_workers
   have hΔ_mem : MemLp Δ 2 (P₀.prod P_workers) := hC.memLp_prod_pi_avg_sub hC_meas hv
-  have hint1 : Integrable (fun p : Ω₀ × (Fin n → Ξ) ↦ ‖u p.1‖ ^ 2) (P₀.prod P_workers) :=
+  have hint1 : Integrable (fun p : Ω₀ × (Fin n → Ξ) ↦ ‖u p.fst‖ ^ 2) (P₀.prod P_workers) :=
     integrable_sq_norm_of_memLp hu_fst_mem
-  have hint2 : Integrable (fun p : Ω₀ × (Fin n → Ξ) ↦ 2 * ⟪u p.1, Δ p⟫_ℝ) (P₀.prod P_workers) :=
+  have hint2 : Integrable (fun p : Ω₀ × (Fin n → Ξ) ↦ 2 * ⟪u p.fst, Δ p⟫_ℝ) (P₀.prod P_workers) :=
     (integrable_inner_of_memLp hu_fst_mem hΔ_mem).const_mul 2
   have hint3 : Integrable (fun p : Ω₀ × (Fin n → Ξ) ↦ ‖Δ p‖ ^ 2) (P₀.prod P_workers) :=
     integrable_sq_norm_of_memLp hΔ_mem
-  have hu_eq : ∫ p : Ω₀ × (Fin n → Ξ), ‖u p.1‖ ^ 2 ∂(P₀.prod P_workers) = ∫ ω, ‖u ω‖ ^ 2 ∂P₀ := by
+  have hu_eq : ∫ p : Ω₀ × (Fin n → Ξ), ‖u p.fst‖ ^ 2 ∂(P₀.prod P_workers) = ∫ ω, ‖u ω‖ ^ 2 ∂P₀ := by
     rw [integral_fun_fst (fun ω ↦ ‖u ω‖ ^ 2), probReal_univ, one_smul]
-  have hcross_eq : ∫ p : Ω₀ × (Fin n → Ξ), 2 * ⟪u p.1, Δ p⟫_ℝ ∂(P₀.prod P_workers) = 0 := by
+  have hcross_eq : ∫ p : Ω₀ × (Fin n → Ξ), 2 * ⟪u p.fst, Δ p⟫_ℝ ∂(P₀.prod P_workers) = 0 := by
     rw [integral_const_mul, hC.integral_prod_pi_inner_avg_sub_eq_zero hC_meas hu hv, mul_zero]
-  change ∫ p, ‖u p.1 + Δ p‖ ^ 2 ∂(P₀.prod P_workers) = _
+  change ∫ p, ‖u p.fst + Δ p‖ ^ 2 ∂(P₀.prod P_workers) = _
   simp_rw [norm_add_sq_real]
-  rw [integral_add (f := fun p ↦ ‖u p.1‖ ^ 2 + 2 * ⟪u p.1, Δ p⟫_ℝ)
+  rw [integral_add (f := fun p ↦ ‖u p.fst‖ ^ 2 + 2 * ⟪u p.fst, Δ p⟫_ℝ)
       (g := fun p ↦ ‖Δ p‖ ^ 2) (hint1.add hint2) hint3,
     integral_add hint1 hint2, hu_eq, hcross_eq, add_zero]
 
@@ -171,18 +172,18 @@ private lemma integral_prod_pi_norm_sub_avg_sub_sq_eq
     (hC : IsUnbiasedCompressor C μ α) (hC_meas : StronglyMeasurable (Function.uncurry C))
     {u : Ω₀ → H} {v : Fin n → Ω₀ → H} (hu : MemLp u 2 P₀) (hv : ∀ i : Fin n, MemLp (v i) 2 P₀) :
     ∫ p : Ω₀ × (Fin n → Ξ),
-        ‖u p.1 - (n : ℝ)⁻¹ • ∑ i : Fin n, (C (p.2 i) (v i p.1) - v i p.1)‖ ^ 2
+        ‖u p.fst - (n : ℝ)⁻¹ • ∑ i : Fin n, (C (p.snd i) (v i p.fst) - v i p.fst)‖ ^ 2
       ∂(P₀.prod (Measure.pi fun _ : Fin n ↦ μ)) =
       ∫ ω, ‖u ω‖ ^ 2 ∂P₀ +
         ∫ p : Ω₀ × (Fin n → Ξ),
-            ‖(n : ℝ)⁻¹ • ∑ i : Fin n, (C (p.2 i) (v i p.1) - v i p.1)‖ ^ 2
+            ‖(n : ℝ)⁻¹ • ∑ i : Fin n, (C (p.snd i) (v i p.fst) - v i p.fst)‖ ^ 2
           ∂(P₀.prod (Measure.pi fun _ : Fin n ↦ μ)) := by
   have heq := integral_prod_pi_norm_add_avg_sub_sq_eq hC hC_meas hu.neg hv
   have hlhs : ∀ p : Ω₀ × (Fin n → Ξ),
-      ‖(-u) p.1 + (n : ℝ)⁻¹ • ∑ i : Fin n, (C (p.2 i) (v i p.1) - v i p.1)‖ ^ 2 =
-        ‖u p.1 - (n : ℝ)⁻¹ • ∑ i : Fin n, (C (p.2 i) (v i p.1) - v i p.1)‖ ^ 2 := by
+      ‖(-u) p.fst + (n : ℝ)⁻¹ • ∑ i : Fin n, (C (p.snd i) (v i p.fst) - v i p.fst)‖ ^ 2 =
+        ‖u p.fst - (n : ℝ)⁻¹ • ∑ i : Fin n, (C (p.snd i) (v i p.fst) - v i p.fst)‖ ^ 2 := by
     intro p
-    rw [Pi.neg_apply, ← norm_neg (u p.1 - _), neg_sub, sub_eq_neg_add]
+    rw [Pi.neg_apply, ← norm_neg (u p.fst - _), neg_sub, sub_eq_neg_add]
   have hrhs : ∀ ω : Ω₀, ‖(-u) ω‖ ^ 2 = ‖u ω‖ ^ 2 := fun ω ↦ by rw [Pi.neg_apply, norm_neg]
   simp_rw [hlhs, hrhs] at heq
   exact heq
@@ -205,12 +206,12 @@ private lemma avg_add_avg_sub_eq {H : Type*} [AddCommGroup H] [Module ℝ H] {n 
 private noncomputable def prefZ {Ξ Ω₀ H : Type*} [AddCommGroup H] [Module ℝ H] {n : ℕ}
     (F : Fin n → H → H) (C : Ξ → H → H) (γ : ℝ) (z₀ : Ω₀ → H) (k : ℕ)
     (q : Ω₀ × (Fin k × Fin n → Ξ)) : H :=
-  (marinaEpochPrefix F C γ (z₀ q.1) k q.2).1
+  (marinaEpochPrefix F C γ (z₀ q.fst) k q.snd).fst
 
 private noncomputable def prefG {Ξ Ω₀ H : Type*} [AddCommGroup H] [Module ℝ H] {n : ℕ}
     (F : Fin n → H → H) (C : Ξ → H → H) (γ : ℝ) (z₀ : Ω₀ → H) (k : ℕ)
     (q : Ω₀ × (Fin k × Fin n → Ξ)) : H :=
-  (marinaEpochPrefix F C γ (z₀ q.1) k q.2).2
+  (marinaEpochPrefix F C γ (z₀ q.fst) k q.snd).snd
 
 private noncomputable def prefZNext {Ξ Ω₀ H : Type*} [AddCommGroup H] [Module ℝ H] {n : ℕ}
     (F : Fin n → H → H) (C : Ξ → H → H) (γ : ℝ) (z₀ : Ω₀ → H) (k : ℕ)
@@ -236,28 +237,28 @@ private lemma pref_comp_prodMap_eq {Ξ Ω₀ H : Type*} [AddCommGroup H] [Module
     (F : Fin n → H → H) (C : Ξ → H → H) (γ : ℝ) (z₀ : Ω₀ → H) (k : ℕ)
     (p : Ω₀ × ((ℕ × Fin n) → Ξ)) :
     let q := Prod.map (id : Ω₀ → Ω₀) (epochPrefixProj k n) p
-    prefZ F C γ z₀ k q = (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) k).1 ∧
-      prefG F C γ z₀ k q = (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) k).2 ∧
-      prefZNext F C γ z₀ k q = (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) (k + 1)).1 ∧
+    prefZ F C γ z₀ k q = (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) k).fst ∧
+      prefG F C γ z₀ k q = (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) k).snd ∧
+      prefZNext F C γ z₀ k q = (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) (k + 1)).fst ∧
       (∀ i : Fin n, prefV F C γ z₀ k i q =
-        F i (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) (k + 1)).1 -
-          F i (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) k).1) ∧
+        F i (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) (k + 1)).fst -
+          F i (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) k).fst) ∧
       prefDF F C γ z₀ k q =
-        finiteSumOp F (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) (k + 1)).1 -
-          finiteSumOp F (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) k).1 ∧
+        finiteSumOp F (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) (k + 1)).fst -
+          finiteSumOp F (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) k).fst ∧
       prefErr F C γ z₀ k q =
-        finiteSumOp F (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) k).1 -
-          (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) k).2 := by
+        finiteSumOp F (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) k).fst -
+          (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) k).snd := by
   intro q
-  have hk : marinaEpochPrefix F C γ (z₀ p.1) k (epochPrefixProj k n p.2) =
-      marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) k :=
-    (marinaEpoch_eq_marinaEpochPrefix F C γ (z₀ p.1) p.2 k).symm
-  have hz : prefZ F C γ z₀ k q = (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) k).1 :=
+  have hk : marinaEpochPrefix F C γ (z₀ p.fst) k (epochPrefixProj k n p.snd) =
+      marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) k :=
+    (marinaEpoch_eq_marinaEpochPrefix F C γ (z₀ p.fst) p.snd k).symm
+  have hz : prefZ F C γ z₀ k q = (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) k).fst :=
     congrArg Prod.fst hk
-  have hg : prefG F C γ z₀ k q = (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) k).2 :=
+  have hg : prefG F C γ z₀ k q = (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) k).snd :=
     congrArg Prod.snd hk
   have hzNext : prefZNext F C γ z₀ k q =
-      (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) (k + 1)).1 := by
+      (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) (k + 1)).fst := by
     rw [prefZNext, hz, hg, ← marinaEpoch_fst_succ]
   refine ⟨hz, hg, hzNext, fun i ↦ ?_, ?_, ?_⟩
   · rw [prefV, hzNext, hz]
@@ -268,25 +269,26 @@ private lemma epochStepSplit_decomp {Ξ Ω₀ H : Type*} [AddCommGroup H] [Modul
     {n : ℕ} (F : Fin n → H → H) (C : Ξ → H → H) (γ : ℝ) (z₀ : Ω₀ → H) (k : ℕ)
     (p : Ω₀ × ((ℕ × Fin n) → Ξ)) :
     let r := epochStepSplit Ω₀ k n p
-    let Δ := (n : ℝ)⁻¹ • ∑ i : Fin n, (C (r.2 i) (prefV F C γ z₀ k i r.1) - prefV F C γ z₀ k i r.1)
-    (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) (k + 1)).2 =
-        (prefG F C γ z₀ k r.1 + prefDF F C γ z₀ k r.1) + Δ ∧
-      (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) (k + 1)).2 -
-          (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) k).2 =
-        prefDF F C γ z₀ k r.1 + Δ ∧
-      finiteSumOp F (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) (k + 1)).1 -
-          (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) (k + 1)).2 =
-        prefErr F C γ z₀ k r.1 - Δ := by
+    let Δ := (n : ℝ)⁻¹ •
+      ∑ i : Fin n, (C (r.snd i) (prefV F C γ z₀ k i r.fst) - prefV F C γ z₀ k i r.fst)
+    (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) (k + 1)).snd =
+        (prefG F C γ z₀ k r.fst + prefDF F C γ z₀ k r.fst) + Δ ∧
+      (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) (k + 1)).snd -
+          (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) k).snd =
+        prefDF F C γ z₀ k r.fst + Δ ∧
+      finiteSumOp F (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) (k + 1)).fst -
+          (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) (k + 1)).snd =
+        prefErr F C γ z₀ k r.fst - Δ := by
   intro r Δ
-  have hr1 : r.1 = Prod.map (id : Ω₀ → Ω₀) (epochPrefixProj k n) p := rfl
+  have hr1 : r.fst = Prod.map (id : Ω₀ → Ω₀) (epochPrefixProj k n) p := rfl
   obtain ⟨hz, hg, hzNext, hv, hdF, herr⟩ := pref_comp_prodMap_eq F C γ z₀ k p
   rw [← hr1] at hz hg hzNext hv hdF herr
-  have hcurry : ∀ i : Fin n, Function.curry p.2 k i = r.2 i := fun _ ↦ rfl
-  have hdF_sum : prefDF F C γ z₀ k r.1 = (n : ℝ)⁻¹ • ∑ i : Fin n, prefV F C γ z₀ k i r.1 :=
-    finiteSumOp_sub F (prefZNext F C γ z₀ k r.1) (prefZ F C γ z₀ k r.1)
+  have hcurry : ∀ i : Fin n, Function.curry p.snd k i = r.snd i := fun _ ↦ rfl
+  have hdF_sum : prefDF F C γ z₀ k r.fst = (n : ℝ)⁻¹ • ∑ i : Fin n, prefV F C γ z₀ k i r.fst :=
+    finiteSumOp_sub F (prefZNext F C γ z₀ k r.fst) (prefZ F C γ z₀ k r.fst)
   have hsnd :
-      (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) (k + 1)).2 =
-        (prefG F C γ z₀ k r.1 + prefDF F C γ z₀ k r.1) + Δ := by
+      (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) (k + 1)).snd =
+        (prefG F C γ z₀ k r.fst + prefDF F C γ z₀ k r.fst) + Δ := by
     rw [marinaEpoch_snd_succ, ← hg]
     simp_rw [hcurry, ← hv]
     rw [add_assoc, hdF_sum]
@@ -330,7 +332,7 @@ private lemma integral_marinaEpoch_zero_snd_sq
     (C : Ξ → H → H) (μC : Measure Ξ) [IsProbabilityMeasure μC] (P₀ : Measure Ω₀)
     [SFinite P₀] (γ : ℝ) (z₀ : Ω₀ → H) :
     ∫ p : Ω₀ × ((ℕ × Fin n) → Ξ),
-        ‖(marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) 0).2‖ ^ 2
+        ‖(marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) 0).snd‖ ^ 2
       ∂(P₀.prod (marinaEpochMeasure μC n)) =
       ∫ ω, ‖finiteSumOp F (z₀ ω)‖ ^ 2 ∂P₀ := by
   simp_rw [marinaEpoch_snd_zero]
@@ -460,26 +462,26 @@ theorem inner_grad_norm_sq_step_le
     (hC : IsUnbiasedCompressor C μC α) (hC_meas : StronglyMeasurable (Function.uncurry C))
     (hγ_ne : γ ≠ 0) {z₀ : Ω₀ → H} (hz₀ : MemLp z₀ 2 P₀) (k : ℕ) :
     ∫ p : Ω₀ × ((ℕ × Fin n) → Ξ),
-        ‖(marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) (k + 1)).2‖ ^ 2
+        ‖(marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) (k + 1)).snd‖ ^ 2
       ∂(P₀.prod (marinaEpochMeasure μC n)) ≤
       ∫ p : Ω₀ × ((ℕ × Fin n) → Ξ),
-          ‖(marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) k).2‖ ^ 2
+          ‖(marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) k).snd‖ ^ 2
         ∂(P₀.prod (marinaEpochMeasure μC n)) +
       ∫ p : Ω₀ × ((ℕ × Fin n) → Ξ),
-          ‖finiteSumOp F (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) (k + 1)).1 -
-            finiteSumOp F (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) k).1‖ ^ 2
+          ‖finiteSumOp F (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) (k + 1)).fst -
+            finiteSumOp F (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) k).fst‖ ^ 2
         ∂(P₀.prod (marinaEpochMeasure μC n)) +
       (α / (n : ℝ) ^ 2) * ∑ i : Fin n,
         ∫ p : Ω₀ × ((ℕ × Fin n) → Ξ),
-            ‖F i (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) (k + 1)).1 -
-              F i (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) k).1‖ ^ 2
+            ‖F i (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) (k + 1)).fst -
+              F i (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) k).fst‖ ^ 2
           ∂(P₀.prod (marinaEpochMeasure μC n)) -
       (2 / γ) *
         ∫ p : Ω₀ × ((ℕ × Fin n) → Ξ),
-            ⟪(marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) (k + 1)).1 -
-                (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) k).1,
-              finiteSumOp F (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) (k + 1)).1 -
-                finiteSumOp F (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) k).1⟫_ℝ
+            ⟪(marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) (k + 1)).fst -
+                (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) k).fst,
+              finiteSumOp F (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) (k + 1)).fst -
+                finiteSumOp F (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) k).fst⟫_ℝ
           ∂(P₀.prod (marinaEpochMeasure μC n)) := by
   let P_prod := P₀.prod (marinaEpochMeasure μC n)
   let P_pref := P₀.prod ((marinaEpochMeasure μC n).map (epochPrefixProj k n))
@@ -493,22 +495,22 @@ theorem inner_grad_norm_sq_step_le
   have hmp_pref := measurePreserving_prodMap_epochPrefixProj P₀ μC k n
   have hlhs :
       ∫ p : Ω₀ × ((ℕ × Fin n) → Ξ),
-          ‖(marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) (k + 1)).2‖ ^ 2 ∂P_prod =
+          ‖(marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) (k + 1)).snd‖ ^ 2 ∂P_prod =
         ∫ r : (Ω₀ × (Fin k × Fin n → Ξ)) × (Fin n → Ξ),
-            ‖(prefG F C γ z₀ k r.1 + prefDF F C γ z₀ k r.1) +
+            ‖(prefG F C γ z₀ k r.fst + prefDF F C γ z₀ k r.fst) +
               (n : ℝ)⁻¹ • ∑ i : Fin n,
-                (C (r.2 i) (prefV F C γ z₀ k i r.1) - prefV F C γ z₀ k i r.1)‖ ^ 2
+                (C (r.snd i) (prefV F C γ z₀ k i r.fst) - prefV F C γ z₀ k i r.fst)‖ ^ 2
           ∂(P_pref.prod P_workers) := by
     rw [integral_norm_sq_comp_measurePreserving hmp_split
       (hC.memLp_prod_pi_add_avg_sub hC_meas hu_pref hv_pref)]
     refine integral_congr_ae (ae_of_all _ fun p ↦ ?_)
     dsimp only
-    rw [(epochStepSplit_decomp F C γ z₀ k p).1]
+    rw [(epochStepSplit_decomp F C γ z₀ k p).left]
   have hu_eq :
       ∫ q, ‖prefG F C γ z₀ k q + prefDF F C γ z₀ k q‖ ^ 2 ∂P_pref =
-        ∫ p, ‖(marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) k).2 +
-            (finiteSumOp F (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) (k + 1)).1 -
-              finiteSumOp F (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) k).1)‖ ^ 2
+        ∫ p, ‖(marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) k).snd +
+            (finiteSumOp F (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) (k + 1)).fst -
+              finiteSumOp F (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) k).fst)‖ ^ 2
           ∂P_prod := by
     rw [integral_norm_sq_comp_measurePreserving hmp_pref hu_pref]
     refine integral_congr_ae (ae_of_all _ fun p ↦ ?_)
@@ -517,26 +519,27 @@ theorem inner_grad_norm_sq_step_le
     rw [hg, hdF]
   have hv_eq : ∀ i : Fin n,
       ∫ q, ‖prefV F C γ z₀ k i q‖ ^ 2 ∂P_pref =
-        ∫ p, ‖F i (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) (k + 1)).1 -
-            F i (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) k).1‖ ^ 2 ∂P_prod := by
+        ∫ p, ‖F i (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) (k + 1)).fst -
+            F i (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) k).fst‖ ^ 2 ∂P_prod := by
     intro i
     rw [integral_norm_sq_comp_measurePreserving hmp_pref (hv_pref i)]
     refine integral_congr_ae (ae_of_all _ fun p ↦ ?_)
     dsimp only
-    rw [(pref_comp_prodMap_eq F C γ z₀ k p).2.2.2.1 i]
+    obtain ⟨-, -, -, hv, -, -⟩ := pref_comp_prodMap_eq F C γ z₀ k p
+    rw [hv i]
   have hg_mem := memLp_marinaEpoch_snd hℓ hF hC hC_meas γ hz₀ k
   have hdF_mem :
       MemLp (fun p : Ω₀ × ((ℕ × Fin n) → Ξ) ↦
-          finiteSumOp F (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) (k + 1)).1 -
-            finiteSumOp F (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) k).1)
+          finiteSumOp F (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) (k + 1)).fst -
+            finiteSumOp F (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) k).fst)
         2 P_prod :=
     (memLp_marinaEpoch_finiteSumOp hℓ hF hC hC_meas γ hz₀ (k + 1)).sub
       (memLp_marinaEpoch_finiteSumOp hℓ hF hC hC_meas γ hz₀ k)
   have hexpand :=
     integral_norm_add_sq_sub_smul (ν := P_prod)
       (w := fun p : Ω₀ × ((ℕ × Fin n) → Ξ) ↦
-        (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) (k + 1)).1 -
-          (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) k).1)
+        (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) (k + 1)).fst -
+          (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) k).fst)
       hγ_ne hg_mem hdF_mem fun p ↦ by
         rw [marinaEpoch_fst_succ, neg_smul]
         abel
@@ -546,8 +549,8 @@ theorem inner_grad_norm_sq_step_le
   have hs :
       ∑ i : Fin n, ∫ q, ‖prefV F C γ z₀ k i q‖ ^ 2 ∂P_pref =
         ∑ i : Fin n,
-          ∫ p, ‖F i (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) (k + 1)).1 -
-              F i (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) k).1‖ ^ 2 ∂P_prod :=
+          ∫ p, ‖F i (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) (k + 1)).fst -
+              F i (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) k).fst‖ ^ 2 ∂P_prod :=
     Finset.sum_congr rfl fun i _ ↦ hv_eq i
   rw [hs]
   abel
@@ -565,9 +568,9 @@ private lemma one_step_split_bound
     (w₁ w₂ w₃ : ℝ) (hw₁ : 0 ≤ w₁) (hw₂ : 0 ≤ w₂) (hw₃ : 0 ≤ w₃) (hsum : w₁ + w₂ + w₃ = 2) :
     let P_prod := P₀.prod (marinaEpochMeasure μC n)
     let z := fun j (p : Ω₀ × ((ℕ × Fin n) → Ξ)) ↦
-      (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) j).1
+      (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) j).fst
     let g := fun j (p : Ω₀ × ((ℕ × Fin n) → Ξ)) ↦
-      (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) j).2
+      (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) j).snd
     ∫ p, ‖g (k + 1) p‖ ^ 2 ∂P_prod ≤
       (1 - w₃ * γ * μ) * ∫ p, ‖g k p‖ ^ 2 ∂P_prod +
         (1 - w₂ / (γ * ℓ)) * ∫ p, ‖finiteSumOp F (z (k + 1) p) - finiteSumOp F (z k p)‖ ^ 2
@@ -688,11 +691,11 @@ theorem lemma_1_step
     (hγ_pos : 0 < γ) (hγ_le : γ ≤ 1 / (2 * ℓ * (1 + α / (n : ℝ))))
     {z₀ : Ω₀ → H} (hz₀ : MemLp z₀ 2 P₀) (k : ℕ) :
     ∫ p : Ω₀ × ((ℕ × Fin n) → Ξ),
-        ‖(marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) (k + 1)).2‖ ^ 2
+        ‖(marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) (k + 1)).snd‖ ^ 2
       ∂(P₀.prod (marinaEpochMeasure μC n)) ≤
       (1 - 2 * γ * μ / 3) *
         ∫ p : Ω₀ × ((ℕ × Fin n) → Ξ),
-            ‖(marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) k).2‖ ^ 2
+            ‖(marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) k).snd‖ ^ 2
           ∂(P₀.prod (marinaEpochMeasure μC n)) := by
   by_cases hnt : Nontrivial H
   · obtain ⟨hℓ, _⟩ := pos_and_le_of_isStronglyMonotone_finiteSumOp hμ hstrong hF
@@ -722,31 +725,31 @@ theorem lemma_1_step
       linarith
     have hnonneg_F :
         0 ≤ ∫ p : Ω₀ × ((ℕ × Fin n) → Ξ),
-            ‖finiteSumOp F (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) (k + 1)).1 -
-              finiteSumOp F (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) k).1‖ ^ 2
+            ‖finiteSumOp F (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) (k + 1)).fst -
+              finiteSumOp F (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) k).fst‖ ^ 2
           ∂(P₀.prod (marinaEpochMeasure μC n)) :=
       integral_nonneg fun _ ↦ sq_nonneg _
     have hnonneg_Fi :
         0 ≤ (n : ℝ)⁻¹ * ∑ i : Fin n,
           ∫ p : Ω₀ × ((ℕ × Fin n) → Ξ),
-              ‖F i (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) (k + 1)).1 -
-                F i (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) k).1‖ ^ 2
+              ‖F i (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) (k + 1)).fst -
+                F i (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) k).fst‖ ^ 2
             ∂(P₀.prod (marinaEpochMeasure μC n)) :=
       mul_nonneg (inv_nonneg.mpr hn_pos.le)
         (Finset.sum_nonneg fun _ _ ↦ integral_nonneg fun _ ↦ sq_nonneg _)
     have ht₂ :
         (1 - (2 / 3 : ℝ) / (γ * ℓ)) *
           ∫ p : Ω₀ × ((ℕ × Fin n) → Ξ),
-              ‖finiteSumOp F (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) (k + 1)).1 -
-                finiteSumOp F (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) k).1‖ ^ 2
+              ‖finiteSumOp F (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) (k + 1)).fst -
+                finiteSumOp F (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) k).fst‖ ^ 2
             ∂(P₀.prod (marinaEpochMeasure μC n)) ≤ 0 :=
       mul_nonpos_of_nonpos_of_nonneg hc₂ hnonneg_F
     have ht₁ :
         (α / (n : ℝ) - (2 / 3 : ℝ) / (γ * ℓ)) *
           ((n : ℝ)⁻¹ * ∑ i : Fin n,
             ∫ p : Ω₀ × ((ℕ × Fin n) → Ξ),
-                ‖F i (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) (k + 1)).1 -
-                  F i (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) k).1‖ ^ 2
+                ‖F i (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) (k + 1)).fst -
+                  F i (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) k).fst‖ ^ 2
               ∂(P₀.prod (marinaEpochMeasure μC n))) ≤ 0 :=
       mul_nonpos_of_nonpos_of_nonneg hc₁ hnonneg_Fi
     have hcoef : (1 - (2 / 3 : ℝ) * γ * μ) = 1 - 2 * γ * μ / 3 := by ring
@@ -772,7 +775,7 @@ theorem lemma_1
     (hγ_pos : 0 < γ) (hγ_le : γ ≤ 1 / (2 * ℓ * (1 + α / (n : ℝ))))
     {z₀ : Ω₀ → H} (hz₀ : MemLp z₀ 2 P₀) (K : ℕ) :
     ∫ p : Ω₀ × ((ℕ × Fin n) → Ξ),
-        ‖(marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) K).2‖ ^ 2
+        ‖(marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) K).snd‖ ^ 2
       ∂(P₀.prod (marinaEpochMeasure μC n)) ≤
       (1 - 2 * γ * μ / 3) ^ K * ∫ ω, ‖finiteSumOp F (z₀ ω)‖ ^ 2 ∂P₀ := by
   by_cases hnt : Nontrivial H
@@ -795,11 +798,11 @@ theorem lemma_1
     | succ k ih =>
         calc
           ∫ p : Ω₀ × ((ℕ × Fin n) → Ξ),
-              ‖(marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) (k + 1)).2‖ ^ 2
+              ‖(marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) (k + 1)).snd‖ ^ 2
             ∂(P₀.prod (marinaEpochMeasure μC n))
             ≤ (1 - 2 * γ * μ / 3) *
                 ∫ p : Ω₀ × ((ℕ × Fin n) → Ξ),
-                    ‖(marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) k).2‖ ^ 2
+                    ‖(marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) k).snd‖ ^ 2
                   ∂(P₀.prod (marinaEpochMeasure μC n)) :=
               lemma_1_step hμ hF hstrong hC hC_meas hγ_pos hγ_le hz₀ k
           _ ≤ (1 - 2 * γ * μ / 3) *
@@ -825,12 +828,12 @@ theorem lemma_1_const
     (hγ_pos : 0 < γ) (hγ_le : γ ≤ 1 / (2 * ℓ * (1 + α / (n : ℝ))))
     (z₀ : H) (K : ℕ) :
     ∫ ξ : (ℕ × Fin n) → Ξ,
-        ‖(marinaEpoch F C γ z₀ (Function.curry ξ) K).2‖ ^ 2
+        ‖(marinaEpoch F C γ z₀ (Function.curry ξ) K).snd‖ ^ 2
       ∂(marinaEpochMeasure μC n) ≤
       (1 - 2 * γ * μ / 3) ^ K * ‖finiteSumOp F z₀‖ ^ 2 := by
   have h := lemma_1 (Ω₀ := Unit) (P₀ := Measure.dirac ()) hμ hF hstrong hC hC_meas hγ_pos hγ_le
     (memLp_const z₀) K
-  rw [integral_fun_snd (fun ξ ↦ ‖(marinaEpoch F C γ z₀ (Function.curry ξ) K).2‖ ^ 2),
+  rw [integral_fun_snd (fun ξ ↦ ‖(marinaEpoch F C γ z₀ (Function.curry ξ) K).snd‖ ^ 2),
     probReal_univ, one_smul, integral_const, probReal_univ, one_smul] at h
   exact h
 
@@ -852,16 +855,16 @@ theorem inner_error_step_le
     (hC : IsUnbiasedCompressor C μC α) (hC_meas : StronglyMeasurable (Function.uncurry C))
     {z₀ : Ω₀ → H} (hz₀ : MemLp z₀ 2 P₀) (k : ℕ) :
     ∫ p : Ω₀ × ((ℕ × Fin n) → Ξ),
-        ‖finiteSumOp F (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) (k + 1)).1 -
-          (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) (k + 1)).2‖ ^ 2
+        ‖finiteSumOp F (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) (k + 1)).fst -
+          (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) (k + 1)).snd‖ ^ 2
       ∂(P₀.prod (marinaEpochMeasure μC n)) ≤
       ∫ p : Ω₀ × ((ℕ × Fin n) → Ξ),
-          ‖finiteSumOp F (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) k).1 -
-            (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) k).2‖ ^ 2
+          ‖finiteSumOp F (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) k).fst -
+            (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) k).snd‖ ^ 2
         ∂(P₀.prod (marinaEpochMeasure μC n)) +
       ∫ p : Ω₀ × ((ℕ × Fin n) → Ξ),
-          ‖(marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) (k + 1)).2 -
-            (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) k).2‖ ^ 2
+          ‖(marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) (k + 1)).snd -
+            (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) k).snd‖ ^ 2
         ∂(P₀.prod (marinaEpochMeasure μC n)) := by
   let P_prod := P₀.prod (marinaEpochMeasure μC n)
   let P_pref := P₀.prod ((marinaEpochMeasure μC n).map (epochPrefixProj k n))
@@ -873,46 +876,50 @@ theorem inner_error_step_le
   have hsub_mem :
       MemLp
         (fun r : (Ω₀ × (Fin k × Fin n → Ξ)) × (Fin n → Ξ) ↦
-          prefErr F C γ z₀ k r.1 -
-            (n : ℝ)⁻¹ • ∑ i : Fin n, (C (r.2 i) (prefV F C γ z₀ k i r.1) - prefV F C γ z₀ k i r.1))
+          prefErr F C γ z₀ k r.fst -
+            (n : ℝ)⁻¹ •
+              ∑ i : Fin n, (C (r.snd i) (prefV F C γ z₀ k i r.fst) - prefV F C γ z₀ k i r.fst))
         2 (P_pref.prod P_workers) :=
     (herr_pref.comp_fst P_workers).sub (hC.memLp_prod_pi_avg_sub hC_meas hv_pref)
   have hlhs :
       ∫ p : Ω₀ × ((ℕ × Fin n) → Ξ),
-          ‖finiteSumOp F (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) (k + 1)).1 -
-            (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) (k + 1)).2‖ ^ 2 ∂P_prod =
+          ‖finiteSumOp F (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) (k + 1)).fst -
+            (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) (k + 1)).snd‖ ^ 2 ∂P_prod =
         ∫ r : (Ω₀ × (Fin k × Fin n → Ξ)) × (Fin n → Ξ),
-            ‖prefErr F C γ z₀ k r.1 -
+            ‖prefErr F C γ z₀ k r.fst -
               (n : ℝ)⁻¹ • ∑ i : Fin n,
-                (C (r.2 i) (prefV F C γ z₀ k i r.1) - prefV F C γ z₀ k i r.1)‖ ^ 2
+                (C (r.snd i) (prefV F C γ z₀ k i r.fst) - prefV F C γ z₀ k i r.fst)‖ ^ 2
           ∂(P_pref.prod P_workers) := by
     rw [integral_norm_sq_comp_measurePreserving hmp_split hsub_mem]
     refine integral_congr_ae (ae_of_all _ fun p ↦ ?_)
     dsimp only
-    rw [(epochStepSplit_decomp F C γ z₀ k p).2.2]
+    obtain ⟨-, -, h3⟩ := epochStepSplit_decomp F C γ z₀ k p
+    rw [h3]
   have hdiff_eq :
       ∫ p : Ω₀ × ((ℕ × Fin n) → Ξ),
-          ‖(marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) (k + 1)).2 -
-            (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) k).2‖ ^ 2 ∂P_prod =
+          ‖(marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) (k + 1)).snd -
+            (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) k).snd‖ ^ 2 ∂P_prod =
         ∫ r : (Ω₀ × (Fin k × Fin n → Ξ)) × (Fin n → Ξ),
-            ‖prefDF F C γ z₀ k r.1 +
+            ‖prefDF F C γ z₀ k r.fst +
               (n : ℝ)⁻¹ • ∑ i : Fin n,
-                (C (r.2 i) (prefV F C γ z₀ k i r.1) - prefV F C γ z₀ k i r.1)‖ ^ 2
+                (C (r.snd i) (prefV F C γ z₀ k i r.fst) - prefV F C γ z₀ k i r.fst)‖ ^ 2
           ∂(P_pref.prod P_workers) := by
     rw [integral_norm_sq_comp_measurePreserving hmp_split
       (hC.memLp_prod_pi_add_avg_sub hC_meas hdF_pref hv_pref)]
     refine integral_congr_ae (ae_of_all _ fun p ↦ ?_)
     dsimp only
-    rw [(epochStepSplit_decomp F C γ z₀ k p).2.1]
+    obtain ⟨-, h2, -⟩ := epochStepSplit_decomp F C γ z₀ k p
+    rw [h2]
   have herr_eq :
       ∫ q, ‖prefErr F C γ z₀ k q‖ ^ 2 ∂P_pref =
         ∫ p : Ω₀ × ((ℕ × Fin n) → Ξ),
-            ‖finiteSumOp F (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) k).1 -
-              (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) k).2‖ ^ 2 ∂P_prod := by
+            ‖finiteSumOp F (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) k).fst -
+              (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) k).snd‖ ^ 2 ∂P_prod := by
     rw [integral_norm_sq_comp_measurePreserving hmp_pref herr_pref]
     refine integral_congr_ae (ae_of_all _ fun p ↦ ?_)
     dsimp only
-    rw [(pref_comp_prodMap_eq F C γ z₀ k p).2.2.2.2.2]
+    obtain ⟨-, -, -, -, -, herr⟩ := pref_comp_prodMap_eq F C γ z₀ k p
+    rw [herr]
   have heq1 := integral_prod_pi_norm_sub_avg_sub_sq_eq hC hC_meas herr_pref hv_pref
   have heq2 := integral_prod_pi_norm_add_avg_sub_sq_eq hC hC_meas hdF_pref hv_pref
   have hdF_nonneg : 0 ≤ ∫ q, ‖prefDF F C γ z₀ k q‖ ^ 2 ∂P_pref :=
@@ -932,13 +939,13 @@ theorem inner_grad_diff_sq_le
     (hC : IsUnbiasedCompressor C μC α) (hC_meas : StronglyMeasurable (Function.uncurry C))
     {z₀ : Ω₀ → H} (hz₀ : MemLp z₀ 2 P₀) (k : ℕ) :
     ∫ p : Ω₀ × ((ℕ × Fin n) → Ξ),
-        ‖(marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) (k + 1)).2 -
-          (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) k).2‖ ^ 2
+        ‖(marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) (k + 1)).snd -
+          (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) k).snd‖ ^ 2
       ∂(P₀.prod (marinaEpochMeasure μC n)) ≤
       ((1 + α / (n : ℝ)) / (n : ℝ)) * ∑ i : Fin n,
         ∫ p : Ω₀ × ((ℕ × Fin n) → Ξ),
-            ‖F i (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) (k + 1)).1 -
-              F i (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) k).1‖ ^ 2
+            ‖F i (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) (k + 1)).fst -
+              F i (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) k).fst‖ ^ 2
           ∂(P₀.prod (marinaEpochMeasure μC n)) := by
   have hn_ne : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hn.ne'
   let P_prod := P₀.prod (marinaEpochMeasure μC n)
@@ -950,18 +957,19 @@ theorem inner_grad_diff_sq_le
   have hmp_pref := measurePreserving_prodMap_epochPrefixProj P₀ μC k n
   have hlhs :
       ∫ p : Ω₀ × ((ℕ × Fin n) → Ξ),
-          ‖(marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) (k + 1)).2 -
-            (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) k).2‖ ^ 2 ∂P_prod =
+          ‖(marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) (k + 1)).snd -
+            (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) k).snd‖ ^ 2 ∂P_prod =
         ∫ r : (Ω₀ × (Fin k × Fin n → Ξ)) × (Fin n → Ξ),
-            ‖prefDF F C γ z₀ k r.1 +
+            ‖prefDF F C γ z₀ k r.fst +
               (n : ℝ)⁻¹ • ∑ i : Fin n,
-                (C (r.2 i) (prefV F C γ z₀ k i r.1) - prefV F C γ z₀ k i r.1)‖ ^ 2
+                (C (r.snd i) (prefV F C γ z₀ k i r.fst) - prefV F C γ z₀ k i r.fst)‖ ^ 2
           ∂(P_pref.prod P_workers) := by
     rw [integral_norm_sq_comp_measurePreserving hmp_split
       (hC.memLp_prod_pi_add_avg_sub hC_meas hdF_pref hv_pref)]
     refine integral_congr_ae (ae_of_all _ fun p ↦ ?_)
     dsimp only
-    rw [(epochStepSplit_decomp F C γ z₀ k p).2.1]
+    obtain ⟨-, h2, -⟩ := epochStepSplit_decomp F C γ z₀ k p
+    rw [h2]
   have hvar := hC.integral_prod_pi_norm_add_avg_sub_sq_le hC_meas hdF_pref hv_pref
   have hdF_le :
       ∫ q, ‖prefDF F C γ z₀ k q‖ ^ 2 ∂P_pref ≤
@@ -978,23 +986,24 @@ theorem inner_grad_diff_sq_le
         (fun i ↦ F i (prefZNext F C γ z₀ k q) - F i (prefZ F C γ z₀ k q))
   have hv_eq : ∀ i : Fin n,
       ∫ q, ‖prefV F C γ z₀ k i q‖ ^ 2 ∂P_pref =
-        ∫ p, ‖F i (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) (k + 1)).1 -
-            F i (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) k).1‖ ^ 2 ∂P_prod := by
+        ∫ p, ‖F i (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) (k + 1)).fst -
+            F i (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) k).fst‖ ^ 2 ∂P_prod := by
     intro i
     rw [integral_norm_sq_comp_measurePreserving hmp_pref (hv_pref i)]
     refine integral_congr_ae (ae_of_all _ fun p ↦ ?_)
     dsimp only
-    rw [(pref_comp_prodMap_eq F C γ z₀ k p).2.2.2.1 i]
+    obtain ⟨-, -, -, hv, -, -⟩ := pref_comp_prodMap_eq F C γ z₀ k p
+    rw [hv i]
   have hs :
       ∑ i : Fin n, ∫ q, ‖prefV F C γ z₀ k i q‖ ^ 2 ∂P_pref =
         ∑ i : Fin n,
-          ∫ p, ‖F i (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) (k + 1)).1 -
-              F i (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) k).1‖ ^ 2 ∂P_prod :=
+          ∫ p, ‖F i (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) (k + 1)).fst -
+              F i (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) k).fst‖ ^ 2 ∂P_prod :=
     Finset.sum_congr rfl fun i _ ↦ hv_eq i
   have hcoef := avg_var_coef_add (α := α)
     (S := ∑ i : Fin n,
-      ∫ p, ‖F i (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) (k + 1)).1 -
-          F i (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) k).1‖ ^ 2 ∂P_prod) hn_ne
+      ∫ p, ‖F i (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) (k + 1)).fst -
+          F i (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) k).fst‖ ^ 2 ∂P_prod) hn_ne
   rw [hlhs]
   refine (hvar.trans (add_le_add_left hdF_le _)).trans_eq ?_
   rw [hs, hcoef]
@@ -1015,15 +1024,15 @@ theorem inner_grad_diff_sq_le_telescoping
     {z₀ : Ω₀ → H} (hz₀ : MemLp z₀ 2 P₀) (k : ℕ) :
     ((1 + α / (n : ℝ)) / (n : ℝ)) * ∑ i : Fin n,
         ∫ p : Ω₀ × ((ℕ × Fin n) → Ξ),
-            ‖F i (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) (k + 1)).1 -
-              F i (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) k).1‖ ^ 2
+            ‖F i (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) (k + 1)).fst -
+              F i (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) k).fst‖ ^ 2
           ∂(P₀.prod (marinaEpochMeasure μC n)) ≤
       ((γ * ℓ * (1 + α / (n : ℝ))) / (1 - γ * ℓ * (1 + α / (n : ℝ)))) *
         (∫ p : Ω₀ × ((ℕ × Fin n) → Ξ),
-            ‖(marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) k).2‖ ^ 2
+            ‖(marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) k).snd‖ ^ 2
           ∂(P₀.prod (marinaEpochMeasure μC n)) -
         ∫ p : Ω₀ × ((ℕ × Fin n) → Ξ),
-            ‖(marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) (k + 1)).2‖ ^ 2
+            ‖(marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) (k + 1)).snd‖ ^ 2
           ∂(P₀.prod (marinaEpochMeasure μC n))) := by
   by_cases hnt : Nontrivial H
   · obtain ⟨hℓ, _⟩ := pos_and_le_of_isStronglyMonotone_finiteSumOp hμ hstrong hF
@@ -1034,9 +1043,9 @@ theorem inner_grad_diff_sq_le_telescoping
       fun i ↦ (isCocoercive_inv_iff hℓ).mpr (hF i)
     let P_prod := P₀.prod (marinaEpochMeasure μC n)
     let z := fun j (p : Ω₀ × ((ℕ × Fin n) → Ξ)) ↦
-      (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) j).1
+      (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) j).fst
     let g := fun j (p : Ω₀ × ((ℕ × Fin n) → Ξ)) ↦
-      (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) j).2
+      (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) j).snd
     have hstep := one_step_split_bound hℓ hn hF hstrong hC hC_meas hγ_pos hz₀ k
       1 0 1 zero_le_one le_rfl zero_le_one (by norm_num)
     dsimp only at hstep
@@ -1088,8 +1097,8 @@ theorem lemma_2
     (hγ_pos : 0 < γ) (hγ_lt : γ < 1 / (ℓ * (1 + α / (n : ℝ))))
     {z₀ : Ω₀ → H} (hz₀ : MemLp z₀ 2 P₀) (K : ℕ) :
     ∫ p : Ω₀ × ((ℕ × Fin n) → Ξ),
-        ‖finiteSumOp F (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) K).1 -
-          (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) K).2‖ ^ 2
+        ‖finiteSumOp F (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) K).fst -
+          (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) K).snd‖ ^ 2
       ∂(P₀.prod (marinaEpochMeasure μC n)) ≤
       ((γ * ℓ * (1 + α / (n : ℝ))) / (1 - γ * ℓ * (1 + α / (n : ℝ)))) *
         ∫ ω, ‖finiteSumOp F (z₀ ω)‖ ^ 2 ∂P₀ := by
@@ -1111,19 +1120,20 @@ theorem lemma_2
     have hcoeff_nonneg : 0 ≤ coeff := div_nonneg hθ_pos.le (sub_pos.mpr hθ_lt).le
     have htele : ∀ K' : ℕ,
         ∫ p : Ω₀ × ((ℕ × Fin n) → Ξ),
-            ‖finiteSumOp F (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) K').1 -
-              (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) K').2‖ ^ 2 ∂P_prod ≤
+            ‖finiteSumOp F (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) K').fst -
+              (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) K').snd‖ ^ 2 ∂P_prod ≤
           coeff *
             (∫ ω, ‖finiteSumOp F (z₀ ω)‖ ^ 2 ∂P₀ -
               ∫ p : Ω₀ × ((ℕ × Fin n) → Ξ),
-                  ‖(marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) K').2‖ ^ 2 ∂P_prod) := by
+                  ‖(marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) K').snd‖ ^ 2 ∂P_prod) := by
       intro K'
       induction K' with
       | zero =>
           have h0 :
               ∫ p : Ω₀ × ((ℕ × Fin n) → Ξ),
-                  ‖finiteSumOp F (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) 0).1 -
-                    (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) 0).2‖ ^ 2 ∂P_prod = 0 := by
+                  ‖finiteSumOp F (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) 0).fst -
+                    (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) 0).snd‖ ^ 2
+                      ∂P_prod = 0 := by
             simp
           rw [h0, integral_marinaEpoch_zero_snd_sq, sub_self, mul_zero]
       | succ k ih =>
@@ -1135,13 +1145,13 @@ theorem lemma_2
           linarith
     have hGK_nonneg :
         0 ≤ ∫ p : Ω₀ × ((ℕ × Fin n) → Ξ),
-            ‖(marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) K).2‖ ^ 2 ∂P_prod :=
+            ‖(marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) K).snd‖ ^ 2 ∂P_prod :=
       integral_nonneg fun _ ↦ sq_nonneg _
     have hdrop :
         coeff *
           (∫ ω, ‖finiteSumOp F (z₀ ω)‖ ^ 2 ∂P₀ -
             ∫ p : Ω₀ × ((ℕ × Fin n) → Ξ),
-                ‖(marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) K).2‖ ^ 2 ∂P_prod) ≤
+                ‖(marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) K).snd‖ ^ 2 ∂P_prod) ≤
           coeff * ∫ ω, ‖finiteSumOp F (z₀ ω)‖ ^ 2 ∂P₀ := by
       nlinarith
     exact (htele K).trans hdrop
@@ -1162,16 +1172,16 @@ theorem lemma_2_const
     (hγ_pos : 0 < γ) (hγ_lt : γ < 1 / (ℓ * (1 + α / (n : ℝ))))
     (z₀ : H) (K : ℕ) :
     ∫ ξ : (ℕ × Fin n) → Ξ,
-        ‖finiteSumOp F (marinaEpoch F C γ z₀ (Function.curry ξ) K).1 -
-          (marinaEpoch F C γ z₀ (Function.curry ξ) K).2‖ ^ 2
+        ‖finiteSumOp F (marinaEpoch F C γ z₀ (Function.curry ξ) K).fst -
+          (marinaEpoch F C γ z₀ (Function.curry ξ) K).snd‖ ^ 2
       ∂(marinaEpochMeasure μC n) ≤
       ((γ * ℓ * (1 + α / (n : ℝ))) / (1 - γ * ℓ * (1 + α / (n : ℝ)))) *
         ‖finiteSumOp F z₀‖ ^ 2 := by
   have h := lemma_2 (Ω₀ := Unit) (P₀ := Measure.dirac ()) hμ hF hstrong hC hC_meas hγ_pos hγ_lt
     (memLp_const z₀) K
   rw [integral_fun_snd (fun ξ ↦
-      ‖finiteSumOp F (marinaEpoch F C γ z₀ (Function.curry ξ) K).1 -
-        (marinaEpoch F C γ z₀ (Function.curry ξ) K).2‖ ^ 2),
+      ‖finiteSumOp F (marinaEpoch F C γ z₀ (Function.curry ξ) K).fst -
+        (marinaEpoch F C γ z₀ (Function.curry ξ) K).snd‖ ^ 2),
     probReal_univ, one_smul, integral_const, probReal_univ, one_smul] at h
   exact h
 
@@ -1179,8 +1189,10 @@ theorem lemma_2_const
 in `Papers.arxiv_2412_14935.lemma_2`**: on `EuclideanSpace ℝ (Fin 2)` with `n = 2` clients,
 `F i = id` (`ℓ = 1`, `μ = 1`), and `Optimization.rademacherCompressor` under
 `Optimization.fairCoinMeasure` (`α = 1`), all standing operator and compressor assumptions hold,
-yet for every stepsize `γ ≥ 1 / (ℓ * (1 + α / n))` and nonzero initial iterate `z₀ ≠ 0`, the upper
-bound of `Papers.arxiv_2412_14935.lemma_2` fails already at `K = 1`. -/
+while at `K = 1` and nonzero initial iterate `z₀ ≠ 0`, the denominator
+`1 - γ₀ * ℓ * (1 + α / n)` vanishes with `0 < LHS` at the boundary
+`γ₀ = 1 / (ℓ * (1 + α / n))`, and the upper bound of `Papers.arxiv_2412_14935.lemma_2` fails for
+every strict stepsize `γ > 1 / (ℓ * (1 + α / n))`. -/
 theorem exists_counterexample_lemma_2_of_ge :
     ∃ (Ξ H : Type) (_ : MeasurableSpace Ξ) (_ : NormedAddCommGroup H)
       (_ : InnerProductSpace ℝ H) (_ : MeasurableSpace H) (_ : BorelSpace H)
@@ -1191,10 +1203,16 @@ theorem exists_counterexample_lemma_2_of_ge :
         IsStronglyMonotoneOperator μ (finiteSumOp F) ∧
         IsUnbiasedCompressor C μC α ∧
         StronglyMeasurable (Function.uncurry C) ∧
-        ∀ γ : ℝ, 1 / (ℓ * (1 + α / (n : ℝ))) ≤ γ →
+        (let γ₀ := 1 / (ℓ * (1 + α / (n : ℝ)))
+         1 - γ₀ * ℓ * (1 + α / (n : ℝ)) = 0 ∧
+         0 < ∫ ξ : (ℕ × Fin n) → Ξ,
+           ‖finiteSumOp F (marinaEpoch F C γ₀ z₀ (Function.curry ξ) 1).fst -
+             (marinaEpoch F C γ₀ z₀ (Function.curry ξ) 1).snd‖ ^ 2
+           ∂(marinaEpochMeasure μC n)) ∧
+        ∀ γ : ℝ, 1 / (ℓ * (1 + α / (n : ℝ))) < γ →
           ¬ (∫ ξ : (ℕ × Fin n) → Ξ,
-              ‖finiteSumOp F (marinaEpoch F C γ z₀ (Function.curry ξ) 1).1 -
-                (marinaEpoch F C γ z₀ (Function.curry ξ) 1).2‖ ^ 2
+              ‖finiteSumOp F (marinaEpoch F C γ z₀ (Function.curry ξ) 1).fst -
+                (marinaEpoch F C γ z₀ (Function.curry ξ) 1).snd‖ ^ 2
             ∂(marinaEpochMeasure μC n) ≤
             ((γ * ℓ * (1 + α / (n : ℝ))) / (1 - γ * ℓ * (1 + α / (n : ℝ)))) *
               ‖finiteSumOp F z₀‖ ^ 2) := by
@@ -1227,60 +1245,54 @@ theorem exists_counterexample_lemma_2_of_ge :
       StronglyMeasurable
         (Function.uncurry (rademacherCompressor (H := EuclideanSpace ℝ (Fin 2)))) :=
     stronglyMeasurable_uncurry_rademacherCompressor
-  refine ⟨Bool, EuclideanSpace ℝ (Fin 2), inferInstance, inferInstance, inferInstance,
-    inferInstance, inferInstance, inferInstance, 2, F, rademacherCompressor, fairCoinMeasure,
-    inferInstance, 1, 1, 1, z₀, inferInstance, le_rfl, one_pos, one_pos, one_pos, hz₀_ne, hF_coc,
-    hstrong, hC, hC_meas, ?_⟩
-  intro γ hγ hbound
-  have hγ_pos : 0 < γ := by
-    have hlo : (0 : ℝ) < 1 / (1 * (1 + 1 / ((2 : ℕ) : ℝ))) := by norm_num
-    exact hlo.trans_le hγ
-  let P_pref := (Measure.dirac ()).prod
-    ((marinaEpochMeasure fairCoinMeasure 2).map (epochPrefixProj 0 2))
-  let P_workers : Measure (Fin 2 → Bool) := Measure.pi fun _ : Fin 2 ↦ fairCoinMeasure
-  let v_det : Fin 2 → EuclideanSpace ℝ (Fin 2) := fun _ ↦ (-γ) • z₀
-  have hmp_split := measurePreserving_epochStepSplit Unit (Measure.dirac ()) fairCoinMeasure 0 2
-  have hv_mem : ∀ i : Fin 2, MemLp (fun _ : Unit × (Fin 0 × Fin 2 → Bool) ↦ v_det i) 2 P_pref :=
-    fun i ↦ memLp_const (v_det i)
-  have hΔ_mem := hC.memLp_prod_pi_avg_sub hC_meas hv_mem
-  have herr_exact :
+  have herr_exact : ∀ γ : ℝ, 0 < γ →
       ∫ ξ : (ℕ × Fin 2) → Bool,
-          ‖finiteSumOp F (marinaEpoch F rademacherCompressor γ z₀ (Function.curry ξ) 1).1 -
-            (marinaEpoch F rademacherCompressor γ z₀ (Function.curry ξ) 1).2‖ ^ 2
+          ‖finiteSumOp F (marinaEpoch F rademacherCompressor γ z₀ (Function.curry ξ) 1).fst -
+            (marinaEpoch F rademacherCompressor γ z₀ (Function.curry ξ) 1).snd‖ ^ 2
         ∂(marinaEpochMeasure fairCoinMeasure 2) =
         (2⁻¹ : ℝ) * γ ^ 2 := by
+    intro γ hγ_pos
+    let P_pref := (Measure.dirac ()).prod
+      ((marinaEpochMeasure fairCoinMeasure 2).map (epochPrefixProj 0 2))
+    let P_workers : Measure (Fin 2 → Bool) := Measure.pi fun _ : Fin 2 ↦ fairCoinMeasure
+    let v_det : Fin 2 → EuclideanSpace ℝ (Fin 2) := fun _ ↦ (-γ) • z₀
+    have hmp_split := measurePreserving_epochStepSplit Unit (Measure.dirac ()) fairCoinMeasure 0 2
+    have hv_mem : ∀ i : Fin 2, MemLp (fun _ : Unit × (Fin 0 × Fin 2 → Bool) ↦ v_det i) 2 P_pref :=
+      fun i ↦ memLp_const (v_det i)
+    have hΔ_mem := hC.memLp_prod_pi_avg_sub hC_meas hv_mem
     have hprod_eq :
         ∫ ξ : (ℕ × Fin 2) → Bool,
-            ‖finiteSumOp F (marinaEpoch F rademacherCompressor γ z₀ (Function.curry ξ) 1).1 -
-              (marinaEpoch F rademacherCompressor γ z₀ (Function.curry ξ) 1).2‖ ^ 2
+            ‖finiteSumOp F (marinaEpoch F rademacherCompressor γ z₀ (Function.curry ξ) 1).fst -
+              (marinaEpoch F rademacherCompressor γ z₀ (Function.curry ξ) 1).snd‖ ^ 2
           ∂(marinaEpochMeasure fairCoinMeasure 2) =
           ∫ p : Unit × ((ℕ × Fin 2) → Bool),
-            ‖finiteSumOp F (marinaEpoch F rademacherCompressor γ z₀ (Function.curry p.2) 1).1 -
-              (marinaEpoch F rademacherCompressor γ z₀ (Function.curry p.2) 1).2‖ ^ 2
+            ‖finiteSumOp F (marinaEpoch F rademacherCompressor γ z₀ (Function.curry p.snd) 1).fst -
+              (marinaEpoch F rademacherCompressor γ z₀ (Function.curry p.snd) 1).snd‖ ^ 2
           ∂((Measure.dirac ()).prod (marinaEpochMeasure fairCoinMeasure 2)) := by
       rw [integral_fun_snd (fun ξ ↦
-          ‖finiteSumOp F (marinaEpoch F rademacherCompressor γ z₀ (Function.curry ξ) 1).1 -
-            (marinaEpoch F rademacherCompressor γ z₀ (Function.curry ξ) 1).2‖ ^ 2),
+          ‖finiteSumOp F (marinaEpoch F rademacherCompressor γ z₀ (Function.curry ξ) 1).fst -
+            (marinaEpoch F rademacherCompressor γ z₀ (Function.curry ξ) 1).snd‖ ^ 2),
         probReal_univ, one_smul]
     have hsplit_eq :
         ∫ p : Unit × ((ℕ × Fin 2) → Bool),
-            ‖finiteSumOp F (marinaEpoch F rademacherCompressor γ z₀ (Function.curry p.2) 1).1 -
-              (marinaEpoch F rademacherCompressor γ z₀ (Function.curry p.2) 1).2‖ ^ 2
+            ‖finiteSumOp F (marinaEpoch F rademacherCompressor γ z₀ (Function.curry p.snd) 1).fst -
+              (marinaEpoch F rademacherCompressor γ z₀ (Function.curry p.snd) 1).snd‖ ^ 2
           ∂((Measure.dirac ()).prod (marinaEpochMeasure fairCoinMeasure 2)) =
           ∫ r : (Unit × (Fin 0 × Fin 2 → Bool)) × (Fin 2 → Bool),
             ‖(((2 : ℕ) : ℝ)⁻¹ • ∑ i : Fin 2,
-                (rademacherCompressor (r.2 i) (v_det i) - v_det i))‖ ^ 2
+                (rademacherCompressor (r.snd i) (v_det i) - v_det i))‖ ^ 2
           ∂(P_pref.prod P_workers) := by
       rw [integral_norm_sq_comp_measurePreserving hmp_split hΔ_mem]
       refine integral_congr_ae (ae_of_all _ fun p ↦ ?_)
       dsimp only
-      have hdec := (epochStepSplit_decomp F rademacherCompressor γ (fun _ : Unit ↦ z₀) 0 p).2.2
+      obtain ⟨-, -, hdec⟩ :=
+        epochStepSplit_decomp F rademacherCompressor γ (fun _ : Unit ↦ z₀) 0 p
       have herr0 : prefErr F rademacherCompressor γ (fun _ : Unit ↦ z₀) 0
-          (epochStepSplit Unit 0 2 p).1 = 0 := by
+          (epochStepSplit Unit 0 2 p).fst = 0 := by
         simp [prefErr, prefZ, prefG]
       have hv0 : ∀ i : Fin 2,
           prefV F rademacherCompressor γ (fun _ : Unit ↦ z₀) 0 i
-            (epochStepSplit Unit 0 2 p).1 = v_det i := by
+            (epochStepSplit Unit 0 2 p).fst = v_det i := by
         intro i
         dsimp only [prefV, prefZNext, prefZ, prefG]
         rw [marinaEpochPrefix_zero, hF_eq]
@@ -1292,7 +1304,7 @@ theorem exists_counterexample_lemma_2_of_ge :
     have hworkers_eq :
         ∫ r : (Unit × (Fin 0 × Fin 2 → Bool)) × (Fin 2 → Bool),
             ‖(((2 : ℕ) : ℝ)⁻¹ • ∑ i : Fin 2,
-                (rademacherCompressor (r.2 i) (v_det i) - v_det i))‖ ^ 2
+                (rademacherCompressor (r.snd i) (v_det i) - v_det i))‖ ^ 2
           ∂(P_pref.prod P_workers) =
           ∫ ξ : Fin 2 → Bool,
             ‖(((2 : ℕ) : ℝ)⁻¹ • ∑ i : Fin 2,
@@ -1308,17 +1320,31 @@ theorem exists_counterexample_lemma_2_of_ge :
     rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin]
     norm_num
     ring
-  rw [herr_exact, hF_eq, hz₀_norm] at hbound
-  have hpos_lhs : 0 < (2⁻¹ : ℝ) * γ ^ 2 := by positivity
-  have h1_sub_nonpos : 1 - γ * 1 * (1 + 1 / ((2 : ℕ) : ℝ)) ≤ 0 := by
-    have hγ_ge : (2 / 3 : ℝ) ≤ γ := by linarith
+  refine ⟨Bool, EuclideanSpace ℝ (Fin 2), inferInstance, inferInstance, inferInstance,
+    inferInstance, inferInstance, inferInstance, 2, F, rademacherCompressor, fairCoinMeasure,
+    inferInstance, 1, 1, 1, z₀, inferInstance, le_rfl, one_pos, one_pos, one_pos, hz₀_ne, hF_coc,
+    hstrong, hC, hC_meas, ?_, ?_⟩
+  · dsimp only
+    let γ₀ : ℝ := 1 / ((1 : ℝ) * (1 + 1 / ((2 : ℕ) : ℝ)))
+    have hγ₀_pos : 0 < γ₀ := by norm_num [γ₀]
+    refine ⟨by norm_num [γ₀], ?_⟩
+    rw [herr_exact γ₀ hγ₀_pos]
+    positivity
+  · intro γ hγ hbound
+    have hγ_pos : 0 < γ := by
+      have hlo : (0 : ℝ) < 1 / (1 * (1 + 1 / ((2 : ℕ) : ℝ))) := by norm_num
+      exact hlo.trans hγ
+    rw [herr_exact γ hγ_pos, hF_eq, hz₀_norm] at hbound
+    have hpos_lhs : 0 < (2⁻¹ : ℝ) * γ ^ 2 := by positivity
+    have h1_sub_neg : 1 - γ * 1 * (1 + 1 / ((2 : ℕ) : ℝ)) < 0 := by
+      have hγ_gt : (2 / 3 : ℝ) < γ := by linarith
+      linarith
+    have hrhs_neg :
+        ((γ * 1 * (1 + 1 / ((2 : ℕ) : ℝ))) /
+          (1 - γ * 1 * (1 + 1 / ((2 : ℕ) : ℝ)))) * 1 ^ 2 < 0 := by
+      rw [one_pow, mul_one]
+      exact div_neg_of_pos_of_neg (by positivity) h1_sub_neg
     linarith
-  have hrhs_nonpos :
-      ((γ * 1 * (1 + 1 / ((2 : ℕ) : ℝ))) /
-        (1 - γ * 1 * (1 + 1 / ((2 : ℕ) : ℝ)))) * 1 ^ 2 ≤ 0 := by
-    rw [one_pow, mul_one]
-    exact div_nonpos_of_nonneg_of_nonpos (by positivity) h1_sub_nonpos
-  linarith
 
 end Lemma2Section
 

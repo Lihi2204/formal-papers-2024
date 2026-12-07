@@ -22,8 +22,8 @@ public import TauCeti.MeasureTheory.Integral.Bochner.CauchySchwarz
 /-!
 # Importance-Sampling Concentration, MRC Distortion, and Theorem 1 Part i
 
-This module formalizes Section III (Theorem 1 Part i), Section V Part i (`\label{pr:expectation}`,
-lines 232–293), and Appendix A (`\label{app:claim}`, lines 369–412) of `arXiv:2406.08193v1`:
+This module formalizes Section III (Theorem 1 Part i), Section V Part i (Proof of Theorem 1,
+lines 232–293), and Appendix A (Proof of Claim (11), lines 369–412) of `arXiv:2406.08193v1`:
 
 * **Quantization kernel and importance weights**: real-valued Radon–Nikodym density
   `rnDensity` ($\rho_w(\hat{w}) = \frac{\mathrm{d}P_{\hat{W}|W=w}}{\mathrm{d}Q}(\hat{w})$),
@@ -76,7 +76,7 @@ lines 232–293), and Appendix A (`\label{app:claim}`, lines 369–412) of `arXi
   `thm1_part_i_empiricalRisk`, the $\mathfrak{I}(w) = 0$ specialization, and the counterexample
   `errata_thm1_part_i_counterexample`; see `Papers/arxiv_2406_08193/README.md`.
 -/
-@[expose] public section
+public section
 noncomputable section
 namespace Papers.arxiv_2406_08193
 open MeasureTheory ProbabilityTheory Real Set InformationTheory
@@ -86,6 +86,9 @@ section QuantizationQuantities
 variable {W : Type*} [MeasurableSpace W]
 /-- Real-valued Radon-Nikodym density $\rho_w(\hat{w})$ (`main.tex`, Eq. (9), line 234). -/
 def rnDensity (P : Kernel W W) (Q : Measure W) (w x : W) : ℝ := ((P w).rnDeriv Q x).toReal
+/-- Definitional unfolding of `rnDensity`. -/
+theorem rnDensity_def (P : Kernel W W) (Q : Measure W) (w x : W) :
+    rnDensity P Q w x = ((P w).rnDeriv Q x).toReal := by rfl
 /-- The Radon-Nikodym density $\rho_w(\hat{w})$ is nonnegative everywhere. -/
 theorem rnDensity_nonneg (P : Kernel W W) (Q : Measure W) (w x : W) : 0 ≤ rnDensity P Q w x :=
   ENNReal.toReal_nonneg
@@ -110,18 +113,27 @@ theorem integral_rnDensity (P : Kernel W W) (Q : Measure W) (w : W) [IsProbabili
   simpa using integral_mul_rnDensity P Q w hac (fun _ ↦ (1 : ℝ))
 /-- Pointwise KL divergence $L_w \coloneqq D_{KL}(P_{\hat{W}|W=w} \| Q)$ (`main.tex`, line 238). -/
 def pointwiseKL (P : Kernel W W) (Q : Measure W) (w : W) : ℝ := (klDiv (P w) Q).toReal
+/-- Definitional unfolding of `pointwiseKL`. -/
+theorem pointwiseKL_def (P : Kernel W W) (Q : Measure W) (w : W) :
+    pointwiseKL P Q w = (klDiv (P w) Q).toReal := by rfl
 /-- The pointwise KL divergence $L_w$ is nonnegative. -/
 theorem pointwiseKL_nonneg (P : Kernel W W) (Q : Measure W) (w : W) : 0 ≤ pointwiseKL P Q w :=
   ENNReal.toReal_nonneg
 /-- ORC codebook scale $N_w \coloneqq e^{L_w + t}$ (`main.tex`, Section V, line 238). -/
 def orcCodebookScale (P : Kernel W W) (Q : Measure W) (t : ℝ) (w : W) : ℝ :=
   Real.exp (pointwiseKL P Q w + t)
+/-- Definitional unfolding of `orcCodebookScale`. -/
+theorem orcCodebookScale_def (P : Kernel W W) (Q : Measure W) (t : ℝ) (w : W) :
+    orcCodebookScale P Q t w = Real.exp (pointwiseKL P Q w + t) := by rfl
 /-- The ORC codebook scale $N_w$ is strictly positive. -/
 theorem orcCodebookScale_pos (P : Kernel W W) (Q : Measure W) (t : ℝ) (w : W) :
     0 < orcCodebookScale P Q t w := Real.exp_pos _
 /-- Truncation threshold $a \coloneqq e^{L_w + t / 2}$ (`main.tex`, Appendix A, line 372). -/
 def orcCutoff (P : Kernel W W) (Q : Measure W) (t : ℝ) (w : W) : ℝ :=
   Real.exp (pointwiseKL P Q w + t / 2)
+/-- Definitional unfolding of `orcCutoff`. -/
+theorem orcCutoff_def (P : Kernel W W) (Q : Measure W) (t : ℝ) (w : W) :
+    orcCutoff P Q t w = Real.exp (pointwiseKL P Q w + t / 2) := by rfl
 /-- The truncation threshold $a = e^{L_w + t/2}$ is strictly positive. -/
 theorem orcCutoff_pos (P : Kernel W W) (Q : Measure W) (t : ℝ) (w : W) : 0 < orcCutoff P Q t w :=
   Real.exp_pos _
@@ -139,6 +151,11 @@ theorem sqrt_orcCutoff_div_le_exp_neg {N : ℕ} (P : Kernel W W) (Q : Measure W)
 /-- ORC concentration error parameter $b_w$ (`main.tex`, Theorem 1, line 135). -/
 def orcErrorParam (P : Kernel W W) (Q : Measure W) (t : ℝ) (w : W) : ℝ := Real.exp (-t / 4) + 2 *
     Real.sqrt ((P w).real {x | pointwiseKL P Q w + t / 2 < Real.log (rnDensity P Q w x)})
+/-- Definitional unfolding of `orcErrorParam`. -/
+theorem orcErrorParam_def (P : Kernel W W) (Q : Measure W) (t : ℝ) (w : W) :
+    orcErrorParam P Q t w = Real.exp (-t / 4) + 2 *
+      Real.sqrt ((P w).real {x | pointwiseKL P Q w + t / 2 < Real.log (rnDensity P Q w x)}) := by
+  rfl
 /-- The error parameter $b_w$ is strictly positive. -/
 theorem orcErrorParam_pos (P : Kernel W W) (Q : Measure W) (t : ℝ) (w : W) :
     0 < orcErrorParam P Q t w := by rw [orcErrorParam]; positivity
@@ -160,6 +177,9 @@ theorem orcErrorParam_eq_of_nonneg (P : Kernel W W) (Q : Measure W) {t : ℝ} (h
 /-- Empirical average importance weight $\bar{\rho}_N(c, w)$ (`main.tex`, line 274). -/
 def empiricalWeightMean {N : ℕ} (P : Kernel W W) (Q : Measure W) (w : W) (c : Fin N → W) : ℝ :=
   (N : ℝ)⁻¹ * ∑ i : Fin N, rnDensity P Q w (c i)
+/-- Definitional unfolding of `empiricalWeightMean`. -/
+theorem empiricalWeightMean_def {N : ℕ} (P : Kernel W W) (Q : Measure W) (w : W) (c : Fin N → W) :
+    empiricalWeightMean P Q w c = (N : ℝ)⁻¹ * ∑ i : Fin N, rnDensity P Q w (c i) := by rfl
 /-- The empirical average importance weight $\bar{\rho}_N(c, w)$ is nonnegative. -/
 theorem empiricalWeightMean_nonneg {N : ℕ} (P : Kernel W W) (Q : Measure W) (w : W) (c : Fin N → W)
     : 0 ≤ empiricalWeightMean P Q w c := mul_nonneg (inv_nonneg.mpr (Nat.cast_nonneg N))
@@ -167,11 +187,17 @@ theorem empiricalWeightMean_nonneg {N : ℕ} (P : Kernel W W) (Q : Measure W) (w
 variable [NormedAddCommGroup W]
 /-- Expected quantization distortion $\mathfrak{I}(w)$ (`main.tex`, Section V, line 256). -/
 def quantizationMeanDist (P : Kernel W W) (w : W) : ℝ := ∫ x, ‖w - x‖ ∂(P w)
+/-- Definitional unfolding of `quantizationMeanDist`. -/
+theorem quantizationMeanDist_def (P : Kernel W W) (w : W) :
+    quantizationMeanDist P w = ∫ x, ‖w - x‖ ∂(P w) := by rfl
 /-- The expected quantization distortion $\mathfrak{I}(w)$ is nonnegative. -/
 theorem quantizationMeanDist_nonneg (P : Kernel W W) (w : W) : 0 ≤ quantizationMeanDist P w :=
   integral_nonneg fun _ ↦ norm_nonneg _
 /-- RMS quantization distortion $\sigma_{0,w}$ (`main.tex`, Section V, line 268). -/
 def quantizationRMS (P : Kernel W W) (w : W) : ℝ := Real.sqrt (∫ x, ‖w - x‖ ^ 2 ∂(P w))
+/-- Definitional unfolding of `quantizationRMS`. -/
+theorem quantizationRMS_def (P : Kernel W W) (w : W) :
+    quantizationRMS P w = Real.sqrt (∫ x, ‖w - x‖ ^ 2 ∂(P w)) := by rfl
 /-- The RMS quantization distortion $\sigma_{0,w}$ is nonnegative. -/
 theorem quantizationRMS_nonneg (P : Kernel W W) (w : W) : 0 ≤ quantizationRMS P w :=
   Real.sqrt_nonneg _
@@ -189,6 +215,11 @@ theorem quantizationMeanDist_le_quantizationRMS (P : Kernel W W) (w : W) [IsProb
 /-- Empirical importance-weighted distortion $\mathfrak{I}_N(\mathbf{U}, w)$ (`main.tex`). -/
 def empiricalWeightedDist {N : ℕ} (P : Kernel W W) (Q : Measure W) (w : W) (c : Fin N → W) : ℝ :=
   (N : ℝ)⁻¹ * ∑ i : Fin N, ‖w - c i‖ * rnDensity P Q w (c i)
+/-- Definitional unfolding of `empiricalWeightedDist`. -/
+theorem empiricalWeightedDist_def {N : ℕ} (P : Kernel W W) (Q : Measure W) (w : W)
+    (c : Fin N → W) :
+    empiricalWeightedDist P Q w c =
+      (N : ℝ)⁻¹ * ∑ i : Fin N, ‖w - c i‖ * rnDensity P Q w (c i) := by rfl
 /-- The empirical importance-weighted distortion $\mathfrak{I}_N(c, w)$ is nonnegative. -/
 theorem empiricalWeightedDist_nonneg {N : ℕ} (P : Kernel W W) (Q : Measure W) (w : W) (c : Fin N →
     W) : 0 ≤ empiricalWeightedDist P Q w c := mul_nonneg (inv_nonneg.mpr (Nat.cast_nonneg N))
@@ -200,6 +231,11 @@ variable {Z W : Type*} [MeasurableSpace W]
 /-- MRC conditional expectation operator $\mathbb{E}_K[f(K)]$ (`main.tex`, Section V, line 254). -/
 def mrcExpectation {N : ℕ} (P : Kernel W W) (Q : Measure W) (w : W) (c : Fin N → W) (f : Fin N → ℝ)
     : ℝ := (∑ i : Fin N, f i * rnDensity P Q w (c i)) / ∑ i : Fin N, rnDensity P Q w (c i)
+/-- Definitional unfolding of `mrcExpectation`. -/
+theorem mrcExpectation_def {N : ℕ} (P : Kernel W W) (Q : Measure W) (w : W) (c : Fin N → W)
+    (f : Fin N → ℝ) :
+    mrcExpectation P Q w c f =
+      (∑ i : Fin N, f i * rnDensity P Q w (c i)) / ∑ i : Fin N, rnDensity P Q w (c i) := by rfl
 /-- Permutation invariance of `empiricalWeightMean` (`main.tex`, line 254). -/
 theorem empiricalWeightMean_comp_perm {N : ℕ} (P : Kernel W W) (Q : Measure W) (w : W) (c : Fin N →
     W) (σ : Equiv.Perm (Fin N)) : empiricalWeightMean P Q w (c ∘ σ) = empiricalWeightMean P Q w c :=
@@ -235,6 +271,9 @@ variable [NormedAddCommGroup W]
 /-- MRC expected codeword distortion $\mathbb{E}_K[\|w - \tilde{W}_{\mathbf{U}}[K]\|]$ (Eq. 12). -/
 def mrcExpectedDist {N : ℕ} (P : Kernel W W) (Q : Measure W) (w : W) (c : Fin N → W) : ℝ :=
   mrcExpectation P Q w c (fun i ↦ ‖w - c i‖)
+/-- Definitional unfolding of `mrcExpectedDist`. -/
+theorem mrcExpectedDist_def {N : ℕ} (P : Kernel W W) (Q : Measure W) (w : W) (c : Fin N → W) :
+    mrcExpectedDist P Q w c = mrcExpectation P Q w c (fun i ↦ ‖w - c i‖) := by rfl
 /-- The MRC expected codeword distortion is nonnegative. -/
 theorem mrcExpectedDist_nonneg {N : ℕ} (P : Kernel W W) (Q : Measure W) (w : W) (c : Fin N → W) : 0
     ≤ mrcExpectedDist P Q w c := div_nonneg (Finset.sum_nonneg fun i _ ↦ mul_nonneg (norm_nonneg _)
@@ -411,8 +450,10 @@ private theorem trFun_t3_sq {N : ℕ} (hN : 1 ≤ N) (P : Kernel W W) (Q : Measu
     have hmono := (integral_mono hY_sq_int (hf_sq_Q.const_mul a) hY_sq_le).trans_eq (by
       rw [integral_const_mul, integral_mul_rnDensity P Q w hac])
     linarith [sq_nonneg μ_Y]
-  have hZi2 : ∀ i : Fin N, MemLp (fun c : Fin N → W ↦ Z (c i)) 2 (codebookMeasure Q N) := fun i ↦
-    hZ2.comp_measurePreserving (MeasureTheory.measurePreserving_eval (fun _ : Fin N ↦ Q) i)
+  have hZi2 : ∀ i : Fin N, MemLp (fun c : Fin N → W ↦ Z (c i)) 2 (codebookMeasure Q N) :=
+    fun i ↦ by
+      rw [codebookMeasure_def]
+      exact hZ2.comp_measurePreserving (MeasureTheory.measurePreserving_eval (fun _ : Fin N ↦ Q) i)
   have hprod_int : ∀ i j : Fin N, Integrable (fun c : Fin N → W ↦ Z (c i) * Z (c j))
     (codebookMeasure Q N) := fun i j ↦ by
     refine ((hZi2 i).integrable_sq.fun_add (hZi2 j).integrable_sq).mono' (((hZi2
@@ -505,8 +546,11 @@ variable [NormedAddCommGroup W]
 /-- Density-truncated distance $\|w - x\|_{-a}$ (`main.tex`, Appendix A, line 374). -/
 def truncatedDist (P : Kernel W W) (Q : Measure W) (a : ℝ) (w x : W) : ℝ := if a < rnDensity P Q w
     x then 0 else ‖w - x‖
+/-- Definitional unfolding of `truncatedDist`. -/
+theorem truncatedDist_def (P : Kernel W W) (Q : Measure W) (a : ℝ) (w x : W) :
+    truncatedDist P Q a w x = if a < rnDensity P Q w x then 0 else ‖w - x‖ := by rfl
 private theorem trDist_eq_trFun (P : Kernel W W) (Q : Measure W) (a : ℝ) (w : W) : truncatedDist P
-    Q a w = trFun P Q a w (fun x ↦ ‖w - x‖) := rfl
+    Q a w = trFun P Q a w (fun x ↦ ‖w - x‖) := by rfl
 /-- The truncated distance $\|w - x\|_{-a}$ is nonnegative. -/
 theorem truncatedDist_nonneg (P : Kernel W W) (Q : Measure W) (a : ℝ) (w x : W) : 0 ≤ truncatedDist
     P Q a w x := by rw [truncatedDist]; split_ifs <;> positivity
@@ -555,7 +599,7 @@ theorem appendixA_term3_bound {N : ℕ} (hN : 1 ≤ N) (P : Kernel W W) (Q : Mea
     Real.sqrt (a / (N : ℝ)) * quantizationRMS P w := by
   rw [quantizationRMS]; simp_rw [trDist_eq_trFun]; exact trFun_t3 hN P Q ha w hac (aemeas_norm_sub
     Q w) (fun _ ↦ norm_nonneg _) h2
-/-- **Claim (11)** (`\label{eq:claim1}`, `main.tex`, Section V, line 266, and Appendix A). -/
+/-- **Claim (11)** (`main.tex`, Section V, line 266, and Appendix A). -/
 theorem claim_empiricalWeightedDist_l1_bound {N : ℕ} (hN : 1 ≤ N) (P : Kernel W W) (Q : Measure W)
     {t : ℝ} (ht : 0 ≤ t) (w : W) [IsProbabilityMeasure (P w)] [IsProbabilityMeasure Q] (hac : P w ≪
     Q) (hscale : orcCodebookScale P Q t w ≤ (N : ℝ)) (h2 : MemLp (fun x ↦ ‖w - x‖) 2 (P w)) : ∫ c :
@@ -751,8 +795,11 @@ theorem errata_thm1_part_i_counterexample : let Q : Measure ℝ := Measure.dirac
       (1 / 10 : ℝ) ^ 2 by rw [show -t / 4 = -(2 : ℕ) * Real.log 10 by dsimp [t]; ring, neg_mul,
         Real.exp_neg, Real.exp_nat_mul, Real.exp_log (by norm_num)]; ring,
       Real.sqrt_sq (by norm_num)]
-  refine ⟨fun _ ↦ isUnitBoundedLoss_clippedDistLoss (1 : ℝ),
-    fun _ ↦ isHypothesisLipschitzLoss_clippedDistLoss (1 : ℝ), ht_pos, hN_ge,
+  refine ⟨isUnitBoundedLoss_iff.mpr fun _ ↦
+      isUnitBoundedLoss_iff.mp isUnitBoundedLoss_clippedDistLoss 1,
+    isHypothesisLipschitzLoss_iff.mpr fun _ ↦
+      isHypothesisLipschitzLoss_iff.mp isHypothesisLipschitzLoss_clippedDistLoss 1,
+    ht_pos, hN_ge,
     by rw [hPW], by rw [orcCodebookScale, hKL, zero_add]; exact Nat.le_ceil _, hI, hRMS,
     by rw [hsqrt_b]; norm_num, ?_⟩
   let c₀ : Fin N → ℝ := fun _ ↦ 0; have hc₀_meas : codebookMeasure Q N {c₀} = 1 := by

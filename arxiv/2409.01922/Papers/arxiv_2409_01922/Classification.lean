@@ -37,7 +37,7 @@ Formalization of Section 4 of Mináč–Nguyen–Tân (`arXiv:2409.01922`):
    `hasInducedCycle_five_unitaryCayleyGraph_matrix_two_zmod_two_prod_field` (`M_2(𝔽_2) × F` for
    `F ≠ 𝔽_2`) and `hasInducedCycle_five_unitaryCayleyGraph_matrix_two_zmod_two_prod_self`
    (`M_2(𝔽_2) × M_2(𝔽_2)`).
-4. **Main Classification Theorem (Theorem 4.5, `\label{thm:main}`)**:
+4. **Main Classification Theorem (Theorem 4.5)**:
    `isPerfect_unitaryCayleyGraph_iff_of_semisimple_decomp` and
    `exists_semisimple_decomp_and_isPerfect_iff` establish that for every finite unital associative
    ring `R` with semisimplification `R ⧸ Ring.jacobson R ≃+* ∏_{i=1}^s R_i × ∏_{j=1}^r M_{d_j}(F_j)`
@@ -66,7 +66,7 @@ Formalization of Section 4 of Mináč–Nguyen–Tân (`arXiv:2409.01922`):
   `not_isPerfect_unitaryCayleyGraph_matrix_two_zmod_two_prod_field`.
 * Lemma 4.4: `hasInducedCycle_five_unitaryCayleyGraph_matrix_two_zmod_two_prod_self`,
   `not_isPerfect_unitaryCayleyGraph_matrix_two_zmod_two_prod_self`.
-* `\label{thm:main}` (Theorem 4.5): `isPerfect_unitaryCayleyGraph_iff_of_semisimple_decomp`,
+* Theorem 4.5: `isPerfect_unitaryCayleyGraph_iff_of_semisimple_decomp`,
   `exists_semisimple_decomp_and_isPerfect_iff`.
 -/
 
@@ -826,7 +826,7 @@ private lemma isPerfectClassification_of_isPerfect_unitaryCayleyGraph
     exact PaperLib.SimpleGraph.not_isPerfect_cycleGraph_of_odd_five_le
       (by decide) le_rfl (liftEmb.isPerfect hperfPi)
 
-/-- **Theorem 4.5 (`\label{thm:main}`)**: let `R` be a finite unital associative ring and
+/-- **Theorem 4.5**: let `R` be a finite unital associative ring and
 `D : SemisimpleWedderburnData R` be a sorted Artin–Wedderburn decomposition of its
 semisimplification
 `R ⧸ Ring.jacobson R ≃+* ∏_{i=1}^s R_i × ∏_{j=1}^r M_{d_j}(F_j)`
@@ -841,7 +841,7 @@ theorem isPerfect_unitaryCayleyGraph_iff_of_semisimple_decomp
   ⟨isPerfectClassification_of_isPerfect_unitaryCayleyGraph D,
     isPerfect_unitaryCayleyGraph_of_isPerfectClassification D⟩
 
-/-- **Theorem 4.5 (`\label{thm:main}`, existential form)**: every finite unital associative ring
+/-- **Theorem 4.5 (existential form)**: every finite unital associative ring
 `R` admits a sorted Wedderburn–Artin decomposition `D` of `R ⧸ Ring.jacobson R` such that
 `unitaryCayleyGraph R` is perfect if and only if `D.IsPerfectClassification`. -/
 theorem exists_semisimple_decomp_and_isPerfect_iff (R : Type u) [Ring R] [Finite R] :

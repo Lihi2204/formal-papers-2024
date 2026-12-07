@@ -1,5 +1,7 @@
 # Schmidt Decomposition of Multipartite States (`arXiv:2411.02473v5`)
 
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Mithilesh Kumar, *"Schmidt Decomposition of Multipartite States"* (`arXiv:2411.02473v5`), inside `namespace Papers.arxiv_2411_02473`, proved entirely under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

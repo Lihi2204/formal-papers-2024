@@ -24,7 +24,7 @@ import Mathlib.Topology.Sequences
 # Coercivity, Bolzano–Weierstrass Subsequential Convergence, and Theorem 4.1
 
 This module formalizes Appendix 6.2 and the general convergence principle of Theorem 4.1
-(`\label{thm:convg}`, Section 4) of Arghya Sinha and Kunal N. Chaudhury, *"On the Strong Convexity
+(Section 4) of Arghya Sinha and Kunal N. Chaudhury, *"On the Strong Convexity
 of PnP Regularization Using Linear Denoisers"* (`arXiv:2411.01027v1`) using canonical
 `PaperLib` carriers (`TauCeti.IsStrongConvexEReal`, `TauCeti.IsStronglyConvexWrt`,
 `VariationalAnalysis.isStronglyQuasiconvexERealOn_of_isStronglyConvexWith`,
@@ -41,7 +41,7 @@ of PnP Regularization Using Linear Denoisers"* (`arXiv:2411.01027v1`) using cano
   that objective convergence `f (u k) → f x*` forces iterate convergence `u k → x*`.
 - `Papers.arxiv_2411_01027.thm_convg_symm` and `Papers.arxiv_2411_01027.thm_convg_kernel`
   (Theorem 4.1): existence and uniqueness of the minimizer of
-  `\eqref{eq:recon}` and iterate convergence from objective convergence for symmetric and kernel
+  Eq. (1) and iterate convergence from objective convergence for symmetric and kernel
   denoisers, together with Corollary 3.1 and repaired Corollary 3.2 forward-model specializations
   (inpainting, deblurring, superresolution).
 
@@ -49,7 +49,7 @@ of PnP Regularization Using Linear Denoisers"* (`arXiv:2411.01027v1`) using cano
 
 - `mansucript.tex`, Appendix 6.2 (lines 508–530): `isNormCoercive_of_isStrongConvexEReal`,
   `tendsto_of_tendsto_obj`, `tendsto_of_tendsto_obj_of_isStronglyConvexWrt`.
-- `mansucript.tex`, Section 4, Theorem 4.1 (`\label{thm:convg}`, lines 430–433):
+- `mansucript.tex`, Section 4, Theorem 4.1 (lines 430–433):
   `thm_convg_symm`, `thm_convg_symm_inpainting`, `thm_convg_symm_deblurring`,
   `thm_convg_symm_superresolution`, `thm_convg_kernel`, `thm_convg_kernel_inpainting`,
   `thm_convg_kernel_deblurring`, `thm_convg_kernel_superresolution`.
@@ -237,7 +237,7 @@ theorem existsUnique_isMinOn_symmPnPObj (A : Matrix (Fin m) (Fin n) ℝ)
     (isProperPotential_symmPnPObj A b W hlam)
     (lowerSemicontinuous_symmPnPObj A b W hlam) hμ hsc
 
-/-- **Theorem 4.1 (`\label{thm:convg}`, symmetric denoiser general form)**:
+/-- **Theorem 4.1 (symmetric denoiser general form)**:
 for `W ∈ 𝕊ⁿ`, `σ(W) ⊂ [0, 1]`, `λ > 0`, and `N(A) ∩ fix(W) = {0}`, `ℓ_A + λ φ_W` admits a unique
 global minimizer `x*`, and every sequence `{x_k}` achieving objective convergence
 `symmPnPObj A b W lam (x_k) → symmPnPObj A b W lam x*` satisfies `x_k → x*`. -/
@@ -258,7 +258,7 @@ theorem thm_convg_symm (A : Matrix (Fin m) (Fin n) ℝ)
     fun hmin _ hobj ↦ tendsto_of_tendsto_obj (isProperPotential_symmPnPObj A b W hlam)
       (lowerSemicontinuous_symmPnPObj A b W hlam) hμ hsc hmin hobj⟩
 
-/-- **Theorem 4.1 (`\label{thm:convg}`, symmetric denoiser + Corollary 3.1 general forward model)**:
+/-- **Theorem 4.1 (symmetric denoiser + Corollary 3.1 general forward model)**:
 when `W ∈ 𝕊ⁿ₊` is stochastic and irreducible and `A e ≠ 0`, `ℓ_A + λ φ_W` has a
 unique minimizer `x*`, and objective convergence forces `x_k → x*`. -/
 theorem thm_convg_symm_of_isIrreducible
@@ -284,7 +284,7 @@ theorem thm_convg_symm_of_isIrreducible
     fun hmin _ hobj ↦ tendsto_of_tendsto_obj (isProperPotential_symmPnPObj A b W hlam)
       (lowerSemicontinuous_symmPnPObj A b W hlam) hμ hsc hmin hobj⟩
 
-/-- **Theorem 4.1 (`\label{thm:convg}`, symmetric denoiser + inpainting)**. -/
+/-- **Theorem 4.1 (symmetric denoiser + inpainting)**. -/
 theorem thm_convg_symm_inpainting
     {A : Matrix (Fin m) (Fin n) ℝ} (hA : IsInpaintingMatrix A)
     (b : EuclideanSpace ℝ (Fin m)) {W : Matrix (Fin n) (Fin n) ℝ}
@@ -300,7 +300,7 @@ theorem thm_convg_symm_inpainting
           Tendsto u atTop (𝓝 xStar) :=
   thm_convg_symm_of_isIrreducible hA.toEuclideanLin_allOnes_ne_zero b hPSD hIrr hStoch hlam
 
-/-- **Theorem 4.1 (`\label{thm:convg}`, symmetric denoiser + deblurring)**. -/
+/-- **Theorem 4.1 (symmetric denoiser + deblurring)**. -/
 theorem thm_convg_symm_deblurring [NeZero n]
     {A : Matrix (Fin n) (Fin n) ℝ} (hA : IsDeblurringMatrix A)
     (b : EuclideanSpace ℝ (Fin n)) {W : Matrix (Fin n) (Fin n) ℝ}
@@ -316,7 +316,7 @@ theorem thm_convg_symm_deblurring [NeZero n]
           Tendsto u atTop (𝓝 xStar) :=
   thm_convg_symm_of_isIrreducible hA.toEuclideanLin_allOnes_ne_zero b hPSD hIrr hStoch hlam
 
-/-- **Theorem 4.1 (`\label{thm:convg}`, symmetric denoiser + superresolution)**. -/
+/-- **Theorem 4.1 (symmetric denoiser + superresolution)**. -/
 theorem thm_convg_symm_superresolution
     {A : Matrix (Fin m) (Fin n) ℝ} (hA : IsSuperresolutionMatrix A)
     (b : EuclideanSpace ℝ (Fin m)) {W : Matrix (Fin n) (Fin n) ℝ}
@@ -344,7 +344,7 @@ theorem existsUnique_isMinOn_kernelPnPObj (A : Matrix (Fin m) (Fin n) ℝ)
     (isProperPotential_kernelPnPObj A b K hlam) (hK.lowerSemicontinuous_kernelPnPObj A b hlam)
     hμ hsc
 
-/-- **Theorem 4.1 (`\label{thm:convg}`, kernel denoiser general form)**:
+/-- **Theorem 4.1 (kernel denoiser general form)**:
 for a kernel matrix `K`, `λ > 0`, and `N(A) ∩ fix(D⁻¹ K) = {0}`, `ℓ_A + λ φ_W` admits a unique
 global minimizer `x*`, and every sequence `{x_k}` achieving objective convergence
 `kernelPnPObj A b K lam (x_k) → kernelPnPObj A b K lam x*` satisfies `x_k → x*`. -/
@@ -368,7 +368,7 @@ theorem thm_convg_kernel (A : Matrix (Fin m) (Fin n) ℝ)
       hK.posDef_kernelNormDiag (isProperPotential_kernelPnPObj A b K hlam)
       (hK.lowerSemicontinuous_kernelPnPObj A b hlam) hμ hsc hmin hobj⟩
 
-/-- **Theorem 4.1 (`\label{thm:convg}`, kernel denoiser + repaired Corollary 3.2 forward model)**:
+/-- **Theorem 4.1 (kernel denoiser + repaired Corollary 3.2 forward model)**:
 when `K` is an irreducible kernel matrix and `A e ≠ 0`, `ℓ_A + λ φ_W` has a unique minimizer `x*`,
 and objective convergence forces `x_k → x*`. -/
 theorem thm_convg_kernel_of_isIrreducible
@@ -393,7 +393,7 @@ theorem thm_convg_kernel_of_isIrreducible
       hK.posDef_kernelNormDiag (isProperPotential_kernelPnPObj A b K hlam)
       (hK.lowerSemicontinuous_kernelPnPObj A b hlam) hμ hsc hmin hobj⟩
 
-/-- **Theorem 4.1 (`\label{thm:convg}`, kernel denoiser + inpainting, repaired)**. -/
+/-- **Theorem 4.1 (kernel denoiser + inpainting, repaired)**. -/
 theorem thm_convg_kernel_inpainting
     {A : Matrix (Fin m) (Fin n) ℝ} (hA : IsInpaintingMatrix A)
     (b : EuclideanSpace ℝ (Fin m)) {K : Matrix (Fin n) (Fin n) ℝ} (hK : IsKernelMatrix K)
@@ -407,7 +407,7 @@ theorem thm_convg_kernel_inpainting
           Tendsto u atTop (𝓝 xStar) :=
   thm_convg_kernel_of_isIrreducible hA.toEuclideanLin_allOnes_ne_zero b hK hIrr hlam
 
-/-- **Theorem 4.1 (`\label{thm:convg}`, kernel denoiser + deblurring, repaired)**. -/
+/-- **Theorem 4.1 (kernel denoiser + deblurring, repaired)**. -/
 theorem thm_convg_kernel_deblurring [NeZero n]
     {A : Matrix (Fin n) (Fin n) ℝ} (hA : IsDeblurringMatrix A)
     (b : EuclideanSpace ℝ (Fin n)) {K : Matrix (Fin n) (Fin n) ℝ} (hK : IsKernelMatrix K)
@@ -421,7 +421,7 @@ theorem thm_convg_kernel_deblurring [NeZero n]
           Tendsto u atTop (𝓝 xStar) :=
   thm_convg_kernel_of_isIrreducible hA.toEuclideanLin_allOnes_ne_zero b hK hIrr hlam
 
-/-- **Theorem 4.1 (`\label{thm:convg}`, kernel denoiser + superresolution, repaired)**. -/
+/-- **Theorem 4.1 (kernel denoiser + superresolution, repaired)**. -/
 theorem thm_convg_kernel_superresolution
     {A : Matrix (Fin m) (Fin n) ℝ} (hA : IsSuperresolutionMatrix A)
     (b : EuclideanSpace ℝ (Fin m)) {K : Matrix (Fin n) (Fin n) ℝ} (hK : IsKernelMatrix K)

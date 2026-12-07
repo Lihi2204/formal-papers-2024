@@ -39,9 +39,9 @@ refuting the printed line-550 formula for Lemma 4.1(b), the repaired Lemma 4.1(b
 
 ## Source correspondence
 
-- Section 4 (`arXiv:2408.12684v1`, lines 548–553, 605–663): Lemma 4.1(b) (`\label{lemma2}`,
-  eq. `\label{f2}`) and Theorem 4.1(b).
-- Section 1 (`arXiv:2408.12684v1`, line 115): second forbidden relation `\label{rel9}`.
+- Section 4 (`arXiv:2408.12684v1`, lines 548–553, 605–663): Lemma 4.1(b) (Eq. (22)) and
+  Theorem 4.1(b).
+- Section 1 (`arXiv:2408.12684v1`, line 115): second forbidden relation (Eq. (10)).
 
 ## Formalization Notes
 
@@ -747,7 +747,7 @@ theorem lemma_four_one_b_cases {K L : Type*} [Field K] [Field L] [Algebra K L] {
       ext k; dsimp only [z, e]; split_ifs <;> (try rfl) <;>
         ((try rw [hB_eq]); (try rw [hC_eq]); (try rw [h5']); field_simp [hz0', hz2'])
 
-/-- Repaired Theorem 4.1(b) (`arXiv:2408.12684v1`, line 660, matching `\label{rel9}`) over an
+/-- Repaired Theorem 4.1(b) (`arXiv:2408.12684v1`, line 660, matching Eq. (10)) over an
 arbitrary field `K`: $T_{i+1} S_i S_{i+1} \neq S_i S_{i+1} T_i$ in `BirationalOp K (2 * n)`. -/
 theorem opT_opS_opS_ne_b (K : Type*) [Field K] {n : ℕ} {i j : Fin (n - 1)}
     (hij : i.1 + 1 = j.1) :
@@ -819,7 +819,7 @@ theorem opT_opS_opS_ne_b_printed (K : Type*) [Field K] {n : ℕ} {i j : Fin (n -
     norm_num
   exact ne_zero_of_evalAt_ne_zero hev0 (neg_ne_zero.mpr one_ne_zero) hdiff
 
-/-- The second forbidden relation (`\label{rel9}`: $\rho_{i+1} \sigma_i \sigma_{i+1} =
+/-- The second forbidden relation (Eq. (10): $\rho_{i+1} \sigma_i \sigma_{i+1} =
 \sigma_i \sigma_{i+1} \rho_i$) does not hold in `Braid.VirtualBraidGroup n` when
 `i.1 + 1 = j.1`. -/
 theorem vb_forbidden_rel9_ne {n : ℕ} {i j : Fin (n - 1)} (hij : i.1 + 1 = j.1) :

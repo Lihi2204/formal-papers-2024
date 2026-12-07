@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Jonathan Ebejer and Josef Lauri, "Using Schur Rings to Produce GRRs for Dihedral Groups.",
-arXiv:2401.02305 (v1), https://arxiv.org/abs/2401.02305. Original paper copyright (c) 2024 the
+arXiv:2401.02305 (v2), https://arxiv.org/abs/2401.02305. Original paper copyright (c) 2024 the
 authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original authors
@@ -19,7 +19,7 @@ import PaperLib.GroupTheory.SpecificGroups.Dihedral
 This module formalizes the modular-arithmetic inheritability theory, boundary counterexamples,
 closed-form prime parameter families, Section 3.3 table verifications, and Section 4 infinite
 families of Jonathan Ebejer and Josef Lauri, *Using Schur Rings to Produce GRRs for Dihedral
-Groups.* (`arXiv:2401.02305v1`, Sections 3 and 4). All declarations live in
+Groups.* (`arXiv:2401.02305v2`, Sections 3 and 4). All declarations live in
 `namespace Papers.arxiv_2401_02305`.
 
 1. **Sharp integer congruence inheritability**: when both
@@ -69,7 +69,7 @@ Groups.* (`arXiv:2401.02305v1`, Sections 3 and 4). All declarations live in
 
 ## Source correspondence
 
-`Paper1.tex` (`arXiv:2401.02305v1`):
+`Paper1.tex` (`arXiv:2401.02305v2`):
 * Section 3.1 (`\label{fig:graph2}`, `Paper1.tex:538-553`):
   `three_four_one_prime_params`, `tableRowParams_eleven`,
   `isGRR_mulCayley_dihedralTripleSet_eleven_three_four_one` (from `DihedralGRR`).
@@ -99,7 +99,7 @@ Groups.* (`arXiv:2401.02305v1`, Sections 3 and 4). All declarations live in
 
 ## Formalization Notes
 
-1. **Section 3.2, Theorem 3.2.1 (`\label{thm:321}`, `Paper1.tex:565-580`, `arXiv:2401.02305v1`)**:
+1. **Section 3.2, Theorem 3.2.1 (`\label{thm:321}`, `Paper1.tex:565-580`, `arXiv:2401.02305v2`)**:
    The proof deduces $x = 0$ in $\alpha r - \beta s = \gamma t + x p_1$ from the closed-interval
    condition $\alpha r - \beta s \in [0, p_1]$ alone. Concluding $x = 0$ requires the half-open
    bounds $0 \le \alpha r - \beta s < p_1$ and $0 \le \gamma t < p_1$:
@@ -114,7 +114,7 @@ Groups.* (`arXiv:2401.02305v1`, Sections 3 and 4). All declarations live in
      $(\alpha, \beta, \gamma) = (3, -1, 4)$ at $(2, 3, 5)$ fails modulo $13$
      (`not_modEq_three_mul_add_counterexample`).
 2. **Section 3.2, Corollary 3.2.1 (`\label{cor:inherit}`, `Paper1.tex:586-588`,
-   `arXiv:2401.02305v1`)**: The statement omits the residue bounds $0 \le r, s, t < p_1$, pairwise
+   `arXiv:2401.02305v2`)**: The statement omits the residue bounds $0 \le r, s, t < p_1$, pairwise
    distinctness, and $0 \le 3r - 2s < p_1$ (mentioned in Section 3.3, line 603). At
    $(p_1, p_2) = (11, 17)$ and $(r, s, t) = (9, 8, 0)$, $3 \cdot 9 - 2 \cdot 8 = 11 \in [0, 11]$
    yet $\mathrm{Cay}(D_{17}, \{ab^9, ab^8, a\})$ is not a GRR
@@ -124,7 +124,7 @@ Groups.* (`arXiv:2401.02305v1`, Sections 3 and 4). All declarations live in
    (`not_isGRR_mulCayley_thirteen_unbounded`). Moreover, $p_1 \ge 5$ (and $p_2 > 7$ when
    $p_1 = 5$) or $p_1 \ge 7$ ensures $p_2 > 7$ for the repaired Corollary 2.1.1.
 3. **Section 3.3, Table row $p = 7$ and row $p = 67$ (`Paper1.tex:603, 616, 631`,
-   `arXiv:2401.02305v1`)**:
+   `arXiv:2401.02305v2`)**:
    * Row 1 (`Paper1.tex:616`) lists $p = 7$ with $(r, s, t) = (2, 3, 0)$ ($\{ab^2, ab^3, a\}$)
      while claiming all rows yield GRRs of $D_p$ for $p$ and all larger primes (`Paper1.tex:603`).
      At $p = 7$, $\mathrm{Cay}(D_7, \{ab^2, ab^3, a\})$ is not a GRR of $D_7$
@@ -136,7 +136,7 @@ Groups.* (`arXiv:2401.02305v1`, Sections 3 and 4). All declarations live in
      of $\{22, 38, 0\}$ satisfies $3r - 2s \equiv t \pmod{67}$ or $3r + s \equiv 4t \pmod{67}$
      (`sixty_seven_table_row_modEq_and_typo_not_modEq`, `not_modEq_of_perm_sixty_seven_typo`).
 4. **Section 4, infinite family $\{a, ab^3, ab^4\}$ at $p = 13$ (`Paper1.tex:652`,
-   `arXiv:2401.02305v1`)**: The conclusion states that $\{a, ab^3, ab^4\}$ yields GRRs of $D_n$
+   `arXiv:2401.02305v2`)**: The conclusion states that $\{a, ab^3, ab^4\}$ yields GRRs of $D_n$
    for all primes $n > 11$. For $n = 13 > 11$, $\mathrm{Cay}(D_{13}, \{a, ab^3, ab^4\})$ is not a
    GRR of $D_{13}$ because the affine automorphism $ab^i \mapsto ab^{3i + 4}$ cyclically permutes
    $\{a, ab^4, ab^3\}$ (`not_isGRR_mulCayley_dihedralTripleSet_thirteen_four_zero_three`); the

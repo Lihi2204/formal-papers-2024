@@ -23,21 +23,21 @@ import TauCeti.Analysis.InnerProductSpace.SingularValues
 # Global Convergence of Softmax Transformers under Value-Weight Gradient Descent
 
 This module formalizes value-weight (`W^V`) gradient descent convergence for multi-head Softmax
-Transformers in Song et al. (`arXiv:2411.07538v1`, Section 3.1 and Appendix 1.2) under standard
+Transformers in Song et al. (`arXiv:2411.07538v1`, Section 4.1 and Appendix 1.2) under standard
 Lean axioms, covering both block-diagonal `W^V = diag(W_1^V, ..., W_H^V)` and unconstrained dense
 `W ∈ ℝ^{HD × Hd}`, along with the `H = 2` counterexample for the literal `‖W^O‖_2^2` contraction
 rate under block-diagonal updates.
 
 ## Main declarations
 
-- Dense value-matrix objective, exact gradient, and trajectory (`\label{thm:softlemma}`(1)):
+- Dense value-matrix objective, exact gradient, and trajectory (Lemma 1(1)):
   `softmaxLossDense`, `softmaxLossDense_def`, `softmaxLossDense_blockDiag`,
   `hasGradientAt_softmaxLossDense_V`, `differentiableAt_softmaxLossDense_V`,
   `gradient_softmaxLossDense_V`, `gdVStepDense`, `gdVTrajDense`.
-- Block-diagonal `W^V` convergence (`\label{thm:wv}`): `softmaxLoss_gdVTraj_le`,
+- Block-diagonal `W^V` convergence (Theorem 1): `softmaxLoss_gdVTraj_le`,
   `exists_softmaxLoss_gdVTraj_le`, `softmaxLoss_gdVTraj_le_of_one`,
   `exists_softmaxLoss_gdVTraj_le_of_one`.
-- Dense `W^V` convergence (`\label{thm:wv}`): `softmaxLoss_denseV_le`,
+- Dense `W^V` convergence (Theorem 1): `softmaxLoss_denseV_le`,
   `exists_softmaxLoss_denseV_le`.
 - Multi-head (`H = 2`) counterexamples to literal `‖W^O‖_2^2` contraction under block-diagonal
   `W^V`: `thm_wv_multihead_rate_counterexample`,
@@ -45,9 +45,9 @@ rate under block-diagonal updates.
 
 ## Source correspondence
 
-- Appendix 1.2 (`\label{thm:softlemma}`(1)): `hasGradientAt_softmaxLossDense_V`,
+- Appendix 1.2 (Lemma 1(1)): `hasGradientAt_softmaxLossDense_V`,
   `gradient_softmaxLossDense_V`.
-- Section 3.1 (`\label{thm:wv}`): `softmaxLoss_gdVTraj_le`, `exists_softmaxLoss_gdVTraj_le`,
+- Section 4.1 (Theorem 1): `softmaxLoss_gdVTraj_le`, `exists_softmaxLoss_gdVTraj_le`,
   `softmaxLoss_gdVTraj_le_of_one`, `softmaxLoss_denseV_le`, `exists_softmaxLoss_denseV_le`.
 
 ## Formalization notes

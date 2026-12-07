@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Muthu Chidambaram, Rong Ge, "Reassessing
    How to Compare and Improve the Calibration of Machine Learning Models", arXiv:2406.04068
-   (v1), https://arxiv.org/abs/2406.04068v1. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2406.04068v2. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -22,19 +22,19 @@ import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
 
 This module formalizes Section 4.1 (`sec:confcal`), Section 4.2 (`sec:calsharp` pointwise sharpness
 gap), Appendix B (`confbreglb`), and Appendix C (`rhononneg`) of Chidambaram and Ge (2024)
-(`arXiv:2406.04068v1`):
+(`arXiv:2406.04068v2`):
 
-1. `condExp_accuracyIndicator_eq_condExp_condProbVec` (`\eqref{condsimp}`): conditional accuracy
+1. `condExp_accuracyIndicator_eq_condExp_condProbVec` (Eq. (B.1)): conditional accuracy
    given `g(X)` equals the `c(g(X))`-coordinate of `E[π_{Y | X} | g(X)]`.
 2. `confbreglb`, `confbreglb_of_contDiff`, and `confbreglb_standard` (**Lemma `confbreglb`**,
-   `\eqref{conflb}`): confidence calibration error is a lower bound for expected full Bregman
+   Eq. (4.6)): confidence calibration error is a lower bound for expected full Bregman
    calibration error conditioned on confidence `h(g(X))`.
-3. `pointwiseSharpnessGap` (`\eqref{sharpgap}`), `rhononneg_ae`, `rhononneg`, and
-   `rhononneg_of_contDiff` (**Proposition `rhononneg`**): nonnegativity of the pointwise
-   sharpness gap `ρ(p) ≥ 0` a.e. under the distribution of `h(g(X))`.
+3. `pointwiseSharpnessGap` (Eq. (4.7)), `bregmanDivergence_real_eq`, `rhononneg_ae`,
+   `rhononneg`, and `rhononneg_of_contDiff` (**Proposition `rhononneg`**): nonnegativity of the
+   pointwise sharpness gap `ρ(p) ≥ 0` a.e. under the distribution of `h(g(X))`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped BigOperators ENNReal NNReal Topology
@@ -62,7 +62,7 @@ private lemma inner_oneHotSimplex_oneHotSimplex {k : ℕ} (i j : Fin k) :
   rw [inner_oneHotSimplex_right i (oneHotSimplex j), oneHotSimplex_apply]
   simp only [eq_comm]
 
-/-- **Equation `\eqref{condsimp}`**:
+/-- **Equation (B.1)**:
 $$\mathbb{E}[\mathbf{1}_{Y = c(g(X))} \mid g(X)]
   = \bigl(\mathbb{E}[\pi_{Y \mid X} \mid g(X)]\bigr)_{c(g(X))}$$
 almost surely. -/
@@ -151,7 +151,7 @@ section ConfidenceLowerBound
 
 variable {Ω α : Type*} [MeasurableSpace Ω] [MeasurableSpace α]
 
-/-- **Lemma `confbreglb` (`\eqref{conflb}`)**: if $d_\varphi(x_i, y_i) \le d_\phi(x, y)$ for
+/-- **Lemma `confbreglb` (Eq. (4.6))**: if $d_\varphi(x_i, y_i) \le d_\phi(x, y)$ for
 $x \in \Delta^{k - 1}$ and $y \in s_Y \subseteq \Delta^{k - 1}$ where $g(X) \in s_Y$ a.s.,
 $\varphi$ is convex and continuous on $[0, 1]$, $h(z) = z_{c(z)}$ on $\Delta^{k - 1}$, and the
 associated expectations exist, then
@@ -465,7 +465,7 @@ private lemma integrable_bregman_condExp_of_contDiff (μ : Measure Ω) [IsFinite
   exact (h1.sub h2).sub (h3.sub h4)
 
 /-- Smooth (`C¹` on open neighborhoods of `simplexSet k` and `[0, 1]`) specialization of
-**Lemma `confbreglb` (`\eqref{conflb}`)**: discharges all integrability conditions automatically.
+**Lemma `confbreglb` (Eq. (4.6))**: discharges all integrability conditions automatically.
 -/
 theorem confbreglb_of_contDiff (μ : Measure Ω) [IsFiniteMeasure μ] {X : Ω → α} (hX : Measurable X)
     {k : ℕ} [NeZero k] {Y : Ω → Fin k} (hY : Measurable Y)
@@ -528,10 +528,10 @@ section PointwiseSharpnessGap
 
 variable {Ω α : Type*} [MeasurableSpace Ω] [MeasurableSpace α]
 
-/-- **Pointwise sharpness gap (`\eqref{sharpgap}`)**:
+/-- **Pointwise sharpness gap (Eq. (4.7))**:
 $$\rho(p) = \mathbb{E}[d_\phi(\pi_{Y \mid X}, g(X)) \mid h(g(X)) = p]
   - d_\varphi\bigl(\mathbb{E}[\mathbf{1}_{Y = c(g(X))} \mid h(g(X)) = p],\, p\bigr).$$ -/
-noncomputable def pointwiseSharpnessGap (μ : Measure Ω) [IsFiniteMeasure μ] (X : Ω → α)
+@[expose] noncomputable def pointwiseSharpnessGap (μ : Measure Ω) [IsFiniteMeasure μ] (X : Ω → α)
     {k : ℕ} [NeZero k] (Y : Ω → Fin k) (g : α → EuclideanSpace ℝ (Fin k))
     (c : EuclideanSpace ℝ (Fin k) → Fin k) (h : EuclideanSpace ℝ (Fin k) → ℝ)
     (φ : EuclideanSpace ℝ (Fin k) → ℝ) (ψ : ℝ → ℝ) (p : ℝ) : ℝ :=
@@ -638,7 +638,7 @@ theorem rhononneg_ae (μ : Measure Ω) [IsFiniteMeasure μ] {X : Ω → α} (hX 
     {φ : EuclideanSpace ℝ (Fin k) → ℝ} {U : Set (EuclideanSpace ℝ (Fin k))}
     (hU : IsOpen U) (hsU : simplexSet k ⊆ U) (hφ : ContDiffOn ℝ 1 φ U)
     (hφ_meas : Measurable φ) (hφ_conv : ConvexOn ℝ (simplexSet k) φ)
-    {ψ : ℝ → ℝ} (_ : Measurable ψ)
+    {ψ : ℝ → ℝ}
     (hψ_conv : ConvexOn ℝ (Set.Icc (0 : ℝ) 1) ψ)
     (hψ_cont : ContinuousOn ψ (Set.Icc (0 : ℝ) 1))
     (hg_mem : ∀ᵐ ω ∂μ, g (X ω) ∈ simplexSet k)
@@ -729,7 +729,7 @@ theorem rhononneg (μ : Measure Ω) [IsFiniteMeasure μ] {X : Ω → α} (hX : M
     measurableSet_le measurable_const hmeas
   have hH : Measurable (fun ω ↦ h (g (X ω))) := hh.comp (hg.comp hX)
   rw [ae_map_iff hH.aemeasurable hset]
-  exact rhononneg_ae μ hX hY hg hc hh hh_eq hU hsU hφ hφ_meas hφ_conv hψ_meas hψ_conv hψ_cont
+  exact rhononneg_ae μ hX hY hg hc hh hh_eq hU hsU hφ hφ_meas hφ_conv hψ_conv hψ_cont
     hg_mem hdom hderiv_int
 
 /-- Smooth (`C¹` on open neighborhoods of `simplexSet k` and `[0, 1]`) specialization of

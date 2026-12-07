@@ -75,17 +75,17 @@ Lipschitz assumptions for multilevel ensemble Kalman methods
 
 ## Source correspondence
 
-* `\label{lmm:apdx-proofs:ipm:sqrtm}`: `clm_norm_cfcSqrt_sub_le_of_left_bound`,
+* Lemma 10 (`ms.tex:579`): `clm_norm_cfcSqrt_sub_le_of_left_bound`,
   `clm_norm_cfcSqrt_sub_le_sqrt_two_div_of_left_bound`,
   `l2_opNorm_cfcSqrt_sub_le_of_left_bound`,
   `l2_opNorm_cfcSqrt_sub_le_sqrt_two_div_of_left_bound`.
-* `\label{rem:apdx-proofs:ipm:cov}`:
+* Remark 5 (`ms.tex:540`):
   `l2_opNorm_posSemidefPart_sub_le_two_mul_of_posSemidef`,
   `l2_opNorm_posSemidefPart_le`,
   `l2_opNorm_posSemidefPart_sub_le_sqrt_card`,
   `continuous_posSemidefPart_selfAdjoint`,
   `measurable_posSemidefPart_selfAdjoint`.
-* `\label{lmm:apdx-proofs:enkf}`, `\label{lmm:apdx-proofs:denkf}`: `kalmanGainOp`,
+* Lemma 8 (`ms.tex:548`), Lemma 9 (`ms.tex:567`): `kalmanGainOp`,
   `kalmanGainOp_def`, `kalmanGainOp_apply`,
   `kalmanGainOp_eq_of_posSemidef`,
   `exists_pos_sub_smul_one_posSemidef_of_posDef`,
@@ -93,14 +93,14 @@ Lipschitz assumptions for multilevel ensemble Kalman methods
   `l2_opNorm_inv_kalmanInnov_le`, `l2_opNorm_kalmanGainOp_le`,
   `l2_opNorm_kalmanGainOp_sub_le_of_posSemidef`,
   `l2_opNorm_kalmanGainOp_sub_le`.
-* `\label{lmm:apdx-proofs:eks}`: `isUnit_one_add_smul_mul_inv_of_posSemidef`,
+* Lemma 11 (`ms.tex:582`): `isUnit_one_add_smul_mul_inv_of_posSemidef`,
   `l2_opNorm_inv_one_add_smul_mul_inv_le`,
   `l2_opNorm_inv_one_add_smul_mul_inv_sub_le`,
   `exists_posSemidef_posDef_one_add_mul_inv_norm_gt_one_fin_two`.
 
 ## Formalization Notes
 
-* In `\label{lmm:apdx-proofs:eks}`, the proof claims
+* In Lemma 11 (`ms.tex:582`), the proof claims
   `‖(1 + τ_n • θ₂^{(1)} * Γ₀⁻¹)⁻¹‖ ≤ 1` (and treats `τ_n • θ_i^{(1)} * Γ₀⁻¹` as positive
   semidefinite). Because `P.PosSemidef` and `Γ₀.PosDef` need not commute, `P * Γ₀⁻¹` need not be
   symmetric or positive semidefinite, and `‖(1 + P * Γ₀⁻¹)⁻¹‖` can exceed `1` (witnessed by
@@ -110,7 +110,7 @@ Lipschitz assumptions for multilevel ensemble Kalman methods
   `l2_opNorm_inv_one_add_smul_mul_inv_sub_le`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -259,7 +259,7 @@ theorem exists_pos_sub_smul_one_posSemidef_of_posDef {nz : Type*} [Finite nz] [D
   exact hdiag.mul_mul_conjTranspose_same (U : Matrix nz nz ℝ)
 
 private lemma posSemidef_kalmanInnov_sub {nx nz : Type*} [Fintype nx] [DecidableEq nx]
-    [Finite nz] [DecidableEq nz] (H : Matrix nz nx ℝ) {Γ : Matrix nz nz ℝ} {γmin : ℝ}
+    [DecidableEq nz] (H : Matrix nz nx ℝ) {Γ : Matrix nz nz ℝ} {γmin : ℝ}
     (hΓ : (Γ - γmin • (1 : Matrix nz nz ℝ)).PosSemidef) {θ : Matrix nx nx ℝ}
     (hθ : θ.IsHermitian) :
     (H * hθ.posSemidefPart * Hᵀ + Γ - γmin • (1 : Matrix nz nz ℝ)).PosSemidef := by
@@ -277,7 +277,7 @@ variable {nx nz : Type*} [Fintype nx] [DecidableEq nx] [Fintype nz] [DecidableEq
 
 /-- Regularized Kalman gain `θ * Hᵀ * (H * θ₊ * Hᵀ + Γ)⁻¹` using the spectral positive part
 `posSemidefPart` (`I⁺`) of a symmetric matrix `θ`. -/
-def kalmanGainOp (H : Matrix nz nx ℝ) (Γ : Matrix nz nz ℝ) (θ : Matrix nx nx ℝ)
+@[expose] def kalmanGainOp (H : Matrix nz nx ℝ) (Γ : Matrix nz nz ℝ) (θ : Matrix nx nx ℝ)
     (hθ : θ.IsHermitian) : Matrix nx nz ℝ :=
   θ * Hᵀ * (H * hθ.posSemidefPart * Hᵀ + Γ)⁻¹
 

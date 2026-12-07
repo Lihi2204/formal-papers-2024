@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yehonatan Fridman,
-   "A Random-Player Game and Derangement Numbers", arXiv:2402.10246v1,
+   "A Random-Player Game and Derangement Numbers", arXiv:2402.10246v4,
    https://arxiv.org/abs/2402.10246v1. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -92,26 +92,26 @@ boundary $x = 1$.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2402.10246v1`), Equation `\label{eq3}`:
+* `main.tex` (`arXiv:2402.10246v4`), Equation `\label{eq3}`:
   `randomWinGenFun`, `randomWinGenFun_def`, `randomWinGenFun_zero`,
   `summable_randomWinProb_mul_pow`, `summable_mul_randomWinProb_mul_pow_pred`,
   `summable_mul_randomWinProb_mul_pow`, `hasDerivAt_randomWinGenFun`, `deriv_randomWinGenFun`,
   `deriv_randomWinGenFun_eq_tsum_sub_one`, `mul_deriv_randomWinGenFun`.
-* `main.tex` (`arXiv:2402.10246v1`), Equation `\label{eq4}`:
+* `main.tex` (`arXiv:2402.10246v4`), Equation `\label{eq4}`:
   `tsum_add_two_mul_randomWinProb`, `tsum_mul_randomWinProb_sub_linear`.
-* `main.tex` (`arXiv:2402.10246v1`), Equation `\label{eq5}`:
+* `main.tex` (`arXiv:2402.10246v4`), Equation `\label{eq5}`:
   `mul_deriv_randomWinGenFun_sub`, `deriv_randomWinGenFun_sub_one`,
   `sub_one_mul_deriv_randomWinGenFun`, `deriv_randomWinGenFun_add_div`.
-* `main.tex` (`arXiv:2402.10246v1`), Equations `\label{eq6}` and
+* `main.tex` (`arXiv:2402.10246v4`), Equations `\label{eq6}` and
   `\label{eq7}`: `invSubOneGenFun`, `invSubOneGenFun_def`, `invSubOneGenFun_zero`,
   `expNegSubOneGenFun`, `expNegSubOneGenFun_def`, `expNegSubOneGenFun_zero`,
   `exp_mul_sub_one_deriv_randomWinGenFun_add`,
   `hasDerivAt_exp_mul_sub_one_mul_randomWinGenFun`,
   `exp_mul_sub_one_mul_randomWinGenFun_eq`, `randomWinGenFun_eq_div`, `randomWinGenFun_eq_mul`.
-* `main.tex` (`arXiv:2402.10246v1`), Equations `\label{eq8}` and
+* `main.tex` (`arXiv:2402.10246v4`), Equations `\label{eq8}` and
   `\label{eq9}`: `invSubOneGenFun_eq_neg_tsum`, `expNegSubOneGenFun_eq_tsum_sub_one`,
   `randomWinGenFun_eq_cauchy_tsum`.
-* `main.tex` (`arXiv:2402.10246v1`), Equation `\label{eq10}`,
+* `main.tex` (`arXiv:2402.10246v4`), Equation `\label{eq10}`,
   Section 2 derangement and limit results, and Section 3 conclusion:
   `randomWinProb_eq_one_sub_altSum`, `deterministicWinProb_eq_altSum`,
   `deterministicWinProb_eq_numDerangements_div_factorial`,

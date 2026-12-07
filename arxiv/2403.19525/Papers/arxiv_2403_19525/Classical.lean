@@ -59,23 +59,24 @@ in classical logic, and unitary unification type for all `par`-extensions of cla
 
 ## Source correspondence
 
-- `aiml.tex` (`arXiv:2403.19525v1`, Section 3 `\label{sec-class}`):
+- `aiml.tex` (`arXiv:2403.19525v2`, Section 3 `aiml.tex:1885–2024`):
   - Positivity and negativity definitions: `IsPositiveInVar`, `IsNegativeInVar`.
-  - `\label{posit-eqiv}`: `isPositiveInVar_iff_classicIntProvable_imp_substTop`.
+  - Lemma 3 (`aiml.tex:1894–1907`): `isPositiveInVar_iff_classicIntProvable_imp_substTop`.
   - Substitution `θ^A_x`: `positSubst`, `isAIdentity_positSubst`.
-  - `\label{lem-posit}`: `isPositiveInVar_positSubst`,
+  - Lemma 4 (`aiml.tex:1915–1953`): `isPositiveInVar_positSubst`,
     `isPositiveInVar_positSubst_of_isPositiveInVar`.
-  - `\label{c1}`: `projUnifierOfUnifierCpc`, `isProjectiveEFier_projUnifierOfUnifierCpc`,
+  - Lemma 5 (`aiml.tex:1959–1987`): `projUnifierOfUnifierCpc`,
+    `isProjectiveEFier_projUnifierOfUnifierCpc`,
     `tfae_classic_unifiable_projective_uniformPostInterpolant`.
-  - `\label{c2}`: `isClassicUniformPostInterpolant_imp_top`,
+  - Lemma 6 (`aiml.tex:1989–1998`): `isClassicUniformPostInterpolant_imp_top`,
     `isClassicUniformPostInterpolant_imp_top_canonical`.
-  - `\label{classical-proj-all-2}`: `isProjective_classicUniformPostInterpolant_imp`,
+  - Theorem 3 (`aiml.tex:1999–2007`): `isProjective_classicUniformPostInterpolant_imp`,
     `isProjective_classicUniformPostInterpolant_imp_canonical`,
     `isEProjective_classicUniformPostInterpolant_cpc`, `isParProjective_cpc_all`.
-  - `\label{unitary-cl-ext}`: `hasUnitaryUnification_cpcExt`, `hasUnitaryUnification_cpc`.
+  - Corollary 1 (`aiml.tex:2010–2024`): `hasUnitaryUnification_cpcExt`, `hasUnitaryUnification_cpc`.
 -/
 
-@[expose] public section
+public section
 
 universe u
 
@@ -91,7 +92,7 @@ variable {Var Par : Type u}
 /-- An atom `a : Var ⊕ Par` is *positive* in `A` if for all Boolean valuations `I, J` with
 `I a ≤ J a` (where `false < true`) and `I b = J b` for all `b ≠ a`, we have
 `A.eval I ≤ A.eval J`. -/
-def IsPositiveInVar (A : IntFormula (Var ⊕ Par)) (a : Var ⊕ Par) : Prop :=
+@[expose] def IsPositiveInVar (A : IntFormula (Var ⊕ Par)) (a : Var ⊕ Par) : Prop :=
   ∀ I J : Var ⊕ Par → Bool, I a ≤ J a → (∀ b, b ≠ a → I b = J b) → A.eval I ≤ A.eval J
 
 /-- Definitional unfolding of `IsPositiveInVar`. -/
@@ -102,7 +103,7 @@ lemma isPositiveInVar_def (A : IntFormula (Var ⊕ Par)) (a : Var ⊕ Par) :
 /-- An atom `a : Var ⊕ Par` is *negative* in `A` if for all Boolean valuations `I, J` with
 `I a ≤ J a` (where `false < true`) and `I b = J b` for all `b ≠ a`, we have
 `A.eval J ≤ A.eval I`. -/
-def IsNegativeInVar (A : IntFormula (Var ⊕ Par)) (a : Var ⊕ Par) : Prop :=
+@[expose] def IsNegativeInVar (A : IntFormula (Var ⊕ Par)) (a : Var ⊕ Par) : Prop :=
   ∀ I J : Var ⊕ Par → Bool, I a ≤ J a → (∀ b, b ≠ a → I b = J b) → A.eval J ≤ A.eval I
 
 /-- Definitional unfolding of `IsNegativeInVar`. -/
@@ -175,7 +176,7 @@ theorem isNegativeInVar_of_not_mem_varSet {A : IntFormula (Var ⊕ Par)} {a : Va
     compl_le_compl_iff_le]
 
 /-- Substitution replacing a single variable `x : Var` by `⊤` while fixing all other variables. -/
-noncomputable def substTop (x : Var) : Var → IntFormula (Var ⊕ Par) := by
+@[expose] noncomputable def substTop (x : Var) : Var → IntFormula (Var ⊕ Par) := by
   classical
   exact fun y ↦ if y = x then .top else varAtom y
 
@@ -246,7 +247,7 @@ section PositSubst
 variable {Var Par : Type u}
 
 /-- The substitution `θ^A_x` sending `x` to `A ∧ x` and fixing all other variables `y ≠ x`. -/
-noncomputable def positSubst (A : IntFormula (Var ⊕ Par)) (x : Var) :
+@[expose] noncomputable def positSubst (A : IntFormula (Var ⊕ Par)) (x : Var) :
     Var → IntFormula (Var ⊕ Par) := by
   classical
   exact fun y ↦ if y = x then A.and (varAtom x) else varAtom y
@@ -413,7 +414,7 @@ section ClassicalCharacterizations
 variable {Var Par : Type u}
 
 /-- Given a formula `A` and a substitution `τ`, define `ε_τ(x) := (A ∧ x) ∨ (¬A ∧ τ(x))`. -/
-def projUnifierOfUnifierCpc (A : IntFormula (Var ⊕ Par))
+@[expose] def projUnifierOfUnifierCpc (A : IntFormula (Var ⊕ Par))
     (τ : Var → IntFormula (Var ⊕ Par)) : Var → IntFormula (Var ⊕ Par) :=
   fun x ↦ (A.and (varAtom x)).or (A.neg.and (τ x))
 

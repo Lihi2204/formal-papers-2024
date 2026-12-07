@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Martin Havel, Zbyněk Křivka, Alexander
    Meduna, "How to Demonstrate Metalinearness and Regularity by Tree-Restricted General
-   Grammars", arXiv:2409.06972, https://arxiv.org/abs/2409.06972, DOI:
+   Grammars", arXiv:2409.06972v1, https://arxiv.org/abs/2409.06972, DOI:
    https://doi.org/10.4204/EPTCS.407.7. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -16,11 +16,11 @@ public import Papers.arxiv_2409_06972.ContextSensitive
 import Mathlib.Tactic.IntervalCases
 
 /-!
-# Example 1 and Non-Degenerate Witnesses (`arXiv:2409.06972`)
+# Example 1 and Non-Degenerate Witnesses (`arXiv:2409.06972v1`)
 
 This module formalizes:
 
-* **Example 1 (`\label{ex:labeled:ordered:tree}`, Fig. 1, L335–395):** The 16-node labeled ordered
+* **Example 1 (Fig. 1, L335–395):** The 16-node labeled ordered
   tree `example1Tree` with frontier `horsm`, verified parent/sibling/leaf/predecessor/descendant
   relations, the path `bejpr`, and the nonterminal neighboring paths `abejpr` and `acglqs`.
 * **Non-degenerate joint-hypothesis witnesses** (`propCtxGrammar`) for Lemmas 1–2 and Theorems 2–4:
@@ -33,7 +33,7 @@ public section
 
 namespace Papers.arxiv_2409_06972
 
-/-! ### Example 1 (`\label{ex:labeled:ordered:tree}`, Fig. 1, L335–395) -/
+/-! ### Example 1 (Fig. 1, L335–395) -/
 
 /-- Terminal leaf alphabet `{h, o, r, s, m}` of Example 1 (Fig. 1). -/
 inductive Ex1T : Type
@@ -57,8 +57,7 @@ private def ex1NT (nt : Ex1N) (cs : List (LabeledOrderedTree (Option (Symbol Ex1
 private def ex1Leaf (x : Ex1T) : LabeledOrderedTree (Option (Symbol Ex1T Ex1N)) :=
   .node (some (.terminal x)) []
 
-/-- The 16-node labeled ordered tree `t` of Example 1 (`\label{ex:labeled:ordered:tree}`,
-Fig. 1). -/
+/-- The 16-node labeled ordered tree `t` of Example 1 (Fig. 1). -/
 def example1Tree : LabeledOrderedTree (Option (Symbol Ex1T Ex1N)) :=
   ex1NT .a
     [ ex1NT .b
@@ -247,7 +246,7 @@ theorem example1Tree_isPath_bejpr :
     · exact (LabeledOrderedTree.isParentOf_iff _ _ _).mpr
         ⟨ex1_isNode_of_subtree ex1_subtree_01100, 0, rfl⟩
 
-/-- With the common parent `a` (`[]`) included as required by Definition 1 (`\label{Tree}`, L224),
+/-- With the common parent `a` (`[]`) included as required by Definition 1 (L224),
 `abejpr` and `acglqs` are nonterminal neighboring paths in `example1Tree` (cf. L351–352). -/
 theorem example1Tree_neighboring_abejpr_acglqs :
     example1Tree.IsNonterminalNeighboringPaths

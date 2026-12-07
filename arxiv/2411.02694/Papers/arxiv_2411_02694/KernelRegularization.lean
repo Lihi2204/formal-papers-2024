@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xiuyuan Cheng, Tingnan Gong, Yao Xie,
-   "Point processes with event time uncertainty", arXiv:2411.02694 (v1),
-   https://arxiv.org/abs/2411.02694v1. Original paper copyright (c) 2026 the author(s), licensed
+   "Point processes with event time uncertainty", arXiv:2411.02694 (v2),
+   https://arxiv.org/abs/2411.02694v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -30,7 +30,7 @@ import Mathlib.Tactic.Positivity
 This module formalizes the structural regularizers, low-rank singular-value truncation, and
 one-dimensional baseline-elimination root-finding procedures for discrete-time point processes with
 event time uncertainty from Section 4.4, Section 6.1–6.2, and Appendix D.1 of Cheng, Gong, and Xie,
-*"Point processes with event time uncertainty"* (`arXiv:2411.02694v1`).
+*"Point processes with event time uncertainty"* (`arXiv:2411.02694v2`).
 
 ## Main declarations
 

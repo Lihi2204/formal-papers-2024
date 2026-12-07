@@ -12,7 +12,7 @@ module
 -/
 
 public import Papers.arxiv_2412_00441.SignalFractionMoments
-public import Papers.arxiv_2412_00441.BinomialLineGeometry
+import Papers.arxiv_2412_00441.BinomialLineGeometry
 
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.MeasureTheory.Integral.Pi
@@ -23,9 +23,10 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 Formalizes the BLCP street law `blpStreetLaw`, marked single-street law `blpSingleStreetLaw`,
 BLCP probability measure `blcpProb`, conditional success probability `blcpCondSuccessProb`, and
-complex (`Re b ≥ 0`) and real (`b : ℝ`) moment identities (`Lemma 4`, `\label{le:lemm_md2}`)
-from `arXiv:2412.00441v1` (Section 4.2), together with bounded-segment discharges, Remark 2 and
-Corollary 1 (`eq:cor_1`, repaired `eq:cor_2`), and verified source discrepancy witnesses.
+complex (`Re b ≥ 0` for `0 < p ≤ 1`; arbitrary `b : ℂ` for `0 < p < 1`) and real (`b : ℝ`)
+moment identities (`Lemma 4`, `le:lemm_md2`) from `arXiv:2412.00441v1` (Section 4.2),
+together with bounded-segment/bounded-support complex and real discharges, Remark 2 and Corollary 1
+(`eq:cor_1`, repaired `eq:cor_2`), and verified source discrepancy witnesses.
 
 ## Statement notes
 
@@ -144,7 +145,7 @@ theorem blcpCondSuccessProb_le_one {n_B : ℕ} {p β_SF' α R_B r₀ : ℝ}
   exact add_nonpos (hlog ω.1 0 R_B id fun _ hv ↦ hv.1)
     (Finset.sum_nonpos fun i _ ↦ hlog (ω.2 i).2 _ _ _ fun _ _ ↦ blcpInterferingDist_nonneg ..)
 
-/-- Closed-form complex `b`-th moment expression `M_{b, B}(β_SF)` (`\label{le:lemm_md2}`). -/
+/-- Closed-form complex `b`-th moment expression `M_{b, B}(β_SF)` (Lemma 4, `le:lemm_md2`). -/
 def blcpMomentExpr (n_B : ℕ) (lamV R_g p β_SF' α R_B r₀ : ℝ) (a_B b_B : ℝ × ℝ → ℝ)
     (b : ℂ) : ℂ :=
   Complex.exp (- (lamV : ℂ) * (∫ v in (0 : ℝ)..R_B,
@@ -241,7 +242,7 @@ private lemma blcpUgood_nonneg {p β_SF' α r₀ : ℝ}
   Set.indicator_nonneg (fun _ _ ↦ integral_nonneg fun _ ↦ neg_nonneg.mpr <|
     log_condSuccessFactor_nonpos (α := α) hp0 hp1 hβ (blcpInterferingDist_nonneg ..)) _
 
-/-- **Lemma 4 (`\label{le:lemm_md2}`, right-half-plane complex moments)**: for any complex order `b`
+/-- **Lemma 4 (`le:lemm_md2`, right-half-plane complex moments)**: for any complex order `b`
 with `0 ≤ b.re`, the `b`-th moment of `blcpCondSuccessProb` equals `blcpMomentExpr`. -/
 theorem blcp_moment_eq_of_re_nonneg
     {n_B : ℕ} {lamV R_g p β_SF' α R_B r₀ : ℝ} {a_B b_B : ℝ × ℝ → ℝ} {b : ℂ}
@@ -295,7 +296,91 @@ private lemma neg_lamV_integral_one_sub_rpow (lamV p β_SF' α r₀ r θ a b s :
         ((condSuccessFactor p β_SF' α (blcpInterferingDist r₀ r θ v)) ^ s - 1) := by
   rw [neg_mul, ← mul_neg, ← intervalIntegral.integral_neg]; simp_rw [neg_sub]
 
-/-- **Lemma 4 (`\label{le:lemm_md2}`, real moments of all orders `b : ℝ`, including `b < 0`)**:
+/-- **Lemma 4 (`le:lemm_md2`, arbitrary complex moments `b : ℂ`, including `b.re < 0`)**:
+for `0 < p < 1` and any complex order `b : ℂ`, when the outer street integrand at `b.re` is
+`blpStreetLaw`-integrable, `((blcpCondSuccessProb ...)^b)` is integrable and its expectation equals
+`blcpMomentExpr n_B lamV R_g p β_SF' α R_B r₀ a_B b_B b`. -/
+theorem blcp_moment_eq
+    {n_B : ℕ} {lamV R_g p β_SF' α R_B r₀ : ℝ} {a_B b_B : ℝ × ℝ → ℝ} (hp0 : 0 < p) (hp1 : p < 1)
+    (hβ : 0 ≤ β_SF') (hlamV : 0 ≤ lamV) (hRg : 0 < R_g) (hR_B : 0 < R_B)
+    (ha_meas : Measurable a_B) (hb_meas : Measurable b_B) (hab : ∀ x, a_B x ≤ b_B x) (b : ℂ)
+    (hint_outer : Integrable (fun x : ℝ × ℝ ↦ Real.exp (lamV * (∫ v in (a_B x)..(b_B x),
+      ((condSuccessFactor p β_SF' α (blcpInterferingDist r₀ x.1 x.2 v)) ^ b.re - 1))))
+      (blpStreetLaw R_g)) :
+    Integrable (fun ω ↦ ((blcpCondSuccessProb n_B p β_SF' α R_B r₀ a_B b_B ω : ℝ) : ℂ) ^ b)
+      (blcpProb n_B lamV R_g R_B) ∧
+      ∫ ω, ((blcpCondSuccessProb n_B p β_SF' α R_B r₀ a_B b_B ω : ℝ) : ℂ) ^ b
+        ∂(blcpProb n_B lamV R_g R_B) =
+        blcpMomentExpr n_B lamV R_g p β_SF' α R_B r₀ a_B b_B b := by
+  classical
+  have := sigmaFinite_ofReal_smul (volume.restrict (Icc (0 : ℝ) R_B)) lamV
+  have := isProbabilityMeasure_blpStreetLaw hRg
+  have := isProbabilityMeasure_blpSingleStreetLaw (lamV := lamV) hRg
+  let f_ego : Measure ℝ → ℂ := fun ω₁ ↦
+    ((Real.exp (∫ v in Icc 0 R_B, Real.log (condSuccessFactor p β_SF' α v) ∂ω₁) : ℝ) : ℂ) ^ b
+  let f_raw : (ℝ × ℝ) × Measure ℝ → ℂ := fun q ↦ ((Real.exp (∫ v in Icc (a_B q.1) (b_B q.1),
+    Real.log (condSuccessFactor p β_SF' α (blcpInterferingDist r₀ q.1.1 q.1.2 v)) ∂q.2) :
+    ℝ) : ℂ) ^ b
+  let f_good : (ℝ × ℝ) × Measure ℝ → ℂ :=
+    fun q ↦ Complex.exp (- (b * (blcpUgood p β_SF' α r₀ a_B b_B q : ℂ)))
+  have hsplit : (fun ω ↦ ((blcpCondSuccessProb n_B p β_SF' α R_B r₀ a_B b_B ω : ℝ) : ℂ) ^ b) =
+      fun ω ↦ f_ego ω.1 * (∏ i : Fin (n_B - 1), f_raw (ω.2 i)) := by
+    ext ω; simp only [blcpCondSuccessProb_def, f_ego, f_raw, Real.exp_add, Complex.ofReal_mul]
+    rw [Complex.mul_cpow_ofReal_nonneg (Real.exp_pos _).le (Real.exp_pos _).le]; congr 1
+    rw [complex_ofReal_exp_cpow, Complex.ofReal_sum, Finset.mul_sum, Complex.exp_sum]
+    exact Finset.prod_congr rfl fun _ _ ↦ (complex_ofReal_exp_cpow _ b).symm
+  have hagree : ∀ q, q.2 ∈ egoFinSet → f_raw q = f_good q := fun q hq ↦ by
+    simp only [f_raw, f_good, complex_ofReal_exp_cpow, blcpUgood_eq_of_mem hq, neg_neg,
+      Complex.ofReal_neg, mul_neg]
+  let g_real : (ℝ × ℝ) × Measure ℝ → ℝ :=
+    fun q ↦ (Real.exp (- blcpUgood p β_SF' α r₀ a_B b_B q)) ^ b.re
+  let I : ℝ × ℝ → ℝ := fun x ↦ Real.exp (lamV * (∫ v in (a_B x)..(b_B x),
+    ((condSuccessFactor p β_SF' α (blcpInterferingDist r₀ x.1 x.2 v)) ^ b.re - 1)))
+  have hinner_real : ∀ x : ℝ × ℝ, Integrable (fun η ↦ g_real (x, η)) (lineVehicleLaw lamV) ∧
+      ∫ η, g_real (x, η) ∂(lineVehicleLaw lamV) = I x := fun x ↦ by
+    obtain ⟨h1, h2⟩ := lineVehicle_real_moment (α := α) hp0 hp1 hβ hlamV (hab x)
+      (measurable_blcpDist r₀ x.1 x.2) (blcpInterferingDist_nonneg r₀ x.1 x.2) b.re
+    have hae := (ae_mem_egoFinSet_lineVehicleLaw lamV).mono fun η hη ↦
+      show (Real.exp (∫ v in Icc (a_B x) (b_B x),
+        Real.log (condSuccessFactor p β_SF' α (blcpInterferingDist r₀ x.1 x.2 v)) ∂η)) ^ b.re =
+        g_real (x, η) by dsimp only [g_real]; rw [blcpUgood_eq_of_mem hη, neg_neg]
+    exact ⟨h1.congr hae, by rw [← integral_congr_ae hae, h2, neg_lamV_integral_one_sub_rpow]⟩
+  have hg_real_int : Integrable g_real (blpSingleStreetLaw lamV R_g) := by
+    have hm_g : Measurable g_real := (measurable_street_u_good (p := p) (β_SF' := β_SF')
+      (α := α) (r₀ := r₀) ha_meas hb_meas).neg.exp.pow_const b.re
+    rw [blpSingleStreetLaw_def, integrable_prod_iff hm_g.aestronglyMeasurable]
+    refine ⟨ae_of_all _ fun x ↦ (hinner_real x).1, hint_outer.congr (ae_of_all _ fun x ↦ ?_)⟩
+    simp_rw [Real.norm_of_nonneg (show 0 ≤ g_real _ from Real.rpow_nonneg (Real.exp_pos _).le b.re),
+      (hinner_real x).2]; rfl
+  have hf_good_int : Integrable f_good (blpSingleStreetLaw lamV R_g) := by
+    have hm_f : Measurable f_good := (measurable_const.mul (measurable_street_u_good (p := p)
+      (β_SF' := β_SF') (α := α) (r₀ := r₀) ha_meas hb_meas).complex_ofReal).neg.cexp
+    refine hg_real_int.mono' hm_f.aestronglyMeasurable (ae_of_all _ fun q ↦ ?_)
+    dsimp only [f_good, g_real]
+    rw [Complex.norm_exp, Complex.neg_re, Complex.re_mul_ofReal, ← Real.exp_mul]
+    exact le_of_eq (congr_arg Real.exp (by ring))
+  have hae_single : ∀ᵐ q ∂(blpSingleStreetLaw lamV R_g), q.2 ∈ egoFinSet :=
+    (blpSingleStreetLaw_def lamV R_g ▸ Measure.quasiMeasurePreserving_snd).ae
+      (ae_mem_egoFinSet_lineVehicleLaw lamV)
+  have hf_raw_int : Integrable f_raw (blpSingleStreetLaw lamV R_g) :=
+    hf_good_int.congr (hae_single.mono fun q hq ↦ (hagree q hq).symm)
+  obtain ⟨hf_ego_int, hf_ego_eq⟩ :=
+    egoStreet_complex_moment_of_lt_one (α := α) hp0 hp1 hβ hlamV hR_B b
+  have hsingle_eq := integral_blpSingleStreetLaw_eq hRg hf_good_int
+    (H := fun x ↦ Complex.exp (- (lamV : ℂ) * (∫ v in (a_B x)..(b_B x), (1 -
+      ((condSuccessFactor p β_SF' α (blcpInterferingDist r₀ x.1 x.2 v) : ℝ) : ℂ) ^ b))))
+    fun x ↦ by
+      obtain ⟨_, h2⟩ := lineVehicle_complex_moment_of_lt_one (α := α) hp0 hp1 hβ hlamV (hab x)
+        (measurable_blcpDist r₀ x.1 x.2) (blcpInterferingDist_nonneg r₀ x.1 x.2) b
+      have hae := (ae_mem_egoFinSet_lineVehicleLaw lamV).mono fun η hη ↦ (hagree (x, η) hη).symm
+      exact (integral_congr_ae hae).trans h2
+  dsimp only at hsingle_eq; rw [Complex.real_smul] at hsingle_eq
+  rw [blcpProb_def, hsplit]
+  refine ⟨hf_ego_int.mul_prod (Integrable.fintype_prod fun _ ↦ hf_raw_int), ?_⟩
+  rw [← blcpProb_def, blcp_prod_integral_eq (F_ego := f_ego) hRg hagree]
+  dsimp only [f_ego]; rw [hf_ego_eq, hsingle_eq, blcpMomentExpr_def]
+
+/-- **Lemma 4 (`le:lemm_md2`, real moments of all orders `b : ℝ`, including `b < 0`)**:
 for `0 < p < 1` and any real `b`, the `b`-th real moment of `blcpCondSuccessProb` equals
 `(blcpMomentExpr ... (b : ℂ)).re` when the outer street integrand is `blpStreetLaw`-integrable. -/
 theorem blcp_real_moment_eq
@@ -379,6 +464,42 @@ private lemma intervalIntegral_rpow_sub_le {p β_SF' α r₀ r θ a b C : ℝ}
   exact hm.trans (mul_le_mul_of_nonneg_right (hC.trans (le_max_left C 0))
     (zero_le_one.trans (le_max_right _ _)))
 
+private lemma blp_outer_integrable_of_bounded
+    {lamV R_g p β_SF' α r₀ C : ℝ} {a_B b_B : ℝ × ℝ → ℝ} (hp0 : 0 < p) (hp1 : p < 1)
+    (hβ : 0 ≤ β_SF') (hlamV : 0 ≤ lamV) (hRg : 0 < R_g)
+    (ha_meas : Measurable a_B) (hb_meas : Measurable b_B) (hab : ∀ x, a_B x ≤ b_B x)
+    (hC : ∀ x ∈ Icc 0 R_g ×ˢ Ico 0 (2 * Real.pi), b_B x - a_B x ≤ C) (s : ℝ) :
+    Integrable (fun x : ℝ × ℝ ↦ Real.exp (lamV * (∫ v in (a_B x)..(b_B x),
+      ((condSuccessFactor p β_SF' α (blcpInterferingDist r₀ x.1 x.2 v)) ^ s - 1))))
+      (blpStreetLaw R_g) := by
+  have := isProbabilityMeasure_blpStreetLaw hRg
+  have hae := blpStreetLaw_def R_g ▸
+    Measure.ae_smul_measure (ae_restrict_mem (measurableSet_Icc.prod measurableSet_Ico)) _
+  refine Integrable.of_bound ((Real.continuous_exp.comp (continuous_id.const_mul lamV)
+    ).comp_stronglyMeasurable (stronglyMeasurable_intervalIntegral_rpow_sub
+      (p := p) (β_SF' := β_SF') (α := α) (r₀ := r₀) ha_meas hb_meas hab s)
+    ).aestronglyMeasurable (Real.exp (lamV * (max C 0 * max ((1 - p) ^ s) 1))) ?_
+  filter_upwards [hae] with x hx
+  rw [Real.norm_of_nonneg (Real.exp_pos _).le, Real.exp_le_exp]
+  exact mul_le_mul_of_nonneg_left
+    (intervalIntegral_rpow_sub_le hp0 hp1 hβ (hab x) (hC x hx) s) hlamV
+
+/-- **Lemma 4 (bounded-segment arbitrary complex moments)**: when `0 < p < 1` and
+`b_B x - a_B x ≤ C` on `[0, R_g] × [0, 2π)`, all complex moments `b : ℂ` (including `b.re < 0`)
+hold with no integrability hypothesis. -/
+theorem blcp_moment_eq_of_bounded
+    {n_B : ℕ} {lamV R_g p β_SF' α R_B r₀ C : ℝ} {a_B b_B : ℝ × ℝ → ℝ} (hp0 : 0 < p) (hp1 : p < 1)
+    (hβ : 0 ≤ β_SF') (hlamV : 0 ≤ lamV) (hRg : 0 < R_g) (hR_B : 0 < R_B)
+    (ha_meas : Measurable a_B) (hb_meas : Measurable b_B) (hab : ∀ x, a_B x ≤ b_B x)
+    (hC : ∀ x ∈ Icc 0 R_g ×ˢ Ico 0 (2 * Real.pi), b_B x - a_B x ≤ C) (b : ℂ) :
+    Integrable (fun ω ↦ ((blcpCondSuccessProb n_B p β_SF' α R_B r₀ a_B b_B ω : ℝ) : ℂ) ^ b)
+      (blcpProb n_B lamV R_g R_B) ∧
+      ∫ ω, ((blcpCondSuccessProb n_B p β_SF' α R_B r₀ a_B b_B ω : ℝ) : ℂ) ^ b
+        ∂(blcpProb n_B lamV R_g R_B) =
+        blcpMomentExpr n_B lamV R_g p β_SF' α R_B r₀ a_B b_B b :=
+  blcp_moment_eq hp0 hp1 hβ hlamV hRg hR_B ha_meas hb_meas hab b
+    (blp_outer_integrable_of_bounded hp0 hp1 hβ hlamV hRg ha_meas hb_meas hab hC b.re)
+
 /-- **Lemma 4 (bounded-segment real moments)**: when `b_B x - a_B x ≤ C` on
 `[0, R_g] × [0, 2π)`, all real moments `b : ℝ` hold with no integrability hypothesis. -/
 theorem blcp_real_moment_eq_of_bounded
@@ -388,19 +509,9 @@ theorem blcp_real_moment_eq_of_bounded
     (hC : ∀ x ∈ Icc 0 R_g ×ˢ Ico 0 (2 * Real.pi), b_B x - a_B x ≤ C) (b : ℝ) :
     ∫ ω, (blcpCondSuccessProb n_B p β_SF' α R_B r₀ a_B b_B ω) ^ b
       ∂(blcpProb n_B lamV R_g R_B) =
-      (blcpMomentExpr n_B lamV R_g p β_SF' α R_B r₀ a_B b_B (b : ℂ)).re := by
-  have := isProbabilityMeasure_blpStreetLaw hRg
-  have hae := blpStreetLaw_def R_g ▸
-    Measure.ae_smul_measure (ae_restrict_mem (measurableSet_Icc.prod measurableSet_Ico)) _
-  refine blcp_real_moment_eq hp0 hp1 hβ hlamV hRg hR_B ha_meas hb_meas hab b
-    (Integrable.of_bound ((Real.continuous_exp.comp (continuous_id.const_mul lamV)
-      ).comp_stronglyMeasurable (stronglyMeasurable_intervalIntegral_rpow_sub
-        (p := p) (β_SF' := β_SF') (α := α) (r₀ := r₀) ha_meas hb_meas hab b)
-      ).aestronglyMeasurable (Real.exp (lamV * (max C 0 * max ((1 - p) ^ b) 1))) ?_)
-  filter_upwards [hae] with x hx
-  rw [Real.norm_of_nonneg (Real.exp_pos _).le, Real.exp_le_exp]
-  exact mul_le_mul_of_nonneg_left
-    (intervalIntegral_rpow_sub_le hp0 hp1 hβ (hab x) (hC x hx) b) hlamV
+      (blcpMomentExpr n_B lamV R_g p β_SF' α R_B r₀ a_B b_B (b : ℂ)).re :=
+  blcp_real_moment_eq hp0 hp1 hβ hlamV hRg hR_B ha_meas hb_meas hab b
+    (blp_outer_integrable_of_bounded hp0 hp1 hβ hlamV hRg ha_meas hb_meas hab hC b)
 
 private lemma plp_integrable_of_supp {lamL R_max M : ℝ} {g : ℝ × ℝ → ℝ}
     (hsm : StronglyMeasurable g) (hbd : ∀ x ∈ Ioc 0 R_max ×ˢ Ico 0 (2 * Real.pi), ‖g x‖ ≤ M)
@@ -422,6 +533,54 @@ private lemma plp_integrable_of_supp {lamL R_max M : ℝ} {g : ℝ × ℝ → �
   exact (integrableOn_const (C := M) (hs := hS_fin.ne)).mono' hsm.aestronglyMeasurable.restrict
     ((ae_restrict_iff' hS).mpr (ae_of_all _ hbd))
 
+private lemma plp_seg_integrable_of_supp
+    {lamL R_max : ℝ} {a_P b_P : ℝ × ℝ → ℝ}
+    (ha_meas : Measurable a_P) (hb_meas : Measurable b_P) (hab : ∀ x, a_P x ≤ b_P x)
+    (hsupp : ∀ x : ℝ × ℝ, R_max < x.1 → a_P x = b_P x) :
+    Integrable (fun x : ℝ × ℝ ↦ min (b_P x - a_P x) 1) (plpLineIntensity2D lamL) :=
+  plp_integrable_of_supp (lamL := lamL) (R_max := R_max) (M := 1)
+    ((hb_meas.sub ha_meas).min measurable_const).stronglyMeasurable
+    (fun x _ ↦ (Real.norm_of_nonneg (le_min (sub_nonneg.mpr (hab x)) zero_le_one)).le.trans
+      (min_le_right _ _))
+    fun x hx ↦ by simp [hsupp x hx]
+
+private lemma plp_outer_integrable_of_supp
+    {lamV lamL p β_SF' α C R_max : ℝ} {a_P b_P : ℝ × ℝ → ℝ} (hp0 : 0 < p) (hp1 : p < 1)
+    (hβ : 0 ≤ β_SF') (hlamV : 0 ≤ lamV)
+    (ha_meas : Measurable a_P) (hb_meas : Measurable b_P) (hab : ∀ x, a_P x ≤ b_P x)
+    (hC : ∀ x, b_P x - a_P x ≤ C) (hsupp : ∀ x : ℝ × ℝ, R_max < x.1 → a_P x = b_P x) (s : ℝ) :
+    Integrable (fun x : ℝ × ℝ ↦ Real.exp (lamV * (∫ v in (a_P x)..(b_P x),
+      ((condSuccessFactor p β_SF' α (plcpInterferingDist x.1 x.2 v)) ^ s - 1))) - 1)
+      (plpLineIntensity2D lamL) := by
+  have hsm0 := stronglyMeasurable_intervalIntegral_rpow_sub
+    (p := p) (β_SF' := β_SF') (α := α) (r₀ := 0) ha_meas hb_meas hab s
+  simp_rw [blcpInterferingDist_zero] at hsm0
+  exact plp_integrable_of_supp (lamL := lamL) (R_max := R_max)
+    (M := Real.exp (lamV * (max C 0 * max ((1 - p) ^ s) 1)) + 1)
+    (((continuous_sub_right (1 : ℝ)).comp
+      (Real.continuous_exp.comp (continuous_id.const_mul lamV))).comp_stronglyMeasurable hsm0)
+    (fun x _ ↦ (norm_sub_le _ _).trans <| add_le_add ((Real.norm_of_nonneg
+      (Real.exp_pos _).le).le.trans <| Real.exp_le_exp.mpr <| mul_le_mul_of_nonneg_left
+        (by simpa [blcpInterferingDist_zero] using
+          intervalIntegral_rpow_sub_le (r₀ := 0) hp0 hp1 hβ (hab x) (hC x) s) hlamV) (by simp))
+    fun x hx ↦ by simp [hsupp x hx]
+
+/-- **Lemma 3 (bounded-support arbitrary complex moments)**: for PLCP with `0 < p < 1`, when
+`b_P x - a_P x ≤ C` everywhere and `a_P x = b_P x` for `x.1 > R_max`, all complex moments
+`b : ℂ` (including `b.re < 0`) hold with no integrability assumptions. -/
+theorem plcp_moment_eq_of_bounded_support
+    {lamV lamL p β_SF' α R_P C R_max : ℝ} {a_P b_P : ℝ × ℝ → ℝ} (hp0 : 0 < p) (hp1 : p < 1)
+    (hβ : 0 ≤ β_SF') (hlamV : 0 ≤ lamV) (hlamL : 0 ≤ lamL) (hR_P : 0 < R_P)
+    (ha_meas : Measurable a_P) (hb_meas : Measurable b_P) (hab : ∀ x, a_P x ≤ b_P x)
+    (hC : ∀ x, b_P x - a_P x ≤ C) (hsupp : ∀ x : ℝ × ℝ, R_max < x.1 → a_P x = b_P x) (b : ℂ) :
+    Integrable (fun ω ↦ ((plcpCondSuccessProb p β_SF' α R_P a_P b_P ω : ℝ) : ℂ) ^ b)
+      (plcpProb lamV lamL R_P) ∧
+      ∫ ω, ((plcpCondSuccessProb p β_SF' α R_P a_P b_P ω : ℝ) : ℂ) ^ b ∂(plcpProb lamV lamL R_P) =
+        plcpMomentExpr lamV lamL p β_SF' α R_P a_P b_P b :=
+  plcp_moment_eq hp0 hp1 hβ hlamV hlamL hR_P ha_meas hb_meas hab b
+    (plp_seg_integrable_of_supp ha_meas hb_meas hab hsupp)
+    (plp_outer_integrable_of_supp hp0 hp1 hβ hlamV ha_meas hb_meas hab hC hsupp b.re)
+
 /-- **Lemma 3 (bounded-support real moments)**: for PLCP, when `b_P x - a_P x ≤ C` everywhere
 and `a_P x = b_P x` for `x.1 > R_max`, both integrability assumptions hold automatically. -/
 theorem plcp_real_moment_eq_of_bounded_support
@@ -430,25 +589,10 @@ theorem plcp_real_moment_eq_of_bounded_support
     (ha_meas : Measurable a_P) (hb_meas : Measurable b_P) (hab : ∀ x, a_P x ≤ b_P x)
     (hC : ∀ x, b_P x - a_P x ≤ C) (hsupp : ∀ x : ℝ × ℝ, R_max < x.1 → a_P x = b_P x) (b : ℝ) :
     ∫ ω, (plcpCondSuccessProb p β_SF' α R_P a_P b_P ω) ^ b ∂(plcpProb lamV lamL R_P) =
-      (plcpMomentExpr lamV lamL p β_SF' α R_P a_P b_P (b : ℂ)).re := by
-  have hsm0 := stronglyMeasurable_intervalIntegral_rpow_sub
-    (p := p) (β_SF' := β_SF') (α := α) (r₀ := 0) ha_meas hb_meas hab b
-  simp_rw [blcpInterferingDist_zero] at hsm0
-  refine plcp_real_moment_eq hp0 hp1 hβ hlamV hlamL hR_P ha_meas hb_meas hab b
-    (plp_integrable_of_supp (lamL := lamL) (R_max := R_max) (M := 1)
-      ((hb_meas.sub ha_meas).min measurable_const).stronglyMeasurable
-      (fun x _ ↦ (Real.norm_of_nonneg (le_min (sub_nonneg.mpr (hab x)) zero_le_one)).le.trans
-        (min_le_right _ _))
-      fun x hx ↦ by simp [hsupp x hx])
-    (plp_integrable_of_supp (lamL := lamL) (R_max := R_max)
-      (M := Real.exp (lamV * (max C 0 * max ((1 - p) ^ b) 1)) + 1)
-      (((continuous_sub_right (1 : ℝ)).comp
-        (Real.continuous_exp.comp (continuous_id.const_mul lamV))).comp_stronglyMeasurable hsm0)
-      (fun x _ ↦ (norm_sub_le _ _).trans <| add_le_add ((Real.norm_of_nonneg
-        (Real.exp_pos _).le).le.trans <| Real.exp_le_exp.mpr <| mul_le_mul_of_nonneg_left
-          (by simpa [blcpInterferingDist_zero] using
-            intervalIntegral_rpow_sub_le (r₀ := 0) hp0 hp1 hβ (hab x) (hC x) b) hlamV) (by simp))
-      fun x hx ↦ by simp [hsupp x hx])
+      (plcpMomentExpr lamV lamL p β_SF' α R_P a_P b_P (b : ℂ)).re :=
+  plcp_real_moment_eq hp0 hp1 hβ hlamV hlamL hR_P ha_meas hb_meas hab b
+    (plp_seg_integrable_of_supp ha_meas hb_meas hab hsupp)
+    (plp_outer_integrable_of_supp hp0 hp1 hβ hlamV ha_meas hb_meas hab hC hsupp b)
 
 /-! ### Section 4.2: Remark 2 and Corollary 1 Detection Success Probability -/
 
@@ -474,7 +618,7 @@ theorem betaSFPrime_sir_threshold {β σ_bar R α : ℝ} (hβ : β ≠ -1) :
   · have h1β : 1 + β ≠ 0 := fun h ↦ hβ (by linarith); field_simp; ring
 
 /-- PLCP detection success probability `p_{D, P}(β) = M_{1, P}(β / (1 + β))`
-(`\label{eq:cor_1}`). -/
+(Corollary 1, `eq:cor_1`). -/
 def plcpDetectionSuccessProb (lamV lamL p β σ_bar R α R_P : ℝ) (a_P b_P : ℝ × ℝ → ℝ) : ℝ :=
   ∫ ω, plcpCondSuccessProb p (betaPrime β σ_bar R α) α R_P a_P b_P ω ∂(plcpProb lamV lamL R_P)
 
@@ -485,7 +629,7 @@ theorem plcpDetectionSuccessProb_def (lamV lamL p β σ_bar R α R_P : ℝ) (a_P
         ∂(plcpProb lamV lamL R_P) := (rfl)
 
 /-- BLCP detection success probability `p_{D, B}(β) = M_{1, B}(β / (1 + β))`
-(`\label{eq:cor_2}`). -/
+(Corollary 1, `eq:cor_2`). -/
 def blcpDetectionSuccessProb (n_B : ℕ) (lamV R_g p β σ_bar R α R_B r₀ : ℝ)
     (a_B b_B : ℝ × ℝ → ℝ) : ℝ :=
   ∫ ω, blcpCondSuccessProb n_B p (betaPrime β σ_bar R α) α R_B r₀ a_B b_B ω
@@ -498,7 +642,7 @@ theorem blcpDetectionSuccessProb_def (n_B : ℕ) (lamV R_g p β σ_bar R α R_B 
       ∫ ω, blcpCondSuccessProb n_B p (betaPrime β σ_bar R α) α R_B r₀ a_B b_B ω
         ∂(blcpProb n_B lamV R_g R_B) := (rfl)
 
-/-- **Corollary 1 (`\label{eq:cor_1}`, PLCP)**: explicit closed form for
+/-- **Corollary 1 (`eq:cor_1`, PLCP)**: explicit closed form for
 `plcpDetectionSuccessProb`. -/
 theorem plcp_detectionSuccessProb_eq {lamV lamL p β σ_bar R α R_P : ℝ} {a_P b_P : ℝ × ℝ → ℝ}
     (hp0 : 0 < p) (hp1 : p ≤ 1) (hβ : 0 ≤ β) (hσ : 0 < σ_bar) (hR : 0 < R)
@@ -519,7 +663,7 @@ theorem plcp_detectionSuccessProb_eq {lamV lamL p β σ_bar R α R_P : ℝ} {a_P
       (plcp_moment_eq_of_re_nonneg (α := α) (b := ((1 : ℝ) : ℂ)) (by simp) hp0 hp1 hβ' hlamV
         hlamL hR_P ha_meas hb_meas hab hint_seg).trans (plcpMomentExpr_ofReal hp0 hp1 hβ' hR_P 1)
 
-/-- **Corollary 1 (repaired `\label{eq:cor_2}`, BLCP)**: explicit closed form for
+/-- **Corollary 1 (repaired `eq:cor_2`, BLCP)**: explicit closed form for
 `blcpDetectionSuccessProb` (ego lower limit `0` and outer exponent `n_B - 1`). -/
 theorem blcp_detectionSuccessProb_eq
     {n_B : ℕ} {lamV R_g p β σ_bar R α R_B r₀ : ℝ} {a_B b_B : ℝ × ℝ → ℝ}

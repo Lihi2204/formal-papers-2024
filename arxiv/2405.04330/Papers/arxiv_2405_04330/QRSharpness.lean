@@ -31,7 +31,7 @@ Annan Yu, *"How to reveal the rank of a matrix?"* (`arXiv:2405.04330`):
 None for the declarations in this module.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -63,6 +63,7 @@ private lemma qr_telescope_sum (k : ℕ) :
 
 /-- Explicit `(k + 1) × n` QR sharpness matrix (`§4.1`) whose Gram matrix equals
 `geSharpMat n n k`. -/
+@[expose]
 def qrSharpMat (n k : ℕ) : Matrix (Fin (k + 1)) (Fin n) ℝ :=
   Matrix.of fun r c ↦
     Real.sqrt ((k : ℝ) + 2) *

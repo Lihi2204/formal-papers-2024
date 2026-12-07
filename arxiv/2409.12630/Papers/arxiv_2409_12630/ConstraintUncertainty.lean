@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jannis Kurtz, "Bounding the Optimal Number
-   of Policies for Robust K-Adaptability", arXiv:2409.12630, https://arxiv.org/abs/2409.12630v2.
+   of Policies for Robust K-Adaptability", arXiv:2409.12630, https://arxiv.org/abs/2409.12630v3.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
 # Constraint Uncertainty in Robust $K$-Adaptability
 
 Formalization of Section 4 (before Section 4.1) of Jannis Kurtz, *"Bounding the Optimal Number
-of Policies for Robust K-Adaptability"*, `arXiv:2409.12630v2`
+of Policies for Robust K-Adaptability"*, `arXiv:2409.12630v3`
 (`main.tex`, lines 305--491).
 
 ## Main declarations
@@ -35,13 +35,13 @@ of Policies for Robust K-Adaptability"*, `arXiv:2409.12630v2`
   `isFeasible_closure_of_mem_feasibleSecondStageOn`,
   `mem_feasibleSecondStageOn_of_exists_isFeasible`,
   `feasibleSecondStageOn_nonempty_of_isRecourseStable`.
-- **General recourse-stable cover bound (`thm:num_policies_generalcover`)**:
+- **General recourse-stable cover bound (Theorem 11, `main.tex:373-442`)**:
   `twoStageConstrInnerVal_eq_kAdaptConstrInnerVal_of_cover`,
   `twoStageConstrOptVal_eq_kAdaptConstrOptVal_of_cover_feasible`,
   `twoStageConstrOptVal_eq_kAdaptConstrOptVal_of_cover`,
   `isTwoStageConstrOptimal_iff_isKAdaptConstrOptimal_of_cover_feasible`,
   `isTwoStageConstrOptimal_iff_isKAdaptConstrOptimal_of_cover`.
-- **Uncertainty-independent objective (`rem:objective_independent_of_uncertainty`)**:
+- **Uncertainty-independent objective (Remark 12, `main.tex:446-453`)**:
   `twoStageConstrInnerVal_eq_kAdaptConstrInnerVal_of_obj_indep`,
   `twoStageConstrOptVal_eq_kAdaptConstrOptVal_of_obj_indep_feasible`,
   `twoStageConstrOptVal_eq_kAdaptConstrOptVal_of_obj_indep`,
@@ -326,7 +326,7 @@ theorem iUnion_closure_eq_of_isRecourseStable {n_x n_y n_ξ m R : ℕ}
 
 end OrderAndFeasibility
 
-/-! ### 2. General Recourse-Stable Cover Bound (`thm:num_policies_generalcover`) -/
+/-! ### 2. General Recourse-Stable Cover Bound (Theorem 11, `main.tex:373-442`) -/
 
 section GeneralCoverTheorem
 
@@ -499,7 +499,7 @@ private lemma closure_region_support_bound {n_x n_y n_ξ m : ℕ}
     EReal.coe_le_coe_iff.mpr (hy_eq ▸ hzξ_le)
   exact hgy.trans hz_val_le
 
-/-- **Theorem (`\label{thm:num_policies_generalcover}`, inner equality)**: for a fixed
+/-- **Theorem 11 (`main.tex:373-442`, inner equality)**: for a fixed
 first-stage decision `x` covered by `R` recourse-stable regions `D i` (`U ⊆ ⋃ i, closure (D i)`),
 `k ≥ min (R * (n_ξ + 1)) Y₀.ncard` ensures exact equality of the `(2RO-C)` and `(k-ARO-C)` inner
 values. -/
@@ -614,7 +614,7 @@ theorem twoStageConstrOptVal_eq_kAdaptConstrOptVal_of_cover_feasible {n_x n_y n_
   · rw [twoStageConstrInnerVal_eq_top_of_not_isConstrFeasible g hx_feas]
     exact le_top
 
-/-- **Theorem (`\label{thm:num_policies_generalcover}`, optimal value)**: equality of `(2RO-C)`
+/-- **Theorem 11 (`main.tex:373-442`, optimal value)**: equality of `(2RO-C)`
 and `(k-ARO-C)` optimal values when every `x ∈ X` admits an `R`-element recourse-stable cover
 and `k ≥ min (R * (n_ξ + 1)) Y₀.ncard`. -/
 theorem twoStageConstrOptVal_eq_kAdaptConstrOptVal_of_cover {n_x n_y n_ξ m R : ℕ}
@@ -688,11 +688,11 @@ theorem isTwoStageConstrOptimal_iff_isKAdaptConstrOptimal_of_cover {n_x n_y n_ξ
 
 end GeneralCoverTheorem
 
-/-! ### 3. Uncertainty-Independent Objective (`rem:objective_independent_of_uncertainty`) -/
+/-! ### 3. Uncertainty-Independent Objective (Remark 12, `main.tex:446`) -/
 
 section ObjectiveIndependent
 
-/-- **Remark (`\label{rem:objective_independent_of_uncertainty}`, inner equality)**: when `g` is
+/-- **Remark 12 (inner equality)**: when `g` is
 independent of `ξ`, each nonempty recourse-stable region `D i` requires only a single minimizer
 of `gBar x` over `Y_{D_i}(x)`, tightening the threshold to `k ≥ min R Y₀.ncard`. -/
 theorem twoStageConstrInnerVal_eq_kAdaptConstrInnerVal_of_obj_indep {n_x n_y n_ξ m R : ℕ}
@@ -951,18 +951,21 @@ lemma ofAffine_def (sys : AffineConstrSystem n_x n_y d m) :
 lemma ofAffine_a_apply (sys : AffineConstrSystem n_x n_y d m)
     (i : Fin m) (ξ : EuclidVec d) (j : Fin n_x) :
     (ofAffine sys).a i ξ j = sys.evalA ξ i j := by
+  let _ := sys.A0
   simp only [ofAffine]
 
 @[simp]
 lemma ofAffine_b_apply (sys : AffineConstrSystem n_x n_y d m)
     (i : Fin m) (j : Fin n_y) :
     (ofAffine sys).b i j = sys.B0 i j := by
+  let _ := sys.B0
   simp only [ofAffine]
 
 @[simp]
 lemma ofAffine_h_apply (sys : AffineConstrSystem n_x n_y d m)
     (i : Fin m) (ξ : EuclidVec d) :
     (ofAffine sys).h i ξ = sys.evalH ξ i := by
+  let _ := sys.h0
   simp only [ofAffine]
 
 theorem ofAffine_isFeasible_iff (sys : AffineConstrSystem n_x n_y d m)
@@ -1006,6 +1009,7 @@ theorem ofAffine_continuous_a (sys : AffineConstrSystem n_x n_y d m) (i : Fin m)
 
 theorem ofAffine_continuous_h (sys : AffineConstrSystem n_x n_y d m) (i : Fin m) :
     Continuous ((ofAffine sys).h i) := by
+  let _ := sys.h0
   simp only [ofAffine, AffineConstrSystem.evalH_def, Pi.add_apply, Matrix.mulVec, dotProduct]
   have hcoord : ∀ r : Fin d, Continuous (fun ξ : EuclidVec d ↦ ξ r) :=
     fun r ↦ PiLp.continuous_apply 2 (fun _ ↦ ℝ) r

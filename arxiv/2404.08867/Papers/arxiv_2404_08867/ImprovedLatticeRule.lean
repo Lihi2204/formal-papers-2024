@@ -500,7 +500,7 @@ theorem coordShiftVec_rankOnePoint_eq_zero_forall_iff {d n : ℕ} (hd : 0 < d) (
       rw [coordShiftVec_rankOnePoint_last hd hn hzd j, hmod]
       simp
 
-/-- Concrete Figure 3 (`\label{fig.3}`, `d = 2, n = 81, z = (1, 4)`) non-constant
+/-- Concrete Figure 3 (`d = 2, n = 81, z = (1, 4)`) non-constant
 shift and constant-shift pullback obstruction: `coordShiftVec` vanishes at `j = 1` and equals
 `-(3 / 81 : ℝ) ≠ 0` at `j = 21`; consequently no constant shift `b : Fin 2 → ℝ` satisfies
 `A x_j + b = y_j` for all `0 ≤ j < 81`, and any constant shift `b` leaves `81` distinct second

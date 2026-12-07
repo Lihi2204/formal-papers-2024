@@ -37,6 +37,16 @@ specialization.
 
 - `AVFR4NE_MOR2025_R2.tex` (`arXiv:2406.02413v4`), `le:AVFR4NE_key_estimate`,
   `eq:AVFR4NE_constants`, `eq:AVFR4NE_para_update2`, `le:bound_Qk`, and `le:bound_Lk`.
+
+## Formalization notes
+
+- `betaBarSublinear` uses the un-capped threshold $\rho / ([\rho + (r+1)(\Theta + \hat{\Theta})]L)$,
+  omitting the $\frac{1}{(r+1)L}$ branch from $\bar{\beta} := \min\{\cdot, \frac{1}{(r+1)L}\}$ in
+  `eq:AVFR4NE_constants` of `arXiv:2406.02413v4`. Since `le_AVFR4NE_auxiliary_lemma2` in
+  `SublinearRate.lean` proves the $Z_k$ bound unconditionally for all $0 < \beta \le L^{-1}$, this
+  strictly strengthens `th_AVFR4NE_convergence`, `th_AVFR4NE_as_convergence`, and
+  `th_AVFR4NI_convergence_*` relative to `v4`'s $\min$-capped $\bar{\beta}$ and enables
+  `co_SAGA_complexity` at the boundary $b = 4 n^{2/3}$ where $\beta = \frac{1}{4L}$.
 -/
 
 namespace Papers.arxiv_2406_02413
@@ -48,8 +58,11 @@ public section
 
 /-! ### Constants and Parameter Schedules (`eq:AVFR4NE_constants`, `eq:AVFR4NE_para_update2`) -/
 
-/-- Upper stepsize threshold $\bar{\beta}$ (`eq:AVFR4NE_constants`) for sublinear convergence of
-`(VFKM)`. -/
+/-- Un-capped upper stepsize threshold $\rho / ([\rho + (r + 1)(\Theta + \hat{\Theta})] L)$ for
+sublinear convergence of `(VFKM)`. Relative to `eq:AVFR4NE_constants` in `arXiv:2406.02413v4`
+($\bar{\beta} := \min\{\rho / ([\rho + (r + 1)(\Theta + \hat{\Theta})] L),\, 1 / ((r + 1) L)\}$),
+this omits the $1 / ((r + 1) L)$ cap, strictly strengthening the resulting convergence theorems and
+allowing $\beta = 1 / (4 L)$ at the $b = 4 n^{2/3}$ boundary of `co:SAGA_complexity`. -/
 noncomputable def betaBarSublinear (r rho theta thetaHat L : ℝ) : ℝ :=
   rho / ((rho + (r + 1) * (theta + thetaHat)) * L)
 

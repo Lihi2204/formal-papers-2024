@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Peter Bouwknegt, Shane Chern, Bolin Han,
-   "q-Identities for parafermion theories", arXiv:2403.03464 (v1),
+   "q-Identities for parafermion theories", arXiv:2403.03464 (v2),
    https://arxiv.org/abs/2403.03464. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Papers.arxiv_2403_03464.Transforms
 
 This module formalizes Section 4.1 and the untwisted part of Section 4.2 (Theorem `\ref{th:A2lat}`,
 equations `\eqref{eq:A3unshf}`--`\eqref{eq:A3orb}`, together with `\eqref{eq:VOA-2}`) of
-Bouwknegt, Chern, and Han, *"q-Identities for parafermion theories"* (`arXiv:2403.03464v1`),
+Bouwknegt, Chern, and Han, *"q-Identities for parafermion theories"* (`arXiv:2403.03464v2`),
 under standard Lean axioms.
 
 ## Main declarations
@@ -68,7 +68,7 @@ under standard Lean axioms.
 
 ## Formalization notes
 
-* Section 4.1 (`arXiv:2403.03464v1`, display for $\chi_1$): the printed equality
+* Section 4.1 (`arXiv:2403.03464v2`, display for $\chi_1$): the printed equality
   $\chi_1 = \eta(\tau)^{-2} \eta(2\tau)^2$ omits a factor of $2$, because the bilateral sum
   $\sum_{n \in \mathbb{Z}} q^{\frac{1}{2}(n + 1/2)^2} = 2 q^{1/8} \psi(q)$ pairs $n \ge 0$ with
   $-1 - n < 0$. The corrected identity is proved in `chiA1_1_eq_two_mul_eta`, and

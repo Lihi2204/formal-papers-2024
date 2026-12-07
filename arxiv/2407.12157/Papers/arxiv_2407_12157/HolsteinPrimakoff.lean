@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: W. S. Chung, H. Hassanabadi, L. M. Nieto,
    S. Zarrinkamar, "Parity-deformed $sl(2,R)$, $su(2)$ and $so(3)$ Algebras: a Basis for Quantum
-   Optics and Quantum Communications Applications", arXiv:2407.12157 (v1),
+   Optics and Quantum Communications Applications", arXiv:2407.12157 (v3),
    https://arxiv.org/abs/2407.12157. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -50,7 +50,7 @@ results use standard Lean axioms.
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2407.12157v1`), Section 4.2 (eqs. (595)–(614),
+`main.tex` (`arXiv:2407.12157v3`), Section 4.2 (eqs. (595)–(614),
 lines 591–615).
 
 ## Formalization notes

@@ -176,7 +176,7 @@ lemma projModOne_dissipativeEdgeMap_iterate {Sq : Type*} (P : DissipativeSystem 
   | zero => rfl
   | succ n ih =>
     rw [Function.iterate_succ_apply', Function.iterate_succ_apply',
-      projModOne_dissipativeEdgeMap, ih]
+      projModOne_dissipativeEdgeMap P α, ih]
 
 lemma dissipativeEdgeMap_iterate_snd_mem_Ico {Sq : Type*} (P : DissipativeSystem Sq) (α : ℝ)
     (n : ℕ) {q : Sq × ℝ} (hq : q.2 ∈ Ico 0 1) :
@@ -227,6 +227,7 @@ lemma sheetFlatEquiv_apply {Sq : Type*} [Fintype Sq] [MeasurableSpace Sq]
     [MeasurableSingletonClass Sq] (P : DissipativeSystem Sq) (p : Sq × Ico (0 : ℝ) 1) :
     (sheetFlatEquiv P p : ℝ) = (Fintype.equivFin Sq p.1 : ℝ) + p.2.1 := by
   rw [sheetFlatEquiv, MeasurableEquiv.trans_apply, flatSheetEquiv_apply]
+  have _ := P
   rfl
 
 /-- Flattened `[0, s)` representation `f_α : [0, s) → [0, s)` (`eq6.3`) of `P.dissipativeEdgeMap α`.
@@ -266,7 +267,7 @@ lemma flatProjModOne_sheetFlatEquiv {Sq : Type*} [Fintype Sq] [MeasurableSpace S
     [MeasurableSingletonClass Sq] (P : DissipativeSystem Sq)
     (p : Sq × Ico (0 : ℝ) 1) :
     flatProjModOne (sheetFlatEquiv P p : ℝ) = p.2.1 := by
-  rw [flatProjModOne_def, sheetFlatEquiv_apply, add_comm,
+  rw [flatProjModOne_def, sheetFlatEquiv_apply P, add_comm,
     ← Int.cast_natCast (Fintype.equivFin Sq p.1 : ℕ),
     Int.fract_add_intCast, Int.fract_eq_self.mpr p.2.2]
 

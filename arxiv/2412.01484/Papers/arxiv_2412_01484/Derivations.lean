@@ -20,8 +20,8 @@ import Mathlib.Data.Set.Finite.Lattice
 # Example Derivations and Calculus Interderivability
 
 This module formalizes:
-- Example derivations in `\label{ex::Wedding}` (`\label{fig::Examples}`(a)-(c)): the Wedding /
-  Brexit deduction (`wedding_closedTab`), the derivability of rule $(\mathsf{DD})$
+- Example derivations in Example 2 (`main.tex:495`, Figure 3(a)–(c), `main.tex:387-492`):
+  the Wedding / Brexit deduction (`wedding_closedTab`), the derivability of rule $(\mathsf{DD})$
   (`ddRule_derivable`), and the tableau proof of the Barcan formula (`barcan_tabProof`).
 - Interderivability between $\mathscr{TC} + (\mathsf{cut})$ and $\mathscr{TC}'$, including the
   derivations of
@@ -30,12 +30,12 @@ This module formalizes:
 
 ## Main declarations
 
-- `Papers.arxiv_2412_01484.wedding_closedTab`: closed tableau for `\label{ex::Wedding}`
-  (`\label{fig::Examples}(a)`).
+- `Papers.arxiv_2412_01484.wedding_closedTab`: closed tableau for Example 2
+  (Figure 3(a), `main.tex:387-426, 495-503`).
 - `Papers.arxiv_2412_01484.ddRule_derivable`: derivability of rule $(\mathsf{DD})$
-  (`\label{fig::Examples}(b)`).
+  (Figure 3(b), `main.tex:427-464, 505-509`).
 - `Papers.arxiv_2412_01484.barcan_tabProof`: tableau proof of the Barcan formula
-  (`\label{fig::Examples}(c)`).
+  (Figure 3(c), `main.tex:465-492, 511-514`).
 - `Papers.arxiv_2412_01484.closedTab_tchflk_to_prime`,
   `Papers.arxiv_2412_01484.closedTab_tchflkPrime_to_cut`: simulation from $\mathscr{TC}$ to
   $\mathscr{TC}'$ and from $\mathscr{TC}'$ to $\mathscr{TC} + (\mathsf{cut})$.
@@ -47,12 +47,12 @@ This module formalizes:
 
 ## Formalization Notes
 
-- For `(a)` and `(b)` of `\label{fig::Examples}`, the paper draws derivations starting from
+- For `(a)` and `(b)` of Figure 3 (`main.tex:387-464`), the paper draws derivations starting from
   nominal-prefixed branches `@_{\bm{j}_1} ...`; `wedding_closedTab` and `ddRule_derivable`
   faithfully follow those trees (and yield `TabProof`s of the corresponding implications).
-- In `\label{fig::Examples}(c)` (the Barcan proof), the figure draws the root without
+- In Figure 3(c) (`main.tex:465-492`, the Barcan proof), the figure draws the root without
   `@_{\bm{j}_1}` / fresh nominal choice, which we package into a full `TabProof .tchflk`.
-- For `\label{lem::equivalence}`: every closed tableau in $\mathscr{TC}$ simulates directly into
+- For Lemma 9 (`main.tex:745-747`): every closed tableau in $\mathscr{TC}$ simulates directly into
   $\mathscr{TC}'$ (`closedTab_tchflk_to_prime`), and every closed tableau in $\mathscr{TC}'$
   simulates into $\mathscr{TC} + (\mathsf{cut})$ (`closedTab_tchflkPrime_to_cut`); elimination of
   `cut` back to plain $\mathscr{TC}$ fails in general (formalized in `Completeness.lean`).
@@ -68,21 +68,22 @@ universe u v w
 
 section ExampleDerivations
 
-/-- Predicates `W` (wedding), `M` (moved to), and `B` (Brexit) for `\label{ex::Wedding}`. -/
+/-- Predicates `W` (wedding), `M` (moved to), and `B` (Brexit) for Example 2 (`main.tex:495`). -/
 inductive WeddingPred : ℕ → Type
   | W : WeddingPred 2
   | M : WeddingPred 3
   | B : WeddingPred 0
   deriving DecidableEq
 
-/-- Individual constants `t` (Tricia), `j` (John), and `l` (London) for `\label{ex::Wedding}`. -/
+/-- Individual constants `t` (Tricia), `j` (John), and `l` (London) for Example 2
+(`main.tex:495`). -/
 inductive WeddingCons : Type
   | t : WeddingCons
   | j : WeddingCons
   | l : WeddingCons
   deriving DecidableEq
 
-/-- The Wedding / Brexit deduction (`\label{ex::Wedding}`, `\label{fig::Examples}(a)`):
+/-- The Wedding / Brexit deduction (Example 2, `main.tex:495`, Figure 3(a), `main.tex:387-426`):
 $@_{\bm{j}_1}@_{\imath x\,W(t,j)} M(t,j,l),\,
 @_{\bm{j}_1}@_{\imath x\,W(t,j)}\imath y\,B,\,
 \neg @_{\bm{j}_1}@_{\imath y\,B} M(t,j,l)$ closes in $\mathscr{TC}$. -/
@@ -167,7 +168,7 @@ theorem wedding_closedTab (j₁ : ℕ) :
     rw [List.mem_singleton] at hC; subst hC
     exact .closed _ (by simp)
 
-/-- Derivability of rule $(\mathsf{DD})$ (`\label{fig::Examples}(b)`):
+/-- Derivability of rule $(\mathsf{DD})$ (Figure 3(b), `main.tex:427-464`):
 $@_{\bm{j}_1}@_{\imath x\,\varphi}\imath y\,\psi,\,
 @_{\bm{j}_1}@_{\imath x\,\varphi}\chi,\,
 \neg @_{\bm{j}_1}@_{\imath y\,\psi}\chi$ closes in $\mathscr{TC}$ whenever `Nom` is infinite. -/
@@ -242,7 +243,7 @@ theorem ddRule_derivable {Pred : ℕ → Type u} {Cons : Type v} {Nom : Type w} 
 
 /-- Tableau proof of the Barcan formula
 $\mathsf{F}(\exists x\,\varphi) \to \exists x\,\mathsf{F}\varphi$
-in $\mathscr{TC}$ (`\label{fig::Examples}(c)`). -/
+in $\mathscr{TC}$ (Figure 3(c), `main.tex:465-492`). -/
 theorem barcan_tabProof {Pred : ℕ → Type u} {Cons : Type v} {Nom : Type w} [Infinite Nom]
     (x : ℕ) (φ : Form Pred Cons Nom) :
     TabProof .tchflk ((Form.future (.ex x φ)).imp (.ex x (.future φ))) := by
@@ -341,16 +342,16 @@ theorem barcan_tabProof {Pred : ℕ → Type u} {Cons : Type v} {Nom : Type w} [
 
 end ExampleDerivations
 
-/-! ### Calculus Interderivability (`\label{lem::equivalence}` and `\label{fig::Derivability}`) -/
+/-! ### Calculus Interderivability (Lemma 9, `main.tex:745`, and Figure 4, `main.tex:751`) -/
 
 section Equivalence
 
 variable {Pred : ℕ → Type u} {Cons : Type v} {Nom : Type w}
 
 /-- Every closed tableau in $\mathscr{TC}$ (or $\mathscr{TC}$ with `@_j ⊥ / ⊥`) can be simulated
-in $\mathscr{TC}'$ (via `\label{fig::Derivability}(b)` for $(\imath_2^o)$ and the corresponding
+in $\mathscr{TC}'$ (via Figure 4(b), `main.tex:751-803`, for $(\imath_2^o)$ and the corresponding
 derivation for $(\imath_2^t)$) whenever the initial branch has finitely many free object variables
-and nominals (`\label{lem::equivalence}`, forward direction). -/
+and nominals (Lemma 9, `main.tex:745-747`, forward direction). -/
 theorem closedTab_to_prime {v : CalculusVariant} (hnc : v.allowsCut = false)
     {B : Set (Form Pred Cons Nom)}
     (hFinF : (BranchFVars B).Finite) (hFinN : (BranchNoms B).Finite)
@@ -528,7 +529,7 @@ theorem closedTab_tchflkAtBot_to_primeAtBot {B : Set (Form Pred Cons Nom)}
 
 /-- Every closed tableau in $\mathscr{TC}'$ (or $\mathscr{TC}'$ with `@_j ⊥ / ⊥`) can be
 simulated in $\mathscr{TC} + (\mathsf{cut})$ (preserving `allowsAtBot`), via
-`\label{fig::Derivability}(a)` for $(\imath_2^o)'$ and the corresponding cut derivation for
+Figure 4(a) (`main.tex:751-803`) for $(\imath_2^o)'$ and the corresponding cut derivation for
 $(\imath_2^t)'$. -/
 theorem closedTab_to_cut [Infinite Nom] {v : CalculusVariant} {B : Set (Form Pred Cons Nom)}
     (hFinF : (BranchFVars B).Finite) (hFinN : (BranchNoms B).Finite)

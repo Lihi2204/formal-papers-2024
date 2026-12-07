@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Alex Kalbach, Ted Chinburg,
-"LLL Algorithm for Lattice Basis Reduction", arXiv:2410.22196 (v1),
-https://arxiv.org/abs/2410.22196v1. Original paper copyright (c) 2024 the author(s),
+"LLL Algorithm for Lattice Basis Reduction", arXiv:2410.22196 (v2),
+https://arxiv.org/abs/2410.22196v2. Original paper copyright (c) 2024 the author(s),
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4;
@@ -19,7 +19,7 @@ bases), total schoolbook bit-operation complexity (`O(k¹⁴)` for rational base
 `Asymptotics.IsBigO` formulations, the unified correctness-and-polynomial-time theorem for rational
 input bases (Theorem 4.9), and a concrete non-integer rational non-vacuity witness from Section 4
 of Alex Kalbach and Ted Chinburg, *LLL Algorithm for Lattice Basis Reduction*
-(`arXiv:2410.22196v1`).
+(`arXiv:2410.22196v2`).
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ of Alex Kalbach and Ted Chinburg, *LLL Algorithm for Lattice Basis Reduction*
 ## Source correspondence
 
 Corresponds to Section 4 (`main.tex:598-606, 610-638`) of `main.tex`
-(`arXiv:2410.22196v1`):
+(`arXiv:2410.22196v2`):
 - Integer total arithmetic operations `O(k⁷)` (`main.tex:604-606`):
   `Papers.arxiv_2410_22196.lllIntTotalArithOps_le_poly`,
   `Papers.arxiv_2410_22196.isBigO_lllIntTotalArithOps`,

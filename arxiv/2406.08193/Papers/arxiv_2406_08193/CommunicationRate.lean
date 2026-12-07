@@ -143,8 +143,8 @@ private theorem kernelOrcEncoder_ae_eq_orcEncoder
   have hae_Q : (fun x ↦ (Kernel.rnDeriv P (Kernel.const W Q) w x).toReal) =ᵐ[Q]
       rnDensity P Q w :=
     hae0.mono fun x hx ↦ by
-      change (Kernel.rnDeriv P (Kernel.const W Q) w x).toReal = ((P w).rnDeriv Q x).toReal
-      rw [hx]
+      dsimp only
+      rw [rnDensity_def, hx]
   have hae_cb : ∀ᵐ c : Fin N → W ∂(codebookMeasure Q N), ∀ i : Fin N,
       (Kernel.rnDeriv P (Kernel.const W Q) w (c i)).toReal = rnDensity P Q w (c i) := by
     rw [codebookMeasure_def]

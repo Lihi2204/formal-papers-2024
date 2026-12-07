@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ravi Dwivedi, Vivek Sahai, "On the discrete
-   analogues of Appell function $F_4$", arXiv:2402.18931, https://arxiv.org/abs/2402.18931v1.
+   analogues of Appell function $F_4$", arXiv:2402.18931, https://arxiv.org/abs/2402.18931v2.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,48 +20,50 @@ Difference Equations, Difference-Differential Equations, and Euler--Gamma Integr
 
 Formal and analytic difference equations for $\mathcal{F}_4^{(1)}$, difference-differential
 equations for $\mathcal{F}_4^{(2)}$, and terminating Euler--Gamma integral representations with
-non-terminating divergence counterexamples from Dwivedi and Sahai (`arXiv:2402.18931v1`).
+non-terminating divergence counterexamples from Dwivedi and Sahai (`arXiv:2402.18931v2`).
 
 ## Main declarations
 
-* `Hypergeometric.discreteTheta_neg_one_pow_ascPochhammer_mul`.
-* `Hypergeometric.seriesDiscreteTheta`, `Hypergeometric.seriesDiscreteTheta_def`,
-  `Hypergeometric.seriesDiscreteTheta_apply`, `Hypergeometric.coeff_seriesDiscreteTheta`.
-* `Hypergeometric.bivDiscreteEulerShift`, `Hypergeometric.bivDiscreteEulerShift_def`,
-  `Hypergeometric.bivDiscreteEulerShift_apply`,
-  `Hypergeometric.bivDiscreteEulerShift_eq_discreteTheta`,
-  `Hypergeometric.bivDiscreteEulerShift_eq_seriesDiscreteTheta`,
-  `Hypergeometric.coeff_bivDiscreteEulerShift`.
-* `Hypergeometric.discreteAppellF4₁Series_diffEq_fst`,
-  `Hypergeometric.discreteAppellF4₁Series_diffEq_snd`,
-  `Hypergeometric.discreteAppellF4₁Series_zero_zero_diffEq_fst`,
-  `Hypergeometric.discreteAppellF4₁Series_zero_zero_diffEq_snd`,
-  `Hypergeometric.discreteAppellF4₁_diffEq_fst`,
-  `Hypergeometric.discreteAppellF4₁_diffEq_snd`,
-  `Hypergeometric.discreteAppellF4₁_diffEq_witness`.
-* `Hypergeometric.discreteAppellF4₂Series_diffEq_fst`,
-  `Hypergeometric.discreteAppellF4₂Series_diffEq_snd`,
-  `Hypergeometric.discreteAppellF4₂_diffEq_fst`,
-  `Hypergeometric.discreteAppellF4₂_diffEq_snd`,
-  `Hypergeometric.discreteAppellF4₂_diffEq_witness`.
-* `Hypergeometric.integrableOn_discreteAppellF4₁_kernel_fst`,
-  `Hypergeometric.discreteAppellF4₁_eq_integral_fst`,
-  `Hypergeometric.integrableOn_discreteAppellF4₁_kernel_snd`,
-  `Hypergeometric.discreteAppellF4₁_eq_integral_snd`,
-  `Hypergeometric.discreteAppellF4₁_eq_integral_witness`,
-  `Hypergeometric.not_summable_integral_kernel_at_half`.
+* `Papers.arxiv_2402_18931.discreteTheta_neg_one_pow_ascPochhammer_mul`.
+* `Papers.arxiv_2402_18931.seriesDiscreteTheta`, `Papers.arxiv_2402_18931.seriesDiscreteTheta_def`,
+  `Papers.arxiv_2402_18931.seriesDiscreteTheta_apply`,
+  `Papers.arxiv_2402_18931.coeff_seriesDiscreteTheta`.
+* `Papers.arxiv_2402_18931.bivDiscreteEulerShift`,
+  `Papers.arxiv_2402_18931.bivDiscreteEulerShift_def`,
+  `Papers.arxiv_2402_18931.bivDiscreteEulerShift_apply`,
+  `Papers.arxiv_2402_18931.bivDiscreteEulerShift_eq_discreteTheta`,
+  `Papers.arxiv_2402_18931.bivDiscreteEulerShift_eq_seriesDiscreteTheta`,
+  `Papers.arxiv_2402_18931.coeff_bivDiscreteEulerShift`.
+* `Papers.arxiv_2402_18931.discreteAppellF4₁Series_diffEq_fst`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₁Series_diffEq_snd`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₁Series_zero_zero_diffEq_fst`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₁Series_zero_zero_diffEq_snd`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₁_diffEq_fst`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₁_diffEq_snd`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₁_diffEq_witness`.
+* `Papers.arxiv_2402_18931.discreteAppellF4₂Series_diffEq_fst`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₂Series_diffEq_snd`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₂_diffEq_fst`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₂_diffEq_snd`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₂_diffEq_witness`.
+* `Papers.arxiv_2402_18931.integrableOn_discreteAppellF4₁_kernel_fst`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₁_eq_integral_fst`,
+  `Papers.arxiv_2402_18931.integrableOn_discreteAppellF4₁_kernel_snd`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₁_eq_integral_snd`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₁_eq_integral_witness`,
+  `Papers.arxiv_2402_18931.not_summable_integral_kernel_at_half`.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2402.18931v1`, `namespace Hypergeometric`):
+* `main.tex` (`arXiv:2402.18931v2`, `namespace Papers.arxiv_2402_18931`):
   - Section 2 (`lines 207–210`, Eq. `(209)`):
     `discreteTheta_neg_one_pow_ascPochhammer_mul`.
-  - Section 2 (`lines 211–232`, `\eqref{1.15}`, `\eqref{1.16}`):
+  - Section 2 (`lines 211–232`, Eqs. `(2.15)` and `(2.16)`):
     `discreteAppellF4₁Series_diffEq_fst`, `discreteAppellF4₁Series_diffEq_snd`,
     `discreteAppellF4₁_diffEq_fst`, `discreteAppellF4₁_diffEq_snd` (with `(0, 0)` classical
     Appell PDE specializations `discreteAppellF4₁Series_zero_zero_diffEq_fst`,
     `discreteAppellF4₁Series_zero_zero_diffEq_snd`).
-  - Section 2 (`lines 309–326`, `\eqref{3.9}`, `\eqref{2.14}`):
+  - Section 2 (`lines 309–326`, Eqs. `(2.18)` and `(2.20)`):
     `integrableOn_discreteAppellF4₁_kernel_fst`, `discreteAppellF4₁_eq_integral_fst`,
     `integrableOn_discreteAppellF4₁_kernel_snd`, `discreteAppellF4₁_eq_integral_snd`, and
     `not_summable_integral_kernel_at_half`.
@@ -71,7 +73,7 @@ non-terminating divergence counterexamples from Dwivedi and Sahai (`arXiv:2402.1
 
 ## Formalization Notes
 
-* Section 2 (`lines 309–321`, `\eqref{3.9}`, `\eqref{2.14}`) of `arXiv:2402.18931v1` states the
+* Section 2 (`lines 309–321`, Eqs. `(2.18)` and `(2.20)`) of `arXiv:2402.18931v2` states the
   Euler--Gamma integral representations for general complex `a, b, t₁, t₂` and writes `k₁, k₂`
   on the left-hand side against a common `k` on the right-hand side. For convergence of the
   Gamma moment integrals and the Kampé de Fériet integrand series inside `(0, ∞)`, one needs
@@ -83,11 +85,13 @@ non-terminating divergence counterexamples from Dwivedi and Sahai (`arXiv:2402.1
   `(\frac{1}{k}\Theta + b)`, matching `\Theta_t` in the preceding factor.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
-namespace Hypergeometric
+namespace Papers.arxiv_2402_18931
+
+open Hypergeometric
 
 open Complex Finset Polynomial
 open scoped Nat Topology
@@ -104,18 +108,18 @@ theorem discreteTheta_neg_one_pow_ascPochhammer_mul (n k : ℕ) (t : ℂ) :
 
 /-- Coefficientwise discrete Euler operator `t • (F t - F (t - 1))` on
 `F : ℂ → MvPowerSeries σ ℂ`. -/
-def seriesDiscreteTheta {σ : Type*} (F : ℂ → MvPowerSeries σ ℂ) (t : ℂ) :
+@[expose] def seriesDiscreteTheta {σ : Type*} (F : ℂ → MvPowerSeries σ ℂ) (t : ℂ) :
     MvPowerSeries σ ℂ := t • (F t - F (t - 1))
 
-/-- Definitional expansion of `Hypergeometric.seriesDiscreteTheta`. -/
+/-- Definitional expansion of `Papers.arxiv_2402_18931.seriesDiscreteTheta`. -/
 theorem seriesDiscreteTheta_def {σ : Type*} (F : ℂ → MvPowerSeries σ ℂ) :
     seriesDiscreteTheta F = fun t ↦ t • (F t - F (t - 1)) := rfl
 
-/-- Pointwise evaluation of `Hypergeometric.seriesDiscreteTheta`. -/
+/-- Pointwise evaluation of `Papers.arxiv_2402_18931.seriesDiscreteTheta`. -/
 theorem seriesDiscreteTheta_apply {σ : Type*} (F : ℂ → MvPowerSeries σ ℂ) (t : ℂ) :
     seriesDiscreteTheta F t = t • (F t - F (t - 1)) := rfl
 
-/-- Coefficient extraction for `Hypergeometric.seriesDiscreteTheta`. -/
+/-- Coefficient extraction for `Papers.arxiv_2402_18931.seriesDiscreteTheta`. -/
 @[simp, grind =]
 theorem coeff_seriesDiscreteTheta {σ : Type*} (F : ℂ → MvPowerSeries σ ℂ) (t : ℂ)
     (d : σ →₀ ℕ) : MvPowerSeries.coeff d (seriesDiscreteTheta F t) =
@@ -124,26 +128,26 @@ theorem coeff_seriesDiscreteTheta {σ : Type*} (F : ℂ → MvPowerSeries σ ℂ
 
 /-- Combined shifted discrete Euler operator `(k₁⁻¹ Θ₁ + k₂⁻¹ Θ₂ + lam) G s₁ s₂` on
 `G : ℂ → ℂ → M`. -/
-def bivDiscreteEulerShift {M : Type*} [AddCommGroup M] [Module ℂ M]
+@[expose] def bivDiscreteEulerShift {M : Type*} [AddCommGroup M] [Module ℂ M]
     (k₁ k₂ : ℕ) (lam : ℂ) (G : ℂ → ℂ → M) (s₁ s₂ : ℂ) : M :=
   (k₁ : ℂ)⁻¹ • (s₁ • (G s₁ s₂ - G (s₁ - 1) s₂)) +
     (k₂ : ℂ)⁻¹ • (s₂ • (G s₁ s₂ - G s₁ (s₂ - 1))) + lam • G s₁ s₂
 
-/-- Definitional expansion of `Hypergeometric.bivDiscreteEulerShift`. -/
+/-- Definitional expansion of `Papers.arxiv_2402_18931.bivDiscreteEulerShift`. -/
 theorem bivDiscreteEulerShift_def {M : Type*} [AddCommGroup M] [Module ℂ M]
     (k₁ k₂ : ℕ) (lam : ℂ) (G : ℂ → ℂ → M) :
     bivDiscreteEulerShift k₁ k₂ lam G = fun s₁ s₂ ↦
       (k₁ : ℂ)⁻¹ • (s₁ • (G s₁ s₂ - G (s₁ - 1) s₂)) +
         (k₂ : ℂ)⁻¹ • (s₂ • (G s₁ s₂ - G s₁ (s₂ - 1))) + lam • G s₁ s₂ := rfl
 
-/-- Pointwise evaluation of `Hypergeometric.bivDiscreteEulerShift`. -/
+/-- Pointwise evaluation of `Papers.arxiv_2402_18931.bivDiscreteEulerShift`. -/
 theorem bivDiscreteEulerShift_apply {M : Type*} [AddCommGroup M] [Module ℂ M]
     (k₁ k₂ : ℕ) (lam : ℂ) (G : ℂ → ℂ → M) (s₁ s₂ : ℂ) :
     bivDiscreteEulerShift k₁ k₂ lam G s₁ s₂ =
       (k₁ : ℂ)⁻¹ • (s₁ • (G s₁ s₂ - G (s₁ - 1) s₂)) +
         (k₂ : ℂ)⁻¹ • (s₂ • (G s₁ s₂ - G s₁ (s₂ - 1))) + lam • G s₁ s₂ := rfl
 
-/-- Expansion of `Hypergeometric.bivDiscreteEulerShift` on `ℂ`-valued functions via
+/-- Expansion of `Papers.arxiv_2402_18931.bivDiscreteEulerShift` on `ℂ`-valued functions via
 `DiscreteDiff.discreteTheta`. -/
 theorem bivDiscreteEulerShift_eq_discreteTheta (k₁ k₂ : ℕ) (lam : ℂ) (G : ℂ → ℂ → ℂ)
     (s₁ s₂ : ℂ) : bivDiscreteEulerShift k₁ k₂ lam G s₁ s₂ =
@@ -152,8 +156,8 @@ theorem bivDiscreteEulerShift_eq_discreteTheta (k₁ k₂ : ℕ) (lam : ℂ) (G 
   rw [bivDiscreteEulerShift_apply, DiscreteDiff.discreteTheta_apply,
     DiscreteDiff.discreteTheta_apply]; simp only [smul_eq_mul]
 
-/-- Expansion of `Hypergeometric.bivDiscreteEulerShift` on `MvPowerSeries` families via
-`Hypergeometric.seriesDiscreteTheta`. -/
+/-- Expansion of `Papers.arxiv_2402_18931.bivDiscreteEulerShift` on `MvPowerSeries` families via
+`Papers.arxiv_2402_18931.seriesDiscreteTheta`. -/
 theorem bivDiscreteEulerShift_eq_seriesDiscreteTheta {σ : Type*}
     (k₁ k₂ : ℕ) (lam : ℂ) (G : ℂ → ℂ → MvPowerSeries σ ℂ) (s₁ s₂ : ℂ) :
     bivDiscreteEulerShift k₁ k₂ lam G s₁ s₂ =
@@ -161,7 +165,8 @@ theorem bivDiscreteEulerShift_eq_seriesDiscreteTheta {σ : Type*}
         (k₂ : ℂ)⁻¹ • seriesDiscreteTheta (fun v ↦ G s₁ v) s₂ + lam • G s₁ s₂ := by
   rw [bivDiscreteEulerShift_apply, seriesDiscreteTheta_apply, seriesDiscreteTheta_apply]
 
-/-- Coefficient extraction for `Hypergeometric.bivDiscreteEulerShift` on `MvPowerSeries`. -/
+/-- Coefficient extraction for `Papers.arxiv_2402_18931.bivDiscreteEulerShift` on `MvPowerSeries`.
+-/
 @[simp, grind =]
 theorem coeff_bivDiscreteEulerShift {σ : Type*}
     (k₁ k₂ : ℕ) (lam : ℂ) (G : ℂ → ℂ → MvPowerSeries σ ℂ) (s₁ s₂ : ℂ) (d : σ →₀ ℕ) :
@@ -475,7 +480,7 @@ private lemma bivFinsetSum_F4₁_diffEq_fst (a b c₁ c₂ t₁ t₂ : ℂ)
 (`k₁, k₂ ≠ 0`, `∀ n, c₁ + n ≠ 0`). -/
 theorem discreteAppellF4₁_diffEq_fst (a b c₁ c₂ t₁ t₂ : ℂ) {k₁ k₂ : ℕ}
     (hk₁ : k₁ ≠ 0) (hk₂ : k₂ ≠ 0) (hc₁ : ∀ n : ℕ, c₁ + (n : ℂ) ≠ 0)
-    (hterm : (∃ T₁ T₂ : ℕ, k₁ ≤ T₁ ∧ k₂ ≤ T₂ ∧ t₁ = (T₁ : ℂ) ∧ t₂ = (T₂ : ℂ)) ∨
+    (hterm : (∃ T₁ T₂ : ℕ, k₁ ≤ T₁ ∧ t₁ = (T₁ : ℂ) ∧ t₂ = (T₂ : ℂ)) ∨
       (∃ L : ℕ, a = -(L : ℂ)) ∨ (∃ L : ℕ, b = -(L : ℂ)))
     (x y : ℂ) :
     DiscreteDiff.discreteTheta (fun s₁ ↦
@@ -486,7 +491,7 @@ theorem discreteAppellF4₁_diffEq_fst (a b c₁ c₂ t₁ t₂ : ℂ) {k₁ k�
         DiscreteDiff.backShift (k₁ : ℂ) (fun s₁ ↦
           bivDiscreteEulerShift k₁ k₂ a (bivDiscreteEulerShift k₁ k₂ b
             (fun u v ↦ discreteAppellF4₁ a b c₁ c₂ u v k₁ k₂ x y)) s₁ t₂) t₁ = 0 := by
-  rcases hterm with ⟨T₁, T₂, hk₁T₁, _, rfl, rfl⟩ | ⟨L, ha⟩ | ⟨L, hb⟩
+  rcases hterm with ⟨T₁, T₂, hk₁T₁, rfl, rfl⟩ | ⟨L, ha⟩ | ⟨L, hb⟩
   · let F : ℂ → ℂ → ℂ := fun u v ↦ discreteAppellF4₁ a b c₁ c₂ u v k₁ k₂ x y
     let P : ℂ → ℂ → ℂ := fun u v ↦ ∑ m ∈ range (T₁ + 1), ∑ n ∈ range (T₂ + 1),
       discreteAppellF4₁Coeff a b c₁ c₂ u v k₁ k₂ m n * x ^ m * y ^ n
@@ -541,7 +546,7 @@ private lemma bivDiscreteEulerShift_swap {M : Type*} [AddCommGroup M] [Module �
 (`k₁, k₂ ≠ 0`, `∀ n, c₂ + n ≠ 0`). -/
 theorem discreteAppellF4₁_diffEq_snd (a b c₁ c₂ t₁ t₂ : ℂ) {k₁ k₂ : ℕ}
     (hk₁ : k₁ ≠ 0) (hk₂ : k₂ ≠ 0) (hc₂ : ∀ n : ℕ, c₂ + (n : ℂ) ≠ 0)
-    (hterm : (∃ T₁ T₂ : ℕ, k₁ ≤ T₁ ∧ k₂ ≤ T₂ ∧ t₁ = (T₁ : ℂ) ∧ t₂ = (T₂ : ℂ)) ∨
+    (hterm : (∃ T₁ T₂ : ℕ, k₂ ≤ T₂ ∧ t₁ = (T₁ : ℂ) ∧ t₂ = (T₂ : ℂ)) ∨
       (∃ L : ℕ, a = -(L : ℂ)) ∨ (∃ L : ℕ, b = -(L : ℂ)))
     (x y : ℂ) :
     DiscreteDiff.discreteTheta (fun s₂ ↦
@@ -552,10 +557,10 @@ theorem discreteAppellF4₁_diffEq_snd (a b c₁ c₂ t₁ t₂ : ℂ) {k₁ k�
         DiscreteDiff.backShift (k₂ : ℂ) (fun s₂ ↦
           bivDiscreteEulerShift k₁ k₂ a (bivDiscreteEulerShift k₁ k₂ b
             (fun u v ↦ discreteAppellF4₁ a b c₁ c₂ u v k₁ k₂ x y)) t₁ s₂) t₂ = 0 := by
-  have hterm' : (∃ T₂ T₁ : ℕ, k₂ ≤ T₂ ∧ k₁ ≤ T₁ ∧ t₂ = (T₂ : ℂ) ∧ t₁ = (T₁ : ℂ)) ∨
+  have hterm' : (∃ T₂ T₁ : ℕ, k₂ ≤ T₂ ∧ t₂ = (T₂ : ℂ) ∧ t₁ = (T₁ : ℂ)) ∨
       (∃ L : ℕ, a = -(L : ℂ)) ∨ (∃ L : ℕ, b = -(L : ℂ)) := by
-    rcases hterm with ⟨T₁, T₂, h1, h2, ht1, ht2⟩ | h | h
-    · exact Or.inl ⟨T₂, T₁, h2, h1, ht2, ht1⟩
+    rcases hterm with ⟨T₁, T₂, h2, ht1, ht2⟩ | h | h
+    · exact Or.inl ⟨T₂, T₁, h2, ht2, ht1⟩
     · exact Or.inr (Or.inl h)
     · exact Or.inr (Or.inr h)
   have h := discreteAppellF4₁_diffEq_fst a b c₂ c₁ t₂ t₁ hk₂ hk₁ hc₂ hterm' y x
@@ -592,8 +597,8 @@ theorem discreteAppellF4₁_diffEq_witness :
           bivDiscreteEulerShift 1 1 1 (bivDiscreteEulerShift 1 1 2
             (fun u v ↦ discreteAppellF4₁ 1 2 3 4 u v 1 1 (1 / 5) (1 / 7))) s₁ 1) 1 = 0 ∧
       discreteAppellF4₁ 1 2 3 4 1 1 1 1 (1 / 5) (1 / 7) ≠ 1 := by
-  have heq := discreteAppellF4₁_diffEq_fst 1 2 3 4 1 1 (by decide) (by decide)
-    three_add_nat_ne_zero (Or.inl ⟨1, 1, le_rfl, le_rfl, by norm_num, by norm_num⟩) (1 / 5) (1 / 7)
+  have heq := discreteAppellF4₁_diffEq_fst 1 2 3 4 1 1 (k₁ := 1) (k₂ := 1) (by decide) (by decide)
+    three_add_nat_ne_zero (Or.inl ⟨1, 1, le_rfl, by norm_num, by norm_num⟩) (1 / 5) (1 / 7)
   simp only [Nat.cast_one] at heq; refine ⟨heq, ?_⟩
   rw [discreteAppellF4₁_eq_sum_of_t_natCast (T₁ := 1) (T₂ := 1) 1 2 3 4 (by decide) (by decide)
     (by norm_num) (by norm_num)]
@@ -1013,4 +1018,4 @@ theorem not_summable_integral_kernel_at_half :
   obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp (ht (gt_mem_nhds hpos))
   exact not_lt.mpr (hge2 N) (hN (2 + N) (by omega))
 
-end Hypergeometric
+end Papers.arxiv_2402_18931

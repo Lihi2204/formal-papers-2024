@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yu-Han Huang, Venugopal V. Veeravalli,
    "High Probability Latency Sequential Change Detection over an Unknown Finite Horizon",
-   arXiv:2408.05817 (v1), https://arxiv.org/abs/2408.05817v1. Original paper copyright (c) 2024
+   arXiv:2408.05817 (v2), https://arxiv.org/abs/2408.05817v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -27,7 +27,7 @@ This module formalizes the probabilistic model, natural observation filtration, 
 change-of-measure identities, cumulant generating function $\Lambda(\theta)$, upper constant $C$,
 and finite-horizon quickest change detection (QCD) minimax latency optimization problem from
 Yu-Han Huang and Venugopal V. Veeravalli, *High Probability Latency Quickest Change Detection over
-a Finite Horizon* (`arXiv:2408.05817v1`), under standard Lean axioms.
+a Finite Horizon* (`arXiv:2408.05817v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -52,18 +52,18 @@ a Finite Horizon* (`arXiv:2408.05817v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-- `\label{sec:ProbForm}` (`arXiv:2408.05817v1`, Section II): sequential observation model,
+- `\label{sec:ProbForm}` (`arXiv:2408.05817v2`, Section II): sequential observation model,
   change-point measures $\mathbb{P}_\nu$ and $\mathbb{P}_\infty$, and oblivious stopping rules.
-- `\label{eq:sample_distr}` (`arXiv:2408.05817v1`, Eq. (1)): pre-change density $f_0$ for $n < \nu$
+- `\label{eq:sample_distr}` (`arXiv:2408.05817v2`, Eq. (1)): pre-change density $f_0$ for $n < \nu$
   and post-change density $f_1$ for $n \ge \nu$ with respect to $\lambda$, formalized via
   `preStepMeasure`, `postStepMeasure`, `preChangeMeasure`, and `postChangeMeasure`.
-- `\label{eq:QCD}` (`arXiv:2408.05817v1`, Eq. (2)): finite-horizon QCD optimization problem,
+- `\label{eq:QCD}` (`arXiv:2408.05817v2`, Eq. (2)): finite-horizon QCD optimization problem,
   formalized via `IsQCDFeasible`, `optLatency`, `IsObliviousQCDFeasible`, and
   `obliviousOptLatency`.
-- `\label{eq:cumulant}` (`arXiv:2408.05817v1`, Eq. (8)): cumulant generating function
+- `\label{eq:cumulant}` (`arXiv:2408.05817v2`, Eq. (8)): cumulant generating function
   $\Lambda(\theta) = \log \mathbb{E}_{f_1}[\exp(\theta \log(f_0(X) / f_1(X)))]$, formalized via
   `nullLLRCgf`.
-- `\label{eq:C_const}` (`arXiv:2408.05817v1`, Eq. (13)): upper constant
+- `\label{eq:C_const}` (`arXiv:2408.05817v2`, Eq. (13)): upper constant
   $C = \log \mathbb{E}_{f_1}[f_1(X) / f_0(X)]$, formalized via `chi2UpperConst`.
 
 ## Formalization Notes

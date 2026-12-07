@@ -2,7 +2,6 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 public import Mathlib.NumberTheory.LSeries.DirichletContinuation
-public import Papers.arxiv_2404_19647.Defs
 public import Papers.arxiv_2404_19647.ZetaKernel
 
 import PaperLib.Analysis.MellinTransform.Inversion
@@ -18,6 +17,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Sinc
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.NumberTheory.EulerProduct.DirichletLSeries
+import Papers.arxiv_2404_19647.Defs
 import TauCeti.Analysis.Contour.WorkedExamples.HalfDisc.SineIntegral
 import TauCeti.Analysis.MellinInversion
 import TauCeti.Analysis.SpecialFunctions.ImproperIntegrals
@@ -25,7 +25,7 @@ import TauCeti.NumberTheory.DirichletCharacter.LFunction.Bounds
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Brian Conrey, "Character Sums and the
-   Riemann Hypothesis", arXiv:2404.19647, https://arxiv.org/abs/2404.19647. Original paper
+   Riemann Hypothesis", arXiv:2404.19647v1, https://arxiv.org/abs/2404.19647v1. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,11 +34,11 @@ import TauCeti.NumberTheory.DirichletCharacter.LFunction.Bounds
 -/
 
 /-!
-# Mellin Inversion Lemmas for `arXiv:2404.19647`
+# Mellin Inversion Lemmas for `arXiv:2404.19647v1`
 
 Mellin transform identities and Bochner and symmetric principal-value vertical-line inversion
 lemmas for Brian Conrey's paper *"Character Sums and the Riemann Hypothesis"*
-(`arXiv:2404.19647`, compiled lines 229–253):
+(`arXiv:2404.19647v1`, compiled lines 229–253):
 
 - **Lemma 1** (`mellin_sin_two_pi_div_pi`, `lemma_one_bochner`, `lemma_one_pv`):
   $\int_0^\infty (\sin(2\pi y)/\pi) y^{s-2}\,dy = X(1-s)/(1-s)$ for $0 < \mathrm{Re}(s) < 1$,

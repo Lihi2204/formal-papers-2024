@@ -19,7 +19,7 @@ import TauCeti.FieldTheory.FunctionField.ConstantField
 This module formalizes the minimal-vanishing-subsum combinatorial lemmas and proves Theorem 2.1
 (`theorem1_sUnit_sum_bound` and `theorem1_sUnit_sum_bound_of_recurrence`) of Darsana N and
 S. S. Rout, *"Zeros and $S$-units in sums of terms of recurrence sequences in function fields"*
-(`arXiv:2408.09448v1`, `main.tex`, Sections 2 and 4),
+(`arXiv:2408.09448v2`, `main.tex`, Sections 2 and 4),
 under standard Lean axioms.
 
 ## Main declarations
@@ -38,7 +38,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2408.09448v1`):
+* `main.tex` (`arXiv:2408.09448v2`):
   * Section 2, Theorem 2.1 (`\label{thm1}`, `\label{maineq}`) and Section 4 (`\label{eq10}`):
     `theorem1_sUnit_sum_bound`, `theorem1_sUnit_sum_bound_of_recurrence`.
 -/

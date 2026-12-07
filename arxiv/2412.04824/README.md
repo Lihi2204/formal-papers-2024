@@ -1,5 +1,7 @@
 # Taylor Spectrum of a Banach Module over the Quantum Plane (`arXiv:2412.04824v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Taylor spectrum of a Banach module over the quantum plane*
@@ -30,7 +32,6 @@ Three minor typographical discrepancies in the preprint (Lemma 3.1, Remark 5.1, 
 | `Papers.arxiv_2412_04824.LpShiftExample` | Assembled left-spectrum bounds (`proposition_propEx1`), right-spectrum finiteness (`corollary_corRSQ`), and right-spectrum / Słodkowski invariants (`proposition_propEx2`) | Sections 5.1–5.2 (`L1139–L1389`) |
 | `Papers.arxiv_2412_04824.InteriorDisk` | Interior-disk functional `phiLam` and resolvent `interiorResolventOp`, vanishing of $H^0, H^2$ (`lemma_lemH0H2`), open-disk exactness (`isExact_leftComplex_of_norm_lt_one`), Remark 5.1 duality calculation and counterexamples (`erratum_remark51_counterexample`, `erratum_remark51_dualEquiv_ne`), $\ell^2$ subspace `subspaceMLam` with geometric witness `geomWitnessVec`, and topological isomorphism `lemma_lemH1` | Section 5.3 (`L1392–L1554`) |
 | `Papers.arxiv_2412_04824.MainTheorem` | Exact left spectrum `leftSpectrum_eq_annulus` (Remark 5.2), unit-circle $H^1$ vanishing (`subsingleton_leftComplex_circle_H1`), unit-circle counterexample (`erratum_thTSE_counterexample`), joint essential spectrum `jointEssentialSpectrum_lpShift_lpDiagQ`, full spectral description `theorem_thTSE`, projection failure `not_forward_and_not_backward_projection_lpShift_lpDiagQ`, and non-vacuity witness `quantumPlane_banachModule_witness` | Section 5.4 (`L1556–L1676`) |
-| `Papers.arxiv_2412_04824` | Top-level entry point re-exporting all modules above | All sections |
 
 ## Statement Correspondence
 
@@ -40,7 +41,7 @@ Three minor typographical discrepancies in the preprint (Lemma 3.1, Remark 5.1, 
 | Lemma 3.1 (`L578–L587`) | `lemma_lemRESTS_sharp`, `lemma_lemRESTS_sharp_module`, `erratum_lemRESTS_counterexample` | Sharp form $\sigma(T, S) = \mathbb{C}_{xy} \setminus \operatorname{res}(T, S)$; see [Formalization Notes](#formalization-notes) |
 | Lemma 4.1 (`L673–L682`) | `pseudoCommutingSpectrum_subset_union`, `pseudoCommutingSpectrum_eq_empty_of_isUnit` | Includes power and polynomial identities (`L746–L791`) |
 | Theorem 4.1 (`L800–L818`) | `sigmaX_eq_leftSpectrum_prod`, `sigmaY_eq_rightSpectrum_prod`, `isCompact_jointSpectrum`, `jointSpectrum_subset_qProjection` | Includes explicit `ThreeTermComplexIso` axis maps and slice compactness |
-| Proposition 4.1 (`L977–L983`) | `proposition_propNVs`, `norm_eq_one_and_jointSpectrum_eq_empty_of_isUnit` | Includes invertibility consequence $\|q\| = 1$ |
+| Proposition 4.1 (`L977–L983`) | `proposition_propNVs`, `norm_eq_one_and_jointSpectrum_eq_empty_of_isUnit` | Includes invertibility consequence $\|q\| = 1$ (explicit `[Nontrivial X]`; see [Formalization Notes](#formalization-notes)) |
 | Remark 4.1 (`L1073–L1078`) | `sigmaY_nonempty_of_zero_mem_spectrum`, `sigmaX_nonempty_of_zero_mem_spectrum` | Slice non-emptiness from $0 \in \sigma(T)$ or $0 \in \sigma(S)$ |
 | Proposition 5.1 (`L1139–L1147`) | `proposition_propEx1` | Left-complex cohomology on $1 < |\lambda| \le |q|^{-1}$ and $(0, 0) \notin \sigma(T, S)$ |
 | Corollary 5.1 (`L1260–L1263`) | `corollary_corRSQ` | $\sigma_r(T, S) \subseteq \{1, q, \dots, q^m\}$ for some $m$ |
@@ -54,7 +55,7 @@ Three minor typographical discrepancies in the preprint (Lemma 3.1, Remark 5.1, 
 
 ## Formalization Notes
 
-This section records three minor typographical discrepancies observed between compiled statements in Anar Dosi, *Taylor spectrum of a Banach module over the quantum plane* (`arXiv:2412.04824v1`, `main.tex`) and the formally verified statements in `Papers/arxiv_2412_04824/`. Every counterexample and repaired statement below is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This section records three minor typographical discrepancies and one tacit non-zero space convention observed between compiled statements in Anar Dosi, *Taylor spectrum of a Banach module over the quantum plane* (`arXiv:2412.04824v1`, `main.tex`) and the formally verified statements in `Papers/arxiv_2412_04824/`. Every counterexample and repaired statement below is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 1. Ambient set in Lemma 3.1 (`main.tex:578-587`, line `583`, `arXiv:2412.04824v1`)
 
@@ -85,3 +86,7 @@ This section records three minor typographical discrepancies observed between co
   hold as stated (on $\partial\mathbb{D}_1$, $H^2(\lambda) \neq \{0\}$ and $\operatorname{im}(l_\lambda^1)$ is dense and non-closed), while the first cohomology support satisfies the sharp identity
   $$\Sigma_l^1(T, S) = \mathbb{D}_{|q|^{-1}} \setminus \mathbb{D}_1, \qquad \Sigma_l^1(T, S) \cap (\mathbb{D}_{|q|^{-1}} \setminus \mathbb{D}_1) = \mathbb{D}_{|q|^{-1}} \setminus \mathbb{D}_1.$$
   Formalized in `Papers.arxiv_2412_04824.leftSigma_one_eq_open_annulus`, `Papers.arxiv_2412_04824.leftSigma_one_inter_open_annulus`, `Papers.arxiv_2412_04824.leftSlodkowskiPi_one_inter_annulus`, `Papers.arxiv_2412_04824.leftSlodkowskiDelta_one_inter_annulus`, and `Papers.arxiv_2412_04824.theorem_thTSE`.
+
+### 4. Non-zero space assumption in Proposition 4.1 (`main.tex:977-983`, `arXiv:2412.04824v1`)
+
+- **Standing convention**: Proposition 4.1 states that if $T, S \in \mathcal{B}(X)$ are invertible with $TS = q^{-1}ST$ then $|q| = 1$, and that $\sigma(T, S) \neq \varnothing$ whenever $|q| \neq 1$. On the zero Banach space $X = \{0\}$, both conclusions fail because $T = S = 0 = 1$ are invertible for every $q \neq 0$ and $\sigma(0, 0) = \varnothing$. Both `Papers.arxiv_2412_04824.norm_eq_one_and_jointSpectrum_eq_empty_of_isUnit` and `Papers.arxiv_2412_04824.proposition_propNVs` (`Papers/arxiv_2412_04824/ProjectionProperty.lean`) therefore make the standard tacit non-zero Banach space hypothesis `[Nontrivial X]` explicit.

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Heinz H. Bauschke, Walaa M. Moursi, and Shambhavi Singh,
 "Eckstein-Ferris-Pennanen-Robinson duality revisited: paramonotonicity, total Fenchel-Rockafellar
-duality, and the Chambolle-Pock operator", arXiv:2412.11880v2 (arxivFinal.tex, Oct 28, 2025;
+duality, and the Chambolle-Pock operator", arXiv:2412.11880v3 (arxivFinal.tex, Oct 28, 2025;
 Optimization, 1-23 (2025), DOI 10.1080/02331934.2025.2577413), https://arxiv.org/abs/2412.11880.
 Original paper copyright (c) 2025 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 and
@@ -15,7 +15,7 @@ public import Papers.arxiv_2412_11880.ChambollePock
 /-!
 # Projections Involving Primal and Dual Solution Sets in EFPR Duality
 
-Formalization of Section 8 of `arXiv:2412.11880v2` (`arxivFinal.tex`, October 28, 2025):
+Formalization of Section 8 of `arXiv:2412.11880v3` (`arxivFinal.tex`, October 28, 2025):
 Hilbert-space nearest-point projections and resolvent evaluations involving the primal solution set
 $Z$ and dual solution set $K$ for paramonotone composite monotone inclusions, together with
 closure-free specializations and preconditioned Chambolle–Pock fixed-point projections in the
@@ -60,7 +60,7 @@ All declarations live in `Papers.arxiv_2412_11880`:
 
 ## Source correspondence
 
-Formalizes Section 8 (`\label{s:projsols}`, lines 1790–2080) of `arXiv:2412.11880v2`
+Formalizes Section 8 (`\label{s:projsols}`, lines 1790–2080) of `arXiv:2412.11880v3`
 (`arxivFinal.tex`, October 28, 2025):
 - Orthogonal convex sum calculus (`[BC2017, Proposition 29.6]`): `nearestPointProj_vadd`,
   `isClosed_smul_of_nonempty`, `isClosed_add_of_orthogonal`, `convex_add_of_convex`,

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: David Levin, José M. Ramón, Juan
    Ruiz-Alvarez, Dionisio F. Yáñez, "Weighted Essentially Non-Oscillatory Shepard method",
-   arXiv:2412.02286, https://arxiv.org/abs/2412.02286v3. Original paper copyright (c) 2024 the
+   arXiv:2412.02286, https://arxiv.org/abs/2412.02286v1. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -57,7 +57,7 @@ without requiring $C^2$ regularity or Hessian bounds on either branch:
 
 ## Source correspondence
 
-`nonlinearshepard_v3.tex` (`arXiv:2412.02286v3`):
+`nonlinearshepard_v3.tex` (`arXiv:2412.02286v1`):
 * Section 2.1, Property P1 (`\label{P1sm1d}`, first-order $C^1$ / Lipschitz bound):
   `smoothnessIndicator_le_of_lipschitz`, `smoothnessIndicator_le_of_contDiffOn_one`.
 * Section 3, Theorem 3.3 (`\label{teo3new}`, lines 208–216, 223–229, 254, under the $C^1$ branch
@@ -80,7 +80,7 @@ without requiring $C^2$ regularity or Hessian bounds on either branch:
 
 ## Formalization Notes
 
-Statement discrepancies in `arXiv:2412.02286v3` are documented with standing-assumption
+Statement discrepancies in `arXiv:2412.02286v1` are documented with standing-assumption
 counterexamples and sharp repairs in `README.md#formalization-notes`. Under $C^1$ branch
 regularity alone, the smoothness indicator satisfies $I_{i_0} = O(h)$ rather than $O(h^2)$, so
 the cross-interface leakage scales as $O(h^t)$ (yielding $O(h)$ accuracy for $t \ge 1$ and

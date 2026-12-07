@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xiang-Gen Xia, Wei Wang, "Discrete Spectrum
-   Analysis of Vector OFDM Signals", arXiv:2407.19503 (v1), https://arxiv.org/abs/2407.19503.
+   Analysis of Vector OFDM Signals", arXiv:2407.19503 (v2), https://arxiv.org/abs/2407.19503.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.LinearAlgebra.Vandermonde
 This module formalizes the local linear precoding method from Section II, the arbitrary-subset
 precoding property stated in the Abstract, Introduction, and Conclusion, and the band-avoidance
 construction from Section III of Xiang-Gen Xia and Wei Wang, *Discrete Spectrum Analysis of Vector
-OFDM Signals* (`arXiv:2407.19503v1`), proved under standard Lean axioms.
+OFDM Signals* (`arXiv:2407.19503v2`), proved under standard Lean axioms.
 
 Given a vector size partition `M = M₁ + M₂`, an arbitrary uncoded information symbol block
 `x₁ : Fin M₁ → ℂ` on subcarrier `k : Fin N` can be uniquely completed by a precoded tail
@@ -74,8 +74,8 @@ frequencies, and arbitrary `Finset` frequency-nulling across the full `(M * N)`-
 ## Source correspondence
 
 * `paper_1c.tex`, Abstract (lines 89–93), Section I (lines 147–153), Section II, equations `(7)`–
-  `(10)` and lines 267–351, and Section IV (lines 484–488) (`arXiv:2407.19503v1`).
-* `paper_1c.tex`, Section III, lines 420–436 (`arXiv:2407.19503v1`).
+  `(10)` and lines 267–351, and Section IV (lines 484–488) (`arXiv:2407.19503v2`).
+* `paper_1c.tex`, Section III, lines 420–436 (`arXiv:2407.19503v2`).
 
 ## Formalization notes
 

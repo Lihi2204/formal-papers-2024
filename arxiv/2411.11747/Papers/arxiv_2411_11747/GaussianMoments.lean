@@ -66,18 +66,18 @@ anisotropic Gaussian smoothing on `EuclideanSpace ℝ (Fin d)`.
 
 From `main.tex` (`arXiv:2411.11747v1`):
 
-* `\eqref{eqn:definition_of_fsigma}`: `gaussianSmooth`.
-* `\eqref{eqn:change_of_variables}`: `gaussianKernel`, `gaussianSmoothCov`,
+* Eq. (4) (`main.tex:136`): `gaussianSmooth`.
+* Eq. (5) (`main.tex:142`): `gaussianKernel`, `gaussianSmoothCov`,
   `gaussianSmooth_eq_gaussianSmoothCov`.
-* `\eqref{eqn:gradient_equation}`: `gaussianSmoothZeroOrderGrad`.
-* Appendix A (`app:background_results`): change-of-variables derivation and Gaussian moment bounds.
+* Eq. (7) (`main.tex:153`): `gaussianSmoothZeroOrderGrad`.
+* Appendix A (`main.tex:879`): change-of-variables derivation and Gaussian moment bounds.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -102,7 +102,8 @@ def gaussianSmooth (S : Matrix (Fin d) (Fin d) ℝ)
 theorem gaussianSmooth_def (S : Matrix (Fin d) (Fin d) ℝ)
     (f : EuclideanSpace ℝ (Fin d) → ℝ) (x : EuclideanSpace ℝ (Fin d)) :
     gaussianSmooth S f x = (Real.pi : ℝ) ^ (-(d : ℝ) / 2) *
-      ∫ u : EuclideanSpace ℝ (Fin d), f (x + S.toEuclideanLin u) * Real.exp (-‖u‖ ^ 2) := rfl
+      ∫ u : EuclideanSpace ℝ (Fin d), f (x + S.toEuclideanLin u) * Real.exp (-‖u‖ ^ 2) := by
+  rfl
 
 /-- The anisotropic Gaussian smoothing kernel
 `(π^(d/2) * |det S|)⁻¹ * exp (-⟪x, (S ^ 2)⁻¹ x⟫)`. -/
@@ -114,7 +115,8 @@ def gaussianKernel (S : Matrix (Fin d) (Fin d) ℝ) (x : EuclideanSpace ℝ (Fin
 theorem gaussianKernel_def (S : Matrix (Fin d) (Fin d) ℝ) (x : EuclideanSpace ℝ (Fin d)) :
     gaussianKernel S x =
       ((Real.pi : ℝ) ^ ((d : ℝ) / 2) * |S.det|)⁻¹ *
-        Real.exp (-⟪x, (S ^ 2)⁻¹.toEuclideanLin x⟫) := rfl
+        Real.exp (-⟪x, (S ^ 2)⁻¹.toEuclideanLin x⟫) := by
+  rfl
 
 /-- Measurability of `gaussianKernel S`. -/
 @[fun_prop]
@@ -133,7 +135,8 @@ def gaussianSmoothCov (S : Matrix (Fin d) (Fin d) ℝ)
 theorem gaussianSmoothCov_def (S : Matrix (Fin d) (Fin d) ℝ)
     (f : EuclideanSpace ℝ (Fin d) → ℝ) (x : EuclideanSpace ℝ (Fin d)) :
     gaussianSmoothCov S f x =
-      ∫ v : EuclideanSpace ℝ (Fin d), f v * gaussianKernel S (v - x) := rfl
+      ∫ v : EuclideanSpace ℝ (Fin d), f v * gaussianKernel S (v - x) := by
+  rfl
 
 /-- The smoothed gradient field obtained by differentiating under the integral sign:
 `π^(-d/2) • ∫ u, exp (-‖u‖ ^ 2) • gradf (x + S u)`. -/
@@ -148,7 +151,7 @@ theorem gaussianSmoothGrad_def (S : Matrix (Fin d) (Fin d) ℝ)
     (gradf : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (x : EuclideanSpace ℝ (Fin d)) :
     gaussianSmoothGrad S gradf x = (Real.pi : ℝ) ^ (-(d : ℝ) / 2) •
-      ∫ u : EuclideanSpace ℝ (Fin d), Real.exp (-‖u‖ ^ 2) • gradf (x + S.toEuclideanLin u) :=
+      ∫ u : EuclideanSpace ℝ (Fin d), Real.exp (-‖u‖ ^ 2) • gradf (x + S.toEuclideanLin u) := by
   rfl
 
 /-- The zero-order integral formula for the gradient of `gaussianSmooth S f`:
@@ -166,7 +169,8 @@ theorem gaussianSmoothZeroOrderGrad_def (S : Matrix (Fin d) (Fin d) ℝ)
     gaussianSmoothZeroOrderGrad S f x = ((2 : ℝ) * (Real.pi : ℝ) ^ (-(d : ℝ) / 2)) •
       S⁻¹.toEuclideanLin
         (∫ u : EuclideanSpace ℝ (Fin d),
-          (f (x + S.toEuclideanLin u) * Real.exp (-‖u‖ ^ 2)) • u) := rfl
+          (f (x + S.toEuclideanLin u) * Real.exp (-‖u‖ ^ 2)) • u) := by
+  rfl
 
 end Definitions
 
@@ -242,7 +246,8 @@ def gaussianWeightMeasure (d : ℕ) : Measure (EuclideanSpace ℝ (Fin d)) :=
 /-- Definitional equation for `gaussianWeightMeasure`. -/
 theorem gaussianWeightMeasure_def (d : ℕ) :
     gaussianWeightMeasure d = volume.withDensity fun u : EuclideanSpace ℝ (Fin d) ↦
-      ENNReal.ofReal ((Real.pi : ℝ) ^ (-(d : ℝ) / 2) * Real.exp (-‖u‖ ^ 2)) := rfl
+      ENNReal.ofReal ((Real.pi : ℝ) ^ (-(d : ℝ) / 2) * Real.exp (-‖u‖ ^ 2)) := by
+  rfl
 
 instance instIsProbabilityMeasureGaussianWeightMeasure (d : ℕ) :
     IsProbabilityMeasure (gaussianWeightMeasure d) := by

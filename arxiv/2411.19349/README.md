@@ -1,10 +1,12 @@
 # Exact Solutions and Reductions of Nonlinear Schrödinger Equations with Delay
 
-Lean 4 formalization of Andrei D. Polyanin and Nikolay A. Kudryashov, *"Exact solutions and reductions of nonlinear Schrödinger equations with delay"* (`arXiv:2411.19349v1`, *Journal of Computational and Applied Mathematics*, Vol. 462, 2025, 116477; DOI: `10.1016/j.cam.2024.116477`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Andrei D. Polyanin and Nikolay A. Kudryashov, *"Exact solutions and reductions of nonlinear Schrödinger equations with delay"* (`arXiv:2411.19349v2`, *Journal of Computational and Applied Mathematics*, Vol. 462, 2025, 116477; DOI: `10.1016/j.cam.2024.116477`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-All notes below refer to the compiled LaTeX source `main.tex` of Andrei D. Polyanin and Nikolay A. Kudryashov, *"Exact solutions and reductions of nonlinear Schrödinger equations with delay"* (`arXiv:2411.19349v1`). Compiling Lean counterexamples and repairs are formalized in [`Papers/arxiv_2411_19349/ErrataCounterexamples.lean`](Papers/arxiv_2411_19349/ErrataCounterexamples.lean).
+All notes below refer to the compiled LaTeX source `main.tex` of Andrei D. Polyanin and Nikolay A. Kudryashov, *"Exact solutions and reductions of nonlinear Schrödinger equations with delay"* (`arXiv:2411.19349v2`). Compiling Lean counterexamples and repairs are formalized in [`Papers/arxiv_2411_19349/ErrataCounterexamples.lean`](Papers/arxiv_2411_19349/ErrataCounterexamples.lean).
 
 ### 1. Nodal Non-Differentiability of `|sin|` Amplitude Profiles (`Section 3.4, 2°`, line 546)
 
@@ -41,14 +43,14 @@ All notes below refer to the compiled LaTeX source `main.tex` of Andrei D. Polya
 - **Title**: *Exact solutions and reductions of nonlinear Schrödinger equations with delay*
 - **Author(s)**: Andrei D. Polyanin, Nikolay A. Kudryashov
 - **Copyright**: Copyright © 2024 Andrei D. Polyanin, Nikolay A. Kudryashov (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2411.19349 (`arXiv:2411.19349v1`); *Journal of Computational and Applied Mathematics*, Vol. 462 (2025), 116477 (`doi:10.1016/j.cam.2024.116477`)
+- **Source**: https://arxiv.org/abs/2411.19349 (`arXiv:2411.19349v2`); *Journal of Computational and Applied Mathematics*, Vol. 462 (2025), 116477 (`doi:10.1016/j.cam.2024.116477`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Overview
 
-This formalization covers all analytical reductions, exact solution families, quadrature representations, and cubic/non-Kerr specializations presented in Sections 2–5 of `main.tex` (`arXiv:2411.19349v1`), together with explicit domain conditions where needed (e.g., positive-amplitude domains for polar equivalence, non-nodal intervals for `|sin|` profiles, and compatibility conditions for generalized difference and ratio potentials; see `## Formalization Notes`). All results are proved unconditionally under standard Lean axioms.
+This formalization covers all analytical reductions, exact solution families, quadrature representations, and cubic/non-Kerr specializations presented in Sections 2–5 of `main.tex` (`arXiv:2411.19349v2`), together with explicit domain conditions where needed (e.g., positive-amplitude domains for polar equivalence, non-nodal intervals for `|sin|` profiles, and compatibility conditions for generalized difference and ratio potentials; see `## Formalization Notes`). All results are proved unconditionally under standard Lean axioms.
 
 ## Module Map
 

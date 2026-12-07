@@ -10,17 +10,6 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-/-
-Source paper attribution (adapted work):
-Adapted (AI-generated Lean 4 formalization) from: Egon Peršak, Miguel F. Anjos,
-"Decision-Focused Forecasting: A Differentiable Multistage Optimisation Architecture",
-arXiv:2405.14719, https://arxiv.org/abs/2405.14719. Original paper copyright (c) 2025 the
-author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
-without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
-Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-endorsement by the original authors is implied. See README.md.
--/
-
 public import PaperLib.Optimization.Control.RolloutSensitivity
 public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import Papers.arxiv_2405_14719.MultistageSetting
@@ -87,7 +76,7 @@ In `main.tex`:
 - Section 2 (`Decision-Focused Learning`, Equation (2)): `decisionRegret`,
   `decisionRegret_nonneg`, `isMinOn_decisionRegret_of_eq`, `hasFDerivAt_decisionRegret_iff`,
   `fderiv_decisionRegret_eq`.
-- Section 3 (`Decision-Focused Forecasting`, , ):
+- Section 3 (`Decision-Focused Forecasting`, Figure 1, Algorithm 1):
   `subtaskStartFinset`, `card_subtaskStartFinset`, `dffStateSeq`, `dffDecisionSeq`,
   `dffDecisionSeq_mem_multistageFeasibleSet`, `dffSubtaskLoss`,
   `dffBackwardSum_eq_dffSubtaskLoss`, `dffBatchLoss`, `hasFDerivAt_dffBatchLoss`,
@@ -98,7 +87,7 @@ In `main.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2405_14719
 
@@ -109,7 +98,7 @@ section DecisionRegret
 /-- Decision-focused regret loss `F (xStar θHat) θTrue - F (xStar θTrue) θTrue` measuring the
 downstream objective suboptimality incurred by acting on predicted parameters `θHat` instead of true
 parameters `θTrue`. -/
-def decisionRegret {Plan Param : Type*} (F : Plan → Param → ℝ) (xStar : Param → Plan)
+@[expose] def decisionRegret {Plan Param : Type*} (F : Plan → Param → ℝ) (xStar : Param → Plan)
     (θHat θTrue : Param) : ℝ :=
   F (xStar θHat) θTrue - F (xStar θTrue) θTrue
 
@@ -181,11 +170,7 @@ theorem fderiv_decisionRegret_eq {W Plan Param : Type*}
     (θTrue : Param) (w₀ : W) :
     fderiv ℝ (fun w ↦ decisionRegret F xStar (forecast w) θTrue) w₀ =
       fderiv ℝ (fun w ↦ F (xStar (forecast w)) θTrue) w₀ := by
-  by_cases h : DifferentiableAt ℝ (fun w ↦ F (xStar (forecast w)) θTrue) w₀
-  · exact ((hasFDerivAt_decisionRegret_iff F xStar forecast θTrue _ w₀).mpr h.hasFDerivAt).fderiv
-  · have h' : ¬ DifferentiableAt ℝ (fun w ↦ decisionRegret F xStar (forecast w) θTrue) w₀ :=
-      mt (differentiableAt_decisionRegret_iff F xStar forecast θTrue w₀).mp h
-    rw [fderiv_zero_of_not_differentiableAt h', fderiv_zero_of_not_differentiableAt h]
+  simpa only [decisionRegret_def] using fderiv_sub_const (F (xStar θTrue) θTrue)
 
 end DecisionRegret
 
@@ -195,12 +180,11 @@ section SubtaskPartition
 
 /-- Sliding-window subtask start offsets `Finset.Icc l (H - h)` for a series of length `H`,
 planning/subtask horizon `h`, and lookback context window `l`. -/
-def subtaskStartFinset (H h l : ℕ) : Finset ℕ := Finset.Icc l (H - h)
+@[expose] def subtaskStartFinset (H h l : ℕ) : Finset ℕ := Finset.Icc l (H - h)
 
 theorem subtaskStartFinset_def (H h l : ℕ) :
     subtaskStartFinset H h l = Finset.Icc l (H - h) := rfl
 
-@[simp, grind =]
 lemma mem_subtaskStartFinset_iff_le {H h l τ : ℕ} :
     τ ∈ subtaskStartFinset H h l ↔ l ≤ τ ∧ τ ≤ H - h := Finset.mem_Icc
 
@@ -252,7 +236,7 @@ variable {X S U Z W Θ : Type*}
 /-- Recurrent DFF state rollout starting at subtask stage `ψ₀` from initial state `sInit : S` under
 state readout `proj : X → S`, differentiable optimization layer `optLayer : ℕ → S × U → X`,
 forecasting model `forecast : Z → W → U`, context series `z : ℕ → Z`, and weights `w : W`. -/
-def dffStateSeq (proj : X → S) (optLayer : ℕ → S × U → X) (forecast : Z → W → U)
+@[expose] def dffStateSeq (proj : X → S) (optLayer : ℕ → S × U → X) (forecast : Z → W → U)
     (z : ℕ → Z) (ψ₀ : ℕ) (sInit : S) (k : ℕ) (w : W) : S :=
   Dynamics.paramStateRollout proj (fun i ↦ optLayer (ψ₀ + i)) sInit
     (fun i w' ↦ forecast (z (ψ₀ + i)) w') k w
@@ -284,7 +268,7 @@ lemma dffStateSeq_succ (proj : X → S) (optLayer : ℕ → S × U → X) (forec
 
 /-- Recurrent DFF stage decision `optLayer (ψ₀ + k) (dffStateSeq ..., forecast (z (ψ₀ + k)) w)` at
 subtask step `k`. -/
-def dffDecisionSeq (proj : X → S) (optLayer : ℕ → S × U → X) (forecast : Z → W → U)
+@[expose] def dffDecisionSeq (proj : X → S) (optLayer : ℕ → S × U → X) (forecast : Z → W → U)
     (z : ℕ → Z) (ψ₀ : ℕ) (sInit : S) (k : ℕ) (w : W) : X :=
   Dynamics.paramStageDecision proj (fun i ↦ optLayer (ψ₀ + i)) sInit
     (fun i w' ↦ forecast (z (ψ₀ + i)) w') k w
@@ -431,7 +415,7 @@ theorem proj_dffDecisionSeq_mem_of_invariant {S₀ : Set S} {proj : X → S}
 
 /-- Subtask loss `∑ i : Fin h, f (dffDecisionSeq ... i.val w) (θ (ψ₀ + i.val))` of a recurrent DFF
 rollout over `h` stages starting at `ψ₀` evaluated against true realized parameters `θ : ℕ → Θ`. -/
-def dffSubtaskLoss (f : X → Θ → ℝ) (proj : X → S) (optLayer : ℕ → S × U → X)
+@[expose] def dffSubtaskLoss (f : X → Θ → ℝ) (proj : X → S) (optLayer : ℕ → S × U → X)
     (forecast : Z → W → U) (z : ℕ → Z) (θ : ℕ → Θ) (ψ₀ h : ℕ) (sInit : S) (w : W) : ℝ :=
   ∑ i : Fin h, f (dffDecisionSeq proj optLayer forecast z ψ₀ sInit i.val w) (θ (ψ₀ + i.val))
 
@@ -515,7 +499,7 @@ theorem dffBackwardOmegaSum_eq_dffSubtaskLoss (f : X → Θ → ℝ) (proj : X �
 /-- Minibatch empirical DFF loss
 `(B.card : ℝ)⁻¹ * ∑ b ∈ B, dffSubtaskLoss ... (t + b) h (sInitBatch b) w` averaged over a subtask
 batch `B : Finset ℕ`. -/
-noncomputable def dffBatchLoss (f : X → Θ → ℝ) (proj : X → S) (optLayer : ℕ → S × U → X)
+@[expose] noncomputable def dffBatchLoss (f : X → Θ → ℝ) (proj : X → S) (optLayer : ℕ → S × U → X)
     (forecast : Z → W → U) (z : ℕ → Z) (θ : ℕ → Θ) (t h : ℕ) (B : Finset ℕ)
     (sInitBatch : ℕ → S) (w : W) : ℝ :=
   (B.card : ℝ)⁻¹ *
@@ -617,7 +601,7 @@ end DFFCalculus
 section DFFWeightStep
 
 /-- Gradient-descent weight update `w - η • grad` with learning rate `η : ℝ`. -/
-def dffWeightStep {W : Type*} [AddCommGroup W] [Module ℝ W] (η : ℝ) (w grad : W) : W :=
+@[expose] def dffWeightStep {W : Type*} [AddCommGroup W] [Module ℝ W] (η : ℝ) (w grad : W) : W :=
   w - η • grad
 
 theorem dffWeightStep_def {W : Type*} [AddCommGroup W] [Module ℝ W] (η : ℝ) :

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Youbang Sun, Shixiang Chen, Alfredo Garcia,
    Shahin Shahrampour, "Retraction-Free Decentralized Non-convex Optimization with Orthogonal
-   Constraints", arXiv:2405.11590 (v1), https://arxiv.org/abs/2405.11590. Original paper
+   Constraints", arXiv:2405.11590 (v2), https://arxiv.org/abs/2405.11590. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,11 +18,11 @@ import PaperLib.LinearAlgebra.Matrix.Substochastic
 import TauCeti.LinearAlgebra.Matrix.PerronFrobenius.Nonnegative
 
 /-!
-# Safety-Region Geometry, Polar Projection, and Spectral Radius Bounds (`arXiv:2405.11590v1`)
+# Safety-Region Geometry, Polar Projection, and Spectral Radius Bounds (`arXiv:2405.11590v2`)
 
 This module establishes the geometric, spectral, and metric-projection foundations on the Stiefel
 $\epsilon$-safety neighborhood $\mathrm{St}(d,r)^\epsilon$ together with the nonnegative matrix
-spectral-radius comparison criteria from the Appendix of `arXiv:2405.11590v1` (`appendix.tex`,
+spectral-radius comparison criteria from the Appendix of `arXiv:2405.11590v2` (`appendix.tex`,
 lines 4–49):
 
 ## Main declarations

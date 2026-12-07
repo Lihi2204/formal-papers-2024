@@ -24,7 +24,7 @@ import TauCeti.NumberTheory.NumberField.Quadratic.Model
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Brian Conrey, "Character Sums and the
-   Riemann Hypothesis", arXiv:2404.19647, https://arxiv.org/abs/2404.19647. Original paper
+   Riemann Hypothesis", arXiv:2404.19647v1, https://arxiv.org/abs/2404.19647v1. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,11 +33,11 @@ import TauCeti.NumberTheory.NumberField.Quadratic.Model
 -/
 
 /-!
-# Character Sum Explicit Formula and Class Number Identity for `arXiv:2404.19647`
+# Character Sum Explicit Formula and Class Number Identity for `arXiv:2404.19647v1`
 
 Formalization of Theorem 4, the finite character-sum formula for $L_q(1)$, Dirichlet's class
 number relation $h(q) = (\sqrt{q}/\pi) L_q(1) = S_q(q/2)$, Erratum #3, and Corollary 1 from
-Brian Conrey's paper *"Character Sums and the Riemann Hypothesis"* (`arXiv:2404.19647`,
+Brian Conrey's paper *"Character Sums and the Riemann Hypothesis"* (`arXiv:2404.19647v1`,
 compiled lines 134–158 and 317–336), using the analytic helpers in
 `Papers/arxiv_2404_19647/CharacterFormulaHelpers.lean`:
 

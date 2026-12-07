@@ -1,10 +1,12 @@
-# Randomized Transport Plans via Hierarchical Fully Probabilistic Design (`arXiv:2408.02701v1`)
+# Randomized Transport Plans via Hierarchical Fully Probabilistic Design (`arXiv:2408.02701v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
 The notes below record the mathematical statement discrepancies found when formalizing
 Sarah Boufelja Y., Anthony Quinn, and Robert Shorten, *Randomized Transport Plans via
-Hierarchical Fully Probabilistic Design* (`arXiv:2408.02701v1`, `main.tex`).
+Hierarchical Fully Probabilistic Design* (`arXiv:2408.02701v2`, `main.tex`).
 Each item below is witnessed in Lean 4 by an explicit genuine-carrier counterexample in
 `Papers/arxiv_2408_02701/Errata.lean` and paired with its amended statement across the main modules.
 
@@ -118,14 +120,14 @@ Each item below is witnessed in Lean 4 by an explicit genuine-carrier counterexa
 - **Title**: *Randomized Transport Plans via Hierarchical Fully Probabilistic Design*
 - **Author(s)**: Sarah Boufelja Y., Anthony Quinn, Robert Shorten
 - **Copyright**: Copyright © 2025 Sarah Boufelja Y., Anthony Quinn, Robert Shorten (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2408.02701 (`arXiv:2408.02701v1`); arXiv eess.SY (2025)
+- **Source**: https://arxiv.org/abs/2408.02701 (`arXiv:2408.02701v2`); arXiv eess.SY (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This formalization covers all mathematical definitions, theorems, derivations, algorithmic recursions, and fairness/diversity results in `main.tex` (`arXiv:2408.02701v1`), verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`). It builds on canonical measure-theoretic, information-theoretic, optimal-transport, convex-analytic, and optimization foundations (`MeasureTheory.Measure`, `MeasureTheory.ProbabilityMeasure`, `ProbabilityTheory.Kernel`, `InformationTheory.klDiv`, `InformationTheory.shannonEntropyReal`, `TauCeti.IsCoupling`, `TauCeti.IsOptimalCoupling`, `Convexity.StdSimplex`, `TauCeti.fenchelConjugate`, `RadonSignedMeasure`, and `Optimization.bfgsInvUpdate`), together with concrete genuine-carrier `Fin 2 × Fin 2` joint-feasibility witnesses and formal counterexamples for the statement discrepancies cataloged in `## Formalization Notes`.
+This formalization covers all mathematical definitions, theorems, derivations, algorithmic recursions, and fairness/diversity results in `main.tex` (`arXiv:2408.02701v2`), verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`). It builds on canonical measure-theoretic, information-theoretic, optimal-transport, convex-analytic, and optimization foundations (`MeasureTheory.Measure`, `MeasureTheory.ProbabilityMeasure`, `ProbabilityTheory.Kernel`, `InformationTheory.klDiv`, `InformationTheory.shannonEntropyReal`, `TauCeti.IsCoupling`, `TauCeti.IsOptimalCoupling`, `Convexity.StdSimplex`, `TauCeti.fenchelConjugate`, `RadonSignedMeasure`, and `Optimization.bfgsInvUpdate`), together with concrete genuine-carrier `Fin 2 × Fin 2` joint-feasibility witnesses and formal counterexamples for the statement discrepancies cataloged in `## Formalization Notes`.
 
 Empirical Hamiltonian Monte Carlo (NUTS/XLA) simulations and empirical figures are outside the mathematical theorem scope, whereas every analytical claim in the simulation, algorithm, fairness, and Appendix sections (parametric hyperprior formulas, BFGS inverse-Hessian equivalence, two-gradient quadratic line search, Monte Carlo estimator moments, binary KL non-Lipschitz gradient, perplexity/diversity bounds, eligible contract limits, ergodic empirical frequencies, and Markov contract-cost bounds) is proved formally.
 
@@ -140,4 +142,4 @@ Empirical Hamiltonian Monte Carlo (NUTS/XLA) simulations and empirical figures a
 - [`StrongDuality.lean`](Papers/arxiv_2408_02701/StrongDuality.lean): Infinite-dimensional Fenchel–Rockafellar duality, weak-`*` compactness and Riesz–Markov–Kakutani representation, Rockafellar integral functional conjugacy, three-multiplier strong duality, scalar multiplier elimination, and normal-cone extremality.
 - [`DualOptimization.lean`](Papers/arxiv_2408_02701/DualOptimization.lean): Dual minimization objective, Gibbs expectation gradient and variance Hessian, BFGS inverse-Hessian recursion equivalence with `Optimization.bfgsInvUpdate`, two-gradient quadratic line search, Monte Carlo moments, Newton decrement, stochastic BFGS step transition, and binary KL non-Lipschitz gradient.
 - [`FairnessDiversity.lean`](Papers/arxiv_2408_02701/FairnessDiversity.lean): Plan perplexity and 1-diversity index bounds, conditional source perplexity, eligible contracts and asymptotic regimes, uniform-hyperprior symmetry, deterministic sparsity, ergodic empirical frequency convergence, and contract-cost Markov bounds.
-- [`Errata.lean`](Papers/arxiv_2408_02701/Errata.lean) & `## Formalization Notes`: Formal counterexamples and collegial documentation for the seven statement discrepancies between literal equations in `arXiv:2408.02701v1` and their sharp repaired counterparts.
+- [`Errata.lean`](Papers/arxiv_2408_02701/Errata.lean) & `## Formalization Notes`: Formal counterexamples and collegial documentation for the seven statement discrepancies between literal equations in `arXiv:2408.02701v2` and their sharp repaired counterparts.

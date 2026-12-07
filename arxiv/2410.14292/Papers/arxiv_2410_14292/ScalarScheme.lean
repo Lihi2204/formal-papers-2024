@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rémi Abgrall, Miaosen Jiao, Yongle Liu,
    Kailiang Wu, "Bound-preserving Point-Average-Moment PolynomiAl-interpreted (PAMPA) scheme:
-   One-dimensional case", arXiv:2410.14292 (v2), https://arxiv.org/abs/2410.14292. Original paper
+   One-dimensional case", arXiv:2410.14292 (v4), https://arxiv.org/abs/2410.14292. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ import Mathlib.Tactic.Ring
 
 Formalization of the one-dimensional scalar Point-Average-Moment PolynomiAl-interpreted (PAMPA)
 scheme, convex flux and residual blending limiters, and scalar benchmark fluxes of
-`arXiv:2410.14292v2` under standard Lean axioms:
+`arXiv:2410.14292v4` under standard Lean axioms:
 
 1. **Parabolic PAMPA basis and cell reconstruction**: reference shape functions `pampaBasis0`,
    `pampaBasisHalf`, `pampaBasis1` and cell reconstruction `pampaParabolic` with nodal, integral,
@@ -85,7 +85,7 @@ scheme, convex flux and residual blending limiters, and scalar benchmark fluxes 
 
 ## Formalization Notes
 
-- **Endpoint wave speed on non-convex fluxes (`arXiv:2410.14292v2`, Eq. `(2.3)`, line 289, and
+- **Endpoint wave speed on non-convex fluxes (`arXiv:2410.14292v4`, Eq. `(2.3)`, line 289, and
   Proposition 3.1)**: For non-convex fluxes such as `buckleyLeverettFlux` (Section 4.1 Example 3),
   the two-endpoint wave speed $\alpha_j = \max(|f'(\bar{u}_{j-1/2}^n)|, |f'(\bar{u}_{j+1/2}^n)|)$
   need not bound $|f'|$ across $[\bar{u}_{j-1/2}^n, \bar{u}_{j+1/2}^n]$. Theorem

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lourens Touwen, Doina Bucur, Remco van der
    Hofstad, Alessandro Garavaglia, Nelly Litvak, "Learning the mechanisms of network growth",
-   arXiv:2404.00793 (v1), https://arxiv.org/abs/2404.00793, DOI:
+   arXiv:2404.00793 (v3), https://arxiv.org/abs/2404.00793, DOI:
    https://doi.org/10.1038/s41598-024-61940-4 10.1038/s41598-024-61940-4. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -31,7 +31,7 @@ This module formalizes the dynamic network generative classes, mechanism rate fu
 distributions, continuous-time branching process (CTBP) and collapsed CTBP offspring rates,
 batch-collapsing genealogical tree construction, bridge to `DynamicNetwork`, and supercritical
 simulation parameter ranges from Touwen, Bucur, van der Hofstad, Garavaglia, and Litvak, *Learning
-the mechanisms of network growth* (`arXiv:2404.00793v1`).
+the mechanisms of network growth* (`arXiv:2404.00793v3`).
 
 ## Main declarations
 
@@ -54,7 +54,7 @@ the mechanisms of network growth* (`arXiv:2404.00793v1`).
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2404.00793v1`):
+From `main.tex` (`arXiv:2404.00793v3`):
 
 * Section 2.1 (`\label{sec-dyn-network-models}`, Figure 1): `GrowthClass`, `MechanismCombination`,
   `MechanismCombination.hasFitness`, `MechanismCombination.hasAging`, `MechanismCombination.hasPA`,

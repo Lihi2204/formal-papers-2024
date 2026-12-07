@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ádám Sagmeister, "On the area of ordinary
-   hyperbolic reduced polygons", arXiv:2403.11360 (v1), https://arxiv.org/abs/2403.11360v1.
+   hyperbolic reduced polygons", arXiv:2403.11360 (v2), https://arxiv.org/abs/2403.11360v2.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import TauCeti.Analysis.SpecialFunctions.Artanh
 
 Proves the rigidity and existence results for regular odd hyperbolic `n`-gons `\widetilde{R}`
 used in Section 4 (Theorem 4.2, and Corollary 4.3) of Ádám Sagmeister,
-*On the area of ordinary hyperbolic reduced polygons* (`arXiv:2403.11360v1`):
+*On the area of ordinary hyperbolic reduced polygons* (`arXiv:2403.11360v2`):
 1. `congruent_of_butterflyAnglePhi_eq_pi_div`: any two ordinary reduced `n`-gons of thickness `w`
    whose butterfly angles all equal `π / n` are hyperbolically congruent (`∃ g : PSL(2, ℝ),
    P₂ = g • P₁`).

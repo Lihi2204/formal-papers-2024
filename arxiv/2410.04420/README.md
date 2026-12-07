@@ -1,5 +1,7 @@
 # Non-Deterministic Asynchronous Automata Games and Their Undecidability (`arXiv:2410.04420`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This package is a complete, `sorry`-free Lean 4 (`v4.36.0`) formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of the mathematical framework, example, reduction, and main undecidability theorem of Bharat Adsul and Nehul Jain, *Non-deterministic asynchronous automata games and their undecidability* (`arXiv:2410.04420`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ This package is a complete, `sorry`-free Lean 4 (`v4.36.0`) formalization under 
 - **Title**: *Non-deterministic asynchronous automata games and their undecidability*
 - **Author(s)**: Bharat Adsul, Nehul Jain
 - **Copyright**: Copyright © 2024 Bharat Adsul, Nehul Jain (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.04420 (`arXiv:2410.04420`, version `v1`)
+- **Source**: https://arxiv.org/abs/2410.04420 (`arXiv:2410.04420v1`, version `v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -21,8 +21,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 
 Constructs compiling counterexamples on genuine `IsMinMaxLandscape` objectives and canonical
 `EuclideanSpace ℝ (Fin 1)` probability laws under standard Lean axioms for the two literal
-statement discrepancies documented in `Papers/arxiv-2407.17373/README.md`
-(`## Formalization Notes`):
+statement discrepancies documented in `README.md` (`## Formalization Notes`):
 
 1. **Erratum 1 counterexample (Lemma 3.1, `lemV`, `CBO_for_MinMax_Problems.tex`, lines 528, 545,
    and 918)**: on the constructed `IsMinMaxLandscape` objective `sampleNonconvexObj`, the symmetric
@@ -65,7 +64,7 @@ discrepancies in `arXiv:2407.17373v1`: the $L^1$ inner-consensus cross term in L
 (`propositive`, lines 704--709 and Appendix lines 1089--1153).
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Filter Set
 open scoped BigOperators ENNReal NNReal Topology
@@ -196,7 +195,7 @@ section Erratum1Counterexample
 
 /-- Symmetric 3-point probability law supported on `(0, 0)`, `(e₁, yBar(e₁))`, and
 `(-e₁, -yBar(e₁))` with weights `1 - 10⁻⁴`, `5 × 10⁻⁵`, and `5 × 10⁻⁵`. -/
-noncomputable def erratum1Law :
+@[expose] noncomputable def erratum1Law :
     Measure (EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1)) :=
   ENNReal.ofReal (1 - 1 / 10000) • Measure.dirac (0, 0) +
     ENNReal.ofReal (1 / 20000) • Measure.dirac (PiLp.single 2 (0 : Fin 1) 1,
@@ -786,7 +785,7 @@ section Erratum2Counterexample
 
 /-- Asymmetric continuous objective on `EuclideanSpace ℝ (Fin 1)` breaking symmetry near `x = 0`
 while remaining even in `y` for `|x 0| ≥ 1`. -/
-noncomputable def erratum2Obj (x y : EuclideanSpace ℝ (Fin 1)) : ℝ :=
+@[expose] noncomputable def erratum2Obj (x y : EuclideanSpace ℝ (Fin 1)) : ℝ :=
   -(y 0) ^ 2 / (1 + (y 0) ^ 2) *
       (1 - (1 / 4 : ℝ) * max 0 (1 - |x 0|) * (if 0 ≤ y 0 then y 0 / (1 + y 0) else 0)) +
     |Real.tanh (x 0)|
@@ -1020,7 +1019,7 @@ theorem isMinMaxLandscape_erratum2Obj :
 
 /-- Family of 3-point probability laws `erratum2Law p` placing mass `p` at `(0, 0)` and
 `(1 - p) / 2` at `(10 e₁, ±(1 / p) e₁)`. -/
-noncomputable def erratum2Law (p : ℝ) :
+@[expose] noncomputable def erratum2Law (p : ℝ) :
     Measure (EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1)) :=
   ENNReal.ofReal p • Measure.dirac (0, 0) +
     ENNReal.ofReal ((1 - p) / 2) • Measure.dirac
@@ -1048,7 +1047,7 @@ expectation is strictly positive, and the exact initial mollifier generator expe
 smaller than `-ϑ` times the mollifier expectation. -/
 theorem erratum2_unbounded_decay_rate (ϑ : ℝ) :
     ∃ p ∈ Set.Ioo (0 : ℝ) (1 / 4),
-      let ρX := (erratum2Law p).map Prod.fst;
+      (let ρX := (erratum2Law p).map Prod.fst;
       let ρY := (erratum2Law p).map Prod.snd;
       (‖(0 : EuclideanSpace ℝ (Fin 1)) - outerConsensus erratum2Obj 1 1 ρX ρY‖ +
         ∫ q, ‖(0 : EuclideanSpace ℝ (Fin 1)) -
@@ -1059,7 +1058,7 @@ theorem erratum2_unbounded_decay_rate (ϑ : ℝ) :
         mollifier1D 1 0 (q.1 0) *
           mollifierGen1D 1 1 1 0 (q.2 0) (innerConsensus erratum2Obj 1 ρY q.1 0))
         ∂(erratum2Law p) <
-        -ϑ * ∫ q, mollifier 1 0 0 q.1 q.2 ∂(erratum2Law p)) := by
+        -ϑ * ∫ q, mollifier 1 0 0 q.1 q.2 ∂(erratum2Law p))) := by
   let p : ℝ := 1 / (128 * (max 0 ϑ + 5))
   have hmax_ge : (5 : ℝ) ≤ max 0 ϑ + 5 := by linarith [le_max_left (0 : ℝ) ϑ]
   have hp_pos : 0 < p := by dsimp [p]; positivity

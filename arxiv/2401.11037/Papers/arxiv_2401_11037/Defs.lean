@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Minkai Xu, Jiaqi Han, Aaron Lou, Jean
    Kossaifi, Arvind Ramanathan, Kamyar Azizzadenesheli, Jure Leskovec, Stefano Ermon, Anima
    Anandkumar, "Equivariant Graph Neural Operator for Modeling 3D Dynamics", arXiv:2401.11037
-   (v1), https://arxiv.org/abs/2401.11037v1. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2401.11037v2. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -23,7 +23,7 @@ This module formalizes the geometric graph state spaces, three-dimensional ortho
 actions, truncated discrete Fourier and inverse discrete Fourier transforms over temporal windows,
 block-diagonal Fourier integral kernels, orientation-preserving gated nonlinearities, center-of-mass
 translation normalization, stacked equivariant graph neural operator (EGNO) blocks, sinusoidal time
-embeddings, and trajectory evaluation metrics from `arXiv:2401.11037v1` under standard Lean axioms.
+embeddings, and trajectory evaluation metrics from `arXiv:2401.11037v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -58,7 +58,7 @@ embeddings, and trajectory evaluation metrics from `arXiv:2401.11037v1` under st
 
 ## Source correspondence
 
-From `icml2024.tex` (`arXiv:2401.11037v1`):
+From `icml2024.tex` (`arXiv:2401.11037v2`):
 
 - `\label{subsec:prelim-notation}` (lines 202--216): `GeomGraph`, `PhaseGeomGraph`, `rotVec3`,
   `rotGeomGraph`, `se3PhaseGraph`.

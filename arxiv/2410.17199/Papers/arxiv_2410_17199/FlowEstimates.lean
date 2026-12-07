@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Cyprien Tamekue, Ruiqi Chen, ShiNung Ching,
-   "On the control of recurrent neural networks using constant inputs", arXiv:2410.17199 (v1),
+   "On the control of recurrent neural networks using constant inputs", arXiv:2410.17199 (v2),
    https://arxiv.org/abs/2410.17199, DOI: https://doi.org/10.1109/TAC.2025.3615934. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -65,7 +65,7 @@ results are proved under standard Lean axioms.
 
 ## Source correspondence
 
-* `tamekue2024control.tex` (`arXiv:2410.17199v1`):
+* `tamekue2024control.tex` (`arXiv:2410.17199v2`):
   * Section 2 (L221–234, L246, L271): flow regularity, inverse differential identity
     `\label{inverse of the differential of the flow}`, and `C³` solution regularity.
   * Appendix A, `\label{lem:properties on N}` (L965–988): `DN`, `D²N`, and bounds `Λ`, `Λ₁`.

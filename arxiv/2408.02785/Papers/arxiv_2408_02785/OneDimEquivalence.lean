@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jerzy Dydak, "Splitting of homotopy
-   idempotents revisited", arXiv:2408.02785 (v1), https://arxiv.org/abs/2408.02785v1. Original paper
+   idempotents revisited", arXiv:2408.02785 (v2), https://arxiv.org/abs/2408.02785v2. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ import TauCeti.Topology.CWComplex.Classical.WedgeCircles
 # Finite-CW Test Identities, One-Dimensional CW Complexes, and Question 5.7
 
 This module formalizes Section 5 (Conjecture 5.4, Corollary 5.6, and Question 5.7; `main.tex`
-lines 439–491) of Jerzy Dydak, *Splitting of homotopy idempotents revisited*, `arXiv:2408.02785v1`.
+lines 439–491) of Jerzy Dydak, *Splitting of homotopy idempotents revisited*, `arXiv:2408.02785v2`.
 All declarations are proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
 

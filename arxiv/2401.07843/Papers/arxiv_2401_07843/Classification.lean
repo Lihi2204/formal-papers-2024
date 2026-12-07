@@ -26,7 +26,7 @@ Normal-form classification of cubic, cubic Kolmogorov, quadratic, and degree-one
 fields tangent to $\mathbb{T}^2_a \subset \mathbb{R}^3$ ($a > 1$), rational Darboux first integrals,
 Lie-bracket complete integrability, and a cubic Lie-bracket counterexample for Supriyo Jana,
 *"Characterization and dynamics of certain classes of polynomial vector fields on the torus"*
-(`arXiv:2401.07843v2`, `manuscript_rev2.tex`).
+(`arXiv:2401.07843v3`, `manuscript_rev2.tex`).
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ Lie-bracket complete integrability, and a cubic Lie-bracket counterexample for S
 
 ## Source correspondence
 
-Corresponds to `manuscript_rev2.tex` (`arXiv:2401.07843v2`, Sections 2
+Corresponds to `manuscript_rev2.tex` (`arXiv:2401.07843v3`, Sections 2
 and 4): Theorem 2.1 (L172–182, L299–388), Corollaries 4.1–4.3 (L389–427),
 Proposition 4.4 (L429–437), Proposition 4.6, Remark 4.7, and Theorem 2.2 (L184–186, L438–467),
 and Example 4.9 (L493–499).

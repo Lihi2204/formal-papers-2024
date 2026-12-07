@@ -1,14 +1,16 @@
-# ScaleBiO: Scalable Bilevel Optimization for LLM Data Reweighting (`arXiv:2406.19976v1`)
+# ScaleBiO: Scalable Bilevel Optimization for LLM Data Reweighting (`arXiv:2406.19976v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Formalization in Lean 4 of the mathematical definitions, lemmas, and convergence theory of
 **ScaleBiO** (*Scalable Bilevel Optimization for LLM Data Reweighting*) from
-`acl_latex.tex` (`arXiv:2406.19976v1`), under standard Lean axioms
+`acl_latex.tex` (`arXiv:2406.19976v2`), under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
 Mathematical discrepancies verified in `acl_latex.tex`
-(`arXiv:2406.19976v1`), together with explicit genuine-carrier counterexamples and repaired
+(`arXiv:2406.19976v2`), together with explicit genuine-carrier counterexamples and repaired
 theorems in `Papers.arxiv_2406_19976` (`Papers/arxiv_2406_19976/WitnessesAndErrata.lean` and
 `Papers/arxiv_2406_19976/Theorem1Schedules.lean`).
 
@@ -118,7 +120,7 @@ theorems in `Papers.arxiv_2406_19976` (`Papers/arxiv_2406_19976/WitnessesAndErra
 - **Title**: *ScaleBiO: Scalable Bilevel Optimization for LLM Data Reweighting*
 - **Author(s)**: Rui Pan, Dylan Zhang, Hanning Zhang, Xingyuan Pan, Minrui Xu, Jipeng Zhang, Renjie Pi, Xiaoyu Wang, Tong Zhang
 - **Copyright**: Copyright © 2025 Rui Pan, Dylan Zhang, Hanning Zhang, Xingyuan Pan, Minrui Xu, Jipeng Zhang, Renjie Pi, Xiaoyu Wang, Tong Zhang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2406.19976 (`arXiv:2406.19976v1`); arXiv cs.LG (2025)
+- **Source**: https://arxiv.org/abs/2406.19976 (`arXiv:2406.19976v2`); arXiv cs.LG (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -140,7 +142,7 @@ theorems in `Papers.arxiv_2406_19976` (`Papers/arxiv_2406_19976/WitnessesAndErra
   unnumbered `Limitations` and `Ethical Considerations` (`acl_latex.tex:624-636`), and
   Appendices A–B (`acl_latex.tex:651-724`, dataset and hyperparameter details, Tables 7–11) are
   experimental evaluations rather than mathematical definitions or theorems and are excluded.
-- **Repaired formalization notes**: Three minor mathematical discrepancies found in `arXiv:2406.19976v1`
+- **Repaired formalization notes**: Three minor mathematical discrepancies found in `arXiv:2406.19976v2`
   — missing global lower-boundedness of `ℒ`, a shared-minibatch variance factor (`4 α²` vs `2 α²`),
   and the `O(σ₂² / (B K^{1/7}))` scaling of the printed `(4/7, 5/7, 1/7)` exponents — are witnessed
   by explicit counterexamples and proved with adjusted formulations; see `## Formalization Notes`.
@@ -166,7 +168,7 @@ All declarations live strictly in `namespace Papers.arxiv_2406_19976` and are re
 
 ## Source Correspondence
 
-From `acl_latex.tex` (`arXiv:2406.19976v1`):
+From `acl_latex.tex` (`arXiv:2406.19976v2`):
 
 - **Bilevel Problem (1) and Hypergradient (2) (Section 1, `acl_latex.tex:187-205`)**:
   `lowerOpt`, `bilevelObj`, `hasFDerivAt_lowerOpt`, `hasGradientAt_bilevelObj`, `gradient_bilevelObj_eq`.

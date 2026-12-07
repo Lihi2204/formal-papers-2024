@@ -36,11 +36,11 @@ This module formalizes the oscillatory-denominator series estimate from W. D. Ba
 
 ## Source correspondence
 
-* `\label{lem:technical bound}` (`\eqref{eq:puzzle}`): `technical_oscillatory_denom_bound`
+* Lemma 2.4 (eq. (2.5)): `technical_oscillatory_denom_bound`
 
 ## Formalization Notes
 
-* `\label{lem:technical bound}` (`\eqref{eq:puzzle}`, `arXiv:2405.11084v2`): In bounding the
+* Lemma 2.4 (eq. (2.5), `arXiv:2405.11084v2`): In bounding the
   region $S_2 = \{n \ge 2 : Y < |n - X| \le 2X\}$, the proof replaces $n^{-c}$ by $X^{-c}$
   using $n \ll X$, overlooking the range $2 \le n \le X/2$ where $n$ is small. For fixed
   $x = 10$ as $t \to \infty$, the $n = 2$ term decays like $t^{-1}$ while the stated right-hand
@@ -49,7 +49,7 @@ This module formalizes the oscillatory-denominator series estimate from W. D. Ba
   `technical_oscillatory_denom_bound_counterexample` refutes the unadjusted right-hand side.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2405_11084
 

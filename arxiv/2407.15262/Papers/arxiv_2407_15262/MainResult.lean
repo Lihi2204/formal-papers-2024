@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pablo Rocha, "A note about the discrete
-   Riesz potential on $\mathbb{Z}^n$", arXiv:2407.15262, https://arxiv.org/abs/2407.15262.
-   Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   Riesz potential on $\mathbb{Z}^n$", arXiv:2407.15262v2, https://arxiv.org/abs/2407.15262v2.
+   Original paper copyright (c) 2024-2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -10,9 +10,10 @@ module
 -/
 
 public import PaperLib.Analysis.DiscreteHardySpace.AtomicDecomposition
-public import Papers.arxiv_2407_15262.Preliminaries
-public import Papers.arxiv_2407_15262.AtomEstimate
+public import PaperLib.Analysis.DiscreteHardySpace.RieszPotential
 
+import Papers.arxiv_2407_15262.AtomEstimate
+import Papers.arxiv_2407_15262.Preliminaries
 import TauCeti.Analysis.MeanInequalities
 import TauCeti.MeasureTheory.Integral.MinkowskiIntegral
 
@@ -20,14 +21,14 @@ import TauCeti.MeasureTheory.Integral.MinkowskiIntegral
 # Boundedness of the Discrete Riesz Potential from $H^p(\mathbb{Z}^n)$ to $\ell^q(\mathbb{Z}^n)$
 
 Formalization of Section 1 Theorem 1.2 and Section 3 Theorems 3.1 and 3.3 of Pablo Rocha,
-*A note about the discrete Riesz potential on $\mathbb{Z}^n$* (`arXiv:2407.15262`,
+*A note about the discrete Riesz potential on $\mathbb{Z}^n$* (`arXiv:2407.15262v2`,
 `A_note_Riesz_pot_on_Zn.tex`, lines 142–157 and 302–378):
 
 1. **Theorem 1.2**: `discreteHardy_atomic_decomposition` exports the
    Boza–Carro atomic decomposition of $H^p(\mathbb{Z}^n)$ ($n \ge 1$, $0 < p \le 1$), proved
    unconditionally in `PaperLib` as `MeasureTheory.boza_carro_discrete_hardy_atomic_decomposition`
    (Boza and Carro, *Proc. Roy. Soc. Edinburgh Sect. A* 132(1) (2002), 25–43, Theorem 3.7).
-2. **Theorem 3.1 (`\label{Riesz bound}`, under standard Lean axioms)**:
+2. **Theorem 3.1 (under standard Lean axioms)**:
    `rieszPotential_holder_pointwise_le`,
    `norm_rieszPotential_le_tsum_prod_unitRieszKernel`,
    `eLpNorm_rieszPotential_le_prod_unitRieszKernel`, and
@@ -35,8 +36,8 @@ Formalization of Section 1 Theorem 1.2 and Section 3 Theorems 3.1 and 3.3 of Pab
 3. **Theorem 3.3 / Intro Theorem**:
    `hasSum_discreteRieszPotential_of_atomic_decomp` and
    `enorm_discreteRieszPotential_le_tsum_atoms`,
-   `eLpNorm_rieszPotential_le_tsum_of_one_le` (`\label{mink ineq}`, $1 \le q$),
-   `eLpNorm_rieszPotential_rpow_le_tsum_of_lt_one` (`\label{q ineq}`, $0 < q < 1$),
+   `eLpNorm_rieszPotential_le_tsum_of_one_le` (Eq. `(11)`, $1 \le q$),
+   `eLpNorm_rieszPotential_rpow_le_tsum_of_lt_one` (Eq. `(12)`, $0 < q < 1$),
    `tsum_rpow_min_one_le_rpow`, `discreteRieszPotential_hardy_lq_bound`,
    `memLp_discreteRieszPotential_of_memDiscreteHardy`,
    `exists_nonzero_dipole_rieszPotential_hardy_bound`, and

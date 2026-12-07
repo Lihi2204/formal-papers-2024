@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hesam Nikpey, Saswati Sarkar, Shirin Saeedi
-   Bidokhti, "Group Testing with General Correlation Using Hypergraphs", arXiv:2412.17751 (v1),
+   Bidokhti, "Group Testing with General Correlation Using Hypergraphs", arXiv:2412.17751 (v2),
    https://arxiv.org/abs/2412.17751. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 # Section 3: Adaptive Testing — Definitions, Examples, and Algorithm 1
 
 Formalizes Section 3 (`main.tex:274-506`) of Hesam Nikpey, Saswati Sarkar, and Shirin Saeedi
-Bidokhti, *"Group Testing with General Correlation Using Hypergraphs"* (`arXiv:2412.17751v1`):
+Bidokhti, *"Group Testing with General Correlation Using Hypergraphs"* (`arXiv:2412.17751v2`):
 
 1. **Section 3.1 (Challenges, `main.tex:275-298`, `fig:graphn`)**: the $(k - 1)$-uniform hypergraph
    challenge (`challenge_uniform_large_test_always_pos`, `challenge_uniform_worst_case_tests`) and
@@ -45,7 +45,7 @@ Bidokhti, *"Group Testing with General Correlation Using Hypergraphs"* (`arXiv:2
 
 ## Formalization Note (Figure 1 Trace, `main.tex:457`)
 
-In the Figure 1 trace (`main.tex:457`, `arXiv:2412.17751v1`), after $v_1$ tests positive the
+In the Figure 1 trace (`main.tex:457`, `arXiv:2412.17751v2`), after $v_1$ tests positive the
 surviving edges are $e_1 = \{v_1, v_2, v_3\}$ (containing $v_2$) and $e_2 = \{v_1, v_5\}$ (not
 containing $v_2$). Thus an individual positive test on $v_2$ eliminates $e_2$ and retains $e_1$,
 whereas a negative test on $v_2$ eliminates $e_1$ and retains $e_2$—the reverse of the prose

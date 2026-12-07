@@ -53,7 +53,7 @@ Caputo, Münch, and Salez, *Entropy and curvature: beyond the Peres-Tetali conje
 
 ## Formalization Notes
 
-* Section 3.5 (`co:ZRP`, Eq. `def:delta` in `arXiv:2401.17148v1`): defines the minimal rate
+* Section 3.5 (`co:ZRP`, Eq. `def:delta` in `arXiv:2401.17148v2`): defines the minimal rate
   increment as $\delta := \min_{i \in [n], k \in [m]} \{r_i(k+1) - r_i(k)\}$, which misses the
   $0$-to-$1$ jump increment $r_i(1) - r_i(0)$ and includes the unreachable increment
   $r_i(m+1) - r_i(m)$. Repaired as `zrpMinRateIncrement`

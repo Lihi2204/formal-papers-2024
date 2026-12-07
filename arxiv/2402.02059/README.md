@@ -1,13 +1,15 @@
 # Multiple Sequences Prophet Inequality Under Observation Constraints (`arXiv:2402.02059v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (under standard Lean axioms: `propext`, `Classical.choice`, and
 `Quot.sound`) of Aristomenis Tsopelakos and Olgica Milenkovic, *Multiple sequences Prophet
 Inequality Under Observation Constraints* (`arXiv:2402.02059v1`).
 
 > **Note on Refuted Claims and Repairs (`arXiv:2402.02059v1`):** Three key claims in
 > `multi_prophet.tex` fail in full generality and are refuted by
-> machine-checked standard-Lean-axioms counterexamples (see the Refuted Key Results and
-> Formalization Notes sections below): (1) Section III Theorem III.1 (`lines 216–218`) and its proof
+> machine-checked standard-Lean-axioms counterexamples (see the
+> Formalization Notes section below): (1) Section III Theorem III.1 (`lines 216–218`) and its proof
 > steps Eq. `(9)` and Eq. `(16)` (`lines 222–281`) fail when adaptive sampling
 > rules are allowed (`Papers.arxiv_2402_02059.not_decoupling_approx_ratio_of_adaptive`,
 > `Papers.arxiv_2402_02059.not_forall_decoupling_approx_ratio`), and are repaired for all
@@ -22,14 +24,6 @@ Inequality Under Observation Constraints* (`arXiv:2402.02059v1`).
 > `Papers.arxiv_2402_02059.not_isMaxOn_gaussianApproxObj_gaussianOptimalC`,
 > `Papers.arxiv_2402_02059.not_isMaxOn_gaussianBlomObj_gaussianOptimalC`).
 
-## Refuted Key Results
-
-1. **Theorem III.1, Eq. `(9)`, and Eq. `(16)` (`multi_prophet.tex:216-281`, `arXiv:2402.02059v1`)** — formally disproved in `Papers.arxiv_2402_02059.not_le_decoupledMaxSum_counterexample` (`¬ LE.le jointOptValue decoupledMaxSum` on `M = 2, n = 3, K = 1`), `Papers.arxiv_2402_02059.jointOptValue_ne_decoupledMaxSum_counterexample`, `Papers.arxiv_2402_02059.not_jointOptValue_le_decoupledMaxSum` (negated universal refutation of `jointOptValue ≤ decoupledMaxSum`), `Papers.arxiv_2402_02059.not_le_decoupledMaxSum_10x100` (`¬ LE.le (0.745 * jointOptValue) decoupledMaxSum` on `M = 10, n = 100, K = 1`), `Papers.arxiv_2402_02059.iidProphetRatio_mul_jointOptValue_ne_decoupledMaxSum_10x100`, `Papers.arxiv_2402_02059.not_forall_decoupling_approx_ratio` (negated universal refutation of the `0.745` adaptive ratio), `Papers.arxiv_2402_02059.not_decoupling_approx_ratio_of_adaptive`, `Papers.arxiv_2402_02059.decoupledMaxSum_lt_jointOptValue_counterexample` (`M = 2, n = 3, K = 1` i.i.d. $\mathrm{Bernoulli}(1/2)$ witness showing `decoupledMaxSum = 5/4 < 11/8 ≤ jointOptValue`), `Papers.arxiv_2402_02059.decoupledMaxSum_lt_jointOptValue_counterexample3x6` (`M = 3, n = 6, K = 1` i.i.d. $\mathrm{Bernoulli}(1/2)$ witness with `decoupledMaxSum ≤ 9/4 < 81/32 ≤ jointOptValue`), and `Papers.arxiv_2402_02059.decoupledMaxSum_lt_iidProphetRatio_mul_jointOptValue_10x100` (`M = 10, n = 100, K = 1` i.i.d. $\mathrm{Bernoulli}(1/10)$ witness refuting the `0.745` approximation bound), with standing-hypothesis non-vacuity witnesses `Papers.arxiv_2402_02059.isMultiSeqModel_counterexampleProcess`, `Papers.arxiv_2402_02059.isMultiSeqModel_counterexample3x6Process`, `Papers.arxiv_2402_02059.isMultiSeqModel_counterexample10x100Process`, and `Papers.arxiv_2402_02059.isMultiSeqModel_benchmarkUniform`. See Formalization Notes §1 below; repaired for all deterministic sampling schedules (`constSamplingRule`) in `Papers.arxiv_2402_02059.policyReward_le_decoupledMaxSum_of_constSamplingRule`, `Papers.arxiv_2402_02059.decoupling_approx_ratio_singleDp_of_constSamplingRule`, `Papers.arxiv_2402_02059.decoupling_approx_ratio_piThreshold_of_constSamplingRule`, `Papers.arxiv_2402_02059.decoupling_approx_ratio_singleDp_sup_of_constSamplingRule`, `Papers.arxiv_2402_02059.decoupling_approx_ratio_piThreshold_sup_of_constSamplingRule`, `Papers.arxiv_2402_02059.decoupling_approx_ratio_singleDp_of_isMaxOn`, and `Papers.arxiv_2402_02059.decoupling_approx_ratio_piThreshold_of_isMaxOn`. Dependent downstream results (depend on refuted Eq. `(9)` / Eq. `(16)` / adaptive Theorem III.1; kept outside the formalization): unrestricted adaptive upper bound `jointOptValue X P K ≤ decoupledMaxSum X P K` (Eq. `(9)`, `multi_prophet.tex:222-227`, and Eq. `(16)`, `multi_prophet.tex:270-275`), and unrestricted adaptive `0.745` approximation guarantee of Theorem III.1 (`multi_prophet.tex:216-218`) over all adaptive policies `(R, T) ∈ C(K)`.
-
-2. **Section IV.B Global Differentiability Assumption on $\mathcal{D}$ and Convergence Remark on Eq. `(25)` (`multi_prophet.tex:313-317, 352-357, 389-393`, `arXiv:2402.02059v1`)** — formally disproved in `Papers.arxiv_2402_02059.not_continuousAt_singleG_uniformPDFReal_zero` (jump discontinuity of size `a` at `c = 0` on `U[a, b]` with `0 < a < b`), `Papers.arxiv_2402_02059.not_continuousWithinAt_objG_domainD` (subspace discontinuity and non-differentiability of `objG` on `domainD 2 1` at `![1, 0]`), `Papers.arxiv_2402_02059.not_tendsto_maxGradNorm_div_zeroUniform` (boundary gradient growth `maxGradNorm / n ≥ b_K > 0` on `U[0, b_i]` refuting `maxGradNorm / n → 0` on the full closed domain `domainD M K`), `Papers.arxiv_2402_02059.zeroUniform_smooth_and_not_tendsto`, and `Papers.arxiv_2402_02059.div_le_maxGradNorm_div_zeroUniform`. See Formalization Notes §2 below; Theorem IV.1 itself (`C ≤ Q * e` under global differentiability) is proved in `Papers.arxiv_2402_02059.approxCost_le_maxGradNorm_mul_err` (with non-vacuity witness `Papers.arxiv_2402_02059.exists_zeroUniform_approxCost_bound`), and the boundary-discontinuous convergence Remark is repaired on compact convex interior subsets in `Papers.arxiv_2402_02059.approxCost_le_maxGradNormOn_mul_err`, `Papers.arxiv_2402_02059.tendsto_approxCost_atTop_zero`, and `Papers.arxiv_2402_02059.tendsto_benchmarkUniform_approxCost_atTop_zero`. Dependent downstream results (depend on refuted Section IV.B Remark / global boundary smoothness; kept outside the formalization): global differentiability of `objG` on the full closed simplex slice `domainD M K` (`multi_prophet.tex:317, 353`) for distributions with positive essential infimum (`a_i > 0`), and unconditional convergence `C → 0` via the global boundary gradient supremum `Q = maxGradNorm` (`multi_prophet.tex:355, 389-393`) without restricting to an interior subset.
-
-3. **Section IV.D Unnumbered Blom Display, Eq. `(33)`, and Eq. `(34)` (`multi_prophet.tex:408-418`, `arXiv:2402.02059v1`)** — formally disproved in `Papers.arxiv_2402_02059.gaussianPaperC_notMem_domainD` (`sum_gaussianPaperC_eq` shows the unshifted Eq. `(34)` expression sums to `K + M / (4 n) > K` and lies outside `domainD M K`), `Papers.arxiv_2402_02059.not_isMaxOn_gaussianApproxObj_gaussianOptimalC`, and `Papers.arxiv_2402_02059.not_isMaxOn_gaussianBlomObj_gaussianOptimalC` (for `M = 2, K = 1`, every `n ≥ 2` satisfying `1 ≤ K < M ≤ K * n`, and `σ = ![4, 1]`, the stationary point fails to maximize the convex Blom objective written with `\max` in Eq. `(33)`). See Formalization Notes §3 below; repaired by restoring `- 0.25 / n` in `gaussianOptimalC` / `gaussianCorrectedC` and proving global minimization on `domainD M K` in `Papers.arxiv_2402_02059.isMinOn_gaussianApproxObj_gaussianOptimalC` and `Papers.arxiv_2402_02059.isMinOn_gaussianBlomObj_gaussianOptimalC`. Dependent downstream results (depend on refuted Eq. `(33)`–`(34)`; kept outside the formalization): feasibility of the unshifted Eq. `(34)` formula (`gaussianPaperC`) in `domainD M K` (`multi_prophet.tex:416-418`), and maximization optimality of `gaussianOptimalC` for Eq. `(33)` (`multi_prophet.tex:412-414`).
-
 ## Formalization Notes
 
 Three mathematical discrepancies in `multi_prophet.tex`
@@ -41,7 +35,7 @@ axioms in `Papers/arxiv_2402_02059/Errata.lean`, `Papers/arxiv_2402_02059/Errata
 
 ### 1. Decoupled Upper Bound & `0.745` Ratio for Adaptive Policies (Section III, Theorem III.1)
 
-- **Compiled location**: `multi_prophet.tex:216` (`multi_prophet.tex:216-218`
+- **Compiled location**: `multi_prophet.tex:216-281` (`multi_prophet.tex:216-218`
   Theorem III.1, `multi_prophet.tex:222-227` Eq. `(9)`, and `multi_prophet.tex:270-275` Eq. `(16)`).
 - **Mathematical analysis**: In the proof of Theorem III.1, the authors compare an optimal adaptive
   policy $(R^*, \tau^{R^*})$ for the joint optimization problem Eq. `(3)` against the static
@@ -61,21 +55,24 @@ axioms in `Papers/arxiv_2402_02059/Errata.lean`, `Papers/arxiv_2402_02059/Errata
      of length $n = 3$ with per-step observation budget $K = 1$, where all $X_i(m)$ are mutually
      independent $\mathrm{Bernoulli}(1/2)$ random variables in $\{0, 1\}$
      (`Papers.arxiv_2402_02059.CounterexampleSampleSpace`, `counterexampleMeasure`,
-     `counterexampleProcess`, standing-hypothesis witness `isMultiSeqModel_counterexampleProcess`).
+     `counterexampleProcess`, standing-hypothesis witness
+     `Papers.arxiv_2402_02059.isMultiSeqModel_counterexampleProcess`, alongside
+     `Papers.arxiv_2402_02059.isMultiSeqModel_benchmarkUniform` for the uniform benchmark).
      Every static budget in $\mathfrak{C}(1) = \{(1, 2), (2, 1)\}$ yields expected maximum sum
      $\frac{1}{2} + \frac{3}{4} = \frac{5}{4}$ (`decoupledMaxSum_counterexampleProcess`), whereas
      the admissible adaptive policy `(counterexampleRule, counterexampleStop)`
      (`isAdmissiblePolicy_counterexample`) achieves expected reward $\frac{11}{8}$
      (`policyReward_counterexample`), strictly exceeding $\frac{5}{4}$
      (`Papers.arxiv_2402_02059.decoupledMaxSum_lt_jointOptValue_counterexample`,
-     `Papers.arxiv_2402_02059.not_le_decoupledMaxSum_counterexample`,
+     `Papers.arxiv_2402_02059.not_le_decoupledMaxSum_counterexample` proving
+     `¬ LE.le jointOptValue decoupledMaxSum` on `M = 2, n = 3, K = 1`,
      `Papers.arxiv_2402_02059.jointOptValue_ne_decoupledMaxSum_counterexample`, and the negated
      universal refutation `Papers.arxiv_2402_02059.not_jointOptValue_le_decoupledMaxSum`).
   2. *Larger-gap `M = 3, n = 6, K = 1` upper-bound violation (`ErrataAdaptive.lean`)*: On $M = 3$
      independent sequences of length $n = 6$ with $K = 1$ and i.i.d. $\mathrm{Bernoulli}(1/2)$
      rewards (`Counterexample3x6Space`, `counterexample3x6Measure`, `counterexample3x6Process`,
-     witness `isMultiSeqModel_counterexample3x6Process`), every static allocation in
-     $\mathfrak{C}(1)$ has expected maximum sum at most $\frac{9}{4}$
+     witness `Papers.arxiv_2402_02059.isMultiSeqModel_counterexample3x6Process`), every static
+     allocation in $\mathfrak{C}(1)$ has expected maximum sum at most $\frac{9}{4}$
      (`decoupledMaxSum_counterexample3x6Process_le`), whereas the admissible adaptive policy
      `(counterexample3x6Rule, counterexample3x6Stop)` achieves $\frac{81}{32}$
      (`policyReward_counterexample3x6`), exceeding `decoupledMaxSum` by $12.5\%$
@@ -84,8 +81,8 @@ axioms in `Papers/arxiv_2402_02059/Errata.lean`, `Papers/arxiv_2402_02059/Errata
      (`ErrataRatio.lean`)*: Take $M = 10$ independent sequences of length $n = 100$ with $K = 1$
      and i.i.d. $\mathrm{Bernoulli}(1/10)$ rewards (`Counterexample10x100Space`,
      `counterexample10x100Measure`, `counterexample10x100Process`, witness
-     `isMultiSeqModel_counterexample10x100Process`). By concavity of $c \mapsto 1 - (9/10)^c$,
-     every static allocation in $\mathfrak{C}(1)$ achieves sum at most
+     `Papers.arxiv_2402_02059.isMultiSeqModel_counterexample10x100Process`). By concavity of
+     $c \mapsto 1 - (9/10)^c$, every static allocation in $\mathfrak{C}(1)$ achieves sum at most
      $10 \bigl(1 - (9/10)^{10}\bigr) \approx 6.513216$
      (`decoupledMaxSum_counterexample10x100Process_le`). Meanwhile, the admissible greedy adaptive
      policy `(counterexample10x100Rule, counterexample10x100Stop)`
@@ -99,7 +96,8 @@ axioms in `Papers/arxiv_2402_02059/Errata.lean`, `Papers/arxiv_2402_02059/Errata
        < \frac{149}{200} \cdot \mathrm{jointOptValue}
      \]
      (`Papers.arxiv_2402_02059.decoupledMaxSum_lt_iidProphetRatio_mul_jointOptValue_10x100`,
-     `Papers.arxiv_2402_02059.not_le_decoupledMaxSum_10x100`,
+     `Papers.arxiv_2402_02059.not_le_decoupledMaxSum_10x100` proving
+     `¬ LE.le (0.745 * jointOptValue) decoupledMaxSum` on `M = 10, n = 100, K = 1`,
      `Papers.arxiv_2402_02059.iidProphetRatio_mul_jointOptValue_ne_decoupledMaxSum_10x100`), so
      no deterministic-schedule policy (including Single-DP and PI-thresholding) achieves $0.745$ of
      the unrestricted adaptive joint optimum across all `IsMultiSeqModel` instances
@@ -114,18 +112,22 @@ axioms in `Papers/arxiv_2402_02059/Errata.lean`, `Papers/arxiv_2402_02059/Errata
   2. When the comparison class is restricted to deterministic (non-adaptive) sampling schedules
      `constSamplingRule S` satisfying `(S m).card = K`, the upper bound
      `policyReward X P T ≤ decoupledMaxSum X P K` holds
-     (`policyReward_le_decoupledMaxSum_of_constSamplingRule`), yielding the sharp $0.745$
-     approximation guarantee against all non-adaptive joint policies
-     (`decoupling_approx_ratio_singleDp_of_constSamplingRule`,
-     `decoupling_approx_ratio_piThreshold_of_constSamplingRule`,
-     `decoupling_approx_ratio_singleDp_sup_of_constSamplingRule`,
-     `decoupling_approx_ratio_piThreshold_sup_of_constSamplingRule`,
-     `decoupling_approx_ratio_singleDp_of_isMaxOn`, and
-     `decoupling_approx_ratio_piThreshold_of_isMaxOn`).
+     (`Papers.arxiv_2402_02059.policyReward_le_decoupledMaxSum_of_constSamplingRule`), yielding the
+     sharp $0.745$ approximation guarantee against all non-adaptive joint policies
+     (`Papers.arxiv_2402_02059.decoupling_approx_ratio_singleDp_of_constSamplingRule`,
+     `Papers.arxiv_2402_02059.decoupling_approx_ratio_piThreshold_of_constSamplingRule`,
+     `Papers.arxiv_2402_02059.decoupling_approx_ratio_singleDp_sup_of_constSamplingRule`,
+     `Papers.arxiv_2402_02059.decoupling_approx_ratio_piThreshold_sup_of_constSamplingRule`,
+     `Papers.arxiv_2402_02059.decoupling_approx_ratio_singleDp_of_isMaxOn`, and
+     `Papers.arxiv_2402_02059.decoupling_approx_ratio_piThreshold_of_isMaxOn`).
+- **Dependent downstream results (kept outside the formalization)**: unrestricted adaptive upper
+  bound `jointOptValue X P K ≤ decoupledMaxSum X P K` (Eq. `(9)`, `multi_prophet.tex:222-227`, and
+  Eq. `(16)`, `multi_prophet.tex:270-275`), and unrestricted adaptive `0.745` approximation
+  guarantee of Theorem III.1 (`multi_prophet.tex:216-218`) over all adaptive policies `(R, T) ∈ C(K)`.
 
 ### 2. Boundary Discontinuity and Non-Vanishing Gradient Ratio on $\mathcal{D}$ (Section IV.B)
 
-- **Compiled location**: `multi_prophet.tex:317` (Problem $\mathbf{P_2}$
+- **Compiled location**: `multi_prophet.tex:313-317, 352-357, 389-393` (Problem $\mathbf{P_2}$
   at `multi_prophet.tex:313-317`, Theorem IV.1 / Eq. `(25)` at `multi_prophet.tex:352-357`,
   and the Remark at `multi_prophet.tex:389-393`).
 - **Mathematical analysis**: The Remark at `multi_prophet.tex:389-393` implicitly treats $Q$ as
@@ -154,20 +156,28 @@ axioms in `Papers/arxiv_2402_02059/Errata.lean`, `Papers/arxiv_2402_02059/Errata
      `Papers.arxiv_2402_02059.not_tendsto_maxGradNorm_div_zeroUniform`, and
      `Papers.arxiv_2402_02059.zeroUniform_smooth_and_not_tendsto`).
 - **Sharp repair (`Maximization.lean`, `Examples.lean`)**:
-  Restricting the gradient supremum `maxGradNormOn (objG f F n) S` to any compact convex interior
-  subset $S \subseteq \mathcal{D} \cap \{\mathbf{c} \mid \forall i,\, c_i > 0\}$ on which
-  `objG f F n` is differentiable gives
+  Theorem IV.1 itself (`C ≤ Q * e` under global differentiability) is proved in
+  `Papers.arxiv_2402_02059.approxCost_le_maxGradNorm_mul_err` (with non-vacuity witness
+  `Papers.arxiv_2402_02059.exists_zeroUniform_approxCost_bound` on $U[0, b_i]$). Restricting the
+  gradient supremum `maxGradNormOn (objG f F n) S` to any compact convex interior subset
+  $S \subseteq \mathcal{D} \cap \{\mathbf{c} \mid \forall i,\, c_i > 0\}$ on which
+  `objG f F n` is differentiable repairs the boundary-discontinuous convergence Remark, giving
   `approxCost f F nStar nCheck ≤ maxGradNormOn (objG f F n) S * roundingError n cHat nCheck`
-  (`approxCost_le_maxGradNormOn_mul_err`) and $\lim_{n \to \infty} C_n = 0$ whenever
-  `maxGradNormOn (objG f F n) S / n → 0` (`tendsto_approxCost_atTop_zero`, instantiated for the
-  Section V uniform benchmark on `benchmarkUniformInteriorBox` in
-  `benchmarkUniform_approxCost_le`, `tendsto_benchmarkUniform_approxCost_atTop_zero`, and
-  `exists_tendsto_benchmarkUniform_approxCost_atTop_zero`, while `exists_zeroUniform_approxCost_bound`
-  verifies non-vacuity of the global `approxCost_le_maxGradNorm_mul_err` theorem on $U[0, b_i]$).
+  (`Papers.arxiv_2402_02059.approxCost_le_maxGradNormOn_mul_err`) and $\lim_{n \to \infty} C_n = 0$
+  whenever `maxGradNormOn (objG f F n) S / n → 0`
+  (`Papers.arxiv_2402_02059.tendsto_approxCost_atTop_zero`, instantiated for the Section V uniform
+  benchmark on `benchmarkUniformInteriorBox` in `benchmarkUniform_approxCost_le`,
+  `Papers.arxiv_2402_02059.tendsto_benchmarkUniform_approxCost_atTop_zero`, and
+  `exists_tendsto_benchmarkUniform_approxCost_atTop_zero`).
+- **Dependent downstream results (kept outside the formalization)**: global differentiability of
+  `objG` on the full closed simplex slice `domainD M K` (`multi_prophet.tex:317, 353`) for
+  distributions with positive essential infimum (`a_i > 0`), and unconditional convergence `C → 0`
+  via the global boundary gradient supremum `Q = maxGradNorm` (`multi_prophet.tex:355, 389-393`)
+  without restricting to an interior subset.
 
 ### 3. Gaussian-Density Formula & Convex Blom Objective (Section IV.D, Eq. `(33)`–`(34)`)
 
-- **Compiled location**: `multi_prophet.tex:412` (unnumbered Blom
+- **Compiled location**: `multi_prophet.tex:408-418` (unnumbered Blom
   display at `multi_prophet.tex:408-410`, Eq. `(33)` at `multi_prophet.tex:412-414`, and Eq. `(34)`
   at `multi_prophet.tex:416-418`).
 - **Mathematical analysis**:
@@ -202,9 +212,13 @@ axioms in `Papers/arxiv_2402_02059/Errata.lean`, `Papers/arxiv_2402_02059/Errata
   Restoring the $- 0.25 / n$ shift (`gaussianCorrectedC` / `gaussianOptimalC`) restores the exact
   budget constraint $\sum_{i=1}^M \hat{c}_i = K$ (`sum_gaussianCorrectedC_eq`,
   `sum_gaussianOptimalC_eq`) and global optimality of the stationary point for minimizing the
-  convex Blom objective on $\mathcal{D}$ (`isMinOn_gaussianApproxObj_gaussianOptimalC`,
-  `isMinOn_gaussianBlomObj_gaussianOptimalC`, and unequal-variance witness
+  convex Blom objective on $\mathcal{D}$
+  (`Papers.arxiv_2402_02059.isMinOn_gaussianApproxObj_gaussianOptimalC`,
+  `Papers.arxiv_2402_02059.isMinOn_gaussianBlomObj_gaussianOptimalC`, and unequal-variance witness
   `exists_gaussianOptimalC_distinct_witness`).
+- **Dependent downstream results (kept outside the formalization)**: feasibility of the unshifted
+  Eq. `(34)` formula (`gaussianPaperC`) in `domainD M K` (`multi_prophet.tex:416-418`), and
+  maximization optimality of `gaussianOptimalC` for Eq. `(33)` (`multi_prophet.tex:412-414`).
 
 ## Scope and Verification Summary
 

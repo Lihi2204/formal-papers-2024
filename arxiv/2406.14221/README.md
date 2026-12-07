@@ -1,5 +1,7 @@
 # Formalization of *On unsolvable equations of prime degree* (`arXiv:2406.14221`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Source inspected: `Kronecker-Weber-final.tex` (Juliusz Brzeziński and Jan Stevens, *On unsolvable equations of prime degree*, `arXiv:2406.14221`, DOI `10.1080/00029890.2026.2660614`).

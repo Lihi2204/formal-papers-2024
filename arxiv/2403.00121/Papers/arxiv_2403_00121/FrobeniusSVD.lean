@@ -46,9 +46,13 @@ singular subspace lemmas for real matrices used across the formalization of `arX
 - `Papers.arxiv_2403_00121.frobenius_norm_sub_truncatedSVD_sq_add_truncatedSVD_sq`
 - `Papers.arxiv_2403_00121.frobenius_norm_mul_isTopLeftSingularBasis_sq`
 - `Papers.arxiv_2403_00121.sq_singularValue_last_le_frobenius_norm_sub_truncatedSVD_sq`
+- `Papers.arxiv_2403_00121.singularValue_zero_eq_of_le_of_attained`
+- `Papers.arxiv_2403_00121.frobenius_norm_sq_eq_sum_singularValue_of_card`
+- `Papers.arxiv_2403_00121.isTopLeftSingularBasis_one_of_bounds`
+- `Papers.arxiv_2403_00121.diagGram_singularValue_zero_and_basis`
 -/
 
-@[expose] public section
+public section
 
 open scoped InnerProductSpace Matrix
 
@@ -695,6 +699,412 @@ theorem sq_singularValue_last_le_frobenius_norm_sub_truncatedSVD_sq {m n : Type*
   exact Finset.single_le_sum (f := fun j : Fin (min (Fintype.card n) (Fintype.card m)) ↦
       (A.toEuclideanLin.singularValues j) ^ 2)
     (fun _ _ ↦ sq_nonneg _) hj₀_mem
+
+/-- Squared Frobenius norm of `A.truncatedSVD r` as the sum of the first `r` squared singular
+values of `A`. -/
+theorem frobenius_norm_truncatedSVD_sq_eq_sum_singularValue {m n : Type*}
+    [Fintype m] [Fintype n] [DecidableEq n]
+    (A : Matrix m n ℝ) (r : ℕ) :
+    ‖A.truncatedSVD r‖ ^ 2 =
+      ∑ j ∈ Finset.univ.filter
+          (fun j : Fin (min (Fintype.card n) (Fintype.card m)) ↦ (j : ℕ) < r),
+        A.singularValue j ^ 2 := by
+  rw [sum_sq_singularValues_lt_eq_truncatedSVD_sq]
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  rw [Matrix.singularValue_def]
+
+/-- Any `m × c` orthonormal-column matrix `W` captures at most as much Frobenius energy of `V` as
+the rank-`c` truncated SVD: `‖Wᵀ * V‖_F ^ 2 ≤ ‖V.truncatedSVD c‖_F ^ 2`. -/
+theorem frobenius_norm_transpose_mul_le_truncatedSVD {m c : ℕ}
+    {p : Type*} [Fintype p] [DecidableEq p]
+    (V : Matrix (Fin m) p ℝ)
+    {W : Matrix (Fin m) (Fin c) ℝ} (hW : W.IsOrthonormalCols) :
+    ‖Wᵀ * V‖ ^ 2 ≤ ‖V.truncatedSVD c‖ ^ 2 := by
+  classical
+  have hW_rank : Wᵀ.rank ≤ c := by
+    rw [Matrix.rank_transpose]
+    exact W.rank_le_card_width.trans_eq (Fintype.card_fin c)
+  have hEY := Matrix.frobenius_norm_sub_truncatedSVD_sq_le_mul_nullSpaceProj Vᵀ hW_rank
+  have hWpinv : Wᵀ.pinv = W := by
+    refine Matrix.pinv_eq_iff_isMoorePenroseInverse.mpr ⟨?_, ?_, ?_, ?_⟩
+    · rw [Matrix.isOrthonormalCols_iff.mp hW, Matrix.one_mul]
+    · rw [Matrix.mul_assoc, Matrix.isOrthonormalCols_iff.mp hW, Matrix.mul_one]
+    · rw [Matrix.isOrthonormalCols_iff.mp hW]
+      exact Matrix.isHermitian_one
+    · rw [Matrix.IsHermitian]
+      ext i j
+      simp [Matrix.conjTranspose_apply, Matrix.mul_apply, mul_comm]
+  have hnull : (Vᵀ * Wᵀ.nullSpaceProj)ᵀ = (1 - W * Wᵀ) * V := by
+    rw [Matrix.nullSpaceProj_def, hWpinv, Matrix.transpose_mul, Matrix.transpose_sub,
+      Matrix.transpose_one, Matrix.transpose_mul, Matrix.transpose_transpose,
+      Matrix.transpose_transpose]
+  rw [← Matrix.frobenius_norm_transpose (Vᵀ * _), hnull,
+    frobenius_norm_transpose_sub_truncatedSVD_sq V c] at hEY
+  have hpyW := frobenius_norm_sq_pythagoras_of_isOrthonormalCols hW V
+  have hW_mul : ‖W * Wᵀ * V‖ = ‖Wᵀ * V‖ := by
+    rw [Matrix.mul_assoc]
+    exact hW.frobenius_norm_mul_left_eq (Wᵀ * V)
+  rw [hW_mul] at hpyW
+  linarith [frobenius_norm_sub_truncatedSVD_sq_add_truncatedSVD_sq V c]
+
+/-- For an antitone nonnegative sequence `g : Fin N → ℝ`, any subset `S` of size at most `r ≤ N`
+has sum at most the sum of the first `r` entries. -/
+theorem sum_antitone_le_prefix {N r : ℕ} (hr : r ≤ N) {g : Fin N → ℝ}
+    (hg_anti : Antitone g) (hg_nonneg : ∀ i, 0 ≤ g i)
+    (S : Finset (Fin N)) (hS : S.card ≤ r) :
+    ∑ i ∈ S, g i ≤ ∑ i ∈ Finset.univ.filter (fun i : Fin N ↦ (i : ℕ) < r), g i := by
+  classical
+  let P : Finset (Fin N) := Finset.univ.filter (fun i : Fin N ↦ (i : ℕ) < r)
+  have hP_card : P.card = r := by
+    let e : Fin r ↪ Fin N := ⟨Fin.castLE hr, Fin.castLE_injective hr⟩
+    have hP_eq : P = Finset.univ.map e := by
+      ext i
+      simp only [P, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_map, e,
+        Function.Embedding.coeFn_mk]
+      exact ⟨fun hi ↦ ⟨⟨i.1, hi⟩, rfl⟩, fun ⟨t, ht⟩ ↦ ht ▸ t.2⟩
+    rw [hP_eq, Finset.card_map, Finset.card_univ, Fintype.card_fin]
+  have hS_split := (Finset.sum_filter_add_sum_filter_not S (· ∈ P) g).symm
+  have hP_split := (Finset.sum_filter_add_sum_filter_not P (· ∈ S) g).symm
+  have hinter_eq : S.filter (· ∈ P) = P.filter (· ∈ S) := by ext x; simp [and_comm]
+  have hcard_le : (S.filter (· ∉ P)).card ≤ (P.filter (· ∉ S)).card := by
+    have hs1 := Finset.card_filter_add_card_filter_not (s := S) (· ∈ P)
+    have hp1 := Finset.card_filter_add_card_filter_not (s := P) (· ∈ S)
+    rw [hinter_eq] at hs1
+    omega
+  have hdiff_le : ∑ i ∈ S.filter (· ∉ P), g i ≤ ∑ i ∈ P.filter (· ∉ S), g i := by
+    by_cases hne : (S.filter (· ∉ P)).Nonempty
+    · obtain ⟨i₀, hi₀⟩ := hne
+      have hi₀_ge : r ≤ i₀.1 := by
+        have hnot : i₀ ∉ P := (Finset.mem_filter.mp hi₀).2
+        simpa [P] using hnot
+      have hr_lt : r < N := lt_of_le_of_lt hi₀_ge i₀.2
+      let mid : Fin N := ⟨r, hr_lt⟩
+      have h1 : ∑ i ∈ S.filter (· ∉ P), g i ≤ ((S.filter (· ∉ P)).card : ℝ) * g mid := by
+        rw [← nsmul_eq_mul, ← Finset.sum_const]
+        exact Finset.sum_le_sum fun i hi ↦ hg_anti (by
+          change r ≤ i.1
+          have hnot : i ∉ P := (Finset.mem_filter.mp hi).2
+          simpa [P] using hnot)
+      have h2 : ((P.filter (· ∉ S)).card : ℝ) * g mid ≤ ∑ j ∈ P.filter (· ∉ S), g j := by
+        rw [← nsmul_eq_mul, ← Finset.sum_const]
+        exact Finset.sum_le_sum fun j hj ↦ hg_anti (le_of_lt (by
+          change j.1 < r
+          simpa [P] using (Finset.mem_filter.mp hj).1))
+      have h3 : ((S.filter (· ∉ P)).card : ℝ) * g mid ≤ ((P.filter (· ∉ S)).card : ℝ) * g mid :=
+        mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hcard_le) (hg_nonneg mid)
+      exact h1.trans (h3.trans h2)
+    · rw [Finset.not_nonempty_iff_eq_empty.mp hne, Finset.sum_empty]
+      exact Finset.sum_nonneg fun i _ ↦ hg_nonneg i
+  rw [hS_split, hP_split, hinter_eq]
+  linarith
+
+/-- Total Frobenius energy captured by orthonormal projections `W i` (`∑ i, d i = r`) across a
+family of matrices `V i` is at most the energy captured by the top `r` block singular vectors. -/
+theorem block_orthonormal_proj_energy_le_top_sv {m k r N : ℕ}
+    {p : Fin k → Type*} [∀ i, Fintype (p i)] [∀ i, DecidableEq (p i)]
+    (V : (i : Fin k) → Matrix (Fin m) (p i) ℝ)
+    (e : Fin N ≃ Σ i : Fin k, Fin (min m (Fintype.card (p i))))
+    (perm : Equiv.Perm (Fin N))
+    (hperm : Antitone (fun u : Fin N ↦ (V (e (perm u)).1).singularValue (e (perm u)).2))
+    (hr : r ≤ N)
+    (d : Fin k → ℕ) (hd_sum : ∑ i : Fin k, d i = r)
+    (W : (i : Fin k) → Matrix (Fin m) (Fin (d i)) ℝ) (hW : ∀ i, (W i).IsOrthonormalCols)
+    (d' : Fin k → ℕ)
+    (hd'_def : ∀ i, d' i =
+      (Finset.univ.filter fun t : Fin r ↦ (e (perm (Fin.castLE hr t))).1 = i).card)
+    (hd'_le_min : ∀ i, d' i ≤ min m (Fintype.card (p i)))
+    (U' : (i : Fin k) → Matrix (Fin m) (Fin (d' i)) ℝ)
+    (hU' : ∀ i, Matrix.IsTopLeftSingularBasis (V i) (d' i) (U' i)) :
+    ∑ i : Fin k, ‖(W i)ᵀ * V i‖ ^ 2 ≤ ∑ i : Fin k, ‖(U' i)ᵀ * V i‖ ^ 2 := by
+  classical
+  let sv : Fin N → ℝ := fun q ↦ (V (e q).1).singularValue (e q).2
+  let g : Fin N → ℝ := fun u ↦ sv (perm u) ^ 2
+  have hg_nonneg : ∀ u, 0 ≤ g u := fun _ ↦ sq_nonneg _
+  have hg_anti : Antitone g := fun u v huv ↦ by
+    have h0 : 0 ≤ sv (perm v) := Matrix.singularValue_nonneg _ _
+    have hle : sv (perm v) ≤ sv (perm u) := hperm huv
+    exact (sq_le_sq₀ h0 (h0.trans hle)).mpr hle
+  let S : Finset (Fin N) :=
+    Finset.univ.filter fun u : Fin N ↦ ((e (perm u)).2 : ℕ) < d (e (perm u)).1
+  have hS_fiber (i : Fin k) :
+      ∑ u ∈ S.filter (fun u ↦ (e (perm u)).1 = i), g u =
+        ∑ t ∈ Finset.univ.filter
+            (fun t : Fin (min (Fintype.card (p i)) (Fintype.card (Fin m))) ↦ (t : ℕ) < d i),
+          (V i).singularValue t ^ 2 := by
+    let Si := S.filter (fun u ↦ (e (perm u)).1 = i)
+    let Ti := Finset.univ.filter
+      (fun t : Fin (min (Fintype.card (p i)) (Fintype.card (Fin m))) ↦ (t : ℕ) < d i)
+    have hmin : min m (Fintype.card (p i)) =
+        min (Fintype.card (p i)) (Fintype.card (Fin m)) := by rw [Fintype.card_fin, Nat.min_comm]
+    refine Finset.sum_bij
+      (fun u hu ↦ (e (perm u)).2.cast (by
+        have hi := (Finset.mem_filter.mp hu).2
+        simpa [hi] using hmin))
+      (fun u hu ↦ ?_) (fun u₁ hu₁ u₂ hu₂ heq ↦ ?_) (fun t ht ↦ ?_) (fun u hu ↦ ?_)
+    · have hu' := Finset.mem_filter.mp hu
+      have hS' := (Finset.mem_filter.mp hu'.1).2
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Fin.val_cast]
+      simpa [hu'.2] using hS'
+    · have h1 := (Finset.mem_filter.mp hu₁).2
+      have h2 := (Finset.mem_filter.mp hu₂).2
+      apply perm.injective; apply e.injective
+      refine Sigma.ext (h1.trans h2.symm) ?_
+      exact (Fin.heq_ext_iff (by rw [h1, h2])).mpr (congrArg Fin.val heq)
+    · have ht_lt : (t : ℕ) < d i := (Finset.mem_filter.mp ht).2
+      let q : Σ i : Fin k, Fin (min m (Fintype.card (p i))) := ⟨i, t.cast hmin.symm⟩
+      let u : Fin N := perm.symm (e.symm q)
+      have heu : e (perm u) = q := by
+        dsimp only [u]
+        rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+      refine ⟨u, ?_, ?_⟩
+      · simp only [S, Finset.mem_filter, Finset.mem_univ, true_and]
+        rw [heu]
+        exact ⟨ht_lt, rfl⟩
+      · refine Fin.ext ?_
+        have hv : ((e (perm u)).2 : ℕ) = (t : ℕ) := by
+          simpa [q] using
+            congrArg (fun x : Σ j, Fin (min m (Fintype.card (p j))) ↦ (x.2 : ℕ)) heu
+        exact (Fin.val_cast _ _).trans hv
+    · have hi := (Finset.mem_filter.mp hu).2
+      have hval : ∀ {a : Fin k}, a = i → ∀ k' : ℕ,
+          (V a).singularValue k' = (V i).singularValue k' := fun ha _ ↦ ha ▸ rfl
+      simp [g, sv, hval hi]
+  have hLHS : ∑ i : Fin k, ‖(W i)ᵀ * V i‖ ^ 2 ≤ ∑ u ∈ S, g u := by
+    rw [← Finset.sum_fiberwise_of_maps_to (s := S) (t := Finset.univ)
+      (g := fun u ↦ (e (perm u)).1) (fun _ _ ↦ Finset.mem_univ _) g]
+    refine Finset.sum_le_sum fun i _ ↦ ?_
+    rw [hS_fiber i, ← frobenius_norm_truncatedSVD_sq_eq_sum_singularValue]
+    exact frobenius_norm_transpose_mul_le_truncatedSVD (V i) (hW i)
+  have hS_card : S.card ≤ r := by
+    rw [← hd_sum, Finset.card_eq_sum_ones, ← Finset.sum_fiberwise_of_maps_to
+      (s := S) (t := Finset.univ) (g := fun u ↦ (e (perm u)).1)
+      (fun _ _ ↦ Finset.mem_univ _) (fun _ ↦ (1 : ℕ))]
+    refine Finset.sum_le_sum fun i _ ↦ ?_
+    rw [Finset.sum_const, smul_eq_mul, mul_one]
+    let inj : {u // u ∈ S.filter (fun u ↦ (e (perm u)).1 = i)} → Fin (d i) :=
+      fun u ↦ ⟨(e (perm u.1)).2.1, by
+        have hu := Finset.mem_filter.mp u.2
+        simpa [S, hu.2] using (Finset.mem_filter.mp hu.1).2⟩
+    have hinj : Function.Injective inj := by
+      rintro ⟨u₁, hu₁⟩ ⟨u₂, hu₂⟩ heq
+      have h1 := (Finset.mem_filter.mp hu₁).2
+      have h2 := (Finset.mem_filter.mp hu₂).2
+      apply Subtype.ext; apply perm.injective; apply e.injective
+      refine Sigma.ext (h1.trans h2.symm) ?_
+      exact (Fin.heq_ext_iff (by rw [h1, h2])).mpr (congrArg Fin.val heq)
+    calc (S.filter (fun u ↦ (e (perm u)).1 = i)).card
+        = Fintype.card ↥(S.filter (fun u ↦ (e (perm u)).1 = i)) :=
+          (Fintype.card_coe _).symm
+      _ ≤ Fintype.card (Fin (d i)) := Fintype.card_le_of_injective inj hinj
+      _ = d i := Fintype.card_fin _
+  let P : Finset (Fin N) := Finset.univ.filter (fun u : Fin N ↦ (u : ℕ) < r)
+  have hmid : ∑ u ∈ S, g u ≤ ∑ u ∈ P, g u :=
+    sum_antitone_le_prefix hr hg_anti hg_nonneg S hS_card
+  have hRHS : ∑ u ∈ P, g u ≤ ∑ i : Fin k, ‖(U' i)ᵀ * V i‖ ^ 2 := by
+    rw [← Finset.sum_fiberwise_of_maps_to (s := P) (t := Finset.univ)
+      (g := fun u ↦ (e (perm u)).1) (fun _ _ ↦ Finset.mem_univ _) g]
+    refine Finset.sum_le_sum fun i _ ↦ ?_
+    let Pi := P.filter (fun u ↦ (e (perm u)).1 = i)
+    let φ : {u // u ∈ Pi} → Fin (min m (Fintype.card (p i))) := fun u ↦
+      (e (perm u.1)).2.cast (congrArg (fun j ↦ min m (Fintype.card (p j)))
+        (Finset.mem_filter.mp u.2).2)
+    have hφ : Function.Injective φ := by
+      rintro ⟨u₁, hu₁⟩ ⟨u₂, hu₂⟩ heq
+      have h1 := (Finset.mem_filter.mp hu₁).2
+      have h2 := (Finset.mem_filter.mp hu₂).2
+      apply Subtype.ext; apply perm.injective; apply e.injective
+      refine Sigma.ext (h1.trans h2.symm) ?_
+      exact (Fin.heq_ext_iff (by rw [h1, h2])).mpr (congrArg Fin.val heq)
+    let Ti := Pi.attach.image φ
+    have hPi_eq : ∑ u ∈ Pi, g u = ∑ t ∈ Ti, (V i).singularValue t ^ 2 := by
+      rw [← Finset.sum_attach Pi (fun u ↦ g u),
+        Finset.sum_image (fun a _ b _ h ↦ hφ h)]
+      refine Finset.sum_congr rfl fun u _ ↦ ?_
+      have hi := (Finset.mem_filter.mp u.2).2
+      have hval : ∀ {a : Fin k}, a = i → ∀ k' : ℕ,
+          (V a).singularValue k' = (V i).singularValue k' := fun ha _ ↦ ha ▸ rfl
+      simp [g, sv, φ, hval hi]
+    have hTi_card : Ti.card ≤ d' i := by
+      rw [Finset.card_image_of_injective _ hφ, Finset.card_attach, hd'_def i]
+      let f : Fin r ↪ Fin N := ⟨Fin.castLE hr, Fin.castLE_injective hr⟩
+      have hsub : (Finset.univ.filter fun t : Fin r ↦ (e (perm (Fin.castLE hr t))).1 = i).map f =
+          Pi := by
+        ext u
+        simp only [Pi, P, Finset.mem_map, Finset.mem_filter, Finset.mem_univ, true_and, f,
+          Function.Embedding.coeFn_mk]
+        constructor
+        · rintro ⟨t, ht, rfl⟩; exact ⟨t.2, ht⟩
+        · rintro ⟨hu_lt, hu_eq⟩; exact ⟨⟨u.1, hu_lt⟩, hu_eq, rfl⟩
+      rw [← hsub, Finset.card_map]
+    have hV_anti : Antitone (fun t : Fin (min m (Fintype.card (p i))) ↦
+        (V i).singularValue t ^ 2) := fun a b hab ↦ by
+      have h0 : 0 ≤ (V i).singularValue b := Matrix.singularValue_nonneg _ _
+      have hle : (V i).singularValue b ≤ (V i).singularValue a := by
+        rw [Matrix.singularValue_def, Matrix.singularValue_def]
+        exact (V i).toEuclideanLin.singularValues_antitone hab
+      exact (sq_le_sq₀ h0 (h0.trans hle)).mpr hle
+    have hsum_le := sum_antitone_le_prefix (hd'_le_min i) hV_anti (fun _ ↦ sq_nonneg _) Ti hTi_card
+    have hsvd : ∑ t ∈ Finset.univ.filter
+        (fun t : Fin (min m (Fintype.card (p i))) ↦ (t : ℕ) < d' i),
+        (V i).singularValue t ^ 2 = ‖(U' i)ᵀ * V i‖ ^ 2 := by
+      have hmin_eq : min (Fintype.card (p i)) (Fintype.card (Fin m)) =
+          min m (Fintype.card (p i)) := by rw [Fintype.card_fin, Nat.min_comm]
+      rw [frobenius_norm_mul_isTopLeftSingularBasis_sq (V i)
+        (by simpa using (hd'_le_min i).trans (Nat.min_le_left _ _)) (hU' i),
+        frobenius_norm_truncatedSVD_sq_eq_sum_singularValue]
+      symm
+      refine Finset.sum_bij (fun t _ ↦ t.cast hmin_eq)
+        (fun t ht ↦ by simpa using ht) (fun _ _ _ _ h ↦ by simpa [Fin.ext_iff] using h)
+        (fun t ht ↦ ⟨t.cast hmin_eq.symm, by simpa using ht, by ext; rfl⟩)
+        (fun _ _ ↦ by simp)
+    exact hPi_eq.trans_le (hsum_le.trans_eq hsvd)
+  exact hLHS.trans (hmid.trans hRHS)
+
+/-- If `‖V x‖² ≤ s² ‖x‖²` for all `x` and equality holds at some nonzero `x₀`, then
+`V.singularValue 0 = s`. -/
+theorem singularValue_zero_eq_of_le_of_attained {α β : Type*}
+    [Fintype α] [Fintype β] [DecidableEq β]
+    (V : Matrix α β ℝ) (s : ℝ) (hs : 0 ≤ s)
+    (hle : ∀ x : EuclideanSpace ℝ β, ‖V.toEuclideanLin x‖ ^ 2 ≤ s ^ 2 * ‖x‖ ^ 2)
+    (x₀ : EuclideanSpace ℝ β) (hx₀ : ‖x₀‖ ≠ 0)
+    (heq : ‖V.toEuclideanLin x₀‖ ^ 2 = s ^ 2 * ‖x₀‖ ^ 2) :
+    V.singularValue 0 = s := by
+  classical
+  rw [Matrix.singularValue_zero_eq_spectralNorm]
+  have hle_sn : Matrix.spectralNorm V ≤ s := by
+    refine (Matrix.spectralNorm_le_iff hs).mpr fun x ↦ ?_
+    rw [← sq_le_sq₀ (norm_nonneg _) (mul_nonneg hs (norm_nonneg _)), mul_pow]
+    exact hle x
+  have hge_sn : s ≤ Matrix.spectralNorm V := by
+    have hv := Matrix.norm_toEuclideanLin_le_spectralNorm V x₀
+    have hAx : ‖V.toEuclideanLin x₀‖ = s * ‖x₀‖ := by
+      rw [← Real.sqrt_sq (norm_nonneg _), heq, ← mul_pow,
+        Real.sqrt_sq (mul_nonneg hs (norm_nonneg _))]
+    rw [hAx] at hv
+    exact le_of_mul_le_mul_right hv (lt_of_le_of_ne (norm_nonneg _) hx₀.symm)
+  exact le_antisymm hle_sn hge_sn
+
+/-- Squared Frobenius norm of `V : Matrix (Fin m) p ℝ` as the sum of its `k = Fintype.card p`
+singular values squared when `k ≤ m`. -/
+theorem frobenius_norm_sq_eq_sum_singularValue_of_card {m k : ℕ} {p : Type*}
+    [Fintype p] [DecidableEq p]
+    (V : Matrix (Fin m) p ℝ) (hk : k ≤ m) (hcard : Fintype.card p = k) :
+    ‖V‖ ^ 2 = ∑ j : Fin k, V.singularValue j ^ 2 := by
+  have h0 := Matrix.frobenius_norm_sub_truncatedSVD_sq V 0
+  rw [Matrix.truncatedSVD_zero, sub_zero, Finset.sum_filter] at h0
+  have hmin : min (Fintype.card p) (Fintype.card (Fin m)) = k := by
+    rw [Fintype.card_fin, hcard]; omega
+  have hsum_eq :
+      (∑ j : Fin (min (Fintype.card p) (Fintype.card (Fin m))),
+        if 0 ≤ (j : ℕ) then (Matrix.toEuclideanLin V).singularValues j ^ 2 else 0) =
+      ∑ j : Fin k, if 0 ≤ (j : ℕ) then V.singularValue j ^ 2 else 0 :=
+    Fintype.sum_equiv (finCongr hmin) _
+      (fun j : Fin k ↦ if 0 ≤ (j : ℕ) then V.singularValue j ^ 2 else 0)
+      fun j ↦ by simp [Matrix.singularValue_def]
+  change ‖V‖ ^ 2 = ∑ j : Fin (min (Fintype.card p) (Fintype.card (Fin m))),
+    if 0 ≤ (j : ℕ) then (Matrix.toEuclideanLin V).singularValues j ^ 2 else 0 at h0
+  rw [hsum_eq] at h0
+  simpa using h0
+
+/-- Characterizes `Matrix.IsTopLeftSingularBasis V 1 U` via the eigenvalue action on `U`,
+the lower bound on `range U`, and the upper bound on `(range U)ᗮ`. -/
+theorem isTopLeftSingularBasis_one_of_bounds {m : ℕ} {p : Type*} [Fintype p] [DecidableEq p]
+    (V : Matrix (Fin m) p ℝ) (U : Matrix (Fin m) (Fin 1) ℝ) (σ₀ : ℝ) (hσ₀ : 0 ≤ σ₀)
+    (hsv0 : V.singularValue 0 = σ₀) (hU_orth : U.IsOrthonormalCols)
+    (hVVt : ∀ y : EuclideanSpace ℝ (Fin 1),
+      (V * Vᵀ).toEuclideanLin (U.toEuclideanLin y) = (σ₀ ^ 2) • U.toEuclideanLin y)
+    (hVtx_on : ∀ y : EuclideanSpace ℝ (Fin 1),
+      ‖Vᵀ.toEuclideanLin (U.toEuclideanLin y)‖ ^ 2 = σ₀ ^ 2 * ‖U.toEuclideanLin y‖ ^ 2)
+    (hVtx_perp : ∀ z ∈ (LinearMap.range U.toEuclideanLin)ᗮ,
+      ‖Vᵀ.toEuclideanLin z‖ ^ 2 ≤ V.singularValue 1 ^ 2 * ‖z‖ ^ 2) :
+    Matrix.IsTopLeftSingularBasis V 1 U := by
+  refine ⟨hU_orth, ?_, ?_, ?_⟩
+  · rintro _ ⟨y, rfl⟩
+    refine ⟨(σ₀ ^ 2) • y, ?_⟩
+    rw [map_smul, hVVt y]
+  · rintro _ ⟨y, rfl⟩
+    change (if 1 = 0 then 0 else V.singularValue 0) * ‖U.toEuclideanLin y‖ ≤
+      ‖Vᵀ.toEuclideanLin (U.toEuclideanLin y)‖
+    simp only [one_ne_zero, ↓reduceIte, hsv0]
+    rw [← sq_le_sq₀ (mul_nonneg hσ₀ (norm_nonneg _)) (norm_nonneg _), mul_pow, hVtx_on y]
+  · intro z hz
+    rw [← sq_le_sq₀ (norm_nonneg _) (mul_nonneg (V.singularValue_nonneg 1) (norm_nonneg _)),
+      mul_pow]
+    exact hVtx_perp z hz
+
+/-- When `V * Vᵀ = Matrix.diagonal v` with nonnegative `v` maximized at `r₀`, computes
+`V.singularValue 0 = √(v r₀)` and certifies the coordinate vector `e_{r₀}` as a top-`1` left
+singular basis whenever the remaining diagonal entries are at most `V.singularValue 1 ^ 2`. -/
+theorem diagGram_singularValue_zero_and_basis {m : ℕ} {p : Type*} [Fintype p] [DecidableEq p]
+    (V : Matrix (Fin m) p ℝ) (v : Fin m → ℝ) (hv_nn : ∀ r, 0 ≤ v r)
+    (hVVt : V * Vᵀ = Matrix.diagonal v) (r₀ : Fin m) (hmax : ∀ r, v r ≤ v r₀) :
+    V.singularValue 0 = Real.sqrt (v r₀) ∧
+    (∀ (c_tail : ℝ), (∀ r, r ≠ r₀ → v r ≤ c_tail) → c_tail ≤ V.singularValue 1 ^ 2 →
+      Matrix.IsTopLeftSingularBasis V 1 (Matrix.of fun r _ ↦ if r = r₀ then 1 else 0)) := by
+  have hVtx : ∀ x : EuclideanSpace ℝ (Fin m),
+      ‖Vᵀ.toEuclideanLin x‖ ^ 2 = ∑ r : Fin m, v r * x.ofLp r ^ 2 := by
+    intro x
+    rw [EuclideanSpace.norm_sq_eq]
+    simp_rw [Real.norm_eq_abs, sq_abs, Matrix.toEuclideanLin, Matrix.toLpLin_apply,
+      Matrix.mulVec, dotProduct, Matrix.transpose_apply]
+    calc ∑ c : p, (∑ r : Fin m, V r c * x.ofLp r) ^ 2
+        = ∑ c : p, (∑ r : Fin m, V r c * x.ofLp r) * (∑ s : Fin m, V s c * x.ofLp s) := by
+            simp_rw [sq]
+      _ = ∑ c : p, ∑ r : Fin m, ∑ s : Fin m, (V r c * V s c) * (x.ofLp r * x.ofLp s) := by
+            refine Finset.sum_congr rfl fun c _ ↦ ?_
+            rw [Finset.sum_mul_sum]
+            exact Finset.sum_congr rfl fun r _ ↦ Finset.sum_congr rfl fun s _ ↦ by ring
+      _ = ∑ r : Fin m, ∑ s : Fin m, (∑ c : p, V r c * V s c) * (x.ofLp r * x.ofLp s) := by
+            rw [Finset.sum_comm]
+            refine Finset.sum_congr rfl fun r _ ↦ ?_
+            rw [Finset.sum_comm]
+            exact Finset.sum_congr rfl fun s _ ↦ (Finset.sum_mul _ _ _).symm
+      _ = ∑ r : Fin m, ∑ s : Fin m, (V * Vᵀ) r s * (x.ofLp r * x.ofLp s) := by
+            simp only [Matrix.mul_apply, Matrix.transpose_apply]
+      _ = ∑ r : Fin m, v r * (x.ofLp r * x.ofLp r) := by
+            refine Finset.sum_congr rfl fun r _ ↦ ?_
+            rw [hVVt]; simp [Matrix.diagonal_apply]
+      _ = ∑ r : Fin m, v r * x.ofLp r ^ 2 := by simp_rw [← sq]
+  have hsv0 : V.singularValue 0 = Real.sqrt (v r₀) := by
+    rw [← Matrix.singularValue_transpose]
+    refine singularValue_zero_eq_of_le_of_attained Vᵀ (Real.sqrt (v r₀)) (by positivity)
+      (fun x ↦ ?_) (EuclideanSpace.single r₀ (1 : ℝ)) (by simp) ?_
+    · rw [Real.sq_sqrt (hv_nn r₀), hVtx, EuclideanSpace.norm_sq_eq, Finset.mul_sum]
+      simp_rw [Real.norm_eq_abs, sq_abs]
+      exact Finset.sum_le_sum fun r _ ↦ mul_le_mul_of_nonneg_right (hmax r) (sq_nonneg _)
+    · rw [Real.sq_sqrt (hv_nn r₀), hVtx, EuclideanSpace.norm_sq_eq]
+      simp
+  refine ⟨hsv0, fun c_tail htail htail_le ↦ ?_⟩
+  let U : Matrix (Fin m) (Fin 1) ℝ := Matrix.of fun r _ ↦ if r = r₀ then 1 else 0
+  have hU_orth : U.IsOrthonormalCols := by
+    rw [Matrix.isOrthonormalCols_iff]
+    ext a b; fin_cases a; fin_cases b
+    simp [U, Matrix.mul_apply, Function.swap]
+  refine isTopLeftSingularBasis_one_of_bounds V U (Real.sqrt (v r₀)) (by positivity) hsv0 hU_orth
+    (fun y ↦ ?_) (fun y ↦ ?_) (fun z hz ↦ ?_)
+  · rw [Real.sq_sqrt (hv_nn r₀), hVVt]
+    ext r
+    simp only [U, Matrix.toEuclideanLin, Matrix.toLpLin_apply, Matrix.mulVec, dotProduct,
+      Matrix.diagonal_apply, Matrix.of_apply, PiLp.smul_apply, smul_eq_mul, Fin.sum_univ_one]
+    split_ifs with h1 <;> simp [h1]
+  · rw [Real.sq_sqrt (hv_nn r₀), hVtx, EuclideanSpace.norm_sq_eq]
+    simp only [U, Matrix.toEuclideanLin, Matrix.toLpLin_apply, Matrix.mulVec, dotProduct,
+      Matrix.of_apply, Fin.sum_univ_one, Real.norm_eq_abs, sq_abs]
+    simp
+  · have hzr0 : z.ofLp r₀ = 0 := by
+      have hmem : U.toEuclideanLin (EuclideanSpace.single 0 (1 : ℝ)) ∈
+          LinearMap.range U.toEuclideanLin := ⟨EuclideanSpace.single 0 1, rfl⟩
+      have hinner := Submodule.inner_right_of_mem_orthogonal hmem hz
+      simpa [U, PiLp.inner_apply, Matrix.toEuclideanLin, Matrix.toLpLin_apply, Matrix.mulVec,
+        dotProduct, Function.swap] using hinner
+    have h1 : ‖Vᵀ.toEuclideanLin z‖ ^ 2 ≤ c_tail * ‖z‖ ^ 2 := by
+      rw [hVtx, EuclideanSpace.norm_sq_eq, Finset.mul_sum]
+      simp_rw [Real.norm_eq_abs, sq_abs]
+      refine Finset.sum_le_sum fun r _ ↦ ?_
+      by_cases hr : r = r₀
+      · subst hr; simp [hzr0]
+      · exact mul_le_mul_of_nonneg_right (htail r hr) (sq_nonneg _)
+    exact h1.trans (mul_le_mul_of_nonneg_right htail_le (sq_nonneg _))
 
 end SingularSubspaceFrobenius
 

@@ -61,18 +61,23 @@ Formalization of Sections 1 and 2 of D. Calvetti and E. Somersalo,
 
 ## Source correspondence
 
-- `Napoli_2024_Article_4.tex`, Section 1 (`\eqref{Ax=b}`,
-  `\eqref{general tikh}`) and Section 2 (`\eqref{MAP}`, `\eqref{componentwise}`,
-  `\eqref{Tikhonov}`, `\eqref{structural}`).
+- `Napoli_2024_Article_4.tex`, Section 1 (`Eq. (1)`,
+  `Eq. (4)`) and Section 2 (`Eq. (5)`, `Eq. (6)`,
+  `Eq. (7)`, `Eq. (8)`).
 
 ## Formalization Notes
 
-- In `\eqref{MAP}` (line 249), the summation index is printed as `\sum_{\ell=1}^k` with
+- In `Eq. (5)` (line 249), the summation index is printed as `\sum_{\ell=1}^k` with
   summands `\|z_j\|^2 / \theta_j` where `L` is the number of partition blocks
   (`\ell = 1, \dots, L`).
+- In `Eq. (8)` (lines 267–273), the text defines `L = diag(\Gamma_1, \dots, \Gamma_k)` while
+  writing `\|\Gamma_\ell^{1/2} x^{(\ell)}\|^2 / \theta_\ell` in the objective;
+  `reducedMapObjective_blockDiag` yields `\|\Gamma_\ell x^{(\ell)}\|_2^2 / \theta_\ell` for
+  `M = blockDiagMatrix \Gamma`, matching `L = diag(\Gamma_\ell)` and recovering `Eq. (8)` upon
+  substituting `\Gamma_\ell^{1/2}`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory PaperLib Real Set
 open scoped Matrix
@@ -86,8 +91,8 @@ section SectionOneTikhonov
 variable {m k n : Type*} [Fintype m] [Fintype n]
 
 /-- Generalized Tikhonov objective `‖A x - b‖₂² + α ‖L x‖₂²` from Section 1. -/
-noncomputable def tikhonovGenObj [Fintype k] (A : Matrix m n ℝ) (b : m → ℝ) (L : Matrix k n ℝ)
-    (α : ℝ) (x : n → ℝ) : ℝ :=
+@[expose] noncomputable def tikhonovGenObj [Fintype k] (A : Matrix m n ℝ) (b : m → ℝ)
+    (L : Matrix k n ℝ) (α : ℝ) (x : n → ℝ) : ℝ :=
   Matrix.vecL2NormSq (A *ᵥ x - b) + α * Matrix.vecL2NormSq (L *ᵥ x)
 
 /-- Definitional expansion of `tikhonovGenObj`. -/
@@ -175,6 +180,7 @@ section DistributedPartitionBase
 variable {k L : Type*}
 
 /-- Restriction of a vector `z : k → ℝ` to the `ℓ`-th partition block `{i : k | p i = ℓ}`. -/
+@[expose]
 def blockRestrict (p : k → L) (ℓ : L) (z : k → ℝ) : {i : k // p i = ℓ} → ℝ :=
   fun i ↦ z i.1
 
@@ -187,6 +193,7 @@ theorem blockRestrict_def (p : k → L) (ℓ : L) (z : k → ℝ) :
     blockRestrict p ℓ z i = z i.1 := rfl
 
 /-- Cardinality `k_ℓ = #I_ℓ` of the `ℓ`-th partition block `{i : k | p i = ℓ}`. -/
+@[expose]
 def blockCard [Fintype k] [DecidableEq L] (p : k → L) (ℓ : L) : ℕ :=
   Fintype.card {i : k // p i = ℓ}
 
@@ -195,6 +202,7 @@ theorem blockCard_def [Fintype k] [DecidableEq L] (p : k → L) (ℓ : L) :
     blockCard p ℓ = Fintype.card {i : k // p i = ℓ} := rfl
 
 /-- Block-diagonal matrix with heterogeneous block dimensions `d : L → Type*`. -/
+@[expose]
 def blockDiagMatrix [DecidableEq L] {d : L → Type*} (Γ : ∀ ℓ : L, Matrix (d ℓ) (d ℓ) ℝ) :
     Matrix (Σ ℓ : L, d ℓ) (Σ ℓ : L, d ℓ) ℝ :=
   Matrix.of fun ⟨ℓ, i⟩ ⟨ℓ', j⟩ ↦ if h : ℓ = ℓ' then Γ ℓ i (h ▸ j) else 0
@@ -227,8 +235,9 @@ theorem sum_vecL2NormSq_blockRestrict (p : k → L) (z : k → ℝ) :
   rw [hfib]
   exact Fintype.sum_equiv (Equiv.sigmaFiberEquiv p) _ (fun i ↦ (z i) ^ 2) fun _ ↦ rfl
 
-/-- Distributed Tikhonov objective (`\eqref{general tikh}`) with row partition `p : k → L` and
+/-- Distributed Tikhonov objective (`Eq. (4)`) with row partition `p : k → L` and
 block variance parameters `θ : L → ℝ`. -/
+@[expose]
 noncomputable def distributedTikhonovObj {m : Type*} [Fintype m] [Fintype n] (A : Matrix m n ℝ)
     (b : m → ℝ) (M : Matrix k n ℝ) (p : k → L) (θ : L → ℝ) (x : n → ℝ) : ℝ :=
   Matrix.vecL2NormSq (A *ᵥ x - b) +
@@ -249,6 +258,7 @@ section GeneralizedGamma
 
 /-- Generalized gamma probability density function on `(0, ∞)` with shape `β > 0`, scale `ϑ > 0`,
 and exponent `r ≠ 0`: `π(θ) = |r| / (Γ(β) * ϑ) * (θ / ϑ) ^ (r * β - 1) * exp (-(θ / ϑ) ^ r)`. -/
+@[expose]
 noncomputable def genGammaPDF (β ϑ r θ : ℝ) : ℝ :=
   if 0 < θ then
     |r| / (Real.Gamma β * ϑ) * (θ / ϑ) ^ (r * β - 1) * Real.exp (-((θ / ϑ) ^ r))
@@ -342,8 +352,8 @@ theorem setIntegral_genGammaPDF_Ioi {β ϑ r : ℝ} (hβ : 0 < β) (hϑ : 0 < ϑ
     field_simp [hΓ, hr_pos.ne]
 
 /-- Marginal expectation `∫ θ in Ioi 0, θ * genGammaPDF β ϑ r θ = ϑ * Γ(β + 1 / r) / Γ(β)`
-used in the hybrid compatibility condition (`\eqref{compatibility2}`) and SNR calculation
-(`\eqref{SNR2}`). -/
+used in the hybrid compatibility condition (`Eq. (13)`) and SNR calculation
+(`Eq. (23)`). -/
 theorem setIntegral_mul_genGammaPDF_Ioi {β ϑ r : ℝ} (hβ : 0 < β) (hϑ : 0 < ϑ) (hr : r ≠ 0)
     (hβr : 0 < β + 1 / r) :
     ∫ θ in Ioi (0 : ℝ), θ * genGammaPDF β ϑ r θ =
@@ -392,7 +402,8 @@ section PosteriorMAP
 
 variable {m k L n : Type*} [Fintype m] [Fintype k] [Fintype L] [Fintype n] [DecidableEq L]
 
-/-- Hyperprior log-barrier potential `Φ_r(θ, β, ϑ)` from Section 2 (`\eqref{MAP}`). -/
+/-- Hyperprior log-barrier potential `Φ_r(θ, β, ϑ)` from Section 2 (`Eq. (5)`). -/
+@[expose]
 noncomputable def priorPenalty (p : k → L) (r : ℝ) (β ϑ θ : L → ℝ) : ℝ :=
   ∑ ℓ : L, ((θ ℓ / ϑ ℓ) ^ r -
     (r * β ℓ - ((blockCard p ℓ : ℝ) + 2) / 2) * Real.log (θ ℓ / ϑ ℓ))
@@ -418,7 +429,8 @@ theorem dotProduct_precision_sub_eq_vecL2NormSq_whitened {m' : Type*} [Fintype m
     ← Matrix.dotProduct_mulVec, dotProduct_comm, ← Matrix.vecL2NormSq_eq_dotProduct,
     Matrix.mulVec_sub, ← Matrix.mulVec_mulVec, vecL2NormSq_sub_comm_local]
 
-/-- Joint posterior MAP objective (`\eqref{MAP}`) on `(z, θ)`. -/
+/-- Joint posterior MAP objective (`Eq. (5)`) on `(z, θ)`. -/
+@[expose]
 noncomputable def mapObjective (A : Matrix m n ℝ) (b : m → ℝ) (M : Matrix k n ℝ)
     (p : k → L) (r : ℝ) (β ϑ : L → ℝ) (z : k → ℝ) (θ : L → ℝ) : ℝ :=
   (1 / 2) * Matrix.vecL2NormSq (b - (A * M.pinv) *ᵥ z) +
@@ -434,6 +446,7 @@ theorem mapObjective_def (A : Matrix m n ℝ) (b : m → ℝ) (M : Matrix k n �
         priorPenalty p r β ϑ θ := rfl
 
 /-- Reduced `x`-space MAP objective `G(x, θ)` on `ℝ^n × (0, ∞)^L`. -/
+@[expose]
 noncomputable def reducedMapObjective (A : Matrix m n ℝ) (b : m → ℝ) (M : Matrix k n ℝ)
     (p : k → L) (r : ℝ) (β ϑ : L → ℝ) (x : n → ℝ) (θ : L → ℝ) : ℝ :=
   (1 / 2) * Matrix.vecL2NormSq (b - A *ᵥ x) +
@@ -464,7 +477,7 @@ theorem mapObjective_mulVec_eq_reduced (A : Matrix m n ℝ) (b : m → ℝ)
   rw [mapObjective_def, reducedMapObjective_def, Matrix.mulVec_mulVec, Matrix.mul_assoc,
     hpinv, Matrix.mul_one]
 
-/-- Special Case 1 (`\eqref{componentwise}`): singleton partition `p = id` (`I_ℓ = {ℓ}`) yields
+/-- Special Case 1 (`Eq. (6)`): singleton partition `p = id` (`I_ℓ = {ℓ}`) yields
 component-wise weighted penalty `∑ ℓ, ((M *ᵥ x) ℓ) ^ 2 / θ ℓ`. -/
 theorem reducedMapObjective_singleton [DecidableEq k] (A : Matrix m n ℝ) (b : m → ℝ)
     (M : Matrix k n ℝ) (r : ℝ) (β ϑ θ : k → ℝ) (x : n → ℝ) :
@@ -483,7 +496,7 @@ theorem reducedMapObjective_singleton [DecidableEq k] (A : Matrix m n ℝ) (b : 
       (fun h ↦ absurd (Finset.mem_univ _) h)
   rw [hsum]
 
-/-- Special Case 2 (`\eqref{Tikhonov}`): trivial single-block partition `p = fun _ ↦ ()` yields
+/-- Special Case 2 (`Eq. (7)`): trivial single-block partition `p = fun _ ↦ ()` yields
 standard generalized Tikhonov regularization with parameter `α = 1 / θ ()`. -/
 theorem reducedMapObjective_singleBlock (A : Matrix m n ℝ) (b : m → ℝ) (M : Matrix k n ℝ)
     (r : ℝ) (β ϑ θ : Unit → ℝ) (x : n → ℝ) :
@@ -503,7 +516,7 @@ theorem reducedMapObjective_singleBlock (A : Matrix m n ℝ) (b : m → ℝ) (M 
     rw [hnorm]
   rw [hsum]
 
-/-- Special Case 3 (`\eqref{structural}`): for a block-diagonal operator `M = blockDiagMatrix Γ`
+/-- Special Case 3 (`Eq. (8)`): for a block-diagonal operator `M = blockDiagMatrix Γ`
 indexed by `Σ ℓ : L, d ℓ` with block-coordinate partition `Sigma.fst`, the block penalty reduces
 to `∑ ℓ, ‖Γ ℓ *ᵥ (fun j ↦ x ⟨ℓ, j⟩)‖₂² / θ ℓ`. -/
 theorem reducedMapObjective_blockDiag {d : L → Type*} [∀ ℓ, Fintype (d ℓ)]

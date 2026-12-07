@@ -1,5 +1,7 @@
 # On State Complexity for Subword-Closed Languages (`arXiv:2407.10355`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Jérôme Guyot's preprint *On state complexity for subword-closed languages*
 (compiled LaTeX title in `main.tex`: *On the State Complexity of Square Root and Substitution for
 Subword-Closed Languages*), proving all compiled definitions, lemmas, propositions, theorems,
@@ -11,12 +13,12 @@ standard Lean axioms.
 - **Title**: *On state complexity for subword-closed languages*
 - **Author(s)**: Jérôme Guyot
 - **Copyright**: Copyright © 2024 Jérôme Guyot (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2407.10355 (`arXiv:2407.10355`)
+- **Source**: https://arxiv.org/abs/2407.10355 (`arXiv:2407.10355v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
-## Axioms
+## Conditional Hypotheses
 
 - **Explicit open conjectures (formalized purely as `Prop` definitions, not axioms):**
   - `Papers.arxiv_2407_10355.sqrtDownClosureConjecture` (Section 2.2, `main.tex:539-544`)
@@ -36,7 +38,7 @@ duplicating standard automata or well-quasi-order infrastructure:
 
 ## Module Structure & Theorem Inventory
 
-Root umbrella module: `Papers/arxiv_2407_10355.lean` (`Papers.arxiv_2407_10355`).
+Library modules under `Papers/arxiv_2407_10355/` (`namespace Papers.arxiv_2407_10355`):
 
 | Module | Paper Section | Key Declarations (`Papers.arxiv_2407_10355.*`) |
 | :--- | :--- | :--- |
@@ -140,3 +142,6 @@ Additional proof-detail notes (statements true as stated, no counterexample need
   $U_n = V_{\lceil n/3 \rceil} V_{\lceil n/3 \rceil} V_{n - 2\lceil n/3 \rceil}$ has nonnegative third
   index precisely for $n \ge 2$ (`Papers.arxiv_2407_10355.wordU`,
   `Papers.arxiv_2407_10355.sqrtDownClosureConjecture`).
+- In Section 3 Corollary (`main.tex:923-929`), `Papers.arxiv_2407_10355.quotientComplexity_subst_le_of_pairwiseDisjoint`
+  takes the product strictly over `a ∈ Σ(L)` (`(Set.toFinite (langAlphabet L)).toFinset`)
+  so target-only letters do not introduce spurious factors into the upper bound.

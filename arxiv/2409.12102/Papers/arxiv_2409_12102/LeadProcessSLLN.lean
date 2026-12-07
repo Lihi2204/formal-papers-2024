@@ -22,9 +22,8 @@ import TauCeti.Probability.Distributions.Gaussian.Multivariate
 /-!
 # Ornstein–Uhlenbeck Lead Process and Strong Law of Large Numbers (Theorem 3.7)
 
-This module formalizes Chapter 3, Section 3.2, Theorem 3.7 (`\label{thm: Lead Process Law of Large
-Numbers Identity}`) of Vivek Kaushik, *Cyclicity Analysis of the Ornstein-Uhlenbeck Process*
-(`arXiv:2409.12102v1`):
+This module formalizes Chapter 3, Section 3.2, Theorem 3.7 of Vivek Kaushik, *Cyclicity Analysis of
+the Ornstein-Uhlenbeck Process* (`arXiv:2409.12102v1`):
 
 1. **Itô cross-integral and OU lead process**: defines the Itô stochastic integral
    `multiItoProcessIntegral` of an integrand against a multi-Brownian Itô process, the matrix
@@ -62,8 +61,7 @@ Numbers Identity}`) of Vivek Kaushik, *Cyclicity Analysis of the Ornstein-Uhlenb
 ## Source correspondence
 
 Corresponds to `Chapter3/ch3-ouprocess.tex` (`arXiv:2409.12102v1`,
-§3.2, eqs. (3.17)–(3.25), and Theorem 3.7
-`\label{thm: Lead Process Law of Large Numbers Identity}`).
+§3.2, eqs. (3.17)–(3.25), and Theorem 3.7).
 
 ## Formalization notes
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marco Miani, Lorenzo Beretta, Søren
    Hauberg, "Sketched Lanczos uncertainty score: a low-memory summary of the Fisher
-   information", arXiv:2409.15008 (v1), https://arxiv.org/abs/2409.15008. Original paper
+   information", arXiv:2409.15008 (v2), https://arxiv.org/abs/2409.15008. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Linear
 
 Formalization of Section 3.1 and Section 3.2 of Marco Miani, Lorenzo Beretta, and Søren
 Hauberg, *"Sketched Lanczos uncertainty score: a low-memory summary of the Fisher information"*
-(`arXiv:2409.15008v1`), under standard Lean axioms.
+(`arXiv:2409.15008v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -64,7 +64,7 @@ Hauberg, *"Sketched Lanczos uncertainty score: a low-memory summary of the Fishe
 
 ## Formalization notes
 
-- `sections/03method.tex:117-123` (`arXiv:2409.15008v1`): the `SLU` approximation guarantee holds
+- `sections/03method.tex:117-123` (`arXiv:2409.15008v2`): the `SLU` approximation guarantee holds
   obliviously per fixed full-rank $V$ and query Jacobian $J_x \in \mathbb{R}^{t \times p}$ with
   additive error $\varepsilon \|J_x\|_F^2$ matching eq. `(13)` of Lemma A.1, using
   $\log(4 p t / \delta)$ for general $\delta \in (0, 1/2)$ or $\log p$ under

@@ -1,5 +1,7 @@
 # On the Continuum Limit of the Follow-the-Leader Model and Its Stability (`arxiv-2403.11526`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *On the continuum limit of the Follow-the-Leader model and its stability*
 by Fabio Ancona, Mohamed Bentaibi, and Francesco Rossi (`arXiv:2403.11526v1`; *Discrete and
 Continuous Dynamical Systems*, 2025).
@@ -16,24 +18,23 @@ statement used downstream.
 
 ---
 
-### 1. Codomain Typo in Velocity Assumption `(V2)` (`main.tex:275`)
+### 1. Codomain Typo in Velocity Assumption `(V2)` (`main.tex:275-277`)
 
-- **Paper statement (`main.tex:275`, Assumption `(V2)`)**:
-  Writes `v \in \mathbf{Lip}([0, 1]; [0, +\infty))` together with `\rho \mapsto \rho v'(\rho)` being
-  non-increasing on `[0, 1]`, while writing `(0, +\infty)` on the next line for the codomain of
-  `-\rho v'(\rho)` (`-\rho v'(\rho) \in [0, +\infty)` is intended, since `v'(\rho) \le c < 0` by
-  `(V1)`). Look closely at `main.tex:277`: the paper writes `\rho \mapsto \rho v'(\rho)` as a map
-  `[0, 1] \to [0, +\infty)`.
+- **Paper statement (`main.tex:268-277`, Assumptions `(V1)`–`(V2)`)**:
+  `(V1)` assumes `v \in \mathrm{Lip}([0, \rho_{\max}])` with `\rho_{\max} := 1`, `v(\rho_{\max}) = 0`,
+  and `v'(\rho) \le c < 0` for a.e. `\rho`. Assumption `(V2)` then writes:
+  `the map [0, +\infty) \ni \rho \mapsto \rho v'(\rho) \in [0, +\infty) is non-increasing.`
 - **Discrepancy & formal counterexample**:
-  Under `(V1)`, `v'(r) \le c < 0` almost everywhere on `[0, 1]`, so for positive `\rho` one has
+  Under `(V1)`, `v'(\rho) \le c < 0` almost everywhere on `[0, 1]`, so for positive `\rho` one has
   `\rho v'(\rho) < 0`, which cannot take values in `[0, +\infty)`. This incompatibility is proved in
   `Papers.arxiv_2403_11526.not_isLiteralVelocityV2_of_isVelocityV1` (`Defs.lean`), using the
   literal predicate `Papers.arxiv_2403_11526.IsLiteralVelocityV2`.
 - **Formalized statement**:
-  `Papers.arxiv_2403_11526.IsVelocityV2` (`Defs.lean`) drops the spurious nonnegativity codomain
-  restriction on `\rho \mapsto \rho v'(\rho)` while preserving its monotonicity a.e. on `[0, 1]`,
-  implying strict concavity of the LWR flux `f(\rho) = \rho v(\rho)` on `[0, 1]`
-  (`Papers.arxiv_2403_11526.strictConcaveOn_lwrFlux`).
+  `Papers.arxiv_2403_11526.IsVelocityV2` (`Defs.lean`) drops the contradictory `[0, +\infty)`
+  codomain requirement and restricts the domain of the non-increasing a.e. representative `g` of
+  `\rho \mapsto \rho v'(\rho)` to `[0, 1]` (matching `(V1)`, where `v` is only constrained on
+  `[0, \rho_{\max}] = [0, 1]`), which suffices to imply strict concavity of the LWR flux
+  `f(\rho) = \rho v(\rho)` on `[0, 1]` (`Papers.arxiv_2403_11526.strictConcaveOn_lwrFlux`).
 
 ---
 
@@ -91,16 +92,17 @@ statement used downstream.
   Because `K` in Definition 1.1 (`main.tex:337`) is only assumed bounded (neither closed nor an
   interval), `K_T = K + [0, T v_{\max}]` need not be convex or closed; meanwhile `\rho^{E,N}(t, \cdot)`
   is strictly positive on the entire spanning interval `[x_0^N(t), x_N^N(t)]`, whose interior can lie
-  outside a disconnected set `K_T` (for example `K = \{0, 2\}` at `T = 0`). Formalized both for static
-  configurations in `Papers.arxiv_2403_11526.not_tsupport_eulerianDensity_subset_supportSetKT_two_point`
+  outside a disconnected set `K_T` (for example `K = \{0, 1\}` or `K = [-1, 0] \cup [2, 3]` at `T = 0`).
+  Formalized both for static configurations in
+  `Papers.arxiv_2403_11526.not_tsupport_eulerianDensity_subset_supportSetKT_two_point`
   (`EulerianCompactness.lean`) and for genuine Follow-the-Leader solutions in
   `Papers.arxiv_2403_11526.not_tsupport_eulerianDensity_subset_supportSetKT_isFtLSolution`
   (`LimitMeasures.lean`).
 - **Formalized statement**:
   Vehicle trajectories satisfy `x_i^N(t) \in K_T` (`Papers.arxiv_2403_11526.HasUniformBoundedInitialSupport.mem_supportSetKT`)
-  and `\mathrm{supp}(\rho^{D,N}(t)) \subset \overline{K_T}` (`Papers.arxiv_2403_11526.HasUniformBoundedInitialSupport.support_empiricalMeasure_subset_supportSetKT`),
+  and `\mathrm{supp}(\rho^{D,N}(t)) \subset K_T` (`Papers.arxiv_2403_11526.HasUniformBoundedInitialSupport.support_empiricalMeasure_subset_supportSetKT`),
   while the topological supports of `\rho^{E,N}(t, \cdot)` and `y^{E,N}(t, \cdot)` are contained in
-  the convex hull interval `[\inf \overline{K}, \sup \overline{K} + T v_{\max}]`
+  the convex hull `\mathrm{conv}(K_T) \subseteq [\inf \overline{K}, \sup \overline{K} + T v_{\max}]`
   (`Papers.arxiv_2403_11526.HasUniformBoundedInitialSupport.supports_subset`, `EulerianCompactness.lean`).
 
 ---
@@ -127,6 +129,14 @@ statement used downstream.
   `X_{\rho^{E,N}}`, `X_{\rho^{D,N}}`, `F_{\rho^{E,N}}`, and `F_{\rho^{D,N}}` directly from spatial
   monotonicity, uniform range bounds, and uniform `L^1`-in-space Lipschitz continuity in time
   (`Papers.arxiv_2403_11526.exists_subseq_tendsto_pseudoInverse_and_cumulDist`).
+- **Theorem 4.2 (`main.tex:1709`, `DiscreteEntropyLimit.lean`, `EntropyPassage.lean`)**:
+  `Papers.arxiv_2403_11526.isLWREntropySolution_of_weak_and_interiorEntropy` specializes the
+  Chen–Rascle–Panov strong-trace theorem (`PaperLib.Analysis.PDE.ChenRascleEntropy`) to the LWR flux
+  `lwrFlux v` under `(V1)` and `(V2)` (which imply strict concavity and hence genuine nonlinearity on
+  `[0, 1]`), dropping the unused compact-support assumption on `\bar{\rho}`. Moreover, the `(H1)`
+  branch of Theorem 1.1 (`Papers.arxiv_2403_11526.isLWREntropySolution_of_init_tv_bdd_limit`)
+  establishes the boundary Kružkov entropy inequality directly at `t = 0` via Helly selection and
+  discrete BV contraction, without requiring `(V2)` or invoking Theorem 4.2.
 - **Proposition 4.6(ii) (`main.tex:2641`, `ModifiedAtomization.lean`)**:
   The strict lower bound `\|\tilde{\rho}^{E,N}(0) - \rho^{E,N}(0)\|_{L^1(\mathbb{R})} \ge (N - 1)/(4 N) > 1/8`
   holds for `N \ge 3` (`N > 2`, as noted at `main.tex:2641`), proved in
@@ -217,11 +227,3 @@ This formalization establishes all main theorems and supporting results of the p
 | `Papers.arxiv_2403_11526.DiscreteEntropyResidual` | §4 | Quantitative $O(1/N)$ discrete weak LWR and discrete Kružkov entropy residuals (`discrete_weak_lwr_residual_le`, `discrete_kruzkov_entropy_residual_le`) |
 | `Papers.arxiv_2403_11526.EntropyPassage` | §4 | Passage to the limit $N_k \to \infty$ into weak Cauchy and boundary Kružkov entropy solutions under `(H1)` and `(H2)` (`isLWRWeakSolution_of_subseq_l1_limit`, `isLWREntropySolution_of_init_tv_bdd_limit`, `isLWREntropySolution_of_isVelocityV2_limit`) |
 | `Papers.arxiv_2403_11526.MicroMacroLimit` | §1, §4 | Main continuum limit Thm. 1.1 (`tendsto_eulerianDensity_lwr_of_init_tv_bdd`, `tendsto_eulerianDensity_lwr_of_isVelocityV2`, `tendsto_eulerianDensity_lwr`), full-sequence $W_1$ convergence (`tendsto_wasserstein1_empiricalMeasure_lwr`), Rem. 1.3 (`tendsto_eulerianDensity_lwr_pair_of_gap_diff`), and non-vacuity witnesses (`micromacro_nonvacuity_witness_h1`, `micromacro_nonvacuity_witness_h2`) |
-
-## Formalization Notes & Boundary Refinements
-
-Minor domain, endpoint, and indexing discrepancies in literal formulas (such as the codomain typo in
-`(V2)`, strict positivity $t > 0$ in Lemma 2.7, left-tail behavior $x < x_0^N(t)$ in equation (3.10),
-closure/convex-hull support in Proposition 3.7(ii) for disconnected bounded $K$, and $0$-based
-subsequence indexing $1/(k+1)$ in Theorem 1.2(ii), Eq. (1.12)) are documented together with their
-compiling counterexample and repaired Lean theorems in `## Formalization Notes`.

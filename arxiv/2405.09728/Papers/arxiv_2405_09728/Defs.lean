@@ -6,8 +6,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: K. Monkman, J. Sirker, "Hidden zero modes
-   and topology of multiband non-Hermitian systems", arXiv:2405.09728 (v4),
-   https://arxiv.org/abs/2405.09728v4, DOI: https://doi.org/10.1103/PhysRevLett.134.056601.
+   and topology of multiband non-Hermitian systems", arXiv:2405.09728 (v3),
+   https://arxiv.org/abs/2405.09728v3, DOI: https://doi.org/10.1103/PhysRevLett.134.056601.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 This module defines the shared Bloch-Hamiltonian symbols, real-space Fourier coefficients,
 semi-infinite site basis and state-reconstruction helpers, hidden zero mode sequence predicate,
 generalized Loschmidt echo, and concrete Example 1 and non-Hermitian SSH operators used across
-the formalization of Monkman and Sirker (`arXiv:2405.09728v4`).
+the formalization of Monkman and Sirker (`arXiv:2405.09728v3`).
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ the formalization of Monkman and Sirker (`arXiv:2405.09728v4`).
 
 ## Source correspondence
 
-Monkman and Sirker (`arXiv:2405.09728v4`, `hidden_arxiv_v4.tex`):
+Monkman and Sirker (`arXiv:2405.09728v3`, `hidden_arxiv_v4.tex`):
 Eqs. (49), (64), (94), (213), (264), (301), and Example 1 (line 86).
 -/
 

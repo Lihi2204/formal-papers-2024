@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Faezeh Khodabandehlou, Christian Maes,
-   Karel Netočný, "Affine relationships between steady currents", arXiv:2412.05019 (v1),
+   Karel Netočný, "Affine relationships between steady currents", arXiv:2412.05019 (v2),
    https://arxiv.org/abs/2412.05019, DOI: https://doi.org/10.1088/1751-8121/adc8ea. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -17,7 +17,7 @@ public import Papers.arxiv_2412_05019.Defs
 # Three-Loop Nine-Vertex Example of Current Nonadditivity
 
 Formalizes Example 5.1 (`\label{exthreeloops}`, Figure `threeloops`, `\eqref{rateex}`, and
-`\eqref{j1}`–`\eqref{j3}`) of `arXiv:2412.05019v1`: a continuous-time Markov jump process on a
+`\eqref{j1}`–`\eqref{j3}`) of `arXiv:2412.05019v2`: a continuous-time Markov jump process on a
 9-vertex graph composed of three directed triangles (`1-2-3`, `4-6-5`, `7-8-9`, indexed `0..8` in
 `Fin 9`) connected by bridges `3-4` (`2-3`) and `6-7` (`5-6`), demonstrating that the affine
 current-current susceptibility across multiple removed edges is nonadditive.
@@ -44,7 +44,7 @@ current-current susceptibility across multiple removed edges is nonadditive.
 
 ## Source correspondence
 
-`current_main.tex` (`arXiv:2412.05019v1`):
+`current_main.tex` (`arXiv:2412.05019v2`):
 - Example 5.1 (`\label{exthreeloops}`, Figure `threeloops`): `threeLoopsRate` (`\eqref{rateex}`),
   `threeLoopsRateNo12`, `threeLoopsRateNo89`, `threeLoopsRateNo12No89`,
   `threeLoops_current_46` ($j(4,6) = 1/9$), `threeLoops_affine_j1` (`\eqref{j1}`),

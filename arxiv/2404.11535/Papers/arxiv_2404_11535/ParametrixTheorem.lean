@@ -1,19 +1,9 @@
 module
 
-/- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Jay Jorgenson, Anders Karlsson, Lejla
-   Smajlović, "Constructing heat kernels on infinite graphs", arXiv:2404.11535,
-   https://arxiv.org/abs/2404.11535. Original paper copyright (c) 2024 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
--/
-
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Jay Jorgenson, Anders Karlsson, and Lejla
-Smajlović, "Constructing heat kernels on infinite graphs", arXiv:2404.11535 (v1),
+Smajlović, "Constructing heat kernels on infinite graphs", arXiv:2404.11535 (v2),
 https://arxiv.org/abs/2404.11535. Original paper copyright (c) 2024 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/, legalcode:
 https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties (Section 5).
@@ -23,17 +13,26 @@ endorsement by the original authors is implied. See README.md.
 
 public import Papers.arxiv_2404_11535.Parametrix
 
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.Calculus.FDeriv.Measurable
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.Topology.Algebra.InfiniteSum.UniformOn
+
 /-!
-# Uniqueness and Parametrix Construction of the Heat Kernel (Theorem 1 / Theorem 5)
+# Uniqueness and Parametrix Construction of the Heat Kernel (Theorem 1 / Theorem 8)
 
 This module formalizes heat kernel uniqueness and the main parametrix construction theorem of
-`arXiv:2404.11535v1`:
+`arXiv:2404.11535v2`:
 
 - **Uniqueness of the heat kernel (`main.tex:397–424`)**: `heatKernel_eq_of_isHeatKernel`,
   proved via boundedness of $\Delta_G$ on $L^\infty(\theta)$ and iterated Grönwall integration on
   $[0, T]$.
-- **Theorem 1 / Theorem 5 (`\label{thm: formula for heat kernel}`)**:
-  `parametrixNeumannSeries`, `parametrixHeatKernel`, `abs_parametrixNeumannSeries_le`,
+- **Theorem 1 / Theorem 8 (`main.tex:174–195, 673–694`)**:
+  `parametrixNeumannSeries`, `parametrixHeatKernel`,
+  `tendstoUniformlyOn_parametrixNeumannSeries_of_isCompact` (uniform convergence on compact subsets
+  of $V \times V \times [0, \infty)$), `abs_parametrixNeumannSeries_le`,
   `abs_graphConv_parametrixNeumannSeries_le` ($O(t^{k+1})$ remainder bound),
   `isHeatKernel_parametrixHeatKernel`, and `heatKernel_eq_parametrixHeatKernel` ($H_G = H + H * F$).
 - **Section 1.2.2 & Section 1.2.5**: `parametrixHeatKernel_eq_of_isParametrix`,
@@ -42,14 +41,13 @@ This module formalizes heat kernel uniqueness and the main parametrix constructi
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2404.11535v1`):
+Corresponds to `main.tex` (`arXiv:2404.11535v2`):
 - Section 1.2.2 & Section 1.2.5: uniqueness across parametrices and varying weights.
-- Section 2 (`\label{ref our setup}`): heat kernel uniqueness under `(G1)`.
-- Section 4 (`\label{sec:The-parametrix-construction}`): Theorem 1 / Theorem 5
-  (`\label{thm: formula for heat kernel}`).
+- Section 2 (`main.tex:333–424`): heat kernel uniqueness under `(G1)`.
+- Section 4 (`main.tex:571–737`): Theorem 1 / Theorem 8 (`main.tex:174–195, 673–694`).
 -/
 
-@[expose] public section
+public section
 
 open scoped ENNReal NNReal Topology Filter Interval
 
@@ -261,24 +259,24 @@ theorem heatKernel_eq_of_isHeatKernel {V : Type*} {w : V → V → ℝ} {θ : V 
 
 end HeatKernelUniqueness
 
-/-! ### 2. Theorem 1 / Theorem 5: Parametrix Construction of the Heat Kernel -/
+/-! ### 2. Theorem 1 / Theorem 8: Parametrix Construction of the Heat Kernel -/
 
 section ParametrixTheorem
 
 /-- The alternating Neumann series
 $F(x, y; t) = \sum_{\ell=1}^\infty (-1)^\ell (L_{G,x} H)^{*\ell}(x, y; t)$
-associated to a parametrix $H$ (`\eqref{eq:Neuman_series}`). -/
+associated to a parametrix $H$ (Eq. (14), `main.tex:676`). -/
 noncomputable def parametrixNeumannSeries {V : Type*} (w : V → V → ℝ) (θ : V → ℝ)
     (H : V → V → ℝ → ℝ) (x y : V) (t : ℝ) : ℝ :=
   neumannConvSeries θ (heatOp w θ H) x y t
 
 lemma parametrixNeumannSeries_def {V : Type*} (w : V → V → ℝ) (θ : V → ℝ)
     (H : V → V → ℝ → ℝ) (x y : V) (t : ℝ) :
-    parametrixNeumannSeries w θ H x y t = neumannConvSeries θ (heatOp w θ H) x y t := rfl
+    parametrixNeumannSeries w θ H x y t = neumannConvSeries θ (heatOp w θ H) x y t := by rfl
 
 /-- The parametrix heat kernel candidate
 $\tilde{H}(x, y; t) := H(x, y; t) + (H * F)(x, y; t)$ for $t > 0$ and
-$\tilde{H}(x, y; 0) := H(x, y; 0)$ (`\eqref{eq:heat_kernel_parametrix}`). -/
+$\tilde{H}(x, y; 0) := H(x, y; 0)$ (Eq. (15), `main.tex:684`). -/
 noncomputable def parametrixHeatKernel {V : Type*} (w : V → V → ℝ) (θ : V → ℝ)
     (H : V → V → ℝ → ℝ) (x y : V) (t : ℝ) : ℝ :=
   if t ≤ 0 then H x y 0 else H x y t + graphConv θ H (parametrixNeumannSeries w θ H) x y t
@@ -293,6 +291,115 @@ lemma parametrixHeatKernel_zero {V : Type*} (w : V → V → ℝ) (θ : V → �
     (H : V → V → ℝ → ℝ) (x y : V) :
     parametrixHeatKernel w θ H x y 0 = H x y 0 :=
   ite_eq_left_iff.mpr fun h ↦ absurd le_rfl h
+
+private lemma factorial_div_add_factorial_le_inv_factorial_pt (k n : ℕ) :
+    (k.factorial : ℝ) / ((k + n).factorial : ℝ) ≤ 1 / (n.factorial : ℝ) := by
+  have hmul : k.factorial * n.factorial ≤ (k + n).factorial := by
+    have h := Nat.choose_mul_factorial_mul_factorial (Nat.le_add_right k n)
+    rw [Nat.add_sub_cancel_left] at h
+    have hpos := Nat.choose_pos (Nat.le_add_right k n)
+    nlinarith
+  have hcast : (k.factorial : ℝ) * (n.factorial : ℝ) ≤ ((k + n).factorial : ℝ) := by
+    exact_mod_cast hmul
+  rw [div_le_div_iff₀ (by positivity) (by positivity), one_mul]
+  exact hcast
+
+/-- **Theorem 1 / Theorem 8 (Uniform convergence on compact subsets of $V \times V \times
+[0, \infty)$)**: for any parametrix $H$ of order $k \ge 0$, the alternating Neumann series
+$F(x, y; t) = \sum_{\ell=1}^\infty (-1)^\ell (L_{G,x} H)^{*\ell}(x, y; t)$ converges
+absolutely and uniformly on every compact subset $K \subseteq V \times V \times [0, \infty)$. -/
+theorem tendstoUniformlyOn_parametrixNeumannSeries_of_isCompact {V : Type*}
+    [TopologicalSpace V] {w : V → V → ℝ} {θ : V → ℝ} {k : ℕ}
+    [hG : IsInfiniteWeightedGraph V w θ] {H : V → V → ℝ → ℝ}
+    (hH : IsParametrix w θ k H) {K : Set (V × V × ℝ)}
+    (hK_sub : K ⊆ Set.univ ×ˢ (Set.univ ×ˢ Set.Ici (0 : ℝ))) (hK_comp : IsCompact K) :
+    TendstoUniformlyOn
+      (fun N (p : V × V × ℝ) ↦
+        ∑ n ∈ Finset.range N, (-1 : ℝ) ^ (n + 1) * iterConv θ (heatOp w θ H) n p.1 p.2.1 p.2.2)
+      (fun p : V × V × ℝ ↦ parametrixNeumannSeries w θ H p.1 p.2.1 p.2.2)
+      Filter.atTop K := by
+  rcases K.eq_empty_or_nonempty with rfl | hKne
+  · simp [tendstoUniformlyOn_empty]
+  · have hc : Countable V := hG.countable
+    have hθ : ∀ z, 0 < θ z := hG.weight_pos
+    have ht_bdd : BddAbove ((fun p : V × V × ℝ ↦ p.2.2) '' K) :=
+      (hK_comp.image (continuous_snd.comp continuous_snd)).bddAbove
+    let t₁ : ℝ := sSup ((fun p : V × V × ℝ ↦ p.2.2) '' K)
+    let t₀ : ℝ := max t₁ 1 + 1
+    have ht₀ : 0 < t₀ := by dsimp [t₀]; linarith [le_max_right t₁ 1]
+    obtain ⟨M₁, hM₁_spec⟩ := hH.heatOp_l1_left_bdd ht₀
+    obtain ⟨C, hC_spec⟩ := hH.heatOp_bound ht₀
+    obtain ⟨p₀, hp₀⟩ := hKne
+    have hM₁ : 0 ≤ M₁ := (lpThetaNorm_nonneg θ 1 (fun z ↦ heatOp w θ H z p₀.2.1 (t₀ / 2))).trans
+      (hM₁_spec p₀.2.1 (t₀ / 2) ⟨by linarith, by linarith⟩).2
+    have hC : 0 ≤ C := by
+      have h0 := (abs_nonneg (heatOp w θ H p₀.1 p₀.2.1 (t₀ / 2))).trans
+        (hC_spec p₀.1 p₀.2.1 (t₀ / 2) ⟨by linarith, by linarith⟩)
+      have hpow : 0 < (t₀ / 2) ^ k := pow_pos (by linarith) k
+      nlinarith
+    let B : ℝ := C * t₀ ^ k
+    let maj : ℕ → ℝ := fun m ↦ B * ((t₀ * M₁) ^ (m + 1) / ((m + 1).factorial : ℝ))
+    have hsumm_maj : Summable maj :=
+      ((summable_nat_add_iff 1).mpr (NormedSpace.expSeries_div_summable (t₀ * M₁))).mul_left B
+    let u : ℕ → V × V × ℝ → ℝ := fun n p ↦
+      (-1 : ℝ) ^ (n + 1) * iterConv θ (heatOp w θ H) n p.1 p.2.1 p.2.2
+    have hu_tail_le : ∀ m : ℕ, ∀ p ∈ K, ‖u (m + 1) p‖ ≤ maj m := by
+      intro m p hp
+      have hp0 : 0 ≤ p.2.2 := (hK_sub hp).2.2
+      rcases eq_or_lt_of_le hp0 with hp_zero | hp_pos
+      · have h_it0 : iterConv θ (heatOp w θ H) (m + 1) p.1 p.2.1 p.2.2 = 0 := by
+          rw [← hp_zero, iterConv_succ, graphConv_def, intervalIntegral.integral_same]
+        dsimp only [u, maj]
+        rw [h_it0, mul_zero, norm_zero]
+        positivity
+      · have hle_t₁ : p.2.2 ≤ t₁ := le_csSup ht_bdd ⟨p, hp, rfl⟩
+        have hlt_t₀ : p.2.2 < t₀ := by dsimp [t₀]; linarith [le_max_left t₁ 1]
+        dsimp only [u, maj]
+        rw [Real.norm_eq_abs, abs_mul, abs_pow, abs_neg, abs_one, one_pow, one_mul]
+        calc |iterConv θ (heatOp w θ H) (m + 1) p.1 p.2.1 p.2.2|
+            ≤ C * M₁ ^ (m + 1) * ((k.factorial : ℝ) / ((k + (m + 1)).factorial : ℝ)) *
+                p.2.2 ^ (k + (m + 1)) :=
+              abs_iterConv_le hθ (fun y s hs ↦ (hM₁_spec y s hs).1)
+                (fun y s hs ↦ (hM₁_spec y s hs).2) hC_spec
+                (fun a b ↦ (hH.continuousOn_heatOp a b).mono fun _ hs ↦ hs.1)
+                (m + 1) p.1 p.2.1 ⟨hp_pos, hlt_t₀⟩
+          _ ≤ C * M₁ ^ (m + 1) * (1 / ((m + 1).factorial : ℝ)) * t₀ ^ (k + (m + 1)) :=
+              mul_le_mul
+                (mul_le_mul_of_nonneg_left
+                  (factorial_div_add_factorial_le_inv_factorial_pt k (m + 1)) (by positivity))
+                (pow_le_pow_left₀ hp_pos.le hlt_t₀.le _) (by positivity) (by positivity)
+          _ = B * ((t₀ * M₁) ^ (m + 1) / ((m + 1).factorial : ℝ)) := by
+              dsimp only [B]
+              rw [pow_add, mul_pow]
+              ring
+    have hunif_tail :=
+      Metric.tendstoUniformlyOn_iff.mp (tendstoUniformlyOn_tsum hsumm_maj hu_tail_le)
+    rw [Metric.tendstoUniformlyOn_iff]
+    intro ε hε
+    obtain ⟨s₀, hs₀⟩ := Filter.eventually_atTop.mp (hunif_tail ε hε)
+    refine Filter.eventually_atTop.mpr ⟨s₀.sup id + 2, fun N hN p hp ↦ ?_⟩
+    have h_summ_tail : Summable (fun m : ℕ ↦ u (m + 1) p) :=
+      Summable.of_norm_bounded hsumm_maj fun m ↦ hu_tail_le m p hp
+    have h_summ : Summable (fun n : ℕ ↦ u n p) := (summable_nat_add_iff 1).mp h_summ_tail
+    have h_sum_eq : (∑ n ∈ Finset.range N, u n p) =
+        (∑ m ∈ Finset.range (N - 1), u (m + 1) p) + u 0 p := by
+      have hN1 : N - 1 + 1 = N := Nat.sub_add_cancel (by omega)
+      conv_lhs => rw [← hN1, Finset.sum_range_succ']
+    have h_tsum_eq : parametrixNeumannSeries w θ H p.1 p.2.1 p.2.2 =
+        u 0 p + ∑' m : ℕ, u (m + 1) p := by
+      rw [parametrixNeumannSeries_def, neumannConvSeries_def]
+      exact h_summ.tsum_eq_zero_add
+    have h_dist_eq : dist (parametrixNeumannSeries w θ H p.1 p.2.1 p.2.2)
+          (∑ n ∈ Finset.range N, u n p) =
+        dist (∑' m : ℕ, u (m + 1) p) (∑ m ∈ Finset.range (N - 1), u (m + 1) p) := by
+      rw [h_sum_eq, h_tsum_eq, Real.dist_eq, Real.dist_eq]
+      congr 1
+      ring
+    rw [h_dist_eq]
+    refine hs₀ (Finset.range (N - 1)) (fun m hm ↦ Finset.mem_range.mpr ?_) p hp
+    have hle := Finset.le_sup (f := id) hm
+    dsimp only [id] at hle
+    omega
 
 /-- Uniform pointwise bound $|F(x, y; t)| \le C \exp(M_1 t_0) t^k$
 on $V \times V \times (0, t_0)$. -/
@@ -340,7 +447,7 @@ theorem abs_parametrixNeumannSeries_le {V : Type*} {w : V → V → ℝ} {θ : V
               mul_le_mul_of_nonneg_left hexp (mul_nonneg hC (pow_nonneg hs.1.le k))
           _ = C * Real.exp (M₁ * t₀) * s ^ k := by ring
 
-/-- **Small-time asymptotic bound** (`\eqref{eq:heat_kernel_parametrix}`): for a parametrix $H$
+/-- **Small-time asymptotic bound** (Eq. (15), `main.tex:684`): for a parametrix $H$
 of order $k \ge 0$, $|(H * F)(x, y; t)| \le C' t^{k+1} = O(t^{k+1})$ as $t \to 0^+$. -/
 theorem abs_graphConv_parametrixNeumannSeries_le {V : Type*} {w : V → V → ℝ} {θ : V → ℝ}
     {k : ℕ} [hG : IsInfiniteWeightedGraph V w θ]
@@ -374,6 +481,7 @@ private lemma heatOp_parametrixHeatKernel_eq_zero {V : Type*} {w : V → V → �
     heatOp w θ (parametrixHeatKernel w θ H) x y t = 0 := by
   have hc : Countable V := hG.countable
   have hθ : ∀ z, 0 < θ z := hG.weight_pos
+  have hθ_nn : ∀ z, 0 ≤ θ z := fun z ↦ (hθ z).le
   have hF_cont : ∀ u v : V,
       ContinuousOn (fun s ↦ parametrixNeumannSeries w θ H u v s) (Set.Ioi 0) :=
     fun u v ↦ continuousOn_neumannConvSeries hθ
@@ -402,14 +510,27 @@ private lemma heatOp_parametrixHeatKernel_eq_zero {V : Type*} {w : V → V → �
         graphWeightLaplacian w θ
           (fun z ↦ graphConv θ H (parametrixNeumannSeries w θ H) z y t) x := by
     rw [h_slice]
-    obtain ⟨B_H, hB_H⟩ := hH.pt_bdd (T := t + 1) (by linarith)
+    have h_summ_H : Summable (fun z : V ↦ w x z • (H x y t - H z y t)) := by
+      have hw := hG.graphWeight
+      have hl1_y := (inLpTheta_one_iff hθ_nn (fun z ↦ H z y t)).mp (hH.inLpTheta_left y ht)
+      have hw_x : Summable (fun z : V ↦ w x z * |H x y t|) :=
+        (hw.summable x).mul_right |H x y t|
+      have hw_z : Summable (fun z : V ↦ w x z * |H z y t|) :=
+        Summable.of_nonneg_of_le (fun z ↦ mul_nonneg (hw.nonneg x z) (abs_nonneg _))
+          (fun z ↦ calc w x z * |H z y t|
+              ≤ (M * θ z) * |H z y t| :=
+                mul_le_mul_of_nonneg_right (weight_le_mul_theta_right M hw hθ x z) (abs_nonneg _)
+            _ = M * (‖H z y t‖ * θ z) := by rw [Real.norm_eq_abs]; ring)
+          (hl1_y.mul_left M)
+      refine Summable.of_norm_bounded (hw_x.add hw_z) fun z ↦ ?_
+      rw [smul_eq_mul, Real.norm_eq_abs, abs_mul, abs_of_nonneg (hw.nonneg x z)]
+      exact (mul_le_mul_of_nonneg_left (abs_sub _ _) (hw.nonneg x z)).trans_eq (by ring)
     obtain ⟨C', _, hC'⟩ :=
       abs_graphConv_parametrixNeumannSeries_le hH (t₀ := t + 1) (by linarith)
     refine graphWeightLaplacian_add (w := w) (E := ℝ)
       (f := fun z ↦ H z y t)
       (g := fun z ↦ graphConv θ H (parametrixNeumannSeries w θ H) z y t) θ x
-      (summable_graphWeightLaplacian_terms hG.graphWeight (f := fun z ↦ H z y t) (B := B_H)
-        (fun z ↦ by rw [Real.norm_eq_abs]; exact hB_H z y t ⟨ht.le, by linarith⟩) x)
+      h_summ_H
       (summable_graphWeightLaplacian_terms hG.graphWeight
         (f := fun z ↦ graphConv θ H (parametrixNeumannSeries w θ H) z y t)
         (B := C' * t ^ (k + 1))
@@ -460,10 +581,11 @@ private lemma heatOp_parametrixHeatKernel_eq_zero {V : Type*} {w : V → V → �
   dsimp only [K]
   ring
 
-/-- **Verification of the heat kernel criteria** (Theorem 1 / Theorem 5): for any parametrix $H$,
-$\tilde{H} = H + H * F$ satisfies `IsHeatKernel w θ`. -/
+/-- **Verification of the heat kernel criteria** (Theorem 1 / Theorem 8): under `(G1)` and `(G2)`,
+for any parametrix $H$, $\tilde{H} = H + H * F$ satisfies `IsHeatKernel w θ`. -/
 theorem isHeatKernel_parametrixHeatKernel {V : Type*} {w : V → V → ℝ} {θ : V → ℝ}
-    {M : ℝ} {k : ℕ} [hG : IsInfiniteWeightedGraph V w θ] [IsLaplacianBounded w θ M]
+    {M η : ℝ} {k : ℕ} [hG : IsInfiniteWeightedGraph V w θ] [IsLaplacianBounded w θ M]
+    [HasVertexWeightLowerBound θ η]
     {H : V → V → ℝ → ℝ} (hH : IsParametrix w θ k H) :
     IsHeatKernel w θ (parametrixHeatKernel w θ H) := by
   have hc : Countable V := hG.countable
@@ -534,7 +656,7 @@ theorem isHeatKernel_parametrixHeatKernel {V : Type*} {w : V → V → ℝ} {θ 
     rw [← hH.at_zero x y, ← parametrixHeatKernel_zero w θ H x y]
     exact (h_cont_zero x y).mono Set.Ioi_subset_Ici_self
   · intro T hT
-    obtain ⟨B_H, hB_H⟩ := hH.pt_bdd (T := T) hT
+    obtain ⟨B_H, hB_H⟩ := hH.pt_bdd (η := η) (T := T) hT
     obtain ⟨C', hC', hC'_spec⟩ :=
       abs_graphConv_parametrixNeumannSeries_le hH (t₀ := T + 1) (by linarith)
     refine ⟨max B_H 0 + C' * T ^ (k + 1), fun x y t ht ↦ ?_⟩
@@ -549,19 +671,21 @@ theorem isHeatKernel_parametrixHeatKernel {V : Type*} {w : V → V → ℝ} {θ 
         (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ ht0.le ht.2 (k + 1)) hC')
       exact (abs_add_le _ _).trans (add_le_add hb hc)
 
-/-- **Main Theorem (Theorem 1 / Theorem 5, `\label{thm: formula for heat kernel}`)**:
-Let $H$ be a parametrix of order $k \ge 0$ for $L_G = \Delta_G + \partial_t$, and let
+/-- **Main Theorem (Theorem 1 / Theorem 8, `main.tex:174–195, 673–694`)**:
+under `(G1)` and `(G2)`, let $H$ be a parametrix of order $k \ge 0$ for
+$L_G = \Delta_G + \partial_t$, and let
 $F(x, y; t) = \sum_{\ell=1}^\infty (-1)^\ell (L_{G,x} H)^{*\ell}(x, y; t)$. Then the heat kernel
 $H_G$ on $G$ is given by $H_G(x, y; t) = H(x, y; t) + (H * F)(x, y; t)$ for all $t > 0$
 (and $H_G(x, y; 0) = H(x, y; 0)$). -/
 theorem heatKernel_eq_parametrixHeatKernel {V : Type*} {w : V → V → ℝ} {θ : V → ℝ}
-    {M : ℝ} {k : ℕ} [hG : IsInfiniteWeightedGraph V w θ] [IsLaplacianBounded w θ M]
+    {M η : ℝ} {k : ℕ} [hG : IsInfiniteWeightedGraph V w θ] [IsLaplacianBounded w θ M]
+    [HasVertexWeightLowerBound θ η]
     {H H_G : V → V → ℝ → ℝ} (hH : IsParametrix w θ k H) (hHG : IsHeatKernel w θ H_G)
     (x y : V) {t : ℝ} (ht : 0 < t) :
     H_G x y t = H x y t + graphConv θ H (parametrixNeumannSeries w θ H) x y t := by
   rw [← parametrixHeatKernel_of_pos w θ H x y ht]
   exact heatKernel_eq_of_isHeatKernel (M := M) hHG
-    (isHeatKernel_parametrixHeatKernel (M := M) hH) x y ht.le
+    (isHeatKernel_parametrixHeatKernel (M := M) (η := η) hH) x y ht.le
 
 end ParametrixTheorem
 
@@ -569,28 +693,31 @@ end ParametrixTheorem
 
 section Applications
 
-/-- **Section 1.2.2 (Uniqueness across parametrices)**: any two parametrices $H_1$ and $H_2$
-for the same weighted graph $(V, w, \theta)$ produce the exact same heat kernel. -/
+/-- **Section 1.2.2 (Uniqueness across parametrices)**: under `(G1)` and `(G2)`, any two
+parametrices $H_1$ and $H_2$ for the same weighted graph $(V, w, \theta)$ produce the exact same
+heat kernel. -/
 theorem parametrixHeatKernel_eq_of_isParametrix {V : Type*} {w : V → V → ℝ} {θ : V → ℝ}
-    {M : ℝ} {k₁ k₂ : ℕ} [hG : IsInfiniteWeightedGraph V w θ] [IsLaplacianBounded w θ M]
+    {M η : ℝ} {k₁ k₂ : ℕ} [hG : IsInfiniteWeightedGraph V w θ] [IsLaplacianBounded w θ M]
+    [HasVertexWeightLowerBound θ η]
     {H₁ H₂ : V → V → ℝ → ℝ} (hH₁ : IsParametrix w θ k₁ H₁) (hH₂ : IsParametrix w θ k₂ H₂)
     (x y : V) {t : ℝ} (ht : 0 ≤ t) :
     parametrixHeatKernel w θ H₁ x y t = parametrixHeatKernel w θ H₂ x y t :=
   heatKernel_eq_of_isHeatKernel (M := M)
-    (isHeatKernel_parametrixHeatKernel (M := M) hH₁)
-    (isHeatKernel_parametrixHeatKernel (M := M) hH₂) x y ht
+    (isHeatKernel_parametrixHeatKernel (M := M) (η := η) hH₁)
+    (isHeatKernel_parametrixHeatKernel (M := M) (η := η) hH₂) x y ht
 
 /-- **Section 1.2.5 (Varying edge weights)**: when $H_{G,w}$ is a parametrix of order $k$ for
 the perturbed edge weights $w'$, the difference of heat kernels satisfies
 $H_{G,w'}(x, y; t) - H_{G,w}(x, y; t) = (H_{G,w} * F_{w'})(x, y; t)$. -/
 theorem edgeWeightPerturbation_heatKernel_formula {V : Type*} {w' : V → V → ℝ} {θ : V → ℝ}
-    {M' : ℝ} {k : ℕ} [hG' : IsInfiniteWeightedGraph V w' θ] [IsLaplacianBounded w' θ M']
+    {M' η : ℝ} {k : ℕ} [hG' : IsInfiniteWeightedGraph V w' θ] [IsLaplacianBounded w' θ M']
+    [HasVertexWeightLowerBound θ η]
     {H_w H_w' : V → V → ℝ → ℝ}
     (hHw_param : IsParametrix w' θ k H_w) (hHw' : IsHeatKernel w' θ H_w')
     (x y : V) {t : ℝ} (ht : 0 < t) :
     H_w' x y t - H_w x y t =
       graphConv θ H_w (parametrixNeumannSeries w' θ H_w) x y t := by
-  have h := heatKernel_eq_parametrixHeatKernel (M := M') hHw_param hHw' x y ht
+  have h := heatKernel_eq_parametrixHeatKernel (M := M') (η := η) hHw_param hHw' x y ht
   linarith
 
 /-- **Section 1.2.5 (Vertex-weight rescaled kernel)**: for vertex weights $\theta, \theta' > 0$,
@@ -620,8 +747,9 @@ lemma vertexWeightRescaledKernel_zero {V : Type*} {θ θ' : V → ℝ}
   · simp
 
 theorem vertexWeightRescaledKernel_heatKernel_formula {V : Type*} {w : V → V → ℝ}
-    {θ θ' : V → ℝ} {M' : ℝ} {k : ℕ}
+    {θ θ' : V → ℝ} {M' η' : ℝ} {k : ℕ}
     [hG' : IsInfiniteWeightedGraph V w θ'] [IsLaplacianBounded w θ' M']
+    [HasVertexWeightLowerBound θ' η']
     {H_θ H_θ' : V → V → ℝ → ℝ}
     (h_rescaled_param : IsParametrix w θ' k (vertexWeightRescaledKernel θ θ' H_θ))
     (hHθ' : IsHeatKernel w θ' H_θ')
@@ -629,7 +757,7 @@ theorem vertexWeightRescaledKernel_heatKernel_formula {V : Type*} {w : V → V �
     H_θ' x y t = vertexWeightRescaledKernel θ θ' H_θ x y t +
       graphConv θ' (vertexWeightRescaledKernel θ θ' H_θ)
         (parametrixNeumannSeries w θ' (vertexWeightRescaledKernel θ θ' H_θ)) x y t :=
-  heatKernel_eq_parametrixHeatKernel (M := M') h_rescaled_param hHθ' x y ht
+  heatKernel_eq_parametrixHeatKernel (M := M') (η := η') h_rescaled_param hHθ' x y ht
 
 end Applications
 

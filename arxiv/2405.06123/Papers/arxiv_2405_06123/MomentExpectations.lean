@@ -32,7 +32,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-* `Paper-MMAS-arXiv.tex`, Section 4 (`\label{Section4}`):
+* `Paper-MMAS-arXiv.tex`, Section 4:
   series identities for `meanX`, `meanY`, `secondMomentX`, `secondMomentY`, `mixedMoment`,
   `pgfMixedSeries` evaluation at `(1, 1)`, and termwise differentiation
   `hasDerivWithinAt_expectation_poly`.

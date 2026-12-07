@@ -1,5 +1,7 @@
 # A Partial Proof of Brouwer's Conjecture (`arXiv:2412.12952`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of every compiled mathematical definition, lemma, theorem, and numerical illustration in Slobodan Filipovski, *A partial proof of the Brouwer's conjecture* (`arXiv:2412.12952`; *Linear Algebra and its Applications*, DOI: `10.1016/j.laa.2026.05.024`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of every compiled mathematical definition, lemma, theorem, 
 - **Title**: *A partial proof of the Brouwer's conjecture*
 - **Author(s)**: Slobodan Filipovski
 - **Copyright**: Copyright © 2026 Slobodan Filipovski (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2412.12952 (`arXiv:2412.12952`); DOI: https://doi.org/10.1016/j.laa.2026.05.024; *Linear Algebra and its Applications*
+- **Source**: https://arxiv.org/abs/2412.12952 (`arXiv:2412.12952v1`); DOI: https://doi.org/10.1016/j.laa.2026.05.024; *Linear Algebra and its Applications*
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

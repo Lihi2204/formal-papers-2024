@@ -22,17 +22,17 @@ import Mathlib.LinearAlgebra.Basis.VectorSpace
 /-!
 # Distributive Decomposition of a Regular Near-Vector Space (Section 4 through Theorem 4.3)
 
-Formalization of Section 4 through Theorem 4.3 (`\label{Vu}`–`\label{thm1}`) of
+Formalization of Section 4 through Theorem 4.3 of
 *Distributive decomposition of near-vector spaces* (`arXiv:2407.17134v1`) on canonical
 `PaperLib.LinearAlgebra.NearVectorSpace` carriers under standard Lean axioms:
 
-1. **Lemma 4.1 (`\label{Vu}`)**: the `(F_u)_d`-vector space structure on
+1. **Lemma 4.1**: the `(F_u)_d`-vector space structure on
    `quasiKernelAt F u hu hu0` (`lemma_4_1_1`, `quasiKernelAt_nearVectorSpace`), the twisted
    `(F_{lam u})_d`-vector space `TwistedQuasiKernelAt hu hu0 hlam` (`lemma_4_1_2`), and the
-   near-vector space isomorphisms `(id, η)` (`lemma_4_1_3`) and `(θ, η)` (`lemma_4_1_4`).
-2. **Corollary 4.2 (`\label{deltabasis}`)**: scaling a `(F_u)_d`-basis `B` of `Q_u(V)` by `δ ≠ 0`
+   near-vector space isomorphisms `(id, η)` (`lemma413`) and `(θ, η)` (`lemma414`).
+2. **Corollary 4.2**: scaling a `(F_u)_d`-basis `B` of `Q_u(V)` by `δ ≠ 0`
    produces a `(F_{δ u})_d`-basis `deltaBasis B hδ` of `Q_{δ u}(V)` (`corollary_4_2`).
-3. **Theorem 4.3 (`\label{thm1}`)**: ten equivalent characterizations of regularity for a
+3. **Theorem 4.3**: ten equivalent characterizations of regularity for a
    nontrivial left near-vector space (`Thm43Cond1`–`Thm43Cond10`, `theorem_4_3`), following the
    paper's equivalence chain together with `theorem_4_3_cond8_rat_witness` and
    `theorem_4_3_cond8_literal_counterexample` refuting the missing `i ≠ j` side condition in the
@@ -52,14 +52,14 @@ section Lemma41
 
 variable {F V : Type*} [ScalarGroup F] [AddCommGroup V] [SMul F V] [NearVectorSpace F V]
 
-/-- **Lemma 4.1(1)** (`\label{Vu}`): `Q_u(V) = quasiKernelAt F u hu hu0` is a left vector space
+/-- **Lemma 4.1(1)**: `Q_u(V) = quasiKernelAt F u hu hu0` is a left vector space
 over the distributive division subring `(F_u)_d`. -/
 @[instance_reducible]
 noncomputable def lemma_4_1_1 {u : V} (hu : u ∈ quasiKernel F V) (hu0 : u ≠ 0) :
     Module (DistributiveSubring (InducedNearField F u hu hu0)) (quasiKernelAt F u hu hu0) :=
   instModuleDistributiveSubringQuasiKernelAt hu hu0
 
-/-- **Lemma 4.1(1)** (`\label{Vu}`): the `(F_u)_d`-vector space `Q_u(V)` carries a canonical
+/-- **Lemma 4.1(1)**: the `(F_u)_d`-vector space `Q_u(V)` carries a canonical
 `NearVectorSpace` structure over `(F_u)_d` via `NearVectorSpace.ofModule`. -/
 theorem quasiKernelAt_nearVectorSpace {u : V} (hu : u ∈ quasiKernel F V) (hu0 : u ≠ 0) :
     NearVectorSpace (DistributiveSubring (InducedNearField F u hu hu0))
@@ -160,7 +160,7 @@ end Ops
 
 end TwistedQuasiKernelAt
 
-/-- **Lemma 4.1(2)** (`\label{Vu}`): `Q_u(V)` is a left vector space over `(F_{lam u})_d` under
+/-- **Lemma 4.1(2)**: `Q_u(V)` is a left vector space over `(F_{lam u})_d` under
 the twisted scalar action `α ⋆ v = (lam⁻¹ * α * lam) • v`. -/
 @[instance_reducible]
 noncomputable def lemma_4_1_2 {u : V} (hu : u ∈ quasiKernel F V) (hu0 : u ≠ 0)
@@ -169,10 +169,10 @@ noncomputable def lemma_4_1_2 {u : V} (hu : u ∈ quasiKernel F V) (hu0 : u ≠ 
       (NearVectorSpace.smul_ne_zero hlam hu0))) (TwistedQuasiKernelAt hu hu0 hlam) :=
   TwistedQuasiKernelAt.instModule
 
-/-- **Lemma 4.1(3)** (`\label{Vu}`): `(id, η)` is a near-vector space isomorphism from
+/-- **Lemma 4.1(3)**: `(id, η)` is a near-vector space isomorphism from
 `(Q_u(V), +, •)` over `(F_u)_d` to `(Q_u(V), +, ⋆)` over `(F_{lam u})_d`, where
 `η(α) = lam * α * lam⁻¹`. -/
-noncomputable def lemma_4_1_3 {u : V} (hu : u ∈ quasiKernel F V) (hu0 : u ≠ 0)
+noncomputable def lemma413 {u : V} (hu : u ∈ quasiKernel F V) (hu0 : u ≠ 0)
     {lam : F} (hlam : lam ≠ 0) :
     NearVectorSpaceEquiv (inducedNearFieldDistributiveRingEquiv hu hu0 hlam).toMulEquiv
       (quasiKernelAt F u hu hu0) (TwistedQuasiKernelAt hu hu0 hlam) where
@@ -184,30 +184,30 @@ noncomputable def lemma_4_1_3 {u : V} (hu : u ∈ quasiKernel F V) (hu0 : u ≠ 
         (⟨v⟩ : TwistedQuasiKernelAt hu hu0 hlam)).val
     rw [TwistedQuasiKernelAt.smul_val, TwistedQuasiKernelAt.mk_val, RingEquiv.symm_apply_apply])
 
-/-- Evaluation of `lemma_4_1_3`. -/
+/-- Evaluation of `lemma413`. -/
 @[simp] theorem lemma_4_1_3_apply {u : V} (hu : u ∈ quasiKernel F V) (hu0 : u ≠ 0)
     {lam : F} (hlam : lam ≠ 0) (v : quasiKernelAt F u hu hu0) :
-    lemma_4_1_3 hu hu0 hlam v = ⟨v⟩ := by rfl
+    lemma413 hu hu0 hlam v = ⟨v⟩ := by rfl
 
-/-- Evaluation of the inverse of `lemma_4_1_3`. -/
+/-- Evaluation of the inverse of `lemma413`. -/
 @[simp] theorem lemma_4_1_3_symm_apply {u : V} (hu : u ∈ quasiKernel F V) (hu0 : u ≠ 0)
     {lam : F} (hlam : lam ≠ 0) (w : TwistedQuasiKernelAt hu hu0 hlam) :
-    (lemma_4_1_3 hu hu0 hlam).symm w = w.val :=
-  (lemma_4_1_3 hu hu0 hlam).injective (by rw [NearVectorSpaceEquiv.apply_symm_apply]; rfl)
+    (lemma413 hu hu0 hlam).symm w = w.val :=
+  (lemma413 hu hu0 hlam).injective (by rw [NearVectorSpaceEquiv.apply_symm_apply]; rfl)
 
-/-- **Lemma 4.1(4)** (`\label{Vu}`, semilinear equivalence form): `v ↦ lam • v` is an
+/-- **Lemma 4.1(4)** (semilinear equivalence form): `v ↦ lam • v` is an
 `η`-semilinear equivalence from `Q_u(V)` over `(F_u)_d` to `Q_{lam u}(V)` over `(F_{lam u})_d`. -/
-noncomputable def lemma_4_1_4_semilinear {u : V} (hu : u ∈ quasiKernel F V) (hu0 : u ≠ 0)
+noncomputable def lemma414Semilinear {u : V} (hu : u ∈ quasiKernel F V) (hu0 : u ≠ 0)
     {lam : F} (hlam : lam ≠ 0) :
     quasiKernelAt F u hu hu0 ≃ₛₗ[(inducedNearFieldDistributiveRingEquiv hu hu0 hlam).toRingHom]
       quasiKernelAt F (lam • u) (smul_mem_quasiKernel hu lam)
         (NearVectorSpace.smul_ne_zero hlam hu0) :=
   quasiKernelAtSmulEquiv hu hu0 hlam
 
-/-- **Lemma 4.1(4)** (`\label{Vu}`, near-vector space isomorphism form): `(θ, η)` with
+/-- **Lemma 4.1(4)** (near-vector space isomorphism form): `(θ, η)` with
 `θ(v) = lam • v` and `η(α) = lam * α * lam⁻¹` is a near-vector space isomorphism from `Q_u(V)`
 over `(F_u)_d` to `Q_{lam u}(V)` over `(F_{lam u})_d`. -/
-noncomputable def lemma_4_1_4 {u : V} (hu : u ∈ quasiKernel F V) (hu0 : u ≠ 0)
+noncomputable def lemma414 {u : V} (hu : u ∈ quasiKernel F V) (hu0 : u ≠ 0)
     {lam : F} (hlam : lam ≠ 0) :
     NearVectorSpaceEquiv (inducedNearFieldDistributiveRingEquiv hu hu0 hlam).toMulEquiv
       (quasiKernelAt F u hu hu0)
@@ -216,20 +216,20 @@ noncomputable def lemma_4_1_4 {u : V} (hu : u ∈ quasiKernel F V) (hu0 : u ≠ 
   toAddEquiv := (quasiKernelAtSmulEquiv hu hu0 hlam).toAddEquiv
   map_smul' α v := (quasiKernelAtSmulEquiv hu hu0 hlam).map_smul' α v
 
-/-- Evaluation of `lemma_4_1_4` in `V`. -/
+/-- Evaluation of `lemma414` in `V`. -/
 @[simp] theorem lemma_4_1_4_apply {u : V} (hu : u ∈ quasiKernel F V) (hu0 : u ≠ 0)
     {lam : F} (hlam : lam ≠ 0) (v : quasiKernelAt F u hu hu0) :
-    ((lemma_4_1_4 hu hu0 hlam v : quasiKernelAt F (lam • u) (smul_mem_quasiKernel hu lam)
+    ((lemma414 hu hu0 hlam v : quasiKernelAt F (lam • u) (smul_mem_quasiKernel hu lam)
       (NearVectorSpace.smul_ne_zero hlam hu0)) : V) = lam • (v : V) :=
   quasiKernelAtSmulEquiv_apply hu hu0 hlam v
 
-/-- Evaluation of the inverse of `lemma_4_1_4` in `V`. -/
+/-- Evaluation of the inverse of `lemma414` in `V`. -/
 @[simp] theorem lemma_4_1_4_symm_apply {u : V} (hu : u ∈ quasiKernel F V) (hu0 : u ≠ 0)
     {lam : F} (hlam : lam ≠ 0) (w : quasiKernelAt F (lam • u) (smul_mem_quasiKernel hu lam)
       (NearVectorSpace.smul_ne_zero hlam hu0)) :
-    (((lemma_4_1_4 hu hu0 hlam).symm w : quasiKernelAt F u hu hu0) : V) = lam⁻¹ • (w : V) := by
+    (((lemma414 hu hu0 hlam).symm w : quasiKernelAt F u hu hu0) : V) = lam⁻¹ • (w : V) := by
   have h := congrArg (fun x : quasiKernelAt F (lam • u) _ _ ↦ (x : V))
-    ((lemma_4_1_4 hu hu0 hlam).apply_symm_apply w)
+    ((lemma414 hu hu0 hlam).apply_symm_apply w)
   rw [lemma_4_1_4_apply] at h; rw [← h, NearVectorSpace.inv_smul_smul hlam]
 
 end Lemma41
@@ -266,7 +266,7 @@ private theorem semilinearMapBasis_apply {κ R₁ R₂ M₁ M₂ : Type*} [Semir
   change eM (B.repr.symm ((Finsupp.single k (1 : R₂)).mapRange eR.symm (map_zero eR.symm))) = _
   rw [Finsupp.mapRange_single, map_one, B.repr_symm_single_one]
 
-/-- **Corollary 4.2** (`\label{deltabasis}`): given a `(F_u)_d`-basis `B` of `Q_u(V)` and `δ ≠ 0`,
+/-- **Corollary 4.2**: given a `(F_u)_d`-basis `B` of `Q_u(V)` and `δ ≠ 0`,
 `deltaBasis B hδ` is the `(F_{δ u})_d`-basis `{δ b | b ∈ B}` of `Q_{δ u}(V)`. -/
 noncomputable def deltaBasis {F V κ : Type*} [ScalarGroup F] [AddCommGroup V] [SMul F V]
     [NearVectorSpace F V] {u : V} {hu : u ∈ quasiKernel F V} {hu0 : u ≠ 0}
@@ -295,7 +295,7 @@ noncomputable def deltaBasis {F V κ : Type*} [ScalarGroup F] [AddCommGroup V] [
   exact (congrArg Subtype.val (semilinearMapBasis_apply _ _ _ B k)).trans
     (quasiKernelAtSmulEquiv_apply hu hu0 hδ (B k))
 
-/-- **Corollary 4.2** (`\label{deltabasis}`): existence form of the scaled `(F_{δ u})_d`-basis
+/-- **Corollary 4.2**: existence form of the scaled `(F_{δ u})_d`-basis
 `{δ b | b ∈ B}` of `Q_{δ u}(V)` (reading `(F_{δ u})_d` in place of the source typo
 `(F_{δ u})^*_d`). -/
 theorem corollary_4_2 {F V κ : Type*} [ScalarGroup F] [AddCommGroup V] [SMul F V]
@@ -1129,7 +1129,7 @@ theorem thm43_cond9_implies_cond10 {F : Type u} {V : Type v} [ScalarGroup F] [Ad
     |>.trans (addAt_eq_of_mem_quasiKernelAt_ne hu hu0 (b k₂).2
       (fun h ↦ b.ne_zero k₂ (Subtype.ext h))).symm
 
-/-- **Theorem 4.3** (`\label{thm1}`): for any nontrivial left near-vector space `V` over `F`, the
+/-- **Theorem 4.3**: for any nontrivial left near-vector space `V` over `F`, the
 ten conditions `Thm43Cond1` through `Thm43Cond10` are all equivalent. -/
 theorem theorem_4_3 (F : Type u) (V : Type v) [ScalarGroup F] [AddCommGroup V] [SMul F V]
     [NearVectorSpace F V] [Nontrivial V] :

@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2405.01915`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 - In Appendix C, the prose immediately following Table 2 clarifies that in Case 1 and Case 3 the vehicle retains the updated route plan from action $x_k$ ($\theta^x_{k,v}$), and in Case 4 the carried list $\mathcal{C}_{k+1,v}$ removes delivered orders $\mathcal{D}^1_{k,v}$ and appends newly loaded orders $\mathcal{P}^{x,1}_{k,v}$ in loading order (`transitionVehicle` follows this exact semantics and preserves the LIFO stack invariant `transitionVehicle_stack_invariant`).

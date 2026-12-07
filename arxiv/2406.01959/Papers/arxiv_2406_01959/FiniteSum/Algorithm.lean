@@ -30,7 +30,7 @@ import TauCeti.Probability.Independence.CondExp
 Lean 4 formalization under standard Lean axioms of Algorithm 3 (`alg:fs`, SAG-STORM) and its
 finite-prefix filtration and conditional-expectation calculus from Section 5 and Appendix D of
 Wei Jiang, Sifan Yang, Yibo Wang, and Lijun Zhang, *Adaptive Variance Reduction for Stochastic
-Optimization under Weaker Assumptions* (`arXiv:2406.01959v1`).
+Optimization under Weaker Assumptions* (`arXiv:2406.01959v2`).
 
 ## Main declarations
 

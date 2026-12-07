@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 Formalizes the planar forward radar sector `radarSector`, proves its exact set equality with
 `forwardTargetSector`, evaluates the 2D integral of `blpPlanarDensity` over `radarSector` to
 `blpSectorLengthIntegral`, and proves the expected vehicular target count identity
-$n_{\mathrm{B}}(R) = \lambda_v \, l_{\mathrm{B}}(R)$ (`\label{def:def_3}`, `\label{eq:n_R}`)
+$n_{\mathrm{B}}(R) = \lambda_v \, l_{\mathrm{B}}(R)$ (`def:def_3`, `eq:n_R`)
 across all six regimes from `arXiv:2412.00441v1` (Section 3.2, Definition 3 and Theorem 2).
 
 ## Main declarations
@@ -40,8 +40,8 @@ across all six regimes from `arXiv:2412.00441v1` (Section 3.2, Definition 3 and 
 ## Source correspondence
 
 - `main.tex` (`arXiv:2412.00441v1`):
-  - Section 3.2, Definition 3 (`\label{def:def_3}`, `\label{eq:n_R}`) and Theorem 2
-    (`\label{th:theo2}`): `radarSector`, `radarSector_eq_forwardTargetSector`,
+  - Section 3.2, Definition 3 (`def:def_3`, `eq:n_R`) and Theorem 2
+    (`th:theo2`): `radarSector`, `radarSector_eq_forwardTargetSector`,
     `integral_radarSector_blpPlanarDensity_eq`, `blpExpectedTargetCount`,
     `blpExpectedTargetCount_eq`, `blpExpectedTargetCount_eq_closedForm`.
 -/

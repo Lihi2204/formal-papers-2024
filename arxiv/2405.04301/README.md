@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2405.04301` — Classification of Solutions to the Isotropic Horospherical $p$-Minkowski Problem in Hyperbolic Plane
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Haizhong Li and Yao Wan, *"Classification of solutions to the isotropic horospherical $p$-Minkowski problem in hyperbolic plane"* (`arXiv:2405.04301`, *Journal of Mathematical Physics*, DOI: `https://doi.org/10.1063/5.0264813`).
 
 **Scope and Axioms**: Every compiled definition, problem, lemma, proposition, theorem, corollary, remark, and figure regime in `main.tex` is formalized in Lean 4 **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s, zero external axioms, and zero conjecture axioms. Two localized secondary statement discrepancies (Theorem 1.1(4) Equation `(1.3)` and Proposition 6.12) are witnessed by counterexamples proved under standard Lean axioms and sharply repaired in [Formalization Notes](#formalization-notes); all main results of the paper (Theorems 1.1(1)–(3), 1.2, 1.3, 1.4, and Figures 1–2) hold without modification.
@@ -11,7 +13,7 @@ Lean 4 formalization of Haizhong Li and Yao Wan, *"Classification of solutions t
 - **Title**: *Classification of solutions to the isotropic horospherical p-Minkowski problem in hyperbolic plane*
 - **Author(s)**: Haizhong Li, Yao Wan
 - **Copyright**: Copyright © 2024 Haizhong Li, Yao Wan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.04301 (`arXiv:2405.04301`); DOI: https://doi.org/10.1063/5.0264813; Journal of Mathematical Physics
+- **Source**: https://arxiv.org/abs/2405.04301 (`arXiv:2405.04301v1`); DOI: https://doi.org/10.1063/5.0264813; Journal of Mathematical Physics
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

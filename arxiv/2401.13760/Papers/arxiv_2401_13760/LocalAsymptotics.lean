@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiayue Wang, Ben Boukai, "Early Detection
-   of Treatment's Side Effect: A Sequential Approach", arXiv:2401.13760 (v1),
+   of Treatment's Side Effect: A Sequential Approach", arXiv:2401.13760 (v2),
    https://arxiv.org/abs/2401.13760. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ size and critical-value asymptotics as $\delta \to 0^+$, uniform Berry–Esseen 
 partial sums on the canonical Bernoulli product space, the three-regime limiting power function,
 regularized incomplete-beta parameter-shift asymptotics, and machine-checked counterexamples on the
 genuine binomial carrier under standard Lean axioms for Jiayue Wang and Ben Boukai, *Early
-Detection of Treatment's Side Effect: A Sequential Approach* (`arXiv:2401.13760v1`).
+Detection of Treatment's Side Effect: A Sequential Approach* (`arXiv:2401.13760v2`).
 
 ## Main declarations
 

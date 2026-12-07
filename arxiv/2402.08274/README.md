@@ -1,13 +1,15 @@
 # Nearly Orthogonal Sets over Finite Fields
 
-Lean 4 formalization of **Dror Chawin and Ishay Haviv**, *Nearly Orthogonal Sets over Finite Fields* (`arXiv:2402.08274v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Dror Chawin and Ishay Haviv**, *Nearly Orthogonal Sets over Finite Fields* (`arXiv:2402.08274v2`).
 
 ## Source & Attribution
 
 - **Title**: Nearly Orthogonal Sets over Finite Fields
 - **Author(s)**: Dror Chawin, Ishay Haviv
 - **Copyright**: Copyright © 2024 Dror Chawin, Ishay Haviv (retained under CC BY 4.0)
-- **Source**: https://arxiv.org/abs/2402.08274 (`arXiv:2402.08274v1`)
+- **Source**: https://arxiv.org/abs/2402.08274 (`arXiv:2402.08274v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — https://creativecommons.org/licenses/by/4.0/ (full legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The original work is provided without warranties of any kind, as described in Section 5 of the CC BY 4.0 license (https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv_2402_08274.lean` and `Papers/arxiv_2402_08274/*.lean`) and companion documentation (`README.md`) are an AI-generated formalization adapted from the source preprint, translating its definitions, lemmas, theorems, and proofs into Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -16,7 +18,7 @@ Lean 4 formalization of **Dror Chawin and Ishay Haviv**, *Nearly Orthogonal Sets
 
 For a field $\mathbb{F}$ and integers $d$ and $k$, a subset $\mathcal{G} \subseteq \mathbb{F}^d$ is called **$k$-nearly orthogonal** if all of its members are non-self-orthogonal ($\langle x, x \rangle \neq 0$ under the standard dot product $\langle x, y \rangle = \sum_{i=1}^d x_i y_i$) and every subset of $k + 1$ distinct vectors in $\mathcal{G}$ contains an orthogonal pair. Denote by $\alpha(d, k, \mathbb{F})$ the maximum cardinality of a $k$-nearly orthogonal subset of $\mathbb{F}^d$.
 
-Every definition, claim, lemma, theorem, and remark in `arXiv:2402.08274v1` (Sections 1 through 4 and Appendix A) is formalized in `Papers.arxiv_2402_08274` on canonical `Mathlib` and `PaperLib` carriers under standard Lean axioms, with no imported megatheorems or unproven conjecture hypotheses.
+Every definition, claim, lemma, theorem, and remark in `arXiv:2402.08274v2` (Sections 1 through 4 and Appendix A) is formalized in `Papers.arxiv_2402_08274` on canonical `Mathlib` and `PaperLib` carriers under standard Lean axioms, with no imported megatheorems or unproven conjecture hypotheses.
 
 ## Formalization Notes
 
@@ -24,7 +26,7 @@ None.
 
 ## Section-to-Module Mapping
 
-| Source Section (`arXiv:2402.08274v1`) | Lean 4 Module | Key Formalized Results |
+| Source Section (`arXiv:2402.08274v2`) | Lean 4 Module | Key Formalized Results |
 | :--- | :--- | :--- |
 | Section 1 (Introduction: definitions, $k=1$, Ramsey bound Eq. (1), real bound Eq. (2)) | `Papers.arxiv_2402_08274.Preliminaries` | `IsNearlyOrthogonalSet`, `IsNearlyOrthogonalSet.finite`, `IsBipartiteNearlyOrthogonalSet`, `nearlyOrthogonalMaxCard`, `nearlyOrthogonalMaxCard_one`, `nearlyOrthogonalMaxCard_lt_cliqueRamsey`, `nearlyOrthogonalMaxCard_lt_choose`, `mul_le_nearlyOrthogonalMaxCard_real` |
 | Section 2 (Preliminaries: tensor products Eq. (4) and Claim 2.1) | `Papers.arxiv_2402_08274.TensorProducts` | `vecTensor`, `piVecTensor`, `vecTensorPow`, `dotProduct_piVecTensor`, `IsFirstNonzeroOne`, `card_finsetVecTensor_eq_prod`, `card_finsetVecTensorPow_eq_pow` |

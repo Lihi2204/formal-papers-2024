@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikola B. Kovachki, Samuel Lanthaler,
-   Hrushikesh Mhaskar, "Data Complexity Estimates for Operator Learning", arXiv:2405.15992 (v1),
+   Hrushikesh Mhaskar, "Data Complexity Estimates for Operator Learning", arXiv:2405.15992 (v2),
    https://arxiv.org/abs/2405.15992. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,7 +12,7 @@ module
 public import Papers.arxiv_2405_15992.CubeBumpMembership
 
 /-!
-# Cube Bump Norms and Dimension-Optimized Exponent Calibration (`arXiv:2405.15992v1`)
+# Cube Bump Norms and Dimension-Optimized Exponent Calibration (`arXiv:2405.15992v2`)
 
 This module supplies the $L^p((0, 1)^d)$ and $C([0, 1]^d)$ bump-combination lower bounds and
 dimension-optimized plateau-fraction calibration (`cubeGamma`, `cubeSamplingScale`) shared by
@@ -31,7 +31,7 @@ Theorem 2.1 (`thm:sampling_width`) and Theorem 2.2 (`thm:continous_width`) in `C
 
 ## Source correspondence
 
-* `paper.tex` (`arXiv:2405.15992v1`), Appendix C.1
+* `paper.tex` (`arXiv:2405.15992v2`), Appendix C.1
   (lines 1018–1156).
 -/
 

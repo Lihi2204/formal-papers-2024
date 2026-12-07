@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michiel de Bondt, "The Camel-Banana
-   Problem", arXiv:2403.19667 (v1), https://arxiv.org/abs/2403.19667v1. Original paper copyright
+   Problem", arXiv:2403.19667 (v2), https://arxiv.org/abs/2403.19667v2. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 # The Camel-Banana Problem: Desert Itinerary Definitions and Walk Projections
 
 Formalizes the desert itinerary transition rules of Michiel de Bondt's *The Camel-Banana Problem*
-(`arXiv:2403.19667v1`, compiled source `cbt.tex` lines 15–42 and 366–390). A camel starts at the
+(`arXiv:2403.19667v2`, compiled source `cbt.tex` lines 15–42 and 366–390). A camel starts at the
 origin `0` of `[0, ∞)` with `N` bananas, can carry at most one banana on its back, and can have at
 most one banana in its stomach (providing at most `1` mile of travel per banana eaten).
 

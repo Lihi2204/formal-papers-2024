@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pakanun Dokyeesun, Sandi Klavžar, Dorota
    Kuziak, Jing Tian, "General position problems in strong and lexicographic products of
-   graphs", arXiv:2408.15951, https://arxiv.org/abs/2408.15951, DOI:
+   graphs", arXiv:2408.15951v1, https://arxiv.org/abs/2408.15951v1, DOI:
    https://doi.org/10.1007/s40314-025-03547-7. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -17,13 +17,13 @@ public import Papers.arxiv_2408_15951.Defs
 # Strong Resolving Structure of `twoCompl` and Lexicographic Products
 
 This module establishes the graph-structural foundations for outer general position in
-lexicographic products (`arXiv:2408.15951`, Section 5.1):
+lexicographic products (`arXiv:2408.15951v1`, Section 5.1):
 
-- `prop:omega-G*`: exact `≃g` and `cliqueNum` identities relating `twoCompl G`,
+- **Proposition 5.3**: exact `≃g` and `cliqueNum` identities relating `twoCompl G`,
   `((⊤ : SimpleGraph Unit).join G).strongResolvingGraph`, `strongResolvingNonIsoGraph G`, and
   `G.indepNum`.
-- `prop:lex-SR`: full characterization of MMD pairs in `G.lexProd H` and all four canonical graph
-  isomorphisms for `strongResolvingNonIsoGraph (G.lexProd H)`.
+- **Proposition 5.4**: full characterization of MMD pairs in `G.lexProd H` and all four canonical
+  graph isomorphisms for `strongResolvingNonIsoGraph (G.lexProd H)`.
 -/
 
 public section

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhengyang Tang, Shuqiang Zhu, "On the
    Nonexistence of Centered Co-Circular Central Configurations With Three Unequal masses",
-   arXiv:2407.04702 (v1), https://arxiv.org/abs/2407.04702v1. Original paper copyright (c) 2024
+   arXiv:2407.04702 (v2), https://arxiv.org/abs/2407.04702v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 /-!
 # Cyclic Quadrilateral Inverse-Power Inequality (`lemma:keyquadri`)
 
-Proves Lemma `\label{lemma:keyquadri}` of `arXiv:2407.04702v1` (illustrated in
+Proves Lemma `\label{lemma:keyquadri}` of `arXiv:2407.04702v2` (illustrated in
 `\label{fig:2quadri}`): for any four points $A, B, C, D$ ordered counterclockwise on a circle and
 any $\alpha > 0$,
 $$\frac{1}{AC^\alpha} + \frac{1}{BD^\alpha} -
@@ -42,7 +42,7 @@ together with its specialization to `potentialMatrix` and alternating-sign vecto
 
 ## Source correspondence
 
-From `n+3_20241009.tex` (`arXiv:2407.04702v1`):
+From `n+3_20241009.tex` (`arXiv:2407.04702v2`):
 - Section `\label{sec:basic}` (L231–247): `\label{lemma:keyquadri}` and `\label{fig:2quadri}`.
 
 ## Formalization Notes

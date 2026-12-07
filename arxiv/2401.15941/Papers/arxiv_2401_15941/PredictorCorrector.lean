@@ -15,57 +15,75 @@ public import Papers.arxiv_2401_15941.IMEXSemiDiscrete
 public import Papers.arxiv_2401_15941.PredictorMMatrix
 
 /-!
-# Fully-Discrete $\mathcal{Q}^0$ Predictor-Corrector Systems, Schur Elimination, and Readout
+# Fully-Discrete $\mathcal{Q}^{\mathbf{k}}$ and $\mathcal{Q}^0$ Predictor-Corrector Systems
 
-Formalization under standard Lean axioms of the Gauss elimination Schur-complement reduction,
-explicit discrete stage-history vectors,
-fully-discrete $\mathcal{Q}^0$ predictor and corrector stage equations and Picard iterations,
-first-order IMEX-LDG scheme, and
-high-order globally stiffly accurate cumulative readout from
-Sections 3.2–3.4 of Zheng, Tang, Zhang, and Xiong (`arXiv:2401.15941v1`, 2024-01-29).
+Formalization under standard Lean axioms of:
+- the Gauss elimination Schur-complement reduction (`blockSystem_iff_schurElimination`);
+- explicit discrete stage-history vectors and $\mathcal{Q}^0$ predictor/corrector stage equations
+  and Picard iterations;
+- general $\mathcal{Q}^{\mathbf{k}}$ ($k_1, k_2 \in \{0, 1, 2\}$) variational IMEX-LDG first-order
+  and multi-stage predictor/corrector schemes (Eqs. (3.1)–(3.5)) together with $\mathcal{Q}^0$
+  elimination bridges; and
+- high-order globally stiffly accurate cumulative readout
+from Sections 3.2–3.4 of Zheng, Tang, Zhang, and Xiong (`arXiv:2401.15941v1`, 2024-01-29).
 
 ## Main declarations
 
 - **Schur elimination**: `blockSystem_iff_schurElimination`.
 - **Explicit discrete stage-history vectors**: `discretePredictorRhsE`, `discretePredictorRhsB`,
   `discretePredictorFE`, `discretePredictorFB`, `discreteCorrectorRhsQ`.
-- **Discrete predictor and corrector stage equations and Picard iterations**:
+- **Discrete $\mathcal{Q}^0$ stage equations and Picard iterations**:
   `IsDiscretePredictorStageQ0`, `isDiscretePredictorStageQ0_iff_blocks`,
   `IsDiscretePredictorPicardStepQ0`, `isDiscretePredictorPicardStepQ0_fixed_point_iff`,
   `existsUnique_nonneg_predictorPicardStepQ0`, `IsDiscreteCorrectorStageQ0`,
   `IsDiscreteCorrectorPicardStepQ0`, `isDiscreteCorrectorPicardStepQ0_fixed_point_iff`,
   `existsUnique_correctorPicardEStepQ0`.
-- **First-order IMEX-LDG scheme and high-order cumulative readout**:
+- **First-order $\mathcal{Q}^0$ scheme and high-order GSA readout**:
   `IsDiscreteFirstOrderPredictorQ0`, `isDiscreteFirstOrderPredictorQ0_iff_stage`,
   `IsDiscreteFirstOrderCorrectorQ0`, `isDiscreteFirstOrderCorrectorQ0_iff_stage`,
   `IsDiscreteHighOrderCorrectorQ0`, `isDiscreteHighOrderCorrectorQ0_of_isGloballyStifflyAccurate`.
+- **General $\mathcal{Q}^{\mathbf{k}}$ variational IMEX-LDG scheme and $\mathcal{Q}^0$ bridges**:
+  `vecL2InnerQk`, `l2InnerQkWeighted`, `l2InnerQkWeightedDiffPow4`, `l2FourthRootPairingQk`,
+  `variationalPredictorRhsEQk`, `variationalPredictorRhsBQk`, `variationalCorrectorRhsQQk`,
+  `IsVariationalPredictorStageQk`, `IsVariationalCorrectorStageQk`,
+  `IsVariationalFirstOrderPredictorQk`, `isVariationalFirstOrderPredictorQk_iff_stage`,
+  `IsVariationalFirstOrderCorrectorQk`, `isVariationalFirstOrderCorrectorQk_iff_stage`,
+  `IsVariationalHighOrderCorrectorQk`,
+  `isVariationalHighOrderCorrectorQk_of_isGloballyStifflyAccurate`,
+  `periodic2DQkOpG`, `periodic2DQkOpH`, `periodic2DQkOpE`, `neumann2DQkOpG`, `neumann2DQkOpH`,
+  `neumann2DQkOpE`, `isDiscretePredictorStageQ0_of_variationalPeriodic2D`,
+  `isDiscreteCorrectorStageQ0_of_variationalPeriodic2D`.
 
 ## Source correspondence
 
 - `main.tex` (`arXiv:2401.15941v1`, 2024-01-29):
-  - ,  (lines 459–501):
+  - Eqs. (3.1)–(3.2) (lines 459–501):
     `IsDiscreteFirstOrderPredictorQ0`, `isDiscreteFirstOrderPredictorQ0_iff_stage`,
-    `IsDiscreteFirstOrderCorrectorQ0`, `isDiscreteFirstOrderCorrectorQ0_iff_stage`.
-  -  (lines 545–556): `IsDiscreteHighOrderCorrectorQ0`,
-    `isDiscreteHighOrderCorrectorQ0_of_isGloballyStifflyAccurate`.
-  - , , ,
-    ,  (lines 560–670):
+    `IsDiscreteFirstOrderCorrectorQ0`, `isDiscreteFirstOrderCorrectorQ0_iff_stage`,
+    `IsVariationalFirstOrderPredictorQk`, `IsVariationalFirstOrderCorrectorQk`.
+  - Eq. (3.3) (lines 545–556): `IsDiscreteHighOrderCorrectorQ0`,
+    `isDiscreteHighOrderCorrectorQ0_of_isGloballyStifflyAccurate`,
+    `IsVariationalHighOrderCorrectorQk`,
+    `isVariationalHighOrderCorrectorQk_of_isGloballyStifflyAccurate`.
+  - Eqs. (3.4), (3.5), (3.7), (3.8), and (3.9) (lines 560–670):
     `discretePredictorRhsE`, `discretePredictorRhsB`, `discretePredictorFE`,
     `discretePredictorFB`, `discreteCorrectorRhsQ`, `IsDiscretePredictorStageQ0`,
-    `isDiscretePredictorStageQ0_iff_blocks`, `IsDiscreteCorrectorStageQ0`.
-  - , ,
-    (lines 671–711): `blockSystem_iff_schurElimination`, `IsDiscretePredictorPicardStepQ0`,
-    `isDiscretePredictorPicardStepQ0_fixed_point_iff`,
+    `isDiscretePredictorStageQ0_iff_blocks`, `IsDiscreteCorrectorStageQ0`,
+    `IsVariationalPredictorStageQk`, `IsVariationalCorrectorStageQk`.
+  - Eqs. (3.10), (3.11), and (3.12a) (lines 671–711): `blockSystem_iff_schurElimination`,
+    `IsDiscretePredictorPicardStepQ0`, `isDiscretePredictorPicardStepQ0_fixed_point_iff`,
     `existsUnique_nonneg_predictorPicardStepQ0`, `IsDiscreteCorrectorPicardStepQ0`,
     `isDiscreteCorrectorPicardStepQ0_fixed_point_iff`, `existsUnique_correctorPicardEStepQ0`.
 
 ## Formalization Notes
 
-- `\eqref{full_PDE_final_1st}` and `\eqref{full_PDE_immediate}` write $z^3(B - E)$ in the
-  predictor `B`-equation instead of $4 z^3(E - B)$ from `\eqref{RDE_2D}`, while
-  `\eqref{Simplified form_2}` writes $-a_{ii} Z_h$ on the left-hand side with $Z_h$ entries
-  $z^3$. Both `cB = 4 z^3` and `cB = z^3` with the sign $(E - B)$ matching
-  `\eqref{Simplified form_2}` are supported via `cB`.
+- Eq. (3.1b) and Eq. (3.4b) write $z^3(B - E)$ in the predictor `B`-equation instead of
+  $4 z^3(E - B)$ from Eq. (2.1b), while Eq. (3.7b) writes $-a_{ii} Z_h$ on the left-hand side
+  with $Z_h$ entries $z^3$. Both `cB = 4 z^3` and `cB = z^3` with the sign $(E - B)$ matching
+  Eq. (3.7b) are supported via `cB`.
+- In Eq. (3.5a) (`main.tex:577`), the implicit divergence term is written with $\tilde{\mathbf{p}}$
+  rather than $\mathbf{p}^{(i)}$ from Eq. (3.5d) (whereas Eq. (3.2a) writes $\mathbf{p}$).
+  `IsVariationalCorrectorStageQk` uses $\mathbf{p}^{(i)}$ matching Eq. (3.2a) and Eq. (3.5d).
 -/
 
 public section
@@ -728,5 +746,734 @@ theorem isDiscreteHighOrderCorrectorQ0_of_isGloballyStifflyAccurate
       (by rw [hb, zero_smul])] at hQ_re
 
 end FirstOrderAndHighOrderReadout
+
+/-! ### General $\mathcal{Q}^{\mathbf{k}}$ Variational IMEX-LDG Schemes and $\mathcal{Q}^0$
+Bridges -/
+
+section GeneralQkVariationalSchemes
+
+/-- Vector `L^2(\Omega)` inner product `(\mathbf{p}_h, \pmb{\upsilon})` on
+$\mathbf{W}_h^{(k_1, k_2)} = W_h^{(k_1, k_2)} \times W_h^{(k_1, k_2)}$. -/
+noncomputable def vecL2InnerQk {ι : Type*} [Fintype ι] {k₁ k₂ : Fin 3} (hx hy : ℝ)
+    (p υ : ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂) : ℝ :=
+  l2InnerQk hx hy (fun c ↦ (p c).1) (fun c ↦ (υ c).1) +
+    l2InnerQk hx hy (fun c ↦ (p c).2) (fun c ↦ (υ c).2)
+
+/-- Definitional unfolding of `vecL2InnerQk`. -/
+theorem vecL2InnerQk_def {ι : Type*} [Fintype ι] {k₁ k₂ : Fin 3} (hx hy : ℝ)
+    (p υ : ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂) :
+    vecL2InnerQk hx hy p υ =
+      l2InnerQk hx hy (fun c ↦ (p c).1) (fun c ↦ (υ c).1) +
+        l2InnerQk hx hy (fun c ↦ (p c).2) (fun c ↦ (υ c).2) := by
+  rfl
+
+/-- Weighted `L^2(\Omega)` reaction pairing `(w_h u_h, \mu_h)` on $W_h^{(k_1, k_2)}$. -/
+noncomputable def l2InnerQkWeighted {ι : Type*} [Fintype ι] {k₁ k₂ : Fin 3} (hx hy : ℝ)
+    (w : ι → ℝ × ℝ → ℝ) (u μ : ι → QkCellCoeff k₁ k₂) : ℝ :=
+  ∑ c : ι, ∫ ξ in (-hx / 2)..(hx / 2), ∫ η in (-hy / 2)..(hy / 2),
+    w c (ξ, η) * evalLocalQk hx hy (u c) (ξ, η) * evalLocalQk hx hy (μ c) (ξ, η)
+
+/-- Definitional unfolding of `l2InnerQkWeighted`. -/
+theorem l2InnerQkWeighted_def {ι : Type*} [Fintype ι] {k₁ k₂ : Fin 3} (hx hy : ℝ)
+    (w : ι → ℝ × ℝ → ℝ) (u μ : ι → QkCellCoeff k₁ k₂) :
+    l2InnerQkWeighted hx hy w u μ =
+      ∑ c : ι, ∫ ξ in (-hx / 2)..(hx / 2), ∫ η in (-hy / 2)..(hy / 2),
+        w c (ξ, η) * evalLocalQk hx hy (u c) (ξ, η) * evalLocalQk hx hy (μ c) (ξ, η) := by
+  rfl
+
+/-- Weighted `L^2(\Omega)` corrector radiation-material exchange pairing
+`(w_h (T_h^4 - E_h), \mu_h)` on $W_h^{(k_1, k_2)}$. -/
+noncomputable def l2InnerQkWeightedDiffPow4 {ι : Type*} [Fintype ι] {k₁ k₂ : Fin 3}
+    (hx hy : ℝ) (w : ι → ℝ × ℝ → ℝ) (T E μ : ι → QkCellCoeff k₁ k₂) : ℝ :=
+  ∑ c : ι, ∫ ξ in (-hx / 2)..(hx / 2), ∫ η in (-hy / 2)..(hy / 2),
+    w c (ξ, η) * ((evalLocalQk hx hy (T c) (ξ, η)) ^ 4 -
+      evalLocalQk hx hy (E c) (ξ, η)) * evalLocalQk hx hy (μ c) (ξ, η)
+
+/-- Definitional unfolding of `l2InnerQkWeightedDiffPow4`. -/
+theorem l2InnerQkWeightedDiffPow4_def {ι : Type*} [Fintype ι] {k₁ k₂ : Fin 3}
+    (hx hy : ℝ) (w : ι → ℝ × ℝ → ℝ) (T E μ : ι → QkCellCoeff k₁ k₂) :
+    l2InnerQkWeightedDiffPow4 hx hy w T E μ =
+      ∑ c : ι, ∫ ξ in (-hx / 2)..(hx / 2), ∫ η in (-hy / 2)..(hy / 2),
+        w c (ξ, η) * ((evalLocalQk hx hy (T c) (ξ, η)) ^ 4 -
+          evalLocalQk hx hy (E c) (ξ, η)) * evalLocalQk hx hy (μ c) (ξ, η) := by
+  rfl
+
+/-- `L^2(\Omega)` pairing `(\tilde{B}_h^{1/4}, \zeta)` used in the predictor `L^2`-projection
+Eq. (3.1c) and Eq. (3.4c). -/
+noncomputable def l2FourthRootPairingQk {ι : Type*} [Fintype ι] {k₁ k₂ : Fin 3} (hx hy : ℝ)
+    (B ζ : ι → QkCellCoeff k₁ k₂) : ℝ :=
+  ∑ c : ι, ∫ ξ in (-hx / 2)..(hx / 2), ∫ η in (-hy / 2)..(hy / 2),
+    (evalLocalQk hx hy (B c) (ξ, η)) ^ ((1 : ℝ) / 4) * evalLocalQk hx hy (ζ c) (ξ, η)
+
+/-- Definitional unfolding of `l2FourthRootPairingQk`. -/
+theorem l2FourthRootPairingQk_def {ι : Type*} [Fintype ι] {k₁ k₂ : Fin 3} (hx hy : ℝ)
+    (B ζ : ι → QkCellCoeff k₁ k₂) :
+    l2FourthRootPairingQk hx hy B ζ =
+      ∑ c : ι, ∫ ξ in (-hx / 2)..(hx / 2), ∫ η in (-hy / 2)..(hy / 2),
+        (evalLocalQk hx hy (B c) (ξ, η)) ^ ((1 : ℝ) / 4) * evalLocalQk hx hy (ζ c) (ξ, η) := by
+  rfl
+
+/-- Variational stage-history functional `\mathrm{RHS}_E^{(i)}(\mu)` on $W_h^{(k_1, k_2)}$. -/
+noncomputable def variationalPredictorRhsEQk {ι : Type*} [Fintype ι] {k₁ k₂ : Fin 3} {s : ℕ}
+    (tab : IMEXButcherTableau s) (hx hy : ℝ)
+    (ldgL : (ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂) → (ι → QkCellCoeff k₁ k₂) → ℝ)
+    (α₀ : ℝ) (opG : Fin s → (ι → QkCellCoeff k₁ k₂) → ℝ)
+    (σStage : Fin s → ι → ℝ × ℝ → ℝ) (EStage BStage : Fin s → ι → QkCellCoeff k₁ k₂)
+    (pStage : Fin s → ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂) (i : Fin s)
+    (μ : ι → QkCellCoeff k₁ k₂) : ℝ :=
+  ∑ j ∈ Finset.univ.filter (· < i),
+    (tab.explicit.matrix i j * (opG j μ - α₀ * ldgL (pStage j) μ) +
+      tab.implicit.matrix i j *
+        (α₀ * ldgL (pStage j) μ +
+          l2InnerQkWeighted hx hy (σStage j) (fun c mn ↦ BStage j c mn - EStage j c mn) μ))
+
+/-- Definitional unfolding of `variationalPredictorRhsEQk`. -/
+theorem variationalPredictorRhsEQk_def {ι : Type*} [Fintype ι] {k₁ k₂ : Fin 3} {s : ℕ}
+    (tab : IMEXButcherTableau s) (hx hy : ℝ)
+    (ldgL : (ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂) → (ι → QkCellCoeff k₁ k₂) → ℝ)
+    (α₀ : ℝ) (opG : Fin s → (ι → QkCellCoeff k₁ k₂) → ℝ)
+    (σStage : Fin s → ι → ℝ × ℝ → ℝ) (EStage BStage : Fin s → ι → QkCellCoeff k₁ k₂)
+    (pStage : Fin s → ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂) (i : Fin s)
+    (μ : ι → QkCellCoeff k₁ k₂) :
+    variationalPredictorRhsEQk tab hx hy ldgL α₀ opG σStage EStage BStage pStage i μ =
+      ∑ j ∈ Finset.univ.filter (· < i),
+        (tab.explicit.matrix i j * (opG j μ - α₀ * ldgL (pStage j) μ) +
+          tab.implicit.matrix i j *
+            (α₀ * ldgL (pStage j) μ +
+              l2InnerQkWeighted hx hy (σStage j)
+                (fun c mn ↦ BStage j c mn - EStage j c mn) μ)) := by
+  rfl
+
+/-- Variational stage-history functional `\mathrm{RHS}_B^{(i)}(\nu)` on $W_h^{(k_1, k_2)}$. -/
+noncomputable def variationalPredictorRhsBQk {ι : Type*} [Fintype ι] {k₁ k₂ : Fin 3} {s : ℕ}
+    (tab : IMEXButcherTableau s) (hx hy : ℝ)
+    (ldgL : (ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂) → (ι → QkCellCoeff k₁ k₂) → ℝ)
+    (β₀ : ℝ) (opH : Fin s → (ι → QkCellCoeff k₁ k₂) → ℝ) (cB : ι → ℝ)
+    (EStage BStage : Fin s → ι → QkCellCoeff k₁ k₂)
+    (qStage : Fin s → ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂) (i : Fin s)
+    (ν : ι → QkCellCoeff k₁ k₂) : ℝ :=
+  ∑ j ∈ Finset.univ.filter (· < i),
+    (tab.explicit.matrix i j * (opH j ν - β₀ * ldgL (qStage j) ν) +
+      tab.implicit.matrix i j *
+        (β₀ * ldgL (qStage j) ν +
+          l2InnerQk hx hy (fun c mn ↦ cB c * (EStage j c mn - BStage j c mn)) ν))
+
+/-- Definitional unfolding of `variationalPredictorRhsBQk`. -/
+theorem variationalPredictorRhsBQk_def {ι : Type*} [Fintype ι] {k₁ k₂ : Fin 3} {s : ℕ}
+    (tab : IMEXButcherTableau s) (hx hy : ℝ)
+    (ldgL : (ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂) → (ι → QkCellCoeff k₁ k₂) → ℝ)
+    (β₀ : ℝ) (opH : Fin s → (ι → QkCellCoeff k₁ k₂) → ℝ) (cB : ι → ℝ)
+    (EStage BStage : Fin s → ι → QkCellCoeff k₁ k₂)
+    (qStage : Fin s → ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂) (i : Fin s)
+    (ν : ι → QkCellCoeff k₁ k₂) :
+    variationalPredictorRhsBQk tab hx hy ldgL β₀ opH cB EStage BStage qStage i ν =
+      ∑ j ∈ Finset.univ.filter (· < i),
+        (tab.explicit.matrix i j * (opH j ν - β₀ * ldgL (qStage j) ν) +
+          tab.implicit.matrix i j *
+            (β₀ * ldgL (qStage j) ν +
+              l2InnerQk hx hy (fun c mn ↦ cB c * (EStage j c mn - BStage j c mn)) ν)) := by
+  rfl
+
+/-- Variational stage-history functional `\mathrm{RHS}_Q^{(i)}(\phi)` on $W_h^{(k_1, k_2)}$. -/
+noncomputable def variationalCorrectorRhsQQk {ι : Type*} {k₁ k₂ : Fin 3} {s : ℕ}
+    (tab : IMEXButcherTableau s)
+    (ldgL : (ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂) → (ι → QkCellCoeff k₁ k₂) → ℝ)
+    (γ₀ : ℝ) (opE : Fin s → (ι → QkCellCoeff k₁ k₂) → ℝ)
+    (wStage : Fin s → ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂) (i : Fin s)
+    (φ : ι → QkCellCoeff k₁ k₂) : ℝ :=
+  ∑ j ∈ Finset.univ.filter (· < i),
+    (tab.explicit.matrix i j * (opE j φ - γ₀ * ldgL (wStage j) φ) +
+      tab.implicit.matrix i j * (γ₀ * ldgL (wStage j) φ))
+
+/-- Definitional unfolding of `variationalCorrectorRhsQQk`. -/
+theorem variationalCorrectorRhsQQk_def {ι : Type*} {k₁ k₂ : Fin 3} {s : ℕ}
+    (tab : IMEXButcherTableau s)
+    (ldgL : (ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂) → (ι → QkCellCoeff k₁ k₂) → ℝ)
+    (γ₀ : ℝ) (opE : Fin s → (ι → QkCellCoeff k₁ k₂) → ℝ)
+    (wStage : Fin s → ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂) (i : Fin s)
+    (φ : ι → QkCellCoeff k₁ k₂) :
+    variationalCorrectorRhsQQk tab ldgL γ₀ opE wStage i φ =
+      ∑ j ∈ Finset.univ.filter (· < i),
+        (tab.explicit.matrix i j * (opE j φ - γ₀ * ldgL (wStage j) φ) +
+          tab.implicit.matrix i j * (γ₀ * ldgL (wStage j) φ)) := by
+  rfl
+
+/-- General $\mathcal{Q}^{\mathbf{k}}$ (`k₁, k₂ : Fin 3`) variational predictor stage system
+matching Eq. (3.4a–e) (`main.tex:560-571`). -/
+def IsVariationalPredictorStageQk {ι : Type*} [Fintype ι] {k₁ k₂ : Fin 3} (hx hy : ℝ)
+    (ldgK : (ι → QkCellCoeff k₁ k₂) → (ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂) → ℝ)
+    (ldgL : (ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂) → (ι → QkCellCoeff k₁ k₂) → ℝ)
+    (dt aii α₀ β₀ : ℝ) (z cB : ι → ℝ)
+    (rhsE rhsB : (ι → QkCellCoeff k₁ k₂) → ℝ)
+    (En Bn Etilde Btilde Ttilde : ι → QkCellCoeff k₁ k₂)
+    (ptilde qtilde : ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂) : Prop :=
+  (∀ μ, (1 / dt) * l2InnerQk hx hy (fun c mn ↦ Etilde c mn - En c mn) μ =
+    rhsE μ + aii * (α₀ * ldgL ptilde μ + l2InnerQkWeighted hx hy
+      (fun c q ↦ absorptionCrossSection (z c) (evalLocalQk hx hy (Ttilde c) q))
+      (fun c mn ↦ Btilde c mn - Etilde c mn) μ)) ∧
+  (∀ ν, (1 / dt) * l2InnerQk hx hy (fun c mn ↦ Btilde c mn - Bn c mn) ν =
+    rhsB ν + aii * (β₀ * ldgL qtilde ν +
+      l2InnerQk hx hy (fun c mn ↦ cB c * (Etilde c mn - Btilde c mn)) ν)) ∧
+  (∀ ζ, l2InnerQk hx hy Ttilde ζ = l2FourthRootPairingQk hx hy Btilde ζ) ∧
+  (∀ υ, vecL2InnerQk hx hy ptilde υ = ldgK Etilde υ) ∧
+  (∀ ξ, vecL2InnerQk hx hy qtilde ξ = ldgK Btilde ξ)
+
+/-- Definitional unfolding of `IsVariationalPredictorStageQk`. -/
+theorem isVariationalPredictorStageQk_def {ι : Type*} [Fintype ι] {k₁ k₂ : Fin 3} (hx hy : ℝ)
+    (ldgK : (ι → QkCellCoeff k₁ k₂) → (ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂) → ℝ)
+    (ldgL : (ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂) → (ι → QkCellCoeff k₁ k₂) → ℝ)
+    (dt aii α₀ β₀ : ℝ) (z cB : ι → ℝ) (rhsE rhsB : (ι → QkCellCoeff k₁ k₂) → ℝ)
+    (En Bn Etilde Btilde Ttilde : ι → QkCellCoeff k₁ k₂)
+    (ptilde qtilde : ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂) :
+    IsVariationalPredictorStageQk hx hy ldgK ldgL dt aii α₀ β₀ z cB rhsE rhsB En Bn Etilde
+        Btilde Ttilde ptilde qtilde ↔
+      (∀ μ, (1 / dt) * l2InnerQk hx hy (fun c mn ↦ Etilde c mn - En c mn) μ =
+        rhsE μ + aii * (α₀ * ldgL ptilde μ + l2InnerQkWeighted hx hy
+          (fun c q ↦ absorptionCrossSection (z c) (evalLocalQk hx hy (Ttilde c) q))
+          (fun c mn ↦ Btilde c mn - Etilde c mn) μ)) ∧
+      (∀ ν, (1 / dt) * l2InnerQk hx hy (fun c mn ↦ Btilde c mn - Bn c mn) ν =
+        rhsB ν + aii * (β₀ * ldgL qtilde ν +
+          l2InnerQk hx hy (fun c mn ↦ cB c * (Etilde c mn - Btilde c mn)) ν)) ∧
+      (∀ ζ, l2InnerQk hx hy Ttilde ζ = l2FourthRootPairingQk hx hy Btilde ζ) ∧
+      (∀ υ, vecL2InnerQk hx hy ptilde υ = ldgK Etilde υ) ∧
+      (∀ ξ, vecL2InnerQk hx hy qtilde ξ = ldgK Btilde ξ) := by
+  rfl
+
+/-- General $\mathcal{Q}^{\mathbf{k}}$ (`k₁, k₂ : Fin 3`) variational corrector stage system
+matching Eq. (3.5a–e) (`main.tex:575-586`). -/
+def IsVariationalCorrectorStageQk {ι : Type*} [Fintype ι] {k₁ k₂ : Fin 3} (hx hy : ℝ)
+    (ldgK : (ι → QkCellCoeff k₁ k₂) → (ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂) → ℝ)
+    (ldgL : (ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂) → (ι → QkCellCoeff k₁ k₂) → ℝ)
+    (dt aii α₀ γ₀ : ℝ) (σPred : ι → ℝ × ℝ → ℝ)
+    (rhsE rhsQ : (ι → QkCellCoeff k₁ k₂) → ℝ)
+    (En Qn E Q T : ι → QkCellCoeff k₁ k₂)
+    (p w : ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂) : Prop :=
+  (∀ μ, (1 / dt) * l2InnerQk hx hy (fun c mn ↦ E c mn - En c mn) μ =
+    rhsE μ + aii * (α₀ * ldgL p μ + l2InnerQkWeightedDiffPow4 hx hy σPred T E μ)) ∧
+  (∀ φ, (1 / dt) * l2InnerQk hx hy (fun c mn ↦ Q c mn - Qn c mn) φ =
+    rhsQ φ + aii * (γ₀ * ldgL w φ)) ∧
+  (T = fun c mn ↦ Q c mn - E c mn) ∧
+  (∀ υ, vecL2InnerQk hx hy p υ = ldgK E υ) ∧
+  (∀ η, vecL2InnerQk hx hy w η = ldgK Q η)
+
+/-- Definitional unfolding of `IsVariationalCorrectorStageQk`. -/
+theorem isVariationalCorrectorStageQk_def {ι : Type*} [Fintype ι] {k₁ k₂ : Fin 3} (hx hy : ℝ)
+    (ldgK : (ι → QkCellCoeff k₁ k₂) → (ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂) → ℝ)
+    (ldgL : (ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂) → (ι → QkCellCoeff k₁ k₂) → ℝ)
+    (dt aii α₀ γ₀ : ℝ) (σPred : ι → ℝ × ℝ → ℝ) (rhsE rhsQ : (ι → QkCellCoeff k₁ k₂) → ℝ)
+    (En Qn E Q T : ι → QkCellCoeff k₁ k₂)
+    (p w : ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂) :
+    IsVariationalCorrectorStageQk hx hy ldgK ldgL dt aii α₀ γ₀ σPred rhsE rhsQ En Qn E Q T p w ↔
+      (∀ μ, (1 / dt) * l2InnerQk hx hy (fun c mn ↦ E c mn - En c mn) μ =
+        rhsE μ + aii * (α₀ * ldgL p μ + l2InnerQkWeightedDiffPow4 hx hy σPred T E μ)) ∧
+      (∀ φ, (1 / dt) * l2InnerQk hx hy (fun c mn ↦ Q c mn - Qn c mn) φ =
+        rhsQ φ + aii * (γ₀ * ldgL w φ)) ∧
+      (T = fun c mn ↦ Q c mn - E c mn) ∧
+      (∀ υ, vecL2InnerQk hx hy p υ = ldgK E υ) ∧
+      (∀ η, vecL2InnerQk hx hy w η = ldgK Q η) := by
+  rfl
+
+/-- First-order $\mathcal{Q}^{\mathbf{k}}$ variational IMEX-LDG predictor scheme Eq. (3.1a–e)
+(`main.tex:459-471`). -/
+def IsVariationalFirstOrderPredictorQk {ι : Type*} [Fintype ι] {k₁ k₂ : Fin 3} (hx hy : ℝ)
+    (ldgK : (ι → QkCellCoeff k₁ k₂) → (ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂) → ℝ)
+    (ldgL : (ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂) → (ι → QkCellCoeff k₁ k₂) → ℝ)
+    (dt α₀ β₀ : ℝ) (z cB : ι → ℝ)
+    (opG opH : (ι → QkCellCoeff k₁ k₂) → ℝ)
+    (En Bn : ι → QkCellCoeff k₁ k₂)
+    (pn qn : ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂)
+    (Etilde Btilde Ttilde : ι → QkCellCoeff k₁ k₂)
+    (ptilde qtilde : ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂) : Prop :=
+  (∀ μ, (1 / dt) * l2InnerQk hx hy (fun c mn ↦ Etilde c mn - En c mn) μ =
+    opG μ - α₀ * ldgL pn μ + α₀ * ldgL ptilde μ + l2InnerQkWeighted hx hy
+      (fun c q ↦ absorptionCrossSection (z c) (evalLocalQk hx hy (Ttilde c) q))
+      (fun c mn ↦ Btilde c mn - Etilde c mn) μ) ∧
+  (∀ ν, (1 / dt) * l2InnerQk hx hy (fun c mn ↦ Btilde c mn - Bn c mn) ν =
+    opH ν - β₀ * ldgL qn ν + β₀ * ldgL qtilde ν +
+      l2InnerQk hx hy (fun c mn ↦ cB c * (Etilde c mn - Btilde c mn)) ν) ∧
+  (∀ ζ, l2InnerQk hx hy Ttilde ζ = l2FourthRootPairingQk hx hy Btilde ζ) ∧
+  (∀ υ, vecL2InnerQk hx hy ptilde υ = ldgK Etilde υ) ∧
+  (∀ ξ, vecL2InnerQk hx hy qtilde ξ = ldgK Btilde ξ)
+
+/-- First-order $\mathcal{Q}^{\mathbf{k}}$ variational IMEX-LDG corrector scheme Eq. (3.2a–e)
+(`main.tex:489-501`). -/
+def IsVariationalFirstOrderCorrectorQk {ι : Type*} [Fintype ι] {k₁ k₂ : Fin 3} (hx hy : ℝ)
+    (ldgK : (ι → QkCellCoeff k₁ k₂) → (ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂) → ℝ)
+    (ldgL : (ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂) → (ι → QkCellCoeff k₁ k₂) → ℝ)
+    (dt α₀ γ₀ : ℝ) (σPred : ι → ℝ × ℝ → ℝ)
+    (opG opE : (ι → QkCellCoeff k₁ k₂) → ℝ)
+    (En Qn : ι → QkCellCoeff k₁ k₂)
+    (pn wn : ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂)
+    (Enext Qnext Tnext : ι → QkCellCoeff k₁ k₂)
+    (pnext wnext : ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂) : Prop :=
+  (∀ μ, (1 / dt) * l2InnerQk hx hy (fun c mn ↦ Enext c mn - En c mn) μ =
+    opG μ - α₀ * ldgL pn μ + α₀ * ldgL pnext μ +
+      l2InnerQkWeightedDiffPow4 hx hy σPred Tnext Enext μ) ∧
+  (∀ φ, (1 / dt) * l2InnerQk hx hy (fun c mn ↦ Qnext c mn - Qn c mn) φ =
+    opE φ - γ₀ * ldgL wn φ + γ₀ * ldgL wnext φ) ∧
+  (Tnext = fun c mn ↦ Qnext c mn - Enext c mn) ∧
+  (∀ υ, vecL2InnerQk hx hy pnext υ = ldgK Enext υ) ∧
+  (∀ η, vecL2InnerQk hx hy wnext η = ldgK Qnext η)
+
+/-- Equivalence between `IsVariationalFirstOrderPredictorQk` and stage `1` of
+`imexOrder1Tableau` in `IsVariationalPredictorStageQk`. -/
+theorem isVariationalFirstOrderPredictorQk_iff_stage {ι : Type*} [Fintype ι] {k₁ k₂ : Fin 3}
+    (hx hy : ℝ)
+    (ldgK : (ι → QkCellCoeff k₁ k₂) → (ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂) → ℝ)
+    (ldgL : (ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂) → (ι → QkCellCoeff k₁ k₂) → ℝ)
+    (dt α₀ β₀ : ℝ) (z cB : ι → ℝ)
+    (opG opH : (ι → QkCellCoeff k₁ k₂) → ℝ)
+    (En Bn : ι → QkCellCoeff k₁ k₂)
+    (pn qn : ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂)
+    (Etilde Btilde Ttilde : ι → QkCellCoeff k₁ k₂)
+    (ptilde qtilde : ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂) :
+    IsVariationalFirstOrderPredictorQk hx hy ldgK ldgL dt α₀ β₀ z cB opG opH En Bn pn qn
+        Etilde Btilde Ttilde ptilde qtilde ↔
+      IsVariationalPredictorStageQk hx hy ldgK ldgL dt (imexOrder1Tableau.implicit.matrix 1 1)
+        α₀ β₀ z cB
+        (variationalPredictorRhsEQk imexOrder1Tableau hx hy ldgL α₀ (fun _ ↦ opG)
+          (fun _ _ _ ↦ 0) (fun _ ↦ En) (fun _ ↦ Bn) (fun _ ↦ pn) 1)
+        (variationalPredictorRhsBQk imexOrder1Tableau hx hy ldgL β₀ (fun _ ↦ opH)
+          cB (fun _ ↦ En) (fun _ ↦ Bn) (fun _ ↦ qn) 1)
+        En Bn Etilde Btilde Ttilde ptilde qtilde := by
+  have himp0 : imexOrder1Tableau.implicit.matrix 1 0 = 0 := by
+    rw [imexOrder1Tableau_def, ars111Tableau_implicit_matrix_one_zero]
+  have hexp0 : imexOrder1Tableau.explicit.matrix 1 0 = 1 := by
+    rw [imexOrder1Tableau_def, ars111Tableau_explicit_matrix_one_zero]
+  have haii : imexOrder1Tableau.implicit.matrix 1 1 = 1 := by
+    rw [imexOrder1Tableau_def, ars111Tableau_implicit_matrix_one_one]
+  simp only [IsVariationalFirstOrderPredictorQk, IsVariationalPredictorStageQk,
+    variationalPredictorRhsEQk, variationalPredictorRhsBQk, fin2_filter_lt_one,
+    Finset.sum_singleton, himp0, hexp0, haii, zero_mul, one_mul, add_zero]
+  constructor <;> rintro ⟨hE, hB, hT, hp, hq⟩ <;> refine ⟨fun μ ↦ ?_, fun ν ↦ ?_, hT, hp, hq⟩
+  · rw [hE μ]; ring
+  · rw [hB ν]; ring
+  · rw [hE μ]; ring
+  · rw [hB ν]; ring
+
+/-- Equivalence between `IsVariationalFirstOrderCorrectorQk` and stage `1` of
+`imexOrder1Tableau` in `IsVariationalCorrectorStageQk`. -/
+theorem isVariationalFirstOrderCorrectorQk_iff_stage {ι : Type*} [Fintype ι] {k₁ k₂ : Fin 3}
+    (hx hy : ℝ)
+    (ldgK : (ι → QkCellCoeff k₁ k₂) → (ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂) → ℝ)
+    (ldgL : (ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂) → (ι → QkCellCoeff k₁ k₂) → ℝ)
+    (dt α₀ γ₀ : ℝ) (σPred : ι → ℝ × ℝ → ℝ)
+    (opG opE : (ι → QkCellCoeff k₁ k₂) → ℝ)
+    (En Qn : ι → QkCellCoeff k₁ k₂)
+    (pn wn : ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂)
+    (Enext Qnext Tnext : ι → QkCellCoeff k₁ k₂)
+    (pnext wnext : ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂) :
+    IsVariationalFirstOrderCorrectorQk hx hy ldgK ldgL dt α₀ γ₀ σPred opG opE En Qn pn wn
+        Enext Qnext Tnext pnext wnext ↔
+      IsVariationalCorrectorStageQk hx hy ldgK ldgL dt (imexOrder1Tableau.implicit.matrix 1 1)
+        α₀ γ₀ σPred
+        (variationalPredictorRhsEQk imexOrder1Tableau hx hy ldgL α₀ (fun _ ↦ opG)
+          (fun _ _ _ ↦ 0) (fun _ ↦ En) (fun _ ↦ En) (fun _ ↦ pn) 1)
+        (variationalCorrectorRhsQQk imexOrder1Tableau ldgL γ₀ (fun _ ↦ opE) (fun _ ↦ wn) 1)
+        En Qn Enext Qnext Tnext pnext wnext := by
+  have himp0 : imexOrder1Tableau.implicit.matrix 1 0 = 0 := by
+    rw [imexOrder1Tableau_def, ars111Tableau_implicit_matrix_one_zero]
+  have hexp0 : imexOrder1Tableau.explicit.matrix 1 0 = 1 := by
+    rw [imexOrder1Tableau_def, ars111Tableau_explicit_matrix_one_zero]
+  have haii : imexOrder1Tableau.implicit.matrix 1 1 = 1 := by
+    rw [imexOrder1Tableau_def, ars111Tableau_implicit_matrix_one_one]
+  simp only [IsVariationalFirstOrderCorrectorQk, IsVariationalCorrectorStageQk,
+    variationalPredictorRhsEQk, variationalCorrectorRhsQQk, fin2_filter_lt_one,
+    Finset.sum_singleton, himp0, hexp0, haii, zero_mul, one_mul, add_zero]
+  constructor <;> rintro ⟨hE, hQ, hT, hp, hw⟩ <;> refine ⟨fun μ ↦ ?_, hQ, hT, hp, hw⟩
+  · rw [hE μ]; ring
+  · rw [hE μ]; ring
+
+/-- High-order cumulative multi-stage $\mathcal{Q}^{\mathbf{k}}$ variational IMEX-LDG corrector
+readout Eq. (3.3a–e) (`main.tex:545-556`). -/
+def IsVariationalHighOrderCorrectorQk {ι : Type*} [Fintype ι] {k₁ k₂ : Fin 3} {s : ℕ}
+    (tab : IMEXButcherTableau s) (hx hy : ℝ)
+    (ldgK : (ι → QkCellCoeff k₁ k₂) → (ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂) → ℝ)
+    (ldgL : (ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂) → (ι → QkCellCoeff k₁ k₂) → ℝ)
+    (dt α₀ γ₀ : ℝ)
+    (opG opE : Fin s → (ι → QkCellCoeff k₁ k₂) → ℝ)
+    (σStage : Fin s → ι → ℝ × ℝ → ℝ)
+    (EStage TStage : Fin s → ι → QkCellCoeff k₁ k₂)
+    (pStage wStage : Fin s → ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂)
+    (En Qn Enext Qnext Tnext : ι → QkCellCoeff k₁ k₂)
+    (pnext wnext : ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂) : Prop :=
+  (∀ μ, (1 / dt) * l2InnerQk hx hy (fun c mn ↦ Enext c mn - En c mn) μ =
+    ∑ j : Fin s, (tab.explicit.weights j * (opG j μ - α₀ * ldgL (pStage j) μ) +
+      tab.implicit.weights j *
+        (α₀ * ldgL (pStage j) μ +
+          l2InnerQkWeightedDiffPow4 hx hy (σStage j) (TStage j) (EStage j) μ))) ∧
+  (∀ φ, (1 / dt) * l2InnerQk hx hy (fun c mn ↦ Qnext c mn - Qn c mn) φ =
+    ∑ j : Fin s, (tab.explicit.weights j * (opE j φ - γ₀ * ldgL (wStage j) φ) +
+      tab.implicit.weights j * (γ₀ * ldgL (wStage j) φ))) ∧
+  (Tnext = fun c mn ↦ Qnext c mn - Enext c mn) ∧
+  (∀ υ, vecL2InnerQk hx hy pnext υ = ldgK Enext υ) ∧
+  (∀ η, vecL2InnerQk hx hy wnext η = ldgK Qnext η)
+
+/-- Definitional unfolding of `IsVariationalHighOrderCorrectorQk`. -/
+theorem isVariationalHighOrderCorrectorQk_def {ι : Type*} [Fintype ι] {k₁ k₂ : Fin 3} {s : ℕ}
+    (tab : IMEXButcherTableau s) (hx hy : ℝ)
+    (ldgK : (ι → QkCellCoeff k₁ k₂) → (ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂) → ℝ)
+    (ldgL : (ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂) → (ι → QkCellCoeff k₁ k₂) → ℝ)
+    (dt α₀ γ₀ : ℝ) (opG opE : Fin s → (ι → QkCellCoeff k₁ k₂) → ℝ)
+    (σStage : Fin s → ι → ℝ × ℝ → ℝ) (EStage TStage : Fin s → ι → QkCellCoeff k₁ k₂)
+    (pStage wStage : Fin s → ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂)
+    (En Qn Enext Qnext Tnext : ι → QkCellCoeff k₁ k₂)
+    (pnext wnext : ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂) :
+    IsVariationalHighOrderCorrectorQk tab hx hy ldgK ldgL dt α₀ γ₀ opG opE σStage
+        EStage TStage pStage wStage En Qn Enext Qnext Tnext pnext wnext ↔
+      (∀ μ, (1 / dt) * l2InnerQk hx hy (fun c mn ↦ Enext c mn - En c mn) μ =
+        ∑ j : Fin s, (tab.explicit.weights j * (opG j μ - α₀ * ldgL (pStage j) μ) +
+          tab.implicit.weights j *
+            (α₀ * ldgL (pStage j) μ +
+              l2InnerQkWeightedDiffPow4 hx hy (σStage j) (TStage j) (EStage j) μ))) ∧
+      (∀ φ, (1 / dt) * l2InnerQk hx hy (fun c mn ↦ Qnext c mn - Qn c mn) φ =
+        ∑ j : Fin s, (tab.explicit.weights j * (opE j φ - γ₀ * ldgL (wStage j) φ) +
+          tab.implicit.weights j * (γ₀ * ldgL (wStage j) φ))) ∧
+      (Tnext = fun c mn ↦ Qnext c mn - Enext c mn) ∧
+      (∀ υ, vecL2InnerQk hx hy pnext υ = ldgK Enext υ) ∧
+      (∀ η, vecL2InnerQk hx hy wnext η = ldgK Qnext η) := by
+  rfl
+
+private lemma sum_filter_lt_last_add_last_real {m : ℕ} (f g : Fin (m + 1) → ℝ)
+    (hf : f (Fin.last m) = 0) :
+    (∑ j ∈ Finset.univ.filter (· < Fin.last m), (f j + g j)) + g (Fin.last m) =
+      ∑ j : Fin (m + 1), (f j + g j) :=
+  sum_filter_lt_last_add_last_vec f g hf
+
+/-- For any DIRK–explicit, globally stiffly accurate `(m + 1)`-stage IMEX Butcher tableau, if the
+final stage `Fin.last m` satisfies `IsVariationalCorrectorStageQk`, then the final stage readout
+satisfies `IsVariationalHighOrderCorrectorQk` (`y_{n+1} = Y^{(s)}`). -/
+theorem isVariationalHighOrderCorrectorQk_of_isGloballyStifflyAccurate
+    {ι : Type*} [Fintype ι] {k₁ k₂ : Fin 3} {m : ℕ} {tab : IMEXButcherTableau (m + 1)}
+    (hx hy dt α₀ γ₀ : ℝ)
+    (ldgK : (ι → QkCellCoeff k₁ k₂) → (ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂) → ℝ)
+    (ldgL : (ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂) → (ι → QkCellCoeff k₁ k₂) → ℝ)
+    (opG opE : Fin (m + 1) → (ι → QkCellCoeff k₁ k₂) → ℝ)
+    (σStage : Fin (m + 1) → ι → ℝ × ℝ → ℝ)
+    (EStage BStage QStage TStage : Fin (m + 1) → ι → QkCellCoeff k₁ k₂)
+    (pStage wStage : Fin (m + 1) → ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂)
+    (En Qn : ι → QkCellCoeff k₁ k₂)
+    (hB_prev : ∀ j ∈ Finset.univ.filter (· < Fin.last m), ∀ μ,
+      l2InnerQkWeighted hx hy (σStage j) (fun c mn ↦ BStage j c mn - EStage j c mn) μ =
+        l2InnerQkWeightedDiffPow4 hx hy (σStage j) (TStage j) (EStage j) μ)
+    (hDIRK : tab.IsDIRKExplicit)
+    (hGSA : IsGloballyStifflyAccurate tab)
+    (hstage : IsVariationalCorrectorStageQk hx hy ldgK ldgL dt
+      (tab.implicit.matrix (Fin.last m) (Fin.last m)) α₀ γ₀ (σStage (Fin.last m))
+      (variationalPredictorRhsEQk tab hx hy ldgL α₀ opG σStage EStage BStage pStage (Fin.last m))
+      (variationalCorrectorRhsQQk tab ldgL γ₀ opE wStage (Fin.last m))
+      En Qn (EStage (Fin.last m)) (QStage (Fin.last m)) (TStage (Fin.last m))
+      (pStage (Fin.last m)) (wStage (Fin.last m))) :
+    IsVariationalHighOrderCorrectorQk tab hx hy ldgK ldgL dt α₀ γ₀ opG opE σStage
+      EStage TStage pStage wStage En Qn
+      (EStage (Fin.last m)) (QStage (Fin.last m)) (TStage (Fin.last m))
+      (pStage (Fin.last m)) (wStage (Fin.last m)) := by
+  have hSA := (isGloballyStifflyAccurate_iff.mp hGSA).1
+  have hSAi :=
+    ButcherTableau.isStifflyAccurate_iff.mp (IMEXButcherTableau.isStifflyAccurate_iff.mp hSA).1
+  have hSAe :=
+    ButcherTableau.isStifflyAccurate_iff.mp (IMEXButcherTableau.isStifflyAccurate_iff.mp hSA).2
+  have hb := explicit_weights_last_eq_zero_of_isDIRKExplicit_of_isStifflyAccurate hDIRK hSA
+  rcases hstage with ⟨hE, hQ, hT, hp, hw⟩
+  refine ⟨fun μ ↦ ?_, fun φ ↦ ?_, hT, hp, hw⟩
+  · have hμ := hE μ
+    rw [variationalPredictorRhsEQk_def] at hμ
+    simp only [hSAe, hSAi] at hμ
+    rw [hμ]
+    have hcongr : ∑ j ∈ Finset.univ.filter (· < Fin.last m),
+        (tab.explicit.weights j * (opG j μ - α₀ * ldgL (pStage j) μ) +
+          tab.implicit.weights j * (α₀ * ldgL (pStage j) μ +
+            l2InnerQkWeighted hx hy (σStage j)
+              (fun c mn ↦ BStage j c mn - EStage j c mn) μ)) =
+        ∑ j ∈ Finset.univ.filter (· < Fin.last m),
+          (tab.explicit.weights j * (opG j μ - α₀ * ldgL (pStage j) μ) +
+            tab.implicit.weights j * (α₀ * ldgL (pStage j) μ +
+              l2InnerQkWeightedDiffPow4 hx hy (σStage j) (TStage j) (EStage j) μ)) :=
+      Finset.sum_congr rfl fun j hj ↦ by rw [hB_prev j hj μ]
+    rw [hcongr]
+    exact sum_filter_lt_last_add_last_real
+      (fun j ↦ tab.explicit.weights j * (opG j μ - α₀ * ldgL (pStage j) μ))
+      (fun j ↦ tab.implicit.weights j * (α₀ * ldgL (pStage j) μ +
+        l2InnerQkWeightedDiffPow4 hx hy (σStage j) (TStage j) (EStage j) μ))
+      (by rw [hb, zero_mul])
+  · have hφ := hQ φ
+    rw [variationalCorrectorRhsQQk_def] at hφ
+    simp only [hSAe, hSAi] at hφ
+    rw [hφ]
+    exact sum_filter_lt_last_add_last_real
+      (fun j ↦ tab.explicit.weights j * (opE j φ - γ₀ * ldgL (wStage j) φ))
+      (fun j ↦ tab.implicit.weights j * (γ₀ * ldgL (wStage j) φ))
+      (by rw [hb, zero_mul])
+
+/-- 2D periodic explicit radiation flux operator `\mathcal{G}_h(\mu)` on $W_h^{(k_1, k_2)}$. -/
+noncomputable def periodic2DQkOpG {Nx Ny : ℕ} [NeZero Nx] [NeZero Ny] {k₁ k₂ : Fin 3}
+    (hx hy : ℝ) (Dr : ZMod Nx × ZMod Ny → ℝ × ℝ → ℝ)
+    (p : ZMod Nx × ZMod Ny → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂)
+    (μ : ZMod Nx × ZMod Ny → QkCellCoeff k₁ k₂) : ℝ :=
+  ldgCPeriodic2DQk hx hy Dr p μ
+
+/-- 2D periodic explicit material conduction operator `\mathcal{H}_h(\nu)` on
+$W_h^{(k_1, k_2)}$. -/
+noncomputable def periodic2DQkOpH {Nx Ny : ℕ} [NeZero Nx] [NeZero Ny] {k₁ k₂ : Fin 3}
+    (hx hy κ : ℝ) (T : ZMod Nx × ZMod Ny → QkCellCoeff k₁ k₂)
+    (r : ZMod Nx × ZMod Ny → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂)
+    (ν : ZMod Nx × ZMod Ny → QkCellCoeff k₁ k₂) : ℝ :=
+  ldgDPeriodic2DQk hx hy κ T r ν
+
+/-- 2D periodic explicit total-energy flux operator `\mathcal{E}_h(\phi)` on
+$W_h^{(k_1, k_2)}$. -/
+noncomputable def periodic2DQkOpE {Nx Ny : ℕ} [NeZero Nx] [NeZero Ny] {k₁ k₂ : Fin 3}
+    (hx hy κ : ℝ) (Dr : ZMod Nx × ZMod Ny → ℝ × ℝ → ℝ)
+    (T : ZMod Nx × ZMod Ny → QkCellCoeff k₁ k₂)
+    (r p : ZMod Nx × ZMod Ny → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂)
+    (φ : ZMod Nx × ZMod Ny → QkCellCoeff k₁ k₂) : ℝ :=
+  ldgFPeriodic2DQk hx hy κ T r φ + ldgCPeriodic2DQk hx hy Dr p φ
+
+/-- 2D homogeneous Neumann explicit radiation flux operator `\mathcal{G}_h(\mu)` on
+$W_h^{(k_1, k_2)}$. -/
+noncomputable def neumann2DQkOpG {Nx Ny : ℕ} {k₁ k₂ : Fin 3} (hx hy : ℝ)
+    (Dr : Fin Nx × Fin Ny → ℝ × ℝ → ℝ)
+    (p : Fin Nx × Fin Ny → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂)
+    (μ : Fin Nx × Fin Ny → QkCellCoeff k₁ k₂) : ℝ :=
+  ldgCNeumann2DQk hx hy Dr p μ
+
+/-- 2D homogeneous Neumann explicit material conduction operator `\mathcal{H}_h(\nu)` on
+$W_h^{(k_1, k_2)}$. -/
+noncomputable def neumann2DQkOpH {Nx Ny : ℕ} {k₁ k₂ : Fin 3} (hx hy κ : ℝ)
+    (T : Fin Nx × Fin Ny → QkCellCoeff k₁ k₂)
+    (r : Fin Nx × Fin Ny → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂)
+    (ν : Fin Nx × Fin Ny → QkCellCoeff k₁ k₂) : ℝ :=
+  ldgDNeumann2DQk hx hy κ T r ν
+
+/-- 2D homogeneous Neumann explicit total-energy flux operator `\mathcal{E}_h(\phi)` on
+$W_h^{(k_1, k_2)}$. -/
+noncomputable def neumann2DQkOpE {Nx Ny : ℕ} {k₁ k₂ : Fin 3} (hx hy κ : ℝ)
+    (Dr : Fin Nx × Fin Ny → ℝ × ℝ → ℝ)
+    (T : Fin Nx × Fin Ny → QkCellCoeff k₁ k₂)
+    (r p : Fin Nx × Fin Ny → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂)
+    (φ : Fin Nx × Fin Ny → QkCellCoeff k₁ k₂) : ℝ :=
+  ldgFNeumann2DQk hx hy κ T r φ + ldgCNeumann2DQk hx hy Dr p φ
+
+/-- Definitional unfolding of `periodic2DQkOpG`. -/
+theorem periodic2DQkOpG_def {Nx Ny : ℕ} [NeZero Nx] [NeZero Ny] {k₁ k₂ : Fin 3} (hx hy : ℝ)
+    (Dr : ZMod Nx × ZMod Ny → ℝ × ℝ → ℝ)
+    (p : ZMod Nx × ZMod Ny → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂)
+    (μ : ZMod Nx × ZMod Ny → QkCellCoeff k₁ k₂) :
+    periodic2DQkOpG hx hy Dr p μ = ldgCPeriodic2DQk hx hy Dr p μ := by
+  rfl
+
+/-- Definitional unfolding of `periodic2DQkOpH`. -/
+theorem periodic2DQkOpH_def {Nx Ny : ℕ} [NeZero Nx] [NeZero Ny] {k₁ k₂ : Fin 3} (hx hy κ : ℝ)
+    (T : ZMod Nx × ZMod Ny → QkCellCoeff k₁ k₂)
+    (r : ZMod Nx × ZMod Ny → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂)
+    (ν : ZMod Nx × ZMod Ny → QkCellCoeff k₁ k₂) :
+    periodic2DQkOpH hx hy κ T r ν = ldgDPeriodic2DQk hx hy κ T r ν := by
+  rfl
+
+/-- Definitional unfolding of `periodic2DQkOpE`. -/
+theorem periodic2DQkOpE_def {Nx Ny : ℕ} [NeZero Nx] [NeZero Ny] {k₁ k₂ : Fin 3} (hx hy κ : ℝ)
+    (Dr : ZMod Nx × ZMod Ny → ℝ × ℝ → ℝ)
+    (T : ZMod Nx × ZMod Ny → QkCellCoeff k₁ k₂)
+    (r p : ZMod Nx × ZMod Ny → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂)
+    (φ : ZMod Nx × ZMod Ny → QkCellCoeff k₁ k₂) :
+    periodic2DQkOpE hx hy κ Dr T r p φ =
+      ldgFPeriodic2DQk hx hy κ T r φ + ldgCPeriodic2DQk hx hy Dr p φ := by
+  rfl
+
+/-- `periodic2DQkOpE` vanishes against the global constant `1`. -/
+@[simp]
+theorem periodic2DQkOpE_const_one {Nx Ny : ℕ} [NeZero Nx] [NeZero Ny] {k₁ k₂ : Fin 3}
+    (hx hy κ : ℝ) (Dr : ZMod Nx × ZMod Ny → ℝ × ℝ → ℝ)
+    (T : ZMod Nx × ZMod Ny → QkCellCoeff k₁ k₂)
+    (r p : ZMod Nx × ZMod Ny → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂) :
+    periodic2DQkOpE hx hy κ Dr T r p (fun _ ↦ constQkCellCoeff 1) = 0 := by
+  rw [periodic2DQkOpE_def, ldgFPeriodic2DQk_const_one, ldgCPeriodic2DQk_const_one, add_zero]
+
+/-- `neumann2DQkOpE` vanishes against the global constant `1`. -/
+@[simp]
+theorem neumann2DQkOpE_const_one {Nx Ny : ℕ} {k₁ k₂ : Fin 3} (hx hy κ : ℝ)
+    (Dr : Fin Nx × Fin Ny → ℝ × ℝ → ℝ) (T : Fin Nx × Fin Ny → QkCellCoeff k₁ k₂)
+    (r p : Fin Nx × Fin Ny → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂) :
+    neumann2DQkOpE hx hy κ Dr T r p (fun _ ↦ constQkCellCoeff 1) = 0 := by
+  rw [neumann2DQkOpE, ldgFNeumann2DQk_const_one, ldgCNeumann2DQk_const_one, add_zero]
+
+private def singleQ0 {ι : Type*} [DecidableEq ι] (c : ι) : ι → QkCellCoeff 0 0 :=
+  Pi.single c (constQkCellCoeff 1)
+
+private lemma singleQ0_apply {ι : Type*} [DecidableEq ι] (c c' : ι) :
+    singleQ0 c c' (0, 0) = if c' = c then 1 else 0 := by
+  by_cases h : c' = c
+  · subst h; simp [singleQ0, constQkCellCoeff_apply]
+  · simp [singleQ0, h]
+
+private lemma l2InnerQk_q0_eq {ι : Type*} [Fintype ι] {hx hy : ℝ} (hhx : 0 < hx) (hhy : 0 < hy)
+    (u v : ι → QkCellCoeff 0 0) :
+    l2InnerQk hx hy u v = ∑ c : ι, (hx * hy) * u c (0, 0) * v c (0, 0) := by
+  rw [l2InnerQk_eq_sum_coeff hhx hhy]
+  refine Finset.sum_congr rfl fun c _ ↦ ?_
+  rw [Fintype.sum_prod_type]
+  change ∑ m : Fin 1, ∑ n : Fin 1,
+    u c (m, n) * v c (m, n) *
+      (cellNormSq1D hx ⟨m.1, by omega⟩ * cellNormSq1D hy ⟨n.1, by omega⟩) =
+    hx * hy * u c (0, 0) * v c (0, 0)
+  have hx0 : cellNormSq1D hx ⟨(0 : Fin 1).1, by omega⟩ = hx := cellNormSq1D_zero hx
+  have hy0 : cellNormSq1D hy ⟨(0 : Fin 1).1, by omega⟩ = hy := cellNormSq1D_zero hy
+  simp only [Fin.sum_univ_one]
+  rw [hx0, hy0]
+  ring
+
+private lemma l2InnerQk_q0_single {ι : Type*} [Fintype ι] [DecidableEq ι] {hx hy : ℝ}
+    (hhx : 0 < hx) (hhy : 0 < hy) (u : ι → QkCellCoeff 0 0) (c : ι) :
+    l2InnerQk hx hy u (singleQ0 c) = hx * hy * u c (0, 0) := by
+  rw [l2InnerQk_q0_eq hhx hhy]
+  simp [singleQ0_apply]
+
+private lemma integral_rect_q0_single {ι : Type*} [Fintype ι] [DecidableEq ι] (hx hy : ℝ)
+    (f : ι → ℝ) (c : ι) :
+    (∑ c' : ι, ∫ _ξ in (-hx / 2)..(hx / 2), ∫ _η in (-hy / 2)..(hy / 2),
+        f c' * singleQ0 c c' (0, 0)) = hx * hy * f c := by
+  simp only [intervalIntegral.integral_const, smul_eq_mul, singleQ0_apply, mul_ite, mul_one,
+    mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+  ring
+
+private lemma dotProduct_singleQ0 {ι : Type*} [Fintype ι] [DecidableEq ι] (c : ι) (v : ι → ℝ) :
+    dotProduct (fun c' ↦ singleQ0 c c' (0, 0)) v = v c := by
+  rw [dotProduct]
+  simp [singleQ0_apply]
+
+private lemma ldgLPeriodic2DQk_of_vecEq_q0 {Nx Ny : ℕ} [NeZero Nx] [NeZero Ny] {hx hy : ℝ}
+    (hhx : 0 < hx) (hhy : 0 < hy) {u : ZMod Nx × ZMod Ny → QkCellCoeff 0 0}
+    {p : ZMod Nx × ZMod Ny → QkCellCoeff 0 0 × QkCellCoeff 0 0}
+    (hp : ∀ υ, vecL2InnerQk hx hy p υ = ldgKPeriodic2DQk hx hy u υ)
+    (μ : ZMod Nx × ZMod Ny → QkCellCoeff 0 0) :
+    ldgLPeriodic2DQk hx hy p μ = dotProduct (fun c ↦ μ c (0, 0))
+      (stiffnessQ0Periodic2D Nx Ny hx hy *ᵥ (fun c ↦ u c (0, 0))) := by
+  have hp1 : ∀ c : ZMod Nx × ZMod Ny, hx * hy * ((p c).1 (0, 0)) =
+      ldgKPeriodic2D hx hy (fun c' ↦ u c' (0, 0)) (Pi.single (M := fun _ ↦ ℝ × ℝ) c (1, 0)) := by
+    intro c
+    have h := hp (fun c' ↦ (singleQ0 c c', 0))
+    rw [vecL2InnerQk_def, l2InnerQk_q0_single hhx hhy, l2InnerQk_q0_eq hhx hhy,
+      ldgKPeriodic2DQk_q0_eq] at h
+    have hzero : (∑ c' : ZMod Nx × ZMod Ny, hx * hy * (p c').2 (0, 0) * (0 : ℝ)) = 0 := by simp
+    have hpi : (fun c' ↦ (singleQ0 c c' (0, 0), (0 : ℝ))) =
+        Pi.single (M := fun _ ↦ ℝ × ℝ) c (1, 0) := by
+      ext c' <;> by_cases hc : c' = c <;> simp [hc, singleQ0_apply]
+    simpa [hzero, hpi] using h
+  have hp2 : ∀ c : ZMod Nx × ZMod Ny, hx * hy * ((p c).2 (0, 0)) =
+      ldgKPeriodic2D hx hy (fun c' ↦ u c' (0, 0)) (Pi.single (M := fun _ ↦ ℝ × ℝ) c (0, 1)) := by
+    intro c
+    have h := hp (fun c' ↦ (0, singleQ0 c c'))
+    rw [vecL2InnerQk_def, l2InnerQk_q0_eq hhx hhy, l2InnerQk_q0_single hhx hhy,
+      ldgKPeriodic2DQk_q0_eq] at h
+    have hzero : (∑ c' : ZMod Nx × ZMod Ny, hx * hy * (p c').1 (0, 0) * (0 : ℝ)) = 0 := by simp
+    have hpi : (fun c' ↦ ((0 : ℝ), singleQ0 c c' (0, 0))) =
+        Pi.single (M := fun _ ↦ ℝ × ℝ) c (0, 1) := by
+      ext c' <;> by_cases hc : c' = c <;> simp [hc, singleQ0_apply]
+    simpa [hzero, hpi] using h
+  rw [ldgLPeriodic2DQk_q0_eq]
+  exact ldgLPeriodic2D_of_grad_eq_mulVec hhx hhy hp1 hp2
+
+/-- Bridge from the general $\mathcal{Q}^{\mathbf{k}}$ variational predictor stage at
+`(k₁, k₂) = (0, 0)` on a 2D periodic grid to `IsDiscretePredictorStageQ0` with eliminated LDG
+gradients `stiffnessQ0Periodic2D`. -/
+theorem isDiscretePredictorStageQ0_of_variationalPeriodic2D {Nx Ny : ℕ} [NeZero Nx] [NeZero Ny]
+    {hx hy dt aii α₀ β₀ : ℝ} (hhx : 0 < hx) (hhy : 0 < hy)
+    {z cB : ZMod Nx × ZMod Ny → ℝ}
+    {rhsE rhsB : (ZMod Nx × ZMod Ny → QkCellCoeff 0 0) → ℝ}
+    {FE FB : ZMod Nx × ZMod Ny → ℝ}
+    {En Bn Etilde Btilde Ttilde : ZMod Nx × ZMod Ny → QkCellCoeff 0 0}
+    {ptilde qtilde : ZMod Nx × ZMod Ny → QkCellCoeff 0 0 × QkCellCoeff 0 0}
+    (hFE : ∀ c, rhsE (Pi.single c (constQkCellCoeff 1)) +
+        (1 / dt) * ((hx * hy) * En c (0, 0)) = FE c)
+    (hFB : ∀ c, rhsB (Pi.single c (constQkCellCoeff 1)) +
+        (1 / dt) * ((hx * hy) * Bn c (0, 0)) = FB c)
+    (hvar : IsVariationalPredictorStageQk hx hy
+      (ldgKPeriodic2DQk hx hy) (ldgLPeriodic2DQk hx hy) dt aii α₀ β₀ z cB rhsE rhsB
+      En Bn Etilde Btilde Ttilde ptilde qtilde) :
+    IsDiscretePredictorStageQ0 (hx * hy) dt aii α₀ β₀
+      (stiffnessQ0Periodic2D Nx Ny hx hy) z cB FE FB
+      (fun c ↦ Etilde c (0, 0)) (fun c ↦ Btilde c (0, 0)) (fun c ↦ Ttilde c (0, 0)) := by
+  rcases hvar with ⟨hE, hB, hT, hp, hq⟩
+  have hvol : hx * hy ≠ 0 := mul_ne_zero hhx.ne' hhy.ne'
+  have hpL := ldgLPeriodic2DQk_of_vecEq_q0 hhx hhy hp
+  have hqL := ldgLPeriodic2DQk_of_vecEq_q0 hhx hhy hq
+  have hT_q0 : ∀ c, Ttilde c (0, 0) = Btilde c (0, 0) ^ ((1 : ℝ) / 4) := fun c ↦ by
+    have hc := hT (singleQ0 c)
+    rw [l2InnerQk_q0_single hhx hhy, l2FourthRootPairingQk_def] at hc
+    simp only [evalLocalQk_q0] at hc
+    rw [integral_rect_q0_single hx hy (fun c' ↦ Btilde c' (0, 0) ^ ((1 : ℝ) / 4)) c] at hc
+    exact mul_left_cancel₀ hvol hc
+  rw [isDiscretePredictorStageQ0_iff_blocks]
+  refine ⟨?_, ?_, hT_q0⟩
+  · ext c
+    have hc := hE (singleQ0 c)
+    rw [l2InnerQk_q0_single hhx hhy, hpL, dotProduct_singleQ0, l2InnerQkWeighted_def] at hc
+    simp only [evalLocalQk_q0] at hc
+    rw [integral_rect_q0_single hx hy (fun c' ↦ absorptionCrossSection (z c') (Ttilde c' (0, 0)) *
+      (Btilde c' (0, 0) - Etilde c' (0, 0))) c] at hc
+    have hFEc : rhsE (singleQ0 c) + (1 / dt) * ((hx * hy) * En c (0, 0)) = FE c := hFE c
+    rw [← hFEc]
+    rw [predictorBlock11_def, predictorBlock12_def, massMatrixQ0_def, absorptionMatrixQ0_def]
+    simp only [Pi.add_apply, Matrix.add_mulVec, Matrix.sub_mulVec, Matrix.smul_mulVec,
+      Matrix.one_mulVec, Matrix.mulVec_diagonal, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+    linarith [hc]
+  · ext c
+    have hc := hB (singleQ0 c)
+    rw [l2InnerQk_q0_single hhx hhy, hqL, dotProduct_singleQ0, l2InnerQk_q0_single hhx hhy] at hc
+    have hFBc : rhsB (singleQ0 c) + (1 / dt) * ((hx * hy) * Bn c (0, 0)) = FB c := hFB c
+    rw [← hFBc]
+    rw [predictorBlock21_def, predictorBlock22_def, massMatrixQ0_def]
+    simp only [Pi.add_apply, Matrix.add_mulVec, Matrix.sub_mulVec, Matrix.smul_mulVec,
+      Matrix.one_mulVec, Matrix.mulVec_diagonal, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+    linarith [hc]
+
+/-- Bridge from the general $\mathcal{Q}^{\mathbf{k}}$ variational corrector stage at
+`(k₁, k₂) = (0, 0)` on a 2D periodic grid to `IsDiscreteCorrectorStageQ0` with eliminated LDG
+gradients `stiffnessQ0Periodic2D`. -/
+theorem isDiscreteCorrectorStageQ0_of_variationalPeriodic2D {Nx Ny : ℕ} [NeZero Nx] [NeZero Ny]
+    {hx hy dt aii α₀ γ₀ : ℝ} (hhx : 0 < hx) (hhy : 0 < hy)
+    {σPred : ZMod Nx × ZMod Ny → ℝ}
+    {rhsE rhsQ : (ZMod Nx × ZMod Ny → QkCellCoeff 0 0) → ℝ}
+    {FE rhsQVec : ZMod Nx × ZMod Ny → ℝ}
+    {En Qn E Q T : ZMod Nx × ZMod Ny → QkCellCoeff 0 0}
+    {p w : ZMod Nx × ZMod Ny → QkCellCoeff 0 0 × QkCellCoeff 0 0}
+    (hFE : ∀ c, rhsE (Pi.single c (constQkCellCoeff 1)) +
+        (1 / dt) * ((hx * hy) * En c (0, 0)) = FE c)
+    (hrhsQ : ∀ c, rhsQ (Pi.single c (constQkCellCoeff 1)) = rhsQVec c)
+    (hvar : IsVariationalCorrectorStageQk hx hy
+      (ldgKPeriodic2DQk hx hy) (ldgLPeriodic2DQk hx hy) dt aii α₀ γ₀
+      (fun c _ ↦ σPred c) rhsE rhsQ En Qn E Q T p w) :
+    IsDiscreteCorrectorStageQ0 (hx * hy) dt aii α₀ γ₀
+      (stiffnessQ0Periodic2D Nx Ny hx hy) σPred FE (fun c ↦ Qn c (0, 0)) rhsQVec
+      (fun c ↦ E c (0, 0)) (fun c ↦ Q c (0, 0)) (fun c ↦ T c (0, 0)) := by
+  rcases hvar with ⟨hE, hQ, hT, hp, hw⟩
+  have hpL := ldgLPeriodic2DQk_of_vecEq_q0 hhx hhy hp
+  have hwL := ldgLPeriodic2DQk_of_vecEq_q0 hhx hhy hw
+  rw [isDiscreteCorrectorStageQ0_iff]
+  refine ⟨?_, ?_, fun c ↦ by rw [hT]⟩
+  · ext c
+    have hc := hE (singleQ0 c)
+    rw [l2InnerQk_q0_single hhx hhy, hpL, dotProduct_singleQ0, l2InnerQkWeightedDiffPow4_def] at hc
+    simp only [evalLocalQk_q0] at hc
+    rw [integral_rect_q0_single hx hy (fun c' ↦ σPred c' * (T c' (0, 0) ^ 4 - E c' (0, 0))) c]
+      at hc
+    have hFEc : rhsE (singleQ0 c) + (1 / dt) * ((hx * hy) * En c (0, 0)) = FE c := hFE c
+    rw [← hFEc]
+    rw [correctorEMatrixQ0_def, predictorBlock11_def, predictorBlock12_def, massMatrixQ0_def,
+      absorptionMatrixQ0_def]
+    simp only [Pi.add_apply, Matrix.add_mulVec, Matrix.sub_mulVec, Matrix.smul_mulVec,
+      Matrix.one_mulVec, Matrix.mulVec_diagonal, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+    linarith [hc]
+  · ext c
+    have hc := hQ (singleQ0 c)
+    rw [l2InnerQk_q0_single hhx hhy, hwL, dotProduct_singleQ0] at hc
+    have hrhsQc : rhsQ (singleQ0 c) = rhsQVec c := hrhsQ c
+    rw [Pi.add_apply, ← hrhsQc]
+    rw [correctorQMatrixQ0_def, massMatrixQ0_def]
+    simp only [Pi.sub_apply, Pi.smul_apply, Matrix.sub_mulVec, Matrix.smul_mulVec,
+      Matrix.one_mulVec, smul_eq_mul]
+    linarith [hc]
+
+end GeneralQkVariationalSchemes
 
 end Papers.arxiv_2401_15941

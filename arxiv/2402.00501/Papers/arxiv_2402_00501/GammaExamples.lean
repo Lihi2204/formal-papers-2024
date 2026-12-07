@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francisco Daunas, Iñaki Esnaola, Samir M.
    Perlaza, H. Vincent Poor, "Equivalence of the Empirical Risk Minimization to Regularization
-   on the Family of f-Divergences", arXiv:2402.00501 (v1), https://arxiv.org/abs/2402.00501v1.
+   on the Family of f-Divergences", arXiv:2402.00501 (v2), https://arxiv.org/abs/2402.00501v2.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.Probability.Distributions.Gamma.PDF
 /-!
 # Gamma Distribution Examples for Reverse-KL ERM-$f$DR and Hellinger Counterexample
 
-This module formalizes Section IV-F of `arXiv:2402.00501v1` (Examples 1 and 2, `\label{Ex1_Type2}`
+This module formalizes Section IV-F of `arXiv:2402.00501v2` (Examples 1 and 2, `\label{Ex1_Type2}`
 and `\label{Ex3_Type2}`) on canonical `ProbabilityTheory.gammaMeasure` carriers, together with a
 $\mathrm{Gamma}(5, 2)$ Hellinger counterexample refuting the remark after Lemma 4 at
 `ISIT_2024a__Arxiv_V2.tex` line 790, under standard Lean axioms.

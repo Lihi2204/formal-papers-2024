@@ -39,15 +39,15 @@ import Mathlib.Topology.Order.Compact
 Formalization of the analytic polynomial results of *PosSLP and Sum of Squares*
 (`arXiv:2403.00115`):
 
-- `real_pos_poly_eq_sq_add_sq` (`lem:realpossumoftwosqr`, Appendix A): every nonnegative real
+- `real_pos_poly_eq_sq_add_sq` (Lemma A.1, Appendix A): every nonnegative real
   polynomial `f ∈ ℝ[X]` is a sum of two squares `f = g ^ 2 + h ^ 2` with `g, h ∈ ℝ[X]`.
 - `minValPosPoly_counterexample_deg_zero`: explicit counterexample showing that the strict
-  inequality of `thm:minpolyfval` and `lem:minvalpospoly` requires `deg f ≥ 1` (for `f = 1`,
+  inequality of Theorem 4.2 and Lemma 4.1 requires `deg f ≥ 1` (for `f = 1`,
   `d = 0`, `τ = 1`, `m = 1` whereas the RHS equals `2`).
-- `minVal_posPoly_on_Icc` (`thm:minpolyfval`, Basu–Leroy–Roy 2009 Thm 1.2): lower bound on
+- `minVal_posPoly_on_Icc` (Theorem 4.2, Basu–Leroy–Roy 2009 Thm 1.2): lower bound on
   the minimum of a strictly positive integer polynomial of degree `d ≥ 1` on `[0, 1]`, proved
   directly via the Sylvester resultant of `f(X) - Y` and `f'(X)` and Hadamard's inequality.
-- `minVal_posPoly_on_univ` (`lem:minvalpospoly`): extension of the lower bound to all of `ℝ`.
+- `minVal_posPoly_on_univ` (Lemma 4.1): extension of the lower bound to all of `ℝ`.
 -/
 
 public section
@@ -56,7 +56,7 @@ namespace Papers.arxiv_2403_00115
 
 open Polynomial Matrix
 
-/-! ### Appendix A: Positive Real Polynomials as Sums of Two Squares (`lem:realpossumoftwosqr`) -/
+/-! ### Appendix A: Positive Real Polynomials as Sums of Two Squares (Lemma A.1) -/
 
 /-- If `f ∈ ℝ[X]` satisfies `f(x) ≥ 0` for all `x ∈ ℝ` and `f(r) = 0`, then `f'(r) = 0`. -/
 private theorem derivative_eval_eq_zero_of_nonneg_of_eval_eq_zero {f : ℝ[X]}
@@ -85,7 +85,7 @@ private theorem sq_sub_C_dvd_of_eval_and_deriv_eq_zero {f : ℝ[X]} {r : ℝ}
   obtain ⟨q', hq'⟩ := dvd_iff_isRoot.mpr hq0
   exact ⟨q', by rw [hq, hq', sq]; ring⟩
 
-/-- **Lemma (`lem:realpossumoftwosqr`, Appendix A)**: Every nonnegative univariate real polynomial
+/-- **Lemma A.1 (Appendix A)**: Every nonnegative univariate real polynomial
 `f ∈ ℝ[X]` can be written as a sum of two squares `f = g ^ 2 + h ^ 2` with `g, h ∈ ℝ[X]`. -/
 theorem real_pos_poly_eq_sq_add_sq (f : ℝ[X]) (hf : ∀ x : ℝ, 0 ≤ f.eval x) :
     ∃ g h : ℝ[X], f = g ^ 2 + h ^ 2 := by
@@ -245,12 +245,12 @@ theorem real_pos_poly_eq_sq_add_sq (f : ℝ[X]) (hf : ∀ x : ℝ, 0 ≤ f.eval 
           simp only [p, map_pow]
           ring
 
-/-! ### Degree-Zero Counterexample for `thm:minpolyfval` / `lem:minvalpospoly` -/
+/-! ### Degree-Zero Counterexample for Theorem 4.2 / Lemma 4.1 -/
 
 /-- **Counterexample (`d = 0`)**: For the constant positive integer polynomial `f = 1`
 (degree `d = 0`, bit-size bound `τ = 1`), the global minimum is `m = 1`, whereas the literal
 right-hand side `3^(d/2) / (2^((2d - 1)τ) * (d + 1)^(2d - 1/2))` evaluates to `2 > 1`.
-Hence `thm:minpolyfval` and `lem:minvalpospoly` require `1 ≤ f.natDegree`. -/
+Hence Theorem 4.2 and Lemma 4.1 require `1 ≤ f.natDegree`. -/
 theorem minValPosPoly_counterexample_deg_zero :
     let f : ℤ[X] := 1
     let d : ℕ := f.natDegree
@@ -1125,7 +1125,7 @@ private theorem crit_val_gt_basu_bound {f : ℤ[X]} {d τ : ℕ} (hd : 1 ≤ d)
     rw [inv_lt_iff_one_lt_mul₀ hD_pos]
     linarith
 
-/-- **Theorem (`thm:minpolyfval`, Basu–Leroy–Roy 2009 Thm 1.2)**:
+/-- **Theorem 4.2 (Basu–Leroy–Roy 2009 Thm 1.2)**:
 If `f ∈ ℤ[X]` has degree `d ≥ 1`, all coefficients have bit-size at most `τ` (`|a_i| < 2 ^ τ`),
 and `f` takes only positive values on `[0, 1]`, then for all `x ∈ [0, 1]`,
 `f(x) > 3^(d/2) / (2^((2d - 1)τ) * (d + 1)^(2d - 1/2))`. -/
@@ -1201,7 +1201,7 @@ theorem minVal_posPoly_on_Icc {f : ℤ[X]} {d τ : ℕ} (hd : 1 ≤ d)
     have hcrit : aeval x₀ f.derivative = 0 := hderiv.deriv ▸ hloc.deriv_eq_zero
     exact crit_val_gt_basu_bound hd hdeg hτ hcrit (hpos x₀ hx₀_mem)
 
-/-- **Lemma (`lem:minvalpospoly`)**: If `f ∈ ℤ[X]` has degree `d ≥ 1`, all coefficients satisfy
+/-- **Lemma 4.1**: If `f ∈ ℤ[X]` has degree `d ≥ 1`, all coefficients satisfy
 `|a_i| < 2 ^ τ`, and `f(x) > 0` for all `x ∈ ℝ`, then for all `x ∈ ℝ`,
 `f(x) > 3^(d/2) / (2^((2d - 1)τ) * (d + 1)^(2d - 1/2))`. -/
 theorem minVal_posPoly_on_univ {f : ℤ[X]} {d τ : ℕ} (hd : 1 ≤ d)

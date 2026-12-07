@@ -35,7 +35,7 @@ import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Restriction
 # Closed-Null Metrizability Classification for Berwald $m$-Kropina Spaces
 
 This module formalizes Proposition 11 of Sjors Heefer, *Berwald $m$-Kropina spaces of arbitrary
-signature: Metrizability and Ricci-flatness* (`arXiv:2407.00094v3`), under standard Lean axioms,
+signature: Metrizability and Ricci-flatness* (`arXiv:2407.00094v2`), under standard Lean axioms,
 deriving it from Proposition 12 (`Papers.arxiv_2407_00094.NullMetrization`).
 
 ## Formalized Results

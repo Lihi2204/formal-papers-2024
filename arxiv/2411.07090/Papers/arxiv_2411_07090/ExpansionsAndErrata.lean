@@ -16,7 +16,7 @@ public import Papers.arxiv_2411_07090.MainTheorem
 /-!
 # Clique Expansions and Errata Verification (`Section 3`)
 
-This module formalizes Section 3 of Liu–Ren–Wang (`arXiv:2411.07090v1`),
+This module formalizes Section 3 of Liu–Ren–Wang (`arXiv:2411.07090v2`),
 together with an explicit counterexample and sharp repair for the vertex-count threshold in
 printed Theorem 3.2:
 

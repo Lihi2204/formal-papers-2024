@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jerzy Dydak, "Splitting of homotopy
-   idempotents revisited", arXiv:2408.02785 (v1), https://arxiv.org/abs/2408.02785v1. Original paper
+   idempotents revisited", arXiv:2408.02785 (v2), https://arxiv.org/abs/2408.02785v2. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -37,7 +37,7 @@ import TauCeti.Topology.Homotopy.Path
 
 This module formalizes the first part of Section 6 (`\section{Free homotopy groups}`,
 `main.tex` lines 495–532) of Jerzy Dydak, *Splitting of homotopy idempotents revisited*,
-`arXiv:2408.02785v1`. Given a path-connected subset `A ⊆ X` such that every map `S¹ → A` is
+`arXiv:2408.02785v2`. Given a path-connected subset `A ⊆ X` such that every map `S¹ → A` is
 null-homotopic in `X`, we construct the free fundamental group `FreeFundamentalGroup X A`
 (Exercises 6.2–6.4, Corollary 6.5) and the basepoint-free universal cover `FreeUniversalCover X A`
 with its deck action (Exercise 6.6), establishing canonical isomorphisms with the pointed

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xiuyuan Cheng, Tingnan Gong, Yao Xie,
-   "Point processes with event time uncertainty", arXiv:2411.02694 (v1),
-   https://arxiv.org/abs/2411.02694v1. Original paper copyright (c) 2026 the author(s), licensed
+   "Point processes with event time uncertainty", arXiv:2411.02694 (v2),
+   https://arxiv.org/abs/2411.02694v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -30,7 +30,7 @@ Formalization of the monotone variational inequality (VI) stochastic estimation 
 monotonicity, second-moment bounds, sublinear $O(1/k)$ mean-squared error convergence, continuity
 limit scaling, and infinite-horizon i.i.d. trajectory witness for discrete-time point processes
 under unit-time uncertainty (Section 4.3 and Appendix B.1 of Cheng, Gong, and Xie,
-`arXiv:2411.02694v1`):
+`arXiv:2411.02694v2`):
 
 1. **Conceptual $L^2$ loss and monotone VI vector fields**: per-trajectory conceptual $L^2$ loss
    `timeOnlyVIL2Loss`, empirical loss `timeOnlyAvgVIL2Loss`, single-trajectory VI operator

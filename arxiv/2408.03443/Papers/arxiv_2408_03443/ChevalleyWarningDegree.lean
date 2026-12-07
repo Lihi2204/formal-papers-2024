@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel L. Freed, "Combinatorial
-   Nullstellensatz Techniques", arXiv:2408.03443 (v1), https://arxiv.org/abs/2408.03443v1.
+   Nullstellensatz Techniques", arXiv:2408.03443 (v2), https://arxiv.org/abs/2408.03443v2.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.FieldTheory.Finite.Basic
 # Degree-Threshold Chevalley–Warning and Fermat–Lagrange Reduction
 
 This module formalizes the remaining results of Section 1.1 of Daniel L. Freed's preprint
-*Combinatorial Nullstellensatz Techniques* (`arXiv:2408.03443v1`), proved in Lean with standard
+*Combinatorial Nullstellensatz Techniques* (`arXiv:2408.03443v2`), proved in Lean with standard
 axioms.
 
 ## Main declarations
@@ -56,7 +56,7 @@ axioms.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2408.03443v1`), Section 1.1:
+Corresponds to `main.tex` (`arXiv:2408.03443v2`), Section 1.1:
 - Boundary-degree theorem (Theorem 4, lines 147–165): `erratum_theorem4_counterexample`,
   `erratum_theorem4_counterexample_main_branch`, `theorem4_zmod_two`,
   `theorem4_repaired_indicator`, `theorem4_repaired`.
@@ -65,7 +65,7 @@ Corresponds to `main.tex` (`arXiv:2408.03443v1`), Section 1.1:
 
 ## Formalization Notes
 
-- **Section 1.1, Theorem 4 (lines 147–165, `arXiv:2408.03443v1`)**: The statement asserts that
+- **Section 1.1, Theorem 4 (lines 147–165, `arXiv:2408.03443v2`)**: The statement asserts that
   for nonzero polynomials `P₁, ..., P_m` over a finite field `F` of order `q = p^k` with
   `∑ i, deg(P_i) ≤ n`, the common-root count modulo `p` is `(-1)^(n+m)` when every `P_i` is
   non-constant and `∏ i, P_i` has a nonzero `∏ j, x_j` term, and `0 (mod p)` otherwise.

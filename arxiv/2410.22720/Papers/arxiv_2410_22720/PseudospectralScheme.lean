@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xinyi Wei, Yangshuai Wang, Kai Jiang, Lei
    Zhang, "Amplitude Expansion Phase Field Crystal (APFC) Modeling based Efficient Dislocation
-   Simulations using Fourier Pseudospectral Method", arXiv:2410.22720 (v1),
+   Simulations using Fourier Pseudospectral Method", arXiv:2410.22720 (v3),
    https://arxiv.org/abs/2410.22720, DOI: https://doi.org/10.1007/s10915-026-03376-8. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -27,7 +27,7 @@ import TauCeti.Analysis.InnerProductSpace.Laplacian.Basic
 Fourier pseudospectral spatial discretization, semi-implicit reciprocal-space time stepping,
 exponential $L^2$ trigonometric interpolation error bounds, modal Parseval error identities, and
 piecewise-linear quadrupole-dislocation initial strain fields for the Amplitude Expansion Phase
-Field Crystal (APFC) model of `arXiv:2410.22720v1`.
+Field Crystal (APFC) model of `arXiv:2410.22720v3`.
 
 ## Main declarations
 

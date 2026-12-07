@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
    Zhao-Rong Lai, Xiaotian Wu, Liangda Fang, Ziliang Chen, and Cheng Li,
    "De-singularity Subgradient for the $q$-th-Powered $\ell_p$-Norm Weber Location Problem",
-   arXiv:2412.15546 (v1), https://arxiv.org/abs/2412.15546.
+   arXiv:2412.15546 (v2), https://arxiv.org/abs/2412.15546.
    Original paper copyright (c) 2024 the authors, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -18,7 +18,7 @@ public import Papers.arxiv_2412_15546.SingularDescent
 # Source Statement Discrepancies and Intended-Domain Non-Vacuity Witnesses
 
 Explicit counterexamples on `EuclideanSpace ℝ (Fin d)` verifying the four statement discrepancies
-documented for `arXiv:2412.15546v1`, together with joint intended-domain non-vacuity witnesses for
+documented for `arXiv:2412.15546v2`, together with joint intended-domain non-vacuity witnesses for
 the standing problem hypotheses in both the smooth ($1 < q \le p < 2$) and nonsmooth
 ($q = 1 < p < 2$) regimes.
 
@@ -45,7 +45,7 @@ the standing problem hypotheses in both the smooth ($1 < q \le p < 2$) and nonsm
 
 ## Source correspondence
 
-- `arXiv:2412.15546v1` (`AAAI_qppnwaws.tex`):
+- `arXiv:2412.15546v2` (`AAAI_qppnwaws.tex`):
   - Section 3.2 & Supplementary Section B.4:
     `exists_unitWeight_counterexample_desingDir_one_one`.
   - Section 3.3 & Supplementary Section B.5: `exists_counterexample_lemma6_limit`.

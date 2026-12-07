@@ -1,5 +1,7 @@
 # Semiparametric Bernstein–von Mises Theorem for Linear Regression with Time Series Innovations (`arXiv:2409.16207v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of Claudia Kirch, Alexander Meier, Renate Meyer, and Yifu Tang, *"Asymptotic considerations in a Bayesian linear model with nonparametrically modelled time series innovations"* (`arXiv:2409.16207v1`).
 
 ## Source & Attribution

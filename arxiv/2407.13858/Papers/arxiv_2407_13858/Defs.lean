@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Aamir Sohail, Mohsen Heidari, S.
    Sandeep Pradhan, "Quantum Natural Stochastic Pairwise Coordinate Descent", arXiv:2407.13858
-   (v1), https://arxiv.org/abs/2407.13858v1. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2407.13858v2. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -32,7 +32,7 @@ import TauCeti.Analysis.CStarAlgebra.MatrixOrder
 # Core Definitions for Quantum Natural Stochastic Pairwise Coordinate Descent
 
 This module formalizes the foundational objects of Sohail, Heidari, and Pradhan,
-*Quantum Natural Stochastic Pairwise Coordinate Descent* (`arXiv:2407.13858v1`):
+*Quantum Natural Stochastic Pairwise Coordinate Descent* (`arXiv:2407.13858v2`):
 
 1. **Pure ensembles, density matrices, and observable covariance**: pure-state density matrices
    `pureDensity`, ensembles of normalized pure states `PureEnsemble`, ensemble density matrices
@@ -80,7 +80,7 @@ None in the definitions formalized here; see `README.md#formalization-notes` for
 in downstream statements.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -95,20 +95,21 @@ section PureStates
 variable {ι χ : Type*}
 
 /-- The rank-one density matrix `|φ⟩⟨φ|` associated with a state vector `φ : ι → ℂ`. -/
+@[expose]
 def pureDensity (φ : ι → ℂ) : Matrix ι ι ℂ :=
   Matrix.of fun i j ↦ φ i * star (φ j)
 
 /-- Definitional unfolding of `pureDensity`. -/
 lemma pureDensity_def (φ : ι → ℂ) :
-    pureDensity φ = Matrix.of fun i j ↦ φ i * star (φ j) := rfl
+    pureDensity φ = Matrix.of fun i j ↦ φ i * star (φ j) := by rfl
 
 @[simp]
 lemma pureDensity_apply (φ : ι → ℂ) (i j : ι) :
-    pureDensity φ i j = φ i * star (φ j) := rfl
+    pureDensity φ i j = φ i * star (φ j) := by rfl
 
 /-- `pureDensity φ` coincides with `CStarMatrix.pureState φ` under `CStarMatrix.ofMatrix`. -/
 lemma ofMatrix_pureDensity (φ : ι → ℂ) :
-    CStarMatrix.ofMatrix (pureDensity φ) = CStarMatrix.pureState φ := rfl
+    CStarMatrix.ofMatrix (pureDensity φ) = CStarMatrix.pureState φ := by rfl
 
 /-- Every rank-one outer product `|φ⟩⟨φ|` is Hermitian. -/
 lemma pureDensity_isHermitian (φ : ι → ℂ) : (pureDensity φ).IsHermitian := by
@@ -188,12 +189,13 @@ lemma PureEnsemble.dotProduct_star_state [Fintype χ] [Fintype ι]
   rw [dotProduct_star_self_eq, E.state_norm x, Complex.ofReal_one]
 
 /-- The density matrix `ρ = ∑ x, Q_X(x) |φ_x⟩⟨φ_x|` of a pure ensemble. -/
+@[expose]
 def PureEnsemble.density [Fintype χ] [Fintype ι] (E : PureEnsemble χ ι) : Matrix ι ι ℂ :=
   ∑ x : χ, (E.prob x : ℂ) • pureDensity (E.state x)
 
 /-- Definitional unfolding of `PureEnsemble.density`. -/
 lemma PureEnsemble.density_def [Fintype χ] [Fintype ι] (E : PureEnsemble χ ι) :
-    E.density = ∑ x : χ, (E.prob x : ℂ) • pureDensity (E.state x) := rfl
+    E.density = ∑ x : χ, (E.prob x : ℂ) • pureDensity (E.state x) := by rfl
 
 private lemma posSemidef_finset_sum {α : Type*} (s : Finset α)
     (f : α → Matrix ι ι ℂ) (hf : ∀ a ∈ s, (f a).PosSemidef) :
@@ -250,6 +252,7 @@ lemma sum_norm_sq_mulVec_unitary [Fintype ι] [DecidableEq ι]
   exact Complex.ofReal_injective h
 
 /-- Action of a unitary operator `U` on a pure ensemble `E`: `{(Q_X(x), U|φ_x⟩)}`. -/
+@[expose]
 def PureEnsemble.evolve [Fintype χ] [Fintype ι] [DecidableEq ι]
     (E : PureEnsemble χ ι) (U : Matrix.unitaryGroup ι ℂ) : PureEnsemble χ ι where
   prob := E.prob
@@ -262,8 +265,8 @@ def PureEnsemble.evolve [Fintype χ] [Fintype ι] [DecidableEq ι]
 lemma PureEnsemble.density_evolve [Fintype χ] [Fintype ι] [DecidableEq ι]
     (E : PureEnsemble χ ι) (U : Matrix.unitaryGroup ι ℂ) :
     (E.evolve U).density = (U : Matrix ι ι ℂ) * E.density * (U : Matrix ι ι ℂ)ᴴ := by
-  simp only [PureEnsemble.density_def, PureEnsemble.evolve, Matrix.mul_sum, Matrix.sum_mul,
-    Matrix.mul_smul, Matrix.smul_mul]
+  rw [(E.evolve U).density_def, E.density_def]
+  simp only [PureEnsemble.evolve, Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_smul, Matrix.smul_mul]
   refine Finset.sum_congr rfl fun x _ ↦ ?_
   rw [mul_pureDensity_mul_conjTranspose]
 
@@ -281,7 +284,7 @@ def anticommutator [Fintype ι] (A B : Matrix ι ι ℂ) : Matrix ι ι ℂ :=
 
 /-- Definitional unfolding of `anticommutator`. -/
 lemma anticommutator_def [Fintype ι] (A B : Matrix ι ι ℂ) :
-    anticommutator A B = A * B + B * A := rfl
+    anticommutator A B = A * B + B * A := by rfl
 
 lemma anticommutator_comm [Fintype ι] (A B : Matrix ι ι ℂ) :
     anticommutator A B = anticommutator B A := by
@@ -293,7 +296,7 @@ def commutator [Fintype ι] (A B : Matrix ι ι ℂ) : Matrix ι ι ℂ :=
 
 /-- Definitional unfolding of `commutator`. -/
 lemma commutator_def [Fintype ι] (A B : Matrix ι ι ℂ) :
-    commutator A B = A * B - B * A := rfl
+    commutator A B = A * B - B * A := by rfl
 
 /-- Complex-valued covariance `(1/2) Tr({A, B} ρ) - Tr(A ρ) Tr(B ρ)` of observables `A, B`
 on a state `ρ`. -/
@@ -308,10 +311,10 @@ def observableCov [Fintype ι] (A B ρ : Matrix ι ι ℂ) : ℝ :=
 /-- Definitional unfolding of `observableCov`. -/
 lemma observableCov_def [Fintype ι] (A B ρ : Matrix ι ι ℂ) :
     observableCov A B ρ =
-      ((1 / 2 : ℂ) * ((A * B + B * A) * ρ).trace - (A * ρ).trace * (B * ρ).trace).re := rfl
+      ((1 / 2 : ℂ) * ((A * B + B * A) * ρ).trace - (A * ρ).trace * (B * ρ).trace).re := by rfl
 
 /-- Conjugate of `Tr(M)` equals `Tr(Mᴴ)`. -/
-lemma star_trace_eq_trace_conjTranspose [Fintype ι] (M : Matrix ι ι ℂ) :
+private lemma star_trace_eq_trace_conjTranspose [Fintype ι] (M : Matrix ι ι ℂ) :
     star M.trace = Mᴴ.trace := by
   simp [Matrix.trace, Matrix.diag, Matrix.conjTranspose_apply]
 
@@ -471,6 +474,7 @@ section EnsembleDistance
 variable {χ ι : Type*}
 
 /-- The weighted average inner product `∑ x, Q_X(x) ⟨φ_x | ψ_x⟩` between two ensembles. -/
+@[expose]
 def ensembleOverlap [Fintype χ] [Fintype ι]
     (p : χ → ℝ) (φ ψ : χ → (ι → ℂ)) : ℂ :=
   ∑ x : χ, (p x : ℂ) * (star (φ x) ⬝ᵥ ψ x)
@@ -483,14 +487,16 @@ def ensembleFidelity [Fintype χ] [Fintype ι]
 /-- Definitional unfolding of `ensembleFidelity`. -/
 lemma ensembleFidelity_def [Fintype χ] [Fintype ι]
     (p : χ → ℝ) (φ ψ : χ → (ι → ℂ)) :
-    ensembleFidelity p φ ψ = ‖ensembleOverlap p φ ψ‖ ^ 2 := rfl
+    ensembleFidelity p φ ψ = ‖ensembleOverlap p φ ψ‖ ^ 2 := by rfl
 
 /-- Squared ensemble distance `d_E² = 2 - 2 √(f_E)` (Equation `eqn:ensemble_dist`). -/
+@[expose]
 def ensembleDistSq [Fintype χ] [Fintype ι]
     (p : χ → ℝ) (φ ψ : χ → (ι → ℂ)) : ℝ :=
   2 - 2 * Real.sqrt (ensembleFidelity p φ ψ)
 
 /-- Ensemble distance `d_E = (2 - 2 √(f_E))^(1/2)` (Equation `eqn:ensemble_dist`). -/
+@[expose]
 def ensembleDist [Fintype χ] [Fintype ι]
     (p : χ → ℝ) (φ ψ : χ → (ι → ℂ)) : ℝ :=
   Real.sqrt (ensembleDistSq p φ ψ)
@@ -556,7 +562,7 @@ lemma ensembleOverlap_unitary [Fintype χ] [Fintype ι]
     (E : PureEnsemble χ ι) (U V : Matrix ι ι ℂ) :
     ensembleOverlap E.prob (fun x ↦ U.mulVec (E.state x)) (fun x ↦ V.mulVec (E.state x)) =
       (Uᴴ * V * E.density).trace := by
-  rw [PureEnsemble.density_def, Matrix.mul_sum, Matrix.trace_sum]
+  rw [E.density_def, Matrix.mul_sum, Matrix.trace_sum]
   unfold ensembleOverlap
   refine Finset.sum_congr rfl fun x _ ↦ ?_
   rw [Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul, trace_mul_pureDensity]
@@ -668,6 +674,7 @@ inductive PauliAxis : Type
   deriving DecidableEq, Repr
 
 /-- Standard `2 × 2` Pauli matrix `σ_X`, `σ_Y`, or `σ_Z`, built via `TauCeti.pauli`. -/
+@[expose]
 def pauliMat : PauliAxis → Matrix (Fin 2) (Fin 2) ℂ
   | .X => TauCeti.pauli ![1, 0, 0]
   | .Y => TauCeti.pauli ![0, 1, 0]
@@ -688,6 +695,7 @@ lemma pauliMat_trace (a : PauliAxis) : (pauliMat a).trace = 0 := by
   cases a <;> exact TauCeti.trace_pauli _
 
 /-- Single-qubit Pauli rotation gate `R_σ(α) = exp(-i α σ / 2) = cos(α/2) I - i sin(α/2) σ`. -/
+@[expose]
 def singleQubitRot (σ : Matrix (Fin 2) (Fin 2) ℂ) (α : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
   (Real.cos (α / 2) : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ) -
     (Complex.I * (Real.sin (α / 2) : ℂ)) • σ
@@ -777,13 +785,14 @@ lemma hasDerivAt_singleQubitRot_apply {σ : Matrix (Fin 2) (Fin 2) ℂ} (hσ : �
 abbrev QubitIdx (d : ℕ) : Type := Fin d → Fin 2
 
 /-- Tensor product `⨂_{p : Fin d} M p` of `d` single-qubit `2 × 2` matrices. -/
+@[expose]
 def tensorQubitOps {d : ℕ} (M : Fin d → Matrix (Fin 2) (Fin 2) ℂ) :
     Matrix (QubitIdx d) (QubitIdx d) ℂ :=
   Matrix.of fun x y ↦ ∏ p : Fin d, M p (x p) (y p)
 
 @[simp]
 lemma tensorQubitOps_apply {d : ℕ} (M : Fin d → Matrix (Fin 2) (Fin 2) ℂ) (x y : QubitIdx d) :
-    tensorQubitOps M x y = ∏ p : Fin d, M p (x p) (y p) := rfl
+    tensorQubitOps M x y = ∏ p : Fin d, M p (x p) (y p) := by rfl
 
 /-- Tensor product of identity operators is the `d`-qubit identity matrix. -/
 @[simp]
@@ -830,6 +839,7 @@ lemma tensorQubitOps_mem_unitaryGroup {d : ℕ} {M : Fin d → Matrix (Fin 2) (F
   rw [h1, tensorQubitOps_one]
 
 /-- Lifting a single-qubit operator `M` to qubit `p` (`I^{⊗[1:p)} ⊗ M ⊗ I^{⊗(p:d]}`). -/
+@[expose]
 def liftQubitOp {d : ℕ} (p : Fin d) (M : Matrix (Fin 2) (Fin 2) ℂ) :
     Matrix (QubitIdx d) (QubitIdx d) ℂ :=
   tensorQubitOps (Function.update (fun _ : Fin d ↦ (1 : Matrix (Fin 2) (Fin 2) ℂ)) p M)
@@ -896,6 +906,7 @@ structure LayeredPQC (d L : ℕ) where
   fixedGate : Fin L → Matrix.unitaryGroup (QubitIdx d) ℂ
 
 /-- Lifted Pauli observable `Σ_p^a = I^{⊗[1:p)} ⊗ σ_p^a ⊗ I^{⊗(p:d]}`. -/
+@[expose]
 def LayeredPQC.sigmaOp {d L : ℕ} (C : LayeredPQC d L) (a : Fin L) (p : Fin d) :
     Matrix (QubitIdx d) (QubitIdx d) ℂ :=
   liftQubitOp p (pauliMat (C.pauli a p))
@@ -910,11 +921,13 @@ lemma LayeredPQC.sigmaOp_mul_self {d L : ℕ} (C : LayeredPQC d L) (a : Fin L) (
   liftQubitOp_sq_eq_one p (pauliMat_mul_self _)
 
 /-- Parameterized rotation layer `U_a(θ_a) = ⨂_p R_{σ_p^a}(θ_{(a,p)})`. -/
+@[expose]
 def LayeredPQC.paramLayer {d L : ℕ} (C : LayeredPQC d L) (a : Fin L)
     (θ : Fin L × Fin d → ℝ) : Matrix (QubitIdx d) (QubitIdx d) ℂ :=
   tensorQubitOps fun p ↦ singleQubitRot (pauliMat (C.pauli a p)) (θ (a, p))
 
 /-- Combined layer unitary `W_a(θ_a) = V_a U_a(θ_a)`. -/
+@[expose]
 def LayeredPQC.layerUnitary {d L : ℕ} (C : LayeredPQC d L) (a : Fin L)
     (θ : Fin L × Fin d → ℝ) : Matrix (QubitIdx d) (QubitIdx d) ℂ :=
   (C.fixedGate a : Matrix (QubitIdx d) (QubitIdx d) ℂ) * C.paramLayer a θ
@@ -932,6 +945,7 @@ lemma LayeredPQC.layerUnitary_mem_unitaryGroup {d L : ℕ} (C : LayeredPQC d L) 
 
 /-- Ordered product of circuit layers `W_{hi-1} ⋯ W_{lo}` (for `lo ≤ hi`, identity if `hi ≤ lo`).
 With `lo = 0, hi = L` this equals `U(θ) = W_{L-1} ⋯ W_0` (`eq:utheta`). -/
+@[expose]
 def LayeredPQC.layerProd {d L : ℕ} (C : LayeredPQC d L) (θ : Fin L × Fin d → ℝ)
     (lo : ℕ) : ℕ → Matrix (QubitIdx d) (QubitIdx d) ℂ
   | 0 => 1
@@ -988,6 +1002,7 @@ lemma LayeredPQC.layerProd_mem_unitaryGroup {d L : ℕ} (C : LayeredPQC d L)
     · exact Submonoid.one_mem _
 
 /-- The full PQC unitary operator `U(θ) = W_{L-1}(θ_{L-1}) ⋯ W_0(θ_0)` (Equation `eq:utheta`). -/
+@[expose]
 def LayeredPQC.unitary {d L : ℕ} (C : LayeredPQC d L) (θ : Fin L × Fin d → ℝ) :
     Matrix (QubitIdx d) (QubitIdx d) ℂ :=
   C.layerProd θ 0 L
@@ -999,6 +1014,7 @@ lemma LayeredPQC.unitary_mem_unitaryGroup {d L : ℕ} (C : LayeredPQC d L)
   C.layerProd_mem_unitaryGroup θ 0 L
 
 /-- `C.unitary θ` packaged as an element of `Matrix.unitaryGroup`. -/
+@[expose]
 def LayeredPQC.unitaryElem {d L : ℕ} (C : LayeredPQC d L) (θ : Fin L × Fin d → ℝ) :
     Matrix.unitaryGroup (QubitIdx d) ℂ :=
   ⟨C.unitary θ, C.unitary_mem_unitaryGroup θ⟩
@@ -1013,6 +1029,7 @@ lemma LayeredPQC.unitary_split {d L : ℕ} (C : LayeredPQC d L) (θ : Fin L × F
   exact C.layerProd_mul_layerProd θ (Nat.zero_le _) a.2
 
 /-- Entrywise coordinate partial derivative `∂_k U(θ)` of a parameterized complex matrix. -/
+@[expose]
 def partialDerivMat {κ ι : Type*} [DecidableEq κ]
     (U : (κ → ℝ) → Matrix ι ι ℂ) (θ : κ → ℝ) (k : κ) : Matrix ι ι ℂ :=
   Matrix.of fun r s ↦ deriv (fun t : ℝ ↦ U (Function.update θ k t) r s) (θ k)
@@ -1150,6 +1167,7 @@ theorem LayeredPQC.pqc_partialDeriv {d L : ℕ} (C : LayeredPQC d L)
 
 /-- Explicit Hermitian generator `Υ_{a_p}(θ) = W_{(a:1]}ᴴ (Σ_p^a / 2) W_{(a:1]}` of the PQC
 (Lemma 1, `lem:QNN_EQFI`). -/
+@[expose]
 def LayeredPQC.generator {d L : ℕ} (C : LayeredPQC d L) (θ : Fin L × Fin d → ℝ)
     (k : Fin L × Fin d) : Matrix (QubitIdx d) (QubitIdx d) ℂ :=
   (C.layerProd θ 0 k.1.1)ᴴ * ((1 / 2 : ℂ) • C.sigmaOp k.1 k.2) * C.layerProd θ 0 k.1.1
@@ -1196,6 +1214,7 @@ section QuantumLearning
 variable {χ ι γ : Type*}
 
 /-- Born-rule conditional label probability `P_{Y|X}(ŷ | |φ⟩, θ) = Tr(Λ_{ŷ} U |φ⟩⟨φ| Uᴴ)`. -/
+@[expose]
 def bornProb [Fintype ι] [Fintype γ] [DecidableEq ι]
     (Λ : QuantumInformation.QuantumObservable ι γ) (U : Matrix ι ι ℂ) (φ : ι → ℂ) (yhat : γ) :
     ℝ :=
@@ -1203,12 +1222,14 @@ def bornProb [Fintype ι] [Fintype γ] [DecidableEq ι]
 
 /-- Per-sample expected loss `L(θ, |φ⟩, y) = ∑_{ŷ} ℓ(y, ŷ) P_{Y|X}(ŷ | |φ⟩, θ)`
 (Equation `eqn:persampleloss`). -/
+@[expose]
 def perSampleLoss [Fintype ι] [Fintype γ] [DecidableEq ι]
     (Λ : QuantumInformation.QuantumObservable ι γ) (ℓ : γ → γ → ℝ)
     (U : Matrix ι ι ℂ) (φ : ι → ℂ) (y : γ) : ℝ :=
   ∑ yhat : γ, ℓ y yhat * bornProb Λ U φ yhat
 
 /-- Expected loss `L(θ) = E_{Q_{XY}}[L(θ, |φ_X⟩, Y)]`. -/
+@[expose]
 def expectedLoss [Fintype χ] [Fintype ι] [Fintype γ] [DecidableEq ι]
     (Q : χ × γ → ℝ) (φ : χ → (ι → ℂ))
     (Λ : QuantumInformation.QuantumObservable ι γ) (ℓ : γ → γ → ℝ)
@@ -1217,6 +1238,7 @@ def expectedLoss [Fintype χ] [Fintype ι] [Fintype γ] [DecidableEq ι]
 
 /-- Average per-sample expected loss on `n` training samples (Equation
 `eqn:avgpersamplexpectedloss`). -/
+@[expose]
 def avgPerSampleLoss {n : ℕ} [Fintype ι] [Fintype γ] [DecidableEq ι]
     (samples : Fin n → (ι → ℂ) × γ)
     (Λ : QuantumInformation.QuantumObservable ι γ) (ℓ : γ → γ → ℝ)
@@ -1267,11 +1289,13 @@ variable {ι κ τ : Type*}
 
 /-- Entry `(i, j)` of the Fubini–Study metric tensor given state `φ` and its partial derivatives
 `dφ` (Supplementary Note 1, Definition 1, `def:fubinistudymetric`). -/
+@[expose]
 def fubiniStudyEntry [Fintype ι] (dφ : κ → (ι → ℂ)) (φ : ι → ℂ) (i j : κ) : ℝ :=
   ((star (dφ i) ⬝ᵥ dφ j) - (star (dφ i) ⬝ᵥ φ) * (star φ ⬝ᵥ dφ j)).re
 
 /-- Fubini–Study metric tensor `F^φ(θ)` of a parameterized pure state `φ : (κ → ℝ) → (ι → ℂ)`
 computed from coordinate partial derivatives at `θ` (`def:fubinistudymetric`). -/
+@[expose]
 def fubiniStudyMetric [Fintype ι] [DecidableEq κ]
     (φ : (κ → ℝ) → (ι → ℂ)) (θ : κ → ℝ) : Matrix κ κ ℝ :=
   Matrix.of fun i j ↦

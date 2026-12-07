@@ -660,8 +660,7 @@ theorem hasDerivAt_pptSol_apply [Fintype V] {G : SimpleGraph V} [DecidableRel G.
       (dbmcVecField G w S (tbgGain ε T_s δ t) (pptSol G w S ε T_s δ x₀ t) i) t :=
   (hasDerivAt_pi.mp (hasDerivAt_pptSol hG hε hδ x₀ t)) i
 
-/-- Global uniqueness on `ℝ` for solutions of the PPT DBMC protocol Eq. (5)
-(`\label{eq:protocol}`, Theorem 1). -/
+/-- Global uniqueness on `ℝ` for solutions of the PPT DBMC protocol Eq. (5) (Theorem 1). -/
 theorem eq_pptSol_of_hasDerivAt [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
     {w : V → V → ℝ} {S : Set V} [DecidablePred (· ∈ S)] (hG : IsDBMCGraph G w S)
     {ε : ℝ → ℝ} {T_s δ : ℝ} (hε : IsTBG ε T_s) (hδ : 0 < δ) {x₀ : V → ℝ} {x : ℝ → V → ℝ}

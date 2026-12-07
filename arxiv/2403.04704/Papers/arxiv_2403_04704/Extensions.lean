@@ -31,7 +31,8 @@ with concrete non-degenerate intended-domain witnesses instantiating the main th
   operators (`multiTensorOp`, `multiQFT`), product bicharacter `multiBichar dims`,
   $\check{E}_{\mathrm{FT}}$, $\check{E}$, $\check{D}$, $\check{\mathcal{A}}$,
   $\check{\mathcal{A}}_{\alpha,\theta}$, **Lemma S9** (`lem_multi_qudit_dual_relations`,
-  `main.tex:1222-1239`), and **Eq. (S55)** (`thm_multi_qudit_conclusion`, `main.tex:1244`).
+  `main.tex:1222-1239`), and the multi-qudit inversion equation (`thm_multi_qudit_conclusion`,
+  `main.tex:1244`).
 * **Intended-domain non-vacuity witnesses**: non-diagonal, non-Hermitian unitaries in $SU(2)$ and
   $U(3)$, distinct controlled unitaries in $U(2)$, and a two-qubit (`dims = ![2, 2]`) instance.
 
@@ -50,7 +51,8 @@ with concrete non-degenerate intended-domain witnesses instantiating the main th
   `selectAmpMod_eq_prod`, `cor_control_gate`: Appendix B Corollary S8 (`main.tex:1191-1205`).
 * `Papers.arxiv_2403_04704.lem_multi_qudit_dual_relations`: Appendix C Lemma S9
   (`main.tex:1222-1239`).
-* `Papers.arxiv_2403_04704.thm_multi_qudit_conclusion`: Appendix C Eq. (S55) (`main.tex:1244`).
+* `Papers.arxiv_2403_04704.thm_multi_qudit_conclusion`: Appendix C multi-qudit inversion
+  (`main.tex:1244`).
 * `Papers.arxiv_2403_04704.witness_thm1_su2`, `witness_thm1_u3`, `witness_cor_control_gate`,
   `witness_multi_qudit_two_qubits`: non-degenerate intended-domain instantiations.
 -/
@@ -535,7 +537,7 @@ theorem lem_multi_qudit_dual_relations {n : ℕ} (dims : Fin n → ℕ) [∀ s, 
   exact ⟨(multiBichar dims).simplified_dual_relation_encoder U,
     (multiBichar dims).simplified_dual_relation_decoder U⟩
 
-/-- **Appendix C, Eq. (S55) (`main.tex:1244`)**:
+/-- **Appendix C, multi-qudit inversion (`main.tex:1244`)**:
 Replacing $E(U), D(U)$ with the multi-qudit tensor-product circuits $\check{E}(U), \check{D}(U)$
 implements exact unitary inversion $U^\dagger$ on $\mathcal{H}_d = \bigotimes_{s=1}^n
 \mathcal{H}_{d_s}$ whenever $d = \prod_{s=1}^n d_s \ge 2$:
@@ -755,8 +757,8 @@ theorem witness_cor_control_gate :
     statePrepMatrix_mulVec_zero hcard (quraAlpha 2)
   exact ⟨hne, hU, cor_control_gate (d := 2) (by omega) hU hF hF0 hFα0⟩
 
-/-- Non-vacuity witness for **Appendix C Lemma S9 & Eq. (S55)** on a two-qubit Hilbert space
-$\mathcal{H}_4 = \mathcal{H}_2 \otimes \mathcal{H}_2$ with non-identity unitary
+/-- Non-vacuity witness for **Appendix C Lemma S9 & multi-qudit inversion** on a two-qubit
+Hilbert space $\mathcal{H}_4 = \mathcal{H}_2 \otimes \mathcal{H}_2$ with non-identity unitary
 $U = X_2 \otimes Z_2$. -/
 theorem witness_multi_qudit_two_qubits :
     let dims : Fin 2 → ℕ := fun _ ↦ 2

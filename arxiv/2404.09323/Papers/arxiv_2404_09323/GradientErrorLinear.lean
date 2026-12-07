@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xuejian Li, John R. Singler, Xiaoming He,
    "Incremental data compression for PDE-constrained optimization with a data assimilation
-   application", arXiv:2404.09323, https://arxiv.org/abs/2404.09323. Original paper copyright
+   application", arXiv:2404.09323v3, https://arxiv.org/abs/2404.09323v3. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,12 +14,12 @@ module
 public import Papers.arxiv_2404_09323.LinearPDESchemes
 
 /-!
-# Gradient Error Bound for Linear Time-Dependent PDE Constraints (`thm1`)
+# Gradient Error Bound for Linear Time-Dependent PDE Constraints (Theorem 7)
 
-Formalization of Section 4.2.1 and Appendix A (`\label{thm1}`, discrete Grönwall stability,
+Formalization of Section 4.2.1 and Appendix A (Theorem 7, discrete Grönwall stability,
 backward-Euler forward/adjoint well-posedness, Helmholtz operator, and 2D unit-disc witness) of
 Xuejian Li, John R. Singler, and Xiaoming He, "Incremental data compression for PDE-constrained
-optimization with a data assimilation application" (`arXiv:2404.09323`), built on
+optimization with a data assimilation application" (`arXiv:2404.09323v3`), built on
 `Papers.arxiv_2404_09323.LinearPDESchemes`.
 
 ## Main declarations
@@ -27,8 +27,7 @@ optimization with a data assimilation application" (`arXiv:2404.09323`), built o
 * `Papers.arxiv_2404_09323.LinearPDE.linear_adjoint_error_weak_eq`,
   `linear_adjoint_error_pre_gronwall`, `linear_adjoint_error_spacetime_bound`,
   `linear_pde_gradient_error_bound_of_subspace`, `linear_pde_gradient_error_bound`:
-  discrete adjoint error equation, pre-Grönwall and spacetime stability estimates, and Theorem
-  `thm1`.
+  discrete adjoint error equation, pre-Grönwall and spacetime stability estimates, and Theorem 7.
 * `Papers.arxiv_2404_09323.LinearPDE.existsUnique_linearForwardTrajectory`,
   `existsUnique_linearAdjointTrajectory`, `helmholtzBilin`, `helmholtzBilin_self`, `unitDisc2D`,
   `unitDisc2D_linear_pde_gradient_error_witness`: trajectory well-posedness and non-degenerate 2D
@@ -36,16 +35,16 @@ optimization with a data assimilation application" (`arXiv:2404.09323`), built o
 
 ## Source correspondence
 
-Section 4.2.1 and Appendix A of `sn-article.tex`: `\label{eqnequ}`,
-`\label{In3}`, `\label{In4}` (`linear_adjoint_error_weak_eq`, `linear_adjoint_error_pre_gronwall`,
-`linear_adjoint_error_spacetime_bound`), `\label{thm1}`
+Section 4.2.1 and Appendix A of `sn-article.tex`: eqs. (80), (84), and (85)
+(`linear_adjoint_error_weak_eq`, `linear_adjoint_error_pre_gronwall`,
+`linear_adjoint_error_spacetime_bound`), and Theorem 7
 (`linear_pde_gradient_error_bound_of_subspace`, `linear_pde_gradient_error_bound`,
 `unitDisc2D_linear_pde_gradient_error_witness`).
 
 ## Formalization notes: None.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open MeasureTheory Set TopologicalSpace TauCeti
@@ -207,7 +206,7 @@ end TrajectoryExistence
 
 /-- Symmetric elliptic Helmholtz bilinear form
 `A(u, v) = ⟪∇u, ∇v⟫_{L^2(Ω)} + ⟪u, v⟫_{L^2(Ω)}` on `W1p volume Ω 2`. -/
-def helmholtzBilin {d : ℕ} (Ω : Opens (EuclideanSpace ℝ (Fin d))) :
+@[expose] def helmholtzBilin {d : ℕ} (Ω : Opens (EuclideanSpace ℝ (Fin d))) :
     W1p volume Ω 2 →ₗ[ℝ] W1p volume Ω 2 →ₗ[ℝ] ℝ :=
   LinearMap.mk₂ ℝ (fun u v ↦ ⟪W1p.gradient u, W1p.gradient v⟫_ℝ + ⟪W1p.value u, W1p.value v⟫_ℝ)
     (fun _ _ _ ↦ by rw [W1p.gradient_add, w1p_value_add, inner_add_left, inner_add_left]; ring)
@@ -237,7 +236,7 @@ theorem helmholtzBilin_self {d : ℕ} (Ω : Opens (EuclideanSpace ℝ (Fin d)))
     W1p.norm_sq_eq_norm_value_sq_add_norm_gradient_sq, add_comm]
 
 /-- The open unit disc `B(0, 1)` in `ℝ²` (`EuclideanSpace ℝ (Fin 2)`). -/
-def unitDisc2D : Opens (EuclideanSpace ℝ (Fin 2)) := ⟨Metric.ball 0 1, Metric.isOpen_ball⟩
+@[expose] def unitDisc2D : Opens (EuclideanSpace ℝ (Fin 2)) := ⟨Metric.ball 0 1, Metric.isOpen_ball⟩
 
 theorem unitDisc2D_def :
     unitDisc2D = ⟨Metric.ball (0 : EuclideanSpace ℝ (Fin 2)) 1, Metric.isOpen_ball⟩ := rfl

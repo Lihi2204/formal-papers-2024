@@ -29,10 +29,10 @@ Kolter (ICML 2019), cited as Theorem 1 in Zhang, Zhong, Tandon, and Krunz
 - `neymanPearson_lower_halfspace` and `neymanPearson_upper_halfspace`: Neyman–Pearson likelihood
   ratio dominance for randomized tests `φ : E → [0, 1]`;
 - `randomized_smoothing_certified_radius`: for any measurable deterministic or stochastic base
-  classifier `f` and `pA_lo, pB_hi ∈ (0, 1)` with
+  classifier `f` and `pA_lo, pB_hi ∈ [0, 1]` with
   `ℙ(f(x + ε) = cA) ≥ pA_lo ≥ pB_hi ≥ max_{c ≠ cA} ℙ(f(x + ε) = c)`,
   the smoothed classifier satisfies `g(x + δ) = cA` whenever
-  `‖δ‖ < (σ / 2) * (Φ⁻¹(pA_lo) - Φ⁻¹(pB_hi))`.
+  `‖δ‖ < (σ / 2) * (Φ⁻¹(pA_lo) - Φ⁻¹(pB_hi))` (in `EReal`).
 -/
 
 namespace Papers.arxiv_2410_06339
@@ -50,7 +50,7 @@ public section
     (c : E) (σ : ℝ) : Measure E :=
   (stdGaussian E).map (fun u => c + σ • u)
 
-instance isProbabilityMeasure_shiftedGaussian (E : Type*) [NormedAddCommGroup E]
+scoped instance isProbabilityMeasure_shiftedGaussian (E : Type*) [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E]
     [BorelSpace E] (c : E) (σ : ℝ) : IsProbabilityMeasure (shiftedGaussian E c σ) where
   measure_univ := by
@@ -667,12 +667,88 @@ theorem randomized_smoothing_strict_margin {E 𝒴 : Type*} [NormedAddCommGroup 
       (by rw [hPB0]; exact hpB c hc)
     linarith
 
+private lemma integral_finset_sum_local {E ι : Type*} [MeasurableSpace E] (ν : Measure E)
+    (s : Finset ι) (g : ι → E → ℝ) (hg : ∀ i ∈ s, Integrable (g i) ν) :
+    ∫ z, ∑ i ∈ s, g i z ∂ν = ∑ i ∈ s, ∫ z, g i z ∂ν := by
+  classical
+  suffices h : ∀ t : Finset ι, (∀ i ∈ t, Integrable (g i) ν) →
+      Integrable (fun z => ∑ i ∈ t, g i z) ν ∧
+        ∫ z, ∑ i ∈ t, g i z ∂ν = ∑ i ∈ t, ∫ z, g i z ∂ν from
+    (h s hg).2
+  intro t
+  induction t using Finset.induction_on with
+  | empty =>
+    intro _
+    simp
+  | @insert a t ha ih =>
+    intro ht
+    have ha_int : Integrable (g a) ν := ht a (Finset.mem_insert_self a t)
+    have ⟨ht_int, ht_eq⟩ := ih (fun i hi => ht i (Finset.mem_insert_of_mem hi))
+    refine ⟨?_, ?_⟩
+    · simp_rw [Finset.sum_insert ha]
+      exact ha_int.add ht_int
+    · simp_rw [Finset.sum_insert ha]
+      rw [integral_add ha_int ht_int, ht_eq]
+
+private lemma randomized_smoothing_strict_margin_of_other_zero {E 𝒴 : Type*}
+    [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+    [MeasurableSpace E] [BorelSpace E] [Fintype 𝒴] {σ : ℝ} (hσ : 0 < σ)
+    (φ : 𝒴 → E → ℝ) (hφ_meas : ∀ c, Measurable (φ c))
+    (hφ0 : ∀ c z, 0 ≤ φ c z) (hφ1 : ∀ c z, φ c z ≤ 1)
+    (hφ_sum : ∀ z, ∑ c : 𝒴, φ c z = 1)
+    (x : E) (cA : 𝒴)
+    (hother : ∀ c : 𝒴, c ≠ cA → ∫ z, φ c z ∂(shiftedGaussian E x σ) = 0)
+    (δ : E) :
+    ∀ c : 𝒴, c ≠ cA →
+      ∫ z, φ c z ∂(shiftedGaussian E (x + δ) σ) <
+        ∫ z, φ cA z ∂(shiftedGaussian E (x + δ) σ) := by
+  have hzero : ∀ c' : 𝒴, c' ≠ cA → ∫ z, φ c' z ∂(shiftedGaussian E (x + δ) σ) = 0 := by
+    intro c' hc'
+    have hint0 : ∫ z, φ c' z * shiftedGaussianDensityReal E x σ z ∂volume = 0 := by
+      rw [← integral_shiftedGaussian_eq x hσ]
+      exact hother c' hc'
+    have hnn : 0 ≤ᵐ[volume] fun z => φ c' z * shiftedGaussianDensityReal E x σ z :=
+      ae_of_all _ fun z => mul_nonneg (hφ0 c' z) (shiftedGaussianDensityReal_nonneg E x hσ z)
+    have hint_int : Integrable (fun z => φ c' z * shiftedGaussianDensityReal E x σ z) volume :=
+      (integrable_shiftedGaussianDensityReal x hσ).bdd_mul
+        (hφ_meas c').aestronglyMeasurable (ae_of_all _ fun z => by
+          rw [Real.norm_eq_abs, abs_le]
+          exact ⟨by linarith [hφ0 c' z], hφ1 c' z⟩)
+    have hae : (fun z => φ c' z * shiftedGaussianDensityReal E x σ z) =ᵐ[volume] 0 :=
+      (integral_eq_zero_iff_of_nonneg_ae hnn hint_int).mp hint0
+    have hae_φ : (fun z => φ c' z) =ᵐ[volume] 0 :=
+      hae.mono fun z hz => by
+        dsimp only at hz
+        exact (mul_eq_zero.mp hz).resolve_right (shiftedGaussianDensityReal_pos E x hσ z).ne'
+    have hae_δ : (fun z => φ c' z * shiftedGaussianDensityReal E (x + δ) σ z) =ᵐ[volume] 0 :=
+      hae_φ.mono fun z hz => by simp [hz]
+    rw [integral_shiftedGaussian_eq (x + δ) hσ, integral_congr_ae hae_δ]
+    simp
+  have hint_φ : ∀ c' : 𝒴, Integrable (φ c') (shiftedGaussian E (x + δ) σ) := fun c' =>
+    Integrable.of_mem_Icc 0 1 (hφ_meas c').aemeasurable
+      (ae_of_all _ fun z => ⟨hφ0 c' z, hφ1 c' z⟩)
+  have hsum_int : ∑ c' : 𝒴, ∫ z, φ c' z ∂(shiftedGaussian E (x + δ) σ) = 1 := by
+    rw [← integral_finset_sum_local (shiftedGaussian E (x + δ) σ) Finset.univ φ
+      (fun c' _ => hint_φ c')]
+    simp_rw [hφ_sum]
+    simp
+  have hsum_eq :
+      ∑ c' : 𝒴, ∫ z, φ c' z ∂(shiftedGaussian E (x + δ) σ) =
+        ∫ z, φ cA z ∂(shiftedGaussian E (x + δ) σ) :=
+    Finset.sum_eq_single cA (fun c' _ hc' => hzero c' hc')
+      (fun h => absurd (Finset.mem_univ cA) h)
+  have hcA_one : ∫ z, φ cA z ∂(shiftedGaussian E (x + δ) σ) = 1 := hsum_eq.symm.trans hsum_int
+  intro c hc
+  rw [hzero c hc, hcA_one]
+  exact zero_lt_one
+
 /-- **Cohen–Rosenfeld–Kolter Randomized Smoothing Theorem** (ICML 2019; cited in Section IV,
 Theorem 1): let `f : Ω → E → 𝒴` be any jointly measurable deterministic or stochastic classifier
 on a probability space `(Ω, μ)`, and let `g` be the smoothed classifier under independent
-isotropic Gaussian noise `ε ~ 𝒩(0, σ² I)` (`σ > 0`). If `pA_lo, pB_hi ∈ (0, 1)` satisfy
+isotropic Gaussian noise `ε ~ 𝒩(0, σ² I)` (`σ > 0`). If `pA_lo, pB_hi ∈ [0, 1]` satisfy
 `ℙ(f(x + ε) = cA) ≥ pA_lo ≥ pB_hi ≥ max_{c ≠ cA} ℙ(f(x + ε) = c)`, then `g(x + δ) = cA` for all
-`‖δ‖ < (σ / 2) * (Φ⁻¹(pA_lo) - Φ⁻¹(pB_hi))`. -/
+`‖δ‖ < (σ / 2) * (Φ⁻¹(pA_lo) - Φ⁻¹(pB_hi))` (evaluated in `EReal` with `Φ⁻¹(0) = -∞` and
+`Φ⁻¹(1) = +∞`). -/
 theorem randomized_smoothing_certified_radius {Ω E 𝒴 : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ]
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
@@ -681,14 +757,16 @@ theorem randomized_smoothing_certified_radius {Ω E 𝒴 : Type*} [MeasurableSpa
     {σ : ℝ} (hσ : 0 < σ)
     (f : Ω → E → 𝒴) (hf : Measurable (Function.uncurry f))
     (x : E) (cA : 𝒴) {pA_lo pB_hi : ℝ}
-    (hpA_mem : pA_lo ∈ Set.Ioo (0 : ℝ) 1) (hpB_mem : pB_hi ∈ Set.Ioo (0 : ℝ) 1)
+    (hpA_mem : pA_lo ∈ Set.Icc (0 : ℝ) 1) (hpB_mem : pB_hi ∈ Set.Icc (0 : ℝ) 1)
     (hpA : pA_lo ≤ classSmoothingProb (μ.prod (isotropicGaussian E σ)) Prod.snd
       (fun p z => f p.1 z) x cA)
     (hpAB : pB_hi ≤ pA_lo)
     (hpB : ∀ c : 𝒴, c ≠ cA →
       classSmoothingProb (μ.prod (isotropicGaussian E σ)) Prod.snd
         (fun p z => f p.1 z) x c ≤ pB_hi)
-    {δ : E} (hδ_rad : ‖δ‖ < (σ / 2) * (stdGaussianCDFInv pA_lo - stdGaussianCDFInv pB_hi)) :
+    {δ : E}
+    (hδ_rad : ((‖δ‖ : ℝ) : EReal) <
+      ((σ / 2 : ℝ) : EReal) * (stdGaussianCDFInvEReal pA_lo - stdGaussianCDFInvEReal pB_hi)) :
     smoothedClassifier (μ.prod (isotropicGaussian E σ)) Prod.snd
       (fun p z => f p.1 z) (x + δ) = cA := by
   let φ : 𝒴 → E → ℝ := fun c z => μ.real {ω | f ω z = c}
@@ -700,6 +778,25 @@ theorem randomized_smoothing_certified_radius {Ω E 𝒴 : Type*} [MeasurableSpa
     calc
       φ c z ≤ μ.real Set.univ := measureReal_mono (Set.subset_univ _)
       _ = 1 := by simp [Measure.real]
+  have hφ_sum : ∀ z : E, ∑ c : 𝒴, φ c z = 1 := by
+    intro z
+    have hmeas_z : ∀ c : 𝒴, MeasurableSet {ω : Ω | f ω z = c} := fun c =>
+      (hf.comp (measurable_id.prodMk measurable_const)) (measurableSet_singleton c)
+    have hdisj : ((Finset.univ : Finset 𝒴) : Set 𝒴).PairwiseDisjoint
+        (fun c => {ω : Ω | f ω z = c}) := by
+      intro c₁ _ c₂ _ hne
+      rw [Function.onFun, Set.disjoint_left]
+      intro ω h1 h2
+      exact hne (h1.symm.trans h2)
+    have hunion : (⋃ c ∈ (Finset.univ : Finset 𝒴), {ω : Ω | f ω z = c}) = Set.univ := by
+      ext ω
+      simp
+    have hsum_eq :
+        ∑ c : 𝒴, μ.real {ω : Ω | f ω z = c} =
+          μ.real (⋃ c ∈ (Finset.univ : Finset 𝒴), {ω : Ω | f ω z = c}) :=
+      (measureReal_biUnion_finset hdisj (fun c _ => hmeas_z c)).symm
+    rw [hsum_eq, hunion]
+    simp [Measure.real]
   have hprob_eq : ∀ (y : E) (c : 𝒴),
       classSmoothingProb (μ.prod (isotropicGaussian E σ)) Prod.snd
         (fun p z => f p.1 z) y c =
@@ -726,28 +823,124 @@ theorem randomized_smoothing_certified_radius {Ω E 𝒴 : Type*} [MeasurableSpa
   apply smoothedClassifier_eq_of_strict_max
   intro c hc
   rw [hprob_eq (x + δ) c, hprob_eq (x + δ) cA]
-  exact randomized_smoothing_strict_margin hσ φ hφ_meas hφ0 hφ1 x cA
-    hpA_mem hpB_mem
-    (by rwa [← hprob_eq x cA])
-    hpAB
-    (fun c' hc' => by
-      have hB' := hpB c' hc'
-      rwa [← hprob_eq x c'])
-    hδ_rad c hc
+  by_cases hpB0 : pB_hi = 0
+  · subst hpB0
+    by_cases hpA0 : pA_lo = 0
+    · subst hpA0
+      simp only [stdGaussianCDFInvEReal_zero] at hδ_rad
+      have hbot : ((σ / 2 : ℝ) : EReal) * (⊥ - ⊥ : EReal) = ⊥ := by
+        rw [show (⊥ - ⊥ : EReal) = ⊥ from rfl,
+          EReal.coe_mul_bot_of_pos (by positivity)]
+      rw [hbot] at hδ_rad
+      exact False.elim (not_lt_bot hδ_rad)
+    · have hother : ∀ c' : 𝒴, c' ≠ cA → ∫ z, φ c' z ∂(shiftedGaussian E x σ) = 0 := by
+        intro c' hc'
+        have hle := hpB c' hc'
+        rw [hprob_eq x c'] at hle
+        have hge : 0 ≤ ∫ z, φ c' z ∂(shiftedGaussian E x σ) :=
+          integral_nonneg (hφ0 c')
+        linarith
+      exact randomized_smoothing_strict_margin_of_other_zero hσ φ hφ_meas hφ0 hφ1 hφ_sum
+        x cA hother δ c hc
+  · have hpB_pos : 0 < pB_hi := lt_of_le_of_ne hpB_mem.1 (Ne.symm hpB0)
+    have hpA_pos : 0 < pA_lo := lt_of_lt_of_le hpB_pos hpAB
+    by_cases hpA1 : pA_lo = 1
+    · subst hpA1
+      by_cases hpB1 : pB_hi = 1
+      · subst hpB1
+        simp only [stdGaussianCDFInvEReal_one] at hδ_rad
+        have hbot : ((σ / 2 : ℝ) : EReal) * (⊤ - ⊤ : EReal) = ⊥ := by
+          rw [show (⊤ - ⊤ : EReal) = ⊥ from rfl, EReal.coe_mul_bot_of_pos (by positivity)]
+        rw [hbot] at hδ_rad
+        exact False.elim (not_lt_bot hδ_rad)
+      · classical
+        have hint_φ : ∀ c' : 𝒴, Integrable (φ c') (shiftedGaussian E x σ) := fun c' =>
+          Integrable.of_mem_Icc 0 1 (hφ_meas c').aemeasurable
+            (ae_of_all _ fun z => ⟨hφ0 c' z, hφ1 c' z⟩)
+        have hcA_ge : 1 ≤ ∫ z, φ cA z ∂(shiftedGaussian E x σ) := by
+          rwa [← hprob_eq x cA]
+        have hcA_le : ∫ z, φ cA z ∂(shiftedGaussian E x σ) ≤ 1 := by
+          calc
+            ∫ z, φ cA z ∂(shiftedGaussian E x σ)
+                ≤ ∫ z, (1 : ℝ) ∂(shiftedGaussian E x σ) :=
+              integral_mono (hint_φ cA) (integrable_const 1) (hφ1 cA)
+            _ = 1 := by simp
+        have hcA_one : ∫ z, φ cA z ∂(shiftedGaussian E x σ) = 1 := le_antisymm hcA_le hcA_ge
+        have hsum_int : ∑ c' : 𝒴, ∫ z, φ c' z ∂(shiftedGaussian E x σ) = 1 := by
+          rw [← integral_finset_sum_local (shiftedGaussian E x σ) Finset.univ φ
+            (fun c' _ => hint_φ c')]
+          simp_rw [hφ_sum]
+          simp
+        have hsum_erase :
+            ∑ c' ∈ Finset.univ.erase cA, ∫ z, φ c' z ∂(shiftedGaussian E x σ) = 0 := by
+          have hadd := Finset.add_sum_erase Finset.univ
+            (fun c' => ∫ z, φ c' z ∂(shiftedGaussian E x σ)) (Finset.mem_univ cA)
+          linarith
+        have hother : ∀ c' : 𝒴, c' ≠ cA → ∫ z, φ c' z ∂(shiftedGaussian E x σ) = 0 := by
+          intro c' hc'
+          have hmem : c' ∈ Finset.univ.erase cA := Finset.mem_erase.mpr ⟨hc', Finset.mem_univ c'⟩
+          exact (Finset.sum_eq_zero_iff_of_nonneg (fun d _ =>
+            integral_nonneg (hφ0 d))).mp hsum_erase c' hmem
+        exact randomized_smoothing_strict_margin_of_other_zero hσ φ hφ_meas hφ0 hφ1 hφ_sum
+          x cA hother δ c hc
+    · have hpA_lt : pA_lo < 1 := lt_of_le_of_ne hpA_mem.2 hpA1
+      have hpB_lt : pB_hi < 1 := lt_of_le_of_lt hpAB hpA_lt
+      have hpA_ioo : pA_lo ∈ Set.Ioo (0 : ℝ) 1 := ⟨hpA_pos, hpA_lt⟩
+      have hpB_ioo : pB_hi ∈ Set.Ioo (0 : ℝ) 1 := ⟨hpB_pos, hpB_lt⟩
+      rw [stdGaussianCDFInvEReal_of_mem_Ioo hpA_ioo,
+        stdGaussianCDFInvEReal_of_mem_Ioo hpB_ioo,
+        ← EReal.coe_sub, ← EReal.coe_mul, EReal.coe_lt_coe_iff] at hδ_rad
+      exact randomized_smoothing_strict_margin hσ φ hφ_meas hφ0 hφ1 x cA
+        hpA_ioo hpB_ioo
+        (by rwa [← hprob_eq x cA])
+        hpAB
+        (fun c' hc' => by
+          have hB' := hpB c' hc'
+          rwa [← hprob_eq x c'])
+        hδ_rad c hc
 
-/-- Deterministic base classifier specialization of `randomized_smoothing_certified_radius`. -/
+/-- Specialization of `randomized_smoothing_certified_radius` to open-interval bounds
+`pA_lo, pB_hi ∈ (0, 1)` with real-valued certified radius. -/
+theorem randomized_smoothing_certified_radius_Ioo {Ω E 𝒴 : Type*} [MeasurableSpace Ω]
+    (μ : Measure Ω) [IsProbabilityMeasure μ]
+    [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+    [MeasurableSpace E] [BorelSpace E]
+    [Fintype 𝒴] [Nonempty 𝒴] [MeasurableSpace 𝒴] [MeasurableSingletonClass 𝒴]
+    {σ : ℝ} (hσ : 0 < σ)
+    (f : Ω → E → 𝒴) (hf : Measurable (Function.uncurry f))
+    (x : E) (cA : 𝒴) {pA_lo pB_hi : ℝ}
+    (hpA_mem : pA_lo ∈ Set.Ioo (0 : ℝ) 1) (hpB_mem : pB_hi ∈ Set.Ioo (0 : ℝ) 1)
+    (hpA : pA_lo ≤ classSmoothingProb (μ.prod (isotropicGaussian E σ)) Prod.snd
+      (fun p z => f p.1 z) x cA)
+    (hpAB : pB_hi ≤ pA_lo)
+    (hpB : ∀ c : 𝒴, c ≠ cA →
+      classSmoothingProb (μ.prod (isotropicGaussian E σ)) Prod.snd
+        (fun p z => f p.1 z) x c ≤ pB_hi)
+    {δ : E} (hδ_rad : ‖δ‖ < (σ / 2) * (stdGaussianCDFInv pA_lo - stdGaussianCDFInv pB_hi)) :
+    smoothedClassifier (μ.prod (isotropicGaussian E σ)) Prod.snd
+      (fun p z => f p.1 z) (x + δ) = cA := by
+  refine randomized_smoothing_certified_radius μ hσ f hf x cA
+    (Set.Ioo_subset_Icc_self hpA_mem) (Set.Ioo_subset_Icc_self hpB_mem) hpA hpAB hpB ?_
+  rw [stdGaussianCDFInvEReal_of_mem_Ioo hpA_mem, stdGaussianCDFInvEReal_of_mem_Ioo hpB_mem,
+    ← EReal.coe_sub, ← EReal.coe_mul, EReal.coe_lt_coe_iff]
+  exact hδ_rad
+
+/-- Deterministic base classifier specialization of `randomized_smoothing_certified_radius`
+for `pA_lo, pB_hi ∈ [0, 1]`. -/
 theorem det_randomized_smoothing_certified_radius {E 𝒴 : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E]
     [BorelSpace E] [Fintype 𝒴] [Nonempty 𝒴] [MeasurableSpace 𝒴]
     [MeasurableSingletonClass 𝒴] {σ : ℝ} (hσ : 0 < σ)
     (f : E → 𝒴) (hf : Measurable f)
     (x : E) (cA : 𝒴) {pA_lo pB_hi : ℝ}
-    (hpA_mem : pA_lo ∈ Set.Ioo (0 : ℝ) 1) (hpB_mem : pB_hi ∈ Set.Ioo (0 : ℝ) 1)
+    (hpA_mem : pA_lo ∈ Set.Icc (0 : ℝ) 1) (hpB_mem : pB_hi ∈ Set.Icc (0 : ℝ) 1)
     (hpA : pA_lo ≤ classSmoothingProb (isotropicGaussian E σ) id (fun _ => f) x cA)
     (hpAB : pB_hi ≤ pA_lo)
     (hpB : ∀ c : 𝒴, c ≠ cA →
       classSmoothingProb (isotropicGaussian E σ) id (fun _ => f) x c ≤ pB_hi)
-    {δ : E} (hδ_rad : ‖δ‖ < (σ / 2) * (stdGaussianCDFInv pA_lo - stdGaussianCDFInv pB_hi)) :
+    {δ : E}
+    (hδ_rad : ((‖δ‖ : ℝ) : EReal) <
+      ((σ / 2 : ℝ) : EReal) * (stdGaussianCDFInvEReal pA_lo - stdGaussianCDFInvEReal pB_hi)) :
     detSmoothedClassifier f σ (x + δ) = cA := by
   have hprob : ∀ (y : E) (c : 𝒴),
       classSmoothingProb ((Measure.dirac ()).prod (isotropicGaussian E σ)) Prod.snd
@@ -774,6 +967,27 @@ theorem det_randomized_smoothing_certified_radius {E 𝒴 : Type*} [NormedAddCom
     rw [detSmoothedClassifier_apply]
     exact smoothedClassifier_congr _ _ _ _ _ _ y (hprob y)
   rwa [hcls] at hunit
+
+/-- Open-interval specialization of `det_randomized_smoothing_certified_radius` for
+`pA_lo, pB_hi ∈ (0, 1)`. -/
+theorem det_randomized_smoothing_certified_radius_Ioo {E 𝒴 : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E]
+    [BorelSpace E] [Fintype 𝒴] [Nonempty 𝒴] [MeasurableSpace 𝒴]
+    [MeasurableSingletonClass 𝒴] {σ : ℝ} (hσ : 0 < σ)
+    (f : E → 𝒴) (hf : Measurable f)
+    (x : E) (cA : 𝒴) {pA_lo pB_hi : ℝ}
+    (hpA_mem : pA_lo ∈ Set.Ioo (0 : ℝ) 1) (hpB_mem : pB_hi ∈ Set.Ioo (0 : ℝ) 1)
+    (hpA : pA_lo ≤ classSmoothingProb (isotropicGaussian E σ) id (fun _ => f) x cA)
+    (hpAB : pB_hi ≤ pA_lo)
+    (hpB : ∀ c : 𝒴, c ≠ cA →
+      classSmoothingProb (isotropicGaussian E σ) id (fun _ => f) x c ≤ pB_hi)
+    {δ : E} (hδ_rad : ‖δ‖ < (σ / 2) * (stdGaussianCDFInv pA_lo - stdGaussianCDFInv pB_hi)) :
+    detSmoothedClassifier f σ (x + δ) = cA := by
+  refine det_randomized_smoothing_certified_radius hσ f hf x cA
+    (Set.Ioo_subset_Icc_self hpA_mem) (Set.Ioo_subset_Icc_self hpB_mem) hpA hpAB hpB ?_
+  rw [stdGaussianCDFInvEReal_of_mem_Ioo hpA_mem, stdGaussianCDFInvEReal_of_mem_Ioo hpB_mem,
+    ← EReal.coe_sub, ← EReal.coe_mul, EReal.coe_lt_coe_iff]
+  exact hδ_rad
 
 end
 

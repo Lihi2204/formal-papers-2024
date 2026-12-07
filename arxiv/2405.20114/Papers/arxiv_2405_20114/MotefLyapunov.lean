@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rustem Islamov, Yuan Gao, Sebastian U.
    Stich, "Towards Faster Decentralized Stochastic Optimization with Communication Compression",
-   arXiv:2405.20114 (v1), https://arxiv.org/abs/2405.20114. Original paper copyright (c) 2024
+   arXiv:2405.20114 (v2), https://arxiv.org/abs/2405.20114. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 Formalization in Lean with standard Lean axioms of the `MoTEF` momentum error descent lemmas,
 momentum displacement bound, Lyapunov functional and absolute constants, general linear-system
 Lyapunov descent step, verbatim Lemma 1, and tightened
-consensus descent from Appendix B.1.1 of `arXiv:2405.20114v1`.
+consensus descent from Appendix B.1.1 of `arXiv:2405.20114v2`.
 
 ## Main declarations
 

@@ -44,14 +44,19 @@ namespace Papers.arxiv_2403_02433
 `terminalDensity (1 / 2)` at `κ = 1 / 3`, `ε = 3 / 4`, which admits an empty `SortingPlan` of
 zero total and Monge cost while `C * |Real.log (3 / 4)| > 0` for every `C > 0`. -/
 theorem bressan_large_eps_counterexample :
-    let ρ₀ := terminalDensity (1 / 2)
-    IsBinaryDensity ρ₀ ∧
-      IsKappaMixed ρ₀ (1 / 3) (3 / 4) ∧
-      ∃ plan : SortingPlan ρ₀,
+    IsBinaryDensity (terminalDensity (1 / 2)) ∧
+      IsKappaMixed (terminalDensity (1 / 2)) (1 / 3) (3 / 4) ∧
+      ∃ plan : SortingPlan (terminalDensity (1 / 2)),
         plan.totalCost = 0 ∧
         plan.mongeCost = 0 ∧
         ∀ C : ℝ, 0 < C → plan.totalCost < C * |Real.log (3 / 4)| := by
-  intro ρ₀
+  let ρ₀ := terminalDensity (1 / 2)
+  change IsBinaryDensity ρ₀ ∧
+    IsKappaMixed ρ₀ (1 / 3) (3 / 4) ∧
+    ∃ plan : SortingPlan ρ₀,
+      plan.totalCost = 0 ∧
+      plan.mongeCost = 0 ∧
+      ∀ C : ℝ, 0 < C → plan.totalCost < C * |Real.log (3 / 4)|
   have hbin : IsBinaryDensity ρ₀ := terminalDensity_isBinaryDensity (1 / 2)
   have hmass : densityMass ρ₀ = 1 / 2 :=
     densityMass_terminalDensity (by norm_num) (by norm_num)

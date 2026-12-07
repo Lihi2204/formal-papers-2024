@@ -34,18 +34,10 @@ standard Lean axioms (`hasKRoleAssignment_three_of_not_isBipartite_cliqueFree`,
 ## Source correspondence
 
 Corresponds to `prisma_polinimial-dmtcs.tex` (`arXiv:2402.06068v1`,
-Section , lines 593–835: Theorem
-, Lemmas
-,
-,
-,
-,
-,
-, and Theorem
-).
+Section 6: Theorem 6.1, Lemmas 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, and Theorem 6.8).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2402_06068
 

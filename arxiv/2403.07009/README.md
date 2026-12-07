@@ -1,5 +1,7 @@
 # Solving Functional Equations Dear to W.T. Tutte using the Naive (yet fullly rigorous!) Guess And Check Method
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Shalosh B. Ekhad and Doron Zeilberger, *Solving Functional Equations Dear to W.T. Tutte using the Naive (yet fully rigorous!) Guess And Check Method* (`arXiv:2403.07009v1`, `main.tex`). All declarations live inside `namespace Papers.arxiv_2403_07009` and are proved with zero `sorry`s strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no custom or domain-specific axioms.
 
 ## Formalization Notes

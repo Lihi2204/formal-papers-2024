@@ -1,5 +1,7 @@
 # A Novel Route to Oscillations via Non-Central SNICeroclinic Bifurcation
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the analytical definitions, ODE models, Shil'nikov local and global return
 maps, and codimension-three Type I unfolding from `arXiv:2412.12298` (`main-rev.tex`, *SIAM Journal
 on Applied Dynamical Systems*, DOI: `10.1137/24m1719438`).
@@ -114,7 +116,7 @@ conclusions once the intended formulas from the surrounding derivations are used
   Separatrix Loop Between a Saddle-Node and a Saddle*
 - **Authors / Creators**: Kateryna Nechyporenko, Peter Ashwin, and Krasimira Tsaneva-Atanasova
   (University of Exeter)
-- **Source**: [https://arxiv.org/abs/2412.12298](https://arxiv.org/abs/2412.12298) (`arXiv:2412.12298`,
+- **Source**: [https://arxiv.org/abs/2412.12298](https://arxiv.org/abs/2412.12298) (`arXiv:2412.12298v3`,
   staged source `main-rev.tex`); published in *SIAM Journal on Applied Dynamical Systems*
   (DOI: [`10.1137/24m1719438`](https://doi.org/10.1137/24m1719438)). Notice in compiled source:
   *"For the purpose of open access, the author has applied a 'Creative Commons Attribution (CC BY)

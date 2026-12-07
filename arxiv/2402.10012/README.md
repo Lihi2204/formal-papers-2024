@@ -1,5 +1,7 @@
 # Infinite $(p, q)$-Theorem for Hyperplane Piercing (`arXiv:2402.10012`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of Sutanoya Chakraborty, Arijit Ghosh, and Soumi Nandi, *A geometric proof of the infinite $(p,q)$-theorem for hyperplane piercing*, establishing both the monochromatic $(\aleph_0, d + 1)$-theorem and the colorful $(\aleph_0, d + 1)$-theorem for piercing compact connected sets in $\mathbb{R}^d$ ($d \geq 1$) with affine hyperplanes via geometric hyperplane separation, convergence-ray extraction, and Keller–Perles compactness.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 (`v4.36.0`, `module` system) formalization of Sutanoya Chakraborty, Ariji
 - **Title**: *A geometric proof of the infinite $(p,q)$-theorem for hyperplane piercing*
 - **Author(s)**: Sutanoya Chakraborty, Arijit Ghosh, Soumi Nandi
 - **Copyright**: Copyright © 2025 Sutanoya Chakraborty, Arijit Ghosh, Soumi Nandi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2402.10012 (`arXiv:2402.10012`); DOI: https://doi.org/10.1556/012.2026.04357; Published (math.CO, DOI 10.1556/012.2026.04357) (staged from `main.tex`, publication date `2025-09-08`; `SOURCE_LICENSE.txt` does not record a specific `arXiv:vN` revision tag)
+- **Source**: https://arxiv.org/abs/2402.10012 (`arXiv:2402.10012v2`); DOI: https://doi.org/10.1556/012.2026.04357; Published (math.CO, DOI 10.1556/012.2026.04357) (staged from `main.tex`, publication date `2025-09-08`; `SOURCE_LICENSE.txt` does not record a specific `arXiv:vN` revision tag)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

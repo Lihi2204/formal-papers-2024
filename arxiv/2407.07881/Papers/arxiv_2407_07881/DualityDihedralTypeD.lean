@@ -24,7 +24,7 @@ import TauCeti.Analysis.SpecialFunctions.Trigonometric.Bounds
 
 Formalization of the second half of Section 7 ("Duality for Coxeter Groups", `main.tex:839-892`)
 together with explicit complements from Sections 1 and 4 of Nicolaides and Rowley,
-*The deletion order and Coxeter groups* (`arXiv:2407.07881v1`).
+*The deletion order and Coxeter groups* (`arXiv:2407.07881v3`).
 
 ## Main declarations
 

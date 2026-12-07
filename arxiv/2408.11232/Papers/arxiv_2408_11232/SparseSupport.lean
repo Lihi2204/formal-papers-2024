@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian Reiher and Sofia Zotova,
-   "Large sum-free sets in finite vector spaces I", arXiv:2408.11232 (v1),
+   "Large sum-free sets in finite vector spaces I", arXiv:2408.11232 (v2),
    https://arxiv.org/abs/2408.11232. Original paper copyright (c) 2024 Christian Reiher and
    Sofia Zotova, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -21,7 +21,7 @@ import Papers.arxiv_2408_11232.FirstSteps
 
 This module formalizes Proposition 4.1 from Section 4 of
 Christian Reiher and Sofia Zotova, *Large sum-free sets in finite vector spaces I*
-(`arXiv:2408.11232v1`):
+(`arXiv:2408.11232v2`):
 
 For a prime $p = 6m - 1 \ge 11$ ($m \ge 2$), dimension $n \ge 2$, and a level-one sum-free set
 $A \in \mathrm{SF}_1(\mathbb{F}_p^n)$ of size $|A| \ge (2m - 1) p^{n-1}$, if all first coordinates
@@ -44,7 +44,7 @@ is, $A \subseteq I \times \mathbbF_p^{n-1}$), then $A$ is structured.
 ## Source correspondence
 
 Formalizes Proposition 4.1 of `main.tex`
-(`arXiv:2408.11232v1`, Section 4, pp. 9–11), combining the prefix sum-free extraction from
+(`arXiv:2408.11232v2`, Section 4, pp. 9–11), combining the prefix sum-free extraction from
 `FiberUniformity` with the one-dimensional classification and middle-third
 rigidity from `FirstSteps`.
 

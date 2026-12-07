@@ -137,6 +137,10 @@ no string appears before any of its prefixes. -/
 def IsTopDownOrder {α : Type*} (T : PrefixTree α) (xs : List (List α)) : Prop :=
   xs.Nodup ∧ (∀ x, x ∈ xs ↔ x ∈ T.nodes) ∧ xs.Pairwise (fun u v ↦ ¬ (v <+: u))
 
+theorem isTopDownOrder_iff {α : Type*} (T : PrefixTree α) (xs : List (List α)) :
+    IsTopDownOrder T xs ↔
+      xs.Nodup ∧ (∀ x, x ∈ xs ↔ x ∈ T.nodes) ∧ xs.Pairwise (fun u v ↦ ¬ (v <+: u)) := by rfl
+
 /-- Every finite prefix tree admits a top-down ordering (sorting nodes by length). -/
 theorem exists_topDownOrder {α : Type*} (T : PrefixTree α) :
     ∃ xs : List (List α), IsTopDownOrder T xs := by
@@ -214,11 +218,17 @@ def updatePath (attrs : List α → NodeAttrs α) (x : List α) (p : ℝ) :
     List α → NodeAttrs α :=
   updatePathAux p [] x attrs
 
+theorem updatePath_eq (attrs : List α → NodeAttrs α) (x : List α) (p : ℝ) :
+    updatePath attrs x p = updatePathAux p [] x attrs := by rfl
+
 /-- Strict-ancestor variant of Algorithm 3 (`0 ≤ i < |x| - 1`, excluding the immediate parent
 of `x`), corresponding to Repair 2 when `m(q, a)` is initialized to `P(x_q^A a)`. -/
 def updatePathStrictAncestors (attrs : List α → NodeAttrs α) (x : List α) (p : ℝ) :
     List α → NodeAttrs α :=
   updatePathAux p [] x.dropLast attrs
+
+theorem updatePathStrictAncestors_eq (attrs : List α → NodeAttrs α) (x : List α) (p : ℝ) :
+    updatePathStrictAncestors attrs x p = updatePathAux p [] x.dropLast attrs := by rfl
 
 theorem updatePathAux_accessProb (p : ℝ) (pref rem : List α) (attrs : List α → NodeAttrs α)
     (y : List α) : (updatePathAux p pref rem attrs y).accessProb = (attrs y).accessProb := by
@@ -363,17 +373,25 @@ def initNodes (step : (List α → NodeAttrs α) → List α → List α → Nod
     (xs : List (List α)) : List α → NodeAttrs α :=
   xs.foldl step (fun _ ↦ NodeAttrs.zero α)
 
+omit [DecidableEq α] in
+theorem initNodes_eq (step : (List α → NodeAttrs α) → List α → List α → NodeAttrs α)
+    (xs : List (List α)) :
+    initNodes step xs = xs.foldl step (fun _ ↦ NodeAttrs.zero α) := by rfl
+
 /-- Repaired weight accumulator `m(q, a) = ∑_{y ∈ T, x_q^A a <+: y} P(y)` (`main.tex:455`). -/
 def repairedWeight (P : List α → ℝ) (T : PrefixTree α) (x : List α) (a : α) : ℝ :=
   ∑ y ∈ T.nodes.filter (fun y ↦ x ++ [a] <+: y), P y
 
 theorem repairedWeight_eq_sum (P : List α → ℝ) (T : PrefixTree α) (x : List α) (a : α) :
-    repairedWeight P T x a = ∑ y ∈ T.nodes.filter (fun y ↦ x ++ [a] <+: y), P y := by
-  rfl
+    repairedWeight P T x a = ∑ y ∈ T.nodes.filter (fun y ↦ x ++ [a] <+: y), P y := by rfl
 
 /-- Lookahead weight accumulator (Repair 2): `P(x a) + ∑_{y ∈ T, x a <+: y.dropLast} P(y)`. -/
 def lookaheadWeight (P : List α → ℝ) (T : PrefixTree α) (x : List α) (a : α) : ℝ :=
   P (x ++ [a]) + ∑ y ∈ T.nodes.filter (fun y ↦ x ++ [a] <+: y.dropLast), P y
+
+theorem lookaheadWeight_eq_sum (P : List α → ℝ) (T : PrefixTree α) (x : List α) (a : α) :
+    lookaheadWeight P T x a =
+      P (x ++ [a]) + ∑ y ∈ T.nodes.filter (fun y ↦ x ++ [a] <+: y.dropLast), P y := by rfl
 
 /-- Literal weight accumulator produced by literal Algorithm 2 + Algorithm 3:
 `repairedWeight P T x a + P (x ++ [a])`. -/
@@ -381,8 +399,7 @@ def literalWeight (P : List α → ℝ) (T : PrefixTree α) (x : List α) (a : �
   repairedWeight P T x a + P (x ++ [a])
 
 theorem literalWeight_eq_add (P : List α → ℝ) (T : PrefixTree α) (x : List α) (a : α) :
-    literalWeight P T x a = repairedWeight P T x a + P (x ++ [a]) := by
-  rfl
+    literalWeight P T x a = repairedWeight P T x a + P (x ++ [a]) := by rfl
 
 private theorem foldl_init_weight_gen (P : List α → ℝ) (initW : List α → α → ℝ)
     (cond : List α → List α → α → Prop) [∀ x y b, Decidable (cond x y b)]
@@ -531,7 +548,7 @@ theorem lookaheadWeight_eq_repairedWeight {P : List α → ℝ} {T : PrefixTree 
 
 theorem repairedWeight_nonneg {P : List α → ℝ} (hP : ∀ y, 0 ≤ P y)
     (T : PrefixTree α) (x : List α) (a : α) : 0 ≤ repairedWeight P T x a :=
-  Finset.sum_nonneg fun y _ ↦ hP y
+  Finset.sum_nonneg (s := T.nodes.filter (fun y ↦ x ++ [a] <+: y)) fun y _ ↦ hP y
 
 /-- Exact child-sum recursion for `repairedWeight`: whenever `x ++ [a] ∈ T.nodes`,
 `m(x, a) = P(x a) + ∑ b, m(x a, b)`. -/
@@ -686,6 +703,9 @@ estimate `stopEst`, compute `f = (1 - stopEst) / ∑ b, m b` and `π(q, a) = f *
 noncomputable def normalizeNode (m : α → ℝ) (stopEst : ℝ) (a : α) : ℝ :=
   ((1 - stopEst) / ∑ b : α, m b) * m a
 
+theorem normalizeNode_eq (m : α → ℝ) (stopEst : ℝ) (a : α) :
+    normalizeNode m stopEst a = ((1 - stopEst) / ∑ b : α, m b) * m a := by rfl
+
 theorem sum_normalizeNode {m : α → ℝ} {stopEst : ℝ} (hs : ∑ b : α, m b ≠ 0) :
     ∑ a : α, normalizeNode m stopEst a = 1 - stopEst := by
   unfold normalizeNode
@@ -705,21 +725,44 @@ noncomputable def dfsPathProbAux (P : List α → ℝ) (w : List α → α → �
     let transEst := normalizeNode (w pref) stopEst a
     dfsPathProbAux P w (pref ++ [a]) (p * transEst) rest
 
+@[simp]
+theorem dfsPathProbAux_nil (P : List α → ℝ) (w : List α → α → ℝ) (pref : List α) (p : ℝ) :
+    dfsPathProbAux P w pref p [] = p := by rfl
+
+@[simp]
+theorem dfsPathProbAux_cons (P : List α → ℝ) (w : List α → α → ℝ)
+    (pref : List α) (p : ℝ) (a : α) (rest : List α) :
+    dfsPathProbAux P w pref p (a :: rest) =
+      dfsPathProbAux P w (pref ++ [a]) (p * normalizeNode (w pref) (P pref / p) a) rest := by
+  rfl
+
 /-- Path probability `p` popped at node `x` during Algorithm 4 (`DFS update`). -/
 noncomputable def dfsPathProbWith (P : List α → ℝ) (w : List α → α → ℝ) (x : List α) : ℝ :=
   dfsPathProbAux P w [] 1 x
+
+theorem dfsPathProbWith_eq (P : List α → ℝ) (w : List α → α → ℝ) (x : List α) :
+    dfsPathProbWith P w x = dfsPathProbAux P w [] 1 x := by rfl
 
 /-- Stopping probability estimate `π(q) = P_A(q) / p` assigned at node `x` by Algorithm 4. -/
 noncomputable def dfsStopEstWith (P : List α → ℝ) (w : List α → α → ℝ) (x : List α) : ℝ :=
   P x / dfsPathProbWith P w x
 
+theorem dfsStopEstWith_eq (P : List α → ℝ) (w : List α → α → ℝ) (x : List α) :
+    dfsStopEstWith P w x = P x / dfsPathProbWith P w x := by rfl
+
 /-- Transition probability estimate `π(q, a)` assigned at node `x` by Algorithm 4 + Algorithm 5. -/
 noncomputable def dfsTransEstWith (P : List α → ℝ) (w : List α → α → ℝ) (x : List α) (a : α) : ℝ :=
   normalizeNode (w x) (dfsStopEstWith P w x) a
 
+theorem dfsTransEstWith_eq (P : List α → ℝ) (w : List α → α → ℝ) (x : List α) (a : α) :
+    dfsTransEstWith P w x a = normalizeNode (w x) (dfsStopEstWith P w x) a := by rfl
+
 /-- Modeled string probability `π(x) = p(x) * π(q_x)` on the observation tree after Algorithm 4. -/
 noncomputable def dfsStringProbWith (P : List α → ℝ) (w : List α → α → ℝ) (x : List α) : ℝ :=
   dfsPathProbWith P w x * dfsStopEstWith P w x
+
+theorem dfsStringProbWith_eq (P : List α → ℝ) (w : List α → α → ℝ) (x : List α) :
+    dfsStringProbWith P w x = dfsPathProbWith P w x * dfsStopEstWith P w x := by rfl
 
 theorem dfsPathProbAux_append (P : List α → ℝ) (w : List α → α → ℝ)
     (pref : List α) (p : ℝ) (x y : List α) :
@@ -868,32 +911,33 @@ noncomputable def dfsTransEstLookahead (P : List α → ℝ) (T : PrefixTree α)
     ℝ :=
   dfsTransEstWith P (lookaheadWeight P T) x a
 
+theorem dfsPathProb_eq (P : List α → ℝ) (T : PrefixTree α) (x : List α) :
+    dfsPathProb P T x = dfsPathProbWith P (repairedWeight P T) x := by rfl
+
 @[simp]
 theorem dfsPathProb_nil (P : List α → ℝ) (T : PrefixTree α) :
-    dfsPathProb P T [] = 1 := by
-  rfl
+    dfsPathProb P T [] = 1 := by rfl
 
 theorem dfsPathProb_append_singleton (P : List α → ℝ) (T : PrefixTree α) (x : List α) (a : α) :
     dfsPathProb P T (x ++ [a]) = dfsPathProb P T x * dfsTransEst P T x a :=
   dfsPathProbWith_append_singleton P (repairedWeight P T) x a
 
 theorem dfsStringProb_eq_pathProb_mul_stopEst (P : List α → ℝ) (T : PrefixTree α) (x : List α) :
-    dfsStringProb P T x = dfsPathProb P T x * dfsStopEst P T x := by
-  rfl
+    dfsStringProb P T x = dfsPathProb P T x * dfsStopEst P T x := by rfl
 
 theorem dfsStopEst_eq_div (P : List α → ℝ) (T : PrefixTree α) (x : List α) :
-    dfsStopEst P T x = P x / dfsPathProb P T x := by
-  rfl
+    dfsStopEst P T x = P x / dfsPathProb P T x := by rfl
 
 theorem dfsTransEst_eq_normalize (P : List α → ℝ) (T : PrefixTree α) (x : List α) (a : α) :
     dfsTransEst P T x a =
-      ((1 - dfsStopEst P T x) / ∑ b : α, repairedWeight P T x b) * repairedWeight P T x a := by
-  rfl
+      ((1 - dfsStopEst P T x) / ∑ b : α, repairedWeight P T x b) * repairedWeight P T x a := by rfl
+
+theorem dfsPathProbLiteral_eq (P : List α → ℝ) (T : PrefixTree α) (x : List α) :
+    dfsPathProbLiteral P T x = dfsPathProbWith P (literalWeight P T) x := by rfl
 
 @[simp]
 theorem dfsPathProbLiteral_nil (P : List α → ℝ) (T : PrefixTree α) :
-    dfsPathProbLiteral P T [] = 1 := by
-  rfl
+    dfsPathProbLiteral P T [] = 1 := by rfl
 
 theorem dfsPathProbLiteral_append_singleton (P : List α → ℝ) (T : PrefixTree α) (x : List α)
     (a : α) :
@@ -901,18 +945,30 @@ theorem dfsPathProbLiteral_append_singleton (P : List α → ℝ) (T : PrefixTre
   dfsPathProbWith_append_singleton P (literalWeight P T) x a
 
 theorem dfsStopEstLiteral_eq_div (P : List α → ℝ) (T : PrefixTree α) (x : List α) :
-    dfsStopEstLiteral P T x = P x / dfsPathProbLiteral P T x := by
-  rfl
+    dfsStopEstLiteral P T x = P x / dfsPathProbLiteral P T x := by rfl
 
 theorem dfsTransEstLiteral_eq_normalize (P : List α → ℝ) (T : PrefixTree α) (x : List α) (a : α) :
     dfsTransEstLiteral P T x a =
       ((1 - dfsStopEstLiteral P T x) / ∑ b : α, literalWeight P T x b) *
-        literalWeight P T x a := by
-  rfl
+        literalWeight P T x a := by rfl
 
 theorem dfsStringProbLiteral_eq_mul (P : List α → ℝ) (T : PrefixTree α) (x : List α) :
-    dfsStringProbLiteral P T x = dfsPathProbLiteral P T x * dfsStopEstLiteral P T x := by
-  rfl
+    dfsStringProbLiteral P T x = dfsPathProbLiteral P T x * dfsStopEstLiteral P T x := by rfl
+
+theorem dfsStopEstLookahead_eq_with (P : List α → ℝ) (T : PrefixTree α) (x : List α) :
+    dfsStopEstLookahead P T x = dfsStopEstWith P (lookaheadWeight P T) x := by rfl
+
+theorem dfsStopEstLookahead_eq_div (P : List α → ℝ) (T : PrefixTree α) (x : List α) :
+    dfsStopEstLookahead P T x = P x / dfsPathProbWith P (lookaheadWeight P T) x := by rfl
+
+theorem dfsTransEstLookahead_eq_with (P : List α → ℝ) (T : PrefixTree α) (x : List α) (a : α) :
+    dfsTransEstLookahead P T x a = dfsTransEstWith P (lookaheadWeight P T) x a := by rfl
+
+theorem dfsTransEstLookahead_eq_normalize (P : List α → ℝ) (T : PrefixTree α) (x : List α)
+    (a : α) :
+    dfsTransEstLookahead P T x a =
+      ((1 - dfsStopEstLookahead P T x) / ∑ b : α, lookaheadWeight P T x b) *
+        lookaheadWeight P T x a := by rfl
 
 /-! ### Key Tree-Mass Invariants and Appendix A.4 Proofs (`main.tex:429-484`) -/
 
@@ -984,8 +1040,7 @@ theorem dfsStopEst_le_one {P : List α → ℝ} (hnonneg : ∀ y, 0 ≤ P y)
     Finset.sum_nonneg fun a _ ↦ repairedWeight_nonneg hnonneg T x a
   by_cases hp : dfsPathProb P T x = 0
   · change P x / dfsPathProb P T x ≤ 1
-    rw [hp, div_zero]
-    exact zero_le_one
+    simp [hp]
   · have hp_pos : 0 < dfsPathProb P T x :=
       lt_of_le_of_ne (dfsPathProb_nonneg hnonneg hsum hx) (Ne.symm hp)
     change P x / dfsPathProb P T x ≤ 1
@@ -1231,12 +1286,12 @@ theorem theorem1_transEst_tendsto {P : List α → ℝ} (hP : IsStringDist P)
   dsimp only [Pi.div_apply]
   rw [dfsPathProb_append_singleton, mul_div_cancel_left₀ _ hd.ne']
 
-/-- **Theorem 1 for PDFAs** (`main.tex:464-467`): given an everywhere-proper target PDFA `A` and
-any exhausting observation-tree sequence `T` (in particular `fullTree = fun d ↦ extendFringe^[d]
-root`), at every node `x` with positive reach probability `A.pathProb x > 0`, both the estimated
-stopping probability `π_d(q_x)` and every transition probability `π_d(q_x, a)` converge to the
-true PDFA parameters `A.stopProb (A.mtr A.start x)` and `A.transProb (A.mtr A.start x) a`. -/
-theorem theorem1_pdfa {Q : Type*} {A : PDFA Q α} (hA : A.IsEverywhereProper)
+/-- **Theorem 1 for PDFAs** (`main.tex:464-467`): given a proper target PDFA `A` and any
+exhausting observation-tree sequence `T` (in particular `fullTree = fun d ↦ extendFringe^[d] root`),
+at every node `x` with positive reach probability `A.pathProb x > 0`, both the estimated stopping
+probability `π_d(q_x)` and every transition probability `π_d(q_x, a)` converge to the true PDFA
+parameters `A.stopProb (A.mtr A.start x)` and `A.transProb (A.mtr A.start x) a`. -/
+theorem theorem1_pdfa {Q : Type*} {A : PDFA Q α} (hA : A.IsProper)
     {T : ℕ → PrefixTree α} (hT : PrefixTree.IsExhausting T) {x : List α}
     (hx : 0 < A.pathProb x) (a : α) :
     Tendsto (fun d ↦ dfsStopEst A.stringProb (T d) x)
@@ -1246,8 +1301,8 @@ theorem theorem1_pdfa {Q : Type*} {A : PDFA Q α} (hA : A.IsEverywhereProper)
   have hx_pref : 0 < prefixProb A.stringProb x := by
     rwa [hA.prefixProb_eq_pathProb x]
   rw [hA.stopProb_eq_div_prefixProb hx_pref, hA.transProb_eq_div_prefixProb hx_pref a]
-  exact ⟨theorem1_stopEst_tendsto hA.isProper.isStringDist hT hx_pref,
-    theorem1_transEst_tendsto hA.isProper.isStringDist hT hx_pref a⟩
+  exact ⟨theorem1_stopEst_tendsto hA.isStringDist hT hx_pref,
+    theorem1_transEst_tendsto hA.isStringDist hT hx_pref a⟩
 
 /-- Lookahead Repair 2 eventually matches Repair 1 identically on every fixed node `x` and all its
 ancestors, so Theorem 1 also holds for `initNodeLookahead`. -/
@@ -1271,7 +1326,7 @@ theorem dfsPathProbWith_lookahead_eventually_eq {P : List α → ℝ}
     simp_rw [hw, hpx]
     rfl
 
-theorem theorem1_lookahead_pdfa {Q : Type*} {A : PDFA Q α} (hA : A.IsEverywhereProper)
+theorem theorem1_lookahead_pdfa {Q : Type*} {A : PDFA Q α} (hA : A.IsProper)
     {T : ℕ → PrefixTree α} (hT : PrefixTree.IsExhausting T) {x : List α}
     (hx : 0 < A.pathProb x) (a : α) :
     Tendsto (fun d ↦ dfsStopEstLookahead A.stringProb (T d) x)

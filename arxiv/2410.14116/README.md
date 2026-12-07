@@ -1,8 +1,10 @@
-# Formalization of `arXiv:2410.14116v1`
+# Formalization of `arXiv:2410.14116v6`
+
+> This formalization is of v6 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-1. **Lemma 3.3 (`\label{lemma:Markov_con}`, first inequality, `ZSYModelApproximation.tex` lines 1473–1479 in `arXiv:2410.14116v1`) — degenerate case $M = |\mathbb{U}| = 1$**:
+1. **Lemma 3.3 (`\label{lemma:Markov_con}`, first inequality, `ZSYModelApproximation.tex` lines 1473–1479 in `arXiv:2410.14116v6`) — degenerate case $M = |\mathbb{U}| = 1$**:
    - **Note**: The first inequality states that under Assumption 3.1,
      $$\mathbb{E}\!\left[\|\hat{c}_N - c^{\pi,M}\|_\infty\right] \le C K_1 \|c\|_\infty \frac{1}{\kappa_{\pi,M}}\sqrt{\frac{\log(M|\mathbb{U}|)}{N}} + 2 C_0 \|c\|_\infty M |\mathbb{U}| \exp\!\left(-K_2 \kappa_{\pi,M}^2 N\right)$$
      for an absolute constant $C > 0$. When $M = 1$ and $|\mathbb{U}| = 1$, $\log(M|\mathbb{U}|) = \log 1 = 0$, so the first term vanishes identically for every $C > 0$, while the second term decays exponentially in $N$; however, for a non-constant cost on a multi-state space grouped into a single bin ($M = 1, |\mathbb{U}| = 1$), $\mathbb{E}[|\hat{c}_N - c^{\pi,1}|]$ decays only polynomially ($\Theta(N^{-1/2})$).
@@ -14,14 +16,14 @@
 - **Title**: *Robustness to Model Approximation, Model Learning From Data, and Sample Complexity in Wasserstein Regular MDPs*
 - **Author(s)**: Yichen Zhou, Yanglei Song, Serdar Yüksel
 - **Copyright**: Copyright © 2026 Yichen Zhou, Yanglei Song, Serdar Yüksel (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.14116 (`arXiv:2410.14116v1`); arXiv eess.SY (2026)
+- **Source**: https://arxiv.org/abs/2410.14116 (`arXiv:2410.14116v6`); arXiv eess.SY (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This formalization covers all definitions, assumptions, lemmas, propositions, theorems, corollaries, and examples of `arXiv:2410.14116v1` (`ZSYModelApproximation.tex`), together with the unweighted Rudolf–Schweizer invariant-measure bound in Section 5 and Appendices A.1, B.1, and B.2. Every theorem is proved strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external axioms or `sorry`s.
+This formalization covers all definitions, assumptions, lemmas, propositions, theorems, corollaries, and examples of `arXiv:2410.14116v6` (`ZSYModelApproximation.tex`), together with the unweighted Rudolf–Schweizer invariant-measure bound in Section 5 and Appendices A.1, B.1, and B.2. Every theorem is proved strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external axioms or `sorry`s.
 
 All paper declarations live inside `namespace Papers.arxiv_2410_14116` and are stated directly on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers (`ProbabilityTheory.Kernel`, `ProbabilityTheory.Kernel.traj`, `TauCeti.wassersteinEDist 1`, `TauCeti.Probability.empiricalMeasure`, `MeasureTheory.exists_measurable_mem_argmaxCorrespondence_of_upperSemicontinuous`, `PaperLib.Probability.EmpiricalProcess`, and `PaperLib.Probability.Concentration.Bennett`). The reusable Fournier–Guillin (2015) empirical Wasserstein-1 moment rate on Euclidean spaces is proved from first principles in `PaperLib.MeasureTheory.OptimalTransport.{FournierGuillinHaar,FournierGuillinSeries,FournierGuillinRate}`.
 
@@ -29,7 +31,7 @@ Note on Examples 4.1–4.2: the formalization proves the exact robustness and sa
 
 ## Module Structure
 
-| Module | Paper Coverage (`arXiv:2410.14116v1`) |
+| Module | Paper Coverage (`arXiv:2410.14116v6`) |
 |:--- |:--- |
 | `Papers/arxiv_2410_14116.lean` | Public umbrella exporting all modules below |
 | `Papers/arxiv_2410_14116/Defs.lean` | Section 1: controlled transition kernels, `AdmissiblePolicy`, Ionescu–Tulcea trajectory measure, $J_\beta, J_\beta^*, J_\infty, J_\infty^*$, $d_f$, $d_{W_1}$, Lemma 1.1, Assumptions 1.1, 1.2, 2.1, 2.2, Definition 2.1 |

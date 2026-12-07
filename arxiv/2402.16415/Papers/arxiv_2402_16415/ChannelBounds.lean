@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Anastasios Papazafeiropoulos, Jiancheng An,
    Pandelis Kourtessis, Tharmalingam Ratnarajah, Symeon Chatzinotas, "Achievable Rate
    Optimization for Stacked Intelligent Metasurface-Assisted Holographic MIMO Communications",
-   arXiv:2402.16415 (v1), https://arxiv.org/abs/2402.16415. Original paper copyright (c) 2024
+   arXiv:2402.16415 (v2), https://arxiv.org/abs/2402.16415. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ This module establishes the uniform Frobenius norm bounds and Lipschitz constant
 feasible set `simFeasibleSet cfg` for the transmit and receive SIM transfer matrices, the
 noise-normalized effective channel `normalizedChannel`, the resolvent `gramKernel`, and the
 covariance gradient `covGrad` (Proposition 1, first component, in Papazafeiropoulos et al.,
-arXiv:2402.16415v1).
+arXiv:2402.16415v2).
 
 ## Main declarations
 

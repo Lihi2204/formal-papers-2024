@@ -1,10 +1,12 @@
-# A Convergence Not Metrizable (`arXiv:2410.12792v1`)
+# A Convergence Not Metrizable (`arXiv:2410.12792v2`)
 
-Lean 4 formalization of Luis David Rivera, *A convergence not metrizable* (`arXiv:2410.12792v1`), proved completely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Luis David Rivera, *A convergence not metrizable* (`arXiv:2410.12792v2`), proved completely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-No mathematical discrepancies were found in the compiled statements of Luis David Rivera, *A convergence not metrizable* (`A_convergence_not_metrizable.tex`, `arXiv:2410.12792v1`).
+No mathematical discrepancies were found in the compiled statements of Luis David Rivera, *A convergence not metrizable* (`A_convergence_not_metrizable.tex`, `arXiv:2410.12792v2`).
 
 ### Minor Convention Alignments
 
@@ -16,14 +18,14 @@ No mathematical discrepancies were found in the compiled statements of Luis Davi
 - **Title**: *A convergence not metrizable*
 - **Author(s)**: Luis David Rivera
 - **Copyright**: Copyright © 2025 Luis David Rivera (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.12792 (`arXiv:2410.12792v1`); arXiv math.GM (2025)
+- **Source**: https://arxiv.org/abs/2410.12792 (`arXiv:2410.12792v2`); arXiv math.GM (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-This formalization covers all definitions, examples, intermediate proof constructions, and the main non-metrizability theorem in `A_convergence_not_metrizable.tex` (`arXiv:2410.12792v1`):
+This formalization covers all definitions, examples, intermediate proof constructions, and the main non-metrizability theorem in `A_convergence_not_metrizable.tex` (`arXiv:2410.12792v2`):
 
 - **Strongly second countable spaces** (`Papers.arxiv_2410_12792.IsStronglySecondCountable` in `Papers/arxiv_2410_12792/Defs.lean`): topological (in particular, metric) spaces $M$ possessing a countable dense subset $D \subseteq M$ whose complement $M \setminus D$ is also dense.
 - **Structural properties and `ℝ` witness** (`Papers/arxiv_2410_12792/Defs.lean`):
@@ -43,4 +45,4 @@ This formalization covers all definitions, examples, intermediate proof construc
 - `Papers/arxiv_2410_12792.lean`: root module exporting `Defs` and `NonMetrizable`.
 - `Papers/arxiv_2410_12792/Defs.lean`: strongly second countable spaces, enumeration properties, path-component characterization, and $\mathbb{R}$ examples.
 - `Papers/arxiv_2410_12792/NonMetrizable.lean`: Urysohn approximations, Baire class one generic continuity, main non-metrizability theorem, and $\mathbb{R} \to \mathbb{R}$ corollary.
-- `## Formalization Notes`: formalization notes on source conventions (`arXiv:2410.12792v1`).
+- `## Formalization Notes`: formalization notes on source conventions (`arXiv:2410.12792v2`).

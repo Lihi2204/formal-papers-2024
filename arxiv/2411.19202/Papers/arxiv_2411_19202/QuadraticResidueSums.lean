@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 # Sums of Quadratic Residues and Consecutive Residue Pairs
 
 This module completes the formalization of Section 2 of Sam Adriaensen and Zsuzsa Weiner,
-*"Points below a parabola in affine planes of prime order"* (arXiv:2411.19202v1), under standard
+*"Points below a parabola in affine planes of prime order"* (arXiv:2411.19202v2), under standard
 Lean axioms:
 
 - Lebesgue's exact formulas (`lebesgue_sum_squares`, `Res:Lebesgue`) and Pólya–Vinogradov-derived

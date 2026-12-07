@@ -35,21 +35,21 @@ Genuine-carrier counterexamples proving necessity of the repaired hypotheses and
   quadratic counterexample (`T = 200`, `lam = 1`, `x0 = 0`) refuting the reversed switching weights
   `∑_{t=1}^{T-1} t * B(Σ_{T-t}, Σ_{T-t+1})` even when `lam * L ≤ 1` and `(2 * lam * T)⁻¹` hold.
 * `Papers.arxiv_2411_11747.agsadam_c1_sign_counterexample`: `d = 1` Huber counterexample refuting
-  the subtracted `- ∑ B` sign in the definition of `C_1` in `\label{thm:adam_theorem4}`.
+  the subtracted `- ∑ B` sign in the definition of `C_1` in Theorem D.2 (`main.tex:1873`).
 * `Papers.arxiv_2411_11747.agsadam_lemma19_M_sq_counterexample`: `d = 1` Huber counterexample
   (`M = 10⁻⁴`, `eps = 10⁻⁸`) refuting the unamended second-moment hypothesis `𝔼[‖∇ f_k‖²] ≤ M`
-  in the Lemma C.1 lower bound at `t = 0` (`Θ₁ < D₀`) and `t = 1` (`Θ₂ < D₁`).
+  in the Lemma D.1 lower bound at `t = 0` (`Θ₁ < D₀`) and `t = 1` (`Θ₂ < D₁`).
 * `Papers.arxiv_2411_11747.agsadam_rate_M_sq_counterexample`: `d = 1` Huber counterexample
-  refuting the unamended second-moment hypothesis `𝔼[‖∇ f_k‖²] ≤ M` in the Theorem C.1 rate bound
+  refuting the unamended second-moment hypothesis `𝔼[‖∇ f_k‖²] ≤ M` in the Theorem D.2 rate bound
   at `T = 1` (for both the original `C3` and the repaired `C3`).
 
 ## Source correspondence
 
 From `main.tex` (`arXiv:2411.11747v1`):
 
-* `\label{thm:AGSmoothGD_convex}`: `agsgd_convex_reversed_weights_counterexample`.
-* `\label{lem:adam_lemma19}`: `agsadam_lemma19_M_sq_counterexample`.
-* `\label{thm:adam_theorem4}`: `agsadam_c1_sign_counterexample`,
+* Theorem 3.1 (`main.tex:436`): `agsgd_convex_reversed_weights_counterexample`.
+* Lemma D.1 (`main.tex:1605`): `agsadam_lemma19_M_sq_counterexample`.
+* Theorem D.2 (`main.tex:1854`): `agsadam_c1_sign_counterexample`,
   `agsadam_rate_M_sq_counterexample`.
 -/
 
@@ -156,19 +156,36 @@ private lemma scaledHuber1D_hasLipschitzGrad :
       simpa [sq_abs] using sq_le_sq' (abs_le.1 h1).1 (abs_le.1 h1).2
     exact (abs_le_of_sq_le_sq' hsq (by positivity)).2
 
-private lemma abs_gaussianSmooth_sub_le_normSqSum {d : ℕ} {L : ℝ}
-    {f : EuclideanSpace ℝ (Fin d) → ℝ}
-    {gradf : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
-    (hf : TauCeti.HasLipschitzGrad L f gradf) (S : ℕ → Matrix (Fin d) (Fin d) ℝ) :
-    let S0 : ℕ → Matrix (Fin d) (Fin d) ℝ := fun t ↦ if t = 0 then 0 else S (t - 1)
-    ∀ s t x, |gaussianSmooth (S0 s) f x - gaussianSmooth (S0 t) f x| ≤
-      (L * (d : ℝ) / 4) * (‖S0 s‖ ^ 2 + ‖S0 t‖ ^ 2) := by
-  intro S0 s t x
-  have hs := abs_gaussianSmooth_sub_le hf (S0 s) x
-  have ht := abs_gaussianSmooth_sub_le hf (S0 t) x
-  have htri := abs_sub_le (gaussianSmooth (S0 s) f x) (f x) (gaussianSmooth (S0 t) f x)
-  rw [abs_sub_comm (f x)] at htri
-  linarith
+private lemma abs_gaussianSmooth_sub_le_fin1 {L : ℝ}
+    {f : EuclideanSpace ℝ (Fin 1) → ℝ}
+    {gradf : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1)}
+    (hf : TauCeti.HasLipschitzGrad L f gradf) (S₁ S₂ : Matrix (Fin 1) (Fin 1) ℝ)
+    (x : EuclideanSpace ℝ (Fin 1)) :
+    |gaussianSmooth S₁ f x - gaussianSmooth S₂ f x| ≤
+      (L * (1 : ℝ) / 4) * ‖S₁ ^ 2 - S₂ ^ 2‖ := by
+  have h1symm : S₁.IsSymm := by
+    rw [Matrix.IsSymm]; ext i j; rw [Subsingleton.elim i 0, Subsingleton.elim j 0]; simp
+  have h2symm : S₂.IsSymm := by
+    rw [Matrix.IsSymm]; ext i j; rw [Subsingleton.elim i 0, Subsingleton.elim j 0]; simp
+  have hord : (S₂ ^ 2 - S₁ ^ 2).PosSemidef ∨ (S₁ ^ 2 - S₂ ^ 2).PosSemidef := by
+    have hdiag : ∀ A : Matrix (Fin 1) (Fin 1) ℝ, A = Matrix.diagonal ![A 0 0] := fun A ↦ by
+      ext i j; rw [Subsingleton.elim i 0, Subsingleton.elim j 0]; simp
+    rcases le_total ((S₁ ^ 2) 0 0) ((S₂ ^ 2) 0 0) with hle | hle
+    · left; rw [hdiag (S₂ ^ 2 - S₁ ^ 2)]
+      exact Matrix.posSemidef_diagonal_iff.mpr fun i ↦ by
+        rw [Subsingleton.elim i 0]
+        simp only [Matrix.cons_val_zero, Matrix.sub_apply]
+        exact sub_nonneg.2 hle
+    · right; rw [hdiag (S₁ ^ 2 - S₂ ^ 2)]
+      exact Matrix.posSemidef_diagonal_iff.mpr fun i ↦ by
+        rw [Subsingleton.elim i 0]
+        simp only [Matrix.cons_val_zero, Matrix.sub_apply]
+        exact sub_nonneg.2 hle
+  have hbd := abs_gaussianSmooth_sub_le_of_posSemidef h1symm h2symm hord hf x
+  rw [Nat.cast_one] at hbd
+  have hnorm_symm : ‖S₂ ^ 2 - S₁ ^ 2‖ = ‖S₁ ^ 2 - S₂ ^ 2‖ := norm_sub_rev _ _
+  rw [hnorm_symm] at hbd
+  exact hbd
 
 private lemma fin1_hasGradientAt_and_finAvg_smooth
     {f : Fin 1 → EuclideanSpace ℝ (Fin 1) → ℝ}
@@ -752,10 +769,11 @@ section AdamErrataCounterexamples
 
 /-- Genuine-carrier counterexample refuting the subtracted `- ∑ B` sign in `C_1` of the
 finite-horizon AGS-Adam bound: on `d = 1`, `K = 2` with `f k x = Optimization.huber 1 (x 0)`
-(`L = 1`, `M = 1`, `fStar = 0`), `x0 = 0`, `S t = diag(2)`, `B S₁ S₂ = (1/4) * (‖S₁‖^2 + ‖S₂‖^2)`,
-`eps = 1`, `beta t = 1/2`, `theta t = 9999/10000`, `eta t = 1/100`, `M_tilde = 1 > 0`, and
-`T = 1`, all standing hypotheses hold yet the RHS with `- B` is strictly negative while
-`𝔼[‖∇ f_{S 0}(x₀)‖^2] ≥ 0`. -/
+(`L = 1`, `M = 1`, `fStar = 0`), `x0 = 0`, `S t = diag(2)`, `B S₁ S₂ = (1/4) * ‖S₁^2 - S₂^2‖`,
+`B_tilde S₁ S₂ = ‖S₁ - S₂‖ * √(1 / 2)`, `eps = 1`, `beta t = 1/2`, `theta t = 9999/10000`,
+`alpha t = eta t = 1/100`, `M_tilde = 1 > 0`, and `T = 1`, all standing hypotheses hold (including
+`Summable (fun t ↦ B (S0 (t + 1)) (S0 t))` since `B (S0 (t + 1)) (S0 t) = 0` for `t ≥ 1`) yet
+the RHS with `- B` is strictly negative while `𝔼[‖∇ f_{S 0}(x₀)‖^2] ≥ 0`. -/
 theorem agsadam_c1_sign_counterexample :
     let f : Fin 2 → EuclideanSpace ℝ (Fin 1) → ℝ := fun _ x ↦ Optimization.huber 1 (x 0)
     let gradf : Fin 2 → EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) :=
@@ -766,9 +784,12 @@ theorem agsadam_c1_sign_counterexample :
     let beta : ℕ → ℝ := fun _ ↦ 1 / 2
     let theta : ℕ → ℝ := fun _ ↦ 9999 / 10000
     let eta : ℕ → ℝ := fun _ ↦ 1 / 100
+    let alpha : ℕ → ℝ := fun _ ↦ 1 / 100
     let eps : ℝ := 1
     let B : Matrix (Fin 1) (Fin 1) ℝ → Matrix (Fin 1) (Fin 1) ℝ → ℝ :=
-      fun S₁ S₂ ↦ (1 / 4 : ℝ) * (‖S₁‖ ^ 2 + ‖S₂‖ ^ 2)
+      fun S₁ S₂ ↦ (1 / 4 : ℝ) * ‖S₁ ^ 2 - S₂ ^ 2‖
+    let B_tilde : Matrix (Fin 1) (Fin 1) ℝ → Matrix (Fin 1) (Fin 1) ℝ → ℝ :=
+      fun S₁ S₂ ↦ 1 * ‖S₁ - S₂‖ * Real.sqrt ((1 : ℝ) / 2)
     let fBar := fun y ↦ (2 : ℝ)⁻¹ * ∑ k : Fin 2, f k y
     let gradfBar := fun y ↦ (2 : ℝ)⁻¹ • ∑ k : Fin 2, gradf k y
     let C1_paper := (Real.sqrt (1 ^ 2 + eps) / (1 - (1 / 2 : ℝ))) *
@@ -780,17 +801,23 @@ theorem agsadam_c1_sign_counterexample :
     (∀ k : Fin 2, ∀ x, HasGradientAt (f k) (gradf k x) x) ∧
       TauCeti.HasLipschitzGrad 1 fBar gradfBar ∧
       (∀ x, (0 : ℝ) ≤ fBar x) ∧ (∀ k x, ‖gradf k x‖ ≤ 1) ∧
+      (∀ t, (S t).IsSymm ∧ (S t).PosDef) ∧
       (∀ t, 0 ≤ beta t ∧ beta t ≤ (1 / 2 : ℝ)) ∧
       (∀ t, 0 < theta t ∧ theta t < 1) ∧ (∀ t, 0 < eta t) ∧
+      Antitone alpha ∧ (∀ t, 1 * alpha t ≤ eta t ∧ eta t ≤ 1 * alpha t) ∧
       (∀ s t x, |gaussianSmooth (S0 s) fBar x - gaussianSmooth (S0 t) fBar x| ≤
         B (S0 s) (S0 t)) ∧
+      Summable (fun t ↦ B (S0 (t + 1)) (S0 t)) ∧
+      (∀ S₁ S₂ x, ‖gaussianSmoothGrad S₁ gradfBar x - gaussianSmoothGrad S₂ gradfBar x‖ ≤
+        B_tilde S₁ S₂) ∧
+      (∀ t, B_tilde (S (t + 1)) (S t) ≤ 1 * eta t) ∧
       ¬ (∃ t < 1,
           ∫ ω, ‖gaussianSmoothGrad (S t) gradfBar
               (agsadamIter S f beta theta eps eta x0 ω t).x‖ ^ 2
               ∂(unifSampleMeasure 2 (by norm_num)) ≤
             (C1_paper + C2 * ∑ t ∈ Finset.range 1, eta t * (1 - theta t) +
               C3_paper * ∑ t ∈ Finset.range 1, eta t ^ 2) / ∑ t ∈ Finset.range 1, eta t) := by
-  intro f gradf x0 S S0 beta theta eta eps B fBar gradfBar C1_paper C2 C3_paper
+  intro f gradf x0 S S0 beta theta eta alpha eps B B_tilde fBar gradfBar C1_paper C2 C3_paper
   have hf_smooth : ∀ k : Fin 2, TauCeti.HasLipschitzGrad 1 (f k) (gradf k) :=
     fun _ ↦ huber1D_one_err_hasLipschitzGrad
   have hf : ∀ k : Fin 2, ∀ x, HasGradientAt (f k) (gradf k x) x := fun k x ↦
@@ -806,12 +833,35 @@ theorem agsadam_c1_sign_counterexample :
     simp only [gradf, Finset.univ_unique, Fin.default_eq_zero, Finset.sum_singleton,
       Real.norm_eq_abs, sq_abs, Matrix.cons_val_zero, Real.sqrt_sq_eq_abs]
     exact abs_huberDeriv_one_le_err (x 0)
+  have hS : ∀ t, (S t).IsSymm ∧ (S t).PosDef := fun _ ↦
+    ⟨Matrix.isSymm_diagonal _,
+      Matrix.posDef_diagonal_iff.2 fun i ↦ by rw [Subsingleton.elim i 0]; norm_num⟩
   have hB : ∀ s t x, |gaussianSmooth (S0 s) fBar x - gaussianSmooth (S0 t) fBar x| ≤
       B (S0 s) (S0 t) := fun s t x ↦
-    (abs_gaussianSmooth_sub_le_normSqSum hfBar S s t x).trans_eq
-      (by dsimp only [B, S0]; simp only [Nat.cast_one]; ring)
-  refine ⟨hf, hfBar, hmin, hM, fun _ ↦ ⟨by norm_num, le_rfl⟩, fun _ ↦ ⟨by norm_num, by norm_num⟩,
-    fun _ ↦ by norm_num, hB, ?_⟩
+    (abs_gaussianSmooth_sub_le_fin1 hfBar (S0 s) (S0 t) x).trans_eq
+      (by dsimp only [B]; ring)
+  have hB_sum : Summable (fun t ↦ B (S0 (t + 1)) (S0 t)) := by
+    rw [← summable_nat_add_iff 1]
+    have hzero : (fun t : ℕ ↦ B (S0 (t + 1 + 1)) (S0 (t + 1))) = fun _ ↦ 0 := by
+      ext t
+      have h1 : S0 (t + 1 + 1) = Matrix.diagonal ![2] := rfl
+      have h2 : S0 (t + 1) = Matrix.diagonal ![2] := rfl
+      simp [B, h1, h2]
+    rw [hzero]
+    exact summable_zero
+  have hB_tilde : ∀ S₁ S₂ x,
+      ‖gaussianSmoothGrad S₁ gradfBar x - gaussianSmoothGrad S₂ gradfBar x‖ ≤ B_tilde S₁ S₂ :=
+    fun S₁ S₂ x ↦
+      (norm_gaussianSmoothGrad_sub_gaussianSmoothGrad_le_firstOrder hfBar S₁ S₂ x).trans_eq
+        (by dsimp only [B_tilde]; rw [Nat.cast_one])
+  have hB_tilde_le : ∀ t, B_tilde (S (t + 1)) (S t) ≤ 1 * eta t := fun _ ↦ by
+    dsimp only [B_tilde, S, eta]
+    simp only [sub_self, norm_zero, mul_zero, zero_mul, one_mul]
+    norm_num
+  refine ⟨hf, hfBar, hmin, hM, hS, fun _ ↦ ⟨by norm_num, le_rfl⟩,
+    fun _ ↦ ⟨by norm_num, by norm_num⟩, fun _ ↦ by norm_num, fun _ _ _ ↦ le_rfl,
+    fun _ ↦ ⟨by norm_num [alpha, eta], by norm_num [alpha, eta]⟩, hB, hB_sum, hB_tilde,
+    hB_tilde_le, ?_⟩
   rintro ⟨t, _, hle⟩
   have hlhs_nn : 0 ≤ ∫ ω, ‖gaussianSmoothGrad (S t) gradfBar
       (agsadamIter S f beta theta eps eta x0 ω t).x‖ ^ 2
@@ -820,14 +870,13 @@ theorem agsadam_c1_sign_counterexample :
     dsimp only [fBar, f, x0]
     rw [Fin.sum_univ_two]
     simp
-  have hS01 : ‖S0 1‖ = 2 := by
-    have h1 : S0 1 = S 0 := rfl
-    rw [h1, matrix_fin1_opNorm_err]
-    simp [S]
   have hB10 : B (S0 1) (S0 0) = 1 := by
-    have h0 : S0 0 = 0 := rfl
+    have hsq : S0 1 ^ 2 - S0 0 ^ 2 = Matrix.diagonal ![4] := by
+      ext i j; rw [Subsingleton.elim i 0, Subsingleton.elim j 0]; simp [S0, S, sq]; norm_num
+    have hnorm : ‖S0 1 ^ 2 - S0 0 ^ 2‖ = 4 := by
+      rw [hsq, matrix_fin1_opNorm_err]; simp
     dsimp only [B]
-    rw [h0, norm_zero, zero_pow two_ne_zero, add_zero, hS01]
+    rw [hnorm]
     norm_num
   have hsqrt2 : (1 : ℝ) < Real.sqrt 2 ∧ Real.sqrt 2 < 2 := by
     refine ⟨by rw [← Real.sqrt_one]; exact Real.sqrt_lt_sqrt zero_le_one one_lt_two, ?_⟩
@@ -851,7 +900,7 @@ theorem agsadam_c1_sign_counterexample :
     div_neg_of_neg_of_pos (by linarith) (by dsimp only [eta]; norm_num)
   linarith
 
-/-- Counterexample showing Lemma C.1 (`\label{lem:adam_lemma19}`, `main.tex:1613-1627`) is false
+/-- Counterexample showing Lemma D.1 (`main.tex:1605-1628`) is false
 under its stated hypothesis `𝔼[‖∇ f_k‖²] ≤ M` (`M = 10⁻⁴`) instead of `‖∇ f_k(x)‖ ≤ M`: on
 `d = 1`, `K = 1` with `f_0(x) = 10⁻⁴ * Optimization.huber 1 (100 * x₀)` (`‖∇ f_0‖ ≤ 10⁻²`, so
 `𝔼[‖∇ f_0‖²] ≤ 10⁻⁴ = M`), `x₀ = 1/50`, `S t = diag(1/10000)`, `beta t = 0`, `theta t = 1/2`,
@@ -1129,9 +1178,10 @@ theorem agsadam_lemma19_M_sq_counterexample :
       linarith only [hterm1, hterm2_eq]
     linarith only [hle, htheta2_ub, hD1_lb]
 
-/-- Counterexample showing Theorem C.1 (`\label{thm:adam_theorem4}`, `main.tex:1854-1877`) is false
+/-- Counterexample showing Theorem D.2 (`main.tex:1854-1877`) is false
 under its stated hypothesis `𝔼[‖∇ f_k‖²] ≤ M` (`M = 10⁻⁴`) instead of `‖∇ f_k(x)‖ ≤ M`, for both
-the original `C3` and the repaired `C3` at `T = 1`. -/
+the original `C3` and the repaired `C3` at `T = 1` (with `B S₁ S₂ = (1/4) * ‖S₁^2 - S₂^2‖`,
+so `Summable (fun t ↦ B (S0 (t + 1)) (S0 t))` holds). -/
 theorem agsadam_rate_M_sq_counterexample :
     let f : Fin 1 → EuclideanSpace ℝ (Fin 1) → ℝ :=
       fun _ x ↦ (1 / 10000 : ℝ) * Optimization.huber 1 (100 * x 0)
@@ -1147,8 +1197,11 @@ theorem agsadam_rate_M_sq_counterexample :
     let beta : ℕ → ℝ := fun _ ↦ 0
     let theta : ℕ → ℝ := fun _ ↦ 1 / 2
     let eta : ℕ → ℝ := fun _ ↦ 1 / 100
+    let alpha : ℕ → ℝ := fun _ ↦ 1 / 100
     let B : Matrix (Fin 1) (Fin 1) ℝ → Matrix (Fin 1) (Fin 1) ℝ → ℝ :=
-      fun S₁ S₂ ↦ (1 * (1 : ℝ) / 4) * (‖S₁‖ ^ 2 + ‖S₂‖ ^ 2)
+      fun S₁ S₂ ↦ (1 * (1 : ℝ) / 4) * ‖S₁ ^ 2 - S₂ ^ 2‖
+    let B_tilde : Matrix (Fin 1) (Fin 1) ℝ → Matrix (Fin 1) (Fin 1) ℝ → ℝ :=
+      fun S₁ S₂ ↦ 1 * ‖S₁ - S₂‖ * Real.sqrt ((1 : ℝ) / 2)
     let C1_rep := (Real.sqrt (M ^ 2 + eps) / (1 - (0 : ℝ))) *
       ((fBar x0 - 0) + ∑ t ∈ Finset.range 1, B (S0 (t + 1)) (S0 t))
     let C2 := (Real.sqrt (1 : ℝ) * M ^ 4 * 1 * Real.sqrt (M ^ 2 + eps)) /
@@ -1161,8 +1214,16 @@ theorem agsadam_rate_M_sq_counterexample :
       TauCeti.HasLipschitzGrad 1 fBar gradfBar ∧
       (∀ x, (0 : ℝ) ≤ fBar x) ∧
       (∀ x, (1 : ℝ)⁻¹ * ∑ k : Fin 1, ‖gradf k x‖ ^ 2 ≤ M) ∧
+      (∀ t, (S t).IsSymm ∧ (S t).PosDef) ∧
+      (∀ t, 0 ≤ beta t ∧ beta t ≤ (0 : ℝ)) ∧
+      (∀ t, 0 < theta t ∧ theta t < 1) ∧ (∀ t, 0 < eta t) ∧
+      Antitone alpha ∧ (∀ t, 1 * alpha t ≤ eta t ∧ eta t ≤ 1 * alpha t) ∧
       (∀ s t x, |gaussianSmooth (S0 s) fBar x - gaussianSmooth (S0 t) fBar x| ≤
         B (S0 s) (S0 t)) ∧
+      Summable (fun t ↦ B (S0 (t + 1)) (S0 t)) ∧
+      (∀ S₁ S₂ x, ‖gaussianSmoothGrad S₁ gradfBar x - gaussianSmoothGrad S₂ gradfBar x‖ ≤
+        B_tilde S₁ S₂) ∧
+      (∀ t, B_tilde (S (t + 1)) (S t) ≤ 1 * eta t) ∧
       ¬ (∃ t < 1,
           ∫ ω, ‖gaussianSmoothGrad (S t) gradfBar
               (agsadamIter S f beta theta eps eta x0 ω t).x‖ ^ 2
@@ -1175,7 +1236,8 @@ theorem agsadam_rate_M_sq_counterexample :
               ∂(unifSampleMeasure 1 (by norm_num)) ≤
             (C1_rep + C2 * ∑ t ∈ Finset.range 1, eta t * (1 - theta t) +
               C3_pap * ∑ t ∈ Finset.range 1, eta t ^ 2) / ∑ t ∈ Finset.range 1, eta t) := by
-  intro f gradf fBar gradfBar M eps x0 S S0 beta theta eta B C1_rep C2 C3_rep C3_pap
+  intro f gradf fBar gradfBar M eps x0 S S0 beta theta eta alpha B B_tilde
+    C1_rep C2 C3_rep C3_pap
   have hf_smooth : ∀ k : Fin 1, TauCeti.HasLipschitzGrad 1 (f k) (gradf k) :=
     fun _ ↦ scaledHuber1D_hasLipschitzGrad
   obtain ⟨hf, hfBar⟩ := fin1_hasGradientAt_and_finAvg_smooth hf_smooth
@@ -1193,10 +1255,30 @@ theorem agsadam_rate_M_sq_counterexample :
       simpa [sq_abs] using sq_le_sq' (abs_le.1 (abs_huberDeriv_one_le_err _)).1
         (abs_le.1 (abs_huberDeriv_one_le_err _)).2
     dsimp only [M]; nlinarith
+  have hS : ∀ t, (S t).IsSymm ∧ (S t).PosDef := fun _ ↦
+    ⟨Matrix.isSymm_diagonal _,
+      Matrix.posDef_diagonal_iff.2 fun i ↦ by rw [Subsingleton.elim i 0]; norm_num⟩
   have hB : ∀ s t x, |gaussianSmooth (S0 s) fBar x - gaussianSmooth (S0 t) fBar x| ≤
       B (S0 s) (S0 t) := fun s t x ↦
-    (abs_gaussianSmooth_sub_le_normSqSum hfBar S s t x).trans_eq
-      (by dsimp only [B, S0]; simp only [Nat.cast_one])
+    abs_gaussianSmooth_sub_le_fin1 hfBar (S0 s) (S0 t) x
+  have hB_sum : Summable (fun t ↦ B (S0 (t + 1)) (S0 t)) := by
+    rw [← summable_nat_add_iff 1]
+    have hzero : (fun t : ℕ ↦ B (S0 (t + 1 + 1)) (S0 (t + 1))) = fun _ ↦ 0 := by
+      ext t
+      have h1 : S0 (t + 1 + 1) = Matrix.diagonal ![1 / 10000] := rfl
+      have h2 : S0 (t + 1) = Matrix.diagonal ![1 / 10000] := rfl
+      simp [B, h1, h2]
+    rw [hzero]
+    exact summable_zero
+  have hB_tilde : ∀ S₁ S₂ x,
+      ‖gaussianSmoothGrad S₁ gradfBar x - gaussianSmoothGrad S₂ gradfBar x‖ ≤ B_tilde S₁ S₂ :=
+    fun S₁ S₂ x ↦
+      (norm_gaussianSmoothGrad_sub_gaussianSmoothGrad_le_firstOrder hfBar S₁ S₂ x).trans_eq
+        (by dsimp only [B_tilde]; rw [Nat.cast_one])
+  have hB_tilde_le : ∀ t, B_tilde (S (t + 1)) (S t) ≤ 1 * eta t := fun _ ↦ by
+    dsimp only [B_tilde, S, eta]
+    simp only [sub_self, norm_zero, mul_zero, zero_mul, one_mul]
+    norm_num
   have hx0_coord : x0 0 = 1 / 50 := by simp [x0]
   have hlhs_ge : (99 / 10000 : ℝ) ^ 2 ≤
       ∫ ω, ‖gaussianSmoothGrad (S 0) gradfBar
@@ -1246,12 +1328,12 @@ theorem agsadam_rate_M_sq_counterexample :
         Optimization.huber_of_lt_abs (by norm_num : (1 : ℝ) < |(2 : ℝ)|)]
       norm_num
     have hB10 : B (S0 1) (S0 0) = 1 / 400000000 := by
-      have h0 : S0 0 = 0 := rfl
-      have h1 : ‖S0 1‖ = 1 / 10000 := by
-        have hs : S0 1 = S 0 := rfl
-        rw [hs, matrix_fin1_opNorm_err]; simp [S]
+      have hsq : S0 1 ^ 2 - S0 0 ^ 2 = Matrix.diagonal ![1 / 100000000] := by
+        ext i j; rw [Subsingleton.elim i 0, Subsingleton.elim j 0]; simp [S0, S, sq]; norm_num
+      have hnorm : ‖S0 1 ^ 2 - S0 0 ^ 2‖ = 1 / 100000000 := by
+        rw [hsq, matrix_fin1_opNorm_err]; simp
       dsimp only [B]
-      rw [h0, norm_zero, zero_pow two_ne_zero, add_zero, h1]
+      rw [hnorm]
       norm_num
     have heps_rpow : eps ^ ((3 : ℝ) / 2) = (1 / 1000000000000 : ℝ) := by
       rw [show eps = (1 / 10000 : ℝ) ^ (2 : ℕ) by norm_num [eps],
@@ -1265,7 +1347,10 @@ theorem agsadam_rate_M_sq_counterexample :
     change _ < (99 / 10000 : ℝ) ^ 2
     ring_nf
     linarith [hsqrt_M]
-  refine ⟨hf, hfBar, hmin, hM_sq, hB, ?_, ?_⟩
+  refine ⟨hf, hfBar, hmin, hM_sq, hS, fun _ ↦ ⟨le_rfl, le_rfl⟩,
+    fun _ ↦ ⟨by norm_num, by norm_num⟩, fun _ ↦ by norm_num, fun _ _ _ ↦ le_rfl,
+    fun _ ↦ ⟨by norm_num [alpha, eta], by norm_num [alpha, eta]⟩, hB, hB_sum, hB_tilde,
+    hB_tilde_le, ?_, ?_⟩
   · rintro ⟨t, ht, hle⟩
     have ht0 : t = 0 := by omega
     subst ht0

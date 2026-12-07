@@ -1,10 +1,12 @@
 # New Generalizations of Morrie's Law and the Euler Product Formula
 
-Lean 4 formalization of Carlos A. Pérez Aparicio, *"New Generalizations of Morrie's Law and the Euler Product Formula"* (`arXiv:2403.09698v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Carlos A. Pérez Aparicio, *"New Generalizations of Morrie's Law and the Euler Product Formula"* (`arXiv:2403.09698v2`).
 
 ## Formalization Notes
 
-The notes below record the mathematical discrepancies encountered when formalizing Carlos A. Pérez Aparicio, *"New Generalizations of Morrie's Law and the Euler Product Formula"* (`arXiv:2403.09698v1`, `main.tex`), together with formal Lean 4 counterexamples and amended statements.
+The notes below record the mathematical discrepancies encountered when formalizing Carlos A. Pérez Aparicio, *"New Generalizations of Morrie's Law and the Euler Product Formula"* (`arXiv:2403.09698v2`, `main.tex`), together with formal Lean 4 counterexamples and amended statements.
 
 ---
 
@@ -76,14 +78,14 @@ $$q^{q^{-n-1}(n(-q)+n+1)} z^{-\left((q-1) q^{-n-1}\right)} \cos^{q^{-n}}(z q^n) 
 - **Title**: *New Generalizations of Morrie's Law and the Euler Product Formula*
 - **Author(s)**: Carlos A. Pérez Aparicio
 - **Copyright**: Copyright © 2024 Carlos A. Pérez Aparicio (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2403.09698 (`arXiv:2403.09698v1`); arXiv math.GM (2024)
+- **Source**: https://arxiv.org/abs/2403.09698 (`arXiv:2403.09698v2`); arXiv math.GM (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Mathematical Scope
 
-All results of `arXiv:2403.09698v1` (Sections 1–3, Equations (1)–(15), Viète's formula, and Example 1 / Table 1) are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no `sorry`s and no external axioms. Every trigonometric, infinite-product, and Gamma-function identity is proved directly on `ℂ` and `ℝ` (with explicit nonvanishing hypotheses where denominators $\sin(\cdot)$ or $\cos(\cdot)$ appear), and two compiled-source discrepancies in Section 3 are formally disproved via explicit counterexamples and proved in amended form (see `## Formalization Notes`):
+All results of `arXiv:2403.09698v2` (Sections 1–3, Equations (1)–(15), Viète's formula, and Example 1 / Table 1) are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no `sorry`s and no external axioms. Every trigonometric, infinite-product, and Gamma-function identity is proved directly on `ℂ` and `ℝ` (with explicit nonvanishing hypotheses where denominators $\sin(\cdot)$ or $\cos(\cdot)$ appear), and two compiled-source discrepancies in Section 3 are formally disproved via explicit counterexamples and proved in amended form (see `## Formalization Notes`):
 
 1. **Section 1 — Morrie's Law, Euler's Sinc Product, and Viète's Formula** ([`Papers/arxiv_2403_09698/MorrieAndEuler.lean`](Papers/arxiv_2403_09698/MorrieAndEuler.lean)):
    - Multiplicative and rational forms of Morrie's cosine product identity (Equation (1)) over `ℂ` and `ℝ` (`morrieLaw_complex`, `morrieLaw_real`), and the cosecant form (Equation (4): `morrieLaw_csc_complex`, `morrieLaw_csc_real`).

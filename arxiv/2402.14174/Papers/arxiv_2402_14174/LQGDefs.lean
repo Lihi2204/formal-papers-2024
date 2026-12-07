@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Justin Lidard, Haimin Hu, Asher Hancock,
    Zixu Zhang, Albert Gimó Contreras, Vikash Modi, Jonathan DeCastro, Deepak Gopinath, Guy
    Rosman, Naomi Ehrich Leonard, María Santos, Jaime Fernández Fisac, "Blending Data-Driven
-   Priors in Dynamic Games", arXiv:2402.14174 (v1), https://arxiv.org/abs/2402.14174. Original
+   Priors in Dynamic Games", arXiv:2402.14174 (v3), https://arxiv.org/abs/2402.14174. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Probability.Distributions.Gaussian.Fernique
 
 Canonical Linear–Quadratic Gaussian (*KL-LQG*) dynamic game structures, affine-Gaussian and
 deterministic affine-Dirac Markov feedback kernels, and second-moment admissible policy classes for
-Lidard et al., *Blending Data-Driven Priors in Dynamic Games* (`arXiv:2402.14174v1`).
+Lidard et al., *Blending Data-Driven Priors in Dynamic Games* (`arXiv:2402.14174v3`).
 
 ## Main declarations
 
@@ -397,8 +397,7 @@ noncomputable def ClosedLoopKLLQGGame.toKLGame {ι : Type*} [Fintype ι] {T : �
 lemma ClosedLoopKLLQGGame.toKLGame_initLaw {ι : Type*} [Fintype ι] {T : ℕ} {nx : Type*}
     [Fintype nx] [DecidableEq nx] {m : ι → Type*} [∀ i, Fintype (m i)] [∀ i, DecidableEq (m i)]
     (G : ClosedLoopKLLQGGame ι T nx m) :
-    G.toKLGame.initLaw = multivariateGaussian G.initMean G.initCov := by
-  rfl
+    G.toKLGame.initLaw = multivariateGaussian G.initMean G.initCov := by rfl
 
 @[simp]
 lemma ClosedLoopKLLQGGame.toKLGame_dyn {ι : Type*} [Fintype ι] {T : ℕ} {nx : Type*}
@@ -406,15 +405,13 @@ lemma ClosedLoopKLLQGGame.toKLGame_dyn {ι : Type*} [Fintype ι] {T : ℕ} {nx :
     (G : ClosedLoopKLLQGGame ι T nx m) (t : Fin (T + 1)) (x : EuclideanSpace ℝ nx)
     (u : ∀ j, EuclideanSpace ℝ (m j)) (d : EuclideanSpace ℝ nx) :
     G.toKLGame.dyn t x u d =
-      (G.A t).toEuclideanLin x + ∑ j, (G.B j t).toEuclideanLin (u j) + d := by
-  rfl
+      (G.A t).toEuclideanLin x + ∑ j, (G.B j t).toEuclideanLin (u j) + d := by rfl
 
 @[simp]
 lemma ClosedLoopKLLQGGame.toKLGame_distLaw {ι : Type*} [Fintype ι] {T : ℕ} {nx : Type*}
     [Fintype nx] [DecidableEq nx] {m : ι → Type*} [∀ i, Fintype (m i)] [∀ i, DecidableEq (m i)]
     (G : ClosedLoopKLLQGGame ι T nx m) (t : Fin (T + 1)) :
-    G.toKLGame.distLaw t = multivariateGaussian 0 G.distCov := by
-  rfl
+    G.toKLGame.distLaw t = multivariateGaussian 0 G.distCov := by rfl
 
 @[simp]
 lemma ClosedLoopKLLQGGame.toKLGame_stageCost {ι : Type*} [Fintype ι] {T : ℕ} {nx : Type*}
@@ -422,23 +419,21 @@ lemma ClosedLoopKLLQGGame.toKLGame_stageCost {ι : Type*} [Fintype ι] {T : ℕ}
     (G : ClosedLoopKLLQGGame ι T nx m) (i : ι) (t : Fin (T + 1)) (x : EuclideanSpace ℝ nx)
     (u : ∀ j, EuclideanSpace ℝ (m j)) :
     G.toKLGame.stageCost i t x u =
-      2⁻¹ * (⟪x, (G.Q i t).toEuclideanLin x⟫ + ∑ j, ⟪u j, (G.R i j t).toEuclideanLin (u j)⟫) := by
-  rfl
+      2⁻¹ * (⟪x, (G.Q i t).toEuclideanLin x⟫ +
+        ∑ j, ⟪u j, (G.R i j t).toEuclideanLin (u j)⟫) := by rfl
 
 @[simp]
 lemma ClosedLoopKLLQGGame.toKLGame_refPolicy {ι : Type*} [Fintype ι] {T : ℕ} {nx : Type*}
     [Fintype nx] [DecidableEq nx] {m : ι → Type*} [∀ i, Fintype (m i)] [∀ i, DecidableEq (m i)]
     (G : ClosedLoopKLLQGGame ι T nx m) (i : ι) (t : Fin (T + 1)) :
     G.toKLGame.refPolicy i t =
-      affineGaussianKernel (G.refGain i t) (G.refOffset i t) (G.refCov i t) := by
-  rfl
+      affineGaussianKernel (G.refGain i t) (G.refOffset i t) (G.refCov i t) := by rfl
 
 @[simp]
 lemma ClosedLoopKLLQGGame.toKLGame_regWeight {ι : Type*} [Fintype ι] {T : ℕ} {nx : Type*}
     [Fintype nx] [DecidableEq nx] {m : ι → Type*} [∀ i, Fintype (m i)] [∀ i, DecidableEq (m i)]
     (G : ClosedLoopKLLQGGame ι T nx m) :
-    G.toKLGame.regWeight = G.regWeight := by
-  rfl
+    G.toKLGame.regWeight = G.regWeight := by rfl
 
 /-- **Open-Loop Reference KL-LQG Dynamic Game**: an $N$-player linear-quadratic dynamic game with
 state-independent Gaussian reference policies
@@ -622,8 +617,8 @@ lemma KLLQGGame.toKLGame_stageCost {ι : Type*} [Fintype ι] {T : ℕ} {nx : Typ
     (G : KLLQGGame ι T nx m) (i : ι) (t : Fin (T + 1)) (x : EuclideanSpace ℝ nx)
     (u : ∀ j, EuclideanSpace ℝ (m j)) :
     G.toKLGame.stageCost i t x u =
-      2⁻¹ * (⟪x, (G.Q i t).toEuclideanLin x⟫ + ∑ j, ⟪u j, (G.R i j t).toEuclideanLin (u j)⟫) := by
-  rfl
+      2⁻¹ * (⟪x, (G.Q i t).toEuclideanLin x⟫ +
+        ∑ j, ⟪u j, (G.R i j t).toEuclideanLin (u j)⟫) := by rfl
 
 @[simp]
 lemma KLLQGGame.toKLGame_refPolicy {ι : Type*} [Fintype ι] {T : ℕ} {nx : Type*}

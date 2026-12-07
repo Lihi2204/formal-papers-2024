@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Munther A. Dahleh, Thibaut Horel, M. Umar
    B. Niazi, "Mitigating Information Asymmetry in Two-Stage Contracts with Non-Myopic Agents",
-   arXiv:2406.12648 (v1), https://arxiv.org/abs/2406.12648. Original paper copyright (c) 2024
+   arXiv:2406.12648 (v2), https://arxiv.org/abs/2406.12648. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -43,12 +43,12 @@ reusing `PaperLib.Optimization.Convex.IsContractSetting.Basic`.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2406.12648v1`, Section 2.1–2.2):
+- `main.tex` (`arXiv:2406.12648v2`, Section 2.1–2.2):
   eq. (1), Bregman divergence `D_\phi`, and Assumption 1.
 
 ## Formalization Notes
 
-- In Section 2.1 of `arXiv:2406.12648v1`, the display defining `D_\phi(x, y)` writes
+- In Section 2.1 of `arXiv:2406.12648v2`, the display defining `D_\phi(x, y)` writes
   `\phi(x) - \phi(y) - \phi'(y) \cdot (y - x)` with `(y - x)` instead of `(x - y)`, whereas the
   immediately following claim `D_\phi \ge 0` for convex `\phi` and the proofs of Propositions 1 and
   3 use the standard definition `\phi(x) - \phi(y) - \phi'(y) \cdot (x - y)`.

@@ -31,8 +31,8 @@ models driven by independent Lévy processes* (`arXiv:2402.07503v1`):
 
 1. **Multivariate Lévy martingales and Laplace exponents (§2.1, `(2.1)–(2.4)`)**:
    `IsMultivariateLevyMartingale`, `multivariateJumpLaplace`, and `multivariateLevyLaplace`.
-2. **Canonical $\alpha$-stable martingales and Pareto right-tail asymptotics (`(2.5)–(2.7)`,
-   `\label{tails_Zzz}`)**: `canonicalStableNolanScale`, `canonicalStableMarginalLaw`, the Gamma
+2. **Canonical $\alpha$-stable martingales and Pareto right-tail asymptotics (Eqs. (2.5)–(2.7))**:
+   `canonicalStableNolanScale`, `canonicalStableMarginalLaw`, the Gamma
    reflection identity `canonicalStableTailConst_eq`
    ($-t c_\alpha / \Gamma(1 - \alpha) = t / \alpha$), and the exact right-tail asymptotic
    `canonicalStableMartingale_tail_asymptotic`
@@ -52,34 +52,34 @@ models driven by independent Lévy processes* (`arXiv:2402.07503v1`):
 
 ## Main declarations
 
-- `Papers.«arxiv-2402.07503».IsMultivariateLevyMartingale`,
-  `Papers.«arxiv-2402.07503».multivariateJumpLaplace`,
-  `Papers.«arxiv-2402.07503».multivariateLevyLaplace`.
-- `Papers.«arxiv-2402.07503».canonicalStableNolanScale`,
-  `Papers.«arxiv-2402.07503».canonicalStableMarginalLaw`,
-  `Papers.«arxiv-2402.07503».canonicalStableTailConst_eq`,
-  `Papers.«arxiv-2402.07503».canonicalStableMartingale_tail_asymptotic`,
-  `Papers.«arxiv-2402.07503».strictlyAlphaStablePosProcess_tail_asymptotic`.
-- `Papers.«arxiv-2402.07503».projectedProcess`,
-  `Papers.«arxiv-2402.07503».projectedJumpMeasure`,
-  `Papers.«arxiv-2402.07503».multivariateLevyLaplace_smul_eq_projectedJumpMeasure`,
-  `Papers.«arxiv-2402.07503».multivariateLevyLaplace_smul_eq_jumpLaplaceExponent`.
-- `Papers.«arxiv-2402.07503».sdeGenerator`,
-  `Papers.«arxiv-2402.07503».IsAutonomousLevyMartingaleSDESolution`,
-  `Papers.«arxiv-2402.07503».GeneratesAffineShortRateSDE`,
-  `Papers.«arxiv-2402.07503».IsGeneratingPair`,
-  `Papers.«arxiv-2402.07503».HasCBILevySDECoefficients`,
-  `Papers.«arxiv-2402.07503».AgParams.toCBIParams`,
-  `Papers.«arxiv-2402.07503».IsAgProcess`,
-  `Papers.«arxiv-2402.07503».exists_isAgProcess`.
+- `Papers.arxiv_2402_07503.IsMultivariateLevyMartingale`,
+  `Papers.arxiv_2402_07503.multivariateJumpLaplace`,
+  `Papers.arxiv_2402_07503.multivariateLevyLaplace`.
+- `Papers.arxiv_2402_07503.canonicalStableNolanScale`,
+  `Papers.arxiv_2402_07503.canonicalStableMarginalLaw`,
+  `Papers.arxiv_2402_07503.canonicalStableTailConst_eq`,
+  `Papers.arxiv_2402_07503.canonicalStableMartingale_tail_asymptotic`,
+  `Papers.arxiv_2402_07503.strictlyAlphaStablePosProcess_tail_asymptotic`.
+- `Papers.arxiv_2402_07503.projectedProcess`,
+  `Papers.arxiv_2402_07503.projectedJumpMeasure`,
+  `Papers.arxiv_2402_07503.multivariateLevyLaplace_smul_eq_projectedJumpMeasure`,
+  `Papers.arxiv_2402_07503.multivariateLevyLaplace_smul_eq_jumpLaplaceExponent`.
+- `Papers.arxiv_2402_07503.sdeGenerator`,
+  `Papers.arxiv_2402_07503.IsAutonomousLevyMartingaleSDESolution`,
+  `Papers.arxiv_2402_07503.GeneratesAffineShortRateSDE`,
+  `Papers.arxiv_2402_07503.IsGeneratingPair`,
+  `Papers.arxiv_2402_07503.HasCBILevySDECoefficients`,
+  `Papers.arxiv_2402_07503.AgParams.toCBIParams`,
+  `Papers.arxiv_2402_07503.IsAgProcess`,
+  `Papers.arxiv_2402_07503.exists_isAgProcess`.
 
 ## Source correspondence
 
 Corresponds to `CIR_independent_new12022024.tex`
 (`arXiv:2402.07503v1`):
-- Section 2.1 (`\eqref{chrakterystyki Z}`--`\eqref{charakterystyki rzutu}`, `\label{tails_Zzz}`).
-- Section 2.2 carrier definitions (`\label{prop wstepny}`, Section 2.2.1 problem formulation) and
-  Section 3.2 canonical $\mathbb{A}_g$ CBI parameters (`\eqref{podklasy dla rownann}`).
+- Section 2.1 (Eqs. (2.2)–(2.12)).
+- Section 2.2 carrier definitions (Proposition 2.1, Section 2.2.1 problem formulation) and
+  Section 3.2 canonical $\mathbb{A}_g$ CBI parameters (Eq. (1.7)).
 
 ## Formalization notes
 
@@ -99,7 +99,7 @@ namespace Papers.arxiv_2402_07503
 /-! ### 1. Multivariate Lévy Martingales and Laplace Exponents -/
 
 /-- Equivalence between `IsPosMartingaleJumpMeasure` ($\rho((-\infty, 0]) = 0$ and
-$\int_{(0, \infty)} (v^2 \wedge v)\,\rho(\mathrm{d}v) < \infty$, `\eqref{war calkowe na mu}`)
+$\int_{(0, \infty)} (v^2 \wedge v)\,\rho(\mathrm{d}v) < \infty$, Eq. (2.17))
 and a spectrally positive Lévy measure with integrable large jumps on $(1, \infty)$. -/
 theorem isPosMartingaleJumpMeasure_iff_spectrallyPositive_integrableOn_Ioi_one {ρ : Measure ℝ} :
     IsPosMartingaleJumpMeasure ρ ↔
@@ -153,7 +153,7 @@ theorem isPosMartingaleJumpMeasure_iff_spectrallyPositive_integrableOn_Ioi_one {
 
 /-- A $d$-dimensional process $Z$ on $(\Omega, \mathcal{F}, (\mathcal{F}_t), P_0)$ is a
 **càdlàg multivariate Lévy martingale** with Gaussian covariance $Q$ and Lévy measure $\nu$
-(Section 2.1, `\eqref{chrakterystyki Z}`) if it is a strongly adapted càdlàg Lévy process for a
+(Section 2.1, Eq. (2.2)) if it is a strongly adapted càdlàg Lévy process for a
 characteristic triplet with covariance $Q$ and Lévy measure $\nu$, finite large-jump first moment
 $\int_{\|y\| > 1} \|y\|\,\nu(\mathrm{d}y) < \infty$, filtration-independent increments, and true
 martingale coordinates. -/
@@ -208,7 +208,7 @@ theorem IsMultivariateLevyMartingale.isProbabilityMeasure {d : ℕ} {Ω : Type*}
 
 /-- Compensated jump Laplace exponent
 $J_X(\lambda) = \int_{\mathbb{R}^d} (e^{-\langle \lambda, y \rangle} - 1 +
-\langle \lambda, y \rangle)\,\nu(\mathrm{d}y)$ (`\eqref{Jdef}`). -/
+\langle \lambda, y \rangle)\,\nu(\mathrm{d}y)$ (Eq. (2.3)). -/
 def multivariateJumpLaplace {d : ℕ} (ν : Measure (EuclideanSpace ℝ (Fin d)))
     (lam : EuclideanSpace ℝ (Fin d)) : ℝ :=
   ∫ y : EuclideanSpace ℝ (Fin d), (Real.exp (-⟪lam, y⟫) - 1 + ⟪lam, y⟫) ∂ν
@@ -231,7 +231,7 @@ theorem multivariateJumpLaplace_zero_measure {d : ℕ} (lam : EuclideanSpace ℝ
 
 /-- Full multivariate Lévy-martingale Laplace exponent
 $J_Z(\lambda) = \frac{1}{2}\langle Q \lambda, \lambda \rangle + J_X(\lambda)$
-(`\eqref{LaplaceZ}`). -/
+(Eq. (2.4)). -/
 def multivariateLevyLaplace {d : ℕ} (Q : Matrix (Fin d) (Fin d) ℝ)
     (ν : Measure (EuclideanSpace ℝ (Fin d))) (lam : EuclideanSpace ℝ (Fin d)) : ℝ :=
   (1 / 2 : ℝ) * ⟪(EuclideanSpace.equiv (Fin d) ℝ).symm (Q.mulVec lam), lam⟫ +
@@ -327,7 +327,7 @@ theorem integral_id_canonicalStableMarginalLaw {α t : ℝ}
       TauCeti.Probability.stableS1Location_of_ne_one hα1.ne']
     ring
 
-/-- Gamma-function identity in `\eqref{tails_Zzz}`: for every $\alpha \in (1, 2)$ and $t \in
+/-- Gamma-function identity in Eq. (2.7): for every $\alpha \in (1, 2)$ and $t \in
 \mathbb{R}$, $\frac{-t c_\alpha}{\Gamma(1 - \alpha)} = \frac{t}{\alpha}$. -/
 theorem canonicalStableTailConst_eq {α : ℝ} (hα1 : 1 < α) (hα2 : α < 2) (t : ℝ) :
     -t * canonicalStableConst α / Real.Gamma (1 - α) = t / α := by
@@ -344,7 +344,7 @@ theorem canonicalStableTailConst_eq {α : ℝ} (hα1 : 1 < α) (hα2 : α < 2) (
   field_simp [hα_ne, hα1_ne, hΓ_ne]
   ring
 
-/-- Pareto right-tail asymptotic `\eqref{tails_Zzz}` (`\label{tails_Zzz}`) for any random variable
+/-- Pareto right-tail asymptotic (Eq. (2.7)) for any random variable
 $Z_t$ with canonical $\alpha$-stable martingale law ($\alpha \in (1, 2)$, $t > 0$):
 $\mathbb{P}(Z_t > z) \sim \frac{-t c_\alpha}{\Gamma(1 - \alpha)} \frac{1}{z^\alpha} =
 \frac{t}{\alpha z^\alpha}$ as $z \to +\infty$. -/
@@ -401,7 +401,7 @@ theorem canonicalStableMartingale_tail_asymptotic {Ω : Type*} [MeasurableSpace 
   rw [hfun] at heq_lhs
   exact ⟨heq_lhs, heq_rhs⟩
 
-/-- Instantiation of `\eqref{tails_Zzz}` on the canonical càdlàg $\alpha$-stable Lévy martingale
+/-- Instantiation of Eq. (2.7) on the canonical càdlàg $\alpha$-stable Lévy martingale
 `strictlyAlphaStablePosProcess α (canonicalStableNolanScale α)`. -/
 theorem strictlyAlphaStablePosProcess_tail_asymptotic {α t : ℝ}
     (hα1 : 1 < α) (hα2 : α < 2) (ht : 0 < t) :
@@ -415,7 +415,7 @@ theorem strictlyAlphaStablePosProcess_tail_asymptotic {α t : ℝ}
 /-! ### 3. Projections of Multivariate Lévy Noise -/
 
 /-- Projected scalar noise $Z^{G(x)}(t) = \langle G(x), Z(t) \rangle$
-(`\eqref{projection of Z}`). -/
+(Eq. (2.8)). -/
 def projectedProcess {d : ℕ} {Ω : Type*} (G : ℝ → EuclideanSpace ℝ (Fin d))
     (Z : ℝ≥0 → Ω → EuclideanSpace ℝ (Fin d)) (x : ℝ) (t : ℝ≥0) (ω : Ω) : ℝ :=
   ⟪G x, Z t ω⟫
@@ -433,8 +433,7 @@ theorem projectedProcess_apply {d : ℕ} {Ω : Type*} (G : ℝ → EuclideanSpac
 
 /-- Projected Lévy measure
 $\nu_g = (\nu \circ \langle g, \cdot \rangle^{-1})|_{\mathbb{R} \setminus \{0\}}$
-of the scalar projection $\langle g, Z(t) \rangle$ (`\eqref{nu_G}` and
-`\eqref{charakterystyki rzutu}`). -/
+of the scalar projection $\langle g, Z(t) \rangle$ (Eqs. (2.10) and (2.12)). -/
 def projectedJumpMeasure {d : ℕ} (ν : Measure (EuclideanSpace ℝ (Fin d)))
     (g : EuclideanSpace ℝ (Fin d)) : Measure ℝ :=
   (ν.map (fun y : EuclideanSpace ℝ (Fin d) ↦ ⟪g, y⟫)).restrict ({0}ᶜ)
@@ -463,7 +462,7 @@ theorem projectedJumpMeasure_singleton_zero {d : ℕ} (ν : Measure (EuclideanSp
     inter_compl_self, measure_empty]
 
 /-- For every measurable set $s \subseteq \mathbb{R} \setminus \{0\}$,
-`projectedJumpMeasure ν g s = ν {y | ⟪g, y⟫ ∈ s}` (`\eqref{nu_G}`). -/
+`projectedJumpMeasure ν g s = ν {y | ⟪g, y⟫ ∈ s}` (Eq. (2.10)). -/
 theorem projectedJumpMeasure_apply_of_notMem_zero {d : ℕ}
     (ν : Measure (EuclideanSpace ℝ (Fin d))) (g : EuclideanSpace ℝ (Fin d))
     {s : Set ℝ} (hs : MeasurableSet s) (h0 : (0 : ℝ) ∉ s) :
@@ -543,7 +542,7 @@ theorem isLevyMeasure_projectedJumpMeasure {d : ℕ}
   exact hbound.trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hint_min)
 
 /-- Large-jump first-moment preservation on $(1, \infty)$ under linear projection (used in
-Appendix proof `\eqref{cocococ}`). -/
+Appendix Eq. (5.10)). -/
 theorem integrableOn_Ioi_one_projectedJumpMeasure {d : ℕ}
     {ν : Measure (EuclideanSpace ℝ (Fin d))} (hν : ProbabilityTheory.IsLevyMeasure ν)
     (hmom : IntegrableOn (fun y : EuclideanSpace ℝ (Fin d) ↦ ‖y‖) {y | 1 < ‖y‖} ν)
@@ -618,8 +617,7 @@ theorem isPosMartingaleJumpMeasure_projectedJumpMeasure {d : ℕ}
   dsimp only
   rw [Real.norm_eq_abs, sq_abs, Real.eNorm_eq_ofReal (le_min zero_le_one (sq_nonneg v))]
 
-/-- Projected Laplace exponent identity (`\eqref{Laplace ZG do uproszczenia}` and
-`\eqref{Laplace ZG}`):
+/-- Projected Laplace exponent identity (Eqs. (2.9) and (2.11)):
 $J_Z(\gamma g) = \frac{1}{2} \gamma^2 \langle Q g, g \rangle +
 \int_{\mathbb{R}} (e^{-\gamma v} - 1 + \gamma v)\,\nu_g(\mathrm{d}v)$. -/
 theorem multivariateLevyLaplace_smul_eq_projectedJumpMeasure {d : ℕ}
@@ -747,7 +745,7 @@ structure IsAutonomousLevyMartingaleSDESolution {d : ℕ}
     ProbabilityTheory.IsMartingaleProblemSolution
       (sdeGenerator Q ν F G) ProbabilityTheory.atsCompactC2 ℱ R (P x)
 
-/-- Equation `(1.3)` / `(2.1)` **generates an affine short-rate model** (`\label{prop wstepny}`) if
+/-- Equation (1.4) / (2.1) **generates an affine short-rate model** (Proposition 2.1) if
 it admits a nonnegative Markov solution family $((\mathcal{F}_t), P, R)$ and $C^1$ bond
 exponents $A, B : [0, \infty) \to \mathbb{R}$ with $A(0) = B(0) = 0$ such that the discounted bond
 prices `discountedBondProcess R A B T` are $(\mathcal{F}_t)$-martingales under every $P_x$
@@ -777,7 +775,7 @@ theorem generatesAffineShortRateSDE_def.{u} {d : ℕ}
   rfl
 
 /-- Local-martingale-to-martingale upgrade for discounted zero-coupon bonds
-(`\eqref{affine model}`): whenever $A$ is continuous on $[0, \infty)$ with $A(0) = 0$ and $B \ge 0$
+(Eq. (1.5)): whenever $A$ is continuous on $[0, \infty)$ with $A(0) = 0$ and $B \ge 0$
 on $[0, \infty)$ with $B(0) = 0$, any local martingale `discountedBondProcess R A B T` of a
 nonnegative càdlàg Markov short-rate family is bounded on $[0, T]$ and hence a true
 `Martingale`. -/
@@ -884,7 +882,7 @@ theorem IsGeneratingPair.isSubordinator_boundary {d : ℕ}
     exact ENNReal.ofReal_le_ofReal (min_le_right 1 v)
 
 /-- Canonical `ProbabilityTheory.CBIParams` associated with `P : AgParams`
-(`\eqref{podklasy dla rownann}`, `\eqref{wzor na F}`, `\eqref{wzor na R}`). -/
+(Eqs. (1.7), (3.48), (3.49)). -/
 def AgParams.toCBIParams (P : AgParams) : ProbabilityTheory.CBIParams where
   diffCoeff := P.diffCoeff
   diffCoeff_nonneg := P.diffCoeff_nonneg
@@ -949,7 +947,7 @@ theorem AgParams.isConservative_toCBIParams (P : AgParams) :
     P.integrableOn_Ioi_one_jumpMeasure
 
 /-- A filtered Markov short-rate family $((\mathcal{F}_t), \mathrm{Prob}, R)$ belongs to the
-canonical short-rate class $\mathbb{A}_g(P)$ (`\eqref{podklasy dla rownann}`) if it is a
+canonical short-rate class $\mathbb{A}_g(P)$ (Eq. (1.7)) if it is a
 conservative CBI family with parameter tuple `P.toCBIParams`. -/
 def IsAgProcess (P : AgParams) {Ω : Type*} {mΩ : MeasurableSpace Ω}
     (ℱ : Filtration ℝ≥0 mΩ) (Prob : ℝ → Measure Ω) (R : ℝ≥0 → Ω → ℝ) : Prop :=

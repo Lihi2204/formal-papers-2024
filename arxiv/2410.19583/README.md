@@ -1,12 +1,14 @@
-# Hindrance from a Wasteful Partial Linkage (`arXiv:2410.19583v1`)
+# Hindrance from a Wasteful Partial Linkage (`arXiv:2410.19583v2`)
 
-Lean 4 formalization of Attila Joó, *Hindrance from a wasteful partial linkage* (`arXiv:2410.19583v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Attila Joó, *Hindrance from a wasteful partial linkage* (`arXiv:2410.19583v2`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-All theorem, lemma, observation, claim, and corollary statements in Attila Joó, *Hindrance from a wasteful partial linkage* (`arXiv:2410.19583v1`, `Hindrance_from_a_wasteful_linkage.tex`) hold as stated and are formalized without adding hypotheses. During formalization, we noted two local case-analysis subtleties in Section 3.2 proofs; both are handled directly in `Papers/arxiv_2410_19583/Section3_2End.lean` and illustrated by compiling witnesses on uncountable regular wasteful webs in `Papers/arxiv_2410_19583/BipartiteCorollary.lean`.
+All theorem, lemma, observation, claim, and corollary statements in Attila Joó, *Hindrance from a wasteful partial linkage* (`arXiv:2410.19583v2`, `Hindrance_from_a_wasteful_linkage.tex`) hold as stated and are formalized without adding hypotheses. During formalization, we noted two local case-analysis subtleties in Section 3.2 proofs; both are handled directly in `Papers/arxiv_2410_19583/Section3_2End.lean` and illustrated by compiling witnesses on uncountable regular wasteful webs in `Papers/arxiv_2410_19583/BipartiteCorollary.lean`.
 
-### 1. Terminal-vertex case split in the proof of Lemma 3.8 (`arXiv:2410.19583v1`, Section 3.2, lines 552–568)
+### 1. Terminal-vertex case split in the proof of Lemma 3.8 (`arXiv:2410.19583v2`, Section 3.2, lines 552–568)
 
 - **Source passage** (`Hindrance_from_a_wasteful_linkage.tex`, lines 552–565, inductive step $(i_n) \Rightarrow (i_{n+1})$ of Lemma 3.8):
   Given a $\kappa$-set $\mathcal{T}$ of disjoint $\mathcal{L}_{n+1}$-augmenting trails none of which is $\mathcal{L}_n$-augmenting, the proof writes:
@@ -18,7 +20,7 @@ All theorem, lemma, observation, claim, and corollary statements in Attila Joó,
 - **Resolution & Lean witness**:
   Every such vertex $b \in (B_n \cap \mathsf{ter}(\mathcal{P}_n)) \setminus \mathsf{ter}(\mathcal{P}_{n+1})$ lies in $W_n = V(\mathcal{P}_n) \setminus V(\mathcal{P}_{n+1})$, so $T$ itself is already an $\mathcal{L}_n$-alternating $\widehat{A} W_n$-trail, which is ruled out by $(ii_n)$ of Lemma 3.8 (`iterWeb_key_no_kappa`). The witness `Papers.arxiv_2410_19583.key_lemma_step_terVert_mem_B0_counterexample` (`BipartiteCorollary.lean`) exhibits an uncountable regular ($\kappa = \aleph_1$) wasteful `PartiallyLinkedWeb` `L` and a trail `T` that is `(iterWeb L 1)`-augmenting, `(iterWeb L 0)`-alternating, and not `(iterWeb L 0)`-augmenting, with `T.terVert ∈ (iterWeb L 0).B`, `T.terVert ∈ Wn L 0`, `T.terVert ∉ strictInNeigh (iterWeb L 0).D (iterWeb L 0).unpopularSet`, and no one-edge alternating extension to `(iterWeb L 0).unpopularSet`.
 
-### 2. Go-back condition at the truncation point in the proof of Corollary 3.11 (`arXiv:2410.19583v1`, Section 3.2, lines 586–590)
+### 2. Go-back condition at the truncation point in the proof of Corollary 3.11 (`arXiv:2410.19583v2`, Section 3.2, lines 586–590)
 
 - **Source passage** (`Hindrance_from_a_wasteful_linkage.tex`, lines 586–590, proof of Corollary 3.11):
   For $\mathcal{T}' = \{T \in \mathcal{T} \mid T \text{ is not } \mathcal{L}_{n+1}\text{-augmenting}\}$, the proof defines $\mathcal{T}''$ as the initial segments of trails in $\mathcal{T}'$ up to their first vertex in $W_n \cup N^-_{D_n}(U_n)$ and writes:
@@ -33,17 +35,17 @@ All theorem, lemma, observation, claim, and corollary statements in Attila Joó,
 - **Title**: *Hindrance from a wasteful partial linkage*
 - **Author(s)**: Attila Joó
 - **Copyright**: Copyright © 2024 Attila Joó (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.19583 (`arXiv:2410.19583v1`); arXiv math.CO (2024)
+- **Source**: https://arxiv.org/abs/2410.19583 (`arXiv:2410.19583v2`); arXiv math.CO (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Directed Menger lemmas proved directly**: In Section 3.1, `arXiv:2410.19583v1` states the directed augmenting-trail lemmas Lemma 3.2 and Lemma 3.3 without detailed proof (citing Diestel's undirected textbook lemmas). Both are proved in full in `MengerAux.lean` under standard Lean axioms, using finite set-to-set Menger duality from `TauCeti.Combinatorics.Network.Menger.SetToSet`.
+- **Directed Menger lemmas proved directly**: In Section 3.1, `arXiv:2410.19583v2` states the directed augmenting-trail lemmas Lemma 3.2 and Lemma 3.3 without detailed proof (citing Diestel's undirected textbook lemmas). Both are proved in full in `MengerAux.lean` under standard Lean axioms, using finite set-to-set Menger duality from `TauCeti.Combinatorics.Network.Menger.SetToSet`.
 - **Oriented and general digraph webs**: Following Section 2, Footnote 1, the core transfinite argument works on oriented (asymmetric, loopless) webs `Web V` (`wasteful_isHindered_oriented`), and `GeneralWeb.lean` formalizes single-vertex arc-subdivision and loop-removal invariance to establish Theorem 1.1 (`DigraphWeb.wasteful_isHindered`) for arbitrary directed graphs `Digraph V` allowing self-loops and antiparallel arcs.
 - **Open problems in Section 4**: Section 4 (Outlook) poses Conjecture 4.1 on finitary matroid intersection (`Matroid.WastefulHindranceConjecture`, defined in `PaperLib.Combinatorics.InfiniteMatroid.Hindrance` as a `Prop` predicate and instantiated conditionally in `Defs.lean` via `wastefulHindranceConjecture_implies_finitary_pair_hindered`, alongside unconditional proofs for finite ground sets and countable finitary matroids with finite contraction sets in `PaperLib.Combinatorics.InfiniteMatroid.Hindrance`) and Question 4.2 (`Hindrance_from_a_wasteful_linkage.tex`, lines 794–798) asking whether $\kappa$-hindrances can be converted to hindrances avoiding bipartite conversion.
-- **Formalization notes**: All theorem, lemma, observation, claim, and corollary statements hold as written in `arXiv:2410.19583v1`. Two local case-analysis steps inside Section 3.2 proofs are refined in `Section3_2End.lean` and documented with real-carrier witnesses in `## Formalization Notes`.
+- **Formalization notes**: All theorem, lemma, observation, claim, and corollary statements hold as written in `arXiv:2410.19583v2`. Two local case-analysis steps inside Section 3.2 proofs are refined in `Section3_2End.lean` and documented with real-carrier witnesses in `## Formalization Notes`.
 
 ## Module Architecture & Source Map
 

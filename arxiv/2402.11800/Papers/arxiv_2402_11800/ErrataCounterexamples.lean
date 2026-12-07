@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Arman Adibi, Nicolo Dal Fabbro, Luca
    Schenato, Sanjeev Kulkarni, H. Vincent Poor, George J. Pappas, Hamed Hassani, Aritra Mitra,
    "Stochastic Approximation with Delayed Updates: Finite-Time Rates under Markovian Sampling",
-   arXiv:2402.11800 (v1), https://arxiv.org/abs/2402.11800v1. Original paper copyright (c) 2024
+   arXiv:2402.11800 (v3), https://arxiv.org/abs/2402.11800v3. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Mathlib.Probability.Kernel.Composition.MeasureCompProd
 import TauCeti.Probability.Kernel.Composition.Power
 
 /-!
-# Formalization Notes Counterexamples (`arXiv:2402.11800v1`)
+# Formalization Notes Counterexamples (`arXiv:2402.11800v3`)
 
 Explicit compiling counterexamples on canonical Markov-chain (`TauCeti.Probability.markovChainLaw`,
 `Matrix.rowStochastic`) and Euclidean carriers satisfying all standing assumptions of the paper:

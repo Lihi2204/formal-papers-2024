@@ -66,7 +66,7 @@ private theorem flipBlock_pair_minimal_iff {t : ℕ} (h : BooleanFunction t) (x 
       h (flipBlock {i, j} x) ≠ h x ∧ h (flipBlock {i} x) = h x ∧ h (flipBlock {j} x) = h x := by
   constructor
   · rintro ⟨hflip, hmin⟩
-    refine ⟨hflip, hmin {i} ?_, hmin {j} ?_⟩
+    refine ⟨hflip, not_not.mp (hmin {i} ?_), not_not.mp (hmin {j} ?_)⟩
     · rw [Finset.ssubset_iff_subset_ne]
       refine ⟨by simp, fun heq => hij ?_⟩
       have hj : j ∈ ({i} : Finset (Fin t)) := heq ▸ by simp
@@ -76,7 +76,7 @@ private theorem flipBlock_pair_minimal_iff {t : ℕ} (h : BooleanFunction t) (x 
       have hi : i ∈ ({j} : Finset (Fin t)) := heq ▸ by simp
       exact Finset.mem_singleton.1 hi
   · rintro ⟨hflip, hi, hj⟩
-    refine ⟨hflip, fun T hT => ?_⟩
+    refine ⟨hflip, fun T hT => not_not.mpr ?_⟩
     have hsub : T ⊆ {i, j} := hT.1
     have hne : T ≠ {i, j} := ne_of_lt hT
     by_cases him : i ∈ T <;> by_cases hjm : j ∈ T
@@ -310,6 +310,7 @@ theorem lemma_4_2_structure_boolean :
             refine Fin.lastCases ?_ (fun j => ?_) k
             · simp [flipBlock, Fin.castSucc_ne_last]
             · simp [flipBlock]
+          dsimp only [IsSensitiveBlock]
           rw [hfl]
           exact hSmin.1
         · intro T hT
@@ -335,6 +336,7 @@ theorem lemma_4_2_structure_boolean :
             refine Fin.lastCases ?_ (fun j => ?_) k
             · simp [flipBlock, Fin.castSucc_ne_last]
             · simp [flipBlock]
+          dsimp only [IsSensitiveBlock]
           rw [hfl]
           exact hSmin.2 T' hT'ss
       · -- There exist both a red edge (`g₀ u = g₁ u`) and a blue edge (`g₀ v ≠ g₁ v`).

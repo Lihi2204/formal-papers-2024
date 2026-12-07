@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Difeng Cai, Edmond Chow, Yuanzhe Xi,
-   "Posterior Covariance Structures in Gaussian Processes", arXiv:2408.07379 (v1),
-   https://arxiv.org/abs/2408.07379v1. Original paper copyright (c) 2025 the author(s), licensed
+   "Posterior Covariance Structures in Gaussian Processes", arXiv:2408.07379 (v2),
+   https://arxiv.org/abs/2408.07379v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ Discrepancies
 This module records two compiling Lean 4 counterexamples on the canonical one-dimensional
 Euclidean space `EuclideanSpace ℝ (Fin 1)` with observation set $S = \{0\}$ and unit bandwidth
 $\rho = 1$, documenting an argument-asymmetry discrepancy in the $\mathrm{dist}(y, S)$ branch of
-two intermediate estimates in `main.tex` (`arXiv:2408.07379v1`).
+two intermediate estimates in `main.tex` (`arXiv:2408.07379v2`).
 
 ## Source correspondence
 

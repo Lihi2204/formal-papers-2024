@@ -17,8 +17,8 @@ public import Papers.arxiv_2411_07538.MatrixNorms
 # Attention Kernels, Multi-Head Transformer Models, and Empirical Objectives
 
 This module defines the Softmax and Gaussian attention kernels, multi-head Transformer outputs,
-batched feature and value matrices, and empirical $\ell_2$ objectives studied in Song et al.
-(`arXiv:2411.07538v1`), building on `Papers.«arxiv-2411.07538».MatrixNorms`.
+batched feature and value matrices, and empirical `ℓ²` objectives studied in Song et al.
+(`arXiv:2411.07538v1`), building on `Papers.arxiv_2411_07538.MatrixNorms`.
 
 ## Main declarations
 
@@ -31,15 +31,13 @@ batched feature and value matrices, and empirical $\ell_2$ objectives studied in
 
 ## Source correspondence
 
-- Section 2 (`\label{eq:kernel}`, `\label{eq:mh}`, `\label{eq:softmax}`, `\label{eq:obj}`,
-  `\label{eq:output}`, `\label{eq:dataobj}`): `attentionHead`, `mhSample`, `softmaxScore`,
+- Section 3 (Eqs. (1)–(4), Eqs. (7)–(8)): `attentionHead`, `mhSample`, `softmaxScore`,
   `softmaxKernel`, `featureMatrix`, `mhBatch`, `softmaxLoss`.
-- Section 3.2 (`\label{eq:gaussian}`, `\label{thm:Q}`): `gaussianScore`, `gaussianKernel`,
-  `gaussianLoss`.
+- Section 4.2 (Eq. (13), Theorem 3): `gaussianScore`, `gaussianKernel`, `gaussianLoss`.
 - Appendix 1.1: `valueBlockMatrix`, `valueStackMatrix`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -52,17 +50,17 @@ namespace Papers.arxiv_2411_07538
 section Models
 
 /-- Row-wise Softmax activation `Softmax(Z)` on an `m × n` real matrix `Z`. -/
-def softmaxMatrix {m n : ℕ} (Z : Matrix (Fin m) (Fin n) ℝ) : Matrix (Fin m) (Fin n) ℝ :=
+@[expose] def softmaxMatrix {m n : ℕ} (Z : Matrix (Fin m) (Fin n) ℝ) : Matrix (Fin m) (Fin n) ℝ :=
   Matrix.of fun k j ↦ Finset.univ.softmax (Z k) j
 
 /-- Definitional expansion of `softmaxMatrix`. -/
 theorem softmaxMatrix_def {m n : ℕ} (Z : Matrix (Fin m) (Fin n) ℝ) :
-    softmaxMatrix Z = Matrix.of fun k j ↦ Finset.univ.softmax (Z k) j :=
+    softmaxMatrix Z = Matrix.of fun k j ↦ Finset.univ.softmax (Z k) j := by
   rfl
 
 @[simp]
 theorem softmaxMatrix_apply {m n : ℕ} (Z : Matrix (Fin m) (Fin n) ℝ) (k : Fin m) (j : Fin n) :
-    softmaxMatrix Z k j = Real.exp (Z k j) / ∑ p : Fin n, Real.exp (Z k p) :=
+    softmaxMatrix Z k j = Real.exp (Z k j) / ∑ p : Fin n, Real.exp (Z k p) := by
   rfl
 
 /-- Entrywise non-negativity of `softmaxMatrix`. -/
@@ -108,31 +106,31 @@ def softmaxScore {n D d : ℕ} (X_i : Matrix (Fin n) (Fin D) ℝ)
 /-- Definitional expansion of `softmaxScore`. -/
 theorem softmaxScore_def {n D d : ℕ} (X_i : Matrix (Fin n) (Fin D) ℝ)
     (W_Q W_K : Matrix (Fin D) (Fin d) ℝ) :
-    softmaxScore X_i W_Q W_K = (1 / Real.sqrt d) • ((X_i * W_Q) * (X_i * W_K)ᵀ) :=
+    softmaxScore X_i W_Q W_K = (1 / Real.sqrt d) • ((X_i * W_Q) * (X_i * W_K)ᵀ) := by
   rfl
 
 @[simp]
 theorem softmaxScore_apply {n D d : ℕ} (X_i : Matrix (Fin n) (Fin D) ℝ)
     (W_Q W_K : Matrix (Fin D) (Fin d) ℝ) (k j : Fin n) :
     softmaxScore X_i W_Q W_K k j =
-      (1 / Real.sqrt d) * ((X_i * W_Q) * (X_i * W_K)ᵀ) k j :=
+      (1 / Real.sqrt d) * ((X_i * W_Q) * (X_i * W_K)ᵀ) k j := by
   rfl
 
 /-- Softmax attention kernel `S_{ih} = Softmax((1 / √d) X_i W_h^Q (X_i W_h^K)ᵀ)`. -/
-def softmaxKernel {n D d : ℕ} (X_i : Matrix (Fin n) (Fin D) ℝ)
+@[expose] def softmaxKernel {n D d : ℕ} (X_i : Matrix (Fin n) (Fin D) ℝ)
     (W_Q W_K : Matrix (Fin D) (Fin d) ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   softmaxMatrix (softmaxScore X_i W_Q W_K)
 
 /-- Definitional expansion of `softmaxKernel`. -/
 theorem softmaxKernel_def {n D d : ℕ} (X_i : Matrix (Fin n) (Fin D) ℝ)
     (W_Q W_K : Matrix (Fin D) (Fin d) ℝ) :
-    softmaxKernel X_i W_Q W_K = softmaxMatrix (softmaxScore X_i W_Q W_K) :=
+    softmaxKernel X_i W_Q W_K = softmaxMatrix (softmaxScore X_i W_Q W_K) := by
   rfl
 
 @[simp]
 theorem softmaxKernel_apply {n D d : ℕ} (X_i : Matrix (Fin n) (Fin D) ℝ)
     (W_Q W_K : Matrix (Fin D) (Fin d) ℝ) (k j : Fin n) :
-    softmaxKernel X_i W_Q W_K k j = softmaxMatrix (softmaxScore X_i W_Q W_K) k j :=
+    softmaxKernel X_i W_Q W_K k j = softmaxMatrix (softmaxScore X_i W_Q W_K) k j := by
   rfl
 
 /-- Entrywise non-negativity of `softmaxKernel`. -/
@@ -178,14 +176,14 @@ theorem gaussianScore_def {n D d : ℕ} (X_i : Matrix (Fin n) (Fin D) ℝ)
     (W_Q W_K : Matrix (Fin D) (Fin d) ℝ) :
     gaussianScore X_i W_Q W_K =
       Matrix.of fun k j ↦
-        -(∑ s : Fin d, ((X_i * W_Q) k s - (X_i * W_K) j s) ^ 2) / (2 * Real.sqrt d) :=
+        -(∑ s : Fin d, ((X_i * W_Q) k s - (X_i * W_K) j s) ^ 2) / (2 * Real.sqrt d) := by
   rfl
 
 @[simp]
 theorem gaussianScore_apply {n D d : ℕ} (X_i : Matrix (Fin n) (Fin D) ℝ)
     (W_Q W_K : Matrix (Fin D) (Fin d) ℝ) (k j : Fin n) :
     gaussianScore X_i W_Q W_K k j =
-      -(∑ s : Fin d, ((X_i * W_Q) k s - (X_i * W_K) j s) ^ 2) / (2 * Real.sqrt d) :=
+      -(∑ s : Fin d, ((X_i * W_Q) k s - (X_i * W_K) j s) ^ 2) / (2 * Real.sqrt d) := by
   rfl
 
 /-- Every entry of the Gaussian pre-attention score matrix `gaussianScore` is non-positive. -/
@@ -197,20 +195,20 @@ theorem gaussianScore_nonpos {n D d : ℕ} (X_i : Matrix (Fin n) (Fin D) ℝ)
   positivity
 
 /-- Gaussian attention kernel `(S_{ih})_{kj} = exp((C_{ih})_{kj})`. -/
-def gaussianKernel {n D d : ℕ} (X_i : Matrix (Fin n) (Fin D) ℝ)
+@[expose] def gaussianKernel {n D d : ℕ} (X_i : Matrix (Fin n) (Fin D) ℝ)
     (W_Q W_K : Matrix (Fin D) (Fin d) ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun k j ↦ Real.exp (gaussianScore X_i W_Q W_K k j)
 
 /-- Definitional expansion of `gaussianKernel`. -/
 theorem gaussianKernel_def {n D d : ℕ} (X_i : Matrix (Fin n) (Fin D) ℝ)
     (W_Q W_K : Matrix (Fin D) (Fin d) ℝ) :
-    gaussianKernel X_i W_Q W_K = Matrix.of fun k j ↦ Real.exp (gaussianScore X_i W_Q W_K k j) :=
+    gaussianKernel X_i W_Q W_K = Matrix.of fun k j ↦ Real.exp (gaussianScore X_i W_Q W_K k j) := by
   rfl
 
 @[simp]
 theorem gaussianKernel_apply {n D d : ℕ} (X_i : Matrix (Fin n) (Fin D) ℝ)
     (W_Q W_K : Matrix (Fin D) (Fin d) ℝ) (k j : Fin n) :
-    gaussianKernel X_i W_Q W_K k j = Real.exp (gaussianScore X_i W_Q W_K k j) :=
+    gaussianKernel X_i W_Q W_K k j = Real.exp (gaussianScore X_i W_Q W_K k j) := by
   rfl
 
 /-- Strict entrywise positivity of `gaussianKernel`. -/
@@ -248,11 +246,11 @@ def attentionHead {n D d : ℕ} (S_ih : Matrix (Fin n) (Fin n) ℝ)
 /-- Definitional expansion of `attentionHead`. -/
 theorem attentionHead_def {n D d : ℕ} (S_ih : Matrix (Fin n) (Fin n) ℝ)
     (X_i : Matrix (Fin n) (Fin D) ℝ) (W_Vh : Matrix (Fin D) (Fin d) ℝ) :
-    attentionHead S_ih X_i W_Vh = S_ih * X_i * W_Vh :=
+    attentionHead S_ih X_i W_Vh = S_ih * X_i * W_Vh := by
   rfl
 
 /-- Multi-head attention output `MH(M; X_i) = Concat(head_1, ..., head_H) W^O ∈ ℝ^{n × 1}`. -/
-def mhSample {n H D d : ℕ} (S_i : Fin H → Matrix (Fin n) (Fin n) ℝ)
+@[expose] def mhSample {n H D d : ℕ} (S_i : Fin H → Matrix (Fin n) (Fin n) ℝ)
     (X_i : Matrix (Fin n) (Fin D) ℝ) (W_V : Fin H → Matrix (Fin D) (Fin d) ℝ)
     (W_O : Matrix (Fin H × Fin d) (Fin 1) ℝ) : Matrix (Fin n) (Fin 1) ℝ :=
   (Matrix.of fun k (hs : Fin H × Fin d) ↦ attentionHead (S_i hs.1) X_i (W_V hs.1) k hs.2) * W_O
@@ -263,7 +261,7 @@ theorem mhSample_def {n H D d : ℕ} (S_i : Fin H → Matrix (Fin n) (Fin n) ℝ
     (W_O : Matrix (Fin H × Fin d) (Fin 1) ℝ) :
     mhSample S_i X_i W_V W_O =
       (Matrix.of fun k (hs : Fin H × Fin d) ↦
-        attentionHead (S_i hs.1) X_i (W_V hs.1) k hs.2) * W_O :=
+        attentionHead (S_i hs.1) X_i (W_V hs.1) k hs.2) * W_O := by
   rfl
 
 /-- Decomposition of the multi-head concatenation `mhSample` as the sum over heads
@@ -290,13 +288,13 @@ def featureMatrix {N n H D : ℕ} (S : Fin N → Fin H → Matrix (Fin n) (Fin n
 /-- Definitional expansion of `featureMatrix`. -/
 theorem featureMatrix_def {N n H D : ℕ} (S : Fin N → Fin H → Matrix (Fin n) (Fin n) ℝ)
     (X : Fin N → Matrix (Fin n) (Fin D) ℝ) :
-    featureMatrix S X = Matrix.of fun (i, k) (h, r) ↦ (S i h * X i) k r :=
+    featureMatrix S X = Matrix.of fun (i, k) (h, r) ↦ (S i h * X i) k r := by
   rfl
 
 @[simp]
 theorem featureMatrix_apply {N n H D : ℕ} (S : Fin N → Fin H → Matrix (Fin n) (Fin n) ℝ)
     (X : Fin N → Matrix (Fin n) (Fin D) ℝ) (i : Fin N) (k : Fin n) (h : Fin H) (r : Fin D) :
-    featureMatrix S X (i, k) (h, r) = (S i h * X i) k r :=
+    featureMatrix S X (i, k) (h, r) = (S i h * X i) k r := by
   rfl
 
 /-- Squared Frobenius norm of `featureMatrix S X` decomposes across samples and heads. -/
@@ -318,13 +316,13 @@ def stackX {N n D : ℕ} (X : Fin N → Matrix (Fin n) (Fin D) ℝ) :
 
 /-- Definitional expansion of `stackX`. -/
 theorem stackX_def {N n D : ℕ} (X : Fin N → Matrix (Fin n) (Fin D) ℝ) :
-    stackX X = Matrix.of fun (i, k) r ↦ X i k r :=
+    stackX X = Matrix.of fun (i, k) r ↦ X i k r := by
   rfl
 
 @[simp]
 theorem stackX_apply {N n D : ℕ} (X : Fin N → Matrix (Fin n) (Fin D) ℝ)
     (i : Fin N) (k : Fin n) (r : Fin D) :
-    stackX X (i, k) r = X i k r :=
+    stackX X (i, k) r = X i k r := by
   rfl
 
 /-- Squared Frobenius norm of `stackX X` equals the sum of sample squared Frobenius norms. -/
@@ -374,13 +372,13 @@ def stackY {N n : ℕ} (y : Fin N → Matrix (Fin n) (Fin 1) ℝ) :
 
 /-- Definitional expansion of `stackY`. -/
 theorem stackY_def {N n : ℕ} (y : Fin N → Matrix (Fin n) (Fin 1) ℝ) :
-    stackY y = Matrix.of fun (i, k) c ↦ y i k c :=
+    stackY y = Matrix.of fun (i, k) c ↦ y i k c := by
   rfl
 
 @[simp]
 theorem stackY_apply {N n : ℕ} (y : Fin N → Matrix (Fin n) (Fin 1) ℝ)
     (i : Fin N) (k : Fin n) (c : Fin 1) :
-    stackY y (i, k) c = y i k c :=
+    stackY y (i, k) c = y i k c := by
   rfl
 
 /-- Squared Frobenius norm of `stackY y` equals the sum of sample target squared norms. -/
@@ -400,7 +398,7 @@ theorem frobNorm_le_frobNorm_stackY {N n : ℕ} (y : Fin N → Matrix (Fin n) (F
     (fun _ _ ↦ sq_nonneg _) (Finset.mem_univ i)
 
 /-- Stacked multi-head output `MH(M; X) ∈ ℝ^{(N × n) × 1}` across all `N` samples. -/
-def mhBatch {N n H D d : ℕ} (S : Fin N → Fin H → Matrix (Fin n) (Fin n) ℝ)
+@[expose] def mhBatch {N n H D d : ℕ} (S : Fin N → Fin H → Matrix (Fin n) (Fin n) ℝ)
     (X : Fin N → Matrix (Fin n) (Fin D) ℝ) (W_V : Fin H → Matrix (Fin D) (Fin d) ℝ)
     (W_O : Matrix (Fin H × Fin d) (Fin 1) ℝ) : Matrix (Fin N × Fin n) (Fin 1) ℝ :=
   Matrix.of fun (i, k) c ↦ mhSample (S i) (X i) W_V W_O k c
@@ -409,14 +407,14 @@ def mhBatch {N n H D d : ℕ} (S : Fin N → Fin H → Matrix (Fin n) (Fin n) �
 theorem mhBatch_def {N n H D d : ℕ} (S : Fin N → Fin H → Matrix (Fin n) (Fin n) ℝ)
     (X : Fin N → Matrix (Fin n) (Fin D) ℝ) (W_V : Fin H → Matrix (Fin D) (Fin d) ℝ)
     (W_O : Matrix (Fin H × Fin d) (Fin 1) ℝ) :
-    mhBatch S X W_V W_O = Matrix.of fun (i, k) c ↦ mhSample (S i) (X i) W_V W_O k c :=
+    mhBatch S X W_V W_O = Matrix.of fun (i, k) c ↦ mhSample (S i) (X i) W_V W_O k c := by
   rfl
 
 @[simp]
 theorem mhBatch_apply {N n H D d : ℕ} (S : Fin N → Fin H → Matrix (Fin n) (Fin n) ℝ)
     (X : Fin N → Matrix (Fin n) (Fin D) ℝ) (W_V : Fin H → Matrix (Fin D) (Fin d) ℝ)
     (W_O : Matrix (Fin H × Fin d) (Fin 1) ℝ) (i : Fin N) (k : Fin n) (c : Fin 1) :
-    mhBatch S X W_V W_O (i, k) c = mhSample (S i) (X i) W_V W_O k c :=
+    mhBatch S X W_V W_O (i, k) c = mhSample (S i) (X i) W_V W_O k c := by
   rfl
 
 /-- Batch factorization identity `MH(M; X) = B · diag(W_1^V, ..., W_H^V) · W^O`. -/
@@ -439,7 +437,7 @@ theorem mhBatch_eq_featureMatrix_mul_blockDiag_mul {N n H D d : ℕ}
     exact absurd (Finset.mem_univ h) hmem
 
 /-- Family of Softmax attention kernels `S_{ih}` across samples and heads. -/
-def softmaxAttentionKernels {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin D) ℝ)
+@[expose] def softmaxAttentionKernels {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin D) ℝ)
     (W_Q W_K : Fin H → Matrix (Fin D) (Fin d) ℝ) :
     Fin N → Fin H → Matrix (Fin n) (Fin n) ℝ :=
   fun i h ↦ softmaxKernel (X i) (W_Q h) (W_K h)
@@ -447,17 +445,17 @@ def softmaxAttentionKernels {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin
 /-- Definitional expansion of `softmaxAttentionKernels`. -/
 theorem softmaxAttentionKernels_def {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin D) ℝ)
     (W_Q W_K : Fin H → Matrix (Fin D) (Fin d) ℝ) :
-    softmaxAttentionKernels X W_Q W_K = fun i h ↦ softmaxKernel (X i) (W_Q h) (W_K h) :=
+    softmaxAttentionKernels X W_Q W_K = fun i h ↦ softmaxKernel (X i) (W_Q h) (W_K h) := by
   rfl
 
 @[simp]
 theorem softmaxAttentionKernels_apply {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin D) ℝ)
     (W_Q W_K : Fin H → Matrix (Fin D) (Fin d) ℝ) (i : Fin N) (h : Fin H) :
-    softmaxAttentionKernels X W_Q W_K i h = softmaxKernel (X i) (W_Q h) (W_K h) :=
+    softmaxAttentionKernels X W_Q W_K i h = softmaxKernel (X i) (W_Q h) (W_K h) := by
   rfl
 
 /-- Family of Gaussian attention kernels `S_{ih}` across samples and heads. -/
-def gaussianAttentionKernels {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin D) ℝ)
+@[expose] def gaussianAttentionKernels {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin D) ℝ)
     (W_Q W_K : Fin H → Matrix (Fin D) (Fin d) ℝ) :
     Fin N → Fin H → Matrix (Fin n) (Fin n) ℝ :=
   fun i h ↦ gaussianKernel (X i) (W_Q h) (W_K h)
@@ -465,17 +463,17 @@ def gaussianAttentionKernels {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fi
 /-- Definitional expansion of `gaussianAttentionKernels`. -/
 theorem gaussianAttentionKernels_def {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin D) ℝ)
     (W_Q W_K : Fin H → Matrix (Fin D) (Fin d) ℝ) :
-    gaussianAttentionKernels X W_Q W_K = fun i h ↦ gaussianKernel (X i) (W_Q h) (W_K h) :=
+    gaussianAttentionKernels X W_Q W_K = fun i h ↦ gaussianKernel (X i) (W_Q h) (W_K h) := by
   rfl
 
 @[simp]
 theorem gaussianAttentionKernels_apply {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin D) ℝ)
     (W_Q W_K : Fin H → Matrix (Fin D) (Fin d) ℝ) (i : Fin N) (h : Fin H) :
-    gaussianAttentionKernels X W_Q W_K i h = gaussianKernel (X i) (W_Q h) (W_K h) :=
+    gaussianAttentionKernels X W_Q W_K i h = gaussianKernel (X i) (W_Q h) (W_K h) := by
   rfl
 
 /-- Single-sample Softmax Transformer output `MH(M; X_i)`. -/
-def softmaxMH {n H D d : ℕ} (X_i : Matrix (Fin n) (Fin D) ℝ)
+@[expose] def softmaxMH {n H D d : ℕ} (X_i : Matrix (Fin n) (Fin D) ℝ)
     (W_Q W_K W_V : Fin H → Matrix (Fin D) (Fin d) ℝ)
     (W_O : Matrix (Fin H × Fin d) (Fin 1) ℝ) : Matrix (Fin n) (Fin 1) ℝ :=
   mhSample (fun h ↦ softmaxKernel X_i (W_Q h) (W_K h)) X_i W_V W_O
@@ -485,11 +483,11 @@ theorem softmaxMH_def {n H D d : ℕ} (X_i : Matrix (Fin n) (Fin D) ℝ)
     (W_Q W_K W_V : Fin H → Matrix (Fin D) (Fin d) ℝ)
     (W_O : Matrix (Fin H × Fin d) (Fin 1) ℝ) :
     softmaxMH X_i W_Q W_K W_V W_O =
-      mhSample (fun h ↦ softmaxKernel X_i (W_Q h) (W_K h)) X_i W_V W_O :=
+      mhSample (fun h ↦ softmaxKernel X_i (W_Q h) (W_K h)) X_i W_V W_O := by
   rfl
 
 /-- Batch Softmax Transformer output `MH(M; X)`. -/
-def softmaxMHBatch {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin D) ℝ)
+@[expose] def softmaxMHBatch {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin D) ℝ)
     (W_Q W_K W_V : Fin H → Matrix (Fin D) (Fin d) ℝ)
     (W_O : Matrix (Fin H × Fin d) (Fin 1) ℝ) : Matrix (Fin N × Fin n) (Fin 1) ℝ :=
   mhBatch (softmaxAttentionKernels X W_Q W_K) X W_V W_O
@@ -499,7 +497,7 @@ theorem softmaxMHBatch_def {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin 
     (W_Q W_K W_V : Fin H → Matrix (Fin D) (Fin d) ℝ)
     (W_O : Matrix (Fin H × Fin d) (Fin 1) ℝ) :
     softmaxMHBatch X W_Q W_K W_V W_O =
-      mhBatch (softmaxAttentionKernels X W_Q W_K) X W_V W_O :=
+      mhBatch (softmaxAttentionKernels X W_Q W_K) X W_V W_O := by
   rfl
 
 /-- Empirical `ℓ²` objective `f(M; X) = (1/2) ∑_i ‖MH(M; X_i) - y_i‖₂²` for Softmax attention. -/
@@ -515,7 +513,7 @@ theorem softmaxLoss_def {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin D) 
     (W_Q W_K W_V : Fin H → Matrix (Fin D) (Fin d) ℝ)
     (W_O : Matrix (Fin H × Fin d) (Fin 1) ℝ) :
     softmaxLoss X y W_Q W_K W_V W_O =
-      (1 / 2) * ∑ i : Fin N, frobNorm (softmaxMH (X i) W_Q W_K W_V W_O - y i) ^ 2 :=
+      (1 / 2) * ∑ i : Fin N, frobNorm (softmaxMH (X i) W_Q W_K W_V W_O - y i) ^ 2 := by
   rfl
 
 /-- Non-negativity of `softmaxLoss`. -/
@@ -541,7 +539,7 @@ theorem softmaxLoss_eq_half_frobNorm_sq {N n H D d : ℕ} (X : Fin N → Matrix 
   simp [softmaxMHBatch_def, softmaxMH_def, softmaxAttentionKernels_def]
 
 /-- Single-sample Gaussian Transformer output `MH(M; X_i)`. -/
-def gaussianMH {n H D d : ℕ} (X_i : Matrix (Fin n) (Fin D) ℝ)
+@[expose] def gaussianMH {n H D d : ℕ} (X_i : Matrix (Fin n) (Fin D) ℝ)
     (W_Q W_K W_V : Fin H → Matrix (Fin D) (Fin d) ℝ)
     (W_O : Matrix (Fin H × Fin d) (Fin 1) ℝ) : Matrix (Fin n) (Fin 1) ℝ :=
   mhSample (fun h ↦ gaussianKernel X_i (W_Q h) (W_K h)) X_i W_V W_O
@@ -551,11 +549,11 @@ theorem gaussianMH_def {n H D d : ℕ} (X_i : Matrix (Fin n) (Fin D) ℝ)
     (W_Q W_K W_V : Fin H → Matrix (Fin D) (Fin d) ℝ)
     (W_O : Matrix (Fin H × Fin d) (Fin 1) ℝ) :
     gaussianMH X_i W_Q W_K W_V W_O =
-      mhSample (fun h ↦ gaussianKernel X_i (W_Q h) (W_K h)) X_i W_V W_O :=
+      mhSample (fun h ↦ gaussianKernel X_i (W_Q h) (W_K h)) X_i W_V W_O := by
   rfl
 
 /-- Batch Gaussian Transformer output `MH(M; X)`. -/
-def gaussianMHBatch {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin D) ℝ)
+@[expose] def gaussianMHBatch {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin D) ℝ)
     (W_Q W_K W_V : Fin H → Matrix (Fin D) (Fin d) ℝ)
     (W_O : Matrix (Fin H × Fin d) (Fin 1) ℝ) : Matrix (Fin N × Fin n) (Fin 1) ℝ :=
   mhBatch (gaussianAttentionKernels X W_Q W_K) X W_V W_O
@@ -565,7 +563,7 @@ theorem gaussianMHBatch_def {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin
     (W_Q W_K W_V : Fin H → Matrix (Fin D) (Fin d) ℝ)
     (W_O : Matrix (Fin H × Fin d) (Fin 1) ℝ) :
     gaussianMHBatch X W_Q W_K W_V W_O =
-      mhBatch (gaussianAttentionKernels X W_Q W_K) X W_V W_O :=
+      mhBatch (gaussianAttentionKernels X W_Q W_K) X W_V W_O := by
   rfl
 
 /-- Empirical `ℓ²` objective `f(M; X) = (1/2) ∑_i ‖MH(M; X_i) - y_i‖₂²` for Gaussian attention. -/
@@ -581,7 +579,7 @@ theorem gaussianLoss_def {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin D)
     (W_Q W_K W_V : Fin H → Matrix (Fin D) (Fin d) ℝ)
     (W_O : Matrix (Fin H × Fin d) (Fin 1) ℝ) :
     gaussianLoss X y W_Q W_K W_V W_O =
-      (1 / 2) * ∑ i : Fin N, frobNorm (gaussianMH (X i) W_Q W_K W_V W_O - y i) ^ 2 :=
+      (1 / 2) * ∑ i : Fin N, frobNorm (gaussianMH (X i) W_Q W_K W_V W_O - y i) ^ 2 := by
   rfl
 
 /-- Non-negativity of `gaussianLoss`. -/
@@ -615,7 +613,7 @@ def valueBlockMatrix {n H D d : ℕ} (X_i : Matrix (Fin n) (Fin D) ℝ)
 /-- Definitional expansion of `valueBlockMatrix`. -/
 theorem valueBlockMatrix_def {n H D d : ℕ} (X_i : Matrix (Fin n) (Fin D) ℝ)
     (W_V : Fin H → Matrix (Fin D) (Fin d) ℝ) :
-    valueBlockMatrix X_i W_V = blockDiag (fun h ↦ X_i * W_V h) :=
+    valueBlockMatrix X_i W_V = blockDiag (fun h ↦ X_i * W_V h) := by
   rfl
 
 /-- Head-wise action of `valueBlockMatrix X_i W_V * W_O` equals
@@ -640,14 +638,14 @@ def valueStackMatrix {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin D) ℝ
 /-- Definitional expansion of `valueStackMatrix`. -/
 theorem valueStackMatrix_def {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin D) ℝ)
     (W_V : Fin H → Matrix (Fin D) (Fin d) ℝ) :
-    valueStackMatrix X W_V = Matrix.of fun (i, hn) hd ↦ valueBlockMatrix (X i) W_V hn hd :=
+    valueStackMatrix X W_V = Matrix.of fun (i, hn) hd ↦ valueBlockMatrix (X i) W_V hn hd := by
   rfl
 
 @[simp]
 theorem valueStackMatrix_apply {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin D) ℝ)
     (W_V : Fin H → Matrix (Fin D) (Fin d) ℝ) (i : Fin N) (hn : Fin H × Fin n)
     (hd : Fin H × Fin d) :
-    valueStackMatrix X W_V (i, hn) hd = valueBlockMatrix (X i) W_V hn hd :=
+    valueStackMatrix X W_V (i, hn) hd = valueBlockMatrix (X i) W_V hn hd := by
   rfl
 
 /-- Sample- and head-wise action of `valueStackMatrix X W_V * W_O`. -/

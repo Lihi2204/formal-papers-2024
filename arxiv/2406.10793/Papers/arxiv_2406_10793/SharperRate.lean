@@ -80,7 +80,7 @@ private lemma mul_lt_one_of_lt_one_div {s L : ℝ} (hs : 0 < s) (hsL : s < 1 / L
   have hL := pos_of_lt_one_div hs hsL
   rwa [← mul_one_div_cancel hL.ne', mul_lt_mul_iff_right₀ hL]
 
-/-- Weighted norm-square absorption (`\eqref{eq:errorestimation}` at `C₁ = α⁻¹`): if `0 < α < 1`
+/-- Weighted norm-square absorption (Eq. (35) `eq:errorestimation` at `C₁ = α⁻¹`): if `0 < α < 1`
 and `‖y‖ ^ 2 ≤ α ^ 2 * ‖y - x‖ ^ 2`, then `‖y‖ ^ 2 ≤ (α / (1 - α)) ^ 2 * ‖x‖ ^ 2`. -/
 private lemma norm_sq_le_of_norm_sq_le_mul_sub {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1) {x y : H}
     (h : ‖y‖ ^ 2 ≤ α ^ 2 * ‖y - x‖ ^ 2) :

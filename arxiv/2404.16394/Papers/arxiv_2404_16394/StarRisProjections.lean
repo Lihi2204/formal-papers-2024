@@ -36,19 +36,20 @@ and uniform `b`-bit discrete phase quantization under standard Lean axioms (`arX
 - `userCovBSk`, `userCovRSk`, `starRisSigPower`, `starRisInterfGauss`, `starRisInterfLiteral`,
   `starRisSumSEGauss`, `starRisSumSELiteral`, `starRisObjectives_rectify`: STAR-RIS-parameterized
   covariances and sum-SE objectives with rectification invariance.
-- `realCoordGrad`, `armijoQuadModel`, `pgamNextPhase`, `pgamNextAmplitude`,
-  `phase_proj_inner_ge_normSq_div`, `amplitude_proj_inner_ge_normSq_div`,
-  `armijo_ge_of_lipschitz_grad`, `monotone_of_armijo_steps`: PGAM updates and Armijo line search.
+- `realCoordGrad`, `armijoQuadModel`, `armijoQuadModelRepaired`, `pgamNextPhase`,
+  `pgamNextAmplitude`, `phase_proj_inner_ge_normSq_div`, `amplitude_proj_inner_ge_normSq_div`,
+  `le_armijoQuadModelRepaired_pgam`, `armijo_ge_of_lipschitz_grad`,
+  `armijoQuadModelRepaired_le_of_lipschitz_grad`, `monotone_of_armijo_steps`,
+  `monotone_pgam_armijo_repaired`: PGAM updates and Armijo line search.
 - `discretePhaseAngles`, `discreteUnitPhases`, `quantizePhase`, `quantizeStarRisPhase`,
   `isFeasibleP2_quantizeStarRisPhase`, `norm_sub_quantizePhase_le_two_mul_sin`: uniform `b`-bit
   discrete phase quantization and error bounds.
 
 ## Source correspondence
 
-- Section IV.A (`\label{ProblemFormulation2}`): problem `(P2)` (`\label{Maximization11}`–
-  `\label{Maximization31}`), PGAM iterations (`\label{mainiteration}`, `\label{step1}`–
-  `\label{step2}`), closed-form projections onto `\Theta` and `\mathcal{B}`, Armijo quadratic
-  model (`\label{qfunc}`, `\label{Algoa1}`), and uniform `b`-bit phase quantization.
+- Section IV.A: problem `(P2)` (eqs. (22a)–(22d)), PGAM iterations (eqs. (23), (23a)–(23b)),
+  closed-form projections onto `\Theta` and `\mathcal{B}`, Armijo quadratic model (eq. (26),
+  Algorithm 1), and uniform `b`-bit phase quantization.
 -/
 
 public section
@@ -294,7 +295,7 @@ theorem modeSelect_passiveBeamforming_rectify {N : ℕ} (βt βr : Fin N → ℝ
     passiveBeamforming (modeSelect (rectifyAmplitude βt) (rectifyAmplitude βr) u)
         (modeSelect (rectifyPhase βt θt) (rectifyPhase βr θr) u) =
       passiveBeamforming (modeSelect βt βr u) (modeSelect θt θr u) := by
-  cases u <;> simp
+  rcases risRegion_eq_trans_or_refl u with rfl | rfl <;> simp
 
 /-! ### 2. STAR-RIS Objective Wrappers and Rectification Invariance -/
 
@@ -494,6 +495,34 @@ theorem armijoQuadModel_def {N : ℕ} (μ fVal : ℝ) (θt θr gθt gθr : Fin N
     armijoQuadModel μ fVal θt θr gθt gθr βt βr gβt gβr θt θr βt βr = fVal := by
   simp [armijoQuadModel_def, vecNormSq_def]
 
+/-- Repaired Armijo quadratic approximation `Q_\mu^{\mathrm{rep}}` halving the real amplitude
+quadratic penalty from `1 / \mu` to `1 / (2 \mu)` to match the sharp `1 / (2 \mu)` sphere
+projection bound of `amplitude_proj_inner_ge_normSq_div`. -/
+def armijoQuadModelRepaired {N : ℕ} (μ fVal : ℝ) (θt θr gθt gθr : Fin N → ℂ)
+    (βt βr gβt gβr : Fin N → ℝ) (xt xr : Fin N → ℂ) (yt yr : Fin N → ℝ) : ℝ :=
+  fVal +
+    2 * (∑ n : Fin N, ((star (gθt n) * (xt n - θt n)).re +
+      (star (gθr n) * (xr n - θr n)).re)) -
+    (1 / μ) * (vecNormSq (xt - θt) + vecNormSq (xr - θr)) +
+    (∑ n : Fin N, (gβt n * (yt n - βt n) + gβr n * (yr n - βr n))) -
+    (1 / (2 * μ)) * (∑ n : Fin N, ((yt n - βt n) ^ 2 + (yr n - βr n) ^ 2))
+
+theorem armijoQuadModelRepaired_def {N : ℕ} (μ fVal : ℝ) (θt θr gθt gθr : Fin N → ℂ)
+    (βt βr gβt gβr : Fin N → ℝ) (xt xr : Fin N → ℂ) (yt yr : Fin N → ℝ) :
+    armijoQuadModelRepaired μ fVal θt θr gθt gθr βt βr gβt gβr xt xr yt yr =
+      fVal +
+        2 * (∑ n : Fin N, ((star (gθt n) * (xt n - θt n)).re +
+          (star (gθr n) * (xr n - θr n)).re)) -
+        (1 / μ) * (vecNormSq (xt - θt) + vecNormSq (xr - θr)) +
+        (∑ n : Fin N, (gβt n * (yt n - βt n) + gβr n * (yr n - βr n))) -
+        (1 / (2 * μ)) * (∑ n : Fin N, ((yt n - βt n) ^ 2 + (yr n - βr n) ^ 2)) := by rfl
+
+/-- At a stationary iterate `(x, y) = (θ, β)`, `armijoQuadModelRepaired` equals `fVal`. -/
+@[simp] theorem armijoQuadModelRepaired_self {N : ℕ} (μ fVal : ℝ) (θt θr gθt gθr : Fin N → ℂ)
+    (βt βr gβt gβr : Fin N → ℝ) :
+    armijoQuadModelRepaired μ fVal θt θr gθt gθr βt βr gβt gβr θt θr βt βr = fVal := by
+  simp [armijoQuadModelRepaired_def, vecNormSq_def]
+
 /-- Single PGAM phase update `P_\Theta(\boldsymbol{\theta} + \mu \mathbf{g}_\theta)`. -/
 def pgamNextPhase {N : ℕ} (μ : ℝ) (θ gθ : Fin N → ℂ) : Fin N → ℂ :=
   projStarRisPhase (fun n ↦ θ n + (μ : ℂ) * gθ n)
@@ -639,6 +668,125 @@ acceptance condition `f_{n+1} \ge Q_{\mu_n}`. -/
 theorem monotone_of_armijo_steps {fSeq qSeq : ℕ → ℝ} (hq : ∀ n, fSeq n ≤ qSeq n)
     (harm : ∀ n, qSeq n ≤ fSeq (n + 1)) : Monotone fSeq :=
   monotone_nat_of_le_succ fun n ↦ le_trans (hq n) (harm n)
+
+/-- Projection-based lower bound `fVal ≤ armijoQuadModelRepaired` at any PGAM iterate
+`(pgamNextPhase, pgamNextAmplitude)` for `μ > 0`, unit-modulus `(θt, θr)`, and unit-circle
+`(βt, βr)`. -/
+theorem le_armijoQuadModelRepaired_pgam {N : ℕ} {μ : ℝ} (hμ : 0 < μ) (fVal : ℝ)
+    {θt θr : Fin N → ℂ} (hθ : IsStarRisPhase θt θr) (gθt gθr : Fin N → ℂ)
+    {βt βr : Fin N → ℝ} (hβ : ∀ n, βt n ^ 2 + βr n ^ 2 = 1) (gβt gβr : Fin N → ℝ) :
+    let xt := pgamNextPhase μ θt gθt
+    let xr := pgamNextPhase μ θr gθr
+    let y := pgamNextAmplitude μ βt βr gβt gβr
+    fVal ≤ armijoQuadModelRepaired μ fVal θt θr gθt gθr βt βr gβt gβr xt xr y.1 y.2 := by
+  intro xt xr y
+  rw [isStarRisPhase_iff] at hθ
+  have ht := phase_proj_inner_ge_normSq_div hμ hθ.1 gθt
+  have hr := phase_proj_inner_ge_normSq_div hμ hθ.2 gθr
+  have ha := amplitude_proj_inner_ge_normSq_div hμ hβ gβt gβr
+  change (1 / (2 * μ)) * ∑ n : Fin N, ((y.1 n - βt n) ^ 2 + (y.2 n - βr n) ^ 2) ≤
+    ∑ n : Fin N, (gβt n * (y.1 n - βt n) + gβr n * (y.2 n - βr n)) at ha
+  rw [armijoQuadModelRepaired_def]
+  simp only [Finset.sum_add_distrib] at ha ⊢
+  linarith [ht, hr, ha]
+
+/-- Mean-value quadratic lower bound for `armijoQuadModelRepaired`: if the directional derivative
+along the segment from `(θ, β)` to `(x, y)` is `L`-Lipschitz (`L > 0`) and `0 < μ ≤ 1 / L`, then
+the Armijo acceptance condition `armijoQuadModelRepaired ≤ f(x, y)` holds. -/
+theorem armijoQuadModelRepaired_le_of_lipschitz_grad {N : ℕ} {μ L : ℝ} (hL : 0 < L)
+    (hμ0 : 0 < μ) (hμL : μ ≤ 1 / L)
+    (f : (Fin N → ℂ) → (Fin N → ℂ) → (Fin N → ℝ) → (Fin N → ℝ) → ℝ)
+    (θt θr gθt gθr xt xr : Fin N → ℂ) (βt βr gβt gβr yt yr : Fin N → ℝ)
+    (φ' : ℝ → ℝ)
+    (hderiv : ∀ t ∈ Set.Icc (0 : ℝ) 1, HasDerivAt
+      (fun s : ℝ ↦ f (θt + (s : ℂ) • (xt - θt)) (θr + (s : ℂ) • (xr - θr))
+        (βt + s • (yt - βt)) (βr + s • (yr - βr))) (φ' t) t)
+    (hφ0 : φ' 0 = 2 * (∑ n : Fin N, ((star (gθt n) * (xt n - θt n)).re +
+        (star (gθr n) * (xr n - θr n)).re)) +
+      ∑ n : Fin N, (gβt n * (yt n - βt n) + gβr n * (yr n - βr n)))
+    (hlip : ∀ t ∈ Set.Icc (0 : ℝ) 1, |φ' t - φ' 0| ≤
+      t * L * (vecNormSq (xt - θt) + vecNormSq (xr - θr) +
+        ∑ n : Fin N, ((yt n - βt n) ^ 2 + (yr n - βr n) ^ 2))) :
+    armijoQuadModelRepaired μ (f θt θr βt βr) θt θr gθt gθr βt βr gβt gβr xt xr yt yr ≤
+      f xt xr yt yr := by
+  set Dθ := vecNormSq (xt - θt) + vecNormSq (xr - θr)
+  set Dβ := ∑ n : Fin N, ((yt n - βt n) ^ 2 + (yr n - βr n) ^ 2)
+  have hDθ : 0 ≤ Dθ := add_nonneg (vecNormSq_nonneg _) (vecNormSq_nonneg _)
+  have hDβ : 0 ≤ Dβ := Finset.sum_nonneg fun _ _ ↦ add_nonneg (sq_nonneg _) (sq_nonneg _)
+  have hL_le : L / 2 ≤ 1 / (2 * μ) := by
+    rw [div_le_div_iff₀ (by norm_num) (by positivity)]
+    have hmul : μ * L ≤ 1 := (le_div_iff₀ hL).mp hμL
+    linarith
+  have hL_le_phase : L / 2 ≤ 1 / μ := by
+    have h12 : 1 / (2 * μ) ≤ 1 / μ := by
+      rw [div_le_div_iff₀ (by positivity) hμ0]; linarith
+    exact le_trans hL_le h12
+  have hφ_bound : f θt θr βt βr + φ' 0 - L * (Dθ + Dβ) / 2 ≤ f xt xr yt yr := by
+    let φ : ℝ → ℝ := fun s ↦ f (θt + (s : ℂ) • (xt - θt)) (θr + (s : ℂ) • (xr - θr))
+      (βt + s • (yt - βt)) (βr + s • (yr - βr))
+    let ψ : ℝ → ℝ := fun s ↦ φ s - s * φ' 0 + (L * (Dθ + Dβ) / 2) * s ^ 2
+    have hψ_deriv : ∀ t ∈ Set.Icc (0 : ℝ) 1,
+        HasDerivAt ψ (φ' t - φ' 0 + L * (Dθ + Dβ) * t) t := by
+      intro t ht
+      have h1 : HasDerivAt (fun s ↦ φ s - s * φ' 0) (φ' t - 1 * φ' 0) t :=
+        (hderiv t ht).sub ((hasDerivAt_id t).mul_const (φ' 0))
+      have h2 : HasDerivAt (fun s : ℝ ↦ (L * (Dθ + Dβ) / 2) * s ^ 2) (L * (Dθ + Dβ) * t) t := by
+        convert (hasDerivAt_pow 2 t).const_mul (L * (Dθ + Dβ) / 2) using 1; ring
+      simpa only [ψ, one_mul] using h1.fun_add h2
+    have hψ_cont : ContinuousOn ψ (Set.Icc 0 1) :=
+      fun t ht ↦ (hψ_deriv t ht).continuousAt.continuousWithinAt
+    obtain ⟨c, hc, hslope⟩ := exists_hasDerivAt_eq_slope ψ
+      (fun t ↦ φ' t - φ' 0 + L * (Dθ + Dβ) * t) (by norm_num) hψ_cont
+      (fun t ht ↦ hψ_deriv t (Set.Ioo_subset_Icc_self ht))
+    have hnonneg : 0 ≤ φ' c - φ' 0 + L * (Dθ + Dβ) * c := by
+      linarith [(abs_le.mp (hlip c (Set.Ioo_subset_Icc_self hc))).1]
+    have hψ0 : ψ 0 = f θt θr βt βr := by simp [ψ, φ]
+    have hψ1 : ψ 1 = f xt xr yt yr - φ' 0 + L * (Dθ + Dβ) / 2 := by simp [ψ, φ]
+    rw [sub_zero, div_one, hψ1, hψ0] at hslope
+    linarith
+  have hpenθ : (L / 2) * Dθ ≤ (1 / μ) * Dθ := mul_le_mul_of_nonneg_right hL_le_phase hDθ
+  have hpenβ : (L / 2) * Dβ ≤ (1 / (2 * μ)) * Dβ := mul_le_mul_of_nonneg_right hL_le hDβ
+  rw [armijoQuadModelRepaired_def]
+  have hmodel : f θt θr βt βr +
+      2 * (∑ n : Fin N, ((star (gθt n) * (xt n - θt n)).re +
+        (star (gθr n) * (xr n - θr n)).re)) -
+      (1 / μ) * (vecNormSq (xt - θt) + vecNormSq (xr - θr)) +
+      (∑ n : Fin N, (gβt n * (yt n - βt n) + gβr n * (yr n - βr n))) -
+      (1 / (2 * μ)) * (∑ n : Fin N, ((yt n - βt n) ^ 2 + (yr n - βr n) ^ 2)) =
+      f θt θr βt βr + φ' 0 - (1 / μ) * Dθ - (1 / (2 * μ)) * Dβ := by
+    rw [hφ0]; dsimp [Dθ, Dβ]; ring
+  rw [hmodel]
+  linarith [hφ_bound, hpenθ, hpenβ]
+
+/-- Monotonicity of any PGAM trajectory accepted under `armijoQuadModelRepaired`: combines
+`le_armijoQuadModelRepaired_pgam` with `monotone_of_armijo_steps`. -/
+theorem monotone_pgam_armijo_repaired {N : ℕ}
+    (f : (Fin N → ℂ) → (Fin N → ℂ) → (Fin N → ℝ) → (Fin N → ℝ) → ℝ)
+    (θtSeq θrSeq gθtSeq gθrSeq : ℕ → Fin N → ℂ)
+    (βtSeq βrSeq gβtSeq gβrSeq : ℕ → Fin N → ℝ) (μSeq : ℕ → ℝ)
+    (hμ : ∀ n, 0 < μSeq n)
+    (hθ : ∀ n, IsStarRisPhase (θtSeq n) (θrSeq n))
+    (hβ : ∀ n k, βtSeq n k ^ 2 + βrSeq n k ^ 2 = 1)
+    (hstepθt : ∀ n, θtSeq (n + 1) = pgamNextPhase (μSeq n) (θtSeq n) (gθtSeq n))
+    (hstepθr : ∀ n, θrSeq (n + 1) = pgamNextPhase (μSeq n) (θrSeq n) (gθrSeq n))
+    (hstepβt : ∀ n, βtSeq (n + 1) =
+      (pgamNextAmplitude (μSeq n) (βtSeq n) (βrSeq n) (gβtSeq n) (gβrSeq n)).1)
+    (hstepβr : ∀ n, βrSeq (n + 1) =
+      (pgamNextAmplitude (μSeq n) (βtSeq n) (βrSeq n) (gβtSeq n) (gβrSeq n)).2)
+    (harm : ∀ n, armijoQuadModelRepaired (μSeq n) (f (θtSeq n) (θrSeq n) (βtSeq n) (βrSeq n))
+        (θtSeq n) (θrSeq n) (gθtSeq n) (gθrSeq n) (βtSeq n) (βrSeq n) (gβtSeq n) (gβrSeq n)
+        (θtSeq (n + 1)) (θrSeq (n + 1)) (βtSeq (n + 1)) (βrSeq (n + 1)) ≤
+      f (θtSeq (n + 1)) (θrSeq (n + 1)) (βtSeq (n + 1)) (βrSeq (n + 1))) :
+    Monotone (fun n ↦ f (θtSeq n) (θrSeq n) (βtSeq n) (βrSeq n)) := by
+  refine monotone_of_armijo_steps
+    (qSeq := fun n ↦ armijoQuadModelRepaired (μSeq n)
+      (f (θtSeq n) (θrSeq n) (βtSeq n) (βrSeq n))
+      (θtSeq n) (θrSeq n) (gθtSeq n) (gθrSeq n) (βtSeq n) (βrSeq n) (gβtSeq n) (gβrSeq n)
+      (θtSeq (n + 1)) (θrSeq (n + 1)) (βtSeq (n + 1)) (βrSeq (n + 1)))
+    (fun n ↦ ?_) harm
+  rw [hstepθt n, hstepθr n, hstepβt n, hstepβr n]
+  exact le_armijoQuadModelRepaired_pgam (hμ n) _ (hθ n) (gθtSeq n) (gθrSeq n) (hβ n)
+    (gβtSeq n) (gβrSeq n)
 
 /-- Uniform `b`-bit quantized phase angle grid `\mathcal{F} = \{0, \Delta\theta, \ldots,
 (2^b - 1)\Delta\theta\}` with `\Delta\theta = 2\pi / 2^b`. -/

@@ -17,9 +17,8 @@ import Mathlib.Tactic.Ring
 /-!
 # Formalization-Note Counterexamples for Lemma S6
 
-This module provides compiling witnesses under standard Lean axioms for the two Case-1
-statement-level repairs to Lemma S6 (`\label{lem:mod}`, `main.tex:1094-1115`) documented in
-`Papers/arxiv_2403_04704/README.md`:
+This module provides compiling witnesses under standard Lean axioms for the two
+statement-level repairs to Lemma S6 (`main.tex:1094-1115`) documented in `README.md`:
 
 1. The literal parenthesization of $G_\alpha''$ at `main.tex:1102`,
    `((Z · (R_y(t) - 𝟙)) ⊗ |0⟩⟨0| + 𝟙) · (|1⟩⟨1| ⊗ F† + |0⟩⟨0| ⊗ 𝟙)`, is non-unitary whenever

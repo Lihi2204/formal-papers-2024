@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marc Basquens, Antonio Lasanta, Emanuel
    Mompó, Valle Varo, Eduardo J. S. Villaseñor, "Spacetime symmetries and geometric diffusion",
-   arXiv:2403.12270 (v1), https://arxiv.org/abs/2403.12270, DOI:
+   arXiv:2403.12270 (v2), https://arxiv.org/abs/2403.12270, DOI:
    https://doi.org/10.1088/1751-8121/ad5a57. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,9 +24,9 @@ import Mathlib.LinearAlgebra.Dimension.Finrank
 /-!
 # Restricted Lorentz Orthonormal Frame Bundle `SO⁺(M)`
 
-This module formalizes Section 2.1 (`\label{section:om}`) of Basquens, Lasanta, Mompó, Varo, and
-Villaseñor (`arXiv:2403.12270v1`, *Spacetime symmetries and geometric diffusion*), constructing the
-restricted orthonormal frame bundle `SO⁺(M)` over an oriented and
+This module formalizes Section 2.1 (Section 2 of `main.tex:145`) of Basquens, Lasanta, Mompó,
+Varo, and Villaseñor (`arXiv:2403.12270v2`, *Spacetime symmetries and geometric diffusion*),
+constructing the restricted orthonormal frame bundle `SO⁺(M)` over an oriented and
 time-oriented `(1 + n)`-dimensional Lorentzian manifold `(M, g)`:
 
 1. **Fiber & total space of `SO⁺(M)`**:
@@ -39,8 +39,7 @@ time-oriented `(1 + n)`-dimensional Lorentzian manifold `(M, g)`:
    `d(R_A)_u`, fundamental vertical vector fields `λ(X)`, boost fields `V_i = λ(X_{0i})`,
    rotation fields `V_{ij} = λ(X_{ij})`, canonical soldering 1-form `θ_u(W) = u⁻¹(dπ_u W)`, basic
    horizontal vector fields `H_v` (`v ∈ ℝ^{1+n}`) and `H_I = H_{e_I}`, and right-equivariance laws.
-3. **Geodesic characterization (`\label{TGeodesics}`) & parallelization
-   (`\label{TParallelization}`)**:
+3. **Geodesic characterization (Theorem 1) & parallelization (Theorem 2)**:
    Theorem 1 (`isPseudoGeodesicCurveOn_iff_frameBasicVec`) characterizing geodesics on `(M, g)` as
    projections of horizontal curves in `SO⁺(M)` with constant `H_I`-velocity coefficients, and
    Theorem 2 (`frameParallelizationBasis`) exhibiting the global pointwise frame
@@ -71,12 +70,12 @@ time-oriented `(1 + n)`-dimensional Lorentzian manifold `(M, g)`:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2403.12270v1`, Section 2.1):
+* `main.tex` (`arXiv:2403.12270v2`, Section 2.1):
   - Restricted frame bundle `SO⁺(M)`, right action, fundamental vector fields `λ(X)`, soldering
     form `θ`, and basic horizontal fields `H_v`, `H_I`: `RestrictedFrameBundle`,
     `frameRightAction`, `frameFundamentalVec`, `frameSolderingForm`, `frameBasicVec`.
-  - Theorem 1 (`\label{TGeodesics}`): `isPseudoGeodesicCurveOn_iff_frameBasicVec`.
-  - Theorem 2 (`\label{TParallelization}`): `frameParallelizationBasis`.
+  - Theorem 1 (`main.tex:236–243`): `isPseudoGeodesicCurveOn_iff_frameBasicVec`.
+  - Theorem 2 (`main.tex:245–248`): `frameParallelizationBasis`.
 -/
 
 public section
@@ -548,7 +547,7 @@ theorem frameRightActionPushforward_frameBasicVec (u : RestrictedFrameBundle hg 
       g.leviCivitaConnection.alongCurveWithin (fun s ↦ (uLift s).1)
         (fun s ↦ frameBasisVec (uLift s) J) sSet = 0
 
-/-- **Theorem 1 (`\label{TGeodesics}`, Geodesics)**:
+/-- **Theorem 1 (Geodesics, `main.tex:236–243`)**:
 Let `ũ` be a horizontal lift of a smooth curve `γ = π ∘ ũ` to `SO⁺(M)` on an open interval `sSet`.
 Then `γ` is a geodesic of `(M, g)` if and only if there exists a constant vector
 `v = ∑_I v^I e_I ∈ ℝ^{1+n}` such that `ũ'(s) = ∑_I v^I H_I(ũ(s))` along `sSet`. -/
@@ -685,7 +684,7 @@ theorem isPseudoGeodesicCurveOn_iff_frameBasicVec
       rw [hhoriz.2 J]; rfl
     rw [hpar, smul_zero]
 
-/-- **Theorem 2 (`\label{TParallelization}`, Parallelization of `SO⁺(M)`)**:
+/-- **Theorem 2 (Parallelization of `SO⁺(M)`, `main.tex:245–248`)**:
 At every frame `u ∈ SO⁺(M)`, the `(1 + n)` basic horizontal vectors `H_I(u)` (`0 ≤ I ≤ n`),
 `n` boost vectors `V_i(u)` (`1 ≤ i ≤ n`), and `n(n - 1)/2` rotation vectors `V_{ij}(u)`
 (`1 ≤ i < j ≤ n`) form a basis of `T_u SO⁺(M)`. -/

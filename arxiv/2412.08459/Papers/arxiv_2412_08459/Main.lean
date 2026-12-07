@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Stjepan Salatovic, Sebastian Krumscheid,
    Florian Wittemann, Luise Kärger, "Reliable Uncertainty Quantification for Fiber Orientation
    in Composite Molding Processes using Multilevel Polynomial Surrogates", arXiv:2412.08459
-   (v1), https://arxiv.org/abs/2412.08459. Original paper copyright (c) 2025 the author(s),
+   (v3), https://arxiv.org/abs/2412.08459. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -31,13 +31,13 @@ import TauCeti.Probability.Distributions.Uniform.Basic
 Couples Cross-WLF rheology, truncated Hagen-Poiseuille velocity gradients, Jeffery shape factors,
 and closed-form quadratic-closure Folgar-Tucker orientation evolution to fixed-point, multilevel,
 and channel-wide surrogate error bounds, with physical parameter instantiations and a joint
-non-vacuity witness formalized from `arXiv:2412.08459v1` under standard Lean axioms.
+non-vacuity witness formalized from `arXiv:2412.08459v3` under standard Lean axioms.
 
 ## Source correspondence
 
-* `sec:exp_1`, `eq:FOM`, `eq:response_surface`, `sec:exp_2` (`arXiv:2412.08459v1` Sec. 4):
+* `sec:exp_1`, `eq:FOM`, `eq:response_surface`, `sec:exp_2` (`arXiv:2412.08459v3` Sec. 4):
   coupled process response surfaces and end-to-end UQ reliability theorems.
-* `apx:params`, `tbl:basf`, `tbl:params` (`arXiv:2412.08459v1` App. E): physical parameter
+* `apx:params`, `tbl:basf`, `tbl:params` (`arXiv:2412.08459v3` App. E): physical parameter
   witnesses for Ultramid B3EG6 and channel/FOM configurations.
 
 See `README.md#formalization-notes` for global quantile and partial-evaluation repairs.

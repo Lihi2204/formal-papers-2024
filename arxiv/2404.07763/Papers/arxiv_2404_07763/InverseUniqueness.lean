@@ -20,8 +20,8 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 /-!
 # Uniqueness of the Inverse Periodic Grating Scattering Problem (Section 3.1)
 
-Section 3.1 (`\label{section:ip}`, Definition 3.1, Case 1 / Case 2 spectral-discreteness and
-unique-continuation argument, and Proposition 3.2 `\label{PropE}`) of *Near-field reconstruction
+Section 3–3.1 (Definition 3.1, Case 1 / Case 2 spectral-discreteness and
+unique-continuation argument, and Proposition 3.2) of *Near-field reconstruction
 of periodic structures with superimposed illumination* (`arXiv:2404.07763v1`,
 `paper2024R2.tex:226-325`):
 
@@ -42,7 +42,7 @@ of periodic structures with superimposed illumination* (`arXiv:2404.07763v1`,
      (Case 2, bounded groove pocket `g < f` on `(a₀, a₁)` with `g a_j = f a_j`): spectral
      discreteness forces vanishing on an open subset of `gratingSlab g H`, whence unique
      continuation contradicts `not_totalField_ae_eq_zero_on_slab`.
-3. **Global inverse uniqueness (Proposition 3.2, `\label{PropE}`)**:
+3. **Global inverse uniqueness (Proposition 3.2)**:
    - `inverse_uniqueness_superposed`, `inverse_uniqueness_superposed_on_Ioo`, and
      `inverse_uniqueness_superposed_evanescent`: multi-frequency equality of `totalField` on
      `Γ_h` across `[κ_min, κ_max]` (`0 < κ_min < κ_max`) at fixed direction `|θ| < π / 2` and
@@ -353,7 +353,7 @@ theorem absurd_pocket_case {Λ h H κ_min κ_max θ a₀ a₁ : ℝ} {n₀ : ℤ
     (isOpen_pocketDomain hg.continuous hf.continuous a₀ a₁)
     (nonempty_pocketDomain ha hgf) hsub_slab hzero_pocket
 
-/-! ### 3. Global Uniqueness of the Inverse Problem (Proposition 3.2, `\label{PropE}`) -/
+/-! ### 3. Global Uniqueness of the Inverse Problem (Proposition 3.2) -/
 
 /-- **Uniqueness of the inverse grating scattering problem**: for fixed incidence angle `|θ| < π/2`,
 nonzero superposed order `n₀ ≠ 0`, period `Λ > 0`, measurement height `h < H`, and nondegenerate

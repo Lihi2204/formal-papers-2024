@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xinyu Mao, Guangxu Yang, Jiapeng Zhang,
    "Gadgetless Lifting Beats Round Elimination: Improved Lower Bounds for Pointer Chasing",
-   arXiv:2411.10996, https://arxiv.org/abs/2411.10996. Original paper copyright (c) 2024 the
+   arXiv:2411.10996 (v1), https://arxiv.org/abs/2411.10996. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 # Main Theorems: Distributional and Randomized Pointer Chasing Lower Bounds
 
 Formalization of Theorem 1.2 / Theorem 3.1 (`thm:main:distributional`, `Introduction.tex:48-55`,
-`Proof.tex:2-8, 329-346`) and Corollary 1.3 (`thm:main`, `Introduction.tex:57-61`) from Mao, Yang,
+`Proof.tex:2-8, 329-346`) and Corollary 1.3 (`thm:main`, `Introduction.tex:57-62`) from Mao, Yang,
 and Zhang (`arXiv:2411.10996`), together with exact-vs-at-most round complexity analysis and
 intended-domain joint non-vacuity witnesses:
 
@@ -194,7 +194,7 @@ theorem thm_main_distributional {n : ℕ} [NeZero n] {k : ℕ} (hk : 2 ≤ k)
         _ ≤ (15 / 2 : ℝ) * (commComplexity prot : ℝ) := by linarith
     linarith
 
-/-- **Corollary 1.3 (`thm:main`, `Introduction.tex:57-61`) — Public-Coin Randomized Protocols**:
+/-- **Corollary 1.3 (`thm:main`, `Introduction.tex:57-62`) — Public-Coin Randomized Protocols**:
 for every `n ≥ 1`, `k ≥ 2`, and public-coin randomized protocol `μ` supported on `(k - 1)`-round
 Alice-first deterministic protocols that solves `pointerChase k` on all inputs with worst-case
 error at most `1 / 3` and tree depth bounded by `c : ℕ`,
@@ -224,7 +224,7 @@ private theorem startsWithAlice_comap {X' Y' X Y Z : Type*} (f : X' → X) (g : 
   | alice _ _ _ => trivial
   | bob _ _ _ => exact False.elim hA
 
-/-- **Corollary 1.3 (`thm:main`, `Introduction.tex:57-61`) — Private-Coin Randomized Protocols**:
+/-- **Corollary 1.3 (`thm:main`, `Introduction.tex:57-62`) — Private-Coin Randomized Protocols**:
 for every `n ≥ 1`, `k ≥ 2`, `a, b : ℕ`, and private-coin `(k - 1)`-round Alice-first protocol `P`
 solving `pointerChase k` on all inputs with worst-case error at most `1 / 3`,
 `(1 / 2560) * (n / k + k) ≤ commComplexity P`. -/

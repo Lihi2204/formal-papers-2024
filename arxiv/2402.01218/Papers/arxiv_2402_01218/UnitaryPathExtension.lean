@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Davide Lonigro, Fattah Sakuldee, Łukasz
    Cywiński, Dariusz Chruściński, Piotr Szańkowski, "Double or nothing: a Kolmogorov extension
-   theorem for multitime (bi)probabilities in quantum mechanics", arXiv:2402.01218 (v1),
+   theorem for multitime (bi)probabilities in quantum mechanics", arXiv:2402.01218 (v3),
    https://arxiv.org/abs/2402.01218, DOI: https://doi.org/10.22331/q-2024-08-27-1447. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -30,7 +30,7 @@ non-commuting observables, the smooth unitary-path generic bi-probability family
 uniform `ℓ¹` bound, the Kolmogorov extension of path-indexed generic bi-probabilities to a unique
 master complex bi-measure, smooth unitary interpolation and path stitching, and the reconstruction
 of arbitrary multi-observable quantum bi-probabilities from a path master bi-measure in Lonigro,
-Sakuldee, Cywiński, Chruściński, and Szańkowski (`arXiv:2402.01218v1`).
+Sakuldee, Cywiński, Chruściński, and Szańkowski (`arXiv:2402.01218v3`).
 
 ## Main declarations
 
@@ -57,7 +57,7 @@ Sakuldee, Cywiński, Chruściński, and Szańkowski (`arXiv:2402.01218v1`).
 
 ## Source correspondence
 
-- Source paper: `arXiv:2402.01218v1` (`manuscript.tex`).
+- Source paper: `arXiv:2402.01218v3` (`manuscript.tex`).
 - Multi-observable zero-Hamiltonian overlap bound and mutually-unbiased-basis exponential growth
   violating uniform boundedness (`\label{subsec:multiple_observables}`, `manuscript.tex:716-721`)
   ↔ `biProbL1Norm_multiObs_zero_ham_le_sq`, `biProbL1Norm_multiObs_qubitAlternatingPVM`,

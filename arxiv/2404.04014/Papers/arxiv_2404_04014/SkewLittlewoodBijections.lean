@@ -22,10 +22,9 @@ public import Papers.arxiv_2404_04014.TriangularBurge
 Weight-preserving triangular and triangular-dual growth-diagram bijections (`Section 3.2`,
 `skewTriEquiv`, `skewTriDualEquiv`, `triEquiv`, `triDualEquiv`), combinatorial coefficient
 expansions of the five Littlewood product factors (`coeff_littlewood*Prod`), and bijective
-proofs of all five skew Littlewood identities (`Theorem 3.6`,
-`\label{thm:skew Littlewood identities}`, `L2012–2028`) and all five classical Littlewood
-identities (`Section 1`, Equations `(4)–(8)`, `L148–164`) for Florian Schreier-Aigner,
-*Growth diagram proofs for the Littlewood identities*, `arXiv:2404.04014v1`
+proofs of all five skew Littlewood identities (`Theorem 3.6`, `L2012–2028`) and all five
+classical Littlewood identities (`Section 1`, Equations `(4)–(8)`, `L148–164`) for Florian
+Schreier-Aigner, *Growth diagram proofs for the Littlewood identities*, `arXiv:2404.04014v1`
 (`Littlewood_revisited.tex`). See `LittlewoodIdentities.lean`
 for the Littlewood product definitions, Proposition 4.1, and algebraic proofs. All declarations
 rely only on standard Lean axioms.

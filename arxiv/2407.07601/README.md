@@ -1,8 +1,10 @@
-# Formalization of *Stability of Cantilever-like Structures with Applications to Soft Robot Arms* (`arXiv:2407.07601v1`)
+# Formalization of *Stability of Cantilever-like Structures with Applications to Soft Robot Arms* (`arXiv:2407.07601v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-The notes below record four formulas in `Arxiv.tex` (`arXiv:2407.07601v1`) whose printed expressions differ mathematically from the definitions and derivations in the paper under its standing assumptions. Each entry identifies the source location, a compiling genuine-carrier counterexample under all standing assumptions, and the amended formulation proved in Lean 4.
+The notes below record four formulas in `Arxiv.tex` (`arXiv:2407.07601v3`) whose printed expressions differ mathematically from the definitions and derivations in the paper under its standing assumptions. Each entry identifies the source location, a compiling genuine-carrier counterexample under all standing assumptions, and the amended formulation proved in Lean 4.
 
 ### 1. Missing normalization and radial projection in $\partial \mathbf{d}_3 / \partial \mathbf{q}$ (`Arxiv.tex:442–447`, Section 3.1)
 
@@ -45,14 +47,14 @@ The notes below record four formulas in `Arxiv.tex` (`arXiv:2407.07601v1`) whose
 - **Title**: *Stability of Cantilever-like Structures with Applications to Soft Robot Arms*
 - **Author(s)**: Siva Prasad Chakri Dhanakoti
 - **Copyright**: Copyright © 2025 Siva Prasad Chakri Dhanakoti (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2407.07601 (`arXiv:2407.07601v1`); DOI: https://doi.org/10.1098/rspa.2024.0561; Proceedings of Royal Society A, 2025, 481:20240561
+- **Source**: https://arxiv.org/abs/2407.07601 (`arXiv:2407.07601v3`); DOI: https://doi.org/10.1098/rspa.2024.0561; Proceedings of Royal Society A, 2025, 481:20240561
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This formalization verifies the mathematical theory of Sections 1–4 of `Arxiv.tex` (`arXiv:2407.07601v1`) in Lean 4 **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no additional axioms or external theorem assumptions:
+This formalization verifies the mathematical theory of Sections 1–4 of `Arxiv.tex` (`arXiv:2407.07601v3`) in Lean 4 **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no additional axioms or external theorem assumptions:
 
 1. **General fixed-endpoint and fixed-free variational conjugate-point theory (Section 2)**: Euler–Lagrange and natural boundary conditions, integration by parts, self-adjointness of the vector Jacobi operator, accessory extremal uniqueness, the Riccati/Legendre–Clebsch necessary condition for strict second-variation positivity (Theorem 1), and the broken-extremal and $C^2$ corner-rounding sufficient condition for instability (Theorem 2), alongside concrete one- and three-dimensional oscillatory witnesses.
 2. **Quaternion Kirchhoff rod theory and Hamiltonian cantilever stability (Section 3)**: Euler parameters, skew-symmetric quaternion generators, $SO(3)$ director frames, Darboux vector kinematics, Legendre transformation to the 14-dimensional Hamiltonian system, conservation of $|q|^2$ and gauge multiplier invariants, position/force $(r, n)$ decoupling, tangent-space projection $\Pi(q)$, exact second directional derivative of the decoupled rod energy, the 8-dimensional linearized Hamiltonian Jacobi ODEs, 24-dimensional backward shooting IVP existence, equivalence between non-vanishing of the $3 \times 3$ stability matrix determinant and absence of conjugate points, and closed-form subcritical stability and supercritical Euler buckling instability for a compressed straight cantilever.

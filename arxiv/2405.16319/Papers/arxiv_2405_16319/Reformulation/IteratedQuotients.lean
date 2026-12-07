@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Scott McCullough, Georgios Tsikalas, "The
    complete Pick property for pairs of kernels and Shimorin's factorization", arXiv:2405.16319,
-   https://arxiv.org/abs/2405.16319v2, DOI: https://doi.org/10.1112/jlms.70325. Original paper
+   https://arxiv.org/abs/2405.16319v3, DOI: https://doi.org/10.1112/jlms.70325. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,8 +11,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2405_16319.Characterization.DiagonalPairs
 public import Papers.arxiv_2405_16319.Reformulation.CoeffIdentity
+
+import Papers.arxiv_2405_16319.Characterization.DiagonalPairs
 
 import Mathlib.Analysis.Normed.Ring.InfiniteSum
 import Mathlib.Analysis.SpecificLimits.Normed
@@ -24,14 +25,15 @@ import Papers.arxiv_2405_16319.Sufficiency.Leech
 # Iterated Quotient Characterization of Univariate Complete Pick Pairs
 
 Formalization of Section 9 of McCullough and Tsikalas, *"The complete Pick
-property for pairs of kernels and Shimorin's factorization"* (`arXiv:2405.16319v2`), proved under
+property for pairs of kernels and Shimorin's factorization"* (`arXiv:2405.16319v3`), proved under
 standard Lean axioms:
 
 1. **Iterated quotient characterization**: a pair `(k, ℓ)` of normalized
    diagonal holomorphic kernels on an open disc `ball (0 : ℂ) r` is a complete Pick pair if and
    only if `ℓ / k ⪰ 0` and `ℓ_{(m_0, ..., m_j)} / k ⪰ 0` for every strictly increasing sequence
    `m : ℕ → ℕ` and every `j : ℕ`.
-2. **Tail-truncation stability** (`\label{remark81}`, `\eqref{nicc}`, `\eqref{pair}`): for every
+2. **Tail-truncation stability** (Remark 9.2 (remark81), Eq. (9.8) (nicc), Eq. (9.9) (pair)):
+   for every
    normalized diagonal holomorphic complete Pick pair `(k, ℓ)` on `ball (0 : ℂ) r` and every
    `j : ℕ`, both `(ℓ - ∑_{m=0}^j ℓ_m (z conj w)^m) / k ⪰ 0` and the truncated pair
    `(k, ℓ - ∑_{m=0}^j ℓ_m (z conj w)^m)` is itself a complete Pick pair with the same master
@@ -60,17 +62,18 @@ standard Lean axioms:
 
 Cites `The_complete_Pick_property_for_pairs_of_kernels_and_`
 `Shimorins_factorization.tex`:
-* `\label{sometheorem}` (lines 2847–3017):
+* Theorem 9.1 (sometheorem) (lines 2847–3017):
   `isCompletePickPair_finOne_ball_iff_posSemidef_iterSubSeqKernel`,
   `isCompletePickPair_finOne_ball_iff_posSemidef_iterSubSeqKernel'`.
-* `\label{remark81}`, `\eqref{nicc}`, `\eqref{pair}` (lines 3020–3029):
+* Remark 9.2 (remark81), Eq. (9.8) (nicc), Eq. (9.9) (pair) (lines 3020–3029):
   `posSemidef_tail_div_of_isCompletePickPair_finOne`,
   `isStrongShimorinCertificate_tail_of_isCompletePickPair_finOne`,
   `isCompletePickPair_tail_of_isCompletePickPair_finOne`.
-* `\label{remark82}` (lines 3030–3042): `isNormalizedDiagHolomorphicKernelOn_bergmanKernel_finOne`,
+* Remark 9.3 (remark82) (lines 3030–3042):
+  `isNormalizedDiagHolomorphicKernelOn_bergmanKernel_finOne`,
   `isNormalizedDiagHolomorphicKernelOn_szegoTwo_finOne`, `isCompletePickPair_bergman_szegoTwo`,
   `remark82_bergman_iterSubSeq_two`.
-* `\label{remark83}` (lines 3043–3047): `remark83_bergman_iterSubSeq_two_zero`.
+* Remark 9.4 (remark83) (lines 3043–3047): `remark83_bergman_iterSubSeq_two_zero`.
 
 ## Formalization Notes
 
@@ -489,7 +492,7 @@ theorem isCompletePickPair_tail_of_isCompletePickPair_finOne
 
 end TailTruncation
 
-/-! ### 4. Counterexample Remarks (`\label{remark82}` and `\label{remark83}`) -/
+/-! ### 4. Counterexample Remarks (Remark 9.3 (remark82) and Remark 9.4 (remark83)) -/
 
 section CounterexampleRemarks
 

@@ -1,5 +1,7 @@
 # LEGO-like Small-Model Constructions for Åqvist's Logics
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Dmitry Rozplokhas, *LEGO-like Small-Model Constructions for Åqvist's Logics* (`arXiv:2404.18205`). All definitions, small-model constructions, finite-model characterizations, propositional encodings, appendices, and Turing-machine-backed `coNP`-completeness results are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of Dmitry Rozplokhas, *LEGO-like Small-Model Constructions 
 - **Title**: *LEGO-like Small-Model Constructions for Åqvist's Logics*
 - **Author(s)**: Dmitry Rozplokhas
 - **Copyright**: Copyright © 2024 Dmitry Rozplokhas (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2404.18205 (`arXiv:2404.18205`); arXiv:2404.18205
+- **Source**: https://arxiv.org/abs/2404.18205 (`arXiv:2404.18205v2`); arXiv:2404.18205
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

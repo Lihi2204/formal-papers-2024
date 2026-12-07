@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Georgios Grekas, Charalambos G. Makridakis,
    "Deep Ritz-Finite Element methods: Neural Network Methods trained with Finite Elements",
-   arXiv:2409.08362 (v1), https://arxiv.org/abs/2409.08362, DOI:
+   arXiv:2409.08362 (v4), https://arxiv.org/abs/2409.08362, DOI:
    https://doi.org/10.1016/j.cma.2025.117798. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 # Quadrature, Monte-Carlo, and Finite Element Deep Ritz Training Energies
 
 Formalization of Section 1.4 from `DeepRitz_FE.tex`
-(`arXiv:2409.08362v1`):
+(`arXiv:2409.08362v4`):
 
 - Deterministic quadrature Deep Ritz training `\E_{Q,h}` (`\eqref{quadrature}`, `\eqref{E_h}`,
   `\eqref{ieE-minimize_NNQ}`), verified on composite midpoint rules over `(0, 1)`.

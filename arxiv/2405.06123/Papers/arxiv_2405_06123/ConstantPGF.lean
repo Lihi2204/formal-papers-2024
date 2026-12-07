@@ -42,18 +42,18 @@ import TauCeti.Analysis.SpecificLimits.Catalan
 /-!
 # Constant-Intensity PGF, Absorption, Outbreak Limits, and Example 5.1 (`arXiv:2405.06123v1`)
 
-This module formalizes Section 5 (`\label{Section7}`) of Di Crescenzo and Paraggio
+This module formalizes Section 5 of Di Crescenzo and Paraggio
 (`arXiv:2405.06123v1`) under standard Lean axioms:
 
-* Eqs. `\label{pgf-const-expression}`, `\label{G-cost}`: `bivariatePGF_const`.
-* Eqs. `\label{probPAcost}`, `\label{limite-PAj}`: `absorptionProb_const`,
+* Eqs. (24), (25): `bivariatePGF_const`.
+* Eqs. (27), (28): `absorptionProb_const`,
   `absorptionProb_const_of_ne`, `absorptionProb_const_of_eq`,
   `tendsto_absorptionProb_const_atTop`.
-* Eq. `\label{p_0kinf}`: `ballotDiff`, `outbreakLimitCoeff`, `ballotDiff_generating_eq`,
+* Eq. (26): `ballotDiff`, `outbreakLimitCoeff`, `ballotDiff_generating_eq`,
   `charRoot1_pow_eq_tsum_outbreakLimitCoeff`, `tendsto_stateProb_zero_const_atTop`,
   `summable_outbreakLimitCoeff`, `tsum_outbreakLimitCoeff_eq_tendsto_absorptionProb`,
   `tendsto_tsum_stateProb_zero_const_atTop`.
-* Example 5.1 (`\label{fig:Figure9}`): `stateProb_zero_one_const`,
+* Example 5.1: `stateProb_zero_one_const`,
   `strictMonoOn_stateProb_zero_one_const_time`, `stateProb_zero_one_const_lt_of_mu_lt`,
   `strictMonoOn_stateProb_zero_one_const_mu`, `stateProb_zero_one_const_lt_of_lam_lt`,
   `strictAntiOn_stateProb_zero_one_const_lam`, `tendsto_stateProb_zero_one_const_atTop`.
@@ -297,8 +297,8 @@ private lemma bivariatePGF_const_one (P : Measure Ω) [IsProbabilityMeasure P]
       bivariatePGF_const_one_Ioo P X Y hlam hmu ht (hr_mem s hs).1 (hr_mem s hs).2))
     (((continuousOn_constUnitPGF hlam hmu ht) (z₁, z₂) hz_mem).tendsto.comp hr_within)
 
-/-- **Closed-form constant-rate bivariate PGF (`\label{pgf-const-expression}`,
-`\label{G-cost}`)**: for `λ, μ > 0`, `G_j(z₁, z₂, t) = G̃(z₁, z₂, t)^j` on `[-1, 1]²` and
+/-- **Closed-form constant-rate bivariate PGF (Eq. (24),
+Eq. (25))**: for `λ, μ > 0`, `G_j(z₁, z₂, t) = G̃(z₁, z₂, t)^j` on `[-1, 1]²` and
 `t ≥ 0`. -/
 theorem bivariatePGF_const (P : Measure Ω) [IsProbabilityMeasure P] (X Y : ℝ → Ω → ℕ)
     {lam mu : ℝ} (hlam : 0 < lam) (hmu : 0 < mu) (j : ℕ)
@@ -325,7 +325,7 @@ section ConstantAbsorption
 
 variable {Ω : Type*} [MeasurableSpace Ω]
 
-/-- **Absorption probability (`\label{probPAcost}`)**: closed form for `p_{A_j}(t)`. -/
+/-- **Absorption probability (Eq. (27))**: closed form for `p_{A_j}(t)`. -/
 theorem absorptionProb_const (P : Measure Ω) [IsProbabilityMeasure P] (X Y : ℝ → Ω → ℕ)
     {lam mu : ℝ} (hlam : 0 < lam) (hmu : 0 < mu) (j : ℕ)
     [IsTwoDimBirthDeathProcess P X Y (fun _ ↦ lam) (fun _ ↦ mu) j]
@@ -339,7 +339,7 @@ theorem absorptionProb_const (P : Measure Ω) [IsProbabilityMeasure P] (X Y : �
     constUnitPGF_zero_one hlam t]
   split_ifs <;> rfl
 
-/-- Unequal-rate branch `λ ≠ μ` of `\label{probPAcost}`. -/
+/-- Unequal-rate branch `λ ≠ μ` of Eq. (27). -/
 theorem absorptionProb_const_of_ne (P : Measure Ω) [IsProbabilityMeasure P] (X Y : ℝ → Ω → ℕ)
     {lam mu : ℝ} (hlam : 0 < lam) (hmu : 0 < mu) (hne : lam ≠ mu) (j : ℕ)
     [IsTwoDimBirthDeathProcess P X Y (fun _ ↦ lam) (fun _ ↦ mu) j]
@@ -348,7 +348,7 @@ theorem absorptionProb_const_of_ne (P : Measure Ω) [IsProbabilityMeasure P] (X 
       ((mu * Real.exp ((lam - mu) * t) - mu) / (lam * Real.exp ((lam - mu) * t) - mu)) ^ j := by
   rw [absorptionProb_const P X Y hlam hmu j ht, ite_eq_left_iff.mpr (fun h ↦ (h hne).elim)]
 
-/-- Equal-rate branch `λ = μ` of `\label{probPAcost}`. -/
+/-- Equal-rate branch `λ = μ` of Eq. (27). -/
 theorem absorptionProb_const_of_eq (P : Measure Ω) [IsProbabilityMeasure P] (X Y : ℝ → Ω → ℕ)
     {mu : ℝ} (hmu : 0 < mu) (j : ℕ)
     [IsTwoDimBirthDeathProcess P X Y (fun _ ↦ mu) (fun _ ↦ mu) j]
@@ -356,7 +356,7 @@ theorem absorptionProb_const_of_eq (P : Measure Ω) [IsProbabilityMeasure P] (X 
     absorptionProb P X Y j t = (mu * t / (1 + mu * t)) ^ j := by
   rw [absorptionProb_const P X Y hmu hmu j ht]; simp
 
-/-- **Large-time absorption probability (`\label{limite-PAj}`)**:
+/-- **Large-time absorption probability (Eq. (28))**:
 `lim_{t → ∞} p_{A_j}(t) = (μ / λ)^j` if `λ > μ`, and `1` if `λ ≤ μ`. -/
 theorem tendsto_absorptionProb_const_atTop (P : Measure Ω) [IsProbabilityMeasure P]
     (X Y : ℝ → Ω → ℕ) {lam mu : ℝ} (hlam : 0 < lam) (hmu : 0 < mu) (j : ℕ)
@@ -372,12 +372,12 @@ theorem tendsto_absorptionProb_const_atTop (P : Measure Ω) [IsProbabilityMeasur
 
 end ConstantAbsorption
 
-/-! ### 3. Catalan / Ballot Outbreak Size Distribution (`\label{p_0kinf}`) -/
+/-! ### 3. Catalan / Ballot Outbreak Size Distribution (Eq. (26)) -/
 
 section OutbreakLimit
 
 /-- Ballot-number binomial difference `C(2k - j - 1, k - 1) - C(2k - j - 1, k)` appearing in
-the limiting outbreak size distribution (`\label{p_0kinf}`). -/
+the limiting outbreak size distribution (Eq. (26)). -/
 def ballotDiff (k j : ℕ) : ℕ :=
   Nat.choose (2 * k - j - 1) (k - 1) - Nat.choose (2 * k - j - 1) k
 
@@ -437,7 +437,7 @@ theorem ballotDiff_two (m : ℕ) : ballotDiff (m + 2) 2 = catalan (m + 1) := by
   rw [zero_add] at hr
   rw [← ballotDiff_one (m + 1), show m + 1 + 1 = m + 2 by omega, hr, h0, zero_add]
 
-/-- Limiting outbreak-size coefficient `lim_{t → ∞} p_{0, k}(t)` (`\label{p_0kinf}`). -/
+/-- Limiting outbreak-size coefficient `lim_{t → ∞} p_{0, k}(t)` (Eq. (26)). -/
 noncomputable def outbreakLimitCoeff (lam mu : ℝ) (j k : ℕ) : ℝ :=
   (lam * mu / (lam + mu) ^ 2) ^ k * ((lam + mu) / lam) ^ j * (ballotDiff k j : ℝ)
 
@@ -603,7 +603,7 @@ theorem charRoot1_eq_mul_catalanSeries {lam mu z₂ : ℝ} (hlam : 0 < lam) (hmu
   rw [charRoot1_apply, hsqrt]; dsimp only [x]; field_simp; ring
 
 /-- Power-series expansion `(charRoot1 lam mu z₂)^j = ∑' k, outbreakLimitCoeff lam mu j (j + k) *
-z₂^(j + k)` (`HasSum` form) for `j ≥ 1` and `z₂ ∈ (-1, 1)` (`\label{p_0kinf}`). -/
+z₂^(j + k)` (`HasSum` form) for `j ≥ 1` and `z₂ ∈ (-1, 1)` (Eq. (26)). -/
 theorem hasSum_outbreakLimitCoeff_z2 {lam mu z₂ : ℝ} (hlam : 0 < lam) (hmu : 0 < mu)
     {j : ℕ} (hj : 1 ≤ j) (hz₂ : z₂ ∈ Set.Ioo (-1 : ℝ) 1) :
     HasSum (fun k : ℕ ↦ outbreakLimitCoeff lam mu j (j + k) * z₂ ^ (j + k))
@@ -619,7 +619,7 @@ theorem hasSum_outbreakLimitCoeff_z2 {lam mu z₂ : ℝ} (hlam : 0 < lam) (hmu :
     simp only [outbreakLimitCoeff_apply, x, div_pow, mul_pow, ← pow_mul, two_mul, pow_add]
     field_simp] at hhas
 
-/-- `tsum` form of `hasSum_outbreakLimitCoeff_z2` (`\label{p_0kinf}`). -/
+/-- `tsum` form of `hasSum_outbreakLimitCoeff_z2` (Eq. (26)). -/
 theorem charRoot1_pow_eq_tsum_outbreakLimitCoeff {lam mu z₂ : ℝ} (hlam : 0 < lam) (hmu : 0 < mu)
     {j : ℕ} (hj : 1 ≤ j) (hz₂ : z₂ ∈ Set.Ioo (-1 : ℝ) 1) :
     (charRoot1 lam mu z₂) ^ j =
@@ -737,7 +737,7 @@ private lemma eq_of_tsum_mul_pow_eq {C : ℝ} (m : ℕ) :
       tsum_mul_pow_eq_zero_add hb hz.1.le (by linarith [hz.2]), h0_fn ha hb heq] at heqz
     exact mul_left_cancel₀ hz.1.ne' (add_left_cancel heqz)
 
-/-- **Outbreak size distribution limit (`\label{p_0kinf}`)**: for `λ, μ > 0` and `1 ≤ j ≤ k`,
+/-- **Outbreak size distribution limit (Eq. (26))**: for `λ, μ > 0` and `1 ≤ j ≤ k`,
 `lim_{t → ∞} p_{0, k}(t) = (λ μ / (λ + μ)²)^k ((λ + μ) / λ)^j (C(2k - j - 1, k - 1) -
 C(2k - j - 1, k))`. -/
 theorem tendsto_stateProb_zero_const_atTop {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
@@ -818,8 +818,8 @@ theorem summable_outbreakLimitCoeff {lam mu : ℝ} (hlam : 0 < lam) (hmu : 0 < m
   exact hhas.summable.sum_le_tsum (Finset.range N) fun k _ ↦
     mul_nonneg (outbreakLimitCoeff_nonneg hlam hmu.le j (j + k)) (pow_nonneg hz₂.1.le _)
 
-/-- **Agreement of outbreak-size sum and asymptotic absorption probability (`\label{p_0kinf}`,
-`\label{limite-PAj}`)**: `∑' k, outbreakLimitCoeff lam mu j (j + k) = if lam > mu then
+/-- **Agreement of outbreak-size sum and asymptotic absorption probability (Eq. (26),
+Eq. (28))**: `∑' k, outbreakLimitCoeff lam mu j (j + k) = if lam > mu then
 (mu / lam)^j else 1` for `λ, μ > 0` and `1 ≤ j`. -/
 theorem tsum_outbreakLimitCoeff_eq_tendsto_absorptionProb {lam mu : ℝ} (hlam : 0 < lam)
     (hmu : 0 < mu) {j : ℕ} (hj : 1 ≤ j) :
@@ -837,8 +837,8 @@ theorem tsum_outbreakLimitCoeff_eq_tendsto_absorptionProb {lam mu : ℝ} (hlam :
     (charRoot1_one_pow hlam j)
 
 /-- Agreement of the large-time limit of `∑_{k ≥ j} p_{0, k}(t)` with the limiting
-outbreak-size sum `∑_{k ≥ j} lim_{t → ∞} p_{0, k}(t)` (`\label{p_0kinf}`,
-`\label{limite-PAj}`). -/
+outbreak-size sum `∑_{k ≥ j} lim_{t → ∞} p_{0, k}(t)` (Eq. (26),
+Eq. (28)). -/
 theorem tendsto_tsum_stateProb_zero_const_atTop {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     [IsProbabilityMeasure P] (X Y : ℝ → Ω → ℕ) {lam mu : ℝ} (hlam : 0 < lam) (hmu : 0 < mu)
     {j : ℕ} (hj : 1 ≤ j) [IsTwoDimBirthDeathProcess P X Y (fun _ ↦ lam) (fun _ ↦ mu) j] :
@@ -851,13 +851,13 @@ theorem tendsto_tsum_stateProb_zero_const_atTop {Ω : Type*} [MeasurableSpace Ω
 
 end OutbreakLimit
 
-/-! ### 4. Example 5.1 (`\label{fig:Figure9}`, `j = 1`) -/
+/-! ### 4. Example 5.1 (`j = 1`) -/
 
 section Example51
 
 variable {Ω : Type*} [MeasurableSpace Ω]
 
-/-- **Example 5.1 (`\label{fig:Figure9}`)**: for `j = 1` and constant rates `λ, μ > 0`,
+/-- **Example 5.1**: for `j = 1` and constant rates `λ, μ > 0`,
 `p_{0, 1}(t) = μ (1 - exp(-(λ + μ) t)) / (λ + μ)` for all `t ≥ 0`. -/
 theorem stateProb_zero_one_const (P : Measure Ω) [IsProbabilityMeasure P] (X Y : ℝ → Ω → ℕ)
     {lam mu : ℝ} (hlam : 0 < lam) (hmu : 0 < mu)
@@ -879,7 +879,7 @@ theorem stateProb_zero_one_const (P : Measure Ω) [IsProbabilityMeasure P] (X Y 
   exact hd_ser.unique hd_const
 
 /-- Strict monotonicity of `t ↦ p_{0, 1}(t)` on `[0, ∞)` in Example 5.1
-(`\label{fig:Figure9}`). -/
+(Example 5.1). -/
 theorem strictMonoOn_stateProb_zero_one_const_time (P : Measure Ω) [IsProbabilityMeasure P]
     (X Y : ℝ → Ω → ℕ) {lam mu : ℝ} (hlam : 0 < lam) (hmu : 0 < mu)
     [IsTwoDimBirthDeathProcess P X Y (fun _ ↦ lam) (fun _ ↦ mu) 1] :
@@ -926,7 +926,7 @@ private lemma stateProb_zero_one_formula_lt_of_lam_lt {lam₁ lam₂ mu t : ℝ}
     (mul_lt_mul_of_pos_right (by linarith) ht)) (mul_pos hmu ht)
 
 /-- Strict monotonicity of `p_{0, 1}(t)` in `μ` across constant-rate processes
-(`\label{fig:Figure9}`). -/
+(Example 5.1). -/
 theorem stateProb_zero_one_const_lt_of_mu_lt {Ω₁ Ω₂ : Type*} [MeasurableSpace Ω₁]
     [MeasurableSpace Ω₂] (P₁ : Measure Ω₁) [IsProbabilityMeasure P₁] (X₁ Y₁ : ℝ → Ω₁ → ℕ)
     (P₂ : Measure Ω₂) [IsProbabilityMeasure P₂] (X₂ Y₂ : ℝ → Ω₂ → ℕ)
@@ -938,7 +938,7 @@ theorem stateProb_zero_one_const_lt_of_mu_lt {Ω₁ Ω₂ : Type*} [MeasurableSp
     stateProb_zero_one_const P₂ X₂ Y₂ hlam (hmu₁.trans hmu12) ht.le]
   exact stateProb_zero_one_formula_lt_of_mu_lt hlam hmu₁ hmu12 ht
 
-/-- Strict monotonicity of `μ ↦ p_{0, 1}(t)` on `(0, ∞)` (`\label{fig:Figure9}`). -/
+/-- Strict monotonicity of `μ ↦ p_{0, 1}(t)` on `(0, ∞)` (Example 5.1). -/
 theorem strictMonoOn_stateProb_zero_one_const_mu {lam t : ℝ} (hlam : 0 < lam) (ht : 0 < t) :
     StrictMonoOn (fun mu ↦
       stateProb (canonicalMeasure (fun _ ↦ lam) (fun _ ↦ max mu 0) continuousOn_const
@@ -950,7 +950,7 @@ theorem strictMonoOn_stateProb_zero_one_const_mu {lam t : ℝ} (hlam : 0 < lam) 
   exact stateProb_zero_one_formula_lt_of_mu_lt hlam ha h ht
 
 /-- Strict antitonicity of `p_{0, 1}(t)` in `λ` across constant-rate processes
-(`\label{fig:Figure9}`). -/
+(Example 5.1). -/
 theorem stateProb_zero_one_const_lt_of_lam_lt {Ω₁ Ω₂ : Type*} [MeasurableSpace Ω₁]
     [MeasurableSpace Ω₂] (P₁ : Measure Ω₁) [IsProbabilityMeasure P₁] (X₁ Y₁ : ℝ → Ω₁ → ℕ)
     (P₂ : Measure Ω₂) [IsProbabilityMeasure P₂] (X₂ Y₂ : ℝ → Ω₂ → ℕ)
@@ -962,7 +962,7 @@ theorem stateProb_zero_one_const_lt_of_lam_lt {Ω₁ Ω₂ : Type*} [MeasurableS
     stateProb_zero_one_const P₂ X₂ Y₂ (hlam₁.trans hlam12) hmu ht.le]
   exact stateProb_zero_one_formula_lt_of_lam_lt hlam₁ hlam12 hmu ht
 
-/-- Strict antitonicity of `λ ↦ p_{0, 1}(t)` on `(0, ∞)` (`\label{fig:Figure9}`). -/
+/-- Strict antitonicity of `λ ↦ p_{0, 1}(t)` on `(0, ∞)` (Example 5.1). -/
 theorem strictAntiOn_stateProb_zero_one_const_lam {mu t : ℝ} (hmu : 0 < mu) (ht : 0 < t) :
     StrictAntiOn (fun lam ↦
       stateProb (canonicalMeasure (fun _ ↦ max lam 0) (fun _ ↦ mu) continuousOn_const
@@ -973,7 +973,7 @@ theorem strictAntiOn_stateProb_zero_one_const_lam {mu t : ℝ} (hmu : 0 < mu) (h
     max_eq_left ha.le, max_eq_left hb.le]
   exact stateProb_zero_one_formula_lt_of_lam_lt ha h hmu ht
 
-/-- Asymptotic limit `lim_{t → ∞} p_{0, 1}(t) = μ / (λ + μ)` (`\label{fig:Figure9}`). -/
+/-- Asymptotic limit `lim_{t → ∞} p_{0, 1}(t) = μ / (λ + μ)` (Example 5.1). -/
 theorem tendsto_stateProb_zero_one_const_atTop (P : Measure Ω) [IsProbabilityMeasure P]
     (X Y : ℝ → Ω → ℕ) {lam mu : ℝ} (hlam : 0 < lam) (hmu : 0 < mu)
     [IsTwoDimBirthDeathProcess P X Y (fun _ ↦ lam) (fun _ ↦ mu) 1] :

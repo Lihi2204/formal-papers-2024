@@ -11,13 +11,13 @@ module
 -/
 
 public import PaperLib.Optimization.FirstOrder.Smoothness
-public import Mathlib.Analysis.Matrix.PosDef
 public import Papers.arxiv_2411_11747.GaussianDifferentiation
 public import Papers.arxiv_2411_11747.GaussianMoments
 public import TauCeti.Analysis.Matrix.Eigenvalues.OperatorNorm
 
 import Mathlib.Analysis.Convex.Continuous
 import Mathlib.Analysis.Convex.Integral
+import Mathlib.Analysis.Matrix.PosDef
 import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
@@ -55,15 +55,15 @@ function and gradient approximation error bounds; and self-bounding gradient ine
 From `main.tex` (`arXiv:2411.11747v1`), Section 2, Section 3,
 Section 5, and Appendix A:
 
-* `\label{lem:smoothing_maintains_properties_nesterov}`: `gaussianSmooth_hasLipschitzGrad`,
+* Lemma 2.1 (`main.tex:307`): `gaussianSmooth_hasLipschitzGrad`,
   `gaussianSmooth_convexOn`, `le_gaussianSmooth_of_convexOn`, `gaussianSmooth_lipschitzWith`,
   `gaussianSmooth_hasLipschitzGrad_of_lipschitzWith`.
-* `\label{lem:smoothing_maintains_properties_gsgd}`: `const_of_gaussianSmooth_eq_iInf`,
+* Lemma 2.2 (`main.tex:326`): `const_of_gaussianSmooth_eq_iInf`,
   `lt_gaussianSmooth_of_nonconst`, `gaussianSmooth_lt_of_nonconst`,
   `ae_eq_const_of_gaussianSmooth_eq_iInf`, `lt_gaussianSmooth_of_not_ae_const`,
   `gaussianSmooth_lt_of_not_ae_const`.
-* `\label{lem:difference_f_and_fsigma}`, Section 3.2, and Section 5
-  (`\eqref{eqn:agsadam_grad_bound}`):
+* Lemma 2.3 (`main.tex:340`), Corollary 2.4 (`main.tex:352`), Section 3, and Section 5
+  (Eq. (22), `main.tex:587`):
   `abs_gaussianSmooth_sub_le`, `norm_gaussianSmoothGrad_sub_le`,
   `norm_gaussianSmoothGrad_sub_le_firstOrder`, `norm_le_sq_mul_norm_inv`,
   `norm_grad_sq_le_two_mul_gaussianSmoothGrad_sq`,

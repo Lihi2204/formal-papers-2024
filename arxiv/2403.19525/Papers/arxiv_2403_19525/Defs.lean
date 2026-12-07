@@ -54,18 +54,19 @@ unification types, uniqueness of projections, and the motivating `p ∧ x` witne
 
 ## Source correspondence
 
-- `aiml.tex` (`arXiv:2403.19525v1`):
-  - `\label{sec-definition}` (Language, Kripke models, Substitutions, Relative projectivity):
-    `varAtom`, `parAtom`, `parAtomSet`, `IsParametric`, `parSubset`, `substLift`, `substApply`,
-    `substId`, `substComp`, `kripkeSubst`, `IsParamSubstClosed`, `ipcExt`, `cpcExt`, `MoreGeneral`,
-    `IsAIdentity`, `IsEFier`, `IsGammaFier`, `IsUnifier`, `IsParametrifier`, `IsProjectiveEFier`,
-    `IsProjectiveGammaFier`, `IsEProjective`, `IsGammaProjective`, `IsParProjective`,
-    `IsProjective`, `IsCompleteUnifierSet`, `HasUnitaryUnification`, `HasFinitaryUnification`.
-  - `\label{par-projection-uniqueness}`: `projection_unique`, `projection_unique_ipc`,
+- `aiml.tex` (`arXiv:2403.19525v2`):
+  - Section 2 (`aiml.tex:1673–1785`, Language, Kripke models, Substitutions, Relative
+    projectivity): `varAtom`, `parAtom`, `parAtomSet`, `IsParametric`, `parSubset`, `substLift`,
+    `substApply`, `substId`, `substComp`, `kripkeSubst`, `IsParamSubstClosed`, `ipcExt`, `cpcExt`,
+    `MoreGeneral`, `IsAIdentity`, `IsEFier`, `IsGammaFier`, `IsUnifier`, `IsParametrifier`,
+    `IsProjectiveEFier`, `IsProjectiveGammaFier`, `IsEProjective`, `IsGammaProjective`,
+    `IsParProjective`, `IsProjective`, `IsCompleteUnifierSet`, `HasUnitaryUnification`,
+    `HasFinitaryUnification`.
+  - Lemma 1 (`aiml.tex:1787–1801`): `projection_unique`, `projection_unique_ipc`,
     `projection_unique_cpc`.
 -/
 
-@[expose] public section
+public section
 
 universe u v w
 
@@ -176,7 +177,7 @@ section FiniteConnectives
 variable {P Q : Type u}
 
 /-- Finite conjunction of a list of intuitionistic formulas (`[] ↦ ⊤`, `φ :: l ↦ φ ∧ ⋀ l`). -/
-def bigAndList : List (IntFormula P) → IntFormula P
+@[expose] def bigAndList : List (IntFormula P) → IntFormula P
   | [] => .top
   | φ :: l => φ.and (bigAndList l)
 
@@ -248,7 +249,7 @@ theorem intProvable_bigAndList_imp_of_mem {Γ : Set (IntFormula P)} {φ : IntFor
   exact (intProvable_bigAndList_iff l).mp (.hyp (Set.mem_insert _ Γ)) φ h
 
 /-- Finite disjunction of a list of intuitionistic formulas (`[] ↦ ⊥`, `φ :: l ↦ φ ∨ ⋁ l`). -/
-def bigOrList : List (IntFormula P) → IntFormula P
+@[expose] def bigOrList : List (IntFormula P) → IntFormula P
   | [] => .bot
   | φ :: l => φ.or (bigOrList l)
 
@@ -316,7 +317,7 @@ theorem intProvable_imp_bigOrList_of_mem {Γ : Set (IntFormula P)} {φ : IntForm
     · exact (ih hmem).imp_trans (.axD2 ψ (bigOrList l))
 
 /-- Finite conjunction of a `Finset` of intuitionistic formulas. -/
-noncomputable def bigAndFinset (s : Finset (IntFormula P)) : IntFormula P :=
+@[expose] noncomputable def bigAndFinset (s : Finset (IntFormula P)) : IntFormula P :=
   bigAndList s.toList
 
 /-- Definitional unfolding of `bigAndFinset`. -/
@@ -355,7 +356,7 @@ theorem intProvable_bigAndFinset_imp_of_mem {Γ : Set (IntFormula P)} {φ : IntF
   intProvable_bigAndList_imp_of_mem (Finset.mem_toList.mpr h)
 
 /-- Finite disjunction of a `Finset` of intuitionistic formulas. -/
-noncomputable def bigOrFinset (s : Finset (IntFormula P)) : IntFormula P :=
+@[expose] noncomputable def bigOrFinset (s : Finset (IntFormula P)) : IntFormula P :=
   bigOrList s.toList
 
 /-- Definitional unfolding of `bigOrFinset`. -/
@@ -396,19 +397,19 @@ section ParametricLanguage
 variable {Var Par : Type u}
 
 /-- Atomic variable formula `var (.inl x)` in the two-sorted language `IntFormula (Var ⊕ Par)`. -/
-def varAtom (x : Var) : IntFormula (Var ⊕ Par) := .var (.inl x)
+@[expose] def varAtom (x : Var) : IntFormula (Var ⊕ Par) := .var (.inl x)
 
 /-- Definitional unfolding of `varAtom`. -/
 lemma varAtom_def (x : Var) : (varAtom x : IntFormula (Var ⊕ Par)) = .var (.inl x) := rfl
 
 /-- Atomic parameter formula `var (.inr p)` in the two-sorted language `IntFormula (Var ⊕ Par)`. -/
-def parAtom (p : Par) : IntFormula (Var ⊕ Par) := .var (.inr p)
+@[expose] def parAtom (p : Par) : IntFormula (Var ⊕ Par) := .var (.inr p)
 
 /-- Definitional unfolding of `parAtom`. -/
 lemma parAtom_def (p : Par) : (parAtom p : IntFormula (Var ⊕ Par)) = .var (.inr p) := rfl
 
 /-- Set of all parameter atoms `Set.range Sum.inr` inside `Var ⊕ Par`. -/
-def parAtomSet (Var Par : Type u) : Set (Var ⊕ Par) := Set.range Sum.inr
+@[expose] def parAtomSet (Var Par : Type u) : Set (Var ⊕ Par) := Set.range Sum.inr
 
 /-- Definitional unfolding of `parAtomSet`. -/
 lemma parAtomSet_def : parAtomSet Var Par = Set.range Sum.inr := rfl
@@ -424,7 +425,7 @@ lemma parAtomSet_def : parAtomSet Var Par = Set.range Sum.inr := rfl
 
 /-- A formula `φ : IntFormula (Var ⊕ Par)` is *parametric* (`φ ∈ ℒ(par)`) if all its atomic
 propositions are parameters (`φ.varSet ⊆ parAtomSet Var Par`). -/
-def IsParametric (φ : IntFormula (Var ⊕ Par)) : Prop :=
+@[expose] def IsParametric (φ : IntFormula (Var ⊕ Par)) : Prop :=
   φ.varSet ⊆ parAtomSet Var Par
 
 /-- Definitional unfolding of `IsParametric`. -/
@@ -507,7 +508,7 @@ theorem isParametric_iff_not_mem_varSet {φ : IntFormula (Var ⊕ Par)} :
   simp [bigOrFinset_def]
 
 /-- Parametric fragment `Γ^par = Γ ∩ ℒ(par)` of a formula set `Γ`. -/
-def parSubset (Γ : Set (IntFormula (Var ⊕ Par))) : Set (IntFormula (Var ⊕ Par)) :=
+@[expose] def parSubset (Γ : Set (IntFormula (Var ⊕ Par))) : Set (IntFormula (Var ⊕ Par)) :=
   {E ∈ Γ | IsParametric E}
 
 /-- Definitional unfolding of `parSubset`. -/
@@ -527,7 +528,7 @@ variable {Var Par : Type u}
 
 /-- Lift a variable assignment `θ : Var → IntFormula (Var ⊕ Par)` to all atoms `Var ⊕ Par`,
 fixing every parameter `p : Par`. -/
-def substLift (θ : Var → IntFormula (Var ⊕ Par)) : Var ⊕ Par → IntFormula (Var ⊕ Par) :=
+@[expose] def substLift (θ : Var → IntFormula (Var ⊕ Par)) : Var ⊕ Par → IntFormula (Var ⊕ Par) :=
   Sum.elim θ parAtom
 
 /-- Definitional unfolding of `substLift`. -/
@@ -542,7 +543,7 @@ lemma substLift_def (θ : Var → IntFormula (Var ⊕ Par)) : substLift θ = Sum
     substLift θ (.inr p) = parAtom p := rfl
 
 /-- Apply a parametric substitution `θ : Var → IntFormula (Var ⊕ Par)` to a formula `φ`. -/
-def substApply (θ : Var → IntFormula (Var ⊕ Par)) (φ : IntFormula (Var ⊕ Par)) :
+@[expose] def substApply (θ : Var → IntFormula (Var ⊕ Par)) (φ : IntFormula (Var ⊕ Par)) :
     IntFormula (Var ⊕ Par) :=
   φ.bind (substLift θ)
 
@@ -623,7 +624,7 @@ theorem substApply_of_isParametric (θ : Var → IntFormula (Var ⊕ Par))
     simp [ih₁ h₁, ih₂ h₂]
 
 /-- Identity parametric substitution sending each variable `x` to `varAtom x`. -/
-def substId : Var → IntFormula (Var ⊕ Par) := varAtom
+@[expose] def substId : Var → IntFormula (Var ⊕ Par) := varAtom
 
 /-- Definitional unfolding of `substId`. -/
 lemma substId_def : (substId : Var → IntFormula (Var ⊕ Par)) = varAtom := rfl
@@ -643,7 +644,7 @@ lemma substId_def : (substId : Var → IntFormula (Var ⊕ Par)) = varAtom := rf
   rw [substApply_def, substLift_substId, IntFormula.bind_pure]
 
 /-- Composition `θ ∘ γ` of parametric substitutions: `(substComp θ γ) x := substApply θ (γ x)`. -/
-def substComp (θ γ : Var → IntFormula (Var ⊕ Par)) : Var → IntFormula (Var ⊕ Par) :=
+@[expose] def substComp (θ γ : Var → IntFormula (Var ⊕ Par)) : Var → IntFormula (Var ⊕ Par) :=
   fun x ↦ substApply θ (γ x)
 
 /-- Definitional unfolding of `substComp`. -/
@@ -693,7 +694,7 @@ theorem biimp_substApply_of_forall_biimp {Γ : Set (IntFormula (Var ⊕ Par))}
 
 /-- Contravariant Kripke pullback `θ*(K)` of a finite rooted Kripke poset `K` along a parametric
 substitution `θ`. -/
-def kripkeSubst (θ : Var → IntFormula (Var ⊕ Par))
+@[expose] def kripkeSubst (θ : Var → IntFormula (Var ⊕ Par))
     (K : RootedKripkePoset.{u, v} (Var ⊕ Par)) : RootedKripkePoset.{u, v} (Var ⊕ Par) :=
   K.pullback (substLift θ)
 
@@ -787,7 +788,7 @@ variable {Var Par : Type u}
 
 /-- A background theory `T` is closed under parametric substitutions if `T ⊢_IPC φ` implies
 `T ⊢_IPC substApply θ φ` for every parametric substitution `θ`. -/
-def IsParamSubstClosed (T : Set (IntFormula (Var ⊕ Par))) : Prop :=
+@[expose] def IsParamSubstClosed (T : Set (IntFormula (Var ⊕ Par))) : Prop :=
   ∀ (θ : Var → IntFormula (Var ⊕ Par)) {φ : IntFormula (Var ⊕ Par)},
     IntProvable T φ → IntProvable T (substApply θ φ)
 
@@ -828,13 +829,13 @@ theorem isParamSubstClosed_insert_of_isParametric {T : Set (IntFormula (Var ⊕ 
   rwa [substApply_imp, substApply_of_isParametric θ hE] at h'
 
 /-- Intuitionistic `par`-extension obtained by adjoining a single axiom `E`. -/
-def ipcExt (E : IntFormula (Var ⊕ Par)) : Set (IntFormula (Var ⊕ Par)) := {E}
+@[expose] def ipcExt (E : IntFormula (Var ⊕ Par)) : Set (IntFormula (Var ⊕ Par)) := {E}
 
 /-- Definitional unfolding of `ipcExt`. -/
 lemma ipcExt_def (E : IntFormula (Var ⊕ Par)) : ipcExt E = {E} := rfl
 
 /-- Classical `par`-extension obtained by adjoining `E` to `ClassicIntProvable.dneSet`. -/
-def cpcExt (E : IntFormula (Var ⊕ Par)) : Set (IntFormula (Var ⊕ Par)) :=
+@[expose] def cpcExt (E : IntFormula (Var ⊕ Par)) : Set (IntFormula (Var ⊕ Par)) :=
   insert E (ClassicIntProvable.dneSet (Var ⊕ Par))
 
 /-- Definitional unfolding of `cpcExt`. -/
@@ -884,7 +885,7 @@ variable {Var Par : Type u}
 /-- Generality preorder on parametric substitutions relative to `T`: `MoreGeneral T γ θ`
 (`γ ≤ θ`, i.e., `θ` is more general than `γ`) holds if there is `σ` with
 `T ⊢ γ(x) ↔ σ(θ(x))` for every variable `x`. -/
-def MoreGeneral (T : Set (IntFormula (Var ⊕ Par)))
+@[expose] def MoreGeneral (T : Set (IntFormula (Var ⊕ Par)))
     (γ θ : Var → IntFormula (Var ⊕ Par)) : Prop :=
   ∃ σ : Var → IntFormula (Var ⊕ Par),
     ∀ x : Var, IntProvable T ((γ x).biimp (substApply σ (θ x)))
@@ -915,7 +916,7 @@ theorem MoreGeneral.trans {T : Set (IntFormula (Var ⊕ Par))} (hT : IsParamSubs
 
 /-- An `A`-identity relative to `T`: a parametric substitution `θ` such that
 `A, T ⊢ θ(a) ↔ a` for every atom `a : Var ⊕ Par`. -/
-def IsAIdentity (T : Set (IntFormula (Var ⊕ Par))) (A : IntFormula (Var ⊕ Par))
+@[expose] def IsAIdentity (T : Set (IntFormula (Var ⊕ Par))) (A : IntFormula (Var ⊕ Par))
     (θ : Var → IntFormula (Var ⊕ Par)) : Prop :=
   ∀ a : Var ⊕ Par, IntProvable (insert A T) ((substLift θ a).biimp (.var a))
 
@@ -967,7 +968,7 @@ theorem IsAIdentity.comp {T : Set (IntFormula (Var ⊕ Par))} (hT : IsParamSubst
   exact biimp_trans h3 (hθ (.inl x))
 
 /-- An `E`-fier of `A` relative to `T`: a substitution `θ` with `T ⊢ θ(A) ↔ E`. -/
-def IsEFier (T : Set (IntFormula (Var ⊕ Par))) (E A : IntFormula (Var ⊕ Par))
+@[expose] def IsEFier (T : Set (IntFormula (Var ⊕ Par))) (E A : IntFormula (Var ⊕ Par))
     (θ : Var → IntFormula (Var ⊕ Par)) : Prop :=
   IntProvable T ((substApply θ A).biimp E)
 
@@ -977,7 +978,7 @@ lemma isEFier_def (T : Set (IntFormula (Var ⊕ Par))) (E A : IntFormula (Var �
     IsEFier T E A θ = IntProvable T ((substApply θ A).biimp E) := rfl
 
 /-- A `Γ`-fier of `A` relative to `T`: an `E`-fier of `A` for some `E ∈ Γ^par`. -/
-def IsGammaFier (T : Set (IntFormula (Var ⊕ Par))) (Γ : Set (IntFormula (Var ⊕ Par)))
+@[expose] def IsGammaFier (T : Set (IntFormula (Var ⊕ Par))) (Γ : Set (IntFormula (Var ⊕ Par)))
     (A : IntFormula (Var ⊕ Par)) (θ : Var → IntFormula (Var ⊕ Par)) : Prop :=
   ∃ E ∈ parSubset Γ, IsEFier T E A θ
 
@@ -987,7 +988,7 @@ lemma isGammaFier_def (T : Set (IntFormula (Var ⊕ Par))) (Γ : Set (IntFormula
     IsGammaFier T Γ A θ = ∃ E ∈ parSubset Γ, IsEFier T E A θ := rfl
 
 /-- A unifier of `A` relative to `T`: a substitution `θ` with `T ⊢ θ(A)`. -/
-def IsUnifier (T : Set (IntFormula (Var ⊕ Par))) (A : IntFormula (Var ⊕ Par))
+@[expose] def IsUnifier (T : Set (IntFormula (Var ⊕ Par))) (A : IntFormula (Var ⊕ Par))
     (θ : Var → IntFormula (Var ⊕ Par)) : Prop :=
   IntProvable T (substApply θ A)
 
@@ -1004,7 +1005,7 @@ theorem isUnifier_iff_isEFier_top {T : Set (IntFormula (Var ⊕ Par))}
 
 /-- A parametrifier of `A` relative to `T`: a `Set.univ`-fier (i.e., an `E`-fier for some
 parametric `E ∈ ℒ(par)`). -/
-def IsParametrifier (T : Set (IntFormula (Var ⊕ Par))) (A : IntFormula (Var ⊕ Par))
+@[expose] def IsParametrifier (T : Set (IntFormula (Var ⊕ Par))) (A : IntFormula (Var ⊕ Par))
     (θ : Var → IntFormula (Var ⊕ Par)) : Prop :=
   IsGammaFier T Set.univ A θ
 
@@ -1020,7 +1021,7 @@ theorem isParametrifier_iff {T : Set (IntFormula (Var ⊕ Par))} {A : IntFormula
   simp [isParametrifier_def, isGammaFier_def]
 
 /-- A projective `E`-fier of `A` relative to `T`: both an `A`-identity and an `E`-fier of `A`. -/
-def IsProjectiveEFier (T : Set (IntFormula (Var ⊕ Par))) (E A : IntFormula (Var ⊕ Par))
+@[expose] def IsProjectiveEFier (T : Set (IntFormula (Var ⊕ Par))) (E A : IntFormula (Var ⊕ Par))
     (θ : Var → IntFormula (Var ⊕ Par)) : Prop :=
   IsAIdentity T A θ ∧ IsEFier T E A θ
 
@@ -1050,7 +1051,7 @@ theorem IsProjectiveEFier.moreGeneral_of_isUnifier {T : Set (IntFormula (Var ⊕
   exact biimp_symm (.mp h2 hγ)
 
 /-- A projective `Γ`-fier of `A` relative to `T`: both an `A`-identity and a `Γ`-fier of `A`. -/
-def IsProjectiveGammaFier (T : Set (IntFormula (Var ⊕ Par)))
+@[expose] def IsProjectiveGammaFier (T : Set (IntFormula (Var ⊕ Par)))
     (Γ : Set (IntFormula (Var ⊕ Par))) (A : IntFormula (Var ⊕ Par))
     (θ : Var → IntFormula (Var ⊕ Par)) : Prop :=
   IsAIdentity T A θ ∧ IsGammaFier T Γ A θ
@@ -1062,6 +1063,7 @@ lemma isProjectiveGammaFier_def (T : Set (IntFormula (Var ⊕ Par)))
     IsProjectiveGammaFier T Γ A θ = (IsAIdentity T A θ ∧ IsGammaFier T Γ A θ) := rfl
 
 /-- `A` is `E`-projective relative to `T` if `A` admits a projective `E`-fier. -/
+@[expose]
 def IsEProjective (T : Set (IntFormula (Var ⊕ Par))) (E A : IntFormula (Var ⊕ Par)) : Prop :=
   ∃ θ : Var → IntFormula (Var ⊕ Par), IsProjectiveEFier T E A θ
 
@@ -1096,6 +1098,7 @@ theorem IsEProjective.of_biimp {T : Set (IntFormula (Var ⊕ Par))} (hT : IsPara
   exact ⟨fwd hAB, fwd (biimp_symm hAB)⟩
 
 /-- `A` is `Γ`-projective relative to `T` if `A` is `E`-projective for some `E ∈ Γ^par`. -/
+@[expose]
 def IsGammaProjective (T : Set (IntFormula (Var ⊕ Par))) (Γ : Set (IntFormula (Var ⊕ Par)))
     (A : IntFormula (Var ⊕ Par)) : Prop :=
   ∃ E ∈ parSubset Γ, IsEProjective T E A
@@ -1122,6 +1125,7 @@ theorem IsGammaProjective.of_biimp {T : Set (IntFormula (Var ⊕ Par))} (hT : Is
 
 /-- `A` is `par`-projective (`ℒ`-projective) relative to `T` if `A` is `E`-projective for some
 parametric formula `E ∈ ℒ(par)`. -/
+@[expose]
 def IsParProjective (T : Set (IntFormula (Var ⊕ Par))) (A : IntFormula (Var ⊕ Par)) : Prop :=
   IsGammaProjective T Set.univ A
 
@@ -1135,7 +1139,7 @@ theorem isParProjective_iff {T : Set (IntFormula (Var ⊕ Par))} {A : IntFormula
   simp [isParProjective_def, isGammaProjective_def]
 
 /-- Ghilardi projectivity (`⊤`-projectivity) relative to `T`. -/
-def IsProjective (T : Set (IntFormula (Var ⊕ Par))) (A : IntFormula (Var ⊕ Par)) : Prop :=
+@[expose] def IsProjective (T : Set (IntFormula (Var ⊕ Par))) (A : IntFormula (Var ⊕ Par)) : Prop :=
   IsEProjective T .top A
 
 /-- Definitional unfolding of `IsProjective`. -/
@@ -1149,7 +1153,7 @@ theorem isProjective_iff {T : Set (IntFormula (Var ⊕ Par))} {A : IntFormula (V
 
 /-- A set `Θ` of parametric substitutions is a *complete set of unifiers* of `A` relative to `T`
 if every `θ ∈ Θ` unifies `A` and every unifier of `A` is less general than some `θ ∈ Θ`. -/
-def IsCompleteUnifierSet (T : Set (IntFormula (Var ⊕ Par))) (A : IntFormula (Var ⊕ Par))
+@[expose] def IsCompleteUnifierSet (T : Set (IntFormula (Var ⊕ Par))) (A : IntFormula (Var ⊕ Par))
     (Θ : Set (Var → IntFormula (Var ⊕ Par))) : Prop :=
   (∀ θ ∈ Θ, IsUnifier T A θ) ∧ ∀ γ, IsUnifier T A γ → ∃ θ ∈ Θ, MoreGeneral T γ θ
 
@@ -1170,7 +1174,7 @@ theorem IsProjectiveEFier.isCompleteUnifierSet_singleton {T : Set (IntFormula (V
 
 /-- Unitary unification type for `T`: every unifiable formula admits a singleton complete set of
 unifiers. -/
-def HasUnitaryUnification (T : Set (IntFormula (Var ⊕ Par))) : Prop :=
+@[expose] def HasUnitaryUnification (T : Set (IntFormula (Var ⊕ Par))) : Prop :=
   ∀ A : IntFormula (Var ⊕ Par), (∃ γ, IsUnifier T A γ) → ∃ θ, IsCompleteUnifierSet T A {θ}
 
 /-- Definitional unfolding of `HasUnitaryUnification`. -/
@@ -1181,7 +1185,7 @@ lemma hasUnitaryUnification_def (T : Set (IntFormula (Var ⊕ Par))) :
 
 /-- Finitary unification type for `T`: every unifiable formula admits a finite complete set of
 unifiers. -/
-def HasFinitaryUnification (T : Set (IntFormula (Var ⊕ Par))) : Prop :=
+@[expose] def HasFinitaryUnification (T : Set (IntFormula (Var ⊕ Par))) : Prop :=
   ∀ A : IntFormula (Var ⊕ Par), (∃ γ, IsUnifier T A γ) →
     ∃ Θ, Θ.Finite ∧ IsCompleteUnifierSet T A Θ
 

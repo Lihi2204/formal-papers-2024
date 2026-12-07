@@ -81,21 +81,20 @@ tail remainder estimates, and non-reducibility to Airy functions.
 ## Source correspondence
 
 Corresponds to `manuscript.tex`:
-* `\label{eq:DiracEquation4GNRSingleComponentphiBEfield2ugSimplify}`:
+* Eq. (15):
 `Papers.arxiv_2409_04595.deriv_deriv_rvSeries_eq_zero`,
   `Papers.arxiv_2409_04595.deriv_deriv_rvSeries_div_eq_zero`,
 `Papers.arxiv_2409_04595.deriv_deriv_rvR_eq_zero`,
   `Papers.arxiv_2409_04595.deriv_deriv_rvV_eq_zero`.
-* `\label{eq:DiracEquation4GNRSingleComponentphiBEfield2ugSubPE}`,
-  `\label{eq:DiracEquation4GNRSingleComponentphiBEfieldRR1}`:
+* Eqs. (16) and (19):
 `Papers.arxiv_2409_04595.rvCoeff`, `Papers.arxiv_2409_04595.rvCoeff_zero`,
   `Papers.arxiv_2409_04595.rvCoeff_one`, `Papers.arxiv_2409_04595.rvCoeff_two`,
   `Papers.arxiv_2409_04595.rvCoeff_succ_add_two`.
-* `\label{eq:DiracEquation4GNRSingleComponentphiBEfieldGenSol}`:
+* Eq. (20):
 `Papers.arxiv_2409_04595.rvR`, `Papers.arxiv_2409_04595.rvV`,
   `Papers.arxiv_2409_04595.rvSeries_eq_mul_rvR_add_mul_rvV`,
   `Papers.arxiv_2409_04595.linearIndependent_rvR_rvV`.
-* `\label{eq:RecurrenceRelationsAiryFunctions}`, `\label{eq:OurAiryBi}`:
+* Eqs. (51)–(54):
 `Papers.arxiv_2409_04595.airyCoeff`, `Papers.arxiv_2409_04595.airyF`,
   `Papers.arxiv_2409_04595.airyG`, `Papers.arxiv_2409_04595.hasSum_airyF_triple`,
 `Papers.arxiv_2409_04595.hasSum_airyG_triple`,
@@ -108,14 +107,14 @@ Corresponds to `manuscript.tex`:
   `Papers.arxiv_2409_04595.rvR_not_in_span_airyFG`,
 `Papers.arxiv_2409_04595.rvV_not_in_span_airyFG`, `Papers.arxiv_2409_04595.rvR_c3_symm`,
   `Papers.arxiv_2409_04595.rvV_c3_symm`
-  (and `\label{fig:RVAiBi}`).
+  (and Figure 2).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -129,9 +128,9 @@ open Complex
 /-! ### Recursive coefficients `rvCoeff` -/
 
 /-- Recursive power-series coefficients of the $R$ and $V$ differential equation around $z = 0$,
-corresponding to `\label{eq:DiracEquation4GNRSingleComponentphiBEfieldRR1}` with initial data
+corresponding to Eq. (19) with initial data
 `a₀` at index `0`, `0` at index `1`, and `a₂` at index `2`. -/
-def rvCoeff (μ ν lam a₀ a₂ : ℂ) : ℕ → ℂ
+@[expose] def rvCoeff (μ ν lam a₀ a₂ : ℂ) : ℕ → ℂ
   | 0 => a₀
   | 1 => 0
   | 2 => a₂
@@ -244,7 +243,7 @@ theorem rvCoeff_V_first_six (μ ν lam : ℂ) :
 /-! ### Power series `rvSeries`, `rvR`, `rvV`, `rvDerivDivZ`, and entire convergence -/
 
 /-- General power series solution `∑' n, rvCoeff μ ν lam a₀ a₂ n * z ^ n`. -/
-def rvSeries (μ ν lam a₀ a₂ z : ℂ) : ℂ :=
+@[expose] def rvSeries (μ ν lam a₀ a₂ z : ℂ) : ℂ :=
   ∑' n : ℕ, rvCoeff μ ν lam a₀ a₂ n * z ^ n
 
 /-- Definitional unfolding of `rvSeries`. -/
@@ -252,20 +251,20 @@ theorem rvSeries_def (μ ν lam a₀ a₂ z : ℂ) :
     rvSeries μ ν lam a₀ a₂ z = ∑' n : ℕ, rvCoeff μ ν lam a₀ a₂ n * z ^ n := rfl
 
 /-- Fundamental solution `R(z, μ, ν, λ)` with `R(0) = 1`, `R'(0) = 0`, `R''(0) = 0`. -/
-def rvR (z μ ν lam : ℂ) : ℂ := rvSeries μ ν lam 1 0 z
+@[expose] def rvR (z μ ν lam : ℂ) : ℂ := rvSeries μ ν lam 1 0 z
 
 /-- Definitional unfolding of `rvR`. -/
 theorem rvR_def (z μ ν lam : ℂ) : rvR z μ ν lam = rvSeries μ ν lam 1 0 z := rfl
 
 /-- Fundamental solution `V(z, μ, ν, λ)` with `V(0) = 0`, `V'(0) = 0`, `V''(0) = 2`. -/
-def rvV (z μ ν lam : ℂ) : ℂ := rvSeries μ ν lam 0 1 z
+@[expose] def rvV (z μ ν lam : ℂ) : ℂ := rvSeries μ ν lam 0 1 z
 
 /-- Definitional unfolding of `rvV`. -/
 theorem rvV_def (z μ ν lam : ℂ) : rvV z μ ν lam = rvSeries μ ν lam 0 1 z := rfl
 
 /-- Smooth derivative quotient `g'(z) / z = ∑' n, (n + 2) * rvCoeff μ ν lam a₀ a₂ (n + 2) * z ^ n`,
 which is entire on `ℂ` because the linear term `a₁` vanishes. -/
-def rvDerivDivZ (μ ν lam a₀ a₂ z : ℂ) : ℂ :=
+@[expose] def rvDerivDivZ (μ ν lam a₀ a₂ z : ℂ) : ℂ :=
   ∑' n : ℕ, ((n : ℂ) + 2) * rvCoeff μ ν lam a₀ a₂ (n + 2) * z ^ n
 
 /-- Definitional unfolding of `rvDerivDivZ`. -/
@@ -677,7 +676,7 @@ theorem rvDerivDivZ_ode (μ ν lam a₀ a₂ z : ℂ) :
   linear_combination hsum.unique hzero
 
 /-- Nonsingular form of the governing second-order ODE
-`\label{eq:DiracEquation4GNRSingleComponentphiBEfield2ugSimplify}`, holding everywhere on `ℂ`:
+Eq. (15), holding everywhere on `ℂ`:
 `z g''(z) + (ν z² + μ z - 1) g'(z) + λ z² g(z) = 0`. -/
 theorem deriv_deriv_rvSeries_eq_zero (μ ν lam a₀ a₂ z : ℂ) :
     z * deriv (deriv (rvSeries μ ν lam a₀ a₂)) z +
@@ -693,7 +692,7 @@ theorem deriv_deriv_rvSeries_eq_zero (μ ν lam a₀ a₂ z : ℂ) :
   linear_combination z ^ 2 * rvDerivDivZ_ode μ ν lam a₀ a₂ z
 
 /-- Divided form of the governing second-order ODE
-`\label{eq:DiracEquation4GNRSingleComponentphiBEfield2ugSimplify}` for `z ≠ 0`:
+Eq. (15) for `z ≠ 0`:
 `g''(z) + (ν z + μ - 1/z) g'(z) + λ z g(z) = 0`. -/
 theorem deriv_deriv_rvSeries_div_eq_zero (μ ν lam a₀ a₂ : ℂ) {z : ℂ} (hz : z ≠ 0) :
     deriv (deriv (rvSeries μ ν lam a₀ a₂)) z +
@@ -733,7 +732,7 @@ theorem deriv_deriv_rvV_div_eq_zero (μ ν lam : ℂ) {z : ℂ} (hz : z ≠ 0) :
 /-! ### Linearity, linear independence, and Schwarz reflection -/
 
 /-- Superposition of `rvSeries` in terms of the fundamental solutions `rvR` and `rvV`,
-corresponding to `\label{eq:DiracEquation4GNRSingleComponentphiBEfieldGenSol}`. -/
+corresponding to Eq. (20). -/
 theorem rvSeries_eq_mul_rvR_add_mul_rvV (μ ν lam a₀ a₂ z : ℂ) :
     rvSeries μ ν lam a₀ a₂ z = a₀ * rvR z μ ν lam + a₂ * rvV z μ ν lam := by
   have hs := ((hasSum_rvSeries μ ν lam 1 0 z).mul_left a₀).add

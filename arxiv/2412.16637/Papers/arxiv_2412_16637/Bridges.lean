@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Pavel Pudlák, Vojtěch Rödl, and William J. Wesley, "A lower bound on the Ramsey number
-R_k(k+1,k+1)", arXiv:2412.16637, https://arxiv.org/abs/2412.16637 (also published in Advances in
+R_k(k+1,k+1)", arXiv:2412.16637v4, https://arxiv.org/abs/2412.16637 (also published in Advances in
 Combinatorics 2026:3, DOI: 10.19086/aic.2026.3). Original paper copyright (c) 2024–2026 the
 authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Tactic.Ring
 # Bridge Hypergraphs and Explicit `2`-Colorings
 
 This module formalizes the `n`-bridge hypergraphs on `[q]^n` (`Fin n → Fin q`) studied by Pudlák,
-Rödl, and Wesley in `arXiv:2412.16637` to establish tower-type lower bounds on the hypergraph
+Rödl, and Wesley in `arXiv:2412.16637v4` to establish tower-type lower bounds on the hypergraph
 Ramsey number `R_k(k + 1, k + 1)`.
 
 For `a, b : Fin n → Fin q` disagreeing at every coordinate (`∀ i, a i ≠ b i`), the `n`-bridge
@@ -52,22 +52,22 @@ hyperedges are all `n`-bridges.
 
 ## Source correspondence
 
-- Section 3 (`on-ramsey4.tex`, lines 124–130) & Section 4 (`on-ramsey4.tex`, lines 195–214):
+- Section 3 (`on_ramsey4.tex`, lines 187–193) & Section 4 (`on_ramsey4.tex`, lines 258–277):
   `Hypergraph.Bridge.bridgeVertex`, `Hypergraph.Bridge.bridgeSet`, `Hypergraph.Bridge.IsBridge`,
   `Hypergraph.Bridge.bridgeHypergraph`, `Hypergraph.Bridge.IsTwoColorable`.
-- `\label{l-key}` (`on-ramsey4.tex`, lines 143–180): `Hypergraph.Bridge.wesleyColoring`,
+- Section 3, Lemma 3.2 (`on_ramsey4.tex`, lines 206–243): `Hypergraph.Bridge.wesleyColoring`,
   `Hypergraph.Bridge.isProperColoring_wesleyColoring`,
   `Hypergraph.Bridge.wesleyColoring_case3_first_four_counterexample`,
   `Hypergraph.Bridge.isTwoColorable_three_four`,
   `Hypergraph.Bridge.isTwoColorable_three_of_four_le`.
-- Section 4 (`on-ramsey4.tex`, lines 207–214): `Hypergraph.Bridge.not_isTwoColorable_of_le`,
+- Section 4 (`on_ramsey4.tex`, lines 270–277): `Hypergraph.Bridge.not_isTwoColorable_of_le`,
   `Hypergraph.Bridge.not_isTwoColorable_three_two`,
   `Hypergraph.Bridge.not_isTwoColorable_three_three`,
   `Hypergraph.Bridge.not_isTwoColorable_four_four`,
   `Hypergraph.Bridge.least_twoColorable_three`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Finset _root_.Hypergraph
 
@@ -84,12 +84,12 @@ def bridgeVertex {q n : ℕ} (a b : Fin n → Fin q) (j : Fin (n + 1)) : Fin n �
 
 /-- Definitional equality for `Hypergraph.Bridge.bridgeVertex`. -/
 lemma bridgeVertex_def {q n : ℕ} (a b : Fin n → Fin q) (j : Fin (n + 1)) :
-    bridgeVertex a b j = fun i ↦ if i.1 + j.1 < n then a i else b i := rfl
+    bridgeVertex a b j = fun i ↦ if i.1 + j.1 < n then a i else b i := by rfl
 
 /-- Coordinate evaluation of `Hypergraph.Bridge.bridgeVertex`. -/
 @[grind =]
 theorem bridgeVertex_apply {q n : ℕ} (a b : Fin n → Fin q) (j : Fin (n + 1)) (i : Fin n) :
-    bridgeVertex a b j i = if i.1 + j.1 < n then a i else b i := rfl
+    bridgeVertex a b j i = if i.1 + j.1 < n then a i else b i := by rfl
 
 @[simp, grind =]
 theorem bridgeVertex_zero {q n : ℕ} (a b : Fin n → Fin q) : bridgeVertex a b 0 = a := by
@@ -122,11 +122,11 @@ def bridgeSet {q n : ℕ} (a b : Fin n → Fin q) : Set (Fin n → Fin q) :=
 
 /-- Definitional equality for `Hypergraph.Bridge.bridgeSet`. -/
 lemma bridgeSet_def {q n : ℕ} (a b : Fin n → Fin q) :
-    bridgeSet a b = Set.range (bridgeVertex a b) := rfl
+    bridgeSet a b = Set.range (bridgeVertex a b) := by rfl
 
 @[simp, grind =]
 theorem mem_bridgeSet_iff {q n : ℕ} {a b v : Fin n → Fin q} :
-    v ∈ bridgeSet a b ↔ ∃ j : Fin (n + 1), bridgeVertex a b j = v := Iff.rfl
+    v ∈ bridgeSet a b ↔ ∃ j : Fin (n + 1), bridgeVertex a b j = v := by rfl
 
 /-- Every `bridgeVertex a b j` belongs to `bridgeSet a b`. -/
 theorem bridgeVertex_mem_bridgeSet {q n : ℕ} (a b : Fin n → Fin q) (j : Fin (n + 1)) :
@@ -144,7 +144,7 @@ def IsBridge {q n : ℕ} (e : Set (Fin n → Fin q)) : Prop :=
 
 /-- Definitional equivalence for `Hypergraph.Bridge.IsBridge`. -/
 lemma isBridge_def {q n : ℕ} (e : Set (Fin n → Fin q)) :
-    IsBridge e ↔ ∃ a b : Fin n → Fin q, (∀ i, a i ≠ b i) ∧ e = bridgeSet a b := Iff.rfl
+    IsBridge e ↔ ∃ a b : Fin n → Fin q, (∀ i, a i ≠ b i) ∧ e = bridgeSet a b := by rfl
 
 /-- `bridgeSet a b` is an `n`-bridge whenever `∀ i, a i ≠ b i`. -/
 theorem isBridge_bridgeSet {q n : ℕ} {a b : Fin n → Fin q} (hab : ∀ i, a i ≠ b i) :
@@ -159,17 +159,17 @@ def bridgeHypergraph (q n : ℕ) : Hypergraph (Fin n → Fin q) where
 
 /-- Definitional equality for `Hypergraph.Bridge.bridgeHypergraph`. -/
 lemma bridgeHypergraph_def (q n : ℕ) :
-    bridgeHypergraph q n = ⟨Set.univ, {e | IsBridge e}, fun _ _ ↦ Set.subset_univ _⟩ := rfl
+    bridgeHypergraph q n = ⟨Set.univ, {e | IsBridge e}, fun _ _ ↦ Set.subset_univ _⟩ := by rfl
 
 @[simp, grind =]
-theorem bridgeHypergraph_vertexSet (q n : ℕ) : V(bridgeHypergraph q n) = Set.univ := rfl
+theorem bridgeHypergraph_vertexSet (q n : ℕ) : V(bridgeHypergraph q n) = Set.univ := by rfl
 
 /-- Edge set of `Hypergraph.Bridge.bridgeHypergraph`. -/
-theorem bridgeHypergraph_edgeSet (q n : ℕ) : E(bridgeHypergraph q n) = {e | IsBridge e} := rfl
+theorem bridgeHypergraph_edgeSet (q n : ℕ) : E(bridgeHypergraph q n) = {e | IsBridge e} := by rfl
 
 @[simp, grind =]
 theorem mem_bridgeHypergraph_edgeSet_iff {q n : ℕ} {e : Set (Fin n → Fin q)} :
-    e ∈ E(bridgeHypergraph q n) ↔ IsBridge e := Iff.rfl
+    e ∈ E(bridgeHypergraph q n) ↔ IsBridge e := by rfl
 
 /-- The `n`-bridge hypergraph `bridgeHypergraph q n` is `(n + 1)`-uniform. -/
 theorem isUniform_bridgeHypergraph (q n : ℕ) : (bridgeHypergraph q n).IsUniform (n + 1) := by
@@ -198,7 +198,7 @@ def IsTwoColorable (q n : ℕ) : Prop :=
 /-- Definitional equivalence for `Hypergraph.Bridge.IsTwoColorable`. -/
 lemma isTwoColorable_def (q n : ℕ) :
     IsTwoColorable q n ↔
-      ∃ ψ : (Fin n → Fin q) → Fin 2, (bridgeHypergraph q n).IsProperColoring ψ := Iff.rfl
+      ∃ ψ : (Fin n → Fin q) → Fin 2, (bridgeHypergraph q n).IsProperColoring ψ := by rfl
 
 @[simp, grind =]
 theorem isTwoColorable_iff {q n : ℕ} :
@@ -242,13 +242,13 @@ def wesleyColoring : (Fin 4 → Fin 3) → Fin 2 :=
 lemma wesleyColoring_def :
     wesleyColoring = fun v ↦
       if ((v 0).1 + (v 1).1 + (v 2).1 + (v 3).1) % 3 = 0 ∨ ((v 0).1 + (v 2).1) % 3 = 0
-      then 0 else 1 := rfl
+      then 0 else 1 := by rfl
 
 @[simp, grind =]
 theorem wesleyColoring_apply (v : Fin 4 → Fin 3) :
     wesleyColoring v =
       if ((v 0).1 + (v 1).1 + (v 2).1 + (v 3).1) % 3 = 0 ∨ ((v 0).1 + (v 2).1) % 3 = 0
-      then 0 else 1 := rfl
+      then 0 else 1 := by rfl
 
 private lemma fin_two_eq_zero_or_one (x : Fin 2) : x = 0 ∨ x = 1 := by fin_cases x <;> simp
 
@@ -394,10 +394,10 @@ def EndsMonoBridge {q d : ℕ} (c : (Fin d → Fin q) → Fin 2) (b : Fin d → 
 lemma endsMonoBridge_def {q d : ℕ} (c : (Fin d → Fin q) → Fin 2) (b : Fin d → Fin q) :
     EndsMonoBridge c b ↔
       ∃ a : Fin d → Fin q, (∀ i, a i ≠ b i) ∧
-        ∀ j : Fin (d + 1), c (bridgeVertex a b j) = c b := Iff.rfl
+        ∀ j : Fin (d + 1), c (bridgeVertex a b j) = c b := by rfl
 
 /-- Decidability of `Hypergraph.Bridge.EndsMonoBridge`. -/
-instance instDecidableEndsMonoBridge {q d : ℕ} (c : (Fin d → Fin q) → Fin 2)
+scoped instance instDecidableEndsMonoBridge {q d : ℕ} (c : (Fin d → Fin q) → Fin 2)
     (b : Fin d → Fin q) : Decidable (EndsMonoBridge c b) :=
   decidable_of_iff' _ (endsMonoBridge_def c b)
 
@@ -423,11 +423,11 @@ def slice {q d : ℕ} {C : Type*} (c : (Fin (d + 1) → Fin q) → C) (a₀ : Fi
 
 /-- Definitional equality for `Hypergraph.Bridge.slice`. -/
 lemma slice_def {q d : ℕ} {C : Type*} (c : (Fin (d + 1) → Fin q) → C) (a₀ : Fin q) :
-    slice c a₀ = fun y ↦ c (Fin.cons a₀ y) := rfl
+    slice c a₀ = fun y ↦ c (Fin.cons a₀ y) := by rfl
 
 @[simp, grind =]
 theorem slice_apply {q d : ℕ} {C : Type*} (c : (Fin (d + 1) → Fin q) → C) (a₀ : Fin q)
-    (y : Fin d → Fin q) : slice c a₀ y = c (Fin.cons a₀ y) := rfl
+    (y : Fin d → Fin q) : slice c a₀ y = c (Fin.cons a₀ y) := by rfl
 
 @[simp, grind =]
 theorem bridgeVertex_cons_castSucc {q d : ℕ} (a₀ b₀ : Fin q) (a' b' : Fin d → Fin q)

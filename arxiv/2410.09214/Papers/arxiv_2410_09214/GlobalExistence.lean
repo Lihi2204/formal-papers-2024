@@ -45,18 +45,18 @@ and global existence of extended divergence-measure solutions to $-\mathrm{div}\
 ## Source correspondence
 
 * Source: `arXiv:2410.09214v1` (`main.tex`).
-* Example 2.13 (`\label{eq:boundary_jump}`, lines 983–1016): `xAxisEmbed`, `concentrationDomain`,
+* Example 2.13 (lines 983–1016): `xAxisEmbed`, `concentrationDomain`,
   `unitSquare`, `concentrationField`, `hasNormalTraceMeasure_unitSquare_zero`,
   `hasNormalTraceMeasure_closure_unitSquare`, `concentrationJumpMeasure_ne_zero`.
-* Section 11, Theorem 11.1 (`\label{globalexistence}`, lines 4743–4834):
+* Section 11, Theorem 11.1 (lines 4743–4834):
   `exists_isExtendedDivMeasure_neg_divMeasure_eq`,
   `exists_isExtendedDivMeasure_integral_gradient_eq`.
 
 ## Formalization notes
 
 * **Example 2.13 (`main.tex` lines 1005 and 1009, interior vs. exterior normal sign)**:
-  Definition 2.4 (`\label{normal_trace}`) defines $\langle \mathbf{F} \cdot \nu, \phi
-  \rangle_{\partial E} := -\int_E \nabla\phi \cdot \mathrm{d}\mathbf{F} - \int_E \phi\,
+  Definition 2.4 defines $\langle \mathbf{F} \cdot \nu, \phi
+  \rangle_{\partial E}:= -\int_E \nabla\phi \cdot \mathrm{d}\mathbf{F} - \int_E \phi\,
   \mathrm{d}(\mathrm{div}\,\mathbf{F})$, corresponding to the interior unit normal $\nu$
   (Remark 2.5). For $\mathbf{F} = e_1\,\mathcal{H}^1 \mathbin{\llcorner} \{x_2 = 0\}$
   ($\mathrm{div}\,\mathbf{F} = 0$) and $\overline{Q} = [0, 1]^2$, Eq. (2.12) yields $\langle
@@ -407,7 +407,7 @@ private lemma poincare_sup_le_of_tsupport_subset [NeZero n] {Ω : Set (Euc (Fin 
     rw [sub_neg_eq_add, abs_of_nonneg (by linarith [abs_lt.mp hx0_lt])]; linarith [abs_lt.mp hx0_lt]
   exact hmvt.trans ((mul_le_mul_of_nonneg_left hlen hB0).trans_eq (by ring))
 
-/-- **Theorem 11.1 (`\label{globalexistence}`, `main.tex` lines 4743–4834)**: on any bounded open
+/-- **Theorem 11.1 (`main.tex` lines 4743–4834)**: on any bounded open
 set $\Omega \subseteq \mathbb{R}^n$ ($n \ge 1$), every finite signed Radon measure $\sigma$
 concentrated on $\Omega$ admits $\mathbf{F} \in \mathcal{DM}^{\mathrm{ext}}(\Omega)$ solving
 $-\mathrm{div}\,\mathbf{F} = \sigma$ in $\mathcal{D}'(\Omega)$. -/
@@ -564,7 +564,7 @@ theorem exists_isExtendedDivMeasure_neg_divMeasure_eq [NeZero n]
     isExtendedDivMeasure_and_divMeasure_eq_of_integral_smooth_eq hΩ hF_conc hσ.neg hrep
   exact ⟨F, hF_ext, by rw [hdiv, neg_neg]⟩
 
-/-- Weak-form corollary of Theorem 11.1 (`\label{globalexistence1}`, line 4748). -/
+/-- Weak-form corollary of Theorem 11.1 (line 4748). -/
 theorem exists_isExtendedDivMeasure_integral_gradient_eq [NeZero n]
     {Ω : Set (Euc (Fin n))} (hΩ : IsOpen Ω) (hbdd : Bornology.IsBounded Ω)
     {σ : SignM n} (hσ : IsConcentratedOn σ Ω) :

@@ -1,8 +1,10 @@
-# Formalization of `arXiv:2409.00910v1`
+# Formalization of `arXiv:2409.00910v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-Reference source: `main.tex` (`arXiv:2409.00910v1`), *Extreme 5-dimensional black holes with $\mathrm{SU}(2)$-symmetric horizons* by Eric Bahuaud, Sharmila Gunasekaran, Hari K Kunduri, and Eric Woolgar.
+Reference source: `main.tex` (`arXiv:2409.00910v2`), *Extreme 5-dimensional black holes with $\mathrm{SU}(2)$-symmetric horizons* by Eric Bahuaud, Sharmila Gunasekaran, Hari K Kunduri, and Eric Woolgar.
 
 All three findings below are localized issues in intermediate statements or discussion remarks; **Theorem 1.1** and **Theorem 1.2** are completely valid and are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no omitted dependent claims.
 
@@ -10,7 +12,7 @@ All three findings below are localized issues in intermediate statements or disc
 
 ### Note 1: Omitted Connectedness Hypothesis in Lemma 2.8
 
-* **Source location**: Lemma 2.8 (`main.tex:338`, `arXiv:2409.00910v1`).
+* **Source location**: Lemma 2.8 (`main.tex:338`, `arXiv:2409.00910v2`).
 * **Statement in source**: Lemma 2.8 asserts that if $G$ is a compact 3-dimensional Lie group with left-invariant metric $\gamma$, and $q = \frac{1}{2}\mathcal{L}_X\gamma - \frac{1}{m}X^\flat \otimes X^\flat$ is left-invariant for a smooth vector field $X$, then $X$ is left-invariant (also tacitly assuming $m \neq 0$ from Eq. (1.1)).
 * **Issue**: Connectedness of $G$ is omitted. The proof integrates a 1-parameter flow differential inequality along integral curves from the identity $e \in G$ and therefore only constrains $X$ on the identity component of $G$. On a disconnected compact 3-dimensional Lie group, one may scale $X$ by $-1$ on another connected component while keeping $X$ Killing and keeping $q = -\frac{1}{m}X^\flat \otimes X^\flat$ left-invariant.
 * **Formalized counterexample**: `Papers.arxiv_2409_00910.erratum_lemma2_8_disconnected_counterexample` (`ErrataLemma28.lean`) constructs the compact Hausdorff 3-dimensional disconnected Lie group $G = \mathrm{SU}(2) \times \{\pm 1\}$ (`TauCeti.SU2 × TopologicalGroup.circleOrderTwoSubgroup`) with the product of the unit round 3-sphere metric and the canonical 0-dimensional metric, together with the smooth Killing vector field $X(g, z) = \mathrm{sgn}(z)\,\sigma_3(g)$. It satisfies all explicit hypotheses of Lemma 2.8 and has left-invariant $q$ for every $m \neq 0$, yet $X$ is not left-invariant.
@@ -20,7 +22,7 @@ All three findings below are localized issues in intermediate statements or disc
 
 ### Note 2: Non-Berger Left-Invariant Metrics Do Not Admit Nonzero Left-Invariant Killing Fields or Milnor-Diagonal Solutions
 
-* **Source location**: Section 3.2 (`main.tex:513` and `530`, Eq. (3.11)–(3.12), `arXiv:2409.00910v1`).
+* **Source location**: Section 3.2 (`main.tex:513` and `530`, Eq. (3.11)–(3.12), `arXiv:2409.00910v2`).
 * **Statement in source**: In the proof and discussion of Theorem 1.2, line 513 asserts that each choice of $\rho_i$ yields a choice of $b_i$ solving Eq. (3.11)–(3.12) (with $\mathcal{L}_X\gamma = 0$, $X = k E_3 \neq 0$, and Milnor-diagonal $B$), and line 530 states: *"For each choice of the $\rho_i$, there is a choice of the $b_i$ solving (1.1)."* and *"if all the $\rho_i$ are distinct then the metric cannot be a Berger sphere."*
 * **Issue**: When the three Ricci eigenvalues $\rho_1, \rho_2, \rho_3$ are pairwise distinct (i.e., the left-invariant metric $\gamma$ on $\mathrm{SU}(2)$ is non-Berger), the structure constants satisfy $c_1 \neq c_2 \neq c_3 \neq c_1$ (Eq. (2.1), Lemma 2.2). By Eq. (2.6), a nonzero left-invariant vector field $X = \sum x_i E_i$ is Killing if and only if $x_1(1 - \beta^2) = x_2(\varepsilon^2 - 1) = x_3(\beta^2 - \varepsilon^2) = 0$, which forces at least two of $\{1, \varepsilon^2, \beta^2\}$ to coincide — i.e., $\gamma$ must be a Berger sphere. Moreover, if $B$ is left-invariant and diagonal in the Milnor frame, Lemma 3.1 gives $\langle X, \mathrm{div}_\gamma B \rangle = 0$, so Lemma 2.8 and Proposition 2.7 force $X$ to be left-invariant and Killing, again forcing $\gamma$ to be a Berger sphere.
 * **Formalized disproofs** (`ErrataSec32.lean`):
@@ -33,7 +35,7 @@ All three findings below are localized issues in intermediate statements or disc
 
 ### Note 3: On Berger Solutions in Eq. (3.11)–(3.12) (or with Killing $X \neq 0$), the Eigenvalues $b_i$ Cannot All Be Distinct
 
-* **Source location**: Section 3.2 (`main.tex:532`, Sentence 1, scoped to Eq. (3.11)–(3.12) and Killing $X$, `arXiv:2409.00910v1`).
+* **Source location**: Section 3.2 (`main.tex:532`, Sentence 1, scoped to Eq. (3.11)–(3.12) and Killing $X$, `arXiv:2409.00910v2`).
 * **Statement in source**: Sentence 1 of line 532 states: *"There are solutions in which the Ricci endomorphism has a repeated eigenvalue, say $\rho_1=\rho_2$, and the metric is a Berger sphere, but the $b_i$ are all distinct."*
 * **Issue**: Inside the Section 3.2 Milnor-diagonal / Killing-$X$ ansatz Eq. (3.11)–(3.12), $\rho_1 = \Lambda + \kappa b_1$ and $\rho_2 = \Lambda + \kappa b_2$. Since $\kappa \neq 0$, $\rho_1 = \rho_2$ immediately forces $b_1 = b_2$. More generally, for *any* smooth left-invariant metric $g$ on $\mathrm{SU}(2)$, $\kappa \neq 0$, nonzero left-invariant Killing $X$, and solution $B$ of Eq. (1.1), Killing rigidity forces $g$ to be a Berger metric whose Ricci tensor restricts to a scalar on $X^\perp$, hence $B_1$ restricts to a scalar multiple $b_0 g_1$ on $X_1^\perp$. Consequently, in any $g_1$-orthonormal basis diagonalizing $B_1$, at least two of the three eigenvalues of $B_1$ must coincide (whereas dropping $\mathcal{L}_X\gamma = 0$ and Milnor-diagonality of $B$ yields Berger sphere solutions where $B|_{X^\perp}$ has distinct eigenvalues).
 * **Formalized disproofs** (`ErrataSec32.lean`):
@@ -48,7 +50,7 @@ All three findings below are localized issues in intermediate statements or disc
 - **Title**: *Extreme 5-dimensional black holes with SU(2)-symmetric horizons*
 - **Author(s)**: Eric Bahuaud, Sharmila Gunasekaran, Hari K Kunduri, Eric Woolgar
 - **Copyright**: Copyright © 2024 Eric Bahuaud, Sharmila Gunasekaran, Hari K Kunduri, Eric Woolgar (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2409.00910 (`arXiv:2409.00910v1`); arXiv gr-qc (2024)
+- **Source**: https://arxiv.org/abs/2409.00910 (`arXiv:2409.00910v2`); arXiv gr-qc (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -57,7 +59,7 @@ All three findings below are localized issues in intermediate statements or disc
 
 ## Overview & Scope
 
-This directory contains a complete Lean 4 formalization of `main.tex` (`arXiv:2409.00910v1`, English, no figures or ancillary files). All declarations are placed strictly inside `namespace Papers.arxiv_2409_00910`, built on canonical shared carriers from `Mathlib`, `TauCeti` (`TauCeti.SU2`, `TauCeti.leftInvariantMetric`, `TauCeti.Isom`, `CovariantDerivative.leviCivitaConnection`, `LieAlgebra.InnerProductLieAlgebra`, `LieAlgebra.IsMilnorBasis`), and `PaperLib`.
+This directory contains a complete Lean 4 formalization of `main.tex` (`arXiv:2409.00910v2`, English, no figures or ancillary files). All declarations are placed strictly inside `namespace Papers.arxiv_2409_00910`, built on canonical shared carriers from `Mathlib`, `TauCeti` (`TauCeti.SU2`, `TauCeti.leftInvariantMetric`, `TauCeti.Isom`, `CovariantDerivative.leviCivitaConnection`, `LieAlgebra.InnerProductLieAlgebra`, `LieAlgebra.IsMilnorBasis`), and `PaperLib`.
 
 * **Completeness & Formalization notes**: Every compiled definition, equation, lemma, proposition, theorem, and Appendix A computation in `main.tex` is formalized, including both **Theorem 1.1** and all four parts of **Theorem 1.2**. Three localized formalization notes in `main.tex` (an omitted connectedness hypothesis in Lemma 2.8 and two existence claims in Section 3.2) are formalized with concrete counterexamples/impossibility theorems and adjusted formulations in `## Formalization Notes` (`ErrataLemma28.lean`, `ErrataSec32.lean`). Neither Theorem 1.1 nor Theorem 1.2 fails or loses any dependent results.
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Berk Bozkurt, Aditya Mahajan, Ashutosh
    Nayyar, Yi Ouyang, "Model approximation in MDPs with unbounded per-step cost",
-   arXiv:2402.08813, https://arxiv.org/abs/2402.08813. Original paper copyright (c) 2024 the
+   arXiv:2402.08813v1, https://arxiv.org/abs/2402.08813v1. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -55,14 +55,14 @@ All declarations use only standard Lean axioms (`propext`, `Classical.choice`, `
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2402.08813`):
-* Lemma `\ref{lem:bounded}` (`main.tex:306-324`, `1281-1317`): `bellmanOpSub_mem_valueSet`,
+Corresponds to `main.tex` (`arXiv:2402.08813v1`):
+* `Lemma 1` (`main.tex:306-324`, `1281-1317`): `bellmanOpSub_mem_valueSet`,
   `norm_bellmanOpSub_sub_le`, `policyValueFun_unique`, `valueFn_eq_coe_policyValueFun`.
-* Assumption `\ref{assm:DP-solvability}` (`main.tex:332-334`): `AssmDPSolvable`.
-* Assumption `\ref{assm:stability}` and greedy optimality (`main.tex:369-376`): `AssmStability`,
+* `Assumption 1` (`main.tex:332-334`): `AssmDPSolvable`.
+* `Assumption 2` and greedy optimality (`main.tex:369-376`): `AssmStability`,
   `policyValueFun_eq_optValueFun_of_greedy`, `isOptimalPolicy_of_greedy`.
-* Assumptions `\ref{ass:N1}` and `\ref{ass:N2}` (`main.tex:381-386`): `AssmN1`, `AssmN2`.
-* Definition `\ref{def:bellman_mismatch}` (`main.tex:390-412`): `bellmanMismatchPair`,
+* `Assumptions 3 and 4` (`main.tex:381-386`): `AssmN1`, `AssmN2`.
+* `Definition 7` (`main.tex:390-412`): `bellmanMismatchPair`,
   `bellmanMismatchPolicy`, `bellmanMismatchOpt`, `bellmanOptMismatchEReal`.
 
 ## Formalization Notes
@@ -166,7 +166,7 @@ theorem bellmanOpSub_def (M : MDP S A) {w : S → ℝ} (hw : ∀ s, 1 ≤ w s) {
     (v : measurableWeightedSubmodule S w) :
     ((bellmanOpSub M hw hπ v : WeightedSupFun S w) : S → ℝ) =
       bellmanOpReal M π (v : WeightedSupFun S w) :=
-  (rfl)
+  by rfl
 
 /-- Pointwise evaluation of `bellmanOpSub`. -/
 @[simp]
@@ -175,7 +175,7 @@ theorem bellmanOpSub_apply (M : MDP S A) {w : S → ℝ} (hw : ∀ s, 1 ≤ w s)
     (v : measurableWeightedSubmodule S w) (s : S) :
     (bellmanOpSub M hw hπ v : WeightedSupFun S w) s =
       bellmanOpReal M π (v : WeightedSupFun S w) s :=
-  (rfl)
+  by rfl
 
 /-- Lower bound preservation: if `M.cMinDiv ≤ v` pointwise and `v` is integrable under
 `P_π(·|s)`, then `M.cMinDiv ≤ bellmanOpReal M π v s`. -/
@@ -800,7 +800,7 @@ def AssmDPSolvable.origOptVal {M Mhat : MDP S A} {w : S → ℝ}
 theorem AssmDPSolvable.origOptVal_def {M Mhat : MDP S A} {w : S → ℝ}
     (hDP : AssmDPSolvable M Mhat w) :
     hDP.origOptVal = optValueFun hDP.origDP :=
-  (rfl)
+  by rfl
 
 /-- Optimal value function `\hat V^\star` of the approximate model `Mhat` from
 `AssmDPSolvable`. -/
@@ -812,7 +812,7 @@ def AssmDPSolvable.hatOptVal {M Mhat : MDP S A} {w : S → ℝ}
 theorem AssmDPSolvable.hatOptVal_def {M Mhat : MDP S A} {w : S → ℝ}
     (hDP : AssmDPSolvable M Mhat w) :
     hDP.hatOptVal = optValueFun hDP.hatDP :=
-  (rfl)
+  by rfl
 
 /-- `hDP.origOptVal` belongs to `valueSet M w`. -/
 theorem AssmDPSolvable.origOptVal_mem {M Mhat : MDP S A} {w : S → ℝ}
@@ -852,8 +852,9 @@ def AssmN1 (M Mhat : MDP S A) (κ : ℝ) (w : S → ℝ) (hDP : AssmDPSolvable M
 
 /-- Equational characterization of `AssmN1`. -/
 theorem assmN1_iff {M Mhat : MDP S A} {κ : ℝ} {w : S → ℝ} (hDP : AssmDPSolvable M Mhat w) :
-    AssmN1 M Mhat κ w hDP ↔ (greedySet M hDP.hatOptVal ∩ policyStableSet M κ w).Nonempty :=
-  Iff.rfl
+    AssmN1 M Mhat κ w hDP ↔ (greedySet M hDP.hatOptVal ∩ policyStableSet M κ w).Nonempty := by
+  change (greedySet M hDP.hatOptVal ∩ policyStableSet M κ w).Nonempty ↔ _
+  exact Iff.rfl
 
 /-- One-step lookahead stability assumption (`ass:N2`):
 `\hat G(V^\star) ∩ \hat Π_S(κ, w)` is nonempty. -/
@@ -863,8 +864,9 @@ def AssmN2 (M Mhat : MDP S A) (κ : ℝ) (w : S → ℝ) (hDP : AssmDPSolvable M
 /-- Equational characterization of `AssmN2`. -/
 theorem assmN2_iff {M Mhat : MDP S A} {κ : ℝ} {w : S → ℝ} (hDP : AssmDPSolvable M Mhat w) :
     AssmN2 M Mhat κ w hDP ↔
-      (greedySet Mhat hDP.origOptVal ∩ policyStableSet Mhat κ w).Nonempty :=
-  Iff.rfl
+      (greedySet Mhat hDP.origOptVal ∩ policyStableSet Mhat κ w).Nonempty := by
+  change (greedySet Mhat hDP.origOptVal ∩ policyStableSet Mhat κ w).Nonempty ↔ _
+  exact Iff.rfl
 
 /-- Two-policy Bellman mismatch functional `D_w^{π, \hat π} v = ‖B^π v - \hat B^{\hat π} v‖_w`
 (`def:bellman_mismatch`). -/
@@ -987,7 +989,7 @@ theorem bellmanMismatchOpt_def (M Mhat : MDP S A) {w : S → ℝ} (hDP : AssmDPS
     (v : WeightedSupFun S w) (hv : v ∈ valueSet M w) (hvhat : v ∈ valueSet Mhat w) :
     bellmanMismatchOpt M Mhat hDP v hv hvhat =
       ‖bellmanOptFun hDP.origDP v hv - bellmanOptFun hDP.hatDP v hvhat‖ :=
-  (rfl)
+  by rfl
 
 /-- Nonnegativity of `bellmanMismatchOpt`. -/
 theorem bellmanMismatchOpt_nonneg (M Mhat : MDP S A) {w : S → ℝ} (hw : ∀ s, 1 ≤ w s)
@@ -995,6 +997,7 @@ theorem bellmanMismatchOpt_nonneg (M Mhat : MDP S A) {w : S → ℝ} (hw : ∀ s
     (hvhat : v ∈ valueSet Mhat w) :
     0 ≤ bellmanMismatchOpt M Mhat hDP v hv hvhat := by
   have : IsPosWeight w := isPosWeight_of_one_le hw
+  rw [bellmanMismatchOpt_def M Mhat hDP]
   exact norm_nonneg _
 
 /-- Pointwise weighted bound from `bellmanMismatchOpt`. -/

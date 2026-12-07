@@ -47,17 +47,17 @@ namespace Papers.arxiv_2412_01484
 section BaldKingExample
 
 /-- Unary predicate symbols `B` ("is bald") and `K` ("is king of France") for
-`\label{ex::BaldKing}`. -/
+Example 1 (`main.tex:273`). -/
 inductive BaldPred : ℕ → Type
   | B : BaldPred 1
   | K : BaldPred 1
   deriving DecidableEq
 
-/-- Temporal precedence relation for `\label{ex::BaldKing}` and `\label{fig::BaldKing}`. -/
+/-- Temporal precedence relation for Example 1 (`main.tex:273`) and Figure 1 (`main.tex:285`). -/
 def baldKingPrec : SetRel (Fin 5) (Fin 5) :=
   {(0, 1), (0, 2), (2, 3), (3, 1), (3, 4)}
 
-/-- Predicate interpretation $\mathcal{I}$ in `\label{ex::BaldKing}`. -/
+/-- Predicate interpretation $\mathcal{I}$ in Example 1 (`main.tex:273`). -/
 def baldKingInterpPred : ∀ {n : ℕ}, BaldPred n → Fin 5 → Set (Fin n → Fin 2)
   | _, .B, 0 => ∅
   | _, .B, 1 => {tup | tup 0 = 0}
@@ -70,7 +70,7 @@ def baldKingInterpPred : ∀ {n : ℕ}, BaldPred n → Fin 5 → Set (Fin n → 
   | _, .K, 3 => Set.univ
   | _, .K, 4 => {tup | tup 0 = 1}
 
-/-- Tense frame $\mathcal{F} = (\mathcal{T}, \prec, \mathcal{D})$ for `\label{ex::BaldKing}`
+/-- Tense frame $\mathcal{F} = (\mathcal{T}, \prec, \mathcal{D})$ for Example 1 (`main.tex:273`)
 with $\mathcal{T} = \{\bm{t}_0,\dots,\bm{t}_4\}$ and $\mathcal{D} = \{o_1,o_2\}$. -/
 @[expose] def baldKingFrame : TenseFrame.{0, 0} where
   Time := Fin 5
@@ -79,7 +79,7 @@ with $\mathcal{T} = \{\bm{t}_0,\dots,\bm{t}_4\}$ and $\mathcal{D} = \{o_1,o_2\}$
   nonemptyTime := ⟨(0 : Fin 5)⟩
   nonemptyObj := ⟨(0 : Fin 2)⟩
 
-/-- Tense model $\mathcal{M}$ for `\label{ex::BaldKing}`. -/
+/-- Tense model $\mathcal{M}$ for Example 1 (`main.tex:273`). -/
 @[expose] def baldKingModel : TenseModel.{0, 0, 0, 0, 0} BaldPred Empty Unit where
   frame := baldKingFrame
   interpNom _ := (0 : Fin 5)
@@ -144,8 +144,9 @@ private lemma mem_baldKingPrec_iff (t s : Fin 5) :
   change (t, s) ∈ baldKingPrec ↔ _
   simp only [baldKingPrec, Set.mem_insert_iff, Set.mem_singleton_iff, Prod.mk.injEq]
 
-/-- In `\label{ex::BaldKing}`, $(\lambda x\, B(x))(\iota y\, K(y))$ is satisfied at $\bm{t}_1$ (for
-$o_1$) and $\bm{t}_4$ (for $o_2$), and false at $\bm{t}_0$, $\bm{t}_2$, and $\bm{t}_3$. -/
+/-- In Example 1 (`main.tex:273`), $(\lambda x\, B(x))(\iota y\, K(y))$ is satisfied at
+$\bm{t}_1$ (for $o_1$) and $\bm{t}_4$ (for $o_2$), and false at $\bm{t}_0$, $\bm{t}_2$, and
+$\bm{t}_3$. -/
 theorem baldKing_sat_iff (t : Fin 5) :
     Sat baldKingModel t baldKingAssignment baldKingFormula ↔ t = 1 ∨ t = 4 := by
   have hsat : Sat baldKingModel t baldKingAssignment baldKingFormula ↔
@@ -174,13 +175,13 @@ theorem baldKing_sat_iff (t : Fin 5) :
     · intro h; rcases h with h | h <;> cases h
   · refine ⟨fun _ ↦ .inr rfl, fun _ ↦ ⟨(1 : Fin 2), ?_⟩⟩; decide
 
-/-- Positive instances of `\label{ex::BaldKing}` at $\bm{t}_1$ and $\bm{t}_4$. -/
+/-- Positive instances of Example 1 (`main.tex:273`) at $\bm{t}_1$ and $\bm{t}_4$. -/
 theorem baldKing_sat_at :
     Sat baldKingModel (1 : Fin 5) baldKingAssignment baldKingFormula ∧
       Sat baldKingModel (4 : Fin 5) baldKingAssignment baldKingFormula := by
   exact ⟨(baldKing_sat_iff 1).mpr (.inl rfl), (baldKing_sat_iff 4).mpr (.inr rfl)⟩
 
-/-- Negative instances of `\label{ex::BaldKing}` at $\bm{t}_0$, $\bm{t}_2$, and $\bm{t}_3$. -/
+/-- Negative instances of Example 1 (`main.tex:273`) at $\bm{t}_0$, $\bm{t}_2$, and $\bm{t}_3$. -/
 theorem baldKing_not_sat_at :
     Sat baldKingModel (0 : Fin 5) baldKingAssignment (.neg baldKingFormula) ∧
       Sat baldKingModel (2 : Fin 5) baldKingAssignment (.neg baldKingFormula) ∧
@@ -191,7 +192,7 @@ theorem baldKing_not_sat_at :
   rw [h0, h2, h3, baldKing_sat_iff, baldKing_sat_iff, baldKing_sat_iff]
   decide
 
-/-- Narrow-scope negation $(\lambda x\, \neg B(x))(\iota y\, K(y))$ in `\label{ex::BaldKing}` is
+/-- Narrow-scope negation $(\lambda x\, \neg B(x))(\iota y\, K(y))$ in Example 1 (`main.tex:273`) is
 satisfied exclusively at $\bm{t}_0$. -/
 theorem baldKing_neg_body_iff (t : Fin 5) :
     Sat baldKingModel t baldKingAssignment baldKingNegBodyFormula ↔ t = 0 := by
@@ -234,7 +235,7 @@ theorem baldKing_neg_body_sat_at :
   · rw [baldKing_neg_body_iff]; decide
   · rw [baldKing_neg_body_iff]; decide
 
-/-- Tense assertions of `\label{ex::BaldKing}`:
+/-- Tense assertions of Example 1 (`main.tex:273`):
 $\mathsf{F}(\lambda x\, B(x))(\iota y\, K(y))$ holds at $\bm{t}_0$ and fails at $\bm{t}_2$, while
 $\mathsf{G}(\lambda x\, B(x))(\iota y\, K(y))$ holds at $\bm{t}_3$. -/
 theorem baldKing_tense_claims :

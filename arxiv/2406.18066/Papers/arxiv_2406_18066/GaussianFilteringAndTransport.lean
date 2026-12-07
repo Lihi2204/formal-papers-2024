@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eviatar Bach, Ricardo Baptista, Enoch Luk,
-   Andrew Stuart, "Learning Optimal Filters Using Variational Inference", arXiv:2406.18066 (v1),
+   Andrew Stuart, "Learning Optimal Filters Using Variational Inference", arXiv:2406.18066 (v3),
    https://arxiv.org/abs/2406.18066. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_2406_18066.VariationalFiltering
 
 Formalizes under standard Lean axioms the multivariable linear-Gaussian analytical bridge for
 E. Bach, R. Baptista, E. Luk, and A. Stuart, *"Learning Optimal Filters Using Variational
-Inference"* (`arXiv:2406.18066v1`):
+Inference"* (`arXiv:2406.18066v3`):
 
 1. **Multivariable Linear-Gaussian Exact Filtering and Stochastic Step Pushforwards**:
    completing-the-square identity, exact Gaussian Bayesian analysis and linear prediction, full

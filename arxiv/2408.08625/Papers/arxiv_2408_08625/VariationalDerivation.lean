@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sergey Gavrilyuk, Mario Ricchiuto, "A
    geometrical Green-Naghdi type system for dispersive-like waves in prismatic channels",
-   arXiv:2408.08625 (v1), https://arxiv.org/abs/2408.08625v1. Original paper copyright (c) 2025
+   arXiv:2408.08625 (v3), https://arxiv.org/abs/2408.08625v3. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,7 +26,7 @@ import Mathlib.Topology.Order.Compact
 # Variational Derivation of Geometrical Green-Naghdi Channel Models
 
 Small-scale transverse bathymetric effects, non-hydrostatic pressure expansion, and Lagrangian
-potentials for symmetric, quasi-symmetric, and wide prismatic channels in `arXiv:2408.08625v1`
+potentials for symmetric, quasi-symmetric, and wide prismatic channels in `arXiv:2408.08625v3`
 (*A geometrical Green-Naghdi type system for dispersive-like waves in prismatic channels*, Sergey
 Gavrilyuk and Mario Ricchiuto), formalized under standard Lean axioms.
 
@@ -75,7 +75,7 @@ Gavrilyuk and Mario Ricchiuto), formalized under standard Lean axioms.
 
 ## Formalization Notes
 
-* In Appendix B (`\label{app.prop1}`, line 1842 of `arXiv:2408.08625v1`), averaging
+* In Appendix B (`\label{app.prop1}`, line 1842 of `arXiv:2408.08625v3`), averaging
   $M \sigma' = -(\partial_\tau N - D_t \partial_{\dot{\tau}} N) \sigma' + \partial_y (\sigma
   \partial_\tau N)$ across $[0, l]$ via $\overline{f} = l^{-1} \int_0^l f(y)\,dy$ introduces a
   factor $l^{-1}$ before $[\sigma(y) \partial_\tau N]_0^l = \overline{S} \partial_\tau N(l)$,

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francesco Dell'Accio, Alvise Sommariva,
    Marco Vianello, "Unisolvence of random Kansa collocation by Thin-Plate Splines for the
-   Poisson equation", arXiv:2403.06646 (v1), https://arxiv.org/abs/2403.06646v1. Original paper
+   Poisson equation", arXiv:2403.06646 (v2), https://arxiv.org/abs/2403.06646v2. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -81,7 +81,7 @@ This module provides the foundational definitions and structural lemmas for Thin
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2403.06646v1`, Section 1 & Section 2):
+`main.tex` (`arXiv:2403.06646v2`, Section 1 & Section 2):
 * Equations `\eqref{TPS}` and `\eqref{lapl}`: `tpsKernel`, `tpsLaplacianKernel`,
   `laplacian_tpsKernel_of_ne`, `laplacian_tpsKernel_eq`.
 * Equations `\eqref{poisson_eq}`–`\eqref{Kansa-system}`: `AnalyticBoundaryDomain`, `tpsAnsatz`,

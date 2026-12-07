@@ -1,5 +1,7 @@
 # An Areal Continuum Model for Mixed Traffic
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Nandan Maiti, Bhargava Rama Chilukuri
 - **Source**: `arXiv:2408.02353v1` (posted 2024-08-05; published in *Physica A* **690**, 2026, 131465, DOI `10.1016/j.physa.2026.131465`; staged TeX file `cas-refs.tex`)
 - **Umbrella module**: `Papers.arxiv_2408_02353` (`Papers/arxiv_2408_02353.lean`)

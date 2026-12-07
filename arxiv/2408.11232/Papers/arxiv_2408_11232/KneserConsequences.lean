@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian Reiher and Sofia Zotova,
-   "Large sum-free sets in finite vector spaces I", arXiv:2408.11232 (v1),
+   "Large sum-free sets in finite vector spaces I", arXiv:2408.11232 (v2),
    https://arxiv.org/abs/2408.11232. Original paper copyright (c) 2024 Christian Reiher and
    Sofia Zotova, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -24,7 +24,7 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 This file formalizes the additive-combinatorial preliminaries in $\mathbb{F}_p^\ell$ derived from
 Kneser's theorem and the Cauchy--Davenport theorem in Section 2 of Reiher and Zotova, *Large
-sum-free sets in finite vector spaces I* (`arXiv:2408.11232v1`):
+sum-free sets in finite vector spaces I* (`arXiv:2408.11232v2`):
 
 1. **Disjoint-sumset triple bound and codimension-one stability**:
    For nonempty subsets $A, B, C$ of a finite $\mathbb{F}_p$-vector space $V$ of dimension
@@ -75,7 +75,7 @@ already available in `PaperLib.Combinatorics.Additive.MaximalSumFree` as
 ## Source correspondence
 
 Formalizes Section 2 (`\label{sec:prelim}`, lines 515--669) of Christian Reiher and Sofia Zotova,
-*Large sum-free sets in finite vector spaces I*, `arXiv:2408.11232v1`:
+*Large sum-free sets in finite vector spaces I*, `arXiv:2408.11232v2`:
 
 * `\label{Bdumm}` (Lemma 2.4): proved in `PaperLib.Combinatorics.Additive.MaximalSumFree` as
   `Set.add_eq_univ_of_ncard_add_ncard_gt`.

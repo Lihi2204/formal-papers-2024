@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: David Kalaj, "Minimization of Dirichlet
    energy of j−degree mappings between annuli", arXiv:2405.08902,
-   https://arxiv.org/abs/2405.08902v1, DOI: https://doi.org/10.1016/j.na.2024.113671. Original
+   https://arxiv.org/abs/2405.08902v2, DOI: https://doi.org/10.1016/j.na.2024.113671. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.LinearAlgebra.Complex.Determinant
 This module develops the pointwise linear-algebraic and Wirtinger-analytic inequalities underlying
 the free-Lagrangian Dirichlet energy minimization of degree-`j` mappings between concentric planar
 annuli in David Kalaj, *Minimization of Dirichlet energy of `j`-degree mappings between annuli*
-(`arXiv:2405.08902v1`, Sections 1.1, 3, and 4.1–4.3).
+(`arXiv:2405.08902v2`, Sections 1.1, 3, and 4.1–4.3).
 
 For an `ℝ`-linear endomorphism `L : ℂ →L[ℝ] ℂ` and a unit radial direction `u ∈ ℂ` (`‖u‖ = 1`),
 we formalize the squared Hilbert–Schmidt norm `‖L 1‖^2 + ‖L i‖^2` and conformal norm squared
@@ -63,7 +63,7 @@ sub-gradient bounds together with their exact equality characterizations.
 
 ## Source correspondence
 
-- `arXiv:2405.08902v1` (`DegreeJEnergy.tex`):
+- `arXiv:2405.08902v2` (`DegreeJEnergy.tex`):
   - Sections 1.1, 3 & 4.1(i): `Papers.arxiv_2405_08902.hilbertSchmidtNormSq`,
     `Papers.arxiv_2405_08902.conformalNormSq`,
     `Papers.arxiv_2405_08902.hilbertSchmidtNormSq_eq_polar`,
@@ -126,7 +126,7 @@ sub-gradient bounds together with their exact equality characterizations.
 
 ## Formalization Notes
 
-- In `arXiv:2405.08902v1`, Section 4.1(i) writes `|g_N|^2 + |g_T|^2 \ge \det(Dg(z))` (mixing the
+- In `arXiv:2405.08902v2`, Section 4.1(i) writes `|g_N|^2 + |g_T|^2 \ge \det(Dg(z))` (mixing the
   Section 1.1 conformal normalization `(|h_x|^2 + |h_y|^2) / 2` with the Section 3–4
   Hilbert–Schmidt convention `|g_N|^2 + |g_T|^2 = |g_x|^2 + |g_y|^2`). Both conventions are
   formalized via `Papers.arxiv_2405_08902.two_mul_det_le_hilbertSchmidtNormSq` and

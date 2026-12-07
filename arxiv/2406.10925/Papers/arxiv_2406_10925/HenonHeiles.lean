@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chung-Ru Lee, "Determination of the
    Hamiltonian from the Equations of Motion with Illustration from Examples", arXiv:2406.10925
-   (v1), https://arxiv.org/abs/2406.10925. Public domain dedication under CC0 1.0
+   (v2), https://arxiv.org/abs/2406.10925. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -27,7 +27,7 @@ import Mathlib.Analysis.Calculus.MeanValue
 # Hénon–Heiles System with Balanced Energy Loss–Gain
 
 Formalization of Section 4.3 (`main.tex` lines 488–517) for Chung-Ru Lee, *Determination of the
-Hamiltonian from the Equations of Motion with Illustration from Examples* (`arXiv:2406.10925v1`):
+Hamiltonian from the Equations of Motion with Illustration from Examples* (`arXiv:2406.10925v2`):
 
 - **Non-canonical symplectic form**: `henonHeilesOmega γ` and `henonHeilesSymplecticForm γ` on
   `PhaseSpace 2` representing $\omega = dp \wedge dx + dq \wedge dy - \gamma\, dx \wedge dy$,

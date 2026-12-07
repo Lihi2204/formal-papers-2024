@@ -27,6 +27,7 @@ sources:
     url: "https://arxiv.org/abs/2410.14054"
     source_category: "arxiv"
     arxiv: "2410.14054"
+    arxiv_version: "v4"
     submitted_date: "2025-10-01"
     updated_date: "2025-10-03"
     venue: "Transactions on Machine Learning Research (TMLR), 07/2025"

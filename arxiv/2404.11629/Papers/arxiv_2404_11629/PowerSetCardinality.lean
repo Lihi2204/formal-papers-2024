@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lei Zhou, "Rules and Algorithms for
-   Objective Construction of Fuzzy Sets", arXiv:2404.11629 (v1),
+   Objective Construction of Fuzzy Sets", arXiv:2404.11629 (v2),
    https://arxiv.org/abs/2404.11629. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 /-!
 # Power-Set Scalar Cardinality and Nested-Brace Interchangeability
 
-Formalization of Theorems 1 and 2 from `arXiv:2404.11629v1` (*Rules and Algorithms for Objective
+Formalization of Theorems 1 and 2 from `arXiv:2404.11629v2` (*Rules and Algorithms for Objective
 Construction of Fuzzy Sets* by Lei Zhou), verified under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`):
 
@@ -47,9 +47,9 @@ Construction of Fuzzy Sets* by Lei Zhou), verified under standard Lean axioms (`
 
 ## Source correspondence
 
-- Section 2 (`arXiv:2404.11629v1`, Theorem 1, eq. (12)): `sum_powerSetFuzzySet_powerset`,
+- Section 2 (`arXiv:2404.11629v2`, Theorem 1, eq. (12)): `sum_powerSetFuzzySet_powerset`,
   `scalarCard_powerSetFuzzySet`, `scalarCardLFuzzy_powerSetFuzzySet`.
-- Section 3 (`arXiv:2404.11629v1`, Theorem 2, eq. (17), eqs. (20)–(21)):
+- Section 3 (`arXiv:2404.11629v2`, Theorem 2, eq. (17), eqs. (20)–(21)):
   `nestedBraceMem_succ_of_nonneg`, `nestedBraceMem_sub_one_of_le_zero`, `nestedBraceMem_succ`,
   `nestedBraceMem_sub_one`, `nestedBraceMem_mem_unitInterval`, `nestedBraceMemI`,
   `nestedBraceMem_add`, `nestedBraceMem_comm`, `nestedBraceMemI_add`, `nestedBraceMemI_comm`.
@@ -74,7 +74,7 @@ theorem coe_powerSetFuzzySet_insert {X : Type*} [DecidableEq X] (A : X → I)
 $$\sum_{y \in \mathcal{P}(S)} \mu_{\tilde{B}}(y) = 2^{\sum_{x \in S} \mu_{\tilde{A}}(x)}.$$
 The proof splits $\mathcal{P}(S \cup \{x\})$ into $\mathcal{P}(S)$ and
 $\{y \cup \{x\} : y \in \mathcal{P}(S)\}$, matching the combinatorial decomposition in
-`arXiv:2404.11629v1` Section 2. -/
+`arXiv:2404.11629v2` Section 2. -/
 theorem sum_powerSetFuzzySet_powerset {X : Type*} (A : X → I) (S : Finset X) :
     ∑ y ∈ S.powerset, (powerSetFuzzySet X A y : ℝ) = (2 : ℝ) ^ ∑ x ∈ S, (A x : ℝ) := by
   classical
@@ -119,7 +119,7 @@ theorem sum_powerSetFuzzySet_powerset {X : Type*} (A : X → I) (S : Finset X) :
         _ = (2 : ℝ) ^ ∑ z ∈ insert x S, (A z : ℝ) := by
               rw [Finset.sum_insert hx, add_comm]
 
-/-- **Theorem 1** (`arXiv:2404.11629v1`, Section 2): For a fuzzy set $\tilde{A} : X \to [0, 1]$ on
+/-- **Theorem 1** (`arXiv:2404.11629v2`, Section 2): For a fuzzy set $\tilde{A} : X \to [0, 1]$ on
 a finite universe $X$, the induced fuzzy set $\tilde{B} = \mathrm{powerSetFuzzySet}\ X\ \tilde{A}$
 on $\mathcal{P}(X)$ satisfies
 $$\mathrm{card}(\tilde{B}) = 2^{\mathrm{card}(\tilde{A})}.$$ -/
@@ -300,7 +300,7 @@ theorem nestedBraceMem_mem_unitInterval (k : ℤ) {t : ℝ} (ht : t ∈ I) :
   | succ k ih => rw [nestedBraceMem_succ k zero_le_one, ih, expTwoSubOne_one]
   | pred k ih => rw [nestedBraceMem_sub_one (-↑k) zero_le_one, ih, logTwoAddOne_one]
 
-/-- **Theorem 2, additive law** (`arXiv:2404.11629v1`, Section 3): For all $m, n \in \mathbb{Z}$
+/-- **Theorem 2, additive law** (`arXiv:2404.11629v2`, Section 3): For all $m, n \in \mathbb{Z}$
 and every $u \ge 0$,
 $$u_m(u_n(u)) = u_{m+n}(u).$$ -/
 theorem nestedBraceMem_add (m n : ℤ) {u : ℝ} (hu : 0 ≤ u) :
@@ -316,7 +316,7 @@ theorem nestedBraceMem_add (m n : ℤ) {u : ℝ} (hu : 0 ≤ u) :
       have hidx : -(m : ℤ) - 1 + n = (-(m : ℤ) + n) - 1 := by omega
       rw [nestedBraceMem_sub_one (-↑m) hnu, ih, hidx, nestedBraceMem_sub_one (-↑m + n) hu]
 
-/-- **Theorem 2, commutativity** (`arXiv:2404.11629v1`, Section 3): For all $m, n \in \mathbb{Z}$
+/-- **Theorem 2, commutativity** (`arXiv:2404.11629v2`, Section 3): For all $m, n \in \mathbb{Z}$
 and every $u \ge 0$,
 $$u_m(u_n(u)) = u_n(u_m(u)).$$ -/
 theorem nestedBraceMem_comm (m n : ℤ) {u : ℝ} (hu : 0 ≤ u) :
@@ -337,14 +337,14 @@ theorem nestedBraceMemI_comm (m n : ℤ) (u : I) :
   ext
   exact nestedBraceMem_comm m n u.2.1
 
-/-- Cancellation case of Theorem 2 (`arXiv:2404.11629v1`, Section 3): when $m + n = 0$ and
+/-- Cancellation case of Theorem 2 (`arXiv:2404.11629v2`, Section 3): when $m + n = 0$ and
 $u \ge 0$, $u_m(u_n(u)) = u$. -/
 theorem nestedBraceMem_add_eq_self_of_add_eq_zero {m n : ℤ} (hmn : m + n = 0)
     {u : ℝ} (hu : 0 ≤ u) :
     nestedBraceMem m (nestedBraceMem n u) = u := by
   rw [nestedBraceMem_add m n hu, hmn, nestedBraceMem_zero]
 
-/-- Positive-net-nesting case of Theorem 2 (`arXiv:2404.11629v1`, Section 3): when $m + n > 0$ and
+/-- Positive-net-nesting case of Theorem 2 (`arXiv:2404.11629v2`, Section 3): when $m + n > 0$ and
 $u \ge 0$, $u_m(u_n(u))$ equals $(2^{(\cdot)} - 1)^{m+n}(u)$. -/
 theorem nestedBraceMem_add_eq_exp_of_add_pos {m n : ℤ} (hmn : 0 < m + n)
     {u : ℝ} (hu : 0 ≤ u) :
@@ -354,7 +354,7 @@ theorem nestedBraceMem_add_eq_exp_of_add_pos {m n : ℤ} (hmn : 0 < m + n)
   conv_lhs => rw [← hcast]
   rfl
 
-/-- Negative-net-nesting case of Theorem 2 (`arXiv:2404.11629v1`, Section 3): when $m + n < 0$ and
+/-- Negative-net-nesting case of Theorem 2 (`arXiv:2404.11629v2`, Section 3): when $m + n < 0$ and
 $u \ge 0$, $u_m(u_n(u))$ equals $(\log_2(\cdot + 1))^{|m+n|}(u)$. -/
 theorem nestedBraceMem_add_eq_log_of_add_neg {m n : ℤ} (hmn : m + n < 0)
     {u : ℝ} (hu : 0 ≤ u) :
@@ -364,7 +364,7 @@ theorem nestedBraceMem_add_eq_log_of_add_neg {m n : ℤ} (hmn : m + n < 0)
   have htoNat : (-(m + n)).toNat = k + 1 := by omega
   rw [htoNat, hk, nestedBraceMem_negSucc]
 
-/-- Superstructure correspondence for nonnegative nested braces (`arXiv:2404.11629v1`,
+/-- Superstructure correspondence for nonnegative nested braces (`arXiv:2404.11629v2`,
 Section 3): applying the singleton constructor $y \mapsto \{y\}$ $n$ times to an atom $x \in X$
 yields real membership degree $u_n(\mu_{\tilde{A}}(x))$. -/
 theorem coe_superstructureMem_singleton_iterate {X : Type*} (A : X → I) (x : X) (n : ℕ) :

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xuejian Li, John R. Singler, Xiaoming He,
    "Incremental data compression for PDE-constrained optimization with a data assimilation
-   application", arXiv:2404.09323, https://arxiv.org/abs/2404.09323. Original paper copyright
+   application", arXiv:2404.09323v3, https://arxiv.org/abs/2404.09323v3. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,9 +18,9 @@ import Mathlib.Algebra.Order.Star.Real
 /-!
 # Incremental POD Compression Error Estimates and Energy Capture Ratio
 
-Formalization of Section 2.2 (`\label{iPOD}`) and Section 4.1 (`\label{ErrorAnalysis}`) of
+Formalization of Section 2.2 (Algorithm 1) and Section 4.1 of
 Xuejian Li, John R. Singler, and Xiaoming He, "Incremental data compression for PDE-constrained
-optimization with a data assimilation application" (`arXiv:2404.09323`), built on
+optimization with a data assimilation application" (`arXiv:2404.09323v3`), built on
 `Papers.arxiv_2404_09323.IncrementalPODQR`.
 
 ## Main declarations
@@ -40,14 +40,13 @@ optimization with a data assimilation application" (`arXiv:2404.09323`), built o
 
 ## Source correspondence
 
-Section 2.2 (`\label{iPOD}`) and Section 4.1 (`\label{ErrorAnalysis}`) of
-`sn-article.tex`: `\label{Innorm}`, `\label{pt}`, `\label{last}`,
-`\label{thm0}`, `\label{errorestimate}`, `\label{ratio}`.
+Section 2.2 (Algorithm 1) and Section 4.1 of `sn-article.tex`: Lemma 3, Lemma 4, Lemma 5,
+Theorem 6, eq. (28), and Remark 4 / eq. (32).
 
 ## Formalization notes: None.
 -/
 
-@[expose] public section
+public section
 
 open scoped InnerProductSpace ENNReal NNReal Matrix
 
@@ -287,6 +286,7 @@ theorem hilbertSchmidtNorm_sub_ipodChain_split_le (hM : M.PosDef) (U : Matrix (F
   exact hilbertSchmidtNorm_sub_ipodChain_le hM U U_tilde V (fun j ↦ ep j + esv j) hSteps
 
 /-- Energy capture ratio `√(‖U_tilde‖_HS^2 / ‖U‖_HS^2)` between compressed and exact data. -/
+@[expose]
 noncomputable def ipodEnergyRatio (hM : M.PosDef) (U U_tilde : Matrix (Fin m) (Fin n) ℝ) : ℝ :=
   √((weightedMatrixOp hM U_tilde).hilbertSchmidtNorm ^ 2 /
     (weightedMatrixOp hM U).hilbertSchmidtNorm ^ 2)
@@ -355,7 +355,7 @@ end ErrorEstimates
 section Witness
 
 /-- Non-identity `2 × 2` positive definite weight matrix `M = diag(4, 9)`. -/
-def witnessWeightMatrix : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![4, 9]
+@[expose] def witnessWeightMatrix : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![4, 9]
 
 theorem witnessWeightMatrix_def : witnessWeightMatrix = Matrix.diagonal ![4, 9] := rfl
 

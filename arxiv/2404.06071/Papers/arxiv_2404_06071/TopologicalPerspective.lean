@@ -73,7 +73,7 @@ Guram Bezhanishvili, James Madden, M. Andrew Moshier, Marcus Tressl, and Joanne 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_06071
 
@@ -596,7 +596,7 @@ variable (X) in
 /-- Property `(*)` (`subfit.tex:1002-1003`): whenever `O₁ ≤ O₂` in `CompactOpens X`, for every
 patch-open subset `C` of `O₂`, `C ∩ O₁` is either empty or has nonempty interior in the patch
 topology of `O₁`. -/
-def HasPatchSubspaceOpenCondition : Prop :=
+@[expose] def HasPatchSubspaceOpenCondition : Prop :=
   ∀ ⦃O₁ O₂ : CompactOpens X⦄ (hO : O₁ ≤ O₂) ⦃C : Set (O₂ : Set X)⦄,
     @IsOpen (O₂ : Set X) (patchTopology (O₂ : Set X)) C →
       let C₁ : Set (O₁ : Set X) := {x | ⟨x.1, hO x.2⟩ ∈ C}
@@ -746,7 +746,7 @@ private lemma mem_closedPoints_sup_of_mem_both {U V : CompactOpens X}
     exact ⟨Or.inl huFU, Or.inl huFV⟩
 
 private lemma dense_patchTopology_closedPoints_sup_aux [T0Space X]
-    [IsCompactlyBasedSpace X] [QuasiSeparatedSpace X]
+    [IsCompactlyBasedSpace X]
     (hstar : HasPatchSubspaceOpenCondition X) {U V : CompactOpens X}
     (hU : @Dense (U : Set X) (patchTopology (U : Set X)) (closedPoints (U : Set X)))
     (hV : @Dense (V : Set X) (patchTopology (V : Set X)) (closedPoints (V : Set X)))
@@ -770,12 +770,17 @@ private lemma dense_patchTopology_closedPoints_sup_aux [T0Space X]
   have hvC : (⟨v.1, Or.inr v.2⟩ : (UV : Set X)) ∈ C :=
     @interior_subset (V : Set X) (patchTopology (V : Set X)) CV v hv_int
   by_cases hvU : v.1 ∈ (U : Set X)
-  · let K : Set X := (Subtype.val '' closedPoints (V : Set X)) \ (U : Set X)
-    have hKcomp : IsCompact K :=
-      ((isCompact_iff_compactSpace.mpr compactSpace_closedPoints).image continuous_subtype_val).diff
-        U.isOpen
-    have hK_sub : K ⊆ (closure ({v.1} : Set X))ᶜ := by
-      rintro y ⟨⟨y', hy'_cp, rfl⟩, hy'_notU⟩ hy_cl
+  · let ιV : ↥(V : Set X) → ↥(UV : Set X) := fun x ↦ ⟨x.1, Or.inr x.2⟩
+    let K_V : Set (V : Set X) := closedPoints (V : Set X) \ {x : (V : Set X) | x.1 ∈ (U : Set X)}
+    have hK_Vcomp : IsCompact K_V :=
+      (isCompact_iff_compactSpace.mpr compactSpace_closedPoints).diff
+        (U.isOpen.preimage continuous_subtype_val)
+    let K_UV : Set (UV : Set X) := ιV '' K_V
+    have hK_UVcomp : IsCompact K_UV := hK_Vcomp.image (continuous_subtype_val.subtype_mk _)
+    let O_UV : Set (UV : Set X) := Subtype.val ⁻¹' (closure ({v.1} : Set X))ᶜ
+    have hO_UVo : IsOpen O_UV := isClosed_closure.isOpen_compl.preimage continuous_subtype_val
+    have hK_UV_sub : K_UV ⊆ O_UV := by
+      rintro _ ⟨y', ⟨hy'_cp, hy'_notU⟩, rfl⟩ hy_cl
       have hv_spec : v.1 ⤳ y'.1 := specializes_iff_mem_closure.mpr hy_cl
       have hv_spec_V : v ⤳ y' := (Topology.IsInducing.subtypeVal.specializes_iff).mp hv_spec
       have hy'_cl_V : y' ∈ closure ({v} : Set (V : Set X)) :=
@@ -783,31 +788,25 @@ private lemma dense_patchTopology_closedPoints_sup_aux [T0Space X]
       have hv_cl_V : IsClosed ({v} : Set (V : Set X)) := mem_closedPoints_iff.mp hv_cp
       rw [hv_cl_V.closure_eq, Set.mem_singleton_iff] at hy'_cl_V
       exact hy'_notU (hy'_cl_V ▸ hvU)
-    have hexW : ∀ y : ↥K,
-        ∃ W : CompactOpens X, y.1 ∈ W ∧ (W : Set X) ⊆ (closure ({v.1} : Set X))ᶜ :=
-      fun y ↦ IsCompactlyBasedSpace.exists_compactOpens_subset_of_mem_open (hK_sub y.2)
-        isClosed_closure.isOpen_compl
+    have hexW : ∀ y : ↥K_UV,
+        ∃ W : CompactOpens (UV : Set X), y.1 ∈ W ∧ (W : Set (UV : Set X)) ⊆ O_UV :=
+      fun y ↦ IsCompactlyBasedSpace.exists_compactOpens_subset_of_mem_open (hK_UV_sub y.2) hO_UVo
     choose W_y hyWy hWy_sub using hexW
-    obtain ⟨s, hs⟩ := hKcomp.elim_finite_subcover (fun y : ↥K ↦ (W_y y : Set X))
+    obtain ⟨s, hs⟩ := hK_UVcomp.elim_finite_subcover
+      (fun y : ↥K_UV ↦ (W_y y : Set (UV : Set X)))
       (fun y ↦ (W_y y).isOpen) (fun y hyK ↦ Set.mem_iUnion.mpr ⟨⟨y, hyK⟩, hyWy ⟨y, hyK⟩⟩)
-    let W : CompactOpens X := s.sup W_y
-    have hKW : K ⊆ (W : Set X) := fun y hyK ↦ by
+    let W_UV : CompactOpens (UV : Set X) := s.sup W_y
+    have hKW_UV : K_UV ⊆ (W_UV : Set (UV : Set X)) := fun y hyK ↦ by
       have hyU := hs hyK
-      simp only [W, CompactOpens.coe_finsetSup]
+      simp only [W_UV, CompactOpens.coe_finsetSup]
       exact hyU
-    have hW_sub : (W : Set X) ⊆ (closure ({v.1} : Set X))ᶜ := by
+    have hW_UV_sub : (W_UV : Set (UV : Set X)) ⊆ O_UV := by
       intro y hyW
-      simp only [W, CompactOpens.coe_finsetSup, Set.mem_iUnion] at hyW
+      simp only [W_UV, CompactOpens.coe_finsetSup, Set.mem_iUnion] at hyW
       obtain ⟨z, _, hyWz⟩ := hyW
       exact hWy_sub z hyWz
-    have hv_notW : v.1 ∉ (W : Set X) :=
-      fun hvW ↦ hW_sub hvW (subset_closure (Set.mem_singleton v.1))
-    let W_UV : CompactOpens (UV : Set X) :=
-      (compactOpensSubtypeOrderIsoIic UV).symm ⟨UV ⊓ W, (inf_le_left : UV ⊓ W ≤ UV)⟩
-    have hW_UV_iff : ∀ z : (UV : Set X), z ∈ (W_UV : Set (UV : Set X)) ↔ z.1 ∈ (W : Set X) :=
-      fun z ↦ by
-        change z.1 ∈ (UV : Set X) ∩ (W : Set X) ↔ z.1 ∈ (W : Set X)
-        simp [z.2]
+    have hv_notW : (⟨v.1, Or.inr v.2⟩ : (UV : Set X)) ∉ (W_UV : Set (UV : Set X)) :=
+      fun hvW ↦ hW_UV_sub hvW (subset_closure (Set.mem_singleton v.1))
     let C' : Set (UV : Set X) := C \ (W_UV : Set (UV : Set X))
     have hC'o : @IsOpen (UV : Set X) (patchTopology (UV : Set X)) C' := by
       have hcompl_eq : (W_UV : Set (UV : Set X))ᶜ =
@@ -819,8 +818,7 @@ private lemma dense_patchTopology_closedPoints_sup_aux [T0Space X]
       exact @IsOpen.inter (UV : Set X) (patchTopology (UV : Set X)) C (W_UV : Set (UV : Set X))ᶜ
         hCo hWc_open
     let C'_U : Set (U : Set X) := {x : (U : Set X) | ⟨x.1, Or.inl x.2⟩ ∈ C'}
-    have hC'_Une : C'_U.Nonempty := by
-      refine ⟨⟨v.1, hvU⟩, hvC, fun hvW' ↦ hv_notW ((hW_UV_iff _).mp hvW')⟩
+    have hC'_Une : C'_U.Nonempty := ⟨⟨v.1, hvU⟩, hvC, hv_notW⟩
     have hIU_ne : (@interior (U : Set X) (patchTopology (U : Set X)) C'_U).Nonempty := by
       rcases hstar (le_sup_left : U ≤ UV) (C := C') hC'o with hempty | hne
       · exact False.elim (hC'_Une.ne_empty hempty)
@@ -832,7 +830,7 @@ private lemma dense_patchTopology_closedPoints_sup_aux [T0Space X]
     have huC' : (⟨u.1, Or.inl u.2⟩ : (UV : Set X)) ∈ C' :=
       @interior_subset (U : Set X) (patchTopology (U : Set X)) C'_U u hu_int
     have huC : (⟨u.1, Or.inl u.2⟩ : (UV : Set X)) ∈ C := huC'.1
-    have hu_notW : u.1 ∉ (W : Set X) := fun huW ↦ huC'.2 ((hW_UV_iff _).mpr huW)
+    have hu_notW : (⟨u.1, Or.inl u.2⟩ : (UV : Set X)) ∉ (W_UV : Set (UV : Set X)) := huC'.2
     by_cases huV : u.1 ∈ (V : Set X)
     · let u_V : (V : Set X) := ⟨u.1, huV⟩
       by_cases huV_cp : u_V ∈ closedPoints (V : Set X)
@@ -860,18 +858,23 @@ private lemma dense_patchTopology_closedPoints_sup_aux [T0Space X]
           have hu_cl_U : IsClosed ({u} : Set (U : Set X)) := mem_closedPoints_iff.mp hu_cp
           rw [hu_cl_U.closure_eq, Set.mem_singleton_iff] at hw_cl_U
           exact hwu (Subtype.ext (show w.1 = u.1 from congrArg Subtype.val hw_cl_U))
-        have hwW : w.1 ∈ (W : Set X) := hKW ⟨⟨w, hw_cp, rfl⟩, hw_notU⟩
-        have huW : u.1 ∈ (W : Set X) := huw_spec.mem_open W.isOpen hwW
+        have hwW : (⟨w.1, Or.inr w.2⟩ : (UV : Set X)) ∈ (W_UV : Set (UV : Set X)) :=
+          hKW_UV ⟨w, ⟨hw_cp, hw_notU⟩, rfl⟩
+        have huw_spec_UV :
+            (⟨u.1, Or.inl u.2⟩ : (UV : Set X)) ⤳ (⟨w.1, Or.inr w.2⟩ : (UV : Set X)) :=
+          (Topology.IsInducing.subtypeVal.specializes_iff).mp huw_spec
+        have huW : (⟨u.1, Or.inl u.2⟩ : (UV : Set X)) ∈ (W_UV : Set (UV : Set X)) :=
+          huw_spec_UV.mem_open W_UV.isOpen hwW
         exact False.elim (hu_notW huW)
     · exact ⟨⟨u.1, Or.inl u.2⟩, huC, mem_closedPoints_sup_of_notMem_right hu_cp huV⟩
   · exact ⟨⟨v.1, Or.inr v.2⟩, hvC, mem_closedPoints_sup_of_notMem_left hv_cp hvU⟩
 
-/-- Direct topological proof (`subfit.tex:1007-1023`): in a compactly based,
-quasi-separated $T_0$-space `X` satisfying `(*)`, if `U, V : CompactOpens X` have `closedPoints U`
-patch-dense in `U` and `closedPoints V` patch-dense in `V`, then `closedPoints (U ⊔ V)` is
-patch-dense in `U ⊔ V`. -/
+/-- Direct topological proof (`subfit.tex:1007-1023`, Footnote 10): in a compactly based
+$T_0$-space `X` satisfying `(*)`, if `U, V : CompactOpens X` have `closedPoints U` patch-dense
+in `U` and `closedPoints V` patch-dense in `V`, then `closedPoints (U ⊔ V)` is patch-dense in
+`U ⊔ V`. -/
 theorem dense_patchTopology_closedPoints_sup [T0Space X]
-    [IsCompactlyBasedSpace X] [QuasiSeparatedSpace X]
+    [IsCompactlyBasedSpace X]
     (hstar : HasPatchSubspaceOpenCondition X) {U V : CompactOpens X}
     (hU : @Dense (U : Set X) (patchTopology (U : Set X)) (closedPoints (U : Set X)))
     (hV : @Dense (V : Set X) (patchTopology (V : Set X)) (closedPoints (V : Set X))) :

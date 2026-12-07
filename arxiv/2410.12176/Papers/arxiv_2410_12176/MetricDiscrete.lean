@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xinran Liu, Rocío Díaz Martín, Yikun Bai,
    Ashkan Shahbazi, Matthew Thorpe, Akram Aldroubi, Soheil Kolouri, "Expected Sliced Transport
-   Plans", arXiv:2410.12176 (v1), https://arxiv.org/abs/2410.12176. Original paper copyright (c)
+   Plans", arXiv:2410.12176 (v2), https://arxiv.org/abs/2410.12176. Original paper copyright (c)
    2024 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ import Mathlib.NumberTheory.Real.Irrational
 Formalizes Total Variation stability of Expected Sliced Transport (EST), the `MetricSpace`
 structure on finite discrete probability measures in $\mathbb{R}^d$, and the 2D counterexample for
 atomic full-support slicing measures from Liu et al., *Expected Sliced Transport Plans*
-(`arXiv:2410.12176v1`):
+(`arXiv:2410.12176v2`):
 
 1. **Finite-support Total Variation & rational-weight approximation**:
    `tvDist_eq_sum_abs_of_measure_compl_eq_zero`, `tendsto_tvDist_zero_iff_forall_singleton`,
@@ -59,7 +59,7 @@ atomic full-support slicing measures from Liu et al., *Expected Sliced Transport
 
 ## Source correspondence
 
-- `ExpST.tex` (`arXiv:2410.12176v1`):
+- `ExpST.tex` (`arXiv:2410.12176v2`):
   - Appendix A.4 rational approximation (`lines 843–859`):
     `tvDist_eq_sum_abs_of_measure_compl_eq_zero`, `tendsto_tvDist_zero_iff_forall_singleton`,
     `tendsto_probabilityMeasure_iff_tendsto_tvDist_zero`, `exists_rational_weight_tvDist_tendsto`.

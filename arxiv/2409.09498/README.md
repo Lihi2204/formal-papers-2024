@@ -1,11 +1,13 @@
 # Asymptotics for Irregularly Observed Long Memory Processes (`arXiv:2409.09498`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Asymptotics for irregularly observed long memory processes*
 - **Author(s)**: Mohamedou Ould-Haye, Anne Philippe
-- **Copyright**: Copyright © 2024 Mohamedou Ould-Haye, Anne Philippe (`arXiv:2409.09498v1`, 2024; journal version published 2025, DOI: https://doi.org/10.1016/j.spa.2025.104631; retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2409.09498v1 (`arXiv:2409.09498v1`, 2024); journal version: DOI https://doi.org/10.1016/j.spa.2025.104631 (Stochastic Processes and their Applications, 2025)
+- **Copyright**: Copyright © 2024 Mohamedou Ould-Haye, Anne Philippe (`arXiv:2409.09498v2`, 2024; journal version published 2025, DOI: https://doi.org/10.1016/j.spa.2025.104631; retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2409.09498v2 (`arXiv:2409.09498v2`, 2024); journal version: DOI https://doi.org/10.1016/j.spa.2025.104631 (Stochastic Processes and their Applications, 2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

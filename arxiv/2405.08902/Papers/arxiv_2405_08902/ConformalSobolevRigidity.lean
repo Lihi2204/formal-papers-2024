@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: David Kalaj, "Minimization of Dirichlet
    energy of j−degree mappings between annuli", arXiv:2405.08902,
-   https://arxiv.org/abs/2405.08902v1, DOI: https://doi.org/10.1016/j.na.2024.113671. Original
+   https://arxiv.org/abs/2405.08902v2, DOI: https://doi.org/10.1016/j.na.2024.113671. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import TauCeti.Analysis.Complex.Wirtinger.Weyl
 
 This helper module establishes unconditional $W^{1,2}$ rotational uniqueness in the conformal
 regime ($R = r^j$) of David Kalaj, *Minimization of Dirichlet energy of $j$-degree mappings
-between annuli* (`arXiv:2405.08902v1`, Theorem 1.1 and Section 4.3), without assuming *a priori*
+between annuli* (`arXiv:2405.08902v2`, Theorem 1.1 and Section 4.3), without assuming *a priori*
 continuity on $\overline{\mathbb{A}(1, r)}$ or $C^1$ regularity on $\mathbb{A}(1, r)$:
 
 * Any $h \in \mathcal{H}_j(\mathbb{A}(1, r), \mathbb{A}(1, r^j))$ satisfying the weak
@@ -49,7 +49,7 @@ continuity on $\overline{\mathbb{A}(1, r)}$ or $C^1$ regularity on $\mathbb{A}(1
 
 ## Source correspondence
 
-Corresponds to `arXiv:2405.08902v1` (`DegreeJEnergy.tex`), Section 1.4 (`\label{theoj}`,
+Corresponds to `arXiv:2405.08902v2` (`DegreeJEnergy.tex`), Section 1.4 (`\label{theoj}`,
 Theorem 1.1) and Section 4.3 (lines 455–460).
 
 ## Formalization Notes

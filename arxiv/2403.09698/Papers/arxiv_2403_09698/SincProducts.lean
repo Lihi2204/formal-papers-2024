@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Carlos A. Pérez Aparicio, "New
-   Generalizations of Morrie's Law and the Euler Product Formula", arXiv:2403.09698 (v1),
-   https://arxiv.org/abs/2403.09698v1. Original paper copyright (c) 2024 the author(s), licensed
+   Generalizations of Morrie's Law and the Euler Product Formula", arXiv:2403.09698 (v2),
+   https://arxiv.org/abs/2403.09698v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -31,7 +31,7 @@ import Mathlib.Topology.MetricSpace.Bounded
 
 This module formalizes Section 3 (Equations (8), (9), (10), and Example 2 / Equation (15)) of
 Carlos A. Pérez Aparicio, *New Generalizations of Morrie's Law and the Euler Product Formula*
-(`arXiv:2403.09698v1`), under standard Lean axioms.
+(`arXiv:2403.09698v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -82,7 +82,7 @@ Carlos A. Pérez Aparicio, *New Generalizations of Morrie's Law and the Euler Pr
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2403.09698v1`):
+* `main.tex` (`arXiv:2403.09698v2`):
   - Section 3, Equation (8): `qTrigSincProd_hasProd_complex`, `qTrigSincProd_complex`,
     `tendsto_prod_range_qTrigSincProd_complex`, `qTrigSincProd_int_hasProd_complex`,
     `qTrigSincProd_int_complex`, `qTrigSincProd_hasProd_real`, `qTrigSincProd_real`,

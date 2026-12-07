@@ -27,23 +27,24 @@ formulation from Appendix A.1 and Appendix B.2 (`lines 756–769`) of Vrishabh
 Patil, Kara Hoppe, and Yonatan Mintz, *"Applications of 0-1 Neural Networks in Prescription and
 Prediction"* (`arXiv:2402.18851v1`), under standard Lean axioms:
 
-1. **Softmax activation and negative log-likelihood loss**: `Papers.arxiv_2402_18851.nllLoss`
-   ($-\log(\prod_{i=1}^n \varphi(h_{i,j,L})^{\mathbb{1}[Y_i = j]})$) built on the canonical
-   `InformationTheory.softmax` distribution
-   ($\varphi(h_{i,j,L}) = \exp(h_{i,j,L}) / \sum_{j' \in J} \exp(h_{i,j',L})$), together with its
+1. **Softmax activation and negative log-likelihood loss**: `Papers.arxiv_2402_18851.partitionFun`,
+   `Papers.arxiv_2402_18851.logPartition`, and `Papers.arxiv_2402_18851.softmax` (defined via
+   `Finset.softmax`), together with `Papers.arxiv_2402_18851.nllLoss`
+   ($-\log(\prod_{i=1}^n \varphi(h_{i,j,L})^{\mathbb{1}[Y_i = j]})$)
+   ($\varphi(h_{i,j,L}) = \exp(h_{i,j,L}) / \sum_{j' \in J} \exp(h_{i,j',L})$), its
    logarithmic log-sum-exp expansion (`Papers.arxiv_2402_18851.nllLoss_eq_sum`, via
-   `InformationTheory.log_softmax` and `Finset.logSumExp`) and nonnegativity
+   `Papers.arxiv_2402_18851.log_softmax` and `Finset.logSumExp`) and nonnegativity
    (`Papers.arxiv_2402_18851.nllLoss_nonneg`).
 2. **Log-sum-exp sandwich bounds and Proposition 7**:
    `Papers.arxiv_2402_18851.maxLogit`, epigraph equivalence
    `Papers.arxiv_2402_18851.maxLogit_le_iff`, the linearized epigraph objective
    `Papers.arxiv_2402_18851.linearNllObjWith` and eliminated optimum
-   `Papers.arxiv_2402_18851.linearNllObj` (`\eqref{obj}`), the pointwise additive error bound
+   `Papers.arxiv_2402_18851.linearNllObj` (Eq. (29)), the pointwise additive error bound
    `Papers.arxiv_2402_18851.prop_nll` derived directly from `Finset.sup'_le_logSumExp` and
    `Finset.logSumExp_le_sup'_add_log_card`, and the optimal-value feasible-set sandwich bound
    `Papers.arxiv_2402_18851.prop_nll_inf_feasible`.
-3. **Diversifying constraints and linear output layer (`\eqref{omega_define}`–
-   `\eqref{NLL_hL_define C2}`)**: `Papers.arxiv_2402_18851.IsDiversified` (noting that
+3. **Diversifying constraints and linear output layer (Eqs. (30)–(34))**:
+   `Papers.arxiv_2402_18851.IsDiversified` (noting that
    $h_{i,j,L} + h_{i,j',L} - 2 h_{i,j,L} = 2\big(\frac{h_{i,j,L} + h_{i,j',L}}{2} - h_{i,j,L}\big)
    = h_{i,j',L} - h_{i,j,L}$ clears denominators from the average comparison on line 704), exact
    equivalence with pairwise margin separation $|h_{i,j',L} - h_{i,j,L}| \ge \varepsilon$
@@ -53,6 +54,10 @@ Prediction"* (`arXiv:2402.18851v1`), under standard Lean axioms:
 
 ## Main declarations
 
+- `Papers.arxiv_2402_18851.partitionFun`, `Papers.arxiv_2402_18851.partitionFun_apply`,
+  `Papers.arxiv_2402_18851.logPartition`, `Papers.arxiv_2402_18851.logPartition_apply`,
+  `Papers.arxiv_2402_18851.softmax`, `Papers.arxiv_2402_18851.softmax_pos`,
+  `Papers.arxiv_2402_18851.log_softmax`
 - `Papers.arxiv_2402_18851.nllLoss`, `Papers.arxiv_2402_18851.nllLoss_eq_sum`,
   `Papers.arxiv_2402_18851.nllLoss_nonneg`
 - `Papers.arxiv_2402_18851.maxLogit`, `Papers.arxiv_2402_18851.le_maxLogit`,
@@ -69,9 +74,7 @@ Prediction"* (`arXiv:2402.18851v1`), under standard Lean axioms:
 
 ## Source correspondence
 
-- Appendix A.1 (`lines 684–713`, `\eqref{obj}`,
-  `\eqref{omega_define}`, `\eqref{diversify C1}`, `\eqref{diversify C2}`,
-  `\eqref{NLL_hL_define C1}`, `\eqref{NLL_hL_define C2}`) and Appendix B.2 (`lines 756–769`):
+- Appendix A.1 (`lines 684–713`, Eqs. (29)–(34)) and Appendix B.2 (`lines 756–769`):
   Proposition 7 corresponds to `Papers.arxiv_2402_18851.prop_nll` and
   `Papers.arxiv_2402_18851.prop_nll_inf_feasible`.
 
@@ -82,7 +85,11 @@ None.
 
 public section
 
-namespace InformationTheory
+namespace Papers.arxiv_2402_18851
+
+/-! ### 1. Softmax Negative Log-Likelihood Loss -/
+
+section SoftmaxAndNLL
 
 variable {J : Type*} [Fintype J]
 
@@ -94,68 +101,63 @@ noncomputable def partitionFun (h : J → ℝ) (β : ℝ := 1) : ℝ :=
 noncomputable def logPartition (h : J → ℝ) (β : ℝ := 1) : ℝ :=
   Real.log (partitionFun h β)
 
-/-- Softmax probability distribution $\varphi(h)_j = \exp(h_j) / \sum_{j'} \exp(h_{j'})$. -/
+/-- Softmax probability distribution $\varphi(h)_j = \exp(h_j) / \sum_{j'} \exp(h_{j'})$,
+implemented via `Finset.softmax`. -/
 noncomputable def softmax (h : J → ℝ) (j : J) : ℝ :=
-  Real.exp (h j) / partitionFun h
+  (Finset.univ : Finset J).softmax h j
 
-/-- Definitional expansion of `InformationTheory.partitionFun`. -/
+/-- Definitional expansion of `Papers.arxiv_2402_18851.partitionFun`. -/
 theorem partitionFun_apply (h : J → ℝ) (β : ℝ := 1) :
     partitionFun h β = ∑ j : J, Real.exp (β * h j) := by rfl
 
-/-- Definitional expansion of `InformationTheory.logPartition`. -/
+/-- Definitional expansion of `Papers.arxiv_2402_18851.logPartition`. -/
 theorem logPartition_apply (h : J → ℝ) (β : ℝ := 1) :
     logPartition h β = Real.log (partitionFun h β) := by rfl
 
-/-- Positivity of `InformationTheory.softmax` over a nonempty finite type. -/
-theorem softmax_pos [Nonempty J] (h : J → ℝ) (j : J) : 0 < softmax h j := by
-  refine div_pos (Real.exp_pos _) ?_
-  exact Finset.sum_pos (fun j' _ ↦ Real.exp_pos _) Finset.univ_nonempty
+/-- Definitional expansion of `Papers.arxiv_2402_18851.softmax`. -/
+theorem softmax_def (h : J → ℝ) (j : J) :
+    softmax h j = (Finset.univ : Finset J).softmax h j := by rfl
 
-/-- Logarithm of `InformationTheory.softmax`. -/
+/-- Positivity of `Papers.arxiv_2402_18851.softmax` over a nonempty finite type. -/
+theorem softmax_pos [Nonempty J] (h : J → ℝ) (j : J) : 0 < softmax h j :=
+  Finset.softmax_pos Finset.univ_nonempty h j
+
+/-- Logarithm of `Papers.arxiv_2402_18851.softmax`. -/
 theorem log_softmax [Nonempty J] (h : J → ℝ) (j : J) :
     Real.log (softmax h j) = h j - logPartition h := by
-  have hZ : 0 < partitionFun h :=
-    Finset.sum_pos (fun j' _ ↦ Real.exp_pos _) Finset.univ_nonempty
-  rw [softmax, Real.log_div (Real.exp_pos _).ne' hZ.ne', Real.log_exp, logPartition]
-
-end InformationTheory
-
-namespace Papers.arxiv_2402_18851
-
-/-! ### 1. Softmax Negative Log-Likelihood Loss -/
-
-section SoftmaxAndNLL
-
-variable {J : Type*} [Fintype J]
+  rw [softmax_def, Finset.log_softmax Finset.univ_nonempty h j, logPartition_apply,
+    partitionFun_apply, Finset.logSumExp_def]
+  simp only [one_mul]
 
 /-- Multinomial negative log-likelihood loss over `n` samples with class labels `y_i ∈ J` using
-`InformationTheory.softmax`:
+`Papers.arxiv_2402_18851.softmax`:
 $-\log\big(\prod_{i=1}^n \prod_{j \in J} \varphi(h_i)_j^{\mathbb{1}[y_i = j]}\big)$. -/
 noncomputable def nllLoss {n : ℕ} [DecidableEq J] (h : Fin n → J → ℝ) (y : Fin n → J) : ℝ :=
   - Real.log (∏ i : Fin n, ∏ j : J,
-    (InformationTheory.softmax (h i) j) ^ (if y i = j then (1 : ℕ) else 0))
+    (softmax (h i) j) ^ (if y i = j then (1 : ℕ) else 0))
 
 theorem nllLoss_def {n : ℕ} [DecidableEq J] (h : Fin n → J → ℝ) (y : Fin n → J) :
     nllLoss h y =
       - Real.log (∏ i : Fin n, ∏ j : J,
-        (InformationTheory.softmax (h i) j) ^ (if y i = j then (1 : ℕ) else 0)) := by rfl
+        (softmax (h i) j) ^ (if y i = j then (1 : ℕ) else 0)) := by
+  rfl
 
 /-- Exact additive form of the softmax negative log-likelihood loss via
-`InformationTheory.log_softmax` and `Finset.logSumExp`:
+`Papers.arxiv_2402_18851.log_softmax` and `Finset.logSumExp`:
 $\mathrm{NLL}(h, y) = \sum_{i=1}^n \big(\log \sum_{j' \in J} \exp(h_{i,j'}) - h_{i, y_i}\big)$. -/
 theorem nllLoss_eq_sum {n : ℕ} [Nonempty J] [DecidableEq J]
     (h : Fin n → J → ℝ) (y : Fin n → J) :
     nllLoss h y = ∑ i : Fin n, ((Finset.univ : Finset J).logSumExp (h i) - h i (y i)) := by
   have hprod : (∏ i : Fin n, ∏ j : J,
-        (InformationTheory.softmax (h i) j) ^ (if y i = j then (1 : ℕ) else 0)) =
-      ∏ i : Fin n, InformationTheory.softmax (h i) (y i) := by
+        (softmax (h i) j) ^ (if y i = j then (1 : ℕ) else 0)) =
+      ∏ i : Fin n, softmax (h i) (y i) := by
     refine Finset.prod_congr rfl fun i _ ↦ ?_
     simp
   rw [nllLoss_def, hprod, Real.log_prod
-    (fun i _ ↦ (InformationTheory.softmax_pos (h i) (y i)).ne'), ← Finset.sum_neg_distrib]
+    (fun i _ ↦ (softmax_pos (h i) (y i)).ne'),
+    ← Finset.sum_neg_distrib]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
-  rw [InformationTheory.log_softmax (h i) (y i), InformationTheory.logPartition_apply,
-    InformationTheory.partitionFun_apply]
+  rw [log_softmax (h i) (y i), logPartition_apply, partitionFun_apply]
   simp only [one_mul, Finset.logSumExp_def]
   ring
 

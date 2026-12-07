@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Measure.Tilted
 # Power Tempering for Gaussian Mixtures: Densities, Sandwich, Ratio, and Component LSI (§3.2.1)
 
 This module formalizes the first part of Section 3.2.1 (`main.tex:731–786`) of Holden Lee &
-Matheau Santana-Gijzen (`arXiv:2405.19553v1`), analyzing Sequential Monte Carlo along a
+Matheau Santana-Gijzen (`arXiv:2405.19553v2`), analyzing Sequential Monte Carlo along a
 power-tempering schedule `π_i(x) ∝ π(x)^{β_i}` (`0 < β_1 < ⋯ < β_n = 1`) for a mixture of `M`
 multivariate Gaussians `π(x) = ∑_{k=1}^M α_k q(x; μ_k, Σ_k)` on `EuclideanSpace ℝ (Fin d)`:
 

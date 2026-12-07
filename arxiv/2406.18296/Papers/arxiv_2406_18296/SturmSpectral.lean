@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Katarzyna Sławińska, "Kink-kink solutions
-   in BPS impurity models", arXiv:2406.18296 (v1), https://arxiv.org/abs/2406.18296. Original
+   in BPS impurity models", arXiv:2406.18296 (v2), https://arxiv.org/abs/2406.18296. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # 1D Sturm–Liouville Spectral Toolkit and Darboux Exclusion
 
 Formalizes the 1D Schrödinger spectral toolkit on `ODE.schrodingerOp` for Sections 3.1–3.2 of
-*Kink-kink solutions in BPS impurity models* (`arXiv:2406.18296v1`):
+*Kink-kink solutions in BPS impurity models* (`arXiv:2406.18296v2`):
 1. `IsSchrodingerEigenmode`, asymptotic decay of `η, η'`, and parity dichotomy.
 2. Half-line Sturm comparison (`no_odd_eigenmode_lt_zero`,
    `no_odd_eigenmode_in_Ioo_of_one_zero_threshold`) and Darboux spectral exclusion

@@ -45,17 +45,14 @@ perturbation theorems for simple top eigenvalues of Hermitian and real skew-symm
 
 ## Source correspondence
 
-Corresponds to `Chapter2/ch2-preliminaries.tex`
-(`arXiv:2409.12102v1`): `\label{thm: Matrix Exponential Properties}`,
-`\label{thm: Hermitian and skew-Hermitian Matrix Properties}`, and
-`\label{thm: Circulant Matrix Properties}`.
+Corresponds to `Chapter2/ch2-preliminaries.tex` (`arXiv:2409.12102v1`, §2.1, Theorems 2.1–2.3).
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -212,7 +209,7 @@ def fourierRoot (N : ℕ) (n : Fin N) : ℂ :=
 
 /-- Definitional unfolding of `fourierRoot`. -/
 theorem fourierRoot_def (N : ℕ) (n : Fin N) :
-    fourierRoot N n = Complex.exp (2 * Real.pi * Complex.I * (n : ℕ) / N) := rfl
+    fourierRoot N n = Complex.exp (2 * Real.pi * Complex.I * (n : ℕ) / N) := by rfl
 
 @[simp, grind =]
 theorem fourierRoot_zero (N : ℕ) [NeZero N] : fourierRoot N 0 = 1 := by
@@ -257,12 +254,12 @@ def circulantMode (N : ℕ) (n : Fin N) : Fin N → ℂ :=
 
 /-- Definitional unfolding of `circulantMode`. -/
 theorem circulantMode_def (N : ℕ) (n : Fin N) :
-    circulantMode N n = fun (j : Fin N) ↦ (1 / Real.sqrt N : ℂ) * fourierRoot N n ^ (j : ℕ) :=
+    circulantMode N n = fun (j : Fin N) ↦ (1 / Real.sqrt N : ℂ) * fourierRoot N n ^ (j : ℕ) := by
   rfl
 
 @[simp, grind =]
 theorem circulantMode_apply (N : ℕ) (n j : Fin N) :
-    circulantMode N n j = (1 / Real.sqrt N : ℂ) * fourierRoot N n ^ (j : ℕ) := rfl
+    circulantMode N n j = (1 / Real.sqrt N : ℂ) * fourierRoot N n ^ (j : ℕ) := by rfl
 
 /-- The `n`-th normalized Fourier mode viewed as an element of `EuclideanSpace ℂ (Fin N)`. -/
 def circulantModeEuclidean (N : ℕ) (n : Fin N) : EuclideanSpace ℂ (Fin N) :=
@@ -270,15 +267,15 @@ def circulantModeEuclidean (N : ℕ) (n : Fin N) : EuclideanSpace ℂ (Fin N) :=
 
 /-- Definitional unfolding of `circulantModeEuclidean`. -/
 theorem circulantModeEuclidean_def (N : ℕ) (n : Fin N) :
-    circulantModeEuclidean N n = WithLp.toLp 2 (circulantMode N n) := rfl
+    circulantModeEuclidean N n = WithLp.toLp 2 (circulantMode N n) := by rfl
 
 @[simp, grind =]
 theorem circulantModeEuclidean_apply (N : ℕ) (n j : Fin N) :
-    circulantModeEuclidean N n j = circulantMode N n j := rfl
+    circulantModeEuclidean N n j = circulantMode N n j := by rfl
 
 @[simp, grind =]
 theorem circulantModeEuclidean_ofLp (N : ℕ) (n : Fin N) :
-    (circulantModeEuclidean N n).ofLp = circulantMode N n := rfl
+    (circulantModeEuclidean N n).ofLp = circulantMode N n := by rfl
 
 /-- The eigenvalue `μ_n = ∑ p, a p * ω_n^p` of `rowCirculant a` associated with `circulantMode N n`.
 -/
@@ -287,7 +284,7 @@ def circulantEigenvalue {N : ℕ} (a : Fin N → ℂ) (n : Fin N) : ℂ :=
 
 /-- Definitional unfolding of `circulantEigenvalue`. -/
 theorem circulantEigenvalue_def {N : ℕ} (a : Fin N → ℂ) (n : Fin N) :
-    circulantEigenvalue a n = ∑ p : Fin N, a p * fourierRoot N n ^ (p : ℕ) := rfl
+    circulantEigenvalue a n = ∑ p : Fin N, a p * fourierRoot N n ^ (p : ℕ) := by rfl
 
 @[simp, grind =]
 theorem circulantEigenvalue_eq_eval {N : ℕ} (a : Fin N → ℂ) (n : Fin N) :

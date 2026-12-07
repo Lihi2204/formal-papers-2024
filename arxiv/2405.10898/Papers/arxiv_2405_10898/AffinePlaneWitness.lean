@@ -43,7 +43,7 @@ Sections 2 and 3 of Némethi and Veys (`arXiv:2405.10898`).
   $\mathbb{A}^2_{\mathbb{Q}}$ under standard Lean axioms.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2405_10898
 
@@ -819,6 +819,20 @@ private lemma mk'_mul_toOriginStalk (r : Poly2Q) (s : originMaximalIdeal.primeCo
   dsimp [toOriginStalk]
   rw [← map_mul, mul_comm, IsLocalization.mk'_spec']
 
+private lemma exists_mul_toOriginStalk (p : affinePlaneSpec.presheaf.stalk affineOriginPt) :
+    ∃ (r : Poly2Q) (s : originMaximalIdeal.primeCompl),
+      p * toOriginStalk (s : Poly2Q) = toOriginStalk r := by
+  obtain ⟨⟨r, s⟩, hrs⟩ := IsLocalization.mk'_surjective originMaximalIdeal.primeCompl
+    (originStalkEquiv p)
+  refine ⟨r, s, ?_⟩
+  have hp : p = originStalkEquiv.symm
+      (IsLocalization.mk' (Localization.AtPrime originMaximalIdeal) r s) := by
+    have hrs' : IsLocalization.mk' (Localization.AtPrime originMaximalIdeal) r s =
+        originStalkEquiv p := hrs
+    rw [hrs', originStalkEquiv.symm_apply_apply]
+  rw [hp]
+  exact mk'_mul_toOriginStalk r s
+
 theorem affinePlane_strictTransform_res_equiv_comp (m : ℕ) :
     (RingEquiv.refl
         ((affinePlaneSpec.presheaf.stalk affineOriginPt) ⧸
@@ -876,15 +890,7 @@ theorem affinePlane_strictTransform_res_equiv_comp (m : ℕ) :
     rw [← map_sub, hc, map_mul]
     exact Ideal.mul_mem_right _ _ (Ideal.subset_span (by simp))
   ext p
-  obtain ⟨⟨r, s⟩, hrs⟩ := IsLocalization.mk'_surjective originMaximalIdeal.primeCompl
-    (originStalkEquiv p)
-  dsimp only at hrs
-  have hp : p = originStalkEquiv.symm
-      (IsLocalization.mk' (Localization.AtPrime originMaximalIdeal) r s) := by
-    rw [hrs]
-    exact (originStalkEquiv.symm_apply_apply p).symm
-  rw [hp]
-  have hmul := mk'_mul_toOriginStalk r s
+  obtain ⟨r, s, hmul⟩ := exists_mul_toOriginStalk p
   have hu : IsUnit (Ideal.Quotient.mk (Ideal.span {toOriginStalk planeVarY})
       (toOriginStalk (blowupPolyMap 0 (s : Poly2Q)))) := by
     refine IsUnit.map _ ?_
@@ -933,15 +939,7 @@ theorem affinePlane_blowupTransition_comp (k : ℕ) :
     stalkMap_SpecMap_eq_originLocalEndo (blowupPolyMap (k + 1))
       (evalOrigin_comp_blowupPolyMap (k + 1))]
   ext p
-  obtain ⟨⟨r, s⟩, hrs⟩ := IsLocalization.mk'_surjective originMaximalIdeal.primeCompl
-    (originStalkEquiv p)
-  dsimp only at hrs
-  have hp : p = originStalkEquiv.symm
-      (IsLocalization.mk' (Localization.AtPrime originMaximalIdeal) r s) := by
-    rw [hrs]
-    exact (originStalkEquiv.symm_apply_apply p).symm
-  rw [hp]
-  have hmul := mk'_mul_toOriginStalk r s
+  obtain ⟨r, s, hmul⟩ := exists_mul_toOriginStalk p
   have hu : IsUnit (toOriginStalk (blowupPolyMap (k + 1) (s : Poly2Q))) := by
     have hsk : blowupPolyMap (k + 1) (s : Poly2Q) ∈ originMaximalIdeal.primeCompl := by
       change evalOrigin (blowupPolyMap (k + 1) (s : Poly2Q)) ≠ 0
@@ -986,8 +984,8 @@ noncomputable def affinePlaneTower :
   instNoetherian _ := inferInstance
   proj m := Spec.map (CommRingCat.ofHom (blowupPolyMap m))
   centerPoint _ _ := affineOriginPt
-  proj_centerPoint m _ := specMap_affineOriginPt_eq (blowupPolyMap m)
-    (evalOrigin_comp_blowupPolyMap m)
+  proj_centerPoint m _ := (Inseparable.of_eq
+    (specMap_affineOriginPt_eq (blowupPolyMap m) (evalOrigin_comp_blowupPolyMap m))).le
   excDivisor _ _ := affineExcCodimOne
   excDivisor_specializes _ _ := affineExcPt_specializes_origin
   instRegularLocal _ _ := isRegularLocalRing_stalk_Spec Poly2Q originPtPrime
@@ -999,7 +997,7 @@ noncomputable def affinePlaneTower :
   strictParam_notMem_sq _ _ := toOriginStalk_planeVarY_notMem_sq
   excDivisor_comap_eq _ _ := excDivisor_comap_origin_eq
   pullback_ideal_le m _ := affinePlane_pullback_ideal_le m
-  strictTransform_res_equiv _ _ := RingEquiv.refl _
+  strictTransformResEquiv _ _ := RingEquiv.refl _
   strictTransform_res_equiv_comp m _ := affinePlane_strictTransform_res_equiv_comp m
   blowupTransition _ _ := originLocalEndo stepPolyMap evalOrigin_comp_stepPolyMap
   blowupTransition_comp k _ := affinePlane_blowupTransition_comp k
@@ -1009,5 +1007,135 @@ noncomputable def affinePlaneTower :
   blowupTransition_strictParam _ _ := by
     rw [originLocalEndo_toOriginStalk]
     simp [stepPolyMap, planeVarX, planeVarY]
+
+private lemma affinePlane_quotientBranchHom_eq_id (m : ℕ)
+    (hmap : affinePlaneTower.pullbackHom m () (toOriginStalk planeVarY) ∈
+      Ideal.span {affinePlaneTower.strictParam m ()}) :
+    affinePlaneTower.quotientBranchHom m () hmap =
+      RingHom.id ((affinePlaneSpec.presheaf.stalk affineOriginPt) ⧸
+        Ideal.span {toOriginStalk planeVarY}) := by
+  have hquot_eq : ∀ q : Poly2Q,
+      Ideal.Quotient.mk (Ideal.span {toOriginStalk planeVarY})
+        (toOriginStalk (blowupPolyMap m q)) =
+      Ideal.Quotient.mk (Ideal.span {toOriginStalk planeVarY}) (toOriginStalk q) := by
+    intro q
+    induction q using MvPolynomial.induction_on with
+    | C a => simp [blowupPolyMap]
+    | add a b iha ihb => simp only [map_add, iha, ihb]
+    | mul_X a i ih =>
+      fin_cases i
+      · dsimp only
+        rw [map_mul, map_mul, map_mul, map_mul, ih]
+        simp [blowupPolyMap, planeVarX]
+      · dsimp only
+        have hy0 : Ideal.Quotient.mk (Ideal.span {toOriginStalk planeVarY})
+            (toOriginStalk planeVarY) = 0 :=
+          Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span (by simp))
+        have hby0 : Ideal.Quotient.mk (Ideal.span {toOriginStalk planeVarY})
+            (toOriginStalk (blowupPolyMap m (MvPolynomial.X ⟨1, by decide⟩))) = 0 := by
+          have hb : blowupPolyMap m (MvPolynomial.X ⟨1, by decide⟩) =
+              planeVarX ^ (m + 1) * planeVarY := by
+            simp [blowupPolyMap, planeVarX, planeVarY]
+          rw [hb, map_mul, map_mul, hy0, mul_zero]
+        have hy1 : Ideal.Quotient.mk (Ideal.span {toOriginStalk planeVarY})
+            (toOriginStalk (MvPolynomial.X ⟨1, by decide⟩)) = 0 := hy0
+        rw [map_mul, map_mul, map_mul, hby0, mul_zero, map_mul, map_mul, hy1, mul_zero]
+  ext p
+  obtain ⟨r, s, hmul⟩ := exists_mul_toOriginStalk p
+  have hu : IsUnit (Ideal.Quotient.mk (Ideal.span {toOriginStalk planeVarY})
+      (toOriginStalk (s : Poly2Q))) := by
+    refine IsUnit.map _ ?_
+    have hs : IsUnit (algebraMap Poly2Q
+        (Localization.AtPrime originMaximalIdeal) (s : Poly2Q)) :=
+      IsLocalization.map_units _ s
+    exact hs.map originStalkEquiv.symm.toRingHom
+  let φ : ((affinePlaneSpec.presheaf.stalk affineOriginPt) ⧸
+        Ideal.span {toOriginStalk planeVarY}) →+*
+      ((affinePlaneSpec.presheaf.stalk affineOriginPt) ⧸
+        Ideal.span {toOriginStalk planeVarY}) :=
+    affinePlaneTower.quotientBranchHom m () hmap
+  change φ (Ideal.Quotient.mk (Ideal.span {toOriginStalk planeVarY}) p) =
+    Ideal.Quotient.mk (Ideal.span {toOriginStalk planeVarY}) p
+  apply hu.mul_right_cancel
+  have hs_pull : φ
+      (Ideal.Quotient.mk (Ideal.span {toOriginStalk planeVarY}) (toOriginStalk (s : Poly2Q))) =
+      Ideal.Quotient.mk (Ideal.span {toOriginStalk planeVarY}) (toOriginStalk (s : Poly2Q)) := by
+    change Ideal.Quotient.mk (Ideal.span {toOriginStalk planeVarY})
+        (affinePlaneTower.pullbackHom m () (toOriginStalk (s : Poly2Q))) = _
+    change Ideal.Quotient.mk (Ideal.span {toOriginStalk planeVarY})
+        ((((affinePlaneSpec.presheaf.stalkCongr (Inseparable.of_eq
+            (specMap_affineOriginPt_eq (blowupPolyMap m)
+              (evalOrigin_comp_blowupPolyMap m)).symm)).hom ≫
+          (Spec.map (CommRingCat.ofHom (blowupPolyMap m))).stalkMap affineOriginPt).hom)
+          (toOriginStalk (s : Poly2Q))) = _
+    rw [stalkMap_SpecMap_eq_originLocalEndo (blowupPolyMap m) (evalOrigin_comp_blowupPolyMap m),
+      originLocalEndo_toOriginStalk]
+    exact hquot_eq s
+  conv_lhs =>
+    rw [← hs_pull, ← map_mul φ,
+      ← map_mul (Ideal.Quotient.mk (Ideal.span {toOriginStalk planeVarY})), hmul]
+  rw [← map_mul (Ideal.Quotient.mk (Ideal.span {toOriginStalk planeVarY})), hmul]
+  change Ideal.Quotient.mk (Ideal.span {toOriginStalk planeVarY})
+      ((((affinePlaneSpec.presheaf.stalkCongr (Inseparable.of_eq
+          (specMap_affineOriginPt_eq (blowupPolyMap m)
+            (evalOrigin_comp_blowupPolyMap m)).symm)).hom ≫
+        (Spec.map (CommRingCat.ofHom (blowupPolyMap m))).stalkMap affineOriginPt).hom)
+        (toOriginStalk r)) = _
+  rw [stalkMap_SpecMap_eq_originLocalEndo (blowupPolyMap m) (evalOrigin_comp_blowupPolyMap m),
+    originLocalEndo_toOriginStalk]
+  exact hquot_eq r
+
+/-- Joint non-vacuity instantiation of `EmbeddedResolutionTower.curveVal_eq_centerVal` on
+`affinePlaneTower` at the origin $o = (0, 0)$ along $S = \{y = 0\}$. -/
+theorem affinePlane_curveVal_eq_centerVal (m : ℕ)
+    (f : affinePlaneSpec.presheaf.stalk affineOriginPt) :
+    intersectionMult (toOriginStalk planeVarY) f =
+      affinePlaneTower.centerVal ()
+        (Ideal.Quotient.mk (Ideal.span {toOriginStalk planeVarY}) f) := by
+  let _ : IsRegularLocalRing (affinePlaneSpec.presheaf.stalk affineOriginPt) :=
+    isRegularLocalRing_stalk_Spec Poly2Q originPtPrime
+  have hg0 : toOriginStalk planeVarY ≠ 0 := affinePlaneTower.strictParam_ne_zero m ()
+  have hgp : (Ideal.span {toOriginStalk planeVarY}).IsPrime :=
+    TauCeti.IsRegularLocalRing.span_singleton_isPrime_of_notMem_sq
+      (affinePlaneTower.strictParam_mem_maximalIdeal 0 ()) toOriginStalk_planeVarY_notMem_sq
+  have hmap : affinePlaneTower.pullbackHom m () (toOriginStalk planeVarY) ∈
+      Ideal.span {affinePlaneTower.strictParam m ()} :=
+    affinePlaneTower.pullback_ideal_le m ()
+      (Ideal.mem_map_of_mem _ (Ideal.mem_span_singleton_self _))
+  have hid := affinePlane_quotientBranchHom_eq_id m hmap
+  have hinj : Function.Injective (affinePlaneTower.quotientBranchHom m () hmap) := by
+    rw [hid]
+    exact Function.injective_id
+  have hfin : let _ := (affinePlaneTower.quotientBranchHom m () hmap).toAlgebra;
+      Module.Finite
+        (affinePlaneSpec.presheaf.stalk affineOriginPt ⧸ Ideal.span {toOriginStalk planeVarY})
+        ((affinePlaneTower.model m).presheaf.stalk (affinePlaneTower.centerPoint m ()) ⧸
+          Ideal.span {affinePlaneTower.strictParam m ()}) := by
+    let _ := (affinePlaneTower.quotientBranchHom m () hmap).toAlgebra
+    refine Module.Finite.of_surjective
+      ({ toFun := fun b ↦ affinePlaneTower.quotientBranchHom m () hmap b
+         map_add' := fun b₁ b₂ ↦ map_add _ b₁ b₂
+         map_smul' := fun r b ↦ by
+           change affinePlaneTower.quotientBranchHom m () hmap (r * b) =
+             affinePlaneTower.quotientBranchHom m () hmap r *
+               affinePlaneTower.quotientBranchHom m () hmap b
+           exact map_mul _ r b } :
+        (affinePlaneSpec.presheaf.stalk affineOriginPt ⧸
+            Ideal.span {toOriginStalk planeVarY}) →ₗ[_]
+          ((affinePlaneTower.model m).presheaf.stalk (affinePlaneTower.centerPoint m ()) ⧸
+            Ideal.span {affinePlaneTower.strictParam m ()}))
+      (fun d ↦ ⟨d, by rw [hid]; rfl⟩)
+  have hbirat : ∀ d, ∃ b₁ b₂, b₂ ≠ 0 ∧
+      affinePlaneTower.quotientBranchHom m () hmap b₂ * d =
+        affinePlaneTower.quotientBranchHom m () hmap b₁ :=
+    fun d ↦ ⟨d, 1, one_ne_zero, by rw [hid]; change 1 * d = d; rw [one_mul]⟩
+  have hres : ∀ d, ∃ b,
+      ∃ x ∈ maximalIdeal ((affinePlaneTower.model m).presheaf.stalk
+        (affinePlaneTower.centerPoint m ())),
+      d - affinePlaneTower.quotientBranchHom m () hmap b = Ideal.Quotient.mk _ x :=
+    fun d ↦ ⟨d, 0, zero_mem _, by rw [hid, map_zero]; change d - d = 0; rw [sub_self]⟩
+  exact affinePlaneTower.curveVal_eq_centerVal affineOriginStalk_dim_eq_two m ()
+    (specMap_affineOriginPt_eq (blowupPolyMap m) (evalOrigin_comp_blowupPolyMap m))
+    hg0 hgp hmap hinj hfin hbirat hres f
 
 end Papers.arxiv_2405_10898

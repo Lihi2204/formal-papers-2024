@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maciej Blaszak, Krzysztof Marciniak,
-   "Algebraic curves as a source of separable multi-Hamiltonian systems", arXiv:2401.04673 (v1),
+   "Algebraic curves as a source of separable multi-Hamiltonian systems", arXiv:2401.04673 (v2),
    https://arxiv.org/abs/2401.04673, DOI: https://doi.org/10.46298/ocnmp.12861. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 # Hénon–Heiles Stäckel Conjugate Pair
 
 Under standard Lean axioms, formalization of Example 2 of Blaszak and Marciniak, *Algebraic curves
-as a source of separable multi-Hamiltonian systems* (`arXiv:2401.04673v1`), covering:
+as a source of separable multi-Hamiltonian systems* (`arXiv:2401.04673v2`), covering:
 
 - **Algebraic curve & canonical transformations**: `henonHeilesCurve`,
   `henonHeilesCurve_eq_hyperellipticBiparamCurve`, `sepToViete`, `sepToViete_canonical`,

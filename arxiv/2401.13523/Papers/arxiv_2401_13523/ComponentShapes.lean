@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Kristen Mazur, Angelica M. Osorno,
    Constanze Roitzheim, Rekha Santhanam, Danika Van Niel, Valentina Zapata Castro, "Uniquely
    compatible transfer systems for cyclic groups of order $p^rq^s$", arXiv:2401.13523,
-   https://arxiv.org/abs/2401.13523v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2401.13523v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ Lexicographic ordering on vertices of the $(r + 1) \times (s + 1)$ subgroup-latt
 coordinate-wise minimality and outgoing edges of lexicographically smallest component vertices,
 rectangularity of the top component $[(r, s)]_T$, classification of zero-component shapes in
 two-component grid transfer systems, coordinate-swap symmetry, and prime-power subgroup
-correspondence for `arXiv:2401.13523v1`, proved under standard Lean axioms.
+correspondence for `arXiv:2401.13523v2`, proved under standard Lean axioms.
 
 ## Main declarations
 

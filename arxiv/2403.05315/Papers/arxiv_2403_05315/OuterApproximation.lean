@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Amir Shakouri, Henk J. van Waarde, M. Kanat
    Camlibel, "Chebyshev centers and radii for sets induced by quadratic matrix inequalities",
-   arXiv:2403.05315v2, https://arxiv.org/abs/2403.05315v2, DOI:
+   arXiv:2403.05315v4, https://arxiv.org/abs/2403.05315v4, DOI:
    https://doi.org/10.1007/s00498-025-00424-w. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -77,19 +77,18 @@ M. K. Camlibel, *Chebyshev centers and radii for sets induced by quadratic matri
 (`arXiv:2403.05315`, `sn-article.tex`):
 
 - `x_{[k]}` and `\sigma_{[k]}(M)` (Section 2.1): `truncPad`, `Matrix.singularValuesPad`.
-- `\label{lem:maj}`: `Matrix.apply_singularValuesPad_mul_mul_le`, `Matrix.lem_maj`.
-- `\label{lem:x-x}`: `Matrix.lem_x_sub_x`, `Matrix.twoSidedContractionSet_sub_self`.
-- `\label{lem:cheball}` (`\label{lem:cheball-c}`, `\label{lem:cheball-a}`):
+- Lemma 8: `Matrix.apply_singularValuesPad_mul_mul_le`, `Matrix.lem_maj`.
+- Lemma 9: `Matrix.lem_x_sub_x`, `Matrix.twoSidedContractionSet_sub_self`.
+- Lemma 10 (parts `(a)`–`(b)`):
   `Matrix.lem_cheball_a`, `Matrix.lem_cheball_b`.
-- `\label{th:1}` and `\label{eq:chebcent}`: `Matrix.th_1_center_and_diam`, `Matrix.th_1_rad`,
+- Theorem 7 and Equation (18): `Matrix.th_1_center_and_diam`, `Matrix.th_1_rad`,
   `Matrix.th_1_unique_common_center`.
-- `\label{prop:3.7}` parts `(1)`–`(3)` (`\label{eq:prop:3.7-1}`, `\label{eq:prop:3.7-2}`,
-  `\label{eq:prop:3.7-3}`): `Matrix.prop_3_7_center_and_diam`, `Matrix.prop_3_7_rad`.
+- Proposition 13, Equations (39)–(41): `Matrix.prop_3_7_center_and_diam`, `Matrix.prop_3_7_rad`.
 - Ellipsoid spectral Chebyshev radius example (line 484):
   `Matrix.chebyshevRadius_opSeminorm_ellipsoidPi`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -104,6 +103,7 @@ open Metric TauCeti.UnitarilyInvariantSeminorm Matrix
 
 /-- Truncates or zero-pads `x : Fin n → ℝ` to a vector in `Fin k → ℝ`, returning `x ⟨i, hi⟩` for
 `i < n` and `0` for `n ≤ i`. -/
+@[expose]
 def truncPad (n k : ℕ) (x : Fin n → ℝ) : Fin k → ℝ :=
   fun (i : Fin k) ↦ if hi : (i : ℕ) < n then x ⟨i, hi⟩ else 0
 
@@ -123,6 +123,7 @@ theorem truncPad_self (n : ℕ) (x : Fin n → ℝ) : truncPad n n x = x := by
 
 /-- Length-`k` vector `\sigma_{[k]}(M)` of ordered singular values of `M : Matrix (Fin m) (Fin n) ℝ`
 (truncated when `k ≤ min m n` and padded with trailing zeros when `min m n < k`). -/
+@[expose]
 def singularValuesPad {m n : ℕ} (k : ℕ) (M : Matrix (Fin m) (Fin n) ℝ) : Fin k → ℝ :=
   fun (i : Fin k) ↦ M.toEuclideanLin.singularValues i
 
@@ -179,6 +180,7 @@ theorem singularValuesPad_transpose {m n : ℕ} (k : ℕ) (M : Matrix (Fin m) (F
 /-! ### 2. Contraction Balls, Two-Sided Contraction Sets, and Two-Sided QMI Sets -/
 
 /-- The closed Euclidean contraction ball `{S : Matrix (Fin p) (Fin q) ℝ | S * Sᵀ ≤ 1}`. -/
+@[expose]
 def contractionBall (p q : ℕ) : Set (Matrix (Fin p) (Fin q) ℝ) :=
   {S | S * Sᵀ ≤ 1}
 
@@ -236,6 +238,7 @@ private def twoSidedMulLinearMap {l p q r : ℕ} (L : Matrix (Fin l) (Fin p) ℝ
 
 /-- The two-sided linear image `L \mathcal{S} R = \{L * S * R : S * Sᵀ ≤ 1\}` of the Euclidean
 contraction ball. -/
+@[expose]
 def twoSidedContractionSet {l p q r : ℕ} (L : Matrix (Fin l) (Fin p) ℝ)
     (R : Matrix (Fin q) (Fin r) ℝ) : Set (Matrix (Fin l) (Fin r) ℝ) :=
   (fun S ↦ L * S * R) '' contractionBall p q
@@ -287,6 +290,7 @@ theorem qmiSet_eq_vadd_twoSidedContractionSet {q p : ℕ}
   rw [qmiSet_eq_vadd_contraction_image hM, twoSidedContractionSet_def, contractionBall_def]
 
 /-- The two-sided linear image `\Theta_L \mathcal{Z}_p(M) \Theta_R` of `Matrix.qmiSet q p M`. -/
+@[expose]
 def twoSidedQmiSet {q p l r : ℕ} (ΘL : Matrix (Fin l) (Fin p) ℝ)
     (M : Matrix (Fin q ⊕ Fin p) (Fin q ⊕ Fin p) ℝ) (ΘR : Matrix (Fin q) (Fin r) ℝ) :
     Set (Matrix (Fin l) (Fin r) ℝ) :=
@@ -817,6 +821,7 @@ theorem chebyshevRadius_opSeminorm_ellipsoidPi :
   · rw [hth1.2, hrad]; norm_num
 
 /-- Left `3 × 1` outer factor for the rectangular `min p q = 1 < 3 = min l r` witness. -/
+@[expose]
 def rectThreeOneL : Matrix (Fin 3) (Fin 1) ℝ :=
   Matrix.of fun i _ ↦ if i.1 = 0 then 3 else 0
 
@@ -825,6 +830,7 @@ theorem rectThreeOneL_def :
     rectThreeOneL = Matrix.of fun i _ ↦ if i.1 = 0 then 3 else 0 := rfl
 
 /-- Right `1 × 3` outer factor for the rectangular `min p q = 1 < 3 = min l r` witness. -/
+@[expose]
 def rectOneThreeR : Matrix (Fin 1) (Fin 3) ℝ :=
   Matrix.of fun _ j ↦ if j.1 = 0 then 2 else 0
 

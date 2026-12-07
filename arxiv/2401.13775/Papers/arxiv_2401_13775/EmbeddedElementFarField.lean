@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Karl F. Warnick, Frederic Broyde, Lukas
    Jelinek, Miloslav Capek, Evelyne Clavelier, "Generalized Friis Transmission Formula Using
-   Active Antenna Available Power and Unnamed Power Gain", arXiv:2401.13775 (v1),
+   Active Antenna Available Power and Unnamed Power Gain", arXiv:2401.13775 (v2),
    https://arxiv.org/abs/2401.13775, DOI: https://doi.org/10.1109/TAP.2024.3427400. Public
    domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see

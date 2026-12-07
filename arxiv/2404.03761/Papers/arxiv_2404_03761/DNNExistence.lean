@@ -23,18 +23,18 @@ import Mathlib.MeasureTheory.Measure.Haar.Unique
 /-!
 # Tanh DNN Existence Theorems, Non-Monotone Obstruction, and Sharpness of the Algebraic Rate
 
-Formalizes Theorem `thm:existence-holo` (Section 7.5) and the algebraic-rate sharpness remark
+Formalizes Theorem 7.2 (Section 7.5) and the algebraic-rate sharpness remark
 (Section 4.4) of Ben Adcock, Simone Brugiapaglia, Nick Dexter, and Sebastian Moraga,
 *Learning smooth functions in high dimensions: from sparse polynomials to deep neural networks*
 (`arXiv:2404.03761v1`).
 
 ## Main declarations
 
-* **Tanh DNN existence theorem (`\label{thm:existence-holo}`, re-indexed `\cT_Θ` form)**:
+* **Tanh DNN existence theorem (Theorem 7.2, re-indexed `T_Θ` form)**:
   `exists_tanh_dnn_class_inHoloClass` for `b ∈ ℓ^p(ℕ)`.
-* **Tanh DNN existence theorem (`\label{thm:existence-holo}`, literal `\cT_s` prefix form)**:
+* **Tanh DNN existence theorem (Theorem 7.2, literal `T_s` prefix form)**:
   `exists_tanh_dnn_class_prefix_inHoloClassMonotone` under `InMonotoneLp p b`.
-* **Counterexample to literal `\cT_s` without monotonicity (`thm:existence-holo`)**:
+* **Counterexample to literal `T_s` without monotonicity (Theorem 7.2)**:
   `exists_inLpSeq_prefix_continuous_counterexample`, `exists_inLpSeq_prefix_tanh_counterexample`.
 * **Sharpness of the `s^{1/2 - 1/p}` algebraic rate (Section 4.4)**:
   `exists_inHoloClass_sharp_algebraic_rate`.
@@ -42,7 +42,7 @@ Formalizes Theorem `thm:existence-holo` (Section 7.5) and the algebraic-rate sha
 ## Source correspondence
 
 * `adcock-smooth-high-dim-arXiv.tex` (`arXiv:2404.03761v1`):
-  - Section 7.5 (`\label{thm:existence-holo}`): `exists_tanh_dnn_class_inHoloClass`,
+  - Section 7.5 (Theorem 7.2): `exists_tanh_dnn_class_inHoloClass`,
     `exists_tanh_dnn_class_prefix_inHoloClassMonotone`,
     `exists_inLpSeq_prefix_continuous_counterexample`,
     `exists_inLpSeq_prefix_tanh_counterexample`.
@@ -51,7 +51,7 @@ Formalizes Theorem `thm:existence-holo` (Section 7.5) and the algebraic-rate sha
 
 ## Formalization notes
 
-* Under general unstructured `b ∈ ℓ^p(ℕ)` (`b ≥ 0`), `thm:existence-holo` holds for a subset
+* Under general unstructured `b ∈ ℓ^p(ℕ)` (`b ≥ 0`), Theorem 7.2 holds for a subset
   restriction `\cT_Θ` (`|Θ| ≤ s`) depending on `b, p, s`, while literal prefix restriction
   `\cT_s` fails (`exists_inLpSeq_prefix_tanh_counterexample`) unless `b ∈ ℓ^p_M(ℕ)`
   (`exists_tanh_dnn_class_prefix_inHoloClassMonotone`).
@@ -64,7 +64,7 @@ open scoped BigOperators ENNReal NNReal Real
 
 namespace Papers.arxiv_2404_03761
 
-/-! ### 1. Tanh DNN Existence Theorem (`\label{thm:existence-holo}`) -/
+/-! ### 1. Tanh DNN Existence Theorem (Theorem 7.2) -/
 
 section DNNExistence
 
@@ -258,7 +258,7 @@ private lemma exists_tanh_dnn_class_of_lowerSet {p : ℝ} (hp0 : 0 < p) (hp1 : p
     _ ≤ (Dp + D1 + 1) * (s : ℝ) ^ (1 / (2 : ℝ) - 1 / p) := by linarith
 
 /-- **Existence theorem for tanh DNNs on `(b, 1)`-holomorphic functions
-(`\label{thm:existence-holo}`, re-indexed `\cT_Θ` form)**: there exist universal constants
+(Theorem 7.2, re-indexed `T_Θ` form)**: there exist universal constants
 `c₁, c₂ > 0` such that for every `0 < p < 1` and `b ∈ ℓ^p(ℕ)` (`b ≥ 0`), there exists `C > 0`
 depending only on `b` and `p` such that for every `s ≥ 1`, there exist a coordinate subset
 `Θ : Finset ℕ` (`Θ.card ≤ s`) and a nonempty fixed-architecture tanh DNN class `𝒩 : Set ANN`
@@ -336,8 +336,8 @@ theorem exists_tanh_dnn_class_inHoloClass :
   exact ⟨Θ, 𝒩, hΘ_card, h𝒩_ne, h𝒩_dims, h𝒩_arch, h𝒩_approx⟩
 
 /-- **Existence theorem for tanh DNNs on monotone `(b, 1)`-holomorphic functions
-(`\label{thm:existence-holo}`, literal `\cT_s` prefix form)**: when `b ∈ ℓ^p_M(ℕ)` (`0 < p < 1`,
-`b ≥ 0`), the variable restriction in Theorem `thm:existence-holo` reduces to the literal prefix
+(Theorem 7.2, literal `T_s` prefix form)**: when `b ∈ ℓ^p_M(ℕ)` (`0 < p < 1`,
+`b ≥ 0`), the variable restriction in Theorem 7.2 reduces to the literal prefix
 operator `T_s = variableRestrictionPrefix s`. -/
 theorem exists_tanh_dnn_class_prefix_inHoloClassMonotone :
     ∃ c₁ c₂ : ℝ, 0 < c₁ ∧ 0 < c₂ ∧
@@ -485,7 +485,7 @@ private lemma summable_inv_add_one_sq_local :
   rw [Nat.cast_add, Nat.cast_one, Real.rpow_neg (by positivity), ← one_div]
 
 /-- **Counterexample to literal prefix `\cT_s` for arbitrary continuous maps when `b ∈ ℓ^p(ℕ)`
-is not monotone (`\label{thm:existence-holo}`)**: for `p = 1/2`, there exists `b ≥ 0` in
+is not monotone (Theorem 7.2)**: for `p = 1/2`, there exists `b ≥ 0` in
 `ℓ^{1/2}(ℕ)` such that no constant `C > 0` yields the `C s^{1/2 - 1/p}` rate when restricting to
 the first `s` coordinates, even over ALL continuous functions `g : (Fin s → ℝ) → ℝ`. -/
 theorem exists_inLpSeq_prefix_continuous_counterexample :
@@ -658,9 +658,9 @@ theorem exists_inLpSeq_prefix_continuous_counterexample :
   exact hC_lt.trans_le hnorm_ge
 
 /-- **Counterexample to literal prefix `\cT_s` for tanh DNNs when `b ∈ ℓ^p(ℕ)` is not monotone
-(`\label{thm:existence-holo}`)**: for `p = 1/2`, there exists `b ≥ 0` in `ℓ^{1/2}(ℕ)` such that
+(Theorem 7.2)**: for `p = 1/2`, there exists `b ≥ 0` in `ℓ^{1/2}(ℕ)` such that
 no constant `C > 0` yields `‖f - Φ ∘ T_s‖_{L^2_ϱ(U)} ≤ C s^{1/2 - 1/p}` over tanh DNNs
-`Φ : ℝ^s → ℝ`, refuting the literal `\cT_s` wording of Theorem `thm:existence-holo` without
+`Φ : ℝ^s → ℝ`, refuting the literal `T_s` wording of Theorem 7.2 without
 monotonicity. -/
 theorem exists_inLpSeq_prefix_tanh_counterexample :
     ∃ b : ℕ → ℝ, (∀ j, 0 ≤ b j) ∧ InLpSeq (1 / 2) b ∧

@@ -16,6 +16,7 @@ public import Mathlib.Data.List.TFAE
 
 import Papers.arxiv_2412_10201.IETNoAsymptotic
 import Papers.arxiv_2412_10201.IETCounterexample
+import Mathlib.NumberTheory.Real.Irrational
 import Mathlib.Tactic.TFAE
 
 /-!
@@ -23,7 +24,7 @@ import Mathlib.Tactic.TFAE
 
 This module formalizes nonstandard expansivity from Section 1 and Section 4 of Alfonso Artigue,
 Luis Ferrari, and Jorge Groisman, *Nonstandard analysis of asymptotic points of expansive systems*
-(`arXiv:2412.10201`, CC0 1.0), together with its characterization in terms of infinite separation
+(`arXiv:2412.10201v1`, CC0 1.0), together with its characterization in terms of infinite separation
 sets and the absence of doubly asymptotic points:
 
 1. **Nonstandard expansivity definitions and core API**:
@@ -31,7 +32,7 @@ sets and the absence of doubly asymptotic points:
    `@[simp, grind =]` characterizations, inversion symmetry under `f.symm`, upgrade to two-sided
    expansivity (`IsTwoSidedExpansiveWith` / `IsTwoSidedExpansive`), and exclusion of doubly
    asymptotic points (`HasDoublyAsymptoticPts`).
-2. **Characterization theorem (`Theorem \ref{comExpVer2}`)**:
+2. **Characterization theorem (Theorem 4.1)**:
    - `(1 → 2)`: `IsNonstandardExpansiveWith.infinite_setOf_lt_dist` (preserving the exact constant
      `c` on arbitrary pseudometric spaces).
    - `(2 → 3)`: `isTwoSidedExpansive_and_not_hasDoublyAsymptoticPts_of_infinite_setOf_lt_dist`.
@@ -40,9 +41,11 @@ sets and the absence of doubly asymptotic points:
      `isNonstandardExpansive_of_isTwoSidedExpansive_of_not_hasDoublyAsymptoticPts`.
    - Combined `List.TFAE` theorem `nonstandardExpansive_tfae` and direct equivalence
      `isNonstandardExpansive_iff_isTwoSidedExpansive_and_not_hasDoublyAsymptoticPts`.
-3. **Separation witnesses & IET subshift bridge (`Example \ref{exampleIET}`)**:
+3. **Separation witnesses & IET subshift bridge (Example 4.2)**:
    - `isNonstandardExpansive_ietShift`: under `{1, a, b}` rational independence, `ietShift` is
      nonstandard expansive.
+   - `exists_isNonstandardExpansive_ietShift`: unconditional non-vacuity witness at `a = √2 / 4`,
+     `b = √3 / 4` showing `ietSubshift` is nontrivial and `ietShift` is nonstandard expansive.
    - `not_isNonstandardExpansive_ietShift_of_pair_indep`: for `a = √2 / 4, b = 1 / 2`, `{a, b}` is
      rationally independent over `ℚ` while `{1, a, b}` is dependent, and `ietShift` fails
      nonstandard expansivity.
@@ -52,21 +55,22 @@ sets and the absence of doubly asymptotic points:
 
 ## Main declarations
 
-- `Papers.«arxiv-2412.10201».IsNonstandardExpansiveWith`, `isNonstandardExpansiveWith_def`,
+- `Papers.arxiv_2412_10201.IsNonstandardExpansiveWith`, `isNonstandardExpansiveWith_def`,
   `isNonstandardExpansiveWith_iff`, `IsNonstandardExpansiveWith.symm`,
   `isNonstandardExpansiveWith_symm_iff`, `IsNonstandardExpansiveWith.isTwoSidedExpansiveWith`,
   `IsNonstandardExpansiveWith.isTwoSidedExpansive`,
   `IsNonstandardExpansiveWith.not_hasDoublyAsymptoticPts`.
-- `Papers.«arxiv-2412.10201».IsNonstandardExpansive`, `isNonstandardExpansive_def`,
+- `Papers.arxiv_2412_10201.IsNonstandardExpansive`, `isNonstandardExpansive_def`,
   `isNonstandardExpansive_iff`, `IsNonstandardExpansive.symm`, `isNonstandardExpansive_symm_iff`,
   `IsNonstandardExpansive.isTwoSidedExpansive`, `IsNonstandardExpansive.not_hasDoublyAsymptoticPts`.
-- `Papers.«arxiv-2412.10201».IsNonstandardExpansiveWith.infinite_setOf_lt_dist`,
+- `Papers.arxiv_2412_10201.IsNonstandardExpansiveWith.infinite_setOf_lt_dist`,
   `isTwoSidedExpansive_and_not_hasDoublyAsymptoticPts_of_infinite_setOf_lt_dist`,
   `isNonstandardExpansiveWith_half`,
   `isNonstandardExpansive_of_isTwoSidedExpansive_of_not_hasDoublyAsymptoticPts`,
   `nonstandardExpansive_tfae`,
   `isNonstandardExpansive_iff_isTwoSidedExpansive_and_not_hasDoublyAsymptoticPts`.
-- `Papers.«arxiv-2412.10201».isNonstandardExpansive_ietShift`,
+- `Papers.arxiv_2412_10201.isNonstandardExpansive_ietShift`,
+  `exists_isNonstandardExpansive_ietShift`,
   `not_isNonstandardExpansive_ietShift_of_pair_indep`,
   `not_isNonstandardExpansive_twoSidedShift_bool`, `not_isNonstandardExpansive_refl_real`.
 
@@ -75,18 +79,19 @@ sets and the absence of doubly asymptotic points:
 Corresponds to `main.tex` (`arXiv:2412.10201v1`):
 - §1 (lines 205–209) and §4 (lines 519–522): `IsNonstandardExpansiveWith`,
   `IsNonstandardExpansive`.
-- §4 Theorem `\ref{comExpVer2}` (lines 524–619):
+- §4 Theorem 4.1 (lines 524–619):
   `IsNonstandardExpansiveWith.infinite_setOf_lt_dist`,
   `isTwoSidedExpansive_and_not_hasDoublyAsymptoticPts_of_infinite_setOf_lt_dist`,
   `isNonstandardExpansiveWith_half`,
   `isNonstandardExpansive_of_isTwoSidedExpansive_of_not_hasDoublyAsymptoticPts`,
   `nonstandardExpansive_tfae`,
   `isNonstandardExpansive_iff_isTwoSidedExpansive_and_not_hasDoublyAsymptoticPts`.
-- §4 Example `\ref{exampleIET}` (lines 722–750):
-  `isNonstandardExpansive_ietShift`, `not_isNonstandardExpansive_ietShift_of_pair_indep`.
+- §4 Example 4.2 (lines 722–750):
+  `isNonstandardExpansive_ietShift`, `exists_isNonstandardExpansive_ietShift`,
+  `not_isNonstandardExpansive_ietShift_of_pair_indep`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2412_10201
 
@@ -100,6 +105,7 @@ section NonstandardExpansivityDefs
 `c`* if `0 < c` and for all distinct standard points `x ≠ y` in `X`, there exists an infinite
 nonstandard integer `n : StarInt` at which `starDist (starZPow f n x) (starZPow f n y)` strictly
 exceeds `(c : ℝ*)`. -/
+@[expose]
 def IsNonstandardExpansiveWith {X : Type*} [PseudoMetricSpace X] (c : ℝ) (f : X ≃ₜ X) : Prop :=
   0 < c ∧ ∀ ⦃x y : X⦄, x ≠ y →
     ∃ n : StarInt, IsInfiniteInt n ∧
@@ -185,6 +191,7 @@ theorem IsNonstandardExpansiveWith.not_hasDoublyAsymptoticPts {X : Type*} [Pseud
 
 /-- A homeomorphism `f : X ≃ₜ X` on a pseudometric space is *nonstandard expansive* if there
 exists a standard real constant `c > 0` witnessing `IsNonstandardExpansiveWith c f`. -/
+@[expose]
 def IsNonstandardExpansive {X : Type*} [PseudoMetricSpace X] (f : X ≃ₜ X) : Prop :=
   ∃ c : ℝ, IsNonstandardExpansiveWith c f
 
@@ -416,7 +423,7 @@ section IETShiftWitness
 attribute [local instance] twoSidedShiftMetricSpace ietSubshiftMetricSpace
 
 /-- Under `{1, a, b}` rational independence over `ℤ`, the 3-interval exchange subshift `ietShift`
-is nonstandard expansive (`Example \ref{exampleIET}`). -/
+is nonstandard expansive (`Example 4.2`). -/
 theorem isNonstandardExpansive_ietShift {a b : ℝ} (h0a : 0 < a) (hab : a < b) (hb1 : b < 1)
     (hindep : ∀ k₀ k₁ k₂ : ℤ,
       (k₀ : ℝ) + (k₁ : ℝ) * a + (k₂ : ℝ) * b = 0 → k₀ = 0 ∧ k₁ = 0 ∧ k₂ = 0) :
@@ -426,6 +433,93 @@ theorem isNonstandardExpansive_ietShift {a b : ℝ} (h0a : 0 < a) (hab : a < b) 
   rw [hasDoublyAsymptoticPts_iff]
   rintro ⟨p, q, hpq, hs, hu⟩
   exact no_doublyAsymptotic_ietSubshift h0a hab hb1 hindep p q hpq ⟨hs, hu⟩
+
+private lemma int_comb_sqrt_eq_zero {n : ℕ} (hirr : Irrational (Real.sqrt n)) (a b : ℤ)
+    (h : (a : ℝ) + (b : ℝ) * Real.sqrt n = 0) : a = 0 ∧ b = 0 := by
+  by_cases hb : b = 0
+  · subst hb
+    simp only [Int.cast_zero, zero_mul, add_zero, Int.cast_eq_zero] at h
+    exact ⟨h, rfl⟩
+  · exfalso
+    have hb_ne : (b : ℝ) ≠ 0 := Int.cast_ne_zero.mpr hb
+    have hq : Real.sqrt n = (((-a : ℚ) / (b : ℚ) : ℚ) : ℝ) := by
+      push_cast
+      exact eq_div_of_mul_eq hb_ne (by linarith)
+    exact hirr ⟨(-a : ℚ) / (b : ℚ), hq.symm⟩
+
+/-- Unconditional non-vacuity witness for `IsNonstandardExpansive` and
+`isNonstandardExpansive_ietShift`: for `a = √2 / 4` and `b = √3 / 4`, `{1, a, b}` is linearly
+independent over `ℤ`, `ietSubshift` is nontrivial, and `ietShift` is nonstandard expansive. -/
+theorem exists_isNonstandardExpansive_ietShift :
+    ∃ (h0a : 0 < Real.sqrt 2 / 4) (hab : Real.sqrt 2 / 4 < Real.sqrt 3 / 4)
+      (hb1 : Real.sqrt 3 / 4 < 1),
+      Nontrivial (ietSubshift (Real.sqrt 2 / 4) (Real.sqrt 3 / 4) h0a hab hb1) ∧
+      IsNonstandardExpansive (ietShift (Real.sqrt 2 / 4) (Real.sqrt 3 / 4) h0a hab hb1) := by
+  have h0a : 0 < Real.sqrt 2 / 4 := by positivity
+  have hab : Real.sqrt 2 / 4 < Real.sqrt 3 / 4 :=
+    div_lt_div_of_pos_right (Real.sqrt_lt_sqrt (by norm_num) (by norm_num)) (by norm_num)
+  have hb1 : Real.sqrt 3 / 4 < 1 := by
+    have hs3 : Real.sqrt 3 < 4 := Real.sqrt_lt' (by norm_num) |>.mpr (by norm_num)
+    linarith
+  have hirr2 : Irrational (Real.sqrt ((2 : ℕ) : ℝ)) := irrational_sqrt_two
+  have hirr3 : Irrational (Real.sqrt ((3 : ℕ) : ℝ)) :=
+    irrational_sqrt_ofNat_iff.mpr (by
+      rintro ⟨k, hk⟩
+      have : k ≤ 2 := by nlinarith
+      interval_cases k <;> norm_num at hk)
+  have hirr6 : Irrational (Real.sqrt ((6 : ℕ) : ℝ)) :=
+    irrational_sqrt_ofNat_iff.mpr (by
+      rintro ⟨k, hk⟩
+      have : k ≤ 3 := by nlinarith
+      interval_cases k <;> norm_num at hk)
+  have hindep : ∀ k₀ k₁ k₂ : ℤ,
+      (k₀ : ℝ) + (k₁ : ℝ) * (Real.sqrt 2 / 4) + (k₂ : ℝ) * (Real.sqrt 3 / 4) = 0 →
+      k₀ = 0 ∧ k₁ = 0 ∧ k₂ = 0 := by
+    intro k₀ k₁ k₂ h
+    have h4 : (k₁ : ℝ) * Real.sqrt 2 + (k₂ : ℝ) * Real.sqrt 3 = -((4 * k₀ : ℤ) : ℝ) := by
+      push_cast
+      linarith
+    have hsq_eq : ((k₁ : ℝ) * Real.sqrt 2 + (k₂ : ℝ) * Real.sqrt 3) ^ 2 =
+        (-((4 * k₀ : ℤ) : ℝ)) ^ 2 := by rw [h4]
+    have hs2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+    have hs3 : Real.sqrt 3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+    have hs6 : Real.sqrt 2 * Real.sqrt 3 = Real.sqrt ((6 : ℕ) : ℝ) := by
+      rw [← Real.sqrt_mul (by norm_num)]; norm_num
+    have h6 : ((2 * k₁ ^ 2 + 3 * k₂ ^ 2 - 16 * k₀ ^ 2 : ℤ) : ℝ) +
+        ((2 * k₁ * k₂ : ℤ) : ℝ) * Real.sqrt ((6 : ℕ) : ℝ) = 0 := by
+      have hexp : ((k₁ : ℝ) * Real.sqrt 2 + (k₂ : ℝ) * Real.sqrt 3) ^ 2 =
+          (k₁ : ℝ) ^ 2 * Real.sqrt 2 ^ 2 + (k₂ : ℝ) ^ 2 * Real.sqrt 3 ^ 2 +
+            2 * (k₁ : ℝ) * (k₂ : ℝ) * (Real.sqrt 2 * Real.sqrt 3) := by ring
+      rw [hexp, hs2, hs3, hs6] at hsq_eq
+      push_cast at hsq_eq ⊢
+      linear_combination hsq_eq
+    have h12 := (int_comb_sqrt_eq_zero hirr6 _ _ h6).2
+    have hmul : k₁ = 0 ∨ k₂ = 0 := by
+      rcases mul_eq_zero.mp h12 with h2k1 | rfl
+      · rcases mul_eq_zero.mp h2k1 with h2 | rfl
+        · norm_num at h2
+        · exact Or.inl rfl
+      · exact Or.inr rfl
+    rcases hmul with rfl | rfl
+    · have h3' : ((4 * k₀ : ℤ) : ℝ) + (k₂ : ℝ) * Real.sqrt ((3 : ℕ) : ℝ) = 0 := by
+        push_cast; linarith
+      obtain ⟨hk0, hk2⟩ := int_comb_sqrt_eq_zero hirr3 _ _ h3'
+      exact ⟨by omega, rfl, hk2⟩
+    · have h2' : ((4 * k₀ : ℤ) : ℝ) + (k₁ : ℝ) * Real.sqrt ((2 : ℕ) : ℝ) = 0 := by
+        push_cast; linarith
+      obtain ⟨hk0, hk1⟩ := int_comb_sqrt_eq_zero hirr2 _ _ h2'
+      exact ⟨by omega, hk1, rfl⟩
+  refine ⟨h0a, hab, hb1, ?_, isNonstandardExpansive_ietShift h0a hab hb1 hindep⟩
+  refine ⟨⟨⟨ietItinerary (Real.sqrt 2 / 4) (Real.sqrt 3 / 4) h0a hab hb1
+      ⟨0, le_rfl, zero_lt_one⟩,
+      ietItinerary_mem_ietSubshift _ _ h0a hab hb1 _⟩,
+    ⟨ietItinerary (Real.sqrt 2 / 4) (Real.sqrt 3 / 4) h0a hab hb1
+      ⟨Real.sqrt 2 / 4, h0a.le, hab.trans hb1⟩,
+      ietItinerary_mem_ietSubshift _ _ h0a hab hb1 _⟩, fun heq ↦ ?_⟩⟩
+  have h0 := congrFun (congrArg Subtype.val heq) 0
+  simp only [ietItinerary_zero] at h0
+  rw [ietSymbol_of_lt_left h0a, ietSymbol_of_le_of_lt le_rfl hab] at h0
+  exact absurd h0 (by decide)
 
 /-- For `a = √2 / 4` and `b = 1 / 2`, `{a, b}` is linearly independent over `ℚ`, yet `ietShift`
 admits doubly asymptotic points and hence is not nonstandard expansive. -/

@@ -33,17 +33,17 @@ six-variable examples, and counterexamples to two literal formulations in Sectio
   `forall_not_isFailingSet_iff_satisfiesC1`, `not_isFailingSet_empty`,
   `not_isFailingSet_singleton_choiceSupport`, `not_pair_subset_of_isFailingSet_choiceSupport`,
   `isFailingSet_choiceSupport_iff`.
-- Four-variable examples (Section 4, Example `\label{ea_f}` and following Example):
+- Four-variable examples (Section 4, Example 17 and Example 20):
   `exampleEaFMap`, `exampleEaF_failingSets`, `not_isNonDegenerateAtOrigin_exampleEaF`,
   `example700Poly`, `isWeightedHomogeneous_example700Poly`,
   `isNonDegenerateAtOrigin_example700Poly`.
-- Admissible collections, Lemma `\label{R-f}`, Theorem `\label{kappa-J}`, and Erratum #2
+- Admissible collections, Lemma 21, Theorem 19, and Erratum #2
   counterexample (Section 4): `IsAdmissibleCollection`, `IsLiteralPaperAdmissibleCollection`,
   `not_isFailingSet_union_of_isAdmissibleCollection`,
   `satisfiesC1_union_of_isAdmissibleCollection`, `exists_admissible_fAdd_isNonDegenerateAtOrigin`,
   `literalAdmissibleCollection_counterexample_lemma_Rf`,
   `literalAdmissibleCollection_counterexample_thm_kappaJ`.
-- Loop-with-branches admissible collections, Theorem `\label{c}`, Corollary, Erratum #3
+- Loop-with-branches admissible collections, Theorem 22, Corollary 23, Erratum #3
   counterexample, and six-variable Example (Section 5): `vertexAdmissibleAt`,
   `allVertexAdmissibleCollection`, `loopOnlyAdmissibleCollection`,
   `isAdmissibleCollection_allVertexAdmissibleCollection`,
@@ -256,12 +256,12 @@ theorem not_isFailingSet_singleton_choiceSupport {κ : ι → ι} {a : ι → �
 
 end ChoiceSupportFailingSets
 
-/-! ### 2. Section 4 Concrete Four-Variable Examples (`\label{ea_f}` and L700) -/
+/-! ### 2. Section 4 Concrete Four-Variable Examples (Example 17 and Example 20) -/
 
 section Section4Examples
 
 /-- The four-variable choice map $\kappa : \mathrm{Fin}\, 4 \to \mathrm{Fin}\, 4$ of Example
-`\label{ea_f}` ($1 \mapsto 4,\; 2 \mapsto 3,\; 3 \mapsto 4,\; 4 \mapsto 4$ in 1-based indexing). -/
+17 ($1 \mapsto 4,\; 2 \mapsto 3,\; 3 \mapsto 4,\; 4 \mapsto 4$ in 1-based indexing). -/
 def exampleEaFMap : Fin 4 → Fin 4 := ![3, 2, 3, 3]
 /-- Definitional expansion of `exampleEaFMap`. -/
 theorem exampleEaFMap_def : exampleEaFMap = ![3, 2, 3, 3] := by rfl
@@ -274,7 +274,7 @@ theorem exampleEaFMap_def : exampleEaFMap = ![3, 2, 3, 3] := by rfl
 /-- Evaluation of `exampleEaFMap` at `3`. -/
 @[simp, grind =] theorem exampleEaFMap_three : exampleEaFMap 3 = 3 := by rfl
 
-/-- **Example `\label{ea_f}`**: for any valid choice exponents $a$ (in particular $a_i \ge 2$),
+/-- **Example 17**: for any valid choice exponents $a$ (in particular $a_i \ge 2$),
 the unique failing set of `choiceSupport exampleEaFMap a` is $\{0, 2\}$ ($\{1, 3\}$ in 1-based
 indexing). -/
 theorem exampleEaF_failingSets {a : Fin 4 → ℕ} (ha : ValidChoiceExponents exampleEaFMap a) :
@@ -312,8 +312,8 @@ theorem not_isNonDegenerateAtOrigin_exampleEaF (K : Type*) [Field K] [IsAlgClose
     exact hmem
   exact not_isNonDegenerateAtOrigin_of_isFailingSet hfail
 
-/-- The non-degenerate four-variable extension polynomial of the Example following Theorem
-`\label{kappa-J}`: $f = x_4^7 + x_1^6 x_4 + x_3^3 x_4 + x_2^9 x_3 + x_1^3 x_3^2$ (0-indexed). -/
+/-- The non-degenerate four-variable extension polynomial of Example 20 following Theorem 19:
+$f = x_4^7 + x_1^6 x_4 + x_3^3 x_4 + x_2^9 x_3 + x_1^3 x_3^2$ (0-indexed). -/
 noncomputable def example700Poly (K : Type*) [CommSemiring K] : MvPolynomial (Fin 4) K :=
   unitChoicePoly K exampleEaFMap ![6, 9, 3, 6] + X 0 ^ 3 * X 2 ^ 2
 /-- Definitional expansion of `example700Poly`. -/
@@ -408,14 +408,14 @@ theorem isNonDegenerateAtOrigin_example700Poly (K : Type*) [Field K] [CharZero K
 
 end Section4Examples
 
-/-! ### 3. Section 4: Admissible Collections, Lemma `\label{R-f}`, and Theorem `\label{kappa-J}` -/
+/-! ### 3. Section 4: Admissible Collections, Lemma 21, and Theorem 19 -/
 
 section AdmissibleCollections
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- Repaired definition of an admissible collection $A_R$ of failing sets for $R$ (matching the
-proofs of Lemma `\label{R-f}` and Theorem `\label{c}`): every $J_k \in A_R$ is a failing set for
+proofs of Lemma 21 and Theorem 22): every $J_k \in A_R$ is a failing set for
 $R$, and every failing set $J$ for $R$ contains some $J_k \in A_R$ ($J_k \subseteq J$). -/
 def IsAdmissibleCollection (R : Set (ι →₀ ℕ)) (A_R : Finset (Finset ι)) : Prop :=
   (∀ Jk ∈ A_R, IsFailingSet R Jk) ∧ ∀ J : Finset ι, IsFailingSet R J → ∃ Jk ∈ A_R, Jk ⊆ J
@@ -431,8 +431,8 @@ theorem isAdmissibleCollection_def (R : Set (ι →₀ ℕ)) (A_R : Finset (Fins
         ∀ J : Finset ι, IsFailingSet R J → ∃ Jk ∈ A_R, Jk ⊆ J := by rfl
 
 /-- Literal definition from Section 4 of `arXiv:2405.17091` (requiring only that $J \setminus J_k$
-not be failing, without $J_k \subseteq J$). Counterexamples below show that Lemma `\label{R-f}` and
-Theorem `\label{kappa-J}` fail under this weaker condition. -/
+not be failing, without $J_k \subseteq J$). Counterexamples below show that Lemma 21 and
+Theorem 19 fail under this weaker condition. -/
 def IsLiteralPaperAdmissibleCollection (R : Set (ι →₀ ℕ)) (A_R : Finset (Finset ι)) : Prop :=
   (∀ Jk ∈ A_R, IsFailingSet R Jk) ∧
     ∀ J : Finset ι, IsFailingSet R J → ∃ Jk ∈ A_R, ¬ IsFailingSet R (J \ Jk)
@@ -448,7 +448,7 @@ theorem isLiteralPaperAdmissibleCollection_def (R : Set (ι →₀ ℕ)) (A_R : 
       (∀ Jk ∈ A_R, IsFailingSet R Jk) ∧
         ∀ J : Finset ι, IsFailingSet R J → ∃ Jk ∈ A_R, ¬ IsFailingSet R (J \ Jk) := by rfl
 
-/-- **Repaired Lemma `\label{R-f}`**: if $A_R$ is an admissible collection for $R$ and
+/-- **Repaired Lemma 21**: if $A_R$ is an admissible collection for $R$ and
 $R \subseteq R'$ meets $\mathbb{N}^{J_k}$ for every $J_k \in A_R$, then $R'$ has no failing sets. -/
 theorem not_isFailingSet_union_of_isAdmissibleCollection {R R' : Set (ι →₀ ℕ)}
     {A_R : Finset (Finset ι)} (hA : IsAdmissibleCollection R A_R) (hsub : R ⊆ R')
@@ -460,7 +460,7 @@ theorem not_isFailingSet_union_of_isAdmissibleCollection {R R' : Set (ι →₀ 
   have hmem : α ∈ R' ∩ supportedIn J := ⟨hαR', supportedIn_mono hJk_sub hαJk⟩
   rw [(isFailingSet_iff.mp hJ').1] at hmem; exact hmem
 
-/-- Condition `(C1)` form of repaired Lemma `\label{R-f}`: any extension $R' \supseteq R$ meeting
+/-- Condition `(C1)` form of repaired Lemma 21: any extension $R' \supseteq R$ meeting
 $\mathbb{N}^{J_k}$ for every $J_k \in A_R$ satisfies `SatisfiesC1 R'`. -/
 theorem satisfiesC1_union_of_isAdmissibleCollection {R R' : Set (ι →₀ ℕ)}
     {A_R : Finset (Finset ι)} (hA : IsAdmissibleCollection R A_R) (hsub : R ⊆ R')
@@ -468,7 +468,7 @@ theorem satisfiesC1_union_of_isAdmissibleCollection {R R' : Set (ι →₀ ℕ)}
   (forall_not_isFailingSet_iff_satisfiesC1 R').mp
     (not_isFailingSet_union_of_isAdmissibleCollection hA hsub hmeet)
 
-/-- Weighted-lattice union specialization of repaired Lemma `\label{R-f}` matching the statement
+/-- Weighted-lattice union specialization of repaired Lemma 21 matching the statement
 $R' = R \cup \bigcup_{J_k \in A_R} (\mathbb{N}^{J_k})_d$. -/
 theorem satisfiesC1_union_weightedLattice_of_isAdmissibleCollection {v : ι → ℕ} {d : ℕ}
     {R : Set (ι →₀ ℕ)} {A_R : Finset (Finset ι)} (hA : IsAdmissibleCollection R A_R)
@@ -478,7 +478,7 @@ theorem satisfiesC1_union_weightedLattice_of_isAdmissibleCollection {v : ι → 
     let ⟨α, h1, h2⟩ := hnonempty Jk hJk
     ⟨α, Or.inr (Set.mem_biUnion hJk ⟨h1, h2⟩), h1⟩
 
-/-- **Repaired Theorem `\label{kappa-J}`**: given a valid weighted-homogeneous choice polynomial
+/-- **Repaired Theorem 19**: given a valid weighted-homogeneous choice polynomial
 $f_\kappa$ with $v_i < d$, an admissible collection $A_R$ for $R = \mathrm{supp}(f_\kappa)$, and
 for each $J_k \in A_R$ a weight-$d$ multipower $b_{J_k}$ with exact support $J_k$, there exist
 nonzero scalars $\varepsilon_{J_k} \in K^\times$ such that $f = f_\kappa + \sum_{J_k \in A_R}
@@ -555,7 +555,7 @@ theorem exists_admissible_fAdd_isNonDegenerateAtOrigin {K : Type*} [Field K] [Is
     by rw [← hres, ← hg_eq]; exact isWeightedHomogeneous_rescale s hg_wh,
     by rw [← hres, ← hg_eq]; exact (isNonDegenerateAtOrigin_rescale_iff hs_ne g).mpr hg_nd⟩
 
-/-! #### Erratum #2 Counterexample: Failure of Lemma `\label{R-f}` and Theorem `\label{kappa-J}`
+/-! #### Erratum #2 Counterexample: Failure of Lemma 21 and Theorem 19
 under the Literal `J \ J_k` Admissibility Condition -/
 
 private def erratum2Map : Fin 4 → Fin 4 := fun _ ↦ 3
@@ -643,7 +643,7 @@ private lemma erratum2_isFailingSet_R' :
         Finsupp.sum_fintype _ _ (fun _ ↦ by simp), Fin.sum_univ_four] at hwt
       simp [erratum2Weights, h0, h2, h3] at hwt; omega
 
-/-- **Erratum #2 Counterexample to literal Lemma `\label{R-f}`**: for the genuine weighted-
+/-- **Erratum #2 Counterexample to literal Lemma 21**: for the genuine weighted-
 homogeneous choice polynomial $f_\kappa = x_0^4 x_3 + x_1^4 x_3 + x_2^6 x_3 + x_3^4$ of weight $16$
 with $v = (3, 3, 2, 4)$, the singleton collection $A_R = \{\{1, 2\}\}$ satisfies
 `IsLiteralPaperAdmissibleCollection` and $(\mathbb{N}^{\{1,2\}})_{16} \neq \emptyset$, yet
@@ -673,7 +673,7 @@ theorem literalAdmissibleCollection_counterexample_lemma_Rf :
       Finsupp.weight_single]; decide
   · simpa using erratum2_isFailingSet_R'
 
-/-- **Erratum #2 Counterexample to literal Theorem `\label{kappa-J}`**: on the same choice
+/-- **Erratum #2 Counterexample to literal Theorem 19**: on the same choice
 polynomial $f_\kappa = x_0^4 x_3 + x_1^4 x_3 + x_2^6 x_3 + x_3^4$ with literally admissible
 collection $A_R = \{\{1, 2\}\}$ and strictly positive weight-$16$ multipower $x_1^4 x_2^2$, the
 extension $f_\kappa + \varepsilon x_1^4 x_2^2$ is degenerate at the origin over any algebraically
@@ -728,7 +728,7 @@ theorem literalAdmissibleCollection_counterexample_thm_kappaJ (K : Type*) [Field
 
 end AdmissibleCollections
 
-/-! ### 4. Section 5: Admissible Collections for Loops with Branches and Theorem `\label{c}` -/
+/-! ### 4. Section 5: Admissible Collections for Loops with Branches and Theorem 22 -/
 
 section LoopWithBranchesAdmissible
 
@@ -770,7 +770,7 @@ theorem loopOnlyAdmissibleCollection_def (κ : ι → ι) :
       ∃ m : ι, IsPeriodic κ m ∧ J ⊆ incomingArrows κ m ∧ 2 ≤ J.card := by
   simp [loopOnlyAdmissibleCollection]
 
-/-- **Repaired Theorem `\label{c}`**: for any choice map $\kappa : \iota \to \iota$ and valid choice
+/-- **Repaired Theorem 22**: for any choice map $\kappa : \iota \to \iota$ and valid choice
 exponents $a$, the collection `allVertexAdmissibleCollection κ` ($\bigcup_{m \in \iota} A^m$) is an
 admissible collection for `choiceSupport κ a`. -/
 theorem isAdmissibleCollection_allVertexAdmissibleCollection {κ : ι → ι} {a : ι → ℕ}
@@ -813,7 +813,7 @@ theorem loopOnlyAdmissibleCollection_eq_allVertex_of_nonPeriodic_inDegree_le_one
   refine ⟨fun ⟨m, _, hsub, hcard⟩ ↦ ⟨m, hsub, hcard⟩, fun ⟨m, hsub, hcard⟩ ↦ ⟨m, ?_, hsub, hcard⟩⟩
   by_contra hnp; have hle := le_trans (Finset.card_le_card hsub) (hbranch m hnp); omega
 
-/-- **Theorem `\label{c}` (loop-only form for unbranched trees)**: when every non-periodic vertex
+/-- **Theorem 22 (loop-only form for unbranched trees)**: when every non-periodic vertex
 has at most one incoming arrow, `loopOnlyAdmissibleCollection κ` ($\bigcup_{m \in \text{loop}} A^m$)
 is an admissible collection for `choiceSupport κ a`. -/
 theorem isAdmissibleCollection_loopOnlyAdmissibleCollection_of_nonPeriodic_inDegree_le_one
@@ -824,7 +824,7 @@ theorem isAdmissibleCollection_loopOnlyAdmissibleCollection_of_nonPeriodic_inDeg
   rw [loopOnlyAdmissibleCollection_eq_allVertex_of_nonPeriodic_inDegree_le_one hbranch]
   exact isAdmissibleCollection_allVertexAdmissibleCollection ha
 
-/-- **Erratum #3 Counterexample to literal Theorem `\label{c}`**: on the loop-with-branches graph
+/-- **Erratum #3 Counterexample to literal Theorem 22**: on the loop-with-branches graph
 `![2, 2, 3, 3]` ($0 \to 2,\; 1 \to 2,\; 2 \to 3,\; 3 \to 3$) where two branches merge at the
 non-loop vertex $2$, the loop-only collection `loopOnlyAdmissibleCollection κ` is empty, while
 $\{0, 1\}$ is a failing set, so the loop-only collection is neither `IsAdmissibleCollection` nor
@@ -885,9 +885,9 @@ theorem not_isAdmissibleCollection_loopOnly_counterexample :
     obtain ⟨Jk, hJk, _⟩ := (isLiteralPaperAdmissibleCollection_iff.mp hA).2 {0, 1} hfail
     rw [hemp] at hJk; exact Finset.notMem_empty Jk hJk
 
-/-- **Section 5 Corollary (general form)**: combining repaired Theorem `\label{c}` and Theorem
-`\label{kappa-J}`, any valid weighted-homogeneous choice polynomial $f_\kappa$ with $v_i < d$ and
-weight-$d$ exact-support multipowers on `allVertexAdmissibleCollection κ` admits nonzero scalars
+/-- **Corollary 23 (general form)**: combining repaired Theorem 22 and Theorem 19,
+any valid weighted-homogeneous choice polynomial $f_\kappa$ with $v_i < d$ and weight-$d$
+exact-support multipowers on `allVertexAdmissibleCollection κ` admits nonzero scalars
 making $f_\kappa + f_{\mathrm{add}}$ weighted homogeneous and non-degenerate at the origin. -/
 theorem exists_loopWithBranches_fAdd_isNonDegenerateAtOrigin {K : Type*} [Field K] [IsAlgClosed K]
     [CharZero K] {κ : ι → ι} {a v : ι → ℕ} {d : ℕ} (ha : ValidChoiceExponents κ a)
@@ -1074,7 +1074,7 @@ theorem example790_collections_eq :
     rw [loopOnlyAdmissibleCollection_eq_allVertex_of_nonPeriodic_inDegree_le_one hbranch, hall]
   exact ⟨hloop, hall, hlo⟩
 
-/-- Generic existence conclusion of Theorem `\label{kappa-J}` on the six-variable Example of
+/-- Generic existence conclusion of Theorem 19 on the six-variable Example (Example 24) of
 Section 5: there exist nonzero coefficients `ε₁, ε₂, ε₃, ε₄ ∈ Kˣ` making
 $f_\kappa + \varepsilon_1 x_2 x_4^2 + \varepsilon_2 x_2^2 x_5^3 + \varepsilon_3 x_4^2 x_5 +
 \varepsilon_4 x_2^2 x_4 x_5$ weighted homogeneous of degree $5$ and non-degenerate at the origin. -/

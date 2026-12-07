@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiakun Liu, H. Vincent Poor, Iickho Song,
    Wenyi Zhang, "A Rate-Distortion Analysis for Composite Sources Under Subsource-Dependent
-   Fidelity Criteria", arXiv:2405.11818 (v1), https://arxiv.org/abs/2405.11818. Original paper
+   Fidelity Criteria", arXiv:2405.11818 (v2), https://arxiv.org/abs/2405.11818. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,13 +19,13 @@ import Mathlib.Analysis.SpecialFunctions.Log.Base
 import Mathlib.Order.LiminfLimsup
 
 /-!
-# Perfect Classification and Asymptotic CTC Performance Limit (`arXiv:2405.11818v1`)
+# Perfect Classification and Asymptotic CTC Performance Limit (`arXiv:2405.11818v2`)
 
 Perfect-classification decomposition and equality $R^{\mathrm{G}}(D) = R^*(D)$ when
 $|\bar{\Lambda}| = 1$, together with the asymptotic vanishing of $R^{\mathrm{C}}(D_\delta) -
 R^*(D_\delta)$, from Sections III-D–E and Appendix B of Jiakun Liu, H. Vincent Poor, Iickho
 Song, and Wenyi Zhang, *"A Rate-Distortion Analysis for Composite Sources Under
-Subsource-Dependent Fidelity Criteria"* (`arXiv:2405.11818v1`).
+Subsource-Dependent Fidelity Criteria"* (`arXiv:2405.11818v2`).
 
 ## Main declarations
 

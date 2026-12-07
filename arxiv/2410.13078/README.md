@@ -1,5 +1,7 @@
 # Formalization of *A Topos-Theoretic Semantics of Intuitionistic Modal Logic with an Application to the Logic of Branching Spacetime* (`arXiv:2410.13078v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of Michael J. Lambert's paper
 *"A Topos-Theoretic Semantics of Intuitionistic Modal Logic with an Application to the Logic of
 Branching Spacetime"* (`arXiv:2410.13078v1` / `arXiv:2410.13078`, submitted `2024-10-16`).
@@ -103,10 +105,13 @@ verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`
   $H_1(e_0) = \{h_1, h_2\}$, and $H_1(e_{-1}) = \{h_1, h_2\}$, and `main.tex` L2566–2573 then writes
   that $\phi_{e_{-1}}(h_2) = \emptyset$ and $(\forall_H \phi)_{e_{-1}} = \emptyset$.
 - **Note**: Under the literal displayed diagram where
-  $H_1(e_{-1}) = \{h_1, h_2\}$, $h_2$ lies in $H_1(e_{-1})$ (and there are no non-identity arrows
-  into $e_{-1}$), so $\phi_{e_{-1}}(h_2) = \top$ and $(\forall_H \phi)_{e_{-1}} = \top \ne \emptyset$
-  (note that at stage $e_2$, the literal diagram still separates $(\forall_H \phi)_{e_2} = \emptyset$
-  from $(\forall_H \Diamond \phi)_{e_2}$). Defining $H_1(e) = \{h \in H_e \mid h = h_1\}$ (the
+  $H_1^{\mathrm{lit}}(e) = H_e$ for $e \ne e_2$ (in particular $H_1^{\mathrm{lit}}(e_{-1}) =
+  \{h_1, h_2\}$) and $H_1^{\mathrm{lit}}(e_2) = \emptyset$, $h_2$ lies in $H_1^{\mathrm{lit}}(e_{-1})$
+  (and there are no non-identity arrows into $e_{-1}$), so $\phi_{e_{-1}}(h_2) = \top$ and
+  $(\forall_H \phi)_{e_{-1}} = \top \ne \emptyset$; at stage $e_2$, likewise,
+  $(\forall_H \phi)_{e_2} = (\forall_H \Diamond \phi)_{e_2} = \{\beta, \beta\gamma\} \ne
+  \emptyset$, so the literal diagram produces no separation at stage $e_2$ (or any stage) either.
+  Defining $H_1(e) = \{h \in H_e \mid h = h_1\}$ (the
   subpresheaf "history $h_1$ occurs", with fibers $\{h_1\}$ at $e_{-1}, e_0, e_1$ and $\emptyset$ at
   $e_2$) matches the prose description at L2537–2538 and restores both the $e_{-1}$ and $e_2$
   evaluations verbatim.
@@ -167,6 +172,44 @@ verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`
   $\forall_H (\Diamond E \Rightarrow E)$ and $(\forall_H \Diamond E) \Rightarrow (\forall_H E)$
   fail to equal $\top$.
 
+---
+
+### 6. Unquotiented Internal Preorder Models (Definition 2.11) and Nonempty Histories (Definition 2.17)
+
+- **Source locations**: `arXiv:2410.13078v1`, Section 2.3 Definition 2.11 (`main.tex` L672–686) and
+  Section 2.4 Definition 2.17 & Example 2.19 (`main.tex` L784–795, L834, L847).
+- **Source statements**:
+  1. Definition 2.11 defines a categorical order model of `(IS4)` on a cartesian closed internal
+     *preorder* with coproducts (not assuming antisymmetry), requiring $d(\top) = \top$ and
+     $d(a \wedge b) = d(a) \wedge d(b)$ (up to preorder equivalence in a general unquotiented
+     preorder).
+  2. Definition 2.17 defines a history as a "proper maximal directed subset" of a causal poset
+     $W$, while requiring every $H_e = \{h \in H \mid e \in h\}$ to be nonempty (`main.tex`
+     L791); Example 2.19 also prints `e₁`/`h₁` typos in the $h_2$ / $H_{e_2}$ clauses
+     (`main.tex` L834, L847).
+- **Note**:
+  1. While all power-object models (`PowerObject.leRelSubobject`) are antisymmetric internal Heyting
+     algebras (`InternalHeytingAlgebra`, `Is4OrderAlgebra`), `(IS4)` soundness holds on arbitrary
+     unquotiented internal Heyting preorders without antisymmetry, with $d$ preserving $\top$ and
+     $\wedge$ up to preorder equivalence ($\top \le d(\top)$ and $d(a) \wedge d(b) \le d(a \wedge b)$).
+  2. In any directed poset (such as `PUnit`, `ℕ`, or a single-history Minkowski spacetime), $W$
+     itself is directed, so no proper subset of $W$ is maximal among directed subsets, and
+     restricting maximality to proper subsets admits only $\emptyset$, violating $H_e \ne \emptyset$.
+- **Lean witnesses**: In [`Papers/arxiv_2410_13078/ErrataCounterexamples.lean`](Papers/arxiv_2410_13078/ErrataCounterexamples.lean),
+  `Papers.arxiv_2410_13078.boolIndiscreteIs4OrderPreorder` and
+  `Papers.arxiv_2410_13078.boolIndiscrete_not_antisymm_and_d_top_ne` instantiate
+  `Is4OrderPreorder (Type 0) Bool` with the indiscrete preorder $\top$ and prove that antisymmetry
+  and strict $\top \gg d = \top$ fail while `(IS4)` soundness holds;
+  `Papers.arxiv_2410_13078.no_proper_maximal_directed_on_punit` proves that on `PUnit` no proper
+  subset is maximal directed and every proper subset is $\emptyset$.
+- **Faithful definitions & theorems**: In [`Papers/arxiv_2410_13078/CategoricalModels.lean`](Papers/arxiv_2410_13078/CategoricalModels.lean),
+  `InternalHeytingPreorder`, `Is4OrderPreorder`, `IsDistributiveOrderIs4Preorder`,
+  `Is4OrderPreorder.sound`, `IsDistributiveOrderIs4Preorder.validates_C`,
+  `Is4OrderAlgebra.toIs4OrderPreorder`, and `MaoCouple.toIs4OrderPreorder` formalize the general
+  unquotiented preorder theory (with `alexandrovIs4OrderPreorder` and
+  `alexandrovIs4OrderPreorder_sound` in [`Papers/arxiv_2410_13078/AlexandrovOperators.lean`](Papers/arxiv_2410_13078/AlexandrovOperators.lean)); in
+  [`Papers/arxiv_2410_13078/HistoriesPresheaf.lean`](Papers/arxiv_2410_13078/HistoriesPresheaf.lean), `History` models histories as nonempty maximal directed subsets and `simpleH2` matches `H_{e_2} = \{h_2\}`.
+
 ## Source & Attribution
 
 - **Title**: *A Topos-Theoretic Semantics of Intuitionistic Modal Logic with an Application to the Logic of Branching Spacetime*
@@ -182,10 +225,10 @@ verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`
 - **Coverage**: Formalizes Sections 2, 3, and 4 of `arXiv:2410.13078v1` in full inside
   `namespace Papers.arxiv_2410_13078` (Section 5 *Prospectus* discusses open-ended future
   research directions and contains no mathematical definitions, lemmas, or theorems).
-- **Formalization notes & Repairs**: Five localized mathematical discrepancies in `arXiv:2410.13078v1`
-  are documented in `## Formalization Notes` with compiling genuine-carrier disproofs in
-  [`ErrataCounterexamples.lean`](Papers/arxiv_2410_13078/ErrataCounterexamples.lean) and sharp amended theorems in the
-  corresponding modules:
+- **Formalization notes & Repairs**: Five localized mathematical discrepancies and two definition
+  clarifications in `arXiv:2410.13078v1` are documented in `## Formalization Notes` with compiling
+  genuine-carrier witnesses in [`ErrataCounterexamples.lean`](Papers/arxiv_2410_13078/ErrataCounterexamples.lean) and sharp
+  definitions/theorems in the corresponding modules:
   1. Direct image membership in Lemma 2.4(2) holds as an inequality $\le$ in general and as an
      equality when $f$ is monic (`existsImage_memPred_le`, `existsImage_memPred_of_mono`).
   2. Transitivity of the "obviously undivided" relation in Lemma 3.24 additionally requires
@@ -203,19 +246,23 @@ verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`
      $\forall_X(\psi \Rightarrow \chi) \le (\forall_X \psi) \Rightarrow (\forall_X \chi)$; modeling
      extent-of-existence via $E := \chi_{H_1}$ in `SimpleWorld` refutes both forms of the actualist
      thesis.
+  6. In Section 2.3–2.4, `InternalHeytingPreorder` / `Is4OrderPreorder` model Definition 2.11
+     without assuming antisymmetry (`boolIndiscreteIs4OrderPreorder`), and `History` omits the
+     contradictory word "proper" from Definition 2.17 so directed worlds admit nonempty maximal
+     directed histories (`no_proper_maximal_directed_on_punit`).
 
 ## Section-to-Module Mapping
 
 | Paper Section | Module | Key Formalized Contents |
 |:--- |:--- |:--- |
-| §2.1–2.3 | [`CategoricalModels.lean`](Papers/arxiv_2410_13078/CategoricalModels.lean) | Propositional modal syntax `ModalFormula`, Bierman–de Paiva Hilbert system `Is4Derivable`, classical `setAlexandrovInt` / `setAlexandrovCl`, `invImage_memPred`, `existsImage_memPred_le` / `existsImage_memPred_of_mono`, `InternalHeytingAlgebra` (`powerObjectInternalHeytingAlgebra`), `Is4OrderAlgebra`, `IsDistributiveOrderIs4`, `MaoCouple`, soundness of `(IS4)`, `(C)`, and `(B)` |
-| §2.4 | [`HistoriesPresheaf.lean`](Papers/arxiv_2410_13078/HistoriesPresheaf.lean) | Maximal directed histories `History W`, downward closure `History.lower_closed`, Zorn extension `History.exists_extension`, contravariant `historiesPresheaf W`, four-event branching poset `SimpleWorld` (`simpleH1`, `simpleH2`) |
-| §3.1–3.3 | [`AlexandrovOperators.lean`](Papers/arxiv_2410_13078/AlexandrovOperators.lean) | Internal Alexandrov operators `alexandrovInt` and `alexandrovCl`, Kripke–Joyal forcing characterizations (`elementwise_le_iff`, `forces_memPred_alexandrovInt_iff`, `forces_memPred_alexandrovCl_iff`), comonad/monad/strength laws, `alexandrovIs4OrderAlgebra` (Theorem 3.18), `upsegment_eq_downsegment_of_symmetric`, `alexandrovCl_adj_alexandrovInt`, `alexandrovMaoCouple` (Theorem 3.21), classical `Type u` agreement |
-| §3.4 | [`ObviouslyUndivided.lean`](Papers/arxiv_2410_13078/ObviouslyUndivided.lean) | `ObviouslyUndivided`, `SimpleWorld` choice-point analysis (Example 3.23), `HasChainInfima`, `HasPriorChoice`, `obviouslyUndivided_equivalence` (Lemma 3.24), `presheaf_isEquivRel_iff_pointwise` (Lemma 3.25), `historiesPresheaf_maoCouple` and `simpleWorld_maoCouple` (Theorem 3.26) |
-| §3.4 (witness) | [`DenseBranchingWorld.lean`](Papers/arxiv_2410_13078/DenseBranchingWorld.lean) | Continuous Y-branching spacetime over `ℝ` simultaneously instantiating `DenselyOrdered`, `HasChainInfima`, and `HasPriorChoice` with two distinct histories (`denseBranchingWorld_nontrivial_branching`, `denseBranchingWorld_maoCouple`) |
+| §2.1–2.3 | [`CategoricalModels.lean`](Papers/arxiv_2410_13078/CategoricalModels.lean) | Propositional modal syntax `ModalFormula`, Bierman–de Paiva Hilbert system `Is4Derivable`, classical `setAlexandrovInt` / `setAlexandrovCl`, `invImage_memPred`, `existsImage_memPred_le` / `existsImage_memPred_of_mono`, `InternalHeytingPreorder` & `InternalHeytingAlgebra` (`powerObjectInternalHeytingAlgebra`), `Is4OrderPreorder`, `Is4OrderAlgebra`, `IsDistributiveOrderIs4Preorder`, `IsDistributiveOrderIs4`, `MaoCouple`, soundness of `(IS4)`, `(C)`, and `(B)` |
+| §2.4 | [`HistoriesPresheaf.lean`](Papers/arxiv_2410_13078/HistoriesPresheaf.lean) | Nonempty maximal directed histories `History W`, downward closure `History.lower_closed`, Zorn extension `History.exists_extension`, contravariant `historiesPresheaf W`, four-event branching poset `SimpleWorld` (`simpleH1`, `simpleH2`) |
+| §3.1–3.3 | [`AlexandrovOperators.lean`](Papers/arxiv_2410_13078/AlexandrovOperators.lean) | Internal Alexandrov operators `alexandrovInt` and `alexandrovCl`, Kripke–Joyal forcing characterizations (`elementwise_le_iff`, `forces_memPred_alexandrovInt_iff`, `forces_memPred_alexandrovCl_iff`), comonad/monad/strength laws, `alexandrovIs4OrderAlgebra` & `alexandrovIs4OrderPreorder` (Theorem 3.18), `upsegment_eq_downsegment_of_symmetric`, `alexandrovCl_adj_alexandrovInt`, `alexandrovMaoCouple` (Theorem 3.21), classical `Type u` agreement |
+| §3.4 | [`ObviouslyUndivided.lean`](Papers/arxiv_2410_13078/ObviouslyUndivided.lean) | `ObviouslyUndivided`, `SimpleWorld` choice-point analysis (Example 3.23), `HasChainInfima`, `HasPriorChoice`, `obviouslyUndivided_equivalence` (Lemma 3.24), `presheaf_isEquivRel_iff_pointwise` (Lemma 3.25), `historiesPresheafMaoCouple` and `simpleWorldMaoCouple` (Theorem 3.26) |
+| §3.4 (witness) | [`DenseBranchingWorld.lean`](Papers/arxiv_2410_13078/DenseBranchingWorld.lean) | Continuous Y-branching spacetime over `ℝ` simultaneously instantiating `DenselyOrdered`, `HasChainInfima`, and `HasPriorChoice` with two distinct histories (`denseBranchingWorld_nontrivial_branching`, `denseBranchingWorldMaoCouple`) |
 | §4.1–4.2 | [`PresheafComputations.lean`](Papers/arxiv_2410_13078/PresheafComputations.lean) | `presheaf_forces_alexandrovInt_iff` and `presheaf_forces_alexandrovCl_iff` (Proposition 4.1), pullback kernels (`kernelRel`), explicit sieve formulas for `eqPred`, `predTranspose`, `downsegment`, `upsegment`, `singleton`, and `alexandrovInt`, epistemic indistinguishability on `historiesPresheaf W` |
 | §4.3 | [`BarcanAndActualism.lean`](Papers/arxiv_2410_13078/BarcanAndActualism.lean) | `alexandrovInt_terminal_eq_id` (Proposition 4.8), `alexandrovCl_terminal_eq_id` (Proposition 4.12), Barcan formulas (`barcan_forall_box`, `barcan_exists_box`, `barcan_diamond_forall`, `barcan_diamond_exists`, `barcan_exists_diamond_converse`), `ℕ` even-number counterexample (Example 4.11), `SimpleWorld` Barcan converse countermodel (Example 4.15), existence predicates, refutation of the actualist thesis (Example 4.16) |
-| Formalization Notes | [`ErrataCounterexamples.lean`](Papers/arxiv_2410_13078/ErrataCounterexamples.lean) | Compiling genuine-carrier counterexamples for all five entries in `## Formalization Notes` |
+| Formalization Notes | [`ErrataCounterexamples.lean`](Papers/arxiv_2410_13078/ErrataCounterexamples.lean) | Compiling genuine-carrier counterexamples and preorder/history witnesses for all six entries in `## Formalization Notes` |
 
 ## Canonical Shared Carriers Reused
 

@@ -1,5 +1,7 @@
 # Formalization of "A Qualitative Analysis of Kernel Extension for Higher Order Proof Checking"
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Shuai Wang, *A Qualitative Analysis of Kernel Extension for Higher Order Proof Checking* (`arXiv:2412.20973`). All mathematical definitions, kernel equivalence theorems, soundness and consistency theorems, dependency-graph analyses, intensional-model sharpness results, universal proof-size lower bounds, and Holide/Dedukti translation theorems are proved unconditionally under standard Lean axioms. Section 4.2 (Table 3, `main.tex:1421-1450`) reports empirical `gzip`-compressed OpenTheory/Dedukti file sizes and wall-clock execution timings on the OpenTheory standard library; those hardware measurements are empirical benchmarks outside formal proof scope.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 (`v4.36.0`) formalization of Shuai Wang, *A Qualitative Analysis of Kerne
 - **Title**: *A Qualitative Analysis of Kernel Extension for Higher Order Proof Checking*
 - **Author(s)**: Shuai Wang
 - **Copyright**: Copyright © 2024 Shuai Wang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2412.20973 (`arXiv:2412.20973`)
+- **Source**: https://arxiv.org/abs/2412.20973 (`arXiv:2412.20973v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

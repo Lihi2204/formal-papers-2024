@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Philipp J. di Dio, "Absolutely Continuous
    Representing Measures of Moment Sequences with an Emphasis on the Regularity of the
-   Densities", arXiv:2411.03145v1, https://arxiv.org/abs/2411.03145. Original paper copyright (c)
+   Densities", arXiv:2411.03145v2, https://arxiv.org/abs/2411.03145. Original paper copyright (c)
    2024 Philipp J. di Dio, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode, Sec. 5).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -38,7 +38,7 @@ Radon shift bridges to `[0, 1]^n`, and uniqueness/nonnegativity lemmas (`crAbsCo
 (`\label{cor:CrAbsContGeneral}`, lines 717–809) of Philipp J. di Dio, *"Absolutely Continuous
 Representing
 Measures of Moment Sequences with an Emphasis on the Regularity of the Densities"*
-(`arXiv:2411.03145v1`), under standard Lean axioms.
+(`arXiv:2411.03145v2`), under standard Lean axioms.
 -/
 
 public section

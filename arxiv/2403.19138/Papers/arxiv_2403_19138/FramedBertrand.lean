@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Nozomi Nakatsuyama, Masatomo Takahashi, "Bertrand types of regular curves and Bertrand framed
-curves in the Euclidean 3-space", arXiv:2403.19138 (v1), https://arxiv.org/abs/2403.19138v1.
+curves in the Euclidean 3-space", arXiv:2403.19138 (v2), https://arxiv.org/abs/2403.19138v2.
 Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 # Framed Curves, Adapted Frames, and Bertrand / Mannheim Framed Curves
 
 Sections 2.3 and 2.4 of Nakatsuyama and Takahashi, *Bertrand types of regular curves and Bertrand
-framed curves in the Euclidean 3-space* (`arXiv:2403.19138v1`), formalized on canonical Euclidean
+framed curves in the Euclidean 3-space* (`arXiv:2403.19138v2`), formalized on canonical Euclidean
 3-space (`EuclideanSpace ℝ (Fin 3)`) and `InnerProductGeometry.IsFramedCurveOn` carriers under
 standard Lean axioms:
 
@@ -57,7 +57,7 @@ standard Lean axioms:
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2403.19138v1`):
+Corresponds to `main.tex` (`arXiv:2403.19138v2`):
 - `\label{framed.curve}`: `isFramedCurveOn_frenetWithin`,
   `isFramedBaseCurveOn_of_isNonDegenerateCurveOn`, `isFramedBaseCurveOn_singularFramedBase`
 - `\label{existence.framed}`: `exists_framedCurve_of_curvatures` (recalling
@@ -80,7 +80,7 @@ Corresponds to `main.tex` (`arXiv:2403.19138v1`):
 ## Formalization Notes
 
 - Statement discrepancy in `\label{framed-Bertrand_curvature}` (`main.tex` lines 783–791,
-  `arXiv:2403.19138v1`): the hypothesis writes `ν₁bar(t) = sin θ(t) ν₂(t) + cos θ(t) μ(t)` and
+  `arXiv:2403.19138v2`): the hypothesis writes `ν₁bar(t) = sin θ(t) ν₂(t) + cos θ(t) μ(t)` and
   `ν₂bar(t) = ν₁(t)` while simultaneously assuming that `(γ, ν₁, ν₂)` and `(γbar, ν₁bar, ν₂bar)`
   are Bertrand mates (`ν₁(t) = ν₁bar(t)`). On any nonempty domain `I`, `ν₁bar = ν₁ = ν₂bar`
   contradicts the orthonormality `⟪ν₁bar(t), ν₂bar(t)⟫ = 0` of a framed curve

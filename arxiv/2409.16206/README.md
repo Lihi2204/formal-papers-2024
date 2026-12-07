@@ -1,27 +1,29 @@
 # $2$-Superirreducibility of Univariate Polynomials over $\mathbb{Q}$ and $\mathbb{Z}$
 
-Lean 4 formalization of Lara Du, *$2$-superirreducibility of univariate polynomials over $\mathbb{Q}$ and $\mathbb{Z}$* (`arXiv:2409.16206v7`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Lara Du, *$2$-superirreducibility of univariate polynomials over $\mathbb{Q}$ and $\mathbb{Z}$* (`arXiv:2409.16206v2`).
 
 ## Overview & Scope
 
 For a commutative integral domain $R$ and $k \in \mathbb{N}$, a polynomial $f \in R[X]$ is **$k$-superirreducible** over $R$ if $f$ is irreducible over $R$ and $f(g(X))$ remains irreducible over $R$ for every non-constant $g \in R[X]$ of degree at most $k$. Similarly, $f$ is **weakly $k$-superirreducible** over $R$ if $f$ is irreducible over $R$ and $f(a X^j + b)$ is irreducible over $R$ for all $a, b \in R$ with $a \neq 0$ and $1 \le j \le k$.
 
 - **Unconditional results (Sections 1–6)**: All core definitions, linear and scaling invariances, low-degree obstructions (degrees $1$, $2$, and $3$), Schinzel's degree-$d$ non-existence criterion over domains and fields, the relative polynomial norm factorization theorem with distinctness of norm factors, biconditional quadratic-composition criteria, Fermat infinite-descent lemmas for $X^4 + d Y^4 = Z^2$ ($d \in \{1, 2, p, 2p, 4p, -p\}$), Capelli irreducibility criteria (`Remark 5.5`) and the power-of-two irreducibility characterization for $X^n + a^n$, the infinite families of $2$-superirreducible quartics over $\mathbb{Q}$ (`Theorem 1.3`, `Remark 1.4`, `Remark 5.6`, and `Remark 5.8`), the Section 5 referee elliptic-curve criterion (`Nat.card E.toAffine.Point = 2` with witness $y^2 = x^3 + x$), the $3$-descent in $\mathbb{Z}[\sqrt{6}]$ and $\mathbb{Z}[\sqrt{-2}]$ showing that the Mordell curve $y^2 = x^3 + 6$ (`15552bp1`) has no affine rational points together with $2$-superirreducibility of $X^{6k} + 6 a^{6k}$ (`Remark 5.10`), the odd-degree trinomial analysis for $X^{2k+1} + 2X + 1$ ($k \ge 2$), and the Section 6 Galois group examples $X^4 + 16$ ($C_2 \times C_2$) and $X^3 + 2X + 1$ ($S_3$) are proved in Lean 4.
-- **Verified source discrepancies and repairs**: Eight statements in `arXiv:2409.16206v7` fail under their literal hypotheses due to integer content factors, boundary degree parameters, or stem-field vs. splitting-field scope. Each is documented in [`## Formalization Notes`](#formalization-notes) with a compiling public `0`-`sorry` Lean counterexample on the paper's polynomial carriers and proved repaired theorems. Empirical bounded-search remarks cited from external software or prior literature (checking $|a|, |b|, |c| \le 1000$ for $X^4 + X^2 + 2X + 3$ in Bober–Fretwell–Martin–Wooley and Magma Galois-group checks for $5 \le 2n + 1 \le 99$) are historical commentary rather than theorems and are not asserted as axioms.
+- **Verified source discrepancies and repairs**: Eight statements in `arXiv:2409.16206v2` fail under their literal hypotheses due to integer content factors, boundary degree parameters, or stem-field vs. splitting-field scope. Each is documented in [`## Formalization Notes`](#formalization-notes) with a compiling public `0`-`sorry` Lean counterexample on the paper's polynomial carriers and proved repaired theorems. Empirical bounded-search remarks cited from external software or prior literature (checking $|a|, |b|, |c| \le 1000$ for $X^4 + X^2 + 2X + 3$ in Bober–Fretwell–Martin–Wooley and Magma Galois-group checks for $5 \le 2n + 1 \le 99$) are historical commentary rather than theorems and are not asserted as axioms.
 
 ## Source & Attribution
 
 - **Title**: *$2$-superirreducibility of univariate polynomials over $\mathbb{Q}$ and $\mathbb{Z}$*
 - **Author(s)**: Lara Du
 - **Copyright**: Copyright © 2025 Lara Du (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2409.16206 (`arXiv:2409.16206v7`, compiled TeX source `Superirreducibility_over_Z,_Q_v7.tex`); arXiv `math.NT` (2025)
+- **Source**: https://arxiv.org/abs/2409.16206 (`arXiv:2409.16206v2`, compiled TeX source `Superirreducibility_over_Z,_Q_v7.tex`); arXiv `math.NT` (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Section-to-Module Mapping
 
-| Source Section (`arXiv:2409.16206v7`) | Key Results Covered | Lean Module & Declarations |
+| Source Section (`arXiv:2409.16206v2`) | Key Results Covered | Lean Module & Declarations |
 | :--- | :--- | :--- |
 | Umbrella re-export | Re-exports all formalized modules | [`Papers/arxiv_2409_16206.lean`](Papers/arxiv_2409_16206/) |
 | **Section 1** (`Superirreducibility_over_Z,_Q_v7.tex:314-373`) | $k$-superirreducibility, Remark 1.4 scaling, BFMW quartic $X^4 + X^2 + 2X + 3$, $\mathbb{Q}$ vs. $\mathbb{Z}$ counterexample & primitivity transfer | [`Defs.lean`](Papers/arxiv_2409_16206/Defs.lean) (`IsKSuperirreducible`, `scalePoly`, `isKSuperirreducible_scalePoly_iff`, `irreducible_bfmwPoly_int`, `irreducible_bfmwPoly_rat`, `not_isKSuperirreducible_two_bfmwPoly_rat`, `not_isKSuperirreducible_two_X_pow_four_add_one_int`, `irreducible_int_comp_iff_isPrimitive_of_isKSuperirreducible_rat`, `irreducible_int_comp_of_isKSuperirreducible_rat_of_monic`) |
@@ -35,7 +37,7 @@ For a commutative integral domain $R$ and $k \in \mathbb{N}$, a polynomial $f \i
 
 ## Formalization Notes
 
-This section records the statement discrepancies encountered while formalizing `arXiv:2409.16206v7` (`Superirreducibility_over_Z,_Q_v7.tex`), together with compiling public Lean 4 counterexamples and proved repaired formulations.
+This section records the statement discrepancies encountered while formalizing `arXiv:2409.16206v2` (`Superirreducibility_over_Z,_Q_v7.tex`), together with compiling public Lean 4 counterexamples and proved repaired formulations.
 
 ---
 

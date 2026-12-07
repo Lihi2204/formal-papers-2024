@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Noam Levi, "A Simple Model of Inference
-   Scaling Laws", arXiv:2410.16377 (v1), https://arxiv.org/abs/2410.16377. Original paper
+   Scaling Laws", arXiv:2410.16377 (v2), https://arxiv.org/abs/2410.16377. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 This module formalizes the generative Variational Autoencoder (VAE) reconstruction experiment,
 thresholded empirical `pass@k` coverage, trial-error correlation matrix, temperature-scaled
 reparameterization, ELBO objective, and Fashion-MNIST architectural instantiation from Section 4
-and Appendix A of Noam Levi, *A Simple Model of Inference Scaling Laws* (`arXiv:2410.16377v1`),
+and Appendix A of Noam Levi, *A Simple Model of Inference Scaling Laws* (`arXiv:2410.16377v2`),
 proved under standard Lean axioms.
 
 ## Main declarations

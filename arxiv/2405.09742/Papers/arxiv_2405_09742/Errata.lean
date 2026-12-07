@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Qinzi Zhang, Ashok Cutkosky, "Random
-   Scaling and Momentum for Non-smooth Non-convex Optimization", arXiv:2405.09742 (v1),
+   Scaling and Momentum for Non-smooth Non-convex Optimization", arXiv:2405.09742 (v2),
    https://arxiv.org/abs/2405.09742. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,10 +20,10 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import TauCeti.Probability.Distributions.Exponential.Basic
 
 /-!
-# Counterexamples for Statement Discrepancies in `arXiv:2405.09742v1`
+# Counterexamples for Statement Discrepancies in `arXiv:2405.09742v2`
 
 This module formalizes explicit genuine-carrier counterexamples verifying each mathematical
-statement discrepancy documented in `arXiv:2405.09742v1` (`Papers/arxiv-2405.09742/README.md`,
+statement discrepancy documented in `arXiv:2405.09742v2` (`Papers/arxiv-2405.09742/README.md`,
 `## Formalization Notes`):
 1. `erratum_preliminary_ftc_sign` (`preliminary.tex:13`): reversed left-hand difference
    `F(x) - F(y) = ∫_0^1 ⟨∇F(x + t(y - x)), y - x⟩ dt` in `Assumption \ref{as:optimization}` on

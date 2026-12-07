@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daiki Tsuzuki, Kentaro Ohki, "Low-rank
    approximated Kalman filter using Oja's principal component flow for discrete-time linear
-   systems", arXiv:2407.05675, https://arxiv.org/abs/2407.05675v1. Original paper copyright (c)
+   systems", arXiv:2407.05675, https://arxiv.org/abs/2407.05675v2. Original paper copyright (c)
    2024 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ This module formalizes the projected low-rank discrete-time Kalman filter recurs
 Sherman–Morrison–Woodbury gain inversion identity, the per-step arithmetic operation count
 comparison, and the exact second-order estimation-error covariance propagation from Section 3.1 of
 Daiki Tsuzuki and Kentaro Ohki, *Low-rank approximated Kalman filter using Oja's principal
-component flow for discrete-time linear systems* (`arXiv:2407.05675v1`), proved in Lean with
+component flow for discrete-time linear systems* (`arXiv:2407.05675v2`), proved in Lean with
 standard axioms.
 
 ## Main declarations
@@ -76,7 +76,7 @@ the paper omits the leading $A_d$ on the measurement-noise term. See
 `exists_errata_eq_Vs_plus_1_counterexample` and `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_05675
 
@@ -91,6 +91,7 @@ section ObsMat
 variable {n p r : Type*} [Fintype n]
 
 /-- Projected observation matrix $C_U = C U \in M_{p \times r}(\mathbb{R})$. -/
+@[expose]
 def reducedObsMat (C : Matrix p n ℝ) (U : Matrix n r ℝ) : Matrix p r ℝ := C * U
 
 /-- Definitional unfolding of `reducedObsMat`. -/
@@ -108,6 +109,7 @@ section StateMat
 variable {n r : Type*} [Fintype n]
 
 /-- Projected state transition matrix $A_U = U^\top A_d U \in M_r(\mathbb{R})$. -/
+@[expose]
 def reducedStateMat (Ad : Matrix n n ℝ) (U : Matrix n r ℝ) : Matrix r r ℝ := Uᵀ * Ad * U
 
 /-- Definitional unfolding of `reducedStateMat`. -/
@@ -125,6 +127,7 @@ section NoiseMat
 variable {n m r : Type*} [Fintype n]
 
 /-- Projected process-noise matrix $G_U = U^\top G_d \in M_{r \times m}(\mathbb{R})$. -/
+@[expose]
 def reducedNoiseMat (Gd : Matrix n m ℝ) (U : Matrix n r ℝ) : Matrix r m ℝ := Uᵀ * Gd
 
 /-- Definitional unfolding of `reducedNoiseMat`. -/
@@ -169,6 +172,7 @@ variable {n p r : Type*} [Fintype n] [Fintype p] [DecidableEq p] [Fintype r]
 
 /-- Single-step low-rank Kalman gain
 $\tilde{F}(C, M, U, R) = R C_U^\top (C_U R C_U^\top + M)^{-1} \in M_{r \times p}(\mathbb{R})$. -/
+@[expose]
 noncomputable def lowRankKalmanGain (C : Matrix p n ℝ) (M : Matrix p p ℝ) (U : Matrix n r ℝ)
     (R : Matrix r r ℝ) : Matrix r p ℝ :=
   kalmanGain (reducedObsMat C U) M R
@@ -201,6 +205,7 @@ variable {n p m r : Type*} [Fintype n] [Fintype p] [DecidableEq p]
 /-- Single-step low-rank Riccati operator
 $\tilde{R}_{k+1|k} = A_{U_k} (I_r - \tilde{F}_k C_{U_k}) \tilde{R}_{k|k-1} A_{U_k}^\top
   + G_{U_k} G_{U_k}^\top$. -/
+@[expose]
 noncomputable def lowRankRiccatiStep (Ad : Matrix n n ℝ) (Gd : Matrix n m ℝ) (C : Matrix p n ℝ)
     (M : Matrix p p ℝ) (U : Matrix n r ℝ) (R : Matrix r r ℝ) : Matrix r r ℝ :=
   kalmanRiccatiStep (reducedStateMat Ad U) (reducedObsMat C U)
@@ -249,6 +254,7 @@ theorem isSymm_lowRankRiccatiStep (Ad : Matrix n n ℝ) (Gd : Matrix n m ℝ) (C
     (isSymm_reducedNoiseMat_mul_transpose Gd U) hM hR
 
 /-- Reduced predicted error-covariance sequence $\tilde{R}_{k|k-1}$ initialized at $R_0$. -/
+@[expose]
 noncomputable def lowRankPredCov (Ad : Matrix n n ℝ) (Gd : Matrix n m ℝ) (C : Matrix p n ℝ)
     (M : Matrix p p ℝ) (U : ℕ → Matrix n r ℝ) (R₀ : Matrix r r ℝ) : ℕ → Matrix r r ℝ
   | 0 => R₀
@@ -277,6 +283,7 @@ theorem lowRankPredCov_succ (Ad : Matrix n n ℝ) (Gd : Matrix n m ℝ) (C : Mat
 
 /-- Low-rank Kalman gain sequence
 $\tilde{F}_k = \tilde{R}_{k|k-1} C_{U_k}^\top (C_{U_k} \tilde{R}_{k|k-1} C_{U_k}^\top + M)^{-1}$. -/
+@[expose]
 noncomputable def lowRankGainSeq (Ad : Matrix n n ℝ) (Gd : Matrix n m ℝ) (C : Matrix p n ℝ)
     (M : Matrix p p ℝ) (U : ℕ → Matrix n r ℝ) (R₀ : Matrix r r ℝ) (k : ℕ) : Matrix r p ℝ :=
   lowRankKalmanGain C M (U k) (lowRankPredCov Ad Gd C M U R₀ k)
@@ -296,6 +303,7 @@ theorem lowRankGainSeq_apply (Ad : Matrix n n ℝ) (Gd : Matrix n m ℝ) (C : Ma
 
 /-- Reduced filtered covariance sequence
 $\tilde{R}_{k|k} = (I_r - \tilde{F}_k C_{U_k}) \tilde{R}_{k|k-1}$. -/
+@[expose]
 noncomputable def lowRankFiltCov (Ad : Matrix n n ℝ) (Gd : Matrix n m ℝ) (C : Matrix p n ℝ)
     (M : Matrix p p ℝ) (U : ℕ → Matrix n r ℝ) (R₀ : Matrix r r ℝ) (k : ℕ) : Matrix r r ℝ :=
   ProbabilityTheory.kalmanMeasUpdateCov (reducedObsMat C (U k)) M
@@ -319,6 +327,7 @@ theorem lowRankPredCov_succ_eq_mul_lowRankFiltCov (Ad : Matrix n n ℝ) (Gd : Ma
     lowRankFiltCov_def]
 
 /-- Low-rank covariance approximation $\tilde{P}_{k|k-1} = U_k \tilde{R}_{k|k-1} U_k^\top$. -/
+@[expose]
 noncomputable def lowRankApproxCov (Ad : Matrix n n ℝ) (Gd : Matrix n m ℝ) (C : Matrix p n ℝ)
     (M : Matrix p p ℝ) (U : ℕ → Matrix n r ℝ) (R₀ : Matrix r r ℝ) (k : ℕ) : Matrix n n ℝ :=
   U k * lowRankPredCov Ad Gd C M U R₀ k * (U k)ᵀ
@@ -406,6 +415,7 @@ theorem lowRankGainSeq_const_eq_kalmanGainSeq (Ad : Matrix n n ℝ) (Gd : Matrix
 
 /-- Low-rank predicted state-estimate sequence $\tilde{x}_{k|k-1}$ initialized at
 $\tilde{x}_{0|-1} = \bar{x}_0$. -/
+@[expose]
 noncomputable def lowRankPredState (Ad : Matrix n n ℝ) (Gd : Matrix n m ℝ) (C : Matrix p n ℝ)
     (M : Matrix p p ℝ) (U : ℕ → Matrix n r ℝ) (R₀ : Matrix r r ℝ) (xBar₀ : n → ℝ)
     (y : ℕ → p → ℝ) : ℕ → n → ℝ
@@ -424,6 +434,7 @@ theorem lowRankPredState_def (Ad : Matrix n n ℝ) (Gd : Matrix n m ℝ) (C : Ma
 
 /-- Low-rank filtered state-estimate sequence
 $\tilde{x}_{k|k} = \tilde{x}_{k|k-1} + U_k \tilde{F}_k (y[k] - C \tilde{x}_{k|k-1})$. -/
+@[expose]
 noncomputable def lowRankFiltState (Ad : Matrix n n ℝ) (Gd : Matrix n m ℝ) (C : Matrix p n ℝ)
     (M : Matrix p p ℝ) (U : ℕ → Matrix n r ℝ) (R₀ : Matrix r r ℝ) (xBar₀ : n → ℝ)
     (y : ℕ → p → ℝ) (k : ℕ) : n → ℝ :=
@@ -544,6 +555,7 @@ end WoodburyIdentity
 section ComputationalComplexity
 
 /-- Per-step arithmetic operation count of the standard Kalman filter (Table 1). -/
+@[expose]
 def kfFlops (n p : ℚ) : ℚ :=
   4 * n ^ 3 + (7 / 2 : ℚ) * n ^ 2 - (3 / 2 : ℚ) * n +
     4 * n ^ 2 * p + n * p + 3 * n * p ^ 2 +
@@ -557,6 +569,7 @@ theorem kfFlops_def (n p : ℚ) :
         (1 / 6 : ℚ) * (16 * p ^ 3 - 3 * p ^ 2 - p) := rfl
 
 /-- Per-step arithmetic operation count of the information filter (Table 1). -/
+@[expose]
 def ifFlops (n p : ℚ) : ℚ :=
   (1 / 6 : ℚ) * (50 * n ^ 3 + 45 * n ^ 2 - 23 * n) + 2 * n ^ 2 * p + n * p
 
@@ -567,6 +580,7 @@ theorem ifFlops_def (n p : ℚ) :
 
 /-- Per-step arithmetic operation count of the low-rank Kalman filter with $s$ Euler steps
 per sampling interval (Table 1). -/
+@[expose]
 def lkfFlops (n p r s : ℚ) : ℚ :=
   (4 * r + s * r + 2 * p + 4 - s / 2) * n ^ 2 +
     (3 * r ^ 2 + 4 * s * r ^ 2 - r + 4 * p * r + p - 2 + s / 2) * n +
@@ -706,6 +720,7 @@ variable {n p m r Ω : Type*} [Fintype n] [Fintype p] [DecidableEq p]
   [Fintype m] [Fintype r] [DecidableEq r]
 
 /-- One-step low-rank prediction error $\tilde{e}_k = x[k] - \tilde{x}_{k|k-1}$. -/
+@[expose]
 noncomputable def lowRankPredError (Ad : Matrix n n ℝ) (Gd : Matrix n m ℝ) (C : Matrix p n ℝ)
     (H : Matrix p p ℝ) (U : ℕ → Matrix n r ℝ) (R₀ : Matrix r r ℝ) (xBar₀ : n → ℝ)
     (x₀ : Ω → n → ℝ) (wd : ℕ → Ω → m → ℝ) (vd : ℕ → Ω → p → ℝ) (k : ℕ) (ω : Ω) : n → ℝ :=
@@ -778,6 +793,7 @@ variable {n p m r : Type*} [Fintype n] [DecidableEq n] [Fintype p] [Fintype m] [
 /-- One-step true error-covariance update operator for the low-rank Kalman filter:
 $\mathcal{V}(V) = A_d (I_n - U F C) V (A_d (I_n - U F C))^\top + G_d G_d^\top +
 A_d U F M (A_d U F)^\top$. -/
+@[expose]
 def lowRankErrorCovStep (Ad : Matrix n n ℝ) (Gd : Matrix n m ℝ) (C : Matrix p n ℝ)
     (M : Matrix p p ℝ) (U : Matrix n r ℝ) (F : Matrix r p ℝ) (V : Matrix n n ℝ) :
     Matrix n n ℝ :=
@@ -835,6 +851,7 @@ variable {n p m r : Type*} [Fintype n] [DecidableEq n] [Fintype p] [DecidableEq 
 /-- True one-step-ahead error-covariance sequence
 $\tilde{V}_{k|k-1} = \mathbb{E}[(x[k] - \tilde{x}_{k|k-1})(x[k] - \tilde{x}_{k|k-1})^\top]$
 initialized at $\tilde{V}_{0|-1} = P_0$. -/
+@[expose]
 noncomputable def lowRankErrorCov (Ad : Matrix n n ℝ) (Gd : Matrix n m ℝ) (C : Matrix p n ℝ)
     (M : Matrix p p ℝ) (U : ℕ → Matrix n r ℝ) (R₀ : Matrix r r ℝ) (P₀ : Matrix n n ℝ) :
     ℕ → Matrix n n ℝ

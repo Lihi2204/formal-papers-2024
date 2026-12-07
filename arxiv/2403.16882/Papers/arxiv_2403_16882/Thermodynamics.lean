@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Georgii Oblapenko, Manuel Torrilhon,
-   "Entropy-conservative high-order methods for high-enthalpy gas flows", arXiv:2403.16882 (v1),
-   https://arxiv.org/abs/2403.16882v1. Original paper copyright (c) 2024 the author(s), licensed
+   "Entropy-conservative high-order methods for high-enthalpy gas flows", arXiv:2403.16882 (v2),
+   https://arxiv.org/abs/2403.16882v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -43,7 +43,7 @@ Thermodynamic internal energy models, specific heats, smoothness and monotonicit
 Leibniz differentiation of the specific-entropy integral, explicit primitive-conservative Jacobian
 matrices, chain-rule derivation of the entropy variables, Tadmor flux-potential identities, and
 Harten–Lax–Levermore–Morokoff entropy Hessian positivity for two-dimensional high-enthalpy
-compressible gas flows (`arXiv:2403.16882v1`), proved under standard Lean axioms.
+compressible gas flows (`arXiv:2403.16882v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -80,7 +80,7 @@ compressible gas flows (`arXiv:2403.16882v1`), proved under standard Lean axioms
 
 ## Source correspondence
 
-Corresponds to `sn-article.tex` (`arXiv:2403.16882v1`):
+Corresponds to `sn-article.tex` (`arXiv:2403.16882v2`):
 - Section 2.1 (`\label{eq:iho}`, cut-off harmonic/anharmonic oscillator models, and O₂/N₂
   dissociation cut-offs): internal energy closures, specific heats, and regularity on
   $(0, \infty)$.

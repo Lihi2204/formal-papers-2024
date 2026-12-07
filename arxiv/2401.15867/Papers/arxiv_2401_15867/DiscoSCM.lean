@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Heyang Gong, "An Information Aggregation Operator", arXiv:2401.15867 (v1),
+Heyang Gong, "An Information Aggregation Operator", arXiv:2401.15867 (v2),
 https://arxiv.org/abs/2401.15867. Original paper copyright (c) 2024 the author(s), licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -16,7 +16,7 @@ import Mathlib.Algebra.BigOperators.Field
 /-!
 # Distribution-Consistency Structural Causal Models (DiscoSCM)
 
-This module formalizes Appendix A of `arXiv:2401.15867v1`:
+This module formalizes Appendix A of `arXiv:2401.15867v2`:
 1. Structural Causal Models (`SCM`), interventional submodels (`SCM.intervene`), unique topological
    evaluation (`SCM.solve`) for acyclic causal graphs via `Digraph.IsAcyclic`, and proof of the
    Consistency rule (`SCM.consistency_of_isAcyclic`).
@@ -47,6 +47,8 @@ This module formalizes Appendix A of `arXiv:2401.15867v1`:
   valuations and single-world reduction.
 * `Papers.arxiv_2401_15867.DiscoSCM.IsDistributionConsistent`,
   `Papers.arxiv_2401_15867.DiscoSCM.isDistributionConsistent_iff`,
+  `Papers.arxiv_2401_15867.DiscoSCM.condCounterfactualProb`,
+  `Papers.arxiv_2401_15867.DiscoSCM.condCounterfactualProb_def`,
   `Papers.arxiv_2401_15867.DiscoSCM.layer3Prob_two_div_layer1Prob_eq_condCounterfactualProb`,
   `Papers.arxiv_2401_15867.DiscoSCM.individual_valuation_eq`,
   `Papers.arxiv_2401_15867.DiscoSCM.abductPosterior`,
@@ -58,16 +60,16 @@ This module formalizes Appendix A of `arXiv:2401.15867v1`:
 
 ## Source correspondence
 
-* Appendix A (`arXiv:2401.15867v1`, `main.tex`, lines 455–580):
-  - Definition A.1 (`\label{def:scm}`, Structural Causal Models):
+* Appendix A (`arXiv:2401.15867v2`, `main.tex`, lines 455–580):
+  - Definition A.1 (Structural Causal Models):
     `Papers.arxiv_2401_15867.SCM`, `Papers.arxiv_2401_15867.SCM.solve`,
     `Papers.arxiv_2401_15867.SCM.solve_eq`, `Papers.arxiv_2401_15867.SCM.solve_unique`.
   - Definition A.2 (Interventional SCM):
     `Papers.arxiv_2401_15867.SCM.intervene`,
     `Papers.arxiv_2401_15867.SCM.intervene_isAcyclic`.
-  - Assumption A.3 (`\label{assump:consist}`, Consistency):
+  - Assumption A.3 (Consistency):
     `Papers.arxiv_2401_15867.SCM.consistency_of_isAcyclic`.
-  - Assumption A.4 (`\label{assump:distri-consist}`, Distribution-consistency):
+  - Assumption A.4 (Distribution-consistency):
     `Papers.arxiv_2401_15867.DiscoSCM.IsDistributionConsistent`,
     `Papers.arxiv_2401_15867.DiscoSCM.layer2Prob_eq_layer1CondProb_of_unconfounded`,
     `Papers.arxiv_2401_15867.DiscoSCM.isDistributionConsistent_of_unconfounded`.
@@ -75,23 +77,27 @@ This module formalizes Appendix A of `arXiv:2401.15867v1`:
     Definition A.7 (Counterfactual Outcome):
     `Papers.arxiv_2401_15867.DiscoSCM`, `Papers.arxiv_2401_15867.DiscoSCM.intervene`,
     `Papers.arxiv_2401_15867.DiscoSCM.counterfactualOutcome`.
-  - Definition A.8 (`\label{def:semantics}`, Layer Valuation with DiscoSCM):
+  - Definition A.8 (Layer Valuation with DiscoSCM):
     `Papers.arxiv_2401_15867.DiscoSCM.layer1Prob`,
     `Papers.arxiv_2401_15867.DiscoSCM.layer1CondProb`,
     `Papers.arxiv_2401_15867.DiscoSCM.layer2Prob`,
     `Papers.arxiv_2401_15867.DiscoSCM.layer3Prob`.
-  - Theorem A.9 (`\label{theo:individual}`, Individual-Level Valuations):
+  - Theorem A.9 (Individual-Level Valuations):
     `Papers.arxiv_2401_15867.DiscoSCM.individual_valuation_eq`.
-  - Theorem A.10 (`\label{algo:population}`, Population-Level Valuations):
+  - Theorem A.10 (Population-Level Valuations):
     `Papers.arxiv_2401_15867.DiscoSCM.abductPosterior`,
     `Papers.arxiv_2401_15867.DiscoSCM.population_valuation_eq`.
 
 ## Formalization Notes
 
-None.
+* `SCM` and `DiscoSCM` specialize the endogenous index set `I`, exogenous space `Exog` / noise
+  space `E`, and unit population `U` to finite types while allowing arbitrary value domains `Dom i`.
+* `individual_valuation_eq` (Theorem A.9) and `population_valuation_eq` (Theorem A.10) make explicit
+  the standing assumptions of Distribution-Consistency, independent counterfactual noise `E(x)`
+  sharing the law of `E`, and strictly positive conditioning / marginal evidence probabilities.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 
@@ -119,16 +125,17 @@ variable {I : Type*} [Fintype I] [DecidableEq I]
   {Exog : Type*} [Fintype Exog] {Dom : I → Type*}
 
 /-- The causal parent digraph on `I` with directed edge `j → i` whenever `j ∈ M.pa i`. -/
+@[expose]
 def parentDigraph (M : SCM I Exog Dom) : Digraph I where
   Adj j i := j ∈ M.pa i
 
 /-- Adjacency characterization for `SCM.parentDigraph`. -/
 @[simp]
 theorem parentDigraph_adj (M : SCM I Exog Dom) (j i : I) :
-    M.parentDigraph.Adj j i ↔ j ∈ M.pa i :=
-  Iff.rfl
+    M.parentDigraph.Adj j i ↔ j ∈ M.pa i := by rfl
 
 /-- An SCM is acyclic when its causal parent digraph is acyclic (`Digraph.IsAcyclic`). -/
+@[expose]
 def IsAcyclic (M : SCM I Exog Dom) : Prop :=
   M.parentDigraph.IsAcyclic
 
@@ -163,10 +170,17 @@ theorem eq_solveWithRank (M : SCM I Exog Dom) (rank : I → ℕ)
 noncomputable def topoRank (M : SCM I Exog Dom) (hacyc : M.IsAcyclic) : I → ℕ :=
   fun i ↦ (Classical.choose (Digraph.isAcyclic_iff_exists_equiv_fin.mp hacyc) i).val
 
+/-- Definitional unfolding of `SCM.topoRank`. -/
+theorem topoRank_def (M : SCM I Exog Dom) (hacyc : M.IsAcyclic) :
+    M.topoRank hacyc =
+      fun i ↦ (Classical.choose (Digraph.isAcyclic_iff_exists_equiv_fin.mp hacyc) i).val := by rfl
+
 /-- Parent arcs strictly increase `SCM.topoRank`. -/
 theorem topoRank_lt (M : SCM I Exog Dom) (hacyc : M.IsAcyclic) :
     ∀ ⦃j i : I⦄, j ∈ M.pa i → M.topoRank hacyc j < M.topoRank hacyc i :=
-  fun _ _ hj ↦ Classical.choose_spec (Digraph.isAcyclic_iff_exists_equiv_fin.mp hacyc) hj
+  fun j i hj ↦
+    Classical.choose_spec (Digraph.isAcyclic_iff_exists_equiv_fin.mp hacyc)
+      ((M.parentDigraph_adj j i).mpr hj)
 
 /-- Canonical endogenous evaluation map `u ↦ V(u)` of an acyclic SCM. -/
 noncomputable def solve (M : SCM I Exog Dom) (hacyc : M.IsAcyclic) (u : Exog) :
@@ -194,6 +208,7 @@ theorem solve_unique (M : SCM I Exog Dom) (hacyc : M.IsAcyclic) (u : Exog)
 
 /-- **Submodel — Interventional SCM** (`do(S = x)`): fixes every variable `i ∈ S` to `x i` with
 empty parent set while keeping all remaining mechanisms unchanged. -/
+@[expose]
 def intervene (M : SCM I Exog Dom) (S : Finset I) (x : ∀ i : S, Dom i.1) :
     SCM I Exog Dom where
   pa i := if i ∈ S then ∅ else M.pa i
@@ -264,16 +279,19 @@ variable {U : Type*} [Fintype U] [Nonempty U]
   {E : Type*} [Fintype E] {Dom : I → Type*}
 
 /-- Induced SCM on noise space `E` for a fixed individual `u : U`. -/
+@[expose]
 def scmAt (M : DiscoSCM U I E Dom) (u : U) : SCM I E Dom where
   pa := M.pa
   exogDist := M.noiseDist
   mech i e parents := M.mech i u e parents
 
 /-- Causal parent digraph of a DiscoSCM on endogenous indices `I`. -/
+@[expose]
 def parentDigraph (M : DiscoSCM U I E Dom) : Digraph I where
   Adj j i := j ∈ M.pa i
 
 /-- Acyclicity of a DiscoSCM's causal parent graph. -/
+@[expose]
 def IsAcyclic (M : DiscoSCM U I E Dom) : Prop :=
   M.parentDigraph.IsAcyclic
 
@@ -296,6 +314,7 @@ theorem outcome_eq_solveWithRank (M : DiscoSCM U I E Dom) (hacyc : M.IsAcyclic)
 
 /-- **Interventional DiscoSCM** (`do(S = x)`): modifies the structural equations on `S` to
 constant `x` while preserving `unitDist` and the noise law `noiseDist`. -/
+@[expose]
 def intervene (M : DiscoSCM U I E Dom) (S : Finset I) (x : ∀ i : S, Dom i.1) :
     DiscoSCM U I E Dom where
   unitDist := M.unitDist
@@ -311,7 +330,10 @@ theorem intervene_mech_of_mem (M : DiscoSCM U I E Dom) (S : Finset I)
     (x : ∀ i : S, Dom i.1) {i : I} (hi : i ∈ S) (u : U) (e : E)
     (parents : ∀ j : {j : I // j ∈ (M.intervene S x).pa i}, Dom j.1) :
     (M.intervene S x).mech i u e parents = x ⟨i, hi⟩ := by
-  simp [intervene, hi]
+  rw [show (M.intervene S x).mech i u e parents =
+    if h : i ∈ S then x ⟨i, h⟩
+    else M.mech i u e (fun j ↦ parents ⟨j.1, by simp [intervene, h, j.2]⟩) from rfl]
+  simp [hi]
 
 /-- Mechanism of `M.intervene S x` at a non-intervened variable `i ∉ S`. -/
 @[simp]
@@ -320,7 +342,10 @@ theorem intervene_mech_of_notMem (M : DiscoSCM U I E Dom) (S : Finset I)
     (parents : ∀ j : {j : I // j ∈ (M.intervene S x).pa i}, Dom j.1) :
     (M.intervene S x).mech i u e parents =
       M.mech i u e fun j ↦ parents ⟨j.1, by simp [intervene, hi, j.2]⟩ := by
-  simp [intervene, hi]
+  rw [show (M.intervene S x).mech i u e parents =
+    if h : i ∈ S then x ⟨i, h⟩
+    else M.mech i u e (fun j ↦ parents ⟨j.1, by simp [intervene, h, j.2]⟩) from rfl]
+  simp [hi]
 
 /-- Acyclicity is preserved under interventions on a DiscoSCM. -/
 theorem intervene_isAcyclic (M : DiscoSCM U I E Dom) (S : Finset I) (x : ∀ i : S, Dom i.1)
@@ -329,6 +354,7 @@ theorem intervene_isAcyclic (M : DiscoSCM U I E Dom) (S : Finset I) (x : ∀ i :
 
 /-- **Counterfactual Outcome** $Y^d(x)$ for target variable subset `Y : Finset I` under
 intervention `do(S = x)`. -/
+@[expose]
 noncomputable def counterfactualOutcome (M : DiscoSCM U I E Dom) (hacyc : M.IsAcyclic)
     (S : Finset I) (x : ∀ i : S, Dom i.1) (Y : Finset I) (u : U) (e : E) :
     ∀ i : Y, Dom i.1 :=
@@ -343,6 +369,7 @@ theorem counterfactualOutcome_apply (M : DiscoSCM U I E Dom) (hacyc : M.IsAcycli
   rfl
 
 /-- Factual (un-intervened) outcome $Y^d$ for target subset `Y : Finset I`. -/
+@[expose]
 noncomputable def factualOutcome (M : DiscoSCM U I E Dom) (hacyc : M.IsAcyclic)
     (Y : Finset I) (u : U) (e : E) : ∀ i : Y, Dom i.1 :=
   fun i ↦ M.outcome hacyc u e i.1
@@ -378,6 +405,7 @@ section LayerValuations
 variable [∀ i, DecidableEq (Dom i)]
 
 /-- **Layer 1 marginal valuation** $P(Y = y; u)$ for individual `u`. -/
+@[expose]
 noncomputable def layer1Prob (M : DiscoSCM U I E Dom) (hacyc : M.IsAcyclic)
     (Y : Finset I) (y : ∀ i : Y, Dom i.1) (u : U) : ℝ :=
   ∑ e : E, if M.factualOutcome hacyc Y u e = y then M.noiseDist.1 e else 0
@@ -390,6 +418,7 @@ theorem layer1Prob_def (M : DiscoSCM U I E Dom) (hacyc : M.IsAcyclic)
   rfl
 
 /-- **Layer 1 conditional valuation** $P(Y = y \mid X = x; u)$ for individual `u`. -/
+@[expose]
 noncomputable def layer1CondProb (M : DiscoSCM U I E Dom) (hacyc : M.IsAcyclic)
     (Y : Finset I) (y : ∀ i : Y, Dom i.1)
     (X : Finset I) (x : ∀ i : X, Dom i.1) (u : U) : ℝ :=
@@ -408,6 +437,7 @@ theorem layer1CondProb_def (M : DiscoSCM U I E Dom) (hacyc : M.IsAcyclic)
   rfl
 
 /-- **Layer 2 interventional valuation** $P(y_x; u) = P(Y^d(x) = y; u)$ under `do(S = x)`. -/
+@[expose]
 noncomputable def layer2Prob (M : DiscoSCM U I E Dom) (hacyc : M.IsAcyclic)
     (S : Finset I) (x : ∀ i : S, Dom i.1)
     (Y : Finset I) (y : ∀ i : Y, Dom i.1) (u : U) : ℝ :=
@@ -423,6 +453,7 @@ theorem layer2Prob_def (M : DiscoSCM U I E Dom) (hacyc : M.IsAcyclic)
 
 /-- **Layer 3 counterfactual joint valuation** $P(y_{x_1}, \dots, z_{x_k}; u)$ across `k`
 counterfactual worlds under joint counterfactual noise distribution `noiseJoint`. -/
+@[expose]
 noncomputable def layer3Prob (M : DiscoSCM U I E Dom) (hacyc : M.IsAcyclic) (k : ℕ)
     (S : Fin k → Finset I) (x : ∀ r : Fin k, ∀ i : S r, Dom i.1)
     (Y : Fin k → Finset I) (y : ∀ r : Fin k, ∀ i : Y r, Dom i.1)
@@ -430,6 +461,16 @@ noncomputable def layer3Prob (M : DiscoSCM U I E Dom) (hacyc : M.IsAcyclic) (k :
   ∑ e : Fin k → E,
     if (∀ r : Fin k, M.counterfactualOutcome hacyc (S r) (x r) (Y r) u (e r) = y r)
     then noiseJoint.1 e else 0
+
+/-- Definitional unfolding of `DiscoSCM.layer3Prob`. -/
+theorem layer3Prob_def (M : DiscoSCM U I E Dom) (hacyc : M.IsAcyclic) (k : ℕ)
+    (S : Fin k → Finset I) (x : ∀ r : Fin k, ∀ i : S r, Dom i.1)
+    (Y : Fin k → Finset I) (y : ∀ r : Fin k, ∀ i : Y r, Dom i.1)
+    (noiseJoint : ProbDist (Fin k → E)) (u : U) :
+    M.layer3Prob hacyc k S x Y y noiseJoint u =
+      ∑ e : Fin k → E,
+        if (∀ r : Fin k, M.counterfactualOutcome hacyc (S r) (x r) (Y r) u (e r) = y r)
+        then noiseJoint.1 e else 0 := by rfl
 
 /-- For `k = 1`, when `noiseJoint` has marginal equal to `M.noiseDist`, Layer 3 valuation reduces
 identically to Layer 2 valuation. -/
@@ -469,6 +510,7 @@ theorem layer2Prob_empty_eq_layer1Prob (M : DiscoSCM U I E Dom) (hacyc : M.IsAcy
 unit `u`, intervention `S = x`, and outcome `Y = y` (with positive conditioning mass
 `P(S = x; u) > 0`), the interventional counterfactual distribution equals the conditional observed
 distribution: $P(y_x; u) = P(y \mid x; u)$. -/
+@[expose]
 def IsDistributionConsistent (M : DiscoSCM U I E Dom) (hacyc : M.IsAcyclic)
     (S Y : Finset I) : Prop :=
   ∀ (u : U) (x : ∀ i : S, Dom i.1) (y : ∀ i : Y, Dom i.1),
@@ -481,11 +523,11 @@ theorem isDistributionConsistent_iff (M : DiscoSCM U I E Dom) (hacyc : M.IsAcycl
     M.IsDistributionConsistent hacyc S Y ↔
       ∀ (u : U) (x : ∀ i : S, Dom i.1) (y : ∀ i : Y, Dom i.1),
         0 < M.layer1Prob hacyc S x u →
-          M.layer2Prob hacyc S x Y y u = M.layer1CondProb hacyc Y y S x u :=
-  Iff.rfl
+          M.layer2Prob hacyc S x Y y u = M.layer1CondProb hacyc Y y S x u := by rfl
 
 /-- Conditional counterfactual valuation $P(y_x \mid e; u)$ given a factual evidence predicate
 `ev : E → Prop` under a joint distribution `noisePair : ProbDist (E × E)` on `(E, E(x))`. -/
+@[expose]
 noncomputable def condCounterfactualProb (M : DiscoSCM U I E Dom) (hacyc : M.IsAcyclic)
     (S : Finset I) (x : ∀ i : S, Dom i.1) (Y : Finset I) (y : ∀ i : Y, Dom i.1)
     (ev : E → Prop) [DecidablePred ev] (noisePair : ProbDist (E × E)) (u : U) : ℝ :=
@@ -493,8 +535,19 @@ noncomputable def condCounterfactualProb (M : DiscoSCM U I E Dom) (hacyc : M.IsA
       if M.counterfactualOutcome hacyc S x Y u p.2 = y ∧ ev p.1 then noisePair.1 p else 0) /
     (∑ p : E × E, if ev p.1 then noisePair.1 p else 0)
 
-/-- When evidence `ev` is an endogenous factual observation `Obs = obs`, the two-world Layer 3
-joint probability $P(\mathrm{obs}_{\emptyset}, y_x; u)$ divided by $P(\mathrm{obs}; u)$ equals
+/-- Definitional unfolding of `DiscoSCM.condCounterfactualProb`. -/
+theorem condCounterfactualProb_def (M : DiscoSCM U I E Dom) (hacyc : M.IsAcyclic)
+    (S : Finset I) (x : ∀ i : S, Dom i.1) (Y : Finset I) (y : ∀ i : Y, Dom i.1)
+    (ev : E → Prop) [DecidablePred ev] (noisePair : ProbDist (E × E)) (u : U) :
+    M.condCounterfactualProb hacyc S x Y y ev noisePair u =
+      (∑ p : E × E,
+          if M.counterfactualOutcome hacyc S x Y u p.2 = y ∧ ev p.1 then noisePair.1 p else 0) /
+        (∑ p : E × E, if ev p.1 then noisePair.1 p else 0) :=
+  rfl
+
+/-- When evidence `ev` is an endogenous factual observation `Obs = obs` with positive probability
+`0 < M.layer1Prob hacyc Obs obs u`, the two-world Layer 3 joint probability
+$P(\mathrm{obs}_{\emptyset}, y_x; u)$ divided by $P(\mathrm{obs}; u)$ equals
 `condCounterfactualProb`. -/
 theorem layer3Prob_two_div_layer1Prob_eq_condCounterfactualProb [DecidableEq E]
     (M : DiscoSCM U I E Dom) (hacyc : M.IsAcyclic)
@@ -504,7 +557,7 @@ theorem layer3Prob_two_div_layer1Prob_eq_condCounterfactualProb [DecidableEq E]
     (noisePair : ProbDist (E × E)) (noiseJoint : ProbDist (Fin 2 → E))
     (hjoint : ∀ p : E × E, noiseJoint.1 ![p.1, p.2] = noisePair.1 p)
     (hmarg : ∀ e₀ : E, (∑ e : Fin 2 → E, if e 0 = e₀ then noiseJoint.1 e else 0) =
-      M.noiseDist.1 e₀) (u : U) :
+      M.noiseDist.1 e₀) (u : U) (_hobs_pos : 0 < M.layer1Prob hacyc Obs obs u) :
     M.layer3Prob hacyc 2 (Fin.cases (∅ : Finset I) fun _ ↦ S) (Fin.cases x0 fun _ ↦ x)
         (Fin.cases Obs fun _ ↦ Y) (Fin.cases obs fun _ ↦ y) noiseJoint u /
         M.layer1Prob hacyc Obs obs u =
@@ -623,6 +676,7 @@ theorem individual_valuation_eq (M : DiscoSCM U I E Dom) (hacyc : M.IsAcyclic)
 
 omit [∀ i, DecidableEq (Dom i)] in
 /-- Marginal evidence probability `P(ev)` across population `U`. -/
+@[expose]
 noncomputable def evidenceMarginalProb (M : DiscoSCM U I E Dom)
     (ev : U → E → Prop) [∀ u, DecidablePred (ev u)] : ℝ :=
   ∑ u : U, M.unitDist.1 u * (∑ e : E, if ev u e then M.noiseDist.1 e else 0)
@@ -637,6 +691,7 @@ theorem evidenceMarginalProb_def (M : DiscoSCM U I E Dom)
 
 omit [∀ i, DecidableEq (Dom i)] in
 /-- **Abduction Posterior** $P(u \mid e)$ over population `U` given observed evidence `ev`. -/
+@[expose]
 noncomputable def abductPosterior (M : DiscoSCM U I E Dom)
     (ev : U → E → Prop) [∀ u, DecidablePred (ev u)]
     (hev_pos : 0 < M.evidenceMarginalProb ev) : ProbDist U :=
@@ -670,6 +725,7 @@ theorem abductPosterior_apply (M : DiscoSCM U I E Dom)
 
 /-- Population-level counterfactual conditional probability $P(Y(x) = y \mid e)$ under
 independent counterfactual noise $E(x)$ sharing the law of $E$. -/
+@[expose]
 noncomputable def populationCounterfactualCondProb (M : DiscoSCM U I E Dom) (hacyc : M.IsAcyclic)
     (S : Finset I) (x : ∀ i : S, Dom i.1) (Y : Finset I) (y : ∀ i : Y, Dom i.1)
     (ev : U → E → Prop) [∀ u, DecidablePred (ev u)] : ℝ :=
@@ -678,6 +734,17 @@ noncomputable def populationCounterfactualCondProb (M : DiscoSCM U I E Dom) (hac
         if M.counterfactualOutcome hacyc S x Y u p.2 = y ∧ ev u p.1
         then M.noiseDist.1 p.1 * M.noiseDist.1 p.2 else 0) /
     M.evidenceMarginalProb ev
+
+/-- Definitional unfolding of `DiscoSCM.populationCounterfactualCondProb`. -/
+theorem populationCounterfactualCondProb_def (M : DiscoSCM U I E Dom) (hacyc : M.IsAcyclic)
+    (S : Finset I) (x : ∀ i : S, Dom i.1) (Y : Finset I) (y : ∀ i : Y, Dom i.1)
+    (ev : U → E → Prop) [∀ u, DecidablePred (ev u)] :
+    M.populationCounterfactualCondProb hacyc S x Y y ev =
+      (∑ u : U, M.unitDist.1 u *
+          ∑ p : E × E,
+            if M.counterfactualOutcome hacyc S x Y u p.2 = y ∧ ev u p.1
+            then M.noiseDist.1 p.1 * M.noiseDist.1 p.2 else 0) /
+        M.evidenceMarginalProb ev := by rfl
 
 /-- **Population-Level Valuations (Abduction–Valuation–Reduction)**: for any observed evidence
 trace `ev` with `P(ev) > 0`, the population-level counterfactual valuation $P(Y(x) = y \mid e)$

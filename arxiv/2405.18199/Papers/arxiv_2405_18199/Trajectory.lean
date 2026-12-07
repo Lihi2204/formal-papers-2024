@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kwangjun Ahn, Ashok Cutkosky, "Adam with
    model exponential moving average is effective for nonconvex optimization", arXiv:2405.18199
-   (v1), https://arxiv.org/abs/2405.18199v1. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2405.18199v2. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -25,7 +25,7 @@ import TauCeti.Probability.Independence.InfinitePi
 
 This module defines the i.i.d. `(Exp(1), ν)` product probability space, the causal execution of
 Algorithm 1, and the empirical exponential moving average (EMA) law `y_t` from
-Ahn and Cutkosky (`arXiv:2405.18199v1`), under standard Lean axioms.
+Ahn and Cutkosky (`arXiv:2405.18199v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -40,7 +40,7 @@ Ahn and Cutkosky (`arXiv:2405.18199v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-From `main_neurips.tex` (`arXiv:2405.18199v1`):
+From `main_neurips.tex` (`arXiv:2405.18199v2`):
 
 * Section 3, `\label{alg:o2nc}`: `o2ncMeasure`, `o2ncPrefix`, `o2ncX`, `o2ncZ`, `o2ncG`,
   `o2ncXBar`.

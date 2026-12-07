@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tom de Jong, Martín Hötzel Escardó,
-   "Continuous and algebraic domains in univalent foundations", arXiv:2407.06956,
+   "Continuous and algebraic domains in univalent foundations", arXiv:2407.06956v5,
    https://arxiv.org/abs/2407.06956, DOI: https://doi.org/10.1016/j.jpaa.2025.108072. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -17,9 +17,9 @@ public import Papers.arxiv_2407_06956.Foundations
 # Inductive Dyadic Rationals and Their Strict Order (Section 8.2)
 
 Formalization of the inductive dyadic rationals `Dyadic` in `(-1, 1)` and their strict order
-`Dyadic.ltRel` / `Dyadic.lt` with all order properties from Section 8.2 (`\label{sec:dyadics}`,
-lines 3639–3744) of Tom de Jong and Martín Hötzel Escardó, *Continuous and algebraic domains in
-univalent foundations* (`submission.tex`, `arXiv:2407.06956`).
+`Dyadic.ltRel` / `Dyadic.lt` with all order properties from Section 8.2 (lines 3639–3744) of
+Tom de Jong and Martín Hötzel Escardó, *Continuous and algebraic domains in univalent
+foundations* (`submission.tex`, `arXiv:2407.06956v5`).
 
 ## Main declarations
 
@@ -30,7 +30,7 @@ univalent foundations* (`submission.tex`, `arXiv:2407.06956`).
   `Dyadic.ltRelTrans`, `instDecidableRelDyadicLt`.
 - **Order-theoretic properties** (Sec. 8.2, ll. 3694–3704): `IsTrichotomous`, `IsDense`,
   `IsDenseUnrestricted`, `HasNoEndpoints`, with `_iff` and dot-notation API lemmas.
-- **Properties of `(Dyadic, ≺)`** (`\label{dyadics-order-properties}`, ll. 3706–3743):
+- **Properties of `(Dyadic, ≺)`** (Lemma 8.18, ll. 3706–3743):
   `Dyadic.ltRel_isProp`, `dyadics_trans`, `dyadics_irrefl`, `dyadics_asym`, `dyadics_trichotomy_or`,
   `dyadics_trichotomous`, `dyadics_left_lt_self`, `dyadics_self_lt_right`,
   `dyadics_left_lt_self_lt_right` (`(\dagger)` l. 3718), `dyadics_noEndpoints`, `dyadics_dense`,
@@ -38,21 +38,21 @@ univalent foundations* (`submission.tex`, `arXiv:2407.06956`).
 
 ## Source correspondence
 
-- Section 8.2 (`\label{sec:dyadics}`, ll. 3639–3744):
+- Section 8.2 (ll. 3639–3744):
   - Definition (`Dyadics`, `\dyadics`, `\prec`, ll. 3659–3681) -> `Dyadic`, `Dyadic.ltRel`,
     `Dyadic.lt`.
   - Lemma (ll. 3683–3692) -> `instDecidableEqDyadic`, `dyadic_isSet`.
   - Definition (ll. 3694–3704) -> `IsTrichotomous`, `IsDense`, `IsDenseUnrestricted`,
     `HasNoEndpoints`.
-  - Lemma `\label{dyadics-order-properties}` (ll. 3706–3743) -> `Dyadic.ltRel_isProp`,
+  - Lemma 8.18 (ll. 3706–3743) -> `Dyadic.ltRel_isProp`,
     `dyadics_trans`, `dyadics_irrefl`, `dyadics_trichotomous`, `dyadics_left_lt_self_lt_right`
-    (`\label{left-and-right-in-order}`), `dyadics_noEndpoints`, `dyadics_dense`,
+    (Eq. (†)), `dyadics_noEndpoints`, `dyadics_dense`,
     `dyadics_order_properties`.
 -/
 
 namespace Papers.arxiv_2407_06956
 
-@[expose] public section
+public section
 
 /-! ### Inductive dyadics, decidable equality, and sethood (Sec. 8.2, ll. 3659–3692) -/
 
@@ -100,6 +100,7 @@ theorem dyadic_isSet : IsSet Dyadic := by
 
 /-- Strict order relation `x ≺ y` on `Dyadic` valued in `Type 0` (`\mathcal{U}_0`), matching the
 3-by-3 inductive definition in `submission.tex` (Sec. 8.2, ll. 3667–3680). -/
+@[expose]
 def Dyadic.ltRel : Dyadic → Dyadic → Type
   | .middle, .middle => ZeroU.{0}
   | .left _, .middle => OneU.{0}
@@ -112,6 +113,7 @@ def Dyadic.ltRel : Dyadic → Dyadic → Type
   | .right x, .right y => Dyadic.ltRel x y
 
 /-- `Prop`-valued strict order `x ≺ y` on `Dyadic`, equivalent to `Nonempty (Dyadic.ltRel x y)`. -/
+@[expose]
 def Dyadic.lt (x y : Dyadic) : Prop :=
   Nonempty (Dyadic.ltRel x y)
 
@@ -156,6 +158,7 @@ theorem Dyadic.lt_of_ltRel {x y : Dyadic} (h : Dyadic.ltRel x y) : Dyadic.lt x y
   Iff.rfl
 
 /-- Constructive extraction of a `Dyadic.ltRel x y` witness from `Dyadic.lt x y`. -/
+@[expose]
 def Dyadic.ltRelOfLt : (x y : Dyadic) → Dyadic.lt x y → Dyadic.ltRel x y
   | .middle, .middle => fun h ↦ False.elim (Dyadic.not_lt_middle_middle h)
   | .left _, .middle => fun _ ↦ OneU.star
@@ -189,6 +192,7 @@ instance instDecidableRelDyadicLt : DecidableRel Dyadic.lt
 
 /-- A binary relation `r` on `X` is *trichotomous* if for all `x, y : X`, exactly one of
 `r x y`, `x = y`, or `r y x` holds (Sec. 8.2, ll. 3697–3698). -/
+@[expose]
 def IsTrichotomous {X : Type*} (r : X → X → Prop) : Prop :=
   ∀ x y : X,
     (r x y ∧ x ≠ y ∧ ¬ r y x) ∨
@@ -242,6 +246,7 @@ theorem IsTrichotomous.asym {X : Type*} {r : X → X → Prop} (h : IsTrichotomo
 /-- A binary relation `r` on `X` is *dense* if for every `x, y : X` with `r x y`, there exists
 `z : X` such that `r x z` and `r z y` (the intended definition matching the proof at ll. 3722–3742
 of `submission.tex`). -/
+@[expose]
 def IsDense {X : Type*} (r : X → X → Prop) : Prop :=
   ∀ x y : X, r x y → ∃ z : X, r x z ∧ r z y
 
@@ -255,6 +260,7 @@ theorem IsDense.exists_between {X : Type*} {r : X → X → Prop} (h : IsDense r
 
 /-- Literal wording of density in `submission.tex` (Sec. 8.2, ll. 3699–3700), which omits the
 hypothesis `r x y`: for every `x, y : X`, there exists `z : X` with `r x z` and `r z y`. -/
+@[expose]
 def IsDenseUnrestricted {X : Type*} (r : X → X → Prop) : Prop :=
   ∀ x y : X, ∃ z : X, r x z ∧ r z y
 
@@ -264,6 +270,7 @@ theorem isDenseUnrestricted_iff {X : Type*} {r : X → X → Prop} :
 
 /-- A binary relation `r` on `X` is *without endpoints* if for every `x : X`, there exist
 `y, z : X` with `r y x` and `r x z` (Sec. 8.2, ll. 3701–3702). -/
+@[expose]
 def HasNoEndpoints {X : Type*} (r : X → X → Prop) : Prop :=
   ∀ x : X, ∃ y z : X, r y x ∧ r x z
 
@@ -281,7 +288,7 @@ theorem HasNoEndpoints.exists_above {X : Type*} {r : X → X → Prop} (h : HasN
   let ⟨_, z, _, hz⟩ := h x
   ⟨z, hz⟩
 
-/-! ### Properties of `(Dyadic, ≺)` (`\label{dyadics-order-properties}`, ll. 3706–3743) -/
+/-! ### Properties of `(Dyadic, ≺)` (Lemma 8.18, ll. 3706–3743) -/
 
 /-- `Dyadic.ltRel x y` is a proposition (`IsProp`) for all `x, y : Dyadic` (Sec. 8.2, l. 3707). -/
 theorem Dyadic.ltRel_isProp : ∀ x y : Dyadic, IsProp (Dyadic.ltRel x y)
@@ -334,6 +341,7 @@ theorem dyadics_trans {x y z : Dyadic} (hxy : Dyadic.lt x y) (hyz : Dyadic.lt y 
                   ((Dyadic.lt_right_right y' z').mp hyz))
 
 /-- Transitivity of the `Type 0`-valued strict order `Dyadic.ltRel`. -/
+@[expose]
 def Dyadic.ltRelTrans {x y z : Dyadic} (hxy : Dyadic.ltRel x y) (hyz : Dyadic.ltRel y z) :
     Dyadic.ltRel x z :=
   Dyadic.ltRelOfLt x z (dyadics_trans (Dyadic.lt_of_ltRel hxy) (Dyadic.lt_of_ltRel hyz))
@@ -372,19 +380,19 @@ theorem dyadics_trichotomy_or : ∀ x y : Dyadic, Dyadic.lt x y ∨ x = y ∨ Dy
 theorem dyadics_trichotomous : IsTrichotomous Dyadic.lt :=
   isTrichotomous_iff.mpr ⟨dyadics_trichotomy_or, dyadics_irrefl, fun _ _ ↦ dyadics_asym⟩
 
-/-- Left half of `(\dagger)` (`\label{left-and-right-in-order}`, l. 3718): `left x ≺ x`. -/
+/-- Left half of Eq. (†) (l. 3718): `left x ≺ x`. -/
 theorem dyadics_left_lt_self : ∀ x : Dyadic, Dyadic.lt (.left x) x
   | .middle => Dyadic.lt_left_middle .middle
   | .left x => (Dyadic.lt_left_left (.left x) x).mpr (dyadics_left_lt_self x)
   | .right x => Dyadic.lt_left_right x x
 
-/-- Right half of `(\dagger)` (`\label{left-and-right-in-order}`, l. 3718): `x ≺ right x`. -/
+/-- Right half of Eq. (†) (l. 3718): `x ≺ right x`. -/
 theorem dyadics_self_lt_right : ∀ x : Dyadic, Dyadic.lt x (.right x)
   | .middle => Dyadic.lt_middle_right .middle
   | .left x => Dyadic.lt_left_right x x
   | .right x => (Dyadic.lt_right_right x (.right x)).mpr (dyadics_self_lt_right x)
 
-/-- Formula `(\dagger)` (`\label{left-and-right-in-order}`, Sec. 8.2, ll. 3717–3719):
+/-- Eq. (†) (Sec. 8.2, ll. 3717–3719):
 for every `x : Dyadic`, `left x ≺ x` and `x ≺ right x`. -/
 theorem dyadics_left_lt_self_lt_right (x : Dyadic) :
     Dyadic.lt (.left x) x ∧ Dyadic.lt x (.right x) :=
@@ -435,7 +443,7 @@ theorem dyadics_not_dense_unrestricted : ¬ IsDenseUnrestricted Dyadic.lt := by
   obtain ⟨z, h1, h2⟩ := h .middle .middle
   exact dyadics_irrefl .middle (dyadics_trans h1 h2)
 
-/-- Lemma `\label{dyadics-order-properties}` (Sec. 8.2, ll. 3706–3743):
+/-- Lemma 8.18 (Sec. 8.2, ll. 3706–3743):
 `Dyadic.ltRel` is proposition-valued and `Dyadic.lt` is transitive, irreflexive, trichotomous,
 dense (`IsDense`), and without endpoints (`HasNoEndpoints`). -/
 theorem dyadics_order_properties :

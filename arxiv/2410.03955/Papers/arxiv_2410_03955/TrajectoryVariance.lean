@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gang Li, Wendi Yu, Yao Yao, Wei Tong,
    Yingbin Liang, Qihang Lin, Tianbao Yang, "A Retention-Centric Framework for Continual
-   Learning with Guaranteed Model Developmental Safety", arXiv:2410.03955 (v1),
+   Learning with Guaranteed Model Developmental Safety", arXiv:2410.03955 (v4),
    https://arxiv.org/abs/2410.03955. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Multi-Step Trajectory Integrability and Unconditional Variance Recursions
 
 This module lifts the one-step stochastic variance bounds of `ValueVariance`,
-`CompositionalGradVariance`, and `PenaltyGradVariance` (Lemmas 5--9 of `arXiv:2410.03955v1`) from
+`CompositionalGradVariance`, and `PenaltyGradVariance` (Lemmas 5--9 of `arXiv:2410.03955v4`) from
 conditional expectations on `StepDraw` to full multi-step expectations over
 `Hist Ω₀ (StepDraw n₀ b₀ m bc Ξ) t` equipped with `histMeasure μ₀ (stepMeasure n₀ b₀ m bc μ) t`
 under standard Lean axioms.
@@ -38,7 +38,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-* `arxiv_version.tex` (`arXiv:2410.03955v1`):
+* `arxiv_version.tex` (`arXiv:2410.03955v4`):
   * Multi-step trajectory expectations in Lemmas 5--9 (`\label{eqn:lemma1}`, lines 1666--2081):
     `penaltyRun_step_integrable_and_bounds`, `penaltyRun_integrablePenaltyVariances`.
 

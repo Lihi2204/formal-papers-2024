@@ -23,12 +23,12 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 /-!
 # Normalized Electric-Field Spinor Modes and Dispersion Relation
 
-Formalization of Section II (`\label{sec:Analytical solutions}`, lines 250–300) of
+Formalization of Section II (lines 250–300) of
 `manuscript.tex`: boundary elimination, ratio-free mode profile
 $M(\xi)$, normalized electric-field spinors (`electricModeSpinor`), unit $L^2([-L/2, L/2])$
 normalization, dispersion determinant `rvDispersionDet`, complete spectral equivalence at $F \neq
 0$,
-equivalence with Eq. (25) when $R(\xi_1) \neq 0$, regularizing phase reality identity, and joint
+equivalence with Eq. (30) when $R(\xi_1) \neq 0$, regularizing phase reality identity, and joint
 non-vacuity witness.
 
 ## Formalization Notes
@@ -75,7 +75,7 @@ theorem modeProfileM_def (v : Valley) (F κ_y ε L : ℝ) (ξ : ℝ) :
       rvR ξ₁ μv νv lam * rvV (ξ : ℂ) μv νv lam - rvV ξ₁ μv νv lam * rvR (ξ : ℂ) μv νv lam := (rfl)
 @[simp] theorem modeProfileM_xiUpper (v : Valley) (F κ_y ε L : ℝ) :
     modeProfileM v F κ_y ε L (xiUpper F ε L) = 0 := by rw [modeProfileM_def]; ring
-/-- Relation `\label{eq:DiracEquation4GNRSingleComponentphiBEfieldCrelation}`: when
+/-- Relation Eq. (22): when
 $\psi_v(L/2; c_1, c_2)_1 = 0$ and $R(\xi_1) \neq 0$,
 $c_1 = - c_2 V(\xi_1) / R(\xi_1)$. -/
 theorem c1_eq_neg_c2_mul_div_of_bc_upper {v : Valley} {F κ_y ε L : ℝ} {c₁ c₂ : ℂ}
@@ -88,7 +88,7 @@ theorem c1_eq_neg_c2_mul_div_of_bc_upper {v : Valley} {F κ_y ε L : ℝ} {c₁ 
         ((v.sign : ℂ) * rvParamNu F) (rvParamLambda F κ_y)) := by
   rw [rvFieldSpinor_apply_one_eq_rvR_rvV, shiftedCoord_upper, mul_eq_zero] at hbc
   field_simp [hR]; linear_combination hbc.resolve_left (Complex.exp_ne_zero _)
-/-- Relation `\label{eq:DiracEquation4GNRSingleComponentphiBEfieldCrelation1}`: when
+/-- Relation Eq. (23): when
 $\psi_v(-L/2; c_1, c_2)_1 = 0$ and $R(\xi_2) \neq 0$,
 $c_1 = - c_2 V(\xi_2) / R(\xi_2)$. -/
 theorem c1_eq_neg_c2_mul_div_of_bc_lower {v : Valley} {F κ_y ε L : ℝ} {c₁ c₂ : ℂ}
@@ -115,7 +115,7 @@ theorem rvFieldSpinor_phiB_eq_modeProfileM (v : Valley) (F κ_y ε L : ℝ) (d :
   dsimp only; rw [rvFieldSpinor_apply_one_eq_rvR_rvV, modeProfileM_def]; ring
 /-- Boundary-eliminated $\phi_A$ formula in terms of $M_v(\xi)$ and $M_v'(\xi)$ when
 $(c_1, c_2) = (-d V(\xi_1), d R(\xi_1))$, for $F \neq 0$ and $\xi(x) \neq 0$, matching
-`\label{eq:DiracEquation4GNRSingleComponentphiAEfieldGenSol}`. -/
+Eq. (26). -/
 theorem rvFieldSpinor_phiA_eq_modeProfileM (v : Valley) {F : ℝ} (hF : F ≠ 0)
     (κ_y ε L : ℝ) (d : ℂ) {x : ℝ} (hξ : shiftedCoord F ε x ≠ 0) :
     let μv := (v.sign : ℂ) * rvParamMu κ_y; let νv := (v.sign : ℂ) * rvParamNu F
@@ -337,7 +337,7 @@ section DispersionRelation
 
 /-- Exact ratio-free dispersion determinant for the electric-field Dirac stripe:
 $\Delta_v(F, \kappa_y, \varepsilon, L) = R(\xi_1) V(\xi_2) - R(\xi_2) V(\xi_1)$, matching
-`\label{eq:DiracEquation4GNRDispersionRelation}` and equal to `modeProfileM` at $\xi_2$. -/
+Eq. (30) and equal to `modeProfileM` at $\xi_2$. -/
 noncomputable def rvDispersionDet (v : Valley) (F κ_y ε L : ℝ) : ℂ :=
   let μv := (v.sign : ℂ) * rvParamMu κ_y; let νv := (v.sign : ℂ) * rvParamNu F
   let lam := rvParamLambda F κ_y
@@ -395,7 +395,7 @@ theorem exists_nontrivial_isValleyDiracMode_iff_rvDispersionDet (v : Valley) {F 
           (satisfiesHardWallBC_rvFieldSpinor_iff_modeProfileM v F κ_y ε L one_ne_zero).mpr hM⟩,
       fun hz ↦ electricModeUnnorm_ne_zero v hF κ_y ε L 0 (congrFun hz 0)⟩
 /-- Equivalence between `rvDispersionDet v F κ_y ε L = 0` and the literal factored dispersion
-equation `\label{eq:DiracEquation4GNRDispersionRelation}` with
+equation Eq. (30) with
 `M_paper(\xi_2) = M_v(\xi_2) / R(\xi_1)`
 when $R(\xi_1) \neq 0$. -/
 theorem rvDispersionDet_eq_zero_iff_eq25 (v : Valley) (F κ_y ε L : ℝ)
@@ -412,7 +412,7 @@ theorem rvDispersionDet_eq_zero_iff_eq25 (v : Valley) (F κ_y ε L : ℝ)
   rw [div_mul_cancel₀ _ hR₁, modeProfileM_xiLower_eq_rvDispersionDet, mul_eq_zero]
   exact ⟨fun h ↦ Or.inr h, fun h ↦ h.resolve_left (Complex.exp_ne_zero _)⟩
 /-- **Regularizing phase reality identity** (repaired
-`\label{eq:DiracEquation4GNRDispersionRelation}`): for every valley `v` and real `(F, κ_y, ε, L)`,
+Eq. (30)): for every valley `v` and real `(F, κ_y, ε, L)`,
 the phase-dressed dispersion determinant
 $\exp(\mathrm{sign}(v) i F (\xi_1^2 + \xi_2^2) / 2) \, \Delta_v(F, \kappa_y, \varepsilon, L)$
 has vanishing imaginary part (i.e., is purely real). -/

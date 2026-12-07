@@ -15,15 +15,15 @@ public import Papers.arxiv_2404_01963.HelixClassification
 /-!
 # Canonical Helices, Explicit Tritension Evaluation, and Repaired Classification
 
-This module formalizes the two canonical helix parametrizations `\label{parametrizations}` and
-`\label{parametrizations-2}` of Montaldo and Ratto, `arXiv:2404.01963` (v1), proves their
-isometry-equivalence with the general exponential family `\label{parametrizations-c2}`, computes
-their exact tritension fields under `\label{3-harmonicity-curves}`, and proves the sharp
-repaired version of Theorem `\ref{Th-main-Existence}`.
+This module formalizes the two canonical helix parametrizations in Eq. (3.1) and
+Section 4 (`main.tex:497-499`) of Montaldo and Ratto, `arXiv:2404.01963` (v1), proves their
+isometry-equivalence with the general exponential family in Eq. (4.14), computes
+their exact tritension fields under Eq. (2.11), and proves the sharp
+repaired version of Theorem 3.2.
 
 ## Main declarations
 
-* **Canonical helices (`\label{parametrizations}` and `\label{parametrizations-2}`)**:
+* **Canonical helices (Eq. (3.1) and Section 4, `main.tex:497-499`)**:
   `canonicalHelixPlus`, `canonicalHelixMinus`, `canonicalHelixPlus_eq_expHelix`,
   `canonicalHelixMinus_eq_expHelix`, `xReflIsom_comp_canonicalHelixPlus`, and the full isometry
   equivalence `exists_isom_expHelix_eq`.
@@ -32,7 +32,7 @@ repaired version of Theorem `\ref{Th-main-Existence}`.
   `curveTritension_canonicalHelixPlus_eq`, `curveTritension_canonicalHelixMinus_eq`,
   `not_isProperTriharmonicCurve_canonicalHelixPlus`, and
   `not_isProperTriharmonicCurve_canonicalHelixMinus`.
-* **Repaired Theorem `\ref{Th-main-Existence}`**:
+* **Repaired Theorem 3.2**:
   `curveTritensionWithFlippedCurvatureSignWithin`,
   `IsProperTriharmonicCurveWithFlippedCurvatureSignWithin`,
   `exists_isProperTriharmonicHelixWithFlippedCurvatureSign_iff`,
@@ -41,16 +41,17 @@ repaired version of Theorem `\ref{Th-main-Existence}`.
 
 ## Formalization notes
 
-* In Section 3 (`\label{Th-main-Existence}`, line 318) and Section 4 (lines 470 and 496),
+* In Section 3 (Theorem 3.2, line 318) and Section 4 (lines 470 and 496),
   `arXiv:2404.01963` (v1) asserts that `canonicalHelixPlus` ($a = 1/2, b = 1/2$,
-  `\label{parametrizations}`) and `canonicalHelixMinus` ($a = 1/2, b = -1/2$,
-  `\label{parametrizations-2}`) are proper triharmonic under `\label{3-harmonicity-curves}`.
-  Under `\label{3-harmonicity-curves}`, both satisfy
+  Eq. (3.1)) and `canonicalHelixMinus` ($a = 1/2, b = -1/2$,
+  Section 4, `main.tex:497-499`) are proper triharmonic under Eq. (2.11).
+  Under Eq. (2.11), both satisfy
   $\tau_3(\gamma_\pm)(s) = \frac{1}{4}N(s) \neq 0$ (`curveTritension_canonicalHelixPlus_eq`,
-  `curveTritension_canonicalHelixMinus_eq`). Reversing the sign of the torsional curvature term in
-  `\label{3-harmonicity-curves}` (via the normal-plane projection $(\nabla_T^2 T)^\perp$) recovers
-  Theorem `\ref{Th-main-Existence}` (`exists_isProperTriharmonicHelixWithFlippedCurvatureSign_iff`)
-  with both $b = 1/2$ and $b = -1/2$ and uniqueness up to isometries of `Sol`.
+  `curveTritension_canonicalHelixMinus_eq`). Reversing the sign of only the $T$-orthogonal
+  (normal-plane) part $(\nabla_T^2 T)^\perp$ of the second curvature term in Eq. (2.11)
+  (via $+2 R((\nabla_T^2 T)^\perp, \nabla_T T) T$) recovers Theorem 3.2
+  (`exists_isProperTriharmonicHelixWithFlippedCurvatureSign_iff`) with both $b = 1/2$ and
+  $b = -1/2$ and uniqueness up to isometries of `Sol`.
 -/
 
 public section
@@ -62,9 +63,9 @@ noncomputable section
 
 namespace Papers.arxiv_2404_01963
 
-/-! ### 1. Canonical helices `\label{parametrizations}` and `\label{parametrizations-2}` -/
+/-! ### 1. Canonical helices (Eq. (3.1) and Section 4, `main.tex:497-499`) -/
 
-/-- Canonical helix `\label{parametrizations}` with $a = 1/2$ and $b = 1/2$:
+/-- Canonical helix (Eq. (3.1)) with $a = 1/2$ and $b = 1/2$:
 $$\gamma_+(s) = \frac{1}{\sqrt{2}}\left(-e^{-s/\sqrt{2}},\, e^{s/\sqrt{2}},\, s\right).$$ -/
 @[expose] def canonicalHelixPlus (s : ℝ) : Sol :=
   mk (-1 / √2 * exp (-s / √2)) (1 / √2 * exp (s / √2)) (s / √2)
@@ -78,7 +79,7 @@ $$\gamma_+(s) = \frac{1}{\sqrt{2}}\left(-e^{-s/\sqrt{2}},\, e^{s/\sqrt{2}},\, s\
 @[simp, grind =] theorem z_canonicalHelixPlus (s : ℝ) :
     (canonicalHelixPlus s).z = s / √2 := by simp [canonicalHelixPlus]
 
-/-- Canonical helix `\label{parametrizations-2}` with $a = 1/2$ and $b = -1/2$:
+/-- Canonical helix (Section 4, `main.tex:497-499`) with $a = 1/2$ and $b = -1/2$:
 $$\gamma_-(s) = \frac{1}{\sqrt{2}}\left(e^{-s/\sqrt{2}},\, e^{s/\sqrt{2}},\, s\right).$$ -/
 @[expose] def canonicalHelixMinus (s : ℝ) : Sol :=
   mk (1 / √2 * exp (-s / √2)) (1 / √2 * exp (s / √2)) (s / √2)
@@ -141,7 +142,7 @@ theorem canonicalHelixMinus_eq_expHelix :
   · simp only [z_canonicalHelixMinus, z_expHelix, log_one, mul_zero, zero_add]
     ring
 
-/-! ### 2. Isometry equivalence with `\label{parametrizations-c2}` -/
+/-! ### 2. Isometry equivalence with Eq. (4.14) -/
 
 private lemma exp_half_log {c₂ : ℝ} (hc₂ : 0 < c₂) : exp (1 / 2 * log c₂) = √c₂ := by
   rw [mul_comm, exp_mul, exp_log hc₂, ← sqrt_eq_rpow]
@@ -157,7 +158,7 @@ private lemma sqrt_half_mul_neg (c₂ : ℝ) : √((1 - (-(1 / √2)) ^ 2) * c�
   rw [neg_sq, sqrt_half_mul_pos]
 
 /-- **Isometry equivalence (`main.tex`, lines 490 & 500)**: Every exponential helix in
-`\label{parametrizations-c2}` with $c_1 \in \{1/\sqrt{2}, -1/\sqrt{2}\}$, $\sigma_x, \sigma_y \in
+Eq. (4.14) with $c_1 \in \{1/\sqrt{2}, -1/\sqrt{2}\}$, $\sigma_x, \sigma_y \in
 \{-1, 1\}$, $c_2 > 0$, and $c_x, c_y \in \mathbb{R}$ is congruent by a Riemannian isometry of `Sol`
 to `canonicalHelixPlus` when $\sigma_x \sigma_y = 1$ ($b = 1/2$) and to `canonicalHelixMinus` when
 $\sigma_x \sigma_y = -1$ ($b = -1/2$). -/
@@ -265,7 +266,7 @@ theorem exists_isom_expHelix_eq {σx σy c₁ c₂ cx cy : ℝ}
 
 /-! ### 3. Frenet invariants and exact tritension on `canonicalHelixPlus` / `Minus` -/
 
-/-- `canonicalHelixPlus` (`\label{parametrizations}`) is a global Frenet helix in `Sol` with
+/-- `canonicalHelixPlus` (Eq. (3.1)) is a global Frenet helix in `Sol` with
 geodesic curvature $a = 1/2$ and torsion $b = 1/2$. -/
 theorem isSolFrenetHelix_canonicalHelixPlus :
     IsSolFrenetHelix canonicalHelixPlus (1 / 2) (1 / 2) := by
@@ -285,7 +286,7 @@ theorem isSolFrenetHelix_canonicalHelixPlus :
   · exact ha.symm
   · exact hb.symm
 
-/-- `canonicalHelixMinus` (`\label{parametrizations-2}`) is a global Frenet helix in `Sol` with
+/-- `canonicalHelixMinus` (Section 4, lines 497–499) is a global Frenet helix in `Sol` with
 geodesic curvature $a = 1/2$ and torsion $b = -1/2$. -/
 theorem isSolFrenetHelix_canonicalHelixMinus :
     IsSolFrenetHelix canonicalHelixMinus (1 / 2) (-(1 / 2)) := by
@@ -436,8 +437,8 @@ private lemma inv_sqrt2_pos_ne_lt :
   rw [div_pow, one_pow, sq_sqrt (by norm_num)]
   norm_num
 
-/-- **Explicit tritension along `canonicalHelixPlus` (`\label{parametrizations}`)**:
-Under `\label{3-harmonicity-curves}`, $\tau_3(\gamma_+)(s) = \frac{1}{4} N(s) \neq 0$ for every
+/-- **Explicit tritension along `canonicalHelixPlus` (Eq. (3.1))**:
+Under Eq. (2.11), $\tau_3(\gamma_+)(s) = \frac{1}{4} N(s) \neq 0$ for every
 $s \in \mathbb{R}$. -/
 theorem curveTritension_canonicalHelixPlus_eq (s : ℝ) :
     curveTritension solModelWithCorners solLeviCivita canonicalHelixPlus s =
@@ -472,8 +473,8 @@ theorem curveTritension_canonicalHelixPlus_eq (s : ℝ) :
   rw [hcoeff]
   simp
 
-/-- **Explicit tritension along `canonicalHelixMinus` (`\label{parametrizations-2}`)**:
-Under `\label{3-harmonicity-curves}`, $\tau_3(\gamma_-)(s) = \frac{1}{4} N(s) \neq 0$ for every
+/-- **Explicit tritension along `canonicalHelixMinus` (Section 4, lines 497–499)**:
+Under Eq. (2.11), $\tau_3(\gamma_-)(s) = \frac{1}{4} N(s) \neq 0$ for every
 $s \in \mathbb{R}$. -/
 theorem curveTritension_canonicalHelixMinus_eq (s : ℝ) :
     curveTritension solModelWithCorners solLeviCivita canonicalHelixMinus s =
@@ -508,26 +509,29 @@ theorem curveTritension_canonicalHelixMinus_eq (s : ℝ) :
   rw [hcoeff]
   simp
 
-/-- Counterexample witness for Erratum #2 (`\label{parametrizations}`): `canonicalHelixPlus` is not
-proper triharmonic under `\label{3-harmonicity-curves}`. -/
+/-- Counterexample witness for Erratum #2 (Eq. (3.1)): `canonicalHelixPlus` is not
+proper triharmonic under Eq. (2.11). -/
 theorem not_isProperTriharmonicCurve_canonicalHelixPlus :
     ¬ IsProperTriharmonicCurve solModelWithCorners solLeviCivita canonicalHelixPlus :=
   not_isProperTriharmonicHelix isSolFrenetHelix_canonicalHelixPlus
 
-/-- Counterexample witness for Erratum #2 (`\label{parametrizations-2}`): `canonicalHelixMinus`
-is not proper triharmonic under `\label{3-harmonicity-curves}`. -/
+/-- Counterexample witness for Erratum #2 (Section 4, lines 497–499): `canonicalHelixMinus`
+is not proper triharmonic under Eq. (2.11). -/
 theorem not_isProperTriharmonicCurve_canonicalHelixMinus :
     ¬ IsProperTriharmonicCurve solModelWithCorners solLeviCivita canonicalHelixMinus :=
   not_isProperTriharmonicHelix isSolFrenetHelix_canonicalHelixMinus
 
-/-! ### 4. Repaired Theorem `\ref{Th-main-Existence}` with flipped torsional curvature sign -/
+/-! ### 4. Repaired Theorem 3.2 with flipped torsional curvature sign -/
 
-/-- The curve tritension operator `\label{3-harmonicity-curves}` with the sign of the torsional
-curvature term reversed (`+ 2 R((\nabla_T^2 T)^\perp, \nabla_T T) T`, where
+/-- The curve tritension operator in Eq. (2.11) modified by reversing the sign of
+the $T$-orthogonal (torsional) part of the second curvature term
+(`+ 2 R((\nabla_T^2 T)^\perp, \nabla_T T) T`, where
 $(\nabla_T^2 T)^\perp = \nabla_T^2 T - \langle \nabla_T^2 T, T \rangle T
 = \kappa' N + \kappa\tau B$),
-matching the sign convention in `\label{Tau3-EqN}`. -/
-@[expose] def curveTritensionWithFlippedCurvatureSignWithin (γ : ℝ → Sol) (U : Set ℝ) (s : ℝ) :
+which flips $-2\kappa^2\tau B_3 T_3$ to $+2\kappa^2\tau B_3 T_3$ in Eq. (2.13) and
+recovers Theorem 3.2. -/
+@[expose]
+def curveTritensionWithFlippedCurvatureSignWithin (γ : ℝ → Sol) (U : Set ℝ) (s : ℝ) :
     TangentSpace solModelWithCorners (γ s) :=
   let T := curveVelocityWithin solModelWithCorners γ U s
   let D2T :=
@@ -547,7 +551,8 @@ def IsProperTriharmonicCurveWithFlippedCurvatureSignWithin (γ : ℝ → Sol) (U
 /-- Principal-normal component of `curveTritensionWithFlippedCurvatureSignWithin` along a Frenet
 curve in `Sol`: differs from `triharmonicEqN` by reversing the sign of the
 $2\kappa^2\tau B_3 T_3$ term. -/
-@[expose] def triharmonicEqNFlipped (γ : ℝ → Sol) (U : Set ℝ) (s : ℝ) : ℝ :=
+@[expose]
+def triharmonicEqNFlipped (γ : ℝ → Sol) (U : Set ℝ) (s : ℝ) : ℝ :=
   let κ := solGeodesicCurvature γ U
   let τ := solTorsion γ U
   let T3 := frameCoord3 (γ s) (solUnitTangent γ U s)
@@ -556,7 +561,8 @@ $2\kappa^2\tau B_3 T_3$ term. -/
 
 /-- Binormal component of `curveTritensionWithFlippedCurvatureSignWithin` along a Frenet curve in
 `Sol`: shifts `triharmonicEqB` by $-4\kappa^2\tau N_3 T_3$. -/
-@[expose] def triharmonicEqBRepaired (γ : ℝ → Sol) (U : Set ℝ) (s : ℝ) : ℝ :=
+@[expose]
+def triharmonicEqBRepaired (γ : ℝ → Sol) (U : Set ℝ) (s : ℝ) : ℝ :=
   let κ := solGeodesicCurvature γ U
   let τ := solTorsion γ U
   let T3 := frameCoord3 (γ s) (solUnitTangent γ U s)
@@ -1056,7 +1062,7 @@ private lemma flipped_helix_params {γ : ℝ → Sol} {U : Set ℝ} {a b : ℝ}
   exact ⟨σx, σy, c₁, c₂, cx, cy, hσx, hσy, hc1_pm, hc₂, ha_half,
     by rw [hb_eq, hc1_sq]; ring, heq⟩
 
-/-- **Repaired Theorem `\ref{Th-main-Existence}` (existence & parameter classification)**:
+/-- **Repaired Theorem 3.2 (existence & parameter classification)**:
 Under the repaired tritension operator `curveTritensionWithFlippedCurvatureSignWithin`, proper
 triharmonic Frenet helices in `Sol` exist if and only if $a = 1/2$ and $b = \pm 1/2$, with
 explicit global realizations `canonicalHelixPlus` ($b = 1/2$) and `canonicalHelixMinus`
@@ -1081,10 +1087,10 @@ theorem exists_isProperTriharmonicHelixWithFlippedCurvatureSign_iff (a b : ℝ) 
         isSolFrenetHelix_canonicalHelixMinus,
         isProperTriharmonicHelixWithFlippedCurvatureSign_canonicalHelixMinus⟩
 
-/-- **Repaired Theorem `\ref{Th-main-Existence}` (uniqueness up to isometries for $b = 1/2$)**:
+/-- **Repaired Theorem 3.2 (uniqueness up to isometries for $b = 1/2$)**:
 Every proper triharmonic Frenet helix $\gamma : U \to \mathrm{Sol}$ with $a = 1/2$ and $b = 1/2$
 on a nonempty connected open interval $U \subseteq \mathbb{R}$ is congruent on $U$, via a global
-Riemannian isometry $\Phi$ of `Sol`, to `canonicalHelixPlus` (`\label{parametrizations}`). -/
+Riemannian isometry $\Phi$ of `Sol`, to `canonicalHelixPlus` (Eq. (3.1)). -/
 theorem exists_isom_eq_canonicalHelixPlus_of_flipped {γ : ℝ → Sol} {U : Set ℝ}
     (hU : U.Nonempty) (hconn : IsPreconnected U)
     (hγ : IsSolFrenetHelixOn γ U (1 / 2) (1 / 2))
@@ -1096,10 +1102,10 @@ theorem exists_isom_eq_canonicalHelixPlus_of_flipped {γ : ℝ → Sol} {U : Set
   obtain ⟨Φ, hΦ⟩ := (exists_isom_expHelix_eq hσx hσy hc₁ hc₂).1 hprod
   exact ⟨Φ, fun s hs ↦ (heq hs).trans (hΦ s)⟩
 
-/-- **Repaired Theorem `\ref{Th-main-Existence}` (uniqueness up to isometries for $b = -1/2$)**:
+/-- **Repaired Theorem 3.2 (uniqueness up to isometries for $b = -1/2$)**:
 Every proper triharmonic Frenet helix $\gamma : U \to \mathrm{Sol}$ with $a = 1/2$ and $b = -1/2$
 on a nonempty connected open interval $U \subseteq \mathbb{R}$ is congruent on $U$, via a global
-Riemannian isometry $\Phi$ of `Sol`, to `canonicalHelixMinus` (`\label{parametrizations-2}`). -/
+Riemannian isometry $\Phi$ of `Sol`, to `canonicalHelixMinus` (Section 4, lines 497–499). -/
 theorem exists_isom_eq_canonicalHelixMinus_of_flipped {γ : ℝ → Sol} {U : Set ℝ}
     (hU : U.Nonempty) (hconn : IsPreconnected U)
     (hγ : IsSolFrenetHelixOn γ U (1 / 2) (-(1 / 2)))

@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ádám Sagmeister, "On the area of ordinary
-   hyperbolic reduced polygons", arXiv:2403.11360 (v1), https://arxiv.org/abs/2403.11360v1.
+   hyperbolic reduced polygons", arXiv:2403.11360 (v2), https://arxiv.org/abs/2403.11360v2.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import TauCeti.Analysis.Complex.UpperHalfPlane.Triangle.Convex
 
 Formalizes a direct disproof of the upper diameter inequality claimed in Section 3, Theorem 3.1
 (`\label{thm:diameterbound}`, `main.tex`, lines 144–149) of Ádám Sagmeister, *On the area of
-ordinary hyperbolic reduced polygons* (`arXiv:2403.11360v1`):
+ordinary hyperbolic reduced polygons* (`arXiv:2403.11360v2`):
 
 1. Every `CompactConvexPolygon n` defines a hyperbolic convex body `UpperHalfPlane.IsConvexBody`
    (`compactConvexPolygon_isConvexBody`).

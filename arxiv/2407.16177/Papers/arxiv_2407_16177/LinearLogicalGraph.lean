@@ -270,22 +270,21 @@ lemma LinearLogicalGraph.stepVertex_def {n : ℕ} {T : Type*} [Finite T]
     (G : LinearLogicalGraph n T) (v : G.I) (x : Fin n → ℝ) :
     G.stepVertex v x = match G.node v with
       | .single next => next
-      | .branch _ _ l next => next (affineSignPattern l x) := by
-  rfl
+      | .branch _ _ l next => next (affineSignPattern l x) := by rfl
 
 @[simp]
 lemma LinearLogicalGraph.stepVertex_of_single {n : ℕ} {T : Type*} [Finite T]
     (G : LinearLogicalGraph n T) (v : G.I) (x : Fin n → ℝ) (next : G.I ⊕ T)
     (h : G.node v = .single next) :
     G.stepVertex v x = next := by
-  rw [stepVertex_def, h]
+  rw [G.stepVertex_def, h]
 
 lemma LinearLogicalGraph.stepVertex_of_branch {n : ℕ} {T : Type*} [Finite T]
     (G : LinearLogicalGraph n T) (v : G.I) (x : Fin n → ℝ) (m : ℕ) (hm : 0 < m)
     (l : (Fin n → ℝ) →ᵃ[ℝ] (Fin m → ℝ)) (next : SignPattern m → G.I ⊕ T)
     (h : G.node v = .branch m hm l next) :
     G.stepVertex v x = next (affineSignPattern l x) := by
-  rw [stepVertex_def, h]
+  rw [G.stepVertex_def, h]
 
 /-- Every single step `G.stepVertex v x` traverses a valid directed edge of `G`. -/
 lemma LinearLogicalGraph.hasEdge_stepVertex {n : ℕ} {T : Type*} [Finite T]
@@ -346,8 +345,7 @@ noncomputable def LinearLogicalGraph.eval {n : ℕ} {T : Type*} [Finite T]
 
 lemma LinearLogicalGraph.eval_def {n : ℕ} {T : Type*} [Finite T]
     (G : LinearLogicalGraph n T) (x : Fin n → ℝ) :
-    G.eval x = G.evalFrom G.source x := by
-  rfl
+    G.eval x = G.evalFrom G.source x := by rfl
 
 /-- The restriction $f_{G,L} : D \to T$ of the linear logical function determined by `G` to a
 domain `D : Set (Fin n → ℝ)`. -/
@@ -358,8 +356,7 @@ noncomputable def LinearLogicalGraph.evalOnDomain {n : ℕ} {T : Type*} [Finite 
 @[simp]
 lemma LinearLogicalGraph.evalOnDomain_apply {n : ℕ} {T : Type*} [Finite T]
     (G : LinearLogicalGraph n T) (D : Set (Fin n → ℝ)) (x : D) :
-    G.evalOnDomain D x = G.eval x.1 := by
-  rfl
+    G.evalOnDomain D x = G.eval x.1 := by rfl
 
 /-- A function `f : (Fin n → ℝ) → T` is a linear logical function on `D` if there exists a linear
 logical graph `G` with finite target set `T` whose evaluation agrees with `f` on every point of
@@ -850,8 +847,7 @@ noncomputable def ReLUNetwork.eval {n k : ℕ} {T : Type*} [Finite T] (net : ReL
 
 lemma ReLUNetwork.eval_def {n k : ℕ} {T : Type*} [Finite T] (net : ReLUNetwork n k T)
     (x : Fin n → ℝ) :
-    net.eval x = net.targetLabel (indexMax (net.outputAffine (net.hidden.eval x))) := by
-  rfl
+    net.eval x = net.targetLabel (indexMax (net.outputAffine (net.hidden.eval x))) := by rfl
 
 /-- Construct a linear logical graph realizing
 $x \mapsto \mathrm{targetLabel}(\sigma(L_N(\mathrm{hidden}(A(x)))))$ by recursion on the hidden
@@ -907,8 +903,7 @@ noncomputable def ReLUNetwork.toLinearLogicalGraph {n k : ℕ} {T : Type*} [Fini
 lemma ReLUNetwork.toLinearLogicalGraph_eval {n k : ℕ} {T : Type*} [Finite T]
     (net : ReLUNetwork n k T) (x : Fin n → ℝ) :
     net.toLinearLogicalGraph.eval x = net.eval x := by
-  rw [ReLUNetwork.toLinearLogicalGraph, ReLUHiddenLayers.toLinearLogicalGraph_eval,
-    ReLUNetwork.eval_def]
+  rw [ReLUNetwork.toLinearLogicalGraph, ReLUHiddenLayers.toLinearLogicalGraph_eval, net.eval_def]
   rfl
 
 /-- Proposition II.3: For any feed-forward neural network `net` composed of affine linear functions,

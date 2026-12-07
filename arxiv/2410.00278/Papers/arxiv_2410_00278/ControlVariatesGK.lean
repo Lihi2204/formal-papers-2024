@@ -18,7 +18,7 @@ import TauCeti.MeasureTheory.Integral.Bochner.Basic
 
 /-! # Control-Variate Green–Kubo Estimators, Static Averages, and PINN Variance Bounds
 Formalization of Section 3 (`\label{table:summary_cv}`–`\label{corollary:gk_combined}`) and
-Section 4.1 (`\eqref{eq:loss_continuous}`) of `arXiv:2410.00278v1` under standard Lean axioms. -/
+Section 4.1 (`\eqref{eq:loss_continuous}`) of `arXiv:2410.00278v2` under standard Lean axioms. -/
 
 public section
 noncomputable section

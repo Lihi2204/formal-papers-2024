@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hesam Nikpey, Saswati Sarkar, Shirin Saeedi
-   Bidokhti, "Group Testing with General Correlation Using Hypergraphs", arXiv:2412.17751 (v1),
+   Bidokhti, "Group Testing with General Correlation Using Hypergraphs", arXiv:2412.17751 (v2),
    https://arxiv.org/abs/2412.17751. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 # Section 4: Analysis of Algorithm 1 and Truncated Variants
 
 Formalizes Section 4 (`main.tex:507-712`) of Hesam Nikpey, Saswati Sarkar, and Shirin Saeedi
-Bidokhti, *"Group Testing with General Correlation Using Hypergraphs"* (`arXiv:2412.17751v1`):
+Bidokhti, *"Group Testing with General Correlation Using Hypergraphs"* (`arXiv:2412.17751v2`):
 
 1. **Posterior update (`main.tex:523-557`)**: Lemma `lemma: update` (`lemma_update_pos`,
    `lemma_update_neg`) and Lemma `lemma:poster` (`lemma_poster_pos`, `lemma_poster_neg`).
@@ -41,7 +41,7 @@ Bidokhti, *"Group Testing with General Correlation Using Hypergraphs"* (`arXiv:2
 
 ## Formalization Note (Exponential-Concentration Prose Remark, `main.tex:694`)
 
-In the motivating prose at `main.tex:694` (`arXiv:2412.17751v1`), substituting $f_2(n) = 2\mu$
+In the motivating prose at `main.tex:694` (`arXiv:2412.17751v2`), substituting $f_2(n) = 2\mu$
 into Corollary `cor:conctedge` yields $2 f_2(n) = 4\mu$ rather than the printed $2\mu$ (omitting
 the factor of $2$ from $2 f_2(n)$). Corollary `cor:concentr` (`main.tex:703-705`) itself is stated
 asymptotically as $O(H(X) + u)$ and holds verbatim, with explicit finite-sample upper bound

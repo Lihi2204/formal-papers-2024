@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shikhamoni Nath, Arpan Chandra Mazumder,
    Dhiren Kumar Basnet, "Primitive normal pairs with prescribed traces over finite fields",
-   arXiv:2405.19068 (v1), https://arxiv.org/abs/2405.19068. Original paper copyright (c) 2024 the
+   arXiv:2405.19068 (v4), https://arxiv.org/abs/2405.19068. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -29,7 +29,7 @@ public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 This module collects the foundational definitions, predicates, arithmetic functions, character
 extensions, characteristic functions, pair-counting functions, and character sums from Sections 1–5
-of *Primitive normal pairs with prescribed traces over finite fields* (`arXiv:2405.19068v1`),
+of *Primitive normal pairs with prescribed traces over finite fields* (`arXiv:2405.19068v4`),
 under standard Lean axioms.
 
 ## Main declarations
@@ -55,7 +55,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2405.19068v1`):
+* `main.tex` (`arXiv:2405.19068v4`):
   * Definition `\label{def1.1}` (`main.tex:96-102`): `InRqm`, `inRqm_def`, `inRqm_iff`.
   * Section 1 notation (`main.tex:113-114`): `HasPrescribedTracePair`, `InAPn`, `smallOmega`,
     `sqfreeDivCount`, `polySmallOmega`, `polySqfreeDivCount`.

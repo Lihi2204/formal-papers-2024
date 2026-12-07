@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Ionut-Vlad Modoranu, Mher Safaryan, Grigory
    Malinovsky, Eldar Kurtic, Thomas Robert, Peter Richtarik, Dan Alistarh, "MicroAdam: Accurate
    Adaptive Optimization with Low Space Overhead and Provable Convergence", arXiv:2405.15593
-   (v1), https://arxiv.org/abs/2405.15593v1. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2405.15593v2. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -22,7 +22,7 @@ public import PaperLib.Optimization.FirstOrder.Adam
 Coordinate extrema on `EuclideanSpace ℝ (Fin d)`, practical MicroAdam operators (deterministic
 quantization, dynamic sliding-window `AdamStats`, and sparse update step), optimizer-state memory
 footprint equations and break-even thresholds, and the Top-$k$ and low-rank SVD contractive
-gradient compressor bridges for `arXiv:2405.15593v1`, formalized under standard Lean axioms.
+gradient compressor bridges for `arXiv:2405.15593v2`, formalized under standard Lean axioms.
 
 ## Main declarations
 
@@ -45,7 +45,7 @@ gradient compressor bridges for `arXiv:2405.15593v1`, formalized under standard 
 
 ## Source correspondence
 
-- `MicroAdam_CameraReady.tex` (`arXiv:2405.15593v1`):
+- `MicroAdam_CameraReady.tex` (`arXiv:2405.15593v2`):
   - `\label{section:microadam}`, `\label{algorithm:procedures}`
     (Section 3.1, Algorithms 1 and 2, lines 183–256): practical quantization, `adamStats`, and step.
   - Section 3.2 (lines 391–411) and `\label{appendix:memory-python}` (Appendix D, lines 808–837):

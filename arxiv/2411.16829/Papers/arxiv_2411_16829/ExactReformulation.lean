@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Charita Dellaporta, Patrick O'Hara,
    Theodoros Damoulas, "Decision Making under the Exponential Family: Distributionally Robust
-   Optimisation with Bayesian Ambiguity Sets", arXiv:2411.16829 (v1),
+   Optimisation with Bayesian Ambiguity Sets", arXiv:2411.16829 (v2),
    https://arxiv.org/abs/2411.16829. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ This module establishes the unconditional exact single-stage Kullback–Leibler 
 of the posterior-expectation Bayesian Ambiguity Set worst-case risk in natural exponential
 families, worst-case exponentially tilted distribution attainment, and closed-form primal and dual
 worst-case expected risks for multivariate Gaussian likelihoods with linear objectives from
-`arXiv:2411.16829v1` under standard Lean axioms. As in `Defs.lean`, `klDualDomain` restricts dual
+`arXiv:2411.16829v2` under standard Lean axioms. As in `Defs.lean`, `klDualDomain` restricts dual
 multipliers to $\gamma > 0$ rather than $\gamma \ge 0$ (Eq. 14 of `dro_bas.tex`) to avoid Lean's
 totalized $L(\xi)/0 = 0$, with the $\gamma = 0$ boundary evaluated via $\gamma \to 0^+$.
 

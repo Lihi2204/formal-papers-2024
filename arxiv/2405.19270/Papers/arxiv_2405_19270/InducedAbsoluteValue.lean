@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Salvatore Mercuri, "Formalising the local
-   compactness of the adele ring", arXiv:2405.19270 (v1), https://arxiv.org/abs/2405.19270, DOI:
+   compactness of the adele ring", arXiv:2405.19270 (v4), https://arxiv.org/abs/2405.19270, DOI:
    https://doi.org/10.46298/afm.14840. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.NumberTheory.Zsqrtd.GaussianInt
 # Induced Absolute Values and Local Compactness of the Infinite Adele Ring
 
 This module formalizes Sections 3, 5.1, and 6.1–6.2 of Salvatore Mercuri, *Formalising the local
-compactness of the adele ring* (`arXiv:2405.19270v1`).
+compactness of the adele ring* (`arXiv:2405.19270v4`).
 
 Given a field homomorphism `σ : K →+* L` and a real-valued absolute value `vL` on `L`, pulling
 back `vL` along `σ` yields the `σ`-induced absolute value `inducedAbsVal σ vL` on `K`. Equipping

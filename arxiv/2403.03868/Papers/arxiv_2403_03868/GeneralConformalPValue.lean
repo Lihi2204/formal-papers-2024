@@ -18,15 +18,14 @@ import Papers.arxiv_2403_03868.ConditionalValidity
 /-!
 # General Conformal P-Value Selection: Proposition 4 and Algorithm 2
 
-Formalization of Section 4.2 **Proposition 4** (`\label{prop:general_conf_pval}`,
-`implementation.tex:234-290`, proof in `appendix.tex:1016-1421`) and **Algorithm 2**
-(`\label{alg:pval_fix}`, `implementation.tex:291-336`) in Jin and Ren, *Confidence on the Focal:
-Conformal Prediction with Selection-Conditional Coverage* (`arXiv:2403.03868v3`), under standard
-Lean axioms:
+Formalization of Section 4.2 **Proposition 4** (`implementation.tex:234-290`, proof in
+`appendix.tex:1016-1421`) and **Algorithm 2** (`implementation.tex:291-336`) in Jin and Ren,
+*Confidence on the Focal: Conformal Prediction with Selection-Conditional Coverage*
+(`arXiv:2403.03868v3`), under standard Lean axioms:
 
 1. **Partial-sum filtration and adapted stopping-time selection**:
    - Partial calibration and test score counts `cpPartialCalib` (`A_s`) and `cpPartialTest` (`B_s`)
-     (`\eqref{eq:partial_sum}`, `implementation.tex:239-243`).
+     (Section 4.2 partial-sum filtration, `implementation.tex:239-243`).
    - Filtration adaptation `IsAdaptedStopThreshold` and its functional representation
      `isAdaptedStopThreshold_iff_exists_func` (`1{τ ≤ t} = f_t({A_s}_{s ≤ t}, {B_s}_{s ≤ t})`).
    - General stopping-time conformal p-value selection `cpStopSelection`
@@ -77,15 +76,14 @@ Lean axioms:
 
 ## Source correspondence
 
-- `\eqref{eq:partial_sum}` (`implementation.tex:234-246`): `cpPartialCalib`, `cpPartialTest`,
-  `IsAdaptedStopThreshold`, `isAdaptedStopThreshold_iff_exists_func`, `cpStopSelection`,
-  `isCalibPermInvariant_cpStopSelection`.
-- **Proposition 4** (`\label{prop:general_conf_pval}`, `implementation.tex:264-290`,
-  `appendix.tex:1016-1421`):
+- Section 4.2 partial-sum filtration (`implementation.tex:234-246`): `cpPartialCalib`,
+  `cpPartialTest`, `IsAdaptedStopThreshold`, `isAdaptedStopThreshold_iff_exists_func`,
+  `cpStopSelection`, `isCalibPermInvariant_cpStopSelection`.
+- **Proposition 4** (`implementation.tex:264-290`, `appendix.tex:1016-1421`):
   `cpAdjPartialCalib`, `cpAdjPartialTest`, `cpAdjThreshold`, `cpSwapThreshold`,
   `cpGeneralRefSet`, `refSet_cpStopSelection_of_le`, `refSet_cpStopSelection_of_gt`,
   `refSet_cpStopSelection_eq`, `refSet_cpStopSelection_eq_of_func`.
-- **Algorithm 2** (`\label{alg:pval_fix}`, `implementation.tex:291-336`):
+- **Algorithm 2** (`implementation.tex:291-336`):
   `cpGeneralPredictionSet`, `jomiPredictionSet_cpStopSelection_eq`,
   `cpGeneralPredictionSet_hasStrongSelectionCoverage`.
 - Fixed-threshold and BH specializations (`implementation.tex:220-231, 248-249`):
@@ -106,7 +104,7 @@ section AdaptedStoppingTime
 variable {𝒳 : Type*} {n m : ℕ}
 
 /-- Partial calibration count `A_s = 1 + ∑_{i ∈ [n]} 1{Ŝ_i ≥ s, Y_i ≤ c_i}`
-(`\eqref{eq:partial_sum}`, `implementation.tex:241`). -/
+(Section 4.2, `implementation.tex:241`). -/
 noncomputable def cpPartialCalib (S : 𝒳 → ℝ → ℝ) (dc : Fin n → (𝒳 × ℝ) × ℝ)
     (s : ℝ) : ℕ :=
   1 + #(@Finset.filter (Fin n)
@@ -119,7 +117,7 @@ theorem cpPartialCalib_def (S : 𝒳 → ℝ → ℝ) (dc : Fin n → (𝒳 × �
         (fun i ↦ s ≤ S (dc i).1.1 (dc i).1.2 ∧ (dc i).2 ≤ (dc i).1.2)
         (Classical.decPred _) Finset.univ) := by rfl
 
-/-- Partial test count `B_s = ∑_{j ∈ [m]} 1{Ŝ_{n+j} ≥ s}` (`\eqref{eq:partial_sum}`,
+/-- Partial test count `B_s = ∑_{j ∈ [m]} 1{Ŝ_{n+j} ≥ s}` (Section 4.2,
 `implementation.tex:242`). -/
 noncomputable def cpPartialTest (S : 𝒳 → ℝ → ℝ) (dt : Fin m → 𝒳 × ℝ) (s : ℝ) : ℕ :=
   #(@Finset.filter (Fin m) (fun j ↦ s ≤ S (dt j).1 (dt j).2)
@@ -260,7 +258,7 @@ section Proposition4AndAlgorithm2
 
 variable {𝒳 : Type*} {n m : ℕ}
 
-/-- Adjusted partial calibration count `A_s^{(j)}(k, \ell)` (`\label{eq:conf_pval_T}`,
+/-- Adjusted partial calibration count `A_s^{(j)}(k, \ell)` (**Proposition 4**,
 `implementation.tex:284-285`). -/
 noncomputable def cpAdjPartialCalib (S : 𝒳 → ℝ → ℝ) (dc : Fin n → (𝒳 × ℝ) × ℝ)
     (dt : Fin m → 𝒳 × ℝ) (j : Fin m) (k ℓ : ℕ) (s : ℝ) : ℕ :=
@@ -278,7 +276,7 @@ theorem cpAdjPartialCalib_def (S : 𝒳 → ℝ → ℝ) (dc : Fin n → (𝒳 �
         k * @ite ℕ (s ≤ S (dt j).1 (dt j).2) (Classical.propDecidable _) 1 0 := by rfl
 
 /-- Adjusted partial test count `B_s^{(j)} = 1 + \sum_{r \ne j} 1{\widehat{S}_{n+r} \ge s}`
-(`\label{eq:conf_pval_T}`, `implementation.tex:287`). -/
+(**Proposition 4**, `implementation.tex:287`). -/
 noncomputable def cpAdjPartialTest (S : 𝒳 → ℝ → ℝ) (dt : Fin m → 𝒳 × ℝ)
     (j : Fin m) (s : ℝ) : ℕ :=
   1 + #(@Finset.filter (Fin m) (fun r ↦ s ≤ S (dt r).1 (dt r).2)
@@ -291,7 +289,7 @@ theorem cpAdjPartialTest_def (S : 𝒳 → ℝ → ℝ) (dt : Fin m → 𝒳 × 
         (Classical.decPred _) (Finset.univ.erase j)) := by rfl
 
 /-- Adjusted stopping threshold `\tau^{(j)}(k, \ell) = \tau(A^{(j)}(k, \ell), B^{(j)})`
-(`\label{eq:conf_pval_T}`, `implementation.tex:280-288`). -/
+(**Proposition 4**, `implementation.tex:280-288`). -/
 noncomputable def cpAdjThreshold (S : 𝒳 → ℝ → ℝ)
     (τ : (ℝ → ℕ) → (ℝ → ℕ) → WithTop ℝ)
     (dc : Fin n → (𝒳 × ℝ) × ℝ) (dt : Fin m → 𝒳 × ℝ)
@@ -456,7 +454,7 @@ theorem cpSwapThreshold_eq_zero_one_of_gt (S : 𝒳 → ℝ → ℝ)
   · exact (cpPartialTest_swap_eq_of_le S dc dt i j hs).symm
 
 /-- Closed-form two-regime reference set `\widehat{\mathcal{R}}_{n+j}^{\mathrm{cp}, k}`
-(`\label{eq:conf_pval_ref}`, `implementation.tex:274-279`). -/
+(**Proposition 4**, `implementation.tex:274-279`). -/
 noncomputable def cpGeneralRefSet (S : 𝒳 → ℝ → ℝ)
     (τ : (ℝ → ℕ) → (ℝ → ℕ) → WithTop ℝ) (𝔖 : Set (Finset (Fin m)))
     (dc : Fin n → (𝒳 × ℝ) × ℝ) (dt : Fin m → 𝒳 × ℝ) (j : Fin m) (k : ℕ) :
@@ -533,8 +531,8 @@ private lemma refSet_cpStopSelection_eq_of_cases (S : 𝒳 → ℝ → ℝ)
       · exact False.elim (hni hle')
       · exact (hgt i hi (min_le_of_left_le hth)).symm ▸ ⟨hth, hS⟩
 
-/-- **Proposition 4**, regime `y ≤ c_{n+j}` (`\label{prop:general_conf_pval}`,
-`implementation.tex:272-279`, `appendix.tex:1030-1238`): unconditionally for all `dc, dt, j, y`,
+/-- **Proposition 4**, regime `y ≤ c_{n+j}` (`implementation.tex:272-279`,
+`appendix.tex:1030-1238`): unconditionally for all `dc, dt, j, y`,
 `\widehat{\mathcal{R}}_{n+j}(y) = \widehat{\mathcal{R}}_{n+j}^{\mathrm{cp}, 1}` when
 `y ≤ c_{n+j}`. -/
 theorem refSet_cpStopSelection_of_le (S : 𝒳 → ℝ → ℝ)
@@ -546,8 +544,8 @@ theorem refSet_cpStopSelection_of_le (S : 𝒳 → ℝ → ℝ)
     (fun i hi hmin ↦ cpSwapThreshold_eq_one_zero_of_le S hτ dc dt i j hy hi hmin)
     (fun i hi hmin ↦ cpSwapThreshold_eq_one_one_of_gt S hτ dc dt i j hy hi hmin)
 
-/-- **Proposition 4**, regime `c_{n+j} < y` (`\label{prop:general_conf_pval}`,
-`implementation.tex:272-279`, `appendix.tex:1240-1421`): unconditionally for all `dc, dt, j, y`,
+/-- **Proposition 4**, regime `c_{n+j} < y` (`implementation.tex:272-279`,
+`appendix.tex:1240-1421`): unconditionally for all `dc, dt, j, y`,
 `\widehat{\mathcal{R}}_{n+j}(y) = \widehat{\mathcal{R}}_{n+j}^{\mathrm{cp}, 0}` when
 `c_{n+j} < y`. -/
 theorem refSet_cpStopSelection_of_gt (S : 𝒳 → ℝ → ℝ)
@@ -559,10 +557,10 @@ theorem refSet_cpStopSelection_of_gt (S : 𝒳 → ℝ → ℝ)
     (fun i hi hmin ↦ cpSwapThreshold_eq_zero_zero_of_le S hτ dc dt i j hy hi hmin)
     (fun i hi hmin ↦ cpSwapThreshold_eq_zero_one_of_gt S hτ dc dt i j hy hi hmin)
 
-/-- **Proposition 4** (`\label{prop:general_conf_pval}`, `implementation.tex:264-290`,
-`appendix.tex:1016-1421`): for any adapted stopping threshold `τ` and all `dc, dt, j, y`,
-`\widehat{\mathcal{R}}_{n+j}(y)` equals `\widehat{\mathcal{R}}_{n+j}^{\mathrm{cp}, 0}` when
-`c_{n+j} < y` and `\widehat{\mathcal{R}}_{n+j}^{\mathrm{cp}, 1}` when `y ≤ c_{n+j}`. -/
+/-- **Proposition 4** (`implementation.tex:264-290`, `appendix.tex:1016-1421`): for any adapted
+stopping threshold `τ` and all `dc, dt, j, y`, `\widehat{\mathcal{R}}_{n+j}(y)` equals
+`\widehat{\mathcal{R}}_{n+j}^{\mathrm{cp}, 0}` when `c_{n+j} < y` and
+`\widehat{\mathcal{R}}_{n+j}^{\mathrm{cp}, 1}` when `y ≤ c_{n+j}`. -/
 theorem refSet_cpStopSelection_eq (S : 𝒳 → ℝ → ℝ)
     {τ : (ℝ → ℕ) → (ℝ → ℕ) → WithTop ℝ} (hτ : IsAdaptedStopThreshold τ)
     (𝔖 : Set (Finset (Fin m))) (dc : Fin n → (𝒳 × ℝ) × ℝ)
@@ -597,7 +595,7 @@ theorem refSet_cpStopSelection_eq_of_func (S : 𝒳 → ℝ → ℝ)
     𝔖 dc dt j y
 
 /-- Tractable two-regime JOMI prediction set `\widehat{C}_{\alpha, n+j}`
-(`\label{alg:pval_fix}`, `implementation.tex:291-336`). -/
+(**Algorithm 2**, `implementation.tex:291-336`). -/
 def cpGeneralPredictionSet (V S : 𝒳 → ℝ → ℝ)
     (τ : (ℝ → ℕ) → (ℝ → ℕ) → WithTop ℝ) (𝔖 : Set (Finset (Fin m)))
     (dc : Fin n → (𝒳 × ℝ) × ℝ) (dt : Fin m → 𝒳 × ℝ) (α : ℝ) (j : Fin m) : Set ℝ :=
@@ -626,7 +624,7 @@ theorem mem_cpGeneralPredictionSet_iff (V S : 𝒳 → ℝ → ℝ)
   Iff.rfl
 
 /-- Exact equivalence between `jomiPredictionSet` and Algorithm 2's closed-form two-regime
-prediction set `cpGeneralPredictionSet` (`\label{alg:pval_fix}`, `implementation.tex:291-336`). -/
+prediction set `cpGeneralPredictionSet` (**Algorithm 2**, `implementation.tex:291-336`). -/
 theorem jomiPredictionSet_cpStopSelection_eq (V S : 𝒳 → ℝ → ℝ)
     {τ : (ℝ → ℕ) → (ℝ → ℕ) → WithTop ℝ} (hτ : IsAdaptedStopThreshold τ)
     (𝔖 : Set (Finset (Fin m))) (dc : Fin n → (𝒳 × ℝ) × ℝ)
@@ -643,8 +641,8 @@ theorem jomiPredictionSet_cpStopSelection_eq (V S : 𝒳 → ℝ → ℝ)
     have hny : ¬((dt j).2 < y) := not_lt_of_ge hy
     simp only [hy, hny, true_and, false_and, false_or]
 
-/-- Finite-sample strong selection-conditional coverage for Algorithm 2 (`\label{alg:pval_fix}`,
-`implementation.tex:291-336`) under conditional exchangeability when `τ` is adapted and yields a
+/-- Finite-sample strong selection-conditional coverage for **Algorithm 2**
+(`implementation.tex:291-336`) under conditional exchangeability when `τ` is adapted and yields a
 measurable selection rule. -/
 theorem cpGeneralPredictionSet_hasStrongSelectionCoverage {Ω : Type*}
     [MeasurableSpace Ω] [MeasurableSpace 𝒳] {μ : Measure Ω} [IsFiniteMeasure μ]

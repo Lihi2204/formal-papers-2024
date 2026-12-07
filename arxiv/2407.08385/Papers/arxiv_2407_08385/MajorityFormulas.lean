@@ -39,9 +39,9 @@ Lean axioms via the probabilistic method on complete recursive trees:
 ## Main results
 
 * `Papers.arxiv_2407_08385.theorem_2_11_goldreich_maj`: `Maj_n ≤_proj Maj_3^d` for
-  `d ≤ 6 * Nat.clog 2 (n + 2) + 8`.
+  `d ≤ 5 * Nat.clog 2 (n + 2) + 8`.
 * `Papers.arxiv_2407_08385.theorem_2_12_valiant_maj`: `Maj_n ≤_proj (AND_2 ∘ OR_2)^d` for
-  `d ≤ 10 * Nat.clog 2 (n + 2) + 12`.
+  `d ≤ 5 * Nat.clog 2 (n + 2) + 27`.
 -/
 
 public section

@@ -1,14 +1,16 @@
 # A Diffusion-Based Approach for Simulating Forward-in-Time State-Dependent Speciation and Extinction Dynamics
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the analytical framework, stochastic-process transformation results,
 GeoSSE diffusion equations, stationary-frequency differential equations, and worked parameter
 regimes in Albert C. Soewongsono and Michael J. Landis, *A Diffusion-Based Approach for Simulating
-Forward-in-Time State-Dependent Speciation and Extinction Dynamics* (`arXiv:2402.00246v1`).
+Forward-in-Time State-Dependent Speciation and Extinction Dynamics* (`arXiv:2402.00246v2`).
 
 ## Formalization Notes
 
 The notes below record statement discrepancies identified in the compiled source
-`main.tex` (`arXiv:2402.00246v1`) during formalization in Lean 4,
+`main.tex` (`arXiv:2402.00246v2`) during formalization in Lean 4,
 together with compiling counterexamples on genuine GeoSSE carriers satisfying the paper's standing
 assumptions and the corresponding amended statements.
 
@@ -156,7 +158,7 @@ assumptions and the corresponding amended statements.
 - **Title**: *A Diffusion-Based Approach for Simulating Forward-in-Time State-Dependent Speciation and Extinction Dynamics*
 - **Author(s)**: Albert C. Soewongsono, Michael J. Landis
 - **Copyright**: Copyright © 2024 Albert C. Soewongsono, Michael J. Landis (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2402.00246 (`arXiv:2402.00246v1`); arXiv q-bio.PE (2024)
+- **Source**: https://arxiv.org/abs/2402.00246 (`arXiv:2402.00246v2`); arXiv q-bio.PE (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -168,12 +170,12 @@ and are verified under **standard Lean axioms** (`propext`, `Classical.choice`, 
 no custom axioms, external megatheorems, or conditional conjecture hypotheses.
 
 - **Analytical scope**: Every theorem, lemma, analytical derivation, worked algebraic example, and
-  appendix proof in `arXiv:2402.00246v1` is formalized on canonical `Mathlib` and `PaperLib`
+  appendix proof in `arXiv:2402.00246v2` is formalized on canonical `Mathlib` and `PaperLib`
   carriers (`ProbabilityTheory.diffusionGenerator`,
   `ProbabilityTheory.multivariateDiffusionGenerator`,
   `ProbabilityTheory.IsMartingaleProblemSolution`, `ProbabilityTheory.IsItoProcess`,
   `ProbabilityTheory.gaussianReal`, `MeasureTheory.Measure`, `Matrix`, and `Finset`). Statement
-  discrepancies in `arXiv:2402.00246v1` are documented in `## Formalization Notes` alongside compiling
+  discrepancies in `arXiv:2402.00246v2` are documented in `## Formalization Notes` alongside compiling
   counterexamples and sharp amended theorems.
 - **Empirical simulation boundary**: Monte Carlo phylogenetic tree trajectories simulated with
   BEAST2/MASTER and empirical sample Welch $t$-test / $F$-test summary statistics in Section 3.1
@@ -184,7 +186,7 @@ no custom axioms, external megatheorems, or conditional conjecture hypotheses.
 
 ## Module Map
 
-| Module | Contents | Source Sections (`arXiv:2402.00246v1`) |
+| Module | Contents | Source Sections (`arXiv:2402.00246v2`) |
 |:--- |:--- |:--- |
 | `Papers/arxiv_2402_00246/Defs.lean` | Core carriers for transformed diffusion drift/variance, single-step ClaSSE jump measures, state frequencies $\Pi_i = N_i / N$, BiSSE rates, $n$-region GeoSSE range states `RangeState R` and rate bundles `GeoSSERates R`, event gain/loss rates, reduced drift, total flux, and `TwoRegion` / `ThreeRegion` | Sections 2.2–2.4, 2.6 |
 | `Papers/arxiv_2402_00246/StochasticTransform.lean` | Theorem 1 (`ito_transformation_formula` and `ito_transformation_isItoProcess`), Lemma 1 (`stochastic_transform_mean_variance` and `stochastic_transform_mean_variance_on`), Lemma 2 (`infinitesimal_mean_variance_count`), Lemma 3 (`stateFrequency_infinitesimal_mean_variance`), and BiSSE infinitesimal moments (`bisse_infinitesimal_mean_variance`) | Sections 2.2–2.3, Appendices 7.1–7.3 |

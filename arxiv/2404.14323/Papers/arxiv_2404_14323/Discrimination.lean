@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhiping Liu, Chengkai Zhu, Hua-Lei Yin, Xin
    Wang, "Quantum Coherence and Distinguishability as Complementary Resources: A
-   Resource-Theoretic Perspective from Wave-Particle Duality", arXiv:2404.14323 (v1),
+   Resource-Theoretic Perspective from Wave-Particle Duality", arXiv:2404.14323 (v4),
    https://arxiv.org/abs/2404.14323, DOI: https://doi.org/10.1103/PhysRevA.111.062215. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -48,7 +48,7 @@ channel discrimination.
   `Papers.arxiv_2404_14323.dioChannelSuccessProb_eq_incoherentPovmSuccessProb`
 
 ## Source correspondence
-- `Main.tex` (`arXiv:2404.14323v1`), Section II (lines 445–465),
+- `Main.tex` (`arXiv:2404.14323v4`), Section II (lines 445–465),
   Section III (Proposition 1 `\label{prop:QSD_IO}`, lines 468–482), Appendix A
   (`\label{appendix: qsd_free}`, lines 582–609), and Appendix C (`\label{appendix: coherence_qsd}`,
   Lemma S5 `\label{lem: QSD_QC}`, Proposition 1, Definition 4, and Lemma S6
@@ -56,7 +56,7 @@ channel discrimination.
   `Papers/arxiv_2404_14323/MeasurementRobustness.lean`.
 
 ## Formalization Notes
-- In `arXiv:2404.14323v1`, Appendix C, Lemma S5 (`\label{lem: QSD_QC}`, lines 681–709, first
+- In `arXiv:2404.14323v4`, Appendix C, Lemma S5 (`\label{lem: QSD_QC}`, lines 681–709, first
   supplemental lemma of Appendix C), the proof claims $\Delta \circ \mathcal{N} \in \mathcal{O}$
   for an arbitrary state resource theory $(\mathcal{F}, \mathcal{O})$. When the output
   computational basis is not in $\mathcal{F}$, this can fail

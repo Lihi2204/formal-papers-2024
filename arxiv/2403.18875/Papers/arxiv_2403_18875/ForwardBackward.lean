@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Ibrahim Bouzalmat, Benoîte de Saporta,
 and Solym M. Manou-Abi, "Estimating parameters of continuous-time multi-chain hidden Markov
-models for infectious diseases", arXiv:2403.18875 (v1), https://arxiv.org/abs/2403.18875.
+models for infectious diseases", arXiv:2403.18875 (v2), https://arxiv.org/abs/2403.18875.
 Original paper copyright (c) 2024 the author(s), licensed under Creative Commons Attribution
 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 
 Formalizes the Forward-Backward recursions of Section 3.3 (Theorem 2 `\label{th4}`) and the
 complete-data trajectory likelihood and posterior path-marginal identities underlying Appendix A.3
-(`\label{proof::th3.2}`) of Bouzalmat, de Saporta, and Manou-Abi (`arXiv:2403.18875v1`) using
+(`\label{proof::th3.2}`) of Bouzalmat, de Saporta, and Manou-Abi (`arXiv:2403.18875v2`) using
 standard Lean axioms.
 
 ## Main declarations

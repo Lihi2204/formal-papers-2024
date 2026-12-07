@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhiping Liu, Chengkai Zhu, Hua-Lei Yin, Xin
    Wang, "Quantum Coherence and Distinguishability as Complementary Resources: A
-   Resource-Theoretic Perspective from Wave-Particle Duality", arXiv:2404.14323 (v1),
+   Resource-Theoretic Perspective from Wave-Particle Duality", arXiv:2404.14323 (v4),
    https://arxiv.org/abs/2404.14323, DOI: https://doi.org/10.1103/PhysRevA.111.062215. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -46,7 +46,7 @@ between DIO/SIO and IO/MIO in minimum-error state discrimination.
 
 ## Source correspondence
 
-- `Main.tex` (`arXiv:2404.14323v1`), Section III (Proposition 2
+- `Main.tex` (`arXiv:2404.14323v4`), Section III (Proposition 2
   `\label{prop:QSD_cost}`, lines 484–490) and Appendix C (`\label{appendix: coherence_qsd}`,
   Proposition 2 `\label{Prop: POVM_DIO_Cost}` and Remark 1, lines 780–808).
 

@@ -66,7 +66,7 @@ codebook-based source coding with precision refinement:
 
 ## Source correspondence
 
-* `main.tex`, Section II (lines 66–121) and `\label{fig:fig1}`:
+* `main.tex`, Section II (lines 66–121) and Figure 1:
   * Data distribution $P_S = \mu^{\otimes n}$ (line 69): `sampleMeasure`.
   * Learning algorithm kernel $P_{W|S}$, joint law $P_{S,W}$, marginal $P_W$ (line 71):
     `jointSampleModelMeasure`, `marginalModelMeasure`.
@@ -80,7 +80,7 @@ codebook-based source coding with precision refinement:
     `decodeModel`, `noPrecision`, `fullPrecision`, `IsValidPrecision`, `precisionGain`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -102,7 +102,7 @@ def sampleMeasure (μ : Measure Z) (n : ℕ) : Measure (Fin n → Z) :=
 
 /-- Definitional unfolding of `sampleMeasure`. -/
 theorem sampleMeasure_def (μ : Measure Z) (n : ℕ) :
-    sampleMeasure μ n = Measure.pi fun _ : Fin n ↦ μ := rfl
+    sampleMeasure μ n = Measure.pi fun _ : Fin n ↦ μ := by rfl
 
 scoped instance isProbabilityMeasure_sampleMeasure (μ : Measure Z) [IsProbabilityMeasure μ] (n : ℕ)
   :
@@ -120,7 +120,7 @@ def jointSampleModelMeasure (μ : Measure Z) (n : ℕ)
 /-- Definitional unfolding of `jointSampleModelMeasure`. -/
 theorem jointSampleModelMeasure_def (μ : Measure Z) (n : ℕ)
     (P_W_S : Kernel (Fin n → Z) W) :
-    jointSampleModelMeasure μ n P_W_S = sampleMeasure μ n ⊗ₘ P_W_S := rfl
+    jointSampleModelMeasure μ n P_W_S = sampleMeasure μ n ⊗ₘ P_W_S := by rfl
 
 scoped instance isProbabilityMeasure_jointSampleModelMeasure (μ : Measure Z)
   [IsProbabilityMeasure μ]
@@ -138,7 +138,7 @@ def marginalModelMeasure (μ : Measure Z) (n : ℕ)
 /-- Definitional unfolding of `marginalModelMeasure`. -/
 theorem marginalModelMeasure_def (μ : Measure Z) (n : ℕ)
     (P_W_S : Kernel (Fin n → Z) W) :
-    marginalModelMeasure μ n P_W_S = P_W_S ∘ₘ sampleMeasure μ n := rfl
+    marginalModelMeasure μ n P_W_S = P_W_S ∘ₘ sampleMeasure μ n := by rfl
 
 scoped instance isProbabilityMeasure_marginalModelMeasure (μ : Measure Z) [IsProbabilityMeasure μ]
     (n : ℕ) (P_W_S : Kernel (Fin n → Z) W) [IsMarkovKernel P_W_S] :
@@ -161,7 +161,7 @@ def codebookMeasure (Q : Measure W) (N : ℕ) : Measure (Fin N → W) :=
 
 /-- Definitional unfolding of `codebookMeasure`. -/
 theorem codebookMeasure_def (Q : Measure W) (N : ℕ) :
-    codebookMeasure Q N = Measure.pi fun _ : Fin N ↦ Q := rfl
+    codebookMeasure Q N = Measure.pi fun _ : Fin N ↦ Q := by rfl
 
 scoped instance isProbabilityMeasure_codebookMeasure (Q : Measure W) [IsProbabilityMeasure Q]
   (N : ℕ) :
@@ -185,7 +185,7 @@ def IsUnitBoundedLoss (ℓ : Z → W → ℝ) : Prop :=
 /-- Unfolding equivalence for `IsUnitBoundedLoss`. -/
 @[simp, grind =]
 theorem isUnitBoundedLoss_iff {ℓ : Z → W → ℝ} :
-    IsUnitBoundedLoss ℓ ↔ ∀ z w, 0 ≤ ℓ z w ∧ ℓ z w ≤ 1 := Iff.rfl
+    IsUnitBoundedLoss ℓ ↔ ∀ z w, 0 ≤ ℓ z w ∧ ℓ z w ≤ 1 := by rfl
 
 /-- Hypothesis-space Lipschitz assumption on the loss function:
 $|\ell(z, w) - \ell(z, w')| \le \mathfrak{L} \|w - w'\|$ for all $z \in \mathcal{Z}$ and
@@ -196,7 +196,7 @@ def IsHypothesisLipschitzLoss [NormedAddCommGroup W] (ℓ : Z → W → ℝ) (L 
 /-- Unfolding equivalence for `IsHypothesisLipschitzLoss`. -/
 @[simp, grind =]
 theorem isHypothesisLipschitzLoss_iff [NormedAddCommGroup W] {ℓ : Z → W → ℝ} {L : ℝ} :
-    IsHypothesisLipschitzLoss ℓ L ↔ ∀ z w w', |ℓ z w - ℓ z w'| ≤ L * ‖w - w'‖ := Iff.rfl
+    IsHypothesisLipschitzLoss ℓ L ↔ ∀ z w w', |ℓ z w - ℓ z w'| ≤ L * ‖w - w'‖ := by rfl
 
 /-- The population risk $\mathcal{L}(w) \coloneqq \mathbb{E}_{Z \sim \mu}[\ell(Z, w)]$ of a
 hypothesis $w \in \mathcal{W}$ with respect to the data distribution $\mu$ (`main.tex`, line 73). -/
@@ -205,7 +205,7 @@ def populationRisk [MeasurableSpace Z] (μ : Measure Z) (ℓ : Z → W → ℝ) 
 
 /-- Definitional unfolding of `populationRisk`. -/
 theorem populationRisk_def [MeasurableSpace Z] (μ : Measure Z) (ℓ : Z → W → ℝ) (w : W) :
-    populationRisk μ ℓ w = ∫ z, ℓ z w ∂μ := rfl
+    populationRisk μ ℓ w = ∫ z, ℓ z w ∂μ := by rfl
 
 /-- The empirical risk $\hat{\mathcal{L}}(s, w) \coloneqq \frac{1}{n} \sum_{i \in [n]} \ell(s_i, w)$
 of a hypothesis $w \in \mathcal{W}$ on an $n$-sample $s : \mathrm{Fin}\, n \to \mathcal{Z}$
@@ -215,7 +215,7 @@ def empiricalRisk {n : ℕ} (ℓ : Z → W → ℝ) (s : Fin n → Z) (w : W) : 
 
 /-- Definitional unfolding of `empiricalRisk`. -/
 theorem empiricalRisk_def {n : ℕ} (ℓ : Z → W → ℝ) (s : Fin n → Z) (w : W) :
-    empiricalRisk ℓ s w = (n : ℝ)⁻¹ * ∑ i : Fin n, ℓ (s i) w := rfl
+    empiricalRisk ℓ s w = (n : ℝ)⁻¹ * ∑ i : Fin n, ℓ (s i) w := by rfl
 
 /-- The generalization error $\mathrm{gen}(s, w) \coloneqq \mathcal{L}(w) - \hat{\mathcal{L}}(s, w)$
 of a hypothesis $w \in \mathcal{W}$ on a sample $s$ (`main.tex`, line 73). -/
@@ -226,7 +226,7 @@ def genError [MeasurableSpace Z] {n : ℕ} (μ : Measure Z) (ℓ : Z → W → �
 /-- Definitional unfolding of `genError`. -/
 theorem genError_def [MeasurableSpace Z] {n : ℕ} (μ : Measure Z) (ℓ : Z → W → ℝ)
     (s : Fin n → Z) (w : W) :
-    genError μ ℓ s w = populationRisk μ ℓ w - empiricalRisk ℓ s w := rfl
+    genError μ ℓ s w = populationRisk μ ℓ w - empiricalRisk ℓ s w := by rfl
 
 /-- Under `IsUnitBoundedLoss`, `ℓ · w` is integrable under any finite measure `μ`. -/
 theorem IsUnitBoundedLoss.integrable [MeasurableSpace Z] {μ : Measure Z} [IsFiniteMeasure μ]
@@ -242,11 +242,8 @@ theorem IsUnitBoundedLoss.populationRisk_mem_Icc [MeasurableSpace Z] {μ : Measu
     populationRisk μ ℓ w ∈ Icc (0 : ℝ) 1 := by
   rw [populationRisk_def, mem_Icc]
   refine ⟨integral_nonneg fun z ↦ (hℓ z w).1, ?_⟩
-  by_cases hi : Integrable (fun z ↦ ℓ z w) μ
-  · calc ∫ z, ℓ z w ∂μ
-        ≤ ∫ _z, (1 : ℝ) ∂μ := integral_mono hi (integrable_const 1) fun z ↦ (hℓ z w).2
-      _ = 1 := by simp
-  · rw [integral_undef hi]; exact zero_le_one
+  exact (integral_mono_of_nonneg (ae_of_all μ fun z ↦ (hℓ z w).1) (integrable_const (1 : ℝ))
+    (ae_of_all μ fun z ↦ (hℓ z w).2)).trans_eq (by simp)
 
 /-- Under `IsUnitBoundedLoss`, the empirical risk lies in `[0, 1]`. -/
 theorem IsUnitBoundedLoss.empiricalRisk_mem_Icc {n : ℕ} {ℓ : Z → W → ℝ}
@@ -401,7 +398,7 @@ def decodeModel {N : ℕ} (c : Fin N → W) (k : Fin N) (w_eps : W) : W :=
 /-- Definitional unfolding of `decodeModel`. -/
 @[simp, grind =]
 theorem decodeModel_def {N : ℕ} (c : Fin N → W) (k : Fin N) (w_eps : W) :
-    decodeModel c k w_eps = c k + w_eps := rfl
+    decodeModel c k w_eps = c k + w_eps := by rfl
 
 /-- The difference $\mathcal{D}(K, W_\epsilon) - \tilde{W}_{\mathbf{U}}[K]$ equals $W_\epsilon$. -/
 @[grind =]
@@ -414,7 +411,7 @@ def noPrecision {N : ℕ} (_w : W) (_c : Fin N → W) (_k : Fin N) : W := 0
 /-- Evaluation of `noPrecision`. -/
 @[simp, grind =]
 theorem noPrecision_apply {N : ℕ} (w : W) (c : Fin N → W) (k : Fin N) :
-    noPrecision w c k = 0 := rfl
+    noPrecision w c k = 0 := by rfl
 
 /-- The "full precision" refinement $W_\epsilon = W - \tilde{W}_{\mathbf{U}}[K]$
 (`main.tex`, Section II, line 101). -/
@@ -424,7 +421,7 @@ def fullPrecision {N : ℕ} (w : W) (c : Fin N → W) (k : Fin N) : W :=
 /-- Evaluation of `fullPrecision`. -/
 @[simp, grind =]
 theorem fullPrecision_apply {N : ℕ} (w : W) (c : Fin N → W) (k : Fin N) :
-    fullPrecision w c k = w - c k := rfl
+    fullPrecision w c k = w - c k := by rfl
 
 /-- Decoding with `noPrecision` returns the selected codeword $\tilde{W}_{\mathbf{U}}[K]$. -/
 @[grind =]
@@ -444,7 +441,7 @@ def precisionGain {N : ℕ} (w : W) (c : Fin N → W) (k : Fin N) (w_eps : W) : 
 
 /-- Definitional unfolding of `precisionGain`. -/
 theorem precisionGain_def {N : ℕ} (w : W) (c : Fin N → W) (k : Fin N) (w_eps : W) :
-    precisionGain w c k w_eps = ‖w - c k‖ - ‖w - decodeModel c k w_eps‖ := rfl
+    precisionGain w c k w_eps = ‖w - c k‖ - ‖w - decodeModel c k w_eps‖ := by rfl
 
 /-- At zero precision refinement $w_\epsilon = 0$, the distance reduction vanishes. -/
 @[simp, grind =]
@@ -487,7 +484,7 @@ def IsValidPrecision {N : ℕ} (W_eps : W → (Fin N → W) → Fin N → W) : P
 @[simp, grind =]
 theorem isValidPrecision_iff {N : ℕ} {W_eps : W → (Fin N → W) → Fin N → W} :
     IsValidPrecision W_eps ↔
-      ∀ w c k, ‖W_eps w c k‖ ≤ ‖w - c k‖ ∧ 0 ≤ precisionGain w c k (W_eps w c k) := Iff.rfl
+      ∀ w c k, ‖W_eps w c k‖ ≤ ‖w - c k‖ ∧ 0 ≤ precisionGain w c k (W_eps w c k) := by rfl
 
 /-- `noPrecision` satisfies `IsValidPrecision`. -/
 theorem isValidPrecision_noPrecision {N : ℕ} : IsValidPrecision (noPrecision (W := W) (N := N)) :=
@@ -575,7 +572,7 @@ line 127). -/
 def clippedDistLoss (z w : W) : ℝ := min 1 ‖w - z‖
 
 /-- Definitional unfolding of `clippedDistLoss`. -/
-theorem clippedDistLoss_def (z w : W) : clippedDistLoss z w = min 1 ‖w - z‖ := rfl
+theorem clippedDistLoss_def (z w : W) : clippedDistLoss z w = min 1 ‖w - z‖ := by rfl
 
 /-- At $w = z$, `clippedDistLoss z z = 0`. -/
 @[simp, grind =]
@@ -625,7 +622,7 @@ def twoPointMeasure : Measure ℝ :=
 /-- Definitional unfolding of `twoPointMeasure`. -/
 theorem twoPointMeasure_def :
     twoPointMeasure =
-      (2⁻¹ : ℝ≥0∞) • Measure.dirac (0 : ℝ) + (2⁻¹ : ℝ≥0∞) • Measure.dirac (1 : ℝ) := rfl
+      (2⁻¹ : ℝ≥0∞) • Measure.dirac (0 : ℝ) + (2⁻¹ : ℝ≥0∞) • Measure.dirac (1 : ℝ) := by rfl
 
 /-- `twoPointMeasure` is a probability measure on $\mathbb{R}$. -/
 scoped instance isProbabilityMeasure_twoPointMeasure :

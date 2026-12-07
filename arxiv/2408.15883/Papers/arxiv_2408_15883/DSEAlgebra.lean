@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Mellin Transform Laurent Series and Bivariate Dyson--Schwinger Algebra
 
-Formalizes Sections 1--2 (and the linearity remark of Section 3.2) of `arXiv:2408.15883v1`
+Formalizes Sections 1--2 (and the linearity remark of Section 3.2) of `arXiv:2408.15883v3`
 (`resurgent_tubings.tex`, Eq. (1), Remark 2.1, polynomiality, and operator linearity) under
 standard Lean axioms:
 
@@ -39,7 +39,7 @@ standard Lean axioms:
 
 ## Source correspondence
 
-- `resurgent_tubings.tex` (`arXiv:2408.15883v1`):
+- `resurgent_tubings.tex` (`arXiv:2408.15883v3`):
   - Eq. (1) `\label{DSE k=1 s=-2}` & Laurent pairing: `mellinLaurent`, `dseApply`,
     `coeff_dseApply_eq_laurent`, `IsDSESolution`, `existsUnique_dseSolution`,
     `coeff_dseSolution_eq_eval_mvPoly`.
@@ -473,7 +473,7 @@ theorem coeff_dseApply_eq_laurent (c : ℕ → R) (H : PowerSeries (PowerSeries 
 
 /-- Predicate stating that $G(x, L)$ solves the bivariate Dyson--Schwinger equation
 $G(x, L) = 1 + s x \, G(x, \partial_\rho)^{-1} \big((e^{L\rho} - 1) F(\rho)\big)\big|_{\rho=0}$
-with normalization $[L^0] G = 1$ and $x^m \mid [L^m] G$ (`s = 1` is Eq. (1) of `arXiv:2408.15883v1`;
+with normalization $[L^0] G = 1$ and $x^m \mid [L^m] G$ (`s = 1` is Eq. (1) of `arXiv:2408.15883v3`;
 `s = -1` is the sign-corrected form matching $1 - S_{\mathrm{tube}}(x, L)$). -/
 def IsDSESolution (c : ℕ → R) (s : R) (G : PowerSeries (PowerSeries R)) : Prop :=
   constantCoeff G = 1 ∧ IsXPowDivisible G ∧ G = 1 + C (C s * X) * dseApply c (Ring.inverse G)

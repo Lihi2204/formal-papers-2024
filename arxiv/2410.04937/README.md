@@ -1,5 +1,7 @@
 # Riemannian-Geometric Generalizations of Quantum Fidelities and Bures-Wasserstein Distance (`arXiv:2410.04937`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of A. Afham and Chris Ferrie, *"Riemannian-geometric generalizations of
 quantum fidelities and Bures-Wasserstein distance"*, `arXiv:2410.04937` (*Journal of Mathematical
 Physics*, 2025, DOI: https://doi.org/10.1063/5.0252803).
@@ -9,7 +11,7 @@ Physics*, 2025, DOI: https://doi.org/10.1063/5.0252803).
 - **Title**: *Riemannian-geometric generalizations of quantum fidelities and Bures-Wasserstein distance*
 - **Author(s)**: A. Afham, Chris Ferrie
 - **Copyright**: Copyright © 2025 A. Afham, Chris Ferrie (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.04937 (`arXiv:2410.04937`); DOI: https://doi.org/10.1063/5.0252803; *Journal of Mathematical Physics* (Rank #112)
+- **Source**: https://arxiv.org/abs/2410.04937 (`arXiv:2410.04937v2`); DOI: https://doi.org/10.1063/5.0252803; *Journal of Mathematical Physics* (Rank #112)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (including `## Formalization Notes`) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

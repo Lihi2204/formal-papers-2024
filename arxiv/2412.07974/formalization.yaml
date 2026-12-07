@@ -22,7 +22,7 @@ sources:
     url: "https://arxiv.org/abs/2412.07974"
     source_category: "arxiv"
     arxiv: "2412.07974"
-    arxiv_version: "v2"
+    arxiv_version: "v1"
     submitted_date: "2025-05-20"
     doi: "10.1090/proc/17238"
     venue: "Proceedings of the American Mathematical Society"

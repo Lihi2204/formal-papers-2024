@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eric Bahuaud, Sharmila Gunasekaran, Hari K
    Kunduri, Eric Woolgar, "Extreme 5-dimensional black holes with SU(2)-symmetric horizons",
-   arXiv:2409.00910 (v1), https://arxiv.org/abs/2409.00910. Original paper copyright (c) 2024
+   arXiv:2409.00910 (v2), https://arxiv.org/abs/2409.00910. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import Papers.arxiv_2409_00910.Theorem11
 # Theorem 1.2: Non-Extreme $\mathrm{SU}(2)$ Horizons and Sufficiency Analysis
 
 This module formalizes **Theorem 1.2** (`\label{theorem1.2}`, Section 3.2,
-`\label{eq3.11}`–`\label{eq3.12}`) of `arXiv:2409.00910v1`, building on left-invariant tensor
+`\label{eq3.11}`–`\label{eq3.12}`) of `arXiv:2409.00910v2`, building on left-invariant tensor
 helpers in `SU2MilnorTensors.lean` and left-invariant Killing rigidity in `SU2KillingRigidity.lean`:
 1. **Part I (`theorem1_2_existence`, `theorem1_2_nonBerger_offDiag_existence`)**: for every
    $m > 0$ and $\Lambda \in \mathbb{R}$, there exist left-invariant solutions $(\gamma, X, B)$ to
@@ -58,7 +58,7 @@ helpers in `SU2MilnorTensors.lean` and left-invariant Killing rigidity in `SU2Ki
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2409.00910v1`):
+In `main.tex` (`arXiv:2409.00910v2`):
 * `\label{theorem1.2}` (line 130) & Section 3.2 (`\label{eq3.11}`–`\label{eq3.12}`, lines
   513–535): all declarations above.
 

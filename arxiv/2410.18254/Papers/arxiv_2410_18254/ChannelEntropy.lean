@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad A. Alhejji, "Refining Ky Fan's
-   majorization relation with linear programming", arXiv:2410.18254 (v1),
-   https://arxiv.org/abs/2410.18254v1, DOI: https://doi.org/10.1007/s00023-025-01592-w. Original
+   majorization relation with linear programming", arXiv:2410.18254 (v3),
+   https://arxiv.org/abs/2410.18254v3, DOI: https://doi.org/10.1007/s00023-025-01592-w. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Papers.arxiv_2410_18254.TensorGeometry
 Block-diagonal majorization, Bondar's tensor majorization lemma, top-eigenvector orthogonal
 decomposition, Schur-concavity and tensor additivity of base-2 von Neumann entropy, and coherent
 information superadditivity, supporting Mohammad A. Alhejji, "Refining Ky Fan's majorization
-relation with linear programming", `arXiv:2410.18254v1` (2025), formalized under standard Lean
+relation with linear programming", `arXiv:2410.18254v3` (2025), formalized under standard Lean
 axioms.
 
 ## Main declarations
@@ -42,7 +42,7 @@ axioms.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2410.18254v1`):
+Corresponds to `main.tex` (`arXiv:2410.18254v3`):
 - `eq: coherent info` (L63-74), `eq: align entropy` (L80-85).
 - `subsec: spin align with 2 letters` (L753-800): Bondar tensor majorization (L785; Bondar,
   Linear Algebra Appl. 360 (2003), Thm. 2.2) and orthogonal split `\tilde{M} := M - \lambda_1(M) v_M

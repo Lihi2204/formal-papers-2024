@@ -1,5 +1,7 @@
 # Formalization of *Improved List Size for Folded Reed-Solomon Codes* (`arXiv:2410.09031v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record two discrepancies identified during formalization of Shashank Srivastava, *"Improved List Size for Folded Reed-Solomon Codes"* (`arXiv:2410.09031v1`), together with machine-checked counterexamples and amended statements in `Papers/arxiv_2410_09031/Errata.lean`.

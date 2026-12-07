@@ -1,5 +1,7 @@
 # A characterization on trees $T$ with $m(T, \lambda)=p(T)-2$ (`arXiv:2403.17715v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Sarula Chang, Jianxi Li, and Yirong Zheng, *"A characterization on trees
 $T$ with $m(T, \lambda)=p(T)-2$"*, `arXiv:2403.17715v1`
 (`p-2-0325.tex`).
@@ -31,19 +33,6 @@ We formalize explicit counterexamples, machine-checked disproofs
 Theorem 1.4 (`\label{1.40}`) and Theorem 1.5 (`\label{1.4}`), and prove all sound results and
 repaired sufficiency theorems in `Papers/arxiv-2403.17715/Section3Claims.lean` and
 `Papers/arxiv-2403.17715/MainProofs.lean`.
-
----
-
-## Refuted Key Results
-
-All disproof and non-vacuity theorems are proved in
-`Papers/arxiv-2403.17715/Counterexamples.lean` under standard Lean axioms on canonical
-`SimpleGraph` carriers:
-
-- **Theorem 1.4 (`\label{1.40}`, `p-2-0325.tex:202-207`, `arXiv:2403.17715v1`, "Only if" proof at `p-2-0325.tex:427-454`)** — disproved by `Papers.arxiv_2403_17715.not_theorem1_4` and `Papers.arxiv_2403_17715.not_theorem1_4_only_if` with standing-hypothesis non-vacuity `Papers.arxiv_2403_17715.theorem1_4_standing_nonvacuous` (see `## Formalization Notes` §1). The star graph $K_{1,3}$ (`balancedTree 1 ![3]`) is a tree on $4$ vertices with $p(K_{1,3}) = 3$, $\gamma(K_{1,3}) = 1$, and characteristic polynomial $\chi(K_{1,3}, x) = x^2 (x^2 - 3)$, so $\lambda = \sqrt{3}$ is an eigenvalue of multiplicity $m(K_{1,3}, \sqrt{3}) = 1 = p(K_{1,3}) - 2$. Deleting its unique major vertex leaves three $1$-vertex components $P_1$; belonging to $\Gamma^2_0(\lambda)$ would require $P_1$ to arise from $P_2 \in \Gamma_0(\lambda)$ with $(m + 1) \mid (2 + 1) = 3$, giving $m = 2$ and $\lambda \in \{1, -1\}$, whereas $\sqrt{3} = 2\cos(\pi/6)$ has $m = 5$. Thus $K_{1,3} \notin \Gamma^2_1(\sqrt{3})$. Downstream results not formalized (depend on refuted Theorem 1.4 `\label{1.40}` "Only if"): Theorem 1.4 (`\label{1.40}`) "Only if" ($\implies$) direction and `↔` equivalence (`Papers.arxiv_2403_17715.theorem1_4_if` proves the valid "If" direction).
-- **Theorem 1.5 (`\label{1.4}`, `p-2-0325.tex:209-215`, `arXiv:2403.17715v1`, literal "If" direction at $\lambda \neq 0$)** — disproved on unmodified `InGammaTwo` by `Papers.arxiv_2403_17715.not_theorem1_5_if` and `Papers.arxiv_2403_17715.not_theorem1_5_if_witness` with standing-hypothesis non-vacuity `Papers.arxiv_2403_17715.theorem1_5_if_standing_nonvacuous` (see `## Formalization Notes` §2). The $9$-vertex tree $T_9$ (`theorem1_5IfCounterexample := bridgeJoin (balancedTree 1 ![3]) (pathGraph 5) k13Leaf0 2`) has $p(T_9) = 4 \ge 4$, $\gamma(T_9) = 2$, $\lambda = 1 = 2\cos(\pi/3)$ as a simple eigenvalue ($m(T_9, 1) = 1$), and $T_9 \in \Gamma^2_2(1)$ (deleting $w_2 = \mathrm{inr}\ 2$ yields $K_{1,3} \in \Gamma^2_1(1)$ in Branch (1) and two copies of $P_2 \in \Gamma_0(1)$), yet $m(T_9, 1) = 1 \neq 2 = p(T_9) - 2$. Repaired across all $\lambda \in \mathbb{R}$ and $k \ge 0$ by `Papers.arxiv_2403_17715.InGammaTwoRepaired` (`Papers.arxiv_2403_17715.theorem1_5_if`), and proved unconditionally on unmodified `InGammaTwo` at $\lambda = 0$ (`Papers.arxiv_2403_17715.theorem1_5_if_at_zero`).
-- **Theorem 1.5 (`\label{1.4}`, `p-2-0325.tex:209-215`, `arXiv:2403.17715v1`, "Only if" proof at `p-2-0325.tex:540-650`)** — disproved by `Papers.arxiv_2403_17715.not_theorem1_5` and `Papers.arxiv_2403_17715.not_theorem1_5_only_if` with standing-hypothesis non-vacuity `Papers.arxiv_2403_17715.theorem1_5_standing_nonvacuous` (see `## Formalization Notes` §3). The $6$-vertex double-star tree $T_6$ (`doubleStarSix := bridgeJoin (pathGraph 3) (pathGraph 3) 1 1`) is a tree with $p(T_6) = 4 \ge 4$, $\gamma(T_6) = 2$, and characteristic polynomial $\chi(T_6, x) = x^2 (x^4 - 5x^2 + 4)$, so $m(T_6, 0) = 2 = p(T_6) - 2$. At either major vertex $w$ of $T_6$, the components of $T_6 - w$ are two copies of $P_1$ and one copy of $P_3$ attached at its center; every component of $T_6 - w$ has major count $\gamma = 0$, whereas every branch of $\Gamma^2_2(0)$ and of `InGammaTwoRepaired 2 0` requires a component $C_1$ with $\gamma(C_1) = 1$, contradicting `p-2-0325.tex:606-608`. Hence $T_6 \notin \Gamma^2_2(0)$ (`not_inGammaTwo_two_zero_doubleStarSix`) and $T_6 \notin \mathrm{InGammaTwoRepaired}\ 2\ 0$ (`not_inGammaTwoRepaired_two_zero_doubleStarSix`). Downstream results not formalized (depend on refuted Theorem 1.5 `\label{1.4}` "Only if"): Theorem 1.5 (`\label{1.4}`) "Only if" ($\implies$) direction and `↔` equivalence.
-- **Claim 3 (`p-2-0325.tex:571-583`, `arXiv:2403.17715v1`)** — disproved by `Papers.arxiv_2403_17715.not_claim3` and `Papers.arxiv_2403_17715.not_claim3_witness` with standing-hypothesis non-vacuity `Papers.arxiv_2403_17715.claim3_standing_nonvacuous` (see `## Formalization Notes` §4). The $8$-vertex tree $T_8$ (`claim3CounterexampleTree := bridgeJoin (pathGraph 3) (pathGraph 5) 1 2`) is a tree with $p(T_8) = 4 \ge 4$, $\gamma(T_8) = 2$, and characteristic polynomial $\chi(T_8, x) = x^2 (x^6 - 7x^4 + 13x^2 - 7)$, so $m(T_8, 0) = 2 = p(T_8) - 2$. At the peripheral major vertex $w = \mathrm{inr}\ 2$ (center of $P_5$, degree $3$), $T_8 - w$ consists of two path-components isomorphic to $P_2$ and one path-component isomorphic to $P_3$ (giving $m(T_8 - w, 0) = 1 = m(T_8, 0) - 1$), and both $P_2$ components satisfy $m(P_2, 0) = 0 = p(P_2) - 2 \ne p(P_2) - 1$. Adding the Parter-vertex hypothesis $m(T - w, \lambda) = m(T, \lambda) + 1$ repairs Claim 3 (`Papers.arxiv_2403_17715.claim3_repaired_of_parter_vertex`). Downstream results not formalized (depend on refuted Claim 3): Theorem 1.5 (`\label{1.4}`) "Only if" Case 2 (`p-2-0325.tex:621-650`).
 
 ---
 
@@ -95,7 +84,9 @@ This document records mathematical issues identified during the Lean 4 formaliza
 Chang, Jianxi Li, and Yirong Zheng, *"A characterization on trees $T$ with
 $m(T, \lambda)=p(T)-2$"*, `arXiv:2403.17715v1` (`p-2-0325.tex`).
 All counterexamples, standing-hypothesis non-vacuity witnesses, disproof theorems, and repaired
-statements are formalized under standard Lean axioms in `Papers/arxiv-2403.17715/`.
+statements are formalized under standard Lean axioms in `Papers/arxiv-2403.17715/` (with all
+disproof and non-vacuity theorems proved in `Papers/arxiv-2403.17715/Counterexamples.lean` on
+canonical `SimpleGraph` carriers).
 
 ---
 
@@ -134,6 +125,9 @@ statements are formalized under standard Lean axioms in `Papers/arxiv-2403.17715
     and holds unconditionally without extra assumptions at $\lambda = 0$):
     `Papers.arxiv_2403_17715.theorem1_4_if`,
     `Papers.arxiv_2403_17715.theorem1_4_if_of_zero`
+  - Downstream results not formalized (depend on Theorem 1.4 `\label{1.40}` "Only if"):
+    Theorem 1.4 (`\label{1.40}`) "Only if" ($\implies$) direction and `↔` equivalence
+    (`Papers.arxiv_2403_17715.theorem1_4_if` proves the valid "If" direction).
 
 ---
 
@@ -229,8 +223,8 @@ statements are formalized under standard Lean axioms in `Papers/arxiv-2403.17715
   in $P_3$, with $m(P_3, 0) = 1$). Every component of $T_6 - w$ has major count $\gamma = 0$ (all
   vertices have degree at most $2$), whereas every branch of $\Gamma^2_2(0)$ and of
   `InGammaTwoRepaired 2 0` requires a component $C_1$ with $\gamma(C_1) = 1$. Hence
-  $T_6 \notin \Gamma^2_2(0)$ and $T_6$ also fails `InGammaTwoRepaired 2 0`
-  (`not_inGammaTwoRepaired_two_zero_doubleStarSix`).
+  $T_6 \notin \Gamma^2_2(0)$ (`not_inGammaTwo_two_zero_doubleStarSix`) and $T_6$ also fails
+  `InGammaTwoRepaired 2 0` (`not_inGammaTwoRepaired_two_zero_doubleStarSix`).
   - Standing-hypothesis non-vacuity:
     `Papers.arxiv_2403_17715.theorem1_5_standing_nonvacuous`
   - Disproof of the "Only if" direction and `↔` equivalence:
@@ -243,6 +237,8 @@ statements are formalized under standard Lean axioms in `Papers/arxiv-2403.17715
     `Papers.arxiv_2403_17715.theorem1_5_if_add_two`,
     `Papers.arxiv_2403_17715.theorem1_5_if`,
     `Papers.arxiv_2403_17715.theorem1_5_if_at_zero`
+  - Downstream results not formalized (depend on Theorem 1.5 `\label{1.4}` "Only if"):
+    Theorem 1.5 (`\label{1.4}`) "Only if" ($\implies$) direction and `↔` equivalence.
 
 ---
 
@@ -279,6 +275,8 @@ statements are formalized under standard Lean axioms in `Papers/arxiv-2403.17715
   - Proved Parter-vertex repair of Claim 3:
     `Papers.arxiv_2403_17715.claim3_repaired_of_parter_vertex`,
     `Papers.arxiv_2403_17715.claim3_repaired_of_parter_vertex_of_eq`
+  - Downstream results not formalized (depend on Claim 3):
+    Theorem 1.5 (`\label{1.4}`) "Only if" Case 2 (`p-2-0325.tex:621-650`).
 
 ## Source & Attribution
 

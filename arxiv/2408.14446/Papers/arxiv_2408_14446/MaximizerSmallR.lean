@@ -39,7 +39,7 @@ block smooth density constructor and the non-convex `3 × 3` counterexample at `
 
 ## Source correspondence
 
-Corresponds to `6v_perm4.tex` (`arXiv:2408.14446v1`):
+Corresponds to `6v_perm4.tex` (`arXiv:2408.14446v2`):
 * `\label{Theorem_maximizer_small_r}` (`6v_perm4.tex:554-556`):
   `theorem_maximizer_small_r_of_hasAdditiveELPotential`, `theorem_maximizer_small_r`.
 

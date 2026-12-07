@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zifeng Zhang, Peng Ding, Wen Zhou, Haonan
    Wang, "With random regressors, least squares inference is robust to correlated errors with
-   unknown correlation structure", arXiv:2410.05567, https://arxiv.org/abs/2410.05567v1. Original
+   unknown correlation structure", arXiv:2410.05567, https://arxiv.org/abs/2410.05567v2. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ import TauCeti.Probability.Moments.SubGaussian.Basic
 # Random-Design Linear Regression, OLS Statistics, and Regularity Conditions
 
 Canonical definitions, exchangeable matrices, and Assumption 1 (`RegularityConditions`)
-for OLS inference under random regressors and correlated errors (`arXiv:2410.05567v1`, Sections 1--4
+for OLS inference under random regressors and correlated errors (`arXiv:2410.05567v2`, Sections 1--4
 and Supplementary Materials Sections A--C).
 
 ## Main declarations
@@ -53,7 +53,7 @@ and Supplementary Materials Sections A--C).
 
 ## Source correspondence
 
-From `ArxivVersionFinal.tex` (`arXiv:2410.05567v1`):
+From `ArxivVersionFinal.tex` (`arXiv:2410.05567v2`):
 - Section 1 & Assumption 1 (`\label{assumption::regularity-conditions}`, lines 514--663)
 - Theorem 2.1, Theorem 3.1, Corollary 3.1, and Corollary S.1 statistical functionals
 

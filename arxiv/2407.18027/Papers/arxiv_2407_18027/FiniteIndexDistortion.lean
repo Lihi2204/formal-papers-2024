@@ -12,31 +12,32 @@ module
 -/
 
 public import Papers.arxiv_2407_18027.BiInvariantWordMetric
-public import Papers.arxiv_2407_18027.LittleCountingQuasimorphism
 public import Mathlib.GroupTheory.FreeGroup.NielsenSchreier
 public import Mathlib.GroupTheory.CoprodI
 public import Mathlib.GroupTheory.Index
 
+import Papers.arxiv_2407_18027.LittleCountingQuasimorphism
+
 /-!
 # Distortion of Proper Finite-Index Subgroups and the Infinite-Rank Dihedral Kernel
 
-Formalization of Proposition 3.4 (`\label{P:distorted}`) and Remark 3.7 (`\label{E:dihedral}`)
+Formalization of Proposition 3.4 and Remark 3.7
 from Kędra and Libman, *Are free groups of different ranks bi-invariantly quasi-isometric?*,
 under standard Lean axioms:
 
 - **Standard generating set & free-group conjugacy/centralizer lemmas**: `stdGenSet`,
   `normalClosure_stdGenSet`, `not_isConj_inv_of_ne_one`, and
   `mem_zpowers_of_commute_of_pow_mul_pow`.
-- **Proposition 3.4 (`\label{P:distorted}`)**: `not_isQuasiIsometricEmbedding_of_finiteIndex_ne_top`
+- **Proposition 3.4**: `not_isQuasiIsometricEmbedding_of_finiteIndex_ne_top`
   and `not_isQuasiIsometricEmbedding_stdGenSet_of_finiteIndex_ne_top` showing that any homomorphism
   $\mathbb{F}_m \to \mathbb{F}_n$ ($n \ge 2$) onto a proper finite-index subgroup is distorted.
-- **Remark 3.7 (`\label{E:dihedral}`)**: the kernel `dihedralKernel` of the canonical quotient
+- **Remark 3.7**: the kernel `dihedralKernel` of the canonical quotient
   $\mathbb{F}_2 \to \mathbb{Z}_2 * \mathbb{Z}_2$ is an infinitely generated free group whose
   inclusion into $\mathbb{F}_2$ is $2$-quasi-surjective yet distorted with respect to the
   conjugation closure of $\{a^2, b^2\}$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_18027
 
@@ -48,7 +49,7 @@ open scoped NNReal Pointwise
 section FreeGroupPrelims
 
 /-- The standard generating set $\{s_a : a \in \alpha\}$ of `FreeGroup α`. -/
-def stdGenSet (α : Type*) : Set (FreeGroup α) := Set.range FreeGroup.of
+@[expose] def stdGenSet (α : Type*) : Set (FreeGroup α) := Set.range FreeGroup.of
 
 /-- Definitional unfolding of `stdGenSet`. -/
 theorem stdGenSet_def (α : Type*) : stdGenSet α = Set.range FreeGroup.of := rfl
@@ -468,7 +469,7 @@ theorem not_isConj_zpowers_conj_of_not_mem {α : Type*} {x y : α} (hxy : x ≠ 
       _ = v⁻¹ * (v * g₁⁻¹ * v⁻¹) * v := by rw [hm]
       _ = g₁⁻¹ := by group
 
-/-- **Proposition 3.4 (`\label{P:distorted}`)**: let $\alpha$ be a finite type with
+/-- **Proposition 3.4**: let $\alpha$ be a finite type with
 $|\alpha| \ge 2$, and equip $\mathrm{FreeGroup}\;\beta$ and $\mathrm{FreeGroup}\;\alpha$ with
 bi-invariant word metrics from normally generating sets $S_\beta$ ($S_\beta$ finite) and
 $S_\alpha$. Any homomorphism $\rho : \mathrm{FreeGroup}\;\beta \to^* \mathrm{FreeGroup}\;\alpha$
@@ -527,9 +528,9 @@ theorem not_isQuasiIsometricEmbedding_of_finiteIndex_ne_top
   exact not_isQuasiIsometricEmbedding_of_conj_of_hom
     (isBiInvariantDist_conjWordMetricSpace hSβ) (isBiInvariantDist_conjWordMetricSpace hSα)
     ρ (lipschitzWith_of_isHomogeneousQuasimorphism hSβ hψ B.coe_nonneg hB)
-    hψ.2 (fun h12 ↦ hsep h12.symm) hconj_G L C
+    (isPosHomogeneous_of_isPowerHomogeneous hψ.2) (fun h12 ↦ hsep h12.symm) hconj_G L C
 
-/-- **Proposition 3.4 (`\label{P:distorted}`) for standard generating sets**: specialization of
+/-- **Proposition 3.4 for standard generating sets**: specialization of
 `not_isQuasiIsometricEmbedding_of_finiteIndex_ne_top` to `stdGenSet β` and `stdGenSet α`. -/
 theorem not_isQuasiIsometricEmbedding_stdGenSet_of_finiteIndex_ne_top
     {β α : Type*} [Finite β] [Fintype α] (hcard : 2 ≤ Fintype.card α)
@@ -557,7 +558,13 @@ sending the two free generators of `FreeGroup (Fin 2)` to the order-$2$ generato
 def dihedralQuotientHom : FreeGroup (Fin 2) →* DihedralFreeProd :=
   FreeGroup.lift (fun i ↦ CoprodI.of (i := i) (Multiplicative.ofAdd (1 : ZMod 2)))
 
-/-- The kernel $G = \ker(\pi) \le \mathbb{F}_2$ of `dihedralQuotientHom` (`\label{E:dihedral}`). -/
+/-- Definitional unfolding of `dihedralQuotientHom`. -/
+theorem dihedralQuotientHom_def :
+    dihedralQuotientHom =
+      FreeGroup.lift (fun i ↦ CoprodI.of (i := i) (Multiplicative.ofAdd (1 : ZMod 2))) := by
+  unfold dihedralQuotientHom; rfl
+
+/-- The kernel $G = \ker(\pi) \le \mathbb{F}_2$ of `dihedralQuotientHom` (Remark 3.7). -/
 def dihedralKernel : Subgroup (FreeGroup (Fin 2)) := dihedralQuotientHom.ker
 
 private noncomputable def dihGen0 : DihedralFreeProd :=
@@ -1101,10 +1108,10 @@ private lemma dihFreeGroupEquiv_dihRawGen (i : Fin 2) (p : ℤ × Bool) :
       simp [dihFreeGroupBasis, FreeGroupBasis.ofUniqueLift, FreeGroupBasis.ofLift, dihGenElem]
     dsimp only [dihFreeGroupEquiv]; rw [← hsymm, dihFreeGroupBasis.repr.apply_symm_apply]
 
-/-- **Remark 3.7 (`\label{E:dihedral}`), part 1a**: `dihedralKernel` is a free group. -/
+/-- **Remark 3.7, part 1a**: `dihedralKernel` is a free group. -/
 theorem isFreeGroup_dihedralKernel : IsFreeGroup dihedralKernel := inferInstance
 
-/-- **Remark 3.7 (`\label{E:dihedral}`), part 1b**: `dihedralKernel` is not finitely generated. -/
+/-- **Remark 3.7, part 1b**: `dihedralKernel` is not finitely generated. -/
 theorem not_fg_dihedralKernel : ¬ dihedralKernel.FG := by
   classical
   rintro ⟨S, hS⟩
@@ -1160,7 +1167,7 @@ private lemma conjWordNorm_le_two_of_eq_conj_mul_conj {G : Type*} [Group G] (S :
   · exact ⟨a, s, hs, rfl⟩
   · exact ⟨b, t, ht, rfl⟩
 
-/-- **Remark 3.7 (`\label{E:dihedral}`), part 2a**: every element of $\mathbb{F}_2$ lies within
+/-- **Remark 3.7, part 2a**: every element of $\mathbb{F}_2$ lies within
 conjugation-invariant word distance at most $2$ of `dihedralKernel`. -/
 theorem exists_conjWordDist_dihedralKernel_le_two (y : FreeGroup (Fin 2)) :
     ∃ g : dihedralKernel,
@@ -1217,7 +1224,7 @@ theorem exists_conjWordDist_dihedralKernel_le_two (y : FreeGroup (Fin 2)) :
   rw [conjWordDist_eq_mul_inv, hinv_eq, conjWordNorm_conj, conjWordNorm_inv]
   exact_mod_cast hnorm
 
-/-- **Remark 3.7 (`\label{E:dihedral}`), part 2b**: the subgroup inclusion
+/-- **Remark 3.7, part 2b**: the subgroup inclusion
 `Subtype.val : dihedralKernel → FreeGroup (Fin 2)` is $2$-quasi-surjective with respect to the
 standard conjugation-invariant word metric on $\mathbb{F}_2$. -/
 theorem isQuasiSurjective_dihedralKernel_subtype :
@@ -1227,9 +1234,16 @@ theorem isQuasiSurjective_dihedralKernel_subtype :
   ⟨by norm_num, exists_conjWordDist_dihedralKernel_le_two⟩
 
 /-- The infinite generating set $\overline{\{a^2, b^2\}} \cap G$ of `dihedralKernel` from
-Remark 3.7 (`\label{E:dihedral}`). -/
+Remark 3.7. -/
 def dihedralKernelGenSet : Set dihedralKernel :=
   {g | (g : FreeGroup (Fin 2)) ∈ conjClosure {FreeGroup.of 0 ^ 2, FreeGroup.of 1 ^ 2}}
+
+/-- Definitional unfolding of `dihedralKernelGenSet`. -/
+theorem dihedralKernelGenSet_def :
+    dihedralKernelGenSet =
+      {g : dihedralKernel |
+        (g : FreeGroup (Fin 2)) ∈ conjClosure {FreeGroup.of 0 ^ 2, FreeGroup.of 1 ^ 2}} := by
+  unfold dihedralKernelGenSet; rfl
 
 private lemma dihedralKernel_eq_normalClosure :
     dihedralKernel = Subgroup.normalClosure {FreeGroup.of 0 ^ 2, FreeGroup.of 1 ^ 2} := by
@@ -1263,7 +1277,7 @@ private lemma dihedralKernel_eq_normalClosure :
     · change dihedralQuotientHom (FreeGroup.of 1 ^ 2) = 1
       rw [map_pow, dihedralQuotientHom_of_one, pow_two, dihGen1_mul_self]
 
-/-- **Remark 3.7 (`\label{E:dihedral}`), part 3a**: `dihedralKernelGenSet` normally generates
+/-- **Remark 3.7, part 3a**: `dihedralKernelGenSet` normally generates
 `dihedralKernel`. -/
 theorem normalClosure_dihedralKernelGenSet : Subgroup.normalClosure dihedralKernelGenSet = ⊤ := by
   let S₀ : Set (FreeGroup (Fin 2)) := {FreeGroup.of 0 ^ 2, FreeGroup.of 1 ^ 2}
@@ -1283,7 +1297,7 @@ theorem normalClosure_dihedralKernelGenSet : Subgroup.normalClosure dihedralKern
   refine hmain x ?_ hx
   rw [subgroup_closure_conjClosure_eq_normalClosure, ← dihedralKernel_eq_normalClosure]; exact hx
 
-/-- **Remark 3.7 (`\label{E:dihedral}`), part 3b**: the inclusion
+/-- **Remark 3.7, part 3b**: the inclusion
 `Subtype.val : dihedralKernel → FreeGroup (Fin 2)` is not a quasi-isometric embedding when
 `dihedralKernel` is equipped with the bi-invariant word metric from `dihedralKernelGenSet`. -/
 theorem not_isQuasiIsometricEmbedding_dihedralKernel_subtype (L C : ℝ) :
@@ -1452,7 +1466,7 @@ theorem not_isQuasiIsometricEmbedding_dihedralKernel_subtype (L C : ℝ) :
     (isBiInvariantDist_conjWordMetricSpace (normalClosure_stdGenSet (Fin 2)))
     dihedralKernel.subtype
     (lipschitzWith_of_isHomogeneousQuasimorphism normalClosure_dihedralKernelGenSet hψ hB0 hB)
-    hψ.2 hsep hconj_F2 L C
+    (isPosHomogeneous_of_isPowerHomogeneous hψ.2) hsep hconj_F2 L C
 
 end Remark37
 

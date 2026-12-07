@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tim S. Lyon, Kees van Berkel, "Proof Theory
-   and Decision Procedures for Deontic STIT Logics", arXiv:2402.03148 (v1),
+   and Decision Procedures for Deontic STIT Logics", arXiv:2402.03148 (v2),
    https://arxiv.org/abs/2402.03148. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Linarith
 Formalizes the generation-tree depth and branching bounds (`lem:termination-label-intro`),
 well-founded proof-search states (`SearchState`), state transition builders (`stepNonGen`,
 `stepAddChild`, `stepAddIoa`), and the strictly decreasing termination measure
-(`SearchState.measure`) for Section 5 of Lyon and van Berkel (`arXiv:2402.03148v1`) under
+(`SearchState.measure`) for Section 5 of Lyon and van Berkel (`arXiv:2402.03148v2`) under
 standard Lean axioms.
 
 ## Main declarations

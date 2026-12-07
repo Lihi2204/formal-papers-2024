@@ -1,8 +1,10 @@
-# Set-Valued Catalan Combinatorics (`arXiv:2410.04860v2`)
+# Set-Valued Catalan Combinatorics (`arXiv:2410.04860v1`)
+
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-All references below are to `Paper__Clean_for_ArXiv_.tex` (`arXiv:2410.04860v2`, published in *SIAM Journal on Discrete Mathematics*, 2025). Each item documents a compiled source statement that requires additional hypotheses or index/constant adjustments to hold as written, together with a compiling Lean 4 counterexample and the corresponding amended theorem proved under standard Lean axioms inside `Papers.arxiv_2410_04860`.
+All references below are to `Paper__Clean_for_ArXiv_.tex` (`arXiv:2410.04860v1`, published in *SIAM Journal on Discrete Mathematics*, 2025). Each item documents a compiled source statement that requires additional hypotheses or index/constant adjustments to hold as written, together with a compiling Lean 4 counterexample and the corresponding amended theorem proved under standard Lean axioms inside `Papers.arxiv_2410_04860`.
 
 1. **Section 1, Lemma 1 — Missing subshape compatibility condition**
    - **Source statement**: States that a set-valued SYT of shape $\lambda$ is equivalent to arbitrary triples $(S^*, \lambda_1 \subseteq \dots \subseteq \lambda_k \subseteq \lambda, (u_1, \dots, u_k))$ of a standard Young tableau, a chain of subshapes, and corners $u_i \in \mathrm{corners}(\lambda_i)$.
@@ -53,18 +55,18 @@ All references below are to `Paper__Clean_for_ArXiv_.tex` (`arXiv:2410.04860v2`,
 - **Title**: *Set-Valued Catalan Combinatorics*
 - **Author(s)**: Alexander Lazar, Svante Linusson
 - **Copyright**: Copyright © 2025 Alexander Lazar, Svante Linusson (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.04860 (`arXiv:2410.04860v2`); DOI: https://doi.org/10.1137/24m1700533; *SIAM Journal on Discrete Mathematics* (2025)
+- **Source**: https://arxiv.org/abs/2410.04860 (`arXiv:2410.04860v1`); DOI: https://doi.org/10.1137/24m1700533; *SIAM Journal on Discrete Mathematics* (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All definitions, bijections, theorems, propositions, lemmas, corollaries, generating-function identities, explicit polynomial tables, and worked examples from Sections 1–7 and Sections 8.1–8.2 of `arXiv:2410.04860v2` (`Paper__Clean_for_ArXiv_.tex`) are formalized inside `namespace Papers.arxiv_2410_04860` and proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s, zero external axioms, and zero unproved hypotheses.
+All definitions, bijections, theorems, propositions, lemmas, corollaries, generating-function identities, explicit polynomial tables, and worked examples from Sections 1–7 and Sections 8.1–8.2 of `arXiv:2410.04860v1` (`Paper__Clean_for_ArXiv_.tex`) are formalized inside `namespace Papers.arxiv_2410_04860` and proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s, zero external axioms, and zero unproved hypotheses.
 
 Note on open problems and source discrepancies:
 - The four `Question` items in Section 8 (Questions 30–33: Section 8.1 closed-form $q$-Catalan/$q$-Narayana formulas, bijective proofs of expected columns, closed-form $q$-expected columns, and bijective proofs of Theorem 29) are open research questions rather than proved theorems; the concrete polynomials $\widetilde{\mathrm{Cat}}_n(q)$ ($1 \le n \le 5$), $\widetilde{N}_{n,m}(q)$ ($1 \le m \le n \le 4$), and $\mathbb{E}_q$ formulas from Sections 8.1–8.2 are proved and specialized at $q = 1$.
-- Several compiled statements in `arXiv:2410.04860v2` contain index slips, missing hypotheses, or omitted boundary terms; each is documented with a compiling counterexample and its sharp amended theorem in `## Formalization Notes`.
+- Several compiled statements in `arXiv:2410.04860v1` contain index slips, missing hypotheses, or omitted boundary terms; each is documented with a compiling counterexample and its sharp amended theorem in `## Formalization Notes`.
 
 ## Shared Carriers
 

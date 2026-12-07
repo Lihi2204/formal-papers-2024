@@ -24,7 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2403.10419"
     source_category: "arxiv"
     arxiv: "2403.10419"
-    arxiv_version: "v1"
+    arxiv_version: "v3"
     venue: "J. Math. Anal. Appl. 546 (2025), no. 1, Paper No. 129201, 10 pp"
 
 classification:

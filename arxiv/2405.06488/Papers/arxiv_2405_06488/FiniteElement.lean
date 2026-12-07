@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julia Novo, Eduardo Terrés, "Can Neural
-   Networks learn Finite Elements?", arXiv:2405.06488 (v1), https://arxiv.org/abs/2405.06488.
+   Networks learn Finite Elements?", arXiv:2405.06488 (v2), https://arxiv.org/abs/2405.06488.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.Analysis.Sobolev.W1p.Interval.AbsolutelyContinuous
 
 This module formalizes the conforming linear finite element space `V_h ⊂ H_0^1(0, 1)` and the
 standard Galerkin finite element approximation `u_h` with tridiagonal assembly for the steady
-one-dimensional convection–diffusion model problem from Novo and Terrés (`arXiv:2405.06488v1`), in
+one-dimensional convection–diffusion model problem from Novo and Terrés (`arXiv:2405.06488v2`), in
 standard Lean axioms.
 
 ## Index Convention for Interior Nodes
@@ -46,7 +46,7 @@ For `N > 0` and a strict subdivision `0 = x_0 < x_1 < ... < x_N = 1` (`x : Fin (
 
 ## Source correspondence
 
-From `NN_fem_v_final_3.tex` (`arXiv:2405.06488v1`):
+From `NN_fem_v_final_3.tex` (`arXiv:2405.06488v2`):
 - Partition `\eqref{partition}` and space `V_h` (lines 121–127, 270): `feSubspace`, `nodalHatH10`,
   `nodalHatExpansionH10`, `feBasis`, `finrank_feSubspace`.
 - Galerkin FEM `\eqref{eq_gal}` and linear system `\eqref{coef}` (lines 127–146):

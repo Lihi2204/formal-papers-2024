@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Youssouf Emine, Alexandre Forel, Idriss
    Malek, Thibaut Vidal, "Free Lunch in the Forest: Functionally-Identical Pruning of Boosted
-   Tree Ensembles", arXiv:2408.16167 (v1), https://arxiv.org/abs/2408.16167. Original paper
+   Tree Ensembles", arXiv:2408.16167 (v2), https://arxiv.org/abs/2408.16167. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Linarith
 # Illustrative Examples, Non-Vacuity Witnesses, and Counterexamples
 
 Formalizes the three-tree pruning example from Figure 1 (`\label{fig:prune-example}`,
-`images/prune-example1.PNG`) of Emine, Forel, Malek, and Vidal (`arXiv:2408.16167v1`), provides
+`images/prune-example1.PNG`) of Emine, Forel, Malek, and Vidal (`arXiv:2408.16167v2`), provides
 concrete non-degenerate witnesses verifying joint satisfiability of the paper's pruning,
 path-flow, and feature-consistency formulations, and records a tie-breaking counterexample for the
 non-positive separation objective remark (`sections/4-oracle.tex:18`):
@@ -60,7 +60,7 @@ non-positive separation objective remark (`sections/4-oracle.tex:18`):
 Corresponds to `sections/1-introduction.tex`
 (`\label{fig:prune-example}`, `images/prune-example1.PNG`), joint satisfiability verification
 for Sections 2–4 and Appendix A.2, and `sections/4-oracle.tex:18`
-(`arXiv:2408.16167v1`).
+(`arXiv:2408.16167v2`).
 
 ## Formalization Notes
 

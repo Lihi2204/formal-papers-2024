@@ -43,7 +43,7 @@ finite connected origami `O : Dynamics.Origami Sq`:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_00078
 

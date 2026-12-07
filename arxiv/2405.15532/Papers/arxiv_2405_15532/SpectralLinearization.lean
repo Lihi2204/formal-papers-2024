@@ -20,7 +20,7 @@ import Mathlib.Tactic
 /-!
 # Spectral Linearization, Characteristic Equations, and Endemic Lyapunov Matrix
 
-This module formalizes Section 5 (`\label{S5}`, Equations `(5.1)`–`(5.3)`) of `arXiv:2405.15532v1`
+This module formalizes Section 5 (Eqs. (9)–(11)) of `arXiv:2405.15532v1`
 under standard Lean axioms:
 
 1. **Fourier-Neumann mode matrices and characteristic polynomials**:
@@ -57,7 +57,7 @@ under standard Lean axioms:
 ## Source correspondence
 
 - `paper.tex` (`arXiv:2405.15532v1`):
-  Section 5 (`\label{S5}`, `\label{E5.1}`–`\label{E5.3}`, Theorem 3 spectral analysis).
+  Section 5 (Eqs. (9)–(11), Theorem 3 spectral analysis).
 -/
 
 public section
@@ -359,8 +359,7 @@ noncomputable def endemicAlpha1 (r : EpidemicRates) : ℝ :=
 
 theorem endemicAlpha1_def (r : EpidemicRates) :
     endemicAlpha1 r =
-      r.η₁ + (r.η₂ + r.σ + r.γ₁) + r.β * (endemicEquilibrium r 1 - endemicEquilibrium r 0) := by
-  rfl
+      r.η₁ + (r.η₂ + r.σ + r.γ₁) + r.β * (endemicEquilibrium r 1 - endemicEquilibrium r 0) := by rfl
 
 /-- Constant coefficient `α₂ = (η₁ + β C*) (η₂ + σ + γ₁) - η₁ β S*` of the endemic quadratic
 factor. -/
@@ -371,8 +370,7 @@ noncomputable def endemicAlpha2 (r : EpidemicRates) : ℝ :=
 theorem endemicAlpha2_def (r : EpidemicRates) :
     endemicAlpha2 r =
       (r.η₁ + r.β * endemicEquilibrium r 1) * (r.η₂ + r.σ + r.γ₁) -
-        r.η₁ * r.β * endemicEquilibrium r 0 := by
-  rfl
+        r.η₁ * r.β * endemicEquilibrium r 0 := by rfl
 
 /-- Simplification `α₁ = η₁ + β C*` using `β S* = η₂ + σ + γ₁`. -/
 theorem endemicAlpha1_eq (r : EpidemicRates) :

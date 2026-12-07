@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Akshay Kumar, Jarvis Haupt, "Early
    Directional Convergence in Deep Homogeneous Neural Networks for Small Initializations",
-   arXiv:2403.08121 (v1), https://arxiv.org/abs/2403.08121. Original paper copyright (c) 2025
+   arXiv:2403.08121 (v3), https://arxiv.org/abs/2403.08121. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ $\overline{\mathbf{W}}_{1:L} = (\mathbf{a}_1 \mathbf{b}_1^\top, \dots,
 \mathbf{a}_{L-1} \mathbf{b}_{L-1}^\top, \overline{\mathbf{w}}^\top)$ with balanced factors
 $\|\mathbf{a}_l\|_2 = \|\mathbf{b}_l\|_2$ to be a non-zero sphere-constrained KKT point of the
 feed-forward Neural Correlation Function with polynomial Leaky ReLU activation
-$\sigma(x) = \max(x, \alpha x)^p$ ($p \ge 2$), formalizing `arXiv:2403.08121v1`, together with a
+$\sigma(x) = \max(x, \alpha x)^p$ ($p \ge 2$), formalizing `arXiv:2403.08121v3`, together with a
 concrete multi-dimensional Squared-ReLU witness.
 
 ## Main declarations

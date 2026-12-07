@@ -1,10 +1,12 @@
 # Characterizing Controllability and Observability for Systems with Locality, Communication, and Actuation Constraints
 
-Lean 4 formalization of Lauren Conger, Yiheng Lin, Adam Wierman, and Eric Mazumdar, *Characterizing Controllability and Observability for Systems with Locality, Communication, and Actuation Constraints* (`arXiv:2403.18956v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Lauren Conger, Yiheng Lin, Adam Wierman, and Eric Mazumdar, *Characterizing Controllability and Observability for Systems with Locality, Communication, and Actuation Constraints* (`arXiv:2403.18956v2`).
 
 ## Formalization Notes
 
-The following technical adjustments relative to the source preprint (`arXiv:2403.18956v1`) were identified during formalization and resolved in the Lean development:
+The following technical adjustments relative to the source preprint (`arXiv:2403.18956v2`) were identified during formalization and resolved in the Lean development:
 
 ### 1. Invertibility Hypothesis in Theorem 4 (Section 4.1)
 
@@ -36,7 +38,7 @@ The following technical adjustments relative to the source preprint (`arXiv:2403
 - **Title**: *Characterizing Controllability and Observability for Systems with Locality, Communication, and Actuation Constraints*
 - **Author(s)**: Lauren Conger, Yiheng Lin, Adam Wierman, Eric Mazumdar
 - **Copyright**: Copyright © 2024 Lauren Conger, Yiheng Lin, Adam Wierman, Eric Mazumdar (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2403.18956 (`arXiv:2403.18956v1`); arXiv math.OC (2024)
+- **Source**: https://arxiv.org/abs/2403.18956 (`arXiv:2403.18956v2`); arXiv math.OC (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

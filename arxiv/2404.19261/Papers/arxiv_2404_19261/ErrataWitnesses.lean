@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Atish Agarwala, Jeffrey Pennington, "High
    dimensional analysis reveals conservative sharpening and a stochastic edge of stability",
-   arXiv:2404.19261 (v1), https://arxiv.org/abs/2404.19261. Original paper copyright (c) 2024
+   arXiv:2404.19261 (v2), https://arxiv.org/abs/2404.19261. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -11,7 +11,7 @@ module
 -/
 
 public import Mathlib.Analysis.Asymptotics.Defs
-public import Papers.arxiv_2404_19261.Defs
+import Papers.arxiv_2404_19261.Defs
 public import Papers.arxiv_2404_19261.SecondMomentDynamics
 public import Papers.arxiv_2404_19261.KernelNormSpectral
 public import Papers.arxiv_2404_19261.KernelNormExtensions
@@ -23,7 +23,7 @@ public import Papers.arxiv_2404_19261.ConservativeSharpening
 # Concrete Discrepancy Witnesses and Repairs for Source Formulas
 
 Formalizes concrete rational and probabilistic counterexamples documenting every literal formula
-discrepancy identified in `sgd_eos.tex` (`arXiv:2404.19261v1`),
+discrepancy identified in `sgd_eos.tex` (`arXiv:2404.19261v2`),
 alongside the repaired theorems established across the main modules under standard Lean axioms.
 
 ## Main declarations

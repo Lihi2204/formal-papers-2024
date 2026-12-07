@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2408.01884"
     source_category: "arxiv"
     arxiv: "2408.01884"
-    arxiv_version: "v1"
+    arxiv_version: "v4"
     submitted_date: "2024-08"
     doi: "10.1112/blms.70063"
     venue: "Bulletin of the London Mathematical Society"

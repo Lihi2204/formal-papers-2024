@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 /-!
 # PINN Poisson Residuals and 2D Underdamped Langevin Dynamics
 
-Formalization of Sections 4.1–4.2 and Appendix D of `arXiv:2410.00278v1` under standard Lean
+Formalization of Sections 4.1–4.2 and Appendix D of `arXiv:2410.00278v2` under standard Lean
 axioms: continuous/adjoint/discrete PINN Poisson losses (`pinnContinuousLoss`, `pinnAdjointLoss`,
 `pinnDiscreteLoss`), phase space $\mathbb{T}^2 \times \mathbb{R}^2$, potential
 `langevinPotential`, Gibbs measure `langevinGibbsMeasure`, generator `langevinGenerator`,
@@ -42,7 +42,7 @@ mobility observable `langevinMobilityObs`, and 7-node featurization `langevinFea
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2410.00278v1`), Sections 4.1–4.2 and Appendix D.
+* `main.tex` (`arXiv:2410.00278v2`), Sections 4.1–4.2 and Appendix D.
 -/
 
 public section

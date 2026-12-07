@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Doehring, Gregor J. Gassner, Manuel
    Torrilhon, "Many-Stage Optimal Stabilized Runge-Kutta Methods for Hyperbolic Partial
-   Differential Equations", arXiv:2402.12140 (v1), https://arxiv.org/abs/2402.12140, DOI:
+   Differential Equations", arXiv:2402.12140 (v4), https://arxiv.org/abs/2402.12140, DOI:
    https://doi.org/10.1007/s10915-024-02478-5. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,7 +19,7 @@ public import Papers.arxiv_2402_12140.StabilityPolynomial
 
 Formalization of the linear-to-nonlinear second-order accuracy equivalence and global Banach-space
 convergence theorem (`manuscript.tex` lines 669 and 1124) of *Many-Stage Optimal Stabilized
-Runge-Kutta Methods for Hyperbolic Partial Differential Equations* (`arXiv:2402.12140v1`,
+Runge-Kutta Methods for Hyperbolic Partial Differential Equations* (`arXiv:2402.12140v4`,
 `manuscript.tex`).
 
 ## Main declarations

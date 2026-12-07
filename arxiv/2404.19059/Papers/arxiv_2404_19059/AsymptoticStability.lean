@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tomasz Bochacik, Paweł Przybyłowicz,
    "Convergence and stability of randomized implicit two-stage Runge-Kutta schemes",
-   arXiv:2404.19059, https://arxiv.org/abs/2404.19059v1, DOI:
+   arXiv:2404.19059, https://arxiv.org/abs/2404.19059v3, DOI:
    https://doi.org/10.1007/s10543-024-01050-9. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -32,7 +32,7 @@ import Mathlib.Topology.Order.IntermediateValue
 
 Formalizes Sections 3.2 (interval of mean-square stability), 3.3 (regions of asymptotic stability
 and stability in probability, and A-stability comparison), and 4 (stiff ODE test problem `(T)`) of
-Bochacik–Przybyłowicz (`arXiv:2404.19059v1`).
+Bochacik–Przybyłowicz (`arXiv:2404.19059v3`).
 
 All results are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -53,7 +53,7 @@ All results are proved under standard Lean axioms (`propext`, `Classical.choice`
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2404.19059v1`), Sections 3.2–4 (L582–685):
+- `main.tex` (`arXiv:2404.19059v3`), Sections 3.2–4 (L582–685):
   `f:MS:interval`, `eq:MS:interval`, `f:AS=SP`, `eq:as-sp-1`, `eq:ln-sq-1`, `rem:A-stab`, and
   `eq:num-test`.
 

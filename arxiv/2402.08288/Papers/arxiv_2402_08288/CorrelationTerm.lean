@@ -42,7 +42,7 @@ Helper module supporting Proposition `prop:Estimation_correlation_term`
   `θ ∈ subspaceUnitBall Eᗮ` for any fixed direction `z ∈ ℝ^d`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Matrix Real Set
 open scoped BigOperators ENNReal MatrixOrder NNReal RealInnerProductSpace
@@ -54,6 +54,7 @@ namespace Papers.arxiv_2402_08288
 section ProjectedCov
 
 /-- Projected covariance matrix `Σ_F = P_F Σ P_F` of `μ` onto a subspace `F ⊆ ℝ^d`. -/
+@[expose]
 noncomputable def projectedCovMatrix {d : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin d)))
     (F : Submodule ℝ (EuclideanSpace ℝ (Fin d))) : Matrix (Fin d) (Fin d) ℝ :=
   orthProjMatrix F * TauCeti.covMatrix μ * orthProjMatrix F
@@ -122,6 +123,7 @@ lemma marginalVar_le_opNorm_projectedCovMatrix {d : ℕ} {μ : Measure (Euclidea
     opNorm (projectedCovMatrix μ F) * ‖θ‖ ^ 2 by ring]
 
 /-- Bilinear correlation observable `y ↦ ⟪y, z⟫ * ⟪y, θ⟫`. -/
+@[expose]
 noncomputable def corrFunc {d : ℕ} (z θ : EuclideanSpace ℝ (Fin d)) :
     EuclideanSpace ℝ (Fin d) → ℝ :=
   fun y ↦ ⟪y, z⟫ * ⟪y, θ⟫

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kunle Adegoke and Robert Frontczak,
-   "Some notes on an identity of Frisch", arXiv:2405.10978v1, https://arxiv.org/abs/2405.10978v1.
+   "Some notes on an identity of Frisch", arXiv:2405.10978v3, https://arxiv.org/abs/2405.10978v3.
    Original paper copyright (c) 2024 Kunle Adegoke and Robert Frontczak, licensed under
    CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -16,7 +16,7 @@ public import PaperLib.NumberTheory.Harmonic.ComplexHarmonic
 import PaperLib.Combinatorics.Enumerative.BinomialTransform
 
 /-!
-# Frisch's Identity and Complex Harmonic-Binomial Sums (`arXiv:2405.10978v1`)
+# Frisch's Identity and Complex Harmonic-Binomial Sums (`arXiv:2405.10978v3`)
 
 This module formalizes Frisch's complex binomial identity and its parameter-derivative
 consequences with respect to both upper and lower arguments

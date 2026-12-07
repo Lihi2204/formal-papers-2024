@@ -21,7 +21,7 @@ Formalizes the adaptive inexact fast gradient method under standard Lean axioms.
   `theo_Adaptive_FGM_reduced`, `fgmRestartInnerSteps`, `IsReducedAdapFGMRun`, `fgmRestartDelta`,
   `adapFGM_restarts_bound`, `adapFGM_restarts_eps`, `repairedAccuracyEps_lt_at_zero`.
 - **Source correspondence**: Section 5 (`\label{alg2_FGM}`–`\label{eq1204lkj}`,
-  `\label{refdf5215}`) of `arXiv:2405.16140v1`.
+  `\label{refdf5215}`) of `arXiv:2405.16140v3`.
 - **Formalization notes**: (1) $A_{k+1} = A_k + \alpha_{k+1}$, $L_0 \le 2\widehat{L}$, and reduced
   $(\widehat{\delta}(\rho^*), 0)$ exit (`counterexample_theo_Adaptive_FGM_literal`); (2) inner
   ceiling $N = \lceil 4\sqrt{L/\mu}\rceil$ in $N^{1 - 3q/2}$ and $N^{3q/2 - 1}$,

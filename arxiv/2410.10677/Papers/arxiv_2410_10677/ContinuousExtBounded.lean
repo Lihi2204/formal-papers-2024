@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anil Kumar Karn and Arindam Mandal,
-   "A generalization of Lipschitz mappings", arXiv:2410.10677 (v1),
-   https://arxiv.org/abs/2410.10677v1. Original paper copyright (c) 2024 the author(s), licensed
+   "A generalization of Lipschitz mappings", arXiv:2410.10677 (v2),
+   https://arxiv.org/abs/2410.10677v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 This module formalizes the closed subspace $E_c(M, N) = C(M, N) \cap E(M, N)$ of continuous
 extensively bounded mappings together with the separation counterexamples from Section 3 of
 Anil Kumar Karn and Arindam Mandal, *A generalization of Lipschitz mappings*,
-`arXiv:2410.10677v1` (`merge.tex`, lines 314–368).
+`arXiv:2410.10677v2` (`merge.tex`, lines 314–368).
 
 ## Main declarations
 

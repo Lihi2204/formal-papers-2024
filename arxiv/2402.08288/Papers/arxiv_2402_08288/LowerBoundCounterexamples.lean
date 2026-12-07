@@ -19,7 +19,7 @@ import Papers.arxiv_2402_08288.Spectral
 /-!
 # Literal-Statement Counterexamples for Section 1 and Section 2 Lower Bounds
 
-Formalizes Case-1 counterexamples for literal statements in Sections 1 and 2 (`main.tex:235-253`,
+Formalizes counterexamples for literal statements in Sections 1 and 2 (`main.tex:235-253`,
 `283-294`, `330-416`) of Abdalla & Mendelson (`arXiv:2402.08288`), documenting the regime
 conditions and excess-error lower-bound requirements for `lem:minimax_lounici_covariance`,
 `prop_lowerbound_strongterm`, and `thm:second_main_result`:
@@ -34,7 +34,7 @@ conditions and excess-error lower-bound requirements for `lem:minimax_lounici_co
   `thm:second_main_result`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2402_08288
 
@@ -106,7 +106,7 @@ private lemma tailEigenSum_one_of_mem {d k : ℕ} (hk1 : 1 ≤ k) (hkd : k ≤ d
   rw [hbij, Nat.card_Icc]
   omega
 
-/-- Case-1 counterexample for Theorem `lem:minimax_lounici_covariance` (`main.tex:283-294`) in the
+/-- Counterexample for Theorem `lem:minimax_lounici_covariance` (`main.tex:283-294`) in the
 high-rank regime `r(S) > N`: for every `N ≥ 1`, `β > 0`, and `κ₁ > 0`, taking `S = I_d` with
 `d > max(N, N / κ₁²)` gives `r(S) = d > N` and `κ₁ ‖S‖_{2→2} √(r(S) / N) > 1`, so the zero
 estimator `φ _ _ := 0` incurs error `‖0 - Σ_μ‖_{2→2} ≤ ‖I_d‖_{2→2} = 1` with failure probability
@@ -166,7 +166,7 @@ theorem counterexample_literal_lounici_high_rank
   rw [hemp, measureReal_empty]
   exact hβ
 
-/-- Case-1 counterexample for Theorem `prop_lowerbound_strongterm` (`main.tex:330-416`) without the
+/-- Counterexample for Theorem `prop_lowerbound_strongterm` (`main.tex:330-416`) without the
 rank-index hypothesis `⌊κ₀ log(1/δ)⌋ ≤ N`: for every `c₁ > 0`, `κ₁ > 0`, `κ₀ > 0`, and `γ > 0`,
 choosing `δ = exp(-max(3, 18 / γ², 1 / κ₀))` and `S = I_d` with `d = max(1, ⌊κ₀ log(1/δ)⌋) + 1`
 ensures `γ √(log(1/δ)/18) ≥ 1` while `λ₁(S) = λ_{k₀}(S) = 1` and `tailEigenSum S k₀ = 2`, so the
@@ -291,7 +291,7 @@ theorem counterexample_literal_strongterm_rank_idx
       mul_le_mul_of_nonneg_left (min_le_right _ _) (by norm_num)
     linarith
 
-/-- Case-1 counterexample for Theorem `thm:second_main_result` (`main.tex:235-253`):
+/-- Counterexample for Theorem `thm:second_main_result` (`main.tex:235-253`):
 for every `γ ≥ 0`, `c₁ > 0`, `κ_low > 0`, and `κ₀`, choosing `k₀ := max 1 ⌊κ₀⌋`, `d := k₀ + 2`,
 `N := max 18 d`, `δ := exp (-1)`, and `S := diag(1, ..., 1, ε)` (for small `ε > 0`) satisfies
 `18 ≤ N`, `r(S) ≤ N`, and `max 1 ⌊κ₀ log(1/δ)⌋ ≤ N`; yet the zero estimator `φ _ _ := 0` and
@@ -641,7 +641,7 @@ theorem counterexample_literal_second_main_result_zero_est
           gcongr
           linarith
 
-/-- Case-1 counterexample showing that replacing the direction-dependent excess error `S_err(u)`
+/-- Counterexample showing that replacing the direction-dependent excess error `S_err(u)`
 in Theorem `thm:second_main_result` (`main.tex:235-253`) by a fixed constant `2` fails for every
 `γ ≥ 0`, `c₁ > 0`, `κ_low > 0`, and `κ₀`: taking `S = I_d` for sufficiently large `d` and the zero
 estimator `φ _ _ := 0`, every `μ ∈ covClassLe I_d` satisfies `σ²_μ(u) ≤ 1 < 2` on `S^{d-1}`, so the

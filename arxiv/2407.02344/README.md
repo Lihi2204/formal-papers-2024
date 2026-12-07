@@ -1,14 +1,16 @@
 # Additive and Subtractive Bases of $\mathbb{Z}_m$ in Average
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-The notes below record three minor statement and proof discrepancies observed while formalizing the compiled LaTeX source `main.tex` (`arXiv:2407.02344v1`, dated `2024-07-02`) of Guangping Liang, Yu Zhang, and Haode Zuo, *Additive and subtractive bases of $\mathbb{Z}_m$ in average*. Each discrepancy below has a machine-checked counterexample on genuine `ZMod`, `ℕ`, and `ℝ` carriers satisfying all standing assumptions of the paper, together with the amended statement in `Papers/arxiv-2407.02344/Errata.lean`.
+The notes below record three minor statement and proof discrepancies observed while formalizing the compiled LaTeX source `main.tex` (`arXiv:2407.02344v2`, dated `2024-07-02`) of Guangping Liang, Yu Zhang, and Haode Zuo, *Additive and subtractive bases of $\mathbb{Z}_m$ in average*. Each discrepancy below has a machine-checked counterexample on genuine `ZMod`, `ℕ`, and `ℝ` carriers satisfying all standing assumptions of the paper, together with the amended statement in `Papers/arxiv-2407.02344/Errata.lean`.
 
 ---
 
 ### 1. Ambient Domain in the Displayed Definitions of $\sigma_A(n)$ and $\delta_A(n)$ (`Section 1`, lines 125 and 152)
 
-- **Compiled source location (`arXiv:2407.02344v1`)**: `main.tex`, Section 1, displayed equations on line 125 and line 152.
+- **Compiled source location (`arXiv:2407.02344v2`)**: `main.tex`, Section 1, displayed equations on line 125 and line 152.
 - **Note**:
   Lines 125 and 152 write
   $$
@@ -25,7 +27,7 @@ The notes below record three minor statement and proof discrepancies observed wh
 
 ### 2. Modulus and Congruence Cases in the Subtractive Covering Proof (`Section 3`, proof of Lemma 3.3, lines 438 and 444)
 
-- **Compiled source location (`arXiv:2407.02344v1`)**: `main.tex`, Section 3, proof of Lemma 3.3 (lines 436–448, especially lines 438 and 444).
+- **Compiled source location (`arXiv:2407.02344v2`)**: `main.tex`, Section 3, proof of Lemma 3.3 (lines 436–448, especially lines 438 and 444).
 - **Note**:
   In the second case $p^2 + p + 1 \le n \le m - 1$, where $m = (p^2 + p + 1) + r$ and $0 < n - r \le p^2 + p$, line 438 states that there exist $\widetilde{a_1}, \widetilde{a_2} \in A$ such that
   $$
@@ -41,7 +43,7 @@ The notes below record three minor statement and proof discrepancies observed wh
 
 ### 3. Denominator Sign in the Asymptotic Subtractive Bound (`Section 3`, proof of Theorem 1.2, lines 479 and 483)
 
-- **Compiled source location (`arXiv:2407.02344v1`)**: `main.tex`, Section 3, proof of Theorem 1.2, displayed inequalities at lines 479 and 483.
+- **Compiled source location (`arXiv:2407.02344v2`)**: `main.tex`, Section 3, proof of Theorem 1.2, displayed inequalities at lines 479 and 483.
 - **Note**:
   Line 479 asserts for sufficiently large $m$ (hence sufficiently large prime $p$) that
   $$
@@ -73,7 +75,7 @@ The notes below record three minor statement and proof discrepancies observed wh
 - **Title**: *Additive and subtractive bases of $\mathbb{Z}_m$ in average*
 - **Authors**: Guangping Liang, Yu Zhang, and Haode Zuo
 - **Copyright**: Copyright © 2024 the authors (Guangping Liang, Yu Zhang, and Haode Zuo)
-- **Source**: [https://arxiv.org/abs/2407.02344](https://arxiv.org/abs/2407.02344) (`arXiv:2407.02344v1`, dated `2024-07-02`; compiled LaTeX source at `main.tex`)
+- **Source**: [https://arxiv.org/abs/2407.02344](https://arxiv.org/abs/2407.02344) (`arXiv:2407.02344v2`, dated `2024-07-02`; compiled LaTeX source at `main.tex`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The original paper and this adapted formalization are provided as-is without warranties of any kind (see Section 5 of CC BY 4.0 at [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv-2407.02344.lean`, `Papers/arxiv-2407.02344/*.lean`) and companion documents (`README.md`) are an AI-generated formalization adapted from the source preprint, translating the definitions, lemmas, theorems, and proofs into Lean 4 (with generalized doubling/covering bounds noted below and three minor statement discrepancies documented with repairs in `## Formalization Notes`). No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -81,7 +83,7 @@ The notes below record three minor statement and proof discrepancies observed wh
 
 ## Mathematical Scope
 
-This directory contains a complete, `sorry`-free formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of the compiled preprint `arXiv:2407.02344v1` (`Abstract` and `Sections 1–3`, lines 75–531 of `main.tex`). All theorems are proved unconditionally without `megatheorem`s or unproven conjecture hypotheses. Shared prerequisites—the modular Ruzsa number $R_m$, finite-group difference counts, Singer's perfect difference sets, and the Prime Number Theorem—are imported from existing `PaperLib` modules (`PaperLib.Combinatorics.Additive.RuzsaNumber`, `PaperLib.Combinatorics.DifferenceSet.Defs`, `PaperLib.Combinatorics.DifferenceSet.Singer`, and `PaperLib.NumberTheory.ExplicitPrimeAbundancy.ShortIntervalPrimes`).
+This directory contains a complete, `sorry`-free formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of the compiled preprint `arXiv:2407.02344v2` (`Abstract` and `Sections 1–3`, lines 75–531 of `main.tex`). All theorems are proved unconditionally without `megatheorem`s or unproven conjecture hypotheses. Shared prerequisites—the modular Ruzsa number $R_m$, finite-group difference counts, Singer's perfect difference sets, and the Prime Number Theorem—are imported from existing `PaperLib` modules (`PaperLib.Combinatorics.Additive.RuzsaNumber`, `PaperLib.Combinatorics.DifferenceSet.Defs`, `PaperLib.Combinatorics.DifferenceSet.Singer`, and `PaperLib.NumberTheory.ExplicitPrimeAbundancy.ShortIntervalPrimes`).
 
 Two covering lemmas in the paper (Lemma 2.5 and Lemma 3.3) are stated in the formalization in a strictly generalized form (`Papers.arxiv_2407_02344.exists_addBasis_card_le_two_mul` and `Papers.arxiv_2407_02344.exists_subBasis_card_le_two_mul`): the unused parameters $\varepsilon > 0$, $(2 - \varepsilon) m_1 < m_2$ (respectively $(2 - \varepsilon)(p^2 + p + 1) < m$), and primality of $p$ in the covering step are dropped, with the cases $m_2 \le m_1$ and $m \le p^2 + p + 1$ handled directly via Euclidean grid bases (`Papers.arxiv_2407_02344.exists_addBasis_card_le_two_mul_sqrt` and `Papers.arxiv_2407_02344.exists_subBasis_card_le_two_mul_sqrt`).
 
@@ -105,7 +107,7 @@ Two covering lemmas in the paper (Lemma 2.5 and Lemma 3.3) are stated in the for
    - Generalized subtractive covering transfer (Lemma 3.3, `Papers.arxiv_2407_02344.exists_subBasis_card_le_two_mul`), the main subtractive bound $\limsup_{m \to \infty} g_m \le 2$ (Theorem 1.2, `Papers.arxiv_2407_02344.limsup_minAvgDiffRepSeq_le`), and the complementary evaluation $\liminf_{m \to \infty} g_m = 1$ (`Papers.arxiv_2407_02344.liminf_minAvgDiffRepSeq_eq_one`).
 
 5. **Statement Discrepancies and Adjusted formulations (`Errata.lean`, `## Formalization Notes`)**:
-   - Counterexamples on `ZMod 3`, `ZMod 7`/`ZMod 10`/`ZMod 12`, and `ℝ` together with sharp amended statements for the three source-text discrepancies in `arXiv:2407.02344v1`.
+   - Counterexamples on `ZMod 3`, `ZMod 7`/`ZMod 10`/`ZMod 12`, and `ℝ` together with sharp amended statements for the three source-text discrepancies in `arXiv:2407.02344v2`.
 
 ## Section-to-Module Mapping
 

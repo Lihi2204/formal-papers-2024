@@ -1,5 +1,7 @@
 # Convex Ternary Quartics Are SOS-Convex (`arXiv:2404.14440`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`, standard Lean axioms `propext`, `Classical.choice`, `Quot.sound`) of:
 
 > Amir Ali Ahmadi, Grigoriy Blekherman, Pablo A. Parrilo,
@@ -12,7 +14,7 @@ Formalization in Lean 4 (`v4.36.0`, standard Lean axioms `propext`, `Classical.c
 - **Title**: *Convex Ternary Quartics Are SOS-Convex*
 - **Author(s)**: Amir Ali Ahmadi, Grigoriy Blekherman, Pablo A. Parrilo
 - **Copyright**: Copyright © 2025 Amir Ali Ahmadi, Grigoriy Blekherman, Pablo A. Parrilo (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2404.14440 (`arXiv:2404.14440`); DOI: https://doi.org/10.1137/24m1655834; SIAM Journal on Optimization (2025)
+- **Source**: https://arxiv.org/abs/2404.14440 (`arXiv:2404.14440v1`); DOI: https://doi.org/10.1137/24m1655834; SIAM Journal on Optimization (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

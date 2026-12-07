@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Martina Conte, Romina Travaglini, "A
    kinetic derivation of spatial distributed models for tumor-immune system interactions",
-   arXiv:2410.17420 (v1), https://arxiv.org/abs/2410.17420, DOI:
+   arXiv:2410.17420 (v3), https://arxiv.org/abs/2410.17420, DOI:
    https://doi.org/10.1016/j.chaos.2025.116969. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -27,7 +27,7 @@ import PaperLib.Analysis.ODE.CompactExit
 # Proliferative Nonlinear Self-Diffusion System: Stability, Bifurcations, and Witnesses
 
 Stability and bifurcation analysis of the homogeneous proliferative nonlinear self-diffusion
-system (`Homo_2pop_Nonlin`) from Conte–Travaglini (`arXiv:2410.17420v1`): Jacobian matrix and
+system (`Homo_2pop_Nonlin`) from Conte–Travaglini (`arXiv:2410.17420v3`): Jacobian matrix and
 `C²` regularity, unconditional instability of `E₁` and `E₄`, stability and transcritical
 bifurcation (`H = 1`) of `E₂`, stability and Hopf bifurcation (`B = B̄`) of `E₃` in the
 `A = G, B = D` reduction, and parameter witnesses from Figures 2 and 3.

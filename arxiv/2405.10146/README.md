@@ -1,13 +1,15 @@
 # Formalization of *Single-ensemble multilevel Monte Carlo for discrete ensemble Kalman methods*
 
-Lean 4 formalization of Arne Bouillon, Toon Ingelaere, and Giovanni Samaey, *Single-ensemble multilevel Monte Carlo for discrete ensemble Kalman methods* (`arXiv:2405.10146v1`, `ms.tex`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Arne Bouillon, Toon Ingelaere, and Giovanni Samaey, *Single-ensemble multilevel Monte Carlo for discrete ensemble Kalman methods* (`arXiv:2405.10146v2`, `ms.tex`).
 
 ## Source & Attribution
 
 - **Title**: *Single-ensemble multilevel Monte Carlo for discrete ensemble Kalman methods*
 - **Author(s)**: Arne Bouillon, Toon Ingelaere, Giovanni Samaey
 - **Copyright**: Copyright © 2024 Arne Bouillon, Toon Ingelaere, Giovanni Samaey (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.10146 (`arXiv:2405.10146v1`); arXiv math.NA (2024)
+- **Source**: https://arxiv.org/abs/2405.10146 (`arXiv:2405.10146v2`); arXiv math.NA (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -19,10 +21,10 @@ All definitions and theorems in `Papers.arxiv_2405_10146` are proved under **sta
 **Formalized scope**:
 - **Sections 1–6**: Problem setup and particle update formulations for EnKF, DEnKF, EKI, and EKS (Section 1.1, Examples 1–4); $L^p$ / $L^{\ge 2}$ calculus, Properties 1–4 (generalized Hölder, norm ordering, $L^p$ monotonicity, Marcinkiewicz–Zygmund inequality), Loewner matrix inequalities, and asymptotic calculus (Section 2); single-level and multilevel ensemble simulation algorithms (Section 3, Equations (10)–(13)); Assumptions 1–3 and Remark 2 (Section 4.1); Theorem 1 (Equations (16)–(18)), Theorem 2 (Equations (19)–(21)), and Remark 3 (Section 4.2); and all intermediate proofs in Sections 5 and 6 (Lemmas 1–5 and Corollary 1).
 - **Appendix A**: Verification of Assumption 3 for sample means (Lemma 6) and sample (cross-)covariances (Lemma 7, `ms.tex:533–538`), positive semidefinite spectral projection $I^+$ (Remark 5, Equation (29)), Assumption 2 for EnKF and enlarged-space EKI (Lemma 8), DEnKF (Lemma 9), matrix square-root $L^p$ continuity (Lemma 10), both stabilized explicit EKS and exact implicit EKS (Lemma 11), and end-to-end Theorem 1–2 instantiations for all four methods.
-- **Section 7.1**: Ornstein–Uhlenbeck state estimation (Equation (26)) with DEnKF and Milstein discretization hierarchy ($\beta = 2$, $\gamma = 1$) on canonical Wiener path space, proving Assumption 1 and the resulting multilevel ($\mathrm{RMSE} \lesssim (\mathrm{Cost}^{\mathrm{ML}})^{-(1-\delta)/2}$) and single-level ($\mathrm{RMSE} \lesssim (\mathrm{Cost}^{\mathrm{SL}})^{-1/3}$) asymptotic rates.
+- **Section 7.1**: Ornstein–Uhlenbeck state estimation (Equation (26)) with DEnKF and Milstein discretization hierarchy ($\beta = 2$, $\gamma = 1$) on canonical Wiener path space, using cycle-shifted `[n, n + 1]` Brownian increments (`wienerShift`, `ouExactModelStep`, `ouMilsteinModelStep`, `ouNoise`, with mutual independence proved in `iIndepFun_wienerUnitIncrement` and `iIndepFun_ouNoise`) to prove Assumption 1 (`isModelHierarchy_ouMilsteinStep`) and the resulting multilevel ($\mathrm{RMSE} \lesssim (\mathrm{Cost}^{\mathrm{ML}})^{-(1-\delta)/2}$) and single-level ($\mathrm{RMSE} \lesssim (\mathrm{Cost}^{\mathrm{SL}})^{-1/3}$) asymptotic rates.
 
 **Statement discrepancies & repairs**:
-- Five statement/proof discrepancies found in `arXiv:2405.10146v1` are logged, witnessed by counterexample theorems under standard Lean axioms, and sharply repaired in [Formalization Notes](#formalization-notes) — notably Equation (18) (`ms.tex:285`) when $\beta = \gamma$ (where two-sided $\mathrm{Cost} \eqsim \varepsilon^{-(2+\delta)}$ is refuted and replaced by the sharp equivalence $\mathrm{Cost} \eqsim \varepsilon^{-2}(\log_2 \varepsilon^{-1})^3$) and Appendix A EKS (Lemma 11, `ms.tex:589–601`). Explicit side conditions added for the two-sided cost lower bounds and EKS horizon are also documented in [Formalization Notes](#formalization-notes).
+- Five statement/proof discrepancies found in `arXiv:2405.10146v2` are logged, witnessed by counterexample theorems under standard Lean axioms, and sharply repaired in [Formalization Notes](#formalization-notes) — notably Equation (18) (`ms.tex:285`) when $\beta = \gamma$ (where two-sided $\mathrm{Cost} \eqsim \varepsilon^{-(2+\delta)}$ is refuted and replaced by the sharp equivalence $\mathrm{Cost} \eqsim \varepsilon^{-2}(\log_2 \varepsilon^{-1})^3$) and Appendix A EKS (Lemma 11, `ms.tex:589–601`). Explicit side conditions added for the two-sided cost lower bounds and EKS horizon are also documented in [Formalization Notes](#formalization-notes).
 
 ## Empirical Scaling Simulations and Discussion Prose
 
@@ -31,24 +33,25 @@ All definitions and theorems in `Papers.arxiv_2405_10146` are proved under **sta
 
 ## Module Overview
 
-All declarations live inside `namespace Papers.arxiv_2405_10146` and are re-exported by [`Papers/arxiv_2405_10146.lean`](Papers/arxiv_2405_10146/).
+All declarations live inside `namespace Papers.arxiv_2405_10146` across the leaf modules in [`Papers/arxiv_2405_10146/`](Papers/arxiv_2405_10146/):
 
 | Module | Summary |
 | :--- | :--- |
 | [`SqrtPerturbation.lean`](Papers/arxiv_2405_10146/SqrtPerturbation.lean) | Operator/matrix van Hemmen–Ando square-root bounds, spectral projection $I^+$, Kalman gain bounds, EKS regularizer congruence bounds, and `Fin 2` non-contraction counterexample |
 | [`LpTools.lean`](Papers/arxiv_2405_10146/LpTools.lean) | Section 2 $L^{\ge 2}$ space (`MemLpGeTwo`), `rvLpNorm`, Properties 1–4 (generalized Hölder, norm ordering, monotonicity, Marcinkiewicz–Zygmund), Loewner bounds, `AsymptoticLe` ($\lesssim$) / `AsymptoticEquiv` ($\eqsim$) |
-| [`Framework.lean`](Papers/arxiv_2405_10146/Framework.lean) | MLMC telescoping, single/multilevel product probability spaces, mean-field / auxiliary / ensemble particle recursions, Assumptions 1–3, Remark 2, level/sample-count choices and costs |
+| [`StepDynamics.lean`](Papers/arxiv_2405_10146/StepDynamics.lean) | Model evaluation (`evalModel`) and step-indexed mean-field, single-level, multilevel, and auxiliary ensemble recursions (`*Step`) |
+| [`Framework.lean`](Papers/arxiv_2405_10146/Framework.lean) | MLMC telescoping, single/multilevel product probability spaces, step-independent specialization of dynamics, Assumptions 1–3, Remark 2, level/sample-count choices and costs |
 | [`SampleStatistics.lean`](Papers/arxiv_2405_10146/SampleStatistics.lean) | Gaussian $L^{\ge 2}$ moments, population/sample means, bridges to `ProbabilityTheory.crossCovMatrix` / `TauCeti.covMatrix`, and concrete bounds for sample mean and (cross-)covariance estimators |
 | [`BridgeParticles.lean`](Papers/arxiv_2405_10146/BridgeParticles.lean) | $L^{\ge 2}$ propagation along mean-field and auxiliary trajectories, Lemma 1, Corollary 1, Lemma 3, geometric-sum/level bounds |
-| [`SingleLevelConvergence.lean`](Papers/arxiv_2405_10146/SingleLevelConvergence.lean) | Single-level allocation `slSampleCount`, Section 6 Lemma 5, and Theorem 2 |
+| [`SingleLevelConvergence.lean`](Papers/arxiv_2405_10146/SingleLevelConvergence.lean) | Single-level allocation `slSampleCount`, Section 6 Lemma 5, and Theorem 2 (step-indexed and step-independent forms) |
 | [`MultilevelConvergence.lean`](Papers/arxiv_2405_10146/MultilevelConvergence.lean) | Multilevel allocation predicate `IsMlSampleAllocation`, coupled auxiliary ensemble, Remark 3 log-power domination, and Section 5 Lemma 2 |
-| [`MultilevelRates.lean`](Papers/arxiv_2405_10146/MultilevelRates.lean) | Section 5 Lemma 4, Theorem 1 error bound (Equation (17)), and Remark 3 polynomial error rate |
+| [`MultilevelRates.lean`](Papers/arxiv_2405_10146/MultilevelRates.lean) | Section 5 Lemma 4, Theorem 1 error bound (Equation (17)), and Remark 3 polynomial error rate (step-indexed and step-independent forms) |
 | [`MultilevelCost.lean`](Papers/arxiv_2405_10146/MultilevelCost.lean) | Exact cost asymptotics across $\beta > \gamma$, $\beta < \gamma$, and $\beta = \gamma$, combined Theorem 1, and Equation (18) $\beta = \gamma$ counterexample and witness |
 | [`EstimatorVerification.lean`](Papers/arxiv_2405_10146/EstimatorVerification.lean) | Uniform local boundedness (`IsLocallyBoundedFamily`), `selfAdjointCov`/`selfAdjointSampleCov`, Appendix A Lemma 6 and Lemma 7 (`ms.tex:533–538`) |
 | [`MethodVerification.lean`](Papers/arxiv_2405_10146/MethodVerification.lean) | EnKF, DEnKF, and EKI update maps, Lemma 8, enlarged-space EKI equivalence, Lemma 9, and Lemma 10 |
 | [`EksVerification.lean`](Papers/arxiv_2405_10146/EksVerification.lean) | Explicit and implicit EKS updates (`eksUpdate`, `eksImplicitUpdate`), Lemma 11, backward kernel propagation to $n = 0$, and EKS discrepancy witnesses |
 | [`MethodInstantiations.lean`](Papers/arxiv_2405_10146/MethodInstantiations.lean) | Remark 5 single-level PSD identity and end-to-end Theorems 1–2 and Remark 3 instantiations for EnKF, DEnKF, EKI, explicit EKS, and implicit EKS |
-| [`OrnsteinUhlenbeckExample.lean`](Papers/arxiv_2405_10146/OrnsteinUhlenbeckExample.lean) | Section 7.1 Ornstein–Uhlenbeck DEnKF state estimation with Milstein hierarchy ($\beta = 2, \gamma = 1$) on canonical Wiener space |
+| [`OrnsteinUhlenbeckExample.lean`](Papers/arxiv_2405_10146/OrnsteinUhlenbeckExample.lean) | Section 7.1 Ornstein–Uhlenbeck DEnKF state estimation with Milstein hierarchy ($\beta = 2, \gamma = 1$) on canonical Wiener space using independent `[n, n + 1]` increments |
 
 ## Source Correspondence
 
@@ -66,15 +69,15 @@ Key declarations in `Papers.arxiv_2405_10146` mapped to `ms.tex`:
   - Property 3: `rvLpNorm_le_of_ae_norm_le`, `rvLpNorm_le_of_norm_le`
   - Property 4: `rvLpNorm_sampleMean_le_of_iIndepFun_mean_zero_euc`, `exists_sharp_rvLpNorm_sampleMean_euc`
 - **Sections 3–4**:
-  - Dynamics & measures (Equations (10)–(13)): `meanFieldParticle`, `slEnsembleMeasure`, `slEnsembleParticle`, `mlEnsembleMeasure`, `mlParticlePair`, `mlThetaHat`, `auxParticle`
+  - Dynamics & measures (Equations (10)–(13)): `meanFieldParticle`, `meanFieldParticleStep`, `slEnsembleMeasure`, `slEnsembleParticle`, `slEnsembleParticleStep`, `mlEnsembleMeasure`, `mlParticlePair`, `mlThetaHat`, `mlThetaHatStep`, `auxParticle`, `auxParticleStep`
   - Assumptions 1–3: `IsModelHierarchy`, `IsUpdateLipschitzOn`, `IsUpdateLipschitz`, `IsEstimatorRegular`
   - Remark 2 (Equation (15)): `meanFieldTheta_sub_le`
-  - Theorem 1 (Equations (16)–(18)): `multilevel_convergence_and_cost`, `multilevel_convergence_and_cost_mlSampleCount`
-  - Theorem 2 (Equations (19)–(21)): `singleLevel_convergence_and_cost`, `singleLevel_convergence_and_cost_slSampleCount`
-  - Remark 3: `asymptoticLe_mul_logb_pow_rpow_one_sub`, `mlEnsembleQoI_error_asymptoticLe_rpow_one_sub`
+  - Theorem 1 (Equations (16)–(18)): `multilevel_convergence_and_cost`, `multilevel_convergence_and_cost_mlSampleCount`, `multilevel_convergence_and_cost_step`, `multilevel_convergence_and_cost_mlSampleCount_step`
+  - Theorem 2 (Equations (19)–(21)): `singleLevel_convergence_and_cost`, `singleLevel_convergence_and_cost_slSampleCount`, `singleLevel_convergence_and_cost_step`, `singleLevel_convergence_and_cost_slSampleCount_step`
+  - Remark 3: `asymptoticLe_mul_logb_pow_rpow_one_sub`, `mlEnsembleQoI_error_asymptoticLe_rpow_one_sub`, `mlEnsembleQoIStep_error_asymptoticLe_rpow_one_sub`
 - **Sections 5–6**:
   - Lemma 1 & Corollary 1: `meanFieldParticle_sub_auxParticle_le_uniform`, `auxParticle_succ_sub_auxParticle_le`
-  - Lemma 2 (Equation (23)): `mlThetaHat_aux_sub_theta_aux_le`
+  - Lemma 2 (Equation (23)): `mlThetaHat_aux_sub_theta_aux_le`, `mlThetaHatStep_aux_sub_theta_aux_le`
   - Lemma 3: `theta_auxParticle_sub_meanField_le`
   - Lemma 4 (Equation (24)): `mlFineParticle_sub_aux_le`, `mlCoarseParticle_sub_aux_le`, `mlThetaHat_sub_meanField_le`, `mlThetaHatDag_sub_meanField_le`
   - Lemma 5 (Equation (25)): `slEnsembleParticle_sub_meanField_le`, `slThetaHat_sub_meanField_le`, `slThetaHatDag_sub_meanField_le`
@@ -84,11 +87,11 @@ Key declarations in `Papers.arxiv_2405_10146` mapped to `ms.tex`:
   - Remark 5 (Equation (29)): `enkfUpdate_selfAdjointSampleCov_eq`, `denkfUpdate_selfAdjointSampleCov_eq`, `ekiUpdate_selfAdjointSampleCov_eq`, `eksUpdate_selfAdjointSampleCov_eq`, `eksImplicitUpdate_selfAdjointSampleCov_eq`
   - Lemmas 8–10: `isUpdateLipschitz_enkfUpdate`, `isUpdateLipschitz_ekiUpdate`, `isUpdateLipschitz_denkfUpdate`, `rvLpNorm_cfcSqrt_sub_le_sqrt_two_div`
   - Lemma 11 & end-to-end instantiations: `isUpdateLipschitzOn_eksUpdate`, `isUpdateLipschitzOn_eksImplicitUpdate`, `enkf_*`, `denkf_*`, `eki_*`, `eks_*`, `eksImplicit_*`
-  - Section 7.1 Ornstein–Uhlenbeck (Equation (26)): `isModelHierarchy_ouMilstein`, `ou_denkf_multilevel_convergence_and_cost`, `ou_denkf_mlEnsembleQoI_error_asymptoticLe_cost_rpow`, `ou_denkf_singleLevel_convergence_and_cost`, `ou_denkf_slEnsembleQoI_error_asymptoticLe_cost_rpow`
+  - Section 7.1 Ornstein–Uhlenbeck (Equation (26)): `wienerShift`, `measurePreserving_wienerShift`, `wienerUnitIncrement`, `iIndepFun_wienerUnitIncrement`, `iIndepFun_ouNoise`, `ouExactModelStep`, `ouMilsteinModelStep`, `isModelHierarchy_ouMilstein`, `isModelHierarchy_ouMilsteinStep`, `ou_denkf_multilevel_convergence_and_cost`, `ou_denkf_mlEnsembleQoI_error_asymptoticLe_cost_rpow`, `ou_denkf_singleLevel_convergence_and_cost`, `ou_denkf_slEnsembleQoI_error_asymptoticLe_cost_rpow`
 
 ## Formalization Notes
 
-Statement discrepancies, formalization repairs, and explicit side conditions encountered while formalizing Arne Bouillon, Toon Ingelaere, and Giovanni Samaey, *Single-ensemble multilevel Monte Carlo for discrete ensemble Kalman methods* (`arXiv:2405.10146v1`, `ms.tex`).
+Statement discrepancies, formalization repairs, and explicit side conditions encountered while formalizing Arne Bouillon, Toon Ingelaere, and Giovanni Samaey, *Single-ensemble multilevel Monte Carlo for discrete ensemble Kalman methods* (`arXiv:2405.10146v2`, `ms.tex`).
 
 ### Summary
 
@@ -103,7 +106,7 @@ Statement discrepancies, formalization repairs, and explicit side conditions enc
 
 ### 1. Theorem 1, Equation (18): Two-Sided Cost Equivalence When $\beta = \gamma$ (`ms.tex:285`)
 
-- **Compiled source**: Theorem 1 (`ms.tex:282–288`, Equation (18)) in `arXiv:2405.10146v1` states that under Equation (16) ($J_\ell \eqsim L^2 2^{\beta(L - \ell)}$ when $\beta = \gamma$), $\mathrm{Cost} \eqsim \varepsilon^{-(2+\delta)}$ for any $\delta > 0$.
+- **Compiled source**: Theorem 1 (`ms.tex:282–288`, Equation (18)) in `arXiv:2405.10146v2` states that under Equation (16) ($J_\ell \eqsim L^2 2^{\beta(L - \ell)}$ when $\beta = \gamma$), $\mathrm{Cost} \eqsim \varepsilon^{-(2+\delta)}$ for any $\delta > 0$.
 - **Discrepancy**: In the paper's notation (`ms.tex:171`), $f \eqsim g$ denotes two-sided domination ($f \lesssim g$ and $g \lesssim f$). Because $L = \lfloor 2\log_2(\varepsilon^{-1})/\beta \rfloor$, the total computational cost in the $\beta = \gamma$ regime equals $\Theta(\varepsilon^{-2} (\log_2 \varepsilon^{-1})^3)$, which satisfies $\mathrm{Cost} \lesssim \varepsilon^{-(2+\delta)}$ for every $\delta > 0$ but grows strictly slower than $\varepsilon^{-(2+\delta)}$ as $\varepsilon \to 0^+$. Thus $\varepsilon^{-(2+\delta)} \not\lesssim \mathrm{Cost}$ and the two-sided $\eqsim$ fails for every $\delta > 0$.
 - **Lean refutation & non-vacuous witness (standard Lean axioms)**:
   - `Papers.arxiv_2405_10146.mlAlgorithmCost_beta_eq_gamma_not_asymptoticEquiv` ([`MultilevelCost.lean`](Papers/arxiv_2405_10146/MultilevelCost.lean)): proves `¬ AsymptoticEquiv (fun ε ↦ mlAlgorithmCost cost N (mlNumLevels β ε) (J ε)) (fun ε ↦ ε ^ (-(2 + δ)))` under all standing Theorem 1 hypotheses whenever `β = γ` and `0 < δ`.

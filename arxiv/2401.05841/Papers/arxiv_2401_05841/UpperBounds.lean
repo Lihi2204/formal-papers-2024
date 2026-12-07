@@ -155,7 +155,7 @@ theorem dba_cell_visit_at_most_once {d n m k T : ℕ} (hn : 0 < n) (hm : 0 < m) 
       exists_irredundant_isOptimalWarpingPath hm hk (X r) (meanSeq X (run.assign j.castSucc))
     let idx : WarpingDiffIdx n m k :=
       (r, ⟨run.assign i.succ r, (AssignmentMap.isIrredundant_iff.mp
-        (DBARun.isIrredundant_iff.mp hirr i.succ)) r⟩, ⟨w₀, hw₀_irr⟩)
+        (DBARun.isIrredundant_iff.mp hirr i)) r⟩, ⟨w₀, hw₀_irr⟩)
     have hi_le : MvPolynomial.eval xi (warpingDiffFamily (k := k) X idx) ≤ 0 := by
       rw [eval_warpingDiffFamily]
       have hopt_i := isOptimalWarpingPath_iff.mp
@@ -596,18 +596,18 @@ theorem dba_worstcase_iterations_bound :
         rw [mul_pow, ← pow_mul, mul_assoc]
         congr 2; ring
 
-/-- Section 3 worst-case bound (`main.tex:352`): for `k ≤ m` (and `d, n, m, k ≥ 1`),
-every irredundant `T`-step DBA run satisfies `T ≤ C * (2 * n) ^ (d * k) * 2 ^ (8 * m * d * k ^ 2)`,
-and the same bound holds for `dbaMaxSteps k X`. -/
+/-- Section 3 worst-case bound (`main.tex:352`): for `d, n, m, k ≥ 1`, every irredundant `T`-step
+DBA run satisfies `T ≤ C * (2 * n) ^ (d * k) * 2 ^ (8 * m * d * k ^ 2)`, and the same bound holds
+for `dbaMaxSteps k X`. -/
 theorem dbaMaxSteps_le_exp_bound :
     ∃ C : ℝ, 1 ≤ C ∧
-      ∀ {d n m k : ℕ}, 1 ≤ d → 1 ≤ n → 1 ≤ m → 1 ≤ k → k ≤ m →
+      ∀ {d n m k : ℕ}, 1 ≤ d → 1 ≤ n → 1 ≤ m → 1 ≤ k →
         ∀ (X : PointSeqInstance d n m),
           (dbaMaxSteps k X : ℝ) ≤ C * ((2 * (n : ℝ)) ^ (d * k)) *
             ((2 : ℝ) ^ (8 * m * d * k ^ 2)) := by
   obtain ⟨C, hC_pos, hC⟩ := dba_worstcase_iterations_bound
   refine ⟨max 1 C, le_max_left 1 C, ?_⟩
-  intro d n m k hd hn hm hk hkm X
+  intro d n m k hd hn hm hk X
   let B : ℝ := max 1 C * ((2 * (n : ℝ)) ^ (d * k)) * ((2 : ℝ) ^ (8 * m * d * k ^ 2))
   have hT_le_B : ∀ T, (∃ run : DBARun X k T, run.IsIrredundant) → (T : ℝ) ≤ B := by
     rintro T ⟨run, hirr⟩
@@ -617,18 +617,17 @@ theorem dbaMaxSteps_le_exp_bound :
     have hchR : (Nat.choose (m + k - 2) (m - 1) : ℝ) ≤ (2 : ℝ) ^ (m + k - 2) := by
       exact_mod_cast hch_le
     have hexp_le : (m + k - 2) * (2 * d * k) ≤ 8 * m * d * k ^ 2 := by
-      have hmk : m + k - 2 ≤ 2 * m := by omega
-      have h1' : (m + k - 2) * (2 * d * k) ≤ (2 * m) * (2 * d * k) :=
+      have hm_le : m ≤ m * k := Nat.le_mul_of_pos_right m hk
+      have hk_le : k ≤ m * k := Nat.le_mul_of_pos_left k hm
+      have hmk : m + k - 2 ≤ 2 * (m * k) := by omega
+      have h1' : (m + k - 2) * (2 * d * k) ≤ (2 * (m * k)) * (2 * d * k) :=
         Nat.mul_le_mul_right _ hmk
-      have h2' : (2 * m) * (2 * d * k) = 4 * m * d * k := by ring
-      have h3' : 4 * m * d * k ≤ 8 * m * d * (k * k) := by
-        have hk1 : k ≤ k * k := Nat.le_mul_self k
-        calc 4 * m * d * k ≤ 4 * m * d * (k * k) := Nat.mul_le_mul_left _ hk1
-          _ ≤ 8 * m * d * (k * k) := by
-              have : 4 ≤ 8 := by omega
-              calc 4 * m * d * (k * k) = 4 * (m * d * (k * k)) := by ring
-                _ ≤ 8 * (m * d * (k * k)) := Nat.mul_le_mul_right _ this
-                _ = 8 * m * d * (k * k) := by ring
+      have h2' : (2 * (m * k)) * (2 * d * k) = 4 * m * d * (k * k) := by ring
+      have h3' : 4 * m * d * (k * k) ≤ 8 * m * d * (k * k) := by
+        have : 4 ≤ 8 := by omega
+        calc 4 * m * d * (k * k) = 4 * (m * d * (k * k)) := by ring
+          _ ≤ 8 * (m * d * (k * k)) := Nat.mul_le_mul_right _ this
+          _ = 8 * m * d * (k * k) := by ring
       rw [sq]; omega
     have hpow_le : ((Nat.choose (m + k - 2) (m - 1) : ℝ) ^ (2 * d * k)) ≤
         (2 : ℝ) ^ (8 * m * d * k ^ 2) := by
@@ -1005,9 +1004,9 @@ theorem exists_nontrivial_normalized_separated_dbaRun :
   refine ⟨X', 17, 1 / 2, run, by norm_num, by norm_num, hnormX, hsepX, ?_, ?_⟩
   · rw [DBARun.isIrredundant_iff]
     intro t; rw [AssignmentMap.isIrredundant_iff]; intro j
-    fin_cases j; fin_cases t <;>
-      (dsimp only [run, πA, πB]; rw [WarpingPath.isIrredundant_iff_fin]; intro r;
-        fin_cases r; decide)
+    fin_cases j; fin_cases t
+    dsimp only [run, πB]; rw [WarpingPath.isIrredundant_iff_fin]; intro r
+    fin_cases r; decide
   · rw [DBARun.isConverged_iff]
     simpa [run] using hopt_at_B
 

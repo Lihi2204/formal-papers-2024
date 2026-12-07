@@ -11,8 +11,12 @@ module
    authors is implied. See README.md.
 -/
 
+public import PaperLib.Probability.BrownianMotion.HermiteMartingale
+public import PaperLib.Probability.FunctionalLimit.BrownianGluing
 public import PaperLib.Probability.FunctionalLimit.Donsker
-public import Papers.arxiv_2403_19959.ItoUniqueness
+public import Papers.arxiv_2403_19959.Defs
+public import Papers.arxiv_2403_19959.GaussianSDE
+public import Papers.arxiv_2403_19959.TravelingWaves
 
 import PaperLib.Probability.StochasticCalculus.ItoIntegral.Elementary
 import Mathlib.Analysis.Calculus.Deriv.Pow
@@ -20,6 +24,10 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2403_19959.AdditiveNoise
+import Papers.arxiv_2403_19959.ItoChainRule
+import Papers.arxiv_2403_19959.ItoUniqueness
+import Papers.arxiv_2403_19959.SpaceTimeIto
 import TauCeti.MeasureTheory.Measure.NNReal
 
 /-!
@@ -28,7 +36,7 @@ import TauCeti.MeasureTheory.Measure.NNReal
 Formalization of Section 3 Example 2 (`main.tex` lines 603–688) of Adjibi et al., *Exact
 Solutions of Stochastic Burgers-KdV Equation with Variable Coefficients* (`arXiv:2403.19959v1`),
 covering general continuous `σ`, `σ(t) = 1`, `σ(t) = t^n` (`n ≥ 1`), and compiling stochastic
-counterexamples on `stdWienerInfinitePi` for `\eqref{ex2_eq}` and the negated-displacement
+counterexamples on `stdWienerInfinitePi` for Eq. (3.28) and the negated-displacement
 formulas at `σ = 1` and `σ(t) = t^n` (`n ≥ 1`).
 
 ## Main declarations
@@ -38,8 +46,7 @@ formulas at `σ = 1` and `σ(t) = t^n` (`n ≥ 1`).
 * `example2_const_sigma_solution_on_Icc`: constant-diffusion `σ = 1` exact solution on `[0, 1]`.
 * `example2_pow_sigma_position_ae_eq`, `example2_pow_sigma_solution_on_Icc`: power-weight
   `σ(t) = t^n` (`n ≥ 1`) Langevin position identities and exact solutions on `[0, 1]`.
-* `not_solvesAdditiveKdVBurgersSPDEOn_example2_paperEq328`: counterexample to `\eqref{ex2_eq}`
-  (equation `(3.28)`).
+* `not_solvesAdditiveKdVBurgersSPDEOn_example2_paperEq328`: counterexample to Eq. (3.28).
 * `not_solvesAdditiveKdVBurgersSPDEOn_example2_negatedPosition`: counterexample to `main.tex`
   lines 645–655 (`σ = 1`, negated displacement paired with `+ \dot{Z}_t`).
 * `not_solvesAdditiveKdVBurgersSPDEOn_example2_pow_negatedPosition`: counterexample to `main.tex`
@@ -208,7 +215,9 @@ theorem example2_pow_sigma_position_ae_eq (hW : IsFilteredPreBrownianReal ℱ W 
     have hibp2 := itoIntegral_deterministic_ibp hW hc hWp ((contDiff_id.pow (n + 1)).of_le le_top)
       (zero_le : (0 : ℝ≥0) ≤ u)
     have hpos := langevinPosition_ae_eq_langevinPositionPath hW hc
-      (B := (1 : ℝ≥0 → ℝ)) continuous_const (hpow_c n) z (zero_le : (0 : ℝ≥0) ≤ u)
+      (B := (1 : ℝ≥0 → ℝ)) measurable_const (locallyBounded_of_continuous continuous_const)
+      (hpow_c n).measurable (locallyBounded_of_continuous (hpow_c n)) z
+      (zero_le : (0 : ℝ≥0) ≤ u)
     have hd1 : ∀ s : ℝ, deriv (fun r : ℝ ↦ r ^ n) s = (n : ℝ) * s ^ (n - 1) := fun s ↦
       (hasDerivAt_pow n s).deriv
     have hd2 : ∀ s : ℝ, deriv (fun r : ℝ ↦ r ^ (n + 1)) s = ((n + 1 : ℕ) : ℝ) * s ^ n :=
@@ -429,7 +438,7 @@ private lemma not_solvesAdditive_paperEq328_of_deriv_ne_zero {V : ℝ → ℝ �
     at h0
   exact hd (by linarith)
 
-/-- Stochastic counterexample to `\eqref{ex2_eq}` (`(3.28)`) on `stdWienerInfinitePi` at `σ = 1`:
+/-- Stochastic counterexample to Eq. (3.28) on `stdWienerInfinitePi` at `σ = 1`:
 substituting `z + W_t` instead of the integrated velocity displacement inside either
 `kdvBurgersPaperWave 1 1 1` or `kdvBurgersTravelingWave 1 1 1` fails
 `SolvesAdditiveKdVBurgersSPDEOn` on `[0, 1]`. -/

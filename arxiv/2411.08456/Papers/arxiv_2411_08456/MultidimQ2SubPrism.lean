@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jean-François Marckert, Ludovic Morin, "The
-   Sylvester question in $\mathbb{R}^d$: convex sets with a flat floor", arXiv:2411.08456 (v1),
+   Sylvester question in $\mathbb{R}^d$: convex sets with a flat floor", arXiv:2411.08456 (v2),
    https://arxiv.org/abs/2411.08456. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -16,7 +16,7 @@ public import Papers.arxiv_2411_08456.MultidimQ2Efron
 # Sub-Prism Upper Bound, 2D `Q2D` Formula, and Non-Convex Remark Erratum
 
 This module establishes Section 2.1.1 (`arkiv_version.tex:539-559`) and the erratum for
-the Remark (`arkiv_version.tex:408-410`) of Marckert and Morin (`arXiv:2411.08456v1`):
+the Remark (`arkiv_version.tex:408-410`) of Marckert and Morin (`arXiv:2411.08456v2`):
 
 - Top function `topFun hd K`, characterization of `K ∈ SubPrism hd F` as a hypograph over `F`,
   exact integral identities `∫ z in F, topFun hd K z = 1` and

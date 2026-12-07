@@ -33,7 +33,7 @@ import TauCeti.Topology.Baire.BaireMeasurableMap
 
 This module formalizes the descriptive and measure-theoretic parts of Section 4 ("Applications") of
 Marek Balcerzak, Tomasz Natkaniec, and Piotr Szuca, *Point-set games and functions with the
-hereditary small oscillation property* (`arXiv:2405.15263v1`), under standard Lean axioms.
+hereditary small oscillation property* (`arXiv:2405.15263v2`), under standard Lean axioms.
 Game determinacy and winning-strategy characterizations (Corollaries 4.3–4.5) and intended-domain
 witnesses on `ℝ` are formalized in `Papers.«arxiv-2405.15263».MeasurableGames`.
 
@@ -74,7 +74,7 @@ self-supporting refinement `selfSupportingPerfPos μ` and concrete counterexampl
 ## Source correspondence
 
 * Large-set families, comeager continuity, nonatomicity, and HCRP characterizations in
-  `arXiv:2405.15263v1` (lines 387–400): `perf`, `perfPos`, `gRes`, `bairesigma`,
+  `arXiv:2405.15263v2` (lines 387–400): `perf`, `perfPos`, `gRes`, `bairesigma`,
   `IsBaireMeasurable`, `isBaireMeasurable_iff_exists_mem_residual_continuousOn`,
   `nullSingletonClass_iff_forall_measurableSet_exists_subset_measure_lt`,
   `isMarczewskiMeasurable_iff_hasHCRP_perf`, `nullMeasurable_iff_hasHCRP_perfPos`,

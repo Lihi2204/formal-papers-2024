@@ -1,5 +1,7 @@
 # Independent [$k$]-Roman Domination on Graphs (`arXiv:2406.11688v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Independent [$k$]-Roman Domination on Graphs* by Atílio Gomes Luiz and
 Francisco Anderson Silva Vieira (`arXiv:2406.11688v1`, 2024-06-17), isolated inside
 `namespace Papers.arxiv_2406_11688` and exported via `Papers/arxiv_2406_11688.lean`.

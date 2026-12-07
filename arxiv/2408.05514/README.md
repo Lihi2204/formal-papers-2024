@@ -1,5 +1,7 @@
 # Testing Elliptical Models in High Dimensions (`arXiv:2408.05514`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the theoretical results in Siyao Wang and Miles E. Lopes, *"Testing Elliptical Models in High Dimensions"* (`arXiv:2408.05514`, submitted 2025-03-02).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of the theoretical results in Siyao Wang and Miles E. Lopes
 - **Title**: *Testing Elliptical Models in High Dimensions*
 - **Author(s)**: Siyao Wang, Miles E. Lopes
 - **Copyright**: Copyright © 2025 Siyao Wang, Miles E. Lopes (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2408.05514 (`arXiv:2408.05514`); arXiv math.ST
+- **Source**: https://arxiv.org/abs/2408.05514 (`arXiv:2408.05514v2`); arXiv math.ST
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

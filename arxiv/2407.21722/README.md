@@ -1,5 +1,7 @@
 # Commutativity and Spectral Properties for a General Class of Szász-Mirakjan-Durrmeyer Operators
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of:
 
 > Ulrich Abel, Ana Maria Acu, Margareta Heilmann, and Ioan Rașa, *"Commutativity and spectral properties for a general class of Szász-Mirakjan-Durrmeyer operators"*, `arXiv:2407.21722v1` (`main.tex`).

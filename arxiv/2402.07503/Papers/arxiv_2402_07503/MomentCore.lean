@@ -44,39 +44,38 @@ Gamma/Laplace fractional-moment identities for canonical $\mathbb{A}_g$ short-ra
 
 ## Main declarations
 
-- `Papers.«arxiv-2402.07503».AgParams`,
-  `Papers.«arxiv-2402.07503».AgParams.firstIdx`,
-  `Papers.«arxiv-2402.07503».AgParams.lastIdx`,
-  `Papers.«arxiv-2402.07503».AgParams.d`,
-  `Papers.«arxiv-2402.07503».AgParams.diffCoeff`,
-  `Papers.«arxiv-2402.07503».AgParams.jumpMeasure`,
-  `Papers.«arxiv-2402.07503».AgParams.branchingMech`,
-  `Papers.«arxiv-2402.07503».AgParams.immigrationMech`,
-  `Papers.«arxiv-2402.07503».AgParams.meanRate`,
-  `Papers.«arxiv-2402.07503».AgParams.jumpLaplace_eq`,
-  `Papers.«arxiv-2402.07503».AgParams.cir`,
-  `Papers.«arxiv-2402.07503».AgParams.stableCIR`,
-  `Papers.«arxiv-2402.07503».AgParams.alphaCIR`.
-- `Papers.«arxiv-2402.07503».integral_exp_sub_one_add_mul_rpow`,
-  `Papers.«arxiv-2402.07503».stablePowerConst`,
-  `Papers.«arxiv-2402.07503».AgParams.momentCoeff`,
-  `Papers.«arxiv-2402.07503».integral_rpow_taylor_mul_rpow`,
-  `Papers.«arxiv-2402.07503».laplace_weight_one_sub_exp`,
-  `Papers.«arxiv-2402.07503».laplace_weight_mul_exp_one_sub_p`,
-  `Papers.«arxiv-2402.07503».laplace_weight_mul_exp_alpha_sub_one_sub_p`,
-  `Papers.«arxiv-2402.07503».AgParams.momentODEField`,
-  `Papers.«arxiv-2402.07503».AgParams.autonomousMomentField`.
+- `Papers.arxiv_2402_07503.AgParams`,
+  `Papers.arxiv_2402_07503.AgParams.firstIdx`,
+  `Papers.arxiv_2402_07503.AgParams.lastIdx`,
+  `Papers.arxiv_2402_07503.AgParams.d`,
+  `Papers.arxiv_2402_07503.AgParams.diffCoeff`,
+  `Papers.arxiv_2402_07503.AgParams.jumpMeasure`,
+  `Papers.arxiv_2402_07503.AgParams.branchingMech`,
+  `Papers.arxiv_2402_07503.AgParams.immigrationMech`,
+  `Papers.arxiv_2402_07503.AgParams.meanRate`,
+  `Papers.arxiv_2402_07503.AgParams.jumpLaplace_eq`,
+  `Papers.arxiv_2402_07503.AgParams.cir`,
+  `Papers.arxiv_2402_07503.AgParams.stableCIR`,
+  `Papers.arxiv_2402_07503.AgParams.alphaCIR`.
+- `Papers.arxiv_2402_07503.integral_exp_sub_one_add_mul_rpow`,
+  `Papers.arxiv_2402_07503.stablePowerConst`,
+  `Papers.arxiv_2402_07503.AgParams.momentCoeff`,
+  `Papers.arxiv_2402_07503.integral_rpow_taylor_mul_rpow`,
+  `Papers.arxiv_2402_07503.laplace_weight_one_sub_exp`,
+  `Papers.arxiv_2402_07503.laplace_weight_mul_exp_one_sub_p`,
+  `Papers.arxiv_2402_07503.laplace_weight_mul_exp_alpha_sub_one_sub_p`,
+  `Papers.arxiv_2402_07503.AgParams.momentODEField`,
+  `Papers.arxiv_2402_07503.AgParams.autonomousMomentField`.
 
 ## Source correspondence
 
-Corresponds to the canonical parameter and moment-identity layer of Section 3.2
-(`\label{tail_fatness}`) of
+Corresponds to the canonical parameter and moment-identity layer of Section 3.2 of
 `CIR_independent_new12022024.tex` (`arXiv:2402.07503`):
-- Equations `\eqref{rownanie numeryka}`--`\eqref{postac muuu}`, `\eqref{wzor na F}`,
-  `\eqref{wzor na R}`: `AgParams`, `AgParams.d`, `AgParams.diffCoeff`, `AgParams.jumpMeasure`,
+- Equations (3.31)–(3.34), (3.48), (3.49): `AgParams`, `AgParams.d`, `AgParams.diffCoeff`,
+  `AgParams.jumpMeasure`,
   `AgParams.branchingMech`, `AgParams.immigrationMech`, `AgParams.meanRate`,
   `AgParams.jumpLaplace_eq`, `AgParams.cir`, `AgParams.stableCIR`, `AgParams.alphaCIR`.
-- Moment identities in `\label{moments_r}` (`\eqref{eqi}`, `\eqref{eq:calphap}`):
+- Moment identities in Proposition 3.6 (Eqs. (3.35), (3.39)):
   `integral_exp_sub_one_add_mul_rpow`, `stablePowerConst`, `AgParams.momentCoeff`,
   `integral_rpow_taylor_mul_rpow`, `laplace_weight_one_sub_exp`,
   `laplace_weight_mul_exp_one_sub_p`, `laplace_weight_mul_exp_alpha_sub_one_sub_p`,
@@ -88,7 +87,7 @@ None in this parameter and integral-identity layer (see `MomentAnalysis` for the
 non-uniqueness note at $r_0 = 0, b > 0$).
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open Filter Function intervalIntegral MeasureTheory Set
@@ -127,10 +126,10 @@ structure AgParams where
 namespace AgParams
 
 /-- First active index $0 \in \mathrm{Fin}\,g$. -/
-def firstIdx (P : AgParams) : Fin P.g := ⟨0, P.hg⟩
+@[expose] def firstIdx (P : AgParams) : Fin P.g := ⟨0, P.hg⟩
 
 /-- Last active index $g - 1 \in \mathrm{Fin}\,g$ corresponding to the minimal index $\alpha_g$. -/
-def lastIdx (P : AgParams) : Fin P.g := ⟨P.g - 1, Nat.sub_lt P.hg zero_lt_one⟩
+@[expose] def lastIdx (P : AgParams) : Fin P.g := ⟨P.g - 1, Nat.sub_lt P.hg zero_lt_one⟩
 
 @[simp, grind =]
 theorem firstIdx_val (P : AgParams) : (P.firstIdx : ℕ) = 0 := rfl
@@ -152,7 +151,7 @@ theorem α_lt_two_of_ne_first (P : AgParams) {k : Fin P.g} (hk : k ≠ P.firstId
     (P.hα_mem P.firstIdx).2
 
 /-- Canonical SDE scale weight $d_k = \eta_k / c_{\alpha_k}$. -/
-def d (P : AgParams) (k : Fin P.g) : ℝ :=
+@[expose] def d (P : AgParams) (k : Fin P.g) : ℝ :=
   P.η k / canonicalStableConst (P.α k)
 
 /-- Definitional unfolding of `AgParams.d`. -/
@@ -165,7 +164,7 @@ theorem d_pos (P : AgParams) (k : Fin P.g) : 0 < P.d k :=
 
 /-- Gaussian diffusion coefficient $c = \eta_1$ when $\alpha_1 = 2$ and $c = 0$ when
 $\alpha_1 < 2$. -/
-def diffCoeff (P : AgParams) : ℝ :=
+@[expose] def diffCoeff (P : AgParams) : ℝ :=
   if P.α ⟨0, P.hg⟩ = 2 then P.η ⟨0, P.hg⟩ else 0
 
 /-- Definitional unfolding of `AgParams.diffCoeff`. -/
@@ -180,7 +179,7 @@ theorem diffCoeff_nonneg (P : AgParams) : 0 ≤ P.diffCoeff := by
 
 /-- Spectrally positive branching Lévy jump measure
 $\mu(\mathrm{d}v) = \sum_{\alpha_k < 2} d_k v^{-(1 + \alpha_k)}\,\mathrm{d}v$ on $(0, \infty)$. -/
-def jumpMeasure (P : AgParams) : Measure ℝ :=
+@[expose] def jumpMeasure (P : AgParams) : Measure ℝ :=
   ∑ k ∈ Finset.univ.filter (fun k : Fin P.g ↦ P.α k < 2),
     ProbabilityTheory.alphaStableLevyMeasure (P.α k) (P.d k)
 
@@ -231,7 +230,7 @@ theorem jumpLaplace_eq (P : AgParams) {lam : ℝ} (hlam : 0 ≤ lam) :
 
 /-- Branching characteristic mechanism
 $\mathcal{R}_P(\lambda) = a \lambda - \sum_{k=1}^g \eta_k \lambda^{\alpha_k}$. -/
-def branchingMech (P : AgParams) (lam : ℝ) : ℝ :=
+@[expose] def branchingMech (P : AgParams) (lam : ℝ) : ℝ :=
   P.a * lam - ∑ k : Fin P.g, P.η k * lam ^ P.α k
 
 /-- Definitional unfolding of `AgParams.branchingMech`. -/
@@ -251,7 +250,7 @@ theorem branchingMech_eq_jumpLaplace (P : AgParams) {lam : ℝ} (hlam : 0 ≤ la
   rw [branchingMech_def, ← P.jumpLaplace_eq hlam]; ring
 
 /-- Immigration characteristic mechanism $\mathcal{F}_P(\lambda) = b \lambda$. -/
-def immigrationMech (P : AgParams) (lam : ℝ) : ℝ :=
+@[expose] def immigrationMech (P : AgParams) (lam : ℝ) : ℝ :=
   P.b * lam
 
 /-- Definitional unfolding of `AgParams.immigrationMech`. -/
@@ -264,7 +263,7 @@ theorem immigrationMech_zero (P : AgParams) : P.immigrationMech 0 = 0 := by
 
 /-- First-moment trajectory
 $\mathcal{E}_P(r_0, t) = r_0 e^{a t} + b \int_0^t e^{a u}\,\mathrm{d}u$. -/
-def meanRate (P : AgParams) (r₀ t : ℝ) : ℝ :=
+@[expose] def meanRate (P : AgParams) (r₀ t : ℝ) : ℝ :=
   r₀ * Real.exp (P.a * t) + P.b * ∫ u in (0 : ℝ)..t, Real.exp (P.a * u)
 
 /-- Definitional unfolding of `AgParams.meanRate`. -/
@@ -343,7 +342,7 @@ theorem meanRate_pos (P : AgParams) {r₀ t : ℝ} (hr₀ : 0 ≤ r₀) (ht : 0 
 
 /-- Classical Cox–Ingersoll–Ross (CIR) parameter tuple ($g = 1$, $\alpha_1 = 2$,
 $\eta_1 = d_1 / 2$). -/
-def cir (a b d₁ : ℝ) (hb : 0 ≤ b) (hd₁ : 0 < d₁) : AgParams where
+@[expose] def cir (a b d₁ : ℝ) (hb : 0 ≤ b) (hd₁ : 0 < d₁) : AgParams where
   g := 1
   hg := le_rfl
   a := a
@@ -357,6 +356,7 @@ def cir (a b d₁ : ℝ) (hb : 0 ≤ b) (hd₁ : 0 < d₁) : AgParams where
 
 /-- Pure $\alpha$-stable CIR parameter tuple ($g = 1$, $\alpha_1 = \alpha_0 \in (1, 2)$,
 $\eta_1 = d_0 c_{\alpha_0}$). -/
+@[expose]
 def stableCIR (a b α₀ d₀ : ℝ) (hb : 0 ≤ b) (hα₀ : α₀ ∈ Ioo 1 2) (hd₀ : 0 < d₀) : AgParams where
   g := 1
   hg := le_rfl
@@ -371,7 +371,7 @@ def stableCIR (a b α₀ d₀ : ℝ) (hb : 0 ≤ b) (hα₀ : α₀ ∈ Ioo 1 2)
 
 /-- Two-component $\alpha$-CIR parameter tuple ($g = 2$, $\alpha_1 = 2$, $\alpha_2 = \alpha \in
 (1, 2)$, $\eta_1 = d_1 / 2$, $\eta_2 = d_2 c_\alpha$). -/
-def alphaCIR (a b d₁ d₂ α : ℝ) (hb : 0 ≤ b) (hd₁ : 0 < d₁) (hd₂ : 0 < d₂)
+@[expose] def alphaCIR (a b d₁ d₂ α : ℝ) (hb : 0 ≤ b) (hd₁ : 0 < d₁) (hd₂ : 0 < d₂)
     (hα : α ∈ Ioo 1 2) : AgParams where
   g := 2
   hg := Nat.one_le_ofNat
@@ -460,7 +460,7 @@ theorem integrableOn_exp_sub_one_add_mul_rpow {p z : ℝ} (hp : p ∈ Ioo 1 2) (
 
 /-- Compensated power-law constant
 $c_{\alpha, p} = c_\alpha \frac{p (p - 1)}{\Gamma(2 - p)} \Gamma(\alpha - p)$. -/
-def stablePowerConst (α p : ℝ) : ℝ :=
+@[expose] def stablePowerConst (α p : ℝ) : ℝ :=
   canonicalStableConst α * (p * (p - 1) / Real.Gamma (2 - p)) * Real.Gamma (α - p)
 
 /-- Definitional unfolding of `stablePowerConst`. -/
@@ -478,7 +478,7 @@ theorem stablePowerConst_pos {α p : ℝ} (hp : 1 < p) (hpα : p < α) (hα2 : �
 
 /-- Fractional-moment ODE coefficient
 $h_{\alpha_k} = \frac{p (p - 1)}{\Gamma(2 - p)} \Gamma(\alpha_k - p) \eta_k$. -/
-def AgParams.momentCoeff (P : AgParams) (p : ℝ) (k : Fin P.g) : ℝ :=
+@[expose] def AgParams.momentCoeff (P : AgParams) (p : ℝ) (k : Fin P.g) : ℝ :=
   (p * (p - 1) / Real.Gamma (2 - p)) * Real.Gamma (P.α k - p) * P.η k
 
 /-- Definitional unfolding of `AgParams.momentCoeff`. -/
@@ -795,7 +795,7 @@ namespace AgParams
 
 /-- Fractional-moment ODE vector field for $I_p(t) = e^{-a p t} \mathcal{E}_p(t)$ on $\mathbb{R}$,
 clamped nonnegatively via $\max(0, y)$. -/
-def momentODEField (P : AgParams) (p t y : ℝ) : ℝ :=
+@[expose] def momentODEField (P : AgParams) (p t y : ℝ) : ℝ :=
   Real.exp (-P.a * t) * (P.diffCoeff * (p - 1) + P.b) * p * (max 0 y) ^ ((p - 1) / p) +
     ∑ k ∈ Finset.univ.filter (fun k : Fin P.g ↦ P.α k < 2),
       Real.exp (P.a * (1 - P.α k) * t) * P.momentCoeff p k *
@@ -811,7 +811,7 @@ theorem momentODEField_def (P : AgParams) (p t y : ℝ) :
 
 /-- Autonomous fractional-moment ODE vector field for $E_p(t) = e^{a p t} I_p(t)$, clamped via
 $\max(0, e)$. -/
-def autonomousMomentField (P : AgParams) (p e : ℝ) : ℝ :=
+@[expose] def autonomousMomentField (P : AgParams) (p e : ℝ) : ℝ :=
   P.a * p * max 0 e + (P.diffCoeff * (p - 1) + P.b) * p * (max 0 e) ^ ((p - 1) / p) +
     ∑ k ∈ Finset.univ.filter (fun k : Fin P.g ↦ P.α k < 2),
       P.momentCoeff p k * (max 0 e) ^ ((p + 1 - P.α k) / p)

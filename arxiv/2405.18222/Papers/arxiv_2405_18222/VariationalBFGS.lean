@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Camille Castera, Peter Ochs, "From Learning
-   to Optimize to Learning Optimization Algorithms", arXiv:2405.18222 (v1),
-   https://arxiv.org/abs/2405.18222v1. Original paper copyright (c) 2025 the author(s), licensed
+   to Optimize to Learning Optimization Algorithms", arXiv:2405.18222 (v3),
+   https://arxiv.org/abs/2405.18222v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ public import TauCeti.Analysis.Matrix.Sqrt
 
 This module formalizes the variational derivation and equivariance properties of the
 generalized quasi-Newton inverse-Hessian update used in the learned BFGS algorithm of
-Castera and Ochs (arXiv:2405.18222v1).
+Castera and Ochs (arXiv:2405.18222v3).
 
 ## Main declarations
 

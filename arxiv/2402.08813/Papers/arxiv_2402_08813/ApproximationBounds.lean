@@ -49,11 +49,11 @@ All declarations use only standard Lean axioms (`propext`, `Classical.choice`, `
 Corresponds to `main.tex` (`arXiv:2402.08813v1`):
 * Lemma 1 part 3 (`main.tex:318-323`): `policyValueFun_existsUnique_valueSet`.
 * Lemma 2 (`main.tex:415-421`, Appendix B): `norm_policyValueFun_sub_le_min`.
-* Lemma 3 (`main.tex:424-445`, Appendix B):
+* Lemma 3 (`main.tex:424-445`, Appendix C):
   `norm_optVal_sub_hatOptVal_le_pair_hat`, `norm_optVal_sub_hatOptVal_le_pair_orig`,
   `norm_optVal_sub_hatOptVal_le_optMismatchEReal_hat`,
   `norm_optVal_sub_hatOptVal_le_optMismatchEReal_orig`.
-* Theorem 1 and Eq. (14) (`main.tex:449-498`, Appendix B):
+* Theorem 1 and Eq. (14) (`main.tex:449-498`, Appendix D):
   `thm_bound_part1_hat`, `thm_bound_part1_orig`, `thm_bound_part2`, `thm_bound_part3`,
   `optValueFun_le_policyValueFun`, `policyValueFun_sub_optValueFun_le_norm_mul`.
 
@@ -472,7 +472,7 @@ section MainApproximationBounds
 variable {S A : Type*} [MeasurableSpace S] [MeasurableSpace A]
 
 /-- Shared contractive estimate for the `V^\star` branches of Theorem 1 and
-Theorem 3 (Appendix B):
+Theorem 3 (Appendices D and G):
 `‖V^{\hat π^\star} - V^\star‖_w ≤
 (D^{\hat π^\star} V^\star + (1 + γ κ) ‖V̂^\star - V^\star‖_w) / (1 - γ κ)`. -/
 theorem norm_policySub_optVal_le_add_norm_optVal_sub {M Mhat : MDP S A} {w : S → ℝ}

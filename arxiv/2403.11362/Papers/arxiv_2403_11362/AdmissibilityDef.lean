@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Elias Zea, Marco Laudato, Joakim Andén, "A
    boostlet transform for wave-based acoustic signal processing in space-time", arXiv:2403.11362
-   (v1), https://arxiv.org/abs/2403.11362, DOI: https://doi.org/10.1016/j.sigpro.2026.110528.
+   (v2), https://arxiv.org/abs/2403.11362, DOI: https://doi.org/10.1016/j.sigpro.2026.110528.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,28 +12,29 @@ module
 -/
 
 public import Papers.arxiv_2403_11362.ContinuousTransform
-public import Mathlib.MeasureTheory.Function.Jacobian
-public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import Mathlib.MeasureTheory.Function.Jacobian
+import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 
 /-!
 # Admissibility Definition, Polarization, and Curvilinear Cone Integral
 
 This module formalizes Definition 3.4, the curvilinear scale-boost admissibility constant
-$\Delta(\psi)$ (Eqs. 23, 25–27), and the complex polarization argument of Appendix E (Eqs. 73–76)
-from Zea, Laudato, and Andén (`arXiv:2403.11362v1`):
+$\Delta(\psi)$ (Eqs. 25–29), and the complex polarization argument of Appendix E (Eqs. 79–82)
+from Zea, Laudato, and Andén (`arXiv:2403.11362v2`):
 
 * Definition 3.4 (`IsAdmissibleBoostlet`): admissibility of a mother boostlet
-  $\psi \in L^2(\mathbb{R}^2)$ via the weak $L^2$ reproducing formula (Eq. 22, Eq. 76).
+  $\psi \in L^2(\mathbb{R}^2)$ via the weak $L^2$ reproducing formula (Eq. 24, Eq. 82).
 * Appendix E (`isAdmissibleBoostlet_of_norm_sq_eq`): deduction of weak $L^2$ admissibility from the
   $L^2$-isometry identity via complex polarization.
 * Curvilinear scale-boost admissibility constant (`boostletAdmissibilityConst`,
-  `boostletAdmissibilityConst_eq_iterated`, `boostletAdmissibilityConst_eq_scaleBoost`,
-  `boostletAdmissibilityConst_of_scaleBoostWavelet`): equality of
-  $\Delta(\psi) = \int_0^\infty \int_{-k}^k |\hat{\psi}(k,\omega)|^2 (k^2 - \omega^2)^{-1}\,
-  \mathrm{d}\omega\,\mathrm{d}k$
-  (Eq. 23) with $\int_0^\infty \int_{\mathbb{R}} |\hat{\Psi}(a,\theta)|^2 a^{-1}\,
-  \mathrm{d}\theta\,\mathrm{d}a$ (Eqs. 25–27) via the Jacobian determinant $a$ of
-  $(a,\theta) \mapsto (a\cosh\theta, a\sinh\theta)$.
+  `boostletAdmissibilityConstLp`, `boostletAdmissibilityConst_eq_iterated`,
+  `boostletAdmissibilityConst_eq_scaleBoost`, `boostletAdmissibilityConst_of_scaleBoostWavelet`):
+  equality of $\Delta(\psi) = \int_0^\infty \int_{-k}^k |\hat{\psi}(k,\omega)|^2 (k^2 -
+  \omega^2)^{-1}\,\mathrm{d}\omega\,\mathrm{d}k$ (Eq. 25) with $\int_0^\infty \int_{\mathbb{R}}
+  |\hat{\Psi}(a,\theta)|^2 a^{-1}\,\mathrm{d}\theta\,\mathrm{d}a$ (Eqs. 27–29) via the Jacobian
+  determinant $a$ of $(a,\theta) \mapsto (a\cosh\theta, a\sinh\theta)$.
 -/
 
 public section
@@ -61,7 +62,7 @@ theorem measurableSet_boostletParamSet : MeasurableSet boostletParamSet :=
 /-- Weak reproducing integrand
 $a^{-3} (\langle f, \psi_{a,\theta,\tau}\rangle \langle \psi_{a,\theta,\tau}, h\rangle +
 \langle f, \psi_{a,\theta,\tau}^*\rangle \langle \psi_{a,\theta,\tau}^*, h\rangle)$
-appearing in Definition 3.4 (Eq. 22) and Appendix E (Eq. 76). -/
+appearing in Definition 3.4 (Eq. 24) and Appendix E (Eq. 82). -/
 noncomputable def reproducingKernelIntegrand
     (ψ f h : Lp ℂ 2 (volume : Measure SpaceTime)) (p : BoostletParamSpace) : ℂ :=
   if ha : 0 < p.1 then
@@ -74,7 +75,7 @@ noncomputable def reproducingKernelIntegrand
 
 /-- Energy density integrand
 $a^{-3} (|\langle f, \psi_{a,\theta,\tau}\rangle|^2 + |\langle f, \psi_{a,\theta,\tau}^*\rangle|^2)$
-appearing in Lemma 3.4 (Eq. 23) and Appendix E (Eq. 73). -/
+appearing in Lemma 3.4 (Eq. 25) and Appendix E (Eq. 79). -/
 noncomputable def boostletEnergyIntegrand
     (ψ f : Lp ℂ 2 (volume : Measure SpaceTime)) (p : BoostletParamSpace) : ℝ :=
   if ha : 0 < p.1 then
@@ -101,7 +102,7 @@ theorem re_reproducingKernelIntegrand_self
     rw [h1, h2, ← Complex.ofReal_add, ← Complex.ofReal_mul, Complex.ofReal_re]
   · simp
 
-/-- Definition 3.4 (Eq. 22, Appendix E Eq. 76): a mother boostlet $\psi \in L^2(\mathbb{R}^2)$ is
+/-- Definition 3.4 (Eq. 24, Appendix E Eq. 82): a mother boostlet $\psi \in L^2(\mathbb{R}^2)$ is
 *admissible* with respect to $\mathbb{B}$ if the weak reproducing formula
 $\int_{\mathbb{B}} (\langle f, \psi_{a,\theta,\tau}\rangle \langle \psi_{a,\theta,\tau}, h\rangle
 + \langle f, \psi_{a,\theta,\tau}^*\rangle \langle \psi_{a,\theta,\tau}^*, h\rangle)\,
@@ -112,7 +113,7 @@ def IsAdmissibleBoostlet (ψ : Lp ℂ 2 (volume : Measure SpaceTime)) : Prop :=
     IntegrableOn (reproducingKernelIntegrand ψ f h) boostletParamSet volume ∧
       ∫ p in boostletParamSet, reproducingKernelIntegrand ψ f h p = inner ℂ f h
 
-/-- Any admissible boostlet induces an $L^2$-isometry (Eq. 73). -/
+/-- Any admissible boostlet induces an $L^2$-isometry (Eq. 79). -/
 theorem IsAdmissibleBoostlet.norm_sq_eq {ψ : Lp ℂ 2 (volume : Measure SpaceTime)}
     (hψ : IsAdmissibleBoostlet ψ) (f : Lp ℂ 2 (volume : Measure SpaceTime)) :
     ∫ p in boostletParamSet, boostletEnergyIntegrand ψ f p = ‖f‖ ^ 2 := by
@@ -257,10 +258,10 @@ theorem isAdmissibleBoostlet_of_norm_sq_eq {ψ : Lp ℂ 2 (volume : Measure Spac
     exact (complex_polarization_inner f h).symm
   exact mul_left_cancel₀ (by norm_num : (4 : ℂ) ≠ 0) h4int
 
-/-! ### Admissibility Constant $\Delta$ and Scale-Boost Integral (Eqs. 23–27) -/
+/-! ### Admissibility Constant $\Delta$ and Scale-Boost Integral (Eqs. 25–29) -/
 
 /-- Admissibility constant $\Delta(\psi)$ on the positive near-field cone
-$\mathcal{C}_+^{\mathrm{near}}$ (Eqs. 23, 72):
+$\mathcal{C}_+^{\mathrm{near}}$ (Eqs. 26, 78):
 $\Delta(\psi) = \int_{\mathcal{C}_+^{\mathrm{near}}}
 \frac{|\hat{\psi}(k, \omega)|^2}{k^2 - \omega^2}\,\mathrm{d}k\,\mathrm{d}\omega$. -/
 noncomputable def boostletAdmissibilityConst (ψ : SpaceTime → ℂ) : ℝ :=
@@ -288,7 +289,7 @@ theorem prodMeasEquivSpaceTime_apply (p : ℝ × ℝ) :
 
 /-- Equivalence of the cone integral $\Delta(\psi)$ with the iterated integral
 $\int_0^\infty \int_{-k}^k |\hat{\psi}(k,\omega)|^2 (k^2 - \omega^2)^{-1}\,
-\mathrm{d}\omega\,\mathrm{d}k$ from Eq. (23) and Eq. (72). -/
+\mathrm{d}\omega\,\mathrm{d}k$ from Eq. (25) and Eq. (78). -/
 theorem boostletAdmissibilityConst_eq_iterated (ψ : SpaceTime → ℂ)
     (hint : IntegrableOn (fun ξ : SpaceTime ↦ ‖𝓕 ψ ξ‖ ^ 2 / ((ξ 0) ^ 2 - (ξ 1) ^ 2))
       posNearFieldCone volume) :
@@ -500,27 +501,38 @@ theorem injOn_coneInverseST_posHalf :
       _ = ξ₂ 1 := coneBoost_coneInverse h2 (ξ₂ 1)
   exact spaceTime_ext ha hθ
 
-/-- Equations (25)–(27): change of variables $(k, \omega) = (a\cosh\theta, a\sinh\theta)$ expressing
-the admissibility constant $\Delta(\psi)$ in scale-boost coordinates $(a, \theta) \in
-(0, \infty) \times \mathbb{R}$:
-$\Delta(\psi) = \int_{(0, \infty) \times \mathbb{R}}
-|\hat{\psi}(a\cosh\theta, a\sinh\theta)|^2 a^{-1}\,\mathrm{d}(a, \theta)$. -/
-theorem boostletAdmissibilityConst_eq_scaleBoost (ψ : SpaceTime → ℂ) :
-    boostletAdmissibilityConst ψ =
+/-- Generalized cone admissibility integral for an arbitrary frequency-domain function
+$\hat{\psi} : \mathbb{R}^2 \to \mathbb{C}$ on $\mathcal{C}_+^{\mathrm{near}}$. -/
+noncomputable def coneAdmissibilityConst (φ : SpaceTime → ℂ) : ℝ :=
+  ∫ ξ in posNearFieldCone, ‖φ ξ‖ ^ 2 / ((ξ 0) ^ 2 - (ξ 1) ^ 2)
+
+theorem coneAdmissibilityConst_def (φ : SpaceTime → ℂ) :
+    coneAdmissibilityConst φ =
+      ∫ ξ in posNearFieldCone, ‖φ ξ‖ ^ 2 / ((ξ 0) ^ 2 - (ξ 1) ^ 2) := by
+  unfold coneAdmissibilityConst
+  rfl
+
+/-- $L^2(\mathbb{R}^2)$ admissibility constant $\Delta(\psi)$ on $\mathcal{C}_+^{\mathrm{near}}$
+(Eq. 25, Eq. 78) using the canonical $L^2$ Fourier transform $\mathcal{F}_{L^2}\psi$. -/
+noncomputable def boostletAdmissibilityConstLp (ψ : Lp ℂ 2 (volume : Measure SpaceTime)) : ℝ :=
+  coneAdmissibilityConst ⇑(𝓕 ψ : Lp ℂ 2 (volume : Measure SpaceTime))
+
+theorem coneAdmissibilityConst_eq_scaleBoost (φ : SpaceTime → ℂ) :
+    coneAdmissibilityConst φ =
       ∫ q : ℝ × ℝ in Ioi (0 : ℝ) ×ˢ (univ : Set ℝ),
-        ‖𝓕 ψ (coneInverse q)‖ ^ 2 / q.1 := by
+        ‖φ (coneInverse q)‖ ^ 2 / q.1 := by
   let H : Set SpaceTime := {ξ : SpaceTime | 0 < ξ 0}
   have hH_meas : MeasurableSet H := measurableSet_lt measurable_const
     (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2)).continuous.measurable
-  unfold boostletAdmissibilityConst
+  unfold coneAdmissibilityConst
   rw [← image_coneInverseST_posHalf,
     integral_image_eq_integral_abs_det_fderiv_smul volume hH_meas
       (fun ξ _ ↦ (hasFDerivAt_coneInverseST ξ).hasFDerivWithinAt)
       injOn_coneInverseST_posHalf]
   have h1 : (∫ ξ : SpaceTime in H,
       |(coneInverseSTFDeriv ξ).det| •
-        (‖𝓕 ψ (coneInverseST ξ)‖ ^ 2 / ((coneInverseST ξ 0) ^ 2 - (coneInverseST ξ 1) ^ 2))) =
-      ∫ ξ : SpaceTime in H, ‖𝓕 ψ (coneInverse (ξ 0, ξ 1))‖ ^ 2 / ξ 0 := by
+        (‖φ (coneInverseST ξ)‖ ^ 2 / ((coneInverseST ξ 0) ^ 2 - (coneInverseST ξ 1) ^ 2))) =
+      ∫ ξ : SpaceTime in H, ‖φ (coneInverse (ξ 0, ξ 1))‖ ^ 2 / ξ 0 := by
     refine setIntegral_congr_fun hH_meas fun ξ hξ ↦ ?_
     simp only [H, mem_ofPred_eq] at hξ
     rw [det_coneInverseSTFDeriv, abs_of_pos hξ, smul_eq_mul]
@@ -531,7 +543,7 @@ theorem boostletAdmissibilityConst_eq_scaleBoost (ψ : SpaceTime → ℂ) :
         _ = (ξ 0) ^ 2 * 1 := by rw [Real.cosh_sq_sub_sinh_sq]
         _ = (ξ 0) ^ 2 := mul_one _
     rw [hden]
-    change ξ 0 * (‖𝓕 ψ (coneInverse (ξ 0, ξ 1))‖ ^ 2 / (ξ 0) ^ 2) = _
+    change ξ 0 * (‖φ (coneInverse (ξ 0, ξ 1))‖ ^ 2 / (ξ 0) ^ 2) = _
     field_simp [hξ.ne']
   rw [h1]
   have hpre : prodMeasEquivSpaceTime ⁻¹' H = Ioi (0 : ℝ) ×ˢ (univ : Set ℝ) := by
@@ -546,12 +558,28 @@ theorem boostletAdmissibilityConst_eq_scaleBoost (ψ : SpaceTime → ℂ) :
   refine setIntegral_congr_fun (measurableSet_Ioi.prod MeasurableSet.univ) fun q _ ↦ ?_
   simp [prodMeasEquivSpaceTime_apply]
 
-/-- Integrability transfer between the cone integral for $\Delta(\psi)$ and the scale-boost
-integral over $(0, \infty) \times \mathbb{R}$. -/
-theorem integrableOn_scaleBoost_of_cone {ψ : SpaceTime → ℂ}
-    (hint : IntegrableOn (fun ξ : SpaceTime ↦ ‖𝓕 ψ ξ‖ ^ 2 / ((ξ 0) ^ 2 - (ξ 1) ^ 2))
+/-- Equations (27)–(29): change of variables $(k, \omega) = (a\cosh\theta, a\sinh\theta)$ expressing
+the admissibility constant $\Delta(\psi)$ in scale-boost coordinates $(a, \theta) \in
+(0, \infty) \times \mathbb{R}$:
+$\Delta(\psi) = \int_{(0, \infty) \times \mathbb{R}}
+|\hat{\psi}(a\cosh\theta, a\sinh\theta)|^2 a^{-1}\,\mathrm{d}(a, \theta)$. -/
+theorem boostletAdmissibilityConst_eq_scaleBoost (ψ : SpaceTime → ℂ) :
+    boostletAdmissibilityConst ψ =
+      ∫ q : ℝ × ℝ in Ioi (0 : ℝ) ×ˢ (univ : Set ℝ),
+        ‖𝓕 ψ (coneInverse q)‖ ^ 2 / q.1 :=
+  coneAdmissibilityConst_eq_scaleBoost (𝓕 ψ)
+
+/-- Scale-boost change-of-variables formula for `boostletAdmissibilityConstLp`. -/
+theorem boostletAdmissibilityConstLp_eq_scaleBoost (ψ : Lp ℂ 2 (volume : Measure SpaceTime)) :
+    boostletAdmissibilityConstLp ψ =
+      ∫ q : ℝ × ℝ in Ioi (0 : ℝ) ×ˢ (univ : Set ℝ),
+        ‖(𝓕 ψ : Lp ℂ 2 (volume : Measure SpaceTime)) (coneInverse q)‖ ^ 2 / q.1 :=
+  coneAdmissibilityConst_eq_scaleBoost ⇑(𝓕 ψ : Lp ℂ 2 (volume : Measure SpaceTime))
+
+theorem integrableOn_scaleBoost_of_cone_fn {φ : SpaceTime → ℂ}
+    (hint : IntegrableOn (fun ξ : SpaceTime ↦ ‖φ ξ‖ ^ 2 / ((ξ 0) ^ 2 - (ξ 1) ^ 2))
       posNearFieldCone volume) :
-    IntegrableOn (fun q : ℝ × ℝ ↦ ‖𝓕 ψ (coneInverse q)‖ ^ 2 / q.1)
+    IntegrableOn (fun q : ℝ × ℝ ↦ ‖φ (coneInverse q)‖ ^ 2 / q.1)
       (Ioi (0 : ℝ) ×ˢ (univ : Set ℝ)) (volume.prod volume) := by
   let H : Set SpaceTime := {ξ : SpaceTime | 0 < ξ 0}
   have hH_meas : MeasurableSet H := measurableSet_lt measurable_const
@@ -560,7 +588,7 @@ theorem integrableOn_scaleBoost_of_cone {ψ : SpaceTime → ℂ}
     integrableOn_image_iff_integrableOn_abs_det_fderiv_smul volume hH_meas
       (fun ξ _ ↦ (hasFDerivAt_coneInverseST ξ).hasFDerivWithinAt)
       injOn_coneInverseST_posHalf] at hint
-  have hint_H : IntegrableOn (fun ξ : SpaceTime ↦ ‖𝓕 ψ (coneInverse (ξ 0, ξ 1))‖ ^ 2 / ξ 0)
+  have hint_H : IntegrableOn (fun ξ : SpaceTime ↦ ‖φ (coneInverse (ξ 0, ξ 1))‖ ^ 2 / ξ 0)
       H volume := by
     refine hint.congr_fun (fun ξ hξ ↦ ?_) hH_meas
     dsimp only
@@ -573,7 +601,7 @@ theorem integrableOn_scaleBoost_of_cone {ψ : SpaceTime → ℂ}
         _ = (ξ 0) ^ 2 * 1 := by rw [Real.cosh_sq_sub_sinh_sq]
         _ = (ξ 0) ^ 2 := mul_one _
     rw [hden]
-    change ξ 0 * (‖𝓕 ψ (coneInverse (ξ 0, ξ 1))‖ ^ 2 / (ξ 0) ^ 2) = _
+    change ξ 0 * (‖φ (coneInverse (ξ 0, ξ 1))‖ ^ 2 / (ξ 0) ^ 2) = _
     field_simp [hξ.ne']
   have hpre : prodMeasEquivSpaceTime ⁻¹' H = Ioi (0 : ℝ) ×ˢ (univ : Set ℝ) := by
     ext q
@@ -583,8 +611,8 @@ theorem integrableOn_scaleBoost_of_cone {ψ : SpaceTime → ℂ}
       (volume : Measure SpaceTime).restrict H := by
     rw [← hpre, ← prodMeasEquivSpaceTime.measurableEmbedding.restrict_map,
       measurePreserving_prodMeasEquivSpaceTime.map_eq]
-  have hcomp : (fun q : ℝ × ℝ ↦ ‖𝓕 ψ (coneInverse q)‖ ^ 2 / q.1) =
-      (fun ξ : SpaceTime ↦ ‖𝓕 ψ (coneInverse (ξ 0, ξ 1))‖ ^ 2 / ξ 0) ∘
+  have hcomp : (fun q : ℝ × ℝ ↦ ‖φ (coneInverse q)‖ ^ 2 / q.1) =
+      (fun ξ : SpaceTime ↦ ‖φ (coneInverse (ξ 0, ξ 1))‖ ^ 2 / ξ 0) ∘
         prodMeasEquivSpaceTime := by
     ext q
     simp [prodMeasEquivSpaceTime_apply]
@@ -592,7 +620,28 @@ theorem integrableOn_scaleBoost_of_cone {ψ : SpaceTime → ℂ}
     hmap_H]
   exact hint_H
 
-/-- Corollary (Eqs. 26–27): if $\hat{\psi}(k, \omega) = \hat{\Psi}(a(k, \omega), \theta(k, \omega))$
+/-- Integrability transfer between the cone integral for $\Delta(\psi)$ and the scale-boost
+integral over $(0, \infty) \times \mathbb{R}$. -/
+theorem integrableOn_scaleBoost_of_cone {ψ : SpaceTime → ℂ}
+    (hint : IntegrableOn (fun ξ : SpaceTime ↦ ‖𝓕 ψ ξ‖ ^ 2 / ((ξ 0) ^ 2 - (ξ 1) ^ 2))
+      posNearFieldCone volume) :
+    IntegrableOn (fun q : ℝ × ℝ ↦ ‖𝓕 ψ (coneInverse q)‖ ^ 2 / q.1)
+      (Ioi (0 : ℝ) ×ˢ (univ : Set ℝ)) (volume.prod volume) :=
+  integrableOn_scaleBoost_of_cone_fn hint
+
+/-- Integrability transfer for `boostletAdmissibilityConstLp`. -/
+theorem integrableOn_scaleBoostLp_of_cone {ψ : Lp ℂ 2 (volume : Measure SpaceTime)}
+    (hint : IntegrableOn
+      (fun ξ : SpaceTime ↦
+        ‖(𝓕 ψ : Lp ℂ 2 (volume : Measure SpaceTime)) ξ‖ ^ 2 / ((ξ 0) ^ 2 - (ξ 1) ^ 2))
+      posNearFieldCone volume) :
+    IntegrableOn
+      (fun q : ℝ × ℝ ↦
+        ‖(𝓕 ψ : Lp ℂ 2 (volume : Measure SpaceTime)) (coneInverse q)‖ ^ 2 / q.1)
+      (Ioi (0 : ℝ) ×ˢ (univ : Set ℝ)) (volume.prod volume) :=
+  integrableOn_scaleBoost_of_cone_fn hint
+
+/-- Corollary (Eqs. 28–29): if $\hat{\psi}(k, \omega) = \hat{\Psi}(a(k, \omega), \theta(k, \omega))$
 on $\mathcal{C}_+^{\mathrm{near}}$, then
 $\Delta(\psi) = \int_{(0, \infty) \times \mathbb{R}} \frac{|\hat{\Psi}(a, \theta)|^2}{a}\,
 \mathrm{d}(a, \theta)$. -/
@@ -627,6 +676,18 @@ theorem boostletAdmissibilityConst_def (ψ : SpaceTime → ℂ) :
     boostletAdmissibilityConst ψ =
       ∫ ξ in posNearFieldCone, ‖𝓕 ψ ξ‖ ^ 2 / ((ξ 0) ^ 2 - (ξ 1) ^ 2) := by
   unfold boostletAdmissibilityConst
+  rfl
+
+theorem boostletAdmissibilityConst_eq_cone (ψ : SpaceTime → ℂ) :
+    boostletAdmissibilityConst ψ = coneAdmissibilityConst (𝓕 ψ) := by
+  unfold boostletAdmissibilityConst
+  rfl
+
+theorem boostletAdmissibilityConstLp_def (ψ : Lp ℂ 2 (volume : Measure SpaceTime)) :
+    boostletAdmissibilityConstLp ψ =
+      ∫ ξ in posNearFieldCone,
+        ‖(𝓕 ψ : Lp ℂ 2 (volume : Measure SpaceTime)) ξ‖ ^ 2 / ((ξ 0) ^ 2 - (ξ 1) ^ 2) := by
+  unfold boostletAdmissibilityConstLp coneAdmissibilityConst
   rfl
 
 theorem coneInverseST_def (ξ : SpaceTime) :

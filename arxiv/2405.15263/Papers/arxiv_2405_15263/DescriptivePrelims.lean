@@ -65,7 +65,7 @@ standard Lean axioms for Sections 4 and 6 of `arXiv:2405.15263`:
 
 ## Source correspondence
 
-- `games.tex` (`arXiv:2405.15263v1`): Section 4 (lines 395–478) and
+- `games.tex` (`arXiv:2405.15263v2`): Section 4 (lines 395–478) and
   Section 6 (lines 538–585).
 -/
 

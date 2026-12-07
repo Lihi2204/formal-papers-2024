@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dhrubajyoti Ghosh, Tucker McElroy,
    Soumendra Lahiri, "Polyspectral Mean Estimation of General Nonlinear Processes",
-   arXiv:2410.15187 (v1, arXiv:2410.15187v1), https://arxiv.org/abs/2410.15187. Original paper
+   arXiv:2410.15187 (v1, arXiv:2410.15187v2), https://arxiv.org/abs/2410.15187. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -12,9 +12,9 @@ module
 public import Papers.arxiv_2410_15187.Defs
 
 /-!
-# Proposition 1: Expectation Convergence and `O(T⁻¹)` Bias (`arXiv:2410.15187v1`)
+# Proposition 1: Expectation Convergence and `O(T⁻¹)` Bias (`arXiv:2410.15187v2`)
 
-Formalizes Proposition 1 (`\label{prop1}`, `\eqref{eq:mean-convergence}`) of `arXiv:2410.15187v1`
+Formalizes Proposition 1 (`\label{prop1}`, `\eqref{eq:mean-convergence}`) of `arXiv:2410.15187v2`
 under standard Lean axioms:
 * Quantitative expectation bias decomposition splitting periodogram non-resonant bias, resonant
   sub-manifold cutoff, and `setIntegral_Ioc_mul_sub_sum_le` discretization error

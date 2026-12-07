@@ -31,6 +31,8 @@ $k$-Defective Clique Problem* (`arXiv:2407.16588`).
 - `sortedVertexList`: canonical non-decreasing weight ordering of a vertex set.
 - `packColorConfTableList`, `packColorConfT`, `packColorConfBound`: Algorithm 3
   (`PackColorConf`, `main.tex:681-718`).
+- `sortingWeight`, `sortingCount`, `sortingBound`: the prior-work Sorting bound of Chang et al.
+  (`chang2023efficient`, `main.tex:579, 746`).
 
 ## Main results
 
@@ -42,14 +44,16 @@ $k$-Defective Clique Problem* (`arXiv:2407.16588`).
   Algorithm 3 (`PackColorConf`) as an upper bound on `OPT` and as a branch-and-bound pruning
   rule (`main.tex:633, 686`).
 - `packColorConfBound_le_dpBound`, `dpBound_le_coloringBound`,
-  `dpBound_le_packingBoundResidual`, `dpBound_le_packingBound`, `dominance_chain`: complete
-  dominance hierarchy (`subsec_discuss_bound`, `main.tex:739-755`):
-  $$\mathrm{OPT} \le \mathrm{PackColorConf} \le \mathrm{DPBound}
+  `dpBound_le_packingBoundResidual`, `dpBound_le_packingBound`, `dpBound_eq_sortingBound`,
+  `dominance_chain`, `dominance_chain_sorting`: complete dominance hierarchy
+  (`subsec_discuss_bound`, `main.tex:739-755`):
+  $$\mathrm{OPT} \le \mathrm{PackColorConf} \le \mathrm{DPBound} = \mathrm{Sorting}
     \le \min(\mathrm{Coloring}, \mathrm{Packing}_{\mathrm{res}})
     \le \min(\mathrm{Coloring}, \mathrm{Packing}).$$
-- `packColorConfBound_strictly_tighter_witness` and `packing_coloring_incomparable`:
-  strict separation witnesses showing `PackColorConf` strictly improves `DPBound` and that
-  `Packing` and `Coloring` are incomparable.
+- `packColorConfBound_strictly_tighter_witness`, `sortingBound_nonvacuity_witness`, and
+  `packing_coloring_incomparable`: strict separation and evaluation witnesses showing
+  `PackColorConf` strictly improves `DPBound = Sorting` and that `Packing` and `Coloring` are
+  incomparable.
 -/
 
 public section
@@ -722,6 +726,247 @@ theorem dominance_chain (G : SimpleGraph V) [DecidableRel G.Adj] (k : ℕ)
     le_min (dpBound_le_coloringBound G k P part) (dpBound_le_packingBoundResidual G k P part),
     min_le_min_left _ (packingBoundResidual_le_packingBound G k P)⟩
 
+private lemma card_choose_two_le_sum_finset_nat (A : Finset ℕ) :
+    A.card.choose 2 ≤ ∑ a ∈ A, a := by
+  induction hn : A.card using Nat.strong_induction_on generalizing A with
+  | ind n ih =>
+    rcases A.eq_empty_or_nonempty with rfl | hne
+    · subst hn; simp
+    · let m := A.max' hne
+      have hmA := A.max'_mem hne
+      have hle : A.card ≤ m + 1 := le_trans (Finset.card_le_card fun a ha ↦
+        Finset.mem_range.mpr (Nat.lt_succ_of_le (A.le_max' a ha))) (Finset.card_range _).le
+      have hih := ih (n - 1) (by rw [← hn]; have := Finset.card_pos.mpr hne; omega)
+        (A.erase m) (by rw [Finset.card_erase_of_mem hmA, hn])
+      obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero (n := n)
+        (by rw [← hn]; exact Finset.card_ne_zero.mpr hne)
+      rw [hk, Nat.succ_eq_add_one, Nat.add_sub_cancel] at hih
+      have hsucc2 : (k + 1).choose 2 = k + k.choose 2 := by
+        rw [Nat.choose_succ_succ, Nat.choose_one_right]
+      rw [← Finset.add_sum_erase A (fun a ↦ a) hmA, hk, Nat.succ_eq_add_one, hsucc2]
+      exact Nat.add_le_add (by omega) hih
+
+private lemma list_nodup_sum_map {α : Type*} [DecidableEq α] :
+    ∀ l : List α, l.Nodup → ∀ f : α → ℕ, (l.map f).sum = ∑ u ∈ l.toFinset, f u
+  | [], _, _ => by simp
+  | a :: as, hnd, f => by
+    rw [List.nodup_cons] at hnd
+    have ha : a ∉ as.toFinset := by simpa [List.mem_toFinset] using hnd.1
+    simp [Finset.sum_insert ha, list_nodup_sum_map as hnd.2 f]
+
+private lemma sum_range_eq_choose_two : ∀ j : ℕ, ∑ l ∈ Finset.range j, l = j.choose 2
+  | 0 => by simp
+  | k + 1 => by simp [Finset.sum_range_succ, sum_range_eq_choose_two k, Nat.choose_succ_succ,
+      Nat.add_comm]
+
+private lemma list_idxOf_injOn {α : Type*} [DecidableEq α] (L : List α) (S : Finset α)
+    (hS : S ⊆ L.toFinset) : Set.InjOn (fun u ↦ L.idxOf u) (S : Set α) := fun _ hu₁ _ hu₂ heq ↦ by
+  have h1 := List.getElem_idxOf (List.idxOf_lt_length_of_mem (List.mem_toFinset.mp (hS hu₁)))
+  have h2 := List.getElem_idxOf (List.idxOf_lt_length_of_mem (List.mem_toFinset.mp (hS hu₂)))
+  rw [← h1, ← h2]; congr 1
+
+/-- Sorting weight of a vertex `u ∈ V \ P` in the Sorting bound of Chang et al.
+(`chang2023efficient`, `main.tex:579, 746`): for the unique independent set `part.parts i`
+containing `u`, `w(u) + l`, where `l` is the 0-based position of `u` in `part.parts i` sorted by
+non-decreasing `w`. Returns `0` for `u ∈ P`. -/
+noncomputable def sortingWeight (G : SimpleGraph V) [DecidableRel G.Adj]
+    (P : Finset V) {χ : ℕ} (part : IndepPartition G P χ) (u : V) : ℕ :=
+  ∑ i : Fin χ, if u ∈ part.parts i then
+    vertexWeight G P u + (sortedVertexList (part.parts i) (vertexWeight G P)).idxOf u
+  else 0
+
+/-- Evaluation of `sortingWeight` on a member of `part.parts i`. -/
+theorem sortingWeight_of_mem {G : SimpleGraph V} [DecidableRel G.Adj]
+    {P : Finset V} {χ : ℕ} {part : IndepPartition G P χ} {i : Fin χ} {u : V}
+    (hu : u ∈ part.parts i) :
+    sortingWeight G P part u =
+      vertexWeight G P u + (sortedVertexList (part.parts i) (vertexWeight G P)).idxOf u := by
+  unfold sortingWeight; rw [Finset.sum_eq_single i]
+  · simp [hu]
+  · intro j _ hji; simp [Finset.disjoint_right.mp (part.pairwiseDisjoint hji) hu]
+  · intro hi; exact absurd (Finset.mem_univ i) hi
+
+private lemma exists_prefix_sum_sortingWeight (G : SimpleGraph V) [DecidableRel G.Adj]
+    {P : Finset V} {χ : ℕ} (part : IndepPartition G P χ) (i : Fin χ)
+    {j : ℕ} (hj : j ≤ (part.parts i).card) :
+    ∃ T ⊆ part.parts i, T.card = j ∧ ∑ u ∈ T, sortingWeight G P part u =
+        j.choose 2 + sortedPrefixSum (part.parts i) (vertexWeight G P) j := by
+  let L := sortedVertexList (part.parts i) (vertexWeight G P)
+  have hnd := sortedVertexList_nodup (part.parts i) (vertexWeight G P)
+  have hfin := sortedVertexList_toFinset (part.parts i) (vertexWeight G P)
+  have hlen : L.length = (part.parts i).card := by rw [← List.toFinset_card_of_nodup hnd, hfin]
+  have hPfx_nd : (L.take j).Nodup := hnd.sublist (List.take_sublist j L)
+  have hPfx_len : (L.take j).length = j := by
+    simp [List.length_take, Nat.min_eq_left (le_trans hj hlen.symm.le)]
+  let T : Finset V := (L.take j).toFinset
+  have hTsub : T ⊆ part.parts i := fun u hu ↦
+    hfin ▸ List.mem_toFinset.mpr ((List.take_sublist j L).subset (List.mem_toFinset.mp hu))
+  have hTcard : T.card = j := by rw [List.toFinset_card_of_nodup hPfx_nd, hPfx_len]
+  have hidx_inj := list_idxOf_injOn L T (by rw [hfin]; exact hTsub)
+  have hidx_img : T.image (fun u ↦ L.idxOf u) = Finset.range j := by
+    refine Finset.eq_of_subset_of_card_le (fun a ha ↦ ?_)
+      (by rw [Finset.card_image_of_injOn hidx_inj, hTcard, Finset.card_range])
+    rcases Finset.mem_image.mp ha with ⟨u, huT, rfl⟩
+    rcases List.getElem_of_mem (List.mem_toFinset.mp huT) with ⟨k, hk, rfl⟩
+    rw [show (L.take j)[k] = L[k] from List.getElem_take,
+      List.Nodup.idxOf_getElem hnd k (lt_of_lt_of_le hk (by rw [hPfx_len, hlen]; exact hj))]
+    exact Finset.mem_range.mpr (by omega)
+  have hsw : ((L.take j).map (vertexWeight G P)).sum =
+      sortedPrefixSum (part.parts i) (vertexWeight G P) j := by
+    rw [← hfin, sortedPrefixSum_toFinset_eq_take_sum hnd (sortedVertexList_pairwise _ _) j,
+      List.map_take]
+  have hsum_idx : ∑ u ∈ T, L.idxOf u = j.choose 2 := by
+    rw [← Finset.sum_image (f := fun x : ℕ ↦ x) (fun _ ha _ hb hab ↦ hidx_inj ha hb hab),
+      hidx_img, sum_range_eq_choose_two]
+  refine ⟨T, hTsub, hTcard, ?_⟩
+  rw [Finset.sum_congr rfl (fun u hu ↦ sortingWeight_of_mem (hTsub hu)), Finset.sum_add_distrib,
+    ← list_nodup_sum_map (L.take j) hPfx_nd, hsw, hsum_idx, Nat.add_comm]
+
+private lemma choose_add_sum_weight_le_sum_sortingWeight (G : SimpleGraph V) [DecidableRel G.Adj]
+    {P : Finset V} {χ : ℕ} (part : IndepPartition G P χ) {i : Fin χ} {S : Finset V}
+    (hS : S ⊆ part.parts i) :
+    S.card.choose 2 + ∑ u ∈ S, vertexWeight G P u ≤ ∑ u ∈ S, sortingWeight G P part u := by
+  let L := sortedVertexList (part.parts i) (vertexWeight G P)
+  have hidx_inj := list_idxOf_injOn L S (by rw [sortedVertexList_toFinset]; exact hS)
+  have hch : S.card.choose 2 ≤ ∑ u ∈ S, L.idxOf u := by
+    rw [← Finset.sum_image (f := fun x : ℕ ↦ x) (fun _ ha _ hb hab ↦ hidx_inj ha hb hab),
+      ← Finset.card_image_of_injOn hidx_inj]
+    exact card_choose_two_le_sum_finset_nat _
+  dsimp only [L] at hch
+  rw [Finset.sum_congr rfl (fun u hu ↦ sortingWeight_of_mem (hS hu)), Finset.sum_add_distrib]; omega
+
+/-- Largest `j ≤ |V \ P|` whose `j` smallest sorting weights sum to at most `budget`
+(`chang2023efficient`, `main.tex:579, 746`). -/
+noncomputable def sortingCount (G : SimpleGraph V) [DecidableRel G.Adj]
+    (P : Finset V) {χ : ℕ} (part : IndepPartition G P χ) (budget : ℕ) : ℕ :=
+  ((Finset.range ((Finset.univ \ P).card + 1)).filter fun j ↦
+    sortedPrefixSum (Finset.univ \ P) (sortingWeight G P part) j ≤ budget).sup id
+
+/-- Sorting bound of Chang et al. (`chang2023efficient`, `main.tex:579, 746`):
+returns `0` when $r(P) < 0$ and `|P| + sortingCount G P part (residualGap G k P).toNat`
+otherwise. -/
+noncomputable def sortingBound (G : SimpleGraph V) [DecidableRel G.Adj] (k : ℕ)
+    (P : Finset V) {χ : ℕ} (part : IndepPartition G P χ) : ℕ :=
+  if 0 ≤ residualGap G k P then P.card + sortingCount G P part (residualGap G k P).toNat else 0
+
+/-- Equivalence of `DPBound` and the Sorting bound (`main.tex:746`):
+`dpBound G k P part = sortingBound G k P part`. -/
+theorem dpBound_eq_sortingBound (G : SimpleGraph V) [DecidableRel G.Adj] (k : ℕ)
+    (P : Finset V) {χ : ℕ} (part : IndepPartition G P χ) :
+    dpBound G k P part = sortingBound G k P part := by
+  by_cases hgap : 0 ≤ residualGap G k P
+  · unfold sortingBound; simp only [hgap, ↓reduceIte]
+    apply le_antisymm
+    · rw [dpBound_eq_relaxedOpt]
+      obtain ⟨S, hSfeas, hSeq⟩ := exists_optFeasible_eq_optBound
+        (G := G) (k := k) (P := P) (part := part) (conflict := fun _ _ ↦ False) hgap
+      rw [← hSeq]; rcases isOptFeasible_iff.mp hSfeas with ⟨hsub, hcost, _⟩
+      choose T hTsub hTcard hTsum using fun i : Fin χ ↦
+        exists_prefix_sum_sortingWeight G part i (Finset.card_le_card (hsub i))
+      have hdisj : Pairwise fun i j ↦ Disjoint (T i) (T j) := fun i j hij ↦
+        Disjoint.mono (hTsub i) (hTsub j) (part.pairwiseDisjoint hij)
+      let U : Finset V := Finset.univ.biUnion T
+      have hUsub : U ⊆ Finset.univ \ P := Finset.biUnion_subset.mpr fun i _ ↦
+        Finset.Subset.trans (hTsub i) (part.part_subset i)
+      have hUsum : ∑ u ∈ U, sortingWeight G P part u ≤ (residualGap G k P).toNat := by
+        rw [Finset.sum_biUnion (fun _ _ _ _ hij ↦ hdisj hij)]
+        have hle : ∑ i : Fin χ, ∑ u ∈ T i, sortingWeight G P part u ≤
+            ∑ i : Fin χ, ((S i).card.choose 2 + ∑ u ∈ S i, vertexWeight G P u) :=
+          Finset.sum_le_sum fun i _ ↦ by
+            rw [hTsum i]; exact Nat.add_le_add_left (sortedPrefixSum_le_sum (hsub i) _) _
+        omega
+      have hpref : sortedPrefixSum (Finset.univ \ P) (sortingWeight G P part) U.card ≤
+          (residualGap G k P).toNat :=
+        le_trans (sortedPrefixSum_le_sum hUsub (sortingWeight G P part)) hUsum
+      rw [← Finset.sum_congr rfl (fun i _ ↦ hTcard i),
+        ← Finset.card_biUnion (fun _ _ _ _ hij ↦ hdisj hij)]
+      exact Nat.add_le_add_left (Finset.le_sup (f := id) (Finset.mem_filter.mpr
+        ⟨Finset.mem_range.mpr (Nat.lt_succ_of_le (Finset.card_le_card hUsub)), hpref⟩)) _
+    · let flt := (Finset.range ((Finset.univ \ P).card + 1)).filter fun j ↦
+        sortedPrefixSum (Finset.univ \ P) (sortingWeight G P part) j ≤ (residualGap G k P).toNat
+      obtain ⟨m, hmflt, hmeq⟩ := Finset.exists_mem_eq_sup flt ⟨0, by simp [flt]⟩ id
+      have hm_eq : sortingCount G P part (residualGap G k P).toNat = m := hmeq
+      rw [hm_eq]
+      obtain ⟨T, hTsub, hTcard, hTsum⟩ := exists_subset_sum_eq_sortedPrefixSum (Finset.univ \ P)
+        (sortingWeight G P part) (Nat.lt_succ_iff.mp (Finset.mem_range.mp
+          (Finset.mem_filter.mp hmflt).1))
+      let S : Fin χ → Finset V := fun i ↦ T ∩ part.parts i
+      have hSsub : ∀ i : Fin χ, S i ⊆ part.parts i := fun _ ↦ Finset.inter_subset_right
+      have hdisj : Pairwise fun i j ↦ Disjoint (S i) (S j) := fun i j hij ↦
+        Disjoint.mono (hSsub i) (hSsub j) (part.pairwiseDisjoint hij)
+      have hT_eq : Finset.univ.biUnion S = T := by
+        ext u; simp only [Finset.mem_biUnion, Finset.mem_univ, true_and, S, Finset.mem_inter]
+        refine ⟨fun ⟨_, h, _⟩ ↦ h, fun huT ↦ ?_⟩
+        obtain ⟨i, _, hui⟩ := Finset.mem_biUnion.mp (part.cover ▸ hTsub huT)
+        exact ⟨i, huT, hui⟩
+      have hScost : ∑ i : Fin χ, ((S i).card.choose 2 + ∑ u ∈ S i, vertexWeight G P u) ≤
+          (residualGap G k P).toNat := by
+        have h1 := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) ↦
+          choose_add_sum_weight_le_sum_sortingWeight G part (hSsub i)
+        have h2 : ∑ i : Fin χ, ∑ u ∈ S i, sortingWeight G P part u =
+            ∑ u ∈ T, sortingWeight G P part u := by
+          conv_rhs => rw [← hT_eq]
+          exact (Finset.sum_biUnion (fun _ _ _ _ hij ↦ hdisj hij)).symm
+        have hmsum := (Finset.mem_filter.mp hmflt).2
+        omega
+      rw [dpBound_eq_relaxedOpt, ← hTcard, ← hT_eq,
+        Finset.card_biUnion (fun _ _ _ _ hij ↦ hdisj hij)]
+      exact (isOptFeasible_iff.mpr ⟨hSsub, by omega, fun _ _ _ _ _ ↦ not_false⟩).obj_le_optBound
+  · unfold sortingBound; simp only [hgap, ↓reduceIte, dpBound_eq_zero_of_neg (lt_of_not_ge hgap)]
+
+/-- Soundness of the Sorting bound: $\omega_k(I) \le \mathrm{Sorting}$. -/
+theorem omegaK_le_sortingBound (G : SimpleGraph V) [DecidableRel G.Adj] (k : ℕ)
+    (P R : Finset V) {χ : ℕ} (part : IndepPartition G P χ) :
+    omegaK G k P R ≤ sortingBound G k P part :=
+  dpBound_eq_sortingBound G k P part ▸ omegaK_le_dpBound G k P R part
+
+/-- `PackColorConf` dominates the Sorting bound (`main.tex:746`). -/
+theorem packColorConfBound_le_sortingBound (G : SimpleGraph V) [DecidableRel G.Adj] (k : ℕ)
+    (P : Finset V) {χ : ℕ} (part : IndepPartition G P χ)
+    (conflict : V → V → Prop) [DecidableRel conflict] :
+    packColorConfBound G k P part conflict ≤ sortingBound G k P part :=
+  dpBound_eq_sortingBound G k P part ▸ packColorConfBound_le_dpBound G k P part conflict
+
+/-- Sorting dominates the Coloring Bound (`main.tex:746`). -/
+theorem sortingBound_le_coloringBound (G : SimpleGraph V) [DecidableRel G.Adj] (k : ℕ)
+    (P : Finset V) {χ : ℕ} (part : IndepPartition G P χ) :
+    sortingBound G k P part ≤ coloringBound G k P part :=
+  dpBound_eq_sortingBound G k P part ▸ dpBound_le_coloringBound G k P part
+
+/-- Sorting dominates the residual-budget Packing Bound (`main.tex:746`). -/
+theorem sortingBound_le_packingBoundResidual (G : SimpleGraph V) [DecidableRel G.Adj] (k : ℕ)
+    (P : Finset V) {χ : ℕ} (part : IndepPartition G P χ) :
+    sortingBound G k P part ≤ packingBoundResidual G k P :=
+  dpBound_eq_sortingBound G k P part ▸ dpBound_le_packingBoundResidual G k P part
+
+/-- Sorting dominates the literal Packing Bound (`main.tex:746`). -/
+theorem sortingBound_le_packingBound (G : SimpleGraph V) [DecidableRel G.Adj] (k : ℕ)
+    (P : Finset V) {χ : ℕ} (part : IndepPartition G P χ) :
+    sortingBound G k P part ≤ packingBound G k P :=
+  dpBound_eq_sortingBound G k P part ▸ dpBound_le_packingBound G k P part
+
+/-- Complete dominance hierarchy including the prior-work Sorting bound (`subsec_discuss_bound`,
+`main.tex:739-755`):
+$$\mathrm{OPT} \le \mathrm{PackColorConf} \le \mathrm{DPBound} = \mathrm{Sorting}
+  \le \min(\mathrm{Coloring}, \mathrm{Packing}_{\mathrm{res}})
+  \le \min(\mathrm{Coloring}, \mathrm{Packing}).$$ -/
+theorem dominance_chain_sorting (G : SimpleGraph V) [DecidableRel G.Adj] (k : ℕ)
+    (P : Finset V) {χ : ℕ} (part : IndepPartition G P χ)
+    {conflict : V → V → Prop} [DecidableRel conflict]
+    (hsym : ∀ u v, conflict u v → conflict v u) :
+    optBound G k P part conflict ≤ packColorConfBound G k P part conflict ∧
+      packColorConfBound G k P part conflict ≤ dpBound G k P part ∧
+      dpBound G k P part = sortingBound G k P part ∧
+      sortingBound G k P part ≤ min (coloringBound G k P part) (packingBoundResidual G k P) ∧
+      min (coloringBound G k P part) (packingBoundResidual G k P) ≤
+        min (coloringBound G k P part) (packingBound G k P) :=
+  ⟨optBound_le_packColorConfBound part hsym,
+    packColorConfBound_le_dpBound G k P part conflict,
+    dpBound_eq_sortingBound G k P part,
+    le_min (sortingBound_le_coloringBound G k P part)
+      (sortingBound_le_packingBoundResidual G k P part),
+    min_le_min_left _ (packingBoundResidual_le_packingBound G k P)⟩
+
 end DominanceHierarchy
 
 section SeparationWitnesses
@@ -944,20 +1189,13 @@ theorem packColorConfBound_strictly_tighter_witness :
   have hdp7 : dpBound G 2 P part = 7 := by
     rw [dpBound_eq_of_nonneg (by omega)]
     simp only [hgap_P, Int.toNat_one]
+    have hext : ∀ (i : Fin 4) (r : ℕ), dpTableExt G P part i.val r = dpTableT G P part i r :=
+      fun i r ↦ dpTableExt_of_lt G P part i.isLt r
     have hf4 : dpRecurrence (dpTableExt G P part) 4 1 = 5 := by
       apply le_antisymm
       · obtain ⟨b, _, hbeq⟩ := exists_split_eq_dpRecurrence (dpTableExt G P part) 4 1
-        rw [← hbeq, Fin.sum_univ_four]
-        have heq0 : dpTableExt G P part (0 : Fin 4).val (b 0) = dpTableT G P part 0 (b 0) :=
-          dpTableExt_of_lt G P part (show (0 : Fin 4).val < 4 by decide) (b 0)
-        have heq1 : dpTableExt G P part (1 : Fin 4).val (b 1) = dpTableT G P part 1 (b 1) :=
-          dpTableExt_of_lt G P part (show (1 : Fin 4).val < 4 by decide) (b 1)
-        have heq2 : dpTableExt G P part (2 : Fin 4).val (b 2) = dpTableT G P part 2 (b 2) :=
-          dpTableExt_of_lt G P part (show (2 : Fin 4).val < 4 by decide) (b 2)
-        have heq3 : dpTableExt G P part (3 : Fin 4).val (b 3) = dpTableT G P part 3 (b 3) :=
-          dpTableExt_of_lt G P part (show (3 : Fin 4).val < 4 by decide) (b 3)
-        rw [heq0, heq1, heq2, heq3, hdp_ts 1 (by decide), hdp_ts 2 (by decide),
-          hdp_ts 3 (by decide)]
+        rw [← hbeq, Fin.sum_univ_four, hext 0, hext 1, hext 2, hext 3,
+          hdp_ts 1 (by decide), hdp_ts 2 (by decide), hdp_ts 3 (by decide)]
         have h0 : dpTableT G P part 0 (b 0) ≤ 2 :=
           le_trans (dpTableT_le_card G P part 0 (b 0)) (by decide)
         omega
@@ -965,16 +1203,14 @@ theorem packColorConfBound_strictly_tighter_witness :
         have hle := sum_table_le_dpRecurrence (dpTableExt_mono G P part) 4 1 b
           (by rw [Fin.sum_univ_four]; decide)
         rw [Fin.sum_univ_four] at hle
-        have heq0 : dpTableExt G P part (0 : Fin 4).val (b 0) = dpTableT G P part 0 1 :=
-          dpTableExt_of_lt G P part (show (0 : Fin 4).val < 4 by decide) 1
-        have heq1 : dpTableExt G P part (1 : Fin 4).val (b 1) = dpTableT G P part 1 0 :=
-          dpTableExt_of_lt G P part (show (1 : Fin 4).val < 4 by decide) 0
-        have heq2 : dpTableExt G P part (2 : Fin 4).val (b 2) = dpTableT G P part 2 0 :=
-          dpTableExt_of_lt G P part (show (2 : Fin 4).val < 4 by decide) 0
-        have heq3 : dpTableExt G P part (3 : Fin 4).val (b 3) = dpTableT G P part 3 0 :=
-          dpTableExt_of_lt G P part (show (3 : Fin 4).val < 4 by decide) 0
-        rw [heq0, heq1, heq2, heq3, hdp_t0_1, hdp_ts 1 (by decide), hdp_ts 2 (by decide),
-          hdp_ts 3 (by decide)] at hle
+        dsimp [b] at hle
+        rw [dpTableExt_of_lt G P part (show 0 < 4 by decide),
+          dpTableExt_of_lt G P part (show 1 < 4 by decide),
+          dpTableExt_of_lt G P part (show 2 < 4 by decide),
+          dpTableExt_of_lt G P part (show 3 < 4 by decide)] at hle
+        change dpTableT G P part 0 1 + dpTableT G P part 1 0 + dpTableT G P part 2 0 +
+          dpTableT G P part 3 0 ≤ _ at hle
+        rw [hdp_t0_1, hdp_ts 1 (by decide), hdp_ts 2 (by decide), hdp_ts 3 (by decide)] at hle
         omega
     rw [hf4]
     decide
@@ -1237,6 +1473,20 @@ theorem packing_coloring_incomparable :
       rw [coloringBound_eq, Fin.sum_univ_one, hcap1]
       decide
     exact ⟨G, instDec, P, part, hconn, by omega⟩
+
+/-- Nonzero evaluation witness for `sortingBound` showing `PackColorConf < Sorting = DPBound`
+on a connected 7-vertex instance (`main.tex:746`). -/
+theorem sortingBound_nonvacuity_witness :
+    ∃ (G : SimpleGraph (Fin 7)) (_ : DecidableRel G.Adj)
+      (P R : Finset (Fin 7)) (part : IndepPartition G P 4),
+      G.Connected ∧ P.Nonempty ∧ Disjoint P R ∧
+        omegaK G 2 P R = 5 ∧
+        packColorConfBound G 2 P part (combinedConflictRule G 2 P R 4) = 6 ∧
+        sortingBound G 2 P part = 7 := by
+  obtain ⟨G, hdec, P, R, part, hconn, hP, hdisj, _, homega, hpcc, hdp⟩ :=
+    packColorConfBound_strictly_tighter_witness
+  exact ⟨G, hdec, P, R, part, hconn, hP, hdisj, homega, hpcc,
+    (dpBound_eq_sortingBound G 2 P part).symm.trans hdp⟩
 
 end SeparationWitnesses
 

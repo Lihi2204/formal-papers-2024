@@ -1,8 +1,8 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Amartya Goswami, "Spectrality and monoids", arXiv:2407.04644v2 (published in Palest. J. Math.,
-14(1), (2025), pp. 423-426), https://arxiv.org/abs/2407.04644v2. Original paper copyright (c) 2024
+Amartya Goswami, "Spectrality and monoids", arXiv:2407.04644v1 (published in Palest. J. Math.,
+14(1), (2025), pp. 423-426), https://arxiv.org/abs/2407.04644v1. Original paper copyright (c) 2024
 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -15,7 +15,7 @@ public import Mathlib.Topology.Order.LowerUpperTopology
 # Ideal Spaces of Monoids and the Coarse Lower Topology
 
 This module defines the ideal spaces and coarse lower topologies used in the formalization of
-Amartya Goswami, *Spectrality and monoids* (`arXiv:2407.04644v2`):
+Amartya Goswami, *Spectrality and monoids* (`arXiv:2407.04644v1`):
 
 1. `Papers.arxiv_2407_04644.ProperIdeal`: proper left semigroup ideals of `M` (`toIdeal ≠ ⊤`,
    allowing the empty ideal `⊥`), equipped with `SetLike`, `PartialOrder`, `SemilatticeInf`,
@@ -24,12 +24,12 @@ Amartya Goswami, *Spectrality and monoids* (`arXiv:2407.04644v2`):
    topology `ProperIdeal.coarseLowerTopology`, identified with `Topology.lower` and the subspace
    topology from `Topology.WithLower (SemigroupIdeal M)`.
 2. `Papers.arxiv_2407_04644.NonemptyIdeal`: nonempty left semigroup ideals of `M` (matching
-   $\mathcal{I}_M$ in Section 2 of `arXiv:2407.04644v2`), equipped with `SetLike`, `PartialOrder`,
+   $\mathcal{I}_M$ in Section 2 of `arXiv:2407.04644v1`), equipped with `SetLike`, `PartialOrder`,
    `SemilatticeSup`, `SemilatticeInf` (for `[CommSemigroup M]`), `OrderTop` (when `M` is nonempty),
    `Topology.lower`, and the algebraic complete lattice `NonemptyIdeal.completeLatticeOfLeast`
    whenever `M` admits a least nonempty ideal (instantiated automatically for `[MonoidWithZero M]`).
 3. `Papers.arxiv_2407_04644.NonemptyProperIdeal`: nonempty proper left semigroup ideals of `M`
-   (matching $\mathcal{I}^+_M$ in Section 2 of `arXiv:2407.04644v2`), equipped with `SetLike`,
+   (matching $\mathcal{I}^+_M$ in Section 2 of `arXiv:2407.04644v1`), equipped with `SetLike`,
    `PartialOrder`, embeddings into `NonemptyIdeal M` and `ProperIdeal M`, `SemilatticeInf` (for
    `[CommSemigroup M]`), `SemilatticeSup` (for `[Monoid M]`), the closed subbasis
    `NonemptyProperIdeal.closedSubbasisSet`, and the coarse lower topology

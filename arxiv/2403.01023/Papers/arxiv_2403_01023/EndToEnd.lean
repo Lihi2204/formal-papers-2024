@@ -147,6 +147,9 @@ theorem fedCPU_endToEnd_round {K M s : ℕ} (hs : 0 < s)
       ext j
       simp [WBar]
     rw [hrow]
+    change quantizedUpdate (latticeQuantizer G hG) (normalizeUpdate (Δw k)) (d k) ∈
+      generatorLattice G
+    rw [quantizedUpdate_def]
     exact latticeQuantizer_mem G hG _
   have huDec_vec : uDec = WithLp.toLp 2 (a ᵥ* WBar) :=
     decodedLatticePoint_eq_integerComb_of_noise_mem_voronoi G hG hP h12sq H aInt bOpt
@@ -427,12 +430,12 @@ theorem fedCPU_endToEnd_nonvacuous_witness :
     intro k
     fin_cases k
     · ext j
-      change (Δw 0 j - empiricalMean (Δw 0)) / empiricalStd (Δw 0) = _
-      rw [hmean0, hσ0]
+      change normalizeUpdate (Δw 0) j = _
+      rw [normalizeUpdate_apply, hmean0, hσ0]
       fin_cases j <;> simp [Δw]
     · ext j
-      change (Δw 1 j - empiricalMean (Δw 1)) / empiricalStd (Δw 1) = _
-      rw [hmean1, hσ1]
+      change normalizeUpdate (Δw 1) j = _
+      rw [normalizeUpdate_apply, hmean1, hσ1]
       fin_cases j <;> simp [Δw]
   have hlat_pt : WithLp.toLp 2 ![(1 : ℝ), -1] ∈ generatorLattice G := by
     rw [mem_generatorLattice_iff]
@@ -479,8 +482,8 @@ theorem fedCPU_endToEnd_nonvacuous_witness :
         Matrix.of_apply, smul_eq_mul, Fin.sum_univ_add, hb1, hb2, hne, ↓reduceIte,
         zero_mul, mul_zero, Finset.sum_const_zero, add_zero]
   have hbOpt_eq : bOpt = bTarget := by
-    change A⁻¹ *ᵥ (H *ᵥ a) = bTarget
-    rw [← hAb, Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul A hA_det, Matrix.one_mulVec]
+    rw [show bOpt = A⁻¹ *ᵥ (H *ᵥ a) from optimalEqualizer_def H snr a,
+      ← hAb, Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul A hA_det, Matrix.one_mulVec]
   have hX : X = Real.sqrt (P / (1 + 2 * sq)) • WBar := by
     ext k j
     simp only [X, WBar, transmitSignal_def, Matrix.of_apply, Matrix.smul_apply,

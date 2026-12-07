@@ -26,17 +26,17 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 Formalization of Section 3, Section 3.1, and
 Section 3.2 of Nickeler & Kraus (`arXiv:2401.08416v1`):
 
-* **Section 3 (eqs. (34)–(41))**: Irrotationality $\nabla \times (\nabla \varphi) = 0$ of 3D
+* **Section 3 (eqs. (32)–(39))**: Irrotationality $\nabla \times (\nabla \varphi) = 0$ of 3D
   velocity potentials, the stationary barotropic continuity identity
   $\nabla \varphi \cdot \nabla \rho = -\rho \Delta \varphi$, the unsteady barotropic Bernoulli
   gradient identity, the potential-density affinity continuity PDE, and the nonlinear
   Schrödinger-type diffusion and convection-diffusion reductions.
-* **Section 3.1 (eqs. (42)–(52))**: Separable time dependence $\varphi(t, x) = \varphi_0(t)
+* **Section 3.1 (eqs. (40)–(52))**: Separable time dependence $\varphi(t, x) = \varphi_0(t)
   \varphi_1(x)$, $p(t, x) = p_0(t) p_1(\varphi_1(x))$ with stationary density $\rho(\varphi_1)$
   and neglected gravity, yielding the finite-time blow-up profile $\varphi_0(t) =
   \varphi_{00} / (t_0 - t)$, the nonlinear elliptic spatial PDE for $\varphi_1$, and the
   stationary subcase $\dot{\varphi}_0 = 0$.
-* **Section 3.2 (eqs. (53)–(60))**: Generalized Cole–Hopf transformation $\varphi = F(\Lambda)$
+* **Section 3.2 (eqs. (53)–(61))**: Generalized Cole–Hopf transformation $\varphi = F(\Lambda)$
   eliminating quadratic gradient terms when $a F'' + b (F')^2 = 0$, the inverse ODE relation for
   $\Lambda(\varphi)$, the nonlinear diffusion reformulation of continuity, and the quasilinear
   Poisson reformulation of the stationary/unsteady enthalpy balance.
@@ -108,7 +108,7 @@ private lemma gradient_comp_real {g : ℝ → ℝ} {f : Vec3 → ℝ} {x : Vec3}
 
 /-! ### Section 3: 3D potential flows and nonlinear Schrödinger / diffusion PDEs -/
 
-/-- **Irrotationality of a gradient velocity field** (Section 3, eq. (36) preamble).
+/-- **Irrotationality of a gradient velocity field** (Section 3, eq. (34) preamble).
 If $\varphi : \mathbb{R}^3 \to \mathbb{R}$ is $C^2$ at $x$, then
 $\nabla \times (\nabla \varphi)(x) = 0$. -/
 theorem vecCurl_gradient_eq_zero {φ : Vec3 → ℝ} {x : Vec3} (hφ : ContDiffAt ℝ 2 φ x) :
@@ -121,7 +121,7 @@ theorem vecCurl_gradient_eq_zero {φ : Vec3 → ℝ} {x : Vec3} (hφ : ContDiffA
   simp [hφ.isSymmSndFDerivAt (by simp) (single (curlIndexPair m).1 1)
     (single (curlIndexPair m).2 1)]
 
-/-- **Stationary barotropic mass continuity** (Section 3, eq. (36)).
+/-- **Stationary barotropic mass continuity** (Section 3, eq. (34)).
 For a stationary density $\rho$ differentiable at $x$ and a $C^2$ velocity potential $\varphi$,
 $\nabla \cdot (\rho \nabla \varphi)(x) = 0 \iff \langle \nabla \varphi(x), \nabla \rho(x) \rangle
 = -\rho(x) \Delta \varphi(x)$. -/
@@ -135,7 +135,7 @@ theorem barotropic_stationary_continuity_iff {ρ φ : Vec3 → ℝ} {x : Vec3}
     add_eq_zero_iff_eq_neg]
   constructor <;> intro h <;> linarith
 
-/-- **Unsteady barotropic Bernoulli gradient identity** (Section 3, eq. (37)).
+/-- **Unsteady barotropic Bernoulli gradient identity** (Section 3, eq. (35)).
 For an irrotational barotropic flow $v(t, x) = \nabla \varphi(t, x)$ with $p(t, y) = p(\rho(t, y))$,
 specific enthalpy $H'(\rho(t, x)) = p'(\rho(t, x)) / \rho(t, x)$, and gravitational potential
 $\phi = \varphi_{\mathrm{grav}}$, the Euler momentum equation implies
@@ -201,7 +201,7 @@ theorem unsteady_barotropic_bernoulli_gradient
           ((ρ t x)⁻¹ • ∇ (fun y ↦ p (ρ t y)) x + ∇ φ_grav x) := by abel
     _ = 0 := by rw [heuler, neg_add_cancel]
 
-/-- **Time-dependent continuity PDE under potential-density affinity** (Section 3, eq. (38)).
+/-- **Time-dependent continuity PDE under potential-density affinity** (Section 3, eq. (36)).
 When $\rho(t, x) = \rho_{\mathrm{fn}}(\varphi(t, x))$ with $\rho_{\mathrm{fn}}'(\varphi(t, x))
 \neq 0$, the mass continuity equation $\partial_t \rho + \nabla \cdot (\rho \nabla \varphi) = 0$
 is equivalent to
@@ -239,10 +239,10 @@ theorem affinity_continuity_pde_iff {φ : ℝ → Vec3 → ℝ} {ρ_fn : ℝ →
   rw [hfactor, mul_eq_zero, or_iff_right hρ'_ne]
 
 /-- **Nonlinear Schrödinger-type diffusion and convection-diffusion equations**
-(Section 3, eqs. (39)–(40)).
+(Section 3, eqs. (37)–(38)).
 Eliminating either $\|\nabla \varphi\|^2$ or $\partial_t \varphi$ between the unsteady Bernoulli
-equation (eq. (37)) and the affinity continuity PDE (eq. (38)) produces both eq. (39) and
-eq. (40). -/
+equation (eq. (35)) and the affinity continuity PDE (eq. (36)) produces both eq. (37) and
+eq. (38). -/
 theorem nonlinear_schrodinger_and_convection_diffusion
     {φ : ℝ → Vec3 → ℝ} {ρ_fn G : ℝ → ℝ} {φ_grav : Vec3 → ℝ} {t : ℝ} {x : Vec3}
     (h_bern : G (φ t x) + (1 / 2 : ℝ) * ‖∇ (φ t) x‖ ^ 2 +
@@ -263,7 +263,7 @@ theorem nonlinear_schrodinger_and_convection_diffusion
 
 /-! ### Section 3.1: Separable time dependence without gravity -/
 
-/-- **Spatial potential-density relation for separable flows** (Section 3.1, eq. (42)).
+/-- **Spatial potential-density relation for separable flows** (Section 3.1, eq. (40)).
 For stationary density $\rho(\varphi_1)$ with $\rho'(\varphi_1(x)) \neq 0$, the mass continuity
 equation $\nabla \cdot (\rho(\varphi_1) \nabla \varphi_1)(x) = 0$ yields
 $\|\nabla \varphi_1(x)\|^2 = -\frac{\rho(\varphi_1(x))}{\rho'(\varphi_1(x))} \Delta \varphi_1(x)$.
@@ -309,7 +309,7 @@ theorem separable_enthalpy_gradient_eq {φ₁ : Vec3 → ℝ} {p₀ p₁ ρ_fn F
   field_simp [hρ_ne]
 
 /-- **Separable Bernoulli equation with continuity substitution** (Section 3.1, eq. (44)).
-Substituting eq. (42) into the integrated separable Bernoulli equation yields
+Substituting eq. (40) into the integrated separable Bernoulli equation yields
 $p_0(t) \tilde{F}(\varphi_1(x)) - \frac{\varphi_0(t)^2}{2}
 \frac{\rho(\varphi_1(x))}{\rho'(\varphi_1(x))} \Delta \varphi_1(x) +
 \dot{\varphi}_0(t) \varphi_1(x) = 0$. -/
@@ -474,10 +474,10 @@ theorem cole_hopf_inverse_ode_equivalence
   linarith
 
 /-- **Cole–Hopf reduction of the continuity PDE to a nonlinear diffusion equation**
-(Section 3.2, eq. (58)).
+(Section 3.2, eq. (59)).
 Taking $a(u) = \rho_{\mathrm{fn}}(u) / \rho_{\mathrm{fn}}'(u)$, $b(u) = 1$, and
 $\Lambda(t, x) = \Lambda_{\mathrm{fn}}(\varphi(t, x))$ with $\Lambda_{\mathrm{fn}}'(u) =
-\rho_{\mathrm{fn}}(u) > 0$ transforms eq. (38) into
+\rho_{\mathrm{fn}}(u) > 0$ transforms eq. (36) into
 $\Delta \Lambda(t, x) = -\frac{\rho'(\varphi(t, x))}{\rho(\varphi(t, x))}
 \partial_t \Lambda(t, x)$. -/
 theorem cole_hopf_continuity_diffusion
@@ -529,11 +529,11 @@ theorem cole_hopf_continuity_diffusion
   linarith
 
 /-- **Cole–Hopf reduction of the convection-diffusion enthalpy PDE to a quasilinear Poisson
-equation** (Section 3.2, eqs. (59)–(60)).
+equation** (Section 3.2, eqs. (60)–(61)).
 Taking $a(u) = -\rho_{\mathrm{fn}}(u) / \rho_{\mathrm{fn}}'(u)$, $b(u) = -1/2$, and
 $\Lambda(x) = \Lambda_{\mathrm{fn}}(\varphi(x))$ with
 $\Lambda_{\mathrm{fn}}'(u) = \sqrt{\rho_{\mathrm{fn}}(u)}$ ($\rho_{\mathrm{fn}}(u) > 0$) transforms
-eq. (40) into
+eq. (38) into
 $G(F(\Lambda(x))) - \bigl(\rho_{\mathrm{fn}}'(\varphi(x)) / \sqrt{\rho_{\mathrm{fn}}(\varphi(x))}
 \bigr)^{-1} \Delta \Lambda(x) + \varphi_{\mathrm{grav}}(x) = 0$. -/
 theorem cole_hopf_bernoulli_poisson

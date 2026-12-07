@@ -1,5 +1,7 @@
 # Hyperformalism for Bunched Natural Deduction Systems
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Shay Allen Logan and Blane Worley (spelled Blaine Worley in `main4.tex`), *Hyperformalism for Bunched Natural Deduction Systems* (`arXiv:2409.10418`, DOI `10.1007/s10992-025-09802-w`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Formalization in Lean 4 of Shay Allen Logan and Blane Worley (spelled Blaine Wor
 - **Title**: *Hyperformalism for Bunched Natural Deduction Systems*
 - **Author(s)**: Shay Allen Logan, Blane Worley
 - **Copyright**: Copyright © 2024 Shay Allen Logan, Blane Worley (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2409.10418 (`arXiv:2409.10418`); DOI: https://doi.org/10.1007/s10992-025-09802-w; Springer Mathematics Journals (Rank #176)
+- **Source**: https://arxiv.org/abs/2409.10418 (`arXiv:2409.10418v1`); DOI: https://doi.org/10.1007/s10992-025-09802-w; Springer Mathematics Journals (Rank #176)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and this `README.md` are an AI-generated mathematical formalization adapted from `main4.tex`. No endorsement by or affiliation with the original authors or copyright holders is implied.

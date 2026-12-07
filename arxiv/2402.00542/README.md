@@ -1,5 +1,7 @@
 # Hardness of Random Reordered Encodings of Parity for Resolution and CDCL
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of **Leroy Chew, Alexis de Colnet, Friedrich Slivovsky, and Stefan Szeider**, *"Hardness of Random Reordered Encodings of Parity for Resolution and CDCL"* (`arXiv:2402.00542v1`).
 
 Every compiled mathematical definition, fact, lemma, theorem, and structural example in `main.tex` is formalized unconditionally under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s, zero custom axioms, and zero open-conjecture assumptions. Two literal statement discrepancies in the source preprint (an off-by-one contraction bound in Lemma 1 at `n = 1` and a literal *"with no new variables"* clause in Section "Sorting and Upper Bounds" Theorem 4 for `rPar`) are verified by compiling counterexamples/disproofs and proved in their sharp repaired forms (see `## Formalization Notes`).

@@ -34,7 +34,7 @@ import TauCeti.Geometry.Manifold.Riemannian.Geodesic.Exponential
 
 Formalizes Sections 6.4–6.5 (Theorems 6.6, 6.8, 6.10, and 6.11) and Appendix A of
 `Bounds on the geodesic distances on the Stiefel manifold for a family of Riemannian metrics`
-(`arXiv:2408.07072v3`), including:
+(`arXiv:2408.07072v1`), including:
 
 * **Theorem 6.6 (`thm_Euclideandiameter_antipode`, `thm_Euclideandiameter`)**: the Euclidean
   diameter of $\mathrm{St}(n, p)$ for $2p \le n$ equals $\pi\sqrt{p}$, attained iff
@@ -50,7 +50,7 @@ Formalizes Sections 6.4–6.5 (Theorems 6.6, 6.8, 6.10, and 6.11) and Appendix A
 
 ## Source correspondence
 
-* `Bounds_on_Stiefel_SM_PA_NM_V3.tex` (`arXiv:2408.07072v3`):
+* `Bounds_on_Stiefel_SM_PA_NM_V3.tex` (`arXiv:2408.07072v1`):
   Section 6.4 (`\label{thm:Euclideandiameter}`), Section 6.5 (`\label{thm:reachlinearbound}`,
   `\label{eq:Euclidean_to_hk}`, `\label{thm:Euclidean_minimality}`,
   `\label{thm:Euclidean_geodesics_dist}`), and Appendix A (`\label{app:Euclideanexponential}`).

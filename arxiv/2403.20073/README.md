@@ -1,5 +1,7 @@
 # A Binary Version of the Mahler–Popken Complexity Function (`arXiv:2403.20073`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 `sorry`-free Lean 4 (`v4.36.0`, `module` system) formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of John M. Campbell, *"A binary version of the Mahler–Popken complexity function"* (`arXiv:2403.20073v2`, *INTEGERS* **24** (2024)). All definitions, propositions, theorems, concrete examples, and tabular evaluations in Sections 1–4 of the compiled source (`BinaryComplexityV152.tex`) are proved without custom axioms or open-conjecture hypotheses; Conjecture 1 is formally disproved at $(r, s, n) = (2, 2, 59)$ in [`Computations.lean`](Papers/arxiv_2403_20073/Computations.lean), alongside three typographical/statement discrepancies documented with Lean proofs in `## Formalization Notes`.
 
 ## Formalization Notes

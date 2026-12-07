@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antonio Padilla, Robert G. C. Smith,
-   "Smoothed asymptotics: from number theory to QFT", arXiv:2401.10981 (v1),
+   "Smoothed asymptotics: from number theory to QFT", arXiv:2401.10981 (v2),
    https://arxiv.org/abs/2401.10981. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,33 +23,33 @@ import TauCeti.MeasureTheory.Integral.Exp.Decay
 # Gauge-Invariant Eta Regularisation and Wu's Consistency Conditions
 
 This module formalizes Section 3.2 of Padilla and Smith
-(`arXiv:2401.10981v1`), analyzing Wu's gauge-invariance consistency conditions `\eqref{cond1}`
-and `\eqref{cond2}` for $\eta$-regularized one-fold irreducible loop integrals (ILIs) under
+(`arXiv:2401.10981v2`), analyzing Wu's gauge-invariance consistency conditions Eq. (61)
+and Eq. (62) for $\eta$-regularized one-fold irreducible loop integrals (ILIs) under
 standard Lean axioms.
 
 ## Main declarations
 
-- `WuCond1`, `WuCond2`: Wu's consistency conditions `\eqref{cond1}` and `\eqref{cond2}`.
-- `tildeTheta`, `tildeKappa`: auxiliary regulators `\eqref{regs}`, regulator closure,
+- `WuCond1`, `WuCond2`: Wu's consistency conditions Eq. (61) and Eq. (62).
+- `tildeTheta`, `tildeKappa`: auxiliary regulators Eq. (68), regulator closure,
   $\alpha = -1$ simplified forms, and linear `mellinMoment` / `gammaFinitePart` identities.
 - `wuCond1_iff_scalarILI`, `wuCond2_iff_scalarILI`, `wuCond1_zero_iff_scalarILI`,
-  `wuCond2_zero_iff_scalarILI`: reductions to `\eqref{Jcond1}`, `\eqref{Jcond2}`,
-  `\eqref{Jcond1_}`, and `\eqref{Jcond2_}`.
+  `wuCond2_zero_iff_scalarILI`: reductions to Eq. (66), Eq. (67),
+  Eq. (69), and Eq. (70).
 - `wuCond1_of_one_le`, `wuCond2_of_one_le`: automatic satisfaction for convergent ILIs
   ($\alpha \ge 1$).
-- `wuCond1_zero_iff`, `wuCond2_zero_iff`: exact finite-part characterizations `\eqref{gamma0}` at
+- `wuCond1_zero_iff`, `wuCond2_zero_iff`: exact finite-part characterizations Eq. (71) at
   $\alpha = 0$.
 - `wuCond1_neg_one_isLittleO`, `wuCond2_neg_one_isLittleO`, `wuCond1_neg_one_iff`,
-  `wuCond2_neg_one_iff`: expansions `\eqref{J2cond1}`–`\eqref{J2cond2}` and exact equivalence at
-  $\alpha = -1$ with order-1 enhancement `\eqref{C1eqn}` and finite-part constraints
-  `\eqref{gamma2}`.
+  `wuCond2_neg_one_iff`: expansions Eq. (72)–Eq. (73) and exact equivalence at
+  $\alpha = -1$ with order-1 enhancement Eq. (74) and finite-part constraints
+  Eq. (75).
 - `rescaledRegulator`, `wuCond_rescaledSolution`, `exists_wuCond_solution`: general rescaled
-  enhanced-regulator solution (Eq. 161) for all $\alpha \ge -1$, plus a non-vacuity witness.
+  enhanced-regulator solution (Eq. (76)) for all $\alpha \ge -1$, plus a non-vacuity witness.
 
 ## Source correspondence
 
-- `QFT1PRDv1revised.tex` (`arXiv:2401.10981v1`):
-  Section 3.2 (`\label{VacuumPolarisation}`, lines 453–520).
+- `QFT1PRDv1revised.tex` (`arXiv:2401.10981v2`):
+  Section 3.2 (lines 453–520).
 
 ## Formalization Notes
 
@@ -83,7 +83,7 @@ theorem symTensor4_zero_zero_zero_zero : symTensor4 0 0 0 0 = 3 := by
 theorem symTensor4_zero_zero_zero_zero_ne_zero : symTensor4 0 0 0 0 ≠ 0 := by
   rw [symTensor4_zero_zero_zero_zero]; norm_num
 
-/-- Wu's first consistency condition `\eqref{cond1}` for rank-2 tensor ILIs:
+/-- Wu's first consistency condition Eq. (61) for rank-2 tensor ILIs:
 $J_{-2\alpha}^{\mu\nu}[\theta](M^2) - \frac{1}{2(\alpha+2)} g^{\mu\nu} J_{-2\alpha}[\eta](M^2)
 \to 0$ as $\Lambda \to \infty$ for all $M \ne 0$ and $\mu, \nu \in \mathrm{Fin}\,4$. -/
 def WuCond1 (α : ℤ) (η θ : ℝ → ℝ) : Prop :=
@@ -107,7 +107,7 @@ theorem wuCond1_def :
         (1 / (2 * ((α : ℝ) + 2))) * minkowskiMetricInv μ ν * scalarILI α η Λ (M ^ 2))
         atTop (𝓝 0) := by rfl
 
-/-- Wu's second consistency condition `\eqref{cond2}` for rank-4 tensor ILIs:
+/-- Wu's second consistency condition Eq. (62) for rank-4 tensor ILIs:
 $J_{-2\alpha}^{\mu\nu\rho\sigma}[\kappa](M^2) -
 \frac{1}{4(\alpha+2)(\alpha+3)} S^{\mu\nu\rho\sigma} J_{-2\alpha}[\eta](M^2) \to 0$
 as $\Lambda \to \infty$ for all $M \ne 0$ and $\mu, \nu, \rho, \sigma \in \mathrm{Fin}\,4$. -/
@@ -141,7 +141,7 @@ end WuConditions
 
 section AuxiliaryRegulators
 
-/-- Auxiliary rank-2 regulator `\eqref{regs}`:
+/-- Auxiliary rank-2 regulator Eq. (68):
 $\tilde{\theta}_{-2\alpha}(x) = \frac{(\alpha + 2)\theta(x) - 2\eta(x)}{\alpha}$. -/
 noncomputable def tildeTheta (α : ℤ) (η θ : ℝ → ℝ) (x : ℝ) : ℝ :=
   (((α : ℝ) + 2) * θ x - 2 * η x) / (α : ℝ)
@@ -155,7 +155,7 @@ theorem tildeTheta_def :
 @[simp] theorem tildeTheta_apply (α : ℤ) (η θ : ℝ → ℝ) (x : ℝ) :
     tildeTheta α η θ x = (((α : ℝ) + 2) * θ x - 2 * η x) / (α : ℝ) := by rfl
 
-/-- Auxiliary rank-4 regulator `\eqref{regs}`:
+/-- Auxiliary rank-4 regulator Eq. (68):
 $\tilde{\kappa}_{-2\alpha}(x) =
 \frac{(\alpha + 2)(\alpha + 3)\kappa(x) - 6\eta(x)}{\alpha(\alpha + 5)}$. -/
 noncomputable def tildeKappa (α : ℤ) (η κ : ℝ → ℝ) (x : ℝ) : ℝ :=
@@ -341,7 +341,7 @@ private lemma tendsto_fin4_quad_iff {c : Fin 4 → Fin 4 → Fin 4 → Fin 4 →
     fun h μ ν ρ σ ↦ ?_⟩
   simpa only [mul_zero] using (h.const_mul (c μ ν ρ σ)).congr' (heq μ ν ρ σ).symm
 
-/-- Scalar reduction `\eqref{Jcond1}` of `WuCond1` for $\alpha \ge -1$, $\alpha \ne 0$:
+/-- Scalar reduction Eq. (66) of `WuCond1` for $\alpha \ge -1$, $\alpha \ne 0$:
 `WuCond1 α η θ` holds iff
 $\frac{\alpha}{\alpha+2} J_{-2\alpha}[\tilde\theta_{-2\alpha}](M^2) -
 M^2 J_{-2(\alpha+1)}[\theta](M^2) \to 0$ as $\Lambda \to \infty$ for all $M \ne 0$. -/
@@ -364,7 +364,7 @@ theorem wuCond1_iff_scalarILI {α : ℤ} (hα : -1 ≤ α) (hα0 : α ≠ 0) {η
   rw [tensorILI2_eq_scalarILI α hθ hΛ hM2 μ ν, scalarILI_tildeTheta α hη hθ hΛ hM2]
   field_simp [hαr, hα2]; ring
 
-/-- Scalar reduction `\eqref{Jcond2}` of `WuCond2` for $\alpha \ge -1$, $\alpha \ne 0$:
+/-- Scalar reduction Eq. (67) of `WuCond2` for $\alpha \ge -1$, $\alpha \ne 0$:
 `WuCond2 α η κ` holds iff
 $\frac{\alpha(\alpha+5)}{(\alpha+2)(\alpha+3)} J_{-2\alpha}[\tilde\kappa_{-2\alpha}](M^2) -
 (2M^2 J_{-2(\alpha+1)}[\kappa](M^2) - M^4 J_{-2(\alpha+2)}[\kappa](M^2)) \to 0$
@@ -392,7 +392,7 @@ theorem wuCond2_iff_scalarILI {α : ℤ} (hα : -1 ≤ α) (hα0 : α ≠ 0) {η
   rw [tensorILI4_eq_scalarILI α hκ hΛ hM2 μ ν ρ σ, scalarILI_tildeKappa α hη hκ hΛ hM2]
   field_simp [hαr, hα2, hα3, hα5]; ring
 
-/-- Scalar reduction `\eqref{Jcond1_}` of `WuCond1 0 η θ`:
+/-- Scalar reduction Eq. (69) of `WuCond1 0 η θ`:
 `WuCond1 0 η θ` holds iff $J_0[\theta](M^2) - J_0[\eta](M^2) - M^2 J_{-2}[\theta](M^2) \to 0$
 as $\Lambda \to \infty$ for all $M \ne 0$. -/
 theorem wuCond1_zero_iff_scalarILI {η θ : ℝ → ℝ} (hθ : IsHalfLineSchwartz θ) :
@@ -411,7 +411,7 @@ theorem wuCond1_zero_iff_scalarILI {η θ : ℝ → ℝ} (hθ : IsHalfLineSchwar
   rw [show ((0 : ℤ) + 1 : ℤ) = 1 by norm_num, show ((0 : ℤ) : ℝ) = 0 by norm_num]
   ring
 
-/-- Scalar reduction `\eqref{Jcond2_}` of `WuCond2 0 η κ`:
+/-- Scalar reduction Eq. (70) of `WuCond2 0 η κ`:
 `WuCond2 0 η κ` holds iff
 $(J_0[\kappa](M^2) - J_0[\eta](M^2)) - (2 M^2 J_{-2}[\kappa](M^2) - M^4 J_{-4}[\kappa](M^2)) \to 0$
 as $\Lambda \to \infty$ for all $M \ne 0$. -/
@@ -494,7 +494,7 @@ theorem wuCond2_of_one_le {α : ℤ} (hα : 1 ≤ α) {η κ : ℝ → ℝ}
 
 end ConvergentILIs
 
-/-! ### 5. Exact Equivalence for Logarithmically Divergent ILIs (`α = 0`, `\eqref{gamma0}`) -/
+/-! ### 5. Exact Equivalence for Logarithmically Divergent ILIs (`α = 0`, Eq. (71)) -/
 
 section LogDivergent
 
@@ -518,7 +518,7 @@ private lemma tendsto_logDiv_iff {f : ℝ → ℝ → ℝ} {c₀ : ℝ}
   · rw [hc0, mul_zero] at hlim
     exact hlim hM
 
-/-- Exact equivalence `\eqref{gamma0}` at $\alpha = 0$ for rank-2 ILIs:
+/-- Exact equivalence Eq. (71) at $\alpha = 0$ for rank-2 ILIs:
 `WuCond1 0 η₀ θ₀` holds iff $\gamma[\theta_0] - \gamma[\eta_0] = 1/4$. -/
 theorem wuCond1_zero_iff {η₀ θ₀ : ℝ → ℝ} (hη : IsRegulator η₀) (hθ : IsRegulator θ₀) :
     WuCond1 0 η₀ θ₀ ↔ gammaFinitePart θ₀ - gammaFinitePart η₀ = 1 / 4 := by
@@ -529,7 +529,7 @@ theorem wuCond1_zero_iff {η₀ θ₀ : ℝ → ℝ} (hη : IsRegulator η₀) (
   refine (hA.sub hB).trans_eq ?_
   congr 1; push_cast; field_simp [hM, Real.pi_ne_zero]; ring
 
-/-- Exact equivalence `\eqref{gamma0}` at $\alpha = 0$ for rank-4 ILIs:
+/-- Exact equivalence Eq. (71) at $\alpha = 0$ for rank-4 ILIs:
 `WuCond2 0 η₀ κ₀` holds iff $\gamma[\kappa_0] - \gamma[\eta_0] = 5/12$. -/
 theorem wuCond2_zero_iff {η₀ κ₀ : ℝ → ℝ} (hη : IsRegulator η₀) (hκ : IsRegulator κ₀) :
     WuCond2 0 η₀ κ₀ ↔ gammaFinitePart κ₀ - gammaFinitePart η₀ = 5 / 12 := by
@@ -543,7 +543,7 @@ theorem wuCond2_zero_iff {η₀ κ₀ : ℝ → ℝ} (hη : IsRegulator η₀) (
 
 end LogDivergent
 
-/-! ### 6. Quadratic Divergences (`α = -1`, `\eqref{J2cond1}`–`\eqref{gamma2}`) -/
+/-! ### 6. Quadratic Divergences (`α = -1`, Eq. (72)–Eq. (75)) -/
 
 section QuadDivergent
 
@@ -566,7 +566,7 @@ theorem eq_zero_of_tendsto_sq_mul_add {c₁ c₀ : ℝ}
   simp only [mul_zero, zero_add] at h
   exact ⟨rfl, tendsto_nhds_unique tendsto_const_nhds h⟩
 
-/-- Asymptotic expansion `\eqref{J2cond1}` at $\alpha = -1$:
+/-- Asymptotic expansion Eq. (72) at $\alpha = -1$:
 $J_2[\tilde\theta_2](M^2) + M^2 J_0[\theta_2](M^2) =
 \frac{1}{8\pi^2}\left(\Lambda^2 C_1[\tilde\theta_2] +
 2 M^2(\gamma[\theta_2] - \gamma[\eta_2] - 1/4)\right) + o(1)$. -/
@@ -588,7 +588,7 @@ theorem wuCond1_neg_one_isLittleO {η₂ θ₂ : ℝ → ℝ} (hη : IsRegulator
   refine (Asymptotics.isLittleO_one_iff ℝ).mpr (hsum.congr fun Λ ↦ ?_)
   rw [gammaFinitePart_tildeTheta_neg_one hη.isHalfLineSchwartz hθ.isHalfLineSchwartz]; ring
 
-/-- Asymptotic expansion `\eqref{J2cond2}` at $\alpha = -1$:
+/-- Asymptotic expansion Eq. (73) at $\alpha = -1$:
 $J_2[\tilde\kappa_2](M^2) + M^2 J_0[\kappa_2](M^2) - \frac{1}{2} M^4 J_{-2}[\kappa_2](M^2) =
 \frac{1}{8\pi^2}\left(\Lambda^2 C_1[\tilde\kappa_2] +
 \frac{3}{2} M^2(\gamma[\kappa_2] - \gamma[\eta_2] - 5/12)\right) + o(1)$. -/
@@ -639,7 +639,7 @@ private lemma tendsto_quadDiv_iff {f : ℝ → ℝ → ℝ} {k d c₁ c₀ : ℝ
     exact ((Asymptotics.isLittleO_one_iff ℝ).mp (herr hM)).congr fun Λ ↦ by
       rw [hc1, hc0]; ring
 
-/-- Exact equivalence `\eqref{C1eqn}` and `\eqref{gamma2}` at $\alpha = -1$ for rank-2 ILIs:
+/-- Exact equivalence Eq. (74) and Eq. (75) at $\alpha = -1$ for rank-2 ILIs:
 `WuCond1 (-1) η₂ θ₂` holds iff `tildeTheta (-1) η₂ θ₂` is an enhanced regulator of order `1`
 and $\gamma[\theta_2] - \gamma[\eta_2] = 1/4$. -/
 theorem wuCond1_neg_one_iff {η₂ θ₂ : ℝ → ℝ} (hη : IsRegulator η₂) (hθ : IsRegulator θ₂) :
@@ -670,7 +670,7 @@ theorem wuCond1_neg_one_iff_mellinMoment {η₂ θ₂ : ℝ → ℝ}
   exact and_congr_left fun _ ↦
     and_iff_right (tildeTheta_neg_one η₂ θ₂ ▸ isRegulator_tildeTheta (by decide) hη hθ)
 
-/-- Exact equivalence `\eqref{C1eqn}` and `\eqref{gamma2}` at $\alpha = -1$ for rank-4 ILIs:
+/-- Exact equivalence Eq. (74) and Eq. (75) at $\alpha = -1$ for rank-4 ILIs:
 `WuCond2 (-1) η₂ κ₂` holds iff `tildeKappa (-1) η₂ κ₂` is an enhanced regulator of order `1`
 and $\gamma[\kappa_2] - \gamma[\eta_2] = 5/12$. -/
 theorem wuCond2_neg_one_iff {η₂ κ₂ : ℝ → ℝ} (hη : IsRegulator η₂) (hκ : IsRegulator κ₂) :
@@ -710,7 +710,7 @@ theorem wuCond2_neg_one_iff_mellinMoment {η₂ κ₂ : ℝ → ℝ}
 
 end QuadDivergent
 
-/-! ### 7. General Rescaled Enhanced-Regulator Solution (Eq. 161) and Non-Vacuity -/
+/-! ### 7. General Rescaled Enhanced-Regulator Solution (Eq. (76)) and Non-Vacuity -/
 
 section RescaledSolution
 
@@ -753,7 +753,7 @@ theorem isEnhancedOrder_rescaledRegulator {z : ℕ} {η : ℝ → ℝ} (hη : Is
   refine (isEnhancedOrder_iff z _).mpr ⟨isRegulator_rescaledRegulator hreg hc, ?_⟩
   rw [mellinMoment_rescaledRegulator z η hc, hm, mul_zero]
 
-/-- General rescaled enhanced-regulator solution to `WuCond1` for all $\alpha \ge -1$ (Eq. 161):
+/-- General rescaled enhanced-regulator solution to `WuCond1` for all $\alpha \ge -1$ (Eq. (76)):
 for any order-1 enhanced regulator $\eta_1$, setting $\eta = \eta_1$ and
 $\theta(x) = \eta_1(e^{-1/4} x)$ satisfies `WuCond1 α η θ` for every $\alpha \ge -1$. -/
 theorem wuCond1_rescaledSolution {η₁ : ℝ → ℝ} (hη₁ : IsEnhancedOrder 1 η₁) :
@@ -775,7 +775,7 @@ theorem wuCond1_rescaledSolution {η₁ : ℝ → ℝ} (hη₁ : IsEnhancedOrder
   · exact (wuCond1_zero_iff hreg hθ).mpr hgamma
   · exact wuCond1_of_one_le h1 hreg hθ
 
-/-- General rescaled enhanced-regulator solution to `WuCond2` for all $\alpha \ge -1$ (Eq. 161):
+/-- General rescaled enhanced-regulator solution to `WuCond2` for all $\alpha \ge -1$ (Eq. (76)):
 for any order-1 enhanced regulator $\eta_1$, setting $\eta = \eta_1$ and
 $\kappa(x) = \eta_1(e^{-5/12} x)$ satisfies `WuCond2 α η κ` for every $\alpha \ge -1$. -/
 theorem wuCond2_rescaledSolution {η₁ : ℝ → ℝ} (hη₁ : IsEnhancedOrder 1 η₁) :
@@ -798,7 +798,7 @@ theorem wuCond2_rescaledSolution {η₁ : ℝ → ℝ} (hη₁ : IsEnhancedOrder
   · exact (wuCond2_zero_iff hreg hκ).mpr hgamma
   · exact wuCond2_of_one_le h1 hreg hκ
 
-/-- Complete rescaled enhanced-regulator solution (Eq. 161) simultaneously satisfying `WuCond1`
+/-- Complete rescaled enhanced-regulator solution (Eq. (76)) simultaneously satisfying `WuCond1`
 and `WuCond2` for every $\alpha \ge -1$. -/
 theorem wuCond_rescaledSolution {η₁ : ℝ → ℝ} (hη₁ : IsEnhancedOrder 1 η₁) :
     IsRegulator η₁ ∧

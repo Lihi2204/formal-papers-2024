@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jineon Baek, Seewoo Lee, "Formalizing
-   Mason-Stothers Theorem and its Corollaries in Lean 4", arXiv:2408.15180 (v1),
-   https://arxiv.org/abs/2408.15180v1. Original paper copyright (c) 2025 the author(s), licensed
+   Mason-Stothers Theorem and its Corollaries in Lean 4", arXiv:2408.15180 (v2),
+   https://arxiv.org/abs/2408.15180v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ This module formalizes the Mason--Stothers theorem, its characteristic-zero and
 positive-characteristic derivative characterizations, the Fermat--Catalan theorem for polynomials,
 Fermat's Last Theorem for polynomials, and the comparison results with Eberl's formalization from
 Sections 1, 2, 5, 6.1, 7.1, and the Appendix of Jineon Baek and Seewoo Lee, *Formalizing
-Mason--Stothers Theorem and its Corollaries in Lean 4* (`arXiv:2408.15180v1`):
+Mason--Stothers Theorem and its Corollaries in Lean 4* (`arXiv:2408.15180v2`):
 
 1. **Three-way maximum and zero-sum coprimality equivalences** (Section 5, Section 7.1):
    `max₃ a b c = max (max a b) c`, pairwise coprimality from `IsCoprime a b` and `a + b + c = 0`,

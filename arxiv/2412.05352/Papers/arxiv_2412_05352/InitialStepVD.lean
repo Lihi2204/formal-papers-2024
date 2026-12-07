@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuping Gao, Songling Shan, Guanghui Wang,
    "Vertex‐Distinguishing and Sum‐Distinguishing Edge Coloring of Regular Graphs",
-   arXiv:2412.05352v1, https://arxiv.org/abs/2412.05352, DOI: https://doi.org/10.1002/jgt.70049.
+   arXiv:2412.05352v2, https://arxiv.org/abs/2412.05352, DOI: https://doi.org/10.1002/jgt.70049.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ Formalization under standard Lean axioms of the affine-plane `(9, 12, 4, 3, 1)`-
 the `2`-regular auxiliary graph `Q` and its vertex-distinguishing pre-edge-coloring `φ₀`, the
 `(d + 2)`-regular augmented multigraph `G* = G ⊕ Q`, and Step 6 complementation for the
 vertex-distinguishing branch of `\label{thm}` in `arxiv.tex`
-(`arXiv:2412.05352v1`).
+(`arXiv:2412.05352v2`).
 
 ## Main declarations
 

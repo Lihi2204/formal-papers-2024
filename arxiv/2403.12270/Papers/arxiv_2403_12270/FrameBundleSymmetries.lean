@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marc Basquens, Antonio Lasanta, Emanuel
    Mompó, Valle Varo, Eduardo J. S. Villaseñor, "Spacetime symmetries and geometric diffusion",
-   arXiv:2403.12270 (v1), https://arxiv.org/abs/2403.12270, DOI:
+   arXiv:2403.12270 (v2), https://arxiv.org/abs/2403.12270, DOI:
    https://doi.org/10.1088/1751-8121/ad5a57. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -17,11 +17,11 @@ public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCu
 /-!
 # Killing Conserved Quantities and Complete Lifts on `SO⁺(M)`
 
-This module formalizes the first part of Section 2.3 (`\label{coserv_SO}`) of Basquens,
-Lasanta, Mompó, Varo, and Villaseñor (`arXiv:2403.12270v1`, *Spacetime symmetries and geometric
+This module formalizes the first part of Section 2.3 (Eq. (4)) of Basquens,
+Lasanta, Mompó, Varo, and Villaseñor (`arXiv:2403.12270v2`, *Spacetime symmetries and geometric
 diffusion*):
 
-1. **Killing conserved quantities on `SO⁺(M)` (`\label{coserv_SO}`)**:
+1. **Killing conserved quantities on `SO⁺(M)` (Eq. (4))**:
    For any Killing vector field `ξ` of `(M, g)`, the functions `C^ξ_I(u) = g(u(e_I), ξ(π(u)))`
    (`0 ≤ I ≤ n`) are constant along horizontal curves tangent to `H_I` (`𝓛_{H_I} C^ξ_I = 0`, and
    in particular `𝓛_{H_0} C^ξ_0 = 0`).
@@ -47,8 +47,8 @@ diffusion*):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2403.12270v1`, Section 2.3):
-  - Killing conservation law `\label{coserv_SO}`: `frameKillingConserved`,
+* `main.tex` (`arXiv:2403.12270v2`, Section 2.3):
+  - Killing conservation law (Eq. (4), `main.tex:291`): `frameKillingConserved`,
     `hasDerivWithinAt_frameKillingConserved_zero`.
   - Complete lift `ξ^c` and tangency `𝓛_{ξ^c} F_{IJ} = 0`: `frameKillingCompleteLift`,
     `frameRightActionPushforward_killingCompleteLift`,
@@ -80,7 +80,7 @@ variable {n : ℕ}
   {hg : IsLorentzianMetric n g} {τ_or : TimeOrientation g}
   {o : TauCeti.Manifold.Orientation I M (Fin (1 + n))}
 
-/-! ### 1. Killing Conserved Quantities `C^ξ_I` on `SO⁺(M)` (`\label{coserv_SO}`) -/
+/-! ### 1. Killing Conserved Quantities `C^ξ_I` on `SO⁺(M)` (Eq. (4)) -/
 
 /-- The Killing conserved quantity `C^ξ_I(u) = g(u(e_I), ξ(π(u)))` on `SO⁺(M)` for `0 ≤ I ≤ n`. -/
 def frameKillingConserved (g : ContMDiffNondegenerateMetric (I := I) (M := M))
@@ -90,7 +90,7 @@ def frameKillingConserved (g : ContMDiffNondegenerateMetric (I := I) (M := M))
     (u : RestrictedFrameBundle hg τ_or o) : ℝ :=
   g u.1 (frameBasisVec u I₀) (ξ u.1)
 
-/-- **Conservation along `H_I` (`\label{coserv_SO}`)**:
+/-- **Conservation along `H_I` (Eq. (4), `main.tex:291`)**:
 If `ξ` is a Killing vector field of `(M, g)` and `ũ(s)` is a Levi-Civita horizontal lift of a
 curve `γ` tangent to `H_{I₀}` at `s ∈ sSet`, then `(d/ds)(C^ξ_{I₀}(ũ(s))) = 0`
 (`𝓛_{H_I} C^ξ_I = 0`). In particular, for `I₀ = 0`, `𝓛_{H_0} C^ξ_0 = 0`. -/
@@ -344,8 +344,7 @@ theorem frameKillingCompleteLift_preserves_metricPairing
   (g.isKillingField_iff_apply g.leviCivitaConnection ξ).mp hξ_kill
     u.1 (frameBasisVec u I₀) (frameBasisVec u J₀)
 
-/-! ### 3. Local Bundle Chart Calculus, Proposition 3 (`\label{lemma:commutation}`),
-Corollary 4 (`\label{corollary}`) & Proposition 5 (`\label{fpsymm}`) -/
+/-! ### 3. Local Bundle Chart Calculus, Proposition 3, Corollary 4 & Proposition 5 -/
 
 /-- Ambient extension of the complete lift `ξ^c` of a Killing vector field `ξ`:
 `ξ^c_ext(F)(y, φ) = ξ^α ∂_{x^α} F + (∇_{φ} ξ - Γ(ξ, φ))^α_I ∂_{e^α_I} F`. -/

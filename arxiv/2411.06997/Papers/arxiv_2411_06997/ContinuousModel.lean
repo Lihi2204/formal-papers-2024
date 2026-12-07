@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maurizio Ceseri, Roberto Natalini, Mario
    Pezzella, "An Integro-Differential Model of Cadmium Yellow Photodegradation",
-   arXiv:2411.06997v2, https://arxiv.org/abs/2411.06997v2, DOI: https://doi.org/10.1137/24m1709704.
+   arXiv:2411.06997v1, https://arxiv.org/abs/2411.06997v1, DOI: https://doi.org/10.1137/24m1709704.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -46,14 +46,14 @@ Pezzella, *An Integro-differential Model of Cadmium Yellow Photodegradation* (`a
 
 ## Source correspondence
 
-- Subsection 2.1 (`\label{subsec:Adim_Model}`, `lines 206–215`) and Section 3
-  (`\label{sec:Num_Method}`, `lines 219–224`): dimensionless PDE (`IsContinuousSolution`) and
-  implicit Volterra integral equation (`IsVIESolution`, `isContinuousSolution_iff_isVIESolution`),
-  positivity, and time-monotonicity (`IsVIESolution.pos`, `IsVIESolution.anti_time`).
+- Subsection 2.1 (`lines 206–215`) and Section 3 (`lines 219–224`): dimensionless PDE
+  (`IsContinuousSolution`) and implicit Volterra integral equation (`IsVIESolution`,
+  `isContinuousSolution_iff_isVIESolution`), positivity, and time-monotonicity
+  (`IsVIESolution.pos`, `IsVIESolution.anti_time`).
 
 -/
 
-@[expose] public section
+public section
 
 open Set MeasureTheory Filter intervalIntegral
 open scoped Topology
@@ -71,7 +71,7 @@ def wavelengthRate (μ : ℝ) (I ε_ν ε_g : ℝ → ℝ) (z m : ℝ) : ℝ :=
 
 theorem wavelengthRate_def (μ : ℝ) (I ε_ν ε_g : ℝ → ℝ) (z m : ℝ) :
     wavelengthRate μ I ε_ν ε_g z m =
-      ∫ l in (0 : ℝ)..1, eilersPeeters (adimIntensity μ I ε_ν ε_g l z m) := rfl
+      ∫ l in (0 : ℝ)..1, eilersPeeters (adimIntensity μ I ε_ν ε_g l z m) := by rfl
 
 @[simp, grind =]
 theorem wavelengthRate_zero_depth (μ : ℝ) (I ε_ν ε_g : ℝ → ℝ) :

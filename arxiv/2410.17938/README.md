@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2410.17938`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 **Title**: *Polytope Division Method: A Scalable Sampling Method for problems with high-dimensional parameters*  
 **Authors**: Evie Nielen, Oliver T. C. Tse, and Karen Veroy  
 **Umbrella**: `Papers.arxiv_2410_17938` (`Papers/arxiv_2410_17938.lean`)
@@ -41,7 +43,7 @@ Paper: *Polytope Division Method: A Scalable Sampling Method for Problems with H
 - **Title**: *Polytope Division Method: A Scalable Sampling Method for Problems with High-dimensional Parameters*
 - **Author(s)**: Evie Nielen, Oliver Tse, Karen Veroy
 - **Copyright**: Copyright © 2024 Evie Nielen, Oliver Tse, Karen Veroy (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.17938 (`arXiv:2410.17938`)
+- **Source**: https://arxiv.org/abs/2410.17938 (`arXiv:2410.17938v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

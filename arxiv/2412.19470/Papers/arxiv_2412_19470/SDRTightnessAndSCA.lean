@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jingze Ding, Zijian Zhou, Xiaodan Shao,
    Bingli Jiao, Rui Zhang, "Movable Antenna-Aided Near-Field Integrated Sensing and
-   Communication", arXiv:2412.19470 (v1), https://arxiv.org/abs/2412.19470, DOI:
+   Communication", arXiv:2412.19470 (v2), https://arxiv.org/abs/2412.19470, DOI:
    https://doi.org/10.1109/TWC.2025.3584833. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ import Mathlib.Topology.MetricSpace.Bounded
 # Semidefinite Relaxation Tightness and SCA Algorithm
 
 This module formalizes the remaining components of Section III-A2 (`MA_ISAC.tex:272-302`) of
-`arXiv:2412.19470v1` (*Movable Antenna-Aided Near-Field Integrated Sensing and Communication*):
+`arXiv:2412.19470v2` (*Movable Antenna-Aided Near-Field Integrated Sensing and Communication*):
 constructive rank-one covariance reduction for positive semidefinite matrices, convexity,
 nonemptiness, Slater interior feasibility, and compactness of the relaxed semidefinite
 programming feasible set, Proposition 2 (`MA_ISAC.tex:278-280`) on rank-one SDR tightness and

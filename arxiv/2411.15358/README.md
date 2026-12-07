@@ -1,5 +1,7 @@
 # Rota-Type Operators on 2-Dimensional Dendriform Algebras (`arXiv:2411.15358`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Imed Basdouri and Bouzid Mosbahi, *"Rota-type operators on 2-dimensional dendriform algebras"* (`arXiv:2411.15358v2`), built on the canonical dendriform algebra and Rota-type operator APIs in [`PaperLib.RingTheory.RotaBaxter.Dendriform`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/RingTheory/RotaBaxter/Dendriform.lean) and [`PaperLib.RingTheory.RotaBaxter.DendriformOperators`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/RingTheory/RotaBaxter/DendriformOperators.lean).
 
 ## Formalization Notes

@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2401.16250`
 
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Efficient solution of ill-posed integral equations through averaging* by Michael Griebel and Tim Jahn.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of *Efficient solution of ill-posed integral equations thro
 - **Title**: *Efficient solution of ill-posed integral equations through averaging*
 - **Author(s)**: Michael Griebel, Tim Jahn
 - **Copyright**: `\copyrightyear{31th March 2025}` (Original paper copyright © 2025 the author(s))
-- **Source**: https://arxiv.org/abs/2401.16250v2 (`arXiv:2401.16250v2`, originally posted January 2024; `v2` accepted manuscript 2025); DOI: https://doi.org/10.1093/imanum/draf038; *IMA Journal of Numerical Analysis* (2025)
+- **Source**: https://arxiv.org/abs/2401.16250v5 (`arXiv:2401.16250v5`, originally posted January 2024; `v2` accepted manuscript 2025); DOI: https://doi.org/10.1093/imanum/draf038; *IMA Journal of Numerical Analysis* (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -20,7 +22,7 @@ Lean 4 formalization of *Efficient solution of ill-posed integral equations thro
 
 ## Formalization Notes
 
-- **Missing $f \in (\ker K)^\perp$ (or injectivity of $K$) condition in Theorems 7 and 8 (`arXiv:2401.16250v2`)**:
+- **Missing $f \in (\ker K)^\perp$ (or injectivity of $K$) condition in Theorems 7 and 8 (`arXiv:2401.16250v5`)**:
   - **Locations**: Theorem 7 (`coarse.tex:405-412`, together with the expansion $f = \sum_{j=1}^{\infty} (f, v_j) v_j$ at `coarse.tex:1078`) and Theorem 8 (`coarse.tex:426-433`, inheriting the deterministic tail bound at `coarse.tex:1182`).
   - **Issue**: Both theorems state only Assumption 1 (`coarse.tex:313-318`), requiring $K_m$ to have full rank and $\kappa \in C^2([0, 1]^2)$, without assuming that the continuous Fredholm operator $K : L^2([0, 1]) \to L^2([0, 1])$ is injective or that $f \in (\ker K)^\perp$. When $\ker K \neq \{0\}$, the right singular functions $(v_j)_{j \ge 1}$ span only $(\ker K)^\perp$, whereas every discrete quadrature estimator $\tilde{f}^\delta_{k, m}$ (respectively $\overline{\tilde{f}}^\delta_{k, m_o}$) lies in $\operatorname{span}\{\kappa(\xi_{lm}, \cdot)\} \subset (\ker K)^\perp$. For any $f \in \ker K \setminus \{0\}$, the root-mean-square error is at least $\|f\| > 0$, while all $(f, v_j)$ vanish and the right-hand side vanishes as $m \to \infty$ (respectively $m_o \to \infty$).
   - **Counterexamples (standard Lean axioms)**:

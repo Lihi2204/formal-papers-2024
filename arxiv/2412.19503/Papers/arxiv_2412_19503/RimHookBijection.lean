@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Taichiro Takagi, "A polynomial bosonic form
    of statistical configuration sums and the odd/even minimal excludant in integer partitions",
-   arXiv:2412.19503 (v2), https://arxiv.org/abs/2412.19503, DOI:
+   arXiv:2412.19503 (v4), https://arxiv.org/abs/2412.19503, DOI:
    https://doi.org/10.1007/s00026-025-00792-9. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ import Mathlib.Combinatorics.Enumerative.Partition.Glaisher
 # Energy-Preserving Rim-Hook Bijections on Partition Families
 
 Formalization of Section 6 of Taichiro Takagi, *A polynomial bosonic form of statistical
-configuration sums and the odd/even minimal excludant in integer partitions* (`arXiv:2412.19503v2`,
+configuration sums and the odd/even minimal excludant in integer partitions* (`arXiv:2412.19503v4`,
 `takagi2024_2_revised_eps.tex`): the iterative longest-rightmost rim-hook bijections $\Psi^{(a)}$,
 $\Xi^{(a)}$ (Proposition 12), the literal set-difference counterexample at $(n, a) = (1, 0)$, the
 generating power series identity chain (Section 6 Remark), the worked example at
@@ -55,7 +55,7 @@ $(n, a, M) = (2, 1, 10)$, and the composite bijection $\Phi^{(a)}$ via `joinPart
 
 ## Source correspondence
 
-- `takagi2024_2_revised_eps.tex` (`arXiv:2412.19503v2`):
+- `takagi2024_2_revised_eps.tex` (`arXiv:2412.19503v4`):
   - Section 6, Proposition 12: `Papers.arxiv_2412_19503.stripPsi`,
     `Papers.arxiv_2412_19503.stickXi`, `Papers.arxiv_2412_19503.psiEquiv`,
     `Papers.arxiv_2412_19503.psiCardEquiv`,

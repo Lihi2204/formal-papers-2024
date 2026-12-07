@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bojan Banjac, Branko Malesevic, Milos
    Micovic, Bojana Mihailovic, Milica Savatovic, "The best possible constants approach for
-   Wilker-Cusa-Huygens inequalities via stratification", arXiv:2404.05733 (v1),
-   https://arxiv.org/abs/2404.05733v1, DOI: https://doi.org/10.2298/AADM240308012B. Original paper
+   Wilker-Cusa-Huygens inequalities via stratification", arXiv:2404.05733 (v2),
+   https://arxiv.org/abs/2404.05733v2, DOI: https://doi.org/10.2298/AADM240308012B. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,10 +32,10 @@ import Mathlib.Tactic.Ring
 import Mathlib.Topology.Order.IntermediateValue
 
 /-!
-# Stratified Improvement of Mortici's Theorem 6 (`arXiv:2404.05733v1`, Statement 6)
+# Stratified Improvement of Mortici's Theorem 6 (`arXiv:2404.05733v2`, Statement 6)
 
 This module formalizes the Improvement of Theorem 6 from Banjac, Malešević, Mićović,
-Mihailović, and Savatović (`arXiv:2404.05733v1`), proved entirely under standard Lean axioms
+Mihailović, and Savatović (`arXiv:2404.05733v2`), proved entirely under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Constants and Boundary Function**: `A6`, `B6`, `phi6_b`, strict positivity, ordering
@@ -52,7 +52,7 @@ Mihailović, and Savatović (`arXiv:2404.05733v1`), proved entirely under standa
 
 ## Source correspondence
 
-* `arXiv.TeX` (`arXiv:2404.05733v1`):
+* `arXiv.TeX` (`arXiv:2404.05733v2`):
   * Theorem 6 (lines 161–166): `theorem6_mortici`
   * Lemma 11 (lines 2158–2169): `lemma11_phi6_decreasinglyStratified`
   * Statement 6 `(i)`–`(v)` (lines 2171–2281): `statement6_i`, `statement6_ii`, `statement6_iii`,

@@ -1,5 +1,7 @@
 # Unisolvence of Unsymmetric Random Kansa Collocation (`arXiv:2405.18550v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Alvise Sommariva and Marco Vianello, *Unisolvence of unsymmetric random Kansa collocation by Gaussians and other analytic RBF vanishing at infinity* (`arXiv:2405.18550v1`, 2024-05-28), based on the staged source `main.tex`.
 
 ## Source & Attribution

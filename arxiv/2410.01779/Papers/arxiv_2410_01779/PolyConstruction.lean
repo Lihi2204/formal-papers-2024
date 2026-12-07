@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuandong Tian, "Composing Global Solutions
-   to Reasoning Tasks via Algebraic Objects in Neural Nets", arXiv:2410.01779 (v1),
-   https://arxiv.org/abs/2410.01779v1. Original paper copyright (c) 2025 the author(s), licensed
+   to Reasoning Tasks via Algebraic Objects in Neural Nets", arXiv:2410.01779 (v4),
+   https://arxiv.org/abs/2410.01779v4. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ public import Papers.arxiv_2410_01779.WeightSemiring
 This module formalizes Theorem 4 (`thm:polyconstruct`), concrete cubic offsets and expanded
 polynomial weights, the primitive third root of unity $\omega_3 = e^{2\pi i / 3}$, and the global
 pseudo-unit $\tilde{\mathbf{1}}$ (`neurips2025.tex:1029`) from Section 5 and Appendices D.1 and I
-of `arXiv:2410.01779v1` under standard Lean axioms.
+of `arXiv:2410.01779v4` under standard Lean axioms.
 
 ## Main declarations
 

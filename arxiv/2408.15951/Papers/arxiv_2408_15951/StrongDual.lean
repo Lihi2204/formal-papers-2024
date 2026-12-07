@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pakanun Dokyeesun, Sandi Klavžar, Dorota
    Kuziak, Jing Tian, "General position problems in strong and lexicographic products of
-   graphs", arXiv:2408.15951, https://arxiv.org/abs/2408.15951, DOI:
+   graphs", arXiv:2408.15951v1, https://arxiv.org/abs/2408.15951v1, DOI:
    https://doi.org/10.1007/s40314-025-03547-7. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -11,21 +11,22 @@ module
    original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2408_15951.Defs
+public import PaperLib.Combinatorics.SimpleGraph.BlockGraph.Basic
 public import Papers.arxiv_2408_15951.CyclePlusPendant
 
+import Papers.arxiv_2408_15951.Defs
 import Papers.arxiv_2408_15951.OuterGeneralPosition
 
 /-!
-# Dual General Position Numbers of Strong Products (`arXiv:2408.15951`, Section 4.2)
+# Dual General Position Numbers of Strong Products (`arXiv:2408.15951v1`, Section 4.2)
 
 Section 4.2 of Dokyeesun, Klavžar, Kuziak, and Tian (2024):
 
-- `thm:strong-dual-bounds`: lower and upper bounds on `(G ⊠ H).dualGeneralPositionNumber`
-  for finite connected graphs `G` and `H`.
+- **Theorem 4.6**: lower and upper bounds on `(G ⊠ H).dualGeneralPositionNumber`
+  for finite connected graphs `G` and `H` (`thm_strong_dual_bounds`).
 - Pairwise incomparability witnesses for all six strict inequalities among the three upper bounds
   using `(C_5^+, C_5^+)`, `(P_3, C_7^+)`, and `(C_7^+, P_3)`.
-- `thm: strong-dual-complete` and sharpness: `((⊤ : SimpleGraph V) ⊠ H).dualGeneralPositionNumber
+- **Theorem 4.7** and sharpness: `((⊤ : SimpleGraph V) ⊠ H).dualGeneralPositionNumber
   = Nat.card V * H.dualGeneralPositionNumber`, and equality with the simplicial lower bound when
   `H.dualGeneralPositionNumber = H.simplicialNumber` (for instance, when `H` is a block graph).
 -/
@@ -37,7 +38,7 @@ namespace Papers.arxiv_2408_15951
 open SimpleGraph
 open scoped SimpleGraph
 
-/-! ### 1. Dual General Position Bounds on Strong Products (`thm:strong-dual-bounds`) -/
+/-! ### 1. Dual General Position Bounds on Strong Products (Theorem 4.6) -/
 
 section StrongDualBounds
 
@@ -378,7 +379,7 @@ theorem strongDualBounds_pairwise_incomparable :
 
 end IncomparabilityWitnesses
 
-/-! ### 3. Complete Factor Formula and Sharpness (`thm: strong-dual-complete`) -/
+/-! ### 3. Complete Factor Formula and Sharpness (Theorem 4.7) -/
 
 section StrongDualComplete
 

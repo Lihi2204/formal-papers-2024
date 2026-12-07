@@ -1,21 +1,23 @@
-# Formalization of `arXiv:2401.14125`
+# Formalization of `arXiv:2401.14125v1`
+
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of:
 
 > Hongnan Chen, Fenglin Huang, and Sihui Zhang,
 > *"On the length of an arithmetic progression of the form $3^x+2^y$"*,
-> `arXiv:2401.14125` (`math.NT`, `2024-01-25`),
-> https://arxiv.org/abs/2401.14125.
+> `arXiv:2401.14125v1` (`math.NT`, `2024-01-25`),
+> https://arxiv.org/abs/2401.14125v1.
 
 ## Formalization Notes
 
-The notes below record mathematical statement and proof-step discrepancies found in the compiled source `On-the-length-of-an-arithmetic-progression.tex` (`arXiv:2401.14125`, dated `2024-01-25`) relative to standard arithmetic under the paper's standing assumptions, together with Lean 4 counterexamples and verified repairs.
+The notes below record mathematical statement and proof-step discrepancies found in the compiled source `On-the-length-of-an-arithmetic-progression.tex` (`arXiv:2401.14125v1`, dated `2024-01-25`) relative to standard arithmetic under the paper's standing assumptions, together with Lean 4 counterexamples and verified repairs.
 
 ### Statement and Proof-Step Discrepancies
 
 #### 1. Representation of `9` in the Length-6 Example (Section 2, line 90)
 
-* **Source location**: Section 2 (line 90 of `On-the-length-of-an-arithmetic-progression.tex`, `arXiv:2401.14125`).
+* **Source location**: Section 2 (line 90 of `On-the-length-of-an-arithmetic-progression.tex`, `arXiv:2401.14125v1`).
 * **Note**: In the explicit length-6 arithmetic progression `3, 5, 7, 9, 11, 13`, the text writes
   $$9 = 2^0 + 3^2,$$
   whereas $2^0 + 3^2 = 1 + 9 = 10 \ne 9$.
@@ -27,7 +29,7 @@ The notes below record mathematical statement and proof-step discrepancies found
 
 #### 2. Inequality Eq. (5) and Contradiction Claim in Proposition 2.12, Case 3(2) (lines 388–393)
 
-* **Source location**: Section 2.3 (Proposition 2.12, lines 388–393 of `On-the-length-of-an-arithmetic-progression.tex`, `arXiv:2401.14125`).
+* **Source location**: Section 2.3 (Proposition 2.12, lines 388–393 of `On-the-length-of-an-arithmetic-progression.tex`, `arXiv:2401.14125v1`).
 * **Note**: Under $y_2 \le n - 3$, the proof substitutes into $5(a + 6d) < 6(a + 5d)$ as
   $$5(2^n + 1) < 6(3^m + 2^{n+3})$$
   (printing $2^{n+3}$ in place of $2^{n-3}$) and deduces Eq. (5):
@@ -40,7 +42,7 @@ The notes below record mathematical statement and proof-step discrepancies found
 
 #### 3. Compatibility of Eq. (4) and Eq. (6) in Proposition 2.12, Case 3(2) (lines 397–402)
 
-* **Source location**: Section 2.3 (Proposition 2.12, lines 397–402 of `On-the-length-of-an-arithmetic-progression.tex`, `arXiv:2401.14125`).
+* **Source location**: Section 2.3 (Proposition 2.12, lines 397–402 of `On-the-length-of-an-arithmetic-progression.tex`, `arXiv:2401.14125v1`).
 * **Note**: In the remaining subcase $y_2 = n - 1$, from $5(a + 3d) > 3(a + 5d)$ the proof derives Eq. (6):
   $$2^n > 238 \cdot 3^{m-4},$$
   and claims that combining Eq. (4) ($2^{n+1} > 239 \cdot 3^{m-4}$) and Eq. (6) gives a contradiction. Both Eq. (4) and Eq. (6) are lower bounds on $2^n$ and therefore cannot contradict one another.
@@ -63,15 +65,15 @@ The following routine notation slips and tacit exclusions in the source proof te
 * **Title**: *On the length of an arithmetic progression of the form $3^x+2^y$*
 * **Authors / Creators**: Hongnan Chen, Fenglin Huang, and Sihui Zhang
 * **Copyright Notice**: Copyright © 2024 Hongnan Chen, Fenglin Huang, and Sihui Zhang (retained under CC BY 4.0; no explicit copyright notice appears in the manuscript LaTeX body, while the publisher style file `ws-ijnt.cls` retains World Scientific Publishing Co. Pte. Ltd.'s class-file copyright).
-* **Source URL & Identifier**: https://arxiv.org/abs/2401.14125 (`arXiv:2401.14125`, `2024-01-25`, staged from `On-the-length-of-an-arithmetic-progression.tex`).
+* **Source URL & Identifier**: https://arxiv.org/abs/2401.14125v1 (`arXiv:2401.14125v1`, `2024-01-25`, staged from `On-the-length-of-an-arithmetic-progression.tex`).
 * **Source License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — https://creativecommons.org/licenses/by/4.0/ (legal code: https://creativecommons.org/licenses/by/4.0/legalcode).
 * **Disclaimer of Warranties**: The source work and this adaptation are provided without warranties as set forth in Section 5 of the Creative Commons Attribution 4.0 International Public License.
-* **Modification / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv-2401.14125/` (`Papers/arxiv-2401.14125.lean` and its submodules) together with `Papers/arxiv-2401.14125/README.md` are an AI-generated Lean 4 formalization adapted from the original preprint.
+* **Modification / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2401_14125/` together with `README.md` are an AI-generated Lean 4 formalization adapted from the original preprint.
 * **Non-Endorsement Notice**: No endorsement of this formalization or adapted work by the original authors is implied.
 
 ## Scope
 
-This formalization covers **every** theorem, proposition, lemma, remark, and bounded enumeration in Sections 1–2 and Appendix A of `On-the-length-of-an-arithmetic-progression.tex` (`arXiv:2401.14125`). All results—including Iannucci's complete classification of integers with multiple representations as $3^a + 2^b$ (Proposition 1.1) and the exhaustive check for $\lfloor \log_3 a_1 \rfloor \le 8$ (Section 2 and Appendix A)—are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) only, without introducing custom axioms or external theorem parameters.
+This formalization covers **every** theorem, proposition, lemma, remark, and bounded enumeration in Sections 1–2 and Appendix A of `On-the-length-of-an-arithmetic-progression.tex` (`arXiv:2401.14125v1`). All results—including Iannucci's complete classification of integers with multiple representations as $3^a + 2^b$ (Proposition 1.1) and the exhaustive check for $\lfloor \log_3 a_1 \rfloor \le 8$ (Section 2 and Appendix A)—are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) only, without introducing custom axioms or external theorem parameters.
 
 Main results exported through [`Papers.arxiv_2401_14125`](Papers/arxiv_2401_14125/):
 
@@ -102,5 +104,5 @@ From the repository root:
 ```bash
 lake build
 lake exe runLinter --no-build
-lake exe axioms --module Papers.arxiv_2401_14125
+lake exe axioms --root Papers
 ```

@@ -6,8 +6,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: K. Monkman, J. Sirker, "Hidden zero modes
-   and topology of multiband non-Hermitian systems", arXiv:2405.09728 (v4),
-   https://arxiv.org/abs/2405.09728v4, DOI: https://doi.org/10.1103/PhysRevLett.134.056601.
+   and topology of multiband non-Hermitian systems", arXiv:2405.09728 (v3),
+   https://arxiv.org/abs/2405.09728v3, DOI: https://doi.org/10.1103/PhysRevLett.134.056601.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,9 +21,9 @@ public import TauCeti.Analysis.Complex.Sqrt
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 /-!
-# Non-Hermitian SSH Adiabatic Deformation and `h_PRX` (`arXiv:2405.09728v4`, App. A)
+# Non-Hermitian SSH Adiabatic Deformation and `h_PRX` (`arXiv:2405.09728v3`, App. A)
 
-Formalizes the second half of Appendix A of Monkman and Sirker (`arXiv:2405.09728v4`,
+Formalizes the second half of Appendix A of Monkman and Sirker (`arXiv:2405.09728v3`,
 `hidden_arxiv_v4.tex`, lines 244–291, Eqs. (249)–(273), (285), and Fig. 4):
 
 1. **Adiabatic Hermitian deformation and open-boundary accidental eigenmodes (lines 244–278,
@@ -41,7 +41,7 @@ Formalizes the second half of Appendix A of Monkman and Sirker (`arXiv:2405.0972
 
 ## Source correspondence
 
-Monkman and Sirker (`arXiv:2405.09728v4`, `hidden_arxiv_v4.tex`):
+Monkman and Sirker (`arXiv:2405.09728v3`, `hidden_arxiv_v4.tex`):
 Appendix A.1–A.2 (lines 244–291), Eqs. (249)–(273), (285), and Fig. 4.
 -/
 public section

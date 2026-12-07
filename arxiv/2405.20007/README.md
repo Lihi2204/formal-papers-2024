@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2405.20007`
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The note below refers to the arXiv manuscript `S._Gupta-_Restriction_of_mod_p_representations.tex` (`arXiv:2405.20007`, revision dated `2025-07-28`; the source archive does not record an explicit `vN` suffix).
@@ -16,7 +18,7 @@ The note below refers to the arXiv manuscript `S._Gupta-_Restriction_of_mod_p_re
 - **Title**: *On the restriction of some irreducible mod $p$ representations*
 - **Author(s)**: Shubhanshi Gupta
 - **Copyright**: Copyright © 2025 Shubhanshi Gupta (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.20007 (`arXiv:2405.20007`, revision dated `2025-07-28`; arXiv math.RT)
+- **Source**: https://arxiv.org/abs/2405.20007 (`arXiv:2405.20007v3`, revision dated `2025-07-28`; arXiv math.RT)
 - **Compiled TeX Source**: `S._Gupta-_Restriction_of_mod_p_representations.tex`
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).

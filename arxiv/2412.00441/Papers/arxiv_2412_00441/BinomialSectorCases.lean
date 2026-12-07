@@ -20,8 +20,8 @@ import Mathlib.MeasureTheory.Integral.Prod
 /-!
 # Binomial Line Process Sector Length Cases 2, 5, 6 and Errata Witnesses
 
-Completes the proof of Theorem 2 (`\label{th:theo2}`, `\label{eq:len_blcp}`) and Appendix A
-(`\label{pr:thm_2}`) from `arXiv:2412.00441v1` for the repaired Cases 2, 5, and 6, proves the
+Completes the proof of Theorem 2 (`th:theo2`, `eq:len_blcp`) and Appendix A
+(`pr:thm_2`) from `arXiv:2412.00441v1` for the repaired Cases 2, 5, and 6, proves the
 unified 6-regime theorem `blpSectorLengthIntegral_eq_closedForm`, and formalizes explicit
 witnesses demonstrating the discrepancies in the literal printed Eq. (5) (`eq:len_blcp`)
 formulas for Cases 2, 5, and 6.
@@ -45,8 +45,8 @@ formulas for Cases 2, 5, and 6.
 ## Source correspondence
 
 - `main.tex` (`arXiv:2412.00441v1`):
-  - Section 3.2, Theorem 2 (`\label{th:theo2}`, `\label{eq:len_blcp}`, `main.tex:418-436`) and
-    Appendix A (`\label{pr:thm_2}`): `blpSectorLengthIntegral_eq_case2_repaired`,
+  - Section 3.2, Theorem 2 (`th:theo2`, `eq:len_blcp`, `main.tex:418-436`) and
+    Appendix A (`pr:thm_2`): `blpSectorLengthIntegral_eq_case2_repaired`,
     `blpSectorLengthIntegral_eq_case5_repaired`, `blpSectorLengthIntegral_eq_case6_repaired`,
     `blpSectorLengthIntegral_eq_closedForm`, and the literal Eq. (5) discrepancy witnesses.
   - Statement notes for `arXiv:2412.00441v1` (`main.tex:420-433`, Theorem 2 / `eq:len_blcp` and
@@ -841,7 +841,7 @@ private lemma arcsin_radial_iterated_mono {R_g a b : ℝ} (hRg : 0 ≤ R_g) (hab
   linarith
 
 /-- Literal Case 2 closed-form expression as printed in `arXiv:2412.00441v1`, Eq. (5)
-(`\label{eq:len_blcp}`, `main.tex:422-423`). -/
+(`eq:len_blcp`, `main.tex:422-423`). -/
 noncomputable def paperBlpSectorCase2 (n_B : ℕ) (R_g r₀ R Ω : ℝ) : ℝ :=
   let m := Real.cot Ω
   let y_A := blpIntersectYA R_g r₀ R
@@ -1168,7 +1168,7 @@ theorem blpCase6_wide_beam_reentry_witness :
   exact ⟨hR0, hRRg, hΩ0, hΩpi, hr0_lo, hr0_hi, hbeam_fail, by dsimp [x]; norm_num, hxA, hreenter⟩
 
 /-- Literal Case 6 closed-form expression as printed in `arXiv:2412.00441v1`, Eq. (5)
-(`\label{eq:len_blcp}`, `main.tex:430-432`). -/
+(`eq:len_blcp`, `main.tex:430-432`). -/
 noncomputable def paperBlpSectorCase6 (n_B : ℕ) (R_g r₀ R Ω : ℝ) : ℝ :=
   let m := Real.cot Ω
   let y_A := blpIntersectYA R_g r₀ R

@@ -23,30 +23,30 @@ import TauCeti.Analysis.CStarAlgebra.CStarMatrix
 /-!
 # Dominated Gaussian Processes, Stinespring Dilation, and Belavkin's Theorem
 
-Formalizes the remainder of Section 3 (Corollary 3.5, eqs. `\eqref{eq:C8}`–`\eqref{eq:c9}`) and all
-of Section 4 (`\label{sec:4}`, Corollaries 4.1, 4.2, and 4.3, eqs. `\eqref{eq:d1}`–`\eqref{eq:d7}`)
+Formalizes the remainder of Section 3 (Corollary 3.5, Eqs. (3.8)–(3.10)) and all
+of Section 4 (Corollaries 4.1, 4.2, and 4.3, Eqs. (4.1)–(4.7))
 of Palle E. T. Jorgensen and James Tian, *Operator-Valued Kernels, Machine Learning, and Dynamical
 Systems* (`arXiv:2405.09315`):
 
 1. **Dominated Gaussian process realization (`dominatedGaussianKernelProcess`, Corollary 3.5,
-   eqs. `\eqref{eq:C8}`–`\eqref{eq:c9}`)**: for operator-valued positive definite kernels `K ≤ L`
+   Eqs. (3.8)–(3.10))**: for operator-valued positive definite kernels `K ≤ L`
    with Radon–Nikodym derivative `T = dK/dL : H_{L̃} →L[ℂ] H_{L̃}`, constructs
    `W_K(t) = ∑_i (V_L(t)^* T^{1/2} φ_i) Z_i`, proves its Hilbert–Schmidt square-summability from
-   that of `L`, and establishes `𝔼[⟨a, W_K(s)⟩ ⟨W_K(t), b⟩] = ⟨a, K(s, t) b⟩` (`\eqref{eq:c8}`) and
-   `K(s, t) = ∫_Ω |W_K(s)⟩⟨W_K(t)| dℙ` (`\eqref{eq:C8}`).
+   that of `L`, and establishes `𝔼[⟨a, W_K(s)⟩ ⟨W_K(t), b⟩] = ⟨a, K(s, t) b⟩` (Eq. (3.9)) and
+   `K(s, t) = ∫_Ω |W_K(s)⟩⟨W_K(t)| dℙ` (Eq. (3.8)).
 2. **Stinespring dilation via operator-valued kernels (`cpKernel`, `kernelStinespringRep`,
    `kernelStinespringOp`, `kernelStinespringDilation`, Corollary 4.1,
-   `\eqref{eq:d1}`)**: associates to every completely positive map `ψ : A →CP (H →L[ℂ] H)` the
+   Eq. (4.1))**: associates to every completely positive map `ψ : A →CP (H →L[ℂ] H)` the
    positive definite kernel `K_ψ(A, B) = ψ(A^* B)`, constructs the canonical minimal Stinespring
    representation `π_ψ(A) K̃_{(B, h)} = K̃_{(AB, h)}` on `H_{K̃_ψ}` and compression `V_ψ = V(1)`,
-   proves `V_ψ^* π_ψ(A) V_ψ = ψ(A)` (`\eqref{eq:d1}`), minimality, `Isometry V_ψ ↔ ψ 1 = 1`, and
+   proves `V_ψ^* π_ψ(A) V_ψ = ψ(A)` (Eq. (4.1)), minimality, `Isometry V_ψ ↔ ψ 1 = 1`, and
    uniqueness up to unitary equivalence.
 3. **Belavkin's Radon–Nikodym theorem for CP maps (`IsCPMapLe`, `belavkinRadonNikodym_iff`,
-   Corollary 4.2, `\eqref{eq:D2}`)**: proves `φ ≤ ψ ↔ K_φ ≤ K_ψ` and
+   Corollary 4.2, Eq. (4.2))**: proves `φ ≤ ψ ↔ K_φ ≤ K_ψ` and
    characterizes `φ ≤ ψ` by the existence and uniqueness of `0 ≤ T ≤ 1` in the commutant
    `π_ψ(A)'` such that `φ(A) = V_ψ^* T^{1/2} π_ψ(A) T^{1/2} V_ψ`.
 4. **Gaussian process representation of CP maps (`cpGaussianProcess`,
-   `integral_rankOne_cpGaussianProcess`, Corollary 4.3, `\eqref{eq:d7}`)**: represents
+   `integral_rankOne_cpGaussianProcess`, Corollary 4.3, Eq. (4.7))**: represents
    `ψ(A^* B) = ∫_Ω |W_ψ(A)⟩⟨W_ψ(B)| dℙ` via the zero-mean `H`-valued Gaussian process
    `W_ψ(A) = ∑_i ((π_ψ(A) V_ψ)^* φ_i) Z_i`.
 
@@ -55,7 +55,7 @@ Systems* (`arXiv:2405.09315`):
 - `Papers.arxiv_2405_09315.dominatedGaussianKernelProcess`: dominated Gaussian process `W_K(t)`
   built from `W_L(t)` and `(dK/dL)^{1/2}` (Corollary 3.5).
 - `Papers.arxiv_2405_09315.integral_rankOne_dominatedGaussianKernelProcess`: rank-one Bochner
-  integral `K(s, t) = ∫ |W_K(s)⟩⟨W_K(t)| dℙ` (`\eqref{eq:C8}`).
+  integral `K(s, t) = ∫ |W_K(s)⟩⟨W_K(t)| dℙ` (Eq. (3.8)).
 - `Papers.arxiv_2405_09315.cpKernel`: operator-valued positive definite kernel `K_ψ(A, B) =
   ψ(A^* B)` of a completely positive map.
 - `Papers.arxiv_2405_09315.kernelStinespringDilation`: canonical minimal Stinespring dilation on
@@ -68,20 +68,20 @@ Systems* (`arXiv:2405.09315`):
 
 ## Source correspondence
 
-- `cp.tex` (`\label{sec:3}` & `\label{sec:4}`):
-  - Corollary 3.5 (eqs. `\eqref{eq:C8}`–`\eqref{eq:c9}`): `dominatedGaussianKernelProcess`,
+- `cp.tex` (Sections 3 & 4):
+  - Corollary 3.5 (Eqs. (3.8)–(3.10)): `dominatedGaussianKernelProcess`,
     `summable_dominated_of_summable`, `isGaussianProcess_dominatedGaussianKernelProcess`,
     `integral_dominatedGaussianKernelProcess_eq_zero`,
     `integral_inner_dominatedGaussianKernelProcess`,
     `integral_rankOne_dominatedGaussianKernelProcess`.
-  - Corollary 4.1 (`\label{cor:d1}`, eq. `\eqref{eq:d1}`): `cpKernel`,
+  - Corollary 4.1 (Eq. (4.1)): `cpKernel`,
     `isOpPosDefKernel_cpKernel`, `kernelStinespringRep`, `kernelStinespringOp`,
     `kernelStinespringOp_adjoint_comp_rep_comp_op`, `kernelStinespringDilation`,
     `isMinimal_kernelStinespringDilation`, `isometry_kernelStinespringOp_iff`,
     `existsUnique_minimal_stinespring_intertwiner`.
-  - Corollary 4.2 (`\label{cor:d2}`, eqs. `\eqref{eq:d2}`–`\eqref{eq:D2}`): `IsCPMapLe`,
+  - Corollary 4.2 (Eqs. (4.2)–(4.3)): `IsCPMapLe`,
     `isCPMapLe_iff_isOpKernelLe`, `belavkinRadonNikodym_iff`.
-  - Corollary 4.3 (eq. `\eqref{eq:d7}`): `cpGaussianProcess`,
+  - Corollary 4.3 (Eq. (4.7)): `cpGaussianProcess`,
     `isGaussianProcess_cpGaussianProcess`, `integral_cpGaussianProcess_eq_zero`,
     `integral_inner_cpGaussianProcess`, `integral_rankOne_cpGaussianProcess`,
     `exists_cpGaussianProcess_of_traceClass`, `exists_cpGaussianProcess_of_finiteDimensional`.
@@ -94,7 +94,7 @@ Systems* (`arXiv:2405.09315`):
   `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -109,7 +109,6 @@ universe u v w
 
 variable {S : Type u} {H : Type v} {ι : Type w}
   [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-  [MeasurableSpace H] [BorelSpace H] [SecondCountableTopology H]
 
 /-- **Dominated Gaussian Kernel Process** (Corollary 3.5): for operator-valued positive definite
 kernels `K ≤ L` with Radon–Nikodym derivative `T = opRadonNikodymOp K L hKL` and a Hilbert basis
@@ -131,7 +130,6 @@ local instance instFactPosSemidefScalarKernelDom (M : S → S → (H →L[ℂ] H
     Fact (scalarKernel M).PosSemidef :=
   ⟨hM.out.posSemidef_scalarKernel⟩
 
-omit [MeasurableSpace H] [BorelSpace H] [SecondCountableTopology H] in
 private lemma opRadonNikodymOp_nonneg_and_fac (K L : S → S → (H →L[ℂ] H))
     [hK : Fact (IsOpPosDefKernel K)] [hL : Fact (IsOpPosDefKernel L)]
     (hKL : IsOpKernelLe K L) :
@@ -140,7 +138,8 @@ private lemma opRadonNikodymOp_nonneg_and_fac (K L : S → S → (H →L[ℂ] H)
         K s t := by
   let hKL_sc := (isOpKernelLe_iff_scalarKernel hK.out hL.out).mp hKL
   let j := aronszajnInclusion (scalarKernel K) (scalarKernel L) hKL_sc
-  have hT_def : opRadonNikodymOp K L hKL = j.comp j.adjoint := rfl
+  have hT_def : opRadonNikodymOp K L hKL = j.comp j.adjoint := by
+    rw [opRadonNikodymOp_def, scalarRadonNikodymOp_def]
   refine ⟨?_, fun s t ↦ ?_⟩
   · rw [hT_def]
     exact ContinuousLinearMap.nonneg_iff_isPositive.mpr
@@ -151,10 +150,10 @@ private lemma opRadonNikodymOp_nonneg_and_fac (K L : S → S → (H →L[ℂ] H)
     rw [ContinuousLinearMap.adjoint_inner_right, ← happ,
       ← ContinuousLinearMap.adjoint_inner_left,
       show j.adjoint (factorOp L s a) = factorOp K s a by
+        rw [factorOp_apply, kernelFeature_def, factorOp_apply, kernelFeature_def]
         exact adjoint_aronszajnInclusion_kerFun (scalarKernel K) (scalarKernel L) hKL_sc (s, a),
       inner_factorOp]
 
-omit [MeasurableSpace H] [BorelSpace H] [SecondCountableTopology H] in
 /-- If `K ≤ L` and `L` satisfies Hilbert–Schmidt square-summability along a Hilbert basis `b` of
 `KernelFactorSpace L`, then the dominated family `(V_L(s)^* T^{1/2} b_i)_{i : ι}` is also
 square-summable. -/
@@ -224,7 +223,7 @@ theorem summable_dominated_of_summable (K L : S → S → (H →L[ℂ] H))
     rw [← congrArg Complex.re hparseval, Complex.re_tsum (b.summable_inner_mul_inner _ _)]
     refine tsum_congr fun i ↦ (re_inner_mul_symm _ _).symm
   have hle_j (j : κ) : (⟪e j, K s s (e j)⟫_ℂ).re ≤ (⟪e j, L s s (e j)⟫_ℂ).re := by
-    simpa using hKL 1 (fun _ ↦ s) (fun _ ↦ e j)
+    simpa using (isOpKernelLe_iff _ _).mp hKL 1 (fun _ ↦ s) (fun _ ↦ e j)
   have henn_L :
       (∑' j : κ, ENNReal.ofReal ((⟪e j, L s s (e j)⟫_ℂ).re)) ≠ ⊤ := by
     have hstep1 :
@@ -280,6 +279,7 @@ theorem summable_dominated_of_summable (K L : S → S → (H →L[ℂ] H))
 /-- `dominatedGaussianKernelProcess K L hKL b` is a genuine `H`-valued Gaussian process whenever
 `L` satisfies Hilbert–Schmidt square-summability along `b`. -/
 theorem isGaussianProcess_dominatedGaussianKernelProcess
+    [MeasurableSpace H] [BorelSpace H]
     (K L : S → S → (H →L[ℂ] H))
     [Fact (IsOpPosDefKernel K)] [Fact (IsOpPosDefKernel L)]
     (hKL : IsOpKernelLe K L) (b : HilbertBasis ι ℂ (KernelFactorSpace L))
@@ -297,7 +297,7 @@ theorem integral_dominatedGaussianKernelProcess_eq_zero
     ∫ ω, dominatedGaussianKernelProcess K L hKL b t ω ∂stdGaussianMeasure ι = 0 :=
   integral_gaussianSeries_eq_zero (summable_dominated_of_summable K L hKL b htrL t)
 
-/-- **Dominated Covariance Identity** (Corollary 3.5, eq. `\eqref{eq:c8}`):
+/-- **Dominated Covariance Identity** (Corollary 3.5, Eq. (3.9)):
 `𝔼[⟨a, W_K(s)⟩_H * ⟨W_K(t), c⟩_H] = ⟨a, K(s, t) c⟩_H`. -/
 theorem integral_inner_dominatedGaussianKernelProcess
     (K L : S → S → (H →L[ℂ] H))
@@ -332,7 +332,7 @@ theorem integral_inner_dominatedGaussianKernelProcess
     ← ContinuousLinearMap.comp_apply T (factorOp L t),
     ← ContinuousLinearMap.comp_apply (factorOp L s).adjoint, hfacK]
 
-/-- **Dominated Rank-One Operator Integral Decomposition** (Corollary 3.5, eq. `\eqref{eq:C8}`):
+/-- **Dominated Rank-One Operator Integral Decomposition** (Corollary 3.5, Eq. (3.8)):
 `K(s, t) = ∫_Ω |W_K(s)⟩⟨W_K(t)| dℙ` as a Bochner integral in `H →L[ℂ] H`. -/
 theorem integral_rankOne_dominatedGaussianKernelProcess
     (K L : S → S → (H →L[ℂ] H))
@@ -365,8 +365,8 @@ theorem integral_rankOne_dominatedGaussianKernelProcess
               Complex.conj_ofReal, mul_smul, Complex.coe_smul]
           bound := ⟨1, zero_lt_one, fun _ _ ↦ by simp [norm_rankOne]⟩ }
     have hmeas : AEStronglyMeasurable φ (stdGaussianMeasure ι) :=
-      hcont.comp_aestronglyMeasurable₂ hmem_s.aemeasurable.aestronglyMeasurable
-        hmem_t.aemeasurable.aestronglyMeasurable
+      hcont.comp_aestronglyMeasurable₂ hmem_s.aestronglyMeasurable
+        hmem_t.aestronglyMeasurable
     refine Integrable.mono' (hmem_s.norm.integrable_mul hmem_t.norm) hmeas
       (Filter.Eventually.of_forall fun ω ↦ ?_)
     rw [norm_rankOne]
@@ -398,13 +398,13 @@ def cpKernel (ψ : A →CP (H →L[ℂ] H)) (a b : A) : H →L[ℂ] H :=
 
 /-- Definitional unfolding of `cpKernel`. -/
 theorem cpKernel_def (ψ : A →CP (H →L[ℂ] H)) (a b : A) :
-    cpKernel ψ a b = ψ (star a * b) :=
+    cpKernel ψ a b = ψ (star a * b) := by
   rfl
 
 /-- Evaluation formula for `cpKernel`. -/
 @[simp, grind =]
 theorem cpKernel_apply (ψ : A →CP (H →L[ℂ] H)) (a b : A) :
-    cpKernel ψ a b = ψ (star a * b) :=
+    cpKernel ψ a b = ψ (star a * b) := by
   rfl
 
 /-- `cpKernel ψ` is an operator-valued positive definite kernel on `A × A`. -/
@@ -412,7 +412,7 @@ theorem isOpPosDefKernel_cpKernel (ψ : A →CP (H →L[ℂ] H)) :
     IsOpPosDefKernel (cpKernel ψ) := by
   have hstar (x : A) : ψ (star x) = star (ψ x) :=
     ψ.toLinearMap.map_star_of_cstarMatrix_fin_two (ψ.map_cstarMatrix_nonneg' 2) x
-  refine ⟨fun a b ↦ ?_, fun n a ξ ↦ ?_⟩
+  refine (isOpPosDefKernel_iff _).mpr ⟨fun a b ↦ ?_, fun n a ξ ↦ ?_⟩
   · simp only [cpKernel_apply, ← ContinuousLinearMap.star_eq_adjoint, ← hstar, star_mul, star_star]
   · have hexM :
         ∃ M : CStarMatrix (Fin n) (Fin n) A,
@@ -455,7 +455,7 @@ theorem isOpPosDefKernel_cpKernel (ψ : A →CP (H →L[ℂ] H)) :
     exact Finset.sum_nonneg fun _ _ ↦ inner_self_nonneg (𝕜 := ℂ)
 
 /-- `Fact` instance registering positive definiteness of `cpKernel ψ`. -/
-instance instFactIsOpPosDefKernelCpKernel (ψ : A →CP (H →L[ℂ] H)) :
+scoped instance instFactIsOpPosDefKernelCpKernel (ψ : A →CP (H →L[ℂ] H)) :
     Fact (IsOpPosDefKernel (cpKernel ψ)) :=
   ⟨isOpPosDefKernel_cpKernel ψ⟩
 
@@ -570,17 +570,17 @@ def kernelStinespringOp (ψ : A →CP (H →L[ℂ] H)) : H →L[ℂ] KernelFacto
 /-- Evaluation of `kernelStinespringOp ψ` on `h : H`. -/
 @[simp, grind =]
 theorem kernelStinespringOp_apply (ψ : A →CP (H →L[ℂ] H)) (h : H) :
-    kernelStinespringOp ψ h = kernelFeature (cpKernel ψ) 1 h :=
-  rfl
+    kernelStinespringOp ψ h = kernelFeature (cpKernel ψ) 1 h := by
+  rw [kernelStinespringOp, factorOp_apply]
 
-/-- Factorization identity `V(a) = π_ψ(a) ∘ V_ψ` (eq. `\eqref{eq:d5}`). -/
+/-- Factorization identity `V(a) = π_ψ(a) ∘ V_ψ` (Eq. (4.5)). -/
 theorem factorOp_cpKernel_eq_rep_comp_op (ψ : A →CP (H →L[ℂ] H)) (a : A) :
     factorOp (cpKernel ψ) a = (kernelStinespringRep ψ a).comp (kernelStinespringOp ψ) := by
   refine ContinuousLinearMap.ext fun h ↦ ?_
   simp [factorOp_apply, kernelStinespringOp_apply]
 
 /-- **Stinespring Dilation Identity via Kernels** (Corollary 4.1,
-eq. `\eqref{eq:d1}`): `V_ψ^* π_ψ(a) V_ψ = ψ(a)` for every `a : A`. -/
+Eq. (4.1)): `V_ψ^* π_ψ(a) V_ψ = ψ(a)` for every `a : A`. -/
 @[simp, grind =]
 theorem kernelStinespringOp_adjoint_comp_rep_comp_op (ψ : A →CP (H →L[ℂ] H)) (a : A) :
     (kernelStinespringOp ψ).adjoint.comp
@@ -591,6 +591,7 @@ theorem kernelStinespringOp_adjoint_comp_rep_comp_op (ψ : A →CP (H →L[ℂ] 
 
 /-- Canonical bundled **Stinespring dilation** `(KernelFactorSpace (cpKernel ψ),
 kernelStinespringRep ψ, kernelStinespringOp ψ)` of `ψ` (Corollary 4.1). -/
+@[expose]
 def kernelStinespringDilation (ψ : A →CP (H →L[ℂ] H)) :
     CStarAlgebra.StinespringDilation.{max u v} ψ.toLinearMap where
   Space := KernelFactorSpace (cpKernel ψ)
@@ -668,8 +669,8 @@ private lemma commute_kernelStinespringRep_of_factor (φ ψ : A →CP (H →L[�
     have hLHS :
         ⟪kernelFeature (cpKernel ψ) a ξ, T (kernelFeature (cpKernel ψ) (c * b) η)⟫_ℂ =
           ⟪ξ, φ (star a * (c * b)) η⟫_ℂ := by
-      change ⟪factorOp (cpKernel ψ) a ξ, T (factorOp (cpKernel ψ) (c * b) η)⟫_ℂ = _
-      rw [← ContinuousLinearMap.adjoint_inner_right, ← ContinuousLinearMap.comp_apply,
+      rw [← factorOp_apply, ← factorOp_apply,
+        ← ContinuousLinearMap.adjoint_inner_right, ← ContinuousLinearMap.comp_apply,
         ← ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_assoc,
         hfac a (c * b), cpKernel_apply]
     have hRHS :
@@ -677,9 +678,9 @@ private lemma commute_kernelStinespringRep_of_factor (φ ψ : A →CP (H →L[�
             kernelStinespringRep ψ c (T (kernelFeature (cpKernel ψ) b η))⟫_ℂ =
           ⟪ξ, φ (star a * (c * b)) η⟫_ℂ := by
       rw [← ContinuousLinearMap.adjoint_inner_left, ← ContinuousLinearMap.star_eq_adjoint,
-        ← map_star, kernelStinespringRep_apply_kernelFeature]
-      change ⟪factorOp (cpKernel ψ) (star c * a) ξ, T (factorOp (cpKernel ψ) b η)⟫_ℂ = _
-      rw [← ContinuousLinearMap.adjoint_inner_right, ← ContinuousLinearMap.comp_apply,
+        ← map_star, kernelStinespringRep_apply_kernelFeature,
+        ← factorOp_apply, ← factorOp_apply,
+        ← ContinuousLinearMap.adjoint_inner_right, ← ContinuousLinearMap.comp_apply,
         ← ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_assoc,
         hfac (star c * a) b, cpKernel_apply, star_mul, star_star, mul_assoc]
     exact hLHS.trans hRHS.symm
@@ -708,7 +709,8 @@ dominance `K_φ ≤ K_ψ` (Section 4, Corollary 4.2). -/
 theorem isCPMapLe_iff_isOpKernelLe (φ ψ : A →CP (H →L[ℂ] H)) :
     IsCPMapLe φ ψ ↔ IsOpKernelLe (cpKernel φ) (cpKernel ψ) := by
   constructor
-  · rintro ⟨δ, hδ⟩ n a ξ
+  · rintro ⟨δ, hδ⟩
+    refine (isOpKernelLe_iff _ _).mpr fun n a ξ ↦ ?_
     have hsplit :
         (∑ i : Fin n, ∑ j : Fin n, ⟪ξ i, cpKernel ψ (a i) (a j) (ξ j)⟫_ℂ) =
           (∑ i : Fin n, ∑ j : Fin n, ⟪ξ i, cpKernel φ (a i) (a j) (ξ j)⟫_ℂ) +
@@ -718,7 +720,7 @@ theorem isCPMapLe_iff_isOpKernelLe (φ ψ : A →CP (H →L[ℂ] H)) :
       rw [← Finset.sum_add_distrib]
       refine Finset.sum_congr rfl fun j _ ↦ ?_
       simp only [cpKernel_apply, ← hδ (star (a i) * a j), add_apply, inner_add_right]
-    have hnn := (isOpPosDefKernel_cpKernel δ).2 n a ξ
+    have hnn := ((isOpPosDefKernel_iff _).mp (isOpPosDefKernel_cpKernel δ)).2 n a ξ
     rw [hsplit, Complex.add_re]
     linarith
   · intro hKL
@@ -753,7 +755,7 @@ theorem isCPMapLe_iff_isOpKernelLe (φ ψ : A →CP (H →L[ℂ] H)) :
       kernelStinespringOp_adjoint_comp_rep_comp_op]
 
 /-- **Belavkin's Non-Commutative Radon–Nikodym Theorem for Completely Positive Maps**
-(Corollary 4.2, eq. `\eqref{eq:D2}`): for completely positive maps
+(Corollary 4.2, Eq. (4.2)): for completely positive maps
 `φ, ψ : A →CP (H →L[ℂ] H)`, `φ ≤ ψ` if and only if there exists a unique positive operator
 `0 ≤ T ≤ 1` in the commutant `π_ψ(A)'` such that
 `φ(a) = V_ψ^* T^{1/2} π_ψ(a) T^{1/2} V_ψ` for all `a : A`. -/
@@ -824,10 +826,9 @@ universe u v w
 
 variable {A : Type u} {H : Type v} {ι : Type w} [CStarAlgebra A] [PartialOrder A]
   [StarOrderedRing A] [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-  [MeasurableSpace H] [BorelSpace H] [SecondCountableTopology H]
 
 /-- **Gaussian Process Representation of a Completely Positive Map** (Corollary 4.3,
-eq. `\eqref{eq:d7}`): given a Hilbert basis `b` of `KernelFactorSpace (cpKernel ψ)`, defines
+Eq. (4.7)): given a Hilbert basis `b` of `KernelFactorSpace (cpKernel ψ)`, defines
 `W_ψ(a) = ∑' i, (V_ψ(a)^* b_i) Z_i = ∑' i, ((π_ψ(a) V_ψ)^* b_i) Z_i`. -/
 def cpGaussianProcess (ψ : A →CP (H →L[ℂ] H))
     (b : HilbertBasis ι ℂ (KernelFactorSpace (cpKernel ψ))) (a : A) :
@@ -840,12 +841,13 @@ theorem cpGaussianProcess_eq_rep_op (ψ : A →CP (H →L[ℂ] H))
     cpGaussianProcess ψ b a =
       gaussianSeries
         (fun i ↦ ((kernelStinespringRep ψ a).comp (kernelStinespringOp ψ)).adjoint (b i)) := by
-  rw [← factorOp_cpKernel_eq_rep_comp_op]
-  rfl
+  rw [cpGaussianProcess, gaussianKernelProcess_def, ← factorOp_cpKernel_eq_rep_comp_op]
 
 /-- Under Hilbert–Schmidt square-summability, `cpGaussianProcess ψ b` is a genuine `H`-valued
 Gaussian process (`ProbabilityTheory.IsGaussianProcess`). -/
-theorem isGaussianProcess_cpGaussianProcess (ψ : A →CP (H →L[ℂ] H))
+theorem isGaussianProcess_cpGaussianProcess
+    [MeasurableSpace H] [BorelSpace H]
+    (ψ : A →CP (H →L[ℂ] H))
     (b : HilbertBasis ι ℂ (KernelFactorSpace (cpKernel ψ)))
     (htr : ∀ a, Summable (fun i : ι ↦ ‖(factorOp (cpKernel ψ) a).adjoint (b i)‖ ^ 2)) :
     IsGaussianProcess (cpGaussianProcess ψ b) (stdGaussianMeasure ι) :=
@@ -871,7 +873,7 @@ theorem integral_inner_cpGaussianProcess (ψ : A →CP (H →L[ℂ] H))
   integral_inner_gaussianKernelProcess (cpKernel ψ) b htr a c ξ η
 
 /-- **Direct Integral Gaussian Representation of a Completely Positive Map** (Corollary 4.3,
-eq. `\eqref{eq:d7}`): `ψ(a^* c) = ∫_Ω |W_ψ(a)⟩⟨W_ψ(c)| dℙ` as a Bochner integral in `H →L[ℂ] H`. -/
+Eq. (4.7)): `ψ(a^* c) = ∫_Ω |W_ψ(a)⟩⟨W_ψ(c)| dℙ` as a Bochner integral in `H →L[ℂ] H`. -/
 theorem integral_rankOne_cpGaussianProcess (ψ : A →CP (H →L[ℂ] H))
     (b : HilbertBasis ι ℂ (KernelFactorSpace (cpKernel ψ)))
     (htr : ∀ a, Summable (fun i : ι ↦ ‖(factorOp (cpKernel ψ) a).adjoint (b i)‖ ^ 2))
@@ -884,7 +886,9 @@ theorem integral_rankOne_cpGaussianProcess (ψ : A →CP (H →L[ℂ] H))
 /-- **Trace-Class Existence for CP Gaussian Realizations** (Corollary 4.3): if `ψ(a^* a)` is
 trace-class with respect to some Hilbert basis of `H` for every `a : A`, there exists a zero-mean
 `H`-valued Gaussian process realizing `ψ(a^* c) = ∫_Ω |W_ψ(a)⟩⟨W_ψ(c)| dℙ`. -/
-theorem exists_cpGaussianProcess_of_traceClass {κ : Type*} (ψ : A →CP (H →L[ℂ] H))
+theorem exists_cpGaussianProcess_of_traceClass {κ : Type*}
+    [MeasurableSpace H] [BorelSpace H]
+    (ψ : A →CP (H →L[ℂ] H))
     (e : HilbertBasis κ ℂ H)
     (htr : ∀ a, Summable (fun j : κ ↦ (⟪e j, ψ (star a * a) (e j)⟫_ℂ).re)) :
     ∃ (w : Type (max u v)) (b : HilbertBasis w ℂ (KernelFactorSpace (cpKernel ψ))),
@@ -898,6 +902,7 @@ theorem exists_cpGaussianProcess_of_traceClass {κ : Type*} (ψ : A →CP (H →
 finite-dimensional over `ℂ`, every completely positive map `ψ : A →CP (H →L[ℂ] H)` admits a
 zero-mean `H`-valued Gaussian process realizing `ψ(a^* c) = ∫_Ω |W_ψ(a)⟩⟨W_ψ(c)| dℙ`. -/
 theorem exists_cpGaussianProcess_of_finiteDimensional [FiniteDimensional ℂ H]
+    [MeasurableSpace H] [BorelSpace H]
     (ψ : A →CP (H →L[ℂ] H)) :
     ∃ (w : Type (max u v)) (b : HilbertBasis w ℂ (KernelFactorSpace (cpKernel ψ))),
       IsGaussianProcess (cpGaussianProcess ψ b) (stdGaussianMeasure w) ∧
@@ -964,7 +969,7 @@ def unitIdKernel (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H] :
 theorem isOpPosDefKernel_unitIdKernel (H : Type*) [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] [CompleteSpace H] :
     IsOpPosDefKernel (unitIdKernel H) := by
-  refine ⟨fun _ _ ↦ ContinuousLinearMap.adjoint_id, fun n s a ↦ ?_⟩
+  refine (isOpPosDefKernel_iff _).mpr ⟨fun _ _ ↦ ContinuousLinearMap.adjoint_id, fun n s a ↦ ?_⟩
   have hsum :
       (∑ i : Fin n, ∑ j : Fin n, ⟪a i, unitIdKernel H (s i) (s j) (a j)⟫_ℂ) =
         ⟪∑ i : Fin n, a i, ∑ j : Fin n, a j⟫_ℂ := by
@@ -975,7 +980,7 @@ theorem isOpPosDefKernel_unitIdKernel (H : Type*) [NormedAddCommGroup H]
   exact inner_self_nonneg (𝕜 := ℂ)
 
 /-- `Fact` instance registering positive definiteness of `unitIdKernel H`. -/
-instance instFactIsOpPosDefKernelUnitIdKernel (H : Type*) [NormedAddCommGroup H]
+scoped instance instFactIsOpPosDefKernelUnitIdKernel (H : Type*) [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] [CompleteSpace H] : Fact (IsOpPosDefKernel (unitIdKernel H)) :=
   ⟨isOpPosDefKernel_unitIdKernel H⟩
 

@@ -9,34 +9,37 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2411_07496.ComplexityChainRule
-public import Papers.arxiv_2411_07496.DinkelbachConvergence
-public import Papers.arxiv_2411_07496.QuadraticConvergence
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Papers.arxiv_2411_07496.IterateBounds
 
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Papers.arxiv_2411_07496.ComplexityChainRule
+import Papers.arxiv_2411_07496.DinkelbachConvergence
+import Papers.arxiv_2411_07496.MajorizationAndTrajectories
+import Papers.arxiv_2411_07496.QuadraticConvergence
 import Papers.arxiv_2411_07496.SubdiffCalculus
 
 /-!
-# Iteration Complexity, Pointwise Counterexample, and Joint Non-Vacuity (`arXiv:2411.07496`)
+# Iteration Complexity, Pointwise Counterexample, and Joint Non-Vacuity (`arXiv:2411.07496v2`)
 
 Ergodic and best-iterate `O(T^{-p}) + O(T^{(p-1)/2})` criticality rates, `p = 1 / 3`
 `O(T^{-1/3})` rate, and `O(1 / ε^3)` `IsEpsCriticalPoint` iteration complexity for both
 `FADMM-D` and `FADMM-Q`, together with a trajectory-level counterexample refuting the literal
-pointwise `t = 1` wording in `\label{theorem:complexity}` and a non-degenerate joint non-vacuity
+pointwise `t = 1` wording in Theorem 6.3 and a non-degenerate joint non-vacuity
 witness on `EuclideanSpace ℝ (Fin 2)` for Ganzhao Yuan, *ADMM for Structured Fractional
-Minimization* (`arXiv:2411.07496`).
+Minimization* (`arXiv:2411.07496v2`).
 
 ## Main declarations
 
 * `Papers.arxiv_2411_07496.fadmmYCheck`: companion unsmoothed proximal point `y̌^{t+1}` along
   the trajectory.
 * `Papers.arxiv_2411_07496.theorem_complexity_D`: ergodic and best-iterate iteration complexity
-  for `FADMM-D` (`\label{theorem:complexity}`, Parts (a) and (c)).
+  for `FADMM-D` (Theorem 6.3, Parts (a) and (c)).
 * `Papers.arxiv_2411_07496.theorem_complexity_Q`: ergodic and best-iterate iteration complexity
-  for `FADMM-Q` (`\label{theorem:complexity}`, Parts (b) and (c)).
+  for `FADMM-Q` (Theorem 6.3, Parts (b) and (c)).
 * `Papers.arxiv_2411_07496.theorem_complexity_pointwise_counterexample`: genuine trajectory
   satisfying all standing hypotheses for both `FADMM-D` and `FADMM-Q` with `critResidual ≥ 1 / 8`
   at `t = 1`.
@@ -46,15 +49,15 @@ Minimization* (`arXiv:2411.07496`).
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2411.07496`):
-* `main.tex:624-626`.
-* `main.tex:2024-2037`.
+Read against `main.tex` (`arXiv:2411.07496v2`):
+* `main.tex:687–689` (Theorem 6.3).
+* `main.tex:1958–2105` (Appendix F, proof of Theorem 6.3).
 
 ## Formalization notes
 
-* `\label{theorem:complexity}` (`main.tex:625`) writes free `t` in `Crit(W^t) ≤ ...` rather
+* Theorem 6.3 (`main.tex:687–689`) writes free `t` in `Crit(W^t) ≤ ...` rather
   than `(1/T) ∑_{t=1}^T Crit(W^t)` and `∃ 1 ≤ t_bar ≤ T, Crit(W^{t_bar}) ≤ ...` as proved in
-  `\label{eq:final:QT}` (`main.tex:2026-2036`); refuted at `t = 1` by
+  Appendix F (`main.tex:2093–2105`); refuted at `t = 1` by
   `theorem_complexity_pointwise_counterexample` and proved in ergodic / best-iterate form in
   `theorem_complexity_D` and `theorem_complexity_Q`. See `Papers/arxiv_2411_07496/README.md`.
 -/
@@ -69,7 +72,7 @@ open Filter Set Topology
 open scoped ENNReal NNReal Pointwise InnerProductSpace Gradient
 
 /-- Companion nonsmooth proximal point `y̌^{t+1} = Prox(b^t; h, μ^t + 1 / β^t)` along an `FADMM`
-trajectory (`\label{alg:main}` Step S5). -/
+trajectory (Algorithm 1, Step S5). -/
 def fadmmYCheck {X Y : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
     [NormedAddCommGroup Y] [InnerProductSpace ℝ Y]
     (A : X →L[ℝ] Y) (h : Y → ℝ) (β₀ ξ p χ : ℝ) (x : ℕ → X) (y z : ℕ → Y) (t : ℕ) : Y :=
@@ -84,7 +87,7 @@ theorem fadmmYCheck_def {X Y : Type*} [NormedAddCommGroup X] [InnerProductSpace 
         (penaltySeq β₀ ξ p t) (smoothSeq β₀ ξ p χ t) := by
   rfl
 
-/-! ### Shared Ergodic-to-Complexity Reduction (`\label{app:theorem:complexity}` Part (c)) -/
+/-! ### Shared Ergodic-to-Complexity Reduction (Appendix F, Theorem 6.3 Part (c)) -/
 
 section ComplexityEngine
 
@@ -337,7 +340,7 @@ section ComplexityTheorems
 variable {X Y : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X] [CompleteSpace X]
   [NormedAddCommGroup Y] [InnerProductSpace ℝ Y] [CompleteSpace Y]
 
-/-- Iteration complexity of `FADMM-D` (`\label{theorem:complexity}` Parts (a) and (c)):
+/-- Iteration complexity of `FADMM-D` (Theorem 6.3, Parts (a) and (c)):
 for `p ∈ (0, 1)`, both the ergodic criticality average and a best iterate satisfy
 `O(T^{-p}) + O(T^{(p-1)/2})`, yielding `O(T^{-1/3})` at `p = 1/3` and an `IsEpsCriticalPoint`
 within `T ≥ O(1 / ε^3)` iterations. -/
@@ -395,7 +398,7 @@ theorem theorem_complexity_D
       exact ⟨h1, h2, h3, h4⟩)
     hrate
 
-/-- Iteration complexity of `FADMM-Q` (`\label{theorem:complexity}` Parts (b) and (c)):
+/-- Iteration complexity of `FADMM-Q` (Theorem 6.3, Parts (b) and (c)):
 for `p ∈ (0, 1)`, both the ergodic criticality average and a best iterate satisfy
 `O(T^{-p}) + O(T^{(p-1)/2})`, yielding `O(T^{-1/3})` at `p = 1/3` and an `IsEpsCriticalPoint`
 within `T ≥ O(1 / ε^3)` iterations. -/
@@ -551,10 +554,10 @@ private lemma isMinOn_closedBall_prox_of_mem {E : Type*} [NormedAddCommGroup E]
 
 end WitnessHelpers
 
-/-! ### Pointwise Counterexample (`\label{theorem:complexity}`, `main.tex:625`) -/
+/-! ### Pointwise Counterexample (Theorem 6.3, `main.tex:687–689`) -/
 
-/-- Trajectory-level counterexample for the free-`t` wording in `\label{theorem:complexity}`
-(`main.tex:625`): on `EuclideanSpace ℝ (Fin 1)` with `A = id ≠ 0` and `p = 1 / 3`, all standing
+/-- Trajectory-level counterexample for the free-`t` wording in Theorem 6.3
+(`main.tex:687–689`): on `EuclideanSpace ℝ (Fin 1)` with `A = id ≠ 0` and `p = 1 / 3`, all standing
 and algorithmic assumptions hold for both `FADMM-D` and `FADMM-Q`, yet at `t = 1` we have
 `critResidual ... ≥ 1 / 8 > 0`, refuting any `O(T^{-p}) + O(T^{(p-1)/2})` or `≤ ε` bound that
 leaves `t` free instead of quantifying `∃ 1 ≤ t_bar ≤ T` or the ergodic average over `[1, T]`. -/

@@ -93,7 +93,12 @@ def sBoxCircuit : RevCircuit 4 :=
     .ccx 1 3 2 (by decide) (by decide) (by decide) ]
 
 /-- Explicit 4-qubit ancilla-free NCT quantum circuit implementing `S⁻¹` as the exact gate-by-gate
-reverse of `sBoxCircuit` (`2` NOT, `5` CNOT, `4` CCNOT, cost `27`, depth `33`). -/
+reverse of `sBoxCircuit` (`2` NOT, `5` CNOT, `4` CCNOT, `11` gates, cost `27`, depth `33`).
+Table 2 (`main.tex:358, 371`) tabulates a `10`-gate `(4, 2, 4)` `S⁻¹` circuit of cost `26` and
+depth `32` (with `FIGURE11b.png` absent from `.source/`); `Resources.lean` verifies a depth-`32`,
+`11`-gate cost-`27` variant (`sBoxInvDepth32Circuit`) and proves `(4, 2, 4)` cannot realize
+`presentSboxInv` (`not_exists_revCircuit_table2SBoxInvProfile`), establishing tight `RevCircuit 4`
+lower bounds (`NOT ≥ 1`, `CCNOT ≥ 4`, `CNOT ≥ 3` at `CCNOT ≤ 4`, `quantumCost ≥ 24`). -/
 def sBoxInvCircuit : RevCircuit 4 :=
   sBoxCircuit.reverse
 

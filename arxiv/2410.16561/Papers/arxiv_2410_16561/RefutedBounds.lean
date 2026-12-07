@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tao Sun, Xinwang Liu, Kun Yuan, "Revisiting
    Gradient Normalization and Clipping for Nonconvex SGD under Heavy-Tailed Noise: Necessity,
-   Sufficiency, and Acceleration", arXiv:2410.16561 (v1), https://arxiv.org/abs/2410.16561.
+   Sufficiency, and Acceleration", arXiv:2410.16561 (v4), https://arxiv.org/abs/2410.16561.
    Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -28,12 +28,12 @@ import Mathlib.Tactic.Positivity
 import TauCeti.Probability.Independence.InfinitePi
 
 /-!
-# Counterexamples to Four Refuted Convergence Bounds (`arXiv:2410.16561v1`)
+# Counterexamples to Four Refuted Convergence Bounds (`arXiv:2410.16561v4`)
 
 Explicit, convention-independent, zero-`sorry` counterexamples on `ℝ` and `Measure.infinitePi`
 (complementing `exists_joint_standing_assumptions_witness`) disproving Theorem 1,
 Theorem 3, Theorem 5, and Proposition 1 of
-`arXiv:2410.16561v1` under all standing and local hypotheses, using standard Lean axioms only.
+`arXiv:2410.16561v4` under all standing and local hypotheses, using standard Lean axioms only.
 -/
 
 public section

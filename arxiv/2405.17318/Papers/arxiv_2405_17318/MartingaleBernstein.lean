@@ -30,50 +30,50 @@ product Rademacher space (`arXiv:2405.17318`, under standard Lean axioms).
 
 ## Main declarations
 
-- `Papers.«arxiv-2405.17318».prefixSplice`: splices the first `k` coordinates of `z` with the
+- `Papers.arxiv_2405_17318.prefixSplice`: splices the first `k` coordinates of `z` with the
   remaining coordinates of `w` on `Fin n → 𝓏`.
-- `Papers.«arxiv-2405.17318».condPrefixExpectation`: marginal expectation of `f` holding the first
+- `Papers.arxiv_2405_17318.condPrefixExpectation`: marginal expectation of `f` holding the first
   `k` coordinates fixed at `z`.
-- `Papers.«arxiv-2405.17318».deviationFun`,
-  `Papers.«arxiv-2405.17318».deviationFun_eq_integral_sub`,
-  `Papers.«arxiv-2405.17318».sum_deviationFun_eq_sub_integral`: coordinate martingale-difference
+- `Papers.arxiv_2405_17318.deviationFun`,
+  `Papers.arxiv_2405_17318.deviationFun_eq_integral_sub`,
+  `Papers.arxiv_2405_17318.sum_deviationFun_eq_sub_integral`: coordinate martingale-difference
   deviation $g_i$ and its telescoping decomposition.
-- `Papers.«arxiv-2405.17318».prefixSigmaAlgebra`,
-  `Papers.«arxiv-2405.17318».condPrefixExpectation_ae_eq_condExp`,
-  `Papers.«arxiv-2405.17318».deviationFun_ae_eq_condExp_sub`: almost-everywhere identification of
+- `Papers.arxiv_2405_17318.prefixSigmaAlgebra`,
+  `Papers.arxiv_2405_17318.condPrefixExpectation_ae_eq_condExp`,
+  `Papers.arxiv_2405_17318.deviationFun_ae_eq_condExp_sub`: almost-everywhere identification of
   `condPrefixExpectation` and `deviationFun` with measure-theoretic conditional expectations under
   `iIndepFun Z P`.
-- `Papers.«arxiv-2405.17318».stepCondVar`,
-  `Papers.«arxiv-2405.17318».integral_deviationFun_update_eq_zero`,
-  `Papers.«arxiv-2405.17318».stepCondVar_eq_variance`,
-  `Papers.«arxiv-2405.17318».stepCondVar_le_integral_sub_sq`: conditional step variance, centered
+- `Papers.arxiv_2405_17318.stepCondVar`,
+  `Papers.arxiv_2405_17318.integral_deviationFun_update_eq_zero`,
+  `Papers.arxiv_2405_17318.stepCondVar_eq_variance`,
+  `Papers.arxiv_2405_17318.stepCondVar_le_integral_sub_sq`: conditional step variance, centered
   martingale-difference property, `ProbabilityTheory.variance` identity, and quadratic difference
   bound.
-- `Papers.«arxiv-2405.17318».maxDeviation`,
-  `Papers.«arxiv-2405.17318».supSumCondVar`: supremum upper deviation $b$ and supremum sum of
+- `Papers.arxiv_2405_17318.maxDeviation`,
+  `Papers.arxiv_2405_17318.supSumCondVar`: supremum upper deviation $b$ and supremum sum of
   conditional variances $\hat{v}$.
-- `Papers.«arxiv-2405.17318».mgf_sub_integral_le_exp_bennettPhi`,
-  `Papers.«arxiv-2405.17318».measureReal_sub_integral_ge_le_exp_bennettRate`,
-  `Papers.«arxiv-2405.17318».measureReal_sub_integral_ge_le_exp_bernstein`,
-  `Papers.«arxiv-2405.17318».mcdiarmid_bernstein_ge_le`,
-  `Papers.«arxiv-2405.17318».measureReal_abs_sub_integral_ge_le_two_mul_exp_bernstein`:
+- `Papers.arxiv_2405_17318.mgf_sub_integral_le_exp_bennettPhi`,
+  `Papers.arxiv_2405_17318.measureReal_sub_integral_ge_le_exp_bennettRate`,
+  `Papers.arxiv_2405_17318.measureReal_sub_integral_ge_le_exp_bernstein`,
+  `Papers.arxiv_2405_17318.mcdiarmid_bernstein_ge_le`,
+  `Papers.arxiv_2405_17318.measureReal_abs_sub_integral_ge_le_two_mul_exp_bernstein`:
   supermartingale Bennett MGF bound, one-sided Bennett and Bernstein tail bounds, supremum form,
   and two-sided Bernstein concentration inequality.
-- `Papers.«arxiv-2405.17318».exists_nontrivial_martingale_bernstein_witness`: concrete non-vacuity
+- `Papers.arxiv_2405_17318.exists_nontrivial_martingale_bernstein_witness`: concrete non-vacuity
   witness on a two-coordinate Rademacher product space with genuinely state-dependent conditional
   variance.
 
 ## Source correspondence
 
 - `ecc.tex` (`arXiv:2405.17318`):
-  - Equations `\label{eq:gi}`, `\label{eq:b}`, `\label{eq:v}` (`ecc.tex:1184-1195`) and martingale
+  - Equations (23)–(25) (`eq:gi`, `eq:b`, `eq:v`, `ecc.tex:1184-1195`) and martingale
     difference reductions (`ecc.tex:1243, 1254-1258`):
     `prefixSplice`, `condPrefixExpectation`, `deviationFun`, `deviationFun_eq_integral_sub`,
     `sum_deviationFun_eq_sub_integral`, `prefixSigmaAlgebra`,
     `condPrefixExpectation_ae_eq_condExp`, `deviationFun_ae_eq_condExp_sub`, `stepCondVar`,
     `integral_deviationFun_update_eq_zero`, `stepCondVar_eq_variance`,
     `stepCondVar_le_integral_sub_sq`, `maxDeviation`, `supSumCondVar`.
-  - Lemma `\label{l:Bern}` (`ecc.tex:1181-1199`) and its one-sided and two-sided applications
+  - Lemma 11 (`l:Bern`, `ecc.tex:1181-1199`) and its one-sided and two-sided applications
     (`ecc.tex:1264-1270`):
     `mgf_sub_integral_le_exp_bennettPhi`, `measureReal_sub_integral_ge_le_exp_bennettRate`,
     `measureReal_sub_integral_ge_le_exp_bernstein`, `mcdiarmid_bernstein_ge_le`,
@@ -81,8 +81,8 @@ product Rademacher space (`arXiv:2405.17318`, under standard Lean axioms).
 
 ## Formalization Notes
 
-In `ecc.tex` (`arXiv:2405.17318`), the display of `\label{l:Bern}`
-(`ecc.tex:1197`) writes threshold variable `t` on the left-hand side while quantifying
+In `ecc.tex` (`arXiv:2405.17318`), the display of Lemma 11 (`l:Bern`,
+`ecc.tex:1197`) writes threshold variable `t` on the left-hand side while quantifying
 `\varepsilon \ge 0` at `ecc.tex:1195` and writing `\varepsilon` in the right-hand exponent and in
 the subsequent application at `ecc.tex:1265`; our formalization uses a single threshold variable
 `ε` on both sides, states mutual independence `iIndepFun Z P` explicitly (as invoked at

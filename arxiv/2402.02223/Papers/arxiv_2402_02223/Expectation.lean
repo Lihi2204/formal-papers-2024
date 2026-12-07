@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Andrzej Dudek, Jarosław Grytczuk, Andrzej Ruciński, "Largest bipartite sub-matchings of a random
-ordered matching or a problem with socks", arXiv:2402.02223v1, https://arxiv.org/abs/2402.02223.
+ordered matching or a problem with socks", arXiv:2402.02223v2, https://arxiv.org/abs/2402.02223.
 Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -17,7 +17,7 @@ public import Papers.arxiv_2402_02223.EdgeLength
 Exact single-edge containment probability, expected sockuence `E[X_k^{(r)}]`, expected average
 sockuence `E[X̄^{(r)}]`, and expected normalized edge length `E[L̄^{(r)}]` for Andrzej Dudek,
 Jarosław Grytczuk, and Andrzej Ruciński, *Largest bipartite sub-matchings of a random ordered
-matching or a problem with socks* (`arXiv:2402.02223v1`, `main.tex`).
+matching or a problem with socks* (`arXiv:2402.02223v2`, `main.tex`).
 
 ## Main declarations
 

@@ -19,19 +19,18 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 /-!
 # Cauchy Flux Localization on Cubes and Generic $2$-Skeletons
 
-This module formalizes Lemmas 7.11 and 7.12 (`\label{lem:cube_localisation}` and
-`\label{lem:good_cubes}`) of Gui-Qiang G. Chen, Christopher Irving, and Monica Torres, *Extended
+This module formalizes Lemmas 7.11 and 7.12 of Gui-Qiang G. Chen, Christopher Irving, and Monica
+Torres, *Extended
 Divergence-Measure Fields, the Gauss-Green Formula and Cauchy Fluxes* (`arXiv:2410.09214v1`),
 building on `HyperplaneGoodSets` under standard Lean axioms.
 
 ## Main declarations & source correspondence
 
-- **Localization of the Cauchy flux to cube faces** (Lemma 7.11, `\label{lem:cube_localisation}`,
-  `\label{eq:cube_faces}`, `\label{eq:cube_faces_complement}`, lines 3045–3118):
+- **Localization of the Cauchy flux to cube faces** (Lemma 7.11, lines 3045–3118):
   `cauchyFluxMeasure_openCube_eq_sum_faces`, `complementCauchyFluxMeasure_openCube_eq_sum_faces`,
   `cauchyFlux_openCube_eq_sum_faces`, `complementCauchyFluxMeasure_openCube_apply_eq_sum_faces`.
 - **Almost-everywhere vanishing of collar limits on translated cube $2$-skeletons** (Lemma 7.12,
-  `\label{lem:good_cubes}`, lines 3127–3135 and 3366–3522):
+lines 3127–3135 and 3366–3522):
   `volume_preimage_proj_add_eq_zero`, `ae_translate_hasNullCubeTwoSkeleton`.
 
 ## Formalization notes
@@ -233,7 +232,7 @@ private lemma exists_exhaustionDomain_and_collarRadius {Ω : Set (Euc (Fin n))} 
     fun i c hc ↦ (collarCube_subset_thickening hab i
       ((min_le_right _ _).trans_lt (half_lt_self hη_pos)) c hc).trans hη_sub⟩
 
-/-- **Measure-level cube face localization** (Lemma 7.11, `\label{eq:cube_faces}`). -/
+/-- **Measure-level cube face localization** (Lemma 7.11). -/
 theorem cauchyFluxMeasure_openCube_eq_sum_faces {Ω : Set (Euc (Fin n))} {σ : SignM n}
     {μ : Measure (Euc (Fin n))} {ℱ : Set (Euc (Fin n)) → Set (Euc (Fin n)) → ℝ}
     (hℱ : IsCauchyFlux Ω σ μ ℱ) {a b : Fin n → ℝ} (hab : ∀ i : Fin n, a i < b i)
@@ -276,8 +275,8 @@ theorem cauchyFluxMeasure_openCube_eq_sum_faces {Ω : Set (Euc (Fin n))} {σ : S
           (hgood i).2) (isOpen_openCube _ _) (hCE_sub i (b i) (Or.inr rfl))
         (collarNeg_inter_openCube i (hr_le i))
 
-/-- **Measure-level exterior cube face localization** (Lemma 7.11,
-`\label{eq:cube_faces_complement}`). -/
+/-- **Measure-level exterior cube face localization** (Lemma 7.11
+). -/
 theorem complementCauchyFluxMeasure_openCube_eq_sum_faces {Ω : Set (Euc (Fin n))} {σ : SignM n}
     {μ : Measure (Euc (Fin n))} {ℱ : Set (Euc (Fin n)) → Set (Euc (Fin n)) → ℝ}
     (hℱ : IsCauchyFlux Ω σ μ ℱ) {a b : Fin n → ℝ} (hab : ∀ i : Fin n, a i < b i)
@@ -359,8 +358,8 @@ private lemma eval_face_sum_subset_frontier {a b : Fin n → ℝ} {S : Set (Euc 
     VectorMeasure.restrict_apply _ (isClosed_frontier.measurableSet.inter
       (measurableSet_coordHyperplane i (b i))) hS, heq (a i), heq (b i)]
 
-/-- **Localization of the Cauchy flux to cube faces** (Lemma 7.11, `\label{lem:cube_localisation}`,
-`\label{eq:cube_faces}`). -/
+/-- **Localization of the Cauchy flux to cube faces** (Lemma 7.11
+). -/
 theorem cauchyFlux_openCube_eq_sum_faces {Ω S : Set (Euc (Fin n))} {σ : SignM n}
     {μ : Measure (Euc (Fin n))} {ℱ : Set (Euc (Fin n)) → Set (Euc (Fin n)) → ℝ}
     (hℱ : IsCauchyFlux Ω σ μ ℱ) {a b : Fin n → ℝ} (hab : ∀ i : Fin n, a i < b i)
@@ -379,8 +378,8 @@ theorem cauchyFlux_openCube_eq_sum_faces {Ω S : Set (Euc (Fin n))} {σ : SignM 
     cauchyFluxMeasure_openCube_eq_sum_faces hℱ hab hQΩ hgood hskel,
     eval_face_sum_subset_frontier hS hSQ]
 
-/-- **Localization of the exterior Cauchy flux to cube faces** (Lemma 7.11,
-`\label{eq:cube_faces_complement}`). -/
+/-- **Localization of the exterior Cauchy flux to cube faces** (Lemma 7.11
+). -/
 theorem complementCauchyFluxMeasure_openCube_apply_eq_sum_faces {Ω S : Set (Euc (Fin n))}
     {σ : SignM n} {μ : Measure (Euc (Fin n))} {ℱ : Set (Euc (Fin n)) → Set (Euc (Fin n)) → ℝ}
     (hℱ : IsCauchyFlux Ω σ μ ℱ) {a b : Fin n → ℝ} (hab : ∀ i : Fin n, a i < b i)
@@ -550,8 +549,8 @@ private noncomputable def goodDirShearEquiv {n : ℕ} (hn : 2 ≤ n) :
           have hj1 : (j : ℕ) ≠ 1 := by omega
           simp only [hj2, hj0, hj1, ↓reduceIte]; ring }
 
-/-- **Almost-everywhere good hyperplanes and null $2$-skeletons under translation** (Lemma 7.12,
-`\label{lem:good_cubes}`). -/
+/-- **Almost-everywhere good hyperplanes and null $2$-skeletons under translation** (Lemma 7.12
+). -/
 theorem ae_translate_hasNullCubeTwoSkeleton {Ω : Set (Euc (Fin n))} (hΩ : IsOpen Ω)
     {μ : Measure (Euc (Fin n))} [IsFiniteMeasure μ] (hμΩ : IsMeasureConcentratedOn μ Ω)
     (a b : Fin n → ℝ) :

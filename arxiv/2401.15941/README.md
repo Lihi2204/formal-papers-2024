@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2401.15941v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical model, implicit–explicit (IMEX) Runge–Kutta time
 discretizations, local discontinuous Galerkin (LDG) spatial operators, $\mathcal{Q}^0$ M-matrix
 theory, discrete energy conservation, and positivity-preserving / TVB limiters from **Shaoqin
@@ -15,33 +17,30 @@ LDG-IMEX methods for the degenerate nonlinear non-equilibrium radiation diffusio
 
 1. **Predictor `B`-equation exchange factor `4` and weak-form sign reversal (`main.tex`, Sections
    2.2–2.3 and 3.2–3.4)**:
-   - *Compiled locations*:  (line 336), `\text{RHS}_B^{(i)}` (line
-     360),  (line 375),  (line
-     383),  eq. (3.1b) (line 464),  eq.
-     (3.4b) (line 565), `\text{RHS}_B^{(i)}(\nu)` (line 594), and  eq.
-     (3.7b) (lines 623, 627, 668).
-   - *Description*: Multiplying the material temperature equation of  by $4 T^3$ with
-     $\sigma(T) = z^3 / T^3$ yields $4 z^3 (E - B)$ on the right-hand side of 
-     (line 219) and  (line 232), verified in
+   - *Compiled locations*: Eq. (2.9b) (line 336), `\text{RHS}_B^{(i)}` (line 360), Eq. (2.11b)
+     (line 375), Eq. (2.12b) (line 383), Eq. (3.1b) (line 464), Eq. (3.4b) (line 565),
+     `\text{RHS}_B^{(i)}(\nu)` (line 594), and Eq. (3.7b) (lines 623, 627, 668).
+   - *Description*: Multiplying the material temperature equation of Eq. (1.1) by $4 T^3$ with
+     $\sigma(T) = z^3 / T^3$ yields $4 z^3 (E - B)$ on the right-hand side of Eq. (2.1b)
+     (line 219) and Eq. (2.2b) (line 232), verified in
      `Papers.arxiv_2401_15941.absorptionCrossSection_mul_fourth_pow_sub`. In the multi-stage
-     displays , , and
-     , the factor $4$ is omitted (`z^3(E - B)` rather than
-     `4 z^3(E - B)`), which changes the coupling strictly whenever $z \neq 0$ and $E \neq B$
-     (`four_mul_cube_source_ne_cube_source`, `four_mul_cube_source_ne_cube_source_witness`,
+     displays Eq. (2.9b), Eq. (2.11b), and Eq. (2.12b), the factor $4$ is omitted (`z^3(E - B)`
+     rather than `4 z^3(E - B)`), which changes the coupling strictly whenever $z \neq 0$ and
+     $E \neq B$ (`four_mul_cube_source_ne_cube_source`, `four_mul_cube_source_ne_cube_source_witness`,
      `predictorAtomicScale_discrepancy_witness`). In addition, the LDG weak formulations
-      (line 464) and  /
-     `\text{RHS}_B^{(i)}(\nu)` (lines 565, 594) write $+\left(z^3(\tilde{B}_h - \tilde{E}_h),
-     \nu\right)$ with reversed sign instead of $+\left(4 z^3(\tilde{E}_h - \tilde{B}_h), \nu\right)$
-     (or $+\left(z^3(\tilde{E}_h - \tilde{B}_h), \nu\right)$). Moving
-     $+\left(z^3(\tilde{B}_h - \tilde{E}_h), \nu\right)$ to the left-hand side of
-      produces a bottom-left block $M_3 = +a_{ii} Z_h$ (contradicting
-     $M_3 = -a_{ii} Z_h$ on line 668) with strictly positive off-diagonal entries whenever
-     $a_{ii} > 0$ and $z > 0$, so the resulting block matrix is neither a Z-matrix nor an M-matrix
+     Eq. (3.1b) (line 464) and Eq. (3.4b) / `\text{RHS}_B^{(i)}(\nu)` (lines 565, 594) write
+     $+\left(z^3(\tilde{B}_h - \tilde{E}_h), \nu\right)$ with reversed sign instead of
+     $+\left(4 z^3(\tilde{E}_h - \tilde{B}_h), \nu\right)$ (or
+     $+\left(z^3(\tilde{E}_h - \tilde{B}_h), \nu\right)$). Moving
+     $+\left(z^3(\tilde{B}_h - \tilde{E}_h), \nu\right)$ to the left-hand side of Eq. (3.7b)
+     produces a bottom-left block $M_3 = +a_{ii} Z_h$ (contradicting $M_3 = -a_{ii} Z_h$ on line
+     668) with strictly positive off-diagonal entries whenever $a_{ii} > 0$ and $z > 0$, so the
+     resulting block matrix is neither a Z-matrix nor an M-matrix
      (`Papers.arxiv_2401_15941.predictorSignTypo_not_isZMatrix_witness`).
    - *Formalization*: Both the exact scaled coupling $c_B = 4 z^3$ (`atomicMatrixQ0Scaled`) and the
      unscaled display $c_B = z^3$ (`atomicMatrixQ0`) with the sign $(\tilde{E}_h - \tilde{B}_h)$
-     matching  and $M_3 = -a_{ii} Z_h$ are formalized and proved to
-     satisfy Theorem 1 (`predictorMatrixQ0_isNonsingularMMatrix`,
+     matching Eq. (3.7b) and $M_3 = -a_{ii} Z_h$ are formalized and proved to satisfy Theorem 1
+     (`predictorMatrixQ0_isNonsingularMMatrix`,
      `predictorMatrixQ0OfTemp_fourth_root_isNonsingularMMatrix`).
 
 2. **Four-argument vs. three-argument `minmod` formula and troubled-cell test (`main.tex`,
@@ -67,6 +66,48 @@ LDG-IMEX methods for the degenerate nonlinear non-equilibrium radiation diffusio
      the unmodified deviations so smooth polynomials in the TVB zone and affine profiles with
      $\theta \ge 1$ (`tvbLimiter1D_affine_exact`) are preserved.
 
+3. **Theorem 1 positivity guard and explicit parameter assumptions (`main.tex`, Section 3.4,
+   lines 713–716)**:
+   - *Description*: Theorem 1 (`main.tex`, line 715) informally writes $\tilde{U}^{(i)} \ge 0$,
+     whereas $\sigma(\tilde{T}) = z^3 / \tilde{T}^3$ (Eq. (1.2), line 144) divides by zero at
+     $\tilde{T} = \tilde{B}^{1/4} = 0$, and Section 1 Requirement III (line 186) restricts the
+     physical model to positive temperature $T > 0$. Moreover, $A(\tilde{U}^{(i)})$ depends on
+     $\tilde{U}^{(i)} = (\tilde{\boldsymbol{E}}_c, \tilde{\boldsymbol{B}}_c)$ only through
+     $\tilde{T} = \tilde{B}^{1/4}$ and requires positive mesh volume and time step
+     $\mathrm{vol}, \Delta t > 0$ as well as nonnegative parameters $a_{ii}, \alpha_0, \beta_0, z
+     \ge 0$.
+   - *Formalization*: `predictorMatrixQ0_isNonsingularMMatrix` covers all nonnegative cross-sections
+     $\sigma \ge 0$ and couplings $c_B \ge 0$, while `predictorMatrixQ0OfTemp_isNonsingularMMatrix`
+     and `predictorMatrixQ0OfTemp_fourth_root_isNonsingularMMatrix` impose the classical domain
+     guard $0 < \tilde{T}$ ($0 < \tilde{B}$) together with $0 < \mathrm{vol}, \Delta t$ and
+     $0 \le a_{ii}, \alpha_0, \beta_0, z$ (shown sharp by `predictorNegAii_not_isZMatrix_witness`,
+     `predictorNegAlpha_not_isZMatrix_witness`, `predictorNegBeta_not_isZMatrix_witness`,
+     `predictorNegZ_not_isZMatrix_witness`, and `predictorNegTemp_not_isZMatrix_witness`).
+
+4. **General $\mathcal{Q}^{\mathbf{k}}$ ($k \in \{0, 1, 2\}$) variational formulation vs. $\mathcal{Q}^0$
+   matrix theory (`main.tex`, Sections 3.2–3.6 and Theorem 1)**:
+   - *Description*: Sections 3.2–3.3, Section 3.5, and Algorithm 1 formulate the fully-discrete
+     LDG-IMEX schemes, conservation property, and limiter loop on general $\mathcal{Q}^{\mathbf{k}}$
+     spaces ($k_1, k_2 \in \{0, 1, 2\}$), whereas the M-matrix theorem (Theorem 1, lines 714–716)
+     is proved specifically for piecewise-constant $\mathcal{Q}^0$ elements.
+   - *Formalization*: `LDGBilinearForms.lean`, `LDGMatrixAssembly.lean`, `PredictorCorrector.lean`,
+     `DiscreteConservation.lean`, and `AlgorithmQk.lean` formalize both the general
+     $\mathcal{Q}^{\mathbf{k}}$ ($k_1, k_2 \in \{0, 1, 2\}$) variational operators, mass/absorption
+     matrix assembly, IMEX predictor-corrector schemes, discrete total-energy conservation,
+     projected $\mathcal{Q}^1$ PP/TVB limiters (`applyPPLimiter2DQ1`, `applyTVBLimiter2DPeriodicQ1`),
+     and full multi-stage Algorithm 1 (`IsAlgorithmPeriodic2DQkStep`, witnessed with active 2D TVB
+     limiting in `witness_algorithmPeriodic2DQ1_active_limiter`), as well as the $\mathcal{Q}^0$
+     matrix specialization and elimination bridges for Theorem 1 and `IsAlgorithmQ0Step`.
+
+5. **Corrector Eq. (3.5a) auxiliary gradient subscript (`main.tex`, Section 3.3, line 577)**:
+   - *Description*: In Eq. (3.5a) (line 577), the implicit corrector divergence term is written
+     with $\tilde{\mathbf{p}}$ instead of $\mathbf{p}^{(i)}$ defined in Eq. (3.5d) (line 582),
+     whereas the first-order scheme Eq. (3.2a) (line 492), stage history $\text{RHS}_E^{(i)}$
+     (line 592), and matrix form Eq. (3.8a) (line 633) all use the corrector gradient
+     $\mathbf{p}^{(i)}$ associated with $E_h^{(i)}$.
+   - *Formalization*: `IsVariationalCorrectorStageQk` and `IsAlgorithmPeriodic2DQkStep` use the
+     corrector gradient $\mathbf{p}^{(i)}$ matching Eq. (3.2a), Eq. (3.5d), and Eq. (3.8a).
+
 ## Source & Attribution
 
 - **Title**: *High order conservative LDG-IMEX methods for the degenerate nonlinear non-equilibrium radiation diffusion problems*
@@ -75,7 +116,7 @@ LDG-IMEX methods for the degenerate nonlinear non-equilibrium radiation diffusio
 - **Source**: https://arxiv.org/abs/2401.15941 (`arXiv:2401.15941v1`, 2024-01-29); arXiv math.NA (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and the companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
@@ -108,13 +149,16 @@ conjecture hypotheses.
     fluxes $\hat{d}_h$ and $\hat{D}_{t,h}$ (`conductionFluxAux_eq_rpow_mem_Ioo`,
     `materialDiffusionFlux_eq_rpow_mem_Ioo`), exact $L^2$ orthogonality and squared norms of the 1D
     and 2D local polynomial bases up to degree 2 (`integral_cellBasis1D_mul`,
-    `integral_cellBasis2D_mul`), discrete $\mathcal{Q}^0$ LDG bilinear forms
+    `integral_cellBasis2D_mul`), general $\mathcal{Q}^{\mathbf{k}}$ ($k_1, k_2 \in \{0, 1, 2\}$)
+    and $\mathcal{Q}^0$ discrete LDG bilinear operators
     $\mathcal{K}_h, \mathcal{L}_h, \mathcal{C}_h, \mathcal{F}_h, \mathcal{D}_h$ on periodic and
     homogeneous Neumann grids, conservative telescoping against $1$ vs. non-conservative predictor
     volume residual, and Remark 2 Marshak boundary flux consistency.
-  - **Section 3.3–3.4 & Theorem 1 (`LDGMatrixAssembly.lean`, `LDGMatrixProperties.lean`,
-    `PredictorMMatrix.lean`, `PredictorCorrector.lean`, `DiscreteConservation.lean`)**: Elimination
-    of $\mathcal{Q}^0$ auxiliary LDG gradients (`ldgL*1D/2D_of_grad_eq_mulVec`) onto canonical
+  - **Section 3.3–3.6 & Theorem 1 (`LDGMatrixAssembly.lean`, `LDGMatrixProperties.lean`,
+    `PredictorMMatrix.lean`, `PredictorCorrector.lean`, `DiscreteConservation.lean`,
+    `AlgorithmQk.lean`)**: Assembly of general $\mathcal{Q}^{\mathbf{k}}$ mass and quadrature-based
+    absorption matrices (`massMatrixQk`, `absorptionMatrixQk`), elimination of $\mathcal{Q}^0$
+    auxiliary LDG gradients (`ldgL*1D/2D_of_grad_eq_mulVec`) onto canonical
     `Matrix.periodicLaplacian` and `Matrix.neumannLaplacian1D` carriers, 1-point Gauss–Legendre
     quadrature exactness on `Quadrature.gaussLegendreUnitRule`, **Theorem 1**
     proving that the $2 \times 2$ block predictor matrix $A(\tilde{U}^{(i)})$ is a nonsingular
@@ -123,17 +167,23 @@ conjecture hypotheses.
     diagonal $a_{ii} \ge 0$ (`predictorMatrixQ0_isNonsingularMMatrix`,
     `predictorMatrixQ0OfTemp_isNonsingularMMatrix`), specializations to 1D/2D periodic and Neumann
     grids and Appendix A tableaux, corrector `Q` and `E` M-matrix monotonicity, Gauss elimination
-    Schur complement (`blockSystem_iff_schurElimination`), first-order and high-order discrete
-    IMEX-LDG stage/cumulative systems, Algorithm 1 (`IsAlgorithmQ0Step`), and exact discrete
-    total-energy conservation (`discreteCorrectorQ_conservation`,
-    `discreteHighOrderCorrector_conservation`, `isAlgorithmQ0Step_total_energy_conserved`).
-  - **Section 3.5 (`PositivityLimiters.lean`, `TVBLimiters.lean`)**: 1D and 2D positivity-preserving
-    limiters $P\Pi_h^1$ and $P\Pi_h$ (pointwise lower bound $\ge u_{\mathrm{cold}}$, corner extrema
-    and at-most-two-adjacent-violated-corners geometry on $\mathcal{P}^1$, and exact cell-average
-    conservation when $\bar{u} \ge u_{\mathrm{cold}}$) and 1D/2D generalized TVB minmod limiters
-    built on `NumericalAnalysis.FiniteVolume.minmod` (contraction bounds, affine exactness for
-    $\theta \ge 1$, exact cell-mean conservation on 1D and 2D $\mathcal{Q}^1$ elements, and a
-    $\mathcal{Q}^2$ non-conservation witness illustrating the limiter remark in Example 4.3).
+    Schur complement (`blockSystem_iff_schurElimination`), general $\mathcal{Q}^{\mathbf{k}}$ and
+    $\mathcal{Q}^0$ discrete first-order and multi-stage IMEX-LDG systems
+    (`IsVariationalPredictorStageQk`, `IsVariationalCorrectorStageQk`), full limiter-equipped
+    Algorithm 1 (`IsAlgorithmPeriodic2DQkStep`) with concrete TVB-limited 2D $\mathcal{Q}^1$
+    trajectory (`witness_algorithmPeriodic2DQ1_active_limiter`) alongside `IsAlgorithmQ0Step`, and
+    exact discrete total-energy conservation in both $\mathcal{Q}^{\mathbf{k}}$ variational form and
+    $\mathcal{Q}^0$ matrix form (`variationalHighOrderCorrectorPeriodic2DQk_conservation`,
+    `isAlgorithmPeriodic2DQkStep_total_energy_conserved`, `isAlgorithmQ0Step_total_energy_conserved`).
+  - **Section 3.5 (`PositivityLimiters.lean`, `TVBLimiters.lean`, `DiscreteConservation.lean`)**:
+    1D and 2D positivity-preserving limiters $P\Pi_h^1$ and $P\Pi_h$ (pointwise lower bound
+    $\ge u_{\mathrm{cold}}$, corner extrema and at-most-two-adjacent-violated-corners geometry on
+    $\mathcal{P}^1$, and exact cell-average conservation when $\bar{u} \ge u_{\mathrm{cold}}$),
+    1D/2D generalized TVB minmod limiters built on `NumericalAnalysis.FiniteVolume.minmod`
+    (contraction bounds, affine exactness for $\theta \ge 1$, exact cell-mean conservation on 1D
+    and 2D $\mathcal{Q}^1$ elements, and a $\mathcal{Q}^2$ non-conservation witness illustrating
+    Example 4.3), and their $L^2$ modal projections onto $\mathcal{Q}^1$ (`applyPPLimiter2DQ1`,
+    `applyTVBLimiter2DPeriodicQ1`, `applyQ2Limiter_nonconservative_example`).
 - **Floating-point numerical experiments and open iteration question (Section 4)**: Section 4 reports empirical floating-point convergence tables and shock/blast-wave
   plots rather than mathematical theorems, and Remark 4 notes that
   theoretical convergence of the nonlinear Picard iteration remains an open problem. In Theorem 1, `predictorMatrixQ0_isNonsingularMMatrix` holds for all $\sigma \ge 0$, while
@@ -150,11 +200,12 @@ conjecture hypotheses.
 | `Papers/arxiv_2401_15941/IMEXTableaux.lean` | Globally stiffly accurate IMEX-RK tableaux and Appendix A Tableaux A.1–A.3 |
 | `Papers/arxiv_2401_15941/IMEXSemiDiscrete.lean` | Continuous first-order and multi-stage IMEX predictor-corrector equations and Picard iterations |
 | `Papers/arxiv_2401_15941/LDGBasisFluxes.lean` | Interface jumps/averages, alternating and mean-value numerical fluxes, and 1D/2D orthogonal cell bases |
-| `Papers/arxiv_2401_15941/LDGBilinearForms.lean` | $\mathcal{Q}^0$ LDG bilinear operators, conservative flux telescoping, and Remark 2 Marshak boundary fluxes |
-| `Papers/arxiv_2401_15941/LDGMatrixAssembly.lean` | $\mathcal{Q}^0$ matrix assembly, auxiliary gradient elimination, and 2D Gauss–Legendre quadrature exactness |
+| `Papers/arxiv_2401_15941/LDGBilinearForms.lean` | General $\mathcal{Q}^{\mathbf{k}}$ and $\mathcal{Q}^0$ LDG bilinear operators, conservative telescoping, and Marshak boundary fluxes |
+| `Papers/arxiv_2401_15941/LDGMatrixAssembly.lean` | General $\mathcal{Q}^{\mathbf{k}}$ and $\mathcal{Q}^0$ matrix assembly, auxiliary gradient elimination, and 2D Gauss quadrature |
 | `Papers/arxiv_2401_15941/LDGMatrixProperties.lean` | Z-matrix, symmetry, positive semidefiniteness, zero row/column sums, and diagonal dominance of `-S_h` |
 | `Papers/arxiv_2401_15941/PositivityLimiters.lean` | 1D and 2D positivity-preserving limiters $P\Pi_h^1$ and $P\Pi_h$ |
 | `Papers/arxiv_2401_15941/TVBLimiters.lean` | 1D and 2D generalized TVB minmod limiters and cell-mean conservation |
 | `Papers/arxiv_2401_15941/PredictorMMatrix.lean` | Block predictor/corrector matrices, Main Theorem 1, and sharpness counterexamples |
-| `Papers/arxiv_2401_15941/PredictorCorrector.lean` | Schur elimination, discrete first-order and multi-stage IMEX-LDG systems, and Picard steps |
-| `Papers/arxiv_2401_15941/DiscreteConservation.lean` | Discrete total-energy conservation, Algorithm 1, and non-equilibrium 2D witnesses |
+| `Papers/arxiv_2401_15941/PredictorCorrector.lean` | Schur elimination, general $\mathcal{Q}^{\mathbf{k}}$ and $\mathcal{Q}^0$ IMEX-LDG systems, and Picard steps |
+| `Papers/arxiv_2401_15941/DiscreteConservation.lean` | General $\mathcal{Q}^{\mathbf{k}}$ and $\mathcal{Q}^0$ discrete energy conservation, projected $\mathcal{Q}^1$ limiters, and $\mathcal{Q}^0$ witnesses |
+| `Papers/arxiv_2401_15941/AlgorithmQk.lean` | Limiter-equipped multi-stage $\mathcal{Q}^{\mathbf{k}}$ Algorithm 1, total-energy conservation, and active TVB $\mathcal{Q}^1$ witness |

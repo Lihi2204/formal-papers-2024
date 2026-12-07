@@ -10,7 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2409_12102.SDEPicardIteration
+public import Papers.arxiv_2409_12102.SDEMarkov
 
 import PaperLib.Probability.HypoellipticDiffusion.TimeIntegralBounds
 import PaperLib.Probability.HypoellipticDiffusion.WienerSpace
@@ -19,21 +19,22 @@ import Mathlib.Probability.Distributions.Gaussian.Real
 import TauCeti.Analysis.ODE.Gronwall
 
 /-!
-# Pathwise Uniqueness, Existence-and-Uniqueness (Theorem 2.5), and Eq. (2.12) Counterexample
+# Pathwise Uniqueness, Existence-and-Uniqueness (Theorem 2.5), and Eq. (2.23) Counterexample
 
-This module completes the formalization of Theorem 2.5 (`\label{thm: SDE Solution Existence and
-Uniqueness}`) of Vivek Kaushik, *Cyclicity Analysis of the Ornstein-Uhlenbeck Process*
-(`arXiv:2409.12102v1`, §2.4):
+This module completes the formalization of Theorem 2.5 of Vivek Kaushik, *Cyclicity Analysis of
+the Ornstein-Uhlenbeck Process* (`arXiv:2409.12102v1`, §2.4):
 
 1. **Pathwise uniqueness (`sde_solution_indist`)**: any two strong $L^2$ solutions `X` and `Y` of
    $dX_t = b(t, X_t)\,dt + \sigma(t, X_t)\,dW_t$ with the same initial vector `X₀` under the
    repaired joint drift-diffusion Lipschitz condition (`HasSDELipschitz`) are coordinatewise
    indistinguishable, proved via $L^2$ Grönwall stability
    (`TauCeti.le_mul_exp_of_le_add_mul_integral`).
-2. **Existence and uniqueness (`sde_solution_exists_unique`)**: combines `sde_solution_exists`
-   (including $\mathbb{E}[\int_0^T \|X_s\|^2\,ds] < \infty$ via
-   `IsSDESolution.integrable_integral_sum_sq`) with `sde_solution_indist`.
-3. **Counterexample to literal eq. (2.12) (`sde_literal_lipschitz_nonunique_counterexample`)**: on
+2. **Existence, uniqueness, and diffusion property (`sde_solution_exists_unique`)**: combines
+   `sde_solution_exists` (including $\mathbb{E}[\int_0^T \|X_s\|^2\,ds] < \infty$ via
+   `IsSDESolution.integrable_integral_sum_sq`), `sde_solution_indist`, and the Markov /
+   diffusion-process theorems `isDiffusionProcess_of_isSDESolution` and
+   `isDiffusionProcess_natural_of_isDiffusionProcess`.
+3. **Counterexample to literal eq. (2.23) (`sde_literal_lipschitz_nonunique_counterexample`)**: on
    the canonical one-dimensional Wiener space `MultiWienerSpace (Fin 1)`, the 1D SDE
    $dX_t = \mathbf{1}_{\{X_t \ne 0\}}\,dW_t$, $X_0 = 0$, satisfies joint measurability, linear
    growth (`HasSDELinearGrowth`), and literal drift-only Lipschitz regularity
@@ -49,12 +50,11 @@ Uniqueness}`) of Vivek Kaushik, *Cyclicity Analysis of the Ornstein-Uhlenbeck Pr
 ## Source correspondence
 
 Corresponds to `Chapter2/ch2-preliminaries.tex`
-(`arXiv:2409.12102v1`, §2.4, eqs. (2.9)–(2.12) and Theorem 2.5,
-`\label{thm: SDE Solution Existence and Uniqueness}`).
+(`arXiv:2409.12102v1`, §2.4, eqs. (2.20)–(2.23) and Theorem 2.5).
 
 ## Formalization notes
 
-In `arXiv:2409.12102v1`, Theorem 2.5 eq. (2.12) omits the diffusion Lipschitz term
+In `arXiv:2409.12102v1`, Theorem 2.5 eq. (2.23) omits the diffusion Lipschitz term
 `‖σ(t, z) - σ(t, y)‖_F`. Theorem `sde_literal_lipschitz_nonunique_counterexample` proves that
 pathwise uniqueness fails under the literal drift-only condition `HasSDELiteralLipschitz`.
 -/
@@ -280,35 +280,50 @@ theorem sde_solution_indist [IsProbabilityMeasure P]
     ((hdiff i).memLp_X t).integrable_sq).mp hi_zero] with ω hω
   exact sub_eq_zero.mp (sq_eq_zero_iff.mp hω)
 
-/-- **Theorem 2.5 (Strong Existence and Pathwise Uniqueness of Itô SDE Solutions)**:
-under joint measurability of `b, σ`, linear growth (`HasSDELinearGrowth`, eq. (2.11)),
-repaired joint drift-diffusion Lipschitz regularity (`HasSDELipschitz`, eq. (2.12)), and
-square-integrable initial data $X_0 \in L^2(\mathcal{F}_0, P)$, there exists a strong $L^2$
-solution `X` (`IsSDESolution`, hence a.s. continuous, strongly predictable, and satisfying
-$\mathbb{E}[\int_0^T \|X_s\|^2\,ds] < \infty$ for every $T \ge 0$), and every strong $L^2$
-solution `Y` with the same initial vector `X₀` is coordinatewise indistinguishable from `X`. -/
+/-- **Theorem 2.5 (Strong Existence, Pathwise Uniqueness, and Diffusion Property of Itô SDE
+Solutions)**: under joint measurability of `b, σ`, linear growth (`HasSDELinearGrowth`, eq. (2.22)),
+repaired joint drift-diffusion Lipschitz regularity (`HasSDELipschitz`, eq. (2.23)),
+square-integrable initial data $X_0 \in L^2(\mathcal{F}_0, P)$, and joint future-increment Brownian
+independence `hW_indep` (automatic for $M = 1$ via `indep_multiBrownianFutureSigma_fin_one` and
+unconditional on `MultiWienerSpace (Fin M)` via `indep_multiBrownianFutureSigma_multiWiener`),
+there exists a strong $L^2$ solution `X` (`IsSDESolution`, hence a.s. continuous and strongly
+predictable) that is a diffusion process both with respect to `ℱ` and with respect to its natural
+filtration (`IsDiffusionProcess ℱ X P` and `IsDiffusionProcess (Filtration.natural X _) X P`),
+satisfies $\mathbb{E}[\int_0^T \|X_s\|^2\,ds] < \infty$ for every $T \ge 0$, and is pathwise
+unique (every strong $L^2$ solution `Y` with the same initial vector `X₀` is coordinatewise
+indistinguishable from `X`). -/
 theorem sde_solution_exists_unique [IsProbabilityMeasure P]
     {b : ℝ≥0 → (Fin N → ℝ) → (Fin N → ℝ)}
     {σ : ℝ≥0 → (Fin N → ℝ) → Matrix (Fin N) (Fin M) ℝ}
     {X₀ : Ω → Fin N → ℝ} {C D : ℝ}
     (hW_cont : ∀ m, ∀ᵐ ω ∂P, Continuous (fun t ↦ W m t ω))
+    (hW_indep : ∀ s : ℝ≥0, Indep (multiBrownianFutureSigma W s) (ℱ s) P)
     (hb_meas : Measurable (Function.uncurry b)) (hσ_meas : Measurable (Function.uncurry σ))
     (hgrowth : HasSDELinearGrowth b σ C) (hlip : HasSDELipschitz b σ D)
     (hX₀ : ∀ i : Fin N, StronglyMeasurable[ℱ 0] (fun ω ↦ X₀ ω i) ∧ MemLp (fun ω ↦ X₀ ω i) 2 P) :
     ∃ X : ℝ≥0 → Ω → Fin N → ℝ,
       IsSDESolution ℱ W P hW b σ X₀ X ∧
-      (∀ T : ℝ≥0, Integrable (fun ω ↦ ∫ s in Set.Ioc 0 T, ∑ i : Fin N, (X s ω i) ^ 2 ∂nnvolume) P) ∧
+      IsDiffusionProcess ℱ X P ∧
+      (∀ (hX_meas : ∀ t : ℝ≥0, StronglyMeasurable (X t)),
+        IsDiffusionProcess (Filtration.natural X hX_meas) X P) ∧
+      (∀ T : ℝ≥0, Integrable
+        (fun ω ↦ ∫ s in Set.Ioc 0 T, ∑ i : Fin N, (X s ω i) ^ 2 ∂nnvolume) P) ∧
       (∀ Y : ℝ≥0 → Ω → Fin N → ℝ, IsSDESolution ℱ W P hW b σ X₀ Y →
         ∀ i : Fin N, (fun t ω ↦ Y t ω i) ≡ᵐ[P] (fun t ω ↦ X t ω i)) := by
   obtain ⟨X, hX⟩ := sde_solution_exists (hW := hW) hW_cont hb_meas hσ_meas hgrowth hlip hX₀
-  exact ⟨X, hX, fun T ↦ hX.integrable_integral_sum_sq hW_cont T,
+  exact ⟨X, hX,
+    isDiffusionProcess_of_isSDESolution hW_cont hW_indep hb_meas hσ_meas hgrowth hlip hX,
+    fun hX_meas ↦ isDiffusionProcess_natural_of_isDiffusionProcess
+      (isDiffusionProcess_of_isSDESolution hW_cont hW_indep hb_meas hσ_meas hgrowth hlip hX)
+      hX_meas,
+    fun T ↦ hX.integrable_integral_sum_sq hW_cont T,
     fun Y hY ↦ sde_solution_indist hW_cont hlip hY hX⟩
 
 end Uniqueness
 
 section Counterexample
 
-/-- **Counterexample to literal eq. (2.12) of `arXiv:2409.12102v1`**: on the canonical
+/-- **Counterexample to literal eq. (2.23) of `arXiv:2409.12102v1`**: on the canonical
 one-dimensional Wiener space `MultiWienerSpace (Fin 1)` with Brownian motion $W_t$, the
 one-dimensional SDE $dX_t = \mathbf{1}_{\{X_t \ne 0\}}\,dW_t$, $X_0 = 0$, satisfies joint
 measurability of $b, \sigma$, linear growth (`HasSDELinearGrowth b σ 1`), literal drift-only

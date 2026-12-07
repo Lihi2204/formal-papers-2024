@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes in Lean under standard Lean axioms the analytical extensions of the
 semi-inverse method and displacement representations in Section 8 of Gimperlein, Grinfeld, Knops,
-and Slemrod (`arXiv:2409.07954v1`): conservative potential displacement fields and the general
+and Slemrod (`arXiv:2409.07954v2`): conservative potential displacement fields and the general
 semi-inverse equilibrium theorem, distinct families of nonhomogeneous Lamé moduli sharing the same
 singular displacement at the origin, the planar stream-function / Helmholtz representation and
 logarithmic point-defect homogeneous Navier solution, and scalar-weighted circle tangent fields.
@@ -60,7 +60,7 @@ logarithmic point-defect homogeneous Navier solution, and scalar-weighted circle
 
 ## Source correspondence
 
-* Section 8 (`\label{concl}`, Remarks 5–8, lines 1589–1616 of `main.tex` in `arXiv:2409.07954v1`):
+* Section 8 (`\label{concl}`, Remarks 5–8, lines 1589–1616 of `main.tex` in `arXiv:2409.07954v2`):
   Remark 5 (semi-inverse method for conservative plane vector fields), Remark 6 (distinct solutions
   of the Airy compatibility equation yielding distinct nonhomogeneous Lamé parameters and stresses
   with identical displacement behaviour at the origin), Remark 7 (`\eqref{u1gen}`–`\eqref{u2gen}`,

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dev Chheda, Ram Goel, Eddie Qiao, "Number
    of Independent Sets in Regular and Irregular Graphs: A 31 Year Journey", arXiv:2405.18815
-   (v1), https://arxiv.org/abs/2405.18815. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2405.18815. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -17,7 +17,7 @@ public import Mathlib.Combinatorics.SimpleGraph.Metric
 /-!
 # Graph Decompositions, Vertex-Deletion Recurrences, and BFS Distance Layers
 
-Structural graph decompositions for `arXiv:2405.18815v1`: isomorphism invariance and
+Structural graph decompositions for `arXiv:2405.18815v2`: isomorphism invariance and
 connected-component factorizations of partition sums and product functionals, vertex-deletion
 recurrences, neighborhood-deletion degree inequalities, and the connected-bipartite BFS distance
 layer decomposition around a root vertex $w$.

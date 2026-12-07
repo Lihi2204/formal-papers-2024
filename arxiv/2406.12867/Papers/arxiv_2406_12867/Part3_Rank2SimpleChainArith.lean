@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhengtang Tan, Shouchuan Zhang,
-   "Classification of quasi-affine Generalized Dynkin Diagrams with Rank $3$ and Rank $2$",
+   "Classification of quasi-affine Generalized Dynkin Diagrams with Rank 3 and Rank 2",
    arXiv:2406.12867 (v1), https://arxiv.org/abs/2406.12867. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).

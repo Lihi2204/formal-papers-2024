@@ -1,6 +1,8 @@
 # Uniquely Compatible Transfer Systems for Cyclic Groups of Order $p^r q^s$
 
-Lean 4 formalization of `arXiv:2401.13523v1` by Kristen Mazur, Angélica M. Osorno,
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2401.13523v2` by Kristen Mazur, Angélica M. Osorno,
 Constanze Roitzheim, Rekha Santhanam, Danika Van Niel, and Valentina Zapata Castro.
 
 ## Formalization Notes
@@ -8,11 +10,11 @@ Constanze Roitzheim, Rekha Santhanam, Danika Van Niel, and Valentina Zapata Cast
 All definitions, lemmas, propositions, theorems, corollaries, and Remark 4.18 enumeration formulas
 in Kristen Mazur, Angélica M. Osorno, Constanze Roitzheim, Rekha Santhanam, Danika Van Niel, and
 Valentina Zapata Castro, *"Uniquely compatible transfer systems for cyclic groups of order
-$p^r q^s$"* (`arXiv:2401.13523v1`) hold as stated without modification. Below we record two minor
+$p^r q^s$"* (`arXiv:2401.13523v2`) hold as stated without modification. Below we record two minor
 coordinate/diagram discrepancies in illustrative examples:
 
 1. **Section 3, Example 3.2 (, `main.tex`,
-   lines 884–947, `arXiv:2401.13523v1`)**:
+   lines 884–947, `arXiv:2401.13523v2`)**:
    - **Source text (lines 884–885)**: *"The second criterion of `\Cref{def:CompatTSs}` (i.e.,
      `\Cref{fig:CompatDiag}`) states that since these two are compatible and the transfer system on
      the right contains the edge $(0,0)\to (2,0)$, then it must contain the edge $(1,0)\to (2,1)$
@@ -33,7 +35,7 @@ coordinate/diagram discrepancies in illustrative examples:
 
 2. **Section 4, Example 4.13 and Figure 11
    (, `main.tex`, lines 1824–1923,
-   `arXiv:2401.13523v1`)**:
+   `arXiv:2401.13523v2`)**:
    - **Source text and diagram**: Line 1824 refers to Figure 11 as a "$C_{p^3 q^3}$-transfer
      system", whereas Figure 11 displays the $3 \times 3$ vertex grid $\{0, 1, 2\} \times
      \{0, 1, 2\}$ corresponding to $C_{p^2 q^2}$ ($r = 2, s = 2$). In addition, the ten
@@ -55,7 +57,7 @@ coordinate/diagram discrepancies in illustrative examples:
 - **Title**: *Uniquely compatible transfer systems for cyclic groups of order $p^rq^s$*
 - **Author(s)**: Kristen Mazur, Angélica M. Osorno, Constanze Roitzheim, Rekha Santhanam, Danika Van Niel, Valentina Zapata Castro
 - **Copyright**: Copyright © 2024 Kristen Mazur, Angélica M. Osorno, Constanze Roitzheim, Rekha Santhanam, Danika Van Niel, Valentina Zapata Castro (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2401.13523 (`arXiv:2401.13523v1`, submitted 2024-01-24); arXiv math.AT (2024)
+- **Source**: https://arxiv.org/abs/2401.13523 (`arXiv:2401.13523v2`, submitted 2024-01-24); arXiv math.AT (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -63,7 +65,7 @@ coordinate/diagram discrepancies in illustrative examples:
 ## Scope
 
 Every definition, notation, lemma, proposition, theorem, corollary, concrete example, and
-prime-power enumeration result in `arXiv:2401.13523v1` is formalized and proved under **standard
+prime-power enumeration result in `arXiv:2401.13523v2` is formalized and proved under **standard
 Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no external megatheorems or
 unproved conjecture hypotheses.
 

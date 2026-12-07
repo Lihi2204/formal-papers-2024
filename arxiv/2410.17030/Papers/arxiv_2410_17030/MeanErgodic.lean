@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eduard Emelyanov, Nazife Erkursun-Ozcan,
    Svetlana Gorokhova, "Collective order boundedness of sets of operators between ordered vector
-   spaces", arXiv:2410.17030 (v1), https://arxiv.org/abs/2410.17030v1. Original paper copyright
+   spaces", arXiv:2410.17030 (v4), https://arxiv.org/abs/2410.17030v4. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import TauCeti.Analysis.Semigroups.Group.Generator
 /-!
 # Mean Ergodicity of Collectively Almost Order Bounded Semigroups on Ordered Banach Spaces
 
-This module formalizes the mean-ergodic consequences of `Theorem 3.2` in `arXiv:2410.17030v1` across
+This module formalizes the mean-ergodic consequences of `Theorem 3.2` in `arXiv:2410.17030v4` across
 all four one-parameter semigroup index sets `J = ℕ, ℤ, ℝ≥0, ℝ` on ordered Banach spaces with closed
 generating cones and weakly compact order intervals. All results are proved under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`).
@@ -40,7 +40,7 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source correspondence
 
-- `Section 3` (`arXiv:2410.17030v1`, lines 438–447, 468–485): one-parameter semigroups over
+- `Section 3` (`arXiv:2410.17030v4`, lines 438–447, 468–485): one-parameter semigroups over
   `J = ℤ_+, ℤ, ℝ_+, ℝ` and mean-ergodic specialization of `Theorem 3.2`:
   `tendsto_cesaro_of_isCollAlmostOrderBounded`, `tendsto_cesaro_int_of_isCollAlmostOrderBounded`,
   `tendsto_cesaroAverage_of_isCollAlmostOrderBounded`,

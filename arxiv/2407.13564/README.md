@@ -1,5 +1,7 @@
 # Convergence Result for the Gradient-Push Algorithm and Application to Push-DIGing (`arXiv:2407.13564v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record minor statement and proof discrepancies observed in `Gradient_push_v33.tex` (`arXiv:2407.13564v1`, submitted 2024-07-18) during Lean 4 formalization, together with the mathematically equivalent repairs and concrete Lean counterexamples formalized in `Papers/arxiv_2407_13564/SpectralMixing.lean` and `Papers/arxiv_2407_13564/Witnesses.lean`.

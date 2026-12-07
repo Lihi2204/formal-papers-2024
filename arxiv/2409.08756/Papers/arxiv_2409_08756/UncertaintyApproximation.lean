@@ -14,8 +14,6 @@ module
 public import PaperLib.NumericalAnalysis.Quadrature.GaussianCubature.Basic
 public import PaperLib.NumericalAnalysis.Quadrature.GaussianCubature.LuDarmofal
 public import PaperLib.NumericalAnalysis.Quadrature.GaussianCubature.McNameeStenger
-public import Papers.arxiv_2409_08756.Models
-
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -29,21 +27,19 @@ import Mathlib.Tactic.Ring
 Formalization of Sections 1 and 2 of Bubel et al., "Cubature-based uncertainty estimation for
 nonlinear regression models" (`arXiv:2409.08756v1`):
 
-1. **Least-squares estimation and predictive distribution
-   (`\eqref{eq:leastsquares}`–`\eqref{eq:expected-prediction}`)**:
+1. **Least-squares estimation and predictive distribution (Eqs. `(2)`–`(13)`)**:
    `stackedModel`, `sseLoss`, `IsLeastSquaresEstimate`, `IsUniqueLeastSquaresEstimate`,
    `expectedPrediction`, `predictionUncertainty`, nonnegativity, and the variance-shift identity
    `predictionUncertainty_eq_integral_sq_sub_sq`.
-2. **Monte Carlo approximation (`\eqref{eq:montecarlomean}`–`\eqref{eq:montecarlovariance}`)**:
+2. **Monte Carlo approximation (Eqs. `(14)`–`(15)`)**:
    `mcExpectedPrediction` and `mcPredictionUncertainty`.
-3. **Linearization approximation
-   (`\eqref{eq:linearizedmodel}`–`\eqref{eq:linearizationvariance}`)**:
+3. **Linearization approximation (Eqs. `(16)`–`(23)`)**:
    `linearizedModel`, `stackedJacobian`, `informationMatrix`, `linearizedLsEstimate`,
    `linearizedPredictionUncertainty`, global unique optimality of `linearizedLsEstimate` under
    invertibility of the information matrix (`isUniqueLeastSquaresEstimate_linearizedModel`), and
    exact Gaussian prediction variance
    (`variance_linearizedModel_eq_linearizedPredictionUncertainty`).
-4. **Cubature-based approximations (`\eqref{eq:cubature-formula}`–`\eqref{eq:N_LD}`)**:
+4. **Cubature-based approximations (Eqs. `(26)`–`(49)`)**:
    `perturbedPrediction`, `cubatureExpectedPrediction`, `cubaturePredictionUncertainty`,
    fifth-degree polynomial exactness
    (`cubaturePredictionUncertainty_eq_predictionUncertainty_of_poly`), and specializations to
@@ -68,16 +64,31 @@ nonlinear regression models" (`arXiv:2409.08756v1`):
 
 ## Source correspondence
 
-- `text.tex`, Sections 1 and 2
-  (`\eqref{eq:leastsquares}`–`\eqref{eq:N_LD}`).
+- `text.tex`, Sections 1 and 2 (Eqs. `(2)`–`(49)`).
 
 ## Formalization Notes
 
-None in this module (the Lu--Darmofal diagonal denominator typo in Section 2.3.3 is documented in
-`README.md#formalization-notes` and refuted in `Papers/arxiv_2409_08756/Errata.lean`).
+- **McNamee–Stenger center weight parenthesization (`text.tex`, Section 2.3.2, line 277)**:
+  the source displays
+  $w_0 := I_0 - n \cdot (I_2 / I_4)^2 \cdot (I_4 - (n - 1) / 2) \cdot I_{2,2}$
+  with a misplaced closing parenthesis before $\cdot I_{2,2}$, instead of the McNamee–Stenger
+  (1967) formula
+  $I_0 - n \cdot (I_2 / I_4)^2 \cdot (I_4 - ((n - 1) / 2) \cdot I_{2,2}) = 1 - n(7 - n)/18$.
+  For $n \ge 1$ and $\sigma \ne \pm 1$ (including $\sigma = 0.1$), the printed formula breaks
+  weight normalization $w_0 + 2 n w_1 + 2 n (n - 1) w_2 = 1$ and degree-$0$ exactness.
+  `msExpectedPrediction` and `msPredictionUncertainty` use `PaperLib.Quadrature.mcNameeStengerRule`
+  (whose center weight `PaperLib.Quadrature.mcNameeStengerWeight0` implements the corrected
+  formula, verified in `PaperLib.Quadrature.mcNameeStengerWeight0_eq_moments` and
+  `PaperLib.Quadrature.sum_mcNameeStengerRule_weights`).
+- **Lu–Darmofal diagonal denominator (`text.tex`, Section 2.3.3, line 313)**:
+  `ldExpectedPrediction` and `ldPredictionUncertainty` use `PaperLib.Quadrature.luDarmofalRule`
+  with the corrected diagonal generator denominator $\sqrt{n(n - i + 2)}$.
+- Both Section 2.3.2 and Section 2.3.3 discrepancies are documented in
+  `README.md#formalization-notes` and refuted via concrete counterexamples in
+  `Papers/arxiv_2409_08756/Errata.lean`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -90,8 +101,8 @@ namespace Papers.arxiv_2409_08756
 
 /-- Stacked model prediction vector $\tilde{f}(\tilde{x}, \theta) \in \mathbb{R}^n$ at an
 $n$-point experimental design $\tilde{x} = (x_1, \dots, x_n)$. -/
-def stackedModel {X Θ : Type*} {n : ℕ} (f : X → Θ → ℝ) (xDesign : Fin n → X) (θ : Θ) :
-    EuclideanSpace ℝ (Fin n) :=
+@[expose] def stackedModel {X Θ : Type*} {n : ℕ} (f : X → Θ → ℝ) (xDesign : Fin n → X)
+    (θ : Θ) : EuclideanSpace ℝ (Fin n) :=
   (WithLp.equiv 2 (Fin n → ℝ)).symm fun i ↦ f (xDesign i) θ
 
 /-- Definitional unfolding of `stackedModel`. -/
@@ -108,7 +119,7 @@ theorem stackedModel_apply {X Θ : Type*} {n : ℕ} (f : X → Θ → ℝ) (xDes
 
 /-- Sum-of-squared-errors loss
 $S_{\tilde{x}, \tilde{y}}(\theta) = \sum_{i=1}^n (y_i - f(x_i, \theta))^2$. -/
-def sseLoss {X Θ : Type*} {n : ℕ} (f : X → Θ → ℝ) (xDesign : Fin n → X)
+@[expose] def sseLoss {X Θ : Type*} {n : ℕ} (f : X → Θ → ℝ) (xDesign : Fin n → X)
     (y : EuclideanSpace ℝ (Fin n)) (θ : Θ) : ℝ :=
   ∑ i : Fin n, (y i - f (xDesign i) θ) ^ 2
 
@@ -134,7 +145,7 @@ theorem sseLoss_eq_norm_sq {X Θ : Type*} {n : ℕ} (f : X → Θ → ℝ) (xDes
 
 /-- Predicate stating that $\hat{\theta}$ is a global least-squares parameter estimate for $f$ on
 $(\tilde{x}, \tilde{y})$. -/
-def IsLeastSquaresEstimate {X Θ : Type*} {n : ℕ} (f : X → Θ → ℝ) (xDesign : Fin n → X)
+@[expose] def IsLeastSquaresEstimate {X Θ : Type*} {n : ℕ} (f : X → Θ → ℝ) (xDesign : Fin n → X)
     (y : EuclideanSpace ℝ (Fin n)) (θhat : Θ) : Prop :=
   ∀ θ : Θ, sseLoss f xDesign y θhat ≤ sseLoss f xDesign y θ
 
@@ -147,8 +158,8 @@ theorem isLeastSquaresEstimate_iff {X Θ : Type*} {n : ℕ} (f : X → Θ → �
 
 /-- Predicate stating that $\hat{\theta}$ is the unique global least-squares parameter estimate for
 $f$ on $(\tilde{x}, \tilde{y})$. -/
-def IsUniqueLeastSquaresEstimate {X Θ : Type*} {n : ℕ} (f : X → Θ → ℝ) (xDesign : Fin n → X)
-    (y : EuclideanSpace ℝ (Fin n)) (θhat : Θ) : Prop :=
+@[expose] def IsUniqueLeastSquaresEstimate {X Θ : Type*} {n : ℕ} (f : X → Θ → ℝ)
+    (xDesign : Fin n → X) (y : EuclideanSpace ℝ (Fin n)) (θhat : Θ) : Prop :=
   IsLeastSquaresEstimate f xDesign y θhat ∧
     ∀ θ : Θ, IsLeastSquaresEstimate f xDesign y θ → θ = θhat
 
@@ -165,7 +176,7 @@ theorem IsUniqueLeastSquaresEstimate.eq_of_isLeastSquaresEstimate {X Θ : Type*}
 /-- Exact expected prediction
 $\mu_{\tilde{x}}(x) = \int_{\mathbb{R}^n} f(x, \hat{\theta}_f(\tilde{x}, \tilde{y}^* + z)) \, dp(z)$
 under centered isotropic Gaussian measurement noise $\mathcal{N}(0, \sigma^2 I_n)$. -/
-def expectedPrediction {X Θ : Type*} {n : ℕ} (f : X → Θ → ℝ)
+@[expose] def expectedPrediction {X Θ : Type*} {n : ℕ} (f : X → Θ → ℝ)
     (θhat : (Fin n → X) → EuclideanSpace ℝ (Fin n) → Θ)
     (xDesign : Fin n → X) (θStar : Θ) (σ : ℝ) (x : X) : ℝ :=
   ∫ z : EuclideanSpace ℝ (Fin n),
@@ -185,7 +196,7 @@ theorem expectedPrediction_def {X Θ : Type*} {n : ℕ} (f : X → Θ → ℝ)
 /-- Exact prediction uncertainty (variance)
 $V_{\tilde{x}}(x) = \int_{\mathbb{R}^n}
   (f(x, \hat{\theta}_f(\tilde{x}, \tilde{y}^* + z)) - \mu_{\tilde{x}}(x))^2 \, dp(z)$. -/
-def predictionUncertainty {X Θ : Type*} {n : ℕ} (f : X → Θ → ℝ)
+@[expose] def predictionUncertainty {X Θ : Type*} {n : ℕ} (f : X → Θ → ℝ)
     (θhat : (Fin n → X) → EuclideanSpace ℝ (Fin n) → Θ)
     (xDesign : Fin n → X) (θStar : Θ) (σ : ℝ) (x : X) : ℝ :=
   ∫ z : EuclideanSpace ℝ (Fin n),
@@ -274,7 +285,7 @@ theorem mcPredictionUncertainty_nonneg {X Θ : Type*} {n Nmc : ℕ} (f : X → �
 /-- Linearized regression model
 $f_{\bar{\theta}}^{\mathrm{LIN}}(x, \theta) =
   f(x, \bar{\theta}) + J_f(x, \bar{\theta})(\theta - \bar{\theta})$. -/
-def linearizedModel {X : Type*} {dp : ℕ} (f : X → (Fin dp → ℝ) → ℝ)
+@[expose] def linearizedModel {X : Type*} {dp : ℕ} (f : X → (Fin dp → ℝ) → ℝ)
     (Jf : X → (Fin dp → ℝ) → Fin dp → ℝ) (θBar : Fin dp → ℝ)
     (x : X) (θ : Fin dp → ℝ) : ℝ :=
   f x θBar + ∑ j : Fin dp, Jf x θBar j * (θ j - θBar j)
@@ -288,7 +299,7 @@ theorem linearizedModel_def {X : Type*} {dp : ℕ} (f : X → (Fin dp → ℝ) �
 
 /-- Stacked Jacobian matrix
 $\tilde{J}_f(\tilde{x}, \bar{\theta}) \in \mathbb{R}^{n \times d_\theta}$. -/
-def stackedJacobian {X : Type*} {n dp : ℕ} (Jf : X → (Fin dp → ℝ) → Fin dp → ℝ)
+@[expose] def stackedJacobian {X : Type*} {n dp : ℕ} (Jf : X → (Fin dp → ℝ) → Fin dp → ℝ)
     (xDesign : Fin n → X) (θBar : Fin dp → ℝ) : Matrix (Fin n) (Fin dp) ℝ :=
   fun i j ↦ Jf (xDesign i) θBar j
 
@@ -301,7 +312,7 @@ theorem stackedJacobian_def {X : Type*} {n dp : ℕ} (Jf : X → (Fin dp → ℝ
 /-- Fisher information matrix
 $M_f(\tilde{x}, \bar{\theta}) =
   \sigma^{-2} \tilde{J}_f(\tilde{x}, \bar{\theta})^T \tilde{J}_f(\tilde{x}, \bar{\theta})$. -/
-def informationMatrix {X : Type*} {n dp : ℕ} (Jf : X → (Fin dp → ℝ) → Fin dp → ℝ)
+@[expose] def informationMatrix {X : Type*} {n dp : ℕ} (Jf : X → (Fin dp → ℝ) → Fin dp → ℝ)
     (xDesign : Fin n → X) (θBar : Fin dp → ℝ) (σ : ℝ) : Matrix (Fin dp) (Fin dp) ℝ :=
   (σ ^ 2)⁻¹ • ((stackedJacobian Jf xDesign θBar)ᵀ * stackedJacobian Jf xDesign θBar)
 
@@ -314,8 +325,8 @@ theorem informationMatrix_def {X : Type*} {n dp : ℕ} (Jf : X → (Fin dp → �
 
 /-- Closed-form least-squares estimator
 $\hat{\theta}_{f_{\bar{\theta}}^{\mathrm{LIN}}}(\tilde{x}, \tilde{y})$
-of the linearized model (`\eqref{eq:ls-estimate-linearized-model}`). -/
-def linearizedLsEstimate {X : Type*} {n dp : ℕ} (f : X → (Fin dp → ℝ) → ℝ)
+of the linearized model (Eq. `(17)`). -/
+@[expose] def linearizedLsEstimate {X : Type*} {n dp : ℕ} (f : X → (Fin dp → ℝ) → ℝ)
     (Jf : X → (Fin dp → ℝ) → Fin dp → ℝ) (xDesign : Fin n → X) (θBar : Fin dp → ℝ)
     (σ : ℝ) (y : EuclideanSpace ℝ (Fin n)) : Fin dp → ℝ :=
   fun j ↦ θBar j +
@@ -325,8 +336,8 @@ def linearizedLsEstimate {X : Type*} {n dp : ℕ} (f : X → (Fin dp → ℝ) �
 /-- Linearization approximation
 $V_{\tilde{x}, \tilde{y}}^{\mathrm{LIN}}(x) =
   J_f(x, \bar{\theta}) M_f(\tilde{x}, \bar{\theta})^{-1} J_f(x, \bar{\theta})^T$
-to the prediction uncertainty (`\eqref{eq:linearizationvariance}`). -/
-def linearizedPredictionUncertainty {X : Type*} {n dp : ℕ}
+to the prediction uncertainty (Eq. `(23)`). -/
+@[expose] def linearizedPredictionUncertainty {X : Type*} {n dp : ℕ}
     (Jf : X → (Fin dp → ℝ) → Fin dp → ℝ) (xDesign : Fin n → X) (θBar : Fin dp → ℝ)
     (σ : ℝ) (x : X) : ℝ :=
   ∑ j : Fin dp, ∑ l : Fin dp,
@@ -464,7 +475,7 @@ theorem isUniqueLeastSquaresEstimate_linearizedModel {X : Type*} {n dp : ℕ}
 /-- Under $\mathcal{N}(0, \sigma^2 I_n)$, the exact variance of the linearized prediction
 $z \mapsto f_{\bar{\theta}}^{\mathrm{LIN}}(x,
 \hat{\theta}_{f_{\bar{\theta}}^{\mathrm{LIN}}}(\tilde{x}, \tilde{y}^* + z))$
-equals `linearizedPredictionUncertainty` (`\eqref{eq:linearizationvariance}`). -/
+equals `linearizedPredictionUncertainty` (Eq. `(23)`). -/
 theorem variance_linearizedModel_eq_linearizedPredictionUncertainty {X : Type*} {n dp : ℕ}
     (f : X → (Fin dp → ℝ) → ℝ) (Jf : X → (Fin dp → ℝ) → Fin dp → ℝ)
     (xDesign : Fin n → X) (θStar θBar : Fin dp → ℝ) {σ : ℝ} (hσ : σ ≠ 0)
@@ -648,8 +659,8 @@ theorem variance_linearizedModel_eq_linearizedPredictionUncertainty {X : Type*} 
 
 /-- Perturbed model prediction
 $g_{\tilde{x}, \tilde{y}}(x, z) = f(x, \hat{\theta}_f(\tilde{x}, \bar{\tilde{y}} + z))$
-(`\eqref{eq:model-trained-on-perturbed-observations}`). -/
-def perturbedPrediction {X Θ : Type*} {n : ℕ} (f : X → Θ → ℝ)
+(Eq. `(35)`). -/
+@[expose] def perturbedPrediction {X Θ : Type*} {n : ℕ} (f : X → Θ → ℝ)
     (θhat : (Fin n → X) → EuclideanSpace ℝ (Fin n) → Θ)
     (xDesign : Fin n → X) (yBar : EuclideanSpace ℝ (Fin n)) (x : X)
     (z : EuclideanSpace ℝ (Fin n)) : ℝ :=
@@ -666,7 +677,7 @@ theorem perturbedPrediction_def {X Θ : Type*} {n : ℕ} (f : X → Θ → ℝ)
 /-- Cubature approximation
 $\mu_{\tilde{x}, \tilde{y}}^Q(x) = Q(g_{\tilde{x}, \tilde{y}}(x, \cdot))$
 to the expected prediction. -/
-def cubatureExpectedPrediction {X Θ M : Type*} [Fintype M] {n : ℕ}
+@[expose] def cubatureExpectedPrediction {X Θ M : Type*} [Fintype M] {n : ℕ}
     (Q : Quadrature.CubatureRule (Fin n) M) (f : X → Θ → ℝ)
     (θhat : (Fin n → X) → EuclideanSpace ℝ (Fin n) → Θ)
     (xDesign : Fin n → X) (yBar : EuclideanSpace ℝ (Fin n)) (x : X) : ℝ :=
@@ -685,7 +696,7 @@ theorem cubatureExpectedPrediction_def {X Θ M : Type*} [Fintype M] {n : ℕ}
 $V_{\tilde{x}, \tilde{y}}^Q(x) =
   Q((g_{\tilde{x}, \tilde{y}}(x, \cdot) - \mu_{\tilde{x}, \tilde{y}}^Q(x))^2)$
 to the prediction uncertainty. -/
-def cubaturePredictionUncertainty {X Θ M : Type*} [Fintype M] {n : ℕ}
+@[expose] def cubaturePredictionUncertainty {X Θ M : Type*} [Fintype M] {n : ℕ}
     (Q : Quadrature.CubatureRule (Fin n) M) (f : X → Θ → ℝ)
     (θhat : (Fin n → X) → EuclideanSpace ℝ (Fin n) → Θ)
     (xDesign : Fin n → X) (yBar : EuclideanSpace ℝ (Fin n)) (x : X) : ℝ :=
@@ -705,7 +716,7 @@ theorem cubaturePredictionUncertainty_def {X Θ M : Type*} [Fintype M] {n : ℕ}
 /-- If $z \mapsto f(x, \hat{\theta}_f(\tilde{x}, \tilde{y}^* + z))$ is represented by a multivariate
 polynomial of total degree at most $2$, then any fifth-degree Gaussian cubature rule $Q$
 reproduces both `expectedPrediction` and `predictionUncertainty` exactly (`appendix.tex`,
-`\eqref{eq:ms-and-ld-exact,step3.1}`–`\eqref{eq:ms-and-ld-exact,step3.5}`). -/
+Eqs. `(134)`–`(139)`). -/
 theorem cubaturePredictionUncertainty_eq_predictionUncertainty_of_poly {X Θ M : Type*}
     [Fintype M] {n : ℕ} (Q : Quadrature.CubatureRule (Fin n) M) (f : X → Θ → ℝ)
     (θhat : (Fin n → X) → EuclideanSpace ℝ (Fin n) → Θ)
@@ -763,7 +774,7 @@ theorem cubaturePredictionUncertainty_eq_predictionUncertainty_of_poly {X Θ M :
 
 /-- Julier–Uhlmann sigma-point expected prediction
 $\mu_{\tilde{x}, \tilde{y}}^{\mathrm{SP}}(x)$. -/
-def spExpectedPrediction {X Θ : Type*} {n : ℕ} (f : X → Θ → ℝ)
+@[expose] def spExpectedPrediction {X Θ : Type*} {n : ℕ} (f : X → Θ → ℝ)
     (θhat : (Fin n → X) → EuclideanSpace ℝ (Fin n) → Θ)
     (xDesign : Fin n → X) (yBar : EuclideanSpace ℝ (Fin n))
     (σ κ : ℝ) (x : X) : ℝ :=
@@ -779,8 +790,8 @@ theorem spExpectedPrediction_def {X Θ : Type*} {n : ℕ} (f : X → Θ → ℝ)
   rfl
 
 /-- Julier–Uhlmann sigma-point prediction uncertainty $V_{\tilde{x}, \tilde{y}}^{\mathrm{SP}}(x)$
-(`2n + 1` cubature nodes, `\eqref{eq:sigma-point-prediction-uncertainty}`). -/
-def spPredictionUncertainty {X Θ : Type*} {n : ℕ} (f : X → Θ → ℝ)
+(`2n + 1` cubature nodes, Eq. `(31)`). -/
+@[expose] def spPredictionUncertainty {X Θ : Type*} {n : ℕ} (f : X → Θ → ℝ)
     (θhat : (Fin n → X) → EuclideanSpace ℝ (Fin n) → Θ)
     (xDesign : Fin n → X) (yBar : EuclideanSpace ℝ (Fin n))
     (σ κ : ℝ) (x : X) : ℝ :=
@@ -797,15 +808,15 @@ theorem spPredictionUncertainty_def {X Θ : Type*} {n : ℕ} (f : X → Θ → �
 
 /-- McNamee–Stenger expected prediction
 $\mu_{\tilde{x}, \tilde{y}}^{\mathrm{MS}}(x)$. -/
-def msExpectedPrediction {X Θ : Type*} {n : ℕ} (f : X → Θ → ℝ)
+@[expose] def msExpectedPrediction {X Θ : Type*} {n : ℕ} (f : X → Θ → ℝ)
     (θhat : (Fin n → X) → EuclideanSpace ℝ (Fin n) → Θ)
     (xDesign : Fin n → X) (yBar : EuclideanSpace ℝ (Fin n))
     (σ : ℝ) (x : X) : ℝ :=
   cubatureExpectedPrediction (Quadrature.mcNameeStengerRule n σ) f θhat xDesign yBar x
 
 /-- McNamee–Stenger prediction uncertainty $V_{\tilde{x}, \tilde{y}}^{\mathrm{MS}}(x)$
-(`2n^2 + 1` cubature nodes, `\eqref{eq:prediction-uncertainty-mcnamee-stenger}`). -/
-def msPredictionUncertainty {X Θ : Type*} {n : ℕ} (f : X → Θ → ℝ)
+(`2n^2 + 1` cubature nodes, Eq. `(37)`). -/
+@[expose] def msPredictionUncertainty {X Θ : Type*} {n : ℕ} (f : X → Θ → ℝ)
     (θhat : (Fin n → X) → EuclideanSpace ℝ (Fin n) → Θ)
     (xDesign : Fin n → X) (yBar : EuclideanSpace ℝ (Fin n))
     (σ : ℝ) (x : X) : ℝ :=
@@ -813,15 +824,15 @@ def msPredictionUncertainty {X Θ : Type*} {n : ℕ} (f : X → Θ → ℝ)
 
 /-- Lu–Darmofal expected prediction
 $\mu_{\tilde{x}, \tilde{y}}^{\mathrm{LD}}(x)$. -/
-def ldExpectedPrediction {X Θ : Type*} {n : ℕ} (f : X → Θ → ℝ)
+@[expose] def ldExpectedPrediction {X Θ : Type*} {n : ℕ} (f : X → Θ → ℝ)
     (θhat : (Fin n → X) → EuclideanSpace ℝ (Fin n) → Θ)
     (xDesign : Fin n → X) (yBar : EuclideanSpace ℝ (Fin n))
     (σ : ℝ) (x : X) : ℝ :=
   cubatureExpectedPrediction (Quadrature.luDarmofalRule n σ) f θhat xDesign yBar x
 
 /-- Lu–Darmofal prediction uncertainty $V_{\tilde{x}, \tilde{y}}^{\mathrm{LD}}(x)$
-(`n^2 + 3n + 3` cubature nodes, `\eqref{eq:prediction-uncertainty-lu-darmofal}`). -/
-def ldPredictionUncertainty {X Θ : Type*} {n : ℕ} (f : X → Θ → ℝ)
+(`n^2 + 3n + 3` cubature nodes, Eq. `(43)`). -/
+@[expose] def ldPredictionUncertainty {X Θ : Type*} {n : ℕ} (f : X → Θ → ℝ)
     (θhat : (Fin n → X) → EuclideanSpace ℝ (Fin n) → Θ)
     (xDesign : Fin n → X) (yBar : EuclideanSpace ℝ (Fin n))
     (σ : ℝ) (x : X) : ℝ :=

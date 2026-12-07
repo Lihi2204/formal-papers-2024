@@ -1,5 +1,7 @@
 # Schrödinger Semigroups and the Hörmander Hypoellipticity Condition (`arXiv:2406.04441v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Nicola Garofalo and Alessandra Lunardi, *"Schrödinger semigroups and the Hörmander hypoellipticity condition"*, `arXiv:2406.04441v1` (2024), built on `Mathlib`, `TauCeti`, and `PaperLib` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Scope

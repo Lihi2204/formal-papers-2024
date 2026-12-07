@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dhrubajyoti Ghosh, Tucker McElroy,
    Soumendra Lahiri, "Polyspectral Mean Estimation of General Nonlinear Processes",
-   arXiv:2410.15187 (v1, arXiv:2410.15187v1), https://arxiv.org/abs/2410.15187. Original paper
+   arXiv:2410.15187 (v1, arXiv:2410.15187v2), https://arxiv.org/abs/2410.15187. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -20,9 +20,9 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 import TauCeti.Probability.Independence.InfinitePi
 
 /-!
-# Null Bispectrum Linearity Test Setup and Rademacher Counterexample (`arXiv:2410.15187v1`)
+# Null Bispectrum Linearity Test Setup and Rademacher Counterexample (`arXiv:2410.15187v2`)
 
-Formalizes the bispectral linearity-test (BLT) objects from Section 4 of `arXiv:2410.15187v1`
+Formalizes the bispectral linearity-test (BLT) objects from Section 4 of `arXiv:2410.15187v2`
 under standard Lean axioms: `bltFreqGrid`, `bltPsi`, `bltWeight` (`\eqref{eq:linparam-def}`) with
 regularity and `O(T⁻¹)` discretization rates, null-hypothesis vanishing
 `polyspectralMean_bltWeight_eq_zero`, `bltStat` (`\eqref{eq:blt-stat}`) and `bltCovMatrix`

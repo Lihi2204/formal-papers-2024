@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gabriel Lopes Cardoso, Damián Mayorga Peña,
    Suresh Nampuri, "Classical integrability in the presence of a cosmological constant: analytic
-   and machine learning results", arXiv:2404.18247 (v1), https://arxiv.org/abs/2404.18247, DOI:
+   and machine learning results", arXiv:2404.18247 (v3), https://arxiv.org/abs/2404.18247, DOI:
    https://doi.org/10.1002/prop.202400267. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -27,10 +27,10 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 /-!
-# 2D Dimensional Reduction, Field Equations, and Appendix A Variations (`arXiv:2404.18247v1`)
+# 2D Dimensional Reduction, Field Equations, and Appendix A Variations (`arXiv:2404.18247v3`)
 
 Formalization of Section `\ref{sec:2dr}` and Appendix `\ref{sec:eomsL2}` of
-Cardoso–Mayorga Peña–Nampuri (`arXiv:2404.18247v1`) under standard Lean axioms: 2D Hodge star,
+Cardoso–Mayorga Peña–Nampuri (`arXiv:2404.18247v3`) under standard Lean axioms: 2D Hodge star,
 Maurer–Cartan zero-curvature and variation identities, scalar contraction, curved-2D field
 equations `(1639)-(1650)` and their Euler–Lagrange variations, reduction to flat-metric EOMs
 `(1654)-(1669)`, and flat EOM solvability and consistency `(1677)-(1709)`.

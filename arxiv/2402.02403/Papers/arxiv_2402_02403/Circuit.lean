@@ -700,15 +700,15 @@ theorem nonSwapGates_mk_append {L₁ L₂ : Layer n}
 
 /-- A layer has no non-SWAP gates iff it is a SWAP layer. -/
 theorem nonSwapGates_eq_nil_iff (L : Layer n) : L.nonSwapGates = [] ↔ L.IsSwapLayer := by
-  simp only [nonSwapGates, IsSwapLayer, List.filter_eq_nil_iff, Bool.not_eq_true']
+  change (L.gates.filter fun g ↦ !g.isSwap) = [] ↔ ∀ g ∈ L.gates, g.isSwap = true
+  rw [List.filter_eq_nil_iff]
   constructor
   · intro h g hg
     cases hb : g.isSwap
-    · exact absurd hb (h g hg)
+    · exact absurd (by simp [hb]) (h g hg)
     · rfl
   · intro h g hg
-    rw [h g hg]
-    decide
+    simp [h g hg]
 
 /-- The non-SWAP gates of a layer act on pairwise disjoint qubit sets. -/
 theorem nonSwapGates_pairwise_disjoint (L : Layer n) :
@@ -1168,7 +1168,9 @@ theorem matrix_nil : matrix ([] : LayeredCircuit n) = 1 := by
 @[simp]
 theorem matrix_cons (L : Layer n) (C : LayeredCircuit n) :
     matrix (L :: C) = matrix C * L.matrix := by
-  simp [matrix, toCslibCircuit, Layer.matrix]
+  change Cslib.Quantum.Circuit.matrix (L.toCslibCircuit ++ C.toCslibCircuit) =
+    matrix C * L.matrix
+  simp [matrix, Cslib.Quantum.Circuit.matrix_append, Layer.matrix]
 
 /-- Concatenating two layered circuits multiplies their unitaries. -/
 @[simp]

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Radu Curticapean, Daniel Neuen, "Counting
-   Small Induced Subgraphs: Hardness via Fourier Analysis", arXiv:2407.07051,
+   Small Induced Subgraphs: Hardness via Fourier Analysis", arXiv:2407.07051v3,
    https://arxiv.org/abs/2407.07051. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,13 +24,13 @@ import Mathlib.Tactic.Ring
 4.3–4.5)
 
 This module formalizes Sections 4.1, 4.3, 4.4, and 4.5 of Curticapean and Neuen
-(`arXiv:2407.07051`):
+(`arXiv:2407.07051v3`):
 
 * **Theorem 4.1 (`thm:alternating-enumerator-small`)**: Moderately sparse invariants.
-* **Theorem 4.8 (`thm:alternating-enumerator-symmetric`)**: Fully symmetric properties (plus
+* **Theorem 4.17 (`thm:alternating-enumerator-symmetric`)**: Fully symmetric properties (plus
   Bertrand Postulate corollary `ℓ ≥ k / 2`).
-* **Facts 4.10–4.11 & Theorem 4.9 (`thm:alternating-enumerator-hw`)**: Avoided Hamming weights.
-* **Lemma 4.12 & Corollary 4.14 (`cor:alternating-enumerator-monotone-small-image`)**: Small-image
+* **Facts 4.22–4.23 & Theorem 4.21 (`thm:alternating-enumerator-hw`)**: Avoided Hamming weights.
+* **Lemma 4.26 & Corollary 4.28 (`cor:alternating-enumerator-monotone-small-image`)**: Small-image
   invariants and monotone invariants with small image.
 -/
 
@@ -97,7 +97,7 @@ end ModeratelySparse
 
 section FullySymmetric
 
-/-- **Theorem 4.8 (`thm:alternating-enumerator-symmetric`)**:
+/-- **Theorem 4.17 (`thm:alternating-enumerator-symmetric`)**:
 Let `k ≥ 2` and let `Φ` be a fully symmetric, non-`k`-trivial graph property over a
 characteristic-`0` commutative ring `R`. For any `ℓ : ℕ` and prime `p` with
 `ℓ.choose 2 + 1 ≤ p ≤ k.choose 2 + 1`, there is a `k`-vertex graph `H` such that `Φ↓(H) ≠ 0` and
@@ -333,7 +333,7 @@ theorem alternating_enumerator_symmetric {R : Type*} [CommRing R] [CharZero R] {
       rw [← card_edgeIdx k]; exact Finset.card_le_univ _
     exact hab ((hall_eq _ hwa a rfl).trans (hall_eq _ hwb b rfl).symm)
   obtain ⟨z, hz_sym, x₁, x₂, hxz_ne⟩ := hex_z
-  -- Apply Theorem 4.7 (`totalDegree_ge_prime_sub_one_of_fullySymmetric`) on `J` (`|J| = p - 1`).
+  -- Apply Theorem 4.16 (`totalDegree_ge_prime_sub_one_of_fullySymmetric`) on `J` (`|J| = p - 1`).
   have hcardJ : Fintype.card {e : EdgeIdx k // e ∈ J} = m := by rw [Fintype.card_coe, hJ_card]
   have hdeg_ge : p - 1 ≤ totalDegree (restrictFun fR J z) :=
     totalDegree_ge_prime_sub_one_of_fullySymmetric
@@ -371,7 +371,7 @@ theorem alternating_enumerator_symmetric {R : Type*} [CommRing R] [CharZero R] {
       Finset.mem_union_left T (Finset.mem_map.mpr ⟨⟨_, hmemJ⟩, Finset.mem_univ _, rfl⟩)
     exact (graphOfEdgeSet_adj S).mpr ⟨hne, Finset.mem_map.mpr ⟨_, hmemS, rfl⟩⟩
 
-/-- Bertrand's Postulate corollary of Theorem 4.8: for every `k ≥ 2` and every fully symmetric,
+/-- Bertrand's Postulate corollary of Theorem 4.17: for every `k ≥ 2` and every fully symmetric,
 non-`k`-trivial graph property `Φ` over a characteristic-`0` commutative ring, there is a
 `k`-vertex graph `H` with `Φ↓(H) ≠ 0` containing a clique `K_ℓ` of size `ℓ ≥ k / 2`. -/
 theorem alternating_enumerator_symmetric_bertrand {R : Type*} [CommRing R] [CharZero R] {k : ℕ}
@@ -455,7 +455,7 @@ private theorem graphOfBits_not {k : ℕ} (a : EdgeIdx k → Bool) :
       · rfl
       · exfalso; exact hnot ⟨s(u, v), hed, ha, rfl⟩
 
-/-- **Fact 4.10 (`fact:deg-complement`)**: For any graph invariant `Φ` over a commutative ring `R`,
+/-- **Fact 4.22 (`fact:deg-complement`)**: For any graph invariant `Φ` over a commutative ring `R`,
 `deg(q_Φ) = deg(q_{Φ̄})`. -/
 theorem totalDegree_compl {R : Type*} [CommRing R] (Φ : GraphInvariant R) (k : ℕ) :
     totalDegree (graphBoolFun Φ.compl k) = totalDegree (graphBoolFun Φ k) := by
@@ -531,7 +531,7 @@ theorem avoidedHW_compl {R : Type*} [Zero R] (Φ : GraphInvariant R) (k : ℕ) :
       dsimp only; omega
   rw [GraphInvariant.avoidedHW_eq, GraphInvariant.avoidedHW_eq, hcard]
 
-/-- **Fact 4.11 (`fact:beta-phi-complement`)**: If `Φ` is not `k`-trivial, then there is a
+/-- **Fact 4.23 (`fact:beta-phi-complement`)**: If `Φ` is not `k`-trivial, then there is a
 `k`-vertex graph `F` with `|E(F)| ≤ β_Φ(k) / 2` such that `Φ(F) ≠ 0` or `Φ̄(F) ≠ 0`. -/
 theorem exists_small_edge_of_avoidedHW {R : Type*} [Zero R] {k : ℕ} (Φ : GraphInvariant R)
     (hnt : ¬Φ.IsKTrivial k) :
@@ -769,7 +769,7 @@ private theorem avoidedHW_le_totalDegree_add_edgeCard {F : Type*} [Field F] [Cha
   rw [hroots_card] at hle_deg
   exact hle_deg.trans hq_deg
 
-/-- **Theorem 4.9 (`thm:alternating-enumerator-hw`, Part 1)**:
+/-- **Theorem 4.21 (`thm:alternating-enumerator-hw`, Part 1)**:
 For any graph invariant `Φ` over a characteristic-`0` field `F` that is not `k`-trivial, there is a
 `k`-vertex graph `H` with `Φ↓(H) ≠ 0` and `|E(H)| ≥ β_Φ(k) / 2`. -/
 theorem alternating_enumerator_hw {F : Type*} [Field F] [CharZero F] {k : ℕ}
@@ -798,7 +798,7 @@ theorem alternating_enumerator_hw {F : Type*} [Field F] [CharZero F] {k : ℕ}
   push_cast at h2R
   linarith
 
-/-- **Theorem 4.9 (`thm:alternating-enumerator-hw`, Part 2)**:
+/-- **Theorem 4.21 (`thm:alternating-enumerator-hw`, Part 2)**:
 For a non-negative `ℚ`-valued graph invariant `Φ` that is not `k`-trivial, there is a `k`-vertex
 graph `H` with `Φ↓(H) ≠ 0` and `|E(H)| ≥ β_Φ(k)`. -/
 theorem alternating_enumerator_hw_nonneg {k : ℕ} (Φ : GraphInvariant ℚ)
@@ -876,7 +876,7 @@ end HammingWeights
 
 section SmallImage
 
-/-- **Lemma 4.12 (`lem:alternating-enumerator-small-image`)**:
+/-- **Lemma 4.26 (`lem:alternating-enumerator-small-image`)**:
 Let `Φ` be a non-`k`-trivial graph invariant over a field `F`, `τ : F → F`, `Ψ = Φ.relabel τ`, and
 `F₀` a `k`-vertex graph with `Ψ↓(F₀) ≠ 0`. Then there is a `k`-vertex graph `H` with `Φ↓(H) ≠ 0`
 and `|E(H)| ≥ |E(F₀)| / ι_Φ(k)` (equivalently `|E(F₀)| ≤ |E(H)| * ι_Φ(k)`). -/
@@ -929,7 +929,7 @@ theorem alternating_enumerator_small_image {F : Type*} [Field F] {k : ℕ}
     exact_mod_cast hmul
   simpa using hmulR
 
-/-- **Corollary 4.14 (`cor:alternating-enumerator-monotone-small-image`)**:
+/-- **Corollary 4.28 (`cor:alternating-enumerator-monotone-small-image`)**:
 Let `k ≥ 1` and let `Φ` be a monotone, non-`k`-trivial `ℚ`-valued graph invariant. Then there is a
 `k`-vertex graph `H` with `Φ↓(H) ≠ 0` and `|E(H)| ≥ k^2 / (16 · ι_Φ(k))`. -/
 theorem alternating_enumerator_monotone_small_image {k : ℕ} (hk : 1 ≤ k)

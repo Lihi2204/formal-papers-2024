@@ -1,7 +1,9 @@
 # Agent-Knowledge Logic for Alternative Epistemic Logic
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of Yuki Nishimura, *Agent-Knowledge Logic for
-Alternative Epistemic Logic* (`arXiv:2405.13398`, EPTCS 415, 2024, pp. 77–92,
+Alternative Epistemic Logic* (`arXiv:2405.13398v3`, EPTCS 415, 2024, pp. 77–92,
 DOI `10.4204/EPTCS.415.10`).
 
 **Important scope note**: All definitions, constructions, examples, and results from Sections 2, 3,
@@ -12,23 +14,22 @@ regarding termination, equivalence relations, model existence, and completeness 
 tableau calculus $\mathbf{T}_{\mathrm{AK}}$ (Lemma 5.6, Lemma 5.8, Theorem 5.9, the unnumbered
 equivalence-relation claim at `main.tex:686`, Lemma 5.13, and Theorem 5.14) are false under the
 paper's literal definitions and are formally **refuted** by verified counterexamples under standard
-Lean axioms (see [Refuted Key Results](#refuted-key-results) and [Formalization Notes](#formalization-notes)).
-Corollary 5.15 (decidability, `main.tex:728-730`) depends on the refuted Theorems 5.9 and 5.14 and
-is therefore omitted.
+Lean axioms (see [Formalization Notes](#formalization-notes)).
+Corollary 5.15 (decidability, `main.tex:728-730`) depends on Theorems 5.9 and 5.14 and
+is therefore not formalized.
 
 ## Source & Attribution
 
 - **Title**: *Agent-Knowledge Logic for Alternative Epistemic Logic*
 - **Author(s)**: Yuki Nishimura
 - **Copyright**: Copyright © 2024 Yuki Nishimura (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.13398 (`arXiv:2405.13398`); DOI: https://doi.org/10.4204/EPTCS.415.10; EPTCS 415, 2024, pp. 77-92
+- **Source**: https://arxiv.org/abs/2405.13398 (`arXiv:2405.13398v3`); DOI: https://doi.org/10.4204/EPTCS.415.10; EPTCS 415, 2024, pp. 77-92
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Module Map
 
-- `Papers/arxiv_2405_13398.lean`: umbrella export module.
 - `Papers/arxiv_2405_13398/Defs.lean`: syntax, semantics, and basic results for epistemic logic
   (EL, Section 2.1, connected to `MultiModal.KripkeFrame` and `MultiModal.Formula`), Facebook logic
   (FB, Section 2.2, plus the Section 3.2 counterexample `exists_fbModel_not_atNom_know_imp_var`),
@@ -53,35 +54,39 @@ is therefore omitted.
   equivalence-relation claim (for both $\sim^A_\Theta$ and $\sim^K_\Theta$), Lemma 5.13, and
   Theorem 5.14.
 
-## Refuted Key Results
-
-Each refuted Section 5.2 claim is disproved under all standing and local hypotheses of the paper
-(with NNF roots obtained via `toNNFNeg` of an $\mathcal{L}_{\mathrm{AK}}$-formula and fresh root
-nominals) using only standard Lean axioms; full mathematical details are recorded in
-[Formalization Notes](#formalization-notes):
-
-- **Lemma 5.6** (`leminf`, `main.tex:639-645`, `arXiv:2405.13398`): refuted by `Papers.arxiv_2405_13398.not_lem_5_6` and `Papers.arxiv_2405_13398.disproof_lem_5_6` (exhibits an infinite open branch $\Theta$ with no length-2 generation chain $p_0 \prec_\Theta p_1 \prec_\Theta p_2$).
-- **Lemma 5.8** (`lemdec`, `main.tex:654-657`, `arXiv:2405.13398`): refuted by `Papers.arxiv_2405_13398.not_lem_5_8` and `Papers.arxiv_2405_13398.disproof_lem_5_8` (exhibits a finite, open, saturated branch $\Theta$ with $(1, 0) \prec_\Theta (3, 0)$ yet $m_\Theta((1, 0)) < m_\Theta((3, 0))$ and strictly smaller modal depth at $(1, 0)$ than at $(3, 0)$).
-- **Theorem 5.9** (`main.tex:659-661`, `arXiv:2405.13398`): refuted by `Papers.arxiv_2405_13398.disproof_thm_5_9` (proves `¬ HasTerminationProperty ℕ ℕ ℕ ℕ`).
-- **Equivalence-relation claim for $\sim^A_\Theta$ and $\sim^K_\Theta$** (`main.tex:686`, `arXiv:2405.13398`): refuted by `Papers.arxiv_2405_13398.not_equiv_rel_A`, `Papers.arxiv_2405_13398.not_equiv_rel_K`, `Papers.arxiv_2405_13398.disproof_equiv_rel_A`, and `Papers.arxiv_2405_13398.disproof_equiv_rel_K` (finite, open, saturated branches where $\sim^A_\Theta$ and $\sim^K_\Theta$ respectively fail transitivity on occurring nominals).
-- **Lemma 5.13** (`lemmodelexist`, `main.tex:706-712`, `arXiv:2405.13398`): refuted by `Papers.arxiv_2405_13398.not_lem_5_13` and `Papers.arxiv_2405_13398.disproof_lem_5_13` (finite, open, saturated branch $\Theta$ on which $\sim^A_\Theta$ and $\sim^K_\Theta$ are equivalence relations, yet the root subformula $@_1 @_2 \neg p_0 \in \Theta$ fails at $(u_\Theta(1), u_\Theta(2))$ in $\mathcal{M}_{\mathrm{AK}}^\Theta$).
-- **Theorem 5.14** (`main.tex:716-718`, `arXiv:2405.13398`): refuted by `Papers.arxiv_2405_13398.not_thm_5_14` and `Papers.arxiv_2405_13398.disproof_thm_5_14` (proves `¬ ∀ φ : AKFormula ℕ ℕ ℕ ℕ, ValidAK φ → Provable φ` and exhibits a concrete counterexample).
-
-Downstream results not formalized (depend on refuted Theorem 5.9 and Theorem 5.14): Corollary 5.15
-(`main.tex:728-730`, decidability of agent-knowledge logic).
-
 ## Formalization Notes
 
 **Source**: Yuki Nishimura, *Agent-Knowledge Logic for Alternative Epistemic Logic*,
-`arXiv:2405.13398` (published in EPTCS 415, 2024, pp. 77–92,
+`arXiv:2405.13398v3` (published in EPTCS 415, 2024, pp. 77–92,
 DOI `10.4204/EPTCS.415.10`).
 
 Sections 2, 3, 4, and 5.1 (including the soundness of the tableau calculus
-$\mathbf{T}_{\mathrm{AK}}$) hold as stated and are formalized in full. In Section 5.2,
-however, six claims about the literal tableau calculus $\mathbf{T}_{\mathrm{AK}}$ defined in
-Definitions 5.1–5.4 and Figure 3 (`main.tex:520-625`) admit explicit counterexamples under all
-standing assumptions of the paper. Each counterexample below has been formally verified in Lean 4
-under standard Lean axioms.
+$\mathbf{T}_{\mathrm{AK}}$) hold as stated and are formalized in full, with the following minor
+representation and domain clarifications:
+
+- **Nonemptiness of the agent set (`[Nonempty Agent]`)**: Definition 3.2 (`main.tex:253`) requires
+  $W_A$ to be non-empty, and Definition 4.4 (`main.tex:389`) sets $W_A = \mathbf{A}$. Accordingly,
+  `inducedAKModel`, `lem_4_5_ELtoAK`, and `prop_4_8_inducedAKModel` carry an explicit
+  `[Nonempty Agent]` instance reflecting the paper's standing assumption that the set of agents is
+  non-empty, whereas `thm_4_1_embed` and `thm_4_1_embed_lift` hold unconditionally (taking
+  $W_A = \mathsf{PUnit}$ when `Agent` is empty).
+- **Typo in Definition 4.4 (`main.tex:393`)**: The paper writes $V^\alpha(a) = V(T^{-1}(a))$ for
+  $a \in \mathbf{Nom}_A$; since $V$ maps $\mathbf{Prop}$ to $\mathcal{P}(W)$ whereas $V^\alpha(a)$
+  must be a singleton subset of $W_A = \mathbf{A}$ (and Lemma 4.5 at `main.tex:421` uses
+  $(T(j))^{V^\alpha} = j$), this is formalized as $V^\alpha(a) = \{T^{-1}(a)\}$.
+- **Canonical NNF in `Provable` (Definition 5.4, `main.tex:623-625`)**: `Provable` uses the
+  canonical negation normal form `toNNFNeg φ` of $\neg \varphi$ (`main.tex:510-514`).
+- **Urfathers (`urfatherA`, `urfatherK`, Definition 5.11, `main.tex:688-690`)**: For any nominal
+  types `NomA`, `NomK`, `urfatherA Θ a` (resp. `urfatherK Θ k`) selects a nominal $b$ with
+  $a \sim^A_\Theta b$ (resp. $l$ with $k \sim^K_\Theta l$) minimizing the introduction stage along
+  branch $\Theta$ (with deterministic choice among nominals already present at stage $0$ in the root
+  formula).
+
+In Section 5.2, however, six claims about the literal tableau calculus $\mathbf{T}_{\mathrm{AK}}$
+defined in Definitions 5.1–5.4 and Figure 3 (`main.tex:520-625`) admit explicit counterexamples
+under all standing and local hypotheses of the paper (with NNF roots obtained via `toNNFNeg` of an
+$\mathcal{L}_{\mathrm{AK}}$-formula and fresh root nominals). Each counterexample below has been
+formally verified in Lean 4 under standard Lean axioms.
 
 ### 1. Lemma 5.6 (`leminf`, `main.tex:639-645`)
 
@@ -122,7 +127,7 @@ under standard Lean axioms.
 
 - **Claim**: The tableau calculus $\mathbf{T}_{\mathrm{AK}}$ has the termination property (every
   branch of every tableau has finite length).
-- **Lean disproof**: `Papers.arxiv_2405_13398.disproof_thm_5_9`
+- **Lean disproof**: `Papers.arxiv_2405_13398.disproof_thm_5_9` (proves `¬ HasTerminationProperty ℕ ℕ ℕ ℕ`)
 - **Counterexample**: Follows immediately from the infinite open branch constructed in
   `Papers.arxiv_2405_13398.disproof_lem_5_6`. Because $[\mathrm{Id}_A]$ copies non-accessibility
   $\Diamond_A$-formulas to freshly created nominals and $[\Diamond_A]$ has no urfather restriction,
@@ -159,7 +164,7 @@ under standard Lean axioms.
   $\sim^K_\Theta$ are genuine equivalence relations on the occurring nominals $\{0, 1, 2\}$),
   $[\mathrm{Id}_A]$ only operates at $k = 1$ (identifying $1$ and $2$ there) and never transfers
   $p_0$ or $\neg p_0$ at $k = 2$, so the branch remains open. In the generated model
-  $\mathcal{M}_{\mathrm{AK}}^\Theta$, we have $u_\Theta(1) = u_\Theta(2) = 1$, and
+  $\mathcal{M}_{\mathrm{AK}}^\Theta$, we have $u_\Theta(1) = u_\Theta(2) \in \{1, 2\}$, and
   $@_2 @_2 p_0 \in \Theta$ forces $u_\Theta(1) = u_\Theta(2) \in V^\Theta(p_0)$. Consequently, the
   root subformula $@_1 @_2 \neg p_0 \in \Theta$ is falsified at $(u_\Theta(1), u_\Theta(2))$.
 
@@ -168,7 +173,7 @@ under standard Lean axioms.
 - **Claim**: The tableau calculus $\mathbf{T}_{\mathrm{AK}}$ is complete for the class of all AK
   models.
 - **Lean disproof**: `Papers.arxiv_2405_13398.not_thm_5_14` and
-  `Papers.arxiv_2405_13398.disproof_thm_5_14`
+  `Papers.arxiv_2405_13398.disproof_thm_5_14` (proves `¬ ∀ φ : AKFormula ℕ ℕ ℕ ℕ, ValidAK φ → Provable φ`)
 - **Counterexample**: The formula
   $$\varphi = \neg\bigl( @_1 @_1 2 \;\land\; @_2 @_2 p_0 \;\land\; @_1 @_2 \neg p_0 \bigr)$$
   is valid in every AK model (`ValidAK φ`), because $@_1 @_1 2$ forces $V(1) = V(2)$ globally
@@ -178,8 +183,8 @@ under standard Lean axioms.
   rule-invariant set in which $p_0$ occurs only at agent nominal $2$ and $\neg p_0$ occurs only at
   agent nominal $1$, so no branch can close (`¬ Provable φ`).
 
-### Omitted Downstream Claim
+### Downstream Consequence
 
-- **Corollary 5.15** (`main.tex:728-730`, decidability of agent-knowledge logic) is derived in the
-  paper directly from Theorem 5.9 (termination) and Theorem 5.14 (completeness), both of which are
-  refuted above; it is therefore omitted from the formalization.
+- **Corollary 5.15** (`main.tex:728-730`, decidability of agent-knowledge logic) is not
+  formalized because its proof depends directly on Theorem 5.9 (termination) and
+  Theorem 5.14 (completeness).

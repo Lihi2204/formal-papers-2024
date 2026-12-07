@@ -364,8 +364,9 @@ theorem gradientEinsteinSolitonOp_classification [ConnectedSpace M]
       (isEinsteinAt_ssnmc_iff_scalarCurvature_eq_four hdim hξ x).mpr (hr4 x), hLC0, fun x ↦ ?_⟩
     rw [hgrad_eq, Pi.smul_apply']; dsimp only [c]; rw [hr4 x]; congr 1; ring
 
-/-- **Section 6 operator soliton theorem** (`\label{thm5.1}`): under `(5.1)` on a connected
-3-manifold with unit parallel `ξ`, `r̂` is constant everywhere (or `(M, g)` is Levi-Civita flat). -/
+/-- **Section 6 operator soliton theorem** (Theorem 6.1, label `thm5.1`): under `(5.1)` on a
+connected 3-manifold with unit parallel `ξ`, `r̂` is constant everywhere (or `(M, g)` is
+Levi-Civita flat). -/
 theorem theorem_6_1_gradientEinsteinSolitonOp [ConnectedSpace M]
     (hdim : Module.finrank ℝ E = 3) {ξ : Π x : M, TangentSpace I x} (hξ : IsUnitParallel I ξ)
     [ContMDiffCovariantDerivative (semiSymmetricNonMetricConnection I M ξ) ∞]
@@ -501,8 +502,8 @@ theorem gradientEinsteinSolitonTensor_lambda_eq_one_and_const_scalarCurvature [C
       ((semiSymmetricNonMetricConnection I M ξ).contMDiff_scalarCurvature.mdifferentiable (by simp))
       (fun z ↦ (hdr z).2.2.2)⟩
 
-/-- **Section 6 tensor soliton theorem** (`\label{thm5.1}`): under `(a7)` on a connected 3-manifold
-with unit parallel `ξ`, `λ = 1` and `r̂` is constant everywhere. -/
+/-- **Section 6 tensor soliton theorem** (Theorem 6.1, label `thm5.1`): under `(a7)` on a
+connected 3-manifold with unit parallel `ξ`, `λ = 1` and `r̂` is constant everywhere. -/
 theorem theorem_6_1_gradientEinsteinSolitonTensor [ConnectedSpace M]
     (hdim : Module.finrank ℝ E = 3) {ξ : Π x : M, TangentSpace I x} (hξ : IsUnitParallel I ξ)
     [ContMDiffCovariantDerivative (semiSymmetricNonMetricConnection I M ξ) ∞]

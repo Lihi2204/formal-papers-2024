@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Scott McCullough, Georgios Tsikalas, "The
    complete Pick property for pairs of kernels and Shimorin's factorization", arXiv:2405.16319,
-   https://arxiv.org/abs/2405.16319v2, DOI: https://doi.org/10.1112/jlms.70325. Original paper
+   https://arxiv.org/abs/2405.16319v3, DOI: https://doi.org/10.1112/jlms.70325. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,10 +11,10 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2405_16319.Bergman.MaxDisc
 public import Papers.arxiv_2405_16319.Characterization.BergmanLike
-public import Papers.arxiv_2405_16319.NecessaryConditions
-public import Papers.arxiv_2405_16319.Reformulation.CoeffIdentity
+
+import Papers.arxiv_2405_16319.Bergman.MaxDisc
+import Papers.arxiv_2405_16319.NecessaryConditions
 
 import PaperLib.Analysis.SeveralComplexVariables.HurwitzZeroFree
 import Mathlib.Algebra.Polynomial.Eval.Degree
@@ -30,7 +30,7 @@ import TauCeti.LinearAlgebra.Matrix.PosSemidef
 This module formalizes the multivariate maximal balanced domain results for general (not
 necessarily diagonal) holomorphic complete Pick pairs `(k, ℓ)` when `k` is a product or ball
 Bergman-like kernel, from McCullough and Tsikalas, *"The complete Pick property for pairs of
-kernels and Shimorin's factorization"* (`arXiv:2405.16319v2`), proved under standard Lean axioms:
+kernels and Shimorin's factorization"* (`arXiv:2405.16319v3`), proved under standard Lean axioms:
 
 * `diagConvDomain_masterCertCoeff_prodBergmanCoeff_eq_univ` and
   `diagConvDomain_masterCertCoeff_ballBergmanCoeff_eq_univ`: for both `prodBergmanCoeff p` and
@@ -40,26 +40,33 @@ kernels and Shimorin's factorization"* (`arXiv:2405.16319v2`), proved under stan
   connected balanced domain contained in `𝔻^g` (resp. `𝔹_g`) and `ℓ` is a nonzero holomorphic
   kernel on `Ω` such that `(prodBergmanKernel p, ℓ)` (resp. `(ballBergmanKernel g α, ℓ)`) is a
   complete Pick pair on `Ω`, then `Ω ⊆ diagUnitDomain (masterCertCoeff ...)`.
+* `not_closure_diagUnitDomain_subset_of_isCompletePickPair_prodBergman_holomorphic` and
+  `not_closure_diagUnitDomain_subset_of_isCompletePickPair_ballBergman_holomorphic`: without
+  assuming balancedness (`g ≥ 1`), an open connected domain `Ω ⊆ 𝔻^g` (resp. `𝔹_g`) supporting
+  such a holomorphic complete Pick pair cannot contain `closure (diagUnitDomain ...)`.
 
 ## Source correspondence
 
 Cites `The_complete_Pick_property_for_pairs_of_kernels_and_`
 `Shimorins_factorization.tex`:
-* `\label{verygen}` (lines 2828–2832):
+* Remark 8.12 (verygen) (lines 2828–2832) and Question 10.4 (q45) (lines 3088–3093):
   `diagConvDomain_masterCertCoeff_prodBergmanCoeff_eq_univ`,
   `diagConvDomain_masterCertCoeff_ballBergmanCoeff_eq_univ`,
   `subset_diagUnitDomain_of_isCompletePickPair_prodBergman_holomorphic`,
-  `subset_diagUnitDomain_of_isCompletePickPair_ballBergman_holomorphic`.
+  `subset_diagUnitDomain_of_isCompletePickPair_ballBergman_holomorphic`,
+  `not_closure_diagUnitDomain_subset_of_isCompletePickPair_prodBergman_holomorphic`,
+  `not_closure_diagUnitDomain_subset_of_isCompletePickPair_ballBergman_holomorphic`.
 
 ## Formalization Notes
 
-* In Remark `\label{verygen}` (line 2830), the text writes `\Omega_\vartheta` (the convergence
+* In Remark 8.12 (verygen) (line 2830), the text writes `\Omega_\vartheta` (the convergence
   domain of the master certificate `\vartheta`) where the intended Reinhardt domain is the
   sub-unit domain `\Omega_\vartheta^1 = diagUnitDomain (masterCertCoeff bc)`. Indeed, for both
   `prodBergmanKernel p` and `ballBergmanKernel g α`, `\vartheta` is a linear polynomial so
   `Complex.diagConvDomain (masterCertCoeff bc) = Set.univ` (proved below), while the sharp
   maximal domain inclusion `Ω ⊆ diagUnitDomain (masterCertCoeff bc)` holds for every nonzero
-  holomorphic kernel `ℓ` on an open connected balanced domain `Ω`.
+  holomorphic kernel `ℓ` on an open connected balanced domain `Ω`, and without balancedness
+  (`g ≥ 1`) `Ω` cannot contain `closure (diagUnitDomain (masterCertCoeff bc))`.
 -/
 
 public section
@@ -123,7 +130,7 @@ private lemma diagConvDomain_eq_univ_of_linear_support {c : (Fin g → ℕ) → 
   rw [hzero a ha, abs_zero, zero_mul]
 
 /-- The diagonal convergence domain of the master certificate of `prodBergmanCoeff p` is all of
-`Fin g → ℂ` (showing why Remark `\label{verygen}` refers to the sub-unit domain
+`Fin g → ℂ` (showing why Remark 8.12 (verygen) refers to the sub-unit domain
 `diagUnitDomain (masterCertCoeff (prodBergmanCoeff p))` rather than `Complex.diagConvDomain`). -/
 theorem diagConvDomain_masterCertCoeff_prodBergmanCoeff_eq_univ {p : Fin g → ℕ}
     (hp : ∀ i, 1 ≤ p i) :
@@ -815,6 +822,285 @@ theorem subset_diagUnitDomain_of_isCompletePickPair_ballBergman_holomorphic {α 
   exact not_isCompletePickPair_of_polyRecip_gt_one hR_gt hC_gt hD hQ01.1 hQ01.2 hk₁_ne hk₁_inv
     (differentiableOn_slice_of_isHolomorphicKernelOn hℓ hslice) hℓ1_ne
     (isCompletePickPair_comp_local hcp fun ζ : ball (0 : ℂ) R ↦ ⟨ζ.1 • z, hslice ζ.1 ζ.2⟩)
+
+private lemma weighted_sum_sq_le_one_subset_closure {q : Fin g → ℝ} (hq : ∀ i, 0 ≤ q i) :
+    {z : Fin g → ℂ | ∑ i : Fin g, q i * ‖z i‖ ^ 2 ≤ 1} ⊆
+      closure {z : Fin g → ℂ | ∑ i : Fin g, q i * ‖z i‖ ^ 2 < 1} := by
+  intro z hz
+  change ∑ i : Fin g, q i * ‖z i‖ ^ 2 ≤ 1 at hz
+  refine mem_closure_of_tendsto (f := fun t : ℝ ↦ (t : ℂ) • z)
+    (b := 𝓝[<] (1 : ℝ)) ?_ ?_
+  · exact ((Complex.continuous_ofReal.smul continuous_const).continuousWithinAt.tendsto).trans
+      (by simp)
+  · filter_upwards [Ioo_mem_nhdsLT zero_lt_one] with t ht
+    have hsum : ∑ i : Fin g, q i * ‖((t : ℂ) • z) i‖ ^ 2 =
+        t ^ 2 * ∑ i : Fin g, q i * ‖z i‖ ^ 2 := by
+      rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun i _ ↦ ?_
+      rw [Pi.smul_apply, smul_eq_mul, norm_mul, Complex.norm_real,
+        Real.norm_of_nonneg ht.1.le, mul_pow]; ring
+    rw [hsum]
+    have ht2 : t ^ 2 < 1 := by nlinarith [ht.1, ht.2]
+    have hfz : 0 ≤ ∑ i : Fin g, q i * ‖z i‖ ^ 2 :=
+      Finset.sum_nonneg fun i _ ↦ mul_nonneg (hq i) (sq_nonneg _)
+    nlinarith
+
+private lemma exists_weighted_sum_sq_ball_subset {q : Fin g → ℝ} (hq : ∀ i, 2 ≤ q i)
+    {Ω : Set (Fin g → ℂ)} (hΩ_open : IsOpen Ω)
+    (hK_sub : {z : Fin g → ℂ | ∑ i : Fin g, q i * ‖z i‖ ^ 2 ≤ 1} ⊆ Ω) :
+    ∃ R : ℝ, 1 < R ∧ R < 2 ∧
+      {z : Fin g → ℂ | ∑ i : Fin g, q i * ‖z i‖ ^ 2 < R} ⊆ Ω := by
+  let f : (Fin g → ℂ) → ℝ := fun z ↦ ∑ i : Fin g, q i * ‖z i‖ ^ 2
+  have hf_cont : Continuous f := by fun_prop
+  let K₂ : Set (Fin g → ℂ) := {z : Fin g → ℂ | f z ≤ 2}
+  have hK₂_sub : K₂ ⊆ closedBall (0 : Fin g → ℂ) (Real.sqrt 2) := fun z hz ↦ by
+    rw [mem_closedBall_zero_iff, pi_norm_le_iff_of_nonneg (Real.sqrt_nonneg 2)]
+    intro i
+    refine Real.le_sqrt_of_sq_le ?_
+    have hi_le : ‖z i‖ ^ 2 ≤ f z := by
+      have hsingle : q i * ‖z i‖ ^ 2 ≤ f z :=
+        Finset.single_le_sum (f := fun j ↦ q j * ‖z j‖ ^ 2)
+          (fun j _ ↦ mul_nonneg (by linarith [hq j]) (sq_nonneg _)) (Finset.mem_univ i)
+      nlinarith [hq i, sq_nonneg ‖z i‖]
+    exact hi_le.trans hz
+  have hK₂_comp : IsCompact K₂ :=
+    (isCompact_closedBall (0 : Fin g → ℂ) (Real.sqrt 2)).of_isClosed_subset
+      (isClosed_le hf_cont continuous_const) hK₂_sub
+  let S : Set (Fin g → ℂ) := K₂ ∩ Ωᶜ
+  have hS_comp : IsCompact S := hK₂_comp.inter_right hΩ_open.isClosed_compl
+  by_cases hS : S.Nonempty
+  · obtain ⟨z_min, hz_min, hmin⟩ := hS_comp.exists_isMinOn hS hf_cont.continuousOn
+    have hm_gt : 1 < f z_min := by
+      by_contra hle; push Not at hle
+      exact hz_min.2 (hK_sub hle)
+    refine ⟨min (3 / 2) ((1 + f z_min) / 2), lt_min (by norm_num) (by linarith),
+      (min_le_left _ _).trans_lt (by norm_num), fun z hz ↦ ?_⟩
+    change f z < min (3 / 2) ((1 + f z_min) / 2) at hz
+    by_contra hzΩ
+    have hzK₂ : z ∈ K₂ := (le_of_lt (hz.trans_le ((min_le_left _ _).trans (by norm_num))))
+    have hzS : z ∈ S := ⟨hzK₂, hzΩ⟩
+    have hle : f z_min ≤ f z := hmin hzS
+    have hlt : f z < f z_min := hz.trans_le ((min_le_right _ _).trans (by linarith))
+    linarith
+  · refine ⟨3 / 2, by norm_num, by norm_num, fun z hz ↦ ?_⟩
+    change f z < 3 / 2 at hz
+    by_contra hzΩ
+    exact hS ⟨z, hz.le.trans (by norm_num), hzΩ⟩
+
+private lemma isPreconnected_weighted_sum_sq_lt {q : Fin g → ℝ} (hq : ∀ i, 0 ≤ q i) (R : ℝ) :
+    IsPreconnected {z : Fin g → ℂ | ∑ i : Fin g, q i * ‖z i‖ ^ 2 < R} := by
+  refine Convex.isPreconnected ?_
+  intro x hx y hy a b ha hb hab
+  change ∑ i : Fin g, q i * ‖(a • x + b • y) i‖ ^ 2 < R
+  change ∑ i : Fin g, q i * ‖x i‖ ^ 2 < R at hx
+  change ∑ i : Fin g, q i * ‖y i‖ ^ 2 < R at hy
+  have hterm (i : Fin g) :
+      ‖(a • x + b • y) i‖ ^ 2 ≤ a * ‖x i‖ ^ 2 + b * ‖y i‖ ^ 2 := by
+    have htri : ‖(a • x + b • y) i‖ ≤ a * ‖x i‖ + b * ‖y i‖ := by
+      simpa [Real.norm_of_nonneg ha, Real.norm_of_nonneg hb] using
+        norm_add_le ((a : ℝ) • x i) ((b : ℝ) • y i)
+    have hsq : (a * ‖x i‖ + b * ‖y i‖) ^ 2 ≤ a * ‖x i‖ ^ 2 + b * ‖y i‖ ^ 2 := by
+      have hb_eq : b = 1 - a := by linarith
+      subst hb_eq
+      have hdiff : 0 ≤ a * (1 - a) * (‖x i‖ - ‖y i‖) ^ 2 :=
+        mul_nonneg (mul_nonneg ha (by linarith)) (sq_nonneg _)
+      linarith
+    exact (pow_le_pow_left₀ (norm_nonneg _) htri 2).trans hsq
+  calc ∑ i : Fin g, q i * ‖(a • x + b • y) i‖ ^ 2
+      ≤ ∑ i : Fin g, (a * (q i * ‖x i‖ ^ 2) + b * (q i * ‖y i‖ ^ 2)) := by
+        refine Finset.sum_le_sum fun i _ ↦ ?_
+        have := mul_le_mul_of_nonneg_left (hterm i) (hq i)
+        linarith
+    _ = a * ∑ i : Fin g, q i * ‖x i‖ ^ 2 + b * ∑ i : Fin g, q i * ‖y i‖ ^ 2 := by
+        simp_rw [Finset.sum_add_distrib, ← Finset.mul_sum]
+    _ < a * R + b * R := by
+        by_cases ha0 : a = 0
+        · subst ha0; have hb1 : b = 1 := by linarith
+          subst hb1; simpa using hy
+        · have ha_pos : 0 < a := lt_of_le_of_ne ha (Ne.symm ha0)
+          linarith [mul_lt_mul_of_pos_left hx ha_pos, mul_le_mul_of_nonneg_left hy.le hb]
+    _ = R := by rw [← add_mul, hab, one_mul]
+
+/-- Unbalanced maximal domain theorem for general (not necessarily diagonal) holomorphic complete
+Pick pairs `(prodBergmanKernel p, ℓ)` on any open connected domain `Ω ⊆ 𝔻^g` (`g ≥ 1`): `Ω`
+cannot contain the closure of `diagUnitDomain (masterCertCoeff (prodBergmanCoeff p))`. -/
+theorem not_closure_diagUnitDomain_subset_of_isCompletePickPair_prodBergman_holomorphic
+    [NeZero g] {p : Fin g → ℕ} (hp : ∀ i, 1 ≤ p i)
+    {Ω : Set (Fin g → ℂ)} (hΩ_open : IsOpen Ω) (hΩ_conn : IsPreconnected Ω)
+    (hΩ_sub : Ω ⊆ {z : Fin g → ℂ | ∀ i, ‖z i‖ < 1})
+    {ℓ : (Fin g → ℂ) → (Fin g → ℂ) → ℂ} (hℓ : Complex.IsHolomorphicKernelOn Ω ℓ)
+    (hℓ_ne : ∃ z ∈ Ω, ∃ w ∈ Ω, ℓ z w ≠ 0)
+    (hcp : IsCompletePickPair (fun z w : Ω ↦ prodBergmanKernel p z.1 w.1)
+      (fun z w : Ω ↦ ℓ z.1 w.1)) :
+    ¬ (closure (diagUnitDomain (masterCertCoeff (prodBergmanCoeff p))) ⊆ Ω) := by
+  intro hsub
+  rw [diagUnitDomain_masterCertCoeff_prodBergmanCoeff hp] at hsub
+  have hK_sub : {z : Fin g → ℂ | ∑ i : Fin g, (p i : ℝ) * ‖z i‖ ^ 2 ≤ 1} ⊆ Ω :=
+    (weighted_sum_sq_le_one_subset_closure fun i ↦ Nat.cast_nonneg (p i)).trans hsub
+  by_cases h2 : ∀ i, 2 ≤ p i
+  · obtain ⟨R, hR1, hR2, hB_subΩ⟩ :=
+      exists_weighted_sum_sq_ball_subset (q := fun i ↦ (p i : ℝ))
+        (fun i ↦ by exact_mod_cast h2 i) hΩ_open hK_sub
+    let B : Set (Fin g → ℂ) := {z : Fin g → ℂ | ∑ i : Fin g, (p i : ℝ) * ‖z i‖ ^ 2 < R}
+    have hB_open : IsOpen B := isOpen_lt (by fun_prop) continuous_const
+    have hB_conn : IsPreconnected B :=
+      isPreconnected_weighted_sum_sq_lt (fun i ↦ Nat.cast_nonneg (p i)) R
+    have hB_bal : ∀ z ∈ B, ∀ ζ : ℂ, ‖ζ‖ ≤ 1 → ζ • z ∈ B := fun z hz ζ hζ ↦ by
+      change ∑ i : Fin g, (p i : ℝ) * ‖z i‖ ^ 2 < R at hz
+      change ∑ i : Fin g, (p i : ℝ) * ‖(ζ • z) i‖ ^ 2 < R
+      have heq : ∑ i : Fin g, (p i : ℝ) * ‖(ζ • z) i‖ ^ 2 =
+          ‖ζ‖ ^ 2 * ∑ i : Fin g, (p i : ℝ) * ‖z i‖ ^ 2 := by
+        rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun i _ ↦ ?_
+        rw [Pi.smul_apply, smul_eq_mul, norm_mul, mul_pow]; ring
+      rw [heq]
+      have hfz : 0 ≤ ∑ i : Fin g, (p i : ℝ) * ‖z i‖ ^ 2 :=
+        Finset.sum_nonneg fun i _ ↦ mul_nonneg (Nat.cast_nonneg _) (sq_nonneg _)
+      have hζ2 : ‖ζ‖ ^ 2 ≤ 1 := by nlinarith [norm_nonneg ζ]
+      have hprod := mul_le_mul_of_nonneg_right hζ2 hfz
+      linarith
+    have hB_subD : B ⊆ {z : Fin g → ℂ | ∀ i, ‖z i‖ < 1} := fun z hz i ↦ by
+      have hsingle : (2 : ℝ) * ‖z i‖ ^ 2 ≤ ∑ j : Fin g, (p j : ℝ) * ‖z j‖ ^ 2 := by
+        have h1 : (p i : ℝ) * ‖z i‖ ^ 2 ≤ ∑ j : Fin g, (p j : ℝ) * ‖z j‖ ^ 2 :=
+          Finset.single_le_sum (f := fun j ↦ (p j : ℝ) * ‖z j‖ ^ 2)
+            (fun j _ ↦ mul_nonneg (Nat.cast_nonneg _) (sq_nonneg _)) (Finset.mem_univ i)
+        have hpi : (2 : ℝ) ≤ p i := by exact_mod_cast h2 i
+        nlinarith [sq_nonneg ‖z i‖]
+      have hsq : ‖z i‖ ^ 2 < 1 := by linarith [show ∑ j : Fin g, (p j : ℝ) * ‖z j‖ ^ 2 < R from hz]
+      nlinarith [norm_nonneg (z i)]
+    have h0B : (0 : Fin g → ℂ) ∈ B := by
+      change ∑ i : Fin g, (p i : ℝ) * ‖(0 : Fin g → ℂ) i‖ ^ 2 < R
+      simpa using zero_lt_one.trans hR1
+    obtain ⟨z_ne, hz_neB, hℓz_ne⟩ := exists_mem_open_diag_ne_zero hΩ_open hΩ_conn hℓ hℓ_ne
+      hB_open hB_subΩ ⟨0, h0B⟩
+    have hB_subU := subset_diagUnitDomain_of_isCompletePickPair_prodBergman_holomorphic hp
+      hB_open hB_conn hB_bal hB_subD (hℓ.mono hB_subΩ) ⟨z_ne, hz_neB, z_ne, hz_neB, hℓz_ne⟩
+      (isCompletePickPair_comp_local hcp fun z : B ↦ ⟨z.1, hB_subΩ z.2⟩)
+    rw [diagUnitDomain_masterCertCoeff_prodBergmanCoeff hp] at hB_subU
+    let i₀ : Fin g := ⟨0, NeZero.pos g⟩
+    let c : ℝ := Real.sqrt (((1 + R) / 2) / (p i₀ : ℝ))
+    let z₁ : Fin g → ℂ := Pi.single i₀ (c : ℂ)
+    have hpi_pos : (0 : ℝ) < p i₀ := by exact_mod_cast hp i₀
+    have hc_sq : c ^ 2 = ((1 + R) / 2) / (p i₀ : ℝ) :=
+      Real.sq_sqrt (div_nonneg (by linarith) hpi_pos.le)
+    have hz₁_sum : ∑ i : Fin g, (p i : ℝ) * ‖z₁ i‖ ^ 2 = (1 + R) / 2 := by
+      have hsum : ∑ i : Fin g, (p i : ℝ) * ‖z₁ i‖ ^ 2 = (p i₀ : ℝ) * c ^ 2 := by
+        rw [Finset.sum_eq_single i₀]
+        · simp [z₁, Complex.norm_real]
+        · intro j _ hj; simp [z₁, Pi.single_eq_of_ne hj]
+        · intro h; exact absurd (Finset.mem_univ i₀) h
+      rw [hsum, hc_sq, mul_div_cancel₀ _ hpi_pos.ne']
+    have hz₁_B : z₁ ∈ B := by change ∑ i : Fin g, (p i : ℝ) * ‖z₁ i‖ ^ 2 < R; linarith
+    have hz₁_U : ∑ i : Fin g, (p i : ℝ) * ‖z₁ i‖ ^ 2 < 1 := hB_subU hz₁_B
+    linarith
+  · push Not at h2
+    obtain ⟨i₀, hi₀⟩ := h2
+    have hpi : p i₀ = 1 := by have := hp i₀; omega
+    let z₀ : Fin g → ℂ := Pi.single i₀ (1 : ℂ)
+    have hz₀_K : z₀ ∈ {z : Fin g → ℂ | ∑ i : Fin g, (p i : ℝ) * ‖z i‖ ^ 2 ≤ 1} := by
+      change ∑ i : Fin g, (p i : ℝ) * ‖z₀ i‖ ^ 2 ≤ 1
+      rw [Finset.sum_eq_single i₀]
+      · simp [z₀, hpi]
+      · intro j _ hj; simp [z₀, Pi.single_eq_of_ne hj]
+      · intro h; exact absurd (Finset.mem_univ i₀) h
+    have h1 := hΩ_sub (hK_sub hz₀_K) i₀
+    simp [z₀] at h1
+
+/-- Unbalanced maximal domain theorem for general (not necessarily diagonal) holomorphic complete
+Pick pairs `(ballBergmanKernel g α, ℓ)` on any open connected domain `Ω ⊆ 𝔹_g` (`g ≥ 1`): `Ω`
+cannot contain the closure of `diagUnitDomain (masterCertCoeff (ballBergmanCoeff α))`. -/
+theorem not_closure_diagUnitDomain_subset_of_isCompletePickPair_ballBergman_holomorphic
+    [NeZero g] {α : ℕ} (hα : 1 ≤ α)
+    {Ω : Set (Fin g → ℂ)} (hΩ_open : IsOpen Ω) (hΩ_conn : IsPreconnected Ω)
+    (hΩ_sub : Ω ⊆ {z : Fin g → ℂ | ∑ i : Fin g, ‖z i‖ ^ 2 < 1})
+    {ℓ : (Fin g → ℂ) → (Fin g → ℂ) → ℂ} (hℓ : Complex.IsHolomorphicKernelOn Ω ℓ)
+    (hℓ_ne : ∃ z ∈ Ω, ∃ w ∈ Ω, ℓ z w ≠ 0)
+    (hcp : IsCompletePickPair (fun z w : Ω ↦ ballBergmanKernel g α z.1 w.1)
+      (fun z w : Ω ↦ ℓ z.1 w.1)) :
+    ¬ (closure (diagUnitDomain (masterCertCoeff (ballBergmanCoeff (g := g) α))) ⊆ Ω) := by
+  intro hsub
+  rw [diagUnitDomain_masterCertCoeff_ballBergmanCoeff hα] at hsub
+  have hα_pos : (0 : ℝ) < α := Nat.cast_pos.mpr hα
+  have hU_eq : {z : Fin g → ℂ | ∑ i : Fin g, ‖z i‖ ^ 2 < (α : ℝ)⁻¹} =
+      {z : Fin g → ℂ | ∑ i : Fin g, (α : ℝ) * ‖z i‖ ^ 2 < 1} := by
+    ext z; simp only [Set.mem_ofPred_eq, ← Finset.mul_sum]
+    exact ⟨fun h ↦ by nlinarith [mul_inv_cancel₀ hα_pos.ne'],
+      fun h ↦ by
+        have := mul_lt_mul_of_pos_left h (inv_pos.mpr hα_pos)
+        rwa [inv_mul_cancel_left₀ hα_pos.ne', mul_one] at this⟩
+  rw [hU_eq] at hsub
+  have hK_sub : {z : Fin g → ℂ | ∑ i : Fin g, (α : ℝ) * ‖z i‖ ^ 2 ≤ 1} ⊆ Ω :=
+    (weighted_sum_sq_le_one_subset_closure fun _ ↦ hα_pos.le).trans hsub
+  by_cases h2 : 2 ≤ α
+  · obtain ⟨R, hR1, hR2, hB_subΩ⟩ :=
+      exists_weighted_sum_sq_ball_subset (q := fun _ : Fin g ↦ (α : ℝ))
+        (fun _ ↦ by exact_mod_cast h2) hΩ_open hK_sub
+    let B : Set (Fin g → ℂ) := {z : Fin g → ℂ | ∑ i : Fin g, (α : ℝ) * ‖z i‖ ^ 2 < R}
+    have hB_open : IsOpen B := isOpen_lt (by fun_prop) continuous_const
+    have hB_conn : IsPreconnected B := isPreconnected_weighted_sum_sq_lt (fun _ ↦ hα_pos.le) R
+    have hB_bal : ∀ z ∈ B, ∀ ζ : ℂ, ‖ζ‖ ≤ 1 → ζ • z ∈ B := fun z hz ζ hζ ↦ by
+      change ∑ i : Fin g, (α : ℝ) * ‖z i‖ ^ 2 < R at hz
+      change ∑ i : Fin g, (α : ℝ) * ‖(ζ • z) i‖ ^ 2 < R
+      have heq : ∑ i : Fin g, (α : ℝ) * ‖(ζ • z) i‖ ^ 2 =
+          ‖ζ‖ ^ 2 * ∑ i : Fin g, (α : ℝ) * ‖z i‖ ^ 2 := by
+        rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun i _ ↦ ?_
+        rw [Pi.smul_apply, smul_eq_mul, norm_mul, mul_pow]; ring
+      rw [heq]
+      have hfz : 0 ≤ ∑ i : Fin g, (α : ℝ) * ‖z i‖ ^ 2 :=
+        Finset.sum_nonneg fun i _ ↦ mul_nonneg hα_pos.le (sq_nonneg _)
+      have hζ2 : ‖ζ‖ ^ 2 ≤ 1 := by nlinarith [norm_nonneg ζ]
+      have hprod := mul_le_mul_of_nonneg_right hζ2 hfz
+      linarith
+    have hB_subD : B ⊆ {z : Fin g → ℂ | ∑ i : Fin g, ‖z i‖ ^ 2 < 1} := fun z hz ↦ by
+      change ∑ i : Fin g, (α : ℝ) * ‖z i‖ ^ 2 < R at hz
+      change ∑ i : Fin g, ‖z i‖ ^ 2 < 1
+      have hlt : (α : ℝ) * ∑ i : Fin g, ‖z i‖ ^ 2 < R := by
+        simpa [Finset.mul_sum] using hz
+      have hα2 : (2 : ℝ) ≤ α := by exact_mod_cast h2
+      nlinarith [Finset.sum_nonneg fun i (_ : i ∈ Finset.univ) ↦ sq_nonneg ‖z i‖]
+    have h0B : (0 : Fin g → ℂ) ∈ B := by
+      change ∑ i : Fin g, (α : ℝ) * ‖(0 : Fin g → ℂ) i‖ ^ 2 < R
+      simpa using zero_lt_one.trans hR1
+    obtain ⟨z_ne, hz_neB, hℓz_ne⟩ := exists_mem_open_diag_ne_zero hΩ_open hΩ_conn hℓ hℓ_ne
+      hB_open hB_subΩ ⟨0, h0B⟩
+    have hB_subU := subset_diagUnitDomain_of_isCompletePickPair_ballBergman_holomorphic hα
+      hB_open hB_conn hB_bal hB_subD (hℓ.mono hB_subΩ) ⟨z_ne, hz_neB, z_ne, hz_neB, hℓz_ne⟩
+      (isCompletePickPair_comp_local hcp fun z : B ↦ ⟨z.1, hB_subΩ z.2⟩)
+    rw [diagUnitDomain_masterCertCoeff_ballBergmanCoeff hα] at hB_subU
+    let i₀ : Fin g := ⟨0, NeZero.pos g⟩
+    let c : ℝ := Real.sqrt (((1 + R) / 2) / (α : ℝ))
+    let z₁ : Fin g → ℂ := Pi.single i₀ (c : ℂ)
+    have hc_sq : c ^ 2 = ((1 + R) / 2) / (α : ℝ) :=
+      Real.sq_sqrt (div_nonneg (by linarith) hα_pos.le)
+    have hz₁_sum : ∑ i : Fin g, (α : ℝ) * ‖z₁ i‖ ^ 2 = (1 + R) / 2 := by
+      have hsum : ∑ i : Fin g, (α : ℝ) * ‖z₁ i‖ ^ 2 = (α : ℝ) * c ^ 2 := by
+        rw [Finset.sum_eq_single i₀]
+        · simp [z₁, Complex.norm_real]
+        · intro j _ hj; simp [z₁, Pi.single_eq_of_ne hj]
+        · intro h; exact absurd (Finset.mem_univ i₀) h
+      rw [hsum, hc_sq, mul_div_cancel₀ _ hα_pos.ne']
+    have hz₁_B : z₁ ∈ B := by change ∑ i : Fin g, (α : ℝ) * ‖z₁ i‖ ^ 2 < R; linarith
+    have hz₁_U : ∑ i : Fin g, ‖z₁ i‖ ^ 2 < (α : ℝ)⁻¹ := hB_subU hz₁_B
+    have hz₁_lt : (α : ℝ) * ∑ i : Fin g, ‖z₁ i‖ ^ 2 < 1 := by
+      have := mul_lt_mul_of_pos_left hz₁_U hα_pos
+      rwa [mul_inv_cancel₀ hα_pos.ne'] at this
+    rw [Finset.mul_sum] at hz₁_lt
+    linarith
+  · have hα1 : α = 1 := by omega
+    let i₀ : Fin g := ⟨0, NeZero.pos g⟩
+    let z₀ : Fin g → ℂ := Pi.single i₀ (1 : ℂ)
+    have hz₀_K : z₀ ∈ {z : Fin g → ℂ | ∑ i : Fin g, (α : ℝ) * ‖z i‖ ^ 2 ≤ 1} := by
+      change ∑ i : Fin g, (α : ℝ) * ‖z₀ i‖ ^ 2 ≤ 1
+      rw [Finset.sum_eq_single i₀]
+      · simp [z₀, hα1]
+      · intro j _ hj; simp [z₀, Pi.single_eq_of_ne hj]
+      · intro h; exact absurd (Finset.mem_univ i₀) h
+    have h1 := hΩ_sub (hK_sub hz₀_K)
+    have hsum1 : ∑ i : Fin g, ‖z₀ i‖ ^ 2 = 1 := by
+      rw [Finset.sum_eq_single i₀]
+      · simp [z₀]
+      · intro j _ hj; simp [z₀, Pi.single_eq_of_ne hj]
+      · intro h; exact absurd (Finset.mem_univ i₀) h
+    change ∑ i : Fin g, ‖z₀ i‖ ^ 2 < 1 at h1
+    linarith
 
 end MaximalBalancedDomains
 

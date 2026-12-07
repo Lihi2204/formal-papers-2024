@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: F. Blaschke, T. Romańczukiewicz, K.
    Sławińska, A. Wereszczyński, "Oscillons from $Q$-balls through renormalization",
-   arXiv:2410.24109 (v1), https://arxiv.org/abs/2410.24109v1. Original paper copyright (c) 2024
+   arXiv:2410.24109 (v2), https://arxiv.org/abs/2410.24109v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -33,7 +33,7 @@ $(\partial^2 + 1)\Psi = \Psi|\Psi|^4$, an explicit smooth quintic $Q$-ball solit
 non-degenerate Stokes-wave witnesses jointly inhabiting all hypotheses of both the universal
 cubic-quartic RG theorems (`Renormalization`) and the quintic exotic $\phi^6$ RG theorems
 (`ExoticPhi6`) from Section III of F. Blaschke, T. Romańczukiewicz, K. Sławińska, and A.
-Wereszczyński, *Oscillons from $Q$-balls through renormalization* (`arXiv:2410.24109v1`), under
+Wereszczyński, *Oscillons from $Q$-balls through renormalization* (`arXiv:2410.24109v2`), under
 standard Lean axioms.
 
 ## Main declarations

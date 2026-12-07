@@ -1,5 +1,7 @@
 # A New Notion of Semiprime Submodules (`arXiv:2412.08153v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of Masood Aryapoor's paper *"A new notion of semiprime submodules"* (`arXiv:2412.08153v1`, `SemiPrimeSubmodules.tex`).
 
 ## Scope

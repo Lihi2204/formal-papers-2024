@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: The Anh Han, Manh Hong Duong, and Matjaz Perc,
 "Evolutionary mechanisms that promote cooperation may not promote social welfare",
-arXiv:2408.05373 (v1), https://arxiv.org/abs/2408.05373 (J. R. Soc. Interface 21, 20240547, 2024,
+arXiv:2408.05373 (v2), https://arxiv.org/abs/2408.05373 (J. R. Soc. Interface 21, 20240547, 2024,
 DOI 10.1098/rsif.2024.0547). Original paper copyright (c) 2024 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (Section 5
 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical models,
@@ -18,7 +18,7 @@ public import Papers.arxiv_2408_05373.StationaryDistribution
 # Peer Incentives: Cooperation vs. Social Welfare in the Three-Strategy Prisoner's Dilemma
 
 This module formalizes Section 3.1 (*Peer incentives*, lines 291–327) and Figure 1 (lines 282–288)
-of Han, Duong, and Perc (`arXiv:2408.05373v1`):
+of Han, Duong, and Perc (`arXiv:2408.05373v2`):
 
 - **Three-strategy peer incentive payoff matrices**: `peerPunishmentMatrix R S T P δ ε` on
   `Fin 3` (`0` = unconditional cooperator $C$, `1` = unconditional defector $D$, `2` = peer
@@ -63,16 +63,15 @@ of Han, Duong, and Perc (`arXiv:2408.05373v1`):
 
 ## Source correspondence
 
-Anchored to `revised1_-_clean.tex` (`arXiv:2408.05373v1`),
-Section 3.1 (*Peer incentives*, lines 291–327) and Figure 1
-(`\label{fig:peerincentives_vary_impact}`, lines 282–288).
+Anchored to `revised1_-_clean.tex` (`arXiv:2408.05373v2`),
+Section 3.1 (*Peer incentives*, lines 291–327) and Figure 1 (lines 282–288).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2408_05373
 
@@ -96,7 +95,7 @@ theorem peerPunishmentMatrix_def (R S T P δ ε : ℝ) :
       Matrix.of fun i j ↦
         if i = 0 then (if j = 1 then S else R)
         else if i = 1 then (if j = 0 then T else if j = 1 then P else T - δ)
-        else (if j = 1 then S - ε else R) :=
+        else (if j = 1 then S - ε else R) := by
   rfl
 
 /-- Entrywise evaluation of `peerPunishmentMatrix`. -/
@@ -105,7 +104,7 @@ theorem peerPunishmentMatrix_apply (R S T P δ ε : ℝ) (i j : Fin 3) :
     peerPunishmentMatrix R S T P δ ε i j =
       if i = 0 then (if j = 1 then S else R)
       else if i = 1 then (if j = 0 then T else if j = 1 then P else T - δ)
-      else (if j = 1 then S - ε else R) :=
+      else (if j = 1 then S - ε else R) := by
   rfl
 
 /-- Three-strategy payoff matrix on `Fin 3` (`0` = $C$, `1` = $D$, `2` = $SR$) for peer reward,
@@ -123,7 +122,7 @@ theorem peerRewardMatrix_def (R S T P δ ε : ℝ) :
       Matrix.of fun i j ↦
         if i = 0 then (if j = 0 then R else if j = 1 then S else R + δ)
         else if i = 1 then (if j = 0 then T else if j = 1 then P else T)
-        else (if j = 0 then R - ε else if j = 1 then S else R - ε + δ) :=
+        else (if j = 0 then R - ε else if j = 1 then S else R - ε + δ) := by
   rfl
 
 /-- Entrywise evaluation of `peerRewardMatrix`. -/
@@ -132,7 +131,7 @@ theorem peerRewardMatrix_apply (R S T P δ ε : ℝ) (i j : Fin 3) :
     peerRewardMatrix R S T P δ ε i j =
       if i = 0 then (if j = 0 then R else if j = 1 then S else R + δ)
       else if i = 1 then (if j = 0 then T else if j = 1 then P else T)
-      else (if j = 0 then R - ε else if j = 1 then S else R - ε + δ) :=
+      else (if j = 0 then R - ε else if j = 1 then S else R - ε + δ) := by
   rfl
 
 /-- The $(C, D)$ top-left $2 \times 2$ submatrix of `peerPunishmentMatrix` coincides with
@@ -165,7 +164,7 @@ noncomputable def peerCoopFreq {N : ℕ} (p : PopulationState 3 N → ℝ) : ℝ
 
 /-- Definitional equality for `peerCoopFreq`. -/
 theorem peerCoopFreq_def {N : ℕ} (p : PopulationState 3 N → ℝ) :
-    peerCoopFreq p = strategyFreq p 0 + strategyFreq p 2 :=
+    peerCoopFreq p = strategyFreq p 0 + strategyFreq p 2 := by
   rfl
 
 /-- `peerCoopFreq p` is nonnegative for any probability distribution `p`. -/
@@ -199,7 +198,7 @@ theorem peerPunishWelfare_def {N : ℕ} (hN : 1 ≤ N) {μ : ℝ} (hμ0 : 0 < μ
     peerPunishWelfare hN hμ0 hμ1 β R S T P δ ε =
       socialWelfare (matrixStateTotalPayoff (peerPunishmentMatrix R S T P δ ε))
         (stationaryDist (by omega) hN hμ0 hμ1 β
-          (pairwiseFitness (peerPunishmentMatrix R S T P δ ε))) :=
+          (pairwiseFitness (peerPunishmentMatrix R S T P δ ε))) := by
   rfl
 
 /-- Stationary per-capita social welfare $SW_{PR}$ under peer reward. -/
@@ -215,7 +214,7 @@ theorem peerRewardWelfare_def {N : ℕ} (hN : 1 ≤ N) {μ : ℝ} (hμ0 : 0 < μ
     peerRewardWelfare hN hμ0 hμ1 β R S T P δ ε =
       socialWelfare (matrixStateTotalPayoff (peerRewardMatrix R S T P δ ε))
         (stationaryDist (by omega) hN hμ0 hμ1 β
-          (pairwiseFitness (peerRewardMatrix R S T P δ ε))) :=
+          (pairwiseFitness (peerRewardMatrix R S T P δ ε))) := by
   rfl
 
 /-- **Neutral drift theorem ($\beta = 0$)**: for all $N \ge 1$, $\mu \in (0, 1]$, and any fitness
@@ -245,7 +244,7 @@ theorem pdThreeStateTotalPayoff_def (R S T P : ℝ) {N : ℕ} (n : PopulationSta
       (((n.1 0 : ℕ) + (n.1 2 : ℕ) : ℝ) *
           (((n.1 0 : ℕ) + (n.1 2 : ℕ) - 1 : ℝ) * R + (n.1 1 : ℕ) * S) +
         (n.1 1 : ℕ) * (((n.1 0 : ℕ) + (n.1 2 : ℕ) : ℝ) * T + ((n.1 1 : ℕ) - 1 : ℝ) * P)) /
-        ((N : ℝ) - 1) :=
+        ((N : ℝ) - 1) := by
   rfl
 
 private lemma cast_mul_cast_sub_one (k : ℕ) :

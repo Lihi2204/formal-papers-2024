@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2405.19158` (`arXiv:2405.19158v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All numbered theorems, corollaries, and lemmas of Mikhail A. Komarov, *"On reverse Markov-Nikol'skii inequalities for polynomials with restricted zeros"* (`arXiv:2405.19158v1`) hold as stated without modification. Below we record one minor arithmetic discrepancy in an intermediate scalar comparison inside the closing remark on the endpoint case $q = 1$, which does not affect the validity of the remark's polynomial inequality itself.

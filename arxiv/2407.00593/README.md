@@ -1,5 +1,7 @@
 # A Proposal of Quasi-Local Mass for 2-Surfaces of Timelike Mean Curvature
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Bowen Zhao, Shing-Tung Yau, and Lars Andersson, *"A proposal of quasi-local mass for 2-surfaces of timelike mean curvature"* (`arXiv:2407.00593v1`).
 
 ## Scope

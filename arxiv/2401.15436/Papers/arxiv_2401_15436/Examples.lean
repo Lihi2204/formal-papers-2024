@@ -54,7 +54,7 @@ orientations, face areas, vertex dual weights, and boundary status:
   `arXiv:2401.15436v1` (`paper26_CAGD_revision3.tex`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -112,7 +112,7 @@ def finGeomEdgeEquiv (nv ne : ℕ) (ends : Fin ne → Fin nv × Fin nv) :
     (fun x ↦ by rcases x with ⟨_, _ | _⟩ <;> rfl) d
 
 /-- Standard orientation choosing the positive dart `(e, true)` on each geometric edge. -/
-def finEdgeOrient (ne : ℕ) : Set (Fin ne × Bool) := {d | d.2 = true}
+@[expose] def finEdgeOrient (ne : ℕ) : Set (Fin ne × Bool) := {d | d.2 = true}
 
 theorem finEdgeOrient_isOrientation (nv ne : ℕ) (ends : Fin ne → Fin nv × Fin nv) :
     (finSerreGraph nv ne ends).IsOrientation (finEdgeOrient ne) := by
@@ -587,7 +587,7 @@ private theorem isBoundaryEdge_mkFinQuadMesh_iff {nv ne nf : ℕ}
 /-! ### General $p$-gon surface mesh family (`p ≥ 3`) -/
 
 /-- Combinatorial graph of a single $p$-gon (`p ≥ 3`). -/
-def simplePolygonEnds (p : ℕ) : Fin p → Fin p × Fin p :=
+@[expose] def simplePolygonEnds (p : ℕ) : Fin p → Fin p × Fin p :=
   fun i ↦ (i, finRotate p i)
 
 theorem simplePolygonEnds_def (p : ℕ) :
@@ -973,7 +973,7 @@ theorem nonzeroVertexWeights_nonConvexHexagonMesh : nonConvexHexagonMesh.Nonzero
 /-! ### Two-rectangle planar mesh `twoRectMesh L` (`6` vertices, `7` edges, `2` faces) -/
 
 /-- Endpoint table of the `7` edges of `twoRectMesh`. -/
-def twoRectEnds : Fin 7 → Fin 6 × Fin 6 :=
+@[expose] def twoRectEnds : Fin 7 → Fin 6 × Fin 6 :=
   ![(0, 1), (1, 2), (2, 3), (3, 0), (1, 4), (4, 5), (5, 2)]
 
 theorem twoRectEnds_def :
@@ -981,7 +981,7 @@ theorem twoRectEnds_def :
   (rfl)
 
 /-- Oriented quad boundary darts of the `2` faces of `twoRectMesh`. -/
-def twoRectSides : Fin 2 → Fin 4 → Fin 7 × Bool :=
+@[expose] def twoRectSides : Fin 2 → Fin 4 → Fin 7 × Bool :=
   ![![(0, true), (1, true), (2, true), (3, true)],
     ![(4, true), (5, true), (6, true), (1, false)]]
 
@@ -1131,7 +1131,7 @@ theorem isBoundaryEdge_twoRectMesh_iff (L : ℝ) (k : Fin 7) :
 /-! ### Regular `2 × 2` planar unit-square grid `twoByTwoSquareMesh` -/
 
 /-- Endpoint table of the `12` edges of `twoByTwoSquareMesh`. -/
-def gridEnds : Fin 12 → Fin 9 × Fin 9 :=
+@[expose] def gridEnds : Fin 12 → Fin 9 × Fin 9 :=
   ![(0, 1), (1, 2), (3, 4), (4, 5), (6, 7), (7, 8),
     (0, 3), (3, 6), (1, 4), (4, 7), (2, 5), (5, 8)]
 
@@ -1142,7 +1142,7 @@ theorem gridEnds_def :
   (rfl)
 
 /-- Oriented quad boundary darts of the `4` faces of `twoByTwoSquareMesh`. -/
-def gridSides : Fin 4 → Fin 4 → Fin 12 × Bool :=
+@[expose] def gridSides : Fin 4 → Fin 4 → Fin 12 × Bool :=
   ![![(0, true), (8, true), (2, false), (6, false)],
     ![(1, true), (10, true), (3, false), (8, false)],
     ![(2, true), (9, true), (4, false), (7, false)],
@@ -1275,7 +1275,7 @@ theorem isBoundaryEdge_twoByTwoSquareMesh_iff (k : Fin 12) :
 /-! ### Closed boundaryless unit cube surface `unitCubeMesh` -/
 
 /-- Endpoint table of the `12` edges of `unitCubeMesh`. -/
-def cubeEnds : Fin 12 → Fin 8 × Fin 8 :=
+@[expose] def cubeEnds : Fin 12 → Fin 8 × Fin 8 :=
   ![(0, 1), (2, 3), (4, 5), (6, 7),
     (0, 2), (1, 3), (4, 6), (5, 7),
     (0, 4), (1, 5), (2, 6), (3, 7)]
@@ -1288,7 +1288,7 @@ theorem cubeEnds_def :
   (rfl)
 
 /-- Oriented quad boundary darts of the `6` faces of `unitCubeMesh`. -/
-def cubeSides : Fin 6 → Fin 4 → Fin 12 × Bool :=
+@[expose] def cubeSides : Fin 6 → Fin 4 → Fin 12 × Bool :=
   ![![(4, true), (1, true), (5, false), (0, false)],
     ![(2, true), (7, true), (3, false), (6, false)],
     ![(0, true), (9, true), (2, false), (8, false)],

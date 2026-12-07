@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohsen Fathi, J. R. Villanueva, Thiago R.
    P. Caramês, Alejandro Morales-Díaz, "Null geodesics around a black hole with weakly coupled
-   global monopole charge", arXiv:2409.17031 (v1), https://arxiv.org/abs/2409.17031v1, DOI:
+   global monopole charge", arXiv:2409.17031 (v2), https://arxiv.org/abs/2409.17031v2, DOI:
    https://doi.org/10.1016/j.aop.2024.169863. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ import Mathlib.Tactic
 /-!
 # EHT Observational Shadow Constraints on the Monopole Black Hole Parameters
 
-Formalization of Section 4 (`sec:EHTconst.`) of `arXiv:2409.17031v1`: observational shadow diameter
+Formalization of Section 4 (`sec:EHTconst.`) of `arXiv:2409.17031v2`: observational shadow diameter
 formula `d_sh = D θ_* / (γ M_⊙)`, dimensionless theoretical shadow ratio
 `d_sh^theo / M = 2 b_p / M`, Event Horizon Telescope (EHT) `1σ` and `2σ` shadow bands for M87*
 (`11 ± 1.5`) and Sgr A* (`9.5 ± 1.4`), exact zero-coupling (`α = 0`) shadow formula and
@@ -53,7 +53,7 @@ formula `d_sh = D θ_* / (γ M_⊙)`, dimensionless theoretical shadow ratio
 
 ## Source correspondence
 
-Formalized from `arXiv:2409.17031v1` (`Article_main.tex`, Section 4 `sec:EHTconst.`,
+Formalized from `arXiv:2409.17031v2` (`Article_main.tex`, Section 4 `sec:EHTconst.`,
 Eq. (686) and surrounding analysis).
 -/
 

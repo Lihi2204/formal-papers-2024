@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jack M. Buckingham, Ivo Couckuyt, Juergen
    Branke, "Bayesian Optimization for Non-Convex Two-Stage Stochastic Optimization Problems",
-   arXiv:2408.17387 (v1), https://arxiv.org/abs/2408.17387. Original paper copyright (c) 2024
+   arXiv:2408.17387 (v2), https://arxiv.org/abs/2408.17387. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ filtration `seqFiltration`, identifies `krigingMean` and `krigingCov` with the B
 conditional expectation $P[f \mid \mathcal{F}_n]$ and conditional covariance kernel, proves
 the one-step lookahead Gaussian posterior update and integration formulas for both hypothesized
 and realized sequential observations, and establishes the two-stage Fubini identities
-(Lemma A.1 of `arXiv:2408.17387v1`) for `twoStageObj` and `twoStageCov`.
+(Lemma A.1 of `arXiv:2408.17387v2`) for `twoStageObj` and `twoStageCov`.
 
 All results are proved under standard Lean axioms.
 -/

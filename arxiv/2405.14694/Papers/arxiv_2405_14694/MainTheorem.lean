@@ -16,10 +16,10 @@ public import Papers.arxiv_2405_14694.DirichletShift
 /-!
 # Equality of Weighted Dirichlet Spaces $D(\mu)$ and de Branges–Rovnyak Spaces $\mathcal{H}(b)$
 
-Formalizes the main theorem of Joshi and Sholapurkar (`arXiv:2405.14694`, Theorem 1.3 / Section 4,
-`\label{t1}`), Examples 4.1 and 4.2 (lines 496–506), and Corollary 1.2 (`\label{c1}`,
-Chevrot–Guillot–Ransford boundary characterization), together with compiling counterexamples
-documenting the compiled-source discrepancies recorded in `README.md#formalization-notes`.
+Formalizes the main theorem of Joshi and Sholapurkar (`arXiv:2405.14694`, Theorem 1.3 / Section 4),
+Examples 4.1 and 4.2 (lines 496–506), and Corollary 1.2 (Chevrot–Guillot–Ransford boundary
+characterization), together with compiling counterexamples documenting the compiled-source
+discrepancies recorded in `README.md#formalization-notes`.
 
 ## Main declarations
 
@@ -29,26 +29,26 @@ documenting the compiled-source discrepancies recorded in `README.md#formalizati
   $D(\mu) \simeq_{li} \mathcal{H}(b)$ intertwining $M_z$ and $S|_{\mathcal{H}(b)}$.
 * `Papers.«arxiv-2405.14694».dirichletASq`,
   `Papers.«arxiv-2405.14694».dirichletB`: explicit formulas for $|A_\lambda|^2$ and $B_\lambda$.
-* `Papers.«arxiv-2405.14694».sameHilbertSubspaceOfHardy_iff`: Theorem 1.3 (`\label{t1}`),
+* `Papers.«arxiv-2405.14694».sameHilbertSubspaceOfHardy_iff`: Theorem 1.3,
   characterizing $D(\mu) = \mathcal{H}(b)$ with equality of norms for finite positive Borel
   measures $\mu$ supported on $\overline{\mathbb{D}}$.
 * `Papers.«arxiv-2405.14694».example_delta_zero`,
   `Papers.«arxiv-2405.14694».example_delta_half`: Examples 4.1 and 4.2 for $\mu = \delta_0$ and
   $\mu = \delta_{1/2}$.
-* `Papers.«arxiv-2405.14694».sameHilbertSubspaceOfHardy_circle_iff`: Corollary 1.2 (`\label{c1}`),
+* `Papers.«arxiv-2405.14694».sameHilbertSubspaceOfHardy_circle_iff`: Corollary 1.2,
   deducing the boundary-measure characterization on $\mathbb{T}$ from Theorem 1.3.
 
 ## Source correspondence
 
 * `CH_operators_and_deBR_spaces.tex` (Section 1 & Section 4,
-  Theorem 1.3, `\label{t1}`, lines 194–200 and 441–494):
+  Theorem 1.3, lines 194–200 and 441–494):
   - `SameHilbertSubspaceOfHardy`, `dirichletIsoDeBrangesRovnyak`, `dirichletASq`, `dirichletB`,
     `sameHilbertSubspaceOfHardy_iff`.
 * `CH_operators_and_deBR_spaces.tex` (Section 4, Examples 4.1 and
   4.2, lines 496–506):
   - `example_delta_zero`, `example_delta_half`.
 * `CH_operators_and_deBR_spaces.tex` (Section 1 & Section 4,
-  Corollary 1.2, `\label{c1}`, lines 189–191 and 511–528):
+  Corollary 1.2, lines 189–191 and 511–528):
   - `sameHilbertSubspaceOfHardy_circle_iff`.
 -/
 
@@ -258,7 +258,7 @@ end SubspaceEquality
 
 section MainTheoremParameters
 
-/-- The squared modulus `|A_λ|^2` in Theorem 1.3 (`\label{t1}`) for `α ≠ 0` and
+/-- The squared modulus `|A_λ|^2` in Theorem 1.3 for `α ≠ 0` and
 `λ ∈ Metric.closedBall (0 : ℂ) 1` (with repaired `λ = 0` value `‖α‖^2 / (1 + ‖α‖^2)`). -/
 @[expose] def dirichletASq (α lam : ℂ) : ℝ :=
   if lam = 0 then
@@ -716,7 +716,7 @@ private lemma dense_span_dirichletReproducingKernel_dirac {α lam : ℂ} (hα : 
   change (f.1 : L2T) t = ((0 : L2T) : UnitAddCircle → ℂ) t
   rw [ht, hcf0, zero_mul, hz0, Pi.zero_apply]
 
-/-- Sufficiency direction of Theorem 1.3 (`\label{t1}`) for a nonzero point-mass measure
+/-- Sufficiency direction of Theorem 1.3 for a nonzero point-mass measure
 `μ = ‖α‖^2 δ_λ` (`α ≠ 0`, `λ ∈ Metric.closedBall (0 : ℂ) 1`) and rational symbol
 `b(w) = A w / (1 - B_λ w)` with `‖A‖^2 = dirichletASq α λ`. -/
 theorem sameHilbertSubspaceOfHardy_of_pointMass_params
@@ -1043,7 +1043,8 @@ theorem sameHilbertSubspaceOfHardy_of_pointMass_params
     rintro _ ⟨x, rfl⟩
     change (U (KD.subtype x) : H2) = (x.1 : H2)
     dsimp only [U]; rw [LinearMap.extendOfIsometry_eq]; rfl
-  have hne : IsNonExtremeSymbol b := ⟨a, ha_mate⟩
+  have hne : IsNonExtremeSymbol b :=
+    (isNonExtremeSymbol_iff_exists_isPythagoreanMate b).mpr ⟨a, ha_mate⟩
   have hU_range : U.range = ⊤ := by
     have hclosed : IsClosed (U.range : Set (DeBrangesRovnyakSpace b hb)) :=
       ((completeSpace_iff_isComplete_range U.isometry.isUniformInducing).mp inferInstance).isClosed
@@ -1447,7 +1448,7 @@ private lemma sameHilbertSubspaceOfHardy_imp
         rw [hβ_eq, hr_eq, dirichletB_eq_dirichletRatio_mul hα hlam]
       rw [heq w hw, hc0, hB_eq]
 
-/-- **Theorem 1.3 (`\label{t1}`)**: Let `μ` be a finite, positive, Borel measure supported on
+/-- **Theorem 1.3**: Let `μ` be a finite, positive, Borel measure supported on
 `Metric.closedBall (0 : ℂ) 1` and let `b ∈ H^∞(𝕋)` be non-extreme with `‖b‖_∞ ≤ 1`. Then
 `D(μ) = ℋ(b)` with equality of norms if and only if either `μ = 0` and `b = 0`, or there exist
 `α ∈ ℂ \ {0}`, `λ ∈ Metric.closedBall (0 : ℂ) 1`, and `A ∈ ℂ` such that

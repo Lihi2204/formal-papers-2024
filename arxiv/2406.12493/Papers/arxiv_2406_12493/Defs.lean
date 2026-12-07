@@ -61,7 +61,7 @@ equation:
   (`arXiv:2406.12493v1`):
   - Notation:
     `billingsleyModulus`, `billingsleyCutoff`.
-  - Section 1 (`\label{eq: x definition}`–`\label{eq: bound the lambda intensity}`): `PdmpSystem`.
+  - Section 1 (Eqs. (9)–(15)): `PdmpSystem`.
   - Section 1.1: `MonotoneCadlagHalfLine`,
     `PdmpTrajectory`, `poissonEntropy`, `reactionCost`, `reactionCostENN`, `singularRateSet`,
     `pdmpRate`.
@@ -72,7 +72,7 @@ equation:
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -85,6 +85,7 @@ namespace Papers.arxiv_2406_12493
 
 /-- The Poisson Cramér rate function $\ell(a) = a \log a - a + 1$ for $a > 0$, extended by
 $\ell(0) = 1$ and $0$ on $(-\infty, 0)$. -/
+@[expose]
 def poissonEntropy (a : ℝ) : ℝ :=
   if a ≤ 0 then (if a = 0 then 1 else 0) else a * Real.log a - a + 1
 
@@ -204,6 +205,7 @@ theorem convexOn_poissonEntropy : ConvexOn ℝ (Set.Ici (0 : ℝ)) poissonEntrop
 
 /-- The single-reaction rate integrand $L_\lambda(q) = \lambda \cdot \ell(q / \lambda)$ for
 $\lambda > 0$, extended by $0$ for $\lambda \le 0$. -/
+@[expose]
 def reactionCost (lam q : ℝ) : ℝ :=
   if lam ≤ 0 then 0 else lam * poissonEntropy (q / lam)
 
@@ -281,6 +283,7 @@ theorem convexOn_reactionCost_vel {lam : ℝ} (hlam : 0 < lam) :
 /-- Extended-real single-reaction rate integrand taking value `⊤` on the singular locus
 $\lambda \le 0, q \ne 0$ or $q < 0$, `0` when $\lambda \le 0, q = 0$, and
 `ENNReal.ofReal (reactionCost lam q)` when $0 < \lambda, 0 \le q$. -/
+@[expose]
 def reactionCostENN (lam q : ℝ) : ℝ≥0∞ :=
   if q < 0 then ⊤
   else if lam ≤ 0 then (if q = 0 then 0 else ⊤)
@@ -340,6 +343,57 @@ structure PdmpSystem (M d m : ℕ) where
     |rate α x₁ u₁ - rate α x₂ u₂| ≤ lipschitzConst * (‖u₁ - u₂‖ + ‖x₁ - x₂‖)
   /-- Nonnegativity of initial species concentrations. -/
   initConc_nonneg : ∀ i, 0 ≤ initConc i
+
+/-- Replace the initial concentration and continuous state of a `PdmpSystem` while preserving its
+stoichiometry, reaction rates, drift, and uniform regularity bounds. -/
+@[expose]
+def PdmpSystem.withInit {M d m : ℕ} (sys : PdmpSystem M d m)
+    (initConc' : Fin d → ℝ) (hconc : ∀ i, 0 ≤ initConc' i)
+    (initSlow' : Fin m → ℝ) : PdmpSystem M d m :=
+  { sys with
+    initConc := initConc'
+    initSlow := initSlow'
+    initConc_nonneg := hconc }
+
+@[simp]
+theorem PdmpSystem.withInit_stoich {M d m : ℕ} (sys : PdmpSystem M d m)
+    (initConc' : Fin d → ℝ) (hconc : ∀ i, 0 ≤ initConc' i) (initSlow' : Fin m → ℝ) :
+    (sys.withInit initConc' hconc initSlow').stoich = sys.stoich := rfl
+
+@[simp]
+theorem PdmpSystem.withInit_rate {M d m : ℕ} (sys : PdmpSystem M d m)
+    (initConc' : Fin d → ℝ) (hconc : ∀ i, 0 ≤ initConc' i) (initSlow' : Fin m → ℝ) :
+    (sys.withInit initConc' hconc initSlow').rate = sys.rate := rfl
+
+@[simp]
+theorem PdmpSystem.withInit_drift {M d m : ℕ} (sys : PdmpSystem M d m)
+    (initConc' : Fin d → ℝ) (hconc : ∀ i, 0 ≤ initConc' i) (initSlow' : Fin m → ℝ) :
+    (sys.withInit initConc' hconc initSlow').drift = sys.drift := rfl
+
+@[simp]
+theorem PdmpSystem.withInit_initConc {M d m : ℕ} (sys : PdmpSystem M d m)
+    (initConc' : Fin d → ℝ) (hconc : ∀ i, 0 ≤ initConc' i) (initSlow' : Fin m → ℝ) :
+    (sys.withInit initConc' hconc initSlow').initConc = initConc' := rfl
+
+@[simp]
+theorem PdmpSystem.withInit_initSlow {M d m : ℕ} (sys : PdmpSystem M d m)
+    (initConc' : Fin d → ℝ) (hconc : ∀ i, 0 ≤ initConc' i) (initSlow' : Fin m → ℝ) :
+    (sys.withInit initConc' hconc initSlow').initSlow = initSlow' := rfl
+
+@[simp]
+theorem PdmpSystem.withInit_rateBound {M d m : ℕ} (sys : PdmpSystem M d m)
+    (initConc' : Fin d → ℝ) (hconc : ∀ i, 0 ≤ initConc' i) (initSlow' : Fin m → ℝ) :
+    (sys.withInit initConc' hconc initSlow').rateBound = sys.rateBound := rfl
+
+@[simp]
+theorem PdmpSystem.withInit_growthBound {M d m : ℕ} (sys : PdmpSystem M d m)
+    (initConc' : Fin d → ℝ) (hconc : ∀ i, 0 ≤ initConc' i) (initSlow' : Fin m → ℝ) :
+    (sys.withInit initConc' hconc initSlow').growthBound = sys.growthBound := rfl
+
+@[simp]
+theorem PdmpSystem.withInit_lipschitzConst {M d m : ℕ} (sys : PdmpSystem M d m)
+    (initConc' : Fin d → ℝ) (hconc : ∀ i, 0 ≤ initConc' i) (initSlow' : Fin m → ℝ) :
+    (sys.withInit initConc' hconc initSlow').lipschitzConst = sys.lipschitzConst := rfl
 
 /-! ### 3. Skorohod Trajectory Space $\Upsilon$ and Billingsley Metric Components -/
 
@@ -556,7 +610,10 @@ namespace PdmpTrajectory
 
 variable {M d m : ℕ} {sys : PdmpSystem M d m}
 
-/-- Canonical embedding of `PdmpTrajectory sys` into the ambient product path space. -/
+/-- Canonical embedding of `PdmpTrajectory sys` into
+$\tilde{\mathcal{D}}([0, \infty), \mathbb{R}_+)^M \times \mathcal{D}([0, \infty), \mathbb{R}^d)
+\times C(\mathbb{R}_{\ge 0}, \mathbb{R}^m)$. -/
+@[expose]
 def embed (ω : PdmpTrajectory sys) :
     (Fin M → MonotoneCadlagHalfLine) ×
       ProbabilityTheory.SkorokhodSpace (Fin d → ℝ) × C(ℝ≥0, Fin m → ℝ) :=
@@ -615,6 +672,7 @@ theorem billingsleyCutoff_eq_cutoffFn (a : ℕ) (t : ℝ≥0) :
 
 /-- Billingsley's Lipschitz time-rescaling modulus on $[0, t]$:
 $\sup_{0 \le s < u \le t} \left|\log \frac{\lambda(u) - \lambda(s)}{u - s}\right|$. -/
+@[expose]
 def billingsleyModulus (t : ℝ) (lam : ℝ → ℝ) : ℝ :=
   sSup { r : ℝ | ∃ s u : ℝ, 0 ≤ s ∧ s < u ∧ u ≤ t ∧
     r = |Real.log ((lam u - lam s) / (u - s))| }
@@ -624,18 +682,21 @@ def billingsleyModulus (t : ℝ) (lam : ℝ → ℝ) : ℝ :=
 /-- A path $f : \mathbb{R}_{\ge 0} \to \mathbb{R}$ has locally integrable derivative $f'$ on
 $[0, \infty)$ if $f'$ is measurable and locally integrable and
 $f(t) = f(0) + \int_0^t f'(s)\,ds$ for all $t \ge 0$. -/
+@[expose]
 def HasLocallyIntegrableDeriv (f : ℝ≥0 → ℝ) (f' : ℝ → ℝ) : Prop :=
   Measurable f' ∧ LocallyIntegrable f' volume ∧
     ∀ t : ℝ≥0, f t = f 0 + ∫ s in (0 : ℝ)..(t : ℝ), f' s
 
 /-- A path $f : \mathbb{R}_{\ge 0} \to \mathbb{R}$ is absolutely continuous on $[0, \infty)$ if it
 admits a locally integrable derivative on $[0, \infty)$. -/
+@[expose]
 def AbsolutelyContinuousHalfLine (f : ℝ≥0 → ℝ) : Prop :=
   ∃ f' : ℝ → ℝ, HasLocallyIntegrableDeriv f f'
 
 /-- Rate functional $\mathcal{I}(y)$ for $M$ independent unit-intensity Poisson processes on
 $[0, \infty)$, equal to $\sum_{\alpha} \int_0^\infty \ell(\dot{y}_\alpha(r))\,dr$ when each
 $y_\alpha$ is absolutely continuous with derivative $\dot{y}_\alpha$, and $\infty$ otherwise. -/
+@[expose]
 def poissonRate {M : ℕ} (y : Fin M → MonotoneCadlagHalfLine) : ℝ≥0∞ :=
   ⨅ (ydot : Fin M → ℝ → ℝ) (_ : ∀ α, HasLocallyIntegrableDeriv (y α) (ydot α)),
     ∑ α : Fin M, ∫⁻ r in Set.Ioi (0 : ℝ), ENNReal.ofReal (poissonEntropy (ydot α r))
@@ -649,6 +710,7 @@ theorem poissonRate_def {M : ℕ} (y : Fin M → MonotoneCadlagHalfLine) :
 
 /-- Singular zero-intensity set $\mathfrak{V}(z, x, u)$ of times $t \ge 0$ where some channel
 has nonzero flux derivative $\dot{z}_\alpha(t) \ne 0$ while $\lambda_\alpha(x(t), u(t)) = 0$. -/
+@[expose]
 def singularRateSet {M d m : ℕ} (sys : PdmpSystem M d m) (ω : PdmpTrajectory sys)
     (zdot : Fin M → ℝ → ℝ) : Set ℝ :=
   { t : ℝ | 0 ≤ t ∧ ∃ α : Fin M,
@@ -658,6 +720,7 @@ def singularRateSet {M d m : ℕ} (sys : PdmpSystem M d m) (ω : PdmpTrajectory 
 $\sum_\alpha \int_0^\infty \ell(\dot{z}_\alpha(r) / \lambda_\alpha(x(r), u(r)))
 \lambda_\alpha(x(r), u(r))\,dr$ when each $z_\alpha$ is absolutely continuous and the singular
 set $\mathfrak{V}$ has Lebesgue measure zero, and $\infty$ otherwise. -/
+@[expose]
 def pdmpRate {M d m : ℕ} (sys : PdmpSystem M d m) (ω : PdmpTrajectory sys) : ℝ≥0∞ :=
   ⨅ (zdot : Fin M → ℝ → ℝ) (_ : ∀ α, HasLocallyIntegrableDeriv (ω.flux α) (zdot α)),
     ∑ α : Fin M, ∫⁻ r in Set.Ioi (0 : ℝ),
@@ -802,3 +865,4 @@ theorem pdmpRate_eq_lintegral_diff_singular {M d m : ℕ} (sys : PdmpSystem M d 
   rw [Measure.restrict_congr_set hae]
 
 end Papers.arxiv_2406_12493
+

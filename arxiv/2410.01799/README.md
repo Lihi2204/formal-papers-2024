@@ -1,5 +1,7 @@
 # Efficient 1-Bit Tensor Approximations (`arXiv:2410.01799`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of the mathematical theory, algorithms, and structural
 theorems in *Efficient $1$-bit tensor approximations* by Alex W. Neal Riasanovsky and
 Sarah El Kazdadi (`arXiv:2410.01799v1`).
@@ -18,8 +20,9 @@ Sarah El Kazdadi (`arXiv:2410.01799v1`).
 
 Every theorem in this package is proved under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2410_01799`, using canonical
-`Mathlib` carriers (`Matrix`, `Matrix.Norms.Frobenius`, `EuclideanSpace`, `PiLp`,
-`ContinuousLinearMap.opNorm`, `Submodule.starProjection`).
+`Mathlib` and `PaperLib` carriers (`Matrix`, `Matrix.Norms.Frobenius`, `EuclideanSpace`, `PiLp`,
+`ContinuousLinearMap.opNorm`, `Submodule.starProjection`, `Matrix.cutNorm`, and
+`Matrix.linfToL1Norm`).
 
 The formalization covers all mathematical definitions, optimization programs, algorithms,
 identities, convergence properties, and architectural claims across Sections 2, 3, 5, and 6.3
@@ -30,7 +33,6 @@ scope.
 
 ## Module Structure
 
-- `Papers/arxiv_2410_01799.lean` — Top-level umbrella re-exporting all modules.
 - `Papers/arxiv_2410_01799/Defs.lean` — Sign bitsets `σ(n)`, `ℓ¹` and Frobenius norms,
   rectangle indicators `1_{S × T}`, unsigned and signed cut norms (`‖·‖_□`, `‖·‖_■`),
   `FriezeKannanDecomp`, `SignedCutDecomp`, arbitrary-order tensor carriers `Tensor n`,
@@ -39,7 +41,10 @@ scope.
 - `Papers/arxiv_2410_01799/CutNorms.lean` — Section 2 and Section 3.1 results:
   - `unsignedCutNorm_eq_sup_abs_frobeniusInner` (`‖A‖_□ = max_{S, T} |⟨1_{S × T}, A⟩_F|`)
   - `fk_one_optimal_scalar`, `fk_one_not_solved_by_cutNorm`, `fk_two_requires_scalar_update`
-    (the two structural drawbacks of Frieze–Kannan decompositions in Section 2.1)
+    (the two structural drawbacks of Frieze–Kannan decompositions in Section 2.1: optimal scalar
+    `d = ⟨1_{S × T}, A⟩_F / (|S| |T|)`, a `2 × 2` matrix where `FK₁(A)` is not solved by
+    any cut-norm maximizer, and a certified global `FK₁(A)` minimizer whose non-orthogonality
+    forces scalar updates in `FK₂(A)`)
   - `signedCutNorm_eq_sSup_box`, `signedCutNorm_eq_inftyToOneOpNorm`
     (`‖A‖_■ = max_{x, y ∈ [-1, 1]} ⟨x, A y⟩ = ‖A‖_{∞ → 1}`)
   - `signedCutNorm_eq_leftSgnCut`, `signedCutNorm_eq_rightSgnCut`
@@ -59,12 +64,15 @@ scope.
     (`greedyStep_frobeniusNorm_sq`), telescoping formula (`greedyDecomp_frobeniusNorm_sq`),
     exponential decay (`greedyDecomp_exp_decay`, `approxCut_greedyDecomp_exp_decay`), and
     delayed-flush equivalence (`delayedFlush_residual_eq`).
-  - Algorithm 6 (`matrixDesignOp`, `matrixGram`, `matrixRhs`): orthogonal residual and normal
-    equation characterizations (`leastSquares_iff_orthogonal`, `leastSquares_iff_normal_eq`),
-    existence (`exists_leastSquares_minimizer`), monotonicity
-    (`leastSquares_residual_monotone`), and both comparisons with Algorithm 5
-    (`leastSquares_single_var_eq_greedy`, `leastSquares_le_greedy`,
-    `leastSquares_eq_greedy_of_pairwise_orthogonal`).
+  - Algorithm 6 (`matrixDesignOp`, `matrixGram`, `matrixRhs`, `leastSquaresDecomp`,
+    `leastSquaresResidual`): orthogonal residual and normal equation characterizations
+    (`leastSquares_iff_orthogonal`, `leastSquares_iff_normal_eq`), existence
+    (`exists_leastSquares_minimizer`), monotonicity (`leastSquares_residual_monotone`,
+    `leastSquaresDecomp_residual_monotone`), full iterative optimality, exponential convergence
+    (`leastSquaresDecomp_exp_decay`, `approxCut_leastSquaresDecomp_exp_decay`), and
+    comparisons with Algorithm 5 (`leastSquares_single_var_eq_greedy`, `leastSquares_le_greedy`,
+    `leastSquares_eq_greedy_of_pairwise_orthogonal`,
+    `leastSquaresDecomp_eq_greedyDecomp_of_pairwise_orthogonal`).
   - Section 3.4 SIMD block isometry (`simdBlockIsometry`, `simdBlock_dotProduct`,
     `simd8_dotProduct`) and Section 4/6.3 arithmetic formulas (`compressionRate`,
     `mistral_two_fold_scalar_count`).
@@ -77,13 +85,22 @@ scope.
     bridge to matrices (`matrixTensorEquiv`, `tensorSignedCutNorm_fin2_eq_matrix`), and
     `TensorSgnCut(a) = AxialCut_i(a)` (`tensorSignedCutNorm_eq_axialCut`).
   - Algorithm 12 (`axialGreedyCut`): monotonicity, termination within `< 2^{∑ n_i}` sweeps,
-    multi-axial fixed-point optimality, and order-2 specialization to Algorithm 4
-    (`axialGreedySweep_fin2_eq_greedyCutStep`).
+    unconditional last-mode / pre-termination first-and-last-mode optimality
+    (`axialGreedyCut_last_mode_optimal`, `axialGreedyCut_prev_mode0_and_last_optimal`),
+    termination-to-multi-axial optimality under nonzero contractions
+    (`axialGreedyCut_output_multi_axial_optimal_of_nonzero`), and order-2 specialization to
+    Algorithm 4 (`axialGreedySweep_fin2_eq_greedyCutStep`).
   - Algorithm 13 (`tensorGreedyDecomp`): orthogonality, Pythagorean decay
     `‖r_{k+1}‖₂² = ‖r_k‖₂² - c_{k+1}² / ∏ n_i`, telescoping error, and exponential convergence.
-  - Algorithm 14 (`tensorGram`, `tensorRhs`): orthogonal projection and normal-equation
-    characterizations, existence, monotonicity, and single-variable / pairwise-orthogonal
-    equivalence with Algorithm 13.
+  - Algorithm 14 step theory (`tensorGram`, `tensorRhs`): orthogonal projection and
+    normal-equation characterizations, existence, monotonicity, and single-variable /
+    pairwise-orthogonal equivalence with Algorithm 13.
+- `Papers/arxiv_2410_01799/TensorLeastSquares.lean` — Full iterative Algorithm 14
+  (`tensorLeastSquaresDecomp`, `tensorLeastSquaresResidual`): global least-squares optimality,
+  normal equations, residual monotonicity, per-step comparison and exponential decay
+  (`tensorLeastSquaresDecomp_exp_decay`, `approxCut_tensorLeastSquaresDecomp_exp_decay`), and
+  pairwise-orthogonal equivalence with Algorithm 13
+  (`tensorLeastSquaresDecomp_eq_greedyDecomp_of_pairwise_orthogonal`).
 - `Papers/arxiv_2410_01799/UniversalApprox.lean` — Section 6.3 results and witnesses:
   - Explicit `m`-element `{-1, 1}`-basis of `ℝ^m` (`signBasisBitset`,
     `sum_signBasisCoeff_smul_signBasisBitset`) and exact width-`m n` matrix factorization
@@ -97,7 +114,7 @@ scope.
 
 ## Formalization Notes
 
-- **Algorithm 4 zero-entry tie-breaking (Section 3.1, Algorithm 4, `arXiv:2410.01799v1`):**
+- **Algorithms 4 and 12 zero-entry tie-breaking (Sections 3.1 and 5.1, `arXiv:2410.01799v1`):**
   Algorithm 4 terminates as soon as `c_j ≤ c_{j-1}` and returns `(c_j, s_j, t_j)`. The
   pre-termination iterate `(s_{j-1}, t_{j-1})` is always bi-coordinatewise maximal
   (`Papers.arxiv_2410_01799.greedySignedCut_prev_bimaximal`), and whenever `Aᵀ s_j` has no
@@ -105,7 +122,13 @@ scope.
   (`Papers.arxiv_2410_01799.greedySignedCut_output_bimaximal_of_nonzero`). When `sgn` breaks
   ties at zero entries (`sgn(0) = 1`), the returned pair `(s_j, t_j)` can fail left-optimality
   (`⟨s_j, A t_j⟩ < ‖A t_j‖₁`), as witnessed by
-  `Papers.arxiv_2410_01799.greedySignedCut_zero_tiebreak_not_left_optimal`.
+  `Papers.arxiv_2410_01799.greedySignedCut_zero_tiebreak_not_left_optimal`. Analogously,
+  Algorithm 12 (`axialGreedyCut`) unconditionally guarantees last-mode optimality at output
+  (`Papers.arxiv_2410_01799.axialGreedyCut_last_mode_optimal`), first- and last-mode optimality
+  at the pre-termination iterate (`Papers.arxiv_2410_01799.axialGreedyCut_prev_mode0_and_last_optimal`),
+  and full multi-axial fixed-point optimality at output whenever the mode contractions of the
+  stopping iterate have no zero entries
+  (`Papers.arxiv_2410_01799.axialGreedyCut_output_multi_axial_optimal_of_nonzero`).
 - **Tensor order positivity (Section 5.1, `arXiv:2410.01799v1`):**
   For any tensor order `k ≥ 1`, `‖a‖_■ = max_{s ∈ σ(n)} ⟨s, a⟩` is a genuine norm satisfying
   `‖a‖₂ ≤ ‖a‖_■ ≤ √(∏ n_i) ‖a‖₂`. At degenerate order `k = 0`, the empty product frame

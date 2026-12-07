@@ -27,11 +27,11 @@ import TauCeti.Analysis.Convex.Intrinsic
 Three-dimensional edge dihedral angles, the vertex spherical link $Tr(V)$ for simple convex
 polytopes in $\mathbb{R}^3$, and outer normal triangle duality from Sections 3.2, 4, and 5 of
 Nasonov–Panina–Siersma, *Concurrent normals problem for convex polytopes and Euclidean distance
-degree* (`arXiv:2406.01773v1`), formalized under standard Lean axioms.
+degree* (`arXiv:2406.01773v2`), formalized under standard Lean axioms.
 
 ## Source correspondence
 
-Read against `ConcNormals.tex` (`arXiv:2406.01773v1`):
+Read against `ConcNormals.tex` (`arXiv:2406.01773v2`):
 - Sections 3.2 & 5 (dihedral angles): `existsUnique_facets_of_isEdge`, `edgeDihedralAngle`,
   `edgeDihedralAngle_lt_pi_div_two_iff`, `pi_div_two_lt_edgeDihedralAngle_iff`.
 - Lines 728–738 & 845–852 (vertex link & outer normal duality):

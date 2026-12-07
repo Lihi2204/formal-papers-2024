@@ -20,7 +20,7 @@ public import TauCeti.Data.Multiset.Sort
 
 This module formalizes the enumeration of simply-laced ($k = 1$) supernova graphs from §4
 (`lines 1197–1335`) of Philip Boalch, *Counting the fission trees and nonabelian Hodge graphs*
-(`arXiv:2410.23358v1`):
+(`arXiv:2410.23358v3`):
 
 1. **Cumulative partition sums $\theta(m)$ (`theta`)**: $\theta(m) = \sum_{i = 0}^m p(i)$
    (`OEIS A000070`, `counting.tex:1234–1239`).

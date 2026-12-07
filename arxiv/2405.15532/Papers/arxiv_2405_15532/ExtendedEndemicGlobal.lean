@@ -46,8 +46,7 @@ axioms whenever `1 < extBasicReproductionNumber r`:
 
 ## Source correspondence
 
-- `paper.tex` (`arXiv:2405.15532v1`): Section 7.2.2
-  (`\label{S7}`, `\label{E7.4}`).
+- `paper.tex` (`arXiv:2405.15532v1`): Section 7.2.2 (Section 7, Eq. (17)).
 -/
 
 public section
@@ -1275,21 +1274,24 @@ private lemma ext_tendsto_l2EquilibriumDist_of_components
 
 /-! ### Section 7.2.2 Endemic Global Asymptotic Stability Theorems -/
 
-/-- Supercritical `(L²(𝒰))⁶` global asymptotic stability of the extended endemic equilibrium `E*`
-over all non-negative `(H²(𝒰))⁶` initial data uniformly bounded below in the active cocaine
-compartment (`∃ c₀ > 0, c₀ ≤ ϑ₀ 1` a.e.), whenever `1 < extBasicReproductionNumber r`. -/
-theorem isEndemicGloballyAsymptoticallyStableL2_extEndemic_of_one_lt
+private lemma ext_endemic_tendsto_of_pos_lower
     {𝒰 : Opens (EuclideanSpace ℝ (Fin 2))}
     (h𝒰 : IsSmoothConnectedDomain (𝒰 : Set (EuclideanSpace ℝ (Fin 2))))
-    (r : ExtEpidemicRates) (hR0 : 1 < extBasicReproductionNumber r) :
-    IsEndemicGloballyAsymptoticallyStableL2 𝒰 h𝒰.isBounded 6 r.d (extSchrReaction r)
-      1 (extEndemicEquilibrium r) := by
+    (r : ExtEpidemicRates) (hR0 : 1 < extBasicReproductionNumber r)
+    {ϑ₀ : Fin 6 → Wkp volume 𝒰 2 2} {u : Fin 6 → ℝ → W1p volume 𝒰 2}
+    (hϑ₀ : ∀ i : Fin 6, 0 ≤ᵐ[volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))]
+      (Wkp.value 2 (ϑ₀ i) : EuclideanSpace ℝ (Fin 2) → ℝ))
+    {c₀ : ℝ} (hc₀ : 0 < c₀)
+    (hc₀_le : (fun _ : EuclideanSpace ℝ (Fin 2) ↦ c₀)
+      ≤ᵐ[volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))]
+      (Wkp.value 2 (ϑ₀ 1) : EuclideanSpace ℝ (Fin 2) → ℝ))
+    (hu : IsGlobalStrongReactionDiffusionSolution 𝒰 6 r.d (extSchrReaction r)
+      (fun i ↦ Wkp.firstOrder 1 (ϑ₀ i)) u) :
+    Tendsto (fun t ↦ l2EquilibriumDist 𝒰 h𝒰.isBounded 6
+      (fun i ↦ W1p.value (u i t)) (extEndemicEquilibrium r)) atTop (𝓝 0) := by
   let _ : IsFiniteMeasure (volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))) :=
     isFiniteMeasure_restrict_of_isBounded h𝒰.isBounded
   let μ := volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))
-  rw [isEndemicGloballyAsymptoticallyStableL2_iff]
-  refine ⟨isLyapunovStableL2_extEndemic_of_one_lt h𝒰.isSmoothBoundedDomain r hR0,
-    fun ϑ₀ u hϑ₀ ⟨c₀, hc₀, hc₀_le⟩ hu ↦ ?_⟩
   obtain ⟨K_max, hK_pos, hΛ_le, hbds, hu0_init, hcont⟩ :=
     extSchr_global_uniform_bounds h𝒰.isSmoothBoundedDomain r hϑ₀ hu
   obtain ⟨hint_u0, hint_grad1⟩ := ext_endemic_volterra_integral_bound h𝒰 r hR0 hK_pos hΛ_le hc₀
@@ -1377,11 +1379,54 @@ theorem isEndemicGloballyAsymptoticallyStableL2_extEndemic_of_one_lt
   exact ext_tendsto_l2EquilibriumDist_of_components h𝒰.isSmoothBoundedDomain u
     (extEndemicEquilibrium r) fun i ↦ by fin_cases i <;> dsimp only <;> assumption
 
+/-- Supercritical `(L²(𝒰))⁶` global asymptotic stability of the extended endemic equilibrium `E*`
+over all non-negative `(H²(𝒰))⁶` initial data with non-vanishing active cocaine compartment
+(`¬ (ϑ₀ 1 =ᵐ[μ] 0)`), whenever `1 < extBasicReproductionNumber r`. -/
+theorem isEndemicGloballyAsymptoticallyStableL2_extEndemic_of_one_lt
+    {𝒰 : Opens (EuclideanSpace ℝ (Fin 2))}
+    (h𝒰 : IsSmoothConnectedDomain (𝒰 : Set (EuclideanSpace ℝ (Fin 2))))
+    (r : ExtEpidemicRates) (hR0 : 1 < extBasicReproductionNumber r) :
+    IsEndemicGloballyAsymptoticallyStableL2 𝒰 h𝒰.isBounded 6 r.d (extSchrReaction r)
+      1 (extEndemicEquilibrium r) := by
+  let _ : IsFiniteMeasure (volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))) :=
+    isFiniteMeasure_restrict_of_isBounded h𝒰.isBounded
+  let μ := volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))
+  rw [isEndemicGloballyAsymptoticallyStableL2_iff]
+  refine ⟨isLyapunovStableL2_extEndemic_of_one_lt h𝒰.isSmoothBoundedDomain r hR0,
+    fun ϑ₀ u hϑ₀ hϑ₀_ne hu ↦ ?_⟩
+  obtain ⟨_, _, hinv⟩ := exists_sum_bound_of_isGlobalStrongExtSCHRSolution r
+    h𝒰.isSmoothBoundedDomain hϑ₀ (isGlobalStrongExtSCHRSolution_iff.mpr hu)
+  have hnn : ∀ t : ℝ, 0 ≤ t → ∀ i : Fin 6,
+      0 ≤ᵐ[μ] (W1p.value (u i t) : EuclideanSpace ℝ (Fin 2) → ℝ) := fun t ht ↦ (hinv t ht).1
+  have hF_low : ∀ y : Fin 6 → ℝ, (∀ j, 0 ≤ y j) →
+      -(r.η₂ + r.σ + r.γ₁ + r.μ₁) * y 1 ≤ extSchrReaction r y 1 := fun y hy ↦ by
+    rw [extSchrReaction_one]
+    linarith [mul_nonneg (mul_nonneg r.β_pos.le (hy 0)) (hy 1), mul_nonneg r.μ₂_pos.le (hy 2)]
+  obtain ⟨T₂, c₁, ϑ₀', u', _, hc₁, hϑ₀', hc₁_le, hu', hu'_eq⟩ :=
+    exists_pos_lower_shift_of_ne_ae_zero h𝒰 r.d_pos
+      (by positivity [r.η₂_pos, r.σ_pos, r.γ₁_pos, r.μ₁_pos]) (extSchrReaction r) 1
+      hu hnn hF_low (hϑ₀ 1) hϑ₀_ne
+  have htend' := ext_endemic_tendsto_of_pos_lower h𝒰 r hR0 hϑ₀' hc₁ hc₁_le hu'
+  have hshift_eq : (fun t : ℝ ↦ l2EquilibriumDist 𝒰 h𝒰.isBounded 6
+      (fun i ↦ W1p.value (u' i t)) (extEndemicEquilibrium r))
+      =ᶠ[atTop] fun t : ℝ ↦ l2EquilibriumDist 𝒰 h𝒰.isBounded 6
+        (fun i ↦ W1p.value (u i (T₂ + t))) (extEndemicEquilibrium r) := by
+    filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
+    congr 1; ext i; rw [hu'_eq i t ht]
+  have htend_shift : Tendsto (fun t : ℝ ↦ l2EquilibriumDist 𝒰 h𝒰.isBounded 6
+      (fun i ↦ W1p.value (u i (T₂ + t))) (extEndemicEquilibrium r)) atTop (𝓝 0) :=
+    htend'.congr' hshift_eq
+  have hsub_top : Tendsto (fun s : ℝ ↦ s - T₂) atTop atTop :=
+    Filter.tendsto_atTop.mpr fun B ↦ eventually_atTop.mpr ⟨B + T₂, fun s hs ↦ by linarith⟩
+  exact (htend_shift.comp hsub_top).congr' (by
+    filter_upwards [eventually_ge_atTop T₂] with s hs
+    simp only [Function.comp_def, add_sub_cancel])
+
 /-- **Section 7.2.2 extended endemic stability theorem**: on any smooth bounded connected planar
 domain `𝒰 ⊂ ℝ²`, whenever `1 < extBasicReproductionNumber r`, the extended endemic equilibrium `E*`
 is locally asymptotically stable in `(L²(𝒰))⁶`, fails unconditional global asymptotic stability on
 the `C⁰ = 0` invariant boundary, and is globally asymptotically stable in `(L²(𝒰))⁶` over all
-non-negative `(H²(𝒰))⁶` initial data satisfying `c₀ ≤ ϑ₀ 1` a.e. for some `c₀ > 0`. -/
+non-negative `(H²(𝒰))⁶` initial data with `¬ (ϑ₀ 1 =ᵐ[μ] 0)`. -/
 theorem ext_endemic_stability_theorem
     {𝒰 : Opens (EuclideanSpace ℝ (Fin 2))}
     (h𝒰 : IsSmoothConnectedDomain (𝒰 : Set (EuclideanSpace ℝ (Fin 2))))

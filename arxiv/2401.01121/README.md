@@ -1,5 +1,7 @@
 # The Crystalline Measure That Is Not a Fourier Quasicrystal
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of S. Yu. Favorov (*Serhii Favorov*), *"The crystalline measure that is not a Fourier Quasicrystal"* (`arXiv:2401.01121v1`).
 
 ## Source & Attribution

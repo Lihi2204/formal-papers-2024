@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Alex Kalbach, Ted Chinburg,
-"LLL Algorithm for Lattice Basis Reduction", arXiv:2410.22196 (v1),
-https://arxiv.org/abs/2410.22196v1. Original paper copyright (c) 2024 the author(s),
+"LLL Algorithm for Lattice Basis Reduction", arXiv:2410.22196 (v2),
+https://arxiv.org/abs/2410.22196v2. Original paper copyright (c) 2024 the author(s),
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4;
@@ -17,7 +17,7 @@ Computable exact-rational Gram–Schmidt orthogonalization and LLL state-machine
 `Fin n → Fin k → ℚ`, exact step-by-step cast equivalence with `Papers.arxiv_2410_22196.lllTrace`,
 and kernel-verified certification of the 6-step worked execution trace on `exampleBasis3D` from
 Section 3 of Alex Kalbach and Ted Chinburg, *LLL Algorithm for Lattice Basis Reduction*
-(`arXiv:2410.22196v1`).
+(`arXiv:2410.22196v2`).
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ Section 3 of Alex Kalbach and Ted Chinburg, *LLL Algorithm for Lattice Basis Red
 ## Source correspondence
 
 Corresponds to Section 3 (`main.tex:284-332`) and Section 4 (`main.tex:608-636`) of
-`main.tex` (`arXiv:2410.22196v1`):
+`main.tex` (`arXiv:2410.22196v2`):
 `Papers.arxiv_2410_22196.ratBasisToReal_lllRatGso`,
 `Papers.arxiv_2410_22196.lllTrace_ratBasisToReal`,
 `Papers.arxiv_2410_22196.lllTerminates_exampleBasis3D`,

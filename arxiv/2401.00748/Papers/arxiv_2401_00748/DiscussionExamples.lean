@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vladimir I. Danilov, "Sequential choice
-   functions and stability problems", arXiv:2401.00748 (v1), https://arxiv.org/abs/2401.00748v1.
+   functions and stability problems", arXiv:2401.00748 (v2), https://arxiv.org/abs/2401.00748v2.
    Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -50,10 +50,10 @@ cloning, and firm-side disaggregation under standard Lean axioms.
 
 ## Source correspondence
 
-* Section 2.2 of `arXiv:2401.00748v1` (`sequent-3.tex`, line 96):
+* Section 2.2 of `arXiv:2401.00748v2` (`sequent-3.tex`, line 96):
   quotable Plott choice functions need not be sequential
   (`ChoiceFunction.exists_isPlott_isQuotable_not_isSequential`).
-* Section 5 of `arXiv:2401.00748v1` (`sequent-3.tex`,
+* Section 5 of `arXiv:2401.00748v2` (`sequent-3.tex`,
   lines 339–402): seven-contract weak-order lattice diagram (`weakOrderProblem`,
   `isLUB_weakLeftSystem_weakRightSystem`, `not_weakTopContracts_subset_union`,
   `weakTopContracts_ne_firmJoinContracts`), simultaneous two-sided cloning counterexample

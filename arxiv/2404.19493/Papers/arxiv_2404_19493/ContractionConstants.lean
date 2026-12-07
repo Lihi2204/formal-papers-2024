@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chuxiao Liu, Xiao Zhang, "Spherically
    symmetric Einstein-scalar-field equations for slowly particle-like decaying null infinity",
-   arXiv:2404.19493 (v1), https://arxiv.org/abs/2404.19493. Public domain dedication under CC0
+   arXiv:2404.19493 (v2), https://arxiv.org/abs/2404.19493. Public domain dedication under CC0
    1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -43,7 +43,7 @@ inside `Papers.«arxiv-2404.19493»`.
 Formalizes the constants, contraction factor `F(x)`, barrier function `\Phi(x)`, and thresholds
 `x_0, x_1, \tilde{x}` in Section 3 (lines 570–688 and `(701)`) of Chuxiao Liu and Xiao Zhang,
 *Spherically symmetric Einstein-scalar-field equations for slowly particle-like decaying null
-infinity*, `sesf-lz241221-final.tex` (`arXiv:2404.19493v1`,
+infinity*, `sesf-lz241221-final.tex` (`arXiv:2404.19493v2`,
 `CC0 1.0`), under standard Lean axioms.
 
 -/

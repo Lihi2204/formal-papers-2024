@@ -32,7 +32,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the joint alternating / block coordinate descent (BCD) successive convex
 approximation (SCA) iteration frameworks of **Algorithm 1** (2D trajectory + jamming power,
-Section III-B) and **Algorithm 2** (3D trajectory + jamming power, Section IV), proves monotone
+Section IV-B) and **Algorithm 2** (3D trajectory + jamming power, Section V), proves monotone
 ascent and convergence of the average eavesdropping rate `Θ` along both algorithms, verifies joint
 feasibility of all problem formulations on a concrete multi-slot 3D relay network, and provides
 genuine-carrier counterexamples witnessing every source discrepancy recorded in
@@ -68,18 +68,20 @@ genuine-carrier counterexamples witnessing every source discrepancy recorded in
   `Papers.arxiv_2407_07314.errata_P1_1c_paper_not_inner_approx_counterexample`,
   `Papers.arxiv_2407_07314.errata_varsigmaRE1Lb_paper_not_minorant_counterexample`,
   `Papers.arxiv_2407_07314.errata_P2_3_paper_not_inner_approx_counterexample`,
-  `Papers.arxiv_2407_07314.errata_initLinear_paper_denom_counterexample`:
-  machine-checked counterexamples on `benchmark3DNetwork` witnessing each mathematical discrepancy
-  in `arXiv:2407.07314v1`.
+  `Papers.arxiv_2407_07314.errata_initLinear_paper_denom_counterexample`,
+  `Papers.arxiv_2407_07314.errata_hatRateE1_paper_rhoS_counterexample`,
+  `Papers.arxiv_2407_07314.errata_speed_slack_loose_counterexample`:
+  machine-checked counterexamples on `benchmark3DNetwork` and `benchmarkPowerNetwork` witnessing
+  each mathematical discrepancy in `arXiv:2407.07314v1`.
 
 ## Source correspondence
 
 Read against `double0629.tex` (`arXiv:2407.07314v1`):
 
-* Algorithm 1 (`\label{algorithm1}`, lines 767–781): `IsAlgorithm1Step`,
+* Algorithm 1 (Section IV-B, lines 767–781): `IsAlgorithm1Step`,
   `isFeasibleP1_of_algorithm1`, `avgEavesdropRate_monotone_algorithm1`,
   `avgEavesdropRate_tendsto_algorithm1`.
-* Algorithm 2 and BCD-SCA convergence (`\label{Convergence2}`, lines 913–948): `IsAlgorithm2Step`,
+* Algorithm 2 and BCD-SCA convergence (Section V-A, lines 913–948): `IsAlgorithm2Step`,
   `isFeasibleP2_of_algorithm2`, `avgEavesdropRate_monotone_algorithm2`,
   `avgEavesdropRate_tendsto_algorithm2`.
 
@@ -89,7 +91,7 @@ See `Papers/arxiv_2407_07314/README.md` (`## Formalization Notes`) and the `Erra
 section below.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Set
 open scoped InnerProductSpace Topology
@@ -175,6 +177,22 @@ private theorem avgSlackObjective2D_le_avgEavesdropRate {net : RelayNetwork} (h 
     (hatRateD_le_rateD h (traj.plan.qE n) (hz0 n) (hfeas.jamming.nonneg n)
       (hfeas.dHatED_pos n) (hfeas.dHatED_le_distSqED n))
 
+private theorem tildeRateD_eq_hatRateD (net : RelayNetwork) (qE : EuclideanSpace ℝ (Fin 2))
+    (zh PE : ℝ) :
+    tildeRateD net qE zh PE = hatRateD net PE (tildeDistSqED net qE zh) := by
+  rw [tildeRateD_def, hatRateD_def, tildeDistSqED_apply]
+
+private theorem tildeRateE1_eq_hatRateE1 (net : RelayNetwork) (qE : EuclideanSpace ℝ (Fin 2))
+    (zh zER : ℝ) :
+    tildeRateE1 net qE zh zER =
+      hatRateE1 net (tildeDistSqSE net qE zh) (tildeDistSqRE net qE zER) := by
+  rw [tildeRateE1_def, hatRateE1_def, tildeDistSqSE_apply, tildeDistSqRE_apply]
+
+private theorem tildeRateE2_eq_hatRateE2 (net : RelayNetwork) (qE : EuclideanSpace ℝ (Fin 2))
+    (zER : ℝ) :
+    tildeRateE2 net qE zER = hatRateE2 net (tildeDistSqRE net qE zER) := by
+  rw [tildeRateE2_def, hatRateE2_def, tildeDistSqRE_apply]
+
 private theorem avgSlackObjective3D_le_avgEavesdropRate {net : RelayNetwork} (h : net.IsWellFormed)
     {traj : SlackTrajectory3D net.N}
     (hPE : ∀ n : Fin (net.N + 1), 0 ≤ traj.plan3.plan2.PE n)
@@ -189,8 +207,9 @@ private theorem avgSlackObjective3D_le_avgEavesdropRate {net : RelayNetwork} (h 
   have hdLe : tildeDistSqED net (traj.plan3.plan2.qE n) (traj.zh n) ≤
       distSqED net (traj.plan3.plan2.qE n) (traj.plan3.zE n) := by
     rw [tildeDistSqED_apply, distSqED_eq]; linarith [hfeas.zh_le_zE_sq n]
-  exact (hfeas.S4_le_tildeRateD n).trans
-    (hatRateD_le_rateD h (traj.plan3.plan2.qE n) hz0 (hPE n) hdPos hdLe)
+  have h1 := hfeas.S4_le_tildeRateD n
+  rw [tildeRateD_eq_hatRateD] at h1
+  exact h1.trans (hatRateD_le_rateD h (traj.plan3.plan2.qE n) hz0 (hPE n) hdPos hdLe)
 
 end PrivateHelpers
 
@@ -240,7 +259,7 @@ theorem isAlgorithm1Step_def (net : RelayNetwork) (zE : ℝ)
         plan'.aXY = traj1.plan.aXY ∧
         IsFeasibleP1_2a net traj1.plan.qE (fun _ ↦ zE) plan.PE plan'.PE ∧
         avgRateDLb net traj1.plan.qE (fun _ ↦ zE) plan.PE plan.PE ≤
-          avgRateDLb net traj1.plan.qE (fun _ ↦ zE) plan.PE plan'.PE := Iff.rfl
+          avgRateDLb net traj1.plan.qE (fun _ ↦ zE) plan.PE plan'.PE := by rfl
 
 /-- Every iterate of **Algorithm 1** starting from a `P_1`-feasible 2D flight plan remains
 `P_1`-feasible. -/
@@ -384,7 +403,7 @@ theorem isAlgorithm2Step_def (net : RelayNetwork) (plan plan' : FlightPlan3D net
         plan'.aZ = ver1.plan3.aZ ∧
         IsFeasibleP1_2a net hor1.plan.qE ver1.plan3.zE plan.plan2.PE plan'.plan2.PE ∧
         avgRateDLb net hor1.plan.qE ver1.plan3.zE plan.plan2.PE plan.plan2.PE ≤
-          avgRateDLb net hor1.plan.qE ver1.plan3.zE plan.plan2.PE plan'.plan2.PE := Iff.rfl
+          avgRateDLb net hor1.plan.qE ver1.plan3.zE plan.plan2.PE plan'.plan2.PE := by rfl
 
 /-- Every iterate of **Algorithm 2** starting from a `P_2`-feasible 3D flight plan remains
 `P_2`-feasible. -/
@@ -497,7 +516,7 @@ section Witnesses
 /-- Concrete non-degenerate 3D multi-slot ascending and moving relay network witness for
 jointly verifying `IsFeasibleP2`, `IsFeasibleP2_1`, `IsFeasibleP2_2`, `IsFeasibleP2_3Repaired`,
 `IsFeasibleHor3Db`, `IsFeasibleHor3DcRepaired`, and `IsAlgorithm2Step`. -/
-noncomputable def benchmark3DNetwork : RelayNetwork where
+@[expose] noncomputable def benchmark3DNetwork : RelayNetwork where
   qS := !₂[(0 : ℝ), 0]; qD := !₂[(10 : ℝ), 0]; qR := !₂[(10 : ℝ), 0]
   qI := !₂[(0 : ℝ), 0]; qF := !₂[(2 : ℝ), 0]
   zR := 1; HI := 2; HF := 4; Hmin := 2; Hmax := 10
@@ -830,9 +849,10 @@ theorem benchmark2DNetwork_feasible :
     · intro n; change rateE1 _ _ _ ≤ hatRateE1 _ _ _; rw [hatRateE1_def, rateE1_def, rateE1Term_def]
     · intro n; change hatRateE2 _ _ ≤ rateE2 _ _ _; rw [hatRateE2_def, rateE2_def]
   have hp12_self : IsFeasibleP1_2 benchmark3DNetwork plan.qE (fun _ ↦ 2) plan.PE :=
-    fun n ↦ ⟨heav n, hjam.nonneg n, hjam.le_max n⟩
+    (isFeasibleP1_2_def _ _ _ _).mpr fun n ↦ ⟨heav n, hjam.nonneg n, hjam.le_max n⟩
   have halg1 : IsAlgorithm1Step benchmark3DNetwork 2 plan plan :=
-    ⟨traj0, traj0, traj0.tau, traj0.upsilon, rfl, hp1b, rfl, rfl,
+    ⟨traj0, traj0, traj0.tau, traj0.upsilon, rfl, hp1b,
+      by rw [avgSlackObjective2D_def, avgEavesdropRate_def], rfl,
       isFeasibleP1_1b_to_P1_1cRepaired_self hp1b, fun _ ↦ rfl, le_rfl, rfl, rfl, rfl,
       (isFeasibleP1_2_to_P1_2a_self hw hp12_self).1, le_rfl⟩
   refine ⟨hp1, ⟨traj0, traj0, traj0.tau, traj0.upsilon, hp1a, hp1b,
@@ -939,25 +959,31 @@ theorem benchmark3DNetwork_feasible :
     refine ⟨?_, ?_, ?_, ?_, fun _ ↦ le_rfl, fun _ ↦ le_rfl,
       fun n ↦ sq_pos_of_ne_zero (hp2.zE_ne_zero hw n), hp2.verKinematics, hp2.verPower⟩
     · intro n
-      change rateD _ _ _ _ ≤ hatRateD _ _ (distSqED _ _ _)
-      rw [hatRateD_distSqED]
+      rw [tildeRateD_eq_hatRateD]
+      dsimp only [ver0]
+      rw [tildeDistSqED_apply, ← distSqED_eq, hatRateD_distSqED]
     · intro n
-      change rateE1 _ _ _ ≤ hatRateE1 _ (distSqSE _ _ _) (distSqRE _ _ _)
-      rw [hatRateE1_def, rateE1_def, rateE1Term_def]
+      rw [tildeRateE1_eq_hatRateE1]
+      dsimp only [ver0]
+      rw [tildeDistSqSE_apply, tildeDistSqRE_apply, ← distSqSE_eq, ← distSqRE_eq,
+        hatRateE1_def, rateE1_def, rateE1Term_def]
     · intro n
-      change hatRateE2 _ (distSqRE _ _ _) ≤ rateE2 _ _ _
-      rw [hatRateE2_def, rateE2_def]
+      rw [tildeRateE2_eq_hatRateE2]
+      dsimp only [ver0]
+      rw [tildeDistSqRE_apply, ← distSqRE_eq, hatRateE2_def, rateE2_def]
     · intro n
       have hev := hp2.eavesdrop n
       rw [rateE_eq_sub hw _ (hp2.zE_ne_zero hw n) (hp2.zE_ne_zR hw n)] at hev
       exact hev
   have hp12_self : IsFeasibleP1_2 benchmark3DNetwork plan.plan2.qE plan.zE plan.plan2.PE :=
-    fun n ↦ ⟨heav n, hjam.nonneg n, hjam.le_max n⟩
+    (isFeasibleP1_2_def _ _ _ _).mpr fun n ↦ ⟨heav n, hjam.nonneg n, hjam.le_max n⟩
   have halg2 : IsAlgorithm2Step benchmark3DNetwork plan plan := by
-    refine ⟨hor0, hor0, hor0.tau, hor0.upsilon, ver0, ver0, rfl, hhor0b, rfl, rfl,
+    refine ⟨hor0, hor0, hor0.tau, hor0.upsilon, ver0, ver0, rfl, hhor0b,
+      by rw [avgSlackObjective2D_def, avgEavesdropRate_def], rfl,
       isFeasibleHor3Db_to_Hor3DcRepaired_self hhor0b, fun _ ↦ rfl, le_rfl, rfl, rfl,
       fun n ↦ ⟨hver0_2.zh_pos n, sq_pos_of_ne_zero (sub_ne_zero.mpr (hp2.zE_ne_zR hw n))⟩,
-      rfl, isFeasibleP2_2_to_P2_3Repaired_self hver0_2, le_rfl, rfl, rfl, rfl, rfl, rfl, rfl,
+      rfl, isFeasibleP2_2_to_P2_3Repaired_self hver0_2,
+      by rw [avgEavesdropRate_def, avgSlackObjective3D_def], rfl, rfl, rfl, rfl, rfl, rfl,
       (isFeasibleP1_2_to_P1_2a_self hw hp12_self).1, le_rfl⟩
   refine ⟨hp2, hp21, ⟨ver0, hver0_2, isFeasibleP2_2_to_P2_3Repaired_self hver0_2⟩,
     ⟨hor0, hor0.tau, hor0.upsilon, hhor0b, isFeasibleHor3Db_to_Hor3DcRepaired_self hhor0b⟩,
@@ -991,7 +1017,7 @@ theorem errata_power_tau_paper_exponent_counterexample :
   rw [Real.sqrt_le_iff] at hle
   norm_num at hle
 
-/-- **Discrepancy 2 (Eq. after `\label{power_tau}`)**: omitting the zero-order term `(τ_n^{(j)})^2`
+/-- **Discrepancy 2 (Eq. (16), `double0629.tex:593`)**: omitting the zero-order term `(τ_n^{(j)})^2`
 in the tangent expansion of `τ_n^2 + υ_n^2 / v_0^2` violates expansion-point tightness: at
 `τ_0 = 1, υ_0 = 1` on `benchmark3DNetwork`, the printed formula evaluates to `1` while
 `τ_0^2 + υ_0^2 / v_0^2 = 2`. -/
@@ -1077,7 +1103,7 @@ theorem errata_phiRE1Lb_paper_not_minorant_counterexample :
       (1 / 75) / Real.log 2 := div_lt_div_of_pos_right hlog_diff hln2
   linarith [sub_div (Real.log (4673 / 162 : ℝ)) (Real.log (57 / 2 : ℝ)) (Real.log 2)]
 
-/-- **Discrepancy 4 (`\label{p11cb}` & `\label{p11cd}`)**: the paper's `P_{1.1c}` constraints
+/-- **Discrepancy 4 (Eqs. (26b) & (26d))**: the paper's `P_{1.1c}` constraints
 `S_1 ≤ φ_{RD}^{ub}` and `S_3 ≥ φ_{RE2}^{lb}` do **not** inner-approximate `P_{1.1b}` away from the
 expansion point: on `benchmark3DNetwork` at altitude `z_E = 2`, there exists a 2D slack trajectory
 satisfying `IsFeasibleP1_1c` (setting `S_3[n] = φ_{RE2}^{lb}(1, d̂_{RE}[n])`) that strictly violates
@@ -1187,9 +1213,8 @@ theorem errata_varsigmaRE1Lb_paper_not_minorant_counterexample :
     rw [distSqSR_eq]; simp only [benchmark3DNetwork]; rw [benchmark3D_norm_sq]; norm_num
   have hrho : benchmark3DNetwork.rhoS = 1 := by
     rw [RelayNetwork.rhoS_def]; simp only [benchmark3DNetwork]; norm_num
-  change hatRateE1 benchmark3DNetwork (tildeDistSqSE benchmark3DNetwork !₂[(10 : ℝ), 0] 1)
-    (tildeDistSqRE benchmark3DNetwork !₂[(10 : ℝ), 0] 1) < _
-  rw [hatRateE1_def, hdSE0, hdRE0, hdRE, hdSR, hrho, benchmark3D_relayAmpSq]
+  rw [tildeRateE1_eq_hatRateE1, hatRateE1_def, hdSE0, hdRE0, hdRE, hdSR, hrho,
+    benchmark3D_relayAmpSq]
   simp only [sub_self, mul_zero, add_zero]
   have harg_le :
       1 + benchmark3DNetwork.beta0 * (101 / 102) / 1 +
@@ -1337,6 +1362,7 @@ theorem errata_P2_3_paper_not_inner_approx_counterexample :
     · intro n; change zh0 n ≤ varsigmaHLb (zE0 n) (plan3.zE n); rw [varsigmaHLb_self]
     · intro n
       dsimp [traj, zER, plan3]
+      rw [initLinearZ_apply]
       have hn_le : (n : ℝ) ≤ 2 := Nat.cast_le.mpr (Nat.lt_succ_iff.mp n.isLt)
       have hn_nonneg : (0 : ℝ) ≤ (n : ℝ) := Nat.cast_nonneg n
       simp only [net, benchmark3DNetwork] at *
@@ -1349,13 +1375,12 @@ theorem errata_P2_3_paper_not_inner_approx_counterexample :
     have hd1 : tildeDistSqRE net net.qR 1 = 1 := by
       rw [tildeDistSqRE_apply, sub_self, norm_zero]; norm_num
     have hpos : 0 < tildeRateE2 net net.qR 101 := by
-      change 0 < hatRateE2 net (tildeDistSqRE net net.qR 101)
-      rw [hd101, hatRateE2_def, benchmark3D_relayAmpSq]
+      rw [tildeRateE2_eq_hatRateE2, hd101, hatRateE2_def, benchmark3D_relayAmpSq]
       refine Real.logb_pos (by norm_num) ?_
       simp only [net, benchmark3DNetwork]; norm_num
     have hneg : varsigmaRE2Lb net net.qR 1 101 < 0 := by
-      change phiRE2Lb net (tildeDistSqRE net net.qR 1) (tildeDistSqRE net net.qR 101) < 0
-      rw [hd1, hd101, phiRE2Lb_def, benchmark3D_relayAmpSq]
+      rw [varsigmaRE2Lb_def, sub_self, norm_zero, zero_pow (by norm_num), zero_add,
+        benchmark3D_relayAmpSq]
       have hA2 : (1 + net.beta0 * (101 / 102) / 1 : ℝ) = 203 / 102 := by
         simp only [net, benchmark3DNetwork]; norm_num
       have hB2 : (-(net.beta0 * (101 / 102)) / 1 ^ 2 : ℝ) = -101 / 102 := by
@@ -1372,8 +1397,8 @@ theorem errata_P2_3_paper_not_inner_approx_counterexample :
       exact div_neg_of_neg_of_pos (by linarith) hln2
     linarith
 
-/-- **Discrepancy 7 (`\label{eq3.5}`, lines 933–935)**: dividing by `N + 1` instead of `N` in the
-straight-line trajectory initialization causes the terminal horizontal position `q_E[N]` and
+/-- **Discrepancy 7 (Eq. (40), `double0629.tex:933-935`)**: dividing by `N + 1` instead of `N` in
+the straight-line trajectory initialization causes the terminal horizontal position `q_E[N]` and
 terminal altitude `z_E[N]` to miss `q_F` and `H_F` on `benchmark3DNetwork`. -/
 theorem errata_initLinear_paper_denom_counterexample :
     let net := benchmark3DNetwork
@@ -1387,6 +1412,86 @@ theorem errata_initLinear_paper_denom_counterexample :
     simp [benchmark3DNetwork] at h0
     norm_num at h0
   · simp only [benchmark3DNetwork]; norm_num
+
+/-- **Discrepancy 8 (`double0629.tex:636`)**: the printed formula for `R̂_{E1}[n]` places `ρ_S`
+only in front of the square-root term, omitting `ρ_S` from `β_0 / d̂_{SE}[n]` and
+`β_0^2 K^2 / (d_{SR} d̂_{RE}[n])`. On `benchmarkPowerNetwork` (`ρ_S = 25 / 24 ≠ 1`) at
+`q_E = (28, 0), z_E = 36`, the printed formula evaluated at `(d_{SE}, d_{RE})` strictly differs
+from `R_{E1}(q_E, z_E)`, whereas `hatRateE1` agrees with `R_{E1}(q_E, z_E)`. -/
+theorem errata_hatRateE1_paper_rhoS_counterexample :
+    let net := benchmarkPowerNetwork
+    let qE : EuclideanSpace ℝ (Fin 2) := !₂[(28 : ℝ), 0]
+    let zE : ℝ := 36
+    let dSE := distSqSE net qE zE
+    let dRE := distSqRE net qE zE
+    let hatRateE1_paper := Real.logb 2 (1 +
+      net.rhoS * Real.sqrt (4 * net.beta0 ^ 3 * relayAmpSq net / (dSE * distSqSR net * dRE)) +
+      net.beta0 / dSE + net.beta0 ^ 2 * relayAmpSq net / (distSqSR net * dRE) +
+      net.beta0 * relayAmpSq net / dRE)
+    net.IsWellFormed ∧
+      hatRateE1_paper < rateE1 net qE zE ∧
+      hatRateE1 net dSE dRE = rateE1 net qE zE := by
+  refine ⟨benchmarkPowerNetwork_wellFormed, ?_, by rw [hatRateE1_def, rateE1_def, rateE1Term_def]⟩
+  set net := benchmarkPowerNetwork
+  set qE : EuclideanSpace ℝ (Fin 2) := !₂[(28 : ℝ), 0]
+  have hw := benchmarkPowerNetwork_wellFormed
+  have hdSE : 0 < distSqSE net qE 36 := distSqSE_pos _ _ (by norm_num)
+  have hdRE : 0 < distSqRE net qE 36 :=
+    distSqRE_pos _ _ (by rw [show net.zR = 4 from rfl]; norm_num)
+  have hdSR : 0 < distSqSR net := distSqSR_pos hw
+  have hK2 : 0 < relayAmpSq net := relayAmpSq_pos hw
+  have hrho_gt : 1 < net.rhoS := by
+    rw [RelayNetwork.rhoS_def, show net.PS = 1 from rfl, show net.sigmaSq = 24 / 25 from rfl]
+    norm_num
+  have hterm_pos : 0 < net.beta0 ^ 2 * relayAmpSq net / (distSqSR net * distSqRE net qE 36) +
+      net.beta0 / distSqSE net qE 36 :=
+    add_pos (div_pos (mul_pos (pow_pos hw.beta0_pos 2) hK2) (mul_pos hdSR hdRE))
+      (div_pos hw.beta0_pos hdSE)
+  have hmul := mul_lt_mul_of_pos_right hrho_gt hterm_pos
+  have harg_pos : 0 < 1 + net.rhoS * Real.sqrt (4 * net.beta0 ^ 3 * relayAmpSq net /
+      (distSqSE net qE 36 * distSqSR net * distSqRE net qE 36)) +
+      net.beta0 / distSqSE net qE 36 +
+      net.beta0 ^ 2 * relayAmpSq net / (distSqSR net * distSqRE net qE 36) +
+      net.beta0 * relayAmpSq net / distSqRE net qE 36 := by
+    have h1 := hw.beta0_pos; have h2 := RelayNetwork.rhoS_pos hw; positivity
+  rw [rateE1_def]
+  exact Real.logb_lt_logb (by norm_num) harg_pos (by rw [rateE1Term_def]; linarith)
+
+/-- **Discrepancy 9 (`double0629.tex:580, 601`)**: because rotary-wing induced power decreases in
+speed, a loose speed slack `υ > ‖v_{xy}‖` can strictly underestimate `P_{hor}(‖v_{xy}‖)`. On
+`benchmark3DNetwork` at `v_{xy} = 0`, taking `υ = 1 ≥ ‖0‖` and exact induced-power slack `τ` gives
+`1 / τ^2 ≤ τ^2 + υ^2 / v_0^2` yet `relaxedSlotHorPower net 1 τ < horizontalPower net ‖0‖`. -/
+theorem errata_speed_slack_loose_counterexample :
+    let net := benchmark3DNetwork
+    let vXY : EuclideanSpace ℝ (Fin 2) := 0
+    let υ : ℝ := 1
+    let τ : ℝ := Real.sqrt (Real.sqrt (1 + υ ^ 4 / (4 * net.v0 ^ 4)) - υ ^ 2 / (2 * net.v0 ^ 2))
+    net.IsWellFormed ∧ ‖vXY‖ ≤ υ ∧ 0 < τ ∧ 1 / τ ^ 2 ≤ τ ^ 2 + υ ^ 2 / net.v0 ^ 2 ∧
+      relaxedSlotHorPower net υ τ < horizontalPower net ‖vXY‖ := by
+  have hw := benchmark3DNetwork_wellFormed
+  let υ : ℝ := 1
+  let τ : ℝ := Real.sqrt (Real.sqrt (1 + υ ^ 4 / (4 * benchmark3DNetwork.v0 ^ 4)) -
+    υ ^ 2 / (2 * benchmark3DNetwork.v0 ^ 2))
+  have htau_pos : 0 < τ := Real.sqrt_pos.mpr (horizontalPower_radicand_pos hw υ)
+  refine ⟨hw, by simp, htau_pos, ?_, ?_⟩
+  · rw [inv_tau_sq_le_iff hw.v0_pos htau_pos]
+    exact le_of_eq (Real.sq_sqrt (horizontalPower_radicand_pos hw υ).le).symm
+  · have hhor : horizontalPower benchmark3DNetwork ‖(0 : EuclideanSpace ℝ (Fin 2))‖ = 2 := by
+      rw [horizontalPower_def]; simp [benchmark3DNetwork]; norm_num
+    have hrad : Real.sqrt (1 + υ ^ 4 / (4 * benchmark3DNetwork.v0 ^ 4)) < 9 / 8 := by
+      rw [Real.sqrt_lt' (by norm_num)]; simp [benchmark3DNetwork, υ]; norm_num
+    have hsq : τ ^ 2 = Real.sqrt (1 + υ ^ 4 / (4 * benchmark3DNetwork.v0 ^ 4)) -
+        υ ^ 2 / (2 * benchmark3DNetwork.v0 ^ 2) :=
+      Real.sq_sqrt (horizontalPower_radicand_pos hw υ).le
+    have hhalf : υ ^ 2 / (2 * benchmark3DNetwork.v0 ^ 2) = 1 / 2 := by
+      simp [benchmark3DNetwork, υ]
+    have htau_lt : τ < 9 / 10 := by nlinarith
+    have hrel : relaxedSlotHorPower benchmark3DNetwork υ τ = 103 / 100 + τ := by
+      rw [relaxedSlotHorPower_def]; simp only [benchmark3DNetwork, υ]; ring
+    change relaxedSlotHorPower benchmark3DNetwork υ τ <
+      horizontalPower benchmark3DNetwork ‖(0 : EuclideanSpace ℝ (Fin 2))‖
+    rw [hrel, hhor]
+    linarith
 
 end ErrataCounterexamples
 

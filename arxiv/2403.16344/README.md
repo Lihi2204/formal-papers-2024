@@ -1,5 +1,7 @@
 # Percentile Optimization in Wireless Networks — Part I (`arXiv:2403.16344v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of `arXiv:2403.16344v1` (*"Percentile Optimization
 in Wireless Networks- Part I: Power Control for Max-Min-Rate to Sum-Rate Maximization (and
 Everything in Between)"*, Ahmad Ali Khan and Raviraj S. Adve) inside

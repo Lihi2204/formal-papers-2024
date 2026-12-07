@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Victor Gonzalez Avella, Jakub Czartowski,
    Dardo Goyeneche, Karol Życzkowski, "Cyclic measurements and simplified quantum state
-   tomography", arXiv:2404.18847 (v1), https://arxiv.org/abs/2404.18847, DOI:
+   tomography", arXiv:2404.18847 (v4), https://arxiv.org/abs/2404.18847, DOI:
    https://doi.org/10.22331/q-2025-06-04-1763. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 
 Formalization of Construction 1, Eq. (1), and the recursive cyclic MUB
 theory from Gonzalez Avella, Czartowski, Goyeneche, and Życzkowski (*"Cyclic measurements and
-simplified quantum state tomography"*, `arXiv:2404.18847v1`), together with the repaired
+simplified quantum state tomography"*, `arXiv:2404.18847v4`), together with the repaired
 right-product construction from Seyfarth's thesis (`arXiv:1907.02726`), under standard Lean axioms:
 
 1. **Printed Construction 1 (`seyfarthUnitary`) and scaling counterexample**: `seyfarthIndexEquiv`,
@@ -44,7 +44,7 @@ right-product construction from Seyfarth's thesis (`arXiv:1907.02726`), under st
 
 ## Source correspondence & errata
 
-- `Paper.tex` (`arXiv:2404.18847v1`), Section 2 (`sec:setting`),
+- `Paper.tex` (`arXiv:2404.18847v4`), Section 2 (`sec:setting`),
   Eq. (1) and Construction 1; Seyfarth's thesis
   (`arXiv:1907.02726`).
 - **Errata on Construction 1 (`Paper.tex:355-359`)**: (1) the printed prefactor $2^{(n-1)/2}$

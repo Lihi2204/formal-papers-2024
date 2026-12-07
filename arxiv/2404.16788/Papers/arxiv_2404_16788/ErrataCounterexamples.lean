@@ -13,17 +13,26 @@ module
 public import Papers.arxiv_2404_16788.SubmanifoldCharacterizations
 public import Papers.arxiv_2404_16788.RectifyingSubmanifolds
 public import Mathlib.Analysis.SpecialFunctions.Arsinh
+import Papers.arxiv_2404_16788.WarpedCharacterization
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import TauCeti.Geometry.Manifold.Riemannian.Coercive
+import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita.Basic
+import TauCeti.Geometry.Manifold.VectorField.LieBracket
 
 /-!
-# Errata Counterexamples for `arXiv:2404.16788v1`
+# Counterexamples for Discrepancies in `arXiv:2404.16788v1`
 
-Formal Lean counterexamples on genuine Riemannian carriers documenting the two source discrepancies
-recorded in `README.md#formalization-notes` for Muhittin Evren Aydin, Adela Mihai, and Cihan
-Özgür, *"Rectifying submanifolds of Riemannian manifolds with anti-torqued axis"*
+Formal Lean counterexamples on genuine Riemannian carriers documenting the three source
+discrepancies recorded in `README.md#formalization-notes` for Muhittin Evren Aydin, Adela Mihai,
+and Cihan Özgür, *"Rectifying submanifolds of Riemannian manifolds with anti-torqued axis"*
 (`arXiv:2404.16788v1`).
 
 ## Main declarations
 
+- `Papers.arxiv_2404_16788.counterexample_thm_3_1_unit_antiTorqued`: counterexample on
+  $(\mathbb{R}^2, ds^2 + e^{2sy}\,dy^2)$ showing that a unit anti-torqued vector field
+  $V = \partial_s$ with conformal scalar $f(s, y) = y$ need not admit a local warped-product
+  isometry mapping $\partial_t$ to $V$ unless $df(u) = 0$ for $u \perp V$.
 - `Papers.arxiv_2404_16788.counterexample_thm_5_1_warping_formula`: counterexample from
   Example 5.3 showing that the warping function $\mu(s) = s = \sinh(\mathrm{arsinh}(s))$ differs
   from $\tanh \int_0^s f(u)\,du = s / \sqrt{1 + s^2} = \|V^\top\|$.
@@ -475,6 +484,523 @@ theorem counterexample_prop_4_7_item1 :
     rwa [htan_eq] at hg
 
 end ErrataCounterexamples
+
+section Theorem31Counterexample
+
+private noncomputable def twXL : (ℝ × ℝ) →L[ℝ] ℝ := ContinuousLinearMap.fst ℝ ℝ ℝ
+
+private noncomputable def twYL : (ℝ × ℝ) →L[ℝ] ℝ := ContinuousLinearMap.snd ℝ ℝ ℝ
+
+private noncomputable def twForm (p : ℝ × ℝ) : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ) →L[ℝ] ℝ :=
+  twXL.smulRight twXL + (Real.exp (2 * p.1 * p.2) • twYL).smulRight twYL
+
+private theorem twForm_apply (p v w : ℝ × ℝ) :
+    twForm p v w = v.1 * w.1 + Real.exp (2 * p.1 * p.2) * (v.2 * w.2) := by
+  simp only [twForm, twXL, twYL, add_apply,
+    ContinuousLinearMap.smulRight_apply, ContinuousLinearMap.coe_fst',
+    ContinuousLinearMap.coe_snd', smul_apply, smul_eq_mul]
+  ring
+
+private theorem contDiff_twForm : ContDiff ℝ ∞ twForm := by
+  have hexp : ContDiff ℝ ∞ (fun p : ℝ × ℝ ↦ Real.exp (2 * p.1 * p.2)) :=
+    ((contDiff_const.mul contDiff_fst).mul contDiff_snd).exp
+  unfold twForm
+  exact contDiff_const.add ((hexp.smul contDiff_const).smulRight contDiff_const)
+
+private theorem isCoercive_twForm (p : ℝ × ℝ) : IsCoercive (twForm p) := by
+  refine ⟨min 1 (Real.exp (2 * p.1 * p.2)), lt_min zero_lt_one (Real.exp_pos _), fun v ↦ ?_⟩
+  have h1 : min 1 (Real.exp (2 * p.1 * p.2)) ≤ 1 := min_le_left _ _
+  have h2 : min 1 (Real.exp (2 * p.1 * p.2)) ≤ Real.exp (2 * p.1 * p.2) := min_le_right _ _
+  have hv1 : ‖v.1‖ ≤ ‖v‖ := le_max_left _ _
+  have hv2 : ‖v.2‖ ≤ ‖v‖ := le_max_right _ _
+  have hsq : ‖v‖ * ‖v‖ ≤ v.1 * v.1 + v.2 * v.2 := by
+    rw [Prod.norm_def]
+    rcases le_total ‖v.1‖ ‖v.2‖ with h | h
+    · rw [max_eq_right h, Real.norm_eq_abs, ← sq, sq_abs]
+      nlinarith [sq_nonneg v.1]
+    · rw [max_eq_left h, Real.norm_eq_abs, ← sq, sq_abs]
+      nlinarith [sq_nonneg v.2]
+  rw [twForm_apply]
+  calc min 1 (Real.exp (2 * p.1 * p.2)) * ‖v‖ * ‖v‖
+      = min 1 (Real.exp (2 * p.1 * p.2)) * (‖v‖ * ‖v‖) := by ring
+    _ ≤ min 1 (Real.exp (2 * p.1 * p.2)) * (v.1 * v.1 + v.2 * v.2) :=
+        mul_le_mul_of_nonneg_left hsq (lt_min zero_lt_one (Real.exp_pos _)).le
+    _ ≤ 1 * (v.1 * v.1) + Real.exp (2 * p.1 * p.2) * (v.2 * v.2) := by
+        nlinarith [mul_le_mul_of_nonneg_right h1 (mul_self_nonneg v.1),
+          mul_le_mul_of_nonneg_right h2 (mul_self_nonneg v.2)]
+    _ = v.1 * v.1 + Real.exp (2 * p.1 * p.2) * (v.2 * v.2) := by ring
+
+/-- Smooth twisted-product Riemannian metric $ds^2 + e^{2sy}\,dy^2$ on $\mathbb{R}^2$ used in
+`counterexample_thm_3_1_unit_antiTorqued`. -/
+noncomputable def twistedMetric :
+    ContMDiffRiemannianMetric 𝓘(ℝ, ℝ × ℝ) ∞ (ℝ × ℝ)
+      (fun p : ℝ × ℝ ↦ TangentSpace 𝓘(ℝ, ℝ × ℝ) p) :=
+  coerciveRiemannianMetric twForm contDiff_twForm
+    (fun p v w ↦ by rw [twForm_apply, twForm_apply]; ring) isCoercive_twForm
+
+private theorem twistedMetric_inner_eq (p : WithMetric twistedMetric)
+    (v w : TangentSpace 𝓘(ℝ, ℝ × ℝ) p) :
+    inner ℝ v w =
+      (v : ℝ × ℝ).1 * (w : ℝ × ℝ).1 +
+        Real.exp (2 * p.ofWithMetric.1 * p.ofWithMetric.2) *
+          ((v : ℝ × ℝ).2 * (w : ℝ × ℝ).2) := by
+  rw [WithMetric.inner_def, WithMetric.mfderiv_ofWithMetric_apply,
+    WithMetric.mfderiv_ofWithMetric_apply]
+  exact (coerciveRiemannianMetric_inner twForm contDiff_twForm
+    (fun p v w ↦ by rw [twForm_apply, twForm_apply]; ring)
+    isCoercive_twForm p.ofWithMetric v w).trans (twForm_apply _ _ _)
+
+/-- Constant-coordinate vector field on `WithMetric twistedMetric`. -/
+noncomputable def twField (u : ℝ × ℝ) (p : WithMetric twistedMetric) :
+    TangentSpace 𝓘(ℝ, ℝ × ℝ) p :=
+  (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ) p).symm u
+
+private theorem contMDiff_twField (u : ℝ × ℝ) :
+    ContMDiff 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℝ × ℝ).tangent ∞ (T% (twField u)) := by
+  intro p
+  rw [Bundle.contMDiffAt_totalSpace_iff]
+  refine ⟨contMDiffAt_id, ?_⟩
+  have heq : (fun q : WithMetric twistedMetric ↦
+      (trivializationAt (ℝ × ℝ) (TangentSpace 𝓘(ℝ, ℝ × ℝ)) p ⟨q, twField u q⟩).2) =
+      fun _ ↦ u := by
+    funext q
+    rw [WithMetric.trivializationAt_apply_snd]
+    change (trivializationAt (ℝ × ℝ) (TangentSpace 𝓘(ℝ, ℝ × ℝ)) p.ofWithMetric
+      ⟨q.ofWithMetric, (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ) q.ofWithMetric).symm u⟩).2 = u
+    rw [← (trivializationAt (ℝ × ℝ) (TangentSpace 𝓘(ℝ, ℝ × ℝ))
+      p.ofWithMetric).continuousLinearMapAt_apply_of_mem (R := ℝ) (mem_univ q.ofWithMetric),
+      TangentBundle.continuousLinearMapAt_model_space]
+    rfl
+  rw [heq]
+  exact contMDiffAt_const
+
+private theorem mlieBracket_twField (u w : ℝ × ℝ) (p : WithMetric twistedMetric) :
+    mlieBracket 𝓘(ℝ, ℝ × ℝ) (twField u) (twField w) p = 0 := by
+  symm
+  refine TauCeti.eq_mlieBracket_of_mvfderiv_extChartAt
+    ((contMDiff_twField u p).mdifferentiableAt (by simp))
+    ((contMDiff_twField w p).mdifferentiableAt (by simp)) ?_
+  have hext_eq : (extChartAt 𝓘(ℝ, ℝ × ℝ) p : WithMetric twistedMetric → ℝ × ℝ) =
+      WithMetric.ofWithMetric := by
+    ext1 q; exact WithMetric.extChartAt_apply p q
+  have hderiv : ∀ (z : ℝ × ℝ) (y : WithMetric twistedMetric),
+      mvfderiv 𝓘(ℝ, ℝ × ℝ) (extChartAt 𝓘(ℝ, ℝ × ℝ) p) y (twField z y) = z := by
+    intro z y
+    rw [hext_eq]
+    change mfderiv 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℝ × ℝ) WithMetric.ofWithMetric y (twField z y) = z
+    rw [WithMetric.mfderiv_ofWithMetric_apply]
+    rfl
+  simp only [map_zero, hderiv w, hderiv u, mvfderiv_const, zero_apply, sub_self]
+
+private theorem mvfderiv_inner_twField (u v w : ℝ × ℝ) (p : WithMetric twistedMetric) :
+    mvfderiv 𝓘(ℝ, ℝ × ℝ) (fun q : WithMetric twistedMetric ↦ inner ℝ (twField u q) (twField v q))
+        p (twField w p) =
+      Real.exp (2 * p.ofWithMetric.1 * p.ofWithMetric.2) *
+        (2 * w.1 * p.ofWithMetric.2 + 2 * p.ofWithMetric.1 * w.2) * (u.2 * v.2) := by
+  let g_flat : ℝ × ℝ → ℝ := fun q ↦
+    u.1 * v.1 + Real.exp (2 * q.1 * q.2) * (u.2 * v.2)
+  have heq : (fun q : WithMetric twistedMetric ↦ inner ℝ (twField u q) (twField v q)) =
+      g_flat ∘ WithMetric.ofWithMetric := by
+    funext q
+    exact twistedMetric_inner_eq q (twField u q) (twField v q)
+  rw [heq, WithMetric.mvfderiv_comp_ofWithMetric_apply, WithMetric.mfderiv_ofWithMetric_apply]
+  let q₀ := p.ofWithMetric
+  have hmul : HasFDerivAt (fun q : ℝ × ℝ ↦ 2 * q.1 * q.2)
+      ((2 * q₀.2) • twXL + (2 * q₀.1) • twYL) q₀ := by
+    have h1 : HasFDerivAt (fun q : ℝ × ℝ ↦ 2 * q.1) ((2 : ℝ) • twXL) q₀ :=
+      twXL.hasFDerivAt.const_mul 2
+    have h2 : HasFDerivAt (fun q : ℝ × ℝ ↦ q.2) twYL q₀ := twYL.hasFDerivAt
+    convert h1.mul h2 using 1
+    apply ContinuousLinearMap.ext; intro z; simp [twXL, twYL]; ring
+  have hexp : HasFDerivAt (fun q : ℝ × ℝ ↦ Real.exp (2 * q.1 * q.2))
+      (Real.exp (2 * q₀.1 * q₀.2) • ((2 * q₀.2) • twXL + (2 * q₀.1) • twYL)) q₀ :=
+    hmul.exp
+  have hg := (hexp.mul_const (u.2 * v.2)).const_add (u.1 * v.1)
+  change mvfderiv 𝓘(ℝ, ℝ × ℝ) g_flat q₀ w = _
+  rw [mvfderiv_eq_fderiv, hg.fderiv]
+  change ((u.2 * v.2) • Real.exp (2 * q₀.1 * q₀.2) •
+    ((2 * q₀.2) • twXL + (2 * q₀.1) • twYL)) w = _
+  simp only [smul_apply, add_apply, smul_eq_mul, twXL, twYL,
+    ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd', q₀]
+  ring
+
+private theorem twUnit_isAntiTorqued :
+    let V : Π p : WithMetric twistedMetric, TangentSpace 𝓘(ℝ, ℝ × ℝ) p := twField (1, 0)
+    let f : WithMetric twistedMetric → ℝ := fun p ↦ p.ofWithMetric.2
+    ContMDiff 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℝ × ℝ).tangent ∞ (T% V) ∧
+      (∀ p : WithMetric twistedMetric, ‖V p‖ = 1) ∧
+      IsAntiTorquedField 𝓘(ℝ, ℝ × ℝ) V f := by
+  intro V f
+  refine ⟨contMDiff_twField (1, 0), fun p ↦ ?_, (isAntiTorquedField_iff _ _ _).mpr ⟨fun p h0 ↦ ?_,
+    fun p u ↦ ?_⟩⟩
+  · rw [norm_eq_sqrt_real_inner, twistedMetric_inner_eq]
+    change Real.sqrt (1 * 1 + Real.exp (2 * p.ofWithMetric.1 * p.ofWithMetric.2) * (0 * 0)) = 1
+    norm_num
+  · have h1 : (V p : ℝ × ℝ).1 = 1 := rfl
+    rw [h0] at h1
+    exact zero_ne_one h1
+  · let u₀ : ℝ × ℝ := u
+    let y : ℝ := p.ofWithMetric.2
+    apply ext_inner_right ℝ; intro w
+    let w₀ : ℝ × ℝ := w
+    have hkosz := two_inner_leviCivitaConnection_eq_koszul (I := 𝓘(ℝ, ℝ × ℝ))
+      (M := WithMetric twistedMetric)
+      ((contMDiff_twField u₀ p).mdifferentiableAt (by simp))
+      ((contMDiff_twField (1, 0) p).mdifferentiableAt (by simp))
+      ((contMDiff_twField w₀ p).mdifferentiableAt (by simp))
+    rw [TauCeti.Manifold.koszul_apply] at hkosz
+    simp only [mlieBracket_twField, inner_zero_left, sub_zero, add_zero] at hkosz
+    have h1 : mvfderiv 𝓘(ℝ, ℝ × ℝ) (fun q ↦ inner ℝ (twField (1, 0) q) (twField w₀ q)) p
+        (twField u₀ p) = 0 := by
+      rw [mvfderiv_inner_twField]; simp
+    have h2 : mvfderiv 𝓘(ℝ, ℝ × ℝ) (fun q ↦ inner ℝ (twField w₀ q) (twField u₀ q)) p
+        (twField (1, 0) p) =
+        Real.exp (2 * p.ofWithMetric.1 * p.ofWithMetric.2) * (2 * y) * (w₀.2 * u₀.2) := by
+      rw [mvfderiv_inner_twField]; simp [y]
+    have h3 : mvfderiv 𝓘(ℝ, ℝ × ℝ) (fun q ↦ inner ℝ (twField u₀ q) (twField (1, 0) q)) p
+        (twField w₀ p) = 0 := by
+      rw [mvfderiv_inner_twField]; simp
+    rw [h1, h2, h3, zero_add, sub_zero] at hkosz
+    change 2 * inner ℝ (leviCivitaConnection 𝓘(ℝ, ℝ × ℝ) (WithMetric twistedMetric) V p u) w = _
+      at hkosz
+    have hrhs : inner ℝ (f p • (u - inner ℝ u (V p) • V p)) w =
+        Real.exp (2 * p.ofWithMetric.1 * p.ofWithMetric.2) * y * (w₀.2 * u₀.2) := by
+      rw [real_inner_smul_left, inner_sub_left, real_inner_smul_left]
+      have hV1 : (V p : ℝ × ℝ) = (1, 0) := rfl
+      have huv : inner ℝ u (V p) = u₀.1 := by
+        rw [twistedMetric_inner_eq, hV1]
+        change u₀.1 * 1 + Real.exp _ * (u₀.2 * 0) = u₀.1
+        ring
+      have hvw : inner ℝ (V p) w = w₀.1 := by
+        rw [twistedMetric_inner_eq, hV1]
+        change 1 * w₀.1 + Real.exp _ * (0 * w₀.2) = w₀.1
+        ring
+      have huw : inner ℝ u w =
+          u₀.1 * w₀.1 + Real.exp (2 * p.ofWithMetric.1 * p.ofWithMetric.2) * (u₀.2 * w₀.2) :=
+        twistedMetric_inner_eq p u w
+      rw [huv, hvw, huw]
+      change y * (u₀.1 * w₀.1 +
+        Real.exp (2 * p.ofWithMetric.1 * p.ofWithMetric.2) * (u₀.2 * w₀.2) - u₀.1 * w₀.1) = _
+      ring
+    linarith
+
+private theorem openWithMetricInclIso
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+    {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+    [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+    [IsContMDiffRiemannianBundle I ∞ E (fun x : M ↦ TangentSpace I x)]
+    (W : Opens M) :
+    IsLocalRiemannianIsometry I I
+      (fun y : WithMetric (contMDiffRiemannianMetricOpen (I := I) (n := ∞) W) ↦
+        (y.ofWithMetric : M)) where
+  contMDiff := (contMDiff_subtype_val (n := ∞)).comp WithMetric.contMDiff_ofWithMetric
+  isInvertible_mfderiv y := by
+    refine ⟨tangentSpaceOpenEquiv (I := I) y.ofWithMetric,
+      ContinuousLinearMap.ext fun v ↦ ?_⟩
+    have h1 : MDifferentiableAt I I (Subtype.val : W → M) y.ofWithMetric :=
+      (contMDiff_subtype_val (n := ∞)).mdifferentiable (by simp) _
+    have h2 : MDifferentiableAt I I
+        (WithMetric.ofWithMetric :
+          WithMetric (contMDiffRiemannianMetricOpen (I := I) (n := ∞) W) → W) y :=
+      (WithMetric.contMDiff_ofWithMetric (k := ∞)).mdifferentiable (by simp) _
+    symm
+    change mfderiv I I ((Subtype.val : W → M) ∘ WithMetric.ofWithMetric) y v =
+      tangentSpaceOpenEquiv (I := I) y.ofWithMetric v
+    rw [mfderiv_comp_apply y h1 h2 v, WithMetric.mfderiv_ofWithMetric_apply,
+      mfderiv_subtype_val, ContinuousLinearEquiv.coe_coe]
+  inner_mfderiv y v₁ v₂ := by
+    have h1 : MDifferentiableAt I I (Subtype.val : W → M) y.ofWithMetric :=
+      (contMDiff_subtype_val (n := ∞)).mdifferentiable (by simp) _
+    have h2 : MDifferentiableAt I I
+        (WithMetric.ofWithMetric :
+          WithMetric (contMDiffRiemannianMetricOpen (I := I) (n := ∞) W) → W) y :=
+      (WithMetric.contMDiff_ofWithMetric (k := ∞)).mdifferentiable (by simp) _
+    change inner ℝ (mfderiv I I ((Subtype.val : W → M) ∘ WithMetric.ofWithMetric) y v₁)
+        (mfderiv I I ((Subtype.val : W → M) ∘ WithMetric.ofWithMetric) y v₂) =
+      inner ℝ v₁ v₂
+    rw [mfderiv_comp_apply y h1 h2 v₁, mfderiv_comp_apply y h1 h2 v₂,
+      mfderiv_subtype_val, ContinuousLinearEquiv.coe_coe,
+      WithMetric.inner_def y v₁ v₂, contMDiffRiemannianMetricOpen_inner,
+      tangentSpaceOpenEquiv_apply, tangentSpaceOpenEquiv_apply]
+    rfl
+
+private theorem antiTorquedField_scalar_eq_of_eq
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+    {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 2 M]
+    [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+    [IsContMDiffRiemannianBundle I 1 E (fun x : M ↦ TangentSpace I x)]
+    {V : Π x : M, TangentSpace I x} {f₁ f₂ : M → ℝ}
+    (hf₁ : IsAntiTorquedField I V f₁) (hf₂ : IsAntiTorquedField I V f₂)
+    {q : M} {u : TangentSpace I q} (hu : u ≠ 0) (huV : inner ℝ u (V q) = 0) :
+    f₁ q = f₂ q := by
+  have h1 := hf₁.leviCivitaConnection_apply q u
+  have h2 := hf₂.leviCivitaConnection_apply q u
+  rw [huV, zero_smul, sub_zero] at h1 h2
+  exact smul_left_injective ℝ hu (h1.symm.trans h2)
+
+private theorem mfderiv_sliceEmb_apply
+    {N : Type*} [TopologicalSpace N] [ChartedSpace (EuclideanSpace ℝ (Fin 1)) N]
+    [IsManifold (𝓡 1) ∞ N]
+    {J_int : Opens ℝ}
+    (gW : ContMDiffRiemannianMetric (𝓘(ℝ, ℝ).prod (𝓡 1)) ∞ (ℝ × EuclideanSpace ℝ (Fin 1))
+      (fun p : J_int × N ↦ TangentSpace (𝓘(ℝ, ℝ).prod (𝓡 1)) p))
+    (t₀ : J_int) (y₀ : N) (w₀ : TangentSpace (𝓡 1) y₀) :
+    mfderiv (𝓡 1) (𝓘(ℝ, ℝ).prod (𝓡 1))
+        (fun y : N ↦ ({ ofWithMetric := (t₀, y) } : WithMetric gW)) y₀ w₀ =
+      (tangentSpaceProdEquiv (I := 𝓘(ℝ, ℝ)) (J := 𝓡 1) (t₀, y₀)).symm (0, w₀) := by
+  let emb₀ : N → J_int × N := fun y ↦ (t₀, y)
+  have hemb₀ : HasMFDerivAt (𝓡 1) (𝓘(ℝ, ℝ).prod (𝓡 1)) emb₀ y₀
+      ((0 : TangentSpace (𝓡 1) y₀ →L[ℝ] TangentSpace 𝓘(ℝ, ℝ) t₀).prod
+        (ContinuousLinearMap.id ℝ (TangentSpace (𝓡 1) y₀))) :=
+    (hasMFDerivAt_const (I := 𝓡 1) (I' := 𝓘(ℝ, ℝ)) t₀ y₀).prodMk
+      (hasMFDerivAt_id (I := 𝓡 1) y₀)
+  have h_to := WithMetric.hasMFDerivAt_toWithMetric (g := gW) (t₀, y₀)
+  change mfderiv (𝓡 1) (𝓘(ℝ, ℝ).prod (𝓡 1)) (WithMetric.toWithMetric gW ∘ emb₀) y₀ w₀ = _
+  rw [mfderiv_comp_apply y₀ h_to.mdifferentiableAt hemb₀.mdifferentiableAt,
+    WithMetric.mfderiv_toWithMetric_apply, hemb₀.mfderiv, tangentSpaceProdEquiv_symm_apply]
+  rfl
+
+private theorem tw_no_warped_isometry
+    (a b : ℝ) (ha : a < 0) (hb : 0 < b)
+    (N : Type) [TopologicalSpace N] [ChartedSpace (EuclideanSpace ℝ (Fin 1)) N]
+    [IsManifold (𝓡 1) ∞ N]
+    (gN : ContMDiffRiemannianMetric (𝓡 1) ∞ (EuclideanSpace ℝ (Fin 1))
+      (fun y : N ↦ TangentSpace (𝓡 1) y))
+    (μ : (⟨Set.Ioo a b, isOpen_Ioo⟩ : Opens ℝ) → ℝ)
+    (hμ_sm : ContMDiff 𝓘(ℝ, ℝ) 𝓘(ℝ) ∞ μ) (hμ_pos : ∀ t, 0 < μ t)
+    (W : Opens (WithMetric twistedMetric))
+    (Φ : RiemannianIsometry (𝓘(ℝ, ℝ).prod (𝓡 1)) 𝓘(ℝ, ℝ × ℝ)
+      (WithMetric ((contMDiffRiemannianMetricOpen (I := 𝓘(ℝ, ℝ)) (n := ∞)
+        (⟨Set.Ioo a b, isOpen_Ioo⟩ : Opens ℝ)).warpedProdTangentSpace
+        μ hμ_sm (fun t ↦ (hμ_pos t).ne') gN))
+      (WithMetric (contMDiffRiemannianMetricOpen (I := 𝓘(ℝ, ℝ × ℝ)) (n := ∞) W)))
+    (y₀ : N)
+    (hy₀ : (Φ { ofWithMetric := (⟨0, ha, hb⟩, y₀) }).ofWithMetric.1 =
+      WithMetric.toWithMetric twistedMetric (0, 0))
+    (hq : ∀ q,
+      mfderiv (𝓘(ℝ, ℝ).prod (𝓡 1)) 𝓘(ℝ, ℝ × ℝ)
+          (Subtype.val ∘ WithMetric.ofWithMetric ∘ Φ) q
+          ((tangentSpaceProdEquiv (I := 𝓘(ℝ, ℝ)) (J := 𝓡 1) q.ofWithMetric).symm
+            ((tangentSpaceCastModel 𝓘(ℝ, ℝ) q.ofWithMetric.1).symm 1, 0)) =
+        twField (1, 0) ((Φ q).ofWithMetric.1)) :
+    False := by
+  let M := WithMetric twistedMetric
+  let I_M := 𝓘(ℝ, ℝ × ℝ)
+  let p₀ : M := WithMetric.toWithMetric twistedMetric (0, 0)
+  let V : Π p : M, TangentSpace I_M p := twField (1, 0)
+  let f : M → ℝ := fun p ↦ p.ofWithMetric.2
+  obtain ⟨hV_sm, _, hV_AT⟩ := twUnit_isAntiTorqued
+  have hf_sm : ContMDiff I_M 𝓘(ℝ) ∞ f :=
+    (contDiff_snd (𝕜 := ℝ) (E := ℝ) (F := ℝ)).contMDiff.comp WithMetric.contMDiff_ofWithMetric
+  let J_int : Opens ℝ := ⟨Set.Ioo a b, isOpen_Ioo⟩
+  let gJ := contMDiffRiemannianMetricOpen (I := 𝓘(ℝ, ℝ)) (n := ∞) J_int
+  let hμ_ne := fun t : J_int ↦ (hμ_pos t).ne'
+  let gW := gJ.warpedProdTangentSpace μ hμ_sm hμ_ne gN
+  let ψ : WithMetric gW → M := Subtype.val ∘ WithMetric.ofWithMetric ∘ Φ
+  have hψ_sm : ContMDiff (𝓘(ℝ, ℝ).prod (𝓡 1)) I_M ∞ ψ :=
+    (contMDiff_subtype_val (n := ∞)).comp (WithMetric.contMDiff_ofWithMetric.comp Φ.contMDiff)
+  have hψ_iso : IsLocalRiemannianIsometry (𝓘(ℝ, ℝ).prod (𝓡 1)) I_M ψ :=
+    (openWithMetricInclIso W).comp Φ.isLocalRiemannianIsometry
+  let V_w := warpedProdOpenIntervalUnitLift gJ gN μ hμ_sm hμ_ne
+  have : IsManifold (𝓘(ℝ, ℝ).prod (𝓡 1)) 2 (WithMetric gW) := IsManifold.of_le (n := ∞) (by simp)
+  have : IsManifold I_M 2 M := IsManifold.of_le (n := ∞) (by simp)
+  have : IsContMDiffRiemannianBundle (𝓘(ℝ, ℝ).prod (𝓡 1)) 1 (ℝ × EuclideanSpace ℝ (Fin 1))
+      (fun q : WithMetric gW ↦ TangentSpace (𝓘(ℝ, ℝ).prod (𝓡 1)) q) :=
+    IsContMDiffRiemannianBundle.of_le (n := ∞) (by simp)
+  have : IsContMDiffRiemannianBundle I_M 1 (ℝ × ℝ) (fun p : M ↦ TangentSpace I_M p) :=
+    IsContMDiffRiemannianBundle.of_le (n := ∞) (by simp)
+  have hVw_eq : ∀ q : WithMetric gW, V_w q =
+      (tangentSpaceProdEquiv (I := 𝓘(ℝ, ℝ)) (J := 𝓡 1) q.ofWithMetric).symm
+        ((tangentSpaceCastModel 𝓘(ℝ, ℝ) q.ofWithMetric.1).symm 1, 0) := by
+    intro q
+    rw [← WithMetric.mfderiv_ofWithMetric_apply (g := gW) q (V_w q)]
+    apply (tangentSpaceProdEquiv (I := 𝓘(ℝ, ℝ)) (J := 𝓡 1) q.ofWithMetric).injective
+    rw [tangentSpaceProdEquiv_warpedProdOpenIntervalUnitLift,
+      ContinuousLinearEquiv.apply_symm_apply, Prod.mk.injEq]
+    refine ⟨?_, rfl⟩
+    apply (tangentSpaceOpenEquiv (I := 𝓘(ℝ, ℝ)) q.ofWithMetric.1).injective
+    rw [tangentSpaceOpenEquiv_openRealUnitField, tangentSpaceOpenEquiv_apply]
+    rfl
+  have hmp_eq : VectorField.mpullback (𝓘(ℝ, ℝ).prod (𝓡 1)) I_M ψ V = V_w := by
+    ext q
+    apply hψ_iso.mfderiv_injective q
+    rw [hψ_iso.mfderiv_apply_mpullback, hVw_eq q]
+    exact (hq q).symm
+  have hAT_pull : IsAntiTorquedField (𝓘(ℝ, ℝ).prod (𝓡 1)) V_w (f ∘ ψ) := by
+    rw [← hmp_eq]
+    exact hV_AT.mpullback hψ_iso fun q ↦ (hV_sm (ψ q)).mdifferentiableAt (by simp)
+  have hAT_warp : IsAntiTorquedField (𝓘(ℝ, ℝ).prod (𝓡 1)) V_w
+      (fun p ↦ deriv (μ ∘ (extChartAt 𝓘(ℝ, ℝ) p.ofWithMetric.1).symm) p.ofWithMetric.1 /
+        μ p.ofWithMetric.1) :=
+    (warpedProd_admits_antiTorquedField J_int gN μ hμ_sm hμ_pos).2.2
+  have hf_eq : ∀ q : WithMetric gW,
+      f (ψ q) = deriv (μ ∘ (extChartAt 𝓘(ℝ, ℝ) q.ofWithMetric.1).symm) q.ofWithMetric.1 /
+        μ q.ofWithMetric.1 := by
+    intro q
+    let w₀ : TangentSpace (𝓡 1) q.ofWithMetric.2 :=
+      (tangentSpaceCastModel (𝓡 1) q.ofWithMetric.2).symm (EuclideanSpace.single 0 1)
+    have hw₀_ne : w₀ ≠ 0 := by
+      intro h0
+      have h1 := congrArg (fun z ↦ (tangentSpaceCastModel (𝓡 1) q.ofWithMetric.2 z) 0) h0
+      simp [w₀, EuclideanSpace.single] at h1
+    let u_vert : TangentSpace (𝓘(ℝ, ℝ).prod (𝓡 1)) q :=
+      (tangentSpaceProdEquiv (I := 𝓘(ℝ, ℝ)) (J := 𝓡 1) q.ofWithMetric).symm (0, w₀)
+    have hu_ne : u_vert ≠ 0 := fun h0 ↦ hw₀_ne <| by
+      have h1 : mfderiv (𝓘(ℝ, ℝ).prod (𝓡 1)) (𝓘(ℝ, ℝ).prod (𝓡 1))
+          WithMetric.ofWithMetric q u_vert = 0 := by rw [h0, map_zero]
+      rw [WithMetric.mfderiv_ofWithMetric_apply] at h1
+      have h2 := congrArg
+        (fun z ↦ (tangentSpaceProdEquiv (I := 𝓘(ℝ, ℝ)) (J := 𝓡 1) q.ofWithMetric z).2) h1
+      rw [ContinuousLinearEquiv.apply_symm_apply, map_zero] at h2
+      exact h2
+    have hu_orth : inner ℝ u_vert (V_w q) = 0 := by
+      rw [WithMetric.inner_def q u_vert (V_w q),
+        WithMetric.mfderiv_ofWithMetric_apply, WithMetric.mfderiv_ofWithMetric_apply,
+        hVw_eq q, Bundle.ContMDiffRiemannianMetric.warpedProdTangentSpace_inner,
+        (tangentSpaceProdEquiv (I := 𝓘(ℝ, ℝ)) (J := 𝓡 1) q.ofWithMetric).apply_symm_apply,
+        (tangentSpaceProdEquiv (I := 𝓘(ℝ, ℝ)) (J := 𝓡 1) q.ofWithMetric).apply_symm_apply]
+      simp only [map_zero, zero_apply, mul_zero, add_zero]
+    exact antiTorquedField_scalar_eq_of_eq hAT_pull hAT_warp hu_ne hu_orth
+  let t₀ : J_int := ⟨0, ha, hb⟩
+  let q₀ : WithMetric gW := { ofWithMetric := (t₀, y₀) }
+  let w₀ : TangentSpace (𝓡 1) y₀ :=
+    (tangentSpaceCastModel (𝓡 1) y₀).symm (EuclideanSpace.single 0 1)
+  have hw₀_ne : w₀ ≠ 0 := by
+    intro h0
+    have h1 := congrArg (fun z ↦ (tangentSpaceCastModel (𝓡 1) y₀ z) 0) h0
+    simp [w₀, EuclideanSpace.single] at h1
+  let emb : N → WithMetric gW := fun y ↦ { ofWithMetric := (t₀, y) }
+  have hemb_sm : ContMDiff (𝓡 1) (𝓘(ℝ, ℝ).prod (𝓡 1)) ∞ emb :=
+    WithMetric.contMDiff_toWithMetric.comp (contMDiff_const.prodMk contMDiff_id)
+  have hconst_sl : ∀ y : N, f (ψ (emb y)) =
+      deriv (μ ∘ (extChartAt 𝓘(ℝ, ℝ) t₀).symm) t₀ / μ t₀ :=
+    fun y ↦ hf_eq (emb y)
+  have hmv_zero : mvfderiv (𝓡 1) (f ∘ ψ ∘ emb) y₀ w₀ = 0 := by
+    have heq_fn : f ∘ ψ ∘ emb = fun _ : N ↦
+        deriv (μ ∘ (extChartAt 𝓘(ℝ, ℝ) t₀).symm) t₀ / μ t₀ := funext hconst_sl
+    rw [heq_fn, mvfderiv_const]
+    simp
+  have hcomp_mv : mvfderiv (𝓡 1) (f ∘ ψ ∘ emb) y₀ w₀ =
+      mvfderiv I_M f p₀ (mfderiv (𝓘(ℝ, ℝ).prod (𝓡 1)) I_M ψ q₀
+        (mfderiv (𝓡 1) (𝓘(ℝ, ℝ).prod (𝓡 1)) emb y₀ w₀)) := by
+    have hψq₀ : ψ q₀ = p₀ := hy₀
+    have hd_f : MDifferentiableAt I_M 𝓘(ℝ) f (ψ (emb y₀)) :=
+      (hf_sm _).mdifferentiableAt (by simp)
+    have hd_ψ : MDifferentiableAt (𝓘(ℝ, ℝ).prod (𝓡 1)) I_M ψ (emb y₀) :=
+      (hψ_sm _).mdifferentiableAt (by simp)
+    have hd_emb : MDifferentiableAt (𝓡 1) (𝓘(ℝ, ℝ).prod (𝓡 1)) emb y₀ :=
+      (hemb_sm _).mdifferentiableAt (by simp)
+    change mvfderiv (𝓡 1) (f ∘ (ψ ∘ emb)) y₀ w₀ = _
+    rw [mvfderiv_comp_apply y₀ hd_f (hd_ψ.comp y₀ hd_emb),
+      mfderiv_comp_apply y₀ hd_ψ hd_emb]
+    change mvfderiv I_M f (ψ q₀) _ = _
+    rw [hψq₀]
+  let u_vert : TangentSpace (𝓘(ℝ, ℝ).prod (𝓡 1)) q₀ :=
+    (tangentSpaceProdEquiv (I := 𝓘(ℝ, ℝ)) (J := 𝓡 1) q₀.ofWithMetric).symm (0, w₀)
+  have hemb_vel : mfderiv (𝓡 1) (𝓘(ℝ, ℝ).prod (𝓡 1)) emb y₀ w₀ = u_vert :=
+    mfderiv_sliceEmb_apply gW t₀ y₀ w₀
+  let u_img : TangentSpace I_M p₀ := mfderiv (𝓘(ℝ, ℝ).prod (𝓡 1)) I_M ψ q₀ u_vert
+  have hu_img_ne : u_img ≠ 0 := by
+    have hu_vert_ne : u_vert ≠ 0 := fun h0 ↦ hw₀_ne <| by
+      have h1 : mfderiv (𝓘(ℝ, ℝ).prod (𝓡 1)) (𝓘(ℝ, ℝ).prod (𝓡 1))
+          WithMetric.ofWithMetric q₀ u_vert = 0 := by rw [h0, map_zero]
+      rw [WithMetric.mfderiv_ofWithMetric_apply] at h1
+      have h2 := congrArg
+        (fun z ↦ (tangentSpaceProdEquiv (I := 𝓘(ℝ, ℝ)) (J := 𝓡 1) q₀.ofWithMetric z).2) h1
+      rw [ContinuousLinearEquiv.apply_symm_apply, map_zero] at h2
+      exact h2
+    intro h0
+    apply hu_vert_ne
+    apply hψ_iso.mfderiv_injective q₀
+    rwa [map_zero]
+  have hu_img_orth : inner ℝ u_img (V p₀) = 0 := by
+    have hψq₀ : ψ q₀ = p₀ := hy₀
+    have hV_img : mfderiv (𝓘(ℝ, ℝ).prod (𝓡 1)) I_M ψ q₀ (V_w q₀) = V (ψ q₀) := by
+      rw [hVw_eq q₀]
+      exact hq q₀
+    have h_inner_at :
+        inner ℝ (mfderiv (𝓘(ℝ, ℝ).prod (𝓡 1)) I_M ψ q₀ u_vert)
+          (mfderiv (𝓘(ℝ, ℝ).prod (𝓡 1)) I_M ψ q₀ (V_w q₀)) = 0 := by
+      rw [hψ_iso.inner_mfderiv, WithMetric.inner_def q₀ u_vert (V_w q₀),
+        WithMetric.mfderiv_ofWithMetric_apply, WithMetric.mfderiv_ofWithMetric_apply,
+        hVw_eq q₀, Bundle.ContMDiffRiemannianMetric.warpedProdTangentSpace_inner,
+        (tangentSpaceProdEquiv (I := 𝓘(ℝ, ℝ)) (J := 𝓡 1) q₀.ofWithMetric).apply_symm_apply,
+        (tangentSpaceProdEquiv (I := 𝓘(ℝ, ℝ)) (J := 𝓡 1) q₀.ofWithMetric).apply_symm_apply]
+      simp only [map_zero, zero_apply, mul_zero, add_zero]
+    rw [hV_img] at h_inner_at
+    have h_transport : ∀ (x : M) (_ : ψ q₀ = x),
+        inner ℝ (show TangentSpace I_M x from mfderiv (𝓘(ℝ, ℝ).prod (𝓡 1)) I_M ψ q₀ u_vert)
+          (V x) = 0 := by
+      rintro _ rfl
+      exact h_inner_at
+    exact h_transport p₀ hψq₀
+  have hu_img_fst : (u_img : ℝ × ℝ).1 = 0 := by
+    have h1 := hu_img_orth
+    have hV1 : (V p₀ : ℝ × ℝ) = (1, 0) := rfl
+    rw [twistedMetric_inner_eq, hV1] at h1
+    change (u_img : ℝ × ℝ).1 * 1 + Real.exp _ * ((u_img : ℝ × ℝ).2 * 0) = 0 at h1
+    linarith
+  have hu_img_snd : (u_img : ℝ × ℝ).2 ≠ 0 := by
+    intro h2
+    apply hu_img_ne
+    exact Prod.ext hu_img_fst h2
+  have hmv_u : mvfderiv I_M f p₀ u_img = (u_img : ℝ × ℝ).2 := by
+    rw [show f = twYL ∘ WithMetric.ofWithMetric from rfl,
+      WithMetric.mvfderiv_comp_ofWithMetric_apply, WithMetric.mfderiv_ofWithMetric_apply]
+    change mvfderiv I_M (twYL : ℝ × ℝ → ℝ) p₀.ofWithMetric u_img = _
+    rw [mvfderiv_eq_fderiv, twYL.hasFDerivAt.fderiv]
+    rfl
+  rw [hemb_vel] at hcomp_mv
+  have hcontra : (u_img : ℝ × ℝ).2 = 0 := hmv_u.symm.trans (hcomp_mv.symm.trans hmv_zero)
+  exact hu_img_snd hcontra
+
+/-- **Counterexample for the unit-norm case of Theorem 3.1**:
+On $M = \mathbb{R}^2$ endowed with the smooth twisted-product metric $ds^2 + e^{2sy}\,dy^2$,
+the horizontal unit vector field $V = \partial_s$ is a smooth unit anti-torqued vector field
+with smooth conformal scalar $f(s, y) = y$, yet no local warped-product isometry
+$\Phi : J \times_\mu N \xrightarrow{\sim} W$ around $(0, 0)$ can map $\partial_t$ to $V$
+(since $df(\partial_y) = 1 \neq 0$ while $\partial_y \perp V$). -/
+theorem counterexample_thm_3_1_unit_antiTorqued :
+    let M := WithMetric twistedMetric
+    let I_M := 𝓘(ℝ, ℝ × ℝ)
+    let p₀ : M := WithMetric.toWithMetric twistedMetric (0, 0)
+    let V : Π p : M, TangentSpace I_M p := twField (1, 0)
+    let f : M → ℝ := fun p ↦ p.ofWithMetric.2
+    ContMDiff I_M I_M.tangent ∞ (T% V) ∧
+      ContMDiff I_M 𝓘(ℝ) ∞ f ∧
+      (∀ p : M, ‖V p‖ = 1) ∧
+      IsAntiTorquedField I_M V f ∧
+      ¬ ∃ (a b : ℝ) (ha : a < 0) (hb : 0 < b)
+        (N : Type) (_ : TopologicalSpace N) (_ : ChartedSpace (EuclideanSpace ℝ (Fin 1)) N)
+        (_ : T2Space N) (_ : ConnectedSpace N) (_ : IsManifold (𝓡 1) ∞ N)
+        (gN : ContMDiffRiemannianMetric (𝓡 1) ∞ (EuclideanSpace ℝ (Fin 1))
+          (fun y : N ↦ TangentSpace (𝓡 1) y))
+        (μ : (⟨Set.Ioo a b, isOpen_Ioo⟩ : Opens ℝ) → ℝ)
+        (hμ_sm : ContMDiff 𝓘(ℝ, ℝ) 𝓘(ℝ) ∞ μ) (hμ_pos : ∀ t, 0 < μ t) (W : Opens M)
+        (Φ : RiemannianIsometry (𝓘(ℝ, ℝ).prod (𝓡 1)) I_M
+          (WithMetric ((contMDiffRiemannianMetricOpen (I := 𝓘(ℝ, ℝ)) (n := ∞)
+            (⟨Set.Ioo a b, isOpen_Ioo⟩ : Opens ℝ)).warpedProdTangentSpace
+            μ hμ_sm (fun t ↦ (hμ_pos t).ne') gN))
+          (WithMetric (contMDiffRiemannianMetricOpen (I := I_M) (n := ∞) W))),
+        p₀ ∈ W ∧
+        (∃ y₀ : N, (Φ { ofWithMetric := (⟨0, ha, hb⟩, y₀) }).ofWithMetric.1 = p₀) ∧
+        ∀ q,
+          mfderiv (𝓘(ℝ, ℝ).prod (𝓡 1)) I_M (Subtype.val ∘ WithMetric.ofWithMetric ∘ Φ) q
+            ((tangentSpaceProdEquiv (I := 𝓘(ℝ, ℝ)) (J := 𝓡 1) q.ofWithMetric).symm
+              ((tangentSpaceCastModel 𝓘(ℝ, ℝ) q.ofWithMetric.1).symm 1, 0)) =
+            V ((Φ q).ofWithMetric.1) := by
+  intro M I_M p₀ V f
+  obtain ⟨hV_sm, hV_unit, hV_AT⟩ := twUnit_isAntiTorqued
+  have hf_sm : ContMDiff I_M 𝓘(ℝ) ∞ f :=
+    (contDiff_snd (𝕜 := ℝ) (E := ℝ) (F := ℝ)).contMDiff.comp WithMetric.contMDiff_ofWithMetric
+  refine ⟨hV_sm, hf_sm, hV_unit, hV_AT, ?_⟩
+  rintro ⟨a, b, ha, hb, N, hTN, hCN, hT2N, hConnN, hManN, gN, μ, hμ_sm, hμ_pos, W, Φ,
+    _, ⟨y₀, hy₀⟩, hq⟩
+  exact tw_no_warped_isometry a b ha hb N gN μ hμ_sm hμ_pos W Φ y₀ hy₀ hq
+
+end Theorem31Counterexample
 
 end Papers.arxiv_2404_16788
 

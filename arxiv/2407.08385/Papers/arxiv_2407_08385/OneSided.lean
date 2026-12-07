@@ -44,7 +44,7 @@ axioms:
 
 * `Papers.arxiv_2407_08385.lemma_A_3_odeg_char`: LP duality for one-sided approximate degree.
 * `Papers.arxiv_2407_08385.oneSidedApproxDegree_error_reduction`: error reduction for `odeg_ε`.
-* `Papers.arxiv_2407_08385.card_le_mul_oneSidedApproxDegree_or_sq`: `m ≤ 40 * odeg(OR_m)^2`.
+* `Papers.arxiv_2407_08385.card_le_mul_oneSidedApproxDegree_or_sq`: `m ≤ 60 * odeg(OR_m)^2`.
 * `Papers.arxiv_2407_08385.observation_A_5_and_amplification`:
   `adeg(f ∘ AND_t ∘ g) = Ω(adeg(f) · odeg(g))`.
 * `Papers.arxiv_2407_08385.corollary_A_4_onesided_amp`:

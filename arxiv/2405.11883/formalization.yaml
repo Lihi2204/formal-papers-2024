@@ -28,7 +28,7 @@ sources:
     url: "https://arxiv.org/abs/2405.11883"
     source_category: "arxiv"
     arxiv: "2405.11883"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2024-05-20"
     updated_date: "2024-10-10"
     venue: "arXiv cs.IT (2024)"

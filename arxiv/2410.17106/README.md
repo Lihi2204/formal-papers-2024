@@ -1,6 +1,8 @@
 # Feature Homomorphism -- A Cryptographic Scheme For Data Verification Under Ciphertext-Only Conditions
 
-Lean 4 (`v4.36.0`) formalization of Huang Neng, *Feature Homomorphism -- A Cryptographic Scheme For Data Verification Under Ciphertext-Only Conditions* (`arXiv:2410.17106v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 (`v4.36.0`) formalization of Huang Neng, *Feature Homomorphism -- A Cryptographic Scheme For Data Verification Under Ciphertext-Only Conditions* (`arXiv:2410.17106v2`).
 
 All definitions, theorems, cryptanalysis results, concrete numerical verifications, and formalization-note witnesses live in `namespace Papers.arxiv_2410_17106` and are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -9,7 +11,7 @@ All definitions, theorems, cryptanalysis results, concrete numerical verificatio
 - **Title**: *Feature Homomorphism -- A Cryptographic Scheme For Data Verification Under Ciphertext-Only Conditions*
 - **Author(s)**: Huang Neng
 - **Copyright**: Copyright © 2024 Huang Neng (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.17106v1 (`arXiv:2410.17106v1`)
+- **Source**: https://arxiv.org/abs/2410.17106v2 (`arXiv:2410.17106v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -33,7 +35,7 @@ The formalization is organized into four focused modules re-exported by `Papers/
 
 ## Formalization Notes
 
-The following clarified hypotheses, scope notes, and statement discrepancies relative to the source preprint (`arXiv:2410.17106v1`) were identified and verified with compiling witnesses under standard Lean axioms:
+The following clarified hypotheses, scope notes, and statement discrepancies relative to the source preprint (`arXiv:2410.17106v2`) were identified and verified with compiling witnesses under standard Lean axioms:
 
 1. **Parallel-ray condition sign and cross-ratio boundary (§4.2, Eq. (11); §5.4.1, Eq. (30))**:
    - Equation (9)'s denominator is `a x₀ - a x + b y₀`, which vanishes iff `(x₀ - x) / y₀ = -b / a` (equivalently `(x - x₀) / y₀ = b / a`), whereas Eq. (11) writes `(x - x₀) / y₀ = -b / a` with the opposite sign. `Papers.arxiv_2410_17106.eq11_slope_sign_discrepancy` records that on the paper's key `(5, 6, 2, -3, 4)`, `x = 14` satisfies `(x - x₀) / y₀ = -b / a` with nonzero denominator `-36`, while `x = -4` is the actual vanishing-denominator point.

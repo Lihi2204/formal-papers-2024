@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Clotilde Djuikem, Julien Arino,
-   "Transmission of multiple pathogens across species", arXiv:2405.20264 (v1),
+   "Transmission of multiple pathogens across species", arXiv:2405.20264 (v2),
    https://arxiv.org/abs/2405.20264, DOI: https://doi.org/10.1007/s11538-025-01469-3.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,7 +20,7 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Positivity
 
 /-!
-# Two Species and Two Pathogens (`arXiv:2405.20264v1`, Sections 4.1–4.2)
+# Two Species and Two Pathogens (`arXiv:2405.20264v2`, Sections 4.1–4.2)
 
 This module formalizes the pathogen restriction reduction, Section 4.1 (`sys:ode-2p2v`, DFE,
 next-generation matrix blocks, `B₁`, `B₂`, `R₀`), Section 4.2 (`sys:pgf-2p2v`, Jacobian `DF(u)`,
@@ -28,7 +28,7 @@ extinction and outbreak probabilities `eq:proba-outbreak-2p2v`), and concrete co
 the literal source typos in `main.tex:1331-1380` for:
 
   Clotilde Djuikem & Julien Arino, "Transmission of multiple pathogens across species",
-  `arXiv:2405.20264v1`, DOI `10.1007/s11538-025-01469-3`.
+  `arXiv:2405.20264v2`, DOI `10.1007/s11538-025-01469-3`.
 
 All declarations live in `namespace Papers.arxiv_2405_20264` under standard Lean axioms only.
 -/

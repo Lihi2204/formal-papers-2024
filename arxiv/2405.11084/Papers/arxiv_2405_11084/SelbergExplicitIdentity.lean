@@ -39,7 +39,7 @@ explicit identity for $(\zeta'/\zeta)(\sigma + i t)$ on $1/2 < \sigma \le 2$, $|
 ## Source correspondence
 
 - `shiftzeta_v2.tex` (`arXiv:2405.11084v2`, Lemma 2.6):
-  - Selberg explicit identity supporting `\label{lem:MV2}`.
+  - Selberg explicit identity supporting Lemma 2.6.
 
 ## Formalization Notes
 
@@ -95,15 +95,15 @@ private lemma selberg_explicit_combine {C_m C_lh C_tail C_re2 x y : ℝ}
 `10 ≤ |t|` under `RiemannHypothesis`. -/
 lemma selberg_explicit_identity (hRH : RiemannHypothesis) :
     ∃ C > 0, ∀ (σ t X : ℝ), 1 / 2 < σ → σ ≤ 2 → 10 ≤ |t| → 2 ≤ X →
-      let s : ℂ := (σ : ℂ) + (t : ℂ) * I
-      let S_near : Finset ℂ :=
-        (RiemannZeta.zetaZerosInBox 0 (|t| + 1)).filter (fun ρ ↦ |ρ.im - t| < 1)
-      ‖logDeriv riemannZeta s +
+      ‖logDeriv riemannZeta ((σ : ℂ) + (t : ℂ) * I) +
           ∑ n ∈ Finset.Icc 1 ⌊X ^ 2⌋₊,
-            (Λ n : ℂ) * (selbergWeight X n : ℂ) * (n : ℂ) ^ (-s) -
-          (1 / (Real.log X : ℂ)) * ∑ ρ ∈ S_near,
-            (RiemannZeta.zetaZeroOrder ρ : ℂ) *
-              (((X : ℂ) ^ (ρ - s) - (X : ℂ) ^ (2 * (ρ - s))) / (ρ - s) ^ 2)‖ ≤
+            (Λ n : ℂ) * (selbergWeight X n : ℂ) * (n : ℂ) ^ (-((σ : ℂ) + (t : ℂ) * I)) -
+          (1 / (Real.log X : ℂ)) *
+            ∑ ρ ∈ (RiemannZeta.zetaZerosInBox 0 (|t| + 1)).filter (fun ρ ↦ |ρ.im - t| < 1),
+              (RiemannZeta.zetaZeroOrder ρ : ℂ) *
+                (((X : ℂ) ^ (ρ - ((σ : ℂ) + (t : ℂ) * I)) -
+                  (X : ℂ) ^ (2 * (ρ - ((σ : ℂ) + (t : ℂ) * I)))) /
+                  (ρ - ((σ : ℂ) + (t : ℂ) * I)) ^ 2)‖ ≤
         C * (Real.log |t| / Real.log X + X / |t| ^ 2) := by
   obtain ⟨C_tw, hC_tw_pos, htw⟩ := exists_twin_good_height_and_logDeriv_bound
   obtain ⟨C_lh, _, hlh⟩ := selberg_left_and_hor_bounds (by positivity : 0 < max C_tw 1)
@@ -113,7 +113,6 @@ lemma selberg_explicit_identity (hRH : RiemannHypothesis) :
   set C_m : ℝ := max C_tw 1
   refine ⟨2 * max C_m C_lh + C_tail + 4 * C_re2 + 4, by positivity,
     fun σ t X hσlo hσhi ht hX ↦ ?_⟩
-  dsimp only
   set s : ℂ := (σ : ℂ) + (t : ℂ) * I
   set S_near : Finset ℂ :=
     (RiemannZeta.zetaZerosInBox 0 (|t| + 1)).filter (fun ρ ↦ |ρ.im - t| < 1)

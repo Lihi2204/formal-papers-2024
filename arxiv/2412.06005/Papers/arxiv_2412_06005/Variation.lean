@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 /-!
 # Variational Lemmas and the Wulff Log Functional for Pseudo-Cones
 
-Formalizes Section `\label{sec4}` of `arXiv:2412.06005v1` (`L406–517`) under standard Lean axioms:
+Formalizes Section `\label{sec4}` of `arXiv:2412.06005v4` (`L406–517`) under standard Lean axioms:
 
 - Pointwise and spherical-Lebesgue a.e. radial differentiation of cone Wulff shapes
   (`Lemma \ref{L4.1}` and dual `Lemma \ref{L4.2}`).
@@ -33,7 +33,7 @@ Formalizes Section `\label{sec4}` of `arXiv:2412.06005v1` (`L406–517`) under s
 
 ## Source correspondence & errata
 
-`main.tex` (`arXiv:2412.06005v1`): Section `\label{sec4}`
+`main.tex` (`arXiv:2412.06005v4`): Section `\label{sec4}`
 (`L406–517`). Errata: None.
 -/
 

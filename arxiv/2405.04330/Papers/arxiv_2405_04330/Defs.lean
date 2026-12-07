@@ -39,7 +39,7 @@ Alex Townsend, and Annan Yu, *"How to reveal the rank of a matrix?"* (`arXiv:240
 None for the declarations in this module.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -53,6 +53,7 @@ section NormBridges
 
 /-- The Euclidean spectral operator norm `‖A‖₂` of a real `m × n` matrix, defined via
 `‖(Matrix.toEuclideanLin A).toContinuousLinearMap‖`. -/
+@[expose]
 noncomputable def l2OpNorm {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) : ℝ :=
   ‖(Matrix.toEuclideanLin A).toContinuousLinearMap‖
 
@@ -140,6 +141,7 @@ theorem l2OpNorm_le_sqrt_mul_entryMaxNorm {m n : ℕ} (A : Matrix (Fin m) (Fin n
   simpa only [l2OpNorm_def, Fintype.card_fin] using Matrix.l2OpNorm_le_sqrt_mul_entryMaxNorm A
 
 /-- The Frobenius norm `‖A‖_F = √(∑ i j, A i j ^ 2)` of a real `m × n` matrix. -/
+@[expose]
 noncomputable def frobNorm {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) : ℝ :=
   Real.sqrt (∑ i : Fin m, ∑ j : Fin n, A i j ^ 2)
 
@@ -264,6 +266,7 @@ private lemma permMatrix_mul_inv_permMatrix {n : ℕ} (σ : Equiv.Perm (Fin n)) 
   rw [← Matrix.permMatrix_mul, inv_mul_cancel, Matrix.permMatrix_one]
 
 /-- Embedding of `Fin k` as the leading `k` indices of `Fin m` for `hk : k ≤ m`. -/
+@[expose]
 def headEmb {k m : ℕ} (hk : k ≤ m) : Fin k ↪ Fin m where
   toFun i := Fin.castLE hk i
   inj' := Fin.castLE_injective hk
@@ -273,6 +276,7 @@ theorem headEmb_apply {k m : ℕ} (hk : k ≤ m) (i : Fin k) : headEmb hk i = Fi
   rfl
 
 /-- Embedding of `Fin (m - k)` as the trailing `m - k` indices of `Fin m` for `hk : k ≤ m`. -/
+@[expose]
 def tailEmb {k m : ℕ} (hk : k ≤ m) : Fin (m - k) ↪ Fin m where
   toFun j := ⟨k + j.1, by omega⟩
   inj' a b hab := Fin.ext (by simp only [Fin.mk.injEq] at hab; omega)
@@ -283,6 +287,7 @@ theorem tailEmb_apply {k m : ℕ} (hk : k ≤ m) (j : Fin (m - k)) :
   rfl
 
 /-- Equivalence partitioning `Fin m` into leading `Fin k` and trailing `Fin (m - k)` indices. -/
+@[expose]
 def splitEquiv {k m : ℕ} (hk : k ≤ m) : Fin m ≃ Fin k ⊕ Fin (m - k) :=
   (finCongr (Nat.add_sub_of_le hk).symm).trans finSumFinEquiv.symm
 
@@ -297,6 +302,7 @@ theorem splitEquiv_symm_inr {k m : ℕ} (hk : k ≤ m) (j : Fin (m - k)) :
   ext; simp [splitEquiv]
 
 /-- Horizontal block concatenation `[X | Y]` of matrices with `k₁` and `k₂` columns on `Fin m`. -/
+@[expose]
 def joinCols {m k₁ k₂ : ℕ} (X : Matrix (Fin m) (Fin k₁) ℝ) (Y : Matrix (Fin m) (Fin k₂) ℝ) :
     Matrix (Fin m) (Fin k₁ ⊕ Fin k₂) ℝ :=
   Matrix.of fun i j ↦ match j with
@@ -317,6 +323,7 @@ theorem joinCols_apply_inr {m k₁ k₂ : ℕ} (X : Matrix (Fin m) (Fin k₁) �
 
 /-- Horizontal concatenation `[X | Y]` packed back into `Matrix (Fin m) (Fin n) ℝ` along
 `hk : k ≤ n`. -/
+@[expose]
 def mergeCols {m k n : ℕ} (hk : k ≤ n) (X : Matrix (Fin m) (Fin k) ℝ)
     (Y : Matrix (Fin m) (Fin (n - k)) ℝ) : Matrix (Fin m) (Fin n) ℝ :=
   (joinCols X Y).submatrix id (splitEquiv hk)
@@ -344,6 +351,7 @@ theorem mergeCols_submatrix_tailEmb {m k n : ℕ} (hk : k ≤ n) (X : Matrix (Fi
 
 /-- Vertical block concatenation `[X; Y]` packed into `Matrix (Fin m) (Fin n) ℝ` along
 `hk : k ≤ m`. -/
+@[expose]
 def mergeRows {m n k : ℕ} (hk : k ≤ m) (X : Matrix (Fin k) (Fin n) ℝ)
     (Y : Matrix (Fin (m - k)) (Fin n) ℝ) : Matrix (Fin m) (Fin n) ℝ :=
   (mergeCols hk Xᵀ Yᵀ)ᵀ
@@ -369,6 +377,7 @@ theorem mergeRows_submatrix_tailEmb {m n k : ℕ} (hk : k ≤ m) (X : Matrix (Fi
 
 /-- Block packing of `fromBlocks A11 A12 A21 A22` into `Matrix (Fin m) (Fin n) ℝ` along
 `hm : k ≤ m` and `hn : k ≤ n`. -/
+@[expose]
 def packBlocks {m n k : ℕ} (hm : k ≤ m) (hn : k ≤ n)
     (A11 : Matrix (Fin k) (Fin k) ℝ) (A12 : Matrix (Fin k) (Fin (n - k)) ℝ)
     (A21 : Matrix (Fin (m - k)) (Fin k) ℝ) (A22 : Matrix (Fin (m - k)) (Fin (n - k)) ℝ) :
@@ -547,6 +556,7 @@ section RankRevealer
 approximation (eqs. `eq:GoodLeadingSV`–`eq:GoodTrailingSV`) if `1 ≤ μ`, `Ak.rank ≤ k`,
 `(1 / μ) * σ_j(A) ≤ σ_j(Ak) ≤ μ * σ_j(A)` for `j < k`, and
 `(1 / μ) * σ_{k+j}(A) ≤ σ_j(A - Ak) ≤ μ * σ_{k+j}(A)` for `j < min m n - k`. -/
+@[expose]
 def IsRankRevealerApprox {m n : ℕ} (A Ak : Matrix (Fin m) (Fin n) ℝ) (k : ℕ) (μ : ℝ) : Prop :=
   1 ≤ μ ∧ Ak.rank ≤ k ∧
     (∀ j : ℕ, j < k →

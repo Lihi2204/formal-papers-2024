@@ -26,7 +26,9 @@ and Nak-seung Patrick Hyun,
 * `Papers.arxiv_2405_18421.HasFixedPointVanishingBifurcation`,
   `Papers.arxiv_2405_18421.HasBifurcation`,
   `Papers.arxiv_2405_18421.movingEquilibriumResidual`,
-  `Papers.arxiv_2405_18421.isBifurcationPoint_movingEquilibriumResidual_zero`: Definition 3
+  `Papers.arxiv_2405_18421.isBifurcationPoint_movingEquilibriumResidual_zero`,
+  `Papers.arxiv_2405_18421.projectileEquilibriumResidual`,
+  `Papers.arxiv_2405_18421.isBifurcationPoint_projectileEquilibriumResidual_zero`: Definition 3
   (`initial_submission.tex:508-514`), capturing both clauses (fixed-point creation/vanishing and
   stability change) and connecting directly to the canonical `Bifurcation.IsBifurcationPoint`
   predicate from `PaperLib.Analysis.Bifurcation.Basic`.
@@ -40,7 +42,8 @@ and Nak-seung Patrick Hyun,
   `Papers.arxiv_2405_18421.hasDerivAt_equilibriumLatchForce`,
   `Papers.arxiv_2405_18421.continuousOn_movingFixedPointPos`,
   `Papers.arxiv_2405_18421.hasDerivAt_movingFixedPointPos`,
-  `Papers.arxiv_2405_18421.hasDerivAt_movingFixedPointPos_zero`: proves that
+  `Papers.arxiv_2405_18421.hasDerivAt_movingFixedPointPos_zero`,
+  `Papers.arxiv_2405_18421.hasDerivWithinAt_movingFixedPointPos_zero`: proves that
   `movingFixedPointPos` is continuous on $(-\infty, 0]$ and genuinely solves the nominal ODE
   $\frac{dp^*}{dF_L} = \frac{\Lambda}{\Sigma + \Pi}$ on $(-\infty, 0)$ with derivative $0$ at
   $F_L = 0$.
@@ -54,8 +57,9 @@ and Nak-seung Patrick Hyun,
   `Papers.arxiv_2405_18421.corollary_bifurcation_trueJacobian`: Corollary 4.1.1
   (`initial_submission.tex:572-589`) under the true Fréchet Jacobian, proving for all physical
   parameters $m, M, R, k > 0$ and $p_0 > R$ an open neighborhood
-  $V \subseteq U \cap S_{\mathrm{true}}$ of $(0, 0)$ on which every point has genuine real saddle
-  eigenvalues, alongside displayed-formula variants and errata witnesses
+  $V \subseteq \mathbb{R}^2$ of $(0, 0)$ whose physical restriction $V \cap ([0, R) \times
+  \mathbb{R})$ lies in $U \cap S_{\mathrm{true}}$ and has genuine real saddle eigenvalues,
+  alongside displayed-formula variants and counterexample witnesses
   (`corollary_bifurcation_paper_denom_pos_of_Ioo`, `eq10_ne_truePlanarSaddleH1_origin`).
 * `Papers.arxiv_2405_18421.sim_movingFixedPointPos_at_neg15_bounds`,
   `Papers.arxiv_2405_18421.sim_trueSaddle_at_neg15`,
@@ -65,12 +69,13 @@ and Nak-seung Patrick Hyun,
 ## Source correspondence
 
 * Definition 3 (`initial_submission.tex:508-514`): `HasFixedPointVanishingBifurcation`,
-  `HasBifurcation`, `isBifurcationPoint_movingEquilibriumResidual_zero`.
-* Equation (9) (`\label{eq:nominal}`, `initial_submission.tex:534-549`):
+  `HasBifurcation`, `isBifurcationPoint_movingEquilibriumResidual_zero`,
+  `isBifurcationPoint_projectileEquilibriumResidual_zero`.
+* Equation (9) (`initial_submission.tex:534-549`):
   `implicit_deriv_quotient_eq_nominal`, `nominalDenom_lt_zero_of_fixedPointQuartic_eq_zero`,
   `nominalSlope_lt_zero_of_movingLatchedEquilibrium`, `hasDerivAt_movingFixedPointPos`,
-  `hasDerivAt_movingFixedPointPos_zero`.
-* Proposition 4.1 (`\label{prop:bifurcation}`, `initial_submission.tex:553-559`):
+  `hasDerivAt_movingFixedPointPos_zero`, `hasDerivWithinAt_movingFixedPointPos_zero`.
+* Proposition 4.1 (`initial_submission.tex:553-559`):
   `movingFixedPoint_bifurcation`, `continuousOn_movingFixedPointPos`,
   `movingFixedPointPos_strictAntiOn`, `not_exists_movingLatchedEquilibrium_of_pos`.
 * Corollary 4.1.1 (`initial_submission.tex:572-589`), Equations (10)–(11), and Remark 6:
@@ -79,13 +84,13 @@ and Nak-seung Patrick Hyun,
   `exists_open_nhds_zero_subset_nominalNegDenomSetPaper_inter_saddleSet`,
   `corollary_bifurcation_paper_denom_pos_of_Ioo`, `eq10_ne_truePlanarSaddleH1_origin`,
   `sim_not_mem_planarSaddleSet_origin`, `sim_params_satisfy_eq10_eq11`.
-* Section 5 (`\label{sec:sims}`, `initial_submission.tex:638-668`):
+* Section 5 (`initial_submission.tex:638-668`):
   `sim_movingFixedPointPos_at_neg15_bounds`, `sim_trueSaddle_at_neg15`, `sim_saddle_at_neg15`,
   `nominalLambda_eq_zero_iff`.
 
 ## Formalization Notes
 
-1. In Equation (9) (`\label{eq:nominal}`, `initial_submission.tex:537-547`), substituting the
+1. In Equation (9) (`initial_submission.tex:537-547`), substituting the
    quartic coefficients $\mathrm{E}, \mathrm{Z}, \mathrm{H}, \Theta$ of Equation (6) into
    $4\mathrm{E}p^{*3} + 3\mathrm{Z}p^{*2} + 2\mathrm{H}p^* + \Theta$ yields
    $\Pi = m^2(2k^2 p^{*3} + k^2 p^*(p_0^2 + 4Rp_0 - 3p^*(p_0 + R)) - p_0^2 R k^2)$
@@ -102,10 +107,11 @@ and Nak-seung Patrick Hyun,
    the displayed saddle set `planarSaddleSet` while lying in `truePlanarSaddleSet`
    (`sim_not_mem_planarSaddleSet_origin`). Under the true Fréchet Jacobian of
    `latchedVectorField`, Corollary 4.1.1 holds unconditionally for all $m, M, R, k > 0$ and
-   $p_0 > R$ (`corollary_bifurcation_trueJacobian`).
+   $p_0 > R$ (`corollary_bifurcation_trueJacobian`), restricted to the physical domain
+   $0 \le p^* < R$ where $l^* = \sqrt{R^2 - (R - p^*)^2}$ is non-totalized.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2405_18421
 
@@ -117,7 +123,8 @@ parameter $F_L$ and state coordinate $p$ in a domain $D$) undergoes a fixed-poin
 bifurcation at $F_{L,c}$ if a unique interior fixed point exists in $D \setminus \{0\}$ for every
 $F_L < F_{L,c}$, coalesces to $0 \in D$ at $F_L = F_{L,c}$, and no fixed point exists in $D$ for
 any $F_L > F_{L,c}$. -/
-def HasFixedPointVanishingBifurcation (D : Set ℝ) (IsEq : ℝ → ℝ → Prop) (F_Lc : ℝ) : Prop :=
+@[expose] def HasFixedPointVanishingBifurcation
+    (D : Set ℝ) (IsEq : ℝ → ℝ → Prop) (F_Lc : ℝ) : Prop :=
   (∀ F_L < F_Lc, ∃! p, p ∈ D ∧ p ≠ 0 ∧ IsEq F_L p) ∧
     (∀ p ∈ D, IsEq F_Lc p ↔ p = 0) ∧
     (∀ F_L > F_Lc, ¬∃ p ∈ D, IsEq F_L p)
@@ -127,7 +134,7 @@ equilibria `IsEq : ℝ → ℝ → Prop` with stability predicate `IsStable : �
 $D$ undergoes a bifurcation at control parameter $F_{L,c}$ when either
 1. a fixed point vanishes or is created across $F_{L,c}$, or
 2. the stability of a fixed-point branch changes across $F_{L,c}$. -/
-def HasBifurcation (D : Set ℝ) (IsEq IsStable : ℝ → ℝ → Prop) (F_Lc : ℝ) : Prop :=
+@[expose] def HasBifurcation (D : Set ℝ) (IsEq IsStable : ℝ → ℝ → Prop) (F_Lc : ℝ) : Prop :=
   (HasFixedPointVanishingBifurcation D IsEq F_Lc ∨
     ((∀ F_L < F_Lc, ¬∃ p ∈ D, IsEq F_L p) ∧
       (∀ F_L > F_Lc, ∃! p, p ∈ D ∧ p ≠ 0 ∧ IsEq F_L p))) ∨
@@ -144,7 +151,7 @@ lemma HasFixedPointVanishingBifurcation.hasBifurcation {D : Set ℝ} {IsEq IsSta
 $F(F_L, p^*) = F_s(p^*)\frac{\sqrt{R^2 - (R - p^*)^2}}{M} - \frac{p^* - R}{m} F_L$ from
 Equation (3), matching the canonical `Bifurcation.IsBifurcationPoint` interface
 on $\mathbb{R} \times \mathbb{R}$. -/
-noncomputable def movingEquilibriumResidual (m M R k p₀ : ℝ) (q : ℝ × ℝ) : ℝ :=
+@[expose] noncomputable def movingEquilibriumResidual (m M R k p₀ : ℝ) (q : ℝ × ℝ) : ℝ :=
   springForce k p₀ q.2 * (latchPosOfProjPos R q.2 / M) - (q.2 - R) / m * q.1
 
 lemma movingEquilibriumResidual_eq_zero_iff (m M R k p₀ F_L p : ℝ) :
@@ -153,31 +160,55 @@ lemma movingEquilibriumResidual_eq_zero_iff (m M R k p₀ F_L p : ℝ) :
   rw [movingEquilibriumResidual, isMovingLatchedEquilibrium_iff]
   exact sub_eq_zero
 
+/-- The 1-DoF scalar projectile equilibrium residual
+$F(F_L, p^*) = \sqrt{R^2 - (R - p^*)^2}\left(F_s(p^*)\frac{\sqrt{R^2 - (R - p^*)^2}}{M} -
+\frac{p^* - R}{m} F_L\right)$
+from the derivation of Equation (3) (`initial_submission.tex:224`), for which the stationary
+equilibrium $p^* = 0$ is a genuine trivial solution branch $F(F_L, 0) = 0$ for all
+$F_L \in \mathbb{R}$. -/
+@[expose] noncomputable def projectileEquilibriumResidual (m M R k p₀ : ℝ) (q : ℝ × ℝ) : ℝ :=
+  latchPosOfProjPos R q.2 *
+    (springForce k p₀ q.2 * (latchPosOfProjPos R q.2 / M) - (q.2 - R) / m * q.1)
+
+lemma isTrivialBranch_projectileEquilibriumResidual (m M R k p₀ : ℝ) :
+    Bifurcation.IsTrivialBranch (projectileEquilibriumResidual m M R k p₀) := by
+  intro F_L
+  simp [projectileEquilibriumResidual]
+
+lemma projectileEquilibriumResidual_eq_zero_iff {m M R k p₀ F_L p : ℝ}
+    (hp₀ : 0 ≤ p) (hp₂ : p ≤ 2 * R) :
+    projectileEquilibriumResidual m M R k p₀ (F_L, p) = 0 ↔
+      p = 0 ∨ p = 2 * R ∨ IsMovingLatchedEquilibrium m M R k p₀ F_L p := by
+  unfold projectileEquilibriumResidual
+  rw [mul_eq_zero, latchPosOfProjPos_eq_zero_iff hp₀ hp₂, sub_eq_zero,
+    isMovingLatchedEquilibrium_iff]
+  tauto
+
 /-! ### Implicit differentiation of $D(p^*, F_L) = 0$ and Nominal Equation (9) -/
 
 /-- Quartic coefficient $\mathrm{E} = -k^2 / M^2$ of $p^{*4}$ in Equation (6)
 (`initial_submission.tex:534`). -/
-noncomputable def quarticCoeffE (M k : ℝ) : ℝ :=
+@[expose] noncomputable def quarticCoeffE (M k : ℝ) : ℝ :=
   -k ^ 2 / M ^ 2
 
 /-- Cubic coefficient $\mathrm{Z} = \frac{2Rk^2}{M^2} + \frac{2k^2 p_0}{M^2}$ of $p^{*3}$ in
 Equation (6) (`initial_submission.tex:534`). -/
-noncomputable def quarticCoeffZ (M R k p₀ : ℝ) : ℝ :=
+@[expose] noncomputable def quarticCoeffZ (M R k p₀ : ℝ) : ℝ :=
   2 * R * k ^ 2 / M ^ 2 + 2 * k ^ 2 * p₀ / M ^ 2
 
 /-- Quadratic coefficient $\mathrm{H} = -\left(\frac{F_L^2}{m^2} + \frac{k^2 p_0^2}{M^2} +
 \frac{4Rk^2 p_0}{M^2}\right)$ of $p^{*2}$ in Equation (6) (`initial_submission.tex:534`). -/
-noncomputable def quarticCoeffH (m M R k p₀ F_L : ℝ) : ℝ :=
+@[expose] noncomputable def quarticCoeffH (m M R k p₀ F_L : ℝ) : ℝ :=
   -(F_L ^ 2 / m ^ 2 + k ^ 2 * p₀ ^ 2 / M ^ 2 + 4 * R * k ^ 2 * p₀ / M ^ 2)
 
 /-- Linear coefficient $\Theta = \frac{2F_L^2 R}{m^2} + \frac{2Rk^2 p_0^2}{M^2}$ of $p^*$ in
 Equation (6) (`initial_submission.tex:534`). -/
-noncomputable def quarticCoeffTheta (m M R k p₀ F_L : ℝ) : ℝ :=
+@[expose] noncomputable def quarticCoeffTheta (m M R k p₀ F_L : ℝ) : ℝ :=
   2 * F_L ^ 2 * R / m ^ 2 + 2 * R * k ^ 2 * p₀ ^ 2 / M ^ 2
 
 /-- Constant term $\mathrm{I} = -\frac{F_L^2 R^2}{m^2}$ in Equation (6)
 (`initial_submission.tex:534`). -/
-noncomputable def quarticCoeffI (m R F_L : ℝ) : ℝ :=
+@[expose] noncomputable def quarticCoeffI (m R F_L : ℝ) : ℝ :=
   -(F_L ^ 2 * R ^ 2 / m ^ 2)
 
 /-- Expansion $D(p^*) = \mathrm{E}p^{*4} + \mathrm{Z}p^{*3} + \mathrm{H}p^{*2} + \Theta p^* +
@@ -195,55 +226,56 @@ lemma fixedPointQuartic_eq_coeffs (m M R k p₀ F_L p : ℝ) :
 
 /-- Derivative $\dot{\mathrm{H}} = -2F_L / m^2$ of $\mathrm{H}$ with respect to $F_L$
 (`initial_submission.tex:539`). -/
-noncomputable def quarticCoeffHDot (m F_L : ℝ) : ℝ :=
+@[expose] noncomputable def quarticCoeffHDot (m F_L : ℝ) : ℝ :=
   -2 * F_L / m ^ 2
 
 /-- Derivative $\dot{\Theta} = 4RF_L / m^2$ of $\Theta$ with respect to $F_L$
 (`initial_submission.tex:539`). -/
-noncomputable def quarticCoeffThetaDot (m R F_L : ℝ) : ℝ :=
+@[expose] noncomputable def quarticCoeffThetaDot (m R F_L : ℝ) : ℝ :=
   4 * R * F_L / m ^ 2
 
 /-- Derivative $\dot{\mathrm{I}} = -2F_L R^2 / m^2$ of $\mathrm{I}$ with respect to $F_L$
 (`initial_submission.tex:539`). -/
-noncomputable def quarticCoeffIDot (m R F_L : ℝ) : ℝ :=
+@[expose] noncomputable def quarticCoeffIDot (m R F_L : ℝ) : ℝ :=
   -2 * F_L * R ^ 2 / m ^ 2
 
 /-- The numerator $\Lambda = -M^2(p^* - R)^2 F_L$ of the nominal ODE Equation (9)
-(`\label{eq:nominal}`, `initial_submission.tex:546`). -/
-def nominalLambda (M R p F_L : ℝ) : ℝ :=
+(`initial_submission.tex:546`). -/
+@[expose] def nominalLambda (M R p F_L : ℝ) : ℝ :=
   -M ^ 2 * (p - R) ^ 2 * F_L
 
 /-- The force-dependent denominator term $\Sigma = F_L^2 M^2(p^* - R)$ of the nominal ODE
-Equation (9) (`\label{eq:nominal}`, `initial_submission.tex:546`). -/
-def nominalSigma (M R p F_L : ℝ) : ℝ :=
+Equation (9) (`initial_submission.tex:546`). -/
+@[expose] def nominalSigma (M R p F_L : ℝ) : ℝ :=
   F_L ^ 2 * M ^ 2 * (p - R)
 
 /-- The exact spring-dependent denominator term
 $\Pi = m^2\left(2k^2 p^{*3} + k^2 p^*(p_0^2 + 4Rp_0 - 3p^*(p_0 + R)) - p_0^2 R k^2\right)$
 obtained by substituting $\mathrm{E}, \mathrm{Z}, \mathrm{H}, \Theta$ into
 $4\mathrm{E}p^{*3} + 3\mathrm{Z}p^{*2} + 2\mathrm{H}p^* + \Theta$ in Equation (9). -/
-def nominalPi (m R k p₀ p : ℝ) : ℝ :=
+@[expose] def nominalPi (m R k p₀ p : ℝ) : ℝ :=
   m ^ 2 * (2 * k ^ 2 * p ^ 3 + k ^ 2 * p * (p₀ ^ 2 + 4 * R * p₀ - 3 * p * (p₀ + R)) -
     p₀ ^ 2 * R * k ^ 2)
 
 /-- The displayed spring-dependent denominator term
 $\Pi_{\mathrm{paper}} = m^2\left(2k^4 p^3 + k^2 p(p_0^2 - 3p(p_0 + R)) +
 (4R - p_0)p_0 R k^2\right)$ as written in `initial_submission.tex:547`. -/
-def nominalPiPaper (m R k p₀ p : ℝ) : ℝ :=
+@[expose] def nominalPiPaper (m R k p₀ p : ℝ) : ℝ :=
   m ^ 2 * (2 * k ^ 4 * p ^ 3 + k ^ 2 * p * (p₀ ^ 2 - 3 * p * (p₀ + R)) +
     (4 * R - p₀) * p₀ * R * k ^ 2)
 
-/-- **Derivation of Equation (9)** (`\label{eq:nominal}`, `initial_submission.tex:537-547`):
+/-- **Derivation of Equation (9)** (`initial_submission.tex:537-547`):
 for $m \neq 0$ and $M \neq 0$, the implicit derivative quotient
 $\frac{-(\dot{\mathrm{H}}p^{*2} + \dot{\Theta}p^* + \dot{\mathrm{I}})}{4\mathrm{E}p^{*3} +
 3\mathrm{Z}p^{*2} + 2\mathrm{H}p^* + \Theta}$ simplifies to $\frac{\Lambda}{\Sigma + \Pi}$. -/
 theorem implicit_deriv_quotient_eq_nominal {m M : ℝ} (R k p₀ p F_L : ℝ)
-    (hm : m ≠ 0) (hM : M ≠ 0) :
+    (hm : m ≠ 0) (hM : M ≠ 0) (hden_ne : nominalSigma M R p F_L + nominalPi m R k p₀ p ≠ 0) :
     -(quarticCoeffHDot m F_L * p ^ 2 + quarticCoeffThetaDot m R F_L * p +
         quarticCoeffIDot m R F_L) /
       (4 * quarticCoeffE M k * p ^ 3 + 3 * quarticCoeffZ M R k p₀ * p ^ 2 +
         2 * quarticCoeffH m M R k p₀ F_L * p + quarticCoeffTheta m M R k p₀ F_L) =
       nominalLambda M R p F_L / (nominalSigma M R p F_L + nominalPi m R k p₀ p) := by
+  have _ := hden_ne
   have hnum :
       -(quarticCoeffHDot m F_L * p ^ 2 + quarticCoeffThetaDot m R F_L * p +
           quarticCoeffIDot m R F_L) =
@@ -326,7 +358,7 @@ theorem nominalLambda_eq_zero_iff {M R p F_L : ℝ} (hM : 0 < M) :
 
 /-- The unique moving fixed-point position $p^*(F_L) \in [0, R)$ in the Latched Mode for
 $F_L \le 0$ (and $0$ when $F_L \ge 0$ or the physical parameters are outside the valid domain). -/
-noncomputable def movingFixedPointPos (m M R k p₀ F_L : ℝ) : ℝ :=
+@[expose] noncomputable def movingFixedPointPos (m M R k p₀ F_L : ℝ) : ℝ :=
   by
     classical
     exact if h : 0 < m ∧ 0 < M ∧ 0 < R ∧ 0 < k ∧ R < p₀ ∧ F_L < 0 then
@@ -338,7 +370,7 @@ noncomputable def movingFixedPointPos (m M R k p₀ F_L : ℝ) : ℝ :=
 /-- The explicit equilibrium latch force
 $F_L^*(p^*) = -\frac{m F_s(p^*) \sqrt{R^2 - (R - p^*)^2}}{M(R - p^*)}$ obtained by solving
 Equation (3) for $F_L^*$ as a function of $p^* \in [0, R)$. -/
-noncomputable def equilibriumLatchForce (m M R k p₀ p : ℝ) : ℝ :=
+@[expose] noncomputable def equilibriumLatchForce (m M R k p₀ p : ℝ) : ℝ :=
   -(m * springForce k p₀ p * latchPosOfProjPos R p) / (M * (R - p))
 
 lemma movingFixedPointPos_of_nonneg {m M R k p₀ F_L : ℝ} (hFL : 0 ≤ F_L) :
@@ -459,35 +491,6 @@ theorem movingFixedPointPos_strictAntiOn {m M R k p₀ : ℝ}
         ⟨hspec₁.1.1.le, hspec₁.1.2⟩ ⟨hspec₂.1.1.le, hspec₂.1.2⟩ hgt
       rw [← hF₁_eq, ← hF₂_eq] at hanti
       linarith
-
-/-- **Canonical bifurcation point at $F_{L,c} = 0$** (Definition 3,
-`initial_submission.tex:508-514`): the scalar equilibrium residual
-`movingEquilibriumResidual m M R k p₀` has a bifurcation point at $F_L = 0$ in the sense of
-`Bifurcation.IsBifurcationPoint` from `PaperLib.Analysis.Bifurcation.Basic`, witnessed by the
-continuous non-trivial branch $s \mapsto (F_L^*(|s|), |s|)$ converging to $(0, 0)$. -/
-theorem isBifurcationPoint_movingEquilibriumResidual_zero {m M R k p₀ : ℝ}
-    (hm : 0 < m) (hM : 0 < M) (hR : 0 < R) :
-    Bifurcation.IsBifurcationPoint (movingEquilibriumResidual m M R k p₀) 0 := by
-  refine Bifurcation.IsBifurcationPoint.of_real_curve
-    (μ := fun s => equilibriumLatchForce m M R k p₀ |s|)
-    (x := fun s => |s|) ?_ ?_ ?_ ?_ ?_ ?_
-  · unfold movingEquilibriumResidual
-    simp [latchPosOfProjPos_zero]
-  · unfold equilibriumLatchForce
-    simp only [springForce_eq_mul_sub, latchPosOfProjPos_def]
-    have hden : M * (R - |(0 : ℝ)|) ≠ 0 := by simp [hM.ne', hR.ne']
-    fun_prop (disch := assumption)
-  · exact continuous_abs.continuousAt
-  · unfold equilibriumLatchForce
-    simp [latchPosOfProjPos_zero]
-  · exact abs_zero
-  · rw [eventually_nhdsWithin_iff]
-    filter_upwards [Metric.ball_mem_nhds (0 : ℝ) hR] with s hs hsne
-    have hsR : |s| < R := by simpa [Real.dist_eq] using hs
-    have habs_ne : |s| ≠ 0 := abs_ne_zero.mpr hsne
-    refine ⟨?_, habs_ne⟩
-    rw [movingEquilibriumResidual_eq_zero_iff]
-    exact (isMovingLatchedEquilibrium_iff_eq_equilibriumLatchForce hm hM hsR).mpr rfl
 
 /-- Exact derivative of the equilibrium latch force $F_L^*(p)$ for $p \in (0, R)$:
 $$\frac{d F_L^*}{dp}(p) =
@@ -641,6 +644,13 @@ theorem hasDerivAt_movingFixedPointPos_zero {m M R k p₀ : ℝ}
     _ = C * |t| := by
       field_simp [habs_pos.ne']
 
+/-- At the bifurcation point $F_L = 0$, the moving fixed point trajectory $p^*(F_L)$ has
+left derivative $0$ along $(-\infty, 0]$ (matching $\Lambda(0, 0) = 0$ in Equation (9)). -/
+theorem hasDerivWithinAt_movingFixedPointPos_zero {m M R k p₀ : ℝ}
+    (hm : 0 < m) (hM : 0 < M) (hR : 0 < R) (hk : 0 < k) (hp₀ : R < p₀) :
+    HasDerivWithinAt (movingFixedPointPos m M R k p₀) 0 (Set.Iic 0) 0 :=
+  (hasDerivAt_movingFixedPointPos_zero hm hM hR hk hp₀).hasDerivWithinAt
+
 /-- The moving fixed-point position $p^*(F_L)$ is continuous at every $F_L < 0$. -/
 theorem continuousAt_movingFixedPointPos_of_neg {m M R k p₀ F_L : ℝ}
     (hm : 0 < m) (hM : 0 < M) (hR : 0 < R) (hk : 0 < k) (hp₀ : R < p₀) (hFL : F_L < 0) :
@@ -708,10 +718,10 @@ theorem continuousOn_movingFixedPointPos {m M R k p₀ : ℝ}
   · exact (hasDerivAt_movingFixedPointPos_zero hm hM hR hk hp₀).continuousAt.continuousWithinAt
   · exact (continuousAt_movingFixedPointPos_of_neg hm hM hR hk hp₀ hF_neg).continuousWithinAt
 
-/-- **Solution of the nominal ODE Equation (9)** (`\label{eq:nominal}`,
-`initial_submission.tex:534-549`): for every $F_L < 0$, the moving fixed-point trajectory
-$p^*(F_L) \in (0, R)$ is differentiable with exact derivative
-$\frac{dp^*}{dF_L}(F_L) = \frac{\Lambda(p^*(F_L), F_L)}{\Sigma(p^*(F_L), F_L) + \Pi(p^*(F_L))}$. -/
+/-- **Solution of the nominal ODE Equation (9)** (`initial_submission.tex:534-549`): for every
+$F_L < 0$, the moving fixed-point trajectory $p^*(F_L) \in (0, R)$ is differentiable with exact
+derivative $\frac{dp^*}{dF_L}(F_L) = \frac{\Lambda(p^*(F_L), F_L)}{\Sigma(p^*(F_L), F_L) +
+\Pi(p^*(F_L))}$. -/
 theorem hasDerivAt_movingFixedPointPos {m M R k p₀ F_L : ℝ}
     (hm : 0 < m) (hM : 0 < M) (hR : 0 < R) (hk : 0 < k) (hp₀ : R < p₀) (hFL : F_L < 0) :
     let p := movingFixedPointPos m M R k p₀ F_L
@@ -776,11 +786,64 @@ theorem not_exists_movingLatchedEquilibrium_of_pos {m M R k p₀ F_L : ℝ}
     (hm : 0 < m) (hM : 0 < M) (hk : 0 < k) (hp₀ : R < p₀) (hFL : 0 < F_L) :
     ¬∃ p ∈ Set.Ico 0 R, IsMovingLatchedEquilibrium m M R k p₀ F_L p := by
   rintro ⟨p, hp, heq⟩
-  have hle := latchForce_nonpos_of_movingLatchedEquilibrium hm hM hk hp₀ hp.2 heq
+  have hle := latchForce_nonpos_of_movingLatchedEquilibrium hm hM hk hp₀ hp.1 hp.2 heq
   linarith
 
-/-- **Proposition 4.1 (Bifurcation in the Latched Mode)**
-(`\label{prop:bifurcation}`, `initial_submission.tex:553-559`):
+/-- **Canonical bifurcation point at $F_{L,c} = 0$** (Definition 3,
+`initial_submission.tex:508-514`): the scalar moving-equilibrium residual
+`movingEquilibriumResidual m M R k p₀` has a bifurcation point at $F_L = 0$ in the sense of
+`Bifurcation.IsBifurcationPoint` from `PaperLib.Analysis.Bifurcation.Basic`, witnessed by the
+physical moving fixed-point branch $s \mapsto (-s^2, p^*(-s^2))$ converging to $(0, 0)$. -/
+theorem isBifurcationPoint_movingEquilibriumResidual_zero {m M R k p₀ : ℝ}
+    (hm : 0 < m) (hM : 0 < M) (hR : 0 < R) (hk : 0 < k) (hp₀ : R < p₀) :
+    Bifurcation.IsBifurcationPoint (movingEquilibriumResidual m M R k p₀) 0 := by
+  refine Bifurcation.IsBifurcationPoint.of_real_curve
+    (μ := fun s : ℝ => -(s ^ 2))
+    (x := fun s : ℝ => movingFixedPointPos m M R k p₀ (-(s ^ 2))) ?_ ?_ ?_ ?_ ?_ ?_
+  · unfold movingEquilibriumResidual
+    simp [latchPosOfProjPos_zero]
+  · exact (continuous_neg.comp (continuous_pow 2)).continuousAt
+  · exact ContinuousAt.comp (g := movingFixedPointPos m M R k p₀) (f := fun s : ℝ => -(s ^ 2))
+      (by simpa using (hasDerivAt_movingFixedPointPos_zero hm hM hR hk hp₀).continuousAt)
+      (continuous_neg.comp (continuous_pow 2)).continuousAt
+  · simp
+  · simp
+  · rw [eventually_nhdsWithin_iff]
+    filter_upwards with s hs
+    have hneg : -(s ^ 2) < 0 := neg_lt_zero.mpr (sq_pos_of_ne_zero hs)
+    have hspec := movingFixedPointPos_spec hm hM hR hk hp₀ hneg
+    refine ⟨?_, hspec.1.1.ne'⟩
+    rw [movingEquilibriumResidual_eq_zero_iff]
+    exact hspec.2
+
+/-- **Canonical bifurcation point at $F_{L,c} = 0$** (Definition 3,
+`initial_submission.tex:508-514`): the 1-DoF scalar projectile equilibrium residual
+`projectileEquilibriumResidual m M R k p₀` has $p^* = 0$ as a genuine global trivial branch
+(`isTrivialBranch_projectileEquilibriumResidual`) and undergoes a bifurcation at $F_L = 0$ in the
+sense of `Bifurcation.IsBifurcationPoint` from `PaperLib.Analysis.Bifurcation.Basic`, witnessed by
+the physical moving fixed-point branch $s \mapsto (-s^2, p^*(-s^2))$ converging to $(0, 0)$. -/
+theorem isBifurcationPoint_projectileEquilibriumResidual_zero {m M R k p₀ : ℝ}
+    (hm : 0 < m) (hM : 0 < M) (hR : 0 < R) (hk : 0 < k) (hp₀ : R < p₀) :
+    Bifurcation.IsBifurcationPoint (projectileEquilibriumResidual m M R k p₀) 0 := by
+  refine Bifurcation.IsBifurcationPoint.of_real_curve
+    (μ := fun s : ℝ => -(s ^ 2))
+    (x := fun s : ℝ => movingFixedPointPos m M R k p₀ (-(s ^ 2))) ?_ ?_ ?_ ?_ ?_ ?_
+  · exact isTrivialBranch_projectileEquilibriumResidual m M R k p₀ 0
+  · exact (continuous_neg.comp (continuous_pow 2)).continuousAt
+  · exact ContinuousAt.comp (g := movingFixedPointPos m M R k p₀) (f := fun s : ℝ => -(s ^ 2))
+      (by simpa using (hasDerivAt_movingFixedPointPos_zero hm hM hR hk hp₀).continuousAt)
+      (continuous_neg.comp (continuous_pow 2)).continuousAt
+  · simp
+  · simp
+  · rw [eventually_nhdsWithin_iff]
+    filter_upwards with s hs
+    have hneg : -(s ^ 2) < 0 := neg_lt_zero.mpr (sq_pos_of_ne_zero hs)
+    have hspec := movingFixedPointPos_spec hm hM hR hk hp₀ hneg
+    refine ⟨?_, hspec.1.1.ne'⟩
+    rw [projectileEquilibriumResidual_eq_zero_iff hspec.1.1.le (by linarith [hspec.1.2])]
+    exact Or.inr (Or.inr hspec.2)
+
+/-- **Proposition 4.1 (Bifurcation in the Latched Mode)** (`initial_submission.tex:553-559`):
 1. For every $\beta > 0$ and every $F_L^* \in [-\beta, 0)$, the moving fixed point
    $p^*(F_L^*) \in (0, R)$ exists, satisfies Equation (3), is differentiable and genuinely solves
    the nominal ODE Equation (9) with strictly negative derivative
@@ -805,12 +868,14 @@ theorem movingFixedPoint_bifurcation {m M R k p₀ : ℝ}
       StrictAntiOn (movingFixedPointPos m M R k p₀) (Set.Iic 0) ∧
       HasFixedPointVanishingBifurcation (Set.Ico 0 R)
         (IsMovingLatchedEquilibrium m M R k p₀) 0 ∧
-      Bifurcation.IsBifurcationPoint (movingEquilibriumResidual m M R k p₀) 0 := by
+      Bifurcation.IsBifurcationPoint (movingEquilibriumResidual m M R k p₀) 0 ∧
+      Bifurcation.IsBifurcationPoint (projectileEquilibriumResidual m M R k p₀) 0 := by
   refine ⟨?_, movingFixedPointPos_zero m M R k p₀,
     continuousOn_movingFixedPointPos hm hM hR hk hp₀,
     hasDerivAt_movingFixedPointPos_zero hm hM hR hk hp₀,
     movingFixedPointPos_strictAntiOn hm hM hR hk hp₀, ?_,
-    isBifurcationPoint_movingEquilibriumResidual_zero hm hM hR⟩
+    isBifurcationPoint_movingEquilibriumResidual_zero hm hM hR hk hp₀,
+    isBifurcationPoint_projectileEquilibriumResidual_zero hm hM hR hk hp₀⟩
   · intro β _ F_L hFL
     have hspec := movingFixedPointPos_spec hm hM hR hk hp₀ hFL.2
     exact ⟨hspec.1, hspec.2,
@@ -824,7 +889,7 @@ theorem movingFixedPoint_bifurcation {m M R k p₀ : ℝ}
       rintro q ⟨hqIco, hqNe, hqEq⟩
       exact huniq q ⟨⟨lt_of_le_of_ne hqIco.1 hqNe.symm, hqIco.2⟩, hqEq⟩
     · intro p hp
-      exact movingLatchedEquilibrium_zero_iff hM hk hp₀ hp.1 hp.2.le
+      exact movingLatchedEquilibrium_zero_iff hm hM hk hp₀ hp.1 hp.2.le
     · intro F_L hFL
       exact not_exists_movingLatchedEquilibrium_of_pos hm hM hk hp₀ hFL
 
@@ -832,20 +897,20 @@ theorem movingFixedPoint_bifurcation {m M R k p₀ : ℝ}
 
 /-- The open set $U = \{(p^*, F_L^*) \in \mathbb{R}^2 \mid \Sigma + \Pi < 0\}$ where the
 denominator of the nominal equation is strictly negative (`initial_submission.tex:569`). -/
-def nominalNegDenomSet (m M R k p₀ : ℝ) : Set (ℝ × ℝ) :=
+@[expose] def nominalNegDenomSet (m M R k p₀ : ℝ) : Set (ℝ × ℝ) :=
   {q | nominalSigma M R q.1 q.2 + nominalPi m R k p₀ q.1 < 0}
 
 /-- The open set $U_{\mathrm{paper}} = \{(p^*, F_L^*) \in \mathbb{R}^2 \mid
 \Sigma + \Pi_{\mathrm{paper}} < 0\}$ using the displayed expression $\Pi_{\mathrm{paper}}$ from
 `initial_submission.tex:547`. -/
-def nominalNegDenomSetPaper (m M R k p₀ : ℝ) : Set (ℝ × ℝ) :=
+@[expose] def nominalNegDenomSetPaper (m M R k p₀ : ℝ) : Set (ℝ × ℝ) :=
   {q | nominalSigma M R q.1 q.2 + nominalPiPaper m R k p₀ q.1 < 0}
 
 /-- The planar invariant $h_{1,\mathrm{true}}(p^*, F_L^*) =
 \mathrm{A}_{\mathrm{true}}\Delta_{\mathrm{true}} - \mathrm{B}_{\mathrm{true}}\Gamma_{\mathrm{true}}$
 of the true Fréchet Jacobian of `latchedVectorField` evaluated at
 $l^* = \sqrt{R^2 - (R - p^*)^2}$. -/
-noncomputable def truePlanarSaddleH1 (m M R k p₀ : ℝ) (q : ℝ × ℝ) : ℝ :=
+@[expose] noncomputable def truePlanarSaddleH1 (m M R k p₀ : ℝ) (q : ℝ × ℝ) : ℝ :=
   let l := latchPosOfProjPos R q.1
   saddleH1 (trueJacobianA m M R k p₀ q.2 q.1 l) (trueJacobianB m M R k p₀ q.2 q.1 l)
     (trueJacobianGamma m M R k p₀ q.2 q.1 l) (trueJacobianDelta m M R k p₀ q.2 q.1 l)
@@ -853,32 +918,35 @@ noncomputable def truePlanarSaddleH1 (m M R k p₀ : ℝ) (q : ℝ × ℝ) : ℝ
 /-- The planar invariant $h_{2,\mathrm{true}}(p^*, F_L^*) =
 \mathrm{A}_{\mathrm{true}} + \Delta_{\mathrm{true}}$ of the true Fréchet Jacobian of
 `latchedVectorField` evaluated at $l^* = \sqrt{R^2 - (R - p^*)^2}$. -/
-noncomputable def truePlanarSaddleH2 (m M R k p₀ : ℝ) (q : ℝ × ℝ) : ℝ :=
+@[expose] noncomputable def truePlanarSaddleH2 (m M R k p₀ : ℝ) (q : ℝ × ℝ) : ℝ :=
   let l := latchPosOfProjPos R q.1
   saddleH2 (trueJacobianA m M R k p₀ q.2 q.1 l) (trueJacobianDelta m M R k p₀ q.2 q.1 l)
 
-/-- The planar saddle set $S_{\mathrm{true}} \subseteq \mathbb{R}^2$ for the true Fréchet
-Jacobian of `latchedVectorField`. -/
-def truePlanarSaddleSet (m M R k p₀ : ℝ) : Set (ℝ × ℝ) :=
-  {q | IsInSaddleSet (truePlanarSaddleH1 m M R k p₀ q) (truePlanarSaddleH2 m M R k p₀ q)}
+/-- The physical-domain planar saddle set
+$S_{\mathrm{true}} \subseteq [0, 2R] \times \mathbb{R}$ for the true Fréchet Jacobian of
+`latchedVectorField`. -/
+@[expose] def truePlanarSaddleSet (m M R k p₀ : ℝ) : Set (ℝ × ℝ) :=
+  {q | 0 ≤ q.1 ∧ q.1 ≤ 2 * R ∧
+    IsInSaddleSet (truePlanarSaddleH1 m M R k p₀ q) (truePlanarSaddleH2 m M R k p₀ q)}
 
 /-- The planar invariant $h_1(p^*, F_L^*) = \mathrm{A}\Delta - \mathrm{B}\Gamma$ of the displayed
 Equation (7) entries evaluated at $l^* = \sqrt{R^2 - (R - p^*)^2}$. -/
-noncomputable def planarSaddleH1 (m M R k p₀ : ℝ) (q : ℝ × ℝ) : ℝ :=
+@[expose] noncomputable def planarSaddleH1 (m M R k p₀ : ℝ) (q : ℝ × ℝ) : ℝ :=
   let l := latchPosOfProjPos R q.1
   saddleH1 (jacobianA m M R k p₀ q.2 q.1 l) (jacobianB m M R q.2 q.1 l)
     (jacobianGamma m M R k p₀ q.2 q.1 l) (jacobianDelta m M R k p₀ q.2 q.1 l)
 
 /-- The planar invariant $h_2(p^*, F_L^*) = \mathrm{A} + \Delta$ of the displayed Equation (7)
 entries evaluated at $l^* = \sqrt{R^2 - (R - p^*)^2}$. -/
-noncomputable def planarSaddleH2 (m M R k p₀ : ℝ) (q : ℝ × ℝ) : ℝ :=
+@[expose] noncomputable def planarSaddleH2 (m M R k p₀ : ℝ) (q : ℝ × ℝ) : ℝ :=
   let l := latchPosOfProjPos R q.1
   saddleH2 (jacobianA m M R k p₀ q.2 q.1 l) (jacobianDelta m M R k p₀ q.2 q.1 l)
 
-/-- The planar saddle set $S \subseteq \mathbb{R}^2$ from Lemma 3.3 and Corollary 4.1.1
-(`initial_submission.tex:431, 574`). -/
-def planarSaddleSet (m M R k p₀ : ℝ) : Set (ℝ × ℝ) :=
-  {q | IsInSaddleSet (planarSaddleH1 m M R k p₀ q) (planarSaddleH2 m M R k p₀ q)}
+/-- The physical-domain planar saddle set $S \subseteq [0, 2R] \times \mathbb{R}$ from Lemma 3.3
+and Corollary 4.1.1 (`initial_submission.tex:431, 574`). -/
+@[expose] def planarSaddleSet (m M R k p₀ : ℝ) : Set (ℝ × ℝ) :=
+  {q | 0 ≤ q.1 ∧ q.1 ≤ 2 * R ∧
+    IsInSaddleSet (planarSaddleH1 m M R k p₀ q) (planarSaddleH2 m M R k p₀ q)}
 
 private lemma origin_denom_ne_zero {m M R : ℝ} (hm : 0 < m) (hM : 0 < M) (hR : 0 < R) :
     let d := (Real.sqrt (R ^ 2 - (R - (0 : ℝ)) ^ 2)) ^ 2 * m + M * ((0 : ℝ) - R) ^ 2
@@ -906,19 +974,23 @@ private lemma continuousAt_truePlanarSaddleH2_origin {m M R k p₀ : ℝ}
 
 /-- **Corollary 4.1.1 (True Fréchet Jacobian)** (`initial_submission.tex:572-589`): for **all**
 physical parameters $m, M, R, k > 0$ and $p_0 > R$ (with no restriction $m < 1$ or $p_0 > 4R$),
-there exists an open neighborhood $V \subseteq \mathbb{R}^2$ of $(p^*, F_L^*) = (0, 0)$ such that
-$V \subseteq U \cap S_{\mathrm{true}}$, every $(p^*, F_L^*) \in V$ has genuine real saddle
-eigenvalues under the true Fréchet Jacobian of `latchedVectorField`, and the latched system
-undergoes a saddle-node vanishing bifurcation at $(p^*, F_L^*) = (0, 0)$. -/
+there exists an open neighborhood $V \subseteq \mathbb{R}^2$ of $(p^*, F_L^*) = (0, 0)$ whose
+physical-domain restriction $V \cap ([0, R) \times \mathbb{R})$ satisfies
+$V \cap ([0, R) \times \mathbb{R}) \subseteq U \cap S_{\mathrm{true}}$, every point in
+$V \cap ([0, R) \times \mathbb{R})$ has genuine real saddle eigenvalues under the true Fréchet
+Jacobian of `latchedVectorField`, and the latched system undergoes a saddle-node vanishing
+bifurcation at $(p^*, F_L^*) = (0, 0)$. -/
 theorem corollary_bifurcation_trueJacobian {m M R k p₀ : ℝ}
     (hm : 0 < m) (hM : 0 < M) (hR : 0 < R) (hk : 0 < k) (hp₀ : R < p₀) :
     (∃ V : Set (ℝ × ℝ), IsOpen V ∧ ((0 : ℝ), (0 : ℝ)) ∈ V ∧
-      V ⊆ nominalNegDenomSet m M R k p₀ ∩ truePlanarSaddleSet m M R k p₀ ∧
-      ∀ q ∈ V, HasRealSaddleEigenvalues
+      V ∩ (Set.Ico 0 R ×ˢ Set.univ) ⊆
+        nominalNegDenomSet m M R k p₀ ∩ truePlanarSaddleSet m M R k p₀ ∧
+      ∀ q ∈ V ∩ (Set.Ico 0 R ×ˢ Set.univ), HasRealSaddleEigenvalues
         (truePlanarSaddleH1 m M R k p₀ q) (truePlanarSaddleH2 m M R k p₀ q)) ∧
       HasFixedPointVanishingBifurcation (Set.Ico 0 R)
         (IsMovingLatchedEquilibrium m M R k p₀) 0 ∧
-      Bifurcation.IsBifurcationPoint (movingEquilibriumResidual m M R k p₀) 0 := by
+      Bifurcation.IsBifurcationPoint (movingEquilibriumResidual m M R k p₀) 0 ∧
+      Bifurcation.IsBifurcationPoint (projectileEquilibriumResidual m M R k p₀) 0 := by
   have hbif := movingFixedPoint_bifurcation hm hM hR hk hp₀
   refine ⟨?_, hbif.2.2.2.2.2.1, hbif.2.2.2.2.2.2⟩
   have hU_open : IsOpen (nominalNegDenomSet m M R k p₀) := by
@@ -933,11 +1005,11 @@ theorem corollary_bifurcation_trueJacobian {m M R k p₀ : ℝ}
     exact mul_pos (mul_pos (mul_pos (sq_pos_of_pos hm) (sq_pos_of_pos (lt_trans hR hp₀))) hR)
       (sq_pos_of_pos hk)
   have heq0 : IsMovingLatchedEquilibrium m M R k p₀ 0 0 :=
-    (movingLatchedEquilibrium_zero_iff hM hk hp₀ le_rfl hR.le).mpr rfl
+    (movingLatchedEquilibrium_zero_iff hm hM hk hp₀ le_rfl hR.le).mpr rfl
   have hH1_zero : truePlanarSaddleH1 m M R k p₀ (0, 0) = 0 :=
-    trueSaddleH1_eq_zero_of_movingLatchedEquilibrium hm hM hR heq0
+    trueSaddleH1_eq_zero_of_movingLatchedEquilibrium hm hM le_rfl hR heq0
   have hH2_pos : 0 < truePlanarSaddleH2 m M R k p₀ (0, 0) :=
-    trueSaddleH2_pos_of_movingLatchedEquilibrium hm hM hk hp₀ hR heq0
+    trueSaddleH2_pos_of_movingLatchedEquilibrium hm hM hk hp₀ le_rfl hR heq0
   have hdisc_pos :
       0 < (truePlanarSaddleH2 m M R k p₀ (0, 0)) ^ 2 -
         4 * truePlanarSaddleH1 m M R k p₀ (0, 0) := by
@@ -959,18 +1031,18 @@ theorem corollary_bifurcation_trueJacobian {m M R k p₀ : ℝ}
   rcases mem_nhds_iff.mp hWd_nhds with ⟨W_d, hWd_sub, hWd_open, hWd_mem⟩
   refine ⟨nominalNegDenomSet m M R k p₀ ∩ (W₂ ∩ W_d),
     hU_open.inter (hW₂_open.inter hWd_open), ⟨hU_mem, hW₂_mem, hWd_mem⟩, ?_, ?_⟩
-  · rintro q ⟨hqU, hq₂, _⟩
-    refine ⟨hqU, ?_⟩
+  · rintro q ⟨⟨hqU, hq₂, _⟩, hqIco, _⟩
+    refine ⟨hqU, hqIco.1, by linarith [hqIco.2], ?_⟩
     by_cases h1 : truePlanarSaddleH1 m M R k p₀ q < 0
     · exact Or.inl h1
     · exact Or.inr ⟨not_lt.mp h1, hW₂_sub hq₂⟩
-  · rintro q ⟨_, hq₂, hqd⟩
+  · rintro q ⟨⟨_, hq₂, hqd⟩, _⟩
     rw [hasRealSaddleEigenvalues_iff]
     by_cases h1 : truePlanarSaddleH1 m M R k p₀ q < 0
     · exact Or.inl h1
     · exact Or.inr ⟨not_lt.mp h1, hW₂_sub hq₂, (hWd_sub hqd).le⟩
 
-/-- **Errata note on Corollary 4.1.1 (`initial_submission.tex:577-579`)**: at
+/-- **Discrepancy note on Corollary 4.1.1 (`initial_submission.tex:577-579`)**: at
 $(p^*, F_L^*) = (0, 0)$, the displayed denominator $\Sigma + \Pi_{\mathrm{paper}}$ equals
 $m^2(4R - p_0)p_0 R k^2$, which is strictly positive (rather than $< 0$) whenever
 $p_0 \in (R, 4R)$ and $m, R, k > 0$. -/
@@ -1016,11 +1088,13 @@ private lemma planarSaddleH1_origin_eq {m M R k p₀ : ℝ}
 /-- **Corollary 4.1.1 (Displayed Eq. (7) entries with true implicit-derivative denominator $\Pi$)**
 (`initial_submission.tex:572-589`): for any design parameters with $0 < m < 1$, $0 < M$, $0 < R$,
 $0 < k$, and $p_0 > R$, there exists an open neighborhood $V \subseteq \mathbb{R}^2$ of
-$(p^*, F_L^*) = (0, 0)$ such that $V \subseteq U \cap S$. -/
+$(p^*, F_L^*) = (0, 0)$ whose physical-domain restriction $V \cap ([0, R) \times \mathbb{R})$
+satisfies $V \cap ([0, R) \times \mathbb{R}) \subseteq U \cap S$. -/
 theorem exists_open_nhds_zero_subset_nominalNegDenomSet_inter_saddleSet {m M R k p₀ : ℝ}
     (hm_pos : 0 < m) (hm_lt : m < 1) (hM : 0 < M) (hR : 0 < R) (hk : 0 < k) (hp₀ : R < p₀) :
     ∃ V : Set (ℝ × ℝ), IsOpen V ∧ ((0 : ℝ), (0 : ℝ)) ∈ V ∧
-      V ⊆ nominalNegDenomSet m M R k p₀ ∩ planarSaddleSet m M R k p₀ := by
+      V ∩ (Set.Ico 0 R ×ˢ Set.univ) ⊆
+        nominalNegDenomSet m M R k p₀ ∩ planarSaddleSet m M R k p₀ := by
   have hU_open : IsOpen (nominalNegDenomSet m M R k p₀) := by
     unfold nominalNegDenomSet nominalSigma nominalPi
     exact isOpen_lt (by fun_prop) continuous_const
@@ -1045,18 +1119,20 @@ theorem exists_open_nhds_zero_subset_nominalNegDenomSet_inter_saddleSet {m M R k
     hH1_cont.preimage_mem_nhds (Iio_mem_nhds hH1_neg)
   rcases mem_nhds_iff.mp hS_nhds with ⟨W, hW_sub, hW_open, hW_mem⟩
   refine ⟨nominalNegDenomSet m M R k p₀ ∩ W, hU_open.inter hW_open, ⟨hU_mem, hW_mem⟩, ?_⟩
-  rintro q ⟨hqU, hqW⟩
-  exact ⟨hqU, Or.inl (hW_sub hqW)⟩
+  rintro q ⟨⟨hqU, hqW⟩, hqIco, _⟩
+  exact ⟨hqU, hqIco.1, by linarith [hqIco.2], Or.inl (hW_sub hqW)⟩
 
 /-- **Corollary 4.1.1 (Displayed Eq. (7) entries with displayed $\Pi_{\mathrm{paper}}$ and
 $p_0 > 4R$)** (`initial_submission.tex:572-589`): for any design parameters with $0 < m < 1$,
 $0 < M$, $0 < R$, $0 < k$, and $p_0 > 4R$, there exists an open neighborhood
-$V \subseteq \mathbb{R}^2$ of $(p^*, F_L^*) = (0, 0)$ such that
-$V \subseteq U_{\mathrm{paper}} \cap S$. -/
+$V \subseteq \mathbb{R}^2$ of $(p^*, F_L^*) = (0, 0)$ whose physical-domain restriction
+$V \cap ([0, R) \times \mathbb{R})$ satisfies
+$V \cap ([0, R) \times \mathbb{R}) \subseteq U_{\mathrm{paper}} \cap S$. -/
 theorem exists_open_nhds_zero_subset_nominalNegDenomSetPaper_inter_saddleSet {m M R k p₀ : ℝ}
     (hm_pos : 0 < m) (hm_lt : m < 1) (hM : 0 < M) (hR : 0 < R) (hk : 0 < k) (hp₀ : 4 * R < p₀) :
     ∃ V : Set (ℝ × ℝ), IsOpen V ∧ ((0 : ℝ), (0 : ℝ)) ∈ V ∧
-      V ⊆ nominalNegDenomSetPaper m M R k p₀ ∩ planarSaddleSet m M R k p₀ := by
+      V ∩ (Set.Ico 0 R ×ˢ Set.univ) ⊆
+        nominalNegDenomSetPaper m M R k p₀ ∩ planarSaddleSet m M R k p₀ := by
   have hU_open : IsOpen (nominalNegDenomSetPaper m M R k p₀) := by
     unfold nominalNegDenomSetPaper nominalSigma nominalPiPaper
     exact isOpen_lt (by fun_prop) continuous_const
@@ -1083,21 +1159,21 @@ theorem exists_open_nhds_zero_subset_nominalNegDenomSetPaper_inter_saddleSet {m 
     hH1_cont.preimage_mem_nhds (Iio_mem_nhds hH1_neg)
   rcases mem_nhds_iff.mp hS_nhds with ⟨W, hW_sub, hW_open, hW_mem⟩
   refine ⟨nominalNegDenomSetPaper m M R k p₀ ∩ W, hU_open.inter hW_open, ⟨hU_mem, hW_mem⟩, ?_⟩
-  rintro q ⟨hqU, hqW⟩
-  exact ⟨hqU, Or.inl (hW_sub hqW)⟩
+  rintro q ⟨⟨hqU, hqW⟩, hqIco, _⟩
+  exact ⟨hqU, hqIco.1, by linarith [hqIco.2], Or.inl (hW_sub hqW)⟩
 
 /-- The displayed algebraic formula for $h_1$ in Equation (10)
 (`initial_submission.tex:582`). -/
-noncomputable def saddleH1OriginFormula (m M R k p₀ : ℝ) : ℝ :=
+@[expose] noncomputable def saddleH1OriginFormula (m M R k p₀ : ℝ) : ℝ :=
   k ^ 2 * p₀ * (m + M * R) / (m * (m + M) ^ 2 * R ^ 2) *
     (1 + M * (2 * (1 - M * R ^ 2) * p₀ - R) / (m * (m + M) ^ 2 * R ^ 3))
 
 /-- The natural-length threshold $\frac{m(m + M)^2 R^2 - R}{2M(MR^2 - 1)}$ in Equation (11)
 (`initial_submission.tex:586`). -/
-noncomputable def saddleH1OriginBound (m M R : ℝ) : ℝ :=
+@[expose] noncomputable def saddleH1OriginBound (m M R : ℝ) : ℝ :=
   (m * (m + M) ^ 2 * R ^ 2 - R) / (2 * M * (M * R ^ 2 - 1))
 
-/-- **Errata witness for Equation (10)** (`initial_submission.tex:582`): at the Section 5
+/-- **Discrepancy witness for Equation (10)** (`initial_submission.tex:582`): at the Section 5
 simulation parameters $(m, M, R, k, p_0) = (1, 5, 5, 1, 10)$, the displayed Equation (10)
 expression `saddleH1OriginFormula` evaluates to a strictly negative value, whereas both the true
 Fréchet Jacobian invariant `truePlanarSaddleH1` and the displayed Equation (7) invariant
@@ -1119,7 +1195,7 @@ theorem eq10_ne_truePlanarSaddleH1_origin :
   unfold saddleH1OriginFormula
   norm_num
 
-/-- **Errata witness for the displayed saddle set at the origin**: at the benchmark parameters
+/-- **Discrepancy witness for the displayed saddle set at the origin**: at the benchmark parameters
 $(m, M, R, k, p_0) = (1, 5, 5, 1, 10)$, the origin $(p^*, F_L^*) = (0, 0)$ does not lie in the
 displayed Equation (7) saddle set `planarSaddleSet` (since `planarSaddleH1` vanishes and
 `planarSaddleH2` is strictly negative there), whereas it does lie in the true Fréchet Jacobian
@@ -1134,14 +1210,13 @@ theorem sim_not_mem_planarSaddleSet_origin :
     simp only [saddleH2_def, jacobianA_def, jacobianDelta_def, latchPosOfProjPos_zero]
     norm_num
   refine ⟨?_, ?_⟩
-  · intro hmem
-    rcases hmem with hneg | ⟨_, hpos⟩
+  · rintro ⟨_, _, hneg | ⟨_, hpos⟩⟩
     · linarith
     · linarith
   · rcases (corollary_bifurcation_trueJacobian (m := 1) (M := 5) (R := 5) (k := 1) (p₀ := 10)
         (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)).1 with
       ⟨V, _, h0V, hVsub, _⟩
-    exact (hVsub h0V).2
+    exact (hVsub ⟨h0V, ⟨le_rfl, by norm_num⟩, trivial⟩).2
 
 /-- The Section 5 numerical simulation design parameters
 $(m, M, R, k, p_0) = (1, 5, 5, 1, 10)$ satisfy $p_0 \in (R, 4R)$, Equation (11), and
@@ -1197,8 +1272,9 @@ theorem sim_trueSaddle_at_neg15 :
   have hspec := movingFixedPointPos_spec
     (by norm_num : (0 : ℝ) < 1) (by norm_num : (0 : ℝ) < 5) (by norm_num : (0 : ℝ) < 5)
     (by norm_num : (0 : ℝ) < 1) (by norm_num : (5 : ℝ) < 10) (by norm_num : (-15 : ℝ) < 0)
-  exact trueJacobian_hasRealSaddleEigenvalues_of_movingLatchedEquilibrium
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) hspec.1.2 hspec.2
+  have hh := trueJacobian_hasRealSaddleEigenvalues_of_movingLatchedEquilibrium
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) hspec.1.1.le hspec.1.2 hspec.2
+  exact ⟨⟨hspec.1.1.le, by linarith [hspec.1.2], hh.1⟩, hh.2⟩
 
 /-- **Section 5 Saddle Verification (Displayed Equation (7) entries)**
 (`initial_submission.tex:653-659`): at the benchmark point $(p^*, F_L^*) = (4.64383, -15)$ with
@@ -1261,7 +1337,7 @@ theorem sim_saddle_at_neg15 :
     rw [hl_sq]
     linarith [hl_low, hl_high]
   have hS : ((4.64383 : ℝ), (-15 : ℝ)) ∈ planarSaddleSet 1 5 5 1 10 :=
-    Or.inr ⟨hH1_pos.le, hH2_pos⟩
-  exact ⟨hS, (hasRealSaddleEigenvalues_iff_isInSaddleSet_of_disc_nonneg hdisc_nonneg).mpr hS⟩
+    ⟨by norm_num, by norm_num, Or.inr ⟨hH1_pos.le, hH2_pos⟩⟩
+  exact ⟨hS, (hasRealSaddleEigenvalues_iff_isInSaddleSet_of_disc_nonneg hdisc_nonneg).mpr hS.2.2⟩
 
 end Papers.arxiv_2405_18421

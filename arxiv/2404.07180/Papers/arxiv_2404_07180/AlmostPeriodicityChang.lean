@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luka Milićević, "Good bounds for sets
-   lacking skew corners", arXiv:2404.07180, https://arxiv.org/abs/2404.07180v1. Original paper
+   lacking skew corners", arXiv:2404.07180, https://arxiv.org/abs/2404.07180v2. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Analysis.Fourier.FiniteAbelian.PontryaginDuality
 
 This module develops the discrete Fourier smoothing bounds and the smooth relative Chang's lemma
 on regular chordal Bohr sets in `ZMod N` for Luka Milićević's paper *Good bounds for sets lacking
-skew corners* (`arXiv:2404.07180v1`) under standard Lean axioms:
+skew corners* (`arXiv:2404.07180v2`) under standard Lean axioms:
 
 1. **Discrete Fourier transform, Parseval energy, and iterated-difference smoothing** (`setDFT`,
    `smoothConv`, `sum_sq_smoothConv_shift_le`, `sum_pow_smoothConv_sub_convDensity_le`): Fourier

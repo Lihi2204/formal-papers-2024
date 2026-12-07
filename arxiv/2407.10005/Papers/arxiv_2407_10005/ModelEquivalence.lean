@@ -16,7 +16,7 @@ public import Papers.arxiv_2407_10005.PolynomialMoments
 /-!
 # Model Equivalence among PGD, WPGD, Linear Attention, and H3 SSM
 
-Formalizes Lemma 3, Lemma 4, and Proposition 1 of Section 2 and Appendix A: under Assumptions 1
+Formalizes Lemma 4, Lemma 5, and Proposition 1 of Section 2 and Appendix A: under Assumptions 1
 and 2 (`HasZeroOddDataMoments` and `HasIndependentZeroOddNoise`), optimizing single-layer linear
 attention has the same optimal population risk as one-step PGD, optimizing the gated-convolution
 H3 SSM has the same optimal population risk as one-step WPGD, and under demonstration
@@ -29,14 +29,14 @@ by the all-ones filter in H3 SSM).
   `Papers.arxiv_2407_10005.pgdRisk_attEffectiveWeight_le_attRisk`,
   `Papers.arxiv_2407_10005.optAttRisk_eq_optPgdRisk`,
   `Papers.arxiv_2407_10005.attResidual_ae_eq_zero_of_attRisk_eq_opt`:
-  Lemma 3, risk identity, reduction, and `a.e.` residual vanishing.
+  Lemma 4, risk identity, reduction, and `a.e.` residual vanishing.
 - `Papers.arxiv_2407_10005.ssmRisk_eq_wpgdRisk_add_sq`,
   `Papers.arxiv_2407_10005.wpgdRisk_ssmEffective_le_ssmRisk`,
   `Papers.arxiv_2407_10005.optSsmRisk_eq_optWpgdRisk`,
   `Papers.arxiv_2407_10005.wpgdRisk_eq_pgdRisk_meanWeight_add_sq`,
   `Papers.arxiv_2407_10005.optWpgdRisk_eq_optPgdRisk`,
   `Papers.arxiv_2407_10005.optSsmRisk_eq_optPgdRisk`:
-  Lemma 4 (`\eqref{lemma ssm=wpgd eq1}`, `\eqref{lemma ssm=wpgd eq2}`).
+  Lemma 5 (Eq. (22), Eq. (23)).
 - `Papers.arxiv_2407_10005.optRisk_equivalence`,
   `Papers.arxiv_2407_10005.ssmRisk_allOnesFilter_eq_optSsmRisk`,
   `Papers.arxiv_2407_10005.optSsmRisk_allOnesFilter_eq_optSsmRisk`,
@@ -48,17 +48,16 @@ by the all-ones filter in H3 SSM).
 
 ## Source correspondence
 
-- `sec/setup.tex`: `\label{lemma:eqv}` (lines 168–182).
+- `sec/setup.tex`: Proposition 1 (lines 168–182).
 - `app/simplified.tex`:
-  `\label{lemma gd=att}`, `\eqref{gd=att eq 2}`, `\eqref{lemma ssm=wpgd eq1}`,
-  `\eqref{lemma ssm=wpgd eq2}`.
+  Lemma 4, Eq. (20), Eq. (22), Eq. (23).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Matrix
 open scoped Matrix
@@ -67,7 +66,7 @@ namespace Papers.arxiv_2407_10005
 
 variable {Ω : Type*} [MeasurableSpace Ω] {n d : ℕ}
 
-/-! ### 1. Lemma 3: Equivalence between linear attention and 1-step PGD -/
+/-! ### 1. Lemma 4: Equivalence between linear attention and 1-step PGD -/
 
 /-- Under `HasZeroOddDataMoments` and `HasIndependentZeroOddNoise`, the linear attention risk
 splits orthogonally into the effective 1-step PGD risk plus the squared residual norm. -/
@@ -148,7 +147,7 @@ theorem attResidual_ae_eq_zero_of_attRisk_eq_opt {P : Measure Ω}
   refine ⟨hpgd_eq, hae_sq.mono fun ω hω ↦ ?_⟩
   exact sq_eq_zero_iff.mp hω
 
-/-! ### 2. Lemma 4: Equivalence among H3 SSM, WPGD, and PGD -/
+/-! ### 2. Lemma 5: Equivalence among H3 SSM, WPGD, and PGD -/
 
 /-- Under `HasZeroOddDataMoments` and `HasIndependentZeroOddNoise`, the H3 SSM risk splits
 orthogonally into the effective 1-step WPGD risk plus the squared residual norm. -/
@@ -451,7 +450,7 @@ theorem optSsmRisk_allOnesFilter_eq_optSsmRisk {P : Measure Ω}
     rintro r ⟨Wk, Wq, Wv, v, rfl⟩
     exact optSsmRisk_le P X x β ξ ξ_query Wk Wq Wv v (fun _ ↦ 1)
 
-/-- Proposition 1 (`\label{lemma:eqv}`, `sec/setup.tex:179`) stated directly under the conditional
+/-- Proposition 1 (`sec/setup.tex:179`) stated directly under the conditional
 i.i.d. demonstration hypothesis given `(x, β)` and conditional factorization of `ξ_query`. -/
 theorem optRisk_equivalence_of_condIndep {P : Measure Ω} [IsFiniteMeasure P]
     {X : Ω → Matrix (Fin n) (Fin d) ℝ} {x β : Ω → Fin d → ℝ}
@@ -494,7 +493,7 @@ theorem optRisk_equivalence_of_condIndep {P : Measure Ω} [IsFiniteMeasure P]
   exact ⟨heq.1, heq.2.1, (heq.2.2 h_exch).1,
     optSsmRisk_allOnesFilter_eq_optSsmRisk h_data h_noise h_exch, (heq.2.2 h_exch).2⟩
 
-/-- Proposition 1 (`\label{lemma:eqv}`, `sec/setup.tex:179`) under conditional i.i.d.
+/-- Proposition 1 (`sec/setup.tex:179`) under conditional i.i.d.
 demonstrations given `(x, β)` and query noise `ξ_query` independent of `(X, x, β, ξ)`. -/
 theorem optRisk_equivalence_of_condIndep_indepQuery {P : Measure Ω} [IsProbabilityMeasure P]
     {X : Ω → Matrix (Fin n) (Fin d) ℝ} {x β : Ω → Fin d → ℝ}
@@ -529,7 +528,7 @@ theorem optRisk_equivalence_of_condIndep_indepQuery {P : Measure Ω} [IsProbabil
     optSsmRisk_allOnesFilter_eq_optSsmRisk h_data h_noise h_exch, (heq.2.2 h_exch).2⟩
 
 /-- Standard-Borel Mathlib `iCondIndepFun` / `condDistrib` / `CondIndepFun` formulation of
-Proposition 1 (`\label{lemma:eqv}`, `sec/setup.tex:179`). -/
+Proposition 1 (`sec/setup.tex:179`). -/
 theorem optRisk_equivalence_of_condIndepFun [StandardBorelSpace Ω]
     {P : Measure Ω} [IsFiniteMeasure P]
     {X : Ω → Matrix (Fin n) (Fin d) ℝ} {x β : Ω → Fin d → ℝ}

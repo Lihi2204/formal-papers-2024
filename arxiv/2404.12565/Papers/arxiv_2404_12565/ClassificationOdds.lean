@@ -57,7 +57,7 @@ coincidence mutual information and near-coincidence mutual information.
 ## Source correspondence
 
 In `main.tex` (`arXiv:2404.12565v1`):
-- Section 2.1 & Appendix C.1 (`main.tex:173-191`, `main.tex:416-447`, Eqs. 11–14, C1–C10):
+- Section 2.1 & Appendix C.1 (`main.tex:173-191`, `main.tex:416-447`, Eqs. 12–14, C1–C10):
   `mixtureSeqProb`, `exactMatchProbSpecific`, `exactMatchProbBackground`,
   `exactMatchProbBackground_eq_coincidence`, `single_epitope_posterior_odds_of_eq`,
   `single_epitope_posterior_odds`.
@@ -82,7 +82,7 @@ In `main.tex` (`arXiv:2404.12565v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -105,7 +105,7 @@ variable {α : Type*}
 $P(\sigma) = P(\pi) P(\sigma \mid \pi) + P(B) P(\sigma \mid B)$ of observing sequence $\sigma$
 from an epitope-specific component `pSpec` with weight `pPi` or background `pBg` with weight
 `pB`. -/
-def mixtureSeqProb (pPi pB : ℝ) (pSpec pBg : PMF α) (σ : α) : ℝ :=
+@[expose] def mixtureSeqProb (pPi pB : ℝ) (pSpec pBg : PMF α) (σ : α) : ℝ :=
   pPi * (pSpec σ).toReal + pB * (pBg σ).toReal
 
 /-- Definitional unfolding of `mixtureSeqProb pPi pB pSpec pBg σ`. -/
@@ -121,7 +121,7 @@ theorem sum_mixtureSeqProb [Fintype α] (pPi pB : ℝ) (pSpec pBg : PMF α) (hsu
 
 /-- Exact feature match probability $P(x = x' \mid \pi) = p_C[P(X \mid \pi)]$ when both query and
 reference sequences are drawn from the epitope-specific distribution `pXSpec`. -/
-def exactMatchProbSpecific (pXSpec : PMF α) : ℝ :=
+@[expose] def exactMatchProbSpecific (pXSpec : PMF α) : ℝ :=
   pmfCoincidenceProb pXSpec
 
 /-- Definitional unfolding of `exactMatchProbSpecific pXSpec`. -/
@@ -149,7 +149,7 @@ theorem exactMatchProbSpecific_eq_double_sum [Fintype α] [DecidableEq α] (pXSp
 
 /-- Exact feature match probability $P(x = x' \mid B) = \sum_x P(x \mid \pi) P(x \mid B)$ when
 the query is drawn from background `pXBg` and the reference is drawn from `pXSpec`. -/
-def exactMatchProbBackground (pXSpec pXBg : PMF α) : ℝ :=
+@[expose] def exactMatchProbBackground (pXSpec pXBg : PMF α) : ℝ :=
   ∑' x, (pXSpec x).toReal * (pXBg x).toReal
 
 /-- Definitional unfolding of `exactMatchProbBackground pXSpec pXBg`. -/
@@ -235,7 +235,7 @@ variable {α κ : Type*}
 
 /-- Average prior odds $\mathbb{O}_{\mathrm{prior}} = \sum_\pi \frac{P(\pi)}{P(B)}
 \frac{P(\pi)}{1 - P(B)}$ weighted by the normalized epitope distribution $P(\pi) / (1 - P(B))$. -/
-def avgPriorOdds [Fintype κ] (pPi : κ → ℝ) (pB : ℝ) : ℝ :=
+@[expose] def avgPriorOdds [Fintype κ] (pPi : κ → ℝ) (pB : ℝ) : ℝ :=
   ∑ π : κ, (pPi π / pB) * (pPi π / (1 - pB))
 
 /-- Definitional unfolding of `avgPriorOdds pPi pB`. -/
@@ -252,7 +252,7 @@ theorem avgPriorOdds_eq [Fintype κ] (pPi : κ → ℝ) (pB : ℝ) :
 /-- Average posterior odds $\mathbb{O}_{\mathrm{post}} = \sum_\pi
 \left(\frac{p_C[P(X \mid \pi)]}{p_C[P(X)]} \frac{P(\pi)}{P(B)}\right) \frac{P(\pi)}{1 - P(B)}$
 weighted by the normalized epitope distribution $P(\pi) / (1 - P(B))$. -/
-def avgPosteriorOdds [Fintype κ]
+@[expose] def avgPosteriorOdds [Fintype κ]
     (pXSpec : κ → PMF α) (pXBg : PMF α) (pPi : κ → ℝ) (pB : ℝ) : ℝ :=
   ∑ π : κ, ((pmfCoincidenceProb (pXSpec π) / pmfCoincidenceProb pXBg) * (pPi π / pB)) *
     (pPi π / (1 - pB))
@@ -348,7 +348,7 @@ section CriticalPriorThreshold
 
 /-- Minimal prior odds $2^{-I_2} T$ required to achieve target posterior odds $T$ with $I_2$ bits
 of coincidence mutual information. -/
-def criticalPriorOdds (I2 T : ℝ) : ℝ :=
+@[expose] def criticalPriorOdds (I2 T : ℝ) : ℝ :=
   (2 : ℝ) ^ (-I2) * T
 
 /-- Definitional unfolding of `criticalPriorOdds I2 T`. -/
@@ -363,7 +363,7 @@ theorem criticalPriorOdds_pos (I2 : ℝ) {T : ℝ} (hT : 0 < T) :
 /-- Minimal prior probability $P_{\mathrm{prior}}(I_2) = \frac{T\, 2^{-I_2}}{1 + T\, 2^{-I_2}}$
 required to achieve target posterior odds $T$ with $I_2$ bits of coincidence mutual
 information. -/
-def criticalPriorProb (I2 T : ℝ) : ℝ :=
+@[expose] def criticalPriorProb (I2 T : ℝ) : ℝ :=
   (T * (2 : ℝ) ^ (-I2)) / (1 + T * (2 : ℝ) ^ (-I2))
 
 /-- Definitional unfolding of `criticalPriorProb I2 T`. -/
@@ -437,7 +437,7 @@ variable {α : Type*}
 /-- Total prior fraction $P(S^\pi) = P(\pi) + (1 - P(\pi)) P(S^\pi \mid B)$ of sequences in the
 mixture that are genuinely specific to epitope $\pi$, accounting for cross-reactive specific
 sequences present in the background component at rate `pSpecGivenBg`. -/
-def totalSpecificityProb (pPi pSpecGivenBg : ℝ) : ℝ :=
+@[expose] def totalSpecificityProb (pPi pSpecGivenBg : ℝ) : ℝ :=
   pPi + (1 - pPi) * pSpecGivenBg
 
 /-- Definitional unfolding of `totalSpecificityProb pPi pSpecGivenBg`. -/
@@ -454,7 +454,7 @@ theorem totalSpecificityProb_eq_mixture (pPi pB pSpecGivenBg : ℝ) (hsum : pPi 
 /-- Posterior specificity probability
 $P(S^\pi \mid x = x') = P(\pi \mid x = x') + (1 - P(\pi \mid x = x')) P(S^\pi \mid B, x = x')$
 accounting for background sequences matching the reference sequence. -/
-def posteriorSpecificityProb (pPiPost pSpecGivenBgPost : ℝ) : ℝ :=
+@[expose] def posteriorSpecificityProb (pPiPost pSpecGivenBgPost : ℝ) : ℝ :=
   pPiPost + (1 - pPiPost) * pSpecGivenBgPost
 
 /-- Definitional unfolding of `posteriorSpecificityProb pPiPost pSpecGivenBgPost`. -/
@@ -522,7 +522,7 @@ variable {α κ D : Type*}
 
 /-- Neighbourhood density $n_\Delta(x') = \sum_x \delta_{d(x, x'), \Delta} P(x \mid B)$ around
 reference outcome $x'$ at distance $\Delta$ under background distribution `pXBg`. -/
-def neighbourhoodDensity [DecidableEq D]
+@[expose] def neighbourhoodDensity [DecidableEq D]
     (pXBg : PMF α) (d : α → α → D) (Δ : D) (x' : α) : ℝ :=
   ∑' x, if d x x' = Δ then (pXBg x).toReal else 0
 
@@ -552,7 +552,7 @@ theorem mean_neighbourhoodDensity_eq_nearCoincidence [Fintype α] [DecidableEq D
 
 /-- Fuzzy feature match probability $P(d(x, x') = \Delta \mid \pi) = p_C[P(X \mid \pi)](\Delta)$
 when both query and reference sequences are drawn from `pXSpec`. -/
-def fuzzyMatchProbSpecific [DecidableEq D]
+@[expose] def fuzzyMatchProbSpecific [DecidableEq D]
     (pXSpec : PMF α) (d : α → α → D) (Δ : D) : ℝ :=
   pmfNearCoincidenceProb pXSpec d Δ
 
@@ -571,7 +571,7 @@ lemma fuzzyMatchProbSpecific_fintype [Fintype α] [DecidableEq D]
 /-- Fuzzy feature match probability
 $P(d(x, x') = \Delta \mid B) = \sum_{x, x'} \delta_{d(x, x'), \Delta} P(x \mid B) P(x' \mid \pi)$
 when the query is drawn from background `pXBg` and the reference from `pXSpec`. -/
-def fuzzyMatchProbBackground [DecidableEq D]
+@[expose] def fuzzyMatchProbBackground [DecidableEq D]
     (pXSpec pXBg : PMF α) (d : α → α → D) (Δ : D) : ℝ :=
   ∑' x, ∑' x', if d x x' = Δ then (pXBg x).toReal * (pXSpec x').toReal else 0
 

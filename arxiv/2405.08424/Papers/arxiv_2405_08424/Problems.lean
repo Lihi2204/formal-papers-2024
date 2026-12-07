@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Fanchen Bu, Hyeonsoo Jo, Soo Yong Lee, Sungsoo Ahn, and Kijung Shin, "Tackling Prevalent
 Conditions in Unsupervised Combinatorial Optimization: Cardinality, Minimum, Covering, and More",
-arXiv:2405.08424 (v1), https://arxiv.org/abs/2405.08424. Original paper copyright (c) 2024 the
+arXiv:2405.08424 (v2), https://arxiv.org/abs/2405.08424. Original paper copyright (c) 2024 the
 authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original authors is
@@ -17,7 +17,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Pi
 # Applications to Facility Location and Maximum Coverage (Sections 5.1–5.2)
 
 Formalization of Sections 5.1 and 5.2 of
-`arXiv:2405.08424v1`, instantiating the UL4CO objective-construction and incremental greedy
+`arXiv:2405.08424v2`, instantiating the UL4CO objective-construction and incremental greedy
 derandomization framework on two classical binary combinatorial optimization problems:
 
 1. **Facility location**: `facilityLocationObj`,
@@ -62,7 +62,7 @@ All declarations reside in `namespace Papers.arxiv_2405_08424`:
 
 ## Source correspondence
 
-Compiled LaTeX source `arXiv:2405.08424v1`:
+Compiled LaTeX source `arXiv:2405.08424v2`:
 
 - `050probl.tex`: facility location objective,
   probabilistic objective, and incremental differences.

@@ -10,8 +10,9 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2404_16788.WarpedCharacterization
+public import Papers.arxiv_2404_16788.Defs
 public import Mathlib.Analysis.SpecialFunctions.Artanh
+import Papers.arxiv_2404_16788.WarpedCharacterization
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import TauCeti.Geometry.Manifold.DifferentialForm.LocalPrimitive
 
@@ -55,7 +56,7 @@ submanifolds of Riemannian manifolds with anti-torqued axis"* (`arXiv:2404.16788
 In Theorem 5.1, the formula $\tanh \int^s f(u)\,du$ gives the
 tangential norm $\lambda(s) = \|V^\top\|$, whereas the warping function $\mu(s)$ of
 $ds^2 + \mu(s)^2 g_N$ solves $\mu'(s)/\mu(s) = f(s)/\lambda(s)$ and therefore equals
-$C \sinh(\int^s f(u)\,du)$; see `README.md#formalization-notes` and `WarpedExamples.lean`
+$C \sinh(\int^s f(u)\,du)$; see `README.md#formalization-notes` and `ErrataCounterexamples.lean`
 (`counterexample_thm_5_1_warping_formula`).
 -/
 

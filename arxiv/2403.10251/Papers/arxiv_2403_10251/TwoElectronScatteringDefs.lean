@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Akinori Nishino, Naomichi Hatano, "Exact
    time-evolving scattering states in open quantum-dot systems with an interaction: Discovery of
-   time-evolving resonant states", arXiv:2403.10251 (v1), https://arxiv.org/abs/2403.10251, DOI:
+   time-evolving resonant states", arXiv:2403.10251 (v3), https://arxiv.org/abs/2403.10251, DOI:
    https://doi.org/10.1088/1751-8121/ad4d31. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -61,7 +61,7 @@ reduction.
 
 ## Source correspondence
 
-- `t-dep-DQD_20240223_arXiv.tex` (`arXiv:2403.10251v1`):
+- `t-dep-DQD_20240223_arXiv.tex` (`arXiv:2403.10251v3`):
   - Two-electron plane-wave initial conditions: lines
     1185–1197.
   - Proposition 3.2 wavefunctions (`\label{eq:2-scattering-state_GDQD_g}`, and
@@ -71,7 +71,7 @@ reduction.
 
 ## Formalization Notes
 
-In Eq. (`\label{eq:2-state_GDQD_X}`, lines 1250–1280 of `arXiv:2403.10251v1`), the first term inside
+In Eq. (`\label{eq:2-state_GDQD_X}`, lines 1250–1280 of `arXiv:2403.10251v3`), the first term inside
 $\sum_P \mathrm{sgn}(P)$ is printed as
 $\frac{1}{2} Z_{\alpha, k_1 k_2}^{(\ell_1\ell_2)}
 (\e^{-\mathrm{i}(k_1+k_2)t} - \e^{-\mathrm{i}E_R^{(2)}t})$,

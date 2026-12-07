@@ -8,7 +8,7 @@ import Papers.arxiv_2408_01913.MainGreen
 /-!
 # Uniform Finite-Volume Gluing and `(1/2 - μ)`-Hölder Continuity of the IDS (Theorem 1.4)
 
-This module completes Section 7 of `arXiv:2408.01913v1` (`ShiWen-manuscript.tex`) and proves
+This module completes Section 7 of `arXiv:2408.01913v2` (`ShiWen-manuscript.tex`) and proves
 Theorem 1.4 (`\ref{tids}`):
 
 1. **Boundary and resonant-block cardinality ratio bound (`ids_in_strip_ratio_le`)**: combines the
@@ -33,7 +33,7 @@ Theorem 1.4 (`\ref{tids}`):
 
 ## Source correspondence
 
-Corresponds to `ShiWen-manuscript.tex` (`arXiv:2408.01913v1`), Section 1.1.2 (Theorem `\ref{tids}`,
+Corresponds to `ShiWen-manuscript.tex` (`arXiv:2408.01913v2`), Section 1.1.2 (Theorem `\ref{tids}`,
 lines 318–324) and Section 7 (`\eqref{et}`, `\eqref{ets}`, `\eqref{idsql}`, `\eqref{et-1}`,
 lines 2893–3024).
 -/

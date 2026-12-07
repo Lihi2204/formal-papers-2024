@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. R. Mane, "Solutions for $k$-generalized
-   Fibonacci numbers using Fuss-Catalan numbers", arXiv:2410.07922 (v1),
-   https://arxiv.org/abs/2410.07922v1. Original paper copyright (c) 2025 the author(s), licensed
+   Fibonacci numbers using Fuss-Catalan numbers", arXiv:2410.07922 (v4),
+   https://arxiv.org/abs/2410.07922v4. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,7 +17,7 @@ public import PaperLib.Algebra.LinearRecurrence.Basic
 # Basis Sequences and Wolfram's Lemma for Constant-Coefficient Linear Recurrences
 
 This module formalizes Section 7 of S. R. Mane, *Solutions for
-$k$-generalized Fibonacci numbers using Fuss-Catalan numbers* (`arXiv:2410.07922v1`), excluding
+$k$-generalized Fibonacci numbers using Fuss-Catalan numbers* (`arXiv:2410.07922v4`), excluding
 Proposition 7.1, which combines Sections 4 and 7.
 
 ## Main declarations
@@ -60,7 +60,7 @@ Proposition 7.1, which combines Sections 4 and 7.
 ## Formalization Notes
 
 1. Statement discrepancy in Wolfram Lemma 2.2 (`\label{eq:W_basis_orig}` vs. line 603 of
-   `arXiv:2410.07922v1`): line 603 remarks that the coefficients $a_j$ in `\label{eq:W_rec_orig}`
+   `arXiv:2410.07922v4`): line 603 remarks that the coefficients $a_j$ in `\label{eq:W_rec_orig}`
    can depend on $n$, whereas `\label{eq:W_basis_orig}` requires constant coefficients;
    `wolfram_basis_nonconstant_counterexample` exhibits a counterexample at $k = 2, i = 0, n = 3$
    over $\mathbb{Z}$ with $a_0(n) = 1$, $a_1(n) = n$.
@@ -77,7 +77,7 @@ namespace Papers.arxiv_2410_07922
 section GenRecurrence
 
 /-- The general $k$-th order constant-coefficient linear recurrence
-$f(n) = \sum_{j=1}^k \beta_j f(n - j)$ (`\label{eq:W_rec}` of `arXiv:2410.07922v1`), where
+$f(n) = \sum_{j=1}^k \beta_j f(n - j)$ (`\label{eq:W_rec}` of `arXiv:2410.07922v4`), where
 `β ⟨j, _⟩` represents $\beta_{j+1}$. -/
 @[expose]
 def genRecurrence {k : ℕ} {R : Type*} [CommSemiring R] (β : Fin k → R) : LinearRecurrence R where
@@ -117,7 +117,7 @@ theorem isSolution_genRecurrence_iff {k : ℕ} {R : Type*} [CommSemiring R]
   rw [hsum]
 
 /-- Relating `genRecurrence` to the reversed indexing
-$f(n) = \sum_{j=1}^k a_{k-j} f(n - j)$ (`\label{eq:W_rec_orig}` of `arXiv:2410.07922v1`). -/
+$f(n) = \sum_{j=1}^k a_{k-j} f(n - j)$ (`\label{eq:W_rec_orig}` of `arXiv:2410.07922v4`). -/
 theorem genRecurrence_rev_eq {k : ℕ} {R : Type*} [CommSemiring R] (a : Fin k → R) :
     genRecurrence (fun j ↦ a j.rev) = ⟨k, a⟩ := by
   simp only [genRecurrence_def, Fin.rev_rev]
@@ -148,7 +148,7 @@ end GenRecurrence
 section BasisNat
 
 /-- The $i$-th basis sequence $W_i : \mathbb{N} \to R$ (`0 ≤ i < k`) solving `genRecurrence β`
-with initial values $W_i(j) = \delta_{ij}$ (`\label{eq:W_rec}` of `arXiv:2410.07922v1`). -/
+with initial values $W_i(j) = \delta_{ij}$ (`\label{eq:W_rec}` of `arXiv:2410.07922v4`). -/
 @[expose]
 noncomputable def basisGenSeq {k : ℕ} {R : Type*} [CommSemiring R]
     (β : Fin k → R) (i : Fin k) : ℕ → R :=
@@ -159,7 +159,7 @@ theorem basisGenSeq_def {k : ℕ} {R : Type*} [CommSemiring R] (β : Fin k → R
     basisGenSeq β i = (genRecurrence β).mkSol (Pi.single i 1) := rfl
 
 /-- The $i$-th basis sequence $B_{k,i} : \mathbb{N} \to R$ (`0 ≤ i < k`) for `fibRecurrence k R`
-with initial values $B_{k,i}(j) = \delta_{ij}$ (`\label{sec:basis_seq}` of `arXiv:2410.07922v1`). -/
+with initial values $B_{k,i}(j) = \delta_{ij}$ (`\label{sec:basis_seq}` of `arXiv:2410.07922v4`). -/
 @[expose]
 noncomputable def basisFibSeq (k : ℕ) (R : Type*) [CommSemiring R] (i : Fin k) : ℕ → R :=
   (fibRecurrence k R).mkSol (Pi.single (Fin.cast (fibRecurrence_order k R).symm i) 1)
@@ -275,7 +275,7 @@ private lemma basisGenSeq_last_eq_zero_of_lt {k : ℕ} {R : Type*} [CommSemiring
     have hv := congrArg Fin.val h; dsimp only at hv; omega
   simpa [hne] using basisGenSeq_init β ⟨k - 1, Nat.sub_lt hk Nat.zero_lt_one⟩ ⟨m, by omega⟩
 
-/-- **Wolfram's Lemma 2.2** (`\label{eq:W_basis}` of `arXiv:2410.07922v1`):
+/-- **Wolfram's Lemma 2.2** (`\label{eq:W_basis}` of `arXiv:2410.07922v4`):
 over any commutative semiring `R`, for any `i : Fin k` and all `n : ℕ` with `i.1 + 1 ≤ n`,
 $W_i(n) = \sum_{s=0}^i \beta_{k + s - i} W_{k-1}(n - s - 1)$. -/
 theorem basisGenSeq_eq_sum_last {k : ℕ} {R : Type*} [CommSemiring R]
@@ -364,7 +364,7 @@ theorem basisGenSeq_eq_sum_last {k : ℕ} {R : Type*} [CommSemiring R]
         exact Finset.sum_eq_zero fun j _ ↦ by simp [H, show m + k - 1 - j.1 ≠ i.1 by omega]
 
 /-- Wolfram's Lemma 2.2 in the original indexing (`\label{eq:W_basis_orig}` of
-`arXiv:2410.07922v1`): for a constant-coefficient recurrence `⟨k, a⟩ : LinearRecurrence R`,
+`arXiv:2410.07922v4`): for a constant-coefficient recurrence `⟨k, a⟩ : LinearRecurrence R`,
 $\mathscr{W}_i(n) = \sum_{j=0}^i a_{i-j} \mathscr{W}_{k-1}(n - j - 1)$ for all $n \ge i + 1$. -/
 theorem wolfram_basis_eq {k : ℕ} {R : Type*} [CommSemiring R]
     (a : Fin k → R) (i : Fin k) {n : ℕ} (hn : i.1 + 1 ≤ n) :
@@ -384,7 +384,7 @@ theorem wolfram_basis_eq {k : ℕ} {R : Type*} [CommSemiring R]
   congr 1; apply congrArg a; ext; simp only [Fin.val_rev]; omega
 
 /-- Specialization of Wolfram's lemma to `fibRecurrence` (`\label{eq:Fnk_basis}` of
-`arXiv:2410.07922v1`): for any $i < k$ and $n \ge i + 1$,
+`arXiv:2410.07922v4`): for any $i < k$ and $n \ge i + 1$,
 $B_{k,i}(n) = \sum_{s=0}^i F_k(n - s - 1)$. -/
 theorem basisFibSeq_eq_sum_fibSeq {k : ℕ} {R : Type*} [CommSemiring R]
     (i : Fin k) {n : ℕ} (hn : i.1 + 1 ≤ n) :
@@ -395,7 +395,7 @@ theorem basisFibSeq_eq_sum_fibSeq {k : ℕ} {R : Type*} [CommSemiring R]
   exact Fin.sum_univ_eq_sum_range (fun s ↦ fibSeq k R (n - s - 1)) (i.1 + 1)
 
 /-- Precomputed coefficients $\delta_i$ ($0 \le i < k$) for expressing $W(n, k, \gamma)$ solely
-in terms of shifts of $W_{k-1}$ (`arXiv:2410.07922v1`, Section 7): $\delta_0 = \gamma_{k-1}$ and
+in terms of shifts of $W_{k-1}$ (`arXiv:2410.07922v4`, Section 7): $\delta_0 = \gamma_{k-1}$ and
 $\delta_i = \sum_{s=0}^{k-i-1} \beta_{s+i+1}\gamma_{k-2-s}$ for $1 \le i < k$. -/
 @[expose]
 def precompDelta {k : ℕ} {R : Type*} [CommSemiring R] (β γ : Fin k → R) (i : Fin k) : R :=
@@ -433,7 +433,7 @@ private lemma sum_fin_succ_eq_sum_filter {k' : ℕ} {R : Type*} [AddCommMonoid R
     (fun _ _ ↦ rfl)
 
 /-- Expansion of $W(n, k, \gamma)$ in terms of shifts of $W_{k-1}$ and `precompDelta β γ`
-(`arXiv:2410.07922v1`, eq. (7.10)): for $k \ge 1$ and $n \ge k - 1$,
+(`arXiv:2410.07922v4`, eq. (7.10)): for $k \ge 1$ and $n \ge k - 1$,
 $W(n, k, \gamma) = \sum_{i=0}^{k-1} \delta_i W_{k-1}(n - i)$. -/
 theorem genSeq_eq_sum_precompDelta {k : ℕ} {R : Type*} [CommSemiring R]
     (hk : 0 < k) (β γ : Fin k → R) {n : ℕ} (hn : k - 1 ≤ n) :
@@ -635,7 +635,7 @@ private lemma eq_of_twoSidedRec_of_ge {k : ℕ} {R : Type*} [CommRing R]
           _ = g n := by rw [← mul_assoc, hu_inv, one_mul]
   exact fun n ↦ hbound (N - n).toNat n le_rfl
 
-/-- **Wolfram's Lemma 2.2 on $\mathbb{Z}$** (`\label{eq:W_basis}` of `arXiv:2410.07922v1`):
+/-- **Wolfram's Lemma 2.2 on $\mathbb{Z}$** (`\label{eq:W_basis}` of `arXiv:2410.07922v4`):
 when $\beta_k$ is a unit, the two-sided basis sequences satisfy
 $W_i(n) = \sum_{s=0}^i \beta_{k+s-i} W_{k-1}(n - s - 1)$ for every integer $n \in \mathbb{Z}$. -/
 theorem basisGenSeqInt_eq_sum_last {k : ℕ} {R : Type*} [CommRing R]
@@ -670,7 +670,7 @@ theorem basisGenSeqInt_eq_sum_last {k : ℕ} {R : Type*} [CommRing R]
     ((i.1 + 1 : ℕ) : ℤ) hge n
 
 /-- Two-sided basis sequence $B_{k,i} : \mathbb{Z} \to R$ for the $k$-generalized Fibonacci
-recurrence (`\label{sec:basis_seq}` of `arXiv:2410.07922v1`). -/
+recurrence (`\label{sec:basis_seq}` of `arXiv:2410.07922v4`). -/
 @[expose]
 noncomputable def basisFibSeqInt (k : ℕ) (R : Type*) [CommRing R] (hk : 0 < k)
     (i : Fin k) (n : ℤ) : R :=
@@ -724,7 +724,7 @@ theorem basisFibSeqInt_last_eq_fibSeqInt (k : ℕ) (R : Type*) [CommRing R] (hk 
     (fun m ↦ basisGenSeqInt_rec hk (fun _ ↦ 1) isUnit_one last m) hfib_rec 0 hge n
 
 /-- Two-sided specialization of Wolfram's lemma to `fibRecurrence` (`\label{eq:Fnk_basis}` of
-`arXiv:2410.07922v1`): for all $n \in \mathbb{Z}$,
+`arXiv:2410.07922v4`): for all $n \in \mathbb{Z}$,
 $B_{k,i}(n) = \sum_{s=0}^i F_k(n - s - 1)$. -/
 theorem basisFibSeqInt_eq_sum_fibSeqInt (k : ℕ) (R : Type*) [CommRing R] (hk : 0 < k)
     (i : Fin k) (n : ℤ) :
@@ -761,7 +761,7 @@ private lemma varCoeffRecSol_ge {k : ℕ} {R : Type*} [CommSemiring R]
   rw [varCoeffRecSol]; simp [Nat.not_lt.mpr hn]
 
 /-- Concrete counterexample showing that `\label{eq:W_basis_orig}` fails when the coefficients
-$a_j$ depend on $n$ (line 603 remark vs. line 613 of `arXiv:2410.07922v1`): for $k = 2$,
+$a_j$ depend on $n$ (line 603 remark vs. line 613 of `arXiv:2410.07922v4`): for $k = 2$,
 $a_0(n) = 1$, $a_1(n) = n$ over $\mathbb{Z}$, $\mathscr{W}_0(3) = 3 \ne 2 = a_0(m)\mathscr{W}_1(2)$
 for every $m \in \mathbb{N}$. -/
 theorem wolfram_basis_nonconstant_counterexample :

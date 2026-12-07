@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hong Sheng Tan, "Optimal Cosine Polynomials
-   for Riemann Zeta Zero-Free Region", arXiv:2411.01385v1, https://arxiv.org/abs/2411.01385v1.
+   for Riemann Zeta Zero-Free Region", arXiv:2411.01385v2, https://arxiv.org/abs/2411.01385v2.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ This module formalizes the primal rational Fejér witness `x4WitnessVec` establi
 `VConst 4, VConst 5, VConst 6 < 34.89922589` (strictly refuting the rounded equality `34.8992259`),
 together with the interval reductions, nonlinear programming relaxations (`P_1`/`P_2`,
 `Q_1`/`Q_2`/`Q_{2,i}`), KKT optimality under LICQ, coercive quadratic penalty convergence, and
-printed-vector / KKT-sign errata refutations for Sections 4.2 and 5 of `arXiv:2411.01385v1`.
+printed-vector / KKT-sign errata refutations for Sections 4.2 and 5 of `arXiv:2411.01385v2`.
 
 ## Main declarations
 
@@ -41,24 +41,24 @@ printed-vector / KKT-sign errata refutations for Sections 4.2 and 5 of `arXiv:24
 
 ## Source correspondence
 
-* `arXiv:2411.01385v1`, Section 4.1--4.2 (`\label{th4.3}`, `P_1`, `P_2`, lines 979--1116):
+* `arXiv:2411.01385v2`, Section 4.1--4.2 (`\label{th4.3}`, `P_1`, `P_2`, lines 979--1116):
   `x4WitnessVec`, `problemP2`, `p1Val`, `p2Val`, `VConst_four_eq_sInf_Icc`.
-* `arXiv:2411.01385v1`, Section 5 (`\label{th5.1}`, `Q_1`, `Q_2`, `Q_{2,1..2}`, lines 1141--1326):
+* `arXiv:2411.01385v2`, Section 5 (`\label{th5.1}`, `Q_1`, `Q_2`, `Q_{2,1..2}`, lines 1141--1326):
   `problemQ2`, `problemQ2_1`, `problemQ2_2`, `VConst_five_eq_sInf_Icc`.
 
 ## Formalization Notes
 
-* `arXiv:2411.01385v1`, Sections 4.2, 5, and 6 (lines 1057, 1218, 1466): the paper reports exact
+* `arXiv:2411.01385v2`, Sections 4.2, 5, and 6 (lines 1057, 1218, 1466): the paper reports exact
   equality `V_4 = V_5 = V_6 = 34.8992259`, whereas the true shared extremal value lies strictly
   below `34.89922589` (`VConst_four_lt_paper`, `VConst_five_lt_paper`, `VConst_six_lt_paper`).
-* `arXiv:2411.01385v1`, Sections 3.1, 5--8 (lines 802, 1239, 1489, 1724, 1988): the KKT
+* `arXiv:2411.01385v2`, Sections 3.1, 5--8 (lines 802, 1239, 1489, 1724, 1988): the KKT
   stationarity equations write `+ u_i ∇ G = 0` (`u_i ≥ 0`) for nonnegativity constraints `G ≥ 0`,
   refuted by `exists_kkt_plus_sign_counterexample`.
-* `arXiv:2411.01385v1`, Sections 4.2 and 5 (lines 1061, 1095, 1222, 1303): the printed 7-digit
+* `arXiv:2411.01385v2`, Sections 4.2 and 5 (lines 1061, 1095, 1222, 1303): the printed 7-digit
   vectors `sec4PaperP`, `sec4PaperP'`, `sec5PaperQ`, `sec5PaperQ'` all violate `H_1(x) = 1`
   (`sec4PaperP_not_feasible`, `sec4PaperP'_not_feasible`, `sec5PaperQ_not_feasible`,
   `sec5PaperQ'_not_feasible`).
-* `arXiv:2411.01385v1`, Section 5 (lines 1320--1321): the concluding display of the proof of
+* `arXiv:2411.01385v2`, Section 5 (lines 1320--1321): the concluding display of the proof of
   the Section 5 theorem prints `[1.5597515, 2 cos(π/7)]` instead of the interval
   `[1.6456659, 2 cos(π/7)]` established in Theorem 5.1 (`VConst_five_eq_sInf_Icc`).
 -/
@@ -510,7 +510,7 @@ theorem exists_kkt_plus_sign_counterexample :
   · refine ⟨1, by norm_num, ?_, by simp [p0]⟩
     rw [hp0_grad.gradient, one_smul, sub_self]
 
-/-- Printed candidate vector `p` in Section 4.2 theorem of `arXiv:2411.01385v1` (line 1061). -/
+/-- Printed candidate vector `p` in Section 4.2 theorem of `arXiv:2411.01385v2` (line 1061). -/
 noncomputable def sec4PaperP : EuclideanSpace ℝ (Fin 5) :=
   WithLp.toLp 2 ![2114174 / 10000000, 5028452 / 10000000,
     6363167 / 10000000, 5028451 / 10000000, 2114174 / 10000000]
@@ -524,7 +524,7 @@ theorem sec4PaperP_apply (i : Fin 5) :
     sec4PaperP i = (![2114174 / 10000000, 5028452 / 10000000,
       6363167 / 10000000, 5028451 / 10000000, 2114174 / 10000000] : Fin 5 → ℝ) i := by rfl
 
-/-- Printed candidate vector `p` in Section 4.2 proof of `arXiv:2411.01385v1` (line 1095). -/
+/-- Printed candidate vector `p` in Section 4.2 proof of `arXiv:2411.01385v2` (line 1095). -/
 noncomputable def sec4PaperP' : EuclideanSpace ℝ (Fin 5) :=
   WithLp.toLp 2 ![2114174 / 10000000, 5028451 / 10000000,
     6363167 / 10000000, 5028451 / 10000000, 2114174 / 10000000]
@@ -538,7 +538,7 @@ theorem sec4PaperP'_apply (i : Fin 5) :
     sec4PaperP' i = (![2114174 / 10000000, 5028451 / 10000000,
       6363167 / 10000000, 5028451 / 10000000, 2114174 / 10000000] : Fin 5 → ℝ) i := by rfl
 
-/-- Printed candidate vector `q` in Section 5 theorem of `arXiv:2411.01385v1` (line 1222). -/
+/-- Printed candidate vector `q` in Section 5 theorem of `arXiv:2411.01385v2` (line 1222). -/
 noncomputable def sec5PaperQ : EuclideanSpace ℝ (Fin 6) :=
   WithLp.toLp 2 ![2114174 / 10000000, 5028451 / 10000000,
     6363167 / 10000000, 5028451 / 10000000, 2114174 / 10000000, 0]
@@ -552,7 +552,7 @@ theorem sec5PaperQ_apply (i : Fin 6) :
     sec5PaperQ i = (![2114174 / 10000000, 5028451 / 10000000,
       6363167 / 10000000, 5028451 / 10000000, 2114174 / 10000000, 0] : Fin 6 → ℝ) i := by rfl
 
-/-- Printed candidate vector `q` in Section 5 proof of `arXiv:2411.01385v1` (line 1303). -/
+/-- Printed candidate vector `q` in Section 5 proof of `arXiv:2411.01385v2` (line 1303). -/
 noncomputable def sec5PaperQ' : EuclideanSpace ℝ (Fin 6) :=
   WithLp.toLp 2 ![2114174 / 10000000, 5028451 / 10000000,
     6363167 / 10000000, 5028452 / 10000000, 2114174 / 10000000, 0]

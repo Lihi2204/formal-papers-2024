@@ -51,7 +51,7 @@ $S$-Packing Coloring of Subcubic Graphs* (`arXiv:2407.07424`, *Discrete Mathemat
 * **Open problems**: `SubcubicPacking1122Problem`, `SubcubicPacking122222Problem`,
   `SubcubicSubdivisionPackingFiveProblem`, `OneSaturatedPacking1134Problem`.
 * **Named graphs**: `subdividedPrismGraph`, `fig2LeftGraph`, `fig2RightGraph`, `fig3Graph`,
-  `fig4LeftGraph`, `fig4RightGraph`, `twoK3BridgeGraph`, `errataClaim12Graph`.
+  `fig4LeftGraph`, `fig4RightGraph`, `twoK3BridgeGraph`, `errataClaim12Graph`, `claim14CexGraph`.
 
 ## Source correspondence
 
@@ -62,18 +62,18 @@ Corresponds to `main.tex` (`arXiv:2407.07424`):
   `SubcubicPacking1122Problem`, `SubcubicPacking122222Problem`,
   `SubcubicSubdivisionPackingFiveProblem`, `fig2LeftGraph`, `fig2RightGraph`,
   `subdividedPrismGraph`, `twoK3BridgeGraph`.
-* Section 2 (line 327, Claim 2): `errataClaim12Graph`.
+* Section 2 (lines 327 & 365, Claims 2 and 4(3)): `errataClaim12Graph`, `claim14CexGraph`.
 * Section 3 (lines 427–525, Figures 3 and 4): `fig3Graph`, `fig4LeftGraph`,
   `fig4RightGraph`.
 * Section 4 (line 544): `OneSaturatedPacking1134Problem`.
 
 ## Formalization notes
 
-See `README.md#formalization-notes` for the Section 2 Claim 2 statement discrepancy witnessed by
-`errataClaim12Graph`.
+See `README.md#formalization-notes` for the Section 2 Claim 2 and Claim 4(3) statement
+discrepancies witnessed by `errataClaim12Graph` and `claim14CexGraph`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_07424
 
@@ -87,7 +87,7 @@ variable {V W : Type*}
 
 /-- A vertex `y` is a *second neighbor* of `x` in `G` if `y` is not adjacent to `x` (and `y ≠ x`),
 yet `y` is adjacent to some neighbor `z` of `x`. -/
-def IsSecondNeighbor (G : SimpleGraph V) (x y : V) : Prop :=
+@[expose] def IsSecondNeighbor (G : SimpleGraph V) (x y : V) : Prop :=
   ¬ G.Adj x y ∧ x ≠ y ∧ ∃ z : V, G.Adj x z ∧ G.Adj z y
 
 /-- Definitional unfolding of `IsSecondNeighbor`. -/
@@ -133,7 +133,7 @@ theorem isSecondNeighbor_iff_edist_eq_two {G : SimpleGraph V} {x y : V} :
 
 /-- A simple graph `G` is *subcubic* if every vertex has finitely many neighbors and at most `3`
 neighbors. -/
-def IsSubcubic (G : SimpleGraph V) : Prop :=
+@[expose] def IsSubcubic (G : SimpleGraph V) : Prop :=
   ∀ v : V, (G.neighborSet v).Finite ∧ (G.neighborSet v).ncard ≤ 3
 
 /-- Definitional unfolding of `IsSubcubic`. -/
@@ -173,7 +173,7 @@ theorem iso_isSubcubic_iff {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H
     exact hle
 
 /-- A vertex `v` in `G` is a *`k`-vertex* if it has finitely many neighbors and exact degree `k`. -/
-def IsKVertex (G : SimpleGraph V) (k : ℕ) (v : V) : Prop :=
+@[expose] def IsKVertex (G : SimpleGraph V) (k : ℕ) (v : V) : Prop :=
   (G.neighborSet v).Finite ∧ (G.neighborSet v).ncard = k
 
 /-- Definitional unfolding of `IsKVertex`. -/
@@ -201,7 +201,7 @@ theorem iso_isKVertex_iff {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H)
       (Set.ncard_image_of_injective _ e.injective).symm.trans heq⟩
 
 /-- A `3`-vertex `v` in a graph `G` is *heavy* if all of its neighbors are also `3`-vertices. -/
-def IsHeavyVertex (G : SimpleGraph V) (v : V) : Prop :=
+@[expose] def IsHeavyVertex (G : SimpleGraph V) (v : V) : Prop :=
   IsKVertex G 3 v ∧ ∀ w : V, G.Adj v w → IsKVertex G 3 w
 
 /-- Definitional unfolding of `IsHeavyVertex`. -/
@@ -221,7 +221,7 @@ theorem iso_isHeavyVertex_iff {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃
 
 /-- For `i : ℕ`, a simple graph `G` is an *`i`-saturated subcubic graph* if `G` is subcubic and
 every `3`-vertex in `G` is adjacent to at most `i` vertices of degree `3`. -/
-def IsSaturatedSubcubic (G : SimpleGraph V) (i : ℕ) : Prop :=
+@[expose] def IsSaturatedSubcubic (G : SimpleGraph V) (i : ℕ) : Prop :=
   IsSubcubic G ∧
     ∀ v : V, IsKVertex G 3 v → {w : V | G.Adj v w ∧ IsKVertex G 3 w}.ncard ≤ i
 
@@ -293,7 +293,7 @@ theorem iso_isSaturatedSubcubic_iff {G : SimpleGraph V} {H : SimpleGraph W} (e :
 
 /-- For `i : ℕ`, a subcubic graph `G` is *`(3, i)`-saturated* (`IsHeavySaturatedSubcubic G i`) if
 every heavy vertex in `G` is adjacent to at most `i` heavy vertices. -/
-def IsHeavySaturatedSubcubic (G : SimpleGraph V) (i : ℕ) : Prop :=
+@[expose] def IsHeavySaturatedSubcubic (G : SimpleGraph V) (i : ℕ) : Prop :=
   IsSubcubic G ∧
     ∀ v : V, IsHeavyVertex G v → {w : V | G.Adj v w ∧ IsHeavyVertex G w}.ncard ≤ i
 
@@ -372,7 +372,7 @@ variable {V : Type*}
 
 /-- The *subdivision* `S(G)` of a simple graph `G`, obtained by replacing every edge
 `e ∈ G.edgeSet` with a path of length two through a new vertex `Sum.inr e`. -/
-def subdivisionGraph (G : SimpleGraph V) : SimpleGraph (V ⊕ G.edgeSet) where
+@[expose] def subdivisionGraph (G : SimpleGraph V) : SimpleGraph (V ⊕ G.edgeSet) where
   Adj
     | Sum.inl v, Sum.inr e => v ∈ e.1
     | Sum.inr e, Sum.inl v => v ∈ e.1
@@ -514,29 +514,29 @@ end Subdivision
 
 section OpenProblems
 
-/-- **Problem 1.1** (`arXiv:2407.07424`, Section 1): Is every finite subcubic graph not isomorphic
-to the Petersen graph `(1, 1, 2, 2)`-packing colorable? -/
-def SubcubicPacking1122Problem : Prop :=
+/-- **Problem 1.1** (`arXiv:2407.07424`, Section 1): Is every connected finite subcubic graph
+not isomorphic to the Petersen graph `(1, 1, 2, 2)`-packing colorable? -/
+@[expose] def SubcubicPacking1122Problem : Prop :=
   ∀ {V : Type} [Finite V] (G : SimpleGraph V),
-    IsSubcubic G → IsEmpty (G ≃g SimpleGraph.petersenGraph) →
+    G.Connected → IsSubcubic G → IsEmpty (G ≃g SimpleGraph.petersenGraph) →
       G.IsPackingColorable [1, 1, 2, 2]
 
-/-- **Problem 1.2** (`arXiv:2407.07424`, Section 1): Is every finite subcubic graph not isomorphic
-to the Petersen graph `(1, 2^5)`-packing colorable? -/
-def SubcubicPacking122222Problem : Prop :=
+/-- **Problem 1.2** (`arXiv:2407.07424`, Section 1): Is every connected finite subcubic graph
+not isomorphic to the Petersen graph `(1, 2^5)`-packing colorable? -/
+@[expose] def SubcubicPacking122222Problem : Prop :=
   ∀ {V : Type} [Finite V] (G : SimpleGraph V),
-    IsSubcubic G → IsEmpty (G ≃g SimpleGraph.petersenGraph) →
+    G.Connected → IsSubcubic G → IsEmpty (G ≃g SimpleGraph.petersenGraph) →
       G.IsPackingColorable [1, 2, 2, 2, 2, 2]
 
 /-- **Problem 1.3** (`arXiv:2407.07424`, Section 1): Does every finite subcubic graph `G`
 satisfy $\chi_\rho(S(G)) \le 5$? -/
-def SubcubicSubdivisionPackingFiveProblem : Prop :=
+@[expose] def SubcubicSubdivisionPackingFiveProblem : Prop :=
   ∀ {V : Type} [Finite V] (G : SimpleGraph V),
     IsSubcubic G → (subdivisionGraph G).packingChromaticNumber ≤ 5
 
 /-- **Section 4 Open Problem** (`arXiv:2407.07424`, line 544): Is every finite `1`-saturated
 subcubic graph `(1, 1, 3, 4)`-packing colorable? -/
-def OneSaturatedPacking1134Problem : Prop :=
+@[expose] def OneSaturatedPacking1134Problem : Prop :=
   ∀ {V : Type} [Finite V] (G : SimpleGraph V),
     IsSaturatedSubcubic G 1 → G.IsPackingColorable [1, 1, 3, 4]
 
@@ -547,7 +547,7 @@ end OpenProblems
 section NamedGraphs
 
 /-- Helper constructor for finite simple graphs on `Fin n` specified by an undirected edge list. -/
-def graphOfEdges {n : ℕ} (edges : List (Fin n × Fin n)) : SimpleGraph (Fin n) where
+@[expose] def graphOfEdges {n : ℕ} (edges : List (Fin n × Fin n)) : SimpleGraph (Fin n) where
   Adj u v := u ≠ v ∧ ((u, v) ∈ edges ∨ (v, u) ∈ edges)
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, h.2.symm⟩⟩
   loopless := ⟨fun _ h ↦ h.1 rfl⟩
@@ -560,34 +560,34 @@ instance instDecidableRelGraphOfEdges {n : ℕ} (edges : List (Fin n × Fin n)) 
 /-- The `8`-vertex `(3, 0)`-saturated subcubic graph obtained from the triangular prism by
 subdividing two edges in the two different triangles that do not lie on a common `4`-cycle
 (`arXiv:2407.07424`, Section 1, line 213). It has average degree `22 / 8 > 30 / 11`. -/
-def subdividedPrismGraph : SimpleGraph (Fin 8) :=
+@[expose] def subdividedPrismGraph : SimpleGraph (Fin 8) :=
   graphOfEdges [(0, 2), (0, 3), (0, 6), (1, 2), (1, 4), (1, 6),
     (2, 5), (3, 4), (3, 5), (4, 7), (5, 7)]
 
-/-- The `12`-vertex `1`-saturated subcubic graph on the left of Figure 1 (`\label{fig2}`,
-`arXiv:2407.07424`), which is not `(1, 1, 4, 4)`-packing colorable. -/
-def fig2LeftGraph : SimpleGraph (Fin 12) :=
+/-- The `12`-vertex `1`-saturated subcubic graph on the left of Figure 1 (`arXiv:2407.07424`),
+which is not `(1, 1, 4, 4)`-packing colorable. -/
+@[expose] def fig2LeftGraph : SimpleGraph (Fin 12) :=
   graphOfEdges [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5), (5, 6),
     (6, 7), (7, 8), (8, 9), (9, 10), (10, 11), (11, 0),
     (2, 4), (6, 8), (10, 0)]
 
-/-- The `12`-vertex `(3, 2)`-saturated subcubic graph on the right of Figure 1 (`\label{fig2}`,
-`arXiv:2407.07424`), which is not `(1, 1, 3, 3)`-packing colorable. -/
-def fig2RightGraph : SimpleGraph (Fin 12) :=
+/-- The `12`-vertex `(3, 2)`-saturated subcubic graph on the right of Figure 1 (`arXiv:2407.07424`),
+which is not `(1, 1, 3, 3)`-packing colorable. -/
+@[expose] def fig2RightGraph : SimpleGraph (Fin 12) :=
   graphOfEdges [(0, 1), (1, 2), (2, 0),
     (3, 4), (4, 5), (5, 3),
     (6, 7), (7, 8), (8, 6),
     (0, 4), (1, 8), (7, 10), (10, 3), (2, 11), (11, 9), (9, 5), (6, 9)]
 
-/-- The `8`-vertex `1`-saturated subcubic graph in Figure 3 (`\label{Fig:1sat}`,
-`arXiv:2407.07424`), which is not `(1, 2, 2, 2)`-packing colorable. -/
-def fig3Graph : SimpleGraph (Fin 8) :=
+/-- The `8`-vertex `1`-saturated subcubic graph in Figure 3 (`arXiv:2407.07424`), which is not
+`(1, 2, 2, 2)`-packing colorable. -/
+@[expose] def fig3Graph : SimpleGraph (Fin 8) :=
   graphOfEdges [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5), (5, 6), (6, 7), (7, 0),
     (0, 4), (2, 6)]
 
-/-- The `9`-vertex `(3, 0)`-saturated subcubic graph on the left of Figure 4 (`\label{Fig1}`,
-`arXiv:2407.07424`), which is `(1, 2^4)`-packing colorable and not `(1, 2^3)`-packing colorable. -/
-def fig4LeftGraph : SimpleGraph (Fin 9) :=
+/-- The `9`-vertex `(3, 0)`-saturated subcubic graph on the left of Figure 4 (`arXiv:2407.07424`),
+which is `(1, 2^4)`-packing colorable and not `(1, 2^3)`-packing colorable. -/
+@[expose] def fig4LeftGraph : SimpleGraph (Fin 9) :=
   graphOfEdges [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5), (5, 0),
     (0, 6), (6, 3), (1, 7), (7, 4), (2, 8), (8, 5)]
 
@@ -597,9 +597,9 @@ lemma fig4LeftGraph_def :
       graphOfEdges [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5), (5, 0),
         (0, 6), (6, 3), (1, 7), (7, 4), (2, 8), (8, 5)] := rfl
 
-/-- The `13`-vertex `(3, 0)`-saturated subcubic graph on the right of Figure 4 (`\label{Fig1}`,
-`arXiv:2407.07424`), which is `(1, 2^4)`-packing colorable and not `(1, 2^3)`-packing colorable. -/
-def fig4RightGraph : SimpleGraph (Fin 13) :=
+/-- The `13`-vertex `(3, 0)`-saturated subcubic graph on the right of Figure 4 (`arXiv:2407.07424`),
+which is `(1, 2^4)`-packing colorable and not `(1, 2^3)`-packing colorable. -/
+@[expose] def fig4RightGraph : SimpleGraph (Fin 13) :=
   graphOfEdges [(0, 6), (0, 7), (0, 8),
     (1, 6), (2, 7), (3, 7), (4, 8), (5, 8),
     (1, 9), (2, 9), (5, 9),
@@ -619,19 +619,39 @@ lemma fig4RightGraph_def :
 
 /-- The `7`-vertex `0`-saturated subcubic graph $2K_3^*$ obtained by joining two triangles by a
 path of length two (`arXiv:2407.07424`, Table 1), which is not `(1, 1, 4)`-packing colorable. -/
-def twoK3BridgeGraph : SimpleGraph (Fin 7) :=
+@[expose] def twoK3BridgeGraph : SimpleGraph (Fin 7) :=
   graphOfEdges [(0, 1), (1, 2), (2, 0), (2, 3), (3, 4), (4, 5), (5, 6), (6, 4)]
 
 /-- The `6`-vertex `1`-saturated subcubic graph (two triangles joined by an edge) witnessing that a
 weak bad `3`-vertex (`0`) can have two adjacent bad siblings (`4` and `5`) under a maximum-`φ`,
 minimum-`θ` independent set `{1, 2}` (`arXiv:2407.07424`, Section 2, Claim 2). -/
-def errataClaim12Graph : SimpleGraph (Fin 6) :=
+@[expose] def errataClaim12Graph : SimpleGraph (Fin 6) :=
   graphOfEdges [(0, 1), (0, 2), (0, 3), (2, 3), (1, 4), (1, 5), (4, 5)]
 
 /-- Unfolding lemma for `errataClaim12Graph`. -/
 lemma errataClaim12Graph_def :
     errataClaim12Graph =
       graphOfEdges [(0, 1), (0, 2), (0, 3), (2, 3), (1, 4), (1, 5), (4, 5)] := rfl
+
+/-- The `12`-vertex `1`-saturated subcubic graph witnessing that a `3`-sib (`3`) of a
+`γ`-maximizing bad set `B' = {3, 4}` can lie at distance `3` from a mid bad `3`-vertex (`0`), and
+that the `IsP12Vertex` restriction in `badSibling_adj_of_ne` is sharp
+(`arXiv:2407.07424`, Section 2, Claims 2 and 4(3)). -/
+@[expose] def claim14CexGraph : SimpleGraph (Fin 12) :=
+  graphOfEdges [
+    (0, 1), (2, 3), (4, 5),
+    (0, 6), (2, 6), (0, 7), (1, 7), (1, 8), (2, 8),
+    (3, 9), (4, 9), (3, 10), (5, 10), (4, 11), (5, 11)
+  ]
+
+/-- Unfolding lemma for `claim14CexGraph`. -/
+lemma claim14CexGraph_def :
+    claim14CexGraph =
+      graphOfEdges [
+        (0, 1), (2, 3), (4, 5),
+        (0, 6), (2, 6), (0, 7), (1, 7), (1, 8), (2, 8),
+        (3, 9), (4, 9), (3, 10), (5, 10), (4, 11), (5, 11)
+      ] := rfl
 
 end NamedGraphs
 

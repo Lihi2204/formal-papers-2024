@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Nithin Govindarajan, Shivkumar
    Chandrasekaran, Patrick Dewilde, "Tree Quasi-separable Matrices: A Simultaneous
    Generalization of Sequentially and Hierarchically Semiseparable Representations",
-   arXiv:2402.13381 (staged source: arXiv:2402.13381v1), https://arxiv.org/abs/2402.13381,
+   arXiv:2402.13381 (staged source: arXiv:2402.13381v2), https://arxiv.org/abs/2402.13381,
    DOI: https://doi.org/10.1137/24m1682348. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,7 +19,7 @@ public import Papers.arxiv_2402_13381.Construction
 
 Formalizes Section 6.1 of Govindarajan and Chandrasekaran, *Tree semi-separable matrices: a
 simultaneous generalization of sequentially and hierarchically semi-separable representations*
-(`arXiv:2402.13381v1`), under standard Lean axioms: tree chordality and perfect elimination
+(`arXiv:2402.13381v2`), under standard Lean axioms: tree chordality and perfect elimination
 orderings, unrooted and rooted TSS state-space equations, unique solvability over arbitrary
 semirings, and the three-stage level-by-level fast matrix-vector product algorithm.
 
@@ -43,7 +43,7 @@ semirings, and the three-stage level-by-level fast matrix-vector product algorit
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2402.13381v1`):
+Corresponds to `main.tex` (`arXiv:2402.13381v2`):
 `\label{sec:TSSsystems}`, and `main.tex` lines 1049–1077.
 
 ## Formalization Notes

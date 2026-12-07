@@ -12,8 +12,9 @@ module
 
 public import Cslib.Algorithms.Lean.Query.FreeM
 public import Mathlib.Basic.Real.Basic
-public import Papers.arxiv_2409_19773.IndependentTrees
-public import Papers.arxiv_2409_19773.MinimalBounds
+public import Papers.arxiv_2409_19773.Dominators
+import Papers.arxiv_2409_19773.IndependentTrees
+import Papers.arxiv_2409_19773.MinimalBounds
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -22,42 +23,44 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Sections 2, 3, and 4 of Raed Jaberi and Reham Mansour, *The problem of
 computing a $2$-T-connected spanning subgraph with minimum number of edges in directed graphs*
-(`arXiv:2409.19773`), modeling Algorithm 1, greedy minimal $2$-$T$-connected pruning, and
-Algorithm 2 as explicit `Cslib.FreeM` query programs over the five graph subroutines cited in the
-paper, paired with a proved canonical oracle (`canonicalM2TCOracle`) under standard Lean axioms.
+(`arXiv:2409.19773`), modeling Algorithm 2.1, greedy minimal $2$-$T$-connected pruning, and
+Algorithm 4.1 as explicit `Cslib.FreeM` query programs over the five graph subroutines cited in
+the paper, paired with a proved canonical oracle (`canonicalM2TCOracle`) under standard Lean axioms.
+For a concrete computable standard-basis `Cslib.WordRAM` implementation charging every instruction,
+see `Papers.arxiv_2409_19773.WordRAMAlgos`.
 
 ## Main definitions
 
 * `Papers.arxiv_2409_19773.M2TCSubroutine`: query signature for the graph subroutines used by
-  Algorithms 1 and 2 ($2$-edge and $2$-$T$ testing, minimal $2$-vertex-connected subgraph,
+  Algorithms 2.1 and 4.1 ($2$-edge and $2$-$T$ testing, minimal $2$-vertex-connected subgraph,
   complement spanning trees, and independent spanning trees).
 * `Papers.arxiv_2409_19773.IsSoundM2TCOracle`, `canonicalM2TCOracle`: soundness specification
   and proved canonical realization of `M2TCSubroutine`.
 * `Papers.arxiv_2409_19773.SubroutineCostBound`: linear/quadratic subroutine cost bounds from
   Italiano–Laura–Santaroni (2012), Georgiadis–Tarjan (2005), and Georgiadis (2011) /
   Georgiadis–Italiano–Karanasiou (2020).
-* `Papers.arxiv_2409_19773.algo1LiteralCase3b`: literal overwrite behavior of Algorithm 1
+* `Papers.arxiv_2409_19773.algo1LiteralCase3b`: literal overwrite behavior of Algorithm 2.1
   line 22 (`main.tex:317`), refuted on `K_4`.
-* `Papers.arxiv_2409_19773.algo1Prog`, `algo1`: repaired Algorithm 1 (omitting stray line 22).
+* `Papers.arxiv_2409_19773.algo1Prog`, `algo1`: repaired Algorithm 2.1 (omitting stray line 22).
 * `Papers.arxiv_2409_19773.minimalTwoTProg`, `minimalTwoT`: greedy minimal $2$-$T$-connected
   spanning-subgraph procedure for Lemma 3.1.
-* `Papers.arxiv_2409_19773.algo2Prog`, `algo2`: Algorithm 2 (Algorithm 1 followed by
+* `Papers.arxiv_2409_19773.algo2Prog`, `algo2`: Algorithm 4.1 (Algorithm 2.1 followed by
   $2$-$T$-connected edge pruning).
 
 ## Main results
 
 * `algo1LiteralCase3b_not_twoTConnected_counterexample`: concrete counterexample on `Fin 4`
-  showing that the literal assignment on line 22 of Algorithm 1 (`main.tex:317`) can output a
+  showing that the literal assignment on line 22 of Algorithm 2.1 (`main.tex:317`) can output a
   non-$2$-edge-connected (hence non-$2$-$T$-connected) subgraph.
-* `algo1Prog_feasible`, `algo1_feasible`: **Lemma 2.1** (`def:outputis2Tconnected`).
+* `algo1Prog_feasible`, `algo1_feasible`: **Lemma 2.2** (`def:outputis2Tconnected`).
 * `algo1Prog_arcCount_le_eight_mul`, `algo1_arcCount_le_eight_mul`, `algo1_four_approximation`:
-  **Theorem 2.2** (`def:approximationfactor4`) and its $4$-approximation guarantee.
-* `algo1Prog_cost_le_quadratic`: **Theorem 2.3** ($O(m^2)$ running time of Algorithm 1).
+  **Theorem 2.3** (`def:approximationfactor4`) and its $4$-approximation guarantee.
+* `algo1Prog_cost_le_quadratic`: **Theorem 2.4** ($O(m^2)$ subroutine query cost of Algorithm 2.1).
 * `lemma_3_1_approx_of_minimalTwoT_edge_bound`: **Lemma 3.1** (`def:minimal2tappalgorithm`).
 * `algo2Prog_spec`, `algo2_arcCount_le_eight_mul`, `algo2_four_approximation`: correctness,
-  minimality, and $4$-approximation factor of Algorithm 2.
-* `algo2Prog_cost_le_quadratic`: **Theorem 4.1** ($O(m^2)$ running time of Algorithm 2, with
-  lines 2–5 taking $O(n(n+m))$ time).
+  minimality, and $4$-approximation factor of Algorithm 4.1.
+* `algo2Prog_cost_le_quadratic`: **Theorem 4.2** ($O(m^2)$ subroutine query cost of Algorithm 4.1,
+  with lines 2–5 taking $O(n(n+m))$ queries).
 * `algo2_eq_self_of_isMinimalTwoTConnected`, `arcCount_le_eight_mul_of_isMinimalTwoTConnected`:
   Section 4 observation (`main.tex:402`) that every minimal $2$-$T$-connected digraph has at most
   `8n` edges.
@@ -81,7 +84,7 @@ variable {V : Type u}
 
 /-! ### Subroutine query interface, sound canonical oracle, and cost model -/
 
-/-- Graph subroutines invoked by Algorithms 1 and 2 and minimal-$2$-$T$-connected pruning
+/-- Graph subroutines invoked by Algorithms 2.1 and 4.1 and minimal-$2$-$T$-connected pruning
 (`arXiv:2409.19773`, Sections 2–4). -/
 inductive M2TCSubroutine (V : Type u) : Type u → Type (u + 1)
   /-- Test whether a digraph `H` is $2$-edge-connected (`ItalianoLauraSantaroni2012`, $O(n+m)$). -/
@@ -179,7 +182,7 @@ theorem isSoundM2TCOracle_canonical [Finite V] :
     exact (exists_independentSpanningTrees hw).choose_spec.choose_spec
 
 /-- Linear/quadratic cost bounds for `M2TCSubroutine V` matching the literature bounds cited in
-Theorems 2.3 and 4.1 (`main.tex:362, 400`). -/
+Theorems 2.4 and 4.2 (`main.tex:362, 400`). -/
 def SubroutineCostBound [Fintype V] (C : ℕ)
     (weight : {ι : Type u} → M2TCSubroutine V ι → ℕ) : Prop :=
   (∀ H : Digraph V, weight (.testTwoEdge H) ≤ C * (Fintype.card V + arcCount H)) ∧
@@ -265,7 +268,7 @@ def pruneTwoEdgeProg (H : Digraph V) : List (V × V) → FreeM (M2TCSubroutine V
         pruneTwoEdgeProg H es
 
 /-- Greedy $2$-$T$-connected edge-pruning loop over a candidate edge list (Lemma 3.1 and
-Algorithm 2 lines 2–4). -/
+Algorithm 4.1 lines 2–4). -/
 def pruneTwoTProg (T : Set V) (H : Digraph V) : List (V × V) → FreeM (M2TCSubroutine V) (Digraph V)
   | [] => pure H
   | (u, v) :: es => do
@@ -275,7 +278,7 @@ def pruneTwoTProg (T : Set V) (H : Digraph V) : List (V × V) → FreeM (M2TCSub
       else
         pruneTwoTProg T H es
 
-/-- Algorithm 1 lines 8–15 loop: for each `y ∈ ys`, add a spanning out-arborescence of `G \ {y}`
+/-- Algorithm 2.1 lines 8–15 loop: for each `y ∈ ys`, add a spanning out-arborescence of `G \ {y}`
 rooted at `q y` and the reversal of a spanning out-arborescence of `G^R \ {y}` rooted at `q y`. -/
 def case3aLoopProg (G : Digraph V) (q : V → V) (H : Digraph V) :
     List V → FreeM (M2TCSubroutine V) (Digraph V)
@@ -516,17 +519,22 @@ private theorem case3aLoopProg_cost [Fintype V]
         2 * (C * (Fintype.card V + arcCount G)) := by ring
     omega
 
-/-! ### Case-1 pseudocode discrepancy on Algorithm 1 line 22 (`main.tex:317`) -/
+/-! ### Pseudocode discrepancy on Algorithm 2.1 line 22 (`main.tex:317`) -/
 
-/-- Literal edge-set construction of Algorithm 1 Case 3(b) when line 22 (`E_α → T₁^w ∪ T₂^w`,
+/-- Literal edge-set construction of Algorithm 2.1 Case 3(b) when line 22 (`E_α → T₁^w ∪ T₂^w`,
 `main.tex:317`) overwrites the minimal $2$-edge-connected subgraph from line 6 before lines 23–24
 add the reversals of `T₁^R ∪ T₂^R`. -/
-def algo1LiteralCase3b (T₁w T₂w T₁R T₂R : Digraph V) : Digraph V :=
+@[expose] def algo1LiteralCase3b (T₁w T₂w T₁R T₂R : Digraph V) : Digraph V :=
   T₁w ⊔ T₂w ⊔ T₁R.reverse ⊔ T₂R.reverse
+
+/-- Unfolding lemma for `algo1LiteralCase3b`. -/
+theorem algo1LiteralCase3b_def (T₁w T₂w T₁R T₂R : Digraph V) :
+    algo1LiteralCase3b T₁w T₂w T₁R T₂R = T₁w ⊔ T₂w ⊔ T₁R.reverse ⊔ T₂R.reverse :=
+  rfl
 
 /-- Concrete counterexample on the loopless complete digraph `K_4` (`Fin 4`, `T = {1, 2, 3}`,
 `w = 0 ∉ T`, triggering Case 3(b) since `|T| = 3 > 2` and `T ≠ V`) showing that executing the
-literal overwrite of Algorithm 1 line 22 (`main.tex:317`) on valid independent spanning trees
+literal overwrite of Algorithm 2.1 line 22 (`main.tex:317`) on valid independent spanning trees
 yields a subgraph that is neither $2$-edge-connected nor $2$-$T$-connected. -/
 theorem algo1LiteralCase3b_not_twoTConnected_counterexample :
     ∃ (G : Digraph (Fin 4)) (T : Set (Fin 4)) (w : Fin 4) (T₁w T₂w T₁R T₂R : Digraph (Fin 4)),
@@ -622,9 +630,9 @@ theorem algo1LiteralCase3b_not_twoTConnected_counterexample :
     fin_cases x <;> simp [T]
   · intro h; exact h rfl
 
-/-! ### Repaired Algorithm 1 (`main.tex:289-324`, omitting stray overwrite line 22) -/
+/-! ### Repaired Algorithm 2.1 (`main.tex:289-324`, omitting stray overwrite line 22) -/
 
-/-- Repaired **Algorithm 1** (`arXiv:2409.19773`, Section 2, omitting the stray overwrite on
+/-- Repaired **Algorithm 2.1** (`arXiv:2409.19773`, Section 2, omitting the stray overwrite on
 line 22 so Case 3(b) preserves the minimal $2$-edge-connected subgraph from line 6) as a
 `Cslib.FreeM` query program. -/
 noncomputable def algo1Prog [Fintype V] (G : Digraph V) (T : Set V) :
@@ -654,13 +662,18 @@ noncomputable def algo1Prog [Fintype V] (G : Digraph V) (T : Set V) :
         let p₂ ← FreeM.lift (.independentTrees G.reverse w₀)
         pure (G₀ ⊔ p₁.1 ⊔ p₁.2 ⊔ p₂.1.reverse ⊔ p₂.2.reverse)
 
-/-- Output of repaired **Algorithm 1** evaluated with `canonicalM2TCOracle`. -/
+/-- Output of repaired **Algorithm 2.1** evaluated with `canonicalM2TCOracle`. -/
 noncomputable def algo1 [Fintype V] (G : Digraph V) (T : Set V) : Digraph V :=
   FreeM.eval canonicalM2TCOracle (algo1Prog G T)
 
-/-- Combined specification of repaired **Algorithm 1** for any sound oracle: yields a spanning
+/-- Unfolding lemma for `algo1`. -/
+theorem algo1_def [Fintype V] (G : Digraph V) (T : Set V) :
+    algo1 G T = FreeM.eval canonicalM2TCOracle (algo1Prog G T) := by
+  rw [algo1]
+
+/-- Combined specification of repaired **Algorithm 2.1** for any sound oracle: yields a spanning
 $2$-$T$-connected subgraph of `G` with at most `8 * |V|` directed edges (proving both
-**Lemma 2.1** and **Theorem 2.2**). -/
+**Lemma 2.2** and **Theorem 2.3**). -/
 theorem algo1Prog_spec [Fintype V] {oracle : {ι : Type u} → M2TCSubroutine V ι → ι}
     (hsound : IsSoundM2TCOracle oracle) {G : Digraph V} {T : Set V} (hG : IsTwoTConnected G T) :
     let Gα := FreeM.eval oracle (algo1Prog G T)
@@ -792,34 +805,34 @@ theorem algo1Prog_spec [Fintype V] {oracle : {ι : Type u} → M2TCSubroutine V 
         rw [arcCount_of_isOutArborescence hT₁w_arb] at ha4
         omega
 
-/-- **Lemma 2.1 (`def:outputis2Tconnected`, `main.tex:328`)**: for any sound oracle, the output of
-repaired Algorithm 1 is a feasible ($2$-$T$-connected spanning) solution for M2TC. -/
+/-- **Lemma 2.2 (`def:outputis2Tconnected`, `main.tex:328`)**: for any sound oracle, the output of
+repaired Algorithm 2.1 is a feasible ($2$-$T$-connected spanning) solution for M2TC. -/
 theorem algo1Prog_feasible [Fintype V] {oracle : {ι : Type u} → M2TCSubroutine V ι → ι}
     (hsound : IsSoundM2TCOracle oracle) {G : Digraph V} {T : Set V} (hG : IsTwoTConnected G T) :
     FreeM.eval oracle (algo1Prog G T) ≤ G ∧
       IsTwoTConnected (FreeM.eval oracle (algo1Prog G T)) T :=
   ⟨(algo1Prog_spec hsound hG).1, (algo1Prog_spec hsound hG).2.1⟩
 
-/-- **Lemma 2.1 (`def:outputis2Tconnected`)** specialized to `algo1`. -/
+/-- **Lemma 2.2 (`def:outputis2Tconnected`)** specialized to `algo1`. -/
 theorem algo1_feasible [Fintype V] {G : Digraph V} {T : Set V} (hG : IsTwoTConnected G T) :
     algo1 G T ≤ G ∧ IsTwoTConnected (algo1 G T) T :=
   algo1Prog_feasible isSoundM2TCOracle_canonical hG
 
-/-- **Theorem 2.2 (`def:approximationfactor4`, `main.tex:340`)**: for any sound oracle, the
-subgraph returned by repaired Algorithm 1 has at most `8 * |V|` directed edges. -/
+/-- **Theorem 2.3 (`def:approximationfactor4`, `main.tex:340`)**: for any sound oracle, the
+subgraph returned by repaired Algorithm 2.1 has at most `8 * |V|` directed edges. -/
 theorem algo1Prog_arcCount_le_eight_mul [Fintype V]
     {oracle : {ι : Type u} → M2TCSubroutine V ι → ι}
     (hsound : IsSoundM2TCOracle oracle) {G : Digraph V} {T : Set V} (hG : IsTwoTConnected G T) :
     arcCount (FreeM.eval oracle (algo1Prog G T)) ≤ 8 * Fintype.card V :=
   (algo1Prog_spec hsound hG).2.2
 
-/-- **Theorem 2.2 (`def:approximationfactor4`)** specialized to `algo1`. -/
+/-- **Theorem 2.3 (`def:approximationfactor4`)** specialized to `algo1`. -/
 theorem algo1_arcCount_le_eight_mul [Fintype V] {G : Digraph V} {T : Set V}
     (hG : IsTwoTConnected G T) :
     arcCount (algo1 G T) ≤ 8 * Fintype.card V :=
   algo1Prog_arcCount_le_eight_mul isSoundM2TCOracle_canonical hG
 
-/-- **4-approximation guarantee (Theorem 2.2, `main.tex:339`)**: on any finite $2$-$T$-connected
+/-- **4-approximation guarantee (Theorem 2.3, `main.tex:339`)**: on any finite $2$-$T$-connected
 digraph with at least two vertices, `algo1 G T` uses at most `4` times as many edges as any
 optimal M2TC solution `E_O`. -/
 theorem algo1_four_approximation [Fintype V] [Nontrivial V] {G E_O : Digraph V} {T : Set V}
@@ -829,9 +842,9 @@ theorem algo1_four_approximation [Fintype V] [Nontrivial V] {G E_O : Digraph V} 
   have h2 := two_mul_card_le_arcCount_of_isTwoTConnected (isOptimalM2TC_iff.mp hOpt).2.1
   omega
 
-/-- **Theorem 2.3 (`main.tex:358-360`)**: under the linear/quadratic subroutine cost bounds cited
-in Section 2, repaired Algorithm 1 runs in `O(m^2)` time (`≤ 10 * C * m^2`, where `m = arcCount G`
-and `2n ≤ m`). -/
+/-- **Theorem 2.4 (`main.tex:358-360`)**: under the linear/quadratic subroutine query cost bounds
+cited in Section 2, repaired Algorithm 2.1 uses `O(m^2)` subroutine query cost (`≤ 10 * C * m^2`,
+where `m = arcCount G` and `2n ≤ m`; see `WordRAMAlgos.lean` for concrete Word-RAM time). -/
 theorem algo1Prog_cost_le_quadratic [Fintype V] [Nontrivial V]
     {oracle : {ι : Type u} → M2TCSubroutine V ι → ι}
     {weight : {ι : Type u} → M2TCSubroutine V ι → ℕ} {C : ℕ}
@@ -978,22 +991,22 @@ theorem lemma_3_1_approx_of_minimalTwoT_edge_bound [Fintype V] [Nontrivial V]
   have hr_nonneg : 0 ≤ r := by linarith
   nlinarith
 
-/-! ### Section 4: Algorithm 2, Theorem 4.1, and minimal $2$-$T$-connected `≤ 8n` bound -/
+/-! ### Section 4: Algorithm 4.1, Theorem 4.2, and minimal $2$-$T$-connected `≤ 8n` bound -/
 
-/-- **Algorithm 2** (`algo:improvedapproximationalgorithmfor2Tconnected`, `main.tex:382-395`):
-run repaired Algorithm 1, then greedily remove every arc whose deletion preserves
+/-- **Algorithm 4.1** (`algo:improvedapproximationalgorithmfor2Tconnected`, `main.tex:382-395`):
+run repaired Algorithm 2.1, then greedily remove every arc whose deletion preserves
 $2$-$T$-connectivity. -/
 noncomputable def algo2Prog [Fintype V] (G : Digraph V) (T : Set V) :
     FreeM (M2TCSubroutine V) (Digraph V) := do
   let Gα ← algo1Prog G T
   pruneTwoTProg T Gα (arcList Gα)
 
-/-- Output of **Algorithm 2** evaluated with `canonicalM2TCOracle`. -/
+/-- Output of **Algorithm 4.1** evaluated with `canonicalM2TCOracle`. -/
 noncomputable def algo2 [Fintype V] (G : Digraph V) (T : Set V) : Digraph V :=
   FreeM.eval canonicalM2TCOracle (algo2Prog G T)
 
-/-- Combined specification of **Algorithm 2** for any sound oracle: returns a minimal
-$2$-$T$-connected spanning subgraph of the Algorithm 1 output (hence of `G`) with at most
+/-- Combined specification of **Algorithm 4.1** for any sound oracle: returns a minimal
+$2$-$T$-connected spanning subgraph of the Algorithm 2.1 output (hence of `G`) with at most
 `8 * |V|` arcs. -/
 theorem algo2Prog_spec [Fintype V] {oracle : {ι : Type u} → M2TCSubroutine V ι → ι}
     (hsound : IsSoundM2TCOracle oracle) {G : Digraph V} {T : Set V} (hG : IsTwoTConnected G T) :
@@ -1019,16 +1032,16 @@ theorem algo2_arcCount_le_eight_mul [Fintype V] {G : Digraph V} {T : Set V}
     arcCount (algo2 G T) ≤ 8 * Fintype.card V :=
   (algo2Prog_spec isSoundM2TCOracle_canonical hG).2.2.2
 
-/-- **4-approximation guarantee for Algorithm 2** (`main.tex:380`): lines 2–4 only remove arcs,
+/-- **4-approximation guarantee for Algorithm 4.1** (`main.tex:380`): lines 2–4 only remove arcs,
 preserving the approximation factor `4`. -/
 theorem algo2_four_approximation [Fintype V] [Nontrivial V] {G E_O : Digraph V} {T : Set V}
     (hG : IsTwoTConnected G T) (hOpt : IsOptimalM2TC G E_O T) :
     arcCount (algo2 G T) ≤ 4 * arcCount E_O :=
   (arcCount_mono (algo2_spec hG).1).trans (algo1_four_approximation hG hOpt)
 
-/-- **Lines 2–5 of Algorithm 2** take `O(n(n + m))` time (`≤ 8 * C * n * (n + m)`, `main.tex:400`)
-because `algo1Prog` outputs at most `8n` edges and each `testTwoT` query runs on a subgraph of
-`G`. -/
+/-- **Lines 2–5 of Algorithm 4.1** take `O(n(n + m))` query cost (`≤ 8 * C * n * (n + m)`,
+`main.tex:400`) because `algo1Prog` outputs at most `8n` edges and each `testTwoT` query runs on a
+subgraph of `G`. -/
 theorem algo2Prog_pruning_cost_le [Fintype V]
     {oracle : {ι : Type u} → M2TCSubroutine V ι → ι}
     {weight : {ι : Type u} → M2TCSubroutine V ι → ℕ} {C : ℕ}
@@ -1048,7 +1061,8 @@ theorem algo2Prog_pruning_cost_le [Fintype V]
       Nat.mul_le_mul h1arcs (Nat.mul_le_mul_left C (Nat.add_le_add_left (arcCount_mono h1le) _))
     _ = 8 * C * Fintype.card V * (Fintype.card V + arcCount G) := by ring
 
-/-- **Theorem 4.1 (`main.tex:396-398`)**: Algorithm 2 runs in `O(m^2)` time (`≤ 18 * C * m^2`). -/
+/-- **Theorem 4.2 (`main.tex:396-398`)**: Algorithm 4.1 has `O(m^2)` subroutine query cost
+(`≤ 18 * C * m^2`; see `WordRAMAlgos.lean` for the concrete Word-RAM time bound). -/
 theorem algo2Prog_cost_le_quadratic [Fintype V] [Nontrivial V]
     {oracle : {ι : Type u} → M2TCSubroutine V ι → ι}
     {weight : {ι : Type u} → M2TCSubroutine V ι → ℕ} {C : ℕ}
@@ -1071,7 +1085,7 @@ theorem algo2Prog_cost_le_quadratic [Fintype V] [Nontrivial V]
   linarith
 
 /-- **Section 4 observation (`main.tex:402`)**: on any minimal $2$-$T$-connected digraph `G`,
-Algorithm 2 returns `G` itself. -/
+Algorithm 4.1 returns `G` itself. -/
 theorem algo2_eq_self_of_isMinimalTwoTConnected [Fintype V] {G : Digraph V} {T : Set V}
     (hG : IsMinimalTwoTConnected G T) :
     algo2 G T = G := by
@@ -1186,7 +1200,7 @@ theorem twoEdgeConnected_not_implies_twoTConnected :
 
 /-- Non-degenerate joint non-vacuity witness: on `K_4` (`Fin 4`), every target set `T ⊆ Fin 4`
 (covering all four branches `T = ∅`, `T = univ`, `0 < |T| ≤ 2`, and `2 < |T| < 4`) satisfies the
-hypotheses of Lemmas 2.1 and 3.1 (`r = 8`) and Theorems 2.2, 2.3, and 4.1 with the canonical
+hypotheses of Lemmas 2.2 and 3.1 (`r = 8`) and Theorems 2.3, 2.4, and 4.2 with the canonical
 oracle and a unit-constant linear/quadratic cost model. -/
 theorem joint_nonvacuity_witness_K4 :
     ∃ (G : Digraph (Fin 4)) (weight : {ι : Type} → M2TCSubroutine (Fin 4) ι → ℕ),

@@ -54,13 +54,14 @@ Line 326 prints the Onsager reciprocal relation as $L_{me} = L_{me}$ rather than
 $L_{me} = L_{em}$; see `README.md#formalization-notes` (Item 4).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2403_01847
 
 /-! ### Section 2.2: Interfacial Rankine–Hugoniot Jump Conditions & Young–Laplace Law -/
 
 /-- Interfacial jump operator $\llbracket z \rrbracket = z_v - z_l$ across the phase boundary. -/
+@[expose]
 def phaseJump (zL zV : ℝ) : ℝ := zV - zL
 
 /-- Definitional equality for `phaseJump`. -/
@@ -103,6 +104,7 @@ theorem phaseJump_swap (zL zV : ℝ) : phaseJump zV zL = -phaseJump zL zV := by
   simp only [phaseJump_def]; ring
 
 /-- Young–Laplace capillary pressure jump $\Delta p_\sigma = 2 \kappa \sigma$. -/
+@[expose]
 def youngLaplaceJump (κ σ : ℝ) : ℝ := 2 * κ * σ
 
 /-- Definitional equality for `youngLaplaceJump`. -/
@@ -117,6 +119,7 @@ theorem youngLaplaceJump_zero_right (κ : ℝ) : youngLaplaceJump κ 0 = 0 := by
   simp only [youngLaplaceJump_def, mul_zero]
 
 /-- Interface-normal velocity $s^\# = \mathbf{n} \cdot \mathbf{s}_\Gamma$ in $\mathbb{R}^3$. -/
+@[expose]
 noncomputable def interfaceNormalSpeed (n sGamma : EuclideanSpace ℝ (Fin 3)) : ℝ :=
   inner ℝ n sGamma
 
@@ -130,6 +133,7 @@ theorem abs_interfaceNormalSpeed_le_norm (n sGamma : EuclideanSpace ℝ (Fin 3))
   simpa only [interfaceNormalSpeed_def] using abs_real_inner_le_norm n sGamma
 
 /-- Mass flux relative to a surface moving at normal speed $s$: $\dot{m} = \rho (u - s)$. -/
+@[expose]
 def relMassFlux (ρ u s : ℝ) : ℝ := ρ * (u - s)
 
 /-- Definitional equality for `relMassFlux`. -/
@@ -156,6 +160,7 @@ structure NormalFluidState where
 namespace NormalFluidState
 
 /-- Conservative 1D GPR state vector $(\rho, \rho u, \rho e, \rho j)^T$ normal to the interface. -/
+@[expose]
 def conservedVec (s : NormalFluidState) : Fin 4 → ℝ
   | 0 => s.ρ
   | 1 => s.ρ * s.u
@@ -172,6 +177,7 @@ theorem conservedVec_def (s : NormalFluidState) (i : Fin 4) :
 
 /-- Interface-normal conservative GPR flux $(\rho u, \rho u^2 + p, (\rho e + p) u + q,
 $\rho u j + T)^T$. -/
+@[expose]
 def normalFlux (s : NormalFluidState) : Fin 4 → ℝ
   | 0 => s.ρ * s.u
   | 1 => s.ρ * s.u ^ 2 + s.p
@@ -190,6 +196,7 @@ end NormalFluidState
 
 /-- Interfacial Rankine–Hugoniot source vector $(0, \Delta p_\sigma, s^\# \Delta p_\sigma,
 $\Delta T)^T$ encoding surface tension work and the interfacial temperature jump. -/
+@[expose]
 def interfaceSourceVec (sSharp ΔpSigma ΔT : ℝ) : Fin 4 → ℝ
   | 0 => 0
   | 1 => ΔpSigma
@@ -206,6 +213,7 @@ theorem interfaceSourceVec_def (sSharp ΔpSigma ΔT : ℝ) (i : Fin 4) :
 
 /-- Interfacial Rankine–Hugoniot jump relations across a phase boundary moving at normal speed
 `sSharp` with capillary pressure jump `ΔpSigma` and interfacial temperature jump `ΔT`. -/
+@[expose]
 def SatisfiesInterfaceJump (sL sV : NormalFluidState) (sSharp ΔpSigma ΔT : ℝ) : Prop :=
   relMassFlux sV.ρ sV.u sSharp = relMassFlux sL.ρ sL.u sSharp ∧
     relMassFlux sL.ρ sL.u sSharp * (sV.u - sL.u) + (sV.p - sL.p) = ΔpSigma ∧
@@ -222,7 +230,7 @@ theorem satisfiesInterfaceJump_def (sL sV : NormalFluidState) (sSharp ΔpSigma �
           (sV.q - sL.q) = sSharp * ΔpSigma ∧
         relMassFlux sL.ρ sL.u sSharp * (sV.j - sL.j) + (sV.T - sL.T) = ΔT) := rfl
 
-@[simp, grind =]
+@[grind =]
 theorem satisfiesInterfaceJump_iff (sL sV : NormalFluidState) (sSharp ΔpSigma ΔT : ℝ) :
     SatisfiesInterfaceJump sL sV sSharp ΔpSigma ΔT ↔
       relMassFlux sV.ρ sV.u sSharp = relMassFlux sL.ρ sL.u sSharp ∧
@@ -309,11 +317,13 @@ theorem enthalpyHeatJump_eq_neg_kineticThermalJump {sL sV : NormalFluidState}
           ring
 
 /-- Concrete non-degenerate evaporating liquid state for jump-condition validation. -/
+@[expose]
 noncomputable def sampleEvaporatingLiquid : NormalFluidState :=
   { ρ := 500, u := 1001 / 1000, p := 1, e := 1, j := 1 / 10, T := 2, q := 1 }
 
 /-- Concrete non-degenerate vapor state matching `sampleEvaporatingLiquid` at a curved
 evaporating interface (`sSharp = 1`, `ΔpSigma = 1/10`, `ΔT = -9/20`). -/
+@[expose]
 noncomputable def sampleEvaporatingVapor : NormalFluidState :=
   { ρ := 5
     u := 11 / 10
@@ -337,6 +347,7 @@ theorem satisfiesInterfaceJump_sampleEvaporating :
 
 /-- Interfacial entropy production rate $\chi^\Gamma = \dot{m} \llbracket \chi \rrbracket +
 \llbracket q / T \rrbracket$. -/
+@[expose]
 noncomputable def interfaceEntropyProd (mDot χL χV qL qV TL TV : ℝ) : ℝ :=
   mDot * (χV - χL) + (qV / TV - qL / TL)
 
@@ -345,6 +356,7 @@ theorem interfaceEntropyProd_def (mDot χL χV qL qV TL TV : ℝ) :
     interfaceEntropyProd mDot χL χV qL qV TL TV = mDot * (χV - χL) + (qV / TV - qL / TL) := rfl
 
 /-- Mass-transfer thermodynamic force $\llbracket (-g + h_v) / T \rrbracket$. -/
+@[expose]
 noncomputable def massThermoForce (gL gV hV TL TV : ℝ) : ℝ :=
   (-gV + hV) / TV - (-gL + hV) / TL
 
@@ -353,6 +365,7 @@ theorem massThermoForce_def (gL gV hV TL TV : ℝ) :
     massThermoForce gL gV hV TL TV = (-gV + hV) / TV - (-gL + hV) / TL := rfl
 
 /-- Heat-transfer thermodynamic force $\llbracket 1 / T \rrbracket = 1 / T_v - 1 / T_l$. -/
+@[expose]
 noncomputable def heatThermoForce (TL TV : ℝ) : ℝ := 1 / TV - 1 / TL
 
 /-- Definitional equality for `heatThermoForce`. -/
@@ -360,6 +373,7 @@ theorem heatThermoForce_def (TL TV : ℝ) : heatThermoForce TL TV = 1 / TV - 1 /
 
 /-- Rewritten interfacial entropy production rate
 $\dot{m} \llbracket (-g + h_v) / T \rrbracket + q_v \llbracket 1 / T \rrbracket$. -/
+@[expose]
 noncomputable def rewrittenEntropyProd (mDot qV gL gV hV TL TV : ℝ) : ℝ :=
   mDot * massThermoForce gL gV hV TL TV + qV * heatThermoForce TL TV
 
@@ -398,6 +412,7 @@ theorem interfaceEntropyProd_eq_rewrittenEntropyProd_of_enthalpyBalance
 
 /-- Onsager phenomenological relation for the interfacial mass flux
 $\dot{m} = L_{mm} X_m + L_{em} X_e$. -/
+@[expose]
 def onsagerMassFlux (Lmm Lem Xm Xe : ℝ) : ℝ := Lmm * Xm + Lem * Xe
 
 /-- Definitional equality for `onsagerMassFlux`. -/
@@ -406,6 +421,7 @@ theorem onsagerMassFlux_def (Lmm Lem Xm Xe : ℝ) :
 
 /-- Onsager phenomenological relation for the vapor-side interfacial heat flux
 $q_v = L_{me} X_m + L_{ee} X_e$. -/
+@[expose]
 def onsagerHeatFlux (Lme Lee Xm Xe : ℝ) : ℝ := Lme * Xm + Lee * Xe
 
 /-- Definitional equality for `onsagerHeatFlux`. -/

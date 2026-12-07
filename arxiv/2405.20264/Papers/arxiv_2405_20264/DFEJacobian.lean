@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Clotilde Djuikem, Julien Arino,
-   "Transmission of multiple pathogens across species", arXiv:2405.20264 (v1),
+   "Transmission of multiple pathogens across species", arXiv:2405.20264 (v2),
    https://arxiv.org/abs/2405.20264, DOI: https://doi.org/10.1007/s11538-025-01469-3.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -27,7 +27,7 @@ of `slirVecField p`, and the positive right/left Perron-weighted sub-eigenvector
 when `R0 p < 1` for:
 
   Clotilde Djuikem & Julien Arino, "Transmission of multiple pathogens across species",
-  `arXiv:2405.20264v1`, DOI `10.1007/s11538-025-01469-3`.
+  `arXiv:2405.20264v2`, DOI `10.1007/s11538-025-01469-3`.
 
 All declarations live in `namespace Papers.arxiv_2405_20264` under standard Lean axioms.
 -/

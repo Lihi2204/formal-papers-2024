@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rodrigo Santos Monteiro, "Algebraic
    Topology Without Open Sets: A Net Approach to Homotopy Theory in Limit Spaces",
-   arXiv:2412.11011 (v1), https://arxiv.org/abs/2412.11011v1. Original paper copyright (c) 2024
+   arXiv:2412.11011 (v2), https://arxiv.org/abs/2412.11011v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ Continuity of domain restrictions and codomain corestrictions, local continuity 
 open subsets, the Pasting Lemma for closed binary covers of limit spaces via net-collapsing
 mixings, continuity of piecewise path concatenation `pathConcatFun`, exponential currying and
 uncurrying of homotopies, the homotopy equivalence relation, composition preservation, and the
-homotopy category `HoLimCat` for Sections 3.1--3.2 of `arXiv:2412.11011v1` (Rodrigo Santos
+homotopy category `HoLimCat` for Sections 3.1--3.2 of `arXiv:2412.11011v2` (Rodrigo Santos
 Monteiro).
 
 ## Main declarations
@@ -40,7 +40,7 @@ Monteiro).
 
 ## Source correspondence
 
-- Preprint: Rodrigo Santos Monteiro, `arXiv:2412.11011v1` (`TCC-Arxiv.tex`, Sections 3.1--3.2):
+- Preprint: Rodrigo Santos Monteiro, `arXiv:2412.11011v2` (`TCC-Arxiv.tex`, Sections 3.1--3.2):
   `\label{sec3.1}`,
   `\label{comp}`.
 

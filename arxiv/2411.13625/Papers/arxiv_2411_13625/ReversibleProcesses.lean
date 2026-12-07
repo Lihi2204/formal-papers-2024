@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Rebecca Maria Kuntz, Heinrich von Campe,
    Tobias Röspel, Maximilian Philipp Herzog, Björn Malte Schäfer, "Partition function approach
    to non-Gaussian likelihoods: information theory and state variables for Bayesian inference",
-   arXiv:2411.13625 (v1), https://arxiv.org/abs/2411.13625, DOI:
+   arXiv:2411.13625 (v2), https://arxiv.org/abs/2411.13625, DOI:
    https://doi.org/10.33232/001c.131858. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Basic
 
 Formalization of Section 4 (reversible inference processes analogous to thermodynamic adiabatic,
 isothermal, isobaric, and isochoric transitions) and Section 5 (grand Gibbs ensemble with
-variable sampler number `N` controlled by a chemical potential `μ`) of `arXiv:2411.13625v1`.
+variable sampler number `N` controlled by a chemical potential `μ`) of `arXiv:2411.13625v2`.
 
 ## Main declarations
 

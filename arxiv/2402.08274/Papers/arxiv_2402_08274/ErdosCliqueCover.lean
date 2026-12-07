@@ -3,7 +3,7 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Dror Chawin, Ishay Haviv,
-"Nearly Orthogonal Sets over Finite Fields", arXiv:2402.08274 (v1),
+"Nearly Orthogonal Sets over Finite Fields", arXiv:2402.08274 (v2),
 https://arxiv.org/abs/2402.08274. Original paper copyright (c) 2024 the author(s),
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -39,7 +39,7 @@ bound `SimpleGraph.cliqueRamsey_le_choose` with greedy removal of large cliques.
 
 ## Source correspondence
 
-Supports `nearly.tex` (`arXiv:2402.08274v1`), Section 4,
+Supports `nearly.tex` (`arXiv:2402.08274v2`), Section 4,
 Remark 4.10, which invokes Erdős (1967) to bound the ratio
 `\overline{\chi}(G) / \alpha(G)` by `O(n / \log^2 n)`.
 

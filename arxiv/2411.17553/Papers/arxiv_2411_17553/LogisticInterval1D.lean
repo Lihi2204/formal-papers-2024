@@ -25,7 +25,7 @@ import Mathlib.Tactic.Positivity
 # One-Dimensional and Periodic Sign-Constrained Logistic Identifiability
 
 Formalizes the sign-constrained 1D interval and $L$-periodic logistic identifiability theorems of
-Section 4.1 (`arXiv:2411.17553`, `\label{ex:constant_logistic}`, `\label{ex:hetero_logistic}`) on
+Section 4.1 (`arXiv:2411.17553`, Examples 4.1--4.2) on
 unified `Interval1DBridge` carriers and closure regularity under standard Lean axioms:
 
 1. **Global $C^2(\mathbb{R})$ extension on $[0, \ell]$**: `logistic_1d_contDiff_extend_Icc` upgrades

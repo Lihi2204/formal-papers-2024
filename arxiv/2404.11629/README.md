@@ -1,10 +1,12 @@
-# Rules and Algorithms for Objective Construction of Fuzzy Sets (`arXiv:2404.11629v1`)
+# Rules and Algorithms for Objective Construction of Fuzzy Sets (`arXiv:2404.11629v2`)
 
-Lean 4 formalization of Lei Zhou, *Rules and Algorithms for Objective Construction of Fuzzy Sets* (`arXiv:2404.11629v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Lei Zhou, *Rules and Algorithms for Objective Construction of Fuzzy Sets* (`arXiv:2404.11629v2`).
 
 ## Formalization Notes
 
-Notes comparing the Lean 4 formalization against the compiled LaTeX source of Lei Zhou, *Rules and Algorithms for Objective Construction of Fuzzy Sets* (`arXiv:2404.11629v1`):
+Notes comparing the Lean 4 formalization against the compiled LaTeX source of Lei Zhou, *Rules and Algorithms for Objective Construction of Fuzzy Sets* (`arXiv:2404.11629v2`):
 
 1. **Typographical index condition in the proof of Theorem 2** (Section 3, third display of the proof of Theorem 2):
    - In the third equation block of the proof of Theorem 2, the first case writes `if m = n` when simplifying $\mu_{\tilde{B}}(\{x\}^{(0)}) = \mu_{\tilde{B}}(x) = u$, whereas the parallel branches in the preceding two displays state the intended condition `if m + n = 0` (since $m$ and $n$ have opposite signs in that part of the proof).
@@ -24,14 +26,14 @@ Notes comparing the Lean 4 formalization against the compiled LaTeX source of Le
 - **Title**: *Rules and Algorithms for Objective Construction of Fuzzy Sets*
 - **Author(s)**: Lei Zhou
 - **Copyright**: Copyright © 2024 Lei Zhou (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2404.11629 (`arXiv:2404.11629v1`); arXiv math.GM (2024)
+- **Source**: https://arxiv.org/abs/2404.11629 (`arXiv:2404.11629v2`); arXiv math.GM (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This formalization covers all definitions, construction rules (Rules 1–6), ZFC fuzzy interpretations, main theorems (Theorems 1, 2, and 3), and numerical examples (Examples 1–4) of `arXiv:2404.11629v1`. Every declaration is proved unconditionally under standard Lean axioms.
+This formalization covers all definitions, construction rules (Rules 1–6), ZFC fuzzy interpretations, main theorems (Theorems 1, 2, and 3), and numerical examples (Examples 1–4) of `arXiv:2404.11629v2`. Every declaration is proved unconditionally under standard Lean axioms.
 
 ## Module Overview
 
@@ -53,4 +55,4 @@ This formalization covers all definitions, construction rules (Rules 1–6), ZFC
   - **Example 3**: `example3_cardSeries_A`, `example3_cardSeries_B`, and root enclosures `example3_exists_root_A` ($u_a \in (0.322, 0.323)$) and `example3_exists_root_B` ($u_b \in (0.508, 0.509)$).
   - **Example 4**: Initial greedy sign-change verifications `example4_wa_initial_step` ($w_a = 0.3$) and `example4_wb_initial_step` ($w_b = 0.8$).
 
-See `## Formalization Notes` for minor statement discrepancies and formalization notes against `arXiv:2404.11629v1`.
+See `## Formalization Notes` for minor statement discrepancies and formalization notes against `arXiv:2404.11629v2`.

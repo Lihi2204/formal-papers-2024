@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: Danilo Saccani, Leonardo Massai, Luca Furieri, and Giancarlo Ferrari-Trecate,
    "Optimal distributed control with stability guarantees by training a network of neural
-   closed-loop maps", arXiv:2404.02820v1, https://arxiv.org/abs/2404.02820v1.
+   closed-loop maps", arXiv:2404.02820v2, https://arxiv.org/abs/2404.02820v2.
    Copyright (c) 2024 Danilo Saccani, Leonardo Massai, Luca Furieri, and Giancarlo
    Ferrari-Trecate, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties (Section 5
@@ -20,7 +20,7 @@ import Mathlib.Topology.MetricSpace.Contracting
 This module formalizes the local nonlinear sub-operator dissipativity framework and the
 unconstrained (free) Recurrent Equilibrium Network (REN) parametrization used as the building
 block of distributed stabilizing neural controllers in Saccani, Massai, Furieri, and
-Ferrari-Trecate (`arXiv:2404.02820v1`), proved under standard Lean axioms.
+Ferrari-Trecate (`arXiv:2404.02820v2`), proved under standard Lean axioms.
 
 Specifically, we establish three pillars:
 

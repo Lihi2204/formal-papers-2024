@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yu-Han Huang, Venugopal V. Veeravalli,
    "High Probability Latency Sequential Change Detection over an Unknown Finite Horizon",
-   arXiv:2408.05817 (v1), https://arxiv.org/abs/2408.05817v1. Original paper copyright (c) 2024
+   arXiv:2408.05817 (v2), https://arxiv.org/abs/2408.05817v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 This module formalizes Section IV of Yu-Han Huang and Venugopal V.
 Veeravalli, *High Probability Latency Quickest Change Detection over a Finite Horizon*
-(`arXiv:2408.05817v1`), under standard Lean axioms:
+(`arXiv:2408.05817v2`), under standard Lean axioms:
 
 1. **Sublinear horizon scaling** (`optLatency_div_tendsto_zero`,
    `eventually_two_mul_optLatency_lt`): using the $O(\log T)$ latency upper bound of TVT-CuSum,
@@ -61,17 +61,17 @@ Veeravalli, *High Probability Latency Quickest Change Detection over a Finite Ho
 
 ## Source correspondence
 
-- `\label{sec:LowBound}` (`arXiv:2408.05817v1`, Section IV): asymptotic information-theoretic
+- `\label{sec:LowBound}` (`arXiv:2408.05817v2`, Section IV): asymptotic information-theoretic
   lower bound on high-probability detection delay.
-- `\label{thm:low_bound_HPDD}` and `\label{eq:d_lower}` (`arXiv:2408.05817v1`, Section IV,
+- `\label{thm:low_bound_HPDD}` and `\label{eq:d_lower}` (`arXiv:2408.05817v2`, Section IV,
   Theorem 3): full asymptotic lower bound on $d^*(T, \delta_{\mathrm{F}}, \delta_{\mathrm{D}})$,
   formalized via `optLatency_asymptotic_lower_bound` (and extended to `obliviousOptLatency` via
   `obliviousOptLatency_asymptotic_lower_bound`).
-- Section IV, Corollary 1 (`arXiv:2408.05817v1`, `4_LowBound.tex`): leading-order logarithmic
+- Section IV, Corollary 1 (`arXiv:2408.05817v2`, `4_LowBound.tex`): leading-order logarithmic
   lower bound $d^*(T, \delta_{\mathrm{F}}, \delta_{\mathrm{D}}) \ge \frac{1}{C} \log T (1 + o(1))$,
   formalized via `optLatency_log_asymptotic_lower_bound` and
   `eventually_one_div_chi2UpperConst_sub_mul_log_le_optLatency`.
-- Section IV, order-optimality of TVT-CuSum (`arXiv:2408.05817v1`, `4_LowBound.tex`): matching
+- Section IV, order-optimality of TVT-CuSum (`arXiv:2408.05817v2`, `4_LowBound.tex`): matching
   $O(\log T)$ upper and $(1/C - o(1))\log T$ lower scaling of $d_r(T, \delta_{\mathrm{F}},
   \delta_{\mathrm{D}})$ for $r > 1$, formalized via `tvtCusumLatency_order_optimal`.
 

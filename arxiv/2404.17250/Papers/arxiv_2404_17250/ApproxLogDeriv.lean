@@ -11,12 +11,12 @@ module
 -/
 
 public import Papers.arxiv_2404_17250.Defs
-public import Papers.arxiv_2404_17250.ShiftedPerron
-public import Papers.arxiv_2404_17250.ContourShiftBounds
 public import Mathlib.NumberTheory.DirichletCharacter.Basic
 public import Mathlib.NumberTheory.LSeries.DirichletContinuation
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
 
+import Papers.arxiv_2404_17250.ShiftedPerron
+import Papers.arxiv_2404_17250.ContourShiftBounds
 import PaperLib.NumberTheory.ExplicitPrimeAbundancy.ZetaLogDeriv
 import PaperLib.NumberTheory.LFunctions.DirichletBounds
 import PaperLib.NumberTheory.LFunctions.DirichletLogDeriv
@@ -52,9 +52,8 @@ Dirichlet $L$-functions modulo a prime $q \ge 3$ unconditionally under standard 
 ## Source correspondence
 
 - `PNMLB.tex` (`arXiv:2404.17250v1`), Section 2:
-  - Lemma 2.1 (`\label{approximatezeta}`, lines 245–290), equations `\eqref{Perron}`,
-    `\eqref{residue}`, `\eqref{tom}`, `\eqref{jerry}`.
-  - Lemma 2.2 (`\label{approximateL}`, lines 294–309).
+  - Lemma 2.1 (lines 245–290), Eqs. (2.1), (2.2), (2.3), and (2.4).
+  - Lemma 2.2 (lines 294–309).
 
 ## Formalization Notes
 

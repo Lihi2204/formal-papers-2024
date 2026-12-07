@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Linfeng Ye, Shayan Mohajer Hamidi, Renhao
    Tan, En-Hui Yang, "Bayes Conditional Distribution Estimation for Knowledge Distillation Based
-   on Conditional Mutual Information", arXiv:2401.08732 (v1), https://arxiv.org/abs/2401.08732v1.
+   on Conditional Mutual Information", arXiv:2401.08732 (v2), https://arxiv.org/abs/2401.08732v2.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Papers.arxiv_2401_08732.ConditionalMutualInfo
 
 Formalization of the intermediate-feature conditional mutual information bound
 $I(X; \hat{Y} \mid Y) \le I(X; \boldsymbol{f}_X \mid Y)$ for layered deep neural networks (DNNs)
-and every intermediate step of its proof in `arXiv:2401.08732v1`, in both discrete Shannon-entropy
+and every intermediate step of its proof in `arXiv:2401.08732v2`, in both discrete Shannon-entropy
 form (`InformationTheory.condEntropyRVReal`, `InformationTheory.condMutualInfoRVReal`) and general
 Standard-Borel measure-theoretic form (`InformationTheory.condMutualInfoRV`), together with the
 population `modelCMI` feature-bound bridges and a stochastic-layer Markov-kernel generalization.
@@ -53,7 +53,7 @@ All results hold under standard Lean axioms.
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2401.08732v1`): Section 5, `\label{eq:prop}`
+In `main.tex` (`arXiv:2401.08732v2`): Section 5, `\label{eq:prop}`
 (`main.tex:358-362`), and Appendix A.5, `\label{ineq2}` (`main.tex:677-696`).
 
 ## Formalization Notes

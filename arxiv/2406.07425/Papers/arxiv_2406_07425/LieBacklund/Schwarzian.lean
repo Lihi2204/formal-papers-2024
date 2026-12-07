@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marianna Euler, Norbert Euler, "On
    2nd-order fully-nonlinear equations with links to 3rd-order fully-nonlinear equations",
-   arXiv:2406.07425 (v1), https://arxiv.org/abs/2406.07425v1, DOI:
+   arXiv:2406.07425 (v2), https://arxiv.org/abs/2406.07425v2, DOI:
    https://doi.org/10.46298/ocnmp.13765. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,7 +26,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 /-!
 # Schwarzian Necessity and Rational-Affine Classification (Proposition 1, Item 1)
 
-This module formalizes Proposition 1 item 1 of `arXiv:2406.07425v1` under standard Lean axioms:
+This module formalizes Proposition 1 item 1 of `arXiv:2406.07425v2` under standard Lean axioms:
 
 - **Affine $u_{xxx}$-structure of third-order symmetries**: any $C^3$ Lie-Bäcklund symmetry
   generator $\eta(x, u, u_x, u_{xx}, u_{xxx})$ of a non-degenerate $C^4$ equation
@@ -56,7 +56,7 @@ This module formalizes Proposition 1 item 1 of `arXiv:2406.07425v1` under standa
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2406.07425v1`), Section 2, Proposition 1,
+- `main.tex` (`arXiv:2406.07425v2`), Section 2, Proposition 1,
   item 1 (`\label{Prop-Gen-LB-3rd-order}`, lines 441–468).
 
 ## Formalization Notes

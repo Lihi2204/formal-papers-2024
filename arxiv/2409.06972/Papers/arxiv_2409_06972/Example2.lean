@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Martin Havel, Zbyněk Křivka, Alexander
    Meduna, "How to Demonstrate Metalinearness and Regularity by Tree-Restricted General
-   Grammars", arXiv:2409.06972, https://arxiv.org/abs/2409.06972, DOI:
+   Grammars", arXiv:2409.06972v1, https://arxiv.org/abs/2409.06972, DOI:
    https://doi.org/10.4204/EPTCS.407.7. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -15,10 +15,10 @@ public import Papers.arxiv_2409_06972.MainTheorems
 import Mathlib.Tactic.IntervalCases
 
 /-!
-# Example 2 and Section 5 Demonstration (`arXiv:2409.06972`)
+# Example 2 and Section 5 Demonstration (`arXiv:2409.06972v1`)
 
-This module formalizes **Example 2 (`\label{ex:GG}`, Fig. 2, L477–666)** and the **Section 5
-(`Use`, L959–1034)** demonstration of `arXiv:2409.06972`:
+This module formalizes **Example 2 (Fig. 2, L477–666)** and the **Section 5
+(`Use`, L959–1034)** demonstration of `arXiv:2409.06972v1`:
 
 * The 14-nonterminal, 5-terminal, 22-rule linear core general grammar `example2Grammar`.
 * Exact language characterization `mem_example2Grammar_language_iff`:
@@ -35,7 +35,7 @@ public section
 
 namespace Papers.arxiv_2409_06972
 
-/-- Terminal alphabet `T = {a, b, c, 0, 1}` of Example 2 (`\label{ex:GG}`, L482). -/
+/-- Terminal alphabet `T = {a, b, c, 0, 1}` of Example 2 (L482). -/
 inductive Ex2T : Type
   | a | b | c | zero | one
   deriving DecidableEq
@@ -46,7 +46,7 @@ instance instFintypeEx2T : Fintype Ex2T where
   complete := fun x => by cases x <;> simp
 
 /-- Nonterminal alphabet `N = {S, X, Y, Z, A₁, A₂, B, C₁, C₂, D₁, D₂, E, F₁, F₂}` of Example 2
-(`\label{ex:GG}`, L480–481). -/
+(L480–481). -/
 inductive Ex2N : Type
   | S | X | Y | Z | A1 | A2 | B | C1 | C2 | D1 | D2 | E | F1 | F2
   deriving DecidableEq
@@ -55,7 +55,7 @@ private def mkEx2Rule (nt : Ex2N) (lhs rhs : List (Symbol Ex2T Ex2N))
     (h : Symbol.nonterminal nt ∈ lhs := by simp) : GeneralRule Ex2T Ex2N :=
   ⟨lhs, rhs, ⟨nt, h⟩⟩
 
-/-- The 22-rule linear core general grammar `G` of Example 2 (`\label{ex:GG}`, L489–516). -/
+/-- The 22-rule linear core general grammar `G` of Example 2 (L489–516). -/
 noncomputable def example2Grammar : GeneralGrammar Ex2T Ex2N where
   initial := .S
   rules := by
@@ -1411,7 +1411,7 @@ theorem example2Grammar_tree_properties {w : List Ex2T} {d : DerivationTree Ex2T
   have h := ex2_tree_decomp hd hfront
   exact ⟨h.1, h.2.1, h.2.2.1⟩
 
-/-- **Section 5 demonstration (`arXiv:2409.06972`, L1030–1033):** Applying `theorem1_sharp` to
+/-- **Section 5 demonstration (`arXiv:2409.06972v1`, L1030–1033):** Applying `theorem1_sharp` to
 `example2Grammar` proves that `example2Grammar.language` is `5`-linear. -/
 theorem example2Grammar_isFiveLinear : IsKLinearLanguage 5 example2Grammar.language := by
   refine (theorem1_sharp (by omega : 1 ≤ 5) example2Grammar.language).mpr
@@ -1421,7 +1421,7 @@ theorem example2Grammar_isFiveLinear : IsKLinearLanguage 5 example2Grammar.langu
   rcases example2Grammar_tree_properties hd hfront with ⟨hdeg, hbound, honly⟩
   exact ⟨d, hd, hfront, hdeg, hbound, honly⟩
 
-/-- **Section 5 demonstration (`arXiv:2409.06972`, L1030–1033):** `example2Grammar.language` is
+/-- **Section 5 demonstration (`arXiv:2409.06972v1`, L1030–1033):** `example2Grammar.language` is
 metalinear. -/
 theorem example2Grammar_isMetalinear : IsMetalinear example2Grammar.language :=
   example2Grammar_isFiveLinear.isMetalinear (by omega)

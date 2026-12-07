@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vladimir S. Gerdjikov, Georgi G. Grahovski,
    "On affine Toda field theories related to ${\bf D}_r$ algebras and their real Hamiltonian
-   forms", arXiv:2401.18027 (v1), https://arxiv.org/abs/2401.18027, DOI:
+   forms", arXiv:2401.18027 (v2), https://arxiv.org/abs/2401.18027, DOI:
    https://doi.org/10.1088/1742-6596/2719/1/012004. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -29,7 +29,7 @@ import TauCeti.Algebra.BigOperators.Fin
 
 Formalizes the affine Toda field theory (ATFT) Hamiltonian densities, Lax pair zero-curvature
 relations, symplectic structure, canonical Poisson brackets, admissible root systems, Kac marks,
-and fundamental weights from Sections 1–2 and Section 4 of `arXiv:2401.18027v1`.
+and fundamental weights from Sections 1–2 and Section 4 of `arXiv:2401.18027v2`.
 
 ## Main declarations
 

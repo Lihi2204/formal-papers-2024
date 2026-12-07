@@ -51,14 +51,13 @@ neural networks* (`arXiv:2404.03761v1`), establishing:
 
 ## Main declarations
 
-* **Multivariate Legendre polynomials on `UnitCubeInf` (`\label{psi-def}`, `\label{Psi-def}`,
-  `\label{ONB}`, `\label{u-def}`)**:
+* **Multivariate Legendre polynomials on `UnitCubeInf` (Eqs. (4.2), (4.3), (4.4), (4.5))**:
   `legendreMultiCube`, `continuous_legendreMultiCube`,
   `measurable_legendreMultiCube`, `abs_legendreMultiCube_le`,
   `legendreMultiCube_ones`, `sSup_abs_legendreMultiCube_eq`,
   `integral_legendre1D_mul`, `integral_legendreMultiCube_mul`.
-* **Bochner `L^2_ϱ(U; V)` norm, Legendre expansions, and Parseval (`\label{f_exp}`,
-  `\label{f-S-def}`, `\label{Parseval}`, `\label{best-s-term-error}`)**:
+* **Bochner `L^2_ϱ(U; V)` norm, Legendre expansions, and Parseval (Eqs. (4.7), (4.9), (4.11),
+  (4.12))**:
   `l2BochnerNorm`, `l2BochnerNorm_nonneg`, `memLp_of_continuous`,
   `l2BochnerNorm_eq_eLpNorm`, `l2BochnerNorm_eq_eLpNorm_of_continuous`,
   `l2BochnerNorm_le_of_norm_le`, `l2BochnerNorm_add_le`,
@@ -76,8 +75,7 @@ neural networks* (`arXiv:2404.03761v1`), establishing:
   `l2BochnerNorm_sub_legendrePartialSum_sq_of_continuous`,
   `bestSTermError_two_eq_inf_l2`,
   `bestSTermError_two_eq_inf_l2_of_continuous`.
-* **Christoffel function and sampling discretization (`\label{kappa-PS}`, `\label{K-PS}`,
-  `\label{kappaPS-char}`, `\label{samp-comp-LS}`)**:
+* **Christoffel function and sampling discretization (Eqs. (6.6), (6.7), (6.8), (6.9))**:
   `christoffelFunc`, `christoffelSup`,
   `christoffelSup_eq_weightedCard`,
   `sampling_discretization_matrixChernoff`,
@@ -86,22 +84,20 @@ neural networks* (`arXiv:2404.03761v1`), establishing:
 ## Source correspondence
 
 * `adcock-smooth-high-dim-arXiv.tex` (`arXiv:2404.03761v1`):
-  - Section 4.1: `\label{psi-def}`, `\label{Psi-def}`, `\label{ONB}`, `\label{u-def}`.
-  - Sections 4.2–4.3: `\label{f_exp}`, `\label{f-S-def}`, `\label{Parseval}`,
-    `\label{best-s-term-error}`.
-  - Section 6.2 (`\label{ss:sampling-disc}`): `\label{samp-disc}`, `\label{kappa-PS}`,
-    `\label{K-PS}`, `\label{samp-comp-LS}`, `\label{kappaPS-char}`, `\label{acc-rec-map}`.
+  - Section 4.1: Eqs. (4.2), (4.3), (4.4), (4.5).
+  - Sections 4.2–4.3: Eqs. (4.7), (4.9), (4.11), (4.12).
+  - Section 6.2: Eqs. (6.5), (6.6), (6.7), (6.8), (6.9), Remark 6.2 / Eq. (6.10).
 
 ## Formalization notes
 
-In Section 6.2 (Remark after `\label{acc-rec-map}`), the printed lower bound on the
+In Section 6.2 (Remark 6.2 / Eq. (6.10)), the printed lower bound on the
 $\varepsilon$-Lipschitz constant $L_\varepsilon \ge (1 - \delta)\sqrt{\alpha}$ fails for
 $\alpha > 1$ even on `C(UnitCubeInf, ℝ)` with pointwise sampling and $\delta > 0$
 (`sampling_discretization_sqrt_mul_counterexample`; repaired bound $(1 - \delta)/\sqrt{\alpha}$ is
 in `WeightedCSCore.lean`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set Topology
 open scoped BigOperators ENNReal NNReal Real RealInnerProductSpace Matrix MatrixOrder
@@ -115,7 +111,7 @@ section LegendreMultiCube
 
 /-- Multivariate orthonormal Legendre polynomial `Ψ_ν(y) = ∏_{i ∈ supp(ν)} ψ_{ν_i}(y_i)` evaluated
 on the infinite-dimensional hypercube `UnitCubeInf = [-1, 1]^ℕ`. -/
-noncomputable def legendreMultiCube (ν : ℕ →₀ ℕ) (y : UnitCubeInf) : ℝ :=
+@[expose] noncomputable def legendreMultiCube (ν : ℕ →₀ ℕ) (y : UnitCubeInf) : ℝ :=
   legendreMulti ν (unitCubeToReal y)
 
 theorem legendreMultiCube_def (ν : ℕ →₀ ℕ) (y : UnitCubeInf) :
@@ -168,7 +164,7 @@ theorem legendreMultiCube_ones (ν : ℕ →₀ ℕ) :
   rw [unitCubeToReal_apply, legendre1D_def, PaperLib.Polynomial.aeval_one_legendre, mul_one]
 
 /-- Exact `L^∞` supremum norm of `Ψ_ν` on `UnitCubeInf`: `sup_{y ∈ U} |Ψ_ν(y)| = u_ν`
-(`\label{u-def}`). -/
+(Eq. (4.5)). -/
 theorem sSup_abs_legendreMultiCube_eq (ν : ℕ →₀ ℕ) :
     sSup (Set.range (fun y : UnitCubeInf ↦ |legendreMultiCube ν y|)) = legendreWeight ν := by
   refine le_antisymm (csSup_le ⟨_, ⟨fun _ ↦ ⟨1, by norm_num⟩, rfl⟩⟩ ?_) ?_
@@ -198,7 +194,7 @@ theorem integral_legendre1D_mul (k l : ℕ) :
   · simp
 
 /-- Infinite-dimensional tensor-product `L^2_ϱ(U)` orthonormality of `legendreMultiCube` on
-`(UnitCubeInf, uniformCubeMeasure)` (`\label{ONB}`). -/
+`(UnitCubeInf, uniformCubeMeasure)` (Eq. (4.4)). -/
 theorem integral_legendreMultiCube_mul (ν μ : ℕ →₀ ℕ) :
     ∫ y : UnitCubeInf, legendreMultiCube ν y * legendreMultiCube μ y ∂uniformCubeMeasure =
       if ν = μ then 1 else 0 := by
@@ -248,6 +244,7 @@ section BochnerL2AndParseval
 
 /-- The Bochner `L^2_ϱ(U; V)` norm `√(∫ y, ‖f y‖^2 ∂uniformCubeMeasure)` of a `V`-valued
 function on `UnitCubeInf`. -/
+@[expose]
 noncomputable def l2BochnerNorm {V : Type*} [NormedAddCommGroup V] (f : UnitCubeInf → V) : ℝ :=
   Real.sqrt (∫ y, ‖f y‖ ^ 2 ∂uniformCubeMeasure)
 
@@ -368,9 +365,9 @@ theorem l2BochnerNorm_const_smul {V : Type*} [NormedAddCommGroup V] [NormedSpace
   rw [l2BochnerNorm_def, l2BochnerNorm_def, hrew, integral_const_mul,
     Real.sqrt_mul (sq_nonneg a), Real.sqrt_sq_eq_abs]
 
-/-- The `ν`-th Bochner Legendre coefficient `c_ν = ∫_U Ψ_ν(y) • f(y) dϱ(y) ∈ V` (`\label{f_exp}`).
+/-- The `ν`-th Bochner Legendre coefficient `c_ν = ∫_U Ψ_ν(y) • f(y) dϱ(y) ∈ V` (Eq. (4.7)).
 -/
-noncomputable def legendreCoeff {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+@[expose] noncomputable def legendreCoeff {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     (f : UnitCubeInf → V) (ν : ℕ →₀ ℕ) : V :=
   ∫ y : UnitCubeInf, legendreMultiCube ν y • f y ∂uniformCubeMeasure
 
@@ -378,8 +375,8 @@ theorem legendreCoeff_def {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     (f : UnitCubeInf → V) (ν : ℕ →₀ ℕ) :
     legendreCoeff f ν = ∫ y : UnitCubeInf, legendreMultiCube ν y • f y ∂uniformCubeMeasure := rfl
 
-/-- Finite Legendre partial sum `f_S(y) = ∑_{ν ∈ S} Ψ_ν(y) • c_ν` (`\label{f-S-def}`). -/
-noncomputable def legendrePartialSum {V : Type*} [AddCommMonoid V] [Module ℝ V]
+/-- Finite Legendre partial sum `f_S(y) = ∑_{ν ∈ S} Ψ_ν(y) • c_ν` (Eq. (4.9)). -/
+@[expose] noncomputable def legendrePartialSum {V : Type*} [AddCommMonoid V] [Module ℝ V]
     (S : Finset (ℕ →₀ ℕ)) (c : (ℕ →₀ ℕ) → V) (y : UnitCubeInf) : V :=
   ∑ ν ∈ S, legendreMultiCube ν y • c ν
 
@@ -989,7 +986,7 @@ theorem summable_norm_sq_legendreCoeff_of_continuous {V : Type*} [NormedAddCommG
     Summable (fun ν : ℕ →₀ ℕ ↦ ‖legendreCoeff f ν‖ ^ 2) :=
   summable_norm_sq_legendreCoeff (memLp_of_continuous hf 2)
 
-/-- **Hilbert-valued Parseval identity** (`\label{Parseval}`): for any
+/-- **Hilbert-valued Parseval identity** (Eq. (4.11)): for any
 `f ∈ L^2_ϱ(U; V)` into a (not necessarily separable) real Hilbert space `V`,
 `∫ y, ‖f y‖^2 ∂uniformCubeMeasure = ∑' ν, ‖legendreCoeff f ν‖^2`. -/
 theorem parseval_legendre {V : Type*} [NormedAddCommGroup V]
@@ -1065,7 +1062,7 @@ theorem l2BochnerNorm_sub_legendrePartialSum_pythagoras_of_continuous {V : Type*
         ∑' ν : ℕ →₀ ℕ, if ν ∈ S then 0 else ‖legendreCoeff f ν‖ ^ 2 :=
   l2BochnerNorm_sub_legendrePartialSum_pythagoras (memLp_of_continuous hf 2) S cHat
 
-/-- Exact tail error formula (`\label{Parseval}`):
+/-- Exact tail error formula (Eq. (4.11)):
 `∫ ‖f - f_S‖^2 dϱ = ∑_{ν ∉ S} ‖c_ν‖^2` for the truncated Legendre expansion `f_S` of
 `f ∈ L^2_ϱ(U; V)`. -/
 theorem l2BochnerNorm_sub_legendrePartialSum_sq {V : Type*} [NormedAddCommGroup V]
@@ -1084,7 +1081,7 @@ theorem l2BochnerNorm_sub_legendrePartialSum_sq_of_continuous {V : Type*}
       ∑' ν : ℕ →₀ ℕ, if ν ∈ S then 0 else ‖legendreCoeff f ν‖ ^ 2 :=
   l2BochnerNorm_sub_legendrePartialSum_sq (memLp_of_continuous hf 2) S
 
-/-- Best `s`-term `L^2_ϱ(U; V)` error characterization (`\label{best-s-term-error}`):
+/-- Best `s`-term `L^2_ϱ(U; V)` error characterization (Eq. (4.12)):
 `bestSTermError s 2 (legendreCoeff f)` equals the infimum of `l2BochnerNorm (f - f_S)` over all
 finite multi-index sets `S` with `S.card ≤ s`, for any `f ∈ L^2_ϱ(U; V)`. -/
 theorem bestSTermError_two_eq_inf_l2 {V : Type*} [NormedAddCommGroup V]
@@ -1173,8 +1170,8 @@ end BochnerL2AndParseval
 
 section ChristoffelAndSampling
 
-/-- The (reciprocal) Christoffel function `K(ℙ_S)(y) = ∑_{ν ∈ S} Ψ_ν(y)^2` (`\label{K-PS}`). -/
-noncomputable def christoffelFunc (S : Finset (ℕ →₀ ℕ)) (y : UnitCubeInf) : ℝ :=
+/-- The (reciprocal) Christoffel function `K(ℙ_S)(y) = ∑_{ν ∈ S} Ψ_ν(y)^2` (Eq. (6.7)). -/
+@[expose] noncomputable def christoffelFunc (S : Finset (ℕ →₀ ℕ)) (y : UnitCubeInf) : ℝ :=
   ∑ ν ∈ S, (legendreMultiCube ν y) ^ 2
 
 theorem christoffelFunc_def (S : Finset (ℕ →₀ ℕ)) (y : UnitCubeInf) :
@@ -1196,14 +1193,14 @@ theorem christoffelFunc_ones (S : Finset (ℕ →₀ ℕ)) :
   rw [christoffelFunc_def, Matrix.weightedSupportCard_def]
   exact Finset.sum_congr rfl fun ν _ ↦ by rw [legendreMultiCube_ones]
 
-/-- The maximal Christoffel constant `κ(ℙ_S) = sup_{y ∈ U} K(ℙ_S)(y)` (`\label{kappa-PS}`). -/
-noncomputable def christoffelSup (S : Finset (ℕ →₀ ℕ)) : ℝ :=
+/-- The maximal Christoffel constant `κ(ℙ_S) = sup_{y ∈ U} K(ℙ_S)(y)` (Eq. (6.6)). -/
+@[expose] noncomputable def christoffelSup (S : Finset (ℕ →₀ ℕ)) : ℝ :=
   sSup (Set.range (christoffelFunc S))
 
 theorem christoffelSup_def (S : Finset (ℕ →₀ ℕ)) :
     christoffelSup S = sSup (Set.range (christoffelFunc S)) := rfl
 
-/-- Exact characterization of the maximal Christoffel constant (`\label{kappaPS-char}`):
+/-- Exact characterization of the maximal Christoffel constant (Eq. (6.9)):
 `κ(ℙ_S) = K(ℙ_S)(1) = ∑_{ν ∈ S} u_ν^2 = |S|_u`. -/
 theorem christoffelSup_eq_weightedCard (S : Finset (ℕ →₀ ℕ)) :
     christoffelSup S = Matrix.weightedSupportCard legendreWeight S := by
@@ -1274,8 +1271,8 @@ private lemma rankOne_norm_le {d : Type*} [Fintype d] [DecidableEq d] [Nonempty 
       mul_le_mul_of_nonneg_left hK (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
     linarith
 
-/-- **Oracle least-squares sampling discretization via Matrix Chernoff** (`\label{samp-comp-LS}`,
-`\label{samp-disc}`): for any nonempty finite multi-index set `S`, sample size `m ≥ 1`, and
+/-- **Oracle least-squares sampling discretization via Matrix Chernoff** (Eqs. (6.5), (6.8)):
+for any nonempty finite multi-index set `S`, sample size `m ≥ 1`, and
 `0 < ε`, if `m ≥ 16 * |S|_u * log (2 |S| / ε)`, then with probability at least `1 - ε` under
 i.i.d. draws `y : Fin m → UnitCubeInf` from `uniformCubeMeasure`, every polynomial
 `p = ∑ ν ∈ S, c_ν Ψ_ν` satisfies the two-sided sampling discretization
@@ -1410,14 +1407,14 @@ theorem sampling_discretization_matrixChernoff {S : Finset (ℕ →₀ ℕ)} (hS
   linarith
 
 /-- Counterexample on `C(UnitCubeInf, ℝ)` showing that the printed inequality
-`L_ε ≥ (1 - δ) √α` in Remark `\label{acc-rec-map}` fails when `α > 1` (even under `δ > 0`):
+`L_ε ≥ (1 - δ) √α` in Remark 6.2 / Eq. (6.10) fails when `α > 1` (even under `δ > 0`):
 with `m = 1`, `y₁ = 1`, `S = {Finsupp.single 0 1}`, `ℙ_S = span {Ψ_{e₀}}`, pointwise sampling
 `S_op(f) = (f(y₁)) / √1`, exact sampling discretization constant `α = 3`, `δ = 1 / 4 > 0`, and
 `R(v) = ((3 / 4) * v₀ / √3) • Ψ_{e₀}`, `R` is `δ`-accurate on `ℙ_S` in `L^2_ϱ(U)` yet its
 `ε`-Lipschitz quotient equals `(3 / 4) / √3 < (1 - 1 / 4) * √3` for all `f ∈ C(UnitCubeInf, ℝ)`
 and `e ≠ 0`. -/
 theorem sampling_discretization_sqrt_mul_counterexample :
-    let y₀ : Fin 1 → UnitCubeInf := fun _ _ ↦ ⟨1, by norm_num⟩
+    (let y₀ : Fin 1 → UnitCubeInf := fun _ _ ↦ ⟨1, by norm_num⟩
     let ψ₀ : C(UnitCubeInf, ℝ) :=
       ⟨legendreMultiCube (Finsupp.single 0 1), continuous_legendreMultiCube _⟩
     let P_S : Submodule ℝ C(UnitCubeInf, ℝ) := Submodule.span ℝ {ψ₀}
@@ -1434,7 +1431,7 @@ theorem sampling_discretization_sqrt_mul_counterexample :
       (∀ (f : C(UnitCubeInf, ℝ)) (e : Fin 1 → ℝ), 0 < hilbertL2Norm e →
         l2BochnerNorm (fun y ↦ R (S_op f + e) y - R (S_op f) y) / hilbertL2Norm e =
           (3 / 4 : ℝ) / Real.sqrt 3) ∧
-      ((3 / 4 : ℝ) / Real.sqrt 3 < (1 - δ) * Real.sqrt α) := by
+      ((3 / 4 : ℝ) / Real.sqrt 3 < (1 - δ) * Real.sqrt α)) := by
   intro y₀ ψ₀ P_S S_op R δ α
   have hsqrt3_pos : 0 < Real.sqrt 3 := Real.sqrt_pos.mpr (by norm_num)
   have hψ₀_one : ψ₀ (y₀ 0) = Real.sqrt 3 := by

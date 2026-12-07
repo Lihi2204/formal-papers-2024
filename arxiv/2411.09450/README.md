@@ -1,5 +1,7 @@
 # Unified bounds for the independence number of graph powers
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record three statement clarifications and discrepancies identified during the Lean 4 formalization of Aida Abiad and Jiang Zhou, *"Unified bounds for the independence number of graph powers"* (`arXiv:2411.09450v1`, initial release submitted 2024-11-14; compiled source `main.tex`, where theorems, lemmas, and corollaries share a single sequential counter). The two counterexample-backed discrepancies are verified with compiling Lean counterexamples on canonical finite simple graphs and accompanied by sharp amended theorems in `namespace Papers.arxiv_2411_09450`.

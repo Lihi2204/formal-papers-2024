@@ -1,14 +1,16 @@
-# Formalization of `arXiv:2407.01451v1`
+# Formalization of `arXiv:2407.01451v3`
 
-Lean 4 formalization of Penghua Chen, Bowen Yan, and Shawn X. Cui, *Representing arbitrary ground states of the toric code by a restricted Boltzmann machine* (`arXiv:2407.01451v1`, Phys. Rev. B 111, 045101 (2025)), inside `namespace Papers.arxiv_2407_01451`.
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Penghua Chen, Bowen Yan, and Shawn X. Cui, *Representing arbitrary ground states of the toric code by a restricted Boltzmann machine* (`arXiv:2407.01451v3`, Phys. Rev. B 111, 045101 (2025)), inside `namespace Papers.arxiv_2407_01451`.
 
 ## Formalization Notes
 
-Formal counterexamples and sharp mathematical repairs for the four mathematical misstatements identified in Penghua Chen, Bowen Yan, and Shawn X. Cui, *Representing arbitrary ground states of the toric code by a restricted Boltzmann machine*, `arXiv:2407.01451v1` (`main.tex`), compiled and verified under standard Lean axioms in `Papers/arxiv_2407_01451/Errata.lean`.
+Formal counterexamples and sharp mathematical repairs for the four mathematical misstatements identified in Penghua Chen, Bowen Yan, and Shawn X. Cui, *Representing arbitrary ground states of the toric code by a restricted Boltzmann machine*, `arXiv:2407.01451v3` (`main.tex`), compiled and verified under standard Lean axioms in `Papers/arxiv_2407_01451/Errata.lean`.
 
 ### 1. Modular period $\pmod{\pi}$ vs. $\pmod{\pi i}$ in Section 5 and Appendix A
 
-- **Compiled location (`arXiv:2407.01451v1`)**: `main.tex`, Section 5 (lines 249 and 259) and Appendix A (line 540).
+- **Compiled location (`arXiv:2407.01451v3`)**: `main.tex`, Section 5 (lines 249 and 259) and Appendix A (line 540).
 - **Statement in source**: The paper states the face and vertex parameter solutions as
   - $b_f = 0 \pmod{\pi}$ and $w_{f,j} = \frac{\pi}{4} i, \frac{3\pi}{4} i \pmod{\pi}$ (with an even number equal), and
   - $b_v = 0 \pmod{\pi}$ and $w_{v,j} = 0, \frac{\pi}{2} i \pmod{\pi}$ (or three in $\{0, \frac{\pi}{2}\} \pmod{\pi}$ and one free),
@@ -26,7 +28,7 @@ Formal counterexamples and sharp mathematical repairs for the four mathematical 
 
 ### 2. Unmultiplied hidden bias $b$ in Section 8, Equation (25)
 
-- **Compiled location (`arXiv:2407.01451v1`)**: `main.tex`, Section 8, Equation (25) (line 464).
+- **Compiled location (`arXiv:2407.01451v3`)**: `main.tex`, Section 8, Equation (25) (line 464).
 - **Statement in source**: Equation (25) writes
   $$\sum_{u=0}^{N-1} \exp\Bigl(b + \sum_i u w_i v_i\Bigr) = \frac{1 - \exp(2\pi i (b + \sum_i v_i))}{1 - \exp(2\pi i (b + \sum_i v_i)/N)} = \begin{cases} N & \text{if } b + \sum_i v_i = 0 \pmod N, \\ 0 & \text{otherwise}, \end{cases}$$
   with $w_i = \frac{2\pi i}{N}$.
@@ -39,7 +41,7 @@ Formal counterexamples and sharp mathematical repairs for the four mathematical 
 
 ### 3. $\mathbb{Z}_N$ self-inverses and unsigned face flux in Section 8, Equation (24)
 
-- **Compiled location (`arXiv:2407.01451v1`)**: `main.tex`, Section 8, lines 439–442, Equation (24).
+- **Compiled location (`arXiv:2407.01451v3`)**: `main.tex`, Section 8, lines 439–442, Equation (24).
 - **Statement in source**: After noting that the oriented group flux around a plaquette is $p_g = \prod_i v_i^{a_i}$ with orientation signs $a_i = \pm 1$, the paper writes for $G = \mathbb{Z}_N$: *"the group product is arithmetic summation, the identity element $1_g$ is $0$, and each element is its own inverse. Then the action of $B_f$ is significantly simplified: $B_f |v_1 \; v_2 \; v_3 \; v_4\rangle = \delta_{\sum_i v_i, 0} |v_1 \; v_2 \; v_3 \; v_4\rangle$."*
 - **Why it fails literally**: Elements of $\mathbb{Z}_N$ are self-inverse only when $N \le 2$; for $N \ge 3$ ($1 \neq -1$), the signs $a_i = \pm 1$ cannot be dropped. Replacing the oriented face sum by the unsigned sum `znUnsignedFluxSum` $= v_1 + v_2 + v_3 + v_4$ destroys both closed-torus flux neutrality $\sum_f \Phi_f(v) = 0$ and vertex gauge invariance under $A_v^g$ (and hence commutativity $[B_f, A_v^g] = 0$).
 - **Formal counterexamples (`Papers.arxiv_2407_01451`)**:
@@ -51,7 +53,7 @@ Formal counterexamples and sharp mathematical repairs for the four mathematical 
 
 ### 4. $A_+$ vs. $A_-$ ambiguity in Appendix B, lines 661–665 and Equation (49)
 
-- **Compiled location (`arXiv:2407.01451v1`)**: `main.tex`, Appendix B, lines 661–669 and Equation (49).
+- **Compiled location (`arXiv:2407.01451v3`)**: `main.tex`, Appendix B, lines 661–669 and Equation (49).
 - **Statement in source**: To analyze $b \neq 0$ via the Extra Configuration (`Figure 16`), Appendix B instructs the reader to *"incorporate $b$ into Equation (38). By re-deriving Equations (39) through (42) and substituting them into Equation (49), one can obtain Equation (50)"*, writing a single symbol $A^{12}$ on the right-hand side of Equation (49) without distinguishing the all-$+1$ flipped central vertex phase $A_+ = \cos(b + \sum_j w_j)$ from the all-$-1$ background vertex phase $A_- = \cos(b - \sum_j w_j)$.
 - **Why it fails literally**: When $b \neq 0$, $A_+$ and $A_-$ can be distinct ($A_+ = 1 \neq -1 = A_-$ on the paper's $b = \frac{\pi}{2}$ solution `(b, w) = (π/2, (0, π/2, π/2, π/2))`). In Selected Configurations 1–3, the flipped central vertex contributes $A_+$ while the unflipped background contributes $A_-^5$ (Eq. (39)) or $A_-^3$ (Eqs. (40)–(41)). Conflating $A_+$ and $A_-$ as a single $A$ breaks Selected Configuration 1's 4-factor relation ($P_4 = -1 \neq 1 = A_+^4$) and Selected Configuration 2's $A^3$ relation ($A_+ P_{21} = A_-^3 = -1 \neq 1 = A_+^3$), whereas $A_-^{12} = 1 = A_+^{12}$ in Equation (49).
 - **Formal counterexample (`Papers.arxiv_2407_01451`)**:
@@ -64,7 +66,7 @@ Formal counterexamples and sharp mathematical repairs for the four mathematical 
 - **Title**: *Representing arbitrary ground states of toric code by a restricted Boltzmann machine*
 - **Author(s)**: Penghua Chen, Bowen Yan, Shawn X. Cui
 - **Copyright**: Copyright © 2024 Penghua Chen, Bowen Yan, Shawn X. Cui (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2407.01451 (`arXiv:2407.01451v1`); DOI: https://doi.org/10.1103/PhysRevB.111.045101; Phys. Rev. B 111, 045101 (2025)
+- **Source**: https://arxiv.org/abs/2407.01451 (`arXiv:2407.01451v3`); DOI: https://doi.org/10.1103/PhysRevB.111.045101; Phys. Rev. B 111, 045101 (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -90,10 +92,10 @@ Formal counterexamples and sharp mathematical repairs for the four mathematical 
 | `Papers/arxiv_2407_01451/ArbitraryGroundState.lean` | Section 6, Appendix D | Individual basis solutions $|00\rangle\dots|11\rangle$, explicit $\coth^{-1}$ weights for $1:2:3:4$, exact non-degenerate solvability, universal projective ray approximation in `QubitSpace` (including zero-amplitude targets such as Figure 23) |
 | `Papers/arxiv_2407_01451/ZnGeneralization.lean` | Sections 7–8 | Stabilizer & amplitude training cost functions, $\mathbb{Z}_N$ quantum double face flux sum, global neutrality, commuting $B_f$ projectors, unbiased and biased $\mathbb{Z}_N$ RBM fluxons with $\sum_f b_f = 0$, $A_v^g$ gauge invariance, generalized Pauli $(X_e, Z_e)$ Weyl algebra, and dual/primal excitation strings |
 | `Papers/arxiv_2407_01451/ZnNonLocalBasis.lean` | Section 8 | Constructive $\mathbb{Z}_N$ gauge-orbit fixing, complete $N^2$-dimensional orthogonal ground-state basis, and exact non-local $\mathbb{Z}_N$ RBM realization of all basis states $|a, b\rangle$ |
-| `Papers/arxiv_2407_01451/Errata.lean` | Sections 5 & 8, Appendices A–B | Compiling genuine-carrier counterexamples and adjusted formulations for the four formalization notes in `arXiv:2407.01451v1` |
+| `Papers/arxiv_2407_01451/Errata.lean` | Sections 5 & 8, Appendices A–B | Compiling genuine-carrier counterexamples and adjusted formulations for the four formalization notes in `arXiv:2407.01451v3` |
 
 ## Verification & Scope
 
 - **Axiom footprint**: Verified with zero `sorry`s under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) only; no custom axioms or external theorem declarations are used.
-- **Formalization scope**: All compiled mathematical definitions, analytical face and vertex weight classifications, torus derivations of Selected Configurations 1–5 and the Extra Configuration, sector/parity/sign-only theorems, exact and arbitrary-precision ground-state representation theorems, training cost-function properties, and $\mathbb{Z}_N$ quantum double RBM results (unbiased, fluxon-biased, visible-coupled excitation strings, and non-local basis) in `arXiv:2407.01451v1` are formalized. Empirical SGD optimization trajectories and barren-plateau loss plots in Section 7 and Appendices C–D (Figures 6–7, 17–19, 21–23) are numerical experiment plots rather than mathematical theorems and are out of scope.
-- **Formalization notes**: See `## Formalization Notes` for four mathematical statements in `arXiv:2407.01451v1` that do not hold literally as written, together with formal counterexamples and verified repairs in `Papers/arxiv_2407_01451/Errata.lean`.
+- **Formalization scope**: All compiled mathematical definitions, analytical face and vertex weight classifications, torus derivations of Selected Configurations 1–5 and the Extra Configuration, sector/parity/sign-only theorems, exact and arbitrary-precision ground-state representation theorems, training cost-function properties, and $\mathbb{Z}_N$ quantum double RBM results (unbiased, fluxon-biased, visible-coupled excitation strings, and non-local basis) in `arXiv:2407.01451v3` are formalized. Empirical SGD optimization trajectories and barren-plateau loss plots in Section 7 and Appendices C–D (Figures 6–7, 17–19, 21–23) are numerical experiment plots rather than mathematical theorems and are out of scope.
+- **Formalization notes**: See `## Formalization Notes` for four mathematical statements in `arXiv:2407.01451v3` that do not hold literally as written, together with formal counterexamples and verified repairs in `Papers/arxiv_2407_01451/Errata.lean`.

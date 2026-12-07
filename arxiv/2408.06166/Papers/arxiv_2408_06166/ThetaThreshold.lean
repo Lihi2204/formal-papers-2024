@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gleb Smirnov,
-   "Detecting adversarial attacks on random samples", arXiv:2408.06166 (v1),
+   "Detecting adversarial attacks on random samples", arXiv:2408.06166 (v2),
    https://arxiv.org/abs/2408.06166. Original paper copyright (c) 2024 Gleb Smirnov,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -17,7 +17,7 @@ public import Papers.arxiv_2408_06166.AlternatingGaussian
 This module defines the sparsity threshold function
 $$G(a) = \int_{-a/2}^{a/2} g_a(x)\,\mathrm{d}x$$
 from Section 1 (`\eqref{G}`, `\eqref{G-int}`) and Section 4 (`\label{g_testing}`) of Gleb Smirnov,
-*Detecting adversarial attacks on random samples* (`arXiv:2408.06166v1`), and establishes its
+*Detecting adversarial attacks on random samples* (`arXiv:2408.06166v2`), and establishes its
 alternating bin-probability sum formula, Poisson-summation Fourier expansion, two-term alternating
 series bounds, and strict bounds $0 < G(a) < \gamma([-a/2, a/2]) < 1$ for $a > 0$.
 
@@ -41,7 +41,7 @@ series bounds, and strict bounds $0 < G(a) < \gamma([-a/2, a/2]) < 1$ for $a > 0
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2408.06166v1`):
+Corresponds to `main.tex` (`arXiv:2408.06166v2`):
 
 - Section 1 (`\label{intro}`), Equations (`\label{G}`, `\label{G-int}`, lines 192–200):
   `Papers.«arxiv-2408.06166».thresholdG`, `Papers.«arxiv-2408.06166».thresholdG_eq_tsum_exp`.

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Waqar Mirza, Nikhil Karamchandani, Niranjan
-   Balachandran, "Cascaded Group Testing", arXiv:2405.17917 (v1),
+   Balachandran, "Cascaded Group Testing", arXiv:2405.17917 (v2),
    https://arxiv.org/abs/2405.17917. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Data.Fintype.EquivFin
 
 Formalization of Section 4 (`Sec:NonAd`), Section 5.1 (`Sec:Opt`), Appendix A (`Sec:App1`), and
 Appendix B (`Proof:Thm2`) of Mirza, Karamchandani, and Balachandran, *Cascaded Group Testing*
-(`arXiv:2405.17917v1`), proved under standard Lean axioms.
+(`arXiv:2405.17917v2`), proved under standard Lean axioms.
 
 ## Main declarations
 

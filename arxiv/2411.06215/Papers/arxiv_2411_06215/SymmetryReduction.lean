@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
    Peter Grindrod and Ka Man Yim, "Dynamical Systems On Generalised Klein Bottles",
-   arXiv:2411.06215 (v1), https://arxiv.org/abs/2411.06215. Original paper copyright (c) 2024
+   arXiv:2411.06215 (v2), https://arxiv.org/abs/2411.06215. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -71,14 +71,14 @@ $\mathbb{K}(k_1, k_2; \varphi)$ and their binary diagonal special cases $\mathbb
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2411.06215v1`):
+Anchored to `main.tex` (`arXiv:2411.06215v2`):
 * Section 2 hidden tori and column rank deficiency (`lines 183–195`):
   `diagQuotientMk_add_single_add_single`, `diagQuotientMk_add_neg_single_add_single`,
   `diagQuotientMk_fin_one_add_single_add_single`, `hiddenTorusDirPos`, `hiddenTorusDirNeg`,
   `hiddenTorusMap`, `contMDiff_hiddenTorusMap`, `isClosedEmbedding_hiddenTorusMap`,
   `isClosedEmbedding_hiddenTorusMap_fin_one_quarter`, `finrank_range_mulVecLin_lt_iff_ker_ne_bot`,
   `exists_untwisted_klein_shift_of_finrank_range_lt`.
-* Section 3 non-diagonal swap example (`\label{ex:flip}`, `lines 233–262`):
+* Section 3 non-diagonal swap example (Example 3.1, `lines 233–262`):
   `swapKleinTwist`, `exists_not_isDiag_swapKleinTwist`, `natCard_range_swapKleinTwist`,
   `glIntAction_swapKleinTwist_ite`, `deckMk_swapKleinTwist_smul_of_even`,
   `deckMk_swapKleinTwist_smul_of_odd`.

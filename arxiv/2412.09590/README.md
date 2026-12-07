@@ -1,5 +1,7 @@
 # Formalization of *Dissipative measure-valued solutions and weak-strong uniqueness for the Euler alignment system* (`arXiv:2412.09590`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 (`v4.36.0`, `module` system) formalization of *Dissipative
 measure-valued solutions and weak-strong uniqueness for the Euler alignment system* under standard
 Lean axioms with zero megatheorem axioms.
@@ -8,7 +10,7 @@ Lean axioms with zero megatheorem axioms.
 
 All main theorems of Abhishek Chaudhary, Ujjwal Koley, and Emil Wiedemann, *Dissipative
 measure-valued solutions and weak-strong uniqueness for the Euler alignment system*
-(`arXiv:2412.09590`, `v1`, DOI: `https://doi.org/10.1007/s00028-025-01150-1`) hold as intended.
+(`arXiv:2412.09590v1`, `v1`, DOI: `https://doi.org/10.1007/s00028-025-01150-1`) hold as intended.
 Formalization under standard Lean axioms uncovered three local technical discrepancies (Case 1) in
 intermediate or auxiliary formulas of the `v1` manuscript. Each is paired below with its compiling
 Lean counterexample theorem refuting the literal printed statement, its sharp amended formulation,

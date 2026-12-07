@@ -24,7 +24,7 @@ import TauCeti.MeasureTheory.Measure.Mixture.Basic
 # General Two-Step Sampling and Linear Randomize-Then-Optimize
 
 This module formalizes Section 2.3 (Algorithm 1) and Appendix B of Flock, Dong, Uribe, and Zahm
-(`arXiv:2408.16594v7`) under standard Lean axioms:
+(`arXiv:2408.16594v1`) under standard Lean axioms:
 
 1. **Two-step ancestral sampling (`Algorithm 1`)**: Given a mixing law `πW` on `W` and a
    measurable family of conditional laws `K : W → Measure X`, drawing `w ~ πW` followed by

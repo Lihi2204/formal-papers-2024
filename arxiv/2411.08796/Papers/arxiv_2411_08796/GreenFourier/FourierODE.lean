@@ -18,8 +18,8 @@ import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 /-!
 # Green Kernel Fourier Transform ODE and Explicit Quadrature Formula
 
-First-order frequency ODE (`\eqref{eq:ecuacion}`), homogeneous integrating factor `H(z)`, explicit
-quadrature representation (`\eqref{eq:Ggorro}`), and zero-frequency limit for the Lévy-driven
+First-order frequency ODE (`Eq. (23)`), homogeneous integrating factor `H(z)`, explicit
+quadrature representation (`Eq. (24)`), and zero-frequency limit for the Lévy-driven
 Ornstein–Uhlenbeck process with positive exponential jumps (`lines 850–906` of
 `arXiv:2411.08796v1`).
 
@@ -42,11 +42,10 @@ Ornstein–Uhlenbeck process with positive exponential jumps (`lines 850–906` 
 
 ## Source correspondence
 
-* `crocce_mordecki_OSP_jumps.tex` (`arXiv:2411.08796v1`,
-  `\label{section:application}`):
-  * `\label{eq:ecuacion}` (`lines 850–863`): `hasDerivAt_levyOUGreenFourier`,
+* `crocce_mordecki_OSP_jumps.tex` (`arXiv:2411.08796v1`, Section 4):
+  * `Eq. (23)` (`lines 850–863`): `hasDerivAt_levyOUGreenFourier`,
     `deriv_levyOUGreenFourier`, `levyOUGreenFourier_ode`, `levyOUGreenFourier_one_ode`.
-  * `\label{eq:Ggorro}` and zero-frequency limit (`lines 871–906`): `levyOUHomogeneousFactor`,
+  * `Eq. (24)` and zero-frequency limit (`lines 871–906`): `levyOUHomogeneousFactor`,
     `levyOUHomogeneousFactor_ode`, `intervalIntegrable_levyOUGreenIntegrand`,
     `levyOUGreenFourier_eq_homogeneous_integral`, `levyOUGreenFourier_eq_explicit_integral`,
     `levyOUGreenFourier_one_eq_explicit_integral`, `tendsto_levyOUGreenFourier_zero`,
@@ -54,17 +53,17 @@ Ornstein–Uhlenbeck process with positive exponential jumps (`lines 850–906` 
 
 ## Formalization notes
 
-* Section 4, lines 851–905 (`\eqref{eq:ecuacion}` and `\eqref{eq:Ggorro}`, `arXiv:2411.08796v1`):
+* Section 4, lines 851–905 (`Eq. (23)` and `Eq. (24)`, `arXiv:2411.08796v1`):
   continuing the specialization from lines 831–843, the diffusion terms are written with unit
-  volatility $\sigma = 1$ ($\frac{z^2}{2}$ in `\eqref{eq:ecuacion}` and
-  $e^{\mp \frac{z^2}{4\gamma}}$ in $H(z)$ and `\eqref{eq:Ggorro}`), specializing the general
+  volatility $\sigma = 1$ ($\frac{z^2}{2}$ in `Eq. (23)` and
+  $e^{\mp \frac{z^2}{4\gamma}}$ in $H(z)$ and `Eq. (24)`), specializing the general
   volatility parameter $\sigma$ of line 754. Both the general-$\sigma$ formulas
   (`levyOUGreenFourier_ode`, `levyOUGreenFourier_eq_explicit_integral`) and their $\sigma = 1$
   specializations (`levyOUGreenFourier_one_ode`, `levyOUGreenFourier_one_eq_explicit_integral`)
   are formalized here.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open Filter Function MeasureTheory Set TopologicalSpace
@@ -385,7 +384,8 @@ theorem levyOUHomogeneousFactor_def (α γ σ lam β : ℝ) :
     levyOUHomogeneousFactor α γ σ lam β = fun z ↦
       Complex.exp (-(((σ ^ 2 * z ^ 2 / (4 * γ)) : ℝ) : ℂ)) *
         ((|z| ^ (-α / γ) : ℝ) : ℂ) *
-        ((β : ℂ) - Complex.I * (z : ℂ)) ^ (-(lam / γ : ℝ) : ℂ) := rfl
+        ((β : ℂ) - Complex.I * (z : ℂ)) ^ (-(lam / γ : ℝ) : ℂ) := by
+  funext z; rw [levyOUHomogeneousFactor]
 
 /-- Pointwise evaluation of `ProbabilityTheory.levyOUHomogeneousFactor`. -/
 @[simp, grind =]
@@ -393,7 +393,8 @@ theorem levyOUHomogeneousFactor_apply (α γ σ lam β z : ℝ) :
     levyOUHomogeneousFactor α γ σ lam β z =
       Complex.exp (-(((σ ^ 2 * z ^ 2 / (4 * γ)) : ℝ) : ℂ)) *
         ((|z| ^ (-α / γ) : ℝ) : ℂ) *
-        ((β : ℂ) - Complex.I * (z : ℂ)) ^ (-(lam / γ : ℝ) : ℂ) := rfl
+        ((β : ℂ) - Complex.I * (z : ℂ)) ^ (-(lam / γ : ℝ) : ℂ) := by
+  rw [levyOUHomogeneousFactor]
 
 private lemma hasDerivAt_abs_rpow_of_ne_zero (p : ℝ) {z : ℝ} (hz : z ≠ 0) :
     HasDerivAt (fun u : ℝ ↦ |u| ^ p) ((p / z) * |z| ^ p) z := by

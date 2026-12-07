@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roman Sokolovskii, Parv Agarwal, Luis
    Alberto Croquevielle, Zijian Zhou, Thomas Heinis, "Coding Over Coupon Collector Channels for
-   Combinatorial Motif-Based DNA Storage", arXiv:2406.04141 (v1),
-   https://arxiv.org/abs/2406.04141v1, DOI: https://doi.org/10.1109/TCOMM.2024.3506938. Original
+   Combinatorial Motif-Based DNA Storage", arXiv:2406.04141 (v3),
+   https://arxiv.org/abs/2406.04141v3, DOI: https://doi.org/10.1109/TCOMM.2024.3506938. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ Section 3.2 of Sokolovskii et al.:
 - Combinatorial symbols $\mathcal{X} = \{ \mathbf{x} \subset \mathcal{M} \mid |\mathbf{x}| = k \}$
   and compatible $R$-read sequences $\mathcal{Y}(\mathbf{x})$ partitioned by unique motif count
   $\ell \in \{1, \dots, \min(k, R)\}$.
-- Lemma 1:
+- Lemma 2:
   $|\mathcal{Y}_\ell(\mathbf{x})| = \binom{k}{\ell} \genfrac{\{}{\}}{0pt}{}{R}{\ell} \ell!$.
 - Theorem 1: exact capacity formula
   $\mathcal{C}_{\mathsf{CC}}(n, k, R) = \log_2 \binom{n}{k} - k^{-R} \sum_{\ell=1}^{\min(k, R)}
@@ -44,7 +44,7 @@ Section 3.2 of Sokolovskii et al.:
   `Papers.arxiv_2406_04141.uniqueMotifCount`, `Papers.arxiv_2406_04141.ValidOutput`.
 - `Papers.arxiv_2406_04141.ccChannel`,
   `Papers.arxiv_2406_04141.compatibleOutputsWithUniqueCount`,
-  `Papers.arxiv_2406_04141.card_compatibleOutputsWithUniqueCount` (Lemma 1).
+  `Papers.arxiv_2406_04141.card_compatibleOutputsWithUniqueCount` (Lemma 2).
 - `Papers.arxiv_2406_04141.ccCapacityFormula`,
   `Papers.arxiv_2406_04141.stirlingSecond_eq_alternating_sum_div_factorial`,
   `Papers.arxiv_2406_04141.isSymmetricChannel_ccChannel`,
@@ -55,7 +55,7 @@ Section 3.2 of Sokolovskii et al.:
   `Papers.arxiv_2406_04141.nbecCapacityFormula_lt_ccCapacityFormula`.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators ENNReal NNReal
 open Finset InformationTheory
@@ -75,14 +75,14 @@ abbrev ReadSequence (M : Type*) (R : ℕ) : Type _ :=
 
 /-- A combinatorial symbol `x` and a received sequence `y` are **compatible** if every read
 `y i` belongs to `x`. -/
-def Compatible {M : Type*} {k R : ℕ}
+@[expose] def Compatible {M : Type*} {k R : ℕ}
     (x : CombinatorialSymbol M k) (y : ReadSequence M R) : Prop :=
   ∀ i : Fin R, y i ∈ x.1
 
 /-- Definitional unfolding of `Compatible`. -/
 lemma compatible_def {M : Type*} {k R : ℕ}
     (x : CombinatorialSymbol M k) (y : ReadSequence M R) :
-    Compatible x y = ∀ i : Fin R, y i ∈ x.1 :=
+    Compatible x y = ∀ i : Fin R, y i ∈ x.1 := by
   rfl
 
 instance instDecidableCompatible {M : Type*} [DecidableEq M] {k R : ℕ}
@@ -96,16 +96,16 @@ def uniqueMotifs {M : Type*} [DecidableEq M] {R : ℕ} (y : ReadSequence M R) : 
 
 /-- Definitional unfolding of `uniqueMotifs`. -/
 lemma uniqueMotifs_def {M : Type*} [DecidableEq M] {R : ℕ} (y : ReadSequence M R) :
-    uniqueMotifs y = Finset.univ.image y :=
+    uniqueMotifs y = Finset.univ.image y := by
   rfl
 
 /-- The number `ℓ` of distinct motifs appearing in `y : ReadSequence M R`. -/
-def uniqueMotifCount {M : Type*} [DecidableEq M] {R : ℕ} (y : ReadSequence M R) : ℕ :=
+@[expose] def uniqueMotifCount {M : Type*} [DecidableEq M] {R : ℕ} (y : ReadSequence M R) : ℕ :=
   (uniqueMotifs y).card
 
 /-- Definitional unfolding of `uniqueMotifCount`. -/
 lemma uniqueMotifCount_def {M : Type*} [DecidableEq M] {R : ℕ} (y : ReadSequence M R) :
-    uniqueMotifCount y = (uniqueMotifs y).card :=
+    uniqueMotifCount y = (uniqueMotifs y).card := by
   rfl
 
 /-- Equivalence `Compatible x y ↔ uniqueMotifs y ⊆ x.1`. -/
@@ -174,10 +174,10 @@ def compatibleOutputsWithUniqueCount {k : ℕ} (R : ℕ) (x : CombinatorialSymbo
 /-- Definitional unfolding of `compatibleOutputsWithUniqueCount`. -/
 lemma compatibleOutputsWithUniqueCount_def {k : ℕ} (R : ℕ) (x : CombinatorialSymbol M k) (ℓ : ℕ) :
     compatibleOutputsWithUniqueCount R x ℓ =
-      Finset.univ.filter fun y ↦ Compatible x y.1 ∧ uniqueMotifCount y.1 = ℓ :=
+      Finset.univ.filter fun y ↦ Compatible x y.1 ∧ uniqueMotifCount y.1 = ℓ := by
   rfl
 
-/-- **Lemma 1**:
+/-- **Lemma 2**:
 For any combinatorial symbol `x` of size `k` and `0 < R`, the number of compatible received
 sequences containing `ℓ` unique motifs equals `binom(k, ℓ) * stirlingSecond R ℓ * ℓ!`. -/
 theorem card_compatibleOutputsWithUniqueCount {k R : ℕ} (hR : 0 < R)
@@ -335,7 +335,7 @@ lemma ccChannel_def (M : Type*) [Fintype M] [DecidableEq M] {k R : ℕ}
     ccChannel M hk hR = fun x ↦
       PMF.ofFintype
         (fun y : ValidOutput M k R ↦ if Compatible x y.1 then ((k : ℝ≥0∞)⁻¹) ^ R else 0)
-        (sum_ccChannel_row_eq_one M hk hR x) :=
+        (sum_ccChannel_row_eq_one M hk hR x) := by
   rfl
 
 /-- Pointwise evaluation of `ccChannel`. -/
@@ -343,7 +343,7 @@ lemma ccChannel_def (M : Type*) [Fintype M] [DecidableEq M] {k R : ℕ}
 theorem ccChannel_apply (M : Type*) [Fintype M] [DecidableEq M] {k R : ℕ}
     (hk : 0 < k) (hR : 0 < R)
     (x : CombinatorialSymbol M k) (y : ValidOutput M k R) :
-    ccChannel M hk hR x y = if Compatible x y.1 then ((k : ℝ≥0∞)⁻¹) ^ R else 0 :=
+    ccChannel M hk hR x y = if Compatible x y.1 then ((k : ℝ≥0∞)⁻¹) ^ R else 0 := by
   rfl
 
 /-- Real-valued pointwise transition probability of `ccChannel`. -/
@@ -388,7 +388,7 @@ lemma ccCapacityFormula_def (n k R : ℕ) :
         (k : ℝ) ^ (-(R : ℤ)) *
           ∑ ℓ ∈ Finset.Icc 1 (min k R),
             (k.choose ℓ : ℝ) * (R.stirlingSecond ℓ : ℝ) * (ℓ.factorial : ℝ) *
-              Real.logb 2 ((n - ℓ).choose (k - ℓ)) :=
+              Real.logb 2 ((n - ℓ).choose (k - ℓ)) := by
   rfl
 
 /-- For any received sequence `y : ValidOutput M k R` containing `ℓ = uniqueMotifCount y.1` unique
@@ -500,7 +500,7 @@ theorem isSymmetricChannel_ccChannel (M : Type*) [Fintype M] [DecidableEq M] {k 
 
 /-- Mutual information of `ccChannel M hk hR` under the uniform input distribution
 `PMF.uniformFintype (CombinatorialSymbol M k)` equals `ccCapacityFormula (Fintype.card M) k R`
-(Equations `\label{eq:cc-channel-entropy-X}`--`\label{eq:cc-channel-entropy-X-given-Y-v3}`). -/
+(Equations (4)--(7)). -/
 theorem channelMutualInfo_uniformFintype_ccChannel (M : Type*) [Fintype M] [DecidableEq M]
     {k R : ℕ} (hk : 0 < k) (hkn : k ≤ Fintype.card M) (hR : 0 < R) :
     channelMutualInfo
@@ -658,7 +658,7 @@ noncomputable def couponCollectorCDF (k R : ℕ) : ℝ :=
 /-- Definitional unfolding of `couponCollectorCDF`. -/
 lemma couponCollectorCDF_def (k R : ℕ) :
     couponCollectorCDF k R =
-      (R.stirlingSecond k : ℝ) * (k.factorial : ℝ) * (k : ℝ) ^ (-(R : ℤ)) :=
+      (R.stirlingSecond k : ℝ) * (k.factorial : ℝ) * (k : ℝ) ^ (-(R : ℤ)) := by
   rfl
 
 /-- Erasure probability `1 - F(k, R)` of the all-or-nothing Non-Binary Erasure Channel
@@ -668,7 +668,7 @@ noncomputable def nbecErasureProb (k R : ℕ) : ℝ :=
 
 /-- Definitional unfolding of `nbecErasureProb`. -/
 lemma nbecErasureProb_def (k R : ℕ) :
-    nbecErasureProb k R = 1 - couponCollectorCDF k R :=
+    nbecErasureProb k R = 1 - couponCollectorCDF k R := by
   rfl
 
 /-- `couponCollectorCDF k R` is nonnegative. -/
@@ -707,7 +707,7 @@ noncomputable def nbecCapacityFormula (n k R : ℕ) : ℝ :=
 
 /-- Definitional unfolding of `nbecCapacityFormula`. -/
 lemma nbecCapacityFormula_def (n k R : ℕ) :
-    nbecCapacityFormula n k R = Real.logb 2 (n.choose k) * couponCollectorCDF k R :=
+    nbecCapacityFormula n k R = Real.logb 2 (n.choose k) * couponCollectorCDF k R := by
   rfl
 
 /-- Explicit Non-Binary Erasure Channel `NBEC(n, k, R)` over
@@ -738,7 +738,7 @@ lemma nbecChannel_def (M : Type*) [Fintype M] [DecidableEq M] {k R : ℕ}
         (by
           have h0 : 0 ≤ couponCollectorCDF k R := couponCollectorCDF_nonneg k R
           have h1 : 0 ≤ 1 - couponCollectorCDF k R := sub_nonneg.2 (couponCollectorCDF_le_one hk hR)
-          simp [Fintype.sum_option, ← ENNReal.ofReal_add h0 h1, add_comm]) :=
+          simp [Fintype.sum_option, ← ENNReal.ofReal_add h0 h1, add_comm]) := by
   rfl
 
 /-- Pointwise evaluation of `nbecChannel` at `some x'`. -/
@@ -746,14 +746,14 @@ lemma nbecChannel_def (M : Type*) [Fintype M] [DecidableEq M] {k R : ℕ}
 theorem nbecChannel_apply_some (M : Type*) [Fintype M] [DecidableEq M] {k R : ℕ}
     (hk : 0 < k) (hR : 0 < R) (x x' : CombinatorialSymbol M k) :
     nbecChannel M hk hR x (some x') =
-      if x' = x then ENNReal.ofReal (couponCollectorCDF k R) else 0 :=
+      if x' = x then ENNReal.ofReal (couponCollectorCDF k R) else 0 := by
   rfl
 
 /-- Pointwise evaluation of `nbecChannel` at erasure symbol `none`. -/
 @[simp, grind =]
 theorem nbecChannel_apply_none (M : Type*) [Fintype M] [DecidableEq M] {k R : ℕ}
     (hk : 0 < k) (hR : 0 < R) (x : CombinatorialSymbol M k) :
-    nbecChannel M hk hR x none = ENNReal.ofReal (1 - couponCollectorCDF k R) :=
+    nbecChannel M hk hR x none = ENNReal.ofReal (1 - couponCollectorCDF k R) := by
   rfl
 
 /-- Symmetry of `nbecChannel M hk hR` with respect to the two-block output partition

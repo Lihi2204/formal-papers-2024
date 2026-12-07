@@ -61,45 +61,52 @@ namespace resolutionCoeff
 
 variable {X : Type u}
 
-instance instAddCommGroup [AddCommGroup X] : ∀ n, AddCommGroup (resolutionCoeff X n)
+/-- Degreewise `AddCommGroup` instance for `resolutionCoeff X`. -/
+scoped instance instAddCommGroup [AddCommGroup X] : ∀ n, AddCommGroup (resolutionCoeff X n)
   | 0 => inferInstanceAs (AddCommGroup X)
   | 1 => inferInstanceAs (AddCommGroup (X × X))
   | 2 => inferInstanceAs (AddCommGroup X)
   | _ + 3 => inferInstanceAs (AddCommGroup (Fin 0 → X))
 
-instance instModule [AddCommGroup X] [Module ℂ X] : ∀ n, Module ℂ (resolutionCoeff X n)
+/-- Degreewise `Module ℂ` instance for `resolutionCoeff X`. -/
+scoped instance instModule [AddCommGroup X] [Module ℂ X] : ∀ n, Module ℂ (resolutionCoeff X n)
   | 0 => inferInstanceAs (Module ℂ X)
   | 1 => inferInstanceAs (Module ℂ (X × X))
   | 2 => inferInstanceAs (Module ℂ X)
   | _ + 3 => inferInstanceAs (Module ℂ (Fin 0 → X))
 
-instance instUniformSpace [UniformSpace X] : ∀ n, UniformSpace (resolutionCoeff X n)
+/-- Degreewise `UniformSpace` instance for `resolutionCoeff X`. -/
+scoped instance instUniformSpace [UniformSpace X] : ∀ n, UniformSpace (resolutionCoeff X n)
   | 0 => inferInstanceAs (UniformSpace X)
   | 1 => inferInstanceAs (UniformSpace (X × X))
   | 2 => inferInstanceAs (UniformSpace X)
   | _ + 3 => inferInstanceAs (UniformSpace (Fin 0 → X))
 
-instance instIsUniformAddGroup [AddCommGroup X] [UniformSpace X] [IsUniformAddGroup X] :
+/-- Degreewise `IsUniformAddGroup` instance for `resolutionCoeff X`. -/
+scoped instance instIsUniformAddGroup [AddCommGroup X] [UniformSpace X] [IsUniformAddGroup X] :
     ∀ n, IsUniformAddGroup (resolutionCoeff X n)
   | 0 => inferInstanceAs (IsUniformAddGroup X)
   | 1 => inferInstanceAs (IsUniformAddGroup (X × X))
   | 2 => inferInstanceAs (IsUniformAddGroup X)
   | _ + 3 => inferInstanceAs (IsUniformAddGroup (Fin 0 → X))
 
-instance instT2Space [UniformSpace X] [T2Space X] : ∀ n, T2Space (resolutionCoeff X n)
+/-- Degreewise `T2Space` instance for `resolutionCoeff X`. -/
+scoped instance instT2Space [UniformSpace X] [T2Space X] : ∀ n, T2Space (resolutionCoeff X n)
   | 0 => inferInstanceAs (T2Space X)
   | 1 => inferInstanceAs (T2Space (X × X))
   | 2 => inferInstanceAs (T2Space X)
   | _ + 3 => inferInstanceAs (T2Space (Fin 0 → X))
 
-instance instCompleteSpace [UniformSpace X] [CompleteSpace X] :
+/-- Degreewise `CompleteSpace` instance for `resolutionCoeff X`. -/
+scoped instance instCompleteSpace [UniformSpace X] [CompleteSpace X] :
     ∀ n, CompleteSpace (resolutionCoeff X n)
   | 0 => inferInstanceAs (CompleteSpace X)
   | 1 => inferInstanceAs (CompleteSpace (X × X))
   | 2 => inferInstanceAs (CompleteSpace X)
   | _ + 3 => inferInstanceAs (CompleteSpace (Fin 0 → X))
 
-instance instContinuousSMul [AddCommGroup X] [Module ℂ X] [UniformSpace X]
+/-- Degreewise `ContinuousSMul ℂ` instance for `resolutionCoeff X`. -/
+scoped instance instContinuousSMul [AddCommGroup X] [Module ℂ X] [UniformSpace X]
     [ContinuousSMul ℂ X] :
     ∀ n, ContinuousSMul ℂ (resolutionCoeff X n)
   | 0 => inferInstanceAs (ContinuousSMul ℂ X)
@@ -107,19 +114,23 @@ instance instContinuousSMul [AddCommGroup X] [Module ℂ X] [UniformSpace X]
   | 2 => inferInstanceAs (ContinuousSMul ℂ X)
   | _ + 3 => inferInstanceAs (ContinuousSMul ℂ (Fin 0 → X))
 
-instance instPolynormableSpace [AddCommGroup X] [Module ℂ X] [UniformSpace X]
+/-- Degreewise `PolynormableSpace ℂ` instance for `resolutionCoeff X`. -/
+scoped instance instPolynormableSpace [AddCommGroup X] [Module ℂ X] [UniformSpace X]
     [PolynormableSpace ℂ X] : ∀ n, PolynormableSpace ℂ (resolutionCoeff X n)
   | 0 => inferInstanceAs (PolynormableSpace ℂ X)
   | 1 => inferInstanceAs (PolynormableSpace ℂ (X × X))
   | 2 => inferInstanceAs (PolynormableSpace ℂ X)
   | _ + 3 => inferInstanceAs (PolynormableSpace ℂ (Fin 0 → X))
 
-instance instSubsingletonHigh (n : ℕ) : Subsingleton (resolutionCoeff X (n + 3)) :=
+/-- Subsingleton instance in degrees `n + 3` for `resolutionCoeff X`. -/
+scoped instance instSubsingletonHigh (n : ℕ) : Subsingleton (resolutionCoeff X (n + 3)) :=
   inferInstanceAs (Subsingleton (Fin 0 → X))
 
 end resolutionCoeff
 
 end ResolutionCoeff
+
+open scoped resolutionCoeff
 
 section DiscreteSeminormsAndLift
 

@@ -21,7 +21,7 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 Admissible $W^{1, \infty}$ ball $\mathcal{K}$, weak derivative `pathWeakDeriv`, oscillatory
 estimate `\label{estvp}`, and singular kinetic functional $\Psi$ (properness, convexity, lower
 semicontinuity) for Petru Jebelean, *Potential systems with singular $\phi$-Laplacian*,
-`arXiv:2406.09090v1` (`main.tex`, Section 3 and Section 4). All
+`arXiv:2406.09090v2` (`main.tex`, Section 3 and Section 4). All
 declarations are proved under standard Lean axioms.
 
 ## Source correspondence

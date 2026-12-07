@@ -22,7 +22,7 @@ on `2n` vertices with sock number at most `j` and exactly `j`, boundary exact va
 `s_{\le 2}(n + 1) = 3 * s_{\le 2}(n)` yielding `s_{\le 2}(n) = 3^{n - 1}` and
 `s_2(n) = 3^{n - 1} - 1`, and the formula `s_{n - 1}(n) = (n - 1)^2 * (n - 1)!` for Section 3 of
 Andrzej Dudek, Jarosław Grytczuk, and Andrzej Ruciński, *Largest bipartite sub-matchings of a
-random ordered matching or a problem with socks* (`arXiv:2402.02223v1`,
+random ordered matching or a problem with socks* (`arXiv:2402.02223v2`,
 `main.tex`).
 
 ## Main declarations

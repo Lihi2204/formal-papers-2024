@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Chenyi Li, Ziyu Wang, Wanyi He, Yuxuan Wu, Shengyang Xu, and Zaiwen Wen, "Formalization of
 Complexity Analysis of the First-order Algorithms for Convex Optimization", arXiv:2403.11437,
-https://arxiv.org/abs/2403.11437v1. Original paper copyright (c) 2024 the authors, licensed under
+https://arxiv.org/abs/2403.11437v3. Original paper copyright (c) 2024 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -20,7 +20,7 @@ Convergence complexity analysis for composite convex optimization problems `min_
 arbitrary real Hilbert spaces (without `ProperSpace` or finite-dimensionality restrictions), where
 `f : E → ℝ` is convex with `L`-Lipschitz continuous gradient `f'` and `h : E → ℝ` is convex and
 possibly nonsmooth, adapting Sections 2.2, 8.3, and 8.4 of Li, Wang, He, Wu, Xu, and Wen
-(`arXiv:2403.11437v1`):
+(`arXiv:2403.11437v3`):
 
 1. **Three-point proximal-gradient inequalities**: exact quadratic residual bound
    `Papers.arxiv_2403_11437.proximal_gradient_three_point_sub`, step-size-controlled three-point
@@ -86,7 +86,7 @@ possibly nonsmooth, adapting Sections 2.2, 8.3, and 8.4 of Li, Wang, He, Wu, Xu,
 
 ## Source correspondence
 
-From `sn-article.tex` (`arXiv:2403.11437v1`, established on arbitrary real Hilbert spaces without
+From `sn-article.tex` (`arXiv:2403.11437v3`, established on arbitrary real Hilbert spaces without
 the `[ProperSpace E]` restriction noted on line 760):
 
 * Section 2.2 and Section 8.3

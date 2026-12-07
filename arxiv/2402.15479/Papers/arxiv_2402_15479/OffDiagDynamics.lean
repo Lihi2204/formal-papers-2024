@@ -14,6 +14,7 @@ public import PaperLib.Dynamics.FixedPoint.MonotoneMap.QuadraticJury
 public import Papers.arxiv_2402_15479.Defs
 
 import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.FDeriv.Add
 import Mathlib.Analysis.Calculus.FDeriv.Comp
 import Mathlib.Analysis.Calculus.FDeriv.Mul
@@ -31,7 +32,7 @@ proved under standard Lean axioms.
 
 - `MNeg`, `MZero`, `MPos`: invariant subsets $M_-$, $M_0$, $M_+$ of $\mathbb{R}^2_+$.
 - `ellSeq`, `ellHat`, `tendsto_ellSeq`: boundary trajectory $\ell_n = W^n(0, L)$, sandwich bounds
-  (`\eqref{xn}`), and convergence to $\hat\ell \in \mathrm{Fix}(W)$ (Lemma 7).
+  (Eq. (3.7)), and convergence to $\hat\ell \in \mathrm{Fix}(W)$ (Lemma 7).
 - `ellHat_fst_le_of_isFixedPt`, `le_ellHat_snd_of_isFixedPt`, `proposition1_a`,
   `proposition1_b`, `proposition1_c`: extremal coordinate characterization of $\hat\ell$ and
   $\omega$-limit set bounds (Proposition 1).
@@ -42,7 +43,7 @@ proved under standard Lean axioms.
   stability and local attraction of $p_2 = (t_2, t_1) \in M_-$ and global convergence to $M_0$
   for $L < 4(\theta - 1)$ (Proposition 2).
 - `opWHat`, `psiFunc`, `lambdaMax`, `psiFunc_le_lambdaMax`, `proposition3`: sum-difference
-  coordinates `\eqref{opp}` and global convergence to $M_0$ when $L \Lambda(\theta) < 1$
+  coordinates (Eq. (3.10)) and global convergence to $M_0$ when $L \Lambda(\theta) < 1$
   (Proposition 3).
 -/
 
@@ -169,7 +170,7 @@ lemma ellSeq_bounds {θ L : ℝ} (hθ : 0 < θ) (hL : 0 < L) (n : ℕ) :
     0 ≤ (ellSeq θ L n).1 ∧ (ellSeq θ L n).1 < (ellSeq θ L n).2 ∧ (ellSeq θ L n).2 ≤ L :=
   have h := ellSeq_step_props hθ hL n; ⟨h.1, h.2.2.2.2, h.2.2.2.1⟩
 
-/-- Sandwich bounds `\eqref{xn}`: for every $v_0 \in \mathbb{R}^2_+$ and $n \ge 0$,
+/-- Sandwich bounds (Eq. (3.7)): for every $v_0 \in \mathbb{R}^2_+$ and $n \ge 0$,
 $l_1^{(n)} < (W^{n+1}(v_0))_1 < l_2^{(n)}$ and $l_1^{(n)} < (W^{n+1}(v_0))_2 < l_2^{(n)}$. -/
 lemma ellSeq_sandwich {θ L : ℝ} (hθ : 0 < θ) (hL : 0 < L) {v₀ : ℝ × ℝ} (hv₀ : v₀ ∈ R2Pos)
     (n : ℕ) :
@@ -212,7 +213,7 @@ private lemma isFixedPt_opWSym_mem_r2Pos {θ L : ℝ} (hθ : 0 < θ) (hL : 0 < L
   exact ⟨mul_pos hL (sq_pos_of_pos (div_pos (by linarith [hp_nonneg.1]) hD)),
     mul_pos hL (sq_pos_of_pos (div_pos (by linarith [hp_nonneg.2]) hD))⟩
 
-/-- Lemma 7 (`\label{ell}`, lines 757–785): for $\theta > 0$ and $L > 0$, the boundary sequence
+/-- Lemma 7 (lines 757–785): for $\theta > 0$ and $L > 0$, the boundary sequence
 $\ell_n = W^n(0, L)$ converges to a fixed point $\hat\ell \in \mathrm{Fix}(W) \cap \mathbb{R}^2_+$
 with $\hat\ell_1 \le \hat\ell_2$. -/
 theorem tendsto_ellSeq {θ L : ℝ} (hθ : 0 < θ) (hL : 0 < L) :
@@ -257,14 +258,14 @@ private lemma isFixedPt_in_ellHatBox {θ L a b : ℝ} (hθ : 0 < θ) (hL : 0 < L
     le_of_tendsto' ((continuous_fst.tendsto _).comp ht) fun n ↦ (hsw n).2.2.1.le,
     ge_of_tendsto' ((continuous_snd.tendsto _).comp ht) fun n ↦ (hsw n).2.2.2.le⟩
 
-/-- Proposition 1(a), lower bound (`\label{limp}`, lines 788–790): for every fixed point
+/-- Proposition 1(a), lower bound (lines 788–790): for every fixed point
 $(a, b) \in \mathbb{R}^2_{\ge 0}$ of $W$, $\hat\ell_1 \le a$ and $\hat\ell_1 \le b$. -/
 theorem ellHat_fst_le_of_isFixedPt {θ L a b : ℝ} (hθ : 0 < θ) (hL : 0 < L)
     (hab : (a, b) ∈ R2Nonneg) (hfix : IsFixedPt (opWSym θ L) (a, b)) :
     (ellHat θ L).1 ≤ a ∧ (ellHat θ L).1 ≤ b :=
   have h := isFixedPt_in_ellHatBox hθ hL hab hfix; ⟨h.1, h.2.2.1⟩
 
-/-- Proposition 1(a), upper bound (`\label{limp}`, lines 788–790): for every fixed point
+/-- Proposition 1(a), upper bound (lines 788–790): for every fixed point
 $(a, b) \in \mathbb{R}^2_{\ge 0}$ of $W$, $a \le \hat\ell_2$ and $b \le \hat\ell_2$. -/
 theorem le_ellHat_snd_of_isFixedPt {θ L a b : ℝ} (hθ : 0 < θ) (hL : 0 < L)
     (hab : (a, b) ∈ R2Nonneg) (hfix : IsFixedPt (opWSym θ L) (a, b)) :
@@ -298,7 +299,7 @@ theorem tendsto_iterate_opWSym_of_ellHat_eq {θ L : ℝ} (hθ : 0 < θ) (hL : 0 
     (hc1.prodMk_nhds hc2)
   exact ⟨hconv, omegaLimitSet_eq_singleton_of_tendsto hconv⟩
 
-/-- Proposition 1(b) (`\label{limp}`, line 791): if $W$ has a unique fixed point in
+/-- Proposition 1(b) (line 791): if $W$ has a unique fixed point in
 $\mathbb{R}^2_+$, then $\hat\ell_1 = \hat\ell_2$ and every trajectory in $\mathbb{R}^2_+$
 converges to $\hat\ell$ with $\omega(v_0) = \{\hat\ell\}$. -/
 theorem proposition1_b_r2Pos {θ L : ℝ} (hθ : 0 < θ) (hL : 0 < L)
@@ -316,7 +317,7 @@ theorem proposition1_b_r2Pos {θ L : ℝ} (hθ : 0 < θ) (hL : 0 < L)
     (huniq _ ((mem_r2Pos_iff _).mpr ⟨hpos.2, hpos.1⟩) _ htell.2.1 hswap hfix)).symm
   exact ⟨heq, fun _ hv₀ ↦ tendsto_iterate_opWSym_of_ellHat_eq hθ hL heq hv₀⟩
 
-/-- Proposition 1(b) (`\label{limp}`, line 791), formulated for uniqueness on
+/-- Proposition 1(b) (line 791), formulated for uniqueness on
 $\mathbb{R}^2_{\ge 0}$. -/
 theorem proposition1_b {θ L : ℝ} (hθ : 0 < θ) (hL : 0 < L)
     (huniq : ∀ p ∈ R2Nonneg, ∀ q ∈ R2Nonneg,
@@ -329,7 +330,7 @@ theorem proposition1_b {θ L : ℝ} (hθ : 0 < θ) (hL : 0 < L)
     huniq p ((mem_r2Nonneg_iff _).mpr ⟨hp'.1.le, hp'.2.le⟩)
       q ((mem_r2Nonneg_iff _).mpr ⟨hq'.1.le, hq'.2.le⟩) hfp hfq
 
-/-- Proposition 1(c) (`\label{limp}`, lines 792–793): if $W$ has at least two distinct fixed
+/-- Proposition 1(c) (lines 792–793): if $W$ has at least two distinct fixed
 points in $\mathbb{R}^2_{\ge 0}$, then $\hat\ell_1 < \hat\ell_2$ and
 $\omega(v_0) \subseteq [\hat\ell_1, \hat\ell_2]^2$ for every $v_0 \in \mathbb{R}^2_+$. -/
 theorem proposition1_c {θ L : ℝ} (hθ : 0 < θ) (hL : 0 < L)
@@ -365,7 +366,7 @@ end LimitPointsSection
 
 section GlobalConvergenceToDiagonal
 
-/-- Transformed operator $\hat W(s, t)$ in coordinates $s = x + y$, $t = y - x$ (`\eqref{opp}`). -/
+/-- Transformed operator $\hat W(s, t)$ in coordinates $s = x + y$, $t = y - x$ (Eq. (3.10)). -/
 @[expose] noncomputable def opWHat (θ L : ℝ) (st : ℝ × ℝ) : ℝ × ℝ :=
   (L * ((2 + st.1) ^ 2 + st.2 ^ 2) / (2 * (1 + θ + st.1) ^ 2),
    L * ((2 + st.1) / (1 + θ + st.1) ^ 2) * st.2)

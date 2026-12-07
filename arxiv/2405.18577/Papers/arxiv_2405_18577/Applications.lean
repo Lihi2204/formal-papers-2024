@@ -62,7 +62,7 @@ non-vacuity witnesses on a nontrivial `Measure.infinitePi` Bernoulli--Rademacher
 
 ## Source correspondence
 
-From `SLDC_arxiv_v3.tex` (`arXiv:2405.18577v3`):
+From `SLDC_arxiv_v3.tex` (`arXiv:2405.18577v4`):
 - Section 4.1 (`\label{prob:pu}`, L662--666): `puObj`, `puPhi`, `puPsi`,
   `isWeaklyConvex_pu_decomposition`, `puLinearHingeLoss`, `convexOn_pu_hinge`.
 - Section 4.2 (`\label{prob:opauc}`, L691--695): `opaucObj`, `opaucPairwiseSqLoss`,

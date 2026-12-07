@@ -10,10 +10,10 @@ module
 -/
 
 public import Papers.arxiv_2406_05997.GoldenweizerCompatibility
-public import Papers.arxiv_2406_05997.SolitonSurfaces
 
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Papers.arxiv_2406_05997.SolitonSurfaces
 
 /-!
 # Counterexamples to Minor Printed Typographical Slips
@@ -44,7 +44,7 @@ the paper, under standard Lean axioms.
 Each theorem refutes a single literal displayed formula in `arXiv:2406.05997`
 `main_2nd.tex` (`arXiv:2406.05997v2`), corresponding to the four repairs logged in
 `README.md#formalization-notes`:
-1. Remark 4.2 (`\label{eq:compati_R3}`, `main_2nd.tex:285`): `erratum_1_remark_4_2_counterexample`.
+1. Remark 4.2 (eq. (20), `main_2nd.tex:285`): `erratum_1_remark_4_2_counterexample`.
 2. Section 5 (`\omega^{(z)}`, `main_2nd.tex:341`): `erratum_2_sec5_layer_shear_counterexample`.
 3. Section 6, Lemma 6.2 (`M'` entry `(1, 2)`, `main_2nd.tex:429`):
    `erratum_3_lemma_6_2_entry_counterexample`.

@@ -1,5 +1,7 @@
 # Formalization of *A Problem of Knot* (`arXiv:2409.02932v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete, `sorry`-free Lean 4 formalization of the mathematical results
 and complete 256-diagram classification in Ryohei Miyadera, Hikaru Manabe, Aoi Murakami, and
 Shoma Morimoto, *"A Problem of Knot"* (`arXiv:2409.02932v1`). All declarations live inside
@@ -65,10 +67,9 @@ Ryohei Miyadera, Hikaru Manabe, Aoi Murakami, and Shoma Morimoto, *"A Problem of
 
 | Module | Summary |
 |:--- |:--- |
-| [Papers/arxiv_2409_02932.lean](Papers/arxiv_2409_02932/) | Root export re-exporting all six submodules. |
 | [Defs.lean](Papers/arxiv_2409_02932/Defs.lean) | The 16 end types (`A1`–`E2`), `2 × 3` pairing matrices (`endMatching`, `endColumns`), `HasCommonColumn`, tangle matchings (`tangleRawFun`), and spherical gluing (`gluedPDCode`). |
 | [Planarity.lean](Papers/arxiv_2409_02932/Planarity.lean) | Fast `ℕ` cycle-minimum and memoized monodromy-component algorithms proving spherical planarity (`isPlanar_gluedPDCode`), exact component counts (`gluedPDCode_componentCount_eq`), and `IsTypeI`/`IsTypeII` (Definition 1.2). |
-| [ShadowIso.lean](Papers/arxiv_2409_02932/ShadowIso.lean) | Knot predicates (`IsTrivialKnot`, `IsTrefoilKnot`, `IsFigureEightKnot`) and their mutual separation, vertical reflection (`verticalFlip`, `IsVerticallySymmetric`), and general `IsShadowIso` transfer (`reidemeisterEquiv_of_isShadowIso`, `reidemeisterEquiv_transport_overPair`). |
+| [ShadowIso.lean](Papers/arxiv_2409_02932/ShadowIso.lean) | Knot predicates (`IsTrivialKnot`, `IsTrefoilKnot`, `IsFigureEightKnot`) and their mutual separation, planar vertical reflection (`IsTangleVerticalReflection`, `IsVerticallySymmetric`, `verticalFlip`, `IsShadowReflectedIso` on `gluedPDCode`), and general `IsShadowIso` transfer (`reidemeisterEquiv_of_isShadowIso`, `reidemeisterEquiv_transport_overPair`). |
 | [Combinatorics.lean](Papers/arxiv_2409_02932/Combinatorics.lean) | Yaglom's Problem 1 enumeration (`15`, `225`, `120`, `8/15`), Lemma 1, Theorem 1 and Figure 30 (`120` Type I, `136` Type II), Theorem 2, Theorem 3 (all `86` `≤ 2`-crossing Type II pairs), examples (`A1C5`, `A1D1`, `C3D3`, `C4C1A`–`C4C1D`), and the `25`-pair list. |
 | [CanonicalKnots.lean](Papers/arxiv_2409_02932/CanonicalKnots.lean) | Complete classifications for `withTrefoilShadow` / `A1E2` (Lemma 4: `2` trefoils, `6` trivial) and `withFigureEightShadow` / `D1D2` (Lemma 7: `2` figure-eight, `2` trefoils via R3 + R1, `12` trivial via R2), plus generic shadow-isomorphism transfer lemmas. |
-| [RemainingCases.lean](Papers/arxiv_2409_02932/RemainingCases.lean) | Lemma 2 (`7` vertical-symmetry pairs), Lemma 3 (`A1E1`/`A2E2`/`E1A1`/`E2A2` R1 reductions), Lemma 5 (all `16` trefoil-shadow diagrams), Lemma 6 (all `12` R1-to-trefoil diagrams: `4` trefoils, `12` trivial), Theorem 4 (all `18` figure-eight-shadow diagrams), `full_256_classification`, and `erratum_d1d2_trefoil_witness`. |
+| [RemainingCases.lean](Papers/arxiv_2409_02932/RemainingCases.lean) | Lemma 2 (`7` vertical-symmetry pairs and induced `gluedPDCode` shadow-reflection isomorphisms), Lemma 3 (`A1E1`/`A2E2`/`E1A1`/`E2A2` R1 reductions), Lemma 5 (all `16` trefoil-shadow diagrams), Lemma 6 (all `12` R1-to-trefoil diagrams: `4` trefoils, `12` trivial), Theorem 4 (all `18` figure-eight-shadow diagrams), `full_256_classification`, and `erratum_d1d2_trefoil_witness`. |

@@ -31,7 +31,7 @@ In `ex:AnotherOne` (`§6.1`), `F.schur = Matrix.diagonal ![0, 1]` rather than th
 `I_2` stated in prose, though `l2OpNorm F.schur = 1` and all claims of the example still hold.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

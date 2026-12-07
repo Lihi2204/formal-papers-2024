@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ryan Martin, "Regularized e-processes:
-   Anytime valid inference with knowledge-based efficiency gains", arXiv:2410.01427 (v2),
+   Anytime valid inference with knowledge-based efficiency gains", arXiv:2410.01427 (v4),
    https://arxiv.org/abs/2410.01427, DOI: https://doi.org/10.3150/25-bej1939. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,7 +22,7 @@ import Mathlib.Probability.Independence.InfinitePi
 Predictable loss-difference quasi-likelihood e-processes `lossDiffEProcess`, sharp `/ 2`
 Hoeffding bounded-difference MGF bound (and Rademacher refutation of `/ 4`), asymmetric median
 possibility contour `medianSkewContour`, and continuous uniform `[-1, 1]` sequential median
-witnesses (`arXiv:2410.01427v2`).
+witnesses (`arXiv:2410.01427v4`).
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ witnesses (`arXiv:2410.01427v2`).
 
 ## Source correspondence
 
-Reference: `imeval.tex` (`arXiv:2410.01427v2`):
+Reference: `imeval.tex` (`arXiv:2410.01427v4`):
 - `\label{SS:gue}`: `absLoss`, `lossDiffEProcess`, `integral_exp_neg_mul_le_of_ae_abs_le`,
   `exists_probMeasure_absLoss_gt_quarter_mgf`, `isTestSupermartingale_lossDiffEProcess`,
   `isEProcess_lossDiffEProcess`, `isEProcess_lossDiffEProcess_of_quad_excess_risk`,

@@ -1,5 +1,7 @@
 # Lean 4 Formalization of `arXiv:2407.06386`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 > **Case-2 Formalization Notice (Formal Disproofs of Main Claims & Omitted Dependents)**
 >
 > Upon formalizing *A Kalman filter for linear systems driven by time-space Brownian sheet* (`arXiv:2407.06386v1`, dated 2024-07-08; `main.tex`), all well-posed Section 2–7.1 definitions, canonical two-parameter Brownian sheet and Wiener integral constructions, Goursat kernel theory, observation-span representation, and exact closed-form constant-signal filter are formally proved in Lean 4, while the main multi-parameter innovation, representation, Kalman filter, and Riccati equations claimed in Sections 3–7.2 are **not valid as stated** under the paper's own standing hypotheses.
@@ -7,11 +9,11 @@
 > Accordingly, this development:
 > 1. Formally establishes all sound definitions, structural lemmas, and positive results (plus repairs of minor 1-off indexing typos) in `Papers.arxiv_2407_06386` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound` — zero extra axioms, zero imported megatheorems).
 > 2. Formally proves public, `sorry`-free counterexample theorems (`Papers.arxiv_2407_06386.refute_*`) strictly under **standard Lean axioms** and the paper's standing hypotheses (together with the standing non-vacuity theorem [`Papers.arxiv_2407_06386.exists_nondegenerate_filteringNoiseSystem_and_coeff`](Papers/arxiv_2407_06386/SignalRefutations.lean)).
-> 3. **Omits** conditional proofs of strictly dependent broken downstream results (no `(hFalse : ...) → MainThm` wrappers), as itemized in [`## Refuted Key Results`](#refuted-key-results) and [Formalization Notes](#formalization-notes).
+> 3. **Omits** conditional proofs of strictly dependent broken downstream results (no `(hFalse : ...) → MainThm` wrappers), as itemized in [Formalization Notes](#formalization-notes).
 
 ## Formalization Notes
 
-All items below refer strictly to the compiled text of `main.tex` (`arXiv:2407.06386v1`, dated 2024-07-08; up to `\end{document}` at line 697). Non-compiled `%`-comments (such as lines 548–552) are excluded. Every counterexample and disproof cited below is formally verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) on genuine `IsFilteringNoiseSystem` and `FilteringCoeff` instances, whose non-vacuity is established by `Papers.arxiv_2407_06386.exists_nondegenerate_filteringNoiseSystem_and_coeff` (`SignalRefutations.lean`).
+All items below refer strictly to the compiled text of `main.tex` (`arXiv:2407.06386v1`, dated 2024-07-08; up to `\end{document}` at line 697). Non-compiled `%`-comments (such as lines 548–552) are excluded. Every counterexample and disproof cited below is formally verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) on genuine `IsFilteringNoiseSystem` (`IsFilteringNoiseSystem P Y₀ B₁ B₂`) and `FilteringCoeff` instances, whose non-vacuity is established by `Papers.arxiv_2407_06386.exists_nondegenerate_filteringNoiseSystem_and_coeff` (`SignalRefutations.lean`).
 
 ---
 
@@ -45,21 +47,21 @@ The following compiled theorems and equations fail under all standing Section 2 
 ### 1. Section 3 Lemma 3.1(ii) (Eq. (3.4), `main.tex:291-304`) & Section 6 residual factorization (`main.tex:454-456`)
 - **Compiled claim**: For `z ≥ ζ`, `Y(z) = Y(ζ) ∑_{n=0}^∞ J_n F(ζ; z) + (dB_1-integrals from ζ to z)` (Eq. (3.4)), used in Section 6 (`main.tex:454-456`) to conclude `\mathbb{E}[Y(z)\widetilde{Y}(ζ)] = ∑_{n=0}^∞ J_n F(ζ; z) \mathbb{E}[\widetilde{Y}(ζ)^2]`.
 - **Note**: Even when `C ≡ 0`, the two-parameter Darboux integral over `[0, t] × [0, x]` splits into `[0, s] × [0, a]`, `[s, t] × [0, a]`, `[0, s] × [a, x]`, and `[s, t] × [a, x]`; the boundary strips along `{s} × [a, x]` and `[s, t] × {a}` contribute non-trivial terms to `Y(t, x)` that are omitted by the one-parameter factor `Y(ζ) ∑_{n=0}^∞ J_n F(ζ; z)`.
-- **Lean refutations (`SignalRefutations.lean`)**: For `Y_0 ~ N(0, 1)` and `F ≡ 1, C ≡ 0, G = D = 1, U_0 = 0`, at `ζ = (1, 1)` and `z = (2, 2)`:
+- **Lean counterexamples (`SignalRefutations.lean`)**: For `Y_0 ~ N(0, 1)` and `F ≡ 1, C ≡ 0, G = D = 1, U_0 = 0`, at `ζ = (1, 1)` and `z = (2, 2)`:
   - `Papers.arxiv_2407_06386.refute_signal_semigroup_2_10` proves that for *every* `X ∈ closedLinearSpanOfLp hN.sheet₁.toL2`, `signalL2 hN coeff (2, 2) ≠ riemannKernel coeff.F (1, 1) (2, 2) • signalL2 hN coeff (1, 1) + X` (comparing `⟨Y_0, ·⟩` yields `R(0; 2, 2) ≥ 9 > (73/32)² ≥ R(1, 1; 2, 2) R(0; 1, 1)`).
   - `Papers.arxiv_2407_06386.refute_signal_semigroup_inner_454` proves `signalL2 hN coeff (1, 1) - bestFilterL2 hN coeff (1, 1) ≠ 0` and `⟪signalL2 hN coeff (2, 2), Y(1, 1) - Ŷ(1, 1)⟫ ≠ R(1, 1; 2, 2) ‖Y(1, 1) - Ŷ(1, 1)‖²`.
 
 ### 2. Section 3 second-moment PDE (Eq. (3.8), `main.tex:346-354`)
 - **Compiled claim**: Line `353` replaces `\mathbb{E}[Y(s, x) Y(t, a)]` from line `351` with `\mathbb{E}[Y^2(s, a)]` inside `∫_0^t ∫_0^x F(s, x) F(t, a) \mathbb{E}[Y^2(s, a)] ds da`.
 - **Note**: Because `(s, x)` and `(t, a)` lie above `(s, a)`, `\mathbb{E}[Y(s, x) Y(t, a)]` strictly exceeds `\mathbb{E}[Y^2(s, a)]` for `Y_0 ~ N(0, 1)` and `F ≡ 1, C ≡ 0` (also missing covariance contributions in the mixed derivative).
-- **Lean refutation (`SignalRefutations.lean`)**: `Papers.arxiv_2407_06386.refute_secondMoment_pde_2_14a` computes `∂_t ∂_x \mathbb{E}[Y^2(t, x)]` at `(1, 1)` via `deriv_deriv_riemannKernel_sq` (`≥ 2 y(1,1)² + 9/2`), whereas the claimed integral on `[0, 1]²` is `≤ 151/81 < 9/2`.
+- **Lean counterexample (`SignalRefutations.lean`)**: `Papers.arxiv_2407_06386.refute_secondMoment_pde_2_14a` computes `∂_t ∂_x \mathbb{E}[Y^2(t, x)]` at `(1, 1)` via `deriv_deriv_riemannKernel_sq` (`≥ 2 y(1,1)² + 9/2`), whereas the claimed integral on `[0, 1]²` is `≤ 151/81 < 9/2`.
 
 ### 3. Section 4 Lemma 4.3(iii)–(vi) (Eq. (4.4), `main.tex:388-401`) and unconditioned (ii) (`main.tex:386`)
 - **Compiled claim**: For `N(z) = U(z) - ∫_0^z G(ζ)\widehat{Y}(ζ) dζ` and `M(dz) = D(z)^{-1} N(dz)` (Eq. (4.4)), Lemma 4.3 asserts `(ii)` `\mathbb{E}[N(z)] = 0`, `(iii)` `\mathbb{E}[N^2(z)] = ∫_0^z D^2(ζ) dζ`, `(iv)` orthogonal and independent increments of `N`, `(v)` `\mathbb{E}[M(s, a) M(s', a')] = min(s, s') min(a, a')`, and `(vi)` `M` is a Brownian sheet.
 - **Note**:
   - Even when `U_0 = 0`, `N(z) = ∫_0^z G(ζ)(Y(ζ) - \widehat{Y}(ζ)) dζ + ∫_0^z D(ζ) B_2(dζ)`. The drift residual `Y(ζ) - \widehat{Y}(ζ)` is orthogonal only to `{U(w) : w ≤ ζ}`, not to `B_2(ζ')` for `ζ' ≤ z` when `ζ' ≱ ζ` or to future/shifted increments when integrating `Ŷ` over `[0, z]`. For a constant signal `Y_0 ~ N(0, 1/8)` with `F = C = 0, G = D = 1, U_0 = 0`, exact computation gives `M(z) = N(z) = (∫_{(0,z]} (1 + v s a)^{-1} dsd a) Y_0 + B_2(z) - ∫_{(0,z]} v(1 + v s a)^{-1} B_2(s, a) dsd a`.
-- **Lean refutations (`FilterRefutations.lean`)**:
-  - `Papers.arxiv_2407_06386.refute_innovation_mean_4_2_ii` (`U_0 = 1`, `Y_0 ~ N(0, 1)`): `\mathbb{E}[N(1, 1)] = 1 ≠ 0`.
+- **Lean counterexamples (`FilterRefutations.lean`)**:
+  - `Papers.arxiv_2407_06386.refute_innovation_mean_4_2_ii` (`U_0 = 1`, `Y_0 ~ N(0, 1)`): `\mathbb{E}[N(1, 1)] = 1 ≠ 0` (proved unconditionally when `U_0 = 0` via `Papers.arxiv_2407_06386.integral_innovationL2_eq_zero`).
   - `Papers.arxiv_2407_06386.refute_innovation_variance_4_2_iii` (`U_0 = 0`, `Y_0 ~ N(0, 1/8)`): `1 + 47/1296 ≤ \mathbb{E}[N(1, 1)^2] ≠ 1 = ∫_{(0,(1,1)]} D^2`.
   - `Papers.arxiv_2407_06386.refute_normalizedInnovation_cov_4_2_v` (`U_0 = 0`, `Y_0 ~ N(0, 1/8)`): `1 + 47/1296 ≤ \mathbb{E}[M(1, 1)^2] ≠ 1`.
   - `Papers.arxiv_2407_06386.refute_normalizedInnovation_isBrownianSheet_4_2_vi`: `¬ IsTwoParamBrownianSheet (normalizedInnovationProc hN coeff) P`.
@@ -69,26 +71,28 @@ The following compiled theorems and equations fail under all standing Section 2 
 ### 4. Section 5 Lemma 5.1 (`main.tex:407-412`) & Section 6 Eq. (6.1), Eq. (6.3) (`main.tex:465-475`)
 - **Compiled claim**: `\widehat{Y}(z) = \mathbb{E}[Y(z)] + ∫_0^z (∂^2 / ∂s ∂a) \mathbb{E}[Y(z) M(s, a)] M(ds, da)`.
 - **Note**: The proof relies on `M` being a Brownian sheet so that stochastic integrals against `M` satisfy the Wiener–Itô isometry. Because `M` is not a Brownian sheet (and `N(dz)` contains a drift in `Y_0` and `B_2` itself), the formula fails even for a constant standard Gaussian signal.
-- **Lean refutation (`FilterRefutations.lean`)**: For `Y_0 ~ N(0, 1)` and `constSignalCoeff 0`, `Papers.arxiv_2407_06386.refute_filter_representation_4_1` computes the exact mixed partial `g(s, a) = (1 + s a)^{-1}` on `(0, ∞)^2` and proves that both equivalent interpretations of `\mathbb{E}[Y(1, 1)] + ∫_0^{(1,1)} g(ζ) M(dζ)` fail to equal `bestFilterL2 hN coeff (1, 1)` (testing against `Y_0` gives `1/2` vs `≥ 7/12`).
+- **Lean counterexample (`FilterRefutations.lean`)**: For `Y_0 ~ N(0, 1)` and `constSignalCoeff 0`, `Papers.arxiv_2407_06386.refute_filter_representation_4_1` computes the exact mixed partial `g(s, a) = (1 + s a)^{-1}` on `(0, ∞)^2` and proves that both equivalent interpretations of `\mathbb{E}[Y(1, 1)] + ∫_0^{(1,1)} g(ζ) M(dζ)` fail to equal `bestFilterL2 hN coeff (1, 1)` (testing against `Y_0` gives `1/2` vs `≥ 7/12`).
 
 ### 5. Section 6 Theorem 6.1 (`main.tex:481-516`), Remark 6.2 (`572-575`), and Section 7.1 Theorem 7.1 (`main.tex:589-598`)
 - **Compiled claims**: Theorem 6.1 claims that `\widehat{Y}(z)` satisfies the stochastic integral equation Eq. (6.4) (`489-492`) and its differential form (`495-499`), and that `S(z) = \mathbb{E}[(Y(z) - \widehat{Y}(z))^2]` solves the Riccati PDE Eq. (6.5)–Eq. (6.6) (`504-514`). Theorem 7.1 specializes this to constant `θ` (`F = C = 0, G = D = 1`), claiming `d\widehat{Y}(z) = -S(z)\widehat{Y}(z) dz + S(z) U(dz)` and `dS(z) = S^2(z) dz` with `S(t, 0) = S(0, x) = Var(θ)`.
 - **Exact truth (`ConstantSignalFilter.lean`)**: For `constSignalCoeff U_0` and `v = Var(Y_0)`, the true optimal filter is purely pointwise:
   $$\widehat{Y}(t, x) = \frac{v(U(t, x) - U_0) + \mathbb{E}[Y_0]}{1 + v t x}, \qquad S_{\mathrm{true}}(t, x) = \frac{v}{1 + v t x}$$
-  (`bestFilterL2_constSignal`, `bestFilterL2_constSignal_error_sq`). Unlike 1-parameter time, the mixed partial derivative of `S_true(t, x)` at `v = 1` is `∂_t ∂_x ((1 + t x)^{-1}) = (t x - 1) / (1 + t x)^3 < (1 + t x)^{-2} = S_{\mathrm{true}}^2(t, x)` for all `t, x ≥ 0` (`deriv_deriv_inv_one_add_mul_one_lt_sq`).
-- **Lean refutations (`FilterRefutations.lean`)**: For `Y_0 ~ N(0, 1)` and `constSignalCoeff 0`:
-  - `Papers.arxiv_2407_06386.refute_kalman_filter_integral_5_1_and_7_1` proves `bestFilterL2` violates Eq. (6.4) and the §7.1 SDE at `(1, 1)`.
+  (`Papers.arxiv_2407_06386.bestFilterL2_constSignal`, `Papers.arxiv_2407_06386.bestFilterL2_constSignal_error_sq`). Unlike 1-parameter time, the mixed partial derivative of `S_true(t, x)` at `v = 1` is `∂_t ∂_x ((1 + t x)^{-1}) = (t x - 1) / (1 + t x)^3 < (1 + t x)^{-2} = S_{\mathrm{true}}^2(t, x)` for all `t, x ≥ 0` (`Papers.arxiv_2407_06386.deriv_deriv_inv_one_add_mul_one_lt_sq`).
+- **Lean counterexamples (`FilterRefutations.lean`)**: For `Y_0 ~ N(0, 1)` and `constSignalCoeff 0`:
+  - `Papers.arxiv_2407_06386.refute_kalman_filter_integral_5_1_and_7_1` proves `bestFilterL2` violates Eq. (6.4) and the §7.1 SDE at `(1, 1)` (covering Theorem 6.1 parts (i)–(ii)).
   - `Papers.arxiv_2407_06386.refute_constant_signal_sde_7_1_any_riccati` proves the §7.1 SDE at `(1, 1)` fails for *every* continuous solution `S` of the §7.1 Riccati integral equation `S(t, x) = 1 + ∫_{[0, t] × [0, x]} S^2`.
-  - `Papers.arxiv_2407_06386.refute_riccati_pde_5_1_iii_and_7_1` proves `∂_t ∂_x S_{\mathrm{true}}(1, 1) = 0 ≠ 1/4 = S_{\mathrm{true}}(1, 1)^2`, refutes Eq. (6.5) (including `\Lambda(1, 1) = 0`), proves `∂_t ∂_x S_{\mathrm{true}}(t_0, x_0) < S_{\mathrm{true}}(t_0, x_0)^2` for all `t_0 > 0, x_0 > 0`, and proves `S_{\mathrm{true}}(1, 1) = 1/2 ≠ 1 + ∫_{[0, 1]^2} S_{\mathrm{true}}^2`.
+  - `Papers.arxiv_2407_06386.refute_riccati_pde_5_1_iii_and_7_1` proves `∂_t ∂_x S_{\mathrm{true}}(1, 1) = 0 ≠ 1/4 = S_{\mathrm{true}}(1, 1)^2`, refutes Theorem 6.1 part (iii) (Eq. (6.5) & Eq. (6.6), including `\Lambda(1, 1) = 0`) and Remark 6.2 (`572-575`), proves `∂_t ∂_x S_{\mathrm{true}}(t_0, x_0) < S_{\mathrm{true}}(t_0, x_0)^2` for all `t_0 > 0, x_0 > 0`, and proves `S_{\mathrm{true}}(1, 1) = 1/2 ≠ 1 + ∫_{[0, 1]^2} S_{\mathrm{true}}^2`.
 
 ### 6. Section 7.2 Theorem 7.2 (`main.tex:611-619`) & Remark 7.3 (`main.tex:620-622`)
 - **Compiled claim**: For `Y(z) = B_1(z)` (`Y_0 = 0, F = 0, C = D = G = 1, U_0 = 0`), Theorem 7.2 claims `d\widehat{Y}(z) = -S(z)\widehat{Y}(z) dz + S(z) U(dz)` where `S` solves the Riccati equation `dS(z) = (1 + S^2(z)) dz` with zero boundary data.
 - **Note**:
   1. Comparing with the suboptimal linear estimator `c U(1, 1)` (`c = 9/40`) shows `S_{\mathrm{true}}(1, 1) ≤ 151/160 < 1`, whereas any solution of `S(t, x) = ∫_{[0, t] × [0, x]} (1 + S^2)` satisfies `S(1, 1) ≥ 1`, and a mean-value-theorem bound shows no `(0, ∞)^2` twice-differentiable `S_{\mathrm{true}}` can satisfy `∂_t ∂_x S_{\mathrm{true}} = 1 + S_{\mathrm{true}}^2`.
   2. Conversely, on `[2, 7]^2`, projecting `B_1(s, a)` onto `{U(u, v) : u ≤ s, v ≤ a}` forces `S_{\mathrm{true}}(s, a) ≥ 3/2`, so testing the claimed SDE at `(7, 7)` against `B_1(7, 7)` gives `⟪\widehat{Y}(7, 7), B_1(7, 7)⟫ = ‖\widehat{Y}(7, 7)‖^2 ≤ 49 < 225/4 ≤ ∫_{[0, 7]^2} S_{\mathrm{true}}^2 = ⟪\mathrm{RHS}, B_1(7, 7)⟫`.
-- **Lean refutations (`SignalRefutations.lean`)**:
+- **Lean counterexamples (`SignalRefutations.lean`)**:
   - `Papers.arxiv_2407_06386.refute_brownianSheet_riccati_7_2` (counterexample to both the integral form at `(1, 1)` and any `(0, ∞)^2` twice-differentiable PDE form).
   - `Papers.arxiv_2407_06386.refute_brownianSheet_sde_7_2` (counterexample to the filtering SDE at `(7, 7)`).
+
+**Downstream results not formalized (depend on the claims above)**: Section 3 Lemma 3.1(ii) (Eq. (3.4), `main.tex:291-304`); Section 3 second-moment PDE (Eq. (3.8), `main.tex:346-354`); Section 4 Lemma 4.3(iii)–(vi) (Eq. (4.4), `main.tex:388-401`) and unconditioned Lemma 4.3(ii) when $U_0 \neq 0$ (`main.tex:386`); Section 5 Lemma 5.1 (`main.tex:407-412`); Section 6 Eq. (6.1), Eq. (6.3) (`main.tex:466-475`), Theorem 6.1 (`main.tex:481-516`) parts (i)–(iii) (Eq. (6.4), differential form, Eq. (6.5), Eq. (6.6)), and Remark 6.2 (`main.tex:572-575`); Section 7.1 Theorem 7.1 (`main.tex:589-598`) filtering SDE and Riccati PDE $dS(z) = S^2(z)\,dz$ (replaced by the exact closed-form filter `Papers.arxiv_2407_06386.bestFilterL2_constSignal` and variance `Papers.arxiv_2407_06386.bestFilterL2_constSignal_error_sq` in `ConstantSignalFilter.lean`); and Section 7.2 Theorem 7.2 (`main.tex:611-619`) filtering SDE and Riccati PDE $dS(z) = (1 + S^2(z))\,dz$, along with Remark 7.3 (`main.tex:620-622`).
 
 ## Source & Attribution
 
@@ -108,24 +112,6 @@ The following compiled theorems and equations fail under all standing Section 2 
   - `PaperLib.Probability.StochasticProcess.KolmogorovContinuity.{Brownian,Euclidean}` (`exists_measurable_locallyHolder_modification_pi_real`)
   - `TauCeti.Probability.Moments.Covariance`, and `Mathlib` Gaussian process, `Lp ℝ 2 P`, conditional expectation, and Bochner/interval integral libraries.
 - **Figures / diagrams**: None (the compiled source contains zero `\includegraphics`, `tikzpicture`, or ancillary figure files).
-
-## Refuted Key Results
-
-Under the paper's standing Section 2 hypotheses (`IsFilteringNoiseSystem P Y₀ B₁ B₂` and `FilteringCoeff`, witnessed non-vacuously by `Papers.arxiv_2407_06386.exists_nondegenerate_filteringNoiseSystem_and_coeff`), the following compiled results from `main.tex` (`arXiv:2407.06386v1`) are formally refuted under standard Lean axioms (see [Formalization Notes](#formalization-notes) for mathematical details and exact counterexample constructions):
-
-- **Section 3 Lemma 3.1(ii) (Eq. (3.4), `main.tex:291-304`) & Section 6 residual factorization (`main.tex:454-456`)**: refuted by `Papers.arxiv_2407_06386.refute_signal_semigroup_2_10` and `Papers.arxiv_2407_06386.refute_signal_semigroup_inner_454` (`SignalRefutations.lean`).
-- **Section 3 second-moment PDE (Eq. (3.8), `main.tex:346-354`)**: refuted by `Papers.arxiv_2407_06386.refute_secondMoment_pde_2_14a` (`SignalRefutations.lean`).
-- **Section 4 Lemma 4.3(ii) (`main.tex:386`)** *(note: `main.tex:39` shares the `theorem` counter between `lemma` and `remark`, so the second lemma of §4 prints as Lemma 4.3 after Lemma 4.1 [`358`] and Remark 4.2 [`377`]; Lean identifiers use `_4_2_` for this lemma)*: $\mathbb{E}[N(z)] = 0$ fails for general $U_0 \in \mathbb{R}$, refuted by `Papers.arxiv_2407_06386.refute_innovation_mean_4_2_ii` (`FilterRefutations.lean`; proved unconditionally when $U_0 = 0$ via `Papers.arxiv_2407_06386.integral_innovationL2_eq_zero`).
-- **Section 4 Lemma 4.3(iii) (`main.tex:388`)**: $\mathbb{E}[N^2(z)] = \int_0^z D^2(\zeta)\,d\zeta$ fails even for $U_0 = 0$, refuted by `Papers.arxiv_2407_06386.refute_innovation_variance_4_2_iii` (`FilterRefutations.lean`).
-- **Section 4 Lemma 4.3(iv) (`main.tex:390`)**: orthogonal and independent increments of $N$ fail even for $U_0 = 0$, refuted by `Papers.arxiv_2407_06386.refute_innovation_orthIncrements_4_2_iv` and `Papers.arxiv_2407_06386.refute_innovation_indepIncrements_4_2_iv` (`FilterRefutations.lean`).
-- **Section 4 Lemma 4.3(v)–(vi) (Eq. (4.4), `main.tex:392-401`)**: Brownian-sheet covariance and Brownian-sheet property of $M$ fail, refuted by `Papers.arxiv_2407_06386.refute_normalizedInnovation_cov_4_2_v` and `Papers.arxiv_2407_06386.refute_normalizedInnovation_isBrownianSheet_4_2_vi` (`FilterRefutations.lean`).
-- **Section 5 Lemma 5.1 (`main.tex:407-412`) & Section 6 Eq. (6.1), Eq. (6.3) (`main.tex:465-475`)**: $M$-integral representation of $\widehat{Y}(z)$ fails, refuted by `Papers.arxiv_2407_06386.refute_filter_representation_4_1` (`FilterRefutations.lean`).
-- **Section 6 Theorem 6.1 (`main.tex:481-516`) parts (i)–(ii) (Eq. (6.4), differential form)**: refuted by `Papers.arxiv_2407_06386.refute_kalman_filter_integral_5_1_and_7_1` (`FilterRefutations.lean`).
-- **Section 6 Theorem 6.1 (`main.tex:501-515`) part (iii) (Eq. (6.5) & Eq. (6.6)) & Remark 6.2 (`main.tex:572-575`)**: refuted by `Papers.arxiv_2407_06386.refute_riccati_pde_5_1_iii_and_7_1` (`FilterRefutations.lean`).
-- **Section 7.1 Theorem 7.1 (`main.tex:589-598`, noisy observations of a constant)**: exact optimal filter `Papers.arxiv_2407_06386.bestFilterL2_constSignal` and variance $v / (1 + v t x)$ (`Papers.arxiv_2407_06386.bestFilterL2_constSignal_error_sq`) are proved in `ConstantSignalFilter.lean`, while the claimed filtering SDE is refuted both for $S_{\mathrm{true}}$ (`Papers.arxiv_2407_06386.refute_kalman_filter_integral_5_1_and_7_1`) and for any continuous Riccati solution $S = 1 + \int S^2$ (`Papers.arxiv_2407_06386.refute_constant_signal_sde_7_1_any_riccati` in `FilterRefutations.lean`), and the Riccati PDE $dS(z) = S^2(z)\,dz$ is refuted by `Papers.arxiv_2407_06386.refute_riccati_pde_5_1_iii_and_7_1` and `Papers.arxiv_2407_06386.deriv_deriv_inv_one_add_mul_one_lt_sq`.
-- **Section 7.2 Theorem 7.2 (`main.tex:611-619`, noisy observations of a Brownian sheet) & Remark 7.3 (`main.tex:620-622`)**: Riccati equation $dS(z) = (1 + S^2(z))\,dz$ (integral and PDE forms) refuted by `Papers.arxiv_2407_06386.refute_brownianSheet_riccati_7_2`, and filtering SDE refuted at $(7, 7)$ by `Papers.arxiv_2407_06386.refute_brownianSheet_sde_7_2` (`SignalRefutations.lean`).
-
-**Downstream results not formalized (depend on refuted claims above)**: Section 3 Lemma 3.1(ii) (Eq. (3.4), `main.tex:291-304`); Section 3 second-moment PDE (Eq. (3.8), `main.tex:346-354`); Section 4 Lemma 4.3(iii)–(vi) (Eq. (4.4), `main.tex:388-401`) and unconditioned Lemma 4.3(ii) when $U_0 \neq 0$ (`main.tex:386`); Section 5 Lemma 5.1 (`main.tex:407-412`); Section 6 Eq. (6.1), Eq. (6.3) (`main.tex:466-475`), Theorem 6.1 (`main.tex:481-516`) parts (i)–(iii) (Eq. (6.4), differential form, Eq. (6.5), Eq. (6.6)), and Remark 6.2 (`main.tex:572-575`); Section 7.1 Theorem 7.1 (`main.tex:589-598`) filtering SDE and Riccati PDE $dS(z) = S^2(z)\,dz$ (replaced by the exact closed-form filter `Papers.arxiv_2407_06386.bestFilterL2_constSignal` and variance `Papers.arxiv_2407_06386.bestFilterL2_constSignal_error_sq` in `ConstantSignalFilter.lean`); and Section 7.2 Theorem 7.2 (`main.tex:611-619`) filtering SDE and Riccati PDE $dS(z) = (1 + S^2(z))\,dz$, along with Remark 7.3 (`main.tex:620-622`).
 
 ## Module Architecture
 

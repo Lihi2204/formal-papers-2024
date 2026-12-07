@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Czesław Bagiński, Kamil Zabielski, "The
    Modular Isomorphism Problem – the alternative perspective on counterexamples",
-   arXiv:2406.01810 (v1), https://arxiv.org/abs/2406.01810, DOI:
+   arXiv:2406.01810 (v2), https://arxiv.org/abs/2406.01810, DOI:
    https://doi.org/10.1016/j.jpaa.2024.107826. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -28,7 +28,7 @@ import TauCeti.GroupTheory.QuotientGroup.MulAut
 /-!
 # Proposition 8: Abelian Derived-Frattini Centralizer Invariance
 
-We formalize Proposition 8 (`\label{prop}`, `arXiv:2406.01810v1`, lines 348–385) of Bagiński and
+We formalize Proposition 8 (`\label{prop}`, `arXiv:2406.01810v2`, lines 348–385) of Bagiński and
 Zabielski under standard Lean axioms (`[propext, Classical.choice, Quot.sound]`): if $G$ is a
 finite $p$-group over a characteristic-$p$ field $F$ with $N = C_G(G' / \Phi(G'))$ abelian of
 index $p$ in $G$, and $F[G] \simeq_F F[H]$ for a finite $p$-group $H$, then $M = C_H(H' /
@@ -50,14 +50,14 @@ the Proposition 8 proof errata witness and line 387 $p = 2$ contrast.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2406.01810v1`), lines 348–385
+* `main.tex` (`arXiv:2406.01810v2`), lines 348–385
   (`\label{prop}`): `derivedFrattiniCentralizer_isMulCommutative_of_algEquiv`,
   `nonempty_mulEquiv_derivedFrattiniCentralizer_of_algEquiv`,
   `nonempty_mulEquiv_derivedFrattiniCentralizer_of_rank_two`.
 
 ## Formalization notes
 
-* Proof of Proposition 8 (`arXiv:2406.01810v1`, lines 368–380): claims $\Phi(N) - Z(G)$ consists
+* Proof of Proposition 8 (`arXiv:2406.01810v2`, lines 368–380): claims $\Phi(N) - Z(G)$ consists
   of $p$-th powers of non-central elements of $G$, and in $H = \langle h, y \rangle$ with
   $y \in M$ and $\Phi(M) \ne 1$ claims $y^p \notin \Phi(H') \implies y^p \notin Z(H)$ because
   $|H' \cap Z(H)| = p$ gives $H' \cap Z(H) \le \Phi(H')$. Refuted under all hypotheses of

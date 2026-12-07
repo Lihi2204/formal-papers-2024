@@ -28,7 +28,7 @@ import Papers.arxiv_2405_03038.TentMapAttack
 /-!
 # Section 4: Candidate One-Way Function from Parallel Chaotic Dynamics
 
-Formalizes Section 4 (, `main.tex:392-438`) of *On the use of dynamical systems in
+Formalizes Section 4 (`main.tex:392-438`) of *On the use of dynamical systems in
 cryptography* (`arXiv:2405.03038`):
 
 - `parallelMinIndex`: the parallel argmin map `h^i(x₀, …, x_{N-1}) = argmin_r f^[i](x_r)`
@@ -37,9 +37,12 @@ cryptography* (`arXiv:2405.03038`):
 - `parallelMinOutput`, `parallelMinCandidate`: the length-`m · l` binary output string
   `h^1(x) ‖ h^2(x) ‖ … ‖ h^l(x)` (`main.tex:400-422`) and its expansion property when
   `l > n N / m`.
-- `Question1` (Problem 1  and Open Question ,
-  `main.tex:420-428`): existence of a PPT inverter solving Problem 1 with non-negligible
-  probability.
+- `Question1` & `ExactQuestion1` (Problem 1 and Open Question, `main.tex:420-428`):
+  both the standard OWF preimage-inversion formulation (`Question1`, via
+  `Cslib.Crypto.inversionGame`) and the literal exact-recovery formulation (`ExactQuestion1`,
+  "compute `x`"), together with `exactQuestion1_implies_question1`,
+  `exactRecovery_iff_inversion_of_injective`, `question1_zero`, and `not_exactQuestion1_id`
+  showing why preimage inversion is required for `¬ Question1 → IsOWF`.
 - `oneWay_of_not_question1`, `exists_prg_of_not_question1` (`main.tex:430`): a negative answer
   to Question 1 for a polynomial-time computable candidate `H` yields `Cslib.Crypto.OneWay H`
   and hence a provably secure `Cslib.Crypto.PseudorandomGenerator` of arbitrary polynomial-time
@@ -168,25 +171,42 @@ noncomputable def parallelMinCandidate (f : ℝ → ℝ) (m : ℕ) (l : ℕ → 
   let n := w.length / 2 ^ m
   parallelMinOutput f m n (l n) (fun r => BitString.listRow n r.1 w)
 
+/-- On any block-aligned input `w` of length `n * 2^m`, `parallelMinCandidate f m l w` reduces
+directly to `parallelMinOutput f m n (l n)` on the `2^m` consecutive `n`-bit blocks of `w`. -/
+theorem parallelMinCandidate_eq_of_length_eq (f : ℝ → ℝ) (m : ℕ) (l : ℕ → ℕ)
+    {n : ℕ} {w : List Bool} (hw : w.length = n * 2 ^ m) :
+    parallelMinCandidate f m l w =
+      parallelMinOutput f m n (l n) (fun r => BitString.listRow n r.1 w) := by
+  have hdiv : w.length / 2 ^ m = n := by
+    rw [hw, Nat.mul_div_cancel n (Nat.two_pow_pos m)]
+  simp only [parallelMinCandidate, hdiv]
+
 /-- On an input word of length `n * 2^m`, `parallelMinCandidate f m l w` has length `m * l n`. -/
 theorem length_parallelMinCandidate (f : ℝ → ℝ) (m : ℕ) (l : ℕ → ℕ)
     {n : ℕ} {w : List Bool} (hw : w.length = n * 2 ^ m) :
     (parallelMinCandidate f m l w).length = m * l n := by
-  have hdiv : w.length / 2 ^ m = n := by
-    rw [hw, Nat.mul_div_cancel n (Nat.two_pow_pos m)]
-  simp only [parallelMinCandidate, hdiv, length_parallelMinOutput]
+  rw [parallelMinCandidate_eq_of_length_eq f m l hw, length_parallelMinOutput]
 
 /-- Expansion property of Problem 1 (`main.tex:421`): whenever `n * 2^m < m * l n`
-(i.e. `l n > n N / m`), `parallelMinCandidate f m l` strictly expands `n * 2^m`-bit inputs. -/
+(i.e. `l n > n N / m`, requiring `1 ≤ m`), `parallelMinCandidate f m l` strictly expands
+`n * 2^m`-bit inputs. -/
 theorem parallelMinCandidate_stretches (f : ℝ → ℝ) (m : ℕ) (l : ℕ → ℕ)
     {n : ℕ} {w : List Bool} (hw : w.length = n * 2 ^ m) (hstretch : n * 2 ^ m < m * l n) :
     w.length < (parallelMinCandidate f m l w).length := by
   rw [hw, length_parallelMinCandidate f m l hw]
   exact hstretch
 
-/-- **Open Question 1 (, `main.tex:426-428`)**:
+/-- **Open Question 1 (`main.tex:426-428`)**:
 Does there exist a PPT inverter solving Problem 1 (`parallelMinCandidate f m l`) with
-non-negligible success probability? -/
+non-negligible success probability?
+
+Formalized via standard OWF preimage inversion (`Cslib.Crypto.inversionGame`, finding any `x'`
+with `H x' = H x`), which is cryptographically equivalent to the paper's implication
+`¬ Question1 → IsOWF` (`main.tex:430`; see `ExactQuestion1` and `not_exactQuestion1_id` for why
+literal exact input recovery `x' = x` cannot imply `IsOWF` on non-injective candidates).
+Here `m : ℕ` is a fixed parameter (intended regime `1 ≤ m` per `main.tex:400`; when `m = 0`,
+`parallelMinCandidate f 0 l` outputs `[]`, so `Question1 f 0 l` holds trivially and
+`¬ Question1 f 0 l` is false, keeping `oneWay_of_not_question1` sound for all `m`). -/
 def Question1 (f : ℝ → ℝ) (m : ℕ) (l : ℕ → ℕ) : Prop :=
   ∃ A : Inverter, IsPPT encBits A ∧
     ¬ Negligible (fun n =>
@@ -200,6 +220,105 @@ theorem question1_iff (f : ℝ → ℝ) (m : ℕ) (l : ℕ → ℕ) :
           Game.succProbability
             (ProbComp.eval (inversionGame (parallelMinCandidate f m l) A n))) :=
   Iff.rfl
+
+/-- Exact-recovery inversion experiment at input length `n` (`main.tex:422`, "compute `x`"):
+draw `x` uniformly from `{0, 1}^n` and succeed iff the adversary outputs `x' = x` identically
+(rather than an arbitrary colliding preimage `H x' = H x`). -/
+noncomputable def exactRecoveryGame (H : List Bool → List Bool) (adversary : Inverter)
+    (n : ℕ) : ProbComp Bool := do
+  let x ← BitString.sampleList n
+  let x' ← adversary n (H x)
+  return x' == x
+
+/-- Literal exact-recovery reading of Problem 1 & Open Question (`main.tex:420-428`,
+"compute `x`"): existence of a PPT adversary recovering the exact sampled input `x` from
+`parallelMinCandidate f m l x` with non-negligible probability. -/
+def ExactQuestion1 (f : ℝ → ℝ) (m : ℕ) (l : ℕ → ℕ) : Prop :=
+  ∃ A : Inverter, IsPPT encBits A ∧
+    ¬ Negligible (fun n =>
+      Game.succProbability (ProbComp.eval (exactRecoveryGame (parallelMinCandidate f m l) A n)))
+
+/-- Characterization of `ExactQuestion1`. -/
+theorem exactQuestion1_iff (f : ℝ → ℝ) (m : ℕ) (l : ℕ → ℕ) :
+    ExactQuestion1 f m l ↔
+      ∃ A : Inverter, IsPPT encBits A ∧
+        ¬ Negligible (fun n =>
+          Game.succProbability
+            (ProbComp.eval (exactRecoveryGame (parallelMinCandidate f m l) A n))) :=
+  Iff.rfl
+
+/-- Exact recovery `x' = x` is at least as hard as preimage inversion `H x' = H x`: at every
+security parameter `n`, the exact-recovery success probability is bounded above by the
+preimage-inversion success probability. -/
+theorem succProbability_exactRecoveryGame_le_inversionGame (H : List Bool → List Bool)
+    (A : Inverter) (n : ℕ) :
+    Game.succProbability (ProbComp.eval (exactRecoveryGame H A n)) ≤
+      Game.succProbability (ProbComp.eval (inversionGame H A n)) := by
+  have heval1 : ProbComp.eval (exactRecoveryGame H A n) =
+      (BitString.uniformList n).bind fun x =>
+        (ProbComp.eval (A n (H x))).map fun x' => x' == x := by
+    simp [exactRecoveryGame, BitString.eval_sampleList]
+  have heval2 : ProbComp.eval (inversionGame H A n) =
+      (BitString.uniformList n).bind fun x =>
+        (ProbComp.eval (A n (H x))).map fun x' => H x' == H x := by
+    simp [inversionGame, inversionExperiment_eq_bind_map, BitString.eval_sampleList]
+  have hle_enn : ProbComp.eval (exactRecoveryGame H A n) true ≤
+      ProbComp.eval (inversionGame H A n) true := by
+    rw [heval1, heval2, PMF.bind_apply, PMF.bind_apply]
+    refine tsum_le_tsum fun x => mul_le_mul' le_rfl ?_
+    rw [PMF.map_apply, PMF.map_apply]
+    refine tsum_le_tsum fun x' => ?_
+    by_cases hx : x' = x
+    · subst hx
+      simp
+    · simp [hx]
+  exact ENNReal.toNNReal_mono (PMF.apply_ne_top _ _) hle_enn
+
+/-- Any PPT adversary solving literal exact recovery (`ExactQuestion1`) also solves preimage
+inversion (`Question1`). -/
+theorem exactQuestion1_implies_question1 {f : ℝ → ℝ} {m : ℕ} {l : ℕ → ℕ}
+    (h : ExactQuestion1 f m l) : Question1 f m l := by
+  obtain ⟨A, hPPT, hnot⟩ := h
+  refine ⟨A, hPPT, fun hneg => hnot ?_⟩
+  exact negligible_of_le hneg fun n =>
+    succProbability_exactRecoveryGame_le_inversionGame (parallelMinCandidate f m l) A n
+
+/-- Contrapositively, hardness against preimage inversion (`¬ Question1`) implies hardness
+against literal exact recovery (`¬ ExactQuestion1`). -/
+theorem not_question1_implies_not_exactQuestion1 {f : ℝ → ℝ} {m : ℕ} {l : ℕ → ℕ}
+    (h : ¬ Question1 f m l) : ¬ ExactQuestion1 f m l :=
+  fun hex => h (exactQuestion1_implies_question1 hex)
+
+/-- For any injective `H : List Bool → List Bool`, exact recovery (`exactRecoveryGame H`) and
+preimage inversion (`inversionGame H`) coincide identically at every security parameter `n`. -/
+theorem exactRecoveryGame_eq_inversionGame_of_injective {H : List Bool → List Bool}
+    (hinj : Function.Injective H) (A : Inverter) (n : ℕ) :
+    ProbComp.eval (exactRecoveryGame H A n) = ProbComp.eval (inversionGame H A n) := by
+  simp only [inversionGame, inversionExperiment_eq_of_injective _ hinj,
+    exactRecoveryGame, ProbComp.eval_bind, ProbComp.eval_pure]
+
+/-- For any injective `H : List Bool → List Bool` (e.g. `H = id`, so the hypothesis is
+non-vacuous; note `parallelMinCandidate` itself ignores trailing bits modulo `2^m` and is never
+globally injective on arbitrary-length `List Bool`), PPT exact recovery and PPT preimage inversion
+are equivalent. -/
+theorem exactRecovery_iff_inversion_of_injective {H : List Bool → List Bool}
+    (hinj : Function.Injective H) :
+    (∃ A : Inverter, IsPPT encBits A ∧
+      ¬ Negligible (fun n =>
+        Game.succProbability (ProbComp.eval (exactRecoveryGame H A n)))) ↔
+    (∃ A : Inverter, IsPPT encBits A ∧
+      ¬ Negligible (fun n =>
+        Game.succProbability (ProbComp.eval (inversionGame H A n)))) := by
+  simp only [exactRecoveryGame_eq_inversionGame_of_injective hinj]
+
+private example :
+    (∃ A : Inverter, IsPPT encBits A ∧
+      ¬ Negligible (fun n =>
+        Game.succProbability (ProbComp.eval (exactRecoveryGame id A n)))) ↔
+    (∃ A : Inverter, IsPPT encBits A ∧
+      ¬ Negligible (fun n =>
+        Game.succProbability (ProbComp.eval (inversionGame id A n)))) :=
+  exactRecovery_iff_inversion_of_injective Function.injective_id
 
 /-- **Section 4 implication (`main.tex:430`)**: if `parallelMinCandidate f m l` is polynomial-time
 computable and Question 1 has a negative answer, then `parallelMinCandidate f m l` is a one-way
@@ -308,6 +427,36 @@ private theorem parallelMinCandidate_id_eq (l : ℕ → ℕ) (w : List Bool) :
   | zero => rfl
   | succ d ihd =>
     rw [List.range_succ, List.flatMap_append, ihd, List.flatMap_singleton, List.replicate_succ']
+
+/-- At the degenerate parameter `m = 0` (`N = 1`, outside the paper's `m ≥ 1` regime),
+`parallelMinCandidate f 0 l` outputs `[]` on every input, so `Question1 f 0 l` holds trivially
+and `¬ Question1 f 0 l` is false (keeping `oneWay_of_not_question1` sound for every `m`). -/
+theorem question1_zero (f : ℝ → ℝ) (l : ℕ → ℕ) : Question1 f 0 l := by
+  have hnil : ∀ w : List Bool, parallelMinCandidate f 0 l w = [] := by
+    intro w
+    rw [← List.length_eq_zero_iff]
+    simp [parallelMinCandidate]
+  let inv : ℕ → List Bool → List Bool := fun _ _ => []
+  have hpoly : ComputableInPolyTime (fun p : ℕ × List Bool => inv p.1 p.2)
+      (encPair encUnary encBits) encBits :=
+    .const []
+  have hPPT : IsPPT encBits (fun n y => pure (inv n y)) := by
+    ppt
+  have hinv : ∀ w : List Bool,
+      parallelMinCandidate f 0 l (inv w.length (parallelMinCandidate f 0 l w)) =
+        parallelMinCandidate f 0 l w := by
+    intro w
+    rw [hnil, hnil]
+  refine ⟨fun n y => pure (inv n y), hPPT, ?_⟩
+  have hsucc : (fun n => Game.succProbability
+      (ProbComp.eval (inversionGame (parallelMinCandidate f 0 l)
+        (fun n y => pure (inv n y)) n))) = fun _ => 1 := by
+    funext n
+    rw [Game.succProbability,
+      eval_inversionGame_of_rightInverse (parallelMinCandidate f 0 l) inv hinv n,
+      PMF.pure_apply_self, ENNReal.toNNReal_one]
+  rw [hsucc]
+  exact not_negligible_const one_ne_zero
 
 /-- **Non-vacuity and necessity of chaos for `Question1` (`main.tex:400, 426-428`)**: for the
 surjective non-chaotic identity map `f = id` and `m = 1` (`N = 2`), `Question1 id 1 l` holds
@@ -437,6 +586,104 @@ theorem question1_id (l : ℕ → ℕ) : Question1 id 1 l := by
       PMF.pure_apply_self, ENNReal.toNNReal_one]
   rw [hsucc]
   exact not_negligible_const one_ne_zero
+
+/-- **Separation between literal exact recovery (`ExactQuestion1`) and OWF security (`IsOWF`)**:
+for `f = id` and `m = 1`, `parallelMinCandidate id 1 l` has at most two possible outputs on
+`{0, 1}^n`, so every adversary (even computationally unbounded) succeeds in `exactRecoveryGame` with
+probability at most `2 / 2^n`. Hence `¬ ExactQuestion1 id 1 l` holds unconditionally for every
+`l : ℕ → ℕ`, even though `Question1 id 1 l` holds (`question1_id`) and
+`¬ IsOWF (parallelMinCandidate id 1 l)` (`not_oneWay_parallelMinCandidate_id`). This proves
+that the paper's implication `¬ Question1 → IsOWF` (`main.tex:430`) requires preimage inversion
+(`Cslib.Crypto.inversionGame`) rather than literal exact recovery (`x' = x`). -/
+theorem not_exactQuestion1_id (l : ℕ → ℕ) : ¬ ExactQuestion1 id 1 l := by
+  rintro ⟨A, _, hnot⟩
+  refine hnot ?_
+  have hle : ∀ n,
+      Game.succProbability (ProbComp.eval (exactRecoveryGame (parallelMinCandidate id 1 l) A n)) ≤
+        (2 : NNReal) * ((1 / 2 : NNReal) ^ n) := by
+    intro n
+    let H := parallelMinCandidate id 1 l
+    let yT := List.replicate (l (n / 2)) true
+    let yF := List.replicate (l (n / 2)) false
+    have heval : ProbComp.eval (exactRecoveryGame H A n) =
+        (BitString.uniformList n).bind fun x =>
+          (ProbComp.eval (A n (H x))).map fun x' => x' == x := by
+      simp [exactRecoveryGame, BitString.eval_sampleList]
+    have hpt : ∀ x : List Bool,
+        BitString.uniformList n x *
+            (((ProbComp.eval (A n (H x))).map fun x' => x' == x) true) ≤
+          ((1 : ENNReal) / 2 ^ n) *
+            (ProbComp.eval (A n yT) x + ProbComp.eval (A n yF) x) := by
+      intro x
+      by_cases hx : x.length = n
+      · have hmul1 : BitString.uniformList n x ≤ (1 : ENNReal) / 2 ^ n :=
+          BitString.uniformList_apply_le n x
+        have hmap : ((ProbComp.eval (A n (H x))).map fun x' => x' == x) true =
+            ProbComp.eval (A n (H x)) x := by
+          rw [PMF.map_apply, tsum_eq_single x]
+          · simp
+          · intro x' hne
+            simp [beq_false_of_ne hne]
+        have hval : ProbComp.eval (A n (H x)) x ≤
+            ProbComp.eval (A n yT) x + ProbComp.eval (A n yF) x := by
+          have hid : H x = yT ∨ H x = yF := by
+            have heq := parallelMinCandidate_id_eq l x
+            rw [hx] at heq
+            cases b : decide (BitString.binaryValue (BitString.listRow (n / 2) 1 x) <
+                BitString.binaryValue (BitString.listRow (n / 2) 0 x))
+            · right; simpa [H, yF, b] using heq
+            · left; simpa [H, yT, b] using heq
+          rcases hid with h | h <;> rw [h]
+          · exact le_self_add
+          · exact le_add_self
+        rw [hmap]
+        exact mul_le_mul' hmul1 hval
+      · have h0 : BitString.uniformList n x = 0 := by
+          by_contra hne
+          exact hx (BitString.length_of_mem_support_uniformList hne)
+        simp [h0]
+    have hsum : ProbComp.eval (exactRecoveryGame H A n) true ≤
+        (2 : ENNReal) * ((1 / 2 : ENNReal) ^ n) := by
+      rw [heval, PMF.bind_apply]
+      calc ∑' x, BitString.uniformList n x *
+              ((ProbComp.eval (A n (H x))).map fun x' => x' == x) true
+          ≤ ∑' x, ((1 : ENNReal) / 2 ^ n) *
+              (ProbComp.eval (A n yT) x + ProbComp.eval (A n yF) x) :=
+            tsum_le_tsum hpt
+        _ = ((1 : ENNReal) / 2 ^ n) *
+              (∑' x, (ProbComp.eval (A n yT) x + ProbComp.eval (A n yF) x)) :=
+            ENNReal.tsum_mul_left
+        _ = ((1 : ENNReal) / 2 ^ n) *
+              ((∑' x, ProbComp.eval (A n yT) x) + (∑' x, ProbComp.eval (A n yF) x)) := by
+            rw [tsum_add]
+        _ = ((1 : ENNReal) / 2 ^ n) * (1 + 1) := by
+            rw [PMF.tsum_coe, PMF.tsum_coe]
+        _ = (2 : ENNReal) * ((1 / 2 : ENNReal) ^ n) := by
+            rw [one_add_one_eq_two, mul_comm, one_div, ENNReal.inv_pow]
+            simp [one_div]
+    have hne_top : (2 : ENNReal) * ((1 / 2 : ENNReal) ^ n) ≠ ⊤ :=
+      ENNReal.mul_ne_top (by simp) (ENNReal.pow_ne_top (by simp))
+    have hnn := ENNReal.toNNReal_mono hne_top hsum
+    have hrhs : ENNReal.toNNReal ((2 : ENNReal) * ((1 / 2 : ENNReal) ^ n)) =
+        (2 : NNReal) * ((1 / 2 : NNReal) ^ n) := by
+      simp [ENNReal.toNNReal_mul, ENNReal.toNNReal_pow, ENNReal.toNNReal_ofNat]
+    rw [hrhs] at hnn
+    exact hnn
+  have hgeom : Negligible (fun n => (1 / 2 : NNReal) ^ n) :=
+    negligible_geometric (by norm_num : (1 / 2 : NNReal) < 1)
+  have htwo : Negligible (fun n => (2 : NNReal) * ((1 / 2 : NNReal) ^ n)) := by
+    have hadd := hgeom.add hgeom
+    refine hadd.congr' (Filter.Eventually.of_forall fun n => ?_)
+    simp [two_mul]
+  exact negligible_of_le htwo hle
+
+/-- For `f = id` and `m = 1`, `parallelMinCandidate id 1 l` is not a one-way function
+(`¬ IsOWF`), witnessed by the 1-step PPT inverter from `question1_id`. -/
+theorem not_oneWay_parallelMinCandidate_id (l : ℕ → ℕ) :
+    ¬ IsOWF (parallelMinCandidate id 1 l) := by
+  intro howf
+  obtain ⟨A, hPPT, hnot⟩ := question1_id l
+  exact hnot (howf.inversion_negligible A hPPT)
 
 /-! ### Exact dyadic collapse of `tentMap 2` in Problem 1 -/
 

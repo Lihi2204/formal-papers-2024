@@ -30,36 +30,37 @@ import Mathlib.NumberTheory.LSeries.HurwitzZetaValues
 /-!
 # Laurent Coefficients, Generating Function, and Special Values of $\zeta_{A(k)}(s)$
 
-Formalizes the Laurent coefficient formula for $\gamma_{A(k)}(m)$ (`Proposition ev1`), the
-generating function `(Dnk)` for $D_{n,k}$, the special values $\zeta_{A(k)}(-2m)$ ($m \ge 1$),
-and the Laurent expansions of $\zeta_{A(k)}(s)$ around its simple poles $s = 0$ and $s = 1 - 2j$
-($j \ge 1$) from `C_H_Zeta.tex` (§3, L849–1135).
+Formalizes the Laurent coefficient formula for $\gamma_{A(k)}(m)$ (Proposition 3.1 / Eq. (19)),
+the generating function Eq. (21) for $D_{n,k}$, the special values $\zeta_{A(k)}(-2m)$ ($m \ge 1$,
+Corollary 3.3), and the Laurent expansions of $\zeta_{A(k)}(s)$ around its simple poles $s = 0$
+(Corollary 3.4) and $s = 1 - 2j$ ($j \ge 1$, Corollary 3.5) from `C_H_Zeta.tex` (§3, L849–1135).
 
 ## Main declarations
 
 - `hasSum_digamma_mul_riemannZeta_sub`, `hasSum_gammaZetaLogDeriv_sub`: local Laurent series
   expansions of $\psi(s)\zeta(s)$ and $\psi(s)\zeta(s) + \zeta'(s)$ around $s = 1$.
-- `proposition_ev1`, `gammaA_one`: closed-form evaluation of $\gamma_{A(k)}(m)$ (`ev1`) and its
-  $k = 1$ specialization.
+- `proposition_ev1`, `gammaA_one`: closed-form evaluation of $\gamma_{A(k)}(m)$ (Proposition 3.1 /
+  Eq. (19)) and its $k = 1$ specialization.
 - `hasSum_log_exp_sub_one_div`, `hasSum_bernoulliLogCoeff_generating`: generating functions for
-  $\log((e^z - 1) / z)$ and $D_{n,k}$ (`Dnk`).
+  $\log((e^z - 1) / z)$ and $D_{n,k}$ (Eq. (21)).
 - `tendsto_digamma_mul_riemannZeta_neg_two_mul`, `zetaA_neg_two_mul`: evaluation of
-  $\zeta_{A(k)}(-2m) = \bigl(\frac{k^{2m-1}}{2} - \frac{1}{4m}\bigr) B_{2m}$ for $k, m \ge 1$.
+  $\zeta_{A(k)}(-2m) = \bigl(\frac{k^{2m-1}}{2} - \frac{1}{4m}\bigr) B_{2m}$ for $k, m \ge 1$
+  (Corollary 3.3).
 - `exists_analyticAt_zetaA_zero`, `tendsto_zetaA_sub_pole_zero`, `zetaA_laurent_zero_isBigO`:
   Laurent expansion $\zeta_{A(k)}(s) = \frac{1}{2s} + \frac{1}{2k} + \frac{\gamma}{2} + O(s)$
-  at $s = 0$.
+  at $s = 0$ (Corollary 3.4).
 - `zetaALaurentConstNegOdd`, `exists_analyticAt_zetaA_one_sub_two_mul`,
   `tendsto_zetaA_sub_pole_one_sub_two_mul`, `zetaA_laurent_one_sub_two_mul_isBigO`: Laurent
-  expansion of $\zeta_{A(k)}(s)$ at $s = 1 - 2j$ ($j \ge 1$).
+  expansion of $\zeta_{A(k)}(s)$ at $s = 1 - 2j$ ($j \ge 1$, Corollary 3.5).
 
 ## Source correspondence (`C_H_Zeta.tex`)
 
-- Laurent series of $\psi(s)\zeta(s)$ (L895–902) and Proposition `ev1` (L852–932):
+- Laurent series of $\psi(s)\zeta(s)$ (L895–902) and Proposition 3.1 / Eq. (19) (L852–932):
   `hasSum_digamma_mul_riemannZeta_sub`, `hasSum_gammaZetaLogDeriv_sub`, `proposition_ev1`.
-- Generating function `Dnk` (L954–973) & Corollary $\zeta_{A(k)}(-2m)$ (L975–1019):
+- Generating function Eq. (21) (L954–973) & Corollary 3.3 (L975–1019):
   `hasSum_log_exp_sub_one_div`, `hasSum_bernoulliLogCoeff_generating`,
   `tendsto_digamma_mul_riemannZeta_neg_two_mul`, `zetaA_neg_two_mul`.
-- Laurent expansions at $s = 0$ (L1030–1068) and $s = 1 - 2j$ (L1070–1135):
+- Corollary 3.4 (L1030–1068) and Corollary 3.5 (L1070–1135):
   `exists_analyticAt_zetaA_zero`, `tendsto_zetaA_sub_pole_zero`, `zetaA_laurent_zero_isBigO`,
   `zetaALaurentConstNegOdd`, `exists_analyticAt_zetaA_one_sub_two_mul`,
   `tendsto_zetaA_sub_pole_one_sub_two_mul`, `zetaA_laurent_one_sub_two_mul_isBigO`.
@@ -204,7 +205,7 @@ private lemma deriv_logExpQuot_eq_dslope_bernoulli {z : ℂ} (hz : ‖z‖ < 1) 
     exact (hof_ne hn_ne hn_norm).symm
   · exact hof_ne hz0 hz
 
-/-! ### 1. Laurent Expansions at $s = 1$ and Proposition `ev1` -/
+/-! ### 1. Laurent Expansions at $s = 1$ and Proposition 3.1 -/
 
 /-- Local Laurent expansion of $\psi(s)\zeta(s)$ around $s = 1$ (`C_H_Zeta.tex`, L895–902):
 for $0 < \|s - 1\| < 1$,
@@ -505,7 +506,7 @@ private lemma ev1_alg_helper {k : ℕ} (hk : 1 ≤ k) (m : ℕ) {A : ℂ}
   rw [← hL, hsum_eq]
   linear_combination hpoly
 
-/-- Proposition `ev1` (`C_H_Zeta.tex`, Eq. `ev1`, L852–874): explicit formula for the Stieltjes
+/-- Proposition 3.1 (`C_H_Zeta.tex`, Eq. (19), L852–874): explicit formula for the Stieltjes
 constants $\gamma_{A(k)}(m)$ of $\zeta_{A(k)}(s)$ around $s = 1$ for all $k \ge 1$ and
 $m \in \mathbb{N}$. -/
 theorem proposition_ev1 {k : ℕ} (hk : 1 ≤ k) (m : ℕ) :
@@ -653,7 +654,7 @@ theorem gammaA_one (m : ℕ) :
     mul_sub, Finset.sum_sub_distrib, mul_assoc]
   ring
 
-/-! ### 2. Generating Function `(Dnk)` and Special Values $\zeta_{A(k)}(-2m)$ -/
+/-! ### 2. Generating Function Eq. (21) and Special Values $\zeta_{A(k)}(-2m)$ -/
 
 /-- Power series expansion of $\log\bigl((e^z - 1)/z\bigr)$ on $\|z\| < 1$
 (`C_H_Zeta.tex`, L958–961):
@@ -694,7 +695,7 @@ theorem hasSum_log_exp_sub_one_div {z : ℂ} (hz : ‖z‖ < 1) :
   push_cast
   field_simp [hfn, hn1]
 
-/-- Exponential generating function `(Dnk)` for $D_{n,k}$ (`C_H_Zeta.tex`, L954–956): for
+/-- Exponential generating function Eq. (21) for $D_{n,k}$ (`C_H_Zeta.tex`, L954–956): for
 $k \ge 1$, $z \ne 0$, and $\|z\| < \min(1, 2\pi / k)$,
 $$\sum_{n=1}^\infty D_{n,k} z^n
   = \frac{z e^{kz}}{e^{kz} - 1} \log\left(\frac{e^z - 1}{z}\right).$$ -/

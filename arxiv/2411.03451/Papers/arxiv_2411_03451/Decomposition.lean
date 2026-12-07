@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joshua Brakensiek, Venkatesan Guruswami,
-   "Redundancy Is All You Need (for CSP Sparsification)", arXiv:2411.03451 (v1),
+   "Redundancy Is All You Need (for CSP Sparsification)", arXiv:2411.03451 (v2),
    https://arxiv.org/abs/2411.03451. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -23,18 +23,18 @@ import Mathlib.Tactic.Ring
 /-!
 # NRD Decomposition Theorem (§4.5)
 
-Formalization of §4.5 (`thm:NRD-decomp` and monovariant `claim:mono`) of `arXiv:2411.03451v1`
+Formalization of §4.5 (`thm:NRD-decomp` and monovariant `claim:mono`) of `arXiv:2411.03451v2`
 (*Redundancy Is All You Need (for CSP Sparsification)* by Joshua Brakensiek and Venkatesan
 Guruswami), proved under standard Lean axioms.
 
 ## Main declarations
 
-- `exists_puncture_card_le_and_card_punctureCode_le` (§4.5, Theorem 4.13 / `thm:NRD-decomp`): for
+- `exists_puncture_card_le_and_card_punctureCode_le` (§4.5, Theorem 4.16 / `thm:NRD-decomp`): for
   `d ≥ 1` and `λ ≥ 1`, there exists `I` of size `≤ 2 λ NRD(C) log_2(4m)` such that
   `|C_{≤ d}|_{Iᶜ}| ≤ m * 2^{3 d log_2^2(2m) / λ}`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_03451
 
@@ -328,7 +328,7 @@ private lemma monoWeight_step {ι : Type*} [Fintype ι] [DecidableEq ι]
             mul_le_mul_of_nonneg_left hf_le hcoeff_nn
         _ = (1 - 1 / (2 * θ)) ^ (j + 1) * monoWeight C d ∅ ∅ := by rw [pow_succ']; ring
 
-/-- Theorem 4.13 (`thm:NRD-decomp`): for any code `C : Finset (ι → Bool)` on
+/-- Theorem 4.16 (`thm:NRD-decomp`): for any code `C : Finset (ι → Bool)` on
 `m = Fintype.card ι ≥ 1` coordinates, `d ≥ 1`, and `λ ≥ 1`, there exists `I ⊆ Finset.univ` with
 `|I| ≤ 2 * λ * NRD(C) * log_2(4m)` such that `|C_{≤ d}|_{Iᶜ}| ≤ m * 2^{3 * d * log_2^2(2m) / λ}`. -/
 theorem exists_puncture_card_le_and_card_punctureCode_le {ι : Type*} [Fintype ι] [Nonempty ι]

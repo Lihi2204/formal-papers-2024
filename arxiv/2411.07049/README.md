@@ -1,8 +1,10 @@
 # Formalization of `arXiv:2411.07049`: Verified Performance-Optimal Causally-Consistent Database Transactions
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of the models, invariants, reduction theorem, refinement theorem,
 and main correctness theorem of Eiger-PORT+ from *"Pushing the Limit: Verified Performance-Optimal
-Causally-Consistent Database Transactions"* (`arXiv:2411.07049v1`), proved unconditionally under
+Causally-Consistent Database Transactions"* (`arXiv:2411.07049v2`), proved unconditionally under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
@@ -10,7 +12,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - **Title**: *Pushing the Limit: Verified Performance-Optimal Causally-Consistent Database Transactions*
 - **Author(s)**: Shabnam Ghasemirad, Christoph Sprenger, Si Liu, Luca Multazzu, David Basin
 - **Copyright**: Copyright © 2024 Shabnam Ghasemirad, Christoph Sprenger, Si Liu, Luca Multazzu, David Basin (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2411.07049 (`arXiv:2411.07049v1`)
+- **Source**: https://arxiv.org/abs/2411.07049 (`arXiv:2411.07049v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -18,7 +20,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 ## Scope & Upstream Dependencies
 
 All mathematical models, definitions, invariants, examples, lemmas, and theorems in Sections 2–4
-and Appendix A of `arXiv:2411.07049v1` are formalized inside `namespace Papers.arxiv_2411_07049`
+and Appendix A of `arXiv:2411.07049v2` are formalized inside `namespace Papers.arxiv_2411_07049`
 and exported through `Papers/arxiv_2411_07049.lean`. Section 5 of the paper presents empirical
 deployment and benchmark evaluations and contains no formal mathematical theorems.
 
@@ -51,7 +53,7 @@ deployment and benchmark evaluations and contains no formal mathematical theorem
 
 ## Statement Correspondence
 
-| Source Reference (`arXiv:2411.07049v1`, `main.tex`) | Lean Declaration (`Papers.arxiv_2411_07049.*`) | Summary |
+| Source Reference (`arXiv:2411.07049v2`, `main.tex`) | Lean Declaration (`Papers.arxiv_2411_07049.*`) | Summary |
 | :--- | :--- | :--- |
 | Section 2.2 (`subsec:lts-refinement`, lines 430–448) | `TransitionSystem`, `TransitionSystem.Refines`, `TransitionSystem.RefinesWithInv`, `TransitionSystem.reach_subset_of_refinesWithInv` | LTS reachability, invariants, and simulation refinement |
 | Section 2.3 (`subsec:abstract-transaction-model`, lines 450–545) | `absTCCv`, `canCommitTCCv`, `viewWf`, `LWW`, `RYW`, `nextTxids`, `IsUpdateKV` | Centralized multi-versioned KVS and abstract TCCv LTS `I_TCCv` |
@@ -65,7 +67,7 @@ deployment and benchmark evaluations and contains no formal mathematical theorem
 
 ## Formalization Notes
 
-- **Non-strict timestamp chain in Section 4.4 (`arXiv:2411.07049v1`, `main.tex:912`)**:
+- **Non-strict timestamp chain in Section 4.4 (`arXiv:2411.07049v2`, `main.tex:912`)**:
   Section 4.4 prose states the timestamp invariant with strict inequalities
   (`gst s cl < lst_map s cl k < lst s k < svr_clock s k`, describing the four timestamps as
   strictly increasing). Under the protocol definitions of Figures 4–5 and Appendix A, strict

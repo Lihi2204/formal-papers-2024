@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Serena Dipierro, Enrico Valdinoci, Glen
    Wheeler, Valentina-Mira Wheeler, "A simple but effective bushfire model: analysis and
-   real-time simulations", arXiv:2402.15753 (v1), https://arxiv.org/abs/2402.15753. Original
+   real-time simulations", arXiv:2402.15753 (v2), https://arxiv.org/abs/2402.15753. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 
 Formalization of Section 1 of Serena Dipierro, Enrico Valdinoci, Glen Wheeler, and
 Valentina-Mira Wheeler, *A simple but effective bushfire model: analysis and real-time
-simulations* (`arXiv:2402.15753v1`), defining the nonlocal advection-reaction-diffusion PDE,
+simulations* (`arXiv:2402.15753v2`), defining the nonlocal advection-reaction-diffusion PDE,
 the burned-fuel memory ignition threshold, the zero-wind pyrogenic flow simplification, and the
 pointwise heat-equation supersolution inequality.
 
@@ -44,7 +44,7 @@ pointwise heat-equation supersolution inequality.
   bushfire equation is a pointwise supersolution of the heat equation.
 
 ## Source correspondence
-- `paper1b.tex` (`arXiv:2402.15753v1`, Section 1):
+- `paper1b.tex` (`arXiv:2402.15753v2`, Section 1):
   - `\label{ponep}`: `posPart_eq_max_zero`, `negPart_eq_max_zero_neg`.
   - `\label{MAIN:EQ}`: `ignitionExcess`, `combustionTerm`, `pyrogenicWind`, `windConvectionTerm`,
     `IsBushfireSolutionAt`, `IsBushfireSolution`.

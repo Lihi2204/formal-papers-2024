@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Blixt, Alejandro Jiménez Cano, Aneta
    Wojnar, "Foliation-generating observers under Lorentz transformations", arXiv:2408.16513
-   (v1), https://arxiv.org/abs/2408.16513, DOI: https://doi.org/10.3390/sym16101384. Original
+   (v2), https://arxiv.org/abs/2408.16513, DOI: https://doi.org/10.3390/sym16101384. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 # Boosted and Rotating Observers in 4D Minkowski Spacetime
 
 This module formalizes Sections 4.1.1 and 4.1.2 of Blixt, Jiménez Cano, and Wojnar,
-*Foliation-generating observers under Lorentz transformations* (`arXiv:2408.16513v1`), covering
+*Foliation-generating observers under Lorentz transformations* (`arXiv:2408.16513v2`), covering
 the spacetime-dependent `tx`-boosted observer and the off-axis rotating observer on open chart
 domains of 4D Minkowski spacetime under standard Lean axioms.
 
@@ -41,7 +41,7 @@ domains of 4D Minkowski spacetime under standard Lean axioms.
 
 ## Source correspondence
 
-* `mainv2.tex` (`arXiv:2408.16513v1`):
+* `mainv2.tex` (`arXiv:2408.16513v2`):
   - Sec. 4.1.1, Eqs. `\eqref{boost1}`–`\eqref{boosted_proj}` & Prop. `\ref{result:boosted}`
     (lines 375–452): `minkowskiBoostMatrix`, `minkowskiBoostedObserver`,
     `minkowskiBoostedObserver_accel`, `minkowskiBoostedObserver_expansion`,

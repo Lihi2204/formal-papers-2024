@@ -21,7 +21,7 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 # Local and Global Nonlinear Well-Posedness for the Hirota–Satsuma System (`Theorem th:NLinSol`)
 
 This module establishes local fixed-point well-posedness in the Kato smoothing space
-`KatoSpace L T` (`arXiv:2408.15705v1`, Section 2.2, Theorem `th:NLinSol`) and extends small-data
+`KatoSpace L T` (`arXiv:2408.15705v2`, Section 2.2, Theorem `th:NLinSol`) and extends small-data
 solutions globally in time via nonlinear energy dissipation (Remark 2, `main.tex:530–532`):
 
 1. **Contraction mapping on closed balls (`Theorem th:NLinSol`)**: defines
@@ -63,13 +63,13 @@ solutions globally in time via nonlinear energy dissipation (Remark 2, `main.tex
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2408.15705v1`):
+* `main.tex` (`arXiv:2408.15705v2`):
   * Section 2.2, Theorem `th:NLinSol` (`main.tex:501–528`).
   * Section 2.2, Remark 2 (`main.tex:530–532`).
 
 ## Formalization notes
 
-* In `arXiv:2408.15705v1` (`main.tex:515, 527`), the contraction proof of Theorem `th:NLinSol` omits
+* In `arXiv:2408.15705v2` (`main.tex:515, 527`), the contraction proof of Theorem `th:NLinSol` omits
   the inhomogeneous Kato constant `C` in front of `K` in `2 K R < 1, with C < 2 K`; using the exact
   Lipschitz product `2 * inhomKatoConst L α β * (3 * katoNonlinearityConst L T) * R ≤ 1 / 2`
   proves Theorem `th:NLinSol` unconditionally without requiring `C < 2 K`.
@@ -375,7 +375,7 @@ theorem localNonlinearTraj_eq_bochnerDuhamel {U₀ : HirotaSatsumaState L β h}
         (katoHSForcing (Fact.out : 0 < L) (localNonlinearKato L α β h hcond T hU₀)) t.1 :=
   inhomStateTrajCLM_apply_eq_bochnerDuhamel L α β h hcond T U₀ _ t
 
-/-- **Theorem `th:NLinSol` (`arXiv:2408.15705v1`, Section 2.2, `main.tex:501–503`)**:
+/-- **Theorem `th:NLinSol` (`arXiv:2408.15705v2`, Section 2.2, `main.tex:501–503`)**:
 for any `L, T > 0` and admissible gains `α, β`, there exist radii `R, r > 0` such that whenever
 `‖U₀‖ ≤ r`, `hsContractionMap ... U₀` preserves `Metric.closedBall (0 : KatoSpace L T) R`, is
 a `1 / 2`-contraction on that closed ball, and admits a unique fixed point `w` with associated
@@ -864,7 +864,7 @@ theorem totalEnergy_globalNonlinearState_antitone {U₀ : HirotaSatsumaState L �
         hτs0 hτsT le_rfl
     exact ht_le_mt.trans (hmt_le_ms1.trans hms1_le_s)
 
-/-- **Remark 2 (`arXiv:2408.15705v1`, `main.tex:530–532`)**: global well-posedness and energy
+/-- **Remark 2 (`arXiv:2408.15705v2`, `main.tex:530–532`)**: global well-posedness and energy
 non-increase on `[0, ∞)` for small initial data `‖U₀‖ ≤ nonlinearSmallRadius L α β T`. -/
 theorem global_nonlinear_wellPosedness :
     ∃ r > 0, ∀ U₀ : HirotaSatsumaState L β h, ‖U₀‖ ≤ r →

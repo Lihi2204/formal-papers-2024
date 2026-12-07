@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Rebecca Maria Kuntz, Heinrich von Campe,
    Tobias Röspel, Maximilian Philipp Herzog, Björn Malte Schäfer, "Partition function approach
    to non-Gaussian likelihoods: information theory and state variables for Bayesian inference",
-   arXiv:2411.13625 (v1), https://arxiv.org/abs/2411.13625, DOI:
+   arXiv:2411.13625 (v2), https://arxiv.org/abs/2411.13625, DOI:
    https://doi.org/10.33232/001c.131858. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Measure.Decomposition.RadonNikodym
 
 Formalization of the second half of Section 2 (`partition_info_new.tex`, lines 237–256,
 Eqs. (16)–(19)) and Subsection 2.1 (`partition_info_new.tex`, lines 258–286, Eqs. (20)–(25)) of
-`arXiv:2411.13625v1`, covering the tempered Kullback–Leibler divergence `D_KL[p_λ, π]`, its limits
+`arXiv:2411.13625v2`, covering the tempered Kullback–Leibler divergence `D_KL[p_λ, π]`, its limits
 as `λ → 0` and `λ → 1`, its `λ`-derivative `dD_KL/dλ = λ Var_{p_λ}(ln L) ≥ 0`, and the
 information-theoretic Jarzynski work equality `⟨exp(-W / T)⟩_0 = exp(-ΔG / T)`.
 

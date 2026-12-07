@@ -46,9 +46,9 @@ Networks* (`arXiv:2409.05025v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-- Section VI-B-1, Table III (`\label{tab:SFC_set1}`, SFCs 1–2): `sec6B1Chains`, `sec6B1Spec`,
+- Section VI-B-1, Table III (SFCs 1–2): `sec6B1Chains`, `sec6B1Spec`,
   `card_setCachingStrategy_sec6B1`, `card_validSetCachingStrategy_sec6B1`.
-- Section VI-A-3, Algorithm 3 (`\label{algo:request_generate}`, Random SFC Request Generation):
+- Section VI-A-3, Algorithm 3 (Random SFC Request Generation):
   `OrderedVnfSequence`, `orderedVnfSequenceEquiv`, `card_orderedVnfSequence`,
   `card_orderedVnfSequence_ten`.
 - Section VI-B-4 (Zipf VNF popularity $\mathcal{D}_F$ with $\chi = 1.5$ and $\chi = 4$):
@@ -67,7 +67,7 @@ Networks* (`arXiv:2409.05025v1`), under standard Lean axioms.
   (`card_validSetCachingStrategy_sec6B1`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2409_05025
 
@@ -83,8 +83,8 @@ def sec6B1Chains : Fin 2 → ServiceChain 3 3
   | ⟨0, _⟩ =>
     { vnfs := [1, 2]
       vnfs_nonempty := by decide
-      compReq := fun _ ↦ 1
-      storReq := fun _ ↦ 1
+      compReq := fun f ↦ if f.val = 0 then 5 else 4
+      storReq := fun f ↦ if f.val = 0 then 3 else 1
       execTime := fun _ _ ↦ 1
       execTime_pos := fun _ _ ↦ Nat.zero_lt_one
       delayTol := 15
@@ -92,15 +92,16 @@ def sec6B1Chains : Fin 2 → ServiceChain 3 3
   | _ =>
     { vnfs := [1, 0, 2]
       vnfs_nonempty := by decide
-      compReq := fun _ ↦ 1
-      storReq := fun _ ↦ 1
+      compReq := fun f ↦ if f.val = 0 then 3 else 4
+      storReq := fun f ↦ if f.val = 1 then 3 else 1
       execTime := fun _ _ ↦ 1
       execTime_pos := fun _ _ ↦ Nat.zero_lt_one
       delayTol := 15
       delayTol_pos := by decide }
 
-/-- Three-satellite LSN specification with $V = 3$, $F = 3$, $H = 2$, and
-$\mathbb{S}_0 \cup \mathbb{S}_1 = \{0, 1, 2\}$. -/
+/-- Three-satellite LSN specification with $V = 3$, $F = 3$, $H = 2$,
+$\mathbb{S}_0 \cup \mathbb{S}_1 = \{0, 1, 2\}$, and inter-group ISL periods
+$T_{0,1} = 2$, $T_{0,2} = 5$, $T_{1,2} = 3$ ($\tau = 1$). -/
 noncomputable def sec6B1Spec : LSNSpec where
   satCount := 3
   satCount_pos := by decide
@@ -111,9 +112,15 @@ noncomputable def sec6B1Spec : LSNSpec where
   compCap := fun _ ↦ 9
   storCap := fun _ ↦ 9
   graph :=
-    { links := fun _ _ ↦ selfLink
-      diag_active := fun _ _ ↦ rfl
-      symm_active := fun _ _ _ ↦ rfl }
+    { links := fun u v ↦
+        if u = v then selfLink
+        else if (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 0) then
+          periodicWindowLink 1 1 2 (by decide) (by decide)
+        else if (u = 0 ∧ v = 2) ∨ (u = 2 ∧ v = 0) then
+          periodicWindowLink 1 1 5 (by decide) (by decide)
+        else periodicWindowLink 1 1 3 (by decide) (by decide)
+      diag_active := fun _ _ ↦ by simp
+      symm_active := fun u v _ ↦ by fin_cases u <;> fin_cases v <;> rfl }
   chains := sec6B1Chains
   cached := fun _ ↦ ∅
   reqProb := 9 / 10
@@ -215,12 +222,12 @@ end Section6B1SearchSpace
 section LargeScaleSFCAndZipfPopularity
 
 /-- Nonempty duplicate-free ordered sequences of VNFs drawn from $\mathbb{F} = \mathrm{Fin}\,F$. -/
-def OrderedVnfSequence (F : ℕ) : Type :=
+@[expose] def OrderedVnfSequence (F : ℕ) : Type :=
   {l : List (Fin F) // l ≠ [] ∧ l.Nodup}
 
 /-- Unfolding formula for `OrderedVnfSequence`. -/
 lemma orderedVnfSequence_def (F : ℕ) :
-    OrderedVnfSequence F = {l : List (Fin F) // l ≠ [] ∧ l.Nodup} := rfl
+    OrderedVnfSequence F = {l : List (Fin F) // l ≠ [] ∧ l.Nodup} := by rfl
 
 private lemma sigma_cc_emb_ext {F : ℕ} {ν₁ ν₂ : Finset.Icc 1 F}
     {e₁ : Fin ν₁.1 ↪ Fin F} {e₂ : Fin ν₂.1 ↪ Fin F}
@@ -283,30 +290,30 @@ theorem card_orderedVnfSequence_ten :
 /-- Zipf VNF popularity distribution $\mathcal{D}_F$ over `Fin F` with skewness parameter $\chi$:
 $p_{\chi}(f) = (f + 1)^{-\chi} / \sum_{k=1}^F k^{-\chi}$. -/
 noncomputable def zipfVnfProb (F : ℕ) (χ : ℝ) (f : Fin F) : ℝ :=
-  ((f.val + 1 : ℕ) : ℝ) ^ (-χ) / TauCeti.Probability.finiteZipfNormalizer F χ
+  ((f.val + 1 : ℕ) : ℝ) ^ (-χ) / finiteZipfNormalizer F χ
 
 /-- Unfolding formula for `zipfVnfProb`. -/
 lemma zipfVnfProb_def (F : ℕ) (χ : ℝ) (f : Fin F) :
     zipfVnfProb F χ f =
-      ((f.val + 1 : ℕ) : ℝ) ^ (-χ) / TauCeti.Probability.finiteZipfNormalizer F χ := rfl
+      ((f.val + 1 : ℕ) : ℝ) ^ (-χ) / finiteZipfNormalizer F χ := by rfl
 
 /-- Exact bridge between `zipfVnfProb` and `TauCeti.Probability.finiteZipfMeasure`. -/
 theorem zipfVnfProb_eq_finiteZipfMeasure_real (F : ℕ) (χ : ℝ) (f : Fin F) :
-    zipfVnfProb F χ f = (TauCeti.Probability.finiteZipfMeasure F χ).real {f.val + 1} := by
+    zipfVnfProb F χ f = (finiteZipfMeasure F χ).real {f.val + 1} := by
   have hmem : f.val + 1 ∈ Finset.Icc 1 F := Finset.mem_Icc.mpr ⟨by omega, f.isLt⟩
-  rw [TauCeti.Probability.finiteZipfMeasure_real_singleton, ite_eq_left hmem, zipfVnfProb_def]
+  rw [finiteZipfMeasure_real_singleton, ite_eq_left hmem, zipfVnfProb_def]
 
 /-- For every $F > 0$ and $\chi \in \mathbb{R}$, `zipfVnfProb F χ` is a valid probability
 distribution (`ProbabilityTheory.IsProbDist`). -/
 theorem isProbDist_zipfVnfProb {F : ℕ} (hF : 0 < F) (χ : ℝ) :
     ProbabilityTheory.IsProbDist (zipfVnfProb F χ) := by
   refine ⟨fun f ↦ div_nonneg (Real.rpow_nonneg (Nat.cast_nonneg _) _)
-      (TauCeti.Probability.finiteZipfNormalizer_nonneg F χ), ?_⟩
-  have hnorm_pos : 0 < TauCeti.Probability.finiteZipfNormalizer F χ :=
-    TauCeti.Probability.finiteZipfNormalizer_pos hF χ
+      (finiteZipfNormalizer_nonneg F χ), ?_⟩
+  have hnorm_pos : 0 < finiteZipfNormalizer F χ :=
+    finiteZipfNormalizer_pos hF χ
   have hsum : (∑ f : Fin F, ((f.val + 1 : ℕ) : ℝ) ^ (-χ)) =
-      TauCeti.Probability.finiteZipfNormalizer F χ := by
-    rw [TauCeti.Probability.finiteZipfNormalizer_def]
+      finiteZipfNormalizer F χ := by
+    rw [finiteZipfNormalizer_def]
     refine Finset.sum_bij (fun f _ ↦ f.val + 1)
       (fun f _ ↦ Finset.mem_Icc.mpr ⟨by omega, f.isLt⟩)
       (fun f₁ _ f₂ _ h ↦ Fin.ext (by omega))
@@ -322,15 +329,15 @@ theorem isProbDist_zipfVnfProb {F : ℕ} (hF : 0 < F) (χ : ℝ) :
 theorem zipfVnfProb_pos {F : ℕ} (hF : 0 < F) (χ : ℝ) (f : Fin F) :
     0 < zipfVnfProb F χ f :=
   div_pos (Real.rpow_pos_of_pos (Nat.cast_pos.mpr (by omega)) _)
-    (TauCeti.Probability.finiteZipfNormalizer_pos hF χ)
+    (finiteZipfNormalizer_pos hF χ)
 
 /-- For $\chi > 0$, `zipfVnfProb F χ` is strictly antitone
 ($f_1 < f_2 \implies p_\chi(f_2) < p_\chi(f_1)$). -/
 theorem zipfVnfProb_strictAnti {F : ℕ} (hF : 0 < F) {χ : ℝ} (hχ : 0 < χ) :
     StrictAnti (zipfVnfProb F χ) := by
   intro f₁ f₂ hlt
-  have hnorm_pos : 0 < TauCeti.Probability.finiteZipfNormalizer F χ :=
-    TauCeti.Probability.finiteZipfNormalizer_pos hF χ
+  have hnorm_pos : 0 < finiteZipfNormalizer F χ :=
+    finiteZipfNormalizer_pos hF χ
   have hbase_pos : (0 : ℝ) < ((f₁.val + 1 : ℕ) : ℝ) := Nat.cast_pos.mpr (by omega)
   have hbase_lt : ((f₁.val + 1 : ℕ) : ℝ) < ((f₂.val + 1 : ℕ) : ℝ) := by
     exact_mod_cast Nat.add_lt_add_right hlt 1

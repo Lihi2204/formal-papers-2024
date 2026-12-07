@@ -1,13 +1,15 @@
 # Minimization of Dirichlet Energy of $j$-Degree Mappings Between Annuli
 
-Lean 4 formalization of David Kalaj, *Minimization of Dirichlet energy of $j$-degree mappings between annuli*, *Nonlinear Analysis* (2025), DOI `10.1016/j.na.2024.113671` (`arXiv:2405.08902v1`, compiled source `DegreeJEnergy.tex`, lines 1–561).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of David Kalaj, *Minimization of Dirichlet energy of $j$-degree mappings between annuli*, *Nonlinear Analysis* (2025), DOI `10.1016/j.na.2024.113671` (`arXiv:2405.08902v2`, compiled source `DegreeJEnergy.tex`, lines 1–561).
 
 ## Scope
 
 - **Scope**:
-  - Formalizes all compiled sections and results of `arXiv:2405.08902v1` on concentric planar annuli $\mathbb{A}(1, r)$ and $\mathbb{A}(1, R)$ ($r, R > 1$, $j \in \mathbb{N}$ with $j > 0$): the $W^{1,2}$ degree-$j$ annular mapping class $\mathcal{H}_j(\mathbb{A}(1, r), \mathbb{A}(1, R))$, radial harmonic ODE classification (`\label{firsteq}`–`\label{hcirc}`), Figure 1 $j = 2$ numerical benchmark, stationary energy formulas (`\label{dgs}`–`\label{energyof}`), all four free Lagrangians (`\label{functionx}`–`\label{easi1}`), Dirichlet energy minimization in the conformal ($R = r^j$), elastic ($R > r^j$), non-elastic ($R < r^j$ under the degree-$j$ Nitsche bound), and sub-Nitsche squeezing regimes (`\label{theoj}`, Sections 4.1–4.2), and rotational uniqueness (`\label{theoj}`, Section 4.3).
+  - Formalizes all compiled sections and results of `arXiv:2405.08902v2` on concentric planar annuli $\mathbb{A}(1, r)$ and $\mathbb{A}(1, R)$ ($r, R > 1$, $j \in \mathbb{N}$ with $j > 0$): the $W^{1,2}$ degree-$j$ annular mapping class $\mathcal{H}_j(\mathbb{A}(1, r), \mathbb{A}(1, R))$, radial harmonic ODE classification (`\label{firsteq}`–`\label{hcirc}`), Figure 1 $j = 2$ numerical benchmark, stationary energy formulas (`\label{dgs}`–`\label{energyof}`), all four free Lagrangians (`\label{functionx}`–`\label{easi1}`), Dirichlet energy minimization in the conformal ($R = r^j$), elastic ($R > r^j$), non-elastic ($R < r^j$ under the degree-$j$ Nitsche bound), and sub-Nitsche squeezing regimes (`\label{theoj}`, Sections 4.1–4.2), and rotational uniqueness (`\label{theoj}`, Section 4.3).
   - In Theorem 1.1 (`dirichletEnergy_minimization_degreeJ_annuli`, `ae_eq_rotate_stationaryHarmonicMap_of_generalNitscheBound`, and `ae_eq_rotate_unitSqueezingHarmonicMap_of_not_generalNitscheBound`), rotational uniqueness is established unconditionally over the full $W^{1,2}$ class $\mathcal{H}_j(\mathbb{A}(1, r), \mathbb{A}(1, R))$ with no classical continuity or $C^1$ regularity assumptions on the minimizer $h$ (using Weyl's lemma and vertical $L^2$-slice convexity in the conformal case, and interior strip mollification plus 1D weak-ODE regularity bootstrap in the elastic, non-elastic, and sub-Nitsche cases); continuous-extension corollaries (`eqOn_rotate_*`) on $\overline{\mathbb{A}(1, r)}$ assuming only `ContinuousOn` are also provided.
-  - Four compiled-source discrepancies in `arXiv:2405.08902v1` (the basis frequency $\cosh(j^2 \log t)$ on line 222; the inverse profile formula `\label{kina}` on line 442; the formula for $\beta$ along $G(t)$ in `\label{beta1}` on line 457; and the missing $\mathrm{Im} \ge 0$ sign condition in `\label{imaine}` and `\label{pavaru}` on lines 400 and 409) are shown not to hold as stated by explicit Lean counterexamples and repaired in full; see `## Formalization Notes`.
+  - Four compiled-source discrepancies in `arXiv:2405.08902v2` (the basis frequency $\cosh(j^2 \log t)$ on line 222; the inverse profile formula `\label{kina}` on line 442; the formula for $\beta$ along $G(t)$ in `\label{beta1}` on line 457; and the missing $\mathrm{Im} \ge 0$ sign condition in `\label{imaine}` and `\label{pavaru}` on lines 400 and 409) are shown not to hold as stated by explicit Lean counterexamples and repaired in full; see `## Formalization Notes`.
 
 ## Module Map
 
@@ -29,7 +31,7 @@ Lean 4 formalization of David Kalaj, *Minimization of Dirichlet energy of $j$-de
 - `Papers/arxiv_2405_08902/PolarSobolevRigidity.lean` — Polar-PDE $W^{1,2}$ regularity upgrade (`exists_contDiffOn_rep_of_weak_polar_pde`) via interior strip mollification and 1D weak-ODE bootstrap (`HasWeakLineDerivOn.exists_continuousOn_ae_eq`, `HasWeakFDerivOn.contDiffOn_succ`).
 - `Papers/arxiv_2405_08902/EqualityRigidity.lean` — Unconditional $W^{1,2}$ rotational uniqueness (`ae_eq_rotate_*`) and continuous-extension corollaries (`eqOn_rotate_*`) across all regimes (`Section 4.3`).
 - `Papers/arxiv_2405_08902/MainTheorem.lean` — Outer-annulus harmonicity and inner-annulus unit-circle squeezing of `unitSqueezingHarmonicMap`, and the unified main theorem (`dirichletEnergy_minimization_degreeJ_annuli`, `Theorem 1.1`).
-- `## Formalization Notes` — Detailed mathematical record of the four compiled-source discrepancies in `arXiv:2405.08902v1` and their Lean counterexamples.
+- `## Formalization Notes` — Detailed mathematical record of the four compiled-source discrepancies in `arXiv:2405.08902v2` and their Lean counterexamples.
 
 ## Source Correspondence
 
@@ -51,16 +53,16 @@ Lean 4 formalization of David Kalaj, *Minimization of Dirichlet energy of $j$-de
 ## Formalization Notes
 
 While formalizing David Kalaj, *Minimization of Dirichlet energy of $j$-degree mappings between
-annuli* (`arXiv:2405.08902v1`, compiled source `DegreeJEnergy.tex`,
+annuli* (`arXiv:2405.08902v2`, compiled source `DegreeJEnergy.tex`,
 lines 1–561), we noted four statement discrepancies in the compiled text. Each item below cites the
-exact location in `arXiv:2405.08902v1`, explains the mathematical discrepancy, and points to the
+exact location in `arXiv:2405.08902v2`, explains the mathematical discrepancy, and points to the
 corresponding Lean 4 disproof and amended statement.
 
 ---
 
 ### 1. Radial Harmonic ODE Basis Frequency (`DegreeJEnergy.tex`, Section 2, line 222)
 
-1. **Source location and statement (`arXiv:2405.08902v1`, Section 2, line 222)**:
+1. **Source location and statement (`arXiv:2405.08902v2`, Section 2, line 222)**:
    Following the Euler--Cauchy radial Laplace equation (`\label{firsteq}`, line 214),
    $$-j^2 G(t) + t G'(t) + t^2 G''(t) = 0,$$
    and its exponential reduction $-j^2 H(x) + H''(x) = 0$ under $t = e^x$, $H(x) = G(e^x)$
@@ -85,7 +87,7 @@ corresponding Lean 4 disproof and amended statement.
 
 ### 2. Inverse Radial Profile Formula (`DegreeJEnergy.tex`, Section 4.1(iii), line 442)
 
-1. **Source location and statement (`arXiv:2405.08902v1`, Section 4.1(iii), lines 441–442)**:
+1. **Source location and statement (`arXiv:2405.08902v2`, Section 4.1(iii), lines 441–442)**:
    > `By using change of variables $t=F(s)$, in view of`
    > `\begin{equation}\label{kina}F(\tau)=r\exp\left[\int_{1}^{\tau} \frac{1}{\sqrt{s^2+c_1}}ds\right],\end{equation} we get $$I_2=j^2\int_{1}^{R}s^2\frac{F'(s)}{F(s)}ds=j^2\int_1^r\frac{G^2(t)}{t}dt.$$`
 2. **Note**:
@@ -113,7 +115,7 @@ corresponding Lean 4 disproof and amended statement.
 
 ### 3. Parameter $\beta$ Along the Radial Profile (`DegreeJEnergy.tex`, Section 4.3, line 457)
 
-1. **Source location and statement (`arXiv:2405.08902v1`, Section 4.3, lines 456–457)**:
+1. **Source location and statement (`arXiv:2405.08902v2`, Section 4.3, lines 456–457)**:
    > `Now from \eqref{simpli11eq} we see that`
    > `$$\beta \frac{G(t) \phi'(\tau)}{r}=G'(t),$$ where, as in \eqref{beta}, \begin{equation}\label{beta1}\beta = \frac{\sqrt{j^2s^2+c_1}}{js}=\frac{\sqrt{G(t)^2+c_1}}{j G(t)}.\end{equation}`
 2. **Note**:
@@ -138,7 +140,7 @@ corresponding Lean 4 disproof and amended statement.
 
 ### 4. Sign Condition in Polar Phase-Alignment Equalities (`DegreeJEnergy.tex`, Section 4.1(iii), `\label{imaine}` and `\label{pavaru}`, lines 400 and 409)
 
-1. **Source location and statement (`arXiv:2405.08902v1`, Section 4.1(iii), `\label{imaine}` at line 400 and `\label{pavaru}` at line 409)**:
+1. **Source location and statement (`arXiv:2405.08902v2`, Section 4.1(iii), `\label{imaine}` at line 400 and `\label{pavaru}` at line 409)**:
    > `\begin{equation*}\label{equat}\det[Dg]=\mbox{Im}(g_T\overline{g_N})=|g_T \overline{g_N}|\end{equation*}`
    > `if and only if`
    > `\begin{equation}\label{imaine}g_T\overline{g_N}\in \imath\mathbb{R}.\end{equation}`
@@ -166,7 +168,7 @@ corresponding Lean 4 disproof and amended statement.
 - **Title**: *Minimization of Dirichlet energy of j−degree mappings between annuli*
 - **Author(s)**: David Kalaj
 - **Copyright**: Copyright © 2025 David Kalaj (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.08902 (`arXiv:2405.08902v1`); DOI: https://doi.org/10.1016/j.na.2024.113671; *Nonlinear Analysis* (2025)
+- **Source**: https://arxiv.org/abs/2405.08902 (`arXiv:2405.08902v2`); DOI: https://doi.org/10.1016/j.na.2024.113671; *Nonlinear Analysis* (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

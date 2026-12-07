@@ -1,6 +1,8 @@
-# The Moran Model with Random Resampling Rates (`arXiv:2402.01333v1`)
+# The Moran Model with Random Resampling Rates (`arXiv:2402.01333v2`)
 
-A complete Lean 4 formalization of *The Moran model with random resampling rates* by Siva Athreya, Frank den Hollander, and Adrian Röllin (`arXiv:2402.01333v1`; also published in *The Annals of Applied Probability*, 2025, DOI `10.1214/25-aap2159`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+A complete Lean 4 formalization of *The Moran model with random resampling rates* by Siva Athreya, Frank den Hollander, and Adrian Röllin (`arXiv:2402.01333v2`; also published in *The Annals of Applied Probability*, 2025, DOI `10.1214/25-aap2159`).
 
 ## Overview
 
@@ -32,7 +34,7 @@ General, paper-independent probability and analysis infrastructure developed and
 
 ## Formalization Notes
 
-All counterexamples, sharp theorem variants, and downstream results below are formally verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `Papers/arxiv_2402_01333/` (zero `sorry`s, zero custom axioms). Source line numbers refer to `main.tex` (`arXiv:2402.01333v1`; also published in *The Annals of Applied Probability*, 2025, DOI `10.1214/25-aap2159`).
+All counterexamples, sharp theorem variants, and downstream results below are formally verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `Papers/arxiv_2402_01333/` (zero `sorry`s, zero custom axioms). Source line numbers refer to `main.tex` (`arXiv:2402.01333v2`; also published in *The Annals of Applied Probability*, 2025, DOI `10.1214/25-aap2159`).
 
 1. **Theorem 1.2 (eq. `(1.13)`, `main.tex:383-398`): Off-manifold initial value $S(0)$**
    - **Statement discrepancy**: In eq. `(1.13)`, the limiting Fisher–Wright diffusion $S = (S(t))_{t \geq 0}$ is stated to start at $S(0) = \nu(\mathbb{R}_+)$ whenever $\lim_{N \to \infty} Y^N(0) = \nu$, without requiring $\nu$ to lie on the invariant submanifold $\{s\,\mathbb{P} : s \in [0, 1]\}$. Off that submanifold, total mass $S^N(t) = Y^N(t)(\mathbb{R}_+)$ is not conserved by the quenched Moran generator; rather, the drift-aligned functional $\check{S}^N(t) = D^N \sum_{k \in N_R} r_k^{-1} Y^N_k(t) = D^N \int_{(0,\infty)} r^{-1} \, Y^N(t)(\mathrm{d}r)$ is an exact martingale under $L^N$. As $Y^N(t)$ contracts to the submanifold on $O(1/N)$ time scales, $S(0)$ equals the limit of $\check{S}^N(0)$, namely $S(0) = D \int_{(0,\infty)} r^{-1} \, \nu(\mathrm{d}r)$ (for any weak limit $\nu$ of $Y^N(0)$, which necessarily satisfies $\nu \leq \mathbb{P}$). On the submanifold $\nu = s_0 \mathbb{P}$, this coincides with $\nu(\mathbb{R}_+) = s_0$, whereas off the submanifold $\nu(\mathbb{R}_+) \neq D \int_{(0,\infty)} r^{-1} \, \nu(\mathrm{d}r)$.
@@ -68,7 +70,7 @@ All counterexamples, sharp theorem variants, and downstream results below are fo
 - **Title**: *The Moran model with random resampling rates*
 - **Author(s)**: Siva Athreya, Frank den Hollander, Adrian Röllin
 - **Copyright**: Copyright © 2024 Siva Athreya, Frank den Hollander, Adrian Röllin (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2402.01333 (`arXiv:2402.01333v1`); DOI: https://doi.org/10.1214/25-aap2159; The Annals of Applied Probability
+- **Source**: https://arxiv.org/abs/2402.01333 (`arXiv:2402.01333v2`); DOI: https://doi.org/10.1214/25-aap2159; The Annals of Applied Probability
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -26,7 +26,7 @@ import TauCeti.Probability.Process.Progressive
 # Truncated Power Representation, Generator Laplace Identities, and Gronwall Moment Finiteness
 
 Formalization under standard Lean axioms of the truncated Laplace power representation and
-Gronwall moment-finiteness proof for Proposition `\label{moments_r}` of Barski–Łochowski
+Gronwall moment-finiteness proof for Proposition 3.6 of Barski–Łochowski
 (`arXiv:2402.07503v1`, Section 3.2):
 - `cp`, `truncRpow`, `lintegral_rpow_eq_laplace`, `integral_rpow_eq_laplace_of_integrable`.
 - `genLaplaceComb`, `genLaplaceComb_eq_generator_add`, `genLaplaceComb_split`,

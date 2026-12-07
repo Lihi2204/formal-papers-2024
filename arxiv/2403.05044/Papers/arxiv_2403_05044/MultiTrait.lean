@@ -45,20 +45,22 @@ codimension-one ellipsoids, two-trait specialization, and equilibrium density fa
 - `Papers.arxiv_2403_05044.rowRatio`, `rowNu`, `rowDiscriminant`, `multiTraitEquilX`,
   `nontrivial_fixedPoint_equilX`, `nontrivial_fixedPoint_ellipsoid`,
   `nontrivial_fixedPoint_trichotomy_neg`, `nontrivial_fixedPoint_trichotomy_zero`,
-  `nontrivial_fixedPoint_trichotomy_pos`, `nontrivial_fixedPoint_of_rankOne_row`:
+  `nontrivial_fixedPoint_trichotomy_pos`, `nontrivial_fixedPoint_of_rankOne_row`,
+  `nontrivial_fixedPoint_zero_iff_of_rankOne`:
   equilibrium population density $x_*$, ellipsoid equation, discriminant trichotomy, and
   rank-one converse.
 - `Papers.arxiv_2403_05044.twoTraitMu1`, `twoTraitMu2`, `twoTraitNu`,
   `twoTraitDiscriminant`, `twoTraitSemiAxisA`, `twoTraitSemiAxisB`,
   `twoTrait_det_eq_zero_iff_mu_prod`, `twoTrait_trichotomy_neg`,
-  `twoTrait_trichotomy_zero`, `twoTrait_trichotomy_pos`,
-  `twoTrait_row1_row2_ellipse_invariance`, `twoTrait_numerical_example_fixedPoint`:
-  two-trait specialization, row-1/row-2 ellipse invariance, and explicit equilibrium on the
-  two-trait numerical parameter set.
+  `twoTrait_trichotomy_zero`, `twoTrait_fixedPoint_zero_iff`, `twoTrait_trichotomy_pos`,
+  `twoTrait_row1_row2_ellipse_invariance`, `twoTrait_numerical_example_fixedPoint`,
+  `twoTrait_nu_zero_counterexample`:
+  two-trait specialization, row-1/row-2 ellipse invariance, explicit equilibrium on the
+  two-trait numerical parameter set, and $\nu = 0$ non-degeneracy sharpness.
 - `Papers.arxiv_2403_05044.twoTraitEquilDensity`, `twoTraitParaboloid`,
   `twoTraitEquilDensity_eq_factorization`, `discussion_fstar_maximizer_counterexample`:
-  two-trait equilibrium density factorization and counterexample showing the paraboloid
-  maximizer $(0, 0)$ does not maximize $f(u, v)$ when $\kappa_1, \kappa_2 > 0$ and $b_0 > 1$.
+  two-trait equilibrium density factorization and constrained counterexample on a Corollary 3.8
+  ellipse showing the constrained maximizer of $f_*(u, v)$ need not maximize $f(u, v)$.
 
 ## Source correspondence
 
@@ -76,19 +78,21 @@ codimension-one ellipsoids, two-trait specialization, and equilibrium density fa
     `rowRatio`, `rowNu`, `rowDiscriminant`, `multiTraitEquilX`,
     `nontrivial_fixedPoint_equilX`, `nontrivial_fixedPoint_ellipsoid`,
     `nontrivial_fixedPoint_trichotomy_neg`, `nontrivial_fixedPoint_trichotomy_zero`,
-    `nontrivial_fixedPoint_trichotomy_pos`, `nontrivial_fixedPoint_of_rankOne_row`.
+    `nontrivial_fixedPoint_trichotomy_pos`, `nontrivial_fixedPoint_of_rankOne_row`,
+    `nontrivial_fixedPoint_zero_iff_of_rankOne`.
   - Corollary 3.8 (Equations (3.12)–(3.15)) and Appendix C:
     `twoTraitMu1`, `twoTraitMu2`, `twoTraitNu`,
     `twoTraitDiscriminant`, `twoTraitSemiAxisA`, `twoTraitSemiAxisB`,
     `twoTrait_det_eq_zero_iff_mu_prod`, `twoTrait_trichotomy_neg`,
-    `twoTrait_trichotomy_zero`, `twoTrait_trichotomy_pos`,
-    `twoTrait_row1_row2_ellipse_invariance`, `twoTrait_numerical_example_fixedPoint`.
+    `twoTrait_trichotomy_zero`, `twoTrait_fixedPoint_zero_iff`, `twoTrait_trichotomy_pos`,
+    `twoTrait_row1_row2_ellipse_invariance`, `twoTrait_numerical_example_fixedPoint`,
+    `twoTrait_nu_zero_counterexample`.
   - Section 3.2 Discussion (Equation (3.16)): `twoTraitEquilDensity`,
     `twoTraitParaboloid`, `twoTraitEquilDensity_eq_factorization`,
     `discussion_fstar_maximizer_counterexample`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped Matrix Topology
@@ -118,109 +122,96 @@ structure MultiTraitParams (n : ℕ) where
 
 /-- Multi-trait birth function $b(\Theta) = b_0 \exp(-\sum_{i=1}^n \theta_i^2 / (2 w_i^2))$
 under hypothesis $H_1$. -/
-noncomputable def multiTraitBirth {n : ℕ} (p : MultiTraitParams n) (Θ : Fin n → ℝ) : ℝ :=
+@[expose] noncomputable def multiTraitBirth {n : ℕ} (p : MultiTraitParams n)
+    (Θ : Fin n → ℝ) : ℝ :=
   p.b₀ * Real.exp (-∑ i : Fin n, (Θ i) ^ 2 / (2 * (p.w i) ^ 2))
 
 /-- Definitional unfolding of `multiTraitBirth`. -/
 lemma multiTraitBirth_def {n : ℕ} (p : MultiTraitParams n) (Θ : Fin n → ℝ) :
-    multiTraitBirth p Θ = p.b₀ * Real.exp (-∑ i : Fin n, (Θ i) ^ 2 / (2 * (p.w i) ^ 2)) :=
-  rfl
+    multiTraitBirth p Θ = p.b₀ * Real.exp (-∑ i : Fin n, (Θ i) ^ 2 / (2 * (p.w i) ^ 2)) := rfl
 
 /-- Evaluation lemma for `multiTraitBirth`. -/
-@[simp]
-lemma multiTraitBirth_apply {n : ℕ} (p : MultiTraitParams n) (Θ : Fin n → ℝ) :
-    multiTraitBirth p Θ = p.b₀ * Real.exp (-∑ i : Fin n, (Θ i) ^ 2 / (2 * (p.w i) ^ 2)) :=
-  rfl
+@[simp] lemma multiTraitBirth_apply {n : ℕ} (p : MultiTraitParams n) (Θ : Fin n → ℝ) :
+    multiTraitBirth p Θ = p.b₀ * Real.exp (-∑ i : Fin n, (Θ i) ^ 2 / (2 * (p.w i) ^ 2)) := rfl
 
 /-- Multi-trait competition function $c_{\mathbf{U}}(\Theta) =
 c_0 \exp(-\sum_{i=1}^n \kappa_i(\theta_i - u_i))$ under hypothesis $H_2$. -/
-noncomputable def multiTraitComp {n : ℕ} (p : MultiTraitParams n) (Θ : Fin n → ℝ) : ℝ :=
+@[expose] noncomputable def multiTraitComp {n : ℕ} (p : MultiTraitParams n)
+    (Θ : Fin n → ℝ) : ℝ :=
   p.c₀ * Real.exp (-∑ i : Fin n, p.κ i * (Θ i - p.u i))
 
 /-- Definitional unfolding of `multiTraitComp`. -/
 lemma multiTraitComp_def {n : ℕ} (p : MultiTraitParams n) (Θ : Fin n → ℝ) :
-    multiTraitComp p Θ = p.c₀ * Real.exp (-∑ i : Fin n, p.κ i * (Θ i - p.u i)) :=
-  rfl
+    multiTraitComp p Θ = p.c₀ * Real.exp (-∑ i : Fin n, p.κ i * (Θ i - p.u i)) := rfl
 
 /-- Evaluation lemma for `multiTraitComp`. -/
-@[simp]
-lemma multiTraitComp_apply {n : ℕ} (p : MultiTraitParams n) (Θ : Fin n → ℝ) :
-    multiTraitComp p Θ = p.c₀ * Real.exp (-∑ i : Fin n, p.κ i * (Θ i - p.u i)) :=
-  rfl
+@[simp] lemma multiTraitComp_apply {n : ℕ} (p : MultiTraitParams n) (Θ : Fin n → ℝ) :
+    multiTraitComp p Θ = p.c₀ * Real.exp (-∑ i : Fin n, p.κ i * (Θ i - p.u i)) := rfl
 
 /-- Multi-trait Darwinian fitness function
 $G(x, \Theta) = b(\Theta) \exp(-c_{\mathbf{U}}(\Theta) x)$ under hypothesis $H_3$. -/
-noncomputable def multiTraitG {n : ℕ} (p : MultiTraitParams n) (x : ℝ) (Θ : Fin n → ℝ) : ℝ :=
+@[expose] noncomputable def multiTraitG {n : ℕ} (p : MultiTraitParams n) (x : ℝ)
+    (Θ : Fin n → ℝ) : ℝ :=
   multiTraitBirth p Θ * Real.exp (-multiTraitComp p Θ * x)
 
 /-- Definitional unfolding of `multiTraitG`. -/
 lemma multiTraitG_def {n : ℕ} (p : MultiTraitParams n) (x : ℝ) (Θ : Fin n → ℝ) :
-    multiTraitG p x Θ = multiTraitBirth p Θ * Real.exp (-multiTraitComp p Θ * x) :=
-  rfl
+    multiTraitG p x Θ = multiTraitBirth p Θ * Real.exp (-multiTraitComp p Θ * x) := rfl
 
 /-- Evaluation lemma for `multiTraitG`. -/
-@[simp]
-lemma multiTraitG_apply {n : ℕ} (p : MultiTraitParams n) (x : ℝ) (Θ : Fin n → ℝ) :
-    multiTraitG p x Θ = multiTraitBirth p Θ * Real.exp (-multiTraitComp p Θ * x) :=
-  rfl
+@[simp] lemma multiTraitG_apply {n : ℕ} (p : MultiTraitParams n) (x : ℝ) (Θ : Fin n → ℝ) :
+    multiTraitG p x Θ = multiTraitBirth p Θ * Real.exp (-multiTraitComp p Θ * x) := rfl
 
 /-- Log-fitness function $\lambda(x, \Theta) = \ln G(x, \Theta)$. -/
-noncomputable def multiTraitLogG {n : ℕ} (p : MultiTraitParams n) (x : ℝ) (Θ : Fin n → ℝ) : ℝ :=
+@[expose] noncomputable def multiTraitLogG {n : ℕ} (p : MultiTraitParams n) (x : ℝ)
+    (Θ : Fin n → ℝ) : ℝ :=
   Real.log (multiTraitG p x Θ)
 
 /-- Definitional unfolding of `multiTraitLogG`. -/
 lemma multiTraitLogG_def {n : ℕ} (p : MultiTraitParams n) (x : ℝ) (Θ : Fin n → ℝ) :
-    multiTraitLogG p x Θ = Real.log (multiTraitG p x Θ) :=
-  rfl
+    multiTraitLogG p x Θ = Real.log (multiTraitG p x Θ) := rfl
 
 /-- Evaluation lemma for `multiTraitLogG`. -/
-@[simp]
-lemma multiTraitLogG_apply {n : ℕ} (p : MultiTraitParams n) (x : ℝ) (Θ : Fin n → ℝ) :
-    multiTraitLogG p x Θ = Real.log (multiTraitG p x Θ) :=
-  rfl
+@[simp] lemma multiTraitLogG_apply {n : ℕ} (p : MultiTraitParams n) (x : ℝ) (Θ : Fin n → ℝ) :
+    multiTraitLogG p x Θ = Real.log (multiTraitG p x Θ) := rfl
 
 /-- Score vector $g(x, \Theta) = \nabla_\Theta \ln G(x, \Theta)$ with $i$-th entry
 $-\theta_i / w_i^2 + \kappa_i c_{\mathbf{U}}(\Theta) x$. -/
-noncomputable def multiTraitScoreG {n : ℕ} (p : MultiTraitParams n) (x : ℝ) (Θ : Fin n → ℝ) :
-    Fin n → ℝ :=
+@[expose] noncomputable def multiTraitScoreG {n : ℕ} (p : MultiTraitParams n) (x : ℝ)
+    (Θ : Fin n → ℝ) : Fin n → ℝ :=
   fun i ↦ -Θ i / (p.w i) ^ 2 + p.κ i * multiTraitComp p Θ * x
 
 /-- Definitional unfolding of `multiTraitScoreG`. -/
 lemma multiTraitScoreG_def {n : ℕ} (p : MultiTraitParams n) (x : ℝ) (Θ : Fin n → ℝ) :
-    multiTraitScoreG p x Θ = fun i ↦ -Θ i / (p.w i) ^ 2 + p.κ i * multiTraitComp p Θ * x :=
-  rfl
+    multiTraitScoreG p x Θ = fun i ↦ -Θ i / (p.w i) ^ 2 + p.κ i * multiTraitComp p Θ * x := rfl
 
 /-- Entrywise evaluation lemma for `multiTraitScoreG`. -/
-@[simp]
-lemma multiTraitScoreG_apply {n : ℕ} (p : MultiTraitParams n) (x : ℝ) (Θ : Fin n → ℝ) (i : Fin n) :
-    multiTraitScoreG p x Θ i = -Θ i / (p.w i) ^ 2 + p.κ i * multiTraitComp p Θ * x :=
-  rfl
+@[simp] lemma multiTraitScoreG_apply {n : ℕ} (p : MultiTraitParams n) (x : ℝ) (Θ : Fin n → ℝ)
+    (i : Fin n) :
+    multiTraitScoreG p x Θ i = -Θ i / (p.w i) ^ 2 + p.κ i * multiTraitComp p Θ * x := rfl
 
 /-- Hessian matrix $h(x, \Theta) = \nabla_\Theta^2 \ln G(x, \Theta)$ with $(i, j)$-entry
 $-\delta_{ij}/w_i^2 - \kappa_i \kappa_j c_{\mathbf{U}}(\Theta) x$. -/
-noncomputable def multiTraitHessG {n : ℕ} (p : MultiTraitParams n) (x : ℝ) (Θ : Fin n → ℝ) :
-    Matrix (Fin n) (Fin n) ℝ :=
+@[expose] noncomputable def multiTraitHessG {n : ℕ} (p : MultiTraitParams n) (x : ℝ)
+    (Θ : Fin n → ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun i j ↦
     (if i = j then -1 / (p.w i) ^ 2 else 0) - p.κ i * p.κ j * multiTraitComp p Θ * x
 
 /-- Definitional unfolding of `multiTraitHessG`. -/
 lemma multiTraitHessG_def {n : ℕ} (p : MultiTraitParams n) (x : ℝ) (Θ : Fin n → ℝ) :
     multiTraitHessG p x Θ = Matrix.of fun i j ↦
-      (if i = j then -1 / (p.w i) ^ 2 else 0) - p.κ i * p.κ j * multiTraitComp p Θ * x :=
-  rfl
+      (if i = j then -1 / (p.w i) ^ 2 else 0) - p.κ i * p.κ j * multiTraitComp p Θ * x := rfl
 
 /-- Entrywise evaluation lemma for `multiTraitHessG`. -/
-@[simp]
-lemma multiTraitHessG_apply {n : ℕ} (p : MultiTraitParams n) (x : ℝ) (Θ : Fin n → ℝ)
+@[simp] lemma multiTraitHessG_apply {n : ℕ} (p : MultiTraitParams n) (x : ℝ) (Θ : Fin n → ℝ)
     (i j : Fin n) :
     multiTraitHessG p x Θ i j =
-      (if i = j then -1 / (p.w i) ^ 2 else 0) - p.κ i * p.κ j * multiTraitComp p Θ * x :=
-  rfl
+      (if i = j then -1 / (p.w i) ^ 2 else 0) - p.κ i * p.κ j * multiTraitComp p Θ * x := rfl
 
 /-- One-step update map $(x, \Theta) \mapsto (x G(x, \Theta), \Theta + \Sigma g(x, \Theta))$
 of the discrete multi-trait Darwinian dynamical system. -/
-noncomputable def multiTraitStep {n : ℕ} (p : MultiTraitParams n) (state : ℝ × (Fin n → ℝ)) :
-    ℝ × (Fin n → ℝ) :=
+@[expose] noncomputable def multiTraitStep {n : ℕ} (p : MultiTraitParams n)
+    (state : ℝ × (Fin n → ℝ)) : ℝ × (Fin n → ℝ) :=
   (state.1 * multiTraitG p state.1 state.2,
     state.2 + p.«Σ».mulVec (multiTraitScoreG p state.1 state.2))
 
@@ -228,30 +219,25 @@ noncomputable def multiTraitStep {n : ℕ} (p : MultiTraitParams n) (state : ℝ
 lemma multiTraitStep_def {n : ℕ} (p : MultiTraitParams n) (state : ℝ × (Fin n → ℝ)) :
     multiTraitStep p state =
       (state.1 * multiTraitG p state.1 state.2,
-        state.2 + p.«Σ».mulVec (multiTraitScoreG p state.1 state.2)) :=
-  rfl
+        state.2 + p.«Σ».mulVec (multiTraitScoreG p state.1 state.2)) := rfl
 
 /-- Evaluation lemma for `multiTraitStep`. -/
-@[simp]
-lemma multiTraitStep_apply {n : ℕ} (p : MultiTraitParams n) (x : ℝ) (Θ : Fin n → ℝ) :
+@[simp] lemma multiTraitStep_apply {n : ℕ} (p : MultiTraitParams n) (x : ℝ) (Θ : Fin n → ℝ) :
     multiTraitStep p (x, Θ) =
-      (x * multiTraitG p x Θ, Θ + p.«Σ».mulVec (multiTraitScoreG p x Θ)) :=
-  rfl
+      (x * multiTraitG p x Θ, Θ + p.«Σ».mulVec (multiTraitScoreG p x Θ)) := rfl
 
 /-- The $t$-step discrete orbit $s_t = T^t(s_0)$ of the multi-trait Darwinian system. -/
-noncomputable def multiTraitOrbit {n : ℕ} (p : MultiTraitParams n) (s₀ : ℝ × (Fin n → ℝ))
-    (t : ℕ) : ℝ × (Fin n → ℝ) :=
+@[expose] noncomputable def multiTraitOrbit {n : ℕ} (p : MultiTraitParams n)
+    (s₀ : ℝ × (Fin n → ℝ)) (t : ℕ) : ℝ × (Fin n → ℝ) :=
   Nat.iterate (multiTraitStep p) t s₀
 
 /-- At $t = 0$, the multi-trait orbit equals the initial state $s_0$. -/
-@[simp]
-lemma multiTraitOrbit_zero {n : ℕ} (p : MultiTraitParams n) (s₀ : ℝ × (Fin n → ℝ)) :
-    multiTraitOrbit p s₀ 0 = s₀ :=
-  rfl
+@[simp] lemma multiTraitOrbit_zero {n : ℕ} (p : MultiTraitParams n) (s₀ : ℝ × (Fin n → ℝ)) :
+    multiTraitOrbit p s₀ 0 = s₀ := rfl
 
 /-- At step $t + 1$, the multi-trait orbit applies `multiTraitStep` to the state at step $t$. -/
-@[simp]
-lemma multiTraitOrbit_succ {n : ℕ} (p : MultiTraitParams n) (s₀ : ℝ × (Fin n → ℝ)) (t : ℕ) :
+@[simp] lemma multiTraitOrbit_succ {n : ℕ} (p : MultiTraitParams n) (s₀ : ℝ × (Fin n → ℝ))
+    (t : ℕ) :
     multiTraitOrbit p s₀ (t + 1) = multiTraitStep p (multiTraitOrbit p s₀ t) :=
   Function.iterate_succ_apply' (multiTraitStep p) t s₀
 
@@ -399,7 +385,8 @@ section FisherInformationMatrix
 
 /-- Birth-to-competition ratio $\Gamma_{\mathbf{U}}(\Theta) = b(\Theta) / c_{\mathbf{U}}(\Theta)$.
 -/
-noncomputable def multiTraitGamma {n : ℕ} (p : MultiTraitParams n) (Θ : Fin n → ℝ) : ℝ :=
+@[expose] noncomputable def multiTraitGamma {n : ℕ} (p : MultiTraitParams n)
+    (Θ : Fin n → ℝ) : ℝ :=
   multiTraitBirth p Θ / multiTraitComp p Θ
 
 /-- Definitional unfolding of `multiTraitGamma`. -/
@@ -416,8 +403,8 @@ lemma multiTraitGamma_apply {n : ℕ} (p : MultiTraitParams n) (Θ : Fin n → �
 /-- Fisher information matrix $I(\Theta) \in \mathbb{R}^{n \times n}$ of the multi-trait
 Darwinian system with $(i, j)$-entry
 $\delta_{ij}/w_i^2 + \kappa_i \kappa_j \Gamma_{\mathbf{U}}(\Theta)$. -/
-noncomputable def multiTraitFisherMatrix {n : ℕ} (p : MultiTraitParams n) (Θ : Fin n → ℝ) :
-    Matrix (Fin n) (Fin n) ℝ :=
+@[expose] noncomputable def multiTraitFisherMatrix {n : ℕ} (p : MultiTraitParams n)
+    (Θ : Fin n → ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun i j ↦
     (if i = j then 1 / (p.w i) ^ 2 else 0) + p.κ i * p.κ j * multiTraitGamma p Θ
 
@@ -459,8 +446,9 @@ theorem integral_Ioi_mul_multiTraitG {n : ℕ} (p : MultiTraitParams n) (hc : 0 
     TauCeti.Probability.integral_id_expMeasure hcpos]
   field_simp [hc0]
 
-/-- Integral formula evaluating the $(i, j)$-entry of `multiTraitFisherMatrix p Θ` via the
-half-line integral $\int_0^\infty x G(x, \Theta)\,dx$ when $0 < c_0$. -/
+/-- Integral formula for Theorem 3.6 (Equation (3.9))
+evaluating the $(i, j)$-entry of `multiTraitFisherMatrix p Θ` via $\int_0^\infty x G(x, \Theta)\,dx$
+when $0 < c_0$. -/
 theorem appendixB_integral_formula {n : ℕ} (p : MultiTraitParams n) (hc : 0 < p.c₀)
     (Θ : Fin n → ℝ) (i j : Fin n) :
     (if i = j then 1 / (p.w i) ^ 2 else 0) +
@@ -577,34 +565,28 @@ end FisherInformationMatrix
 section GeneralFixedPoints
 
 /-- Row-normalized matrix ratio $\tilde{\mu}_{ji} = \sigma_{ji} / \sigma_{jj}$. -/
-noncomputable def rowRatio {n : ℕ} (p : MultiTraitParams n) (j i : Fin n) : ℝ :=
+@[expose] noncomputable def rowRatio {n : ℕ} (p : MultiTraitParams n) (j i : Fin n) : ℝ :=
   p.«Σ» j i / p.«Σ» j j
 
 /-- Definitional unfolding of `rowRatio`. -/
 lemma rowRatio_def {n : ℕ} (p : MultiTraitParams n) (j i : Fin n) :
-    rowRatio p j i = p.«Σ» j i / p.«Σ» j j :=
-  rfl
+    rowRatio p j i = p.«Σ» j i / p.«Σ» j j := rfl
 
 /-- Evaluation lemma for `rowRatio`. -/
-@[simp]
-lemma rowRatio_apply {n : ℕ} (p : MultiTraitParams n) (j i : Fin n) :
-    rowRatio p j i = p.«Σ» j i / p.«Σ» j j :=
-  rfl
+@[simp] lemma rowRatio_apply {n : ℕ} (p : MultiTraitParams n) (j i : Fin n) :
+    rowRatio p j i = p.«Σ» j i / p.«Σ» j j := rfl
 
 /-- Weighted sensitivity sum $\nu_j = \sum_{i=1}^n \tilde{\mu}_{ji} \kappa_i$. -/
-noncomputable def rowNu {n : ℕ} (p : MultiTraitParams n) (j : Fin n) : ℝ :=
+@[expose] noncomputable def rowNu {n : ℕ} (p : MultiTraitParams n) (j : Fin n) : ℝ :=
   ∑ i : Fin n, rowRatio p j i * p.κ i
 
 /-- Definitional unfolding of `rowNu`. -/
 lemma rowNu_def {n : ℕ} (p : MultiTraitParams n) (j : Fin n) :
-    rowNu p j = ∑ i : Fin n, rowRatio p j i * p.κ i :=
-  rfl
+    rowNu p j = ∑ i : Fin n, rowRatio p j i * p.κ i := rfl
 
 /-- Evaluation lemma for `rowNu`. -/
-@[simp]
-lemma rowNu_apply {n : ℕ} (p : MultiTraitParams n) (j : Fin n) :
-    rowNu p j = ∑ i : Fin n, rowRatio p j i * p.κ i :=
-  rfl
+@[simp] lemma rowNu_apply {n : ℕ} (p : MultiTraitParams n) (j : Fin n) :
+    rowNu p j = ∑ i : Fin n, rowRatio p j i * p.κ i := rfl
 
 /-- When $\sigma_{jj} \neq 0$, $\nu_j = \kappa_j + \sum_{i \neq j} \tilde{\mu}_{ji} \kappa_i$. -/
 theorem rowNu_eq_add_sum_erase {n : ℕ} {p : MultiTraitParams n} {j : Fin n}
@@ -616,39 +598,36 @@ theorem rowNu_eq_add_sum_erase {n : ℕ} {p : MultiTraitParams n} {j : Fin n}
 
 /-- Row discriminant $\xi_{nj} = \frac{1}{\nu_j^2} \sum_{i=1}^n \frac{\tilde{\mu}_{ji}^2}{w_i^2} +
 2 \ln(b_0)$. -/
-noncomputable def rowDiscriminant {n : ℕ} (p : MultiTraitParams n) (j : Fin n) : ℝ :=
+@[expose] noncomputable def rowDiscriminant {n : ℕ} (p : MultiTraitParams n) (j : Fin n) : ℝ :=
   (1 / (rowNu p j) ^ 2) * ∑ i : Fin n, (rowRatio p j i) ^ 2 / (p.w i) ^ 2 + 2 * Real.log p.b₀
 
 /-- Definitional unfolding of `rowDiscriminant`. -/
 lemma rowDiscriminant_def {n : ℕ} (p : MultiTraitParams n) (j : Fin n) :
     rowDiscriminant p j =
-      (1 / (rowNu p j) ^ 2) * ∑ i : Fin n, (rowRatio p j i) ^ 2 / (p.w i) ^ 2 + 2 * Real.log p.b₀ :=
-  rfl
+      (1 / (rowNu p j) ^ 2) * ∑ i : Fin n, (rowRatio p j i) ^ 2 / (p.w i) ^ 2 +
+        2 * Real.log p.b₀ := rfl
 
 /-- Evaluation lemma for `rowDiscriminant`. -/
-@[simp]
-lemma rowDiscriminant_apply {n : ℕ} (p : MultiTraitParams n) (j : Fin n) :
+@[simp] lemma rowDiscriminant_apply {n : ℕ} (p : MultiTraitParams n) (j : Fin n) :
     rowDiscriminant p j =
-      (1 / (rowNu p j) ^ 2) * ∑ i : Fin n, (rowRatio p j i) ^ 2 / (p.w i) ^ 2 + 2 * Real.log p.b₀ :=
-  rfl
+      (1 / (rowNu p j) ^ 2) * ∑ i : Fin n, (rowRatio p j i) ^ 2 / (p.w i) ^ 2 +
+        2 * Real.log p.b₀ := rfl
 
 /-- Equilibrium population density $x_*(\Theta) = (\ln b_0 - \sum_{i=1}^n \theta_i^2 / (2 w_i^2)) /
 c_{\mathbf{U}}(\Theta)$. -/
-noncomputable def multiTraitEquilX {n : ℕ} (p : MultiTraitParams n) (Θ : Fin n → ℝ) : ℝ :=
+@[expose] noncomputable def multiTraitEquilX {n : ℕ} (p : MultiTraitParams n)
+    (Θ : Fin n → ℝ) : ℝ :=
   (Real.log p.b₀ - ∑ i : Fin n, (Θ i) ^ 2 / (2 * (p.w i) ^ 2)) / multiTraitComp p Θ
 
 /-- Definitional unfolding of `multiTraitEquilX`. -/
 lemma multiTraitEquilX_def {n : ℕ} (p : MultiTraitParams n) (Θ : Fin n → ℝ) :
     multiTraitEquilX p Θ =
-      (Real.log p.b₀ - ∑ i : Fin n, (Θ i) ^ 2 / (2 * (p.w i) ^ 2)) / multiTraitComp p Θ :=
-  rfl
+      (Real.log p.b₀ - ∑ i : Fin n, (Θ i) ^ 2 / (2 * (p.w i) ^ 2)) / multiTraitComp p Θ := rfl
 
 /-- Evaluation lemma for `multiTraitEquilX`. -/
-@[simp]
-lemma multiTraitEquilX_apply {n : ℕ} (p : MultiTraitParams n) (Θ : Fin n → ℝ) :
+@[simp] lemma multiTraitEquilX_apply {n : ℕ} (p : MultiTraitParams n) (Θ : Fin n → ℝ) :
     multiTraitEquilX p Θ =
-      (Real.log p.b₀ - ∑ i : Fin n, (Θ i) ^ 2 / (2 * (p.w i) ^ 2)) / multiTraitComp p Θ :=
-  rfl
+      (Real.log p.b₀ - ∑ i : Fin n, (Θ i) ^ 2 / (2 * (p.w i) ^ 2)) / multiTraitComp p Θ := rfl
 
 /-- Characterization of $G(x, \Theta) = 1$ via $x = x_*(\Theta)$ when $0 < b_0$ and $0 < c_0$. -/
 theorem multiTraitG_eq_one_iff {n : ℕ} {p : MultiTraitParams n} (hb : 0 < p.b₀) (hc : 0 < p.c₀)
@@ -734,12 +713,16 @@ theorem nontrivial_fixedPoint_ellipsoid {n : ℕ} {p : MultiTraitParams n} (hc :
     exact add_eq_left.mp hΘ_eq
   have hrow : ∑ i : Fin n, p.«Σ» j i * multiTraitScoreG p (multiTraitEquilX p Θ) Θ i = 0 :=
     congrFun hmul j
+  have hdiag : p.«Σ» j j ≠ 0 := by
+    intro h0
+    apply hν
+    simp [rowNu_apply, rowRatio_apply, h0]
   have hratio :
       ∑ i : Fin n, rowRatio p j i * multiTraitScoreG p (multiTraitEquilX p Θ) Θ i = 0 := by
     have hdiv :
         (∑ i : Fin n, p.«Σ» j i * multiTraitScoreG p (multiTraitEquilX p Θ) Θ i) /
           p.«Σ» j j = 0 := by
-      rw [hrow, zero_div]
+      rw [hrow, div_eq_zero_iff]; exact Or.inl rfl
     simpa only [Finset.sum_div, rowRatio_apply, div_mul_eq_mul_div] using hdiv
   rw [rowRatio_dot_scoreG_eq_completing_square p hc Θ j hν] at hratio
   have hhalf : -(rowNu p j / 2) ≠ 0 := neg_ne_zero.mpr (div_ne_zero hν two_ne_zero)
@@ -791,8 +774,9 @@ theorem nontrivial_fixedPoint_trichotomy_pos {n : ℕ} {p : MultiTraitParams n} 
     nontrivial_fixedPoint_ellipsoid hc hs hfix hν⟩
 
 /-- Rank-one converse: when every row of $\Sigma$ is a scalar multiple of row $j$, any trait
-vector $\Theta$ satisfying the ellipsoid equation with $x_*(\Theta) \neq 0$ produces a genuine
-nontrivial fixed point $(x_*(\Theta), \Theta)$ of `multiTraitStep p`. -/
+vector $\Theta$ satisfying the ellipsoid equation produces a fixed point
+$(x_*(\Theta), \Theta)$ of `multiTraitStep p` (which is nontrivial whenever
+$x_*(\Theta) \neq 0$). -/
 theorem nontrivial_fixedPoint_of_rankOne_row {n : ℕ} {p : MultiTraitParams n} (hb : 0 < p.b₀)
     (hc : 0 < p.c₀) {j : Fin n} (hdiag : p.«Σ» j j ≠ 0) (hν : rowNu p j ≠ 0)
     (hrank : ∀ r c : Fin n, p.«Σ» r c = (p.«Σ» r j / p.«Σ» j j) * p.«Σ» j c)
@@ -824,12 +808,76 @@ theorem nontrivial_fixedPoint_of_rankOne_row {n : ℕ} {p : MultiTraitParams n} 
     rw [Finset.sum_congr rfl fun c _ ↦ hterm c, ← Finset.mul_sum, hrow0, mul_zero]
   simp only [multiTraitStep_apply, hG1, mul_one, hmulVec0, add_zero]
 
+/-- Zero-discriminant existence and uniqueness in Proposition 3.7 (`Paper1_edited.tex:600`):
+when $\mathrm{rank}(\Sigma) = 1$ (every row is a scalar multiple of row $j$ with
+$\sigma_{jj} \neq 0$, $\nu_j \neq 0$) and $\xi_{nj} = 0$, the unique nontrivial fixed point of
+`multiTraitStep p` is $(x_*(\Theta_*), \Theta_*)$ with $\theta_{*i} = -\tilde{\mu}_{ji}/\nu_j$
+and $x_*(\Theta_*) < 0$ (hence $x_*(\Theta_*) \neq 0$). -/
+theorem nontrivial_fixedPoint_zero_iff_of_rankOne {n : ℕ} {p : MultiTraitParams n}
+    (hb : 0 < p.b₀) (hc : 0 < p.c₀) (hw : ∀ i, p.w i ≠ 0) {j : Fin n}
+    (hdiag : p.«Σ» j j ≠ 0) (hν : rowNu p j ≠ 0) (hξ : rowDiscriminant p j = 0)
+    (hrank : ∀ r c : Fin n, p.«Σ» r c = (p.«Σ» r j / p.«Σ» j j) * p.«Σ» j c) :
+    let ΘStar : Fin n → ℝ := fun i ↦ -rowRatio p j i / rowNu p j
+    multiTraitEquilX p ΘStar < 0 ∧
+      multiTraitEquilX p ΘStar ≠ 0 ∧
+      ∀ s : ℝ × (Fin n → ℝ),
+        (s.1 ≠ 0 ∧ multiTraitStep p s = s) ↔ s = (multiTraitEquilX p ΘStar, ΘStar) := by
+  dsimp only
+  set ΘStar : Fin n → ℝ := fun i ↦ -rowRatio p j i / rowNu p j
+  set Ssum : ℝ := ∑ i : Fin n, (rowRatio p j i) ^ 2 / (p.w i) ^ 2
+  have hS_pos : 0 < Ssum := by
+    have hj : 0 < (rowRatio p j j) ^ 2 / (p.w j) ^ 2 := by
+      rw [rowRatio_apply, div_self hdiag, one_pow]
+      exact div_pos one_pos (sq_pos_of_ne_zero (hw j))
+    exact lt_of_lt_of_le hj
+      (Finset.single_le_sum (f := fun i ↦ (rowRatio p j i) ^ 2 / (p.w i) ^ 2)
+        (fun i _ ↦ div_nonneg (sq_nonneg _) (sq_nonneg _)) (Finset.mem_univ j))
+  have hlog : Real.log p.b₀ = -(1 / (2 * (rowNu p j) ^ 2)) * Ssum := by
+    have h0 := hξ
+    rw [rowDiscriminant_apply] at h0
+    have hhalf : (1 / (rowNu p j) ^ 2) * Ssum = 2 * ((1 / (2 * (rowNu p j) ^ 2)) * Ssum) := by
+      ring
+    change (1 / (rowNu p j) ^ 2) * Ssum + 2 * Real.log p.b₀ = 0 at h0
+    linarith
+  have hsum_sq : ∑ i : Fin n, (ΘStar i) ^ 2 / (2 * (p.w i) ^ 2) =
+      (1 / (2 * (rowNu p j) ^ 2)) * Ssum := by
+    have hterm : ∀ i : Fin n,
+        (ΘStar i) ^ 2 / (2 * (p.w i) ^ 2) =
+          (1 / (2 * (rowNu p j) ^ 2)) * ((rowRatio p j i) ^ 2 / (p.w i) ^ 2) := by
+      intro i
+      simp only [ΘStar]
+      ring
+    rw [Finset.sum_congr rfl fun i _ ↦ hterm i, ← Finset.mul_sum]
+  have hx_neg : multiTraitEquilX p ΘStar < 0 := by
+    rw [multiTraitEquilX_apply, hlog, hsum_sq]
+    refine div_neg_of_neg_of_pos ?_ (multiTraitComp_pos hc ΘStar)
+    have hnum : -(1 / (2 * (rowNu p j) ^ 2)) * Ssum - (1 / (2 * (rowNu p j) ^ 2)) * Ssum =
+        -(Ssum / (rowNu p j) ^ 2) := by ring
+    rw [hnum]
+    exact neg_neg_iff_pos.mpr (div_pos hS_pos (sq_pos_of_ne_zero hν))
+  have hx_ne : multiTraitEquilX p ΘStar ≠ 0 := hx_neg.ne
+  refine ⟨hx_neg, hx_ne, fun ⟨x, Θ⟩ ↦ ?_⟩
+  constructor
+  · rintro ⟨hx, hfix⟩
+    obtain ⟨hcoords, hx_eq⟩ := nontrivial_fixedPoint_trichotomy_zero hc hw hν hξ hx hfix
+    have hΘ : Θ = ΘStar := funext hcoords
+    have hx' : x = multiTraitEquilX p ΘStar := hΘ ▸ hx_eq
+    exact Prod.ext hx' hΘ
+  · intro heq
+    cases heq
+    refine ⟨hx_ne, nontrivial_fixedPoint_of_rankOne_row hb hc hdiag hν hrank ?_⟩
+    have hterm0 : ∀ i : Fin n,
+        (1 / (p.w i) ^ 2) * (ΘStar i + rowRatio p j i / rowNu p j) ^ 2 = 0 := by
+      intro i
+      simp [ΘStar, neg_div]
+    rw [Finset.sum_eq_zero fun i _ ↦ hterm0 i, hξ]
+
 end GeneralFixedPoints
 
 section TwoTraitSpecialization
 
 /-- Two-trait cross-sensitivity ratio $\mu_1 = \sigma_{21} / \sigma_{22}$. -/
-noncomputable def twoTraitMu1 (p : MultiTraitParams 2) : ℝ :=
+@[expose] noncomputable def twoTraitMu1 (p : MultiTraitParams 2) : ℝ :=
   p.«Σ» 1 0 / p.«Σ» 1 1
 
 /-- Definitional unfolding of `twoTraitMu1`. -/
@@ -840,7 +888,7 @@ lemma twoTraitMu1_def (p : MultiTraitParams 2) : twoTraitMu1 p = p.«Σ» 1 0 / 
 lemma twoTraitMu1_apply (p : MultiTraitParams 2) : twoTraitMu1 p = p.«Σ» 1 0 / p.«Σ» 1 1 := rfl
 
 /-- Two-trait cross-sensitivity ratio $\mu_2 = \sigma_{12} / \sigma_{11}$. -/
-noncomputable def twoTraitMu2 (p : MultiTraitParams 2) : ℝ :=
+@[expose] noncomputable def twoTraitMu2 (p : MultiTraitParams 2) : ℝ :=
   p.«Σ» 0 1 / p.«Σ» 0 0
 
 /-- Definitional unfolding of `twoTraitMu2`. -/
@@ -851,20 +899,18 @@ lemma twoTraitMu2_def (p : MultiTraitParams 2) : twoTraitMu2 p = p.«Σ» 0 1 / 
 lemma twoTraitMu2_apply (p : MultiTraitParams 2) : twoTraitMu2 p = p.«Σ» 0 1 / p.«Σ» 0 0 := rfl
 
 /-- Row-1 weighted sensitivity $\nu = \kappa_1 + \mu_2 \kappa_2$ in the two-trait model. -/
-noncomputable def twoTraitNu (p : MultiTraitParams 2) : ℝ :=
+@[expose] noncomputable def twoTraitNu (p : MultiTraitParams 2) : ℝ :=
   p.κ 0 + twoTraitMu2 p * p.κ 1
 
 /-- Definitional unfolding of `twoTraitNu`. -/
 lemma twoTraitNu_def (p : MultiTraitParams 2) : twoTraitNu p = p.κ 0 + twoTraitMu2 p * p.κ 1 := rfl
 
 /-- Evaluation lemma for `twoTraitNu`. -/
-@[simp]
-lemma twoTraitNu_apply (p : MultiTraitParams 2) :
-    twoTraitNu p = p.κ 0 + twoTraitMu2 p * p.κ 1 :=
-  rfl
+@[simp] lemma twoTraitNu_apply (p : MultiTraitParams 2) :
+    twoTraitNu p = p.κ 0 + twoTraitMu2 p * p.κ 1 := rfl
 
 /-- Two-trait discriminant $\xi_2 = \nu^{-2}(w_1^{-2} + \mu_2^2 w_2^{-2}) + 2 \ln(b_0)$. -/
-noncomputable def twoTraitDiscriminant (p : MultiTraitParams 2) : ℝ :=
+@[expose] noncomputable def twoTraitDiscriminant (p : MultiTraitParams 2) : ℝ :=
   (1 / (twoTraitNu p) ^ 2) * (1 / (p.w 0) ^ 2 + (twoTraitMu2 p) ^ 2 / (p.w 1) ^ 2) +
     2 * Real.log p.b₀
 
@@ -872,46 +918,37 @@ noncomputable def twoTraitDiscriminant (p : MultiTraitParams 2) : ℝ :=
 lemma twoTraitDiscriminant_def (p : MultiTraitParams 2) :
     twoTraitDiscriminant p =
       (1 / (twoTraitNu p) ^ 2) * (1 / (p.w 0) ^ 2 + (twoTraitMu2 p) ^ 2 / (p.w 1) ^ 2) +
-        2 * Real.log p.b₀ :=
-  rfl
+        2 * Real.log p.b₀ := rfl
 
 /-- Evaluation lemma for `twoTraitDiscriminant`. -/
-@[simp]
-lemma twoTraitDiscriminant_apply (p : MultiTraitParams 2) :
+@[simp] lemma twoTraitDiscriminant_apply (p : MultiTraitParams 2) :
     twoTraitDiscriminant p =
       (1 / (twoTraitNu p) ^ 2) * (1 / (p.w 0) ^ 2 + (twoTraitMu2 p) ^ 2 / (p.w 1) ^ 2) +
-        2 * Real.log p.b₀ :=
-  rfl
+        2 * Real.log p.b₀ := rfl
 
 /-- First semi-axis $a = |w_1|\sqrt{\xi_2}$ of the two-trait equilibrium ellipse. -/
-noncomputable def twoTraitSemiAxisA (p : MultiTraitParams 2) : ℝ :=
+@[expose] noncomputable def twoTraitSemiAxisA (p : MultiTraitParams 2) : ℝ :=
   |p.w 0| * Real.sqrt (twoTraitDiscriminant p)
 
 /-- Definitional unfolding of `twoTraitSemiAxisA`. -/
 lemma twoTraitSemiAxisA_def (p : MultiTraitParams 2) :
-    twoTraitSemiAxisA p = |p.w 0| * Real.sqrt (twoTraitDiscriminant p) :=
-  rfl
+    twoTraitSemiAxisA p = |p.w 0| * Real.sqrt (twoTraitDiscriminant p) := rfl
 
 /-- Evaluation lemma for `twoTraitSemiAxisA`. -/
-@[simp]
-lemma twoTraitSemiAxisA_apply (p : MultiTraitParams 2) :
-    twoTraitSemiAxisA p = |p.w 0| * Real.sqrt (twoTraitDiscriminant p) :=
-  rfl
+@[simp] lemma twoTraitSemiAxisA_apply (p : MultiTraitParams 2) :
+    twoTraitSemiAxisA p = |p.w 0| * Real.sqrt (twoTraitDiscriminant p) := rfl
 
 /-- Second semi-axis $b = |w_2|\sqrt{\xi_2}$ of the two-trait equilibrium ellipse. -/
-noncomputable def twoTraitSemiAxisB (p : MultiTraitParams 2) : ℝ :=
+@[expose] noncomputable def twoTraitSemiAxisB (p : MultiTraitParams 2) : ℝ :=
   |p.w 1| * Real.sqrt (twoTraitDiscriminant p)
 
 /-- Definitional unfolding of `twoTraitSemiAxisB`. -/
 lemma twoTraitSemiAxisB_def (p : MultiTraitParams 2) :
-    twoTraitSemiAxisB p = |p.w 1| * Real.sqrt (twoTraitDiscriminant p) :=
-  rfl
+    twoTraitSemiAxisB p = |p.w 1| * Real.sqrt (twoTraitDiscriminant p) := rfl
 
 /-- Evaluation lemma for `twoTraitSemiAxisB`. -/
-@[simp]
-lemma twoTraitSemiAxisB_apply (p : MultiTraitParams 2) :
-    twoTraitSemiAxisB p = |p.w 1| * Real.sqrt (twoTraitDiscriminant p) :=
-  rfl
+@[simp] lemma twoTraitSemiAxisB_apply (p : MultiTraitParams 2) :
+    twoTraitSemiAxisB p = |p.w 1| * Real.sqrt (twoTraitDiscriminant p) := rfl
 
 /-- Determinant vanishing for a $2 \times 2$ matrix $\Sigma$ with nonzero diagonal entries:
 $\det \Sigma = 0 \iff \sigma_{11}\sigma_{22} = \sigma_{12}\sigma_{21}$. -/
@@ -990,6 +1027,34 @@ theorem twoTrait_trichotomy_zero {p : MultiTraitParams 2} (hc : 0 < p.c₀) (hw0
   · have h1 := hcoords 1
     rw [rowRatio_apply, rowNu_zero_eq_twoTraitNu h00] at h1
     rwa [twoTraitMu2_apply]
+
+/-- Zero-discriminant existence and uniqueness in Corollary 3.8 (`Paper1_edited.tex:649`):
+when $\sigma_{11} \neq 0$, $\det \Sigma = 0$, $\nu \neq 0$, and $\xi_2 = 0$, the unique
+nontrivial fixed point of the two-trait system (Equation (3.12)) is $(x_*(\Theta_*), \Theta_*)$
+with $\Theta_* = (-1/\nu, -\mu_2/\nu)$ and $x_*(\Theta_*) < 0$ (hence $x_*(\Theta_*) \neq 0$). -/
+theorem twoTrait_fixedPoint_zero_iff {p : MultiTraitParams 2} (hb : 0 < p.b₀) (hc : 0 < p.c₀)
+    (hw0 : p.w 0 ≠ 0) (hw1 : p.w 1 ≠ 0) (h00 : p.«Σ» 0 0 ≠ 0) (hdet : (p.«Σ»).det = 0)
+    (hν : twoTraitNu p ≠ 0) (hξ : twoTraitDiscriminant p = 0) :
+    let ΘStar : Fin 2 → ℝ := fun i ↦
+      if i = 0 then -1 / twoTraitNu p else -twoTraitMu2 p / twoTraitNu p
+    multiTraitEquilX p ΘStar < 0 ∧
+      multiTraitEquilX p ΘStar ≠ 0 ∧
+      ∀ s : ℝ × (Fin 2 → ℝ),
+        (s.1 ≠ 0 ∧ multiTraitStep p s = s) ↔ s = (multiTraitEquilX p ΘStar, ΘStar) := by
+  dsimp only
+  have hw : ∀ i : Fin 2, p.w i ≠ 0 := fun i ↦ by fin_cases i <;> assumption
+  have hν0 : rowNu p 0 ≠ 0 := by rwa [rowNu_zero_eq_twoTraitNu h00]
+  have hξ0 : rowDiscriminant p 0 = 0 := by rwa [rowDiscriminant_zero_eq_twoTraitDiscriminant h00]
+  have hmain := nontrivial_fixedPoint_zero_iff_of_rankOne hb hc hw h00 hν0 hξ0
+    (twoTrait_rankOne_row_zero h00 hdet)
+  have hΘ_eq : (fun i : Fin 2 ↦ -rowRatio p 0 i / rowNu p 0) =
+      fun i : Fin 2 ↦ if i = 0 then -1 / twoTraitNu p else -twoTraitMu2 p / twoTraitNu p := by
+    rw [rowNu_zero_eq_twoTraitNu h00]
+    ext i
+    fin_cases i
+    · simp [rowRatio_apply, div_self h00]
+    · simp [rowRatio_apply, twoTraitMu2_apply]
+  simpa only [hΘ_eq] using hmain
 
 /-- Positive-discriminant ellipse characterization in two traits: when $0 < \xi_2$,
 $\det \Sigma = 0$, and $x_*(\Theta) \neq 0$, $(x_*(\Theta), \Theta)$ is a fixed point if and only
@@ -1197,6 +1262,48 @@ theorem twoTrait_numerical_example_fixedPoint :
     (by norm_num [p]) (by norm_num [p]) hdet (by linarith) hξ_pos ΘStar).mpr hell
   exact ⟨hdet, hν, hξ_pos, hx_pos, hfix⟩
 
+/-- Sharpness of the non-degeneracy hypothesis `twoTraitNu p ≠ 0` in Corollary 3.8
+(`Paper1_edited.tex:637`): even when $\kappa_1, \kappa_2 > 0$, $\sigma_{11}, \sigma_{22} \neq 0$,
+and $\det \Sigma = 0$, taking $\kappa = (1, 1)$ and $\Sigma = \begin{pmatrix} 1 & -1 \\ -1 & 1
+\end{pmatrix}$ yields $\nu = 0$ and an entire unbounded line of nontrivial equilibria
+$(x_*(t, t), (t, t))$. -/
+theorem twoTrait_nu_zero_counterexample :
+    let p : MultiTraitParams 2 := {
+      b₀ := Real.exp 1
+      c₀ := 1
+      w := fun _ ↦ 1
+      κ := fun _ ↦ 1
+      u := fun _ ↦ 0
+      «Σ» := Matrix.of fun i j ↦ if i = j then 1 else -1
+    }
+    0 < p.b₀ ∧ 0 < p.c₀ ∧ p.w 0 ≠ 0 ∧ p.w 1 ≠ 0 ∧ 0 < p.κ 0 ∧ 0 < p.κ 1 ∧
+      p.«Σ» 0 0 ≠ 0 ∧ p.«Σ» 1 1 ≠ 0 ∧ (p.«Σ»).det = 0 ∧ twoTraitNu p = 0 ∧
+      0 < multiTraitEquilX p (fun _ ↦ 0) ∧
+      ∀ t : ℝ, multiTraitStep p (multiTraitEquilX p (fun _ ↦ t), fun _ ↦ t) =
+        (multiTraitEquilX p (fun _ ↦ t), fun _ ↦ t) := by
+  intro p
+  have hb0 : 0 < p.b₀ := Real.exp_pos 1
+  have hc0 : 0 < p.c₀ := by norm_num [p]
+  have hdet : (p.«Σ»).det = 0 := by
+    rw [Matrix.det_fin_two]
+    norm_num [p]
+  have hν0 : twoTraitNu p = 0 := by
+    norm_num [twoTraitNu_apply, twoTraitMu2_apply, p]
+  have hx0_pos : 0 < multiTraitEquilX p (fun _ ↦ 0) := by
+    simp [multiTraitEquilX_apply, multiTraitComp_apply, p]
+  refine ⟨hb0, hc0, by norm_num [p], by norm_num [p], by norm_num [p], by norm_num [p],
+    by norm_num [p], by norm_num [p], hdet, hν0, hx0_pos, fun t ↦ ?_⟩
+  have hG1 : multiTraitG p (multiTraitEquilX p (fun _ ↦ t)) (fun _ ↦ t) = 1 :=
+    (multiTraitG_eq_one_iff hb0 hc0 (multiTraitEquilX p (fun _ ↦ t)) (fun _ ↦ t)).mpr rfl
+  have hmulVec0 :
+      p.«Σ».mulVec (multiTraitScoreG p (multiTraitEquilX p (fun _ ↦ t)) (fun _ ↦ t)) = 0 := by
+    ext i
+    fin_cases i <;>
+    · simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two, multiTraitScoreG_apply,
+        Pi.zero_apply, p]
+      norm_num
+  simp only [multiTraitStep_apply, hG1, mul_one, hmulVec0, add_zero]
+
 end TwoTraitSpecialization
 
 section DiscussionFactorization
@@ -1204,7 +1311,7 @@ section DiscussionFactorization
 /-- Two-trait equilibrium density function
 $f(u, v) = (\ln(b_0) - u^2/(2 w_1^2) - v^2/(2 w_2^2)) / (c_0 \exp(-\kappa_1(u - u_1) -
 \kappa_2(v - u_2)))$. -/
-noncomputable def twoTraitEquilDensity (p : MultiTraitParams 2) (u v : ℝ) : ℝ :=
+@[expose] noncomputable def twoTraitEquilDensity (p : MultiTraitParams 2) (u v : ℝ) : ℝ :=
   (Real.log p.b₀ - u ^ 2 / (2 * (p.w 0) ^ 2) - v ^ 2 / (2 * (p.w 1) ^ 2)) /
     (p.c₀ * Real.exp (-p.κ 0 * (u - p.u 0) - p.κ 1 * (v - p.u 1)))
 
@@ -1212,33 +1319,27 @@ noncomputable def twoTraitEquilDensity (p : MultiTraitParams 2) (u v : ℝ) : �
 lemma twoTraitEquilDensity_def (p : MultiTraitParams 2) (u v : ℝ) :
     twoTraitEquilDensity p u v =
       (Real.log p.b₀ - u ^ 2 / (2 * (p.w 0) ^ 2) - v ^ 2 / (2 * (p.w 1) ^ 2)) /
-        (p.c₀ * Real.exp (-p.κ 0 * (u - p.u 0) - p.κ 1 * (v - p.u 1))) :=
-  rfl
+        (p.c₀ * Real.exp (-p.κ 0 * (u - p.u 0) - p.κ 1 * (v - p.u 1))) := rfl
 
 /-- Evaluation lemma for `twoTraitEquilDensity`. -/
-@[simp]
-lemma twoTraitEquilDensity_apply (p : MultiTraitParams 2) (u v : ℝ) :
+@[simp] lemma twoTraitEquilDensity_apply (p : MultiTraitParams 2) (u v : ℝ) :
     twoTraitEquilDensity p u v =
       (Real.log p.b₀ - u ^ 2 / (2 * (p.w 0) ^ 2) - v ^ 2 / (2 * (p.w 1) ^ 2)) /
-        (p.c₀ * Real.exp (-p.κ 0 * (u - p.u 0) - p.κ 1 * (v - p.u 1))) :=
-  rfl
+        (p.c₀ * Real.exp (-p.κ 0 * (u - p.u 0) - p.κ 1 * (v - p.u 1))) := rfl
 
 /-- Downward-bending paraboloid $f_*(u, v) = \ln(b_0) - u^2/(2 w_1^2) - v^2/(2 w_2^2)$. -/
-noncomputable def twoTraitParaboloid (p : MultiTraitParams 2) (u v : ℝ) : ℝ :=
+@[expose] noncomputable def twoTraitParaboloid (p : MultiTraitParams 2) (u v : ℝ) : ℝ :=
   Real.log p.b₀ - u ^ 2 / (2 * (p.w 0) ^ 2) - v ^ 2 / (2 * (p.w 1) ^ 2)
 
 /-- Definitional unfolding of `twoTraitParaboloid`. -/
 lemma twoTraitParaboloid_def (p : MultiTraitParams 2) (u v : ℝ) :
     twoTraitParaboloid p u v =
-      Real.log p.b₀ - u ^ 2 / (2 * (p.w 0) ^ 2) - v ^ 2 / (2 * (p.w 1) ^ 2) :=
-  rfl
+      Real.log p.b₀ - u ^ 2 / (2 * (p.w 0) ^ 2) - v ^ 2 / (2 * (p.w 1) ^ 2) := rfl
 
 /-- Evaluation lemma for `twoTraitParaboloid`. -/
-@[simp]
-lemma twoTraitParaboloid_apply (p : MultiTraitParams 2) (u v : ℝ) :
+@[simp] lemma twoTraitParaboloid_apply (p : MultiTraitParams 2) (u v : ℝ) :
     twoTraitParaboloid p u v =
-      Real.log p.b₀ - u ^ 2 / (2 * (p.w 0) ^ 2) - v ^ 2 / (2 * (p.w 1) ^ 2) :=
-  rfl
+      Real.log p.b₀ - u ^ 2 / (2 * (p.w 0) ^ 2) - v ^ 2 / (2 * (p.w 1) ^ 2) := rfl
 
 /-- Agreement of `twoTraitEquilDensity p u v` with `multiTraitEquilX p` evaluated at the trait
 vector $(u, v)$. -/
@@ -1259,30 +1360,24 @@ theorem twoTraitEquilDensity_eq_factorization (p : MultiTraitParams 2) (u v : �
   rw [twoTraitEquilDensity_apply, twoTraitParaboloid_apply, div_eq_mul_inv, mul_inv,
     ← Real.exp_neg]
   have hexp : -(-p.κ 0 * (u - p.u 0) - p.κ 1 * (v - p.u 1)) =
-      p.κ 0 * (u - p.u 0) + p.κ 1 * (v - p.u 1) := by
-    ring
-  rw [hexp]
-  ring
+      p.κ 0 * (u - p.u 0) + p.κ 1 * (v - p.u 1) := by ring
+  rw [hexp]; ring
 
 /-- Positivity of the exponential factor
 $(u, v) \mapsto \exp(\kappa_1(u - u_1) + \kappa_2(v - u_2))$. -/
 theorem twoTraitExpFactor_pos (p : MultiTraitParams 2) (u v : ℝ) :
     0 < Real.exp (p.κ 0 * (u - p.u 0) + p.κ 1 * (v - p.u 1)) :=
-  Real.exp_pos _
+  Real.exp_pos (p.κ 0 * (u - p.u 0) + p.κ 1 * (v - p.u 1))
 
 /-- Strict monotonicity of the exponential factor in $u$ when $\kappa_1 > 0$. -/
 theorem twoTraitExpFactor_strictMono_left {p : MultiTraitParams 2} (hκ0 : 0 < p.κ 0) (v : ℝ) :
     StrictMono fun u ↦ Real.exp (p.κ 0 * (u - p.u 0) + p.κ 1 * (v - p.u 1)) := by
-  intro u₁ u₂ hu
-  rw [Real.exp_lt_exp]
-  nlinarith
+  intro u₁ u₂ hu; rw [Real.exp_lt_exp]; nlinarith
 
 /-- Strict monotonicity of the exponential factor in $v$ when $\kappa_2 > 0$. -/
 theorem twoTraitExpFactor_strictMono_right {p : MultiTraitParams 2} (hκ1 : 0 < p.κ 1) (u : ℝ) :
     StrictMono fun v ↦ Real.exp (p.κ 0 * (u - p.u 0) + p.κ 1 * (v - p.u 1)) := by
-  intro v₁ v₂ hv
-  rw [Real.exp_lt_exp]
-  nlinarith
+  intro v₁ v₂ hv; rw [Real.exp_lt_exp]; nlinarith
 
 /-- Global upper bound $f_*(u, v) \le \ln(b_0)$ attained at $(0, 0)$. -/
 theorem twoTraitParaboloid_le_zero_zero (p : MultiTraitParams 2) (u v : ℝ) :
@@ -1302,51 +1397,90 @@ theorem twoTraitParaboloid_lt_zero_zero_of_ne {p : MultiTraitParams 2} (hw0 : p.
   simp only [twoTraitParaboloid_apply, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow,
     zero_div, sub_zero]
   rcases hne with hu0 | hv0
-  · have hpos : 0 < u ^ 2 / (2 * (p.w 0) ^ 2) :=
-      div_pos (sq_pos_of_ne_zero hu0) (by positivity)
+  · have hpos : 0 < u ^ 2 / (2 * (p.w 0) ^ 2) := div_pos (sq_pos_of_ne_zero hu0) (by positivity)
     linarith
-  · have hpos : 0 < v ^ 2 / (2 * (p.w 1) ^ 2) :=
-      div_pos (sq_pos_of_ne_zero hv0) (by positivity)
+  · have hpos : 0 < v ^ 2 / (2 * (p.w 1) ^ 2) := div_pos (sq_pos_of_ne_zero hv0) (by positivity)
     linarith
 
-/-- Counterexample showing that $(0, 0)$ is the unique global maximizer of $f_*(u, v)$ on
-$\mathbb{R}^2$ without maximizing $f(u, v)$ when $\kappa_1, \kappa_2 > 0$ and $b_0 > 1$:
-for $b_0 = e$, $c_0 = 1$, $w_1 = w_2 = 1$, $\kappa_1 = \kappa_2 = 1$, $u_1 = u_2 = 0$, we have
-$f(0, 0) = 1 < \frac{7}{8} e^{1/2} = f(1/2, 0)$. -/
+/-- Constrained counterexample on a valid Corollary 3.8 equilibrium ellipse
+(`Paper1_edited.tex:690-703`): for $b_0 = e^{24/25}$, $c_0 = 1$, $w = (1, 1)$, $\kappa = (4, 1)$,
+$u = (0, 0)$, and $\Sigma = \begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix}$, $(4/5, 4/5)$ is the
+unique constrained maximizer of $f_*$ on the Corollary 3.8 ellipse, yet $(6/5, 0)$ lies on the
+same ellipse and gives strictly larger equilibrium density $f(6/5, 0) > f(4/5, 4/5) > 0$. -/
 theorem discussion_fstar_maximizer_counterexample :
     let p : MultiTraitParams 2 := {
-      b₀ := Real.exp 1
+      b₀ := Real.exp (24 / 25)
       c₀ := 1
       w := fun _ ↦ 1
-      κ := fun _ ↦ 1
+      κ := fun i ↦ if i = 0 then 4 else 1
       u := fun _ ↦ 0
-      «Σ» := 0
+      «Σ» := Matrix.of fun _ _ ↦ 1
     }
-    0 < p.κ 0 ∧
-      0 < p.κ 1 ∧
-      1 < p.b₀ ∧
-      (∀ u v : ℝ, twoTraitParaboloid p u v ≤ twoTraitParaboloid p 0 0) ∧
-      (∀ u v : ℝ, u ≠ 0 ∨ v ≠ 0 → twoTraitParaboloid p u v < twoTraitParaboloid p 0 0) ∧
-      twoTraitEquilDensity p 0 0 < twoTraitEquilDensity p (1 / 2) 0 := by
-  intro p
-  have hb0 : 1 < p.b₀ := Real.one_lt_exp_iff.mpr zero_lt_one
-  have hf0 : twoTraitEquilDensity p 0 0 = 1 := by
-    simp [twoTraitEquilDensity_apply, p]
-  have hf1 : twoTraitEquilDensity p (1 / 2) 0 = (7 / 8) * Real.exp (1 / 2) := by
-    simp only [twoTraitEquilDensity_apply, p, Real.log_exp]
-    rw [div_eq_mul_inv, one_mul, ← Real.exp_neg]
-    norm_num
-  have he1 : (2 : ℝ) < Real.exp 1 := by
-    linarith [Real.add_one_lt_exp (one_ne_zero : (1 : ℝ) ≠ 0)]
-  have hehalf_sq : (Real.exp (1 / 2)) ^ 2 = Real.exp 1 := by
-    rw [← Real.exp_nat_mul]
-    norm_num
-  have hlt : (1 : ℝ) < (7 / 8) * Real.exp (1 / 2) := by
-    nlinarith [Real.exp_pos (1 / 2)]
-  refine ⟨by norm_num [p], by norm_num [p], hb0, twoTraitParaboloid_le_zero_zero p,
-    fun u v ↦ twoTraitParaboloid_lt_zero_zero_of_ne (by norm_num [p]) (by norm_num [p]), ?_⟩
-  rw [hf0, hf1]
-  exact hlt
+    let onEllipse : ℝ → ℝ → Prop := fun θ₁ θ₂ ↦
+      (θ₁ + 1 / twoTraitNu p) ^ 2 / (twoTraitSemiAxisA p) ^ 2 +
+        (θ₂ + twoTraitMu2 p / twoTraitNu p) ^ 2 / (twoTraitSemiAxisB p) ^ 2 = 1
+    (p.«Σ» 0 0 ≠ 0 ∧ p.«Σ» 1 1 ≠ 0 ∧ (p.«Σ»).det = 0 ∧
+        0 < p.κ 0 ∧ 0 < p.κ 1 ∧ twoTraitNu p ≠ 0 ∧ 0 < twoTraitDiscriminant p) ∧
+      (onEllipse (4 / 5) (4 / 5) ∧ onEllipse (6 / 5) 0) ∧
+      (∀ u v : ℝ, onEllipse u v →
+        twoTraitParaboloid p u v ≤ twoTraitParaboloid p (4 / 5) (4 / 5)) ∧
+      (∀ u v : ℝ, onEllipse u v → (u ≠ 4 / 5 ∨ v ≠ 4 / 5) →
+        twoTraitParaboloid p u v < twoTraitParaboloid p (4 / 5) (4 / 5)) ∧
+      (0 < twoTraitEquilDensity p (4 / 5) (4 / 5) ∧
+        twoTraitEquilDensity p (4 / 5) (4 / 5) < twoTraitEquilDensity p (6 / 5) 0) := by
+  intro p onEllipse
+  have hdet : (p.«Σ»).det = 0 := by rw [Matrix.det_fin_two]; norm_num [p]
+  have hμ2 : twoTraitMu2 p = 1 := by norm_num [twoTraitMu2_apply, p]
+  have hν : twoTraitNu p = 5 := by norm_num [twoTraitNu_apply, hμ2, p]
+  have hξ : twoTraitDiscriminant p = 2 := by norm_num [twoTraitDiscriminant_apply, hν, hμ2, p]
+  have ha2 : (twoTraitSemiAxisA p) ^ 2 = 2 := by
+    rw [twoTraitSemiAxisA_apply, mul_pow, Real.sq_sqrt (by linarith)]; norm_num [hξ, p]
+  have hb2 : (twoTraitSemiAxisB p) ^ 2 = 2 := by
+    rw [twoTraitSemiAxisB_apply, mul_pow, Real.sq_sqrt (by linarith)]; norm_num [hξ, p]
+  have hell_iff : ∀ u v : ℝ, onEllipse u v ↔ (u + 1 / 5) ^ 2 + (v + 1 / 5) ^ 2 = 2 := by
+    intro u v; simp only [onEllipse, hν, hμ2, ha2, hb2]
+    constructor <;> intro h <;> linarith
+  have hfstar_on : ∀ u v : ℝ, onEllipse u v → twoTraitParaboloid p u v = (u + v) / 5 := by
+    intro u v hv
+    have hcirc := (hell_iff u v).mp hv
+    simp only [twoTraitParaboloid_apply, p, Real.log_exp]; linarith
+  have hfstar_max : twoTraitParaboloid p (4 / 5) (4 / 5) = 8 / 25 := by
+    simp [twoTraitParaboloid_apply, p]; norm_num
+  have hfstar_le : ∀ u v : ℝ, onEllipse u v →
+      twoTraitParaboloid p u v ≤ twoTraitParaboloid p (4 / 5) (4 / 5) := by
+    intro u v hv; rw [hfstar_on u v hv, hfstar_max]
+    have hcirc := (hell_iff u v).mp hv
+    have hsq : (u + v + 2 / 5) ^ 2 ≤ 4 := by nlinarith [sq_nonneg (u - v)]
+    nlinarith
+  have hfstar_lt : ∀ u v : ℝ, onEllipse u v → (u ≠ 4 / 5 ∨ v ≠ 4 / 5) →
+      twoTraitParaboloid p u v < twoTraitParaboloid p (4 / 5) (4 / 5) := by
+    intro u v hv hne; rw [hfstar_on u v hv, hfstar_max]
+    have hcirc := (hell_iff u v).mp hv
+    have hid : (u + v + 2 / 5) ^ 2 + (u - v) ^ 2 = 4 := by linarith
+    have hne_diff : u + v + 2 / 5 ≠ 2 ∨ u - v ≠ 0 := by
+      by_contra hcon; push Not at hcon
+      rcases hne with h | h <;> apply h <;> linarith
+    rcases hne_diff with h1 | h2
+    · have hle : u + v + 2 / 5 ≤ 2 := by nlinarith [sq_nonneg (u - v)]
+      linarith [lt_of_le_of_ne hle h1]
+    · have hpos : 0 < (u - v) ^ 2 := sq_pos_of_ne_zero h2
+      nlinarith
+  have hf1 : twoTraitEquilDensity p (4 / 5) (4 / 5) = (8 / 25) * Real.exp 4 := by
+    rw [twoTraitEquilDensity_eq_factorization, hfstar_max]; simp [p]; ring_nf
+  have hf2 : twoTraitEquilDensity p (6 / 5) 0 = (6 / 25) * Real.exp 4 * Real.exp (4 / 5) := by
+    rw [twoTraitEquilDensity_eq_factorization]
+    simp only [twoTraitParaboloid_apply, p, Real.log_exp]
+    have hexp : Real.exp (24 / 5) = Real.exp 4 * Real.exp (4 / 5) := by
+      rw [← Real.exp_add]; ring_nf
+    norm_num; rw [hexp]; ring
+  have hexp_gt : (4 : ℝ) / 3 < Real.exp (4 / 5) := by
+    linarith [Real.add_one_lt_exp (by norm_num : (4 / 5 : ℝ) ≠ 0)]
+  refine ⟨⟨by norm_num [p], by norm_num [p], hdet, by norm_num [p], by norm_num [p],
+      by rw [hν]; norm_num, by rw [hξ]; norm_num⟩,
+    ⟨(hell_iff _ _).mpr (by norm_num), (hell_iff _ _).mpr (by norm_num)⟩,
+    hfstar_le, hfstar_lt, ?_, ?_⟩
+  · rw [hf1]; positivity
+  · rw [hf1, hf2]; nlinarith [Real.exp_pos 4]
 
 end DiscussionFactorization
 

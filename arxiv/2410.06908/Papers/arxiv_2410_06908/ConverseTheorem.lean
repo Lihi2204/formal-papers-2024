@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ivan Gadjev, Parvan Parvanov, Rumen
    Uluchev, "Higher Order Approximation of Functions by Modified Goodman-Sharma Operators",
-   arXiv:2410.06908v1, https://arxiv.org/abs/2410.06908v1. Original paper copyright (c) 2024 the
+   arXiv:2410.06908v2, https://arxiv.org/abs/2410.06908v2. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -52,7 +52,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-- `main.tex` (arXiv:2410.06908v1):
+- `main.tex` (arXiv:2410.06908v2):
   Section 1 Theorem 1.2 and following Remark, and Section 4 Proof of Theorem 1.2
   (Eqs. (4.12), (4.13)). Refutes Eq. (4.5) (`main.tex` line 779), which
   omits the factor of $2$ in the negative part (`erratum_eq_4_5_counterexample`);

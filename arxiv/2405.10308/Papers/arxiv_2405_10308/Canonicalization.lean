@@ -110,9 +110,9 @@ def totalLinearOrder : ∀ {bv : Finset V} (L : BoundedLang Sig V bv),
   | _, .forallQ _ L _, bo =>
       liftLinearOrder (L.totalLinearOrder bo) ForallForm.body (fun _ _ h => ForallForm.ext h)
   | _, .existsForallQ _ L _, bo =>
-      liftLinearOrder (lexProdLinearOrder (L.totalLinearOrder bo) inferInstance)
-        (fun φ => (φ.body, φ.quant)) (fun _ _ h => ExistsForallForm.ext
-          (congrArg Prod.snd h) (congrArg Prod.fst h))
+      liftLinearOrder (lexProdLinearOrder inferInstance (L.totalLinearOrder bo))
+        (fun φ => (φ.quant, φ.body)) (fun _ _ h => ExistsForallForm.ext
+          (congrArg Prod.fst h) (congrArg Prod.snd h))
 
 /-- The total order relation `φ ≤_L ψ` induced by `L.BaseOrder`. -/
 @[expose] def TotalLE {bv : Finset V} (L : BoundedLang Sig V bv) (bo : L.BaseOrder)
@@ -915,7 +915,7 @@ private theorem canonProps_all : ∀ {bv : Finset V} (L : BoundedLang Sig V bv) 
     · intro φ ψ hφ hψ hsub
       have hle_b : φ.body ≤ ψ.body := hext _ _ (congrArg ExistsForallForm.body hφ)
         (congrArg ExistsForallForm.body hψ) hsub.1
-      exact liftLinearOrder_le_of_le _ _ _ (lexProdLinearOrder_le_of_le _ _ hle_b hsub.2)
+      exact liftLinearOrder_le_of_le _ _ _ (lexProdLinearOrder_le_of_le _ _ hsub.2 hle_b)
     · have hsub : (BoundedLang.existsForallQ X L hX).canonSet bo ⊆
           (fun p : Quant × L.Form => ExistsForallForm.mk p.1 p.2) ''
             (Set.univ ×ˢ L.canonSet bo) := by
@@ -1199,6 +1199,39 @@ lemma totalLE_orK_iff {bv : Finset V} (L : BoundedLang Sig V bv) (bo : L.BaseOrd
     rcases lt_or_eq_of_le hle with hlt | heq
     · exact Or.inr hlt
     · exact Or.inl (OrKForm.ext heq)
+
+lemma totalLE_existsForallQ_iff {bv X : Finset V} (L : BoundedLang Sig V bv)
+    (hX : Disjoint X bv) (bo : (L.existsForallQ X hX).BaseOrder)
+    (φ ψ : (L.existsForallQ X hX).Form) :
+    (L.existsForallQ X hX).TotalLE bo φ ψ ↔
+      φ.quant < ψ.quant ∨ (φ.quant = ψ.quant ∧ L.TotalLE bo φ.body ψ.body) := by
+  let linL := L.totalLinearOrder bo
+  let _ := linL
+  let plin := lexProdLinearOrder (inferInstance : LinearOrder Quant) linL
+  let f : (L.existsForallQ X hX).Form → Quant × L.Form := fun θ => (θ.quant, θ.body)
+  have hf : Function.Injective f :=
+    fun _ _ h => ExistsForallForm.ext (congrArg Prod.fst h) (congrArg Prod.snd h)
+  change (liftLinearOrder plin f hf).le φ ψ ↔ _
+  constructor
+  · intro h
+    have hle : plin.le (f φ) (f ψ) := by
+      rcases (liftLinearOrder_le_iff plin f hf φ ψ).mp h with rfl | hlt
+      · exact plin.le_refl _
+      · exact @le_of_lt _ plin.toPreorder _ _ hlt
+    rw [lexProdLinearOrder_le_iff] at hle
+    rcases hle with heq | hq | ⟨hq, hb⟩
+    · have hq : φ.quant = ψ.quant := congrArg Prod.fst heq
+      have hb : φ.body = ψ.body := congrArg Prod.snd heq
+      exact Or.inr ⟨hq, hb ▸ linL.le_refl _⟩
+    · exact Or.inl hq
+    · exact Or.inr ⟨hq, le_of_lt hb⟩
+  · rintro (hq | ⟨hq, hle⟩)
+    · refine liftLinearOrder_le_of_le plin f hf ?_
+      exact (lexProdLinearOrder_le_iff _ _ _ _).mpr (Or.inr (Or.inl hq))
+    · refine liftLinearOrder_le_of_le plin f hf ?_
+      rcases lt_or_eq_of_le hle with hlt | heq
+      · exact (lexProdLinearOrder_le_iff _ _ _ _).mpr (Or.inr (Or.inr ⟨hq, hlt⟩))
+      · exact (lexProdLinearOrder_le_iff _ _ _ _).mpr (Or.inl (Prod.ext hq heq))
 
 lemma isCanon_orBin_iff {bv₁ bv₂ : Finset V}
     (L₁ : BoundedLang Sig V bv₁) (L₂ : BoundedLang Sig V bv₂)

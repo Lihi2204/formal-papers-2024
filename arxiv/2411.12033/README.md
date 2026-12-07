@@ -1,5 +1,7 @@
 # GO Competition Challenge 3: Problem, Solvers, and Solution Analysis (`arXiv:2411.12033`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`, `module` system) of the mathematical optimization model,
 post-contingency network uniqueness theory, feasibility hierarchy, ensemble scoring, and Market
 Clearing Equilibrium relaxation properties from `arXiv:2411.12033`.
@@ -124,7 +126,7 @@ formulation, and the corresponding amended definition or theorem.
 - **Authors / Creators**: Jesse T. Holzer, Stephen Elbert, Hans Mittelmann, Richard O'Neill, and
   HyungSeon Oh
 - **Copyright**: Copyright © 2024 the authors (retained under CC BY 4.0)
-- **Source**: <https://arxiv.org/abs/2411.12033> (`arXiv:2411.12033`, publication date
+- **Source**: <https://arxiv.org/abs/2411.12033> (`arXiv:2411.12033v1`, publication date
   `2024-11-18`; staged locally in the source archive; `SOURCE_LICENSE.txt` records
   `arXiv ID: 2411.12033` without an explicit `vN` revision tag)
 - **License**: Creative Commons Attribution 4.0 International (CC BY 4.0) —

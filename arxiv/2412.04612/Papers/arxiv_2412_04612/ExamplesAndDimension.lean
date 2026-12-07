@@ -3,18 +3,19 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dali Zangurashvili, "The criteria for the
    uniqueness of a weight homomorphism of a baric algebra", arXiv:2412.04612,
-   https://arxiv.org/abs/2412.04612v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2412.04612v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2412_04612.EtheringtonCriteria
+public import PaperLib.Algebra.NonAssociative.BaricAlgebra
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.LinearAlgebra.Basis.Prod
 public import Mathlib.LinearAlgebra.StdBasis
 
+import Papers.arxiv_2412_04612.EtheringtonCriteria
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
@@ -37,8 +38,10 @@ Zangurashvili, *"The criteria for the uniqueness of a weight homomorphism of a b
 
 * `Papers.arxiv_2412_04612.HolgateCounterexampleBase`,
   `Papers.arxiv_2412_04612.example_2_7_base_etherington_empty`,
+  `Papers.arxiv_2412_04612.holgateProdBasis`,
   `Papers.arxiv_2412_04612.example_2_7_prod_unique_etherington`,
   `Papers.arxiv_2412_04612.example_2_7_prod_unique_weightHom`,
+  `Papers.arxiv_2412_04612.example_2_7_snd_unique_weightHom`,
   `Papers.arxiv_2412_04612.example_2_7_ker_not_nil`,
   `Papers.arxiv_2412_04612.example_2_7_concrete_witness`: Example 2.7.
 * `Papers.arxiv_2412_04612.TwoWeightExampleAlgebra`,
@@ -53,7 +56,7 @@ Zangurashvili, *"The criteria for the uniqueness of a weight homomorphism of a b
   - Example 2.7 (lines 147–164) -> `HolgateCounterexampleBase`,
     `example_2_7_base_etherington_empty`, `holgateProdBasis`,
     `example_2_7_prod_unique_etherington`, `example_2_7_prod_unique_weightHom`,
-    `example_2_7_ker_not_nil`, `example_2_7_concrete_witness`
+    `example_2_7_snd_unique_weightHom`, `example_2_7_ker_not_nil`, `example_2_7_concrete_witness`
   - Example 2.12 (lines 210–218) -> `TwoWeightExampleAlgebra`, `example_2_12_not_comm`,
     `example_2_12_etheringtonSolutions_eq`, `example_2_12_two_weightHoms`
   - Remark 2.13 (lines 220–228) -> `remark_2_13_two_dim_noncomm_unique_weightHom`
@@ -396,6 +399,23 @@ theorem example_2_7_prod_unique_weightHom {γ121 γ122 γ211 γ212 : ℝ}
     ∃! ω : (HolgateCounterexampleBase γ121 γ122 γ211 γ212 × ℝ) →ₙₐ[ℝ] ℝ, ω ≠ 0 :=
   (theorem_2_6 (holgateProdBasis γ121 γ122 γ211 γ212)).mpr
     (example_2_7_prod_unique_etherington h1 h2 hsum)
+
+/-- **Example 2.7 (Identification of `π₂`)**: The second projection `π₂ : A × ℝ →ₙₐ[ℝ] ℝ` is a
+weight homomorphism and equals the unique weight homomorphism of
+`HolgateCounterexampleBase × ℝ`. -/
+theorem example_2_7_snd_unique_weightHom {γ121 γ122 γ211 γ212 : ℝ}
+    (h1 : γ121 ≠ γ211) (h2 : γ122 ≠ γ212) (hsum : γ121 + γ122 ≠ γ211 + γ212) :
+    let π₂ : (HolgateCounterexampleBase γ121 γ122 γ211 γ212 × ℝ) →ₙₐ[ℝ] ℝ :=
+      NonUnitalAlgHom.snd ℝ (HolgateCounterexampleBase γ121 γ122 γ211 γ212) ℝ
+    π₂ ≠ 0 ∧ ∀ ω : (HolgateCounterexampleBase γ121 γ122 γ211 γ212 × ℝ) →ₙₐ[ℝ] ℝ,
+      ω ≠ 0 → ω = π₂ := by
+  intro π₂
+  have hπ₂ : π₂ ≠ 0 := by
+    intro h0
+    have h10 := congrArg (fun f => f (0, (1 : ℝ))) h0
+    simp [π₂] at h10
+  obtain ⟨ω₀, _, huniq⟩ := example_2_7_prod_unique_weightHom h1 h2 hsum
+  exact ⟨hπ₂, fun ω hω => (huniq ω hω).trans (huniq π₂ hπ₂).symm⟩
 
 /-- **Example 2.7 (Step 4)**: For the unique weight homomorphism `π₂ : A × ℝ →ₙₐ[ℝ] ℝ`, the element
 `(e₁, 0)` lies in the kernel of `π₂` yet satisfies `(e₁, 0) * (e₁, 0) = (e₁, 0) ≠ 0`, so the

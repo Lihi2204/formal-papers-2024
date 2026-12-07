@@ -44,7 +44,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-From `neurips_2024.tex` (`arXiv:2405.15545v1`):
+From `neurips_2024.tex` (`arXiv:2405.15545v2`):
 * Theorem 4: `freyaPAGE_fixedLoop_time_complexity`,
   `freyaPAGE_time_complexity`.
 * Theorem 5 & Theorem 12:

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daiki Tsuzuki, Kentaro Ohki, "Low-rank
    approximated Kalman filter using Oja's principal component flow for discrete-time linear
-   systems", arXiv:2407.05675, https://arxiv.org/abs/2407.05675v1. Original paper copyright (c)
+   systems", arXiv:2407.05675, https://arxiv.org/abs/2407.05675v2. Original paper copyright (c)
    2024 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -33,7 +33,7 @@ This module formalizes the sampled-data linear state-space discretization, stand
 Kalman filter recursion, second-order error-covariance propagation, and unconditional algebraic
 Riccati stability and global convergence theory from Section 2.1 of Daiki Tsuzuki and Kentaro Ohki,
 *Low-rank approximated Kalman filter using Oja's principal component flow for discrete-time linear
-systems* (`arXiv:2407.05675v1`), proved under standard Lean axioms.
+systems* (`arXiv:2407.05675v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -74,7 +74,7 @@ Corresponds to `SICE24.tex`, Section 2.1 (lines 65–139):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_05675
 
@@ -89,6 +89,7 @@ section StateAndNoiseMatrices
 variable {n q : Type*} [Fintype n] [DecidableEq n] [Fintype q]
 
 /-- Sampled-data state transition matrix $A_d = \exp(h A) \in M_n(\mathbb{R})$. -/
+@[expose]
 noncomputable def discretizedStateMat (A : Matrix n n ℝ) (h : ℝ) : Matrix n n ℝ :=
   NormedSpace.exp (h • A)
 
@@ -122,6 +123,7 @@ theorem transpose_discretizedStateMat (A : Matrix n n ℝ) (h : ℝ) :
 
 /-- Sampled-data process-noise covariance matrix
 $\int_0^h e^{\tau A} G G^\top e^{\tau A^\top} \, d\tau$. -/
+@[expose]
 noncomputable def discretizedNoiseCov (A : Matrix n n ℝ) (G : Matrix n q ℝ) (h : ℝ) :
     Matrix n n ℝ :=
   Matrix.continuousControllabilityGramian A G h
@@ -182,6 +184,7 @@ theorem posDef_discretizedNoiseCov_of_isControllable {A : Matrix n n ℝ} {G : M
 
 /-- Sampled-data noise normalization matrix
 $G_d = \sqrt{\int_0^h e^{\tau A} G G^\top e^{\tau A^\top} \, d\tau}$. -/
+@[expose]
 noncomputable def discretizedNoiseMat (A : Matrix n n ℝ) (G : Matrix n q ℝ) (h : ℝ) :
     Matrix n n ℝ :=
   open scoped MatrixOrder in CFC.sqrt (discretizedNoiseCov A G h)
@@ -250,6 +253,7 @@ section ObsNoiseCov
 variable {p : Type*} [Fintype p]
 
 /-- Discrete-time observation-noise covariance matrix $M = H H^\top \in M_p(\mathbb{R})$. -/
+@[expose]
 def obsNoiseCov (H : Matrix p p ℝ) : Matrix p p ℝ := H * Hᵀ
 
 /-- Definitional unfolding of `obsNoiseCov`. -/
@@ -297,6 +301,7 @@ section GainDef
 variable {n p : Type*} [Fintype n] [Fintype p] [DecidableEq p]
 
 /-- Single-step Kalman gain matrix $K(C, M, P) = P C^\top (C P C^\top + M)^{-1}$. -/
+@[expose]
 noncomputable def kalmanGain (C : Matrix p n ℝ) (M : Matrix p p ℝ) (P : Matrix n n ℝ) :
     Matrix n p ℝ :=
   P * Cᵀ * (C * P * Cᵀ + M)⁻¹
@@ -332,6 +337,7 @@ section SingleStep
 variable {n p : Type*} [Fintype n] [DecidableEq n] [Fintype p] [DecidableEq p]
 /-- Forward Kalman error-covariance Riccati operator
 $\mathcal{R}(P) = A_d (I_n - K(C, M, P) C) P A_d^\top + Q_d$. -/
+@[expose]
 noncomputable def kalmanRiccatiStep (Ad : Matrix n n ℝ) (C : Matrix p n ℝ) (Qd : Matrix n n ℝ)
     (M : Matrix p p ℝ) (P : Matrix n n ℝ) : Matrix n n ℝ :=
   Ad * (1 - kalmanGain C M P * C) * P * Adᵀ + Qd
@@ -395,6 +401,7 @@ end SingleStep
 section SequentialFilter
 variable {n p : Type*} [Fintype n] [DecidableEq n] [Fintype p] [DecidableEq p]
 /-- One-step-ahead predicted error-covariance sequence $\hat{P}_{k|k-1}$ initialized at $P_0$. -/
+@[expose]
 noncomputable def kalmanPredCov (Ad : Matrix n n ℝ) (C : Matrix p n ℝ) (Qd : Matrix n n ℝ)
     (M : Matrix p p ℝ) (P₀ : Matrix n n ℝ) : ℕ → Matrix n n ℝ
   | 0 => P₀
@@ -426,6 +433,7 @@ theorem kalmanPredCov_eq_riccatiIter_transpose (Ad : Matrix n n ℝ) (C : Matrix
     rw [kalmanPredCov_succ, Matrix.riccatiIter_succ, ih,
       kalmanRiccatiStep_eq_riccatiStep_transpose]
 /-- Filtered error-covariance sequence $\hat{P}_{k|k} = (I_n - \hat{K}_k C) \hat{P}_{k|k-1}$. -/
+@[expose]
 noncomputable def kalmanFiltCov (Ad : Matrix n n ℝ) (C : Matrix p n ℝ) (Qd : Matrix n n ℝ)
     (M : Matrix p p ℝ) (P₀ : Matrix n n ℝ) (k : ℕ) : Matrix n n ℝ :=
   ProbabilityTheory.kalmanMeasUpdateCov C M (kalmanPredCov Ad C Qd M P₀ k)
@@ -436,6 +444,7 @@ theorem kalmanFiltCov_def (Ad : Matrix n n ℝ) (C : Matrix p n ℝ) (Qd : Matri
       ProbabilityTheory.kalmanMeasUpdateCov C M (kalmanPredCov Ad C Qd M P₀ k) := rfl
 /-- Kalman gain sequence
 $\hat{K}_k = \hat{P}_{k|k-1} C^\top (C \hat{P}_{k|k-1} C^\top + M)^{-1}$. -/
+@[expose]
 noncomputable def kalmanGainSeq (Ad : Matrix n n ℝ) (C : Matrix p n ℝ) (Qd : Matrix n n ℝ)
     (M : Matrix p p ℝ) (P₀ : Matrix n n ℝ) (k : ℕ) : Matrix n p ℝ :=
   kalmanGain C M (kalmanPredCov Ad C Qd M P₀ k)
@@ -480,6 +489,7 @@ theorem posSemidef_kalmanFiltCov (Ad : Matrix n n ℝ) (C : Matrix p n ℝ)
     (posSemidef_kalmanPredCov Ad C hP₀ hQd hM k) hM
 /-- One-step-ahead predicted state-estimate sequence $\hat{x}_{k|k-1}$ initialized at
 $\hat{x}_{0|-1} = \bar{x}_0$. -/
+@[expose]
 noncomputable def kalmanPredState (Ad : Matrix n n ℝ) (C : Matrix p n ℝ) (Qd : Matrix n n ℝ)
     (M : Matrix p p ℝ) (P₀ : Matrix n n ℝ) (xBar₀ : n → ℝ) (y : ℕ → p → ℝ) : ℕ → n → ℝ
   | 0 => xBar₀
@@ -494,6 +504,7 @@ theorem kalmanPredState_def (Ad : Matrix n n ℝ) (C : Matrix p n ℝ) (Qd : Mat
   funext k; induction k with | zero => rfl | succ k ih => simp [kalmanPredState, ih]
 /-- Filtered state-estimate sequence
 $\hat{x}_{k|k} = \hat{x}_{k|k-1} + \hat{K}_k (y[k] - C \hat{x}_{k|k-1})$. -/
+@[expose]
 noncomputable def kalmanFiltState (Ad : Matrix n n ℝ) (C : Matrix p n ℝ) (Qd : Matrix n n ℝ)
     (M : Matrix p p ℝ) (P₀ : Matrix n n ℝ) (xBar₀ : n → ℝ) (y : ℕ → p → ℝ) (k : ℕ) : n → ℝ :=
   let xPred := kalmanPredState Ad C Qd M P₀ xBar₀ y k
@@ -536,6 +547,7 @@ variable {n m Ω : Type*} [Fintype n] [Fintype m]
 
 /-- Discrete-time autonomous stochastic state sequence $x[k]$ evolving via
 $x[0] = x_0$ and $x[k+1] = A_d x[k] + G_d w_d[k]$. -/
+@[expose]
 def sampledStateSeq (Ad : Matrix n n ℝ) (Gd : Matrix n m ℝ) (x₀ : Ω → n → ℝ)
     (wd : ℕ → Ω → m → ℝ) : ℕ → Ω → n → ℝ :=
   ProbabilityTheory.stateTrajectory (fun _ ↦ Ad) (fun _ ↦ (0 : Matrix n Unit ℝ)) (fun _ _ ↦ 0)
@@ -567,6 +579,7 @@ section ObsTrajectoryDefs
 variable {n p m Ω : Type*} [Fintype n] [Fintype p] [Fintype m]
 
 /-- Sampled observation sequence $y[k](\omega) = C x[k](\omega) + H v_d[k](\omega)$. -/
+@[expose]
 def sampledObsSeq (Ad : Matrix n n ℝ) (Gd : Matrix n m ℝ) (C : Matrix p n ℝ) (H : Matrix p p ℝ)
     (x₀ : Ω → n → ℝ) (wd : ℕ → Ω → m → ℝ) (vd : ℕ → Ω → p → ℝ) (k : ℕ) (ω : Ω) : p → ℝ :=
   C *ᵥ sampledStateSeq Ad Gd x₀ wd k ω + H *ᵥ vd k ω
@@ -1051,6 +1064,7 @@ variable {n p : Type*} [Fintype n] [DecidableEq n] [Fintype p] [DecidableEq p]
 
 /-- Steady-state predicted error covariance $\hat{P}$, defined as the Loewner monotone limit of
 zero-initialized Kalman Riccati iterates `kalmanPredCov Ad C Qd M 0`. -/
+@[expose]
 noncomputable def kalmanSteadyStateCov (Ad : Matrix n n ℝ) (C : Matrix p n ℝ) (Qd : Matrix n n ℝ)
     (M : Matrix p p ℝ) : Matrix n n ℝ :=
   Matrix.loewnerLim (kalmanPredCov Ad C Qd M 0)
@@ -1069,6 +1083,7 @@ theorem kalmanSteadyStateCov_eq_loewnerLim_riccatiIter (Ad : Matrix n n ℝ) (C 
   exact congr_arg Matrix.loewnerLim (funext (kalmanPredCov_eq_riccatiIter_transpose Ad C Qd M 0))
 
 /-- Steady-state Kalman gain $\hat{K} = \hat{P} C^\top (C \hat{P} C^\top + M)^{-1}$. -/
+@[expose]
 noncomputable def kalmanSteadyStateGain (Ad : Matrix n n ℝ) (C : Matrix p n ℝ) (Qd : Matrix n n ℝ)
     (M : Matrix p p ℝ) : Matrix n p ℝ :=
   kalmanGain C M (kalmanSteadyStateCov Ad C Qd M)

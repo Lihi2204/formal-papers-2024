@@ -95,8 +95,8 @@ theorem eval_mapWires_equiv_zero {a b : ℕ} (e : Fin a ≃ Fin b) (C : LayeredC
     (C.mapWires e.toEmbedding).eval (ket fun _ => false) =
       reindexQubits e (C.eval (ket fun _ => false)) := by
   ext y
-  rw [LayeredCircuit.eval_ket_apply, LayeredCircuit.matrix_mapWires, reindexQubits_apply,
-    LayeredCircuit.eval_ket_apply]
+  rw [LayeredCircuit.eval_ket_apply (C.mapWires e.toEmbedding), LayeredCircuit.matrix_mapWires,
+    reindexQubits_apply, LayeredCircuit.eval_ket_apply C]
   have hA : AgreeOff e.toEmbedding y (fun _ => false) := fun q hq =>
     absurd (hq (e.symm q)) (by simp)
   rw [ite_eq_left hA]
@@ -384,7 +384,7 @@ private theorem exact_sim_qacExactWeight_over_qtc :
 
 /-- Composing an `ε`-approximate implementation `Fcirc` with an exact simulation `Fqtc` of
 `Fcirc.matrix` preserves operator-norm error `ε` after reassociating ancillas. -/
-private theorem approxImplements_comp_exact {n a₁ a₂ : ℕ} {U : Gate n} {ε : ℝ}
+theorem approxImplements_comp_exact {n a₁ a₂ : ℕ} {U : Gate n} {ε : ℝ}
     {C : LayeredCircuit (n + a₁)} {D : LayeredCircuit ((n + a₁) + a₂)}
     (hC : ApproxImplements U C ε) (hD : ExactImplements C.matrix D) :
     let e : Fin ((n + a₁) + a₂) ≃ Fin (n + (a₁ + a₂)) := finCongr (add_assoc n a₁ a₂)
@@ -461,6 +461,17 @@ private theorem approxImplements_comp_exact {n a₁ a₂ : ℕ} {U : Gate n} {ε
     simp only [embedZero_eq_embedState, map_sub]
   rw [hsub, norm_embedZero]
   exact hC ψ
+
+/-- Exact specialization of `approxImplements_comp_exact` (`ε = 0`). -/
+theorem exactImplements_comp_exact {n a₁ a₂ : ℕ} {U : Gate n}
+    {C : LayeredCircuit (n + a₁)} {D : LayeredCircuit ((n + a₁) + a₂)}
+    (hC : ExactImplements U C) (hD : ExactImplements C.matrix D) :
+    let e : Fin ((n + a₁) + a₂) ≃ Fin (n + (a₁ + a₂)) := finCongr (add_assoc n a₁ a₂)
+    ExactImplements U (D.mapWires e.toEmbedding) := by
+  intro e
+  have h := approxImplements_comp_exact (hC.toApprox le_rfl) hD
+  exact exactImplements_iff.mpr fun ψ =>
+    sub_eq_zero.mp (norm_le_zero_iff.mp (by simpa using (approxImplements_iff.mp h) ψ))
 
 /-- `qacGates` supports exact `Th_{9, 5}` (via constant-size exact synthesis over `HasCNOT`). -/
 theorem hasMaj9_qacGates : HasMaj9 qacGates := by

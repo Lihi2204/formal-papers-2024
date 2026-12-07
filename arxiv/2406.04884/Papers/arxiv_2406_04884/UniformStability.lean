@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benedetta Bertoli, Benjamin D. Goddard,
    Grigorios A. Pavliotis, "Stability of stationary states for mean field models with
-   multichromatic interaction potentials", arXiv:2406.04884 (v1),
-   https://arxiv.org/abs/2406.04884v1. Original paper copyright (c) 2025 the author(s), licensed
+   multichromatic interaction potentials", arXiv:2406.04884 (v3),
+   https://arxiv.org/abs/2406.04884v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -55,14 +55,14 @@ inverse temperature `β_c = min { -2 / a_k | 1 ≤ k ≤ n, a_k < 0 }`.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2406.04884v1`):
+- `main.tex` (`arXiv:2406.04884v3`):
   Section 3 (`sec:stability_analysis`), Subsection 3.1 (`subsec_free_energy`,
   Eqs. `(e:second_variation_energy)` and `(evalue)`), and Subsection 3.2
   (linearization of the McKean–Vlasov PDE).
 
 ## Formalization Notes
 
-- In `arXiv:2406.04884v1`, Eq. `(evalue)` (Section 3.1) writes `+ β` instead of `- β` before
+- In `arXiv:2406.04884v3`, Eq. `(evalue)` (Section 3.1) writes `+ β` instead of `- β` before
   the integral term; `secondVarEigenOpPaper_line598_counterexample` exhibits the resulting sign
   discrepancy, while `secondVarEigenOp` uses the consistent `- β` sign.
 - In Section 3.1 (immediately following the eigenvalue formula), the positivity condition for
@@ -96,7 +96,7 @@ noncomputable def secondVarEigenOp (β : ℝ) (a : ℕ → ℝ) (n : ℕ) (q : �
     β * ∫ y in (0 : ℝ)..(2 * π),
       q y * (∑ k ∈ Finset.Icc 1 n, (k : ℝ) ^ 2 * a k * Real.cos ((k : ℝ) * (x - y)))
 
-/-- Literal operator with `+ β` as printed in `arXiv:2406.04884v1`, Eq. `(evalue)`, kept solely to
+/-- Literal operator with `+ β` as printed in `arXiv:2406.04884v3`, Eq. `(evalue)`, kept solely to
 state the sign-discrepancy counterexample. -/
 noncomputable def secondVarEigenOpPaper (β : ℝ) (a : ℕ → ℝ) (n : ℕ) (q : ℝ → ℝ) (x : ℝ) : ℝ :=
   2 * π * iteratedDeriv 2 q x +
@@ -844,7 +844,7 @@ theorem secondVarEigenOp_cos_mode (β : ℝ) (a : ℕ → ℝ) (n : ℕ) {s : �
   simp only [secondVarEigenOp, secondVarEigenvalue, iteratedDeriv_two_cos_mode, hint]
   split_ifs <;> ring
 
-/-- Counterexample to the `+ β` sign printed in Eq. `(evalue)` of `arXiv:2406.04884v1`:
+/-- Counterexample to the `+ β` sign printed in Eq. `(evalue)` of `arXiv:2406.04884v3`:
 for the Kuramoto potential `a 1 = -1` at `β = 4 > β_c = 2` and `q(x) = sin x`, the literal `+ β`
 operator gives eigenvalue `3π > 0` instead of `secondVarEigenvalue 4 a 1 1 = -π < 0`. -/
 theorem secondVarEigenOpPaper_line598_counterexample :
@@ -884,7 +884,7 @@ theorem secondVarEigenOpPaper_line598_counterexample :
   exact Real.pi_ne_zero (by linarith)
 
 /-- Counterexample to the positivity inequalities `β a_s < -2` and `β < -a_s / 2` printed in
-Section 3.1 of `arXiv:2406.04884v1`: for `a 1 = -1` and `β = 1`, `secondVarEigenvalue 1 a 1 1`
+Section 3.1 of `arXiv:2406.04884v3`: for `a 1 = -1` and `β = 1`, `secondVarEigenvalue 1 a 1 1`
 is strictly positive (`π / 2 > 0`), yet both `β * a 1 < -2` and `β < -a 1 / 2` are false,
 whereas the sharp condition `β < -2 / a 1 = 2` holds. -/
 theorem secondVarEigenvalue_line612_counterexample :
@@ -1396,7 +1396,7 @@ theorem exists_growthRate_pos_iff_gt_criticalBeta {a : ℕ → ℝ} {n : ℕ} {�
   exact ⟨fun h ↦ by nlinarith, fun h ↦ by nlinarith⟩
 
 /-- Counterexample to the missing factor of `j` in the `j ≤ n` growth-rate display of Section 3.2
-of `arXiv:2406.04884v1`: for `j = 2`, `n = 2`, `a 2 = -1`, `β = 1`, the exact integral gives
+of `arXiv:2406.04884v3`: for `j = 2`, `n = 2`, `a 2 = -1`, `β = 1`, the exact integral gives
 `growthRateIntegral 1 (cosPoly a 2) 2 = -2`, whereas `-j a_j / 2 - β⁻¹ j` evaluates to `-1`. -/
 theorem growthRate_line690_counterexample :
     let a : ℕ → ℝ := fun k ↦ if k = 2 then -1 else 0

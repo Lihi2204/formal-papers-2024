@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: M. Cristina Câmara, Jonathan R. Partington,
-   "Kernels of paired operators and their adjoints", arXiv:2408.14120 (v1),
+   "Kernels of paired operators and their adjoints", arXiv:2408.14120 (v2),
    https://arxiv.org/abs/2408.14120. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -61,7 +61,7 @@ the Hilbert-space adjoint of a paired operator to be paired or self-adjoint.
 ## Source correspondence
 
 - M. Cristina Câmara and Jonathan R. Partington, *Kernels of paired operators and their adjoints*,
-  `arXiv:2408.14120v1` (`main.tex`), Section 2: lines 225–232,
+  `arXiv:2408.14120v2` (`main.tex`), Section 2: lines 225–232,
   252–275, `\label{prop:16jul2.3}` (lines 292–306), `\label{eq:aug3A}` (lines 474–499).
 
 ## Formalization Notes

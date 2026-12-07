@@ -30,7 +30,7 @@ import Mathlib.Topology.Order.IntermediateValue
 This module formalizes Section 5.3 of Di Crescenzo and Paraggio (`arXiv:2405.06123v1`) under
 standard Lean axioms: mixed moment `mixedMoment_const`, covariance `covXY_const`, Pearson
 correlation `corrXY_const` (with independence of `j ≥ 1`), correlation index `corrIndex_const`
-(`\label{rCostanti}`), all `t → 0⁺`, `t → +∞`, and `j → +∞` limits, the right-derivative of
+(Eq. (31)), all `t → 0⁺`, `t → +∞`, and `j → +∞` limits, the right-derivative of
 `covXY` at `t = 0`, the unique sign-change instant `tStar > 0` where `corrIndex P X Y tStar = 1`,
 and canonical `canonicalMeasure` counterexamples and sharp repairs for Errata #5–#7 and L859.
 
@@ -39,7 +39,7 @@ and canonical `canonicalMeasure` counterexamples and sharp repairs for Errata #5
 * `Paper-MMAS-arXiv.tex`, Section 5.3 (L810–L912):
   `mixedMoment_const`, `covXY_const`, `corrConstAlpha1`, `corrConstAlpha2`, `corrXY_const`,
   `corrXY_const_indep_j`, `hasDerivWithinAt_covXY_const_zero`, `corrIndex_const`
-  (`\label{rCostanti}`), `corrIndex_const_one_ne`, `corrIndex_const_one_eq`,
+  (Eq. (31)), `corrIndex_const_one_ne`, `corrIndex_const_one_eq`,
   `strictMonoOn_corrIndex_const`, `existsUnique_corrIndex_const_eq_one`,
   `corrIndex_const_sign_dichotomy`, and asymptotic limits.
 
@@ -295,7 +295,7 @@ section PearsonCorrelation
 
 variable {Ω : Type*} [MeasurableSpace Ω]
 
-/-- Denominator polynomial `α₁(t)` in the constant-rate correlation formula (`\label{Section5}`). -/
+/-- Denominator polynomial `α₁(t)` in the constant-rate correlation formula (Section 5.3). -/
 noncomputable def corrConstAlpha1 (lam mu t : ℝ) : ℝ :=
   lam * (lam + mu) + Real.exp (3 * (lam - mu) * t) * mu * (lam + mu) +
     Real.exp (2 * (lam - mu) * t) *
@@ -799,13 +799,13 @@ theorem erratum7_covXY_deriv_zero_counterexample :
 
 end PearsonCorrelation
 
-/-! ### 3. Correlation index `r(t; j)` (`\label{rCostanti}`), limits, and unique sign change -/
+/-! ### 3. Correlation index `r(t; j)` (Eq. (31)), limits, and unique sign change -/
 
 section CorrelationIndex
 
 variable {Ω : Type*} [MeasurableSpace Ω]
 
-/-- **Eq. `\label{rCostanti}` (`λ ≠ μ`)**: `r(t; j)` for `1 ≤ j` and `t > 0`. -/
+/-- **Eq. (31) (`λ ≠ μ`)**: `r(t; j)` for `1 ≤ j` and `t > 0`. -/
 theorem corrIndex_const_ne (P : Measure Ω) [IsProbabilityMeasure P] (X Y : ℝ → Ω → ℕ)
     {lam mu : ℝ} (hlam : 0 < lam) (hmu : 0 < mu) (hne : lam ≠ mu)
     {j : ℕ} (hj : 1 ≤ j) [IsTwoDimBirthDeathProcess P X Y (fun _ ↦ lam) (fun _ ↦ mu) j]
@@ -823,7 +823,7 @@ theorem corrIndex_const_ne (P : Measure Ω) [IsProbabilityMeasure P] (X Y : ℝ 
   have hmu0 : mu ≠ 0 := hmu.ne'
   field_simp; ring
 
-/-- **Eq. `\label{rCostanti}` (`λ = μ`)**: `r(t; j) = 1 + (μ t - 1) / j` for `1 ≤ j`, `t > 0`. -/
+/-- **Eq. (31) (`λ = μ`)**: `r(t; j) = 1 + (μ t - 1) / j` for `1 ≤ j`, `t > 0`. -/
 theorem corrIndex_const_eq (P : Measure Ω) [IsProbabilityMeasure P] (X Y : ℝ → Ω → ℕ)
     {lam mu : ℝ} (hlam : 0 < lam) (hmu : 0 < mu) (heq : lam = mu)
     {j : ℕ} (hj : 1 ≤ j) [IsTwoDimBirthDeathProcess P X Y (fun _ ↦ lam) (fun _ ↦ mu) j]

@@ -625,8 +625,13 @@ theorem provable_varA_imp_self :
           rcases Option.some.inj hr with rfl
           rw [RuleKind.applicable_iff, RuleKind.addsNew_iff]
           refine ⟨hopen_root, by simp [root], ?_⟩
-          refine ⟨false, _, rfl, ⟨⟨0, 0, .varA 0⟩, false⟩, by simp, ?_⟩
-          simp [mem_entriesFormulaSet_iff, root]
+          intro b c hc
+          cases b
+          · simp only [RuleKind.childEntries_and_false, Option.some.injEq] at hc
+            subst hc
+            refine ⟨⟨⟨0, 0, .varA 0⟩, false⟩, by simp, ?_⟩
+            simp [mem_entriesFormulaSet_iff, root]
+          · simp at hc
         | cons _ _ =>
           simp [ruleAt] at hr
       leaf_stopped := by

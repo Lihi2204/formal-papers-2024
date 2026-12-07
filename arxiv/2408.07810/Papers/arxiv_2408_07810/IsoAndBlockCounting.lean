@@ -13,14 +13,15 @@ module
 public import PaperLib.Combinatorics.Matroid.ShiftedDuality
 public import Mathlib.Analysis.SpecificLimits.Normed
 public import Mathlib.Data.Nat.Choose.Basic
-public import Papers.arxiv_2408_07810.GapAndColoopShifts
+public import Papers.arxiv_2408_07810.BlockDecomposition
 
 import Mathlib.Tactic.FinCases
+import Papers.arxiv_2408_07810.GapAndColoopShifts
 
 /-!
 # Shifted Matroid Isomorphism Uniqueness, Block-Gap Counting, and Asymptotic Threshold Density
 
-Formalizes Section 6.1 (and `\label{thrm:almost}`) of Ethan Partida, *Shifted and threshold
+Formalizes Section 6.1 (and Theorem A) of Ethan Partida, *Shifted and threshold
 matroids* (`arXiv:2408.07810v2`, `submission.tex`, lines 744–801),
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -39,12 +40,12 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source correspondence
 
-- `\label{lem:iso}` (L749–755): `lowerSchubertMatroid_isIso_iff_eq`,
+- Lemma 6.1 (L749–755): `lowerSchubertMatroid_isIso_iff_eq`,
   `existsUnique_lowerSchubertMatroid_iso_of_isShifted`.
-- `\label{thrm:enumeration}` (L757–791): `IsThresholdBlockPattern`,
+- Theorem B (L757–791): `IsThresholdBlockPattern`,
   `isThresholdBlockPattern_iff_reducedColoopShift`, `card_isThresholdBlockPattern`,
   `pascal_threshold_enumeration_identity`.
-- `\label{thrm:almost}` (L795–801): `card_shifted_isoClasses`,
+- Theorem A (L795–801): `card_shifted_isoClasses`,
   `tendsto_threshold_div_shifted_atTop`.
 -/
 
@@ -243,36 +244,36 @@ theorem card_shifted_isoClasses (n : ℕ) :
 
 /-! ### Section 2: Seven-Case Threshold Block-Gap Predicate and Partition -/
 
-/-- Case 1 of Theorem `\ref{thrm:enumeration}`: `T` has `1` block. -/
+/-- Case 1 of Theorem B: `T` has `1` block. -/
 def IsThresholdCase1 {n : ℕ} (T : Finset (Fin n)) : Prop := (blocks T).length = 1
 
-/-- Case 2 of Theorem `\ref{thrm:enumeration}`: `T` has `2` blocks. -/
+/-- Case 2 of Theorem B: `T` has `2` blocks. -/
 def IsThresholdCase2 {n : ℕ} (T : Finset (Fin n)) : Prop := (blocks T).length = 2
 
-/-- Case 3a of Theorem `\ref{thrm:enumeration}`: `T` has `3` blocks and contains `0`. -/
+/-- Case 3a of Theorem B: `T` has `3` blocks and contains `0`. -/
 def IsThresholdCase3a {n : ℕ} (T : Finset (Fin n)) : Prop :=
   (blocks T).length = 3 ∧ ∃ hn : NeZero n, have := hn; (0 : Fin n) ∈ T
 
-/-- Case 3b of Theorem `\ref{thrm:enumeration}`: `T` has `3` blocks, omits `0`, and its second
+/-- Case 3b of Theorem B: `T` has `3` blocks, omits `0`, and its second
 block has size `1`. -/
 def IsThresholdCase3b {n : ℕ} (T : Finset (Fin n)) : Prop :=
   ∃ (hlen : (blocks T).length = 3) (hn : NeZero n),
     have := hn; (0 : Fin n) ∉ T ∧ ((blocks T)[1]'(by omega)).card = 1
 
-/-- Case 3c of Theorem `\ref{thrm:enumeration}`: `T` has `3` blocks, omits `0`, its second block
+/-- Case 3c of Theorem B: `T` has `3` blocks, omits `0`, its second block
 has at least `2` elements, and its second gap has size `1`. -/
 def IsThresholdCase3c {n : ℕ} (T : Finset (Fin n)) : Prop :=
   ∃ (hlen : (blocks T).length = 3) (hn : NeZero n) (h0 : have := hn; (0 : Fin n) ∉ T),
     2 ≤ ((blocks T)[1]'(by omega)).card ∧
       ((gaps T)[1]'(by have := hn; exact lt_length_gaps_of_zero_notMem h0 (by omega))).card = 1
 
-/-- Case 4a of Theorem `\ref{thrm:enumeration}`: `T` has `4` blocks, contains `0`, and its third
+/-- Case 4a of Theorem B: `T` has `4` blocks, contains `0`, and its third
 block has size `1`. -/
 def IsThresholdCase4a {n : ℕ} (T : Finset (Fin n)) : Prop :=
   ∃ (hlen : (blocks T).length = 4) (hn : NeZero n),
     have := hn; (0 : Fin n) ∈ T ∧ ((blocks T)[2]'(by omega)).card = 1
 
-/-- Case 4b of Theorem `\ref{thrm:enumeration}`: `T` has `4` blocks, contains `0`, its third block
+/-- Case 4b of Theorem B: `T` has `4` blocks, contains `0`, its third block
 has at least `2` elements, and its second gap has size `1`. -/
 def IsThresholdCase4b {n : ℕ} (T : Finset (Fin n)) : Prop :=
   ∃ (hlen : (blocks T).length = 4) (hn : NeZero n),
@@ -323,6 +324,13 @@ instance instDecidablePredIsThresholdCase3b (n : ℕ) :
       obtain ⟨hl', _⟩ := h
       exact hl hl'
 
+/-- Any `T` satisfying `IsThresholdCase3c` has `1 < (gaps T).length`. -/
+theorem one_lt_length_gaps_of_isThresholdCase3c {n : ℕ} {T : Finset (Fin n)}
+    (h : IsThresholdCase3c T) : 1 < (gaps T).length := by
+  obtain ⟨hlen, hn, h0, _, _⟩ := h
+  have := hn
+  exact lt_length_gaps_of_zero_notMem h0 (by omega)
+
 instance instDecidablePredIsThresholdCase3c (n : ℕ) :
     DecidablePred (IsThresholdCase3c (n := n)) := fun T ↦
   if hn : n = 0 then
@@ -333,12 +341,12 @@ instance instDecidablePredIsThresholdCase3c (n : ℕ) :
   else if hl : (blocks T).length = 3 then
     have : NeZero n := ⟨hn⟩
     if h0 : (0 : Fin n) ∉ T then
-      decidable_of_iff
-        (2 ≤ ((blocks T)[1]'(by omega)).card ∧
-          ((gaps T)[1]'(lt_length_gaps_of_zero_notMem h0 (by omega))).card = 1)
-        (by
+      if hg : 1 < (gaps T).length then
+        decidable_of_iff (2 ≤ ((blocks T)[1]'(by omega)).card ∧ ((gaps T)[1]'hg).card = 1) (by
           unfold IsThresholdCase3c
           exact ⟨fun h ↦ ⟨hl, ‹_›, h0, h⟩, fun ⟨_, _, _, h⟩ ↦ h⟩)
+      else
+        isFalse fun h ↦ hg (one_lt_length_gaps_of_isThresholdCase3c h)
     else
       isFalse fun h ↦ by
         unfold IsThresholdCase3c at h

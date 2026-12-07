@@ -10,17 +10,19 @@ module
    original authors is implied. See README.md.
 -/
 
-public import PaperLib.Combinatorics.Matroid.ShiftedDuality
+public import PaperLib.Combinatorics.FlaggedWeyl.Diagram
+public import PaperLib.GroupTheory.Perm.Bruhat
 public import Papers.arxiv_2408_07810.BlockDecomposition
 
 import Mathlib.Tactic.FinCases
+import PaperLib.Combinatorics.Matroid.ShiftedDuality
 
 /-!
 # Independence and Circuit Characterization of Shifted Matroids
 
 Formalizes the circuit characterization of shifted matroids from Section 2.1 of Ethan Partida,
-*Shifted and threshold matroids* (`arXiv:2408.07810v2`, `submission.tex`, Lemma
-`\label{lem:circuits}` and the `⟨2468⟩` example, L310–343), under standard
+*Shifted and threshold matroids* (`arXiv:2408.07810v2`, `submission.tex`, Lemma 2.11
+and the `⟨2468⟩` example, L310–343), under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations

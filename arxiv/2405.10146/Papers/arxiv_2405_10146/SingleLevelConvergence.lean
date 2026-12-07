@@ -19,7 +19,7 @@ public import Papers.arxiv_2405_10146.BridgeParticles
 Formalization of the single-level parameter allocation, convergence rate, and cost complexity from
 Sections 4.2 and 6 of
 Arne Bouillon, Toon Ingelaere, and Giovanni Samaey, *Single-ensemble multilevel Monte Carlo for
-discrete ensemble Kalman methods* (`arXiv:2405.10146v1`, `ms.tex`).
+discrete ensemble Kalman methods* (`arXiv:2405.10146v2`, `ms.tex`).
 All declarations are proved unconditionally under standard Lean axioms.
 
 ## Main declarations
@@ -37,13 +37,13 @@ All declarations are proved unconditionally under standard Lean axioms.
 ## Source correspondence
 
 Anchored to `ms.tex`, Sections 4.2 and 6:
-* `\label{eq:lmm:frame:sl:choices}`: `slSampleCount`, `slSampleCount_asymptoticEquiv`.
-* `\label{lmm:apdx-proof-sl:double}`:
+* Equation (19) (`ms.tex:295`): `slSampleCount`, `slSampleCount_asymptoticEquiv`.
+* Lemma 5 (`ms.tex:419`):
   * $L^{\ge 2}$ ensemble integrability: `slEnsemble_memLpGeTwo`.
-  * `\label{eq:lmm:apdx-proof-sl:double:u}`: `slEnsembleParticle_sub_meanField_le`.
-  * `\label{eq:lmm:apdx-proof-sl:double:theta}`: `slThetaHat_sub_meanField_le`.
-  * `\label{eq:lmm:apdx-proof-sl:double:theta-dagger}`: `slThetaHatDag_sub_meanField_le`.
-* `\label{lmm:frame:sl}`, `\label{eq:lmm:frame:sl:res}`: `slEnsembleQoI_error_asymptoticLe`,
+  * Equation (25a) (`ms.tex:422`): `slEnsembleParticle_sub_meanField_le`.
+  * Equation (25b) (`ms.tex:422`): `slThetaHat_sub_meanField_le`.
+  * Equation (25c) (`ms.tex:422`): `slThetaHatDag_sub_meanField_le`.
+* Theorem 2 and Equation (20) (`ms.tex:293–305`): `slEnsembleQoI_error_asymptoticLe`,
   `slAlgorithmCost_asymptoticLe`, `slAlgorithmCost_asymptoticEquiv`,
   `singleLevel_convergence_and_cost`, `singleLevel_convergence_and_cost_slSampleCount`.
 
@@ -166,8 +166,8 @@ private lemma rvLpNorm_mono_le {Ω' E : Type*} [MeasurableSpace Ω'] {P' : Measu
 private lemma slEstimator_step {Ω : Type u} [MeasurableSpace Ω] {du dg dξ : ℕ}
     {Eθ E' : Type*} [NormedAddCommGroup Eθ] [NormedAddCommGroup E']
     {P : Measure Ω} [IsProbabilityMeasure P]
-    {G : EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
-    {G_approx : ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {G : ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {G_approx : ℕ → ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
     {cost : ℕ → ℝ} {β γ : ℝ}
     {IsAdmissible : (EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)) → Prop}
     {Sθ : ℕ → Eθ → Prop}
@@ -183,8 +183,9 @@ private lemma slEstimator_step {Ω : Type u} [MeasurableSpace Ω] {du dg dξ : �
       EuclideanSpace ℝ (Fin dξ) → EuclideanSpace ℝ (Fin du)}
     {N : ℕ} {u₀ : Ω → EuclideanSpace ℝ (Fin du)} {ξ : ℕ → Ω → EuclideanSpace ℝ (Fin dξ)}
     {J : ℝ → ℕ}
-    (hG : IsModelHierarchy P G G_approx cost β γ) (hG_adm : IsAdmissible G)
-    (hGapprox_adm : ∀ ℓ, IsAdmissible (G_approx ℓ))
+    (hG : ∀ n ≤ N, IsModelHierarchy P (G n) (G_approx n) cost β γ)
+    (hG_adm : ∀ n ≤ N, IsAdmissible (G n))
+    (hGapprox_adm : ∀ n ≤ N, ∀ ℓ, IsAdmissible (G_approx n ℓ))
     (hΨ : IsUpdateLipschitzOn P IsAdmissible Sθ Ψ N)
     (hΘ' : IsEstimatorRegular P IsAdmissible Θ' thetaHat')
     (hu₀ : MemLpGeTwo P u₀)
@@ -194,29 +195,31 @@ private lemma slEstimator_step {Ω : Type u} [MeasurableSpace Ω] {du dg dξ : �
     (h_mem : ∃ ε_mem > (0 : ℝ), ∀ ε : ℝ, 0 < ε → ε ≤ ε_mem →
       0 < J ε ∧ ∀ j : Fin (J ε),
         MemLpGeTwo (slEnsembleMeasure P (J ε))
-          (slEnsembleParticle G_approx thetaHat Ψ u₀ ξ (mlNumLevels β ε) (J ε) n j))
+          (slEnsembleParticleStep G_approx thetaHat Ψ u₀ ξ (mlNumLevels β ε) (J ε) n j))
     (h_u : ∀ q : ℝ, 2 ≤ q → ∃ ε_q > (0 : ℝ), ∃ C_q > (0 : ℝ), ∀ ε : ℝ, 0 < ε → ε ≤ ε_q →
       ∀ j : Fin (J ε),
         rvLpNorm (slEnsembleMeasure P (J ε)) q
-          (fun ωs ↦ slEnsembleParticle G_approx thetaHat Ψ u₀ ξ (mlNumLevels β ε) (J ε) n j ωs -
-            meanFieldParticle G Θ Ψ u₀ ξ n (ωs j)) ≤ C_q * ε)
+          (fun ωs ↦ slEnsembleParticleStep G_approx thetaHat Ψ u₀ ξ
+              (mlNumLevels β ε) (J ε) n j ωs -
+            meanFieldParticleStep G Θ Ψ u₀ ξ n (ωs j)) ≤ C_q * ε)
     {p : ℝ} (hp : 2 ≤ p) :
     ∃ ε₀ > (0 : ℝ), ∃ C > (0 : ℝ), ∀ ε : ℝ, 0 < ε → ε ≤ ε₀ →
       let L := mlNumLevels β ε
       let P' := slEnsembleMeasure P (J ε)
-      let uEns := slEnsembleParticle G_approx thetaHat Ψ u₀ ξ L (J ε) n
+      let uEns := slEnsembleParticleStep G_approx thetaHat Ψ u₀ ξ L (J ε) n
       let gUEns : Fin (J ε) → (Fin (J ε) → Ω) → EuclideanSpace ℝ (Fin dg) :=
-        fun j ↦ evalModel (G_approx L) (fun ωs ↦ ωs j) (uEns j)
-      let uBar := meanFieldParticle G Θ Ψ u₀ ξ n
+        fun j ↦ evalModel (G_approx n L) (fun ωs ↦ ωs j) (uEns j)
+      let uBar := meanFieldParticleStep G Θ Ψ u₀ ξ n
       0 < J ε ∧ (∀ j, MemLpGeTwo P' (gUEns j)) ∧ MemLpGeTwo P' (thetaHat' uEns gUEns) ∧
-        rvLpNorm P' p (fun ωs ↦ thetaHat' uEns gUEns ωs - Θ' uBar (evalModel G id uBar)) ≤
+        rvLpNorm P' p
+          (fun ωs ↦ thetaHat' uEns gUEns ωs - Θ' uBar (evalModel (G n) id uBar)) ≤
           C * ε := by
-  have huBar : MemLpGeTwo P (meanFieldParticle G Θ Ψ u₀ ξ n) :=
-    memLpGeTwo_meanFieldParticle hG hG_adm hΨ hu₀ hξ hn
-  have hguBar : MemLpGeTwo P (evalModel G id (meanFieldParticle G Θ Ψ u₀ ξ n)) :=
-    memLpGeTwo_evalModel_meanFieldParticle hG hG_adm hΨ hu₀ hξ hn
-  obtain ⟨hβ, _, hmod⟩ := isModelHierarchy_iff.mp hG
-  let uBar := meanFieldParticle G Θ Ψ u₀ ξ n
+  have huBar : MemLpGeTwo P (meanFieldParticleStep G Θ Ψ u₀ ξ n) :=
+    memLpGeTwo_meanFieldParticleStep hG hG_adm hΨ hu₀ hξ hn
+  have hguBar : MemLpGeTwo P (evalModel (G n) id (meanFieldParticleStep G Θ Ψ u₀ ξ n)) :=
+    memLpGeTwo_evalModel_meanFieldParticleStep hG hG_adm hΨ hu₀ hξ hn
+  obtain ⟨hβ, _, hmod⟩ := isModelHierarchy_iff.mp (hG n hn)
+  let uBar := meanFieldParticleStep G Θ Ψ u₀ ξ n
   obtain ⟨rθ, hrθ, dθ, hdθ, c₁θ, hc₁θ, _, _, c₃θ, hc₃θ, _, _, hθ_i, _, hθ_iii, _⟩ :=
     (isEstimatorRegular_iff.mp hΘ') huBar p hp
   obtain ⟨d_g, hd_g, cg₁, hcg₁, _, _, cg₃, hcg₃, _, _, rg, hrg, hG_loc⟩ := hmod rθ hrθ huBar
@@ -245,12 +248,12 @@ private lemma slEstimator_step {Ω : Type u} [MeasurableSpace Ω] {du dg dξ : �
   let J' := J ε
   let P' := slEnsembleMeasure P J'
   let π : Fin J' → (Fin J' → Ω) → Ω := fun j ωs ↦ ωs j
-  let uEns := slEnsembleParticle G_approx thetaHat Ψ u₀ ξ L J' n
+  let uEns := slEnsembleParticleStep G_approx thetaHat Ψ u₀ ξ L J' n
   let uBarEns : Fin J' → (Fin J' → Ω) → EuclideanSpace ℝ (Fin du) := fun j ωs ↦ uBar (π j ωs)
   let gUEns : Fin J' → (Fin J' → Ω) → EuclideanSpace ℝ (Fin dg) :=
-    fun j ↦ evalModel (G_approx L) (π j) (uEns j)
+    fun j ↦ evalModel (G_approx n L) (π j) (uEns j)
   let gUBarEns : Fin J' → (Fin J' → Ω) → EuclideanSpace ℝ (Fin dg) :=
-    fun j ↦ evalModel G (π j) (uBarEns j)
+    fun j ↦ evalModel (G n) (π j) (uBarEns j)
   obtain ⟨hJ'_pos, huEns_mem⟩ := h_mem_ε ε hε0 hε_m
   have hJ_inv := (h_J_ε ε hε0 hε_Je).2
   have hL_bounds := two_rpow_neg_half_beta_mlNumLevels_bounds hβ hε0 hε1
@@ -285,8 +288,8 @@ private lemma slEstimator_step {Ω : Type u} [MeasurableSpace Ω] {du dg dξ : �
   have hgU_diff : ∀ j, rvLpNorm P' rθ (gUEns j - gUBarEns j) ≤
       cg₁ * (C_u * ε) + cg₃ * ((2 : ℝ) ^ (β / 2) * ε) := fun j ↦ by
     have hsplit : gUEns j - gUBarEns j =
-        (evalModel (G_approx L) (π j) (uEns j) - evalModel (G_approx L) (π j) (uBarEns j)) +
-        (evalModel (G_approx L) (π j) (uBarEns j) - evalModel G (π j) (uBarEns j)) := by
+        (evalModel (G_approx n L) (π j) (uEns j) - evalModel (G_approx n L) (π j) (uBarEns j)) +
+        (evalModel (G_approx n L) (π j) (uBarEns j) - evalModel (G n) (π j) (uBarEns j)) := by
       ext ωs i; simp [gUEns, gUBarEns]
     rw [hsplit]
     have htri := rvLpNorm_add_le (by linarith : 1 ≤ rθ)
@@ -299,14 +302,15 @@ private lemma slEstimator_step {Ω : Type u} [MeasurableSpace Ω] {du dg dξ : �
       ((hG_bar j).2.2.2.2.1.trans (mul_le_mul_of_nonneg_left hL_bounds.2 hcg₃.le)))
   have hu_θ : ∀ j, rvLpNorm P' rθ (uEns j - uBarEns j) ≤ C_u * ε := fun j ↦
     rvLpNorm_mono_le hrθ (le_max_left _ _) ((huEns_mem j).sub (huBarEns_mem j)) (hdiff_eff j)
-  have hθ_lip := hθ_i (Fin J' → Ω) P' hJ'_pos π hπ_mp (hGapprox_adm L) hG_adm
+  have hθ_lip := hθ_i (Fin J' → Ω) P' hJ'_pos π hπ_mp (hGapprox_adm n hn L) (hG_adm n hn)
     huEns_mem huBarEns_mem hgUEns_mem hgUBarEns_mem hb_ens_θ hb_bar_θ
-  have hθ_bar_mem := (hθ_i (Fin J' → Ω) P' hJ'_pos π hπ_mp hG_adm hG_adm
+  have hθ_bar_mem := (hθ_i (Fin J' → Ω) P' hJ'_pos π hπ_mp (hG_adm n hn) (hG_adm n hn)
     huBarEns_mem huBarEns_mem hgUBarEns_mem hgUBarEns_mem hb_bar_θ hb_bar_θ).1
   have hb_uBar_self : rvLpNorm P rθ (uBar - uBar) ≤ dθ := by
     rw [sub_self, rvLpNorm_zero (by linarith)]; exact hdθ.le
-  have hθ_mc := hθ_iii (Fin J' → Ω) P' hJ'_pos π hπ_indep hπ_mp hG_adm huBar hguBar hb_uBar_self
-  have h_eval_eq : (fun j ω'' ↦ evalModel G id uBar (π j ω'')) = gUBarEns := by
+  have hθ_mc := hθ_iii (Fin J' → Ω) P' hJ'_pos π hπ_indep hπ_mp (hG_adm n hn) huBar hguBar
+    hb_uBar_self
+  have h_eval_eq : (fun j ω'' ↦ evalModel (G n) id uBar (π j ω'')) = gUBarEns := by
     ext j ωs i; simp [gUBarEns, uBarEns]
   rw [h_eval_eq] at hθ_mc
   refine ⟨hJ'_pos, hgUEns_mem, hθ_lip.1, ?_⟩
@@ -317,19 +321,19 @@ private lemma slEstimator_step {Ω : Type u} [MeasurableSpace Ω] {du dg dξ : �
   have hsup_g : Finset.univ.sup' hne (fun j ↦ rvLpNorm P' rθ (gUEns j - gUBarEns j)) ≤
       cg₁ * (C_u * ε) + cg₃ * ((2 : ℝ) ^ (β / 2) * ε) :=
     Finset.sup'_le hne _ fun j _ ↦ hgU_diff j
-  have hdecomp : (fun ωs ↦ thetaHat' uEns gUEns ωs - Θ' uBar (evalModel G id uBar)) =
+  have hdecomp : (fun ωs ↦ thetaHat' uEns gUEns ωs - Θ' uBar (evalModel (G n) id uBar)) =
       fun ωs ↦ (thetaHat' uEns gUEns ωs - thetaHat' uBarEns gUBarEns ωs) +
-        (thetaHat' uBarEns gUBarEns ωs - Θ' uBar (evalModel G id uBar)) := by
+        (thetaHat' uBarEns gUBarEns ωs - Θ' uBar (evalModel (G n) id uBar)) := by
     ext ωs; abel
   rw [hdecomp]
   have htri := rvLpNorm_add_le (by linarith : 1 ≤ p)
     ((hθ_lip.1.sub hθ_bar_mem).memLp p hp)
-    ((hθ_bar_mem.sub (MemLpGeTwo.const (Θ' uBar (evalModel G id uBar)))).memLp p hp)
+    ((hθ_bar_mem.sub (MemLpGeTwo.const (Θ' uBar (evalModel (G n) id uBar)))).memLp p hp)
   calc rvLpNorm P' p (fun ωs ↦ (thetaHat' uEns gUEns ωs - thetaHat' uBarEns gUBarEns ωs) +
-          (thetaHat' uBarEns gUBarEns ωs - Θ' uBar (evalModel G id uBar)))
+          (thetaHat' uBarEns gUBarEns ωs - Θ' uBar (evalModel (G n) id uBar)))
       ≤ rvLpNorm P' p (thetaHat' uEns gUEns - thetaHat' uBarEns gUBarEns) +
           rvLpNorm P' p (fun ωs ↦ thetaHat' uBarEns gUBarEns ωs -
-            Θ' uBar (evalModel G id uBar)) := htri
+            Θ' uBar (evalModel (G n) id uBar)) := htri
     _ ≤ c₁θ * (C_u * ε + (cg₁ * (C_u * ε) + cg₃ * ((2 : ℝ) ^ (β / 2) * ε))) +
           c₃θ * (C_J * ε) :=
         add_le_add (hθ_lip.2.trans (mul_le_mul_of_nonneg_left (add_le_add hsup_u hsup_g) hc₁θ.le))
@@ -338,8 +342,8 @@ private lemma slEstimator_step {Ω : Type u} [MeasurableSpace Ω] {du dg dξ : �
 
 private lemma slEnsemble_inductive {Ω : Type u} [MeasurableSpace Ω] {du dg dξ : ℕ}
     {Eθ : Type*} [NormedAddCommGroup Eθ] {P : Measure Ω} [IsProbabilityMeasure P]
-    {G : EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
-    {G_approx : ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {G : ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {G_approx : ℕ → ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
     {cost : ℕ → ℝ} {β γ : ℝ}
     {IsAdmissible : (EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)) → Prop}
     {Sθ : ℕ → Eθ → Prop}
@@ -351,11 +355,12 @@ private lemma slEnsemble_inductive {Ω : Type u} [MeasurableSpace Ω] {du dg dξ
       EuclideanSpace ℝ (Fin dξ) → EuclideanSpace ℝ (Fin du)}
     {N : ℕ} {u₀ : Ω → EuclideanSpace ℝ (Fin du)} {ξ : ℕ → Ω → EuclideanSpace ℝ (Fin dξ)}
     {J : ℝ → ℕ}
-    (hG : IsModelHierarchy P G G_approx cost β γ) (hG_adm : IsAdmissible G)
-    (hGapprox_adm : ∀ ℓ, IsAdmissible (G_approx ℓ))
+    (hG : ∀ n ≤ N, IsModelHierarchy P (G n) (G_approx n) cost β γ)
+    (hG_adm : ∀ n ≤ N, IsAdmissible (G n))
+    (hGapprox_adm : ∀ n ≤ N, ∀ ℓ, IsAdmissible (G_approx n ℓ))
     (hΨ : IsUpdateLipschitzOn P IsAdmissible Sθ Ψ N)
-    (hSθ : ∀ n < N, Sθ n (Θ (meanFieldParticle G Θ Ψ u₀ ξ n)
-      (evalModel G id (meanFieldParticle G Θ Ψ u₀ ξ n))))
+    (hSθ : ∀ n < N, Sθ n (Θ (meanFieldParticleStep G Θ Ψ u₀ ξ n)
+      (evalModel (G n) id (meanFieldParticleStep G Θ Ψ u₀ ξ n))))
     (hΘ : IsEstimatorRegular P IsAdmissible Θ thetaHat)
     (hu₀ : MemLpGeTwo P u₀)
     (hξ : ∀ n < N, HasLaw (ξ n) (stdGaussian (EuclideanSpace ℝ (Fin dξ))) P)
@@ -364,29 +369,31 @@ private lemma slEnsemble_inductive {Ω : Type u} [MeasurableSpace Ω] {du dg dξ
       (∃ ε_mem > (0 : ℝ), ∀ ε : ℝ, 0 < ε → ε ≤ ε_mem →
         0 < J ε ∧ ∀ j : Fin (J ε),
           MemLpGeTwo (slEnsembleMeasure P (J ε))
-            (slEnsembleParticle G_approx thetaHat Ψ u₀ ξ (mlNumLevels β ε) (J ε) n j)) ∧
+            (slEnsembleParticleStep G_approx thetaHat Ψ u₀ ξ (mlNumLevels β ε) (J ε) n j)) ∧
       (∀ p : ℝ, 2 ≤ p → ∃ ε₀ > (0 : ℝ), ∃ C > (0 : ℝ), ∀ ε : ℝ, 0 < ε → ε ≤ ε₀ →
         ∀ j : Fin (J ε),
           rvLpNorm (slEnsembleMeasure P (J ε)) p
-            (fun ωs ↦ slEnsembleParticle G_approx thetaHat Ψ u₀ ξ (mlNumLevels β ε) (J ε) n j ωs -
-              meanFieldParticle G Θ Ψ u₀ ξ n (ωs j)) ≤ C * ε) := by
+            (fun ωs ↦ slEnsembleParticleStep G_approx thetaHat Ψ u₀ ξ
+                (mlNumLevels β ε) (J ε) n j ωs -
+              meanFieldParticleStep G Θ Ψ u₀ ξ n (ωs j)) ≤ C * ε) := by
   intro n hn
   induction n with
   | zero =>
       refine ⟨?_, ?_⟩
       · obtain ⟨ε_J, hε_J, _, _, h_J_ε⟩ := sampleCount_pos_and_inv_sqrt_le hJ
         refine ⟨ε_J, hε_J, fun ε hε0 hε ↦ ⟨(h_J_ε ε hε0 hε).1, fun j ↦ ?_⟩⟩
-        have heq : slEnsembleParticle G_approx thetaHat Ψ u₀ ξ (mlNumLevels β ε) (J ε) 0 j =
+        have heq : slEnsembleParticleStep G_approx thetaHat Ψ u₀ ξ (mlNumLevels β ε) (J ε) 0 j =
             u₀ ∘ (fun ωs : Fin (J ε) → Ω ↦ ωs j) :=
-          funext (slEnsembleParticle_zero G_approx thetaHat Ψ u₀ ξ (mlNumLevels β ε) (J ε) j)
+          funext
+            (slEnsembleParticleStep_zero G_approx thetaHat Ψ u₀ ξ (mlNumLevels β ε) (J ε) j)
         rw [heq]
         exact hu₀.comp_measurePreserving (measurePreserving_slParticleProj P (J ε) j)
       · intro p hp
         refine ⟨1, zero_lt_one, 1, zero_lt_one, fun ε hε0 _ j ↦ ?_⟩
         have h0 : (fun ωs : Fin (J ε) → Ω ↦
-              slEnsembleParticle G_approx thetaHat Ψ u₀ ξ (mlNumLevels β ε) (J ε) 0 j ωs -
-                meanFieldParticle G Θ Ψ u₀ ξ 0 (ωs j)) = fun _ ↦ 0 := by
-          ext ωs; simp [slEnsembleParticle_zero, meanFieldParticle_zero]
+              slEnsembleParticleStep G_approx thetaHat Ψ u₀ ξ (mlNumLevels β ε) (J ε) 0 j ωs -
+                meanFieldParticleStep G Θ Ψ u₀ ξ 0 (ωs j)) = fun _ ↦ 0 := by
+          ext ωs; simp [slEnsembleParticleStep_zero, meanFieldParticleStep_zero]
         rw [h0, rvLpNorm_fun_zero (by linarith), one_mul]
         exact hε0.le
   | succ k ih =>
@@ -394,7 +401,7 @@ private lemma slEnsemble_inductive {Ω : Type u} [MeasurableSpace Ω] {du dg dξ
       have hk_lt : k < N := hn
       obtain ⟨ih_mem, ih_u⟩ := ih hk_le
       obtain ⟨hΨ_mem, hΨ_lip⟩ := isUpdateLipschitzOn_iff.mp hΨ
-      obtain ⟨hβ, _, hmod⟩ := isModelHierarchy_iff.mp hG
+      obtain ⟨hβ, _, hmod⟩ := isModelHierarchy_iff.mp (hG k hk_le)
       refine ⟨?_, ?_⟩
       · obtain ⟨ε_θ, hε_θ, _, _, h_step_2⟩ :=
           slEstimator_step hG hG_adm hGapprox_adm hΨ hΘ hu₀ hξ hJ hk_le ih_mem ih_u
@@ -409,21 +416,22 @@ private lemma slEnsemble_inductive {Ω : Type u} [MeasurableSpace Ω] {du dg dξ
         have hπ_j := measurePreserving_slParticleProj P (J ε) j
         have hξ_j := hasLaw_comp_measurePreserving (hξ k hk_lt) hπ_j
         have hmem_succ := hΨ_mem hk_lt (Fin (J ε) → Ω) P' (fun ωs ↦ ωs j) hπ_j
-          (hGapprox_adm L) (hu_k j) (hgU_k j) hθ_k hξ_j
-        have heq : slEnsembleParticle G_approx thetaHat Ψ u₀ ξ L (J ε) (k + 1) j =
+          (hGapprox_adm k hk_le L) (hu_k j) (hgU_k j) hθ_k hξ_j
+        have heq : slEnsembleParticleStep G_approx thetaHat Ψ u₀ ξ L (J ε) (k + 1) j =
             fun ωs ↦
-              let u := slEnsembleParticle G_approx thetaHat Ψ u₀ ξ L (J ε) k
-              let gU := fun j' ↦ evalModel (G_approx L) (fun ωs' ↦ ωs' j') (u j')
+              let u := slEnsembleParticleStep G_approx thetaHat Ψ u₀ ξ L (J ε) k
+              let gU := fun j' ↦ evalModel (G_approx k L) (fun ωs' ↦ ωs' j') (u j')
               Ψ k (u j ωs) (gU j ωs) (thetaHat u gU ωs) (ξ k (ωs j)) :=
-          funext (slEnsembleParticle_succ G_approx thetaHat Ψ u₀ ξ L (J ε) k j)
+          funext (slEnsembleParticleStep_succ G_approx thetaHat Ψ u₀ ξ L (J ε) k j)
         rwa [heq]
       · intro p hp
-        let uBar := meanFieldParticle G Θ Ψ u₀ ξ k
-        let guBar := evalModel G id uBar
+        let uBar := meanFieldParticleStep G Θ Ψ u₀ ξ k
+        let guBar := evalModel (G k) id uBar
         let θBar := Θ uBar guBar
-        have huBar : MemLpGeTwo P uBar := memLpGeTwo_meanFieldParticle hG hG_adm hΨ hu₀ hξ hk_le
+        have huBar : MemLpGeTwo P uBar :=
+          memLpGeTwo_meanFieldParticleStep hG hG_adm hΨ hu₀ hξ hk_le
         have hguBar : MemLpGeTwo P guBar :=
-          memLpGeTwo_evalModel_meanFieldParticle hG hG_adm hΨ hu₀ hξ hk_le
+          memLpGeTwo_evalModel_meanFieldParticleStep hG hG_adm hΨ hu₀ hξ hk_le
         obtain ⟨dψ, hdψ, cψ, hcψ, rψ, hrψ, hΨ_loc⟩ :=
           hΨ_lip huBar (MemLpGeTwo.const θBar) p hp
         obtain ⟨d_g, hd_g, cg₁, hcg₁, _, _, cg₃, hcg₃, _, _, rg, hrg, hG_loc⟩ :=
@@ -459,9 +467,9 @@ private lemma slEnsemble_inductive {Ω : Type u} [MeasurableSpace Ω] {du dg dξ
         let J' := J ε
         let P' := slEnsembleMeasure P J'
         let πj : (Fin J' → Ω) → Ω := fun ωs ↦ ωs j
-        let uEns := slEnsembleParticle G_approx thetaHat Ψ u₀ ξ L J' k
+        let uEns := slEnsembleParticleStep G_approx thetaHat Ψ u₀ ξ L J' k
         let gUEns : Fin J' → (Fin J' → Ω) → EuclideanSpace ℝ (Fin dg) :=
-          fun j' ↦ evalModel (G_approx L) (fun ωs ↦ ωs j') (uEns j')
+          fun j' ↦ evalModel (G_approx k L) (fun ωs ↦ ωs j') (uEns j')
         let θHat := thetaHat uEns gUEns
         let uBarj : (Fin J' → Ω) → EuclideanSpace ℝ (Fin du) := uBar ∘ πj
         have hπj : MeasurePreserving πj P' P := measurePreserving_slParticleProj P J' j
@@ -470,8 +478,8 @@ private lemma slEnsemble_inductive {Ω : Type u} [MeasurableSpace Ω] {du dg dξ
         have hL_bounds := two_rpow_neg_half_beta_mlNumLevels_bounds hβ hε0 hε1
         have huEns_j : MemLpGeTwo P' (uEns j) := (h_mem_k ε hε0 hε_m).2 j
         have huBar_j : MemLpGeTwo P' uBarj := huBar.comp_measurePreserving hπj
-        have hguBar_j : MemLpGeTwo P' (evalModel G πj uBarj) := by
-          rw [← evalModel_comp_id G πj uBar]
+        have hguBar_j : MemLpGeTwo P' (evalModel (G k) πj uBarj) := by
+          rw [← evalModel_comp_id (G k) πj uBar]
           exact hguBar.comp_measurePreserving hπj
         obtain ⟨_, hgUEns_mem, hθHat_mem, hθHat_bound⟩ := h_θ_k ε hε0 hε_θe
         have hu_eff : rvLpNorm P' r_eff (uEns j - uBarj) ≤ C_u * ε := h_u_k ε hε0 hε_ue j
@@ -500,19 +508,19 @@ private lemma slEnsemble_inductive {Ω : Type u} [MeasurableSpace Ω] {du dg dξ
           exact hθHat_bound.trans (by
             calc C_θ * ε ≤ C_θ * ε_bθ := mul_le_mul_of_nonneg_left hε_bθe hC_θ.le
               _ = dψ := mul_div_cancel₀ dψ hC_θ.ne')
-        have hΨ_step := hΨ_loc (Fin J' → Ω) P' πj hπj hk_lt hG_adm (hGapprox_adm L)
-          huBar_j huEns_j hguBar_j (hgUEns_mem j) (hSθ k hk_lt) hθHat_mem hξj
-          hb_uBar_ψ hb_uEns_ψ hb_θBar hb_θHat
+        have hΨ_step := hΨ_loc (Fin J' → Ω) P' πj hπj hk_lt (hG_adm k hk_le)
+          (hGapprox_adm k hk_le L) huBar_j huEns_j hguBar_j (hgUEns_mem j) (hSθ k hk_lt)
+          hθHat_mem hξj hb_uBar_ψ hb_uEns_ψ hb_θBar hb_θHat
         have hG_ens := hG_loc (Fin J' → Ω) P' πj hπj huEns_j huBar_j hb_uEns_g hb_uBar_g L
         have hG_bar := hG_loc (Fin J' → Ω) P' πj hπj huBar_j huEns_j hb_uBar_g hb_uEns_g L
-        have hg_diff : rvLpNorm P' rψ (evalModel G πj uBarj - gUEns j) ≤
+        have hg_diff : rvLpNorm P' rψ (evalModel (G k) πj uBarj - gUEns j) ≤
             cg₁ * (C_u * ε) + cg₃ * ((2 : ℝ) ^ (β / 2) * ε) := by
-          rw [show evalModel G πj uBarj - gUEns j =
-              fun ωs ↦ evalModel G πj uBarj ωs - gUEns j ωs from rfl,
-            rvLpNorm_sub_comm P' rψ (evalModel G πj uBarj) (gUEns j)]
-          have hsplit : (fun ωs ↦ gUEns j ωs - evalModel G πj uBarj ωs) =
-              (gUEns j - evalModel (G_approx L) πj uBarj) +
-              (evalModel (G_approx L) πj uBarj - evalModel G πj uBarj) := by
+          rw [show evalModel (G k) πj uBarj - gUEns j =
+              fun ωs ↦ evalModel (G k) πj uBarj ωs - gUEns j ωs from rfl,
+            rvLpNorm_sub_comm P' rψ (evalModel (G k) πj uBarj) (gUEns j)]
+          have hsplit : (fun ωs ↦ gUEns j ωs - evalModel (G k) πj uBarj ωs) =
+              (gUEns j - evalModel (G_approx k L) πj uBarj) +
+              (evalModel (G_approx k L) πj uBarj - evalModel (G k) πj uBarj) := by
             ext ωs i; simp
           rw [hsplit]
           have htri := rvLpNorm_add_le (by linarith : 1 ≤ rψ)
@@ -531,25 +539,58 @@ private lemma slEnsemble_inductive {Ω : Type u} [MeasurableSpace Ω] {du dg dξ
           rw [rvLpNorm_sub_comm P' rψ (fun _ ↦ θBar) θHat]
           exact hθHat_bound
         have hstep_eq : (fun ωs ↦
-              slEnsembleParticle G_approx thetaHat Ψ u₀ ξ L J' (k + 1) j ωs -
-                meanFieldParticle G Θ Ψ u₀ ξ (k + 1) (ωs j)) =
+              slEnsembleParticleStep G_approx thetaHat Ψ u₀ ξ L J' (k + 1) j ωs -
+                meanFieldParticleStep G Θ Ψ u₀ ξ (k + 1) (ωs j)) =
             fun ωs ↦
               Ψ k (uEns j ωs) (gUEns j ωs) (θHat ωs) ((ξ k ∘ πj) ωs) -
-                Ψ k (uBarj ωs) (evalModel G πj uBarj ωs) θBar ((ξ k ∘ πj) ωs) := by
+                Ψ k (uBarj ωs) (evalModel (G k) πj uBarj ωs) θBar ((ξ k ∘ πj) ωs) := by
           ext ωs i
-          rw [slEnsembleParticle_succ, meanFieldParticle_succ]
+          rw [slEnsembleParticleStep_succ, meanFieldParticleStep_succ]
           rfl
         rw [hstep_eq, rvLpNorm_sub_comm P' p]
         calc rvLpNorm P' p (fun ωs ↦
-                Ψ k (uBarj ωs) (evalModel G πj uBarj ωs) θBar ((ξ k ∘ πj) ωs) -
+                Ψ k (uBarj ωs) (evalModel (G k) πj uBarj ωs) θBar ((ξ k ∘ πj) ωs) -
                   Ψ k (uEns j ωs) (gUEns j ωs) (θHat ωs) ((ξ k ∘ πj) ωs))
             ≤ cψ * (rvLpNorm P' rψ (uBarj - uEns j) +
                 rvLpNorm P' rψ (fun ωs ↦ θBar - θHat ωs) +
-                rvLpNorm P' rψ (evalModel G πj uBarj - gUEns j)) := hΨ_step
+                rvLpNorm P' rψ (evalModel (G k) πj uBarj - gUEns j)) := hΨ_step
           _ ≤ cψ * (C_u * ε + C_θ * ε +
                 (cg₁ * (C_u * ε) + cg₃ * ((2 : ℝ) ^ (β / 2) * ε))) :=
               mul_le_mul_of_nonneg_left (add_le_add (add_le_add hu_ψ hθ_ψ) hg_diff) hcψ.le
           _ = C * ε := by dsimp only [C]; ring
+
+/-- Step-indexed version of `slEnsemble_memLpGeTwo`. -/
+theorem slEnsembleStep_memLpGeTwo {Ω : Type u} [MeasurableSpace Ω] {du dg dξ : ℕ}
+    {Eθ : Type*} [NormedAddCommGroup Eθ] {P : Measure Ω} [IsProbabilityMeasure P]
+    {G : ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {G_approx : ℕ → ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {cost : ℕ → ℝ} {β γ : ℝ}
+    {IsAdmissible : (EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)) → Prop}
+    {Sθ : ℕ → Eθ → Prop}
+    {Θ : (Ω → EuclideanSpace ℝ (Fin du)) → (Ω → EuclideanSpace ℝ (Fin dg)) → Eθ}
+    {thetaHat : ∀ {Ω' : Type u} [MeasurableSpace Ω'] {J : ℕ},
+      (Fin J → Ω' → EuclideanSpace ℝ (Fin du)) →
+      (Fin J → Ω' → EuclideanSpace ℝ (Fin dg)) → Ω' → Eθ}
+    {Ψ : ℕ → EuclideanSpace ℝ (Fin du) → EuclideanSpace ℝ (Fin dg) → Eθ →
+      EuclideanSpace ℝ (Fin dξ) → EuclideanSpace ℝ (Fin du)}
+    {N : ℕ} {u₀ : Ω → EuclideanSpace ℝ (Fin du)} {ξ : ℕ → Ω → EuclideanSpace ℝ (Fin dξ)}
+    {J : ℝ → ℕ}
+    (hG : ∀ n ≤ N, IsModelHierarchy P (G n) (G_approx n) cost β γ)
+    (hG_adm : ∀ n ≤ N, IsAdmissible (G n))
+    (hGapprox_adm : ∀ n ≤ N, ∀ ℓ, IsAdmissible (G_approx n ℓ))
+    (hΨ : IsUpdateLipschitzOn P IsAdmissible Sθ Ψ N)
+    (hSθ : ∀ n < N, Sθ n (Θ (meanFieldParticleStep G Θ Ψ u₀ ξ n)
+      (evalModel (G n) id (meanFieldParticleStep G Θ Ψ u₀ ξ n))))
+    (hΘ : IsEstimatorRegular P IsAdmissible Θ thetaHat)
+    (hu₀ : MemLpGeTwo P u₀)
+    (hξ : ∀ n < N, HasLaw (ξ n) (stdGaussian (EuclideanSpace ℝ (Fin dξ))) P)
+    (hJ : AsymptoticEquiv (fun ε ↦ (J ε : ℝ)) (fun ε ↦ ε ^ (-2 : ℝ)))
+    {n : ℕ} (hn : n ≤ N) :
+    ∃ ε₀ > (0 : ℝ), ∀ ε : ℝ, 0 < ε → ε ≤ ε₀ →
+      0 < J ε ∧ ∀ j : Fin (J ε),
+        MemLpGeTwo (slEnsembleMeasure P (J ε))
+          (slEnsembleParticleStep G_approx thetaHat Ψ u₀ ξ (mlNumLevels β ε) (J ε) n j) :=
+  (slEnsemble_inductive hG hG_adm hGapprox_adm hΨ hSθ hΘ hu₀ hξ hJ n hn).1
 
 /-- For every time step `n ≤ N`, there exists `ε₀ > 0` such that for all `0 < ε ≤ ε₀`, the sample
 count `J ε` is positive and every single-level ensemble particle `u_n^{L, j}` at level
@@ -583,7 +624,43 @@ theorem slEnsemble_memLpGeTwo {Ω : Type u} [MeasurableSpace Ω] {du dg dξ : �
       0 < J ε ∧ ∀ j : Fin (J ε),
         MemLpGeTwo (slEnsembleMeasure P (J ε))
           (slEnsembleParticle G_approx thetaHat Ψ u₀ ξ (mlNumLevels β ε) (J ε) n j) :=
-  (slEnsemble_inductive hG hG_adm hGapprox_adm hΨ hSθ hΘ hu₀ hξ hJ n hn).1
+  slEnsembleStep_memLpGeTwo (fun _ _ ↦ hG) (fun _ _ ↦ hG_adm) (fun _ _ ↦ hGapprox_adm)
+    hΨ hSθ hΘ hu₀ hξ hJ hn
+
+/-- Step-indexed version of `slEnsembleParticle_sub_meanField_le`. -/
+theorem slEnsembleParticleStep_sub_meanFieldStep_le {Ω : Type u} [MeasurableSpace Ω] {du dg dξ : ℕ}
+    {Eθ : Type*} [NormedAddCommGroup Eθ] {P : Measure Ω} [IsProbabilityMeasure P]
+    {G : ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {G_approx : ℕ → ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {cost : ℕ → ℝ} {β γ : ℝ}
+    {IsAdmissible : (EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)) → Prop}
+    {Sθ : ℕ → Eθ → Prop}
+    {Θ : (Ω → EuclideanSpace ℝ (Fin du)) → (Ω → EuclideanSpace ℝ (Fin dg)) → Eθ}
+    {thetaHat : ∀ {Ω' : Type u} [MeasurableSpace Ω'] {J : ℕ},
+      (Fin J → Ω' → EuclideanSpace ℝ (Fin du)) →
+      (Fin J → Ω' → EuclideanSpace ℝ (Fin dg)) → Ω' → Eθ}
+    {Ψ : ℕ → EuclideanSpace ℝ (Fin du) → EuclideanSpace ℝ (Fin dg) → Eθ →
+      EuclideanSpace ℝ (Fin dξ) → EuclideanSpace ℝ (Fin du)}
+    {N : ℕ} {u₀ : Ω → EuclideanSpace ℝ (Fin du)} {ξ : ℕ → Ω → EuclideanSpace ℝ (Fin dξ)}
+    {J : ℝ → ℕ}
+    (hG : ∀ n ≤ N, IsModelHierarchy P (G n) (G_approx n) cost β γ)
+    (hG_adm : ∀ n ≤ N, IsAdmissible (G n))
+    (hGapprox_adm : ∀ n ≤ N, ∀ ℓ, IsAdmissible (G_approx n ℓ))
+    (hΨ : IsUpdateLipschitzOn P IsAdmissible Sθ Ψ N)
+    (hSθ : ∀ n < N, Sθ n (Θ (meanFieldParticleStep G Θ Ψ u₀ ξ n)
+      (evalModel (G n) id (meanFieldParticleStep G Θ Ψ u₀ ξ n))))
+    (hΘ : IsEstimatorRegular P IsAdmissible Θ thetaHat)
+    (hu₀ : MemLpGeTwo P u₀)
+    (hξ : ∀ n < N, HasLaw (ξ n) (stdGaussian (EuclideanSpace ℝ (Fin dξ))) P)
+    (hJ : AsymptoticEquiv (fun ε ↦ (J ε : ℝ)) (fun ε ↦ ε ^ (-2 : ℝ)))
+    {n : ℕ} (hn : n ≤ N) {p : ℝ} (hp : 2 ≤ p) :
+    ∃ ε₀ > (0 : ℝ), ∃ C > (0 : ℝ), ∀ ε : ℝ, 0 < ε → ε ≤ ε₀ →
+      ∀ j : Fin (J ε),
+        rvLpNorm (slEnsembleMeasure P (J ε)) p
+          (fun ωs ↦ slEnsembleParticleStep G_approx thetaHat Ψ u₀ ξ
+              (mlNumLevels β ε) (J ε) n j ωs -
+            meanFieldParticleStep G Θ Ψ u₀ ξ n (ωs j)) ≤ C * ε :=
+  (slEnsemble_inductive hG hG_adm hGapprox_adm hΨ hSθ hΘ hu₀ hξ hJ n hn).2 p hp
 
 /-- Single-level particle convergence rate: for every `n ≤ N` and `p ≥ 2`, there exist `ε₀ > 0`
 and `C > 0` such that for all `0 < ε ≤ ε₀` and all particle indices `j : Fin (J ε)`, the `L^p`
@@ -619,7 +696,48 @@ theorem slEnsembleParticle_sub_meanField_le {Ω : Type u} [MeasurableSpace Ω] {
         rvLpNorm (slEnsembleMeasure P (J ε)) p
           (fun ωs ↦ slEnsembleParticle G_approx thetaHat Ψ u₀ ξ (mlNumLevels β ε) (J ε) n j ωs -
             meanFieldParticle G Θ Ψ u₀ ξ n (ωs j)) ≤ C * ε :=
-  (slEnsemble_inductive hG hG_adm hGapprox_adm hΨ hSθ hΘ hu₀ hξ hJ n hn).2 p hp
+  slEnsembleParticleStep_sub_meanFieldStep_le (fun _ _ ↦ hG) (fun _ _ ↦ hG_adm)
+    (fun _ _ ↦ hGapprox_adm) hΨ hSθ hΘ hu₀ hξ hJ hn hp
+
+/-- Step-indexed version of `slThetaHat_sub_meanField_le`. -/
+theorem slThetaHatStep_sub_meanFieldStep_le {Ω : Type u} [MeasurableSpace Ω] {du dg dξ : ℕ}
+    {Eθ : Type*} [NormedAddCommGroup Eθ] {P : Measure Ω} [IsProbabilityMeasure P]
+    {G : ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {G_approx : ℕ → ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {cost : ℕ → ℝ} {β γ : ℝ}
+    {IsAdmissible : (EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)) → Prop}
+    {Sθ : ℕ → Eθ → Prop}
+    {Θ : (Ω → EuclideanSpace ℝ (Fin du)) → (Ω → EuclideanSpace ℝ (Fin dg)) → Eθ}
+    {thetaHat : ∀ {Ω' : Type u} [MeasurableSpace Ω'] {J : ℕ},
+      (Fin J → Ω' → EuclideanSpace ℝ (Fin du)) →
+      (Fin J → Ω' → EuclideanSpace ℝ (Fin dg)) → Ω' → Eθ}
+    {Ψ : ℕ → EuclideanSpace ℝ (Fin du) → EuclideanSpace ℝ (Fin dg) → Eθ →
+      EuclideanSpace ℝ (Fin dξ) → EuclideanSpace ℝ (Fin du)}
+    {N : ℕ} {u₀ : Ω → EuclideanSpace ℝ (Fin du)} {ξ : ℕ → Ω → EuclideanSpace ℝ (Fin dξ)}
+    {J : ℝ → ℕ}
+    (hG : ∀ n ≤ N, IsModelHierarchy P (G n) (G_approx n) cost β γ)
+    (hG_adm : ∀ n ≤ N, IsAdmissible (G n))
+    (hGapprox_adm : ∀ n ≤ N, ∀ ℓ, IsAdmissible (G_approx n ℓ))
+    (hΨ : IsUpdateLipschitzOn P IsAdmissible Sθ Ψ N)
+    (hSθ : ∀ n < N, Sθ n (Θ (meanFieldParticleStep G Θ Ψ u₀ ξ n)
+      (evalModel (G n) id (meanFieldParticleStep G Θ Ψ u₀ ξ n))))
+    (hΘ : IsEstimatorRegular P IsAdmissible Θ thetaHat)
+    (hu₀ : MemLpGeTwo P u₀)
+    (hξ : ∀ n < N, HasLaw (ξ n) (stdGaussian (EuclideanSpace ℝ (Fin dξ))) P)
+    (hJ : AsymptoticEquiv (fun ε ↦ (J ε : ℝ)) (fun ε ↦ ε ^ (-2 : ℝ)))
+    {n : ℕ} (hn : n ≤ N) {p : ℝ} (hp : 2 ≤ p) :
+    ∃ ε₀ > (0 : ℝ), ∃ C > (0 : ℝ), ∀ ε : ℝ, 0 < ε → ε ≤ ε₀ →
+      let L := mlNumLevels β ε
+      let uEns := slEnsembleParticleStep G_approx thetaHat Ψ u₀ ξ L (J ε) n
+      let uBar := meanFieldParticleStep G Θ Ψ u₀ ξ n
+      rvLpNorm (slEnsembleMeasure P (J ε)) p
+        (fun ωs ↦
+          thetaHat uEns (fun j ↦ evalModel (G_approx n L) (fun ωs' ↦ ωs' j) (uEns j)) ωs -
+            Θ uBar (evalModel (G n) id uBar)) ≤ C * ε := by
+  obtain ⟨ih_mem, ih_u⟩ := slEnsemble_inductive hG hG_adm hGapprox_adm hΨ hSθ hΘ hu₀ hξ hJ n hn
+  obtain ⟨ε₀, hε₀, C, hC, hstep⟩ :=
+    slEstimator_step hG hG_adm hGapprox_adm hΨ hΘ hu₀ hξ hJ hn ih_mem ih_u hp
+  exact ⟨ε₀, hε₀, C, hC, fun ε hε0 hε ↦ (hstep ε hε0 hε).2.2.2⟩
 
 /-- Single-level interaction-statistic convergence rate: for every `n ≤ N` and `p ≥ 2`, there exist
 `ε₀ > 0` and `C > 0` such that for all `0 < ε ≤ ε₀`, the `L^p` error between the single-level
@@ -656,10 +774,54 @@ theorem slThetaHat_sub_meanField_le {Ω : Type u} [MeasurableSpace Ω] {du dg d�
       let uBar := meanFieldParticle G Θ Ψ u₀ ξ n
       rvLpNorm (slEnsembleMeasure P (J ε)) p
         (fun ωs ↦ thetaHat uEns (fun j ↦ evalModel (G_approx L) (fun ωs' ↦ ωs' j) (uEns j)) ωs -
-          Θ uBar (evalModel G id uBar)) ≤ C * ε := by
+          Θ uBar (evalModel G id uBar)) ≤ C * ε :=
+  slThetaHatStep_sub_meanFieldStep_le (fun _ _ ↦ hG) (fun _ _ ↦ hG_adm)
+    (fun _ _ ↦ hGapprox_adm) hΨ hSθ hΘ hu₀ hξ hJ hn hp
+
+/-- Step-indexed version of `slThetaHatDag_sub_meanField_le`. -/
+theorem slThetaHatDagStep_sub_meanFieldStep_le {Ω : Type u} [MeasurableSpace Ω] {du dg dξ : ℕ}
+    {Eθ Edag : Type*} [NormedAddCommGroup Eθ] [NormedAddCommGroup Edag]
+    {P : Measure Ω} [IsProbabilityMeasure P]
+    {G : ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {G_approx : ℕ → ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {cost : ℕ → ℝ} {β γ : ℝ}
+    {IsAdmissible : (EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)) → Prop}
+    {Sθ : ℕ → Eθ → Prop}
+    {Θ : (Ω → EuclideanSpace ℝ (Fin du)) → (Ω → EuclideanSpace ℝ (Fin dg)) → Eθ}
+    {thetaHat : ∀ {Ω' : Type u} [MeasurableSpace Ω'] {J : ℕ},
+      (Fin J → Ω' → EuclideanSpace ℝ (Fin du)) →
+      (Fin J → Ω' → EuclideanSpace ℝ (Fin dg)) → Ω' → Eθ}
+    {Θdag : (Ω → EuclideanSpace ℝ (Fin du)) → (Ω → EuclideanSpace ℝ (Fin dg)) → Edag}
+    {thetaHatDag : ∀ {Ω' : Type u} [MeasurableSpace Ω'] {J : ℕ},
+      (Fin J → Ω' → EuclideanSpace ℝ (Fin du)) →
+      (Fin J → Ω' → EuclideanSpace ℝ (Fin dg)) → Ω' → Edag}
+    {Ψ : ℕ → EuclideanSpace ℝ (Fin du) → EuclideanSpace ℝ (Fin dg) → Eθ →
+      EuclideanSpace ℝ (Fin dξ) → EuclideanSpace ℝ (Fin du)}
+    {N : ℕ} {u₀ : Ω → EuclideanSpace ℝ (Fin du)} {ξ : ℕ → Ω → EuclideanSpace ℝ (Fin dξ)}
+    {J : ℝ → ℕ}
+    (hG : ∀ n ≤ N, IsModelHierarchy P (G n) (G_approx n) cost β γ)
+    (hG_adm : ∀ n ≤ N, IsAdmissible (G n))
+    (hGapprox_adm : ∀ n ≤ N, ∀ ℓ, IsAdmissible (G_approx n ℓ))
+    (hΨ : IsUpdateLipschitzOn P IsAdmissible Sθ Ψ N)
+    (hSθ : ∀ n < N, Sθ n (Θ (meanFieldParticleStep G Θ Ψ u₀ ξ n)
+      (evalModel (G n) id (meanFieldParticleStep G Θ Ψ u₀ ξ n))))
+    (hΘ : IsEstimatorRegular P IsAdmissible Θ thetaHat)
+    (hΘdag : IsEstimatorRegular P IsAdmissible Θdag thetaHatDag)
+    (hu₀ : MemLpGeTwo P u₀)
+    (hξ : ∀ n < N, HasLaw (ξ n) (stdGaussian (EuclideanSpace ℝ (Fin dξ))) P)
+    (hJ : AsymptoticEquiv (fun ε ↦ (J ε : ℝ)) (fun ε ↦ ε ^ (-2 : ℝ)))
+    {n : ℕ} (hn : n ≤ N) {p : ℝ} (hp : 2 ≤ p) :
+    ∃ ε₀ > (0 : ℝ), ∃ C > (0 : ℝ), ∀ ε : ℝ, 0 < ε → ε ≤ ε₀ →
+      let L := mlNumLevels β ε
+      let uEns := slEnsembleParticleStep G_approx thetaHat Ψ u₀ ξ L (J ε) n
+      let uBar := meanFieldParticleStep G Θ Ψ u₀ ξ n
+      rvLpNorm (slEnsembleMeasure P (J ε)) p
+        (fun ωs ↦
+          thetaHatDag uEns (fun j ↦ evalModel (G_approx n L) (fun ωs' ↦ ωs' j) (uEns j)) ωs -
+            Θdag uBar (evalModel (G n) id uBar)) ≤ C * ε := by
   obtain ⟨ih_mem, ih_u⟩ := slEnsemble_inductive hG hG_adm hGapprox_adm hΨ hSθ hΘ hu₀ hξ hJ n hn
   obtain ⟨ε₀, hε₀, C, hC, hstep⟩ :=
-    slEstimator_step hG hG_adm hGapprox_adm hΨ hΘ hu₀ hξ hJ hn ih_mem ih_u hp
+    slEstimator_step hG hG_adm hGapprox_adm hΨ hΘdag hu₀ hξ hJ hn ih_mem ih_u hp
   exact ⟨ε₀, hε₀, C, hC, fun ε hε0 hε ↦ (hstep ε hε0 hε).2.2.2⟩
 
 /-- Single-level quantity-of-interest statistic convergence rate: for every `n ≤ N` and `p ≥ 2`,
@@ -704,17 +866,59 @@ theorem slThetaHatDag_sub_meanField_le {Ω : Type u} [MeasurableSpace Ω] {du dg
       rvLpNorm (slEnsembleMeasure P (J ε)) p
         (fun ωs ↦
           thetaHatDag uEns (fun j ↦ evalModel (G_approx L) (fun ωs' ↦ ωs' j) (uEns j)) ωs -
-            Θdag uBar (evalModel G id uBar)) ≤ C * ε := by
-  obtain ⟨ih_mem, ih_u⟩ := slEnsemble_inductive hG hG_adm hGapprox_adm hΨ hSθ hΘ hu₀ hξ hJ n hn
-  obtain ⟨ε₀, hε₀, C, hC, hstep⟩ :=
-    slEstimator_step hG hG_adm hGapprox_adm hΨ hΘdag hu₀ hξ hJ hn ih_mem ih_u hp
-  exact ⟨ε₀, hε₀, C, hC, fun ε hε0 hε ↦ (hstep ε hε0 hε).2.2.2⟩
+            Θdag uBar (evalModel G id uBar)) ≤ C * ε :=
+  slThetaHatDagStep_sub_meanFieldStep_le (fun _ _ ↦ hG) (fun _ _ ↦ hG_adm)
+    (fun _ _ ↦ hGapprox_adm) hΨ hSθ hΘ hΘdag hu₀ hξ hJ hn hp
 
 end SingleLevelDoubleLemma
 
 /-! ### 3. Single-Level QoI Convergence Rate and Computational Cost -/
 
 section SingleLevelMainTheorem
+
+/-- Step-indexed version of `slEnsembleQoI_error_asymptoticLe`. -/
+theorem slEnsembleQoIStep_error_asymptoticLe {Ω : Type u} [MeasurableSpace Ω] {du dg dξ : ℕ}
+    {Eθ Edag : Type*} [NormedAddCommGroup Eθ] [NormedAddCommGroup Edag]
+    {P : Measure Ω} [IsProbabilityMeasure P]
+    {G : ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {G_approx : ℕ → ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {cost : ℕ → ℝ} {β γ : ℝ}
+    {IsAdmissible : (EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)) → Prop}
+    {Sθ : ℕ → Eθ → Prop}
+    {Θ : (Ω → EuclideanSpace ℝ (Fin du)) → (Ω → EuclideanSpace ℝ (Fin dg)) → Eθ}
+    {thetaHat : ∀ {Ω' : Type u} [MeasurableSpace Ω'] {J : ℕ},
+      (Fin J → Ω' → EuclideanSpace ℝ (Fin du)) →
+      (Fin J → Ω' → EuclideanSpace ℝ (Fin dg)) → Ω' → Eθ}
+    {Θdag : (Ω → EuclideanSpace ℝ (Fin du)) → (Ω → EuclideanSpace ℝ (Fin dg)) → Edag}
+    {thetaHatDag : ∀ {Ω' : Type u} [MeasurableSpace Ω'] {J : ℕ},
+      (Fin J → Ω' → EuclideanSpace ℝ (Fin du)) →
+      (Fin J → Ω' → EuclideanSpace ℝ (Fin dg)) → Ω' → Edag}
+    {Ψ : ℕ → EuclideanSpace ℝ (Fin du) → EuclideanSpace ℝ (Fin dg) → Eθ →
+      EuclideanSpace ℝ (Fin dξ) → EuclideanSpace ℝ (Fin du)}
+    {N : ℕ} {u₀ : Ω → EuclideanSpace ℝ (Fin du)} {ξ : ℕ → Ω → EuclideanSpace ℝ (Fin dξ)}
+    {J : ℝ → ℕ}
+    (hG : ∀ n ≤ N, IsModelHierarchy P (G n) (G_approx n) cost β γ)
+    (hG_adm : ∀ n ≤ N, IsAdmissible (G n))
+    (hGapprox_adm : ∀ n ≤ N, ∀ ℓ, IsAdmissible (G_approx n ℓ))
+    (hΨ : IsUpdateLipschitzOn P IsAdmissible Sθ Ψ N)
+    (hSθ : ∀ n < N, Sθ n (Θ (meanFieldParticleStep G Θ Ψ u₀ ξ n)
+      (evalModel (G n) id (meanFieldParticleStep G Θ Ψ u₀ ξ n))))
+    (hΘ : IsEstimatorRegular P IsAdmissible Θ thetaHat)
+    (hΘdag : IsEstimatorRegular P IsAdmissible Θdag thetaHatDag)
+    (hu₀ : MemLpGeTwo P u₀)
+    (hξ : ∀ n < N, HasLaw (ξ n) (stdGaussian (EuclideanSpace ℝ (Fin dξ))) P)
+    (hJ : AsymptoticEquiv (fun ε ↦ (J ε : ℝ)) (fun ε ↦ ε ^ (-2 : ℝ)))
+    {p : ℝ} (hp : 2 ≤ p) :
+    AsymptoticLe
+      (fun ε ↦ rvLpNorm (slEnsembleMeasure P (J ε)) p
+        (fun ωs ↦ slEnsembleQoIStep G_approx thetaHat thetaHatDag Ψ u₀ ξ
+          (mlNumLevels β ε) (J ε) N ωs - meanFieldQoIStep G Θ Θdag Ψ u₀ ξ N))
+      id := by
+  obtain ⟨ε₀, hε₀, C, hC, hbound⟩ :=
+    slThetaHatDagStep_sub_meanFieldStep_le hG hG_adm hGapprox_adm hΨ hSθ hΘ hΘdag hu₀ hξ hJ
+      (le_refl N) hp
+  refine asymptoticLe_iff.mpr ⟨ε₀, hε₀, C, hC, fun ε hε0 hε ↦ ?_⟩
+  simpa only [slEnsembleQoIStep_apply, meanFieldQoIStep_def, id_eq] using hbound ε hε0 hε
 
 /-- Asymptotic `O(ε)` error bound in `L^p` (`p ≥ 2`) for the single-level terminal quantity-of-
 interest estimator `slEnsembleQoI` with level choice `L = mlNumLevels β ε` and sample allocation
@@ -754,12 +958,9 @@ theorem slEnsembleQoI_error_asymptoticLe {Ω : Type u} [MeasurableSpace Ω] {du 
       (fun ε ↦ rvLpNorm (slEnsembleMeasure P (J ε)) p
         (fun ωs ↦ slEnsembleQoI G_approx thetaHat thetaHatDag Ψ u₀ ξ
           (mlNumLevels β ε) (J ε) N ωs - meanFieldQoI G Θ Θdag Ψ u₀ ξ N))
-      id := by
-  obtain ⟨ε₀, hε₀, C, hC, hbound⟩ :=
-    slThetaHatDag_sub_meanField_le hG hG_adm hGapprox_adm hΨ hSθ hΘ hΘdag hu₀ hξ hJ
-      (le_refl N) hp
-  refine asymptoticLe_iff.mpr ⟨ε₀, hε₀, C, hC, fun ε hε0 hε ↦ ?_⟩
-  simpa only [slEnsembleQoI_apply, meanFieldQoI_def, id_eq] using hbound ε hε0 hε
+      id :=
+  slEnsembleQoIStep_error_asymptoticLe (fun _ _ ↦ hG) (fun _ _ ↦ hG_adm)
+    (fun _ _ ↦ hGapprox_adm) hΨ hSθ hΘ hΘdag hu₀ hξ hJ hp
 
 /-- Upper asymptotic complexity bound `slAlgorithmCost ≲ ε ^ (-(2 + 2 * γ / β))` for the single-
 level simulation algorithm with `L = mlNumLevels β ε` and `J ε ≂ ε ^ (-2)`. -/
@@ -850,6 +1051,53 @@ theorem slAlgorithmCost_asymptoticEquiv {Ω : Type u} [MeasurableSpace Ω] {du d
     _ = (cJ_lo * cL_lo * c_lo⁻¹ * (N : ℝ)⁻¹) * ((N : ℝ) * (J ε : ℝ) * cost L) := by
         field_simp [hN_pos.ne']
 
+/-- Step-indexed version of `singleLevel_convergence_and_cost`. -/
+theorem singleLevel_convergence_and_cost_step {Ω : Type u} [MeasurableSpace Ω] {du dg dξ : ℕ}
+    {Eθ Edag : Type*} [NormedAddCommGroup Eθ] [NormedAddCommGroup Edag]
+    {P : Measure Ω} [IsProbabilityMeasure P]
+    {G : ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {G_approx : ℕ → ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {cost : ℕ → ℝ} {β γ : ℝ}
+    {IsAdmissible : (EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)) → Prop}
+    {Sθ : ℕ → Eθ → Prop}
+    {Θ : (Ω → EuclideanSpace ℝ (Fin du)) → (Ω → EuclideanSpace ℝ (Fin dg)) → Eθ}
+    {thetaHat : ∀ {Ω' : Type u} [MeasurableSpace Ω'] {J : ℕ},
+      (Fin J → Ω' → EuclideanSpace ℝ (Fin du)) →
+      (Fin J → Ω' → EuclideanSpace ℝ (Fin dg)) → Ω' → Eθ}
+    {Θdag : (Ω → EuclideanSpace ℝ (Fin du)) → (Ω → EuclideanSpace ℝ (Fin dg)) → Edag}
+    {thetaHatDag : ∀ {Ω' : Type u} [MeasurableSpace Ω'] {J : ℕ},
+      (Fin J → Ω' → EuclideanSpace ℝ (Fin du)) →
+      (Fin J → Ω' → EuclideanSpace ℝ (Fin dg)) → Ω' → Edag}
+    {Ψ : ℕ → EuclideanSpace ℝ (Fin du) → EuclideanSpace ℝ (Fin dg) → Eθ →
+      EuclideanSpace ℝ (Fin dξ) → EuclideanSpace ℝ (Fin du)}
+    {N : ℕ} {u₀ : Ω → EuclideanSpace ℝ (Fin du)} {ξ : ℕ → Ω → EuclideanSpace ℝ (Fin dξ)}
+    {J : ℝ → ℕ}
+    (hG : ∀ n ≤ N, IsModelHierarchy P (G n) (G_approx n) cost β γ)
+    (hcost_lo : IsModelHierarchyCostLower cost γ)
+    (hG_adm : ∀ n ≤ N, IsAdmissible (G n))
+    (hGapprox_adm : ∀ n ≤ N, ∀ ℓ, IsAdmissible (G_approx n ℓ))
+    (hΨ : IsUpdateLipschitzOn P IsAdmissible Sθ Ψ N)
+    (hSθ : ∀ n < N, Sθ n (Θ (meanFieldParticleStep G Θ Ψ u₀ ξ n)
+      (evalModel (G n) id (meanFieldParticleStep G Θ Ψ u₀ ξ n))))
+    (hΘ : IsEstimatorRegular P IsAdmissible Θ thetaHat)
+    (hΘdag : IsEstimatorRegular P IsAdmissible Θdag thetaHatDag)
+    (hu₀ : MemLpGeTwo P u₀)
+    (hξ : ∀ n < N, HasLaw (ξ n) (stdGaussian (EuclideanSpace ℝ (Fin dξ))) P)
+    (hN : 0 < N)
+    (hJ : AsymptoticEquiv (fun ε ↦ (J ε : ℝ)) (fun ε ↦ ε ^ (-2 : ℝ))) :
+    (∀ p : ℝ, 2 ≤ p →
+      AsymptoticLe
+        (fun ε ↦ rvLpNorm (slEnsembleMeasure P (J ε)) p
+          (fun ωs ↦ slEnsembleQoIStep G_approx thetaHat thetaHatDag Ψ u₀ ξ
+            (mlNumLevels β ε) (J ε) N ωs - meanFieldQoIStep G Θ Θdag Ψ u₀ ξ N))
+        id) ∧
+    AsymptoticEquiv
+      (fun ε ↦ slAlgorithmCost cost N (mlNumLevels β ε) (J ε))
+      (fun ε ↦ ε ^ (-(2 + 2 * γ / β))) :=
+  ⟨fun _ hp ↦
+    slEnsembleQoIStep_error_asymptoticLe hG hG_adm hGapprox_adm hΨ hSθ hΘ hΘdag hu₀ hξ hJ hp,
+   slAlgorithmCost_asymptoticEquiv (hG 0 (Nat.zero_le N)) hu₀ hcost_lo hN hJ⟩
+
 /-- Single-level convergence rate and cost complexity: with level `L = mlNumLevels β ε` and sample
 allocation `J ε ≂ ε ^ (-2)`, the single-level terminal QoI estimator achieves `L^p` error `O(ε)`
 for every `p ≥ 2` at computational cost `slAlgorithmCost ≂ ε ^ (-(2 + 2 * γ / β))`. -/
@@ -894,9 +1142,52 @@ theorem singleLevel_convergence_and_cost {Ω : Type u} [MeasurableSpace Ω] {du 
     AsymptoticEquiv
       (fun ε ↦ slAlgorithmCost cost N (mlNumLevels β ε) (J ε))
       (fun ε ↦ ε ^ (-(2 + 2 * γ / β))) :=
-  ⟨fun _ hp ↦
-    slEnsembleQoI_error_asymptoticLe hG hG_adm hGapprox_adm hΨ hSθ hΘ hΘdag hu₀ hξ hJ hp,
-   slAlgorithmCost_asymptoticEquiv hG hu₀ hcost_lo hN hJ⟩
+  singleLevel_convergence_and_cost_step (fun _ _ ↦ hG) hcost_lo (fun _ _ ↦ hG_adm)
+    (fun _ _ ↦ hGapprox_adm) hΨ hSθ hΘ hΘdag hu₀ hξ hN hJ
+
+/-- Step-indexed specialization of `singleLevel_convergence_and_cost_step` to `slSampleCount`. -/
+theorem singleLevel_convergence_and_cost_slSampleCount_step {Ω : Type u} [MeasurableSpace Ω]
+    {du dg dξ : ℕ} {Eθ Edag : Type*} [NormedAddCommGroup Eθ] [NormedAddCommGroup Edag]
+    {P : Measure Ω} [IsProbabilityMeasure P]
+    {G : ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {G_approx : ℕ → ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {cost : ℕ → ℝ} {β γ cJ : ℝ}
+    {IsAdmissible : (EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)) → Prop}
+    {Sθ : ℕ → Eθ → Prop}
+    {Θ : (Ω → EuclideanSpace ℝ (Fin du)) → (Ω → EuclideanSpace ℝ (Fin dg)) → Eθ}
+    {thetaHat : ∀ {Ω' : Type u} [MeasurableSpace Ω'] {J : ℕ},
+      (Fin J → Ω' → EuclideanSpace ℝ (Fin du)) →
+      (Fin J → Ω' → EuclideanSpace ℝ (Fin dg)) → Ω' → Eθ}
+    {Θdag : (Ω → EuclideanSpace ℝ (Fin du)) → (Ω → EuclideanSpace ℝ (Fin dg)) → Edag}
+    {thetaHatDag : ∀ {Ω' : Type u} [MeasurableSpace Ω'] {J : ℕ},
+      (Fin J → Ω' → EuclideanSpace ℝ (Fin du)) →
+      (Fin J → Ω' → EuclideanSpace ℝ (Fin dg)) → Ω' → Edag}
+    {Ψ : ℕ → EuclideanSpace ℝ (Fin du) → EuclideanSpace ℝ (Fin dg) → Eθ →
+      EuclideanSpace ℝ (Fin dξ) → EuclideanSpace ℝ (Fin du)}
+    {N : ℕ} {u₀ : Ω → EuclideanSpace ℝ (Fin du)} {ξ : ℕ → Ω → EuclideanSpace ℝ (Fin dξ)}
+    (hG : ∀ n ≤ N, IsModelHierarchy P (G n) (G_approx n) cost β γ)
+    (hcost_lo : IsModelHierarchyCostLower cost γ)
+    (hG_adm : ∀ n ≤ N, IsAdmissible (G n))
+    (hGapprox_adm : ∀ n ≤ N, ∀ ℓ, IsAdmissible (G_approx n ℓ))
+    (hΨ : IsUpdateLipschitzOn P IsAdmissible Sθ Ψ N)
+    (hSθ : ∀ n < N, Sθ n (Θ (meanFieldParticleStep G Θ Ψ u₀ ξ n)
+      (evalModel (G n) id (meanFieldParticleStep G Θ Ψ u₀ ξ n))))
+    (hΘ : IsEstimatorRegular P IsAdmissible Θ thetaHat)
+    (hΘdag : IsEstimatorRegular P IsAdmissible Θdag thetaHatDag)
+    (hu₀ : MemLpGeTwo P u₀)
+    (hξ : ∀ n < N, HasLaw (ξ n) (stdGaussian (EuclideanSpace ℝ (Fin dξ))) P)
+    (hN : 0 < N) (hcJ : 0 < cJ) :
+    (∀ p : ℝ, 2 ≤ p →
+      AsymptoticLe
+        (fun ε ↦ rvLpNorm (slEnsembleMeasure P (slSampleCount cJ ε)) p
+          (fun ωs ↦ slEnsembleQoIStep G_approx thetaHat thetaHatDag Ψ u₀ ξ
+            (mlNumLevels β ε) (slSampleCount cJ ε) N ωs - meanFieldQoIStep G Θ Θdag Ψ u₀ ξ N))
+        id) ∧
+    AsymptoticEquiv
+      (fun ε ↦ slAlgorithmCost cost N (mlNumLevels β ε) (slSampleCount cJ ε))
+      (fun ε ↦ ε ^ (-(2 + 2 * γ / β))) :=
+  singleLevel_convergence_and_cost_step hG hcost_lo hG_adm hGapprox_adm hΨ hSθ hΘ hΘdag
+    hu₀ hξ hN (slSampleCount_asymptoticEquiv hcJ)
 
 /-- Specialization of `singleLevel_convergence_and_cost` to the concrete integer sample allocation
 `slSampleCount cJ` (`cJ > 0`). -/
@@ -939,8 +1230,8 @@ theorem singleLevel_convergence_and_cost_slSampleCount {Ω : Type u} [Measurable
     AsymptoticEquiv
       (fun ε ↦ slAlgorithmCost cost N (mlNumLevels β ε) (slSampleCount cJ ε))
       (fun ε ↦ ε ^ (-(2 + 2 * γ / β))) :=
-  singleLevel_convergence_and_cost hG hcost_lo hG_adm hGapprox_adm hΨ hSθ hΘ hΘdag hu₀ hξ hN
-    (slSampleCount_asymptoticEquiv hcJ)
+  singleLevel_convergence_and_cost_slSampleCount_step (fun _ _ ↦ hG) hcost_lo (fun _ _ ↦ hG_adm)
+    (fun _ _ ↦ hGapprox_adm) hΨ hSθ hΘ hΘdag hu₀ hξ hN hcJ
 
 end SingleLevelMainTheorem
 

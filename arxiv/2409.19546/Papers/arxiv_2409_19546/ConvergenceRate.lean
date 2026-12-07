@@ -25,7 +25,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 # Finite-Sample Convergence Rate for Markovian Nonexpansive Stochastic Approximation
 
 Formalization of `thm:conv_rate` and its supporting expectation-rate lemmas from Section 4 and
-Appendix C of Blaser–Zhang (`arXiv:2409.19546v1`).
+Appendix C of Blaser–Zhang (`arXiv:2409.19546v5`).
 
 ## Main declarations
 

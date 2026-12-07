@@ -1,5 +1,7 @@
 # Formalization of *The quantitative fractional Helly theorem* (`arXiv:2402.12268`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of Nóra Frankl, Attila Jung, and István Tomon, *The quantitative fractional Helly theorem* (`arXiv:2402.12268`, *Israel Journal of Mathematics*, DOI `10.1007/s11856-025-2862-7`).
 
 ## Scope & Overview
@@ -50,7 +52,7 @@ All formalizable sections of `arXiv:2402.12268` (Sections 1–6) are formalized 
 
 - **Title**: *The quantitative fractional Helly theorem*
 - **Authors**: Nóra Frankl, Attila Jung, István Tomon
-- **Source**: `arXiv:2402.12268` (<https://arxiv.org/abs/2402.12268>); published in *Israel Journal of Mathematics* (2025), DOI: <https://doi.org/10.1007/s11856-025-2862-7>
+- **Source**: `arXiv:2402.12268v2` (<https://arxiv.org/abs/2402.12268>); published in *Israel Journal of Mathematics* (2025), DOI: <https://doi.org/10.1007/s11856-025-2862-7>
 - **Copyright**: Copyright © 2025 Nóra Frankl, Attila Jung, István Tomon (retained under CC BY 4.0)
 - **License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`, <https://creativecommons.org/licenses/by/4.0/>; legal code: <https://creativecommons.org/licenses/by/4.0/legalcode>)
 - **Disclaimer of Warranties**: Pursuant to Section 5 of CC BY 4.0, the source work and this adapted formalization are provided "as-is" without warranties of any kind.

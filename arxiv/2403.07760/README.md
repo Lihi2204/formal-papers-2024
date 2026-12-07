@@ -1,5 +1,7 @@
 # Simplified Tight Bounds for Monotone Minimal Perfect Hashing (`arXiv:2403.07760`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Dmitry Kosolobov's *Simplified Tight Bounds for Monotone Minimal Perfect Hashing* (`arXiv:2403.07760`, CPM 2024). All results in the paper—both the deterministic and randomized tight lower bounds $\Omega(n \min\{\log\log\log \frac{u}{n}, \log n\})$ for $u \ge (1 + \varepsilon)n$, the near-$n$ entropy bounds for $n < u < (1 + \varepsilon)n$, the Belazzougui–Boldi–Pagh–Vigna (BBPV) compacted blind-trie upper bound, and Kosolobov's bucketed $O(n \log\log\log \frac{u}{n})$ extension—are proved unconditionally under standard Lean axioms with zero `sorry`s and zero custom axioms.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 (`v4.36.0`) formalization of Dmitry Kosolobov's *Simplified Tight Bounds 
 - **Title**: *Simplified Tight Bounds for Monotone Minimal Perfect Hashing*
 - **Author(s)**: Dmitry Kosolobov
 - **Copyright**: \Copyright{Dmitry Kosolobov}
-- **Source**: https://arxiv.org/abs/2403.07760 (`arXiv:2403.07760`)
+- **Source**: https://arxiv.org/abs/2403.07760 (`arXiv:2403.07760v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

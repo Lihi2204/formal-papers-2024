@@ -23,6 +23,7 @@ public import Mathlib.Probability.Moments.Variance
 import PaperLib.Probability.StochasticCalculus.ItoIntegral.Elementary
 import PaperLib.Probability.StochasticCalculus.ItoProcess
 import PaperLib.Probability.StochasticIntegration.Elementary
+import Mathlib.MeasureTheory.Function.ContinuousMapDense
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Independence
 import TauCeti.MeasureTheory.Function.Lp.Norm
@@ -33,13 +34,14 @@ import TauCeti.MeasureTheory.Measure.NNReal
 
 Foundational Gaussian and moment infrastructure for deterministic-integrand Brownian Itô
 integrals `∫_{t₀}^t E(s) dW_s` and bivariate Gaussian conditional distributions supporting
-Section 2 (`\label{lemma0}` and `\label{lemma1}`) of Adjibi et al., *Exact Solutions of
+Section 2 (Lemma 1 and Lemma 2) of Adjibi et al., *Exact Solutions of
 Stochastic Burgers-KdV Equation with Variable Coefficients* (`arXiv:2403.19959v1`).
 
 ## Main declarations
 
 * `Papers.arxiv_2403_19959.brownianIntegrable_deterministic_of_measurable_bdd`,
-  `Papers.arxiv_2403_19959.brownianIntegrable_deterministic`
+  `Papers.arxiv_2403_19959.brownianIntegrable_deterministic`,
+  `Papers.arxiv_2403_19959.locallyBounded_of_continuous`
 * `Papers.arxiv_2403_19959.deterministicItoIntegral`,
   `Papers.arxiv_2403_19959.integral_deterministicItoIntegral`,
   `Papers.arxiv_2403_19959.integral_mul_deterministicItoIntegral`,
@@ -56,8 +58,8 @@ Stochastic Burgers-KdV Equation with Variable Coefficients* (`arXiv:2403.19959v1
 ## Source correspondence
 
 * `main.tex` (`arXiv:2403.19959v1`, Section 2):
-  Gaussian process, moment, covariance, and conditional-law prerequisites for `\label{lemma0}`
-  (lines 203–228) and `\label{lemma1}` (lines 261–307).
+  Gaussian process, moment, covariance, and conditional-law prerequisites for Lemma 1
+  (lines 203–228) and Lemma 2 (lines 261–307).
 -/
 
 public section
@@ -75,6 +77,35 @@ section DeterministicIto
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
   {ℱ : Filtration ℝ≥0 mΩ} {W : ℝ≥0 → Ω → ℝ}
+
+/-- Every continuous function on `ℝ≥0` is bounded on `(0, T]` for every `T : ℝ≥0`. -/
+theorem locallyBounded_of_continuous {E : ℝ≥0 → ℝ} (hE : Continuous E) :
+    ∀ T : ℝ≥0, ∃ C : ℝ, ∀ t ∈ Ioc 0 T, |E t| ≤ C := fun T ↦ by
+  obtain ⟨C, hC⟩ :=
+    (isCompact_Icc (a := (0 : ℝ≥0)) (b := T)).exists_bound_of_continuousOn hE.continuousOn
+  exact ⟨C, fun t ht ↦ hC t (Ioc_subset_Icc_self ht)⟩
+
+private lemma intervalIntegrable_toNNReal_of_measurable_bdd {E : ℝ≥0 → ℝ}
+    (hE : Measurable E) (hE_bdd : ∀ T : ℝ≥0, ∃ C : ℝ, ∀ t ∈ Ioc 0 T, |E t| ≤ C)
+    (a b : ℝ≥0) :
+    IntervalIntegrable (fun s : ℝ ↦ E s.toNNReal) volume (a : ℝ) (b : ℝ) := by
+  obtain ⟨C, hC⟩ := hE_bdd (max a b)
+  rw [intervalIntegrable_iff]
+  have : IsFiniteMeasure (volume.restrict (uIoc (a : ℝ) (b : ℝ))) := ⟨by simp⟩
+  refine (integrable_const (max C 0)).mono'
+    ((hE.comp measurable_real_toNNReal).aestronglyMeasurable) ?_
+  filter_upwards [ae_restrict_mem measurableSet_uIoc] with s hs
+  have hs_pos : 0 < s := by
+    rcases mem_uIoc.mp hs with ⟨h1, _⟩ | ⟨h1, _⟩
+    · exact a.coe_nonneg.trans_lt h1
+    · exact b.coe_nonneg.trans_lt h1
+  have hs_le : s ≤ ((max a b : ℝ≥0) : ℝ) := by
+    rcases mem_uIoc.mp hs with ⟨_, h2⟩ | ⟨_, h2⟩
+    · exact h2.trans (NNReal.coe_le_coe.mpr (le_max_right a b))
+    · exact h2.trans (NNReal.coe_le_coe.mpr (le_max_left a b))
+  have hs_mem : s.toNNReal ∈ Ioc 0 (max a b) :=
+    ⟨Real.toNNReal_pos.mpr hs_pos, Real.toNNReal_le_iff_le_coe.mpr hs_le⟩
+  simpa [Real.norm_eq_abs] using (hC s.toNNReal hs_mem).trans (le_max_left C 0)
 
 /-- A measurable deterministic integrand bounded on `(0, T]` for every `T : ℝ≥0` belongs to
 `TauCeti.BrownianIntegrable`. -/
@@ -103,13 +134,11 @@ theorem brownianIntegrable_deterministic_of_measurable_bdd [IsFiniteMeasure P]
 `TauCeti.BrownianIntegrable`. -/
 theorem brownianIntegrable_deterministic [IsFiniteMeasure P] {E : ℝ≥0 → ℝ} (hE : Continuous E) :
     BrownianIntegrable ℱ P (fun t (_ : Ω) ↦ E t) :=
-  brownianIntegrable_deterministic_of_measurable_bdd hE.measurable fun T ↦ by
-    obtain ⟨C, hC⟩ :=
-      (isCompact_Icc (a := (0 : ℝ≥0)) (b := T)).exists_bound_of_continuousOn hE.continuousOn
-    exact ⟨C, fun t ht ↦ hC t (Ioc_subset_Icc_self ht)⟩
+  brownianIntegrable_deterministic_of_measurable_bdd hE.measurable (locallyBounded_of_continuous hE)
 
 /-- Deterministic-integrand Itô stochastic integral `∫_{t₀}^t E(s) dW_s`, defined as the
 increment `hW.itoIntegral (fun s _ ↦ E s) t ω - hW.itoIntegral (fun s _ ↦ E s) t₀ ω`. -/
+@[nolint defsWithUnderscore]
 def deterministicItoIntegral (hW : IsFilteredPreBrownianReal ℱ W P)
     (E : ℝ≥0 → ℝ) (t₀ t : ℝ≥0) (ω : Ω) : ℝ :=
   hW.itoIntegral (fun s _ ↦ E s) t ω - hW.itoIntegral (fun s _ ↦ E s) t₀ ω
@@ -143,10 +172,11 @@ theorem deterministicItoIntegral_add_adjacent (hW : IsFilteredPreBrownianReal �
 /-- Starting at `t₀ = 0`, `deterministicItoIntegral hW E 0` is strongly predictable on `ℱ`. -/
 theorem isStronglyPredictable_deterministicItoIntegral_zero
     (hW : IsFilteredPreBrownianReal ℱ W P) (hc : ∀ᵐ ω ∂P, Continuous (fun t ↦ W t ω))
-    {E : ℝ≥0 → ℝ} (hE : Continuous E) :
+    {E : ℝ≥0 → ℝ} (hE : Measurable E)
+    (hE_bdd : ∀ T : ℝ≥0, ∃ C : ℝ, ∀ t ∈ Ioc 0 T, |E t| ≤ C) :
     IsStronglyPredictable ℱ (deterministicItoIntegral hW E 0) := by
   have := (hW.hasLaw_eval 0).isProbabilityMeasure
-  have hbi := brownianIntegrable_deterministic (ℱ := ℱ) (P := P) hE
+  have hbi := brownianIntegrable_deterministic_of_measurable_bdd (ℱ := ℱ) (P := P) hE hE_bdd
   have hpred := hW.isStronglyPredictable_itoIntegral hc hbi
   have h0_pred : IsStronglyPredictable ℱ (fun _ ω ↦ hW.itoIntegral (fun s _ ↦ E s) 0 ω) :=
     ((locallyBrownianIntegrable_const_iff (P := P)).mpr
@@ -155,33 +185,37 @@ theorem isStronglyPredictable_deterministicItoIntegral_zero
 
 /-- Almost every sample path `t ↦ deterministicItoIntegral hW E t₀ t ω` is continuous. -/
 theorem ae_continuous_deterministicItoIntegral (hW : IsFilteredPreBrownianReal ℱ W P)
-    (hc : ∀ᵐ ω ∂P, Continuous (fun t ↦ W t ω)) {E : ℝ≥0 → ℝ} (hE : Continuous E)
-    (t₀ : ℝ≥0) : ∀ᵐ ω ∂P, Continuous (fun t ↦ deterministicItoIntegral hW E t₀ t ω) := by
+    (hc : ∀ᵐ ω ∂P, Continuous (fun t ↦ W t ω)) {E : ℝ≥0 → ℝ} (hE : Measurable E)
+    (hE_bdd : ∀ T : ℝ≥0, ∃ C : ℝ, ∀ t ∈ Ioc 0 T, |E t| ≤ C) (t₀ : ℝ≥0) :
+    ∀ᵐ ω ∂P, Continuous (fun t ↦ deterministicItoIntegral hW E t₀ t ω) := by
   have := (hW.hasLaw_eval 0).isProbabilityMeasure
-  have hbi := brownianIntegrable_deterministic (ℱ := ℱ) (P := P) hE
+  have hbi := brownianIntegrable_deterministic_of_measurable_bdd (ℱ := ℱ) (P := P) hE hE_bdd
   exact (hW.ae_continuous_itoIntegral hc hbi).mono fun _ hω ↦ hω.sub continuous_const
 
 /-- `deterministicItoIntegral hW E t₀ t` belongs to `L²(P)`. -/
 theorem memLp_deterministicItoIntegral (hW : IsFilteredPreBrownianReal ℱ W P)
-    (hc : ∀ᵐ ω ∂P, Continuous (fun t ↦ W t ω)) {E : ℝ≥0 → ℝ} (hE : Continuous E)
-    (t₀ t : ℝ≥0) : MemLp (deterministicItoIntegral hW E t₀ t) 2 P := by
+    (hc : ∀ᵐ ω ∂P, Continuous (fun t ↦ W t ω)) {E : ℝ≥0 → ℝ} (hE : Measurable E)
+    (hE_bdd : ∀ T : ℝ≥0, ∃ C : ℝ, ∀ t ∈ Ioc 0 T, |E t| ≤ C) (t₀ t : ℝ≥0) :
+    MemLp (deterministicItoIntegral hW E t₀ t) 2 P := by
   have := (hW.hasLaw_eval 0).isProbabilityMeasure
-  have hbi := brownianIntegrable_deterministic (ℱ := ℱ) (P := P) hE
+  have hbi := brownianIntegrable_deterministic_of_measurable_bdd (ℱ := ℱ) (P := P) hE hE_bdd
   exact (hW.memLp_itoIntegral hc hbi t).sub (hW.memLp_itoIntegral hc hbi t₀)
 
 /-- `deterministicItoIntegral hW E t₀ t` is `P`-integrable. -/
 theorem integrable_deterministicItoIntegral (hW : IsFilteredPreBrownianReal ℱ W P)
-    (hc : ∀ᵐ ω ∂P, Continuous (fun t ↦ W t ω)) {E : ℝ≥0 → ℝ} (hE : Continuous E)
-    (t₀ t : ℝ≥0) : Integrable (deterministicItoIntegral hW E t₀ t) P := by
+    (hc : ∀ᵐ ω ∂P, Continuous (fun t ↦ W t ω)) {E : ℝ≥0 → ℝ} (hE : Measurable E)
+    (hE_bdd : ∀ T : ℝ≥0, ∃ C : ℝ, ∀ t ∈ Ioc 0 T, |E t| ≤ C) (t₀ t : ℝ≥0) :
+    Integrable (deterministicItoIntegral hW E t₀ t) P := by
   have := (hW.hasLaw_eval 0).isProbabilityMeasure
-  exact (memLp_deterministicItoIntegral hW hc hE t₀ t).integrable one_le_two
+  exact (memLp_deterministicItoIntegral hW hc hE hE_bdd t₀ t).integrable one_le_two
 
 /-- Every deterministic-integrand Itô integral has expectation zero. -/
 theorem integral_deterministicItoIntegral (hW : IsFilteredPreBrownianReal ℱ W P)
-    (hc : ∀ᵐ ω ∂P, Continuous (fun t ↦ W t ω)) {E : ℝ≥0 → ℝ} (hE : Continuous E)
-    (t₀ t : ℝ≥0) : ∫ ω, deterministicItoIntegral hW E t₀ t ω ∂P = 0 := by
+    (hc : ∀ᵐ ω ∂P, Continuous (fun t ↦ W t ω)) {E : ℝ≥0 → ℝ} (hE : Measurable E)
+    (hE_bdd : ∀ T : ℝ≥0, ∃ C : ℝ, ∀ t ∈ Ioc 0 T, |E t| ≤ C) (t₀ t : ℝ≥0) :
+    ∫ ω, deterministicItoIntegral hW E t₀ t ω ∂P = 0 := by
   have := (hW.hasLaw_eval 0).isProbabilityMeasure
-  have hbi := brownianIntegrable_deterministic (ℱ := ℱ) (P := P) hE
+  have hbi := brownianIntegrable_deterministic_of_measurable_bdd (ℱ := ℱ) (P := P) hE hE_bdd
   dsimp only [deterministicItoIntegral]
   rw [integral_sub ((hW.memLp_itoIntegral hc hbi t).integrable one_le_two)
       ((hW.memLp_itoIntegral hc hbi t₀).integrable one_le_two),
@@ -214,12 +248,14 @@ private lemma integral_itoIntegral_mul_martingale_sub_eq_zero
 /-- Itô covariance identity for two deterministic-integrand Itô integrals on `[t₀, t]`. -/
 theorem integral_mul_deterministicItoIntegral (hW : IsFilteredPreBrownianReal ℱ W P)
     (hc : ∀ᵐ ω ∂P, Continuous (fun t ↦ W t ω)) {E₁ E₂ : ℝ≥0 → ℝ}
-    (hE₁ : Continuous E₁) (hE₂ : Continuous E₂) {t₀ t : ℝ≥0} (ht : t₀ ≤ t) :
+    (hE₁ : Measurable E₁) (hE₁_bdd : ∀ T : ℝ≥0, ∃ C : ℝ, ∀ t ∈ Ioc 0 T, |E₁ t| ≤ C)
+    (hE₂ : Measurable E₂) (hE₂_bdd : ∀ T : ℝ≥0, ∃ C : ℝ, ∀ t ∈ Ioc 0 T, |E₂ t| ≤ C)
+    {t₀ t : ℝ≥0} (ht : t₀ ≤ t) :
     ∫ ω, deterministicItoIntegral hW E₁ t₀ t ω * deterministicItoIntegral hW E₂ t₀ t ω ∂P =
       ∫ s in (t₀ : ℝ)..(t : ℝ), E₁ s.toNNReal * E₂ s.toNNReal := by
   have := (hW.hasLaw_eval 0).isProbabilityMeasure
-  have h1 := brownianIntegrable_deterministic (ℱ := ℱ) (P := P) hE₁
-  have h2 := brownianIntegrable_deterministic (ℱ := ℱ) (P := P) hE₂
+  have h1 := brownianIntegrable_deterministic_of_measurable_bdd (ℱ := ℱ) (P := P) hE₁ hE₁_bdd
+  have h2 := brownianIntegrable_deterministic_of_measurable_bdd (ℱ := ℱ) (P := P) hE₂ hE₂_bdd
   let M₁ := hW.itoIntegral (fun s _ ↦ E₁ s); let M₂ := hW.itoIntegral (fun s _ ↦ E₂ s)
   have hM₁_t := hW.memLp_itoIntegral hc h1 t; have hM₁_t₀ := hW.memLp_itoIntegral hc h1 t₀
   have hM₂_t := hW.memLp_itoIntegral hc h2 t; have hM₂_t₀ := hW.memLp_itoIntegral hc h2 t₀
@@ -247,34 +283,45 @@ theorem integral_mul_deterministicItoIntegral (hW : IsFilteredPreBrownianReal �
       ((h1.memLp_timeMeasure t₀).integrable_mul (h2.memLp_timeMeasure t₀))]
   simp only [integral_const, probReal_univ, smul_eq_mul, one_mul,
     integral_timeMeasure_eq_setIntegral]
-  have hint : ∀ a b : ℝ,
-      IntervalIntegrable (fun s : ℝ ↦ E₁ s.toNNReal * E₂ s.toNNReal) volume a b :=
-    fun a b ↦
-      (by fun_prop : Continuous fun s : ℝ ↦ E₁ s.toNNReal * E₂ s.toNNReal).intervalIntegrable a b
+  have hprod_bdd : ∀ T : ℝ≥0, ∃ C : ℝ, ∀ s ∈ Ioc 0 T, |E₁ s * E₂ s| ≤ C := fun T ↦ by
+    obtain ⟨C₁, hC₁⟩ := hE₁_bdd T; obtain ⟨C₂, hC₂⟩ := hE₂_bdd T
+    refine ⟨max C₁ 0 * max C₂ 0, fun s hs ↦ ?_⟩
+    rw [abs_mul]
+    exact mul_le_mul ((hC₁ s hs).trans (le_max_left _ _)) ((hC₂ s hs).trans (le_max_left _ _))
+      (abs_nonneg _) (le_max_right _ _)
+  have hint : ∀ a b : ℝ≥0,
+      IntervalIntegrable (fun s : ℝ ↦ E₁ s.toNNReal * E₂ s.toNNReal) volume (a : ℝ) (b : ℝ) :=
+    fun a b ↦ intervalIntegrable_toNNReal_of_measurable_bdd (hE₁.mul hE₂) hprod_bdd a b
   rw [← intervalIntegral.integral_of_le t.coe_nonneg,
     ← intervalIntegral.integral_of_le t₀.coe_nonneg,
-    ← intervalIntegral.integral_add_adjacent_intervals (hint 0 (t₀ : ℝ)) (hint (t₀ : ℝ) (t : ℝ))]
+    ← NNReal.coe_zero,
+    ← intervalIntegral.integral_add_adjacent_intervals (hint 0 t₀) (hint t₀ t)]
   ring
 
 /-- Variance of a deterministic-integrand Itô integral on `[t₀, t]`. -/
 theorem variance_deterministicItoIntegral (hW : IsFilteredPreBrownianReal ℱ W P)
-    (hc : ∀ᵐ ω ∂P, Continuous (fun t ↦ W t ω)) {E : ℝ≥0 → ℝ} (hE : Continuous E)
+    (hc : ∀ᵐ ω ∂P, Continuous (fun t ↦ W t ω)) {E : ℝ≥0 → ℝ} (hE : Measurable E)
+    (hE_bdd : ∀ T : ℝ≥0, ∃ C : ℝ, ∀ t ∈ Ioc 0 T, |E t| ≤ C)
     {t₀ t : ℝ≥0} (ht : t₀ ≤ t) :
     Var[deterministicItoIntegral hW E t₀ t; P] = ∫ s in (t₀ : ℝ)..(t : ℝ), (E s.toNNReal) ^ 2 := by
   have := (hW.hasLaw_eval 0).isProbabilityMeasure
-  rw [variance_eq_integral (memLp_deterministicItoIntegral hW hc hE t₀ t).aemeasurable,
-    integral_deterministicItoIntegral hW hc hE t₀ t]
+  rw [variance_eq_integral (memLp_deterministicItoIntegral hW hc hE hE_bdd t₀ t).aemeasurable,
+    integral_deterministicItoIntegral hW hc hE hE_bdd t₀ t]
   simp_rw [sub_zero, sq]
-  exact integral_mul_deterministicItoIntegral hW hc hE hE ht
+  exact integral_mul_deterministicItoIntegral hW hc hE hE_bdd hE hE_bdd ht
 
 /-- Covariance between `deterministicItoIntegral hW E t₀ t` and `W t` for `t₀ ≤ t`. -/
 theorem covariance_deterministicItoIntegral_brownian (hW : IsFilteredPreBrownianReal ℱ W P)
-    (hc : ∀ᵐ ω ∂P, Continuous (fun t ↦ W t ω)) {E : ℝ≥0 → ℝ} (hE : Continuous E)
+    (hc : ∀ᵐ ω ∂P, Continuous (fun t ↦ W t ω)) {E : ℝ≥0 → ℝ} (hE : Measurable E)
+    (hE_bdd : ∀ T : ℝ≥0, ∃ C : ℝ, ∀ t ∈ Ioc 0 T, |E t| ≤ C)
     {t₀ t : ℝ≥0} (ht : t₀ ≤ t) :
     cov[deterministicItoIntegral hW E t₀ t, W t; P] = ∫ s in (t₀ : ℝ)..(t : ℝ), E s.toNNReal := by
   have := (hW.hasLaw_eval 0).isProbabilityMeasure
-  have h1 := brownianIntegrable_deterministic (ℱ := ℱ) (P := P) (continuous_const (y := (1 : ℝ)))
-  have hE_bi := brownianIntegrable_deterministic (ℱ := ℱ) (P := P) hE
+  have hc1 : Continuous (fun _ : ℝ≥0 ↦ (1 : ℝ)) := continuous_const
+  have hb1 : ∀ T : ℝ≥0, ∃ C : ℝ, ∀ s ∈ Ioc 0 T, |(1 : ℝ)| ≤ C :=
+    locallyBounded_of_continuous hc1
+  have h1 := brownianIntegrable_deterministic (ℱ := ℱ) (P := P) hc1
+  have hE_bi := brownianIntegrable_deterministic_of_measurable_bdd (ℱ := ℱ) (P := P) hE hE_bdd
   have hW_eq : W t =ᵐ[P] deterministicItoIntegral hW (fun _ ↦ 1) 0 t := by
     filter_upwards [(hW.itoIntegral_one_indist hc).ae_eq_eval t,
       hW.itoIntegral_zero_ae_eq hc h1] with ω h1ω h0ω
@@ -288,20 +335,21 @@ theorem covariance_deterministicItoIntegral_brownian (hW : IsFilteredPreBrownian
   have hW_lp : MemLp (W t) 2 P := (hW.hasLaw_eval t).hasGaussianLaw.memLp_two
   have hcov_congr : cov[deterministicItoIntegral hW E t₀ t, W t; P] =
       cov[deterministicItoIntegral hW E t₀ t, deterministicItoIntegral hW (fun _ ↦ 1) 0 t; P] := by
-    rw [covariance_eq_sub (memLp_deterministicItoIntegral hW hc hE t₀ t) hW_lp,
-      covariance_eq_sub (memLp_deterministicItoIntegral hW hc hE t₀ t)
-        (memLp_deterministicItoIntegral hW hc continuous_const 0 t),
-      integral_deterministicItoIntegral hW hc hE t₀ t, zero_mul, sub_zero, zero_mul, sub_zero]
+    rw [covariance_eq_sub (memLp_deterministicItoIntegral hW hc hE hE_bdd t₀ t) hW_lp,
+      covariance_eq_sub (memLp_deterministicItoIntegral hW hc hE hE_bdd t₀ t)
+        (memLp_deterministicItoIntegral hW hc measurable_const hb1 0 t),
+      integral_deterministicItoIntegral hW hc hE hE_bdd t₀ t,
+      zero_mul, sub_zero, zero_mul, sub_zero]
     exact integral_congr_ae (hW_eq.mono fun ω hω ↦ by simp only [Pi.mul_apply, hω])
   rw [hcov_congr, hsplit,
-    covariance_add_right (memLp_deterministicItoIntegral hW hc hE t₀ t)
-      (memLp_deterministicItoIntegral hW hc continuous_const 0 t₀)
-      (memLp_deterministicItoIntegral hW hc continuous_const t₀ t),
-    covariance_eq_sub (memLp_deterministicItoIntegral hW hc hE t₀ t)
-      (memLp_deterministicItoIntegral hW hc continuous_const 0 t₀),
-    covariance_eq_sub (memLp_deterministicItoIntegral hW hc hE t₀ t)
-      (memLp_deterministicItoIntegral hW hc continuous_const t₀ t),
-    integral_deterministicItoIntegral hW hc hE t₀ t, zero_mul, sub_zero, zero_mul, sub_zero]
+    covariance_add_right (memLp_deterministicItoIntegral hW hc hE hE_bdd t₀ t)
+      (memLp_deterministicItoIntegral hW hc measurable_const hb1 0 t₀)
+      (memLp_deterministicItoIntegral hW hc measurable_const hb1 t₀ t),
+    covariance_eq_sub (memLp_deterministicItoIntegral hW hc hE hE_bdd t₀ t)
+      (memLp_deterministicItoIntegral hW hc measurable_const hb1 0 t₀),
+    covariance_eq_sub (memLp_deterministicItoIntegral hW hc hE hE_bdd t₀ t)
+      (memLp_deterministicItoIntegral hW hc measurable_const hb1 t₀ t),
+    integral_deterministicItoIntegral hW hc hE hE_bdd t₀ t, zero_mul, sub_zero, zero_mul, sub_zero]
   have horth0 : ∫ ω, deterministicItoIntegral hW E t₀ t ω *
       deterministicItoIntegral hW (fun _ ↦ 1) 0 t₀ ω ∂P = 0 := by
     have hae : (fun ω ↦ deterministicItoIntegral hW E t₀ t ω *
@@ -317,8 +365,7 @@ theorem covariance_deterministicItoIntegral_brownian (hW : IsFilteredPreBrownian
     (∫ ω, (deterministicItoIntegral hW E t₀ t *
       deterministicItoIntegral hW (fun _ ↦ 1) t₀ t) ω ∂P) = _
   simp only [Pi.mul_apply, horth0, zero_add]
-  have hmul := integral_mul_deterministicItoIntegral hW hc hE
-    (continuous_const (y := (1 : ℝ))) ht
+  have hmul := integral_mul_deterministicItoIntegral hW hc hE hE_bdd measurable_const hb1 ht
   simpa only [mul_one] using hmul
 
 end DeterministicIto
@@ -562,16 +609,93 @@ private lemma tendsto_covariance_right_of_tendsto_eLpNorm_two [IsProbabilityMeas
       |P[X * (Ym m - Y)]| + |P[X] * P[Ym m - Y]| := abs_sub _ _
   linarith
 
-/-- Any `L²` random variable `X₀` independent of the Brownian path `W` has zero covariance with
-`deterministicItoIntegral hW E t₀ t`. -/
-theorem covariance_indep_deterministicItoIntegral (hW : IsFilteredPreBrownianReal ℱ W P)
-    (hc : ∀ᵐ ω ∂P, Continuous (fun t ↦ W t ω)) {E : ℝ≥0 → ℝ} (hE : Continuous E)
+private lemma exists_seq_continuous_tendsto_itoIntegral_le
+    (hW : IsFilteredPreBrownianReal ℱ W P) (hc : ∀ᵐ ω ∂P, Continuous (fun t ↦ W t ω))
+    {E : ℝ≥0 → ℝ} (hE : Measurable E)
+    (hE_bdd : ∀ T : ℝ≥0, ∃ C : ℝ, ∀ t ∈ Ioc 0 T, |E t| ≤ C) (T : ℝ≥0) :
+    ∃ Em : ℕ → ℝ≥0 → ℝ, (∀ m, Continuous (Em m)) ∧
+      ∀ s : ℝ≥0, s ≤ T →
+        Tendsto (fun m ↦ eLpNorm (hW.itoIntegral (fun r _ ↦ Em m r) s -
+          hW.itoIntegral (fun r _ ↦ E r) s) 2 P) atTop (𝓝 0) := by
+  have := (hW.hasLaw_eval 0).isProbabilityMeasure
+  obtain ⟨C, hC⟩ := hE_bdd T
+  let f : ℝ → ℝ := Set.indicator (Ioc 0 (T : ℝ)) (fun r ↦ E r.toNNReal)
+  have hf_meas : Measurable f := (hE.comp measurable_real_toNNReal).indicator measurableSet_Ioc
+  have : IsFiniteMeasure (volume.restrict (Ioc 0 (T : ℝ))) := ⟨by simp⟩
+  have hf_sub : MemLp (fun r : ℝ ↦ E r.toNNReal) 2 (volume.restrict (Ioc 0 (T : ℝ))) := by
+    refine MemLp.of_bound (hE.comp measurable_real_toNNReal).aestronglyMeasurable (max C 0) ?_
+    filter_upwards [ae_restrict_mem measurableSet_Ioc] with r hr
+    have hr_mem : r.toNNReal ∈ Ioc 0 T :=
+      ⟨Real.toNNReal_pos.mpr hr.1, Real.toNNReal_le_iff_le_coe.mpr hr.2⟩
+    simpa [Real.norm_eq_abs] using (hC r.toNNReal hr_mem).trans (le_max_left C 0)
+  have hf_lp : MemLp f 2 volume := by
+    rw [MemLp, eLpNorm_indicator_eq_eLpNorm_restrict measurableSet_Ioc.nullMeasurableSet]
+    exact hf_sub.eLpNorm_lt_top
+  have hstep (m : ℕ) : ∃ g : ℝ → ℝ, Continuous g ∧
+      eLpNorm (f - g) 2 volume ≤ ENNReal.ofReal (1 / ((m : ℝ) + 1)) := by
+    obtain ⟨g, -, hle, hg_cont, -⟩ := hf_lp.exists_hasCompactSupport_eLpNorm_sub_le
+      (by norm_num : (2 : ℝ≥0∞) ≠ ∞) (ε := ENNReal.ofReal (1 / ((m : ℝ) + 1))) (by positivity)
+    exact ⟨g, hg_cont, hle⟩
+  choose gm hgm_cont hgm_le using hstep
+  refine ⟨fun m t ↦ gm m (t : ℝ), fun m ↦ (hgm_cont m).comp NNReal.continuous_coe, fun s hs ↦ ?_⟩
+  have hE_bi := brownianIntegrable_deterministic_of_measurable_bdd (ℱ := ℱ) (P := P) hE hE_bdd
+  have hbound (m : ℕ) : eLpNorm (hW.itoIntegral (fun r _ ↦ gm m (r : ℝ)) s -
+      hW.itoIntegral (fun r _ ↦ E r) s) 2 P ≤ ENNReal.ofReal (1 / ((m : ℝ) + 1)) := by
+    have hEm_cont : Continuous (fun r : ℝ≥0 ↦ gm m (r : ℝ)) :=
+      (hgm_cont m).comp NNReal.continuous_coe
+    have hEm_bi := brownianIntegrable_deterministic (ℱ := ℱ) (P := P) hEm_cont
+    have hdiff_bi : BrownianIntegrable ℱ P (fun r _ ↦ gm m (r : ℝ) - E r) := hEm_bi.sub hE_bi
+    have hae : hW.itoIntegral (fun r _ ↦ gm m (r : ℝ)) s - hW.itoIntegral (fun r _ ↦ E r) s =ᵐ[P]
+        hW.itoIntegral (fun r _ ↦ gm m (r : ℝ) - E r) s :=
+      ((hW.itoIntegral_sub_indist hc hEm_bi hE_bi).ae_eq_eval s).symm
+    rw [eLpNorm_congr_ae hae]
+    have hdiff_lp := hW.memLp_itoIntegral hc hdiff_bi s
+    have hint_P : ∫ ω, (hW.itoIntegral (fun r _ ↦ gm m (r : ℝ) - E r) s ω) ^ 2 ∂P =
+        ∫ r in Ioc (0 : ℝ) (s : ℝ), (f r - gm m r) ^ 2 ∂volume := by
+      simp_rw [sq]
+      rw [hW.integral_mul_itoIntegral hc hdiff_bi hdiff_bi s,
+        integral_prod (fun p : ℝ≥0 × Ω ↦ (gm m (p.1 : ℝ) - E p.1) * (gm m (p.1 : ℝ) - E p.1))
+          ((hdiff_bi.memLp_timeMeasure s).integrable_mul (hdiff_bi.memLp_timeMeasure s))]
+      simp only [integral_const, probReal_univ, smul_eq_mul, one_mul,
+        integral_timeMeasure_eq_setIntegral]
+      refine setIntegral_congr_fun measurableSet_Ioc fun r hr ↦ ?_
+      have hrT : r ∈ Ioc 0 (T : ℝ) := ⟨hr.1, hr.2.trans (NNReal.coe_le_coe.mpr hs)⟩
+      simp only [f, indicator_of_mem hrT, Real.coe_toNNReal r hr.1.le]
+      ring
+    have hfg_lp : MemLp (f - gm m) 2 volume := (hgm_le m).trans_lt ENNReal.ofReal_lt_top
+    have hfg_int : Integrable (fun r : ℝ ↦ (f r - gm m r) ^ 2) volume := hfg_lp.integrable_sq
+    have hle_real : (eLpNorm (hW.itoIntegral (fun r _ ↦ gm m (r : ℝ) - E r) s) 2 P).toReal ≤
+        1 / ((m : ℝ) + 1) := by
+      have hsq_le :
+          (eLpNorm (hW.itoIntegral (fun r _ ↦ gm m (r : ℝ) - E r) s) 2 P).toReal ^ 2 ≤
+            (1 / ((m : ℝ) + 1)) ^ 2 := by
+        rw [← integral_sq_eq_eLpNorm_two_sq hdiff_lp, hint_P]
+        calc ∫ r in Ioc (0 : ℝ) (s : ℝ), (f r - gm m r) ^ 2 ∂volume
+            ≤ ∫ r, (f r - gm m r) ^ 2 ∂volume :=
+              setIntegral_le_integral hfg_int (.of_forall fun _ ↦ sq_nonneg _)
+          _ = (eLpNorm (f - gm m) 2 volume).toReal ^ 2 :=
+              integral_sq_eq_eLpNorm_two_sq hfg_lp
+          _ ≤ (ENNReal.ofReal (1 / ((m : ℝ) + 1))).toReal ^ 2 :=
+              pow_le_pow_left₀ ENNReal.toReal_nonneg
+                (ENNReal.toReal_mono ENNReal.ofReal_ne_top (hgm_le m)) 2
+          _ = (1 / ((m : ℝ) + 1)) ^ 2 := by rw [ENNReal.toReal_ofReal (by positivity)]
+      exact (pow_le_pow_iff_left₀ ENNReal.toReal_nonneg (by positivity) two_ne_zero).mp hsq_le
+    rw [← ENNReal.ofReal_toReal hdiff_lp.eLpNorm_ne_top]
+    exact ENNReal.ofReal_le_ofReal hle_real
+  have ht0 : Tendsto (fun m : ℕ ↦ ENNReal.ofReal (1 / ((m : ℝ) + 1))) atTop (𝓝 0) := by
+    simpa using ENNReal.tendsto_ofReal tendsto_one_div_add_atTop_nhds_zero_nat
+  exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds ht0
+    (fun _ ↦ zero_le) hbound
+
+private lemma covariance_indep_deterministicItoIntegral_continuous
+    (hW : IsFilteredPreBrownianReal ℱ W P) (hc : ∀ᵐ ω ∂P, Continuous (fun t ↦ W t ω))
+    {E : ℝ≥0 → ℝ} (hE : Continuous E)
     {X₀ : Ω → ℝ} (hX₀_lp : MemLp X₀ 2 P) (hX₀_indep : IndepFun X₀ (fun ω s ↦ W s ω) P)
     (t₀ t : ℝ≥0) :
     cov[X₀, deterministicItoIntegral hW E t₀ t; P] = 0 := by
   have := (hW.hasLaw_eval 0).isProbabilityMeasure
   have hI_lp : MemLp (deterministicItoIntegral hW E t₀ t) 2 P :=
-    memLp_deterministicItoIntegral hW hc hE t₀ t
+    memLp_deterministicItoIntegral hW hc hE.measurable (locallyBounded_of_continuous hE) t₀ t
   let G (m : ℕ) (ω : Ω) : ℝ :=
     simpleGains (dyadicDetGrid t m) (2 ^ m) (fun j _ ↦ E (dyadicDetGrid t m j)) W t ω -
       simpleGains (dyadicDetGrid t₀ m) (2 ^ m) (fun j _ ↦ E (dyadicDetGrid t₀ m j)) W t₀ ω
@@ -613,6 +737,42 @@ theorem covariance_indep_deterministicItoIntegral (hW : IsFilteredPreBrownianRea
   exact tendsto_nhds_unique
     ((tendsto_covariance_right_of_tendsto_eLpNorm_two hX₀_lp hI_lp hG_lp hG_conv).congr
       fun m ↦ (hInd_G m).covariance_eq_zero hX₀_lp (hG_lp m)) tendsto_const_nhds
+
+/-- Any `L²` random variable `X₀` independent of the Brownian path `W` has zero covariance with
+`deterministicItoIntegral hW E t₀ t`. -/
+theorem covariance_indep_deterministicItoIntegral (hW : IsFilteredPreBrownianReal ℱ W P)
+    (hc : ∀ᵐ ω ∂P, Continuous (fun t ↦ W t ω)) {E : ℝ≥0 → ℝ} (hE : Measurable E)
+    (hE_bdd : ∀ T : ℝ≥0, ∃ C : ℝ, ∀ t ∈ Ioc 0 T, |E t| ≤ C)
+    {X₀ : Ω → ℝ} (hX₀_lp : MemLp X₀ 2 P) (hX₀_indep : IndepFun X₀ (fun ω s ↦ W s ω) P)
+    (t₀ t : ℝ≥0) :
+    cov[X₀, deterministicItoIntegral hW E t₀ t; P] = 0 := by
+  have := (hW.hasLaw_eval 0).isProbabilityMeasure
+  obtain ⟨Em, hEm_cont, hEm_conv⟩ :=
+    exists_seq_continuous_tendsto_itoIntegral_le hW hc hE hE_bdd (max t₀ t)
+  have hI_lp : MemLp (deterministicItoIntegral hW E t₀ t) 2 P :=
+    memLp_deterministicItoIntegral hW hc hE hE_bdd t₀ t
+  have hYm_lp (m : ℕ) : MemLp (deterministicItoIntegral hW (Em m) t₀ t) 2 P :=
+    memLp_deterministicItoIntegral hW hc (hEm_cont m).measurable
+      (locallyBounded_of_continuous (hEm_cont m)) t₀ t
+  have hconv : Tendsto (fun m ↦ eLpNorm (deterministicItoIntegral hW (Em m) t₀ t -
+      deterministicItoIntegral hW E t₀ t) 2 P) atTop (𝓝 0) := by
+    have hsum0 : Tendsto (fun m ↦
+        eLpNorm (hW.itoIntegral (fun r _ ↦ Em m r) t - hW.itoIntegral (fun r _ ↦ E r) t) 2 P +
+        eLpNorm (hW.itoIntegral (fun r _ ↦ Em m r) t₀ - hW.itoIntegral (fun r _ ↦ E r) t₀) 2 P)
+        atTop (𝓝 0) := by
+      simpa using (hEm_conv t (le_max_right t₀ t)).add (hEm_conv t₀ (le_max_left t₀ t))
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hsum0
+      (fun _ ↦ zero_le) fun m ↦ ?_
+    have heq : deterministicItoIntegral hW (Em m) t₀ t - deterministicItoIntegral hW E t₀ t =
+        (hW.itoIntegral (fun r _ ↦ Em m r) t - hW.itoIntegral (fun r _ ↦ E r) t) -
+        (hW.itoIntegral (fun r _ ↦ Em m r) t₀ - hW.itoIntegral (fun r _ ↦ E r) t₀) := by
+      ext ω; simp [deterministicItoIntegral]; ring
+    rw [heq]; exact eLpNorm_sub_le one_le_two
+  exact tendsto_nhds_unique
+    ((tendsto_covariance_right_of_tendsto_eLpNorm_two hX₀_lp hI_lp hYm_lp hconv).congr fun m ↦
+      covariance_indep_deterministicItoIntegral_continuous hW hc (hEm_cont m) hX₀_lp
+        hX₀_indep t₀ t)
+    tendsto_const_nhds
 
 private lemma tendsto_finset_sum_ennreal_zero {ι : Type*} (s : Finset ι) {f : ι → ℕ → ℝ≥0∞}
     (hf : ∀ i ∈ s, Tendsto (f i) atTop (𝓝 0)) :
@@ -730,9 +890,7 @@ private lemma hasGaussianLaw_of_tendsto_eLpNorm_two {ι : Type*} [Finite ι]
         ((Complex.continuous_ofReal.continuousAt.tendsto.comp hω).mul tendsto_const_nhds))
   exact tendsto_nhds_unique hcf_lhs hcf_rhs
 
-/-- An independent Gaussian initial condition `X₀` and any finite tuple of deterministic-integrand
-Itô integrals are jointly Gaussian. -/
-theorem hasGaussianLaw_init_prod_deterministicIto_finset {ι : Type*} [Finite ι]
+private lemma hasGaussianLaw_init_prod_deterministicIto_finset_continuous {ι : Type*} [Finite ι]
     (hW : IsFilteredPreBrownianReal ℱ W P) (hc : ∀ᵐ ω ∂P, Continuous (fun t ↦ W t ω))
     {X₀ : Ω → ℝ} {x₀ : ℝ} {σ₀sq : ℝ≥0} (hX₀ : HasLaw X₀ (gaussianReal x₀ σ₀sq) P)
     (hX₀_indep : IndepFun X₀ (fun ω t ↦ W t ω) P)
@@ -822,10 +980,74 @@ theorem hasGaussianLaw_init_prod_deterministicIto_finset {ι : Type*} [Finite ι
       map_smul' _ _ := rfl }
   exact hY_full.map π
 
+/-- An independent Gaussian initial condition `X₀` and any finite tuple of deterministic-integrand
+Itô integrals are jointly Gaussian. -/
+theorem hasGaussianLaw_init_prod_deterministicIto_finset {ι : Type*} [Finite ι]
+    (hW : IsFilteredPreBrownianReal ℱ W P) (hc : ∀ᵐ ω ∂P, Continuous (fun t ↦ W t ω))
+    {X₀ : Ω → ℝ} {x₀ : ℝ} {σ₀sq : ℝ≥0} (hX₀ : HasLaw X₀ (gaussianReal x₀ σ₀sq) P)
+    (hX₀_indep : IndepFun X₀ (fun ω t ↦ W t ω) P)
+    (E : ι → ℝ≥0 → ℝ) (hE : ∀ i, Measurable (E i))
+    (hE_bdd : ∀ i, ∀ T : ℝ≥0, ∃ C : ℝ, ∀ s ∈ Ioc 0 T, |E i s| ≤ C) (t : ι → ℝ≥0) :
+    HasGaussianLaw (fun ω ↦ (X₀ ω, fun i : ι ↦ hW.itoIntegral (fun s _ ↦ E i s) (t i) ω)) P := by
+  classical
+  let _ := Fintype.ofFinite ι
+  have := (hW.hasLaw_eval 0).isProbabilityMeasure
+  have happrox (i : ι) :=
+    exists_seq_continuous_tendsto_itoIntegral_le hW hc (hE i) (hE_bdd i) (t i)
+  choose Em hEm_cont hEm_conv using happrox
+  let Y_full (ω : Ω) : Option ι → ℝ
+    | none => X₀ ω
+    | some i => hW.itoIntegral (fun s _ ↦ E i s) (t i) ω
+  let X_full (m : ℕ) (ω : Ω) : Option ι → ℝ
+    | none => X₀ ω
+    | some i => hW.itoIntegral (fun s _ ↦ Em i m s) (t i) ω
+  have hX_full_gauss (m : ℕ) : HasGaussianLaw (X_full m) P := by
+    have hXG := hasGaussianLaw_init_prod_deterministicIto_finset_continuous hW hc hX₀ hX₀_indep
+      (fun i ↦ Em i m) (fun i ↦ hEm_cont i m) t
+    let e_opt : (ℝ × (ι → ℝ)) →L[ℝ] (Option ι → ℝ) :=
+      { toFun p | none => p.1 | some i => p.2 i
+        map_add' p q := by ext x; cases x <;> rfl
+        map_smul' c p := by ext x; cases x <;> rfl
+        cont := continuous_pi fun x ↦ by cases x <;> fun_prop }
+    exact (hXG.map e_opt).congr (.of_forall fun ω ↦ by ext x; cases x <;> rfl)
+  have hY_full_aem : AEMeasurable Y_full P :=
+    aemeasurable_pi_iff.mpr fun x ↦ by
+      cases x with
+      | none => exact hX₀.aemeasurable
+      | some i => exact (hW.memLp_itoIntegral hc
+          (brownianIntegrable_deterministic_of_measurable_bdd (ℱ := ℱ) (P := P)
+            (hE i) (hE_bdd i)) (t i)).aemeasurable
+  have hX_full_lp (m : ℕ) (x : Option ι) : MemLp (fun ω ↦ X_full m ω x) 2 P := by
+    cases x with
+    | none => exact hX₀.hasGaussianLaw.memLp_two
+    | some i =>
+      exact hW.memLp_itoIntegral hc
+        (brownianIntegrable_deterministic (ℱ := ℱ) (P := P) (hEm_cont i m)) (t i)
+  have hY_full_lp (x : Option ι) : MemLp (fun ω ↦ Y_full ω x) 2 P := by
+    cases x with
+    | none => exact hX₀.hasGaussianLaw.memLp_two
+    | some i =>
+      exact hW.memLp_itoIntegral hc
+        (brownianIntegrable_deterministic_of_measurable_bdd (ℱ := ℱ) (P := P)
+          (hE i) (hE_bdd i)) (t i)
+  have hXY_conv (x : Option ι) :
+      Tendsto (fun m ↦ eLpNorm (fun ω ↦ X_full m ω x - Y_full ω x) 2 P) atTop (𝓝 0) := by
+    cases x with
+    | none => simp [X_full, Y_full]
+    | some i => exact hEm_conv i (t i) le_rfl
+  have hY_full : HasGaussianLaw Y_full P :=
+    hasGaussianLaw_of_tendsto_eLpNorm_two hX_full_gauss hY_full_aem hX_full_lp hY_full_lp hXY_conv
+  let π : (Option ι → ℝ) →L[ℝ] (ℝ × (ι → ℝ)) :=
+    { toFun f := (f none, fun i ↦ f (some i))
+      map_add' _ _ := rfl
+      map_smul' _ _ := rfl }
+  exact hY_full.map π
+
 /-- Any finite tuple of deterministic-integrand Itô integrals is jointly Gaussian. -/
 theorem hasGaussianLaw_itoIntegral_deterministic_finset {ι : Type*} [Finite ι]
     (hW : IsFilteredPreBrownianReal ℱ W P) (hc : ∀ᵐ ω ∂P, Continuous (fun t ↦ W t ω))
-    (E : ι → ℝ≥0 → ℝ) (hE : ∀ i, Continuous (E i)) (t : ι → ℝ≥0) :
+    (E : ι → ℝ≥0 → ℝ) (hE : ∀ i, Measurable (E i))
+    (hE_bdd : ∀ i, ∀ T : ℝ≥0, ∃ C : ℝ, ∀ s ∈ Ioc 0 T, |E i s| ≤ C) (t : ι → ℝ≥0) :
     HasGaussianLaw (fun ω (i : ι) ↦ hW.itoIntegral (fun s _ ↦ E i s) (t i) ω) P := by
   classical
   let _ := Fintype.ofFinite ι
@@ -834,23 +1056,26 @@ theorem hasGaussianLaw_itoIntegral_deterministic_finset {ι : Type*} [Finite ι]
     ⟨aemeasurable_const, by
       rw [Measure.map_const, measure_univ, one_smul, gaussianReal_zero_var]⟩
   exact (hasGaussianLaw_init_prod_deterministicIto_finset hW hc h0
-    (indepFun_const_left (0 : ℝ) (fun ω t ↦ W t ω)) E hE t).snd
+    (indepFun_const_left (0 : ℝ) (fun ω t ↦ W t ω)) E hE hE_bdd t).snd
 
 /-- A deterministic-integrand Itô integral process is a Gaussian process. -/
 theorem isGaussianProcess_itoIntegral_deterministic (hW : IsFilteredPreBrownianReal ℱ W P)
-    (hc : ∀ᵐ ω ∂P, Continuous (fun t ↦ W t ω)) {E : ℝ≥0 → ℝ} (hE : Continuous E) :
+    (hc : ∀ᵐ ω ∂P, Continuous (fun t ↦ W t ω)) {E : ℝ≥0 → ℝ} (hE : Measurable E)
+    (hE_bdd : ∀ T : ℝ≥0, ∃ C : ℝ, ∀ t ∈ Ioc 0 T, |E t| ≤ C) :
     IsGaussianProcess (hW.itoIntegral (fun s _ ↦ E s)) P where
   hasGaussianLaw I :=
-    hasGaussianLaw_itoIntegral_deterministic_finset hW hc (fun _ : I ↦ E) (fun _ ↦ hE) (fun i ↦ i.1)
+    hasGaussianLaw_itoIntegral_deterministic_finset hW hc (fun _ : I ↦ E) (fun _ ↦ hE)
+      (fun _ ↦ hE_bdd) (fun i ↦ i.1)
 
 /-- The increment process `t ↦ deterministicItoIntegral hW E t₀ t` is a Gaussian process. -/
 theorem isGaussianProcess_deterministicItoIntegral (hW : IsFilteredPreBrownianReal ℱ W P)
-    (hc : ∀ᵐ ω ∂P, Continuous (fun t ↦ W t ω)) {E : ℝ≥0 → ℝ} (hE : Continuous E) (t₀ : ℝ≥0) :
+    (hc : ∀ᵐ ω ∂P, Continuous (fun t ↦ W t ω)) {E : ℝ≥0 → ℝ} (hE : Measurable E)
+    (hE_bdd : ∀ T : ℝ≥0, ∃ C : ℝ, ∀ t ∈ Ioc 0 T, |E t| ≤ C) (t₀ : ℝ≥0) :
     IsGaussianProcess (deterministicItoIntegral hW E t₀) P where
   hasGaussianLaw I := by
     have := (hW.hasLaw_eval 0).isProbabilityMeasure
     have hfam := hasGaussianLaw_itoIntegral_deterministic_finset (ι := I × Bool) hW hc
-      (fun _ ↦ E) (fun _ ↦ hE) (fun p ↦ bif p.2 then p.1.1 else t₀)
+      (fun _ ↦ E) (fun _ ↦ hE) (fun _ ↦ hE_bdd) (fun p ↦ bif p.2 then p.1.1 else t₀)
     let K : ((I × Bool) → ℝ) →L[ℝ] (I → ℝ) :=
       { toFun x i := x (i, true) - x (i, false)
         map_add' x y := by ext i; simp; ring
@@ -860,17 +1085,23 @@ theorem isGaussianProcess_deterministicItoIntegral (hW : IsFilteredPreBrownianRe
 /-- `(W t, deterministicItoIntegral hW E t₀ t)` is jointly Gaussian. -/
 theorem hasGaussianLaw_brownian_prod_deterministicItoIntegral
     (hW : IsFilteredPreBrownianReal ℱ W P) (hc : ∀ᵐ ω ∂P, Continuous (fun t ↦ W t ω))
-    {E : ℝ≥0 → ℝ} (hE : Continuous E) (t₀ t : ℝ≥0) :
+    {E : ℝ≥0 → ℝ} (hE : Measurable E)
+    (hE_bdd : ∀ T : ℝ≥0, ∃ C : ℝ, ∀ t ∈ Ioc 0 T, |E t| ≤ C) (t₀ t : ℝ≥0) :
     HasGaussianLaw (fun ω ↦ (W t ω, deterministicItoIntegral hW E t₀ t ω)) P := by
   have := (hW.hasLaw_eval 0).isProbabilityMeasure
   let E_fam : Fin 3 → ℝ≥0 → ℝ := ![fun _ ↦ 1, E, E]
   let t_fam : Fin 3 → ℝ≥0 := ![t, t, t₀]
-  have hE_fam : ∀ i : Fin 3, Continuous (E_fam i) := fun i ↦ by
+  have hE_fam : ∀ i : Fin 3, Measurable (E_fam i) := fun i ↦ by
     fin_cases i
-    · exact continuous_const
+    · exact measurable_const
     · exact hE
     · exact hE
-  have h3 := hasGaussianLaw_itoIntegral_deterministic_finset hW hc E_fam hE_fam t_fam
+  have hE_fam_bdd : ∀ i : Fin 3, ∀ T : ℝ≥0, ∃ C : ℝ, ∀ s ∈ Ioc 0 T, |E_fam i s| ≤ C := fun i ↦ by
+    fin_cases i
+    · exact locallyBounded_of_continuous continuous_const
+    · exact hE_bdd
+    · exact hE_bdd
+  have h3 := hasGaussianLaw_itoIntegral_deterministic_finset hW hc E_fam hE_fam hE_fam_bdd t_fam
   let L : (Fin 3 → ℝ) →L[ℝ] ℝ × ℝ :=
     { toFun x := (x 0, x 1 - x 2)
       map_add' x y := by ext <;> simp; ring

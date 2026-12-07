@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ni Ding, Mohammad Amin Zarrabian, Parastoo
    Sadeghi, "$\alpha$-leakage by R\'{e}nyi Divergence and Sibson Mutual Information",
-   arXiv:2405.00423 (v1), https://arxiv.org/abs/2405.00423. Original paper copyright (c) 2024
+   arXiv:2405.00423 (v8), https://arxiv.org/abs/2405.00423. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ import Mathlib.Analysis.MeanInequalities
 
 This module formalizes Section III ($\tilde{f}$-mean Information Gain) of Ni Ding, Mohammad Amin
 Zarrabian, and Parastoo Sadeghi, *$\alpha$-leakage by Rényi Divergence and Sibson Mutual
-Information* (`arXiv:2405.00423v1`):
+Information* (`arXiv:2405.00423v8`):
 1. The $\tilde{f}$-mean generator $\tilde{f}_\alpha(t) = \exp(\frac{\alpha - 1}{\alpha}t)$, its
    inverse $\tilde{f}_\alpha^{-1}(u) = \frac{\alpha}{\alpha - 1}\log u$, subset $\tilde{f}$-mean
    information gain, and extended-order $\tilde{f}$-mean information gain
@@ -1122,7 +1122,7 @@ end FTildeInfoGain
 section ZeroOrderNote
 
 /-- **Counterexample to the $\alpha = 0$ maximizer claim $\boldsymbol{\Phi}_X^* = \mathbf{Q}_X$
-in the proof of Proposition 1 (`ITW2024.tex:301`, `arXiv:2405.00423v1`)**: under the standing
+in the proof of Proposition 1 (`ITW2024.tex:301`, `arXiv:2405.00423v8`)**: under the standing
 assumption $\mathbf{P}_X \ll \mathbf{Q}_X$ (`ITW2024.tex:212`), taking $X = \mathrm{Bool}$,
 $\mathbf{P}_X = \delta_{\mathrm{true}}$, and $\mathbf{Q}_X = \mathrm{Unif}(\mathrm{Bool})$ yields
 $\tilde{D}_0(\mathbf{Q}_X \Vert \mathbf{Q}_X \mid \mathbf{P}_X) = 0 < \log 2 =

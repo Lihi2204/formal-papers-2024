@@ -6,7 +6,7 @@ public import Papers.arxiv_2408_01913.GluingEngine
 # Constructive Block-Inverse Estimates via Collar Elimination
 
 This module formalizes the constructive block-inverse engine (`X = B ∪ G`, `Disjoint B G`)
-underlying the multiscale Green's function estimates of `arXiv:2408.01913v1`:
+underlying the multiscale Green's function estimates of `arXiv:2408.01913v2`:
 
 Given a finite lattice decomposition `X = B ∪ G` into a singular core `B` contained in a box of
 radius `ζ` and a good collar `G`, row-gluing bounds on `G` (`gluingLOp`, `gluingKOp`) together with
@@ -32,7 +32,7 @@ bounds on `greenOp X T` (`α ∈ (0, α₁]`) via three reduction steps:
 
 ## Source correspondence
 
-Corresponds to `ShiWen-manuscript.tex` (`arXiv:2408.01913v1`), Section 4.2 Step 2 & Step 3
+Corresponds to `ShiWen-manuscript.tex` (`arXiv:2408.01913v2`), Section 4.2 Step 2 & Step 3
 (Lemmas `\label{mn}`, Theorem `\label{psq1}`, lines 1200–1520) and
 Section 4.3 Step 2 & Step 3 (Theorem `\label{psqs}`, Remark `\label{remt}`, Lemmas
 `\label{mn2}`, lines 2295–2610).

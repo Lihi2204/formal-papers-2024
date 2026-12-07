@@ -1,8 +1,10 @@
-# Privacy of SGD under Gaussian or Heavy-Tailed Noise: Guarantees without Gradient Clipping (`arXiv:2403.02051v1`)
+# Privacy of SGD under Gaussian or Heavy-Tailed Noise: Guarantees without Gradient Clipping (`arXiv:2403.02051v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-The notes below record mathematical statement discrepancies identified while formalizing compiled source `main.tex` (`arXiv:2403.02051v1`: *Privacy of SGD under Gaussian or Heavy-Tailed Noise: Guarantees without Gradient Clipping*, Umut Şimşekli, Mert Gürbüzbalaban, Sinan Yıldırım, Lingjiong Zhu, CC BY 4.0) in Lean 4 under standard Lean axioms (`[propext, Classical.choice, Quot.sound]`).
+The notes below record mathematical statement discrepancies identified while formalizing compiled source `main.tex` (`arXiv:2403.02051v2`: *Privacy of SGD under Gaussian or Heavy-Tailed Noise: Guarantees without Gradient Clipping*, Umut Şimşekli, Mert Gürbüzbalaban, Sinan Yıldırım, Lingjiong Zhu, CC BY 4.0) in Lean 4 under standard Lean axioms (`[propext, Classical.choice, Quot.sound]`).
 
 Each item below cites exact compiled `jmlr2e.sty` theorem, lemma, proposition, definition, assumption, and equation numbers (where definitions, propositions, lemmas, and theorems share the `[theorem]` counter, while assumptions and examples use separate counters) and line numbers in `main.tex`, summarizes the discrepancy and Lean repair, and points to a compiling Lean theorem or counterexample on the paper's actual Euclidean and Gaussian/$\alpha$-stable carriers.
 
@@ -90,7 +92,7 @@ Each item below cites exact compiled `jmlr2e.sty` theorem, lemma, proposition, d
 - **Title**: *Privacy of SGD under Gaussian or Heavy-Tailed Noise: Guarantees without Gradient Clipping*
 - **Author(s)**: Umut Şimşekli, Mert Gürbüzbalaban, Sinan Yıldırım, Lingjiong Zhu
 - **Copyright**: Copyright © 2025 Umut Şimşekli, Mert Gürbüzbalaban, Sinan Yıldırım, Lingjiong Zhu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2403.02051 (`arXiv:2403.02051v1`); arXiv stat.ML (2025)
+- **Source**: https://arxiv.org/abs/2403.02051 (`arXiv:2403.02051v2`); arXiv stat.ML (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -99,14 +101,14 @@ Each item below cites exact compiled `jmlr2e.sty` theorem, lemma, proposition, d
 
 ## Formalization Scope & Explicit Regularity Hypotheses
 
-This formalization covers all definitions, assumptions, examples, intermediate lemmas, propositions, and main theorems of `main.tex` (`arXiv:2403.02051v1`) inside `namespace Papers.arxiv_2403_02051`, verified with zero `sorry`s under **standard Lean axioms** (`[propext, Classical.choice, Quot.sound]`). No external `megatheorem` axioms are used.
+This formalization covers all definitions, assumptions, examples, intermediate lemmas, propositions, and main theorems of `main.tex` (`arXiv:2403.02051v2`) inside `namespace Papers.arxiv_2403_02051`, verified with zero `sorry`s under **standard Lean axioms** (`[propext, Classical.choice, Quot.sound]`). No external `megatheorem` axioms are used.
 
 In translating the paper's analytic and stochastic proofs to Lean 4 (`EuclideanSpace ℝ (Fin d)`), the formalized theorem signatures include explicit standing and regularity conditions left tacit in informal notation or needed to guard totalized operations:
 - **Standing parameter domains**: ambient dimension `1 ≤ d`, sample size `1 ≤ n`, minibatch size `1 ≤ b ≤ n`, noise scale `σ > 0`, step size `η > 0`, stability index `α ∈ (1, 2)` for heavy-tailed fractional-Laplacian arguments (with `α ∈ (0, 2]` and the `α = 2` Gaussian case verified for the stable distribution, moments, and small-$p$ contraction/ergodicity), and common initial law $p_0 = \hat{p}_0$ in the final $(0, \delta)$-DP theorems (`thm_dp_gd`, `thm_dp_gd_withoutasmp`, `thm_dp_sgd`).
 - **Moment and KL integrability guards**: `Integrable (lyapunovV θstar (1 + p)) p₀` alongside $\int V_{1+p}\,\mathrm{d}p_0 \le H_{1+p} / (1 - \beta_{1+p})$ in `thm_dp_gd` and `thm_dp_sgd` (and uniformly on `Metric.closedBall 0 (gdStationaryRadius B m K)` in `thm_dp_gd_withoutasmp`), `Integrable V` / `Integrable V^2` / subordinator integrability in `lem_vnorm_kl`, `lem_perturb_new`, and `lem_v_norm_cond`, and `klDiv μ ν ≠ ⊤` in `lem_vnorm_kl`.
 - **Comparative discussion**: Subsection 5.1 (*Comparison to prior work when $\alpha = 2$*, `main.tex` lines 617–628) provides motivating comparative commentary converting $(0, \delta)$-DP to $(\mathrm{a}, \varepsilon)$-Rényi DP via Theorem 4 of Asoodeh et al. (2021) rather than an independent theorem, proposition, or lemma environment of the paper.
 
-Mathematical discrepancies discovered in `main.tex` (`arXiv:2403.02051v1`)—together with repaired Lean formulations and compiling counterexamples—are documented in `## Formalization Notes` and [`ErrataCounterexamples.lean`](Papers/arxiv_2403_02051/ErrataCounterexamples.lean).
+Mathematical discrepancies discovered in `main.tex` (`arXiv:2403.02051v2`)—together with repaired Lean formulations and compiling counterexamples—are documented in `## Formalization Notes` and [`ErrataCounterexamples.lean`](Papers/arxiv_2403_02051/ErrataCounterexamples.lean).
 
 ---
 

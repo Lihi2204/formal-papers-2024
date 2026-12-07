@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gianluca Audone, Francesco Della Santa,
    Emma Perracchione, Sandra Pieraccini, "A Recipe for Learning Variably Scaled Kernels via
-   Discontinuous Neural Networks", arXiv:2407.10651v2, https://arxiv.org/abs/2407.10651v2, DOI:
+   Discontinuous Neural Networks", arXiv:2407.10651v3, https://arxiv.org/abs/2407.10651v3, DOI:
    https://doi.org/10.1016/j.cam.2025.116653. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ This module formalizes the parametric training framework, radial kernel regulari
 positive definiteness, rescaled-target VSK identity, synthetic benchmark functions, and discrete
 evaluation metrics from Subsections 3.2 and 4.1 of G. Audone, F. Della Santa, E. Perracchione, and
 S. Pieraccini, *A Recipe for Learning Variably Scaled Kernels via Discontinuous Neural Networks*
-(`arXiv:2407.10651v2`):
+(`arXiv:2407.10651v3`):
 
 1. **Paired $\delta$NN-VSK model, training loss, global minima, and post-training coefficient
    update (`VariablyScaledKernel`)**:
@@ -48,7 +48,7 @@ S. Pieraccini, *A Recipe for Learning Variably Scaled Kernels via Discontinuous 
    `vskScalarKernel_radialKernelOn_mul_sq`.
 3. **Synthetic benchmark functions and discrete MAE / MSE metrics (`VariablyScaledKernel`)**:
    the unit square `unitSquare2D`, the three 2D benchmark functions `syntheticTestF1` (formalizing
-   the exact displayed sum of exponential terms in Section 4.1 of `arXiv:2407.10651v2`),
+   the exact displayed sum of exponential terms in Section 4.1 of `arXiv:2407.10651v3`),
    `syntheticTestF2`, and `syntheticTestF3`, global $C^\infty$ smoothness of `syntheticTestF1`,
    non-continuity of `syntheticTestF2` and `syntheticTestF3` on `unitSquare2D`, discrete evaluation
    metrics `gridMAE` and `gridMSE` bridged to `NeuralNetwork.meanAbsError` and
@@ -91,7 +91,7 @@ S. Pieraccini, *A Recipe for Learning Variably Scaled Kernels via Discontinuous 
 
 ## Source correspondence
 
-Corresponds to `arXiv:2407.10651v2` (declarations live in
+Corresponds to `arXiv:2407.10651v3` (declarations live in
 `Papers.arxiv_2407_10651.VariablyScaledKernel`):
 - Section 3.2 (Eq. (10), Remark 3.2):
   `vskPairedModel`, `vskParamApprox`, `vskScalarParamApprox`, `vskTrainingLoss`,

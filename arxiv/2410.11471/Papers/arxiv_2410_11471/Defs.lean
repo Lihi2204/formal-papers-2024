@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Quentin Badolle, Ankit Gupta, Mustafa
    Khammash, "Unbiased Estimation of Second-Order Parameter Sensitivities for Stochastic
-   Reaction Networks", arXiv:2410.11471, https://arxiv.org/abs/2410.11471, DOI:
+   Reaction Networks", arXiv:2410.11471v1, https://arxiv.org/abs/2410.11471, DOI:
    https://doi.org/10.1137/24m1710097. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,8 +20,8 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 /-!
 # Stochastic Reaction Networks, Sensitivities, and Regularity Assumptions
 
-Core definitions for Badolle–Gupta–Khammash (`arXiv:2410.11471`,
-`main.tex`, Sections 2–3) under standard Lean axioms:
+Core definitions for Badolle–Gupta–Khammash (`arXiv:2410.11471v1`,
+`main.tex`, Sections 1–2) under standard Lean axioms:
 
 1. **Species counts, stoichiometric displacements, and coordinate derivatives**:
    `stateNorm`, `IsAdmissibleStep`, `displaceState`, `stateDiff`, `positiveDriftSet`,
@@ -58,29 +58,30 @@ Core definitions for Badolle–Gupta–Khammash (`arXiv:2410.11471`,
 ## Source correspondence
 
 * `main.tex`:
-  * `\label{eq:def_generator}` (lines 145–148): `ReactionNetwork.srnGenerator`.
-  * Lines 163–172:
+  * Section 1.1, Eq. (1) (`main.tex:145-148`): `ReactionNetwork.srnGenerator`.
+  * Section 1.1, Eqs. (4)–(6) (`main.tex:163-172`):
     `ReactionNetwork.expectedOutput`, `ReactionNetwork.firstOrderSensitivity`,
     `ReactionNetwork.secondOrderSensitivity`.
-  * `\label{eq:second_order_finite_difference}` (lines 190–200):
+  * Section 1.2, Eq. (9) (`main.tex:190-200`):
     `fdParamStencil`, `ReactionNetwork.secondOrderFiniteDiff`.
-  * `\label{assumption:propensity_dynkin}` (lines 206–220):
+  * Section 2, Assumption 2.1 (`main.tex:206-220`):
     `ReactionNetwork.SatisfiesPropensityDynkinAt`, `ReactionNetwork.SatisfiesPropensityDynkinOn`.
-  * Lines 222–225 and `\label{assumption:polynomial_growth}` (lines 238–241): `HasPolyGrowth`.
-  * `\label{assumption:propensity_regularity}` (lines 227–236):
+  * Section 2, lines 222–225 and Assumption 2.3 (`main.tex:238-241`): `HasPolyGrowth`.
+  * Section 2, Assumption 2.2 (`main.tex:227-236`):
     `ReactionNetwork.SatisfiesPropensityRegularityLiteral`,
     `ReactionNetwork.SatisfiesPropensityRegularityOn`.
-  * `\label{eq:thm}` (lines 250–257) and `\label{eq:first_order_bpa}` (lines 298–303):
+  * Section 2, Theorem 2.1, Eq. (10) (`main.tex:250-257`) and Section 3.1.1, Eq. (14)
+    (`main.tex:298-303`):
     `ReactionNetwork.secondOrderPathFunctional`, `ReactionNetwork.firstOrderPathFunctional`.
 
 ## Source notes
 
-* `\label{assumption:propensity_dynkin}` and `\label{assumption:propensity_regularity}` in
-  `main.tex:206-236`: Assumption 2.1 is stated only at the single parameter $\theta$, and
-  Assumption 2.2 imposes polynomial growth on $\partial_{i,j}^2 \lambda_k$ and
+* Assumption 2.1 (`main.tex:206-220`) and Assumption 2.2 (`main.tex:227-236`):
+  Assumption 2.1 is stated only at the single parameter $\theta$, and Assumption 2.2 imposes
+  polynomial growth on $\partial_{i,j}^2 \lambda_k$ and
   $\partial_{i,i,j}^3 \lambda_k, \partial_{i,j,j}^3 \lambda_k$ while omitting polynomial growth of
   the first-order partial derivatives $\partial_i \lambda_k, \partial_j \lambda_k$ that appear in
-  `\label{eq:thm}`. Both literal predicates (`SatisfiesPropensityDynkinAt`,
+  Eq. (10). Both literal predicates (`SatisfiesPropensityDynkinAt`,
   `SatisfiesPropensityRegularityLiteral`) and the sharp neighborhood predicates
   (`SatisfiesPropensityDynkinOn`, `SatisfiesPropensityRegularityOn`) are defined here; see
   `SensitivityCounterexamples.lean` and `README.md` (`## Formalization Notes`).
@@ -324,7 +325,7 @@ theorem srnGenerator_apply (net : ReactionNetwork N M d) (θ : Fin d → ℝ)
     (f : (Fin N → ℕ) → ℝ) (x : Fin N → ℕ) :
     net.srnGenerator θ f x =
       ∑ k : Fin M, net.propensity k x θ * stateDiff (net.stoich k) f x := by
-  simp [srnGenerator, ProbabilityTheory.jumpOp_apply]
+  simp [srnGenerator_def net, ProbabilityTheory.jumpOp_apply]
 
 /-- Canonical pure-jump CTMC path law `jumpChainLaw` of `net` at parameter $\theta$ and initial
 state $x_0 \in \mathbb{N}^N$. -/
@@ -380,7 +381,7 @@ theorem secondOrderSensitivity_eq_partialDeriv_first (net : ReactionNetwork N M 
       partialDeriv i (fun ξ ↦ net.firstOrderSensitivity j ξ x f t) θ := by rfl
 
 /-- Matrix $[\Delta S_\theta(x, f, t)]_{i,k} = \Delta_{\zeta_k} S_\theta^{(i)}(x, f, t)$ from
-Section 4.1.1 of the source paper. -/
+Section 3.1.1, Eq. (13) (`main.tex:290-292`). -/
 def deltaSensitivityMatrix (net : ReactionNetwork N M d) (θ : Fin d → ℝ) (x : Fin N → ℕ)
     (f : (Fin N → ℕ) → ℝ) (t : ℝ≥0) : Matrix (Fin d) (Fin M) ℝ :=
   Matrix.of fun i k ↦ stateDiff (net.stoich k) (fun y ↦ net.firstOrderSensitivity i θ y f t) x
@@ -532,7 +533,7 @@ namespace ReactionNetwork
 
 variable {N M d : ℕ}
 
-/-- Literal Assumption 3.1 evaluated at a single parameter
+/-- Literal Assumption 2.1 evaluated at a single parameter
 $\theta \in \mathbb{R}^d$. -/
 def SatisfiesPropensityDynkinAt (net : ReactionNetwork N M d) (θ : Fin d → ℝ) : Prop :=
   (∀ k : Fin M, ∀ x : Fin N → ℕ, 0 < net.propensity k x θ → IsAdmissibleStep (net.stoich k) x) ∧
@@ -546,7 +547,7 @@ theorem satisfiesPropensityDynkinAt_def (net : ReactionNetwork N M d) (θ : Fin 
         (∑ k ∈ positiveDriftSet net.stoich, net.propensity k x θ) ≤
           C * (1 + (stateNorm x : ℝ))) := by rfl
 
-/-- Literal Assumption 3.2 at $\theta \in \mathbb{R}^d$
+/-- Literal Assumption 2.2 at $\theta \in \mathbb{R}^d$
 for $(i, j) \in [\![1, d]\!]^2$. -/
 def SatisfiesPropensityRegularityLiteral (net : ReactionNetwork N M d) (θ : Fin d → ℝ)
     (i j : Fin d) : Prop :=
@@ -568,7 +569,7 @@ theorem satisfiesPropensityRegularityLiteral_def (net : ReactionNetwork N M d) (
             |partialDeriv3 i j j (net.propensity k x) ξ| ≤
               C * (1 + (stateNorm x : ℝ) ^ r)) := by rfl
 
-/-- Repaired neighborhood form of Assumption 3.1 on a parameter region $U \subseteq \mathbb{R}^d$:
+/-- Repaired neighborhood form of Assumption 2.1 on a parameter region $U \subseteq \mathbb{R}^d$:
 nonnegativity, stoichiometric admissibility, and uniform linear growth of positive-effect
 propensities across $\xi \in U$. -/
 def SatisfiesPropensityDynkinOn (net : ReactionNetwork N M d) (U : Set (Fin d → ℝ)) : Prop :=
@@ -623,7 +624,7 @@ theorem satisfiesPropensityRegularityOn_def (net : ReactionNetwork N M d) (U : S
         |partialDeriv2 i j (net.propensity k x) ξ| ≤ C * (1 + (stateNorm x : ℝ) ^ r)) :=
   by rfl
 
-/-- First-order BPA trajectory functional $s_\theta^{(j)}(f, T)$ from `\label{eq:first_order_bpa}`:
+/-- First-order BPA trajectory functional $s_\theta^{(j)}(f, T)$ from Section 3.1.1, Eq. (14):
 $\sum_{k=1}^M \int_0^T \frac{\partial \lambda_k}{\partial \theta_j}(X_\theta(u), \theta)\,
 \Delta_{\zeta_k} \Psi_\theta(X_\theta(u), f, T - u)\,du$. -/
 def firstOrderPathFunctional (net : ReactionNetwork N M d) (j : Fin d) (θ : Fin d → ℝ)
@@ -643,7 +644,7 @@ theorem firstOrderPathFunctional_def (net : ReactionNetwork N M d) (j : Fin d) (
             (fun y ↦ net.expectedOutput θ y f (Real.toNNReal ((T : ℝ) - u)))
             (ProbabilityTheory.jumpProcess ω (Real.toNNReal u)) := by rfl
 
-/-- Second-order BPA trajectory functional $s_\theta^{(i,j)}(f, T)$ from `\label{eq:thm}`:
+/-- Second-order BPA trajectory functional $s_\theta^{(i,j)}(f, T)$ from Theorem 2.1, Eq. (10):
 three-term trajectory integral combining
 $\partial_{i,j}^2 \lambda_k \, \Delta_{\zeta_k} \Psi_\theta$,
 $\partial_i \lambda_k \, \Delta_{\zeta_k} S_\theta^{(j)}$, and

@@ -33,9 +33,9 @@ lines 452–479), composite witness circuits (`def:compwit`, lines 752–784), a
 
 ## Main results
 
-- `unfoldedCubeLasso` / `unfoldedForwardedCubeLasso` (Appendix Lemma 1, `main.tex:1419-1421`)
+- `unfoldedCubeLasso` / `unfoldedForwardedCubeLasso` (Lemma 5 in the Appendix, `main.tex:1419-1421`)
 - `lassoLoopInvariant_inductive`, `unfoldedLoopInvariant_inductive`
-  (Appendix Lemma 2, `main.tex:1422-1434`)
+  (Lemma 6 in the Appendix, `main.tex:1422-1434`)
 - `compositeWitnessCircuit_isWitness` (Theorem `thm:compwit`, `main.tex:787-792`, `1447-1468`)
 - `compositeWitnessCircuit_unfolded_isWitness`: specialization to unfolded periodic signals
 -/
@@ -66,7 +66,7 @@ theorem unfolded_index_lt {δ ω n δ' ω' i j : ℕ}
   omega
 
 /-- Unfolded cube lasso (`main.tex:1398-1408`, repaired with inclusive upper bound `δ' + ω'`,
-witnessing Appendix Lemma 1, `main.tex:1419-1421`): given a cube lasso of `C` with `δ' * n = δ`
+witnessing Lemma 5, `main.tex:1419-1421`): given a cube lasso of `C` with `δ' * n = δ`
 and `(ω' + 1) * n = ω + 1`, each unfolded cube `c'_i` combines `c_{i * n + j}` across phases
 `j ∈ [0, n)`. -/
 def unfoldedCubeLasso {C : Circuit ι κ} {δ ω n δ' ω' : ℕ}
@@ -238,7 +238,7 @@ theorem mem_unfoldedCubeLasso_lits {C : Circuit ι κ} {δ ω n δ' ω' : ℕ}
   simp only [unfoldedCubeLasso, Finset.mem_biUnion, Finset.mem_univ, true_and, Finset.mem_image]
   exact ⟨j, lit, hlit, rfl⟩
 
-/-- Appendix Lemma 1 (`main.tex:1419-1421`) generalized to a `d`-forwarded circuit with `d ≤ δ`. -/
+/-- Lemma 5 (`main.tex:1419-1421`) generalized to a `d`-forwarded circuit with `d ≤ δ`. -/
 def unfoldedForwardedCubeLasso {C : Circuit ι κ} {δ ω d n δ' ω' : ℕ}
     (hn : 0 < n) (hd : d ≤ δ) (lasso : CubeLasso C δ ω)
     (hδ : δ' * n + d = δ) (hω : (ω' + 1) * n = ω + 1) :
@@ -330,7 +330,7 @@ omit [DecidableEq ι] [DecidableEq κ] [DecidableEq β] in
     liftSignalTarget (ι := ι) (κ := κ) (β := β) d n p (.inr (k, b)) =
       .inr (.phase p (.main k), b) := by rfl
 
-/-- Appendix Lemma 2 (`main.tex:1422-1434`, repaired with `i ∈ [0, n)` and delay offset `+ d`):
+/-- Lemma 6 (`main.tex:1422-1434`, repaired with `i ∈ [0, n)` and delay offset `+ d`):
 the unfolded loop invariant `φ` is an inductive invariant in the `d`-forwarded, `n`-unfolded circuit
 and implies `l^p ≃ λ_l^p` for every latch `l ∈ Γ` with a periodic signal and every phase
 `p ∈ [0, n)`. -/
@@ -462,29 +462,33 @@ def Circuit.factorCircuit (C : Circuit ι κ) (sig : κ → SignalTarget κ)
 theorem Circuit.factorCircuit_reset_const (C : Circuit ι κ) (sig : κ → SignalTarget κ)
     (hSig : ∀ l ∈ C.latches, ∀ k b, sig l = .inr (k, b) → k ∈ C.latches)
     {l : κ} {b : Bool} (h : sig l = .inl b) :
-    (C.factorCircuit sig hSig).reset l = constForm b := by
-  simp [Circuit.factorCircuit, h]
+    (C.factorCircuit sig hSig).reset l = constForm b :=
+  show (C.factorCircuit sig hSig).reset l = constForm b from by
+    simp [Circuit.factorCircuit, h]
 
 /-- Transition formula of `factorCircuit` at a latch mapped to a Boolean constant. -/
 theorem Circuit.factorCircuit_trans_const (C : Circuit ι κ) (sig : κ → SignalTarget κ)
     (hSig : ∀ l ∈ C.latches, ∀ k b, sig l = .inr (k, b) → k ∈ C.latches)
     {l : κ} {b : Bool} (h : sig l = .inl b) :
-    (C.factorCircuit sig hSig).trans l = constForm b := by
-  simp [Circuit.factorCircuit, h]
+    (C.factorCircuit sig hSig).trans l = constForm b :=
+  show (C.factorCircuit sig hSig).trans l = constForm b from by
+    simp [Circuit.factorCircuit, h]
 
 /-- Reset formula of `factorCircuit` at a latch mapped to a positive literal `(k, true)`. -/
 theorem Circuit.factorCircuit_reset_pos (C : Circuit ι κ) (sig : κ → SignalTarget κ)
     (hSig : ∀ l ∈ C.latches, ∀ k b, sig l = .inr (k, b) → k ∈ C.latches)
     {l k : κ} (h : sig l = .inr (k, true)) :
-    (C.factorCircuit sig hSig).reset l = C.reset k := by
-  simp [Circuit.factorCircuit, h]
+    (C.factorCircuit sig hSig).reset l = C.reset k :=
+  show (C.factorCircuit sig hSig).reset l = C.reset k from by
+    simp [Circuit.factorCircuit, h]
 
 /-- Transition formula of `factorCircuit` at a latch mapped to a positive literal `(k, true)`. -/
 theorem Circuit.factorCircuit_trans_pos (C : Circuit ι κ) (sig : κ → SignalTarget κ)
     (hSig : ∀ l ∈ C.latches, ∀ k b, sig l = .inr (k, b) → k ∈ C.latches)
     {l k : κ} (h : sig l = .inr (k, true)) :
-    (C.factorCircuit sig hSig).trans l = C.trans k := by
-  simp [Circuit.factorCircuit, h]
+    (C.factorCircuit sig hSig).trans l = C.trans k :=
+  show (C.factorCircuit sig hSig).trans l = C.trans k from by
+    simp [Circuit.factorCircuit, h]
 
 /-- Composite witness circuit (`def:compwit`, `main.tex:752-784`): combines `C`'s latches and
 transitions with the auxiliary latches `M' \ L'` of `W'` and strengthens the property to

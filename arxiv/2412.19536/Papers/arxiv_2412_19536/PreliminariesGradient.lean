@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dmitry Bryukhov, "Potential Vector Fields
    in $\mathbb R^3$ and $\alpha$-Meridional Mappings of the Second Kind $(\alpha \in \mathbb R)$",
-   arXiv:2412.19536, https://arxiv.org/abs/2412.19536. Original paper copyright (c) 2024 the
+   arXiv:2412.19536v2, https://arxiv.org/abs/2412.19536. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -55,7 +55,7 @@ lines 590–785; `instabilityDegree` at Section 4, lines 1313–1316), under sta
   the $x_0$-axis, and non-vacuity witnesses.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open Matrix Polynomial Set
@@ -90,31 +90,41 @@ private def vec3OfQuatCLM : Quaternion ℝ →L[ℝ] Vec3 :=
 def IsSmoothAutonomousOn {n : ℕ} (Q : SpaceN n → SpaceN n) (Ω : Set (SpaceN n)) : Prop :=
   ContDiffOn ℝ 1 Q Ω
 
+/-- Unfolding lemma for `IsSmoothAutonomousOn`. -/
+theorem isSmoothAutonomousOn_def {n : ℕ} (Q : SpaceN n → SpaceN n) (Ω : Set (SpaceN n)) :
+    IsSmoothAutonomousOn Q Ω ↔ ContDiffOn ℝ 1 Q Ω := by exact Iff.rfl
+
 /-- Equilibrium point of $\dot{x} = \vec{Q}(x)$ in $\Omega$: $x \in \Omega$ and $\vec{Q}(x) = 0$. -/
-def IsEquilibriumOn {n : ℕ} (Q : SpaceN n → SpaceN n) (Ω : Set (SpaceN n)) (x : SpaceN n) : Prop :=
+@[expose] def IsEquilibriumOn {n : ℕ} (Q : SpaceN n → SpaceN n) (Ω : Set (SpaceN n))
+    (x : SpaceN n) : Prop :=
   x ∈ Ω ∧ Q x = 0
 
 /-- Regular point of $\dot{x} = \vec{Q}(x)$ in $\Omega$: $x \in \Omega$ and $\vec{Q}(x) \ne 0$. -/
 def IsRegularPointOn {n : ℕ} (Q : SpaceN n → SpaceN n) (Ω : Set (SpaceN n)) (x : SpaceN n) : Prop :=
   x ∈ Ω ∧ Q x ≠ 0
 
+/-- Unfolding lemma for `IsRegularPointOn`. -/
+theorem isRegularPointOn_def {n : ℕ} (Q : SpaceN n → SpaceN n) (Ω : Set (SpaceN n))
+    (x : SpaceN n) : IsRegularPointOn Q Ω x ↔ x ∈ Ω ∧ Q x ≠ 0 := by exact Iff.rfl
+
 /-- Set of equilibria $\{x \in \Omega \mid \vec{Q}(x) = 0\}$ of $\vec{Q}$ in $\Omega$. -/
-def equilibriaSetOn {n : ℕ} (Q : SpaceN n → SpaceN n) (Ω : Set (SpaceN n)) : Set (SpaceN n) :=
+@[expose] def equilibriaSetOn {n : ℕ} (Q : SpaceN n → SpaceN n) (Ω : Set (SpaceN n)) :
+    Set (SpaceN n) :=
   {x ∈ Ω | Q x = 0}
 
 /-- Unfolding lemma for `equilibriaSetOn`. -/
 theorem equilibriaSetOn_def {n : ℕ} (Q : SpaceN n → SpaceN n) (Ω : Set (SpaceN n)) :
-    equilibriaSetOn Q Ω = {x ∈ Ω | Q x = 0} := rfl
+    equilibriaSetOn Q Ω = {x ∈ Ω | Q x = 0} := by rfl
 
 /-- Membership characterization for `equilibriaSetOn`. -/
 @[simp, grind =] theorem mem_equilibriaSetOn_iff {n : ℕ} (Q : SpaceN n → SpaceN n)
     (Ω : Set (SpaceN n)) (x : SpaceN n) :
-    x ∈ equilibriaSetOn Q Ω ↔ x ∈ Ω ∧ Q x = 0 := Iff.rfl
+    x ∈ equilibriaSetOn Q Ω ↔ x ∈ Ω ∧ Q x = 0 := by exact Iff.rfl
 
 /-- Jacobi multiplier for $\dot{x} = \vec{V}(x)$ on $\Omega \subset \mathbb{R}^n$
 (Definition 14, `Bryukhov-arXiv-15Sep26-3D.tex` lines 630–637): a $C^1$ function $M > 0$ on
 $\Omega$ solving $\sum_{i=1}^n \partial_i (M V_i) = 0$. -/
-def IsJacobiMultiplierOn {n : ℕ} (M : SpaceN n → ℝ) (V : SpaceN n → SpaceN n)
+@[expose] def IsJacobiMultiplierOn {n : ℕ} (M : SpaceN n → ℝ) (V : SpaceN n → SpaceN n)
     (Ω : Set (SpaceN n)) : Prop :=
   ContDiffOn ℝ 1 M Ω ∧ (∀ x ∈ Ω, 0 < M x) ∧ ∀ x ∈ Ω, divN (fun y ↦ M y • V y) x = 0
 
@@ -122,7 +132,7 @@ def IsJacobiMultiplierOn {n : ℕ} (M : SpaceN n → ℝ) (V : SpaceN n → Spac
 theorem isJacobiMultiplierOn_vec3_iff (M : Vec3 → ℝ) (V : Vec3 → Vec3) (Ω : Set Vec3) :
     IsJacobiMultiplierOn M V Ω ↔
       ContDiffOn ℝ 1 M Ω ∧ (∀ x ∈ Ω, 0 < M x) ∧ ∀ x ∈ Ω, div3 (fun y ↦ M y • V y) x = 0 :=
-  Iff.rfl
+  by exact Iff.rfl
 
 /-- Expanded product-rule characterization of a Jacobi multiplier on an open domain $\Omega$. -/
 theorem isJacobiMultiplierOn_expanded_iff {n : ℕ} {M : SpaceN n → ℝ} {V : SpaceN n → SpaceN n}
@@ -145,87 +155,117 @@ theorem IsWeightedPotentialFieldOn.isJacobiMultiplierOn {M : Vec3 → ℝ} {V : 
 abbrev linearizationMatrix {n : ℕ} (Q : SpaceN n → SpaceN n) (x : SpaceN n) :
     Matrix (Fin n) (Fin n) ℝ := jacobianMatrix Q x
 
-/-- Degenerate equilibrium point of $\dot{x} = \vec{Q}(x)$ in $\Omega$. -/
-def IsDegenerateEquilibriumOn {n : ℕ} (Q : SpaceN n → SpaceN n) (Ω : Set (SpaceN n))
-    (x : SpaceN n) : Prop := IsEquilibriumOn Q Ω x ∧ (jacobianMatrix Q x).det = 0
+/-- Degenerate equilibrium point of $\dot{x} = \vec{Q}(x)$ in $\Omega$: $x$ is an equilibrium,
+$\vec{Q}$ is differentiable at $x$, and $\det \mathbf{J}(\vec{Q})(x) = 0$. -/
+@[expose] def IsDegenerateEquilibriumOn {n : ℕ} (Q : SpaceN n → SpaceN n) (Ω : Set (SpaceN n))
+    (x : SpaceN n) : Prop :=
+  IsEquilibriumOn Q Ω x ∧ DifferentiableAt ℝ Q x ∧ (jacobianMatrix Q x).det = 0
 
-/-- Nondegenerate equilibrium point of $\dot{x} = \vec{Q}(x)$ in $\Omega$. -/
-def IsNondegenerateEquilibriumOn {n : ℕ} (Q : SpaceN n → SpaceN n) (Ω : Set (SpaceN n))
-    (x : SpaceN n) : Prop := IsEquilibriumOn Q Ω x ∧ (jacobianMatrix Q x).det ≠ 0
+/-- Nondegenerate equilibrium point of $\dot{x} = \vec{Q}(x)$ in $\Omega$: $x$ is an equilibrium,
+$\vec{Q}$ is differentiable at $x$, and $\det \mathbf{J}(\vec{Q})(x) \ne 0$. -/
+@[expose] def IsNondegenerateEquilibriumOn {n : ℕ} (Q : SpaceN n → SpaceN n) (Ω : Set (SpaceN n))
+    (x : SpaceN n) : Prop :=
+  IsEquilibriumOn Q Ω x ∧ DifferentiableAt ℝ Q x ∧ (jacobianMatrix Q x).det ≠ 0
 
 /-- Hyperbolic equilibrium point of an autonomous system $\dot{x} = \vec{Q}(x)$ in
 $\Omega$ (Definition 16, `Bryukhov-arXiv-15Sep26-3D.tex` lines 657–662). -/
 def IsAutonomousHyperbolicEquilibriumOn {n : ℕ} (Q : SpaceN n → SpaceN n)
     (Ω : Set (SpaceN n)) (x : SpaceN n) : Prop :=
-  IsEquilibriumOn Q Ω x ∧
+  IsEquilibriumOn Q Ω x ∧ DifferentiableAt ℝ Q x ∧
     ∀ z ∈ ((jacobianMatrix Q x).map (algebraMap ℝ ℂ)).charpoly.roots, z.re ≠ 0
+
+/-- Unfolding lemma for `IsAutonomousHyperbolicEquilibriumOn`. -/
+theorem isAutonomousHyperbolicEquilibriumOn_def {n : ℕ} (Q : SpaceN n → SpaceN n)
+    (Ω : Set (SpaceN n)) (x : SpaceN n) :
+    IsAutonomousHyperbolicEquilibriumOn Q Ω x ↔
+      IsEquilibriumOn Q Ω x ∧ DifferentiableAt ℝ Q x ∧
+        ∀ z ∈ ((jacobianMatrix Q x).map (algebraMap ℝ ℂ)).charpoly.roots, z.re ≠ 0 := by
+  exact Iff.rfl
 
 /-- Nonhyperbolic equilibrium point of an autonomous system $\dot{x} = \vec{Q}(x)$ in
 $\Omega$ (Definition 16, `Bryukhov-arXiv-15Sep26-3D.tex` lines 657–662). -/
 def IsAutonomousNonhyperbolicEquilibriumOn {n : ℕ} (Q : SpaceN n → SpaceN n)
     (Ω : Set (SpaceN n)) (x : SpaceN n) : Prop :=
-  IsEquilibriumOn Q Ω x ∧
+  IsEquilibriumOn Q Ω x ∧ DifferentiableAt ℝ Q x ∧
     ∃ z ∈ ((jacobianMatrix Q x).map (algebraMap ℝ ℂ)).charpoly.roots, z.re = 0
 
-/-- At an equilibrium point of an autonomous system, nonhyperbolicity is the exact negation of
-hyperbolicity. -/
+/-- At a differentiable equilibrium point of an autonomous system, nonhyperbolicity is the exact
+negation of hyperbolicity. -/
 theorem isAutonomousNonhyperbolicEquilibriumOn_iff_not_hyperbolic {n : ℕ}
     {Q : SpaceN n → SpaceN n} {Ω : Set (SpaceN n)} {x : SpaceN n}
-    (heq : IsEquilibriumOn Q Ω x) :
+    (heq : IsEquilibriumOn Q Ω x) (hQ : DifferentiableAt ℝ Q x) :
     IsAutonomousNonhyperbolicEquilibriumOn Q Ω x ↔
       ¬ IsAutonomousHyperbolicEquilibriumOn Q Ω x := by
   unfold IsAutonomousNonhyperbolicEquilibriumOn IsAutonomousHyperbolicEquilibriumOn; push Not
-  exact ⟨fun ⟨_, z, hz, hre⟩ _ ↦ ⟨z, hz, hre⟩, fun h ↦ ⟨heq, h heq⟩⟩
+  exact ⟨fun ⟨_, _, z, hz, hre⟩ _ _ ↦ ⟨z, hz, hre⟩, fun h ↦ ⟨heq, hQ, h heq hQ⟩⟩
 
 /-- Hyperbolic equilibrium point of $\dot{x} = \vec{Q}(x; \mu)$ in $\Omega$. -/
 def IsHyperbolicEquilibriumOn {n : ℕ} (Q : ℝ → SpaceN n → SpaceN n) (μ : ℝ)
     (Ω : Set (SpaceN n)) (x : SpaceN n) : Prop :=
-  IsEquilibriumOn (Q μ) Ω x ∧
+  IsEquilibriumOn (Q μ) Ω x ∧ DifferentiableAt ℝ (Q μ) x ∧
     ∀ z ∈ ((jacobianMatrix (Q μ) x).map (algebraMap ℝ ℂ)).charpoly.roots, z.re ≠ 0
 
 /-- Nonhyperbolic equilibrium point of $\dot{x} = \vec{Q}(x; \mu)$ in $\Omega$. -/
 def IsNonhyperbolicEquilibriumOn {n : ℕ} (Q : ℝ → SpaceN n → SpaceN n) (μ : ℝ)
     (Ω : Set (SpaceN n)) (x : SpaceN n) : Prop :=
-  IsEquilibriumOn (Q μ) Ω x ∧
+  IsEquilibriumOn (Q μ) Ω x ∧ DifferentiableAt ℝ (Q μ) x ∧
     ∃ z ∈ ((jacobianMatrix (Q μ) x).map (algebraMap ℝ ℂ)).charpoly.roots, z.re = 0
 
 /-- Equivalence between parameterized and unparameterized hyperbolicity at a fixed $\mu$. -/
 theorem isHyperbolicEquilibriumOn_iff_autonomous {n : ℕ} (Q : ℝ → SpaceN n → SpaceN n) (μ : ℝ)
     (Ω : Set (SpaceN n)) (x : SpaceN n) :
     IsHyperbolicEquilibriumOn Q μ Ω x ↔ IsAutonomousHyperbolicEquilibriumOn (Q μ) Ω x :=
-  Iff.rfl
+  by exact Iff.rfl
 
 /-- Equivalence between parameterized and unparameterized nonhyperbolicity at a fixed $\mu$. -/
 theorem isNonhyperbolicEquilibriumOn_iff_autonomous {n : ℕ} (Q : ℝ → SpaceN n → SpaceN n)
     (μ : ℝ) (Ω : Set (SpaceN n)) (x : SpaceN n) :
     IsNonhyperbolicEquilibriumOn Q μ Ω x ↔ IsAutonomousNonhyperbolicEquilibriumOn (Q μ) Ω x :=
-  Iff.rfl
+  by exact Iff.rfl
 
 /-- Hyperbolic equilibrium point of a multi-parameter autonomous system with $\mu \in
 \mathbb{R}^m$. -/
 def IsMultiParamHyperbolicEquilibriumOn {m n : ℕ} (Q : SpaceN m → SpaceN n → SpaceN n)
     (μ : SpaceN m) (Ω : Set (SpaceN n)) (x : SpaceN n) : Prop :=
-  IsEquilibriumOn (Q μ) Ω x ∧
+  IsEquilibriumOn (Q μ) Ω x ∧ DifferentiableAt ℝ (Q μ) x ∧
     ∀ z ∈ ((jacobianMatrix (Q μ) x).map (algebraMap ℝ ℂ)).charpoly.roots, z.re ≠ 0
+
+/-- Unfolding lemma for `IsMultiParamHyperbolicEquilibriumOn`. -/
+theorem isMultiParamHyperbolicEquilibriumOn_def {m n : ℕ} (Q : SpaceN m → SpaceN n → SpaceN n)
+    (μ : SpaceN m) (Ω : Set (SpaceN n)) (x : SpaceN n) :
+    IsMultiParamHyperbolicEquilibriumOn Q μ Ω x ↔
+      IsEquilibriumOn (Q μ) Ω x ∧ DifferentiableAt ℝ (Q μ) x ∧
+        ∀ z ∈ ((jacobianMatrix (Q μ) x).map (algebraMap ℝ ℂ)).charpoly.roots, z.re ≠ 0 :=
+  by exact Iff.rfl
 
 /-- Nonhyperbolic equilibrium point of a multi-parameter autonomous system with $\mu \in
 \mathbb{R}^m$. -/
 def IsMultiParamNonhyperbolicEquilibriumOn {m n : ℕ} (Q : SpaceN m → SpaceN n → SpaceN n)
     (μ : SpaceN m) (Ω : Set (SpaceN n)) (x : SpaceN n) : Prop :=
-  IsEquilibriumOn (Q μ) Ω x ∧
+  IsEquilibriumOn (Q μ) Ω x ∧ DifferentiableAt ℝ (Q μ) x ∧
     ∃ z ∈ ((jacobianMatrix (Q μ) x).map (algebraMap ℝ ℂ)).charpoly.roots, z.re = 0
 
-/-- At an equilibrium point, nonhyperbolicity is the exact negation of hyperbolicity. -/
+/-- Unfolding lemma for `IsMultiParamNonhyperbolicEquilibriumOn`. -/
+theorem isMultiParamNonhyperbolicEquilibriumOn_def {m n : ℕ}
+    (Q : SpaceN m → SpaceN n → SpaceN n) (μ : SpaceN m) (Ω : Set (SpaceN n)) (x : SpaceN n) :
+    IsMultiParamNonhyperbolicEquilibriumOn Q μ Ω x ↔
+      IsEquilibriumOn (Q μ) Ω x ∧ DifferentiableAt ℝ (Q μ) x ∧
+        ∃ z ∈ ((jacobianMatrix (Q μ) x).map (algebraMap ℝ ℂ)).charpoly.roots, z.re = 0 :=
+  by exact Iff.rfl
+
+/-- At a differentiable equilibrium point, nonhyperbolicity is the exact negation of
+hyperbolicity. -/
 theorem isNonhyperbolicEquilibriumOn_iff_not_hyperbolic {n : ℕ} {Q : ℝ → SpaceN n → SpaceN n}
-    {μ : ℝ} {Ω : Set (SpaceN n)} {x : SpaceN n} (heq : IsEquilibriumOn (Q μ) Ω x) :
+    {μ : ℝ} {Ω : Set (SpaceN n)} {x : SpaceN n} (heq : IsEquilibriumOn (Q μ) Ω x)
+    (hQ : DifferentiableAt ℝ (Q μ) x) :
     IsNonhyperbolicEquilibriumOn Q μ Ω x ↔ ¬ IsHyperbolicEquilibriumOn Q μ Ω x := by
   unfold IsNonhyperbolicEquilibriumOn IsHyperbolicEquilibriumOn; push Not
-  exact ⟨fun ⟨_, z, hz, hre⟩ _ ↦ ⟨z, hz, hre⟩, fun h ↦ ⟨heq, h heq⟩⟩
+  exact ⟨fun ⟨_, _, z, hz, hre⟩ _ _ ↦ ⟨z, hz, hre⟩, fun h ↦ ⟨heq, hQ, h heq hQ⟩⟩
 
 /-- Smooth gradient system $\dot{x} = \vec{V}(x) = \nabla h(x)$ on a simply connected open domain
 $\Lambda \subset \mathbb{R}^n$ with $C^2$ scalar potential $h$ (Definition 18,
 `Bryukhov-arXiv-15Sep26-3D.tex` lines 677–687). -/
-def IsSmoothGradientSystemOn {n : ℕ} (V : SpaceN n → SpaceN n) (h : SpaceN n → ℝ)
+@[expose] def IsSmoothGradientSystemOn {n : ℕ} (V : SpaceN n → SpaceN n) (h : SpaceN n → ℝ)
     (Λ : Set (SpaceN n)) : Prop :=
   IsOpen Λ ∧ IsSimplyConnected Λ ∧ ContDiffOn ℝ 2 h Λ ∧ ∀ x ∈ Λ, V x = gradient h x
 
@@ -262,6 +302,10 @@ theorem IsSmoothGradientSystemOn.isHermitian_jacobianMatrix {n : ℕ} {V : Space
 def quatMonomialField (a : Quaternion ℝ) (k m : ℕ) (q : Quaternion ℝ) : Quaternion ℝ :=
   a * q ^ k * (star q) ^ m
 
+/-- Unfolding lemma for `quatMonomialField`. -/
+theorem quatMonomialField_def (a : Quaternion ℝ) (k m : ℕ) (q : Quaternion ℝ) :
+    quatMonomialField a k m q = a * q ^ k * (star q) ^ m := by rfl
+
 /-- Specialization $m = 0$: `quatMonomialField a k 0 q = a * q ^ k`. -/
 @[simp, grind =] theorem quatMonomialField_zero_right (a : Quaternion ℝ) (k : ℕ)
     (q : Quaternion ℝ) : quatMonomialField a k 0 q = a * q ^ k := by simp [quatMonomialField]
@@ -274,6 +318,10 @@ def quatMonomialField (a : Quaternion ℝ) (k m : ℕ) (q : Quaternion ℝ) : Qu
 def quatComplexPolyField (P : ℂ[X]) (q : Quaternion ℝ) : Quaternion ℝ :=
   Polynomial.eval₂ Quaternion.ofComplex.toRingHom q P
 
+/-- Unfolding lemma for `quatComplexPolyField`. -/
+theorem quatComplexPolyField_def (P : ℂ[X]) (q : Quaternion ℝ) :
+    quatComplexPolyField P q = Polynomial.eval₂ Quaternion.ofComplex.toRingHom q P := by rfl
+
 /-- Kozlov degree of instability (`Bryukhov-arXiv-15Sep26-3D.tex` lines 1313–1316): count of
 positive real characteristic roots of $\mathbf{J}(\vec{V})(x)$. -/
 def instabilityDegree {n : ℕ} (V : SpaceN n → SpaceN n) (x : SpaceN n) : ℕ :=
@@ -282,7 +330,7 @@ def instabilityDegree {n : ℕ} (V : SpaceN n → SpaceN n) (x : SpaceN n) : ℕ
 /-- Unfolding lemma for `instabilityDegree`. -/
 theorem instabilityDegree_def {n : ℕ} (V : SpaceN n → SpaceN n) (x : SpaceN n) :
     instabilityDegree V x =
-      Multiset.countP (fun r : ℝ ↦ 0 < r) (jacobianMatrix V x).charpoly.roots := rfl
+      Multiset.countP (fun r : ℝ ↦ 0 < r) (jacobianMatrix V x).charpoly.roots := by rfl
 
 private theorem real_charpoly_roots_of_isHermitian {n : ℕ} {M : Matrix (Fin n) (Fin n) ℝ}
     (hM : M.IsHermitian) : M.charpoly.roots = Multiset.map hM.eigenvalues Finset.univ.val := by
@@ -319,10 +367,12 @@ theorem instabilityDegree_eq_card_pos_eigenvalues {n : ℕ} {V : SpaceN n → Sp
   rw [instabilityDegree, real_charpoly_roots_of_isHermitian hSymm, Multiset.countP_map]
   exact card_filter_univ_eq_card_subtype (fun i : Fin n ↦ 0 < hSymm.eigenvalues i)
 
-/-- Equilibrium points of $\dot{x} = \nabla h(x)$ coincide with critical points of $h$. -/
+/-- At a differentiable point of $h$, equilibrium points of $\dot{x} = \nabla h(x)$ coincide
+with critical points of $h$. -/
 @[simp, grind =] theorem isEquilibriumOn_gradient_iff_isCriticalPointOn {n : ℕ}
-    (h : SpaceN n → ℝ) (Λ : Set (SpaceN n)) (x : SpaceN n) :
-    IsEquilibriumOn (gradient h) Λ x ↔ IsCriticalPointOn h Λ x := Iff.rfl
+    {h : SpaceN n → ℝ} {Λ : Set (SpaceN n)} {x : SpaceN n} (hh : DifferentiableAt ℝ h x) :
+    IsEquilibriumOn (gradient h) Λ x ↔ IsCriticalPointOn h Λ x :=
+  ⟨fun ⟨hx, hg⟩ ↦ ⟨hx, hh, hg⟩, fun ⟨hx, _, hg⟩ ↦ ⟨hx, hg⟩⟩
 
 /-- Remark 7 (`Bryukhov-arXiv-15Sep26-3D.tex` lines 689–693): for an autonomous $C^2$ gradient
 system $\dot{x} = \nabla h(x)$ on open $\Lambda$, all eigenvalues of $\mathbf{J}(\nabla h)(x)$
@@ -341,8 +391,13 @@ theorem nonhyperbolic_iff_degenerate_of_gradient_auton {n : ℕ} {h : SpaceN n �
       (IsAutonomousNonhyperbolicEquilibriumOn (gradient h) Λ x ↔
         IsDegenerateCriticalPointOn h Λ x) := by
   by_cases hx : x ∈ Λ
-  · have hSymm : (jacobianMatrix (gradient h) x).IsHermitian :=
-      hessianMatrix_isHermitian (hh.contDiffAt (hΛ.mem_nhds hx))
+  · have hh_at : ContDiffAt ℝ 2 h x := hh.contDiffAt (hΛ.mem_nhds hx)
+    have hh_diff : DifferentiableAt ℝ h x := hh_at.differentiableAt (by norm_num)
+    have hgrad_cd : ContDiffAt ℝ 1 (gradient h) x :=
+      (InnerProductSpace.toDual ℝ (SpaceN n)).symm.contDiff.contDiffAt.comp x
+        (hh_at.fderiv_right (le_refl (1 + 1 : WithTop ℕ∞)))
+    have hgrad_diff : DifferentiableAt ℝ (gradient h) x := hgrad_cd.differentiableAt one_ne_zero
+    have hSymm : (jacobianMatrix (gradient h) x).IsHermitian := hessianMatrix_isHermitian hh_at
     have hreal : ∀ z ∈ ((jacobianMatrix (gradient h) x).map (algebraMap ℝ ℂ)).charpoly.roots,
         z.im = 0 :=
       (roots_complex_charpoly_real_of_isHermitian hSymm).2
@@ -357,15 +412,24 @@ theorem nonhyperbolic_iff_degenerate_of_gradient_auton {n : ℕ} {h : SpaceN n �
       rw [hSymm.det_eq_prod_eigenvalues, Finset.prod_eq_zero_iff]; simp
     have h12 : IsAutonomousNonhyperbolicEquilibriumOn (gradient h) Λ x ↔
         IsDegenerateEquilibriumOn (gradient h) Λ x := by
-      simp only [IsAutonomousNonhyperbolicEquilibriumOn, IsDegenerateEquilibriumOn, hex_re,
-        hdet_zero]
-    exact ⟨fun _ ↦ hreal, by simp only [IsAutonomousNonhyperbolicEquilibriumOn, hex_re, hmem_zero],
-      h12, h12⟩
+      simp only [IsAutonomousNonhyperbolicEquilibriumOn, IsDegenerateEquilibriumOn, hgrad_diff,
+        hex_re, hdet_zero, true_and]
+    have h13 : IsAutonomousNonhyperbolicEquilibriumOn (gradient h) Λ x ↔
+        IsDegenerateCriticalPointOn h Λ x :=
+      ⟨fun ⟨heq, _, hroot⟩ ↦
+        ⟨⟨heq.1, hh_diff, heq.2⟩, hgrad_diff, hdet_zero.mpr (hex_re.mp hroot)⟩,
+        fun ⟨hcrit, _, hdet⟩ ↦
+        ⟨⟨hcrit.1, hcrit.2.2⟩, hgrad_diff, hex_re.mpr (hdet_zero.mp hdet)⟩⟩
+    exact ⟨fun _ ↦ hreal,
+      by simp only [IsAutonomousNonhyperbolicEquilibriumOn, hgrad_diff, hex_re, hmem_zero,
+        true_and],
+      h12, h13⟩
   · have hnot1 : ¬ IsEquilibriumOn (gradient h) Λ x := fun h ↦ hx h.1
+    have hnot2 : ¬ IsDegenerateCriticalPointOn h Λ x := fun h ↦ hx h.1.1
     refine ⟨fun hmem ↦ False.elim (hx hmem),
       ⟨fun h ↦ False.elim (hnot1 h.1), fun h ↦ False.elim (hnot1 h.1)⟩,
       ⟨fun h ↦ False.elim (hnot1 h.1), fun h ↦ False.elim (hnot1 h.1)⟩,
-      ⟨fun h ↦ False.elim (hnot1 h.1), fun h ↦ False.elim (hnot1 h.1)⟩⟩
+      ⟨fun h ↦ False.elim (hnot1 h.1), fun h ↦ False.elim (hnot2 h)⟩⟩
 
 /-- Spectral reality and nonhyperbolic-degenerate coincidence for a `IsSmoothGradientSystemOn`
 $\vec{V} = \nabla h$ on $\Lambda$. -/
@@ -376,14 +440,21 @@ theorem isSmoothGradientSystemOn_eigenvalues_real_and_nonhyperbolic_iff_degenera
       (IsAutonomousNonhyperbolicEquilibriumOn V Λ x ↔ IsDegenerateEquilibriumOn V Λ x) ∧
       (IsAutonomousNonhyperbolicEquilibriumOn V Λ x ↔ IsDegenerateCriticalPointOn h Λ x) := by
   obtain ⟨hjac, hSymm⟩ := hgrad.isHermitian_jacobianMatrix hx
+  have hV_diff : DifferentiableAt ℝ V x :=
+    (hgrad.isSmoothAutonomousOn.contDiffAt (hgrad.1.mem_nhds hx)).differentiableAt one_ne_zero
+  have hgrad_cd : ContDiffAt ℝ 1 (gradient h) x :=
+    (InnerProductSpace.toDual ℝ (SpaceN n)).symm.contDiff.contDiffAt.comp x
+      ((hgrad.2.2.1.contDiffAt (hgrad.1.mem_nhds hx)).fderiv_right
+        (le_refl (1 + 1 : WithTop ℕ∞)))
+  have hgrad_diff : DifferentiableAt ℝ (gradient h) x := hgrad_cd.differentiableAt one_ne_zero
   have hmain := nonhyperbolic_iff_degenerate_of_gradient_auton hgrad.1 hgrad.2.2.1 x
   have heq_eq : IsEquilibriumOn V Λ x ↔ IsEquilibriumOn (gradient h) Λ x := by
     simp only [IsEquilibriumOn, hgrad.2.2.2 x hx]
   have hnonhyp : IsAutonomousNonhyperbolicEquilibriumOn V Λ x ↔
       IsAutonomousNonhyperbolicEquilibriumOn (gradient h) Λ x := by
-    simp only [IsAutonomousNonhyperbolicEquilibriumOn, heq_eq, hjac]
+    simp only [IsAutonomousNonhyperbolicEquilibriumOn, heq_eq, hV_diff, hgrad_diff, hjac]
   have hdeg : IsDegenerateEquilibriumOn V Λ x ↔ IsDegenerateEquilibriumOn (gradient h) Λ x := by
-    simp only [IsDegenerateEquilibriumOn, heq_eq, hjac]
+    simp only [IsDegenerateEquilibriumOn, heq_eq, hV_diff, hgrad_diff, hjac]
   exact ⟨(roots_complex_charpoly_real_of_isHermitian hSymm).2,
     hnonhyp.trans (hmain.2.2.1.trans hdeg.symm), hnonhyp.trans hmain.2.2.2⟩
 
@@ -425,15 +496,26 @@ theorem multiParam_negGradient_nonhyperbolic_iff_degenerate {l n : ℕ}
     have hneg_fn : partialDeriv i (-(ℏ μ)) = fun y ↦ -partialDeriv i (ℏ μ) y := by
       funext y; exact partialDeriv_neg i (ℏ μ) y
     rw [hneg_fn, partialDeriv_neg]
+  have hgrad_neg_fn : gradient (-(ℏ μ)) = -(gradient (ℏ μ)) := by
+    funext y; exact gradient_neg (ℏ μ) y
   have heq_crit : IsCriticalPointOn (-(ℏ μ)) Λ x ↔ IsCriticalPointOn (ℏ μ) Λ x :=
-    and_congr_right fun _ ↦ by rw [gradient_neg, neg_eq_zero]
+    and_congr_right fun _ ↦
+      and_congr (differentiableAt_neg_iff (𝕜 := ℝ) (f := ℏ μ) (x := x))
+        (by rw [gradient_neg, neg_eq_zero])
   have hdeg_crit : IsDegenerateCriticalPointOn (-(ℏ μ)) Λ x ↔
       IsDegenerateCriticalPointOn (ℏ μ) Λ x := by
-    refine and_congr heq_crit ?_
-    have hpow : (-1 : ℝ) ^ n ≠ 0 := pow_ne_zero n (by norm_num)
-    rw [hhess_neg, Matrix.det_neg, Fintype.card_fin, mul_eq_zero, or_iff_right hpow]
+    refine and_congr heq_crit (and_congr ?_ ?_)
+    · rw [hgrad_neg_fn]; exact differentiableAt_neg_iff (𝕜 := ℝ) (f := gradient (ℏ μ)) (x := x)
+    · have hpow : (-1 : ℝ) ^ n ≠ 0 := pow_ne_zero n (by norm_num)
+      rw [hhess_neg, Matrix.det_neg, Fintype.card_fin, mul_eq_zero, or_iff_right hpow]
   have heq_V : IsEquilibriumOn (V μ) Λ x ↔ IsCriticalPointOn (ℏ μ) Λ x := by
-    rw [hV_eq]; exact heq_crit
+    by_cases hx : x ∈ Λ
+    · have hh_diff : DifferentiableAt ℝ (ℏ μ) x :=
+        (hh.contDiffAt (hΛ.mem_nhds hx)).differentiableAt (by norm_num)
+      rw [hV_eq]
+      exact (isEquilibriumOn_gradient_iff_isCriticalPointOn
+        (hh_diff.neg)).trans heq_crit
+    · exact ⟨fun h ↦ False.elim (hx h.1), fun h ↦ False.elim (hx h.1)⟩
   have hdeg_V : IsDegenerateEquilibriumOn (V μ) Λ x ↔ IsDegenerateCriticalPointOn (ℏ μ) Λ x := by
     rw [hV_eq]
     exact (hmain.2.2.1.symm.trans hmain.2.2.2).trans hdeg_crit
@@ -450,6 +532,10 @@ theorem multiParam_negGradient_nonhyperbolic_iff_degenerate {l n : ℕ}
 $F(x) = \partial_0 h - i \partial_1 h - j \partial_2 h$. -/
 def quatConjGradient (h : Vec3 → ℝ) (x : Vec3) : Quaternion ℝ :=
   reducedQuat (conjField3 (gradient h) x)
+
+/-- Unfolding lemma for `quatConjGradient`. -/
+theorem quatConjGradient_def (h : Vec3 → ℝ) (x : Vec3) :
+    quatConjGradient h x = reducedQuat (conjField3 (gradient h) x) := by rfl
 
 /-- The quaternion conjugate $\overline{F}(x)$ equals `reducedQuat (gradient h x)`. -/
 @[simp, grind =] theorem star_quatConjGradient (h : Vec3 → ℝ) (x : Vec3) :
@@ -582,7 +668,8 @@ theorem isSmoothAutonomous_regular_nondegenerateEquilibrium_witness :
     rw [Matrix.det_fin_two, jacobianMatrix_apply, jacobianMatrix_apply, jacobianMatrix_apply,
       jacobianMatrix_apply, hp00, hp01, hp10, hp11]
     norm_num
-  exact ⟨hΩ_open, hQ_cd.contDiffOn, ⟨hxReg_mem, hxReg_ne⟩, ⟨⟨hxEq_mem, hxEq_zero⟩, hdet⟩⟩
+  exact ⟨hΩ_open, hQ_cd.contDiffOn, ⟨hxReg_mem, hxReg_ne⟩,
+    ⟨⟨hxEq_mem, hxEq_zero⟩, hQ_cd.differentiable one_ne_zero xEq, hdet⟩⟩
 
 /-- Non-vacuity witness for multi-parameter hyperbolic equilibria
 (`IsMultiParamHyperbolicEquilibriumOn`): for parameter $\mu = (1, 2) \in \mathbb{R}^2$,
@@ -652,7 +739,7 @@ theorem isMultiParamHyperbolicEquilibriumOn_witness :
       map_one, map_zero, map_neg, map_ofNat]
     ring
   have hmulti : IsMultiParamHyperbolicEquilibriumOn Q μ Ω xEq := by
-    refine ⟨⟨hxEq_mem, hxEq_zero⟩, fun z hz ↦ ?_⟩
+    refine ⟨⟨hxEq_mem, hxEq_zero⟩, hQ_cd.differentiable one_ne_zero xEq, fun z hz ↦ ?_⟩
     rw [hcp, Polynomial.roots_mul (mul_ne_zero (Polynomial.X_sub_C_ne_zero _)
       (Polynomial.X_sub_C_ne_zero _)), Polynomial.roots_X_sub_C, Polynomial.roots_X_sub_C,
       Multiset.mem_add, Multiset.mem_singleton, Multiset.mem_singleton] at hz
@@ -724,7 +811,12 @@ theorem isJacobiMultiplier_and_chetayev_witness :
     simp [x₀]
   have hdet0 : (hessianMatrix (ℏ μ₀) x₀).det = 0 := by
     simp only [Matrix.det_fin_two, hessianMatrix_apply, hp00, hp01, zero_mul, sub_zero]
-  have hdeg_crit : IsDegenerateCriticalPointOn (ℏ μ₀) univ x₀ := ⟨⟨trivial, hgrad0⟩, hdet0⟩
+  have hgrad_cd : ContDiff ℝ 1 (gradient (ℏ μ₀)) :=
+    (InnerProductSpace.toDual ℝ Vec2).symm.contDiff.comp
+      (hℏ_cd.fderiv_right (le_refl (1 + 1 : WithTop ℕ∞)))
+  have hdeg_crit : IsDegenerateCriticalPointOn (ℏ μ₀) univ x₀ :=
+    ⟨⟨trivial, hℏ_cd.differentiable (by norm_num) x₀, hgrad0⟩,
+      hgrad_cd.differentiable one_ne_zero x₀, hdet0⟩
   have hnh1 : IsAutonomousNonhyperbolicEquilibriumOn (gradient (ℏ μ₀)) univ x₀ :=
     (nonhyperbolic_iff_degenerate_of_gradient_auton isOpen_univ hℏ_cd.contDiffOn x₀).2.2.2.mpr
       hdeg_crit

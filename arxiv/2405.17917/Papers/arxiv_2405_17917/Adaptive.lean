@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Waqar Mirza, Nikhil Karamchandani, Niranjan
-   Balachandran, "Cascaded Group Testing", arXiv:2405.17917 (v1),
+   Balachandran, "Cascaded Group Testing", arXiv:2405.17917 (v2),
    https://arxiv.org/abs/2405.17917. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2405_17917.Basic
 # Cascaded Group Testing: Adaptive Setting
 
 Formalization of the adaptive cascaded group testing regime from Section 3 (`Sec:Ad`) of
-Mirza, Karamchandani, and Balachandran, *Cascaded Group Testing* (`arXiv:2405.17917v1`).
+Mirza, Karamchandani, and Balachandran, *Cascaded Group Testing* (`arXiv:2405.17917v2`).
 
 ## Main declarations
 

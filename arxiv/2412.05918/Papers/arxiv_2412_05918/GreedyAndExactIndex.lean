@@ -19,7 +19,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 # Semi-Greedy NNSPCA Criticality and Exactness Property for Sparse Index Tracking
 
 This module formalizes the geometric optimality results of Sections 2, 9.2, and 10.1 of
-Yuan–Yuan–Sun (`arXiv:2412.05918v1`):
+Yuan–Yuan–Sun (`arXiv:2412.05918v2`):
 
 1. **Problem (1) instantiations for SIT and NNSPCA**: exact quadratic Taylor identities,
    Fréchet gradients, `ContDiff ℝ 1`, `ConvexOn`, `HasGlobalLipGrad`, and `IsStructuredProblem`

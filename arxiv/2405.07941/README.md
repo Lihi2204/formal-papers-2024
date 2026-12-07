@@ -1,5 +1,7 @@
 # Efficient and Universal Merkle Tree Inclusion Proofs via OR Aggregation (`arXiv:2405.07941v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of **arXiv:2405.07941v1**, built strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) on top of canonical Merkle tree, monotone Boolean formula, access structure, and Sigma protocol definitions in `CslibFrontier` and `Mathlib`.
 
 **Scope summary:** This formalization proves all mathematically sound constructions and properties from Sections 2–4 (Merkle tree inclusion and position binding, full-tree AND aggregation and its `32 GiB` benchmark overhead, Maru embedded-path verification and leaf-specificity, repaired recursive binary-tree OR aggregation, and Section 4.2 nested AND/OR acceptance functions with a full zero-knowledge Sigma-protocol realization), and **formally refutes** two mathematical claims from the source paper under standard Lean axioms: (1) the literal Section 3.2 OR-aggregation verification formula, which is independent of the queried leaf hash and thus accepts non-members, and (2) the central claim in Sections 3.3, 3.4, and 4.1 (Table 1) that a universal single-hash inclusion proof can have proof size independent of the number of leaves $n = 2^d$.

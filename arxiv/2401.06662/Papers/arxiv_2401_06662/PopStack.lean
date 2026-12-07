@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Toufik Mansour, Howard Skogman, Rebecca
-   Smith, "Sorting inversion sequences", arXiv:2401.06662 (v2), https://arxiv.org/abs/2401.06662v2,
+   Smith, "Sorting inversion sequences", arXiv:2401.06662 (v6), https://arxiv.org/abs/2401.06662v6,
    DOI: https://doi.org/10.46298/dmtcs.14010. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -42,7 +42,7 @@ inversion sequences.
 
 ## Source correspondence
 
-Corresponds to `InvSeqFinal.tex` (arXiv:2401.06662v2):
+Corresponds to `InvSeqFinal.tex` (arXiv:2401.06662v6):
 - Section 3, lines 251–277 (Algorithm 2): `popStackSortState`, `popStackSortAlg`,
   `popStackSortAlg_eq_flatMap_reverse`.
 - Section 3, lines 284–339 (Theorem 3.1, Figure 1, Corollary 3.2): `PopStackStep`,

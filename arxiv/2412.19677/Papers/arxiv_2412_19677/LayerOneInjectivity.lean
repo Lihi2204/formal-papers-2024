@@ -44,9 +44,9 @@ thresholds `M`.
 
 ## Source correspondence
 
-- Single-layer admissibility prerequisite for Theorem 1 (`thm:thm1`), Theorem 2 (`thm:thm2`),
-  and Section 2 (`(eq:ex1a3)`–`(eq:ex1a4a0a4)`) in Mihailo Stojnic, *"Deep ReLU networks --
-  injectivity capacity upper bounds"*, `arXiv:2412.19677v1`.
+- Single-layer admissibility prerequisite for Theorem 1 (`thm:thm1`), Theorem 2 (`thm:3laythm1`),
+  Theorem 3 (`thm:thm2`), and Section 2 (`(eq:ex1a3)`–`(eq:ex1a4a0a4)`) in Mihailo Stojnic,
+  *"Deep ReLU networks -- injectivity capacity upper bounds"*, `arXiv:2412.19677v1`.
 -/
 
 open Filter MeasureTheory ProbabilityTheory TauCeti.Probability

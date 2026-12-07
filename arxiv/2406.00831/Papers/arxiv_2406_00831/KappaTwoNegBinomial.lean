@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sayar Karmakar, Moumanti Podder, Souvik
    Roy, Soumyarup Sadhukhan, "Percolation games on rooted, edge-weighted random trees",
-   arXiv:2406.00831, https://arxiv.org/abs/2406.00831v1. Original paper copyright (c) 2024 the
+   arXiv:2406.00831, https://arxiv.org/abs/2406.00831v2. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -14,9 +14,9 @@ public import Papers.arxiv_2406_00831.KappaTwoBase
 public import TauCeti.Probability.Distributions.NegativeBinomial.Basic
 
 /-!
-# Negative Binomial Phase Transition for $\kappa = 2$ (`Theorem~\ref{thm:kappa=2}` part 3)
+# Negative Binomial Phase Transition for $\kappa = 2$ (Theorem 4.4 part 3)
 
-This module proves part `(3)` of `Theorem~\ref{thm:kappa=2}` of `arXiv:2406.00831v1`: exact
+This module proves part `(3)` of Theorem 4.4 of `arXiv:2406.00831v2`: exact
 necessary and sufficient condition for $d_{1,1} = 0$ at $\kappa = 2$ when the offspring
 distribution $\chi$ is $\mathrm{NegativeBinomial}(r, \pi)$.
 
@@ -27,7 +27,7 @@ distribution $\chi$ is $\mathrm{NegativeBinomial}(r, \pi)$.
 
 ## Source correspondence
 
-- `arXiv:2406.00831v1` §4 (`Theorem~\ref{thm:kappa=2}` part 3) and §6.6.3 (including the
+- `arXiv:2406.00831v2` §4 (Theorem 4.4 part 3) and §6.6.3 (including the
   remark on $r = 1$, $\mathrm{Geometric}(\pi)$).
 
 ## Formalization Notes
@@ -35,7 +35,7 @@ distribution $\chi$ is $\mathrm{NegativeBinomial}(r, \pi)$.
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -44,7 +44,7 @@ open scoped ENNReal MeasureTheory NNReal Topology
 
 namespace Papers.arxiv_2406_00831
 
-/-! ### 1. Negative binomial PGF derivative and `Theorem~\ref{thm:kappa=2}` part (3) -/
+/-! ### 1. Negative binomial PGF derivative and Theorem 4.4 part (3) -/
 
 section NegativeBinomialKappa2
 
@@ -89,7 +89,7 @@ private lemma hasDerivAt_pgf_negBinomial {r : ℕ} (hr : 1 ≤ r) {π : ℝ} (h�
           rw [← pow_succ π (r - 1), ← hr1, ← pow_succ (1 - (1 - π) * t) (r - 1), ← hr1,
             ← pow_succ (1 - (1 - π) * t) r]
 
-/-- **`Theorem~\ref{thm:kappa=2}` part (3)** (`NegativeBinomial(r, \pi)`): for $r \ge 1$ and
+/-- **Theorem 4.4 part (3)** (`NegativeBinomial(r, \pi)`): for $r \ge 1$ and
 $0 < \pi \le 1$, $d_{1,1} = 0$ if and only if
 $(r - 1)^{r + 1}(1 - \pi)(1 - p_{-1} - p_1)\pi^r \le (p_1 + \pi - p_1 \pi)^{r + 1} r^r$. -/
 theorem thm_kappa2_negBinomial {pm1 p0 p1 : ℝ}
@@ -503,7 +503,7 @@ theorem thm_kappa2_negBinomial {pm1 p0 p1 : ℝ}
       rw [mul_comm (r + 1) r]
       exact hcomp.trans hpow_f1
 
-/-- **Remark in §6.6.3** of `arXiv:2406.00831v1`: when $r = 1$ (so $\chi$ is the
+/-- **Remark in §6.6.3** of `arXiv:2406.00831v2`: when $r = 1$ (so $\chi$ is the
 $\mathrm{Geometric}(\pi)$ distribution `negativeBinomialMeasure 1 π`), `drawProb = 0` for all valid
 $(p_{-1}, p_0, p_1)$, and no phase transition occurs. -/
 theorem rem_kappa2_geometric_drawProb_zero {pm1 p0 p1 : ℝ}

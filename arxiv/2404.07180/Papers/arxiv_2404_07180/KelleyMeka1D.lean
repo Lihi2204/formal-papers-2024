@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luka Milićević, "Good bounds for sets
-   lacking skew corners", arXiv:2404.07180, https://arxiv.org/abs/2404.07180v1. Original paper
+   lacking skew corners", arXiv:2404.07180, https://arxiv.org/abs/2404.07180v2. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Data.Int.Interval
 Completes the one-dimensional Kelley–Meka argument on regular chordal Bohr sets in `ZMod N`
 (`Odd N`) under standard Lean axioms, providing the quantitative Roth bound consumed by
 Corollary 2 in Luka Milićević's *Good bounds for sets lacking skew corners*
-(`arXiv:2404.07180v1`):
+(`arXiv:2404.07180v2`):
 
 1. **Steps 5–6 density increment (`km1d_density_increment`)**: combines
    `km1d_sifting_or_increment` (`KelleyMeka1DSifting`) with `almost_periodicity_sub`

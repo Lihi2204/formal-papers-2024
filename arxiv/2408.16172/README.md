@@ -1,5 +1,7 @@
 # Deformations of Acid-Mediated Invasive Tumors in a Model with Allee Effect
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the analytical results of **Paul Carter, Arjen Doelman, Peter van Heijster, Daniel Levy, Philip Maini, Erin Okey, and Paige Yeung**, *Deformations of acid-mediated invasive tumors in a model with Allee effect* (`arXiv:2408.16172`), in `namespace Papers.arxiv_2408_16172` under standard Lean axioms.
 
 ## Formalization Notes

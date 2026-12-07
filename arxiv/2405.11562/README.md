@@ -1,5 +1,7 @@
 # `arxiv-2405.11562`: On the restriction of various Laplace operators on submanifolds
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record mathematical discrepancies identified in Jukka Tuomela, *"On the restriction of various Laplace operators on submanifolds"* (`arXiv:2405.11562v1`, `laplace.tex`), together with Lean 4 counterexamples on genuine carriers and sharp repaired/generalized statements inside `namespace Papers.arxiv_2405_11562`.

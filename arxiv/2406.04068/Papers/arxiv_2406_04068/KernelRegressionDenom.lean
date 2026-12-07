@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Muthu Chidambaram, Rong Ge, "Reassessing
    How to Compare and Improve the Calibration of Machine Learning Models", arXiv:2406.04068
-   (v1), https://arxiv.org/abs/2406.04068v1. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2406.04068v2. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -25,7 +25,7 @@ import Mathlib.Probability.Independence.InfinitePi
 
 This module provides the kernel regression definitions, measure-theoretic utilities, uniform
 denominator lower bound, and uniform bias convergence used in Appendix C (`sec:calsharpproofs`) of
-Chidambaram and Ge (2024) (`arXiv:2406.04068v1`):
+Chidambaram and Ge (2024) (`arXiv:2406.04068v2`):
 
 1. `kernelRegDenom`, `kernelRegEstimator`, and exact bridges to
    `ProbabilityTheory.nadarayaWatsonDenom` / `ProbabilityTheory.nadarayaWatsonEstimator`.
@@ -39,7 +39,7 @@ Chidambaram and Ge (2024) (`arXiv:2406.04068v1`):
    convergence of the regression bias under `IsRepairedKernel`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped BigOperators ENNReal NNReal Topology
@@ -50,7 +50,7 @@ section KernelRegressionDefs
 
 /-- Nadaraya–Watson kernel denominator $\sum_{i=1}^n K((x - X_i)/\sigma)$ in
 `EuclideanSpace ℝ (Fin d)`. -/
-noncomputable def kernelRegDenom {d n : ℕ} (K : EuclideanSpace ℝ (Fin d) → ℝ) (σ : ℝ)
+@[expose] noncomputable def kernelRegDenom {d n : ℕ} (K : EuclideanSpace ℝ (Fin d) → ℝ) (σ : ℝ)
     (X : Fin n → EuclideanSpace ℝ (Fin d)) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   ∑ i : Fin n, K (σ⁻¹ • (x - X i))
 
@@ -59,9 +59,9 @@ lemma kernelRegDenom_def {d n : ℕ} (K : EuclideanSpace ℝ (Fin d) → ℝ) (�
     kernelRegDenom K σ X x = ∑ i : Fin n, K (σ⁻¹ • (x - X i)) :=
   rfl
 
-/-- Nadaraya–Watson kernel regression estimator (`\eqref{kernelreg}`) in
+/-- Nadaraya–Watson kernel regression estimator (Eq. (4.8)) in
 `EuclideanSpace ℝ (Fin d)` (guarded to `0` when the denominator vanishes). -/
-noncomputable def kernelRegEstimator {d n : ℕ} (K : EuclideanSpace ℝ (Fin d) → ℝ) (σ : ℝ)
+@[expose] noncomputable def kernelRegEstimator {d n : ℕ} (K : EuclideanSpace ℝ (Fin d) → ℝ) (σ : ℝ)
     (X : Fin n → EuclideanSpace ℝ (Fin d)) (Y : Fin n → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   if kernelRegDenom K σ X x = 0 then 0
@@ -144,7 +144,7 @@ end KernelRegressionDefs
 section Euclidean1DEquiv
 
 /-- Isometric equivalence between `EuclideanSpace ℝ (Fin 1)` and `ℝ`. -/
-noncomputable def euclidean1DEquiv : EuclideanSpace ℝ (Fin 1) ≃ᵢ ℝ where
+@[expose] noncomputable def euclidean1DEquiv : EuclideanSpace ℝ (Fin 1) ≃ᵢ ℝ where
   toFun x := x 0
   invFun t := WithLp.toLp 2 (fun _ : Fin 1 ↦ t)
   left_inv x := by

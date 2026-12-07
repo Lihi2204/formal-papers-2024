@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sayar Karmakar, Moumanti Podder, Souvik
    Roy, Soumyarup Sadhukhan, "Percolation games on rooted, edge-weighted random trees",
-   arXiv:2406.00831, https://arxiv.org/abs/2406.00831v1. Original paper copyright (c) 2024 the
+   arXiv:2406.00831, https://arxiv.org/abs/2406.00831v2. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -13,17 +13,17 @@ module
 public import Papers.arxiv_2406_00831.KappaThreeContraction
 
 /-!
-# Special $\kappa = 3$ Regime on the $2$-Regular Tree (`Theorem~\ref{thm:kappa=3_special}` Part 1)
+# Special $\kappa = 3$ Regime on the $2$-Regular Tree (Theorem 4.6 Part 1)
 
-This module formalizes part `(1)` of `Theorem~\ref{thm:kappa=3_special}` of `arXiv:2406.00831v1`:
+This module formalizes part `(1)` of Theorem 4.6 of `arXiv:2406.00831v2`:
 when $\kappa = 3$, $\chi = \delta_2$ (the rooted $2$-regular tree), and
 $(p_{-1}, p_0, p_1) = (1, \alpha, \alpha^2) / (\alpha^2 + \alpha + 1)$ for
 $\alpha \in [0, 0.242915) \cup (2.57162, \infty)$, the two-step fixed-point operator admits a
 unique fixed point in $\mathcal{S}$ and `drawProb = 0` for all $i, j \in \{1, 2\}$.
 
-For $\alpha > 2.57162$, the printed crude bound on $B$ in `\eqref{Lipschitz_ineq}` gives
+For $\alpha > 2.57162$, the printed crude bound on $B$ in Eq. (6.85) gives
 coefficient $1.0000007 > 1$ at $\alpha = 2.57162$; retaining $y_2^2 + z_2^2 \ge (y_2 + z_2)^2 / 2$
-in `\eqref{intermediate_1}`–`\eqref{intermediate_2}` makes the contraction coefficient strictly
+in Eqs. (6.83)–(6.84) makes the contraction coefficient strictly
 below $1$ on the entire interval $(2.57162, \infty)$.
 
 ## Main declarations
@@ -32,14 +32,14 @@ below $1$ on the entire interval $(2.57162, \infty)$.
 
 ## Source correspondence
 
-- `arXiv:2406.00831v1` §4 (`Theorem~\ref{thm:kappa=3_special}` part 1) and §6.7.3.
+- `arXiv:2406.00831v2` §4 (Theorem 4.6 part 1) and §6.7.3.
 
 ## Formalization Notes
 
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -87,7 +87,7 @@ private lemma k3s_sqrt_eq_and_fixed {α : ℝ} (hα : 0 < α) {X : Matrix (Fin 2
   let Y : Matrix (Fin 2) (Fin 2) ℝ := matG (Measure.dirac 2) pm1 p0 p1 (κ := 3) X
   have hYS : Y ∈ matS 3 := matG_mapsTo (Measure.dirac 2) hpm1 hp0 hp1 hsum 3 hXS
   have hX_eq_GY : X = matG (Measure.dirac 2) pm1 p0 p1 (κ := 3) Y := by
-    rw [← hXfix]; dsimp only [Y, pm1, p0, p1, S]; rfl
+    rw [← hXfix]; dsimp only [Y, pm1, p0, p1, S]; rw [matH_def]
   let u0 : ℝ := 1 - p1 * Y 0 1 - p0 * Y 0 0
   let v0 : ℝ := p0 + pm1 - p0 * Y 0 1 - pm1 * Y 0 0
   let u1 : ℝ := 1 - p1 * Y 1 1 - p0 * Y 1 0
@@ -154,7 +154,7 @@ private lemma k3s_sqrt_eq_and_fixed {α : ℝ} (hα : 0 < α) {X : Matrix (Fin 2
   exact ⟨hy1_mem, hy2_mem, hX00_sq, hX01_sq, hX10_sq, hX11_sq, hy1_fix, hy2_fix⟩
 end ReducedSystem
 
-/-! ### 2. Component Lipschitz estimates (`\eqref{intermediate_1}`–`\eqref{intermediate_2}`) -/
+/-! ### 2. Component Lipschitz estimates (Eqs. (6.83)–(6.84)) -/
 
 section ContractionEstimates
 
@@ -437,7 +437,7 @@ private lemma k3s_high_polys_pos {α : ℝ} (hgt : 257162 / 100000 < α) :
 
 end PolynomialPositivity
 
-/-! ### 4. `Theorem~\ref{thm:kappa=3_special}` part `(1)` -/
+/-! ### 4. Theorem 4.6 part `(1)` -/
 
 section MainTheorem
 
@@ -770,7 +770,7 @@ private lemma k3s_unique_of_alpha_pos {α : ℝ} (hα : 0 < α)
     have hle2 := mul_le_of_le_one_right (abs_nonneg (y2 - z2)) hC2_lt1.le
     linarith [hsum_eq, hadd, hring, hlt1, hle2]
 
-/-- **`Theorem~\ref{thm:kappa=3_special}` part (1)** of `arXiv:2406.00831v1`: when $\kappa = 3$,
+/-- **Theorem 4.6 part (1)** of `arXiv:2406.00831v2`: when $\kappa = 3$,
 $\chi = \delta_2$, and $(p_{-1}, p_0, p_1) = (1, \alpha, \alpha^2) / (\alpha^2 + \alpha + 1)$ for
 $\alpha \in [0, 0.242915) \cup (2.57162, \infty)$, `drawProb = 0` for all $i, j \in \{1, 2\}$. -/
 theorem thm_kappa3_special_part1 {α : ℝ} (hα : 0 ≤ α)
@@ -804,7 +804,7 @@ theorem thm_kappa3_special_part1 {α : ℝ} (hα : 0 ≤ α)
         have hY00 : Y 0 0 = 1 := by simp [Y, matG_entry_eq_kappa3f _ hsum0, kappa3f1_def, hGp]
         have hY10 : Y 1 0 = (1 - X 0 0) ^ 2 := by
           simp [Y, matG_entry_eq_kappa3f _ hsum0, kappa3f2_def, hGp]
-        have hXY : X = matG (Measure.dirac 2) 1 0 0 (κ := 3) Y := by rw [← hXfix]; rfl
+        have hXY : X = matG (Measure.dirac 2) 1 0 0 (κ := 3) Y := by rw [← hXfix, matH_def]
         have h00 : X 0 0 = 1 := by
           simpa [matG_entry_eq_kappa3f _ hsum0, kappa3f1_def, hGp] using
             congrArg (fun M : Matrix (Fin 2) (Fin 2) ℝ ↦ M 0 0) hXY

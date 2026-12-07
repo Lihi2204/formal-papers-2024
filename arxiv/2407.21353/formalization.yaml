@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2407.21353"
     source_category: "arxiv"
     arxiv: "2407.21353"
-    arxiv_version: "v1"
+    arxiv_version: "v3"
     submitted_date: "2025-06-18"
     updated_date: "2025-06-19"
     venue: "arXiv hep-th (2025)"

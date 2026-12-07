@@ -28,7 +28,7 @@ Formalizes Section II.B and Appendix B of Sri Tata, *Rank-$N$ Dimer Models on
 Surfaces* (`arXiv:2408.12066v1`):
 
 1. **Kasteleyn signings (`KasteleynSigning`)**: edge signs `ε.sign : Γ.E → ℤˣ` satisfying the
-   face condition Eq. (16) (`+1` when `faceDegree Γ f ≡ 2 mod 4`, `-1` when `≡ 0 mod 4`), with
+   face condition Eq. (17) (`+1` when `faceDegree Γ f ≡ 2 mod 4`, `-1` when `≡ 0 mod 4`), with
    exact mod-2 parity equivalence `KasteleynSigning.ofBit`.
 2. **Vertex gauge transformations (`gaugeKasteleynSigning`)**: invariance of the face condition
    and quadratic refinement under vertex gauges `(gB, gW)`, and gauge-fixing of any signing to `+1`
@@ -37,10 +37,11 @@ Surfaces* (`arXiv:2408.12066v1`):
    ∑ e, z.1 e * ε.bit e` to `SpinStructure.QuadraticRefinement (surfaceIntersectionForm Γ)`. Proves
    gauge-fixed surjectivity (`exists_kasteleynSigning_ref_one`), gauge-equivalence
    characterization (`kasteleynQuadRefinement_eq_iff_gauge`), and the $H^1(\Sigma, \mathbb{Z}_2)$
-   torsor shift law Eq. (32) (`kasteleynQuadRefinement_twist`).
-4. **Appendix B surface spin pairing & Arf specializations**: specializes Johnson's theorem,
+   torsor shift law Eq. (52) (`kasteleynQuadRefinement_twist`).
+4. **Appendix B surface spin pairing & Arf specializations**: exposes
+   `resolving_intersection_loopSpinSign` (Lemma 10), specializes Johnson's theorem (Theorem 11),
    `2 ^ (2 * Γ.genus)` spin-structure count (`card_surfaceSpinStructure`), `spinPairingMatrix`
-   orthogonality/inverse (`Lemma~\ref{lem:inv_quad_form}`), `arfInvariant = ±1`, and torus example
+   orthogonality/inverse (Lemma 12), `arfInvariant = ±1` (Lemma 13), and torus example
    (`TauCeti.BipartiteRibbonGraph.torusDessin`).
 
 ## Main declarations
@@ -55,11 +56,12 @@ Surfaces* (`arXiv:2408.12066v1`):
 - `Papers.arxiv_2408_12066.kasteleynQuadRefinement_eq_iff_gauge`
 - `Papers.arxiv_2408_12066.surfaceSpinPairingMatrix_inv_apply`
 - `Papers.arxiv_2408_12066.surfaceArfInvariant_eq_one_or_neg_one`
+- `Papers.arxiv_2408_12066.resolving_intersection_loopSpinSign`
 
 ## Source correspondence
 
-- `main.tex`, `arXiv:2408.12066v1`, Section II.B (Eq. (16), lines
-  363–404), Section III.B (lines 588–598), Appendix B (Eqs. (32)–(36), lines 1104–1378).
+- `main.tex`, `arXiv:2408.12066v1`, Section II.B (Eqs. (16)–(17), lines
+  363–404), Section III.B (lines 588–598), Appendix B (Eqs. (52)–(64), lines 1104–1378).
 -/
 
 public section
@@ -433,14 +435,14 @@ theorem cycleQuadForm_def (R : DimerCover Γ) (ε : KasteleynSigning Γ) (z : Cy
 theorem cycleQuadForm_add (R : DimerCover Γ) (ε : KasteleynSigning Γ) (u v : CycleSubmodule Γ) :
     cycleQuadForm R ε (u + v) =
       cycleQuadForm R ε u + cycleQuadForm R ε v + cycleIntersectionForm Γ u v := by
-  simp only [cycleQuadForm_def, invQuadForm_add, Submodule.coe_add, Pi.add_apply, add_mul,
+  simp only [cycleQuadForm_def R ε, invQuadForm_add, Submodule.coe_add, Pi.add_apply, add_mul,
     Finset.sum_add_distrib]
   ring
 
 @[simp]
 theorem cycleQuadForm_faceBoundary (R : DimerCover Γ) (ε : KasteleynSigning Γ) (f : Γ.Face) :
     cycleQuadForm R ε (faceBoundaryCycle Γ f) = 0 := by
-  rw [cycleQuadForm_def, invQuadForm_ciliation_faceBoundary, coe_faceBoundaryCycle,
+  rw [cycleQuadForm_def R ε, invQuadForm_ciliation_faceBoundary, coe_faceBoundaryCycle,
     ε.face_cond_bit f, CharTwo.add_self_eq_zero]
 
 private lemma cycleQuadForm_sum_faces (R : DimerCover Γ) (ε : KasteleynSigning Γ)
@@ -520,7 +522,7 @@ theorem kasteleynQuadRefinement_apply (R : DimerCover Γ) (ε : KasteleynSigning
     kasteleynQuadRefinement R ε (toSurfaceHomology Γ z) =
       invQuadForm R.ciliation z + ∑ e : Γ.E, z.1 e * ε.bit e := by
   rw [toSurfaceHomology_def]
-  rfl
+  exact cycleQuadForm_def R ε z
 
 /-- Vertex gauge transformations leave `kasteleynQuadRefinement` invariant. -/
 @[simp]

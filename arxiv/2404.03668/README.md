@@ -1,5 +1,7 @@
 # Formalization of *A Note on the Ideals $E^a$ Which Are Discrete* (`arXiv:2404.03668v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of H. Khabaoui, K. El Fahri, and J. H'michane, *"A note on the ideals $E^a$ which are discrete"* (`arXiv:2404.03668v1`). All definitions, supporting operator-theoretic results, and both main theorems (`Theorem 1.1` and `Theorem 1.2`) in `main.tex` are proved without `sorry` strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

@@ -19,7 +19,7 @@ import TauCeti.FieldTheory.FunctionField.ConstantField
 This module develops exponential root-of-unity rigidity for non-constant function-field units,
 minimal vanishing subsum partitions, positive arithmetic-progression extraction for coupled
 two-term exponential relations, the Fuchs–Pethő two-recurrence equation `U_n = V_m` (Lemma 5.1 of
-`arXiv:2408.09448v1`), and the inhomogeneous two-recurrence bound `U_n + V_m = c` (`c ≠ 0`), all
+`arXiv:2408.09448v2`), and the inhomogeneous two-recurrence bound `U_n + V_m = c` (`c ≠ 0`), all
 proved under standard Lean axioms.
 
 ## Main declarations
@@ -34,13 +34,13 @@ proved under standard Lean axioms.
   coupled two-term exponential equations.
 * `Papers.«arxiv-2408.09448».fuchs_petho_two_recurrence_eq`,
   `Papers.«arxiv-2408.09448».infinite_solutions_two_recurrence_iff`: sharp dichotomy and
-  characterization for `U_n = V_m` in `ℕ²` (repaired Lemma 5.1 of `arXiv:2408.09448v1`).
+  characterization for `U_n = V_m` in `ℕ²` (repaired Lemma 5.1 of `arXiv:2408.09448v2`).
 * `Papers.«arxiv-2408.09448».two_recurrence_eq_const_bound`: finiteness of solutions `(n, m) ∈ ℕ²`
   to `U_n + V_m = c` when `c ≠ 0`.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2408.09448v1`):
+* `main.tex` (`arXiv:2408.09448v2`):
   * Section 5, Lemma 5.1 (`\label{lemfuchs}`): `fuchs_petho_two_recurrence_eq`,
     `infinite_solutions_two_recurrence_iff`.
 -/

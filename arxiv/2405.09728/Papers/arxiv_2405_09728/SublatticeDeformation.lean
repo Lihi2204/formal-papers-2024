@@ -6,8 +6,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: K. Monkman, J. Sirker, "Hidden zero modes
-   and topology of multiband non-Hermitian systems", arXiv:2405.09728 (v4),
-   https://arxiv.org/abs/2405.09728v4, DOI: https://doi.org/10.1103/PhysRevLett.134.056601.
+   and topology of multiband non-Hermitian systems", arXiv:2405.09728 (v3),
+   https://arxiv.org/abs/2405.09728v3, DOI: https://doi.org/10.1103/PhysRevLett.134.056601.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,10 +21,10 @@ import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 
 /-!
-# Exact Kernels, Localization, No-Line-Gap, and Adiabatic Deformation (`arXiv:2405.09728v4`, Sec. 6)
+# Exact Kernels, Localization, No-Line-Gap, and Adiabatic Deformation (`arXiv:2405.09728v3`, Sec. 6)
 
 This module completes the formalization of Section 6 (`hidden_arxiv_v4.tex`, lines 176–195,
-Figs. 2–3) of Monkman and Sirker (`arXiv:2405.09728v4`), covering:
+Figs. 2–3) of Monkman and Sirker (`arXiv:2405.09728v3`), covering:
 
 1. Exact semi-infinite kernel dimensions and `splittingNullity` (`K`) for both `α = 1` and
    `α = -1` (`K = 2` for `x > 0.9 y`, `K = 1` for `0 < x < 0.9 y`).
@@ -39,7 +39,7 @@ Figs. 2–3) of Monkman and Sirker (`arXiv:2405.09728v4`), covering:
 
 ## Source correspondence
 
-Monkman and Sirker (`arXiv:2405.09728v4`, `hidden_arxiv_v4.tex`):
+Monkman and Sirker (`arXiv:2405.09728v3`, `hidden_arxiv_v4.tex`):
 Section 6, lines 176–195, Eqs. (179) and (190), Figs. 2–3.
 
 ## Formalization notes

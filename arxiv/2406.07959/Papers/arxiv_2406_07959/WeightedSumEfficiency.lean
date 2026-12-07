@@ -36,14 +36,14 @@ Formalization of Section 4.1 ("Weighted sum efficiency") of *Multicriteria Adjus
 - **Weighted-sum MARO-efficiency (Definition 11 & weak efficiency)**:
   `IsStrictlyWeightedSumMaroEfficient`, `IsWeightedSumMaroEfficient`, and
   `IsWeaklyWeightedSumMaroEfficient`, with fiber-uniqueness and `IsMinOn` characterizations.
-- **Scenario-wise guarantee bound (Remark 12 `\label{weightedbound}`)**:
+- **Scenario-wise guarantee bound (Remark 12)**:
   `exists_mem_weightedObj_le_maroWeightedObj` and corollaries for weighted-sum MARO-efficient
   decisions.
-- **Objective-space images `im^f(λ)` and `im^f(Λ)` (Definition 13, Remark 14 `\label{lambdafront}`,
-  and Figure 3 `\label{pintersect}`)**: `maroWeightedImageAt` and `maroWeightedImage`, with a
+- **Objective-space images `im^f(λ)` and `im^f(Λ)` (Definition 13, Remark 14,
+  and Figure 3)**: `maroWeightedImageAt` and `maroWeightedImage`, with a
   continuous compact planar witness establishing disconnectedness of `im^f(λ)` and failure of
   weak nondominance in `im^f(Λ)`.
-- **Multi-scenario scalar-minimum efficiency (Theorem 15 `\label{firstweightedlem}`)**:
+- **Multi-scenario scalar-minimum efficiency (Theorem 15)**:
   `IsStrictlyWeightedSumMaroEfficient.isStrictlyMultiScenarioMaroEfficient_scalarMin`, proved via
   Ehrgott external stability, together with sharpness counterexamples.
 
@@ -75,19 +75,19 @@ Anchored to `paper.tex` (`arXiv:2406.07959v1`, Section 4.1,
 - Definition 11 (`lines 536–541`) & weak efficiency (`line 860`):
   `IsStrictlyWeightedSumMaroEfficient`, `IsWeightedSumMaroEfficient`,
   `IsWeaklyWeightedSumMaroEfficient`.
-- Remark 12 (`\label{weightedbound}`, `lines 545–550`):
+- Remark 12 (`lines 545–550`):
   `exists_mem_weightedObj_le_maroWeightedObj`,
   `IsWeightedSumMaroEfficient.exists_mem_weightedObj_le`,
   `IsStrictlyWeightedSumMaroEfficient.exists_mem_weightedObj_le`.
-- Definition 13 (`lines 555–564`), Remark 14 (`\label{lambdafront}`, `lines 566–568`), and
-  Figure 3 (`\label{pintersect}`, `lines 570–586`): `maroWeightedImageAt`, `maroWeightedImage`,
+- Definition 13 (`lines 555–564`), Remark 14 (`lines 566–568`), and
+  Figure 3 (`lines 570–586`): `maroWeightedImageAt`, `maroWeightedImage`,
   `fig3S`, `fig3U`, `fig3Y`, `fig3F`, `not_isConnected_maroWeightedImageAt_fig3`,
   `not_isWeaklyEfficient_maroWeightedImage_fig3`, `remark14_fig3_counterexample`.
-- Theorem 15 (`\label{firstweightedlem}`, `lines 591–613`):
+- Theorem 15 (`lines 591–613`):
   `IsStrictlyWeightedSumMaroEfficient.isStrictlyMultiScenarioMaroEfficient_scalarMin`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2406_07959
 
@@ -98,6 +98,7 @@ open Multiobjective
 section ProbSimplex
 
 /-- The standard probability simplex `Λ = {w ∈ ℝ^ι | (∀ i, 0 ≤ w i) ∧ ∑ i, w i = 1}`. -/
+@[expose]
 def probSimplex (ι : Type*) [Fintype ι] : Set (ι → ℝ) :=
   {w | (∀ i, 0 ≤ w i) ∧ ∑ i, w i = 1}
 
@@ -182,6 +183,7 @@ end ProbSimplex
 section WeightedMaroObjective
 
 /-- Inner wait-and-see weighted-sum value `inf_{y ∈ Y x u} ∑ i, w i * f x u y i`. -/
+@[expose]
 noncomputable def maroWeightedInnerVal {X Ω W ι : Type*} [Fintype ι]
     (Y : X → Ω → Set W) (f : X → Ω → W → ι → ℝ) (w : ι → ℝ) (x : X) (u : Ω) : ℝ :=
   sInf ((weightedObj w (f x u)) '' Y x u)
@@ -197,6 +199,7 @@ theorem maroWeightedInnerVal_apply {X Ω W ι : Type*} [Fintype ι]
 
 /-- Three-stage weighted-sum MARO objective
 `f_λ(x) = sup_{u ∈ U} inf_{y ∈ Y x u} ∑ i, w i * f x u y i`. -/
+@[expose]
 noncomputable def maroWeightedObj {X Ω W ι : Type*} [Fintype ι]
     (U : Set Ω) (Y : X → Ω → Set W) (f : X → Ω → W → ι → ℝ) (w : ι → ℝ) (x : X) : ℝ :=
   sSup ((fun u ↦ maroWeightedInnerVal Y f w x u) '' U)
@@ -410,6 +413,7 @@ end WeightedMaroObjective
 section OptimalScenariosAndReactions
 
 /-- Worst-case optimal scenario set `U_λ^*(x) = argmax_{u ∈ U} maroWeightedInnerVal Y f w x u`. -/
+@[expose]
 noncomputable def maroWeightedOptScenarios {X Ω W ι : Type*} [Fintype ι]
     (U : Set Ω) (Y : X → Ω → Set W) (f : X → Ω → W → ι → ℝ) (w : ι → ℝ) (x : X) : Set Ω :=
   {u ∈ U | maroWeightedInnerVal Y f w x u = maroWeightedObj U Y f w x}
@@ -456,6 +460,7 @@ theorem maroWeightedOptScenarios_nonempty_of_const_recourse {X Ω W ι : Type*} 
   exists_mem_eq_maroWeightedObj_of_const_recourse hU hne hY_const hY₀ hf w
 
 /-- Optimal wait-and-see reaction set `Y_λ^*(x, u) = argmin_{y ∈ Y x u} weightedObj w (f x u) y`. -/
+@[expose]
 noncomputable def maroWeightedOptReactions {X Ω W ι : Type*} [Fintype ι]
     (Y : X → Ω → Set W) (f : X → Ω → W → ι → ℝ) (w : ι → ℝ) (x : X) (u : Ω) : Set W :=
   {y ∈ Y x u | weightedObj w (f x u) y = maroWeightedInnerVal Y f w x u}
@@ -514,6 +519,7 @@ variable {X Ω W ι : Type*} [Fintype ι]
 
 /-- Definition 11 (strict): `x ∈ S` is strictly weighted sum MARO-efficient for `w` if no
 `x' ∈ S \ {x}` satisfies `maroWeightedObj U Y f w x' ≤ maroWeightedObj U Y f w x`. -/
+@[expose]
 def IsStrictlyWeightedSumMaroEfficient (w : ι → ℝ) (S : Set X) (U : Set Ω)
     (Y : X → Ω → Set W) (f : X → Ω → W → ι → ℝ) (x : X) : Prop :=
   x ∈ S ∧ ∀ x' ∈ S, x' ≠ x → ¬ maroWeightedObj U Y f w x' ≤ maroWeightedObj U Y f w x
@@ -533,6 +539,7 @@ theorem isStrictlyWeightedSumMaroEfficient_iff {w : ι → ℝ} {S : Set X} {U :
 
 /-- Definition 11 (non-strict): `x ∈ S` is weighted sum MARO-efficient for `w` if no `x' ∈ S`
 satisfies `maroWeightedObj U Y f w x' < maroWeightedObj U Y f w x`. -/
+@[expose]
 def IsWeightedSumMaroEfficient (w : ι → ℝ) (S : Set X) (U : Set Ω)
     (Y : X → Ω → Set W) (f : X → Ω → W → ι → ℝ) (x : X) : Prop :=
   x ∈ S ∧ ∀ x' ∈ S, ¬ maroWeightedObj U Y f w x' < maroWeightedObj U Y f w x
@@ -550,6 +557,7 @@ theorem isWeightedSumMaroEfficient_iff {w : ι → ℝ} {S : Set X} {U : Set Ω}
 
 /-- Weak weighted sum MARO-efficiency (`line 860`): on scalar `ℝ`, coincides with
 `IsWeightedSumMaroEfficient`. -/
+@[expose]
 def IsWeaklyWeightedSumMaroEfficient (w : ι → ℝ) (S : Set X) (U : Set Ω)
     (Y : X → Ω → Set W) (f : X → Ω → W → ι → ℝ) (x : X) : Prop :=
   IsWeightedSumMaroEfficient w S U Y f x
@@ -629,7 +637,7 @@ theorem isWeaklyWeightedSumMaroEfficient_singleton (w : ι → ℝ) (U : Set Ω)
 
 end WeightedMaroEfficiency
 
-/-! ### Scenario-wise guarantee bound (Remark 12 `\label{weightedbound}`) -/
+/-! ### Scenario-wise guarantee bound (Remark 12) -/
 
 section Remark12
 
@@ -696,6 +704,7 @@ variable {X Ω W ι : Type*} [Fintype ι]
 /-- Definition 13 (`im^f(λ)`): objective vectors `f x u y` realized by weighted-sum MARO-efficient
 decisions `x` for `w`, worst-case optimal scenarios `u ∈ maroWeightedOptScenarios U Y f w x`, and
 optimal reactions `y ∈ maroWeightedOptReactions Y f w x u`. -/
+@[expose]
 def maroWeightedImageAt (S : Set X) (U : Set Ω) (Y : X → Ω → Set W)
     (f : X → Ω → W → ι → ℝ) (w : ι → ℝ) : Set (ι → ℝ) :=
   {z | ∃ x, IsWeightedSumMaroEfficient w S U Y f x ∧
@@ -718,6 +727,7 @@ theorem mem_maroWeightedImageAt_iff {S : Set X} {U : Set Ω} {Y : X → Ω → S
         ∃ y ∈ maroWeightedOptReactions Y f w x u, f x u y = z := Iff.rfl
 
 /-- Definition 13 (`im^f(Λ)`): union of `maroWeightedImageAt S U Y f w` over `w ∈ probSimplex ι`. -/
+@[expose]
 def maroWeightedImage (S : Set X) (U : Set Ω) (Y : X → Ω → Set W)
     (f : X → Ω → W → ι → ℝ) : Set (ι → ℝ) :=
   ⋃ w ∈ probSimplex ι, maroWeightedImageAt S U Y f w
@@ -752,12 +762,15 @@ end ObjectiveImage
 section Remark14Figure3
 
 /-- Feasible first-stage set `fig3S` for the Figure 3 planar witness (`Unit`). -/
+@[expose]
 def fig3S : Set Unit := Set.univ
 
 /-- Uncertainty set `fig3U` for the Figure 3 planar witness (`Fin 2`, two scenarios). -/
+@[expose]
 def fig3U : Set (Fin 2) := Set.univ
 
 /-- Compact wait-and-see reaction set `fig3Y _ _ = [0, 4]` for the Figure 3 planar witness. -/
+@[expose]
 def fig3Y : Unit → Fin 2 → Set ℝ := fun _ _ ↦ Set.Icc (0 : ℝ) 4
 
 /-- Continuous bi-objective map `fig3F : Unit → Fin 2 → ℝ → Fin 2 → ℝ` for Figure 3:
@@ -765,6 +778,7 @@ def fig3Y : Unit → Fin 2 → Set ℝ := fun _ _ ↦ Set.Icc (0 : ℝ) 4
 - in scenario `1`, `y ↦ (y, (y - 4)^2 / 6 + 3 / 2)`.
 Both wait-and-see fronts are strictly convex and strictly decreasing on `[0, 4]` and share the
 supporting line `f₁ + f₂ = 4` (normal `w* = ![1/2, 1/2]`) at `(2, 2)` and `(1, 3)`. -/
+@[expose]
 noncomputable def fig3F : Unit → Fin 2 → ℝ → Fin 2 → ℝ
   | (), 0, y => ![y, (y - 4) ^ 2 / 4 + 1]
   | (), 1, y => ![y, (y - 4) ^ 2 / 6 + 3 / 2]

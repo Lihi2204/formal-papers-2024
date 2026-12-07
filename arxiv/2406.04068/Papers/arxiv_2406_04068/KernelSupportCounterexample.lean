@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Muthu Chidambaram, Rong Ge, "Reassessing
    How to Compare and Improve the Calibration of Machine Learning Models", arXiv:2406.04068
-   (v1), https://arxiv.org/abs/2406.04068v1. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2406.04068v2. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -24,7 +24,7 @@ import Mathlib.Probability.StrongLaw
 
 This module constructs an explicit 1-dimensional counterexample showing that the stated
 hypotheses of `theoremdevroye` (`iclr2025_conference.tex:514-539`,
-`arXiv:2406.04068v1`) do not imply uniform a.s. convergence of the Nadaraya–Watson estimator
+`arXiv:2406.04068v2`) do not imply uniform a.s. convergence of the Nadaraya–Watson estimator
 without an additional support-regularity hypothesis (such as `IsAhlforsRegularDist`) or compact
 kernel support.
 
@@ -52,7 +52,7 @@ requires either support regularity on $\mathrm{supp}(\pi_X)$ or compactly suppor
 otherwise thin islands accumulating at $1$ trap nonlocal kernel tail mass from $[0, 1/2]$.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped BigOperators ENNReal NNReal Topology
@@ -62,22 +62,22 @@ namespace Papers.arxiv_2406_04068
 section CounterexampleDefs
 
 /-- Radial kernel profile $L(u) = (1 + \max(u, 0))^{-2}$ (without `rpow`). -/
-noncomputable def suppCeL (u : ℝ) : ℝ := ((1 + max u 0) ^ 2)⁻¹
+@[expose] noncomputable def suppCeL (u : ℝ) : ℝ := ((1 + max u 0) ^ 2)⁻¹
 
 lemma suppCeL_def (u : ℝ) : suppCeL u = ((1 + max u 0) ^ 2)⁻¹ := rfl
 
 /-- 1D radial kernel $K(x) = L(\|x\|)$ for the support counterexample. -/
-noncomputable def suppCeK (x : EuclideanSpace ℝ (Fin 1)) : ℝ := suppCeL ‖x‖
+@[expose] noncomputable def suppCeK (x : EuclideanSpace ℝ (Fin 1)) : ℝ := suppCeL ‖x‖
 
 lemma suppCeK_def (x : EuclideanSpace ℝ (Fin 1)) : suppCeK x = suppCeL ‖x‖ := rfl
 
 /-- Bandwidth schedule $\sigma_n = (n + 1)^{-1/4}$. -/
-noncomputable def suppCeSigma (n : ℕ) : ℝ := ((n : ℝ) + 1) ^ (-(1 / 4 : ℝ))
+@[expose] noncomputable def suppCeSigma (n : ℕ) : ℝ := ((n : ℝ) + 1) ^ (-(1 / 4 : ℝ))
 
 lemma suppCeSigma_def (n : ℕ) : suppCeSigma n = ((n : ℝ) + 1) ^ (-(1 / 4 : ℝ)) := rfl
 
 /-- Thin island $I_k = [1 - 2^{-k}, 1 - 2^{-k} + 2^{-k^2}]$ accumulating at $1$. -/
-noncomputable def suppCeIsland (k : ℕ) : Set ℝ :=
+@[expose] noncomputable def suppCeIsland (k : ℕ) : Set ℝ :=
   Set.Icc (1 - (2 : ℝ)⁻¹ ^ k) (1 - (2 : ℝ)⁻¹ ^ k + (2 : ℝ)⁻¹ ^ (k ^ 2))
 
 lemma suppCeIsland_def (k : ℕ) :
@@ -85,20 +85,20 @@ lemma suppCeIsland_def (k : ℕ) :
       Set.Icc (1 - (2 : ℝ)⁻¹ ^ k) (1 - (2 : ℝ)⁻¹ ^ k + (2 : ℝ)⁻¹ ^ (k ^ 2)) := rfl
 
 /-- 1D real support set $[0, 1/2] \cup \{1\} \cup \bigcup_{k \ge 30} I_k$. -/
-noncomputable def suppCeRealSet : Set ℝ :=
+@[expose] noncomputable def suppCeRealSet : Set ℝ :=
   Set.Icc 0 (1 / 2) ∪ {1} ∪ ⋃ (k : ℕ) (_ : 30 ≤ k), suppCeIsland k
 
 lemma suppCeRealSet_def :
     suppCeRealSet = Set.Icc 0 (1 / 2) ∪ {1} ∪ ⋃ (k : ℕ) (_ : 30 ≤ k), suppCeIsland k := rfl
 
 /-- Support set in `EuclideanSpace ℝ (Fin 1)` corresponding to `suppCeRealSet`. -/
-noncomputable def suppCeSet : Set (EuclideanSpace ℝ (Fin 1)) :=
+@[expose] noncomputable def suppCeSet : Set (EuclideanSpace ℝ (Fin 1)) :=
   euclidean1DEquiv ⁻¹' suppCeRealSet
 
 lemma suppCeSet_def : suppCeSet = euclidean1DEquiv ⁻¹' suppCeRealSet := rfl
 
 /-- Uniform probability measure on `suppCeSet` with density `(volume.real suppCeRealSet)⁻¹`. -/
-noncomputable def suppCePX : Measure (EuclideanSpace ℝ (Fin 1)) :=
+@[expose] noncomputable def suppCePX : Measure (EuclideanSpace ℝ (Fin 1)) :=
   let _ := Classical.propDecidable
   volume.withDensity
     (fun x ↦ ENNReal.ofReal (if x ∈ suppCeSet then (volume.real suppCeRealSet)⁻¹ else 0))
@@ -111,7 +111,7 @@ lemma suppCePX_def :
   rfl
 
 /-- Joint noiseless probability measure on `EuclideanSpace ℝ (Fin 1) × ℝ` with $Y = X_0$. -/
-noncomputable def suppCeP : Measure (EuclideanSpace ℝ (Fin 1) × ℝ) :=
+@[expose] noncomputable def suppCeP : Measure (EuclideanSpace ℝ (Fin 1) × ℝ) :=
   suppCePX.map (fun x ↦ (x, x 0))
 
 lemma suppCeP_def : suppCeP = suppCePX.map (fun x ↦ (x, x 0)) := rfl
@@ -530,7 +530,7 @@ section ProbabilisticEstimates
 
 /-- Fixed $L^1$ majorant for the lower-island kernel weights:
 $g(y) = \sum_{j \ge 30} 2^{2j} \mathbf{1}_{I_j}(y)$. -/
-noncomputable def suppCeTailG (y : ℝ) : ℝ :=
+@[expose] noncomputable def suppCeTailG (y : ℝ) : ℝ :=
   let _ := Classical.propDecidable
   ∑' j : ℕ, if 30 ≤ j ∧ y ∈ suppCeIsland j then (2 : ℝ) ^ (2 * j) else 0
 

@@ -1,8 +1,10 @@
-# Non-isometric Translation and Modulation Invariant Hilbert Spaces (`arXiv:2407.08435v1`)
+# Non-isometric Translation and Modulation Invariant Hilbert Spaces (`arXiv:2407.08435v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of all definitions, constructions, lemmas, propositions, and theorems in
 P. K. Ratnakumar, Joachim Toft, and Jasson Vindas, *Non-isometric translation and modulation
-invariant Hilbert spaces* (`arXiv:2407.08435v1`, *Journal of Mathematical Analysis and
+invariant Hilbert spaces* (`arXiv:2407.08435v3`, *Journal of Mathematical Analysis and
 Applications*, 2025).
 
 ## Source & Attribution
@@ -10,14 +12,14 @@ Applications*, 2025).
 - **Title**: *Non-isometric translation and modulation invariant Hilbert spaces*
 - **Author(s)**: P.K. Ratnakumar, Joachim Toft, Jasson Vindas
 - **Copyright**: Copyright © 2025 P.K. Ratnakumar, Joachim Toft, Jasson Vindas (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2407.08435 (`arXiv:2407.08435v1`); DOI: https://doi.org/10.1016/j.jmaa.2025.129530; Journal of Mathematical Analysis and Applications (Rank #118)
+- **Source**: https://arxiv.org/abs/2407.08435 (`arXiv:2407.08435v3`); DOI: https://doi.org/10.1016/j.jmaa.2025.129530; Journal of Mathematical Analysis and Applications (Rank #118)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-Every theorem, proposition, lemma, and intermediate characterization in `arXiv:2407.08435v1`
+Every theorem, proposition, lemma, and intermediate characterization in `arXiv:2407.08435v3`
 (Sections 0–3) is formalized and proven unconditionally under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero additional axioms.
 

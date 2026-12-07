@@ -12,11 +12,13 @@ module
 -/
 
 public import CslibFrontier.Foundations.Analysis.Asymptotics.CostBound
+public import Papers.arxiv_2401_00419.LPTScheduleM
 public import Papers.arxiv_2401_00419.PolyIMS
 public import Papers.arxiv_2401_00419.UnlimitedPacking
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Algebra.Order.BigOperators.Group.List
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
@@ -32,15 +34,12 @@ for Job Scheduling with reconfigurable resources* (`arXiv:2401.00419`).
 
 ## Main definitions
 
-* `buildPackingCollection`: computes the collection
-  `Π = {π(∞)} ∪ {π(λ) | 1 ≤ λ ≤ 3P - 1, Multi_Bot_1P[λ, T] feasible}` (`eq:collection`,
-  `main.tex:494,759-769`).
-* `buildPackingCollectionOps`: exact operation count of `buildPackingCollection` using
-  `solveMultiBot1P` and the `O(1)`-transition recurrence `botProgDynFastOps`.
-* `botApprox`: the complete 3-step `Bot-approx` algorithm (`main.tex:303-350`), running
-  `lptScheduleOfPacking` on every `π ∈ Π` and selecting the schedule minimizing `scheduleMakespan`.
-* `lptPackingOps`, `botApproxActualOps`, `botApproxOps`: operation counts for Steps 1–3 of
-  `Bot-approx`.
+* `buildPackingCollectionM`, `buildPackingCollection`: executable step-counted `TimeM ℕ`
+  computation of `Π = {π(∞)} ∪ {π(λ) | 1 ≤ λ ≤ 3P - 1, Multi_Bot_1P[λ, T] feasible}`
+  (`eq:collection`, `main.tex:494,759-769`).
+* `botApproxM`, `botApprox`: the complete step-counted `Bot-approx` algorithm (`main.tex:303-350`),
+  computing `Π` and returning the minimum-makespan schedule over `lptScheduleOfPackingM`
+  (implemented in `Papers.arxiv_2401_00419.LPTScheduleM`).
 * `section2ExampleInst`, `largeOptHWitnessInst`: concrete non-degenerate `Multi_Bot` instances
   for the `H* < 3P` (Section 2.1 / Figure 1) and `H* ≥ 3P` regimes.
 
@@ -49,13 +48,15 @@ for Job Scheduling with reconfigurable resources* (`arXiv:2401.00419`).
 * `buildPackingCollection_card_le`, `buildPackingCollection_spec`,
   `buildPackingCollection_cost_isBigO`: **Theorem 1** (`th:collection` / `th_producing_packing`,
   `main.tex:314-322,765-769`), proving `|Π| ≤ 3P`, all three structural properties, and the
-  `O(K P³ T³ + K P⁷)` complexity bound (`Cslib.CostIsBigO`).
+  `O(K P³ T³ + K P⁷)` complexity bound (`Cslib.CostIsBigO`) on
+  `(buildPackingCollectionM inst).time`.
 * `sum_cubes_ge_fourth_power`: arithmetic witness for Formalization Note 3 (`main.tex:766`),
   showing `P⁴ ≤ ∑_{λ=1}^{3P-1} λ³` (so summing the `j`-loop `O(K λ³ T³)` gives `Θ(K P⁴ T³)`,
   while the equivalent `O(1)`-transition recurrence gives `O(K P³ T²) ⊆ O(K P³ T³)`).
 * `botApprox_feasible`, `botApprox_four_thirds_approx`, `botApprox_four_thirds_approx_rat`,
   `botApprox_cost_isBigO`: **Theorem 2** (`th:main`, `main.tex:338-350`), establishing that
-  `Bot-approx` is a polynomial-time `4/3`-approximation algorithm for `Multi_Bot`.
+  `Bot-approx` is a polynomial-time `4/3`-approximation algorithm in `O(K² P³ T² + K P³ T³ + K P⁷)`
+  operations on `(botApproxM inst).time`.
 * `section2Example_witness`, `largeOptH_witness`: non-degenerate joint non-vacuity witnesses
   for both regimes of Theorems 1–4, Lemma 1, and Lemma 2.
 -/
@@ -64,29 +65,100 @@ public section
 
 namespace Papers.arxiv_2401_00419
 
-open Finset
+open Cslib.Algorithms.Lean Finset
 
 /-! ### Step 1: Computing the packing collection `Π` (`th:collection`, `subsec:proof`) -/
 
-/-- Step 1 of `Bot-approx` (`eq:collection`, `main.tex:494,765-769`): compute the collection
-`Π` consisting of `π(∞) = solveMultiBot1P inst` together with every optimal packing `π(λ)`
-returned by `botProgDyn inst λ` for `1 ≤ λ ≤ 3P - 1`. -/
-@[expose] def buildPackingCollection (inst : MultiBotInstance) :
-    List (Packing inst.P inst.K) :=
-  solveMultiBot1P inst ::
-    (List.range (3 * inst.P - 1)).filterMap (fun i ↦ botProgDyn inst (i + 1))
+/-- Executable `TimeM ℕ` implementation of Step 1 of `Bot-approx` (`eq:collection`,
+`main.tex:494,765-769`): computes `solveMultiBot1PM inst` together with every optimal packing
+`π(λ)` returned by the `O(1)`-transition `botProgDynFastM inst λ` for `1 ≤ λ ≤ 3P - 1`. -/
+def buildPackingCollectionM (inst : MultiBotInstance) :
+    TimeM ℕ (List (Packing inst.P inst.K)) := do
+  let piInf ← solveMultiBot1PM inst
+  let threeP ← mulM 3 inst.P
+  let bound ← subM threeP 1
+  let revPackings ← forNatM bound ([] : List (Packing inst.P inst.K)) fun i acc ↦ do
+    let lam ← addM i 1
+    let opt ← botProgDynFastM inst lam
+    match opt with
+    | none => pure acc
+    | some π =>
+      TimeM.tick 1
+      pure (π :: acc)
+  pure (piInf :: revPackings)
+
+/-- Step 1 of `Bot-approx` (`eq:collection`): the packing collection `Π` returned by
+`buildPackingCollectionM inst`. -/
+def buildPackingCollection (inst : MultiBotInstance) : List (Packing inst.P inst.K) :=
+  (buildPackingCollectionM inst).ret
+
+private theorem buildPackingCollectionM_ret_spec (inst : MultiBotInstance) :
+    (buildPackingCollectionM inst).ret.length ≤ 3 * inst.P ∧
+    ∀ π, π ∈ (buildPackingCollectionM inst).ret ↔
+      π = solveMultiBot1P inst ∨
+      ∃ i < 3 * inst.P - 1, (botProgDynFastM inst (i + 1)).ret = some π := by
+  dsimp only [buildPackingCollectionM]
+  simp only [TimeM.ret_bind, TimeM.ret_pure, mulM_ret, subM_ret]
+  have hInv := forNatM_ret_spec (3 * inst.P - 1) ([] : List (Packing inst.P inst.K))
+    (fun i acc ↦ do
+      let lam ← addM i 1
+      let opt ← botProgDynFastM inst lam
+      match opt with
+      | none => pure acc
+      | some π =>
+        TimeM.tick 1
+        pure (π :: acc))
+    (fun m acc ↦ acc.length ≤ m ∧
+      ∀ π, π ∈ acc ↔ ∃ i < m, (botProgDynFastM inst (i + 1)).ret = some π)
+    ⟨le_rfl, fun π ↦ ⟨fun h ↦ (List.not_mem_nil h).elim,
+      fun ⟨_, hi, _⟩ ↦ absurd hi (Nat.not_lt_zero _)⟩⟩
+    fun m hm acc ⟨hlen, hmem⟩ ↦ by
+      simp only [TimeM.ret_bind, addM_ret]
+      cases hopt : (botProgDynFastM inst (m + 1)).ret with
+      | none =>
+        simp only [TimeM.ret_pure]
+        refine ⟨hlen.trans (Nat.le_succ m), fun π ↦ ?_⟩
+        rw [hmem π]
+        constructor
+        · rintro ⟨i, hi, hpi⟩
+          exact ⟨i, hi.trans (Nat.lt_succ_self m), hpi⟩
+        · rintro ⟨i, hi, hpi⟩
+          rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hlt | rfl
+          · exact ⟨i, hlt, hpi⟩
+          · rw [hopt] at hpi; cases hpi
+      | some π₀ =>
+        simp only [TimeM.ret_bind, TimeM.ret_pure, List.length_cons,
+          List.mem_cons]
+        refine ⟨Nat.succ_le_succ hlen, fun π ↦ ?_⟩
+        rw [hmem π]
+        constructor
+        · rintro (rfl | ⟨i, hi, hpi⟩)
+          · exact ⟨m, Nat.lt_succ_self m, hopt⟩
+          · exact ⟨i, hi.trans (Nat.lt_succ_self m), hpi⟩
+        · rintro ⟨i, hi, hpi⟩
+          rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hlt | rfl
+          · exact Or.inr ⟨i, hlt, hpi⟩
+          · rw [hopt] at hpi
+            exact Or.inl (Option.some.inj hpi).symm
+  have htail_len : _ ≤ 3 * inst.P - 1 := hInv.1
+  refine ⟨?_, fun π ↦ ?_⟩
+  · simp only [List.length_cons]
+    have hP := inst.hP
+    omega
+  · rw [List.mem_cons, hInv.2 π]
+    rfl
+
+private theorem mem_buildPackingCollection_iff (inst : MultiBotInstance)
+    (π : Packing inst.P inst.K) :
+    π ∈ buildPackingCollection inst ↔
+      π = solveMultiBot1P inst ∨ ∃ i < 3 * inst.P - 1, botProgDyn inst (i + 1) = some π :=
+  (buildPackingCollectionM_ret_spec inst).2 π
 
 /-- **Theorem 1 (`th:collection`, cardinality, `main.tex:315`)**: `Π` contains at most `3P`
 packings. -/
 theorem buildPackingCollection_card_le (inst : MultiBotInstance) :
-    (buildPackingCollection inst).length ≤ 3 * inst.P := by
-  unfold buildPackingCollection
-  have hfm : ((List.range (3 * inst.P - 1)).filterMap
-      (fun i ↦ botProgDyn inst (i + 1))).length ≤ (List.range (3 * inst.P - 1)).length :=
-    List.length_filterMap_le _ _
-  rw [List.length_cons, List.length_range] at *
-  have hP := inst.hP
-  omega
+    (buildPackingCollection inst).length ≤ 3 * inst.P :=
+  (buildPackingCollectionM_ret_spec inst).1
 
 /-- **Theorem 1 (`th:collection` / `th_producing_packing`, structural properties,
 `main.tex:314-322,765-769`)**: Given any `Multi_Bot` instance and an optimal schedule `x*`:
@@ -106,18 +178,17 @@ theorem buildPackingCollection_spec (inst : MultiBotInstance)
         packingScale (optH inst) π' ≤ (inst.T : ℚ)) := by
   have hopt5 := optPackings_properties inst hxStar
   have hInf := solveMultiBot1P_spec inst
-  have hInf_mem : solveMultiBot1P inst ∈ buildPackingCollection inst := List.mem_cons_self
+  have hInf_mem : solveMultiBot1P inst ∈ buildPackingCollection inst :=
+    (mem_buildPackingCollection_iff inst _).mpr (Or.inl rfl)
   refine ⟨?_, ⟨solveMultiBot1P inst, hInf_mem, hopt5.2.1 _ hInf⟩, ?_⟩
   · intro π hmem
-    rcases List.mem_cons.mp hmem with rfl | htail
+    rcases (mem_buildPackingCollection_iff inst π).mp hmem with rfl | ⟨i, _, hi⟩
     · exact hInf.1
-    · obtain ⟨i, _, hi⟩ := List.mem_filterMap.mp htail
-      exact hopt5.1 (i + 1) π ((botProgDyn_spec inst (i + 1)).2 π hi)
+    · exact hopt5.1 (i + 1) π ((botProgDyn_spec inst (i + 1)).2 π hi)
   · intro hH
     obtain ⟨hStar_feas, hOpt_prop⟩ := hopt5.2.2 hH
     by_cases hH0 : optH inst = 0
-    · -- Edge case `H* = 0` (possible when all demands are `0`): `π(∞)` itself has volume `0`.
-      refine ⟨solveMultiBot1P inst, hInf_mem, hopt5.2.1 _ hInf, ?_, ?_⟩
+    · refine ⟨solveMultiBot1P inst, hInf_mem, hopt5.2.1 _ hInf, ?_, ?_⟩
       · have hvolStar : packingVolume (associatedPacking xStar) = 0 := by
           have hle := packingVolume_associatedPacking_le xStar
           rw [hxStar.2, hH0, mul_zero] at hle
@@ -160,16 +231,435 @@ theorem buildPackingCollection_spec (inst : MultiBotInstance)
       have hsome : (botProgDyn inst (optH inst)).isSome :=
         (botProgDyn_spec inst (optH inst)).1.mp ⟨associatedPacking xStar, hStar_feas⟩
       obtain ⟨π', hπ'⟩ := Option.isSome_iff_exists.mp hsome
-      have hmem' : π' ∈ buildPackingCollection inst := by
-        refine List.mem_cons_of_mem _ (List.mem_filterMap.mpr ⟨optH inst - 1, ?_, ?_⟩)
-        · exact List.mem_range.mpr (by omega)
-        · have heq : optH inst - 1 + 1 = optH inst := by omega
-          simpa [heq] using hπ'
+      have heq : optH inst - 1 + 1 = optH inst := by omega
+      have hmem' : π' ∈ buildPackingCollection inst :=
+        (mem_buildPackingCollection_iff inst π').mpr
+          (Or.inr ⟨optH inst - 1, by omega, by simpa [heq] using hπ'⟩)
       exact ⟨π', hmem', hOpt_prop π' ((botProgDyn_spec inst (optH inst)).2 π' hπ')⟩
 
-/-! ### Exact operation count and `O(K P³ T³ + K P⁷)` complexity for Theorem 1 -/
+/-! ### Actual `TimeM ℕ` step bound and `O(K P³ T³ + K P⁷)` complexity for Theorem 1 -/
 
-/-- Exact operation count for building the packing collection `Π`: `solveMultiBot1POps K P`
+/-- Explicit polynomial upper bound on `(buildPackingCollectionM inst).time`:
+`(buildPackingCollectionM inst).time ≤ 18000 * (K · P³ · T³ + K · P⁷)`. -/
+theorem buildPackingCollectionM_time_le (inst : MultiBotInstance) :
+    (buildPackingCollectionM inst).time ≤
+      18000 * (inst.K * inst.P ^ 3 * inst.T ^ 3 + inst.K * inst.P ^ 7) := by
+  dsimp only [buildPackingCollectionM]
+  simp only [TimeM.time_bind, TimeM.time_pure, add_zero, mulM_ret, subM_ret]
+  have h1 := solveMultiBot1PM_time_le inst
+  have hm : (mulM 3 inst.P).time = 1 := rfl
+  have hs : (subM (3 * inst.P) 1).time = 1 := rfl
+  have hstep : ∀ i < 3 * inst.P - 1, ∀ acc,
+      (do
+        let lam ← addM i 1
+        let opt ← botProgDynFastM inst lam
+        match opt with
+        | none => pure acc
+        | some π =>
+          TimeM.tick 1
+          pure (π :: acc)).time ≤ 5852 * (inst.K * inst.P ^ 2 * inst.T ^ 2) := by
+    intro i hi acc
+    simp only [TimeM.time_bind, addM_ret]
+    have ha : (addM i 1).time = 1 := rfl
+    have hfast := botProgDynFastM_time_le inst (i + 1) (Nat.succ_pos i)
+    have hile : i + 1 ≤ 3 * inst.P := by omega
+    have hsq : (i + 1) ^ 2 ≤ 9 * inst.P ^ 2 := by
+      calc (i + 1) ^ 2 ≤ (3 * inst.P) ^ 2 := Nat.pow_le_pow_left hile 2
+        _ = 9 * inst.P ^ 2 := by ring
+    have hKPT : 1 ≤ inst.K * inst.P ^ 2 * inst.T ^ 2 :=
+      Nat.mul_pos (Nat.mul_pos inst.hK (Nat.pow_pos inst.hP)) (Nat.pow_pos inst.hT)
+    have hdp : 650 * ((i + 1) ^ 2 * inst.T ^ 2 * inst.K) ≤
+        5850 * (inst.K * inst.P ^ 2 * inst.T ^ 2) := by
+      calc 650 * ((i + 1) ^ 2 * inst.T ^ 2 * inst.K)
+          ≤ 650 * ((9 * inst.P ^ 2) * inst.T ^ 2 * inst.K) :=
+            Nat.mul_le_mul_left 650 (Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ hsq))
+        _ = 5850 * (inst.K * inst.P ^ 2 * inst.T ^ 2) := by ring
+    rw [ha]
+    cases (botProgDynFastM inst (i + 1)).ret with
+    | none => simp only [TimeM.time_pure, add_zero]; omega
+    | some π => simp only [TimeM.time_bind, TimeM.time_pure, TimeM.time_tick]; omega
+  have hfor := forNatM_time_le_const (3 * inst.P - 1) ([] : List (Packing inst.P inst.K)) _
+    (5852 * (inst.K * inst.P ^ 2 * inst.T ^ 2)) hstep
+  have hKP2T2 : 1 ≤ inst.K * inst.P ^ 2 * inst.T ^ 2 :=
+    Nat.mul_pos (Nat.mul_pos inst.hK (Nat.pow_pos inst.hP)) (Nat.pow_pos inst.hT)
+  have hKP3T3 : inst.K * inst.P ^ 3 * inst.T ^ 2 ≤ inst.K * inst.P ^ 3 * inst.T ^ 3 := by
+    have hT23 : inst.T ^ 2 ≤ inst.T ^ 3 := by
+      calc inst.T ^ 2 = inst.T ^ 2 * 1 := by ring
+        _ ≤ inst.T ^ 2 * inst.T := Nat.mul_le_mul_left _ inst.hT
+        _ = inst.T ^ 3 := by ring
+    exact Nat.mul_le_mul_left _ hT23
+  have h1le : 1 ≤ inst.K * inst.P ^ 3 * inst.T ^ 3 :=
+    Nat.mul_pos (Nat.mul_pos inst.hK (Nat.pow_pos inst.hP)) (Nat.pow_pos inst.hT)
+  have hloop_bd : (forNatM (3 * inst.P - 1) ([] : List (Packing inst.P inst.K)) fun i acc ↦ do
+        let lam ← addM i 1
+        let opt ← botProgDynFastM inst lam
+        match opt with
+        | none => pure acc
+        | some π => TimeM.tick 1; pure (π :: acc)).time ≤
+      1 + 17559 * (inst.K * inst.P ^ 3 * inst.T ^ 3) := by
+    calc _ ≤ 1 + (3 * inst.P - 1) * (5852 * (inst.K * inst.P ^ 2 * inst.T ^ 2) + 1) := hfor
+      _ ≤ 1 + (3 * inst.P) * (5853 * (inst.K * inst.P ^ 2 * inst.T ^ 2)) := by
+          refine Nat.add_le_add_left (Nat.mul_le_mul (Nat.sub_le _ 1) (by omega)) 1
+      _ = 1 + 17559 * (inst.K * inst.P ^ 3 * inst.T ^ 2) := by ring
+      _ ≤ 1 + 17559 * (inst.K * inst.P ^ 3 * inst.T ^ 3) :=
+          Nat.add_le_add_left (Nat.mul_le_mul_left 17559 hKP3T3) 1
+  rw [hm, hs]
+  omega
+
+/-- **Theorem 1 (`th:collection`, complexity, `main.tex:315`)**: `buildPackingCollectionM` runs in
+`O(K P³ T³ + K P⁷)` operations (`Cslib.CostIsBigO`). -/
+theorem buildPackingCollection_cost_isBigO :
+    Cslib.CostIsBigO Filter.atTop
+      (fun s : ℕ × ℕ × ℕ ↦ ((s.1 * s.2.1 ^ 3 * s.2.2 ^ 3 + s.1 * s.2.1 ^ 7 : ℕ) : ℝ))
+      (fun inst : MultiBotInstance ↦ (inst.K, inst.P, inst.T))
+      (fun inst ↦ (buildPackingCollectionM inst).time) := by
+  refine Cslib.CostIsBigO.of_le_nat
+    (F := fun s : ℕ × ℕ × ℕ ↦ 18000 * (s.1 * s.2.1 ^ 3 * s.2.2 ^ 3 + s.1 * s.2.1 ^ 7)) ?_ ?_ ?_
+  · intro a b hab
+    exact Nat.mul_le_mul_left 18000
+      (Nat.add_le_add
+        (Nat.mul_le_mul (Nat.mul_le_mul hab.1 (Nat.pow_le_pow_left hab.2.1 3))
+          (Nat.pow_le_pow_left hab.2.2 3))
+        (Nat.mul_le_mul hab.1 (Nat.pow_le_pow_left hab.2.1 7)))
+  · refine Asymptotics.IsBigO.of_bound 18000 ?_
+    filter_upwards with s
+    rw [Real.norm_of_nonneg (by positivity), Real.norm_of_nonneg (by positivity)]
+    push_cast
+    exact le_rfl
+  · intro inst
+    exact buildPackingCollectionM_time_le inst
+
+/-- **Formalization Note 3 (`subsec:proof`, `main.tex:766`)**: Summing `λ³` over
+`1 ≤ λ ≤ 3P - 1` is at least `P⁴`, so naively summing the `j`-loop `O(λ³ T³ K)` bound gives
+`Θ(K P⁴ T³)` rather than `O(K P³ T³)`. Using the equivalent `O(1)`-transition recurrence
+(`dpTable_eq_jLoop`, `botProgDynFastM`) yields `O(K P³ T²) ⊆ O(K P³ T³)`, confirming
+Theorem 1's `O(K P³ T³ + K P⁷)` bound. -/
+theorem sum_cubes_ge_fourth_power (P : ℕ) (hP : 1 ≤ P) :
+    P ^ 4 ≤ ∑ i ∈ Finset.range (3 * P - 1), (i + 1) ^ 3 := by
+  have hsub : Finset.Ico (P - 1) (2 * P - 1) ⊆ Finset.range (3 * P - 1) := by
+    intro i hi
+    rw [Finset.mem_Ico] at hi
+    rw [Finset.mem_range]
+    omega
+  have hcard : (Finset.Ico (P - 1) (2 * P - 1)).card = P := by
+    rw [Nat.card_Ico]
+    omega
+  calc P ^ 4 = P * P ^ 3 := by ring
+    _ = ∑ _i ∈ Finset.Ico (P - 1) (2 * P - 1), P ^ 3 := by simp [hcard]
+    _ ≤ ∑ i ∈ Finset.Ico (P - 1) (2 * P - 1), (i + 1) ^ 3 := by
+        refine Finset.sum_le_sum fun i hi ↦ ?_
+        rw [Finset.mem_Ico] at hi
+        exact Nat.pow_le_pow_left (by omega) 3
+    _ ≤ ∑ i ∈ Finset.range (3 * P - 1), (i + 1) ^ 3 :=
+        Finset.sum_le_sum_of_subset hsub
+
+/-! ### Steps 1–3 combined: the `Bot-approx` algorithm and Theorem 2 (`th:main`) -/
+
+/-- The complete step-counted `Bot-approx` algorithm in `TimeM ℕ` (`main.tex:303-350`):
+- **Step 1**: Compute the packing collection `Π ← buildPackingCollectionM inst`.
+- **Steps 2 & 3**: For each `π ∈ Π`, run `lptScheduleOfPackingM inst π` and select the schedule
+  minimizing `scheduleMakespan`. -/
+def botApproxM (inst : MultiBotInstance) : TimeM ℕ (Schedule inst.P inst.K inst.T) := do
+  let coll ← buildPackingCollectionM inst
+  match coll with
+  | [] => pure (fun _ _ _ ↦ 0)
+  | piInf :: rest =>
+    let first ← lptScheduleOfPackingM inst piInf
+    let best ← foldlTimeM rest first fun best π ↦ do
+      let cand ← lptScheduleOfPackingM inst π
+      let better ← ltM cand.2 best.2
+      pure (if better then cand else best)
+    pure best.1
+
+/-- The `Multi_Bot` schedule computed by `botApproxM inst` (`main.tex:303-350`). -/
+def botApprox (inst : MultiBotInstance) : Schedule inst.P inst.K inst.T :=
+  (botApproxM inst).ret
+
+private theorem buildPackingCollectionM_cons (inst : MultiBotInstance) :
+    ∃ rest, (buildPackingCollectionM inst).ret = solveMultiBot1P inst :: rest ∧
+      rest.length + 1 ≤ 3 * inst.P := by
+  have hlen := (buildPackingCollectionM_ret_spec inst).1
+  dsimp only [buildPackingCollectionM] at hlen ⊢
+  simp only [TimeM.ret_bind, TimeM.ret_pure, mulM_ret, subM_ret] at hlen ⊢
+  exact ⟨_, rfl, by simpa using hlen⟩
+
+private theorem lptScheduleOfPackingM_feasible (inst : MultiBotInstance)
+    {π : Packing inst.P inst.K} (hdem : PackingSatisfiesDemands inst π) :
+    ScheduleFeasible inst (lptScheduleOfPackingM inst π).ret.1 := by
+  obtain ⟨_, items, σ, hperm, _, _, hsched⟩ := lptScheduleOfPackingM_spec inst π
+  rw [hsched]
+  exact scheduleFeasible_scheduleOfBlockList inst hdem hperm σ
+
+private theorem lptScheduleOfPackingM_four_thirds_large (inst : MultiBotInstance)
+    {π : Packing inst.P inst.K} {xStar : Schedule inst.P inst.K inst.T}
+    (hxStar : IsOptSchedule inst xStar) (hdem : PackingSatisfiesDemands inst π)
+    (hvol : packingVolume π ≤ packingVolume (associatedPacking xStar))
+    (hH : 3 * inst.P ≤ optH inst) :
+    3 * (lptScheduleOfPackingM inst π).ret.2 ≤ 4 * optH inst := by
+  obtain ⟨hmk, items, σ, hperm, _, hls, hsched⟩ := lptScheduleOfPackingM_spec inst π
+  rw [hmk, hsched]
+  exact (lpt_approx_large_optH_of_list inst hxStar hdem hvol hH hperm hls).2
+
+private theorem lptScheduleOfPackingM_four_thirds_small (inst : MultiBotInstance)
+    {π : Packing inst.P inst.K} {xStar : Schedule inst.P inst.K inst.T}
+    (hxStar : IsOptSchedule inst xStar) (hdem : PackingSatisfiesDemands inst π)
+    (hvol : packingVolume π ≤ packingVolume (associatedPacking xStar))
+    (hmax : packingMax π ≤ optH inst)
+    (hscale : packingScale (optH inst) π ≤ (inst.T : ℚ))
+    (hH : optH inst < 3 * inst.P) :
+    3 * (lptScheduleOfPackingM inst π).ret.2 ≤ 4 * optH inst := by
+  obtain ⟨hmk, items, σ, hperm, hsort, hls, hsched⟩ := lptScheduleOfPackingM_spec inst π
+  rw [hmk, hsched]
+  exact (lpt_approx_small_optH_of_list inst hxStar hdem hvol hmax hscale hH hperm hsort hls).2
+
+private theorem foldl_minScheduleM_spec (inst : MultiBotInstance)
+    (l : List (Packing inst.P inst.K)) (init : Schedule inst.P inst.K inst.T × ℕ)
+    (hinit : init.2 = scheduleMakespan init.1)
+    (hinit_feas : ScheduleFeasible inst init.1)
+    (hl : ∀ π ∈ l, PackingSatisfiesDemands inst π) :
+    let step : Schedule inst.P inst.K inst.T × ℕ → Packing inst.P inst.K →
+        TimeM ℕ (Schedule inst.P inst.K inst.T × ℕ) := fun best π ↦ do
+      let cand ← lptScheduleOfPackingM inst π
+      let better ← ltM cand.2 best.2
+      pure (if better then cand else best)
+    let res := (foldlTimeM l init step).ret
+    res.2 = scheduleMakespan res.1 ∧
+    ScheduleFeasible inst res.1 ∧
+    res.2 ≤ init.2 ∧
+    ∀ π ∈ l, res.2 ≤ (lptScheduleOfPackingM inst π).ret.2 := by
+  induction l generalizing init with
+  | nil =>
+    dsimp only
+    have hret : (foldlTimeM ([] : List (Packing inst.P inst.K)) init
+        (fun best π ↦ do
+          let cand ← lptScheduleOfPackingM inst π
+          let better ← ltM cand.2 best.2
+          pure (if better then cand else best))).ret = init := rfl
+    rw [hret]
+    exact ⟨hinit, hinit_feas, le_rfl, fun _ h ↦ (List.not_mem_nil h).elim⟩
+  | cons a as ih =>
+    let step : Schedule inst.P inst.K inst.T × ℕ → Packing inst.P inst.K →
+        TimeM ℕ (Schedule inst.P inst.K inst.T × ℕ) := fun best π ↦ do
+      let cand ← lptScheduleOfPackingM inst π
+      let better ← ltM cand.2 best.2
+      pure (if better then cand else best)
+    have hret : (foldlTimeM (a :: as) init step).ret =
+        (foldlTimeM as (step init a).ret step).ret := by
+      change (do
+        let s ← step init a
+        TimeM.tick 1
+        foldlTimeM as s step).ret = _
+      simp only [TimeM.ret_bind]
+    dsimp only
+    rw [hret]
+    have ha : PackingSatisfiesDemands inst a := hl a List.mem_cons_self
+    have hcand := lptScheduleOfPackingM_spec inst a
+    have hcand_feas := lptScheduleOfPackingM_feasible inst ha
+    let s1 := (step init a).ret
+    have hs1_eq : s1 =
+        if (lptScheduleOfPackingM inst a).ret.2 < init.2
+        then (lptScheduleOfPackingM inst a).ret else init := by
+      dsimp only [s1, step]
+      simp only [TimeM.ret_bind, TimeM.ret_pure, ltM_ret, decide_eq_true_eq]
+    have hs1_mk : s1.2 = scheduleMakespan s1.1 := by
+      rw [hs1_eq]; split_ifs <;> [exact hcand.1; exact hinit]
+    have hs1_feas : ScheduleFeasible inst s1.1 := by
+      rw [hs1_eq]; split_ifs <;> [exact hcand_feas; exact hinit_feas]
+    have hs1_le_init : s1.2 ≤ init.2 := by
+      rw [hs1_eq]; split_ifs with hlt
+      · exact hlt.le
+      · exact le_rfl
+    have hs1_le_a : s1.2 ≤ (lptScheduleOfPackingM inst a).ret.2 := by
+      rw [hs1_eq]; split_ifs with hlt
+      · exact le_rfl
+      · exact not_lt.mp hlt
+    have hih := ih s1 hs1_mk hs1_feas (fun q hq ↦ hl q (List.mem_cons_of_mem a hq))
+    refine ⟨hih.1, hih.2.1, hih.2.2.1.trans hs1_le_init, fun q hq ↦ ?_⟩
+    rcases List.mem_cons.mp hq with rfl | hq_as
+    · exact hih.2.2.1.trans hs1_le_a
+    · exact hih.2.2.2 q hq_as
+
+/-- **Theorem 2 (`th:main`, feasibility, `main.tex:338-350`)**: `botApprox inst` always
+produces a feasible `Multi_Bot` schedule. -/
+theorem botApprox_feasible (inst : MultiBotInstance) :
+    ScheduleFeasible inst (botApprox inst) := by
+  obtain ⟨rest, hcoll, _⟩ := buildPackingCollectionM_cons inst
+  have hpiInf : PackingSatisfiesDemands inst (solveMultiBot1P inst) :=
+    (solveMultiBot1P_spec inst).1
+  have hrest : ∀ π ∈ rest, PackingSatisfiesDemands inst π := by
+    intro π hπ
+    have hmem : π ∈ buildPackingCollection inst := by
+      change π ∈ (buildPackingCollectionM inst).ret
+      rw [hcoll]
+      exact List.mem_cons_of_mem _ hπ
+    obtain ⟨xStar, hxStar⟩ := exists_optSchedule inst
+    exact (buildPackingCollection_spec inst hxStar).1 π hmem
+  have hfirst_spec := lptScheduleOfPackingM_spec inst (solveMultiBot1P inst)
+  have hfirst_feas := lptScheduleOfPackingM_feasible inst hpiInf
+  have hfold := foldl_minScheduleM_spec inst rest
+    (lptScheduleOfPackingM inst (solveMultiBot1P inst)).ret hfirst_spec.1 hfirst_feas hrest
+  dsimp only [botApprox, botApproxM]
+  simp only [TimeM.ret_bind, hcoll, TimeM.ret_pure]
+  exact hfold.2.1
+
+/-- **Theorem 2 (`th:main`, integer `4/3`-approximation, `main.tex:338-350`)**:
+For any optimal schedule `x*` with makespan `H* = optH inst`, `botApprox inst` returns a feasible
+schedule of makespan `H` satisfying `3 · H ≤ 4 · H*`. -/
+theorem botApprox_four_thirds_approx (inst : MultiBotInstance)
+    {xStar : Schedule inst.P inst.K inst.T} (hxStar : IsOptSchedule inst xStar) :
+    ScheduleFeasible inst (botApprox inst) ∧
+      3 * scheduleMakespan (botApprox inst) ≤ 4 * optH inst := by
+  obtain ⟨rest, hcoll, _⟩ := buildPackingCollectionM_cons inst
+  have hcolSpec := buildPackingCollection_spec inst hxStar
+  have hpiInf : PackingSatisfiesDemands inst (solveMultiBot1P inst) :=
+    (solveMultiBot1P_spec inst).1
+  have hrest : ∀ π ∈ rest, PackingSatisfiesDemands inst π := fun π hπ ↦
+    hcolSpec.1 π (by
+      change π ∈ (buildPackingCollectionM inst).ret
+      rw [hcoll]
+      exact List.mem_cons_of_mem _ hπ)
+  have hfirst_spec := lptScheduleOfPackingM_spec inst (solveMultiBot1P inst)
+  have hfirst_feas := lptScheduleOfPackingM_feasible inst hpiInf
+  have hfold := foldl_minScheduleM_spec inst rest
+    (lptScheduleOfPackingM inst (solveMultiBot1P inst)).ret hfirst_spec.1 hfirst_feas hrest
+  have hbot_eq :
+      scheduleMakespan (botApprox inst) =
+        (foldlTimeM rest (lptScheduleOfPackingM inst (solveMultiBot1P inst)).ret fun best π ↦ do
+          let cand ← lptScheduleOfPackingM inst π
+          let better ← ltM cand.2 best.2
+          pure (if better then cand else best)).ret.2 := by
+    dsimp only [botApprox, botApproxM]
+    simp only [TimeM.ret_bind, hcoll, TimeM.ret_pure]
+    exact hfold.1.symm
+  have hmem_bound : ∀ π ∈ buildPackingCollection inst,
+      scheduleMakespan (botApprox inst) ≤ (lptScheduleOfPackingM inst π).ret.2 := by
+    intro π hπ
+    change π ∈ (buildPackingCollectionM inst).ret at hπ
+    rw [hcoll, List.mem_cons] at hπ
+    rw [hbot_eq]
+    rcases hπ with rfl | hπ_rest
+    · exact hfold.2.2.1
+    · exact hfold.2.2.2 π hπ_rest
+  refine ⟨botApprox_feasible inst, ?_⟩
+  by_cases hH : 3 * inst.P ≤ optH inst
+  · obtain ⟨π, hπ_mem, hπ_vol⟩ := hcolSpec.2.1
+    have hle := hmem_bound π hπ_mem
+    have h43 := lptScheduleOfPackingM_four_thirds_large inst hxStar (hcolSpec.1 π hπ_mem) hπ_vol hH
+    omega
+  · have hHlt : optH inst < 3 * inst.P := Nat.lt_of_not_ge hH
+    obtain ⟨π', hπ'_mem, hπ'_vol, hπ'_max, hπ'_scale⟩ := hcolSpec.2.2 hHlt
+    have hle := hmem_bound π' hπ'_mem
+    have h43 := lptScheduleOfPackingM_four_thirds_small inst hxStar (hcolSpec.1 π' hπ'_mem)
+      hπ'_vol hπ'_max hπ'_scale hHlt
+    omega
+
+/-- **Theorem 2 (`th:main`, rational `4/3`-approximation, `main.tex:338-350`)**:
+`botApprox inst` achieves makespan `H ≤ (4/3) · H*`. -/
+theorem botApprox_four_thirds_approx_rat (inst : MultiBotInstance)
+    {xStar : Schedule inst.P inst.K inst.T} (hxStar : IsOptSchedule inst xStar) :
+    ScheduleFeasible inst (botApprox inst) ∧
+      (scheduleMakespan (botApprox inst) : ℚ) ≤ (4 / 3 : ℚ) * (optH inst : ℚ) := by
+  obtain ⟨hfeas, happrox⟩ := botApprox_four_thirds_approx inst hxStar
+  refine ⟨hfeas, ?_⟩
+  have hq : (3 : ℚ) * (scheduleMakespan (botApprox inst) : ℚ) ≤ 4 * (optH inst : ℚ) := by
+    exact_mod_cast happrox
+  linarith
+
+/-- Explicit polynomial upper bound on `(botApproxM inst).time`:
+`(botApproxM inst).time ≤ 18000 · (K² P³ T² + K P³ T³ + K P⁷)`. -/
+theorem botApproxM_time_le (inst : MultiBotInstance) :
+    (botApproxM inst).time ≤
+      18000 * (inst.K ^ 2 * inst.P ^ 3 * inst.T ^ 2 +
+        inst.K * inst.P ^ 3 * inst.T ^ 3 + inst.K * inst.P ^ 7) := by
+  obtain ⟨rest, hcoll, hlen⟩ := buildPackingCollectionM_cons inst
+  dsimp only [botApproxM]
+  simp only [TimeM.time_bind, hcoll, TimeM.time_pure, add_zero]
+  have hcoll_tm := buildPackingCollectionM_time_le inst
+  have hfirst_tm := lptScheduleOfPackingM_time_le inst (solveMultiBot1P inst)
+  have hfold := foldlTimeM_spec rest (lptScheduleOfPackingM inst (solveMultiBot1P inst)).ret
+    (fun best π ↦ do
+      let cand ← lptScheduleOfPackingM inst π
+      let better ← ltM cand.2 best.2
+      pure (if better then cand else best))
+    (fun _ _ ↦ True)
+    (fun _ ↦ 520 * (inst.K ^ 2 * inst.P ^ 2 * inst.T ^ 2) + 1)
+    trivial
+    fun _ π _ _ ↦ ⟨trivial, by
+      simp only [TimeM.time_bind, TimeM.time_pure, add_zero]
+      have hlM : ∀ a b, (ltM a b).time = 1 := fun _ _ ↦ rfl
+      rw [hlM]
+      have := lptScheduleOfPackingM_time_le inst π
+      omega⟩
+  have hK := inst.hK
+  have hP := inst.hP
+  have hT := inst.hT
+  have h1le : 1 ≤ inst.K ^ 2 * inst.P ^ 2 * inst.T ^ 2 :=
+    Nat.mul_pos (Nat.mul_pos (Nat.pow_pos hK) (Nat.pow_pos hP)) (Nat.pow_pos hT)
+  have hfold_tm :
+      (foldlTimeM rest (lptScheduleOfPackingM inst (solveMultiBot1P inst)).ret fun best π ↦ do
+        let cand ← lptScheduleOfPackingM inst π
+        let better ← ltM cand.2 best.2
+        pure (if better then cand else best)).time ≤
+        1 + rest.length * (522 * (inst.K ^ 2 * inst.P ^ 2 * inst.T ^ 2)) := by
+    have h2 := hfold.2
+    simp only [Finset.sum_const, Finset.card_range, smul_eq_mul] at h2
+    calc _ ≤ 1 + rest.length * (520 * (inst.K ^ 2 * inst.P ^ 2 * inst.T ^ 2) + 1 + 1) := h2
+      _ ≤ 1 + rest.length * (522 * (inst.K ^ 2 * inst.P ^ 2 * inst.T ^ 2)) := by
+          refine Nat.add_le_add_left (Nat.mul_le_mul_left _ (by omega)) 1
+  have hstep23 :
+      (lptScheduleOfPackingM inst (solveMultiBot1P inst)).time +
+      (foldlTimeM rest (lptScheduleOfPackingM inst (solveMultiBot1P inst)).ret fun best π ↦ do
+        let cand ← lptScheduleOfPackingM inst π
+        let better ← ltM cand.2 best.2
+        pure (if better then cand else best)).time ≤
+        18000 * (inst.K ^ 2 * inst.P ^ 3 * inst.T ^ 2) := by
+    have h1KP3T2 : 1 ≤ inst.K ^ 2 * inst.P ^ 3 * inst.T ^ 2 :=
+      Nat.mul_pos (Nat.mul_pos (Nat.pow_pos hK) (Nat.pow_pos hP)) (Nat.pow_pos hT)
+    calc _ ≤ 520 * (inst.K ^ 2 * inst.P ^ 2 * inst.T ^ 2) +
+            (1 + rest.length * (522 * (inst.K ^ 2 * inst.P ^ 2 * inst.T ^ 2))) :=
+          Nat.add_le_add hfirst_tm hfold_tm
+      _ ≤ 1 + (rest.length + 1) * (522 * (inst.K ^ 2 * inst.P ^ 2 * inst.T ^ 2)) := by
+          nlinarith
+      _ ≤ 1 + (3 * inst.P) * (522 * (inst.K ^ 2 * inst.P ^ 2 * inst.T ^ 2)) := by
+          exact Nat.add_le_add_left (Nat.mul_le_mul_right _ hlen) 1
+      _ = 1 + 1566 * (inst.K ^ 2 * inst.P ^ 3 * inst.T ^ 2) := by ring
+      _ ≤ 18000 * (inst.K ^ 2 * inst.P ^ 3 * inst.T ^ 2) := by omega
+  omega
+
+/-- **Theorem 2 (`th:main`, complexity, `main.tex:338-350`)**: `botApproxM` runs in
+`O(K² P³ T² + K P³ T³ + K P⁷)` operations (`Cslib.CostIsBigO`). -/
+theorem botApprox_cost_isBigO :
+    Cslib.CostIsBigO Filter.atTop
+      (fun s : ℕ × ℕ × ℕ ↦
+        ((s.1 ^ 2 * s.2.1 ^ 3 * s.2.2 ^ 2 + s.1 * s.2.1 ^ 3 * s.2.2 ^ 3 +
+          s.1 * s.2.1 ^ 7 : ℕ) : ℝ))
+      (fun inst : MultiBotInstance ↦ (inst.K, inst.P, inst.T))
+      (fun inst ↦ (botApproxM inst).time) := by
+  refine Cslib.CostIsBigO.of_le_nat
+    (F := fun s : ℕ × ℕ × ℕ ↦
+      18000 * (s.1 ^ 2 * s.2.1 ^ 3 * s.2.2 ^ 2 + s.1 * s.2.1 ^ 3 * s.2.2 ^ 3 +
+        s.1 * s.2.1 ^ 7)) ?_ ?_ ?_
+  · intro a b hab
+    exact Nat.mul_le_mul_left 18000
+      (Nat.add_le_add
+        (Nat.add_le_add
+          (Nat.mul_le_mul
+            (Nat.mul_le_mul (Nat.pow_le_pow_left hab.1 2) (Nat.pow_le_pow_left hab.2.1 3))
+            (Nat.pow_le_pow_left hab.2.2 2))
+          (Nat.mul_le_mul (Nat.mul_le_mul hab.1 (Nat.pow_le_pow_left hab.2.1 3))
+            (Nat.pow_le_pow_left hab.2.2 3)))
+        (Nat.mul_le_mul hab.1 (Nat.pow_le_pow_left hab.2.1 7)))
+  · refine Asymptotics.IsBigO.of_bound 18000 ?_
+    filter_upwards with s
+    rw [Real.norm_of_nonneg (by positivity), Real.norm_of_nonneg (by positivity)]
+    push_cast
+    exact le_rfl
+  · intro inst
+    exact botApproxM_time_le inst
+
+/-! ### Closed-form operation counts and polynomial bounds (preserved) -/
+
+/-- Closed-form operation count for building the packing collection `Π`: `solveMultiBot1POps K P`
 plus the `O(1)`-transition DP counts `botProgDynFastOps K P T λ` for `1 ≤ λ ≤ 3P - 1`. -/
 @[expose] def buildPackingCollectionOps (K P T : ℕ) : ℕ :=
   solveMultiBot1POps K P + ∑ i ∈ Finset.range (3 * P - 1), botProgDynFastOps K P T (i + 1)
@@ -208,167 +698,14 @@ theorem buildPackingCollectionOps_le (K P T : ℕ) (hK : 1 ≤ K) (hP : 1 ≤ P)
       _ = 540 * (K * P ^ 3 * T ^ 3) := by ring
   omega
 
-/-- **Theorem 1 (`th:collection`, complexity, `main.tex:315`)**: `buildPackingCollection` runs in
-`O(K P³ T³ + K P⁷)` operations (`Cslib.CostIsBigO`). -/
-theorem buildPackingCollection_cost_isBigO :
-    Cslib.CostIsBigO Filter.atTop
-      (fun s : ℕ × ℕ × ℕ ↦ ((s.1 * s.2.1 ^ 3 * s.2.2 ^ 3 + s.1 * s.2.1 ^ 7 : ℕ) : ℝ))
-      (fun inst : MultiBotInstance ↦ (inst.K, inst.P, inst.T))
-      (fun inst ↦ buildPackingCollectionOps inst.K inst.P inst.T) := by
-  refine Cslib.CostIsBigO.of_le_nat
-    (F := fun s : ℕ × ℕ × ℕ ↦ 540 * (s.1 * s.2.1 ^ 3 * s.2.2 ^ 3 + s.1 * s.2.1 ^ 7)) ?_ ?_ ?_
-  · intro a b hab
-    exact Nat.mul_le_mul_left 540
-      (Nat.add_le_add
-        (Nat.mul_le_mul (Nat.mul_le_mul hab.1 (Nat.pow_le_pow_left hab.2.1 3))
-          (Nat.pow_le_pow_left hab.2.2 3))
-        (Nat.mul_le_mul hab.1 (Nat.pow_le_pow_left hab.2.1 7)))
-  · refine Asymptotics.IsBigO.of_bound 540 ?_
-    filter_upwards with s
-    rw [Real.norm_of_nonneg (by positivity), Real.norm_of_nonneg (by positivity)]
-    push_cast
-    exact le_rfl
-  · intro inst
-    exact buildPackingCollectionOps_le inst.K inst.P inst.T inst.hK inst.hP inst.hT
-
-/-- **Formalization Note 3 (`subsec:proof`, `main.tex:766`)**: Summing `λ³` over
-`1 ≤ λ ≤ 3P - 1` is at least `P⁴`, so naively summing the `j`-loop `O(K λ³ T³)` bound gives
-`Θ(K P⁴ T³)` rather than `O(K P³ T³)`. Using the equivalent `O(1)`-transition recurrence
-(`dpTable_eq_jLoop`, `botProgDynFastOps`) yields `O(K P³ T²) ⊆ O(K P³ T³)`, confirming
-Theorem 1's `O(K P³ T³ + K P⁷)` bound. -/
-theorem sum_cubes_ge_fourth_power (P : ℕ) (hP : 1 ≤ P) :
-    P ^ 4 ≤ ∑ i ∈ Finset.range (3 * P - 1), (i + 1) ^ 3 := by
-  have hsub : Finset.Ico (P - 1) (2 * P - 1) ⊆ Finset.range (3 * P - 1) := by
-    intro i hi
-    rw [Finset.mem_Ico] at hi
-    rw [Finset.mem_range]
-    omega
-  have hcard : (Finset.Ico (P - 1) (2 * P - 1)).card = P := by
-    rw [Nat.card_Ico]
-    omega
-  calc P ^ 4 = P * P ^ 3 := by ring
-    _ = ∑ _i ∈ Finset.Ico (P - 1) (2 * P - 1), P ^ 3 := by simp [hcard]
-    _ ≤ ∑ i ∈ Finset.Ico (P - 1) (2 * P - 1), (i + 1) ^ 3 := by
-        refine Finset.sum_le_sum fun i hi ↦ ?_
-        rw [Finset.mem_Ico] at hi
-        exact Nat.pow_le_pow_left (by omega) 3
-    _ ≤ ∑ i ∈ Finset.range (3 * P - 1), (i + 1) ^ 3 :=
-        Finset.sum_le_sum_of_subset hsub
-
-/-! ### Steps 2 & 3: The `Bot-approx` algorithm and Theorem 2 (`th:main`) -/
-
-/-- The complete `Bot-approx` approximation algorithm (`main.tex:303-350`):
-- **Step 1**: Compute the packing collection `Π = buildPackingCollection inst`.
-- **Step 2 & 3**: For each `π ∈ Π`, transform `π` into the polynomial-sized `IMS` instance
-  `I(π)` (`polyIMS`), run `LPT-first` (`lptScheduleOfPacking`), and return the schedule
-  minimizing `scheduleMakespan`. -/
-@[expose] def botApprox (inst : MultiBotInstance) : Schedule inst.P inst.K inst.T :=
-  let first := lptScheduleOfPacking inst (solveMultiBot1P inst)
-  ((List.range (3 * inst.P - 1)).filterMap (fun i ↦ botProgDyn inst (i + 1))).foldl
-    (fun best π ↦
-      let cand := lptScheduleOfPacking inst π
-      if scheduleMakespan cand < scheduleMakespan best then cand else best)
-    first
-
-private theorem foldl_minSchedule_spec (inst : MultiBotInstance)
-    (l : List (Packing inst.P inst.K)) (init : Schedule inst.P inst.K inst.T)
-    (hinit : ScheduleFeasible inst init) (hl : ∀ π ∈ l, PackingSatisfiesDemands inst π) :
-    let res := l.foldl
-      (fun best π ↦
-        let cand := lptScheduleOfPacking inst π
-        if scheduleMakespan cand < scheduleMakespan best then cand else best)
-      init
-    ScheduleFeasible inst res ∧
-    scheduleMakespan res ≤ scheduleMakespan init ∧
-    ∀ π ∈ l, scheduleMakespan res ≤ scheduleMakespan (lptScheduleOfPacking inst π) := by
-  induction l generalizing init with
-  | nil =>
-    exact ⟨hinit, le_rfl, fun _ h ↦ (List.not_mem_nil h).elim⟩
-  | cons a l ih =>
-    simp only [List.foldl_cons, List.mem_cons]
-    have ha_dem : PackingSatisfiesDemands inst a := hl a (List.mem_cons_self)
-    have hl_dem : ∀ π ∈ l, PackingSatisfiesDemands inst π :=
-      fun π hπ ↦ hl π (List.mem_cons_of_mem a hπ)
-    let cand := lptScheduleOfPacking inst a
-    let next := if scheduleMakespan cand < scheduleMakespan init then cand else init
-    have hnext_feas : ScheduleFeasible inst next := by
-      dsimp only [next]
-      split_ifs
-      · exact scheduleFeasible_lptScheduleOfPacking inst ha_dem
-      · exact hinit
-    have hnext_init : scheduleMakespan next ≤ scheduleMakespan init := by
-      dsimp only [next]; split_ifs with h <;> omega
-    have hnext_cand : scheduleMakespan next ≤ scheduleMakespan cand := by
-      dsimp only [next]; split_ifs with h <;> omega
-    obtain ⟨hres_feas, hres_next, hres_l⟩ := ih next hnext_feas hl_dem
-    refine ⟨hres_feas, hres_next.trans hnext_init, ?_⟩
-    rintro π (rfl | hπ)
-    · exact hres_next.trans hnext_cand
-    · exact hres_l π hπ
-
-/-- `Bot-approx` always returns a feasible schedule for `Multi_Bot`. -/
-theorem botApprox_feasible (inst : MultiBotInstance) :
-    ScheduleFeasible inst (botApprox inst) := by
-  obtain ⟨xStar, hxStar⟩ := exists_optSchedule inst
-  have hspec := buildPackingCollection_spec inst hxStar
-  have hfirst : ScheduleFeasible inst (lptScheduleOfPacking inst (solveMultiBot1P inst)) :=
-    scheduleFeasible_lptScheduleOfPacking inst (solveMultiBot1P_spec inst).1
-  have htail : ∀ π ∈ (List.range (3 * inst.P - 1)).filterMap
-      (fun i ↦ botProgDyn inst (i + 1)), PackingSatisfiesDemands inst π :=
-    fun π hπ ↦ hspec.1 π (List.mem_cons_of_mem _ hπ)
-  exact (foldl_minSchedule_spec inst _ _ hfirst htail).1
-
-/-- **Theorem 2 (`th:main`, integer form, `main.tex:338-350`)**: For every `Multi_Bot` instance,
-`Bot-approx` produces a feasible schedule with `3 · H ≤ 4 · H*`. -/
-theorem botApprox_four_thirds_approx (inst : MultiBotInstance) :
-    3 * scheduleMakespan (botApprox inst) ≤ 4 * optH inst := by
-  obtain ⟨xStar, hxStar⟩ := exists_optSchedule inst
-  have hspec := buildPackingCollection_spec inst hxStar
-  have hfirst : ScheduleFeasible inst (lptScheduleOfPacking inst (solveMultiBot1P inst)) :=
-    scheduleFeasible_lptScheduleOfPacking inst (solveMultiBot1P_spec inst).1
-  have htail : ∀ π ∈ (List.range (3 * inst.P - 1)).filterMap
-      (fun i ↦ botProgDyn inst (i + 1)), PackingSatisfiesDemands inst π :=
-    fun π hπ ↦ hspec.1 π (List.mem_cons_of_mem _ hπ)
-  have hfold := foldl_minSchedule_spec inst _ _ hfirst htail
-  have hle_all : ∀ π ∈ buildPackingCollection inst,
-      scheduleMakespan (botApprox inst) ≤ scheduleMakespan (lptScheduleOfPacking inst π) := by
-    intro π hπ
-    rcases List.mem_cons.mp hπ with rfl | hmem
-    · exact hfold.2.1
-    · exact hfold.2.2 π hmem
-  by_cases hH : 3 * inst.P ≤ optH inst
-  · obtain ⟨π, hπ_mem, hπ_vol⟩ := hspec.2.1
-    have hπ_dem := hspec.1 π hπ_mem
-    have hth3 := (lpt_approx_large_optH inst hxStar hπ_dem hπ_vol hH).2
-    have hle := hle_all π hπ_mem
-    omega
-  · have hHlt : optH inst < 3 * inst.P := Nat.lt_of_not_ge hH
-    obtain ⟨π', hπ'_mem, hπ'_vol, hπ'_max, hπ'_scale⟩ := hspec.2.2 hHlt
-    have hπ'_dem := hspec.1 π' hπ'_mem
-    have hth4 := (lpt_approx_small_optH inst hxStar hπ'_dem hπ'_vol hπ'_max hπ'_scale hHlt).2
-    have hle := hle_all π' hπ'_mem
-    omega
-
-/-- **Theorem 2 (`th:main`, rational form, `main.tex:338-350`)**: `Bot-approx` produces a feasible
-schedule whose makespan satisfies `H ≤ (4/3) · H*`. -/
-theorem botApprox_four_thirds_approx_rat (inst : MultiBotInstance) :
-    ScheduleFeasible inst (botApprox inst) ∧
-      (scheduleMakespan (botApprox inst) : ℚ) ≤ (4 / 3 : ℚ) * (optH inst : ℚ) := by
-  have hnat := botApprox_four_thirds_approx inst
-  have hq : (3 : ℚ) * (scheduleMakespan (botApprox inst) : ℚ) ≤ (4 : ℚ) * (optH inst : ℚ) := by
-    exact_mod_cast hnat
-  exact ⟨botApprox_feasible inst, by linarith⟩
-
-/-! ### Polynomial-time operation count for `Bot-approx` (`th:main`, Section 3.1) -/
-
-/-- Exact arithmetic/comparison operation count of Steps 2 & 3 on a single packing with `N`
-`IMS` items on `T` periods: creating the `N` items from `(P, K)` pairs, sorting `N` items
-(`≤ N²` comparisons), greedily assigning each item to the minimum-load period (`N · T`), and
-recovering the `Multi_Bot` schedule (`N`). -/
+/-- Closed-form operation count of Steps 2 & 3 on a single packing with `N` `IMS` items on
+`T` periods: creating the `N` items from `(P, K)` pairs, sorting `N` items (`≤ N²` comparisons),
+greedily assigning each item to the minimum-load period (`N · T`), and recovering the
+`Multi_Bot` schedule (`N`). -/
 @[expose] def lptPackingOps (K P T N : ℕ) : ℕ :=
   P * K + N + N ^ 2 + N * T + N
 
-/-- Instance-dependent total operation count of `Bot-approx` across Steps 1–3: Step 1
+/-- Instance-dependent closed-form total operation count of `Bot-approx` across Steps 1–3: Step 1
 (`buildPackingCollectionOps`) plus Steps 2 & 3 (`lptPackingOps`) summed over every packing
 `π ∈ buildPackingCollection inst`, plus comparing the `|Π|` makespans. -/
 @[expose] def botApproxActualOps (inst : MultiBotInstance) : ℕ :=
@@ -462,37 +799,6 @@ theorem botApproxActualOps_le (inst : MultiBotInstance) :
     550 * (K ^ 2 * P ^ 3 * T ^ 2 + K * P ^ 3 * T ^ 3 + K * P ^ 7)
   omega
 
-/-- **Theorem 2 (`th:main`, polynomial complexity, `main.tex:338-350`)**: The complete
-`Bot-approx` algorithm runs in polynomial time `O(K² P³ T² + K P³ T³ + K P⁷)`
-(`Cslib.CostIsBigO`). -/
-theorem botApprox_cost_isBigO :
-    Cslib.CostIsBigO Filter.atTop
-      (fun s : ℕ × ℕ × ℕ ↦
-        ((s.1 ^ 2 * s.2.1 ^ 3 * s.2.2 ^ 2 + s.1 * s.2.1 ^ 3 * s.2.2 ^ 3 +
-          s.1 * s.2.1 ^ 7 : ℕ) : ℝ))
-      (fun inst : MultiBotInstance ↦ (inst.K, inst.P, inst.T))
-      (fun inst ↦ botApproxActualOps inst) := by
-  refine Cslib.CostIsBigO.of_le_nat
-    (F := fun s : ℕ × ℕ × ℕ ↦
-      550 * (s.1 ^ 2 * s.2.1 ^ 3 * s.2.2 ^ 2 + s.1 * s.2.1 ^ 3 * s.2.2 ^ 3 +
-        s.1 * s.2.1 ^ 7)) ?_ ?_ ?_
-  · intro a b hab
-    exact Nat.mul_le_mul_left 550
-      (Nat.add_le_add
-        (Nat.add_le_add
-          (Nat.mul_le_mul (Nat.mul_le_mul (Nat.pow_le_pow_left hab.1 2)
-              (Nat.pow_le_pow_left hab.2.1 3))
-            (Nat.pow_le_pow_left hab.2.2 2))
-          (Nat.mul_le_mul (Nat.mul_le_mul hab.1 (Nat.pow_le_pow_left hab.2.1 3))
-            (Nat.pow_le_pow_left hab.2.2 3)))
-        (Nat.mul_le_mul hab.1 (Nat.pow_le_pow_left hab.2.1 7)))
-  · refine Asymptotics.IsBigO.of_bound 550 ?_
-    filter_upwards with s
-    rw [Real.norm_of_nonneg (by positivity), Real.norm_of_nonneg (by positivity)]
-    push_cast
-    exact le_rfl
-  · intro inst
-    exact botApproxActualOps_le inst
 
 /-! ### Concrete non-degenerate joint non-vacuity witnesses (`main.tex:153,180,221`) -/
 

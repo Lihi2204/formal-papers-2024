@@ -1,5 +1,7 @@
 # On Axial Algebras with $3$ Eigenvalues (`arXiv:2410.02034`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`) of Vsevolod A. Afanasev, *"On axial algebras with $3$ eigenvalues"* (`arXiv:2410.02034`, DOI [`10.1016/j.jalgebra.2026.06.008`](https://doi.org/10.1016/j.jalgebra.2026.06.008), Journal of Algebra, 2026; compiled source `Updated3EignForArxiv.tex`), proving all compiled definitions, lemmas, propositions, corollaries, and theorems across Sections 1–3 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero megatheorem axioms.
 
 ## Conditional Hypotheses
@@ -77,7 +79,7 @@ During formalization of `arXiv:2410.02034` (`Updated3EignForArxiv.tex`), six loc
 - **Title**: *On axial algebras with $3$ eigenvalues*
 - **Author(s)**: Vsevolod A. Afanasev
 - **Copyright**: Copyright © 2026 Vsevolod A. Afanasev (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.02034 (`arXiv:2410.02034`); DOI: https://doi.org/10.1016/j.jalgebra.2026.06.008; Elsevier Mathematics Journals
+- **Source**: https://arxiv.org/abs/2410.02034 (`arXiv:2410.02034v2`); DOI: https://doi.org/10.1016/j.jalgebra.2026.06.008; Elsevier Mathematics Journals
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -24,8 +24,11 @@ import TauCeti.Analysis.Matrix.SingularValues
 
 Formalization of Appendix B Theorems B.14 (convex and limiting subdifferential characterization)
 and B.15 (extended-real differentiability and Frobenius gradient formula, together with globally
-finite real specializations and extended-real convex barrier witnesses `barrierNormSq`) of Nenov,
-Haider, and Balazs (`arXiv:2410.00169v1`), under standard Lean axioms.
+finite real specializations `differentiableAt_comp_singularValuesVec_real_iff_paper`,
+`hasFDerivAt_comp_singularValuesVec_real_paper`,
+`hasGradientAt_and_gradient_comp_singularValuesVec_real_paper`, and extended-real convex barrier
+witnesses `barrierNormSq`) of Nenov, Haider, and Balazs (`arXiv:2410.00169v1`), under standard
+Lean axioms.
 -/
 
 open Filter Set

@@ -28,7 +28,7 @@ This module formalizes Section 2.2 (`lines 223–250`) of Thomas Karam, *On smal
 without pseudorandomness* (`arXiv:2405.04391v1`), over prime fields `ZMod p` (`p ≥ 3`) under
 standard Lean axioms:
 
-1. **Example 4 (`\label{Example 4}`, `lines 227–239`)**: Whenever `p ≥ 3` is prime, `r ≥ 1`,
+1. **Example 2.4 (`lines 227–239`)**: Whenever `p ≥ 3` is prime, `r ≥ 1`,
    `k ≥ 2 * r`, `T ≥ 2 * r`, and `p ^ (2 * r) * (k * T) ^ r < p ^ T`, greedy avoidance of
    radius-`(r - 1)` Hamming balls around `(r - 1)`-sparse combinations constructs tail linear
    forms `ψ : Fin k → (Fin (k + T) → ZMod p) →ₗ[ZMod p] ZMod p` supported inside
@@ -54,7 +54,7 @@ standard Lean axioms:
 
 ## Source correspondence
 
-* Section 2.2, Example 4 (`\label{Example 4}`, `lines 227–239`) ↔
+* Section 2.2, Example 2.4 (`lines 227–239`) ↔
   `exists_example4_separated_forms`, `exists_example4_cubeDensity_ge`,
   `eventually_exists_example4_cubeDensity_ge_rpow`.
 * Section 2.2, Remark (`lines 246–250`) ↔ `example4_tail_surjective_on_boolCube`,

@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2403.18685v1`: Sample Representativeness in Multivariate Symmetrical Uncertainty for Feature Selection
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the Master's thesis by Gustavo Daniel Sosa Cabrera (*Representatividad Muestral en la Incertidumbre Simétrica Multivariada para la Selección de Atributos*, PEC / Universidad Nacional de Asunción, 2017; `arXiv:2403.18685v1`, Spanish original). Every declaration is formalized in idiomatic English inside `namespace Papers.arxiv_2403_18685` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero external megatheorems.
 
 ## Source & Attribution

@@ -36,7 +36,7 @@ This module establishes the foundational definitions and basic theorems from Sec
   (Definition 2), and norm identities (Definition 3).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2405_13163
 
@@ -44,14 +44,6 @@ namespace Papers.arxiv_2405_13163
 number ring `SplitComplex R`. -/
 abbrev HyperbolicSpinor (R : Type*) [CommRing R] :=
   Fin 2 → SplitComplex R
-
-end Papers.arxiv_2405_13163
-
-end
-
-public section
-
-namespace Papers.arxiv_2405_13163
 
 open Matrix
 

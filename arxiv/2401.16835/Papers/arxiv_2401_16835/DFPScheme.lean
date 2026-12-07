@@ -30,10 +30,10 @@ Schrödinger equation (NCNLS) with time-dependent coefficients $p(t), q(t), r(t)
    $\bar{\partial} U^n = k_n^{-1}(U^{n+1} - U^n)$ and
    $U^{n+1/2} = \frac{1}{2}(U^{n+1} + U^n)$ on any real vector space.
 2. **Modified DFP scheme (`IsDFPStep`, `IsDFPSolution`)**: single-step and multi-step fully
-   implicit finite element discretization in `ComplexDirichletFESpace hmesh ℓ` using the
-   discrete $L^2$-projection `l2Projection` and discrete negative Laplacian
-   `negDiscreteLaplacian_of_fe`, together with its variational test-function characterization
-   `dfp_step_tested`.
+   implicit finite element discretization in `ComplexDirichletFESpace T ℓ` (for any conforming
+   simplicial `ℙ^ℓ` or cube `ℚ^ℓ` partition `T : ConformingPartition Ω`) using the discrete
+   $L^2$-projection `l2Projection` and discrete negative Laplacian `negDiscreteLaplacianOfFE`,
+   together with its variational test-function characterization `dfp_step_tested`.
 3. **Discrete mass balance and conservation (`dfp_mass_backward_diff`, `dfp_local_mass_balance`,
    `dfp_mass_conserved`)**: exact step-wise mass variation
    $\|U_h^{n+1}\|^2 = \|U_h^n\|^2 - 2 k_n r_{n+1/2}\|U_h^{n+1/2}\|^2$ and global conservation
@@ -98,21 +98,20 @@ theorem dfpMidpoint_eq {V : Type*} [AddCommGroup V] [Module ℝ V] (u_curr u_nex
 
 section FESpacePointwise
 
-variable {d : ℕ} [NeZero d] {Ω : Set Euc[d]} {mesh : Finset MeshSimplex[d]} {σ Q : ℝ}
-  {hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q} {ℓ : ℕ}
+variable {d : ℕ} [NeZero d] {Ω : Set Euc[d]} {T : ConformingPartition Ω} {ℓ : ℕ}
 
-theorem dfpBackwardDiff_coe_apply (k : ℝ) (u_curr u_next : ComplexDirichletFESpace hmesh ℓ)
+theorem dfpBackwardDiff_coe_apply (k : ℝ) (u_curr u_next : ComplexDirichletFESpace T ℓ)
     (x : Euc[d]) :
     dfpBackwardDiff k u_curr u_next x = ((k⁻¹ : ℝ) : ℂ) * (u_next x - u_curr x) := by
   simp [dfpBackwardDiff]
   ring
 
-theorem dfpMidpoint_coe_apply (u_curr u_next : ComplexDirichletFESpace hmesh ℓ) (x : Euc[d]) :
+theorem dfpMidpoint_coe_apply (u_curr u_next : ComplexDirichletFESpace T ℓ) (x : Euc[d]) :
     dfpMidpoint u_curr u_next x = ((1 / 2 : ℝ) : ℂ) * (u_next x + u_curr x) := by
   simp [dfpMidpoint]
   ring
 
-theorem dfpBackwardDiff_gradFE (k : ℝ) (u_curr u_next : ComplexDirichletFESpace hmesh ℓ)
+theorem dfpBackwardDiff_gradFE (k : ℝ) (u_curr u_next : ComplexDirichletFESpace T ℓ)
     (x : Euc[d]) :
     (dfpBackwardDiff k u_curr u_next).gradFE x =
       ((k⁻¹ : ℝ) : ℂ) • (u_next.gradFE x - u_curr.gradFE x) := by
@@ -123,7 +122,7 @@ theorem dfpBackwardDiff_gradFE (k : ℝ) (u_curr u_next : ComplexDirichletFESpac
       ComplexDirichletFESpace.coe_sub, Pi.smul_apply, Pi.sub_apply, smul_eq_mul]
   rw [hsmul, ComplexDirichletFESpace.gradFE_smul, ComplexDirichletFESpace.gradFE_sub]
 
-theorem dfpMidpoint_gradFE (u_curr u_next : ComplexDirichletFESpace hmesh ℓ) (x : Euc[d]) :
+theorem dfpMidpoint_gradFE (u_curr u_next : ComplexDirichletFESpace T ℓ) (x : Euc[d]) :
     (dfpMidpoint u_curr u_next).gradFE x =
       ((1 / 2 : ℝ) : ℂ) • (u_next.gradFE x + u_curr.gradFE x) := by
   have hsmul : dfpMidpoint u_curr u_next = ((1 / 2 : ℝ) : ℂ) • (u_next + u_curr) := by
@@ -141,59 +140,58 @@ end DiscreteTimeOps
 
 section DFPSchemeDefs
 
-variable {d : ℕ} [NeZero d] {Ω : Set Euc[d]} {mesh : Finset MeshSimplex[d]} {σ Q : ℝ}
-  {hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q} {ℓ : ℕ}
+variable {d : ℕ} [NeZero d] {Ω : Set Euc[d]} {T : ConformingPartition Ω} {ℓ : ℕ}
 
 /-- Single step of the modified Delfour--Fortin--Payre (DFP) fully discrete scheme:
 `∂̄ U^n + i p_{n+1/2} (-Δ_h U^{n+1/2}) - i (q_{n+1/2}/2) P_h((|U^{n+1}|^2 + |U^n|^2) U^{n+1/2})
  + r_{n+1/2} U^{n+1/2} = 0`. -/
 def IsDFPStep (k_n p_mid q_mid r_mid : ℝ)
-    (U_curr U_next : ComplexDirichletFESpace hmesh ℓ) : Prop :=
+    (U_curr U_next : ComplexDirichletFESpace T ℓ) : Prop :=
   let U_half := dfpMidpoint U_curr U_next
   dfpBackwardDiff k_n U_curr U_next +
-    Complex.I • ((p_mid : ℂ) • negDiscreteLaplacian_of_fe hmesh ℓ U_half) -
+    Complex.I • ((p_mid : ℂ) • negDiscreteLaplacianOfFE T ℓ U_half) -
     Complex.I • (((q_mid / 2 : ℝ) : ℂ) •
-      l2Projection hmesh ℓ
+      l2Projection T ℓ
         (fun x ↦ (((‖U_next x‖ ^ 2 + ‖U_curr x‖ ^ 2 : ℝ) : ℂ) * U_half x))) +
     ((r_mid : ℂ) • U_half) = 0
 
 theorem isDFPStep_def (k_n p_mid q_mid r_mid : ℝ)
-    (U_curr U_next : ComplexDirichletFESpace hmesh ℓ) :
+    (U_curr U_next : ComplexDirichletFESpace T ℓ) :
     IsDFPStep k_n p_mid q_mid r_mid U_curr U_next ↔
       let U_half := dfpMidpoint U_curr U_next
       dfpBackwardDiff k_n U_curr U_next +
-        Complex.I • ((p_mid : ℂ) • negDiscreteLaplacian_of_fe hmesh ℓ U_half) -
+        Complex.I • ((p_mid : ℂ) • negDiscreteLaplacianOfFE T ℓ U_half) -
         Complex.I • (((q_mid / 2 : ℝ) : ℂ) •
-          l2Projection hmesh ℓ
+          l2Projection T ℓ
             (fun x ↦ (((‖U_next x‖ ^ 2 + ‖U_curr x‖ ^ 2 : ℝ) : ℂ) * U_half x))) +
         ((r_mid : ℂ) • U_half) = 0 :=
   Iff.rfl
 
-/-- Multi-step discrete trajectory `U : ℕ → ComplexDirichletFESpace hmesh ℓ` solving the modified
-DFP scheme over `N` steps from `U 0 = l2Projection hmesh ℓ u₀`. -/
+/-- Multi-step discrete trajectory `U : ℕ → ComplexDirichletFESpace T ℓ` solving the modified
+DFP scheme over `N` steps from `U 0 = l2Projection T ℓ u₀`. -/
 def IsDFPSolution (N : ℕ) (k p_mid q_mid r_mid : ℕ → ℝ) (u₀ : Euc[d] → ℂ)
-    (U : ℕ → ComplexDirichletFESpace hmesh ℓ) : Prop :=
-  U 0 = l2Projection hmesh ℓ u₀ ∧
+    (U : ℕ → ComplexDirichletFESpace T ℓ) : Prop :=
+  U 0 = l2Projection T ℓ u₀ ∧
     ∀ n < N, IsDFPStep (k n) (p_mid n) (q_mid n) (r_mid n) (U n) (U (n + 1))
 
 theorem isDFPSolution_def (N : ℕ) (k p_mid q_mid r_mid : ℕ → ℝ) (u₀ : Euc[d] → ℂ)
-    (U : ℕ → ComplexDirichletFESpace hmesh ℓ) :
+    (U : ℕ → ComplexDirichletFESpace T ℓ) :
     IsDFPSolution N k p_mid q_mid r_mid u₀ U ↔
-      U 0 = l2Projection hmesh ℓ u₀ ∧
+      U 0 = l2Projection T ℓ u₀ ∧
         ∀ n < N, IsDFPStep (k n) (p_mid n) (q_mid n) (r_mid n) (U n) (U (n + 1)) :=
   Iff.rfl
 
 private lemma integrableOn_conj_mul_of_continuousOn
-    (hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q)
+    (T : ConformingPartition Ω)
     {f : Euc[d] → ℂ} (hf : ContinuousOn f (closure Ω))
-    (ψ : ComplexDirichletFESpace hmesh ℓ) :
+    (ψ : ComplexDirichletFESpace T ℓ) :
     IntegrableOn (fun x ↦ f x * starRingEnd ℂ (ψ x)) Ω volume := by
   have hc : ContinuousOn (fun x ↦ f x * starRingEnd ℂ (ψ x)) (closure Ω) :=
     hf.mul (Complex.continuous_conj.comp_continuousOn ψ.continuousOn_closure)
-  exact (hc.integrableOn_compact hmesh.isCompact_closure).mono_set subset_closure
+  exact (hc.integrableOn_compact T.isCompact_closure).mono_set subset_closure
 
 private lemma dfpNonlinear_continuousOn
-    (U_curr U_next : ComplexDirichletFESpace hmesh ℓ) :
+    (U_curr U_next : ComplexDirichletFESpace T ℓ) :
     ContinuousOn
       (fun x ↦ (((‖U_next x‖ ^ 2 + ‖U_curr x‖ ^ 2 : ℝ) : ℂ) *
         dfpMidpoint U_curr U_next x)) (closure Ω) := by
@@ -204,22 +202,22 @@ private lemma dfpNonlinear_continuousOn
   exact hnorm.mul (dfpMidpoint U_curr U_next).continuousOn_closure
 
 private lemma dfpNonlinear_memLp
-    (hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q)
-    (U_curr U_next : ComplexDirichletFESpace hmesh ℓ) :
+    (T : ConformingPartition Ω)
+    (U_curr U_next : ComplexDirichletFESpace T ℓ) :
     MemLp
       (fun x ↦ (((‖U_next x‖ ^ 2 + ‖U_curr x‖ ^ 2 : ℝ) : ℂ) *
         dfpMidpoint U_curr U_next x)) 2 (volume.restrict Ω) := by
-  have hfin : IsFiniteMeasure (volume.restrict Ω) := ⟨by simp [hmesh.isBounded.measure_lt_top]⟩
-  exact (TauCeti.memLp_top_of_continuousOn_closure (Ω := ⟨Ω, hmesh.isOpen⟩) volume
-    hmesh.isBounded (dfpNonlinear_continuousOn U_curr U_next)).mono_exponent
+  have hfin : IsFiniteMeasure (volume.restrict Ω) := ⟨by simp [T.isBounded.measure_lt_top]⟩
+  exact (TauCeti.memLp_top_of_continuousOn_closure (Ω := ⟨Ω, T.isOpen⟩) volume
+    T.isBounded (dfpNonlinear_continuousOn U_curr U_next)).mono_exponent
     (μ := volume.restrict Ω) le_top
 
 /-- Variational test-function identity obtained by taking the `L^2(Ω)` inner product of the
-modified DFP scheme equation with `ψ : ComplexDirichletFESpace hmesh ℓ`. -/
+modified DFP scheme equation with `ψ : ComplexDirichletFESpace T ℓ`. -/
 theorem dfp_step_tested {k_n p_mid q_mid r_mid : ℝ}
-    {U_curr U_next : ComplexDirichletFESpace hmesh ℓ}
+    {U_curr U_next : ComplexDirichletFESpace T ℓ}
     (hstep : IsDFPStep k_n p_mid q_mid r_mid U_curr U_next)
-    (ψ : ComplexDirichletFESpace hmesh ℓ) :
+    (ψ : ComplexDirichletFESpace T ℓ) :
     let U_half := dfpMidpoint U_curr U_next
     (∫ x in Ω, dfpBackwardDiff k_n U_curr U_next x * starRingEnd ℂ (ψ x)) +
       Complex.I * (p_mid : ℂ) * (∫ x in Ω, ⟪ψ.gradFE x, U_half.gradFE x⟫_ℂ) -
@@ -230,8 +228,8 @@ theorem dfp_step_tested {k_n p_mid q_mid r_mid : ℝ}
   dsimp only
   set U_half := dfpMidpoint U_curr U_next
   set W := dfpBackwardDiff k_n U_curr U_next
-  set L := negDiscreteLaplacian_of_fe hmesh ℓ U_half
-  set P := l2Projection hmesh ℓ
+  set L := negDiscreteLaplacianOfFE T ℓ U_half
+  set P := l2Projection T ℓ
     (fun x ↦ (((‖U_next x‖ ^ 2 + ‖U_curr x‖ ^ 2 : ℝ) : ℂ) * U_half x))
   have h0 : (W + Complex.I • ((p_mid : ℂ) • L) -
       Complex.I • (((q_mid / 2 : ℝ) : ℂ) • P) + ((r_mid : ℂ) • U_half)) = 0 := hstep
@@ -253,17 +251,17 @@ theorem dfp_step_tested {k_n p_mid q_mid r_mid : ℝ}
     simp only [ComplexDirichletFESpace.coe_add, ComplexDirichletFESpace.coe_sub,
       ComplexDirichletFESpace.coe_smul, Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
     ring
-  have hW := integrableOn_conj_mul_of_continuousOn hmesh W.continuousOn_closure ψ
-  have hL := (integrableOn_conj_mul_of_continuousOn hmesh L.continuousOn_closure ψ).const_mul
+  have hW := integrableOn_conj_mul_of_continuousOn T W.continuousOn_closure ψ
+  have hL := (integrableOn_conj_mul_of_continuousOn T L.continuousOn_closure ψ).const_mul
     (Complex.I * (p_mid : ℂ))
-  have hP := (integrableOn_conj_mul_of_continuousOn hmesh P.continuousOn_closure ψ).const_mul
+  have hP := (integrableOn_conj_mul_of_continuousOn T P.continuousOn_closure ψ).const_mul
     (Complex.I * ((q_mid / 2 : ℝ) : ℂ))
-  have hU := (integrableOn_conj_mul_of_continuousOn hmesh U_half.continuousOn_closure ψ).const_mul
+  have hU := (integrableOn_conj_mul_of_continuousOn T U_half.continuousOn_closure ψ).const_mul
     (r_mid : ℂ)
   rw [hpt, integral_add _ hU, integral_sub _ hP, integral_add hW hL,
     integral_const_mul, integral_const_mul, integral_const_mul,
-    negDiscreteLaplacian_of_fe_spec_complex hmesh ℓ U_half ψ,
-    l2Projection_spec_complex hmesh ℓ (dfpNonlinear_memLp hmesh U_curr U_next) ψ] at hint_zero
+    negDiscreteLaplacian_of_fe_spec_complex T ℓ U_half ψ,
+    l2Projection_spec_complex T ℓ (dfpNonlinear_memLp T U_curr U_next) ψ] at hint_zero
   · simpa only [mul_assoc] using hint_zero
   · exact hW.add hL
   · exact (hW.add hL).sub hP
@@ -292,22 +290,21 @@ private lemma add_mul_conj_sub_re (a b : ℂ) :
       (b + a) * starRingEnd ℂ (b - a) := by simp [mul_comm]
   rw [← hc, Complex.conj_re, sub_mul_conj_add_re]
 
-variable {d : ℕ} [NeZero d] {Ω : Set Euc[d]} {mesh : Finset MeshSimplex[d]} {σ Q : ℝ}
-  {hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q} {ℓ : ℕ}
+variable {d : ℕ} [NeZero d] {Ω : Set Euc[d]} {T : ConformingPartition Ω} {ℓ : ℕ}
 
-private lemma integrableOn_norm_sq_fe (u : ComplexDirichletFESpace hmesh ℓ) :
+private lemma integrableOn_norm_sq_fe (u : ComplexDirichletFESpace T ℓ) :
     IntegrableOn (fun x ↦ ‖u x‖ ^ 2) Ω volume :=
   (((u.continuousOn_closure.norm.pow 2)).integrableOn_compact
-    hmesh.isCompact_closure).mono_set subset_closure
+    T.isCompact_closure).mono_set subset_closure
 
-private lemma integrableOn_nonlin_norm_sq (U_curr U_next U_half : ComplexDirichletFESpace hmesh ℓ) :
+private lemma integrableOn_nonlin_norm_sq (U_curr U_next U_half : ComplexDirichletFESpace T ℓ) :
     IntegrableOn (fun x ↦ (‖U_next x‖ ^ 2 + ‖U_curr x‖ ^ 2) * ‖U_half x‖ ^ 2) Ω volume :=
   ((((U_next.continuousOn_closure.norm.pow 2).add
     (U_curr.continuousOn_closure.norm.pow 2)).mul
     (U_half.continuousOn_closure.norm.pow 2)).integrableOn_compact
-    hmesh.isCompact_closure).mono_set subset_closure
+    T.isCompact_closure).mono_set subset_closure
 
-private lemma integral_conj_mul_self (u : ComplexDirichletFESpace hmesh ℓ) :
+private lemma integral_conj_mul_self (u : ComplexDirichletFESpace T ℓ) :
     ∫ x in Ω, u x * starRingEnd ℂ (u x) = ((‖u‖ ^ 2 : ℝ) : ℂ) := by
   have hpt : (fun x : Euc[d] ↦ u x * starRingEnd ℂ (u x)) =
       fun x ↦ Complex.ofRealCLM (‖u x‖ ^ 2) := by
@@ -316,7 +313,7 @@ private lemma integral_conj_mul_self (u : ComplexDirichletFESpace hmesh ℓ) :
     ComplexDirichletFESpace.norm_sq_eq_setIntegral]
   rfl
 
-private lemma integral_inner_gradFE_self (u : ComplexDirichletFESpace hmesh ℓ) :
+private lemma integral_inner_gradFE_self (u : ComplexDirichletFESpace T ℓ) :
     ∫ x in Ω, ⟪u.gradFE x, u.gradFE x⟫_ℂ = (u.gradNormSq : ℂ) := by
   have hpt : (fun x : Euc[d] ↦ ⟪u.gradFE x, u.gradFE x⟫_ℂ) =
       fun x ↦ Complex.ofRealCLM (‖u.gradFE x‖ ^ 2) := by
@@ -326,7 +323,7 @@ private lemma integral_inner_gradFE_self (u : ComplexDirichletFESpace hmesh ℓ)
     ComplexDirichletFESpace.gradNormSq_def]
   rfl
 
-private lemma integral_nonlin_self (U_curr U_next U_half : ComplexDirichletFESpace hmesh ℓ) :
+private lemma integral_nonlin_self (U_curr U_next U_half : ComplexDirichletFESpace T ℓ) :
     ∫ x in Ω, ((‖U_next x‖ ^ 2 + ‖U_curr x‖ ^ 2 : ℝ) : ℂ) *
       U_half x * starRingEnd ℂ (U_half x) =
       ((∫ x in Ω, (‖U_next x‖ ^ 2 + ‖U_curr x‖ ^ 2) * ‖U_half x‖ ^ 2 : ℝ) : ℂ) := by
@@ -340,7 +337,7 @@ private lemma integral_nonlin_self (U_curr U_next U_half : ComplexDirichletFESpa
 /-- Backward time difference of discrete mass for the modified DFP scheme:
 `∂̄ (‖U_curr‖^2) = -2 r_{n+1/2} ‖U^{n+1/2}‖^2`. -/
 theorem dfp_mass_backward_diff {k_n p_mid q_mid r_mid : ℝ}
-    {U_curr U_next : ComplexDirichletFESpace hmesh ℓ}
+    {U_curr U_next : ComplexDirichletFESpace T ℓ}
     (hstep : IsDFPStep k_n p_mid q_mid r_mid U_curr U_next) :
     dfpBackwardDiff k_n (‖U_curr‖ ^ 2) (‖U_next‖ ^ 2) =
       -2 * r_mid * ‖dfpMidpoint U_curr U_next‖ ^ 2 := by
@@ -351,7 +348,7 @@ theorem dfp_mass_backward_diff {k_n p_mid q_mid r_mid : ℝ}
   have h1 : (∫ x in Ω, dfpBackwardDiff k_n U_curr U_next x * starRingEnd ℂ (U_half x)).re =
       (k_n⁻¹ * (1 / 2 : ℝ)) * (‖U_next‖ ^ 2 - ‖U_curr‖ ^ 2) := by
     have hcomm := Complex.reCLM.integral_comp_comm
-      (integrableOn_conj_mul_of_continuousOn hmesh
+      (integrableOn_conj_mul_of_continuousOn T
         (dfpBackwardDiff k_n U_curr U_next).continuousOn_closure U_half)
     simp only [Complex.reCLM_apply] at hcomm
     rw [← hcomm]
@@ -378,10 +375,10 @@ theorem dfp_mass_backward_diff {k_n p_mid q_mid r_mid : ℝ}
   rw [dfpBackwardDiff_eq, smul_eq_mul]
   linarith
 
-/-- Local discrete mass balance (`main.tex:460`, `\eqref{dmbl}`):
+/-- Local discrete mass balance (`main.tex:460`, Eq. (3.6)):
 `‖U_next‖^2 = ‖U_curr‖^2 - 2 k_n r_{n+1/2} ‖U^{n+1/2}‖^2`. -/
 theorem dfp_local_mass_balance {k_n p_mid q_mid r_mid : ℝ}
-    {U_curr U_next : ComplexDirichletFESpace hmesh ℓ}
+    {U_curr U_next : ComplexDirichletFESpace T ℓ}
     (hk : k_n ≠ 0)
     (hstep : IsDFPStep k_n p_mid q_mid r_mid U_curr U_next) :
     ‖U_next‖ ^ 2 = ‖U_curr‖ ^ 2 - 2 * k_n * r_mid * ‖dfpMidpoint U_curr U_next‖ ^ 2 := by
@@ -394,7 +391,7 @@ theorem dfp_local_mass_balance {k_n p_mid q_mid r_mid : ℝ}
 /-- Global discrete mass conservation (`main.tex:460`): when `r_mid = 0` across steps,
 `‖U n‖^2 = ‖U 0‖^2` for all `n ≤ N`. -/
 theorem dfp_mass_conserved {N : ℕ} {k p_mid q_mid r_mid : ℕ → ℝ}
-    {U : ℕ → ComplexDirichletFESpace hmesh ℓ}
+    {U : ℕ → ComplexDirichletFESpace T ℓ}
     (hk : ∀ m < N, k m ≠ 0)
     (hr : ∀ m < N, r_mid m = 0)
     (hsteps : ∀ m < N, IsDFPStep (k m) (p_mid m) (q_mid m) (r_mid m) (U m) (U (m + 1))) :
@@ -426,63 +423,60 @@ private lemma inner_sub_add_re {E : Type*} [NormedAddCommGroup E] [InnerProductS
     inner_self_eq_norm_sq_to_K, inner_self_eq_norm_sq_to_K]
   simp [← Complex.ofReal_pow]
 
-variable {d : ℕ} [NeZero d] {Ω : Set Euc[d]} {mesh : Finset MeshSimplex[d]} {σ Q : ℝ}
-  {hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q} {ℓ : ℕ}
+variable {d : ℕ} [NeZero d] {Ω : Set Euc[d]} {T : ConformingPartition Ω} {ℓ : ℕ}
 
-private lemma integrableOn_l4_fe (u : ComplexDirichletFESpace hmesh ℓ) :
+private lemma integrableOn_l4_fe (u : ComplexDirichletFESpace T ℓ) :
     IntegrableOn (fun x ↦ ‖u x‖ ^ 4) Ω volume :=
   (((u.continuousOn_closure.norm.pow 4)).integrableOn_compact
-    hmesh.isCompact_closure).mono_set subset_closure
+    T.isCompact_closure).mono_set subset_closure
 
-private lemma integrableOn_scalarGrad_inner (a b : RealDirichletFESpace hmesh ℓ) :
+private lemma integrableOn_scalarGrad_inner (a b : RealDirichletFESpace T ℓ) :
     IntegrableOn (fun x ↦
-      ⟪(a : FiniteElement.ConformingScalarFE hmesh ℓ).grad x,
-        (b : FiniteElement.ConformingScalarFE hmesh ℓ).grad x⟫_ℝ) Ω volume := by
-  have ha := FiniteElement.memLp_piecewiseGrad hmesh
-    (FiniteElement.ConformingFE.toSubmoduleLM (a : FiniteElement.ConformingScalarFE hmesh ℓ))
-  have hb := FiniteElement.memLp_piecewiseGrad hmesh
-    (FiniteElement.ConformingFE.toSubmoduleLM (b : FiniteElement.ConformingScalarFE hmesh ℓ))
+      ⟪(a : ConformingScalarSpace T ℓ).grad x,
+        (b : ConformingScalarSpace T ℓ).grad x⟫_ℝ) Ω volume := by
+  have ha := ConformingScalarSpace.memLp_grad (a : ConformingScalarSpace T ℓ)
+  have hb := ConformingScalarSpace.memLp_grad (b : ConformingScalarSpace T ℓ)
   refine (ha.norm.integrable_mul hb.norm).mono'
     (ha.aestronglyMeasurable.inner hb.aestronglyMeasurable) ?_
   filter_upwards with x
   exact norm_inner_le_norm _ _
 
-private lemma integrableOn_inner_gradFE (u v : ComplexDirichletFESpace hmesh ℓ) :
+private lemma integrableOn_inner_gradFE (u v : ComplexDirichletFESpace T ℓ) :
     IntegrableOn (fun x ↦ ⟪u.gradFE x, v.gradFE x⟫_ℂ) Ω volume := by
   have h1 := integrableOn_scalarGrad_inner v.re u.re
   have h2 := integrableOn_scalarGrad_inner v.im u.im
   have h3 := integrableOn_scalarGrad_inner v.im u.re
   have h4 := integrableOn_scalarGrad_inner v.re u.im
   have h12 : Integrable (fun x ↦
-      ⟪(v.re : FiniteElement.ConformingScalarFE hmesh ℓ).grad x,
-        (u.re : FiniteElement.ConformingScalarFE hmesh ℓ).grad x⟫_ℝ +
-      ⟪(v.im : FiniteElement.ConformingScalarFE hmesh ℓ).grad x,
-        (u.im : FiniteElement.ConformingScalarFE hmesh ℓ).grad x⟫_ℝ) (volume.restrict Ω) :=
+      ⟪(v.re : ConformingScalarSpace T ℓ).grad x,
+        (u.re : ConformingScalarSpace T ℓ).grad x⟫_ℝ +
+      ⟪(v.im : ConformingScalarSpace T ℓ).grad x,
+        (u.im : ConformingScalarSpace T ℓ).grad x⟫_ℝ) (volume.restrict Ω) :=
     h1.add h2
   have h34 : Integrable (fun x ↦
-      ⟪(v.im : FiniteElement.ConformingScalarFE hmesh ℓ).grad x,
-        (u.re : FiniteElement.ConformingScalarFE hmesh ℓ).grad x⟫_ℝ -
-      ⟪(v.re : FiniteElement.ConformingScalarFE hmesh ℓ).grad x,
-        (u.im : FiniteElement.ConformingScalarFE hmesh ℓ).grad x⟫_ℝ) (volume.restrict Ω) :=
+      ⟪(v.im : ConformingScalarSpace T ℓ).grad x,
+        (u.re : ConformingScalarSpace T ℓ).grad x⟫_ℝ -
+      ⟪(v.re : ConformingScalarSpace T ℓ).grad x,
+        (u.im : ConformingScalarSpace T ℓ).grad x⟫_ℝ) (volume.restrict Ω) :=
     h3.sub h4
   have hpt : (fun x : Euc[d] ↦ ⟪u.gradFE x, v.gradFE x⟫_ℂ) = fun x ↦
       Complex.ofRealCLM
-          (⟪(v.re : FiniteElement.ConformingScalarFE hmesh ℓ).grad x,
-              (u.re : FiniteElement.ConformingScalarFE hmesh ℓ).grad x⟫_ℝ +
-            ⟪(v.im : FiniteElement.ConformingScalarFE hmesh ℓ).grad x,
-              (u.im : FiniteElement.ConformingScalarFE hmesh ℓ).grad x⟫_ℝ) +
+          (⟪(v.re : ConformingScalarSpace T ℓ).grad x,
+              (u.re : ConformingScalarSpace T ℓ).grad x⟫_ℝ +
+            ⟪(v.im : ConformingScalarSpace T ℓ).grad x,
+              (u.im : ConformingScalarSpace T ℓ).grad x⟫_ℝ) +
         Complex.I * Complex.ofRealCLM
-          (⟪(v.im : FiniteElement.ConformingScalarFE hmesh ℓ).grad x,
-              (u.re : FiniteElement.ConformingScalarFE hmesh ℓ).grad x⟫_ℝ -
-            ⟪(v.re : FiniteElement.ConformingScalarFE hmesh ℓ).grad x,
-              (u.im : FiniteElement.ConformingScalarFE hmesh ℓ).grad x⟫_ℝ) :=
+          (⟪(v.im : ConformingScalarSpace T ℓ).grad x,
+              (u.re : ConformingScalarSpace T ℓ).grad x⟫_ℝ -
+            ⟪(v.re : ConformingScalarSpace T ℓ).grad x,
+              (u.im : ConformingScalarSpace T ℓ).grad x⟫_ℝ) :=
     funext fun x ↦ ComplexDirichletFESpace.inner_gradFE_eq_re_im u v x
   rw [hpt]
   exact (Complex.ofRealCLM.integrable_comp h12).add
     ((Complex.ofRealCLM.integrable_comp h34).const_mul Complex.I)
 
 private lemma dfp_energy_r_term {k_n p_mid q_mid r_mid : ℝ}
-    {U_curr U_next : ComplexDirichletFESpace hmesh ℓ}
+    {U_curr U_next : ComplexDirichletFESpace T ℓ}
     (hstep : IsDFPStep k_n p_mid q_mid r_mid U_curr U_next) :
     let U_half := dfpMidpoint U_curr U_next
     ((r_mid : ℂ) *
@@ -504,7 +498,7 @@ private lemma dfp_energy_r_term {k_n p_mid q_mid r_mid : ℝ}
   have hconj : ∫ x in Ω, U_half x * starRingEnd ℂ (W x) =
       starRingEnd ℂ (∫ x in Ω, W x * starRingEnd ℂ (U_half x)) := by
     rw [← integral_conj]
-    refine setIntegral_congr_fun hmesh.isOpen.measurableSet fun x _ ↦ ?_
+    refine setIntegral_congr_fun T.isOpen.measurableSet fun x _ ↦ ?_
     simp [mul_comm]
   have hneg : -(∫ x in Ω, W x * starRingEnd ℂ (U_half x)).im =
       p_mid * U_half.gradNormSq -
@@ -512,10 +506,10 @@ private lemma dfp_energy_r_term {k_n p_mid q_mid r_mid : ℝ}
     linarith
   rw [Complex.im_ofReal_mul, hconj, Complex.conj_im, hneg]
 
-/-- **Lemma 4.1** (`\label{deblDel}`, `\eqref{deblDel}`, `main.tex:462-488`):
+/-- **Lemma 4.1** (Eq. (4.2), `main.tex:462-488`):
 Local discrete energy balance law for the modified Delfour--Fortin--Payre scheme. -/
 theorem dfp_local_energy_balance {k_n p_mid q_mid r_mid : ℝ}
-    {U_curr U_next : ComplexDirichletFESpace hmesh ℓ}
+    {U_curr U_next : ComplexDirichletFESpace T ℓ}
     (hstep : IsDFPStep k_n p_mid q_mid r_mid U_curr U_next) :
     let U_half := dfpMidpoint U_curr U_next
     (1 / 2 : ℝ) * p_mid * dfpBackwardDiff k_n U_curr.gradNormSq U_next.gradNormSq -
@@ -565,7 +559,7 @@ theorem dfp_local_energy_balance {k_n p_mid q_mid r_mid : ℝ}
       have hint : IntegrableOn
           (fun x ↦ ((‖U_next x‖ ^ 2 + ‖U_curr x‖ ^ 2 : ℝ) : ℂ) *
             U_half x * starRingEnd ℂ (W x)) Ω volume :=
-        integrableOn_conj_mul_of_continuousOn hmesh
+        integrableOn_conj_mul_of_continuousOn T
           (dfpNonlinear_continuousOn U_curr U_next) W
       have hcomm := Complex.reCLM.integral_comp_comm hint
       simp only [Complex.reCLM_apply] at hcomm
@@ -604,14 +598,13 @@ end DFPEnergyBalance
 
 section DFPConservative
 
-variable {d : ℕ} [NeZero d] {Ω : Set Euc[d]} {mesh : Finset MeshSimplex[d]} {σ Q : ℝ}
-  {hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q} {ℓ : ℕ}
+variable {d : ℕ} [NeZero d] {Ω : Set Euc[d]} {T : ConformingPartition Ω} {ℓ : ℕ}
 
 /-- Single-step Hamiltonian conservation in the conservative limit (`r_mid = 0`, constant `p₀, q₀`,
 `main.tex:491-498`): `(1/2) p₀ ‖∇_h U_next‖^2 - (1/4) q₀ ‖U_next‖_{L^4}^4 =
 (1/2) p₀ ‖∇_h U_curr‖^2 - (1/4) q₀ ‖U_curr‖_{L^4}^4`. -/
 theorem dfp_energy_conserved_step {k_n p₀ q₀ : ℝ}
-    {U_curr U_next : ComplexDirichletFESpace hmesh ℓ}
+    {U_curr U_next : ComplexDirichletFESpace T ℓ}
     (hk : k_n ≠ 0)
     (hstep : IsDFPStep k_n p₀ q₀ 0 U_curr U_next) :
     (1 / 2 : ℝ) * p₀ * U_next.gradNormSq - (1 / 4 : ℝ) * q₀ * U_next.l4NormPow4 =
@@ -631,7 +624,7 @@ theorem dfp_energy_conserved_step {k_n p₀ q₀ : ℝ}
 `p_mid = p₀, q_mid = q₀` are constant across steps, the discrete NLS Hamiltonian is conserved
 at all `n ≤ N`. -/
 theorem dfp_energy_conserved {N : ℕ} {p₀ q₀ : ℝ} {k p_mid q_mid r_mid : ℕ → ℝ}
-    {U : ℕ → ComplexDirichletFESpace hmesh ℓ}
+    {U : ℕ → ComplexDirichletFESpace T ℓ}
     (hk : ∀ m < N, k m ≠ 0)
     (hp : ∀ m < N, p_mid m = p₀)
     (hq : ∀ m < N, q_mid m = q₀)
@@ -663,7 +656,7 @@ simultaneously satisfying the DFP mass balance law and Lemma 4.1. -/
 theorem exists_nontrivial_dfp_step :
     ∃ (Ω : Set Euc[1]) (mesh : Finset MeshSimplex[1]) (σ Q : ℝ)
       (hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q)
-      (U_curr U_next : ComplexDirichletFESpace hmesh 2),
+      (U_curr U_next : ComplexDirichletFESpace (.simplicial hmesh) 2),
       U_curr ≠ 0 ∧
       U_next = ((1 / 3 : ℝ) : ℂ) • U_curr ∧
       IsDFPStep 1 0 0 1 U_curr U_next ∧
@@ -674,8 +667,8 @@ theorem exists_nontrivial_dfp_step :
         -(1 : ℝ) * (0 * U_half.gradNormSq -
           (0 / 2 : ℝ) * ∫ x in Ω, (‖U_next x‖ ^ 2 + ‖U_curr x‖ ^ 2) * ‖U_half x‖ ^ 2) := by
   obtain ⟨Ω, mesh, σ, Q, hmesh, _, hcomplex⟩ := exists_nonempty_realDirichletFESpace_1d
-  obtain ⟨U_curr, hU_ne⟩ := exists_ne (0 : ComplexDirichletFESpace hmesh 2)
-  let U_next : ComplexDirichletFESpace hmesh 2 := ((1 / 3 : ℝ) : ℂ) • U_curr
+  obtain ⟨U_curr, hU_ne⟩ := exists_ne (0 : ComplexDirichletFESpace (.simplicial hmesh) 2)
+  let U_next : ComplexDirichletFESpace (.simplicial hmesh) 2 := ((1 / 3 : ℝ) : ℂ) • U_curr
   have hstep : IsDFPStep 1 0 0 1 U_curr U_next := by
     rw [isDFPStep_def]
     dsimp only

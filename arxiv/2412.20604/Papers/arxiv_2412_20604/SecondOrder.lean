@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sarah Chehade, Andrea Delgado, Shuzhou
    Wang, Zhenhua Wang, "Error estimates and higher order Trotter product formulas in
-   Jordan-Banach algebras", arXiv:2412.20604, https://arxiv.org/abs/2412.20604, DOI:
-   https://doi.org/10.1016/j.laa.2025.10.032. Original paper copyright (c) 2026 the author(s),
+   Jordan-Banach algebras", arXiv:2412.20604v3, https://arxiv.org/abs/2412.20604, DOI:
+   https://doi.org/10.1016/j.laa.2025.10.032. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Positivity
 # Second-Order Jordan–Trotter Product Formulas and Error Estimates
 
 Formalization of Section 3 of Chehade, Delgado, S. Wang, and Z. Wang
-(`arXiv:2412.20604`), establishing second-order Taylor coincidences, explicit remainder bounds,
+(`arXiv:2412.20604v3`), establishing second-order Taylor coincidences, explicit remainder bounds,
 telescoping convergence estimates in general unital Jordan–Banach algebras (without assuming
 `‖(1 : A)‖ ≤ 1`), asymptotic `O(t^3)` error bounds, and sharp unitary Trotter estimates in unital
 complex JB*-algebras:
@@ -89,21 +89,20 @@ complex JB*-algebras:
 
 ## Source correspondence
 
-* `main_20251030.tex` (`arXiv:2412.20604`):
-  - `\label{ineq:E-T2:error}`, `\label{ineq:F-T2:error}` — `norm_trotterTarget_sub_trotterT2_le`,
+* `main_20251030.tex` (`arXiv:2412.20604v3`):
+  - Eq. (3.8), Eq. (3.9) — `norm_trotterTarget_sub_trotterT2_le`,
     `norm_trotterJ2_sub_trotterT2_le`
-  - `\label{thm:Trotter:first:JordanBanach}`,
-    `\label{ineq:En-Fn:error}` — `unitalMulPow_sub_unitalMulPow_eq_sum_mulLeftCLM`,
+  - Theorem 3.1, Eq. (3.7) — `unitalMulPow_sub_unitalMulPow_eq_sum_mulLeftCLM`,
     `norm_trotterTarget_sub_pow_trotterJ2_le`
-  - `\label{prop:Trotter:first:JordanBanach}` — `trotterTarget_sub_trotterJ2_isBigO`
-  - `\label{thm:Trotter:quasisymmetric:JordanBanach}`, `\label{notion:Vj}` —
+  - Proposition 3.2 — `trotterTarget_sub_trotterJ2_isBigO`
+  - Theorem 3.3, Eq. (3.11) —
     `norm_trotterQS2Prefix_sub_trotterWTilde_le`, `norm_trotterTarget_sub_trotterQS2_le`,
     `trotterTarget_sub_trotterQS2_isBigO`
-  - `\label{coro:Trotter:second:JordanBanach}` — `norm_trotterTarget_sub_trotterS2_le`,
+  - Corollary 3.4 — `norm_trotterTarget_sub_trotterS2_le`,
     `trotterTarget_sub_trotterS2_isBigO`
-  - `\label{thm:Trotter:first:JB*}`, `\label{ineq:Trotter:first:JB*}` —
+  - Theorem 3.5, Eq. (3.13) —
     `norm_trotterJ2_I_le_one`, `norm_trotterTarget_I_sub_pow_trotterJ2_le`
-  - `\label{thm:Trotter:second:JB*}` — `norm_trotterS2_I_le_one`,
+  - Theorem 3.6 — `norm_trotterS2_I_le_one`,
     `norm_trotterTarget_I_sub_pow_trotterS2_le`
 
 ## Formalization Notes

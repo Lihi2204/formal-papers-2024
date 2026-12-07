@@ -24,7 +24,9 @@ Formalizes Section 2, Section 3, Lemma `l:mu-conti`, and Lemma `l:cont_m0` of `a
 1. Outer annulus sets `annulusSet` ($\mathcal{A}_r$) and `openAnnulusSet`, product max-norm
    `norm_prod_eq_max` (`‖(x, y)‖ = max ‖x‖ ‖y‖`), homogeneity scaling (`eq:mu-s`), continuity sets
    (`l:mu-conti`), unit-ball normalization (`eq:mu1`), polar characterizations (`d:RVinL2`,
-   `l:pol-L2`, `d:RVinL2L2`, `l:BiRV`, `eq:Gg`), and marginal regular variation.
+   `l:pol-L2` via `polarRV_iff_banach` and `polarRV_iff_banach_normalized`, `d:RVinL2L2`,
+   `l:BiRV` via `polarRV_iff_bivariate` and `polarRV_iff_bivariate_normalized`, `eq:Gg`), and
+   marginal regular variation.
 2. Continuous-index and tail-equivalent $M_0$-convergence bridge for `scaledTailMeasure`, including
    specialization to the empirical tail quantile `tailQuantile (P.map ‖Z‖) (n / k)`.
 3. Second-moment integrability of homogeneous exponent measures for `α > 2`, general quadratic

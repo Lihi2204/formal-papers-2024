@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Niklas Ludwig, "Quotient Modules of Finite
-   Length and Their Relation to Fredholm Elements in Semiprime Rings", arXiv:2404.09224 (v1),
-   https://arxiv.org/abs/2404.09224v1. Original paper copyright (c) 2024 the author(s), licensed
+   Length and Their Relation to Fredholm Elements in Semiprime Rings", arXiv:2404.09224 (v2),
+   https://arxiv.org/abs/2404.09224v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -29,7 +29,7 @@ import TauCeti.RingTheory.Length
 # Fredholm Theory in $C^*$-Algebras
 
 Formalizes the main theorems of Section 5 of Niklas Ludwig, *"Quotient Modules of Finite Length
-and Their Relation to Fredholm Elements in Semiprime Rings"*, `arXiv:2404.09224v1`:
+and Their Relation to Fredholm Elements in Semiprime Rings"*, `arXiv:2404.09224v2`:
 
 - **Theorem L447 (`fin_gen_proj`)**: every finitely generated left ideal `L` of a unital
   $C^*$-algebra `A` such that `A ⧸ L` is Noetherian is a Fredholm left ideal.
@@ -64,7 +64,7 @@ and Their Relation to Fredholm Elements in Semiprime Rings"*, `arXiv:2404.09224v
 
 ## Source correspondence
 
-- `article.tex` (`arXiv:2404.09224v1`): Abstract (`L54`), Section 5,
+- `article.tex` (`arXiv:2404.09224v2`): Abstract (`L54`), Section 5,
   Theorem `fin_gen_proj` (`L447`), Corollary `L473`, two-sided Fredholm equivalence (`L493`),
   Corollary `equiv_weak_semi` (`L495`), Definition `L505`, Proposition `L509`, Proposition `L522`,
   and Theorem `L531`.

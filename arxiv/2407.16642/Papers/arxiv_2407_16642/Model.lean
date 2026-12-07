@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aryeh Kontorovich, Ariel Avital, "Sharp
-   bounds on aggregate expert error", arXiv:2407.16642 (v1), https://arxiv.org/abs/2407.16642v1.
+   bounds on aggregate expert error", arXiv:2407.16642 (v4), https://arxiv.org/abs/2407.16642v4.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 # Conditionally Independent Binary Expert Model and Bayes-Optimal Rule
 
 Formalizes the Naive Bayes / conditionally independent binary expert aggregation setup of
-Kontorovich and Avital (`arXiv:2407.16642v1`, Section 1 and Section 4.1) on canonical `PMF`
+Kontorovich and Avital (`arXiv:2407.16642v4`, Section 1 and Section 4.1) on canonical `PMF`
 and `MeasureTheory` carriers (`Bool`, `Fin n → Bool`, `ProbabilityTheory.IsProbDist.toPMF`,
 and `ProbabilityTheory.prodPMF`).
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tianming Wang, Ke Wei, "Leave-One-Out
    Analysis for Nonconvex Robust Matrix Completion with General Thresholding Functions",
-   arXiv:2407.19446 (v1), https://arxiv.org/abs/2407.19446v1. Original paper copyright (c) 2025
+   arXiv:2407.19446 (v2), https://arxiv.org/abs/2407.19446v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -13,7 +13,7 @@ module
 public import Papers.arxiv_2407_19446.Thresholding
 
 /-!
-# Leave-One-Out SVD Factorizations and Induction Predicates (`arXiv:2407.19446v1`)
+# Leave-One-Out SVD Factorizations and Induction Predicates (`arXiv:2407.19446v2`)
 
 Canonical singular value decompositions for the leave-one-out iterates $L^{t,i}$, stacked singular
 vector matrices $F^\star, \widetilde{F}^\star, F^{t,i}$, Procrustes rotations $G^{t,i}$ and
@@ -31,7 +31,7 @@ probabilistic and inductive predicates `RMCGoodEvent` and `RMCInductionHyp`.
 
 ## Source correspondence
 
-Compiled source `main.tex` (`arXiv:2407.19446v1`):
+Compiled source `main.tex` (`arXiv:2407.19446v2`):
 * Section 3 and Section 5
   (`\eqref{eq:decomposition}`).
 

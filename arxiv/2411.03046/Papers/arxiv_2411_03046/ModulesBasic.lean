@@ -12,6 +12,7 @@ module
 
 public import PaperLib.RingTheory.Poisson.Basic.Product
 public import PaperLib.RingTheory.Poisson.Polynomial.Darboux
+public import Papers.arxiv_2411_03046.Defs
 public import Papers.arxiv_2411_03046.ModuleDefs
 
 /-!
@@ -55,18 +56,17 @@ proved under standard Lean axioms:
 ## Source correspondence
 
 From `main.tex` (`arXiv:2411.03046v1`):
-- Section 2.2 (`main.tex:1201-1209`): `\label{pro:oppo-module}` (opposite right module
-  constructions and sign repair).
-- Section 2.2 (`main.tex:1211-1238`): `\label{pro:Poi-tensor-modu}` and
-  `\label{pro:mPoi-tensor-modu}` (tensor-product `λ`-DP and `λ`-mDP modules).
-- Section 2.2 (`main.tex:1240-1249`): `\label{pro:Poi-quotient-modu}` (quotient `λ`-DP and
+- Section 2.2 (`main.tex:1201-1209`): Proposition 2.15 (opposite right module constructions and
+  sign repair).
+- Section 2.2 (`main.tex:1211-1238`): Propositions 2.16 and 2.17 (tensor-product `λ`-DP and
   `λ`-mDP modules).
-- Section 2.2 (`main.tex:1251-1264`): `\label{pro:i'-iii'}` (kernels, images, and the first
+- Section 2.2 (`main.tex:1240-1249`): Proposition 2.18 (quotient `λ`-DP and `λ`-mDP modules).
+- Section 2.2 (`main.tex:1251-1264`): Proposition 2.19 (kernels, images, and the first
   isomorphism theorem for `λ`-DP and `λ`-mDP module homomorphisms).
 
 ## Formalization Notes
 
-See `README.md#formalization-notes`. In `\label{pro:oppo-module}`, setting
+See `README.md#formalization-notes`. In Proposition 2.15, setting
 `{m, a}_M^{op} := {a, m}_M` yields a right `λ`-DP (or `λ`-mDP) module over the bracket-opposite
 algebra `(A, -B, d)`, whereas obtaining a right module over `(A, B, d)` itself requires negating
 the module bracket to `{m, a}_M^{op} := -{a, m}_M`; see

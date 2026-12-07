@@ -1,8 +1,10 @@
-# Some Properties of Order-Divisor Graphs of Finite Groups (`arXiv:2408.14104v1`)
+# Some Properties of Order-Divisor Graphs of Finite Groups (`arXiv:2408.14104v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-- **Paper**: Shafiq ur Rehman, Raheela Tahir, Farhat Noor, *Some Properties of Order-Divisor Graphs of Finite Groups*, `arXiv:2408.14104v1` (`Main-ODG-2.tex`).
+- **Paper**: Shafiq ur Rehman, Raheela Tahir, Farhat Noor, *Some Properties of Order-Divisor Graphs of Finite Groups*, `arXiv:2408.14104v2` (`Main-ODG-2.tex`).
 
 ### 1. Proposition 2(d) (`Main-ODG-2.tex`, lines 235–243)
 
@@ -22,14 +24,14 @@
 - **Title**: *Some Properties of Order-Divisor Graphs of Finite Groups*
 - **Author(s)**: Shafiq ur Rehman, Raheela Tahir, Farhat Noor
 - **Copyright**: Copyright © 2024 Shafiq ur Rehman, Raheela Tahir, Farhat Noor (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2408.14104 (`arXiv:2408.14104v1`); arXiv math.GR
+- **Source**: https://arxiv.org/abs/2408.14104 (`arXiv:2408.14104v2`); arXiv math.GR
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-This directory formalizes the mathematical definitions, propositions, theorems, corollaries, and examples of `arXiv:2408.14104v1` (`Main-ODG-2.tex`) in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+This directory formalizes the mathematical definitions, propositions, theorems, corollaries, and examples of `arXiv:2408.14104v2` (`Main-ODG-2.tex`) in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - **Order-divisor graphs ($OD(G)$)** on general finite groups (`orderDivisorGraph G : SimpleGraph G`) and additive groups (`addOrderDivisorGraph A : SimpleGraph A`), including universal adjacency of the identity element, connectedness, lower/upper vertex relations, and the degree decomposition $\mathrm{deg}(x) = L\mathrm{deg}(x) + U\mathrm{deg}(x)$.
 - **Structural and girth characterizations (Sections 2–3)**: radius $1$ and diameter $2$ (for $|G| > 2$), non-completeness for $|G| > 2$, non-isomorphism to cycle graphs, elementary abelian and unit-group star characterizations ($OD(U(n))$ is a star graph iff $n \mid 24$), prime-power cyclic chromatic number $\chi(OD(\mathbb{Z}_{p^n})) = n + 1$ (with a counterexample to the misprinted $\chi(OD(\mathbb{Z}_n)) = n + 1$ in Proposition 2(d); see `## Formalization Notes`), equivalence of star / prime non-identity orders / acyclic / bipartite (Theorem 3), path-graph characterization $|G| \in \{2, 3\}$ (Corollary 6), and girth $3$ characterizations for general finite groups, cyclic groups, abelian groups, groups of order $pq$, dihedral groups $D_n$, and direct products $E \times F$ (Theorems 7, 8, 15 and Corollaries 9, 11, 13, 14, 16).

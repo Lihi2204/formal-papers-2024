@@ -1,5 +1,7 @@
 # Spherically Orderable Groups (`arXiv:2407.13600`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Sergey V. Sudoplatov, *"Spherically orderable groups"* (`arXiv:2407.13600v1`, 2024), covering $n$-spherical ($n$-ball / $n$-circular) order relations on sets and groups, spherical orderability spectra $\mathrm{Sp}_{\mathrm{so}}(G)$, odd-permutation criteria, derivative permutation groups $S(G, K_n)$ and generation ranks $\mathrm{rk}_S(K_n)$, finite and cyclic groups $\mathbb{Z}_m$, torsion-free and general abelian groups, torsion-free non-abelian groups with empty spherical spectrum, and compiled counterexamples paired with sharp repaired theorems for four mathematical discrepancies in the source preprint.
 
 ## Source & Attribution

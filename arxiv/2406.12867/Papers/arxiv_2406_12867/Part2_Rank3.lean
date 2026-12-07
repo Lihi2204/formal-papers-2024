@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhengtang Tan, Shouchuan Zhang,
-   "Classification of quasi-affine Generalized Dynkin Diagrams with Rank $3$ and Rank $2$",
+   "Classification of quasi-affine Generalized Dynkin Diagrams with Rank 3 and Rank 2",
    arXiv:2406.12867 (v1), https://arxiv.org/abs/2406.12867. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -15,25 +15,25 @@ public import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.RingTheory.RootsOfUnity.Complex
 
 /-!
-# Section 2: Quasi-Affine Nichols (Braided Lie) Algebras with Rank 3
+# Section 3: Quasi-Affine Nichols (Braided Lie) Algebras with Rank 3
 
-Formalizes Section 2 (`Quasi-affine Nichols (Lie braided) Algebras with Rank $3$`, `main.tex`
-L435–166838, `Theorem 2.1` `\label{Mainrank3}`) of Zhengtang Tan and Shouchuan Zhang,
-*"Classification of quasi-affine Generalized Dynkin Diagrams with Rank $3$ and Rank $2$"*
+Formalizes Section 3 (`Quasi-affine Nichols (Lie braided) Algebras with Rank 3`, `main.tex`
+L435–166838, `Theorem 3.1`) of Zhengtang Tan and Shouchuan Zhang,
+*"Classification of quasi-affine Generalized Dynkin Diagrams with Rank 3 and Rank 2"*
 (`arXiv:2406.12867v1`).
 
-## Mathematical structure and `#8` source audit
+## Mathematical structure and source discrepancy analysis
 
-Section 2 classifies connected rank-3 quasi-affine generalized Dynkin diagrams (and hence rank-3
+Section 3 classifies connected rank-3 quasi-affine generalized Dynkin diagrams (and hence rank-3
 quasi-affine Nichols algebras `𝔅(V)` and braided Lie algebras `𝔏(V)` of diagonal type) by gluing
 two-edge chains and three-edge cycles out of **39 canonical rank-2 arithmetic seed shapes** (`6.1`,
 `8.1`–`8.5`, `9.1`–`9.3`, `10.1`–`10.3`, `11.1`, `12.1`–`12.3`, `13.1`–`13.4`, `14.1`–`14.2`,
 `15.1`–`15.4`, `16.1`–`16.4`, `17.1`–`17.2`, `T2.1`, `T2.2`, `T4.1`, `T4.2`, `T7.1`, `T7.2`,
 `T7.3`) and excluding rank-3 arithmetic diagrams.
 
-1. **Completeness of the 39 Section-2 rank-2 seeds (`isRankTwoTableA1GDD_iff_isSection2Rank2Seed`,
+1. **Completeness of the 39 Section-3 rank-2 seeds (`isRankTwoTableA1GDD_iff_isSection2Rank2Seed`,
    proved under standard Lean axioms alone)**: we prove that a rank-2 GDD belongs to Heckenberger's
-   Table 1 (`IsRankTwoTableA1GDD`) if and only if it belongs to one of the 39 canonical Section-2
+   Table 1 (`IsRankTwoTableA1GDD`) if and only if it belongs to one of the 39 canonical Section-3
    seed families, verifying in particular that rank-2 Classical Types 1 and 3 reduce to `T2.1`,
    `T2.2`, `T7.1`, and `T7.2`.
 2. **Exact rank-3 gluing, Table-A2 exclusion & Nichols / braided Lie algebra equivalences
@@ -41,10 +41,10 @@ two-edge chains and three-edge cycles out of **39 canonical rank-2 arithmetic se
    `mainrank3_nichols_and_braidedLie_gluing_iff`,
    `mainrank3_nichols_and_braidedLie_repaired_iff`)**: characterizes `IsQuasiAffineGDD D` on
    `GDD 3 K`, as well as quasi-affineness of `𝔅(V)` and `𝔏(V)` for connected finite-order rank-3
-   braidings, in terms of chains/cycles glued from the 39 Section-2 rank-2 seeds with Heckenberger's
+   braidings, in terms of chains/cycles glued from the 39 Section-3 rank-2 seeds with Heckenberger's
    rank-3 Table 2 (`IsRankThreeTableA2GDD`) excluded.
-3. **Unconditional `#8` disproofs of literal printed items in `Theorem 2.1` and sharp local repairs
-   (proved under standard Lean axioms alone, with zero external pillars)**:
+3. **Unconditional disproofs of literal printed items in `Theorem 3.1` and sharp local repairs
+   (proved under standard Lean axioms alone)**:
    - `section2_standing_hypotheses_nonvacuous`: joint witness over `ℂ` (`[Field ℂ]`,
      `[CharZero ℂ]`, `[IsAlgClosed ℂ]`) of a connected finite-order rank-3 diagonal braiding
      realizing family `6.1.1`.
@@ -57,19 +57,19 @@ two-edge chains and three-edge cycles out of **39 canonical rank-2 arithmetic se
      `repaired_T7_3_3_isQuasiAffineGDD_iff`, `repaired_T7_3_3_nonvacuous_quasiAffine`: printed item
      `T7.3.3` (`main.tex` L78780–78809) dropped Cases 4 (`μ⁻¹ = q`) and 5 (`q^2 = μ⁻¹`) from its
      own proof (`main.tex` L166443); at `q = exp(2πi/5) ∈ R_5, μ = q⁻¹`, the GDD is a rank-3 simple
-     chain (arithmetic, not quasi-affine), while the repaired family glues from Section-2 seeds and
+     chain (arithmetic, not quasi-affine), while the repaired family glues from Section-3 seeds and
      admits an explicit quasi-affine witness over `ℚ`.
    - `disproof_printed_T7_3_11`, `repaired_T7_3_11_subset_T7_3_12`,
      `repaired_T7_3_11_isSection2GluedCycle`, `repaired_T7_3_11_isQuasiAffineGDD_iff`,
      `repaired_T7_3_11_nonvacuous_quasiAffine`: printed item `T7.3.11` (`main.tex` L79065–79096)
      omitted `λ * μ * q ≠ 1` (present on `T7.3.12`); at `q = exp(2πi/5) ∈ R_5, μ = -1, λ = -q⁻¹`,
      the GDD is the $D(2, 1; \alpha)$ triangle (arithmetic, not quasi-affine), while the repaired
-     family embeds into `T7.3.12`, glues as a Section-2 cycle, and admits an explicit quasi-affine
+     family embeds into `T7.3.12`, glues as a Section-3 cycle, and admits an explicit quasi-affine
      witness over `ℚ`.
    - `disproof_printed_T2_2_1` (`q = -1` disconnected witness) and `printed_T7_1_6_empty`
      (self-contradictory `-1 = q ∧ -1 ≠ q`).
    - `disproof_literal_mainrank3_sufficiency`: headline standard-Lean-axioms disproof of the literal
-     sufficiency direction of `Theorem 2.1` over `ℂ` with finite-order connected braidings.
+     sufficiency direction of `Theorem 3.1` over `ℂ` with finite-order connected braidings.
 -/
 
 public section
@@ -82,9 +82,9 @@ open PaperLib.NicholsAlgebra.GeneralizedDynkinDiagram
 
 namespace Papers.arxiv_2406_12867
 
-/-! ### 1. The 39 canonical Section-2 rank-2 seed families and Table 1 equivalence -/
+/-! ### 1. The 39 canonical Section-3 rank-2 seed families and Table 1 equivalence -/
 
-/-- Section-2 seed `T2.1` (`Type 2 without -1`, `main.tex` L74680): `[q^2] —(q⁻²)— [q]` with
+/-- Section-3 seed `T2.1` (`Type 2 without -1`, `main.tex` L74680): `[q^2] —(q⁻²)— [q]` with
 `q^2 ≠ 1`. -/
 def IsSeedT2_1 {K : Type*} [CommRing K] (D : GDD 2 K) : Prop :=
   ∃ q : Kˣ, (q : K) ^ 2 ≠ 1 ∧ D.IsIso (mkGDD2 (q ^ 2) (q⁻¹ ^ 2) q)
@@ -93,7 +93,7 @@ def IsSeedT2_1 {K : Type*} [CommRing K] (D : GDD 2 K) : Prop :=
 theorem isSeedT2_1_iff {K : Type*} [CommRing K] {D : GDD 2 K} :
     IsSeedT2_1 D ↔ ∃ q : Kˣ, (q : K) ^ 2 ≠ 1 ∧ D.IsIso (mkGDD2 (q ^ 2) (q⁻¹ ^ 2) q) := by rfl
 
-/-- Section-2 seed `T2.2` (`Type 2 with -1`, `main.tex` L76146): `[-1] —(q⁻²)— [q]` with
+/-- Section-3 seed `T2.2` (`Type 2 with -1`, `main.tex` L76146): `[-1] —(q⁻²)— [q]` with
 `q^2 ≠ 1`. -/
 def IsSeedT2_2 {K : Type*} [CommRing K] (D : GDD 2 K) : Prop :=
   ∃ q : Kˣ, (q : K) ^ 2 ≠ 1 ∧ D.IsIso (mkGDD2 (-1) (q⁻¹ ^ 2) q)
@@ -102,7 +102,7 @@ def IsSeedT2_2 {K : Type*} [CommRing K] (D : GDD 2 K) : Prop :=
 theorem isSeedT2_2_iff {K : Type*} [CommRing K] {D : GDD 2 K} :
     IsSeedT2_2 D ↔ ∃ q : Kˣ, (q : K) ^ 2 ≠ 1 ∧ D.IsIso (mkGDD2 (-1) (q⁻¹ ^ 2) q) := by rfl
 
-/-- Section-2 seed `T4.1` (`Type 4 without -1`, `main.tex` L76670): `[-q⁻¹] —(-q)— [q]` with
+/-- Section-3 seed `T4.1` (`Type 4 without -1`, `main.tex` L76670): `[-q⁻¹] —(-q)— [q]` with
 `q ∈ R_3`. -/
 def IsSeedT4_1 {K : Type*} [CommRing K] (D : GDD 2 K) : Prop :=
   ∃ q : Kˣ, IsPrimRoot 3 q ∧ D.IsIso (mkGDD2 (-q⁻¹) (-q) q)
@@ -111,7 +111,7 @@ def IsSeedT4_1 {K : Type*} [CommRing K] (D : GDD 2 K) : Prop :=
 theorem isSeedT4_1_iff {K : Type*} [CommRing K] {D : GDD 2 K} :
     IsSeedT4_1 D ↔ ∃ q : Kˣ, IsPrimRoot 3 q ∧ D.IsIso (mkGDD2 (-q⁻¹) (-q) q) := by rfl
 
-/-- Section-2 seed `T4.2` (`Type 4 with -1`, `main.tex` L76950): `[-1] —(-q)— [q]` with
+/-- Section-3 seed `T4.2` (`Type 4 with -1`, `main.tex` L76950): `[-1] —(-q)— [q]` with
 `q ∈ R_3`. -/
 def IsSeedT4_2 {K : Type*} [CommRing K] (D : GDD 2 K) : Prop :=
   ∃ q : Kˣ, IsPrimRoot 3 q ∧ D.IsIso (mkGDD2 (-1) (-q) q)
@@ -120,7 +120,7 @@ def IsSeedT4_2 {K : Type*} [CommRing K] (D : GDD 2 K) : Prop :=
 theorem isSeedT4_2_iff {K : Type*} [CommRing K] {D : GDD 2 K} :
     IsSeedT4_2 D ↔ ∃ q : Kˣ, IsPrimRoot 3 q ∧ D.IsIso (mkGDD2 (-1) (-q) q) := by rfl
 
-/-- Section-2 seed `T7.1` (`Type 7 without -1`, `main.tex` L77130): `[q] —(q⁻¹)— [q]` with
+/-- Section-3 seed `T7.1` (`Type 7 without -1`, `main.tex` L77130): `[q] —(q⁻¹)— [q]` with
 `q ≠ 1`. -/
 def IsSeedT7_1 {K : Type*} [CommRing K] (D : GDD 2 K) : Prop :=
   ∃ q : Kˣ, q ≠ 1 ∧ D.IsIso (mkGDD2 q q⁻¹ q)
@@ -129,7 +129,7 @@ def IsSeedT7_1 {K : Type*} [CommRing K] (D : GDD 2 K) : Prop :=
 theorem isSeedT7_1_iff {K : Type*} [CommRing K] {D : GDD 2 K} :
     IsSeedT7_1 D ↔ ∃ q : Kˣ, q ≠ 1 ∧ D.IsIso (mkGDD2 q q⁻¹ q) := by rfl
 
-/-- Section-2 seed `T7.2` (`Type 7 with one -1`, `main.tex` L78020): `[q] —(q⁻¹)— [-1]` with
+/-- Section-3 seed `T7.2` (`Type 7 with one -1`, `main.tex` L78020): `[q] —(q⁻¹)— [-1]` with
 `q^2 ≠ 1`. -/
 def IsSeedT7_2 {K : Type*} [CommRing K] (D : GDD 2 K) : Prop :=
   ∃ q : Kˣ, (q : K) ^ 2 ≠ 1 ∧ D.IsIso (mkGDD2 q q⁻¹ (-1))
@@ -138,7 +138,7 @@ def IsSeedT7_2 {K : Type*} [CommRing K] (D : GDD 2 K) : Prop :=
 theorem isSeedT7_2_iff {K : Type*} [CommRing K] {D : GDD 2 K} :
     IsSeedT7_2 D ↔ ∃ q : Kˣ, (q : K) ^ 2 ≠ 1 ∧ D.IsIso (mkGDD2 q q⁻¹ (-1)) := by rfl
 
-/-- Section-2 seed `T7.3` (`Type 7 with two -1s`, `main.tex` L78740): `[-1] —(q⁻¹)— [-1]` with
+/-- Section-3 seed `T7.3` (`Type 7 with two -1s`, `main.tex` L78740): `[-1] —(q⁻¹)— [-1]` with
 `q^2 ≠ 1`. -/
 def IsSeedT7_3 {K : Type*} [CommRing K] (D : GDD 2 K) : Prop :=
   ∃ q : Kˣ, (q : K) ^ 2 ≠ 1 ∧ D.IsIso (mkGDD2 (-1) q⁻¹ (-1))
@@ -149,7 +149,7 @@ theorem isSeedT7_3_iff {K : Type*} [CommRing K] {D : GDD 2 K} :
 
 /-- Union of the 30 sporadic cyclotomic rank-2 seeds (`8.1`–`8.5`, `9.1`–`9.3`, `10.1`–`10.3`,
 `12.1`–`12.3`, `13.1`–`13.4`, `14.1`–`14.2`, `15.1`–`15.4`, `16.1`–`16.4`, `17.1`–`17.2`) used in
-Section 2. -/
+Section 3. -/
 def IsSection2SporadicSeed {K : Type*} [CommRing K] (D : GDD 2 K) : Prop :=
   IsRow8GDD1 D ∨ IsRow8GDD2 D ∨ IsRow8GDD3 D ∨ IsRow8GDD4 D ∨ IsRow8GDD5 D ∨
     IsRow9GDD1 D ∨ IsRow9GDD2 D ∨ IsRow9GDD3 D ∨
@@ -174,7 +174,7 @@ theorem isSection2SporadicSeed_iff {K : Type*} [CommRing K] {D : GDD 2 K} :
         IsRow16GDD1 D ∨ IsRow16GDD2 D ∨ IsRow16GDD3 D ∨ IsRow16GDD4 D ∨
         IsRow17GDD1 D ∨ IsRow17GDD2 D := by rfl
 
-/-- Union of all 39 canonical rank-2 arithmetic seed shapes over which Section 2 (`main.tex`
+/-- Union of all 39 canonical rank-2 arithmetic seed shapes over which Section 3 (`main.tex`
 L452–79133) constructs rank-3 chains and cycles. -/
 def IsSection2Rank2Seed {K : Type*} [CommRing K] (D : GDD 2 K) : Prop :=
   IsRow6GDD1 D ∨ IsRow11GDD1 D ∨ IsSection2SporadicSeed D ∨
@@ -238,8 +238,8 @@ private lemma simpleChainGDD_two_eq {K : Type*} [CommRing K] (r : Kˣ) (S : Fins
         simpleChainGDD_edgeLabel_succ r S (i := 0) (j := 1) rfl, mkFin2_edgeLabel_one_zero]
     · simp
 
-/-- In rank 2 over any field of characteristic zero, Classical Type 1 reduces to the Section-2
-seeds `T2.1`, `T7.1`, and `T7.2` (explaining why Section 2 of `main.tex` needs no separate `T1`
+/-- In rank 2 over any field of characteristic zero, Classical Type 1 reduces to the Section-3
+seeds `T2.1`, `T7.1`, and `T7.2` (explaining why Section 3 of `main.tex` needs no separate `T1`
 subsection). -/
 theorem classicalType1_rank2_to_seeds {K : Type*} [Field K] {D : GDD 2 K}
     (h : IsClassicalType1GDD D) :
@@ -269,8 +269,8 @@ theorem classicalType1_rank2_to_seeds {K : Type*} [Field K] {D : GDD 2 K}
     simp only [h0, ↓reduceIte] at hiso
     exact ⟨q, hq2, hiso.trans (mkFin2_swap_isIso q (q⁻¹ ^ 2) (q ^ 2))⟩
 
-/-- In rank 2 over any field, Classical Type 3 reduces via `u = -q⁻¹` to the Section-2 seeds `T2.1`
-and `T2.2` (explaining why Section 2 of `main.tex` needs no separate `T3` subsection). -/
+/-- In rank 2 over any field, Classical Type 3 reduces via `u = -q⁻¹` to the Section-3 seeds `T2.1`
+and `T2.2` (explaining why Section 3 of `main.tex` needs no separate `T3` subsection). -/
 theorem classicalType3_rank2_to_seeds {K : Type*} [Field K] {D : GDD 2 K}
     (h : IsClassicalType3GDD D) :
     IsSeedT2_1 D ∨ IsSeedT2_2 D := by
@@ -338,9 +338,9 @@ private lemma sporadicRow_iff_section2SporadicSeed {K : Type*} [CommRing K] (D :
     r8, r9, r10, r12, r13, r14, r15, r16, r17]
   simp only [or_assoc]
 
-/-- **Completeness of the 39 Section-2 Rank-2 Seeds (standard Lean axioms alone)**: over any field
+/-- **Completeness of the 39 Section-3 Rank-2 Seeds (standard Lean axioms alone)**: over any field
 `K` of characteristic zero, a rank-2 GDD `D` belongs to Heckenberger's Table 1
-(`IsRankTwoTableA1GDD`) if and only if `D` belongs to one of the 39 canonical Section-2 seed
+(`IsRankTwoTableA1GDD`) if and only if `D` belongs to one of the 39 canonical Section-3 seed
 families (`IsSection2Rank2Seed`). -/
 theorem isRankTwoTableA1GDD_iff_isSection2Rank2Seed {K : Type*} [Field K] [CharZero K]
     (D : GDD 2 K) :
@@ -503,9 +503,9 @@ theorem isRankTwoTableA1GDD_iff_isSection2Rank2Seed {K : Type*} [Field K] [CharZ
 
 /-! ### 2. Glued rank-3 chains/cycles and Nichols / braided Lie algebra equivalences -/
 
-/-- A rank-3 GDD `D` is a *Section-2 glued chain* when `D` is isomorphic to a connected two-edge
+/-- A rank-3 GDD `D` is a *Section-3 glued chain* when `D` is isomorphic to a connected two-edge
 chain `[d₀] —(e₀₁)— [d₁] —(e₁₂)— [d₂]` whose left and right rank-2 sub-diagrams belong to the 39
-Section-2 seed families (`IsSection2Rank2Seed`). -/
+Section-3 seed families (`IsSection2Rank2Seed`). -/
 def IsSection2GluedChain {K : Type*} [CommRing K] (D : GDD 3 K) : Prop :=
   ∃ d₀ e₀₁ d₁ e₁₂ d₂ : Kˣ,
     e₀₁ ≠ 1 ∧ e₁₂ ≠ 1 ∧
@@ -522,9 +522,9 @@ theorem isSection2GluedChain_iff {K : Type*} [CommRing K] {D : GDD 3 K} :
           IsSection2Rank2Seed (mkGDD2 d₁ e₁₂ d₂) ∧
           D.IsIso (mkChain3 d₀ e₀₁ d₁ e₁₂ d₂) := by rfl
 
-/-- A rank-3 GDD `D` is a *Section-2 glued cycle* when `D` is isomorphic to a three-edge triangle
+/-- A rank-3 GDD `D` is a *Section-3 glued cycle* when `D` is isomorphic to a three-edge triangle
 `mkCycle3 d₀ d₁ d₂ e₀₁ e₁₂ e₀₂` (`e₀₁, e₁₂, e₀₂ ≠ 1`) whose three edge rank-2 sub-diagrams belong
-to the 39 Section-2 seed families (`IsSection2Rank2Seed`). -/
+to the 39 Section-3 seed families (`IsSection2Rank2Seed`). -/
 def IsSection2GluedCycle {K : Type*} [CommRing K] (D : GDD 3 K) : Prop :=
   ∃ d₀ d₁ d₂ e₀₁ e₁₂ e₀₂ : Kˣ,
     e₀₁ ≠ 1 ∧ e₁₂ ≠ 1 ∧ e₀₂ ≠ 1 ∧
@@ -543,7 +543,7 @@ theorem isSection2GluedCycle_iff {K : Type*} [CommRing K] {D : GDD 3 K} :
           IsSection2Rank2Seed (mkGDD2 d₀ e₀₂ d₂) ∧
           D.IsIso (mkCycle3 d₀ d₁ d₂ e₀₁ e₁₂ e₀₂) := by rfl
 
-/-- Section-2 glued chains and Section-2 glued cycles are mutually exclusive up to GDD
+/-- Section-3 glued chains and Section-3 glued cycles are mutually exclusive up to GDD
 isomorphism. -/
 theorem not_isSection2GluedChain_and_cycle {K : Type*} [CommRing K] (D : GDD 3 K) :
     ¬ (IsSection2GluedChain D ∧ IsSection2GluedCycle D) := by
@@ -551,9 +551,9 @@ theorem not_isSection2GluedChain_and_cycle {K : Type*} [CommRing K] (D : GDD 3 K
     ⟨c₀, c₁, c₂, f₀₁, f₁₂, f₀₂, hf01, hf12, hf02, _, _, _, hiso2⟩⟩
   exact not_isIso_mkChain3_mkCycle3 hf01 hf12 hf02 (hiso1.symm.trans hiso2)
 
-/-- **Section 2 Gluing Characterization of Rank-3 Quasi-Affine GDDs**: over a field `K` of
+/-- **Section 3 Gluing Characterization of Rank-3 Quasi-Affine GDDs**: over a field `K` of
 characteristic zero, a rank-3 GDD `D` is quasi-affine if and only if `D` is glued as a chain or
-cycle from the 39 Section-2 rank-2 seeds and `D` itself is not arithmetic. -/
+cycle from the 39 Section-3 rank-2 seeds and `D` itself is not arithmetic. -/
 theorem mainrank3_gluing_iff_not_isArithmetic {K : Type*} [Field K] [CharZero K] (D : GDD 3 K) :
     IsQuasiAffineGDD D ↔
       (IsSection2GluedChain D ∨ IsSection2GluedCycle D) ∧ ¬ IsArithmeticGDD D := by
@@ -604,7 +604,7 @@ private lemma fin2_to_fin3_not_surjective (f : Fin 2 ↪ Fin 3) : ¬ Function.Su
   have hle := Fintype.card_le_of_surjective f hsurj
   norm_num at hle
 
-/-- **Section 2 Rank-3 Quasi-Affine Nichols & Braided Lie Algebra Equivalences (`main.tex`
+/-- **Section 3 Rank-3 Quasi-Affine Nichols & Braided Lie Algebra Equivalences (`main.tex`
 L438–442)**: for any connected diagonal braiding `q : Matrix (Fin 3) (Fin 3) Kˣ` over a field `K`
 of characteristic zero whose entries have finite multiplicative order:
 1. `IsQuasiAffineBraiding q ↔ IsQuasiAffineNicholsAlgebra q`;
@@ -706,7 +706,7 @@ theorem mainrank3_nichols_and_braidedLie_gluing_iff {K : Type*} [Field K] [CharZ
   rw [isQuasiAffineBraiding_iff, ← gddOfBraiding_eq, ← isQuasiAffineGDD_iff]
   exact mainrank3_gluing_iff_not_isArithmetic (gddOfBraiding q)
 
-/-- Every rank-3 GDD glued as a Section-2 chain or cycle is connected. -/
+/-- Every rank-3 GDD glued as a Section-3 chain or cycle is connected. -/
 theorem isConnected_of_section2Glued {K : Type*} [CommRing K] {D : GDD 3 K}
     (h : IsSection2GluedChain D ∨ IsSection2GluedCycle D) : D.IsConnected := by
   rw [isConnected_fin3_iff_chain_or_cycle]
@@ -715,9 +715,9 @@ theorem isConnected_of_section2Glued {K : Type*} [CommRing K] {D : GDD 3 K}
   · exact Or.inl ⟨d₀, e₀₁, d₁, e₁₂, d₂, he01, he12, hiso⟩
   · exact Or.inr ⟨d₀, d₁, d₂, e₀₁, e₁₂, e₀₂, he01, he12, he02, hiso⟩
 
-/-- **Repaired Theorem 2.1 (`\label{Mainrank3}`) via Heckenberger's Table 2**: over any field `K`
+/-- **Repaired Theorem 3.1 via Heckenberger's Table 2**: over any field `K`
 of characteristic zero, a rank-3 GDD `D` is quasi-affine if and only if `D` is glued as a chain or
-cycle from the 39 Section-2 rank-2 seeds (`IsSection2GluedChain D ∨ IsSection2GluedCycle D`) and
+cycle from the 39 Section-3 rank-2 seeds (`IsSection2GluedChain D ∨ IsSection2GluedCycle D`) and
 does not belong to Heckenberger's rank-3 Table 2 (`¬ IsRankThreeTableA2GDD D`). -/
 theorem mainrank3_repaired_iff {K : Type*} [Field K] [CharZero K] (D : GDD 3 K) :
     IsQuasiAffineGDD D ↔
@@ -727,11 +727,11 @@ theorem mainrank3_repaired_iff {K : Type*} [Field K] [CharZero K] (D : GDD 3 K) 
   rw [isArithmeticGDD_iff, isRankThreeTableA2GDD_iff]
   exact heckenberger_rankThree_isArithmetic_iff D (isConnected_of_section2Glued hglued)
 
-/-- **Repaired Section 2 Rank-3 Nichols & Braided Lie Algebra Classification
-(`\label{Mainrank3}`)**: for any connected diagonal braiding `q : Matrix (Fin 3) (Fin 3) Kˣ` over a
+/-- **Repaired Section 3 Rank-3 Nichols & Braided Lie Algebra Classification
+(Theorem 3.1)**: for any connected diagonal braiding `q : Matrix (Fin 3) (Fin 3) Kˣ` over a
 field `K` of characteristic zero whose entries have finite multiplicative order, `𝔅(V)`
 (equivalently `𝔏(V)`) is quasi-affine if and only if `gddOfBraiding q` is glued as a chain or cycle
-from the 39 Section-2 rank-2 seeds and does not belong to Heckenberger's rank-3 Table 2
+from the 39 Section-3 rank-2 seeds and does not belong to Heckenberger's rank-3 Table 2
 (`¬ IsRankThreeTableA2GDD`). -/
 theorem mainrank3_nichols_and_braidedLie_repaired_iff {K : Type*} [Field K] [CharZero K]
     (q : Matrix (Fin 3) (Fin 3) Kˣ)
@@ -749,7 +749,7 @@ theorem mainrank3_nichols_and_braidedLie_repaired_iff {K : Type*} [Field K] [Cha
   exact ⟨h12.symm.trans (hqa.trans (mainrank3_repaired_iff (gddOfBraiding q))),
     h13.symm.trans (hqa.trans (mainrank3_repaired_iff (gddOfBraiding q)))⟩
 
-/-! ### 3. Unconditional `#8` disproofs of literal items in Theorem 2.1 and local repairs -/
+/-! ### 3. Unconditional disproofs of literal items in Theorem 3.1 and local repairs -/
 
 /-- Canonical primitive `n`-th root of unity `exp(2πi / n)` in `ℂˣ` (`n ≠ 0`). -/
 noncomputable def complexPrimUnit (n : ℕ) : ℂˣ :=
@@ -824,7 +824,7 @@ theorem section2_standing_hypotheses_nonvacuous :
         by rw [mkGDD2_eq]; exact mkFin2_swap_isIso (-1) (-1) ξ⟩
     exact ⟨ξ, -1, -1, -1, ξ, hm1_ne1, hm1_ne1, Or.inl h6_left, Or.inl h6_right, IsIso.refl D⟩
 
-/-- Literal printed predicate for item `T7.2.3` in `Theorem 2.1` (`main.tex` L78053–78079):
+/-- Literal printed predicate for item `T7.2.3` in `Theorem 3.1` (`main.tex` L78053–78079):
 `[q] —(q⁻¹)— [-1] —(μ⁻¹)— [μ]` with `μ ≠ 1`, `q^2 ≠ 1`, `except case: μ ≠ q` (note the printed
 double negation `except case: μ ≠ q`; we also prove below in `t7_2_3_always_arithmetic` that
 **every** `(q, μ)` with `μ ≠ 1` and `q^2 ≠ 1`—whether `μ = q` or `μ ≠ q`—is arithmetic). -/
@@ -837,7 +837,7 @@ reading `μ ≠ q` as well as `μ = q`. -/
 def IsAnyT7_2_3 {K : Type*} [Field K] (D : GDD 3 K) : Prop :=
   ∃ q μ : Kˣ, μ ≠ 1 ∧ (q : K) ^ 2 ≠ 1 ∧ D.IsIso (mkChain3 q q⁻¹ (-1) μ⁻¹ μ)
 
-/-- **Complete Elimination of `T7.2.3` (standard Lean axioms alone, 0 external pillars)**: over any
+/-- **Complete Elimination of `T7.2.3` (standard Lean axioms alone)**: over any
 field `K` of characteristic zero, **every** diagram `[q] —(q⁻¹)— [-1] —(μ⁻¹)— [μ]` with `μ ≠ 1` and
 `(q : K)^2 ≠ 1` (both when `q * μ ≠ 1`, which includes `μ = q`, and when `q * μ = 1`, i.e.,
 `μ = q⁻¹`) is unconditionally arithmetic:
@@ -879,7 +879,7 @@ theorem printed_T7_2_3_never_quasiAffine {K : Type*} [Field K] [CharZero K] (D :
     hiso.isArithmetic_iff.mpr (isArithmeticGDD_iff.mp (t7_2_3_always_arithmetic hμ hq2))
   exact (isQuasiAffine_iff.mp (isQuasiAffineGDD_iff.mp hqa)).2.2.1 harith
 
-/-- **`#8` Disproof of `T7.2.3` over `ℂ` with Finite-Order Connected Braidings (standard Lean
+/-- **Disproof of `T7.2.3` over `ℂ` with Finite-Order Connected Braidings (standard Lean
 axioms alone)**: both for `μ = q` and for `μ ≠ q`, `IsAnyT7_2_3` admits connected finite-order
 realizations over `ℂ` that fail `IsQuasiAffineGDD`. -/
 theorem disproof_printed_T7_2_3 :
@@ -912,9 +912,9 @@ theorem disproof_printed_T7_2_3 :
   rw [gddOfBraiding_eq, ofBraiding_toUpperBraiding]
   exact ⟨q, q, hq1, hq2, IsIso.refl D⟩
 
-/-- Literal printed predicate for item `T7.3.3` in `Theorem 2.1` (`main.tex` L78780–78809):
+/-- Literal printed predicate for item `T7.3.3` in `Theorem 3.1` (`main.tex` L78780–78809):
 `[-1] —(q⁻¹)— [-1] —(μ⁻¹)— [μ]` with `μ ≠ 1` and `q^2 ≠ 1`, excluding only Cases 1–3 (dropping
-Cases 4 `μ⁻¹ = q` and 5 `q^2 = μ⁻¹` from the proof at `main.tex` L166443). -/
+Cases 4 `μ⁻¹ = q` and 5 `q^2 = μ⁻¹` from the proof of Theorem 3.1). -/
 def IsPrintedT7_3_3 {K : Type*} [Field K] (D : GDD 3 K) : Prop :=
   ∃ q μ : Kˣ,
     μ ≠ 1 ∧ (q : K) ^ 2 ≠ 1 ∧
@@ -979,7 +979,7 @@ theorem repaired_T7_3_3_isPrinted {K : Type*} [Field K] {D : GDD 3 K}
   rcases h with ⟨q, μ, hμ, hq2, hc1, hc2, hc3, _, _, hiso⟩
   exact ⟨q, μ, hμ, hq2, hc1, hc2, hc3, hiso⟩
 
-/-- Every diagram in `IsRepairedT7_3_3` glues as a Section-2 chain from the 39 canonical rank-2
+/-- Every diagram in `IsRepairedT7_3_3` glues as a Section-3 chain from the 39 canonical rank-2
 seeds (`T7.3` on the left edge, `T7.1` or `T7.2` on the right edge; standard Lean axioms alone). -/
 theorem repaired_T7_3_3_isSection2GluedChain {K : Type*} [Field K] {D : GDD 3 K}
     (h : IsRepairedT7_3_3 D) : IsSection2GluedChain D := by
@@ -1077,7 +1077,7 @@ theorem repaired_T7_3_3_nonvacuous_quasiAffine :
   exact not_isAdmissibleAt_rat_of_pos_lt_one (valMatrix (reflMatrix Q 1)) (by decide)
     (by rw [hR00]; norm_num) (by rw [hR00]; norm_num) (by rw [hRmut02]; norm_num) hadm
 
-/-- **`#8` Disproof of Literal `T7.3.3` over `ℂ` with Finite-Order Connected Braidings (standard
+/-- **Disproof of Literal `T7.3.3` over `ℂ` with Finite-Order Connected Braidings (standard
 Lean axioms alone)**: at `q = exp(2πi/5) ∈ R_5` and `μ = q⁻¹` (omitted Case 4), `D` satisfies all
 printed conditions of `T7.3.3` yet is a rank-3 simple chain (12 real roots), hence arithmetic and
 not quasi-affine. -/
@@ -1137,7 +1137,7 @@ theorem disproof_printed_T7_3_3 :
     · rcases fin3_cases k with rfl | rfl | rfl <;> simp [D, q, hneg1, hq1]
   exact (isQuasiAffine_iff.mp hqa).2.2.1 harith
 
-/-- Literal printed predicate for triangle item `T7.3.11` in `Theorem 2.1` (`main.tex`
+/-- Literal printed predicate for triangle item `T7.3.11` in `Theorem 3.1` (`main.tex`
 L79065–79096): vertices `(-1, -1, μ)` and edges `(q⁻¹, μ⁻¹, λ⁻¹)` with `μ = -1`, `q^2 ≠ 1`,
 `λ ≠ 1`, `μ ∈ R_2` (omitting `except λ * μ * q = 1`). -/
 def IsPrintedT7_3_11 {K : Type*} [Field K] (D : GDD 3 K) : Prop :=
@@ -1145,7 +1145,7 @@ def IsPrintedT7_3_11 {K : Type*} [Field K] (D : GDD 3 K) : Prop :=
     μ = -1 ∧ (q : K) ^ 2 ≠ 1 ∧ lam ≠ 1 ∧ IsPrimRoot 2 μ ∧
       D.IsIso (mkCycle3 (-1) (-1) μ q⁻¹ μ⁻¹ lam⁻¹)
 
-/-- Printed predicate for triangle item `T7.3.12` in `Theorem 2.1` (`main.tex` L79099–79131):
+/-- Printed predicate for triangle item `T7.3.12` in `Theorem 3.1` (`main.tex` L79099–79131):
 vertices `(-1, -1, -1)` and edges `(q⁻¹, μ⁻¹, λ⁻¹)` with `q^2 ≠ 1`, `λ ≠ 1`, `μ ≠ 1`, excluding
 Case 1 (`λ * μ * q = 1`) and Case 2 (`q⁻¹ = μ^2 ∧ λ⁻¹ = μ⁻¹`). -/
 def IsPrintedT7_3_12 {K : Type*} [Field K] (D : GDD 3 K) : Prop :=
@@ -1182,7 +1182,7 @@ theorem repaired_T7_3_11_isPrinted {K : Type*} [Field K] {D : GDD 3 K}
   rcases h with ⟨q, μ, lam, hμ, hq2, hlam, hprim, _, hiso⟩
   exact ⟨q, μ, lam, hμ, hq2, hlam, hprim, hiso⟩
 
-/-- Every diagram in `IsRepairedT7_3_11` glues as a Section-2 cycle from the 39 canonical rank-2
+/-- Every diagram in `IsRepairedT7_3_11` glues as a Section-3 cycle from the 39 canonical rank-2
 seeds (`T7.3` on edge `(0, 1)`, `T7.1` on edge `(1, 2)`, and `T7.1` or `T7.3` on edge `(0, 2)`;
 standard Lean axioms alone). -/
 theorem repaired_T7_3_11_isSection2GluedCycle {K : Type*} [Field K] [CharZero K] {D : GDD 3 K}
@@ -1293,7 +1293,7 @@ theorem repaired_T7_3_11_nonvacuous_quasiAffine :
   exact not_isAdmissibleAt_rat_of_pos_lt_one (valMatrix (reflMatrix Q 0)) (by decide)
     (by rw [hR11]; norm_num) (by rw [hR11]; norm_num) (by rw [hRmut12]; norm_num) hadm
 
-/-- **`#8` Disproof of Literal `T7.3.11` over `ℂ` with Finite-Order Connected Braidings (standard
+/-- **Disproof of Literal `T7.3.11` over `ℂ` with Finite-Order Connected Braidings (standard
 Lean axioms alone)**: at `q = exp(2πi/5) ∈ R_5`, `μ = -1`, and `λ = -q⁻¹`, `λ * μ * q = 1` holds
 and `D` is the 14-root $D(2, 1; \alpha)$ triangle (`isArithmetic_d21AlphaCycle`), hence arithmetic
 and not quasi-affine. -/
@@ -1365,7 +1365,7 @@ theorem disproof_printed_T7_3_11 :
 def IsPrintedT2_2_1 {K : Type*} [Field K] (D : GDD 3 K) : Prop :=
   ∃ q μ : Kˣ, (μ : K) ^ 2 ≠ 1 ∧ D.IsIso (mkChain3 q (q⁻¹ ^ 2) (-1) (μ⁻¹ ^ 2) μ)
 
-/-- **`#8` Disproof of Literal `T2.2.1` (standard Lean axioms alone)**: at `q = -1` and
+/-- **Disproof of Literal `T2.2.1` (standard Lean axioms alone)**: at `q = -1` and
 `μ = exp(2πi/5)` over `ℂ`, `q⁻¹ ^ 2 = 1` disconnects vertex `0`, so the diagram is neither
 connected nor quasi-affine. -/
 theorem disproof_printed_T2_2_1 :
@@ -1391,10 +1391,10 @@ theorem printed_T7_1_6_empty {K : Type*} [CommRing K] (D : GDD 3 K) :
   rintro ⟨_, _, h1, _, h2, _⟩
   exact h2 h1
 
-/-- **Headline `#8` Disproof of Literal Sufficiency in Theorem 2.1 (`\label{Mainrank3}`, standard
-Lean axioms alone, 0 external pillars)**: over the algebraically closed characteristic-zero field
+/-- **Headline Disproof of Literal Sufficiency in Theorem 3.1 (standard
+Lean axioms alone)**: over the algebraically closed characteristic-zero field
 `ℂ`, there exist finite-order connected rank-3 diagonal braidings `Q₁, Q₂, Q₃` whose GDDs satisfy
-the literal printed parameter conditions of `T7.2.3`, `T7.3.3`, and `T7.3.11` in `Theorem 2.1`, yet
+the literal printed parameter conditions of `T7.2.3`, `T7.3.3`, and `T7.3.11` in `Theorem 3.1`, yet
 have finite-dimensional/arithmetic Weyl root systems and therefore fail `IsQuasiAffineGDD`. -/
 theorem disproof_literal_mainrank3_sufficiency :
     (∃ Q : Matrix (Fin 3) (Fin 3) ℂˣ,

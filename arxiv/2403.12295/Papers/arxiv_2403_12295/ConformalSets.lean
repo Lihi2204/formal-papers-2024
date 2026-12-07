@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ulysse Gazin, Ruth Heller, Ariane Marandon,
    Etienne Roquain, "Selecting informative conformal prediction sets with false coverage rate
-   control", arXiv:2403.12295 (v2), https://arxiv.org/abs/2403.12295, DOI:
+   control", arXiv:2403.12295 (v3), https://arxiv.org/abs/2403.12295, DOI:
    https://doi.org/10.1093/jrsssb/qkae120. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,7 +23,7 @@ Formalizes the foundational conformal coverage, order-statistic threshold, $\mat
 $p$-value, informative FDR dominance, `InfoSP` informativeness, classification post-processing, and
 iterative Benjamini--Hochberg properties (Section 2, Section 3.1, and Section 5) of Gazin, Heller,
 Marandon, and Roquain, *Selecting informative conformal prediction sets with false coverage rate
-control* (`arXiv:2403.12295v2`, `GHRM24_Rev.tex`).
+control* (`arXiv:2403.12295v3`, `GHRM24_Rev.tex`).
 
 ## Main declarations
 
@@ -44,7 +44,7 @@ control* (`arXiv:2403.12295v2`, `GHRM24_Rev.tex`).
 
 ## Source correspondence
 
-From `GHRM24_Rev.tex` (`arXiv:2403.12295v2`):
+From `GHRM24_Rev.tex` (`arXiv:2403.12295v3`):
 - `\eqref{equ-marginalcov}`, `\eqref{globalFCRcontrol}`, `\label{rem:caldepth}`,
   `\eqref{predictionsetthreshold}`: `marginal_coverage_of_superUniform`, `fullSelection_fcr_le`,
   `conformalPredSet_fullCalibratedPValue_eq_setOf_le`,

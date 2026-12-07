@@ -21,7 +21,7 @@ import TauCeti.Analysis.Convex.EffectiveDomain
 /-!
 # Strong Convexity of PnP Regularization Using Kernel Denoisers
 
-This module formalizes Section 2 (`\eqref{ip}`, `\eqref{gradD}`) and Section 3.2 of Arghya Sinha
+This module formalizes Section 2 (Eqs. (6)–(7)) and Section 3.2 of Arghya Sinha
 and Kunal N. Chaudhury, *"On the Strong Convexity of PnP Regularization Using Linear Denoisers"*
 (`arXiv:2411.01027v1`) using canonical `PaperLib` carriers (`TauCeti.IsStronglyConvexWrt`,
 `Matrix.weightedNorm`, `TauCeti.IsStrongConvexEReal`, `TauCeti.variableMetricProx`, and
@@ -37,10 +37,10 @@ and Kunal N. Chaudhury, *"On the Strong Convexity of PnP Regularization Using Li
   `Papers.arxiv_2411_01027.kernelDenoiser`, `Papers.arxiv_2411_01027.symmKernelMatrix`:
   the normalizing diagonal matrix `D = diag(K e)`, its square root `D^{1/2}`, its inverse square
   root `D^{-1/2}`, the nonsymmetric kernel denoiser `W = D⁻¹ K`, and the symmetric similarity
-  conjugate `W_s = D^{-1/2} K D^{-1/2}` (`\eqref{def:Ws}`).
+  conjugate `W_s = D^{-1/2} K D^{-1/2}` (Eq. (14)).
 - `Papers.arxiv_2411_01027.kernelInner` and `Papers.arxiv_2411_01027.kernelGrad`:
-  the `D`-weighted inner product `⟨x, y⟩_D = xᵀ D y` (`\eqref{ip}`) and `D`-weighted gradient
-  `∇_D f = D⁻¹ ∇f` (`\eqref{gradD}`).
+  the `D`-weighted inner product `⟨x, y⟩_D = xᵀ D y` (Eq. (6)) and `D`-weighted gradient
+  `∇_D f = D⁻¹ ∇f` (Eq. (7)).
 - `Papers.arxiv_2411_01027.kernelDenoiserReg`,
   `Papers.arxiv_2411_01027.kernelDenoiser_mulVec_mem_variableMetricProxSet`, and
   `Papers.arxiv_2411_01027.variableMetricProx_kernelDenoiserReg`: Proposition 3.1, showing
@@ -65,15 +65,15 @@ and Kunal N. Chaudhury, *"On the Strong Convexity of PnP Regularization Using Li
 
 ## Source correspondence
 
-- `mansucript.tex`, `\eqref{ip}` and `\eqref{gradD}`: `kernelInner`, `kernelGrad`,
+- `mansucript.tex`, Eqs. (6)–(7): `kernelInner`, `kernelGrad`,
   `IsKernelMatrix.kernelInner_kernelGrad_leastSquaresObj`.
-- `mansucript.tex`, `\eqref{def:Ws}`: `kernelNormDiag`, `kernelDenoiser`, `symmKernelMatrix`,
+- `mansucript.tex`, Eq. (14): `kernelNormDiag`, `kernelDenoiser`, `symmKernelMatrix`,
   `IsKernelMatrix.kernelDenoiser_eq_conj`,
   `IsKernelMatrix.isSymmContractionMatrix_symmKernelMatrix`.
-- `mansucript.tex`, Proposition 3.1 (`\label{prop:proxkernelW}`, `\eqref{def:proxWker}`):
+- `mansucript.tex`, Proposition 3.1 (Eq. (15)):
   `kernelDenoiserReg`, `kernelDenoiser_mulVec_mem_variableMetricProxSet`,
   `variableMetricProx_kernelDenoiserReg`.
-- `mansucript.tex`, Theorem 3.3 (`\label{thm:SCnonsym}`, `\eqref{def:f}`): `kernelPnPObj`,
+- `mansucript.tex`, Theorem 3.3 (Eq. (17)): `kernelPnPObj`,
   `exists_isStronglyConvexWrt_kernelPnPObj_iff`.
 - `mansucript.tex`, Corollary 3.2: repaired with `K.IsIrreducible` in
   `exists_isStronglyConvexWrt_kernelPnPObj_of_isIrreducible_of_allOnes_ne_zero` and
@@ -112,7 +112,7 @@ theorem isKernelMatrix_def (K : Matrix (Fin n) (Fin n) ℝ) :
   rfl
 
 /-- Logical equivalence characterizing `IsKernelMatrix`. -/
-@[simp, grind =]
+@[grind =]
 theorem isKernelMatrix_iff {K : Matrix (Fin n) (Fin n) ℝ} :
     IsKernelMatrix K ↔ K.PosSemidef ∧ (∀ i j, 0 ≤ K i j) ∧ ∀ i, 0 < K i i := by
   rfl
@@ -358,7 +358,7 @@ theorem IsKernelMatrix.kernelDenoiser_mulVec_one {K : Matrix (Fin n) (Fin n) ℝ
   simp only [Matrix.mulVec, dotProduct, mul_one, hK.kernelDenoiser_apply]
   rw [← Finset.mul_sum, ← kernelRowSum_def, inv_mul_cancel₀ (hK.kernelRowSum_ne_zero i)]
 
-/-- The symmetric similarity conjugate `W_s := D^{-1/2} K D^{-1/2}` (`\eqref{def:Ws}`). -/
+/-- The symmetric similarity conjugate `W_s := D^{-1/2} K D^{-1/2}` (Eq. (14)). -/
 noncomputable def symmKernelMatrix (K : Matrix (Fin n) (Fin n) ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   kernelNormDiagInvSqrt K * K * kernelNormDiagInvSqrt K
 
@@ -367,7 +367,7 @@ theorem symmKernelMatrix_def (K : Matrix (Fin n) (Fin n) ℝ) :
     symmKernelMatrix K = kernelNormDiagInvSqrt K * K * kernelNormDiagInvSqrt K := by
   rfl
 
-/-- Similarity identity `W = D^{-1/2} W_s D^{1/2}` (`\eqref{def:Ws}`). -/
+/-- Similarity identity `W = D^{-1/2} W_s D^{1/2}` (Eq. (14)). -/
 theorem IsKernelMatrix.kernelDenoiser_eq_conj {K : Matrix (Fin n) (Fin n) ℝ}
     (hK : IsKernelMatrix K) :
     kernelDenoiser K = kernelNormDiagInvSqrt K * symmKernelMatrix K * kernelNormDiagSqrt K := by
@@ -420,6 +420,7 @@ theorem IsKernelMatrix.isSymmContractionMatrix_symmKernelMatrix {K : Matrix (Fin
     (hK : IsKernelMatrix K) : IsSymmContractionMatrix (symmKernelMatrix K) := by
   have hPSD := hK.posSemidef_symmKernelMatrix
   have hWs := hPSD.isHermitian
+  rw [isSymmContractionMatrix_iff]
   refine ⟨hWs, fun i ↦ ⟨hPSD.eigenvalues_nonneg i, ?_⟩⟩
   set v : EuclideanSpace ℝ (Fin n) := hWs.eigenvectorBasis i
   have hv_ne : v ≠ 0 := by
@@ -510,13 +511,13 @@ theorem IsKernelMatrix.isIrreducible_kernelDenoiser {K : Matrix (Fin n) (Fin n) 
 
 end KernelMatrices
 
-/-! ### `D`-Weighted Inner Product (`\eqref{ip}`) and `D`-Gradient (`\eqref{gradD}`) -/
+/-! ### `D`-Weighted Inner Product (Eq. (6)) and `D`-Gradient (Eq. (7)) -/
 
 section WeightedInnerAndGradient
 
 variable {n : ℕ}
 
-/-- The `D`-weighted inner product `⟨x, y⟩_D := xᵀ D y` (`\eqref{ip}`). -/
+/-- The `D`-weighted inner product `⟨x, y⟩_D := xᵀ D y` (Eq. (6)). -/
 noncomputable def kernelInner (K : Matrix (Fin n) (Fin n) ℝ)
     (x y : EuclideanSpace ℝ (Fin n)) : ℝ :=
   ⟪x, (kernelNormDiag K).toEuclideanLin y⟫_ℝ
@@ -573,7 +574,7 @@ theorem IsKernelMatrix.kernelInner_self_eq_weightedNorm_sq {K : Matrix (Fin n) (
     kernelInner K x x = Matrix.weightedNorm (kernelNormDiag K) x ^ 2 := by
   rw [kernelInner_def, Matrix.weightedNorm_sq_of_posSemidef hK.posDef_kernelNormDiag.posSemidef]
 
-/-- The `D`-weighted gradient operator `∇_D f(x) := D⁻¹ ∇f(x)` (`\eqref{gradD}`). -/
+/-- The `D`-weighted gradient operator `∇_D f(x) := D⁻¹ ∇f(x)` (Eq. (7)). -/
 noncomputable def kernelGrad (K : Matrix (Fin n) (Fin n) ℝ)
     (g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (x : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
@@ -586,7 +587,7 @@ theorem kernelGrad_def (K : Matrix (Fin n) (Fin n) ℝ)
     kernelGrad K g x = (kernelNormDiag K)⁻¹.toEuclideanLin (g x) := by
   rfl
 
-/-- `D`-gradient Riesz identity (`\eqref{gradD}`): `⟨∇_D f(x), v⟩_D = ⟨∇f(x), v⟩₂`. -/
+/-- `D`-gradient Riesz identity (Eq. (7)): `⟨∇_D f(x), v⟩_D = ⟨∇f(x), v⟩₂`. -/
 theorem IsKernelMatrix.kernelInner_kernelGrad_eq_inner {K : Matrix (Fin n) (Fin n) ℝ}
     (hK : IsKernelMatrix K) (g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (x v : EuclideanSpace ℝ (Fin n)) :
@@ -622,7 +623,7 @@ section KernelRegularizer
 variable {n : ℕ}
 
 /-- The extended-real regularizer associated with a kernel denoiser `W = D⁻¹ K`
-(`\eqref{def:proxWker}`): `φ_W(x) = φ_{W_s}(D^{1/2} x)`. -/
+(Eq. (15)): `φ_W(x) = φ_{W_s}(D^{1/2} x)`. -/
 noncomputable def kernelDenoiserReg (K : Matrix (Fin n) (Fin n) ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : EReal :=
   symmDenoiserReg (symmKernelMatrix K) ((kernelNormDiagSqrt K).toEuclideanLin x)
@@ -685,7 +686,7 @@ theorem IsKernelMatrix.convex_epigraph_kernelDenoiserReg {K : Matrix (Fin n) (Fi
   ext ⟨x, r⟩
   simp [L, kernelDenoiserReg_def]
 
-/-- **Proposition 3.1 (`\label{prop:proxkernelW}`, resolvent-set form)**: for any kernel matrix
+/-- **Proposition 3.1 (resolvent-set form)**: for any kernel matrix
 `K`, `(kernelDenoiser K).toEuclideanLin x` minimizes the `D`-metric proximal objective
 `TauCeti.variableMetricProxObj (kernelNormDiag K) (kernelDenoiserReg K) x`. -/
 theorem kernelDenoiser_mulVec_mem_variableMetricProxSet {K : Matrix (Fin n) (Fin n) ℝ}
@@ -718,7 +719,7 @@ theorem kernelDenoiser_mulVec_mem_variableMetricProxSet {K : Matrix (Fin n) (Fin
   rw [hobj ((kernelDenoiser K).toEuclideanLin x), hobj z]
   exact TauCeti.mem_variableMetricProxSet_iff.mp hres ((kernelNormDiagSqrt K).toEuclideanLin z)
 
-/-- **Proposition 3.1 (`\label{prop:proxkernelW}`, operator form)**: for every kernel matrix `K`,
+/-- **Proposition 3.1 (operator form)**: for every kernel matrix `K`,
 `TauCeti.variableMetricProx (kernelNormDiag K) (kernelDenoiserReg K) x =
   (kernelDenoiser K).toEuclideanLin x`. -/
 theorem variableMetricProx_kernelDenoiserReg {K : Matrix (Fin n) (Fin n) ℝ}
@@ -879,7 +880,7 @@ theorem exists_isStronglyConvexWrt_kernelNormDiag_iff [NeZero n]
       rwa [hsq]
     exact hscaled.mono_norm (div_pos hμ hdmax_pos).le (fun v ↦ ⟨hwn_nn v, hupper v⟩)
 
-/-- **Theorem 3.1 (`\label{thm:existenceunique}`, `M`-weighted)**: for any positive-definite
+/-- **Theorem 3.1 (`M`-weighted)**: for any positive-definite
 metric matrix `M` and proper lower semicontinuous functional `f` satisfying `μ`-strong convexity
 (`μ > 0`) in `Matrix.weightedNorm M`, `f` admits a unique global minimizer on `ℝⁿ`. -/
 theorem existsUnique_isMinOn_of_isStronglyConvexWrt
@@ -924,7 +925,7 @@ theorem existsUnique_isMinOn_of_isStronglyConvexWrt
     have heq := hyStar_uniq (e x) hxe
     rw [← heq, ContinuousLinearEquiv.symm_apply_apply]
 
-/-- The PnP objective `f(x) = ℓ_A(x) + λ φ_W(x)` (`\eqref{def:f}`) for a kernel denoiser
+/-- The PnP objective `f(x) = ℓ_A(x) + λ φ_W(x)` (Eq. (17)) for a kernel denoiser
 `W = D⁻¹ K`, built on `Optimization.leastSquaresObj`. -/
 noncomputable def kernelPnPObj (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (K : Matrix (Fin n) (Fin n) ℝ) (lam : ℝ)
@@ -1049,7 +1050,7 @@ theorem IsKernelMatrix.ker_conj_inf_ker_symmKernelMatrix_eq_bot_iff
         ⟨by rwa [hA_eq] at hAu, hS_inj (by rw [← hW_eq, hWu, map_zero])⟩
     exact hIS_inj (hu'.trans (map_zero _).symm)
 
-/-- **Theorem 3.3 (`\label{thm:SCnonsym}`, strong convexity criterion for kernel denoisers)**:
+/-- **Theorem 3.3 (strong convexity criterion for kernel denoisers)**:
 for `A ∈ ℝ^{m × n}`, a kernel matrix `K`, and `λ > 0`, `f(x) = ℓ_A(x) + λ φ_W(x)` is strongly
 convex on `(ℝⁿ, ⟨·, ·⟩_D)` (via `TauCeti.IsStronglyConvexWrt` in `Matrix.weightedNorm D`) if
 and only if `N(A) ∩ fix(W) = {0}`. -/
@@ -1101,7 +1102,7 @@ theorem exists_isStronglyConvexWrt_kernelPnPObj_of_isIrreducible_of_allOnes_ne_z
   · exact zero_smul ℝ _
   · exact absurd h0 hAe
 
-/-- **Repaired Corollary 3.2 (`\label{cor:kernel}`, inpainting case)**: for an irreducible kernel
+/-- **Repaired Corollary 3.2 (inpainting case)**: for an irreducible kernel
 matrix `K` and an inpainting operator `A`, `ℓ_A + λ φ_W` is strongly convex on `(ℝⁿ, ⟨·, ·⟩_D)` for
 all `λ > 0`. -/
 theorem exists_isStronglyConvexWrt_kernelPnPObj_inpainting
@@ -1113,7 +1114,7 @@ theorem exists_isStronglyConvexWrt_kernelPnPObj_inpainting
   exists_isStronglyConvexWrt_kernelPnPObj_of_isIrreducible_of_allOnes_ne_zero
     hA.toEuclideanLin_allOnes_ne_zero b hK hIrr hlam
 
-/-- **Repaired Corollary 3.2 (`\label{cor:kernel}`, deblurring case)**: for `[NeZero n]`,
+/-- **Repaired Corollary 3.2 (deblurring case)**: for `[NeZero n]`,
 irreducible kernel matrix `K`, and a deblurring operator `A`, `ℓ_A + λ φ_W` is strongly convex on
 `(ℝⁿ, ⟨·, ·⟩_D)` for all `λ > 0`. -/
 theorem exists_isStronglyConvexWrt_kernelPnPObj_deblurring [NeZero n]
@@ -1125,7 +1126,7 @@ theorem exists_isStronglyConvexWrt_kernelPnPObj_deblurring [NeZero n]
   exists_isStronglyConvexWrt_kernelPnPObj_of_isIrreducible_of_allOnes_ne_zero
     hA.toEuclideanLin_allOnes_ne_zero b hK hIrr hlam
 
-/-- **Repaired Corollary 3.2 (`\label{cor:kernel}`, general nonnegative nonzero operator case)**:
+/-- **Repaired Corollary 3.2 (general nonnegative nonzero operator case)**:
 for an irreducible kernel matrix `K` and any entrywise nonnegative forward operator `A` with at
 least one positive entry, `ℓ_A + λ φ_W` is strongly convex on `(ℝⁿ, ⟨·, ·⟩_D)` for all `λ > 0`. -/
 theorem exists_isStronglyConvexWrt_kernelPnPObj_of_nonneg_nonzero
@@ -1137,7 +1138,7 @@ theorem exists_isStronglyConvexWrt_kernelPnPObj_of_nonneg_nonzero
   exists_isStronglyConvexWrt_kernelPnPObj_of_isIrreducible_of_allOnes_ne_zero
     (toEuclideanLin_allOnes_ne_zero_of_nonneg_of_pos_entry hnn hpos) b hK hIrr hlam
 
-/-- **Repaired Corollary 3.2 (`\label{cor:kernel}`, superresolution case)**: for an irreducible
+/-- **Repaired Corollary 3.2 (superresolution case)**: for an irreducible
 kernel matrix `K` and a superresolution operator `A`, `ℓ_A + λ φ_W` is strongly convex on
 `(ℝⁿ, ⟨·, ·⟩_D)` for all `λ > 0`. -/
 theorem exists_isStronglyConvexWrt_kernelPnPObj_superresolution
@@ -1175,6 +1176,7 @@ theorem kernel_cor_missing_irreducible_counterexample (b : EuclideanSpace ℝ (F
     · by_cases hij : i = j <;> simp [K, hij]
     · simp [K]
   have hA : IsInpaintingMatrix A := by
+    rw [isInpaintingMatrix_iff]
     refine ⟨fun i j ↦ ?_, fun i ↦ ?_, ⟨0, 0, ?_⟩⟩
     · fin_cases i; fin_cases j <;> simp [A]
     · fin_cases i; simp [A]
@@ -1250,6 +1252,7 @@ theorem kernelDenoiser_fin_two_nonsym_witness (b : EuclideanSpace ℝ (Fin 1)) :
     rw [pow_one]
     fin_cases i <;> fin_cases j <;> simp [K]
   have hA : IsInpaintingMatrix A := by
+    rw [isInpaintingMatrix_iff]
     refine ⟨fun i j ↦ ?_, fun i ↦ ?_, ⟨0, 0, ?_⟩⟩
     · fin_cases i; fin_cases j <;> simp [A]
     · fin_cases i; simp [A]

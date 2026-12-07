@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Youbang Sun, Shixiang Chen, Alfredo Garcia,
    Shahin Shahrampour, "Retraction-Free Decentralized Non-convex Optimization with Orthogonal
-   Constraints", arXiv:2405.11590 (v1), https://arxiv.org/abs/2405.11590. Original paper
+   Constraints", arXiv:2405.11590 (v2), https://arxiv.org/abs/2405.11590. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,12 +13,12 @@ module
 public import Papers.arxiv_2405_11590.SafetyAndStability
 
 /-!
-# Global Ergodic Convergence and Complexity of DRFGT (`arXiv:2405.11590v1`)
+# Global Ergodic Convergence and Complexity of DRFGT (`arXiv:2405.11590v2`)
 
 This module establishes the cumulative consensus-error bound (`cor:sum_x`), global ergodic
 stationarity and consensus convergence (`thm:ergodic`), warm-started Algorithm 1 index-shifted
 counterparts, and the $\mathcal{O}(1/\mathrm{tol})$ iteration complexity bound for DRFGT from
-`arXiv:2405.11590v1` (`root.tex`, Section 4.2; `appendix.tex`, Section A.3), under standard Lean
+`arXiv:2405.11590v2` (`root.tex`, Section 4.2; `appendix.tex`, Section A.3), under standard Lean
 axioms.
 
 ## Main declarations

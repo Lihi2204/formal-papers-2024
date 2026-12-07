@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiaxing He, Bingzhe Hou, Tieru Wu, Yue Xin,
    "Mix-GENEO: A Flexible Filtration for Multiparameter Persistent Homology Detects Digital
-   Images", arXiv:2401.04332 (v1), https://arxiv.org/abs/2401.04332v1. Original paper copyright
+   Images", arXiv:2401.04332 (v3), https://arxiv.org/abs/2401.04332v3. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 Discrete rectangular pixel-grid simplicial complexes, vertex-star complexity bounds, one-critical
 multiparameter sublevel filtrations, and the worked `3 × 3` digital image persistent homology
 analysis from Jiaxing He, Bingzhe Hou, Tieru Wu, and Yue Xin, *Mix-GENEO: A Flexible Filtration
-for Multiparameter Persistent Homology Detects Digital Images* (`arXiv:2401.04332v1`), formalized
+for Multiparameter Persistent Homology Detects Digital Images* (`arXiv:2401.04332v3`), formalized
 under standard Lean axioms.
 
 ## Main declarations
@@ -48,14 +48,14 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-- `sn-article_Mix.tex` (`arXiv:2401.04332v1`), Section 4.1
+- `sn-article_Mix.tex` (`arXiv:2401.04332v3`), Section 4.1
   ("Generating Bifiltrations on Digital Images", lines 500–676), Figure 3,
   Figure 4, Figure 5, Algorithm 1, and
   the `O(13n)` complexity bound on line 675.
 
 ## Formalization Notes
 
-In Section 4.1 (`arXiv:2401.04332v1`, Algorithm 1 , lines 659–664), the pseudocode
+In Section 4.1 (`arXiv:2401.04332v3`, Algorithm 1 , lines 659–664), the pseudocode
 assigns to both `2`-simplices `f_{ijk}` and `f_{isk}` of a unit square the four-vertex maximum
 `(\max(\psi_1(v_i), \psi_1(v_j), \psi_1(v_k), \psi_1(v_s)),
 \max(\psi_2(v_i), \psi_2(v_j), \psi_2(v_k), \psi_2(v_s)))` over the entire square rather than the

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: L. L. Salcedo, "Reduction of unitary
-   operators, quantum graphs and quantum channels", arXiv:2407.19536 (v1),
-   https://arxiv.org/abs/2407.19536v1, DOI: https://doi.org/10.1088/1751-8121/ada2c8. Original
+   operators, quantum graphs and quantum channels", arXiv:2407.19536 (v2),
+   https://arxiv.org/abs/2407.19536v2, DOI: https://doi.org/10.1088/1751-8121/ada2c8. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -46,7 +46,7 @@ resolvents `(4.30)`.
 * `paper.v2.tex` Section 4.2 (`sec:2.b`, lines 2114-2415): Stinespring non-uniqueness (2114-2120),
   sectors and `T'` (`(4.12)`-`(4.18)`, 2122-2199), `(4.14)`/`(4.19)` (`eq:2.12a`/`eq:2.12c`),
   `(4.20)` (`eq:2.15`), `(4.21)` (`eq:2.58`), `(4.22)` (`eq:2.22`), Prop. 10 (`pr:14`, `(4.27)` /
-  `eq:2.18`), Def. 7 (`df:5`), `(4.29)` (`eq:2.23b`), `(4.30)` (`eq:2.23a`), `arXiv:2407.19536v1`.
+  `eq:2.18`), Def. 7 (`df:5`), `(4.29)` (`eq:2.23b`), `(4.30)` (`eq:2.23a`), `arXiv:2407.19536v2`.
 
 ## Formalization Notes
 

@@ -46,7 +46,7 @@ groups in `canonicalDegree12Groups`.
 
 ## Source correspondence
 
-Corresponds to `dodecics-v2.tex` (`arXiv:2410.00870v2`),
+Corresponds to `dodecics-v2.tex` (`arXiv:2410.00870v3`),
 Subsection `\label{G12a}`, Proposition `\label{dodecicgal}`, Table `\label{tabley1}`, and
 Table `\label{tabley2}`, lines 231–305.
 

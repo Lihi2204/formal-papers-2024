@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eduard Emelyanov, "On collectively L-weakly
-   compact sets of operators", arXiv:2407.10455, https://arxiv.org/abs/2407.10455v1. Original
+   compact sets of operators", arXiv:2407.10455, https://arxiv.org/abs/2407.10455v2. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import TauCeti.Analysis.Normed.Operator.Compact.Finite.Rank
 # Case-2 Refutations of Four Claimed Results in Section 2
 
 Formalization of `0`-`sorry`, standard-Lean-axiom refutations of the four irreparably false key
-claims from `arXiv:2407.10455v1` (Eduard Emelyanov, *On collectively L-weakly compact sets of
+claims from `arXiv:2407.10455v2` (Eduard Emelyanov, *On collectively L-weakly compact sets of
 operators*):
 
 1. `Corollary \ref{CLW-MW-are-CWC}` (collectively Mwc part, `main.tex:390-395`):

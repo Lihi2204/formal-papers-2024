@@ -13,8 +13,8 @@ module
 public import Papers.arxiv_2408_15589.Defs
 public import Papers.arxiv_2408_15589.MaximalMoment
 public import Papers.arxiv_2408_15589.TailHoeffding
-public import Papers.arxiv_2408_15589.ExplicitNumberTheory
 
+import Papers.arxiv_2408_15589.ExplicitNumberTheory
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.PSeries
@@ -48,7 +48,7 @@ comparison lemmas used in Section 4.
   Eq. (5), and Lemma 4.2).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2408_15589
 

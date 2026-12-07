@@ -25,7 +25,7 @@ circuit `quraCircuit` in the parallel-oracle model (`OracleCircuit`), combining 
 amplitude amplifier (`Amplifier`) with Miyazaki's parallel complex conjugation subcircuit
 (`ComplexConjugation`), and proves:
 
-* **Theorem 1 (`\label{thm:unitary inv cir exist}`, `main.tex:591-593`)**:
+* **Theorem 1 (`main.tex:591-593`)**:
   `thm_unitary_inv_cir_exist` — for every dimension $d \ge 1$, there exists a fixed
   ($U$-independent) quantum oracle circuit using $d \lceil \pi / (2 \Delta_d) \rceil - 1$ calls to
   $U$ that deterministically implements $U^\dagger$ on arbitrary $U \in U(d)$ (exact quantum
@@ -37,7 +37,7 @@ amplitude amplifier (`Amplifier`) with Miyazaki's parallel complex conjugation s
   $2\lceil\pi/(2\Delta_d)\rceil - 1 < \pi d + 1 = O(d)$, ancilla dimension $2 d^d$
   (`rem_qura_ancilla_card`), and the $(U, U^*)$ query count conversion of Theorem S7
   (`main.tex:1166`).
-* **Algorithm 1 (`\label{alg:qura}`, `main.tex:647-660`)**: step-by-step verification
+* **Algorithm 1 (`main.tex:647-660`)**: step-by-step verification
   (`alg_qura_init`, `alg_qura_loop_invariant`, `alg_qura_correct`).
 
 ## Main definitions
@@ -773,7 +773,7 @@ theorem evalCircuit_quraCircuit_mul_init (d : ℕ) [NeZero d]
       exact hUU
     rw [← Matrix.mul_smul, hdetU, Matrix.mul_one]
 
-/-- **Theorem 1 (`\label{thm:unitary inv cir exist}`, `main.tex:591-593`)**:
+/-- **Theorem 1 (`main.tex:591-593`)**:
 For every dimension $d \ge 1$, there exists a fixed ($U$-independent) quantum oracle circuit `C`
 using $d \lceil \pi / (2 \Delta_d) \rceil - 1$ calls to $U$ that deterministically implements
 $U^\dagger$ for every $d$-dimensional unitary operator $U \in U(d)$:
@@ -854,9 +854,9 @@ theorem thm_unitary_inv_cir_exist (d : ℕ) [NeZero d] :
     rw [← ketTensorId_mulVec, Matrix.mulVec_mulVec, hV, hdet, one_pow, one_smul,
       ← Matrix.mulVec_mulVec, ketTensorId_mulVec]
 
-/-! ### Algorithm 1 (`\label{alg:qura}`, `main.tex:647-660`) step-by-step verification -/
+/-! ### Algorithm 1 (`main.tex:647-660`) step-by-step verification -/
 
-/-- **Algorithm 1, Step 2 (`\label{alg:qura}`, `main.tex:654`)**:
+/-- **Algorithm 1, Step 2 (`main.tex:654`)**:
 Applying the intrinsic encoder subcircuit to the prepared input state yields
 `U.det • (sin Δ_d |Ψ_0⟩ + cos Δ_d |Ψ_⊥⟩)` (embedded in the full QURA register). -/
 theorem alg_qura_init {d : ℕ} [NeZero d] (hd : 2 ≤ d)
@@ -915,7 +915,7 @@ theorem alg_qura_loop_invariant {d : ℕ} [NeZero d] (hd : 2 ≤ d)
     Matrix.smul_mul, Matrix.smul_mul, smul_smul, ← pow_succ', Matrix.mul_assoc,
     Matrix.mul_assoc, hcor, Matrix.smul_mulVec, Matrix.mulVec_mulVec]
 
-/-- **Algorithm 1, Step 6 (`\label{alg:qura}`, `main.tex:658`)**:
+/-- **Algorithm 1, Step 6 (`main.tex:658`)**:
 Setting `n = ⌈π / (2 Δ_d)⌉ - 2` and `δ = cos Δ_d / sin((n + 1) Δ_d) = quraAlpha d`, the final
 tunable amplifier step outputs `(det U)^{n+2} |0⟩_anc ⊗ U† |φ⟩` (and exact `|0⟩_anc ⊗ U† |φ⟩`
 for `U ∈ SU(d)`). -/

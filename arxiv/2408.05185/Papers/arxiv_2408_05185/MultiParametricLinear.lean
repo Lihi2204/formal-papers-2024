@@ -1,5 +1,15 @@
 module
 
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Xuan He, Honglin Wen, Yufan Zhang, Yize
+   Chen, Danny H. K. Tsang, "Efficient Unit Commitment Constraint Screening under Uncertainty",
+   arXiv:2408.05185 (v1), https://arxiv.org/abs/2408.05185v1. Original paper copyright (c) 2024
+   the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
+   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
+   endorsement by the original authors is implied. See README.md.
+-/
+
 public import Mathlib.Analysis.Convex.Function
 public import Mathlib.Data.Matrix.Mul
 public import Mathlib.LinearAlgebra.AffineSpace.AffineMap
@@ -17,10 +27,12 @@ attainment (via finite generation of polyhedral cones), strong duality (via Fark
 convexity, critical-region affinity, finite max-affine representation, and continuity.
 -/
 
-@[expose] public section
+public section
 
 open Matrix Set
 open scoped BigOperators
+
+namespace Papers.arxiv_2408_05185
 
 namespace Optimization
 
@@ -32,11 +44,17 @@ def mplpFeasible {m n p : ℕ} {K : Type*} [CommSemiring K] [PartialOrder K]
     (θ : Fin p → K) : Set (Fin n → K) :=
   {y | ∀ i, (A *ᵥ y) i ≤ (b + F *ᵥ θ) i}
 
+/-- Definitional expansion of `Optimization.mplpFeasible`. -/
+theorem mplpFeasible_def {m n p : ℕ} {K : Type*} [CommSemiring K] [PartialOrder K]
+    (A : Matrix (Fin m) (Fin n) K) (b : Fin m → K) (F : Matrix (Fin m) (Fin p) K)
+    (θ : Fin p → K) :
+    mplpFeasible A b F θ = {y | ∀ i, (A *ᵥ y) i ≤ (b + F *ᵥ θ) i} := by rfl
+
 /-- Membership characterization for `Optimization.mplpFeasible`. -/
 theorem mem_mplpFeasible_iff {m n p : ℕ} {K : Type*} [CommSemiring K] [PartialOrder K]
     {A : Matrix (Fin m) (Fin n) K} {b : Fin m → K} {F : Matrix (Fin m) (Fin p) K}
     {θ : Fin p → K} {y : Fin n → K} :
-    y ∈ mplpFeasible A b F θ ↔ ∀ i, (A *ᵥ y) i ≤ (b + F *ᵥ θ) i := Iff.rfl
+    y ∈ mplpFeasible A b F θ ↔ ∀ i, (A *ᵥ y) i ≤ (b + F *ᵥ θ) i := by rfl
 
 /-- Predicate characterizing optimal primal solutions minimizing `a ⬝ᵥ y` over
 `mplpFeasible A b F θ`. -/
@@ -47,7 +65,7 @@ inductive IsMplpOptimal {m n p : ℕ} {K : Type*} [CommSemiring K] [PartialOrder
        (dotProduct_le : ∀ z ∈ mplpFeasible A b F θ, a ⬝ᵥ y ≤ a ⬝ᵥ z)
 
 /-- Set of optimal primal solutions minimizing `a ⬝ᵥ y` over `mplpFeasible A b F θ`. -/
-def mplpOptSet {m n p : ℕ} {K : Type*} [CommSemiring K] [PartialOrder K]
+@[expose] def mplpOptSet {m n p : ℕ} {K : Type*} [CommSemiring K] [PartialOrder K]
     (a : Fin n → K) (A : Matrix (Fin m) (Fin n) K) (b : Fin m → K)
     (F : Matrix (Fin m) (Fin p) K) (θ : Fin p → K) : Set (Fin n → K) :=
   {y | IsMplpOptimal a A b F θ y}
@@ -56,6 +74,11 @@ def mplpOptSet {m n p : ℕ} {K : Type*} [CommSemiring K] [PartialOrder K]
 noncomputable def mplpOptVal {m n p : ℕ} (a : Fin n → ℝ) (A : Matrix (Fin m) (Fin n) ℝ)
     (b : Fin m → ℝ) (F : Matrix (Fin m) (Fin p) ℝ) (θ : Fin p → ℝ) : ℝ :=
   sInf ((fun y ↦ a ⬝ᵥ y) '' mplpFeasible A b F θ)
+
+/-- Definitional expansion of `Optimization.mplpOptVal`. -/
+theorem mplpOptVal_def {m n p : ℕ} (a : Fin n → ℝ) (A : Matrix (Fin m) (Fin n) ℝ)
+    (b : Fin m → ℝ) (F : Matrix (Fin m) (Fin p) ℝ) (θ : Fin p → ℝ) :
+    mplpOptVal a A b F θ = sInf ((fun y ↦ a ⬝ᵥ y) '' mplpFeasible A b F θ) := by rfl
 
 /-- Every optimal primal solution is primal feasible. -/
 theorem IsMplpOptimal.mem_mplpFeasible {m n p : ℕ} {K : Type*} [CommSemiring K] [PartialOrder K]
@@ -92,11 +115,50 @@ noncomputable def mplpActiveSet {m n p : ℕ} {K : Type*} [CommSemiring K] [Part
   classical
   exact Finset.univ.filter fun i ↦ ∀ y ∈ mplpOptSet a A b F θ, (A *ᵥ y) i = (b + F *ᵥ θ) i
 
+/-- Definitional expansion of `Optimization.mplpActiveSet`. -/
+theorem mplpActiveSet_def {m n p : ℕ} {K : Type*} [CommSemiring K] [PartialOrder K]
+    (a : Fin n → K) (A : Matrix (Fin m) (Fin n) K) (b : Fin m → K)
+    (F : Matrix (Fin m) (Fin p) K) (θ : Fin p → K)
+    [DecidablePred fun i : Fin m ↦ ∀ y ∈ mplpOptSet a A b F θ, (A *ᵥ y) i = (b + F *ᵥ θ) i] :
+    mplpActiveSet a A b F θ =
+      Finset.univ.filter fun i ↦ ∀ y ∈ mplpOptSet a A b F θ, (A *ᵥ y) i = (b + F *ᵥ θ) i := by
+  classical
+  ext i
+  simp [mplpActiveSet]
+
+/-- Membership characterization for `Optimization.mplpActiveSet` (Definition 1, Eq. `(14a)`). -/
+theorem mem_mplpActiveSet_iff {m n p : ℕ} {K : Type*} [CommSemiring K] [PartialOrder K]
+    {a : Fin n → K} {A : Matrix (Fin m) (Fin n) K} {b : Fin m → K}
+    {F : Matrix (Fin m) (Fin p) K} {θ : Fin p → K} {i : Fin m} :
+    i ∈ mplpActiveSet a A b F θ ↔
+      ∀ y ∈ mplpOptSet a A b F θ, (A *ᵥ y) i = (b + F *ᵥ θ) i := by
+  classical
+  simp [mplpActiveSet]
+
 /-- Optimal inactive constraint set: complement of `mplpActiveSet`. -/
 noncomputable def mplpInactiveSet {m n p : ℕ} {K : Type*} [CommSemiring K] [PartialOrder K]
     (a : Fin n → K) (A : Matrix (Fin m) (Fin n) K) (b : Fin m → K)
     (F : Matrix (Fin m) (Fin p) K) (θ : Fin p → K) : Finset (Fin m) :=
   (mplpActiveSet a A b F θ)ᶜ
+
+/-- Definitional expansion of `Optimization.mplpInactiveSet`. -/
+theorem mplpInactiveSet_def {m n p : ℕ} {K : Type*} [CommSemiring K] [PartialOrder K]
+    (a : Fin n → K) (A : Matrix (Fin m) (Fin n) K) (b : Fin m → K)
+    (F : Matrix (Fin m) (Fin p) K) (θ : Fin p → K) :
+    mplpInactiveSet a A b F θ = (mplpActiveSet a A b F θ)ᶜ := by rfl
+
+/-- Membership characterization for `Optimization.mplpInactiveSet` (Definition 1, Eq. `(14b)`):
+an index `i` is inactive iff some optimal primal solution satisfies
+`(A *ᵥ y) i < (b + F *ᵥ θ) i`. -/
+theorem mem_mplpInactiveSet_iff {m n p : ℕ} {K : Type*} [CommSemiring K] [PartialOrder K]
+    {a : Fin n → K} {A : Matrix (Fin m) (Fin n) K} {b : Fin m → K}
+    {F : Matrix (Fin m) (Fin p) K} {θ : Fin p → K} {i : Fin m} :
+    i ∈ mplpInactiveSet a A b F θ ↔
+      ∃ y ∈ mplpOptSet a A b F θ, (A *ᵥ y) i < (b + F *ᵥ θ) i := by
+  rw [mplpInactiveSet_def, Finset.mem_compl, mem_mplpActiveSet_iff]
+  push Not
+  refine ⟨fun ⟨y, hy, hne⟩ ↦ ⟨y, hy, lt_of_le_of_ne (hy.mem_mplpFeasible i) hne⟩,
+    fun ⟨y, hy, hlt⟩ ↦ ⟨y, hy, ne_of_lt hlt⟩⟩
 
 /-- `mplpActiveSet` and `mplpInactiveSet` are disjoint. -/
 theorem mplpActiveSet_disjoint_inactiveSet {m n p : ℕ} {K : Type*} [CommSemiring K] [PartialOrder K]
@@ -124,7 +186,7 @@ theorem mem_mplpCriticalRegion_iff {m n p : ℕ} {K : Type*} [CommSemiring K] [P
     {a : Fin n → K} {A : Matrix (Fin m) (Fin n) K} {b : Fin m → K}
     {F : Matrix (Fin m) (Fin p) K} {Θ : Set (Fin p → K)} {s₀ : Finset (Fin m)}
     {θ : Fin p → K} :
-    θ ∈ mplpCriticalRegion a A b F Θ s₀ ↔ θ ∈ Θ ∧ mplpActiveSet a A b F θ = s₀ := Iff.rfl
+    θ ∈ mplpCriticalRegion a A b F Θ s₀ ↔ θ ∈ Θ ∧ mplpActiveSet a A b F θ = s₀ := by rfl
 
 /-- Distinct active sets define pairwise disjoint critical regions. -/
 theorem pairwise_disjoint_mplpCriticalRegion {m n p : ℕ} {K : Type*} [CommSemiring K]
@@ -149,6 +211,15 @@ theorem iUnion_mplpCriticalRegion_eq {m n p : ℕ} {K : Type*} [CommSemiring K] 
 def mplpDualFeasible {m n : ℕ} (a : Fin n → ℝ) (A : Matrix (Fin m) (Fin n) ℝ) :
     Set (Fin m → ℝ) :=
   {μ | (∀ j, 0 ≤ μ j) ∧ Aᵀ *ᵥ μ + a = 0}
+
+/-- Definitional expansion of `Optimization.mplpDualFeasible`. -/
+theorem mplpDualFeasible_def {m n : ℕ} (a : Fin n → ℝ) (A : Matrix (Fin m) (Fin n) ℝ) :
+    mplpDualFeasible a A = {μ | (∀ j, 0 ≤ μ j) ∧ Aᵀ *ᵥ μ + a = 0} := by rfl
+
+/-- Membership characterization for `Optimization.mplpDualFeasible`. -/
+theorem mem_mplpDualFeasible_iff {m n : ℕ} {a : Fin n → ℝ} {A : Matrix (Fin m) (Fin n) ℝ}
+    {μ : Fin m → ℝ} :
+    μ ∈ mplpDualFeasible a A ↔ (∀ j, 0 ≤ μ j) ∧ Aᵀ *ᵥ μ + a = 0 := by rfl
 
 private lemma dual_weak_duality {m n p : ℕ} {a : Fin n → ℝ} {A : Matrix (Fin m) (Fin n) ℝ}
     {b : Fin m → ℝ} {F : Matrix (Fin m) (Fin p) ℝ} {θ : Fin p → ℝ}
@@ -214,7 +285,9 @@ private lemma dual_support_subset_activeSet {m n p : ℕ} {a : Fin n → ℝ}
   have hval : -(b + F *ᵥ θ) ⬝ᵥ μ = a ⬝ᵥ y := heq.trans hy.dotProduct_eq_mplpOptVal.symm
   exact (dual_eq_iff_comp_slack hμ hy.mem_mplpFeasible).mp hval j hμj
 
-private lemma exists_dual_optimal {m n p : ℕ} {a : Fin n → ℝ} {A : Matrix (Fin m) (Fin n) ℝ}
+/-- Strong duality for real MPLPs: whenever a primal optimal solution `y₀` exists, there is a
+dual feasible multiplier `μ ∈ mplpDualFeasible a A` achieving `-(b + F *ᵥ θ) ⬝ᵥ μ = a ⬝ᵥ y₀`. -/
+theorem exists_dual_optimal {m n p : ℕ} {a : Fin n → ℝ} {A : Matrix (Fin m) (Fin n) ℝ}
     {b : Fin m → ℝ} {F : Matrix (Fin m) (Fin p) ℝ} {θ : Fin p → ℝ} {y₀ : Fin n → ℝ}
     (hy₀ : y₀ ∈ mplpOptSet a A b F θ) :
     ∃ μ ∈ mplpDualFeasible a A, -(b + F *ᵥ θ) ⬝ᵥ μ = a ⬝ᵥ y₀ := by
@@ -781,3 +854,5 @@ theorem continuousOn_mplpOptVal {m n p : ℕ} (a : Fin n → ℝ) (A : Matrix (F
 end MultiParametricLinear
 
 end Optimization
+
+end Papers.arxiv_2408_05185

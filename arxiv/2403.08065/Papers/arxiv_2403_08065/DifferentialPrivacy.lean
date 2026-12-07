@@ -19,7 +19,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 /-!
 # Trajectory Differential Privacy and the Gaussian Mechanism
 
-This module formalizes Section `\label{s:DP}` of Raman Goyal, Dhrubajit Chowdhury, and Shantanu
+This module formalizes Section 2 of Raman Goyal, Dhrubajit Chowdhury, and Shantanu
 Rane, *"System Design Approach for Control of Differentially Private Dynamical Systems"*
 (`arXiv:2403.08065v1`), developing $\ell^2$ and $\ell^p$ trajectory spaces, $\beta$-adjacency
 and its $\{0, 1\}$-valued indicator, $p$-norm trajectory sensitivity, $(\varepsilon, \delta)$-
@@ -61,7 +61,7 @@ Gaussian mechanism lemma.
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2403.08065v1`), Section `\label{s:DP}`
+From `main.tex` (`arXiv:2403.08065v1`), Section 2
 (lines 123–157):
 
 - Definition 1 (lines 130–132, Adjacency for trajectories): reuses `InformationTheory.TrajL2` and
@@ -80,7 +80,7 @@ From `main.tex` (`arXiv:2403.08065v1`), Section `\label{s:DP}`
 
 ## Formalization Notes
 
-- Section `\label{s:DP}`, Definition 2 (line 139) and Lemma 1 (line 155) of `arXiv:2403.08065v1`:
+- Section 2, Definition 2 (line 139) and Lemma 1 (line 155) of `arXiv:2403.08065v1`:
   Definition 2 defines $\Delta_p \mathcal{G}$ as the supremum of
   $\|\mathcal{G}(x) - \mathcal{G}(\tilde{x})\|_p$ over $\beta$-adjacent pairs
   ($\mathrm{Adj}_\beta(x, \tilde{x}) = 1$, printed with `B` in place of `\beta`), so
@@ -97,7 +97,7 @@ From `main.tex` (`arXiv:2403.08065v1`), Section `\label{s:DP}`
   privacy guarantees.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -113,7 +113,7 @@ section AdjacencyIndicator
 /-- Indicator $\mathrm{Adj}_\beta(v, w) \in \{0, 1\}$ of trajectory $\beta$-adjacency on
 $\ell^2(\mathbb{N}; \mathbb{R}^n)$, taking value $1$ when $\|v - w\|_{\ell^2} \le \beta$ and
 $0$ otherwise. -/
-noncomputable def adjIndicator {n : ℕ} (β : ℝ) (v w : InformationTheory.TrajL2 n) : ℕ :=
+@[expose] noncomputable def adjIndicator {n : ℕ} (β : ℝ) (v w : InformationTheory.TrajL2 n) : ℕ :=
   @ite ℕ (InformationTheory.IsTrajAdjacent β v w) (Classical.propDecidable _) 1 0
 
 /-- Unfolding formula for `Papers.arxiv_2403_08065.adjIndicator`. -/
@@ -173,7 +173,7 @@ abbrev TrajLp (n : ℕ) (p : ℝ≥0∞) : Type :=
 
 /-- Two $\ell^p$ trajectories $v, w \in \ell^p(\mathbb{N}; \mathbb{R}^n)$ are
 $\beta$-adjacent if $\|v - w\|_{\ell^p} \le \beta$. -/
-def IsTrajLpAdjacent {n : ℕ} {p : ℝ≥0∞} (β : ℝ) (v w : TrajLp n p) : Prop :=
+@[expose] def IsTrajLpAdjacent {n : ℕ} {p : ℝ≥0∞} (β : ℝ) (v w : TrajLp n p) : Prop :=
   ‖v - w‖ ≤ β
 
 /-- Unfolding formula for `Papers.arxiv_2403_08065.IsTrajLpAdjacent`. -/
@@ -195,7 +195,7 @@ lemma isTrajLpAdjacent_two_iff {n : ℕ} (β : ℝ) (v w : InformationTheory.Tra
 $\Delta_p G := \sup \{ \|G(x) - G(x')\|_{\ell^p} \mid \|x - x'\|_{\ell^p} \le \beta \}$
 of an operator $G : \ell^p(\mathbb{N}; \mathbb{R}^{n_x}) \to
 \ell^p(\mathbb{N}; \mathbb{R}^{n_y})$. -/
-noncomputable def trajLpSensitivity {nₓ n_y : ℕ} (p : ℝ≥0∞) (β : ℝ)
+@[expose] noncomputable def trajLpSensitivity {nₓ n_y : ℕ} (p : ℝ≥0∞) (β : ℝ)
     (G : TrajLp nₓ p → TrajLp n_y p) : ℝ :=
   sSup { r : ℝ | ∃ x x', IsTrajLpAdjacent β x x' ∧ r = ‖G x - G x'‖ }
 
@@ -226,7 +226,7 @@ $M : \ell^2(\mathbb{N}; \mathbb{R}^{n_x}) \to \mathrm{Measure}(\mathbb{N} \times
 is $(\varepsilon, \delta)$-differentially private with respect to $\beta$-adjacency if for all
 $\beta$-adjacent input trajectories $x, x' \in \ell^2(\mathbb{N}; \mathbb{R}^{n_x})$, the output
 distributions $M(x)$ and $M(x')$ are $(\varepsilon, \delta)$-indistinguishable. -/
-def IsTrajDiffPrivate {nₓ n_y : ℕ} (β ε δ : ℝ)
+@[expose] def IsTrajDiffPrivate {nₓ n_y : ℕ} (β ε δ : ℝ)
     (M : InformationTheory.TrajL2 nₓ → Measure (ℕ × Fin n_y → ℝ)) : Prop :=
   ∀ ⦃x x' : InformationTheory.TrajL2 nₓ⦄,
     InformationTheory.IsTrajAdjacent β x x' →

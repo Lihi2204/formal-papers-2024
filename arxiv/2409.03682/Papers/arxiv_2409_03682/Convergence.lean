@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: El Mahdi Chayti, Martin Jaggi, "A New
-   First-Order Meta-Learning Algorithm with Convergence Guarantees", arXiv:2409.03682 (v1),
+   First-Order Meta-Learning Algorithm with Convergence Guarantees", arXiv:2409.03682 (v2),
    https://arxiv.org/abs/2409.03682. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,7 +15,7 @@ public import Papers.arxiv_2409_03682.OuterEstimators
 /-!
 # Convergence of Algorithm 1 (FO-B-MAML) with ClippedGD (Theorem 1)
 
-This module proves Theorem 1 (`Th1`) of `arXiv:2409.03682v1` under standard Lean axioms,
+This module proves Theorem 1 (`Th1`) of `arXiv:2409.03682v2` under standard Lean axioms,
 combining `Optimization.IsMinL0L1Smooth` ClippedGD convergence results with the generalized
 smoothness bridge and bias-variance decompositions in `Papers.arxiv_2409_03682.OuterEstimators`:
 
@@ -40,12 +40,12 @@ smoothness bridge and bias-variance decompositions in `Papers.arxiv_2409_03682.O
 
 ## Source correspondence
 
-* `arXiv:2409.03682v1`, Section 5.3 (`Th1`, `main.tex:428-435`) and Appendix C.5–C.6
+* `arXiv:2409.03682v2`, Section 5.3 (`Th1`, `main.tex:428-435`) and Appendix C.5–C.6
   (`main.tex:843-905`): `foBmaml_clippedGD_*`.
 
 ## Formalization Notes
 
-* In `arXiv:2409.03682v1`, Proposition 3 (`main.tex:420`) uses factor `1 / 4` instead of `4`, and
+* In `arXiv:2409.03682v2`, Proposition 3 (`main.tex:420`) uses factor `1 / 4` instead of `4`, and
   multi-task averaging under `HasTaskSimilarity` shifts `L₀` by `smoothConstL1 * ζ`.
 * In the stochastic branch of Theorem 1 (`main.tex:432`), the literal statement omits the
   additive deterministic term `L₀ Δ / ε² + L₁² Δ / L₀`; `foBmaml_clippedGD_stochastic_*` retain

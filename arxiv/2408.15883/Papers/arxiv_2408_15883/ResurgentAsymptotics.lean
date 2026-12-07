@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Resurgent Asymptotics of the Tree-Tubing Differential System
 
-Formalizes Section 4.1 of `arXiv:2408.15883v1` under standard Lean axioms:
+Formalizes Section 4.1 of `arXiv:2408.15883v3` under standard Lean axioms:
 
 1. **Ring of factorially divergent power series**: bridges `PowerSeries.IsFactoriallyDivergent`
    and `PowerSeries.asymptoticDeriv` (`\R^\alpha_\beta[[x]]` and `\A^\alpha_\beta`) with
@@ -61,7 +61,7 @@ Formalizes Section 4.1 of `arXiv:2408.15883v1` under standard Lean axioms:
 
 ## Source correspondence
 
-- `resurgent_tubings.tex` (`arXiv:2408.15883v1`, Section 4.1,
+- `resurgent_tubings.tex` (`arXiv:2408.15883v3`, Section 4.1,
   lines 671–820):
   - Lines 688–704 (Properties a–b) & 720–723 (Prop. 14): `FactorialRingProperties`.
   - Lines 710–713: `CorrectedEq9AndErratum4`.

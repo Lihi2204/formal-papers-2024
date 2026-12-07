@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mengwei Xu, Yu-Hong Dai, Xin-Wei Liu, Bo
    Wang, "Enhanced Barrier-Smoothing Technique for Bilevel Optimization with Nonsmooth
-   Mappings", arXiv:2408.09661v1, https://arxiv.org/abs/2408.09661v1. Original paper copyright (c)
+   Mappings", arXiv:2408.09661v2, https://arxiv.org/abs/2408.09661v2. Original paper copyright (c)
    2024 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -35,11 +35,11 @@ smooth strongly regular 2-cycle counterexample refuting the unguarded Theorem 4.
 
 ## Source correspondence
 
-- `arXiv:2408.09661v1`, Section 4.1 (`Theorem \ref{al-d}`, lines 2595-2689).
+- `arXiv:2408.09661v2`, Section 4.1 (`Theorem \ref{al-d}`, lines 2595-2689).
 
 ## Formalization Notes
 
-- In `arXiv:2408.09661v1`, Section 4.1, Theorem 4.4 (`\label{al-d}`, lines 2595-2689) omits both
+- In `arXiv:2408.09661v2`, Section 4.1, Theorem 4.4 (`\label{al-d}`, lines 2595-2689) omits both
   iterate boundedness and lower-level trial-point consistency
   $\tilde{y}_{k+1} - y(x_{k+1}) \to 0$ along $K_1$; even with bounded iterates, exact lower-level
   solutions $y_{k+1} = y(x_k)$, $K_1 = \mathbb{N}$, and all regularity assumptions globally, an

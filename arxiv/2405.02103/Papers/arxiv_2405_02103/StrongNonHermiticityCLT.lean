@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mark J. Crumpton, Tim R. Würfel, "Spectral
    density of complex eigenvalues and associated mean eigenvector self-overlaps at the edge of
-   elliptic Ginibre ensembles", arXiv:2405.02103 (v1), https://arxiv.org/abs/2405.02103.
+   elliptic Ginibre ensembles", arXiv:2405.02103 (v2), https://arxiv.org/abs/2405.02103.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ import Papers.arxiv_2405_02103.ComplexMehler
 # Strong Non-Hermiticity (SNH) Central Limit Theorem and Chernoff Tail Bound
 
 This module proves the probabilistic core underlying the Strong Non-Hermiticity (SNH) edge scaling
-limits of Crumpton & Würfel (`arXiv:2405.02103v1`) for fixed ellipticity parameter `τ ∈ [0, 1)`:
+limits of Crumpton & Würfel (`arXiv:2405.02103v2`) for fixed ellipticity parameter `τ ∈ [0, 1)`:
 
 - `tendsto_pi_mul_one_sub_sq_mul_rhoEGinUE_snh`: the master SNH CLT giving the limiting value of
   `π (1 - τ²) ρ_{m N}^{(eGinUE,c)}(z_N)` whenever `(N - m N) / √N → u`, proved via Lévy's

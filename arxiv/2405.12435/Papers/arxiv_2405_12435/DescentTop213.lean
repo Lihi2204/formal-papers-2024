@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Toufik Mansour, Mark Shattuck, "Avoidance
-   of vincular patterns by Catalan words", arXiv:2405.12435 (v1),
+   of vincular patterns by Catalan words", arXiv:2405.12435 (v2),
    https://arxiv.org/abs/2405.12435. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Analysis.SpecificLimits.Normed
 # Descent-Top Decomposition and Generating Function for Catalan Words Avoiding `21-3`
 
 This module formalizes the `21-3` descent-top analysis of Toufik Mansour and Mark Shattuck,
-*"Avoidance of vincular patterns by Catalan words"* (`arXiv:2405.12435v1`), proved under standard
+*"Avoidance of vincular patterns by Catalan words"* (`arXiv:2405.12435v2`), proved under standard
 Lean axioms on top of the shared descent-top and series infrastructure in `DescentTop212`:
 
 - **Last-letter refinement, recurrence, and functional equation for `21-3`**

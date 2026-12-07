@@ -1,22 +1,24 @@
-# Learning the Mechanisms of Network Growth (`arXiv:2404.00793v1`)
+# Learning the Mechanisms of Network Growth (`arXiv:2404.00793v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical definitions, dynamic network models, static and dynamic
 feature constructions, branching-process supercriticality derivations, and asymptotic degree-tail
-theorems of *Learning the mechanisms of network growth* (`arXiv:2404.00793v1`).
+theorems of *Learning the mechanisms of network growth* (`arXiv:2404.00793v3`).
 
 ## Formalization Notes
 
 The notes below record three mathematical discrepancies identified in the Supplementary Material
 (`supplementary.tex`) of Lourens Touwen, Doina Bucur, Remco van der
 Hofstad, Alessandro Garavaglia, and Nelly Litvak, *"Learning the mechanisms of network growth"*,
-`arXiv:2404.00793v1`, together with their compiling counterexamples and adjusted formulations in
+`arXiv:2404.00793v3`, together with their compiling counterexamples and adjusted formulations in
 `namespace Papers.arxiv_2404_00793`.
 
 ---
 
 ### 1. Existence of a Finite Malthusian Parameter When `0 < λ < a` in `F_exp AP`
 
-- **Compiled location**: `supplementary.tex` (`arXiv:2404.00793v1`),
+- **Compiled location**: `supplementary.tex` (`arXiv:2404.00793v3`),
   Section A.3, lines 220–230 (Equations `(A.1)`–`(A.2)`) and lines
   250–253 (`F_exp AP`).
 - **Source statement**: After rewriting the Malthusian integral `(A.1)` via integration by parts as
@@ -50,7 +52,7 @@ Hofstad, Alessandro Garavaglia, and Nelly Litvak, *"Learning the mechanisms of n
 
 ### 2. Constant-Batch Collapsed CTBP Mean Offspring Under Preferential Attachment
 
-- **Compiled location**: `supplementary.tex` (`arXiv:2404.00793v1`),
+- **Compiled location**: `supplementary.tex` (`arXiv:2404.00793v3`),
   Section A.4, lines 261–265, Equation `(A.3)`.
 - **Source statement**: *"When `M = m` is a constant, and the birth times of the vertices in CTBP
   are not adjusted, the supercriticality condition becomes `(1 / m) E[ξ(∞)] > 1`."*
@@ -80,7 +82,7 @@ Hofstad, Alessandro Garavaglia, and Nelly Litvak, *"Learning the mechanisms of n
 
 ### 3. Mixing Variable in Equation `(A.4)` / `(A.8)` in the Proof of Proposition A.1
 
-- **Compiled location**: `supplementary.tex` (`arXiv:2404.00793v1`),
+- **Compiled location**: `supplementary.tex` (`arXiv:2404.00793v3`),
   Section A.5, lines 284–297, Equation `(A.4)` (when `supplementary.tex` is compiled standalone, or
   `(A.8)` when input after `main.tex`).
 - **Source statement**: In the proof of Proposition A.1, with
@@ -117,7 +119,7 @@ Hofstad, Alessandro Garavaglia, and Nelly Litvak, *"Learning the mechanisms of n
 - **Title**: *Learning the mechanisms of network growth*
 - **Author(s)**: Lourens Touwen, Doina Bucur, Remco van der Hofstad, Alessandro Garavaglia, Nelly Litvak
 - **Copyright**: Copyright © 2024 Lourens Touwen, Doina Bucur, Remco van der Hofstad, Alessandro Garavaglia, Nelly Litvak (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2404.00793 (`arXiv:2404.00793v1`); DOI: https://doi.org/10.1038/s41598-024-61940-4 10.1038/s41598-024-61940-4; Scientific Reports, volume 14, Article number: 11866 (2024)
+- **Source**: https://arxiv.org/abs/2404.00793 (`arXiv:2404.00793v3`); DOI: https://doi.org/10.1038/s41598-024-61940-4 10.1038/s41598-024-61940-4; Scientific Reports, volume 14, Article number: 11866 (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -130,7 +132,7 @@ conjecture hypotheses.
 
 Every mathematical definition, network construction, differential/integral equation,
 supercriticality criterion, and proposition in `main.tex` and `supplementary.tex`
-(`arXiv:2404.00793v1`) is formalized on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers
+(`arXiv:2404.00793v3`) is formalized on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers
 (`SimpleGraph`, `ProbabilityTheory.empiricalCdfOfFintype`, `ProbabilityTheory.pearsonCorr`,
 `SimpleGraph.vertexClusteringCoeff`, `SimpleGraph.globalClusteringCoeff`, `SimpleGraph.degeneracy`,
 `TauCeti.Probability.mixedPoissonMeasure`, `ProbabilityTheory.paretoMeasure`,

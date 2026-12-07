@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohsen Fathi, J. R. Villanueva, Thiago R.
    P. Caramês, Alejandro Morales-Díaz, "Null geodesics around a black hole with weakly coupled
-   global monopole charge", arXiv:2409.17031 (v1), https://arxiv.org/abs/2409.17031v1, DOI:
+   global monopole charge", arXiv:2409.17031 (v2), https://arxiv.org/abs/2409.17031v2, DOI:
    https://doi.org/10.1016/j.aop.2024.169863. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -46,7 +46,7 @@ of the critical orbital integral at `b = b_p`.
 
 ## Source correspondence & errata
 
-Formalized from `arXiv:2409.17031v1` (`Article_main.tex`, Section 3.2 `subsec:angular`,
+Formalized from `arXiv:2409.17031v2` (`Article_main.tex`, Section 3.2 `subsec:angular`,
 Eq. (596), Fig. 6 `fig:hatupsilon`, and l. 638). Erratum vs. l. 638: at `b = b_p`, `P_8(r)` has
 root multiplicity `≥ 2` at `r_p`, so the critical orbital integral diverges near `r_p`.
 -/

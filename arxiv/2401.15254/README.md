@@ -1,5 +1,7 @@
 # Formalization of *Finite Sample Confidence Regions for Linear Regression Parameters Using Arbitrary Predictors* (`arXiv:2401.15254v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All citations below refer strictly to the compiled source of Charles Guille-Escuret and Eugene Ndiaye, *"Finite Sample Confidence Regions for Linear Regression Parameters Using Arbitrary Predictors"* (`arXiv:2401.15254v1`).

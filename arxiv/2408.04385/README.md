@@ -1,8 +1,10 @@
-# Formalization of `arXiv:2408.04385v1`
+# Formalization of `arXiv:2408.04385v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-All items below concern compiled claims in `MAIN.tex` (`arXiv:2408.04385v1`, strictly preceding `\end{document}`). In each case, a formal counterexample and adjusted formulation are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2408_04385`.
+All items below concern compiled claims in `MAIN.tex` (`arXiv:2408.04385v2`, strictly preceding `\end{document}`). In each case, a formal counterexample and adjusted formulation are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2408_04385`.
 
 ### 1. Greedy Equation (11) Reference-Policy Search Can Loop (`MAIN.tex:551`)
 
@@ -54,14 +56,14 @@ All items below concern compiled claims in `MAIN.tex` (`arXiv:2408.04385v1`, str
 - **Title**: *Non-maximizing policies that fulfill multi-criterion aspirations in expectation*
 - **Author(s)**: Simon Dima, Simon Fischer, Jobst Heitzig, Joss Oliver
 - **Copyright**: Copyright © 2024 Simon Dima, Simon Fischer, Jobst Heitzig, Joss Oliver (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2408.04385 (`arXiv:2408.04385v1`); DOI: https://doi.org/10.1007/978-3-031-73903-3_8; In: Freeman, R., Mattei, N. (eds) Algorithmic Decision Theory. ADT 2024. Lecture Notes in Computer Science, vol 15248. Springer, Cham (2025)
+- **Source**: https://arxiv.org/abs/2408.04385 (`arXiv:2408.04385v2`); DOI: https://doi.org/10.1007/978-3-031-73903-3_8; In: Freeman, R., Mattei, N. (eds) Algorithmic Decision Theory. ADT 2024. Lecture Notes in Computer Science, vol 15248. Springer, Cham (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Compiled source scope**: Formalizes all compiled mathematical definitions, constructions, lemmas, propositions, algorithms, complexity matrix/asymptotic reductions, footnotes, and special-case/invariance theorems in `MAIN.tex` (`arXiv:2408.04385v1`, strictly preceding `\end{document}`, excluding `%`-commented draft material, uncompiled `supplement.tex`, and purely qualitative commentary in Sections 1 and 7.2). Four compiled statement discrepancies in `MAIN.tex` (`551`, `876–881`, `895`, `908`) have standard-Lean-axiom counterexamples proved and are given adjusted formulations in `## Formalization Notes`.
+- **Compiled source scope**: Formalizes all compiled mathematical definitions, constructions, lemmas, propositions, algorithms, complexity matrix/asymptotic reductions, footnotes, and special-case/invariance theorems in `MAIN.tex` (`arXiv:2408.04385v2`, strictly preceding `\end{document}`, excluding `%`-commented draft material, uncompiled `supplement.tex`, and purely qualitative commentary in Sections 1 and 7.2). Four compiled statement discrepancies in `MAIN.tex` (`551`, `876–881`, `895`, `908`) have standard-Lean-axiom counterexamples proved and are given adjusted formulations in `## Formalization Notes`.
 - **Modeling notes**:
   - `IsNondegenerateRefTuple` scopes `markovActionVal` affine independence to state-action pairs admitting at least one positive-probability non-terminal successor, since pairs transitioning solely to terminal states have singleton `refActionSimplex` (independent of reference policy).
   - Propositions 1 and 2 (`Papers/arxiv_2408_04385/Complexity.lean`) verify the exact H/V polytope matrix dimensions for every linear system and inequality-form LP reduction together with `Asymptotics.IsBigO` bounds for the Vaidya LP-complexity formula `(m + n)^{3/2} n L`, rather than constructing a concrete bit-complexity Turing-machine LP solver. Including $r \le 1$ in `stateShrinkMatrix` gives $(d + 1) k_v + 1$ rows (for $r_{s'} \in [0, 1]$ at `MAIN.tex:384`); in `prop2TotalCost`, computing $x = C(\mathcal{E})$ uses `chebyshevMatrix` of size $(k_c + 1) \times (d + 1)$ (correcting the minor `MAIN.tex:526` typo $f(k_v, d)$ relative to Proposition 1 at `MAIN.tex:397`), and `ShrinkAspiration` is counted across all $d + 2$ directions $i = 0, \dots, d + 1$ of Algorithm 2 (neither affects `prop1_complexity_isBigO` or `prop2_complexity_isBigO`).

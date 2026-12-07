@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Arman Adibi, Nicolo Dal Fabbro, Luca
    Schenato, Sanjeev Kulkarni, H. Vincent Poor, George J. Pappas, Hamed Hassani, Aritra Mitra,
    "Stochastic Approximation with Delayed Updates: Finite-Time Rates under Markovian Sampling",
-   arXiv:2402.11800 (v1), https://arxiv.org/abs/2402.11800v1. Original paper copyright (c) 2024
+   arXiv:2402.11800 (v3), https://arxiv.org/abs/2402.11800v3. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Constant-Delay Stochastic Approximation: Finite-Time Convergence Rates
 
 Complete finite-time convergence theorem (`thm1`, `eqn:Constbnd`) for stochastic approximation
-with constant delay `τ` under Markovian sampling (`arXiv:2402.11800v1`, Section 3 and
+with constant delay `τ` under Markovian sampling (`arXiv:2402.11800v3`, Section 3 and
 Appendix B.1):
 
 1. `constDelay_virtual_step_le`: one-step recursion for the virtual iterate error
@@ -34,7 +34,7 @@ Appendix B.1):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2402.11800v1`):
+* `main.tex` (`arXiv:2402.11800v3`):
   * `\label{thm1}`, `\label{eq:thm1main}`: `constDelay_weighted_rate`, `constDelay_randomOut_rate`.
   * `\label{eqn:Constbnd}`: `constDelay_rate_at_stepsize`.
   * Appendix B.1:

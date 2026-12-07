@@ -38,7 +38,7 @@ Defines the symbol-level and operator-level objects of Garetto and Sabitbek (`ar
   system solution predicate (`IsCompanionSystemSol`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -55,7 +55,7 @@ variable {n : ℕ}
 
 /-- Scalar-valued symbol multiplication on `Symbol n ℂ ℂ 0`: `a ∘ b` viewed back in `S^0` via
 `Symbol.inclusion (by norm_num : 0 + 0 ≤ 0)`. -/
-def mulSym0 (a b : Symbol n ℂ ℂ 0) : Symbol n ℂ ℂ 0 :=
+@[expose] def mulSym0 (a b : Symbol n ℂ ℂ 0) : Symbol n ℂ ℂ 0 :=
   Symbol.inclusion (by norm_num : (0 : ℝ) + 0 ≤ 0) (a.comp b)
 
 theorem coefficient_mulSym0 (a b : Symbol n ℂ ℂ 0) (x ξ : CoordinateSpace n) :
@@ -80,7 +80,7 @@ theorem zero_mulSym0 (b : Symbol n ℂ ℂ 0) : mulSym0 0 b = 0 := by
   ext1; funext p; simp [mulSym0]
 
 /-- Identity symbol `1 ∈ S^0(ℝⁿ; 𝓛(ℂ, ℂ))`. -/
-def oneSym0 (n : ℕ) : Symbol n ℂ ℂ 0 :=
+@[expose] def oneSym0 (n : ℕ) : Symbol n ℂ ℂ 0 :=
   Symbol.const (ContinuousLinearMap.id ℂ ℂ)
 
 @[simp]
@@ -419,7 +419,7 @@ theorem bFullSym_def (A : ∀ j : Fin m, ℝ → Symbol n ℂ ℂ ((m - j.1 : �
           have hj : j.1 < m := j.isLt
           have hcast : ((m - j.1 : ℕ) : ℝ) = (m : ℝ) - (j.1 : ℝ) := Nat.cast_sub hj.le
           linarith)
-        ((A j t).comp (japaneseBracket n ℂ ((j.1 : ℝ) + 1 - (m : ℝ)))) :=
+        ((A j t).comp (japaneseBracket n ℂ ((j.1 : ℝ) + 1 - (m : ℝ)))) := by
   rfl
 
 /-- Reduced principal bottom-row symbol `b_{(j)}(t, ξ) := A_{(m - j)}(t, ξ) ⟨ξ⟩^{j + 1 - m} ∈ S^1`.
@@ -430,11 +430,11 @@ def bPrincipalSym (Aprin : ∀ j : Fin m, ℝ → Symbol n ℂ ℂ ((m - j.1 : �
 
 theorem bPrincipalSym_def (Aprin : ∀ j : Fin m, ℝ → Symbol n ℂ ℂ ((m - j.1 : ℕ) : ℝ))
     (j : Fin m) (t : ℝ) :
-    bPrincipalSym Aprin j t = bFullSym Aprin j t :=
+    bPrincipalSym Aprin j t = bFullSym Aprin j t := by
   rfl
 
-/-- First-order companion matrix symbol `A(t, ξ) ∈ (S^1)^{m × m}` (eq. `(matrix-A)` of the paper).
--/
+/-- First-order companion matrix symbol `A(t, ξ) ∈ (S^1)^{m × m}` (Section 2, eq. (5) of the
+paper). -/
 def companionMatrixSym (Aprin : ∀ j : Fin m, ℝ → Symbol n ℂ ℂ ((m - j.1 : ℕ) : ℝ))
     (i j : Fin m) (t : ℝ) : Symbol n ℂ ℂ 1 :=
   if i.1 + 1 < m then
@@ -448,27 +448,27 @@ theorem companionMatrixSym_def (Aprin : ∀ j : Fin m, ℝ → Symbol n ℂ ℂ 
       if i.1 + 1 < m then
         if j.1 = i.1 + 1 then japaneseBracket n ℂ 1 else 0
       else
-        bPrincipalSym Aprin j t :=
+        bPrincipalSym Aprin j t := by
   rfl
 
-/-- Zero-order bottom-row perturbation matrix `B(t, x, ξ) ∈ (S^0)^{m × m}` (eq. `(matrix-B)` of
+/-- Zero-order bottom-row perturbation matrix `B(t, x, ξ) ∈ (S^0)^{m × m}` (Section 2, eq. (6) of
 the paper), formed from the order-`0` symbols `Bdiff j t = b_j(t) - b_{(j)}(t) ∈ S^0`. -/
 def lowerOrderMatrixSym (Bdiff : Fin m → ℝ → Symbol n ℂ ℂ 0) (i j : Fin m) (t : ℝ) :
     Symbol n ℂ ℂ 0 :=
   if i.1 + 1 < m then 0 else Bdiff j t
 
 theorem lowerOrderMatrixSym_def (Bdiff : Fin m → ℝ → Symbol n ℂ ℂ 0) (i j : Fin m) (t : ℝ) :
-    lowerOrderMatrixSym Bdiff i j t = if i.1 + 1 < m then 0 else Bdiff j t :=
+    lowerOrderMatrixSym Bdiff i j t = if i.1 + 1 < m then 0 else Bdiff j t := by
   rfl
 
 /-- Entry `ω_{i, j}(t, ξ)` (`0`-based `i, j : Fin m`) of the lower-unitriangular Schur matrix
-`T(t, ξ) ∈ (S^0)^{m × m}` (Proposition `Prop_Schur_decomposition`). -/
+`T(t, ξ) ∈ (S^0)^{m × m}` (Proposition 2.1). -/
 def schurMatrixSym (lam : ℕ → ℝ → Symbol n ℂ ℂ 1) (i j : Fin m) (t : ℝ) : Symbol n ℂ ℂ 0 :=
   if j.1 ≤ i.1 then completeHomogSym (normRootSym lam) (j.1 + 1) (i.1 - j.1) t else 0
 
 theorem schurMatrixSym_def (lam : ℕ → ℝ → Symbol n ℂ ℂ 1) (i j : Fin m) (t : ℝ) :
     schurMatrixSym lam i j t =
-      if j.1 ≤ i.1 then completeHomogSym (normRootSym lam) (j.1 + 1) (i.1 - j.1) t else 0 :=
+      if j.1 ≤ i.1 then completeHomogSym (normRootSym lam) (j.1 + 1) (i.1 - j.1) t else 0 := by
   rfl
 
 /-- Time derivative `∂_t T_{i, j}(t, ξ) ∈ S^0` of the Schur matrix entries. -/
@@ -482,7 +482,7 @@ theorem schurMatrixDerivSym_def (lam dlam : ℕ → ℝ → Symbol n ℂ ℂ 1) 
     schurMatrixDerivSym lam dlam i j t =
       if j.1 ≤ i.1 then
         completeHomogDerivSym (normRootSym lam) (normRootDerivSym dlam) (j.1 + 1) (i.1 - j.1) t
-      else 0 :=
+      else 0 := by
   rfl
 
 /-- Entry `(T⁻¹)_{i, j}(t, ξ)` of the lower-unitriangular inverse Schur matrix
@@ -496,7 +496,7 @@ theorem schurInvSym_def (lam : ℕ → ℝ → Symbol n ℂ ℂ 1) (i j : Fin m)
     schurInvSym lam i j t =
       if j.1 ≤ i.1 then
         ((-1 : ℂ) ^ (i.1 - j.1)) • elemSymmSym (normRootSym lam) i.1 (i.1 - j.1) t
-      else 0 :=
+      else 0 := by
   rfl
 
 /-- Upper-triangular principal symbol matrix `P(t, ξ) = (T⁻¹ A T)(t, ξ) ∈ (S^1)^{m × m}` with
@@ -510,7 +510,7 @@ theorem upperTriPrincipalSym_def (lam : ℕ → ℝ → Symbol n ℂ ℂ 1) (i j
     upperTriPrincipalSym lam i j t =
       if i = j then lam i.1 t
       else if j.1 = i.1 + 1 then japaneseBracket n ℂ 1
-      else 0 :=
+      else 0 := by
   rfl
 
 /-- Entry `d_{m, k}(t, x, ξ) := ∑_{j ≥ k} (b_j - b_{(j)}) ω_{j, k}` (`0`-based `k : Fin m`) of the
@@ -522,7 +522,7 @@ def dLastRowSym (lam : ℕ → ℝ → Symbol n ℂ ℂ 1) (Bdiff : Fin m → �
 theorem dLastRowSym_def (lam : ℕ → ℝ → Symbol n ℂ ℂ 1) (Bdiff : Fin m → ℝ → Symbol n ℂ ℂ 0)
     (k : Fin m) (t : ℝ) :
     dLastRowSym lam Bdiff k t =
-      ∑ j : Fin m, mulSym0 (Bdiff j t) (schurMatrixSym lam j k t) :=
+      ∑ j : Fin m, mulSym0 (Bdiff j t) (schurMatrixSym lam j k t) := by
   rfl
 
 /-- Matrix `D(t, x, ξ) = (T⁻¹ B T)(t, x, ξ) = (B T)(t, x, ξ) ∈ (S^0)^{m × m}`. -/
@@ -532,7 +532,7 @@ def dMatrixSym (lam : ℕ → ℝ → Symbol n ℂ ℂ 1) (Bdiff : Fin m → ℝ
 
 theorem dMatrixSym_def (lam : ℕ → ℝ → Symbol n ℂ ℂ 1) (Bdiff : Fin m → ℝ → Symbol n ℂ ℂ 0)
     (i k : Fin m) (t : ℝ) :
-    dMatrixSym lam Bdiff i k t = if i.1 + 1 < m then 0 else dLastRowSym lam Bdiff k t :=
+    dMatrixSym lam Bdiff i k t = if i.1 + 1 < m then 0 else dLastRowSym lam Bdiff k t := by
   rfl
 
 /-- Entry `e_{i, j}(t, ξ) := (T⁻¹ D_t T)_{i, j} = (-i) ∑_k (T⁻¹)_{i, k} ∂_t ω_{k, j}` of the
@@ -543,7 +543,7 @@ def eMatrixSym (lam dlam : ℕ → ℝ → Symbol n ℂ ℂ 1) (i j : Fin m) (t 
 theorem eMatrixSym_def (lam dlam : ℕ → ℝ → Symbol n ℂ ℂ 1) (i j : Fin m) (t : ℝ) :
     eMatrixSym lam dlam i j t =
       (-I : ℂ) • ∑ k : Fin m,
-        mulSym0 (schurInvSym lam i k t) (schurMatrixDerivSym lam dlam k j t) :=
+        mulSym0 (schurInvSym lam i k t) (schurMatrixDerivSym lam dlam k j t) := by
   rfl
 
 /-- Transformed zero-order matrix `L(t, x, ξ) := D(t, x, ξ) - E(t, ξ) ∈ (S^0)^{m × m}`. -/
@@ -554,7 +554,7 @@ def transformedLowerSym (lam dlam : ℕ → ℝ → Symbol n ℂ ℂ 1)
 theorem transformedLowerSym_def (lam dlam : ℕ → ℝ → Symbol n ℂ ℂ 1)
     (Bdiff : Fin m → ℝ → Symbol n ℂ ℂ 0) (i j : Fin m) (t : ℝ) :
     transformedLowerSym lam dlam Bdiff i j t =
-      dMatrixSym lam Bdiff i j t - eMatrixSym lam dlam i j t := rfl
+      dMatrixSym lam Bdiff i j t - eMatrixSym lam dlam i j t := by rfl
 
 theorem isSpatialConst_schurMatrixSym {lam : ℕ → ℝ → Symbol n ℂ ℂ 1} {t : ℝ}
     (hlam : ∀ r, IsSpatialConst (lam r t)) (i j : Fin m) :
@@ -628,7 +628,7 @@ section ProblemPredicates
 `D_t^m u - ∑_{j=0}^{m-1} A_{m-j}(t, x, D_x) D_t^j u` on `[0, T] × ℝⁿ` (`0 < T`, `1 ≤ n`, `2 ≤ m`)
 with `x`-independent principal symbols `A_{(m-j)}(t, ξ)`, real `C¹([0, T], S¹)` characteristic
 roots `λ_0, ..., λ_{m-1}`, and lower-order differences `Bdiff j = b_j - b_{(j)} ∈ C([0, T], S⁰)`. -/
-def IsHigherOrderHyperbolicOp {n m : ℕ} (T : ℝ)
+@[expose] def IsHigherOrderHyperbolicOp {n m : ℕ} (T : ℝ)
     (A Aprin : ∀ j : Fin m, ℝ → Symbol n ℂ ℂ ((m - j.1 : ℕ) : ℝ))
     (Bdiff : Fin m → ℝ → Symbol n ℂ ℂ 0) (lam dlam : ℕ → ℝ → Symbol n ℂ ℂ 1) : Prop :=
   0 < T ∧ 1 ≤ n ∧ 2 ≤ m ∧
@@ -673,10 +673,10 @@ theorem isHigherOrderHyperbolicOp_iff {n m : ℕ} {T : ℝ}
           ∏ k : Fin m, (Polynomial.X - Polynomial.C (((lam k.1 t).coefficient (x, ξ)) 1)) :=
   Iff.rfl
 
-/-- The paper's Levi conditions `(LC-1)` (eq. `(800)`–`(805)`): `e_{i, j} ∈ C([0, T], S^{j - i})`
-above the last row (`j < i`, `i + 1 < m`), and `d_{m, k} - e_{m, k} ∈ C([0, T], S^{k - (m - 1)})`
-in the last row (`k + 1 < m`). -/
-def MeetsHyperbolicLevi {n m : ℕ} (T : ℝ)
+/-- The paper's Levi conditions (Section 3.1, eq. (12), lines 799–805):
+`e_{i, j} ∈ C([0, T], S^{j - i})` above the last row (`j < i`, `i + 1 < m`), and
+`d_{m, k} - e_{m, k} ∈ C([0, T], S^{k - (m - 1)})` in the last row (`k + 1 < m`). -/
+@[expose] def MeetsHyperbolicLevi {n m : ℕ} (T : ℝ)
     (Bdiff : Fin m → ℝ → Symbol n ℂ ℂ 0) (lam dlam : ℕ → ℝ → Symbol n ℂ ℂ 1) : Prop :=
   (∀ i j : Fin m, ∀ hji : j.1 < i.1, i.1 + 1 < m →
     ∃ eLow : ℝ → Symbol n ℂ ℂ ((j.1 : ℝ) - (i.1 : ℝ)), ContinuousOnUniform (Icc 0 T) eLow ∧
@@ -704,7 +704,7 @@ theorem meetsHyperbolicLevi_iff {n m : ℕ} {T : ℝ}
 
 /-- First-order companion system solution predicate at base Sobolev index `s ∈ ℝ` for
 `D_t U = A(t, D_x) U + B(t, x, D_x) U + F`, `U(0) = U₀` on `[0, T]`. -/
-def IsCompanionSystemSol {n m : ℕ} (T s : ℝ)
+@[expose] def IsCompanionSystemSol {n m : ℕ} (T s : ℝ)
     (Aprin : ∀ j : Fin m, ℝ → Symbol n ℂ ℂ ((m - j.1 : ℕ) : ℝ))
     (Bdiff : Fin m → ℝ → Symbol n ℂ ℂ 0)
     (U₀ : ∀ k : Fin m, H^{s + (k.1 : ℝ)}(CoordinateSpace n, ℂ))
@@ -724,7 +724,7 @@ theorem isCompanionSystemSol_iff {n m : ℕ} {T s : ℝ}
 /-- Anisotropic Sobolev solution predicate at base index `s ∈ ℝ` for the scalar `m`-th order
 hyperbolic Cauchy problem `D_t^m u - ∑_{j=0}^{m-1} A_{m-j}(t, x, D_x) D_t^j u = f(t, x)`,
 `D_t^k u(0) = g_k` (`0 ≤ k < m`), represented via its `D_t`-jet `w_k = D_t^k u ∈ H^{s + m - 1}`. -/
-def IsHigherOrderSobolevSol {n m : ℕ} (T s : ℝ)
+@[expose] def IsHigherOrderSobolevSol {n m : ℕ} (T s : ℝ)
     (A : ∀ j : Fin m, ℝ → Symbol n ℂ ℂ ((m - j.1 : ℕ) : ℝ))
     (g : Fin m → H^{s + (m : ℝ) - 1}(CoordinateSpace n, ℂ))
     (f u : ℝ → H^{s + (m : ℝ) - 1}(CoordinateSpace n, ℂ)) : Prop :=
@@ -769,7 +769,7 @@ theorem isHigherOrderSobolevSol_iff {n m : ℕ} {T s : ℝ}
 /-- Smooth (`H^∞(ℝⁿ, ℂ) ↪ C^∞(ℝⁿ, ℂ)`) solution predicate for the scalar `m`-th order Cauchy
 problem on `[0, T]`: `u(t) ∈ H^∞(ℝⁿ, ℂ)` for all `t`, satisfying `IsHigherOrderSobolevSol` at all
 scales `s ∈ ℝ`. -/
-def IsHigherOrderSmoothSol {n m : ℕ} (T : ℝ)
+@[expose] def IsHigherOrderSmoothSol {n m : ℕ} (T : ℝ)
     (A : ∀ j : Fin m, ℝ → Symbol n ℂ ℂ ((m - j.1 : ℕ) : ℝ))
     (g : Fin m → 𝓢'(CoordinateSpace n, ℂ)) (hg : ∀ k, MemSmoothSobolev (g k))
     (f : ℝ → 𝓢'(CoordinateSpace n, ℂ)) (hf : ∀ t, MemSmoothSobolev (f t))

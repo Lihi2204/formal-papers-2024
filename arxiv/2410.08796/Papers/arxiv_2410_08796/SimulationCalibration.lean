@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Disha Hegde, Mohamed Adil, Jon Cockayne,
-   "Calibrated Computation-Aware Gaussian Processes", arXiv:2410.08796 (v1),
-   https://arxiv.org/abs/2410.08796v1. Original paper copyright (c) 2025 the author(s), licensed
+   "Calibrated Computation-Aware Gaussian Processes", arXiv:2410.08796 (v2),
+   https://arxiv.org/abs/2410.08796v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ import TauCeti.Probability.Quantile
 # Simulation-Based Calibration Diagnostics and Non-Gaussian Sharpness Witness
 
 This module formalizes the directional simulation-based calibration (SBC) diagnostic for Gaussian
-learning procedures (`arXiv:2410.08796v1`) together with a non-Gaussian sharpness witness showing
+learning procedures (`arXiv:2410.08796v2`) together with a non-Gaussian sharpness witness showing
 why arbitrary random approximations `vBar : Ω → EuclideanSpace ℝ ι` (not measurable in `y`)
 require residual independence or joint Gaussianity even when marginally calibrated and satisfying
 the cross-covariance identity. All declarations are proved under standard Lean axioms.
@@ -44,10 +44,10 @@ the cross-covariance identity. All declarations are proved under standard Lean a
 
 ## Source correspondence
 
-* `supplement.tex` (`arXiv:2410.08796v1`, lines 391–417): `sbcZScore`, `sbcStat`,
+* `supplement.tex` (`arXiv:2410.08796v2`, lines 391–417): `sbcZScore`, `sbcStat`,
   `sbcAlgorithm`, necessity theorems,
   and `exists_sbcStat_isUniform_basis_not_isStronglyCalibrated_fin_two`.
-* `supplement.tex` (`arXiv:2410.08796v1`,
+* `supplement.tex` (`arXiv:2410.08796v2`,
   line 203): `exists_counterexample_thm_itergp_calib_without_jointGaussian`.
 
 ## Formalization Notes

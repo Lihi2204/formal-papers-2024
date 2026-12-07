@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yoshiaki Itoh, "Narayana numbers in
    "explicit sufficient invariants for an interacting particle system ( by Itoh, Mallows, and
-   Shepp)"", arXiv:2412.14777 (v1), https://arxiv.org/abs/2412.14777v1. Original paper copyright
+   Shepp)"", arXiv:2412.14777 (v2), https://arxiv.org/abs/2412.14777v2. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Data.Nat.Choose.Vandermonde
 # Enumeration of Plane Unlabeled Trees, Lagrange Inversion, and Bivariate Generating Function
 
 Formalizes Section 4 of Yoshiaki Itoh, *"Narayana numbers in 'explicit sufficient invariants
-for an interacting particle system (by Itoh, Mallows, and Shepp)'"* (`arXiv:2412.14777v1`).
+for an interacting particle system (by Itoh, Mallows, and Shepp)'"* (`arXiv:2412.14777v2`).
 
 ## Main declarations
 

@@ -66,7 +66,7 @@ $(\mathbb{E}[|y^* - Y_\beta(\rho_t^Y, \bar X_t)|^2])^{1/2}$, formalized here in
 `IsMeanFieldCBO.deriv_variance_le`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Filter Set TauCeti TauCeti.Probability
 open scoped BigOperators ENNReal NNReal Topology
@@ -1199,7 +1199,7 @@ theorem IsMeanFieldCBO.fourthMomentX_le_exp
 /-- Explicit `β`- and `t`-independent perturbation constant `C₁^α` for the dynamic outer
 quantitative Laplace principle, obtained by substituting the horizon-`T` fourth-moment Grönwall
 bound into `outerPerturbConst`. -/
-noncomputable def outerPerturbConstDyn (α cLow cHigh L cBar2 M40 T lam sig : ℝ) : ℝ :=
+@[expose] noncomputable def outerPerturbConstDyn (α cLow cHigh L cBar2 M40 T lam sig : ℝ) : ℝ :=
   outerPerturbConst α cLow cHigh L cBar2
     (M40 * Real.exp ((18 * sig ^ 2 + (lam + 6 * sig ^ 2) * Real.exp (4 * α * (cHigh - cLow))) * T))
 

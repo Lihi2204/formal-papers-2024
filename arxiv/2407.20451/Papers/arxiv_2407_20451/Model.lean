@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sarah K. Wyse, Eric Foxall, "Opinion
    response functions are key to understanding tipping of social conventions", arXiv:2407.20451
-   (v1), https://arxiv.org/abs/2407.20451v1, DOI: https://doi.org/10.1088/1742-5468/ad86b6.
+   (v3), https://arxiv.org/abs/2407.20451v3, DOI: https://doi.org/10.1088/1742-5468/ad86b6.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 # Opinion Dynamics Memory-Bank Model and Opinion Response Functions
 
 Core mathematical objects for the two-opinion FIFO memory-bank agent-based and mean-field ODE
-model of social convention tipping studied in Wyse and Foxall (`arXiv:2407.20451v1`).
+model of social convention tipping studied in Wyse and Foxall (`arXiv:2407.20451v3`).
 
 ## Main declarations
 

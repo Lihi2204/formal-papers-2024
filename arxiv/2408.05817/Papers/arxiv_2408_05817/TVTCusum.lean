@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yu-Han Huang, Venugopal V. Veeravalli,
    "High Probability Latency Sequential Change Detection over an Unknown Finite Horizon",
-   arXiv:2408.05817 (v1), https://arxiv.org/abs/2408.05817v1. Original paper copyright (c) 2024
+   arXiv:2408.05817 (v2), https://arxiv.org/abs/2408.05817v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
 
 This module formalizes Section III and Appendix A of Yu-Han Huang and Venugopal V. Veeravalli,
 *High Probability Latency Quickest Change Detection over a Finite Horizon*
-(`arXiv:2408.05817v1`), under standard Lean axioms:
+(`arXiv:2408.05817v2`), under standard Lean axioms:
 
 1. **Riemann zeta series and logarithmic threshold** (`zetaReal`, `tvtThreshold`): convergence
    of $\zeta(r) = \sum_{n=1}^\infty n^{-r}$ for $r > 1$, identification with
@@ -92,34 +92,34 @@ This module formalizes Section III and Appendix A of Yu-Han Huang and Venugopal 
 
 ## Source correspondence
 
-- `\label{sec:CuSum}` (`arXiv:2408.05817v1`, Section III): performance analysis of the
+- `\label{sec:CuSum}` (`arXiv:2408.05817v2`, Section III): performance analysis of the
   time-varying threshold CuSum detector.
-- `\label{eq:TVT_CuSum_statistic}` (`arXiv:2408.05817v1`, Eq. (3)): suffix-maximum CuSum
+- `\label{eq:TVT_CuSum_statistic}` (`arXiv:2408.05817v2`, Eq. (3)): suffix-maximum CuSum
   statistic $W_n = \max_{1 \le k \le n} \sum_{i=k}^n \log(f_1(X_i)/f_0(X_i))$, formalized via
   `tvtCusumStat_eq_sup'_sum_Icc`.
-- `\label{eq:TVT_CuSum_recursion}` (`arXiv:2408.05817v1`, Eq. (4)): recursive update
+- `\label{eq:TVT_CuSum_recursion}` (`arXiv:2408.05817v2`, Eq. (4)): recursive update
   $W_n = \max\{W_{n-1}, 0\} + \log(f_1(X_n)/f_0(X_n))$ with $W_0 = 0$, formalized via
   `tvtCusumStat`, `tvtCusumStat_zero`, and `tvtCusumStat_succ`.
-- `\label{def:cusum_st}` (`arXiv:2408.05817v1`, Eq. (5)): constant-threshold CuSum stopping
+- `\label{def:cusum_st}` (`arXiv:2408.05817v2`, Eq. (5)): constant-threshold CuSum stopping
   time $\tilde{\tau}_b$, formalized via `constCusumStoppingTime`.
-- `\label{eq:TVT_CuSum}` (`arXiv:2408.05817v1`, Eq. (6)): time-varying threshold CuSum stopping
+- `\label{eq:TVT_CuSum}` (`arXiv:2408.05817v2`, Eq. (6)): time-varying threshold CuSum stopping
   time $\tau_r$, formalized via `tvtCusumStoppingTime`.
-- `\label{eq:threshold}` (`arXiv:2408.05817v1`, Eq. (7)): logarithmic threshold
+- `\label{eq:threshold}` (`arXiv:2408.05817v2`, Eq. (7)): logarithmic threshold
   $\beta(n, \delta_{\mathrm{F}}, r) = \log(\zeta(r) n^r / \delta_{\mathrm{F}})$, formalized via
   `tvtThreshold` and `zetaReal`.
-- `\label{prop:FA}` (`arXiv:2408.05817v1`, Theorem 1): anytime and finite-horizon false-alarm
+- `\label{prop:FA}` (`arXiv:2408.05817v2`, Theorem 1): anytime and finite-horizon false-alarm
   probability bound $\mathbb{P}_\infty(\tau_r \le T) \le \delta_{\mathrm{F}}$, formalized via
   `tvtCusum_anytime_false_alarm_le` and `tvtCusum_false_alarm_le`.
-- `\label{eq:HPDD-CuSum}` (`arXiv:2408.05817v1`, Eq. (8)): high-probability detection latency
+- `\label{eq:HPDD-CuSum}` (`arXiv:2408.05817v2`, Eq. (8)): high-probability detection latency
   $d_r(T, \delta_{\mathrm{F}}, \delta_{\mathrm{D}})$ of the TVT-CuSum test, formalized via
   `tvtCusumLatency`.
-- `\label{prop:HPDD_CuSum}` and `\label{eq:HPDD_upp}` (`arXiv:2408.05817v1`, Theorem 2 and
+- `\label{prop:HPDD_CuSum}` and `\label{eq:HPDD_upp}` (`arXiv:2408.05817v2`, Theorem 2 and
   Eq. (10)): exponential post-change delay tail bound
   (`postChangeMeasure_tvtCusumStoppingTime_ge_le`) and upper bound on
   $d_r(T, \delta_{\mathrm{F}}, \delta_{\mathrm{D}})$ (`tvtCusumBoundReal`,
   `tvtCusumLatency_le_natCeil_bound`, `tvtCusumLatency_le_iInf_ceil`,
   `tvtCusumLatency_le_iInf_add_one`, `tvtCusumLatency_le_const_mul_log`).
-- `\label{sec:lem1}` and `\label{lem:sup_martin}` (`arXiv:2408.05817v1`, Appendix A, Lemma 1):
+- `\label{sec:lem1}` and `\label{lem:sup_martin}` (`arXiv:2408.05817v2`, Appendix A, Lemma 1):
   nonnegative supermartingale property of
   $((n+m)^{-r} \prod_{i=n}^{n+m} f_1(X_i)/f_0(X_i))_{m \ge 0}$ under $\mathbb{P}_\infty$,
   formalized via `shiftedObsFiltration`, `supMartingaleSeq`, and
@@ -127,7 +127,7 @@ This module formalizes Section III and Appendix A of Yu-Han Huang and Venugopal 
 
 ## Formalization Notes
 
-- `\label{eq:HPDD_upp}` (`arXiv:2408.05817v1`, Theorem 2, Eq. (10)): the theorem defines
+- `\label{eq:HPDD_upp}` (`arXiv:2408.05817v2`, Theorem 2, Eq. (10)): the theorem defines
   $d_r(T, \delta_{\mathrm{F}}, \delta_{\mathrm{D}}) \in \mathbb{N}$ as an integer infimum over
   $d \in \mathbb{N}$ in `\label{eq:HPDD-CuSum}`, whereas the right-hand side of
   `\label{eq:HPDD_upp}` is a real-valued expression $\tilde{d}(\theta)$ without an integer

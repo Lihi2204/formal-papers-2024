@@ -71,7 +71,7 @@ multiple complexes* (`arXiv:2405.16271`, Section 4).
   - Section 4.2, Case 1 (lines 2912–2935): `apply_multiProd_iterate_slots`,
     `apply_multiProd_eq_zero_of_iterate_slots`,
     `apply_multiProd_eq_zero_of_iterate_slots_hasMaxDiffOrder`.
-  - Section 4.2, Case 2 (`\eqref{pordon}`, lines 2939–2979):
+  - Section 4.2, Case 2 (Eq. (4.4), lines 2939–2979):
     `apply_multiProd_iterate_and_base_slots`, `apply_multiProd_eq_zero_of_iterate_and_base_slots`.
   - Section 4.3, Case 1 (lines 2998–3048): `apply_multiProd_block_iterate_slots` and the five
     closedness criteria `apply_multiProd_eq_zero_of_block_max_order`,

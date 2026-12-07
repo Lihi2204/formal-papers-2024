@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eric Bahuaud, Sharmila Gunasekaran, Hari K
    Kunduri, Eric Woolgar, "Extreme 5-dimensional black holes with SU(2)-symmetric horizons",
-   arXiv:2409.00910 (v1), https://arxiv.org/abs/2409.00910. Original paper copyright (c) 2024
+   arXiv:2409.00910 (v2), https://arxiv.org/abs/2409.00910. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -16,7 +16,7 @@ public import Papers.arxiv_2409_00910.Theorem12
 /-!
 # Appendix A: 5-Dimensional Myers–Perry–(A)dS Horizons and Joint Domain Witnesses
 
-This module formalizes Appendix A of `arXiv:2409.00910v1`:
+This module formalizes Appendix A of `arXiv:2409.00910v2`:
 1. **Mass positivity constraint (Eq. (A.2))**: positivity of $\mu$ for sub-extremal horizons.
 2. **Smallest positive root $r_*$ (Eq. (A.4), line 566)**: characterization of the smallest
    positive root $r_* = \sqrt{2 / (2 + \sqrt{4 - 2\Lambda})}$ of $\kappa(r) = 0$ for
@@ -45,7 +45,7 @@ This module formalizes Appendix A of `arXiv:2409.00910v1`:
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2409.00910v1`):
+In `main.tex` (`arXiv:2409.00910v2`):
 * Appendix A (Eq. (A.2), Eq. (A.4)–(A.6), lines 548–579): all declarations above.
 -/
 

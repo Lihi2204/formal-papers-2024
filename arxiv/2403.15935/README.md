@@ -1,5 +1,7 @@
 # Sample and Communication Efficient Fully Decentralized MARL Policy Evaluation via Local TD Update (`arXiv:2403.15935`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Standalone Lean 4 (`v4.36.0`) formalization of Fnu Hairi, Zifan Zhang, and Jia Liu, *"Sample and Communication Efficient Fully Decentralized MARL Policy Evaluation via a New Approach: Local TD update"* (`arXiv:2403.15935`). Every compiled definition, assumption, algorithm, supporting lemma, and main theorem in `main.tex` is proved without `sorry` under standard Lean axioms, with four minor statement-level precisions documented and witnessed in `## Formalization Notes` below.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Standalone Lean 4 (`v4.36.0`) formalization of Fnu Hairi, Zifan Zhang, and Jia L
 - **Title**: *Sample and Communication Efficient Fully Decentralized MARL Policy Evaluation via a New Approach: Local TD update*
 - **Author(s)**: Fnu Hairi, Zifan Zhang, Jia Liu
 - **Copyright**: Copyright (c) 2024 the author(s)
-- **Source**: https://arxiv.org/abs/2403.15935 (`arXiv:2403.15935`)
+- **Source**: https://arxiv.org/abs/2403.15935 (`arXiv:2403.15935v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

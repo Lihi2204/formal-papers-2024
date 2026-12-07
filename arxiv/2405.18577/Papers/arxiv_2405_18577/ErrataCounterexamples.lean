@@ -45,7 +45,7 @@ vector `e`, strictly exceeding `(2 / (γ - γ^2 * min 0 1)) * ‖0 - (1 / 10) �
 
 ## Source correspondence
 
-From `SLDC_arxiv_v3.tex` (`arXiv:2405.18577v3`):
+From `SLDC_arxiv_v3.tex` (`arXiv:2405.18577v4`):
 - `\label{prop:1}` (L410--412): refuted by `prop1_literal_false_of_nontrivial`,
   `prop1_literal_false_real`, and `prop1_literal_false_euclidean1`. For the sharp repaired bound,
   see `hasLipschitzGrad_moreauApprox_repaired` and `hasLipschitzGrad_moreauApprox_max` in

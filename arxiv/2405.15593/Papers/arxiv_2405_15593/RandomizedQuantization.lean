@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Ionut-Vlad Modoranu, Mher Safaryan, Grigory
    Malinovsky, Eldar Kurtic, Thomas Robert, Peter Richtarik, Dan Alistarh, "MicroAdam: Accurate
    Adaptive Optimization with Low Space Overhead and Provable Convergence", arXiv:2405.15593
-   (v1), https://arxiv.org/abs/2405.15593v1. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2405.15593v2. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Set
 
 Uniform dithering on $[0, 1)$, guarded $b$-bit randomized rounding quantization `randQuant`,
 unbiasedness, coordinate-extrema Euclidean error bounds in both cleared-denominator and guarded
-ratio forms, and instantiation of `IsUnbiasedErrorCompressor` for `arXiv:2405.15593v1`, formalized
+ratio forms, and instantiation of `IsUnbiasedErrorCompressor` for `arXiv:2405.15593v2`, formalized
 under standard Lean axioms.
 
 ## Main declarations
@@ -41,7 +41,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-- `MicroAdam_CameraReady.tex` (`arXiv:2405.15593v1`):
+- `MicroAdam_CameraReady.tex` (`arXiv:2405.15593v2`):
   - `\label{lem:quant}` (Lemma 1, lines 454–460; proof in Appendix E.1, lines 862–874):
     `randQuant`, `integral_randQuant`, `norm_randQuant_sub_mul_sqrt_le`, `norm_randQuant_sub_le`,
     `lemma_quant`.

@@ -1,20 +1,22 @@
 # Sketched Lanczos Uncertainty Score: A Low-Memory Summary of the Fisher Information
 
-Lean 4 formalization of the mathematical theory of **`arXiv:2409.15008v1`**, proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero additional axioms or conditional assumptions.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical theory of **`arXiv:2409.15008v2`**, proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero additional axioms or conditional assumptions.
 
 ## Source & Attribution
 
 - **Title**: *Sketched Lanczos uncertainty score: a low-memory summary of the Fisher information*
 - **Author(s)**: Marco Miani, Lorenzo Beretta, Søren Hauberg
 - **Copyright**: Copyright © 2024 Marco Miani, Lorenzo Beretta, Søren Hauberg (licensed under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2409.15008 (`arXiv:2409.15008v1`); arXiv math.NA (2024)
+- **Source**: https://arxiv.org/abs/2409.15008 (`arXiv:2409.15008v2`); arXiv math.NA (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Formalized version & scope**: Formalizes `arXiv:2409.15008v1` (latest version on arXiv). Every mathematical definition, construction, structural identity, low-rank optimality theorem, Krylov/Lanczos property, randomized sketching guarantee, algorithm, memory-footprint formula, and concrete instantiation across Sections 2–3 and Appendices A–C is formalized and proved unconditionally. Empirical out-of-distribution image benchmark evaluations (AUROC tables/plots in Section 5 and Appendix D) are experimental measurements rather than mathematical theorems.
+- **Formalized version & scope**: Formalizes `arXiv:2409.15008v2` (latest version on arXiv). Every mathematical definition, construction, structural identity, low-rank optimality theorem, Krylov/Lanczos property, randomized sketching guarantee, algorithm, memory-footprint formula, and concrete instantiation across Sections 2–3 and Appendices A–C is formalized and proved unconditionally. Empirical out-of-distribution image benchmark evaluations (AUROC tables/plots in Section 5 and Appendix D) are experimental measurements rather than mathematical theorems.
 
 ## Module Structure
 
@@ -44,7 +46,7 @@ All declarations reside in `namespace Papers.arxiv_2409_15008` and are exported 
 
 ## Formalization Notes
 
-Every discrepancy or implicit hypothesis identified while formalizing `arXiv:2409.15008v1` is paired with both the sharp repaired theorem and a compiled counterexample on the shared paper carriers in `Papers/arxiv_2409_15008/Counterexamples.lean`.
+Every discrepancy or implicit hypothesis identified while formalizing `arXiv:2409.15008v2` is paired with both the sharp repaired theorem and a compiled counterexample on the shared paper carriers in `Papers/arxiv_2409_15008/Counterexamples.lean`.
 
 ### 1. Anchor Point in the Linearized Predictor Formula (`sections/02background.tex:40`)
 

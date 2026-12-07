@@ -1,19 +1,9 @@
 module
 
-/- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Jay Jorgenson, Anders Karlsson, Lejla
-   Smajlović, "Constructing heat kernels on infinite graphs", arXiv:2404.11535,
-   https://arxiv.org/abs/2404.11535. Original paper copyright (c) 2024 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
--/
-
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Jay Jorgenson, Anders Karlsson, and Lejla
-Smajlović, "Constructing heat kernels on infinite graphs", arXiv:2404.11535 (v1),
+Smajlović, "Constructing heat kernels on infinite graphs", arXiv:2404.11535 (v2),
 https://arxiv.org/abs/2404.11535. Original paper copyright (c) 2024 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/, legalcode:
 https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties (Section 5).
@@ -30,35 +20,33 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 /-!
 # Dirac Delta Parametrix and Small-Time Asymptotics
 
-This module formalizes Section 5 (`\label{sec. Dirac delta param}`) and Corollary 1
-(`\label{cor. amall time asy}`) of `arXiv:2404.11535v1`:
+This module formalizes Section 5 (`main.tex:742–961`) and Corollary 2
+(`main.tex:219–231`) of `arXiv:2404.11535v2`:
 
-- **Dirac parametrix seed (`\eqref{eq:delta_parametrix}`)**: `diracKernel`, `diracKernel_def`,
+- **Dirac parametrix seed (Eq. (17), `main.tex:760`)**: `diracKernel`, `diracKernel_def`,
   `diracKernel_self`, and `diracKernel_ne`.
-- **Combinatorial coefficient kernel $\delta_x(y)$ (`\eqref{eq:delta_definition}`)**:
+- **Combinatorial coefficient kernel $\delta_x(y)$ (Eq. (2), `main.tex:206`)**:
   `diracDeltaCoeff`, `diracDeltaCoeff_self`, `diracDeltaCoeff_of_ne`,
   `diracDeltaCoeff_eq_zero_of_not_adj_of_ne`, `abs_diracDeltaCoeff_le`, and the heat operator
   identity `heatOp_diracKernel` ($L_{G,x} H(x, y; t) = \theta(y)^{-1} \delta_x(y)$).
-- **Proposition 6 (`\label{prop. dirac delta HK}`)**: `isParametrix_diracKernel`, showing that
+- **Proposition 9 (`main.tex:757–767`)**: `isParametrix_diracKernel`, showing that
   `diracKernel θ` is a parametrix of order $k = 0$ under `(G1)`, `(G2)`, and `(G3)`.
-- **Combinatorial heat kernel expansion (`\eqref{eq. HK from dirac}`)**: `diracPathSum`,
+- **Combinatorial heat kernel expansion (Eq. (1), `main.tex:202`)**: `diracPathSum`,
   `iterConv_heatOp_diracKernel`, `diracHeatKernel`, `diracHeatKernel_eq_series`, and
   `heatKernel_eq_diracHeatKernel_series`.
-- **Corollary 1 (`\label{cor. amall time asy}`)**: `diracPathSum_eq_zero_of_lt_dist` and
+- **Corollary 2 (`main.tex:219–229`)**: `diracPathSum_eq_zero_of_lt_dist` and
   `dirac_small_time_asymptotics` ($O(t^{r+1})$ small-time asymptotics at combinatorial distance
   $r = d(x, y) \ge 1$).
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2404.11535v1`):
-- Section 1.2.3 (`\eqref{eq. HK from dirac}`, `\eqref{eq:delta_definition}`, and Corollary 1
-  `\label{cor. amall time asy}`).
-- Section 5 (`\label{sec. Dirac delta param}`): `(G3)`, Proposition 6
-  (`\label{prop. dirac delta HK}`), `\eqref{eq:delta_parametrix}`, `\eqref{eq. L of Dirac}`, and
-  `\eqref{eq:heat_kernel dirac}`.
+Corresponds to `main.tex` (`arXiv:2404.11535v2`):
+- Section 1.1 (`main.tex:199–231`): Eq. (1), Eq. (2), and Corollary 2 (`main.tex:219–229`).
+- Section 5 (`main.tex:742–961`): `(G3)`, Proposition 9 (`main.tex:757–767`), Eq. (17)
+  (`main.tex:760`), Eq. (18) (`main.tex:773`), and Eq. (19) (`main.tex:798`).
 -/
 
-@[expose] public section
+public section
 
 open scoped ENNReal NNReal Topology Filter Interval
 
@@ -69,12 +57,12 @@ namespace Papers.arxiv_2404_11535
 section DiracKernelAndCoeff
 
 /-- The Dirac delta parametrix seed $H(x, y; t) = \theta(x)^{-1} \delta_{x=y}$
-(`\eqref{eq:delta_parametrix}`, `main.tex:760–762`). -/
+(Eq. (17), `main.tex:760–762`). -/
 noncomputable def diracKernel {V : Type*} (θ : V → ℝ) (x y : V) (_t : ℝ) : ℝ := by
   classical exact if x = y then (θ x)⁻¹ else 0
 
 lemma diracKernel_def {V : Type*} (θ : V → ℝ) (x y : V) (t : ℝ) :
-    diracKernel θ x y t = by classical exact if x = y then (θ x)⁻¹ else 0 := rfl
+    diracKernel θ x y t = by classical exact if x = y then (θ x)⁻¹ else 0 := by rfl
 
 @[simp, grind =]
 lemma diracKernel_self {V : Type*} (θ : V → ℝ) (x : V) (t : ℝ) :
@@ -86,9 +74,9 @@ lemma diracKernel_ne {V : Type*} (θ : V → ℝ) {x y : V} (h : x ≠ y) (t : �
     diracKernel θ x y t = 0 := by
   classical simp [diracKernel_def, h]
 
-/-- The combinatorial coefficient kernel $\delta_x(y)$ (`\eqref{eq:delta_definition}`,
-`main.tex:206–214`): $\theta(x)^{-1} \mu(x)$ for $x = y$, $-\theta(x)^{-1} w(x, y)$ when
-$w(x, y) > 0$, and $0$ otherwise. -/
+/-- The combinatorial coefficient kernel $\delta_x(y)$ (Eq. (2), `main.tex:206–214`):
+$\theta(x)^{-1} \mu(x)$ for $x = y$, $-\theta(x)^{-1} w(x, y)$ when $w(x, y) > 0$,
+and $0$ otherwise. -/
 noncomputable def diracDeltaCoeff {V : Type*} (w : V → V → ℝ) (θ : V → ℝ) (x y : V) : ℝ := by
   classical exact (θ x)⁻¹ *
     (if x = y then WeightedGraph.weightedDegree w x else if 0 < w x y then -w x y else 0)
@@ -96,7 +84,7 @@ noncomputable def diracDeltaCoeff {V : Type*} (w : V → V → ℝ) (θ : V → 
 lemma diracDeltaCoeff_def {V : Type*} (w : V → V → ℝ) (θ : V → ℝ) (x y : V) :
     diracDeltaCoeff w θ x y = by
       classical exact (θ x)⁻¹ *
-        (if x = y then WeightedGraph.weightedDegree w x else if 0 < w x y then -w x y else 0) :=
+        (if x = y then WeightedGraph.weightedDegree w x else if 0 < w x y then -w x y else 0) := by
   rfl
 
 @[simp, grind =]
@@ -178,7 +166,7 @@ private lemma summable_and_tsum_abs_diracDeltaCoeff_le {V : Type*} {w : V → V 
   linarith [hbd.ratio_le x]
 
 /-- Spatial Laplacian of the Dirac parametrix seed:
-$\Delta_{G,x} H(\cdot, y; t)(x) = \theta(y)^{-1} \delta_x(y)$ (`\eqref{eq. L of Dirac}`). -/
+$\Delta_{G,x} H(\cdot, y; t)(x) = \theta(y)^{-1} \delta_x(y)$ (Eq. (18), `main.tex:773`). -/
 theorem graphWeightLaplacian_diracKernel {V : Type*} {w : V → V → ℝ}
     (hw : WeightedGraph.IsGraphWeight w) (θ : V → ℝ) (x y : V) (t : ℝ) :
     graphWeightLaplacian w θ (fun z ↦ diracKernel θ z y t) x =
@@ -201,7 +189,7 @@ theorem graphWeightLaplacian_diracKernel {V : Type*} {w : V → V → ℝ}
 
 /-- Heat operator applied to the Dirac parametrix seed:
 $L_{G,x} H(x, y; t) = \theta(y)^{-1} \delta_x(y)$ for all $x, y \in V$ and $t \in \mathbb{R}$
-(`\eqref{eq. L of Dirac}`, `main.tex:773–781`). -/
+(Eq. (18), `main.tex:773–781`). -/
 theorem heatOp_diracKernel {V : Type*} {w : V → V → ℝ}
     (hw : WeightedGraph.IsGraphWeight w) (θ : V → ℝ) (x y : V) (t : ℝ) :
     heatOp w θ (diracKernel θ) x y t = (θ y)⁻¹ * diracDeltaCoeff w θ x y := by
@@ -210,11 +198,11 @@ theorem heatOp_diracKernel {V : Type*} {w : V → V → ℝ}
 
 end DiracKernelAndCoeff
 
-/-! ### 2. Proposition 6: Dirac Delta as a Parametrix of Order `0` -/
+/-! ### 2. Proposition 9: Dirac Delta as a Parametrix of Order `0` -/
 
 section DiracParametrixProp
 
-/-- **Proposition 6 (`\label{prop. dirac delta HK}`, `main.tex:757–795`)**: on an infinite
+/-- **Proposition 9** (`main.tex:757–795`): on an infinite
 connected locally finite weighted graph satisfying `(G1)`, `(G2)`, and `(G3)`, the Dirac delta
 kernel $H(x, y; t) = \theta(x)^{-1} \delta_{x=y}$ is a parametrix of order $k = 0$. -/
 theorem isParametrix_diracKernel {V : Type*} (w : V → V → ℝ) {θ : V → ℝ} {M η : ℝ}
@@ -227,7 +215,7 @@ theorem isParametrix_diracKernel {V : Type*} (w : V → V → ℝ) {θ : V → �
   have hθ_nn : ∀ x, 0 ≤ θ x := fun x ↦ (hθ x).le
   have hw := hG.graphWeight
   let _ := hfin.instLocallyFiniteSupportGraph w hw
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro x y
     exact continuousOn_const
   · intro x y
@@ -248,20 +236,6 @@ theorem isParametrix_diracKernel {V : Type*} (w : V → V → ℝ) {θ : V → �
       tsum_eq_single x (fun y hyx ↦ by simp [diracKernel_ne θ hyx.symm]),
       diracKernel_self, Real.norm_of_nonneg (inv_nonneg.mpr (hθ_nn x)),
       inv_mul_cancel₀ (hθ x).ne']
-  · intro T _
-    refine ⟨η⁻¹, fun x y t _ ↦ ?_⟩
-    by_cases hxy : x = y
-    · subst hxy
-      rw [diracKernel_self, abs_of_nonneg (inv_nonneg.mpr (hθ_nn x))]
-      exact inv_θ_le x
-    · rw [diracKernel_ne θ hxy, abs_zero]
-      exact inv_nonneg.mpr hη.lower_pos.le
-  · intro x T _
-    refine ⟨fun z ↦ |diracKernel θ x z 0|, ?_, fun z s _ ↦ ?_⟩
-    · refine summable_of_ne_finset_zero (s := {x}) fun z hz ↦ ?_
-      have hzx : z ≠ x := Finset.notMem_singleton.mp hz
-      simp [diracKernel_ne θ hzx.symm]
-    · simp [diracKernel_def]
   · intro x y
     rfl
   · intro x y
@@ -285,12 +259,6 @@ theorem isParametrix_diracKernel {V : Type*} (w : V → V → ℝ) {θ : V → �
     have hzero : (fun y : V ↦ deriv (fun u ↦ diracKernel θ x y u) s) = 0 := by
       ext y; simp [diracKernel_def]
     rw [hzero, lpThetaNorm_zero]
-  · intro x s hs
-    refine ⟨s / 2, fun _ ↦ 0, half_pos hs, summable_zero.congr fun _ ↦ (zero_mul _).symm,
-      fun z v hv ↦ ?_⟩
-    rw [abs_lt] at hv
-    refine ⟨by linarith, ?_⟩
-    simp [diracKernel_def]
   · intro t₀ _
     refine ⟨2 * M, fun y s _ ↦ ?_⟩
     have hsumm_term : Summable (fun z : V ↦ ‖heatOp w θ (diracKernel θ) z y s‖ * θ z) := by
@@ -360,7 +328,7 @@ noncomputable def diracPathSum {V : Type*} (w : V → V → ℝ) (θ : V → ℝ
   | ℓ + 1, x, y => ∑' z : V, diracDeltaCoeff w θ x z * diracPathSum w θ ℓ z y
 
 lemma diracPathSum_zero {V : Type*} (w : V → V → ℝ) (θ : V → ℝ) (x y : V) :
-    diracPathSum w θ 0 x y = by classical exact if x = y then 1 else 0 := rfl
+    diracPathSum w θ 0 x y = by classical exact if x = y then 1 else 0 := by rfl
 
 @[simp, grind =]
 lemma diracPathSum_zero_self {V : Type*} (w : V → V → ℝ) (θ : V → ℝ) (x : V) :
@@ -374,7 +342,7 @@ lemma diracPathSum_zero_ne {V : Type*} (w : V → V → ℝ) (θ : V → ℝ) {x
 
 lemma diracPathSum_succ {V : Type*} (w : V → V → ℝ) (θ : V → ℝ) (ℓ : ℕ) (x y : V) :
     diracPathSum w θ (ℓ + 1) x y =
-      ∑' z : V, diracDeltaCoeff w θ x z * diracPathSum w θ ℓ z y := rfl
+      ∑' z : V, diracDeltaCoeff w θ x z * diracPathSum w θ ℓ z y := by rfl
 
 @[simp, grind =]
 lemma diracPathSum_one {V : Type*} (w : V → V → ℝ) (θ : V → ℝ) (x y : V) :
@@ -494,7 +462,7 @@ noncomputable def diracHeatKernel {V : Type*} (w : V → V → ℝ) (θ : V → 
   parametrixHeatKernel w θ (diracKernel θ) x y t
 
 lemma diracHeatKernel_def {V : Type*} (w : V → V → ℝ) (θ : V → ℝ) (x y : V) (t : ℝ) :
-    diracHeatKernel w θ x y t = parametrixHeatKernel w θ (diracKernel θ) x y t := rfl
+    diracHeatKernel w θ x y t = parametrixHeatKernel w θ (diracKernel θ) x y t := by rfl
 
 private lemma summable_dirac_series_term {V : Type*} {w : V → V → ℝ} {θ : V → ℝ} {M : ℝ}
     (hw : WeightedGraph.IsGraphWeight w) (hθ : ∀ x, 0 < θ x) [hbd : IsLaplacianBounded w θ M]
@@ -522,8 +490,8 @@ private lemma summable_dirac_series_term {V : Type*} {w : V → V → ℝ} {θ :
     _ = (θ y)⁻¹ * ((2 * M * |t|) ^ (ℓ + 1) / ((ℓ + 1).factorial : ℝ)) := by
         rw [mul_pow]; ring
 
-/-- **Combinatorial heat kernel expansion
-(`\eqref{eq. HK from dirac}`, `main.tex:202–204, 797–822`)**: for all $t \ge 0$,
+/-- **Combinatorial heat kernel expansion**
+(Eq. (1), `main.tex:202–204, 797–822`): for all $t \ge 0$,
 $$H_G(x, y; t) = \theta(x)^{-1}\delta_{x=y} + \sum_{\ell=1}^\infty (-1)^\ell \frac{t^\ell}{\ell!}
 \theta(y)^{-1} \sum_{z_1,\dots,z_{\ell-1}} \delta_x(z_1)\cdots\delta_{z_{\ell-1}}(y).$$ -/
 theorem diracHeatKernel_eq_series {V : Type*} {w : V → V → ℝ} {θ : V → ℝ} {M : ℝ}
@@ -614,7 +582,7 @@ theorem diracHeatKernel_eq_series {V : Type*} {w : V → V → ℝ} {θ : V → 
     exact tsum_congr hF_int_eq
 
 /-- Under `(G1)`, `(G2)`, and `(G3)`, every bounded heat kernel $H_G$ is represented by the
-combinatorial Dirac path expansion (`\eqref{eq. HK from dirac}`, `main.tex:202–204`). -/
+combinatorial Dirac path expansion (Eq. (1), `main.tex:202–204`). -/
 theorem heatKernel_eq_diracHeatKernel_series {V : Type*} (w : V → V → ℝ) {θ : V → ℝ} {M η : ℝ}
     [hG : IsInfiniteWeightedGraph V w θ] [IsLaplacianBounded w θ M]
     [HasVertexWeightLowerBound θ η] [IsCombinatorialLocallyFinite w]
@@ -625,12 +593,13 @@ theorem heatKernel_eq_diracHeatKernel_series {V : Type*} (w : V → V → ℝ) {
           ((θ y)⁻¹ * diracPathSum w θ (ℓ + 1) x y) := by
   rw [← diracHeatKernel_eq_series (M := M) hG.graphWeight hG.weight_pos x y ht, diracHeatKernel_def]
   exact heatKernel_eq_of_isHeatKernel (M := M) hHG
-    (isHeatKernel_parametrixHeatKernel (M := M) (isParametrix_diracKernel w (M := M) (η := η)))
+    (isHeatKernel_parametrixHeatKernel (M := M) (η := η)
+      (isParametrix_diracKernel w (M := M) (η := η)))
     x y ht
 
 end CombinatorialExpansion
 
-/-! ### 4. Corollary 1: Small-Time Asymptotics at Combinatorial Distance $r$ -/
+/-! ### 4. Corollary 2: Small-Time Asymptotics at Combinatorial Distance $r$ -/
 
 section SmallTimeAsymptotics
 
@@ -675,7 +644,7 @@ theorem diracPathSum_eq_zero_of_lt_dist {V : Type*} {w : V → V → ℝ} {θ : 
   by_contra hne
   exact not_le.mpr hlt (dist_le_of_diracPathSum_ne_zero hne)
 
-/-- **Corollary 1 (`\label{cor. amall time asy}`, `main.tex:219–231`)**: for $x, y \in V$ at
+/-- **Corollary 2** (`main.tex:219–231`): for $x, y \in V$ at
 combinatorial distance $r = d(x, y) \ge 1$ and $t > 0$,
 $$\left|\tilde{H}(x, y; t) - (-1)^r \frac{t^r}{r!} \theta(y)^{-1} c_r(x, y)\right|
 \le t^{r+1} C(x, y; t),$$

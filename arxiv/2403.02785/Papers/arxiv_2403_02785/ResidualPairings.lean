@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuri Ashrafyan, Diogo Gomes, "A
-   Fully-discrete Semi-Lagrangian scheme for a price formation MFG model", arXiv:2403.02785 (v1),
+   Fully-discrete Semi-Lagrangian scheme for a price formation MFG model", arXiv:2403.02785 (v2),
    https://arxiv.org/abs/2403.02785. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 This module isolates the scaling identities, compact-support vanishing, continuous residual
 regularity, and discrete-to-continuous Hamilton–Jacobi and market-clearing pairing limits used in
-the proof of `Proposition 7.7` (`\label{prop:convergence}`, lines 1586–1660) of `arXiv:2403.02785v1`
+the proof of `Proposition 7.7` (`\label{prop:convergence}`, lines 1586–1660) of `arXiv:2403.02785v2`
 under standard Lean axioms.
 
 ## Main declarations

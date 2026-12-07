@@ -50,13 +50,13 @@ values, and regularized Mellin splice of the Hankel contour integral $I(s, k)$ f
 
 ## Source correspondence (`C_H_Zeta.tex`)
 
-- Eq. `Dnk` (L954–973) & odd/even coefficient formulas (L999–1002):
+- Eq. (21) (L954–973) & odd/even coefficient formulas (L999–1002):
   `hasSum_hankelKernel_bernoulliLogCoeff`, `bernoulliLogCoeff_one`, `bernoulliLogCoeff_two`,
   `bernoulliLogCoeff_two_mul_add_one`, `bernoulliLogCoeff_two_mul`.
-- Eq. `Isk` (L668–695), Eq. `10` (L697–703), & L778 (`I(n, k) = 0`):
+- Eq. (13) (L668–695), Eq. (14) (L697–703), & L778 (`I(n, k) = 0`):
   `hankelIntegralWith_eq_of_mem_Ioo`, `differentiable_hankelIntegral`,
   `hankelIntegral_eq_ray_of_re_pos`, `hankelIntegral_nat_succ`.
-- Proof of Theorem `mteo1` (L880–894) & L996–1001:
+- Proof of Theorem 1.2 (L880–894) & L996–1001:
   `hankelIntegral_neg_nat`, `hankelMellinTerm_eq_Gamma_mul_hankelIntegral`,
   `differentiable_hankelMellinTerm`, `iteratedDeriv_hankelMellinTerm_one`.
 

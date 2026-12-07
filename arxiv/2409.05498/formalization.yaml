@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "Papers.arxiv_2409_05498"
-  description: "Lean 4 formalization of \"Deciding the synthesis problem for hybrid games through bisimulation\" (arXiv:2409.05498v1)."
+  description: "Lean 4 formalization of \"Deciding the synthesis problem for hybrid games through bisimulation\" (arXiv:2409.05498v3)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -23,10 +23,10 @@ sources:
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2024
-    url: "https://arxiv.org/abs/2409.05498v1"
+    url: "https://arxiv.org/abs/2409.05498v3"
     source_category: "arxiv"
     arxiv: "2409.05498"
-    arxiv_version: "v1"
+    arxiv_version: "v3"
     language: "en"
     note: "arXiv open-access preprint (v1) licensed under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/)."
 

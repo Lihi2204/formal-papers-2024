@@ -64,14 +64,14 @@ Defender-Attacker Problems with Decision-Dependent Probability Distributions*
 ## Source correspondence
 
 - `main.tex` (`arXiv:2409.08385v1`):
-  - Section 3 (`\label{sec:problem}`, `(2)` `\eqref{mod:recourse}`) & Section 4 (`main.tex:259`):
+  - Section 3 (`(2)` at `main.tex:246–250`) & Section 4 (`main.tex:259`):
     `convex_lpJointFeasible`, `convexOn_lpRecourse`, `concaveOn_const_dotProduct`.
-  - Section 5.1 (`\label{sec:compute-ub}`, `(17)` `\eqref{mod:recourse-penalty}`, `(18)`):
+  - Section 5.1 (`main.tex:417–436`, `(17)` at `main.tex:424–429`, `(18)` at `main.tex:434–436`):
     `lpPenaltyRecourse_le_lpRecourse`, `concaveOn_lpPenaltyRecourse`,
     `concaveOn_lpBinaryPenaltyRecourse`, `lpBinaryPenaltyRecourse_le_lpRecourse_of_binary`,
     `lpBinaryPenaltyRecourse_eq_lpRecourse_of_binary`,
     `exists_literal_penalty_recourse_discrepancy`.
-  - Section 6 & 6.1.1:
+  - Section 6 & 6.1.1 (`main.tex:460–562`):
     `sum_pi_prod_eq_prod_sum`, `isFiniteProbDist_of_isProductDist`, `binaryLevelProb_single`,
     `mccormick_exact_on_binary`.
 
@@ -82,7 +82,7 @@ Cormican–Morton–Wood's `q^T y + ∑_j M_j (1 - ξ_j) y_j`), verified by
 `exists_literal_penalty_recourse_discrepancy` and repaired by `lpBinaryPenaltyRecourse`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2409_08385
 

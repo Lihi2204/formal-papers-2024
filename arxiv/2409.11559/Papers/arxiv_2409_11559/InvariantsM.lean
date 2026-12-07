@@ -21,7 +21,7 @@ import Papers.arxiv_2409_11559.Simplifications
 # Decorated Trees: General Additive Formulas for Global Multiplicity $M$
 
 This module proves Theorem 4.16 (`sfcv073btFbhd8SwAQedfffGnUd21653OLlp743`) of Cassou-Noguès
-and Daigle (`arXiv:2409.11559v1`) under standard Lean axioms, expressing $M(\mathcal{T})$ for
+and Daigle (`arXiv:2409.11559v3`) under standard Lean axioms, expressing $M(\mathcal{T})$ for
 an arbitrary pseudo-rooted decorated tree in terms of branch multiplicities $M(\mathcal{T}_X)$,
 correction terms $\mathfrak{M}(\mathcal{T}, X)$, and intersection numbers $I(X, Y)$.
 

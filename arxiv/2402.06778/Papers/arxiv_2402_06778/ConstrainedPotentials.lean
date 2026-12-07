@@ -18,7 +18,7 @@ public import Papers.arxiv_2402_06778.ConstrainedEC_DQN
 Establishes the shifted Lagrangian potential `shiftedConstrainedObj` for equality-constrained
 distributed optimization, existence and strong-convexity uniqueness of KKT pairs, the constructive
 heterogeneous step-size threshold `ecdqnStepBound`, the stacked primal residual `ecdqnPrimalRes`,
-and decomposed local KKT step bounds for `arXiv:2402.06778v1` (*Distributed Quasi-Newton Method for
+and decomposed local KKT step bounds for `arXiv:2402.06778v2` (*Distributed Quasi-Newton Method for
 Multi-Agent Optimization*, Ola Shorinwa & Mac Schwager), under standard Lean axioms.
 
 ## Main declarations
@@ -36,7 +36,7 @@ Multi-Agent Optimization*, Ola Shorinwa & Mac Schwager), under standard Lean axi
 
 ## Source correspondence
 
-* `sections/distributed_constrained_optimization.tex` (`arXiv:2402.06778v1`, `L149–154`,
+* `sections/distributed_constrained_optimization.tex` (`arXiv:2402.06778v2`, `L149–154`,
   Theorem 3).
 
 ## Formalization notes

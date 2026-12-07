@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Timo Eckhardt, David J. Pym,
-   "Base-extension Semantics for Modal Logic", arXiv:2401.13597 (v1),
+   "Base-extension Semantics for Modal Logic", arXiv:2401.13597 (v2),
    https://arxiv.org/abs/2401.13597. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Tactic.Push
 # Incompleteness for Euclidean `K5` and Unsoundness vs. Completeness of `S5`
 
 Formalization under standard Lean axioms of Section 7 of Eckhardt and Pym,
-*Base-extension Semantics for Modal Logic* (`arXiv:2401.13597v1`): Euclidean modal
+*Base-extension Semantics for Modal Logic* (`arXiv:2401.13597v2`): Euclidean modal
 counterrelations refuting axiom `5` (`◇φ → □◇φ`) in `systemK5`, plus
 the exact collapse analysis for `systemS5` (`KT5`) showing that every `systemS5`-modal relation
 coincides semantically with `totalConsistentModalRel`, making `systemS5` *complete* for Hilbert

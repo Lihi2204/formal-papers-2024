@@ -1,6 +1,8 @@
-# On the Nonexistence of Centered Co-Circular Central Configurations With Three Unequal masses (`arXiv:2407.04702v1`)
+# On the Nonexistence of Centered Co-Circular Central Configurations With Three Unequal masses (`arXiv:2407.04702v2`)
 
-Lean 4 formalization of `arXiv:2407.04702v1` (*On the Nonexistence of Centered Co-Circular Central Configurations With Three Unequal masses*, Zhengyang Tang and Shuqiang Zhu, 2024; source `n+3_20241009.tex`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2407.04702v2` (*On the Nonexistence of Centered Co-Circular Central Configurations With Three Unequal masses*, Zhengyang Tang and Shuqiang Zhu, 2024; source `n+3_20241009.tex`).
 
 All definitions, lemmas, propositions, remarks, and theorems from the compiled manuscript are proved strictly **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no external axioms or axiomatized pillars.
 
@@ -9,7 +11,7 @@ All definitions, lemmas, propositions, remarks, and theorems from the compiled m
 - **Title**: *On the Nonexistence of Centered Co-Circular Central Configurations With Three Unequal masses*
 - **Author(s)**: Zhengyang Tang, Shuqiang Zhu
 - **Copyright**: Copyright © 2024 Zhengyang Tang, Shuqiang Zhu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2407.04702 (`arXiv:2407.04702v1`); arXiv math-ph (2024)
+- **Source**: https://arxiv.org/abs/2407.04702 (`arXiv:2407.04702v2`); arXiv math-ph (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

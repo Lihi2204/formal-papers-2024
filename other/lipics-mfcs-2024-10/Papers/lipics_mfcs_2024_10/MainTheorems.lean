@@ -11,6 +11,7 @@ module
    the original authors is implied. See README.md.
 -/
 
+public import «Papers».lipics_mfcs_2024_10.CircuitNormalize
 public import «Papers».lipics_mfcs_2024_10.CircuitSoundness
 
 import «Papers».lipics_mfcs_2024_10.CircuitSimulation
@@ -25,8 +26,11 @@ Exports all main characterization theorems of the paper unconditionally under st
 - **Corollary 19**: `inACDL1_iff_inFAC0` (`ACDL₁ = FAC⁰`)
 - **Theorem 22**: `inTCDL_iff_inFTC0` (`TCDL = FTC⁰`)
 - **Corollary 26**: `inTCDLStar_iff_inFTC0`, `inTCDL1Star_iff_inFTC0`, `inTC0_iff_inFTC0`
-- **Propositions 28 & 31, Remarks 27 & 30**: `inACDLWith_iff_inNonUniformFAC0`,
-  `inTCDLWith_iff_inNonUniformFTC0`
+- **Barrington–Immerman–Straubing equivalence**: `inFAC0_iff_inFOUniformFAC0`,
+  `inFTC0_iff_inFOUniformFTC0`
+- **Propositions 28 & 31, Remarks 27 & 30**: `inACDLWith_normal_iff_inNonUniformFAC0`,
+  `inTCDLWith_normal_iff_inNonUniformFTC0` (strict normal-form `{C, L₀ⁱⁿ, L₀¬}`), and
+  `inACDLWith_iff_inNonUniformFAC0`, `inTCDLWith_iff_inNonUniformFTC0`
 - **Unconditional separations** (`FAC⁰ ⊊ FTC⁰`, `ACDL ⊊ TCDL*`, `A₀ ⊊ TC⁰`,
   `bcount ∉ ACDL`, `mul ∉ ACDL`) via `Cslib.Circuits.Boolean.parity_notMem_AC0`
 - **Joint non-vacuity and source-note witnesses**: `witness_main_characterizations_nonvacuous`,
@@ -41,36 +45,36 @@ namespace Papers.lipics_mfcs_2024_10
 
 /-! ### Part 1: Uniform `FAC⁰` Characterizations (Theorems 8 & 18, Corollary 19) -/
 
-/-- **Theorem 18**: The discrete-ODE algebra `ACDL` characterizes FO-uniform `FAC⁰`. -/
+/-- **Theorem 18**: The discrete-ODE algebra `ACDL` characterizes Dlogtime-uniform `FAC⁰`. -/
 theorem inACDL_iff_inFAC0 {p : ℕ} (f : (Fin p → ℕ) → ℕ) : InACDL f ↔ InFAC0 f :=
   ⟨inFAC0_of_inACDL, inACDL_of_inFAC0⟩
 
-/-- **Theorem 8** (Clote 1990): Clote's algebra `A₀` characterizes FO-uniform `FAC⁰`. -/
+/-- **Theorem 8** (Clote 1990): Clote's algebra `A₀` characterizes Dlogtime-uniform `FAC⁰`. -/
 theorem inA0_iff_inFAC0 {p : ℕ} (f : (Fin p → ℕ) → ℕ) : InA0 f ↔ InFAC0 f :=
   (inA0_iff_inACDL f).trans (inACDL_iff_inFAC0 f)
 
-/-- **Corollary 19**: The algebra `ACDL₁` (with `#` and `ℓ-ODE₁`) characterizes FO-uniform `FAC⁰`.
--/
+/-- **Corollary 19**: The algebra `ACDL₁` (with `#` and `ℓ-ODE₁`) characterizes Dlogtime-uniform
+`FAC⁰`. -/
 theorem inACDL1_iff_inFAC0 {p : ℕ} (f : (Fin p → ℕ) → ℕ) : InACDL1 f ↔ InFAC0 f :=
   (inACDL_iff_inACDL1 f).symm.trans (inACDL_iff_inFAC0 f)
 
 /-! ### Part 2: Uniform `FTC⁰` Characterizations (Theorem 22, Corollary 26) -/
 
-/-- **Corollary 26 (`TCDL*`)**: `TCDL*` characterizes FO-uniform `FTC⁰`. -/
+/-- **Corollary 26 (`TCDL*`)**: `TCDL*` characterizes Dlogtime-uniform `FTC⁰`. -/
 theorem inTCDLStar_iff_inFTC0 {p : ℕ} (f : (Fin p → ℕ) → ℕ) : InTCDLStar f ↔ InFTC0 f :=
   ⟨inFTC0_of_inTCDLStar, inTCDLStar_of_inFTC0⟩
 
-/-- **Theorem 22**: `TCDL` (with `×` and `ℓ-ODE₂`) characterizes FO-uniform `FTC⁰`. -/
+/-- **Theorem 22**: `TCDL` (with `×` and `ℓ-ODE₂`) characterizes Dlogtime-uniform `FTC⁰`. -/
 theorem inTCDL_iff_inFTC0 {p : ℕ} (f : (Fin p → ℕ) → ℕ) : InTCDL f ↔ InFTC0 f :=
   (inTCDL_iff_inTCDLStar f).trans (inTCDLStar_iff_inFTC0 f)
 
-/-- **Clote-Takeuti / Corollary 26 (`TC⁰`)**: Clote's algebra `TC⁰` characterizes FO-uniform `FTC⁰`.
--/
+/-- **Clote-Takeuti / Corollary 26 (`TC⁰`)**: Clote's algebra `TC⁰` characterizes Dlogtime-uniform
+`FTC⁰`. -/
 theorem inTC0_iff_inFTC0 {p : ℕ} (f : (Fin p → ℕ) → ℕ) : InTC0 f ↔ InFTC0 f :=
   (inTC0_iff_inTCDLStar f).trans (inTCDLStar_iff_inFTC0 f)
 
-/-- **Corollary 26 (`TCDL₁*`)**: `TCDL₁*` (with `#` and `ℓ-ODE₁*`) characterizes FO-uniform `FTC⁰`.
--/
+/-- **Corollary 26 (`TCDL₁*`)**: `TCDL₁*` (with `#` and `ℓ-ODE₁*`) characterizes Dlogtime-uniform
+`FTC⁰`. -/
 theorem inTCDL1Star_iff_inFTC0 {p : ℕ} (f : (Fin p → ℕ) → ℕ) : InTCDL1Star f ↔ InFTC0 f :=
   (inTCDLStar_iff_inTCDL1Star f).symm.trans (inTCDLStar_iff_inFTC0 f)
 
@@ -87,6 +91,22 @@ theorem inACDLWith_iff_inNonUniformFAC0 {p : ℕ} (f : (Fin p → ℕ) → ℕ) 
   · rintro ⟨F, hAC, hC⟩
     exact ⟨F, hAC, inACDLWith_of_computes hAC hC⟩
 
+/-- **Proposition 28 & Remark 30 (Strict Normal Form `{C, L₀ⁱⁿ, L₀¬}`)**: A function `f` belongs
+to non-uniform `FAC⁰` iff it belongs to `ACDL_F` over `{C, L₀ⁱⁿ, L₀¬}` for some strict normal-form
+pure-AC layered circuit family `F`. -/
+theorem inACDLWith_normal_iff_inNonUniformFAC0 {p : ℕ} (f : (Fin p → ℕ) → ℕ) :
+    (∃ F : LayeredCircuitFam p,
+        F.IsStrictACNormalForm ∧ InACDLWith (circNormalOfFamily F) f) ↔
+      InNonUniformFAC0 f := by
+  constructor
+  · rintro ⟨F, _, hf⟩
+    exact inNonUniformFAC0_of_inACDLWith F
+      (inODEAlg_elim_extra
+        (fun hg ↦ .extraFn (memCircOfFamily_of_memCircNormalOfFamily hg)) hf)
+  · intro hf
+    obtain ⟨F, hN, _, hcomp⟩ := inACDLWith_normal_of_inNonUniformFAC0 hf
+    exact ⟨F, hN, hcomp⟩
+
 /-- **Proposition 31 & Remark 30**: A function `f` belongs to non-uniform `FTC⁰` iff it belongs
 to `TCDL_C` for some layered circuit family `C`. -/
 theorem inTCDLWith_iff_inNonUniformFTC0 {p : ℕ} (f : (Fin p → ℕ) → ℕ) :
@@ -96,6 +116,22 @@ theorem inTCDLWith_iff_inNonUniformFTC0 {p : ℕ} (f : (Fin p → ℕ) → ℕ) 
     exact inNonUniformFTC0_of_inTCDLWith F hf
   · rintro ⟨F, hC⟩
     exact ⟨F, inTCDLWith_of_computes hC⟩
+
+/-- **Proposition 31 & Remark 30 (Strict Normal Form `{C, L₀ⁱⁿ, L₀¬}`)**: A function `f` belongs
+to non-uniform `FTC⁰` iff it belongs to `TCDL_F` over `{C, L₀ⁱⁿ, L₀¬}` for some strict normal-form
+`FTC⁰` layered circuit family `F`. -/
+theorem inTCDLWith_normal_iff_inNonUniformFTC0 {p : ℕ} (f : (Fin p → ℕ) → ℕ) :
+    (∃ F : LayeredCircuitFam p,
+        F.IsStrictTCNormalForm ∧ InTCDLWith (circNormalOfFamily F) f) ↔
+      InNonUniformFTC0 f := by
+  constructor
+  · rintro ⟨F, _, hf⟩
+    exact inNonUniformFTC0_of_inTCDLWith F
+      (inODEAlg_elim_extra
+        (fun hg ↦ .extraFn (memCircOfFamily_of_memCircNormalOfFamily hg)) hf)
+  · intro hf
+    obtain ⟨F, hN, _, hcomp⟩ := inTCDLWith_normal_of_inNonUniformFTC0 hf
+    exact ⟨F, hN, hcomp⟩
 
 /-! ### Part 4: Unconditional Circuit & Algebra Separations -/
 

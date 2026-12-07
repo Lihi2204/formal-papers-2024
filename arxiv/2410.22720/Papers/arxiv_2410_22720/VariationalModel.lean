@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xinyi Wei, Yangshuai Wang, Kai Jiang, Lei
    Zhang, "Amplitude Expansion Phase Field Crystal (APFC) Modeling based Efficient Dislocation
-   Simulations using Fourier Pseudospectral Method", arXiv:2410.22720 (v1),
+   Simulations using Fourier Pseudospectral Method", arXiv:2410.22720 (v3),
    https://arxiv.org/abs/2410.22720, DOI: https://doi.org/10.1007/s10915-026-03376-8. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -27,7 +27,7 @@ import TauCeti.Topology.Instances.AddCircle.UnitAddTorus
 
 Formalization of the Section 2 envelope operator identities and the Appendix B.1 variational
 derivation and energy dissipation law for the Amplitude Expansion Phase Field Crystal (APFC) model
-of `arXiv:2410.22720v1`:
+of `arXiv:2410.22720v3`:
 
 1. Exact envelope Laplacian identities for modulated plane waves `η(r) e^{i k · r}`, their complex
    conjugates, and the reconstructed atomic density `apfcDensity`, together with a concrete smooth

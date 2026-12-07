@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gabriel Lopes Cardoso, Damián Mayorga Peña,
    Suresh Nampuri, "Classical integrability in the presence of a cosmological constant: analytic
-   and machine learning results", arXiv:2404.18247 (v1), https://arxiv.org/abs/2404.18247, DOI:
+   and machine learning results", arXiv:2404.18247 (v3), https://arxiv.org/abs/2404.18247, DOI:
    https://doi.org/10.1002/prop.202400267. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,11 +22,11 @@ import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 /-!
-# Shared Definitions for `arXiv:2404.18247v1`
+# Shared Definitions for `arXiv:2404.18247v3`
 
 Shared mathematical definitions and basic API for the 2D dimensional reduction, modified
 Breitenlohner–Maison linear system, 1D effective Lagrangians and Hamiltonians, and explicit Lax
-pairs in Cardoso–Mayorga Peña–Nampuri (`arXiv:2404.18247v1`).
+pairs in Cardoso–Mayorga Peña–Nampuri (`arXiv:2404.18247v3`).
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ pairs in Cardoso–Mayorga Peña–Nampuri (`arXiv:2404.18247v1`).
 
 ## Source correspondence
 
-- `fortschr.tex` (`arXiv:2404.18247v1`):
+- `fortschr.tex` (`arXiv:2404.18247v3`):
   Sections 2, 2.1, 3, 4, 5, and Appendices A and B.
 -/
 

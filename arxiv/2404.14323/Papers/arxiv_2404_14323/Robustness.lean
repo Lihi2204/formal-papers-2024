@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhiping Liu, Chengkai Zhu, Hua-Lei Yin, Xin
    Wang, "Quantum Coherence and Distinguishability as Complementary Resources: A
-   Resource-Theoretic Perspective from Wave-Particle Duality", arXiv:2404.14323 (v1),
+   Resource-Theoretic Perspective from Wave-Particle Duality", arXiv:2404.14323 (v4),
    https://arxiv.org/abs/2404.14323, DOI: https://doi.org/10.1103/PhysRevA.111.062215. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -24,7 +24,7 @@ Formalization of Definition 2 (Robustness of Coherence $C_R$), diagonal dominati
 $\rho \le d \cdot \Delta(\rho)$, dimension bounds $0 \le C_R(\rho) \le d - 1$, faithfulness
 $C_R(\rho) = 0 \iff \rho \in \mathcal{I}$, MIO monotonicity, equivalent primal SDP form, weak
 dual SDP bound, and exact value $C_R(\Psi_d) = d - 1$ on maximally coherent states from
-`Main.tex` (`arXiv:2404.14323v1`, Section IV, line 499; Appendix B,
+`Main.tex` (`arXiv:2404.14323v4`, Section IV, line 499; Appendix B,
 lines 637–664).
 
 ## Main declarations
@@ -43,7 +43,7 @@ lines 637–664).
 
 ## Source correspondence
 
-- `Main.tex` (`arXiv:2404.14323v1`), Section IV (line 499) and
+- `Main.tex` (`arXiv:2404.14323v4`), Section IV (line 499) and
   Appendix B (Definition 2, lines 637–664).
 
 ## Formalization Notes

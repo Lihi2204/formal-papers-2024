@@ -65,11 +65,10 @@ standard Lean axioms:
 
 ## Source correspondence
 
-- `sec_setup.tex` (`\label{sec:setup}`, Section 3, signal examples at line 51, Proposition
-  `\label{prop:su:nonconstructive_existence}`, and eluder dimension definition at lines 87-92).
+- `sec_setup.tex` (Section 3, signal examples at line 51, Proposition 3.1, and eluder dimension
+  definition at lines 87-92).
 - `sec_appendix.tex` (Appendix A, strongly convex link and loss definitions at lines 3-15,
-  Assumption `\label{as:ap:oraclesqregretversion}`, Lemma `\label{lem:ap:regrettosquareloss}`, and
-  restated proof of `\label{prop:su:nonconstructive_existence}` at lines 34-58).
+  Assumption A.1, Lemma A.1, and restated proof of Proposition 3.1 at lines 34-58).
 
 ## Formalization Notes
 

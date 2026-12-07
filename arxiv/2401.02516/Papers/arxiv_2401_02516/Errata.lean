@@ -47,10 +47,10 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Papers.arxiv_2401_02516.ParabolicGoursatHelpers
 
 /-!
-# Formalization Notes Counterexamples for arXiv:2401.02516v1
+# Formalization Notes Counterexamples for arXiv:2401.02516v2
 
 Genuine-carrier Lean 4 counterexamples under **all** standing and local hypotheses of
-`IEEE-mov-hor-obs.tex` (`arXiv:2401.02516v1`) for the three
+`IEEE-mov-hor-obs.tex` (`arXiv:2401.02516v2`) for the three
 compiled mathematical inaccuracies identified in the paper:
 
 1. `erratum_hyperbolicKernelBound_false`: Theorem 1 (`\label{eq:hyperbolicKernelBound}`, L186)
@@ -83,7 +83,7 @@ compiled mathematical inaccuracies identified in the paper:
 
 ## Source correspondence
 
-* `IEEE-mov-hor-obs.tex` (`arXiv:2401.02516v1`):
+* `IEEE-mov-hor-obs.tex` (`arXiv:2401.02516v2`):
   * Theorem 1 (`\label{eq:hyperbolicKernelBound}`, L186):
     `erratum_hyperbolicKernelBound_false`.
   * Theorem 2 proof (L248, L252):

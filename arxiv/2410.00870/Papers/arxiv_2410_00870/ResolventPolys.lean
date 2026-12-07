@@ -60,7 +60,7 @@ square identities to `f(x)` (`n = 12`) and `S(x)` (`n = 6`).
 
 ## Source correspondence
 
-Corresponds to `dodecics-v2.tex` (`arXiv:2410.00870v2`),
+Corresponds to `dodecics-v2.tex` (`arXiv:2410.00870v3`),
 Propositions `\label{dodecic1}` and `\label{dodecic2}`, lines 376–463.
 
 ## Formalization Notes

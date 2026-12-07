@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rehana Naz, Willy Hereman, "Lie symmetries,
    closed-form solutions, and conservation laws of a constitutive equation modeling stress in
-   elastic materials", arXiv:2409.15593 (v1), https://arxiv.org/abs/2409.15593v1. Original paper
+   elastic materials", arXiv:2409.15593 (v3), https://arxiv.org/abs/2409.15593v3. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Optimal System of One-Dimensional Subalgebras of the Symmetry Lie Algebra
 
-Formalizes Section 3 of Naz and Hereman (`arXiv:2409.15593v1`):
+Formalizes Section 3 of Naz and Hereman (`arXiv:2409.15593v3`):
 the 5D point-symmetry Lie algebra, its adjoint representation via `NormedSpace.exp`, the optimal
 system `(731)-(739)`, and discrete-symmetry reduction `(755)-(777)`.
 

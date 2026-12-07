@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Radu Curticapean, Daniel Neuen, "Counting
-   Small Induced Subgraphs: Hardness via Fourier Analysis", arXiv:2407.07051,
+   Small Induced Subgraphs: Hardness via Fourier Analysis", arXiv:2407.07051v3,
    https://arxiv.org/abs/2407.07051. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,9 +19,9 @@ import Mathlib.Tactic.Ring
 /-!
 # Alternating Enumerator Bounds for Monotone Graph Properties (Section 4.2)
 
-This module extends Lemma 4.6 (`AltEnumMonotonePrimePower`) to all `k ≥ 1`:
+This module extends Lemma 4.11 (`AltEnumMonotonePrimePower`) to all `k ≥ 1`:
 
-* **Theorem 4.4 (`thm:alternating-enumerator-monotone`)**: Every monotone non-`k`-trivial graph
+* **Theorem 4.7 (`thm:alternating-enumerator-monotone`)**: Every monotone non-`k`-trivial graph
   property over `ZMod p` has a nonzero alternating enumerator on a graph containing `K_{ℓ, ℓ}`
   with `ℓ > k / p^2` (and `ℓ > k / 4` in characteristic `0`).
 -/
@@ -57,7 +57,7 @@ private def addIsolatedVertex {k : ℕ} (G : SimpleGraph (Fin k)) : SimpleGraph 
   symm := ⟨by rintro u v ⟨hu, hv, h⟩; exact ⟨hv, hu, h.symm⟩⟩
   loopless := ⟨by rintro u ⟨hu, _, h⟩; exact G.loopless.irrefl _ h⟩
 
-/-- Induction core for Theorem 4.4: for `p^ℓ ≤ k` (`ℓ ≥ 1`), every monotone non-`k`-trivial
+/-- Induction core for Theorem 4.7: for `p^ℓ ≤ k` (`ℓ ≥ 1`), every monotone non-`k`-trivial
 property `Φ` over `ZMod p` has a `k`-vertex graph `H` with `Φ↓(H) ≠ 0` and
 `K_{p^(ℓ-1), p^(ℓ-1)} ⊆ H`. -/
 private theorem alternating_enumerator_monotone_aux {p ℓ : ℕ} [hp : Fact p.Prime] (hℓ : 1 ≤ ℓ) :
@@ -750,7 +750,7 @@ private theorem alternating_enumerator_monotone_aux {p ℓ : ℕ} [hp : Fact p.P
           exact (graphOfEdgeSet_adj E).mpr
             ⟨hfinj.ne huv.ne, Finset.mem_map.mpr ⟨⟨s(f u, f v), hed⟩, hmemE, rfl⟩⟩
 
-/-- **Theorem 4.4 (`thm:alternating-enumerator-monotone`)**:
+/-- **Theorem 4.7 (`thm:alternating-enumerator-monotone`)**:
 Let `k ≥ 1`, `p` prime, and `Φ` a monotone non-`k`-trivial graph property over `ZMod p`.
 Then there exists a `k`-vertex graph `H` with `Φ↓(H) ≠ 0` (mod `p`) containing a copy of
 `K_{ℓ, ℓ}` for some `ℓ > k / p^2`. -/
@@ -849,7 +849,7 @@ theorem alternating_enumerator_monotone {k p : ℕ} [hp : Fact p.Prime] (hk : 1 
     push_cast at hltR ⊢
     linarith
 
-/-- Characteristic-`0` consequence of Theorem 4.4 (`p = 2`): for any monotone non-`k`-trivial
+/-- Characteristic-`0` consequence of Theorem 4.7 (`p = 2`): for any monotone non-`k`-trivial
 graph property `Φ` over a characteristic-`0` commutative ring `R`, there is a `k`-vertex graph `H`
 with `Φ↓(H) ≠ 0` containing `K_{ℓ, ℓ}` for some `ℓ > k / 4` (hence `|E(H)| ≥ ℓ^2 > k^2 / 16`). -/
 theorem alternating_enumerator_monotone_charZero {R : Type*} [CommRing R] [CharZero R] {k : ℕ}

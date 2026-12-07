@@ -28,6 +28,7 @@ point processes*, arXiv:2406.07075v1, under standard Lean axioms.
 
 - Finite configuration-space equivalence and discrete `σ`-algebra:
   `Papers.arxiv_2406_07075.measurableSpace_pointConfig_eq_top`,
+  `Papers.arxiv_2406_07075.finite_pointConfig`,
   `Papers.arxiv_2406_07075.pointConfigBoolEquiv`.
 - Discrete Janossy densities, Papangelou conditional intensities, and GNZ:
   `Papers.arxiv_2406_07075.hasLocalJanossyDensity_count`,
@@ -43,7 +44,7 @@ point processes*, arXiv:2406.07075v1, under standard Lean axioms.
   `Papers.arxiv_2406_07075.localCharacteristicReal`,
   `Papers.arxiv_2406_07075.discretePapangelou_eq_localCharacteristic_div`,
   `Papers.arxiv_2406_07075.localCharacteristic_true_eq_div_one_add`.
-- Ising Gibbs measure specialization and Section 4 errata counterexamples:
+- Ising Gibbs measure specialization and Section 4 formalization notes counterexamples:
   `Papers.arxiv_2406_07075.isingHamiltonian_setCoord_false_sub_true`,
   `Papers.arxiv_2406_07075.ising_discretePapangelou_real`,
   `Papers.arxiv_2406_07075.ising_localCharacteristicReal_true`,
@@ -82,7 +83,7 @@ point processes*, arXiv:2406.07075v1, under standard Lean axioms.
   `ising_section4_counterexamples`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -155,6 +156,7 @@ theorem finite_pointConfig {V : Type*} [Finite V] [Bornology V] :
 
 /-- Canonical measurable isomorphism `PointConfig V ≃ᵐ (V → Bool)` identifying each finite point
 configuration `ω ⊆ V` with its occupancy indicator `v ↦ decide (v ∈ ω.pts)`. -/
+@[expose]
 def pointConfigBoolEquiv (V : Type*) [Finite V] [MetricSpace V] [MeasurableSpace V]
     [BorelSpace V] : PointConfig V ≃ᵐ (V → Bool) where
   toFun ω v := by classical exact @decide (v ∈ ω.pts) (Classical.propDecidable _)
@@ -405,6 +407,7 @@ theorem hasLocalJanossyDensity_count {V : Type*} [Finite V] [MetricSpace V]
 /-- Canonical Papangelou conditional intensity of a discrete point process `P` on `PointConfig V`
 with respect to counting measure `Measure.count`:
 `λ(u; ω) = P {ω ∪ {u}} / P {ω}` for `u ∉ ω.pts`, and `0` for `u ∈ ω.pts`. -/
+@[expose]
 def discretePapangelou {V : Type*} [Bornology V] [MeasurableSpace V]
     (P : Measure (PointConfig V)) (u : V) (ω : PointConfig V) : ℝ≥0∞ :=
   @ite ℝ≥0∞ (u ∉ ω.pts) (Classical.propDecidable _) (P {ω.insertPt u} / P {ω}) 0
@@ -927,7 +930,7 @@ theorem localCharacteristic_true_eq_div_one_add {V : Type*} [Finite V] [MetricSp
 
 end LocalCharacteristics
 
-/-! ### Finite Ising Gibbs measure specialization and Section 4 errata -/
+/-! ### Finite Ising Gibbs measure specialization and Section 4 formalization notes -/
 
 section IsingSpecialization
 

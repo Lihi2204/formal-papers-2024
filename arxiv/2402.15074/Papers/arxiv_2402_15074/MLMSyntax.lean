@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuta Takahashi, "Interpretation of
-   Inaccessible Sets in Martin-Löf Type Theory with One Mahlo Universe", arXiv:2402.15074 (v1),
-   https://arxiv.org/abs/2402.15074v1, DOI: https://doi.org/10.46298/lmcs-21(4:16)2025. Original
+   Inaccessible Sets in Martin-Löf Type Theory with One Mahlo Universe", arXiv:2402.15074 (v5),
+   https://arxiv.org/abs/2402.15074v5, DOI: https://doi.org/10.46298/lmcs-21(4:16)2025. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import Mathlib.Data.Fintype.Basic
 This module formalizes the raw syntax, free variables, capture-avoiding substitution, typing
 contexts, syntactic abbreviations, and $\alpha$-equivalence of Setzer's intensional Martin-Löf type
 theory with one Mahlo universe $\mathbf{MLM}$ from Yuta Takahashi, *Interpretation of Inaccessible
-Sets in Martin-Löf Type Theory with One Mahlo Universe* (`arXiv:2402.15074v1`). All definitions and
+Sets in Martin-Löf Type Theory with One Mahlo Universe* (`arXiv:2402.15074v5`). All definitions and
 theorems in this module hold under standard Lean axioms.
 
 1. **Pre-terms and pre-types**: `PreTerm` (all 35 raw term constructors) and `PreType` (all 10 raw
@@ -45,7 +45,7 @@ theorems in this module hold under standard Lean axioms.
   `Papers.arxiv_2402_15074.alphaEqType_sigma_rename`
 
 ## Source correspondence
-* `mahlo_czf_final.tex` (`arXiv:2402.15074v1`):
+* `mahlo_czf_final.tex` (`arXiv:2402.15074v5`):
   - Section 2.1 (`\label{sec:mlm}`, lines 252–268, 389–397): `PreTerm`,
     `PreType`, `freeVarsTerm`, `freeVarsType`, `substTerm`, `substType`, `MLMCtx`, `ctxVars`,
     `substCtx`, `AlphaEqTerm`, `AlphaEqType`, `arrowTy`, `prodTy`, `famMTy`, `firstOrderOpTy`,

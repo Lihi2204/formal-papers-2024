@@ -1,5 +1,7 @@
 # A logic of judgmental existence and its relation to proof irrelevance
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Ivo Pezlar, *A logic of judgmental existence and its relation to proof
 irrelevance*, `arXiv:2405.14481v1` ([https://arxiv.org/abs/2405.14481](https://arxiv.org/abs/2405.14481)).
 
@@ -33,6 +35,11 @@ amended theorem cited below is proved in `Papers.arxiv_2405_14481`.
     \rangle\;\mathsf{be}\;0\;\mathsf{in}\;1 \therefore \triangle p \to p$ into
     $3: \triangle p \to p \vdash \lambda 2.\, \mathsf{ap}(2, 3) \therefore ((\triangle p \to p) \to
     q) \to q$ produces an ill-typed expression under `Expr.paperHereditarySubst`.
+  - `Papers.arxiv_2405_14481.paperHereditarySubst_counterexample_closed_apJ`: in the empty
+    context `[]`, substituting $\cdot \vdash \mathsf{ap}_{\mathrm{j}}(\lambda_{\mathrm{j}} 0.\,
+    \langle 0 \rangle_{\mathrm{j}}, \lambda 1.\, 1) \therefore \triangle(p \to p)$ into
+    $3 : \triangle(p \to p) \vdash \mathsf{let}\;\langle 2 \rangle\;\mathsf{be}\;3\;\mathsf{in}\;2
+    \therefore p \to p$ produces an ill-typed expression under `Expr.paperHereditarySubst`.
 - **Formalization**: In `Expr.hereditarySubst` (`CompSyntax.lean`), Clause 4 evaluates
   $\llbracket \langle e'' \rangle_{\mathrm{j}} / x \rrbracket e'$ to $[\langle e'' \rangle / x] e'$,
   and the non-eliminative proof-irrelevant cases $\lambda_{\mathrm{j}}$ and $\mathsf{ap}_{\mathrm{j}}$
@@ -96,6 +103,41 @@ amended theorem cited below is proved in `Papers.arxiv_2405_14481`.
   expression reduces to a canonical introduction value (`closed_rel_imp_canonical`,
   `closed_rel_exi_canonical`, `strong_normalization_closed`).
 
+### 4. Well-Typedness Premise for Backward Preservation (Lemma 9, `main.tex:1385-1387`)
+
+- **Statement in `arXiv:2405.14481v1`**: Lemma 9 (`main.tex:1385-1387`) states: if
+  $\Gamma \vdash e' \star \varphi \in \mathbf{R}$ and $\Gamma \vdash e \Longrightarrow e'$, then
+  $\Gamma \vdash e \star \varphi \in \mathbf{R}$, without an explicit typing hypothesis on $e$.
+- **Discrepancy and counterexamples (`Papers/arxiv_2405_14481/Normalization.lean`)**: Because the
+  contextual reduction judgment $\Gamma \vdash e \Longrightarrow e'$ (`CtxRedStep`) carries
+  neither a typing mode nor a type, and the congruence rule $\mathsf{apC}$ (`main.tex:998-1000`)
+  does not constrain the function position to be a well-typed proof term, subject expansion fails
+  in **both** typing modes:
+  - `Papers.arxiv_2405_14481.lemma9_fails_without_hasType_rel` (`.rel` mode): in
+    $\Gamma = [(0, p)]$, $\mathsf{ap}_{\mathrm{j}}(\lambda_{\mathrm{j}} 1.\, 0, 0) \Longrightarrow
+    0$ by $\to\mathrm{Cj}$, where $0$ satisfies `InR Γ (.var 0) .rel (.atom p)` yet the redex is
+    not a proof term (`¬ HasType Γ e .rel (.atom p)`).
+  - `Papers.arxiv_2405_14481.lemma9_fails_without_hasType_irr` (`.irr` mode): in
+    $\Gamma = [(0, p \to p), (2, p)]$, $\mathsf{ap}(\mathsf{ap}_{\mathrm{j}}(\lambda_{\mathrm{j}}
+    1.\, 0, 2), 2) \Longrightarrow \mathsf{ap}(0, 2)$ by $\mathsf{apC}$ + $\to\mathrm{Cj}$, where
+    $\mathsf{ap}(0, 2)$ satisfies `InR Γ (.ap (.var 0) (.var 2)) .irr (.atom p)` yet the redex
+    places a non-term in the function position of `.ap` and is ill-typed in both modes.
+- **Formalization**: `inR_backward_preservation` (`Normalization.lean`) adds the explicit
+  well-typedness premise `(ht : HasType Γ e m φ)`, matching all downstream uses in the proof of
+  Lemma 8 (`fundamental_lemma`).
+
+### 5. Freshness Side Condition for Local Expansion (`CtxExpandStep`, `main.tex:991-1101`)
+
+- **Statement in `arXiv:2405.14481v1`**: The local expansion rules $\to\mathrm{CE}$,
+  $\triangle\mathrm{CE}$, $\to\mathrm{CEj}$, and $\triangle\mathrm{CEj}$
+  (`main.tex:991-995, 1028-1032, 1060-1064, 1096-1100`) introduce a bound variable $x$ implicitly
+  assumed fresh under Barendregt's variable convention.
+- **Formalization**: In named syntax, `CtxExpandStep` (`Reduction.lean`) explicitly includes the
+  standard freshness side condition `x ∉ e.freeVars`, which is sharp for typing preservation
+  (`CtxExpandStep.preserves_hasType`): for example, expanding $0 : p \to p$ in
+  $\Gamma = [(0, p \to p)]$ at $x = 0$ produces $\lambda 0.\, \mathsf{ap}(0, 0)$, which fails to
+  type-check because the binder shadows $0 : p \to p$ with $0 : p$.
+
 ## Source & Attribution
 
 - **Title**: *A logic of judgmental existence and its relation to proof irrelevance*
@@ -104,7 +146,7 @@ amended theorem cited below is proved in `Papers.arxiv_2405_14481`.
 - **Source**: https://arxiv.org/abs/2405.14481 (`arXiv:2405.14481v1`); arXiv cs.LO (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Verification Scope
 
@@ -115,11 +157,12 @@ Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 The formalization covers every compiled definition, logical and computational inference rule,
 substitution and structural lemma, modal equivalence, subject reduction, strong normalization,
 Church–Rosser confluence, propositional truncation correspondence, and lax-logic translation
-presented in `main.tex` (`arXiv:2405.14481v1`). Three
-statement-level discrepancies in Section 3 (the verbatim recursive formula for hereditary
-substitution, the unguarded modal reduction rules $\triangle\mathrm{C}$ / $\triangle\mathrm{Cj}$
-without scrutinee congruence, and the prose clauses for the reducibility predicate $\mathbf{R}$)
-are documented with explicit counterexamples and proved in amended form in
+presented in `main.tex` (`arXiv:2405.14481v1`). The Section 3 statement-level repairs and sharp
+local hypotheses—the verbatim recursive formula for hereditary substitution, the guarded modal
+reduction rules $\triangle\mathrm{C}$ / $\triangle\mathrm{Cj}$ with scrutinee congruence, the
+repaired clauses for the reducibility predicate $\mathbf{R}$, the explicit well-typedness premise
+on Lemma 9 (`inR_backward_preservation`), and the named-syntax freshness guard on
+`CtxExpandStep`—are documented with explicit counterexamples and proved in amended form in
 `## Formalization Notes`. No external pillars or conjecture axioms are used.
 
 ## Module Map
@@ -129,7 +172,6 @@ are documented with explicit counterexamples and proved in amended form in
 - Reuses `Mathlib.Logic.Relation` (`Relation.ReflTransGen`, `Relation.TransGen`), `Mathlib.Analysis.SpecialFunctions.Log.Basic` (`Real.log`, `Real.exp_log`), and `PaperLib.Logic.ProofTheory.Rewriting` (`Relation.IsNormalForm`, `Relation.IsTerminating`, Newman's Lemma `Relation.isConfluent_of_isTerminating_of_isLocallyConfluent`).
 
 ### Paper Formalization (`namespace Papers.arxiv_2405_14481`)
-- [`Papers/arxiv_2405_14481.lean`](Papers/arxiv_2405_14481/) — Root module exporting all paper modules below.
 - [`LogicalSystem.lean`](Papers/arxiv_2405_14481/LogicalSystem.lean) — Section 2.1–2.2: `PropForm`, `JudgmentKind`, `LogicalDeriv` / `LogicalDerives`, derived $\twoheadrightarrow$ rules, Exchange (Lemma 1), Weakening (Lemma 2), Contraction (Lemma 3), Substitution `sub1`/`sub2` (Lemma 4), and $\mathbb{Z}/2\mathbb{Z}$-equivariant set semantics (`Z2Set`) separating $\textit{true}$ from $\textit{just true}$.
 - [`LogicalProperties.lean`](Papers/arxiv_2405_14481/LogicalProperties.lean) — Section 2.3 & Section 5.2: local reduction ($\Rightarrow_R$) and expansion ($\Rightarrow_E$) on derivations, Propositions 1–6, lax modality axioms (Proposition 7), bidirectional equivalence with `LaxLogic.Derives` on the `j`-free fragment $\vdash_E$ (Propositions 8–9), full equivalence $\vdash_{E+R} \iff \vdash$ (Proposition 10), and independence of $\to\mathrm{Ij}$ / rule $\mathrm{R}$ over $\vdash_E$.
 - [`CompExpr.lean`](Papers/arxiv_2405_14481/CompExpr.lean) — Section 3.1 & 3.2.1: named proof-expression grammar `Expr`, proof-term subgrammar `Expr.IsTerm`, free variables `Expr.freeVars`, size-preserving renaming `Expr.renameVar`, and capture-avoiding single substitution `Expr.subst` ($[u/x]e$).

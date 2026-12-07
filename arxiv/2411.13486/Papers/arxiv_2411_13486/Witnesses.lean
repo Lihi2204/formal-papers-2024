@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Valery V. Ryzhikov,
 "Around Krygin-Atkinson, Shneiberg theorems, the recurrence with zero integrals",
-arXiv:2411.13486 (v1), https://arxiv.org/abs/2411.13486.
+arXiv:2411.13486 (v2), https://arxiv.org/abs/2411.13486.
 Original paper copyright (c) 2024 Valery V. Ryzhikov, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -25,7 +25,7 @@ import Mathlib.Topology.Instances.AddCircle.DenseSubgroup
 
 This module constructs four non-degenerate intended-domain dynamical systems from Valery V.
 Ryzhikov, *Around Krygin-Atkinson, Shneiberg theorems, the recurrence with zero integrals*
-(`arXiv:2411.13486v1`), jointly satisfying all hypotheses of the discrete-time and continuous-time
+(`arXiv:2411.13486v2`), jointly satisfying all hypotheses of the discrete-time and continuous-time
 conservativity and recurrence theorems in `CylindricalCascade`, `CylindricalFlow`, `SpecialFlow`,
 `InfiniteCascade`, and `ZeroIntegralRecurrence`:
 
@@ -124,7 +124,7 @@ conservativity and recurrence theorems in `CylindricalCascade`, `CylindricalFlow
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2411.13486v1`):
+Corresponds to `main.tex` (`arXiv:2411.13486v2`):
 - Section 1 (`lines 53–63`) and Section 3 (`lines 187–190`): ergodic circle rotation and balanced
   integer cocycle witnessing Krygin–Atkinson conservativity, metric zero-sum recurrence, and
   sublinear zero-sum recurrence (`circleSqrtTwoRot`,

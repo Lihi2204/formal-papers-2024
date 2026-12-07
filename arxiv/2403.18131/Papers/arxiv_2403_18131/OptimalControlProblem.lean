@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luke S. Baker, Andre Luiz P. de Lima,
    Anatoly Zlotnik, Jr-Shin Li, and Michael J. Martin, "Convergence of Iterative Quadratic
-   Programming for Robust Fixed-Endpoint Transfer of Bilinear Systems", arXiv:2403.18131 (v1),
+   Programming for Robust Fixed-Endpoint Transfer of Bilinear Systems", arXiv:2403.18131 (v2),
    https://arxiv.org/abs/2403.18131. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -17,59 +17,58 @@ public import Papers.arxiv_2403_18131.EnsembleOCP
 
 This module formalizes the constrained minimum-energy fixed-endpoint optimal control problem,
 box amplitude and slew-rate control bounds, strict energy convexity, and relaxed projected
-terminal state transfer from Section II-B (`\label{sec:ocp}`) of Luke S. Baker, Andre Luiz P. de
-Lima, Anatoly Zlotnik, Jr-Shin Li, and Michael J. Martin, *"Convergence of Iterative Quadratic
-Programming for Robust Fixed-Endpoint Transfer of Bilinear Systems"* (`arXiv:2403.18131v1`), in
-Lean with standard Lean axioms.
+terminal state transfer from Section II-B of Luke S. Baker, Andre Luiz P. de Lima, Anatoly
+Zlotnik, Jr-Shin Li, and Michael J. Martin, *"Convergence of Iterative Quadratic Programming for
+Robust Fixed-Endpoint Transfer of Bilinear Systems"* (`arXiv:2403.18131v2`), in Lean with standard
+Lean axioms.
 
 ## Main declarations
 
 * **Endpoint constraints and control bounds**:
-  - `Papers.«arxiv-2403.18131».OptimalControl.HasUniformInitialState`,
-    `Papers.«arxiv-2403.18131».OptimalControl.HasUniformTerminalState`.
-  - `Papers.«arxiv-2403.18131».OptimalControl.IsControlAmplitudeBounded`,
-    `Papers.«arxiv-2403.18131».OptimalControl.IsControlDerivativeBounded`,
-    `Papers.«arxiv-2403.18131».OptimalControl.continuousOn_of_isControlDerivativeBounded`,
-    `Papers.«arxiv-2403.18131».OptimalControl.sub_mem_Icc_of_isControlDerivativeBounded`,
-    `Papers.«arxiv-2403.18131».OptimalControl.convex_controlAmplitudeBounded`,
-    `Papers.«arxiv-2403.18131».OptimalControl.convex_controlDerivativeBounded`,
-    `Papers.«arxiv-2403.18131».OptimalControl.convex_controlAmplitudeAndDerivBounded`.
+  - `Papers.arxiv_2403_18131.OptimalControl.HasUniformInitialState`,
+    `Papers.arxiv_2403_18131.OptimalControl.HasUniformTerminalState`.
+  - `Papers.arxiv_2403_18131.OptimalControl.IsControlAmplitudeBounded`,
+    `Papers.arxiv_2403_18131.OptimalControl.IsControlDerivativeBounded`,
+    `Papers.arxiv_2403_18131.OptimalControl.continuousOn_of_isControlDerivativeBounded`,
+    `Papers.arxiv_2403_18131.OptimalControl.sub_mem_Icc_of_isControlDerivativeBounded`,
+    `Papers.arxiv_2403_18131.OptimalControl.convex_controlAmplitudeBounded`,
+    `Papers.arxiv_2403_18131.OptimalControl.convex_controlDerivativeBounded`,
+    `Papers.arxiv_2403_18131.OptimalControl.convex_controlAmplitudeAndDerivBounded`.
 * **Minimum-energy objective and strict convexity**:
-  - `Papers.«arxiv-2403.18131».OptimalControl.controlEnergy`,
-    `Papers.«arxiv-2403.18131».OptimalControl.controlEnergy_eq_integral_norm_sq`,
-    `Papers.«arxiv-2403.18131».OptimalControl.controlEnergy_nonneg`,
-    `Papers.«arxiv-2403.18131».OptimalControl.controlEnergy_zero_control`,
-    `Papers.«arxiv-2403.18131».OptimalControl.controlEnergy_eq_zero_iff`,
-    `Papers.«arxiv-2403.18131».OptimalControl.controlEnergy_add_add_controlEnergy_sub`,
-    `Papers.«arxiv-2403.18131».OptimalControl.controlEnergy_combo_eq`,
-    `Papers.«arxiv-2403.18131».OptimalControl.controlEnergy_combo_le`,
-    `Papers.«arxiv-2403.18131».OptimalControl.controlEnergy_combo_lt`.
+  - `Papers.arxiv_2403_18131.OptimalControl.controlEnergy`,
+    `Papers.arxiv_2403_18131.OptimalControl.controlEnergy_eq_integral_norm_sq`,
+    `Papers.arxiv_2403_18131.OptimalControl.controlEnergy_nonneg`,
+    `Papers.arxiv_2403_18131.OptimalControl.controlEnergy_zero_control`,
+    `Papers.arxiv_2403_18131.OptimalControl.controlEnergy_eq_zero_iff`,
+    `Papers.arxiv_2403_18131.OptimalControl.controlEnergy_add_add_controlEnergy_sub`,
+    `Papers.arxiv_2403_18131.OptimalControl.controlEnergy_combo_eq`,
+    `Papers.arxiv_2403_18131.OptimalControl.controlEnergy_combo_le`,
+    `Papers.arxiv_2403_18131.OptimalControl.controlEnergy_combo_lt`.
 * **Relaxed projected terminal state and full OCP admissibility**:
-  - `Papers.«arxiv-2403.18131».OptimalControl.HasRelaxedProjectedTerminalState`,
-    `Papers.«arxiv-2403.18131».OptimalControl.hasRelaxedProjectedTerminalState_of_uniformTerminal`,
-    `Papers.«arxiv-2403.18131».OptimalControl.hasRelaxedProjectedTerminalState_one_iff`,
-    `Papers.«arxiv-2403.18131».OptimalControl.hasRelaxedProjectedTerminalState_one_zero_iff`,
-    `Papers.«arxiv-2403.18131».OptimalControl.HasRelaxedProjectedTerminalState.mono`.
-  - `Papers.«arxiv-2403.18131».OptimalControl.IsExactOCPAdmissible`,
-    `Papers.«arxiv-2403.18131».OptimalControl.IsRelaxedOCPAdmissible`,
-    `Papers.«arxiv-2403.18131».OptimalControl.IsExactOCPAdmissible.toRelaxed`,
-    `Papers.«arxiv-2403.18131».OptimalControl.isExactOCPAdmissible_zero_of_mulVec_eq_zero`,
+  - `Papers.arxiv_2403_18131.OptimalControl.HasRelaxedProjectedTerminalState`,
+    `Papers.arxiv_2403_18131.OptimalControl.hasRelaxedProjectedTerminalState_of_uniformTerminal`,
+    `Papers.arxiv_2403_18131.OptimalControl.hasRelaxedProjectedTerminalState_one_iff`,
+    `Papers.arxiv_2403_18131.OptimalControl.hasRelaxedProjectedTerminalState_one_zero_iff`,
+    `Papers.arxiv_2403_18131.OptimalControl.HasRelaxedProjectedTerminalState.mono`.
+  - `Papers.arxiv_2403_18131.OptimalControl.IsExactOCPAdmissible`,
+    `Papers.arxiv_2403_18131.OptimalControl.IsRelaxedOCPAdmissible`,
+    `Papers.arxiv_2403_18131.OptimalControl.IsExactOCPAdmissible.toRelaxed`,
+    `Papers.arxiv_2403_18131.OptimalControl.isExactOCPAdmissible_zero_of_mulVec_eq_zero`,
     `OptimalControl.eq_zero_of_isExactOCPAdmissible_of_controlEnergy_eq_zero`,
-    `Papers.«arxiv-2403.18131».OptimalControl.exists_noncommuting_skewSymmetric_exactOCPAdmissible`.
+    `Papers.arxiv_2403_18131.OptimalControl.exists_noncommuting_skewSymmetric_exactOCPAdmissible`.
 
 ## Source correspondence
 
 Coverage of Section II-B of `main.tex`:
-- `\label{sec:ocp}`, `\label{eq:endpoint_equalities}`, `\label{eq:endpoint_equalities_init}`,
-  `\label{eq:endpoint_equalities_term}` (uniform initial and target endpoint equalities):
+- Section II-B, Eqs. (2), (2a), (2b) (uniform initial and target endpoint equalities):
   `HasUniformInitialState`, `HasUniformTerminalState`.
-- `\label{eq:control_inequalities}` (control amplitude and slew-rate bounds):
+- Eqs. (3a)–(3b) (control amplitude and slew-rate bounds):
   `IsControlAmplitudeBounded`, `IsControlDerivativeBounded`, `convex_controlAmplitudeBounded`,
   `convex_controlAmplitudeAndDerivBounded`.
-- `\label{eq:ocp_objective}` (minimum-energy control objective): `controlEnergy`,
+- Eq. (4) (minimum-energy control objective): `controlEnergy`,
   `controlEnergy_eq_integral_norm_sq`, `controlEnergy_nonneg`, `controlEnergy_eq_zero_iff`,
   `controlEnergy_combo_lt`.
-- `\label{eq:endpoint_equalities_term_relaxed}` (relaxed projected terminal state inequality):
+- Eq. (5) (relaxed projected terminal state inequality):
   `HasRelaxedProjectedTerminalState`, `hasRelaxedProjectedTerminalState_of_uniformTerminal`,
   `hasRelaxedProjectedTerminalState_one_iff`, `IsExactOCPAdmissible`, `IsRelaxedOCPAdmissible`.
 
@@ -102,7 +101,7 @@ theorem hasUniformInitialState_def {n : ℕ} (α_min α_max β_min β_max : ℝ)
     (X : ℝ → ℝ → ℝ → Fin n → ℝ) : HasUniformInitialState α_min α_max β_min β_max X₀ X =
       ∀ α ∈ Icc α_min α_max, ∀ β ∈ Icc β_min β_max, X 0 α β = X₀ := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem hasUniformInitialState_iff {n : ℕ} (α_min α_max β_min β_max : ℝ) (X₀ : Fin n → ℝ)
     (X : ℝ → ℝ → ℝ → Fin n → ℝ) : HasUniformInitialState α_min α_max β_min β_max X₀ X ↔
       ∀ α ∈ Icc α_min α_max, ∀ β ∈ Icc β_min β_max, X 0 α β = X₀ := by rfl
@@ -118,7 +117,7 @@ theorem hasUniformTerminalState_def {n : ℕ} (α_min α_max β_min β_max T : �
     (X : ℝ → ℝ → ℝ → Fin n → ℝ) : HasUniformTerminalState α_min α_max β_min β_max T X_T X =
       ∀ α ∈ Icc α_min α_max, ∀ β ∈ Icc β_min β_max, X T α β = X_T := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem hasUniformTerminalState_iff {n : ℕ} (α_min α_max β_min β_max T : ℝ) (X_T : Fin n → ℝ)
     (X : ℝ → ℝ → ℝ → Fin n → ℝ) : HasUniformTerminalState α_min α_max β_min β_max T X_T X ↔
       ∀ α ∈ Icc α_min α_max, ∀ β ∈ Icc β_min β_max, X T α β = X_T := by rfl
@@ -132,7 +131,7 @@ theorem isControlAmplitudeBounded_def {m : ℕ} (U_min U_max T : ℝ) (U : ℝ �
     IsControlAmplitudeBounded U_min U_max T U =
       ∀ t ∈ Icc 0 T, ∀ i : Fin m, U_min ≤ U t i ∧ U t i ≤ U_max := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isControlAmplitudeBounded_iff {m : ℕ} (U_min U_max T : ℝ) (U : ℝ → Fin m → ℝ) :
     IsControlAmplitudeBounded U_min U_max T U ↔
       ∀ t ∈ Icc 0 T, ∀ i : Fin m, U_min ≤ U t i ∧ U t i ≤ U_max := by rfl
@@ -149,7 +148,7 @@ theorem isControlDerivativeBounded_def {m : ℕ} (dU_min dU_max T : ℝ) (U U' :
       HasDerivWithinAt (fun s ↦ U s i) (U' t i) (Icc 0 T) t ∧
         dU_min ≤ U' t i ∧ U' t i ≤ dU_max := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isControlDerivativeBounded_iff {m : ℕ} (dU_min dU_max T : ℝ) (U U' : ℝ → Fin m → ℝ) :
     IsControlDerivativeBounded dU_min dU_max T U U' ↔ ∀ t ∈ Icc 0 T, ∀ i : Fin m,
       HasDerivWithinAt (fun s ↦ U s i) (U' t i) (Icc 0 T) t ∧
@@ -398,7 +397,7 @@ theorem hasRelaxedProjectedTerminalState_def {n p : ℕ} (P : Matrix (Fin p) (Fi
       ∀ α ∈ Icc α_min α_max, ∀ β ∈ Icc β_min β_max,
         ‖WithLp.toLp 2 (P.mulVec (X T α β - X_T))‖ ≤ ε := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem hasRelaxedProjectedTerminalState_iff {n p : ℕ} (P : Matrix (Fin p) (Fin n) ℝ)
     (α_min α_max β_min β_max T ε : ℝ) (X_T : Fin n → ℝ) (X : ℝ → ℝ → ℝ → Fin n → ℝ) :
     HasRelaxedProjectedTerminalState P α_min α_max β_min β_max T ε X_T X ↔
@@ -422,7 +421,8 @@ theorem hasRelaxedProjectedTerminalState_one_iff {n : ℕ}
     (α_min α_max β_min β_max T ε : ℝ) (X_T : Fin n → ℝ) (X : ℝ → ℝ → ℝ → Fin n → ℝ) :
     HasRelaxedProjectedTerminalState (1 : Matrix (Fin n) (Fin n) ℝ)
       α_min α_max β_min β_max T ε X_T X ↔
-      ∀ α ∈ Icc α_min α_max, ∀ β ∈ Icc β_min β_max, ‖WithLp.toLp 2 (X T α β - X_T)‖ ≤ ε := by simp
+      ∀ α ∈ Icc α_min α_max, ∀ β ∈ Icc β_min β_max, ‖WithLp.toLp 2 (X T α β - X_T)‖ ≤ ε := by
+  simp [hasRelaxedProjectedTerminalState_iff]
 
 /-- At `P = 1` and tolerance `ε = 0`, `HasRelaxedProjectedTerminalState` is
 equivalent to exact uniform terminal state transfer `HasUniformTerminalState`. -/
@@ -465,7 +465,7 @@ theorem isExactOCPAdmissible_def {n m : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
         IsControlAmplitudeBounded U_min U_max T U ∧
         IsControlDerivativeBounded dU_min dU_max T U U') := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isExactOCPAdmissible_iff {n m : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (B : Fin m → Matrix (Fin n) (Fin n) ℝ) (α_min α_max β_min β_max U_min U_max dU_min dU_max T : ℝ)
     (X₀ X_T : Fin n → ℝ) (U U' : ℝ → Fin m → ℝ) (X : ℝ → ℝ → ℝ → Fin n → ℝ) :
@@ -501,7 +501,7 @@ theorem isRelaxedOCPAdmissible_def {n m p : ℕ} (A : Matrix (Fin n) (Fin n) ℝ
         IsControlAmplitudeBounded U_min U_max T U ∧
         IsControlDerivativeBounded dU_min dU_max T U U') := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isRelaxedOCPAdmissible_iff {n m p : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (B : Fin m → Matrix (Fin n) (Fin n) ℝ) (P : Matrix (Fin p) (Fin n) ℝ)
     (α_min α_max β_min β_max U_min U_max dU_min dU_max T ε : ℝ)

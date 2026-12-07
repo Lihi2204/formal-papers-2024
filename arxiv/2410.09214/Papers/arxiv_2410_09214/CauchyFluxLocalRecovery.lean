@@ -14,7 +14,7 @@ public import Papers.arxiv_2410_09214.CauchyFluxGoodCubeUnions
 /-!
 # Local Recovery of the Cauchy Flux, Main Equivalence Theorem, and Consequences
 
-This module completes Section 9 (`\label{sec:flux_localrecovery}`, Theorems 9.1, 6.6, 9.5, and 9.6,
+This module completes Section 9 (Theorems 9.1, 6.6, 9.5, and 9.6,
 lines 2418–2432 and 3806–4441) of Gui-Qiang G. Chen, Christopher Irving, and Monica Torres,
 *Extended Divergence-Measure Fields, the Gauss-Green Formula and Cauchy Fluxes*
 (`arXiv:2410.09214v1`), under standard Lean axioms.
@@ -23,17 +23,15 @@ lines 2418–2432 and 3806–4441) of Gui-Qiang G. Chen, Christopher Irving, and
 
 - **Approximation of $U \in \mathcal{O}_\mu$ by good-cube unions (`main.tex` lines 4116–4121)**:
   `exists_goodCubeUnion_exhaustion`.
-- **Theorem 9.1 Step 1 (`\label{eq:Qeps_limit}`, `\label{eq:B_eps_k_vanishes}`, lines 4124–4231)**:
+- **Theorem 9.1 Step 1 (lines 4124–4231)**:
   `ae_parallelSet_cauchyFlux_tendsto_exhaustion`.
 - **Parallel-set geometry of cubes and 2D counterexample to Euclidean $\Omega^\varepsilon$ cube
   covering (`main.tex` lines 4271–4302)**:
   `parallelSet_openCube_eq`, `exists_mem_parallelSet_ball_not_mem_parallelSet_openCube`,
   `exists_rat_openCube_parallelSet_mem_of_subset_parallelSet_sqrt`.
-- **Theorem 9.1 (`\label{thm:flux_localrecovery}`, `\label{eq:flux_trace_equality}`,
-  lines 3810–3818 and 4109–4320)**:
+- **Theorem 9.1 (lines 3810–3818 and 4109–4320)**:
   `cauchyFluxMeasure_eq_normalTraceMeasure`, `local_recovery_constructedFluxField`.
-- **Theorem 6.6 (`\label{maintheorem}`, `\label{eq:divF_sigma}`, `\label{eq:flux_localrecovery}`,
-  lines 2418–2432 and 4325–4329)**:
+- **Theorem 6.6 (lines 2418–2432 and 4325–4329)**:
   `existsUnique_representing_divMeasureField_of_isCauchyFlux`.
 
 ## Formalization notes
@@ -46,7 +44,7 @@ lines 2418–2432 and 3806–4441) of Gui-Qiang G. Chen, Christopher Irving, and
    U) = 0$ and $\tilde{\mu}(\partial V_k) \le \mu(\partial V_k) = 0$.
 2. In Step 3 of the proof of Theorem 9.1 (`main.tex:4291–4302`, `arXiv:2410.09214v1`), the claim
    that for every open $A \subseteq \Omega^\varepsilon$ and $x \in A$ there exists
-   $Q_1^\varepsilon \in \mathcal{D}_\Omega^\varepsilon = \{Q(a,b)^\varepsilon : a, b \in
+   $Q_1^\varepsilon \in \mathcal{D}_\Omega^\varepsilon = \{Q(a,b)^\varepsilon: a, b \in
    \mathbb{Q}^n,\, Q(a,b) \Subset \Omega\}$ with $x \in Q_1^\varepsilon \Subset A$ treats
    $\Omega^\varepsilon$ in $\ell^\infty$ rather than Euclidean distance: on $\Omega = B_2(0)
    \subset \mathbb{R}^2$ ($n = 2 \ge 2$) at $\varepsilon = 11/10$, $x = (4/5, 0) \in
@@ -449,7 +447,7 @@ private lemma tendsto_signedMeasure_antitone_iInter_empty (τ : SignM n) {E : �
     (τ.eNorm_measure_le_variation (E k))
   rwa [Real.eNorm_eq_ofReal_abs, ENNReal.toReal_ofReal (abs_nonneg _)] at htr
 
-/-- **Theorem 9.1 Step 1 (`\label{eq:Qeps_limit}`, `main.tex` lines 4124–4231)**: for any Cauchy
+/-- **Theorem 9.1 Step 1 (`main.tex` lines 4124–4231)**: for any Cauchy
 flux $\mathcal{F}$, $U \in \mathcal{O}_\mu$, open $Q \Subset \Omega$, and sequence $(V_k)$ of
 regular open subsets exhausting $U$ with $V_k \in \widetilde{\mathcal{O}}_\mu$,
 $\overline{V_k}^{\mathrm{c}} \in \widetilde{\mathcal{O}}_\mu$, $\mu(\partial V_k) = 0$, and
@@ -1077,7 +1075,7 @@ theorem exists_rat_openCube_parallelSet_mem_of_subset_parallelSet_sqrt (hn : 0 <
     have hmul := (le_div_iff₀ (by positivity : (0 : ℝ) < Real.sqrt n + 1)).mp hle
     nlinarith
 
-/-- **Theorem 9.1 (measure-equality form, `\label{thm:flux_localrecovery}`)**: for every Cauchy
+/-- **Theorem 9.1 (measure-equality form)**: for every Cauchy
 flux $\mathcal{F}$ and $U \in \mathcal{O}_\mu$, the Cauchy flux measure $\mathcal{F}_U$ is the
 normal-trace measure $(\mathbf{F} \cdot \nu)_{\partial U}$ of the constructed field $\mathbf{F} \in
 \mathcal{DM}^{\mathrm{ext}}(\Omega)$. -/
@@ -1301,8 +1299,8 @@ theorem cauchyFluxMeasure_eq_normalTraceMeasure {Ω U : Set (Euc (Fin n))} {σ :
           (isConcentratedOn_iff.mp (isConcentratedOn_cauchyFluxMeasure Ω ℱ_F U)) A hsub_compl hAm
       rw [h1, h2]
 
-/-- **Theorem 9.1 (`\label{thm:flux_localrecovery}`, `\label{eq:flux_trace_equality}`,
-`main.tex` lines 3810–3818 and 4109–4320)**: for any Cauchy flux $\mathcal{F}$ and its associated
+/-- **Theorem 9.1 (`main.tex` lines 3810–3818 and 4109–4320)**: for any Cauchy flux $\mathcal{F}$
+and its associated
 field $\mathbf{F} = \mathrm{constructedFluxField}\,\Omega\,\sigma\,\mu\,\mathcal{F} \in
 \mathcal{DM}^{\mathrm{ext}}(\Omega)$, on every $U \in \mathcal{O}_\mu$, $(\mathbf{F} \cdot
 \nu)_{\partial U}$ is represented by a unique signed Borel measure $\nu$ and
@@ -1326,7 +1324,7 @@ theorem local_recovery_constructedFluxField {Ω U : Set (Euc (Fin n))} {σ : Sig
   · rw [← cauchyFluxMeasure_apply hℱ hU hS hSU,
       normalTraceCauchyFlux_eq_of_hasNormalTraceMeasure ⟨Ω, hℱ.isOpen_domain⟩ hτ]
 
-/-- **Theorem 6.6 (`\label{maintheorem}`, `main.tex` lines 2418–2432 and 4325–4329)**:
+/-- **Theorem 6.6 (`main.tex` lines 2418–2432 and 4325–4329)**:
 for any Cauchy flux $\mathcal{F}$ on $\Omega$ with source $\sigma$ and dominating measure $\mu$,
 there exists a unique extended divergence-measure field $\mathbf{F} \in \mathcal{DM}^{\mathrm{ext}}
 (\Omega)$ such that $-\mathrm{div}\,\mathbf{F} = \sigma$ and $\mathcal{F}_U(S) = (\mathbf{F} \cdot

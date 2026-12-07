@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander W. Byard, Brian Cai, Nathan P.
-   Jones, Lucy H. Vuong, David N. Yetter, "On Profinite Quandles", arXiv:2406.15387v1,
+   Jones, Lucy H. Vuong, David N. Yetter, "On Profinite Quandles", arXiv:2406.15387v2,
    https://arxiv.org/abs/2406.15387. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import TauCeti.Topology.Algebra.Group.Profinite.Completion
 
 Formalization of the general theory of profinite inner automorphism groups and their continuous
 right actions on profinite quandles from Byard, Cai, Jones, Vuong, and Yetter, *On Profinite
-Quandles* (`arXiv:2406.15387v1`), proved under standard Lean axioms.
+Quandles* (`arXiv:2406.15387v2`), proved under standard Lean axioms.
 
 Given a surjective inverse system `D` of quandles, the right-acting inner automorphism group
 functor induces an inverse system of groups `D.rightInnSystem hsurj` whose inverse limit
@@ -64,7 +64,7 @@ compact subset `C ⊆ Q` forms a closed profinite subquandle `profiniteInnOrbitS
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2406.15387v1`, Section 4, lines 1136--1155 and
+- `main.tex` (`arXiv:2406.15387v2`, Section 4, lines 1136--1155 and
   1181--1241, and Section 5 definitions on lines 1246--1255; Counterexample 4.3 on lines
   1156--1179 is formalized in `NonprofiniteInn.lean`):
   - Definition 4.1 (lines 1140--1142): `QuandleInverseSystem.rightInnSystem`,

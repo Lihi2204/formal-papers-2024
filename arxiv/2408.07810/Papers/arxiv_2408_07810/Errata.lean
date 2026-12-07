@@ -12,11 +12,11 @@ module
 public import PaperLib.Combinatorics.Matroid.Paving
 public import PaperLib.Combinatorics.Matroid.Representable
 public import PaperLib.Combinatorics.Matroid.Shifted
-public import PaperLib.Combinatorics.Matroid.ShiftedDuality
 public import PaperLib.Combinatorics.Matroid.Threshold
 public import Papers.arxiv_2408_07810.BlockDecomposition
 
 import PaperLib.Combinatorics.Matroid.BinaryCircuit
+import PaperLib.Combinatorics.Matroid.ShiftedDuality
 import Papers.arxiv_2408_07810.ShiftedCircuits
 
 /-!
@@ -27,38 +27,38 @@ nonempty ground sets `Fin n` (`1 ≤ n`) documenting the statement discrepancies
 *Shifted and Threshold Matroids*, `arXiv:2408.07810v2`
 (`submission.tex`), proved under standard Lean axioms:
 
-1. **Duality at full rank (`\label{lem:thresh_dual}`, `submission.tex` L363–366, and
-   `\label{rem:thresh}`, L352–354)**:
+1. **Duality at full rank (Lemma 2.16, `submission.tex` L363–366, and
+   Remark 2.14, L352–354)**:
    On `Fin 2`, the rank-`2` shifted Boolean matroid `M = lowerSchubertMatroid Finset.univ`
    ($U_{2,2} = \langle 12 \rangle$) is threshold (`w = 1`), whereas its dual `M✶` has rank `0`
    and therefore satisfies `M✶.IsSeparable` (`0 ≤ 0`) but `¬ M✶.IsThreshold` (`0 ≯ 0` on the
-   empty base `∅` under `\label{def:thresh}`, L347–350).
-2. **Coloop contraction at rank one (`\label{lem:thresh_contract}`, `submission.tex` L368–371 &
+   empty base `∅` under Definition 2.13, L347–350).
+2. **Coloop contraction at rank one (Lemma 2.17, `submission.tex` L368–371 &
    L382)**:
    On `Fin 2`, the rank-`1` shifted matroid `M = lowerSchubertMatroid {0}` ($\langle 1 \rangle$,
    with coloop `0` and loop `1`) is threshold, whereas `M ／ {0}` has rank `0` and satisfies
    `(M ／ {0}).IsSeparable` but `¬ (M ／ {0}).IsThreshold` (matching the division by `k - 1` on
    `submission.tex` L382, which requires `2 ≤ M.rank`).
 3. **Odd uniform asummability, downward monotonicity, and shiftedness (`submission.tex` L445 &
-   `\label{lem:assum->shifted}`, L484–487)**:
+   Lemma 4.8, L484–487)**:
    On `Fin 4`, the rank-`2`, loopless, coloopless matroid `Matroid.u12DisjointSum`
    ($U_{1,2} \oplus U_{1,2}$) satisfies `IsUniformAsummable ℓ` for every odd `ℓ ≥ 1` (in
    particular `ℓ = 3 > 1`), fails `IsUniformAsummable ℓ` for every positive even `ℓ` (in
    particular `ℓ = 2 < 3`), and is not shifted.
-4. **Shifted paving classification at rank one (`\label{lem:paving}`, `submission.tex`
+4. **Shifted paving classification at rank one (Lemma 6.4, `submission.tex`
    L826–831)**:
    On `Fin 4`, `T = {3}` defines the rank-`1`, loopless, coloopless uniform shifted matroid
    `lowerSchubertMatroid {3}` ($U_{1,4} = \langle 4 \rangle$), which is paving yet cannot be
    written as `insert ℓ (Finset.Ici m)` for any `ℓ < m` in `Fin 4` (since any such set has
    cardinality at least `2`).
-5. **Shifted binary classification with coloops and loops (`\label{lem:binary}`, `submission.tex`
+5. **Shifted binary classification with coloops and loops (Lemma 6.6, `submission.tex`
    L848–853)**:
    On `Fin 3`, `T = {0, 1}` defines the rank-`2` shifted matroid `lowerSchubertMatroid {0, 1}`
    ($\langle 12 \rangle$ on `[3]`, with coloops `0, 1` and loop circuit `{2}`), which is binary,
    is not the circuit-free Boolean matroid `freeOn Set.univ` of L855, and does not have the
    punctured-prefix-plus-tail form `((Finset.univ.filter (·.val < T.card)).erase ℓ) ∪ {m}` with
    `ℓ.val < T.card ≤ m.val`.
-6. **Isomorphism uniqueness proof circuit-count discrepancy (`\label{lem:iso}`, `submission.tex`
+6. **Isomorphism uniqueness proof circuit-count discrepancy (Lemma 6.1, `submission.tex`
    L754)**:
    On `Fin 4`, `T₁ = {0, 2}` ($\langle 13 \rangle$) and `T₂ = {1, 3}` ($\langle 24 \rangle$) have
    rank `2`, two blocks, and rightmost block maxima `t₁ = 2 < 3 = t₂` (`t₂ - t₁ = 1`), yet both
@@ -457,7 +457,7 @@ theorem errata_not_forall_isBinary_iff_freeOn_or_puncturedPrefix :
   obtain ⟨hne, _, hbin, hnf, _, hform⟩ := errata_binary_coloop_loop_counterexample
   exact ((hall {0, 1} hne).mp hbin).elim hnf hform
 
-/-! ### Section 6: Proof Discrepancy on Size-2 Circuit Counts in `\label{lem:iso}` -/
+/-! ### Section 6: Proof Discrepancy on Size-2 Circuit Counts in Lemma 6.1 -/
 
 private lemma lowerSchubert_fin4_isCircuit_iff (T C : Finset (Fin 4)) :
     (Matroid.lowerSchubertMatroid T).IsCircuit (C : Set (Fin 4)) ↔
@@ -475,7 +475,7 @@ private lemma lowerSchubert_fin4_isCircuit_iff (T C : Finset (Fin 4)) :
       (h e (Finset.mem_coe.mp he))
     rwa [Finset.coe_erase] at h1
 
-/-- Counterexample on `Fin 4` to the circuit-count claim in the proof of `\label{lem:iso}`
+/-- Counterexample on `Fin 4` to the circuit-count claim in the proof of Lemma 6.1
 (`submission.tex`, L754):
 1. `T₁ = {0, 2}` (`⟨13⟩`) and `T₂ = {1, 3}` (`⟨24⟩`) both have rank `2` and two blocks, differ
    first (from the right) at the rightmost block (`t₁ = 2 < 3 = t₂`, `t₂ - t₁ = 1`), yet both
@@ -487,24 +487,36 @@ private lemma lowerSchubert_fin4_isCircuit_iff (T C : Finset (Fin 4)) :
    `{2, 3}`), strictly more than the `1` size-`2` circuit of `Matroid.lowerSchubertMatroid {0, 2}`.
 -/
 theorem errata_lem_iso_circuit_count_discrepancy :
-    let T₁ : Finset (Fin 4) := {0, 2}
-    let T₂ : Finset (Fin 4) := {1, 3}
-    let T₃ : Finset (Fin 4) := {0, 3}
-    let M₁ := Matroid.lowerSchubertMatroid T₁
-    let M₂ := Matroid.lowerSchubertMatroid T₂
-    let M₃ := Matroid.lowerSchubertMatroid T₃
-    M₁.rank = 2 ∧ M₂.rank = 2 ∧ M₃.rank = 2 ∧
-      blocks T₁ = [{0}, {2}] ∧ blocks T₂ = [{1}, {3}] ∧ blocks T₃ = [{0}, {3}] ∧
-      {C : Finset (Fin 4) | C.card = 2 ∧ M₁.IsCircuit (C : Set (Fin 4))} =
+    (Matroid.lowerSchubertMatroid ({0, 2} : Finset (Fin 4))).rank = 2 ∧
+      (Matroid.lowerSchubertMatroid ({1, 3} : Finset (Fin 4))).rank = 2 ∧
+      (Matroid.lowerSchubertMatroid ({0, 3} : Finset (Fin 4))).rank = 2 ∧
+      blocks ({0, 2} : Finset (Fin 4)) = [{0}, {2}] ∧
+      blocks ({1, 3} : Finset (Fin 4)) = [{1}, {3}] ∧
+      blocks ({0, 3} : Finset (Fin 4)) = [{0}, {3}] ∧
+      {C : Finset (Fin 4) | C.card = 2 ∧
+          (Matroid.lowerSchubertMatroid ({0, 2} : Finset (Fin 4))).IsCircuit (C : Set (Fin 4))} =
         ({{1, 2}} : Set (Finset (Fin 4))) ∧
-      {C : Finset (Fin 4) | C.card = 2 ∧ M₂.IsCircuit (C : Set (Fin 4))} =
+      {C : Finset (Fin 4) | C.card = 2 ∧
+          (Matroid.lowerSchubertMatroid ({1, 3} : Finset (Fin 4))).IsCircuit (C : Set (Fin 4))} =
         ({{2, 3}} : Set (Finset (Fin 4))) ∧
-      {C : Finset (Fin 4) | C.card = 2 ∧ M₃.IsCircuit (C : Set (Fin 4))} =
+      {C : Finset (Fin 4) | C.card = 2 ∧
+          (Matroid.lowerSchubertMatroid ({0, 3} : Finset (Fin 4))).IsCircuit (C : Set (Fin 4))} =
         ({{1, 2}, {1, 3}, {2, 3}} : Set (Finset (Fin 4))) ∧
-      {C : Finset (Fin 4) | C.card = 2 ∧ M₁.IsCircuit (C : Set (Fin 4))}.ncard = 1 ∧
-      {C : Finset (Fin 4) | C.card = 2 ∧ M₂.IsCircuit (C : Set (Fin 4))}.ncard = 1 ∧
-      {C : Finset (Fin 4) | C.card = 2 ∧ M₃.IsCircuit (C : Set (Fin 4))}.ncard = 3 := by
-  intro T₁ T₂ T₃ M₁ M₂ M₃
+      {C : Finset (Fin 4) | C.card = 2 ∧
+          (Matroid.lowerSchubertMatroid ({0, 2} : Finset (Fin 4))).IsCircuit
+            (C : Set (Fin 4))}.ncard = 1 ∧
+      {C : Finset (Fin 4) | C.card = 2 ∧
+          (Matroid.lowerSchubertMatroid ({1, 3} : Finset (Fin 4))).IsCircuit
+            (C : Set (Fin 4))}.ncard = 1 ∧
+      {C : Finset (Fin 4) | C.card = 2 ∧
+          (Matroid.lowerSchubertMatroid ({0, 3} : Finset (Fin 4))).IsCircuit
+            (C : Set (Fin 4))}.ncard = 3 := by
+  let T₁ : Finset (Fin 4) := {0, 2}
+  let T₂ : Finset (Fin 4) := {1, 3}
+  let T₃ : Finset (Fin 4) := {0, 3}
+  let M₁ := Matroid.lowerSchubertMatroid T₁
+  let M₂ := Matroid.lowerSchubertMatroid T₂
+  let M₃ := Matroid.lowerSchubertMatroid T₃
   have hr₁ : M₁.rank = 2 := by rw [Matroid.lowerSchubertMatroid_rank]; decide
   have hr₂ : M₂.rank = 2 := by rw [Matroid.lowerSchubertMatroid_rank]; decide
   have hr₃ : M₃.rank = 2 := by rw [Matroid.lowerSchubertMatroid_rank]; decide

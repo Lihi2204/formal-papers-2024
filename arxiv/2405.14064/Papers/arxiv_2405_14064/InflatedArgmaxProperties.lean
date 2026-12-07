@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Jake A. Soloff, Rina Foygel Barber, Rebecca Willett, "Building a stable classifier with the
-inflated argmax", arXiv:2405.14064 (v1), https://arxiv.org/abs/2405.14064. Original paper
+inflated argmax", arXiv:2405.14064 (v2), https://arxiv.org/abs/2405.14064. Original paper
 copyright (c) 2025 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -18,7 +18,7 @@ public import Papers.arxiv_2405_14064.StabilityFramework
 
 Formalizes the threshold characterization, closed-form order-statistic formula, and structural
 properties of the $\varepsilon$-inflated argmax from Soloff, Barber, and Willett
-(`arXiv:2405.14064v1`).
+(`arXiv:2405.14064v2`).
 
 ## Main declarations
 
@@ -40,32 +40,32 @@ properties of the $\varepsilon$-inflated argmax from Soloff, Barber, and Willett
 
 ## Source correspondence
 
-Source: `arXiv:2405.14064v1` (`src/body.tex`, `src/appendix.tex`).
+Source: `arXiv:2405.14064v2` (`src/body.tex`, `src/appendix.tex`).
 
-- Theorem 12 (`\label{thm:characterize_sargmax}`, Appendix A & A.5):
+- Theorem 13 (`thm:characterize_sargmax`, Appendix A & A.5):
   `inflationThreshold_le_inflationCutoff`, `mem_inflatedArgmax_iff_threshold_lt`,
   `inflatedArgmax_eq_setOf_gt_threshold`, `inflationCutoff_mono_weights`,
   `inflationThreshold_mono_weights`, `inflationCutoff_strictAntiOn_pos`,
   `inflationThreshold_antiOn_pos`, `exists_counterexample_theorem12_eps_nondecreasing`.
-- Proposition 10 (`\label{prop:computing-stable-argmax}`, Section 3.2.2 & Appendix A.3):
+- Proposition 11 (`prop:computing-stable-argmax`, Section 3.2.2 & Appendix A.3):
   `inflatedArgmax_eq_closedForm`.
-- Proposition 9 (`\label{prop:properties}`, Section 3.2.2 & Appendix A.2):
+- Proposition 10 (`prop:properties`, Section 3.2.2 & Appendix A.2):
   `argmaxSet_subset_inflatedArgmax`, `iInter_inflatedArgmax_eq_argmaxSet`,
   `inflatedArgmax_mono_eps`, `mem_inflatedArgmax_of_le`, `permuteEuclidean_mem_inflatedArgmax_iff`,
   `isPermInvariantRule_inflatedArgmax`.
 
 ## Formalization Notes
 
-Theorem 12 (`\label{thm:characterize_sargmax}`, `src/appendix.tex`, lines 12–13 and 129) writes
+Theorem 13 (`thm:characterize_sargmax`, `src/appendix.tex`, lines 14 and 131) writes
 that $t_\varepsilon(w)$ and $c_\varepsilon(w)$ are nondecreasing in $\varepsilon$, whereas Step 3
-(`src/appendix.tex`, lines 127–128) and Proposition 9(2) require them to be nonincreasing
+(`src/appendix.tex`, lines 129–130) and Proposition 10(2) require them to be nonincreasing
 (antitone) in $\varepsilon > 0$. `exists_counterexample_theorem12_eps_nondecreasing` disproves
 nondecreasingness on $w = (1/2, 1/2) \in \Delta_1$, and `inflationCutoff_strictAntiOn_pos` and
 `inflationThreshold_antiOn_pos` prove the sharp decreasing/antitone statements (see
 `README.md#formalization-notes`).
 -/
 
-@[expose] public section
+public section
 
 open Finset
 open scoped BigOperators
@@ -560,9 +560,9 @@ theorem inflationThreshold_antiOn_pos (w : EuclideanSpace ℝ (Fin L)) :
   exact hmain
 
 /-- Concrete simplex witness ($L = 2$, $w = (1/2, 1/2) \in \Delta_1$, and
-$0 < \varepsilon = 1 < 2 = \varepsilon'$) showing that neither $c_\varepsilon(w)$ nor
-$t_\varepsilon(w)$ is nondecreasing in $\varepsilon$: both strictly decrease from $\varepsilon = 1$
-to $\varepsilon' = 2$. -/
+$0 < \varepsilon = 1 < 2 = \varepsilon'$) disproving the nondecreasing-in-$\varepsilon$ claim
+of Theorem 13 (`thm:characterize_sargmax`, numbered Theorem 12 in `v1`): both $c_\varepsilon(w)$
+and $t_\varepsilon(w)$ strictly decrease from $\varepsilon = 1$ to $\varepsilon' = 2$. -/
 theorem exists_counterexample_theorem12_eps_nondecreasing :
     ∃ (w : Convexity.StdSimplex ℝ (Fin 2)) (ε ε' : ℝ),
       0 < ε ∧ ε < ε' ∧
@@ -627,7 +627,7 @@ theorem exists_counterexample_theorem12_eps_nondecreasing :
 
 end CharacterizeInflatedArgmax
 
-/-! ### Closed-form order-statistic computation (Proposition 10, Section 3.2.2) -/
+/-! ### Closed-form order-statistic computation (Proposition 11, Section 3.2.2) -/
 
 section ClosedFormComputation
 
@@ -646,7 +646,7 @@ theorem inflatedArgmax_eq_closedForm {L : ℕ} [NeZero L] {ε : ℝ} (hε : 0 < 
 
 end ClosedFormComputation
 
-/-! ### Basic properties of the inflated argmax (Proposition 9, Section 3.2.2) -/
+/-! ### Basic properties of the inflated argmax (Proposition 10, Section 3.2.2) -/
 
 section BasicProperties
 
@@ -799,9 +799,8 @@ theorem permuteEuclidean_mem_inflatedArgmax_iff (ε : ℝ) {L : ℕ} (σ : Equiv
 theorem isPermInvariantRule_inflatedArgmax (ε : ℝ) (L : ℕ) :
     IsPermInvariantRule fun w : Convexity.StdSimplex ℝ (Fin L) ↦
       inflatedArgmax ε (simplexToEuclidean w) := by
+  rw [isPermInvariantRule_def]
   intro σ w j
-  change j ∈ inflatedArgmax ε (simplexToEuclidean (permuteSimplex σ w)) ↔
-    σ j ∈ inflatedArgmax ε (simplexToEuclidean w)
   rw [simplexToEuclidean_permuteSimplex, permuteEuclidean_mem_inflatedArgmax_iff]
 
 end BasicProperties

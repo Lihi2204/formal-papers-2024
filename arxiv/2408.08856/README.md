@@ -1,5 +1,7 @@
 # Variants of Conway Checkers and $k$-nacci Jumping (`arXiv:2408.08856`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Glenn Bruda, Joseph Cooper, Kareem Jaber, Raul Marquez, and Steven J. Miller,
 *Variants of Conway Checkers and $k$-nacci Jumping* (`arXiv:2408.08856`).
 
@@ -12,7 +14,7 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.ar
 - **Title**: *Variants of Conway Checkers and k-nacci Jumping*
 - **Author(s)**: Glenn Bruda, Joseph Cooper, Kareem Jaber, Raul Marquez, Steven J. Miller
 - **Copyright**: Copyright © 2025 Glenn Bruda, Joseph Cooper, Kareem Jaber, Raul Marquez, Steven J. Miller (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2408.08856 (`arXiv:2408.08856`); arXiv math.CO (2025)
+- **Source**: https://arxiv.org/abs/2408.08856 (`arXiv:2408.08856v3`); arXiv math.CO (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

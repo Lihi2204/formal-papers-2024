@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikola B. Kovachki, Samuel Lanthaler,
-   Hrushikesh Mhaskar, "Data Complexity Estimates for Operator Learning", arXiv:2405.15992 (v1),
+   Hrushikesh Mhaskar, "Data Complexity Estimates for Operator Learning", arXiv:2405.15992 (v2),
    https://arxiv.org/abs/2405.15992. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ public import TauCeti.Analysis.Calculus.FDeriv.ContinuousLinearMap
 
 This module provides shared multi-index partial-derivative, box-volume, and integration-by-parts
 identities used across the finite-dimensional and infinite-dimensional sections of
-`arXiv:2405.15992v1`:
+`arXiv:2405.15992v2`:
 
 * Lebesgue volumes of coordinate product sets in `EuclideanSpace ℝ (Fin d)`, including
   `volume (unitCube d) = 1` and `volume (unitOpenCube d) = 1`.
@@ -46,7 +46,7 @@ identities used across the finite-dimensional and infinite-dimensional sections 
 
 ## Source correspondence
 
-* `paper.tex` (`arXiv:2405.15992v1`), Appendix A (lines 857–865)
+* `paper.tex` (`arXiv:2405.15992v2`), Appendix A (lines 857–865)
   and Appendix C.1 (eq. `eq:combinatorial_sum` (C.4), lines 1045–1053).
 
 ## Formalization notes

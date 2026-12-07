@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Philippe Malbos, Tanguy Massacrier, Georg
    Struth, "Single-set cubical categories and their formalisation with a proof assistant
-   (extended version)", arXiv:2401.10553 (v1), https://arxiv.org/abs/2401.10553. Original paper
+   (extended version)", arXiv:2401.10553 (v3), https://arxiv.org/abs/2401.10553. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Papers.arxiv_2401_10553.EquivalenceFS
 # The Connection Functors $F_{\mathrm{C}}^\Gamma$ and $F_{\mathrm{S}}^\Gamma$
 
 Extends $\FC{(-)}$ and $\FS{(-)}$ to cubical $\omega$-categories with connections
-(`arXiv:2401.10553v1`, Section 3.3 `SSS:FCG`, `L:FCG-well-defined`, `SSS:FSG`,
+(`arXiv:2401.10553v3`, Section 3.3 `SSS:FCG`, `L:FCG-well-defined`, `SSS:FSG`,
 `L:FSG-well-defined`, and Appendices A.3–A.4 `A:FCG-well-defined`, `A:FSG-well-defined`):
 
 - **$\FCG{(-)}$**: `fcgConn`, `fcgBaseObj`, `fcgObj`, `fcgMap`, and `FCG`.

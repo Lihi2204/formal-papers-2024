@@ -1,5 +1,7 @@
 # Maximum Principle Preserving Time Implicit DGSEM for Nonlinear Scalar Conservation Laws
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Florent Renac, *"Maximum principle preserving time implicit DGSEM for nonlinear scalar conservation laws"* (`arXiv:2406.14317v1`, June 2024).
 
 All definitions, intermediate lemmas, main theorems, corollaries, and analytical remarks in Sections 1–5 are formalized in `namespace Papers.arxiv_2406_14317` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with reusable finite-volume and Tychonoff–Brouwer fixed-point foundations placed in `PaperLib`.

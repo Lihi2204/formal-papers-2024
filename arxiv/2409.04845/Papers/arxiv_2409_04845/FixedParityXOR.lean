@@ -11,8 +11,9 @@ module
 -/
 
 public import Papers.arxiv_2409_04845.Defs
-public import Papers.arxiv_2409_04845.IdealAlgebra
-public import Papers.arxiv_2409_04845.LogMeasure
+
+import Papers.arxiv_2409_04845.IdealAlgebra
+import Papers.arxiv_2409_04845.LogMeasure
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -29,29 +30,29 @@ Quantities* (`arXiv:2409.04845v1`), proved under standard Lean axioms.
 
 - `Papers.arxiv_2409_04845.atomSetMeasure_idealGen_singleton_pos` and
   `Papers.arxiv_2409_04845.atomSetMeasure_idealGen_singleton_nonneg`:
-  `\label{LEMMA_SingletIdealSign}` on $\Delta\Omega$.
+  Lemma 26 on $\Delta\Omega$.
 - `Papers.arxiv_2409_04845.IsStronglyFixedParity` and
   `Papers.arxiv_2409_04845.IsStronglyMixedParity`: Section 3 definitions of strongly fixed-parity
   and strongly mixed-parity ideals.
 - `Papers.arxiv_2409_04845.atomSetMeasure_nonneg_of_isStronglyFixedParity_one` and
   `Papers.arxiv_2409_04845.atomSetMeasure_nonpos_of_isStronglyFixedParity_neg_one`:
-  `\label{THEOREM_IdealParity}` — ideals of strong even (resp. odd) parity have nonnegative
+  Theorem 29 — ideals of strong even (resp. odd) parity have nonnegative
   (resp. nonpositive) interior-loss measure for every probability distribution on $\Omega$.
 - `Papers.arxiv_2409_04845.IsFixedParitySystem` and
   `Papers.arxiv_2409_04845.not_isFixedParitySystem_of_isStronglyMixedParity`:
-  `\label{THEOREM_FixedParityCoiIffFixedParityIdeal}` — a system whose co-information content is
+  Theorem 31 — a system whose co-information content is
   a strongly mixed-parity ideal cannot have fixed parity.
 - `Papers.arxiv_2409_04845.xorSystem_isStronglyFixedParity_neg_one`,
   `Papers.arxiv_2409_04845.xorSystem_coInfo_nonpos`,
   `Papers.arxiv_2409_04845.xorSystem_coInfo_neg_of_pos`, and
   `Papers.arxiv_2409_04845.eq_xor_of_negFixedParity_det_gate`:
-  `\label{THEOREM_FixedParityXOR}` — the XOR gate is the unique nontrivial negative fixed-parity
+  Theorem 32 — the XOR gate is the unique nontrivial negative fixed-parity
   deterministic gate $Z = f(X, Y)$ on a finite product state space.
 -/
 
 namespace Papers.arxiv_2409_04845
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -90,17 +91,18 @@ theorem atomSetMeasure_idealGen_singleton_nonneg (p : PMF Ω) {S : Finset Ω}
   exact atomSetMeasure_principalIdeal_nonneg (subset_univ S) (mem_deltaOmega.mp hS)
     fun ω _ ↦ pmfWeight_nonneg p ω
 
-/-- Inductive definition of an ideal `J ⊆ ΔΩ` having **strongly fixed parity** with sign
-`s ∈ {-1, 1}` (Section 3):
+/-- Inductive definition of a nonempty order ideal `J ⊆ ΔΩ` having **strongly fixed parity** with
+sign `s ∈ {-1, 1}` (Section 3):
 - every single-generator ideal `⟨g⟩` (`g ∈ ΔΩ`) has strongly fixed parity `(-1)^|g|`;
-- if `J` decomposes across all `p : PMF Ω` as `μ_p(J) = s * ∑ i ∈ I, s_i * μ_p(J_i)` where each
-  `J_i` has strongly fixed parity `s_i` and `s ∈ {-1, 1}`, then `J` has strongly fixed parity `s`.
+- if a nonempty order ideal `J ⊆ ΔΩ` decomposes across all `p : PMF Ω` as
+  `μ_p(J) = s * ∑ i ∈ I, s_i * μ_p(J_i)` where each `J_i` has strongly fixed parity `s_i` and
+  `s ∈ {-1, 1}`, then `J` has strongly fixed parity `s`.
 -/
 inductive IsStronglyFixedParity : ℤ → Finset (Finset Ω) → Prop
   | singlet {g : Finset Ω} (hg : g ∈ deltaOmega Ω) :
       IsStronglyFixedParity ((-1 : ℤ) ^ g.card) (idealGen {g})
   | decomp {s : ℤ} (hs : s = 1 ∨ s = -1) {ι : Type} (I : Finset ι)
-      (J : Finset (Finset Ω))
+      (J : Finset (Finset Ω)) (hJ : IsAtomIdeal J) (hJne : J.Nonempty)
       (Jα : ι → Finset (Finset Ω)) (sα : ι → ℤ)
       (hJα : ∀ i ∈ I, IsStronglyFixedParity (sα i) (Jα i))
       (heq : ∀ p : PMF Ω,
@@ -116,7 +118,7 @@ theorem IsStronglyFixedParity.sign_eq_one_or_neg_one {s : ℤ} {J : Finset (Fins
     rcases Nat.even_or_odd g.card with ⟨k, hk⟩ | ⟨k, hk⟩
     · left; rw [hk, ← two_mul, pow_mul]; norm_num
     · right; rw [hk, pow_succ, pow_mul]; norm_num
-  | decomp hs _ _ _ _ _ => exact hs
+  | decomp hs _ _ _ _ _ _ _ _ => exact hs
 
 /-- Ideals of Strong Parity: if `J` is strongly fixed-parity with
 sign `s`, then `0 ≤ s * μ_p(J)` for every probability distribution `p : PMF Ω`. -/
@@ -127,7 +129,7 @@ theorem mul_atomSetMeasure_nonneg_of_isStronglyFixedParity {s : ℤ} {J : Finset
   | @singlet g hg =>
     have h := atomSetMeasure_idealGen_singleton_nonneg p hg
     simpa using h
-  | @decomp s hs ι I J Jα sα _ heq ih =>
+  | @decomp s hs ι I J _ _ Jα sα _ heq ih =>
     rw [heq p, ← mul_assoc]
     have hs_sq : (s : ℝ) * (s : ℝ) = 1 := by
       rcases hs with rfl | rfl <;> norm_num
@@ -152,7 +154,7 @@ theorem atomSetMeasure_nonpos_of_isStronglyFixedParity_neg_one {J : Finset (Fins
 
 /-- An ideal `J ⊆ ΔΩ` is of **strongly mixed parity** if its minimal generating set contains both
 an even-degree atom and an odd-degree atom (Section 3). -/
-def IsStronglyMixedParity (J : Finset (Finset Ω)) : Prop :=
+@[expose] def IsStronglyMixedParity (J : Finset (Finset Ω)) : Prop :=
   IsAtomIdeal J ∧
     (∃ g₁ ∈ minGenerators J, Even (atomDegree g₁)) ∧
     (∃ g₂ ∈ minGenerators J, Odd (atomDegree g₂))
@@ -165,7 +167,7 @@ lemma isStronglyMixedParity_def (J : Finset (Finset Ω)) :
         (∃ g₂ ∈ minGenerators J, Odd (atomDegree g₂))) := rfl
 
 /-- Equivalence characterization of `IsStronglyMixedParity`. -/
-@[simp] lemma isStronglyMixedParity_iff {J : Finset (Finset Ω)} :
+lemma isStronglyMixedParity_iff {J : Finset (Finset Ω)} :
     IsStronglyMixedParity J ↔
       IsAtomIdeal J ∧
         (∃ g₁ ∈ minGenerators J, Even (atomDegree g₁)) ∧
@@ -178,7 +180,7 @@ section FixedParitySystems
 /-- A finite family of discrete variables `(X_i)_{i ∈ s}` has **fixed parity** if the sign of its
 co-information `I((X_i)_{i ∈ s})` is constant across all `p : PMF Ω`
 (Section 4). -/
-def IsFixedParitySystem {Ω ι α : Type*} [DecidableEq ι] [Fintype α]
+@[expose] def IsFixedParitySystem {Ω ι α : Type*} [DecidableEq ι] [Fintype α]
     (s : Finset ι) (X : ι → Ω → α) : Prop :=
   (∀ p : PMF Ω, 0 ≤ pmfCoInfoReal p s X) ∨ (∀ p : PMF Ω, pmfCoInfoReal p s X ≤ 0)
 
@@ -189,7 +191,7 @@ lemma isFixedParitySystem_def {Ω ι α : Type*} [DecidableEq ι] [Fintype α]
       ((∀ p : PMF Ω, 0 ≤ pmfCoInfoReal p s X) ∨ (∀ p : PMF Ω, pmfCoInfoReal p s X ≤ 0)) := rfl
 
 /-- Equivalence characterization of `IsFixedParitySystem`. -/
-@[simp] lemma isFixedParitySystem_iff {Ω ι α : Type*} [DecidableEq ι] [Fintype α]
+lemma isFixedParitySystem_iff {Ω ι α : Type*} [DecidableEq ι] [Fintype α]
     {s : Finset ι} {X : ι → Ω → α} :
     IsFixedParitySystem s X ↔
       (∀ p : PMF Ω, 0 ≤ pmfCoInfoReal p s X) ∨ (∀ p : PMF Ω, pmfCoInfoReal p s X ≤ 0) := Iff.rfl
@@ -253,7 +255,7 @@ private lemma exists_pmf_sign_of_mem_minGenerators {ι : Type*} [DecidableEq ι]
   exact lt_of_le_of_ne (pmfWeight_nonneg p ω)
     (Ne.symm (ENNReal.toReal_ne_zero.mpr ⟨hp_ne, p.apply_ne_top ω⟩))
 
-/-- Theorem `\ref{THEOREM_FixedParityCoiIffFixedParityIdeal}`: a system of variables whose
+/-- Theorem 31 (`main.tex:582-587`): a system of variables whose
 co-information content is an ideal of strongly mixed parity cannot be a fixed-parity system. -/
 theorem not_isFixedParitySystem_of_isStronglyMixedParity {ι : Type*} [DecidableEq ι]
     [Fintype α] [DecidableEq α] {s : Finset ι} (hs : s.Nonempty) (X : ι → Ω → α)
@@ -282,7 +284,7 @@ end FixedParitySystems
 section FixedParityXOR
 
 /-- The canonical binary XOR gate on `Bool × Bool`: `(X, Y, Z = Bool.xor X Y)`. -/
-def xorSystem : Fin 3 → Bool × Bool → Bool
+@[expose] def xorSystem : Fin 3 → Bool × Bool → Bool
   | 0 => Prod.fst
   | 1 => Prod.snd
   | 2 => fun ω ↦ Bool.xor ω.1 ω.2
@@ -298,7 +300,7 @@ private lemma coInfoContent_xorSystem :
   decide
 
 /-- The co-information ideal of the binary XOR gate is strongly odd fixed-parity (`s = -1`)
-(`\label{THEOREM_FixedParityXOR}`, forward direction). -/
+(Theorem 32, `main.tex:591-594`, forward direction). -/
 theorem xorSystem_isStronglyFixedParity_neg_one :
     IsStronglyFixedParity (-1) (coInfoContent Finset.univ xorSystem) := by
   let a₁ : Finset (Bool × Bool) := {(false, false), (false, true), (true, false)}
@@ -314,7 +316,8 @@ theorem xorSystem_isStronglyFixedParity_neg_one :
   have ha₁₂₃₄ : a₁₂₃₄ ∈ deltaOmega (Bool × Bool) := by decide
   have h12_odd : IsStronglyFixedParity (-1) (idealGen {a₁, a₂}) := by
     refine IsStronglyFixedParity.decomp (Or.inr rfl) (Finset.univ : Finset (Fin 3))
-      (idealGen {a₁, a₂})
+      (idealGen {a₁, a₂}) (isAtomIdeal_idealGen _)
+      ⟨a₁, mem_idealGen.mpr ⟨ha₁, a₁, by simp, Subset.rfl⟩⟩
       ![idealGen {a₁}, idealGen {a₂}, idealGen {a₁₂₃₄}] ![-1, -1, 1] ?_ ?_
     · intro i _
       fin_cases i
@@ -334,7 +337,8 @@ theorem xorSystem_isStronglyFixedParity_neg_one :
       linarith
   have h34_odd : IsStronglyFixedParity (-1) (idealGen {a₃, a₄}) := by
     refine IsStronglyFixedParity.decomp (Or.inr rfl) (Finset.univ : Finset (Fin 3))
-      (idealGen {a₃, a₄})
+      (idealGen {a₃, a₄}) (isAtomIdeal_idealGen _)
+      ⟨a₃, mem_idealGen.mpr ⟨ha₃, a₃, by simp, Subset.rfl⟩⟩
       ![idealGen {a₃}, idealGen {a₄}, idealGen {a₁₂₃₄}] ![-1, -1, 1] ?_ ?_
     · intro i _
       fin_cases i
@@ -354,7 +358,8 @@ theorem xorSystem_isStronglyFixedParity_neg_one :
       linarith
   rw [coInfoContent_xorSystem]
   refine IsStronglyFixedParity.decomp (Or.inr rfl) (Finset.univ : Finset (Fin 3))
-    (idealGen {a₁, a₂, a₃, a₄})
+    (idealGen {a₁, a₂, a₃, a₄}) (isAtomIdeal_idealGen _)
+    ⟨a₁, mem_idealGen.mpr ⟨ha₁, a₁, by simp, Subset.rfl⟩⟩
     ![idealGen {a₁, a₂}, idealGen {a₃, a₄}, idealGen {a₁₂₃₄}] ![-1, -1, 1] ?_ ?_
   · intro i _
     fin_cases i
@@ -454,7 +459,7 @@ theorem xorSystem_coInfo_neg_of_pos (p : PMF (Bool × Bool)) (hp : ∀ ω, p ω 
 
 /-- Embedding three discrete variables `(X : Ω → α)`, `(Y : Ω → β)`, `(Z : Ω → γ)` into the
 disjoint sum `α ⊕ β ⊕ γ` for uniform universe-polymorphic `pmfCoInfoReal` evaluation. -/
-def tripleSumVars {Ω α β γ : Type*} (X : Ω → α) (Y : Ω → β) (Z : Ω → γ) :
+@[expose] def tripleSumVars {Ω α β γ : Type*} (X : Ω → α) (Y : Ω → β) (Z : Ω → γ) :
     Fin 3 → Ω → (α ⊕ β ⊕ γ)
   | 0 => fun ω ↦ Sum.inl (X ω)
   | 1 => fun ω ↦ Sum.inr (Sum.inl (Y ω))

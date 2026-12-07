@@ -11,11 +11,13 @@ module
    implied. See README.md.
 -/
 
+public import Mathlib.LinearAlgebra.Matrix.Irreducible.Defs
+public import PaperLib.LinearAlgebra.Matrix.PerronReducible
 public import Papers.arxiv_2409_19687.FiberStochastic
-public import Papers.arxiv_2409_19687.PerronFrobenius
-public import Papers.arxiv_2409_19687.ZeroLocusReduction
 
 import Mathlib.Analysis.Real.Cardinality
+import Papers.arxiv_2409_19687.PerronFrobenius
+import Papers.arxiv_2409_19687.ZeroLocusReduction
 
 /-!
 # Perron Projections on Fibers, Fixed-Point Locus, and Limit Points of Many-Loci Systems
@@ -56,40 +58,52 @@ locus converges to `0` (asymptotic linkage equilibrium).
   `interleaveVec_self_mem_fiberFixedPoints`, `not_countable_fiberFixedPoints`,
   `fixedPointMatrix`, `fixedPointMatrix_mulVec_eq_zero_iff`, `fixedPointMatrix_mulVec_self`,
   `det_fixedPointMatrix_eq_zero`.
-* Main trajectory convergence theorem and asymptotic linkage equilibrium:
+* Main trajectory convergence theorem, necessity counterexample, and asymptotic linkage
+  equilibrium:
   `tendsto_iterate_manyLociOp_of_forall_pos`, `tendsto_iterate_manyLociOp`,
   `exists_tendsto_iterate_manyLociOp_of_mem_stdSimplex`,
+  `exists_hasPosOffDiagRowSum_not_tendsto_proportional`,
   `tendsto_recombination_flux_eq_zero`.
 
 ## Source correspondence
 
-* Section 2, Lemma `\label{BO}` (lines 556–560):
+* Section 2, Lemma 5 (lines 556–560):
   `fiberMatrix_pos_of_offDiag_pos`, `isPrimitive_fiberMatrix_of_offDiag_pos`,
   `perronRoot_fiberMatrix_eq_one`, `norm_lt_one_of_mem_spectrum_fiberMatrix`,
   `rootMultiplicity_one_fiberMatrix_charpoly`.
-* Section 2, Perron projection limit `\label{PP}` and odd-coordinate trajectory limit `\label{oo}`
+* Section 2, Perron projection limit Eq. (2.8) and odd-coordinate trajectory limit Eq. (2.9)
   (lines 564–588):
   `existsUnique_pos_left_eigenvector_fiberMatrix`,
   `leftEigenvector_dotProduct_mem_Icc_of_mem_oddBox`,
   `tendsto_pow_fiberMatrix_eq_vecMulVec`, `tendsto_pow_fiberMatrix_mulVec`.
-* Section 2, fixed-point set `\mathrm{Fix}(W_c)`, system `\label{fix}`, matrix `H_c`, and
-  uncountability Lemma (lines 591–615):
+* Section 2, fixed-point set `\mathrm{Fix}(W_c)`, system Eq. (2.10), matrix `H_c`,
+  and uncountability Lemma 6 (lines 591–615):
   `fiberFixedPoints`, `mem_fiberFixedPoints_iff`, `interleaveVec_smul_mem_fiberFixedPoints`,
   `interleaveVec_self_mem_fiberFixedPoints`, `not_countable_fiberFixedPoints`,
   `fixedPointMatrix`, `fixedPointMatrix_mulVec_eq_zero_iff`, `fixedPointMatrix_mulVec_self`,
   `det_fixedPointMatrix_eq_zero`.
-* Section 2, Main Trajectory Limit Theorem `\label{D}` (lines 617–625):
+* Section 2, Main Trajectory Limit Theorem 2, Eq. (2.11) (lines 617–625):
   `tendsto_iterate_manyLociOp_of_forall_pos`, `tendsto_iterate_manyLociOp`,
-  `exists_tendsto_iterate_manyLociOp_of_mem_stdSimplex`.
+  `exists_tendsto_iterate_manyLociOp_of_mem_stdSimplex`,
+  `exists_hasPosOffDiagRowSum_not_tendsto_proportional`.
 * Section 3, asymptotic linkage-equilibrium limit (lines 688–691):
   `tendsto_recombination_flux_eq_zero`.
 
 ## Formalization Notes
 
-None.
+* In Theorem 2 (Eq. (2.11), lines 617–625) and Section 3 (lines 688–691), the source statement
+  omits an explicit quantifier on `a_{ij}`, inheriting `a_{ij} > 0` implicitly from Lemma 5
+  (line 556) via Eq. (2.9) (line 584). In Lean,
+  `tendsto_iterate_manyLociOp_of_forall_pos`, `tendsto_iterate_manyLociOp`,
+  `exists_tendsto_iterate_manyLociOp_of_mem_stdSimplex`, and `tendsto_recombination_flux_eq_zero`
+  make this sharp off-diagonal hypothesis explicit as `∀ i j : Fin m, i ≠ j → 0 < A i j` (since
+  diagonal entries `A i i` never appear in `manyLociOp A`, `fiberMatrix A c`, or
+  `fixedPointMatrix A c`). As witnessed by `exists_hasPosOffDiagRowSum_not_tendsto_proportional`,
+  the weaker row-sum condition Eq. (2.1) (`HasPosOffDiagRowSum A`) alone is insufficient for
+  convergence to a proportional limit `interleaveVec c (β • c)` on reducible block-diagonal `A`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2409_19687
 
@@ -244,9 +258,9 @@ def fiberFixedPoints {m : ℕ} (A : Matrix (Fin m) (Fin m) ℝ) (c : Fin m → �
   {x ∈ fiberSimplex c | manyLociOp A x = x}
 
 theorem fiberFixedPoints_def {m : ℕ} (A : Matrix (Fin m) (Fin m) ℝ) (c : Fin m → ℝ) :
-    fiberFixedPoints A c = {x ∈ fiberSimplex c | manyLociOp A x = x} := rfl
+    fiberFixedPoints A c = {x ∈ fiberSimplex c | manyLociOp A x = x} := by rfl
 
-/-- Explicit equation characterization of `fiberFixedPoints A c` (`\eqref{fix}`): a point
+/-- Explicit equation characterization of `fiberFixedPoints A c` (Eq. (2.10)): a point
 `x ∈ fiberSimplex c` is fixed by `manyLociOp A` if and only if
 `∑ j, A i j * (c i * x (oddIdx j) - c j * x (oddIdx i)) = 0` for all `i : Fin m`. -/
 theorem mem_fiberFixedPoints_iff {m : ℕ} {A : Matrix (Fin m) (Fin m) ℝ} {c : Fin m → ℝ}
@@ -264,8 +278,10 @@ theorem mem_fiberFixedPoints_iff {m : ℕ} {A : Matrix (Fin m) (Fin m) ℝ} {c :
     have hterm (j : Fin m) :
         A i j * (c i * x (oddIdx j) - c j * x (oddIdx i)) =
           A i j * (x (evenIdx i) * x (oddIdx j) - x (oddIdx i) * x (evenIdx j)) := by
-      have hci : x (oddIdx i) + x (evenIdx i) = c i := congrFun hx.2 i
-      have hcj : x (oddIdx j) + x (evenIdx j) = c j := congrFun hx.2 j
+      have hci : x (oddIdx i) + x (evenIdx i) = c i := by
+        simpa [locusSum_apply] using congrFun (mem_fiberSimplex_iff.mp hx).2 i
+      have hcj : x (oddIdx j) + x (evenIdx j) = c j := by
+        simpa [locusSum_apply] using congrFun (mem_fiberSimplex_iff.mp hx).2 j
       rw [← hci, ← hcj]
       ring
     simp_rw [hterm]
@@ -275,8 +291,10 @@ theorem mem_fiberFixedPoints_iff {m : ℕ} {A : Matrix (Fin m) (Fin m) ℝ} {c :
       have hterm (j : Fin m) :
           A i j * (x (evenIdx i) * x (oddIdx j) - x (oddIdx i) * x (evenIdx j)) =
             A i j * (c i * x (oddIdx j) - c j * x (oddIdx i)) := by
-        have hci : x (oddIdx i) + x (evenIdx i) = c i := congrFun hx.2 i
-        have hcj : x (oddIdx j) + x (evenIdx j) = c j := congrFun hx.2 j
+        have hci : x (oddIdx i) + x (evenIdx i) = c i := by
+          simpa [locusSum_apply] using congrFun (mem_fiberSimplex_iff.mp hx).2 i
+        have hcj : x (oddIdx j) + x (evenIdx j) = c j := by
+          simpa [locusSum_apply] using congrFun (mem_fiberSimplex_iff.mp hx).2 j
         rw [← hci, ← hcj]
         ring
       simp_rw [hterm, heq i, add_zero]
@@ -284,8 +302,10 @@ theorem mem_fiberFixedPoints_iff {m : ℕ} {A : Matrix (Fin m) (Fin m) ℝ} {c :
       have hterm (j : Fin m) :
           A i j * (x (evenIdx i) * x (oddIdx j) - x (oddIdx i) * x (evenIdx j)) =
             A i j * (c i * x (oddIdx j) - c j * x (oddIdx i)) := by
-        have hci : x (oddIdx i) + x (evenIdx i) = c i := congrFun hx.2 i
-        have hcj : x (oddIdx j) + x (evenIdx j) = c j := congrFun hx.2 j
+        have hci : x (oddIdx i) + x (evenIdx i) = c i := by
+          simpa [locusSum_apply] using congrFun (mem_fiberSimplex_iff.mp hx).2 i
+        have hcj : x (oddIdx j) + x (evenIdx j) = c j := by
+          simpa [locusSum_apply] using congrFun (mem_fiberSimplex_iff.mp hx).2 j
         rw [← hci, ← hcj]
         ring
       simp_rw [hterm, heq i, sub_zero]
@@ -335,7 +355,7 @@ theorem not_countable_fiberFixedPoints {m : ℕ} (A : Matrix (Fin m) (Fin m) ℝ
   rw [Cardinal.Real.Icc_countable_iff] at hIcc
   linarith
 
-/-- The `m × m` fixed-point coefficient matrix `H_c` from `\eqref{fix}` whose kernel characterizes
+/-- The `m × m` fixed-point coefficient matrix `H_c` from Eq. (2.10) whose kernel characterizes
 the linear fixed-point condition `∑ j, A i j * (c i * u j - c j * u i) = 0`. -/
 def fixedPointMatrix {m : ℕ} (A : Matrix (Fin m) (Fin m) ℝ) (c : Fin m → ℝ) :
     Matrix (Fin m) (Fin m) ℝ :=
@@ -343,7 +363,7 @@ def fixedPointMatrix {m : ℕ} (A : Matrix (Fin m) (Fin m) ℝ) (c : Fin m → �
 
 theorem fixedPointMatrix_def {m : ℕ} (A : Matrix (Fin m) (Fin m) ℝ) (c : Fin m → ℝ) :
     fixedPointMatrix A c = Matrix.of fun i j ↦
-      if i = j then ∑ k ∈ univ.erase i, A i k * c k else -(c i * A i j) := rfl
+      if i = j then ∑ k ∈ univ.erase i, A i k * c k else -(c i * A i j) := by rfl
 
 /-- `fixedPointMatrix A c *ᵥ u = 0` holds if and only if `u` satisfies the linear system
 `∑ j, A i j * (c i * u j - c j * u i) = 0` for all `i : Fin m`. -/
@@ -430,7 +450,7 @@ theorem tendsto_iterate_manyLociOp_of_forall_pos {m : ℕ} (hm : 1 ≤ m)
     intro k
     have h_it (n : ℕ) :
         ((manyLociOp A)^[n]) t₀ = interleaveVec c ((fiberMatrix A c ^ n) *ᵥ oddProj t₀) := by
-      conv_lhs => rw [← interleaveVec_oddProj ht₀.2]
+      conv_lhs => rw [← interleaveVec_oddProj (mem_fiberSimplex_iff.mp ht₀).2]
       exact iterate_manyLociOp_interleaveVec A c (oddProj t₀) n
     simp_rw [h_it]
     rcases exists_eq_oddIdx_or_evenIdx k with ⟨i, rfl⟩ | ⟨i, rfl⟩
@@ -465,12 +485,14 @@ theorem tendsto_iterate_manyLociOp {m : ℕ} {A : Matrix (Fin m) (Fin m) ℝ}
   have ht₀' : t₀' ∈ fiberSimplex c' := restrictFiberVec_mem_fiberSimplex e ht₀
   have hc' : c' ∈ Set.range fun s : StdSimplex ℝ (Fin r) => ⇑s.weights := by
     dsimp only [c']
-    rw [← locusSum_restrictFiberVec e ht₀.2]
-    exact locusSum_mem_stdSimplex ht₀'.1
+    rw [← locusSum_restrictFiberVec e (mem_fiberSimplex_iff.mp ht₀).2]
+    exact locusSum_mem_stdSimplex (mem_fiberSimplex_iff.mp ht₀').1
   have hc'_pos : ∀ j : Fin r, 0 < c' j := pos_comp_equiv_compl_zeroLocus hc e
   have hA' : ∀ j k : Fin r, A' j k ∈ Set.Icc 0 1 := reducedMatrix_entries_mem_Icc hA e
-  have hposA' : ∀ j k : Fin r, j ≠ k → 0 < A' j k := fun j k hjk ↦
-    hposA (e j).1 (e k).1 fun hval ↦ hjk (e.injective (Subtype.ext hval))
+  have hposA' : ∀ j k : Fin r, j ≠ k → 0 < A' j k := fun j k hjk ↦ by
+    dsimp only [A']
+    rw [reducedMatrix_apply]
+    exact hposA (e j).1 (e k).1 fun hval ↦ hjk (e.injective (Subtype.ext hval))
   obtain ⟨w', -, -, -, hβ, -, hlim'⟩ :=
     tendsto_iterate_manyLociOp_of_forall_pos hr1 hA' hposA' hc' hc'_pos ht₀'
   let β : ℝ := w' ⬝ᵥ oddProj t₀'
@@ -551,6 +573,77 @@ theorem tendsto_recombination_flux_eq_zero {m : ℕ} {A : Matrix (Fin m) (Fin m)
     rw [manyLociOp_oddIdx] at hodd
     linarith
   rwa [hflux_zero] at hflux_lim
+
+/-- **Necessity of off-diagonal positivity in Theorem 2 (Eq. (2.11))**: condition Eq. (2.1)
+(`HasPosOffDiagRowSum A`) together with symmetry and `A i j ∈ [0, 1]` is not sufficient for
+every trajectory on a strictly positive fiber `fiberSimplex c` to converge to a proportional
+fixed point `interleaveVec c (β • c)`. On `Fin 4`, the symmetric block-diagonal interaction
+matrix `A = diag([[0, 1], [1, 0]], [[0, 1], [1, 0]])` satisfies `A i j ∈ [0, 1]`, `A.IsSymm`, and
+`HasPosOffDiagRowSum A`, yet on the strictly positive barycenter fiber `c = ![1 / 4, 1 / 4, 1 / 4,
+1 / 4]`, the point `t₀ = ![1 / 4, 0, 1 / 4, 0, 0, 1 / 4, 0, 1 / 4] ∈ fiberSimplex c` is fixed by
+`manyLociOp A` and its trajectory does not converge to `interleaveVec c (β • c)` for any `β`. -/
+theorem exists_hasPosOffDiagRowSum_not_tendsto_proportional :
+    ∃ (A : Matrix (Fin 4) (Fin 4) ℝ) (c : Fin 4 → ℝ) (t₀ : Fin (2 * 4) → ℝ),
+      (∀ i j, A i j ∈ Set.Icc 0 1) ∧
+      A.IsSymm ∧
+      HasPosOffDiagRowSum A ∧
+      c ∈ (Set.range fun s : StdSimplex ℝ (Fin 4) => ⇑s.weights) ∧
+      (∀ i : Fin 4, 0 < c i) ∧
+      t₀ ∈ fiberSimplex c ∧
+      manyLociOp A t₀ = t₀ ∧
+      ¬ ∃ β : ℝ, Tendsto (fun n : ℕ ↦ ((manyLociOp A)^[n]) t₀) atTop
+        (𝓝 (interleaveVec c (β • c))) := by
+  let A : Matrix (Fin 4) (Fin 4) ℝ :=
+    Matrix.of ![![0, 1, 0, 0], ![1, 0, 0, 0], ![0, 0, 0, 1], ![0, 0, 1, 0]]
+  let c : Fin 4 → ℝ := ![1 / 4, 1 / 4, 1 / 4, 1 / 4]
+  let t₀ : Fin (2 * 4) → ℝ := ![1 / 4, 0, 1 / 4, 0, 0, 1 / 4, 0, 1 / 4]
+  have hA : ∀ i j, A i j ∈ Set.Icc 0 1 := by
+    intro i j
+    fin_cases i <;> fin_cases j <;> simp [A]
+  have hsym : A.IsSymm := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [A]
+  have hrow : HasPosOffDiagRowSum A := by
+    rw [hasPosOffDiagRowSum_iff]
+    intro i
+    have hsum : ∑ j ∈ univ.erase i, A i j = ∑ j : Fin 4, A i j - A i i := by
+      rw [← add_sum_erase _ _ (mem_univ i)]
+      ring
+    rw [hsum, Fin.sum_univ_four]
+    fin_cases i <;> norm_num [A]
+  have hc : c ∈ Set.range fun s : StdSimplex ℝ (Fin 4) => ⇑s.weights := by
+    rw [StdSimplex.mem_range_toFun_comp_weights_iff]
+    refine ⟨fun i ↦ by fin_cases i <;> norm_num [c], ?_⟩
+    rw [Fin.sum_univ_four]
+    norm_num [c]
+  have hc_pos : ∀ i : Fin 4, 0 < c i := by
+    intro i
+    fin_cases i <;> norm_num [c]
+  have ht₀ : t₀ ∈ fiberSimplex c := by
+    rw [mem_fiberSimplex_iff, StdSimplex.mem_range_toFun_comp_weights_iff]
+    refine ⟨⟨fun k ↦ by fin_cases k <;> norm_num [t₀], ?_⟩, ?_⟩
+    · rw [Fin.sum_univ_eight]
+      norm_num [t₀]
+    · ext i
+      fin_cases i <;> simp [locusSum_apply, oddIdx_def, evenIdx_def, t₀, c]
+  have hfix : manyLociOp A t₀ = t₀ := by
+    refine ext_oddIdx_evenIdx (fun i ↦ ?_) (fun i ↦ ?_)
+    · rw [manyLociOp_oddIdx, Fin.sum_univ_four]
+      fin_cases i <;> simp [oddIdx_def, evenIdx_def, A, t₀]
+    · rw [manyLociOp_evenIdx, Fin.sum_univ_four]
+      fin_cases i <;> simp [oddIdx_def, evenIdx_def, A, t₀]
+  refine ⟨A, c, t₀, hA, hsym, hrow, hc, hc_pos, ht₀, hfix, ?_⟩
+  rintro ⟨β, hlim⟩
+  have hconst : (fun n : ℕ ↦ ((manyLociOp A)^[n]) t₀) = fun _ ↦ t₀ :=
+    funext fun n ↦ Function.iterate_fixed hfix n
+  rw [hconst] at hlim
+  have heq : t₀ = interleaveVec c (β • c) := tendsto_nhds_unique tendsto_const_nhds hlim
+  have h0 := congrFun heq (oddIdx 0)
+  have h2 := congrFun heq (oddIdx 2)
+  simp only [interleaveVec_oddIdx, Pi.smul_apply, smul_eq_mul] at h0 h2
+  simp only [oddIdx_def, t₀, c] at h0 h2
+  norm_num at h0 h2
+  linarith
 
 end MainLimitTheorem
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Beth M. Stokes, Tim Rogers, Richard James,
    "Speed and shape of population fronts with density-dependent diffusion", arXiv:2407.07915
-   (v1), https://arxiv.org/abs/2407.07915v1, DOI: https://doi.org/10.1007/s11538-024-01381-2.
+   (v2), https://arxiv.org/abs/2407.07915v2, DOI: https://doi.org/10.1007/s11538-024-01381-2.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -70,7 +70,7 @@ Formalizes the first two case studies of density-dependent Fisher–KPP diffusio
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2407.07915v1`):
+From `main.tex` (`arXiv:2407.07915v2`):
 * Section  (lines 202–214): `negLinearDiffusion`,
   `negLinearDiffusion_linearSpeed`, `negLinearInfLimitProfile`,
   `negLinearInfLimitProfile_hasDerivAt`, `integral_id_div_trial_le_two_mul`,

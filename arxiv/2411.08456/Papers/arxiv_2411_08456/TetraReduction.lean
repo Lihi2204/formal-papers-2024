@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jean-François Marckert, Ludovic Morin, "The
-   Sylvester question in $\mathbb{R}^d$: convex sets with a flat floor", arXiv:2411.08456 (v1),
+   Sylvester question in $\mathbb{R}^d$: convex sets with a flat floor", arXiv:2411.08456 (v2),
    https://arxiv.org/abs/2411.08456. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -16,7 +16,7 @@ public import Papers.arxiv_2411_08456.TetraBasics
 # Max-`V_i` Reduction and Sub-Region Decomposition for the Standard Tetrahedron
 
 This module establishes the probabilistic reduction for Section 4.2 of Marckert and Morin,
-*The Sylvester question in $\mathbb{R}^d$: convex sets with a flat floor* (`arXiv:2411.08456v1`,
+*The Sylvester question in $\mathbb{R}^d$: convex sets with a flat floor* (`arXiv:2411.08456v2`,
 `arkiv_version.tex:1002-1014`):
 
 - The conditioned top-face probability `Q_tetra_cond n` (`Q'_T(1, n - 1)`).

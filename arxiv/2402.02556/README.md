@@ -1,5 +1,7 @@
 # A New Approach for Imprecise Probabilities (`arXiv:2402.02556v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All line numbers below refer to `main.tex` in `arXiv:2402.02556v1` (Marcello Basili and Luca Pratelli, *"A new approach for Imprecise Probabilities"*). Each item records a statement or formula in `arXiv:2402.02556v1` that does not hold literally as written under the paper's standing assumptions, together with the formal counterexample and corrected theorem in `Papers.arxiv_2402_02556`.

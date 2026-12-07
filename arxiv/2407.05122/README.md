@@ -1,10 +1,12 @@
 # Irregular Fixation: I. Fixed Points and Librating Orbits of the Brown Hamiltonian
 
-Formalization in Lean 4 of the analytical theory in Evgeni Grishin, *Irregular Fixation: I. Fixed points and librating orbits of the Brown Hamiltonian* (`arXiv:2407.05122v1`, MNRAS, 533, 486, 2024).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of the analytical theory in Evgeni Grishin, *Irregular Fixation: I. Fixed points and librating orbits of the Brown Hamiltonian* (`arXiv:2407.05122v3`, MNRAS, 533, 486, 2024).
 
 ## Formalization Notes
 
-The following discrepancies between compiled expressions in `mnras_guide.tex` (`arXiv:2407.05122v1`) and their exact mathematical derivations were identified during formalization:
+The following discrepancies between compiled expressions in `mnras_guide.tex` (`arXiv:2407.05122v3`) and their exact mathematical derivations were identified during formalization:
 
 1. **Coplanar circular nodal and longitude-of-pericentre precession rates (`Section 2.1.1`, `mnras_guide.tex:211`)**:
    Differentiating the total Delaunay Hamiltonian $\mathcal{H}_{\rm sec} + \mathcal{H}_{\rm B}$ (`Eq. (8)`, `mnras_guide.tex:199`) with respect to $H_1$ and evaluating at the coplanar circular limit ($e_1 = 0$, $\iota = 0$, $G_1 = H_1 = L_1$) gives
@@ -15,7 +17,7 @@ The following discrepancies between compiled expressions in `mnras_guide.tex` (`
 2. **Eccentricity equation of motion (`Section 2.1.1`, `Eq. (11)`, `mnras_guide.tex:215-216`)**:
    Since $G_1 = L_1\sqrt{1 - e_1^2}$, differentiating gives $\frac{dG_1}{dt} = -\frac{L_1 e_1}{\sqrt{1 - e_1^2}}\frac{de_1}{dt}$, so Hamilton's equation $\frac{dG_1}{dt} = -\frac{\partial\mathcal{H}_{\rm B}}{\partial\omega_1}$ (paired with $\frac{d\omega_1}{dt} = +\frac{\partial\mathcal{H}_{\rm B}}{\partial G_1}$) yields $\frac{de_1}{dt}\big|_{\rm B} = +\frac{\sqrt{1 - e_1^2}}{L_1 e_1}\frac{\partial\mathcal{H}_{\rm B}}{\partial\omega_1}$. Differentiating the Brown Hamiltonian $\mathcal{H}_{\rm B}$ with respect to $\omega_1$ via $\frac{d}{d\omega_1}(\sin^2\omega_1) = \sin(2\omega_1)$ and substituting $\tau_{\rm sec} = L_1 / (6C)$ gives
    $$\left.\tau_{\rm sec}\frac{de_1}{dt}\right|_{\rm B} = \tau_{\rm sec}\frac{\sqrt{1 - e_1^2}}{L_1 e_1}\frac{\partial \mathcal{H}_{\rm B}}{\partial\omega_1} = \frac{45}{16}\epsilon_{\rm SA}(1 - e_1^2)e_1\cos\iota\sin^2\iota\sin(2\omega_1).$$
-   In `arXiv:2407.05122v1` (`mnras_guide.tex:215-216`), line 215 omits the minus sign from $dG_1/de_1$ (and prints a redundant $1/\tau_{\rm sec}$ in the intermediate denominator), and `Eq. (11)` on line 216 prints $+\frac{45}{64}\epsilon_{\rm SA}(1 - e_1^2)e_1\cos\iota\sin^2\iota\cos(2\omega_1)$, replacing $\sin(2\omega_1)$ by $\cos(2\omega_1)$ and replacing the prefactor $+45/16$ by $+45/64$. At the fixed-point angle $\omega_1 = \pi/2$, $\sin(2\omega_1) = 0$ whereas $\cos(2\omega_1) = -1 \neq 0$.
+   In `arXiv:2407.05122v3` (`mnras_guide.tex:215-216`), line 215 omits the minus sign from $dG_1/de_1$ (and prints a redundant $1/\tau_{\rm sec}$ in the intermediate denominator), and `Eq. (11)` on line 216 prints $+\frac{45}{64}\epsilon_{\rm SA}(1 - e_1^2)e_1\cos\iota\sin^2\iota\cos(2\omega_1)$, replacing $\sin(2\omega_1)$ by $\cos(2\omega_1)$ and replacing the prefactor $+45/16$ by $+45/64$. At the fixed-point angle $\omega_1 = \pi/2$, $\sin(2\omega_1) = 0$ whereas $\cos(2\omega_1) = -1 \neq 0$.
    - **Formalization & counterexample**: [`tauSecDeDtBrown_eq_deriv`](Papers/arxiv_2407_05122/Hamiltonian.lean) establishes the exact derivative identity (together with [`hasDerivAt_delaunayG₁_ecc`](Papers/arxiv_2407_05122/Hamiltonian.lean) and [`hasDerivAt_brownHamiltonianDelaunay_ω₁_orbital`](Papers/arxiv_2407_05122/Hamiltonian.lean)), and [`tauSecDeDtBrown_paper_cos_counterexample`](Papers/arxiv_2407_05122/Hamiltonian.lean) provides a compiling counterexample at $\epsilon_{\rm SA} = 1/10$, $e_1 = 1/2$, $\iota = \pi/3$, $\omega_1 = \pi/2$.
 
 3. **Mutual inclination exponent at the fixed point (`Section 2.2`, `mnras_guide.tex:259` and `Eq. (16)`, `mnras_guide.tex:275`)**:
@@ -35,7 +37,7 @@ The following discrepancies between compiled expressions in `mnras_guide.tex` (`
 - **Title**: *Irregular Fixation: I. Fixed points and librating orbits of the Brown Hamiltonian*
 - **Author(s)**: Evgeni Grishin
 - **Copyright**: Copyright © 2024 Evgeni Grishin (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2407.05122 (`arXiv:2407.05122v1`); DOI: https://doi.org/10.1093/mnras/stae1833; MNRAS, 533, 486 (2024)
+- **Source**: https://arxiv.org/abs/2407.05122 (`arXiv:2407.05122v3`); DOI: https://doi.org/10.1093/mnras/stae1833; MNRAS, 533, 486 (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

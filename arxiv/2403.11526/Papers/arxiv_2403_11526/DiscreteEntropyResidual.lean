@@ -52,8 +52,8 @@ inequality on $[t_1, T]$ along Follow-the-Leader trajectories in Ancona, Bentaib
 
 ## Source correspondence (`arXiv:2403.11526v1`)
 
-* Step 2 of `\label{thm:micromacrointro}` (`main.tex` lines 2116--2139) and Definitions
-  `\label{def:weaksol}`--`\label{def:entsol}`.
+* Step 2 of Theorem 1.1 (`main.tex:2116--2139`) and Definitions 4.1--4.2
+  (`main.tex:1665--1686`).
 
 ## Formalization Notes
 

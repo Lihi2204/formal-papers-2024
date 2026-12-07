@@ -15,16 +15,17 @@ sources:
       - "Amir Shakouri"
       - "Henk J. van Waarde"
       - "M. Kanat Camlibel"
-    id: "https://arxiv.org/abs/2403.05315v2"
+    id: "https://arxiv.org/abs/2403.05315v4"
     type: "article"
     relationship: "formalizes"
     license: "CC-BY-4.0"
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2024
-    url: "https://arxiv.org/abs/2403.05315v2"
+    url: "https://arxiv.org/abs/2403.05315v4"
     source_category: "arxiv"
-    arxiv: "2403.05315v2"
+    arxiv: "2403.05315"
+    arxiv_version: "v4"
     submitted_date: "2024-03-08"
     updated_date: "2025-10-20"
     doi: "10.1007/s00498-025-00424-w"
@@ -49,9 +50,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

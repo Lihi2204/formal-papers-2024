@@ -5,7 +5,7 @@ Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Xiaoyuan Zhang, Liang Zhao,
 Yingying Yu, Xi Lin, Yifan Chen, Han Zhao, and Qingfu Zhang, "LibMOON: A
 Gradient-based MultiObjective OptimizatioN Library in PyTorch",
-arXiv:2409.02969 (v1), https://arxiv.org/abs/2409.02969. Original paper
+arXiv:2409.02969 (v3), https://arxiv.org/abs/2409.02969. Original paper
 copyright (c) 2024 the author(s), licensed under Creative Commons Attribution
 4.0 International (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see Section 5 of
@@ -24,7 +24,7 @@ This module formalizes the multiobjective optimization problem formulation (Sect
 monotonicity classes and Pareto/weak-Pareto optimality theorems for
 aggregation functions (Section 3.2),
 and the Linear, Tchebycheff, and Modified Tchebycheff scalarizations from Section 3.2, Section 4.1,
-and Appendix A.2 (`\label{sec:agg}`, items 2–4) of `arXiv:2409.02969v1`:
+and Appendix A.2 (`\label{sec:agg}`, items 2–4) of `arXiv:2409.02969v3`:
 
 - **Monotonicity classes and Theorems 1–2**:
   `IsStrictlyDecreasingAgg` (strict monotonicity with respect to strict Pareto dominance `<`),

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arian L. von Blanckenburg, Philip K.
    Schwartz, "On gauge transformations in twistless-torsional Newton--Cartan geometry",
-   arXiv:2402.05105 (v1), https://arxiv.org/abs/2402.05105v1, DOI:
+   arXiv:2402.05105 (v3), https://arxiv.org/abs/2402.05105v3, DOI:
    https://doi.org/10.1088/1361-6382/ae1801. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -27,7 +27,7 @@ import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 # Gauge Fixing of the Locally Galilei-Invariant Potential (Section 3 & Theorem 1)
 
 This module formalizes Section 3 (`\label{sec:gauge_phi_hat_0}`, Eqs. 3.1–3.10) and Theorem 1 of
-von Blanckenburg and Schwartz (`arXiv:2402.05105v1`),
+von Blanckenburg and Schwartz (`arXiv:2402.05105v3`),
 together with the converse local completeness directions of Theorems 2 and 3
 (`\label{thm:param_TTNC}` and `\label{thm:param_TTNC_Sigma}`):
 

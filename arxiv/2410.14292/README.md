@@ -1,8 +1,10 @@
-# Bound-Preserving One-Dimensional PAMPA Scheme (`arXiv:2410.14292v2`)
+# Bound-Preserving One-Dimensional PAMPA Scheme (`arXiv:2410.14292v4`)
+
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-The notes below record statement discrepancies and minor typographic notes identified in the compiled LaTeX source `PAMPA_blending.tex` of `arXiv:2410.14292v2` (*Bound-preserving Point-Average-Moment PolynomiAl-interpreted (PAMPA) scheme: One-dimensional case*, dated 2025-06-16), together with their Lean 4 counterexamples and amended statements in `namespace Papers.arxiv_2410_14292`.
+The notes below record statement discrepancies and minor typographic notes identified in the compiled LaTeX source `PAMPA_blending.tex` of `arXiv:2410.14292v4` (*Bound-preserving Point-Average-Moment PolynomiAl-interpreted (PAMPA) scheme: One-dimensional case*, dated 2025-06-16), together with their Lean 4 counterexamples and amended statements in `namespace Papers.arxiv_2410_14292`.
 
 ---
 
@@ -36,28 +38,28 @@ The notes below record statement discrepancies and minor typographic notes ident
 
 ### 3. Minor Typographic Notes in Subsection 3.4
 
-- **Line 539 (`PAMPA_blending.tex`, `arXiv:2410.14292v2`)**: Writes $\rho \frac{\nu^2}{2} - \nu m + E = e + \frac{\rho}{2}(u - \nu)^2$, followed immediately on line 541 by "where $e = E - \tfrac{m^2}{2\rho}$ and $m = \rho v$". Here $u$ in $(u - \nu)^2$ denotes the scalar fluid velocity $v = m / \rho$; formalized as `dotProduct_gqlNormal_eq` in `Papers/arxiv_2410_14292/EulerModel.lean`.
-- **Line 550 (`PAMPA_blending.tex`, `arXiv:2410.14292v2`)**: The sixth positivity bullet writes $\mathbf{u}_{j+1/2}^* \cdot \bm{\nu} - \theta_{j+1/2}^e \frac{\Delta\overrightarrow{\Phi}_{j+1/2} \cdot \bm{\nu}}{\beta_{j+1/2}} > 0$ with a rightward arrow on $\Delta\overrightarrow{\Phi}_{j+1/2}$, whereas lines 547, 565, 571, and Eqs. (3.7) and (3.11) show that the rightward-cell residual entering the update of $\mathbf{u}_j$ is the leftward residual $\Delta\overleftarrow{\Phi}_{j+1/2}$ (and $\mathbf{u}_{j\mp 1/2}^*$ on lines 546–550, 559–560, 571 denote the point-update intermediate states $\mathbf{u}_j^{*,L}, \mathbf{u}_j^{*,R}$ of Eq. (3.12)). Formalized consistently using `eulerResDiffLeft` in `Papers/arxiv_2410_14292/EulerSystem.lean`.
+- **Line 539 (`PAMPA_blending.tex`, `arXiv:2410.14292v4`)**: Writes $\rho \frac{\nu^2}{2} - \nu m + E = e + \frac{\rho}{2}(u - \nu)^2$, followed immediately on line 541 by "where $e = E - \tfrac{m^2}{2\rho}$ and $m = \rho v$". Here $u$ in $(u - \nu)^2$ denotes the scalar fluid velocity $v = m / \rho$; formalized as `dotProduct_gqlNormal_eq` in `Papers/arxiv_2410_14292/EulerModel.lean`.
+- **Line 550 (`PAMPA_blending.tex`, `arXiv:2410.14292v4`)**: The sixth positivity bullet writes $\mathbf{u}_{j+1/2}^* \cdot \bm{\nu} - \theta_{j+1/2}^e \frac{\Delta\overrightarrow{\Phi}_{j+1/2} \cdot \bm{\nu}}{\beta_{j+1/2}} > 0$ with a rightward arrow on $\Delta\overrightarrow{\Phi}_{j+1/2}$, whereas lines 547, 565, 571, and Eqs. (3.7) and (3.11) show that the rightward-cell residual entering the update of $\mathbf{u}_j$ is the leftward residual $\Delta\overleftarrow{\Phi}_{j+1/2}$ (and $\mathbf{u}_{j\mp 1/2}^*$ on lines 546–550, 559–560, 571 denote the point-update intermediate states $\mathbf{u}_j^{*,L}, \mathbf{u}_j^{*,R}$ of Eq. (3.12)). Formalized consistently using `eulerResDiffLeft` in `Papers/arxiv_2410_14292/EulerSystem.lean`.
 
 ## Source & Attribution
 
 - **Title**: *Bound-preserving Point-Average-Moment PolynomiAl-interpreted (PAMPA) scheme: One-dimensional case*
 - **Author(s)**: Rémi Abgrall, Miaosen Jiao, Yongle Liu, Kailiang Wu
 - **Copyright**: Copyright © 2025 Rémi Abgrall, Miaosen Jiao, Yongle Liu, Kailiang Wu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.14292 (`arXiv:2410.14292v2`, dated 2025-06-16); arXiv math.NA (2025)
+- **Source**: https://arxiv.org/abs/2410.14292 (`arXiv:2410.14292v4`, dated 2025-06-16); arXiv math.NA (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Overview & Scope
 
-This directory formalizes the mathematical definitions, convex-limiting constructions, bound- and positivity-preservation theorems, smooth-extrema relaxation, multi-stage strong-stability-preserving Runge–Kutta (SSP-RK3) time integration, Geometric Quasi-Linearization (GQL) analysis for the one-dimensional ideal-gas compressible Euler equations, and Appendix A matrix-spectral quadratic-ratio minimization of `arXiv:2410.14292v2` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external megatheorem or conjecture hypotheses.
+This directory formalizes the mathematical definitions, convex-limiting constructions, bound- and positivity-preservation theorems, smooth-extrema relaxation, multi-stage strong-stability-preserving Runge–Kutta (SSP-RK3) time integration, Geometric Quasi-Linearization (GQL) analysis for the one-dimensional ideal-gas compressible Euler equations, and Appendix A matrix-spectral quadratic-ratio minimization of `arXiv:2410.14292v4` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external megatheorem or conjecture hypotheses.
 
 All declarations reside in `namespace Papers.arxiv_2410_14292` and are exported via the umbrella module `Papers/arxiv_2410_14292.lean` (`Papers.arxiv_2410_14292`). Empirical floating-point error tables and plotted numerical profiles in Section 4 (Tables 1–3 and Figures 1–10) are computational experiments; their analytical PDE fluxes, equations of state, $\gamma = 3$ method-of-characteristics solution, shock-tube / near-vacuum / blast-wave initial states (Examples 1–9), relaxed global maximum principle tolerances, CFL parameters, and invariant-domain guarantees are formalized directly.
 
 ## Section-to-Module Mapping
 
-| Source Section (`arXiv:2410.14292v2`) | Lean Module | Key Formalized Content |
+| Source Section (`arXiv:2410.14292v4`) | Lean Module | Key Formalized Content |
 |:--- |:--- |:--- |
 | **Section 1** (Eqs. (1.2)–(1.3)) | `Papers/arxiv_2410_14292/EulerModel.lean` | 1D ideal-gas compressible Euler state $(\rho, m, E)^T$, physical invariant domain $\mathcal{D} = \{\rho > 0,\; e > 0\}$ (`eulerInvariantDomain`), Wu–Shu GQL normal set $\mathcal{N}$ (`gqlNormalSet`) and exact domain equivalence $\mathcal{D} = \mathcal{D}_\nu$ (`eulerInvariantDomain_eq_eulerGqlDomain`), convexity (`convex_eulerInvariantDomain`). |
 | **Section 2** (Eqs. (2.1)–(2.9)) | `Papers/arxiv_2410_14292/ScalarScheme.lean`, `Papers/arxiv_2410_14292/EulerModel.lean` | Parabolic PAMPA basis $\ell_0, \ell_{1/2}, \ell_1$ (`pampaBasis0`, `pampaBasisHalf`, `pampaBasis1`), cell reconstruction (`pampaParabolic`) with nodal/average consistency, quadratic reproduction (`pampaParabolic_eq_of_quadratic`), and interface derivative formulas; scalar and Euler local Lax–Friedrichs fluxes and residuals; first-order BP updates (`loAvgStep_mem_Icc`, `loPtStep_mem_Icc`); exact Fréchet derivative of the Euler flux (`hasFDerivAt_eulerFlux`) and characteristic Jacobian splitting $J^\pm = R \Lambda^\pm R^{-1}$ (`eulerJacobianPos_add_neg`). |

@@ -30,7 +30,7 @@ axioms:
 
 ## Source correspondence
 
-* `arXiv:2405.02462v1` (`ex_article.tex`):
+* `arXiv:2405.02462v2` (`ex_article.tex`):
   Appendix 6.1 Identities 24 and 27 (`\label{sec:identities}`, lines 622, 628) and
   Appendix 6.2 proofs (lines 653–731 and 754–806).
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hans Harder, Feliks Nüske, Friedrich M.
    Philipp, Manuel Schaller, Karl Worthmann, Sebastian Peitz, "Group-Convolutional Extended
-   Dynamic Mode Decomposition", arXiv:2411.00905v2, https://arxiv.org/abs/2411.00905, DOI:
+   Dynamic Mode Decomposition", arXiv:2411.00905v3, https://arxiv.org/abs/2411.00905, DOI:
    https://doi.org/10.1016/j.physd.2025.134725. Original paper copyright (c) 2024-2025 the authors,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -29,7 +29,7 @@ Section 2 (`\label{sec:preliminaries}`) and the group-equivariant EDMD optimalit
 generating observables, and periodic Convolutional Neural Network (CNN) observable constructions in
 Section 3 (`\label{sec:equivariance-edmd}` and `\label{sec:experiments}`) of Harder, Nüske,
 Philipp, Schaller, Worthmann, and Peitz, *Group-Convolutional Extended Dynamic Mode Decomposition*
-(`arXiv:2411.00905v2`).
+(`arXiv:2411.00905v3`).
 
 ## Main declarations
 
@@ -64,7 +64,7 @@ Philipp, Schaller, Worthmann, and Peitz, *Group-Convolutional Extended Dynamic M
 
 ## Source correspondence
 
-- `convolutional_edmd.tex` (`arXiv:2411.00905v2`):
+- `convolutional_edmd.tex` (`arXiv:2411.00905v3`):
   - `\label{sec:preliminaries}` & `\label{eq:edmd-loss}`: `koopmanScalar`,
     `koopmanVec`, `edmdApprox`, `edmdSpanEndo`, `edmdLoss`,
     `edmdLoss_nonneg`, `integrable_edmdPointwiseLoss`,

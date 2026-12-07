@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alejandro Mata Ali, Adriano Mauricio Lusso,
    Edgar Mencia, "Full private delegated quantum computing tailored from user to industry",
-   arXiv:2405.11608v1, https://arxiv.org/abs/2405.11608v1. Original paper copyright (c) 2024 the
+   arXiv:2405.11608v2, https://arxiv.org/abs/2405.11608v2. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,11 +21,11 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Verification Algorithm (`arXiv:2405.11608v1`, Section 5)
+# Verification Algorithm (`arXiv:2405.11608v2`, Section 5)
 
 This module formalizes the coupled-circuit verification algorithm and non-detection probability
 analysis of Section 5 of Alejandro Mata Ali, Adriano Mauricio Lusso, and Edgar Mencia, *Full
-private delegated quantum computing tailored from user to industry* (`arXiv:2405.11608v1`,
+private delegated quantum computing tailored from user to industry* (`arXiv:2405.11608v2`,
 `main.tex:337-360`):
 
 * **Uncoupled circuit composition (`main.tex:342-351`)**: `coupledCircuit`, `mixedCoupledCircuit`,

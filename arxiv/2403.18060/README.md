@@ -1,10 +1,12 @@
-# The Cordiality Game and the Game Cordiality Number (`arXiv:2403.18060v2`)
+# The Cordiality Game and the Game Cordiality Number (`arXiv:2403.18060v1`)
+
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
 ### 1. Lemma 2.1(i): Value of $c_g^*(P_3)$
 
-- **Source location**: Elliot Krop, Aryan Mittal, and Michael C. Wigal, *The Cordiality Game and the Game Cordiality Number*, `arXiv:2403.18060v2` (DOI: `10.1007/s00373-024-02798-1`), Section 2, Lemma 2.1(i) (`\label{base}`, p. 3).
+- **Source location**: Elliot Krop, Aryan Mittal, and Michael C. Wigal, *The Cordiality Game and the Game Cordiality Number*, `arXiv:2403.18060v1` (DOI: `10.1007/s00373-024-02798-1`), Section 2, Lemma 2.1(i) (`\label{base}`, p. 3).
 - **Statement in source**: Lemma 2.1(i) states $c_g(P_3) = c'_g(P_3) = c_g^*(P_3) = 0$.
 - **Note**: While $c_g(P_3) = 0$ and $c'_g(P_3) = 0$ hold, the equality $c_g^*(P_3) = 0$ does not hold under the paper's definition of $c_g^*(G)$ (Section 1, p. 2: Impish moves first and may pass once during play while unlabeled vertices remain, so that Admirable moves twice consecutively). On $P_3 = v_1 v_2 v_3$ ($|E(P_3)| = 2$), Impish can guarantee a final cut discrepancy of $2$ as follows:
   1. On turn 1, Impish claims the center vertex $v_2$.
@@ -20,14 +22,14 @@
 - **Title**: *The Cordiality Game and the Game Cordiality Number*
 - **Author(s)**: Elliot Krop, Aryan Mittal, Michael C. Wigal
 - **Copyright**: Copyright © 2024 Elliot Krop, Aryan Mittal, Michael C. Wigal (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2403.18060 (`arXiv:2403.18060v2`); DOI: https://doi.org/10.1007/s00373-024-02798-1; Graphs and Combinatorics (Rank #209)
+- **Source**: https://arxiv.org/abs/2403.18060 (`arXiv:2403.18060v1`); DOI: https://doi.org/10.1007/s00373-024-02798-1; Graphs and Combinatorics (Rank #209)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This formalization covers Elliot Krop, Aryan Mittal, and Michael C. Wigal, *The Cordiality Game and the Game Cordiality Number* (`arXiv:2403.18060v2`, published in *Graphs and Combinatorics*, DOI `10.1007/s00373-024-02798-1`), verified in Lean 4 under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`). All declarations in `Papers/arxiv_2403_18060/` are isolated inside `namespace Papers.arxiv_2403_18060`.
+This formalization covers Elliot Krop, Aryan Mittal, and Michael C. Wigal, *The Cordiality Game and the Game Cordiality Number* (`arXiv:2403.18060v1`, published in *Graphs and Combinatorics*, DOI `10.1007/s00373-024-02798-1`), verified in Lean 4 under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`). All declarations in `Papers/arxiv_2403_18060/` are isolated inside `namespace Papers.arxiv_2403_18060`.
 
 - **Formalized results**:
   - **Section 1 (Definitions & Maker–Breaker formulation)**: the game cordiality number $c_g(G)$, Impish-starts game cordiality number $c'_g(G)$, pass-once game cordiality number $c^*_g(G)$, exact Maker–Breaker characterizations via balanced bipartition families $\mathcal{F}_k$, relationship to Cahit's cordial labelings ($c_g(G) \le 1 \implies G$ cordial), $c'_g(G) \le c^*_g(G)$, parity of $c_g(G)$, isomorphism invariance, and subgraph deletion bounds.

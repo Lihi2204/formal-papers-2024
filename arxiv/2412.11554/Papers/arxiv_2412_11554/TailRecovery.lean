@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sungdong Lee, Joshua Bang, Youngrae Kim,
    Hyungwon Choi, Sang-Yun Oh, Joong-Ho Won, "Learning Massive-scale Partial Correlation
-   Networks in Clinical Multi-omics Studies with HP-ACCORD", arXiv:2412.11554 (v1),
+   Networks in Clinical Multi-omics Studies with HP-ACCORD", arXiv:2412.11554 (v4),
    https://arxiv.org/abs/2412.11554. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Papers.arxiv_2412_11554.PopulationAndUniqueness
 This module formalizes strict dual feasibility of the primal-dual witness construction,
 deterministic support/precision/sign recovery and debiasing on the good covariance event, the
 general tail condition with inverse sample-size and quantile maps, and non-asymptotic elementwise,
-support, and sign consistency for ACCORD under general tail decay from arXiv:2412.11554v1,
+support, and sign consistency for ACCORD under general tail decay from arXiv:2412.11554v4,
 using standard Lean axioms.
 -/
 

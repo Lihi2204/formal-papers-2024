@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Erica Bertolini, Hyungrok Kim, "Strings as
-   Hyper-Fractons", arXiv:2410.11678 (v1), https://arxiv.org/abs/2410.11678, DOI:
+   Hyper-Fractons", arXiv:2410.11678 (v3), https://arxiv.org/abs/2410.11678, DOI:
    https://doi.org/10.1007/JHEP10(2025)058. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -13,20 +13,20 @@ module
 public import Papers.arxiv_2410_11678.SubrepKernels
 
 /-!
-# Conformal Killing Polynomials (`Section 3.2`, `eq. (27)`)
+# Conformal Killing Polynomials (`Section 3.2`, `eq. (32)`)
 
 This module formalizes rank-2 symmetry and trace helpers, polynomial integration by parts for
 vector-charge Gauss laws, and the conformal Killing polynomial classification of Section 3.2
-(`eqs. (27)–(28)`) of Erica Bertolini and Hyungrok Kim, *"Strings as Hyper-Fractons"*
-(`arXiv:2410.11678v1`), proved under standard Lean axioms:
+(`eqs. (32)–(34)`) of Erica Bertolini and Hyungrok Kim, *"Strings as Hyper-Fractons"*
+(`arXiv:2410.11678v3`), proved under standard Lean axioms:
 
 * **Rank-2 symmetry/trace and polynomial integration by parts**: `sym2_sym`,
   `tracelessSym2_sym`, `tracelessSym2_trace`, `integral_sum_polyToField_mul_div`, and
   `integral_sum_polyToField_mul_div_eq_zero`.
-* **Conformal Killing polynomial characterization (`eq. (27)`)**: `IsConformalKillingPoly`,
+* **Conformal Killing polynomial characterization (`eq. (32)`)**: `IsConformalKillingPoly`,
   `isConformalKillingPoly_iff`, and equivalence with $\square^{\vee 2}$-annihilation
   (`annihilates_tracelessSym2_iff_isConformalKillingPoly`).
-* **Explicit homogeneous solution spaces at degrees $l = 0, 1, 2$ (`eqs. (28a)–(28d)`)**:
+* **Explicit homogeneous solution spaces at degrees $l = 0, 1, 2$ (`eqs. (33)–(34)`)**:
   `isConformalKillingPoly_deg0_iff`, `isConformalKillingPoly_deg1_iff`,
   `isConformalKillingPoly_deg2_iff`, together with the linear and quadratic solution families
   `isConformalKillingPoly_of_linear`, `isConformalKillingPoly_of_quad`, and the Hessian
@@ -34,7 +34,7 @@ vector-charge Gauss laws, and the conformal Killing polynomial classification of
 
 ## Source correspondence
 
-* Section 3.2 (`forme-frattoniche2.tex`, lines 266–298): `eqs. (27)–(28)`.
+* Section 3.2 (`forme-frattoniche2.tex`, lines 266–298): `eqs. (32)–(34)`.
 
 ## Formalization Notes
 
@@ -148,12 +148,12 @@ lemma integral_sum_polyToField_mul_div_eq_zero {d : ℕ} (E : Space d → Tensor
   rw [integral_sum_polyToField_mul_div E hE_smooth hE_supp M]
   simp [hann]
 
-/-! ### 2. Conformal Killing polynomial characterization (`eq. (27)`) for $l = 0, 1, 2$ -/
+/-! ### 2. Conformal Killing polynomial characterization (`eq. (32)`) for $l = 0, 1, 2$ -/
 
 /-- Polynomial conformal Killing equation (cleared of $1/d$):
 $d (\partial_i M_j + \partial_j M_i) = 2 \delta_{ij} \sum_m \partial_m M_m$, representing the
 cokernel condition $\partial_{\langle i} M_{j\rangle} = 0$ for $\partial_i E^{\langle ij\rangle}
-= \rho^j$ (`Section 3.2`, `eq. (27)`). -/
+= \rho^j$ (`Section 3.2`, `eq. (32)`). -/
 def IsConformalKillingPoly {d : ℕ} (M : Fin d → MvPolynomial (Fin d) ℝ) : Prop :=
   ∀ i j : Fin d,
     (d : ℝ) • (MvPolynomial.pderiv i (M j) + MvPolynomial.pderiv j (M i)) =
@@ -307,7 +307,7 @@ theorem annihilates_tracelessSym2_iff_isConformalKillingPoly {d : ℕ}
         simp
       simp_rw [hdiag, ← Finset.sum_smul, tracelessSym2_trace hT, zero_smul]
 
-/-- **Degree-0 conformal Killing polynomials (`eq. (28a)`)**: a $d$-tuple $M$ is homogeneous of
+/-- **Degree-0 conformal Killing polynomials (`eq. (33)`)**: a $d$-tuple $M$ is homogeneous of
 degree $0$ and satisfies `IsConformalKillingPoly M` if and only if every component $M_k$ is a
 constant polynomial. -/
 theorem isConformalKillingPoly_deg0_iff {d : ℕ} (M : Fin d → MvPolynomial (Fin d) ℝ) :
@@ -368,7 +368,7 @@ lemma isConformalKillingPoly_of_linear {d : ℕ} (α : ℝ) (ω : Fin d → Fin 
     rw [hω j i]
     simp
 
-/-- **Degree-1 conformal Killing polynomials (`eqs. (28b)–(28c)`)**: for $d \ge 1$, a $d$-tuple
+/-- **Degree-1 conformal Killing polynomials (`eqs. (33)–(34)`)**: for $d \ge 1$, a $d$-tuple
 $M$ is homogeneous of degree $1$ and satisfies `IsConformalKillingPoly M` if and only if
 $M_k(X) = \alpha X_k + \sum_j \omega_{kj} X_j$ with $\omega_{ij} = -\omega_{ji}$ (the dilation and
 $\mathfrak{so}(d)$ rotation generators dual to $Q^{(1)}$ and $Q^{(1')ij}$). -/
@@ -603,7 +603,7 @@ lemma conformalKilling_pderiv_pderiv_div_eq_zero {d : ℕ} (hd : 3 ≤ d)
   rw [smul_zero]
   exact h
 
-/-- **Degree-2 conformal Killing polynomials (`eq. (28d)`)**: for $d \ge 3$, a $d$-tuple $M$ is
+/-- **Degree-2 conformal Killing polynomials (`eq. (34)`)**: for $d \ge 3$, a $d$-tuple $M$ is
 homogeneous of degree $2$ and satisfies `IsConformalKillingPoly M` if and only if
 $M_k(X) = b_k |X|^2 - 2 X_k \sum_j b_j X_j$ for a vector $b \in \mathbb{R}^d$ (the special
 conformal generators dual to $Q^{(2)i}$). -/

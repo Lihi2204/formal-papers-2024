@@ -21,39 +21,39 @@ public import Papers.arxiv_2407_18027.KillerWords
 
 This module completes the proof of the main theorem of Kędra and Libman (`arXiv:2407.18027`):
 
-- **Proposition 3.6 (`\label{P:not-qsur}`)**: for $n \ge 2$, any homomorphism
+- **Proposition 3.6**: for $n \ge 2$, any homomorphism
   $\rho : \mathbf{F}_m \to \mathbf{F}_n$ whose image has infinite index in $\mathbf{F}_n$ is not
   quasi-surjective (and hence not a quasi-isometry) with respect to the bi-invariant word metrics.
 - **Unboundedness of nontrivial normal subgroups**: every nontrivial normal subgroup
   $1 \ne N \trianglelefteq \mathbf{F}_n$ is unbounded in the bi-invariant word metric, so every
   non-injective homomorphism out of $\mathbf{F}_m$ fails to be a quasi-isometric embedding.
-- **Theorem 1.1 (`\label{T:main}`)**: for $n \ge 2$, a homomorphism
+- **Theorem 1.1**: for $n \ge 2$, a homomorphism
   $\varphi : \mathbf{F}_m \to \mathbf{F}_n$ is a quasi-isometry with respect to the bi-invariant
   word metrics associated with finite normally generating sets (in particular, the standard
   generating sets) if and only if $\varphi$ is an isomorphism.
 
 ## Main declarations
 
-- `Papers.«arxiv-2407.18027».exists_cyclicallyReduced_isKillerWord`
-- `Papers.«arxiv-2407.18027».homogenize_littleCountingQuasimorphism_eq_zero_of_isKillerWord`
-- `Papers.«arxiv-2407.18027».not_isQuasiSurjective_of_infiniteIndex`
-- `Papers.«arxiv-2407.18027».not_isQuasiIsometry_of_infiniteIndex`
-- `Papers.«arxiv-2407.18027».not_bddAbove_norm_of_normal_ne_bot`
-- `Papers.«arxiv-2407.18027».not_isQuasiIsometricEmbedding_of_not_injective`
-- `Papers.«arxiv-2407.18027».isQuasiIsometry_iff_bijective`
-- `Papers.«arxiv-2407.18027».isQuasiIsometry_iff_bijective_stdGen`
+- `Papers.arxiv_2407_18027.exists_cyclicallyReduced_isKillerWord`
+- `Papers.arxiv_2407_18027.homogenize_littleCountingQuasimorphism_eq_zero_of_isKillerWord`
+- `Papers.arxiv_2407_18027.not_isQuasiSurjective_of_infiniteIndex`
+- `Papers.arxiv_2407_18027.not_isQuasiIsometry_of_infiniteIndex`
+- `Papers.arxiv_2407_18027.not_bddAbove_norm_of_normal_ne_bot`
+- `Papers.arxiv_2407_18027.not_isQuasiIsometricEmbedding_of_not_injective`
+- `Papers.arxiv_2407_18027.isQuasiIsometry_iff_bijective`
+- `Papers.arxiv_2407_18027.isQuasiIsometry_iff_bijective_stdGen`
 
 ## Source correspondence
 
 - `2024-12-03-qiso-free-group-revision.tex`:
-  - `\label{P:not-qsur}` (`not_isQuasiSurjective_of_infiniteIndex`,
+  - Proposition 3.6 (`not_isQuasiSurjective_of_infiniteIndex`,
     `not_isQuasiIsometry_of_infiniteIndex`)
   - Section 3 remark on nontrivial normal subgroups (`not_bddAbove_norm_of_normal_ne_bot`,
     `not_isQuasiIsometricEmbedding_of_not_injective`)
-  - `\label{T:main}` (`isQuasiIsometry_iff_bijective`, `isQuasiIsometry_iff_bijective_stdGen`)
+  - Theorem 1.1 (`isQuasiIsometry_iff_bijective`, `isQuasiIsometry_iff_bijective_stdGen`)
 -/
 
-@[expose] public section
+public section
 
 open scoped NNReal
 
@@ -156,7 +156,7 @@ end KillerQuasimorphism
 
 section Proposition36
 
-/-- **Proposition 3.6 (`\label{P:not-qsur}`)**: for $n \ge 2$, any homomorphism
+/-- **Proposition 3.6**: for $n \ge 2$, any homomorphism
 $\rho : \mathbf{F}_m \to \mathbf{F}_n$ whose image has infinite index in $\mathbf{F}_n$ is not
 quasi-surjective with respect to the bi-invariant word metric of any finite normally generating
 set $S_\alpha \subseteq \mathbf{F}_n$. -/
@@ -182,7 +182,7 @@ theorem not_isQuasiSurjective_of_infiniteIndex
         (fun _ _ ihx ihy ↦ by
           rw [map_mul]
           exact Subgroup.mul_mem _ ihx ihy)
-  obtain ⟨w', hw'⟩ := exists_isKillerWord_of_fg_of_infiniteIndex hα hfg_range hinf
+  obtain ⟨w', hw'⟩ := exists_isKillerWord_of_fg_of_infiniteIndex hfg_range hinf
   obtain ⟨w, hw, hwc⟩ := exists_cyclicallyReduced_isKillerWord hα hw'
   let ψ : FreeGroup α → ℝ := Group.homogenizeQuasimorphism (littleCountingQuasimorphism w)
   have hψ_hom : Group.IsHomogeneousQuasimorphism ψ :=
@@ -197,10 +197,10 @@ theorem not_isQuasiSurjective_of_infiniteIndex
   let _ : PseudoMetricSpace (FreeGroup α) := (conjWordMetricSpace hSα).toPseudoMetricSpace
   exact not_isQuasiSurjective_of_comp_eq_zero ρ
     (lipschitzWith_of_isHomogeneousQuasimorphism hSα hψ_hom B₀.coe_nonneg hB₀)
-    hψ_hom.2 ⟨w, by simp [hψ_w]⟩
+    (isPosHomogeneous_of_isPowerHomogeneous hψ_hom.2) ⟨w, by simp [hψ_w]⟩
     (fun h ↦ homogenize_littleCountingQuasimorphism_eq_zero_of_isKillerWord hw (ρ h) ⟨h, rfl⟩) B
 
-/-- **Proposition 3.6 (`\label{P:not-qsur}`, quasi-isometry corollary)**: no homomorphism
+/-- **Proposition 3.6 (quasi-isometry corollary)**: no homomorphism
 $\rho : \mathbf{F}_m \to \mathbf{F}_n$ ($n \ge 2$) with infinite-index image is a
 quasi-isometry. -/
 theorem not_isQuasiIsometry_of_infiniteIndex
@@ -355,7 +355,7 @@ private lemma conjWordDist_map_mulEquiv {G H : Type*} [Group G] [Group H]
     · have hmap := congrArg e hprod
       simpa [map_list_prod, map_mul, map_inv] using hmap
 
-/-- **Theorem 1.1 (`\label{T:main}`)**: let $n \ge 2$, and equip $\mathbf{F}_m$ and
+/-- **Theorem 1.1**: let $n \ge 2$, and equip $\mathbf{F}_m$ and
 $\mathbf{F}_n$ with the bi-invariant word metrics associated with finite normally generating sets
 $S_m$ and $S_n$. A homomorphism $\varphi : \mathbf{F}_m \to \mathbf{F}_n$ is a quasi-isometry
 if and only if $\varphi$ is an isomorphism (bijective). -/
@@ -412,7 +412,7 @@ theorem isQuasiIsometry_iff_bijective
     · obtain ⟨x, hx⟩ := hbij.2 y
       exact ⟨x, by rw [hx, dist_self]⟩
 
-/-- **Theorem 1.1 (`\label{T:main}`) for standard generating sets**: for $n \ge 2$, a
+/-- **Theorem 1.1 for standard generating sets**: for $n \ge 2$, a
 homomorphism $\varphi : \mathbf{F}_m \to \mathbf{F}_n$ between free groups of ranks $m$ and $n$
 equipped with the bi-invariant word metrics associated with their standard generating sets is a
 quasi-isometry if and only if $\varphi$ is bijective. -/

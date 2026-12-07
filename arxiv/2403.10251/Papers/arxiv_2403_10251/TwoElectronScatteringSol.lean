@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Akinori Nishino, Naomichi Hatano, "Exact
    time-evolving scattering states in open quantum-dot systems with an interaction: Discovery of
-   time-evolving resonant states", arXiv:2403.10251 (v1), https://arxiv.org/abs/2403.10251, DOI:
+   time-evolving resonant states", arXiv:2403.10251 (v3), https://arxiv.org/abs/2403.10251, DOI:
    https://doi.org/10.1088/1751-8121/ad4d31. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -35,7 +35,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Proposition 3.2: Exact Time-Evolving Two-Electron Scattering Solutions
 
-This module completes Proposition 3.2 of Nishino and Hatano (`arXiv:2403.10251v1`), proving that
+This module completes Proposition 3.2 of Nishino and Hatano (`arXiv:2403.10251v3`), proving that
 `DoubleQuantumDot.twoElectronScatteringWavefunction` solves the two-electron time-dependent
 Schrödinger equations for $\eta \neq 0$ away from resonance denominators (and for all
 $k_1, k_2 \in \mathbb{R}$ when $|\mathrm{Re}(\eta)| / 2 < \overline{\Gamma}$), proves the Step 3
@@ -65,13 +65,13 @@ double-occupancy formula, and gives a compiling counterexample to the unedited e
 
 ## Source correspondence
 
-- `t-dep-DQD_20240223_arXiv.tex` (`arXiv:2403.10251v1`):
+- `t-dep-DQD_20240223_arXiv.tex` (`arXiv:2403.10251v3`):
   Proposition 3.2 (`\label{eq:2-scattering-state_GDQD_g}`–`\label{eq:2-state_GDQD_X}`,
   lines 1203–1288) and Step 3 proof (`\label{eq:2-state_GDQD_f_1}`, lines 1434–1470).
 
 ## Formalization Notes
 
-In Eq. (`\label{eq:2-state_GDQD_X}`, lines 1248–1280 of `arXiv:2403.10251v1`), the first summand
+In Eq. (`\label{eq:2-state_GDQD_X}`, lines 1248–1280 of `arXiv:2403.10251v3`), the first summand
 $\frac{1}{2} Z_{\alpha, k_1 k_2}^{(\ell_1\ell_2)}
 (\mathrm{e}^{-\mathrm{i}(k_1+k_2)t} - \mathrm{e}^{-\mathrm{i}E_R^{(2)}t})$ inside
 $\sum_P \mathrm{sgn}(P)$ is $P$-invariant and sums to $0$, whereas Step 3 (lines 1443–1448) and the

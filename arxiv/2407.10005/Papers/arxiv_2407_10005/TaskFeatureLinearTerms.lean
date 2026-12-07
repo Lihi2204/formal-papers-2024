@@ -41,11 +41,11 @@ canonical measure, and proves the exact closed forms for `pgdConstTerm` and `pgd
 ## Source correspondence
 
 * `app/proof_feature.tex`: lines 58–169
-  (`\eqref{feature loss eq1}`, `B_1`–`B_5`, terms `(c)` and `(d)`).
+  (Eq. (44), `B_1`–`B_5`, terms `(c)` and `(d)`).
 
 ## Formalization Notes
 
-* `app/proof_feature.tex:113-123` uses the defective cross-moment `\eqref{cross moment 4}`
+* `app/proof_feature.tex:113-123` uses the defective cross-moment Eq. (28)
   (`N₄`), omitting the `2 traceN1 W + (d + 2) traceN2 W` contribution from
   `E[(βᵀ W g' g'ᵀ β)²]`; absorbing that identity produces `tfaB1True` and `tfaB2True`.
 * `app/proof_feature.tex:134,161` write `+ n(d + n - 1)` for the `α⁰` constant term of `B₃`,
@@ -53,7 +53,7 @@ canonical measure, and proves the exact closed forms for `pgdConstTerm` and `pgd
   (`tfaB3True`), matching `app/proof_feature.tex:199`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -73,7 +73,7 @@ def tfaB1True (n d : ℕ) (α : ℝ) : ℝ :=
 
 theorem tfaB1True_def (n d : ℕ) (α : ℝ) :
     tfaB1True n d α =
-      α ^ 2 * n * (d + 4 : ℝ) * (α ^ 2 * n * (d + 6 : ℝ) + 2 * n + 3) + n * (n + 1 : ℝ) :=
+      α ^ 2 * n * (d + 4 : ℝ) * (α ^ 2 * n * (d + 6 : ℝ) + 2 * n + 3) + n * (n + 1 : ℝ) := by
   rfl
 
 /-- Repaired coefficient `B₂` of `traceN2 W` in `\alpha^2 E[(βᵀ W Xᵀ X β)²]`
@@ -82,7 +82,7 @@ def tfaB2True (n d : ℕ) (α : ℝ) : ℝ :=
   α ^ 2 * n * (d + 2 : ℝ) * (d + 4 : ℝ) + n * (d + 2 : ℝ)
 
 theorem tfaB2True_def (n d : ℕ) (α : ℝ) :
-    tfaB2True n d α = α ^ 2 * n * (d + 2 : ℝ) * (d + 4 : ℝ) + n * (d + 2 : ℝ) := rfl
+    tfaB2True n d α = α ^ 2 * n * (d + 2 : ℝ) * (d + 4 : ℝ) + n * (d + 2 : ℝ) := by rfl
 
 /-- Exact coefficient `B₃` of `traceN2 W` in `E[(gᵀ W Xᵀ X β)²]`. -/
 def tfaB3True (n d : ℕ) (α : ℝ) : ℝ :=
@@ -91,7 +91,7 @@ def tfaB3True (n d : ℕ) (α : ℝ) : ℝ :=
 theorem tfaB3True_def (n d : ℕ) (α : ℝ) :
     tfaB3True n d α =
       α ^ 2 * n * (d + 2 : ℝ) * (α ^ 2 * n * (d + 4 : ℝ) + 2 * n + d + 3) +
-        n * (d + n + 1 : ℝ) := rfl
+        n * (d + n + 1 : ℝ) := by rfl
 
 /-- Variant expression for `B₃` replacing the additive term `n(d + n + 1)` with `n(d + n - 1)`. -/
 def tfaB3Paper (n d : ℕ) (α : ℝ) : ℝ :=
@@ -100,19 +100,19 @@ def tfaB3Paper (n d : ℕ) (α : ℝ) : ℝ :=
 theorem tfaB3Paper_def (n d : ℕ) (α : ℝ) :
     tfaB3Paper n d α =
       α ^ 2 * n * (d + 2 : ℝ) * (α ^ 2 * n * (d + 4 : ℝ) + 2 * n + d + 3) +
-        n * (d + n - 1 : ℝ) := rfl
+        n * (d + n - 1 : ℝ) := by rfl
 
 /-- Coefficient `B₄` in `E[(βᵀ β)(βᵀ W Xᵀ X β)] = B₄ tr(W)`. -/
 def tfaB4 (n d : ℕ) (α : ℝ) : ℝ := α ^ 2 * n * (d + 2 : ℝ) * (d + 4 : ℝ) + n * (d + 2 : ℝ)
 
 theorem tfaB4_def (n d : ℕ) (α : ℝ) :
-    tfaB4 n d α = α ^ 2 * n * (d + 2 : ℝ) * (d + 4 : ℝ) + n * (d + 2 : ℝ) := rfl
+    tfaB4 n d α = α ^ 2 * n * (d + 2 : ℝ) * (d + 4 : ℝ) + n * (d + 2 : ℝ) := by rfl
 
 /-- Coefficient `B₅` in `E[(βᵀ g)(gᵀ W Xᵀ X β)] = B₅ tr(W)`. -/
 def tfaB5 (n d : ℕ) (α : ℝ) : ℝ := α ^ 2 * n * (d + 2 : ℝ) + n
 
 theorem tfaB5_def (n d : ℕ) (α : ℝ) :
-    tfaB5 n d α = α ^ 2 * n * (d + 2 : ℝ) + n := rfl
+    tfaB5 n d α = α ^ 2 * n * (d + 2 : ℝ) + n := by rfl
 
 /-- Integral transfer along a measure-preserving map. -/
 theorem tfa_integral_comp_mp {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
@@ -478,7 +478,9 @@ theorem pgdConstTerm_tfa_eq {Ω : Type*} [MeasurableSpace Ω] {n d : ℕ} {P : M
           (Fin n → EuclideanSpace ℝ (Fin d))) × (Fin (n + 1) → ℝ)) :
         U (Prod.map (tfaSignalMap α) id q) =
           (α * (q.1.1.ofLp ⬝ᵥ q.1.1.ofLp) + q.1.1.ofLp ⬝ᵥ q.1.2.1.ofLp) ^ 2 := by
-      dsimp [U, tfaSignalMap_def]
+      dsimp [U]
+      rw [tfaSignalMap_def]
+      change ((fun k ↦ α * q.1.1 k + q.1.2.1 k) ⬝ᵥ q.1.1.ofLp) ^ 2 = _
       have hvec : (fun k ↦ α * q.1.1 k + q.1.2.1 k) = α • q.1.1.ofLp + q.1.2.1.ofLp := rfl
       rw [hvec, add_dotProduct, smul_dotProduct, smul_eq_mul, dotProduct_comm q.1.2.1.ofLp]
     simp_rw [hcomp]

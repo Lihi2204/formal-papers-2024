@@ -1,5 +1,7 @@
 # Formalization of "How to reveal the rank of a matrix?" (arXiv:2405.04330)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record statement discrepancies identified between the compiled LaTeX source (`sufficient_necessary_maxvol.tex`, lines 1–1683 prior to `\end{document}`, preprint `arXiv:2405.04330` submitted `2024-05-07`) and the formalized Lean 4 theorems, together with compiling witnesses and amended statements.
@@ -27,9 +29,9 @@ The notes below record statement discrepancies identified between the compiled L
 4. **Missing exponent $k$ in the CPQR volume lower bound and path-length bound (`§5.2`, lines 919 and 925 of `sufficient_necessary_maxvol.tex`, `arXiv:2405.04330`)**
    - *Discrepancy*: Section 5.2 writes
      $\operatorname{vol}(B) \ge \frac{1}{2^k\sqrt{n-k}} \prod_{j=1}^k \sigma_j(A)$
-     and deduces $\ell \le \log_\gamma(2^k \sqrt{n - k}) = k \log_\gamma(2) + \log_\gamma(n - k)/2$ (line 925), omitting the outer exponent $k$ (and, in a self-contained derivation from `IsCPQRPivot`, the factor $2^{k+1}\sqrt{(k+1)(n-k)}$ raised to the $k$th power).
+     and deduces $\ell \le \log_\gamma(2^k \sqrt{n - k}) = k \log_\gamma(2) + \log_\gamma(n - k)/2$ (line 925), omitting the outer exponent $k$ on $(2^k\sqrt{n-k})^k$ (and the corresponding outer factor $k$ in the path-length bound), and leaving $k < n$ implicit.
    - *Compiling counterexample*: `cpqr_volume_literal_counterexample` (`Papers/arxiv_2405_04330/GECPComplexity.lean`) exhibits the $2 \times 2000$ matrix with columns $[e_0, e_1, 0.99 e_0^{\times 999}, 0.99 e_1^{\times 999}]$, $k = 2$, and `IsCPQRPivot F` selecting $B = I_2$ ($\operatorname{vol}(B) = 1$), proving $\operatorname{vol}(B) < \frac{1}{2^2\sqrt{1998}}\sigma_1(A)\sigma_2(A)$.
-   - *Repaired formalization*: `cpqr_volume_lower_bound_repaired` (`Papers/arxiv_2405_04330/GECPComplexity.lean`) proves the bound with $(2^{k+1}\sqrt{(k+1)(n-k)})^k$ under $k < n$, and `cpqr_nearMaxVol_pathLength_le` (`Papers/arxiv_2405_04330/PathLengths.lean`) proves the path-length bound with outer factor $k$.
+   - *Repaired formalization*: `cpqr_volume_lower_bound_repaired` (`Papers/arxiv_2405_04330/GECPComplexity.lean`) proves the bound with $(2^k\sqrt{n-k})^k$ under $k < n$, and `cpqr_nearMaxVol_pathLength_le` (`Papers/arxiv_2405_04330/PathLengths.lean`) proves the corresponding path-length bound $k\bigl(k\log_\gamma(2) + \log_\gamma(n - k)/2\bigr)$.
 
 5. **Schur complement in Example `ex:AnotherOne` (`§6.1`, line 1017 of `sufficient_necessary_maxvol.tex`, `arXiv:2405.04330`)**
    - *Discrepancy*: For the $5 \times 5$ matrix $A$ in `ex:AnotherOne` ($k = 3$, $A_{11} = I_3$), the text at line 1017 states that $S(A_{11})$ is the $2 \times 2$ identity $I_2$. Direct computation gives $A_{21} A_{11}^{-1} A_{12} = 0$ and $A_{22} = \operatorname{diag}(0, 1)$, so $S(A_{11}) = \operatorname{diag}(0, 1) \neq I_2$.
@@ -44,10 +46,10 @@ The notes below record statement discrepancies identified between the compiled L
 - **Title**: *How to reveal the rank of a matrix?*
 - **Author(s)**: Anil Damle, Silke Glas, Alex Townsend, Annan Yu
 - **Copyright**: Copyright © 2024 Anil Damle, Silke Glas, Alex Townsend, Annan Yu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.04330 (`arXiv:2405.04330`); arXiv math.NA (2024)
+- **Source**: https://arxiv.org/abs/2405.04330 (`arXiv:2405.04330v2`); arXiv math.NA (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Overview & Scope
 
@@ -104,7 +106,7 @@ Empirical/floating-point benchmark experiments and plots on random Gaussian, Air
 
 ## Module Breakdown
 
-All 18 Lean modules sit under `Papers/arxiv_2405_04330/` and are re-exported by `Papers/arxiv_2405_04330.lean`, building on canonical upstream carriers in `Mathlib`, `TauCeti`, and `PaperLib` (`PaperLib.NumericalAnalysis.LinearAlgebra.MatrixVolume`, `PaperLib.Analysis.Matrix.{OperatorNormFrobenius,OrthogonalProcrustes}`, `PaperLib.LinearAlgebra.Matrix.SubmatrixCramer`, `PaperLib.NumericalAnalysis.ModelReduction.Deim`, and related modules):
+All 18 Lean modules sit under `Papers/arxiv_2405_04330/` (built via `globs = ["Papers.arxiv_2405_04330.+"]`), building on canonical upstream carriers in `Mathlib`, `TauCeti`, and `PaperLib` (`PaperLib.NumericalAnalysis.LinearAlgebra.MatrixVolume`, `PaperLib.Analysis.Matrix.{OperatorNormFrobenius,OrthogonalProcrustes}`, `PaperLib.LinearAlgebra.Matrix.SubmatrixCramer`, `PaperLib.NumericalAnalysis.ModelReduction.Deim`, and related modules):
 
 | File | Mathematical Role |
 |:--- |:--- |

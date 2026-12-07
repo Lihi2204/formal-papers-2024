@@ -1,8 +1,10 @@
 # Formalization of `arXiv:2405.20264v2`: *Transmission of multiple pathogens across species*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`, `module` system) of Clotilde Djuikem and Julien Arino, *"Transmission of multiple pathogens across species"* (`arXiv:2405.20264v2`, DOI `10.1007/s11538-025-01469-3`). All declarations live in `namespace Papers.arxiv_2405_20264` and depend only on **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
-> **Scope & Refutation Notice**: Every sound definition, deterministic stability theorem, stochastic extinction/outbreak result, and constructive counterexample in `arXiv:2405.20264v2` is formally verified in Lean 4 under standard Lean axioms. Section 5 **Conjecture 5 (`conj:exist-mixed-EP`, `main.tex:1422-1425`) is false as stated** under the standing assumptions and is formally refuted via `Papers.arxiv_2405_20264.not_existsMixedEquilibriumConjecture` (see [`## Refuted Key Results`](#refuted-key-results) and [Formalization Notes](#formalization-notes)). Empirical/illustrative numerical plots in Sections 3–4 are non-theorem visualizations.
+> **Scope & Refutation Notice**: Every sound definition, deterministic stability theorem, stochastic extinction/outbreak result, and constructive counterexample in `arXiv:2405.20264v2` is formally verified in Lean 4 under standard Lean axioms. Section 5 **Conjecture 5 (`conj:exist-mixed-EP`, `main.tex:1422-1425`) is false as stated** under the standing assumptions and is formally refuted via `Papers.arxiv_2405_20264.not_existsMixedEquilibriumConjecture` (see [Formalization Notes](#formalization-notes)). Empirical/illustrative numerical plots in Sections 3–4 are non-theorem visualizations.
 
 ---
 
@@ -15,14 +17,6 @@ Formalization in Lean 4 (`v4.36.0`, `module` system) of Clotilde Djuikem and Jul
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
----
-
-## Refuted Key Results
-
-- **Section 5 Conjecture 5 (`conj:exist-mixed-EP`, `main.tex:1422-1425`, `arXiv:2405.20264v2`)**: Formally disproved under all standing hypotheses by `Papers.arxiv_2405_20264.not_existsMixedEquilibriumConjecture` in [`DiscussionConjecture.lean`](Papers/arxiv_2405_20264/DiscussionConjecture.lean) (proved under standard Lean axioms only; non-vacuity witness `conjecture1_standing_hypotheses_nonvacuous`, counterexample `mixedEquilibrium_one_species_counterexample`, exclusion mechanism `singleSpecies_competitive_exclusion`; see [Formalization Notes](#formalization-notes)).
-
-Downstream results not formalized (depend on refuted Conjecture 5): None (no subsequent results in `arXiv:2405.20264v2` depend on Conjecture 5).
 
 ---
 
@@ -66,12 +60,12 @@ This document records discrepancies between the compiled LaTeX source of Clotild
 
 ---
 
-### 1. Refuted Key Result: Section 5 Conjecture 5 (`conj:exist-mixed-EP`, `main.tex:1422-1425`)
+### 1. Section 5 Conjecture 5 (`conj:exist-mixed-EP`, `main.tex:1422-1425`)
 
 - **Compiled statement (`main.tex:1422-1425`, `arXiv:2405.20264v2`)**: For every `P, V ≥ 1` and threshold `1 ≤ k < V` with `R_0^a < 1` for `a < k` and `R_0^e > 1` for `e ≥ k`, System `(1)` admits an unstable mixed equilibrium in which pathogens `< k` are absent and pathogens `≥ k` are present at an endemic level.
 - **Discrepancy**: For a single host species (`P = 1`), steady-state equations force `R_0^v * S_0 = S_0^0` whenever `I_{0v} ≠ 0`, so two pathogens with `R_0^{e_1} ≠ R_0^{e_2}` cannot coexist at equilibrium (competitive exclusion).
 - **Formalized results (`Papers.arxiv_2405_20264`)**:
-  - Disproof: `Papers.arxiv_2405_20264.not_existsMixedEquilibriumConjecture` (`DiscussionConjecture.lean`) for `P = 1, V = 3, k = 1`.
+  - Disproof: `Papers.arxiv_2405_20264.not_existsMixedEquilibriumConjecture` ([`DiscussionConjecture.lean`](Papers/arxiv_2405_20264/DiscussionConjecture.lean)) for `P = 1, V = 3, k = 1`.
   - Standing-hypothesis non-vacuity: `Papers.arxiv_2405_20264.conjecture1_standing_hypotheses_nonvacuous` (`DiscussionConjecture.lean`).
   - Concrete counterexample and exclusion mechanism: `Papers.arxiv_2405_20264.mixedEquilibrium_one_species_counterexample` and `Papers.arxiv_2405_20264.singleSpecies_competitive_exclusion` (`DiscussionConjecture.lean`).
 - **Omitted downstream claims**: None (no downstream claim in `arXiv:2405.20264v2` depends on Conjecture 5).

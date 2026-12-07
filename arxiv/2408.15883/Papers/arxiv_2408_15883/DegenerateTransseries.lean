@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 # Degenerate Repeated-Root Transseries, Two-Scale Frobenius Analysis, and Word Asymptotics
 
 Formalizes the degenerate equal-parameter case ($a_1 = a_2$) and its combinatorial heuristics from
-Section 4.2 of `arXiv:2408.15883v1` under standard Lean axioms:
+Section 4.2 of `arXiv:2408.15883v3` under standard Lean axioms:
 
 1. **Degenerate perturbative expansion and obstruction to the single-scale ansatz**: computes the
    formal perturbative series $\gamma_{\mathrm{formal}}(x) = x + 2x^2 + 13x^3 + 134x^4 + 1811x^5 +
@@ -80,7 +80,7 @@ Section 4.2 of `arXiv:2408.15883v1` under standard Lean axioms:
 
 ## Source correspondence
 
-- `resurgent_tubings.tex` (`arXiv:2408.15883v1`):
+- `resurgent_tubings.tex` (`arXiv:2408.15883v3`):
   - Example 4.6 (Section 4.2, lines 893–918): `coeff_degenerateTwoAnomalousDim`,
     `no_singleScale_transseries_degenerateTwo`, `realPointingOp_frobeniusAnsatz`,
     `eq_sq_one_and_rho_one_of_frobODEChain_eq_zero`, `existsUnique_frobeniusProfile`.

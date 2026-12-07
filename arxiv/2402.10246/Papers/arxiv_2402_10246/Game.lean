@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yehonatan Fridman,
-   "A Random-Player Game and Derangement Numbers", arXiv:2402.10246v1,
+   "A Random-Player Game and Derangement Numbers", arXiv:2402.10246v4,
    https://arxiv.org/abs/2402.10246v1. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -63,18 +63,18 @@ conditioning and three-term recurrences for $R_n$.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2402.10246v1`), Section 1 (Game Definition):
+* `main.tex` (`arXiv:2402.10246v4`), Section 1 (Game Definition):
   `PileGamePlayer`, `pileGameStepPMF`, `pileGameKernel`, `pileGameLaw`,
   `pileGameLaw_inter_step_random`, `pileGameLaw_inter_step_deterministic`, `randomWinProb`,
   `deterministicWinProb`, `deterministicWinProb_add_randomWinProb`.
-* `main.tex` (`arXiv:2402.10246v1`), Section 2, base cases
+* `main.tex` (`arXiv:2402.10246v4`), Section 2, base cases
   ($R_0 = 0$, $R_1 = 1$, $R_2 = 1/2$): `randomWinProb_zero`, `deterministicWinProb_zero`,
   `randomWinProb_one`, `deterministicWinProb_one`, `randomWinProb_two`,
   `deterministicWinProb_two`.
-* `main.tex` (`arXiv:2402.10246v1`), Equation `\label{eq1}`:
+* `main.tex` (`arXiv:2402.10246v4`), Equation `\label{eq1}`:
   `randomWinProb_eq_cond_sum`, `randomWinProb_eq_sum_Icc_add_inv`,
   `randomWinProb_eq_sum_Iic_add_one`, `randomWinProb_eq_sum_range_add_one`.
-* `main.tex` (`arXiv:2402.10246v1`), Equation `\label{eq2}`:
+* `main.tex` (`arXiv:2402.10246v4`), Equation `\label{eq2}`:
   `randomWinProb_eq_div_one_add_sub_two_add_sum`, `randomWinProb_rec`,
   `natCast_mul_randomWinProb_eq`.
 -/

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andersen Ang, Waqas Bin Hamed, Hans De
-   Sterck, "Sum-of-norms regularized Nonnegative Matrix Factorization", arXiv:2407.00706 (v1),
-   https://arxiv.org/abs/2407.00706v1. Original paper copyright (c) 2025 the author(s), licensed
+   Sterck, "Sum-of-norms regularized Nonnegative Matrix Factorization", arXiv:2407.00706 (v2),
+   https://arxiv.org/abs/2407.00706v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ import Mathlib.Combinatorics.SimpleGraph.Maps
 # Graph-Theoretic Irreducibility of Sum-of-Norms Regularization
 
 Formalization of Section 2.2 of Andersen Ang, Waqas Bin Hamed, and Hans De Sterck,
-*Sum-of-norms regularized Nonnegative Matrix Factorization* (`arXiv:2407.00706v1`), proving
+*Sum-of-norms regularized Nonnegative Matrix Factorization* (`arXiv:2407.00706v2`), proving
 that replacing the complete graph $K_r$ in the $\mathrm{SON}_{2,1}$ regularizer by a proper
 spanning subgraph cannot substantially reduce the $\mathcal{O}(r^2)$ pairwise-norm complexity
 without losing cluster-recovery guarantees.
@@ -52,7 +52,7 @@ without losing cluster-recovery guarantees.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2407.00706v1`), Section 2.2
+- `main.tex` (`arXiv:2407.00706v2`), Section 2.2
   (*SON complexity is irreducible*):
   - Lemma 2: `AllPartitionsConnected`,
     `not_cluster_recovery_of_disconnected_part`.

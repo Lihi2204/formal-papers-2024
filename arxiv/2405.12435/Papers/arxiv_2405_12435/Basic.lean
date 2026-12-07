@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Toufik Mansour, Mark Shattuck, "Avoidance
-   of vincular patterns by Catalan words", arXiv:2405.12435 (v1),
+   of vincular patterns by Catalan words", arXiv:2405.12435 (v2),
    https://arxiv.org/abs/2405.12435. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.Combinatorics.Enumerative.DyckWord
 # Catalan Words, Dyck Bijection, and Vincular Pattern Avoidance
 
 This module formalizes Section 1 of Toufik Mansour and Mark Shattuck,
-*"Avoidance of vincular patterns by Catalan words"* (`arXiv:2405.12435v1`):
+*"Avoidance of vincular patterns by Catalan words"* (`arXiv:2405.12435v2`):
 
 - **Catalan words** (`IsStepWord`, `IsCatalanWord`, `catalanWords n`): sequences `w = w₁ ⋯ wₙ` of
   positive integers (`w : List ℕ`) satisfying `w₁ = 1` and `w_{i+1} ≤ w_i + 1` for

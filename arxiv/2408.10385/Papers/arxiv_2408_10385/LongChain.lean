@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted from: Maciej Radziejewski, "Forbidden conductors and sequences of ±1s",
-   arXiv:2408.10385 (v1), https://arxiv.org/abs/2408.10385v1 (DOI: 10.7169/facm/2121;
+   arXiv:2408.10385 (v2), https://arxiv.org/abs/2408.10385v2 (DOI: 10.7169/facm/2121;
    Funct. Approx. Comment. Math. 71(1): 127-136, 2024). Copyright (c) 2024 Maciej
    Radziejewski, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties
@@ -16,7 +16,7 @@ public import Papers.arxiv_2408_10385.Preliminaries
 # Long Alternating $\pm 1$ Chains in Non-Zero Proper Conductor Loops
 
 This module formalizes Section 2 (*A necessary condition for loops*) of Maciej Radziejewski,
-*Forbidden conductors and sequences of $\pm 1$s* (`arXiv:2408.10385v1`). For parameters
+*Forbidden conductors and sequences of $\pm 1$s* (`arXiv:2408.10385v2`). For parameters
 $2 < q < 4$, every non-zero proper loop $\mathbf{m} = (m_0, \dots, m_k) \in L(q)$ must contain an
 alternating chain $m_j = (-1)^j \varepsilon$ ($\varepsilon = \pm 1$) of length at least $C(q)$
 starting at the first index $\ell$ from which all subsequent prefix continued-fraction values

@@ -27,7 +27,7 @@ import TauCeti.Probability.Independence.InfinitePi
 # Ada-STORM: Anytime Doubling Trick (Theorem 2), Errata, and 2D Witness
 
 Formalization of Section 3.3, Appendix B, Theorem 2,
-errata counterexamples, and a 2D Euclidean witness (`arXiv:2406.01959v1`).
+errata counterexamples, and a 2D Euclidean witness (`arXiv:2406.01959v2`).
 
 ## Main declarations
 

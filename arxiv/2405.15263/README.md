@@ -1,28 +1,30 @@
 # Point-Set Games and Functions with the Hereditary Small Oscillation Property
 
-Lean 4 formalization of **Marek Balcerzak, Tomasz Natkaniec, and Piotr Szuca**, *Point-set games and functions with the hereditary small oscillation property* (`arXiv:2405.15263v1`, submitted May 24, 2024).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Marek Balcerzak, Tomasz Natkaniec, and Piotr Szuca**, *Point-set games and functions with the hereditary small oscillation property* (`arXiv:2405.15263v2`, submitted May 24, 2024).
 
 ## Formalization Notes
 
-Paper: Marek Balcerzak, Tomasz Natkaniec, and Piotr Szuca, *Point-set games and functions with the hereditary small oscillation property*, `arXiv:2405.15263v1` (`games.tex`).
+Paper: Marek Balcerzak, Tomasz Natkaniec, and Piotr Szuca, *Point-set games and functions with the hereditary small oscillation property*, `arXiv:2405.15263v2` (`games.tex`).
 
-All main propositions, theorems, and corollaries of `arXiv:2405.15263v1` hold as stated. The three notes below record two intermediate set-family density steps (resolved via coinitial subfamilies so Corollaries 4.3 and 5.2 remain unchanged) and one quantifier ambiguity in a Section 6 definition.
+All main propositions, theorems, and corollaries of `arXiv:2405.15263v2` hold as stated. The three notes below record two intermediate set-family density steps (resolved via coinitial subfamilies so Corollaries 4.3 and 5.2 remain unchanged) and one quantifier ambiguity in a Section 6 definition.
 
-### 1. Section 4, Density Observation for $\mathrm{Perf}^+$ (`games.tex`, line 448, `arXiv:2405.15263v1`)
+### 1. Section 4, Density Observation for $\mathrm{Perf}^+$ (`games.tex`, line 448, `arXiv:2405.15263v2`)
 
 - **Source statement**: Line 448 states: *"Observe that, if $X$ is a Polish space without isolated points, the families $\mathrm{G_{Res}}$, $\mathrm{Perf}^+$ and $\mathrm{Perf}$ are dense"*, where density of a family $\Sigma$ (lines 280–282) means that for every $P \in \Sigma$, $x \in P$, and $r > 0$, there exists $Q \in \Sigma$ contained in $P \cap B(x, r)$.
 - **Note**: On a Polish space $X$ without isolated points equipped with a finite nonatomic Borel measure $\mu$, a perfect set $P \in \mathrm{Perf}^+$ of positive measure can contain a $\mu$-null perfect piece; at any point $x$ of such a piece isolated from the positive-measure part of $P$, $P \cap B(x, r)$ has $\mu$-measure zero and therefore contains no member of $\mathrm{Perf}^+$. On $X = \mathbb{R}$, taking $P = C \cup [2, 3]$ (where $C \subseteq [0, 1]$ is the ternary Cantor set) and $x = 0 \in C \subseteq P$, the intersection $P \cap (-\infty, 2) = C$ has measure zero both for $\mu_0 = \lambda \upharpoonright [0, 3]$ and for the finite atomless Borel measure $\mu = \sum_{n=0}^\infty 4^{-(n+1)} \lambda \upharpoonright (-n-1, n+1)$ (which is strictly positive on every nonempty open subset of $\mathbb{R}$).
 - **Lean counterexamples**: `Papers.arxiv_2405_15263.not_isDenseFamily_perfPos_restrict_real` and `Papers.arxiv_2405_15263.exists_isFiniteMeasure_isOpenPosMeasure_not_isDenseFamily_perfPos_real` in `Papers/arxiv-2405.15263/MeasurableApplications.lean`.
 - **Resolution**: Passing from $P \in \mathrm{Perf}^+$ to its relative measure support $\mathrm{supp}_\mu(P) = \{x \in P : \forall U \in \mathcal{N}(x),\; \mu(P \cap U) > 0\}$ (`relMeasureSupport μ P`) yields a coinitial subfamily `selfSupportingPerfPos μ ⊆ perfPos μ` of nonempty closed sets satisfying `IsDenseFamily` (`isDenseFamily_selfSupportingPerfPos`). Coinitial invariance of `HasHSOP` and $G_1$ winning strategies (`hasHSOP_and_determined_of_dense_closed_coinitial_completelyMetrizable`) then establishes Corollary 4.3 (`\label{c1}`, `corollary_4_2` in `Papers/arxiv-2405.15263/MeasurableGames.lean`) for the unmodified family `perfPos μ`.
 
-### 2. Section 5, Direct Invocation of Theorem 3.1 on $\mathrm{CLO}(X)$ (`games.tex`, line 528, `arXiv:2405.15263v1`)
+### 2. Section 5, Direct Invocation of Theorem 3.1 on $\mathrm{CLO}(X)$ (`games.tex`, line 528, `arXiv:2405.15263v2`)
 
 - **Source proof step**: In the proof of Corollary 5.2 (for a complete metric space $X$ and $\Sigma = \mathrm{CLO}(X)$, the family of closed subsets of $X$ possessing nonempty interior), line 528 concludes: *"By Lemma 5.1, $f \colon X \to \mathbb{R}$ is cliquish if and only if it has the HSOP with respect to $\mathrm{CLO}(X)$. Now the assertion holds by Theorem 3.1."*
 - **Note**: Theorem 3.1 requires $\Sigma$ to satisfy `IsDenseFamily`, whereas $\mathrm{CLO}(X)$ itself need not be a dense family on a complete metric space because a closed set with nonempty interior may contain isolated points outside the closure of its interior. On $X = \mathbb{R}$, $P = \{0\} \cup [1, 2]$ belongs to $\mathrm{CLO}(\mathbb{R})$ with $0 \in P$, yet $P \cap B(0, 1/2) = \{0\}$ has empty interior and contains no member of $\mathrm{CLO}(\mathbb{R})$.
 - **Lean counterexample**: `Papers.arxiv_2405_15263.not_isDenseFamily_clo_real` in `Papers/arxiv-2405.15263/Cliquish.lean`.
 - **Resolution**: The regular-closed subfamily `regClo X` of closures of nonempty open sets is coinitial in `clo X` via $P \mapsto \overline{\mathrm{int}(P)}$ (`exists_mem_regClo_subset_of_mem_clo`) and satisfies `IsDenseFamily` on every regular space (`isDenseFamily_regClo`). Applying Theorem 3.1 to `regClo X` and transferring strategies along the coinitial inclusion proves Corollary 5.2 (`corollary_5_2` in `Papers/arxiv-2405.15263/Cliquish.lean`) unchanged for `clo X`.
 
-### 3. Section 6, Quantifier Wording in $<\kappa$-Continuity (`games.tex`, line 542, `arXiv:2405.15263v1`)
+### 3. Section 6, Quantifier Wording in $<\kappa$-Continuity (`games.tex`, line 542, `arXiv:2405.15263v2`)
 
 - **Source definition**: In Section 6 (second bullet, line 542), a function $f \colon X \to \mathbb{R}$ on a separable metric space $X$ is called *"$<\kappa$-continuous if it is $\lambda$-continuous for any $\lambda < \kappa$"*.
 - **Note**: Read literally as universal quantification ($\forall \lambda < \kappa$, $f$ is $\lambda$-continuous), no function on a nonempty space satisfies $<\mathfrak{c}$-continuity (since $0 < \mathfrak{c}$ admits no partition of $X \neq \emptyset$, and $1 < \mathfrak{c}$ requires $f$ to be globally continuous). On the separable metric space $X = \mathbb{R}$, the singleton indicator `singletonZeroIndicator` ($\mathbf{1}_{\{0\}}$) is $2$-continuous, countably continuous, satisfies $\mathrm{HCRP}([\mathbb{R}]^{\mathfrak{c}})$, and is nowhere Sierpiński–Zygmund, yet fails both $0$-continuity and $1$-continuity — contradicting both line 550 (coincidence with $\omega$-continuity under the Continuum Hypothesis) and Fact 6.1 (citing Proposition 2.3 of Ciesielski and Natkaniec, *Different notions of Sierpiński–Zygmund functions*, *Rev. Mat. Complut.* 34(1):151–173, 2021) under the universal reading.
@@ -34,14 +36,14 @@ All main propositions, theorems, and corollaries of `arXiv:2405.15263v1` hold as
 - **Title**: *Point-set games and functions with the hereditary small oscillation property*
 - **Author(s)**: Marek Balcerzak, Tomasz Natkaniec, Piotr Szuca
 - **Copyright**: Copyright © 2024 Marek Balcerzak, Tomasz Natkaniec, Piotr Szuca (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.15263 (`arXiv:2405.15263v1`, `arXiv:2405.15263`); arXiv math.GN (2024)
+- **Source**: https://arxiv.org/abs/2405.15263 (`arXiv:2405.15263v2`, `arXiv:2405.15263`); arXiv math.GN (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-All definitions, lemmas, propositions, theorems, corollaries, remarks, and examples in Sections 2–6 of `arXiv:2405.15263v1` are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external `megatheorem` axioms:
+All definitions, lemmas, propositions, theorems, corollaries, remarks, and examples in Sections 2–6 of `arXiv:2405.15263v2` are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external `megatheorem` axioms:
 
 - **Open problem in Section 2**: Problem 2.6 asks whether there exist a family $\Sigma$ of nonempty subsets of $\mathbb{R}$ and a function $f \colon \mathbb{R} \to \mathbb{R}$ for which the game $G_1(\Sigma, f)$ is not determined. This question is left open in the source paper, and no results depend on it.
 - **Explicit set-theoretic hypotheses in Section 6**: Where the source paper assumes that the cardinality of the continuum $\mathfrak{c}$ is regular (`Cardinal.continuum.IsRegular`, in Fact 6.1 and Corollary 6.3) or assumes the Continuum Hypothesis (`Cardinal.ContinuumHypothesis`, line 550), those assumptions appear explicitly as hypotheses in the corresponding Lean theorems. In addition, the unconditional directions of Fact 6.1 and an unconditional strengthening of Corollary 6.3 (`hasWinningStrategyIIG1_continuumSubsets`, giving Player II a winning strategy in $G_1([X]^{\mathfrak{c}}, f)$ on every Polish space via König's cofinality theorem $\mathrm{cof}(\mathfrak{c}) > \aleph_0$) are proved without extra set-theoretic assumptions.
@@ -50,7 +52,7 @@ All paper-specific declarations live inside `namespace Papers.arxiv_2405_15263` 
 
 ## Section-to-Module Mapping
 
-| Paper Section (`arXiv:2405.15263v1`) | Lean Module(s) | Highlights |
+| Paper Section (`arXiv:2405.15263v2`) | Lean Module(s) | Highlights |
 |:--- |:--- |:--- |
 | Section 2: *A scheme of games* (lines 101–270) | `Papers/arxiv-2405.15263/Games.lean` | Single-point game $G_1(\Sigma, f)$, nonempty finite-block game $G_{<\omega}(\Sigma, f)$, scheduled games $G_\lambda(\Sigma, f)$ and $G_m(\Sigma, f)$, Remarks 2.1–2.2, Propositions 2.3–2.4 (`HasWinningStrategyIGFin.hasWinningStrategyIG1`, `HasWinningStrategyIIG1.hasWinningStrategyIIGFin`), Corollary 2.5 (`gamesEquivalent_g1_gFin`), and equivalences `gamesEquivalent_gLambda_g1`, `gamesEquivalent_gBlock_g1`. |
 | Section 3: *Functions with the hereditary small oscillation property on large sets* (lines 272–382) | `Papers/arxiv-2405.15263/Oscillation.lean` | Ball-diameter limit and continuity characterizations of `oscillationWithin`, `IsDenseFamily`, `HasHCRP`, `HasHSOP`, Theorem 3.1 (`theorem_3_1`), Remark 3.2 (`not_hasHSOP_imp_hasWinningStrategyIG1`, `HasWinningStrategyIIG1.hasHSOP`), Corollary 3.3 (`tfae_hasHCRP_hasHSOP_winningStrategyG1`), coinitial dense closed subfamily transfers, and $\mathbb{R}$ witnesses (`closedPosIntervals`, `dirichletIndicator`). |

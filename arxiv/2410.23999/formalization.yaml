@@ -13,16 +13,17 @@ sources:
   - title: "A Power Method for Computing Singular Value Decomposition"
     authors:
       - "Doulaye Dembélé"
-    id: "https://arxiv.org/abs/2410.23999v3"
+    id: "https://arxiv.org/abs/2410.23999v4"
     type: "article"
     relationship: "formalizes"
     license: "CC-BY-4.0"
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2025
-    url: "https://arxiv.org/abs/2410.23999v3"
+    url: "https://arxiv.org/abs/2410.23999v4"
     source_category: "arxiv"
-    arxiv: "2410.23999v3"
+    arxiv: "2410.23999"
+    arxiv_version: "v4"
     submitted_date: "2025-12-07"
     updated_date: "2025-12-09"
 

@@ -538,6 +538,41 @@ theorem fq2Lift_zero_eq_one {c₃ r gbar2 : ℝ}
   simp_rw [hz, mul_zero, Real.exp_zero]
   simp
 
+/-- Uniform exponential lower bound `exp(c₃ r² ν₁ / (4 gbar2)) / 2 ≤ fq2Lift c₃ r gbar2 ν₁`. -/
+theorem fq2Lift_ge_half_exp {c₃ r gbar2 : ℝ} (ν₁ : ℝ) (hc₃ : 0 < c₃) (hr : 0 < r)
+    (hgbar2 : 0 < gbar2) :
+    Real.exp (c₃ * (r ^ 2 / (4 * gbar2)) * ν₁) / 2 ≤ fq2Lift c₃ r gbar2 ν₁ := by
+  let a1 : ℝ := √(2 * ν₁) * √(1 + 2 * c₃ * r ^ 2 / (4 * gbar2))
+  have hq := ProbabilityTheory.gaussianQ_le_half_mul_exp_neg_sq_div_two
+    (mul_nonneg (show 0 ≤ a1 / √2 by dsimp [a1]; positivity) (Real.sqrt_nonneg 2))
+  rw [ProbabilityTheory.gaussianQ_eq_erfc_div_two,
+    mul_div_cancel_right₀ _ (Real.sqrt_pos.mpr two_pos).ne'] at hq
+  have hexp_le : Real.exp (-((a1 / √2) * √2) ^ 2 / 2) ≤ 1 := Real.exp_le_one_iff.mpr
+    (div_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (sq_nonneg _)) two_pos.le)
+  have hf22_nn : 0 ≤ f22Plus c₃ r gbar2 ν₁ := by
+    rw [f22Plus_def]
+    exact mul_nonneg (div_nonneg (Real.exp_pos _).le two_pos.le) (TauCeti.Real.erfc_pos _).le
+  have hf23_nn : 0 ≤ f23Plus c₃ r gbar2 ν₁ := by
+    rw [f23Plus_def]
+    exact mul_nonneg (div_nonneg (Real.exp_pos _).le (Real.sqrt_nonneg _))
+      (by dsimp [a1] at hq; linarith)
+  rw [fq2Lift_def, f21Plus_def]; linarith
+
+/-- Uniform exponential upper bound `fq2Lift c₃ r gbar2 ν₁ ≤ exp(c₃ r² ν₁ / (4 gbar2))`. -/
+theorem fq2Lift_le_exp {c₃ r gbar2 ν₁ : ℝ} (hc₃ : 0 < c₃) (hr : 0 < r)
+    (hgbar2 : 0 < gbar2) (hν₁ : 0 ≤ ν₁) :
+    fq2Lift c₃ r gbar2 ν₁ ≤ Real.exp (c₃ * (r ^ 2 / (4 * gbar2)) * ν₁) := by
+  let s : ℝ := c₃ * (r ^ 2 / (4 * gbar2))
+  have hs_nn : 0 ≤ s := by dsimp [s]; positivity
+  rw [← integral_exp_fq2Bar_gaussianReal hν₁ (by positivity : 0 < 1 + 2 * c₃ * r ^ 2 / (4 * gbar2))]
+  have hpt : ∀ g : ℝ, Real.exp (-s * (g ^ 2 + fq2Bar g ν₁)) ≤ Real.exp (s * ν₁) := fun g ↦ by
+    rw [Real.exp_le_exp]
+    have hlow : -ν₁ ≤ g ^ 2 + fq2Bar g ν₁ := by
+      rw [fq2Bar_def]; split_ifs <;> linarith [sq_nonneg g]
+    linarith [mul_le_mul_of_nonpos_left hlow (neg_nonpos.mpr hs_nn)]
+  simpa [s] using integral_mono (integrable_exp_fq2Bar_gaussianReal c₃ r gbar2 hν₁)
+    (integrable_const (Real.exp (s * ν₁))) hpt
+
 /-! ### Part 3: Closed-Form Lifted First-Layer MGF (`f_{q,1}^{(lift)}`) -/
 
 /-- Auxiliary truncated Gaussian quadratic exponential integral `I₁₁⁺(Ā⁺, B̄⁺, C̄⁺)` from
@@ -1124,24 +1159,21 @@ theorem fq1Lift_eq_add_setIntegral {c₃ gbar1 γ : ℝ} (hc₃ : 0 < c₃)
     rw [integral_exp_fq1Bar_of_nonpos hg₁ hgbar1 hden hb]
   rw [hneg, hpos, add_comm]
 
-/-- Strict positivity `0 < fq1Lift c₃ gbar1 γ` under the 1D and 2D integrability conditions. -/
-theorem fq1Lift_pos {c₃ gbar1 γ : ℝ} (hc₃ : 0 < c₃)
+/-- Uniform positive lower bound `(1 + c₃ / (2 gbar1))^(-1/2) ≤ fq1Lift c₃ gbar1 γ`. -/
+theorem fq1Lift_ge_inv_sqrt {c₃ gbar1 γ : ℝ} (hc₃ : 0 < c₃)
     (hgbar1 : 0 < gbar1) (hden : 0 < 1 + 4 * γ * gbar1)
     (hb : 2 * (c₃ * gbar1 / (1 + 4 * γ * gbar1)) < 1)
     (hquad : 0 < 1 + 4 * γ * gbar1 - 2 * c₃ * gbar1 + 2 * c₃ * γ - c₃ ^ 2) :
-    0 < fq1Lift c₃ gbar1 γ := by
+    (1 + c₃ / (2 * gbar1)) ^ (-(1 / 2 : ℝ)) ≤ fq1Lift c₃ gbar1 γ := by
   have hint_prod := integrable_exp_fq1Bar_prod hc₃ hgbar1 hden hb hquad
   let low : ℝ × ℝ → ℝ := fun p ↦ Real.exp (-c₃ * p.1 ^ 2 / (4 * gbar1))
   have hlow_int : Integrable low ((gaussianReal 0 1).prod (gaussianReal 0 1)) := by
     have hc : -c₃ / (4 * gbar1) < 1 / 2 :=
       lt_trans (div_neg_of_neg_of_pos (by linarith) (by positivity)) (by norm_num)
-    have h1 := (integrable_exp_mul_sq_gaussianReal hc).comp_fst (gaussianReal 0 1)
-    refine h1.congr (Eventually.of_forall fun p ↦ ?_)
-    dsimp [low]; ring_nf
-  have hlow_le : ∀ p : ℝ × ℝ, low p ≤ Real.exp (-c₃ * fq1Bar p.1 p.2 gbar1 γ) := by
-    intro p
-    dsimp [low]
-    rw [Real.exp_le_exp]
+    exact ((integrable_exp_mul_sq_gaussianReal hc).comp_fst (gaussianReal 0 1)).congr
+      (Eventually.of_forall fun p ↦ by dsimp [low]; ring_nf)
+  have hlow_le : ∀ p : ℝ × ℝ, low p ≤ Real.exp (-c₃ * fq1Bar p.1 p.2 gbar1 γ) := fun p ↦ by
+    dsimp [low]; rw [Real.exp_le_exp]
     have hfq_le : fq1Bar p.1 p.2 gbar1 γ ≤ p.1 ^ 2 / (4 * gbar1) := by
       rw [fq1Bar_def]
       have hsub : 0 ≤ relu (p.1 - 2 * p.2 * gbar1) ^ 2 / (4 * gbar1 * (1 + 4 * γ * gbar1)) :=
@@ -1154,22 +1186,25 @@ theorem fq1Lift_pos {c₃ gbar1 γ : ℝ} (hc₃ : 0 < c₃)
   have hmono := integral_mono hlow_int hint_prod hlow_le
   have hlow_val : ∫ p : ℝ × ℝ, low p ∂((gaussianReal 0 1).prod (gaussianReal 0 1)) =
       (1 + c₃ / (2 * gbar1)) ^ (-(1 / 2 : ℝ)) := by
-    rw [integral_prod _ hlow_int]
-    simp only [low, integral_const, probReal_univ, one_smul]
-    have ht : 2 * (1 : ℝ) * (-c₃ / (4 * gbar1)) < 1 := by
-      have : -c₃ / (4 * gbar1) < 0 := div_neg_of_neg_of_pos (by linarith) (by positivity)
-      linarith
+    rw [integral_prod _ hlow_int]; simp only [low, integral_const, probReal_univ, one_smul]
+    have ht : 2 * (1 : ℝ) * (-c₃ / (4 * gbar1)) < 1 :=
+      by linarith [div_neg_of_neg_of_pos (by linarith : -c₃ < 0) (by positivity : 0 < 4 * gbar1)]
     have hmgf := TauCeti.Probability.mgf_mul_sq_gaussianReal ht
     simp only [ProbabilityTheory.mgf, one_mul] at hmgf
-    have heq : (fun x : ℝ ↦ Real.exp (-c₃ * x ^ 2 / (4 * gbar1))) =
-        fun x : ℝ ↦ Real.exp (-c₃ / (4 * gbar1) * x ^ 2) := by ext x; ring_nf
-    rw [heq, hmgf]
-    congr 1
-    · field_simp [hgbar1.ne']; ring
+    rw [show (fun x : ℝ ↦ Real.exp (-c₃ * x ^ 2 / (4 * gbar1))) =
+      fun x : ℝ ↦ Real.exp (-c₃ / (4 * gbar1) * x ^ 2) by ext x; ring_nf, hmgf]
+    congr 1; · field_simp [hgbar1.ne']; ring
     · ring
-  rw [fq1Lift_def]
-  rw [hlow_val] at hmono
-  exact lt_of_lt_of_le (Real.rpow_pos_of_pos (by positivity) _) hmono
+  rw [fq1Lift_def]; exact hlow_val ▸ hmono
+
+/-- Strict positivity `0 < fq1Lift c₃ gbar1 γ` under the 1D and 2D integrability conditions. -/
+theorem fq1Lift_pos {c₃ gbar1 γ : ℝ} (hc₃ : 0 < c₃)
+    (hgbar1 : 0 < gbar1) (hden : 0 < 1 + 4 * γ * gbar1)
+    (hb : 2 * (c₃ * gbar1 / (1 + 4 * γ * gbar1)) < 1)
+    (hquad : 0 < 1 + 4 * γ * gbar1 - 2 * c₃ * gbar1 + 2 * c₃ * γ - c₃ ^ 2) :
+    0 < fq1Lift c₃ gbar1 γ :=
+  lt_of_lt_of_le (Real.rpow_pos_of_pos (by positivity) _)
+    (fq1Lift_ge_inv_sqrt hc₃ hgbar1 hden hb hquad)
 
 /-- Upper bound `fq1Lift c₃ gbar1 c₃ ≤ 2 ^ (1 / 2 : ℝ)` at `γ = c₃` for `c₃ > 0`, `gbar1 > 0`. -/
 theorem fq1Lift_self_le_sqrt_two {c₃ gbar1 : ℝ} (hc₃ : 0 < c₃) (hgbar1 : 0 < gbar1) :

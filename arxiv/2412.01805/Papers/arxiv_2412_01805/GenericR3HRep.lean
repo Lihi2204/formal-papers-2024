@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julia Liebert, Federico Castillo,
    Jean-Philippe Labbé, Tomasz Maciazek, Christian Schilling, "Solving one-body ensemble
-   N-representability problems with spin", arXiv:2412.01805 (v1),
-   https://arxiv.org/abs/2412.01805v1, DOI: https://doi.org/10.22331/q-2025-12-02-1921. Original
+   N-representability problems with spin", arXiv:2412.01805 (v2),
+   https://arxiv.org/abs/2412.01805v2, DOI: https://doi.org/10.22331/q-2025-12-02-1921. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,9 +28,9 @@ import Mathlib.Tactic.Ring
 /-!
 # Generic Spin-Adapted Spectral Polytope H-Representation and Hierarchy (`r = 3`)
 
-Formalization of the generic `r = 3` V-representation / H-representation equivalence (`Eq. (31)`,
+Formalization of the generic `r = 3` V-representation / H-representation equivalence (`Eq. (43)`,
 Appendix A.1), `w 2 = 0` reduction to `r = 2`, and `N = d = 6, twoS = 2` strict-refinement
-witness from Section 4.3 of Liebert–Castillo–Labbé–Maciazek–Schilling (`arXiv:2412.01805v1`),
+witness from Section 4.3 of Liebert–Castillo–Labbé–Maciazek–Schilling (`arXiv:2412.01805v2`),
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
@@ -46,8 +46,8 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source correspondence
 
-* `w-spin-v5quantum.tex` (`arXiv:2412.01805v1`), Section 4.3
-  (`\label{sec:r3}`, Eq. (31)) and Appendix A.1.
+* `w-spin-v5quantum.tex` (`arXiv:2412.01805v2`), Section 4.3
+  (`w-spin-v5quantum.tex:524`, Eq. (43)) and Appendix A.1.
 
 ## Formalization Notes
 
@@ -79,14 +79,14 @@ private lemma genericV3_rKJ_eq {N twoS d : ℕ} (hle : twoS ≤ N) (heven : Even
       TauCeti.prefixSum J (genericV3_1 N twoS d w) = R) ∧
     (TauCeti.prefixSum K (genericV3_2 N twoS d w) +
       TauCeti.prefixSum J (genericV3_2 N twoS d w) = R) ∧
-    (TauCeti.prefixSum K (genericV3_3 N twoS d w) +
-      TauCeti.prefixSum J (genericV3_3 N twoS d w) = R) ∧
-    (TauCeti.prefixSum K (genericV3_4 N twoS d w) +
-      TauCeti.prefixSum J (genericV3_4 N twoS d w) = R) ∧
-    (TauCeti.prefixSum K (genericV3_5 N twoS d w) +
-      TauCeti.prefixSum J (genericV3_5 N twoS d w) = R) ∧
-    (TauCeti.prefixSum K (genericV3_6 N twoS d w) +
-      TauCeti.prefixSum J (genericV3_6 N twoS d w) = R) := by
+    (TauCeti.prefixSum K (genericV33 N twoS d w) +
+      TauCeti.prefixSum J (genericV33 N twoS d w) = R) ∧
+    (TauCeti.prefixSum K (genericV34 N twoS d w) +
+      TauCeti.prefixSum J (genericV34 N twoS d w) = R) ∧
+    (TauCeti.prefixSum K (genericV35 N twoS d w) +
+      TauCeti.prefixSum J (genericV35 N twoS d w) = R) ∧
+    (TauCeti.prefixSum K (genericV36 N twoS d w) +
+      TauCeti.prefixSum J (genericV36 N twoS d w) = R) := by
   intro K J R; dsimp only [K, J, R]
   obtain ⟨k, hK_eq, hJ_eq, hN_eq⟩ := half_sub_add_cast_eq hle heven
   have hKJ : (N - twoS) / 2 ≤ (N + twoS) / 2 := by omega
@@ -144,18 +144,18 @@ private lemma genericV3_rB_le {N twoS d : ℕ} (hle : twoS ≤ N) (heven : Even 
     (TauCeti.prefixSum (K - 1) (genericV3_2 N twoS d w) +
       TauCeti.prefixSum (K + 1) (genericV3_2 N twoS d w) +
       TauCeti.prefixSum J (genericV3_2 N twoS d w) ≤ R) ∧
-    (TauCeti.prefixSum (K - 1) (genericV3_3 N twoS d w) +
-      TauCeti.prefixSum (K + 1) (genericV3_3 N twoS d w) +
-      TauCeti.prefixSum J (genericV3_3 N twoS d w) = R) ∧
-    (TauCeti.prefixSum (K - 1) (genericV3_4 N twoS d w) +
-      TauCeti.prefixSum (K + 1) (genericV3_4 N twoS d w) +
-      TauCeti.prefixSum J (genericV3_4 N twoS d w) = R) ∧
-    (TauCeti.prefixSum (K - 1) (genericV3_5 N twoS d w) +
-      TauCeti.prefixSum (K + 1) (genericV3_5 N twoS d w) +
-      TauCeti.prefixSum J (genericV3_5 N twoS d w) ≤ R) ∧
-    (TauCeti.prefixSum (K - 1) (genericV3_6 N twoS d w) +
-      TauCeti.prefixSum (K + 1) (genericV3_6 N twoS d w) +
-      TauCeti.prefixSum J (genericV3_6 N twoS d w) ≤ R) := by
+    (TauCeti.prefixSum (K - 1) (genericV33 N twoS d w) +
+      TauCeti.prefixSum (K + 1) (genericV33 N twoS d w) +
+      TauCeti.prefixSum J (genericV33 N twoS d w) = R) ∧
+    (TauCeti.prefixSum (K - 1) (genericV34 N twoS d w) +
+      TauCeti.prefixSum (K + 1) (genericV34 N twoS d w) +
+      TauCeti.prefixSum J (genericV34 N twoS d w) = R) ∧
+    (TauCeti.prefixSum (K - 1) (genericV35 N twoS d w) +
+      TauCeti.prefixSum (K + 1) (genericV35 N twoS d w) +
+      TauCeti.prefixSum J (genericV35 N twoS d w) ≤ R) ∧
+    (TauCeti.prefixSum (K - 1) (genericV36 N twoS d w) +
+      TauCeti.prefixSum (K + 1) (genericV36 N twoS d w) +
+      TauCeti.prefixSum J (genericV36 N twoS d w) ≤ R) := by
   intro K J R; dsimp only [K, J, R]
   obtain ⟨k, hK_eq, hJ_eq, hN_eq⟩ := half_sub_add_cast_eq hle heven
   have hKm1_cast : (((N - twoS) / 2 - 1 + ((N - twoS) / 2 - 1) : ℕ) : ℝ) =
@@ -252,18 +252,18 @@ private lemma genericV3_rA_le {N twoS d : ℕ} (hle : twoS ≤ N) (heven : Even 
     (TauCeti.prefixSum K (genericV3_2 N twoS d w) +
       TauCeti.prefixSum (J - 1) (genericV3_2 N twoS d w) +
       TauCeti.prefixSum (J + 1) (genericV3_2 N twoS d w) = R) ∧
-    (TauCeti.prefixSum K (genericV3_3 N twoS d w) +
-      TauCeti.prefixSum (J - 1) (genericV3_3 N twoS d w) +
-      TauCeti.prefixSum (J + 1) (genericV3_3 N twoS d w) ≤ R) ∧
-    (TauCeti.prefixSum K (genericV3_4 N twoS d w) +
-      TauCeti.prefixSum (J - 1) (genericV3_4 N twoS d w) +
-      TauCeti.prefixSum (J + 1) (genericV3_4 N twoS d w) ≤ R) ∧
-    (TauCeti.prefixSum K (genericV3_5 N twoS d w) +
-      TauCeti.prefixSum (J - 1) (genericV3_5 N twoS d w) +
-      TauCeti.prefixSum (J + 1) (genericV3_5 N twoS d w) = R) ∧
-    (TauCeti.prefixSum K (genericV3_6 N twoS d w) +
-      TauCeti.prefixSum (J - 1) (genericV3_6 N twoS d w) +
-      TauCeti.prefixSum (J + 1) (genericV3_6 N twoS d w) = R) := by
+    (TauCeti.prefixSum K (genericV33 N twoS d w) +
+      TauCeti.prefixSum (J - 1) (genericV33 N twoS d w) +
+      TauCeti.prefixSum (J + 1) (genericV33 N twoS d w) ≤ R) ∧
+    (TauCeti.prefixSum K (genericV34 N twoS d w) +
+      TauCeti.prefixSum (J - 1) (genericV34 N twoS d w) +
+      TauCeti.prefixSum (J + 1) (genericV34 N twoS d w) ≤ R) ∧
+    (TauCeti.prefixSum K (genericV35 N twoS d w) +
+      TauCeti.prefixSum (J - 1) (genericV35 N twoS d w) +
+      TauCeti.prefixSum (J + 1) (genericV35 N twoS d w) = R) ∧
+    (TauCeti.prefixSum K (genericV36 N twoS d w) +
+      TauCeti.prefixSum (J - 1) (genericV36 N twoS d w) +
+      TauCeti.prefixSum (J + 1) (genericV36 N twoS d w) = R) := by
   intro K J R; dsimp only [K, J, R]
   obtain ⟨k, hK_eq, hJ_eq, hN_eq⟩ := half_sub_add_cast_eq hle heven
   have hJm1_cast : (((N - twoS) / 2 + ((N + twoS) / 2 - 1) : ℕ) : ℝ) =
@@ -358,7 +358,7 @@ private lemma three_way_cone_split (a b c d_ : ℝ) :
     · exact Or.inl ⟨by linarith, h1⟩
     · exact Or.inr (Or.inr ⟨hac, by linarith⟩)
 
-/-- **Generic `r = 3` V-rep = H-rep (`Sec. 4.3`, `Eq. (31)`, Appendix A.1)**: under
+/-- **Generic `r = 3` V-rep = H-rep (`Sec. 4.3`, `Eq. (43)`, Appendix A.1)**: under
 `SatisfiesStability N twoS d 3`, nonnegative antitone `w : Fin 3 → ℝ` with `w 0 + w 1 + w 2 = 1`,
 `lam ∈ spectralPolytopeVRep N twoS d 3 w ↔ SatisfiesGenericR3Constraints N twoS d w lam`. -/
 theorem generic_r3_vrep_iff_hrep {N twoS d : ℕ} (hstab : SatisfiesStability N twoS d 3)
@@ -374,10 +374,10 @@ theorem generic_r3_vrep_iff_hrep {N twoS d : ℕ} (hstab : SatisfiesStability N 
   let J := (N + twoS) / 2
   let v₁ := genericV3_1 N twoS (d' + 1) w
   let v₂ := genericV3_2 N twoS (d' + 1) w
-  let v₃ := genericV3_3 N twoS (d' + 1) w
-  let v₄ := genericV3_4 N twoS (d' + 1) w
-  let v₅ := genericV3_5 N twoS (d' + 1) w
-  let v₆ := genericV3_6 N twoS (d' + 1) w
+  let v₃ := genericV33 N twoS (d' + 1) w
+  let v₄ := genericV34 N twoS (d' + 1) w
+  let v₅ := genericV35 N twoS (d' + 1) w
+  let v₆ := genericV36 N twoS (d' + 1) w
   let V : Finset (Fin (d' + 1) → ℝ) := {v₁, v₂, v₃, v₄, v₅, v₆}
   have hv_mem_gen : ∀ v ∈ V, v ∈ generatingVertices N twoS (d' + 1) 3 w := by
     rw [generatingVertices_generic_three hstab hwsum]

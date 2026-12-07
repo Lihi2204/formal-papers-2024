@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuhui Chen, Michael C. Dallaston,
    "Wavespeed selection and interstitial gap formation in an acid-mediated cancer invasion
-   model", arXiv:2411.12232 (v1), https://arxiv.org/abs/2411.12232v1. Original paper copyright (c)
+   model", arXiv:2411.12232 (v2), https://arxiv.org/abs/2411.12232v2. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,11 +20,11 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 /-!
-# Subcritical Intermediate Region (`arXiv:2411.12232v1`)
+# Subcritical Intermediate Region (`arXiv:2411.12232v2`)
 
 This module formalizes under standard Lean axioms the subcritical intermediate asymptotic
 region (`c = 2 - δ`, `0 < δ ≪ 1`, `z - z₀ = O(δ^{-1/2})`) of the acid-mediated cancer invasion
-traveling-wave problem studied by Chen and Dallaston (`arXiv:2411.12232v1`).
+traveling-wave problem studied by Chen and Dallaston (`arXiv:2411.12232v2`).
 
 We formalize both the exact spiral ODE `(2 - δ) U_M' + U_M'' + U_M = 0` (`IsIntermediateLinearSol`
 and `exactIntermediateProfile`) and the leading-order matched profile

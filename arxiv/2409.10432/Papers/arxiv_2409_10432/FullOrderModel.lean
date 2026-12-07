@@ -10,7 +10,10 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.MeasureTheory.Integral.MovingBoundaryLeibniz
+import PaperLib.MeasureTheory.Integral.MovingBoundaryLeibniz
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.LinearAlgebra.Matrix.Symmetric
 public import Papers.arxiv_2409_10432.Defs
 
 /-!

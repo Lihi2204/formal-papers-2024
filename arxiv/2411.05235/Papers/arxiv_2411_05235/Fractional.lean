@@ -16,6 +16,8 @@ public import Papers.arxiv_2411_05235.Model
 
 import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Papers.arxiv_2411_05235.FractionalChain
+import Papers.arxiv_2411_05235.FractionalKernels
 
 /-!
 # Qualitative Analysis of the Caputo Fractional AMR Reversal Model
@@ -91,7 +93,7 @@ and Valencia (`arXiv:2411.05235v1`) for the Caputo fractional antimicrobial-resi
 * Extinction theorem and quadratic Lyapunov bound (`main.tex:517-541`):
   `fracLyapunovOp_sq_div_two_le`, `fracLyapunovOp_linear_eq`, `frac_extinction`,
   `frac_extinction_Ioo_N`.
-* Persistence theorem and Volterra–Goh Lyapunov bound (`main.tex:542-567`, `\eqref{lims}`):
+* Persistence theorem and Volterra–Goh Lyapunov bound (`main.tex:542-567`, Eq. (10)):
   `fracEndemicLyapunov`, `fracLyapunovOp_fracEndemicLyapunov_le`, `frac_persistence`,
   `frac_persistence_Ioo_N`.
 
@@ -155,22 +157,6 @@ private lemma continuousOn_amrDrift_comp_of_pos {N μ γ β ε : ℝ} {s : Set �
     continuousOn_const.add (continuousOn_const.mul hR)
   exact ((continuousOn_const.mul (hR.div hden fun t ht ↦ (hpole t ht).ne')).mul
     (continuousOn_const.sub hR)).sub (continuousOn_const.mul hR)
-
-private lemma caputoDeriv_eq_amrDrift_of_solvesCaputoIVPOn {α N μ γ β ε R₀ T t : ℝ} {R : ℝ → ℝ}
-    (hα0 : 0 < α) (hα1 : α < 1) (hε : 0 ≤ ε)
-    (hsol : ODE.SolvesCaputoIVPOn α (amrDrift N μ γ β ε) R₀ T R)
-    (hR_c1 : ContDiffOn ℝ 1 R (Ico 0 T)) (hR_nn : ∀ s ∈ Ico 0 T, 0 ≤ R s)
-    (ht : t ∈ Ioo 0 T) :
-    caputoDeriv α 0 R t = amrDrift N μ γ β ε (R t) := by
-  have hfx : ContinuousOn (amrDrift N μ γ β ε ∘ R) (Ico 0 T) :=
-    continuousOn_amrDrift_comp_of_pos hsol.continuousOn fun s hs ↦
-      by linarith [mul_nonneg hε (hR_nn s hs)]
-  let b : ℝ := (t + T) / 2
-  have htb : t < b := by dsimp [b]; linarith [ht.2]
-  have hbT : b < T := by dsimp [b]; linarith [ht.2]
-  have hsub : Icc 0 b ⊆ Ico 0 T := fun s hs ↦ ⟨hs.1, hs.2.trans_lt hbT⟩
-  exact ODE.caputoDeriv_eq_of_solvesCaputoIVPOn_of_continuousOn hα0 hα1 hsol hfx hbT
-    (hR_c1.mono hsub) ⟨ht.1, htb⟩
 
 /-- When `N > 0`, `μ > 0`, `γ ≥ 0`, `β > 0`, `ε ≥ 0`, and `1 < fracThreshold N μ γ β`, the
 fractional endemic equilibrium `fracEndemicEquilibrium N μ γ β ε` lies strictly in `(0, N)`. -/
@@ -362,29 +348,86 @@ theorem hasDerivAt_fracEndemicLyapunov {ξ R : ℝ} (hξ : 0 < ξ) (hR : 0 < R) 
     exact hp.congr_deriv (by field_simp)
   exact hd.congr_of_eventuallyEq heq
 
+private lemma riemannLiouvilleIntegrable_deriv_comp_of_solvesCaputoIVPOn
+    {α N μ γ β ε R₀ T t : ℝ} {R V V' : ℝ → ℝ}
+    (hα0 : 0 < α) (hα1 : α < 1) (hε : 0 ≤ ε)
+    (hsol : ODE.SolvesCaputoIVPOn α (amrDrift N μ γ β ε) R₀ T R)
+    (hR_nn : ∀ s ∈ Ico 0 T, 0 ≤ R s) (ht : t ∈ Ioo 0 T)
+    (hVR_c1 : ContDiffOn ℝ 1 (V ∘ R) (Ioo 0 T))
+    (hV'_cont : ContinuousOn (V' ∘ R) (Icc 0 t))
+    (hV'_deriv : ∀ s ∈ Ioo 0 t, HasDerivAt V (V' (R s)) (R s)) :
+    RiemannLiouvilleIntegrable (1 - α) 0 (deriv (V ∘ R)) t := by
+  obtain ⟨hR_c1, hR_bd, _, _⟩ :=
+    contDiffOn_Ioo_and_rpow_bound_of_solvesCaputoIVPOn hα0 hα1 hε hsol hR_nn
+  obtain ⟨K, hK, hK_bd⟩ := hR_bd t ht
+  obtain ⟨M₀, hM₀⟩ := isCompact_Icc.exists_bound_of_continuousOn hV'_cont
+  let M : ℝ := max M₀ 0
+  have hM : 0 ≤ M := le_max_right _ _
+  have hder_cont : ContinuousOn (deriv (V ∘ R)) (Ioo 0 t) :=
+    (hVR_c1.continuousOn_derivWithin isOpen_Ioo.uniqueDiffOn le_rfl).mono
+      (Ioo_subset_Ioo_right ht.2.le) |>.congr fun s hs ↦
+        (derivWithin_of_isOpen isOpen_Ioo ⟨hs.1, hs.2.trans ht.2⟩).symm
+  have hder_bd : ∀ s ∈ Ioo 0 t, |deriv (V ∘ R) s| ≤ (M * K) * s ^ (α - 1) := by
+    intro s hs
+    have hsT : s ∈ Ioo 0 T := ⟨hs.1, hs.2.trans ht.2⟩
+    have hdR : HasDerivAt R (deriv R s) s :=
+      ((hR_c1 s hsT).contDiffAt (isOpen_Ioo.mem_nhds hsT)).differentiableAt one_ne_zero
+        |>.hasDerivAt
+    have hdVR : HasDerivAt (V ∘ R) (V' (R s) * deriv R s) s := (hV'_deriv s hs).comp s hdR
+    rw [hdVR.deriv, abs_mul]
+    have hV'_le : |V' (R s)| ≤ M :=
+      (Real.norm_eq_abs _ ▸ hM₀ s ⟨hs.1.le, hs.2.le⟩).trans (le_max_left _ _)
+    calc |V' (R s)| * |deriv R s| ≤ M * (K * s ^ (α - 1)) :=
+          mul_le_mul hV'_le (hK_bd s hs) (abs_nonneg _) hM
+      _ = (M * K) * s ^ (α - 1) := by ring
+  exact riemannLiouvilleIntegrable_of_abs_le_rpow hα0 hα1 ht.1.le (mul_nonneg hM hK) hder_cont
+    hder_bd
+
+private lemma fracLyapunovOp_fracPositivityLyapunov_le_mul_amrDrift
+    {α N μ γ β ε R₀ T t : ℝ} {R : ℝ → ℝ}
+    (hα0 : 0 < α) (hα1 : α < 1) (hε : 0 ≤ ε)
+    (hsol : ODE.SolvesCaputoIVPOn α (amrDrift N μ γ β ε) R₀ T R)
+    (hR_pos : ∀ s ∈ Ico 0 T, 0 < R s) (ht : t ∈ Ioo 0 T) :
+    fracLyapunovOp α (fracPositivityLyapunov ∘ R) t ≤
+      (1 - 1 / R t) * amrDrift N μ γ β ε (R t) := by
+  have hcc : Icc 0 t ⊆ Ico 0 T := fun s hs ↦ ⟨hs.1, hs.2.trans_lt ht.2⟩
+  have hRt_pos : 0 < R t := hR_pos t ⟨ht.1.le, ht.2⟩
+  have hR_nn : ∀ s ∈ Ico 0 T, 0 ≤ R s := fun s hs ↦ (hR_pos s hs).le
+  obtain ⟨hR_c1, _, hR_rl, hR_cap⟩ :=
+    contDiffOn_Ioo_and_rpow_bound_of_solvesCaputoIVPOn hα0 hα1 hε hsol hR_nn
+  have hVR_cont : ContinuousOn (fracPositivityLyapunov ∘ R) (Icc 0 t) :=
+    ((hsol.continuousOn.mono hcc).sub continuousOn_const).sub
+      (Real.continuousOn_log.comp (hsol.continuousOn.mono hcc)
+        fun s hs ↦ (hR_pos s (hcc hs)).ne')
+  have hVR_c1 : ContDiffOn ℝ 1 (fracPositivityLyapunov ∘ R) (Ioo 0 T) :=
+    (((hR_c1.sub contDiffOn_const).sub
+      (Real.contDiffOn_log.comp hR_c1 fun s hs ↦ (hR_pos s (Ioo_subset_Ico_self hs)).ne'))).congr
+      fun _ _ ↦ rfl
+  have hV'_cont : ContinuousOn ((fun r : ℝ ↦ 1 - 1 / r) ∘ R) (Icc 0 t) :=
+    continuousOn_const.sub (continuousOn_const.div (hsol.continuousOn.mono hcc)
+      fun s hs ↦ (hR_pos s (hcc hs)).ne')
+  have hVR_rl : RiemannLiouvilleIntegrable (1 - α) 0 (deriv (fracPositivityLyapunov ∘ R)) t :=
+    riemannLiouvilleIntegrable_deriv_comp_of_solvesCaputoIVPOn hα0 hα1 hε hsol hR_nn ht hVR_c1
+      hV'_cont fun s hs ↦ hasDerivAt_fracPositivityLyapunov
+        (hR_pos s ⟨hs.1.le, hs.2.trans ht.2⟩).ne'
+  have hchain := caputoDeriv_comp_convex_le_of_open hα0 hα1 ht (hsol.continuousOn.mono hcc) hR_c1
+    (hR_rl t ht) (fun s hs ↦ hR_pos s (hcc hs)) convexOn_fracPositivityLyapunov hVR_cont hVR_c1
+    hVR_rl (hasDerivAt_fracPositivityLyapunov hRt_pos.ne')
+  rw [fracLyapunovOp_apply, ← hR_cap t ht]
+  exact hchain
+
 /-- Uniform Caputo Lyapunov bound for `fracPositivityLyapunov` valid for all `ε ≥ 0` along any
-positive $C^1([0, T))$ solution of the fractional AMR equation (`0 < α < 1`):
+positive Volterra–Caputo solution of the fractional AMR equation (`0 < α < 1`):
 `fracLyapunovOp α (fracPositivityLyapunov ∘ R) t ≤ β * ((N - 1) / 2) ^ 2 + γ + μ`. -/
 theorem fracLyapunovOp_fracPositivityLyapunov_le {α N μ γ β ε R₀ T t : ℝ} {R : ℝ → ℝ}
     (hα0 : 0 < α) (hα1 : α < 1) (hγμ : 0 ≤ γ + μ) (hβ : 0 ≤ β) (hε : 0 ≤ ε)
     (hsol : ODE.SolvesCaputoIVPOn α (amrDrift N μ γ β ε) R₀ T R)
-    (hR_c1 : ContDiffOn ℝ 1 R (Ico 0 T)) (hR_pos : ∀ s ∈ Ico 0 T, 0 < R s)
-    (ht : t ∈ Ioo 0 T) :
+    (hR_pos : ∀ s ∈ Ico 0 T, 0 < R s) (ht : t ∈ Ioo 0 T) :
     fracLyapunovOp α (fracPositivityLyapunov ∘ R) t ≤ β * ((N - 1) / 2) ^ 2 + γ + μ := by
-  have hcc : Icc 0 t ⊆ Ico 0 T := fun s hs ↦ ⟨hs.1, hs.2.trans_lt ht.2⟩
   have hRt_pos : 0 < R t := hR_pos t ⟨ht.1.le, ht.2⟩
-  have hVR_c1 : ContDiffOn ℝ 1 (fracPositivityLyapunov ∘ R) (Icc 0 t) :=
-    (((hR_c1.mono hcc).sub contDiffOn_const).sub
-      (Real.contDiffOn_log.comp (hR_c1.mono hcc) fun s hs ↦ (hR_pos s (hcc hs)).ne')).congr
-      fun _ _ ↦ rfl
-  have hchain := ODE.caputoDeriv_comp_convex_le hα0 hα1 ht.1 (hR_c1.mono hcc)
-    (fun s hs ↦ hR_pos s (hcc hs)) convexOn_fracPositivityLyapunov hVR_c1
-    (hasDerivAt_fracPositivityLyapunov hRt_pos.ne')
-  have hcap := caputoDeriv_eq_amrDrift_of_solvesCaputoIVPOn hα0 hα1 hε hsol hR_c1
-    (fun s hs ↦ (hR_pos s hs).le) ht
-  rw [fracLyapunovOp_apply]
-  refine hchain.trans ?_
-  rw [hcap, amrDrift_apply]
+  refine (fracLyapunovOp_fracPositivityLyapunov_le_mul_amrDrift hα0 hα1 hε hsol hR_pos ht).trans
+    ?_
+  rw [amrDrift_apply]
   have hden : 1 ≤ 1 + ε * R t := by linarith [mul_nonneg hε hRt_pos.le]
   have hrew : (1 - 1 / R t) * (β * (R t / (1 + ε * R t)) * (N - R t) - (γ + μ) * R t) =
       β * (((R t - 1) * (N - R t)) / (1 + ε * R t)) - (γ + μ) * R t + (γ + μ) := by
@@ -402,24 +445,13 @@ theorem fracLyapunovOp_fracPositivityLyapunov_le {α N μ γ β ε R₀ T t : �
 theorem fracLyapunovOp_fracPositivityLyapunov_le_of_one_le {α N μ γ β ε R₀ T t : ℝ} {R : ℝ → ℝ}
     (hα0 : 0 < α) (hα1 : α < 1) (hN : 0 ≤ N) (hγμ : 0 ≤ γ + μ) (hβ : 0 ≤ β) (hε : 1 ≤ ε)
     (hsol : ODE.SolvesCaputoIVPOn α (amrDrift N μ γ β ε) R₀ T R)
-    (hR_c1 : ContDiffOn ℝ 1 R (Ico 0 T)) (hR_pos : ∀ s ∈ Ico 0 T, 0 < R s)
-    (ht : t ∈ Ioo 0 T) :
+    (hR_pos : ∀ s ∈ Ico 0 T, 0 < R s) (ht : t ∈ Ioo 0 T) :
     fracLyapunovOp α (fracPositivityLyapunov ∘ R) t ≤ β * N + β + γ + μ := by
-  have hcc : Icc 0 t ⊆ Ico 0 T := fun s hs ↦ ⟨hs.1, hs.2.trans_lt ht.2⟩
   have hRt_pos : 0 < R t := hR_pos t ⟨ht.1.le, ht.2⟩
   have hε0 : 0 ≤ ε := by linarith
-  have hVR_c1 : ContDiffOn ℝ 1 (fracPositivityLyapunov ∘ R) (Icc 0 t) :=
-    (((hR_c1.mono hcc).sub contDiffOn_const).sub
-      (Real.contDiffOn_log.comp (hR_c1.mono hcc) fun s hs ↦ (hR_pos s (hcc hs)).ne')).congr
-      fun _ _ ↦ rfl
-  have hchain := ODE.caputoDeriv_comp_convex_le hα0 hα1 ht.1 (hR_c1.mono hcc)
-    (fun s hs ↦ hR_pos s (hcc hs)) convexOn_fracPositivityLyapunov hVR_c1
-    (hasDerivAt_fracPositivityLyapunov hRt_pos.ne')
-  have hcap := caputoDeriv_eq_amrDrift_of_solvesCaputoIVPOn hα0 hα1 hε0 hsol hR_c1
-    (fun s hs ↦ (hR_pos s hs).le) ht
-  rw [fracLyapunovOp_apply]
-  refine hchain.trans ?_
-  rw [hcap, amrDrift_apply]
+  refine (fracLyapunovOp_fracPositivityLyapunov_le_mul_amrDrift hα0 hα1 hε0 hsol hR_pos ht).trans
+    ?_
+  rw [amrDrift_apply]
   have hden_pos : 0 < 1 + ε * R t := by linarith [mul_nonneg hε0 hRt_pos.le]
   have hrew : (1 - 1 / R t) * (β * (R t / (1 + ε * R t)) * (N - R t) - (γ + μ) * R t) =
       β * (((R t - 1) * (N - R t)) / (1 + ε * R t)) - (γ + μ) * R t + (γ + μ) := by
@@ -438,14 +470,24 @@ theorem fracLyapunovOp_sq_div_two_le {α N μ γ β ε R₀ T t : ℝ} {R : ℝ 
     (hα0 : 0 < α) (hα1 : α < 1) (hμ : 0 < μ) (hγ : 0 ≤ γ) (hβ : 0 ≤ β) (hε : 0 ≤ ε)
     (hden_ne : β + ε * (γ + μ) ≠ 0) (hK : fracThreshold N μ γ β < 1)
     (hsol : ODE.SolvesCaputoIVPOn α (amrDrift N μ γ β ε) R₀ T R)
-    (hR_c1 : ContDiffOn ℝ 1 R (Ico 0 T)) (hR_nn : ∀ s ∈ Ico 0 T, 0 ≤ R s)
-    (ht : t ∈ Ioo 0 T) :
+    (hR_nn : ∀ s ∈ Ico 0 T, 0 ≤ R s) (ht : t ∈ Ioo 0 T) :
     fracLyapunovOp α (fun s ↦ (R s) ^ 2 / 2) t ≤
       -(R t) ^ 2 * ((β + ε * (γ + μ)) / (1 + ε * R t)) *
         (|fracEndemicEquilibrium N μ γ β ε| + R t) := by
   have hcc : Icc 0 t ⊆ Ico 0 T := fun s hs ↦ ⟨hs.1, hs.2.trans_lt ht.2⟩
   have hRt_nn : 0 ≤ R t := hR_nn t ⟨ht.1.le, ht.2⟩
-  have hsq := ODE.caputoDeriv_sub_sq_le hα0 hα1 ht.1 (hR_c1.mono hcc) 0
+  obtain ⟨hR_c1, _, hR_rl, hR_cap⟩ :=
+    contDiffOn_Ioo_and_rpow_bound_of_solvesCaputoIVPOn hα0 hα1 hε hsol hR_nn
+  have hVR_c1 : ContDiffOn ℝ 1 ((fun r : ℝ ↦ (r - 0) ^ 2) ∘ R) (Ioo 0 T) :=
+    (hR_c1.sub contDiffOn_const).pow 2
+  have hVR_rl :
+      RiemannLiouvilleIntegrable (1 - α) 0 (deriv (fun s ↦ (R s - 0) ^ 2)) t :=
+    riemannLiouvilleIntegrable_deriv_comp_of_solvesCaputoIVPOn (V' := fun r : ℝ ↦ 2 * r)
+      hα0 hα1 hε hsol hR_nn ht hVR_c1
+      ((continuousOn_const (c := (2 : ℝ))).mul (hsol.continuousOn.mono hcc)) fun s _ ↦
+        (((hasDerivAt_id' (R s)).sub_const 0).pow 2).congr_deriv (by simp)
+  have hsq := caputoDeriv_sub_sq_le_of_open hα0 hα1 ht (hsol.continuousOn.mono hcc) hR_c1
+    (hR_rl t ht) 0 hVR_rl
   have hhalf : fracLyapunovOp α (fun s ↦ (R s) ^ 2 / 2) t =
       (1 / 2 : ℝ) * caputoDeriv α 0 (fun s ↦ (R s - 0) ^ 2) t := by
     rw [fracLyapunovOp_apply, caputoDeriv_def, caputoDeriv_def, ← smul_eq_mul,
@@ -454,7 +496,7 @@ theorem fracLyapunovOp_sq_div_two_le {α N μ γ β ε R₀ T t : ℝ} {R : ℝ 
     simp only [sub_zero, div_eq_mul_inv, Pi.smul_apply, smul_eq_mul]
     rw [deriv_mul_const_field]
     ring
-  have hcap := caputoDeriv_eq_amrDrift_of_solvesCaputoIVPOn hα0 hα1 hε hsol hR_c1 hR_nn ht
+  have hcap := hR_cap t ht
   have hpole : 1 + ε * R t ≠ 0 := by linarith [mul_nonneg hε hRt_nn]
   have hgm : 0 < γ + μ := by linarith
   have hβN : β * N < γ + μ := by rwa [fracThreshold_def, div_lt_one hgm] at hK
@@ -477,12 +519,11 @@ theorem fracLyapunovOp_linear_eq {α N μ γ β ε R₀ T t : ℝ} {R : ℝ → 
     (hα0 : 0 < α) (hα1 : α < 1) (hμ : 0 < μ) (hγ : 0 ≤ γ) (hβ : 0 ≤ β) (hε : 0 ≤ ε)
     (hden_ne : β + ε * (γ + μ) ≠ 0) (hK : fracThreshold N μ γ β < 1)
     (hsol : ODE.SolvesCaputoIVPOn α (amrDrift N μ γ β ε) R₀ T R)
-    (hR_c1 : ContDiffOn ℝ 1 R (Ico 0 T)) (hR_nn : ∀ s ∈ Ico 0 T, 0 ≤ R s)
-    (ht : t ∈ Ioo 0 T) :
+    (hR_nn : ∀ s ∈ Ico 0 T, 0 ≤ R s) (ht : t ∈ Ioo 0 T) :
     fracLyapunovOp α R t =
       -R t * ((β + ε * (γ + μ)) / (1 + ε * R t)) *
         (|fracEndemicEquilibrium N μ γ β ε| + R t) := by
-  have hcap := caputoDeriv_eq_amrDrift_of_solvesCaputoIVPOn hα0 hα1 hε hsol hR_c1 hR_nn ht
+  have hcap := caputoDeriv_eq_amrDrift_of_solvesCaputoIVPOn hα0 hα1 hε hsol hR_nn ht
   have hpole : 1 + ε * R t ≠ 0 := by linarith [mul_nonneg hε (hR_nn t ⟨ht.1.le, ht.2⟩)]
   have hgm : 0 < γ + μ := by linarith
   have hβN : β * N < γ + μ := by rwa [fracThreshold_def, div_lt_one hgm] at hK
@@ -494,15 +535,14 @@ theorem fracLyapunovOp_linear_eq {α N μ γ β ε R₀ T t : ℝ} {R : ℝ → 
   ring
 
 /-- Endemic Volterra–Goh Caputo Lyapunov inequality (`main.tex:558-564`): when `1 < fracThreshold`,
-along any positive $C^1([0, T))$ solution `R` of the fractional AMR equation,
+along any positive Volterra–Caputo solution `R` of the fractional AMR equation,
 `fracLyapunovOp α (fracEndemicLyapunov ξ_f ∘ R) t ≤
   -(R t - ξ_f) ^ 2 * (β + ε * (γ + μ)) / (1 + ε * R t)`. -/
 theorem fracLyapunovOp_fracEndemicLyapunov_le {α N μ γ β ε R₀ T t : ℝ} {R : ℝ → ℝ}
     (hα0 : 0 < α) (hα1 : α < 1) (hN : 0 < N) (hμ : 0 < μ) (hγ : 0 ≤ γ) (hβ : 0 < β)
     (hε : 0 ≤ ε) (hK : 1 < fracThreshold N μ γ β)
     (hsol : ODE.SolvesCaputoIVPOn α (amrDrift N μ γ β ε) R₀ T R)
-    (hR_c1 : ContDiffOn ℝ 1 R (Ico 0 T)) (hR_pos : ∀ s ∈ Ico 0 T, 0 < R s)
-    (ht : t ∈ Ioo 0 T) :
+    (hR_pos : ∀ s ∈ Ico 0 T, 0 < R s) (ht : t ∈ Ioo 0 T) :
     fracLyapunovOp α (fracEndemicLyapunov (fracEndemicEquilibrium N μ γ β ε) ∘ R) t ≤
       -(R t - fracEndemicEquilibrium N μ γ β ε) ^ 2 * (β + ε * (γ + μ)) / (1 + ε * R t) := by
   let ξ_f : ℝ := fracEndemicEquilibrium N μ γ β ε
@@ -510,24 +550,40 @@ theorem fracLyapunovOp_fracEndemicLyapunov_le {α N μ γ β ε R₀ T t : ℝ} 
   have hξ_pos : 0 < ξ_f := hξ_mem.1
   have hcc : Icc 0 t ⊆ Ico 0 T := fun s hs ↦ ⟨hs.1, hs.2.trans_lt ht.2⟩
   have hRt_pos : 0 < R t := hR_pos t ⟨ht.1.le, ht.2⟩
-  have hVR_c1 : ContDiffOn ℝ 1 (fracEndemicLyapunov ξ_f ∘ R) (Icc 0 t) := by
-    have hlog_c1 : ContDiffOn ℝ 1
-        (fun s ↦ R s - ξ_f - ξ_f * Real.log (R s / ξ_f)) (Icc 0 t) :=
-      ((hR_c1.mono hcc).sub contDiffOn_const).sub
-        (contDiffOn_const.mul (Real.contDiffOn_log.comp
-          ((hR_c1.mono hcc).div_const ξ_f) fun s hs ↦
+  have hR_nn : ∀ s ∈ Ico 0 T, 0 ≤ R s := fun s hs ↦ (hR_pos s hs).le
+  obtain ⟨hR_c1, _, hR_rl, hR_cap⟩ :=
+    contDiffOn_Ioo_and_rpow_bound_of_solvesCaputoIVPOn hα0 hα1 hε hsol hR_nn
+  have hVR_cont : ContinuousOn (fracEndemicLyapunov ξ_f ∘ R) (Icc 0 t) := by
+    have hlog_cont : ContinuousOn (fun s ↦ R s - ξ_f - ξ_f * Real.log (R s / ξ_f)) (Icc 0 t) :=
+      ((hsol.continuousOn.mono hcc).sub continuousOn_const).sub
+        (continuousOn_const.mul (Real.continuousOn_log.comp
+          ((hsol.continuousOn.mono hcc).div_const ξ_f) fun s hs ↦
             div_ne_zero (hR_pos s (hcc hs)).ne' hξ_pos.ne'))
-    exact hlog_c1.congr fun s hs ↦ fracEndemicLyapunov_of_ne_zero (hR_pos s (hcc hs)).ne'
-  have hchain := ODE.caputoDeriv_comp_convex_le hα0 hα1 ht.1 (hR_c1.mono hcc)
-    (fun s hs ↦ hR_pos s (hcc hs)) (convexOn_fracEndemicLyapunov hξ_pos) hVR_c1
-    (hasDerivAt_fracEndemicLyapunov hξ_pos hRt_pos)
-  have hcap := caputoDeriv_eq_amrDrift_of_solvesCaputoIVPOn hα0 hα1 hε hsol hR_c1
-    (fun s hs ↦ (hR_pos s hs).le) ht
+    exact hlog_cont.congr fun s hs ↦ fracEndemicLyapunov_of_ne_zero (hR_pos s (hcc hs)).ne'
+  have hVR_c1 : ContDiffOn ℝ 1 (fracEndemicLyapunov ξ_f ∘ R) (Ioo 0 T) := by
+    have hlog_c1 : ContDiffOn ℝ 1
+        (fun s ↦ R s - ξ_f - ξ_f * Real.log (R s / ξ_f)) (Ioo 0 T) :=
+      (hR_c1.sub contDiffOn_const).sub
+        (contDiffOn_const.mul (Real.contDiffOn_log.comp (hR_c1.div_const ξ_f) fun s hs ↦
+          div_ne_zero (hR_pos s (Ioo_subset_Ico_self hs)).ne' hξ_pos.ne'))
+    exact hlog_c1.congr fun s hs ↦
+      fracEndemicLyapunov_of_ne_zero (hR_pos s (Ioo_subset_Ico_self hs)).ne'
+  have hV'_cont : ContinuousOn ((fun r : ℝ ↦ 1 - ξ_f / r) ∘ R) (Icc 0 t) :=
+    continuousOn_const.sub (continuousOn_const.div (hsol.continuousOn.mono hcc)
+      fun s hs ↦ (hR_pos s (hcc hs)).ne')
+  have hVR_rl :
+      RiemannLiouvilleIntegrable (1 - α) 0 (deriv (fracEndemicLyapunov ξ_f ∘ R)) t :=
+    riemannLiouvilleIntegrable_deriv_comp_of_solvesCaputoIVPOn hα0 hα1 hε hsol hR_nn ht hVR_c1
+      hV'_cont fun s hs ↦ hasDerivAt_fracEndemicLyapunov hξ_pos
+        (hR_pos s ⟨hs.1.le, hs.2.trans ht.2⟩)
+  have hchain := caputoDeriv_comp_convex_le_of_open hα0 hα1 ht (hsol.continuousOn.mono hcc) hR_c1
+    (hR_rl t ht) (fun s hs ↦ hR_pos s (hcc hs)) (convexOn_fracEndemicLyapunov hξ_pos) hVR_cont
+    hVR_c1 hVR_rl (hasDerivAt_fracEndemicLyapunov hξ_pos hRt_pos)
   have hpole : 1 + ε * R t ≠ 0 := by linarith [mul_nonneg hε hRt_pos.le]
   have hden_ne : β + ε * (γ + μ) ≠ 0 := by positivity
   rw [fracLyapunovOp_apply]
   refine hchain.trans_eq ?_
-  rw [hcap, amrDrift_eq_mul_sub_fracEndemic hpole hden_ne]
+  rw [hR_cap t ht, amrDrift_eq_mul_sub_fracEndemic hpole hden_ne]
   change (1 - ξ_f / R t) * (R t * ((β + ε * (γ + μ)) / (1 + ε * R t)) * (ξ_f - R t)) =
     -(R t - ξ_f) ^ 2 * (β + ε * (γ + μ)) / (1 + ε * R t)
   field_simp [hRt_pos.ne', hpole]
@@ -868,7 +924,7 @@ theorem frac_persistence_Ioo_N {α N μ γ β ε R₀ : ℝ} {R : ℝ → ℝ}
   exact ⟨fracEndemicEquilibrium_mem_Ioo hN hμ hγ hβ_pos hε hK,
     ((existsUnique_and_tendsto_endemic_of_pos hα0 hα1 hN hμ hγ hε hK hR₀.1).2 R hsol).2⟩
 
-/-- Global persistence on `(0, fracThreshold N μ γ β)` (`main.tex:542-548`, `\eqref{lims}`):
+/-- Global persistence on `(0, fracThreshold N μ γ β)` (`main.tex:542-548`, Eq. (10)):
 when `1 < fracThreshold N μ γ β` and `(β * N - γ - μ) / (β * N) - β / (γ + μ) < ε`, the endemic
 equilibrium `ξ_f` lies strictly in `(0, fracThreshold N μ γ β)`, and for every
 `R₀ ∈ (0, fracThreshold N μ γ β)` there exists a unique global Volterra–Caputo trajectory remaining

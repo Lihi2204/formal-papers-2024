@@ -902,7 +902,7 @@ end BoundedNCompactness
 
 section MainTheorem
 
-private lemma isCompact_closure_goodTrajectorySet {M d m : ℕ} (sys : PdmpSystem M d m)
+lemma isCompact_closure_goodTrajectorySet {M d m : ℕ} (sys : PdmpSystem M d m)
     {L : ℝ} (hL : 0 < L) :
     IsCompact (closure (⋃ (N : ℕ) (_ : 1 ≤ N), pdmpSamplePath sys N '' goodEvent sys L N)) := by
   let _ : MetricSpace (PdmpTrajectory sys) :=

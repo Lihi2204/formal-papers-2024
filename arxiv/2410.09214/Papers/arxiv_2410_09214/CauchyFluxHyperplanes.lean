@@ -14,16 +14,14 @@ public import Papers.arxiv_2410_09214.CauchyFluxCubeSlices
 /-!
 # Hyperplane Integrability and Two-Sided Cube Localization of Cauchy Fluxes
 
-This module formalizes Lemmas 7.14 and 7.15 (`\label{lem:hyperplane_integrable}` and
-`\label{cor:cube_localisation2}`) of Gui-Qiang G. Chen, Christopher Irving, and Monica Torres,
+This module formalizes Lemmas 7.14 and 7.15 of Gui-Qiang G. Chen, Christopher Irving, and Monica
+Torres,
 *Extended Divergence-Measure Fields, the Gauss-Green Formula and Cauchy Fluxes*
 (`arXiv:2410.09214v1`), building on `CauchyFluxCubeSlices` under standard Lean axioms.
 
 ## Main declarations & source correspondence
 
-- **Hyperplane flux integrability and global two-sided identity** (Lemma 7.14,
-  `\label{lem:hyperplane_integrable}`, `\label{eq:hyperplane_twosided}`,
-  `\label{eq:hyperplane_flux_map}`, `\label{eq:hyperplane_integral_bound}`, lines 3254–3335):
+- **Hyperplane flux integrability and global two-sided identity** (Lemma 7.14, lines 3254–3335):
   `badHyperplaneSetK`, `measurableSet_badHyperplaneSetK`, `volume_badHyperplaneSetK`,
   `badHyperplaneSetMu_union_sigma_subset_badHyperplaneSetK`,
   `extendedCauchyFluxMeasure_coordHalfSpacePos_eq_neg`,
@@ -32,8 +30,7 @@ This module formalizes Lemmas 7.14 and 7.15 (`\label{lem:hyperplane_integrable}`
   `integral_abs_hyperplaneFluxMap_le`, `integral_abs_hyperplaneFluxMap_le_real`,
   `abs_integral_hyperplaneFluxMap_le_real`, `aestronglyMeasurable_extendedCauchyFluxMeasure_pos`,
   `integrable_extendedCauchyFluxMeasure_pos`, `integral_abs_extendedCauchyFluxMeasure_pos_le`.
-- **Two-sided cube face localization** (Lemma 7.15, `\label{cor:cube_localisation2}`,
-  `\label{eq:cube_faces2}`, lines 3338–3361):
+- **Two-sided cube face localization** (Lemma 7.15, lines 3338–3361):
   `cauchyFluxMeasure_openCube_eq_sum_pos_faces`, `cauchyFluxMeasure_openCube_eq_neg_complement`,
   `cauchyFlux_openCube_eq_sum_pos_faces`, `cauchyFlux_openCube_eq_neg_complement`,
   `ae_translate_cauchyFlux_openCube_eq_sum_pos_faces`.
@@ -120,7 +117,7 @@ private lemma isGoodRationalShift_chosen {Ω : Set (Euc (Fin n))} (hΩ : IsOpen 
   exact hex.choose_spec
 
 /-- Canonical Borel null exceptional parameter set $\mathcal{K}_j \subseteq \mathbb{R}$ of
-Lemma 7.14 (`\label{lem:hyperplane_integrable}`), containing
+Lemma 7.14, containing
 $\mathcal{N}_{j,\mu} \cup \mathcal{M}_{j,\sigma}$ together with `cubeFluxBadSet` for all
 compactly contained cubes in a good shifted rational cube basis of `Ω`. -/
 noncomputable def badHyperplaneSetK (Ω : Set (Euc (Fin n))) (σ : SignM n)
@@ -282,8 +279,8 @@ private lemma exists_exhausting_shiftedRatCubeFamily {Ω : Set (Euc (Fin n))} (h
     · rw [hB, sUnion_range] at hΩ_sub
       exact hΩ_sub
 
-/-- **Measure-level global two-sided hyperplane identity** (Lemma 7.14,
-`\label{eq:hyperplane_twosided}`): for every $t \notin \mathcal{K}_j$,
+/-- **Measure-level global two-sided hyperplane identity** (Lemma 7.14
+): for every $t \notin \mathcal{K}_j$,
 $\mathcal{F}_{H_{j,+}^t} = -\mathcal{F}_{H_{j,-}^t}$ as signed measures. -/
 theorem extendedCauchyFluxMeasure_coordHalfSpacePos_eq_neg {Ω : Set (Euc (Fin n))} {σ : SignM n}
     {μ : Measure (Euc (Fin n))} {ℱ : Set (Euc (Fin n)) → Set (Euc (Fin n)) → ℝ}
@@ -331,8 +328,8 @@ theorem extendedCauchyFluxMeasure_coordHalfSpacePos_eq_neg {Ω : Set (Euc (Fin n
         (isConcentratedOn_iff.mp hconc_neg) A hAd.subset_compl_right hAm
     rw [hpos0, hneg0]
 
-/-- **Set-level global two-sided hyperplane identity** (Lemma 7.14,
-`\label{eq:hyperplane_twosided}`): for every $t \notin \mathcal{K}_j$ and every set $S$,
+/-- **Set-level global two-sided hyperplane identity** (Lemma 7.14
+): for every $t \notin \mathcal{K}_j$ and every set $S$,
 $\mathcal{F}_{H_{j,+}^t}(S \cap \partial H_{j,+}^t) =
 -\mathcal{F}_{H_{j,-}^t}(S \cap \partial H_{j,-}^t)$. -/
 theorem extendedCauchyFluxMeasure_coordHalfSpacePos_apply_eq_neg {Ω S : Set (Euc (Fin n))}
@@ -344,7 +341,7 @@ theorem extendedCauchyFluxMeasure_coordHalfSpacePos_apply_eq_neg {Ω S : Set (Eu
       - extendedCauchyFluxMeasure Ω ℱ (coordHalfSpaceNeg j t) (S ∩ coordHyperplane j t) := by
   rw [extendedCauchyFluxMeasure_coordHalfSpacePos_eq_neg hℱ j ht, _root_.neg_apply]
 
-/-- Zeroed hyperplane flux slice function (`\label{eq:hyperplane_flux_map}`):
+/-- Zeroed hyperplane flux slice function:
 `t ↦ extendedCauchyFluxMeasure Ω ℱ (coordHalfSpacePos j t) (S ∩ coordHyperplane j t)` outside
 `badHyperplaneSetK Ω σ μ j`, and `0` on `badHyperplaneSetK Ω σ μ j`. -/
 noncomputable def hyperplaneFluxMap (Ω : Set (Euc (Fin n))) (σ : SignM n)
@@ -639,7 +636,7 @@ theorem abs_hyperplaneFluxMap_le {Ω S : Set (Euc (Fin n))} {σ : SignM n}
       (ENNReal.toReal_mono (measure_ne_top _ _) (measure_mono inter_subset_left))
 
 /-- **Integrability of `hyperplaneFluxMap Ω σ μ ℱ j S`** for every Borel set `S`
-(Lemma 7.14, `\label{lem:hyperplane_integrable}`). -/
+(Lemma 7.14). -/
 theorem integrable_hyperplaneFluxMap {Ω S : Set (Euc (Fin n))} {σ : SignM n}
     {μ : Measure (Euc (Fin n))} {ℱ : Set (Euc (Fin n)) → Set (Euc (Fin n)) → ℝ}
     (hℱ : IsCauchyFlux Ω σ μ ℱ) (j : Fin n) (hS : MeasurableSet S) :
@@ -650,7 +647,7 @@ theorem integrable_hyperplaneFluxMap {Ω S : Set (Euc (Fin n))} {σ : SignM n}
     (measurable_hyperplaneFluxMap hℱ j hS).aestronglyMeasurable
     (ae_of_all _ fun t ↦ by simpa [Real.norm_eq_abs] using abs_hyperplaneFluxMap_le hℱ j t)
 
-/-- **Integral bound for `hyperplaneFluxMap`** (Lemma 7.14, `\label{eq:hyperplane_integral_bound}`):
+/-- **Integral bound for `hyperplaneFluxMap`** (Lemma 7.14):
 $\int_{\mathbb{R}} |\mathcal{F}_{H_{j,+}^t}(S \cap \partial H_{j,+}^t)|\,\mathrm{d}t \le
 (\mu S).\mathrm{toReal}$. -/
 theorem integral_abs_hyperplaneFluxMap_le {Ω S : Set (Euc (Fin n))} {σ : SignM n}
@@ -663,7 +660,7 @@ theorem integral_abs_hyperplaneFluxMap_le {Ω S : Set (Euc (Fin n))} {σ : SignM
     (fun t ↦ abs_hyperplaneFluxMap_le hℱ j t)).trans
     (integral_hyperplaneCollarLimit_toReal_le hℱ.isOpen_domain hℱ.isMeasureConcentratedOn_mu j hS)
 
-/-- `Measure.real` form of `\eqref{eq:hyperplane_integral_bound}`. -/
+/-- `Measure.real` form of Eq. (7.91). -/
 theorem integral_abs_hyperplaneFluxMap_le_real {Ω S : Set (Euc (Fin n))} {σ : SignM n}
     {μ : Measure (Euc (Fin n))} {ℱ : Set (Euc (Fin n)) → Set (Euc (Fin n)) → ℝ}
     (hℱ : IsCauchyFlux Ω σ μ ℱ) (j : Fin n) (hS : MeasurableSet S) :
@@ -710,7 +707,7 @@ theorem integrable_extendedCauchyFluxMeasure_pos {Ω S : Set (Euc (Fin n))} {σ 
       volume :=
   (integrable_hyperplaneFluxMap hℱ j hS).congr (hyperplaneFluxMap_ae_eq hℱ j)
 
-/-- Integral bound `\eqref{eq:hyperplane_integral_bound}` for the unzeroed hyperplane flux slice
+/-- Integral bound Eq. (7.91) for the unzeroed hyperplane flux slice
 map. -/
 theorem integral_abs_extendedCauchyFluxMeasure_pos_le {Ω S : Set (Euc (Fin n))} {σ : SignM n}
     {μ : Measure (Euc (Fin n))} {ℱ : Set (Euc (Fin n)) → Set (Euc (Fin n)) → ℝ}
@@ -742,7 +739,7 @@ private lemma goodHyperplaneMu_of_goodHyperplaneK {Ω : Set (Euc (Fin n))} {σ :
       (badHyperplaneSetMu_union_sigma_subset_badHyperplaneSetK Ω σ μ i (Or.inl h))⟩
 
 /-- **Measure-level two-sided cube face localization**
-(Lemma 7.15, `\label{cor:cube_localisation2}`, `\label{eq:cube_faces2}`): expressing
+(Lemma 7.15): expressing
 `cauchyFluxMeasure Ω ℱ (openCube a b)` purely in terms of upper half-space fluxes
 `coordHalfSpacePos`. -/
 theorem cauchyFluxMeasure_openCube_eq_sum_pos_faces {Ω : Set (Euc (Fin n))} {σ : SignM n}
@@ -765,8 +762,8 @@ theorem cauchyFluxMeasure_openCube_eq_sum_pos_faces {Ω : Set (Euc (Fin n))} {σ
     rw [h2s, neg_neg]
   rw [hneg, VectorMeasure.restrict_neg, sub_eq_add_neg]
 
-/-- **Measure-level antisymmetry between interior and exterior cube fluxes** (Lemma 7.15,
-`\label{eq:cube_faces2}`): `cauchyFluxMeasure Ω ℱ Q = - complementCauchyFluxMeasure Ω ℱ Q`. -/
+/-- **Measure-level antisymmetry between interior and exterior cube fluxes** (Lemma 7.15
+): `cauchyFluxMeasure Ω ℱ Q = - complementCauchyFluxMeasure Ω ℱ Q`. -/
 theorem cauchyFluxMeasure_openCube_eq_neg_complement {Ω : Set (Euc (Fin n))} {σ : SignM n}
     {μ : Measure (Euc (Fin n))} {ℱ : Set (Euc (Fin n)) → Set (Euc (Fin n)) → ℝ}
     (hℱ : IsCauchyFlux Ω σ μ ℱ) {a b : Fin n → ℝ} (hab : ∀ i : Fin n, a i < b i)
@@ -786,8 +783,8 @@ theorem cauchyFluxMeasure_openCube_eq_neg_complement {Ω : Set (Euc (Fin n))} {�
   rw [hneg, VectorMeasure.restrict_neg]
   abel
 
-/-- **Set-level two-sided cube face localization** (Lemma 7.15, `\label{cor:cube_localisation2}`,
-`\label{eq:cube_faces2}`). -/
+/-- **Set-level two-sided cube face localization** (Lemma 7.15
+). -/
 theorem cauchyFlux_openCube_eq_sum_pos_faces {Ω S : Set (Euc (Fin n))} {σ : SignM n}
     {μ : Measure (Euc (Fin n))} {ℱ : Set (Euc (Fin n)) → Set (Euc (Fin n)) → ℝ}
     (hℱ : IsCauchyFlux Ω σ μ ℱ) {a b : Fin n → ℝ} (hab : ∀ i : Fin n, a i < b i)
@@ -805,8 +802,8 @@ theorem cauchyFlux_openCube_eq_sum_pos_faces {Ω S : Set (Euc (Fin n))} {σ : Si
   have h2s := extendedCauchyFluxMeasure_coordHalfSpacePos_apply_eq_neg (S := S) hℱ i (hgoodK i).2
   linarith
 
-/-- **Set-level antisymmetry between interior and exterior cube fluxes** (Lemma 7.15,
-`\label{eq:cube_faces2}`). -/
+/-- **Set-level antisymmetry between interior and exterior cube fluxes** (Lemma 7.15
+). -/
 theorem cauchyFlux_openCube_eq_neg_complement {Ω S : Set (Euc (Fin n))} {σ : SignM n}
     {μ : Measure (Euc (Fin n))} {ℱ : Set (Euc (Fin n)) → Set (Euc (Fin n)) → ℝ}
     (hℱ : IsCauchyFlux Ω σ μ ℱ) {a b : Fin n → ℝ} (hab : ∀ i : Fin n, a i < b i)
@@ -823,10 +820,10 @@ theorem cauchyFlux_openCube_eq_neg_complement {Ω S : Set (Euc (Fin n))} {σ : S
     cauchyFluxMeasure_openCube_eq_neg_complement hℱ hab hQΩ hgoodK hskel,
     _root_.neg_apply]
 
-/-- **Almost-everywhere translate corollary** (Lemma 7.15, `\label{cor:cube_localisation2}`):
+/-- **Almost-everywhere translate corollary** (Lemma 7.15):
 for any cube $Q(a,b)$ and $\mathcal{L}^n$-a.e. $x \in \mathbb{R}^n$, the translated cube $x + Q$
 avoids `badHyperplaneSetK` on all faces, satisfies `HasNullCubeTwoSkeleton`, and whenever
-$x + Q \Subset \Omega$ satisfies `\eqref{eq:cube_faces2}` at both measure and Borel-set level. -/
+$x + Q \Subset \Omega$ satisfies Eq. (7.96) at both measure and Borel-set level. -/
 theorem ae_translate_cauchyFlux_openCube_eq_sum_pos_faces {Ω : Set (Euc (Fin n))} {σ : SignM n}
     {μ : Measure (Euc (Fin n))} {ℱ : Set (Euc (Fin n)) → Set (Euc (Fin n)) → ℝ}
     (hℱ : IsCauchyFlux Ω σ μ ℱ) {a b : Fin n → ℝ} (hab : ∀ i : Fin n, a i < b i) :

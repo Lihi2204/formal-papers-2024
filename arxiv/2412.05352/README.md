@@ -1,20 +1,22 @@
-# Formalization of *Vertex-Distinguishing and Sum-Distinguishing Edge Coloring of Regular Graphs* (`arXiv:2412.05352v1`)
+# Formalization of *Vertex-Distinguishing and Sum-Distinguishing Edge Coloring of Regular Graphs* (`arXiv:2412.05352v2`)
 
-Lean 4 formalization of Yuping Gao, Songling Shan, and Guanghui Wang, *"Vertex-distinguishing and sum-distinguishing edge coloring of regular graphs"*, `arXiv:2412.05352v1` (*Journal of Graph Theory*, 2026).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Yuping Gao, Songling Shan, and Guanghui Wang, *"Vertex-distinguishing and sum-distinguishing edge coloring of regular graphs"*, `arXiv:2412.05352v2` (*Journal of Graph Theory*, 2026).
 
 ## Source & Attribution
 
 - **Title**: *Vertex‐Distinguishing and Sum‐Distinguishing Edge Coloring of Regular Graphs*
 - **Author(s)**: Yuping Gao, Songling Shan, Guanghui Wang
 - **Copyright**: Copyright © 2026 Yuping Gao, Songling Shan, Guanghui Wang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2412.05352 (`arXiv:2412.05352v1`); DOI: https://doi.org/10.1002/jgt.70049; *Journal of Graph Theory*
+- **Source**: https://arxiv.org/abs/2412.05352 (`arXiv:2412.05352v2`); DOI: https://doi.org/10.1002/jgt.70049; *Journal of Graph Theory*
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All mathematical definitions, lemmas, claims, theorems, and proofs in `arXiv:2412.05352v1` are formalized under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no external axiom assumptions:
+All mathematical definitions, lemmas, claims, theorems, and proofs in `arXiv:2412.05352v2` are formalized under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no external axiom assumptions:
 
 - **Main Theorem (Theorem 1.2)**:
   - **(i) Vertex-distinguishing chromatic index**: For every $0 < \varepsilon < 1$, there exists $n_0 \in \mathbb{N}$ such that every $d$-regular simple graph $G$ on an even number $n \ge n_0$ of vertices with $d \ge \frac{(1 + \varepsilon)n}{2}$ satisfies $\chi'_{\mathrm{vd}}(G) = d + 2$ (`exists_threshold_vdChromaticIndex_eq_add_two` and `vdChromaticIndex_eq_add_two_of_dense_regular`), confirming the Burris–Schelp conjecture (`burrisSchelpConjectureFor_of_dense_regular`) for this class of graphs.
@@ -51,7 +53,7 @@ All mathematical definitions, lemmas, claims, theorems, and proofs in `arXiv:241
 
 ## Formalization Notes
 
-Paper: Yuping Gao, Songling Shan, and Guanghui Wang, *"Vertex-distinguishing and sum-distinguishing edge coloring of regular graphs"*, `arXiv:2412.05352v1` (*Journal of Graph Theory*, 2026, DOI: `10.1002/jgt.70049`).
+Paper: Yuping Gao, Songling Shan, and Guanghui Wang, *"Vertex-distinguishing and sum-distinguishing edge coloring of regular graphs"*, `arXiv:2412.05352v2` (*Journal of Graph Theory*, 2026, DOI: `10.1002/jgt.70049`).
 
 ### 1. Boundary Case `m = 0` in Lemma 2
 

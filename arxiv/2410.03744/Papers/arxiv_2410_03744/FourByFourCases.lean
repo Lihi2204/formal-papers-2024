@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Petr Blaschke, "Coval description of the
-   boundary of a numerical range and the secondary values of a matrix", arXiv:2410.03744 (v1),
+   boundary of a numerical range and the secondary values of a matrix", arXiv:2410.03744 (v3),
    https://arxiv.org/abs/2410.03744. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ import Mathlib.Tactic.FinCases
 
 Formalization of Section 4.3 (`\label{4by4case}`, L1771–1951) of Petr Blaschke's *Coval
 description of the boundary of a numerical range and the secondary values of a matrix*
-(`arXiv:2410.03744v1`), with Case-1 repairs and counterexamples for the omitted non-normality
+(`arXiv:2410.03744v3`), with Case-1 repairs and counterexamples for the omitted non-normality
 hypothesis in `centroid4by4`, the missing $1/4$ factor in L1906, and the semi-minor axis
 normalization in L1914–1942.
 
@@ -59,7 +59,7 @@ normalization in L1914–1942.
 
 ## Source correspondence
 
-- `covalnumrange3rev.tex` §4.3 (`arXiv:2410.03744v1`, L1771–1951).
+- `covalnumrange3rev.tex` §4.3 (`arXiv:2410.03744v3`, L1771–1951).
 
 ## Formalization Notes
 

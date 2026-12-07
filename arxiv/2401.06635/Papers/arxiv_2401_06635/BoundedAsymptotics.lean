@@ -42,8 +42,7 @@ splitting, and classical Taylor error expansions for bounded operators on a real
 
 ## Source correspondence
 
-* `Paper1.tex` (`arXiv:2401.06635v1`, Section 1, line 106 and
-  `\label{eq:1.6}`).
+* `Paper1.tex` (`arXiv:2401.06635v1`, Section 1, line 106 and Eqs. `(1.6)`--`(1.8)`).
 -/
 
 public section

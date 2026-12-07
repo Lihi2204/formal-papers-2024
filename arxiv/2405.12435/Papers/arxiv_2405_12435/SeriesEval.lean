@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Toufik Mansour, Mark Shattuck, "Avoidance
-   of vincular patterns by Catalan words", arXiv:2405.12435 (v1),
+   of vincular patterns by Catalan words", arXiv:2405.12435 (v2),
    https://arxiv.org/abs/2405.12435. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.Combinatorics.Enumerative.Catalan
 
 This module provides shared combinatorics and analytic generating-function infrastructure for
 Toufik Mansour and Mark Shattuck, *"Avoidance of vincular patterns by Catalan words"*
-(`arXiv:2405.12435v1`), proved under standard Lean axioms:
+(`arXiv:2405.12435v2`), proved under standard Lean axioms:
 
 - **Maximum-letter statistic** (`maxLetter`) on `List ℕ`, together with membership, monotonicity,
   and Catalan-word range bounds (`1 ≤ maxLetter w ≤ w.length`, discrete intermediate-value

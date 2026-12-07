@@ -1,14 +1,16 @@
-# Fundamental Properties of Causal Entropy and Information Gain (`arXiv:2402.01341v1`)
+# Fundamental Properties of Causal Entropy and Information Gain (`arXiv:2402.01341v2`)
 
-Lean 4 formalization of *Fundamental Properties of Causal Entropy and Information Gain* by Francisco N. F. Q. Simoes, Mehdi Dastani, and Thijs van Ommen (`arXiv:2402.01341v1`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero external `megatheorem` axioms and zero conditional hypotheses.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *Fundamental Properties of Causal Entropy and Information Gain* by Francisco N. F. Q. Simoes, Mehdi Dastani, and Thijs van Ommen (`arXiv:2402.01341v2`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero external `megatheorem` axioms and zero conditional hypotheses.
 
 ## Formalization Notes
 
-The notes below record two statement and calculation discrepancies identified while formalizing `arXiv:2402.01341v1` (*Fundamental Properties of Causal Entropy and Information Gain*, Francisco N. F. Q. Simoes, Mehdi Dastani, Thijs van Ommen) under standard Lean axioms.
+The notes below record two statement and calculation discrepancies identified while formalizing `arXiv:2402.01341v2` (*Fundamental Properties of Causal Entropy and Information Gain*, Francisco N. F. Q. Simoes, Mehdi Dastani, Thijs van Ommen) under standard Lean axioms.
 
 ### 1. Equality Condition in the Independence Bound on Causal Entropy (Proposition 12, `prop:ind-bound`)
 
-- **Source location**: `clear24_article.tex`, lines 446–454 (Proposition 12), and proof at lines 1091–1102 (`arXiv:2402.01341v1`).
+- **Source location**: `clear24_article.tex`, lines 446–454 (Proposition 12), and proof at lines 1091–1102 (`arXiv:2402.01341v2`).
 - **Note**: Proposition 12 states that for a random vector $\mathbf{Y} = (Y_1, \dots, Y_{n_Y})$,
   $$H_c(\mathbf{Y} \mid \mathit{do}(X \sim X')) \le \sum_{i=1}^{n_Y} H_c(Y_i \mid \mathit{do}(X \sim X')),$$
   and asserts that *"equality holds if and only if the $Y_i$ are independent."*
@@ -22,7 +24,7 @@ The notes below record two statement and calculation discrepancies identified wh
 
 ### 2. Numerical Entropy Evaluation in the Proof of Proposition 10 (`prop:Hc-lessthan-H`)
 
-- **Source location**: `clear24_article.tex`, Appendix C, lines 1037–1083 (proof of Proposition 10, specifically line 1079; see also a minor notation slip $\delta(x_0)$ for $\delta(y_0)$ at line 1058) (`arXiv:2402.01341v1`).
+- **Source location**: `clear24_article.tex`, Appendix C, lines 1037–1083 (proof of Proposition 10, specifically line 1079; see also a minor notation slip $\delta(x_0)$ for $\delta(y_0)$ at line 1058) (`arXiv:2402.01341v2`).
 - **Note**: To establish Proposition 10 ($H_c(Y \mid \mathit{do}(X \sim X')) > H(Y)$ for some SCM and intervention protocol $X'$), the proof constructs a binary SCM with $X = N_X \sim \mathrm{Bern}(1/10)$, $Y = y_0$ if $X = x_0$ else $N_Y \sim \mathrm{Bern}(1/2)$, and $X' \sim \mathrm{Bern}(1/2)$, correctly obtaining $H_c(Y \mid \mathit{do}(X \sim X')) = 1/2$. Line 1079 then evaluates the binary entropy $H(Y)$ as $\approx 2.04$ (which exceeds the $1$-bit maximum of any binary random variable and would contradict $H_c(Y \mid \mathit{do}(X \sim X')) > H(Y)$). In fact, $p_Y(y_0) = \tfrac{9}{10} + \tfrac{1}{10}\cdot \tfrac{1}{2} = \tfrac{19}{20}$ and $p_Y(y_1) = \tfrac{1}{20}$, so
   $$H(Y) = h_2\!\left(\tfrac{1}{20}\right) = -\tfrac{19}{20}\log_2\!\left(\tfrac{19}{20}\right) - \tfrac{1}{20}\log_2\!\left(\tfrac{1}{20}\right) \approx 0.2864 < \tfrac{1}{2} = H_c(Y \mid \mathit{do}(X \sim X')).$$
   Thus Proposition 10 itself (and Corollary 18, `cor:Ic-can-be-negative`) holds for the exact SCM and protocol given in the paper once $H(Y)$ is evaluated accurately.
@@ -33,22 +35,22 @@ The notes below record two statement and calculation discrepancies identified wh
 - **Title**: *Fundamental Properties of Causal Entropy and Information Gain*
 - **Author(s)**: Francisco N. F. Q. Simoes, Mehdi Dastani, Thijs van Ommen
 - **Copyright**: Copyright © 2024 Francisco N. F. Q. Simoes, Mehdi Dastani, Thijs van Ommen (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2402.01341 (`arXiv:2402.01341v1`); arXiv cs.LG (2024)
+- **Source**: https://arxiv.org/abs/2402.01341 (`arXiv:2402.01341v2`); arXiv cs.LG (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope & Verification
 
-All definitions, lemmas, propositions, corollaries, worked examples, and inline causal-graph examples from `clear24_article.tex` (`arXiv:2402.01341v1`) are formalized inside `namespace Papers.arxiv_2402_01341` under standard Lean axioms, built on shared directed acyclic graph (`Digraph`, `Digraph.IsAcyclic`, `Digraph.deleteInEdges`), probability mass function (`PMF`, `PMF.pi`, `PMF.fiberCond`), and discrete Shannon information (`InformationTheory.pmfEntropyBase`, `InformationTheory.shannonEntropyRVReal`, `InformationTheory.condEntropyRVReal`, `InformationTheory.condMutualInfoRVReal`, `InformationTheory.mutualInfoRV`) carriers.
+All definitions, lemmas, propositions, corollaries, worked examples, and inline causal-graph examples from `clear24_article.tex` (`arXiv:2402.01341v2`) are formalized inside `namespace Papers.arxiv_2402_01341` under standard Lean axioms, built on shared directed acyclic graph (`Digraph`, `Digraph.IsAcyclic`, `Digraph.deleteInEdges`), probability mass function (`PMF`, `PMF.pi`, `PMF.fiberCond`), and discrete Shannon information (`InformationTheory.pmfEntropyBase`, `InformationTheory.shannonEntropyRVReal`, `InformationTheory.condEntropyRVReal`, `InformationTheory.condMutualInfoRVReal`, `InformationTheory.mutualInfoRV`) carriers.
 
-Two discrepancies in `arXiv:2402.01341v1` are documented in `## Formalization Notes`:
+Two discrepancies in `arXiv:2402.01341v2` are documented in `## Formalization Notes`:
 1. In the independence bound on causal entropy (Proposition 12, `prop:ind-bound`), equality holds if and only if the components $Y_i$ are mutually independent under every atomic intervention $\mathit{do}(X = x)$ with $x \in \mathrm{supp}(p_{X'})$ (`causalEntropy_pi_eq_sum_iff`), rather than unconditionally independent (`indBoundErratum_equality_and_not_indep`).
 2. In the proof of Proposition 10 (`prop:Hc-lessthan-H`, Appendix C, line 1079), the intermediate numerical value $H(Y) \approx 2.04$ is replaced by the exact binary entropy $H(Y) = h_2(1/20) < 1/2 = H_c(Y \mid \mathit{do}(X \sim X'))$ (`negGain_obsEntropy_lt_half`), which confirms the proposition statement itself.
 
 ## Section-to-Module Mapping
 
-| Paper Section / Appendix (`arXiv:2402.01341v1`) | Lean Module | Key Declarations |
+| Paper Section / Appendix (`arXiv:2402.01341v2`) | Lean Module | Key Declarations |
 |:--- |:--- |:--- |
 | Section 2.1 (`def:entr`, `def:mutual-information`) | [`BitEntropy.lean`](Papers/arxiv_2402_01341/BitEntropy.lean) | `bitPMFEntropy`, `bitRVEntropy`, `pmfCond`, `bitCondEntropy`, `bitMutualInfo`, `bitCondMutualInfo`, `bitCondEntropy_eq_sum`, `bitMutualInfo_eq_sum`, `bitRVEntropy_pi_fin` |
 | Appendix A (`def:scm`, entailed distributions, general/atomic/stochastic interventions, total causal effect) | [`DiscreteSCM.lean`](Papers/arxiv_2402_01341/DiscreteSCM.lean) | `DiscreteSCM`, `DiscreteSCM.eval`, `DiscreteSCM.eq_eval_of_forall_eq`, `DiscreteSCM.entailedJointPMF`, `DiscreteSCM.intervene`, `DiscreteSCM.stochasticIntervene`, `DiscreteSCM.atomicIntervene`, `DiscreteSCM.HasTotalCausalEffect`, `DiscreteSCM.not_hasTotalCausalEffect_of_not_reachable` |

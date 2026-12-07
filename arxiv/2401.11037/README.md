@@ -1,8 +1,10 @@
-# Equivariant Graph Neural Operator for Modeling 3D Dynamics (`arXiv:2401.11037v1`)
+# Equivariant Graph Neural Operator for Modeling 3D Dynamics (`arXiv:2401.11037v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical definitions, equivariance theorems, physical dynamics
 solution operator, and universal approximation proposition in *"Equivariant Graph Neural Operator
-for Modeling 3D Dynamics"* (`arXiv:2401.11037v1`), verified under standard Lean axioms (`propext`,
+for Modeling 3D Dynamics"* (`arXiv:2401.11037v2`), verified under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`) with zero external megatheorem axioms or conditional conjecture
 hypotheses.
 
@@ -10,7 +12,7 @@ hypotheses.
 
 - **Title**: *Equivariant Graph Neural Operator for Modeling 3D Dynamics*
 - **Authors**: Minkai Xu, Jiaqi Han, Aaron Lou, Jean Kossaifi, Arvind Ramanathan, Kamyar Azizzadenesheli, Jure Leskovec, Stefano Ermon, Anima Anandkumar
-- **Source Version**: `arXiv:2401.11037v1`
+- **Source Version**: `arXiv:2401.11037v2`
 
 None.
 
@@ -19,14 +21,14 @@ None.
 - **Title**: *Equivariant Graph Neural Operator for Modeling 3D Dynamics*
 - **Author(s)**: Minkai Xu, Jiaqi Han, Aaron Lou, Jean Kossaifi, Arvind Ramanathan, Kamyar Azizzadenesheli, Jure Leskovec, Stefano Ermon, Anima Anandkumar
 - **Copyright**: Copyright © 2024 Minkai Xu, Jiaqi Han, Aaron Lou, Jean Kossaifi, Arvind Ramanathan, Kamyar Azizzadenesheli, Jure Leskovec, Stefano Ermon, Anima Anandkumar (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2401.11037 (`arXiv:2401.11037v1`); arXiv cs.LG (2024)
+- **Source**: https://arxiv.org/abs/2401.11037 (`arXiv:2401.11037v2`); arXiv cs.LG (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Formalized mathematical scope**: Covers all mathematical definitions, constructions, intermediate lemmas, propositions, and theorems in Sections 3--4 and Appendix A of `arXiv:2401.11037v1` (`icml2024.tex`), together with the evaluation metrics (`F-MSE`, `A-MSE`), temporal discretization grids (`EGNO-U`, `EGNO-L`), and sinusoidal positional time embeddings in Section 5.1 and Appendix B.2. Empirical benchmark training runs and dataset simulation tables in Section 5 and Appendices B--C are numerical experiments outside theorem-proving scope.
+- **Formalized mathematical scope**: Covers all mathematical definitions, constructions, intermediate lemmas, propositions, and theorems in Sections 3--4 and Appendix A of `arXiv:2401.11037v2` (`icml2024.tex`), together with the evaluation metrics (`F-MSE`, `A-MSE`), temporal discretization grids (`EGNO-U`, `EGNO-L`), and sinusoidal positional time embeddings in Section 5.1 and Appendix B.2. Empirical benchmark training runs and dataset simulation tables in Section 5 and Appendices B--C are numerical experiments outside theorem-proving scope.
 
 ## Module Map
 

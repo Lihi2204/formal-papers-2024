@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vignesh Kothapalli, Tom Tirer, "Can Kernel
-   Methods Explain How the Data Affects Neural Collapse?", arXiv:2406.02105 (v1),
+   Methods Explain How the Data Affects Neural Collapse?", arXiv:2406.02105 (v3),
    https://arxiv.org/abs/2406.02105. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import TauCeti.Probability.Distributions.Gaussian.Cdf
 
 Formalizes Section 5.3 (`subsec:1d_2c_gmm`, Theorem 5.1, Eq. (16)) and Appendix D
 (`app:thm:exp_nc_nngp_1d_relu`, Eqs. (46)–(57)) of Vignesh Kothapalli and Tom Tirer, *"Can Kernel
-Methods Explain How the Data Affects Neural Collapse?"* (`arXiv:2406.02105v1`), under standard
+Methods Explain How the Data Affects Neural Collapse?"* (`arXiv:2406.02105v3`), under standard
 Lean axioms.
 
 ## Main declarations
@@ -65,7 +65,7 @@ Lean axioms.
 
 ## Formalization Notes
 
-In `arXiv:2406.02105v1`, Section 5.3 (Theorem 5.1, Eq. (16)) includes an extraneous cross-mean term
+In `arXiv:2406.02105v3`, Section 5.3 (Theorem 5.1, Eq. (16)) includes an extraneous cross-mean term
 $-\frac{2}{N^2}\prod_{c=1}^2 n_c \mu_c$ in the leading $\mathcal{N}\mathcal{C}_1$ denominator
 and states the balanced specialization $2(\sigma_1^2 + \sigma_2^2) / (\mu_1 - \mu_2)^2$. As shown
 in Appendix D.1 (Eqs. (46)–(48)), $Q_{GP-ReLU}^{(1)}(x^{1,i}, x^{2,j}) = 0$ for opposite-sign

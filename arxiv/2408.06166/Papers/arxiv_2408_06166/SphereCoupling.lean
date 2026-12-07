@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gleb Smirnov,
-   "Detecting adversarial attacks on random samples", arXiv:2408.06166 (v1),
+   "Detecting adversarial attacks on random samples", arXiv:2408.06166 (v2),
    https://arxiv.org/abs/2408.06166. Original paper copyright (c) 2024 Gleb Smirnov,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -18,7 +18,7 @@ public import Papers.arxiv_2408_06166.HouseholderFrame
 This module formalizes the geometric sphere-intersection step map `sphereStepMap` and the
 stationary Markov kernel `sphereIntersectionKernel` in dimensions `2 ≤ n` from Section 2
 (`\label{ell2}`) of Gleb Smirnov, *Detecting adversarial attacks on random samples*
-(`arXiv:2408.06166v1`).
+(`arXiv:2408.06166v2`).
 
 Given an observation `x ∈ EuclideanSpace ℝ (Fin n)` with `2 ≤ n` and a perturbation radius `0 ≤ R`:
 * Whenever `R / 2 < ‖x‖`, `sphereStepMap hn R x` parameterizes the `(n - 2)`-dimensional
@@ -49,7 +49,7 @@ Given an observation `x ∈ EuclideanSpace ℝ (Fin n)` with `2 ≤ n` and a per
 ## Source correspondence
 
 Corresponds to Section 2 (`\label{ell2}`, lines 357–361) of
-`main.tex` (`arXiv:2408.06166v1`).
+`main.tex` (`arXiv:2408.06166v2`).
 -/
 
 public section

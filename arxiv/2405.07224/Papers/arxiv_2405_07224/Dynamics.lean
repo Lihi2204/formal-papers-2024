@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Davide Legacci, Panayotis Mertikopoulos,
    Bary Pradelski, "A geometric decomposition of finite games: Convergence vs. recurrence under
-   exponential weights", arXiv:2405.07224, https://arxiv.org/abs/2405.07224v1. Original paper
+   exponential weights", arXiv:2405.07224, https://arxiv.org/abs/2405.07224v2. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import TauCeti.Geometry.Manifold.IntegralCurve.Basic
 # Exponential Weights `(EW)` and Global Replicator Flow `(RD)` / `(RD₀)`
 
 This module formalizes the dynamical foundations of exponential weights `(EW)` and the replicator
-dynamics `(RD)` / `(RD₀)` in `arXiv:2405.07224v1` (`Body/Dynamics.tex`, `Body/Results.tex`,
+dynamics `(RD)` / `(RD₀)` in `arXiv:2405.07224v2` (`Body/Dynamics.tex`, `Body/Results.tex`,
 `Appendix/App-Geometry.tex`):
 
 - Global two-sided solutions `ewScore` and `ewStrategy` to `(EW)` via `ODE.globalSolution`, and

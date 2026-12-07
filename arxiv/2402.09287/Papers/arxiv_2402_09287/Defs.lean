@@ -22,7 +22,7 @@ import TauCeti.Analysis.Normed.Operator.Compact.HilbertAdjoint
 
 This module provides the general Hilbert-space operator definitions and inequalities used
 throughout the formalization of Ransford and Tsedenbayar's paper on the real and imaginary parts
-of powers of the Volterra operator (`arXiv:2402.09287v4`).
+of powers of the Volterra operator (`arXiv:2402.09287v1`).
 
 ## Main declarations
 
@@ -56,7 +56,7 @@ of powers of the Volterra operator (`arXiv:2402.09287v4`).
 
 ## Source correspondence
 
-- `paper_v4.tex` (`arXiv:2402.09287v4`):
+- `paper_v4.tex` (`arXiv:2402.09287v1`):
   - `\label{S:intro}` (Cartesian decomposition $\mathrm{Re}(T) = (T + T^*)/2$,
     $\mathrm{Im}(T) = (T - T^*)/(2i)$)
   - `\label{S:norms}` (`\eqref{E:genineq}` and norm attainment of compact self-adjoint operators)

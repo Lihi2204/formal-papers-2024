@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matthias Baur, Timo Weidl, "Eigenvalues of
    the magnetic Dirichlet Laplacian with constant magnetic field on disks in the strong field
-   limit", arXiv:2402.01474, https://arxiv.org/abs/2402.01474v1, DOI:
+   limit", arXiv:2402.01474, https://arxiv.org/abs/2402.01474v3, DOI:
    https://doi.org/10.1007/s13324-024-01008-8. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Covering.Vitali
 
 This module formalizes Section 4.2, Section 4.3, Theorem 2.2, Equation (8), and the equivalence
 remark of Matthias Baur and Timo Weidl (*"Eigenvalues of the magnetic Dirichlet Laplacian with
-constant magnetic field on disks in the strong field limit"*, `arXiv:2402.01474v1`,
+constant magnetic field on disks in the strong field limit"*, `arXiv:2402.01474v3`,
 `sn-article.tex`):
 
 1. **Domain inclusion principle (`prop_basics_domain_inclusion_principle`, Lemma 4.4)**:
@@ -40,7 +40,7 @@ All declarations are proved under standard Lean axioms.
 
 ## Source correspondence
 
-* `arXiv:2402.01474v1` (`2024-02-02`, `sn-article.tex`):
+* `arXiv:2402.01474v3` (`2024-02-02`, `sn-article.tex`):
   - `\label{thm:magnetic_polya_general_set}` (`L356–361`): `thm_magnetic_polya_general_set`.
   - `\label{eq:lim_polya_excess_factor}` (`L376–378`): `tendsto_iInf_eigenvalue_div_polya`.
   - Remark (`L829–830`): `thm_magnetic_polya_iff_tendsto_iInf`.

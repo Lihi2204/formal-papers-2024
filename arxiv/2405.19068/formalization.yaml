@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "Papers/arxiv_2405_19068"
-  description: "Lean 4 formalization of the definitions, verified algebraic and analytic lemmas, sieve and divisor bounds, and statement-discrepancy counterexamples from *Primitive normal pairs with prescribed traces over finite fields* (`arXiv:2405.19068v1`)."
+  description: "Lean 4 formalization of the definitions, verified algebraic and analytic lemmas, sieve and divisor bounds, and statement-discrepancy counterexamples from *Primitive normal pairs with prescribed traces over finite fields* (`arXiv:2405.19068v4`)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -24,7 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2405.19068"
     source_category: "arxiv"
     arxiv: "2405.19068"
-    arxiv_version: "v1"
+    arxiv_version: "v4"
     language: "en"
 
 classification:

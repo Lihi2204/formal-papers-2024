@@ -27,9 +27,9 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 /-!
 # Submultiplicative Stopping Bounds, Cubic Convergence, and Practical Algorithms
 
-Formalization of Section 3 (`\label{sec:algorithm}`, Eq. (169), Algorithm 1, and Table 1
-`tab:methods`) and Section 4 (`\label{sec:stopping}`, Eqs. `eq:norm2`–`eq:stopL2`, Algorithms 2–3,
-and Section 4.2 precision refinement) of Adela Habib, Joshua Finkelstein, and Anders M. N.
+Formalization of Section 3 (`main.tex`, lines 168–170, Algorithm 1, and Table 1)
+and Section 4 (`main.tex`, lines 322–337, Algorithms 2–3, and Section 4.2 precision
+refinement) of Adela Habib, Joshua Finkelstein, and Anders M. N.
 Niklasson, *"Efficient Mixed-Precision Matrix Factorization of the Inverse Overlap Matrix in
 Electronic Structure Calculations with AI-Hardware and GPUs"* (`arXiv:2404.19163v1`), under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
@@ -73,10 +73,10 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - Section 3, Eq. (169) (`main.tex`, lines 169–170): `norm_iterX_sub_one_le_pow_three_pow`,
   `tendsto_iterX_one`, `exists_tendsto_iterZ`, `exists_tendsto_iterZ_of_isUnit`.
 - Section 3, Algorithm 1: `runAlgTol`.
-- Section 3, Table 1 (`\label{tab:methods}`, `main.tex`, lines 272–290, and line 269):
+- Section 3, Table 1 (`main.tex`, lines 272–290, and line 269):
   `PrecisionScheme`, `PrecisionScheme.usesRefinement`,
   `PrecisionScheme.usesThreeTermSplitting`, `PrecisionScheme.matmulsPerStep`.
-- Section 4.1 (`\label{sec:stopping}`, Eqs. `eq:norm2`–`eq:stopL2`, lines 322–337):
+- Section 4.1 (`main.tex`, lines 322–337):
   `norm_iterX_succ_sub_one_le`, `stopping_ratio_le`, `stopping_ratio_lt_one`,
   `norm_iterX_succ_sub_one_le_cube`, `norm_iterX_succ_sub_one_lt_cube`,
   `frobenius_stopping_ratio_lt_one`, `l2Op_stopping_ratio_lt_one`.
@@ -798,10 +798,9 @@ section ExactAlgorithms
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
 open scoped Matrix.Norms.Frobenius in
-/-- Exact-arithmetic model of Algorithm 1 (`\label{algorithm:inv-overlap}`, `main.tex`, lines
-178–193): starting from `Z`, performs up to `nMax` steps of
-$Z \leftarrow Z P_2(Z^{\mathsf{T}} S Z)$, terminating early whenever
-$\|Z^{\mathsf{T}} S Z - I\|_{\mathrm{F}} < \varepsilon$. -/
+/-- Exact-arithmetic model of Algorithm 1 (`main.tex`, lines 178–193): starting from `Z`,
+performs up to `nMax` steps of $Z \leftarrow Z P_2(Z^{\mathsf{T}} S Z)$, terminating early
+whenever $\|Z^{\mathsf{T}} S Z - I\|_{\mathrm{F}} < \varepsilon$. -/
 noncomputable def runAlgTol (S Z : Matrix n n ℝ) (ε : ℝ) : ℕ → Matrix n n ℝ
   | 0 => Z
   | k + 1 =>
@@ -837,9 +836,8 @@ private noncomputable def runAlgStoppingAux (S Z : Matrix n n ℝ) (prevErr : �
         runAlgStoppingAux S (Z * iterPoly2 X) currErr r
 
 open scoped Matrix.Norms.Frobenius in
-/-- Exact-arithmetic model of Algorithm 2 (`\label{algorithm:inv-overlap-wstopping}`, `main.tex`,
-lines 343–358): runs up to `nMax` iterations of $Z \leftarrow Z P_2(Z^{\mathsf{T}} S Z)$ with
-the parameter-free stopping criterion
+/-- Exact-arithmetic model of Algorithm 2 (`main.tex`, lines 343–358): runs up to `nMax`
+iterations of $Z \leftarrow Z P_2(Z^{\mathsf{T}} S Z)$ with the parameter-free stopping criterion
 $\mathrm{Err}[\mathrm{iter}] > (\mathrm{Err}[\mathrm{iter}-1])^3$ for $\mathrm{iter} > 0$,
 where $\mathrm{Err} = \|X - I\|_{\mathrm{F}}$. -/
 noncomputable def runAlgStopping (S Z₀ : Matrix n n ℝ) : ℕ → Matrix n n ℝ
@@ -853,9 +851,9 @@ theorem runAlgStopping_zero (S Z₀ : Matrix n n ℝ) :
     runAlgStopping S Z₀ 0 = Z₀ := by
   rw [runAlgStopping.eq_1]
 
-/-- Exact-arithmetic model of Algorithm 3 (`\label{algorithm:inv-overlap-wstopping-refine}`,
-`main.tex`, lines 368–387): runs `runAlgStopping S Z₀ nMax` followed by one high-precision
-refinement step $Z \leftarrow Z P_2(Z^{\mathsf{T}} S Z)$. -/
+/-- Exact-arithmetic model of Algorithm 3 (`main.tex`, lines 368–387): runs
+`runAlgStopping S Z₀ nMax` followed by one high-precision refinement step
+$Z \leftarrow Z P_2(Z^{\mathsf{T}} S Z)$. -/
 noncomputable def runAlgStoppingRefine (S Z₀ : Matrix n n ℝ) (nMax : ℕ) : Matrix n n ℝ :=
   let Z := runAlgStopping S Z₀ nMax
   Z * iterPoly2 (Zᵀ * S * Z)

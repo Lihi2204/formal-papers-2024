@@ -54,7 +54,7 @@ function $f_{\epsilon, \delta}$ (`epsDeltaTradeOff`) under standard Lean axioms.
 ## Source correspondence
 
 Corresponds to `arXiv:2409.09558v2` (`ht.tex`, `techniques.tex`):
-- `ht.tex:128–146` (`\label{eq:dual}`) — `approxMaxDiv`, `approxMaxDiv_eq_iSup_log`,
+- `ht.tex:128–146` (Eq. (2.4)) — `approxMaxDiv`, `approxMaxDiv_eq_iSup_log`,
   `tradeOffConj`, `fenchelConjugate_tradeOffERealExt`, `tradeOffConj_tradeOff_dual_eq`,
   `existsUnique_nonneg_dual_root_of_lt_of_le`, `approxDPLink`,
   `exists_gaussianReal_dual_no_root_and_approxIndistinguishable`.

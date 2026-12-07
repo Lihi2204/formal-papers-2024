@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2405.18162v2` — Locating-Dominating Sets in Twin-Free Graphs
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *A note on locating-dominating sets in twin-free graphs* by Nicolas Bousquet,
 Quentin Chuet, Victor Falgas–Ravry, Amaury Jacques, and Laure Morelle (`rev.tex`,
 `arXiv:2405.18162v2` — the revised preprint corresponding to the published *Discrete Mathematics*

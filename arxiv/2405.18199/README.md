@@ -1,4 +1,6 @@
-# Formalization of `arXiv:2405.18199v1`
+# Formalization of `arXiv:2405.18199v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical theory, algorithms, nonconvex optimization guarantees,
 heterogeneous-coordinate separation, and statement discrepancy refutations from Kwangjun Ahn and
@@ -8,12 +10,12 @@ optimization"*.
 ## Formalization Notes
 
 The notes below record two statement discrepancies identified while formalizing the compiled source
-`main_neurips.tex` (`arXiv:2405.18199v1`), together with compiling
+`main_neurips.tex` (`arXiv:2405.18199v2`), together with compiling
 Lean 4 counterexamples and amended theorem statements under standard Lean axioms.
 
 ### 1. Missing `1 / 2` Factor in the Scale-Free FTRL Quadratic Regularizer
 
-- **Source location**: Section 4, display `\label{ftrl}` and preceding display (`main_neurips.tex`, lines 491–497, `arXiv:2405.18199v1`).
+- **Source location**: Section 4, display `\label{ftrl}` and preceding display (`main_neurips.tex`, lines 491–497, `arXiv:2405.18199v2`).
 - **Note**: With $\psi_t(\mathbf{z}) = \frac{1}{\eta_t}\|\mathbf{z}\|^2$ and $\eta_t = \frac{D}{\sqrt{\sum_{s=1}^{t-1}\|\mathbf{v}_s\|^2}}$, the equality
   $$\argmin_{\mathbf{z} \in \mathbb{B}_D} \left[\frac{1}{\eta_t}\|\mathbf{z}\|^2 + \sum_{s=1}^{t-1} \langle \mathbf{v}_s, \mathbf{z}\rangle\right] = -\mathrm{clip}_D\!\left(D \frac{\sum_{s=1}^{t-1}\mathbf{v}_s}{\sqrt{\sum_{s=1}^{t-1}\|\mathbf{v}_s\|^2}}\right)$$
   omits a factor of `1 / 2` on the quadratic regularizer $\frac{1}{\eta_t}\|\mathbf{z}\|^2$: differentiating $\frac{A_t}{D}\|\mathbf{z}\|^2 + \langle \mathbf{S}_t, \mathbf{z}\rangle$ yields unconstrained minimizer $-\frac{D}{2 A_t}\mathbf{S}_t$ rather than $-\frac{D}{A_t}\mathbf{S}_t$, whereas replacing $\frac{1}{\eta_t}\|\mathbf{z}\|^2$ by $\frac{1}{2\eta_t}\|\mathbf{z}\|^2$ makes the closed-form clipped update the exact minimizer on $\mathbb{B}_D$.
@@ -25,8 +27,8 @@ Lean 4 counterexamples and amended theorem statements under standard Lean axioms
 ### 2. Omitted EMA Variance Contribution in Main Stationarity Bounds
 
 - **Source locations**:
-  - Section 5, `\label{thm:global}` (`main_neurips.tex`, lines 564–571) and Appendix B.1, `\label{pf:thm:global}` (lines 1035–1055, `arXiv:2405.18199v1`).
-  - Section 6.2, `\label{thm:coordinate}` (`main_neurips.tex`, lines 736–743) and Appendix B.2, `\label{pf:thm:coordinate}` (lines 1057–1079, `arXiv:2405.18199v1`).
+  - Section 5, `\label{thm:global}` (`main_neurips.tex`, lines 564–571) and Appendix B.1, `\label{pf:thm:global}` (lines 1035–1055, `arXiv:2405.18199v2`).
+  - Section 6.2, `\label{thm:coordinate}` (`main_neurips.tex`, lines 736–743) and Appendix B.2, `\label{pf:thm:coordinate}` (lines 1057–1079, `arXiv:2405.18199v2`).
 - **Note**: In Appendix B.1, line 1038 upper-bounds the regularized stationarity by the sum $\mathbb{E}_{t \sim [T]}\|\mathbb{E}_{\mathbf{y}_t}\nabla F(\mathbf{y}_t)\| + \lambda \mathbb{E}_{t \sim [T]}\mathbb{E}_{\mathbf{y}_t}\|\mathbf{y}_t - \overline{\mathbf{x}}_t\|^2$. Line 1045 bounds the second (variance) term by $\frac{12 \lambda D^2}{(1 - \beta)^2} = \frac{3}{4}\varepsilon \le \varepsilon$ (or $\frac{1}{8}\varepsilon$ under the sharp EMA variance constant `2` proved in `averaged_emaVariance_scaleFreeFTRL_le`), and lines 1050–1054 bound the first (gradient-norm) term by $\varepsilon + \frac{G + \sigma}{2C}\varepsilon + \frac{G + \sigma}{2C}\varepsilon = \left(1 + \frac{G + \sigma}{C}\right)\varepsilon$. The conclusion in line 570 and line 1054 drops the variance contribution rather than summing the two terms: under the exact choice of $(\beta, D, T)$ in `\label{thm:global}`, the proof yields $\left(\frac{7}{4} + \frac{G + \sigma}{C}\right)\varepsilon$ (or $\left(\frac{9}{8} + \frac{G + \sigma}{C}\right)\varepsilon$ with sharp variance constant `2`), and similarly `\label{thm:coordinate}` (lines 742 and 1066–1078) drops the $\lambda \mathbb{E}\|\mathbf{y}_t - \overline{\mathbf{x}}_t\|^2$ contribution from $\left(1 + \frac{\|\mathbf{G} + \boldsymbol{\sigma}\|_1}{C}\right)\varepsilon$.
 - **Compiling Lean counterexamples** ([`Counterexample.lean`](Papers/arxiv_2405_18199/Counterexample.lean), using [`CounterexampleObjective.lean`](Papers/arxiv_2405_18199/CounterexampleObjective.lean) and [`CounterexampleTrajectory.lean`](Papers/arxiv_2405_18199/CounterexampleTrajectory.lean)):
   - `Papers.arxiv_2405_18199.exists_counterexample_thm_global` and `ce_averaged_regStationNorm_gt`: constructs a smooth ($C^2$, $2$-Hessian-Lipschitz) 1D objective `ceF` on `EuclideanSpace ℝ (Fin 1)` with deterministic oracle `ceStoGrad` (`ν = Measure.dirac ()`), satisfying all fields of `Assump` with $G = \frac{101}{50}$, $\sigma = \frac{1}{100}$, $C = 10^{11}$, $\lambda = 1$, $\varepsilon = 1$, $\Delta = 4 \cdot 10^{11}$, exact $\beta = 1 - (1 / (10C))^2$, exact $D = (1 - \beta)\sqrt{\varepsilon}/(4\sqrt{\lambda})$, and exact integer horizon $T = (1 - \beta)^{-1}\max(4\Delta\sqrt{\lambda}/(\varepsilon^{3/2}), 12C/\varepsilon) = 16 \cdot 10^{35}$, and proves the strict violation
@@ -42,7 +44,7 @@ Lean 4 counterexamples and amended theorem statements under standard Lean axioms
 - **Title**: *Adam with model exponential moving average is effective for nonconvex optimization*
 - **Author(s)**: Kwangjun Ahn, Ashok Cutkosky
 - **Copyright**: Copyright © 2024 Kwangjun Ahn, Ashok Cutkosky (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.18199 (`arXiv:2405.18199v1`); arXiv cs.LG / math.OC (2024)
+- **Source**: https://arxiv.org/abs/2405.18199 (`arXiv:2405.18199v2`); arXiv cs.LG / math.OC (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -53,7 +55,7 @@ All definitions, intermediate lemmas, main theorems, corollaries, and counterexa
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and no
 additional axioms, external hypotheses, or conjectures.
 
-Two statement discrepancies in the compiled source preprint (`main_neurips.tex`, `arXiv:2405.18199v1`) are documented with compiling counterexamples and amended statements in `## Formalization Notes`:
+Two statement discrepancies in the compiled source preprint (`main_neurips.tex`, `arXiv:2405.18199v2`) are documented with compiling counterexamples and amended statements in `## Formalization Notes`:
 1. The variational FTRL objective in `\label{ftrl}` omits a factor of `1 / 2` in the quadratic regularizer (`Optimization.isMinOn_scaleFreeFTRLObj` proves optimality with the `1 / 2` factor, and `exists_not_isMinOn_without_half_scaleFreeFTRL_finOne` refutes optimality without it).
 2. Both main stationarity theorems (`\label{thm:global}` and `\label{thm:coordinate}`) omit the EMA variance contribution from their final `(1 + ... ) ε` sum; under the paper's exact parameters the sharp bound is `(9 / 8 + ... ) ε` (`*_paper_params`), tightening the first branch of `T` from `4` to `8` recovers the exact `(1 + ... ) ε` bound (`global_discountedFTRL_stationarity`, `coordinate_clippedAdam_stationarity`), and `exists_counterexample_thm_global` / `exists_counterexample_thm_coordinate` explicitly refute the unadjusted `(1 + ... ) ε` bound under the paper's exact parameters.
 

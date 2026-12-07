@@ -66,32 +66,31 @@ proved under standard Lean axioms (grid benchmarks are formalized in `GridBenchm
 ## Source correspondence
 
 Corresponds to `ArXiV.tex`:
-- Section 6.1 (`\label{snip}`, lines 474–534): `\eqref{mod:innterdiction first-stage}`,
-  `\eqref{mod:max-flow-recourse}`–`\eqref{mod:max-flow-penalty-recourse}`, `\eqref{state-prob-fn}`.
-- Section 6.2 (`\label{benchmark}`, lines 555–557): sequential bilinear McCormick envelopes.
+- Section 6.1 (lines 474–534): `Eq. (22)`, `Eqs. (23)–(26)`, `Eq. (27)`.
+- Section 6.2 (lines 555–557): sequential bilinear McCormick envelopes.
 
 ## Formalization Notes
 
 In `ArXiV.tex` (Section 6.1):
-1. Flow conservation `\eqref{flow-conserve}` (lines 486, 490) defines `A_i^+` and `A_i^-` as the
+1. Flow conservation `Eq. (23b)` (lines 486, 490) defines `A_i^+` and `A_i^-` as the
    forward and reverse stars of node `i` (making `\sum_{k \in A_i^+} y_k - \sum_{k \in A_i^-} y_k`
    outflow minus inflow) while setting `\delta(s) = -y_{ts}` and `\delta(t) = y_{ts}` (the
    inflow-minus-outflow sign). On networks with no incoming arcs at `s` and no outgoing arcs at `t`
    (such as the grid networks in `GridBenchmarks`), this forces `y_{ts} = 0`, whereas the dual
-   `\eqref{mod:max-flow-recourse-dual}` uses the standard outflow-minus-inflow sign (`+y_{ts}` at
+   `Eq. (24)` uses the standard outflow-minus-inflow sign (`+y_{ts}` at
    `s`, `-y_{ts}` at `t`), matching `TauCeti.Flow` and `TauCeti.ReturnHom.isCirculation_extend_iff`.
-2. The penalized max-flow objective `\eqref{mod:max-flow-penalty-recourse}` (line 517) writes
+2. The penalized max-flow objective `Eq. (26)` (line 517) writes
    `y_{ts} - \sum_{k \in A} (1 - \xi_k) y_k` rather than `y_{ts} - \sum_{k \in A} \xi_k y_k`,
    leaving failed arcs (`\xi_k = 1`) unpenalized and penalizing active arcs instead; the corrected
    formulation is convex on `ℝ^A`, lower-bounds `maxFlowVal` on `[0, 1]^A`, and agrees on
    `{0, 1}^A`.
 3. Note also that max-flow recourse `\Theta(\xi)` is concave in `\xi` (giving an upper bound under
    Jensen's inequality), while corrected `\tilde{\Theta}(\xi)` is convex in `\xi` (giving a lower
-   bound under Jensen's inequality), reversing the bound labels in `\eqref{mod:interdict-epi}` and
+   bound under Jensen's inequality), reversing the bound labels in `Eq. (25)` and
    lines 502–514.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2409_08403
 
@@ -115,7 +114,8 @@ section NetworkAndFlowBridge
   cap_nonneg : ∀ k : A, 0 ≤ cap k
 
 /-- Arrow family `G.Arrow u v` of arcs `k : A` directed from `u` to `v`. -/
-def InterdictionNetwork.Arrow {V A : Type*} (G : InterdictionNetwork V A) (u v : V) : Type _ :=
+@[expose] def InterdictionNetwork.Arrow {V A : Type*} (G : InterdictionNetwork V A) (u v : V) :
+    Type _ :=
   {k : A // G.src k = u ∧ G.dst k = v}
 
 /-- Finite type instance on `G.Arrow u v` inherited from `[Fintype A]`. -/
@@ -125,14 +125,14 @@ noncomputable instance InterdictionNetwork.instFintypeArrow {V A : Type*} [Finty
   exact inferInstanceAs (Fintype {k : A // G.src k = u ∧ G.dst k = v})
 
 /-- Canonical arrow element associated with an arc `k : A`. -/
-def InterdictionNetwork.mkArrow {V A : Type*} (G : InterdictionNetwork V A) (k : A) :
+@[expose] def InterdictionNetwork.mkArrow {V A : Type*} (G : InterdictionNetwork V A) (k : A) :
     G.Arrow (G.src k) (G.dst k) := ⟨k, rfl, rfl⟩
 
 lemma InterdictionNetwork.mkArrow_coe {V A : Type*} (G : InterdictionNetwork V A) (k : A) :
     (G.mkArrow k).1 = k := rfl
 
 /-- Bijection identifying `(Σ u v : V, G.Arrow u v)` with `A`. -/
-def InterdictionNetwork.sigmaArrowEquiv {V A : Type*} (G : InterdictionNetwork V A) :
+@[expose] def InterdictionNetwork.sigmaArrowEquiv {V A : Type*} (G : InterdictionNetwork V A) :
     (Σ u v : V, G.Arrow u v) ≃ A where
   toFun e := e.2.2.1
   invFun k := ⟨G.src k, G.dst k, G.mkArrow k⟩
@@ -140,7 +140,7 @@ def InterdictionNetwork.sigmaArrowEquiv {V A : Type*} (G : InterdictionNetwork V
   right_inv _ := rfl
 
 /-- Bijection between incoming arrows to `v` and `{k : A // G.dst k = v}`. -/
-def InterdictionNetwork.inArrowEquiv {V A : Type*} (G : InterdictionNetwork V A) (v : V) :
+@[expose] def InterdictionNetwork.inArrowEquiv {V A : Type*} (G : InterdictionNetwork V A) (v : V) :
     (Σ u : V, G.Arrow u v) ≃ {k : A // G.dst k = v} where
   toFun e := ⟨e.2.1, e.2.2.2⟩
   invFun k := ⟨G.src k.1, ⟨k.1, rfl, k.2⟩⟩
@@ -148,7 +148,8 @@ def InterdictionNetwork.inArrowEquiv {V A : Type*} (G : InterdictionNetwork V A)
   right_inv _ := rfl
 
 /-- Bijection between outgoing arrows from `v` and `{k : A // G.src k = v}`. -/
-def InterdictionNetwork.outArrowEquiv {V A : Type*} (G : InterdictionNetwork V A) (v : V) :
+@[expose] def InterdictionNetwork.outArrowEquiv {V A : Type*} (G : InterdictionNetwork V A)
+    (v : V) :
     (Σ w : V, G.Arrow v w) ≃ {k : A // G.src k = v} where
   toFun e := ⟨e.2.1, e.2.2.1⟩
   invFun k := ⟨G.dst k.1, ⟨k.1, k.2, rfl⟩⟩
@@ -156,7 +157,7 @@ def InterdictionNetwork.outArrowEquiv {V A : Type*} (G : InterdictionNetwork V A
   right_inv _ := rfl
 
 /-- Flow value carried on arc `k : A` by a `TauCeti.Flow` on `G.Arrow`. -/
-def arrowVal {V A : Type*} [Fintype V] [Fintype A] {G : InterdictionNetwork V A}
+@[expose] def arrowVal {V A : Type*} [Fintype V] [Fintype A] {G : InterdictionNetwork V A}
     {cap : TauCeti.Assignment G.Arrow ℝ} (f : TauCeti.Flow cap G.s G.t) (k : A) : ℝ :=
   f.toFun (G.mkArrow k)
 
@@ -208,7 +209,7 @@ theorem InterdictionNetwork.sum_outArrows_eq_filter {V A : Type*} [Fintype V] [F
     fun k ↦ g (G.mkArrow k)).symm
 
 /-- Post-interdiction nonnegative capacity assignment `e ↦ u_{e.1} (1 - \xi_{e.1})` on `G.Arrow`. -/
-def InterdictionNetwork.tauCap {V A : Type*} (G : InterdictionNetwork V A) (ξ : A → ℝ)
+@[expose] def InterdictionNetwork.tauCap {V A : Type*} (G : InterdictionNetwork V A) (ξ : A → ℝ)
     (hξ : ∀ k : A, ξ k ≤ 1) : TauCeti.Assignment G.Arrow (Nonneg ℝ) :=
   fun _ _ e ↦ ⟨G.cap e.1 * (1 - ξ e.1), mul_nonneg (G.cap_nonneg e.1) (sub_nonneg.mpr (hξ e.1))⟩
 
@@ -281,7 +282,7 @@ theorem nonnegFlow_iff_outflow_sub_inflow {V A : Type*} [Fintype V] [Fintype A] 
     · simpa only [hf] using outflow_sub_inflow_eq f i
 
 /-- Maximum `s`-to-`t` flow value `\Theta(\xi)` of `G` under interdiction vector `\xi ≤ 1`. -/
-noncomputable def InterdictionNetwork.maxFlowVal {V A : Type*} [Fintype V] [Fintype A]
+@[expose] noncomputable def InterdictionNetwork.maxFlowVal {V A : Type*} [Fintype V] [Fintype A]
     (G : InterdictionNetwork V A) (ξ : A → ℝ) (hξ : ∀ k : A, ξ k ≤ 1) : ℝ :=
   sSup {v : ℝ | ∃ f : TauCeti.NonnegFlow (G.tauCap ξ hξ) G.s G.t, f.val = v}
 
@@ -302,7 +303,7 @@ end NetworkAndFlowBridge
 section CutDualAndPenalized
 
 /-- Dual feasibility predicate for the minimum-cut LP dual of network interdiction. -/
-def InterdictionNetwork.IsCutDualFeasible {V A : Type*} (G : InterdictionNetwork V A)
+@[expose] def InterdictionNetwork.IsCutDualFeasible {V A : Type*} (G : InterdictionNetwork V A)
     (α : V → ℝ) (β : A → ℝ) : Prop :=
   (∀ k : A, α (G.src k) - α (G.dst k) + β k ≥ 0) ∧
     (∀ k : A, 0 ≤ β k ∧ β k ≤ 1) ∧ α G.s = 0 ∧ α G.t = 1
@@ -342,7 +343,7 @@ theorem InterdictionNetwork.exists_isCutDualFeasible {V A : Type*}
   dsimp only; split_ifs <;> norm_num
 
 /-- Objective `\sum_{k \in A} u_k (1 - \xi_k) \beta_k` of the cut dual LP. -/
-def InterdictionNetwork.cutDualObj {V A : Type*} [Fintype A] (G : InterdictionNetwork V A)
+@[expose] def InterdictionNetwork.cutDualObj {V A : Type*} [Fintype A] (G : InterdictionNetwork V A)
     (ξ : A → ℝ) (β : A → ℝ) : ℝ := ∑ k : A, G.cap k * (1 - ξ k) * β k
 
 lemma InterdictionNetwork.cutDualObj_def {V A : Type*} [Fintype A] (G : InterdictionNetwork V A)
@@ -422,7 +423,7 @@ theorem InterdictionNetwork.maxFlowVal_nonneg {V A : Type*} [Fintype V] [Fintype
 
 /-- Optimal value of the cut dual LP `\inf \{ G.\mathrm{cutDualObj}\;\xi\;\beta \mid \exists \alpha,
 G.\mathrm{IsCutDualFeasible}\;\alpha\;\beta \}`. -/
-noncomputable def InterdictionNetwork.cutDualInfVal {V A : Type*} [Fintype A]
+@[expose] noncomputable def InterdictionNetwork.cutDualInfVal {V A : Type*} [Fintype A]
     (G : InterdictionNetwork V A) (ξ : A → ℝ) : ℝ :=
   sInf ((G.cutDualObj ξ ·) '' {β : A → ℝ | ∃ α : V → ℝ, G.IsCutDualFeasible α β})
 
@@ -558,8 +559,8 @@ theorem InterdictionNetwork.concaveOn_maxFlowVal {V A : Type*} [Fintype V] [Fint
 
 /-- Corrected penalized maximum-flow recourse `\tilde{\Theta}(\xi) = \sup \{ y_{ts} - \sum_{k \in A}
 \xi_k y_k : 0 \le y_k \le u_k \}`. -/
-noncomputable def InterdictionNetwork.penalizedMaxFlowVal {V A : Type*} [Fintype V] [Fintype A]
-    (G : InterdictionNetwork V A) (ξ : A → ℝ) : ℝ :=
+@[expose] noncomputable def InterdictionNetwork.penalizedMaxFlowVal {V A : Type*} [Fintype V]
+    [Fintype A] (G : InterdictionNetwork V A) (ξ : A → ℝ) : ℝ :=
   sSup {v : ℝ | ∃ f : TauCeti.NonnegFlow (G.tauCap 0 (fun _ ↦ zero_le_one)) G.s G.t,
     v = f.val - ∑ k : A, ξ k * arrowVal f k}
 
@@ -727,7 +728,7 @@ section FeasibleStateProbAndMcCormick
 
 /-- Attacker first-stage feasible set `\mathcal{X}`: one-hot binary allocation across levels
 `0, \dots, L` with total budget `\sum_{k \in A} \sum_{\ell = 0}^L \ell x_{k \ell} \le b^A L`. -/
-def interdictFeasible {A : Type*} [Fintype A] (bA : ℝ) (L : ℕ)
+@[expose] def interdictFeasible {A : Type*} [Fintype A] (bA : ℝ) (L : ℕ)
     (x : A → Fin (L + 1) → ℝ) : Prop :=
   (∀ k : A, ∀ l : Fin (L + 1), x k l = 0 ∨ x k l = 1) ∧
     (∀ k : A, ∑ l : Fin (L + 1), x k l = 1) ∧
@@ -783,7 +784,7 @@ theorem interdictFeasible_zero {A : Type*} [Fintype A] {bA : ℝ} (hb : 0 ≤ bA
 /-- Arc state probability function `f_k(\kappa; \ell)` (extended consistently to `\ell = 0, a > 0`):
 at `\ell = 0`, failure (`\kappa = 1`) has probability `0`; at `\ell > 0`, failure has probability
 `\ell / (\ell + a)`. -/
-noncomputable def interdictionStateProb (a : ℝ) (κ : Fin 2) (ℓ : ℕ) : ℝ :=
+@[expose] noncomputable def interdictionStateProb (a : ℝ) (κ : Fin 2) (ℓ : ℕ) : ℝ :=
   if ℓ = 0 then (if κ = 1 then 0 else 1)
   else (if κ = 1 then (ℓ : ℝ) / ((ℓ : ℝ) + a) else 1 - (ℓ : ℝ) / ((ℓ : ℝ) + a))
 
@@ -826,7 +827,7 @@ theorem interdictionStateProb_zero_pos_one {ℓ : ℕ} (hℓ : 0 < ℓ) :
 
 /-- McCormick envelope membership for `w \approx x \cdot y` on `[0, 1]^2`:
 `0 ≤ x ≤ 1`, `0 ≤ y ≤ 1`, `0 ≤ w`, `w ≤ x`, `w ≤ y`, and `x + y - 1 ≤ w`. -/
-def IsMcCormickMem (x y w : ℝ) : Prop :=
+@[expose] def IsMcCormickMem (x y w : ℝ) : Prop :=
   0 ≤ x ∧ x ≤ 1 ∧ 0 ≤ y ∧ y ≤ 1 ∧ 0 ≤ w ∧ w ≤ x ∧ w ≤ y ∧ x + y - 1 ≤ w
 
 lemma isMcCormickMem_def (x y w : ℝ) :

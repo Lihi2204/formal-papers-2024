@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yaogan Mensah, "Vector Fourier analysis on
-   compact groups and Assiamoua spaces", arXiv:2410.15211 (v1), https://arxiv.org/abs/2410.15211v1.
+   compact groups and Assiamoua spaces", arXiv:2410.15211 (v2), https://arxiv.org/abs/2410.15211v2.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -43,7 +43,7 @@ Plancherel theorem with abelian exactness and the $S_3$ counterexample.
 
 ## Formalization Notes
 
-* **Section 3, Theorem 3.3 (`arXiv:2410.15211v1`, lines 105–109)**: Section 3 item (1)
+* **Section 3, Theorem 3.3 (`arXiv:2410.15211v2`, lines 105–109)**: Section 3 item (1)
   (lines 84–85) defines $\ell^p\text{-}\bigoplus_{\sigma \in \widehat{G}} B(H_\sigma)$ with the
   operator norm $\|T_\sigma\|_{B(H_\sigma)}$, and Theorem 3.3 (lines 105–109) states that
   $f \mapsto \widehat{f}$ is an isometric isomorphism $L^2(G) \cong

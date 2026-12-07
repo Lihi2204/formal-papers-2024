@@ -25,7 +25,7 @@ import Mathlib.Analysis.PSeries
 # Almost Sure Convergence of Markovian Nonexpansive Stochastic Approximation
 
 Formalization of `thm:main_conv_result` and its supporting lemmas from Section 3 and Appendix B of
-Blaser–Zhang (`arXiv:2409.19546v1`).
+Blaser–Zhang (`arXiv:2409.19546v5`).
 
 ## Source correspondence (`icml2025.tex`)
 

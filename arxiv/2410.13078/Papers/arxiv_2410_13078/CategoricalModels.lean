@@ -37,31 +37,40 @@ Intuitionistic Modal Logic with an Application to the Logic of Branching Spaceti
 - `Papers.arxiv_2410_13078.invImage_memPred`, `Papers.arxiv_2410_13078.existsImage_memPred_le`,
   `Papers.arxiv_2410_13078.existsImage_memPred_of_mono`
 - `Papers.arxiv_2410_13078.InternalHeytingAlgebra`,
+  `Papers.arxiv_2410_13078.InternalHeytingPreorder`,
   `Papers.arxiv_2410_13078.powerObjectInternalHeytingAlgebra`
-- `Papers.arxiv_2410_13078.Is4OrderAlgebra`,
+- `Papers.arxiv_2410_13078.Is4OrderPreorder`,
+  `Papers.arxiv_2410_13078.IsDistributiveOrderIs4Preorder`,
+  `Papers.arxiv_2410_13078.Is4OrderAlgebra`,
   `Papers.arxiv_2410_13078.IsDistributiveOrderIs4`, `Papers.arxiv_2410_13078.MaoCouple`
 - `Papers.arxiv_2410_13078.MaoCouple.toIs4OrderAlgebra`,
   `Papers.arxiv_2410_13078.MaoCouple.toIsDistributiveOrderIs4`,
+  `Papers.arxiv_2410_13078.Is4OrderPreorder.sound`,
   `Papers.arxiv_2410_13078.Is4OrderAlgebra.sound`
 
 ## Source correspondence
 
 - Compiled source `main.tex` (`arXiv:2410.13078v1`):
-  - `§2.1` (`\label{subsection:SetTheoreticSemanticsofModalLogicOverview}`, L293–392):
+  - `§2.1` (`main.tex` L293–392):
     `ModalFormula`, `Is4Derivable`, `setAlexandrovInt`, `setAlexandrovCl`.
-  - `\label{lemma:calculateinverseanddirectimage}` (Lemma 2.4, L510–517): `invImage_memPred`,
+  - Lemma 2.4 (`main.tex` L510–517): `invImage_memPred`,
     `existsImage_memPred_le`, `existsImage_memPred_of_mono`.
-  - `\label{def:categorical-model-IS4}` (Definition 2.11, L672–695): `Is4OrderAlgebra`,
-    `IsDistributiveOrderIs4`.
-  - `\label{def:MAO-couple}` (Definition 2.13, L713–722): `MaoCouple`.
-  - `\label{lemma:MAO-are-models-IS4}` (Lemma 2.15 & Remark 2.16, L732–755):
-    `MaoCouple.toIs4OrderAlgebra`, `MaoCouple.toIsDistributiveOrderIs4`, `MaoCouple.validates_B`.
+  - Definition 2.11 (`main.tex` L672–695): `Is4OrderPreorder`,
+    `IsDistributiveOrderIs4Preorder`, `Is4OrderAlgebra`, `IsDistributiveOrderIs4`.
+  - Definition 2.13 (`main.tex` L713–722): `MaoCouple`.
+  - Lemma 2.15 & Remark 2.16 (`main.tex` L732–755):
+    `MaoCouple.toIs4OrderAlgebra`, `MaoCouple.toIsDistributiveOrderIs4`,
+    `MaoCouple.toIs4OrderPreorder`, `MaoCouple.validates_B`.
 
 ## Formalization Notes
 
-- Item (2) of Lemma 2.4 (`\label{lemma:calculateinverseanddirectimage}`, `main.tex` L514) asserts
+- Item (2) of Lemma 2.4 (`main.tex` L514) asserts
   equality `(a ∈_A s) = (f(a) ∈_B ∃_f(s))` for arbitrary morphisms `f`; only inequality `≤` holds
   in general, with equality when `f` is monic (`existsImage_memPred_of_mono`).
+- Definition 2.11 (`main.tex` L684–685) is formalized both in
+  full internal-preorder generality without antisymmetry (`Is4OrderPreorder`,
+  `IsDistributiveOrderIs4Preorder`, `Is4OrderPreorder.sound`) and specialized to internal Heyting
+  algebras / posets (`Is4OrderAlgebra`, `IsDistributiveOrderIs4`, matching `PX` and `MaoCouple`).
 -/
 
 public section
@@ -284,7 +293,7 @@ theorem le_comp {A : C} (H : InternalHeytingAlgebra C A) {V W : C} (p : V ⟶ W)
   have heq : Limits.prod.lift (p ≫ a) (p ≫ b) = p ≫ Limits.prod.lift a b := by
     apply Limits.prod.hom_ext <;> simp
   rw [heq]
-  exact Subobject.factors_of_factors_right p hab
+  exact show H.rel.Factors _ from Subobject.factors_of_factors_right p hab
 
 /-- Binary meet is monotone in both arguments. -/
 theorem meet_mono {A : C} (H : InternalHeytingAlgebra C A) {W : C} {a₁ a₂ b₁ b₂ : W ⟶ A}
@@ -656,7 +665,418 @@ structure MaoCouple (C : Type u) [Category.{v} C] [HasFiniteLimits C] (A : C) wh
   t_meet_d : Limits.prod.map (𝟙 A) d ≫ algebra.meetMor ≫ t =
     Limits.prod.map t d ≫ algebra.meetMor
 
+/-- An internal Heyting preorder `(A, rel)` in a category `C` with finite limits: an internal
+cartesian closed preorder with coproducts (`⊤`, `⊥`, `∧`, `∨`, `⇒`) not required to be
+antisymmetric, directly modeling Definition 2.11 (`main.tex` L672–686). -/
+structure InternalHeytingPreorder (C : Type u) [Category.{v} C] [HasFiniteLimits C] (A : C) where
+  /-- Internal preorder relation on `A`. -/
+  rel : Subobject (Limits.prod A A)
+  /-- Reflexivity of `rel`. -/
+  refl : rel.IsReflexiveRel
+  /-- Transitivity of `rel` on generalized elements. -/
+  trans : ∀ ⦃W : C⦄ {a b c : W ⟶ A},
+    rel.Factors (Limits.prod.lift a b) → rel.Factors (Limits.prod.lift b c) →
+    rel.Factors (Limits.prod.lift a c)
+  /-- Top element morphism `⊤ : 1 ⟶ A`. -/
+  topMor : ⊤_ C ⟶ A
+  /-- Bottom element morphism `⊥ : 1 ⟶ A`. -/
+  botMor : ⊤_ C ⟶ A
+  /-- Binary meet morphism `∧ : A ⨯ A ⟶ A`. -/
+  meetMor : Limits.prod A A ⟶ A
+  /-- Binary join morphism `∨ : A ⨯ A ⟶ A`. -/
+  joinMor : Limits.prod A A ⟶ A
+  /-- Heyting implication morphism `⇒ : A ⨯ A ⟶ A`. -/
+  himpMor : Limits.prod A A ⟶ A
+  /-- Universal property of `topMor`. -/
+  le_top : ∀ ⦃W : C⦄ (a : W ⟶ A),
+    rel.Factors (Limits.prod.lift a (terminal.from W ≫ topMor))
+  /-- Universal property of `botMor`. -/
+  bot_le : ∀ ⦃W : C⦄ (a : W ⟶ A),
+    rel.Factors (Limits.prod.lift (terminal.from W ≫ botMor) a)
+  /-- Universal property of `meetMor`. -/
+  le_meet_iff : ∀ ⦃W : C⦄ (c a b : W ⟶ A),
+    rel.Factors (Limits.prod.lift c (Limits.prod.lift a b ≫ meetMor)) ↔
+      rel.Factors (Limits.prod.lift c a) ∧ rel.Factors (Limits.prod.lift c b)
+  /-- Universal property of `joinMor`. -/
+  join_le_iff : ∀ ⦃W : C⦄ (a b c : W ⟶ A),
+    rel.Factors (Limits.prod.lift (Limits.prod.lift a b ≫ joinMor) c) ↔
+      rel.Factors (Limits.prod.lift a c) ∧ rel.Factors (Limits.prod.lift b c)
+  /-- Heyting residuation universal property of `himpMor`. -/
+  le_himp_iff : ∀ ⦃W : C⦄ (c a b : W ⟶ A),
+    rel.Factors (Limits.prod.lift c (Limits.prod.lift a b ≫ himpMor)) ↔
+      rel.Factors (Limits.prod.lift (Limits.prod.lift c a ≫ meetMor) b)
+
+/-- A general categorical order model of `(IS4)` (Definition 2.11, `main.tex` L672–686): an
+internal Heyting preorder `(A, preorder)` (without assuming antisymmetry) equipped with a cartesian
+monoidal internal comonad `d : A ⟶ A` and a `d`-strong internal monad `t : A ⟶ A`. -/
+structure Is4OrderPreorder (C : Type u) [Category.{v} C] [HasFiniteLimits C] (A : C) where
+  /-- Underlying internal Heyting preorder structure on `A`. -/
+  preorder : InternalHeytingPreorder C A
+  /-- Necessity endomorphism `□` on `A`. -/
+  d : A ⟶ A
+  /-- Possibility endomorphism `◇` on `A`. -/
+  t : A ⟶ A
+  /-- Internal comonad axioms for `d`. -/
+  d_comonad : Subobject.IsInternalComonad preorder.rel d
+  /-- Preservation of terminal object `⊤ ≤ d(⊤)` up to preorder equivalence. -/
+  d_top_le : preorder.rel.Factors (Limits.prod.lift preorder.topMor (preorder.topMor ≫ d))
+  /-- Preservation of binary meets `d(a) ∧ d(b) ≤ d(a ∧ b)` up to preorder equivalence. -/
+  d_meet_le : preorder.rel.Factors
+    (Limits.prod.lift (Limits.prod.map d d ≫ preorder.meetMor) (preorder.meetMor ≫ d))
+  /-- Internal monad axioms for `t`. -/
+  t_monad : Subobject.IsInternalMonad preorder.rel t
+  /-- Internal `d`-strength inequality `d ∧ t ≤ t(d ∧ 1)`. -/
+  t_strength : preorder.rel.Factors
+    (Limits.prod.lift (Limits.prod.map d t ≫ preorder.meetMor)
+      (Limits.prod.map d (𝟙 A) ≫ preorder.meetMor ≫ t))
+
+/-- A distributive categorical order model of `(IS4)` on an internal preorder: an
+`Is4OrderPreorder` satisfying `d ≫ t ≤ t ≫ d` (`◇□ ≤ □◇`). -/
+structure IsDistributiveOrderIs4Preorder (C : Type u) [Category.{v} C] [HasFiniteLimits C] (A : C)
+    extends Is4OrderPreorder C A where
+  /-- Distributive inequality `d ≫ t ≤ t ≫ d` (`◇□ ≤ □◇`). -/
+  distributive : toIs4OrderPreorder.preorder.rel.Factors (Limits.prod.lift (d ≫ t) (t ≫ d))
+
 variable {C : Type u} [Category.{v} C] [HasFiniteLimits C]
+
+namespace InternalHeytingPreorder
+
+theorem le_refl_factors {A : C} (H : InternalHeytingPreorder C A) {W : C} (a : W ⟶ A) :
+    H.rel.Factors (Limits.prod.lift a a) :=
+  (Subobject.isReflexiveRel_iff_factors H.rel).mp H.refl a
+
+theorem le_trans_factors {A : C} (H : InternalHeytingPreorder C A) {W : C} {a b c : W ⟶ A}
+    (hab : H.rel.Factors (Limits.prod.lift a b)) (hbc : H.rel.Factors (Limits.prod.lift b c)) :
+    H.rel.Factors (Limits.prod.lift a c) :=
+  H.trans hab hbc
+
+theorem isPreorderRel [HasImages C] {A : C} (H : InternalHeytingPreorder C A) :
+    H.rel.IsPreorderRel :=
+  ⟨H.refl, (Subobject.isTransitiveRel_iff_factors H.rel).mpr fun _ _ _ _ hab hbc ↦ H.trans hab hbc⟩
+
+theorem le_comp {A : C} (H : InternalHeytingPreorder C A) {V W : C} (p : V ⟶ W) {a b : W ⟶ A}
+    (hab : H.rel.Factors (Limits.prod.lift a b)) :
+    H.rel.Factors (Limits.prod.lift (p ≫ a) (p ≫ b)) := by
+  have heq : Limits.prod.lift (p ≫ a) (p ≫ b) = p ≫ Limits.prod.lift a b := by
+    apply Limits.prod.hom_ext <;> simp
+  exact show H.rel.Factors _ from heq ▸ Subobject.factors_of_factors_right p hab
+
+theorem meet_le_left {A : C} (H : InternalHeytingPreorder C A) {W : C} (a b : W ⟶ A) :
+    H.rel.Factors (Limits.prod.lift (Limits.prod.lift a b ≫ H.meetMor) a) :=
+  ((H.le_meet_iff (Limits.prod.lift a b ≫ H.meetMor) a b).mp (H.le_refl_factors _)).1
+
+theorem meet_le_right {A : C} (H : InternalHeytingPreorder C A) {W : C} (a b : W ⟶ A) :
+    H.rel.Factors (Limits.prod.lift (Limits.prod.lift a b ≫ H.meetMor) b) :=
+  ((H.le_meet_iff (Limits.prod.lift a b ≫ H.meetMor) a b).mp (H.le_refl_factors _)).2
+
+theorem meet_mono {A : C} (H : InternalHeytingPreorder C A) {W : C} {a₁ a₂ b₁ b₂ : W ⟶ A}
+    (ha : H.rel.Factors (Limits.prod.lift a₁ a₂))
+    (hb : H.rel.Factors (Limits.prod.lift b₁ b₂)) :
+    H.rel.Factors (Limits.prod.lift (Limits.prod.lift a₁ b₁ ≫ H.meetMor)
+      (Limits.prod.lift a₂ b₂ ≫ H.meetMor)) :=
+  (H.le_meet_iff _ _ _).mpr ⟨H.le_trans_factors (H.meet_le_left a₁ b₁) ha,
+    H.le_trans_factors (H.meet_le_right a₁ b₁) hb⟩
+
+theorem meet_comm_le {A : C} (H : InternalHeytingPreorder C A) {W : C} (a b : W ⟶ A) :
+    H.rel.Factors (Limits.prod.lift (Limits.prod.lift a b ≫ H.meetMor)
+      (Limits.prod.lift b a ≫ H.meetMor)) :=
+  (H.le_meet_iff _ _ _).mpr ⟨H.meet_le_right a b, H.meet_le_left a b⟩
+
+theorem le_join_left {A : C} (H : InternalHeytingPreorder C A) {W : C} (a b : W ⟶ A) :
+    H.rel.Factors (Limits.prod.lift a (Limits.prod.lift a b ≫ H.joinMor)) :=
+  ((H.join_le_iff a b (Limits.prod.lift a b ≫ H.joinMor)).mp (H.le_refl_factors _)).1
+
+theorem le_join_right {A : C} (H : InternalHeytingPreorder C A) {W : C} (a b : W ⟶ A) :
+    H.rel.Factors (Limits.prod.lift b (Limits.prod.lift a b ≫ H.joinMor)) :=
+  ((H.join_le_iff a b (Limits.prod.lift a b ≫ H.joinMor)).mp (H.le_refl_factors _)).2
+
+theorem himp_meet_le {A : C} (H : InternalHeytingPreorder C A) {W : C} (a b : W ⟶ A) :
+    H.rel.Factors
+      (Limits.prod.lift (Limits.prod.lift (Limits.prod.lift a b ≫ H.himpMor) a ≫ H.meetMor) b) :=
+  (H.le_himp_iff (Limits.prod.lift a b ≫ H.himpMor) a b).mp (H.le_refl_factors _)
+
+theorem top_le_himp_iff {A : C} (H : InternalHeytingPreorder C A) {W : C} (a b : W ⟶ A) :
+    H.rel.Factors (Limits.prod.lift (terminal.from W ≫ H.topMor) (Limits.prod.lift a b ≫ H.himpMor))
+      ↔ H.rel.Factors (Limits.prod.lift a b) := by
+  rw [H.le_himp_iff]
+  exact ⟨fun h ↦ H.le_trans_factors ((H.le_meet_iff _ _ _).mpr ⟨H.le_top a, H.le_refl_factors a⟩) h,
+    fun hab ↦ H.le_trans_factors (H.meet_le_right _ a) hab⟩
+
+end InternalHeytingPreorder
+
+/-- Any `InternalHeytingAlgebra` (internal poset) forgets to an `InternalHeytingPreorder`. -/
+@[expose]
+def InternalHeytingAlgebra.toInternalHeytingPreorder {A : C} (H : InternalHeytingAlgebra C A) :
+    InternalHeytingPreorder C A where
+  rel := H.rel; refl := H.refl; trans := H.trans
+  topMor := H.topMor; botMor := H.botMor
+  meetMor := H.meetMor; joinMor := H.joinMor; himpMor := H.himpMor
+  le_top := H.le_top; bot_le := H.bot_le
+  le_meet_iff := H.le_meet_iff; join_le_iff := H.join_le_iff; le_himp_iff := H.le_himp_iff
+
+namespace Is4OrderPreorder
+
+theorem d_mono {A : C} (M : Is4OrderPreorder C A) {W : C} {a b : W ⟶ A}
+    (h : M.preorder.rel.Factors (Limits.prod.lift a b)) :
+    M.preorder.rel.Factors (Limits.prod.lift (a ≫ M.d) (b ≫ M.d)) :=
+  ((Subobject.isInternalMonotone_iff_factors M.preorder.rel M.preorder.rel M.d).mp
+    M.d_comonad.1) a b h
+
+theorem d_le_self {A : C} (M : Is4OrderPreorder C A) {W : C} (a : W ⟶ A) :
+    M.preorder.rel.Factors (Limits.prod.lift (a ≫ M.d) a) := by
+  have heq : Limits.prod.lift (a ≫ M.d) a = a ≫ Limits.prod.lift M.d (𝟙 A) := by
+    apply Limits.prod.hom_ext <;> simp
+  exact heq ▸ Subobject.factors_of_factors_right a M.d_comonad.2.1
+
+theorem d_le_d_d {A : C} (M : Is4OrderPreorder C A) {W : C} (a : W ⟶ A) :
+    M.preorder.rel.Factors (Limits.prod.lift (a ≫ M.d) (a ≫ M.d ≫ M.d)) := by
+  have heq : Limits.prod.lift (a ≫ M.d) (a ≫ M.d ≫ M.d) = a ≫ Limits.prod.lift M.d (M.d ≫ M.d) := by
+    apply Limits.prod.hom_ext <;> simp
+  exact heq ▸ Subobject.factors_of_factors_right a M.d_comonad.2.2
+
+theorem t_mono {A : C} (M : Is4OrderPreorder C A) {W : C} {a b : W ⟶ A}
+    (h : M.preorder.rel.Factors (Limits.prod.lift a b)) :
+    M.preorder.rel.Factors (Limits.prod.lift (a ≫ M.t) (b ≫ M.t)) :=
+  ((Subobject.isInternalMonotone_iff_factors M.preorder.rel M.preorder.rel M.t).mp
+    M.t_monad.1) a b h
+
+theorem self_le_t {A : C} (M : Is4OrderPreorder C A) {W : C} (a : W ⟶ A) :
+    M.preorder.rel.Factors (Limits.prod.lift a (a ≫ M.t)) := by
+  have heq : Limits.prod.lift a (a ≫ M.t) = a ≫ Limits.prod.lift (𝟙 A) M.t := by
+    apply Limits.prod.hom_ext <;> simp
+  exact heq ▸ Subobject.factors_of_factors_right a M.t_monad.2.1
+
+theorem t_t_le_t {A : C} (M : Is4OrderPreorder C A) {W : C} (a : W ⟶ A) :
+    M.preorder.rel.Factors (Limits.prod.lift (a ≫ M.t ≫ M.t) (a ≫ M.t)) := by
+  have heq : Limits.prod.lift (a ≫ M.t ≫ M.t) (a ≫ M.t) = a ≫ Limits.prod.lift (M.t ≫ M.t) M.t := by
+    apply Limits.prod.hom_ext <;> simp
+  exact heq ▸ Subobject.factors_of_factors_right a M.t_monad.2.2
+
+theorem meet_d_le_comp_d {A : C} (M : Is4OrderPreorder C A) {W : C} (a b : W ⟶ A) :
+    M.preorder.rel.Factors
+      (Limits.prod.lift (Limits.prod.lift (a ≫ M.d) (b ≫ M.d) ≫ M.preorder.meetMor)
+        (Limits.prod.lift a b ≫ M.preorder.meetMor ≫ M.d)) := by
+  have heq : Limits.prod.lift (Limits.prod.lift (a ≫ M.d) (b ≫ M.d) ≫ M.preorder.meetMor)
+      (Limits.prod.lift a b ≫ M.preorder.meetMor ≫ M.d) =
+      Limits.prod.lift a b ≫
+        Limits.prod.lift (Limits.prod.map M.d M.d ≫ M.preorder.meetMor)
+          (M.preorder.meetMor ≫ M.d) := by
+    apply Limits.prod.hom_ext <;> simp
+  exact heq ▸ Subobject.factors_of_factors_right (Limits.prod.lift a b) M.d_meet_le
+
+theorem d_meet_t_le {A : C} (M : Is4OrderPreorder C A) {W : C} (a b : W ⟶ A) :
+    M.preorder.rel.Factors
+      (Limits.prod.lift (Limits.prod.lift (a ≫ M.d) (b ≫ M.t) ≫ M.preorder.meetMor)
+        (Limits.prod.lift (a ≫ M.d) b ≫ M.preorder.meetMor ≫ M.t)) := by
+  have heq : Limits.prod.lift (Limits.prod.lift (a ≫ M.d) (b ≫ M.t) ≫ M.preorder.meetMor)
+      (Limits.prod.lift (a ≫ M.d) b ≫ M.preorder.meetMor ≫ M.t) =
+      Limits.prod.lift a b ≫
+        Limits.prod.lift (Limits.prod.map M.d M.t ≫ M.preorder.meetMor)
+          (Limits.prod.map M.d (𝟙 A) ≫ M.preorder.meetMor ≫ M.t) := by
+    apply Limits.prod.hom_ext
+    · simp only [Limits.prod.lift_fst, Limits.prod.comp_lift, Limits.prod.lift_map_assoc, comp_id]
+    · simp only [Limits.prod.lift_snd, Limits.prod.comp_lift, ← assoc, Limits.prod.lift_map,
+        comp_id]
+  exact heq ▸ Subobject.factors_of_factors_right (Limits.prod.lift a b) M.t_strength
+
+/-- Interpretation of a `ModalFormula` in an `Is4OrderPreorder C A` under a generalized-element
+valuation `v : ℕ → (W ⟶ A)`. -/
+@[expose]
+noncomputable def evalFormula {A : C} (M : Is4OrderPreorder C A) {W : C} (v : ℕ → (W ⟶ A)) :
+    ModalFormula → (W ⟶ A)
+  | .atom n => v n
+  | .bot => terminal.from W ≫ M.preorder.botMor
+  | .top => terminal.from W ≫ M.preorder.topMor
+  | .conj φ ψ => Limits.prod.lift (M.evalFormula v φ) (M.evalFormula v ψ) ≫ M.preorder.meetMor
+  | .disj φ ψ => Limits.prod.lift (M.evalFormula v φ) (M.evalFormula v ψ) ≫ M.preorder.joinMor
+  | .imp φ ψ => Limits.prod.lift (M.evalFormula v φ) (M.evalFormula v ψ) ≫ M.preorder.himpMor
+  | .box φ => M.evalFormula v φ ≫ M.d
+  | .diamond φ => M.evalFormula v φ ≫ M.t
+
+@[simp] theorem evalFormula_atom {A : C} (M : Is4OrderPreorder C A) {W : C} (v : ℕ → (W ⟶ A))
+    (n : ℕ) : M.evalFormula v (.atom n) = v n := rfl
+@[simp] theorem evalFormula_bot {A : C} (M : Is4OrderPreorder C A) {W : C} (v : ℕ → (W ⟶ A)) :
+    M.evalFormula v .bot = terminal.from W ≫ M.preorder.botMor := rfl
+@[simp] theorem evalFormula_top {A : C} (M : Is4OrderPreorder C A) {W : C} (v : ℕ → (W ⟶ A)) :
+    M.evalFormula v .top = terminal.from W ≫ M.preorder.topMor := rfl
+@[simp] theorem evalFormula_conj {A : C} (M : Is4OrderPreorder C A) {W : C} (v : ℕ → (W ⟶ A))
+    (φ ψ : ModalFormula) :
+    M.evalFormula v (.conj φ ψ) =
+      Limits.prod.lift (M.evalFormula v φ) (M.evalFormula v ψ) ≫ M.preorder.meetMor := rfl
+@[simp] theorem evalFormula_disj {A : C} (M : Is4OrderPreorder C A) {W : C} (v : ℕ → (W ⟶ A))
+    (φ ψ : ModalFormula) :
+    M.evalFormula v (.disj φ ψ) =
+      Limits.prod.lift (M.evalFormula v φ) (M.evalFormula v ψ) ≫ M.preorder.joinMor := rfl
+@[simp] theorem evalFormula_imp {A : C} (M : Is4OrderPreorder C A) {W : C} (v : ℕ → (W ⟶ A))
+    (φ ψ : ModalFormula) :
+    M.evalFormula v (.imp φ ψ) =
+      Limits.prod.lift (M.evalFormula v φ) (M.evalFormula v ψ) ≫ M.preorder.himpMor := rfl
+@[simp] theorem evalFormula_box {A : C} (M : Is4OrderPreorder C A) {W : C} (v : ℕ → (W ⟶ A))
+    (φ : ModalFormula) : M.evalFormula v (.box φ) = M.evalFormula v φ ≫ M.d := rfl
+@[simp] theorem evalFormula_diamond {A : C} (M : Is4OrderPreorder C A) {W : C} (v : ℕ → (W ⟶ A))
+    (φ : ModalFormula) : M.evalFormula v (.diamond φ) = M.evalFormula v φ ≫ M.t := rfl
+
+private lemma mp_factors {A : C} (M : Is4OrderPreorder C A) {W : C} {c a b : W ⟶ A}
+    (hab : M.preorder.rel.Factors (Limits.prod.lift c (Limits.prod.lift a b ≫ M.preorder.himpMor)))
+    (ha : M.preorder.rel.Factors (Limits.prod.lift c a)) :
+    M.preorder.rel.Factors (Limits.prod.lift c b) :=
+  M.preorder.le_trans_factors
+    ((M.preorder.le_meet_iff _ _ _).mpr ⟨M.preorder.le_refl_factors c, ha⟩)
+    ((M.preorder.le_himp_iff c a b).mp hab)
+
+/-- **Soundness of `(IS4)` in arbitrary internal Heyting preorders (without antisymmetry)**:
+every `(IS4)`-derivable formula satisfies `⊤_W ≤ ⟦φ⟧` in every `Is4OrderPreorder C A`. -/
+theorem sound {A : C} (M : Is4OrderPreorder C A) {W : C} (v : ℕ → (W ⟶ A)) {φ : ModalFormula}
+    (h : Is4Derivable φ) :
+    M.preorder.rel.Factors
+      (Limits.prod.lift (terminal.from W ≫ M.preorder.topMor) (M.evalFormula v φ)) := by
+  induction h with
+  | k φ ψ =>
+    simp only [evalFormula_imp]; rw [M.preorder.le_himp_iff, M.preorder.le_himp_iff]
+    exact M.preorder.le_trans_factors (M.preorder.meet_le_left _ _) (M.preorder.meet_le_right _ _)
+  | s φ ψ χ =>
+    simp only [evalFormula_imp]
+    rw [M.preorder.le_himp_iff, M.preorder.le_himp_iff, M.preorder.le_himp_iff]
+    exact mp_factors M (mp_factors M
+      (M.preorder.le_trans_factors (M.preorder.meet_le_left _ _)
+        (M.preorder.le_trans_factors (M.preorder.meet_le_left _ _) (M.preorder.meet_le_right _ _)))
+      (M.preorder.meet_le_right _ _))
+      (mp_factors M (M.preorder.le_trans_factors (M.preorder.meet_le_left _ _)
+        (M.preorder.meet_le_right _ _)) (M.preorder.meet_le_right _ _))
+  | topIntro => exact M.preorder.le_refl_factors _
+  | botElim φ =>
+    simp only [evalFormula_imp, evalFormula_bot]; rw [M.preorder.le_himp_iff]
+    exact M.preorder.le_trans_factors (M.preorder.meet_le_right _ _) (M.preorder.bot_le _)
+  | conjIntro φ ψ =>
+    simp only [evalFormula_imp, evalFormula_conj]
+    rw [M.preorder.le_himp_iff, M.preorder.le_himp_iff, M.preorder.le_meet_iff]
+    exact ⟨M.preorder.le_trans_factors (M.preorder.meet_le_left _ _)
+      (M.preorder.meet_le_right _ _), M.preorder.meet_le_right _ _⟩
+  | conjElimLeft φ ψ =>
+    simp only [evalFormula_imp, evalFormula_conj]; rw [M.preorder.le_himp_iff]
+    exact M.preorder.le_trans_factors (M.preorder.meet_le_right _ _) (M.preorder.meet_le_left _ _)
+  | conjElimRight φ ψ =>
+    simp only [evalFormula_imp, evalFormula_conj]; rw [M.preorder.le_himp_iff]
+    exact M.preorder.le_trans_factors (M.preorder.meet_le_right _ _) (M.preorder.meet_le_right _ _)
+  | disjIntroLeft φ ψ =>
+    simp only [evalFormula_imp, evalFormula_disj]; rw [M.preorder.le_himp_iff]
+    exact M.preorder.le_trans_factors (M.preorder.meet_le_right _ _) (M.preorder.le_join_left _ _)
+  | disjIntroRight φ ψ =>
+    simp only [evalFormula_imp, evalFormula_disj]; rw [M.preorder.le_himp_iff]
+    exact M.preorder.le_trans_factors (M.preorder.meet_le_right _ _) (M.preorder.le_join_right _ _)
+  | disjElim φ ψ χ =>
+    simp only [evalFormula_imp, evalFormula_disj]
+    rw [M.preorder.le_himp_iff, M.preorder.le_himp_iff, M.preorder.le_himp_iff]
+    let a := M.evalFormula v φ; let b := M.evalFormula v ψ; let c := M.evalFormula v χ
+    let g₁ := Limits.prod.lift a c ≫ M.preorder.himpMor
+    let g₂ := Limits.prod.lift b c ≫ M.preorder.himpMor
+    let pref := Limits.prod.lift (Limits.prod.lift (terminal.from W ≫ M.preorder.topMor) g₁ ≫
+      M.preorder.meetMor) g₂ ≫ M.preorder.meetMor
+    have hdisj : M.preorder.rel.Factors (Limits.prod.lift (Limits.prod.lift a b ≫
+        M.preorder.joinMor) (Limits.prod.lift pref c ≫ M.preorder.himpMor)) := by
+      rw [M.preorder.join_le_iff]
+      refine ⟨?_, ?_⟩
+      · rw [M.preorder.le_himp_iff]
+        exact M.preorder.le_trans_factors (M.preorder.meet_comm_le _ _)
+          (M.preorder.le_trans_factors (M.preorder.meet_mono (M.preorder.le_trans_factors
+            (M.preorder.meet_le_left _ _) (M.preorder.meet_le_right _ _))
+            (M.preorder.le_refl_factors a)) (M.preorder.himp_meet_le a c))
+      · rw [M.preorder.le_himp_iff]
+        exact M.preorder.le_trans_factors (M.preorder.meet_comm_le _ _)
+          (M.preorder.le_trans_factors (M.preorder.meet_mono (M.preorder.meet_le_right _ _)
+            (M.preorder.le_refl_factors b)) (M.preorder.himp_meet_le b c))
+    exact M.preorder.le_trans_factors (M.preorder.meet_comm_le pref _)
+      ((M.preorder.le_himp_iff _ _ _).mp hdisj)
+  | mp _ _ ih1 ih2 =>
+    simp only [evalFormula_imp] at ih1; rw [M.preorder.top_le_himp_iff] at ih1
+    exact M.preorder.le_trans_factors ih2 ih1
+  | nec _ ih =>
+    simp only [evalFormula_box]
+    have htop_d : M.preorder.rel.Factors (Limits.prod.lift (terminal.from W ≫ M.preorder.topMor)
+        ((terminal.from W ≫ M.preorder.topMor) ≫ M.d)) := by
+      simpa [assoc] using M.preorder.le_comp (terminal.from W) M.d_top_le
+    exact M.preorder.le_trans_factors htop_d (M.d_mono ih)
+  | kBox φ ψ =>
+    simp only [evalFormula_imp, evalFormula_box]
+    rw [M.preorder.le_himp_iff, M.preorder.le_himp_iff]
+    let a := M.evalFormula v φ; let b := M.evalFormula v ψ
+    have hmeet := M.preorder.le_trans_factors (M.preorder.meet_mono
+      (M.preorder.meet_le_right (terminal.from W ≫ M.preorder.topMor)
+        ((Limits.prod.lift a b ≫ M.preorder.himpMor) ≫ M.d))
+      (M.preorder.le_refl_factors (a ≫ M.d))) (M.meet_d_le_comp_d _ a)
+    exact M.preorder.le_trans_factors hmeet
+      (by simpa [assoc] using M.d_mono (M.preorder.himp_meet_le a b))
+  | tBox φ =>
+    simp only [evalFormula_imp, evalFormula_box]; rw [M.preorder.le_himp_iff]
+    exact M.preorder.le_trans_factors (M.preorder.meet_le_right _ _) (M.d_le_self _)
+  | tDiamond φ =>
+    simp only [evalFormula_imp, evalFormula_diamond]; rw [M.preorder.le_himp_iff]
+    exact M.preorder.le_trans_factors (M.preorder.meet_le_right _ _) (M.self_le_t _)
+  | fourBox φ =>
+    simp only [evalFormula_imp, evalFormula_box]; rw [M.preorder.le_himp_iff]
+    exact M.preorder.le_trans_factors (M.preorder.meet_le_right _ _)
+      (by simpa [assoc] using M.d_le_d_d (M.evalFormula v φ))
+  | kDiamond φ ψ =>
+    simp only [evalFormula_imp, evalFormula_box, evalFormula_diamond]
+    rw [M.preorder.le_himp_iff, M.preorder.le_himp_iff]
+    let a := M.evalFormula v φ; let b := M.evalFormula v ψ
+    have h1 := M.preorder.meet_mono (M.preorder.meet_le_right (terminal.from W ≫ M.preorder.topMor)
+      ((Limits.prod.lift a (b ≫ M.t) ≫ M.preorder.himpMor) ≫ M.d))
+      (M.preorder.le_refl_factors (a ≫ M.t))
+    have h2 := M.d_meet_t_le (Limits.prod.lift a (b ≫ M.t) ≫ M.preorder.himpMor) a
+    have h3 : M.preorder.rel.Factors (Limits.prod.lift
+        (Limits.prod.lift ((Limits.prod.lift a (b ≫ M.t) ≫ M.preorder.himpMor) ≫ M.d) a ≫
+          M.preorder.meetMor ≫ M.t) ((b ≫ M.t) ≫ M.t)) := by
+      simpa [assoc] using M.t_mono (M.preorder.le_trans_factors
+        (M.preorder.meet_mono (M.d_le_self _) (M.preorder.le_refl_factors a))
+        (M.preorder.himp_meet_le a (b ≫ M.t)))
+    exact M.preorder.le_trans_factors h1 (M.preorder.le_trans_factors h2
+      (M.preorder.le_trans_factors h3 (by simpa [assoc] using M.t_t_le_t b)))
+
+end Is4OrderPreorder
+
+/-- Every `IsDistributiveOrderIs4Preorder` validates `(C) : ◇□φ ⊃ □◇φ` up to preorder
+validity `⊤_W ≤ ⟦(◇□φ) ⊃ (□◇φ)⟧`. -/
+theorem IsDistributiveOrderIs4Preorder.validates_C {A : C}
+    (M : IsDistributiveOrderIs4Preorder C A) {W : C} (v : ℕ → (W ⟶ A)) (φ : ModalFormula) :
+    M.preorder.rel.Factors (Limits.prod.lift (terminal.from W ≫ M.preorder.topMor)
+      (M.evalFormula v ((φ.box.diamond).imp (φ.diamond.box)))) := by
+  have h1 : M.preorder.rel.Factors
+      (Limits.prod.lift (M.evalFormula v φ ≫ M.d ≫ M.t) (M.evalFormula v φ ≫ M.t ≫ M.d)) := by
+    have heq : Limits.prod.lift (M.evalFormula v φ ≫ M.d ≫ M.t)
+        (M.evalFormula v φ ≫ M.t ≫ M.d) =
+        M.evalFormula v φ ≫ Limits.prod.lift (M.d ≫ M.t) (M.t ≫ M.d) := by
+      apply Limits.prod.hom_ext <;> simp
+    exact heq ▸ Subobject.factors_of_factors_right _ M.distributive
+  simp only [Is4OrderPreorder.evalFormula_imp, Is4OrderPreorder.evalFormula_box,
+    Is4OrderPreorder.evalFormula_diamond]
+  rw [M.preorder.le_himp_iff]
+  simpa [assoc] using M.preorder.le_trans_factors
+    (M.preorder.meet_le_right (terminal.from W ≫ M.preorder.topMor)
+      ((M.evalFormula v φ ≫ M.d) ≫ M.t))
+    (by simpa [assoc] using h1)
+
+/-- Every `Is4OrderAlgebra` (internal Heyting algebra) forgets to an `Is4OrderPreorder`. -/
+@[expose]
+def Is4OrderAlgebra.toIs4OrderPreorder {A : C} (M : Is4OrderAlgebra C A) :
+    Is4OrderPreorder C A where
+  preorder := M.algebra.toInternalHeytingPreorder
+  d := M.d; t := M.t; d_comonad := M.d_comonad
+  d_top_le := by
+    change M.algebra.rel.Factors (Limits.prod.lift M.algebra.topMor (M.algebra.topMor ≫ M.d))
+    rw [M.d_top]; exact M.algebra.le_refl_factors _
+  d_meet_le := by
+    change M.algebra.rel.Factors
+      (Limits.prod.lift (Limits.prod.map M.d M.d ≫ M.algebra.meetMor) (M.algebra.meetMor ≫ M.d))
+    rw [M.d_meet]; exact M.algebra.le_refl_factors _
+  t_monad := M.t_monad; t_strength := M.t_strength
+
+/-- Every `IsDistributiveOrderIs4` forgets to an `IsDistributiveOrderIs4Preorder`. -/
+@[expose]
+def IsDistributiveOrderIs4.toIsDistributiveOrderIs4Preorder {A : C}
+    (M : IsDistributiveOrderIs4 C A) : IsDistributiveOrderIs4Preorder C A where
+  __ := M.toIs4OrderAlgebra.toIs4OrderPreorder
+  distributive := M.distributive
 
 namespace Is4OrderAlgebra
 
@@ -786,166 +1206,23 @@ theorem evalFormula_diamond {A : C} (M : Is4OrderAlgebra C A) {W : C} (v : ℕ �
     (φ : ModalFormula) :
     M.evalFormula v (.diamond φ) = M.evalFormula v φ ≫ M.t := rfl
 
-private lemma mp_factors {A : C} (M : Is4OrderAlgebra C A) {W : C} {c a b : W ⟶ A}
-    (hab : M.algebra.rel.Factors (Limits.prod.lift c (Limits.prod.lift a b ≫ M.algebra.himpMor)))
-    (ha : M.algebra.rel.Factors (Limits.prod.lift c a)) :
-    M.algebra.rel.Factors (Limits.prod.lift c b) := by
-  refine M.algebra.le_trans_factors ?_ ((M.algebra.le_himp_iff c a b).mp hab)
-  rw [M.algebra.le_meet_iff]
-  exact ⟨M.algebra.le_refl_factors c, ha⟩
+private lemma toIs4OrderPreorder_evalFormula {A : C} (M : Is4OrderAlgebra C A) {W : C}
+    (v : ℕ → (W ⟶ A)) (ψ : ModalFormula) :
+    M.toIs4OrderPreorder.evalFormula v ψ = M.evalFormula v ψ := by
+  induction ψ with
+  | atom _ | bot | top => rfl
+  | conj _ _ ih1 ih2 | disj _ _ ih1 ih2 | imp _ _ ih1 ih2 =>
+    simp only [Is4OrderPreorder.evalFormula, evalFormula]; rw [ih1, ih2]; rfl
+  | box _ ih | diamond _ ih =>
+    simp only [Is4OrderPreorder.evalFormula, evalFormula]; rw [ih]; rfl
 
 /-- **Soundness of `(IS4)`**: every `(IS4)`-derivable formula evaluates to `⊤` in every
 `Is4OrderAlgebra C A` under every generalized-element valuation. -/
 theorem sound {A : C} (M : Is4OrderAlgebra C A) {W : C} (v : ℕ → (W ⟶ A)) {φ : ModalFormula}
     (h : Is4Derivable φ) :
-    M.evalFormula v φ = terminal.from W ≫ M.algebra.topMor := by
-  have htop_iff : ∀ a : W ⟶ A,
-      a = terminal.from W ≫ M.algebra.topMor ↔
-        M.algebra.rel.Factors (Limits.prod.lift (terminal.from W ≫ M.algebra.topMor) a) :=
-    fun a ↦ ⟨fun ha ↦ ha ▸ M.algebra.le_refl_factors _,
-      fun hle ↦ M.algebra.antisymm (M.algebra.le_top a) hle⟩
-  induction h with
-  | k φ ψ =>
-    rw [htop_iff]; simp only [evalFormula_imp]
-    rw [M.algebra.le_himp_iff, M.algebra.le_himp_iff]
-    exact M.algebra.le_trans_factors (M.algebra.meet_le_left _ _) (M.algebra.meet_le_right _ _)
-  | s φ ψ χ =>
-    rw [htop_iff]; simp only [evalFormula_imp]
-    rw [M.algebra.le_himp_iff, M.algebra.le_himp_iff, M.algebra.le_himp_iff]
-    let p₁ := M.evalFormula v φ
-    let p₂ := M.evalFormula v ψ
-    let p₃ := M.evalFormula v χ
-    let g := Limits.prod.lift p₁ (Limits.prod.lift p₂ p₃ ≫ M.algebra.himpMor) ≫ M.algebra.himpMor
-    let h₁ := Limits.prod.lift p₁ p₂ ≫ M.algebra.himpMor
-    let ctx := Limits.prod.lift (Limits.prod.lift (Limits.prod.lift (terminal.from W ≫
-      M.algebra.topMor) g ≫ M.algebra.meetMor) h₁ ≫ M.algebra.meetMor) p₁ ≫ M.algebra.meetMor
-    have hctx_g : M.algebra.rel.Factors (Limits.prod.lift ctx g) :=
-      M.algebra.le_trans_factors (M.algebra.meet_le_left _ _)
-        (M.algebra.le_trans_factors (M.algebra.meet_le_left _ _) (M.algebra.meet_le_right _ _))
-    have hctx_h1 : M.algebra.rel.Factors (Limits.prod.lift ctx h₁) :=
-      M.algebra.le_trans_factors (M.algebra.meet_le_left _ _) (M.algebra.meet_le_right _ _)
-    have hctx_p1 : M.algebra.rel.Factors (Limits.prod.lift ctx p₁) :=
-      M.algebra.meet_le_right _ _
-    exact mp_factors M (mp_factors M hctx_g hctx_p1) (mp_factors M hctx_h1 hctx_p1)
-  | topIntro => rfl
-  | botElim φ =>
-    rw [htop_iff]; simp only [evalFormula_imp, evalFormula_bot]
-    rw [M.algebra.le_himp_iff]
-    exact M.algebra.le_trans_factors (M.algebra.meet_le_right _ _) (M.algebra.bot_le _)
-  | conjIntro φ ψ =>
-    rw [htop_iff]; simp only [evalFormula_imp, evalFormula_conj]
-    rw [M.algebra.le_himp_iff, M.algebra.le_himp_iff, M.algebra.le_meet_iff]
-    exact ⟨M.algebra.le_trans_factors (M.algebra.meet_le_left _ _) (M.algebra.meet_le_right _ _),
-      M.algebra.meet_le_right _ _⟩
-  | conjElimLeft φ ψ =>
-    rw [htop_iff]; simp only [evalFormula_imp, evalFormula_conj]
-    rw [M.algebra.le_himp_iff]
-    exact M.algebra.le_trans_factors (M.algebra.meet_le_right _ _) (M.algebra.meet_le_left _ _)
-  | conjElimRight φ ψ =>
-    rw [htop_iff]; simp only [evalFormula_imp, evalFormula_conj]
-    rw [M.algebra.le_himp_iff]
-    exact M.algebra.le_trans_factors (M.algebra.meet_le_right _ _) (M.algebra.meet_le_right _ _)
-  | disjIntroLeft φ ψ =>
-    rw [htop_iff]; simp only [evalFormula_imp, evalFormula_disj]
-    rw [M.algebra.le_himp_iff]
-    exact M.algebra.le_trans_factors (M.algebra.meet_le_right _ _) (M.algebra.le_join_left _ _)
-  | disjIntroRight φ ψ =>
-    rw [htop_iff]; simp only [evalFormula_imp, evalFormula_disj]
-    rw [M.algebra.le_himp_iff]
-    exact M.algebra.le_trans_factors (M.algebra.meet_le_right _ _) (M.algebra.le_join_right _ _)
-  | disjElim φ ψ χ =>
-    rw [htop_iff]; simp only [evalFormula_imp, evalFormula_disj]
-    rw [M.algebra.le_himp_iff, M.algebra.le_himp_iff, M.algebra.le_himp_iff]
-    let a := M.evalFormula v φ
-    let b := M.evalFormula v ψ
-    let c := M.evalFormula v χ
-    let g₁ := Limits.prod.lift a c ≫ M.algebra.himpMor
-    let g₂ := Limits.prod.lift b c ≫ M.algebra.himpMor
-    let pref := Limits.prod.lift (Limits.prod.lift (terminal.from W ≫ M.algebra.topMor) g₁ ≫
-      M.algebra.meetMor) g₂ ≫ M.algebra.meetMor
-    have hdisj : M.algebra.rel.Factors (Limits.prod.lift (Limits.prod.lift a b ≫ M.algebra.joinMor)
-        (Limits.prod.lift pref c ≫ M.algebra.himpMor)) := by
-      rw [M.algebra.join_le_iff]
-      constructor
-      · rw [M.algebra.le_himp_iff, M.algebra.meet_comm]
-        exact M.algebra.le_trans_factors
-          (M.algebra.meet_mono (M.algebra.le_trans_factors (M.algebra.meet_le_left _ _)
-            (M.algebra.meet_le_right _ _)) (M.algebra.le_refl_factors a))
-          (M.algebra.himp_meet_le a c)
-      · rw [M.algebra.le_himp_iff, M.algebra.meet_comm]
-        exact M.algebra.le_trans_factors
-          (M.algebra.meet_mono (M.algebra.meet_le_right _ _) (M.algebra.le_refl_factors b))
-          (M.algebra.himp_meet_le b c)
-    rw [M.algebra.le_himp_iff, M.algebra.meet_comm] at hdisj
-    exact hdisj
-  | mp _ _ ih1 ih2 =>
-    have h1 := (htop_iff _).mp ih1
-    simp only [evalFormula_imp] at h1
-    rw [M.algebra.top_le_himp_iff] at h1
-    rw [ih2] at h1
-    exact (htop_iff _).mpr h1
-  | nec _ ih =>
-    simp only [evalFormula_box]
-    rw [ih, assoc, M.d_top]
-  | kBox φ ψ =>
-    rw [htop_iff]; simp only [evalFormula_imp, evalFormula_box]
-    rw [M.algebra.le_himp_iff, M.algebra.le_himp_iff]
-    let a := M.evalFormula v φ
-    let b := M.evalFormula v ψ
-    have hmeet : M.algebra.rel.Factors (Limits.prod.lift
-        (Limits.prod.lift (Limits.prod.lift (terminal.from W ≫ M.algebra.topMor)
-          ((Limits.prod.lift a b ≫ M.algebra.himpMor) ≫ M.d) ≫ M.algebra.meetMor)
-          (a ≫ M.d) ≫ M.algebra.meetMor)
-        ((Limits.prod.lift (Limits.prod.lift a b ≫ M.algebra.himpMor) a ≫
-          M.algebra.meetMor) ≫ M.d)) := by
-      have hrhs : (Limits.prod.lift (Limits.prod.lift a b ≫ M.algebra.himpMor) a ≫
-          M.algebra.meetMor) ≫ M.d =
-          Limits.prod.lift ((Limits.prod.lift a b ≫ M.algebra.himpMor) ≫ M.d) (a ≫ M.d) ≫
-            M.algebra.meetMor := by
-        rw [assoc, M.comp_meet_d]
-      rw [hrhs]
-      exact M.algebra.meet_mono
-        (M.algebra.meet_le_right (terminal.from W ≫ M.algebra.topMor)
-          ((Limits.prod.lift a b ≫ M.algebra.himpMor) ≫ M.d))
-        (M.algebra.le_refl_factors (a ≫ M.d))
-    exact M.algebra.le_trans_factors hmeet (M.d_mono (M.algebra.himp_meet_le a b))
-  | tBox φ =>
-    rw [htop_iff]; simp only [evalFormula_imp, evalFormula_box]
-    rw [M.algebra.le_himp_iff]
-    exact M.algebra.le_trans_factors (M.algebra.meet_le_right _ _) (M.d_le_self _)
-  | tDiamond φ =>
-    rw [htop_iff]; simp only [evalFormula_imp, evalFormula_diamond]
-    rw [M.algebra.le_himp_iff]
-    exact M.algebra.le_trans_factors (M.algebra.meet_le_right _ _) (M.self_le_t _)
-  | fourBox φ =>
-    rw [htop_iff]; simp only [evalFormula_imp, evalFormula_box]
-    rw [M.algebra.le_himp_iff]
-    exact M.algebra.le_trans_factors (M.algebra.meet_le_right _ _)
-      (by simpa [assoc] using M.d_le_d_d (M.evalFormula v φ))
-  | kDiamond φ ψ =>
-    rw [htop_iff]; simp only [evalFormula_imp, evalFormula_box, evalFormula_diamond]
-    rw [M.algebra.le_himp_iff, M.algebra.le_himp_iff]
-    let a := M.evalFormula v φ
-    let b := M.evalFormula v ψ
-    have h1 : M.algebra.rel.Factors (Limits.prod.lift
-        (Limits.prod.lift (Limits.prod.lift (terminal.from W ≫ M.algebra.topMor)
-          ((Limits.prod.lift a (b ≫ M.t) ≫ M.algebra.himpMor) ≫ M.d) ≫ M.algebra.meetMor)
-          (a ≫ M.t) ≫ M.algebra.meetMor)
-        (Limits.prod.lift ((Limits.prod.lift a (b ≫ M.t) ≫ M.algebra.himpMor) ≫ M.d)
-          (a ≫ M.t) ≫ M.algebra.meetMor)) :=
-      M.algebra.meet_mono (M.algebra.meet_le_right _ _) (M.algebra.le_refl_factors _)
-    have h2 := M.d_meet_t_le (Limits.prod.lift a (b ≫ M.t) ≫ M.algebra.himpMor) a
-    have h3 : M.algebra.rel.Factors (Limits.prod.lift
-        (Limits.prod.lift ((Limits.prod.lift a (b ≫ M.t) ≫ M.algebra.himpMor) ≫ M.d) a ≫
-          M.algebra.meetMor ≫ M.t)
-        ((b ≫ M.t) ≫ M.t)) := by
-      simpa [assoc] using M.t_mono (M.algebra.le_trans_factors
-        (M.algebra.meet_mono (M.d_le_self _) (M.algebra.le_refl_factors a))
-        (M.algebra.himp_meet_le a (b ≫ M.t)))
-    have h4 : M.algebra.rel.Factors (Limits.prod.lift ((b ≫ M.t) ≫ M.t) (b ≫ M.t)) := by
-      simpa [assoc] using M.t_t_le_t b
-    exact M.algebra.le_trans_factors h1 (M.algebra.le_trans_factors h2
-      (M.algebra.le_trans_factors h3 h4))
+    M.evalFormula v φ = terminal.from W ≫ M.algebra.topMor :=
+  M.algebra.antisymm (M.algebra.le_top _)
+    (M.toIs4OrderPreorder_evalFormula v φ ▸ M.toIs4OrderPreorder.sound v h)
 
 end Is4OrderAlgebra
 
@@ -953,24 +1230,10 @@ end Is4OrderAlgebra
 theorem IsDistributiveOrderIs4.validates_C {A : C} (M : IsDistributiveOrderIs4 C A) {W : C}
     (v : ℕ → (W ⟶ A)) (φ : ModalFormula) :
     M.evalFormula v ((φ.box.diamond).imp (φ.diamond.box)) =
-      terminal.from W ≫ M.algebra.topMor := by
-  have h1 : M.algebra.rel.Factors
-      (Limits.prod.lift (M.evalFormula v φ ≫ M.d ≫ M.t) (M.evalFormula v φ ≫ M.t ≫ M.d)) := by
-    have heq : Limits.prod.lift (M.evalFormula v φ ≫ M.d ≫ M.t)
-        (M.evalFormula v φ ≫ M.t ≫ M.d) =
-        M.evalFormula v φ ≫ Limits.prod.lift (M.d ≫ M.t) (M.t ≫ M.d) := by
-      apply Limits.prod.hom_ext <;> simp
-    rw [heq]
-    exact Subobject.factors_of_factors_right _ M.distributive
-  refine M.algebra.antisymm (M.algebra.le_top _) ?_
-  simp only [Is4OrderAlgebra.evalFormula_imp, Is4OrderAlgebra.evalFormula_box,
-    Is4OrderAlgebra.evalFormula_diamond]
-  rw [M.algebra.le_himp_iff]
-  have h2 := M.algebra.le_trans_factors
-    (M.algebra.meet_le_right (terminal.from W ≫ M.algebra.topMor)
-      ((M.evalFormula v φ ≫ M.d) ≫ M.t))
-    (by simpa [assoc] using h1)
-  simpa [assoc] using h2
+      terminal.from W ≫ M.algebra.topMor :=
+  M.algebra.antisymm (M.algebra.le_top _)
+    (M.toIs4OrderAlgebra.toIs4OrderPreorder_evalFormula v _ ▸
+      M.toIsDistributiveOrderIs4Preorder.validates_C v φ)
 
 namespace MaoCouple
 
@@ -1141,6 +1404,17 @@ theorem validates_B {A : C} (M : MaoCouple C A) {W : C} (v : ℕ → (W ⟶ A)) 
       toIs4OrderAlgebra_d, toIs4OrderAlgebra_t]
     rw [M.algebra.le_himp_iff]
     exact M.algebra.le_trans_factors (M.algebra.meet_le_right _ _) h2
+
+/-- Every `MaoCouple` forgets to an `Is4OrderPreorder`. -/
+@[expose]
+noncomputable def toIs4OrderPreorder {A : C} (M : MaoCouple C A) : Is4OrderPreorder C A :=
+  M.toIs4OrderAlgebra.toIs4OrderPreorder
+
+/-- Every `MaoCouple` forgets to an `IsDistributiveOrderIs4Preorder`. -/
+@[expose]
+noncomputable def toIsDistributiveOrderIs4Preorder {A : C} (M : MaoCouple C A) :
+    IsDistributiveOrderIs4Preorder C A :=
+  M.toIsDistributiveOrderIs4.toIsDistributiveOrderIs4Preorder
 
 end MaoCouple
 

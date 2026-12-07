@@ -24,7 +24,7 @@ import Mathlib.Probability.Independence.Integration
 
 Six-stream oracle indexing, two-stage filtrations (`compositionalFiltration` and
 `compositionalInnerFiltration`), independence lemmas, and Carathéodory adjoint-product
-unbiasedness and second-moment bounds for Compositional STORM (`arXiv:2406.01959v1`, Section 4 and
+unbiasedness and second-moment bounds for Compositional STORM (`arXiv:2406.01959v2`, Section 4 and
 Appendix C).
 
 ## Main declarations

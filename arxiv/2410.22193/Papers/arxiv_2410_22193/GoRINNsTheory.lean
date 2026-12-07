@@ -6,7 +6,7 @@ Authors: The Formal Papers contributors
 module
 
 /- Source paper attribution (adapted work):
-   Adapted from Dimitrios G. Patsatzis et al. (https://arxiv.org/abs/2410.22193v2); copyright (c)
+   Adapted from Dimitrios G. Patsatzis et al. (https://arxiv.org/abs/2410.22193v3); copyright (c)
    2024 the author(s), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties. Modifications: formalized in Lean 4; no endorsement implied. See
    README.md.

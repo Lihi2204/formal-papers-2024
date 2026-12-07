@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Uditnarayan Kouskiya, Amit Acharya,
    "Inviscid Burgers as a degenerate elliptic problem", arXiv:2401.08814,
-   https://arxiv.org/abs/2401.08814v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2401.08814v6. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ This module formalizes the local degenerate ellipticity analysis, $4$-tensor der
 from the DtP flux matrix, $4 \times 4$ ellipticity matrix, quadratic-form and double-contraction
 identities, acoustic matrix, and rank-one null-direction classifications for both the inviscid
 ($\nu = 0$) and viscous ($\nu \neq 0$) Burgers–HJ dual formulations in Sections 3.1 and 5.3 of
-Kouskiya and Acharya, *Inviscid Burgers as a degenerate elliptic problem* (`arXiv:2401.08814v1`),
+Kouskiya and Acharya, *Inviscid Burgers as a degenerate elliptic problem* (`arXiv:2401.08814v6`),
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
@@ -57,7 +57,7 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source correspondence
 
-- Source paper: `main.tex` (`arXiv:2401.08814v1`).
+- Source paper: `main.tex` (`arXiv:2401.08814v6`).
 - Line 318: `burgersHJDualJet`.
 - Lines 363–410, `\label{eq:HJ_ellipticity_matrix}`: `viscousBurgersHJFluxEntry`,
   `burgersHJEllipticTensor`, `burgersHJEllipticMatrix`, `burgersHJEllipticMatrix_quadForm`,

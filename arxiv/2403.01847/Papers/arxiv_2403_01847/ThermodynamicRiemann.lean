@@ -47,14 +47,15 @@ joint evaporating `HLLP_{mq}` witness and simplified `HLLP_m` solver live in `Hl
 ## Source correspondence
 
 Corresponds to `gpr_paper_23.tex` (`arXiv:2403.01847v1`),
-Section 3.4 `\label{subsec:hllp_mq}` (`\label{eq:e_l}`–`\label{eq:q_v}`, lines 710–779).
+Section 3.4 ($\text{HLLP}_{mq}$, Eqs. (50)–(61), lines 710–779).
 
 ## Formalization Notes
 
-Two typographical discrepancies in `arXiv:2403.01847v1` `\label{subsec:hllp_mq}` are audited:
-1. **Energy and thermal-impulse interface jumps (`\label{eq:e_lv}`, line 714; `\label{eq:j_lv}`,
+Two typographical discrepancies in Section 3.4 ($\text{HLLP}_{mq}$) of `arXiv:2403.01847v1` are
+audited:
+1. **Energy and thermal-impulse interface jumps (Eq. (51), line 714; Eq. (54),
    line 720)**: the printed text writes the outer mass fluxes $\dot{m}_v$ and $\dot{m}_l$ in place
-   of the interfacial mass flux $\dot{m}^*$ required by `\eqref{eq:interface_jump_3}`.
+   of the interfacial mass flux $\dot{m}^*$ required by Eq. (13c).
    `not_exists_satisfiesPrintedEnergyJump_uniform` proves that the literal printed 3-equation
    energy system admits no solution on uniform resting data with $e \neq 0$; replacing
    $\dot{m}_v, \dot{m}_l$ by $\dot{m}^*$ yields `SatisfiesEnergyJump` and exact 3-wave energy
@@ -68,7 +69,7 @@ Two typographical discrepancies in `arXiv:2403.01847v1` `\label{subsec:hllp_mq}`
    establishes the exact equivalence for the corrected quadratic root formulas.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2403_01847
 
@@ -80,6 +81,7 @@ section EnergySystem
 
 /-- Literal printed three-equation energy jump system where the interface jump uses $\dot{m}_v$
 and $\dot{m}_l$ in place of $\dot{m}^*$. -/
+@[expose]
 def SatisfiesPrintedEnergyJump
     (mL eL uL pL qL mV eV uV pV qV uStarL pStarL uStarV pStarV sSharp ΔpSigma qStarV
       eStarL eStarV qStarL : ℝ) : Prop :=
@@ -122,6 +124,7 @@ theorem not_exists_satisfiesPrintedEnergyJump_uniform
 /-- Corrected three-equation energy jump system of `HLLP_{mq}`, replacing the outer mass fluxes in
 the interface energy jump by the interfacial mass flux $\dot{m}^*$ in accordance with the
 Rankine–Hugoniot energy jump across the phase interface. -/
+@[expose]
 def SatisfiesEnergyJump
     (mL eL uL pL qL mV eV uV pV qV mDotStar uStarL pStarL uStarV pStarV sSharp ΔpSigma qStarV
       eStarL eStarV qStarL : ℝ) : Prop :=
@@ -143,6 +146,7 @@ theorem satisfiesEnergyJump_def
 
 /-- Closed-form right star energy $e^*_v$ solving the right outer energy jump relation:
 $e^*_v = (m_v e_v + u_v p_v + q_v - u^*_v p^*_v - q^*_v) / m_v$. -/
+@[expose]
 noncomputable def hllpMqStarEnergyRight (mV eV uV pV qV uStarV pStarV qStarV : ℝ) : ℝ :=
   (mV * eV + uV * pV + qV - uStarV * pStarV - qStarV) / mV
 
@@ -155,6 +159,7 @@ theorem hllpMqStarEnergyRight_def (mV eV uV pV qV uStarV pStarV qStarV : ℝ) :
 when $\dot{m}_l \neq \dot{m}^*$:
 $$e^*_l = \frac{(\dot{m}_l e_l + u_l p_l + q_l) - (\dot{m}^* e^*_v + u^*_v p^*_v + q^*_v
   - s^{\#}\Delta p_\sigma)}{\dot{m}_l - \dot{m}^*}.$$ -/
+@[expose]
 noncomputable def hllpMqStarEnergyLeft
     (mL eL uL pL qL mV eV uV pV qV mDotStar uStarV pStarV sSharp ΔpSigma qStarV : ℝ) : ℝ :=
   let eStarV := hllpMqStarEnergyRight mV eV uV pV qV uStarV pStarV qStarV
@@ -173,6 +178,7 @@ theorem hllpMqStarEnergyLeft_def
 
 /-- Closed-form left star heat flux $q^*_l$ solving the left outer energy jump relation:
 $q^*_l = m_l e_l + u_l p_l + q_l - m_l e^*_l - u^*_l p^*_l$. -/
+@[expose]
 def hllpMqStarHeatFluxLeft (mL eL uL pL qL uStarL pStarL eStarL : ℝ) : ℝ :=
   mL * eL + uL * pL + qL - mL * eStarL - uStarL * pStarL
 
@@ -308,6 +314,7 @@ section TemperatureSolver
 
 /-- Discriminant of the corrected quadratic temperature equation in `HLLP_{mq}`:
 $\Delta_T = (\dot{m} j + T)^2 - 4 \dot{m} q^* / \alpha^2$. -/
+@[expose]
 noncomputable def hllpTempDiscriminant (mDot j T α qStar : ℝ) : ℝ :=
   (mDot * j + T) ^ 2 - 4 * (mDot * qStar / α ^ 2)
 
@@ -318,6 +325,7 @@ theorem hllpTempDiscriminant_def (mDot j T α qStar : ℝ) :
 
 /-- Physical (`+`) root of the corrected quadratic temperature equation in `HLLP_{mq}`:
 $T^*_+ = \frac{1}{2}\bigl(\dot{m} j + T + \sqrt{\Delta_T}\bigr)$. -/
+@[expose]
 noncomputable def hllpTempPlusRoot (mDot j T α qStar : ℝ) : ℝ :=
   (1 / 2 : ℝ) * (mDot * j + T + Real.sqrt (hllpTempDiscriminant mDot j T α qStar))
 
@@ -328,6 +336,7 @@ theorem hllpTempPlusRoot_def (mDot j T α qStar : ℝ) :
 
 /-- Secondary (`-`) root of the corrected quadratic temperature equation in `HLLP_{mq}`:
 $T^*_- = \frac{1}{2}\bigl(\dot{m} j + T - \sqrt{\Delta_T}\bigr)$. -/
+@[expose]
 noncomputable def hllpTempMinusRoot (mDot j T α qStar : ℝ) : ℝ :=
   (1 / 2 : ℝ) * (mDot * j + T - Real.sqrt (hllpTempDiscriminant mDot j T α qStar))
 
@@ -338,6 +347,7 @@ theorem hllpTempMinusRoot_def (mDot j T α qStar : ℝ) :
 
 /-- Literal printed `+`-branch formula for $T^*_1$, which retains $T^*$ in the denominator inside
 the square root. -/
+@[expose]
 noncomputable def printedTempPlusFormula (mDot j T α qStar TStar : ℝ) : ℝ :=
   (1 / 2 : ℝ) *
     (mDot * j + T + Real.sqrt ((mDot * j + T) ^ 2 - 4 * (mDot * qStar / (α ^ 2 * TStar))))
@@ -485,6 +495,7 @@ theorem hllpTempMinusRoot_uniform_constitutive {mDot j T α qStar : ℝ}
 returns `hllpTempPlusRoot` when $0 \le \Delta_T$, and otherwise evaluates the equilibrium EOS
 `eosTemp ρStar (eStar - uStar ^ 2 / 2)` neglecting the mesoscopic thermal impulse energy
 contribution. -/
+@[expose]
 noncomputable def hllpMqTempWithFallback
     (eosTemp : ℝ → ℝ → ℝ) (mDot j T α qStar ρStar eStar uStar : ℝ) : ℝ :=
   if 0 ≤ hllpTempDiscriminant mDot j T α qStar then
@@ -504,6 +515,7 @@ theorem hllpMqTempWithFallback_def
 /-- Star thermal impulse $j^*$ obtained from the outer thermal-impulse jump condition
 $\dot{m} j + T = \dot{m} j^* + T^*$ once $T^*$ has been determined:
 $j^* = j + (T - T^*) / \dot{m}$. -/
+@[expose]
 noncomputable def hllpStarThermalImpulse (mDot j T TStar : ℝ) : ℝ :=
   j + (T - TStar) / mDot
 
@@ -538,6 +550,7 @@ theorem hllpStarThermalImpulse_constitutive {mDot j T α qStar TStar : ℝ}
 /-- Effective interfacial temperature jump $\Delta T$ induced by the corrected thermal-impulse
 jump relation across the phase interface:
 $\Delta T = (\dot{m}^* j^*_v + T^*_v) - (\dot{m}^* j^*_l + T^*_l)$. -/
+@[expose]
 def hllpEffectiveTempJump (mDotStar jStarL TStarL jStarV TStarV : ℝ) : ℝ :=
   (mDotStar * jStarV + TStarV) - (mDotStar * jStarL + TStarL)
 

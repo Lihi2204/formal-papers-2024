@@ -51,18 +51,18 @@ with metricity proofs and two non-degenerate intended-domain JOSABPP instances.
 
 ## Source correspondence
 
-- `sections/experiments.tex`, Section 5 ("Generation of Instances", `\label{experiments}`):
+- `sections/experiments.tex`, Section 5 ("Generation of Instances"):
   `Papers.arxiv_2401_04563.crossAisleDistInt`, `Papers.arxiv_2401_04563.crossAisleDist`,
   `Papers.arxiv_2401_04563.threeCrossAisleDist`,
   `Papers.arxiv_2401_04563.threeCrossAisleWarehouse`,
   `Papers.arxiv_2401_04563.threeCrossAisleWarehouse_isMetricZoneDist`.
-- `sections/experiments.tex`, Section 5 ("Impact of Order Selection",
-  `\label{tab:results-comparison-item-goal}`): `Papers.arxiv_2401_04563.orderSelectionGapJosabpp`,
+- `sections/experiments.tex`, Section 5 ("Impact of Order Selection", Table 5):
+  `Papers.arxiv_2401_04563.orderSelectionGapJosabpp`,
   `Papers.arxiv_2401_04563.exists_feasible_orderSelectionGap_cost_two`,
   `Papers.arxiv_2401_04563.allOrders_orderSelectionGap_cost_ge`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2401_04563
 
@@ -73,6 +73,7 @@ open NNReal
 
 /-- Integer grid walking distance in a warehouse zone whose aisles (varying `.1` at fixed `.2`)
 are freely walkable and whose cross-aisles (`c ∈ crossAisles`) allow movement across aisles. -/
+@[expose]
 def crossAisleDistInt (crossAisles : Finset ℤ) (hc : crossAisles.Nonempty) (x y : ℤ × ℤ) : ℕ :=
   if x.2 = y.2 then (x.1 - y.1).natAbs
   else (x.2 - y.2).natAbs +
@@ -218,6 +219,7 @@ theorem crossAisleDistInt_triangle (crossAisles : Finset ℤ) (hc : crossAisles.
         omega
 
 /-- Nonnegative real grid walking distance within a zone with cross-aisles `crossAisles`. -/
+@[expose]
 def crossAisleDist (crossAisles : Finset ℤ) (hc : crossAisles.Nonempty) (x y : ℤ × ℤ) : ℝ≥0 :=
   (crossAisleDistInt crossAisles hc x y : ℝ≥0)
 
@@ -251,7 +253,7 @@ theorem crossAisleDist_triangle (crossAisles : Finset ℤ) (hc : crossAisles.Non
 
 /-- Walking distance in the three-cross-aisle grid layout with cross-aisles at racks
 `c₀`, `c₁`, and `c₂`. -/
-def threeCrossAisleDist (c₀ c₁ c₂ : ℤ) (x y : ℤ × ℤ) : ℝ≥0 :=
+@[expose] def threeCrossAisleDist (c₀ c₁ c₂ : ℤ) (x y : ℤ × ℤ) : ℝ≥0 :=
   crossAisleDist {c₀, c₁, c₂} (Finset.insert_nonempty c₀ {c₁, c₂}) x y
 
 /-- Definitional formula for `threeCrossAisleDist`. -/
@@ -331,7 +333,7 @@ theorem threeCrossAisleDist_of_ne {c₀ c₁ c₂ : ℤ} {x y : ℤ × ℤ} (hxy
 
 /-- Warehouse instance equipped with the three-cross-aisle grid walking metric and conveyor
 station `(0, 0)` in every zone. -/
-def threeCrossAisleWarehouse {Article Zone Order Item : Type*} (c₀ c₁ c₂ : ℤ)
+@[expose] def threeCrossAisleWarehouse {Article Zone Order Item : Type*} (c₀ c₁ c₂ : ℤ)
     (vol : Article → {r : ℝ // 0 < r})
     (orderArticles : Order → Multiset Article)
     (art : Item → Article)
@@ -460,7 +462,7 @@ theorem picklistCost_ge_roundTrip_of_mem {Article Zone Order Item : Type*}
 /-- Concrete two-zone, two-article, two-order, four-item JOSABPP witness on the
 three-cross-aisle grid (`c₀ = 0`, `c₁ = 50`, `c₂ = 100`) with duplicate articles in order `0`,
 `itemGoal = 2`, `picklistVol = 3`, and `maxOrdersPerBatch = 2`. -/
-def sampleGridJosabpp : Josabpp (Fin 2) (Fin 2) (Fin 2) (Fin 4) where
+@[expose] def sampleGridJosabpp : Josabpp (Fin 2) (Fin 2) (Fin 2) (Fin 4) where
   toWarehouse := threeCrossAisleWarehouse 0 50 100
     (fun a ↦ match a.1 with
       | 0 => ⟨1, zero_lt_one⟩
@@ -513,7 +515,7 @@ theorem sampleGridJosabpp_isMetricZoneDist :
 
 /-- Explicit single-batch feasible plan `({0, 1}, {0, 1, 2, 3}, [⟨{0, 1}, {[0, 1], [2, 3]}⟩])`
 covering both orders and both zones in `sampleGridJosabpp`. -/
-def sampleGridBatches : List (Batch (Fin 2) (Fin 4)) :=
+@[expose] def sampleGridBatches : List (Batch (Fin 2) (Fin 4)) :=
   [⟨{0, 1}, {[0, 1], [2, 3]}⟩]
 
 /-- Feasibility of the explicit plan `sampleGridBatches` for `sampleGridJosabpp`. -/
@@ -634,7 +636,7 @@ theorem sampleGridJosabpp_pcpi :
 three-cross-aisle grid (`c₀ = 0`, `c₁ = 50`, `c₂ = 100`): item `0` lies adjacent to the depot at
 `(0, 1, 0)`, while item `1` lies at `(0, 50, 99)`, with `itemGoal = 1`, `picklistVol = 2`, and
 `maxOrdersPerBatch = 2`. -/
-def orderSelectionGapJosabpp : Josabpp (Fin 2) (Fin 1) (Fin 2) (Fin 2) where
+@[expose] def orderSelectionGapJosabpp : Josabpp (Fin 2) (Fin 1) (Fin 2) (Fin 2) where
   toWarehouse := threeCrossAisleWarehouse 0 50 100
     (fun _ ↦ ⟨1, zero_lt_one⟩)
     (fun o ↦ {o})

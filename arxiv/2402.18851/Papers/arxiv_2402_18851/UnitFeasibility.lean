@@ -132,6 +132,13 @@ def mkMIPUnitWitness (hHid : Fin (m + 1) → Fin K → ℝ)
     (ν : F → Fin K → A → ℝ) : MIPUnitWitness F T K m A :=
   ⟨hHid, zH, hOut, zOut, z0, z0Atom, ν⟩
 
+theorem mkMIPUnitWitness_def (hHid : Fin (m + 1) → Fin K → ℝ)
+    (zH : Fin m → Fin K → Fin K → ℝ) (hOut : T → ℝ) (zOut : T → Fin K → ℝ)
+    (z0 : F → Fin K → ℝ) (z0Atom : F → Fin K → A → ℝ)
+    (ν : F → Fin K → A → ℝ) :
+    mkMIPUnitWitness hHid zH hOut zOut z0 z0Atom ν =
+      ⟨hHid, zH, hOut, zOut, z0, z0Atom, ν⟩ := by rfl
+
 theorem unitHHid_def (v : MIPUnitWitness F T K m A) : unitHHid v = v.hHid := by rfl
 theorem unitZH_def (v : MIPUnitWitness F T K m A) : unitZH v = v.zH := by rfl
 theorem unitHOut_def (v : MIPUnitWitness F T K m A) : unitHOut v = v.hOut := by rfl

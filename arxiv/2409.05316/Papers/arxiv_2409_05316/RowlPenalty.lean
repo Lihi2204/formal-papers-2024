@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Masahiro Yukawa, "Continuous Relaxation of
-   Discontinuous Shrinkage Operator: Proximal Inclusion and Conversion", arXiv:2409.05316 (v1),
+   Discontinuous Shrinkage Operator: Proximal Inclusion and Conversion", arXiv:2409.05316 (v4),
    https://arxiv.org/abs/2409.05316, DOI: https://doi.org/10.1109/OJSP.2025.3579646. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,8 +21,9 @@ import Mathlib.Algebra.Order.Rearrangement
 # ROWL Penalty, OWL Convexity, and Exact Nonconvex Proximity Operator
 
 This module formalizes the first part of Section IV-B of Masahiro Yukawa, *"Continuous Relaxation
-of Discontinuous Shrinkage Operator: Proximal Inclusion and Conversion"*, arXiv:2409.05316v1,
-under standard Lean axioms:
+of Discontinuous Shrinkage Operator: Proximal Inclusion and Conversion"*, `arXiv:2409.05316v4`
+(`paper_ojsp_accept.tex`, *IEEE Open Journal of Signal Processing*, 2025), under standard Lean
+axioms:
 
 - **Planar Euclidean vectors and componentwise operations** (`vec2`, `vecAbs`, `vecSign`,
   `hadamard`, `vecPosPart`, `weightVec`, `weightSwap`, `coordSwap`, `vecUnitSign`).
@@ -48,9 +49,8 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-Read against `weaklyconvex.tex` (arXiv:2409.05316v1, lines
-1338–1474): Subsection IV-B, Footnote 5 (OWL convexity),
-Eq. (15), and Eq. (16).
+Read against `paper_ojsp_accept.tex` (`arXiv:2409.05316v4`, Section IV-B, lines 1682–1820):
+OWL convexity footnote, Eq. (23), and Eq. (24).
 
 ## Formalization Notes
 

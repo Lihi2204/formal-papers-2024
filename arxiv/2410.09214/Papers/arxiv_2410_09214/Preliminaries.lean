@@ -39,13 +39,13 @@ and Cauchy Fluxes* (`arXiv:2410.09214v1`), under standard Lean axioms.
 - **Measure concentration and support**: `IsMeasureConcentratedOn`, `IsConcentratedOn`,
   `support_eq_sInter_isClosed_isMeasureConcentratedOn`,
   `compl_support_eq_setOf_exists_ball_measure_zero`, and variation/Jordan characterizations.
-- **Open-ball Lebesgue–Besicovitch differentiation and Lemma 2.1 (`\label{elchiste}`)**:
+- **Open-ball Lebesgue–Besicovitch differentiation and Lemma 2.1 **:
   `upperMeasureDensity`, `lowerMeasureDensity`, `measureDensity`, `singularMeasurePart`,
   `signedMeasureDensity`, `signedSingularMeasurePart`, `vectorMeasureDensity`,
   `vectorSingularMeasurePart`, `measureDensity_singularMeasurePart_ae_eq_zero`,
   `signedMeasureDensity_signedSingularMeasurePart_ae_eq_zero`, and
   `vectorMeasureDensity_vectorSingularMeasurePart_ae_eq_zero`.
-- **Coincidence of measures on generating $\pi$-systems (`\label{lem:measure_coincidence}`)**:
+- **Coincidence of measures on generating $\pi$-systems **:
   `measure_eq_of_eq_on_piSystem_exhausting`, `signedMeasure_eq_of_eq_on_piSystem_concentrated`,
   `vectorMeasure_eq_of_eq_on_piSystem_concentrated`, and the counterexample
   `exists_signedMeasure_ne_of_eq_on_piSystem_generating`.
@@ -63,25 +63,25 @@ and Cauchy Fluxes* (`arXiv:2410.09214v1`), under standard Lean axioms.
   `support_eq_sInter_isClosed_isMeasureConcentratedOn`,
   `compl_support_eq_setOf_exists_ball_measure_zero`, and
   `compl_support_variation_eq_setOf_exists_ball_eq_zero`.
-- Lines 563–596, Eq. (2.7) (`\label{Lebesgue-Besicovitch}`): `upperMeasureDensity`
+- Lines 563–596, Eq. (2.7): `upperMeasureDensity`
   ($D_\mu^+\lambda$), `lowerMeasureDensity` ($D_\mu^-\lambda$), `measureDensity` ($D_\mu\lambda$),
   `singularMeasurePart` ($\lambda_{\mathrm{sing}}$), `ae_tendsto_measure_ball_div_rnDeriv`, and
   `measure_eq_withDensity_measureDensity_add_singularMeasurePart`.
-- Lines 599–620, Lemma 2.1 (`\label{elchiste}`): `measureDensity_singularMeasurePart_ae_eq_zero`,
+- Lines 599–620, Lemma 2.1: `measureDensity_singularMeasurePart_ae_eq_zero`,
   `signedMeasureDensity_signedSingularMeasurePart_ae_eq_zero`, and
   `vectorMeasureDensity_vectorSingularMeasurePart_ae_eq_zero`.
-- Lines 622–631, Lemma 2.2 (`\label{lem:measure_coincidence}`):
+- Lines 622–631, Lemma 2.2:
   `measure_eq_of_eq_on_piSystem_exhausting`, `signedMeasure_eq_of_eq_on_piSystem_exhausting`,
   `vectorMeasure_eq_of_eq_on_piSystem_exhausting`, and
   `exists_signedMeasure_ne_of_eq_on_piSystem_generating`.
 
 ## Formalization notes
 
-- In Lemma 2.2 (`\label{lem:measure_coincidence}`, lines 622–627 of `arXiv:2410.09214v1`), the
+- In Lemma 2.2 (lines 622–627 of `arXiv:2410.09214v1`), the
   statement omits the hypothesis from Proposition 1.8 of Ambrosio–Fusco–Pallara that $\mathcal{A}$
   contains a countable sequence $(B_k)$ of sets of finite measure exhausting the space (or a set
   on which both measures are concentrated). Without an exhausting sequence in $\mathcal{A}$, the
-  family $\mathcal{A} = \{A \subset \mathbb{R}^2 : A\text{ Borel},\, 0 \notin A\}$ is closed under
+  family $\mathcal{A} = \{A \subset \mathbb{R}^2: A\text{ Borel},\, 0 \notin A\}$ is closed under
   intersections and generates $\mathcal{B}(\mathbb{R}^2)$, yet the zero measure and $\delta_0$
   agree on $\mathcal{A}$ (`exists_signedMeasure_ne_of_eq_on_piSystem_generating`). Restoring the
   countable exhaustion hypothesis yields `measure_eq_of_eq_on_piSystem_exhausting`,
@@ -488,9 +488,10 @@ open sets**: on the disconnected open set $\Omega = \{x \in \mathbb{R}^2 : x_1 \
 locally constant sign function belongs to $W^{1,\infty}(\Omega)$ (with zero weak gradient), yet is
 not Lipschitz on $\Omega$. -/
 theorem exists_open_w1p_top_not_isBoundedLipschitzOn :
-    ∃ (Ω : Opens (Euc (Fin 2))) (φ : Euc (Fin 2) → ℝ) (u : TauCeti.W1p volume Ω ⊤),
-      TauCeti.W1p.value u =ᵐ[volume.restrict (Ω : Set (Euc (Fin 2)))] φ ∧
-      ¬ IsBoundedLipschitzOn (Ω : Set (Euc (Fin 2))) φ := by
+    ∃ (Ω : Opens (Euc (Fin 2))) (u : TauCeti.W1p volume Ω ⊤),
+      ∀ ψ : Euc (Fin 2) → ℝ,
+        TauCeti.W1p.value u =ᵐ[volume.restrict (Ω : Set (Euc (Fin 2)))] ψ →
+        ¬ IsBoundedLipschitzOn (Ω : Set (Euc (Fin 2))) ψ := by
   let p : Euc (Fin 2) →L[ℝ] ℝ := EuclideanSpace.proj 0
   let Ω : Opens (Euc (Fin 2)) := ⟨{x | p x ≠ 0}, isOpen_ne.preimage p.continuous⟩
   let φ : Euc (Fin 2) → ℝ := fun x ↦ if 0 < p x then 1 else -1
@@ -520,8 +521,28 @@ theorem exists_open_w1p_top_not_isBoundedLipschitzOn :
   obtain ⟨u, hu_val, _⟩ :=
     TauCeti.W1p.exists_value_gradient_ae_eq_of_contDiffOn (mu := volume) (p := ⊤)
       hcd hmem_val hmem_grad
-  refine ⟨Ω, φ, u, hu_val, ?_⟩
-  rintro ⟨_, K, hK⟩
+  refine ⟨Ω, u, fun ψ hψ_ae hψ_lip ↦ ?_⟩
+  have hφψ : φ =ᵐ[volume.restrict (Ω : Set (Euc (Fin 2)))] ψ := hu_val.symm.trans hψ_ae
+  have hEqOn : Set.EqOn φ ψ (Ω : Set (Euc (Fin 2))) := by
+    intro x hx
+    by_contra hne
+    have hcont : ContinuousAt (fun y ↦ φ y - ψ y) x :=
+      (hcd.continuousOn.continuousAt (Ω.isOpen.mem_nhds hx)).sub
+        (hψ_lip.continuousOn.continuousAt (Ω.isOpen.mem_nhds hx))
+    have hev := (hcont.eventually_ne (sub_ne_zero.mpr hne)).and (Ω.isOpen.mem_nhds hx)
+    obtain ⟨r, hr, hball⟩ := Metric.eventually_nhds_iff_ball.mp hev
+    have hfalse : ∀ᵐ _ ∂volume.restrict (ball x r), False := by
+      filter_upwards [ae_restrict_of_ae_restrict_of_subset (fun y hy ↦ (hball y hy).2) hφψ,
+        ae_restrict_mem measurableSet_ball] with y hy hyb
+      exact (hball y hyb).1 (sub_eq_zero.mpr hy)
+    exact (Metric.measure_ball_pos volume x hr).ne' (by simpa [ae_iff] using hfalse)
+  have hφ_lip : IsBoundedLipschitzOn (Ω : Set (Euc (Fin 2))) φ := by
+    obtain ⟨⟨M, hM⟩, ⟨K, hK⟩⟩ := hψ_lip
+    refine ⟨⟨M, fun x hx ↦ by rw [hEqOn hx]; exact hM x hx⟩,
+      ⟨K, LipschitzOnWith.of_dist_le_mul fun x hx y hy ↦ ?_⟩⟩
+    rw [hEqOn hx, hEqOn hy]
+    exact hK.dist_le_mul x hx y hy
+  rcases hφ_lip with ⟨_, K, hK⟩
   let δ : ℝ := 1 / ((K : ℝ) + 2)
   have hδpos : 0 < δ := by positivity
   let e₀ : Euc (Fin 2) := EuclideanSpace.single 0 1

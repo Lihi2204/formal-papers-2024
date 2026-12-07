@@ -21,34 +21,34 @@ import Mathlib.Data.Rat.Denumerable
 
 This module formalizes Section 6 of `arXiv:2404.02310v1`:
 
-1. **Lemma 4 (`\label{decrease}`, `paper.tex:L274-L276`)**: $r_0$ is strictly decreasing on
+1. **Lemma 4 (`paper.tex:L274-L276`)**: $r_0$ is strictly decreasing on
    $[1, \infty]$ (`lemma_4_decrease` and `strictAntiOn_r0Real_Ici`).
-2. **Lemma 5 (`\label{IVT}`, `paper.tex:L282-L287`)**: $\mathrm{range}(r_0) = [r_0(\infty), r_0(1)]
+2. **Lemma 5 (`paper.tex:L282-L287`)**: $\mathrm{range}(r_0) = [r_0(\infty), r_0(1)]
    = [\frac{a_2 - a_1}{a_2}, 1]$.
-3. **Corollary 1 (`\label{r0cor}`, `paper.tex:L301-L308`)**: countability of $r_0^{-1}(\mathbb{Q})$
+3. **Corollary 1 (`paper.tex:L301-L308`)**: countability of $r_0^{-1}(\mathbb{Q})$
    and $\mathcal{T}$, continuity of $r_0$, and density of $r_0^{-1}(\mathbb{Q})$ in every ray
    $(a, \infty)$ with $a > 1$ (and indeed $a \ge 1$).
-4. **Lemma 6 (`\label{limlemma}`, `paper.tex:L386-L388`)**: for $0 < r < \frac{a_2}{a_1 + a_2}$,
+4. **Lemma 6 (`paper.tex:L386-L388`)**: for $0 < r < \frac{a_2}{a_1 + a_2}$,
    $\lim_{t \to \infty} \mu_t'(r) = -\frac{1}{a_1}$.
-5. **Corollary 2 (`\label{limcor}`, `paper.tex:L402-L404`)**: for $0 < r < \frac{a_2}{a_1 + a_2}$,
+5. **Corollary 2 (`paper.tex:L402-L404`)**: for $0 < r < \frac{a_2}{a_1 + a_2}$,
    there exists $T$ such that $\mu_t'(r) < -\frac{1}{a_2}$ for all $t \ge T$.
-6. **Proposition 4 (`\label{bigTprop}`, `paper.tex:L412-L414`)**: there exists $T > 1$ such that
+6. **Proposition 4 (`paper.tex:L412-L414`)**: there exists $T > 1$ such that
    $|\mu_t'(r_0(t))| > \frac{1}{a_2}$ for all $t \in (T, \infty)$ and $\mathcal{T}$ is dense in
    $(T, \infty)$.
 
 ## Source correspondence
 
-- Lemma 4 (`\label{decrease}`, `paper.tex:L274-L276`): `lemma_4_decrease`,
+- Lemma 4 (`paper.tex:L274-L276`): `lemma_4_decrease`,
   `strictAntiOn_r0Real_Ici`.
-- Lemma 5 (`\label{IVT}`, `paper.tex:L282-L287`): `lemma_5_IVT`, `r0_one`, `r0_top`,
+- Lemma 5 (`paper.tex:L282-L287`): `lemma_5_IVT`, `r0_one`, `r0_top`,
   `image_r0Real_Ioi`.
-- Corollary 1 (`\label{r0cor}`, `paper.tex:L301-L308`): `corollary_1_r0cor`.
-- Lemma 6 (`\label{limlemma}`, `paper.tex:L386-L388`): `lemma_6_limlemma`.
-- Corollary 2 (`\label{limcor}`, `paper.tex:L402-L404`): `corollary_2_limcor`.
-- Proposition 4 (`\label{bigTprop}`, `paper.tex:L412-L414`): `proposition_4_bigTprop`.
+- Corollary 1 (`paper.tex:L301-L308`): `corollary_1_r0cor`.
+- Lemma 6 (`paper.tex:L386-L388`): `lemma_6_limlemma`.
+- Corollary 2 (`paper.tex:L402-L404`): `corollary_2_limcor`.
+- Proposition 4 (`paper.tex:L412-L414`): `proposition_4_bigTprop`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_02310
 
@@ -138,8 +138,7 @@ theorem eq_r0Real_of_muAt_eq {a₁ a₂ : ℕ} (ha₁ : 0 < a₁) (ha : a₁ < a
       (muprops_endpoints ha₁ ha ht_enn).2.1
     linarith
 
-/-! ### 2. Lemma 4 (`\label{decrease}`), Lemma 5 (`\label{IVT}`), and
-Corollary 1 (`\label{r0cor}`) -/
+/-! ### 2. Lemma 4, Lemma 5, and Corollary 1 -/
 
 private lemma strictAnti_lp_pair {u v : ℝ} (hu : 0 < u) (hv : 0 < v)
     {t₁ t₂ : ℝ≥0∞} (ht₁ : 1 ≤ t₁) (hlt : t₁ < t₂) :
@@ -216,7 +215,7 @@ private lemma strictAnti_lp_pair {u v : ℝ} (hu : 0 < u) (hv : 0 < v)
       _ = c := by
         rw [← Real.rpow_mul hc_pos.le, mul_one_div_cancel hp₂_pos.ne', Real.rpow_one]
 
-/-- **Lemma 4** (`\label{decrease}`, `paper.tex:L274-L276`): $r_0$ is strictly decreasing on
+/-- **Lemma 4** (`paper.tex:L274-L276`): $r_0$ is strictly decreasing on
 $[1, \infty]$. -/
 theorem lemma_4_decrease {a₁ a₂ : ℕ} (ha₁ : 0 < a₁) (ha : a₁ < a₂) :
     StrictAntiOn (r0 a₁ a₂) (Icc 1 ⊤) := by
@@ -286,7 +285,7 @@ theorem lemma_4_decrease {a₁ a₂ : ℕ} (ha₁ : 0 < a₁) (ha : a₁ < a₂)
         ⟨hr₂_rm.1.le, hr₂_rm.2.le⟩ hge
       linarith [hr₂_val]
 
-/-- Real-parameter version of Lemma 4 (`\label{decrease}`): `r0Real` is strictly decreasing on
+/-- Real-parameter version of Lemma 4: `r0Real` is strictly decreasing on
 $[1, \infty)$. -/
 theorem strictAntiOn_r0Real_Ici {a₁ a₂ : ℕ} (ha₁ : 0 < a₁) (ha : a₁ < a₂) :
     StrictAntiOn (r0Real a₁ a₂) (Ici 1) := by
@@ -363,7 +362,7 @@ theorem image_r0Real_Ioi {a₁ a₂ : ℕ} (ha₁ : 0 < a₁) (ha : a₁ < a₂)
       · exact hgt
     exact ⟨t, ht_gt1, eq_r0Real_of_muAt_eq ha₁ ha ht_gt1 ⟨hr_icc.1, hr.2⟩ ht_eq⟩
 
-/-- **Lemma 5** (`\label{IVT}`, `paper.tex:L282-L287`):
+/-- **Lemma 5** (`paper.tex:L282-L287`):
 $\mathrm{range}(r_0) = [r_0(\infty), r_0(1)] = [\frac{a_2 - a_1}{a_2}, 1]$. -/
 theorem lemma_5_IVT {a₁ a₂ : ℕ} (ha₁ : 0 < a₁) (ha : a₁ < a₂) :
     r0 a₁ a₂ '' Icc 1 ⊤ = Icc (r0 a₁ a₂ ⊤) (r0 a₁ a₂ 1) ∧
@@ -391,7 +390,7 @@ theorem lemma_5_IVT {a₁ a₂ : ℕ} (ha₁ : 0 < a₁) (ha : a₁ < a₂) :
         rw [← ENNReal.ofReal_one]
         exact ENNReal.ofReal_le_ofReal ht.le
 
-/-- Corollary 1, part (1) (`\label{r0cor}`, `paper.tex:L304`): $r_0^{-1}(\mathbb{Q})$ and
+/-- Corollary 1, part (1) (`paper.tex:L304`): $r_0^{-1}(\mathbb{Q})$ and
 $\mathcal{T}$ are countable. -/
 theorem countable_r0RatPreimage_and_edgeCaseSet {a₁ a₂ : ℕ} (ha₁ : 0 < a₁) (ha : a₁ < a₂) :
     (r0ENNRealRatPreimage a₁ a₂).Countable ∧
@@ -416,7 +415,7 @@ theorem countable_r0RatPreimage_and_edgeCaseSet {a₁ a₂ : ℕ} (ha₁ : 0 < a
     exact ⟨ht.1.le, ht.2.2⟩
   exact ⟨hc_enn, hc_real, hc_edge⟩
 
-/-- Corollary 1, part (2) (`\label{r0cor}`, `paper.tex:L305`): $r_0$ is continuous on
+/-- Corollary 1, part (2) (`paper.tex:L305`): $r_0$ is continuous on
 $[1, \infty]$ (and `r0Real` is continuous on $[1, \infty)$). -/
 theorem continuousOn_r0_Icc {a₁ a₂ : ℕ} (ha₁ : 0 < a₁) (ha : a₁ < a₂) :
     ContinuousOn (r0 a₁ a₂) (Icc 1 ⊤) ∧ ContinuousOn (r0Real a₁ a₂) (Ici 1) := by
@@ -505,7 +504,7 @@ theorem continuousOn_r0_Icc {a₁ a₂ : ℕ} (ha₁ : 0 < a₁) (ha : a₁ < a�
     exact ENNReal.ofReal_le_ofReal ht
   exact ⟨hc_enn, hc_real⟩
 
-/-- Corollary 1, part (3) (`\label{r0cor}`, `paper.tex:L306`): $r_0^{-1}(\mathbb{Q})$ is dense in
+/-- Corollary 1, part (3) (`paper.tex:L306`): $r_0^{-1}(\mathbb{Q})$ is dense in
 every ray $(a, \infty)$ with $a \ge 1$ (in particular $a > 1$). -/
 theorem dense_r0RatPreimage_ray {a₁ a₂ : ℕ} (ha₁ : 0 < a₁) (ha : a₁ < a₂)
     {a : ℝ} (ha_ge1 : 1 ≤ a) :
@@ -551,7 +550,7 @@ theorem dense_r0RatPreimage_ray {a₁ a₂ : ℕ} (ha₁ : 0 < a₁) (ha : a₁ 
   exact abs_lt.mpr ⟨by linarith [show s₂ = t₀ + ε / 2 from rfl],
     by linarith [show s₂ = t₀ + ε / 2 from rfl]⟩
 
-/-- Combined **Corollary 1** (`\label{r0cor}`, `paper.tex:L301-L308`):
+/-- Combined **Corollary 1** (`paper.tex:L301-L308`):
 (1) $r_0^{-1}(\mathbb{Q})$ and $\mathcal{T}$ are countable;
 (2) $r_0$ is continuous on $[1, \infty]$;
 (3) $r_0^{-1}(\mathbb{Q})$ is dense in every ray $(a, \infty)$ with $a > 1$. -/
@@ -565,10 +564,9 @@ theorem corollary_1_r0cor {a₁ a₂ : ℕ} (ha₁ : 0 < a₁) (ha : a₁ < a₂
     continuousOn_r0_Icc ha₁ ha,
     fun _ ha_gt1 ↦ dense_r0RatPreimage_ray ha₁ ha ha_gt1.le⟩
 
-/-! ### 3. Lemma 6 (`\label{limlemma}`), Corollary 2 (`\label{limcor}`), and Proposition 4
-(`\label{bigTprop}`) -/
+/-! ### 3. Lemma 6, Corollary 2, and Proposition 4 -/
 
-/-- **Lemma 6** (`\label{limlemma}`, `paper.tex:L386-L388`): if $0 < r < \frac{a_2}{a_1 + a_2}$,
+/-- **Lemma 6** (`paper.tex:L386-L388`): if $0 < r < \frac{a_2}{a_1 + a_2}$,
 then $\lim_{t \to \infty} \mu_t'(r) = -\frac{1}{a_1}$. -/
 theorem lemma_6_limlemma {a₁ a₂ : ℕ} (ha₁ : 0 < a₁) (ha : a₁ < a₂)
     {r : ℝ} (hr : r ∈ Ioo (0 : ℝ) ((a₂ : ℝ) / ((a₁ : ℝ) + a₂))) :
@@ -651,7 +649,7 @@ theorem lemma_6_limlemma {a₁ a₂ : ℕ} (ha₁ : 0 < a₁) (ha : a₁ < a₂)
     ring
   rwa [htarget] at hcomb
 
-/-- **Corollary 2** (`\label{limcor}`, `paper.tex:L402-L404`): for all
+/-- **Corollary 2** (`paper.tex:L402-L404`): for all
 $r \in (0, \frac{a_2}{a_1 + a_2})$, there exists $T$ such that if $t \ge T$, then
 $\mu_t'(r) < -\frac{1}{a_2}$. -/
 theorem corollary_2_limcor {a₁ a₂ : ℕ} (ha₁ : 0 < a₁) (ha : a₁ < a₂)
@@ -668,7 +666,7 @@ theorem corollary_2_limcor {a₁ a₂ : ℕ} (ha₁ : 0 < a₁) (ha : a₁ < a�
   exact ⟨max 2 B, lt_of_lt_of_le one_lt_two (le_max_left 2 B),
     fun t ht ↦ hB t (le_trans (le_max_right 2 B) ht)⟩
 
-/-- **Proposition 4** (`\label{bigTprop}`, `paper.tex:L412-L414`, repaired with derivative prime):
+/-- **Proposition 4** (`paper.tex:L412-L414`, repaired with derivative prime):
 there exists $T > 1$ such that for all $t \in (T, \infty)$, $|\mu_t'(r_0(t))| > \frac{1}{a_2}$, and
 thus $\mathcal{T}$ is dense in $(T, \infty)$. -/
 theorem proposition_4_bigTprop {a₁ a₂ : ℕ} (ha₁ : 0 < a₁) (ha : a₁ < a₂) :

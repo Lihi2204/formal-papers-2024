@@ -15,35 +15,35 @@ public import Papers.arxiv_2412_15142.ExplicitMDRK
 public import Mathlib.Topology.Order.IntermediateValue
 
 /-!
-# Optimal 3-Stage 5th-Order SD-MDRK Schemes and TVD Counterexample (`\eqref{3s5p}`)
+# Optimal 3-Stage 5th-Order SD-MDRK Schemes and TVD Counterexample (Eq. (15))
 
 Formalization of the optimal 3-stage 5th-order explicit second-derivative SSP family
-(`\eqref{3s5p}`) and the non-SSP 3rd-order total-variation counterexample (`\eqref{bad2s3p}`)
+(Eq. (15)) and the non-SSP 3rd-order total-variation counterexample (Eq. (16))
 from Section 3.1 of `arXiv:2412.15142v1`
 under standard Lean axioms.
 
 ## Main declarations
 
-- Optimal 3-stage 5th-order explicit SD-SSP family (`\eqref{3s5p}`): `method3s5pFamily`,
+- Optimal 3-stage 5th-order explicit SD-SSP family (Eq. (15)): `method3s5pFamily`,
   `method3s5pA21`, `method3s5pQuartic`, `method3s5pFamily_isExplicit`,
   `method3s5pFamily_isOrderFive`, `method3s5pFamily_hasBSeriesOrder_five`, `method3s5p_ssp_exists`.
-- Non-SSP 2-stage 3rd-order explicit counterexample (`\eqref{bad2s3p}`): `bad2s3p`,
+- Non-SSP 2-stage 3rd-order explicit counterexample (Eq. (16)): `bad2s3p`,
   `bad2s3p_isExplicit`, `bad2s3p_isOrderThree`, `bad2s3p_not_thmSD`, `bad2s3p_tv_increase`.
 
 ## Source correspondence
 
 - `SSP_MDRKreview.tex` (`arXiv:2412.15142v1`, Section 3.1):
-  - `\eqref{3s5p}`: 3-stage 5th-order explicit SD-SSP family breaking the classical fourth-order
+  - Eq. (15): 3-stage 5th-order explicit SD-SSP family breaking the classical fourth-order
     SSP Runge–Kutta barrier (`explicit_ssp_rk_order_le_four`), with optimal threshold
     `r_opt ∈ (0.6746, 0.6747)` at `K = 1 / √2`.
-  - `\eqref{bad2s3p}`: non-SSP 2-stage 3rd-order method failing Theorem 1
+  - Eq. (16): non-SSP 2-stage 3rd-order method failing Theorem 1
     (`isSDSSPMethod`) and strictly increasing `NumericalAnalysis.periodicTotalVariation` for all
     `dt ∈ (0, 1 / 4]`.
 
 ## Formalization Notes
 
-None for `\eqref{3s5p}` or `\eqref{bad2s3p}` (see `ExplicitMDRK.lean` and `OrderConditions.lean`
-for Section 3.1 `\eqref{TSmethod}`, `\eqref{2s3p}`, and Appendix A errata).
+None for Eq. (15) or Eq. (16) (see `ExplicitMDRK.lean` and `OrderConditions.lean`
+for Section 3.1 Eq. (13), Eq. (14), and Appendix A errata).
 -/
 
 public section

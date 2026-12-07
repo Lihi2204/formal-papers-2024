@@ -18,7 +18,7 @@ public import Papers.arxiv_2405_19553.BackwardLpPropagation
 Formalizes the dyadic recursion `deltaRec` (`δ(2^m)`, `main.tex:1529`), the iterated backward
 `L^{2^m}` contraction bound `lpNorm_dyadic_qHatOp_le` (`main.tex:1529–1530`), and the `p = 8`
 (`m = 3`) specialization bound `deltaRec_three_le` (`main.tex:1583–1584`) for Lee &
-Santana-Gijzen (`arXiv:2405.19553v1`).
+Santana-Gijzen (`arXiv:2405.19553v2`).
 
 ## Main declarations
 

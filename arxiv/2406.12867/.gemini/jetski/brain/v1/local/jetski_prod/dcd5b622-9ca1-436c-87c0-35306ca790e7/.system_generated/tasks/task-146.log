@@ -1,6 +1,0 @@
-✔ [2/5] Built Axioms (1.6s)
-✔ [4/5] Built Axioms:c.o (1.3s)
-✔ [5/5] Built axioms:exe (1.3s)
-duplicate-declarations: checked 9 local modules and 6139 dependency modules; no duplicate declarations.
-axioms: audited 758 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 2 valid PaperLib megatheorem(s).
-axioms-used: ["propext","Classical.choice","Quot.sound","PaperLib.NicholsAlgebra.GeneralizedDynkinDiagram.heckenberger_rankThree_isArithmetic_iff","PaperLib.NicholsAlgebra.kharchenko_heckenberger_pbw_basis"]

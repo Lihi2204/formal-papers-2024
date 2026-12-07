@@ -38,7 +38,7 @@ Theorem 3.2; `main.tex`, Section V Part iii, line 328):
 * `main.tex`, Section V Part iii (line 328).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -58,6 +58,10 @@ from independent $\mathrm{Exp}(1)$ increments $z_0, \dots, z_{M-1}$:
 $E_{(k)} = \sum_{j \le k} z_j / (M - j)$. -/
 def renyiOrder (M : ℕ) (z : Fin M → ℝ) (k : Fin M) : ℝ :=
   ∑ j : Fin M, if j ≤ k then z j / ((M : ℝ) - (j : ℝ)) else 0
+
+/-- Definitional unfolding of `renyiOrder`. -/
+theorem renyiOrder_def (M : ℕ) (z : Fin M → ℝ) (k : Fin M) :
+    renyiOrder M z k = ∑ j : Fin M, if j ≤ k then z j / ((M : ℝ) - (j : ℝ)) else 0 := by rfl
 
 theorem measurable_renyiOrder (M : ℕ) : Measurable (renyiOrder M) := by
   refine measurable_pi_iff.mpr fun k ↦ Finset.measurable_sum Finset.univ fun j _ ↦ ?_
@@ -667,12 +671,15 @@ private lemma orcEncoder_renyi_mono {N M : ℕ} [NeZero N] [NeZero M] (hNM : N �
   let m' : Fin N := ⟨m, lt_trans hmk_nat k.isLt⟩
   have hm'_lt : m' < k := hmk_nat
   have hcm' : Fin.castLE hNM m' = m := Fin.ext rfl
+  have hk_eq : firstArgmax (fun i ↦ orcScore P Q w (cN i) (orderedGumbel gN i)) = k :=
+    (orcEncoder_def P Q w cN gN).symm
   have h1 : orcScore P Q w (cN m') (gN m') < orcScore P Q w (cN k) (gN k) := by
-    simpa only [hordN] using (firstArgmax_eq_iff.mp (rfl : orcEncoder P Q w cN gN = k)).2 m' hm'_lt
+    simpa only [hordN] using (firstArgmax_eq_iff.mp hk_eq).2 m' hm'_lt
   have h2 : orcScore P Q w (c (Fin.castLE hNM k)) (gM (Fin.castLE hNM k)) ≤
       orcScore P Q w (c m) (gM m) := by
     have hle := apply_le_firstArgmax
       (fun i ↦ orcScore P Q w (c i) (orderedGumbel gM i)) (Fin.castLE hNM k)
+    rw [← orcEncoder_def P Q w c gM] at hle
     change orcScore P Q w (c (Fin.castLE hNM k)) (orderedGumbel gM (Fin.castLE hNM k)) ≤
       orcScore P Q w (c m) (orderedGumbel gM m) at hle
     rwa [hordM] at hle
@@ -790,7 +797,7 @@ theorem orcIndexLaw_eq_map_renyi {N : ℕ} [NeZero N] (P : Kernel W W) (Q : Meas
       (fun i ↦ (measurable_pi_apply i).comp measurable_snd))
   have horc_eq : (fun p : (Fin N → W) × (Fin N → ℝ) ↦ orcEncoder P Q w p.1 p.2) =
       (fun p : (Fin N → W) × (Fin N → ℝ) ↦ firstArgmax (fun i ↦ orcScore P Q w (p.1 i) (p.2 i))) ∘
-        Prod.map id orderedGumbel := rfl
+        Prod.map id orderedGumbel := by ext p; simp [orcEncoder_def]
   have hprod_eq :
       ((codebookMeasure Q N).prod (orcGumbelTupleLaw N)).map (Prod.map id orderedGumbel) =
         ((codebookMeasure Q N).prod E).map (Prod.map id logRenyi) := by
@@ -824,8 +831,9 @@ theorem expectedLogRank_orcIndexLaw_mono {N M : ℕ} [NeZero N] [NeZero M] (hNM 
   let E := fun K : ℕ ↦ Measure.pi fun _ : Fin K ↦ expMeasure 1
   let Kfn : ∀ (K : ℕ) [NeZero K], (Fin K → W) × (Fin K → ℝ) → Fin K := fun K _ p ↦
     orcEncoder P Q w p.1 (fun k ↦ -Real.log (renyiOrder K p.2 k))
-  have hK_meas : ∀ (K : ℕ) [NeZero K], Measurable (Kfn K) := fun K _ ↦
-    measurable_firstArgmax (measurableSet_orcScore_le P Q w
+  have hK_meas : ∀ (K : ℕ) [NeZero K], Measurable (Kfn K) := fun K _ ↦ by
+    simp only [Kfn, orcEncoder_def]
+    exact measurable_firstArgmax (measurableSet_orcScore_le P Q w
       (fun i ↦ (measurable_pi_apply i).comp measurable_fst)
       (fun i ↦ (measurable_orderedGumbel_apply i).comp ((measurable_pi_iff.mpr fun k ↦
         (Real.measurable_log.comp ((measurable_pi_apply k).comp

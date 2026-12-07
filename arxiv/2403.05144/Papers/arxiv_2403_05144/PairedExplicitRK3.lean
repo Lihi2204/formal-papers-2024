@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Daniel Doehring, Michael
    Schlottke-Lakemper, Gregor J. Gassner, Manuel Torrilhon, "Multirate Time-Integration based on
    Dynamic ODE Partitioning through Adaptively Refined Meshes for Compressible Fluid Dynamics",
-   arXiv:2403.05144, https://arxiv.org/abs/2403.05144v1, DOI:
+   arXiv:2403.05144, https://arxiv.org/abs/2403.05144v2, DOI:
    https://doi.org/10.1016/j.jcp.2024.113223. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ public import Papers.arxiv_2403_05144.PairedExplicitRK2Stability
 Formalizes Sections 3.3 and 4.3.2 (`\label{eq:PERK_ThirdOrderProposed}`,
 eq. `(4.9)`) of Daniel Doehring, Michael Schlottke-Lakemper, Gregor J. Gassner, and Manuel
 Torrilhon, *Multirate Time-Integration based on Dynamic ODE Partitioning through Adaptively Refined
-Meshes for Compressible Fluid Dynamics* (`arXiv:2403.05144v1`, DOI `10.1016/j.jcp.2024.113223`)
+Meshes for Compressible Fluid Dynamics* (`arXiv:2403.05144v2`, DOI `10.1016/j.jcp.2024.113223`)
 in Lean with standard axioms.
 
 ## Main declarations
@@ -48,7 +48,7 @@ in Lean with standard axioms.
 
 ## Formalization notes
 
-In Section 4.3.2 of `arXiv:2403.05144v1`, `\label{eq:PERK3_StabPnom}` (line 1331) prints an
+In Section 4.3.2 of `arXiv:2403.05144v2`, `\label{eq:PERK3_StabPnom}` (line 1331) prints an
 unbound upper limit $i$ instead of $S - 3$ in the final product $\prod_{j=1}^{S-3} a_{S-j}$.
 -/
 

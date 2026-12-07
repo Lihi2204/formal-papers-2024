@@ -1,5 +1,7 @@
 # Formalization of *A Tensor's Spectral Bound on the Clique Number* (`arXiv:2412.19481v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Chunmeng Liu and Changjiang Bu, *A tensor's spectral bound on the clique
 number* (`arXiv:2412.19481v1`, `1.tex`).
 

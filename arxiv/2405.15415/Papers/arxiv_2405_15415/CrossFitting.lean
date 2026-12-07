@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Houssem Sifaou, Osvaldo Simeone,
    "Semi-Supervised Learning via Cross-Prediction-Powered Inference for Wireless Systems",
-   arXiv:2405.15415 (v1), https://arxiv.org/abs/2405.15415v1. Original paper copyright (c) 2024
+   arXiv:2405.15415 (v2), https://arxiv.org/abs/2405.15415v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -34,7 +34,7 @@ its equivalence with entrywise absolute-covariance square-root convergence, the 
 held-out fold cross-fitting swap lemmas, and reusable probability-convergence and triangular-array
 multivariate central limit theorem helpers from Section IV-B of Sifaou and Simeone,
 *Semi-Supervised Learning via Cross-Prediction-Powered Inference for Wireless Systems*
-(`arXiv:2405.15415v1`), in Lean under standard Lean axioms.
+(`arXiv:2405.15415v2`), in Lean under standard Lean axioms.
 
 ## Main declarations
 
@@ -53,7 +53,7 @@ multivariate central limit theorem helpers from Section IV-B of Sifaou and Simeo
 
 ## Source correspondence
 
-From `arxiv_version.tex` (`arXiv:2405.15415v1`):
+From `arxiv_version.tex` (`arXiv:2405.15415v2`):
 
 * Section IV-B, Assumption 1 (`\label{assump2}`, `\eqref{assump_eq}`, lines 503–511):
   `condGradDiffCov`, `IsVanishingFoldGradVar`, `isVanishingFoldGradVar_iff_entrywise_abs`,

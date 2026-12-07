@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Fritz Gesztesy, Michael M. H. Pang, and Jonathan Stanfill,
 "Logarithmic Refinements of a Power Weighted Hardy--Rellich-Type Inequality",
-arXiv:2407.05212 (v1, 2024-07-06 preprint), https://arxiv.org/abs/2407.05212v1.
+arXiv:2407.05212 (v1, 2024-07-06 preprint), https://arxiv.org/abs/2407.05212v2.
 Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ import Papers.arxiv_2407_05212.SphericalModes
 /-!
 # Logarithmic Refinement of the Power-Weighted Hardy--Rellich Inequality on Balls
 
-This module proves the main inequality of `arXiv:2407.05212v1`: for every dimension $n \ge 2$,
+This module proves the main inequality of `arXiv:2407.05212v2`: for every dimension $n \ge 2$,
 weight exponent $\gamma \in \mathbb{R}$, radius $R > 0$, iterated-logarithm depth $N \in \mathbb{N}$
 ($N \ge 1$), scale parameter $\eta \ge e_N R$, and test function
 $f \in C_0^2(B_n(0; R) \setminus \{0\})$ (in particular
@@ -57,7 +57,7 @@ where $A_{2,0} = 0$.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2407.05212v1`, Section 1–2):
+* `main.tex` (`arXiv:2407.05212v2`, Section 1–2):
   * `(1.10)` & `\label{t2.3}` / `\label{2.7a}`:
     `Papers.arxiv_2407_05212.logHardyRellich_inequality`,
     `Papers.arxiv_2407_05212.logHardyRellich_inequality_testFunction`.

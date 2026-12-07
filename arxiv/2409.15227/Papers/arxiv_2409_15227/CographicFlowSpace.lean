@@ -22,7 +22,7 @@ import TauCeti.Combinatorics.Graph.Connectivity.Bridge.OfSimpleGraph
 Formalization of the $K_4$ ($3$-permutahedron) Ehrhart example and dual-forest counterexample,
 Lemma `\label{lem:flow_space}` (*Tocyclotopes and the Flow Space*), and Stanley's graphic
 acyclotope Ehrhart theorem (Introduction, line 317) from Eleon Bach, Matthias Beck, and Sophie
-Rehberg, *Acyclotopes and Tocyclotopes* (`arXiv:2409.15227v1`, lines 317, 505, 516–558) under
+Rehberg, *Acyclotopes and Tocyclotopes* (`arXiv:2409.15227v2`, lines 317, 505, 516–558) under
 standard Lean axioms.
 
 ## Main declarations
@@ -48,7 +48,7 @@ standard Lean axioms.
 
 ## Formalization Notes
 
-In `\label{thm:cographicehrhart}` (`arXiv:2409.15227v1`, line 505), the prose states that $d_k$
+In `\label{thm:cographicehrhart}` (`arXiv:2409.15227v2`, line 505), the prose states that $d_k$
 equals the number of forests of size $m - k$ in $G^\Delta$; `k4_dual_forest_card_counterexample`
 exhibits on the self-dual tetrahedron graph $K_4 \cong K_4^\Delta$ ($m = 6$, $k = 1$) that
 $d_1 = 6$ equals the number of forests of size $k = 1$, whereas the number of forests of size
@@ -420,7 +420,7 @@ noncomputable def flowSpaceEquiv (G : SimpleGraph V) [Fintype E(Graph.ofSimpleGr
 
 end FlowSpace
 
-/-! ### 3. Stanley's Graphic Acyclotope Theorem (`arXiv:2409.15227v1`, Introduction line 317) -/
+/-! ### 3. Stanley's Graphic Acyclotope Theorem (`arXiv:2409.15227v2`, Introduction line 317) -/
 
 section GraphicAcyclotope
 
@@ -687,7 +687,7 @@ theorem ehrCount_graphicAcyclotope_tight {V : Type*} [Fintype V]
   rw [hfilt, Finset.sum_congr rfl (fun J hJ ↦ by rw [((mem_forestSubsetsOfCard_iff G).mp hJ).2.1]),
     Finset.sum_const, smul_eq_mul]
 
-/-- **Stanley's Graphic Acyclotope Ehrhart Theorem** (`arXiv:2409.15227v1`, Introduction line 317):
+/-- **Stanley's Graphic Acyclotope Ehrhart Theorem** (`arXiv:2409.15227v2`, Introduction line 317):
 for any finite nonempty simple graph $G = (V, E)$ and orientation $o$, the Ehrhart polynomial of
 the graphic acyclotope $\mathcal{Z}(\mathbf{A}_G)$ equals $\sum_{j=0}^{|V|-1} f_j t^j$, where $f_j$
 is the number of edge-forests in $G$ with $j$ edges. -/

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yu Zhang, Bing-Zhao Li, "Discrete Linear
-   Canonical Transform on Graphs: Uncertainty Principle and Sampling", arXiv:2403.19660 (v1),
+   Canonical Transform on Graphs: Uncertainty Principle and Sampling", arXiv:2403.19660 (v3),
    https://arxiv.org/abs/2403.19660. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,6 +13,7 @@ module
 public import PaperLib.NumericalAnalysis.LinearAlgebra.RandomizedSketching
 public import PaperLib.NumericalAnalysis.PseudoinverseConditioning
 public import Papers.arxiv_2403_19660.SamplingRecovery
+public import Papers.arxiv_2403_19660.UncertaintyPrinciple
 
 import PaperLib.Analysis.Matrix.OperatorNormFrobenius
 import TauCeti.Analysis.InnerProductSpace.SingularValues
@@ -24,9 +25,9 @@ import TauCeti.Analysis.Matrix.L2OpNorm
 # Optimal Sampling Operators and Greedy Node Selection in the GLCT Domain
 
 Perturbation analysis of noisy Moore–Penrose sampling recovery, reduced bandlimited Gram
-operators, A/D/E/T-optimal experimental design objectives across all five GLCT sampling
-strategies, and greedy subset selection on `EuclideanSpace ℂ ι`, proved under standard Lean
-axioms.
+operators, A/D/E/T-optimal experimental design objectives across all seven GLCT sampling
+strategies (MinFro, MaxVertex, MaxSpec, MaxVol, MinPinv, MaxSigMin, and MaxSig), Remark 5,
+and greedy subset selection on `EuclideanSpace ℂ ι`, proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -41,6 +42,14 @@ axioms.
   `maxVolProdEig`, `dOptimalDetInv`, `dOptimalDetInv_le_iff_maxVolProdEig_le`, `eOptimalOpNorm`,
   `maxSigMinVal`, `eOptimalOpNorm_le_iff_maxSigMinVal_le`, `tOptimalTrace`, `maxSigSumSq`,
   `tOptimalTrace_eq_maxSigSumSq`, and `tOptimalTrace_eq_sum_norm_sq_spectralDiag_mul`.
+- **MaxVertex, MaxSpec, and Remark 5**: `maxVertexEnergy`, `maxSpecEnergy`,
+  `maxSpecPrefixEnergy`, `maxVertexEnergy_vertexProj_eq_norm_sq_iff`,
+  `maxSpecPrefixEnergy_eq_norm_sq_iff`, `maxSpecEnergy_eq_maxVertexEnergy`,
+  `maxVertexEnergy_vertexProj_spectralProj_le_localizationMaxEig`,
+  `l2_opNorm_glct_mul_vertexProj_mul_spectralProj`,
+  `sum_maxVertexEnergy_samplingMatrix_basis_eq_tOptimalTrace`,
+  `frobenius_norm_sq_vertexProj_mul_spectralProj`, and
+  `frobenius_norm_sq_glct_mul_vertexProj_mul_spectralProj`.
 - **Greedy subset selection**: `subsetSamplingMatrix`, `iglctRowSubmatrix`, `maxSigSetObj`,
   `maxSigMinSetObj`, `maxVolSetObj`, `greedySamplingStep`, `greedySamplingSet`,
   `subset_greedySamplingStep`, `greedySamplingStep_max`, `card_greedySamplingSet`,
@@ -49,31 +58,39 @@ axioms.
 
 ## Source correspondence
 
-Corresponds to `elsarticle-template.tex` (`arXiv:2403.19660v1`),
-Section `\label{4}`, Subsection 4.4 (Optimal Sampling Operator, `L524–605`):
-- Noisy sampling recovery and spectral error bound (`L525–532`): `noisySampledSignal`,
+Corresponds to `elsarticle-template.tex` (`arXiv:2403.19660v3`),
+Section 4, Subsection 4.4 (Optimal Sampling Operator, `L543–630`):
+- Noisy sampling recovery and spectral error bound (`L544–551`): `noisySampledSignal`,
   `noisyInterpRecovery`, `noisyInterpRecovery_eq_add`, `norm_noisyInterpRecovery_sub_eq`,
   `norm_noisyInterpRecovery_sub_le`, `norm_noisyInterpRecovery_sub_le_pinv`.
-- Strategies 1–5 (Eqs. (28)–(32), `L535–561`) and Table 1 (`\label{tab1}`, `L589–603`):
-  `sampledGramMatrix`, `aOptimalTraceInv`, `minFroPinvSq`, `minPinvSumSq`, `maxVolProdEig`,
-  `dOptimalDetInv`, `eOptimalOpNorm`, `maxSigMinVal`, `tOptimalTrace`, `maxSigSumSq`, and their
-  equivalence theorems (preceding the numerical comparison in Figure 3 `\label{fig3}`).
-- Algorithm 1 (`\label{alg1}`, `L565–587`): `subsetSamplingMatrix`, `iglctRowSubmatrix`,
+- Strategies 1–7 (Eqs. (26)–(32), `L554–592`), Remark 5 (`L590–592`), and Table 1 (`L595–613`):
+  `sampledGramMatrix`, `aOptimalTraceInv`, `minFroPinvSq`, `minPinvSumSq`,
+  `maxVertexEnergy`, `maxSpecEnergy`, `maxSpecPrefixEnergy`, `maxVolProdEig`, `dOptimalDetInv`,
+  `eOptimalOpNorm`, `maxSigMinVal`, `tOptimalTrace`, `maxSigSumSq`, and their equivalence and
+  localization theorems (preceding the numerical comparison in Figure 5).
+- Algorithm 1 (`L616–630`): `subsetSamplingMatrix`, `iglctRowSubmatrix`,
   `maxSigSetObj`, `maxSigMinSetObj`, `maxVolSetObj`, `greedySamplingStep`, `greedySamplingSet`,
   cardinality, local optimality, and subset monotonicity.
 
 ## Formalization Notes
 
-- Subsection 4.4, Strategy 1 Eq. (28), Strategy 3 (`L547`), and Table 1 Rows 1 and 3
-  (`elsarticle-template.tex:538–550, 596–598`): Eq. (28) and Table 1 Row 1 equate minimizing
-  `‖P‖_F` (`P = (D O^{-M}_{|F|})^†`) with minimizing `‖Σ_F O^M D_S‖_F`, while Strategy 3 (`L547`)
-  writes `σ_i^2(Σ_F O^M D_S) = σ_i^2(P)` and Table 1 Row 3 pairs `min ∑ σ_i^2(Σ_F O^M D_S)` with
+- Subsection 4.4, Strategy 1 Eq. (26), Strategy 5 Eq. (30), and Table 1 Rows 1 and 5
+  (`elsarticle-template.tex:554–577, 604, 608`): Eq. (26) and Table 1 Row 1 equate minimizing
+  `‖P‖_F` (`P = (D O^{-M}_{|F|})^†`) with minimizing `‖Σ_F O^M D_S‖_F`, while Strategy 5 Eq. (30)
+  writes `σ_i^2(Σ_F O^M D) = σ_i^2(P)` and Table 1 Row 5 pairs `min ∑ σ_i^2(Σ_F O^M D)` with
   `E-optimal` (`min ‖(D B^M)^†‖_2`). For qualified sampling, `‖P‖_F^2 = ∑ σ_i^2(P)` equals the
   A-optimal inverse-Gram trace `tr((O^M_F D_S O^{-M}_F)^{-1})` (`aOptimalTraceInv_eq_minFroPinvSq`
   and `minFroPinvSq_eq_minPinvSumSq`), whereas `‖Σ_F O^M D_S‖_F^2` equals the T-optimal / MaxSig
   objective `tr(B^M_F D_S B^M_F) = ∑ σ_i^2(D O^{-M}_{|F|})`
-  (`tOptimalTrace_eq_sum_norm_sq_spectralDiag_mul` and `tOptimalTrace_eq_maxSigSumSq`), which
-  scales inversely with `‖P‖_F^2`; see `Counterexamples.lean` and `README.md#formalization-notes`.
+  (`tOptimalTrace_eq_sum_norm_sq_spectralDiag_mul` and `tOptimalTrace_eq_maxSigSumSq`); see
+  `Counterexamples.lean` and `README.md#formalization-notes`.
+- Subsection 4.4, Strategy 3 Eq. (28), Remark 5, and Table 1 Rows 2–3
+  (`elsarticle-template.tex:564–567, 590–592, 605–606`): in Eq. (28), the spectral prefix energy
+  `∑_{i ∈ F₀} |(O^M x)_i|^2` depends only on `|F₀|` rather than the sampled vertex subset `S`,
+  whereas by unitarity of `O^M`, `‖O^M D_S x‖^2 = ‖D_S x‖^2` (`maxSpecEnergy_eq_maxVertexEnergy`)
+  identically. Moreover, for `x = B^M y`, `‖D_S B^M‖_F^2 = ‖O^M D_S B^M‖_F^2 = tr(B^M D_S B^M)`
+  corresponds to the T-optimal trace rather than A-optimal or D-optimal rankings in Table 1
+  Rows 2–3; see `Counterexamples.lean` and `README.md#formalization-notes`.
 -/
 
 public section
@@ -554,6 +571,351 @@ theorem singularValues_spectralProj_mul_vertexProj (O : unitaryGroup ι ℂ) (S 
     rw [UnitaryGroup.toLinearIsometryEquiv_apply]; rfl
   rw [hcomp, LinearMap.singularValues_linearIsometryEquiv_comp]
 end TOptimalAndMaxSig
+
+section MaxVertexAndMaxSpec
+
+section EnergyDefs
+variable {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ]
+
+/-- MaxVertex objective (Strategy 2, Eq. (27)): sampled signal energy `‖D x‖ ^ 2`. -/
+def maxVertexEnergy (D : Matrix κ ι ℂ) (x : EuclideanSpace ℂ ι) : ℝ :=
+  ‖sampledSignal D x‖ ^ 2
+
+theorem maxVertexEnergy_def (D : Matrix κ ι ℂ) (x : EuclideanSpace ℂ ι) :
+    maxVertexEnergy D x = ‖sampledSignal D x‖ ^ 2 := by rfl
+
+/-- MaxSpec objective (Strategy 3, Eq. (28) RHS): GLCT energy `‖O^M (D x)‖ ^ 2` for a square
+vertex-sampling operator `D : Matrix ι ι ℂ`. -/
+def maxSpecEnergy (O : unitaryGroup ι ℂ) (D : Matrix ι ι ℂ) (x : EuclideanSpace ℂ ι) : ℝ :=
+  ‖glctTransform O (sampledSignal D x)‖ ^ 2
+
+theorem maxSpecEnergy_def (O : unitaryGroup ι ℂ) (D : Matrix ι ι ℂ) (x : EuclideanSpace ℂ ι) :
+    maxSpecEnergy O D x = ‖glctTransform O (sampledSignal D x)‖ ^ 2 := by rfl
+
+/-- Spectral energy `∑ i ∈ F₀, ‖(O^M x) i‖ ^ 2` on a spectral index subset `F₀ : Finset ι`
+(cf. Eq. (28) LHS `∑_{i=1}^{|S|} |(O^M x)_i|^2`). -/
+def maxSpecPrefixEnergy (O : unitaryGroup ι ℂ) (F₀ : Finset ι) (x : EuclideanSpace ℂ ι) : ℝ :=
+  ∑ i ∈ F₀, ‖glctTransform O x i‖ ^ 2
+
+theorem maxSpecPrefixEnergy_def (O : unitaryGroup ι ℂ) (F₀ : Finset ι)
+    (x : EuclideanSpace ℂ ι) :
+    maxSpecPrefixEnergy O F₀ x = ∑ i ∈ F₀, ‖glctTransform O x i‖ ^ 2 := by rfl
+
+end EnergyDefs
+
+section MaxVertexAndMaxSpecProperties
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
+
+/-- Coordinate sum formula `maxVertexEnergy (samplingMatrix s) x = ∑ k, ‖x (s k)‖ ^ 2`. -/
+theorem maxVertexEnergy_samplingMatrix_eq_sum {κ : Type*} [Fintype κ] (s : κ → ι)
+    (x : EuclideanSpace ℂ ι) :
+    maxVertexEnergy (samplingMatrix s) x = ∑ k : κ, ‖x (s k)‖ ^ 2 := by
+  rw [maxVertexEnergy_def, sampledSignal_def, EuclideanSpace.norm_sq_eq]
+  refine Finset.sum_congr rfl fun k _ ↦ ?_
+  change ‖((samplingMatrix s).toEuclideanLin x).ofLp k‖ ^ 2 = ‖x.ofLp (s k)‖ ^ 2
+  rw [toEuclideanLin_apply_coord, samplingMatrix_mulVec]
+
+/-- Subset sum formula for injective sampling sequences `s : κ → ι`. -/
+theorem maxVertexEnergy_samplingMatrix_eq_sum_image {κ : Type*} [Fintype κ] {s : κ → ι}
+    (hs : Function.Injective s) (x : EuclideanSpace ℂ ι) :
+    maxVertexEnergy (samplingMatrix s) x = ∑ i ∈ Finset.univ.image s, ‖x i‖ ^ 2 := by
+  rw [maxVertexEnergy_samplingMatrix_eq_sum,
+    Finset.sum_image (fun a _ b _ h ↦ hs h)]
+
+/-- Subset sum formula `maxVertexEnergy (vertexProj S) x = ∑ i ∈ S, ‖x i‖ ^ 2`. -/
+theorem maxVertexEnergy_vertexProj_eq_sum (S : Finset ι) (x : EuclideanSpace ℂ ι) :
+    maxVertexEnergy (vertexProj S) x = ∑ i ∈ S, ‖x i‖ ^ 2 := by
+  rw [maxVertexEnergy_def, sampledSignal_def, EuclideanSpace.norm_sq_eq]
+  have hcoord (i : ι) : ‖((vertexProj S).toEuclideanLin x).ofLp i‖ ^ 2 =
+      if i ∈ S then ‖x i‖ ^ 2 else 0 := by
+    rw [toEuclideanLin_apply_coord, vertexProj_def, Matrix.mulVec_diagonal]
+    by_cases hi : i ∈ S <;> simp [hi]
+  simp_rw [hcoord, Finset.sum_ite_mem, Finset.univ_inter]
+
+/-- `maxVertexEnergy (vertexProj S) x` equals `vertexSpread S x ^ 2`. -/
+theorem maxVertexEnergy_vertexProj_eq_vertexSpread_sq (S : Finset ι) (x : EuclideanSpace ℂ ι) :
+    maxVertexEnergy (vertexProj S) x = vertexSpread S x ^ 2 := by
+  rw [maxVertexEnergy_def, sampledSignal_def, vertexSpread_def]
+
+/-- Equivalence of `maxVertexEnergy` for `samplingMatrix s` (injective `s`) and `vertexProj`. -/
+theorem maxVertexEnergy_samplingMatrix_eq_vertexProj {κ : Type*} [Fintype κ] {s : κ → ι}
+    (hs : Function.Injective s) (x : EuclideanSpace ℂ ι) :
+    maxVertexEnergy (samplingMatrix s) x =
+      maxVertexEnergy (vertexProj (Finset.univ.image s)) x := by
+  rw [maxVertexEnergy_samplingMatrix_eq_sum_image hs, maxVertexEnergy_vertexProj_eq_sum]
+
+/-- Localization equivalence for Strategy 2 (Eq. (27) ↔ Eq. (12)): `maxVertexEnergy` attains
+`‖x‖ ^ 2` if and only if `x` is perfectly localized on `S`. -/
+theorem maxVertexEnergy_vertexProj_eq_norm_sq_iff (S : Finset ι) (x : EuclideanSpace ℂ ι) :
+    maxVertexEnergy (vertexProj S) x = ‖x‖ ^ 2 ↔ IsVertexLocalized S x := by
+  rw [maxVertexEnergy_def, sampledSignal_def, isVertexLocalized_iff]
+  refine ⟨fun h ↦ ?_, fun h ↦ by rw [h]⟩
+  have hpyth := norm_sq_vertexProj_add_compl S x
+  have hc0 : ‖(vertexProj Sᶜ).toEuclideanLin x‖ ^ 2 = 0 := by linarith
+  have hc : (vertexProj Sᶜ).toEuclideanLin x = 0 :=
+    norm_eq_zero.mp (sq_eq_zero_iff.mp hc0)
+  have hsum : (vertexProj S).toEuclideanLin x + (vertexProj Sᶜ).toEuclideanLin x = x := by
+    rw [← LinearMap.add_apply, ← map_add, vertexProj_add_compl]
+    simp [Matrix.toEuclideanLin]
+  simpa [hc] using hsum
+
+/-- Localization equivalence for `samplingMatrix s` when `s` is injective. -/
+theorem maxVertexEnergy_samplingMatrix_eq_norm_sq_iff {κ : Type*} [Fintype κ] {s : κ → ι}
+    (hs : Function.Injective s) (x : EuclideanSpace ℂ ι) :
+    maxVertexEnergy (samplingMatrix s) x = ‖x‖ ^ 2 ↔
+      IsVertexLocalized (Finset.univ.image s) x := by
+  rw [maxVertexEnergy_samplingMatrix_eq_vertexProj hs, maxVertexEnergy_vertexProj_eq_norm_sq_iff]
+
+/-- Unitary invariance of `maxSpecEnergy` (Eq. (28) RHS): by Plancherel's identity for `O^M`,
+`maxSpecEnergy O D x = maxVertexEnergy D x` for every `D : Matrix ι ι ℂ` and `x`. -/
+theorem maxSpecEnergy_eq_maxVertexEnergy (O : unitaryGroup ι ℂ) (D : Matrix ι ι ℂ)
+    (x : EuclideanSpace ℂ ι) :
+    maxSpecEnergy O D x = maxVertexEnergy D x := by
+  rw [maxSpecEnergy_def, norm_glctTransform, maxVertexEnergy_def]
+
+/-- Matrix-product expression `maxSpecEnergy O D x = ‖((O : Matrix ι ι ℂ) * D) x‖ ^ 2`. -/
+theorem maxSpecEnergy_eq_norm_sq_mul (O : unitaryGroup ι ℂ) (D : Matrix ι ι ℂ)
+    (x : EuclideanSpace ℂ ι) :
+    maxSpecEnergy O D x = ‖((O : Matrix ι ι ℂ) * D).toEuclideanLin x‖ ^ 2 := by
+  rw [maxSpecEnergy_def, glctTransform_def, sampledSignal_def, toEuclideanLin_mul_apply]
+
+/-- `maxSpecEnergy O (vertexProj S) x` equals `vertexSpread S x ^ 2`. -/
+theorem maxSpecEnergy_vertexProj_eq_vertexSpread_sq (O : unitaryGroup ι ℂ) (S : Finset ι)
+    (x : EuclideanSpace ℂ ι) :
+    maxSpecEnergy O (vertexProj S) x = vertexSpread S x ^ 2 := by
+  rw [maxSpecEnergy_eq_maxVertexEnergy, maxVertexEnergy_vertexProj_eq_vertexSpread_sq]
+
+/-- `maxSpecPrefixEnergy O F₀ x` equals the squared spectral projection norm
+`‖(spectralProj O F₀).toEuclideanLin x‖ ^ 2` (and `spectralSpread O F₀ x ^ 2`). -/
+theorem maxSpecPrefixEnergy_eq_norm_sq_spectralProj (O : unitaryGroup ι ℂ) (F₀ : Finset ι)
+    (x : EuclideanSpace ℂ ι) :
+    maxSpecPrefixEnergy O F₀ x = ‖(spectralProj O F₀).toEuclideanLin x‖ ^ 2 := by
+  rw [← iglctTransform_spectralDiag_glctTransform_eq_spectralProj]
+  have hnorm : ‖iglctTransform O ((spectralDiag F₀).toEuclideanLin (glctTransform O x))‖ =
+      ‖(spectralDiag F₀).toEuclideanLin (glctTransform O x)‖ := by
+    have heq : iglctTransform O ((spectralDiag F₀).toEuclideanLin (glctTransform O x)) =
+        glctTransform (star O) ((spectralDiag F₀).toEuclideanLin (glctTransform O x)) := by
+      simp only [iglctTransform_def, glctTransform_def]; rfl
+    rw [heq, norm_glctTransform]
+  have hSD : spectralDiag F₀ = vertexProj F₀ := by rw [spectralDiag_def, vertexProj_def]
+  rw [hnorm, hSD, ← sampledSignal_def, ← maxVertexEnergy_def,
+    maxVertexEnergy_vertexProj_eq_sum, maxSpecPrefixEnergy_def]
+
+/-- Localization equivalence for spectral energy on `F₀` (Eq. (13)):
+`maxSpecPrefixEnergy O F₀ x = ‖x‖ ^ 2` if and only if `x` is spectrally localized on `F₀`. -/
+theorem maxSpecPrefixEnergy_eq_norm_sq_iff (O : unitaryGroup ι ℂ) (F₀ : Finset ι)
+    (x : EuclideanSpace ℂ ι) :
+    maxSpecPrefixEnergy O F₀ x = ‖x‖ ^ 2 ↔ IsSpectrallyLocalized O F₀ x := by
+  rw [maxSpecPrefixEnergy_eq_norm_sq_spectralProj, isSpectrallyLocalized_iff]
+  refine ⟨fun h ↦ ?_, fun h ↦ by rw [h]⟩
+  have hpyth := norm_sq_spectralProj_add_compl O F₀ x
+  have hc0 : ‖(spectralProj O F₀ᶜ).toEuclideanLin x‖ ^ 2 = 0 := by linarith
+  have hc : (spectralProj O F₀ᶜ).toEuclideanLin x = 0 :=
+    norm_eq_zero.mp (sq_eq_zero_iff.mp hc0)
+  have hsum : (spectralProj O F₀).toEuclideanLin x + (spectralProj O F₀ᶜ).toEuclideanLin x = x := by
+    rw [← LinearMap.add_apply, ← map_add, spectralProj_add_compl]
+    simp [Matrix.toEuclideanLin]
+  simpa [hc] using hsum
+
+/-- Remark 5 bandlimited reduction for MaxVertex: for `x = B^M y`,
+`maxVertexEnergy D (B^M y) = ‖(D * B^M) y‖ ^ 2`. -/
+theorem maxVertexEnergy_spectralProj_eq {κ : Type*} [Fintype κ] (D : Matrix κ ι ℂ)
+    (O : unitaryGroup ι ℂ) (F : Finset ι) (y : EuclideanSpace ℂ ι) :
+    maxVertexEnergy D ((spectralProj O F).toEuclideanLin y) =
+      ‖(D * spectralProj O F).toEuclideanLin y‖ ^ 2 := by
+  rw [maxVertexEnergy_def, sampledSignal_def, toEuclideanLin_mul_apply]
+
+/-- Remark 5 bandlimited reduction for MaxSpec: for `x = B^M y`,
+`maxSpecEnergy O D (B^M y) = ‖(O^M * D * B^M) y‖ ^ 2`. -/
+theorem maxSpecEnergy_spectralProj_eq (O : unitaryGroup ι ℂ) (D : Matrix ι ι ℂ)
+    (F : Finset ι) (y : EuclideanSpace ℂ ι) :
+    maxSpecEnergy O D ((spectralProj O F).toEuclideanLin y) =
+      ‖((O : Matrix ι ι ℂ) * D * spectralProj O F).toEuclideanLin y‖ ^ 2 := by
+  rw [maxSpecEnergy_eq_norm_sq_mul, ← toEuclideanLin_mul_apply]
+
+/-- Quadratic-form identity for Remark 5:
+`maxVertexEnergy (vertexProj S) (B^M y) = re ⟪(localizationOp O S F) y, y⟫_ℂ`. -/
+theorem maxVertexEnergy_vertexProj_spectralProj_eq_re_inner_localizationOp
+    (O : unitaryGroup ι ℂ) (S F : Finset ι) (y : EuclideanSpace ℂ ι) :
+    maxVertexEnergy (vertexProj S) ((spectralProj O F).toEuclideanLin y) =
+      RCLike.re ⟪(localizationOp O S F).toEuclideanLin y, y⟫_ℂ := by
+  rw [maxVertexEnergy_spectralProj_eq]
+  let A : Matrix ι ι ℂ := vertexProj S * spectralProj O F
+  have hnorm_sq :
+      ‖A.toEuclideanLin y‖ ^ 2 = RCLike.re ⟪A.toEuclideanLin y, A.toEuclideanLin y⟫_ℂ := by
+    rw [inner_self_eq_norm_sq_to_K (𝕜 := ℂ)]; norm_cast
+  have hinner : ⟪A.toEuclideanLin y, A.toEuclideanLin y⟫_ℂ =
+      ⟪(Aᴴ * A).toEuclideanLin y, y⟫_ℂ := by
+    calc ⟪A.toEuclideanLin y, A.toEuclideanLin y⟫_ℂ
+        = ⟪y, (Matrix.toEuclideanCLM (𝕜 := ℂ) A).adjoint (A.toEuclideanLin y)⟫_ℂ := by
+          simpa [Matrix.toEuclideanCLM_apply] using
+            (ContinuousLinearMap.adjoint_inner_right
+              (Matrix.toEuclideanCLM (𝕜 := ℂ) A) y (A.toEuclideanLin y)).symm
+      _ = ⟪y, (Aᴴ * A).toEuclideanLin y⟫_ℂ := by
+          rw [Matrix.adjoint_toEuclideanCLM, Matrix.toEuclideanCLM_apply,
+            ← toEuclideanLin_mul_apply]
+      _ = ⟪(Aᴴ * A).toEuclideanLin y, y⟫_ℂ := by
+          have hH : (Aᴴ * A).IsHermitian := (Matrix.posSemidef_conjTranspose_mul_self A).isHermitian
+          exact (isSymmetric_toEuclideanLin_iff.mpr hH y y).symm
+  change ‖A.toEuclideanLin y‖ ^ 2 = RCLike.re ⟪(localizationOp O S F).toEuclideanLin y, y⟫_ℂ
+  rw [hnorm_sq, hinner, localizationOp_eq_conjTranspose_mul_self]
+
+/-- Sharp upper bound in Remark 5: for any unit vector `y`,
+`maxVertexEnergy (vertexProj S) (B^M y) ≤ localizationMaxEig O S F`. -/
+theorem maxVertexEnergy_vertexProj_spectralProj_le_localizationMaxEig [Nonempty ι]
+    (O : unitaryGroup ι ℂ) (S F : Finset ι) {y : EuclideanSpace ℂ ι} (hy : ‖y‖ = 1) :
+    maxVertexEnergy (vertexProj S) ((spectralProj O F).toEuclideanLin y) ≤
+      localizationMaxEig O S F := by
+  open scoped Matrix.Norms.L2Operator in
+  rw [maxVertexEnergy_spectralProj_eq, (localizationMaxEig_eq_sq_opNorm_mul O S F).1]
+  have hle : ‖(vertexProj S * spectralProj O F).toEuclideanLin y‖ ≤
+      ‖vertexProj S * spectralProj O F‖ * ‖y‖ :=
+    ContinuousLinearMap.le_opNorm ((Matrix.toEuclideanLin (𝕜 := ℂ) (m := ι) (n := ι)).trans
+      LinearMap.toContinuousLinearMap (vertexProj S * spectralProj O F)) y
+  rw [hy, mul_one] at hle
+  exact pow_le_pow_left₀ (norm_nonneg _) hle 2
+
+/-- Sharp upper bound for MaxSpec in Remark 5: for any unit vector `y`,
+`maxSpecEnergy O (vertexProj S) (B^M y) ≤ localizationMaxEig O S F`. -/
+theorem maxSpecEnergy_vertexProj_spectralProj_le_localizationMaxEig [Nonempty ι]
+    (O : unitaryGroup ι ℂ) (S F : Finset ι) {y : EuclideanSpace ℂ ι} (hy : ‖y‖ = 1) :
+    maxSpecEnergy O (vertexProj S) ((spectralProj O F).toEuclideanLin y) ≤
+      localizationMaxEig O S F := by
+  rw [maxSpecEnergy_eq_maxVertexEnergy]
+  exact maxVertexEnergy_vertexProj_spectralProj_le_localizationMaxEig O S F hy
+
+section Remark5OperatorNorm
+open scoped Matrix.Norms.L2Operator
+
+/-- Operator-norm invariance in Remark 5: `‖O^M * D_S * B^M‖ = ‖D_S * B^M‖`. -/
+theorem l2_opNorm_glct_mul_vertexProj_mul_spectralProj (O : unitaryGroup ι ℂ) (S F : Finset ι) :
+    ‖(O : Matrix ι ι ℂ) * vertexProj S * spectralProj O F‖ =
+      ‖vertexProj S * spectralProj O F‖ := by
+  let L₁ : EuclideanSpace ℂ ι →L[ℂ] EuclideanSpace ℂ ι :=
+    LinearMap.toContinuousLinearMap
+      ((O : Matrix ι ι ℂ) * vertexProj S * spectralProj O F).toEuclideanLin
+  let L₂ : EuclideanSpace ℂ ι →L[ℂ] EuclideanSpace ℂ ι :=
+    LinearMap.toContinuousLinearMap (vertexProj S * spectralProj O F).toEuclideanLin
+  change ‖L₁‖ = ‖L₂‖
+  have hnorm (x : EuclideanSpace ℂ ι) : ‖L₁ x‖ = ‖L₂ x‖ := by
+    have hL₁ :
+        L₁ x = ((O : Matrix ι ι ℂ) * (vertexProj S * spectralProj O F)).toEuclideanLin x := by
+      rw [← Matrix.mul_assoc]; rfl
+    rw [hL₁, toEuclideanLin_mul_apply]
+    change ‖(O : Matrix ι ι ℂ).toEuclideanLin (L₂ x)‖ = ‖L₂ x‖
+    rw [← glctTransform_def, norm_glctTransform]
+  exact le_antisymm
+    (L₁.opNorm_le_bound (norm_nonneg L₂) fun x ↦ (hnorm x).trans_le (L₂.le_opNorm x))
+    (L₂.opNorm_le_bound (norm_nonneg L₁) fun x ↦ (hnorm x).symm.trans_le (L₁.le_opNorm x))
+
+end Remark5OperatorNorm
+
+/-- Singular-value invariance in Remark 5: `O^M * D_S * B^M` and `D_S * B^M` have identical
+singular values. -/
+theorem singularValues_glct_mul_vertexProj_mul_spectralProj (O : unitaryGroup ι ℂ)
+    (S F : Finset ι) :
+    ((O : Matrix ι ι ℂ) * vertexProj S * spectralProj O F).toEuclideanLin.singularValues =
+      (vertexProj S * spectralProj O F).toEuclideanLin.singularValues := by
+  let U := UnitaryGroup.toLinearIsometryEquiv O
+  let M : Matrix ι ι ℂ := vertexProj S * spectralProj O F
+  have hcomp : ((O : Matrix ι ι ℂ) * vertexProj S * spectralProj O F).toEuclideanLin =
+      (U : EuclideanSpace ℂ ι →ₗ[ℂ] EuclideanSpace ℂ ι) ∘ₗ M.toEuclideanLin := by
+    ext x i
+    rw [Matrix.mul_assoc, toEuclideanLin_mul_apply]
+    change (((O : Matrix ι ι ℂ)).toEuclideanLin (M.toEuclideanLin x)).ofLp i =
+      (U (M.toEuclideanLin x)).ofLp i
+    rw [UnitaryGroup.toLinearIsometryEquiv_apply]; rfl
+  rw [hcomp, LinearMap.singularValues_linearIsometryEquiv_comp]
+
+/-- `tOptimalTrace O S F` equals the real trace of `localizationOp O S F`. -/
+theorem tOptimalTrace_eq_re_trace_localizationOp (O : unitaryGroup ι ℂ) (S F : Finset ι) :
+    tOptimalTrace O S F = RCLike.re (localizationOp O S F).trace := by
+  rw [tOptimalTrace_def, localizationOp_def]
+
+/-- Summing MaxVertex energies `maxVertexEnergy (vertexProj S) (B^M e_j)` over the standard
+orthonormal basis yields `tOptimalTrace O S F` (connecting Remark 5 to T-optimality / MaxSig). -/
+theorem sum_maxVertexEnergy_vertexProj_basis_eq_tOptimalTrace (O : unitaryGroup ι ℂ)
+    (S F : Finset ι) :
+    ∑ j : ι, maxVertexEnergy (vertexProj S)
+        ((spectralProj O F).toEuclideanLin (EuclideanSpace.single j 1)) =
+      tOptimalTrace O S F := by
+  let A : Matrix ι ι ℂ := vertexProj S * spectralProj O F
+  have hterm (j : ι) :
+      maxVertexEnergy (vertexProj S)
+          ((spectralProj O F).toEuclideanLin (EuclideanSpace.single j 1)) =
+        ∑ i : ι, ‖A i j‖ ^ 2 := by
+    rw [maxVertexEnergy_spectralProj_eq, EuclideanSpace.norm_sq_eq]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    change ‖(A.toEuclideanLin (EuclideanSpace.single j 1)).ofLp i‖ ^ 2 = ‖A i j‖ ^ 2
+    rw [toEuclideanLin_apply_coord, Matrix.mulVec, dotProduct]
+    have hcoord : (∑ k : ι, A i k * (EuclideanSpace.single j (1 : ℂ)).ofLp k) = A i j := by
+      rw [Finset.sum_eq_single j]
+      · simp
+      · intro k _ hk; simp [EuclideanSpace.single, hk]
+      · intro hj; exact (hj (Finset.mem_univ j)).elim
+    rw [hcoord]
+  simp_rw [hterm]
+  rw [← re_trace_conjTranspose_mul_self A, localizationOp_eq_conjTranspose_mul_self,
+    tOptimalTrace_eq_re_trace_localizationOp]
+
+/-- Summing MaxSpec energies `maxSpecEnergy O (vertexProj S) (B^M e_j)` over the standard
+orthonormal basis yields `tOptimalTrace O S F`. -/
+theorem sum_maxSpecEnergy_vertexProj_basis_eq_tOptimalTrace (O : unitaryGroup ι ℂ)
+    (S F : Finset ι) :
+    ∑ j : ι, maxSpecEnergy O (vertexProj S)
+        ((spectralProj O F).toEuclideanLin (EuclideanSpace.single j 1)) =
+      tOptimalTrace O S F := by
+  simp_rw [maxSpecEnergy_eq_maxVertexEnergy]
+  exact sum_maxVertexEnergy_vertexProj_basis_eq_tOptimalTrace O S F
+
+/-- Summing MaxVertex energies `maxVertexEnergy (samplingMatrix s) (B^M e_j)` for injective `s`
+over the standard orthonormal basis yields `tOptimalTrace O (Finset.univ.image s) F`
+(= `maxSigSumSq (samplingMatrix s) O F`). -/
+theorem sum_maxVertexEnergy_samplingMatrix_basis_eq_tOptimalTrace {κ : Type*} [Fintype κ]
+    {s : κ → ι} (hs : Function.Injective s) (O : unitaryGroup ι ℂ) (F : Finset ι) :
+    ∑ j : ι, maxVertexEnergy (samplingMatrix s)
+        ((spectralProj O F).toEuclideanLin (EuclideanSpace.single j 1)) =
+      tOptimalTrace O (Finset.univ.image s) F := by
+  simp_rw [maxVertexEnergy_samplingMatrix_eq_vertexProj hs]
+  exact sum_maxVertexEnergy_vertexProj_basis_eq_tOptimalTrace O (Finset.univ.image s) F
+
+section Remark5Frobenius
+open scoped Matrix.Norms.Frobenius
+
+/-- Under `Matrix.Norms.Frobenius`, `‖D_S * B^M_F‖ ^ 2 = tOptimalTrace O S F` (Remark 5). -/
+theorem frobenius_norm_sq_vertexProj_mul_spectralProj (O : unitaryGroup ι ℂ) (S F : Finset ι) :
+    ‖vertexProj S * spectralProj O F‖ ^ 2 = tOptimalTrace O S F := by
+  rw [Matrix.frobenius_norm_sq_eq_sum_normSq]
+  simp_rw [Complex.normSq_eq_norm_sq]
+  rw [Finset.sum_comm, ← re_trace_conjTranspose_mul_self (vertexProj S * spectralProj O F),
+    localizationOp_eq_conjTranspose_mul_self, tOptimalTrace_eq_re_trace_localizationOp]
+
+/-- Under `Matrix.Norms.Frobenius`, `‖O^M * D_S * B^M_F‖ ^ 2 = tOptimalTrace O S F` (Remark 5). -/
+theorem frobenius_norm_sq_glct_mul_vertexProj_mul_spectralProj (O : unitaryGroup ι ℂ)
+    (S F : Finset ι) :
+    ‖(O : Matrix ι ι ℂ) * vertexProj S * spectralProj O F‖ ^ 2 = tOptimalTrace O S F := by
+  rw [Matrix.frobenius_norm_sq_eq_sum_normSq]
+  simp_rw [Complex.normSq_eq_norm_sq]
+  rw [Finset.sum_comm,
+    ← re_trace_conjTranspose_mul_self ((O : Matrix ι ι ℂ) * vertexProj S * spectralProj O F)]
+  have hO : (O : Matrix ι ι ℂ)ᴴ * (O : Matrix ι ι ℂ) = 1 := by
+    simpa only [Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff'.mp O.2
+  have hgram :
+      ((O : Matrix ι ι ℂ) * vertexProj S * spectralProj O F)ᴴ *
+          ((O : Matrix ι ι ℂ) * vertexProj S * spectralProj O F) =
+        localizationOp O S F := by
+    rw [Matrix.mul_assoc ((O : Matrix ι ι ℂ)) (vertexProj S) (spectralProj O F),
+      Matrix.conjTranspose_mul,
+      Matrix.mul_assoc (vertexProj S * spectralProj O F)ᴴ (O : Matrix ι ι ℂ)ᴴ,
+      ← Matrix.mul_assoc (O : Matrix ι ι ℂ)ᴴ (O : Matrix ι ι ℂ),
+      hO, Matrix.one_mul, localizationOp_eq_conjTranspose_mul_self]
+  rw [hgram, tOptimalTrace_eq_re_trace_localizationOp]
+
+end Remark5Frobenius
+
+end MaxVertexAndMaxSpecProperties
+
+end MaxVertexAndMaxSpec
 
 /-! ### 4. Greedy Subset Selection and Subset Monotonicity -/
 

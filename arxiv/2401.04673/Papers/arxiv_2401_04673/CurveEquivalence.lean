@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maciej Blaszak, Krzysztof Marciniak,
-   "Algebraic curves as a source of separable multi-Hamiltonian systems", arXiv:2401.04673 (v1),
+   "Algebraic curves as a source of separable multi-Hamiltonian systems", arXiv:2401.04673 (v2),
    https://arxiv.org/abs/2401.04673, DOI: https://doi.org/10.46298/ocnmp.12861. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 # Canonical Coordinate Equivalence Classes of Planar Algebraic Curves
 
 Under standard Lean axioms, this module formalizes Section 3 and Example 1 of
-Błaszak–Marciniak (`arXiv:2401.04673v1`), establishing diagonal Darboux coordinate pushforwards
+Błaszak–Marciniak (`arXiv:2401.04673v2`), establishing diagonal Darboux coordinate pushforwards
 for product Poisson tensors, constructing the one-parameter family of monomial Darboux
 transformations and transition maps for $c(\lambda, \mu) = \lambda^\alpha \mu^\beta$, and
 deriving canonical equivalence classes of hyperelliptic separation curves.

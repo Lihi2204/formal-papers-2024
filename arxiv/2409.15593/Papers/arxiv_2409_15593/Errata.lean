@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rehana Naz, Willy Hereman, "Lie symmetries,
    closed-form solutions, and conservation laws of a constitutive equation modeling stress in
-   elastic materials", arXiv:2409.15593 (v1), https://arxiv.org/abs/2409.15593v1. Original paper
+   elastic materials", arXiv:2409.15593 (v3), https://arxiv.org/abs/2409.15593v3. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -37,7 +37,7 @@ import Mathlib.Topology.Order.MonotoneContinuity
 # Counterexamples on Smooth Global PDE Solutions for Printed Formula Discrepancies
 
 Self-contained verification of the statement discrepancies documented in
-`README.md#formalization-notes` for `arXiv:2409.15593v1`, using real-valued special functions
+`README.md#formalization-notes` for `arXiv:2409.15593v3`, using real-valued special functions
 and smooth global solutions `(σ, u)` of the constitutive PDE system on `ℝ × ℝ`.
 
 ## Main declarations
@@ -66,7 +66,7 @@ and smooth global solutions `(σ, u)` of the constitutive PDE system on `ℝ × 
 ## Source correspondence
 
 `Naz-Hereman-paper-honor-mason-Dec14-2024-on-arXiv-v3-wh.tex`
-(`arXiv:2409.15593v1`):
+(`arXiv:2409.15593v3`):
 - Table 3, `Y₂` row (`n = 1, λ = 0`).
 - Section 6.5: `\label{Tyn1rank5}`, `\label{Ttn-rank3nplus4-final}`.
 

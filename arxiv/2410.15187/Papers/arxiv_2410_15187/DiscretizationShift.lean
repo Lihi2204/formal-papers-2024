@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dhrubajyoti Ghosh, Tucker McElroy,
    Soumendra Lahiri, "Polyspectral Mean Estimation of General Nonlinear Processes",
-   arXiv:2410.15187 (v1, arXiv:2410.15187v1), https://arxiv.org/abs/2410.15187. Original paper
+   arXiv:2410.15187 (v1, arXiv:2410.15187v2), https://arxiv.org/abs/2410.15187. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -14,7 +14,7 @@ public import Papers.arxiv_2410_15187.Defs
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 
 /-!
-# Discrete Torus-Shift `L¹` Modulus of Continuity (`arXiv:2410.15187v1`)
+# Discrete Torus-Shift `L¹` Modulus of Continuity (`arXiv:2410.15187v2`)
 
 Derives an `O(T⁻¹)` discrete `L¹` torus-shift bound on the angular Fourier grid `F_T^k` from
 `HasDiscretizationRate g` (`\eqref{eq:g-cond}`) and `IsBoundedOnTorus g` by averaging step

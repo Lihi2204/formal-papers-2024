@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nicholas P. Nurre, Saeid Tafazzol, Ehsan
    Taheri, "Expanding the Class of Quadratic Control-Lyapunov Functions for Low-Thrust
-   Trajectory Optimization", arXiv:2408.14412 (v1), https://arxiv.org/abs/2408.14412v1. Original
+   Trajectory Optimization", arXiv:2408.14412 (v2), https://arxiv.org/abs/2408.14412v2. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ import Mathlib.Tactic.Ring
 # Hyperspherical Unit Vectors and N-Dimensional Rotation Matrix Parameterization
 
 This module formalizes the minimal-parameter hyperspherical construction of `N × N` rotation
-matrices used in `arXiv:2408.14412v1` to parameterize eigenvector frames of symmetric
+matrices used in `arXiv:2408.14412v2` to parameterize eigenvector frames of symmetric
 positive-definite weighting matrices under standard Lean axioms.
 
 ## Main declarations

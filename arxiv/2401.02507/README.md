@@ -1,5 +1,7 @@
 # Boundedness of the Bergman Projection on Weighted Mixed-Norm Lebesgue Spaces of the Upper-Half Space (`arXiv:2401.02507v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Boundedness of the Bergman projection on some weighted mixed norm Lebesgue spaces of the upper-half space*

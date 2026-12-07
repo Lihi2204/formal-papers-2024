@@ -2,9 +2,9 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nour-eddine Toutlini, Abdelaziz Beljadid, and
-   Azzeddine Soulaïmani, "Analysis of second-order temporal schemes for modeling flow-solute
-   transport in unsaturated porous media", arXiv:2404.03603 (v3), https://arxiv.org/abs/2404.03603.
-   Dedicated to the public domain (2024) under CC0 1.0
+   Azzeddine Soulaïmani, "A semi-implicit second-order temporal scheme for solving the pressure
+   head-based form of Richards' and advection-dispersion equations", arXiv:2404.03603 (v3),
+   https://arxiv.org/abs/2404.03603. Dedicated to the public domain (2024) under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -48,17 +48,17 @@ Universal, <https://arxiv.org/abs/2404.03603>).
 
 ## Source correspondence
 
-- `Docts/timediscrete.tex` (lines 1–14, `\label{model_equ}`, `\label{Gene_equ}`, and lines 99–105,
-  `\label{SILf}`): `deltaMuMultistep`, `deltaMuMultistep_bdf2_eq`, `sbdf2Multistep`, `cn2Multistep`,
+- `Docts/timediscrete.tex` (lines 1–14, Eqs. (3.8)–(3.9), and lines 80–105, Eq. (3.14)):
+  `deltaMuMultistep`, `deltaMuMultistep_bdf2_eq`, `sbdf2Multistep`, `cn2Multistep`,
   `leapfrogMultistep`, `isConsistentOfOrder_two_deltaMuMultistep`,
   `norm_multistepDefect_deltaMuMultistep_le`.
-- `Docts/TError.tex` (`\label{appA:details}`, compiled lines 62–125, `\label{A1}`, `\label{A2}`,
-  `\label{A.3}`, `\label{A4}`): `centeredTimeDiff`, `centeredRHSCombo`, `deltaMuCenteredThirdCoeff`,
-  `deltaMuCenteredThirdCoeff_eq`, `abs_centeredTimeDiff_sub_deriv_le`,
-  `abs_centeredTimeDiff_sub_taylor3_le`, `centeredWeightSum_eq_one`, `centeredLinearMoment_eq_zero`,
-  `centeredQuadMoment_eq`, `abs_centeredRHSCombo_sub_eval_le`,
-  `abs_centeredRHSCombo_sub_taylor2_le`, `abs_deltaMu_ode_truncation_le`.
-- `Docts/TError.tex` (compiled lines 127–145, `\label{A.7}`): `silf2TimeDiff`, `silf2StabilizedAvg`,
+- `Docts/TError.tex` (Appendix A, compiled lines 62–125, Eqs. (A.1)–(A.4)): `centeredTimeDiff`,
+  `centeredRHSCombo`, `deltaMuCenteredThirdCoeff`, `deltaMuCenteredThirdCoeff_eq`,
+  `abs_centeredTimeDiff_sub_deriv_le`, `abs_centeredTimeDiff_sub_taylor3_le`,
+  `centeredWeightSum_eq_one`, `centeredLinearMoment_eq_zero`, `centeredQuadMoment_eq`,
+  `abs_centeredRHSCombo_sub_eval_le`, `abs_centeredRHSCombo_sub_taylor2_le`,
+  `abs_deltaMu_ode_truncation_le`.
+- `Docts/TError.tex` (compiled lines 127–145, Eq. (A.7)): `silf2TimeDiff`, `silf2StabilizedAvg`,
   `silf2TimeDiff_eq_centeredTimeDiff_zero`, `abs_silf2TimeDiff_sub_deriv_le`,
   `abs_silf2StabilizedAvg_sub_eval_le`, `abs_silf2StabilizedAvg_sub_taylor2_le`.
 
@@ -75,7 +75,7 @@ in the higher-order Taylor theorems (neither affects the $O(\Delta t^2)$ consist
    `abs_silf2StabilizedAvg_sub_taylor2_le` (`silf2StabilizedAvg_sq_ne_unscaled`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_03603
 
@@ -90,13 +90,13 @@ def scaleLinearMultistep {k : ℕ} (c : ℝ) (M : LinearMultistep k) : LinearMul
   ⟨fun j ↦ c * M.alpha j, fun j ↦ c * M.beta j⟩
 /-- Definitional unfolding of `scaleLinearMultistep`. -/
 lemma scaleLinearMultistep_def {k : ℕ} (c : ℝ) (M : LinearMultistep k) :
-    scaleLinearMultistep c M = ⟨fun j ↦ c * M.alpha j, fun j ↦ c * M.beta j⟩ := rfl
+    scaleLinearMultistep c M = ⟨fun j ↦ c * M.alpha j, fun j ↦ c * M.beta j⟩ := by rfl
 /-- State-step coefficient `(scaleLinearMultistep c M).alpha j`. -/
 @[simp, grind =] lemma scaleLinearMultistep_alpha {k : ℕ} (c : ℝ) (M : LinearMultistep k)
-    (j : Fin (k + 1)) : (scaleLinearMultistep c M).alpha j = c * M.alpha j := rfl
+    (j : Fin (k + 1)) : (scaleLinearMultistep c M).alpha j = c * M.alpha j := by rfl
 /-- Slope coefficient `(scaleLinearMultistep c M).beta j`. -/
 @[simp, grind =] lemma scaleLinearMultistep_beta {k : ℕ} (c : ℝ) (M : LinearMultistep k)
-    (j : Fin (k + 1)) : (scaleLinearMultistep c M).beta j = c * M.beta j := rfl
+    (j : Fin (k + 1)) : (scaleLinearMultistep c M).beta j = c * M.beta j := by rfl
 
 /-- Two-parameter $(\delta, \mu)$ linear $2$-step method with $\alpha = (\delta - \frac{1}{2},
 -2\delta, \delta + \frac{1}{2})$ and $\beta = (\mu, 1 - \delta - 2\mu, \delta + \mu)$. -/
@@ -104,25 +104,25 @@ noncomputable def deltaMuMultistep (δ μ : ℝ) : LinearMultistep 2 :=
   ⟨![δ - 1 / 2, -2 * δ, δ + 1 / 2], ![μ, 1 - δ - 2 * μ, δ + μ]⟩
 /-- Definitional unfolding of `deltaMuMultistep`. -/
 lemma deltaMuMultistep_def (δ μ : ℝ) : deltaMuMultistep δ μ =
-    ⟨![δ - 1 / 2, -2 * δ, δ + 1 / 2], ![μ, 1 - δ - 2 * μ, δ + μ]⟩ := rfl
+    ⟨![δ - 1 / 2, -2 * δ, δ + 1 / 2], ![μ, 1 - δ - 2 * μ, δ + μ]⟩ := by rfl
 /-- Coefficient $\alpha_0$ of `deltaMuMultistep δ μ`. -/
 @[simp, grind =] lemma deltaMuMultistep_alpha_zero (δ μ : ℝ) :
-    (deltaMuMultistep δ μ).alpha 0 = δ - 1 / 2 := rfl
+    (deltaMuMultistep δ μ).alpha 0 = δ - 1 / 2 := by rfl
 /-- Coefficient $\alpha_1$ of `deltaMuMultistep δ μ`. -/
 @[simp, grind =] lemma deltaMuMultistep_alpha_one (δ μ : ℝ) :
-    (deltaMuMultistep δ μ).alpha 1 = -2 * δ := rfl
+    (deltaMuMultistep δ μ).alpha 1 = -2 * δ := by rfl
 /-- Coefficient $\alpha_2$ of `deltaMuMultistep δ μ`. -/
 @[simp, grind =] lemma deltaMuMultistep_alpha_two (δ μ : ℝ) :
-    (deltaMuMultistep δ μ).alpha 2 = δ + 1 / 2 := rfl
+    (deltaMuMultistep δ μ).alpha 2 = δ + 1 / 2 := by rfl
 /-- Coefficient $\beta_0$ of `deltaMuMultistep δ μ`. -/
 @[simp, grind =] lemma deltaMuMultistep_beta_zero (δ μ : ℝ) :
-    (deltaMuMultistep δ μ).beta 0 = μ := rfl
+    (deltaMuMultistep δ μ).beta 0 = μ := by rfl
 /-- Coefficient $\beta_1$ of `deltaMuMultistep δ μ`. -/
 @[simp, grind =] lemma deltaMuMultistep_beta_one (δ μ : ℝ) :
-    (deltaMuMultistep δ μ).beta 1 = 1 - δ - 2 * μ := rfl
+    (deltaMuMultistep δ μ).beta 1 = 1 - δ - 2 * μ := by rfl
 /-- Coefficient $\beta_2$ of `deltaMuMultistep δ μ`. -/
 @[simp, grind =] lemma deltaMuMultistep_beta_two (δ μ : ℝ) :
-    (deltaMuMultistep δ μ).beta 2 = δ + μ := rfl
+    (deltaMuMultistep δ μ).beta 2 = δ + μ := by rfl
 
 /-- Scaling `deltaMuMultistep 1 0` by `2 / 3` recovers normalized `LinearMultistep.bdf2`. -/
 theorem deltaMuMultistep_bdf2_eq :
@@ -152,7 +152,7 @@ theorem sigmaPoly_deltaMuMultistep_bdf2 :
 /-- Second-order semi-implicit backward differentiation formula (`SBDF2`, $\delta = 1, \mu = 1$). -/
 noncomputable def sbdf2Multistep : LinearMultistep 2 := deltaMuMultistep 1 1
 /-- Definitional unfolding of `sbdf2Multistep`. -/
-lemma sbdf2Multistep_def : sbdf2Multistep = deltaMuMultistep 1 1 := rfl
+lemma sbdf2Multistep_def : sbdf2Multistep = deltaMuMultistep 1 1 := by rfl
 /-- State-step coefficient vector of `sbdf2Multistep`. -/
 @[simp, grind =] lemma sbdf2Multistep_alpha : sbdf2Multistep.alpha = ![1 / 2, -2, 3 / 2] := by
   ext j; fin_cases j <;> norm_num [sbdf2Multistep_def, deltaMuMultistep_def]
@@ -163,7 +163,7 @@ lemma sbdf2Multistep_def : sbdf2Multistep = deltaMuMultistep 1 1 := rfl
 /-- Second-order Crank–Nicolson scheme (`CN2`, $\delta = 1 / 2, \mu = 0$) as a $2$-step method. -/
 noncomputable def cn2Multistep : LinearMultistep 2 := deltaMuMultistep (1 / 2) 0
 /-- Definitional unfolding of `cn2Multistep`. -/
-lemma cn2Multistep_def : cn2Multistep = deltaMuMultistep (1 / 2) 0 := rfl
+lemma cn2Multistep_def : cn2Multistep = deltaMuMultistep (1 / 2) 0 := by rfl
 /-- State-step coefficient vector of `cn2Multistep`. -/
 @[simp, grind =] lemma cn2Multistep_alpha : cn2Multistep.alpha = ![0, -1, 1] := by
   ext j; fin_cases j <;> norm_num [cn2Multistep_def, deltaMuMultistep_def]
@@ -186,7 +186,7 @@ theorem multistepDefect_cn2Multistep_eq_thetaWeight {E : Type*} [AddCommGroup E]
 /-- Explicit centered Leapfrog $2$-step method ($\delta = 0, \mu = 0$). -/
 noncomputable def leapfrogMultistep : LinearMultistep 2 := deltaMuMultistep 0 0
 /-- Definitional unfolding of `leapfrogMultistep`. -/
-lemma leapfrogMultistep_def : leapfrogMultistep = deltaMuMultistep 0 0 := rfl
+lemma leapfrogMultistep_def : leapfrogMultistep = deltaMuMultistep 0 0 := by rfl
 /-- State-step coefficient vector of `leapfrogMultistep`. -/
 @[simp, grind =] lemma leapfrogMultistep_alpha :
     leapfrogMultistep.alpha = ![-1 / 2, 0, 1 / 2] := by
@@ -368,10 +368,10 @@ noncomputable def centeredTimeDiff (φ : ℝ → ℝ) (t dt δ : ℝ) : ℝ :=
   ((δ + 1 / 2) * φ (t + dt) - 2 * δ * φ t + (δ - 1 / 2) * φ (t - dt)) / dt
 /-- Definitional unfolding of `centeredTimeDiff`. -/
 lemma centeredTimeDiff_def (φ : ℝ → ℝ) (t dt δ : ℝ) : centeredTimeDiff φ t dt δ =
-    ((δ + 1 / 2) * φ (t + dt) - 2 * δ * φ t + (δ - 1 / 2) * φ (t - dt)) / dt := rfl
+    ((δ + 1 / 2) * φ (t + dt) - 2 * δ * φ t + (δ - 1 / 2) * φ (t - dt)) / dt := by rfl
 /-- Evaluation rule for `centeredTimeDiff`. -/
 @[simp, grind =] lemma centeredTimeDiff_apply (φ : ℝ → ℝ) (t dt δ : ℝ) : centeredTimeDiff φ t dt δ =
-    ((δ + 1 / 2) * φ (t + dt) - 2 * δ * φ t + (δ - 1 / 2) * φ (t - dt)) / dt := rfl
+    ((δ + 1 / 2) * φ (t + dt) - 2 * δ * φ t + (δ - 1 / 2) * φ (t - dt)) / dt := by rfl
 
 /-- Three-level right-hand side combination $(\delta + \mu)F(\varphi(t + \Delta t)) +
 (1 - \delta - 2\mu)F(\varphi(t)) + \mu F(\varphi(t - \Delta t))$ centered about $t_{n+\delta}$. -/
@@ -379,11 +379,11 @@ noncomputable def centeredRHSCombo (F : ℝ → ℝ) (φ : ℝ → ℝ) (t dt δ
   (δ + μ) * F (φ (t + dt)) + (1 - δ - 2 * μ) * F (φ t) + μ * F (φ (t - dt))
 /-- Definitional unfolding of `centeredRHSCombo`. -/
 lemma centeredRHSCombo_def (F : ℝ → ℝ) (φ : ℝ → ℝ) (t dt δ μ : ℝ) : centeredRHSCombo F φ t dt δ μ =
-    (δ + μ) * F (φ (t + dt)) + (1 - δ - 2 * μ) * F (φ t) + μ * F (φ (t - dt)) := rfl
+    (δ + μ) * F (φ (t + dt)) + (1 - δ - 2 * μ) * F (φ t) + μ * F (φ (t - dt)) := by rfl
 /-- Evaluation rule for `centeredRHSCombo`. -/
 @[simp, grind =] lemma centeredRHSCombo_apply (F : ℝ → ℝ) (φ : ℝ → ℝ) (t dt δ μ : ℝ) :
     centeredRHSCombo F φ t dt δ μ =
-      (δ + μ) * F (φ (t + dt)) + (1 - δ - 2 * μ) * F (φ t) + μ * F (φ (t - dt)) := rfl
+      (δ + μ) * F (φ (t + dt)) + (1 - δ - 2 * μ) * F (φ t) + μ * F (φ (t - dt)) := by rfl
 
 /-- At $(\delta, \mu) = (1 / 2, 0)$ (`CN2`), `centeredRHSCombo` coincides with `thetaWeight 0`. -/
 theorem centeredRHSCombo_crankNicolson (F φ : ℝ → ℝ) (t dt : ℝ) :
@@ -397,7 +397,7 @@ noncomputable def deltaMuCenteredThirdCoeff (δ : ℝ) : ℝ :=
   (1 - δ) ^ 3 * (δ + 1 / 2) + 2 * δ ^ 4 - (1 + δ) ^ 3 * (δ - 1 / 2)
 /-- Definitional unfolding of `deltaMuCenteredThirdCoeff`. -/
 lemma deltaMuCenteredThirdCoeff_def (δ : ℝ) : deltaMuCenteredThirdCoeff δ =
-    (1 - δ) ^ 3 * (δ + 1 / 2) + 2 * δ ^ 4 - (1 + δ) ^ 3 * (δ - 1 / 2) := rfl
+    (1 - δ) ^ 3 * (δ + 1 / 2) + 2 * δ ^ 4 - (1 + δ) ^ 3 * (δ - 1 / 2) := by rfl
 /-- Exact polynomial simplification `deltaMuCenteredThirdCoeff δ = 1 - 3 * δ ^ 2`. -/
 theorem deltaMuCenteredThirdCoeff_eq (δ : ℝ) : deltaMuCenteredThirdCoeff δ = 1 - 3 * δ ^ 2 := by
   rw [deltaMuCenteredThirdCoeff_def]; ring
@@ -649,10 +649,10 @@ $\frac{\varphi(t + \Delta t) - \varphi(t - \Delta t)}{2\Delta t}$. -/
 noncomputable def silf2TimeDiff (φ : ℝ → ℝ) (t dt : ℝ) : ℝ := (φ (t + dt) - φ (t - dt)) / (2 * dt)
 /-- Definitional unfolding of `silf2TimeDiff`. -/
 lemma silf2TimeDiff_def (φ : ℝ → ℝ) (t dt : ℝ) :
-    silf2TimeDiff φ t dt = (φ (t + dt) - φ (t - dt)) / (2 * dt) := rfl
+    silf2TimeDiff φ t dt = (φ (t + dt) - φ (t - dt)) / (2 * dt) := by rfl
 /-- Evaluation rule for `silf2TimeDiff`. -/
 @[simp, grind =] lemma silf2TimeDiff_apply (φ : ℝ → ℝ) (t dt : ℝ) :
-    silf2TimeDiff φ t dt = (φ (t + dt) - φ (t - dt)) / (2 * dt) := rfl
+    silf2TimeDiff φ t dt = (φ (t + dt) - φ (t - dt)) / (2 * dt) := by rfl
 
 /-- Three-level $\nu$-stabilized state average $\nu\varphi(t + \Delta t) + (1 - 2\nu)\varphi(t) +
 \nu\varphi(t - \Delta t)$ used in $\mathrm{SILF}2$. -/
@@ -660,10 +660,10 @@ noncomputable def silf2StabilizedAvg (ν : ℝ) (φ : ℝ → ℝ) (t dt : ℝ) 
   ν * φ (t + dt) + (1 - 2 * ν) * φ t + ν * φ (t - dt)
 /-- Definitional unfolding of `silf2StabilizedAvg`. -/
 lemma silf2StabilizedAvg_def (ν : ℝ) (φ : ℝ → ℝ) (t dt : ℝ) :
-    silf2StabilizedAvg ν φ t dt = ν * φ (t + dt) + (1 - 2 * ν) * φ t + ν * φ (t - dt) := rfl
+    silf2StabilizedAvg ν φ t dt = ν * φ (t + dt) + (1 - 2 * ν) * φ t + ν * φ (t - dt) := by rfl
 /-- Evaluation rule for `silf2StabilizedAvg`. -/
 @[simp, grind =] lemma silf2StabilizedAvg_apply (ν : ℝ) (φ : ℝ → ℝ) (t dt : ℝ) :
-    silf2StabilizedAvg ν φ t dt = ν * φ (t + dt) + (1 - 2 * ν) * φ t + ν * φ (t - dt) := rfl
+    silf2StabilizedAvg ν φ t dt = ν * φ (t + dt) + (1 - 2 * ν) * φ t + ν * φ (t - dt) := by rfl
 /-- Perturbation-form identity matching the $\mathrm{SILF}2$ weak-form operator. -/
 theorem silf2StabilizedAvg_eq_add_secondDiff (ν : ℝ) (φ : ℝ → ℝ) (t dt : ℝ) :
     silf2StabilizedAvg ν φ t dt = φ t + ν * (φ (t + dt) - 2 * φ t + φ (t - dt)) := by

@@ -47,10 +47,12 @@ Wideband Signals and THz Communications* (`arXiv:2401.05164v1`), in Lean with st
   `Papers.arxiv_2401_05164.delaySpread_linearArray`,
   `Papers.arxiv_2401_05164.bandwidth_delaySpread_cond_linearArray`, and
   `Papers.arxiv_2401_05164.normalized_bandwidth_cond_halfWavelength`: wideband Hadamard
-  factorization $\mathbf{T} = \widetilde{\mathbf{T}} \odot \boldsymbol{\gamma}^{\mathrm{NB}}(f_0)
-  (\boldsymbol{\gamma}^{\mathrm{NB}}(f_0))^{\mathsf{H}}$, global optimality under the delay-spread
-  bandwidth condition $B_w \le 1 / (2 T_{\mathrm{DS}})$ (`prop:3`, `eq:f_cond`, Appendix C), and 2D
-  far-field linear-array corollaries (`eq:f_cond_1`, `eq:f_cond_2`).
+  factorization $\mathbf{T}^{\mathsf{T}} = \widetilde{\mathbf{T}} \odot
+  \boldsymbol{\gamma}^{\mathrm{NB}}(f_0)(\boldsymbol{\gamma}^{\mathrm{NB}}(f_0))^{\mathsf{H}}$
+  (equivalently $[\mathbf{T}]_{\ell,\ell'} = [\widetilde{\mathbf{T}}]_{\ell,\ell'}
+  (\gamma_\ell^{\mathrm{NB}}(f_0))^* \gamma_{\ell'}^{\mathrm{NB}}(f_0)$), global optimality under
+  the delay-spread bandwidth condition $B_w \le 1 / (2 T_{\mathrm{DS}})$ (`prop:3`, `eq:f_cond`,
+  Appendix C), and 2D far-field linear-array corollaries (`eq:f_cond_1`, `eq:f_cond_2`).
 
 ## Source correspondence
 
@@ -73,7 +75,9 @@ Wideband Signals and THz Communications* (`arXiv:2401.05164v1`), in Lean with st
 
 ## Formalization Notes
 
-None.
+See `README.md#formalization-notes` for the Appendix C Hadamard transpose discrepancy, the
+unimodular vs. spherical constraint in `prop:2` and `prop:3`, and the worst-case angle typo in
+Section IV-C1 (`eq:f_cond_2`).
 -/
 
 public section
@@ -468,8 +472,10 @@ theorem delaySpread_nonneg {L : ℕ} [NeZero L] (τ : Fin L → ℝ) : 0 ≤ del
 /-- Real Hadamard kernel matrix
 $[\widetilde{\mathbf{T}}]_{\ell,\ell'} = K_\ell K_{\ell'} \int_{-B_w/2}^{B_w/2}
 M(u)\cos(2\pi u (\tau_{\ell'} - \tau_\ell))\,\mathrm{d}u$ in the wideband decomposition
-$\mathbf{T} = \widetilde{\mathbf{T}} \odot \boldsymbol{\gamma}^{\mathrm{NB}}(f_0)
-(\boldsymbol{\gamma}^{\mathrm{NB}}(f_0))^{\mathsf{H}}$. -/
+$\mathbf{T}^{\mathsf{T}} = \widetilde{\mathbf{T}} \odot \boldsymbol{\gamma}^{\mathrm{NB}}(f_0)
+(\boldsymbol{\gamma}^{\mathrm{NB}}(f_0))^{\mathsf{H}}$ (equivalently
+$[\mathbf{T}]_{\ell,\ell'} = [\widetilde{\mathbf{T}}]_{\ell,\ell'}
+(\gamma_\ell^{\mathrm{NB}}(f_0))^* \gamma_{\ell'}^{\mathrm{NB}}(f_0)$). -/
 @[expose] noncomputable def widebandKernelMatrix {M₁ M₂ L : ℕ} (K : Fin L → ℝ)
     (A : ℝ → Matrix (Fin M₂) (Fin M₁) ℂ) (G : ℝ → Matrix (Fin M₁) (Fin M₁) ℂ)
     (τ : Fin L → ℝ) (f0 Bw : ℝ) : Matrix (Fin L) (Fin L) ℝ :=

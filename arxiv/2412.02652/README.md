@@ -1,5 +1,7 @@
 # Formalization of *The number of $k$-potent elements in the quaternion algebra $\mathbb{H}_{\mathbb{Z}_p}$* (`arXiv:2412.02652v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record statement and arithmetic discrepancies encountered while formalizing Cristina Flaut and Andreea Baias, *"The number of $k$-potent elements in the quaternion algebra $\mathbb{H}_{\mathbb{Z}_p}$"*, `arXiv:2412.02652v1` (`main.tex`). Every item below applies to compiled statements under the paper's standing assumption that $p$ is an odd prime, and is accompanied by a compiling Lean verification on `ℍ[ZMod p]` and the corresponding amended statement.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Ramadan, Mihai Anitescu,
    "Dampening parameter distributional shifts under robust control and gain scheduling",
-   arXiv:2411.16566 (v1), https://arxiv.org/abs/2411.16566. Original paper copyright (c) 2026
+   arXiv:2411.16566 (v2), https://arxiv.org/abs/2411.16566. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ public import Papers.arxiv_2411_16566.RobustLQR
 
 Formalization of the Data-Conforming Robust LQR semi-definite program, Corollary 1, Corollary 2,
 and Remark 2 from Section 4.1 of Ramadan and Anitescu, *"Dampening parameter distributional shifts
-under robust control and gain scheduling"* (`arXiv:2411.16566v1`), under standard Lean axioms
+under robust control and gain scheduling"* (`arXiv:2411.16566v2`), under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations

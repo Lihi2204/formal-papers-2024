@@ -1,4 +1,6 @@
-# Bounds for Joint Detection and Decoding on the Binary-Input AWGN Channel (`arXiv:2409.01119v1`)
+# Bounds for Joint Detection and Decoding on the Binary-Input AWGN Channel (`arXiv:2409.01119v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 This directory contains a complete, `sorry`-free Lean 4 formalization of the mathematical
 definitions, decision rules, likelihood-ratio identities, optimality results, and analytical
@@ -6,7 +8,7 @@ converse and achievability bounds from:
 
 > Simon Obermüller, Jannis Clausius, Marvin Geiselhart (Rübenacke), and Stephan ten Brink,
 > *"Bounds for Joint Detection and Decoding on the Binary-Input AWGN Channel"*,
-> `arXiv:2409.01119v1` [cs.IT] (2024).
+> `arXiv:2409.01119v2` [cs.IT] (2024).
 
 All definitions, lemmas, and theorems in this formalization are placed inside
 `namespace Papers.arxiv_2409_01119` and are proved under standard Lean axioms
@@ -21,14 +23,14 @@ carriers (`InformationTheory.qFunc`, `InformationTheory.qInv`, `InformationTheor
 
 This document records a domain condition omitted from the squared blocklength converse inequality in
 Simon Obermüller, Jannis Clausius, Marvin Geiselhart (Rübenacke), and Stephan ten Brink,
-*Bounds for Joint Detection and Decoding on the Binary-Input AWGN Channel* (`arXiv:2409.01119v1`,
+*Bounds for Joint Detection and Decoding on the Binary-Input AWGN Channel* (`arXiv:2409.01119v2`,
 2024).
 
 ---
 
 ### 1. Theorem 1 (`\label{thm:converse_blocklength}`, Equation (8) `\label{eq:general_converse_blocklength}`, `main.tex` lines 295–338)
 
-### Source Statement (`arXiv:2409.01119v1`)
+### Source Statement (`arXiv:2409.01119v2`)
 
 Theorem 1 states that for a system with noise variance $\sigma^2$ and required error rates
 $P_{\mathrm{FA}} \le \epsilon_{\mathrm{FA}}$ and $P_{\mathrm{MD}} \le \epsilon_{\mathrm{MD}}$, the
@@ -58,7 +60,7 @@ Q^{-1}(\epsilon_{\mathrm{FA}}) - Q^{-1}(1 - \epsilon_{\mathrm{MD}}) \ge 0.$$
 When $\epsilon_{\mathrm{FA}} + \epsilon_{\mathrm{MD}} > 1$, the difference
 $Q^{-1}(\epsilon_{\mathrm{FA}}) - Q^{-1}(1 - \epsilon_{\mathrm{MD}})$ is strictly negative and can
 have arbitrarily large magnitude while $n$ and $\sigma^2$ remain fixed. (In all practical operating
-regimes considered in Section IV of `arXiv:2409.01119v1`, such as
+regimes considered in Section IV of `arXiv:2409.01119v2`, such as
 $\epsilon_{\mathrm{FA}} = \epsilon_{\mathrm{MD}} = 10^{-4}$, the condition
 $\epsilon_{\mathrm{FA}} + \epsilon_{\mathrm{MD}} \le 1$ is satisfied with a wide margin.)
 
@@ -95,7 +97,7 @@ In `Papers/arxiv_2409_01119/Converse.lean`:
 - **Title**: *Bounds for Joint Detection and Decoding on the Binary-Input AWGN Channel*
 - **Author(s)**: Simon Obermüller, Jannis Clausius, Marvin Geiselhart, Stephan ten Brink
 - **Copyright**: Copyright © 2024 Simon Obermüller, Jannis Clausius, Marvin Geiselhart, Stephan ten Brink (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2409.01119 (`arXiv:2409.01119v1`); arXiv cs.IT (2024)
+- **Source**: https://arxiv.org/abs/2409.01119 (`arXiv:2409.01119v2`); arXiv cs.IT (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -105,7 +107,7 @@ In `Papers/arxiv_2409_01119/Converse.lean`:
 ## Scope & Mathematical Overview
 
 The formalization covers all analytical sections and numbered equations (Equations (1)–(12)) of
-`arXiv:2409.01119v1`:
+`arXiv:2409.01119v2`:
 
 1. **Section I (Notation)**:
    - Standard Gaussian upper-tail function $Q(x) = \mathcal{N}(0, 1)((x, \infty))$ (`qFunc`,

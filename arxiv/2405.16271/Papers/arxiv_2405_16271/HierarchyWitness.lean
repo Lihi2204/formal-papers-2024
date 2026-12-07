@@ -28,15 +28,15 @@ This module constructs a concrete noncommutative, infinite-dimensional `ℚ`-alg
 Theorem 1 (`hierarchy_identity_of_closedCompletion`, `hierarchy_identity_of_vanishesOnSlots`) and
 its Corollary (`isClosedProd_of_deriv_eq_hierarchy`) from Levin and Zuevsky, *The hierarchies of
 identities and closed products for multiple complexes* (`arXiv:2405.16271`, Section 2,
-`\eqref{papa}`, `\eqref{hier}`).
+Eqs. (2.4), (2.8)).
 
 The witness simultaneously exhibits:
 * noncommutativity (`∃ M N, M * N ≠ N * M`) and infinite dimension over `ℚ`,
-* a genuine `\eqref{papa}` closed completion on `S = {0, 1}` whose completion slots `Sᶜ = {2, 3}`
+* a genuine Eq. (2.4) closed completion on `S = {0, 1}` whose completion slots `Sᶜ = {2, 3}`
   are *not* individually annihilated by `D` (`D (f 2) ≠ 0`, `D (f 3) ≠ 0`),
 * nontrivial finite `WithTop ℕ` maximal differential orders (`HasMaxDiffOrder`) and distributed
   maximal powers (`HasDistributedMaxPower`) alongside `⊤` for non-nilpotent elements,
-* a **nonzero** surviving admissible summand in the `\eqref{hier}` hierarchy identity, and
+* a **nonzero** surviving admissible summand in the Eq. (2.8) hierarchy identity, and
 * a **nonzero** closed element `Γ ≠ 0` certified via `isClosedProd_of_deriv_eq_hierarchy`.
 
 ## Main declarations
@@ -284,12 +284,12 @@ private lemma mvPolynomial2_not_finite : ¬ Module.Finite ℚ (MvPolynomial (Fin
   have := hli.finite
   exact not_finite ℕ
 
-/-- Joint intended-domain non-vacuity witness for Theorem 1 (`\label{buldo}`, `\eqref{hier}`:
+/-- Joint intended-domain non-vacuity witness for Theorem 1 (Eq. (2.8):
 `hierarchy_identity_of_closedCompletion`, `hierarchy_identity_of_vanishesOnSlots`) and its
 closed-product Corollary (`isClosedProd_of_deriv_eq_hierarchy`) on the noncommutative,
 infinite-dimensional `ℚ`-algebra `M₂(ℚ[u, v, x, y, s, t] / (u v, x v + u y, x y, x²))`:
 1. The algebra is noncommutative and infinite-dimensional over `ℚ`.
-2. The active-slot set `S = {0, 1}` has a genuine `\eqref{papa}` closed completion whose
+2. The active-slot set `S = {0, 1}` has a genuine Eq. (2.4) closed completion whose
    completion slots `Sᶜ = {2, 3}` are *not* individually annihilated by `d .horiz`.
 3. `maxOrd : DiffDir → A → WithTop ℕ` and `maxPow : A → WithTop ℕ` take finite values on
    nontrivial elements (and `⊤` elsewhere) and satisfy the Theorem 1 hypotheses.

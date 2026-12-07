@@ -27,18 +27,18 @@ This module formalizes Section 5 of `arXiv:2404.02310v1`:
    (`paper.tex:L242-L267, L457`): for every $x \in \langle a_1, a_2 \rangle$ with
    $K (a_1 a_2)^2 / x < \varepsilon$, $\Delta_t(x) \cap (d - \varepsilon, d + \varepsilon) =
    \emptyset$.
-3. **Proposition 3 (`\label{edgecase}`, `paper.tex:L235-L237`)**: if $r_0(t)$ is rational and
+3. **Proposition 3 (`paper.tex:L235-L237`)**: if $r_0(t)$ is rational and
    $|a_1 a_2 P(t)| > a_1$, then $t$ is perspicacious (`proposition_3_edgecase`), yielding
    $\mathcal{T} \subseteq \mathcal{P}$ (`edgeCaseSet_subset_perspicaciousSet`).
 
 ## Source correspondence
 
-- Proposition 3 (`\label{edgecase}`, `paper.tex:L235-L237`): `proposition_3_edgecase`,
+- Proposition 3 (`paper.tex:L235-L237`): `proposition_3_edgecase`,
   `disjoint_tDeltaSetAt_Ioo_of_quad_bound`, `notMem_closure_tDeltaSet_of_notMem_gapLattice`,
   `edgeCaseSet_subset_perspicaciousSet`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_02310
 
@@ -49,7 +49,7 @@ open Filter Set Topology
 /-- The discrete straddling-gap lattice
 $\Lambda = \{\frac{\lambda_1 |P(t)|}{N} + \frac{\lambda_2}{a_2} : \lambda_1, \lambda_2 \in
 \mathbb{N}\}$ from the proof of Proposition 3 (`paper.tex:L240, L457`). -/
-noncomputable def gapLattice (a₁ a₂ N : ℕ) (t : ℝ) : Set ℝ :=
+@[expose] noncomputable def gapLattice (a₁ a₂ N : ℕ) (t : ℝ) : Set ℝ :=
   {z : ℝ | ∃ j₁ j₂ : ℕ,
     z = (j₁ : ℝ) * |slopeParam a₁ a₂ t| / (N : ℝ) + (j₂ : ℝ) / (a₂ : ℝ)}
 
@@ -1246,7 +1246,7 @@ private lemma exists_mem_Ioo_notMem_finite {a b : ℝ} (hab : a < b) {S : Set �
       mul_lt_mul_of_pos_right hlt1 (sub_pos.mpr hab)
     linarith
 
-/-- **Proposition 3** (`\label{edgecase}`, `paper.tex:L235-L237`): if $r_0(t)$ is rational and
+/-- **Proposition 3** (`paper.tex:L235-L237`): if $r_0(t)$ is rational and
 $|a_1 a_2 P(t)| > a_1$, then $t$ is perspicacious. -/
 theorem proposition_3_edgecase {a₁ a₂ : ℕ} (ha₁ : 1 < a₁) (ha : a₁ < a₂)
     (hcop : a₁.Coprime a₂) {t : ℝ} (ht : 1 < t)

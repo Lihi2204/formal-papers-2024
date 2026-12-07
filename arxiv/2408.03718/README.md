@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2408.03718`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Hsin-Lun Li, *"A straightforward proof of the critical value in
 the Hegselmann-Krause model: up to one-half"* (`arXiv:2408.03718v1`), proved unconditionally under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

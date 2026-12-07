@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ilgam Latypov, Yuriy Dorn,
    "$\gamma$-Competitiveness: An Approach to Multi-Objective Optimization with High Computation
-   Costs in Lipschitz Functions", arXiv:2410.03023, https://arxiv.org/abs/2410.03023v1, DOI:
+   Costs in Lipschitz Functions", arXiv:2410.03023, https://arxiv.org/abs/2410.03023v2, DOI:
    https://doi.org/10.1007/s43069-024-00411-y. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -28,7 +28,7 @@ import TauCeti.Combinatorics.Network.Bounds
 # Maximum Flow and Minimum-Cost Concurrent Flow Lipschitz and Monotonicity Properties
 
 This module formalizes the network optimization benchmarks from Section 5 of Latypov and Dorn
-(`arXiv:2410.03023v1`) on canonical `TauCeti` network carriers (`TauCeti.Assignment`,
+(`arXiv:2410.03023v2`) on canonical `TauCeti` network carriers (`TauCeti.Assignment`,
 `TauCeti.Flow`, `TauCeti.ExcessFlow`, `TauCeti.Flow.IsMaximum`):
 
 1. **Vertex–arrow incidence matrix & conservation bridge**: defines `incidenceMulVec` and

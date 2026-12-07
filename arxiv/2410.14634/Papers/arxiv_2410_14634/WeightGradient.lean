@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sandeep Nagar, Girish Varma, "Parallel
    Backpropagation for Inverse of a Convolution with Application to Normalizing Flows",
-   arXiv:2410.14634 (v1), https://arxiv.org/abs/2410.14634. Original paper copyright (c) 2025
+   arXiv:2410.14634 (v3), https://arxiv.org/abs/2410.14634. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,9 +26,9 @@ import Mathlib.Analysis.Matrix.Normed
 # Kernel Weight Gradients and Chain Rule for Inverse 2D Convolution
 
 Formalizes Fréchet differentiability of `W ↦ invConv2D W y` with respect to the convolution
-kernel `W`, the coordinate partial derivatives `dxDW`, the repaired Theorem 2 (`eq:dx_dw`),
+kernel `W`, the coordinate partial derivatives `dxDW`, the repaired Theorem 2,
 support characterization, and the backpropagation chain rule for weight gradients (Eqs. (3)–(4))
-from Section 3.2 and Supplementary Section 5.2 of Nagar and Varma (`arXiv:2410.14634v1`).
+from Section 3.2 and Supplementary Section 5.2 of Nagar and Varma (`arXiv:2410.14634v3`).
 
 ## Main declarations
 
@@ -48,24 +48,23 @@ from Section 3.2 and Supplementary Section 5.2 of Nagar and Varma (`arXiv:2410.1
 
 ## Source correspondence
 
-* `sections/3_inv_bpp.tex` (Section 3.2, Eqs. `\ref{eq:dl_dw}`, `\ref{eq-dw}`, Theorem
-  `\ref{eq:dx_dw}`) and `supplement.tex` (Section `\ref{sec:proofs}`, Theorem 2, Eqs.
-  `\ref{eqn:xq_wa}`, `\ref{eqn:xq_wa_next}`, `\ref{eqn:last}`), in `arXiv:2410.14634v1`.
+* `sections/3_inv_bpp.tex` (Section 3.2, Eqs. (3)–(4), Theorem 2) and `supplement.tex`
+  (Section 5, Theorem 2, Eqs. (18)–(20)), in `arXiv:2410.14634v3`.
 
 ## Formalization Notes
 
-* In `sections/3_inv_bpp.tex` (line 126, Theorem `\ref{eq:dx_dw}`) and `supplement.tex`
+* In `sections/3_inv_bpp.tex` (line 126, Theorem 2) and `supplement.tex`
   (line 236, Theorem 2), the vanishing branch prints `q ≤ a` instead of the true offset
   condition `q.1 < k - 1 - a.1 ∨ q.2 < k - 1 - a.2` (0-based indexing, together with
   `a = (lastFin k, lastFin k)` where the normalized bottom-right weight `W_{(k,k)} = 1` gives
   zero derivative).
 * In `supplement.tex` (line 289), the direct-contribution pixel index simplifies to `q - a`
   instead of `q - (k, k) + a` (0-based `(q.1 - (k - 1 - a.1), q.2 - (k - 1 - a.2))`).
-* In `sections/3_inv_bpp.tex` (line 127, Theorem `\ref{eq:dx_dw}`) and `supplement.tex`
+* In `sections/3_inv_bpp.tex` (line 127, Theorem 2) and `supplement.tex`
   (line 237, Theorem 2), the recursive branch restricts the sum to `q' ∈ Δ q(a)` with
   `W_{q' - a} · ∂ x_{q - q'} / ∂ W_a - x_{q - a}` rather than summing over the full causal
   window `r ∈ Δ(q)` with `W_{(k,k) - q + r} · ∂ x_r / ∂ W_a` (as in Supplementary Eqs.
-  `\ref{eqn:xq_wa_next}` and `\ref{eqn:last}`) and subtracting `x_{q - (k,k) + a}`.
+  (19) and (20)) and subtracting `x_{q - (k,k) + a}`.
 -/
 
 public section

@@ -57,10 +57,8 @@ and the localization rate function.
 ## Source correspondence
 
 Corresponds to `multicomponent_smoluchowski_through_pde.tex`
-(`arXiv:2401.12844v1`), Section 1 (`\eqref{eq:colored_smoluchowski}`) and Section 2
-(`\label{sec:mult_comp_smol}`, `\eqref{eq:mass_vector}`, `\eqref{eq:colored_smoluchowski_3}`,
-`\eqref{eq:gf_transform}`, `\eqref{eq:colored_smoluchowski_pde}`, and Corollary
-`\label{cor:localization}`).
+(`arXiv:2401.12844v1`), Section 1 (Eq. (1.2)) and Section 2
+(Eq. (2.2), Eq. (2.3), Eq. (2.4), Eq. (2.5), and Corollary 2.6).
 -/
 
 public section
@@ -312,7 +310,6 @@ theorem isSmoluchowskiSolution_def {m : ℕ} (A : Matrix (Fin m) (Fin m) ℝ)
             ∑' k : Fin m → ℕ, coagKernel A n k * w t n * w t k)
           (Set.Ico 0 T) t) := (Iff.rfl)
 
-@[simp]
 theorem isSmoluchowskiSolution_iff {m : ℕ} (A : Matrix (Fin m) (Fin m) ℝ)
     (w₀ : (Fin m → ℕ) → ℝ) (w : ℝ → (Fin m → ℕ) → ℝ) (T : ℝ) :
     IsSmoluchowskiSolution A w₀ w T ↔
@@ -381,7 +378,6 @@ theorem isReducedSmoluchowskiSolution_def {m : ℕ} (A : Matrix (Fin m) (Fin m) 
             dotProduct (fun i ↦ (n i : ℝ)) (A *ᵥ totalMassVec w₀) * w t n)
           (Set.Ico 0 T) t) := (Iff.rfl)
 
-@[simp]
 theorem isReducedSmoluchowskiSolution_iff {m : ℕ} (A : Matrix (Fin m) (Fin m) ℝ)
     (w₀ : (Fin m → ℕ) → ℝ) (w : ℝ → (Fin m → ℕ) → ℝ) (T : ℝ) :
     IsReducedSmoluchowskiSolution A w₀ w T ↔
@@ -427,19 +423,21 @@ mass vector $\mathbf{m}(t)$ equals $\mathbf{m}(0)$ on $[0, T_c)$ and strictly dr
 $\mathbf{m}(0)$ in at least one component for every $t > T_c$. -/
 def IsGelationTime {m : ℕ} (w : ℝ → (Fin m → ℕ) → ℝ) (T_c : ℝ) : Prop :=
   0 < T_c ∧
+  (∀ t ≥ 0, ∀ i : Fin m, Summable (fun n : Fin m → ℕ ↦ (n i : ℝ) * w t n)) ∧
   (∀ t ∈ Set.Ico 0 T_c, ∀ i : Fin m, totalMassVec (w t) i = totalMassVec (w 0) i) ∧
   (∀ t > T_c, ∃ i : Fin m, totalMassVec (w t) i < totalMassVec (w 0) i)
 
 theorem isGelationTime_def {m : ℕ} (w : ℝ → (Fin m → ℕ) → ℝ) (T_c : ℝ) :
     IsGelationTime w T_c ↔
       0 < T_c ∧
+      (∀ t ≥ 0, ∀ i : Fin m, Summable (fun n : Fin m → ℕ ↦ (n i : ℝ) * w t n)) ∧
       (∀ t ∈ Set.Ico 0 T_c, ∀ i : Fin m, totalMassVec (w t) i = totalMassVec (w 0) i) ∧
       (∀ t > T_c, ∃ i : Fin m, totalMassVec (w t) i < totalMassVec (w 0) i) := (Iff.rfl)
 
-@[simp]
 theorem isGelationTime_iff {m : ℕ} (w : ℝ → (Fin m → ℕ) → ℝ) (T_c : ℝ) :
     IsGelationTime w T_c ↔
       0 < T_c ∧
+      (∀ t ≥ 0, ∀ i : Fin m, Summable (fun n : Fin m → ℕ ↦ (n i : ℝ) * w t n)) ∧
       (∀ t ∈ Set.Ico 0 T_c, ∀ i : Fin m, totalMassVec (w t) i = totalMassVec (w 0) i) ∧
       (∀ t > T_c, ∃ i : Fin m, totalMassVec (w t) i < totalMassVec (w 0) i) := (Iff.rfl)
 
@@ -450,12 +448,12 @@ theorem IsGelationTime.unique {m : ℕ} {w : ℝ → (Fin m → ℕ) → ℝ} {T
   rcases lt_or_gt_of_ne hne with hlt | hgt
   · have hmid_gt : T₁ < (T₁ + T₂) / 2 := by linarith
     have hmid_mem : (T₁ + T₂) / 2 ∈ Set.Ico 0 T₂ := ⟨by linarith [h₁.1], by linarith⟩
-    obtain ⟨i, hi⟩ := h₁.2.2 ((T₁ + T₂) / 2) hmid_gt
-    exact hi.ne (h₂.2.1 ((T₁ + T₂) / 2) hmid_mem i)
+    obtain ⟨i, hi⟩ := h₁.2.2.2 ((T₁ + T₂) / 2) hmid_gt
+    exact hi.ne (h₂.2.2.1 ((T₁ + T₂) / 2) hmid_mem i)
   · have hmid_gt : T₂ < (T₁ + T₂) / 2 := by linarith
     have hmid_mem : (T₁ + T₂) / 2 ∈ Set.Ico 0 T₁ := ⟨by linarith [h₂.1], by linarith⟩
-    obtain ⟨i, hi⟩ := h₂.2.2 ((T₁ + T₂) / 2) hmid_gt
-    exact hi.ne (h₁.2.1 ((T₁ + T₂) / 2) hmid_mem i)
+    obtain ⟨i, hi⟩ := h₂.2.2.2 ((T₁ + T₂) / 2) hmid_gt
+    exact hi.ne (h₁.2.2.1 ((T₁ + T₂) / 2) hmid_mem i)
 
 /-- Critical gelation time $T_c = \rho(A P)^{-1}$ given by the reciprocal of the Perron–Frobenius
 spectral radius of $A P$, where $P = \mathrm{diag}(p_1, \ldots, p_m)$. -/
@@ -465,7 +463,6 @@ def criticalGelationTime {m : ℕ} (A : Matrix (Fin m) (Fin m) ℝ) (p : Fin m �
 theorem criticalGelationTime_def {m : ℕ} (A : Matrix (Fin m) (Fin m) ℝ) (p : Fin m → ℝ) :
     criticalGelationTime A p = (Matrix.perronRoot (A * Matrix.diagonal p))⁻¹ := (rfl)
 
-@[simp]
 theorem criticalGelationTime_apply {m : ℕ} (A : Matrix (Fin m) (Fin m) ℝ) (p : Fin m → ℝ) :
     criticalGelationTime A p = (Matrix.perronRoot (A * Matrix.diagonal p))⁻¹ := (rfl)
 
@@ -477,7 +474,6 @@ def coagGF {m : ℕ} (w : ℝ → (Fin m → ℕ) → ℝ) (t : ℝ) (x : Fin m 
 theorem coagGF_def {m : ℕ} (w : ℝ → (Fin m → ℕ) → ℝ) (t : ℝ) (x : Fin m → ℝ) :
     coagGF w t x = ∑' n : Fin m → ℕ, w t n * Real.exp (-dotProduct x fun i ↦ (n i : ℝ)) := (rfl)
 
-@[simp]
 theorem coagGF_apply {m : ℕ} (w : ℝ → (Fin m → ℕ) → ℝ) (t : ℝ) (x : Fin m → ℝ) :
     coagGF w t x = ∑' n : Fin m → ℕ, w t n * Real.exp (-dotProduct x fun i ↦ (n i : ℝ)) := (rfl)
 
@@ -523,7 +519,6 @@ theorem solvesCoagulationPDE_def {m : ℕ} (A : Matrix (Fin m) (Fin m) ℝ)
         (∀ i : Fin m, du_dt i = - ∑ j : Fin m, ∑ l : Fin m,
           du_dx i (Pi.single j 1) * A j l * (u p.1 p.2 l - mVec p.1 l)) := (Iff.rfl)
 
-@[simp]
 theorem solvesCoagulationPDE_iff {m : ℕ} (A : Matrix (Fin m) (Fin m) ℝ)
     (mVec : ℝ → Fin m → ℝ) (u : ℝ → (Fin m → ℝ) → Fin m → ℝ)
     (S : Set (ℝ × (Fin m → ℝ))) :
@@ -542,7 +537,6 @@ def probSimplex (m : ℕ) : Set (Fin m → ℝ) :=
 theorem probSimplex_def (m : ℕ) :
     probSimplex m = {ρ | (∀ l : Fin m, 0 ≤ ρ l) ∧ ∑ l : Fin m, ρ l = 1} := (rfl)
 
-@[simp]
 theorem mem_probSimplex_iff {m : ℕ} {ρ : Fin m → ℝ} :
     ρ ∈ probSimplex m ↔ (∀ l : Fin m, 0 ≤ ρ l) ∧ ∑ l : Fin m, ρ l = 1 := (Iff.rfl)
 
@@ -554,7 +548,6 @@ def posProbSimplex (m : ℕ) : Set (Fin m → ℝ) :=
 theorem posProbSimplex_def (m : ℕ) :
     posProbSimplex m = {ρ | (∀ l : Fin m, 0 < ρ l) ∧ ∑ l : Fin m, ρ l = 1} := (rfl)
 
-@[simp]
 theorem mem_posProbSimplex_iff {m : ℕ} {ρ : Fin m → ℝ} :
     ρ ∈ posProbSimplex m ↔ (∀ l : Fin m, 0 < ρ l) ∧ ∑ l : Fin m, ρ l = 1 := (Iff.rfl)
 
@@ -581,7 +574,6 @@ theorem localizationRate_def {m : ℕ} (A : Matrix (Fin m) (Fin m) ℝ) (p : Fin
         (ρ l * Real.log (ρ l / (t * ((A * Matrix.diagonal p)ᵀ *ᵥ ρ) l)) +
           t * ((A * Matrix.diagonal p)ᵀ *ᵥ ρ) l) - 1 := (rfl)
 
-@[simp]
 theorem localizationRate_apply {m : ℕ} (A : Matrix (Fin m) (Fin m) ℝ) (p : Fin m → ℝ)
     (t : ℝ) (ρ : Fin m → ℝ) :
     localizationRate A p t ρ =

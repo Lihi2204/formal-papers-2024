@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian Reiher and Sofia Zotova,
-   "Large sum-free sets in finite vector spaces I", arXiv:2408.11232 (v1),
+   "Large sum-free sets in finite vector spaces I", arXiv:2408.11232 (v2),
    https://arxiv.org/abs/2408.11232. Original paper copyright (c) 2024 Christian Reiher and
    Sofia Zotova, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -25,7 +25,7 @@ This module formalizes the sorted coordinate-fiber infrastructure, the shared Ca
 Kneser fiber-index inequality, the sparse-support fiber bounds (`\label{clm:2}`
 and `\label{clm:3}`), and the dense-support $L^1$ fiber-uniformity theorem from
 Section 4 of Christian Reiher and Sofia Zotova, *Large sum-free sets in finite
-vector spaces I* (`arXiv:2408.11232v1`):
+vector spaces I* (`arXiv:2408.11232v2`):
 
 1. **Coordinate slices, fiber unions, and `1`-indexed antitone fiber enumeration**:
    Using `ZMod.headTailLinearEquiv`, we define first-coordinate slices `ZMod.coordSlice`, indexed
@@ -74,7 +74,7 @@ vector spaces I* (`arXiv:2408.11232v1`):
 ## Source correspondence
 
 Formalizes Section 4 (`\label{sec:smp}`, lines 911--1192) of Christian Reiher and Sofia Zotova,
-*Large sum-free sets in finite vector spaces I*, `arXiv:2408.11232v1`:
+*Large sum-free sets in finite vector spaces I*, `arXiv:2408.11232v2`:
 * Sorted fibers and `\label{eq:0143}`, `\label{eq:2212}`: `ZMod.coordSlice`, `ZMod.fiberUnion`,
   `ZMod.nonemptyFiberCount`, `ZMod.sortedFiberEquiv`, `ZMod.sortedFiberCoord`,
   `ZMod.sortedFiberSlice`, `ZMod.sortedFiberPrefix`, `ZMod.ncard_sortedFiberSlice_antitone`,

@@ -69,16 +69,16 @@ Sections 2 and 3 of Adcock, Brugiapaglia, Dexter, and Moraga (`arXiv:2404.03761v
 ## Source correspondence
 
 `adcock-smooth-high-dim-arXiv.tex` (`arXiv:2404.03761v1`):
-* Section 2 (`\label{s:prob-statement}`): `UnitCubeInf`, `uniformIntervalMeasure`,
+* Section 2: `UnitCubeInf`, `uniformIntervalMeasure`,
   `uniformCubeMeasure`, `InLpSeq`, `lpNorm`, `InLInfSeq`, `lInfNorm`,
-  `\label{min-mon-maj}` (`minimalMonotoneMajorant`), `\label{monotone-lp}` (`InMonotoneLp`,
+  Eq. (2.3) (`minimalMonotoneMajorant`), Eq. (2.4) (`InMonotoneLp`,
   `monotoneLpNorm`).
 * Section 3.1: Definition 3.1 (`IsCoordHolomorphicOn`), Definition 3.2
   (`HasHolomorphicExtension`, `HasBoundedHolomorphicExtension`), Definition 3.3
-  (`\label{d:b-eps-holomorphy}`, `\label{def_R_b_e}`: `closedBernsteinEllipse`,
+  (Eq. (3.1): `closedBernsteinEllipse`,
   `bernsteinExcess`, `closedBernsteinPolyellipse`, `bernsteinRegion`, `IsBEpsHolomorphic`,
-  `InHoloClass`), Remark `\label{rem:fin-dim}` (`isBEpsHolomorphic_finDim`).
-* Section 3.4 (`\label{ss:holo-p-classes}`): `InHoloClassLp`, `\label{HpM}`
+  `InHoloClass`), Remark 3.4 (`isBEpsHolomorphic_finDim`).
+* Section 3.4: `InHoloClassLp`, Eq. (3.8)
   (`InHoloClassMonotoneLp`).
 
 ## Formalization notes
@@ -86,7 +86,7 @@ Sections 2 and 3 of Adcock, Brugiapaglia, Dexter, and Moraga (`arXiv:2404.03761v
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set Topology
 open scoped ENNReal NNReal Real
@@ -117,7 +117,7 @@ theorem polishSpace_unitCubeInf : PolishSpace UnitCubeInf := by
 
 /-- The uniform probability measure `(1 / 2) • volume` on `[-1, 1]`, restricted to the subtype
 `Set.Icc (-1 : ℝ) 1`. -/
-noncomputable def uniformIntervalMeasure : Measure (Set.Icc (-1 : ℝ) 1) :=
+@[expose] noncomputable def uniformIntervalMeasure : Measure (Set.Icc (-1 : ℝ) 1) :=
   (1 / 2 : ℝ≥0∞) • Measure.comap Subtype.val volume
 
 theorem uniformIntervalMeasure_def :
@@ -162,7 +162,7 @@ theorem integral_uniformIntervalMeasure_real {g : Set.Icc (-1 : ℝ) 1 → ℝ} 
 
 /-- The uniform infinite product probability measure `ϱ = ⨂_{j ∈ ℕ} uniformIntervalMeasure` on
 `UnitCubeInf`. -/
-noncomputable def uniformCubeMeasure : Measure UnitCubeInf :=
+@[expose] noncomputable def uniformCubeMeasure : Measure UnitCubeInf :=
   Measure.infinitePi (fun _ : ℕ ↦ uniformIntervalMeasure)
 
 theorem uniformCubeMeasure_def :
@@ -178,7 +178,7 @@ theorem uniformCubeMeasure_map_eval (j : ℕ) :
   Measure.infinitePi_map_eval (fun _ : ℕ ↦ uniformIntervalMeasure) j
 
 /-- Canonical embedding `UnitCubeInf → (ℕ → ℝ)` forgetting the `[-1, 1]` bounds. -/
-def unitCubeToReal (y : UnitCubeInf) : ℕ → ℝ := fun j ↦ (y j : ℝ)
+@[expose] def unitCubeToReal (y : UnitCubeInf) : ℕ → ℝ := fun j ↦ (y j : ℝ)
 
 theorem unitCubeToReal_def (y : UnitCubeInf) : unitCubeToReal y = fun j ↦ (y j : ℝ) := rfl
 
@@ -195,7 +195,7 @@ theorem unitCubeToReal_injective : Function.Injective unitCubeToReal := fun _ _ 
   ext j; exact congrArg (fun f : ℕ → ℝ ↦ f j) h
 
 /-- Canonical embedding `UnitCubeInf → (ℕ → ℂ)` into complex sequence space. -/
-def unitCubeToComplex (y : UnitCubeInf) : ℕ → ℂ := fun j ↦ ((y j : ℝ) : ℂ)
+@[expose] def unitCubeToComplex (y : UnitCubeInf) : ℕ → ℂ := fun j ↦ ((y j : ℝ) : ℂ)
 
 theorem unitCubeToComplex_def (y : UnitCubeInf) :
     unitCubeToComplex y = fun j ↦ ((y j : ℝ) : ℂ) := rfl
@@ -233,23 +233,23 @@ section SequenceSpaces
 variable {ι V : Type*} [NormedAddCommGroup V]
 
 /-- Predicate asserting that `c : ι → V` belongs to `ℓ^p(ι; V)`, i.e., `∑ i, ‖c i‖ ^ p < ∞`. -/
-def InLpSeq (p : ℝ) (c : ι → V) : Prop := Summable (fun i ↦ ‖c i‖ ^ p)
+@[expose] def InLpSeq (p : ℝ) (c : ι → V) : Prop := Summable (fun i ↦ ‖c i‖ ^ p)
 
 theorem inLpSeq_def (p : ℝ) (c : ι → V) : InLpSeq p c ↔ Summable (fun i ↦ ‖c i‖ ^ p) := Iff.rfl
 
 /-- The `ℓ^p`-quasinorm/norm `(∑' i, ‖c i‖ ^ p) ^ (1 / p)` of `c : ι → V`. -/
-noncomputable def lpNorm (p : ℝ) (c : ι → V) : ℝ := (∑' i, ‖c i‖ ^ p) ^ (1 / p)
+@[expose] noncomputable def lpNorm (p : ℝ) (c : ι → V) : ℝ := (∑' i, ‖c i‖ ^ p) ^ (1 / p)
 
 theorem lpNorm_def (p : ℝ) (c : ι → V) : lpNorm p c = (∑' i, ‖c i‖ ^ p) ^ (1 / p) := rfl
 
 /-- Predicate asserting that `c : ι → V` belongs to `ℓ^∞(ι; V)`, i.e., has bounded norms. -/
-def InLInfSeq (c : ι → V) : Prop := BddAbove (Set.range (fun i ↦ ‖c i‖))
+@[expose] def InLInfSeq (c : ι → V) : Prop := BddAbove (Set.range (fun i ↦ ‖c i‖))
 
 theorem inLInfSeq_def (c : ι → V) :
     InLInfSeq c ↔ BddAbove (Set.range (fun i ↦ ‖c i‖)) := Iff.rfl
 
 /-- The `ℓ^∞` supremum norm `⨆ i, ‖c i‖` of `c : ι → V`. -/
-noncomputable def lInfNorm (c : ι → V) : ℝ := ⨆ i, ‖c i‖
+@[expose] noncomputable def lInfNorm (c : ι → V) : ℝ := ⨆ i, ‖c i‖
 
 theorem lInfNorm_def (c : ι → V) : lInfNorm c = ⨆ i, ‖c i‖ := rfl
 
@@ -341,7 +341,7 @@ end SequenceSpaces
 section MonotoneLp
 
 /-- The minimal monotone majorant `z̃_i = sup_{j ≥ i} |z_j|` of a real sequence `z : ℕ → ℝ`. -/
-noncomputable def minimalMonotoneMajorant (z : ℕ → ℝ) (i : ℕ) : ℝ :=
+@[expose] noncomputable def minimalMonotoneMajorant (z : ℕ → ℝ) (i : ℕ) : ℝ :=
   ⨆ j : {j : ℕ // i ≤ j}, |z j.1|
 
 theorem minimalMonotoneMajorant_def (z : ℕ → ℝ) (i : ℕ) :
@@ -382,14 +382,14 @@ theorem minimalMonotoneMajorant_eq_self {z : ℕ → ℝ} (hz_nn : ∀ j, 0 ≤ 
       abs_le_minimalMonotoneMajorant (inLInfSeq_of_antitone_nonneg hz_nn hz_anti) i)
 
 /-- Predicate asserting membership in the monotone sequence space `ℓ^p_M(ℕ)`. -/
-def InMonotoneLp (p : ℝ) (z : ℕ → ℝ) : Prop :=
+@[expose] def InMonotoneLp (p : ℝ) (z : ℕ → ℝ) : Prop :=
   InLInfSeq z ∧ InLpSeq p (minimalMonotoneMajorant z)
 
 theorem inMonotoneLp_def (p : ℝ) (z : ℕ → ℝ) :
     InMonotoneLp p z ↔ InLInfSeq z ∧ InLpSeq p (minimalMonotoneMajorant z) := Iff.rfl
 
 /-- The monotone `ℓ^p_M(ℕ)` quasinorm/norm `‖z‖_{p, M} = ‖z̃‖_p`. -/
-noncomputable def monotoneLpNorm (p : ℝ) (z : ℕ → ℝ) : ℝ :=
+@[expose] noncomputable def monotoneLpNorm (p : ℝ) (z : ℕ → ℝ) : ℝ :=
   lpNorm p (minimalMonotoneMajorant z)
 
 theorem monotoneLpNorm_def (p : ℝ) (z : ℕ → ℝ) :
@@ -454,7 +454,7 @@ theorem norm_complexification_real_eq (z : TauCeti.Complexification ℝ) :
 
 /-- Canonical `ℂ`-linear isometric equivalence `TauCeti.Complexification ℝ ≃ₗᵢ[ℂ] ℂ` identifying
 the Taylor-normed complexification of `ℝ` with `ℂ`. -/
-noncomputable def complexifyRealEquiv : TauCeti.Complexification ℝ ≃ₗᵢ[ℂ] ℂ where
+@[expose] noncomputable def complexifyRealEquiv : TauCeti.Complexification ℝ ≃ₗᵢ[ℂ] ℂ where
   toFun z := ⟨z.re, z.im⟩
   invFun w := ⟨w.re, w.im⟩
   map_add' _ _ := rfl
@@ -487,7 +487,7 @@ theorem complexifyRealEquiv_symm_ofReal (r : ℝ) :
 /-! ### 4. Bernstein Ellipses, Polyellipses, Coordinatewise Holomorphy, and `(b, ε)`-Holomorphy -/
 
 /-- The closed Bernstein ellipse `E_cl(ρ) = { (z + z⁻¹) / 2 : 1 ≤ ‖z‖ ≤ ρ }`. -/
-def closedBernsteinEllipse (ρ : ℝ) : Set ℂ :=
+@[expose] def closedBernsteinEllipse (ρ : ℝ) : Set ℂ :=
   {w : ℂ | ∃ z : ℂ, 1 ≤ ‖z‖ ∧ ‖z‖ ≤ ρ ∧ Complex.joukowsky z = w}
 
 theorem closedBernsteinEllipse_def (ρ : ℝ) :
@@ -641,7 +641,7 @@ theorem exists_mem_closedBernsteinEllipse (w : ℂ) : ∃ ρ ≥ 1, w ∈ closed
 
 /-- The Bernstein excess `bernsteinExcess ρ = (ρ + ρ⁻¹) / 2 - 1 = Complex.bernsteinSemiMajor ρ - 1`.
 -/
-noncomputable def bernsteinExcess (ρ : ℝ) : ℝ := Complex.bernsteinSemiMajor ρ - 1
+@[expose] noncomputable def bernsteinExcess (ρ : ℝ) : ℝ := Complex.bernsteinSemiMajor ρ - 1
 
 theorem bernsteinExcess_def (ρ : ℝ) : bernsteinExcess ρ = Complex.bernsteinSemiMajor ρ - 1 := rfl
 
@@ -675,7 +675,7 @@ theorem bernsteinExcess_mono {ρ₁ ρ₂ : ℝ} (h₁ : 1 ≤ ρ₁) (h₁₂ :
   bernsteinExcess_strictMono.monotoneOn h₁ (h₁.trans h₁₂) h₁₂
 
 /-- Explicit right inverse `t ↦ 1 + t + √((1 + t)^2 - 1)` to `bernsteinExcess` on `[0, ∞)`. -/
-noncomputable def invBernsteinExcess (t : ℝ) : ℝ := 1 + t + Real.sqrt ((1 + t) ^ 2 - 1)
+@[expose] noncomputable def invBernsteinExcess (t : ℝ) : ℝ := 1 + t + Real.sqrt ((1 + t) ^ 2 - 1)
 
 theorem invBernsteinExcess_def (t : ℝ) :
     invBernsteinExcess t = 1 + t + Real.sqrt ((1 + t) ^ 2 - 1) := rfl
@@ -732,7 +732,7 @@ private lemma closedBall_subset_bernsteinEllipse_of_invBernsteinExcess {t : ℝ}
   linarith
 
 /-- The closed Bernstein polyellipse `∏_{j ∈ ℕ} closedBernsteinEllipse (ρ j) ⊆ ℂ^ℕ`. -/
-def closedBernsteinPolyellipse (ρ : ℕ → ℝ) : Set (ℕ → ℂ) :=
+@[expose] def closedBernsteinPolyellipse (ρ : ℕ → ℝ) : Set (ℕ → ℂ) :=
   Set.univ.pi (fun j ↦ closedBernsteinEllipse (ρ j))
 
 theorem closedBernsteinPolyellipse_def (ρ : ℕ → ℝ) :
@@ -744,7 +744,7 @@ theorem mem_closedBernsteinPolyellipse_iff {ρ : ℕ → ℝ} {z : ℕ → ℂ} 
   simp [closedBernsteinPolyellipse_def]
 
 /-- The open Bernstein polyellipse `∏_{j ∈ ℕ} Complex.bernsteinEllipse (ρ j) ⊆ ℂ^ℕ`. -/
-noncomputable def openBernsteinPolyellipse (ρ : ℕ → ℝ) : Set (ℕ → ℂ) :=
+@[expose] noncomputable def openBernsteinPolyellipse (ρ : ℕ → ℝ) : Set (ℕ → ℂ) :=
   Set.univ.pi (fun j ↦ Complex.bernsteinEllipse (ρ j))
 
 theorem openBernsteinPolyellipse_def (ρ : ℕ → ℝ) :
@@ -770,8 +770,8 @@ theorem closedBernsteinPolyellipse_one :
   refine ⟨fun hz ↦ ?_, fun ⟨y, h⟩ j ↦ h ▸ ⟨(y j : ℝ), (y j).2, rfl⟩⟩
   choose x hx_mem hx_eq using hz; exact ⟨fun j ↦ ⟨x j, hx_mem j⟩, funext fun j ↦ hx_eq j⟩
 
-/-- The Bernstein polyellipse union region `R(b, ε) ⊆ ℂ^ℕ` from `\label{def_R_b_e}`. -/
-def bernsteinRegion (b : ℕ → ℝ) (ε : ℝ) : Set (ℕ → ℂ) :=
+/-- The Bernstein polyellipse union region `R(b, ε) ⊆ ℂ^ℕ` from Eq. (3.1). -/
+@[expose] def bernsteinRegion (b : ℕ → ℝ) (ε : ℝ) : Set (ℕ → ℂ) :=
   ⋃ (ρ : ℕ → ℝ) (_ : (∀ j, 1 ≤ ρ j) ∧ Summable (fun j ↦ bernsteinExcess (ρ j) * b j) ∧
     ∑' j, bernsteinExcess (ρ j) * b j ≤ ε), closedBernsteinPolyellipse ρ
 
@@ -821,7 +821,7 @@ theorem bernsteinRegion_mono_eps {b : ℕ → ℝ} {ε₁ ε₂ : ℝ} (hε : ε
 
 /-- Openness in the `ℓ^∞` topology on `ℂ^ℕ`: every `z ∈ O` admits an `ℓ^∞`-ball
 `{w | ∀ j, ‖w j - z j‖ < δ}` contained in `O`. -/
-def IsLInfOpen (O : Set (ℕ → ℂ)) : Prop :=
+@[expose] def IsLInfOpen (O : Set (ℕ → ℂ)) : Prop :=
   ∀ z ∈ O, ∃ δ > 0, ∀ w, (∀ j, ‖w j - z j‖ < δ) → w ∈ O
 
 theorem isLInfOpen_def (O : Set (ℕ → ℂ)) :
@@ -860,7 +860,7 @@ theorem IsLInfOpen.ball_update_subset {O : Set (ℕ → ℂ)} (hO : IsLInfOpen O
 /-- Definition 3.1 (coordinatewise holomorphy): `F : (ℕ → ℂ) → E` is holomorphic in `O` if for
 every `z ∈ O` and every `j : ℕ`, the single-variable slice `w ↦ F (Function.update z j w)` is
 complex differentiable at `z j`. -/
-def IsCoordHolomorphicOn {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+@[expose] def IsCoordHolomorphicOn {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     (O : Set (ℕ → ℂ)) (F : (ℕ → ℂ) → E) : Prop :=
   ∀ z ∈ O, ∀ j : ℕ, DifferentiableAt ℂ (fun w : ℂ ↦ F (Function.update z j w)) (z j)
 
@@ -875,7 +875,7 @@ section HolomorphyClasses
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 
 /-- Definition 3.2 (holomorphic extension to `R ⊆ ℂ^ℕ` for real Banach-valued functions). -/
-def HasHolomorphicExtension (R : Set (ℕ → ℂ)) (f : UnitCubeInf → V) : Prop :=
+@[expose] def HasHolomorphicExtension (R : Set (ℕ → ℂ)) (f : UnitCubeInf → V) : Prop :=
   ∃ (O : Set (ℕ → ℂ)) (F : (ℕ → ℂ) → TauCeti.Complexification V),
     IsLInfOpen O ∧ R ⊆ O ∧ IsCoordHolomorphicOn O F ∧
       (∀ S : ℕ → Set ℂ, (∀ j, IsCompact (S j)) → Set.univ.pi S ⊆ R →
@@ -883,6 +883,7 @@ def HasHolomorphicExtension (R : Set (ℕ → ℂ)) (f : UnitCubeInf → V) : Pr
       ∀ y : UnitCubeInf, F (unitCubeToComplex y) = TauCeti.Complexification.ofReal (f y)
 
 /-- Bounded holomorphic extension to `R ⊆ ℂ^ℕ` with uniform norm bound `‖F z‖ ≤ M` on `R`. -/
+@[expose]
 def HasBoundedHolomorphicExtension (R : Set (ℕ → ℂ)) (M : ℝ) (f : UnitCubeInf → V) : Prop :=
   ∃ (O : Set (ℕ → ℂ)) (F : (ℕ → ℂ) → TauCeti.Complexification V),
     IsLInfOpen O ∧ R ⊆ O ∧ IsCoordHolomorphicOn O F ∧
@@ -891,22 +892,22 @@ def HasBoundedHolomorphicExtension (R : Set (ℕ → ℂ)) (M : ℝ) (f : UnitCu
       (∀ y : UnitCubeInf, F (unitCubeToComplex y) = TauCeti.Complexification.ofReal (f y)) ∧
       ∀ z ∈ R, ‖F z‖ ≤ M
 
-/-- Definition 3.3 (`(b, ε)`-holomorphy, `\label{d:b-eps-holomorphy}`): `f : UnitCubeInf → V`
+/-- Definition 3.3 (`(b, ε)`-holomorphy): `f : UnitCubeInf → V`
 has a holomorphic extension to `bernsteinRegion b ε`. -/
-def IsBEpsHolomorphic (b : ℕ → ℝ) (ε : ℝ) (f : UnitCubeInf → V) : Prop :=
+@[expose] def IsBEpsHolomorphic (b : ℕ → ℝ) (ε : ℝ) (f : UnitCubeInf → V) : Prop :=
   HasHolomorphicExtension (bernsteinRegion b ε) f
 
 /-- The unit-ball `(b, 1)`-holomorphic class `ℋ(b)` of functions with `‖f‖_{L^∞(R(b, 1); V)} ≤ 1`.
 -/
-def InHoloClass (b : ℕ → ℝ) (f : UnitCubeInf → V) : Prop :=
+@[expose] def InHoloClass (b : ℕ → ℝ) (f : UnitCubeInf → V) : Prop :=
   HasBoundedHolomorphicExtension (bernsteinRegion b 1) 1 f
 
 /-- The unknown-anisotropy `ℓ^p` holomorphic class `ℋ(p) = ⋃ {ℋ(b) : b ≥ 0, ‖b‖_p ≤ 1}`. -/
-def InHoloClassLp (p : ℝ) (f : UnitCubeInf → V) : Prop :=
+@[expose] def InHoloClassLp (p : ℝ) (f : UnitCubeInf → V) : Prop :=
   ∃ b : ℕ → ℝ, (∀ j, 0 ≤ b j) ∧ InLpSeq p b ∧ lpNorm p b ≤ 1 ∧ InHoloClass b f
 
-/-- The unknown-anisotropy monotone `ℓ^p_M` holomorphic class `ℋ(p, M)` (`\label{HpM}`). -/
-def InHoloClassMonotoneLp (p : ℝ) (f : UnitCubeInf → V) : Prop :=
+/-- The unknown-anisotropy monotone `ℓ^p_M` holomorphic class `ℋ(p, M)` (Eq. (3.8)). -/
+@[expose] def InHoloClassMonotoneLp (p : ℝ) (f : UnitCubeInf → V) : Prop :=
   ∃ b : ℕ → ℝ, (∀ j, 0 ≤ b j) ∧ InMonotoneLp p b ∧ monotoneLpNorm p b ≤ 1 ∧ InHoloClass b f
 
 theorem hasHolomorphicExtension_def (R : Set (ℕ → ℂ)) (f : UnitCubeInf → V) :
@@ -1065,7 +1066,7 @@ private lemma finDim_isCoordHolomorphicOn {d : ℕ} {O₀ : Set (Fin d → ℂ)}
       ext w; congr 1; funext k; simp [proj, show (k : ℕ) ≠ j from fun h ↦ hj (h ▸ k.2)]
     rw [Function.comp_def, hconst]; exact differentiableAt_const _
 
-/-- Remark `rem:fin-dim`: any function `f : (Fin d → Set.Icc (-1 : ℝ) 1) → ℝ` admitting a
+/-- Remark 3.4: any function `f : (Fin d → Set.Icc (-1 : ℝ) 1) → ℝ` admitting a
 holomorphic extension `F₀` to an open neighborhood `O₀` of
 `∏ i : Fin d, closedBernsteinEllipse (ρ̄ i)` (with `ρ̄ i > 1`) has cylinder extension
 `f̄(y) = f(y₀, …, y_{d-1})` that is `(b, ε)`-holomorphic for `b_i = ε / bernsteinExcess (ρ̄ i)`

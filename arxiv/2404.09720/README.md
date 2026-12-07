@@ -1,5 +1,7 @@
 # Formalization of *A Stability Result for Almost Perfect Matchings* (`arXiv:2404.09720`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, module system) formalization of Mingyang Guo and Hongliang Lu, *"A Stability Result for Almost Perfect Matchings"* (`arXiv:2404.09720`, *Journal of Graph Theory*, 2026).
 
 ## Formalization Notes
@@ -24,7 +26,7 @@ Notes on statement discrepancies encountered when formalizing Mingyang Guo and H
 - **Title**: *A Stability Result for Almost Perfect Matchings*
 - **Author(s)**: Mingyang Guo, Hongliang Lu
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2404.09720 (`arXiv:2404.09720`); DOI: https://doi.org/10.1002/jgt.70007; *Journal of Graph Theory* (2026)
+- **Source**: https://arxiv.org/abs/2404.09720 (`arXiv:2404.09720v1`); DOI: https://doi.org/10.1002/jgt.70007; *Journal of Graph Theory* (2026)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

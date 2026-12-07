@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Younes Belkouchi, Jean-Christophe Pesquet,
    Audrey Repetti, Hugues Talbot, "Learning truly monotone operators with applications to
-   nonlinear inverse problems", arXiv:2404.00390 (v1), https://arxiv.org/abs/2404.00390v1.
+   nonlinear inverse problems", arXiv:2404.00390 (v2), https://arxiv.org/abs/2404.00390v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 Core mathematical problem formulations, operators, spectral quantities, regularization penalties,
 measurement models, and smoothed total variation definitions for Belkouchi, Pesquet, Repetti, and
 Talbot, *Learning truly monotone operators with applications to nonlinear inverse problems*
-(`arXiv:2404.00390v1`), stated on canonical Euclidean, monotone-operator, subdifferential,
+(`arXiv:2404.00390v2`), stated on canonical Euclidean, monotone-operator, subdifferential,
 Gâteaux-derivative, and Hermitian-matrix carriers.
 
 ## Main declarations
@@ -54,7 +54,7 @@ Gâteaux-derivative, and Hermitian-matrix carriers.
 
 ## Source correspondence
 
-Corresponds to `arXiv:2404.00390v1` (`main_learning_monotone.tex`):
+Corresponds to `arXiv:2404.00390v2` (`main_learning_monotone.tex`):
 - `\label{prob:main}`, `\eqref{e:incmain}`: `IsMainInclusionSol`.
 - `\label{prob:difincT}`, `\eqref{e:difincT}`: `IsTsengInclusionSol`.
 - `\label{a:FBF}`, `\label{a:FBF-pnp}`: `IsProjectedFBFSeq`.

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Sahel Vahedi Noori, Bin Hu, Geir Dullerud, Peter Seiler, "A Complete Set of Quadratic Constraints
-for Repeated ReLU and Generalizations", arXiv:2407.06888 (v1), https://arxiv.org/abs/2407.06888.
+for Repeated ReLU and Generalizations", arXiv:2407.06888 (v2), https://arxiv.org/abs/2407.06888.
 Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -12,7 +12,7 @@ See README.md. -/
 public import Papers.arxiv_2407_06888.Defs
 
 /-!
-# Complete Set of Quadratic Constraints for Repeated ReLU (`arXiv:2407.06888v1`)
+# Complete Set of Quadratic Constraints for Repeated ReLU (`arXiv:2407.06888v2`)
 
 Formalizes the quadratic constraint (QC) results for repeated ReLU (`repeatedRelu`) and flipped
 ReLU (`flippedRelu`) in `Papers.arxiv_2407_06888` under standard Lean axioms.
@@ -66,7 +66,7 @@ ReLU (`flippedRelu`) in `Papers.arxiv_2407_06888` under standard Lean axioms.
 
 ## Formalization Notes
 
-Theorem 2 (`main.tex:585–593` in `arXiv:2407.06888v1`) requires $n_v \ne 1$ together with a
+Theorem 2 (`main.tex:585–593` in `arXiv:2407.06888v2`) requires $n_v \ne 1$ together with a
 coordinatewise or continuity assumption on $F$; see `README.md#formalization-notes`.
 -/
 

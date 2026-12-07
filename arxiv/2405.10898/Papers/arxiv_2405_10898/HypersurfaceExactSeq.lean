@@ -15,7 +15,7 @@ import Mathlib.RingTheory.MvPowerSeries.NoZeroDivisors
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 /-!
-# Three-Dimensional Quadric Hypersurface: Exact Sequence Proof and Limit (Example 4.2)
+# Three-Dimensional Quadric Hypersurface: Exact Sequence Proof and Limit (Example 1.2)
 
 This module formalizes the short exact sequence of filtered spaces
 $$0 \to \mathcal{F}_{I, m}(\ell - m - 2) \xrightarrow{\cdot (xy - z^2)} \mathcal{F}_{I, m}(\ell) \to
@@ -23,7 +23,7 @@ $$0 \to \mathcal{F}_{I, m}(\ell - m - 2) \xrightarrow{\cdot (xy - z^2)} \mathcal
 the resulting functional equation
 $P_{\mathcal{F}_{I, m}}(t) = t^{m+2} P_{\mathcal{F}_{I, m}}(t) + P_{\overline{\mathcal{G}_I}}(t)$,
 the second proof of $P_{\mathcal{F}_{I, m}}(t) = (1 - t^2)/((1 - t)^3 (1 - t^{m+2}))$, and
-coefficientwise limit stabilization as $m \to \infty$ in Section 4, Example 4.2 (`\label{ex:2}`)
+coefficientwise limit stabilization as $m \to \infty$ in Section 4, Example 1.2
 of Némethi and Veys (`arXiv:2405.10898`).
 
 ## Main declarations
@@ -34,19 +34,19 @@ of Némethi and Veys (`arXiv:2405.10898`).
   graded pieces induced by multiplication by $xy - z^2$.
 * `Papers.«arxiv-2405.10898».poincareSeriesQuadric_functional_eq`,
   `Papers.«arxiv-2405.10898».poincareSeriesQuadric_formula_via_exact_seq`: functional equation and
-  second proof of the Poincaré series formula (`eq:NEW`).
+  second proof of the Poincaré series formula (Eq. (1.3)).
 * `Papers.«arxiv-2405.10898».poincareSeriesQuadric_coeff_eq_limit`: coefficientwise stabilization
   $\lim_{m \to \infty} P_{\mathcal{F}_{I, m}}(t) = P_{\overline{\mathcal{G}_I}}(t)$.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2405.10898`, Section `\label{s:ex}`,
-  Example `\label{ex:2}`, lines 949–968): `quadricMulMap`, `quadricProjMap`,
+* `main.tex` (`arXiv:2405.10898`, Section 4,
+  Example 1.2, lines 949–968): `quadricMulMap`, `quadricProjMap`,
   `quadricFiltration_exact`, `quadricGraded_shortExact`, `poincareSeriesQuadric_functional_eq`,
   `poincareSeriesQuadric_formula_via_exact_seq`, `poincareSeriesQuadric_coeff_eq_limit`.
 -/
 
-@[expose] public section
+public section
 
 open scoped MvPowerSeries.WithPiTopology BigOperators
 
@@ -140,7 +140,7 @@ noncomputable def quadricMulMap (m : ℕ) (ℓ : ℤ) :
   map_smul' c a := Subtype.ext (by simp [Algebra.smul_def, mul_left_comm])
 
 @[simp] lemma val_quadricMulMap (m : ℕ) (ℓ : ℤ) (g : quadricFiltrationSubmoduleZ m (ℓ - m - 2)) :
-    (quadricMulMap m ℓ g).1 = quadricEq * g.1 := rfl
+    (quadricMulMap m ℓ g).1 = quadricEq * g.1 := by rfl
 
 /-- Quotient projection $\mathcal{F}_{I, m}(\ell) \to
 (\mathbb{C}\llbracket x, y, z \rrbracket / (xy - z^2))(\ell)$ (`arXiv:2405.10898`, line 956). -/
@@ -157,7 +157,7 @@ noncomputable def quadricProjMap (m : ℕ) (ℓ : ℤ) :
     rfl)
 
 @[simp] lemma val_quadricProjMap (m : ℕ) (ℓ : ℤ) (f : quadricFiltrationSubmoduleZ m ℓ) :
-    (quadricProjMap m ℓ f).1 = Ideal.Quotient.mk quadricIdeal f.1 := rfl
+    (quadricProjMap m ℓ f).1 = Ideal.Quotient.mk quadricIdeal f.1 := by rfl
 
 /-- Injectivity of multiplication by $xy - z^2$ on $\mathcal{F}_{I, m}(\ell - m - 2)$. -/
 theorem quadricMulMap_injective (m : ℕ) (ℓ : ℤ) : Function.Injective (quadricMulMap m ℓ) :=

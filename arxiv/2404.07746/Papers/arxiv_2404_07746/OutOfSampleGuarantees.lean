@@ -11,63 +11,66 @@ module
 -/
 
 public import Papers.arxiv_2404_07746.ProblemSetup
+public import PaperLib.Optimization.StochasticProgramming.Basic
+public import PaperLib.Optimization.StochasticProgramming.ScenarioGrouping
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
 /-!
-# Out-of-Sample Guarantees and Numerical Example (`arXiv:2404.07746`, Sections IV–V)
+# Out-of-Sample Guarantees and Numerical Example (`arXiv:2404.07746v1`, Sections IV–V)
 
 Formalizes the tightened chance-constrained feasible input set, out-of-sample feasibility
 guarantee, cost perturbation bound, reduced-scenario optimal value over-approximation, $\ell_1$ and
 $\ell_2$ clustering-loss performance bounds, and numerical example system instantiation from
-Sections IV and V of Cordiano and De Schutter (`arXiv:2404.07746`).
+Sections IV and V of Cordiano and De Schutter (`arXiv:2404.07746v1`, `root.tex:310-431`).
 
 ## Main declarations
 
 - `Papers.arxiv_2404_07746.tightenedFeasibleInputSet` and
   `Papers.arxiv_2404_07746.reducedOptimalCost`: Pontryagin-tightened chance-constrained input
-  set $\tilde{\mathcal{F}}(x_0, \tilde{\mathbb{P}})$ (`\eqref{th:feas:tightenedset}`) and reduced
-  optimal value $\tilde{J}^\star(x_0, \tilde{\mathbb{P}})$ (`\eqref{eq:optimalcost_param_red}`).
+  set $\tilde{\mathcal{F}}(x_0, \tilde{\mathbb{P}})$ (Eq. (20), `root.tex:321`) and reduced
+  optimal value $\tilde{J}^\star(x_0, \tilde{\mathbb{P}})$ (Eq. (26), `root.tex:354`).
 - `Papers.arxiv_2404_07746.tightenedFeasibleInputSet_subset_feasibleInputSet` and
   `Papers.arxiv_2404_07746.isWeightedJCCFeasible_of_mem_tightenedFeasibleInputSet`: out-of-sample
   chance-constraint feasibility guarantee $\tilde{\mathcal{F}}(x_0, \tilde{\mathbb{P}}) \subseteq
-  \mathcal{F}(x_0, \mathbb{P})$.
+  \mathcal{F}(x_0, \mathbb{P})$ (Theorem 1, `root.tex:318-324`).
 - `Papers.arxiv_2404_07746.abs_liftedCost_sub_le` and
   `Papers.arxiv_2404_07746.reduced_optimalCost_add_correction_ge`: objective perturbation bound
   and optimal cost over-approximation $J^\star(x_0, \mathbb{P}) \le
-  \tilde{J}^\star(x_0, \tilde{\mathbb{P}}) + \bar{c}$.
+  \tilde{J}^\star(x_0, \tilde{\mathbb{P}}) + \bar{c}$ (Theorem 2, `root.tex:361-370`).
 - `Papers.arxiv_2404_07746.partitionL1Loss`, `Papers.arxiv_2404_07746.partitionL2SqLoss`,
   `Papers.arxiv_2404_07746.optimalCost_sub_reduced_le_l1_loss`, and
   `Papers.arxiv_2404_07746.optimalCost_sub_reduced_sq_le_l2_loss`: $\ell_1$ and Cauchy–Schwarz
-  $\ell_2$ suboptimality bounds (`\eqref{eq:perfbound}`).
+  $\ell_2$ suboptimality bounds (Remark 3, Eq. (36), `root.tex:392-400`).
 - `Papers.arxiv_2404_07746.joint_out_of_sample_guarantee`: combined feasibility and cost
-  over-approximation guarantee (`\eqref{scen_final}`).
+  over-approximation guarantee (Eq. (39), `root.tex:403`).
 - `Papers.arxiv_2404_07746.exampleSystemA`, `Papers.arxiv_2404_07746.exampleSystemB`,
   `Papers.arxiv_2404_07746.exists_nondegenerate_oos_instance`,
   `Papers.arxiv_2404_07746.lemma1a_literal_formula_suboptimal`, and
   `Papers.arxiv_2404_07746.remark3_l2_small_residual_counterexample`: numerical example dynamics
-  (`\eqref{eq:example:dyn}`), non-vacuity witness, and formalization note counterexamples.
+  (Eq. (40), `root.tex:414-416`), non-vacuity witness, and formalization note counterexamples.
 
 ## Source correspondence
 
-- Section IV-A (`\subsection{Adaption of the constraint set}`): tightened feasible set
-  `\eqref{th:feas:tightenedset}` and out-of-sample feasibility theorem.
-- Section IV-B (`\subsection{Adaption of the cost function}`): optimal values
-  `\eqref{eq:optimalcost_param}`–`\eqref{eq:optimalcost_param_red}`, cost over-approximation
-  theorem, clustering-loss suboptimality bound (`\eqref{eq:perfbound}`), and
-  joint over-approximating problem (`\eqref{scen_final}`).
-- Section V (`\section{Numerical example}`): system matrices $A, B$ in `\eqref{eq:example:dyn}`.
+- Section IV-A (`Adaption of the constraint set`, `root.tex:315-348`): tightened feasible set
+  Eq. (20) (`root.tex:321`) and out-of-sample feasibility theorem (Theorem 1, `root.tex:318-324`).
+- Section IV-B (`Adaption of the cost function`, `root.tex:350-408`): optimal values
+  Eqs. (25)–(26) (`root.tex:352-355`), cost over-approximation theorem (Theorem 2,
+  `root.tex:361-370`), clustering-loss suboptimality bound (Remark 3, Eq. (36), `root.tex:392-400`),
+  and joint over-approximating problem Eq. (39) (`root.tex:403`).
+- Section V (`Numerical example`, `root.tex:412-431`): system matrices $A, B$ in Eq. (40)
+  (`root.tex:414-416`).
 
-## Formalization notes
+## Formalization Notes
 
-1. In Lemma 1a, for uniform weights $p^{(h)} = 1 / M$, the cluster center
+1. In Lemma 1(a) (`root.tex:292`), for uniform weights $p^{(h)} = 1 / M$, the cluster center
    update is written as $\tilde{\eta}^{(j)} = \sum_{h \in \mathcal{C}^{(j)}} p^{(h)} \eta^{(h)} /
    |\mathcal{C}^{(j)}|$, which divides by $M \cdot |\mathcal{C}^{(j)}|$ instead of normalizing by
    the cluster mass $\tilde{p}^{(j)} = \sum_{h \in \mathcal{C}^{(j)}} p^{(h)} =
    |\mathcal{C}^{(j)}| / M$; witnessed by `lemma1a_literal_formula_suboptimal`.
-2. In Remark 3 (`\eqref{eq:perfbound}`), the upper bound
+2. In Remark 3 (Eq. (36), `root.tex:394-398`), the upper bound
    $\|\mathbf{\Gamma}\|_1 \sum_{j, h} p^{(h)} \|\eta^{(h)}_t - \tilde{\eta}^{(j)}_t\|_1 \le
    \|\mathbf{\Gamma}\|_1 \mathcal{L}(\tilde{\mathcal{S}})$ holds for the $\ell_1$ clustering loss
    ($l = 1$), whereas for the squared $\ell_2$ loss ($l = 2$) residuals with $|\delta| < 1$ satisfy
@@ -76,7 +79,7 @@ Sections IV and V of Cordiano and De Schutter (`arXiv:2404.07746`).
    (`optimalCost_sub_reduced_sq_le_l2_loss`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_07746
 
@@ -86,7 +89,7 @@ section TightenedProblem
 
 /-- Tightened chance-constrained feasible input set $\tilde{\mathcal{F}}(x_0, \tilde{\mathbb{P}})$
 obtained by tightening the lifted state constraint set $\mathcal{X}_N$ by cluster error sets
-$\mathcal{E}^{(j)}$ (`\eqref{th:feas:tightenedset}`). -/
+$\mathcal{E}^{(j)}$ (Eq. (20), `root.tex:321`). -/
 def tightenedFeasibleInputSet {n m N M_tilde : ℕ}
     (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ)
     (X_N : Set (Fin N × Fin n → ℝ)) (U_N : Set (Fin N × Fin m → ℝ))
@@ -111,7 +114,7 @@ theorem tightenedFeasibleInputSet_def {n m N M_tilde : ℕ}
         uVec ∈ U_N ∧
           1 - ε ≤ ∑ j : Fin M_tilde,
             p_tilde j * Set.indicator (pontryaginDiff X_N (E j)) (fun _ ↦ (1 : ℝ))
-              (predictedHorizonState A B x₀ uVec (eta_tilde j))} := rfl
+              (predictedHorizonState A B x₀ uVec (eta_tilde j))} := by rfl
 
 @[simp]
 lemma mem_tightenedFeasibleInputSet_iff {n m N M_tilde : ℕ}
@@ -128,7 +131,7 @@ lemma mem_tightenedFeasibleInputSet_iff {n m N M_tilde : ℕ}
 
 /-- Reduced optimal cost $\tilde{J}^\star(x_0, \tilde{\mathbb{P}}) =
 \inf_{\mathbf{u} \in \tilde{\mathcal{F}}(x_0, \tilde{\mathbb{P}})} J(x_0, \mathbf{u},
-\tilde{\mathbb{P}})$ (`\eqref{eq:optimalcost_param_red}`). -/
+\tilde{\mathbb{P}})$ (Eq. (26), `root.tex:354`). -/
 noncomputable def reducedOptimalCost {n m N M_tilde : ℕ}
     (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ)
     (X_N : Set (Fin N × Fin n → ℝ)) (U_N : Set (Fin N × Fin m → ℝ))
@@ -147,7 +150,7 @@ theorem reducedOptimalCost_def {n m N M_tilde : ℕ}
     (ε : ℝ) (x₀ : Fin n → ℝ) :
     reducedOptimalCost A B X_N U_N p_tilde eta_tilde E ε x₀ =
       sInf (liftedCost A B p_tilde eta_tilde x₀ ''
-        tightenedFeasibleInputSet A B X_N U_N p_tilde eta_tilde E ε x₀) := rfl
+        tightenedFeasibleInputSet A B X_N U_N p_tilde eta_tilde E ε x₀) := by rfl
 
 end TightenedProblem
 
@@ -255,7 +258,7 @@ end FeasibilityGuarantee
 
 section CostGuarantee
 
-/-- **Cost perturbation bound** (`\eqref{proof:cost1}`–`\eqref{proof:cost3}`): for any control
+/-- **Cost perturbation bound** (Eqs. (32)–(35), `root.tex:380-386`): for any control
 sequence $\mathbf{u}$, the discrepancy between the full-scenario objective $J(x_0, \mathbf{u},
 \mathbb{P})$ and reduced-scenario objective $J(x_0, \mathbf{u}, \tilde{\mathbb{P}})$ is bounded by
 $\sum_{j=1}^{\tilde{M}} \sum_{h \in \mathcal{C}^{(j)}} p^{(h)}
@@ -307,10 +310,11 @@ theorem abs_liftedCost_sub_le {n m N M M_tilde : ℕ}
       rw [← predictedHorizonState_sub A B x₀ uVec (eta h) (eta_tilde j)]
       exact abs_l1Norm_sub_le _ _
 
-/-- **Out-of-sample cost over-approximation guarantee** (`\label{th:cost}`, `\eqref{eq:th:claim}`):
-under the cluster error containment hypotheses, if $\tilde{\mathcal{F}}(x_0, \tilde{\mathbb{P}})$
-is nonempty and $\bar{c}$ dominates the expected disturbance deviation cost, then
-$J^\star(x_0, \mathbb{P}) \le \tilde{J}^\star(x_0, \tilde{\mathbb{P}}) + \bar{c}$. -/
+/-- **Out-of-sample cost over-approximation guarantee** (Theorem 2, Eq. (27),
+`root.tex:361-370`): under the cluster error containment hypotheses, if
+$\tilde{\mathcal{F}}(x_0, \tilde{\mathbb{P}})$ is nonempty and $\bar{c}$ dominates the expected
+disturbance deviation cost, then $J^\star(x_0, \mathbb{P}) \le
+\tilde{J}^\star(x_0, \tilde{\mathbb{P}}) + \bar{c}$. -/
 theorem reduced_optimalCost_add_correction_ge {n m N M M_tilde : ℕ}
     (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ)
     (X_N : Set (Fin N × Fin n → ℝ)) (U_N : Set (Fin N × Fin m → ℝ))
@@ -347,8 +351,8 @@ theorem reduced_optimalCost_add_correction_ge {n m N M M_tilde : ℕ}
 
 /-- Weighted $\ell_1$ scenario-reduction clustering loss
 $\mathcal{L}_1(\tilde{\mathcal{S}}) = \sum_{j=1}^{\tilde{M}} \sum_{h \in \mathcal{C}^{(j)}}
-p^{(h)} \|\boldsymbol{\eta}^{(h)} - \tilde{\boldsymbol{\eta}}^{(j)}\|_1$ (`\eqref{eq:clus:cost}`
-with $l = 1$, `\eqref{eq:perfbound}`). -/
+p^{(h)} \|\boldsymbol{\eta}^{(h)} - \tilde{\boldsymbol{\eta}}^{(j)}\|_1$ (Eq. (18) with $l = 1$
+and Eq. (36), `root.tex:252,396`). -/
 def partitionL1Loss {n N M M_tilde : ℕ}
     (p : Fin M → ℝ) (eta : Fin M → (Fin N × Fin n → ℝ))
     (C : Fin M_tilde → Finset (Fin M)) (eta_tilde : Fin M_tilde → (Fin N × Fin n → ℝ)) : ℝ :=
@@ -359,12 +363,12 @@ theorem partitionL1Loss_def {n N M M_tilde : ℕ}
     (p : Fin M → ℝ) (eta : Fin M → (Fin N × Fin n → ℝ))
     (C : Fin M_tilde → Finset (Fin M)) (eta_tilde : Fin M_tilde → (Fin N × Fin n → ℝ)) :
     partitionL1Loss p eta C eta_tilde =
-      ∑ j : Fin M_tilde, ∑ h ∈ C j, p h * l1Norm (eta h - eta_tilde j) := rfl
+      ∑ j : Fin M_tilde, ∑ h ∈ C j, p h * l1Norm (eta h - eta_tilde j) := by rfl
 
 /-- Weighted squared $\ell_2$ scenario-reduction clustering loss
 $\mathcal{L}_2(\tilde{\mathcal{S}}) = \sum_{j=1}^{\tilde{M}} \sum_{h \in \mathcal{C}^{(j)}}
 p^{(h)} \|\boldsymbol{\eta}^{(h)} - \tilde{\boldsymbol{\eta}}^{(j)}\|_2^2$
-(`\eqref{eq:clus:cost}` with $l = 2$). -/
+(Eq. (18) with $l = 2$, `root.tex:252`). -/
 def partitionL2SqLoss {n N M M_tilde : ℕ}
     (p : Fin M → ℝ) (eta : Fin M → (Fin N × Fin n → ℝ))
     (C : Fin M_tilde → Finset (Fin M)) (eta_tilde : Fin M_tilde → (Fin N × Fin n → ℝ)) : ℝ :=
@@ -375,10 +379,11 @@ theorem partitionL2SqLoss_def {n N M M_tilde : ℕ}
     (p : Fin M → ℝ) (eta : Fin M → (Fin N × Fin n → ℝ))
     (C : Fin M_tilde → Finset (Fin M)) (eta_tilde : Fin M_tilde → (Fin N × Fin n → ℝ)) :
     partitionL2SqLoss p eta C eta_tilde =
-      ∑ j : Fin M_tilde, ∑ h ∈ C j, p h * ∑ r : Fin N × Fin n, (eta h r - eta_tilde j r) ^ 2 := rfl
+      ∑ j : Fin M_tilde, ∑ h ∈ C j, p h * ∑ r : Fin N × Fin n, (eta h r - eta_tilde j r) ^ 2 := by
+  rfl
 
-/-- **Suboptimality bound via $\ell_1$ clustering loss** (`\eqref{eq:perfbound}` for $l = 1$):
-$J^\star(x_0, \mathbb{P}) - \tilde{J}^\star(x_0, \tilde{\mathbb{P}}) \le
+/-- **Suboptimality bound via $\ell_1$ clustering loss** (Remark 3, Eq. (36) for $l = 1$,
+`root.tex:394-398`): $J^\star(x_0, \mathbb{P}) - \tilde{J}^\star(x_0, \tilde{\mathbb{P}}) \le
 \|\mathbf{\Gamma}\|_1 \, \mathcal{L}_1(\tilde{\mathcal{S}})$. -/
 theorem optimalCost_sub_reduced_le_l1_loss {n m N M M_tilde : ℕ}
     (hn : 0 < n) (hN : 0 < N)
@@ -417,7 +422,7 @@ theorem optimalCost_sub_reduced_le_l1_loss {n m N M M_tilde : ℕ}
   linarith
 
 /-- **Suboptimality bound via squared $\ell_2$ clustering loss** (Cauchy–Schwarz repair of
-`\eqref{eq:perfbound}` for $l = 2$): when $p$ is a probability weight vector,
+Remark 3, Eq. (36) for $l = 2$, `root.tex:394-398`): when $p$ is a probability weight vector,
 $\max(0, J^\star(x_0, \mathbb{P}) - \tilde{J}^\star(x_0, \tilde{\mathbb{P}}))^2 \le
 \|\mathbf{\Gamma}\|_1^2 \cdot (n N) \cdot \mathcal{L}_2(\tilde{\mathcal{S}})$. -/
 theorem optimalCost_sub_reduced_sq_le_l2_loss {n m N M M_tilde : ℕ}
@@ -523,7 +528,7 @@ theorem optimalCost_sub_reduced_sq_le_l2_loss {n m N M M_tilde : ℕ}
     _ = (matrixL1Norm (liftedDisturbanceMat A N)) ^ 2 * ((n * N : ℕ) : ℝ) *
           partitionL2SqLoss p eta C eta_tilde := by ring
 
-/-- **Joint out-of-sample over-approximation guarantee** (`\eqref{scen_final}`): any control
+/-- **Joint out-of-sample over-approximation guarantee** (Eq. (39), `root.tex:403`): any control
 sequence $\mathbf{u} \in \tilde{\mathcal{F}}(x_0, \tilde{\mathbb{P}})$ feasible for the
 tightened reduced problem is simultaneously feasible for the original problem $\mathcal{F}(x_0,
 \mathbb{P})$ and achieves an over-approximated objective $J(x_0, \mathbf{u}, \tilde{\mathbb{P}}) +
@@ -567,33 +572,33 @@ end CostGuarantee
 section NumericalExampleAndErrata
 
 /-- State transition matrix $A = \begin{bmatrix} 1 & 1 \\ 0 & 1/2 \end{bmatrix}$ from the
-numerical example (`\eqref{eq:example:dyn}`). -/
+numerical example (Eq. (40), `root.tex:414-416`). -/
 noncomputable def exampleSystemA : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ if i = 0 then 1 else if j = 0 then 0 else 1 / 2
 
 /-- Definitional unfolding for `exampleSystemA`. -/
 theorem exampleSystemA_def :
     exampleSystemA =
-      Matrix.of fun i j ↦ if i = 0 then 1 else if j = 0 then 0 else 1 / 2 := rfl
+      Matrix.of fun i j ↦ if i = 0 then 1 else if j = 0 then 0 else 1 / 2 := by rfl
 
 @[simp]
 lemma exampleSystemA_apply (i j : Fin 2) :
-    exampleSystemA i j = if i = 0 then 1 else if j = 0 then 0 else 1 / 2 := rfl
+    exampleSystemA i j = if i = 0 then 1 else if j = 0 then 0 else 1 / 2 := by rfl
 
 /-- Input matrix $B = \begin{bmatrix} 0 \\ 1 \end{bmatrix}$ from the numerical example
-(`\eqref{eq:example:dyn}`). -/
+(Eq. (40), `root.tex:414-416`). -/
 def exampleSystemB : Matrix (Fin 2) (Fin 1) ℝ :=
   Matrix.of fun i _ ↦ if i = 0 then 0 else 1
 
 /-- Definitional unfolding for `exampleSystemB`. -/
 theorem exampleSystemB_def :
-    exampleSystemB = Matrix.of fun i _ ↦ if i = 0 then 0 else 1 := rfl
+    exampleSystemB = Matrix.of fun i _ ↦ if i = 0 then 0 else 1 := by rfl
 
 @[simp]
 lemma exampleSystemB_apply (i : Fin 2) (j : Fin 1) :
-    exampleSystemB i j = if i = 0 then 0 else 1 := rfl
+    exampleSystemB i j = if i = 0 then 0 else 1 := by rfl
 
-/-- **Non-vacuity witness on the numerical example system** (`\eqref{eq:example:dyn}`): there
+/-- **Non-vacuity witness on the numerical example system** (Eq. (40), `root.tex:414-416`): there
 exists a non-degenerate scenario-reduction instance ($N = 2, M = 2, \tilde{M} = 1$, distinct
 scenarios $\boldsymbol{\eta}^{(0)} \ne \boldsymbol{\eta}^{(1)}$, polyhedral state/input bounds,
 $\varepsilon = 1/4$) satisfying all hypotheses of the out-of-sample feasibility and cost
@@ -656,7 +661,8 @@ theorem exists_nondegenerate_oos_instance :
       fin_cases k <;> simp [w]
     have htraj := liftedTrajectory_eq_disturbanceTrajectory
       (N := 2) exampleSystemA exampleSystemB 0 (0 : ℕ → Fin 1 → ℝ) w
-    have hzero : (stackHorizon (fun k : Fin 2 ↦ (0 : ℕ → Fin 1 → ℝ) k.val)) = 0 := rfl
+    have hzero : (stackHorizon (fun k : Fin 2 ↦ (0 : ℕ → Fin 1 → ℝ) k.val)) = 0 := by
+      ext ⟨k, i⟩; simp [stackHorizon_apply]
     simp only [hzero, Matrix.mulVec_zero, zero_add, hw_stack] at htraj
     have hcomp := congr_fun htraj r
     rcases r with ⟨k, i⟩
@@ -748,10 +754,10 @@ theorem lemma1a_literal_formula_suboptimal :
   simp
 
 /-- **Counterexample witness for the squared $\ell_2$ suboptimality bound**
-(`\eqref{eq:perfbound}`): when $l = 2$ and the residual magnitude is $1/2 < 1$, the squared
-$\ell_2$ clustering loss $\mathcal{L}_2(\tilde{\mathcal{S}}) = 1/4$ is strictly smaller than the
-$\ell_1$ clustering loss $\mathcal{L}_1(\tilde{\mathcal{S}}) = 1/2$, so the unadjusted inequality
-$\|\mathbf{\Gamma}\|_1 \mathcal{L}_1(\tilde{\mathcal{S}}) \le
+(Remark 3, Eq. (36), `root.tex:394-398`): when $l = 2$ and the residual magnitude is $1/2 < 1$,
+the squared $\ell_2$ clustering loss $\mathcal{L}_2(\tilde{\mathcal{S}}) = 1/4$ is strictly smaller
+than the $\ell_1$ clustering loss $\mathcal{L}_1(\tilde{\mathcal{S}}) = 1/2$, so the unadjusted
+inequality $\|\mathbf{\Gamma}\|_1 \mathcal{L}_1(\tilde{\mathcal{S}}) \le
 \|\mathbf{\Gamma}\|_1 \mathcal{L}_2(\tilde{\mathcal{S}})$ fails without the Cauchy–Schwarz
 square-root factor. -/
 theorem remark3_l2_small_residual_counterexample :

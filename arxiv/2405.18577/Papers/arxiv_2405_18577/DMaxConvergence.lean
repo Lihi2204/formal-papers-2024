@@ -32,7 +32,7 @@ Non-asymptotic and asymptotic `O(ε⁻⁴)` convergence guarantees for Algorithm
 
 ## Source correspondence
 
-From `SLDC_arxiv_v3.tex` (`arXiv:2405.18577v3`):
+From `SLDC_arxiv_v3.tex` (`arXiv:2405.18577v4`):
 - Detailed convergence Theorem `\label{thm:1_full}` (L993--1199): `thm1_full`, `thm1_full_paperLF`.
 - Asymptotic convergence Theorem `\label{thm:1}` (L583--586): `thm1`.
 

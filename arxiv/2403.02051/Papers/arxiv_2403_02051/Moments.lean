@@ -8,7 +8,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Umut Şimşekli, Mert Gürbüzbalaban, Sinan
    Yıldırım, Lingjiong Zhu, "Privacy of SGD under Gaussian or Heavy-Tailed Noise: Guarantees
-   without Gradient Clipping", arXiv:2403.02051 (v1), https://arxiv.org/abs/2403.02051. Original
+   without Gradient Clipping", arXiv:2403.02051 (v2), https://arxiv.org/abs/2403.02051. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -36,7 +36,7 @@ Establishes negative and positive fractional moments of the one-sided $(\alpha /
 subordinator (`C_2`, `C_3`), radial moments of isotropic and standard Gaussians (`C(p)`), the
 characteristic function and exact fractional moments of `isotropicStableLaw` and `scaledNoiseLaw`
 (Eq. (10), Deng et al. (2019, Lemma 4.2)), and Gautschi's inequality with its
-half-dimension Gamma ratio bound (Footnote 2 of `arXiv:2403.02051v1`).
+half-dimension Gamma ratio bound (Footnote 2 of `arXiv:2403.02051v2`).
 -/
 
 public section

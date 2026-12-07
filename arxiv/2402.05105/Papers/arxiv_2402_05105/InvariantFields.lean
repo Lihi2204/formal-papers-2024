@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arian L. von Blanckenburg, Philip K.
    Schwartz, "On gauge transformations in twistless-torsional Newton--Cartan geometry",
-   arXiv:2402.05105 (v1), https://arxiv.org/abs/2402.05105v1, DOI:
+   arXiv:2402.05105 (v3), https://arxiv.org/abs/2402.05105v3, DOI:
    https://doi.org/10.1088/1361-6382/ae1801. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ import TauCeti.Geometry.Manifold.DifferentialForm.Smooth
 # Locally Galilei-Invariant Fields, Gauge Coincidence, and Intended-Domain Models
 
 This module continues the formalization of Section 2 of von Blanckenburg and
-Schwartz (`arXiv:2402.05105v1`), proving local Galilei invariance of `v̂` and `φ̂`, the
+Schwartz (`arXiv:2402.05105v3`), proving local Galilei invariance of `v̂` and `φ̂`, the
 representative identity `a_{v̂} = φ̂ τ` (Eqs. 2.7–2.8), uniqueness of `v̂`, coincidence of Type I
 and Type II gauge transformations under absolute time (`dτ = 0`), and concrete non-vacuity models
 on `ℝ × EuclideanSpace ℝ (Fin n)` (`1 ≤ n`).

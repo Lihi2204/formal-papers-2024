@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2409.19588`
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All items below refer strictly to the compiled text of `RADA-arxiv-2026-version.tex` (the 2026 *Mathematics of Operations Research* version of `arXiv:2409.19588`, DOI `10.1287/moor.2025.1055`). Each item is accompanied by a compiling Lean 4 counterexample on genuine problem carriers in `Papers/arxiv_2409_19588/Errata.lean` and a sharp amended theorem in the corresponding main module.
@@ -45,7 +47,7 @@ All items below refer strictly to the compiled text of `RADA-arxiv-2026-version.
 - **Title**: *A Riemannian Alternating Descent Ascent Algorithmic Framework for Nonconvex-Linear Minimax Problems on Riemannian Manifolds*
 - **Author(s)**: Meng Xu, Bo Jiang, Ya-Feng Liu, Anthony Man-Cho So
 - **Copyright**: Copyright © 2026 Meng Xu, Bo Jiang, Ya-Feng Liu, Anthony Man-Cho So (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2409.19588 (`arXiv:2409.19588`, 2026 MOOR source `RADA-arxiv-2026-version.tex`); DOI: https://doi.org/10.1287/moor.2025.1055; *Mathematics of Operations Research*
+- **Source**: https://arxiv.org/abs/2409.19588 (`arXiv:2409.19588v2`, 2026 MOOR source `RADA-arxiv-2026-version.tex`); DOI: https://doi.org/10.1287/moor.2025.1055; *Mathematics of Operations Research*
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

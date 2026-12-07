@@ -104,7 +104,7 @@ recovery, and curve direction-reversal behavior for three-dimensional spherical 
 ## Source correspondence
 
 * `paperesdistd.tex` (arXiv:2409.19380v1):
-  - Section 6, lines 1520–1527 and 1621–1695 (`\ref{F:ellips0}`): parametrization of spherical
+  - Section 6, lines 1520–1527 and 1621–1695 (Figure 6): parametrization of spherical
     ellipsoids (`r > a > 0`, `r > b > 0`), closed-curve property, benchmark parameters
     `(r, a, b) = (2.0, 1.3, 1.0)` vs `(2.0, 1.0, 1.3)`, starting-point shift registration with and
     without FFT (`KU2`, `itop = 1`) on common uniform partitions of sizes `1001 = max 1001 901` and
@@ -944,7 +944,7 @@ theorem discrMismatchEnergy₂_unitSphericalEllipsoid_quarter_eq_zero {N : ℕ}
     discrMismatchEnergy₂ P (srvf (unitSphericalEllipsoidZ r a b))
       (cubicSplineInterp P (fun l ↦ srvf (unitSphericalEllipsoidX r b a) (P.pts l)))
       (1 / 4) ellipsoidAlignRot P.pts = 0 := by
-  rw [discrMismatchEnergy₂_def]
+  rw [discrMismatchEnergy₂_def P]
   simp_rw [toEuclideanLin_ellipsoidAlignRot_srvf_unitSphericalEllipsoidZ]
   simp
 

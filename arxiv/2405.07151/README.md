@@ -1,5 +1,7 @@
 # Group Complete-$\{s\}$ Pliable Index Coding (`arXiv:2405.07151v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Group Complete-$\{s\}$ Pliable Index Coding* by Sina Eghbal, Badri N. Vellambi, Lawrence Ong, and Parastoo Sadeghi (`arXiv:2405.07151v1`). All formalized definitions, constructions, lemmas, theorems, and corollaries live strictly inside `namespace Papers.arxiv_2405_07151` and are proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with no external axiomatized megatheorems.
 
 ## Formalization Notes

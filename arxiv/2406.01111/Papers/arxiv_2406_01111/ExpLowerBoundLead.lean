@@ -25,7 +25,7 @@ $j < d - 2$,
    `ExpLowerBound.lean` to derive Equations (13)–(15).
 -/
 
-@[expose] public section
+public section
 
 open Filter Module NumberField NumberField.InfinitePlace NumberField.Units
 open Polynomial TauCeti.GlobalNumberFields TauCeti.NumberField TauCeti.NumberField.Units
@@ -194,7 +194,7 @@ noncomputable def goodJLeadMatrix {j : Fin d} (hj : j.1 < d - 2) (n : ℕ) :
 /-- Auxiliary $(d - 3) \times (d - 3)$ shifted minor
 $\det(\log|\eta_m^{(i)}(n)| - \log|\eta_0^{(d-2)}(n)|)$ for
 $i \in \{0, \dots, d - 3\} \setminus \{j\}$ and $m \in \{0, \dots, d - 3\} \setminus \{c\}$. -/
-noncomputable def goodJSubBlock {j : Fin d} (hj : j.1 < d - 2)
+@[expose] noncomputable def goodJSubBlock {j : Fin d} (hj : j.1 < d - 2)
     (c : Fin (d - 2)) (n : ℕ) : Matrix (Fin (d - 3)) (Fin (d - 3)) ℝ :=
   Matrix.of fun r m ↦
     let iIdx : Fin ((d - 3) + 1) := (⟨j.1, by omega⟩ : Fin ((d - 3) + 1)).succAbove r

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Serik Sagitov, Lotta Eriksson, and Marija Cvijovic, "A multitype Galton-Watson model for
-rejuvenating cells", arXiv:2402.07111, https://arxiv.org/abs/2402.07111v1. Original paper
+rejuvenating cells", arXiv:2402.07111, https://arxiv.org/abs/2402.07111v2. Original paper
 copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -50,7 +50,7 @@ expected replicative lifespans, and Perron–Frobenius population growth rates.
 
 Supports the coupling arguments in the proofs of Propositions `\ref{cop}`, `\ref{coup}`, and
 `\ref{cou}` (including equation `\eqref{p7}`) of Sagitov, Eriksson, and Cvijovic,
-arXiv:2402.07111v1.
+arXiv:2402.07111v2.
 
 ## Formalization Notes
 

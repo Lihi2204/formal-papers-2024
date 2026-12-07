@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fumio Hiroshima, Noriaki Teranishi,
-   "Conjugate Operators of 1D-harmonic Oscillator", arXiv:2404.12286 (v1),
+   "Conjugate Operators of 1D-harmonic Oscillator", arXiv:2404.12286 (v3),
    https://arxiv.org/abs/2404.12286. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Analysis.SpecificLimits.Normed
 # Generalized Angle Operators: Core Operators and Super-Coherent Vectors
 
 Core definitions and Lemmas 4.10–4.12 of Section 4.3 of Fumio Hiroshima and Noriaki Teranishi,
-*Conjugate Operators of 1D-harmonic Oscillator* (`arXiv:2404.12286v1`):
+*Conjugate Operators of 1D-harmonic Oscillator* (`arXiv:2404.12286v3`):
 generalized lowering/raising operators `g_{N+2} L²` and `f_N (L*)²`, recurrence `\label{fg}`,
 commutator Lemma 4.10 (`\label{crfg}`), generalized super-coherent vectors `ξ_{α, f}`,
 and domain/eigenvector Lemmas 4.11 (`\label{radc}`) and 4.12 (`\label{ev_gL0}`).
@@ -35,7 +35,7 @@ and domain/eigenvector Lemmas 4.11 (`\label{radc}`) and 4.12 (`\label{ev_gL0}`).
 
 ## Source correspondence
 
-Corresponds to `CAOT2.tex` (`arXiv:2404.12286v1`),
+Corresponds to `CAOT2.tex` (`arXiv:2404.12286v3`),
 Section 4.3 (lines 1056–1182).
 -/
 

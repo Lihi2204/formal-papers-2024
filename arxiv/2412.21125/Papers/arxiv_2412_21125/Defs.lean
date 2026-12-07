@@ -22,7 +22,7 @@ public import Mathlib.MeasureTheory.Measure.Support
 # Core Definitions for Optimal E-Value Testing of Properly Constrained Hypotheses
 
 This module defines the foundational objects studied in Eugenio Clerico,
-*Optimal e-value testing for properly constrained hypotheses* (`arXiv:2412.21125v2`),
+*Optimal e-value testing for properly constrained hypotheses* (`arXiv:2412.21125v3`),
 under standard Lean axioms:
 
 - Borel probability measures `probSpace Y` (`𝒫_Y`) supported in a subset `Y ⊆ ℝⁿ`,

@@ -36,7 +36,7 @@ diagonal matrices on finite spaces.
 All results are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2402_02637
 
@@ -55,6 +55,7 @@ structure CStarFeedforwardNet (A : Type*) (d : ℕ → ℕ) (L : ℕ) where
   act : ∀ j : Fin L, (Fin (d (j.1 + 1)) → A) → (Fin (d (j.1 + 1)) → A)
 
 /-- Restrict a depth-`(L + 1)` `C⋆`-algebra network to its first `L` layers. -/
+@[expose]
 def CStarFeedforwardNet.truncate {A : Type*} {d : ℕ → ℕ} {L : ℕ}
     (net : CStarFeedforwardNet A d (L + 1)) : CStarFeedforwardNet A d L where
   weight j := net.weight j.castSucc
@@ -63,6 +64,7 @@ def CStarFeedforwardNet.truncate {A : Type*} {d : ℕ → ℕ} {L : ℕ}
 
 /-- Evaluate a `C⋆`-algebra feedforward network recursively across layers `0` through `L`, starting
 from `x` at layer `0` and applying `u ↦ act j (weight j *ᵥ u + bias j)` at each layer `j`. -/
+@[expose]
 def evalCStarNet {A : Type*} [Semiring A] {d : ℕ → ℕ} :
     ∀ {L : ℕ}, CStarFeedforwardNet A d L → (Fin (d 0) → A) → (Fin (d L) → A)
   | 0, _, x => x
@@ -98,6 +100,7 @@ structure ScalarFeedforwardNet (𝕜 : Type*) (d : ℕ → ℕ) (L : ℕ) where
   act : ∀ j : Fin L, (Fin (d (j.1 + 1)) → 𝕜) → (Fin (d (j.1 + 1)) → 𝕜)
 
 /-- Restrict a depth-`(L + 1)` scalar feedforward network to its first `L` layers. -/
+@[expose]
 def ScalarFeedforwardNet.truncate {𝕜 : Type*} {d : ℕ → ℕ} {L : ℕ}
     (net : ScalarFeedforwardNet 𝕜 d (L + 1)) : ScalarFeedforwardNet 𝕜 d L where
   weight j := net.weight j.castSucc
@@ -105,6 +108,7 @@ def ScalarFeedforwardNet.truncate {𝕜 : Type*} {d : ℕ → ℕ} {L : ℕ}
   act j := net.act j.castSucc
 
 /-- Evaluate a scalar feedforward network recursively across layers `0` through `L`. -/
+@[expose]
 def evalScalarNet {𝕜 : Type*} [Semiring 𝕜] {d : ℕ → ℕ} :
     ∀ {L : ℕ}, ScalarFeedforwardNet 𝕜 d L → (Fin (d 0) → 𝕜) → (Fin (d L) → 𝕜)
   | 0, _, x => x
@@ -199,6 +203,7 @@ noncomputable def discretizedCStarNet {Z : Type*} [TopologicalSpace Z] {d : ℕ 
   act := act
 
 /-- Lift a `ℂ`-linear map on `Fin n → ℂ` to a pointwise operator on `Fin n → C(Z, ℂ)`. -/
+@[expose]
 def pointwiseLinearAct {Z : Type*} [TopologicalSpace Z] {n : ℕ}
     (σ : (Fin n → ℂ) →ₗ[ℂ] (Fin n → ℂ)) (y : Fin n → C(Z, ℂ)) (i : Fin n) : C(Z, ℂ) where
   toFun z := σ (fun r ↦ y r z) i
@@ -873,8 +878,9 @@ noncomputable def mulOpStarAlgHom {Z : Type*} [TopologicalSpace Z] [CompactSpace
 theorem mulOpStarAlgHom_apply {Z : Type*} [TopologicalSpace Z] [CompactSpace Z]
     [MeasurableSpace Z] [BorelSpace Z] (μ : MeasureTheory.Measure Z)
     [MeasureTheory.IsFiniteMeasure μ] (w : C(Z, ℂ)) (g : MeasureTheory.Lp ℂ 2 μ) :
-    mulOpStarAlgHom μ w g = ContinuousMap.toLp ∞ μ ℂ w • g :=
-  MeasureTheory.Lp.multiplicationOperator_apply (ContinuousMap.toLp ∞ μ ℂ w) g
+    mulOpStarAlgHom μ w g = ContinuousMap.toLp ∞ μ ℂ w • g := by
+  unfold mulOpStarAlgHom toLpInftyStarAlgHom
+  exact MeasureTheory.Lp.multiplicationOperator_apply (ContinuousMap.toLp ∞ μ ℂ w) g
 
 /-- Almost-everywhere pointwise multiplication action `(mulOpStarAlgHom μ w g) z = w z * g z`. -/
 theorem mulOpStarAlgHom_ae {Z : Type*} [TopologicalSpace Z] [CompactSpace Z]
@@ -882,7 +888,9 @@ theorem mulOpStarAlgHom_ae {Z : Type*} [TopologicalSpace Z] [CompactSpace Z]
     [MeasureTheory.IsFiniteMeasure μ] (w : C(Z, ℂ)) (g : MeasureTheory.Lp ℂ 2 μ) :
     mulOpStarAlgHom μ w g =ᵐ[μ] fun z ↦ w z * g z := by
   have hdef : mulOpStarAlgHom μ w g =
-      MeasureTheory.Lp.multiplicationOperator (ContinuousMap.toLp ∞ μ ℂ w) g := rfl
+      MeasureTheory.Lp.multiplicationOperator (ContinuousMap.toLp ∞ μ ℂ w) g := by
+    unfold mulOpStarAlgHom toLpInftyStarAlgHom
+    rfl
   rw [hdef]
   filter_upwards [MeasureTheory.Lp.multiplicationOperator_ae (ContinuousMap.toLp ∞ μ ℂ w) g,
     ContinuousMap.coeFn_toLp (p := ∞) (μ := μ) (𝕜 := ℂ) w] with z hm hw

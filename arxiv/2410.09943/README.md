@@ -1,13 +1,15 @@
-# Dynamic Estimation of Learning Rates Using a Non-Linear Autoregressive Model (`arXiv:2410.09943v1`)
+# Dynamic Estimation of Learning Rates Using a Non-Linear Autoregressive Model (`arXiv:2410.09943v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Ramin Okhrati, *Dynamic Estimation of Learning Rates Using a Non-Linear
-Autoregressive Model* (`arXiv:2410.09943v1`).
+Autoregressive Model* (`arXiv:2410.09943v2`).
 
 ## Formalization Notes
 
 The notes below record four mathematical discrepancies identified in the compiled source of Ramin
 Okhrati, *Dynamic Estimation of Learning Rates Using a Non-Linear Autoregressive Model*
-(`arXiv:2410.09943v1`), together with the corresponding counterexamples in
+(`arXiv:2410.09943v2`), together with the corresponding counterexamples in
 `Papers/arxiv_2410_09943/ErrataCounterexamples.lean` and the amended hypotheses proved in
 `Papers/arxiv_2410_09943/`.
 
@@ -111,7 +113,7 @@ Okhrati, *Dynamic Estimation of Learning Rates Using a Non-Linear Autoregressive
 - **Title**: *Dynamic Estimation of Learning Rates Using a Non-Linear Autoregressive Model*
 - **Author(s)**: Ramin Okhrati
 - **Copyright**: Copyright © 2024 Ramin Okhrati (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.09943 (`arXiv:2410.09943v1`); arXiv cs.LG (2024)
+- **Source**: https://arxiv.org/abs/2410.09943 (`arXiv:2410.09943v2`); arXiv cs.LG (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -122,7 +124,7 @@ Okhrati, *Dynamic Estimation of Learning Rates Using a Non-Linear Autoregressive
   clipping operators, adaptive learning-rate estimators, Assumptions 1–3, Algorithms 1–3 (`Nlarb`,
   `Nlarcm`, `Nlarsm`), Theorem 4, Theorem 5, Definition 6, Proposition 7, Definition 8,
   Remark 9(a) (`Nlarc`, `Nlars`), and Appendix B proofs in Sections 2–3 and Appendix B of
-  `arXiv:2410.09943v1`, together with multi-dimensional non-convex uniform-noise models on `Fin 2`.
+  `arXiv:2410.09943v2`, together with multi-dimensional non-convex uniform-noise models on `Fin 2`.
 - **Statement repairs**: Four boundary and hypothesis adjustments needed for mathematical validity
   of Theorem 4, Theorem 5, Definition 6, Proposition 7, and Definition 8 are documented with
   counterexamples in `## Formalization Notes` and `ErrataCounterexamples.lean`.

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuping Gao, Songling Shan, Guanghui Wang,
    "Vertex‐Distinguishing and Sum‐Distinguishing Edge Coloring of Regular Graphs",
-   arXiv:2412.05352v1, https://arxiv.org/abs/2412.05352, DOI: https://doi.org/10.1002/jgt.70049.
+   arXiv:2412.05352v2, https://arxiv.org/abs/2412.05352, DOI: https://doi.org/10.1002/jgt.70049.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 # Hajnal–Szemerédi Interface and Spanning Star/Subdivided-Star Subgraph Claim
 
 Formalization under standard Lean axioms of Theorem 2.2 (`\label{thm-equitable}`) and the Section 3
-Claim (`arxiv.tex:489–622`) of Gao, Shan, and Wang (`arXiv:2412.05352v1`):
+Claim (`arxiv.tex:489–622`) of Gao, Shan, and Wang (`arXiv:2412.05352v2`):
 
 1. **Hajnal–Szemerédi equitable vertex `k`-coloring (`\label{thm-equitable}`)**: every finite simple
    graph `G` with `G.maxDegree + 1 ≤ k` admits a proper `[1, k]`-valued vertex coloring whose color

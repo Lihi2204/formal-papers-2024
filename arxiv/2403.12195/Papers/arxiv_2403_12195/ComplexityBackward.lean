@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thomas Garrison, Marijn J. H. Heule,
-   Bernardo Subercaseaux, "PackIt! Gamified Rectangle Packing", arXiv:2403.12195 (v1),
-   https://arxiv.org/abs/2403.12195v1. Original paper copyright (c) 2024 the author(s), licensed
+   Bernardo Subercaseaux, "PackIt! Gamified Rectangle Packing", arXiv:2403.12195 (v2),
+   https://arxiv.org/abs/2403.12195v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,7 +18,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# Gadget Geometry and Backward Direction of the Reduction (`arXiv:2403.12195v1`)
+# Gadget Geometry and Backward Direction of the Reduction (`arXiv:2403.12195v2`)
 
 Establishes the column-width forcing geometry, empty-cell count, and backward direction
 (`4-Restricted-3-Partition` → `SolitairePackIt!`) of Section 6 (`complexity.tex:209-271`) under
@@ -38,7 +38,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 ## Formalization Notes
 
-1. `complexity.tex` (line 232, `arXiv:2403.12195v1`): omits the $3$ columns of the single $S(1)$
+1. `complexity.tex` (line 232, `arXiv:2403.12195v2`): omits the $3$ columns of the single $S(1)$
    gadget in the display equation for $T'$, giving $T' = n + 3 \cdot (\max(\mathcal{A}) / 2 - 1)$
    instead of $n + 3 \cdot (\max(\mathcal{A}) / 2)$; the strict padding bound $T' < T + n$
    holds identically (`packItGadget_bounds`).

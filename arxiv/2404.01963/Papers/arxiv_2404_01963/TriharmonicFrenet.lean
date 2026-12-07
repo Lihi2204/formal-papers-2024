@@ -21,30 +21,29 @@ import Mathlib.Tactic.Ring
 # Iterated Frenet Covariant Derivatives and Explicit Tritension Equations in Sol
 
 This module formalizes the iterated covariant derivatives $\nabla_T^k T$ ($k \le 5$) along a
-Frenet curve in $\mathrm{Sol}$ and Proposition `\ref{Proptau3-explicit}` of Montaldo and Ratto,
+Frenet curve in $\mathrm{Sol}$ and Proposition 2.1 of Montaldo and Ratto,
 `arXiv:2404.01963` (v1), decomposing the $3$-tension field $\tau_3(\gamma)$ along the Frenet
 frame $\{T, N, B\}$.
 
 ## Main declarations
 
-* **Frenet covariant differentiation & iterated derivatives (`\label{NablaiT}`)**:
+* **Frenet covariant differentiation & iterated derivatives (Eq. (4.1))**:
   `alongCurveWithin_frenet_linComb`, `iteratedAlongCurveWithin_zero_solUnitTangent`,
   `iteratedAlongCurveWithin_one_solUnitTangent`, `iteratedAlongCurveWithin_two_solUnitTangent`,
   `iteratedAlongCurveWithin_three_solUnitTangent`, `iteratedAlongCurveWithin_four_solUnitTangent`,
   and `iteratedAlongCurveWithin_five_solUnitTangent`.
-* **Explicit tritension components & Proposition `\ref{Proptau3-explicit}`**:
-  `triharmonicEqT` (`\label{Tau3-EqT}`), `triharmonicEqN` (`\label{Tau3-EqN}`),
-  `triharmonicEqB` (`\label{Tau3-EqB}`), `curveTritensionWithin_eq_frenet`,
+* **Explicit tritension components & Proposition 2.1**:
+  `triharmonicEqT` (Eq. (2.12)), `triharmonicEqN` (Eq. (2.13)),
+  `triharmonicEqB` (Eq. (2.14)), `curveTritensionWithin_eq_frenet`,
   `isProperTriharmonicCurveWithin_iff_frenet`, and `isProperTriharmonicCurve_iff_frenet`.
 
 ## Source correspondence
 
-* `\label{sec-preliminaries}` & `\label{Sec-proofs}` (`main.tex`,
-  Sections 2 and 4):
-  - `\label{3-harmonicity-curves}`: `curveTritensionWithin` at `r = 3`.
-  - `\label{NablaiT}`: `iteratedAlongCurveWithin_{one,two,three,five}_solUnitTangent`.
-  - `\label{curv-3}` & `\label{Proptau3-explicit}` (`\label{Tau3-EqT}`, `\label{Tau3-EqN}`,
-    `\label{Tau3-EqB}`): `curveTritensionWithin_eq_frenet`,
+* Sections 2 and 4 (`main.tex:153`, `main.tex:326`):
+  - Eq. (2.11): `curveTritensionWithin` at `r = 3`.
+  - Eq. (4.1): `iteratedAlongCurveWithin_{one,two,three,five}_solUnitTangent`.
+  - Eq. (4.2) & Proposition 2.1 (Eqs. (2.12), (2.13),
+    (2.14)): `curveTritensionWithin_eq_frenet`,
     `isProperTriharmonicCurveWithin_iff_frenet`, and `isProperTriharmonicCurve_iff_frenet`.
 -/
 
@@ -265,14 +264,14 @@ theorem IsSolFrenetCurveOn.alongCurveWithin_frenet_linComb {γ : ℝ → Sol} {U
     dsimp only [T1, T2, T3, V1, V2]
     linear_combination f₁ s * hT_c3 + f₂ s * hN_c3 + f₃ s * hB_c3
 
-/-! ### 2. Iterated covariant derivatives $\nabla_T^k T$ (`\label{NablaiT}`) -/
+/-! ### 2. Iterated covariant derivatives $\nabla_T^k T$ (Eq. (4.1)) -/
 
 /-- $\nabla_T^0 T(s) = T(s)$. -/
 theorem iteratedAlongCurveWithin_zero_solUnitTangent (γ : ℝ → Sol) (U : Set ℝ) (s : ℝ) :
     iteratedAlongCurveWithin solLeviCivita γ (solUnitTangent γ U) U 0 s =
       solUnitTangent γ U s := iteratedAlongCurveWithin_zero _ _ _ _ _
 
-/-- $\nabla_T^1 T(s) = \kappa(s) N(s)$ (`\label{NablaiT}`). -/
+/-- $\nabla_T^1 T(s) = \kappa(s) N(s)$ (Eq. (4.1)). -/
 theorem IsSolFrenetCurveOn.iteratedAlongCurveWithin_one_solUnitTangent {γ : ℝ → Sol} {U : Set ℝ}
     (hγ : IsSolFrenetCurveOn γ U) {s : ℝ} (hs : s ∈ U) :
     iteratedAlongCurveWithin solLeviCivita γ (solUnitTangent γ U) U 1 s =
@@ -281,7 +280,7 @@ theorem IsSolFrenetCurveOn.iteratedAlongCurveWithin_one_solUnitTangent {γ : ℝ
   exact hγ.alongCurveWithin_solUnitTangent hs
 
 /-- $\nabla_T^2 T(s) = -\kappa(s)^2 T(s) + \kappa'(s) N(s) + \kappa(s)\tau(s) B(s)$
-(`\label{NablaiT}`). -/
+(Eq. (4.1)). -/
 theorem IsSolFrenetCurveOn.iteratedAlongCurveWithin_two_solUnitTangent {γ : ℝ → Sol} {U : Set ℝ}
     (hγ : IsSolFrenetCurveOn γ U) {s : ℝ} (hs : s ∈ U) :
     iteratedAlongCurveWithin solLeviCivita γ (solUnitTangent γ U) U 2 s =
@@ -304,7 +303,7 @@ theorem IsSolFrenetCurveOn.iteratedAlongCurveWithin_two_solUnitTangent {γ : ℝ
   module
 
 /-- $\nabla_T^3 T(s) = -3\kappa\kappa' T + (-\kappa^3 - \kappa\tau^2 + \kappa'') N +
-(2\kappa'\tau + \kappa\tau') B$ (`\label{NablaiT}`). -/
+(2\kappa'\tau + \kappa\tau') B$ (Eq. (4.1)). -/
 theorem IsSolFrenetCurveOn.iteratedAlongCurveWithin_three_solUnitTangent {γ : ℝ → Sol} {U : Set ℝ}
     (hγ : IsSolFrenetCurveOn γ U) {s : ℝ} (hs : s ∈ U) :
     let κ := solGeodesicCurvature γ U
@@ -433,7 +432,7 @@ theorem IsSolFrenetCurveOn.iteratedAlongCurveWithin_four_solUnitTangent {γ : �
     · congr 1; ring
   · congr 1; ring
 
-/-- $\nabla_T^5 T(s)$ expressed in the Frenet frame $\{T(s), N(s), B(s)\}$ (`\label{NablaiT}`). -/
+/-- $\nabla_T^5 T(s)$ expressed in the Frenet frame $\{T(s), N(s), B(s)\}$ (Eq. (4.1)). -/
 theorem IsSolFrenetCurveOn.iteratedAlongCurveWithin_five_solUnitTangent {γ : ℝ → Sol} {U : Set ℝ}
     (hγ : IsSolFrenetCurveOn γ U) {s : ℝ} (hs : s ∈ U) :
     let κ := solGeodesicCurvature γ U
@@ -592,9 +591,9 @@ theorem IsSolFrenetCurveOn.iteratedAlongCurveWithin_five_solUnitTangent {γ : �
     · congr 1; ring
   · congr 1; ring
 
-/-! ### 3. Explicit tritension components & Proposition `\ref{Proptau3-explicit}` -/
+/-! ### 3. Explicit tritension components & Proposition 2.1 -/
 
-/-- Tangential component (`\label{Tau3-EqT}`) of the $3$-tension field along a Frenet curve
+/-- Tangential component (Eq. (2.12)) of the $3$-tension field along a Frenet curve
 $\gamma$ in `Sol`. -/
 @[expose] def triharmonicEqT (γ : ℝ → Sol) (U : Set ℝ) (s : ℝ) : ℝ :=
   let κ := solGeodesicCurvature γ U
@@ -602,7 +601,7 @@ $\gamma$ in `Sol`. -/
   5 * (2 * κ s ^ 3 * deriv κ s + κ s * (τ s ^ 2 * deriv κ s - iteratedDeriv 3 κ s) -
     2 * deriv κ s * iteratedDeriv 2 κ s + κ s ^ 2 * τ s * deriv τ s)
 
-/-- Principal-normal component (`\label{Tau3-EqN}`) of the $3$-tension field along a Frenet
+/-- Principal-normal component (Eq. (2.13)) of the $3$-tension field along a Frenet
 curve $\gamma$ in `Sol`. -/
 @[expose] def triharmonicEqN (γ : ℝ → Sol) (U : Set ℝ) (s : ℝ) : ℝ :=
   let κ := solGeodesicCurvature γ U
@@ -617,7 +616,7 @@ curve $\gamma$ in `Sol`. -/
     2 * iteratedDeriv 2 κ s * (1 - B3 ^ 2 + 3 * τ s ^ 2) + iteratedDeriv 2 κ s +
     2 * κ s ^ 3 * (1 - 2 * B3 ^ 2 + τ s ^ 2) + κ s ^ 5
 
-/-- Binormal component (`\label{Tau3-EqB}`) of the $3$-tension field along a Frenet curve
+/-- Binormal component (Eq. (2.14)) of the $3$-tension field along a Frenet curve
 $\gamma$ in `Sol`. -/
 @[expose] def triharmonicEqB (γ : ℝ → Sol) (U : Set ℝ) (s : ℝ) : ℝ :=
   let κ := solGeodesicCurvature γ U
@@ -676,7 +675,7 @@ theorem triharmonicEqB_def (γ : ℝ → Sol) (U : Set ℝ) (s : ℝ) :
   rfl
 
 /-- Explicit Frenet-frame decomposition of the $3$-tension field $\tau_3(\gamma)$ along a
-Frenet curve in `Sol` (`\label{Proptau3-explicit}`). -/
+Frenet curve in `Sol` (Proposition 2.1). -/
 theorem IsSolFrenetCurveOn.curveTritensionWithin_eq_frenet {γ : ℝ → Sol} {U : Set ℝ}
     (hγ : IsSolFrenetCurveOn γ U) {s : ℝ} (hs : s ∈ U) :
     curveTritensionWithin solModelWithCorners solLeviCivita γ U s =
@@ -809,10 +808,10 @@ theorem IsSolFrenetCurveOn.curveTritensionWithin_eq_frenet {γ : ℝ → Sol} {U
       mul_one, mul_zero, add_zero, zero_add, triharmonicEqB]
     ring
 
-/-- **Proposition `\ref{Proptau3-explicit}`**: A Frenet curve $\gamma$ on an open interval
+/-- **Proposition 2.1**: A Frenet curve $\gamma$ on an open interval
 $U \subseteq \mathbb{R}$ in `Sol` is proper triharmonic if and only if the three scalar ODEs
-`triharmonicEqT` (`\label{Tau3-EqT}`), `triharmonicEqN` (`\label{Tau3-EqN}`), and
-`triharmonicEqB` (`\label{Tau3-EqB}`) vanish identically on $U$. -/
+`triharmonicEqT` (Eq. (2.12)), `triharmonicEqN` (Eq. (2.13)), and
+`triharmonicEqB` (Eq. (2.14)) vanish identically on $U$. -/
 theorem IsSolFrenetCurveOn.isProperTriharmonicCurveWithin_iff_frenet {γ : ℝ → Sol} {U : Set ℝ}
     (hγ : IsSolFrenetCurveOn γ U) (hU : U.Nonempty) :
     IsProperTriharmonicCurveWithin solModelWithCorners solLeviCivita γ U ↔
@@ -865,7 +864,7 @@ theorem IsSolFrenetCurveOn.isProperTriharmonicCurveWithin_iff_frenet {γ : ℝ �
         rw [solGeodesicCurvature_def, h0, norm_zero]
       linarith [hγ.curvature_pos s₀ hs₀]
 
-/-- Global specialization of Proposition `\ref{Proptau3-explicit}` to curves defined on all of
+/-- Global specialization of Proposition 2.1 to curves defined on all of
 $\mathbb{R}$. -/
 theorem IsSolFrenetCurveOn.isProperTriharmonicCurve_iff_frenet {γ : ℝ → Sol}
     (hγ : IsSolFrenetCurveOn γ Set.univ) :

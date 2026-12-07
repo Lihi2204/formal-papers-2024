@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted from: Maciej Radziejewski, "Forbidden conductors and sequences of ±1s",
-   arXiv:2408.10385 (v1), https://arxiv.org/abs/2408.10385v1 (DOI: 10.7169/facm/2121;
+   arXiv:2408.10385 (v2), https://arxiv.org/abs/2408.10385v2 (DOI: 10.7169/facm/2121;
    Funct. Approx. Comment. Math. 71(1): 127-136, 2024). Copyright (c) 2024 Maciej
    Radziejewski, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties
@@ -20,7 +20,7 @@ import Papers.arxiv_2408_10385.LongChain
 # Positive Accumulation Points of Forbidden Rational Conductors
 
 This module formalizes Theorem 2 and Section 4 (*Proof of Theorem 2*) of Maciej Radziejewski,
-*Forbidden conductors and sequences of $\pm 1$s* (`arXiv:2408.10385v1`), establishing that the set
+*Forbidden conductors and sequences of $\pm 1$s* (`arXiv:2408.10385v2`), establishing that the set
 of forbidden rational conductors accumulates at $\frac{3 - \sqrt{5}}{2}$ and
 $\frac{3 + \sqrt{5}}{2}$ via quadratic units in $\mathbb{Z}[\frac{1 + \sqrt{5}}{2}]$, and proving
 that no general length-$5$ non-zero proper loop can yield an accumulation point above

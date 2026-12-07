@@ -1,9 +1,13 @@
+/-
+Copyright (c) 2026 The Formal Papers contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+-/
 module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nguyen Van Tuyen, Liguo Jiao, Vu Hong Quan,
    Duong Thi Viet An, "Approximate optimality conditions and sensitivity analysis in nearly
-   convex optimization", arXiv:2410.04710, https://arxiv.org/abs/2410.04710. Original paper
+   convex optimization", arXiv:2410.04710v1, https://arxiv.org/abs/2410.04710. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +24,7 @@ public import Papers.arxiv_2410_04710.Conjugate
 # $\varepsilon$-Subdifferential and $\varepsilon$-Coderivative Calculus Rules (Section 2)
 
 This module formalizes the remaining main results of Section 2 of
-Tuyen, Jiao, Quan, and An (`arXiv:2410.04710`):
+Tuyen, Jiao, Quan, and An (`arXiv:2410.04710v1`):
 - `epsSubdifferential_nonempty`: nonemptiness of $\partial_\varepsilon \varphi(\bar x)$ at points
   $\bar x \in \mathrm{ri}(\mathrm{dom} \varphi)$ for $\varepsilon \ge 0$
   (Proposition 2.2);
@@ -195,7 +199,7 @@ private lemma mem_epsSubdifferential_iff_fenchelConjugate {φ : E → EReal}
         rw [innerₗ_apply_apply, innerₗ_apply_apply, ← inner_sub_left, real_inner_comm]
       linarith
 
-/-- **Theorem 2.1 (`\label{sum-rule}`)**: Let $\varphi_1, \varphi_2 : E \to \overline{\mathbb{R}}$
+/-- **Theorem 2.1**: Let $\varphi_1, \varphi_2 : E \to \overline{\mathbb{R}}$
 be proper nearly convex functions and $\varepsilon \ge 0$. Under the qualification condition
 $\mathrm{ri}(\mathrm{dom}\varphi_1) \cap
 \mathrm{ri}(\mathrm{dom}\varphi_2) \ne \emptyset$, the sum $\varphi_1 + \varphi_2$
@@ -296,7 +300,7 @@ theorem epsSubdifferential_add_eq {φ₁ φ₂ : E → EReal}
     rw [inner_add_left]
     linarith
 
-/-- **Corollary 2.1 (`\label{exact_sum_rule}`)**: Exact Moreau–Rockafellar subdifferential sum rule
+/-- **Corollary 2.1 (eq. (8))**: Exact Moreau–Rockafellar subdifferential sum rule
 for proper nearly convex functions under $\mathrm{ri}(\mathrm{dom}\varphi_1) \cap
 \mathrm{ri}(\mathrm{dom}\varphi_2) \ne \emptyset$. -/
 theorem subdifferential_add_eq_of_nearlyConvex {φ₁ φ₂ : E → EReal}
@@ -323,7 +327,7 @@ theorem subdifferential_add_eq_of_nearlyConvex {φ₁ φ₂ : E → EReal}
     rw [← epsSubdifferential_zero_eq_subdifferential] at hξ₁ hξ₂
     exact ⟨0, le_rfl, 0, le_rfl, add_zero 0, ξ₁, hξ₁, ξ₂, hξ₂, rfl⟩
 
-/-- **Corollary 2.2 (`\label{normal_rule}`)**: Binary intersection rule for $\varepsilon$-normal
+/-- **Corollary 2.2**: Binary intersection rule for $\varepsilon$-normal
 sets of nearly convex sets under $\mathrm{ri}\Omega_1 \cap \mathrm{ri}\Omega_2 \ne
 \emptyset$. -/
 theorem epsNormalSet_inter_eq {Ω₁ Ω₂ : Set E}
@@ -533,7 +537,7 @@ private lemma mem_epsNormalSet_liftedGraph₂_iff {G₂ : E → Set F} {δ : ℝ
     simp only [inner_neg_left, sub_neg_eq_add] at h1
     exact h1
 
-/-- **Corollary 2.3 (`\label{coder-sum-rule}`)**: Sum rule for $\varepsilon$-coderivatives of
+/-- **Corollary 2.3 (eq. (10))**: Sum rule for $\varepsilon$-coderivatives of
 nearly convex set-valued mappings under $\mathrm{ri}(\mathrm{dom} F_1) \cap
 \mathrm{ri}(\mathrm{dom} F_2) \ne \emptyset$. -/
 theorem epsCoderivative_add_eq {F₁ F₂ : E → Set F}
@@ -711,7 +715,7 @@ theorem epsCoderivative_add_eq {F₁ F₂ : E → Set F}
         ext <;> simp [hu_eq]
       · simp
 
-/-- **Theorem 2.2 (`\label{inter_formula}`)**: Let $F_0, \dots, F_p : E \to \mathrm{Set} F$
+/-- **Theorem 2.2 (eq. (13))**: Let $F_0, \dots, F_p : E \to \mathrm{Set} F$
 be nearly convex set-valued mappings and $F_\cap(x) = \bigcap_{i=0}^p F_i(x)$. Under the
 qualification condition $\bigcap_{i=0}^p \mathrm{ri}(\mathrm{gph} F_i) \ne \emptyset$,
 $F_\cap$ is nearly convex and for any $\varepsilon \ge 0$, $(\bar x, \bar y) \in

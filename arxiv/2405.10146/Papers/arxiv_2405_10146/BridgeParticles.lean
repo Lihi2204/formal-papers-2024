@@ -19,7 +19,7 @@ public import Papers.arxiv_2405_10146.Framework
 Formalizes the auxiliary bridge particle estimates from Section 5
 together with $L^{\ge 2}$ propagation and level/sample-count asymptotic helpers from Section 4
 of Arne Bouillon, Toon Ingelaere, and Giovanni Samaey, *Single-ensemble multilevel Monte Carlo for
-discrete ensemble Kalman methods* (`arXiv:2405.10146v1`, `ms.tex`):
+discrete ensemble Kalman methods* (`arXiv:2405.10146v2`, `ms.tex`):
 
 1. **$L^{\ge 2}$ propagation**: inductive closure of `MemLpGeTwo` for `meanFieldParticle`,
    `auxParticle`, and their forward-model evaluations.
@@ -50,11 +50,11 @@ discrete ensemble Kalman methods* (`arXiv:2405.10146v1`, `ms.tex`):
 ## Source correspondence
 
 Anchored to `ms.tex`, Sections 4 and 5:
-* `\label{lmm:apdx-proof-sl:bars}`: `meanFieldParticle_sub_auxParticle_le`,
+* Lemma 1 (`ms.tex:326`): `meanFieldParticle_sub_auxParticle_le`,
   `meanFieldParticle_sub_auxParticle_le_uniform`.
-* `\label{cor:apdx-proof-sl:bars}`: `auxParticle_succ_sub_auxParticle_le`.
-* `\label{lmm:apdx-proof-sl:aux}`: `theta_auxParticle_sub_meanField_le`.
-* `\label{eq:thm:frame:ml:choices}`, `\label{eq:lmm:frame:sl:choices}`:
+* Corollary 1 (`ms.tex:341`): `auxParticle_succ_sub_auxParticle_le`.
+* Lemma 3 (`ms.tex:370`): `theta_auxParticle_sub_meanField_le`.
+* Equation (16) (`ms.tex:270`) and Equation (19) (`ms.tex:295`):
   `rpow_neg_half_beta_mlNumLevels_asymptoticEquiv`, `rpow_gamma_mlNumLevels_asymptoticEquiv`,
   `mlNumLevels_cast_asymptoticEquiv`, `one_le_mlSampleCountIdeal`,
   `mlSampleCount_bounds_of_le_mlNumLevels`.
@@ -109,6 +109,49 @@ theorem memLpGeTwo_evalModel_approx_of_id {Ω : Type u} [MeasurableSpace Ω] {du
   have hb := hbound Ω P id (MeasurePreserving.id P) hu hu hball hball ℓ
   exact ⟨hb.1, hb.2.1⟩
 
+/-- Inductive $L^{\ge 2}$ propagation for `meanFieldParticleStep` and its forward evaluation
+`evalModel (G n) id (meanFieldParticleStep ... n)`. -/
+theorem memLpGeTwo_meanFieldParticleStep_and_eval {Ω : Type u} [MeasurableSpace Ω]
+    {du dg dξ : ℕ} {Eθ : Type*} [NormedAddCommGroup Eθ] {P : Measure Ω} [IsProbabilityMeasure P]
+    {G : ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {G_approx : ℕ → ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {cost : ℕ → ℝ} {β γ : ℝ}
+    {IsAdmissible : (EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)) → Prop}
+    {Sθ : ℕ → Eθ → Prop}
+    {Θ : (Ω → EuclideanSpace ℝ (Fin du)) → (Ω → EuclideanSpace ℝ (Fin dg)) → Eθ}
+    {Ψ : ℕ → EuclideanSpace ℝ (Fin du) → EuclideanSpace ℝ (Fin dg) → Eθ →
+      EuclideanSpace ℝ (Fin dξ) → EuclideanSpace ℝ (Fin du)}
+    {N : ℕ} {u₀ : Ω → EuclideanSpace ℝ (Fin du)} {ξ : ℕ → Ω → EuclideanSpace ℝ (Fin dξ)}
+    (hG : ∀ n ≤ N, IsModelHierarchy P (G n) (G_approx n) cost β γ)
+    (hG_adm : ∀ n ≤ N, IsAdmissible (G n))
+    (hΨ : IsUpdateLipschitzOn P IsAdmissible Sθ Ψ N)
+    (hu₀ : MemLpGeTwo P u₀)
+    (hξ : ∀ n < N, HasLaw (ξ n) (stdGaussian (EuclideanSpace ℝ (Fin dξ))) P) :
+    ∀ n ≤ N,
+      MemLpGeTwo P (meanFieldParticleStep G Θ Ψ u₀ ξ n) ∧
+        MemLpGeTwo P (evalModel (G n) id (meanFieldParticleStep G Θ Ψ u₀ ξ n)) := by
+  intro n hn
+  induction n with
+  | zero =>
+      refine ⟨hu₀, (memLpGeTwo_evalModel_approx_of_id (hG 0 hn) hu₀ 0).2⟩
+  | succ k ih =>
+      have hk_le : k ≤ N := Nat.le_of_succ_le hn
+      have hk_lt : k < N := hn
+      obtain ⟨hu_k, hgu_k⟩ := ih hk_le
+      have hsucc : MemLpGeTwo P (meanFieldParticleStep G Θ Ψ u₀ ξ (k + 1)) := by
+        have hstep := hΨ.1 hk_lt Ω P id (MeasurePreserving.id P) (hG_adm k hk_le) hu_k hgu_k
+          (MemLpGeTwo.const (Θ (meanFieldParticleStep G Θ Ψ u₀ ξ k)
+            (evalModel (G k) id (meanFieldParticleStep G Θ Ψ u₀ ξ k))))
+          (hξ k hk_lt)
+        have heq : meanFieldParticleStep G Θ Ψ u₀ ξ (k + 1) = fun ω' ↦
+            Ψ k (meanFieldParticleStep G Θ Ψ u₀ ξ k ω')
+              (evalModel (G k) id (meanFieldParticleStep G Θ Ψ u₀ ξ k) ω')
+              (Θ (meanFieldParticleStep G Θ Ψ u₀ ξ k)
+                (evalModel (G k) id (meanFieldParticleStep G Θ Ψ u₀ ξ k)))
+              (ξ k ω') := funext (meanFieldParticleStep_succ G Θ Ψ u₀ ξ k)
+        rwa [heq]
+      exact ⟨hsucc, (memLpGeTwo_evalModel_approx_of_id (hG (k + 1) hn) hsucc 0).2⟩
+
 /-- Inductive $L^{\ge 2}$ propagation for `meanFieldParticle` and its forward evaluation
 `evalModel G id (meanFieldParticle ...)`. -/
 theorem memLpGeTwo_meanFieldParticle_and_eval {Ω : Type u} [MeasurableSpace Ω]
@@ -128,28 +171,30 @@ theorem memLpGeTwo_meanFieldParticle_and_eval {Ω : Type u} [MeasurableSpace Ω]
     (hξ : ∀ n < N, HasLaw (ξ n) (stdGaussian (EuclideanSpace ℝ (Fin dξ))) P) :
     ∀ n ≤ N,
       MemLpGeTwo P (meanFieldParticle G Θ Ψ u₀ ξ n) ∧
-        MemLpGeTwo P (evalModel G id (meanFieldParticle G Θ Ψ u₀ ξ n)) := by
-  intro n hn
-  induction n with
-  | zero =>
-      refine ⟨hu₀, (memLpGeTwo_evalModel_approx_of_id hG hu₀ 0).2⟩
-  | succ k ih =>
-      have hk_le : k ≤ N := Nat.le_of_succ_le hn
-      have hk_lt : k < N := hn
-      obtain ⟨hu_k, hgu_k⟩ := ih hk_le
-      have hsucc : MemLpGeTwo P (meanFieldParticle G Θ Ψ u₀ ξ (k + 1)) := by
-        have hstep := hΨ.1 hk_lt Ω P id (MeasurePreserving.id P) hG_adm hu_k hgu_k
-          (MemLpGeTwo.const (Θ (meanFieldParticle G Θ Ψ u₀ ξ k)
-            (evalModel G id (meanFieldParticle G Θ Ψ u₀ ξ k))))
-          (hξ k hk_lt)
-        have heq : meanFieldParticle G Θ Ψ u₀ ξ (k + 1) = fun ω' ↦
-            Ψ k (meanFieldParticle G Θ Ψ u₀ ξ k ω')
-              (evalModel G id (meanFieldParticle G Θ Ψ u₀ ξ k) ω')
-              (Θ (meanFieldParticle G Θ Ψ u₀ ξ k)
-                (evalModel G id (meanFieldParticle G Θ Ψ u₀ ξ k)))
-              (ξ k ω') := funext (meanFieldParticle_succ G Θ Ψ u₀ ξ k)
-        rwa [heq]
-      exact ⟨hsucc, (memLpGeTwo_evalModel_approx_of_id hG hsucc 0).2⟩
+        MemLpGeTwo P (evalModel G id (meanFieldParticle G Θ Ψ u₀ ξ n)) :=
+  memLpGeTwo_meanFieldParticleStep_and_eval (G_approx := fun _ ↦ G_approx)
+    (fun _ _ ↦ hG) (fun _ _ ↦ hG_adm) hΨ hu₀ hξ
+
+/-- $L^{\ge 2}$ propagation for `meanFieldParticleStep` up to horizon `N`. -/
+theorem memLpGeTwo_meanFieldParticleStep {Ω : Type u} [MeasurableSpace Ω] {du dg dξ : ℕ}
+    {Eθ : Type*} [NormedAddCommGroup Eθ] {P : Measure Ω} [IsProbabilityMeasure P]
+    {G : ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {G_approx : ℕ → ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {cost : ℕ → ℝ} {β γ : ℝ}
+    {IsAdmissible : (EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)) → Prop}
+    {Sθ : ℕ → Eθ → Prop}
+    {Θ : (Ω → EuclideanSpace ℝ (Fin du)) → (Ω → EuclideanSpace ℝ (Fin dg)) → Eθ}
+    {Ψ : ℕ → EuclideanSpace ℝ (Fin du) → EuclideanSpace ℝ (Fin dg) → Eθ →
+      EuclideanSpace ℝ (Fin dξ) → EuclideanSpace ℝ (Fin du)}
+    {N : ℕ} {u₀ : Ω → EuclideanSpace ℝ (Fin du)} {ξ : ℕ → Ω → EuclideanSpace ℝ (Fin dξ)}
+    (hG : ∀ n ≤ N, IsModelHierarchy P (G n) (G_approx n) cost β γ)
+    (hG_adm : ∀ n ≤ N, IsAdmissible (G n))
+    (hΨ : IsUpdateLipschitzOn P IsAdmissible Sθ Ψ N)
+    (hu₀ : MemLpGeTwo P u₀)
+    (hξ : ∀ n < N, HasLaw (ξ n) (stdGaussian (EuclideanSpace ℝ (Fin dξ))) P)
+    {n : ℕ} (hn : n ≤ N) :
+    MemLpGeTwo P (meanFieldParticleStep G Θ Ψ u₀ ξ n) :=
+  (memLpGeTwo_meanFieldParticleStep_and_eval hG hG_adm hΨ hu₀ hξ n hn).1
 
 /-- $L^{\ge 2}$ propagation for `meanFieldParticle` up to horizon `N`. -/
 theorem memLpGeTwo_meanFieldParticle {Ω : Type u} [MeasurableSpace Ω] {du dg dξ : ℕ}
@@ -171,6 +216,27 @@ theorem memLpGeTwo_meanFieldParticle {Ω : Type u} [MeasurableSpace Ω] {du dg d
     MemLpGeTwo P (meanFieldParticle G Θ Ψ u₀ ξ n) :=
   (memLpGeTwo_meanFieldParticle_and_eval hG hG_adm hΨ hu₀ hξ n hn).1
 
+/-- $L^{\ge 2}$ propagation for `evalModel (G n) id (meanFieldParticleStep ... n)` up to `N`. -/
+theorem memLpGeTwo_evalModel_meanFieldParticleStep {Ω : Type u} [MeasurableSpace Ω]
+    {du dg dξ : ℕ} {Eθ : Type*} [NormedAddCommGroup Eθ] {P : Measure Ω} [IsProbabilityMeasure P]
+    {G : ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {G_approx : ℕ → ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {cost : ℕ → ℝ} {β γ : ℝ}
+    {IsAdmissible : (EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)) → Prop}
+    {Sθ : ℕ → Eθ → Prop}
+    {Θ : (Ω → EuclideanSpace ℝ (Fin du)) → (Ω → EuclideanSpace ℝ (Fin dg)) → Eθ}
+    {Ψ : ℕ → EuclideanSpace ℝ (Fin du) → EuclideanSpace ℝ (Fin dg) → Eθ →
+      EuclideanSpace ℝ (Fin dξ) → EuclideanSpace ℝ (Fin du)}
+    {N : ℕ} {u₀ : Ω → EuclideanSpace ℝ (Fin du)} {ξ : ℕ → Ω → EuclideanSpace ℝ (Fin dξ)}
+    (hG : ∀ n ≤ N, IsModelHierarchy P (G n) (G_approx n) cost β γ)
+    (hG_adm : ∀ n ≤ N, IsAdmissible (G n))
+    (hΨ : IsUpdateLipschitzOn P IsAdmissible Sθ Ψ N)
+    (hu₀ : MemLpGeTwo P u₀)
+    (hξ : ∀ n < N, HasLaw (ξ n) (stdGaussian (EuclideanSpace ℝ (Fin dξ))) P)
+    {n : ℕ} (hn : n ≤ N) :
+    MemLpGeTwo P (evalModel (G n) id (meanFieldParticleStep G Θ Ψ u₀ ξ n)) :=
+  (memLpGeTwo_meanFieldParticleStep_and_eval hG hG_adm hΨ hu₀ hξ n hn).2
+
 /-- $L^{\ge 2}$ propagation for `evalModel G id (meanFieldParticle ... n)` up to horizon `N`. -/
 theorem memLpGeTwo_evalModel_meanFieldParticle {Ω : Type u} [MeasurableSpace Ω]
     {du dg dξ : ℕ} {Eθ : Type*} [NormedAddCommGroup Eθ] {P : Measure Ω} [IsProbabilityMeasure P]
@@ -190,6 +256,51 @@ theorem memLpGeTwo_evalModel_meanFieldParticle {Ω : Type u} [MeasurableSpace Ω
     {n : ℕ} (hn : n ≤ N) :
     MemLpGeTwo P (evalModel G id (meanFieldParticle G Θ Ψ u₀ ξ n)) :=
   (memLpGeTwo_meanFieldParticle_and_eval hG hG_adm hΨ hu₀ hξ n hn).2
+
+/-- Inductive $L^{\ge 2}$ propagation for `auxParticleStep` and its forward evaluation
+`evalModel (G_approx n ℓ) id (auxParticleStep ... ℓ n)` across all levels `ℓ` and `n ≤ N`. -/
+theorem memLpGeTwo_auxParticleStep_and_eval {Ω : Type u} [MeasurableSpace Ω]
+    {du dg dξ : ℕ} {Eθ : Type*} [NormedAddCommGroup Eθ] {P : Measure Ω} [IsProbabilityMeasure P]
+    {G : ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {G_approx : ℕ → ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {cost : ℕ → ℝ} {β γ : ℝ}
+    {IsAdmissible : (EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)) → Prop}
+    {Sθ : ℕ → Eθ → Prop}
+    {Θ : (Ω → EuclideanSpace ℝ (Fin du)) → (Ω → EuclideanSpace ℝ (Fin dg)) → Eθ}
+    {Ψ : ℕ → EuclideanSpace ℝ (Fin du) → EuclideanSpace ℝ (Fin dg) → Eθ →
+      EuclideanSpace ℝ (Fin dξ) → EuclideanSpace ℝ (Fin du)}
+    {N : ℕ} {u₀ : Ω → EuclideanSpace ℝ (Fin du)} {ξ : ℕ → Ω → EuclideanSpace ℝ (Fin dξ)}
+    (hG : ∀ n ≤ N, IsModelHierarchy P (G n) (G_approx n) cost β γ)
+    (hGapprox_adm : ∀ n ≤ N, ∀ ℓ, IsAdmissible (G_approx n ℓ))
+    (hΨ : IsUpdateLipschitzOn P IsAdmissible Sθ Ψ N)
+    (hu₀ : MemLpGeTwo P u₀)
+    (hξ : ∀ n < N, HasLaw (ξ n) (stdGaussian (EuclideanSpace ℝ (Fin dξ))) P)
+    (ℓ : ℕ) :
+    ∀ n ≤ N,
+      MemLpGeTwo P (auxParticleStep G G_approx Θ Ψ u₀ ξ ℓ n) ∧
+        MemLpGeTwo P (evalModel (G_approx n ℓ) id (auxParticleStep G G_approx Θ Ψ u₀ ξ ℓ n)) := by
+  intro n hn
+  induction n with
+  | zero =>
+      refine ⟨hu₀, (memLpGeTwo_evalModel_approx_of_id (hG 0 hn) hu₀ ℓ).1⟩
+  | succ k ih =>
+      have hk_le : k ≤ N := Nat.le_of_succ_le hn
+      have hk_lt : k < N := hn
+      obtain ⟨hu_k, hgu_k⟩ := ih hk_le
+      have hsucc : MemLpGeTwo P (auxParticleStep G G_approx Θ Ψ u₀ ξ ℓ (k + 1)) := by
+        have hstep := hΨ.1 hk_lt Ω P id (MeasurePreserving.id P) (hGapprox_adm k hk_le ℓ)
+          hu_k hgu_k
+          (MemLpGeTwo.const (Θ (meanFieldParticleStep G Θ Ψ u₀ ξ k)
+            (evalModel (G k) id (meanFieldParticleStep G Θ Ψ u₀ ξ k))))
+          (hξ k hk_lt)
+        have heq : auxParticleStep G G_approx Θ Ψ u₀ ξ ℓ (k + 1) = fun ω' ↦
+            Ψ k (auxParticleStep G G_approx Θ Ψ u₀ ξ ℓ k ω')
+              (evalModel (G_approx k ℓ) id (auxParticleStep G G_approx Θ Ψ u₀ ξ ℓ k) ω')
+              (Θ (meanFieldParticleStep G Θ Ψ u₀ ξ k)
+                (evalModel (G k) id (meanFieldParticleStep G Θ Ψ u₀ ξ k)))
+              (ξ k ω') := funext (auxParticleStep_succ G G_approx Θ Ψ u₀ ξ ℓ k)
+        rwa [heq]
+      exact ⟨hsucc, (memLpGeTwo_evalModel_approx_of_id (hG (k + 1) hn) hsucc ℓ).1⟩
 
 /-- Inductive $L^{\ge 2}$ propagation for `auxParticle` and its forward evaluation
 `evalModel (G_approx ℓ) id (auxParticle ... ℓ n)` across all levels `ℓ` and times `n ≤ N`. -/
@@ -212,28 +323,30 @@ theorem memLpGeTwo_auxParticle_and_eval {Ω : Type u} [MeasurableSpace Ω]
     (ℓ : ℕ) :
     ∀ n ≤ N,
       MemLpGeTwo P (auxParticle G G_approx Θ Ψ u₀ ξ ℓ n) ∧
-        MemLpGeTwo P (evalModel (G_approx ℓ) id (auxParticle G G_approx Θ Ψ u₀ ξ ℓ n)) := by
-  intro n hn
-  induction n with
-  | zero =>
-      refine ⟨hu₀, (memLpGeTwo_evalModel_approx_of_id hG hu₀ ℓ).1⟩
-  | succ k ih =>
-      have hk_le : k ≤ N := Nat.le_of_succ_le hn
-      have hk_lt : k < N := hn
-      obtain ⟨hu_k, hgu_k⟩ := ih hk_le
-      have hsucc : MemLpGeTwo P (auxParticle G G_approx Θ Ψ u₀ ξ ℓ (k + 1)) := by
-        have hstep := hΨ.1 hk_lt Ω P id (MeasurePreserving.id P) (hGapprox_adm ℓ) hu_k hgu_k
-          (MemLpGeTwo.const (Θ (meanFieldParticle G Θ Ψ u₀ ξ k)
-            (evalModel G id (meanFieldParticle G Θ Ψ u₀ ξ k))))
-          (hξ k hk_lt)
-        have heq : auxParticle G G_approx Θ Ψ u₀ ξ ℓ (k + 1) = fun ω' ↦
-            Ψ k (auxParticle G G_approx Θ Ψ u₀ ξ ℓ k ω')
-              (evalModel (G_approx ℓ) id (auxParticle G G_approx Θ Ψ u₀ ξ ℓ k) ω')
-              (Θ (meanFieldParticle G Θ Ψ u₀ ξ k)
-                (evalModel G id (meanFieldParticle G Θ Ψ u₀ ξ k)))
-              (ξ k ω') := funext (auxParticle_succ G G_approx Θ Ψ u₀ ξ ℓ k)
-        rwa [heq]
-      exact ⟨hsucc, (memLpGeTwo_evalModel_approx_of_id hG hsucc ℓ).1⟩
+        MemLpGeTwo P (evalModel (G_approx ℓ) id (auxParticle G G_approx Θ Ψ u₀ ξ ℓ n)) :=
+  memLpGeTwo_auxParticleStep_and_eval (G := fun _ ↦ G) (fun _ _ ↦ hG)
+    (fun _ _ ↦ hGapprox_adm) hΨ hu₀ hξ ℓ
+
+/-- $L^{\ge 2}$ propagation for `auxParticleStep` up to horizon `N`. -/
+theorem memLpGeTwo_auxParticleStep {Ω : Type u} [MeasurableSpace Ω] {du dg dξ : ℕ}
+    {Eθ : Type*} [NormedAddCommGroup Eθ] {P : Measure Ω} [IsProbabilityMeasure P]
+    {G : ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {G_approx : ℕ → ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {cost : ℕ → ℝ} {β γ : ℝ}
+    {IsAdmissible : (EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)) → Prop}
+    {Sθ : ℕ → Eθ → Prop}
+    {Θ : (Ω → EuclideanSpace ℝ (Fin du)) → (Ω → EuclideanSpace ℝ (Fin dg)) → Eθ}
+    {Ψ : ℕ → EuclideanSpace ℝ (Fin du) → EuclideanSpace ℝ (Fin dg) → Eθ →
+      EuclideanSpace ℝ (Fin dξ) → EuclideanSpace ℝ (Fin du)}
+    {N : ℕ} {u₀ : Ω → EuclideanSpace ℝ (Fin du)} {ξ : ℕ → Ω → EuclideanSpace ℝ (Fin dξ)}
+    (hG : ∀ n ≤ N, IsModelHierarchy P (G n) (G_approx n) cost β γ)
+    (hGapprox_adm : ∀ n ≤ N, ∀ ℓ, IsAdmissible (G_approx n ℓ))
+    (hΨ : IsUpdateLipschitzOn P IsAdmissible Sθ Ψ N)
+    (hu₀ : MemLpGeTwo P u₀)
+    (hξ : ∀ n < N, HasLaw (ξ n) (stdGaussian (EuclideanSpace ℝ (Fin dξ))) P)
+    (ℓ : ℕ) {n : ℕ} (hn : n ≤ N) :
+    MemLpGeTwo P (auxParticleStep G G_approx Θ Ψ u₀ ξ ℓ n) :=
+  (memLpGeTwo_auxParticleStep_and_eval hG hGapprox_adm hΨ hu₀ hξ ℓ n hn).1
 
 /-- $L^{\ge 2}$ propagation for `auxParticle` up to horizon `N`. -/
 theorem memLpGeTwo_auxParticle {Ω : Type u} [MeasurableSpace Ω] {du dg dξ : ℕ}
@@ -255,6 +368,27 @@ theorem memLpGeTwo_auxParticle {Ω : Type u} [MeasurableSpace Ω] {du dg dξ : �
     (ℓ : ℕ) {n : ℕ} (hn : n ≤ N) :
     MemLpGeTwo P (auxParticle G G_approx Θ Ψ u₀ ξ ℓ n) :=
   (memLpGeTwo_auxParticle_and_eval hG hGapprox_adm hΨ hu₀ hξ ℓ n hn).1
+
+/-- $L^{\ge 2}$ propagation for `evalModel (G_approx n ℓ) id (auxParticleStep ... ℓ n)`. -/
+theorem memLpGeTwo_evalModel_auxParticleStep {Ω : Type u} [MeasurableSpace Ω] {du dg dξ : ℕ}
+    {Eθ : Type*} [NormedAddCommGroup Eθ] {P : Measure Ω} [IsProbabilityMeasure P]
+    {G : ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {G_approx : ℕ → ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {cost : ℕ → ℝ} {β γ : ℝ}
+    {IsAdmissible : (EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)) → Prop}
+    {Sθ : ℕ → Eθ → Prop}
+    {Θ : (Ω → EuclideanSpace ℝ (Fin du)) → (Ω → EuclideanSpace ℝ (Fin dg)) → Eθ}
+    {Ψ : ℕ → EuclideanSpace ℝ (Fin du) → EuclideanSpace ℝ (Fin dg) → Eθ →
+      EuclideanSpace ℝ (Fin dξ) → EuclideanSpace ℝ (Fin du)}
+    {N : ℕ} {u₀ : Ω → EuclideanSpace ℝ (Fin du)} {ξ : ℕ → Ω → EuclideanSpace ℝ (Fin dξ)}
+    (hG : ∀ n ≤ N, IsModelHierarchy P (G n) (G_approx n) cost β γ)
+    (hGapprox_adm : ∀ n ≤ N, ∀ ℓ, IsAdmissible (G_approx n ℓ))
+    (hΨ : IsUpdateLipschitzOn P IsAdmissible Sθ Ψ N)
+    (hu₀ : MemLpGeTwo P u₀)
+    (hξ : ∀ n < N, HasLaw (ξ n) (stdGaussian (EuclideanSpace ℝ (Fin dξ))) P)
+    (ℓ : ℕ) {n : ℕ} (hn : n ≤ N) :
+    MemLpGeTwo P (evalModel (G_approx n ℓ) id (auxParticleStep G G_approx Θ Ψ u₀ ξ ℓ n)) :=
+  (memLpGeTwo_auxParticleStep_and_eval hG hGapprox_adm hΨ hu₀ hξ ℓ n hn).2
 
 /-- $L^{\ge 2}$ propagation for `evalModel (G_approx ℓ) id (auxParticle ... ℓ n)`. -/
 theorem memLpGeTwo_evalModel_auxParticle {Ω : Type u} [MeasurableSpace Ω] {du dg dξ : ℕ}
@@ -301,10 +435,10 @@ private lemma exists_nat_two_rpow_neg_half_beta_le {β δ : ℝ} (hβ : 0 < β) 
   rw [Real.dist_eq, sub_zero, abs_of_nonneg (Real.rpow_nonneg zero_le_two _)] at hd
   exact hd.le
 
-private lemma auxParticle_sub_meanField_inductive {Ω : Type u} [MeasurableSpace Ω]
+private lemma auxParticleStep_sub_meanFieldStep_inductive {Ω : Type u} [MeasurableSpace Ω]
     {du dg dξ : ℕ} {Eθ : Type*} [NormedAddCommGroup Eθ] {P : Measure Ω} [IsProbabilityMeasure P]
-    {G : EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
-    {G_approx : ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {G : ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {G_approx : ℕ → ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
     {cost : ℕ → ℝ} {β γ : ℝ}
     {IsAdmissible : (EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)) → Prop}
     {Sθ : ℕ → Eθ → Prop}
@@ -312,23 +446,24 @@ private lemma auxParticle_sub_meanField_inductive {Ω : Type u} [MeasurableSpace
     {Ψ : ℕ → EuclideanSpace ℝ (Fin du) → EuclideanSpace ℝ (Fin dg) → Eθ →
       EuclideanSpace ℝ (Fin dξ) → EuclideanSpace ℝ (Fin du)}
     {N : ℕ} {u₀ : Ω → EuclideanSpace ℝ (Fin du)} {ξ : ℕ → Ω → EuclideanSpace ℝ (Fin dξ)}
-    (hG : IsModelHierarchy P G G_approx cost β γ) (hG_adm : IsAdmissible G)
-    (hGapprox_adm : ∀ ℓ, IsAdmissible (G_approx ℓ))
+    (hG : ∀ n ≤ N, IsModelHierarchy P (G n) (G_approx n) cost β γ)
+    (hG_adm : ∀ n ≤ N, IsAdmissible (G n))
+    (hGapprox_adm : ∀ n ≤ N, ∀ ℓ, IsAdmissible (G_approx n ℓ))
     (hΨ : IsUpdateLipschitzOn P IsAdmissible Sθ Ψ N)
-    (hSθ : ∀ n < N, Sθ n (Θ (meanFieldParticle G Θ Ψ u₀ ξ n)
-      (evalModel G id (meanFieldParticle G Θ Ψ u₀ ξ n))))
+    (hSθ : ∀ n < N, Sθ n (Θ (meanFieldParticleStep G Θ Ψ u₀ ξ n)
+      (evalModel (G n) id (meanFieldParticleStep G Θ Ψ u₀ ξ n))))
     (hu₀ : MemLpGeTwo P u₀)
     (hξ : ∀ n < N, HasLaw (ξ n) (stdGaussian (EuclideanSpace ℝ (Fin dξ))) P) :
     ∀ n ≤ N, ∀ p : ℝ, 2 ≤ p → ∃ ℓ₀ : ℕ, ∃ C > (0 : ℝ), ∀ ℓ ≥ ℓ₀,
-      rvLpNorm P p (meanFieldParticle G Θ Ψ u₀ ξ n -
-        auxParticle G G_approx Θ Ψ u₀ ξ ℓ n) ≤ C * (2 : ℝ) ^ (-β * (ℓ : ℝ) / 2) := by
+      rvLpNorm P p (meanFieldParticleStep G Θ Ψ u₀ ξ n -
+        auxParticleStep G G_approx Θ Ψ u₀ ξ ℓ n) ≤ C * (2 : ℝ) ^ (-β * (ℓ : ℝ) / 2) := by
   intro n hn
-  have ⟨hβ, _, hmod⟩ := hG
   induction n with
   | zero =>
       intro p hp
       refine ⟨0, 1, zero_lt_one, fun ℓ _ ↦ ?_⟩
-      have h0 : meanFieldParticle G Θ Ψ u₀ ξ 0 - auxParticle G G_approx Θ Ψ u₀ ξ ℓ 0 = 0 := by
+      have h0 : meanFieldParticleStep G Θ Ψ u₀ ξ 0 -
+          auxParticleStep G G_approx Θ Ψ u₀ ξ ℓ 0 = 0 := by
         ext ω i; simp
       rw [h0, rvLpNorm_zero (by linarith), one_mul]
       exact Real.rpow_nonneg zero_le_two _
@@ -336,12 +471,13 @@ private lemma auxParticle_sub_meanField_inductive {Ω : Type u} [MeasurableSpace
       intro p hp
       have hk_le : k ≤ N := Nat.le_of_succ_le hn
       have hk_lt : k < N := hn
-      let uBar := meanFieldParticle G Θ Ψ u₀ ξ k
-      let guBar := evalModel G id uBar
+      obtain ⟨hβ, _, hmod⟩ := hG k hk_le
+      let uBar := meanFieldParticleStep G Θ Ψ u₀ ξ k
+      let guBar := evalModel (G k) id uBar
       let θBar := Θ uBar guBar
-      have huBar : MemLpGeTwo P uBar := memLpGeTwo_meanFieldParticle hG hG_adm hΨ hu₀ hξ hk_le
+      have huBar : MemLpGeTwo P uBar := memLpGeTwo_meanFieldParticleStep hG hG_adm hΨ hu₀ hξ hk_le
       have hguBar : MemLpGeTwo P guBar :=
-        memLpGeTwo_evalModel_meanFieldParticle hG hG_adm hΨ hu₀ hξ hk_le
+        memLpGeTwo_evalModel_meanFieldParticleStep hG hG_adm hΨ hu₀ hξ hk_le
       obtain ⟨dψ, hdψ, cψ, hcψ, rψ, hrψ, hΨ_loc⟩ :=
         hΨ.2 huBar (MemLpGeTwo.const θBar) p hp
       obtain ⟨dg₁, hdg₁, c₁, hc₁, _, _, c₃, hc₃, _, _, r₁, hr₁, hG_loc⟩ :=
@@ -355,11 +491,12 @@ private lemma auxParticle_sub_meanField_inductive {Ω : Type u} [MeasurableSpace
       refine ⟨max ℓ₁ ℓ₂, cψ * ((1 + c₁) * C₁ + c₃), by positivity, fun ℓ hℓ ↦ ?_⟩
       have hℓ1 : ℓ₁ ≤ ℓ := le_trans (le_max_left _ _) hℓ
       have hℓ2 : ℓ₂ ≤ ℓ := le_trans (le_max_right _ _) hℓ
-      let uAux := auxParticle G G_approx Θ Ψ u₀ ξ ℓ k
-      let guAux := evalModel (G_approx ℓ) id uAux
-      have huAux : MemLpGeTwo P uAux := memLpGeTwo_auxParticle hG hGapprox_adm hΨ hu₀ hξ ℓ hk_le
+      let uAux := auxParticleStep G G_approx Θ Ψ u₀ ξ ℓ k
+      let guAux := evalModel (G_approx k ℓ) id uAux
+      have huAux : MemLpGeTwo P uAux :=
+        memLpGeTwo_auxParticleStep hG hGapprox_adm hΨ hu₀ hξ ℓ hk_le
       have hguAux : MemLpGeTwo P guAux :=
-        memLpGeTwo_evalModel_auxParticle hG hGapprox_adm hΨ hu₀ hξ ℓ hk_le
+        memLpGeTwo_evalModel_auxParticleStep hG hGapprox_adm hΨ hu₀ hξ ℓ hk_le
       have hdiff_eff : rvLpNorm P r_eff (uBar - uAux) ≤ C₁ * (2 : ℝ) ^ (-β * (ℓ : ℝ) / 2) :=
         hIH ℓ hℓ1
       have hball_eff : rvLpNorm P r_eff (uBar - uAux) ≤ d_eff := by
@@ -384,27 +521,28 @@ private lemma auxParticle_sub_meanField_inductive {Ω : Type u} [MeasurableSpace
       have hball_θ : rvLpNorm P rψ ((fun _ ↦ θBar) - (fun _ ↦ θBar) ∘ id) ≤ dψ := by
         have h0 : (fun _ : Ω ↦ θBar) - (fun _ : Ω ↦ θBar) ∘ id = 0 := by ext ω; simp
         rw [h0, rvLpNorm_zero (by linarith)]; exact hdψ.le
-      have hΨ_step := hΨ_loc Ω P id (MeasurePreserving.id P) hk_lt hG_adm (hGapprox_adm ℓ)
-        huBar huAux hguBar hguAux (hSθ k hk_lt) (MemLpGeTwo.const θBar) (hξ k hk_lt)
-        hball_self_ψ hball_ψ hball_θ hball_θ
+      have hΨ_step := hΨ_loc Ω P id (MeasurePreserving.id P) hk_lt (hG_adm k hk_le)
+        (hGapprox_adm k hk_le ℓ) huBar huAux hguBar hguAux (hSθ k hk_lt) (MemLpGeTwo.const θBar)
+        (hξ k hk_lt) hball_self_ψ hball_ψ hball_θ hball_θ
       have hG_step := hG_loc Ω P id (MeasurePreserving.id P) huBar huAux hball_self_G hball_G ℓ
       have hgu_diff : rvLpNorm P rψ (guBar - guAux) ≤
           c₁ * rvLpNorm P r₁ (uBar - uAux) + c₃ * (2 : ℝ) ^ (-β * (ℓ : ℝ) / 2) := by
         have htri : rvLpNorm P rψ (guBar - guAux) ≤
-            rvLpNorm P rψ (evalModel G id uBar - evalModel (G_approx ℓ) id uBar) +
-            rvLpNorm P rψ (evalModel (G_approx ℓ) id uBar - evalModel (G_approx ℓ) id uAux) := by
+            rvLpNorm P rψ (evalModel (G k) id uBar - evalModel (G_approx k ℓ) id uBar) +
+            rvLpNorm P rψ
+              (evalModel (G_approx k ℓ) id uBar - evalModel (G_approx k ℓ) id uAux) := by
           have heq : guBar - guAux =
-              (evalModel G id uBar - evalModel (G_approx ℓ) id uBar) +
-              (evalModel (G_approx ℓ) id uBar - evalModel (G_approx ℓ) id uAux) := by
+              (evalModel (G k) id uBar - evalModel (G_approx k ℓ) id uBar) +
+              (evalModel (G_approx k ℓ) id uBar - evalModel (G_approx k ℓ) id uAux) := by
             ext ω i; simp [guBar, guAux]
           rw [heq]
           exact rvLpNorm_add_le (by linarith)
-            ((hguBar.sub (memLpGeTwo_evalModel_approx_of_id hG huBar ℓ).1).memLp rψ hrψ)
-            (((memLpGeTwo_evalModel_approx_of_id hG huBar ℓ).1.sub hguAux).memLp rψ hrψ)
-        have hterm1 : rvLpNorm P rψ (evalModel G id uBar - evalModel (G_approx ℓ) id uBar) ≤
+            ((hguBar.sub (memLpGeTwo_evalModel_approx_of_id (hG k hk_le) huBar ℓ).1).memLp rψ hrψ)
+            (((memLpGeTwo_evalModel_approx_of_id (hG k hk_le) huBar ℓ).1.sub hguAux).memLp rψ hrψ)
+        have hterm1 : rvLpNorm P rψ (evalModel (G k) id uBar - evalModel (G_approx k ℓ) id uBar) ≤
             c₃ * (2 : ℝ) ^ (-β * (ℓ : ℝ) / 2) := by
-          rw [show evalModel G id uBar - evalModel (G_approx ℓ) id uBar =
-              -(evalModel (G_approx ℓ) id uBar - evalModel G id uBar) from by ext ω i; simp,
+          rw [show evalModel (G k) id uBar - evalModel (G_approx k ℓ) id uBar =
+              -(evalModel (G_approx k ℓ) id uBar - evalModel (G k) id uBar) from by ext ω i; simp,
             rvLpNorm_neg]
           exact hG_step.2.2.2.2.1
         have hterm2 := hG_step.2.2.1
@@ -419,17 +557,46 @@ private lemma auxParticle_sub_meanField_inductive {Ω : Type u} [MeasurableSpace
           ((huBar.sub huAux).memLp r_eff hr_eff)).trans hdiff_eff
       have hrew : (fun ω ↦ Ψ k (uBar ω) (guBar ω) θBar (ξ k ω) -
             Ψ k (uAux ω) (guAux ω) θBar (ξ k ω)) =
-          meanFieldParticle G Θ Ψ u₀ ξ (k + 1) - auxParticle G G_approx Θ Ψ u₀ ξ ℓ (k + 1) := by
+          meanFieldParticleStep G Θ Ψ u₀ ξ (k + 1) -
+            auxParticleStep G G_approx Θ Ψ u₀ ξ ℓ (k + 1) := by
         ext ω i; rfl
       rw [hrew, hθ0, add_zero] at hΨ_step
-      calc rvLpNorm P p (meanFieldParticle G Θ Ψ u₀ ξ (k + 1) -
-              auxParticle G G_approx Θ Ψ u₀ ξ ℓ (k + 1))
+      calc rvLpNorm P p (meanFieldParticleStep G Θ Ψ u₀ ξ (k + 1) -
+              auxParticleStep G G_approx Θ Ψ u₀ ξ ℓ (k + 1))
           ≤ cψ * (rvLpNorm P rψ (uBar - uAux) + rvLpNorm P rψ (guBar - guAux)) := hΨ_step
         _ ≤ cψ * (C₁ * (2 : ℝ) ^ (-β * (ℓ : ℝ) / 2) +
               (c₁ * (C₁ * (2 : ℝ) ^ (-β * (ℓ : ℝ) / 2)) + c₃ * (2 : ℝ) ^ (-β * (ℓ : ℝ) / 2))) :=
             mul_le_mul_of_nonneg_left
               (add_le_add hu_rψ (hgu_diff.trans (by gcongr))) hcψ.le
         _ = cψ * ((1 + c₁) * C₁ + c₃) * (2 : ℝ) ^ (-β * (ℓ : ℝ) / 2) := by ring
+
+/-- **Step-indexed Lemma 1**: for `n ≤ N` and `p ≥ 2`, there exist `ℓ₀`
+and `C > 0` such that for all `ℓ ≥ ℓ₀`,
+`rvLpNorm P p (meanFieldParticleStep ... n - auxParticleStep ... ℓ n) ≤ C * 2 ^ (-β * ℓ / 2)`. -/
+theorem meanFieldParticleStep_sub_auxParticleStep_le {Ω : Type u} [MeasurableSpace Ω] {du dg dξ : ℕ}
+    {Eθ : Type*} [NormedAddCommGroup Eθ] {P : Measure Ω} [IsProbabilityMeasure P]
+    {G : ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {G_approx : ℕ → ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {cost : ℕ → ℝ} {β γ : ℝ}
+    {IsAdmissible : (EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)) → Prop}
+    {Sθ : ℕ → Eθ → Prop}
+    {Θ : (Ω → EuclideanSpace ℝ (Fin du)) → (Ω → EuclideanSpace ℝ (Fin dg)) → Eθ}
+    {Ψ : ℕ → EuclideanSpace ℝ (Fin du) → EuclideanSpace ℝ (Fin dg) → Eθ →
+      EuclideanSpace ℝ (Fin dξ) → EuclideanSpace ℝ (Fin du)}
+    {N : ℕ} {u₀ : Ω → EuclideanSpace ℝ (Fin du)} {ξ : ℕ → Ω → EuclideanSpace ℝ (Fin dξ)}
+    (hG : ∀ n ≤ N, IsModelHierarchy P (G n) (G_approx n) cost β γ)
+    (hG_adm : ∀ n ≤ N, IsAdmissible (G n))
+    (hGapprox_adm : ∀ n ≤ N, ∀ ℓ, IsAdmissible (G_approx n ℓ))
+    (hΨ : IsUpdateLipschitzOn P IsAdmissible Sθ Ψ N)
+    (hSθ : ∀ n < N, Sθ n (Θ (meanFieldParticleStep G Θ Ψ u₀ ξ n)
+      (evalModel (G n) id (meanFieldParticleStep G Θ Ψ u₀ ξ n))))
+    (hu₀ : MemLpGeTwo P u₀)
+    (hξ : ∀ n < N, HasLaw (ξ n) (stdGaussian (EuclideanSpace ℝ (Fin dξ))) P)
+    {n : ℕ} (hn : n ≤ N) {p : ℝ} (hp : 2 ≤ p) :
+    ∃ ℓ₀ : ℕ, ∃ C > (0 : ℝ), ∀ ℓ ≥ ℓ₀,
+      rvLpNorm P p (meanFieldParticleStep G Θ Ψ u₀ ξ n -
+        auxParticleStep G G_approx Θ Ψ u₀ ξ ℓ n) ≤ C * (2 : ℝ) ^ (-β * (ℓ : ℝ) / 2) :=
+  auxParticleStep_sub_meanFieldStep_inductive hG hG_adm hGapprox_adm hΨ hSθ hu₀ hξ n hn p hp
 
 /-- **Lemma 1**: for `n ≤ N` and `p ≥ 2`, there exist `ℓ₀`
 and `C > 0` such that for all `ℓ ≥ ℓ₀`,
@@ -456,7 +623,49 @@ theorem meanFieldParticle_sub_auxParticle_le {Ω : Type u} [MeasurableSpace Ω] 
     ∃ ℓ₀ : ℕ, ∃ C > (0 : ℝ), ∀ ℓ ≥ ℓ₀,
       rvLpNorm P p (meanFieldParticle G Θ Ψ u₀ ξ n -
         auxParticle G G_approx Θ Ψ u₀ ξ ℓ n) ≤ C * (2 : ℝ) ^ (-β * (ℓ : ℝ) / 2) :=
-  auxParticle_sub_meanField_inductive hG hG_adm hGapprox_adm hΨ hSθ hu₀ hξ n hn p hp
+  meanFieldParticleStep_sub_auxParticleStep_le (fun _ _ ↦ hG) (fun _ _ ↦ hG_adm)
+    (fun _ _ ↦ hGapprox_adm) hΨ hSθ hu₀ hξ hn hp
+
+/-- Uniform-in-`n ≤ N` version of **Step-indexed Lemma 1**: for any `p ≥ 2`,
+there exist `ℓ₀ : ℕ` and `C > 0` working simultaneously for all `n ≤ N` and `ℓ ≥ ℓ₀`. -/
+theorem meanFieldParticleStep_sub_auxParticleStep_le_uniform {Ω : Type u} [MeasurableSpace Ω]
+    {du dg dξ : ℕ} {Eθ : Type*} [NormedAddCommGroup Eθ] {P : Measure Ω} [IsProbabilityMeasure P]
+    {G : ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {G_approx : ℕ → ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {cost : ℕ → ℝ} {β γ : ℝ}
+    {IsAdmissible : (EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)) → Prop}
+    {Sθ : ℕ → Eθ → Prop}
+    {Θ : (Ω → EuclideanSpace ℝ (Fin du)) → (Ω → EuclideanSpace ℝ (Fin dg)) → Eθ}
+    {Ψ : ℕ → EuclideanSpace ℝ (Fin du) → EuclideanSpace ℝ (Fin dg) → Eθ →
+      EuclideanSpace ℝ (Fin dξ) → EuclideanSpace ℝ (Fin du)}
+    {N : ℕ} {u₀ : Ω → EuclideanSpace ℝ (Fin du)} {ξ : ℕ → Ω → EuclideanSpace ℝ (Fin dξ)}
+    (hG : ∀ n ≤ N, IsModelHierarchy P (G n) (G_approx n) cost β γ)
+    (hG_adm : ∀ n ≤ N, IsAdmissible (G n))
+    (hGapprox_adm : ∀ n ≤ N, ∀ ℓ, IsAdmissible (G_approx n ℓ))
+    (hΨ : IsUpdateLipschitzOn P IsAdmissible Sθ Ψ N)
+    (hSθ : ∀ n < N, Sθ n (Θ (meanFieldParticleStep G Θ Ψ u₀ ξ n)
+      (evalModel (G n) id (meanFieldParticleStep G Θ Ψ u₀ ξ n))))
+    (hu₀ : MemLpGeTwo P u₀)
+    (hξ : ∀ n < N, HasLaw (ξ n) (stdGaussian (EuclideanSpace ℝ (Fin dξ))) P)
+    {p : ℝ} (hp : 2 ≤ p) :
+    ∃ ℓ₀ : ℕ, ∃ C > (0 : ℝ), ∀ n ≤ N, ∀ ℓ ≥ ℓ₀,
+      rvLpNorm P p (meanFieldParticleStep G Θ Ψ u₀ ξ n -
+        auxParticleStep G G_approx Θ Ψ u₀ ξ ℓ n) ≤ C * (2 : ℝ) ^ (-β * (ℓ : ℝ) / 2) := by
+  have hsingle : ∀ k : Fin (N + 1), ∃ ℓ₀ : ℕ, ∃ C > (0 : ℝ), ∀ ℓ ≥ ℓ₀,
+      rvLpNorm P p (meanFieldParticleStep G Θ Ψ u₀ ξ k.1 -
+        auxParticleStep G G_approx Θ Ψ u₀ ξ ℓ k.1) ≤ C * (2 : ℝ) ^ (-β * (ℓ : ℝ) / 2) :=
+    fun k ↦ meanFieldParticleStep_sub_auxParticleStep_le hG hG_adm hGapprox_adm hΨ hSθ hu₀ hξ
+      (Nat.lt_succ_iff.mp k.2) hp
+  choose ℓ_k C_k hC_k hbound_k using hsingle
+  let ℓ₀ : ℕ := Finset.univ.sup' Finset.univ_nonempty ℓ_k
+  let C : ℝ := Finset.univ.sup' Finset.univ_nonempty C_k
+  have hC : 0 < C := lt_of_lt_of_le (hC_k 0) (Finset.le_sup' C_k (Finset.mem_univ 0))
+  refine ⟨ℓ₀, C, hC, fun n hn ℓ hℓ ↦ ?_⟩
+  let k : Fin (N + 1) := ⟨n, Nat.lt_succ_of_le hn⟩
+  have hℓk : ℓ_k k ≤ ℓ := (Finset.le_sup' ℓ_k (Finset.mem_univ k)).trans hℓ
+  have hCk : C_k k ≤ C := Finset.le_sup' C_k (Finset.mem_univ k)
+  exact (hbound_k k ℓ hℓk).trans
+    (mul_le_mul_of_nonneg_right hCk (Real.rpow_nonneg zero_le_two _))
 
 /-- Uniform-in-`n ≤ N` version of **Lemma 1**: for any `p ≥ 2`,
 there exist `ℓ₀ : ℕ` and `C > 0` working simultaneously for all `n ≤ N` and `ℓ ≥ ℓ₀`. -/
@@ -481,22 +690,71 @@ theorem meanFieldParticle_sub_auxParticle_le_uniform {Ω : Type u} [MeasurableSp
     {p : ℝ} (hp : 2 ≤ p) :
     ∃ ℓ₀ : ℕ, ∃ C > (0 : ℝ), ∀ n ≤ N, ∀ ℓ ≥ ℓ₀,
       rvLpNorm P p (meanFieldParticle G Θ Ψ u₀ ξ n -
-        auxParticle G G_approx Θ Ψ u₀ ξ ℓ n) ≤ C * (2 : ℝ) ^ (-β * (ℓ : ℝ) / 2) := by
-  have hsingle : ∀ k : Fin (N + 1), ∃ ℓ₀ : ℕ, ∃ C > (0 : ℝ), ∀ ℓ ≥ ℓ₀,
-      rvLpNorm P p (meanFieldParticle G Θ Ψ u₀ ξ k.1 -
-        auxParticle G G_approx Θ Ψ u₀ ξ ℓ k.1) ≤ C * (2 : ℝ) ^ (-β * (ℓ : ℝ) / 2) :=
-    fun k ↦ meanFieldParticle_sub_auxParticle_le hG hG_adm hGapprox_adm hΨ hSθ hu₀ hξ
-      (Nat.lt_succ_iff.mp k.2) hp
-  choose ℓ_k C_k hC_k hbound_k using hsingle
-  let ℓ₀ : ℕ := Finset.univ.sup' Finset.univ_nonempty ℓ_k
-  let C : ℝ := Finset.univ.sup' Finset.univ_nonempty C_k
-  have hC : 0 < C := lt_of_lt_of_le (hC_k 0) (Finset.le_sup' C_k (Finset.mem_univ 0))
-  refine ⟨ℓ₀, C, hC, fun n hn ℓ hℓ ↦ ?_⟩
-  let k : Fin (N + 1) := ⟨n, Nat.lt_succ_of_le hn⟩
-  have hℓk : ℓ_k k ≤ ℓ := (Finset.le_sup' ℓ_k (Finset.mem_univ k)).trans hℓ
-  have hCk : C_k k ≤ C := Finset.le_sup' C_k (Finset.mem_univ k)
-  exact (hbound_k k ℓ hℓk).trans
-    (mul_le_mul_of_nonneg_right hCk (Real.rpow_nonneg zero_le_two _))
+        auxParticle G G_approx Θ Ψ u₀ ξ ℓ n) ≤ C * (2 : ℝ) ^ (-β * (ℓ : ℝ) / 2) :=
+  meanFieldParticleStep_sub_auxParticleStep_le_uniform (fun _ _ ↦ hG) (fun _ _ ↦ hG_adm)
+    (fun _ _ ↦ hGapprox_adm) hΨ hSθ hu₀ hξ hp
+
+/-- **Step-indexed Corollary 1**: for `n ≤ N` and `p ≥ 2`, there exist `ℓ₀`
+and `C > 0` such that for all `ℓ ≥ ℓ₀`,
+`rvLpNorm P p (auxParticleStep ... (ℓ + 1) n - auxParticleStep ... ℓ n) ≤ C * 2 ^ (-β * ℓ / 2)`.
+-/
+theorem auxParticleStep_succ_sub_auxParticleStep_le {Ω : Type u} [MeasurableSpace Ω] {du dg dξ : ℕ}
+    {Eθ : Type*} [NormedAddCommGroup Eθ] {P : Measure Ω} [IsProbabilityMeasure P]
+    {G : ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {G_approx : ℕ → ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {cost : ℕ → ℝ} {β γ : ℝ}
+    {IsAdmissible : (EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)) → Prop}
+    {Sθ : ℕ → Eθ → Prop}
+    {Θ : (Ω → EuclideanSpace ℝ (Fin du)) → (Ω → EuclideanSpace ℝ (Fin dg)) → Eθ}
+    {Ψ : ℕ → EuclideanSpace ℝ (Fin du) → EuclideanSpace ℝ (Fin dg) → Eθ →
+      EuclideanSpace ℝ (Fin dξ) → EuclideanSpace ℝ (Fin du)}
+    {N : ℕ} {u₀ : Ω → EuclideanSpace ℝ (Fin du)} {ξ : ℕ → Ω → EuclideanSpace ℝ (Fin dξ)}
+    (hG : ∀ n ≤ N, IsModelHierarchy P (G n) (G_approx n) cost β γ)
+    (hG_adm : ∀ n ≤ N, IsAdmissible (G n))
+    (hGapprox_adm : ∀ n ≤ N, ∀ ℓ, IsAdmissible (G_approx n ℓ))
+    (hΨ : IsUpdateLipschitzOn P IsAdmissible Sθ Ψ N)
+    (hSθ : ∀ n < N, Sθ n (Θ (meanFieldParticleStep G Θ Ψ u₀ ξ n)
+      (evalModel (G n) id (meanFieldParticleStep G Θ Ψ u₀ ξ n))))
+    (hu₀ : MemLpGeTwo P u₀)
+    (hξ : ∀ n < N, HasLaw (ξ n) (stdGaussian (EuclideanSpace ℝ (Fin dξ))) P)
+    {n : ℕ} (hn : n ≤ N) {p : ℝ} (hp : 2 ≤ p) :
+    ∃ ℓ₀ : ℕ, ∃ C > (0 : ℝ), ∀ ℓ ≥ ℓ₀,
+      rvLpNorm P p (auxParticleStep G G_approx Θ Ψ u₀ ξ (ℓ + 1) n -
+        auxParticleStep G G_approx Θ Ψ u₀ ξ ℓ n) ≤ C * (2 : ℝ) ^ (-β * (ℓ : ℝ) / 2) := by
+  have ⟨hβ, _, _⟩ := hG n hn
+  obtain ⟨ℓ₀, C, hC, hbound⟩ :=
+    meanFieldParticleStep_sub_auxParticleStep_le hG hG_adm hGapprox_adm hΨ hSθ hu₀ hξ hn hp
+  refine ⟨ℓ₀, 2 * C, by linarith, fun ℓ hℓ ↦ ?_⟩
+  have huBar := memLpGeTwo_meanFieldParticleStep (Θ := Θ) hG hG_adm hΨ hu₀ hξ hn
+  have huℓ := memLpGeTwo_auxParticleStep (Θ := Θ) hG hGapprox_adm hΨ hu₀ hξ ℓ hn
+  have huℓ1 := memLpGeTwo_auxParticleStep (Θ := Θ) hG hGapprox_adm hΨ hu₀ hξ (ℓ + 1) hn
+  have hsplit : auxParticleStep G G_approx Θ Ψ u₀ ξ (ℓ + 1) n -
+        auxParticleStep G G_approx Θ Ψ u₀ ξ ℓ n =
+      (meanFieldParticleStep G Θ Ψ u₀ ξ n - auxParticleStep G G_approx Θ Ψ u₀ ξ ℓ n) -
+        (meanFieldParticleStep G Θ Ψ u₀ ξ n -
+          auxParticleStep G G_approx Θ Ψ u₀ ξ (ℓ + 1) n) := by
+    ext ω i; simp only [Pi.sub_apply, PiLp.sub_apply]; ring
+  rw [hsplit]
+  have htri := rvLpNorm_sub_le (by linarith : 1 ≤ p)
+    ((huBar.sub huℓ).memLp p hp) ((huBar.sub huℓ1).memLp p hp)
+  have hb1 := hbound ℓ hℓ
+  have hb2 := hbound (ℓ + 1) (Nat.le_succ_of_le hℓ)
+  have hexp : (2 : ℝ) ^ (-β * ((ℓ + 1 : ℕ) : ℝ) / 2) ≤ (2 : ℝ) ^ (-β * (ℓ : ℝ) / 2) := by
+    apply Real.rpow_le_rpow_of_exponent_le one_le_two
+    rw [Nat.cast_add, Nat.cast_one]
+    linarith
+  calc rvLpNorm P p
+          ((meanFieldParticleStep G Θ Ψ u₀ ξ n - auxParticleStep G G_approx Θ Ψ u₀ ξ ℓ n) -
+            (meanFieldParticleStep G Θ Ψ u₀ ξ n -
+              auxParticleStep G G_approx Θ Ψ u₀ ξ (ℓ + 1) n))
+      ≤ rvLpNorm P p (meanFieldParticleStep G Θ Ψ u₀ ξ n -
+            auxParticleStep G G_approx Θ Ψ u₀ ξ ℓ n) +
+          rvLpNorm P p (meanFieldParticleStep G Θ Ψ u₀ ξ n -
+            auxParticleStep G G_approx Θ Ψ u₀ ξ (ℓ + 1) n) := htri
+    _ ≤ C * (2 : ℝ) ^ (-β * (ℓ : ℝ) / 2) + C * (2 : ℝ) ^ (-β * ((ℓ + 1 : ℕ) : ℝ) / 2) :=
+        add_le_add hb1 hb2
+    _ ≤ C * (2 : ℝ) ^ (-β * (ℓ : ℝ) / 2) + C * (2 : ℝ) ^ (-β * (ℓ : ℝ) / 2) := by gcongr
+    _ = 2 * C * (2 : ℝ) ^ (-β * (ℓ : ℝ) / 2) := by ring
 
 /-- **Corollary 1**: for `n ≤ N` and `p ≥ 2`, there exist `ℓ₀`
 and `C > 0` such that for all `ℓ ≥ ℓ₀`,
@@ -522,44 +780,16 @@ theorem auxParticle_succ_sub_auxParticle_le {Ω : Type u} [MeasurableSpace Ω] {
     {n : ℕ} (hn : n ≤ N) {p : ℝ} (hp : 2 ≤ p) :
     ∃ ℓ₀ : ℕ, ∃ C > (0 : ℝ), ∀ ℓ ≥ ℓ₀,
       rvLpNorm P p (auxParticle G G_approx Θ Ψ u₀ ξ (ℓ + 1) n -
-        auxParticle G G_approx Θ Ψ u₀ ξ ℓ n) ≤ C * (2 : ℝ) ^ (-β * (ℓ : ℝ) / 2) := by
-  have ⟨hβ, _, _⟩ := hG
-  obtain ⟨ℓ₀, C, hC, hbound⟩ :=
-    meanFieldParticle_sub_auxParticle_le hG hG_adm hGapprox_adm hΨ hSθ hu₀ hξ hn hp
-  refine ⟨ℓ₀, 2 * C, by linarith, fun ℓ hℓ ↦ ?_⟩
-  have huBar := memLpGeTwo_meanFieldParticle (Θ := Θ) hG hG_adm hΨ hu₀ hξ hn
-  have huℓ := memLpGeTwo_auxParticle (Θ := Θ) hG hGapprox_adm hΨ hu₀ hξ ℓ hn
-  have huℓ1 := memLpGeTwo_auxParticle (Θ := Θ) hG hGapprox_adm hΨ hu₀ hξ (ℓ + 1) hn
-  have hsplit : auxParticle G G_approx Θ Ψ u₀ ξ (ℓ + 1) n -
-        auxParticle G G_approx Θ Ψ u₀ ξ ℓ n =
-      (meanFieldParticle G Θ Ψ u₀ ξ n - auxParticle G G_approx Θ Ψ u₀ ξ ℓ n) -
-        (meanFieldParticle G Θ Ψ u₀ ξ n - auxParticle G G_approx Θ Ψ u₀ ξ (ℓ + 1) n) := by
-    ext ω i; simp only [Pi.sub_apply, PiLp.sub_apply]; ring
-  rw [hsplit]
-  have htri := rvLpNorm_sub_le (by linarith : 1 ≤ p)
-    ((huBar.sub huℓ).memLp p hp) ((huBar.sub huℓ1).memLp p hp)
-  have hb1 := hbound ℓ hℓ
-  have hb2 := hbound (ℓ + 1) (Nat.le_succ_of_le hℓ)
-  have hexp : (2 : ℝ) ^ (-β * ((ℓ + 1 : ℕ) : ℝ) / 2) ≤ (2 : ℝ) ^ (-β * (ℓ : ℝ) / 2) := by
-    apply Real.rpow_le_rpow_of_exponent_le one_le_two
-    rw [Nat.cast_add, Nat.cast_one]
-    linarith
-  calc rvLpNorm P p ((meanFieldParticle G Θ Ψ u₀ ξ n - auxParticle G G_approx Θ Ψ u₀ ξ ℓ n) -
-          (meanFieldParticle G Θ Ψ u₀ ξ n - auxParticle G G_approx Θ Ψ u₀ ξ (ℓ + 1) n))
-      ≤ rvLpNorm P p (meanFieldParticle G Θ Ψ u₀ ξ n - auxParticle G G_approx Θ Ψ u₀ ξ ℓ n) +
-          rvLpNorm P p (meanFieldParticle G Θ Ψ u₀ ξ n -
-            auxParticle G G_approx Θ Ψ u₀ ξ (ℓ + 1) n) := htri
-    _ ≤ C * (2 : ℝ) ^ (-β * (ℓ : ℝ) / 2) + C * (2 : ℝ) ^ (-β * ((ℓ + 1 : ℕ) : ℝ) / 2) :=
-        add_le_add hb1 hb2
-    _ ≤ C * (2 : ℝ) ^ (-β * (ℓ : ℝ) / 2) + C * (2 : ℝ) ^ (-β * (ℓ : ℝ) / 2) := by gcongr
-    _ = 2 * C * (2 : ℝ) ^ (-β * (ℓ : ℝ) / 2) := by ring
+        auxParticle G G_approx Θ Ψ u₀ ξ ℓ n) ≤ C * (2 : ℝ) ^ (-β * (ℓ : ℝ) / 2) :=
+  auxParticleStep_succ_sub_auxParticleStep_le (fun _ _ ↦ hG) (fun _ _ ↦ hG_adm)
+    (fun _ _ ↦ hGapprox_adm) hΨ hSθ hu₀ hξ hn hp
 
-/-- **Lemma 3**: at level `L = mlNumLevels β ε`,
-`‖Θ (auxParticle ... L n) ... - Θ (meanFieldParticle ... n) ...‖ ≤ C * ε` for `0 < ε ≤ ε₀`. -/
-theorem theta_auxParticle_sub_meanField_le {Ω : Type u} [MeasurableSpace Ω] {du dg dξ : ℕ}
+/-- **Step-indexed Lemma 3**: at level `L = mlNumLevels β ε`,
+`‖Θ (auxParticleStep ... L n) ... - Θ (meanFieldParticleStep ... n) ...‖ ≤ C * ε`. -/
+theorem theta_auxParticleStep_sub_meanFieldStep_le {Ω : Type u} [MeasurableSpace Ω] {du dg dξ : ℕ}
     {Eθ : Type*} [NormedAddCommGroup Eθ] {P : Measure Ω} [IsProbabilityMeasure P]
-    {G : EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
-    {G_approx : ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {G : ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {G_approx : ℕ → ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
     {cost : ℕ → ℝ} {β γ : ℝ}
     {IsAdmissible : (EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)) → Prop}
     {Sθ : ℕ → Eθ → Prop}
@@ -570,31 +800,33 @@ theorem theta_auxParticle_sub_meanField_le {Ω : Type u} [MeasurableSpace Ω] {d
     {Ψ : ℕ → EuclideanSpace ℝ (Fin du) → EuclideanSpace ℝ (Fin dg) → Eθ →
       EuclideanSpace ℝ (Fin dξ) → EuclideanSpace ℝ (Fin du)}
     {N : ℕ} {u₀ : Ω → EuclideanSpace ℝ (Fin du)} {ξ : ℕ → Ω → EuclideanSpace ℝ (Fin dξ)}
-    (hG : IsModelHierarchy P G G_approx cost β γ) (hG_adm : IsAdmissible G)
-    (hGapprox_adm : ∀ ℓ, IsAdmissible (G_approx ℓ))
+    (hG : ∀ n ≤ N, IsModelHierarchy P (G n) (G_approx n) cost β γ)
+    (hG_adm : ∀ n ≤ N, IsAdmissible (G n))
+    (hGapprox_adm : ∀ n ≤ N, ∀ ℓ, IsAdmissible (G_approx n ℓ))
     (hΨ : IsUpdateLipschitzOn P IsAdmissible Sθ Ψ N)
-    (hSθ : ∀ n < N, Sθ n (Θ (meanFieldParticle G Θ Ψ u₀ ξ n)
-      (evalModel G id (meanFieldParticle G Θ Ψ u₀ ξ n))))
+    (hSθ : ∀ n < N, Sθ n (Θ (meanFieldParticleStep G Θ Ψ u₀ ξ n)
+      (evalModel (G n) id (meanFieldParticleStep G Θ Ψ u₀ ξ n))))
     (hΘ : IsEstimatorRegular P IsAdmissible Θ thetaHat)
     (hu₀ : MemLpGeTwo P u₀)
     (hξ : ∀ n < N, HasLaw (ξ n) (stdGaussian (EuclideanSpace ℝ (Fin dξ))) P)
     {n : ℕ} (hn : n ≤ N) :
     ∃ ε₀ > (0 : ℝ), ∃ C > (0 : ℝ), ∀ ε : ℝ, 0 < ε → ε ≤ ε₀ →
       let L := mlNumLevels β ε
-      let uAux := auxParticle G G_approx Θ Ψ u₀ ξ L n
-      let uBar := meanFieldParticle G Θ Ψ u₀ ξ n
-      ‖Θ uAux (evalModel (G_approx L) id uAux) - Θ uBar (evalModel G id uBar)‖ ≤ C * ε := by
-  have ⟨hβ, _, hmod⟩ := hG
-  let uBar := meanFieldParticle G Θ Ψ u₀ ξ n
-  have huBar : MemLpGeTwo P uBar := memLpGeTwo_meanFieldParticle hG hG_adm hΨ hu₀ hξ hn
-  have hguBar : MemLpGeTwo P (evalModel G id uBar) :=
-    memLpGeTwo_evalModel_meanFieldParticle hG hG_adm hΨ hu₀ hξ hn
+      let uAux := auxParticleStep G G_approx Θ Ψ u₀ ξ L n
+      let uBar := meanFieldParticleStep G Θ Ψ u₀ ξ n
+      ‖Θ uAux (evalModel (G_approx n L) id uAux) - Θ uBar (evalModel (G n) id uBar)‖ ≤
+        C * ε := by
+  have ⟨hβ, _, hmod⟩ := hG n hn
+  let uBar := meanFieldParticleStep G Θ Ψ u₀ ξ n
+  have huBar : MemLpGeTwo P uBar := memLpGeTwo_meanFieldParticleStep hG hG_adm hΨ hu₀ hξ hn
+  have hguBar : MemLpGeTwo P (evalModel (G n) id uBar) :=
+    memLpGeTwo_evalModel_meanFieldParticleStep hG hG_adm hΨ hu₀ hξ hn
   obtain ⟨rθ, hrθ, dθ, hdθ, c₁θ, hc₁θ, c₂θ, hc₂θ, hΘ_loc⟩ := meanFieldTheta_sub_le hΘ huBar
   obtain ⟨dg, hdg, cg₁, hcg₁, _, _, cg₃, hcg₃, _, _, rg, hrg, hG_loc⟩ := hmod rθ hrθ huBar
   let r_eff := max rθ rg
   have hr_eff : 2 ≤ r_eff := le_trans hrθ (le_max_left _ _)
   obtain ⟨ℓ₀, C_u, hC_u, haux⟩ :=
-    meanFieldParticle_sub_auxParticle_le hG hG_adm hGapprox_adm hΨ hSθ hu₀ hξ hn hr_eff
+    meanFieldParticleStep_sub_auxParticleStep_le hG hG_adm hGapprox_adm hΨ hSθ hu₀ hξ hn hr_eff
   let d_eff := min dθ dg
   have hd_eff : 0 < d_eff := lt_min hdθ hdg
   let ε₁ := (2 : ℝ) ^ (-β * (ℓ₀ : ℝ) / 2)
@@ -629,11 +861,12 @@ theorem theta_auxParticle_sub_meanField_le {Ω : Type u} [MeasurableSpace Ω] {d
             rw [Real.rpow_neg zero_le_two, Real.rpow_logb zero_lt_two (by norm_num)
               (inv_pos.mpr hε0), inv_inv]
     exact absurd hε_eps1 (not_le_of_gt hpow_lt)
-  let uAux := auxParticle G G_approx Θ Ψ u₀ ξ L n
-  let guAux := evalModel (G_approx L) id uAux
-  have huAux : MemLpGeTwo P uAux := memLpGeTwo_auxParticle hG hGapprox_adm hΨ hu₀ hξ L hn
+  let uAux := auxParticleStep G G_approx Θ Ψ u₀ ξ L n
+  let guAux := evalModel (G_approx n L) id uAux
+  have huAux : MemLpGeTwo P uAux :=
+    memLpGeTwo_auxParticleStep hG hGapprox_adm hΨ hu₀ hξ L hn
   have hguAux : MemLpGeTwo P guAux :=
-    memLpGeTwo_evalModel_auxParticle hG hGapprox_adm hΨ hu₀ hξ L hn
+    memLpGeTwo_evalModel_auxParticleStep hG hGapprox_adm hΨ hu₀ hξ L hn
   have hdiff_eff : rvLpNorm P r_eff (uAux - uBar) ≤ C_u * (2 : ℝ) ^ (β / 2) * ε := by
     rw [show uAux - uBar = -(uBar - uAux) from by ext ω i; simp, rvLpNorm_neg]
     calc rvLpNorm P r_eff (uBar - uAux)
@@ -656,18 +889,19 @@ theorem theta_auxParticle_sub_meanField_le {Ω : Type u} [MeasurableSpace Ω] {d
   have hball_self_g : rvLpNorm P rg (uBar - uBar ∘ id) ≤ dg := by
     have h0 : uBar - uBar ∘ id = 0 := by ext ω i; simp
     rw [h0, rvLpNorm_zero (by linarith)]; exact hdg.le
-  have hθ_step := hΘ_loc (hGapprox_adm L) hG_adm huAux huBar hguAux hguBar hball_θ hball_self_θ
+  have hθ_step := hΘ_loc (hGapprox_adm n hn L) (hG_adm n hn) huAux huBar hguAux hguBar
+    hball_θ hball_self_θ
   have hG_step := hG_loc Ω P id (MeasurePreserving.id P) huAux huBar hball_g hball_self_g L
-  have hgu_diff : rvLpNorm P rθ (guAux - evalModel G id uBar) ≤
+  have hgu_diff : rvLpNorm P rθ (guAux - evalModel (G n) id uBar) ≤
       cg₁ * rvLpNorm P rg (uAux - uBar) + cg₃ * (2 : ℝ) ^ (-β * (L : ℝ) / 2) := by
-    have heq : guAux - evalModel G id uBar =
-        (evalModel (G_approx L) id uAux - evalModel (G_approx L) id uBar) +
-        (evalModel (G_approx L) id uBar - evalModel G id uBar) := by
+    have heq : guAux - evalModel (G n) id uBar =
+        (evalModel (G_approx n L) id uAux - evalModel (G_approx n L) id uBar) +
+        (evalModel (G_approx n L) id uBar - evalModel (G n) id uBar) := by
       ext ω i; simp [guAux]
     rw [heq]
     have htri := rvLpNorm_add_le (by linarith : 1 ≤ rθ)
-      ((hguAux.sub (memLpGeTwo_evalModel_approx_of_id hG huBar L).1).memLp rθ hrθ)
-      (((memLpGeTwo_evalModel_approx_of_id hG huBar L).1.sub hguBar).memLp rθ hrθ)
+      ((hguAux.sub (memLpGeTwo_evalModel_approx_of_id (hG n hn) huBar L).1).memLp rθ hrθ)
+      (((memLpGeTwo_evalModel_approx_of_id (hG n hn) huBar L).1.sub hguBar).memLp rθ hrθ)
     have h1 := hG_step.2.2.1
     have h2 := (hG_loc Ω P id (MeasurePreserving.id P) huBar huAux hball_self_g hball_g L).2.2.2.2.1
     exact htri.trans (add_le_add h1 h2)
@@ -677,9 +911,9 @@ theorem theta_auxParticle_sub_meanField_le {Ω : Type u} [MeasurableSpace Ω] {d
   have hu_g : rvLpNorm P rg (uAux - uBar) ≤ C_u * (2 : ℝ) ^ (β / 2) * ε :=
     (rvLpNorm_le_of_le (by linarith) (le_max_right _ _)
       ((huAux.sub huBar).memLp r_eff hr_eff)).trans hdiff_eff
-  calc ‖Θ uAux guAux - Θ uBar (evalModel G id uBar)‖
+  calc ‖Θ uAux guAux - Θ uBar (evalModel (G n) id uBar)‖
       ≤ (c₁θ + c₂θ) * (rvLpNorm P rθ (uAux - uBar) +
-          rvLpNorm P rθ (guAux - evalModel G id uBar)) := hθ_step
+          rvLpNorm P rθ (guAux - evalModel (G n) id uBar)) := hθ_step
     _ ≤ (c₁θ + c₂θ) * (C_u * (2 : ℝ) ^ (β / 2) * ε +
           (cg₁ * (C_u * (2 : ℝ) ^ (β / 2) * ε) + cg₃ * ((2 : ℝ) ^ (β / 2) * ε))) :=
         mul_le_mul_of_nonneg_left
@@ -688,6 +922,39 @@ theorem theta_auxParticle_sub_meanField_le {Ω : Type u} [MeasurableSpace Ω] {d
             (mul_le_mul_of_nonneg_left hL_bounds.2 hcg₃.le))))
           (add_pos hc₁θ hc₂θ).le
     _ = C * ε := by dsimp only [C]; ring
+
+/-- **Lemma 3**: at level `L = mlNumLevels β ε`,
+`‖Θ (auxParticle ... L n) ... - Θ (meanFieldParticle ... n) ...‖ ≤ C * ε` for `0 < ε ≤ ε₀`. -/
+theorem theta_auxParticle_sub_meanField_le {Ω : Type u} [MeasurableSpace Ω] {du dg dξ : ℕ}
+    {Eθ : Type*} [NormedAddCommGroup Eθ] {P : Measure Ω} [IsProbabilityMeasure P]
+    {G : EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {G_approx : ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {cost : ℕ → ℝ} {β γ : ℝ}
+    {IsAdmissible : (EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)) → Prop}
+    {Sθ : ℕ → Eθ → Prop}
+    {Θ : (Ω → EuclideanSpace ℝ (Fin du)) → (Ω → EuclideanSpace ℝ (Fin dg)) → Eθ}
+    {thetaHat : ∀ {Ω' : Type u} [MeasurableSpace Ω'] {J : ℕ},
+      (Fin J → Ω' → EuclideanSpace ℝ (Fin du)) →
+      (Fin J → Ω' → EuclideanSpace ℝ (Fin dg)) → Ω' → Eθ}
+    {Ψ : ℕ → EuclideanSpace ℝ (Fin du) → EuclideanSpace ℝ (Fin dg) → Eθ →
+      EuclideanSpace ℝ (Fin dξ) → EuclideanSpace ℝ (Fin du)}
+    {N : ℕ} {u₀ : Ω → EuclideanSpace ℝ (Fin du)} {ξ : ℕ → Ω → EuclideanSpace ℝ (Fin dξ)}
+    (hG : IsModelHierarchy P G G_approx cost β γ) (hG_adm : IsAdmissible G)
+    (hGapprox_adm : ∀ ℓ, IsAdmissible (G_approx ℓ))
+    (hΨ : IsUpdateLipschitzOn P IsAdmissible Sθ Ψ N)
+    (hSθ : ∀ n < N, Sθ n (Θ (meanFieldParticle G Θ Ψ u₀ ξ n)
+      (evalModel G id (meanFieldParticle G Θ Ψ u₀ ξ n))))
+    (hΘ : IsEstimatorRegular P IsAdmissible Θ thetaHat)
+    (hu₀ : MemLpGeTwo P u₀)
+    (hξ : ∀ n < N, HasLaw (ξ n) (stdGaussian (EuclideanSpace ℝ (Fin dξ))) P)
+    {n : ℕ} (hn : n ≤ N) :
+    ∃ ε₀ > (0 : ℝ), ∃ C > (0 : ℝ), ∀ ε : ℝ, 0 < ε → ε ≤ ε₀ →
+      let L := mlNumLevels β ε
+      let uAux := auxParticle G G_approx Θ Ψ u₀ ξ L n
+      let uBar := meanFieldParticle G Θ Ψ u₀ ξ n
+      ‖Θ uAux (evalModel (G_approx L) id uAux) - Θ uBar (evalModel G id uBar)‖ ≤ C * ε :=
+  theta_auxParticleStep_sub_meanFieldStep_le (fun _ _ ↦ hG) (fun _ _ ↦ hG_adm)
+    (fun _ _ ↦ hGapprox_adm) hΨ hSθ hΘ hu₀ hξ hn
 
 end AuxConvergence
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Siki Wang, Helen Wong, "Fast Algorithm for
-   Multiplication on the Skein Algebra of One-hole Torus", arXiv:2405.20159v1,
+   Multiplication on the Skein Algebra of One-hole Torus", arXiv:2405.20159v2,
    https://arxiv.org/abs/2405.20159, DOI: https://doi.org/10.1080/10586458.2025.2483946.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 This module formalizes Algorithms 1--3, Propositions 5.1 and 5.4, coordinate support bounds on
 the algorithm outputs, and formal counterexamples for the boundary-condition and support-bound
 notes in Section 5 of Siki Wang and Helen Wong, *Fast Algorithm for Multiplication on the Skein
-Algebra of One-hole Torus* (`arXiv:2405.20159v1`). See `README.md` (`## Formalization Notes`)
+Algebra of One-hole Torus* (`arXiv:2405.20159v2`). See `README.md` (`## Formalization Notes`)
 for full details on the repaired edge cases and index shifts.
 
 ## Main declarations
@@ -60,7 +60,7 @@ variable {R : Type*} [CommRing R]
 /-! ### 1. Lookup and Curve-Multiplication Subroutines on `MTCoords` -/
 
 /-- Coordinate-level computation of $D\binom{1\ p}{0\ q}$ ($p, q \in \mathbb{Z}$) via Corollary
-`\label{extraterms}` (`rev ∘ tw^a` combined with sign symmetry when $q < 0$). -/
+3.9 (`rev ∘ tw^a` combined with sign symmetry when $q < 0$). -/
 noncomputable def lookupD10FromRows (row : ℕ → ℕ → MTCoords R) (p q : ℤ) : MTCoords R :=
   if 0 ≤ q then
     coordRev (lookupD01FromRows row q.natAbs p)
@@ -111,7 +111,7 @@ private lemma evalMT_finsuppSum (A : Rˣ) (u : MTCoords R)
   refine Finset.sum_congr rfl fun idx _ ↦ ?_
   rw [← evalMT_eq_repr_symm]
 
-/-- Coordinate-level left multiplication `(1, 0)_T * u` expanding Equation `(1)` (`\label{def:D}`)
+/-- Coordinate-level left multiplication `(1, 0)_T * u` expanding Equation (1)
 term-by-term using `lookupD10FromRows`. -/
 noncomputable def coordMulLeft10 (A : Rˣ) (row : ℕ → ℕ → MTCoords R) (u : MTCoords R) :
     MTCoords R :=
@@ -221,7 +221,7 @@ theorem evalMT_coordMulRight01Row {A : Rˣ} {σ : R →+* R} (hσA : σ A.val = 
     simp [Units.smul_def]
 
 /-- Coordinate-level right multiplication `u * (0, 1)_T` using a half-range table `row`
-(`lookupD01Half`), used in Algorithm 3 (`\label{subroutine:bigs}`). -/
+(`lookupD01Half`), used in Algorithm 3. -/
 noncomputable def coordMulRight01Half (A : Rˣ) (σ : R →+* R) (row : ℕ → ℕ → MTCoords R)
     (u : MTCoords R) : MTCoords R :=
   u.sum fun idx r ↦
@@ -265,7 +265,7 @@ theorem evalMT_coordMulRight01Half {A : Rˣ} {σ : R →+* R} (hσA : σ A.val =
       torusCurve_mul_eq_add_eta_mul_discrepancy A s.p s.q 0 1]
     simp [Units.smul_def]
 
-/-! ### 2. Algorithm 2 (`\label{subroutine:s=1}`): Bottom-Up Row Table and Correctness -/
+/-! ### 2. Algorithm 2: Bottom-Up Row Table and Correctness -/
 
 /-- Compute $D(1, 0; m, n + 1)$ in Algorithm 2 row `n ≥ 1` from previous rows `< n`, using
 `coordOpp σ` when `m % (n + 1) = n` (the `n = 1` case `D(2, 1; 0, 1) = 1` is a base case). -/
@@ -317,7 +317,7 @@ theorem evalMT_lookupExtraPlus1 {A : Rˣ} {σ : R →+* R} (hσA : σ A.val = (�
       exact_mod_cast (by rw [mul_comm]; exact hdiv)
     exact hdivZ
 
-/-- Inner loop of Algorithm 2 (`\label{subroutine:s=1}`) computing row `n` (`m ↦ D(m, n; 0, 1)`)
+/-- Inner loop of Algorithm 2 computing row `n` (`m ↦ D(m, n; 0, 1)`)
 for `n ≥ 1` from `prevRows` (`c < n`).
 * For `m ≤ 1`, returns `0`; for `m = 2`, returns `0` (even `n`) or `1` (odd `n`).
 * For `3 ≤ m < n`, reduces `n` mod `m` into `prevRows` via `lookupD01FromRows`.
@@ -325,7 +325,7 @@ for `n ≥ 1` from `prevRows` (`c < n`).
 * For `m = n + 1`, returns $\mathrm{opp}(D(n + 1, 1; 0, 1))$.
 * For `m = p + 1 ≥ n + 2`, computes the three extra terms $D(1, 0; p, n - 1)$, $D(1, 0; p, n)$,
   $D(1, 0; p, n + 1)$ (correcting the L909 index-shift typo `m` → `m - 1 = p`) and applies
-  Corollary `\label{1-recursion}`. -/
+  Corollary 3.3. -/
 noncomputable def buildAlg2Row (A : Rˣ) (σ : R →+* R) (prevRows : ℕ → ℕ → MTCoords R)
     (n : ℕ) : ℕ → MTCoords R :=
   let rec go : ℕ → MTCoords R × MTCoords R
@@ -366,7 +366,7 @@ noncomputable def alg2Table (A : Rˣ) (σ : R →+* R) : ℕ → ℕ → MTCoord
       if k ≤ n then alg2Table A σ k else fun _ ↦ 0
     buildAlg2Row A σ prev (n + 1)
 
-/-- Algorithm 2 (`\label{subroutine:s=1}`): computes the $\mathcal{M}_T$-coordinates of
+/-- Algorithm 2: computes the $\mathcal{M}_T$-coordinates of
 $D\binom{p\ 0}{q\ 1}$ for all $p, q \in \mathbb{N}$ (matching Algorithm 2 verbatim when
 $1 \le q \le p$ and reducing via twist/opposition when $q > p / 2$). -/
 noncomputable def alg2Discrepancy (A : Rˣ) (σ : R →+* R) (p q : ℕ) : MTCoords R :=
@@ -528,7 +528,7 @@ theorem evalMT_alg2Table {A : Rˣ} {σ : R →+* R} (hσA : σ A.val = (↑A⁻�
                 rw [show ((p + 1 : ℕ) : ℤ) = (p : ℤ) + 1 by push_cast; ring, hrec]
                 simp [Units.smul_def]
 
-/-- Proposition `\label{Dpq01}` (L962): Algorithm 2 computes $D\binom{p\ 0}{q\ 1}$ in
+/-- Proposition 5.1 (L962): Algorithm 2 computes $D\binom{p\ 0}{q\ 1}$ in
 $\mathcal{M}_T$-basis coordinates for all $p, q \in \mathbb{N}$. -/
 theorem alg2Discrepancy_correct {A : Rˣ} {σ : R →+* R} (hσA : σ A.val = (↑A⁻¹ : R))
     (p q : ℕ) :
@@ -557,9 +557,9 @@ theorem boundedMTCoords_alg2Discrepancy {A : Rˣ} {σ : R →+* R} (hσA : σ A.
   rw [boundedMTCoords_iff_mem_coordSpan A, alg2Discrepancy_correct hσA]
   exact discrepancy_mem_coordSpan_0_1 A p q
 
-/-! ### 3. Algorithm 3 (`\label{subroutine:bigs}`) and Algorithm 1 (`\label{mainalgorithm}`) -/
+/-! ### 3. Algorithm 3 and Algorithm 1 -/
 
-/-- Iterative loop for Algorithm 3 (`\label{subroutine:bigs}`) computing
+/-- Iterative loop for Algorithm 3 computing
 $(D(p, q; 0, s), D(p, q; 0, s - 1))$ from the half-range Algorithm 2 table `row`. -/
 noncomputable def alg3Loop (A : Rˣ) (σ : R →+* R) (row : ℕ → ℕ → MTCoords R)
     (p q : ℕ) : ℕ → MTCoords R × MTCoords R
@@ -575,7 +575,7 @@ noncomputable def alg3Loop (A : Rˣ) (σ : R →+* R) (row : ℕ → ℕ → MTC
     let term4 := (A ^ (-(pZ * k1)) : Rˣ).val • lookupD01Half σ row p (qZ - k1)
     (term1 - prev2 + term3 + term4, prev1)
 
-/-- Algorithm 3 (`\label{subroutine:bigs}`): computes the $\mathcal{M}_T$-coordinates of
+/-- Algorithm 3: computes the $\mathcal{M}_T$-coordinates of
 $D\binom{p\ 0}{q\ s}$ for all $p, q, s \in \mathbb{N}$. -/
 noncomputable def alg3Discrepancy (A : Rˣ) (σ : R →+* R) (p q s : ℕ) : MTCoords R :=
   if s = 0 ∨ p ≤ 1 then 0
@@ -589,7 +589,7 @@ private lemma alg3Loop_snd (A : Rˣ) (σ : R →+* R) (row : ℕ → ℕ → MTC
     (alg3Loop A σ row p q (s + 1)).2 = (alg3Loop A σ row p q s).1 := by
   rcases s with _ | k <;> rfl
 
-/-- Correctness of Algorithm 3 (`\label{subroutine:bigs}`): computes $D\binom{p\ 0}{q\ s}$ in
+/-- Correctness of Algorithm 3: computes $D\binom{p\ 0}{q\ s}$ in
 $\mathcal{M}_T$-basis coordinates for all $p, q, s \in \mathbb{N}$. -/
 theorem alg3Discrepancy_correct {A : Rˣ} {σ : R →+* R} (hσA : σ A.val = (↑A⁻¹ : R))
     (p q s : ℕ) :
@@ -668,7 +668,7 @@ theorem boundedMTCoords_alg3Discrepancy {A : Rˣ} {σ : R →+* R} (hσA : σ A.
   rw [boundedMTCoords_iff_mem_coordSpan A, alg3Discrepancy_correct hσA]
   exact discrepancy_mem_coordSpan_0_s A p q s
 
-/-- Algorithm 1 (`\label{mainalgorithm}`): computes the $\mathcal{M}_T$-coordinates of
+/-- Algorithm 1: computes the $\mathcal{M}_T$-coordinates of
 $D\binom{p\ r}{q\ s}$ for arbitrary $p, q, r, s \in \mathbb{Z}$, repairing the `q₁ = 0` branch so
 it returns `0` only when `s₁ ≤ 1` and applying `coordSL2 γ⁻¹` at the end. -/
 noncomputable def alg1Discrepancy (A : Rˣ) (σ : R →+* R) (p q r s : ℤ) : MTCoords R :=

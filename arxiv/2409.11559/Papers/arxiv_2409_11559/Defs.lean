@@ -21,7 +21,7 @@ import Mathlib.RingTheory.Coprime.Lemmas
 # Decorated Trees: Core Definitions, Invariants, and Rooted Trees
 
 This module formalizes the foundational definitions and core invariants of decorated trees under
-standard Lean axioms, following Cassou-Noguès and Daigle (`arXiv:2409.11559v1`).
+standard Lean axioms, following Cassou-Noguès and Daigle (`arXiv:2409.11559v3`).
 
 A decorated tree $\mathcal{T} = (\mathcal{V}, \mathcal{A}, \mathcal{E}, f, q)$ consists of finite
 disjoint sets of vertices $\mathcal{V}$ and arrows $\mathcal{A}$ whose disjoint union carries a

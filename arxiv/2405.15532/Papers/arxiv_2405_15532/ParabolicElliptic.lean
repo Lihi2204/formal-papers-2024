@@ -41,7 +41,7 @@ standard Lean axioms.
 ## Source correspondence
 
 - `paper.tex` (`arXiv:2405.15532v1`):
-  Section 2 (`\label{E2.3}`–`\label{E2.4}`), Section 3 (`\label{S3}`), Section 6 (`\label{S6}`).
+  Section 2 (Eqs. (3)–(4)), Section 3, Section 6.
 
 ## Formalization notes
 

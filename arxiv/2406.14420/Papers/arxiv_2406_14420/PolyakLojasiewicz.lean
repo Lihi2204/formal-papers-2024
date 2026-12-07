@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pedro Valdeira, João Xavier, Cláudia
    Soares, Yuejie Chi, "Communication-efficient Vertical Federated Learning via Compressed Error
-   Feedback", arXiv:2406.14420 (v1), https://arxiv.org/abs/2406.14420. Original paper copyright
+   Feedback", arXiv:2406.14420 (v3), https://arxiv.org/abs/2406.14420. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Measure.Dirac.Basic
 # Polyak-Łojasiewicz Linear Convergence and Source Stepsize Counterexample
 
 Linear convergence of Vertical Federated Learning with Compressed Error Feedback
-(`arXiv:2406.14420v1`) under the Polyak-Łojasiewicz inequality, together with a genuine-carrier
+(`arXiv:2406.14420v3`) under the Polyak-Łojasiewicz inequality, together with a genuine-carrier
 counterexample to the unamended client-and-Jacobian-independent stepsize condition and its sharp
 quadratic and closed-form repairs, proved under standard Lean axioms.
 
@@ -72,7 +72,7 @@ quadratic and closed-form repairs, proved under standard Lean axioms.
 ## Stepsize counterexample and repair
 
 In `convergence_guarantees.tex:150-158` (`\label{thm:pl}`) and `pl_proof.tex:134-166`
-(`\label{eq:pre_stepsize_bound}`, `\label{eq:stepsize_bound}`) of `arXiv:2406.14420v1`, the proof
+(`\label{eq:pre_stepsize_bound}`, `\label{eq:stepsize_bound}`) of `arXiv:2406.14420v3`, the proof
 correctly derives (`pl_proof.tex:106-115`) that nonemptiness of the feasible Lyapunov weight set
 $\mathcal{W}'_\varepsilon$ is equivalent to the exact quadratic stepsize inequality
 $\eta^2 L^2 (\beta_\varepsilon(\alpha) K H^4 - \mu / L) + \eta L (\theta_\varepsilon(\alpha) +
@@ -82,7 +82,7 @@ $\eta^2 L^2 (\beta_\varepsilon(\alpha) K H^4 - \mu / L) + \eta L (\theta_\vareps
 substituted in the reversed direction (and the nonnegative term $\eta L \theta_\varepsilon(\alpha)$
 is omitted) to deduce sufficiency of $\eta^2 L^2 (1 - \mu / L) + \eta \mu \le \alpha^2$, which is
 independent of $K$ and $H$. Theorem `not_efvfl_pl_unamended` constructs a concrete two-client
-split-network VFL instance satisfying every standing assumption of `arXiv:2406.14420v1` ($K = 2$,
+split-network VFL instance satisfying every standing assumption of `arXiv:2406.14420v3` ($K = 2$,
 $N = 1$, $B = 1$, $\sigma = 0$, server identity $h_{0,n}(x_0) = x_0$, $L = 2$, $\mu = 1$,
 $H = 21$, $\alpha = 16 / 25$, $\eta = 1 / 4$) for which $\eta^2 L^2 (1 - \mu / L) + \eta \mu =
 3 / 8 < 256 / 625 = \alpha^2$, yet $V_1 > (1 - \eta \mu) V_0$ for every $c > 0$. Retaining the
@@ -1181,7 +1181,7 @@ private lemma integral_dirac_unit (g : Unit → ℝ) : ∫ ω, g ω ∂(Measure.
   rw [show g = fun _ ↦ g () from funext fun ⟨⟩ ↦ rfl, integral_const]; simp
 
 /-- Genuine-carrier counterexample to the unamended Polyak-Łojasiewicz convergence theorem of
-`arXiv:2406.14420v1`: even on a canonical two-client split-network VFL objective with server
+`arXiv:2406.14420v3`: even on a canonical two-client split-network VFL objective with server
 identity representation $h_{0,n}(x_0) = x_0$, global minimum $f^\star = \min_x f(x) = 0$,
 $L = 2 > \mu = 1 > 0$, $H_{\mathrm{bound}} = 21$, $\alpha = 16 / 25 \in (0, 1]$, full-batch
 deterministic updates ($\sigma = 0$, $B = 1$), and stepsize $\eta = 1 / 4 \in (0, 1 / L)$ strictly

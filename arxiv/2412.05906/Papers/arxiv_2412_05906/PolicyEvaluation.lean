@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lucky Li, "Reinforcement Learning for a
-   Discrete-Time Linear-Quadratic Control Problem with an Application", arXiv:2412.05906 (v1),
-   https://arxiv.org/abs/2412.05906v1. Original paper copyright (c) 2024 the author(s), licensed
+   Discrete-Time Linear-Quadratic Control Problem with an Application", arXiv:2412.05906 (v2),
+   https://arxiv.org/abs/2412.05906v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ import TauCeti.Probability.Distributions.Gaussian.Moments
 # Policy Evaluation for Exploratory Gaussian Schedules
 
 This module formalizes Section 4.1 (first half) and Appendix Section E of
-`LQMVL20250202.tex` (`arXiv:2412.05906v1`):
+`LQMVL20250202.tex` (`arXiv:2412.05906v2`):
 
 1. **One-step MV-ALM Bellman evaluation operator**: `mvBellmanEval`, quadratic splitting
    `mvBellmanEval_split`, and exact affine-Gaussian evaluation `mvBellmanEval_affineGaussian`.
@@ -56,7 +56,7 @@ This module formalizes Section 4.1 (first half) and Appendix Section E of
 ## Source correspondence
 
 * Section 4.1 and Appendix Section E of
-  `LQMVL20250202.tex` (`arXiv:2412.05906v1`).
+  `LQMVL20250202.tex` (`arXiv:2412.05906v2`).
 
 ## Formalization Notes
 

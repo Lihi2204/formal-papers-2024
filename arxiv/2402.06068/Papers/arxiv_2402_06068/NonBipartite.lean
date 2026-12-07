@@ -37,12 +37,10 @@ its complement `Gᶜ` is bipartite.
 ## Source correspondence
 
 Corresponds to `prisma_polinimial-dmtcs.tex` (`arXiv:2402.06068v1`,
-Section , lines 836–881: Lemma
- and Theorem
-).
+Section 6: Lemma 6.9 and Theorem 6.10).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2402_06068
 

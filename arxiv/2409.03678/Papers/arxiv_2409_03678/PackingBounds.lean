@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jonathan M. Fraser, "On variants of the
-   Furstenberg set problem", arXiv:2409.03678v1, https://arxiv.org/abs/2409.03678v1, DOI:
+   Furstenberg set problem", arXiv:2409.03678v2, https://arxiv.org/abs/2409.03678v2, DOI:
    https://doi.org/10.1090/proc/17521. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,10 +13,10 @@ module
 public import Papers.arxiv_2409_03678.Defs
 
 /-!
-# Packing-Dimension Lower Bounds for Furstenberg Sets (`arXiv:2409.03678v1`, Section 4)
+# Packing-Dimension Lower Bounds for Furstenberg Sets (`arXiv:2409.03678v2`, Section 4)
 
 Formalizes Lemma 4.1 and Theorem 1.3
-of Jonathan M. Fraser, *On variants of the Furstenberg set problem* (`arXiv:2409.03678v1`),
+of Jonathan M. Fraser, *On variants of the Furstenberg set problem* (`arXiv:2409.03678v2`),
 establishing the sharp packing-dimension lower bound $\dim_{\mathrm{P}}(X) \ge \max\{s, t / 2\}$
 for sets $X \subseteq \mathbb{R}^d$ meeting a nonempty line collection $\mathcal{L}$ of packing
 dimension $t$ in intersections of packing dimension at least $s > 0$.

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tom de Jong, Martín Hötzel Escardó,
-   "Continuous and algebraic domains in univalent foundations", arXiv:2407.06956,
+   "Continuous and algebraic domains in univalent foundations", arXiv:2407.06956v5,
    https://arxiv.org/abs/2407.06956, DOI: https://doi.org/10.1016/j.jpaa.2025.108072. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -15,91 +15,91 @@ public import Papers.arxiv_2407_06956.WayBelow
 public import Papers.arxiv_2407_06956.Dyadics
 
 /-!
-# The Round Ideal Completion of an Abstract Basis (Sections 8.1–8.2)
+# The Round Ideal Completion of an Abstract Basis (Sections 8–8.2)
 
 Formalization of abstract bases, the round ideal completion `Idl_v(B, ≺)`, principal ideals,
 characterization of the way-below relation, reflexive abstract bases, the mediating map out of
 `Idl_v(B, ≺)`, and the round ideal completion of the inductive dyadic rationals from
-Sections 8.1–8.2 (`\label{sec:round-ideal-completion}`, lines 3343–3779) of Tom de Jong and
+Section 8 (lines 3343–3779) of Tom de Jong and
 Martín Hötzel Escardó, *Continuous and algebraic domains in univalent foundations*
-(`submission.tex`, `arXiv:2407.06956`).
+(`submission.tex`, `arXiv:2407.06956v5`).
 
 All underlying unbundled directedness, supremum, way-below smallness, compactness, and
-non-compactness lemmas for `\label{Idl-has-small-basis}`, `\label{Idl-has-small-compact-basis}`,
+non-compactness lemmas for Theorem 8.9, Theorem 8.13,
 and the final Proposition of Section 8.2 (ll. 3767–3779) are proved here; the bundled `SmallBasis`,
 `SmallCompactBasis`, `IsContinuous`, and `IsAlgebraic` wrappers (and Section 8.3 ideal
 presentations) are completed in `IdealPresentations.lean` once the small-basis module is imported.
 
 ## Main declarations
 
-- **Abstract bases and ideals** (Sec. 8.1, ll. 3355–3414): `AbstractBasis`, `AbstractBasis.lt`,
+- **Abstract bases and ideals** (Sec. 8, ll. 3355–3414): `AbstractBasis`, `AbstractBasis.lt`,
   `AbstractBasis.isProp_rel`, `AbstractBasis.lt_trans`, `AbstractBasis.nullary_interp`,
   `AbstractBasis.binary_interp`, `IsLowerSet`, `IsDirectedSubset`, `IsIdeal`, `RoundIdeal`,
   `RoundIdeal.mem`, `RoundIdeal.ofSubset`, `RoundIdeal.ext`, `RoundIdeal.isRound`.
-- **Directed union and dcpo structure** (`\label{def:union-of-ideals}`, `\label{round-ideals}`):
+- **Directed union and dcpo structure** (Definition 8.3, Lemma 8.4):
   `idlPoset`, `idealUnionSubset`, `idealUnion_isIdeal`, `idealUnion`, `idlDCPO`,
-  `idlDCPO_locallySmall`, `idl_le_isSmall`, `idlDCPO_le_iff`, `idlDCPO_sup_mem`.
+  `idlDCPOLocallySmall`, `idlLeIsSmall`, `idlDCPO_le_iff`, `idlDCPO_sup_mem`.
 - **Principal ideals and way-below characterization** (ll. 3420–3535): `principalIdeal`,
-  `principalIdeal_mem_iff`, `principalIdeal_monotone` (`\label{principal-ideal-is-monotone}`),
-  `directed_sup_of_principalIdeals` (`\label{directed-sup-of-principal-ideals}`),
+  `principalIdeal_mem_iff`, `principalIdeal_monotone` (Lemma 8.6),
+  `directed_sup_of_principalIdeals` (Lemma 8.7),
   `idl_wayBelow_iff_exists_principal`, `idl_wayBelow_iff_exists_interpolant`, `idl_wayBelow_iff`,
-  `principalIdeal_wayBelow_of_mem` (`\label{Idl-way-below-characterisation}`),
-  `idl_wayBelow_principal_family_directed_sup`, `idl_wayBelow_isSmall`,
-  `idl_wayBelowTrunc_isSmall` (supporting `\label{Idl-has-small-basis}`).
-- **Reflexive abstract bases and mediating map** (Sec. 8.2.1, ll. 3537–3637):
-  `abstractBasis_of_reflexive` (`\label{abstract-basis-if-reflexive}`),
-  `principalIdeal_le_iff_mem_of_refl` (`\label{principal-ideal-below-characterisation}`),
-  `principalIdeal_isCompact_of_refl` (`\label{principal-ideals-are-compact}`),
-  `idl_le_principal_family_directed_sup_of_refl` (supporting `\label{Idl-has-small-compact-basis}`),
+  `principalIdeal_wayBelow_of_mem` (Lemma 8.8),
+  `idl_wayBelow_principal_family_directed_sup`, `idlWayBelowIsSmall`,
+  `idlWayBelowTruncIsSmall` (supporting Theorem 8.9).
+- **Reflexive abstract bases and mediating map** (Sec. 8.1, ll. 3537–3637):
+  `abstractBasisOfReflexive` (Lemma 8.10),
+  `principalIdeal_le_iff_mem_of_refl` (Lemma 8.11),
+  `principalIdeal_isCompact_of_refl` (Lemma 8.12),
+  `idl_le_principal_family_directed_sup_of_refl` (supporting Theorem 8.13),
   `idlMediatingMap`, `idlMediatingMap_scottContinuous`, `idlMediatingHom`,
   `idlMediatingMap_commutes_of_reflexive`, `idlMediatingMap_eq_of_commutes`,
-  `idlMediatingMap_unique_of_reflexive` (`\label{Idl-mediating-map}`).
+  `idlMediatingMap_unique_of_reflexive` (Theorem 8.14).
 - **Dyadics ideal completion** (Sec. 8.2, ll. 3745–3779): `dyadicsAbstractBasis`
-  (`\label{dyadics-form-abstract-basis}`), `dyadicsIdl_no_compact_elements`,
+  (Proposition 8.19), `dyadicsIdl_no_compact_elements`,
   `dyadicsIdl_not_exists_compact`, `dyadicsIdl_principal_family_directed_sup`,
-  `dyadicsIdl_wayBelow_isSmall`, plus concrete non-vacuity examples on `Dyadic` and `Bool`.
+  `dyadicsIdlWayBelowIsSmall`, plus concrete non-vacuity examples on `Dyadic` and `Bool`.
 
 ## Source correspondence
 
-- Section 8.1 (`\label{sec:round-ideal-completion}`, ll. 3343–3535):
+- Section 8 (ll. 3343–3535):
   - Abstract basis (ll. 3355–3366) -> `AbstractBasis`.
   - Ideal and ideal completion (ll. 3368–3381) -> `IsIdeal`, `RoundIdeal`.
-  - `\label{def:union-of-ideals}` (ll. 3389–3397) -> `idealUnionSubset`, `idealUnion`.
-  - `\label{round-ideals}` (ll. 3401–3414) -> `idealUnion_isIdeal`, `idlDCPO`,
-    `idlDCPO_locallySmall`, `RoundIdeal.isRound`.
+  - Definition 8.3 (ll. 3389–3397) -> `idealUnionSubset`, `idealUnion`.
+  - Lemma 8.4 (ll. 3401–3414) -> `idealUnion_isIdeal`, `idlDCPO`,
+    `idlDCPOLocallySmall`, `RoundIdeal.isRound`.
   - Principal ideal (ll. 3420–3427) -> `principalIdeal`.
-  - `\label{principal-ideal-is-monotone}` (ll. 3429–3435) -> `principalIdeal_monotone`.
-  - `\label{directed-sup-of-principal-ideals}` (ll. 3437–3457) ->
+  - Lemma 8.6 (ll. 3429–3435) -> `principalIdeal_monotone`.
+  - Lemma 8.7 (ll. 3437–3457) ->
     `directed_sup_of_principalIdeals`.
-  - `\label{Idl-way-below-characterisation}` (ll. 3459–3499) -> `idl_wayBelow_iff`,
+  - Lemma 8.8 (ll. 3459–3499) -> `idl_wayBelow_iff`,
     `principalIdeal_wayBelow_of_mem`.
-  - `\label{Idl-has-small-basis}` (ll. 3501–3535) -> `idl_wayBelow_principal_family_directed_sup`,
-    `idl_wayBelow_isSmall`, `idl_wayBelowTrunc_isSmall`.
-- Section 8.2.1 (`\label{sec:round-ideal-completion-reflexive}`, ll. 3537–3637):
-  - `\label{abstract-basis-if-reflexive}` (ll. 3542–3549) -> `abstractBasis_of_reflexive`.
-  - `\label{principal-ideal-below-characterisation}` (ll. 3551–3558) ->
+  - Theorem 8.9 (ll. 3501–3535) -> `idl_wayBelow_principal_family_directed_sup`,
+    `idlWayBelowIsSmall`, `idlWayBelowTruncIsSmall`.
+- Section 8.1 (ll. 3537–3637):
+  - Lemma 8.10 (ll. 3542–3549) -> `abstractBasisOfReflexive`.
+  - Lemma 8.11 (ll. 3551–3558) ->
     `principalIdeal_le_iff_mem_of_refl`.
-  - `\label{principal-ideals-are-compact}` (ll. 3560–3571) -> `principalIdeal_isCompact_of_refl`.
-  - `\label{Idl-has-small-compact-basis}` (ll. 3573–3582) -> `principalIdeal_isCompact_of_refl`,
+  - Lemma 8.12 (ll. 3560–3571) -> `principalIdeal_isCompact_of_refl`.
+  - Theorem 8.13 (ll. 3573–3582) -> `principalIdeal_isCompact_of_refl`,
     `idl_le_principal_family_directed_sup_of_refl`.
-  - `\label{Idl-mediating-map}` (ll. 3585–3637) -> `idlMediatingMap`,
+  - Theorem 8.14 (ll. 3585–3637) -> `idlMediatingMap`,
     `idlMediatingMap_scottContinuous`, `idlMediatingMap_unique_of_reflexive`.
-- Section 8.2 (`\label{sec:dyadics}`, ll. 3745–3779):
-  - `\label{dyadics-form-abstract-basis}` (ll. 3745–3765) -> `dyadicsAbstractBasis`.
+- Section 8.2 (ll. 3745–3779):
+  - Proposition 8.19 (ll. 3745–3765) -> `dyadicsAbstractBasis`.
   - Proposition (ll. 3767–3779) -> `dyadicsIdl_no_compact_elements`,
     `dyadicsIdl_not_exists_compact`, `dyadicsIdl_principal_family_directed_sup`,
-    `dyadicsIdl_wayBelow_isSmall`.
+    `dyadicsIdlWayBelowIsSmall`.
 -/
 
 namespace Papers.arxiv_2407_06956
 
-@[expose] public section
+public section
 
 universe v u t
 
-/-! ### Abstract bases and round ideals (Sec. 8.1, ll. 3355–3414) -/
+/-! ### Abstract bases and round ideals (Sec. 8, ll. 3355–3414) -/
 
-/-- Definition (Sec. 8.1, ll. 3355–3366): an *abstract `v`-basis* is a type `B : Type v`
+/-- Definition (Sec. 8, ll. 3355–3366): an *abstract `v`-basis* is a type `B : Type v`
 equipped with a proposition-valued transitive relation `rel : B → B → Type v` satisfying
 nullary and binary interpolation. -/
 structure AbstractBasis : Type (v + 1) where
@@ -118,12 +118,13 @@ structure AbstractBasis : Type (v + 1) where
     ExistsTrunc B (fun a ↦ rel a₁ a × rel a₂ a × rel a b)
 
 /-- `Prop`-valued approximation relation `x ≺ y` of an abstract basis `B`. -/
+@[expose]
 def AbstractBasis.lt (B : AbstractBasis.{v}) (x y : B.B) : Prop :=
   Nonempty (B.rel x y)
 
 theorem AbstractBasis.lt_def (B : AbstractBasis.{v}) (x y : B.B) :
     B.lt x y ↔ Nonempty (B.rel x y) :=
-  Iff.rfl
+  ⟨fun h ↦ h, fun h ↦ h⟩
 
 /-- Introduce `B.lt x y` from a witness `h : B.rel x y`. -/
 theorem AbstractBasis.lt_of_rel {B : AbstractBasis.{v}} {x y : B.B} (h : B.rel x y) :
@@ -131,6 +132,7 @@ theorem AbstractBasis.lt_of_rel {B : AbstractBasis.{v}} {x y : B.B} (h : B.rel x
   ⟨h⟩
 
 /-- Extract a `B.rel x y` witness from `B.lt x y` using choice. -/
+@[expose]
 noncomputable def AbstractBasis.relOfLt {B : AbstractBasis.{v}} {x y : B.B} (h : B.lt x y) :
     B.rel x y :=
   Classical.choice h
@@ -162,16 +164,18 @@ theorem AbstractBasis.binary_interp {B : AbstractBasis.{v}} {a₁ a₂ b : B.B}
     (B.binaryInterp r1 r2)
 
 /-- A subset `I : Powerset.{v, v} B.B` is a lower set with respect to `B.lt` if
-`b ∈ I` and `a ≺ b` imply `a ∈ I` (Sec. 8.1, ll. 3375–3376). -/
+`b ∈ I` and `a ≺ b` imply `a ∈ I` (Sec. 8, ll. 3375–3376). -/
+@[expose]
 def IsLowerSet (B : AbstractBasis.{v}) (I : Powerset.{v, v} B.B) : Prop :=
   ∀ ⦃a b : B.B⦄, (I.eval b).Holds → B.lt a b → (I.eval a).Holds
 
 theorem isLowerSet_iff (B : AbstractBasis.{v}) (I : Powerset.{v, v} B.B) :
     IsLowerSet B I ↔ ∀ ⦃a b : B.B⦄, (I.eval b).Holds → B.lt a b → (I.eval a).Holds :=
-  Iff.rfl
+  ⟨fun h ↦ h, fun h ↦ h⟩
 
 /-- A subset `I : Powerset.{v, v} B.B` is directed with respect to `B.lt` if it is inhabited
 and any two elements in `I` admit a common upper bound in `I` under `B.lt`. -/
+@[expose]
 def IsDirectedSubset (B : AbstractBasis.{v}) (I : Powerset.{v, v} B.B) : Prop :=
   (∃ b : B.B, (I.eval b).Holds) ∧
     ∀ ⦃b₁ b₂ : B.B⦄, (I.eval b₁).Holds → (I.eval b₂).Holds →
@@ -182,18 +186,19 @@ theorem isDirectedSubset_iff (B : AbstractBasis.{v}) (I : Powerset.{v, v} B.B) :
       (∃ b : B.B, (I.eval b).Holds) ∧
         ∀ ⦃b₁ b₂ : B.B⦄, (I.eval b₁).Holds → (I.eval b₂).Holds →
           ∃ b : B.B, (I.eval b).Holds ∧ B.lt b₁ b ∧ B.lt b₂ b :=
-  Iff.rfl
+  ⟨fun h ↦ h, fun h ↦ h⟩
 
-/-- Definition (Sec. 8.1, ll. 3371–3376): a subset `I : Powerset.{v, v} B.B` is a `v`-ideal
+/-- Definition (Sec. 8, ll. 3371–3376): a subset `I : Powerset.{v, v} B.B` is a `v`-ideal
 if it is a directed lower set with respect to `B.lt`. -/
+@[expose]
 def IsIdeal (B : AbstractBasis.{v}) (I : Powerset.{v, v} B.B) : Prop :=
   IsDirectedSubset B I ∧ IsLowerSet B I
 
 theorem isIdeal_iff (B : AbstractBasis.{v}) (I : Powerset.{v, v} B.B) :
     IsIdeal B I ↔ IsDirectedSubset B I ∧ IsLowerSet B I :=
-  Iff.rfl
+  ⟨fun h ↦ h, fun h ↦ h⟩
 
-/-- Definition (Sec. 8.1, ll. 3377–3380): the type `Idl_v(B, ≺)` of round ideals of an
+/-- Definition (Sec. 8, ll. 3377–3380): the type `Idl_v(B, ≺)` of round ideals of an
 abstract `v`-basis `B`. -/
 structure RoundIdeal (B : AbstractBasis.{v}) : Type (v + 1) where
   /-- Underlying `v`-valued subset of `B.B`. -/
@@ -202,11 +207,13 @@ structure RoundIdeal (B : AbstractBasis.{v}) : Type (v + 1) where
   isIdeal' : PLift (IsIdeal B subset)
 
 /-- Construct a `RoundIdeal B` from a subset `subset` and a proof of `IsIdeal B subset`. -/
+@[expose]
 def RoundIdeal.ofSubset {B : AbstractBasis.{v}} (subset : Powerset.{v, v} B.B)
     (h : IsIdeal B subset) : RoundIdeal B :=
   ⟨subset, PLift.up h⟩
 
 /-- Membership predicate `b ∈ I` for an element `b : B.B` and a round ideal `I`. -/
+@[expose]
 def RoundIdeal.mem {B : AbstractBasis.{v}} (I : RoundIdeal B) (b : B.B) : Prop :=
   (I.subset.eval b).Holds
 
@@ -217,11 +224,11 @@ def RoundIdeal.mem {B : AbstractBasis.{v}} (I : RoundIdeal B) (b : B.B) : Prop :
 
 theorem RoundIdeal.mem_def {B : AbstractBasis.{v}} (I : RoundIdeal B) (b : B.B) :
     I.mem b ↔ (I.subset.eval b).Holds :=
-  Iff.rfl
+  ⟨fun h ↦ h, fun h ↦ h⟩
 
 theorem RoundIdeal.mem_iff_powerset_mem {B : AbstractBasis.{v}} (I : RoundIdeal B) (b : B.B) :
     I.mem b ↔ Nonempty (Powerset.mem b I.subset) :=
-  Powerset.mem_iff_holds.symm
+  (Powerset.mem_iff_holds (x := b) (A := I.subset)).symm
 
 /-- Extract `IsIdeal B I.subset` from `I : RoundIdeal B`. -/
 theorem RoundIdeal.isIdeal {B : AbstractBasis.{v}} (I : RoundIdeal B) : IsIdeal B I.subset :=
@@ -255,17 +262,18 @@ theorem RoundIdeal.ext {B : AbstractBasis.{v}} {I J : RoundIdeal B}
   cases hJ
   rfl
 
-/-- Lemma `\label{round-ideals}` (iii) (Sec. 8.1, ll. 3411–3413): every ideal of an abstract
+/-- Lemma 8.4 (iii) (Sec. 8, ll. 3411–3413): every ideal of an abstract
 basis is round, i.e., for each `a ∈ I` there exists `b ∈ I` with `a ≺ b`. -/
 theorem RoundIdeal.isRound {B : AbstractBasis.{v}} (I : RoundIdeal B)
     {a : B.B} (ha : I.mem a) : ∃ b : B.B, I.mem b ∧ B.lt a b :=
   let ⟨b, hb, hab, _⟩ := I.semidirected ha ha
   ⟨b, hb, hab⟩
 
-/-! ### Union of ideals and dcpo structure (Sec. 8.1, ll. 3389–3414) -/
+/-! ### Union of ideals and dcpo structure (Sec. 8, ll. 3389–3414) -/
 
 /-- Poset structure on `RoundIdeal B` ordered by constructive subset inclusion (`Powerset.subset`),
 with truth values in `Omega.{v}`. -/
+@[expose]
 def idlPoset (B : AbstractBasis.{v}) : Poset.{v + 1, v} where
   toPreorder :=
     { carrier := RoundIdeal B
@@ -288,8 +296,9 @@ def idlPoset (B : AbstractBasis.{v}) : Poset.{v + 1, v} where
   rw [Omega.holds_mk, Powerset.subset_iff]
   exact Iff.rfl
 
-/-- Definition `\label{def:union-of-ideals}` (Sec. 8.1, ll. 3389–3397): underlying subset
+/-- Definition 8.3 (Sec. 8, ll. 3389–3397): underlying subset
 `⋃ fam = {b ∈ B | ∃ s : S, b ∈ fam s}` for a `Type v`-indexed family of ideals. -/
+@[expose]
 def idealUnionSubset {B : AbstractBasis.{v}} {S : Type v} (fam : S → RoundIdeal B) :
     Powerset.{v, v} B.B :=
   Powerset.iUnion (fun s ↦ (fam s).subset)
@@ -299,7 +308,7 @@ def idealUnionSubset {B : AbstractBasis.{v}} {S : Type v} (fam : S → RoundIdea
     ((idealUnionSubset fam).eval b).Holds ↔ ∃ s : S, (fam s).mem b :=
   Powerset.mem_iUnion (fun s ↦ (fam s).subset) b
 
-/-- Lemma `\label{round-ideals}` (i) (Sec. 8.1, ll. 3404–3405): the union of a directed family
+/-- Lemma 8.4 (i) (Sec. 8, ll. 3404–3405): the union of a directed family
 of ideals is an ideal. -/
 theorem idealUnion_isIdeal {B : AbstractBasis.{v}} {S : Type v}
     (fam : S → RoundIdeal B) (hdir : IsDirected (idlPoset B) fam) :
@@ -320,8 +329,9 @@ theorem idealUnion_isIdeal {B : AbstractBasis.{v}} {S : Type v}
     rcases (idealUnionSubset_holds fam b).mp hb with ⟨s, hs⟩
     exact (idealUnionSubset_holds fam a).mpr ⟨s, (fam s).lower hs hab⟩
 
-/-- Definition `\label{def:union-of-ideals}` (Sec. 8.1, ll. 3389–3397): the union `⋃ fam` as a
+/-- Definition 8.3 (Sec. 8, ll. 3389–3397): the union `⋃ fam` as a
 round ideal when `fam` is directed. -/
+@[expose]
 def idealUnion {B : AbstractBasis.{v}} {S : Type v}
     (fam : S → RoundIdeal B) (hdir : IsDirected (idlPoset B) fam) : RoundIdeal B where
   subset := idealUnionSubset fam
@@ -340,20 +350,23 @@ theorem idealUnion_isSupremum {B : AbstractBasis.{v}} {S : Type v}
   rcases (idealUnion_mem fam hdir b).mp hb with ⟨s, hs⟩
   exact (idlPoset_le_iff _ _).mp (hJ s) b hs
 
-/-- Lemma `\label{round-ideals}` (ii) (Sec. 8.1, ll. 3406–3410): the round ideal completion
+/-- Lemma 8.4 (ii) (Sec. 8, ll. 3406–3410): the round ideal completion
 `Idl_v(B, ≺)` is a `v`-dcpo in `DCPO.{v, v + 1, v}` when ordered by subset inclusion. -/
+@[expose]
 def idlDCPO (B : AbstractBasis.{v}) : DCPO.{v, v + 1, v} where
   toPoset := idlPoset B
   dirSup := fun _ fam hdir ↦ idealUnion fam hdir.down
   isSupDirSup := fun _ fam hdir ↦ PLift.up (idealUnion_isSupremum fam hdir.down)
 
-/-- Lemma `\label{round-ideals}` (ii) (Sec. 8.1, ll. 3409–3410): `idlDCPO B` is locally small,
+/-- Lemma 8.4 (ii) (Sec. 8, ll. 3409–3410): `idlDCPO B` is locally small,
 as its order takes values in `Omega.{v}`. -/
-def idlDCPO_locallySmall (B : AbstractBasis.{v}) : LocalSmall.{v, v + 1, v} (idlDCPO B) :=
+@[expose]
+def idlDCPOLocallySmall (B : AbstractBasis.{v}) : LocalSmall.{v, v + 1, v} (idlDCPO B) :=
   fun _ _ ↦ IsSmall.self _
 
 /-- Smallness of the `Prop`-valued order relation `(idlDCPO B).Le I J` in `Type v`. -/
-def idl_le_isSmall {B : AbstractBasis.{v}} (I J : RoundIdeal B) :
+@[expose]
+def idlLeIsSmall {B : AbstractBasis.{v}} (I J : RoundIdeal B) :
     IsSmall.{0, v} (PLift ((idlDCPO B).Le I J)) :=
   ⟨(idlDCPO B).LeWitness I J,
    { toFun := fun w ↦ PLift.up (Omega.holdsOfWitness w)
@@ -375,9 +388,10 @@ theorem idlDCPO_le_iff_subset {B : AbstractBasis.{v}} (I J : RoundIdeal B) :
     ((idlDCPO B).sup fam hdir).mem b ↔ ∃ s : S, (fam s).mem b :=
   idealUnion_mem fam hdir b
 
-/-! ### Principal ideals and way-below characterization (Sec. 8.1, ll. 3420–3535) -/
+/-! ### Principal ideals and way-below characterization (Sec. 8, ll. 3420–3535) -/
 
 /-- Underlying subset `{a ∈ B | a ≺ b}` of the principal ideal generated by `b : B.B`. -/
+@[expose]
 def principalIdealSubset (B : AbstractBasis.{v}) (b : B.B) : Powerset.{v, v} B.B :=
   fun a ↦ Omega.mk (B.isProp_rel a b)
 
@@ -385,7 +399,7 @@ def principalIdealSubset (B : AbstractBasis.{v}) (b : B.B) : Powerset.{v, v} B.B
     ((principalIdealSubset B b).eval a).Holds ↔ B.lt a b :=
   Omega.holds_mk (B.isProp_rel a b)
 
-/-- Every principal subset `{a ∈ B | a ≺ b}` is an ideal (Sec. 8.1, ll. 3424–3426). -/
+/-- Every principal subset `{a ∈ B | a ≺ b}` is an ideal (Sec. 8, ll. 3424–3426). -/
 theorem principalIdeal_isIdeal (B : AbstractBasis.{v}) (b : B.B) :
     IsIdeal B (principalIdealSubset B b) := by
   refine ⟨⟨?_, ?_⟩, ?_⟩
@@ -399,8 +413,9 @@ theorem principalIdeal_isIdeal (B : AbstractBasis.{v}) (b : B.B) :
     rw [principalIdealSubset_holds] at hc ⊢
     exact B.lt_trans hac hc
 
-/-- Definition (Sec. 8.1, ll. 3420–3427): the principal ideal `↓b = {a ∈ B | a ≺ b}`
+/-- Definition (Sec. 8, ll. 3420–3427): the principal ideal `↓b = {a ∈ B | a ≺ b}`
 of an element `b : B.B`. -/
+@[expose]
 def principalIdeal (B : AbstractBasis.{v}) (b : B.B) : RoundIdeal B where
   subset := principalIdealSubset B b
   isIdeal' := PLift.up (principalIdeal_isIdeal B b)
@@ -409,14 +424,14 @@ def principalIdeal (B : AbstractBasis.{v}) (b : B.B) : RoundIdeal B where
     (principalIdeal B b).mem a ↔ B.lt a b :=
   principalIdealSubset_holds B a b
 
-/-- Lemma `\label{principal-ideal-is-monotone}` (Sec. 8.1, ll. 3429–3435): `b ↦ ↓b` is
+/-- Lemma 8.6 (Sec. 8, ll. 3429–3435): `b ↦ ↓b` is
 monotone with respect to `B.lt`. -/
 theorem principalIdeal_monotone {B : AbstractBasis.{v}} {a b : B.B} (hab : B.lt a b) :
     (idlDCPO B).Le (principalIdeal B a) (principalIdeal B b) :=
   (idlDCPO_le_iff _ _).mpr fun c hc ↦
     (principalIdeal_mem_iff B c b).mpr (B.lt_trans ((principalIdeal_mem_iff B c a).mp hc) hab)
 
-/-- Lemma `\label{directed-sup-of-principal-ideals}` (Sec. 8.1, ll. 3437–3457): every ideal `I`
+/-- Lemma 8.7 (Sec. 8, ll. 3437–3457): every ideal `I`
 is the directed supremum of the family of principal ideals `↓b` for `b ∈ I`. -/
 theorem directed_sup_of_principalIdeals {B : AbstractBasis.{v}} (I : RoundIdeal B) :
     IsDirected (idlDCPO B).toPoset
@@ -439,7 +454,7 @@ theorem directed_sup_of_principalIdeals {B : AbstractBasis.{v}} (I : RoundIdeal 
       rcases I.isRound ha with ⟨b, hb, hab⟩
       exact (idlDCPO_le_iff _ _).mp (hJ ⟨b, hb⟩) a ((principalIdeal_mem_iff B a b).mpr hab)
 
-/-- Equivalence `(i) ↔ (ii)` of `\label{Idl-way-below-characterisation}` (Sec. 8.1, ll. 3459–3499):
+/-- Equivalence `(i) ↔ (ii)` of Lemma 8.8 (Sec. 8, ll. 3459–3499):
 `I ≪ J` iff there exists `b ∈ J` with `I ⊆ ↓b`. -/
 theorem idl_wayBelow_iff_exists_principal {B : AbstractBasis.{v}} (I J : RoundIdeal B) :
     WayBelow (idlDCPO B) I J ↔
@@ -464,7 +479,7 @@ theorem idl_wayBelow_iff_exists_principal {B : AbstractBasis.{v}} (I J : RoundId
       (principalIdeal_mem_iff B a' a).mp ((idlDCPO_le_iff _ _).mp hIa a' ha')
     exact (fam s).lower hs ha'a
 
-/-- Equivalence `(i) ↔ (iii)` of `\label{Idl-way-below-characterisation}` (Sec. 8.1, ll. 3459–3499):
+/-- Equivalence `(i) ↔ (iii)` of Lemma 8.8 (Sec. 8, ll. 3459–3499):
 `I ≪ J` iff there exist `a ≺ b` with `I ⊆ ↓a ⊆ ↓b ⊆ J`. -/
 theorem idl_wayBelow_iff_exists_interpolant {B : AbstractBasis.{v}} (I J : RoundIdeal B) :
     WayBelow (idlDCPO B) I J ↔
@@ -481,7 +496,7 @@ theorem idl_wayBelow_iff_exists_interpolant {B : AbstractBasis.{v}} (I J : Round
   · rintro ⟨a, b, hab, hIa, _, hbJ⟩
     exact ⟨a, (idlDCPO_le_iff _ _).mp hbJ a ((principalIdeal_mem_iff B a b).mpr hab), hIa⟩
 
-/-- Lemma `\label{Idl-way-below-characterisation}` (Sec. 8.1, ll. 3459–3499): three-way
+/-- Lemma 8.8 (Sec. 8, ll. 3459–3499): three-way
 characterization of `I ≪ J` in `idlDCPO B`. -/
 theorem idl_wayBelow_iff {B : AbstractBasis.{v}} (I J : RoundIdeal B) :
     (WayBelow (idlDCPO B) I J ↔
@@ -494,14 +509,14 @@ theorem idl_wayBelow_iff {B : AbstractBasis.{v}} (I J : RoundIdeal B) :
   ⟨idl_wayBelow_iff_exists_principal I J,
    (idl_wayBelow_iff_exists_principal I J).symm.trans (idl_wayBelow_iff_exists_interpolant I J)⟩
 
-/-- Lemma `\label{Idl-way-below-characterisation}` (final part, ll. 3468–3469): if `b ∈ I`,
+/-- Lemma 8.8 (final part, ll. 3468–3469): if `b ∈ I`,
 then `↓b ≪ I`. -/
 theorem principalIdeal_wayBelow_of_mem {B : AbstractBasis.{v}} {I : RoundIdeal B}
     {b : B.B} (hb : I.mem b) :
     WayBelow (idlDCPO B) (principalIdeal B b) I :=
   (idl_wayBelow_iff_exists_principal _ _).mpr ⟨b, hb, (idlDCPO B).le_refl _⟩
 
-/-- Directedness and supremum claim for `\label{Idl-has-small-basis}` (Sec. 8.1, ll. 3501–3535):
+/-- Directedness and supremum claim for Theorem 8.9 (Sec. 8, ll. 3501–3535):
 for every ideal `I`, the family `(b : B // ↓b ≪ I) ↦ ↓b` is directed and has supremum `I`. -/
 theorem idl_wayBelow_principal_family_directed_sup {B : AbstractBasis.{v}} (I : RoundIdeal B) :
     IsDirected (idlDCPO B).toPoset
@@ -531,7 +546,8 @@ theorem idl_wayBelow_principal_family_directed_sup {B : AbstractBasis.{v}} (I : 
         ((principalIdeal_mem_iff B b c).mpr hbc)
 
 /-- Explicit `Type v` proposition carrying smallness of `WayBelow (idlDCPO B) I J` via
-`\label{Idl-way-below-characterisation}`. -/
+Lemma 8.8. -/
+@[expose]
 def IdlWayBelowSmallCarrier {B : AbstractBasis.{v}} (I J : RoundIdeal B) : Type v :=
   PropTrunc
     (Σ b : B.B, Powerset.mem b J.subset × Powerset.subset I.subset (principalIdeal B b).subset)
@@ -554,8 +570,9 @@ theorem idlWayBelowSmallCarrier_iff {B : AbstractBasis.{v}} (I J : RoundIdeal B)
     exact ⟨⟨b, wb, hsub⟩⟩
 
 /-- Smallness of the `Prop`-valued way-below relation on `idlDCPO B` (for
-`\label{Idl-has-small-basis}`, l. 3507). -/
-noncomputable def idl_wayBelow_isSmall {B : AbstractBasis.{v}} (I J : RoundIdeal B) :
+Theorem 8.9, l. 3507). -/
+@[expose]
+noncomputable def idlWayBelowIsSmall {B : AbstractBasis.{v}} (I J : RoundIdeal B) :
     IsSmall.{0, v} (PLift (WayBelow (idlDCPO B) I J)) :=
   ⟨IdlWayBelowSmallCarrier I J,
    { toFun := fun w ↦ PLift.up ((idlWayBelowSmallCarrier_iff I J).mp ⟨w⟩)
@@ -566,8 +583,9 @@ noncomputable def idl_wayBelow_isSmall {B : AbstractBasis.{v}} (I J : RoundIdeal
      right_inv := fun ⟨_⟩ ↦ rfl }⟩
 
 /-- Smallness of the truncated `Type`-valued way-below relation `WayBelowTrunc` on `idlDCPO B`
-(for `\label{Idl-has-small-basis}`, l. 3507). -/
-noncomputable def idl_wayBelowTrunc_isSmall {B : AbstractBasis.{v}} (I J : RoundIdeal B) :
+(for Theorem 8.9, l. 3507). -/
+@[expose]
+noncomputable def idlWayBelowTruncIsSmall {B : AbstractBasis.{v}} (I J : RoundIdeal B) :
     IsSmall.{v + 1, v} (WayBelowTrunc (idlDCPO B) I J) :=
   ⟨IdlWayBelowSmallCarrier I J,
    { toFun := fun w ↦ by
@@ -581,12 +599,13 @@ noncomputable def idl_wayBelowTrunc_isSmall {B : AbstractBasis.{v}} (I J : Round
      left_inv := fun _ ↦ idlWayBelowSmallCarrier_isProp I J _ _
      right_inv := fun _ ↦ wayBelowTrunc_isProp (idlDCPO B) I J _ _ }⟩
 
-/-! ### Reflexive abstract bases and mediating map (Sec. 8.2.1, ll. 3537–3637) -/
+/-! ### Reflexive abstract bases and mediating map (Sec. 8.1, ll. 3537–3637) -/
 
-/-- Lemma `\label{abstract-basis-if-reflexive}` (Sec. 8.2.1, ll. 3542–3549): any
+/-- Lemma 8.10 (Sec. 8.1, ll. 3542–3549): any
 proposition-valued, transitive, and reflexive relation `rel : B → B → Type v` forms an abstract
 `v`-basis. -/
-def abstractBasis_of_reflexive {B : Type v} (rel : B → B → Type v)
+@[expose]
+def abstractBasisOfReflexive {B : Type v} (rel : B → B → Type v)
     (hprop : ∀ x y : B, IsProp (rel x y))
     (htrans : ∀ {x y z : B}, rel x y → rel y z → rel x z)
     (hrefl : ∀ x : B, rel x x) :
@@ -602,17 +621,17 @@ def abstractBasis_of_reflexive {B : Type v} (rel : B → B → Type v)
     (hprop : ∀ x y : B, IsProp (rel x y))
     (htrans : ∀ {x y z : B}, rel x y → rel y z → rel x z)
     (hrefl : ∀ x : B, rel x x) :
-    (abstractBasis_of_reflexive rel hprop htrans hrefl).B = B :=
+    (abstractBasisOfReflexive rel hprop htrans hrefl).B = B :=
   rfl
 
 @[simp] theorem abstractBasis_of_reflexive_lt {B : Type v} (rel : B → B → Type v)
     (hprop : ∀ x y : B, IsProp (rel x y))
     (htrans : ∀ {x y z : B}, rel x y → rel y z → rel x z)
     (hrefl : ∀ x : B, rel x x) (x y : B) :
-    (abstractBasis_of_reflexive rel hprop htrans hrefl).lt x y ↔ Nonempty (rel x y) :=
+    (abstractBasisOfReflexive rel hprop htrans hrefl).lt x y ↔ Nonempty (rel x y) :=
   Iff.rfl
 
-/-- Lemma `\label{principal-ideal-below-characterisation}` (Sec. 8.2.1, ll. 3551–3558): if `b`
+/-- Lemma 8.11 (Sec. 8.1, ll. 3551–3558): if `b`
 is reflexive (`b ≺ b`), then `b ∈ I ↔ ↓b ⊆ I` for every ideal `I`. -/
 theorem principalIdeal_le_iff_mem_of_refl {B : AbstractBasis.{v}} {b : B.B}
     (hb : B.lt b b) (I : RoundIdeal B) :
@@ -624,7 +643,7 @@ theorem principalIdeal_le_iff_mem_of_refl {B : AbstractBasis.{v}} {b : B.B}
   · intro hle
     exact (idlDCPO_le_iff _ _).mp hle b ((principalIdeal_mem_iff B b b).mpr hb)
 
-/-- Lemma `\label{principal-ideals-are-compact}` (Sec. 8.2.1, ll. 3560–3571): if `b` is
+/-- Lemma 8.12 (Sec. 8.1, ll. 3560–3571): if `b` is
 reflexive, then its principal ideal `↓b` is compact in `idlDCPO B`. -/
 theorem principalIdeal_isCompact_of_refl {B : AbstractBasis.{v}} {b : B.B} (hb : B.lt b b) :
     IsCompact (idlDCPO B) (principalIdeal B b) := by
@@ -634,7 +653,7 @@ theorem principalIdeal_isCompact_of_refl {B : AbstractBasis.{v}} {b : B.B} (hb :
   rcases (idlDCPO_sup_mem fam hdir b).mp hb_sup with ⟨s, hs⟩
   exact ⟨s, (principalIdeal_le_iff_mem_of_refl hb (fam s)).mp hs⟩
 
-/-- Directedness and supremum claim for `\label{Idl-has-small-compact-basis}` (Sec. 8.2.1,
+/-- Directedness and supremum claim for Theorem 8.13 (Sec. 8.1,
 ll. 3573–3582): when `≺` is reflexive, for every ideal `I` the family `(b : B // ↓b ⊆ I) ↦ ↓b`
 is directed with supremum `I`. -/
 theorem idl_le_principal_family_directed_sup_of_refl {B : AbstractBasis.{v}}
@@ -660,7 +679,7 @@ theorem idl_le_principal_family_directed_sup_of_refl {B : AbstractBasis.{v}}
     exact (principalIdeal_le_iff_mem_of_refl (hrefl b) J).mpr hle
 
 /-- Directedness of the image family `(b : B // b ∈ I) ↦ f b` for a monotone map `f : B → D`
-(Sec. 8.2.1, ll. 3603–3605). -/
+(Sec. 8.1, ll. 3603–3605). -/
 theorem idlMediatingMap_directed {B : AbstractBasis.{v}} {D : DCPO.{v, u, t}}
     (f : B.B → D.carrier) (hf : ∀ ⦃a b : B.B⦄, B.lt a b → D.Le (f a) (f b))
     (I : RoundIdeal B) :
@@ -672,8 +691,9 @@ theorem idlMediatingMap_directed {B : AbstractBasis.{v}} {D : DCPO.{v, u, t}}
   rcases I.semidirected hb₁ hb₂ with ⟨b, hb, h1, h2⟩
   exact ⟨⟨b, hb⟩, hf h1, hf h2⟩
 
-/-- Theorem `\label{Idl-mediating-map}` (Sec. 8.2.1, ll. 3585–3590): the mediating map
+/-- Theorem 8.14 (Sec. 8.1, ll. 3585–3590): the mediating map
 `f̄ : Idl_v(B, ≺) → D` induced by a monotone map `f : B → D`, sending `I` to `⊔_{b ∈ I} f b`. -/
+@[expose]
 def idlMediatingMap {B : AbstractBasis.{v}} {D : DCPO.{v, u, t}}
     (f : B.B → D.carrier) (hf : ∀ ⦃a b : B.B⦄, B.lt a b → D.Le (f a) (f b))
     (I : RoundIdeal B) : D.carrier :=
@@ -697,7 +717,7 @@ theorem idlMediatingMap_le {B : AbstractBasis.{v}} {D : DCPO.{v, u, t}}
     D.Le (idlMediatingMap f hf I) y :=
   (idlMediatingMap_isSupremum f hf I).2 y (fun p ↦ hy p.1 p.2)
 
-/-- Theorem `\label{Idl-mediating-map}` (Sec. 8.2.1, ll. 3585–3621): `idlMediatingMap f hf` is
+/-- Theorem 8.14 (Sec. 8.1, ll. 3585–3621): `idlMediatingMap f hf` is
 Scott continuous. -/
 theorem idlMediatingMap_scottContinuous {B : AbstractBasis.{v}} {D : DCPO.{v, u, t}}
     (f : B.B → D.carrier) (hf : ∀ ⦃a b : B.B⦄, B.lt a b → D.Le (f a) (f b)) :
@@ -710,11 +730,12 @@ theorem idlMediatingMap_scottContinuous {B : AbstractBasis.{v}} {D : DCPO.{v, u,
     exact D.le_trans (le_idlMediatingMap f hf hs) (hy s)
 
 /-- Bundled Scott continuous homomorphism `idlMediatingHom f hf : Idl_v(B, ≺) → D`. -/
+@[expose]
 def idlMediatingHom {B : AbstractBasis.{v}} {D : DCPO.{v, u, t}}
     (f : B.B → D.carrier) (hf : ∀ ⦃a b : B.B⦄, B.lt a b → D.Le (f a) (f b)) :
     ScottContinuousHom (idlDCPO B) D where
   toFun := idlMediatingMap f hf
-  continuous' := PLift.up (idlMediatingMap_scottContinuous f hf)
+  continuous' := ULift.up (PLift.up (idlMediatingMap_scottContinuous f hf))
 
 @[simp] theorem idlMediatingHom_apply {B : AbstractBasis.{v}} {D : DCPO.{v, u, t}}
     (f : B.B → D.carrier) (hf : ∀ ⦃a b : B.B⦄, B.lt a b → D.Le (f a) (f b))
@@ -723,7 +744,7 @@ def idlMediatingHom {B : AbstractBasis.{v}} {D : DCPO.{v, u, t}}
   rfl
 
 /-- Commutativity of `idlMediatingMap f hf` on principal ideals when `≺` is reflexive
-(`\label{Idl-mediating-map}`, ll. 3623–3629). -/
+(Theorem 8.14, ll. 3623–3629). -/
 theorem idlMediatingMap_commutes_of_reflexive {B : AbstractBasis.{v}} {D : DCPO.{v, u, t}}
     (hrefl : ∀ b : B.B, B.lt b b)
     (f : B.B → D.carrier) (hf : ∀ ⦃a b : B.B⦄, B.lt a b → D.Le (f a) (f b)) (b : B.B) :
@@ -733,7 +754,7 @@ theorem idlMediatingMap_commutes_of_reflexive {B : AbstractBasis.{v}} {D : DCPO.
   · exact le_idlMediatingMap f hf ((principalIdeal_mem_iff B b b).mpr (hrefl b))
 
 /-- Any Scott continuous map `g : Idl_v(B, ≺) → D` agreeing with `f` on principal ideals equals
-`idlMediatingHom f hf` (`\label{Idl-mediating-map}`, ll. 3631–3636). -/
+`idlMediatingHom f hf` (Theorem 8.14, ll. 3631–3636). -/
 theorem idlMediatingMap_eq_of_commutes {B : AbstractBasis.{v}} {D : DCPO.{v, u, t}}
     (f : B.B → D.carrier) (hf : ∀ ⦃a b : B.B⦄, B.lt a b → D.Le (f a) (f b))
     (g : ScottContinuousHom (idlDCPO B) D)
@@ -757,7 +778,7 @@ theorem idlMediatingMap_eq_of_commutes {B : AbstractBasis.{v}} {D : DCPO.{v, u, 
       exact hp
   exact isSupremum_unique D.toPoset hsc (idlMediatingMap_isSupremum f hf I)
 
-/-- Theorem `\label{Idl-mediating-map}` (Sec. 8.2.1, ll. 3592–3637): when `≺` is reflexive,
+/-- Theorem 8.14 (Sec. 8.1, ll. 3592–3637): when `≺` is reflexive,
 `idlMediatingHom f hf` is the unique Scott continuous map `Idl_v(B, ≺) → D` making
 `g (↓b) = f b` hold for all `b : B.B`. -/
 theorem idlMediatingMap_unique_of_reflexive {B : AbstractBasis.{v}} {D : DCPO.{v, u, t}}
@@ -771,8 +792,9 @@ theorem idlMediatingMap_unique_of_reflexive {B : AbstractBasis.{v}} {D : DCPO.{v
 
 /-! ### The ideal completion of the dyadics (Sec. 8.2, ll. 3745–3779) -/
 
-/-- Proposition `\label{dyadics-form-abstract-basis}` (Sec. 8.2, ll. 3745–3765): the inductive
+/-- Proposition 8.19 (Sec. 8.2, ll. 3745–3765): the inductive
 dyadic rationals `(Dyadic, Dyadic.ltRel)` form an abstract `U_0`-basis. -/
+@[expose]
 noncomputable def dyadicsAbstractBasis : AbstractBasis.{0} where
   B := Dyadic
   rel := Dyadic.ltRel
@@ -834,9 +856,10 @@ theorem dyadicsIdl_principal_family_directed_sup (I : RoundIdeal dyadicsAbstract
   idl_wayBelow_principal_family_directed_sup I
 
 /-- Smallness of the way-below relation on `Idl_0(𝔻, ≺)` (Sec. 8.2, ll. 3767–3770). -/
-noncomputable def dyadicsIdl_wayBelow_isSmall (I J : RoundIdeal dyadicsAbstractBasis) :
+@[expose]
+noncomputable def dyadicsIdlWayBelowIsSmall (I J : RoundIdeal dyadicsAbstractBasis) :
     IsSmall.{0, 0} (PLift (WayBelow (idlDCPO dyadicsAbstractBasis) I J)) :=
-  idl_wayBelow_isSmall I J
+  idlWayBelowIsSmall I J
 
 /-! ### Intended-domain non-vacuity and sharpness benchmarks -/
 
@@ -891,10 +914,11 @@ theorem dyadicsIdl_refl_sharpness (b : Dyadic) :
    fun h ↦ dyadics_irrefl b ((principalIdeal_mem_iff _ _ _).mp h)⟩
 
 /-- Concrete reflexive abstract basis on `Bool` (`false ≤ true`) via
-`abstractBasis_of_reflexive`, showing compactness of principal ideals and the mediating map to
+`abstractBasisOfReflexive`, showing compactness of principal ideals and the mediating map to
 `omegaDCPO.{0}`. -/
+@[expose]
 def boolReflAbstractBasis : AbstractBasis.{0} :=
-  abstractBasis_of_reflexive
+  abstractBasisOfReflexive
     (fun a b : Bool ↦ ULift (PLift (a = true → b = true)))
     (fun _ _ ⟨⟨_⟩⟩ ⟨⟨_⟩⟩ ↦ rfl)
     (fun ⟨⟨hab⟩⟩ ⟨⟨hbc⟩⟩ ↦ ⟨⟨fun h ↦ hbc (hab h)⟩⟩)

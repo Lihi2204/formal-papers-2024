@@ -32,8 +32,8 @@ all under standard Lean axioms.
 ## Source correspondence
 
 - `PNMLB.tex` (`arXiv:2404.17250v1`):
-  - Theorem 1.2 (`\label{thm2}`, lines 197–203) and Section 4 (`\label{proofthm2}`, lines
-    475–533, equations `\eqref{RH approximate}`, `\eqref{M2M1J}`, `\eqref{1/2f}`, `\eqref{measWx}`).
+  - Theorem 1.2 (lines 197–203) and Section 4 (lines 475–533, Eqs. (4.1), (4.2), (4.3), and
+    (4.4)).
 
 ## Formalization Notes
 

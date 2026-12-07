@@ -60,7 +60,7 @@ axioms verifying that all hypotheses of Theorem 3.4 (`global_convergence_minmax_
   `isMeanFieldCBO_witness`, `global_convergence_witness`).
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Filter Set TauCeti TauCeti.Probability
 open scoped BigOperators ENNReal NNReal Topology
@@ -159,7 +159,7 @@ section ObjectiveWitness
 
 /-- Nonconvex, nonconcave, nondifferentiable, even objective on `EuclideanSpace ℝ (Fin 1)`:
 `E(x, y) = -(y 0)² / (1 + (y 0)²) + |tanh (x 0)|`. -/
-noncomputable def witnessObj (x y : EuclideanSpace ℝ (Fin 1)) : ℝ :=
+@[expose] noncomputable def witnessObj (x y : EuclideanSpace ℝ (Fin 1)) : ℝ :=
   -(y 0) ^ 2 / (1 + (y 0) ^ 2) + |Real.tanh (x 0)|
 
 lemma witnessObj_def (x y : EuclideanSpace ℝ (Fin 1)) :
@@ -371,7 +371,7 @@ independent Brownian motion. -/
 abbrev WitnessSpace : Type := (ℝ × ℝ) × ((Fin 1 ⊕ Fin 1) → ℕ → C(unitInterval, ℝ))
 
 /-- Product probability measure `((N(0, 1) ⊗ N(0, 1)) ⊗ W²)` on `WitnessSpace`. -/
-noncomputable def witnessMeasure : Measure WitnessSpace :=
+@[expose] noncomputable def witnessMeasure : Measure WitnessSpace :=
   ((gaussianReal 0 1).prod (gaussianReal 0 1)).prod (piGluedWienerMeasure (Fin 1 ⊕ Fin 1))
 
 lemma witnessMeasure_def :
@@ -384,22 +384,35 @@ theorem isProbabilityMeasure_witnessMeasure : IsProbabilityMeasure witnessMeasur
   rw [witnessMeasure_def]; infer_instance
 
 /-- Natural filtration of the canonical `2`-dimensional glued Wiener process. -/
-noncomputable def witnessWienerFiltration :
+@[expose] noncomputable def witnessWienerFiltration :
     Filtration ℝ≥0 (inferInstance : MeasurableSpace ((Fin 1 ⊕ Fin 1) → ℕ → C(unitInterval, ℝ))) :=
   Filtration.natural
     (fun u ω (i : Fin 1 ⊕ Fin 1) ↦ piGluedWienerProcess (Fin 1 ⊕ Fin 1) i u ω)
     (fun u ↦ (Measurable.of_eval fun i ↦
       (measurable_gluedWienerProcess u).comp (measurable_pi_apply i)).stronglyMeasurable)
 
+lemma witnessWienerFiltration_def :
+    witnessWienerFiltration =
+      Filtration.natural
+        (fun u ω (i : Fin 1 ⊕ Fin 1) ↦ piGluedWienerProcess (Fin 1 ⊕ Fin 1) i u ω)
+        (fun u ↦ (Measurable.of_eval fun i ↦
+          (measurable_gluedWienerProcess u).comp (measurable_pi_apply i)).stronglyMeasurable) :=
+  rfl
+
 /-- Product filtration `t ↦ ℬ(ℝ × ℝ) ⊗ ℱ^W_t` on `WitnessSpace`. -/
-noncomputable def witnessFiltration :
+@[expose] noncomputable def witnessFiltration :
     Filtration ℝ≥0 (inferInstance : MeasurableSpace WitnessSpace) where
   seq t := @Prod.instMeasurableSpace (ℝ × ℝ) _ inferInstance (witnessWienerFiltration t)
   mono' _ _ hst := sup_le_sup le_rfl (MeasurableSpace.comap_mono (witnessWienerFiltration.mono hst))
   le' t := sup_le_sup le_rfl (MeasurableSpace.comap_mono (witnessWienerFiltration.le t))
 
+lemma witnessFiltration_apply (t : ℝ≥0) :
+    witnessFiltration t =
+      @Prod.instMeasurableSpace (ℝ × ℝ) _ inferInstance (witnessWienerFiltration t) :=
+  rfl
+
 /-- Driving `2`-dimensional Brownian motion `(B^X, B^Y)` lifted onto `WitnessSpace`. -/
-noncomputable def witnessB (i : Fin 1 ⊕ Fin 1) (t : ℝ≥0) (ω : WitnessSpace) : ℝ :=
+@[expose] noncomputable def witnessB (i : Fin 1 ⊕ Fin 1) (t : ℝ≥0) (ω : WitnessSpace) : ℝ :=
   piGluedWienerProcess (Fin 1 ⊕ Fin 1) i t ω.2
 
 lemma witnessB_def (i : Fin 1 ⊕ Fin 1) (t : ℝ≥0) (ω : WitnessSpace) :
@@ -474,7 +487,7 @@ theorem isFilteredIndepPreBrownian_witnessB :
         (Indep_iff _ _ _).mp (hW.2.2.2 hst).2 (f ⁻¹' U) B ⟨U, hU, rfl⟩ hB]; ring
 
 /-- Explicit outer geometric Brownian motion process `witnessX` for `lam = 1`, `sig = 1 / 2`. -/
-noncomputable def witnessX (t : ℝ≥0) (ω : WitnessSpace) : EuclideanSpace ℝ (Fin 1) :=
+@[expose] noncomputable def witnessX (t : ℝ≥0) (ω : WitnessSpace) : EuclideanSpace ℝ (Fin 1) :=
   PiLp.single 2 (0 : Fin 1)
     (ω.1.1 * Real.exp (-(1 + (1 / 2 : ℝ) ^ 2 / 2) * (t : ℝ) +
       (1 / 2 : ℝ) * witnessB (Sum.inl 0) t ω))
@@ -490,7 +503,7 @@ lemma witnessX_apply_zero (t : ℝ≥0) (ω : WitnessSpace) :
       (1 / 2 : ℝ) * witnessB (Sum.inl 0) t ω) := by simp [witnessX]
 
 /-- Explicit inner geometric Brownian motion process `witnessY` for `lam = 1`, `sig = 1 / 2`. -/
-noncomputable def witnessY (t : ℝ≥0) (ω : WitnessSpace) : EuclideanSpace ℝ (Fin 1) :=
+@[expose] noncomputable def witnessY (t : ℝ≥0) (ω : WitnessSpace) : EuclideanSpace ℝ (Fin 1) :=
   PiLp.single 2 (0 : Fin 1)
     (ω.1.2 * Real.exp (-(1 + (1 / 2 : ℝ) ^ 2 / 2) * (t : ℝ) +
       (1 / 2 : ℝ) * witnessB (Sum.inr 0) t ω))
@@ -894,7 +907,7 @@ theorem integral_mollifier_witness_pos (r : ℝ) (hr : 0 < r) (yB : EuclideanSpa
 
 /-- Initial joint probability law `(X_0, Y_0)_# witnessMeasure` on
 `EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1)`. -/
-noncomputable def witnessInitLaw :
+@[expose] noncomputable def witnessInitLaw :
     Measure (EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1)) :=
   witnessMeasure.map (fun ω ↦ (witnessX 0 ω, witnessY 0 ω))
 

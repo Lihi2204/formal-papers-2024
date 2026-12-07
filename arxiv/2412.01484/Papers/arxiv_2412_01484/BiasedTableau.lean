@@ -237,6 +237,7 @@ variable {Pred : ℕ → Type u} {Cons : Type v} {Nom : Type w}
 lemma Assignment.withObjAtom_updateBVar {F : TenseFrame.{u₁, u₂}} (v : Assignment F)
     (b : ObjAtom Cons) (o : F.Obj) (z : ℕ) (o' : F.Obj) :
     (v.withObjAtom b o).updateBVar z o' = (v.updateBVar z o').withObjAtom b o := by
+  cases v
   ext y
   · simp [Assignment.withObjAtom]
   · simp [Assignment.withObjAtom]
@@ -246,6 +247,7 @@ lemma evalObjAtom_withObjAtom_self [DecidableEq Cons]
     (M : TenseModel.{u, v, w, u₁, u₂} Pred Cons Nom) (v : Assignment M.frame)
     {b : ObjAtom Cons} (hb : b.isFreeOrCons = true) (o : M.frame.Obj) :
     evalObjAtom (M.withObjAtom b o) (v.withObjAtom b o) b = o := by
+  cases M; cases v
   cases b with
   | fvar a => simp [TenseModel.withObjAtom, Assignment.withObjAtom]
   | cons c => simp [TenseModel.withObjAtom, Assignment.withObjAtom]
@@ -492,7 +494,7 @@ private lemma biasedInterp_of_left_unsat {L R : Set (Form Pred Cons Nom)}
     (hunsat : ∀ (M : TenseModel.{u, v, w, u₁, u₂} Pred Cons Nom)
       (t : M.frame.Time) (v : Assignment M.frame), ¬ (∀ γ ∈ L, Sat M t v γ)) :
     IsBiasedInterp.{u, v, w, u₁, u₂} L R .bot where
-  noFreeBinders := by simp
+  noFreeBinders := by simp [Form.noFreeBinders_iff]
   preds_subset := by simp
   consSet_subset := by simp
   fvars_subset := by simp
@@ -504,7 +506,7 @@ private lemma biasedInterp_of_right_unsat {L R : Set (Form Pred Cons Nom)}
     (hunsat : ∀ (M : TenseModel.{u, v, w, u₁, u₂} Pred Cons Nom)
       (t : M.frame.Time) (v : Assignment M.frame), ¬ (∀ δ ∈ R, Sat M t v δ)) :
     IsBiasedInterp.{u, v, w, u₁, u₂} L R .top where
-  noFreeBinders := by simp
+  noFreeBinders := by simp [Form.noFreeBinders_iff]
   preds_subset := by simp
   consSet_subset := by simp
   fvars_subset := by simp

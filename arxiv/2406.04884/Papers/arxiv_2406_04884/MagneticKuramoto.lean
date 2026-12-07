@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benedetta Bertoli, Benjamin D. Goddard,
    Grigorios A. Pavliotis, "Stability of stationary states for mean field models with
-   multichromatic interaction potentials", arXiv:2406.04884 (v1),
-   https://arxiv.org/abs/2406.04884v1. Original paper copyright (c) 2025 the author(s), licensed
+   multichromatic interaction potentials", arXiv:2406.04884 (v3),
+   https://arxiv.org/abs/2406.04884v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -26,7 +26,7 @@ import Papers.arxiv_2406_04884.TrigIntegrals
 # Noisy Kuramoto Model in an External Magnetic Field
 
 Formalization of the Brownian mean-field model in an external magnetic field from Section 2.2 of
-Bertoli–Goddard–Pavliotis (`arXiv:2406.04884v1`, Eqs. `(e:BMF_magnetic)`, `(e:inv_meas_magnetic)`,
+Bertoli–Goddard–Pavliotis (`arXiv:2406.04884v3`, Eqs. `(e:BMF_magnetic)`, `(e:inv_meas_magnetic)`,
 `(e:inv_meas_magnetic_beta)`, lines 276–290), with confining potential `V(x) = -η cos x` and
 interaction potential `W(x) = -a cos x` (`η > 0`, `a > 0`, `κ = 1`).
 
@@ -51,7 +51,7 @@ interaction potential `W(x) = -a cos x` (`η > 0`, `a > 0`, `κ = 1`).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2406.04884v1`): Section 2.2
+- `main.tex` (`arXiv:2406.04884v3`): Section 2.2
   (Eqs. `(e:BMF_magnetic)`–`(e:inv_meas_magnetic_beta)`, lines 276–290).
 -/
 

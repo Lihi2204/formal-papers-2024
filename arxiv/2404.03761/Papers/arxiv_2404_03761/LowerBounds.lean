@@ -58,19 +58,18 @@ measurements.
 
 `adcock-smooth-high-dim-arXiv.tex` (`arXiv:2404.03761v1`):
 * Section 5.1: Adaptive sampling operators (`AdaptiveSamplingOp`, `AdaptiveSamplingOp.apply`,
-  `pointwiseSamplingOp`), Definition `\label{def:m-width}` and `\label{Theta_m-def}`
+  `pointwiseSamplingOp`), Definition 5.1 and Eq. (5.1)
   (`adaptiveWidth`).
 * Section 5.2: Unknown-anisotropy and known-anisotropy widths (`thetaWidth`,
   `thetaMonotoneWidth`, `thetaKnownWidth`, `thetaKnownMonotoneWidth`), monotonicity inequalities,
-  and Theorem `\label{t:lower-bounds}` (`\label{known-lower}`, `\label{unknown-lower-1}`,
-  `\label{unknown-lower-2}`: `lower_bounds_adaptive_width`).
+  and Theorem 5.2 (Eqs. (5.2), (5.3), (5.4): `lower_bounds_adaptive_width`).
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set Topology
 open scoped ENNReal NNReal Real
@@ -88,7 +87,7 @@ structure AdaptiveSamplingOp (m : ℕ) where
   step : (i : Fin m) → (Fin i → ℝ) → (C(UnitCubeInf, ℝ) →L[ℝ] ℝ)
 
 /-- Strong-induction auxiliary evaluator for an `AdaptiveSamplingOp`. -/
-noncomputable def AdaptiveSamplingOp.applyAux {m : ℕ} (S : AdaptiveSamplingOp m)
+@[expose] noncomputable def AdaptiveSamplingOp.applyAux {m : ℕ} (S : AdaptiveSamplingOp m)
     (f : C(UnitCubeInf, ℝ)) : (i : ℕ) → i < m → ℝ
   | i, hi => S.step ⟨i, hi⟩ (fun j : Fin i ↦ S.applyAux f j.1 (j.2.trans hi)) f
 termination_by i => i
@@ -96,7 +95,7 @@ decreasing_by exact j.2
 
 /-- Evaluates an adaptive sampling operator `S : AdaptiveSamplingOp m` on `f ∈ C(UnitCubeInf, ℝ)`,
 producing the measurement vector `(S_1(f), S_2(f; S_1(f)), …, S_m(f; …)) ∈ ℝ^m`. -/
-noncomputable def AdaptiveSamplingOp.apply {m : ℕ} (S : AdaptiveSamplingOp m)
+@[expose] noncomputable def AdaptiveSamplingOp.apply {m : ℕ} (S : AdaptiveSamplingOp m)
     (f : C(UnitCubeInf, ℝ)) (i : Fin m) : ℝ :=
   S.applyAux f i.1 i.2
 
@@ -133,7 +132,7 @@ theorem AdaptiveSamplingOp.apply_eq_of_zero_traj {m : ℕ} (S : AdaptiveSampling
 
 /-- Non-adaptive standard information operator evaluating `f` at fixed sample points
 `y : Fin m → UnitCubeInf`. -/
-noncomputable def pointwiseSamplingOp {m : ℕ} (y : Fin m → UnitCubeInf) :
+@[expose] noncomputable def pointwiseSamplingOp {m : ℕ} (y : Fin m → UnitCubeInf) :
     AdaptiveSamplingOp m where
   step i _ := ContinuousMap.evalCLM ℝ (y i)
 
@@ -176,7 +175,7 @@ theorem exists_adaptiveSamplingOp_nontrivial :
 
 /-- The `L^2_ϱ(U)` norm `√(∫ y, (f y)^2 ∂uniformCubeMeasure)` of a scalar function on
 `UnitCubeInf`. -/
-noncomputable def l2CubeNorm (f : UnitCubeInf → ℝ) : ℝ :=
+@[expose] noncomputable def l2CubeNorm (f : UnitCubeInf → ℝ) : ℝ :=
   Real.sqrt (∫ y, (f y) ^ 2 ∂uniformCubeMeasure)
 
 theorem l2CubeNorm_def (f : UnitCubeInf → ℝ) :
@@ -261,7 +260,7 @@ theorem l2CubeNorm_smul_of_continuousMap (c : ℝ) (f : C(UnitCubeInf, ℝ)) :
     Real.sqrt_sq_eq_abs]
 
 /-- The `j`-th coordinate projection `y ↦ (y j : ℝ)` as an element of `C(UnitCubeInf, ℝ)`. -/
-def coordContMap (j : ℕ) : C(UnitCubeInf, ℝ) :=
+@[expose] def coordContMap (j : ℕ) : C(UnitCubeInf, ℝ) :=
   ⟨fun y ↦ (y j : ℝ), continuous_subtype_val.comp (continuous_apply j)⟩
 
 @[simp]
@@ -357,7 +356,7 @@ coercion into `UnitCubeInf → ℝ`), defined as the infimum in `ℝ≥0∞` (co
 `.toReal`) over all `m`-step adaptive linear sampling operators `S` and arbitrary (potentially
 nonlinear) reconstruction maps `R : ℝ^m → C(U, ℝ)` of the worst-case `L^2_ϱ(U)` recovery error
 over continuous members of `K`. -/
-noncomputable def adaptiveWidth (m : ℕ) (K : Set (UnitCubeInf → ℝ)) : ℝ :=
+@[expose] noncomputable def adaptiveWidth (m : ℕ) (K : Set (UnitCubeInf → ℝ)) : ℝ :=
   (⨅ (S : AdaptiveSamplingOp m) (R : (Fin m → ℝ) → C(UnitCubeInf, ℝ)),
     ⨆ (f : C(UnitCubeInf, ℝ)) (_ : (f : UnitCubeInf → ℝ) ∈ K),
       ENNReal.ofReal (l2CubeNorm (f - R (S.apply f) : C(UnitCubeInf, ℝ)))).toReal
@@ -478,14 +477,14 @@ theorem le_adaptiveWidth_of_forall_zero_traj {m : ℕ} {K : Set (UnitCubeInf →
     exact le_iSup_of_le (-g) (le_iSup_of_le hngK le_rfl)
 
 /-- Unknown-anisotropy `ℓ^p` adaptive `m`-width `θ_m(p) = Θ_m(ℋ(p))`. -/
-noncomputable def thetaWidth (m : ℕ) (p : ℝ) : ℝ :=
+@[expose] noncomputable def thetaWidth (m : ℕ) (p : ℝ) : ℝ :=
   adaptiveWidth m {f | InHoloClassLp p f}
 
 theorem thetaWidth_def (m : ℕ) (p : ℝ) :
     thetaWidth m p = adaptiveWidth m {f | InHoloClassLp p f} := rfl
 
 /-- Unknown-anisotropy monotone `ℓ^p_M` adaptive `m`-width `θ_m(p, M) = Θ_m(ℋ(p, M))`. -/
-noncomputable def thetaMonotoneWidth (m : ℕ) (p : ℝ) : ℝ :=
+@[expose] noncomputable def thetaMonotoneWidth (m : ℕ) (p : ℝ) : ℝ :=
   adaptiveWidth m {f | InHoloClassMonotoneLp p f}
 
 theorem thetaMonotoneWidth_def (m : ℕ) (p : ℝ) :
@@ -493,7 +492,7 @@ theorem thetaMonotoneWidth_def (m : ℕ) (p : ℝ) :
 
 /-- Known-anisotropy `ℓ^p` adaptive `m`-width `\overline{θ_m}(p)`, allowing `(S, R)` to depend on
 the anisotropy sequence `b ∈ ℓ^p(ℕ)` with `b ≥ 0` and `‖b‖_p ≤ 1`. -/
-noncomputable def thetaKnownWidth (m : ℕ) (p : ℝ) : ℝ :=
+@[expose] noncomputable def thetaKnownWidth (m : ℕ) (p : ℝ) : ℝ :=
   sSup {r : ℝ | ∃ b : ℕ → ℝ, (∀ j, 0 ≤ b j) ∧ InLpSeq p b ∧ lpNorm p b ≤ 1 ∧
     r = adaptiveWidth m {f | InHoloClass b f}}
 
@@ -504,7 +503,7 @@ theorem thetaKnownWidth_def (m : ℕ) (p : ℝ) :
 
 /-- Known-anisotropy monotone `ℓ^p_M` adaptive `m`-width `\overline{θ_m}(p, M)`, allowing `(S, R)`
 to depend on `b ∈ ℓ^p_M(ℕ)` with `b ≥ 0` and `‖b‖_{p, M} ≤ 1`. -/
-noncomputable def thetaKnownMonotoneWidth (m : ℕ) (p : ℝ) : ℝ :=
+@[expose] noncomputable def thetaKnownMonotoneWidth (m : ℕ) (p : ℝ) : ℝ :=
   sSup {r : ℝ | ∃ b : ℕ → ℝ, (∀ j, 0 ≤ b j) ∧ InMonotoneLp p b ∧ monotoneLpNorm p b ≤ 1 ∧
     r = adaptiveWidth m {f | InHoloClass b f}}
 
@@ -744,7 +743,7 @@ private lemma inHoloClass_linearComb_coordContMap {b : ℕ → ℝ} (hb : ∀ j,
           add_le_add le_rfl (mul_le_mul_of_nonneg_left hsum_s hM)
       _ ≤ 1 := by linarith
 
-/-! ### 5. Limits of Learnability (Theorem `t:lower-bounds`) -/
+/-! ### 5. Limits of Learnability (Theorem 5.2) -/
 
 /-- Known-anisotropy lower bound: for `m ≥ 1` and `0 < p < 1`, the uniformly weighted prefix
 `b_j = (2m)^{-1/p}` (`j < 2m`) lies in `ℓ^p_M(ℕ)` with norm `1` and has adaptive `m`-width at

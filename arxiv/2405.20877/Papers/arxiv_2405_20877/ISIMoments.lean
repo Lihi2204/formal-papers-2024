@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikos G. Evgenidis, Nikos A. Mitsiou,
    Sotiris A. Tegos, Panagiotis D. Diamantoulakis, Panagiotis Sarigiannidis, Ioannis T. Rekanos,
-   George K. Karagiannidis, "Waveform Design for Over-the-Air Computing", arXiv:2405.20877 (v1),
-   https://arxiv.org/abs/2405.20877v1, DOI: https://doi.org/10.1109/TWC.2025.3613838. Original
+   George K. Karagiannidis, "Waveform Design for Over-the-Air Computing", arXiv:2405.20877 (v2),
+   https://arxiv.org/abs/2405.20877v2, DOI: https://doi.org/10.1109/TWC.2025.3613838. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -63,13 +63,13 @@ formula.
 
 ## Source correspondence
 
-* `arXiv:2405.20877v1` Section III-B Proposition 2 (`\label{lemma:lemma2}`, Eqs. (28)–(29),
+* `arXiv:2405.20877v2` Section III-B Proposition 2 (`\label{lemma:lemma2}`, Eqs. (28)–(29),
   `\label{eq:alpha0}` and `\label{eq:coefficientsInitial}`), and Appendix B (`\label{app:lemma2}`,
   Eqs. (55)–(58)).
 
 ## Formalization Notes
 
-In `arXiv:2405.20877v1`, Proposition 2 (`\label{lemma:lemma2}`, Eq. (28)) and
+In `arXiv:2405.20877v2`, Proposition 2 (`\label{lemma:lemma2}`, Eq. (28)) and
 Appendix B assert `B₀^2 = 1` and write a leading `1 +` term alongside an
 unparenthesized summand `Aₙ A_{2m-n} + Bₙ B_{2m-n} σ_ε^{2m} (2m-1)!!`. In fact `B₀ = sinc(1) = 0`,
 so the constant `m = 0` term vanishes and the repaired series starts at `m = 1` with no leading

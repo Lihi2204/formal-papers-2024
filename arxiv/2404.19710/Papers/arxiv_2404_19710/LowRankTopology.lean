@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kosio Beshkov, Gaute T. Einevoll, "A rank
    decomposition for the topological classification of neural representations", arXiv:2404.19710
-   (v1), https://arxiv.org/abs/2404.19710. Original paper copyright (c) 2024 the author(s),
+   (v3), https://arxiv.org/abs/2404.19710. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -19,7 +19,7 @@ import PaperLib.Topology.BorsukUlam.KuhnParity
 
 This module formalizes the topological non-homeomorphism results for linear, affine, and piecewise-
 affine feedforward ReLU neural networks from Section 2.2, Section 3, and Appendix Section 6.2 of
-Beshkov and Einevoll (arXiv:2404.19710v1), together with concrete intended-domain witnesses (via
+Beshkov and Einevoll (arXiv:2404.19710v3), together with concrete intended-domain witnesses (via
 Brouwer's Invariance of Domain and the Borsuk–Ulam theorem) and sharp analyses of Theorem 2 and
 Corollary 1:
 
@@ -128,7 +128,7 @@ Corollary 1:
 
 ## Formalization Notes
 
-* In Appendix Section 6.2 (arXiv:2404.19710v1, lines 355–362), Theorem 2
+* In Appendix Section 6.2 (arXiv:2404.19710v3, lines 355–362), Theorem 2
   asserts that for any $\mathcal{M} \subset \mathbb{R}^m$ with minimal embedding dimension $m$,
   $\Omega_n \cap \mathcal{M} = \mathcal{M}$ for $n < m$ forces $\Phi|_{\mathcal{M}}$ to be
   non-homeomorphic, arguing that $\Phi$ applies rank-$n$ affine maps projecting subsets of
@@ -143,7 +143,7 @@ Corollary 1:
   (`not_isHomeomorph_of_rankRegion_inter_eq`), or without nonempty interior when $n = 0$ and
   $2 \le m$ (`not_isHomeomorph_of_rankRegion_zero_inter_eq`), or when the ambient output dimension
   satisfies $n_K < m$ (`not_isHomeomorph_of_outputDim_lt`).
-* In Appendix Section 6.2 (arXiv:2404.19710v1, lines 364–371), the submanifold corollary states
+* In Appendix Section 6.2 (arXiv:2404.19710v3, lines 364–371), the submanifold corollary states
   that $\Phi$ is non-homeomorphic on any submanifold $\mathcal{N} \subseteq \mathcal{M}$ of minimal
   embedding dimension $m$ that intersects $\Omega_n$ for $n < m$, with proof "Simply apply Theorem
   2 to such submanifolds of $\mathcal{M}$." Applying the low-rank theorem to the intersection

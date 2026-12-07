@@ -48,11 +48,11 @@ All declarations in this module live in `Papers.arxiv_2405_04391`.
 
 * Section 3, Definition of sunflower (`main.tex`, lines 260--262) ↔
   `IsLinearFormSunflower`.
-* Section 3.1, `\label{sunflower case}` (`lines 270--277`) ↔ `cubeDensity_le_of_sunflower`,
+* Section 3.1, Proposition 3.2 (`lines 270--277`) ↔ `cubeDensity_le_of_sunflower`,
   `cubeDensity_fin_le_of_sunflower`.
-* Section 3.2, `\label{sunflowers from balls}` (`lines 284--292`) ↔
+* Section 3.2, Proposition 3.3 (`lines 284--292`) ↔
   `exists_sunflower_subset_of_ball`, `exists_sunflower_from_ball`.
-* Section 3.2, `\label{corollary after balls case}` (`lines 296--298`) ↔
+* Section 3.2, Corollary 3.4 (`lines 296--298`) ↔
   `cubeDensity_mem_le_pow_of_ball`, `cubeDensity_mem_le_of_ball`, `cubeDensity_le_pow_of_ball`,
   `cubeDensity_le_of_ball`.
 
@@ -61,19 +61,19 @@ All declarations in this module live in `Papers.arxiv_2405_04391`.
 Three statement adjustments relative to `arXiv:2405.04391v1` (verified by concrete counterexamples
 in `Papers/arxiv_2405_04391/Errata.lean` and documented in `README.md#formalization-notes`):
 
-1. **Translation-invariant sumset threshold in `\label{sunflower case}`**: Conditioning on
+1. **Translation-invariant sumset threshold in Proposition 3.2**: Conditioning on
    `φ₀ x = y` shifts each target set `E i` to `E i - {y}`. Because `Finset.sumsetThreshold S E`
    can be `0` when `0 ∈ S \ E` while `Finset.sumsetThreshold S (E - {y}) > 0` (witnessed in
    `Papers/arxiv_2405_04391/Errata.lean`), the petal support lower bound uses
    `Finset.transSumsetThreshold S (E i)` together with the standing assumption `2 ≤ S.card`.
-2. **Shifted sunflower center and `t ^ (r + 1)` bound in `\label{sunflowers from balls}`**: Fixing
+2. **Shifted sunflower center and `t ^ (r + 1)` bound in Proposition 3.3**: Fixing
    a shared nonzero coordinate coefficient `u` in the inductive step replaces `φ i` by `φ i - u x_z`
    and shifts the center from `φ₀` to `φ₀ + u x_z` (witnessed in
    `Papers/arxiv_2405_04391/Errata.lean`). Moreover, at `r = 0` extracting a subset of size `t`
    requires `t ≤ k`, whereas `p ^ 0 * 0! * t ^ 0 = 1` (also witnessed in
    `Papers/arxiv_2405_04391/Errata.lean`); the threshold `p ^ r * r! * t ^ (r + 1) ≤ k` suffices
    for all `r ≥ 0`.
-3. **Pairwise separation and `1 / (r + 1)` exponent in `\label{corollary after balls case}`**:
+3. **Pairwise separation and `1 / (r + 1)` exponent in Corollary 3.4**:
    Because the extracted sunflower has a shifted center `φ₀'`, identical forms `φ i = proj 0`
    collapse to `0` around `φ₀'` with constant cube density `1 / 2` independent of `k` (witnessed
    in `Papers/arxiv_2405_04391/Errata.lean`). Adding the `1 / (r + 1)` exponent matching

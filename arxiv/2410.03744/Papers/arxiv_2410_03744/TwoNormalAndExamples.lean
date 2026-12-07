@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Petr Blaschke, "Coval description of the
-   boundary of a numerical range and the secondary values of a matrix", arXiv:2410.03744 (v1),
+   boundary of a numerical range and the secondary values of a matrix", arXiv:2410.03744 (v3),
    https://arxiv.org/abs/2410.03744. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import Mathlib.Tactic.FinCases
 # 2-Normal Matrix Geometry, Referee Counterexample `b = 1/2`, and Example `A3_matrix`
 
 Formalization of three complementary parts of Petr Blaschke's *Coval description of the boundary of
-a numerical range and the secondary values of a matrix* (`arXiv:2410.03744v1`):
+a numerical range and the secondary values of a matrix* (`arXiv:2410.03744v3`):
 
 - **2-normal geometry (`covalnumrange3rev.tex`, L2127–2134)**:
   `isTwoNormal_forall_isConjugateMatrix`, `det_pedalMatrix_factor_of_isTwoNormal`,

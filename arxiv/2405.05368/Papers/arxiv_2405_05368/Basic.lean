@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marietta Galea, John Baptist Gauci, "The
    minimum orientable genus of the repeated Cartesian product of graphs", arXiv:2405.05368,
-   https://arxiv.org/abs/2405.05368v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2405.05368v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 # Basic Definitions, Bipartiteness, and Quadrilateral Genus Formula
 
 Foundational definitions and Section 2 basic lemmas for Marietta Galea and John Baptist Gauci,
-*"The minimum orientable genus of the repeated Cartesian product of graphs"* (`arXiv:2405.05368v1`):
+*"The minimum orientable genus of the repeated Cartesian product of graphs"* (`arXiv:2405.05368v2`):
 
 1. **Repeated Cartesian product graph families** on canonical `Mathlib` / `PaperLib` carriers:
    `repCube` ($Q_i^{(t)} = \Box_{\alpha=1}^i K_{t,t}$), `repCycle`
@@ -56,7 +56,7 @@ minimum orientable graph genus is represented by `SimpleGraph.graphGenus` via ro
 * `Papers.arxiv_2405_05368.IsQuadRotation`, `graphGenus_eq_of_isQuadRotation`: quadrilateral
   rotation systems and the exact bipartite quadrilateral genus formula.
 
-## Source correspondence (`arXiv:2405.05368v1`, `GaleaGauci-final-arxiv.tex`)
+## Source correspondence (`arXiv:2405.05368v2`, `GaleaGauci-final-arxiv.tex`)
 
 * Section 1 (L165–187): `repCube`, `repCycle`, `repPath`, `repEvenPath`.
 * Lemma `\label{thm:prodBip}` (L198–199): `isBipartite_boxProd_iff`.

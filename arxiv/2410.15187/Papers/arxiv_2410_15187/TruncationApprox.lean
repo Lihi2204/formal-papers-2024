@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dhrubajyoti Ghosh, Tucker McElroy,
    Soumendra Lahiri, "Polyspectral Mean Estimation of General Nonlinear Processes",
-   arXiv:2410.15187 (v1, arXiv:2410.15187v1), https://arxiv.org/abs/2410.15187. Original paper
+   arXiv:2410.15187 (v1, arXiv:2410.15187v2), https://arxiv.org/abs/2410.15187. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -14,10 +14,10 @@ public import Papers.arxiv_2410_15187.TruncationFilter
 public import Papers.arxiv_2410_15187.MeanConvergence
 
 /-!
-# Innovation-Truncation Variance Difference Bound (`arXiv:2410.15187v1`)
+# Innovation-Truncation Variance Difference Bound (`arXiv:2410.15187v2`)
 
 Proves the uniform-in-`T` `L²` difference bound for the innovation-truncation argument in Section 4
-(`\label{thm:lin-test}`) of `arXiv:2410.15187v1` under standard Lean axioms:
+(`\label{thm:lin-test}`) of `arXiv:2410.15187v2` under standard Lean axioms:
 * `exists_var_sub_truncProc_le`:
   `T * Var(M̂_g(X) - M̂_g(X_N)) ≤ C * ‖truncRem N 0‖_{L^{2(k+1)}}^2` uniformly in `N, T ≥ 1`.
 -/

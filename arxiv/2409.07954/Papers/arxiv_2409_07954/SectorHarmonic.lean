@@ -40,7 +40,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes in Lean under standard Lean axioms the unbounded plane sector Laplace
 boundary value problem discussed as a model singular problem by Gimperlein, Grinfeld, Knops, and
-Slemrod (`arXiv:2409.07954v1`): the scale-invariant bounded angular harmonic solution, its local
+Slemrod (`arXiv:2409.07954v2`): the scale-invariant bounded angular harmonic solution, its local
 Dirichlet energy finiteness on truncated sectors versus logarithmic divergence on the unbounded ray,
 the logarithmic harmonic mode and its boundary-trace counterexample, the homogeneous Dirichlet
 power-law eigenmodes and their infinite radial Dirichlet energy, and Fourier-sine uniqueness of
@@ -84,7 +84,7 @@ arbitrary finite eigenmode superpositions under subcritical growth at `r = 0` an
 
 ## Source correspondence
 
-* Section 8 (`\label{concl}`, Remark 1, line 1554 of `main.tex` in `arXiv:2409.07954v1`):
+* Section 8 (`\label{concl}`, Remark 1, line 1554 of `main.tex` in `arXiv:2409.07954v2`):
   Laplace equation `Δv = 0` in the unbounded plane sector `D` of opening angle `α ∈ (0, 2π)` with
   constant ray boundary values `v₀, v₁`, the bounded angular solution `v₀ + (v₁ - v₀) θ / α`,
   infinite-energy harmonic modes `log r` and `r ^ (π k / α) sin(π k θ / α)` (`k ∈ ℤ \ {0}`), and
@@ -92,7 +92,7 @@ arbitrary finite eigenmode superpositions under subcritical growth at `r = 0` an
 
 ## Formalization Notes
 
-* Section 8, Remark 1 (`main.tex` line 1554 in `arXiv:2409.07954v1`): first, while
+* Section 8, Remark 1 (`main.tex` line 1554 in `arXiv:2409.07954v2`): first, while
   `v = v₀ + (v₁ - v₀) (θ / α)` is bounded and has finite Dirichlet energy
   `(v₁ - v₀)² / α * log(r₂ / r₁)` on every truncated sector `0 < r₁ < r₂`, its polar Dirichlet
   energy density `((v₁ - v₀) / α)² / r` is not integrable over `r ∈ (0, ∞)` whenever `v₁ ≠ v₀`

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Man-Chung Yue, Yves Rychener, Daniel Kuhn,
    Viet Anh Nguyen, "A Geometric Unification of Distributionally Robust Covariance Estimators:
-   Shrinking the Spectrum by Inflating the Ambiguity Set", arXiv:2405.20124 (v1),
+   Shrinking the Spectrum by Inflating the Ambiguity Set", arXiv:2405.20124 (v3),
    https://arxiv.org/abs/2405.20124. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical

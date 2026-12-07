@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Shuvojit Mondal and Nandadulal Bairagi,
 "On the stability of fractional order Leslie-Gower type model with non-monotone functional
-response of intermediate predator", arXiv:2401.06734 (v1), https://arxiv.org/abs/2401.06734.
+response of intermediate predator", arXiv:2401.06734 (v2), https://arxiv.org/abs/2401.06734.
 Original paper copyright (c) 2024 Shuvojit Mondal and Nandadulal Bairagi, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -22,7 +22,7 @@ import Mathlib.Analysis.Calculus.ContDiff.RCLike
 # Well-Posedness, Positivity, Boundedness, and Dissipativity for the Fractional Leslie–Gower System
 
 Formalizes Section 2 (`Well-posedness`) and Subsection 2.1 (`Existence and uniqueness`) of Mondal
-and Bairagi (`arXiv:2401.06734v1`), together with exact resolutions of the source's technical
+and Bairagi (`arXiv:2401.06734v2`), together with exact resolutions of the source's technical
 discrepancies, proved entirely under standard Lean axioms.
 
 ## Main declarations
@@ -52,7 +52,7 @@ discrepancies, proved entirely under standard Lean axioms.
 
 ## Source correspondence & errata
 
-- Source: `Paper_6_Arxiv_January_24.tex` (`arXiv:2401.06734v1`,
+- Source: `Paper_6_Arxiv_January_24.tex` (`arXiv:2401.06734v2`,
   Section 2, lines 126–375).
 - Errata resolved: $\Gamma(m)$ vs $\Gamma(m + 1)$ in Lemma 1
   (`paper_lemma1_gamma_m_counterexample`); anchor vs global monotonicity in Corollary 1

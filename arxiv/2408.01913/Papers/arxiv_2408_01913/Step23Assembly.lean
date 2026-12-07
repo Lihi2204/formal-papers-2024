@@ -21,11 +21,11 @@ and non-resonant multiscale block patches `Ω̃_j^t` (`1 ≤ t ≤ m`, `j ∈ P_
 
 ## Source correspondence
 
-Corresponds to `ShiWen-manuscript.tex` (`arXiv:2408.01913v1`), Section 4.2 Step 2 & Step 3
+Corresponds to `ShiWen-manuscript.tex` (`arXiv:2408.01913v2`), Section 4.2 Step 2 & Step 3
 (`\eqref{eq1}`–`\eqref{eq3}`, lines 1200–1600) and Section 4.3 Step 2 & Step 3
 (`\eqref{eql1}`–`\eqref{eql3}`, lines 2295–2680) of Yunfeng Shi and Li Wen, *Green's function
 estimates for quasi-periodic operators on `ℤ^d` with power-law long-range hopping*
-(`arXiv:2408.01913v1`).
+(`arXiv:2408.01913v2`).
 -/
 
 public section

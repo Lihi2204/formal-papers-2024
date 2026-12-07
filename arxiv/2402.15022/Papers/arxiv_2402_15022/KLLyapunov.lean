@@ -25,7 +25,7 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 /-!
 # Lyapunov Function, Descent-Ascent, and Subdifferential Bounds for MTA (Section 4.3)
 
-Formalizes the Lyapunov construction and Lemmas 4.5–4.8 of Section 4.3 in
+Formalizes the Lyapunov construction and Lemmas 4.4–4.7 of Section 4.3 in
 Yassine Nabou and Ion Necoara, *Moving higher-order Taylor approximations method for smooth
 constrained minimization problems* (`arXiv:2402.15022`,
 `ex_article_rev2.tex`).
@@ -48,22 +48,22 @@ constrained minimization problems* (`arXiv:2402.15022`,
 ## Source correspondence
 
 Compiled TeX `ex_article_rev2.tex` (`arXiv:2402.15022`):
-- Lemma 4.5 (`\label{th:3}`, lines 656–698):
+- Lemma 4.4 (lines 656–698):
   `mta_primalLagrangian_descent_ascent`.
-- Unnumbered critical-point lemma (lines 702–729): `mtaLyapunov`, `mtaLyapunov_crit_iff`,
+- Lemma 4.5 (unlabeled critical-point lemma, lines 702–729): `mtaLyapunov`, `mtaLyapunov_crit_iff`,
   `mem_limitingSubdiff_mtaLyapunovEReal_iff`, `zero_mem_limitingSubdiff_mtaLyapunovEReal_iff`.
-- Lemma 4.7 (`\label{lem:4}`, lines 732–764): `mtaLyapunovTheta1`, `mtaLyapunovTheta2`,
+- Lemma 4.6 (lines 732–764): `mtaLyapunovTheta1`, `mtaLyapunovTheta2`,
   `mtaLyapunovM`, `mtaLyapunov_descent`, `mtaLyapunov_tendsto_of_bounded_below`.
-- Lemma 4.8 (`\label{lem:5}`, lines 771–830):
+- Lemma 4.7 (lines 771–830):
   `exists_limitingSubdiff_mtaLyapunovEReal_le_unconstrained` (`m = 0`),
   `nonvacuity_mta_lyapunov_hypotheses`, `disproof_lemma4_8`
-  (Case-2 refutation for constrained `m ≥ 1`), `disproof_lemma4_8_missing_reg_deriv`.
+  (disproof for constrained `m ≥ 1`), `disproof_lemma4_8_missing_reg_deriv`.
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` for Lemma 4.5 (`counterexample_lemma4_5_plus_sign`,
-Case 1 repairable sign typo) and Lemma 4.8 (`disproof_lemma4_8`,
-`disproof_lemma4_8_missing_reg_deriv`, Case 2 refutation for constrained `m ≥ 1`).
+See `README.md#formalization-notes` for Lemma 4.4 (`counterexample_lemma4_5_plus_sign`,
+repaired `- m η₂` sign) and Lemma 4.7 (`disproof_lemma4_8`,
+`disproof_lemma4_8_missing_reg_deriv`, disproof for constrained `m ≥ 1`).
 -/
 
 public section
@@ -144,7 +144,7 @@ theorem continuous_mtaLyapunov [NormedSpace ℝ E] {m : ℕ} {F₀ h : E → ℝ
   exact (hlag.add (continuous_const.mul (hsub.pow (p + 1)))).add
     (continuous_const.mul (hsub.pow (q + 1)))
 
-/-- `ℓ₁` triplet norm on `E × (Fin m → ℝ) × E` matching Lemma 4.8 (lines 824–828). -/
+/-- `ℓ₁` triplet norm on `E × (Fin m → ℝ) × E` matching Lemma 4.7 (lines 824–828). -/
 noncomputable def mtaTripletNorm {m : ℕ} (gx : E) (gu : Fin m → ℝ) (gz : E) : ℝ :=
   ‖gx‖ + (∑ i : Fin m, |gu i|) + ‖gz‖
 
@@ -171,7 +171,7 @@ theorem mtaTripletNorm_eq_zero_iff {m : ℕ} {gx : E} {gu : Fin m → ℝ} {gz :
 
 end LyapunovDefs
 
-/-! ### 2. Lemma 4.5: Primal Lagrangian Descent-Ascent and Sign Counterexample -/
+/-! ### 2. Lemma 4.4: Primal Lagrangian Descent-Ascent and Sign Counterexample -/
 
 section Lemma45
 
@@ -220,7 +220,7 @@ private lemma e1_quad_ball_sublevels_and_mfcq {c : ℝ} (hc : 0 < c)
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
 
-/-- **Lemma 4.5** (`\label{th:3}`, with `- m η₂` matching line 676 and Lemma 4.7
+/-- **Lemma 4.4** (with `- m η₂` matching line 676 and Lemma 4.6
 on line 747): primal Lagrangian descent-ascent inequality for consecutive MTA iterates. -/
 theorem mta_primalLagrangian_descent_ascent {m : ℕ} {F₀ h : E → ℝ} {F : Fin m → E → ℝ}
     {p q : ℕ} {L_p M_p M η₁ η₂ η₃ C_u : ℝ} {L_q M_q : Fin m → ℝ}
@@ -291,7 +291,7 @@ theorem mta_primalLagrangian_descent_ascent {m : ℕ} {F₀ h : E → ℝ} {F : 
   rw [← Finset.sum_add_distrib] at hsum_curr
   linarith
 
-/-- **Counterexample to the `+ m η₂` sign in Lemma 4.5 (`\label{eq:th3}`, line 664)** on
+/-- **Counterexample to the `+ m η₂` sign in Lemma 4.4 (line 664)** on
 `EuclideanSpace ℝ (Fin 1)` with `m = 1`, `p = q = 1`: all standing assumptions of Theorem 4.3
 (`0 < η₁, η₂, η₃, C_u`, `L_q i + η₃ ≤ M_q i`, `IsMTADescent` on both steps) hold, yet the
 displayed inequality with `+ m η₂` inside the subtracted bracket is strictly violated. -/
@@ -408,7 +408,7 @@ theorem counterexample_lemma4_5_plus_sign :
 
 end Lemma45
 
-/-! ### 3. Lemma 4.6: Critical Points and Canonical Limiting-Subdifferential Bridge -/
+/-! ### 3. Lemma 4.5: Critical Points and Canonical Limiting-Subdifferential Bridge -/
 
 section Lemma46
 
@@ -636,7 +636,7 @@ theorem isMTALyapunovCrit_iff {m : ℕ} {F₀ h : E → ℝ} {F : Fin m → E �
     {x : E} {u : Fin m → ℝ} {z : E} : IsMTALyapunovCrit F₀ h F p q θ₁ θ₂ x u z ↔
       IsMTALyapunovSubgrad F₀ h F p q θ₁ θ₂ x u z 0 (fun _ ↦ 0) 0 := by rfl
 
-/-- **Lemma 4.6** (lines 707–729): if `θ₁ > 0` and `θ₂ ≥ 0`, `(x, u, z) ∈ crit ξ_p` iff
+/-- **Lemma 4.5** (lines 707–729): if `θ₁ > 0` and `θ₂ ≥ 0`, `(x, u, z) ∈ crit ξ_p` iff
 `(x, u) ∈ crit ℒ_p` and `z = x`, in which case `ξ_p(x; u; z) = ℒ_p(x; u)`. -/
 theorem mtaLyapunov_crit_iff {m : ℕ} {F₀ h : E → ℝ} {F : Fin m → E → ℝ} {p q : ℕ}
     {θ₁ θ₂ : ℝ} (hθ₁ : 0 < θ₁) (hθ₂ : 0 ≤ θ₂) {x : E} {u : Fin m → ℝ} {z : E} :
@@ -808,7 +808,7 @@ theorem mem_limitingSubdiff_mtaLyapunovEReal_iff {m : ℕ} {F₀ h : E → ℝ} 
     fun ⟨gx', gu', gz', heq, hsub⟩ ↦ ?_⟩
   rw [heq]; exact (mtaLyapunovSubgradCLM_mem_limitingSubdiff_iff hsmooth).mpr hsub
 
-/-- **Lemma 4.6 (canonical limiting-subdifferential form)** (`ex_article_rev2.tex:707–729`):
+/-- **Lemma 4.5 (canonical limiting-subdifferential form)** (`ex_article_rev2.tex:707–729`):
 if `θ₁ > 0` and `θ₂ ≥ 0`, then
 `0 ∈ VariationalAnalysis.limitingSubdiff (mtaLyapunovEReal ...) (x, u, z)` iff
 `(x, u) ∈ crit ℒ_p`, `z = x`, and `ξ_p(x; u; z) = ℒ_p(x; u)`. -/
@@ -831,17 +831,17 @@ theorem zero_mem_limitingSubdiff_mtaLyapunovEReal_iff {m : ℕ} {F₀ h : E → 
 
 end Lemma46
 
-/-! ### 4. Lemma 4.7: Strict Descent of the Lyapunov Sequence -/
+/-! ### 4. Lemma 4.6: Strict Descent of the Lyapunov Sequence -/
 
 section Lemma47
 
-/-- Parameter `θ₁ = (M_p - L_p) / 2` (Lemma 4.7, line 733). -/
+/-- Parameter `θ₁ = (M_p - L_p) / 2` (Lemma 4.6, line 733). -/
 noncomputable def mtaLyapunovTheta1 (L_p M_p : ℝ) : ℝ := (M_p - L_p) / 2
 theorem mtaLyapunovTheta1_def (L_p M_p : ℝ) : mtaLyapunovTheta1 L_p M_p = (M_p - L_p) / 2 := by rfl
 @[simp, grind =] theorem mtaLyapunovTheta1_apply (L_p M_p : ℝ) :
     mtaLyapunovTheta1 L_p M_p = (M_p - L_p) / 2 := by rfl
 
-/-- Parameter `θ₂ = 2 C_u ∑_i (M_q^i + L_q^i) + m η₂` (Lemma 4.7, line 733). -/
+/-- Parameter `θ₂ = 2 C_u ∑_i (M_q^i + L_q^i) + m η₂` (Lemma 4.6, line 733). -/
 noncomputable def mtaLyapunovTheta2 {m : ℕ} (C_u η₂ : ℝ) (L_q M_q : Fin m → ℝ) : ℝ :=
   2 * C_u * (∑ i : Fin m, (M_q i + L_q i)) + (m : ℝ) * η₂
 theorem mtaLyapunovTheta2_def {m : ℕ} (C_u η₂ : ℝ) (L_q M_q : Fin m → ℝ) :
@@ -851,7 +851,7 @@ theorem mtaLyapunovTheta2_def {m : ℕ} (C_u η₂ : ℝ) (L_q M_q : Fin m → �
     mtaLyapunovTheta2 C_u η₂ L_q M_q =
       2 * C_u * (∑ i : Fin m, (M_q i + L_q i)) + (m : ℝ) * η₂ := by rfl
 
-/-- Parameter `M = 3 C_u ∑_i (M_q^i + L_q^i) + 2 m η₂` (Lemma 4.7, line 733). -/
+/-- Parameter `M = 3 C_u ∑_i (M_q^i + L_q^i) + 2 m η₂` (Lemma 4.6, line 733). -/
 noncomputable def mtaLyapunovM {m : ℕ} (C_u η₂ : ℝ) (L_q M_q : Fin m → ℝ) : ℝ :=
   3 * C_u * (∑ i : Fin m, (M_q i + L_q i)) + 2 * (m : ℝ) * η₂
 theorem mtaLyapunovM_def {m : ℕ} (C_u η₂ : ℝ) (L_q M_q : Fin m → ℝ) :
@@ -863,7 +863,7 @@ theorem mtaLyapunovM_def {m : ℕ} (C_u η₂ : ℝ) (L_q M_q : Fin m → ℝ) :
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
 
-/-- **Lemma 4.7** (`\label{lem:4}`, lines 732–764): strict Lyapunov descent for `ξ_p`. -/
+/-- **Lemma 4.6** (lines 732–764): strict Lyapunov descent for `ξ_p`. -/
 theorem mtaLyapunov_descent {m : ℕ} {F₀ h : E → ℝ} {F : Fin m → E → ℝ}
     {p q : ℕ} {L_p M_p η₁ η₂ η₃ C_u : ℝ} {L_q M_q : Fin m → ℝ}
     {x_prev x_curr x_next : E} {u_curr u_next : Fin m → ℝ} {Λ_curr Λ_next : E}
@@ -939,11 +939,11 @@ theorem mtaLyapunov_tendsto_of_bounded_below {ξ_seq : ℕ → ℝ} {B_low : ℝ
 
 end Lemma47
 
-/-! ### 5. Lemma 4.8: Lyapunov Subgradient Norm Bounds and Errata Counterexamples -/
+/-! ### 5. Lemma 4.7: Lyapunov Subgradient Norm Bounds and Disproofs -/
 
 section Lemma48
 
-/-- Stated constant `β₁ = C₁ + (M_p - L_p) / (2 p!)` (Lemma 4.8, line 771). -/
+/-- Stated constant `β₁ = C₁ + (M_p - L_p) / (2 p!)` (Lemma 4.7, line 771). -/
 noncomputable def mtaLyapunovBeta1 (p : ℕ) (L_p M_p : ℝ) : ℝ :=
   mtaConstC1 p L_p M_p + (M_p - L_p) / (2 * (p.factorial : ℝ))
 theorem mtaLyapunovBeta1_def (p : ℕ) (L_p M_p : ℝ) :
@@ -953,7 +953,7 @@ theorem mtaLyapunovBeta1_def (p : ℕ) (L_p M_p : ℝ) :
     mtaLyapunovBeta1 p L_p M_p = mtaConstC1 p L_p M_p + (M_p - L_p) / (2 * (p.factorial : ℝ)) := by
   rfl
 
-/-- Stated constant `β₂` (Lemma 4.8, lines 771 and 827). -/
+/-- Stated constant `β₂` (Lemma 4.7, lines 771 and 827). -/
 noncomputable def mtaLyapunovBeta2 {m : ℕ} (q : ℕ) (M η₂ η₃ C_u D : ℝ) (L_q M_q : Fin m → ℝ) : ℝ :=
   mtaConstC2 q M η₂ C_u L_q M_q +
     (2 * D * ((∑ i : Fin m, (M_q i + L_q i)) + (m : ℝ) * η₃)) / ((q + 1).factorial : ℝ) +
@@ -970,7 +970,7 @@ theorem mtaLyapunovBeta2_def {m : ℕ} (q : ℕ) (M η₂ η₃ C_u D : ℝ) (L_
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
 
-/-- **Lemma 4.8 (unconstrained `m = 0` case)** (`\label{lem:5}`, lines 771–830): when `m = 0`,
+/-- **Lemma 4.7 (unconstrained `m = 0` case)** (lines 771–830): when `m = 0`,
 `θ₂ = 0` and `-M_p + θ₁` cancels partially against `∇_z ξ_p` inside `‖gx‖ + ‖gz‖`, giving both
 `‖G‖ ≤ C₁ ‖Δx‖^p + (M / q!) ‖Δx‖^q + η₁ ‖Δx‖^(min p q)` and the stated `β₁, β₂` bound in
 `VariationalAnalysis.limitingSubdiff (mtaLyapunovEReal ...)` without extra hypotheses. -/
@@ -1074,9 +1074,9 @@ theorem exists_limitingSubdiff_mtaLyapunovEReal_le_unconstrained {F₀ h : E →
     (mul_le_mul_of_nonneg_right hC1_le (pow_nonneg (norm_nonneg _) _))
     (mul_le_mul_of_nonneg_right hM_le (pow_nonneg (norm_nonneg _) _))) le_rfl
 
-/-- **Case-2 refutation of Lemma 4.8 (`\label{lem:5}`, lines 771–830) for constrained problems
+/-- **Refutation of Lemma 4.7 (lines 771–830) for constrained problems
 (`m ≥ 1`)** on `EuclideanSpace ℝ (Fin 1)` with `m = 1`, `p = q = 1`: all standing assumptions of
-Theorem 4.3 and Lemma 4.7 hold strictly (`0 < η₁, η₂, η₃, C_u, D`, `L_p < M_p`,
+Theorem 4.3 and Lemma 4.6 hold strictly (`0 < η₁, η₂, η₃, C_u, D`, `L_p < M_p`,
 `L_q i + η₃ ≤ M_q i`, `M = mtaLyapunovM C_u η₂ L_q M_q > 0`, `HasSmoothData`,
 `HasFeasibleBoundedSublevels`, `HasMFCQ`) for a non-stationary (`x (k + 1) ≠ x k`) infinite MTA
 trajectory solving every subproblem globally (`u (k + 1) = 0`, `x k → 0`), yet every
@@ -1315,7 +1315,7 @@ theorem disproof_lemma4_8 :
       nlinarith
     linarith
 
-/-- **Non-vacuity of Lemma 4.7 / Lemma 4.8 standing and local hypotheses** (`m = 1`, `p = q = 1`)
+/-- **Non-vacuity of Lemma 4.6 / Lemma 4.7 standing and local hypotheses** (`m = 1`, `p = q = 1`)
 on `EuclideanSpace ℝ (Fin 1)`: `HasSmoothData`, `HasFeasibleBoundedSublevels`, `HasMFCQ`, strict
 parameter inequalities, and a non-stationary (`x (k + 1) ≠ x k`) infinite MTA sequence solving
 every subproblem globally while satisfying `IsMTADescent` and `IsMTAApproxKKT`. -/
@@ -1344,7 +1344,7 @@ theorem nonvacuity_mta_lyapunov_hypotheses :
     hsmooth, hsub, hmfcq, hMp, hM, hMq, hη₁, hη₂, hη₃, hCu_pos, hD_pos, hx0, hfeas, hD, hCu,
     hne, hdesc, hakkt, hsubfeas, hmin⟩
 
-/-- **Disproof of the omitted `∂_x` regularization derivative in Lemma 4.8 (line 802)**
+/-- **Disproof of the omitted `∂_x` regularization derivative in Lemma 4.7 (line 802)**
 inside `VariationalAnalysis.limitingSubdiff (mtaLyapunovEReal ...)`. -/
 theorem disproof_lemma4_8_missing_reg_deriv {m : ℕ} {F₀ : E → ℝ} {F : Fin m → E → ℝ}
     {p q : ℕ} {L_p θ₁ θ₂ : ℝ} {L_q : Fin m → ℝ} {x_curr x_next : E}

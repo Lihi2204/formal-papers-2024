@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrei D. Polyanin, Nikolay A. Kudryashov,
    "Exact solutions and reductions of nonlinear Schr\"odinger equations with delay",
-   arXiv:2411.19349 (v1), https://arxiv.org/abs/2411.19349v1. Original paper copyright (c) 2024
+   arXiv:2411.19349 (v2), https://arxiv.org/abs/2411.19349v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -38,7 +38,7 @@ polar amplitude-phase decomposition system used throughout `Papers/arxiv-2411.19
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2411.19349v1`), Section 2.1, Section 2.2, and Remarks 3–4 (variable delay).
+- `main.tex` (`arXiv:2411.19349v2`), Section 2.1, Section 2.2, and Remarks 3–4 (variable delay).
 
 ## Formalization Notes
 

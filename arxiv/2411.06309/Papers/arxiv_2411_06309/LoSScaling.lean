@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matteo Nerini, Gabriele Gradoni, Bruno
    Clerckx, "Physics-Compliant Modeling and Scaling Laws of Multi-RIS Aided MIMO Systems",
-   arXiv:2411.06309 (v1), https://arxiv.org/abs/2411.06309v1. Original paper copyright (c) 2025
+   arXiv:2411.06309 (v2), https://arxiv.org/abs/2411.06309v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -34,7 +34,7 @@ This module formalizes the probabilistic Line-of-Sight (LoS) channel-gain scalin
 Central Limit Theorem justification for i.i.d. uniform-phase steering vectors, exact proper
 complex Gaussian moment and product-expectation derivations, closed-form relative gain difference
 `η` and normalized suboptimal gain `ρ`, qualitative monotonicity and asymptotic properties, and
-numerical benchmarks from Nerini–Gradoni–Clerckx (`arXiv:2411.06309v1`), all under standard Lean
+numerical benchmarks from Nerini–Gradoni–Clerckx (`arXiv:2411.06309v2`), all under standard Lean
 axioms.
 
 ## Main declarations

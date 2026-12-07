@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Miklós Bóna and Boris Pittel,
 "Counting pairs of cycles whose product is a permutation with restricted cycle lengths",
-arXiv:2407.10024 (v1), https://arxiv.org/abs/2407.10024. Original paper copyright (c) 2024
+arXiv:2407.10024 (v3), https://arxiv.org/abs/2407.10024. Original paper copyright (c) 2024
 Miklós Bóna, Boris Pittel, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -25,7 +25,7 @@ import TauCeti.RepresentationTheory.Symmetric.Specht.HookLength
 
 This module formalizes the character-theoretic and combinatorial foundations in Section 2 of
 Miklós Bóna and Boris Pittel, *Counting pairs of cycles whose product is a permutation with
-restricted cycle lengths* (`arXiv:2407.10024v1`):
+restricted cycle lengths* (`arXiv:2407.10024v3`):
 
 1. **Maximal cycles and conjugacy-class Specht characters**: the set `fullCycles N` of maximal
    $N$-cycles in $S_N = \mathrm{Equiv.Perm}(\mathrm{Fin}\, N)$, its cardinality $(N - 1)!$, its

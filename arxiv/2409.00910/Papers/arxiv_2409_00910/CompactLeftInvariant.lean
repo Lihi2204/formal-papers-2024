@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eric Bahuaud, Sharmila Gunasekaran, Hari K
    Kunduri, Eric Woolgar, "Extreme 5-dimensional black holes with SU(2)-symmetric horizons",
-   arXiv:2409.00910 (v1), https://arxiv.org/abs/2409.00910. Original paper copyright (c) 2024
+   arXiv:2409.00910 (v2), https://arxiv.org/abs/2409.00910. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -54,7 +54,7 @@ This module formalizes:
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2409.00910v1`):
+In `main.tex` (`arXiv:2409.00910v2`):
 * `\label{lemma3.1}` (`\label{eq3.1}`–`\label{eq3.10}`): `lemma3_1_sum_eq`, `algDivergence`,
   `lemma3_1_div_eq`, `lemma3_1_explicit`, `lemma3_1_diag_eq_zero`.
 * `\label{lemma3.2}`: `lemma3_2`, `lemma3_2_manifold`.

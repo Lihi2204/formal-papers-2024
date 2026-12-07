@@ -18,19 +18,20 @@ public import Papers.arxiv_2407_08375.MonoidProduct
 Formalization of the common meadow decomposition `M' = M_0 × (0 · M \ {abf}) ⊔ {abf}` and its
 canonical homomorphism `Φ : M' → M` from Section 3 of João Dias and Bruno Dinis, *Flasque Meadows*
 (`arXiv:2407.08375v1`, lines 517–587):
-1. **Common-meadow structure on `M'` (`Theorem 3.8`, `\label{T:Decomposition}`, part 1)**:
+1. **Common-meadow structure on `M'` (`Theorem 3.8`, part 1)**:
    for every common meadow `M`, `PreMeadow.DecompositionMeadow M := MonoidProductMeadow (Fiber M ⊤)
    (ZeroMul M)` is a flasque common meadow.
 2. **Surjectivity and quotient isomorphism (`line 586`)**: the canonical homomorphism
    `PreMeadow.decompositionHom M : PreMeadowHom (DecompositionMeadow M) M` sending `(x, e) ↦ x + e`
    and `abf ↦ abf` is surjective if and only if `M` is flasque, and when `M` is flasque the
    quotient `DecompositionMeadow M ⧸ (decompositionHom M).rker` is pre-meadow isomorphic to `M`.
-3. **Field-fiber isomorphism (`Theorem 3.8`, `\label{T:Decomposition}`, part 2)**: whenever `M` is a
+3. **Field-fiber isomorphism (`Theorem 3.8`, part 2)**: whenever `M` is a
    flasque common meadow whose top fiber `Fiber M ⊤` is a field, `decompositionHom M` is a common
    meadow isomorphism `DecompositionMeadow M ≃ₘ M`.
 
 ## Main declarations
-- `PreMeadow.DecompositionMeadow`, `PreMeadow.isFlasque_decompositionMeadow`
+- `PreMeadow.DecompositionMeadow`, `PreMeadow.instCommonMeadowDecompositionMeadow`,
+  `PreMeadow.isFlasque_decompositionMeadow`
 - `PreMeadow.decompositionHom`, `PreMeadow.decompositionHom_surjective_iff`,
   `PreMeadow.quotientRkerDecompositionHomEquiv`
 - `PreMeadow.decompositionEquivOfIsFieldFiberTop`,
@@ -38,14 +39,14 @@ canonical homomorphism `Φ : M' → M` from Section 3 of João Dias and Bruno Di
 
 ## Source correspondence
 `main.tex` (`arXiv:2407.08375v1`, Section 3, lines 517–587):
-- Lines 517–548 (`\label{T:Decomposition}`): `PreMeadow.DecompositionMeadow`,
+- Lines 517–548 (`Theorem 3.8`): `PreMeadow.DecompositionMeadow`,
   `PreMeadow.decompositionHom`, `PreMeadow.decompositionEquivOfIsFieldFiberTop`,
   `PreMeadow.decompositionEquivOfIsFieldFiberTop_map_inv`.
 - Line 586 (surjectivity of `Φ` iff flasque and `M' / ker^R(Φ) ≅ M`):
   `PreMeadow.decompositionHom_surjective_iff`, `PreMeadow.quotientRkerDecompositionHomEquiv`.
 -/
 
-@[expose] public section
+public section
 
 universe u
 
@@ -57,12 +58,9 @@ open _root_.PreMeadow _root_.PreMeadowWithA _root_.CommonMeadow _root_.DirectedR
 namespace PreMeadow
 
 section Decomposition
-variable (M : Type u) [CommonMeadow M] [Nontrivial M]
+variable (M : Type u) [CommonMeadow M]
 
-local instance instIsIdempotentZeroMul : IsIdempotentCommMonoidWithZero (ZeroMul M) where
-  mul_self := ZeroMul.mul_self
-
-private theorem zero_ne_one_of_commonMeadow : (0 : M) ≠ 1 := by
+private theorem zero_ne_one_of_commonMeadow [Nontrivial M] : (0 : M) ≠ 1 := by
   intro h01
   have habf : (abf : M) = 0 := by rw [← inv_zero_eq_abf, h01, CommonMeadow.inv_one, ← h01]
   obtain ⟨a, b, hab⟩ := exists_pair_ne M
@@ -70,12 +68,12 @@ private theorem zero_ne_one_of_commonMeadow : (0 : M) ≠ 1 := by
   rw [habf, add_zero, add_zero] at h
   exact hab h
 
-local instance instNontrivialFiberTop : Nontrivial (Fiber M ⊤) :=
+private theorem nontrivial_fiberTop [Nontrivial M] : Nontrivial (Fiber M ⊤) :=
   ⟨⟨0, 1, fun h ↦ zero_ne_one_of_commonMeadow M (by
     have h' := congrArg Fiber.val h
     rwa [Fiber.val_zero, Fiber.val_one, ZeroMul.val_top, add_zero] at h')⟩⟩
 
-local instance instNontrivialZeroMul : Nontrivial (ZeroMul M) :=
+private theorem nontrivial_zeroMul [Nontrivial M] : Nontrivial (ZeroMul M) :=
   ⟨⟨⊤, ⊥, fun h ↦ zero_ne_one_of_commonMeadow M (by
     have h0 : (0 : M) = abf := congrArg ZeroMul.val h
     calc (0 : M) = abf := h0
@@ -83,27 +81,158 @@ local instance instNontrivialZeroMul : Nontrivial (ZeroMul M) :=
       _ = 1 + 0 := by rw [h0]
       _ = 1 := add_zero 1)⟩⟩
 
+private theorem subsingleton_zeroMul [Subsingleton M] : Subsingleton (ZeroMul M) :=
+  ⟨fun _ _ ↦ ZeroMul.ext (Subsingleton.elim _ _)⟩
+
 /-- The decomposition meadow `M' := M_0 × (0 · M \ {abf}) ⊔ {abf}` attached to a common meadow `M`
-(`Theorem 3.8`, `\label{T:Decomposition}`). -/
+(`Theorem 3.8`). -/
 abbrev DecompositionMeadow : Type u :=
   MonoidProductMeadow (Fiber M ⊤) (ZeroMul M)
 
+/-- `DecompositionMeadow M` carries a canonical `CommonMeadow` instance (and hence `PreMeadow` and
+`PreMeadowWithA` instances) for every common meadow `M` (`Theorem 3.8`).
+-/
+noncomputable instance instCommonMeadowDecompositionMeadow :
+    CommonMeadow (DecompositionMeadow M) where
+  add_assoc := by
+    have _ : IsIdempotentCommMonoidWithZero (ZeroMul M) := ⟨ZeroMul.mul_self⟩
+    exact MonoidProductMeadow.instPreMeadow.add_assoc
+  zero_add := by
+    have _ : IsIdempotentCommMonoidWithZero (ZeroMul M) := ⟨ZeroMul.mul_self⟩
+    exact MonoidProductMeadow.instPreMeadow.zero_add
+  add_zero := by
+    have _ : IsIdempotentCommMonoidWithZero (ZeroMul M) := ⟨ZeroMul.mul_self⟩
+    exact MonoidProductMeadow.instPreMeadow.add_zero
+  nsmul := nsmulRec
+  add_comm := by
+    have _ : IsIdempotentCommMonoidWithZero (ZeroMul M) := ⟨ZeroMul.mul_self⟩
+    exact MonoidProductMeadow.instPreMeadow.add_comm
+  mul_assoc := by
+    have _ : IsIdempotentCommMonoidWithZero (ZeroMul M) := ⟨ZeroMul.mul_self⟩
+    exact MonoidProductMeadow.instPreMeadow.mul_assoc
+  one_mul := by
+    have _ : IsIdempotentCommMonoidWithZero (ZeroMul M) := ⟨ZeroMul.mul_self⟩
+    exact MonoidProductMeadow.instPreMeadow.one_mul
+  mul_one := by
+    have _ : IsIdempotentCommMonoidWithZero (ZeroMul M) := ⟨ZeroMul.mul_self⟩
+    exact MonoidProductMeadow.instPreMeadow.mul_one
+  npow := npowRec
+  mul_comm := by
+    have _ : IsIdempotentCommMonoidWithZero (ZeroMul M) := ⟨ZeroMul.mul_self⟩
+    exact MonoidProductMeadow.instPreMeadow.mul_comm
+  left_distrib := by
+    have _ : IsIdempotentCommMonoidWithZero (ZeroMul M) := ⟨ZeroMul.mul_self⟩
+    exact MonoidProductMeadow.instPreMeadow.left_distrib
+  right_distrib := by
+    have _ : IsIdempotentCommMonoidWithZero (ZeroMul M) := ⟨ZeroMul.mul_self⟩
+    exact MonoidProductMeadow.instPreMeadow.right_distrib
+  neg_neg := by
+    have _ : IsIdempotentCommMonoidWithZero (ZeroMul M) := ⟨ZeroMul.mul_self⟩
+    exact MonoidProductMeadow.instPreMeadow.neg_neg
+  sub_eq_add_neg _ _ := rfl
+  add_neg_eq_zero_mul := by
+    have _ : IsIdempotentCommMonoidWithZero (ZeroMul M) := ⟨ZeroMul.mul_self⟩
+    exact MonoidProductMeadow.instPreMeadow.add_neg_eq_zero_mul
+  zero_mul_add := by
+    have _ : IsIdempotentCommMonoidWithZero (ZeroMul M) := ⟨ZeroMul.mul_self⟩
+    exact MonoidProductMeadow.instPreMeadow.zero_mul_add
+  abf := none
+  zero_mul_abf := MonoidProductMeadow.mul_none 0
+  eq_abf_of_zero_mul_eq_abf {x} hx := by
+    rcases subsingleton_or_nontrivial M with _ | _
+    · have _ := subsingleton_zeroMul M
+      exact Subsingleton.elim _ _
+    · have _ : IsIdempotentCommMonoidWithZero (ZeroMul M) := ⟨ZeroMul.mul_self⟩
+      have _ := nontrivial_fiberTop M
+      exact (MonoidProductMeadow.instPreMeadowWithA
+        (R := Fiber M ⊤) (S := ZeroMul M)).eq_abf_of_zero_mul_eq_abf hx
+  eq_abf_of_fiber_subsingleton {z} hz hsub := by
+    rcases subsingleton_or_nontrivial M with _ | _
+    · have _ := subsingleton_zeroMul M
+      exact Subsingleton.elim _ _
+    · have _ : IsIdempotentCommMonoidWithZero (ZeroMul M) := ⟨ZeroMul.mul_self⟩
+      have _ := nontrivial_fiberTop M
+      exact (MonoidProductMeadow.instPreMeadowWithA
+        (R := Fiber M ⊤) (S := ZeroMul M)).eq_abf_of_fiber_subsingleton hz hsub
+  add_abf x := MonoidProductMeadow.add_none x
+  inv := Inv.inv
+  mul_inv_eq x := by
+    rcases subsingleton_or_nontrivial M with _ | _
+    · have _ := subsingleton_zeroMul M
+      exact Subsingleton.elim _ _
+    · have _ : IsIdempotentCommMonoidWithZero (ZeroMul M) := ⟨ZeroMul.mul_self⟩
+      have _ := nontrivial_fiberTop M
+      exact (MonoidProductMeadow.instCommonMeadow (R := Fiber M ⊤) (S := ZeroMul M)).mul_inv_eq x
+  mul_inv x y := by
+    rcases subsingleton_or_nontrivial M with _ | _
+    · have _ := subsingleton_zeroMul M
+      exact Subsingleton.elim _ _
+    · have _ : IsIdempotentCommMonoidWithZero (ZeroMul M) := ⟨ZeroMul.mul_self⟩
+      have _ := nontrivial_fiberTop M
+      exact (MonoidProductMeadow.instCommonMeadow (R := Fiber M ⊤) (S := ZeroMul M)).mul_inv x y
+  inv_one_add_zero_mul x := by
+    rcases subsingleton_or_nontrivial M with _ | _
+    · have _ := subsingleton_zeroMul M
+      exact Subsingleton.elim _ _
+    · have _ : IsIdempotentCommMonoidWithZero (ZeroMul M) := ⟨ZeroMul.mul_self⟩
+      have _ := nontrivial_fiberTop M
+      exact (MonoidProductMeadow.instCommonMeadow
+        (R := Fiber M ⊤) (S := ZeroMul M)).inv_one_add_zero_mul x
+  inv_zero_eq_abf := by
+    rcases subsingleton_or_nontrivial M with _ | _
+    · have _ := subsingleton_zeroMul M
+      exact Subsingleton.elim _ _
+    · have _ : IsIdempotentCommMonoidWithZero (ZeroMul M) := ⟨ZeroMul.mul_self⟩
+      have _ := nontrivial_fiberTop M
+      exact (MonoidProductMeadow.instCommonMeadow
+        (R := Fiber M ⊤) (S := ZeroMul M)).inv_zero_eq_abf
+
 /-- `DecompositionMeadow M` is always flasque. -/
-theorem isFlasque_decompositionMeadow : IsFlasque (DecompositionMeadow M) :=
-  MonoidProductMeadow.isFlasque
+theorem isFlasque_decompositionMeadow : IsFlasque (DecompositionMeadow M) := by
+  rcases subsingleton_or_nontrivial M with _ | _
+  · have _ := subsingleton_zeroMul M
+    intro e₁ e₂ _ y
+    exact ⟨⟨e₂.val, e₂.zero_mul_val⟩, Fiber.ext (Subsingleton.elim _ _)⟩
+  · have _ := nontrivial_fiberTop M
+    have _ := nontrivial_zeroMul M
+    rw [isFlasque_iff_surjective_from_top]
+    intro e ⟨z, hz⟩
+    cases z with
+    | none =>
+      refine ⟨0, Fiber.ext ?_⟩
+      change (0 : Fiber (DecompositionMeadow M) ⊤).val + e.val = none
+      rw [← hz, MonoidProductMeadow.mul_none, MonoidProductMeadow.add_none]
+    | some p =>
+      have heval : e.val = some (0, p.2) := by
+        rw [← hz, MonoidProductMeadow.zero_mul_some]
+      refine ⟨⟨some (p.1, ⟨1, one_ne_zero⟩),
+        by rw [MonoidProductMeadow.zero_mul_some, ZeroMul.val_top,
+          MonoidProductMeadow.zero_def]⟩, Fiber.ext ?_⟩
+      change some (p.1, ⟨1, one_ne_zero⟩) + e.val = some p
+      rw [heval, MonoidProductMeadow.some_add_some_of_ne_zero (p := (p.1, ⟨1, one_ne_zero⟩))
+        (q := (0, p.2)) (by simpa using p.2.2)]
+      exact congrArg some (Prod.ext (_root_.add_zero p.1) (Subtype.ext (one_mul p.2.1)))
 
 /-- Canonical pre-meadow homomorphism `Φ : DecompositionMeadow M → M` sending `(x, e) ↦ x + e` and
 `abf ↦ abf` (`Theorem 3.8` proof and `line 586`). -/
-def decompositionHom : PreMeadowHom (DecompositionMeadow M) M where
+@[expose] def decompositionHom : PreMeadowHom (DecompositionMeadow M) M where
   toFun z := match z with
     | none => abf
     | some p => p.1.val + p.2.1.val
   map_zero' := by
-    change (0 : Fiber M ⊤).val + (1 : ZeroMul M).val = 0
-    rw [Fiber.val_zero, ZeroMul.val_top, ZeroMul.val_one, add_zero]
+    rcases subsingleton_or_nontrivial M with _ | _
+    · exact Subsingleton.elim _ _
+    · have _ := nontrivial_zeroMul M
+      rw [MonoidProductMeadow.zero_def]
+      change (0 : Fiber M ⊤).val + (1 : ZeroMul M).val = 0
+      rw [Fiber.val_zero, ZeroMul.val_top, ZeroMul.val_one, add_zero]
   map_one' := by
-    change (1 : Fiber M ⊤).val + (1 : ZeroMul M).val = 1
-    rw [Fiber.val_one, ZeroMul.val_top, ZeroMul.val_one, add_zero, add_zero]
+    rcases subsingleton_or_nontrivial M with _ | _
+    · exact Subsingleton.elim _ _
+    · have _ := nontrivial_zeroMul M
+      rw [MonoidProductMeadow.one_def]
+      change (1 : Fiber M ⊤).val + (1 : ZeroMul M).val = 1
+      rw [Fiber.val_one, ZeroMul.val_top, ZeroMul.val_one, add_zero, add_zero]
   map_add' u v := by
     classical
     cases u with
@@ -185,8 +314,7 @@ def decompositionHom : PreMeadowHom (DecompositionMeadow M) M where
 @[simp] theorem decompositionHom_some (p : Fiber M ⊤ × {e : ZeroMul M // e ≠ ⊥}) :
     decompositionHom M (some p) = p.1.val + p.2.1.val := rfl
 
-@[simp] theorem decompositionHom_abf : decompositionHom M abf = abf := by
-  rw [MonoidProductMeadow.abf_eq_none, decompositionHom_none]
+@[simp] theorem decompositionHom_abf : decompositionHom M abf = abf := rfl
 
 /-- `decompositionHom M` is injective on `ZeroMul (DecompositionMeadow M)`. -/
 theorem zeroMul_map_decompositionHom_injective :
@@ -275,8 +403,7 @@ noncomputable def quotientRkerDecompositionHomEquiv (hF : IsFlasque M) :
     (zeroMul_map_decompositionHom_injective M)
 
 /-- When `M` is a flasque common meadow whose top fiber `Fiber M ⊤` is a field,
-`decompositionHom M` is a pre-meadow isomorphism `DecompositionMeadow M ≃ₘ M` (`Theorem 3.8`,
-`\label{T:Decomposition}`). -/
+`decompositionHom M` is a pre-meadow isomorphism `DecompositionMeadow M ≃ₘ M` (`Theorem 3.8`). -/
 noncomputable def decompositionEquivOfIsFieldFiberTop (hF : IsFlasque M)
     (hField : IsField (Fiber M ⊤)) :
     PreMeadowEquiv (DecompositionMeadow M) M :=
@@ -329,7 +456,7 @@ noncomputable def decompositionEquivOfIsFieldFiberTop (hF : IsFlasque M)
      (decompositionHom_surjective_iff M).mpr hF⟩
 
 /-- The pre-meadow isomorphism `decompositionEquivOfIsFieldFiberTop M hF hField` also preserves
-common-meadow inverses (`Theorem 3.8`, `\label{T:Decomposition}`). -/
+common-meadow inverses (`Theorem 3.8`). -/
 theorem decompositionEquivOfIsFieldFiberTop_map_inv (hF : IsFlasque M)
     (hField : IsField (Fiber M ⊤)) (z : DecompositionMeadow M) :
     decompositionEquivOfIsFieldFiberTop M hF hField z⁻¹ =

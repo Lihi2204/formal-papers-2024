@@ -1,5 +1,7 @@
 # A Comparative Study of Curvature on Trees (`arXiv:2412.20661`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **A Comparative Study of Curvature on Trees** by Sawyer Jack Robertson (`arXiv:2412.20661`, formalized from the staged LaTeX revision `version_2_rev2.tex`, dated 2025-10-31).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of **A Comparative Study of Curvature on Trees** by Sawyer 
 - **Title**: *A Comparative Study of Curvature on Trees*
 - **Author**: Sawyer Jack Robertson
 - **Copyright**: Copyright © 2025 Sawyer Jack Robertson (retained under CC BY 4.0)
-- **Source**: https://arxiv.org/abs/2412.20661 (`arXiv:2412.20661`, staged source `version_2_rev2.tex`, 2025-10-31)
+- **Source**: https://arxiv.org/abs/2412.20661 (`arXiv:2412.20661v3`, staged source `version_2_rev2.tex`, 2025-10-31)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — https://creativecommons.org/licenses/by/4.0/ (legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The original paper is provided without warranties of any kind, as set forth in Section 5 of the Creative Commons Attribution 4.0 International Public License (https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: The Lean 4 modules under `Papers/arxiv_2412_20661/` (together with `Papers/arxiv_2412_20661.lean`, and `README.md`) constitute an AI-generated formalization adapted from the source preprint by translating and proving its mathematical definitions, lemmas, propositions, theorems, and corollaries in Lean 4. No endorsement by or affiliation with the original author or copyright holder is implied.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Jonas Schulze, Jens Saak,
 "A unifying framework for ADI-like methods for linear matrix equations and beneficial
-consequences", arXiv:2406.13477 (v1), https://arxiv.org/abs/2406.13477.
+consequences", arXiv:2406.13477 (v3), https://arxiv.org/abs/2406.13477.
 Original paper copyright (c) 2024 Jonas Schulze, Jens Saak, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -14,13 +14,13 @@ public import Papers.arxiv_2406_13477.LowRankLyapunovADI
 public import PaperLib.NumericalAnalysis.LinearAlgebra.ShiftedCayley
 
 /-!
-# Low-Rank Lyapunov ADI Algorithms & Errata (`arXiv:2406.13477v1`, §4.2)
+# Low-Rank Lyapunov ADI Algorithms & Errata (`arXiv:2406.13477v3`, §4.2)
 
 Formalization of the thin QR Frobenius norm algorithm, stopping criteria, generalized low-rank
 Lyapunov ADI steps, complex conjugate double-step disproof and repair, and shifted-increment
 equivalence from Section 4 (`\label{sec:lyapunov}`, lines 691–830) of Jonas Schulze and Jens Saak,
 *"A unifying framework for ADI-like methods for linear matrix equations and beneficial
-consequences"* (`arXiv:2406.13477v1`):
+consequences"* (`arXiv:2406.13477v3`):
 
 - **Thin QR Frobenius norm, stopping criteria, Algorithm 3, erratum disproof & repair, and
   shifted-increment equivalence**: thin QR Frobenius norm invariance,

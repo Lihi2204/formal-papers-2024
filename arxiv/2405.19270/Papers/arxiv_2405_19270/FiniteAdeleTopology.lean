@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Salvatore Mercuri, "Formalising the local
-   compactness of the adele ring", arXiv:2405.19270 (v1), https://arxiv.org/abs/2405.19270, DOI:
+   compactness of the adele ring", arXiv:2405.19270 (v4), https://arxiv.org/abs/2405.19270, DOI:
    https://doi.org/10.46298/afm.14840. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.NumberTheory.Zsqrtd.GaussianInt
 
 This module formalizes Section 4.2.2 ("The finite adele ring", including Remarks 4.3 and 4.4) and
 the Section 5.2.3 Remark ("simplified proof" of local compactness via `∏_v 𝒪_v`) of Salvatore
-Mercuri, *Formalising the local compactness of the adele ring* (`arXiv:2405.19270v1`).
+Mercuri, *Formalising the local compactness of the adele ring* (`arXiv:2405.19270v4`).
 
 For a Dedekind domain `R` with fraction field `K`, Section 4.2.2 defines the topology on
 `IsDedekindDomain.FiniteAdeleRing R K` via `SubmodulesRingBasis` from `{∏_v q 𝒪_v | 0 ≠ q ∈ R}`,
@@ -70,7 +70,7 @@ and prove local compactness directly from the compact zero-neighbourhood `∏_v 
 
 ## Formalization notes
 
-* Remark 4.3 (`sections/adelering.tex`, lines 105–106 of `arXiv:2405.19270v1`) writes that the sets
+* Remark 4.3 (`sections/adelering.tex`, lines 105–106 of `arXiv:2405.19270v4`) writes that the sets
   `∏_{v ∈ S} B_{r_v}(0) × ∏_{v ∉ S} 𝒪_v` (`S` finite, `0 < r_v ∈ ℤ`) are parameterized by
   `0 ≠ q ∈ K` via `∏_v q 𝒪_v`. Every set of the first form lies in `∏_v 𝒪_v`
   (`maximalIdealPow_subset_integralAdeles`), whereas on `K = ℚ` at `q = 1 / 2` the diagonal adele

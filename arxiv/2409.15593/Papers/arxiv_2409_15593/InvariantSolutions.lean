@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rehana Naz, Willy Hereman, "Lie symmetries,
    closed-form solutions, and conservation laws of a constitutive equation modeling stress in
-   elastic materials", arXiv:2409.15593 (v1), https://arxiv.org/abs/2409.15593v1. Original paper
+   elastic materials", arXiv:2409.15593 (v3), https://arxiv.org/abs/2409.15593v3. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -45,7 +45,7 @@ generators `Y₁, Y₂, Y₃, Y₄, Y₅, Y₇, Y₈`.
 ## Source correspondence
 
 `Naz-Hereman-paper-honor-mason-Dec14-2024-on-arXiv-v3-wh.tex`
-(`arXiv:2409.15593v1`):
+(`arXiv:2409.15593v3`):
 - Section 4: `\label{inv-gen-symm}`,
   `\label{reduce-ode1}`–`\label{reduce-ode2a}`, `\label{sigma-u-genY2-n1-u}`.
 - Table 3: rows for `Y₁, Y₂, Y₃, Y₄, Y₅, Y₇, Y₈`.

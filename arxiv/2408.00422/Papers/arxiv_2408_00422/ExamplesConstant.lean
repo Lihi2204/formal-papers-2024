@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Edith J. Zhang, James Scott, Qiang Du, Mason A. Porter,
-"Ginzburg--Landau Functionals in the Large-Graph Limit", arXiv:2408.00422 (v8),
+"Ginzburg--Landau Functionals in the Large-Graph Limit", arXiv:2408.00422 (v2),
 https://arxiv.org/abs/2408.00422. Original paper copyright (c) 2025 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -19,7 +19,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Ginzburg--Landau Minimizers for the Constant Graphon
 
 This module formalizes Section 7.1 of Zhang--Scott--Du--Porter (*Ginzburg--Landau Functionals
-in the Large-Graph Limit*, `arXiv:2408.00422v8`), analyzing the constant graph and constant graphon
+in the Large-Graph Limit*, `arXiv:2408.00422v2`), analyzing the constant graph and constant graphon
 minimization problems under the mean-value constraint `(1 / n) ∑ i, u i = c`.
 
 ## Main declarations
@@ -43,7 +43,7 @@ oversaturated regime `\label{lem: oversaturation const case}` are formalized in
 ## Source correspondence
 
 Corresponds to `GL-reformatted-v8-clean-arXiv.tex`
-(`arXiv:2408.00422v8`), Section 7.1, Equations
+(`arXiv:2408.00422v2`), Section 7.1, Equations
 `\label{eq: const discrete fnl}`--`\label{eq: const graph EL equation}` and Proposition
 `\label{prop: const gl minimizers}`.
 

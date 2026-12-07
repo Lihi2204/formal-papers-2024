@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Atish Agarwala, Jeffrey Pennington, "High
    dimensional analysis reveals conservative sharpening and a stochastic edge of stability",
-   arXiv:2404.19261 (v1), https://arxiv.org/abs/2404.19261. Original paper copyright (c) 2024
+   arXiv:2404.19261 (v2), https://arxiv.org/abs/2404.19261. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -15,9 +15,9 @@ public import Mathlib.Analysis.Matrix.PosDef
 public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 public import Mathlib.LinearAlgebra.Matrix.IsDiag
-public import Mathlib.MeasureTheory.Function.L2Space
 public import Papers.arxiv_2404_19261.Defs
 public import Papers.arxiv_2404_19261.MinibatchMoments
+public import Papers.arxiv_2404_19261.BernoulliMinibatch
 public import Papers.arxiv_2404_19261.KernelNormSpectral
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
@@ -27,7 +27,7 @@ import Mathlib.LinearAlgebra.Matrix.Trace
 # Extensions of the Noise Kernel Norm: Momentum, $L^2$ Regularization, and Non-MSE Losses
 
 Formalizes Appendices A.5 (`app:s_eos_mom`), A.6 (`app:s_eos_l2`), and A.7 (`app:non_mse_loss`)
-of Agarwala–Pennington (`arXiv:2404.19261v1`, `sgd_eos.tex:1689-2014`), proved under standard
+of Agarwala–Pennington (`arXiv:2404.19261v2`, `sgd_eos.tex:1689-2014`), proved under standard
 Lean axioms.
 -/
 
@@ -550,254 +550,6 @@ theorem momentumKernelNormAlpha_literal_discrepancy_witness :
       momentumKernelNormClosed (1 / 4) 1 (1 - 1 / 2) (fun _ : Fin 1 ↦ 1 / 5) := by
   rw [momentumKernelNormAlphaLiteral, momentumKernelNormClosed_def]; norm_num
 
-/-! ### Shared generic minibatch linear-step second-moment helper -/
-
-private noncomputable def detMinibatchStepSeq {D : ℕ}
-    (step : Matrix (Fin D) (Fin D) ℝ → (Fin D → ℝ) → (Fin D → ℝ)) (z₀ : Fin D → ℝ) :
-    (t : ℕ) → (Fin t → Finset (Fin D)) → (Fin D → ℝ)
-  | 0, _ => z₀
-  | t + 1, seq => step (minibatchDiagMatrix (seq (Fin.last t)))
-      (detMinibatchStepSeq step z₀ t fun k : Fin t ↦ seq k.castSucc)
-
-private lemma minibatchStep_measurable_memLp_indep {D B : ℕ} {Ω : Type*} [MeasurableSpace Ω]
-    {μ : Measure Ω} {Pseq : ℕ → Ω → Matrix (Fin D) (Fin D) ℝ}
-    (hP : IsUniformMinibatchSeq B μ Pseq)
-    (step : Matrix (Fin D) (Fin D) ℝ → (Fin D → ℝ) → (Fin D → ℝ))
-    (z : ℕ → Ω → (Fin D → ℝ)) (z₀ : Fin D → ℝ)
-    (hz0 : ∀ ω, z 0 ω = z₀) (hzs : ∀ t ω, z (t + 1) ω = step (Pseq t ω) (z t ω)) (t : ℕ) :
-    Measurable (z t) ∧ (∀ i, MemLp (fun ω ↦ z t ω i) 2 μ) ∧ IndepFun (Pseq t) (z t) μ := by
-  have := isUniformMinibatchSeq_isProbabilityMeasure hP
-  rcases (isUniformMinibatchSeq_iff _ _ _).mp hP with ⟨S, hPS, _, hS_meas, hS_indep, _⟩
-  have hdet : ∀ k ω, z k ω = detMinibatchStepSeq step z₀ k fun j : Fin k ↦ S j ω := by
-    intro k ω; induction k with
-    | zero => exact hz0 ω
-    | succ k ih =>
-      rw [hzs k ω, detMinibatchStepSeq]
-      change step (Pseq k ω) (z k ω) = step (minibatchDiagMatrix (S k ω))
-        (detMinibatchStepSeq step z₀ k fun j : Fin k ↦ S j ω)
-      rw [ih, ← hPS k ω]
-  have hmeas : Measurable (z t) := by
-    rw [show z t = (detMinibatchStepSeq step z₀ t) ∘ fun ω (k : Fin t) ↦ S k ω from
-      funext fun ω ↦ hdet t ω]
-    exact (measurable_of_countable _).comp (measurable_pi_iff.mpr fun k ↦ hS_meas k.1)
-  have hmem : ∀ i, MemLp (fun ω ↦ z t ω i) 2 μ := fun i ↦ by
-    refine MemLp.of_bound hmeas.eval.aestronglyMeasurable
-      (∑ seq : Fin t → Finset (Fin D), ‖detMinibatchStepSeq step z₀ t seq i‖)
-      (Eventually.of_forall fun ω ↦ ?_)
-    rw [hdet t ω]
-    exact Finset.single_le_sum (f := fun seq ↦ ‖detMinibatchStepSeq step z₀ t seq i‖)
-      (fun _ _ ↦ norm_nonneg _) (Finset.mem_univ _)
-  have hind : IndepFun (Pseq t) (z t) μ := by
-    let φ : (↥({t} : Finset ℕ) → Finset (Fin D)) → Matrix (Fin D) (Fin D) ℝ :=
-      fun g ↦ minibatchDiagMatrix (g ⟨t, Finset.mem_singleton_self t⟩)
-    let ψ : (↥(Finset.range t) → Finset (Fin D)) → (Fin D → ℝ) :=
-      fun g ↦ detMinibatchStepSeq step z₀ t fun k : Fin t ↦ g ⟨k.1, Finset.mem_range.mpr k.2⟩
-    have hcomp := (hS_indep.indepFun_finset {t} (Finset.range t) (by simp) hS_meas).comp
-      (measurable_of_countable φ) (measurable_of_countable ψ)
-    rw [show (φ ∘ fun ω (k : ↥({t} : Finset ℕ)) ↦ S k.1 ω) = Pseq t from
-        funext fun ω ↦ (hPS t ω).symm,
-      show (ψ ∘ fun ω (k : ↥(Finset.range t)) ↦ S k.1 ω) = z t from
-        funext fun ω ↦ (hdet t ω).symm] at hcomp
-    exact hcomp
-  exact ⟨hmeas, hmem, hind⟩
-
-private lemma vecMulVec_sandwich_stats {D : ℕ} {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    {Pseq : ℕ → Ω → Matrix (Fin D) (Fin D) ℝ} (t : ℕ) {z : Ω → Fin D → ℝ}
-    (hz : ∀ i, MemLp (fun ω ↦ z ω i) 2 μ) (hInd : IndepFun (Pseq t) z μ)
-    (B₁ B₂ : Matrix (Fin D) (Fin D) ℝ) :
-    let covt : Matrix (Fin D) (Fin D) ℝ := Matrix.of fun i j ↦ ∫ ω, z ω i * z ω j ∂μ
-    (∀ a b, AEStronglyMeasurable (fun ω ↦ (B₁ * Matrix.vecMulVec (z ω) (z ω) * B₂) a b) μ) ∧
-    (∀ a b, Integrable (fun ω ↦ (B₁ * Matrix.vecMulVec (z ω) (z ω) * B₂) a b) μ) ∧
-    IndepFun (Pseq t) (fun ω ↦ B₁ * Matrix.vecMulVec (z ω) (z ω) * B₂) μ ∧
-    (Matrix.of fun a b ↦ ∫ ω, (B₁ * Matrix.vecMulVec (z ω) (z ω) * B₂) a b ∂μ) =
-      B₁ * covt * B₂ := by
-  intro covt
-  have hZ_int : ∀ x y, Integrable (fun ω ↦ z ω x * z ω y) μ :=
-    fun x y ↦ (hz x).integrable_mul (hz y)
-  have hW_entry : ∀ ω a b, (B₁ * Matrix.vecMulVec (z ω) (z ω) * B₂) a b =
-      ∑ x, ∑ y, B₁ a x * (z ω x * z ω y) * B₂ y b := fun ω a b ↦ by
-    simp only [Matrix.mul_apply, Matrix.vecMulVec_apply, Finset.sum_mul]; rw [Finset.sum_comm]
-  have hW_meas : ∀ a b,
-      AEStronglyMeasurable (fun ω ↦ (B₁ * Matrix.vecMulVec (z ω) (z ω) * B₂) a b) μ :=
-    fun a b ↦ by
-      simp_rw [hW_entry _ a b]
-      exact Finset.aestronglyMeasurable_fun_sum _ fun x _ ↦
-        Finset.aestronglyMeasurable_fun_sum _ fun y _ ↦
-          (((hz x).aestronglyMeasurable.mul (hz y).aestronglyMeasurable).const_mul _).mul_const _
-  have hW_int : ∀ a b,
-      Integrable (fun ω ↦ (B₁ * Matrix.vecMulVec (z ω) (z ω) * B₂) a b) μ := fun a b ↦ by
-    simp_rw [hW_entry _ a b]
-    exact integrable_finsetSum _ fun x _ ↦ integrable_finsetSum _ fun y _ ↦
-      ((hZ_int x y).const_mul _).mul_const _
-  have hInd_W : IndepFun (Pseq t) (fun ω ↦ B₁ * Matrix.vecMulVec (z ω) (z ω) * B₂) μ := by
-    let ψ : (Fin D → ℝ) → Matrix (Fin D) (Fin D) ℝ := fun v ↦ B₁ * Matrix.vecMulVec v v * B₂
-    have hψ : Measurable ψ := measurable_pi_iff.mpr fun a ↦ measurable_pi_iff.mpr fun b ↦ by
-      rw [show (fun v ↦ ψ v a b) = fun v ↦ ∑ x, ∑ y, B₁ a x * (v x * v y) * B₂ y b from by
-        ext v; simp only [ψ, Matrix.mul_apply, Matrix.vecMulVec_apply, Finset.sum_mul]
-        rw [Finset.sum_comm]]
-      exact Finset.measurable_sum _ fun x _ ↦ Finset.measurable_sum _ fun y _ ↦
-        (((measurable_pi_apply x).mul (measurable_pi_apply y)).const_mul _).mul_const _
-    exact hInd.comp measurable_id hψ
-  have hEW : (Matrix.of fun a b ↦ ∫ ω, (B₁ * Matrix.vecMulVec (z ω) (z ω) * B₂) a b ∂μ) =
-      B₁ * covt * B₂ := by
-    ext a b; simp_rw [Matrix.of_apply, hW_entry _ a b]
-    rw [integral_finsetSum _ fun x _ ↦ integrable_finsetSum _ fun y _ ↦
-      ((hZ_int x y).const_mul _).mul_const _]
-    have hx : ∀ x, (∫ ω, ∑ y, B₁ a x * (z ω x * z ω y) * B₂ y b ∂μ) =
-        ∑ y, B₁ a x * covt x y * B₂ y b := fun x ↦ by
-      rw [integral_finsetSum _ fun y _ ↦ ((hZ_int x y).const_mul _).mul_const _]
-      exact Finset.sum_congr rfl fun y _ ↦ by rw [integral_mul_const, integral_const_mul]; rfl
-    simp_rw [hx, Matrix.mul_apply, Finset.sum_mul]; rw [Finset.sum_comm]
-  exact ⟨hW_meas, hW_int, hInd_W, hEW⟩
-
-private lemma pseq_transpose_eq {D B : ℕ} {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    {Pseq : ℕ → Ω → Matrix (Fin D) (Fin D) ℝ} (hP : IsUniformMinibatchSeq B μ Pseq) (t : ℕ)
-    (ω : Ω) : (Pseq t ω)ᵀ = Pseq t ω := by
-  rcases (isUniformMinibatchSeq_iff _ _ _).mp hP with ⟨S, hPS, _⟩
-  rw [hPS t ω, minibatchDiagMatrix_def, Matrix.diagonal_transpose]
-
-private lemma integral_matrix_mul_left {D : ℕ} {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    (K : Matrix (Fin D) (Fin D) ℝ) (F : Ω → Matrix (Fin D) (Fin D) ℝ)
-    (hF : ∀ a b, Integrable (fun ω ↦ F ω a b) μ) (r s : Fin D) :
-    ∫ ω, (K * F ω) r s ∂μ = ∑ a, K r a * ∫ ω, F ω a s ∂μ := by
-  rw [show (fun ω ↦ (K * F ω) r s) = fun ω ↦ ∑ a, K r a * F ω a s from
-    funext fun ω ↦ Matrix.mul_apply, integral_finsetSum _ fun a _ ↦ (hF a s).const_mul _]
-  exact Finset.sum_congr rfl fun a _ ↦ integral_const_mul _ _
-
-private lemma integral_matrix_mul_right {D : ℕ} {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    (F : Ω → Matrix (Fin D) (Fin D) ℝ) (K : Matrix (Fin D) (Fin D) ℝ)
-    (hF : ∀ a b, Integrable (fun ω ↦ F ω a b) μ) (r s : Fin D) :
-    ∫ ω, (F ω * K) r s ∂μ = ∑ b, (∫ ω, F ω r b ∂μ) * K b s := by
-  rw [show (fun ω ↦ (F ω * K) r s) = fun ω ↦ ∑ b, F ω r b * K b s from
-    funext fun ω ↦ Matrix.mul_apply, integral_finsetSum _ fun b _ ↦ (hF r b).mul_const _]
-  exact Finset.sum_congr rfl fun b _ ↦ integral_mul_const _ _
-
-private lemma outer_step_diff_linear_update {D B : ℕ} {Ω : Type*} [MeasurableSpace Ω]
-    {μ : Measure Ω} {Pseq : ℕ → Ω → Matrix (Fin D) (Fin D) ℝ}
-    (hP : IsUniformMinibatchSeq B μ Pseq) (A₀ K H₀ : Matrix (Fin D) (Fin D) ℝ)
-    (hAT : A₀ᵀ = A₀) (hKT : Kᵀ = K) (hHT : H₀ᵀ = H₀) (c : ℝ)
-    (z : ℕ → Ω → Fin D → ℝ) (z₀ : Fin D → ℝ) (hz0 : ∀ ω, z 0 ω = z₀)
-    (hzs : ∀ t ω, z (t + 1) ω = A₀ *ᵥ z t ω - c • (K *ᵥ (Pseq t ω *ᵥ (H₀ *ᵥ z t ω))))
-    (t : ℕ) :
-    let covt : Matrix (Fin D) (Fin D) ℝ := Matrix.of fun i j ↦ ∫ ω, z t ω i * z t ω j ∂μ
-    (Matrix.of fun i j ↦ ∫ ω, (z (t + 1) ω i * z (t + 1) ω j - z t ω i * z t ω j) ∂μ) =
-      A₀ * covt * A₀ - (c * batchFraction B D) • (K * H₀ * covt * A₀ + A₀ * covt * H₀ * K) +
-        (c ^ 2 * batchFraction B D * pairBatchFraction B D) • (K * H₀ * covt * H₀ * K) +
-        (c ^ 2 * batchFraction B D * (1 - pairBatchFraction B D)) •
-          (K * diagPart (H₀ * covt * H₀) * K) - covt := by
-  intro covt
-  let step := fun (Pm : Matrix (Fin D) (Fin D) ℝ) (zv : Fin D → ℝ) ↦
-    A₀ *ᵥ zv - c • (K *ᵥ (Pm *ᵥ (H₀ *ᵥ zv)))
-  have hinfo := minibatchStep_measurable_memLp_indep hP step z z₀ hz0 hzs t
-  have hinfo1 := minibatchStep_measurable_memLp_indep hP step z z₀ hz0 hzs (t + 1)
-  obtain ⟨_, hA_int, _, hEA⟩ := vecMulVec_sandwich_stats t hinfo.2.1 hinfo.2.2 A₀ A₀
-  obtain ⟨hQ_meas, hQ_int, hInd_Q, hEQ⟩ := vecMulVec_sandwich_stats t hinfo.2.1 hinfo.2.2 H₀ A₀
-  obtain ⟨hM_meas, hM_int, hInd_M, hEM⟩ := vecMulVec_sandwich_stats t hinfo.2.1 hinfo.2.2 H₀ H₀
-  let Q := fun ω ↦ H₀ * Matrix.vecMulVec (z t ω) (z t ω) * A₀
-  let M := fun ω ↦ H₀ * Matrix.vecMulVec (z t ω) (z t ω) * H₀
-  have hPQ := integral_minibatchDiagMatrix_mul_of_indep hP t hQ_meas hInd_Q
-  have hPMP := integral_minibatchDiagMatrix_mul_self_of_indep hP t hM_meas hInd_M
-  have hPQ_int : ∀ a b, Integrable (fun ω ↦ (Pseq t ω * Q ω) a b) μ :=
-    fun a b ↦ integrable_minibatchDiagMatrix_mul_entry hP t hQ_int a b
-  have hPMP_int : ∀ a b, Integrable (fun ω ↦ (Pseq t ω * M ω * Pseq t ω) a b) μ :=
-    fun a b ↦ integrable_minibatchDiagMatrix_mul_mul_entry hP t t hM_int a b
-  have hKPQ_int : ∀ r s, Integrable (fun ω ↦ (K * (Pseq t ω * Q ω)) r s) μ := fun r s ↦ by
-    simp only [Matrix.mul_apply]; exact integrable_finsetSum _ fun a _ ↦ (hPQ_int a s).const_mul _
-  have h_pt : ∀ ω i j, z (t + 1) ω i * z (t + 1) ω j =
-      (A₀ * Matrix.vecMulVec (z t ω) (z t ω) * A₀) i j -
-        c * ((K * (Pseq t ω * Q ω)) i j + (K * (Pseq t ω * Q ω)) j i) +
-        c ^ 2 * (K * (Pseq t ω * M ω * Pseq t ω) * K) i j := fun ω i j ↦ by
-    set zt := z t ω
-    have h1 : Matrix.vecMulVec (A₀ *ᵥ zt) (A₀ *ᵥ zt) = A₀ * Matrix.vecMulVec zt zt * A₀ := by
-      rw [Matrix.mul_vecMulVec, Matrix.vecMulVec_mul, ← Matrix.mulVec_transpose, hAT]
-    have h2 : Matrix.vecMulVec (K *ᵥ (Pseq t ω *ᵥ (H₀ *ᵥ zt))) (A₀ *ᵥ zt) =
-        K * (Pseq t ω * Q ω) := by
-      dsimp only [Q]; rw [Matrix.mul_assoc H₀, Matrix.vecMulVec_mul, ← Matrix.mulVec_transpose,
-        hAT, Matrix.mul_vecMulVec, Matrix.mul_vecMulVec, Matrix.mul_vecMulVec]
-    have h3 : Matrix.vecMulVec (K *ᵥ (Pseq t ω *ᵥ (H₀ *ᵥ zt)))
-        (K *ᵥ (Pseq t ω *ᵥ (H₀ *ᵥ zt))) = K * (Pseq t ω * M ω * Pseq t ω) * K := by
-      symm; dsimp only [M]
-      rw [show K * (Pseq t ω * (H₀ * Matrix.vecMulVec zt zt * H₀) * Pseq t ω) * K =
-          ((K * Pseq t ω * H₀) * Matrix.vecMulVec zt zt) * (H₀ * Pseq t ω * K) by
-        simp only [Matrix.mul_assoc], Matrix.mul_vecMulVec, Matrix.vecMulVec_mul,
-        ← Matrix.mulVec_transpose, Matrix.transpose_mul, Matrix.transpose_mul, hKT,
-        pseq_transpose_eq hP t ω, hHT, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
-        ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
-    have hu := congrFun (congrFun h1 i) j; have hv := congrFun (congrFun h2 i) j
-    have hw := congrFun (congrFun h2 j) i; have hk := congrFun (congrFun h3 i) j
-    simp only [Matrix.vecMulVec_apply] at hu hv hw hk
-    simp only [hzs t ω, zt, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
-    linear_combination hu - c * (hv + hw) + c ^ 2 * hk
-  have e2 : ∀ r s, ∫ ω, (K * (Pseq t ω * Q ω)) r s ∂μ =
-      batchFraction B D * (K * H₀ * covt * A₀) r s := fun r s ↦ by
-    rw [integral_matrix_mul_left K (fun ω ↦ Pseq t ω * Q ω) hPQ_int r s]
-    have ha (a : Fin D) :
-        ∫ ω, (Pseq t ω * Q ω) a s ∂μ = batchFraction B D * (H₀ * covt * A₀) a s := by
-      have h' := congrFun (congrFun hEQ a) s; simp only [Matrix.of_apply] at h'; rw [hPQ a s, h']
-    rw [Finset.sum_congr rfl fun a _ ↦ congrArg (K r a * ·) (ha a)]
-    simp_rw [← mul_assoc, mul_comm (K r _), mul_assoc]; rw [← Finset.mul_sum, ← Matrix.mul_apply]
-  have e3 : ∀ i j, ∫ ω, (K * (Pseq t ω * M ω * Pseq t ω) * K) i j ∂μ =
-      (batchFraction B D * pairBatchFraction B D) * (K * H₀ * covt * H₀ * K) i j +
-        (batchFraction B D * (1 - pairBatchFraction B D)) *
-          (K * diagPart (H₀ * covt * H₀) * K) i j := fun i j ↦ by
-    have hKM_int (a b) : Integrable (fun ω ↦ (K * (Pseq t ω * M ω * Pseq t ω)) a b) μ := by
-      simp only [Matrix.mul_apply]
-      exact integrable_finsetSum _ fun x _ ↦ (hPMP_int x b).const_mul _
-    rw [integral_matrix_mul_right (fun ω ↦ K * (Pseq t ω * M ω * Pseq t ω)) K hKM_int i j]
-    have hb : ∀ b, ∫ ω, (K * (Pseq t ω * M ω * Pseq t ω)) i b ∂μ =
-        ∑ a, K i a * ((batchFraction B D * pairBatchFraction B D) * (H₀ * covt * H₀) a b +
-          (batchFraction B D * (1 - pairBatchFraction B D)) *
-            diagPart (H₀ * covt * H₀) a b) := fun b ↦ by
-      rw [integral_matrix_mul_left K (fun ω ↦ Pseq t ω * M ω * Pseq t ω) hPMP_int i b]
-      refine Finset.sum_congr rfl fun a _ ↦ ?_
-      have h := congrFun (congrFun hPMP a) b
-      simp only [Matrix.of_apply, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul] at h
-      rw [h, ← hEM]; rfl
-    rw [Finset.sum_congr rfl fun b _ ↦ congrArg (· * K b j) (hb b)]
-    rw [show (∑ b, (∑ a, K i a * ((batchFraction B D * pairBatchFraction B D) *
-          (H₀ * covt * H₀) a b + (batchFraction B D * (1 - pairBatchFraction B D)) *
-          diagPart (H₀ * covt * H₀) a b)) * K b j) =
-        (batchFraction B D * pairBatchFraction B D) *
-            ∑ b, (∑ a, K i a * (H₀ * covt * H₀) a b) * K b j +
-          (batchFraction B D * (1 - pairBatchFraction B D)) *
-            ∑ b, (∑ a, K i a * diagPart (H₀ * covt * H₀) a b) * K b j by
-      simp only [mul_add, Finset.sum_add_distrib, add_mul, Finset.mul_sum, Finset.sum_mul]
-      congr 1 <;> exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring]
-    congr 1; congr 1
-    rw [show K * H₀ * covt * H₀ * K = K * (H₀ * covt * H₀) * K by simp only [Matrix.mul_assoc]]
-    rfl
-  have hT_eq : ∀ i j, (K * H₀ * covt * A₀) j i = (A₀ * covt * H₀ * K) i j := fun i j ↦ by
-    have hcovT : covtᵀ = covt := by ext a b; simp [covt, mul_comm]
-    simpa [Matrix.mul_assoc, hAT, hKT, hHT, hcovT] using congrFun (congrFun
-      (show (K * H₀ * covt * A₀)ᵀ = A₀ * covt * H₀ * K by
-        simp [Matrix.mul_assoc, hAT, hKT, hHT, hcovT]) i) j
-  have hz_int : ∀ i j, Integrable (fun ω ↦ z t ω i * z t ω j) μ :=
-    fun i j ↦ (hinfo.2.1 i).integrable_mul (hinfo.2.1 j)
-  have hzn_int : ∀ i j, Integrable (fun ω ↦ z (t + 1) ω i * z (t + 1) ω j) μ :=
-    fun i j ↦ (hinfo1.2.1 i).integrable_mul (hinfo1.2.1 j)
-  ext i j; rw [Matrix.of_apply, integral_sub (hzn_int i j) (hz_int i j)]
-  have i2 : Integrable (fun ω ↦ c * ((K * (Pseq t ω * Q ω)) i j +
-      (K * (Pseq t ω * Q ω)) j i)) μ := ((hKPQ_int i j).add (hKPQ_int j i)).const_mul c
-  have i3 : Integrable (fun ω ↦ c ^ 2 * (K * (Pseq t ω * M ω * Pseq t ω) * K) i j) μ := by
-    simp only [Matrix.mul_apply]
-    exact (integrable_finsetSum _ fun b _ ↦ (integrable_finsetSum _ fun a _ ↦
-      (hPMP_int a b).const_mul _).mul_const _).const_mul _
-  have i12 : Integrable (fun ω ↦ (A₀ * Matrix.vecMulVec (z t ω) (z t ω) * A₀) i j -
-      c * ((K * (Pseq t ω * Q ω)) i j + (K * (Pseq t ω * Q ω)) j i)) μ :=
-    (hA_int i j).sub i2
-  rw [show (∫ ω, z (t + 1) ω i * z (t + 1) ω j ∂μ) = (A₀ * covt * A₀) i j -
-      c * (batchFraction B D * (K * H₀ * covt * A₀) i j +
-        batchFraction B D * (A₀ * covt * H₀ * K) i j) + c ^ 2 *
-          ((batchFraction B D * pairBatchFraction B D) * (K * H₀ * covt * H₀ * K) i j +
-            (batchFraction B D * (1 - pairBatchFraction B D)) *
-              (K * diagPart (H₀ * covt * H₀) * K) i j) by
-    simp_rw [h_pt]
-    rw [integral_add i12 i3, integral_sub (hA_int i j) i2, integral_const_mul,
-      integral_const_mul, integral_add (hKPQ_int i j) (hKPQ_int j i), e2 i j, e2 j i, hT_eq i j,
-      e3 i j, ← congrFun (congrFun hEA i) j]; rfl]
-  simp only [Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, covt,
-    Matrix.of_apply]; ring
-
 /-! ### Appendix A.6: $L^2$ Regularization (`app:s_eos_l2`) -/
 
 /-- Parameter trajectory $\boldsymbol{\theta}_t$ under $L^2$-regularized linearized SGD. -/
@@ -879,14 +631,37 @@ theorem l2CovDynamicsOpWR_def (η ρ : ℝ) (B D : ℕ) (K covMat : Matrix (Fin 
       covMat - η • (Dmat * covMat + covMat * Dmat) + η ^ 2 • (Dmat * covMat * Dmat) +
         (β * (1 - β) * η ^ 2) • (K * diagPart covMat * K) := by rfl
 
-/-- When $\tilde{\beta} = \beta$, `l2CovDynamicsOp` coincides with `l2CovDynamicsOpWR`. -/
+/-- Exact finite-$D$ difference between `l2CovDynamicsOp` (without replacement) and
+`l2CovDynamicsOpWR` (with-replacement / Bernoulli approximation, `sgd_eos.tex:1826`). -/
+theorem l2CovDynamicsOp_sub_WR (η ρ : ℝ) (B D : ℕ) (K covMat : Matrix (Fin D) (Fin D) ℝ) :
+    l2CovDynamicsOp η ρ B D K covMat - l2CovDynamicsOpWR η ρ B D K covMat =
+      (batchFraction B D * (pairBatchFraction B D - batchFraction B D) * η ^ 2) •
+        (K * covMat * K - K * diagPart covMat * K) := by
+  ext i j
+  simp only [l2CovDynamicsOp_def, l2CovDynamicsOpWR_def, Matrix.sub_apply, Matrix.add_apply,
+    Matrix.smul_apply, smul_eq_mul]; ring
+
+/-- When `covMat` is diagonal, `l2CovDynamicsOp` coincides with `l2CovDynamicsOpWR`
+(`sgd_eos.tex:1826`) for all `B` and `D` (including `1 ≤ B < D`). -/
+theorem l2CovDynamicsOp_eq_WR_of_isDiag (η ρ : ℝ) (B D : ℕ) (K : Matrix (Fin D) (Fin D) ℝ)
+    {covMat : Matrix (Fin D) (Fin D) ℝ} (hcov : covMat.IsDiag) :
+    l2CovDynamicsOp η ρ B D K covMat = l2CovDynamicsOpWR η ρ B D K covMat := by
+  have hdiag : diagPart covMat = covMat := by
+    rw [diagPart_def, hcov.diagonal_diag]
+  rw [← sub_eq_zero, l2CovDynamicsOp_sub_WR, hdiag, sub_self, smul_zero]
+
+/-- Algebraic identity: when $\tilde{\beta} = \beta$ (`pairBatchFraction B D = batchFraction B D`,
+which for $1 \le D$ and $B \le D$ holds at full batch $B = D \ge 2$, and degenerately at
+$B = 0, D = 1$), `l2CovDynamicsOp` coincides with `l2CovDynamicsOpWR`. For general $1 \le B < D$,
+see `l2CovDynamicsOp_sub_WR`, `l2CovDynamicsOp_eq_WR_of_isDiag` (diagonal `covMat`), and
+`l2SgdResidualSeq_outer_step_WR` (under `IsBernoulliMinibatchSeq`). -/
 theorem l2CovDynamicsOp_eq_WR_of_pairBatchFraction_eq (η ρ : ℝ) (B D : ℕ)
     (K covMat : Matrix (Fin D) (Fin D) ℝ) (hβ : pairBatchFraction B D = batchFraction B D) :
     l2CovDynamicsOp η ρ B D K covMat = l2CovDynamicsOpWR η ρ B D K covMat := by
   simp [l2CovDynamicsOp_def, l2CovDynamicsOpWR_def, hβ]
 
 /-- Exact trajectory second-moment expectation (`sgd_eos.tex:1826-1827`) for
-`l2SgdResidualSeq`. -/
+`l2SgdResidualSeq` under uniform without-replacement sampling. -/
 theorem l2SgdResidualSeq_outer_step {D P B : ℕ} {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     {Pseq : ℕ → Ω → Matrix (Fin D) (Fin D) ℝ} (hP : IsUniformMinibatchSeq B μ Pseq) (η ρ : ℝ)
     (J : Matrix (Fin D) (Fin P) ℝ) (z₀ : Fin D → ℝ) (t : ℕ) :
@@ -904,18 +679,26 @@ theorem l2SgdResidualSeq_outer_step {D P B : ℕ} {Ω : Type*} [MeasurableSpace 
     smul_eq_mul, Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul, smul_mul_assoc,
     Matrix.one_mul, Matrix.mul_one]; ring
 
-/-- With-replacement specialization of `l2SgdResidualSeq_outer_step` (`sgd_eos.tex:1826`). -/
+/-- Exact with-replacement / Bernoulli trajectory second-moment expectation (`sgd_eos.tex:1826`)
+for `l2SgdResidualSeq` under `IsBernoulliMinibatchSeq (batchFraction B D) μ Pseq`, holding for all
+`B ≤ D` with `1 ≤ D` without requiring full batch. -/
 theorem l2SgdResidualSeq_outer_step_WR {D P B : ℕ} {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    {Pseq : ℕ → Ω → Matrix (Fin D) (Fin D) ℝ} (hP : IsUniformMinibatchSeq B μ Pseq) (η ρ : ℝ)
-    (J : Matrix (Fin D) (Fin P) ℝ) (z₀ : Fin D → ℝ) (t : ℕ)
-    (hβ : pairBatchFraction B D = batchFraction B D) :
+    {Pseq : ℕ → Ω → Matrix (Fin D) (Fin D) ℝ}
+    (hP : IsBernoulliMinibatchSeq (batchFraction B D) μ Pseq) (η ρ : ℝ)
+    (J : Matrix (Fin D) (Fin P) ℝ) (z₀ : Fin D → ℝ) (t : ℕ) :
     let z := l2SgdResidualSeq η ρ J Pseq z₀
     let covt : Matrix (Fin D) (Fin D) ℝ := Matrix.of fun i j ↦ ∫ ω, z t ω i * z t ω j ∂μ
     (Matrix.of fun i j ↦ ∫ ω, (z (t + 1) ω i * z (t + 1) ω j - z t ω i * z t ω j) ∂μ) =
       l2CovDynamicsOpWR η ρ B D (J * Jᵀ) covt - covt := by
   intro z covt
-  rw [l2SgdResidualSeq_outer_step hP η ρ J z₀ t,
-    l2CovDynamicsOp_eq_WR_of_pairBatchFraction_eq η ρ B D _ _ hβ]
+  have hstep := outer_step_diff_linear_update_bernoulli hP ((1 - η * ρ) • 1) (J * Jᵀ) 1
+    (by simp) (by simp) (by simp) η z z₀ (fun _ ↦ rfl) (fun k ω ↦ by
+      simp only [z, l2SgdResidualSeq_succ, Matrix.one_mulVec]
+      rw [Matrix.smul_mulVec, Matrix.one_mulVec, sub_smul, one_smul, smul_add, smul_smul]; abel) t
+  rw [hstep]; ext i j
+  simp only [l2CovDynamicsOpWR_def, Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply,
+    smul_eq_mul, Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul, smul_mul_assoc,
+    Matrix.one_mul, Matrix.mul_one]; ring
 
 /-- Diagonal covariance evolution operator under $L^2$ regularization (`sgd_eos.tex:1833`). -/
 def l2DiagCovOperator (η ρ β : ℝ) {n : Type*} [Fintype n] [DecidableEq n]
@@ -1118,24 +901,45 @@ theorem nonMseCovDynamicsOpWR_def (η : ℝ) (B D : ℕ) {P : ℕ} (H : Matrix (
         (η ^ 2 / (D : ℝ) ^ 2) • (K * H * covMat * H * K) +
         ((β⁻¹ - 1) * η ^ 2 / (D : ℝ) ^ 2) • (K * H * diagPart covMat * H * K) := by rfl
 
-/-- When `H` is diagonal and $\tilde{\beta} = \beta$, `nonMseCovDynamicsOp` coincides with
-`nonMseCovDynamicsOpWR` (`sgd_eos.tex:1928-1929`). -/
-theorem nonMseCovDynamicsOp_eq_WR_of_isDiag (η : ℝ) (B D : ℕ) (hB : 1 ≤ B) (hD : 1 ≤ D) {P : ℕ}
+private lemma diagPart_sandwich_of_isDiag {D : ℕ} {H : Matrix (Fin D) (Fin D) ℝ}
+    (hH : H.IsDiag) (covMat : Matrix (Fin D) (Fin D) ℝ) :
+    diagPart (H * covMat * H) = H * diagPart covMat * H := by
+  rw [← hH.diagonal_diag]; ext i j; by_cases hij : i = j
+  · subst hij; simp [diagPart_def, Matrix.diagonal_mul, Matrix.mul_diagonal]
+  · simp [diagPart_def, Matrix.mul_diagonal, hij]
+
+/-- Exact finite-$D$ difference between `nonMseCovDynamicsOp` (without replacement) and
+`nonMseCovDynamicsOpWR` (with-replacement / Bernoulli approximation, `sgd_eos.tex:1928-1929`)
+when `H` is diagonal. -/
+theorem nonMseCovDynamicsOp_sub_WR_of_isDiag (η : ℝ) (B D : ℕ) {P : ℕ}
     {H : Matrix (Fin D) (Fin D) ℝ} (hH : H.IsDiag) (J : Matrix (Fin D) (Fin P) ℝ)
-    (covMat : Matrix (Fin D) (Fin D) ℝ) (hβ : pairBatchFraction B D = batchFraction B D) :
+    (covMat : Matrix (Fin D) (Fin D) ℝ) :
+    let K := J * Jᵀ
+    let β := batchFraction B D; let βt := pairBatchFraction B D
+    nonMseCovDynamicsOp η B D H J covMat - nonMseCovDynamicsOpWR η B D H J covMat =
+      ((βt * β⁻¹ - 1) * η ^ 2 / (D : ℝ) ^ 2) •
+        (K * H * (covMat - diagPart covMat) * H * K) := by
+  have hdiag := diagPart_sandwich_of_isDiag hH covMat
+  intro K β βt
+  rw [nonMseCovDynamicsOp_def, nonMseCovDynamicsOpWR_def, hdiag]
+  dsimp only [K, β, βt]
+  ext i j
+  simp only [Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul,
+    Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_assoc]
+  ring
+
+/-- When both `H` and `covMat` are diagonal, `nonMseCovDynamicsOp` coincides with
+`nonMseCovDynamicsOpWR` (`sgd_eos.tex:1928-1929`) for all `B` and `D` (including `1 ≤ B < D`). -/
+theorem nonMseCovDynamicsOp_eq_WR_of_isDiag (η : ℝ) (B D : ℕ) {P : ℕ}
+    {H : Matrix (Fin D) (Fin D) ℝ} (hH : H.IsDiag) (J : Matrix (Fin D) (Fin P) ℝ)
+    {covMat : Matrix (Fin D) (Fin D) ℝ} (hcov : covMat.IsDiag) :
     nonMseCovDynamicsOp η B D H J covMat = nonMseCovDynamicsOpWR η B D H J covMat := by
-  have hβ0 : batchFraction B D ≠ 0 := by
-    rw [batchFraction_def]
-    exact div_ne_zero (Nat.cast_ne_zero.mpr (by omega)) (Nat.cast_ne_zero.mpr (by omega))
-  have hdiag : diagPart (H * covMat * H) = H * diagPart covMat * H := by
-    rw [← hH.diagonal_diag]; ext i j; by_cases hij : i = j
-    · subst hij; simp [diagPart_def, Matrix.diagonal_mul, Matrix.mul_diagonal]
-    · simp [diagPart_def, Matrix.mul_diagonal, hij]
-  simp only [nonMseCovDynamicsOp_def, nonMseCovDynamicsOpWR_def, hβ, hdiag]
-  rw [mul_inv_cancel₀ hβ0, one_mul]; simp [Matrix.mul_assoc]
+  have hdiag : diagPart covMat = covMat := by rw [diagPart_def, hcov.diagonal_diag]
+  rw [← sub_eq_zero, nonMseCovDynamicsOp_sub_WR_of_isDiag η B D hH J covMat,
+    hdiag, sub_self, Matrix.mul_zero, Matrix.zero_mul, Matrix.zero_mul, smul_zero]
 
 /-- Exact finite-$D$ second-moment step expectation for `nonMseLinResidualSeq`
-(`sgd_eos.tex:1928-1929`). -/
+(`sgd_eos.tex:1928-1929`) under uniform without-replacement sampling. -/
 theorem nonMseLinResidualSeq_outer_step {D P B : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} {Pseq : ℕ → Ω → Matrix (Fin D) (Fin D) ℝ}
     (hP : IsUniformMinibatchSeq B μ Pseq) (hB : 1 ≤ B) (η : ℝ) (J : Matrix (Fin D) (Fin P) ℝ)
@@ -1164,22 +968,39 @@ theorem nonMseLinResidualSeq_outer_step {D P B : ℕ} {Ω : Type*} [MeasurableSp
   simp only [nonMseCovDynamicsOp_def, Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply,
     smul_eq_mul, Matrix.one_mul, Matrix.mul_one, Matrix.mul_assoc]; ring
 
-/-- With-replacement specialization of `nonMseLinResidualSeq_outer_step` when $\mathbf{H}$ is
-diagonal (`sgd_eos.tex:1928-1929`). -/
+/-- Exact with-replacement / Bernoulli trajectory second-moment expectation
+(`sgd_eos.tex:1928-1929`) for `nonMseLinResidualSeq` when $\mathbf{H}$ is diagonal under
+`IsBernoulliMinibatchSeq (batchFraction B D) μ Pseq`, holding for all `1 ≤ B ≤ D` without
+requiring full batch. -/
 theorem nonMseLinResidualSeq_outer_step_WR {D P B : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} {Pseq : ℕ → Ω → Matrix (Fin D) (Fin D) ℝ}
-    (hP : IsUniformMinibatchSeq B μ Pseq) (hB : 1 ≤ B) (η : ℝ) (J : Matrix (Fin D) (Fin P) ℝ)
-    {H : Matrix (Fin D) (Fin D) ℝ} (hH : H.IsDiag) (z₀ : Fin D → ℝ) (t : ℕ)
-    (hβ : pairBatchFraction B D = batchFraction B D) :
+    (hP : IsBernoulliMinibatchSeq (batchFraction B D) μ Pseq) (hB : 1 ≤ B) (η : ℝ)
+    (J : Matrix (Fin D) (Fin P) ℝ) {H : Matrix (Fin D) (Fin D) ℝ} (hH : H.IsDiag)
+    (z₀ : Fin D → ℝ) (t : ℕ) :
     let z := nonMseLinResidualSeq η B J H Pseq z₀
     let covt : Matrix (Fin D) (Fin D) ℝ := Matrix.of fun i j ↦ ∫ ω, z t ω i * z t ω j ∂μ
     (Matrix.of fun i j ↦ ∫ ω, (z (t + 1) ω i * z (t + 1) ω j - z t ω i * z t ω j) ∂μ) =
       nonMseCovDynamicsOpWR η B D H J covt - covt := by
   intro z covt
-  have hD : 1 ≤ D := le_trans hB (isUniformMinibatchSeq_le_dim hP)
+  rcases Nat.eq_zero_or_pos D with rfl | hDpos
+  · exact Subsingleton.elim _ _
+  have hBne : (B : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+  have hDne : (D : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hDpos.ne'
   have hHerm : H.IsHermitian := by rw [← hH.diagonal_diag]; exact Matrix.isHermitian_diagonal _
-  rw [nonMseLinResidualSeq_outer_step hP hB η J hHerm z₀ t,
-    nonMseCovDynamicsOp_eq_WR_of_isDiag η B D hB hD hH J _ hβ]
+  have hstep := outer_step_diff_linear_update_bernoulli hP 1 (J * Jᵀ) H (by simp) (by simp)
+    hHerm.eq (η / (B : ℝ)) z z₀ (fun _ ↦ rfl) (fun k ω ↦ by
+      simp only [z, nonMseLinResidualSeq_succ, Matrix.one_mulVec, Matrix.mul_assoc,
+        Matrix.mulVec_mulVec]) t
+  have c1 : (η / (B : ℝ)) * batchFraction B D = η / (D : ℝ) := by
+    rw [batchFraction_def]; field_simp [hBne, hDne]
+  have c2 : (η / (B : ℝ)) ^ 2 * batchFraction B D * batchFraction B D = η ^ 2 / (D : ℝ) ^ 2 := by
+    rw [batchFraction_def]; field_simp [hBne, hDne]
+  have c3 : (η / (B : ℝ)) ^ 2 * batchFraction B D * (1 - batchFraction B D) =
+      ((batchFraction B D)⁻¹ - 1) * η ^ 2 / (D : ℝ) ^ 2 := by
+    rw [batchFraction_def]; field_simp [hBne, hDne]
+  rw [hstep, c1, c2, c3, diagPart_sandwich_of_isDiag hH covt]; ext i j
+  simp only [nonMseCovDynamicsOpWR_def, Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply,
+    smul_eq_mul, Matrix.one_mul, Matrix.mul_one, Matrix.mul_assoc]; ring
 
 /-- Modified NTK $\tilde{\boldsymbol{\Theta}} =
 \frac{1}{D}\mathbf{H}^{1/2}\mathbf{J}\mathbf{J}^\top\mathbf{H}^{1/2}$ (`sgd_eos.tex:1942`). -/
@@ -1485,5 +1306,46 @@ theorem trace_modifiedNTK_eq_gaussNewton (D : ℕ) {P : ℕ} {H : Matrix (Fin D)
     _ = Matrix.trace (H * (J * Jᵀ)) := by rw [← Matrix.mul_assoc, hSS]
     _ = Matrix.trace (Jᵀ * H * J) := by
         rw [← Matrix.mul_assoc]; exact (Matrix.trace_mul_comm _ Jᵀ).trans (by rw [Matrix.mul_assoc])
+
+/-- Concrete non-diagonal separation witness (`B = 1, D = 2`): `l2CovDynamicsOp` and
+`l2CovDynamicsOpWR` differ on non-diagonal `covMat` (while agreeing on diagonal `covMat` via
+`l2CovDynamicsOp_eq_WR_of_isDiag`), and `nonMseCovDynamicsOp` differs from `nonMseCovDynamicsOpWR`
+even for `H = 1`. -/
+theorem covDynamicsOp_ne_WR_witness :
+    let covMat : Matrix (Fin 2) (Fin 2) ℝ := !![1, 1; 1, 1]
+    l2CovDynamicsOp 1 0 1 2 1 covMat ≠ l2CovDynamicsOpWR 1 0 1 2 1 covMat ∧
+    nonMseCovDynamicsOp 1 1 2 1 (1 : Matrix (Fin 2) (Fin 2) ℝ) covMat ≠
+      nonMseCovDynamicsOpWR 1 1 2 1 (1 : Matrix (Fin 2) (Fin 2) ℝ) covMat := by
+  intro covMat
+  constructor
+  · intro h
+    have h01 := congrFun (congrFun h 0) 1
+    simp only [l2CovDynamicsOp_def, l2CovDynamicsOpWR_def, batchFraction_def,
+      pairBatchFraction_def, diagPart_def, covMat, Matrix.sub_apply, Matrix.add_apply,
+      Matrix.smul_apply, smul_eq_mul, Matrix.mul_one, Matrix.one_mul, Matrix.diagonal_apply] at h01
+    norm_num at h01
+  · intro h
+    have h01 := congrFun (congrFun h 0) 1
+    simp only [nonMseCovDynamicsOp_def, nonMseCovDynamicsOpWR_def, batchFraction_def,
+      pairBatchFraction_def, diagPart_def, covMat, Matrix.sub_apply, Matrix.add_apply,
+      Matrix.smul_apply, smul_eq_mul, Matrix.mul_one, Matrix.one_mul, Matrix.transpose_one,
+      Matrix.diagonal_apply] at h01
+    norm_num at h01
+
+/-- Concrete non-vacuity witness (`B = 1, D = 2`) for `l2SgdResidualSeq_outer_step_WR` and
+`nonMseLinResidualSeq_outer_step_WR`: `bernoulliMinibatchPseq 2` satisfies
+`IsBernoulliMinibatchSeq (batchFraction 1 2)` with strictly non-vanishing stochastic noise
+coefficients `β(1 - β) = 1/4 ≠ 0` and `β⁻¹ - 1 = 1 ≠ 0`. -/
+theorem bernoulli_WR_nonvacuous_witness :
+    let hβ0 : 0 ≤ batchFraction 1 2 := by rw [batchFraction_def]; positivity
+    let hβ1 : batchFraction 1 2 ≤ 1 := by rw [batchFraction_def]; norm_num
+    let μ := bernoulliMinibatchMeasure 2 (batchFraction 1 2) hβ0 hβ1
+    IsBernoulliMinibatchSeq (batchFraction 1 2) μ (bernoulliMinibatchPseq 2) ∧
+    batchFraction 1 2 * (1 - batchFraction 1 2) = 1 / 4 ∧
+    (batchFraction 1 2)⁻¹ - 1 = 1 := by
+  refine ⟨bernoulliMinibatchPseq_isBernoulliMinibatchSeq_batchFraction (by omega) (by omega),
+    ?_, ?_⟩
+  · norm_num [batchFraction_def]
+  · norm_num [batchFraction_def]
 
 end Papers.arxiv_2404_19261

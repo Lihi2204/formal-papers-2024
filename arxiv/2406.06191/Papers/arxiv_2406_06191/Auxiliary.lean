@@ -30,9 +30,9 @@ import TauCeti.NumberTheory.Height.NumberField
 This module introduces the positive-integer solution predicates for the simultaneous Pell system
 $x^2 - a y^2 = 1$, $z^2 - b x^2 = 1$, establishes the Section 1–2 bridges to `Pell.Solution₁` and
 `Pell.pellX` / `Pell.pellY`, formalizes the Cipu–Mignotte / Yuan conjecture as a `Prop` predicate,
-proves the Baker continued-fraction lower bound (`\label{lem:continuedfraction}`, repaired +
+proves the Baker continued-fraction lower bound (Lemma 2.3, repaired +
 sharpness counterexample) and the Baker–Davenport / Odjoumani–Ziegler reduction lemma, and
-provides a genuine counterexample showing that `\label{thm:matveev}` requires `B ≥ 1`.
+provides a genuine counterexample showing that Theorem 2.1 requires `B ≥ 1`.
 
 ## Main declarations
 
@@ -54,10 +54,10 @@ provides a genuine counterexample showing that `\label{thm:matveev}` requires `B
 - `Papers.arxiv_2406_06191.bakerDavenportReduction`,
   `Papers.arxiv_2406_06191.exists_not_matveevLiteralBound`:
   Baker–Davenport / Odjoumani–Ziegler reduction lemma and counterexample
-  to `\label{thm:matveev}` without $B \ge 1$.
+  to Theorem 2.1 without $B \ge 1$.
 -/
 
-@[expose] public section
+public section
 
 open Real GenContFract IntermediateField
 open GenContFract (of)
@@ -68,7 +68,7 @@ namespace Papers.arxiv_2406_06191
 
 /-- A triple of positive integers `(x, y, z) : ℕ × ℕ × ℕ` is a positive-integer solution to the
 simultaneous Pell equations `x^2 - a * y^2 = 1` and `z^2 - b * x^2 = 1`. -/
-def IsSimultaneousSol (a b x y z : ℕ) : Prop :=
+@[expose] def IsSimultaneousSol (a b x y z : ℕ) : Prop :=
   1 ≤ x ∧ 1 ≤ y ∧ 1 ≤ z ∧ (x : ℤ) ^ 2 - (a : ℤ) * (y : ℤ) ^ 2 = 1 ∧
     (z : ℤ) ^ 2 - (b : ℤ) * (x : ℤ) ^ 2 = 1
 
@@ -110,7 +110,7 @@ lemma exists_isSimultaneousSol_lt :
 
 /-- The simultaneous Pell system `x^2 - a * y^2 = 1`, `z^2 - b * x^2 = 1` has at most one solution
 `(x, y, z)` in positive integers. -/
-def AtMostOneSolution (a b : ℕ) : Prop :=
+@[expose] def AtMostOneSolution (a b : ℕ) : Prop :=
   ∀ x₁ y₁ z₁ x₂ y₂ z₂ : ℕ,
     IsSimultaneousSol a b x₁ y₁ z₁ → IsSimultaneousSol a b x₂ y₂ z₂ →
       x₁ = x₂ ∧ y₁ = y₂ ∧ z₁ = z₂
@@ -167,7 +167,7 @@ lemma not_isSquare_of_pell_one {d u v : ℕ} (hd : 1 ≤ d) (_hu : 1 ≤ u) (hv 
 /-- Fundamental unit greater than `1` for the positive Pell equation `u^2 - d * v^2 = 1`:
 equals `Pell.fundUnit d` when `Pell.fundSign d = 1` and `(Pell.fundUnit d) ^ 2` when
 `Pell.fundSign d = -1`. -/
-noncomputable def pellOneUnit (d : ℤ) : ℝ :=
+@[expose] noncomputable def pellOneUnit (d : ℤ) : ℝ :=
   if Pell.fundSign d = 1 then Pell.fundUnit d else Pell.fundUnit d ^ 2
 
 /-- Definitional formula for `pellOneUnit`. -/
@@ -342,7 +342,7 @@ lemma pellOneUnit_quadratic_props {d : ℤ} (hd : 2 ≤ d) (hsq : ¬ IsSquare d)
 /-- The auxiliary sequence
 `n(l, m) = ((m + √(m^2 - 1))^{2 l} - (m - √(m^2 - 1))^{2 l}) / (4 √(m^2 - 1))`
 appearing in the Cipu–Mignotte–Yuan conjecture. -/
-noncomputable def cmyParamN (l m : ℕ) : ℝ :=
+@[expose] noncomputable def cmyParamN (l m : ℕ) : ℝ :=
   ((m + Real.sqrt ((m : ℝ) ^ 2 - 1)) ^ (2 * l) -
     (m - Real.sqrt ((m : ℝ) ^ 2 - 1)) ^ (2 * l)) /
       (4 * Real.sqrt ((m : ℝ) ^ 2 - 1))
@@ -350,7 +350,7 @@ noncomputable def cmyParamN (l m : ℕ) : ℝ :=
 /-- The auxiliary condition
 `4 b(l, a) - 1 = ((√a + √(a - 1))^l - (√a - √(a - 1))^l) / (2 √(a - 1))`
 in the Cipu–Mignotte–Yuan conjecture. -/
-noncomputable def cmyParamFourBSubOne (l a : ℕ) : ℝ :=
+@[expose] noncomputable def cmyParamFourBSubOne (l a : ℕ) : ℝ :=
   ((Real.sqrt a + Real.sqrt ((a : ℝ) - 1)) ^ l -
     (Real.sqrt a - Real.sqrt ((a : ℝ) - 1)) ^ l) /
       (2 * Real.sqrt ((a : ℝ) - 1))
@@ -360,7 +360,7 @@ noncomputable def cmyParamFourBSubOne (l a : ℕ) : ℝ :=
 integers, then `(a, b, c, d)` (up to equivalence of the equations) is of the form
 `(1, m^2 - 1, 1, n(l, m)^2 - 1)` or `(a, a - 1, b(l, a), b(l, a) - 1)` with `l ≡ 3 (mod 4)`
 as formulated in Section 1 of the paper. -/
-def CipuMignotteYuanConjecture : Prop :=
+@[expose] def CipuMignotteYuanConjecture : Prop :=
   ∀ a b c d : ℕ, 1 ≤ a → 1 ≤ b → 1 ≤ c → 1 ≤ d →
     (∃ x₁ y₁ z₁ x₂ y₂ z₂ : ℕ,
       1 ≤ x₁ ∧ 1 ≤ y₁ ∧ 1 ≤ z₁ ∧
@@ -375,12 +375,12 @@ def CipuMignotteYuanConjecture : Prop :=
 
 /-- Specialization of the Cipu–Mignotte / Yuan conjecture to the system `x^2 - a y^2 = 1`,
 `z^2 - b x^2 = 1` for `2 ≤ b < a` and `b ≠ m^2 - 1`. -/
-def SimultaneousPellUniqueConjecture : Prop :=
+@[expose] def SimultaneousPellUniqueConjecture : Prop :=
   ∀ a b : ℕ, 2 ≤ b → b < a → ¬ (∃ m : ℕ, b = m ^ 2 - 1) → AtMostOneSolution a b
 
 /-! ### Section 2: Continued Fraction Lower Bound -/
 
-/-- **Counterexample to literal `\label{lem:continuedfraction}` at `q = q_ℓ`**:
+/-- **Counterexample to literal Lemma 2.3 at `q = q_ℓ`**:
 Take `μ = (100 + √2⁻¹) / (101 + √2⁻¹) ∈ (99/100, 1)`, so `⌊μ⌋ = 0`, `μ⁻¹ = 1 + 1/(100 + √2⁻¹)`,
 so `a₁ = 1`, `q₁ = 1`, and `A = max_{j=1..1} a_j = 1`. For `ℓ = 1`, `p = 1`, `q = 1 ≤ q₁ = 1`,
 `|1 - 1 * μ| = 1 / (101 + √2⁻¹) < 1 / 101 < 1 / 3 = 1 / ((2 + A) q₁)`. -/
@@ -601,8 +601,7 @@ theorem one_div_add_two_succ_mul_lt_abs_sub_mul_of_le {μ : ℝ} (hμ : Irration
 
 /-! ### Section 2: Baker–Davenport Reduction Lemma -/
 
-/-- **Baker–Davenport / Odjoumani–Ziegler reduction lemma** (`\label{thm:reduction}` in
-`main.tex`):
+/-- **Baker–Davenport / Odjoumani–Ziegler reduction lemma** (Theorem 2.4):
 If `n : ℕ` and `x : ℤ` satisfy `|n μ + τ - x| < c₁ exp(-c₂ n)` with `c₁, c₂ > 0`, `n < N`,
 `κ > 1`, and a convergent denominator `q` (in fact any integer `q ≥ 1`) satisfies
 `distInt (q μ) < 1 / (2 κ N)` and `1 / κ < distInt (q τ)`, then `n ≤ log (2 κ q c₁) / c₂`. -/
@@ -661,7 +660,7 @@ theorem bakerDavenportReduction {μ τ c₁ c₂ : ℝ} (hc₁ : 0 < c₁) (hc�
   rw [le_div_iff₀ hc₂]
   linarith
 
-/-! ### Section 2: Missing `B ≥ 1` Hypothesis in `\label{thm:matveev}` -/
+/-! ### Section 2: Missing `B ≥ 1` Hypothesis in Theorem 2.1 -/
 
 private lemma coe_bot_ofNat (n : ℕ) :
     ((n : (⊥ : IntermediateField ℚ ℝ)) : ℝ) = n :=
@@ -723,7 +722,7 @@ private lemma z_linear_indep_log_primes {p₀ p₁ p₂ : ℕ}
   ext i
   exact hpadic i
 
-/-- **Counterexample to literal `\label{thm:matveev}` without `B ≥ 1`**:
+/-- **Counterexample to literal Theorem 2.1 without `B ≥ 1`**:
 Over `E = ⊥ : IntermediateField ℚ ℝ` (`D = 1`), take `α = (3, 5, 2)`, `b = (0, 0, 1)`,
 `A = (1000, 2, 1)`, and `B = 1 / 1000`. Then `1.5 e log(1.5 e) B < 1` makes the logarithmic factor
 in the Matveev RHS negative while `-cMat < 0`, so the RHS is strictly positive, whereas

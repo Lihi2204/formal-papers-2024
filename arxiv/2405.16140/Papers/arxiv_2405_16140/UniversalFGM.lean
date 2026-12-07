@@ -30,7 +30,7 @@ subgradients and its non-smooth distance-objective instantiations under standard
   `hasHolderSubgradOn_fermatTorricelliObj`, `ufgm_fermatTorricelliObj_closedBall_suboptimality`.
 - **Source correspondence**: Subsection 5.3 (`\label{subsect:Universal_mothod}`,
   `\eqref{holder_condd}`, `\eqref{refdf5215}`, `\eqref{refdf1201}`, `\eqref{bound_Universal}`)
-  and Section 9.1–9.2 (`\eqref{best_approx_prob}`, `\eqref{Fermat_prob}`) of `arXiv:2405.16140v1`.
+  and Section 9.1–9.2 (`\eqref{best_approx_prob}`, `\eqref{Fermat_prob}`) of `arXiv:2405.16140v3`.
 - **Formalization notes**: Eqs. (5.14)–(5.15) hold for all $q \in [0, 2)$, while the $q$- and
   $R$-independent lower bound on $A_N$ and Eq. (5.16) hold at $q = 0$ with
   $L_0 \le 2 L_{\mathrm{rep}}(\varepsilon / 4)$; for $q > 0$, $\delta_k \propto R^{-q}$

@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ha Pham, Florian Faucher, Hélène Barucq,
    "Numerical investigation of stabilization in the Hybridizable Discontinuous Galerkin method
-   for linear anisotropic elastic equation", arXiv:2403.02862 (v1),
-   https://arxiv.org/abs/2403.02862v1. Original paper copyright (c) 2024 the author(s), licensed
+   for linear anisotropic elastic equation", arXiv:2403.02862 (v2),
+   https://arxiv.org/abs/2403.02862v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 # Tilted Transverse Isotropy, Absorbing Boundaries, Right-Side RH Jumps, and Source Discrepancies
 
 Sections 5.2 and 6 (and errata counterexamples and sharp repairs across Sections 2, 5, and 6) of
-Ha Pham, Florian Faucher, and Hélène Barucq (`arXiv:2403.02862v1`), formalized under standard Lean
+Ha Pham, Florian Faucher, and Hélène Barucq (`arXiv:2403.02862v2`), formalized under standard Lean
 axioms.
 
 ## Main declarations
@@ -48,7 +48,7 @@ axioms.
   `\label{subsection:TTI-2D-helio}`.
 
 ## Formalization Notes
-- `arXiv:2403.02862v1`: longitudinal eigenvalue $\lambda + 2\mu$ vs $\lambda + \mu$ and benchmark
+- `arXiv:2403.02862v2`: longitudinal eigenvalue $\lambda + 2\mu$ vs $\lambda + \mu$ and benchmark
   modulus $\lambda = 6.23 \times 10^{-6}$ (`02-gennotation.tex:372`, `06-numerics_merged.tex:192`);
   transposed VTI off-diagonal entries (`02-gennotation.tex:399-400`); meridian $\mathrm{qP}$
   polarization radicands and missing square in denominator (`06-numerics_merged.tex:491-498`);

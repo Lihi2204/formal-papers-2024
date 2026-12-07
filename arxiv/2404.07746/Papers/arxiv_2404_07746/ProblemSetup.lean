@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francesco Cordiano, Bart De Schutter,
    "Scenario Reduction with Guarantees for Stochastic Optimal Control of Linear Systems",
-   arXiv:2404.07746, https://arxiv.org/abs/2404.07746. Original paper copyright (c) 2024 the
+   arXiv:2404.07746v1, https://arxiv.org/abs/2404.07746. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -12,17 +12,15 @@ module
 
 public import PaperLib.Optimization.ChanceConstrained.Partition
 public import PaperLib.Optimization.Control.InvariantSet
-public import PaperLib.Optimization.StochasticProgramming.Basic
-public import PaperLib.Optimization.StochasticProgramming.ScenarioGrouping
 public import Mathlib.Algebra.Group.Pointwise.Set.Basic
-public import Mathlib.Data.Finset.Max
+import Mathlib.Data.Finset.Max
 
 /-!
-# Problem Setup and Lifted Horizon Dynamics (`arXiv:2404.07746`, Section II)
+# Problem Setup and Lifted Horizon Dynamics (`arXiv:2404.07746v1`, Section II)
 
 Formalizes the notation, discrete-time stochastic linear optimal control problem, discrete
 scenario assumption, and compact lifted horizon representation from Section II of Cordiano and
-De Schutter (`arXiv:2404.07746`).
+De Schutter (`arXiv:2404.07746v1`, `root.tex:153-236`).
 
 ## Main declarations
 
@@ -40,20 +38,20 @@ De Schutter (`arXiv:2404.07746`).
 
 ## Source correspondence
 
-- Section II-A (`\subsection{Notation}`): Pontryagin difference $A \ominus B$, Minkowski sum
-  $A \oplus B$, $\ell_1$-norm $\|\cdot\|_1$, and block-diagonal matrices.
-- Section II-B (`\subsection{Problem statement}`): equations `\eqref{eq:sys}`,
-  `\eqref{socp:cost}`–`\eqref{socp:uc}`, Assumption 1, problem `\eqref{sbocp}`,
-  lifted vectors `\eqref{eq:compact_vec}`, lifted dynamics `\eqref{eq:compact_dyn}`, polytopic
-  sets $\mathcal{X}_N, \mathcal{U}_N$, and compact formulation `\eqref{scen_mpc_ini}`,
-  `\eqref{eq:comp_cost}`, `\eqref{eq:feas}`.
+- Section II-A (`Notation`, `root.tex:155-157`): Pontryagin difference $A \ominus B$, Minkowski
+  sum $A \oplus B$, $\ell_1$-norm $\|\cdot\|_1$, and block-diagonal matrices.
+- Section II-B (`Problem statement`, `root.tex:158-236`): Eq. (1) (`root.tex:160`),
+  Eqs. (2)–(4) (`root.tex:165-172`), Assumption 1 (`root.tex:177`), problem (5a)–(5e)
+  (`root.tex:183-192`), lifted vectors Eq. (6) (`root.tex:201`), lifted dynamics Eq. (13)
+  (`root.tex:214`), polytopic sets $\mathcal{X}_N, \mathcal{U}_N$, and compact formulation
+  Eqs. (14)–(16) (`root.tex:221-234`).
 
 ## Formalization Notes
 
 None for Section II.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_07746
 
@@ -66,20 +64,20 @@ section Pontryagin
 variable {E : Type*} [AddCommGroup E]
 
 /-- Pontryagin (Minkowski) difference $A \ominus B = \{x \in E : \forall b \in B,\, x + b \in A\}$,
-written `A ⊖ B` in Section II-A of `arXiv:2404.07746`. -/
+written `A ⊖ B` in Section II-A of `arXiv:2404.07746v1` (`root.tex:156`). -/
 def pontryaginDiff (A B : Set E) : Set E :=
   {x : E | ∀ b ∈ B, x + b ∈ A}
 
 /-- Definitional unfolding for `pontryaginDiff`. -/
 theorem pontryaginDiff_def (A B : Set E) :
-    pontryaginDiff A B = {x : E | ∀ b ∈ B, x + b ∈ A} := rfl
+    pontryaginDiff A B = {x : E | ∀ b ∈ B, x + b ∈ A} := by rfl
 
 @[simp]
 lemma mem_pontryaginDiff_iff {A B : Set E} {x : E} :
     x ∈ pontryaginDiff A B ↔ ∀ b ∈ B, x + b ∈ A := Iff.rfl
 
 /-- Fundamental Pontryagin inclusion $(A \ominus B) \oplus B \subseteq A$ used in the proof of
-Theorem 1 (`\eqref{proof:belong}`). -/
+Theorem 1 (Eq. (21), `root.tex:327-336`). -/
 theorem pontryaginDiff_add_subset (A B : Set E) :
     pontryaginDiff A B + B ⊆ A := by
   rintro _ ⟨x, hx, b, hb, rfl⟩
@@ -108,7 +106,7 @@ def l1Norm {ι : Type*} [Fintype ι] (v : ι → ℝ) : ℝ :=
 
 /-- Definitional unfolding for `l1Norm`. -/
 theorem l1Norm_def {ι : Type*} [Fintype ι] (v : ι → ℝ) :
-    l1Norm v = ∑ i : ι, |v i| := rfl
+    l1Norm v = ∑ i : ι, |v i| := by rfl
 
 @[simp]
 lemma l1Norm_zero {ι : Type*} [Fintype ι] : l1Norm (0 : ι → ℝ) = 0 := by
@@ -154,7 +152,7 @@ def matrixL1Norm {α β : Type*} [Fintype α] [Fintype β] [Nonempty β]
 /-- Definitional unfolding for `matrixL1Norm`. -/
 theorem matrixL1Norm_def {α β : Type*} [Fintype α] [Fintype β] [Nonempty β]
     (M : Matrix α β ℝ) :
-    matrixL1Norm M = Finset.univ.sup' Finset.univ_nonempty fun j : β ↦ ∑ i : α, |M i j| := rfl
+    matrixL1Norm M = Finset.univ.sup' Finset.univ_nonempty fun j : β ↦ ∑ i : α, |M i j| := by rfl
 
 lemma matrixL1Norm_nonneg {α β : Type*} [Fintype α] [Fintype β] [Nonempty β]
     (M : Matrix α β ℝ) : 0 ≤ matrixL1Norm M := by
@@ -168,7 +166,7 @@ lemma col_l1Norm_le_matrixL1Norm {α β : Type*} [Fintype α] [Fintype β] [None
   Finset.le_sup' (fun c : β ↦ ∑ i : α, |M i c|) (Finset.mem_univ j)
 
 /-- Submultiplicative bound $\|M v\|_1 \le \|M\|_1 \|v\|_1$ used in Remark 3
-(`\eqref{eq:perfbound}`). -/
+(Eq. (36), `root.tex:394-398`). -/
 theorem l1Norm_mulVec_le {α β : Type*} [Fintype α] [Fintype β] [Nonempty β]
     (M : Matrix α β ℝ) (v : β → ℝ) :
     l1Norm (Matrix.mulVec M v) ≤ matrixL1Norm M * l1Norm v := by
@@ -197,7 +195,7 @@ section LiftedDynamics
 variable {R : Type*}
 
 /-- Stack a finite horizon sequence `z : Fin N → (ι → R)` into a single column vector over
-`Fin N × ι` (corresponding to `\eqref{eq:compact_vec}`). -/
+`Fin N × ι` (corresponding to Eq. (6), `root.tex:201`). -/
 def stackHorizon {N : ℕ} {ι : Type*} (z : Fin N → (ι → R)) : Fin N × ι → R :=
   fun p ↦ z p.1 p.2
 
@@ -208,42 +206,65 @@ def unstackHorizon {N : ℕ} {ι : Type*} (v : Fin N × ι → R) : Fin N → (�
 
 @[simp]
 lemma stackHorizon_apply {N : ℕ} {ι : Type*} (z : Fin N → (ι → R)) (k : Fin N) (i : ι) :
-    stackHorizon z (k, i) = z k i := rfl
+    stackHorizon z (k, i) = z k i := by rfl
 
 @[simp]
 lemma unstackHorizon_apply {N : ℕ} {ι : Type*} (v : Fin N × ι → R) (k : Fin N) (i : ι) :
-    unstackHorizon v k i = v (k, i) := rfl
+    unstackHorizon v k i = v (k, i) := by rfl
 
 @[simp]
 lemma unstackHorizon_stackHorizon {N : ℕ} {ι : Type*} (z : Fin N → (ι → R)) :
-    unstackHorizon (stackHorizon z) = z := rfl
+    unstackHorizon (stackHorizon z) = z := by rfl
 
 @[simp]
 lemma stackHorizon_unstackHorizon {N : ℕ} {ι : Type*} (v : Fin N × ι → R) :
-    stackHorizon (unstackHorizon v) = v := rfl
+    stackHorizon (unstackHorizon v) = v := by rfl
+
+/-- The $\ell_1$-norm of a stacked horizon vector equals the sum of step-wise $\ell_1$-norms
+(connecting Eq. (5a), `root.tex:185`, with Eq. (15), `root.tex:226`). -/
+theorem l1Norm_stackHorizon {N : ℕ} {ι : Type*} [Fintype ι] (z : Fin N → (ι → ℝ)) :
+    l1Norm (stackHorizon z) = ∑ k : Fin N, l1Norm (z k) := by
+  simp only [l1Norm, Fintype.sum_prod_type, stackHorizon_apply]
 
 variable [CommRing R]
 
 /-- Lifted state transition matrix $\mathbf{F}$ over horizon $N$, whose $(k, r)$ block is
-$A^{k+1}$ (`\eqref{eq:compact_dyn}`). -/
+$A^{k+1}$ (Eq. (13), `root.tex:214`). -/
 def liftedStateMat {n : ℕ} (A : Matrix (Fin n) (Fin n) R) (N : ℕ) :
     Matrix (Fin N × Fin n) (Fin n) R :=
   Matrix.of fun p c ↦ (A ^ (p.1.val + 1)) p.2 c
 
+/-- Definitional unfolding for `liftedStateMat`. -/
+theorem liftedStateMat_def {n : ℕ} (A : Matrix (Fin n) (Fin n) R) (N : ℕ) :
+    liftedStateMat A N = Matrix.of fun p c ↦ (A ^ (p.1.val + 1)) p.2 c := by rfl
+
 /-- Lifted input prediction matrix $\mathbf{G}$ over horizon $N$, whose $(k, r)$ block is
-$A^{k - r} B$ for $r \le k$ and $0$ otherwise (`\eqref{eq:compact_dyn}`). -/
+$A^{k - r} B$ for $r \le k$ and $0$ otherwise (Eq. (13), `root.tex:214`). -/
 def liftedInputMat {n m : ℕ} (A : Matrix (Fin n) (Fin n) R)
     (B : Matrix (Fin n) (Fin m) R) (N : ℕ) :
     Matrix (Fin N × Fin n) (Fin N × Fin m) R :=
   Matrix.of fun p q ↦
     if q.1.val ≤ p.1.val then ((A ^ (p.1.val - q.1.val)) * B) p.2 q.2 else 0
 
+/-- Definitional unfolding for `liftedInputMat`. -/
+theorem liftedInputMat_def {n m : ℕ} (A : Matrix (Fin n) (Fin n) R)
+    (B : Matrix (Fin n) (Fin m) R) (N : ℕ) :
+    liftedInputMat A B N =
+      Matrix.of fun p q ↦
+        if q.1.val ≤ p.1.val then ((A ^ (p.1.val - q.1.val)) * B) p.2 q.2 else 0 := by rfl
+
 /-- Lifted disturbance prediction matrix $\mathbf{\Gamma}$ over horizon $N$, whose $(k, r)$ block
-is $A^{k - r}$ for $r \le k$ and $0$ otherwise (`\eqref{eq:compact_dyn}`). -/
+is $A^{k - r}$ for $r \le k$ and $0$ otherwise (Eq. (13), `root.tex:214`). -/
 def liftedDisturbanceMat {n : ℕ} (A : Matrix (Fin n) (Fin n) R) (N : ℕ) :
     Matrix (Fin N × Fin n) (Fin N × Fin n) R :=
   Matrix.of fun p q ↦
     if q.1.val ≤ p.1.val then (A ^ (p.1.val - q.1.val)) p.2 q.2 else 0
+
+/-- Definitional unfolding for `liftedDisturbanceMat`. -/
+theorem liftedDisturbanceMat_def {n : ℕ} (A : Matrix (Fin n) (Fin n) R) (N : ℕ) :
+    liftedDisturbanceMat A N =
+      Matrix.of fun p q ↦
+        if q.1.val ≤ p.1.val then (A ^ (p.1.val - q.1.val)) p.2 q.2 else 0 := by rfl
 
 private lemma fin_sum_ite_le {α : Type*} [AddCommMonoid α] (N k : ℕ) (hk : k < N)
     (f : ℕ → α) :
@@ -261,7 +282,7 @@ private lemma fin_sum_ite_le {α : Type*} [AddCommMonoid α] (N k : ℕ) (hk : k
     have hrk : ¬ r ≤ k := fun h ↦ hr (Finset.mem_range.mpr (Nat.lt_succ_of_le h))
     simp [hrk]
 
-/-- **Lifted horizon trajectory identity** (`\eqref{eq:compact_dyn}`): stacking the states
+/-- **Lifted horizon trajectory identity** (Eq. (13), `root.tex:214`): stacking the states
 $x_{t+1}, \dots, x_{t+N}$ generated by `Matrix.disturbanceTrajectory A B 1 x_t u η` equals
 $\mathbf{F} x_t + \mathbf{G} \mathbf{u}_t + \mathbf{\Gamma} \boldsymbol{\eta}_t$. -/
 theorem liftedTrajectory_eq_disturbanceTrajectory {n m N : ℕ}
@@ -331,7 +352,7 @@ theorem liftedTrajectory_eq_disturbanceTrajectory {n m N : ℕ}
 /-- Trajectory predictor induced by a stacked control vector `uVec : Fin N × Fin m → R` and
 stacked scenario realization `etaVec : Fin N × Fin n → R` from initial state `x₀ : Fin n → R`:
 $\mathbf{x}(x_0, \mathbf{u}, \boldsymbol{\eta}) = \mathbf{F} x_0 + \mathbf{G} \mathbf{u} +
-\mathbf{\Gamma} \boldsymbol{\eta}$ (`\eqref{eq:compact_dyn}`). -/
+\mathbf{\Gamma} \boldsymbol{\eta}$ (Eq. (13), `root.tex:214`). -/
 def predictedHorizonState {n m N : ℕ}
     (A : Matrix (Fin n) (Fin n) R) (B : Matrix (Fin n) (Fin m) R)
     (x₀ : Fin n → R) (uVec : Fin N × Fin m → R) (etaVec : Fin N × Fin n → R) :
@@ -347,7 +368,7 @@ theorem predictedHorizonState_def {n m N : ℕ}
     predictedHorizonState A B x₀ uVec etaVec =
       Matrix.mulVec (liftedStateMat A N) x₀ +
         Matrix.mulVec (liftedInputMat A B N) uVec +
-        Matrix.mulVec (liftedDisturbanceMat A N) etaVec := rfl
+        Matrix.mulVec (liftedDisturbanceMat A N) etaVec := by rfl
 
 /-- Difference of two predicted trajectories sharing the same initial state $x_0$ and control
 input $\mathbf{u}$ equals $\mathbf{\Gamma}(\boldsymbol{\eta}_1 - \boldsymbol{\eta}_2)$. -/
@@ -365,7 +386,7 @@ end LiftedDynamics
 
 section ProblemFormulation
 
-/-- Polytopic set $\{x \in \mathbb{R}^\iota : H x \le h\}$ (`\eqref{socp:sc}`–`\eqref{socp:uc}`). -/
+/-- Polytopic set $\{x \in \mathbb{R}^\iota : H x \le h\}$ (Eqs. (3)–(4), `root.tex:170-173`). -/
 def polytopeSet {ι κ : Type*} [Fintype ι] (H : Matrix κ ι ℝ) (h : κ → ℝ) : Set (ι → ℝ) :=
   {x : ι → ℝ | ∀ i : κ, Matrix.mulVec H x i ≤ h i}
 
@@ -375,16 +396,26 @@ lemma mem_polytopeSet_iff {ι κ : Type*} [Fintype ι] {H : Matrix κ ι ℝ} {h
     x ∈ polytopeSet H h ↔ ∀ i : κ, Matrix.mulVec H x i ≤ h i := Iff.rfl
 
 /-- Block-diagonal horizon constraint matrix $\mathbf{H} = \mathrm{diag}(H, \dots, H)$ over $N$
-steps (`\eqref{eq:compact_dyn}` ff.). -/
+steps (`root.tex:218`). -/
 def liftedPolytopeMat {d q : ℕ}
     (H : Matrix (Fin q) (Fin d) ℝ) (N : ℕ) :
     Matrix (Fin N × Fin q) (Fin N × Fin d) ℝ :=
   Matrix.of fun p r ↦ if p.1 = r.1 then H p.2 r.2 else 0
 
+/-- Definitional unfolding for `liftedPolytopeMat`. -/
+theorem liftedPolytopeMat_def {d q : ℕ}
+    (H : Matrix (Fin q) (Fin d) ℝ) (N : ℕ) :
+    liftedPolytopeMat H N =
+      Matrix.of fun p r ↦ if p.1 = r.1 then H p.2 r.2 else 0 := by rfl
+
 /-- Stacked horizon constraint vector $\mathbf{h} = [h^\top, \dots, h^\top]^\top$ over $N$
 steps. -/
 def liftedPolytopeVec {q : ℕ} (h : Fin q → ℝ) (N : ℕ) : Fin N × Fin q → ℝ :=
   fun p ↦ h p.2
+
+/-- Definitional unfolding for `liftedPolytopeVec`. -/
+theorem liftedPolytopeVec_def {q : ℕ} (h : Fin q → ℝ) (N : ℕ) :
+    liftedPolytopeVec h N = fun p ↦ h p.2 := by rfl
 
 /-- Membership in the lifted horizon polytope $\mathcal{X}_N = \{\mathbf{x} : \mathbf{H}_x
 \mathbf{x} \le \mathbf{h}_x\}$ holds iff each step $k$ belongs to
@@ -409,7 +440,7 @@ theorem stackHorizon_mem_liftedPolytope_iff {d q N : ℕ}
 
 /-- Scenario-based optimal control objective $J(x_t, \mathbf{u}_t, \tilde{\mathbb{P}}) =
 \sum_{j=1}^{\tilde{M}} \tilde{p}^{(j)} (\|\tilde{\mathbf{x}}^{(j)}_t\|_1 + \|\mathbf{u}_t\|_1)$
-(`\eqref{eq:comp_cost}`). -/
+(Eq. (15), `root.tex:226`). -/
 def liftedCost {n m N M : ℕ}
     (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ)
     (p : Fin M → ℝ) (eta : Fin M → (Fin N × Fin n → ℝ))
@@ -423,7 +454,7 @@ theorem liftedCost_def {n m N M : ℕ}
     (x₀ : Fin n → ℝ) (uVec : Fin N × Fin m → ℝ) :
     liftedCost A B p eta x₀ uVec =
       ∑ j : Fin M,
-        p j * (l1Norm (predictedHorizonState A B x₀ uVec (eta j)) + l1Norm uVec) := rfl
+        p j * (l1Norm (predictedHorizonState A B x₀ uVec (eta j)) + l1Norm uVec) := by rfl
 
 lemma liftedCost_nonneg {n m N M : ℕ}
     (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ)
@@ -445,8 +476,8 @@ theorem liftedCost_eq_sum_state_add_input {n m N M : ℕ}
   simp only [liftedCost, mul_add, Finset.sum_add_distrib, ← Finset.sum_mul, hsum, one_mul]
 
 /-- Chance-constrained feasible input set $\mathcal{F}(x_t, \tilde{\mathbb{P}})$
-(`\eqref{eq:feas}`): $\mathbf{u}_t \in \mathcal{U}_N$ and $\sum_{j=1}^{\tilde{M}} \tilde{p}^{(j)}
-\mathbf{1}_{\tilde{\mathbf{x}}^{(j)}_t \in \mathcal{X}_N} \ge 1 - \varepsilon$. -/
+(Eq. (16), `root.tex:229-234`): $\mathbf{u}_t \in \mathcal{U}_N$ and $\sum_{j=1}^{\tilde{M}}
+\tilde{p}^{(j)} \mathbf{1}_{\tilde{\mathbf{x}}^{(j)}_t \in \mathcal{X}_N} \ge 1 - \varepsilon$. -/
 def feasibleInputSet {n m N M : ℕ}
     (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ)
     (X_N : Set (Fin N × Fin n → ℝ)) (U_N : Set (Fin N × Fin m → ℝ))
@@ -496,8 +527,8 @@ theorem mem_feasibleInputSet_iff_isWeightedJCCFeasible {n m N M : ℕ}
   rw [hsum]
 
 /-- Optimal cost $J^\star(x_t, \tilde{\mathbb{P}}) = \inf_{\mathbf{u} \in \mathcal{F}(x_t,
-\tilde{\mathbb{P}})} J(x_t, \mathbf{u}, \tilde{\mathbb{P}})$ (`\eqref{scen_mpc_ini}`,
-`\eqref{eq:optimalcost_param}`). -/
+\tilde{\mathbb{P}})} J(x_t, \mathbf{u}, \tilde{\mathbb{P}})$ (Eqs. (14) and (25),
+`root.tex:221,352`). -/
 noncomputable def optimalCost {n m N M : ℕ}
     (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ)
     (X_N : Set (Fin N × Fin n → ℝ)) (U_N : Set (Fin N × Fin m → ℝ))
@@ -512,7 +543,7 @@ theorem optimalCost_def {n m N M : ℕ}
     (p : Fin M → ℝ) (eta : Fin M → (Fin N × Fin n → ℝ))
     (ε : ℝ) (x₀ : Fin n → ℝ) :
     optimalCost A B X_N U_N p eta ε x₀ =
-      sInf (liftedCost A B p eta x₀ '' feasibleInputSet A B X_N U_N p eta ε x₀) := rfl
+      sInf (liftedCost A B p eta x₀ '' feasibleInputSet A B X_N U_N p eta ε x₀) := by rfl
 
 lemma optimalCost_le_of_mem {n m N M : ℕ}
     (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ)

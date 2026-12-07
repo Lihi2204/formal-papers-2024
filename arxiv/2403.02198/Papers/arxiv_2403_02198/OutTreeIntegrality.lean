@@ -1097,7 +1097,7 @@ Payment (`PP`, integer) model is equivalent to `BailoutMinimization` in the Frac
 public theorem bailoutMinimization_pp_iff_fp_of_isOutTree {I : IDMInstance}
     (htree : I.IsOutTree) (b : ℕ) :
     (I, b) ∈ BailoutMinimization .PP ↔ (I, b) ∈ BailoutMinimization .FP := by
-  rcases htree with ⟨hI, root, parent, depth, hroot, hdep0, hpar, hedg⟩
+  rcases htree with ⟨hI, root, parent, depth, hroot, hdep0, hpar, hedg, _⟩
   rw [← hasCleanPerfect_iff_mem_bailoutMinimization hI .PP b,
     ← hasCleanPerfect_iff_mem_bailoutMinimization hI .FP b]
   constructor

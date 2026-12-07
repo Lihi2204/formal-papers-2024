@@ -14,18 +14,17 @@ public import PaperLib.NumberTheory.Analytic.FareyArcs.Defs
 public import PaperLib.NumberTheory.ExplicitPrimeAbundancy.DivisorMeanValue
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-public import Papers.arxiv_2405_11084.ChiFactorAsymptotics
-public import Papers.arxiv_2405_11084.DirichletCoeffs
-
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
+import Papers.arxiv_2405_11084.ChiFactorAsymptotics
+import Papers.arxiv_2405_11084.DirichletCoeffs
 import Papers.arxiv_2405_11084.StationaryPhaseIntegral
 import TauCeti.Analysis.SpecialFunctions.Gamma.SectorialDigamma
 
 /-!
 # Conrey–Ghosh–Gonek Twisted `χ`-Integral Estimate
 
-This module formalizes Lemma 2.9 (`\label{lem:CGG-get schwifty}`, `\eqref{eq:prunes}`) of
+This module formalizes Lemma 2.9 (eq. (2.11)) of
 `arXiv:2405.11084v2`, a variant of Conrey, Ghosh, and Gonek (1998, Lemma 1):
 for `j ∈ {0, ±1}`, `2 T₁ > T₂ > T₁ ≥ 10(|y| + 1)`, `c ∈ [1/2, 10]`, and `v > 0`,
 `(2π i)⁻¹ ∫_{c - i T₂}^{c - i T₁} PaperLib.RiemannZeta.chiFactor (1 - s + i y) f_j(s) v^{-s} ds`
@@ -39,13 +38,13 @@ equals `v^{-i y} CircleMethod.stdExp v * g_j(v) · 1_{(T'₁, T'₂]}(2π v) + O
 - `Papers.arxiv_2405_11084.cggMainFactor`: the main-term factor `g_j(v)` (`1`,
   `log(π v) - π i / 2`, or `log(π v) + π i / 2`).
 - `Papers.arxiv_2405_11084.conrey_ghosh_gonek_chi_integral`:
-  the uniform Conrey–Ghosh–Gonek oscillatory `χ`-integral estimate (`\eqref{eq:prunes}`).
+  the uniform Conrey–Ghosh–Gonek oscillatory `χ`-integral estimate (eq. (2.11)).
 
 ## Source correspondence
 
 All references are to `arXiv:2405.11084v2`:
 
-- `\label{lem:CGG-get schwifty}` and `\eqref{eq:prunes}`:
+- Lemma 2.9 and eq. (2.11):
   `cggFactor`, `cggMainFactor`, `conrey_ghosh_gonek_chi_integral`.
 
 ## Formalization Notes
@@ -53,7 +52,7 @@ All references are to `arXiv:2405.11084v2`:
 None.
 -/
 
-@[expose] public section
+public section
 
 open Complex Real Filter Set Topology MeasureTheory intervalIntegral
 open scoped Real
@@ -62,7 +61,7 @@ namespace Papers.arxiv_2405_11084
 
 /-- Auxiliary factor `f_j(s)` in Lemma 2.9:
 `1` for `j = 0`, `ψ(s / 2)` for `j = 1`, and `ψ((1 - s) / 2)` for `j = -1`. -/
-noncomputable def cggFactor (j : ℤ) (s : ℂ) : ℂ :=
+@[expose] noncomputable def cggFactor (j : ℤ) (s : ℂ) : ℂ :=
   if j = 0 then 1
   else if j = 1 then Complex.digamma (s / 2)
   else if j = -1 then Complex.digamma ((1 - s) / 2)
@@ -70,7 +69,7 @@ noncomputable def cggFactor (j : ℤ) (s : ℂ) : ℂ :=
 
 /-- Main-term logarithmic factor `g_j(v)` in Lemma 2.9:
 `1` for `j = 0`, `log(π v) - π i / 2` for `j = 1`, and `log(π v) + π i / 2` for `j = -1`. -/
-noncomputable def cggMainFactor (j : ℤ) (v : ℝ) : ℂ :=
+@[expose] noncomputable def cggMainFactor (j : ℤ) (v : ℝ) : ℂ :=
   if j = 0 then 1
   else if j = 1 then Complex.log ((Real.pi * v : ℝ) : ℂ) - (Real.pi : ℂ) * Complex.I / 2
   else if j = -1 then Complex.log ((Real.pi * v : ℝ) : ℂ) + (Real.pi : ℂ) * Complex.I / 2
@@ -1283,8 +1282,7 @@ private lemma cgg_main_integral_bound (y C_sp : ℝ) (hC_sp : 0 < C_sp)
           add_le_add h1 hmul2
       _ = C_sp * (1 + Real.log Real.pi + Real.pi / 2) * cggErrBound y T₁ T₂ c v (-1) := by ring
 
-/-- Conrey–Ghosh–Gonek twisted `χ`-integral estimate (`\label{lem:CGG-get schwifty}`,
-`\eqref{eq:prunes}`). -/
+/-- Conrey–Ghosh–Gonek twisted `χ`-integral estimate (Lemma 2.9, eq. (2.11)). -/
 theorem conrey_ghosh_gonek_chi_integral (y : ℝ) :
     ∃ C > 0, ∀ (T₁ T₂ c v : ℝ) (j : ℤ),
       10 * (|y| + 1) ≤ T₁ → T₁ < T₂ → T₂ < 2 * T₁ →

@@ -1,8 +1,10 @@
-# Convergence and Stability of Randomized Implicit Two-Stage Runge–Kutta Schemes (`arXiv:2404.19059v1`)
+# Convergence and Stability of Randomized Implicit Two-Stage Runge–Kutta Schemes (`arXiv:2404.19059v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 (`v4.36.0`, module system) formalization of Tomasz Bochacik and Paweł Przybyłowicz,
 *"Convergence and stability of randomized implicit two-stage Runge-Kutta schemes"*
-(`arXiv:2404.19059v1`, published in *BIT Numerical Mathematics* 65, 7 (2025), DOI
+(`arXiv:2404.19059v3`, published in *BIT Numerical Mathematics* 65, 7 (2025), DOI
 `10.1007/s10543-024-01050-9`).
 
 ## Source & Attribution
@@ -10,7 +12,7 @@ Lean 4 (`v4.36.0`, module system) formalization of Tomasz Bochacik and Paweł Pr
 - **Title**: *Convergence and stability of randomized implicit two-stage Runge-Kutta schemes*
 - **Author(s)**: Tomasz Bochacik, Paweł Przybyłowicz
 - **Copyright**: Copyright © 2024 Tomasz Bochacik, Paweł Przybyłowicz (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2404.19059 (`arXiv:2404.19059v1`); DOI: https://doi.org/10.1007/s10543-024-01050-9; Bit Numer Math 65, 7 (2025)
+- **Source**: https://arxiv.org/abs/2404.19059 (`arXiv:2404.19059v3`); DOI: https://doi.org/10.1007/s10543-024-01050-9; Bit Numer Math 65, 7 (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -36,7 +38,7 @@ Lean 4 (`v4.36.0`, module system) formalization of Tomasz Bochacik and Paweł Pr
 | `Papers/arxiv_2404_19059/ErrorBounds.lean` | Explicit constants and maximal `L^p` convergence Theorems 1 and 2 (`theorem_error_1`, `theorem_error_2`) for `(S1)` and `(S2)` |
 | `Papers/arxiv_2404_19059/StiffTest.lean` | Vector stiff test IVP `(T)` in `F^1(0, 50, 1, 50, 50)` (`inClassF_stiffTest`, `isODESolution_stiffTest`) and joint non-vacuity witness (`exists_nonvacuous_s1_s2_setup`) |
 
-## Source Correspondence (`main.tex`, `arXiv:2404.19059v1`)
+## Source Correspondence (`main.tex`, `arXiv:2404.19059v3`)
 
 | Source item / label | Description | Lean declaration(s) |
 |:--- |:--- |:--- |

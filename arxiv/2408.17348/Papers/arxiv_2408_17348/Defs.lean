@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Moritz Heinlein, Sankaranarayanan
    Subramanian, Sergio Lucia, "Robust Model Predictive Control Exploiting Monotonicity
-   Properties", arXiv:2408.17348 (v1), https://arxiv.org/abs/2408.17348, DOI:
+   Properties", arXiv:2408.17348 (v3), https://arxiv.org/abs/2408.17348, DOI:
    https://doi.org/10.1109/TAC.2025.3558137. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ public import Papers.arxiv_2408_17348.BoxPartition
 # Reachable Sets, Decomposition Properties, and Partitioned Robust MPC Definitions
 
 Formalizes the reachable-set propositions and remarks of Sections II–IV of Heinlein, Subramanian,
-and Lucia (`arXiv:2408.17348v1`) directly on canonical `Dynamics` carriers, together with the
+and Lucia (`arXiv:2408.17348v3`) directly on canonical `Dynamics` carriers, together with the
 feasibility, terminal-set, closed-loop trajectory, optimality, relaxed-terminal, and coupled
 feedback MPC predicates used in subsequent modules.
 
@@ -56,7 +56,7 @@ feedback MPC predicates used in subsequent modules.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2408.17348v1`):
+Corresponds to `main.tex` (`arXiv:2408.17348v3`):
 - `\label{def:monotone}`,
   `\label{rem:linear_decomp}`: Section 1 below.
 - `\label{eq:Closed_Loop}`, `\label{ass:constraint_function}`:

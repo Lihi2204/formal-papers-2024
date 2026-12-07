@@ -3,12 +3,12 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sabia Asghar, Qiyao Peng, Etelvina
    Javierre, Fred J. Vermolen, "Convergence of the Immersed Interface Method in Linear
-   Elasticity", arXiv:2410.10436, https://arxiv.org/abs/2410.10436, DOI:
-   https://doi.org/10.1007/s44007-026-00211-2. Original paper copyright (c) 2026 the author(s),
-   licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
-   warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
-   mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
-   original authors is implied. See README.md.
+   Elasticity", arXiv:2410.10436v2, https://arxiv.org/abs/2410.10436, DOI:
+   https://doi.org/10.1007/s44007-026-00211-2. Original paper copyright (c) 2024-2026 the
+   author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
+   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
+   endorsement by the original authors is implied. See README.md.
 -/
 
 public import Papers.arxiv_2410_10436.MainConvergence
@@ -36,10 +36,10 @@ parameters.
 ## Source correspondence
 
 Cites `sn-article.tex`:
-* `\label{10}` (line 170) — `erratum1_paperGreenTensor_three_ne_kelvinGreenTensor`.
+* Section 2.2, Eq. (1) (line 170) — `erratum1_paperGreenTensor_three_ne_kelvinGreenTensor`.
 * Section 3 (line 463) & Appendix (line 700) —
   `erratum2_l2_boundary_not_control_h1_extension`.
-* Section 4 Table 1 (`\label{Table:para_2D}`) — `joint_nonvacuity_witness_2d_ball`.
+* Section 4, Table 1 — `joint_nonvacuity_witness_2d_ball`.
 
 -/
 
@@ -52,10 +52,10 @@ namespace Papers.arxiv_2410_10436
 open MeasureTheory Metric Set Topology
 open scoped ContDiff ENNReal Gradient InnerProductSpace NNReal
 
-/-- **Erratum 1 counterexample (`\label{10}`, `sn-article.tex` line 170)**: at the source paper's
-Table 1 parameters `E = 10^7`, `ν = 0.25` and off-diagonal points `x = (1, 0, 0)`, `y = (0, 0, 0)`,
-the literal 3D tensor `paperGreenTensor` disagrees with the true Kelvin fundamental solution
-`kelvinGreenTensor` by a factor of `1 / 2`. -/
+/-- **Erratum 1 counterexample (Section 2.2, Eq. (1), `sn-article.tex` line 170)**: at the source
+paper's Table 1 parameters `E = 10^7`, `ν = 0.25` and off-diagonal points `x = (1, 0, 0)`,
+`y = (0, 0, 0)`, the literal 3D tensor `paperGreenTensor` disagrees with the true Kelvin
+fundamental solution `kelvinGreenTensor` by a factor of `1 / 2`. -/
 theorem erratum1_paperGreenTensor_three_ne_kelvinGreenTensor :
     let x : EuclideanSpace ℝ (Fin 3) := EuclideanSpace.single 0 1
     let y : EuclideanSpace ℝ (Fin 3) := 0

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luke S. Baker, Andre Luiz P. de Lima,
    Anatoly Zlotnik, Jr-Shin Li, and Michael J. Martin, "Convergence of Iterative Quadratic
-   Programming for Robust Fixed-Endpoint Transfer of Bilinear Systems", arXiv:2403.18131 (v1),
+   Programming for Robust Fixed-Endpoint Transfer of Bilinear Systems", arXiv:2403.18131 (v2),
    https://arxiv.org/abs/2403.18131. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,30 +22,29 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Linearization and Time-Discretization of Bilinear Systems
 
-Formalization of Section III (`\label{sec:linearization_discretization}`) of Luke S. Baker,
-Andre Luiz P. de Lima, Anatoly Zlotnik, Jr-Shin Li, and Michael J. Martin, *"Convergence of
-Iterative Quadratic Programming for Robust Fixed-Endpoint Transfer of Bilinear Systems"*
-(`arXiv:2403.18131v1`), in Lean with standard Lean axioms.
+Formalization of Section III of Luke S. Baker, Andre Luiz P. de Lima, Anatoly Zlotnik, Jr-Shin
+Li, and Michael J. Martin, *"Convergence of Iterative Quadratic Programming for Robust
+Fixed-Endpoint Transfer of Bilinear Systems"* (`arXiv:2403.18131v2`), in Lean with standard Lean
+axioms.
 
 ## Source correspondence
 
-- **Time grids, ZOH control, and exact transition (`\eqref{eq:transition}`)**: `TimeGrid`,
+- **Time grids, ZOH control, and exact transition (Eq. (15))**: `TimeGrid`,
   `TimeGrid.uniform`, `stepSize`, `stepSize_pos`, `sum_stepSize_eq`, `zohControl`,
   `zohControl_eq_of_mem_Ico`, `zohTransitionMatrix`, `zohStep`, `zohRollout`,
   `bilinearFlow_const_eq_exp_mulVec`, `bilinearFlow_zohStep_eq`.
-- **Section III-A (`\label{sec:disc_then_lin}`, `\eqref{eq:discrete_lin}`, `\eqref{eq:A}`,
-  `\eqref{eq:B}`)**: `discThenLinA`, `discThenLinB`, `discThenLinStep`, `discThenLinRollout`.
-- **Section III-B (`\eqref{eq:lin_sys}`, `\eqref{eq:lin_discrete}`)**: `nominalSubintervalState`,
+- **Section III-A (Eqs. (18)–(20))**: `discThenLinA`, `discThenLinB`, `discThenLinStep`,
+  `discThenLinRollout`.
+- **Section III-B (Eqs. (21), (23))**: `nominalSubintervalState`,
   `linControlMatrix`, `IsLinearizedTrajectory`, `linThenDiscB`, `linThenDiscStep`,
   `linThenDiscRollout`, `variationalSubinterval_eq_linThenDiscStep`, `hasFDerivAt_zohStep`,
   `hasDerivAt_zohStep_line`.
-- **Proposition 1 (`\eqref{eq:left_endpoint_transition}`, `\eqref{eq:error_evolution}`, and
-  `O(\Delta t_k^2)` / `O(T \max_k \Delta t_k)` convergence)**: `leftEndpointQuad_linThenDiscB_eq`,
-  `leftEndpoint_error_evolution`, `prop_leftEndpoint_eq_discrete_lin`,
-  `norm_linThenDiscB_sub_discThenLinB_le`, `norm_linThenDiscRollout_sub_discThenLinRollout_le`.
+- **Proposition 1 (Eqs. (24)–(25) and `O(\Delta t_k^2)` / `O(T \max_k \Delta t_k)` convergence)**:
+  `leftEndpointQuad_linThenDiscB_eq`, `leftEndpoint_error_evolution`,
+  `prop_leftEndpoint_eq_discrete_lin`, `norm_linThenDiscB_sub_discThenLinB_le`,
+  `norm_linThenDiscRollout_sub_discThenLinRollout_le`.
 - **Source discrepancies**: `README.md#formalization-notes` (Section III-A lines 272–273 and
-  line 323
-  on non-commuting matrix exponential derivatives, witnessed by
+  line 323 on non-commuting matrix exponential derivatives, witnessed by
   `noncommuting_exp_deriv_ne_discThenLinB`).
 -/
 
@@ -466,7 +465,7 @@ end GridAndControl
 
 section ZOHTransition
 
-/-- Exact ZOH state transition matrix `exp(Δt (A + ∑_i u_i B_i))` (`\eqref{eq:transition}`). -/
+/-- Exact ZOH state transition matrix `exp(Δt (A + ∑_i u_i B_i))` (Eq. (15)). -/
 noncomputable def zohTransitionMatrix {n m : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (B : Fin m → Matrix (Fin n) (Fin n) ℝ) (Δt : ℝ) (u : Fin m → ℝ) :
     Matrix (Fin n) (Fin n) ℝ :=
@@ -517,7 +516,7 @@ private noncomputable def zohRolloutAux {n m K : ℕ} (A : Matrix (Fin n) (Fin n
     let k : Fin K := ⟨i, Nat.lt_of_succ_le hi⟩
     zohStep A B (stepSize G k) (zohRolloutAux A B G U_seq x₀ i (Nat.le_of_succ_le hi)) (U_seq k)
 
-/-- Exact discrete ZOH state trajectory `{x(t_k)}_{k=0}^K` from `x_0` (`\eqref{eq:transition}`). -/
+/-- Exact discrete ZOH state trajectory `{x(t_k)}_{k=0}^K` from `x_0` (Eq. (15)). -/
 noncomputable def zohRollout {n m K : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (B : Fin m → Matrix (Fin n) (Fin n) ℝ) (G : TimeGrid K) (U_seq : Fin K → Fin m → ℝ)
     (x₀ : Fin n → ℝ) (i : Fin (K + 1)) : Fin n → ℝ :=
@@ -537,7 +536,7 @@ theorem zohRollout_succ {n m K : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
 
 /-- On each subinterval `[t_k, t_{k+1}]` with constant control `u_k`, the exact continuous-time
 bilinear ODE flow `OptimalControl.bilinearFlow A B (fun _ ↦ u_k) x_k (t_{k+1} - t_k)` equals
-`(zohTransitionMatrix A B (t_{k+1} - t_k) u_k).mulVec x_k` (`\eqref{eq:transition}`). -/
+`(zohTransitionMatrix A B (t_{k+1} - t_k) u_k).mulVec x_k` (Eq. (15)). -/
 theorem bilinearFlow_const_eq_exp_mulVec {n m : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (B : Fin m → Matrix (Fin n) (Fin n) ℝ) (u_k : Fin m → ℝ) (x_k : Fin n → ℝ)
     (t_k t_next : ℝ) :
@@ -571,7 +570,7 @@ end ZOHTransition
 
 section DiscThenLin
 
-/-- Discrete-then-linearized state transition matrix `\bm{A}(t_k)` (`\eqref{eq:A}`). -/
+/-- Discrete-then-linearized state transition matrix `\bm{A}(t_k)` (Eq. (19)). -/
 noncomputable def discThenLinA {n m : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (B : Fin m → Matrix (Fin n) (Fin n) ℝ) (Δt : ℝ) (u_bar : Fin m → ℝ) :
     Matrix (Fin n) (Fin n) ℝ :=
@@ -586,7 +585,7 @@ theorem discThenLinA_eq_zohTransitionMatrix {n m : ℕ} (A : Matrix (Fin n) (Fin
     (B : Fin m → Matrix (Fin n) (Fin n) ℝ) (Δt : ℝ) (u_bar : Fin m → ℝ) :
     discThenLinA A B Δt u_bar = zohTransitionMatrix A B Δt u_bar := by rfl
 
-/-- Discrete-then-linearized control sensitivity matrix `\bm{B}(t_k)` (`\eqref{eq:B}`). -/
+/-- Discrete-then-linearized control sensitivity matrix `\bm{B}(t_k)` (Eq. (20)). -/
 noncomputable def discThenLinB {n m : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (B : Fin m → Matrix (Fin n) (Fin n) ℝ) (Δt : ℝ) (u_bar : Fin m → ℝ) (x_bar : Fin n → ℝ) :
     Matrix (Fin n) (Fin m) ℝ :=
@@ -625,7 +624,7 @@ theorem discThenLinB_mulVec {n m : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
   simp only [Finset.sum_mul]
   exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun l _ ↦ by ring
 
-/-- Single-step discrete-then-linearized perturbation transition (`\eqref{eq:discrete_lin}`). -/
+/-- Single-step discrete-then-linearized perturbation transition (Eq. (18)). -/
 noncomputable def discThenLinStep {n m : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (B : Fin m → Matrix (Fin n) (Fin n) ℝ) (Δt : ℝ) (u_bar : Fin m → ℝ) (x_bar : Fin n → ℝ)
     (δx : Fin n → ℝ) (δu : Fin m → ℝ) : Fin n → ℝ :=
@@ -649,8 +648,7 @@ private noncomputable def discThenLinRolloutAux {n m K : ℕ} (A : Matrix (Fin n
     discThenLinStep A B (stepSize G k) (U_bar k) (x_bar k.castSucc)
       (discThenLinRolloutAux A B G U_bar x_bar δU i (Nat.le_of_succ_le hi)) (δU k)
 
-/-- Discrete-then-linearized perturbation trajectory with `\delta x_0 = 0`
-(`\eqref{eq:discrete_lin}`). -/
+/-- Discrete-then-linearized perturbation trajectory with `\delta x_0 = 0` (Eq. (18)). -/
 noncomputable def discThenLinRollout {n m K : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (B : Fin m → Matrix (Fin n) (Fin n) ℝ) (G : TimeGrid K) (U_bar : Fin K → Fin m → ℝ)
     (x_bar : Fin (K + 1) → Fin n → ℝ) (δU : Fin K → Fin m → ℝ) (i : Fin (K + 1)) :
@@ -733,7 +731,7 @@ theorem continuous_nominalSubintervalState {n m : ℕ} (A : Matrix (Fin n) (Fin 
   continuous_iff_continuousAt.mpr fun τ ↦
     (hasDerivAt_nominalSubintervalState A B t_k u_bar x_bar τ).continuousAt
 
-/-- Continuous-time control sensitivity matrix `\overline{B}(t)` (`\eqref{eq:lin_sys}`). -/
+/-- Continuous-time control sensitivity matrix `\overline{B}(t)` (Eq. (21)). -/
 def linControlMatrix {n m : ℕ} (B : Fin m → Matrix (Fin n) (Fin n) ℝ) (x : Fin n → ℝ) :
     Matrix (Fin n) (Fin m) ℝ :=
   Matrix.of fun j i ↦ ((B i).mulVec x) j
@@ -752,8 +750,7 @@ theorem linControlMatrix_mulVec {n m : ℕ} (B : Fin m → Matrix (Fin n) (Fin n
   exact Finset.sum_congr rfl fun i _ ↦ mul_comm _ _
 
 /-- Continuous-time variational ODE predicate
-`\Delta\dot{x}(t) = \overline{A}(t)\Delta x(t) + \overline{B}(t)\delta u(t)`
-(`\eqref{eq:lin_sys}`). -/
+`\Delta\dot{x}(t) = \overline{A}(t)\Delta x(t) + \overline{B}(t)\delta u(t)` (Eq. (21)). -/
 def IsLinearizedTrajectory {n m : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (B : Fin m → Matrix (Fin n) (Fin n) ℝ) (U_bar : ℝ → Fin m → ℝ)
     (x_bar : ℝ → Fin n → ℝ) (δu : ℝ → Fin m → ℝ) (T : ℝ) (Δx : ℝ → Fin n → ℝ) : Prop :=
@@ -771,7 +768,7 @@ theorem isLinearizedTrajectory_iff {n m : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
           (linControlMatrix B (x_bar t)).mulVec (δu t)) (Icc 0 T) t := by rfl
 
 /-- Integrand `\tau \mapsto \exp((t_{k+1}-\tau)\overline{A}_k) \overline{B}(\tau)` in
-`\eqref{eq:lin_discrete}`. -/
+Eq. (23). -/
 noncomputable def linThenDiscIntegrand {n m : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (B : Fin m → Matrix (Fin n) (Fin n) ℝ) (t_k t_next : ℝ) (u_bar : Fin m → ℝ)
     (x_bar : Fin n → ℝ) (τ : ℝ) : Matrix (Fin n) (Fin m) ℝ :=
@@ -779,7 +776,7 @@ noncomputable def linThenDiscIntegrand {n m : ℕ} (A : Matrix (Fin n) (Fin n) �
     ((NormedSpace.exp ((t_next - τ) • OptimalControl.bilinearGen A B u_bar) * B i).mulVec
       (nominalSubintervalState A B t_k u_bar x_bar τ)) j
 
-/-- Exact integrated control sensitivity matrix (`\eqref{eq:lin_discrete}`). -/
+/-- Exact integrated control sensitivity matrix (Eq. (23)). -/
 noncomputable def linThenDiscB {n m : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (B : Fin m → Matrix (Fin n) (Fin n) ℝ) (t_k t_next : ℝ) (u_bar : Fin m → ℝ)
     (x_bar : Fin n → ℝ) : Matrix (Fin n) (Fin m) ℝ :=
@@ -828,7 +825,7 @@ theorem linThenDiscB_mulVec {n m : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
   simp_rw [← intervalIntegral.integral_mul_const]
   exact (intervalIntegral.integral_finsetSum hint).symm
 
-/-- Single-step linearized-then-discretized transition (`\eqref{eq:lin_discrete}`). -/
+/-- Single-step linearized-then-discretized transition (Eq. (23)). -/
 noncomputable def linThenDiscStep {n m : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (B : Fin m → Matrix (Fin n) (Fin n) ℝ) (t_k t_next : ℝ) (u_bar : Fin m → ℝ)
     (x_bar : Fin n → ℝ) (Δx : Fin n → ℝ) (δu : Fin m → ℝ) : Fin n → ℝ :=
@@ -853,8 +850,7 @@ private noncomputable def linThenDiscRolloutAux {n m K : ℕ} (A : Matrix (Fin n
     linThenDiscStep A B (G.t k.castSucc) (G.t k.succ) (U_bar k) (x_bar k.castSucc)
       (linThenDiscRolloutAux A B G U_bar x_bar δU i (Nat.le_of_succ_le hi)) (δU k)
 
-/-- Linearized-then-discretized perturbation trajectory with `\Delta x_0 = 0`
-(`\eqref{eq:lin_discrete}`). -/
+/-- Linearized-then-discretized perturbation trajectory with `\Delta x_0 = 0` (Eq. (23)). -/
 noncomputable def linThenDiscRollout {n m K : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (B : Fin m → Matrix (Fin n) (Fin n) ℝ) (G : TimeGrid K) (U_bar : Fin K → Fin m → ℝ)
     (x_bar : Fin (K + 1) → Fin n → ℝ) (δU : Fin K → Fin m → ℝ) (i : Fin (K + 1)) :
@@ -878,7 +874,7 @@ theorem linThenDiscRollout_succ {n m K : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
 /-- Variation-of-constants formula: any solution `Δx` of the continuous-time linearized ODE
 `\Delta\dot{x}(\tau) = \overline{A}_k \Delta x(\tau) + \overline{B}(\tau) \delta u` on
 `[t_k, t_next]` satisfies `\Delta x(t_{next}) = linThenDiscStep A B t_k t_next u_bar x_bar`
-(`(Δx t_k)`) `δu` (`\eqref{eq:lin_discrete}`). -/
+(`(Δx t_k)`) `δu` (Eq. (23)). -/
 theorem variationalSubinterval_eq_linThenDiscStep {n m : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (B : Fin m → Matrix (Fin n) (Fin n) ℝ) (t_k t_next : ℝ) (u_bar : Fin m → ℝ)
     (x_bar : Fin n → ℝ) (δu : Fin m → ℝ) {Δx : ℝ → Fin n → ℝ}
@@ -1133,7 +1129,7 @@ end LinThenDisc
 section Proposition1
 
 /-- Left-endpoint quadrature of `linThenDiscIntegrand` on `[t_k, t_{k+1}]` equals `discThenLinB`
-(`\eqref{eq:left_endpoint_transition}`). -/
+(Eq. (24)). -/
 theorem leftEndpointQuad_linThenDiscB_eq {n m : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (B : Fin m → Matrix (Fin n) (Fin n) ℝ) (t_k t_next : ℝ) (u_bar : Fin m → ℝ)
     (x_bar : Fin n → ℝ) :
@@ -1169,7 +1165,7 @@ theorem leftEndpointLinThenDiscRollout_succ {n m K : ℕ} (A : Matrix (Fin n) (F
   simp [leftEndpointLinThenDiscRollout]
 
 /-- Error evolution `\delta x_{k+1} - \Delta x_{k+1} = \bm{A}_k (\delta x_k - \Delta x_k)` under
-left-endpoint quadrature (`\eqref{eq:error_evolution}`). -/
+left-endpoint quadrature (Eq. (25)). -/
 theorem leftEndpoint_error_evolution {n m K : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (B : Fin m → Matrix (Fin n) (Fin n) ℝ) (G : TimeGrid K) (U_bar : Fin K → Fin m → ℝ)
     (x_bar : Fin (K + 1) → Fin n → ℝ) (δU : Fin K → Fin m → ℝ) (k : Fin K) :
@@ -1182,7 +1178,7 @@ theorem leftEndpoint_error_evolution {n m K : ℕ} (A : Matrix (Fin n) (Fin n) �
     leftEndpointLinThenDiscStep, stepSize_def, leftEndpointQuad_linThenDiscB_eq,
     Matrix.mulVec_sub]; abel
 
-/-- **Proposition 1** (`main.tex` lines 308–321): when the integral in `\eqref{eq:lin_discrete}` is
+/-- **Proposition 1** (`main.tex` lines 308–321): when the integral in Eq. (23) is
 evaluated by left-endpoint quadrature, `\delta x_k = \Delta x_k` for all `k = 0, \dots, K`. -/
 theorem prop_leftEndpoint_eq_discrete_lin {n m K : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (B : Fin m → Matrix (Fin n) (Fin n) ℝ) (G : TimeGrid K) (U_bar : Fin K → Fin m → ℝ)

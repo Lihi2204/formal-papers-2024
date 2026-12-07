@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seewoo Lee, "Algebraic proof of modular
    form inequalities for optimal sphere packings", arXiv:2406.14659,
-   https://arxiv.org/abs/2406.14659v1. Original paper copyright (c) 2026 the author(s), licensed
+   https://arxiv.org/abs/2406.14659v4. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,7 +18,7 @@ import Mathlib.Analysis.Calculus.Deriv.MeanValue
 /-!
 # `24`-Dimensional Harder Inequality and Main Theorem 1.2 (`\widetilde{\mathcal{L}}_{1, 0}`, `g`)
 
-Completes Section 6.3 and proves Main Theorem 1.2 of `arXiv:2406.14659v1`
+Completes Section 6.3 and proves Main Theorem 1.2 of `arXiv:2406.14659v4`
 under standard Lean axioms: `\widetilde{\mathcal{L}}_{1, 0}` (`Ltilde10_d24`)
 and `g` (`g_d24`), the derivative `hasDerivAt_g_d24`, endpoint positivity
 `Ltilde10_d24_three_pi_div_ten_pos`, Serre derivative identities Eq. (69) (`S18_identity`)
@@ -34,7 +34,7 @@ and `imagAxisSerreDeriv_thirty_Ltilde10_d24`, anti-Serre positivity `Ltilde10_d2
 - `tendsto_g_d24_nhdsGT_zero`, `strictMonoOn_g_d24_Ioc`, `g_d24_pos_on_Ioc`, `prop_d24harder`,
   `d24ineq3new2`.
 - `d24ineq3new_strict`, `d24ineq3new`, `d24ineq3_strict`, `d24ineq3`, `thm_d24ineq`.
-- Source: `main.tex` (`arXiv:2406.14659v1`), §1 (Theorem 1.2) and §6.3 (Proposition 6.8).
+- Source: `main.tex` (`arXiv:2406.14659v4`), §1 (Theorem 1.2) and §6.3 (Proposition 6.8).
 -/
 
 public section

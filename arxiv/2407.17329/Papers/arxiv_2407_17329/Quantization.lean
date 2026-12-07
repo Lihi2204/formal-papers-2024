@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Erell Gachon, Jérémie Bigot, Elsa Cazelles,
    Audrey Bidet, Jean-Philippe Vial, Pierre-Yves Dumas, Aguirre Mimoun, "Low dimensional
    representation of multi-patient flow cytometry datasets using optimal transport for minimal
-   residual disease detection in leukemia", arXiv:2407.17329 (v1),
+   residual disease detection in leukemia", arXiv:2407.17329 (v3),
    https://arxiv.org/abs/2407.17329. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,12 +17,12 @@ public import Papers.arxiv_2407_17329.Defs
 import TauCeti.MeasureTheory.OptimalTransport.Wasserstein.Mixture.Basic
 
 /-!
-# Mean Measure Quantization and Varying-Weight Wasserstein Barycenters (`arXiv:2407.17329v1`)
+# Mean Measure Quantization and Varying-Weight Wasserstein Barycenters (`arXiv:2407.17329v3`)
 
 This module formalizes Section 2.4.2 and Proposition 1 of E. Gachon, J. Bigot, E. Cazelles, A.
 Bidet, J.-P. Vial, P.-Y. Dumas, and
 A. Mimoun, *Low dimensional representation of multi-patient flow cytometry datasets using optimal
-transport for minimal residual disease detection in leukemia* (`arXiv:2407.17329v1`).
+transport for minimal residual disease detection in leukemia* (`arXiv:2407.17329v3`).
 
 ## Main declarations
 
@@ -34,10 +34,16 @@ transport for minimal residual disease detection in leukemia* (`arXiv:2407.17329
 - `Papers.arxiv_2407_17329.prop1_inner_min_le`,
   `Papers.arxiv_2407_17329.prop1_inner_min_eq`:
   inner minimization over simplex weights $a \in (\Sigma_K)^N$ for fixed centers $x$.
-- `Papers.arxiv_2407_17329.prop1_min_eq`:
-  equivalence of the varying-weight $K$-support Wasserstein barycenter problem, injective
-  $K$-means quantization of the mean measure $\overline{\mu}$, and the squared $K$-point
-  $2$-Wasserstein quantization error of $\overline{\mu}$.
+- `Papers.arxiv_2407_17329.prop1_min_eq`,
+  `Papers.arxiv_2407_17329.prop1_min_eq_real`:
+  equivalence of the varying-weight $K$-support Wasserstein barycenter problem, unrestricted
+  extended-real $K$-means quantization of the mean measure $\overline{\mu}$ (as well as its
+  real-valued injective-center counterpart), and the squared $K$-point $2$-Wasserstein quantization
+  error of $\overline{\mu}$.
+- `Papers.arxiv_2407_17329.kMeansQuantizationEObj_const_eq_top`,
+  `Papers.arxiv_2407_17329.kMeansQuantizationObj_const_eq_zero`:
+  totalization contrast at duplicate centers ($2 \le K$), where closed Voronoi double-counting
+  makes `kMeansQuantizationEObj` equal `∞` while `.toReal` collapses `kMeansQuantizationObj` to `0`.
 - `Papers.arxiv_2407_17329.prop1_solution_injective`,
   `Papers.arxiv_2407_17329.prop1_solution_weights`:
   distinctness of optimal support points $x_1, \dots, x_K$ and characterization
@@ -51,7 +57,7 @@ transport for minimal residual disease detection in leukemia* (`arXiv:2407.17329
 All theorems are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -243,8 +249,8 @@ theorem voronoiQuantizationWeights_apply {d K : ℕ}
     (x : Fin K → EuclideanSpace ℝ (Fin d))
     (hK : 1 ≤ K) [IsProbabilityMeasure μ] (hμ : μ ≪ volume)
     (hx : Function.Injective x) (k : Fin K) :
-    (voronoiQuantizationWeights μ x hK hμ hx).weights k = (μ (voronoiCell x k)).toReal :=
-  Finsupp.equivFunOnFinite_symm_apply_apply (fun k ↦ (μ (voronoiCell x k)).toReal) k
+    (voronoiQuantizationWeights μ x hK hμ hx).weights k = (μ (voronoiCell x k)).toReal := by
+  exact Finsupp.equivFunOnFinite_symm_apply_apply (fun k ↦ (μ (voronoiCell x k)).toReal) k
 
 /-- Pushing `voronoiQuantizationWeights` through `discreteSimplexMeasure` yields
 `MeasureTheory.voronoiQuantizedMeasure` on `Finset.univ.image x`. -/
@@ -437,7 +443,9 @@ theorem prop1_inner_min_eq {d N K : ℕ} (hN : 1 ≤ N) (hK : 1 ≤ K)
       {v | ∃ a : Fin N → StdSimplex ℝ (Fin K), v = varyingWeightBarycenterObj μ a x} :=
     ⟨a₀, hatt.symm⟩
   refine ⟨hle, hatt, le_antisymm ?_ ?_⟩
-  · exact csInf_le ⟨0, fun _ ⟨a, hv⟩ ↦ hv ▸ (wasserstein2Sq_nonneg _ _).trans (hle a)⟩ hmem
+  · exact csInf_le ⟨0, fun _ ⟨a, hv⟩ ↦
+      hv ▸ (kMeansQuantizationObj_def (μ := μ) (x := x) ▸ wasserstein2Sq_nonneg _ _).trans (hle a)⟩
+      hmem
   · refine le_csInf ⟨kMeansQuantizationObj μ x, hmem⟩ ?_
     rintro _ ⟨a, rfl⟩
     exact hle a
@@ -446,10 +454,19 @@ end InnerMinimization
 
 section GlobalEquivalenceAndOptimality
 
-/-- Equivalence between the varying-weight $K$-support Wasserstein barycenter problem, injective
-$K$-means quantization of the mean measure $\overline{\mu}$, and the squared $K$-point
+private lemma exists_inj_centers {d K : ℕ} (hd : 1 ≤ d) :
+    ∃ x : Fin K → EuclideanSpace ℝ (Fin d), Function.Injective x := by
+  let e₀ : EuclideanSpace ℝ (Fin d) := EuclideanSpace.single ⟨0, by omega⟩ 1
+  have he₀ : e₀ ≠ 0 := fun h ↦ by
+    have h0 := congrArg (fun v : EuclideanSpace ℝ (Fin d) ↦ v ⟨0, by omega⟩) h
+    simp [e₀] at h0
+  exact ⟨fun k ↦ (k : ℝ) • e₀, fun i j hij ↦
+    Fin.ext (Nat.cast_injective (smul_left_injective ℝ he₀ hij))⟩
+
+/-- Real-valued equivalence between the varying-weight $K$-support Wasserstein barycenter problem,
+injective $K$-means quantization of the mean measure $\overline{\mu}$, and the squared $K$-point
 $2$-Wasserstein quantization error of $\overline{\mu}$. -/
-theorem prop1_min_eq {d N K : ℕ} (hd : 1 ≤ d) (hN : 1 ≤ N) (hK : 1 ≤ K)
+theorem prop1_min_eq_real {d N K : ℕ} (hd : 1 ≤ d) (hN : 1 ≤ N) (hK : 1 ≤ K)
     {μ : Fin N → Measure (EuclideanSpace ℝ (Fin d))} [∀ i, IsProbabilityMeasure (μ i)]
     (hμ : ∀ i, μ i ≪ volume) (hmom : ∀ i, TauCeti.HasFiniteMoment 2 (μ i)) :
     sInf {v | ∃ (a : Fin N → StdSimplex ℝ (Fin K))
@@ -466,13 +483,7 @@ theorem prop1_min_eq {d N K : ℕ} (hd : 1 ≤ d) (hN : 1 ≤ N) (hK : 1 ≤ K)
   let Q : ℝ := (TauCeti.wassersteinQuantizationError 2 K (meanMeasure μ)).toReal ^ 2
   have hmean_prob : IsProbabilityMeasure (meanMeasure μ) := isProbabilityMeasure_meanMeasure hN μ
   have hmean_mom : TauCeti.HasFiniteMoment 2 (meanMeasure μ) := hasFiniteMoment_meanMeasure hN hmom
-  let e₀ : EuclideanSpace ℝ (Fin d) := EuclideanSpace.single ⟨0, by omega⟩ 1
-  have he₀ : e₀ ≠ 0 := fun h ↦ by
-    have h0 := congrArg (fun v : EuclideanSpace ℝ (Fin d) ↦ v ⟨0, by omega⟩) h
-    simp [e₀] at h0
-  let x₀ : Fin K → EuclideanSpace ℝ (Fin d) := fun k ↦ (k : ℝ) • e₀
-  have hx₀ : Function.Injective x₀ := fun i j hij ↦
-    Fin.ext (Nat.cast_injective (smul_left_injective ℝ he₀ hij))
+  obtain ⟨x₀, hx₀⟩ := exists_inj_centers (K := K) hd
   have hVinj_ne : Vinj.Nonempty := ⟨kMeansQuantizationObj μ x₀, x₀, hx₀, rfl⟩
   have hVbary_bdd : BddBelow Vbary := ⟨0, fun _ ⟨a, x, hv⟩ ↦ by
     rw [hv, varyingWeightBarycenterObj_def]
@@ -489,10 +500,8 @@ theorem prop1_min_eq {d N K : ℕ} (hd : 1 ≤ d) (hN : 1 ≤ N) (hK : 1 ≤ K)
     have hS : (Finset.univ.image x).Nonempty := by
       have : Nonempty (Fin K) := ⟨⟨0, by omega⟩⟩
       exact Finset.univ_nonempty.image x
-    have hcard : (Finset.univ.image x).card ≤ K :=
-      Finset.card_image_le.trans (by simp)
-    exact (quantizationError_sq_le_voronoiQuantizedMeasure hS hcard hmean_mom).trans
-      (prop1_inner_min_le hN hK hmom a x)
+    exact (quantizationError_sq_le_voronoiQuantizedMeasure hS
+      (Finset.card_image_le.trans (by simp)) hmean_mom).trans (prop1_inner_min_le hN hK hmom a x)
   have hQ_eq := wassersteinQuantizationError_toReal_rpow_eq_iInf_card_eq_univ
     (by norm_num : (1 : ℝ) ≤ 2) hK
     ⟨Finset.univ.image x₀, by rw [Finset.card_image_of_injective _ hx₀, Finset.card_fin]⟩
@@ -511,8 +520,7 @@ theorem prop1_min_eq {d N K : ℕ} (hd : 1 ≤ d) (hN : 1 ≤ N) (hK : 1 ≤ K)
     have himg : Finset.univ.image x = S := by
       ext z
       simp only [Finset.mem_image, Finset.mem_univ, true_and, x]
-      refine ⟨fun ⟨k, hk⟩ ↦ hk ▸ (eqv k).2, fun hz ↦ ?_⟩
-      exact ⟨eqv.symm ⟨z, hz⟩, by simp⟩
+      exact ⟨fun ⟨k, hk⟩ ↦ hk ▸ (eqv k).2, fun hz ↦ ⟨eqv.symm ⟨z, hz⟩, by simp⟩⟩
     have hSne : S.Nonempty := Finset.card_pos.1 (by omega)
     refine ⟨x, hx, ?_⟩
     rw [← wasserstein2Sq_voronoiQuantizedMeasure_eq_kMeans hμ hx, himg, wasserstein2Sq_comm,
@@ -527,6 +535,180 @@ theorem prop1_min_eq {d N K : ℕ} (hd : 1 ≤ d) (hN : 1 ≤ N) (hK : 1 ≤ K)
     simp only [Real.rpow_two]
   have h1 : sInf Vbary = sInf Vinj := le_antisymm hVbary_le_Vinj (hVinj_le_Q.trans hQ_le_Vbary)
   exact ⟨h1, h1.trans (le_antisymm hVinj_le_Q (hQ_le_Vbary.trans hVbary_le_Vinj))⟩
+
+private lemma varyingWeightBarycenterEObj_eq_ofReal {d N K : ℕ} (hN : 1 ≤ N) (hK : 1 ≤ K)
+    {μ : Fin N → Measure (EuclideanSpace ℝ (Fin d))} [∀ i, IsProbabilityMeasure (μ i)]
+    (hmom : ∀ i, TauCeti.HasFiniteMoment 2 (μ i))
+    (a : Fin N → StdSimplex ℝ (Fin K)) (x : Fin K → EuclideanSpace ℝ (Fin d)) :
+    varyingWeightBarycenterEObj μ a x = ENNReal.ofReal (varyingWeightBarycenterObj μ a x) := by
+  have hterm_ne_top : ∀ i : Fin N,
+      TauCeti.wassersteinEDist 2 (discreteSimplexMeasure (a i) x) (μ i) ≠ ∞ := fun i ↦ by
+    have hp1 := isProbabilityMeasure_discreteSimplexMeasure (a i) x
+    exact (TauCeti.hasFiniteMoment_iff_wassersteinEDist_ne_top_of_hasFiniteMoment measurable_edist
+      (hasFiniteMoment_discreteSimplexMeasure hK (a i) x)).1 (hmom i)
+  rw [varyingWeightBarycenterEObj_def, varyingWeightBarycenterObj_def,
+    ENNReal.ofReal_mul (inv_nonneg.2 (Nat.cast_nonneg _)),
+    ENNReal.ofReal_inv_of_pos (Nat.cast_pos.2 hN), ENNReal.ofReal_natCast,
+    ENNReal.ofReal_sum_of_nonneg fun i _ ↦ wasserstein2Sq_nonneg _ _]
+  congr 1
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  rw [wasserstein2ESq_def, wasserstein2Sq_def,
+    ENNReal.ofReal_pow ENNReal.toReal_nonneg, ENNReal.ofReal_toReal (hterm_ne_top i)]
+
+/-- Proposition 1 (unrestricted extended-real form): equivalence between the varying-weight
+$K$-support Wasserstein barycenter problem, unrestricted $K$-means quantization of the mean
+measure $\overline{\mu}$ using the extended squared $2$-Wasserstein distance
+`wasserstein2ESq`, and the squared $K$-point $2$-Wasserstein quantization error of
+$\overline{\mu}$. -/
+theorem prop1_min_eq {d N K : ℕ} (hd : 1 ≤ d) (hN : 1 ≤ N) (hK : 1 ≤ K)
+    {μ : Fin N → Measure (EuclideanSpace ℝ (Fin d))} [∀ i, IsProbabilityMeasure (μ i)]
+    (hμ : ∀ i, μ i ≪ volume) (hmom : ∀ i, TauCeti.HasFiniteMoment 2 (μ i)) :
+    (⨅ (a : Fin N → StdSimplex ℝ (Fin K)) (x : Fin K → EuclideanSpace ℝ (Fin d)),
+        varyingWeightBarycenterEObj μ a x) =
+      (⨅ x : Fin K → EuclideanSpace ℝ (Fin d), kMeansQuantizationEObj μ x) ∧
+    (⨅ (a : Fin N → StdSimplex ℝ (Fin K)) (x : Fin K → EuclideanSpace ℝ (Fin d)),
+        varyingWeightBarycenterEObj μ a x) =
+      TauCeti.wassersteinQuantizationError 2 K (meanMeasure μ) ^ 2 := by
+  have hmean_prob : IsProbabilityMeasure (meanMeasure μ) := isProbabilityMeasure_meanMeasure hN μ
+  have hmean_mom : TauCeti.HasFiniteMoment 2 (meanMeasure μ) := hasFiniteMoment_meanMeasure hN hmom
+  have hq_ne_top : TauCeti.wassersteinQuantizationError 2 K (meanMeasure μ) ≠ ∞ := by
+    have h0p : IsProbabilityMeasure (Measure.dirac (0 : EuclideanSpace ℝ (Fin d))) := inferInstance
+    exact ne_top_of_le_ne_top
+      ((TauCeti.hasFiniteMoment_iff_wassersteinEDist_ne_top_of_hasFiniteMoment measurable_edist
+        hmean_mom).1 (TauCeti.hasFiniteMoment_dirac _ _))
+      (TauCeti.wassersteinQuantizationError_le h0p ⟨{0}, by simp [hK], by simp⟩)
+  let Q : ℝ≥0∞ := TauCeti.wassersteinQuantizationError 2 K (meanMeasure μ) ^ 2
+  have hQ_ofReal : ENNReal.ofReal
+      ((TauCeti.wassersteinQuantizationError 2 K (meanMeasure μ)).toReal ^ 2) = Q := by
+    rw [ENNReal.ofReal_pow ENNReal.toReal_nonneg, ENNReal.ofReal_toReal hq_ne_top]
+  have hreal := prop1_min_eq_real hd hN hK hμ hmom
+  have hVbary_bdd : BddBelow {v | ∃ (a : Fin N → StdSimplex ℝ (Fin K))
+      (x : Fin K → EuclideanSpace ℝ (Fin d)), v = varyingWeightBarycenterObj μ a x} :=
+    ⟨0, fun _ ⟨a, x, hv⟩ ↦ hv ▸ varyingWeightBarycenterObj_def _ _ _ ▸ mul_nonneg
+      (inv_nonneg.2 (Nat.cast_nonneg _)) (Finset.sum_nonneg fun i _ ↦ wasserstein2Sq_nonneg _ _)⟩
+  have hQ_le_LHS : Q ≤ ⨅ (a : Fin N → StdSimplex ℝ (Fin K))
+      (x : Fin K → EuclideanSpace ℝ (Fin d)), varyingWeightBarycenterEObj μ a x := by
+    refine le_iInf₂ fun a x ↦ ?_
+    rw [varyingWeightBarycenterEObj_eq_ofReal hN hK hmom a x, ← hQ_ofReal]
+    exact ENNReal.ofReal_le_ofReal (hreal.2 ▸ csInf_le hVbary_bdd ⟨a, x, rfl⟩)
+  obtain ⟨x₀, hx₀⟩ := exists_inj_centers (K := K) hd
+  have hVinj_ne : ({v | ∃ x : Fin K → EuclideanSpace ℝ (Fin d),
+      Function.Injective x ∧ v = kMeansQuantizationObj μ x} : Set ℝ).Nonempty :=
+    ⟨_, x₀, hx₀, rfl⟩
+  have hVinj_bdd : BddBelow {v | ∃ x : Fin K → EuclideanSpace ℝ (Fin d),
+      Function.Injective x ∧ v = kMeansQuantizationObj μ x} :=
+    ⟨0, fun _ ⟨x, _, hv⟩ ↦ hv ▸ kMeansQuantizationObj_def μ x ▸ wasserstein2Sq_nonneg _ _⟩
+  have happrox : ∀ {ε : ℝ≥0}, 0 < ε → ∃ (x : Fin K → EuclideanSpace ℝ (Fin d))
+      (hx : Function.Injective x),
+      varyingWeightBarycenterEObj μ
+        (fun i ↦ voronoiQuantizationWeights (μ i) x hK (hμ i) hx) x ≤ Q + (ε : ℝ≥0∞) ∧
+      kMeansQuantizationEObj μ x ≤ Q + (ε : ℝ≥0∞) := by
+    intro ε hε
+    have hlt : sInf {v | ∃ x : Fin K → EuclideanSpace ℝ (Fin d),
+        Function.Injective x ∧ v = kMeansQuantizationObj μ x} <
+        (TauCeti.wassersteinQuantizationError 2 K (meanMeasure μ)).toReal ^ 2 + (ε : ℝ) := by
+      rw [← hreal.1, hreal.2]; linarith [show (0 : ℝ) < ε from hε]
+    rcases (csInf_lt_iff hVinj_bdd hVinj_ne).1 hlt with ⟨_, ⟨x, hx, hv⟩, hx_lt⟩
+    subst hv
+    have hbound : ENNReal.ofReal (kMeansQuantizationObj μ x) ≤ Q + (ε : ℝ≥0∞) := by
+      rw [← hQ_ofReal, ← ENNReal.ofReal_coe_nnreal,
+        ← ENNReal.ofReal_add (sq_nonneg _) (NNReal.coe_nonneg ε)]
+      exact ENNReal.ofReal_le_ofReal hx_lt.le
+    have hS : (Finset.univ.image x).Nonempty := by
+      have : Nonempty (Fin K) := ⟨⟨0, by omega⟩⟩; exact Finset.univ_nonempty.image x
+    have hq_prob := isProbabilityMeasure_voronoiQuantizedMeasure (μ := meanMeasure μ)
+      MeasurableSet.univ hS (by simp)
+    have hq_mom : TauCeti.HasFiniteMoment 2
+        (voronoiQuantizedMeasure Set.univ (Finset.univ.image x) (meanMeasure μ)) :=
+      TauCeti.hasFiniteMoment_of_ae_mem_finset (s := Finset.univ.image x) hS.choose
+        (mem_ae_iff.2 (voronoiQuantizedMeasure_compl_eq_zero Set.univ _ _))
+    have hfin : TauCeti.wassersteinEDist 2 (∑ k : Fin K, meanMeasure μ (voronoiCell x k) •
+        Measure.dirac (x k)) (meanMeasure μ) ≠ ∞ := by
+      rw [sum_voronoiCell_dirac_eq_voronoiQuantizedMeasure (meanMeasure_absolutelyContinuous hμ) hx]
+      exact (TauCeti.hasFiniteMoment_iff_wassersteinEDist_ne_top_of_hasFiniteMoment measurable_edist
+        hq_mom).1 hmean_mom
+    refine ⟨x, hx, ?_, ?_⟩
+    · rwa [varyingWeightBarycenterEObj_eq_ofReal hN hK hmom _ x,
+        (prop1_inner_min_eq hN hK hμ hmom hx).2.1]
+    · have hkm : kMeansQuantizationEObj μ x = ENNReal.ofReal (kMeansQuantizationObj μ x) := by
+        rw [kMeansQuantizationEObj_def, wasserstein2ESq_def, kMeansQuantizationObj_def,
+          wasserstein2Sq_def, ENNReal.ofReal_pow ENNReal.toReal_nonneg, ENNReal.ofReal_toReal hfin]
+      exact hkm ▸ hbound
+  have hLHS_le_Q : (⨅ (a : Fin N → StdSimplex ℝ (Fin K))
+      (x : Fin K → EuclideanSpace ℝ (Fin d)), varyingWeightBarycenterEObj μ a x) ≤ Q :=
+    ENNReal.le_of_forall_pos_le_add fun ε hε _ ↦ by
+      obtain ⟨x, hx, hle, _⟩ := happrox hε
+      let a₀ := fun i ↦ voronoiQuantizationWeights (μ i) x hK (hμ i) hx
+      exact ((iInf_le (fun a ↦ ⨅ x', varyingWeightBarycenterEObj μ a x') a₀).trans
+        (iInf_le _ x)).trans hle
+  have hRHS_le_Q :
+      (⨅ x : Fin K → EuclideanSpace ℝ (Fin d), kMeansQuantizationEObj μ x) ≤ Q :=
+    ENNReal.le_of_forall_pos_le_add fun ε hε _ ↦ by
+      obtain ⟨x, _, _, hle⟩ := happrox hε; exact (iInf_le _ x).trans hle
+  have hQ_le_RHS :
+      Q ≤ ⨅ x : Fin K → EuclideanSpace ℝ (Fin d), kMeansQuantizationEObj μ x := by
+    refine le_iInf fun x ↦ ?_
+    let ν : Measure (EuclideanSpace ℝ (Fin d)) :=
+      ∑ k : Fin K, meanMeasure μ (voronoiCell x k) • Measure.dirac (x k)
+    rw [kMeansQuantizationEObj_def, wasserstein2ESq_def]
+    by_cases htop : TauCeti.wassersteinEDist 2 ν (meanMeasure μ) = ∞
+    · dsimp only [ν] at htop; rw [htop]; simp
+    · have hcomm : TauCeti.wassersteinEDist 2 (meanMeasure μ) ν ≠ ∞ := by
+        rwa [TauCeti.wassersteinEDist_comm measurable_edist]
+      have hprob_ν : IsProbabilityMeasure ν :=
+        TauCeti.isProbabilityMeasure_right_of_wassersteinEDist_ne_top hcomm
+      have hsupp_ν : ν ((Finset.univ.image x : Finset _) : Set _)ᶜ = 0 := by
+        dsimp only [ν]
+        rw [finset_sum_measure_apply]
+        refine Finset.sum_eq_zero fun k _ ↦ ?_
+        rw [smul_apply, Measure.dirac_apply' _ (Finset.univ.image x).measurableSet.compl,
+          indicator_of_notMem (by simp), smul_eq_mul, mul_zero]
+      exact pow_le_pow_left' ((TauCeti.wassersteinQuantizationError_le hprob_ν
+        ⟨Finset.univ.image x, Finset.card_image_le.trans (by simp), hsupp_ν⟩).trans_eq
+        (TauCeti.wassersteinEDist_comm measurable_edist 2 _ _)) 2
+  have hLHS_eq_Q : (⨅ (a : Fin N → StdSimplex ℝ (Fin K))
+      (x : Fin K → EuclideanSpace ℝ (Fin d)), varyingWeightBarycenterEObj μ a x) = Q :=
+    le_antisymm hLHS_le_Q hQ_le_LHS
+  exact ⟨hLHS_eq_Q.trans (le_antisymm hQ_le_RHS hRHS_le_Q), hLHS_eq_Q⟩
+
+/-- When `2 ≤ K` and all centers coincide at a single point `c`, closed Voronoi cells double-count
+the entire mean measure so `kMeansQuantizationEObj μ (fun _ ↦ c) = ∞`. -/
+theorem kMeansQuantizationEObj_const_eq_top {d N K : ℕ} (hN : 1 ≤ N) (hK : 2 ≤ K)
+    {μ : Fin N → Measure (EuclideanSpace ℝ (Fin d))} [∀ i, IsProbabilityMeasure (μ i)]
+    (c : EuclideanSpace ℝ (Fin d)) :
+    kMeansQuantizationEObj μ (fun _ : Fin K ↦ c) = ∞ := by
+  have hmean_prob : IsProbabilityMeasure (meanMeasure μ) := isProbabilityMeasure_meanMeasure hN μ
+  let ν : Measure (EuclideanSpace ℝ (Fin d)) :=
+    ∑ k : Fin K, meanMeasure μ (voronoiCell (fun _ : Fin K ↦ c) k) • Measure.dirac c
+  have hmass : ν Set.univ = (K : ℝ≥0∞) := by
+    dsimp only [ν]
+    rw [finset_sum_measure_apply]
+    have hcell : ∀ k : Fin K, voronoiCell (fun _ : Fin K ↦ c) k = Set.univ := fun k ↦ by
+      ext z; simp
+    simp [hcell, measure_univ]
+  have hne : TauCeti.wassersteinEDist 2 ν (meanMeasure μ) = ∞ := by
+    by_contra hfin
+    have hcomm : TauCeti.wassersteinEDist 2 (meanMeasure μ) ν ≠ ∞ := by
+      rwa [TauCeti.wassersteinEDist_comm measurable_edist]
+    have hprob_ν := TauCeti.isProbabilityMeasure_right_of_wassersteinEDist_ne_top hcomm
+    have hK1 : K = 1 := by simpa using hmass.symm.trans hprob_ν.measure_univ
+    omega
+  rw [kMeansQuantizationEObj_def, wasserstein2ESq_def, hne]; simp
+
+/-- Because `wasserstein2Sq` truncates `∞` to `0` via `ENNReal.toReal`, the real-valued objective
+`kMeansQuantizationObj` collapses to `0` at any constant center tuple when `2 ≤ K`. -/
+theorem kMeansQuantizationObj_const_eq_zero {d N K : ℕ} (hN : 1 ≤ N) (hK : 2 ≤ K)
+    {μ : Fin N → Measure (EuclideanSpace ℝ (Fin d))} [∀ i, IsProbabilityMeasure (μ i)]
+    (c : EuclideanSpace ℝ (Fin d)) :
+    kMeansQuantizationObj μ (fun _ : Fin K ↦ c) = 0 := by
+  have htop := kMeansQuantizationEObj_const_eq_top hN hK (μ := μ) c
+  rw [kMeansQuantizationEObj_def, wasserstein2ESq_def] at htop
+  have hed : TauCeti.wassersteinEDist 2
+      (∑ k : Fin K, meanMeasure μ (voronoiCell (fun _ : Fin K ↦ c) k) • Measure.dirac c)
+      (meanMeasure μ) = ∞ := by
+    by_contra hfin
+    exact absurd htop (ENNReal.pow_ne_top hfin)
+  rw [kMeansQuantizationObj_def, wasserstein2Sq_def, hed]; simp
 
 /-- Any global minimizer $(a, x)$ of `varyingWeightBarycenterObj μ` over
 $(\Sigma_K)^N \times (\mathbb{R}^d)^K$ has pairwise distinct support points $x_1, \dots, x_K$. -/
@@ -551,7 +733,7 @@ theorem prop1_solution_injective {d N K : ℕ} (hd : 1 ≤ d) (hN : 1 ≤ N) (hK
   have hmean_prob : IsProbabilityMeasure (meanMeasure μ) := isProbabilityMeasure_meanMeasure hN μ
   have hmean_ac : meanMeasure μ ≪ volume := meanMeasure_absolutelyContinuous hμ
   have hmean_mom : TauCeti.HasFiniteMoment 2 (meanMeasure μ) := hasFiniteMoment_meanMeasure hN hmom
-  have hVbary_eq_Q := (prop1_min_eq hd hN hK hμ hmom).2
+  have hVbary_eq_Q := (prop1_min_eq_real hd hN hK hμ hmom).2
   have hmem_ax : varyingWeightBarycenterObj μ a x ∈
       {v | ∃ (a' : Fin N → StdSimplex ℝ (Fin K))
         (x' : Fin K → EuclideanSpace ℝ (Fin d)), v = varyingWeightBarycenterObj μ a' x'} :=
@@ -934,13 +1116,9 @@ private lemma isProbabilityMeasure_halfBallMeasure (c : EuclideanSpace ℝ (Fin 
   exact ENNReal.inv_mul_cancel hpos htop
 
 private lemma halfBallMeasure_absolutelyContinuous (c : EuclideanSpace ℝ (Fin 2)) :
-    halfBallMeasure c ≪ volume := by
-  intro s hs
+    halfBallMeasure c ≪ volume := fun s hs ↦ by
   simp only [halfBallMeasure, smul_apply, smul_eq_mul]
-  have hres0 : (volume.restrict (Metric.ball c (1 / 2 : ℝ))) s = 0 :=
-    le_antisymm ((Measure.restrict_apply_le (Metric.ball c (1 / 2 : ℝ)) s).trans (le_of_eq hs))
-      zero_le
-  rw [hres0, mul_zero]
+  rw [le_antisymm ((Measure.restrict_apply_le _ _).trans hs.le) zero_le, mul_zero]
 
 private lemma halfBallMeasure_compl_ball_eq_zero (c : EuclideanSpace ℝ (Fin 2)) :
     halfBallMeasure c (Metric.ball c (1 / 2 : ℝ))ᶜ = 0 := by
@@ -955,39 +1133,29 @@ private lemma hasFiniteMoment_halfBallMeasure (c : EuclideanSpace ℝ (Fin 2)) :
 private lemma integral_sq_halfBallMeasure_le (c : EuclideanSpace ℝ (Fin 2)) :
     ∫ y, dist y c ^ 2 ∂(halfBallMeasure c) ≤ 1 / 4 := by
   have hprob := isProbabilityMeasure_halfBallMeasure c
-  have hmom := hasFiniteMoment_halfBallMeasure c
   have hint : Integrable (fun y ↦ dist y c ^ 2) (halfBallMeasure c) := by
-    simpa only [Real.rpow_two] using
-      integrable_dist_rpow_of_hasFiniteMoment hmom zero_le_two (by simp) c
+    simpa only [Real.rpow_two] using integrable_dist_rpow_of_hasFiniteMoment
+      (hasFiniteMoment_halfBallMeasure c) zero_le_two (by simp) c
   have hae : ∀ᵐ y ∂(halfBallMeasure c), dist y c ^ 2 ≤ 1 / 4 := by
     filter_upwards [mem_ae_iff.2 (halfBallMeasure_compl_ball_eq_zero c)] with y hy
     rw [Metric.mem_ball] at hy
-    have h1 : dist y c ^ 2 ≤ (1 / 2 : ℝ) ^ 2 :=
-      (sq_le_sq₀ dist_nonneg (by norm_num)).2 hy.le
-    linarith
-  calc
-    ∫ y, dist y c ^ 2 ∂(halfBallMeasure c)
-        ≤ ∫ _ : EuclideanSpace ℝ (Fin 2), (1 / 4 : ℝ) ∂(halfBallMeasure c) :=
-          integral_mono_ae hint (integrable_const _) hae
-    _ = 1 / 4 := by simp
+    linarith [(sq_le_sq₀ dist_nonneg (by norm_num)).2 hy.le]
+  exact (integral_mono_ae hint (integrable_const _) hae).trans_eq (by simp)
 
 private lemma map_add_halfBallMeasure_zero (c : EuclideanSpace ℝ (Fin 2)) :
     (halfBallMeasure 0).map (fun y ↦ y + c) = halfBallMeasure c := by
   have hmp : MeasurePreserving (fun y : EuclideanSpace ℝ (Fin 2) ↦ y + c) volume volume :=
     measurePreserving_add_right volume c
-  have hvol :
-      volume (Metric.ball c (1 / 2 : ℝ)) =
-        volume (Metric.ball (0 : EuclideanSpace ℝ (Fin 2)) (1 / 2 : ℝ)) := by
+  have hvol : volume (Metric.ball c (1 / 2 : ℝ)) =
+      volume (Metric.ball (0 : EuclideanSpace ℝ (Fin 2)) (1 / 2 : ℝ)) := by
     have hpre : (fun y : EuclideanSpace ℝ (Fin 2) ↦ y + c) ⁻¹' Metric.ball c (1 / 2 : ℝ) =
         Metric.ball (0 : EuclideanSpace ℝ (Fin 2)) (1 / 2 : ℝ) := by
       ext y; simp [Metric.mem_ball, dist_eq_norm]
     rw [← hpre, hmp.measure_preimage Metric.isOpen_ball.measurableSet.nullMeasurableSet]
-  have hmeas_add : Measurable (fun y : EuclideanSpace ℝ (Fin 2) ↦ y + c) :=
-    measurable_add_const c
   refine Measure.ext fun s hs ↦ ?_
-  rw [Measure.map_apply hmeas_add hs]
+  rw [Measure.map_apply (measurable_add_const c) hs]
   simp only [halfBallMeasure, smul_apply, smul_eq_mul,
-    Measure.restrict_apply (hmeas_add hs), Measure.restrict_apply hs, hvol]
+    Measure.restrict_apply (measurable_add_const c hs), Measure.restrict_apply hs, hvol]
   congr 1
   have hpre : (fun y : EuclideanSpace ℝ (Fin 2) ↦ y + c) ⁻¹' s ∩
       Metric.ball (0 : EuclideanSpace ℝ (Fin 2)) (1 / 2 : ℝ) =
@@ -998,16 +1166,11 @@ private lemma map_add_halfBallMeasure_zero (c : EuclideanSpace ℝ (Fin 2)) :
 private lemma integral_sq_halfBallMeasure_eq_zero_center (c : EuclideanSpace ℝ (Fin 2)) :
     ∫ y, dist y c ^ 2 ∂(halfBallMeasure c) =
       ∫ y, dist y (0 : EuclideanSpace ℝ (Fin 2)) ^ 2 ∂(halfBallMeasure 0) := by
-  have hmeas_add : Measurable (fun y : EuclideanSpace ℝ (Fin 2) ↦ y + c) :=
-    measurable_add_const c
-  have hmap :
-      ∫ y, dist y c ^ 2 ∂((halfBallMeasure 0).map (fun y ↦ y + c)) =
-        ∫ y, dist (y + c) c ^ 2 ∂(halfBallMeasure 0) :=
-    integral_map hmeas_add.aemeasurable
-      ((continuous_id.dist continuous_const).pow 2).aestronglyMeasurable
-  rw [← map_add_halfBallMeasure_zero c, hmap]
-  refine integral_congr_ae (ae_of_all _ fun y ↦ ?_)
-  simp [dist_eq_norm]
+  have hf : AEStronglyMeasurable (fun y : EuclideanSpace ℝ (Fin 2) ↦ dist y c ^ 2)
+      ((halfBallMeasure 0).map (fun y ↦ y + c)) :=
+    ((continuous_id.dist continuous_const).pow 2).aestronglyMeasurable
+  rw [← map_add_halfBallMeasure_zero c, integral_map (measurable_add_const c).aemeasurable hf]
+  exact integral_congr_ae (ae_of_all _ fun y ↦ by simp [dist_eq_norm])
 
 private lemma integral_sq_halfBallMeasure_ge_center (c z : EuclideanSpace ℝ (Fin 2)) :
     ∫ y, dist y c ^ 2 ∂(halfBallMeasure c) ≤ ∫ y, dist y z ^ 2 ∂(halfBallMeasure c) := by
@@ -1028,13 +1191,11 @@ private lemma integral_sq_halfBallMeasure_ge_center (c z : EuclideanSpace ℝ (F
           Metric.ball (0 : EuclideanSpace ℝ (Fin 2)) (1 / 2 : ℝ) =
           (-1 : ℝ) • (s ∩ Metric.ball (0 : EuclideanSpace ℝ (Fin 2)) (1 / 2 : ℝ)) := by
         ext y; simp [Metric.mem_ball, dist_eq_norm]
-      rw [hpre, Measure.addHaar_smul]
-      simp
+      rw [hpre, Measure.addHaar_smul]; simp
     have hint_id :
         Integrable (fun y : EuclideanSpace ℝ (Fin 2) ↦ ⟪y, w⟫_ℝ) (halfBallMeasure 0) := by
-      have hid : Integrable (fun y : EuclideanSpace ℝ (Fin 2) ↦ y) (halfBallMeasure 0) :=
-        hmom0.memLp_id.integrable one_le_two
-      simpa [innerSL_apply_apply, real_inner_comm] using (innerSL ℝ w).integrable_comp hid
+      simpa [innerSL_apply_apply, real_inner_comm] using
+        (innerSL ℝ w).integrable_comp (hmom0.memLp_id.integrable one_le_two)
     have hinner0 : ∫ y, ⟪y, w⟫_ℝ ∂(halfBallMeasure 0) = 0 := by
       have h1 : ∫ y, ⟪y, w⟫_ℝ ∂(halfBallMeasure 0) =
           ∫ y, ⟪-y, w⟫_ℝ ∂(halfBallMeasure 0) := by
@@ -1059,14 +1220,11 @@ private lemma integral_sq_halfBallMeasure_ge_center (c z : EuclideanSpace ℝ (F
     simp only [dist_zero_right, integral_const, measureReal_def, measure_univ,
       ENNReal.toReal_one, smul_eq_mul, one_mul]
     linarith [sq_nonneg ‖w‖]
-  have hmeas_add : Measurable (fun y : EuclideanSpace ℝ (Fin 2) ↦ y + c) :=
-    measurable_add_const c
-  have hmap :
-      ∫ y, dist y z ^ 2 ∂((halfBallMeasure 0).map (fun y ↦ y + c)) =
-        ∫ y, dist (y + c) z ^ 2 ∂(halfBallMeasure 0) :=
-    integral_map hmeas_add.aemeasurable
-      ((continuous_id.dist continuous_const).pow 2).aestronglyMeasurable
-  rw [integral_sq_halfBallMeasure_eq_zero_center, ← map_add_halfBallMeasure_zero c, hmap]
+  have hf : AEStronglyMeasurable (fun y : EuclideanSpace ℝ (Fin 2) ↦ dist y z ^ 2)
+      ((halfBallMeasure 0).map (fun y ↦ y + c)) :=
+    ((continuous_id.dist continuous_const).pow 2).aestronglyMeasurable
+  rw [integral_sq_halfBallMeasure_eq_zero_center, ← map_add_halfBallMeasure_zero c,
+    integral_map (measurable_add_const c).aemeasurable hf]
   refine (h0_ge (z - c)).trans_eq (integral_congr_ae (ae_of_all _ fun y ↦ ?_))
   simp [dist_eq_norm, sub_sub_eq_add_sub, add_sub_right_comm]
 
@@ -1088,10 +1246,8 @@ theorem prop1_nonvacuity_witness :
       (∀ i k, (a i).weights k = (μ i (voronoiCell x k)).toReal) := by
   let c₀ : EuclideanSpace ℝ (Fin 2) := 0
   let c₁ : EuclideanSpace ℝ (Fin 2) := EuclideanSpace.single 0 7
-  have hprob0 : IsProbabilityMeasure (halfBallMeasure c₀) :=
-    isProbabilityMeasure_halfBallMeasure c₀
-  have hprob1 : IsProbabilityMeasure (halfBallMeasure c₁) :=
-    isProbabilityMeasure_halfBallMeasure c₁
+  have hprob0 := isProbabilityMeasure_halfBallMeasure c₀
+  have hprob1 := isProbabilityMeasure_halfBallMeasure c₁
   let μ : Fin 2 → Measure (EuclideanSpace ℝ (Fin 2)) :=
     fun i ↦ if i = 0 then halfBallMeasure c₀ else halfBallMeasure c₁
   have hprob : ∀ i, IsProbabilityMeasure (μ i) := fun i ↦ by
@@ -1100,84 +1256,58 @@ theorem prop1_nonvacuity_witness :
     fin_cases i <;> simp [μ, halfBallMeasure_absolutelyContinuous]
   have hmom : ∀ i, TauCeti.HasFiniteMoment 2 (μ i) := fun i ↦ by
     fin_cases i <;> simp [μ, hasFiniteMoment_halfBallMeasure]
-  have hdist01 : dist c₀ c₁ = 7 := by
-    simp [c₀, c₁, dist_eq_norm, PiLp.norm_single]
-  have hne : μ 0 ≠ μ 1 := by
-    intro heq
+  have hdist01 : dist c₀ c₁ = 7 := by simp [c₀, c₁, dist_eq_norm, PiLp.norm_single]
+  have hne : μ 0 ≠ μ 1 := fun heq ↦ by
     have h0 : μ 0 (Metric.ball c₀ (1 / 2 : ℝ)) = 1 := by
       simp only [μ, ↓reduceIte]
       exact (prob_compl_eq_zero_iff Metric.isOpen_ball.measurableSet).1
         (halfBallMeasure_compl_ball_eq_zero c₀)
-    have hdisj : Disjoint (Metric.ball c₀ (1 / 2 : ℝ)) (Metric.ball c₁ (1 / 2 : ℝ)) := by
-      refine Set.disjoint_left.2 fun y hy0 hy1 ↦ ?_
-      rw [Metric.mem_ball] at hy0 hy1
-      have htri : dist c₀ c₁ ≤ dist c₀ y + dist y c₁ := dist_triangle c₀ y c₁
-      rw [dist_comm c₀ y] at htri
-      linarith
+    have hdisj : Disjoint (Metric.ball c₀ (1 / 2 : ℝ)) (Metric.ball c₁ (1 / 2 : ℝ)) :=
+      Set.disjoint_left.2 fun y hy0 hy1 ↦ by
+        rw [Metric.mem_ball] at hy0 hy1
+        have htri := dist_triangle c₀ y c₁; rw [dist_comm c₀ y] at htri; linarith
     have h1 : μ 1 (Metric.ball c₀ (1 / 2 : ℝ)) = 0 := by
       simp only [μ, one_ne_zero, ↓reduceIte]
       exact measure_mono_null (fun _ hy ↦ Set.disjoint_left.1 hdisj hy)
         (halfBallMeasure_compl_ball_eq_zero c₁)
-    rw [heq, h1] at h0
-    exact zero_ne_one h0
+    rw [heq, h1] at h0; exact zero_ne_one h0
   let x : Fin 2 → EuclideanSpace ℝ (Fin 2) := fun k ↦ if k = 0 then c₀ else c₁
-  have hx : Function.Injective x := by
-    intro i j hij
+  have hx : Function.Injective x := fun i j hij ↦ by
     fin_cases i <;> fin_cases j
     · rfl
-    · have hc : c₀ = c₁ := hij
-      exact absurd (congrArg (dist c₀) hc) (by simp [hdist01])
-    · have hc : c₁ = c₀ := hij
-      exact absurd (congrArg (dist c₀) hc.symm) (by simp [hdist01])
+    · change c₀ = c₁ at hij
+      exact absurd (congrArg (dist c₀) hij) (by simp [hdist01])
+    · change c₁ = c₀ at hij
+      exact absurd (congrArg (dist c₀) hij.symm) (by simp [hdist01])
     · rfl
   let a : Fin 2 → StdSimplex ℝ (Fin 2) :=
     fun i ↦ voronoiQuantizationWeights (μ i) x (by omega) (hμ i) hx
   have hx0 : x 0 = c₀ := by simp [x]
-  have hx1 : x 1 = c₁ := by
-    change (if (1 : Fin 2) = 0 then c₀ else c₁) = c₁
-    simp
-  have hball0_sub : Metric.ball c₀ (1 / 2 : ℝ) ⊆ voronoiCell x 0 := by
-    intro y hy
-    rw [Metric.mem_ball] at hy
-    rw [mem_voronoiCell_iff]
+  have hx1 : x 1 = c₁ := by simp [x]
+  have hball_sub : ∀ (c c' : EuclideanSpace ℝ (Fin 2)) (k : Fin 2),
+      x k = c → x (1 - k) = c' → dist c c' = 7 →
+      Metric.ball c (1 / 2 : ℝ) ⊆ voronoiCell x k := by
+    intro c c' k hxk hxnk hcc' y hy
+    rw [Metric.mem_ball] at hy; rw [mem_voronoiCell_iff]
     intro k'
-    fin_cases k'
+    have hk_cases : k' = k ∨ k' = 1 - k := by fin_cases k <;> fin_cases k' <;> decide
+    rcases hk_cases with rfl | rfl
     · exact le_rfl
-    · change ‖y - x 0‖ ^ 2 ≤ ‖y - x 1‖ ^ 2
-      rw [hx0, hx1, ← dist_eq_norm, ← dist_eq_norm]
-      have htri : dist c₀ c₁ ≤ dist c₀ y + dist y c₁ := dist_triangle c₀ y c₁
-      rw [dist_comm c₀ y] at htri
+    · rw [← dist_eq_norm, ← dist_eq_norm, hxk, hxnk]
+      have htri := dist_triangle c y c'; rw [dist_comm c y] at htri
       exact (sq_le_sq₀ dist_nonneg dist_nonneg).2 (by linarith)
-  have hball1_sub : Metric.ball c₁ (1 / 2 : ℝ) ⊆ voronoiCell x 1 := by
-    intro y hy
-    rw [Metric.mem_ball] at hy
-    rw [mem_voronoiCell_iff]
-    intro k'
-    fin_cases k'
-    · change ‖y - x 1‖ ^ 2 ≤ ‖y - x 0‖ ^ 2
-      rw [hx0, hx1, ← dist_eq_norm, ← dist_eq_norm]
-      have htri : dist c₀ c₁ ≤ dist c₀ y + dist y c₁ := dist_triangle c₀ y c₁
-      rw [dist_comm c₀ y] at htri
-      exact (sq_le_sq₀ dist_nonneg dist_nonneg).2 (by linarith)
-    · exact le_rfl
-  have hm00 : μ 0 (voronoiCell x 0) = 1 :=
-    le_antisymm prob_le_one <| by
-      have hb : μ 0 (Metric.ball c₀ (1 / 2 : ℝ)) = 1 := by
-        simp only [μ, ↓reduceIte]
-        exact (prob_compl_eq_zero_iff Metric.isOpen_ball.measurableSet).1
-          (halfBallMeasure_compl_ball_eq_zero c₀)
-      exact hb.symm.trans_le (measure_mono hball0_sub)
+  have hm00 : μ 0 (voronoiCell x 0) = 1 := le_antisymm prob_le_one <|
+    ((prob_compl_eq_zero_iff Metric.isOpen_ball.measurableSet).1
+      (by simpa [μ] using halfBallMeasure_compl_ball_eq_zero c₀)).symm.trans_le
+      (measure_mono (hball_sub c₀ c₁ 0 hx0 hx1 hdist01))
   have hm01 : μ 0 (voronoiCell x 1) = 0 := by
     have hsum := sum_voronoiCell_measure_eq_one (by omega : 1 ≤ 2) (hμ 0) hx
     rw [Fin.sum_univ_two, hm00] at hsum
     exact (ENNReal.add_right_inj ENNReal.one_ne_top).1 (hsum.trans (add_zero 1).symm)
-  have hm11 : μ 1 (voronoiCell x 1) = 1 :=
-    le_antisymm prob_le_one <| by
-      have hb : μ 1 (Metric.ball c₁ (1 / 2 : ℝ)) = 1 := by
-        simp only [μ, one_ne_zero, ↓reduceIte]
-        exact (prob_compl_eq_zero_iff Metric.isOpen_ball.measurableSet).1
-          (halfBallMeasure_compl_ball_eq_zero c₁)
-      exact hb.symm.trans_le (measure_mono hball1_sub)
+  have hm11 : μ 1 (voronoiCell x 1) = 1 := le_antisymm prob_le_one <|
+    ((prob_compl_eq_zero_iff Metric.isOpen_ball.measurableSet).1
+      (by simpa [μ] using halfBallMeasure_compl_ball_eq_zero c₁)).symm.trans_le
+      (measure_mono (hball_sub c₁ c₀ 1 hx1 hx0 (dist_comm c₀ c₁ ▸ hdist01)))
   have hm10 : μ 1 (voronoiCell x 0) = 0 := by
     have hsum := sum_voronoiCell_measure_eq_one (by omega : 1 ≤ 2) (hμ 1) hx
     rw [Fin.sum_univ_two, hm11, add_comm] at hsum
@@ -1211,47 +1341,31 @@ theorem prop1_nonvacuity_witness :
       ENNReal.toReal_inv, Nat.cast_two, ENNReal.toReal_ofNat, smul_eq_mul, Fin.sum_univ_two]
     have hμ0 : μ 0 = halfBallMeasure c₀ := rfl
     have hμ1 : μ 1 = halfBallMeasure c₁ := by
-      dsimp only [μ]
-      exact ite_eq_right_iff.mpr fun h ↦ absurd h (by decide)
+      dsimp only [μ]; exact ite_eq_right_iff.mpr fun h ↦ absurd h (by decide)
     rw [hμ0, hμ1, hx0, hx1]
     have hadd : ∀ (k : Fin 2) (z : EuclideanSpace ℝ (Fin 2)),
         ∫ y in voronoiCell x k, dist y z ^ 2 ∂(halfBallMeasure c₀ + halfBallMeasure c₁) =
           ∫ y in voronoiCell x k, dist y z ^ 2 ∂(halfBallMeasure c₀) +
-            ∫ y in voronoiCell x k, dist y z ^ 2 ∂(halfBallMeasure c₁) := by
-      intro k z
-      rw [Measure.restrict_add]
-      refine integral_add_measure ?_ ?_
-      · have hint_rpow :=
-          integrable_dist_rpow_of_hasFiniteMoment (hasFiniteMoment_halfBallMeasure c₀) zero_le_two
-            (by simp) z
-        simp only [Real.rpow_two] at hint_rpow
-        exact hint_rpow.integrableOn
-      · have hint_rpow :=
-          integrable_dist_rpow_of_hasFiniteMoment (hasFiniteMoment_halfBallMeasure c₁) zero_le_two
-            (by simp) z
-        simp only [Real.rpow_two] at hint_rpow
-        exact hint_rpow.integrableOn
-    rw [hadd 0 c₀, hadd 1 c₁]
-    have h0_zero : ∫ y in voronoiCell x 1, dist y c₁ ^ 2 ∂(halfBallMeasure c₀) = 0 :=
-      setIntegral_measure_zero _ (hμ0 ▸ hm01)
-    have h1_zero : ∫ y in voronoiCell x 0, dist y c₀ ^ 2 ∂(halfBallMeasure c₁) = 0 :=
-      setIntegral_measure_zero _ (hμ1 ▸ hm10)
+            ∫ y in voronoiCell x k, dist y z ^ 2 ∂(halfBallMeasure c₁) := fun k z ↦ by
+      have hint_hb : ∀ c, IntegrableOn (fun y ↦ dist y z ^ 2)
+          (voronoiCell x k) (halfBallMeasure c) := fun c ↦ by
+        have := isProbabilityMeasure_halfBallMeasure c
+        simpa only [Real.rpow_two] using (integrable_dist_rpow_of_hasFiniteMoment
+          (hasFiniteMoment_halfBallMeasure c) zero_le_two (by simp) z).integrableOn
+      rw [Measure.restrict_add, integral_add_measure (hint_hb c₀) (hint_hb c₁)]
     have hmeasV : ∀ k : Fin 2, MeasurableSet (voronoiCell x k) := fun k ↦ by
-      rw [voronoiCell_eq_voronoiCellIn]
-      exact measurableSet_voronoiCellIn MeasurableSet.univ _ _
-    have h0_full : ∫ y in voronoiCell x 0, dist y c₀ ^ 2 ∂(halfBallMeasure c₀) =
-        ∫ y, dist y c₀ ^ 2 ∂(halfBallMeasure c₀) := by
-      have hae0 : ∀ᵐ y ∂(halfBallMeasure c₀), y ∈ voronoiCell x 0 :=
-        mem_ae_iff.2 ((prob_compl_eq_zero_iff (hmeasV 0)).2 (hμ0 ▸ hm00))
-      exact setIntegral_eq_integral_of_ae_compl_eq_zero
-        (hae0.mono fun _ hy hnot ↦ absurd hy hnot)
-    have h1_full : ∫ y in voronoiCell x 1, dist y c₁ ^ 2 ∂(halfBallMeasure c₁) =
-        ∫ y, dist y c₁ ^ 2 ∂(halfBallMeasure c₁) := by
-      have hae1 : ∀ᵐ y ∂(halfBallMeasure c₁), y ∈ voronoiCell x 1 :=
-        mem_ae_iff.2 ((prob_compl_eq_zero_iff (hmeasV 1)).2 (hμ1 ▸ hm11))
-      exact setIntegral_eq_integral_of_ae_compl_eq_zero
-        (hae1.mono fun _ hy hnot ↦ absurd hy hnot)
-    rw [h0_zero, h1_zero, h0_full, h1_full]
+      rw [voronoiCell_eq_voronoiCellIn]; exact measurableSet_voronoiCellIn MeasurableSet.univ _ _
+    have hae0 : ∀ᵐ y ∂(halfBallMeasure c₀), y ∈ voronoiCell x 0 :=
+      mem_ae_iff.2 ((prob_compl_eq_zero_iff (hmeasV 0)).2 (hμ0 ▸ hm00))
+    have hae1 : ∀ᵐ y ∂(halfBallMeasure c₁), y ∈ voronoiCell x 1 :=
+      mem_ae_iff.2 ((prob_compl_eq_zero_iff (hmeasV 1)).2 (hμ1 ▸ hm11))
+    have hz01 : (halfBallMeasure c₀).restrict (voronoiCell x 1) = 0 :=
+      Measure.restrict_eq_zero.2 (hμ0 ▸ hm01)
+    have hz10 : (halfBallMeasure c₁).restrict (voronoiCell x 0) = 0 :=
+      Measure.restrict_eq_zero.2 (hμ1 ▸ hm10)
+    rw [hadd 0 c₀, hadd 1 c₁, hz01, hz10, integral_zero_measure, integral_zero_measure,
+      setIntegral_eq_integral_of_ae_compl_eq_zero (hae0.mono fun _ hy hnot ↦ absurd hy hnot),
+      setIntegral_eq_integral_of_ae_compl_eq_zero (hae1.mono fun _ hy hnot ↦ absurd hy hnot)]
     ring
   refine ⟨μ, a, x, hprob, hμ, hmom, hne, hx, fun a' x' ↦ ?_, fun i k ↦ ?_⟩
   · let S' : Finset (EuclideanSpace ℝ (Fin 2)) := Finset.univ.image x'
@@ -1260,12 +1374,8 @@ theorem prop1_nonvacuity_witness :
       isProbabilityMeasure_meanMeasure (by omega) μ
     have hmean_mom : TauCeti.HasFiniteMoment 2 (meanMeasure μ) :=
       hasFiniteMoment_meanMeasure (by omega) hmom
-    have hint0 :
-        Integrable (fun y ↦ (S'.inf' hS' fun z ↦ dist y z) ^ 2) (halfBallMeasure c₀) :=
-      integrable_finset_inf'_dist_sq hS' (hasFiniteMoment_halfBallMeasure c₀)
-    have hint1 :
-        Integrable (fun y ↦ (S'.inf' hS' fun z ↦ dist y z) ^ 2) (halfBallMeasure c₁) :=
-      integrable_finset_inf'_dist_sq hS' (hasFiniteMoment_halfBallMeasure c₁)
+    have hint0 := integrable_finset_inf'_dist_sq hS' (hasFiniteMoment_halfBallMeasure c₀)
+    have hint1 := integrable_finset_inf'_dist_sq hS' (hasFiniteMoment_halfBallMeasure c₁)
     have hlow : (2 : ℝ)⁻¹ * (∫ y, (S'.inf' hS' fun z ↦ dist y z) ^ 2 ∂(halfBallMeasure c₀) +
         ∫ y, (S'.inf' hS' fun z ↦ dist y z) ^ 2 ∂(halfBallMeasure c₁)) ≤
         varyingWeightBarycenterObj μ a' x' := by
@@ -1282,115 +1392,76 @@ theorem prop1_nonvacuity_witness :
         Nat.cast_two, ENNReal.toReal_ofNat, smul_eq_mul, Fin.sum_univ_two]
       have hμ0 : μ 0 = halfBallMeasure c₀ := rfl
       have hμ1 : μ 1 = halfBallMeasure c₁ := by
-        dsimp only [μ]
-        exact ite_eq_right_iff.mpr fun h ↦ absurd h (by decide)
+        dsimp only [μ]; exact ite_eq_right_iff.mpr fun h ↦ absurd h (by decide)
       simp only [Real.rpow_two, hμ0, hμ1]
       rw [integral_add_measure hint0 hint1]
     rw [hopt_val]
     refine le_trans ?_ hlow
     have hI0_le := integral_sq_halfBallMeasure_le c₀
     have hI1_le := integral_sq_halfBallMeasure_le c₁
+    have hfar_ge : ∀ c : EuclideanSpace ℝ (Fin 2), (∀ z ∈ S', 2 ≤ dist z c) →
+        Integrable (fun y ↦ (S'.inf' hS' fun z ↦ dist y z) ^ 2) (halfBallMeasure c) →
+        1 ≤ ∫ y, (S'.inf' hS' fun z ↦ dist y z) ^ 2 ∂(halfBallMeasure c) := by
+      intro c hfar hint
+      have := isProbabilityMeasure_halfBallMeasure c
+      have hae : ∀ᵐ y ∂(halfBallMeasure c), (1 : ℝ) ≤ (S'.inf' hS' fun z ↦ dist y z) ^ 2 := by
+        filter_upwards [mem_ae_iff.2 (halfBallMeasure_compl_ball_eq_zero c)] with y hy
+        rw [Metric.mem_ball] at hy
+        have h1 : 1 ≤ S'.inf' hS' fun z ↦ dist y z := Finset.le_inf' hS' _ fun z hz ↦ by
+          have := hfar z hz
+          have htri : dist z c ≤ dist z y + dist y c := dist_triangle z y c
+          rw [dist_comm z y] at htri; linarith
+        linarith [(sq_le_sq₀ zero_le_one (zero_le_one.trans h1)).2 h1]
+      calc (1 : ℝ) = ∫ _ : EuclideanSpace ℝ (Fin 2), (1 : ℝ) ∂(halfBallMeasure c) := by simp
+        _ ≤ ∫ y, (S'.inf' hS' fun z ↦ dist y z) ^ 2 ∂(halfBallMeasure c) :=
+            integral_mono_ae (integrable_const _) hint hae
     by_cases hfar0 : ∀ z ∈ S', 2 ≤ dist z c₀
-    · have hge1 : 1 ≤ ∫ y, (S'.inf' hS' fun z ↦ dist y z) ^ 2 ∂(halfBallMeasure c₀) := by
-        have hae :
-            ∀ᵐ y ∂(halfBallMeasure c₀), (1 : ℝ) ≤ (S'.inf' hS' fun z ↦ dist y z) ^ 2 := by
-          filter_upwards [mem_ae_iff.2 (halfBallMeasure_compl_ball_eq_zero c₀)] with y hy
-          rw [Metric.mem_ball] at hy
-          have h1 : 1 ≤ S'.inf' hS' fun z ↦ dist y z := by
-            refine Finset.le_inf' hS' _ fun z hz ↦ ?_
-            have := hfar0 z hz
-            have htri : dist z c₀ ≤ dist z y + dist y c₀ := dist_triangle z y c₀
-            rw [dist_comm z y] at htri
-            linarith
-          have h2 : (1 : ℝ) ^ 2 ≤ (S'.inf' hS' fun z ↦ dist y z) ^ 2 :=
-            (sq_le_sq₀ zero_le_one (zero_le_one.trans h1)).2 h1
-          linarith
-        calc
-          (1 : ℝ) = ∫ _ : EuclideanSpace ℝ (Fin 2), (1 : ℝ) ∂(halfBallMeasure c₀) := by simp
-          _ ≤ ∫ y, (S'.inf' hS' fun z ↦ dist y z) ^ 2 ∂(halfBallMeasure c₀) :=
-              integral_mono_ae (integrable_const _) hint0 hae
+    · have hge1 := hfar_ge c₀ hfar0 hint0
       have hnonneg : 0 ≤ ∫ y, (S'.inf' hS' fun z ↦ dist y z) ^ 2 ∂(halfBallMeasure c₁) :=
         integral_nonneg fun _ ↦ sq_nonneg _
       exact mul_le_mul_of_nonneg_left (by linarith) (by norm_num)
     · by_cases hfar1 : ∀ z ∈ S', 2 ≤ dist z c₁
-      · have hge1 : 1 ≤ ∫ y, (S'.inf' hS' fun z ↦ dist y z) ^ 2 ∂(halfBallMeasure c₁) := by
-          have hae :
-              ∀ᵐ y ∂(halfBallMeasure c₁), (1 : ℝ) ≤ (S'.inf' hS' fun z ↦ dist y z) ^ 2 := by
-            filter_upwards [mem_ae_iff.2 (halfBallMeasure_compl_ball_eq_zero c₁)] with y hy
-            rw [Metric.mem_ball] at hy
-            have h1 : 1 ≤ S'.inf' hS' fun z ↦ dist y z := by
-              refine Finset.le_inf' hS' _ fun z hz ↦ ?_
-              have := hfar1 z hz
-              have htri : dist z c₁ ≤ dist z y + dist y c₁ := dist_triangle z y c₁
-              rw [dist_comm z y] at htri
-              linarith
-            have h2 : (1 : ℝ) ^ 2 ≤ (S'.inf' hS' fun z ↦ dist y z) ^ 2 :=
-              (sq_le_sq₀ zero_le_one (zero_le_one.trans h1)).2 h1
-            linarith
-          calc
-            (1 : ℝ) = ∫ _ : EuclideanSpace ℝ (Fin 2), (1 : ℝ) ∂(halfBallMeasure c₁) := by simp
-            _ ≤ ∫ y, (S'.inf' hS' fun z ↦ dist y z) ^ 2 ∂(halfBallMeasure c₁) :=
-                integral_mono_ae (integrable_const _) hint1 hae
+      · have hge1 := hfar_ge c₁ hfar1 hint1
         have hnonneg : 0 ≤ ∫ y, (S'.inf' hS' fun z ↦ dist y z) ^ 2 ∂(halfBallMeasure c₀) :=
           integral_nonneg fun _ ↦ sq_nonneg _
         exact mul_le_mul_of_nonneg_left (by linarith) (by norm_num)
       · push Not at hfar0 hfar1
         obtain ⟨z₀, hz₀, hz₀_lt⟩ := hfar0
         obtain ⟨z₁, hz₁, hz₁_lt⟩ := hfar1
-        have hz01 : z₀ ≠ z₁ := by
-          intro heq
+        have hz01 : z₀ ≠ z₁ := fun heq ↦ by
           rw [heq] at hz₀_lt
           have htri : dist c₀ c₁ ≤ dist c₀ z₁ + dist z₁ c₁ := dist_triangle c₀ z₁ c₁
-          rw [dist_comm c₀ z₁] at htri
-          linarith
+          rw [dist_comm c₀ z₁] at htri; linarith
         have hS'_eq : S' = {z₀, z₁} := by
           symm
-          refine Finset.eq_of_subset_of_card_le (fun z hz ↦ ?_) ?_
-          · simp only [Finset.mem_insert, Finset.mem_singleton] at hz
-            rcases hz with hz_eq | hz_eq <;> rw [hz_eq]
-            · exact hz₀
-            · exact hz₁
-          · rw [Finset.card_pair hz01]
-            exact Finset.card_image_le.trans (by simp)
-        have hbound0 : ∫ y, dist y c₀ ^ 2 ∂(halfBallMeasure c₀) ≤
-            ∫ y, (S'.inf' hS' fun z ↦ dist y z) ^ 2 ∂(halfBallMeasure c₀) := by
-          refine (integral_sq_halfBallMeasure_ge_center c₀ z₀).trans_eq ?_
-          refine integral_congr_ae ?_
-          filter_upwards [mem_ae_iff.2 (halfBallMeasure_compl_ball_eq_zero c₀)] with y hy
+          refine Finset.eq_of_subset_of_card_le (fun z hz ↦ ?_)
+            ((Finset.card_pair hz01).symm ▸ Finset.card_image_le.trans (by simp))
+          rcases Finset.mem_insert.1 hz with rfl | hz'
+          · exact hz₀
+          · exact Finset.mem_singleton.1 hz' ▸ hz₁
+        have hbound : ∀ (c c' z_c z_c' : EuclideanSpace ℝ (Fin 2)),
+            z_c ∈ S' → S' = {z_c, z_c'} → dist c c' = 7 → dist z_c c < 2 → dist z_c' c' < 2 →
+            ∫ y, dist y c ^ 2 ∂(halfBallMeasure c) ≤
+              ∫ y, (S'.inf' hS' fun z ↦ dist y z) ^ 2 ∂(halfBallMeasure c) := by
+          intro c c' z_c z_c' hz_c hSeq hcc' hzc hzc'
+          refine (integral_sq_halfBallMeasure_ge_center c z_c).trans_eq (integral_congr_ae ?_)
+          filter_upwards [mem_ae_iff.2 (halfBallMeasure_compl_ball_eq_zero c)] with y hy
           rw [Metric.mem_ball] at hy
-          have hinf_eq : S'.inf' hS' (fun z ↦ dist y z) = dist y z₀ := by
-            refine le_antisymm (Finset.inf'_le (fun z ↦ dist y z) hz₀)
-              (Finset.le_inf' hS' _ fun z hz ↦ ?_)
-            rw [hS'_eq] at hz
-            simp only [Finset.mem_insert, Finset.mem_singleton] at hz
-            rcases hz with hz_eq | hz_eq <;> rw [hz_eq]
-            have h1 : dist y z₀ ≤ dist y c₀ + dist c₀ z₀ := dist_triangle y c₀ z₀
-            rw [dist_comm c₀ z₀] at h1
-            have h2 : dist c₀ c₁ ≤ dist c₀ y + dist y z₁ + dist z₁ c₁ :=
-              (dist_triangle c₀ z₁ c₁).trans (add_le_add_left (dist_triangle c₀ y z₁) _)
-            rw [dist_comm c₀ y] at h2
-            linarith
-          rw [hinf_eq]
-        have hbound1 : ∫ y, dist y c₁ ^ 2 ∂(halfBallMeasure c₁) ≤
-            ∫ y, (S'.inf' hS' fun z ↦ dist y z) ^ 2 ∂(halfBallMeasure c₁) := by
-          refine (integral_sq_halfBallMeasure_ge_center c₁ z₁).trans_eq ?_
-          refine integral_congr_ae ?_
-          filter_upwards [mem_ae_iff.2 (halfBallMeasure_compl_ball_eq_zero c₁)] with y hy
-          rw [Metric.mem_ball] at hy
-          have hinf_eq : S'.inf' hS' (fun z ↦ dist y z) = dist y z₁ := by
-            refine le_antisymm (Finset.inf'_le (fun z ↦ dist y z) hz₁)
-              (Finset.le_inf' hS' _ fun z hz ↦ ?_)
-            rw [hS'_eq] at hz
-            simp only [Finset.mem_insert, Finset.mem_singleton] at hz
-            rcases hz with hz_eq | hz_eq <;> rw [hz_eq]
-            have h1 : dist y z₁ ≤ dist y c₁ + dist c₁ z₁ := dist_triangle y c₁ z₁
-            rw [dist_comm c₁ z₁] at h1
-            have h2 : dist c₀ c₁ ≤ dist c₀ z₀ + dist z₀ y + dist y c₁ :=
-              (dist_triangle c₀ y c₁).trans (add_le_add_left (dist_triangle c₀ z₀ y) _)
-            rw [dist_comm c₀ z₀, dist_comm z₀ y] at h2
-            linarith
-          rw [hinf_eq]
-        exact mul_le_mul_of_nonneg_left (add_le_add hbound0 hbound1) (by norm_num)
+          suffices h : S'.inf' hS' (fun z ↦ dist y z) = dist y z_c by rw [h]
+          refine le_antisymm (Finset.inf'_le (fun z ↦ dist y z) hz_c)
+            (Finset.le_inf' hS' _ fun z hz ↦ ?_)
+          rw [hSeq] at hz
+          rcases Finset.mem_insert.1 hz with rfl | hz'
+          · exact le_rfl
+          · rw [Finset.mem_singleton.1 hz']
+            have h1 : dist y z_c ≤ dist y c + dist c z_c := dist_triangle y c z_c
+            have h2 : dist c c' ≤ dist c y + dist y z_c' + dist z_c' c' :=
+              (dist_triangle c z_c' c').trans (add_le_add_left (dist_triangle c y z_c') _)
+            rw [dist_comm c z_c] at h1; rw [dist_comm c y] at h2; linarith
+        exact mul_le_mul_of_nonneg_left (add_le_add
+          (hbound c₀ c₁ z₀ z₁ hz₀ hS'_eq hdist01 hz₀_lt hz₁_lt)
+          (hbound c₁ c₀ z₁ z₀ hz₁ (hS'_eq.trans (Finset.pair_comm z₀ z₁))
+            (dist_comm c₀ c₁ ▸ hdist01) hz₁_lt hz₀_lt)) (by norm_num)
   · exact voronoiQuantizationWeights_apply (μ i) x (by omega) (hμ i) hx k
 
 end NonVacuityWitness

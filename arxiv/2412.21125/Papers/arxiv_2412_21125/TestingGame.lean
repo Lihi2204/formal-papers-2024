@@ -23,7 +23,7 @@ import Mathlib.Order.Zorn
 
 This module formalizes Sections 2 and 3 together with the Appendix A proofs of
 Lemma 3 (`lemma:countopt`) and Proposition 2 (`prop:nonex`) from Eugenio Clerico,
-*Optimal e-value testing for properly constrained hypotheses* (`arXiv:2412.21125v2`),
+*Optimal e-value testing for properly constrained hypotheses* (`arXiv:2412.21125v3`),
 under standard Lean axioms:
 
 - Supremum `atomSup H x` (`sup_{P ∈ H} P({x})`) of point-mass probabilities across `H`,

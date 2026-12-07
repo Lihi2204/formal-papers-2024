@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eduard Emelyanov, Nazife Erkursun-Ozcan,
    Svetlana Gorokhova, "Collective order boundedness of sets of operators between ordered vector
-   spaces", arXiv:2410.17030 (v1), https://arxiv.org/abs/2410.17030v1. Original paper copyright
+   spaces", arXiv:2410.17030 (v4), https://arxiv.org/abs/2410.17030v4. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Data.Fintype.EquivFin
 /-!
 # Norm Boundedness of Collectively Order to Norm Bounded Operator Families
 
-This module formalizes the second half of Section 2 of `arXiv:2410.17030v1`: uniform norm
+This module formalizes the second half of Section 2 of `arXiv:2410.17030v4`: uniform norm
 boundedness of collectively order to norm bounded operator families on ordered Banach spaces with
 closed generating cones, automatic continuity of order to norm bounded and order bounded operators,
 the normal-cone characterization of uniform norm boundedness for collectively order bounded sets,
@@ -64,25 +64,25 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source correspondence
 
-- `Theorem 2.8` (`arXiv:2410.17030v1`, lines 322–339):
+- `Theorem 2.8` (`arXiv:2410.17030v4`, lines 322–339):
   `exists_norm_apply_le_of_isCollOrderToNormBounded`,
   `isBounded_clm_of_isCollOrderToNormBounded`.
-- `Corollary 2.9` (`arXiv:2410.17030v1`, lines 341–343):
+- `Corollary 2.9` (`arXiv:2410.17030v4`, lines 341–343):
   `exists_norm_apply_le_of_isOrderToNormBoundedOp`,
   `continuous_of_isOrderToNormBoundedOp`,
   `IsOrderToNormBoundedOp.toContinuousLinearMap`.
-- `Proposition 2.10` (`arXiv:2410.17030v1`, lines 357–371):
+- `Proposition 2.10` (`arXiv:2410.17030v4`, lines 357–371):
   `continuous_of_isOrderBoundedOp`.
-- `Proposition 2.11` (`arXiv:2410.17030v1`, lines 376–397):
+- `Proposition 2.11` (`arXiv:2410.17030v4`, lines 376–397):
   `forall_isCollOrderBounded_bounded_iff_isNormalCone`.
-- `Example 2.12` (`arXiv:2410.17030v1`, lines 402–416):
+- `Example 2.12` (`arXiv:2410.17030v4`, lines 402–416):
   `ZeroConeOrder`, `isClosed_nonneg_zeroConeOrder`, `not_isGeneratingCone_zeroConeOrder`,
   `isOrderBoundedOp_of_zeroConeOrder`, `isOrderToNormBoundedOp_of_zeroConeOrder`,
   `exists_discontinuous_zeroConeOrder`, `HamelConeOrder`, `isGeneratingCone_hamelConeOrder`,
   `exists_discontinuous_pos_hamelConeOrder`, `not_isClosed_nonneg_hamelConeOrder`,
   `not_finiteDimensional_lp_infty`, `exists_discontinuous_zeroConeOrder_lpInfty`,
   `exists_discontinuous_pos_hamelConeOrder_lpInfty`.
-- `Example 2.13` (`arXiv:2410.17030v1`, lines 418–432):
+- `Example 2.13` (`arXiv:2410.17030v4`, lines 418–432):
   `isCollOrderBounded_of_bddAbove_op`, `lpInftyEval`, `isCollOrderBounded_eval_lpInfty`,
   `not_bddAbove_eval_lpInfty`.
 

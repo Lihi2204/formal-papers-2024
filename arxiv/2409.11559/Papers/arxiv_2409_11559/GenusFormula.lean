@@ -28,7 +28,7 @@ a decorated rooted tree, the degree $\deg(\mathcal{T}) = N_{v_0}$, the multiplic
 $N_x + N_x^{(i)} = \phi(v_0, x)\, \deg(\mathcal{T})$, and the genus formula
 $g(\mathcal{T}) = \frac{(d - 1)(d - 2)}{2} - \sum_i \delta(\mathcal{T}_i)$ when
 $f(\mathcal{A}) \subseteq \{0, 1\}$, proved under standard Lean axioms following Cassou-Noguès and
-Daigle (`arXiv:2409.11559v1`).
+Daigle (`arXiv:2409.11559v3`).
 
 ## Main declarations
 

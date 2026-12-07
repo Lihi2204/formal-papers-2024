@@ -10,6 +10,7 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2404_07763.DirectScattering
 public import PaperLib.Optimization.FirstOrder.QuasiNewton
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.Deriv.Basic
@@ -35,9 +36,10 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 # Near-Field Periodic Grating Reconstruction Algorithm (Section 3.2)
 
 Formalization of the truncated trigonometric Fourier profile parameterization, phase and phaseless
-near-field objective functionals and their exact gradients, and the Broyden family quasi-Newton
-reconstruction algorithm from Section 3.2 of *Near-field reconstruction of periodic structures
-with superimposed illumination*.
+near-field objective functionals and their exact gradients, the Broyden family quasi-Newton
+reconstruction algorithm, and the concrete forward scattering operator `P(γ)(x) := u^s_γ(x, h)`
+(Eq. (3.5)) on admissible Fourier profiles `{γ | ∀ x, fourierProfile M γ x < h}` from
+Section 3.2 of *Near-field reconstruction of periodic structures with superimposed illumination*.
 
 All results are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 -/
@@ -286,19 +288,81 @@ theorem phaseContinuousObjective_nonneg {d : ℕ}
     0 ≤ phaseContinuousObjective P umes γ :=
   intervalIntegral.integral_nonneg (by positivity) fun _ _ ↦ sq_nonneg _
 
-/-- Variational minimizer predicate for the continuous phase objective. -/
+/-- Variational minimizer predicate for the continuous phase objective over `L²(0, 2π)`
+residual functions. -/
 def IsPhaseContinuousMinimizer {d : ℕ}
     (P : (Fin d → ℝ) → ℝ → ℂ) (umes : ℝ → ℂ) (γStar : Fin d → ℝ) : Prop :=
-  ∀ γ : Fin d → ℝ, phaseContinuousObjective P umes γStar ≤ phaseContinuousObjective P umes γ
+  IntervalIntegrable (fun x : ℝ ↦ ‖P γStar x - umes x‖ ^ 2)
+    MeasureTheory.volume 0 (2 * Real.pi) ∧
+    ∀ γ : Fin d → ℝ,
+      IntervalIntegrable (fun x : ℝ ↦ ‖P γ x - umes x‖ ^ 2)
+        MeasureTheory.volume 0 (2 * Real.pi) →
+      phaseContinuousObjective P umes γStar ≤ phaseContinuousObjective P umes γ
 theorem isPhaseContinuousMinimizer_def {d : ℕ} (P : (Fin d → ℝ) → ℝ → ℂ) (umes : ℝ → ℂ) :
     IsPhaseContinuousMinimizer P umes = fun γStar : Fin d → ℝ ↦
+      IntervalIntegrable (fun x : ℝ ↦ ‖P γStar x - umes x‖ ^ 2)
+        MeasureTheory.volume 0 (2 * Real.pi) ∧
       ∀ γ : Fin d → ℝ,
+        IntervalIntegrable (fun x : ℝ ↦ ‖P γ x - umes x‖ ^ 2)
+          MeasureTheory.volume 0 (2 * Real.pi) →
         phaseContinuousObjective P umes γStar ≤ phaseContinuousObjective P umes γ := by rfl
-@[simp] theorem isPhaseContinuousMinimizer_iff {d : ℕ}
+theorem isPhaseContinuousMinimizer_iff {d : ℕ}
     (P : (Fin d → ℝ) → ℝ → ℂ) (umes : ℝ → ℂ) (γStar : Fin d → ℝ) :
     IsPhaseContinuousMinimizer P umes γStar ↔
+      IntervalIntegrable (fun x : ℝ ↦ ‖P γStar x - umes x‖ ^ 2)
+        MeasureTheory.volume 0 (2 * Real.pi) ∧
       ∀ γ : Fin d → ℝ,
-        phaseContinuousObjective P umes γStar ≤ phaseContinuousObjective P umes γ := by rfl
+        IntervalIntegrable (fun x : ℝ ↦ ‖P γ x - umes x‖ ^ 2)
+          MeasureTheory.volume 0 (2 * Real.pi) →
+        phaseContinuousObjective P umes γStar ≤ phaseContinuousObjective P umes γ := Iff.rfl
+
+/-- Non-vacuity and nonzero evaluation witness for `IsPhaseContinuousMinimizer` and
+`phaseContinuousObjective`. -/
+theorem exists_isPhaseContinuousMinimizer_witness :
+    ∃ (P : (Fin 2 → ℝ) → ℝ → ℂ) (umes : ℝ → ℂ) (γStar : Fin 2 → ℝ),
+      IsPhaseContinuousMinimizer P umes γStar ∧
+        0 < phaseContinuousObjective P umes γStar := by
+  let P : (Fin 2 → ℝ) → ℝ → ℂ := fun γ _ ↦ ((γ 0 : ℝ) : ℂ) + Complex.I * ((γ 1 : ℝ) : ℂ)
+  let umes : ℝ → ℂ := fun x ↦ (Real.sin x : ℂ)
+  let γStar : Fin 2 → ℝ := 0
+  have hint : ∀ γ : Fin 2 → ℝ,
+      IntervalIntegrable (fun x : ℝ ↦ ‖P γ x - umes x‖ ^ 2) MeasureTheory.volume 0
+        (2 * Real.pi) := fun γ ↦
+    Continuous.intervalIntegrable (by dsimp only [P, umes]; fun_prop) 0 (2 * Real.pi)
+  have hnorm : ∀ (γ : Fin 2 → ℝ) (x : ℝ),
+      ‖P γ x - umes x‖ ^ 2 = (γ 0 ^ 2 + γ 1 ^ 2) - 2 * γ 0 * Real.sin x + Real.sin x ^ 2 := by
+    intro γ x
+    have hre : (P γ x - umes x).re = γ 0 - Real.sin x := by simp [P, umes, -Complex.ofReal_sin]
+    have him : (P γ x - umes x).im = γ 1 := by simp [P, umes, -Complex.ofReal_sin]
+    rw [Complex.sq_norm, Complex.normSq_apply, hre, him]; ring
+  have hobj : ∀ γ : Fin 2 → ℝ,
+      phaseContinuousObjective P umes γ =
+        2 * Real.pi * (γ 0 ^ 2 + γ 1 ^ 2) + ∫ x in (0 : ℝ)..(2 * Real.pi), Real.sin x ^ 2 := by
+    intro γ
+    rw [phaseContinuousObjective_apply]
+    simp_rw [hnorm γ]
+    have hc1 : IntervalIntegrable (fun _ : ℝ ↦ γ 0 ^ 2 + γ 1 ^ 2) MeasureTheory.volume 0
+        (2 * Real.pi) := intervalIntegrable_const
+    have hc2 : IntervalIntegrable (fun x : ℝ ↦ 2 * γ 0 * Real.sin x) MeasureTheory.volume 0
+        (2 * Real.pi) := (Continuous.const_mul Real.continuous_sin _).intervalIntegrable _ _
+    have hc3 : IntervalIntegrable (fun x : ℝ ↦ Real.sin x ^ 2) MeasureTheory.volume 0
+        (2 * Real.pi) := (Real.continuous_sin.pow 2).intervalIntegrable _ _
+    rw [intervalIntegral.integral_add (hc1.sub hc2) hc3, intervalIntegral.integral_sub hc1 hc2,
+      intervalIntegral.integral_const, intervalIntegral.integral_const_mul, integral_sin]
+    simp
+  refine ⟨P, umes, γStar, ?_, ?_⟩
+  · rw [isPhaseContinuousMinimizer_iff]
+    refine ⟨hint γStar, fun γ _ ↦ ?_⟩
+    rw [hobj γStar, hobj γ]
+    have h0 : γStar 0 ^ 2 + γStar 1 ^ 2 = 0 := by simp [γStar]
+    rw [h0, mul_zero, zero_add]
+    nlinarith [Real.pi_pos, sq_nonneg (γ 0), sq_nonneg (γ 1)]
+  · rw [hobj γStar]
+    have h0 : γStar 0 ^ 2 + γStar 1 ^ 2 = 0 := by simp [γStar]
+    rw [h0, mul_zero, zero_add]
+    exact intervalIntegral.integral_pos (by positivity) (Real.continuous_sin.pow 2).continuousOn
+      (fun x _ ↦ sq_nonneg _)
+      ⟨Real.pi / 2, ⟨by positivity, by linarith [Real.pi_pos]⟩, by simp⟩
 
 /-- Uniform observation grid coordinate `x_m = 2 * π * m / N`. -/
 noncomputable def observationPoint (N m : ℕ) : ℝ := 2 * Real.pi * (m : ℝ) / (N : ℝ)
@@ -333,34 +397,40 @@ theorem phaseDiscreteObjective_nonneg (γ : Fin d → ℝ) : 0 ≤ phaseDiscrete
   mul_nonneg (by positivity) (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
 
 /-- Partial derivative formula for the discrete phase objective with respect to `γ_j`. -/
-noncomputable def partialDeriv_phaseDiscreteObjective (γ : Fin d → ℝ)
+noncomputable def partialDerivPhaseDiscreteObjective (γ : Fin d → ℝ)
     (dP : Fin N → Fin d → ℂ) (j : Fin d) : ℝ :=
   ((2 : ℝ) / (N : ℝ)) * ∑ m : Fin N, (star (P γ m - umes m) * dP m j).re
+theorem partialDerivPhaseDiscreteObjective_def (γ : Fin d → ℝ) (dP : Fin N → Fin d → ℂ) :
+    partialDerivPhaseDiscreteObjective N P umes γ dP = fun j : Fin d ↦
+      ((2 : ℝ) / (N : ℝ)) * ∑ m : Fin N, (star (P γ m - umes m) * dP m j).re := by rfl
 theorem partialDeriv_phaseDiscreteObjective_def (γ : Fin d → ℝ) (dP : Fin N → Fin d → ℂ) :
-    partialDeriv_phaseDiscreteObjective N P umes γ dP = fun j : Fin d ↦
+    partialDerivPhaseDiscreteObjective N P umes γ dP = fun j : Fin d ↦
       ((2 : ℝ) / (N : ℝ)) * ∑ m : Fin N, (star (P γ m - umes m) * dP m j).re := by rfl
 @[simp] theorem partialDeriv_phaseDiscreteObjective_apply (γ : Fin d → ℝ)
     (dP : Fin N → Fin d → ℂ) (j : Fin d) :
-    partialDeriv_phaseDiscreteObjective N P umes γ dP j =
+    partialDerivPhaseDiscreteObjective N P umes γ dP j =
       ((2 : ℝ) / (N : ℝ)) * ∑ m : Fin N, (star (P γ m - umes m) * dP m j).re := by rfl
 /-- Equivalence with the real part of the scaled complex sum. -/
 theorem partialDeriv_phaseDiscreteObjective_eq_re (γ : Fin d → ℝ)
     (dP : Fin N → Fin d → ℂ) (j : Fin d) :
-    partialDeriv_phaseDiscreteObjective N P umes γ dP j =
+    partialDerivPhaseDiscreteObjective N P umes γ dP j =
       ((((2 : ℝ) / (N : ℝ) : ℝ) : ℂ) * ∑ m : Fin N, star (P γ m - umes m) * dP m j).re := by
   rw [partialDeriv_phaseDiscreteObjective_apply, Complex.re_ofReal_mul, Complex.re_sum]
 
 /-- Gradient vector `∇ C(γ)` of the discrete phase objective. -/
-noncomputable def grad_phaseDiscreteObjective (γ : Fin d → ℝ) (dP : Fin N → Fin d → ℂ) :
+noncomputable def gradPhaseDiscreteObjective (γ : Fin d → ℝ) (dP : Fin N → Fin d → ℂ) :
     Fin d → ℝ :=
-  fun j ↦ partialDeriv_phaseDiscreteObjective N P umes γ dP j
+  fun j ↦ partialDerivPhaseDiscreteObjective N P umes γ dP j
+theorem gradPhaseDiscreteObjective_def (γ : Fin d → ℝ) (dP : Fin N → Fin d → ℂ) :
+    gradPhaseDiscreteObjective N P umes γ dP =
+      fun j : Fin d ↦ partialDerivPhaseDiscreteObjective N P umes γ dP j := by rfl
 theorem grad_phaseDiscreteObjective_def (γ : Fin d → ℝ) (dP : Fin N → Fin d → ℂ) :
-    grad_phaseDiscreteObjective N P umes γ dP =
-      fun j : Fin d ↦ partialDeriv_phaseDiscreteObjective N P umes γ dP j := by rfl
+    gradPhaseDiscreteObjective N P umes γ dP =
+      fun j : Fin d ↦ partialDerivPhaseDiscreteObjective N P umes γ dP j := by rfl
 @[simp] theorem grad_phaseDiscreteObjective_apply (γ : Fin d → ℝ) (dP : Fin N → Fin d → ℂ)
     (j : Fin d) :
-    grad_phaseDiscreteObjective N P umes γ dP j =
-      partialDeriv_phaseDiscreteObjective N P umes γ dP j := by rfl
+    gradPhaseDiscreteObjective N P umes γ dP j =
+      partialDerivPhaseDiscreteObjective N P umes γ dP j := by rfl
 
 end DiscretePhase
 
@@ -415,7 +485,7 @@ theorem hasDerivAt_phaseDiscreteObjective_coord {d : ℕ} (N : ℕ)
     (dP : Fin N → Fin d → ℂ) (j : Fin d)
     (hP : ∀ m : Fin N, HasDerivAt (fun t : ℝ ↦ P (γ + t • Pi.single j 1) m) (dP m j) 0) :
     HasDerivAt (fun t : ℝ ↦ phaseDiscreteObjective N P umes (γ + t • Pi.single j 1))
-      (partialDeriv_phaseDiscreteObjective N P umes γ dP j) 0 := by
+      (partialDerivPhaseDiscreteObjective N P umes γ dP j) 0 := by
   have hterm : ∀ m : Fin N, HasDerivAt (fun t : ℝ ↦ ‖P (γ + t • Pi.single j 1) m - umes m‖ ^ 2)
       (2 * (star (P γ m - umes m) * dP m j).re) 0 := fun m ↦ by
     simpa only [zero_smul, add_zero] using hasDerivAt_norm_sq_complex ((hP m).sub_const (umes m))
@@ -427,14 +497,14 @@ theorem hasDerivAt_phaseDiscreteObjective_coord {d : ℕ} (N : ℕ)
   rw [partialDeriv_phaseDiscreteObjective_apply, ← Finset.mul_sum]; ring
 
 /-- Exact Fréchet derivative of `phaseDiscreteObjective` on `Fin d → ℝ`, matching
-`grad_phaseDiscreteObjective`. -/
+`gradPhaseDiscreteObjective`. -/
 theorem hasFDerivAt_phaseDiscreteObjective {d : ℕ} (N : ℕ)
     (P : (Fin d → ℝ) → Fin N → ℂ) (umes : Fin N → ℂ) (γ : Fin d → ℝ)
     (dP : Fin N → (Fin d → ℝ) →L[ℝ] ℂ)
     (hP : ∀ m : Fin N, HasFDerivAt (fun γ' ↦ P γ' m) (dP m) γ) :
     HasFDerivAt (phaseDiscreteObjective N P umes)
       (∑ j : Fin d,
-        partialDeriv_phaseDiscreteObjective N P umes γ (fun m k ↦ dP m (Pi.single k 1)) j •
+        partialDerivPhaseDiscreteObjective N P umes γ (fun m k ↦ dP m (Pi.single k 1)) j •
           ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin d ↦ ℝ) j) γ := by
   let L : (Fin d → ℝ) →L[ℝ] ℝ := (1 / (N : ℝ)) • ∑ m : Fin N,
     ((2 * (P γ m - umes m).re) • Complex.reCLM.comp (dP m) +
@@ -444,7 +514,7 @@ theorem hasFDerivAt_phaseDiscreteObjective {d : ℕ} (N : ℕ)
       hasFDerivAt_norm_sq_complex ((hP m).sub_const (umes m))
     convert hsum.const_smul (1 / (N : ℝ)) using 1; ext γ'; simp [phaseDiscreteObjective_apply]
   have hLeq := clm_eq_sum_proj L
-    (partialDeriv_phaseDiscreteObjective N P umes γ fun m k ↦ dP m (Pi.single k 1)) fun j ↦ by
+    (partialDerivPhaseDiscreteObjective N P umes γ fun m k ↦ dP m (Pi.single k 1)) fun j ↦ by
       simp only [L, sum_apply, smul_apply, add_apply, ContinuousLinearMap.comp_apply,
         Complex.reCLM_apply, Complex.imCLM_apply, smul_eq_mul,
         partialDeriv_phaseDiscreteObjective_apply, Finset.mul_sum]
@@ -475,16 +545,20 @@ theorem phaselessObservable_eq_mul_conj (γ : Fin d → ℝ) (m : Fin N) :
     Complex.ofReal_pow]
 
 /-- Partial derivative formula `2 * Re(conj(P_m(γ)) * ∂P_m/∂γ_j)` for `phaselessObservable`. -/
-noncomputable def partialDeriv_phaselessObservable (γ : Fin d → ℝ)
+noncomputable def partialDerivPhaselessObservable (γ : Fin d → ℝ)
     (dP : Fin N → Fin d → ℂ) (m : Fin N) (j : Fin d) : ℝ :=
   2 * (star (P γ m) * dP m j).re
+theorem partialDerivPhaselessObservable_def (γ : Fin d → ℝ)
+    (dP : Fin N → Fin d → ℂ) (m : Fin N) :
+    partialDerivPhaselessObservable N P γ dP m = fun j : Fin d ↦
+      2 * (star (P γ m) * dP m j).re := by rfl
 theorem partialDeriv_phaselessObservable_def (γ : Fin d → ℝ)
     (dP : Fin N → Fin d → ℂ) (m : Fin N) :
-    partialDeriv_phaselessObservable N P γ dP m = fun j : Fin d ↦
+    partialDerivPhaselessObservable N P γ dP m = fun j : Fin d ↦
       2 * (star (P γ m) * dP m j).re := by rfl
 @[simp] theorem partialDeriv_phaselessObservable_apply (γ : Fin d → ℝ)
     (dP : Fin N → Fin d → ℂ) (m : Fin N) (j : Fin d) :
-    partialDeriv_phaselessObservable N P γ dP m j = 2 * (star (P γ m) * dP m j).re := by rfl
+    partialDerivPhaselessObservable N P γ dP m j = 2 * (star (P γ m) * dP m j).re := by rfl
 
 end ObsDefs
 
@@ -494,7 +568,7 @@ theorem hasDerivAt_phaselessObservable_coord {d : ℕ} (N : ℕ)
     (m : Fin N) (j : Fin d)
     (hP : HasDerivAt (fun t : ℝ ↦ P (γ + t • Pi.single j 1) m) (dP m j) 0) :
     HasDerivAt (fun t : ℝ ↦ phaselessObservable N P (γ + t • Pi.single j 1) m)
-      (partialDeriv_phaselessObservable N P γ dP m j) 0 := by
+      (partialDerivPhaselessObservable N P γ dP m j) 0 := by
   simpa only [phaselessObservable_apply, partialDeriv_phaselessObservable_apply, zero_smul,
     add_zero] using hasDerivAt_norm_sq_complex hP
 
@@ -505,14 +579,14 @@ theorem hasFDerivAt_phaselessObservable {d : ℕ} (N : ℕ)
     (hP : HasFDerivAt (fun γ' ↦ P γ' m) dP γ) :
     HasFDerivAt (fun γ' ↦ phaselessObservable N P γ' m)
       (∑ j : Fin d,
-        partialDeriv_phaselessObservable N P γ (fun _ k ↦ dP (Pi.single k 1)) m j •
+        partialDerivPhaselessObservable N P γ (fun _ k ↦ dP (Pi.single k 1)) m j •
           ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin d ↦ ℝ) j) γ := by
   let L : (Fin d → ℝ) →L[ℝ] ℝ :=
     (2 * (P γ m).re) • Complex.reCLM.comp dP + (2 * (P γ m).im) • Complex.imCLM.comp dP
   have hL : HasFDerivAt (fun γ' ↦ phaselessObservable N P γ' m) L γ := by
     simpa only [phaselessObservable_apply] using hasFDerivAt_norm_sq_complex hP
   have hLeq := clm_eq_sum_proj L
-    (fun j ↦ partialDeriv_phaselessObservable N P γ (fun _ k ↦ dP (Pi.single k 1)) m j)
+    (fun j ↦ partialDerivPhaselessObservable N P γ (fun _ k ↦ dP (Pi.single k 1)) m j)
     fun j ↦ by
       simp only [L, add_apply, smul_apply, ContinuousLinearMap.comp_apply, Complex.reCLM_apply,
         Complex.imCLM_apply, smul_eq_mul, partialDeriv_phaselessObservable_apply]
@@ -542,23 +616,28 @@ theorem phaselessDiscreteObjective_nonneg (γ : Fin d → ℝ) :
   mul_nonneg (by positivity) (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
 
 /-- Partial derivative formula for the discrete phaseless objective with respect to `γ_j`. -/
-noncomputable def partialDeriv_phaselessDiscreteObjective (γ : Fin d → ℝ)
+noncomputable def partialDerivPhaselessDiscreteObjective (γ : Fin d → ℝ)
     (dP : Fin N → Fin d → ℂ) (j : Fin d) : ℝ :=
   ((2 : ℝ) / (N : ℝ)) * ∑ m : Fin N,
-    (‖P γ m‖ ^ 2 - ‖umes m‖ ^ 2) * partialDeriv_phaselessObservable N P γ dP m j
-theorem partialDeriv_phaselessDiscreteObjective_def (γ : Fin d → ℝ) (dP : Fin N → Fin d → ℂ) :
-    partialDeriv_phaselessDiscreteObjective N P umes γ dP = fun j : Fin d ↦
+    (‖P γ m‖ ^ 2 - ‖umes m‖ ^ 2) * partialDerivPhaselessObservable N P γ dP m j
+theorem partialDerivPhaselessDiscreteObjective_def (γ : Fin d → ℝ) (dP : Fin N → Fin d → ℂ) :
+    partialDerivPhaselessDiscreteObjective N P umes γ dP = fun j : Fin d ↦
       ((2 : ℝ) / (N : ℝ)) * ∑ m : Fin N,
-        (‖P γ m‖ ^ 2 - ‖umes m‖ ^ 2) * partialDeriv_phaselessObservable N P γ dP m j := by
+        (‖P γ m‖ ^ 2 - ‖umes m‖ ^ 2) * partialDerivPhaselessObservable N P γ dP m j := by
+  rfl
+theorem partialDeriv_phaselessDiscreteObjective_def (γ : Fin d → ℝ) (dP : Fin N → Fin d → ℂ) :
+    partialDerivPhaselessDiscreteObjective N P umes γ dP = fun j : Fin d ↦
+      ((2 : ℝ) / (N : ℝ)) * ∑ m : Fin N,
+        (‖P γ m‖ ^ 2 - ‖umes m‖ ^ 2) * partialDerivPhaselessObservable N P γ dP m j := by
   rfl
 @[simp] theorem partialDeriv_phaselessDiscreteObjective_apply (γ : Fin d → ℝ)
     (dP : Fin N → Fin d → ℂ) (j : Fin d) :
-    partialDeriv_phaselessDiscreteObjective N P umes γ dP j = ((2 : ℝ) / (N : ℝ)) * ∑ m : Fin N,
-      (‖P γ m‖ ^ 2 - ‖umes m‖ ^ 2) * partialDeriv_phaselessObservable N P γ dP m j := by rfl
-/-- Expanded form of `partialDeriv_phaselessDiscreteObjective` in terms of `P` and `dP`. -/
+    partialDerivPhaselessDiscreteObjective N P umes γ dP j = ((2 : ℝ) / (N : ℝ)) * ∑ m : Fin N,
+      (‖P γ m‖ ^ 2 - ‖umes m‖ ^ 2) * partialDerivPhaselessObservable N P γ dP m j := by rfl
+/-- Expanded form of `partialDerivPhaselessDiscreteObjective` in terms of `P` and `dP`. -/
 theorem partialDeriv_phaselessDiscreteObjective_eq (γ : Fin d → ℝ)
     (dP : Fin N → Fin d → ℂ) (j : Fin d) :
-    partialDeriv_phaselessDiscreteObjective N P umes γ dP j =
+    partialDerivPhaselessDiscreteObjective N P umes γ dP j =
       ((4 : ℝ) / (N : ℝ)) * ∑ m : Fin N,
         (‖P γ m‖ ^ 2 - ‖umes m‖ ^ 2) * (star (P γ m) * dP m j).re := by
   simp only [partialDeriv_phaselessDiscreteObjective_apply,
@@ -569,16 +648,19 @@ theorem partialDeriv_phaselessDiscreteObjective_eq (γ : Fin d → ℝ)
     ← Finset.mul_sum]; ring
 
 /-- Gradient vector `∇ C(γ)` of the discrete phaseless objective. -/
-noncomputable def grad_phaselessDiscreteObjective (γ : Fin d → ℝ) (dP : Fin N → Fin d → ℂ) :
+noncomputable def gradPhaselessDiscreteObjective (γ : Fin d → ℝ) (dP : Fin N → Fin d → ℂ) :
     Fin d → ℝ :=
-  fun j ↦ partialDeriv_phaselessDiscreteObjective N P umes γ dP j
+  fun j ↦ partialDerivPhaselessDiscreteObjective N P umes γ dP j
+theorem gradPhaselessDiscreteObjective_def (γ : Fin d → ℝ) (dP : Fin N → Fin d → ℂ) :
+    gradPhaselessDiscreteObjective N P umes γ dP =
+      fun j : Fin d ↦ partialDerivPhaselessDiscreteObjective N P umes γ dP j := by rfl
 theorem grad_phaselessDiscreteObjective_def (γ : Fin d → ℝ) (dP : Fin N → Fin d → ℂ) :
-    grad_phaselessDiscreteObjective N P umes γ dP =
-      fun j : Fin d ↦ partialDeriv_phaselessDiscreteObjective N P umes γ dP j := by rfl
+    gradPhaselessDiscreteObjective N P umes γ dP =
+      fun j : Fin d ↦ partialDerivPhaselessDiscreteObjective N P umes γ dP j := by rfl
 @[simp] theorem grad_phaselessDiscreteObjective_apply (γ : Fin d → ℝ) (dP : Fin N → Fin d → ℂ)
     (j : Fin d) :
-    grad_phaselessDiscreteObjective N P umes γ dP j =
-      partialDeriv_phaselessDiscreteObjective N P umes γ dP j := by rfl
+    gradPhaselessDiscreteObjective N P umes γ dP j =
+      partialDerivPhaselessDiscreteObjective N P umes γ dP j := by rfl
 
 end DiscretePhaseless
 
@@ -588,11 +670,11 @@ theorem hasDerivAt_phaselessDiscreteObjective_coord {d : ℕ} (N : ℕ)
     (dP : Fin N → Fin d → ℂ) (j : Fin d)
     (hP : ∀ m : Fin N, HasDerivAt (fun t : ℝ ↦ P (γ + t • Pi.single j 1) m) (dP m j) 0) :
     HasDerivAt (fun t : ℝ ↦ phaselessDiscreteObjective N P umes (γ + t • Pi.single j 1))
-      (partialDeriv_phaselessDiscreteObjective N P umes γ dP j) 0 := by
+      (partialDerivPhaselessDiscreteObjective N P umes γ dP j) 0 := by
   have hterm : ∀ m : Fin N,
       HasDerivAt (fun t : ℝ ↦ (‖P (γ + t • Pi.single j 1) m‖ ^ 2 - ‖umes m‖ ^ 2) ^ 2)
         (2 * (‖P γ m‖ ^ 2 - ‖umes m‖ ^ 2) *
-          partialDeriv_phaselessObservable N P γ dP m j) 0 := fun m ↦ by
+          partialDerivPhaselessObservable N P γ dP m j) 0 := fun m ↦ by
     have hp := ((hasDerivAt_phaselessObservable_coord N P γ dP m j (hP m)).sub_const
       (‖umes m‖ ^ 2)).fun_pow 2
     simp only [phaselessObservable_apply, zero_smul, add_zero] at hp
@@ -607,14 +689,14 @@ theorem hasDerivAt_phaselessDiscreteObjective_coord {d : ℕ} (N : ℕ)
   exact Finset.sum_congr rfl fun m _ ↦ by ring
 
 /-- Exact Fréchet derivative of `phaselessDiscreteObjective` on `Fin d → ℝ`, matching
-`grad_phaselessDiscreteObjective`. -/
+`gradPhaselessDiscreteObjective`. -/
 theorem hasFDerivAt_phaselessDiscreteObjective {d : ℕ} (N : ℕ)
     (P : (Fin d → ℝ) → Fin N → ℂ) (umes : Fin N → ℂ) (γ : Fin d → ℝ)
     (dP : Fin N → (Fin d → ℝ) →L[ℝ] ℂ)
     (hP : ∀ m : Fin N, HasFDerivAt (fun γ' ↦ P γ' m) (dP m) γ) :
     HasFDerivAt (phaselessDiscreteObjective N P umes)
       (∑ j : Fin d,
-        partialDeriv_phaselessDiscreteObjective N P umes γ
+        partialDerivPhaselessDiscreteObjective N P umes γ
           (fun m k ↦ dP m (Pi.single k 1)) j •
           ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin d ↦ ℝ) j) γ := by
   let dQ : Fin N → (Fin d → ℝ) →L[ℝ] ℝ := fun m ↦
@@ -630,7 +712,7 @@ theorem hasFDerivAt_phaselessDiscreteObjective {d : ℕ} (N : ℕ)
     have hsum := HasFDerivAt.fun_sum (u := Finset.univ) fun m _ ↦ hterm m
     convert hsum.const_smul (1 / (N : ℝ)) using 1; ext γ'; simp [phaselessDiscreteObjective_apply]
   have hLeq := clm_eq_sum_proj L
-    (partialDeriv_phaselessDiscreteObjective N P umes γ fun m k ↦ dP m (Pi.single k 1)) fun j ↦ by
+    (partialDerivPhaselessDiscreteObjective N P umes γ fun m k ↦ dP m (Pi.single k 1)) fun j ↦ by
       simp only [L, dQ, sum_apply, smul_apply, add_apply, ContinuousLinearMap.comp_apply,
         Complex.reCLM_apply, Complex.imCLM_apply, smul_eq_mul,
         partialDeriv_phaselessDiscreteObjective_apply, partialDeriv_phaselessObservable_apply,
@@ -990,5 +1072,361 @@ theorem broydenHessian_posDef_of_exactLineSearch_one {φ : ℝ}
 end Iteration
 
 end BroydenAlgorithm
+
+/-! ### 5. Concrete Direct-Scattering Forward Operator (Eq. (3.5)) -/
+
+section ConcreteForward
+
+/-- Every truncated trigonometric Fourier profile `fourierProfile M γ` is a `2 * π`-periodic `C²`
+grating profile. -/
+theorem isGratingProfile_fourierProfile (M : ℕ) (γ : Fin (2 * M + 1) → ℝ) :
+    IsGratingProfile (2 * Real.pi) (fourierProfile M γ) :=
+  isGratingProfile_iff.mpr ⟨contDiff_fourierProfile M γ 2, fourierProfile_periodic M γ⟩
+
+/-- Admissibility condition for truncated Fourier coefficients `γ : Fin (2 * M + 1) → ℝ`: the
+resulting grating surface `fourierProfile M γ` lies strictly below measurement height `h`. -/
+def IsAdmissibleFourierProfile (M : ℕ) (h : ℝ) (γ : Fin (2 * M + 1) → ℝ) : Prop :=
+  ∀ x : ℝ, fourierProfile M γ x < h
+
+theorem isAdmissibleFourierProfile_def (M : ℕ) (h : ℝ) :
+    IsAdmissibleFourierProfile M h =
+      fun γ : Fin (2 * M + 1) → ℝ ↦ ∀ x : ℝ, fourierProfile M γ x < h := by rfl
+
+@[simp] theorem isAdmissibleFourierProfile_iff (M : ℕ) (h : ℝ) (γ : Fin (2 * M + 1) → ℝ) :
+    IsAdmissibleFourierProfile M h γ ↔ ∀ x : ℝ, fourierProfile M γ x < h := Iff.rfl
+
+theorem IsAdmissibleFourierProfile.forall_lt {M : ℕ} {h : ℝ} {γ : Fin (2 * M + 1) → ℝ}
+    (hγ : IsAdmissibleFourierProfile M h γ) (x : ℝ) : fourierProfile M γ x < h :=
+  (isAdmissibleFourierProfile_iff M h γ).mp hγ x
+
+private lemma abs_fourierProfile_sub_le (M : ℕ) (γ γ₀ : Fin (2 * M + 1) → ℝ) (x : ℝ) :
+    |fourierProfile M γ x - fourierProfile M γ₀ x| ≤ (2 * (M : ℝ) + 1) * dist γ γ₀ := by
+  have hdiff : fourierProfile M γ x - fourierProfile M γ₀ x =
+      (γ 0 - γ₀ 0) + ∑ k : Fin M,
+        ((γ ⟨2 * k.1 + 1, by omega⟩ - γ₀ ⟨2 * k.1 + 1, by omega⟩) *
+            Real.cos (((k.1 : ℝ) + 1) * x) +
+          (γ ⟨2 * k.1 + 2, by omega⟩ - γ₀ ⟨2 * k.1 + 2, by omega⟩) *
+            Real.sin (((k.1 : ℝ) + 1) * x)) := by
+    simp only [fourierProfile_apply]
+    have hsub :
+        ∑ k : Fin M,
+            (γ ⟨2 * k.1 + 1, by omega⟩ * Real.cos (((k.1 : ℝ) + 1) * x) +
+              γ ⟨2 * k.1 + 2, by omega⟩ * Real.sin (((k.1 : ℝ) + 1) * x)) -
+          ∑ k : Fin M,
+            (γ₀ ⟨2 * k.1 + 1, by omega⟩ * Real.cos (((k.1 : ℝ) + 1) * x) +
+              γ₀ ⟨2 * k.1 + 2, by omega⟩ * Real.sin (((k.1 : ℝ) + 1) * x)) =
+          ∑ k : Fin M,
+            ((γ ⟨2 * k.1 + 1, by omega⟩ - γ₀ ⟨2 * k.1 + 1, by omega⟩) *
+                Real.cos (((k.1 : ℝ) + 1) * x) +
+              (γ ⟨2 * k.1 + 2, by omega⟩ - γ₀ ⟨2 * k.1 + 2, by omega⟩) *
+                Real.sin (((k.1 : ℝ) + 1) * x)) := by
+      rw [← Finset.sum_sub_distrib]
+      exact Finset.sum_congr rfl fun k _ ↦ by ring
+    linarith
+  have hcoord : ∀ j : Fin (2 * M + 1), |γ j - γ₀ j| ≤ dist γ γ₀ := fun j ↦ by
+    simpa [Real.norm_eq_abs, dist_eq_norm] using norm_le_pi_norm (γ - γ₀) j
+  have hterm : ∀ k : Fin M,
+      |(γ ⟨2 * k.1 + 1, by omega⟩ - γ₀ ⟨2 * k.1 + 1, by omega⟩) *
+          Real.cos (((k.1 : ℝ) + 1) * x) +
+        (γ ⟨2 * k.1 + 2, by omega⟩ - γ₀ ⟨2 * k.1 + 2, by omega⟩) *
+          Real.sin (((k.1 : ℝ) + 1) * x)| ≤ 2 * dist γ γ₀ := fun k ↦ by
+    set c1 := (γ ⟨2 * k.1 + 1, by omega⟩ - γ₀ ⟨2 * k.1 + 1, by omega⟩) *
+      Real.cos (((k.1 : ℝ) + 1) * x)
+    set c2 := (γ ⟨2 * k.1 + 2, by omega⟩ - γ₀ ⟨2 * k.1 + 2, by omega⟩) *
+      Real.sin (((k.1 : ℝ) + 1) * x)
+    have h1' : |c1| ≤ dist γ γ₀ := by
+      rw [abs_mul]
+      exact (mul_le_mul_of_nonneg_right (hcoord ⟨2 * k.1 + 1, by omega⟩) (abs_nonneg _)).trans
+        (mul_le_of_le_one_right dist_nonneg (Real.abs_cos_le_one _))
+    have h2' : |c2| ≤ dist γ γ₀ := by
+      rw [abs_mul]
+      exact (mul_le_mul_of_nonneg_right (hcoord ⟨2 * k.1 + 2, by omega⟩) (abs_nonneg _)).trans
+        (mul_le_of_le_one_right dist_nonneg (Real.abs_sin_le_one _))
+    exact (abs_add_le c1 c2).trans (by linarith)
+  rw [hdiff]
+  have hsum : |∑ k : Fin M,
+      ((γ ⟨2 * k.1 + 1, by omega⟩ - γ₀ ⟨2 * k.1 + 1, by omega⟩) *
+          Real.cos (((k.1 : ℝ) + 1) * x) +
+        (γ ⟨2 * k.1 + 2, by omega⟩ - γ₀ ⟨2 * k.1 + 2, by omega⟩) *
+          Real.sin (((k.1 : ℝ) + 1) * x))| ≤ (M : ℝ) * (2 * dist γ γ₀) := by
+    calc |∑ k : Fin M, _| ≤ ∑ k : Fin M, |_| := Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ _k : Fin M, (2 * dist γ γ₀) := Finset.sum_le_sum fun k _ ↦ hterm k
+      _ = (M : ℝ) * (2 * dist γ γ₀) := by simp
+  calc |γ 0 - γ₀ 0 + ∑ k : Fin M, _| ≤ |γ 0 - γ₀ 0| + |∑ k : Fin M, _| := abs_add_le _ _
+    _ ≤ dist γ γ₀ + (M : ℝ) * (2 * dist γ γ₀) := add_le_add (hcoord 0) hsum
+    _ = (2 * (M : ℝ) + 1) * dist γ γ₀ := by ring
+
+/-- The set `{γ : Fin (2 * M + 1) → ℝ | IsAdmissibleFourierProfile M h γ}` of admissible
+Fourier profiles below height `h` is open in `Fin (2 * M + 1) → ℝ`. -/
+theorem isOpen_isAdmissibleFourierProfile (M : ℕ) (h : ℝ) :
+    IsOpen {γ : Fin (2 * M + 1) → ℝ | IsAdmissibleFourierProfile M h γ} := by
+  rw [Metric.isOpen_iff]
+  intro γ₀ hγ₀
+  have hne : (Set.Icc (0 : ℝ) (2 * Real.pi)).Nonempty := ⟨0, by positivity, by positivity⟩
+  obtain ⟨x₀, _, hx₀⟩ :=
+    isCompact_Icc.exists_isMaxOn hne (continuous_fourierProfile M γ₀).continuousOn
+  set m : ℝ := fourierProfile M γ₀ x₀
+  have hm : m < h := hγ₀.forall_lt x₀
+  have hgap : ∀ x : ℝ, fourierProfile M γ₀ x < (m + h) / 2 :=
+    IsGratingProfile.forall_lt_of_Icc (by positivity) (fourierProfile_periodic M γ₀)
+      fun x hx ↦ (hx₀ hx).trans_lt (by linarith)
+  have hM_pos : (0 : ℝ) < 2 * (M : ℝ) + 1 := by positivity
+  refine ⟨(h - m) / (2 * (2 * (M : ℝ) + 1)), by positivity, fun γ hdist x ↦ ?_⟩
+  have hbound : |fourierProfile M γ x - fourierProfile M γ₀ x| < (h - m) / 2 := by
+    have h1 := abs_fourierProfile_sub_le M γ γ₀ x
+    have h2 : (2 * (M : ℝ) + 1) * dist γ γ₀ < (2 * (M : ℝ) + 1) *
+        ((h - m) / (2 * (2 * (M : ℝ) + 1))) :=
+      mul_lt_mul_of_pos_left hdist hM_pos
+    have h3 : (2 * (M : ℝ) + 1) * ((h - m) / (2 * (2 * (M : ℝ) + 1))) = (h - m) / 2 := by
+      field_simp [hM_pos.ne']
+    linarith
+  linarith [(le_abs_self (fourierProfile M γ x - fourierProfile M γ₀ x)).trans_lt hbound, hgap x]
+
+/-- Concrete near-field forward scattering operator `P(γ)(x) := u^s_γ(x, h)` (Eq. (3.5))
+mapping admissible Fourier coefficient vectors `γ` (`∀ t, fourierProfile M γ t < h`) to the
+scattered field trace along `Γ_h = {y = h}` (extended by `0` outside the open admissible
+domain). -/
+noncomputable def scatteredForwardOp (M : ℕ) {h H : ℝ} (hhH : h < H) {κ : ℝ} (hκ : 0 < κ)
+    (θ : ℝ) (n₀ : ℤ) (γ : Fin (2 * M + 1) → ℝ) (x : ℝ) : ℂ :=
+  @dite ℂ (IsAdmissibleFourierProfile M h γ) (Classical.propDecidable _)
+    (fun hγ ↦ scatteredField (by positivity : (0 : ℝ) < 2 * Real.pi)
+      (isGratingProfile_fourierProfile M γ) hγ.forall_lt hhH hκ θ n₀
+      (Elasticity.planarRealVecMk x h))
+    (fun _ ↦ 0)
+
+theorem scatteredForwardOp_def (M : ℕ) {h H : ℝ} (hhH : h < H) {κ : ℝ} (hκ : 0 < κ)
+    (θ : ℝ) (n₀ : ℤ) :
+    scatteredForwardOp M hhH hκ θ n₀ = fun γ x ↦
+      @dite ℂ (IsAdmissibleFourierProfile M h γ) (Classical.propDecidable _)
+        (fun hγ ↦ scatteredField (by positivity : (0 : ℝ) < 2 * Real.pi)
+          (isGratingProfile_fourierProfile M γ) hγ.forall_lt hhH hκ θ n₀
+          (Elasticity.planarRealVecMk x h))
+        (fun _ ↦ 0) := by rfl
+
+/-- Evaluation of `scatteredForwardOp` on admissible Fourier coefficients `γ` via
+`DirectScattering.scatteredField` at `(x, h)`. -/
+theorem scatteredForwardOp_eq_scatteredField (M : ℕ) {h H : ℝ} (hhH : h < H) {κ : ℝ}
+    (hκ : 0 < κ) (θ : ℝ) (n₀ : ℤ) {γ : Fin (2 * M + 1) → ℝ}
+    (hγ : IsAdmissibleFourierProfile M h γ) (x : ℝ) :
+    scatteredForwardOp M hhH hκ θ n₀ γ x =
+      scatteredField (by positivity : (0 : ℝ) < 2 * Real.pi)
+        (isGratingProfile_fourierProfile M γ) hγ.forall_lt hhH hκ θ n₀
+        (Elasticity.planarRealVecMk x h) := by
+  unfold scatteredForwardOp; split_ifs; rfl
+
+/-- `scatteredForwardOp` vanishes identically outside the admissible domain. -/
+theorem scatteredForwardOp_eq_zero_of_not_admissible (M : ℕ) {h H : ℝ} (hhH : h < H)
+    {κ : ℝ} (hκ : 0 < κ) (θ : ℝ) (n₀ : ℤ) {γ : Fin (2 * M + 1) → ℝ}
+    (hγ : ¬ IsAdmissibleFourierProfile M h γ) (x : ℝ) :
+    scatteredForwardOp M hhH hκ θ n₀ γ x = 0 := by
+  unfold scatteredForwardOp; split_ifs; rfl
+
+private lemma contDiff_planarRealVecMk_horiz (h : ℝ) :
+    ContDiff ℝ ⊤ (fun x : ℝ ↦ Elasticity.planarRealVecMk x h) := by
+  have heq : (fun x : ℝ ↦ Elasticity.planarRealVecMk x h) =
+      fun x : ℝ ↦ x • Elasticity.planarBasis 0 + h • Elasticity.planarBasis 1 := by
+    ext x i; fin_cases i <;> simp [Elasticity.planarBasis_apply]
+  rw [heq]; exact (contDiff_id.smul contDiff_const).add contDiff_const
+
+/-- Smoothness (`ContDiff ℝ ⊤`) of the near-field trace `x ↦ P(γ)(x)` on `ℝ`. -/
+theorem contDiff_scatteredForwardOp (M : ℕ) {h H : ℝ} (hhH : h < H) {κ : ℝ} (hκ : 0 < κ)
+    (θ : ℝ) (n₀ : ℤ) (γ : Fin (2 * M + 1) → ℝ) :
+    ContDiff ℝ ⊤ (scatteredForwardOp M hhH hκ θ n₀ γ) := by
+  by_cases hγ : IsAdmissibleFourierProfile M h γ
+  · have heq : scatteredForwardOp M hhH hκ θ n₀ γ =
+        fun x : ℝ ↦ scatteredField (by positivity : (0 : ℝ) < 2 * Real.pi)
+          (isGratingProfile_fourierProfile M γ) hγ.forall_lt hhH hκ θ n₀
+          (Elasticity.planarRealVecMk x h) := by
+      ext x; exact scatteredForwardOp_eq_scatteredField M hhH hκ θ n₀ hγ x
+    rw [heq]
+    refine (scatteredField_contDiffOn (by positivity : (0 : ℝ) < 2 * Real.pi)
+      (isGratingProfile_fourierProfile M γ) hγ.forall_lt hhH hκ θ n₀).comp_contDiff
+      (contDiff_planarRealVecMk_horiz h) fun x ↦ ?_
+    rw [PeriodicGrating.mem_gratingUpperStrip_iff]; simpa using hγ.forall_lt x
+  · have heq : scatteredForwardOp M hhH hκ θ n₀ γ = fun _ : ℝ ↦ (0 : ℂ) := by
+      ext x; exact scatteredForwardOp_eq_zero_of_not_admissible M hhH hκ θ n₀ hγ x
+    rw [heq]; exact contDiff_const
+
+/-- Continuity of the near-field trace `x ↦ P(γ)(x)` on `ℝ`. -/
+theorem continuous_scatteredForwardOp (M : ℕ) {h H : ℝ} (hhH : h < H) {κ : ℝ} (hκ : 0 < κ)
+    (θ : ℝ) (n₀ : ℤ) (γ : Fin (2 * M + 1) → ℝ) :
+    Continuous (scatteredForwardOp M hhH hκ θ n₀ γ) :=
+  (contDiff_scatteredForwardOp M hhH hκ θ n₀ γ).continuous
+
+/-- `α`-quasi-periodicity (`α = κ sin θ`) of the near-field trace `x ↦ P(γ)(x)`. -/
+theorem scatteredForwardOp_quasiPeriodic (M : ℕ) {h H : ℝ} (hhH : h < H) {κ : ℝ} (hκ : 0 < κ)
+    (θ : ℝ) (n₀ : ℤ) (γ : Fin (2 * M + 1) → ℝ) (x : ℝ) :
+    scatteredForwardOp M hhH hκ θ n₀ γ (x + 2 * Real.pi) =
+      Complex.exp (Complex.I * ((κ * Real.sin θ * (2 * Real.pi) : ℝ) : ℂ)) *
+        scatteredForwardOp M hhH hκ θ n₀ γ x := by
+  by_cases hγ : IsAdmissibleFourierProfile M h γ
+  · simp only [scatteredForwardOp_eq_scatteredField M hhH hκ θ n₀ hγ]
+    have hp : Elasticity.planarRealVecMk x h ∈
+        PeriodicGrating.gratingUpperStrip (fourierProfile M γ) := by
+      rw [PeriodicGrating.mem_gratingUpperStrip_iff]; simpa using hγ.forall_lt x
+    simpa using scatteredField_quasiPeriodic (by positivity : (0 : ℝ) < 2 * Real.pi)
+      (isGratingProfile_fourierProfile M γ) hγ.forall_lt hhH hκ θ n₀ hp
+  · simp [scatteredForwardOp_eq_zero_of_not_admissible M hhH hκ θ n₀ hγ]
+
+/-- Concrete discrete forward operator sampling `scatteredForwardOp` at the uniform observation
+nodes `(2π (m + 1) / N, h)`. -/
+noncomputable def scatteredDiscreteForwardOp (M N : ℕ) {h H : ℝ} (hhH : h < H) {κ : ℝ}
+    (hκ : 0 < κ) (θ : ℝ) (n₀ : ℤ) (γ : Fin (2 * M + 1) → ℝ) (m : Fin N) : ℂ :=
+  discreteForwardOp N (scatteredForwardOp M hhH hκ θ n₀) γ m
+
+theorem scatteredDiscreteForwardOp_def (M N : ℕ) {h H : ℝ} (hhH : h < H) {κ : ℝ} (hκ : 0 < κ)
+    (θ : ℝ) (n₀ : ℤ) :
+    scatteredDiscreteForwardOp M N hhH hκ θ n₀ =
+      discreteForwardOp N (scatteredForwardOp M hhH hκ θ n₀) := by rfl
+
+@[simp] theorem scatteredDiscreteForwardOp_apply (M N : ℕ) {h H : ℝ} (hhH : h < H)
+    {κ : ℝ} (hκ : 0 < κ) (θ : ℝ) (n₀ : ℤ) (γ : Fin (2 * M + 1) → ℝ) (m : Fin N) :
+    scatteredDiscreteForwardOp M N hhH hκ θ n₀ γ m =
+      scatteredForwardOp M hhH hκ θ n₀ γ (observationPoint N (m.1 + 1)) := by rfl
+
+/-- Concrete continuous `L²(0, 2π)` phase objective Eq. (3.4) instantiated with
+`scatteredForwardOp` (Eq. (3.5)). -/
+noncomputable def scatteredPhaseContinuousObjective (M : ℕ) {h H : ℝ} (hhH : h < H)
+    {κ : ℝ} (hκ : 0 < κ) (θ : ℝ) (n₀ : ℤ) (umes : ℝ → ℂ)
+    (γ : Fin (2 * M + 1) → ℝ) : ℝ :=
+  phaseContinuousObjective (scatteredForwardOp M hhH hκ θ n₀) umes γ
+
+theorem scatteredPhaseContinuousObjective_def (M : ℕ) {h H : ℝ} (hhH : h < H) {κ : ℝ}
+    (hκ : 0 < κ) (θ : ℝ) (n₀ : ℤ) (umes : ℝ → ℂ) :
+    scatteredPhaseContinuousObjective M hhH hκ θ n₀ umes =
+      phaseContinuousObjective (scatteredForwardOp M hhH hκ θ n₀) umes := by rfl
+
+@[simp] theorem scatteredPhaseContinuousObjective_apply (M : ℕ) {h H : ℝ} (hhH : h < H)
+    {κ : ℝ} (hκ : 0 < κ) (θ : ℝ) (n₀ : ℤ) (umes : ℝ → ℂ) (γ : Fin (2 * M + 1) → ℝ) :
+    scatteredPhaseContinuousObjective M hhH hκ θ n₀ umes γ =
+      phaseContinuousObjective (scatteredForwardOp M hhH hκ θ n₀) umes γ := by rfl
+
+/-- Interval integrability of the continuous phase misfit integrand for `scatteredForwardOp`
+against any continuous near-field datum `umes` (preventing `integral_undef` collapse). -/
+theorem intervalIntegrable_scatteredPhaseContinuousObjective (M : ℕ) {h H : ℝ} (hhH : h < H)
+    {κ : ℝ} (hκ : 0 < κ) (θ : ℝ) (n₀ : ℤ) {umes : ℝ → ℂ} (humes : Continuous umes)
+    (γ : Fin (2 * M + 1) → ℝ) :
+    IntervalIntegrable (fun x : ℝ ↦ ‖scatteredForwardOp M hhH hκ θ n₀ γ x - umes x‖ ^ 2)
+      MeasureTheory.volume 0 (2 * Real.pi) :=
+  ((continuous_scatteredForwardOp M hhH hκ θ n₀ γ).sub humes).norm.pow 2 |>.intervalIntegrable
+    0 (2 * Real.pi)
+
+/-- Concrete discrete phase objective Eq. (3.6) instantiated with `scatteredDiscreteForwardOp`. -/
+noncomputable def scatteredPhaseDiscreteObjective (M N : ℕ) {h H : ℝ} (hhH : h < H)
+    {κ : ℝ} (hκ : 0 < κ) (θ : ℝ) (n₀ : ℤ) (umes : Fin N → ℂ)
+    (γ : Fin (2 * M + 1) → ℝ) : ℝ :=
+  phaseDiscreteObjective N (scatteredDiscreteForwardOp M N hhH hκ θ n₀) umes γ
+
+theorem scatteredPhaseDiscreteObjective_def (M N : ℕ) {h H : ℝ} (hhH : h < H) {κ : ℝ}
+    (hκ : 0 < κ) (θ : ℝ) (n₀ : ℤ) (umes : Fin N → ℂ) :
+    scatteredPhaseDiscreteObjective M N hhH hκ θ n₀ umes =
+      phaseDiscreteObjective N (scatteredDiscreteForwardOp M N hhH hκ θ n₀) umes := by rfl
+
+@[simp] theorem scatteredPhaseDiscreteObjective_apply (M N : ℕ) {h H : ℝ} (hhH : h < H)
+    {κ : ℝ} (hκ : 0 < κ) (θ : ℝ) (n₀ : ℤ) (umes : Fin N → ℂ) (γ : Fin (2 * M + 1) → ℝ) :
+    scatteredPhaseDiscreteObjective M N hhH hκ θ n₀ umes γ =
+      phaseDiscreteObjective N (scatteredDiscreteForwardOp M N hhH hκ θ n₀) umes γ := by rfl
+
+/-- Concrete discrete phaseless observable `Q_m(γ) = |u^s_γ(x_m, h)|^2`. -/
+noncomputable def scatteredPhaselessObservable (M N : ℕ) {h H : ℝ} (hhH : h < H) {κ : ℝ}
+    (hκ : 0 < κ) (θ : ℝ) (n₀ : ℤ) (γ : Fin (2 * M + 1) → ℝ) (m : Fin N) : ℝ :=
+  phaselessObservable N (scatteredDiscreteForwardOp M N hhH hκ θ n₀) γ m
+
+theorem scatteredPhaselessObservable_def (M N : ℕ) {h H : ℝ} (hhH : h < H) {κ : ℝ}
+    (hκ : 0 < κ) (θ : ℝ) (n₀ : ℤ) :
+    scatteredPhaselessObservable M N hhH hκ θ n₀ =
+      phaselessObservable N (scatteredDiscreteForwardOp M N hhH hκ θ n₀) := by rfl
+
+@[simp] theorem scatteredPhaselessObservable_apply (M N : ℕ) {h H : ℝ} (hhH : h < H)
+    {κ : ℝ} (hκ : 0 < κ) (θ : ℝ) (n₀ : ℤ) (γ : Fin (2 * M + 1) → ℝ) (m : Fin N) :
+    scatteredPhaselessObservable M N hhH hκ θ n₀ γ m =
+      phaselessObservable N (scatteredDiscreteForwardOp M N hhH hκ θ n₀) γ m := by rfl
+
+/-- Concrete discrete phaseless objective Eq. (3.8) instantiated with
+`scatteredDiscreteForwardOp`. -/
+noncomputable def scatteredPhaselessDiscreteObjective (M N : ℕ) {h H : ℝ} (hhH : h < H)
+    {κ : ℝ} (hκ : 0 < κ) (θ : ℝ) (n₀ : ℤ) (umes : Fin N → ℂ)
+    (γ : Fin (2 * M + 1) → ℝ) : ℝ :=
+  phaselessDiscreteObjective N (scatteredDiscreteForwardOp M N hhH hκ θ n₀) umes γ
+
+theorem scatteredPhaselessDiscreteObjective_def (M N : ℕ) {h H : ℝ} (hhH : h < H) {κ : ℝ}
+    (hκ : 0 < κ) (θ : ℝ) (n₀ : ℤ) (umes : Fin N → ℂ) :
+    scatteredPhaselessDiscreteObjective M N hhH hκ θ n₀ umes =
+      phaselessDiscreteObjective N (scatteredDiscreteForwardOp M N hhH hκ θ n₀) umes := by rfl
+
+@[simp] theorem scatteredPhaselessDiscreteObjective_apply (M N : ℕ) {h H : ℝ} (hhH : h < H)
+    {κ : ℝ} (hκ : 0 < κ) (θ : ℝ) (n₀ : ℤ) (umes : Fin N → ℂ) (γ : Fin (2 * M + 1) → ℝ) :
+    scatteredPhaselessDiscreteObjective M N hhH hκ θ n₀ umes γ =
+      phaselessDiscreteObjective N (scatteredDiscreteForwardOp M N hhH hκ θ n₀) umes γ := by rfl
+
+/-- Exact Fréchet derivative of `scatteredPhaseDiscreteObjective` (Eq. (3.7)) at an admissible
+profile `γ` given Fréchet differentiability of `scatteredDiscreteForwardOp` at `γ`. -/
+theorem hasFDerivAt_scatteredPhaseDiscreteObjective (M N : ℕ) {h H : ℝ} (hhH : h < H)
+    {κ : ℝ} (hκ : 0 < κ) (θ : ℝ) (n₀ : ℤ) (umes : Fin N → ℂ)
+    (γ : Fin (2 * M + 1) → ℝ) (dP : Fin N → (Fin (2 * M + 1) → ℝ) →L[ℝ] ℂ)
+    (hP : ∀ m : Fin N,
+      HasFDerivAt (fun γ' ↦ scatteredDiscreteForwardOp M N hhH hκ θ n₀ γ' m) (dP m) γ) :
+    HasFDerivAt (scatteredPhaseDiscreteObjective M N hhH hκ θ n₀ umes)
+      (∑ j : Fin (2 * M + 1),
+        partialDerivPhaseDiscreteObjective N (scatteredDiscreteForwardOp M N hhH hκ θ n₀)
+          umes γ (fun m k ↦ dP m (Pi.single k 1)) j •
+          ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin (2 * M + 1) ↦ ℝ) j) γ :=
+  hasFDerivAt_phaseDiscreteObjective N (scatteredDiscreteForwardOp M N hhH hκ θ n₀) umes γ dP hP
+
+/-- Exact Fréchet derivative of `scatteredPhaselessObservable` at `γ` given Fréchet
+differentiability of `scatteredDiscreteForwardOp` at `γ`. -/
+theorem hasFDerivAt_scatteredPhaselessObservable (M N : ℕ) {h H : ℝ} (hhH : h < H)
+    {κ : ℝ} (hκ : 0 < κ) (θ : ℝ) (n₀ : ℤ) (γ : Fin (2 * M + 1) → ℝ)
+    (dP : (Fin (2 * M + 1) → ℝ) →L[ℝ] ℂ) (m : Fin N)
+    (hP : HasFDerivAt (fun γ' ↦ scatteredDiscreteForwardOp M N hhH hκ θ n₀ γ' m) dP γ) :
+    HasFDerivAt (fun γ' ↦ scatteredPhaselessObservable M N hhH hκ θ n₀ γ' m)
+      (∑ j : Fin (2 * M + 1),
+        partialDerivPhaselessObservable N (scatteredDiscreteForwardOp M N hhH hκ θ n₀) γ
+          (fun _ k ↦ dP (Pi.single k 1)) m j •
+          ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin (2 * M + 1) ↦ ℝ) j) γ :=
+  hasFDerivAt_phaselessObservable N (scatteredDiscreteForwardOp M N hhH hκ θ n₀) γ dP m hP
+
+/-- Exact Fréchet derivative of `scatteredPhaselessDiscreteObjective` (Eq. (3.9)) at `γ` given
+Fréchet differentiability of `scatteredDiscreteForwardOp` at `γ`. -/
+theorem hasFDerivAt_scatteredPhaselessDiscreteObjective (M N : ℕ) {h H : ℝ} (hhH : h < H)
+    {κ : ℝ} (hκ : 0 < κ) (θ : ℝ) (n₀ : ℤ) (umes : Fin N → ℂ)
+    (γ : Fin (2 * M + 1) → ℝ) (dP : Fin N → (Fin (2 * M + 1) → ℝ) →L[ℝ] ℂ)
+    (hP : ∀ m : Fin N,
+      HasFDerivAt (fun γ' ↦ scatteredDiscreteForwardOp M N hhH hκ θ n₀ γ' m) (dP m) γ) :
+    HasFDerivAt (scatteredPhaselessDiscreteObjective M N hhH hκ θ n₀ umes)
+      (∑ j : Fin (2 * M + 1),
+        partialDerivPhaselessDiscreteObjective N (scatteredDiscreteForwardOp M N hhH hκ θ n₀)
+          umes γ (fun m k ↦ dP m (Pi.single k 1)) j •
+          ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin (2 * M + 1) ↦ ℝ) j) γ :=
+  hasFDerivAt_phaselessDiscreteObjective N (scatteredDiscreteForwardOp M N hhH hκ θ n₀) umes γ
+    dP hP
+
+/-- Genuine non-vacuity witness instantiating the concrete forward operator `scatteredForwardOp`
+on the admissible one-mode cosine grating `γ = ![0, 1/5, 0]` (`f(x) = (1/5) cos x < 1`). -/
+theorem exists_scatteredForwardOp_witness :
+    ∃ (h H κ θ : ℝ) (n₀ : ℤ) (hhH : h < H) (hκ : 0 < κ) (γ : Fin 3 → ℝ)
+      (hγ : IsAdmissibleFourierProfile 1 h γ),
+      fourierProfile 1 γ = (fun x : ℝ ↦ (1 / 5 : ℝ) * Real.cos x) ∧
+      (∀ x : ℝ, scatteredForwardOp 1 hhH hκ θ n₀ γ x =
+        scatteredField (by positivity : (0 : ℝ) < 2 * Real.pi)
+          (isGratingProfile_fourierProfile 1 γ) hγ.forall_lt hhH hκ θ n₀
+          (Elasticity.planarRealVecMk x h)) ∧
+      Continuous (scatteredForwardOp 1 hhH hκ θ n₀ γ) ∧
+      IntervalIntegrable
+        (fun x : ℝ ↦ ‖scatteredForwardOp 1 hhH hκ θ n₀ γ x - (0 : ℂ)‖ ^ 2)
+        MeasureTheory.volume 0 (2 * Real.pi) := by
+  let γ : Fin 3 → ℝ := ![0, 1 / 5, 0]
+  have hprof : fourierProfile 1 γ = fun x : ℝ ↦ (1 / 5 : ℝ) * Real.cos x := by
+    ext x; simp [fourierProfile_apply, γ]
+  have hγ : IsAdmissibleFourierProfile 1 1 γ := fun x ↦ by
+    rw [hprof]; linarith [Real.cos_le_one x]
+  have hhH : (1 : ℝ) < 2 := by norm_num
+  have hκ : (0 : ℝ) < 1 / 2 := by norm_num
+  refine ⟨1, 2, 1 / 2, 0, 1, hhH, hκ, γ, hγ, hprof,
+    fun x ↦ scatteredForwardOp_eq_scatteredField 1 hhH hκ 0 1 hγ x,
+    continuous_scatteredForwardOp 1 hhH hκ 0 1 γ,
+    intervalIntegrable_scatteredPhaseContinuousObjective 1 hhH hκ 0 1 continuous_const γ⟩
+
+end ConcreteForward
 
 end Papers.arxiv_2404_07763

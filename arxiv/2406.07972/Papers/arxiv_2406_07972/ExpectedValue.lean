@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: William Q. Erickson, "Expected value and a
    Cayley-Menger type formula for the generalized earth mover's distance", arXiv:2406.07972,
-   https://arxiv.org/abs/2406.07972v1, DOI: https://doi.org/10.2140/astat.2025.16.55. Original
+   https://arxiv.org/abs/2406.07972v2, DOI: https://doi.org/10.2140/astat.2025.16.55. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ Dirichlet and beta cumulative marginals, order-statistic cumulative distribution
 nonrecursive polynomial-integral formula for the expected generalized earth mover's distance from
 Sections 2.2 and 4 of William Q. Erickson, *Expected value and a Cayley--Menger type formula for
 the generalized earth mover's distance*, *Algebraic Statistics* **16** (2025), 55--75
-(`main.tex`, `arXiv:2406.07972v1`).
+(`main.tex`, `arXiv:2406.07972v2`).
 
 ## Main declarations
 

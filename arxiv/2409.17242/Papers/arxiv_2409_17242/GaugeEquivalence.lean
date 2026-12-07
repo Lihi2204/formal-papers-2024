@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christopher L. Baldwin, "Sub-ballistic
-   operator growth in spin chains with heavy-tailed random fields", arXiv:2409.17242 (v1),
+   operator growth in spin chains with heavy-tailed random fields", arXiv:2409.17242 (v2),
    https://arxiv.org/abs/2409.17242, DOI: https://doi.org/10.1103/PhysRevB.111.184204. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -18,7 +18,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 # Fieldless Gauge Equivalence and Necessity of Bounded Interaction Derivatives
 
 This module formalizes the concluding gauge-equivalence and counterexample argument in Section IV
-(`main.tex:707–713`, `[Alexey_note]`) of Baldwin (`arXiv:2409.17242v1`), together with single-qubit
+(`main.tex:707–713`, `[Alexey_note]`) of Baldwin (`arXiv:2409.17242v2`), together with single-qubit
 Pauli operators used both here and in `MainTheorem.lean`.
 
 Given any fieldless `NearestNeighborChain` `C₀`, inverse interaction-picture unitary transformations
@@ -47,7 +47,7 @@ $\lVert \partial_t H_{j,j+1}(t) \rVert \le \zeta J$ is omitted
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2409.17242v1`, Sec. IV, lines 707–713 &
+- `main.tex` (`arXiv:2409.17242v2`, Sec. IV, lines 707–713 &
   `[Alexey_note]`): `gaugeIntroduceFields`, `gaugeIntroduceFieldsRev`,
   `fieldless_gauge_equivalence`, `fieldless_gauge_equivalence_horizon`, `ballisticSwapChain`,
   `lrWeight_ballisticSwapChain_eq_one`, `no_subballistic_bound_without_deriv_bound`.

@@ -43,10 +43,10 @@ $u_0 \in H_0^1(\Omega)$:
 
 ## Source correspondence
 
-* `main.tex`: Section 2, Lemma 2.1 (`\label{le1}`).
+* `main.tex`: Section 2, Lemma 2.1.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -240,7 +240,7 @@ theorem IsWeakSolution.continuousOn_Icc
       (fun τ hτ ↦ hu.2.2.2.1 τ ⟨hτ.1, lt_of_le_of_lt hτ.2 hb.2⟩)
   simpa [uIcc_of_le hb.1.le] using hac.continuousOn
 
-/-- Energy dissipation identity on $[0, T)$ (Lemma 2.1, first identity, `\label{le1}`):
+/-- Energy dissipation identity on $[0, T)$ (Lemma 2.1, first identity):
 $$J(u(t)) + \int_0^t \|\nabla u_\tau\|_2^2\,d\tau +
 \int_0^t \int_\Omega \frac{u_\tau^2}{|x|^s}\,dx\,d\tau = J(u_0).$$ -/
 theorem IsWeakSolution.energy_identity
@@ -306,7 +306,7 @@ $$\mathcal{H}(u(t)) - \mathcal{H}(u_0) = \int_0^t (-I(u(\tau)))\,d\tau, \quad t 
 theorem IsWeakSolution.halfEnergyNorm_integral
     (hn : 2 < n) (hΩ_bdd : Bornology.IsBounded (Ω : Set (Space n)))
     {s p T : ℝ} (hs0 : 0 ≤ s) (hs2 : s ≤ 2)
-    (hp_gt : 2 < p)
+    (hp_gt : 2 < p) (hp_lt : p < 2 * (n : ℝ) / ((n : ℝ) - 2))
     {u₀ : H10 Ω} {u u_t : ℝ → H10 Ω}
     (hu : IsWeakSolution s p T u₀ u u_t) {t : ℝ} (ht : t ∈ Ico 0 T) :
     halfEnergyNorm s (u t) - halfEnergyNorm s u₀ =
@@ -328,7 +328,7 @@ theorem IsWeakSolution.halfEnergyNorm_integral
       rw [uIoc_of_le ht.1] at hmem
       have h1 := hτ (hsub hmem) (u τ)
       rw [weightedL2Pairing_symm s (u_t τ) (u τ), gradPairing_symm (u_t τ) (u τ),
-        gradPairing_self, nonlinearPairing_self hp_gt] at h1
+        gradPairing_self, nonlinearPairing_self hn hΩ_bdd hp_gt hp_lt] at h1
       rw [nehariI]
       linarith
   rw [← intervalIntegral.integral_congr_ae hae,
@@ -336,8 +336,7 @@ theorem IsWeakSolution.halfEnergyNorm_integral
   dsimp [halfEnergyNorm]
   ring
 
-/-- Pointwise differential virial identity on $(0, T)$ (Lemma 2.1, second identity,
-`\label{le1}`):
+/-- Pointwise differential virial identity on $(0, T)$ (Lemma 2.1, second identity):
 $$\frac{d}{dt}\mathcal{H}(u(t)) = -I(u(t)), \quad t \in (0, T).$$ -/
 theorem IsWeakSolution.hasDerivAt_halfEnergyNorm
     (hn : 2 < n) (hΩ_bdd : Bornology.IsBounded (Ω : Set (Space n)))
@@ -375,7 +374,7 @@ theorem IsWeakSolution.hasDerivAt_halfEnergyNorm
   refine hftc.congr_of_eventuallyEq ?_
   filter_upwards [ht_nhds] with τ hτ
   have hτ_ico : τ ∈ Ico 0 T := ⟨hτ.1, lt_of_le_of_lt hτ.2 hb.2⟩
-  linarith [hu.halfEnergyNorm_integral hn hΩ_bdd hs0 hs2 hp_gt hτ_ico]
+  linarith [hu.halfEnergyNorm_integral hn hΩ_bdd hs0 hs2 hp_gt hp_lt hτ_ico]
 
 end EnergyIdentities
 

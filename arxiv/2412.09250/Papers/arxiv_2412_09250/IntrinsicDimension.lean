@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abdessalam Ed-dib, Zhanibek Datbayev, Amine
    Mohamed Aboussalah, "GeLoRA: Geometric Adaptive Ranks For Efficient LoRA Fine-tuning",
-   arXiv:2412.09250 (v1), https://arxiv.org/abs/2412.09250v1. Original paper copyright (c) 2024
+   arXiv:2412.09250 (v3), https://arxiv.org/abs/2412.09250v3. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ import TauCeti.Analysis.Calculus.Sard.LowDimension
 This module formalizes Appendix A.1 (`Project/Appendix/mathematical_formalism.tex`, lines 4–109)
 and Section 3.3 (`Project/Approach/methodology.tex`, lines 3–8) of *GeLoRA: Geometric Adaptive
 Ranks For Efficient LoRA Fine-tuning* by Abdessalam Ed-dib, Zhanibek Datbayev, and Amine Mohamed
-Aboussalah (`arXiv:2412.09250v1`).
+Aboussalah (`arXiv:2412.09250v3`).
 
 We define local $C^\infty$ Euclidean chart parameterizations (`HasLocalSmoothChart`) and intrinsic
 dimensionality (`intrinsicDim`), prove that every nonempty $d$-dimensional $C^\infty$ embedded
@@ -55,7 +55,7 @@ smooth embedded submanifold with intrinsic dimension $1$, and formalize the Two-
 
 ## Source correspondence
 
-* Formalized version: `arXiv:2412.09250v1` (`template.tex`).
+* Formalized version: `arXiv:2412.09250v3` (`template.tex`).
 * Definition A.1 (`Project/Appendix/mathematical_formalism.tex`, line 6): `HasLocalSmoothChart`,
   `intrinsicDim`, `hasLocalSmoothChart_of_isEmbeddedSubmanifold`,
   `intrinsicDim_eq_of_isEmbeddedSubmanifold`.

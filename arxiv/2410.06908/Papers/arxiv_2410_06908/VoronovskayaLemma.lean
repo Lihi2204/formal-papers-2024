@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ivan Gadjev, Parvan Parvanov, Rumen
    Uluchev, "Higher Order Approximation of Functions by Modified Goodman-Sharma Operators",
-   arXiv:2410.06908v1, https://arxiv.org/abs/2410.06908v1. Original paper copyright (c) 2024 the
+   arXiv:2410.06908v2, https://arxiv.org/abs/2410.06908v2. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -44,7 +44,7 @@ $\widetilde{D}^2 f \in W^2(\varphi)[0, 1]$, proved under standard Lean axioms.
 
 ## Source correspondence
 
-- `main.tex` (arXiv:2410.06908v1):
+- `main.tex` (arXiv:2410.06908v2):
   Section 4, Lemma 4.1 and Eq. (4.1), using Eq. (2.6)
   (`norm_goodmanSharmaOp_sub_le`). Note that `main.tex` line 568 states only
   $f, \widetilde{D} f \in W^2_0(\varphi)[0, 1]$ and $\widetilde{D}^3 f \in L_\infty[0, 1]$,

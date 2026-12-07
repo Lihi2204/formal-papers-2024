@@ -16,7 +16,7 @@ public import PaperLib.Combinatorics.DifferenceFamily.Mirroring
 public import Papers.arxiv_2401_08274.Defs
 
 /-!
-# Difference Family Development, Mirroring Symmetry, Small Examples, and Section 2 Errata
+# Difference Family Development, Mirroring Symmetry, Small Examples, and Section 2 Notes
 
 Formalization of Sections 1 and 2 of Ivan Hetman, *"Steiner systems S(2,6,121/126), S(2,7,169)
 based on difference families"* (`arXiv:2401.08274`, source dated 2025-04-09):
@@ -28,7 +28,7 @@ based on difference families"* (`arXiv:2401.08274`, source dated 2025-04-09):
    `2 ^ (v / (k * (k - 1)) - 1)` reduced masks (`mirroring_preserves_and_reduces`).
 2. **Configuration / Steiner triple design isomorphism bridge**:
    `steinerTripleIsoOfConfigurationIso` and `configurationIsoOfSteinerTripleIso`.
-3. **Section 2 errata counterexamples and repairs**:
+3. **Section 2 formula discrepancies, counterexamples, and repairs**:
    - Short-orbit subgroup formula discrepancy (`main.tex` line 28): counterexamples
      `hetman15WrongShortBlock_card_ne` and `ex2WrongShortBlock_card_ne`, and the repaired
      subgroup theorem `zmodOrderSubgroup_shortOrbit_repair`.
@@ -53,10 +53,10 @@ based on difference families"* (`arXiv:2401.08274`, source dated 2025-04-09):
   `diffFamily_produces_bibd`, `shortOrbit_diffFamily_produces_bibd`,
   `mirroring_preserves_and_reduces`, `steinerTripleIsoOfConfigurationIso`,
   `configurationIsoOfSteinerTripleIso`.
-- **Section 2 erratum #1 (short-orbit subgroup formula)**:
+- **Section 2 discrepancy #1 (short-orbit subgroup formula)**:
   `hetman15WrongShortBlock_card_ne`, `ex2WrongShortBlock_card_ne`,
   `zmodOrderSubgroup_shortOrbit_repair`.
-- **Section 2 erratum #2 (block mirroring formula)**:
+- **Section 2 discrepancy #2 (block mirroring formula)**:
   `hetman15LiteralBadBlock_disproof`, `hetman15_mirrorBlock_eq`,
   `hetman15_corrected_mirror_preserves`.
 - **Worked `v = 15, k = 3` relative difference families and Steiner triple systems**:
@@ -110,7 +110,7 @@ Two formula discrepancies in Section 2 (`main.tex`, source dated
    (`hetman15_corrected_mirror_preserves`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2401_08274
 
@@ -201,6 +201,7 @@ section DesignIsoBridge
 
 /-- Every incidence isomorphism `Configuration.Iso X B₁ Y B₂` between finite block families
 `B₁ : Finset (Finset X)` and `B₂ : Finset (Finset Y)` induces a `SteinerTriple.Iso B₁ B₂`. -/
+@[expose]
 def steinerTripleIsoOfConfigurationIso {X Y : Type*} {B₁ : Finset (Finset X)}
     {B₂ : Finset (Finset Y)} (e : Configuration.Iso X B₁ Y B₂) :
     SteinerTriple.Iso B₁ B₂ where
@@ -241,6 +242,7 @@ lemma steinerTripleIsoOfConfigurationIso_toEquiv {X Y : Type*} {B₁ : Finset (F
 
 /-- Every `SteinerTriple.Iso B₁ B₂` induces an incidence isomorphism
 `Configuration.Iso X B₁ Y B₂`. -/
+@[expose]
 def configurationIsoOfSteinerTripleIso {X Y : Type*} {B₁ : Finset (Finset X)}
     {B₂ : Finset (Finset Y)} (f : SteinerTriple.Iso B₁ B₂) :
     Configuration.Iso X B₁ Y B₂ where
@@ -270,9 +272,9 @@ section Section2Concrete
 open ZMod
 open scoped Finset
 
-section Erratum1ShortOrbit
+section Discrepancy1ShortOrbit
 
-/-- **Erratum #1 witness (`v = 15, k = 3`, `main.tex` line 28)**: the literal subset
+/-- **Formula discrepancy #1 witness (`v = 15, k = 3`, `main.tex` line 28)**: the literal subset
 `hetman15WrongShortBlock = {0, 3, 6, 9, 12}` from `(0, k, 2k, ..., v - k)` has cardinality `5 ≠ 3`,
 is not a coset of `zmodOrderSubgroup 15 3`, and produces nonzero multiplicity on `3 : ZMod 15`,
 whereas `hetman15ShortBlock = {0, 5, 10}` has cardinality `3` and lies in
@@ -308,7 +310,7 @@ theorem hetman15WrongShortBlock_card_ne :
         (by simp)
     omega
 
-/-- **Erratum #1 witness (`v = 126, k = 6`, `main.tex` line 28)**: the literal subset
+/-- **Formula discrepancy #1 witness (`v = 126, k = 6`, `main.tex` line 28)**: the literal subset
 `ex2WrongShortBlock = {0, 6, 12, ..., 120}` from `(0, k, 2k, ..., v - k)` has cardinality `21 ≠ 6`
 and is not a coset of `zmodOrderSubgroup 126 6`, whereas
 `ex2ShortBlock = {0, 21, 42, 63, 84, 105}` has cardinality `6` and lies in
@@ -341,9 +343,9 @@ theorem zmodOrderSubgroup_shortOrbit_repair {v k : ℕ} (hv : 0 < v) (hk0 : 0 < 
       ∀ x : ZMod v, x ∈ zmodOrderFinset v k ↔ x ∈ zmodOrderSubgroup v k :=
   ⟨card_zmodOrderFinset hv hk0 hk, fun _ ↦ mem_zmodOrderFinset_iff hv hk0 hk⟩
 
-end Erratum1ShortOrbit
+end Discrepancy1ShortOrbit
 
-section Erratum2AndHetman15
+section Discrepancy2AndHetman15
 
 private lemma hetman15Blocks_eq_vec :
     hetman15Blocks = ![({0, 7, 9} : Finset (ZMod 15)), {0, 11, 12}] := by
@@ -351,7 +353,7 @@ private lemma hetman15Blocks_eq_vec :
   · exact hetman15Blocks_zero
   · exact hetman15Blocks_one
 
-/-- **Erratum #2 disproof (`main.tex` line 32)**: applying the literal formula
+/-- **Formula discrepancy #2 disproof (`main.tex` line 32)**: applying the literal formula
 `bᵢ ↦ b₁ + (v - bᵢ)` (`b₁ = 0, v = 15`) to `(0, 7, 9)` produces
 `hetman15LiteralBadBlock = {0, 7, 6} ≠ {0, 7, 13}`, and pairing it with `{0, 11, 12}` fails to
 form a `(15, 3, 3, 1)`-relative difference family due to a difference collision at `1 : ZMod 15`
@@ -744,7 +746,7 @@ theorem hetman15_reducedMirrors_not_configIso :
         (hetman15ReducedMirrors 1))) :=
   ⟨fun e ↦ hetman15_reducedMirrors_not_steinerIso.false (steinerTripleIsoOfConfigurationIso e)⟩
 
-end Erratum2AndHetman15
+end Discrepancy2AndHetman15
 
 section Hetman13
 

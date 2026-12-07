@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vignesh Kothapalli, Tom Tirer, "Can Kernel
-   Methods Explain How the Data Affects Neural Collapse?", arXiv:2406.02105 (v1),
+   Methods Explain How the Data Affects Neural Collapse?", arXiv:2406.02105 (v3),
    https://arxiv.org/abs/2406.02105. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ Formalizes the 1D zero-bias $\mathrm{ReLU}$ kernel evaluations, sign-separated p
 between NTK and NNGP kernels, two-class kernel moments, and Gaussian sign-violation tail bounds
 for Section 5.3 (`subsec:1d_2c_gmm`) and Appendix D.1–D.2 (`app:thm:exp_nc_nngp_1d_relu`,
 `app:relative_nc1_ntk_relu`) of Vignesh Kothapalli and Tom Tirer, *"Can Kernel Methods Explain How
-the Data Affects Neural Collapse?"* (`arXiv:2406.02105v1`), under standard Lean axioms.
+the Data Affects Neural Collapse?"* (`arXiv:2406.02105v3`), under standard Lean axioms.
 
 ## Main declarations
 

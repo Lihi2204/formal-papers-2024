@@ -1,10 +1,12 @@
 # Improved Bounds on the Interactive Capacity via Error Pattern Analysis
 
-Lean 4 formalization of Mudit Aggarwal and Manuj Mukherjee, *"Improved bounds on the interactive capacity via error pattern analysis"* (`arXiv:2401.15355v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Mudit Aggarwal and Manuj Mukherjee, *"Improved bounds on the interactive capacity via error pattern analysis"* (`arXiv:2401.15355v2`).
 
 ## Formalization Notes
 
-The notes below record minor typographic, indexing, and implicit-hypothesis discrepancies identified while formalizing Mudit Aggarwal and Manuj Mukherjee, *"Improved bounds on the interactive capacity via error pattern analysis"* (`arXiv:2401.15355v1`, `Output.tex`). None of these discrepancies affects the main theorems (`Theorem 1`, `Theorem 2`, `Theorem 3`, or `Theorem 5`).
+The notes below record minor typographic, indexing, and implicit-hypothesis discrepancies identified while formalizing Mudit Aggarwal and Manuj Mukherjee, *"Improved bounds on the interactive capacity via error pattern analysis"* (`arXiv:2401.15355v2`, `Output.tex`). None of these discrepancies affects the main theorems (`Theorem 1`, `Theorem 2`, `Theorem 3`, or `Theorem 5`).
 
 1. **Table 1 vs. prose parity mismatch in Section 4.1 (`Output.tex` lines 256 and 265–272)**:
    - *Source statement*: Line 256 states that $p_A^{(i)} = 1$ iff $\lvert\tilde{m}_A^{(i)}\rvert \bmod 4 \in \{2, 3\}$ and $p_B^{(i)} = 1$ iff $\lvert\tilde{m}_B^{(i)}\rvert \bmod 4 \in \{1, 2\}$, immediately before Table 1 gives $p_A = 1 \iff s_A \in \{1, 2\}$ and $p_B = 1 \iff s_B \in \{0, 1\}$.
@@ -43,14 +45,14 @@ The notes below record minor typographic, indexing, and implicit-hypothesis disc
 - **Title**: *Improved bounds on the interactive capacity via error pattern analysis*
 - **Author(s)**: Mudit Aggarwal, Manuj Mukherjee
 - **Copyright**: Copyright © 2024 Mudit Aggarwal, Manuj Mukherjee (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2401.15355 (`arXiv:2401.15355v1`); arXiv cs.IT (2024)
+- **Source**: https://arxiv.org/abs/2401.15355 (`arXiv:2401.15355v2`); arXiv cs.IT (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Verification Status
 
-All compiled definitions, lemmas, propositions, theorems, and corollaries in `arXiv:2401.15355v1` are formalized and proved in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero custom axioms:
+All compiled definitions, lemmas, propositions, theorems, and corollaries in `arXiv:2401.15355v2` are formalized and proved in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero custom axioms:
 
 - **Interactive simulation protocol (Algorithm 1)**: Alternating $n_0$-round communication protocols, Alice and Bob's local parity-table state machines (Table 1), invariant lemmas (Lemma 1–Lemma 5, Corollary 4), and deterministic correctness whenever $T_{N+1} \ge 2 n_0$ (Theorem 3).
 - **Three-state error-pattern Markov chain (Figure 1)**: Exact coupling of $2N$ uses of $\mathrm{BEC}(\varepsilon)$ to the three-state Markov chain $(Z_i, R_i)$ depicted in Figure 1 with edge rewards in $\{0, 1, 2\}$, irreducibility and finite transition hitting time (Lemma 10), time-homogeneity (Lemma 6), second-order linear recurrence (Lemma 7), binomial series (Lemma 8), closed-form expected reward (Lemma 9), and Moulos's edge-reward Hoeffding concentration inequality (Lemma 11).
@@ -77,7 +79,7 @@ Figure 1 in `Output.tex` is the TikZ state-transition diagram of the three-state
 
 ## Result Correspondence
 
-| Paper Result (`arXiv:2401.15355v1`) | Lean Declaration (`Papers.arxiv_2401_15355`) |
+| Paper Result (`arXiv:2401.15355v2`) | Lean Declaration (`Papers.arxiv_2401_15355`) |
 |:--- |:--- |
 | Theorem 1 | `interactiveCapacity_ge_main` |
 | Definition 1 | `IsAchievableInteractiveRate`, `interactiveCapacity` |

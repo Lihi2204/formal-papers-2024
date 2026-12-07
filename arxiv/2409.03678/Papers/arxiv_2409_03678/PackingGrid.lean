@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jonathan M. Fraser, "On variants of the
-   Furstenberg set problem", arXiv:2409.03678v1, https://arxiv.org/abs/2409.03678v1, DOI:
+   Furstenberg set problem", arXiv:2409.03678v2, https://arxiv.org/abs/2409.03678v2, DOI:
    https://doi.org/10.1090/proc/17521. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,14 +13,14 @@ module
 public import Papers.arxiv_2409_03678.Defs
 
 /-!
-# Covering Estimates and Separated Euclidean Grids (`arXiv:2409.03678v1`, Section 5)
+# Covering Estimates and Separated Euclidean Grids (`arXiv:2409.03678v2`, Section 5)
 
 Provides quantitative covering-number estimates on finite unions, Cartesian products, and
 closed-ball neighborhoods in metric and Euclidean spaces, together with explicit separated grid
 finsets `gridFinset`, collapsed rational-combination cardinality bounds
 `gridFinset_add_rat_smul_card_le`, and canonical unit line directions `lineUnitDir` for the
 Section 5 Cantor-tree construction of Jonathan M. Fraser, *On variants of the Furstenberg set
-problem* (`arXiv:2409.03678v1`).
+problem* (`arXiv:2409.03678v2`).
 
 ## Main declarations
 

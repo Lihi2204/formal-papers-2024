@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Valentin Vankov Iliev, "On the Protection
-   Against Noise for Measurement-Based Quantum Computation", arXiv:2412.11903 (v1),
+   Against Noise for Measurement-Based Quantum Computation", arXiv:2412.11903 (v2),
    https://arxiv.org/abs/2412.11903. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the single-qubit operator and eigenframe constructions in Sections 1.1 and 2
 (`\label{1.1}`, `\label{5}`) of Valentin Vankov Iliev, *On the Protection Against Noise for
-Measurement-Based Quantum Computation* (`arXiv:2412.11903v1`):
+Measurement-Based Quantum Computation* (`arXiv:2412.11903v2`):
 
 1. The $3$-dimensional real Euclidean space $\mathcal{E}$ of traceless self-adjoint operators on
    $\mathcal{H}$, its identification with $\mathbb{R}^3$ via `TauCeti.pauli`, its unit sphere
@@ -57,7 +57,7 @@ Measurement-Based Quantum Computation* (`arXiv:2412.11903v1`):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2412.11903v1`, `\label{1.1}`, `\label{5}`):
+- `main.tex` (`arXiv:2412.11903v2`, `\label{1.1}`, `\label{5}`):
   - $\mathcal{E}$ and $\mathbb{R}_+(A)$: `IsTracelessHermitian`, `tracelessHermitianFromVec`,
     `IsUnitSphereTracelessHermitian`, `rayDirection`
   - $A_{\mu,\eta}$ and polar isomorphism: `blochGate`, `blochGate_eq_tracelessHermitianFromVec`,

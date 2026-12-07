@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Toufik Mansour, Howard Skogman, Rebecca
-   Smith, "Sorting inversion sequences", arXiv:2401.06662 (v2), https://arxiv.org/abs/2401.06662v2,
+   Smith, "Sorting inversion sequences", arXiv:2401.06662 (v6), https://arxiv.org/abs/2401.06662v6,
    DOI: https://doi.org/10.46298/dmtcs.14010. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -50,7 +50,7 @@ pattern containment and avoidance on words, permutations, and inversion sequence
 
 ## Source correspondence
 
-Corresponds to `InvSeqFinal.tex` (arXiv:2401.06662v2):
+Corresponds to `InvSeqFinal.tex` (arXiv:2401.06662v6):
 - Section 1, lines 150–188: `IsInversionSeq`, `allInversionSeqs`, `inversionSeqs`,
   `permEquivInversionSeq`, `permToInversionSeq_example1Perm`, `inversionSeqToList`,
   `inversionSeqsEquiv`, `permEquivCanonicalInversionSeq`,

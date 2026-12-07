@@ -10,15 +10,15 @@ module
    original authors is implied. See README.md.
 -/
 
-public import PaperLib.RingTheory.Poisson.Polynomial.Darboux
 public import Mathlib.Algebra.Polynomial.Derivative
 public import Mathlib.Algebra.TrivSqZeroExt.Basic
+public import PaperLib.RingTheory.Poisson.Polynomial.Darboux
 public import Papers.arxiv_2411_03046.Algebras
 
 /-!
 # Cohomology Algebras of Weighted Differential Poisson Algebras
 
-This module formalizes the cohomology algebra construction (`pro:coho-alg`, Section 2.1 of
+This module formalizes the cohomology algebra construction (Proposition 2.11, Section 2.1 of
 `arXiv:2411.03046v1`) for `λ`-differential Poisson (`λ`-DP) and modified `λ`-differential
 Poisson (`λ`-mDP) algebras, together with functoriality, isomorphism invariance, counterexamples
 for the omitted complex assumptions, and the shifted `λ`-mDP cohomology construction, proved under
@@ -38,7 +38,7 @@ standard Lean axioms:
   `Polynomial.derivative` and for the Darboux Hamiltonian derivation `{q, ·}`), and (ii) in the
   modified case (`lam ≠ 0`) over any nontrivial unital algebra over a field, `d^2 = 0` never holds,
   `1 ∉ ker d`, and `0` cannot be a modified `λ`-differential operator; paired with a non-vacuity
-  witness on `MvPolynomial (Unit ⊕ Unit) K ⊗[K] TrivSqZeroExt K (K × K)`.
+  witness on `MvPolynomial (Fin 1 ⊕ Fin 1) K ⊗[K] TrivSqZeroExt K (K × K)`.
 
 ## Main declarations
 
@@ -58,12 +58,12 @@ standard Lean axioms:
 From `main.tex` (`arXiv:2411.03046v1`):
 - Section 2.1 (`main.tex:1055-1067`): Differential complex condition `d^2 = 0` and cohomology
   `ker d / im d`.
-- Proposition 2.11, `\label{pro:coho-alg}` (`main.tex:1069-1154`): Cohomology `λ`-DP and `λ`-mDP
-  algebras and isomorphism invariance.
+- Proposition 2.11 (`main.tex:1069-1154`): Cohomology `λ`-DP and `λ`-mDP algebras and isomorphism
+  invariance.
 
 ## Formalization Notes
 
-See `README.md#formalization-notes`. Proposition `\label{pro:coho-alg}` omits the chain
+See `README.md#formalization-notes`. Proposition 2.11 omits the chain
 complex hypothesis `d ∘ₗ d = 0` and writes formulas over all `x, y ∈ A` rather than `x, y ∈ ker d`;
 moreover, for `λ`-mDP algebras with `λ ≠ 0`, `d (d 1) = λ^2 • 1 ≠ 0` on every nontrivial unital
 algebra, so cohomology must be formed with respect to the shifted `0`-DP differential
@@ -983,10 +983,10 @@ bracket `darbouxBracket ⊗ 0` admits a non-scalar modified `λ`-differential op
 differential `modCohomologyDiff`, proved under standard Lean axioms. -/
 theorem nonvacuity_modCohomology_darbouxTensorSquareZero (K : Type*) [Field K] {lam : K}
     (hlam : lam ≠ 0) :
-    let P := MvPolynomial (Unit ⊕ Unit) K
+    let P := MvPolynomial (Fin 1 ⊕ Fin 1) K
     let T := TrivSqZeroExt K (K × K)
     let B : (P ⊗[K] T) →ₗ[K] (P ⊗[K] T) →ₗ[K] (P ⊗[K] T) :=
-      (MvPolynomial.darbouxBracket K Unit).tensorPoisson (0 : T →ₗ[K] T →ₗ[K] T)
+      (MvPolynomial.darbouxBracket K (Fin 1)).tensorPoisson (0 : T →ₗ[K] T →ₗ[K] T)
     ∃ (d : (P ⊗[K] T) →ₗ[K] (P ⊗[K] T))
       (hB : B.IsPoissonBracket)
       (hd : IsModLambdaDiffOp lam d)
@@ -1006,9 +1006,9 @@ theorem nonvacuity_modCohomology_darbouxTensorSquareZero (K : Type*) [Field K] {
   let d₁ : P →ₗ[K] P := -(lam • LinearMap.id)
   let d₂ : T →ₗ[K] T := tszeSquareZeroDiff K - lam • LinearMap.id
   let d : (P ⊗[K] T) →ₗ[K] (P ⊗[K] T) := tensorModLambdaDiffMap lam d₁ d₂
-  have hDP1 : IsModLambdaDP lam (MvPolynomial.darbouxBracket K Unit) d₁ := by
+  have hDP1 : IsModLambdaDP lam (MvPolynomial.darbouxBracket K (Fin 1)) d₁ := by
     rw [isModLambdaDP_iff_add_smul_id, show d₁ + lam • LinearMap.id = 0 from neg_add_cancel _]
-    exact (isLambdaDP_iff _ _ _).mpr ⟨MvPolynomial.isPoissonBracket_darbouxBracket K Unit,
+    exact (isLambdaDP_iff _ _ _).mpr ⟨MvPolynomial.isPoissonBracket_darbouxBracket K (Fin 1),
       isLambdaDiffOp_zero 0, (isLambdaDiffBracket_iff _ _ _).mpr fun _ _ ↦ by simp⟩
   have hDP2 : IsModLambdaDP lam (0 : T →ₗ[K] T →ₗ[K] T) d₂ := by
     rw [isModLambdaDP_iff_add_smul_id,
@@ -1071,7 +1071,7 @@ theorem nonvacuity_modCohomology_darbouxTensorSquareZero (K : Type*) [Field K] {
   refine ⟨fun hd_scal ↦ ?_, hmDP.modCohomology hShift2, hntH, fun hBH0 ↦ ?_, fun hdH0 ↦ ?_⟩
   · let evalSnd2 : (P ⊗[K] T) →ₗ[K] K :=
       (Algebra.TensorProduct.lid K K).toLinearMap ∘ₗ
-        TensorProduct.map (MvPolynomial.aeval (fun _ : Unit ⊕ Unit ↦ (0 : K))).toLinearMap
+        TensorProduct.map (MvPolynomial.aeval (fun _ : Fin 1 ⊕ Fin 1 ↦ (0 : K))).toLinearMap
           ((LinearMap.snd K K K) ∘ₗ TrivSqZeroExt.sndHom K (K × K))
     have hw :
         (d + lam • (LinearMap.id : (P ⊗[K] T) →ₗ[K] (P ⊗[K] T)))
@@ -1095,19 +1095,19 @@ theorem nonvacuity_modCohomology_darbouxTensorSquareZero (K : Type*) [Field K] {
       exact (Algebra.TensorProduct.lid_tmul (1 : K) 1).trans (mul_one 1)
     rw [hlhs, map_zero] at hev
     exact one_ne_zero hev
-  · let qT : P ⊗[K] T := MvPolynomial.X (Sum.inl ()) ⊗ₜ[K] (1 : T)
-    let pT : P ⊗[K] T := MvPolynomial.X (Sum.inr ()) ⊗ₜ[K] (1 : T)
+  · let qT : P ⊗[K] T := MvPolynomial.X (Sum.inl 0) ⊗ₜ[K] (1 : T)
+    let pT : P ⊗[K] T := MvPolynomial.X (Sum.inr 0) ⊗ₜ[K] (1 : T)
     have hqT : (d + lam • (LinearMap.id : (P ⊗[K] T) →ₗ[K] (P ⊗[K] T))) qT = 0 := by
       rw [hShift]
-      change (MvPolynomial.X (Sum.inl ()) : P) ⊗ₜ[K] tszeSquareZeroDiff K (1 : T) = 0
+      change (MvPolynomial.X (Sum.inl 0) : P) ⊗ₜ[K] tszeSquareZeroDiff K (1 : T) = 0
       rw [tszeSquareZeroDiff_apply, TrivSqZeroExt.snd_one]
-      change (MvPolynomial.X (Sum.inl ()) : P) ⊗ₜ[K] TrivSqZeroExt.inr (0 : K × K) = 0
+      change (MvPolynomial.X (Sum.inl 0) : P) ⊗ₜ[K] TrivSqZeroExt.inr (0 : K × K) = 0
       rw [TrivSqZeroExt.inr_zero, TensorProduct.tmul_zero]
     have hpT : (d + lam • (LinearMap.id : (P ⊗[K] T) →ₗ[K] (P ⊗[K] T))) pT = 0 := by
       rw [hShift]
-      change (MvPolynomial.X (Sum.inr ()) : P) ⊗ₜ[K] tszeSquareZeroDiff K (1 : T) = 0
+      change (MvPolynomial.X (Sum.inr 0) : P) ⊗ₜ[K] tszeSquareZeroDiff K (1 : T) = 0
       rw [tszeSquareZeroDiff_apply, TrivSqZeroExt.snd_one]
-      change (MvPolynomial.X (Sum.inr ()) : P) ⊗ₜ[K] TrivSqZeroExt.inr (0 : K × K) = 0
+      change (MvPolynomial.X (Sum.inr 0) : P) ⊗ₜ[K] TrivSqZeroExt.inr (0 : K × K) = 0
       rw [TrivSqZeroExt.inr_zero, TensorProduct.tmul_zero]
     have hbr := LinearMap.congr_fun (LinearMap.congr_fun hBH0
       (modCohomologyMk lam d hd hShift2 qT hqT))

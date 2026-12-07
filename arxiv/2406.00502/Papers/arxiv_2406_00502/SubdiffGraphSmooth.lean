@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hoang Phuc Hau Luu, Hanlin Yu, Bernardo
    Williams, Petrus Mikkola, Marcelo Hartmann, Kai Puolamäki, Arto Klami,
-   "Non-geodesically-convex optimization in the Wasserstein space", arXiv:2406.00502v1,
+   "Non-geodesically-convex optimization in the Wasserstein space", arXiv:2406.00502v3,
    https://arxiv.org/abs/2406.00502. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.MeasureTheory.Measure.Haar.EuclideanSpace
 
 This module establishes the compactly supported smooth test-function ($C_c^\infty(\mathbb{R}^d)$)
 weak-convergence form of closedness of the Fréchet subdifferential graph (`thm:closesubdiff`,
-`eq:weakconvergence`) in `arXiv:2406.00502v1`. Starting from weak convergence tested against
+`eq:weakconvergence`) in `arXiv:2406.00502v3`. Starting from weak convergence tested against
 $\psi \in C_c^\infty(\mathbb{R}^d)$, smooth cutoff and shrinking-bump mollification combined with
 uniform second-moment tail bounds upgrade convergence to all bounded continuous test vector fields,
 yielding $\xi \in \partial_F^- \varphi(\mu)$ via `mem_frechetSubdiff_of_tendsto_weak`.
@@ -38,7 +38,7 @@ yielding $\xi \in \partial_F^- \varphi(\mu)$ via `mem_frechetSubdiff_of_tendsto_
 
 ## Source correspondence
 
-* `arXiv:2406.00502v1` (`plain.tex`): `\label{thm:closesubdiff}` and
+* `arXiv:2406.00502v3` (`plain.tex`): `\label{thm:closesubdiff}` and
   `\label{eq:weakconvergence}` (lines 1137–1150).
 
 ## Formalization notes

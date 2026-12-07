@@ -11,10 +11,11 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2408_02491.DysonMetrics
+public import PaperLib.LinearAlgebra.Matrix.PseudoHermitian
 public import PaperLib.Analysis.Matrix.JordanBlock
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
-import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Papers.arxiv_2408_02491.DysonMetrics
 
 /-!
 # Two-Level Toy Model, Minimal Metric, and Exceptional Point (Section 3)
@@ -256,16 +257,20 @@ theorem quad_no_real_root_of_disc_neg {tr det : ℝ} (h : tr ^ 2 - 4 * det < 0) 
   rw [show r ^ 2 - tr * r + det = (r - tr / 2) ^ 2 + (4 * det - tr ^ 2) / 4 by ring]
   exact hpos.ne'
 
-/-- Positivity criterion for `(tr - √(tr ^ 2 - 4 * det)) / 2` when `0 < tr`. -/
-theorem quad_lower_root_pos_iff {tr det : ℝ} (htr : 0 < tr) :
+/-- Positivity criterion for `(tr - √(tr ^ 2 - 4 * det)) / 2` when `0 < tr` and
+`0 ≤ tr ^ 2 - 4 * det`. -/
+theorem quad_lower_root_pos_iff {tr det : ℝ} (htr : 0 < tr)
+    (_hdisc : 0 ≤ tr ^ 2 - 4 * det) :
     0 < (tr - √(tr ^ 2 - 4 * det)) / 2 ↔ 0 < det := by
   have hlt : 0 < (tr - √(tr ^ 2 - 4 * det)) / 2 ↔ √(tr ^ 2 - 4 * det) < tr := by
     constructor <;> intro hx <;> linarith
   rw [hlt, Real.sqrt_lt' htr]
   constructor <;> intro hx <;> linarith
 
-/-- Negativity criterion for `(tr - √(tr ^ 2 - 4 * det)) / 2` when `0 < tr`. -/
-theorem quad_lower_root_neg_iff {tr det : ℝ} (htr : 0 < tr) :
+/-- Negativity criterion for `(tr - √(tr ^ 2 - 4 * det)) / 2` when `0 < tr` and
+`0 ≤ tr ^ 2 - 4 * det`. -/
+theorem quad_lower_root_neg_iff {tr det : ℝ} (htr : 0 < tr)
+    (_hdisc : 0 ≤ tr ^ 2 - 4 * det) :
     (tr - √(tr ^ 2 - 4 * det)) / 2 < 0 ↔ det < 0 := by
   have hgt : (tr - √(tr ^ 2 - 4 * det)) / 2 < 0 ↔ tr < √(tr ^ 2 - 4 * det) := by
     constructor <;> intro hx <;> linarith

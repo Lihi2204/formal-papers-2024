@@ -29,7 +29,7 @@ import TauCeti.Analysis.Convex.Polyhedron.Boundary
 Topological, genericity, measure-theoretic, and three-dimensional geometric properties of active
 regions and concurrent-normal counts from Sections 1–2 (`\label{SecDefPrelim}` and
 `\label{SectionMorseTheor}`) of Nasonov–Panina–Siersma, *Concurrent normals problem for convex
-polytopes and Euclidean distance degree* (`arXiv:2406.01773v1`), formalized under standard Lean
+polytopes and Euclidean distance degree* (`arXiv:2406.01773v2`), formalized under standard Lean
 axioms:
 
 - **Orthogonal-product topology of active regions and genericity**: `activeRegionHull P F`,
@@ -67,7 +67,7 @@ axioms:
 
 ## Source correspondence
 
-Read against `ConcNormals.tex` (`arXiv:2406.01773v1`):
+Read against `ConcNormals.tex` (`arXiv:2406.01773v2`):
 - Lines 184–196: `activeRegionHull`, `interior_activeRegionHull`,
   `frontier_activeRegion_inter_interior`, `lemmaAR_inter_self_counterexample`.
 - Lines 210–218: `activeRegion_of_isFacet`, `exists_two_facets_of_isEdge`,
@@ -77,7 +77,7 @@ Read against `ConcNormals.tex` (`arXiv:2406.01773v1`):
 
 ## Formalization Notes
 
-- Lemma `\label{LemmaAR}` (`arXiv:2406.01773v1`, line 185) writes
+- Lemma `\label{LemmaAR}` (`arXiv:2406.01773v2`, line 185) writes
   $\mathcal{AR}(F) = (\mathrm{Cone}(F) + F) \cap P$ instead of $\cap \mathrm{Int}\, P$;
   `lemmaAR_inter_self_counterexample` exhibits $P = [0, 1] \subset \mathbb{R}$, $F = \{0\}$, where
   $0 \in (\mathrm{Cone}(F) + F) \cap P$ while $0 \notin \mathcal{AR}(F)$.

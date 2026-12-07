@@ -1,5 +1,7 @@
 # Equations of Motion for General Nonholonomic Systems from the d'Alembert Principle via an Algebraic Method (`arXiv:2405.13029v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record four formula misprints in the compiled LaTeX source of Federico Talamucci, *Equations of motion for general nonholonomic systems from the d'Alembert principle via an algebraic method* (`arXiv:2405.13029v1`, `main.tex`), together with their mathematical repairs and compiling counterexamples in [`Papers/arxiv_2405_13029/ExamplesAndErrata.lean`](Papers/arxiv_2405_13029/ExamplesAndErrata.lean).

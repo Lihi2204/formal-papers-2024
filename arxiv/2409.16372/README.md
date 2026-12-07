@@ -1,13 +1,15 @@
-# Formalization of `arXiv:2409.16372v1`: An Exposition on the Kaniadakis $\kappa$-Deformed Decay Differential Equation
+# Formalization of `arXiv:2409.16372v2`: An Exposition on the Kaniadakis $\kappa$-Deformed Decay Differential Equation
 
-Lean 4 formalization of Rohan Bolle, Ibrahim Jarra, and Jeffery A. Secrest, *"An Exposition on the Kaniadakis $\kappa$-Deformed Decay Differential Equation"* (`arXiv:2409.16372v1`, `math-ph`, 2024; compiled manuscript `IOPLaTeXGuidelines.tex`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Rohan Bolle, Ibrahim Jarra, and Jeffery A. Secrest, *"An Exposition on the Kaniadakis $\kappa$-Deformed Decay Differential Equation"* (`arXiv:2409.16372v2`, `math-ph`, 2024; compiled manuscript `IOPLaTeXGuidelines.tex`).
 
 ## Source & Attribution
 
 - **Title**: *An Exposition on the Kaniadakis $\kappa$-Deformed Decay Differential Equation*
 - **Author(s)**: Rohan Bolle, Ibrahim Jarra, Jeffery A. Secrest
 - **Copyright**: Copyright © 2024 Rohan Bolle, Ibrahim Jarra, Jeffery A. Secrest (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2409.16372 (`arXiv:2409.16372v1`); arXiv `math-ph` (2024)
+- **Source**: https://arxiv.org/abs/2409.16372 (`arXiv:2409.16372v2`); arXiv `math-ph` (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. Mathematical statements and proofs have been translated and verified in Lean 4, with source formula discrepancies documented and disproved below; no endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -37,7 +39,7 @@ General paper-independent properties of Kaniadakis $\kappa$-numbers (`Real.kNum`
 
 ## Formalization Notes
 
-Each item below records a mathematical discrepancy in `IOPLaTeXGuidelines.tex` (`arXiv:2409.16372v1`), cites the public `0`-`sorry` counterexample theorems in [`Counterexamples.lean`](Papers/arxiv_2409_16372/Counterexamples.lean) on the shared paper carriers, and cites the repaired theorems proved in `Papers.arxiv_2409_16372`.
+Each item below records a mathematical discrepancy in `IOPLaTeXGuidelines.tex` (`arXiv:2409.16372v2`), cites the public `0`-`sorry` counterexample theorems in [`Counterexamples.lean`](Papers/arxiv_2409_16372/Counterexamples.lean) on the shared paper carriers, and cites the repaired theorems proved in `Papers.arxiv_2409_16372`.
 
 1. **Small-argument asymptotic point of $\ln_\kappa(x)$ (`IOPLaTeXGuidelines.tex:88`)**
    - **Compiled claim**: $\lim_{x \to 0} \ln_\kappa(x) \sim \ln(x)$.

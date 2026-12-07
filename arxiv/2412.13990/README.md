@@ -1,20 +1,22 @@
 # Formalization of `arXiv:2412.13990`
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Foivos Alimisis and Bart Vandereycken, *"A geodesic convexity-like
-structure for the polar decomposition of a square matrix"* (`arXiv:2412.13990v1`).
+structure for the polar decomposition of a square matrix"* (`arXiv:2412.13990v2`).
 
 ## Formalization Notes
 
 This section records statement discrepancies observed while formalizing Foivos Alimisis and Bart
 Vandereycken, *"A geodesic convexity-like structure for the polar decomposition of a square
-matrix"*, `arXiv:2412.13990v1` (`main.tex`), together with the
+matrix"*, `arXiv:2412.13990v2` (`main.tex`), together with the
 verified counterexamples and adjusted formulations proved in Lean 4 under standard Lean axioms.
 
 ### 1. Parallel transport formula (`main.tex:197`) and $L$-smoothness (`main.tex:571–621`)
 
 * **Source location**: `main.tex`, Section 3 (line 197)
   and Section 4, Definition 6 (Eq. (9), lines 571–578) / Proposition 7
-  (lines 597–600), `arXiv:2412.13990v1`.
+  (lines 597–600), `arXiv:2412.13990v2`.
 * **Note**: The unnumbered equation at `main.tex:197` states the parallel transport from $X$ to $Y$
   along a geodesic in $\mathbb{O}(n)$ as
   $$\Gamma_X^Y(X\Omega) = Y(X^T Y \Omega Y^T X).$$
@@ -47,7 +49,7 @@ verified counterexamples and adjusted formulations proved in Lean 4 under standa
 ### 2. Unprojected Riemannian Hessian formula (Section 4, Eq. (8))
 
 * **Source location**: `main.tex`, Section 4,
-  Eq. (8) (lines 320–323), `arXiv:2412.13990v1`.
+  Eq. (8) (lines 320–323), `arXiv:2412.13990v2`.
 * **Note**: Eq. (8) writes the Riemannian Hessian of
   $f(X) = -\mathrm{Tr}(CX)$ as the ambient directional derivative of $\mathrm{grad}\,f$:
   $$\mathrm{Hess}\,f(X)[\dot{X}] = -\dot{X}\,\mathrm{skew}(X^T C^T) - X\,\mathrm{skew}(\dot{X}^T C^T),$$
@@ -81,7 +83,7 @@ verified counterexamples and adjusted formulations proved in Lean 4 under standa
 - **Title**: *A geodesic convexity-like structure for the polar decomposition of a square matrix*
 - **Author(s)**: Foivos Alimisis, Bart Vandereycken
 - **Copyright**: Copyright © 2024 Foivos Alimisis, Bart Vandereycken (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2412.13990v1 (`arXiv:2412.13990v1`); arXiv math.NA (2024)
+- **Source**: https://arxiv.org/abs/2412.13990v2 (`arXiv:2412.13990v2`); arXiv math.NA (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

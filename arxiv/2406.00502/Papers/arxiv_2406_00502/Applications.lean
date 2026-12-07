@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hoang Phuc Hau Luu, Hanlin Yu, Bernardo
    Williams, Petrus Mikkola, Marcelo Hartmann, Kai Puolamäki, Arto Klami,
-   "Non-geodesically-convex optimization in the Wasserstein space", arXiv:2406.00502v1,
+   "Non-geodesically-convex optimization in the Wasserstein space", arXiv:2406.00502v3,
    https://arxiv.org/abs/2406.00502. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import TauCeti.LinearAlgebra.Matrix.PosSemidef
 # Applications: Maximum Mean Discrepancy, Infinite-Width Neural Networks, and Smooth Kernels
 
 This module formalizes the interaction-energy and kernel-based difference-of-convex (DC)
-optimization models over $\mathcal{P}_2(\mathbb{R}^d)$ studied in `arXiv:2406.00502v1`: Maximum Mean
+optimization models over $\mathcal{P}_2(\mathbb{R}^d)$ studied in `arXiv:2406.00502v3`: Maximum Mean
 Discrepancy (MMD) free energies, infinite-width one-hidden-layer neural network population risk,
 and DC splittings of $L$-smooth kernels with generalized geodesic convexity.
 
@@ -52,7 +52,7 @@ and DC splittings of $L$-smooth kernels with generalized geodesic convexity.
 
 ## Source correspondence
 
-* `arXiv:2406.00502v1` (`plain.tex`, Section 4 and Appendix A.2): `\label{MMDsect}`,
+* `arXiv:2406.00502v3` (`plain.tex`, Section 4 and Appendix A.2): `\label{MMDsect}`,
   `\label{subsubdefMMD}`, `\label{eq:wellspecified}`, `\label{subsec:dcmaxmeandis}`.
 -/
 

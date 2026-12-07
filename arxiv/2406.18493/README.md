@@ -1,5 +1,7 @@
 # A Weakly Monotonic, Logically Constrained, HORPO-Variant
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Cynthia Kop, *A weakly monotonic, logically constrained, HORPO-variant* (`arXiv:2406.18493`).
 
 All definitions, lemmas, corollaries, and the concluding constrained reduction pair theorem of the paper are proved with zero `sorry`s under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), together with a non-degenerate multi-sorted higher-order LCSTRS witness and compiling counterexamples for the minor source discrepancies documented below.
@@ -9,7 +11,7 @@ All definitions, lemmas, corollaries, and the concluding constrained reduction p
 - **Title**: *A weakly monotonic, logically constrained, HORPO-variant*
 - **Author(s)**: Cynthia Kop
 - **Copyright**: \Copyright{Liye Guo and Cynthia Kop}
-- **Source**: https://arxiv.org/abs/2406.18493 (`arXiv:2406.18493`)
+- **Source**: https://arxiv.org/abs/2406.18493 (`arXiv:2406.18493v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

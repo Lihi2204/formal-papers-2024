@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Arman Adibi, Nicolo Dal Fabbro, Luca
    Schenato, Sanjeev Kulkarni, H. Vincent Poor, George J. Pappas, Hamed Hassani, Aritra Mitra,
    "Stochastic Approximation with Delayed Updates: Finite-Time Rates under Markovian Sampling",
-   arXiv:2402.11800 (v1), https://arxiv.org/abs/2402.11800v1. Original paper copyright (c) 2024
+   arXiv:2402.11800 (v3), https://arxiv.org/abs/2402.11800v3. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ public import Papers.arxiv_2402_11800.MarkovMixing
 # Delay-Adaptive Stochastic Approximation: Algorithm, Drift, and Update Count
 
 Core algorithm, error decomposition, measurability/`L²` integrability, pathwise drift bounds,
-and update-count lower bound for delay-adaptive stochastic approximation (`arXiv:2402.11800v1`,
+and update-count lower bound for delay-adaptive stochastic approximation (`arXiv:2402.11800v3`,
 Section 5 and Appendix B.3):
 
 1. **Algorithm, update gate, and decomposition** (`eq:algo`, `eq:analTauavg`):

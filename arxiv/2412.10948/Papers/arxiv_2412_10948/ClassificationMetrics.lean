@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Justin Le,
-   "Generative Modeling with Diffusion", arXiv:2412.10948 (v1),
+   "Generative Modeling with Diffusion", arXiv:2412.10948 (v2),
    https://arxiv.org/abs/2412.10948. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 
 Formalization of binary classification evaluation metrics (precision, recall, harmonic mean, and
 $F_1$ score), fixed-test-set precision--recall tradeoff characterizations, and dataset prevalence
-from Section 4 of Justin Le's *"Generative Modeling with Diffusion"* (`arXiv:2412.10948v1`).
+from Section 4 of Justin Le's *"Generative Modeling with Diffusion"* (`arXiv:2412.10948v2`).
 
 ## Main declarations
 

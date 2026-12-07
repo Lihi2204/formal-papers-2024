@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Georg A. Gottwald, Sebastian Reich,
-   "Localized Schr\"odinger Bridge Sampler", arXiv:2409.07968 (v1),
-   https://arxiv.org/abs/2409.07968v1. Original paper copyright (c) 2024 the author(s), licensed
+   "Localized Schr\"odinger Bridge Sampler", arXiv:2409.07968 (v3),
+   https://arxiv.org/abs/2409.07968v3. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Motivational Gaussian Setting and Schur Complement Localization
 
-Formalizes Section 3.1 of Gottwald and Reich (`arXiv:2409.07968v1`):
+Formalizes Section 3.1 of Gottwald and Reich (`arXiv:2409.07968v3`):
 the periodic discrete Laplacian $\Delta_h \in \mathbb{R}^{d \times d}$ on a periodic grid of
 length $L > 0$ with mesh size $h = L / d$, the precision matrix $C^{-1} = I - \Delta_h$, the
 componentwise Euler--Maruyama drift weights $(w_{-1}, w_0, w_1)$, and the Schur-complement

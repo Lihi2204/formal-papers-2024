@@ -1,10 +1,12 @@
-# Formalization of `arXiv:2401.02300v1` (CRVPINN)
+# Formalization of `arXiv:2401.02300v3` (CRVPINN)
 
-Lean 4 formalization of Marcin Łoś, Tomasz Służalec, Paweł Maczuga, Askold Vilkha, Carlos Uriarte, and Maciej Paszyński, *Collocation-based Robust Variational Physics-Informed Neural Networks (CRVPINN)*, `arXiv:2401.02300v1` (2024).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Marcin Łoś, Tomasz Służalec, Paweł Maczuga, Askold Vilkha, Carlos Uriarte, and Maciej Paszyński, *Collocation-based Robust Variational Physics-Informed Neural Networks (CRVPINN)*, `arXiv:2401.02300v3` (2024).
 
 ## Overview
 
-This package formalizes the complete discrete variational framework, finite-difference calculus, well-posedness and robustness theory, Gram-matrix loss identities, analytical PDE model problems, and discrete first-order Stokes formulation and inf–sup stability analysis of `arXiv:2401.02300v1`:
+This package formalizes the complete discrete variational framework, finite-difference calculus, well-posedness and robustness theory, Gram-matrix loss identities, analytical PDE model problems, and discrete first-order Stokes formulation and inf–sup stability analysis of `arXiv:2401.02300v3`:
 
 1. **Grid, discrete function spaces, and difference operators** (`Papers.arxiv_2401_02300.Grid`, `main.tex:210–261`, eqs. (1)–(11)):
    - Uniform $(N + 1) \times (N + 1)$ collocation grid `GridPt N` on $[0, 1]^2$ with mesh size $h = 1/N$ (`stepSize N`).
@@ -54,11 +56,11 @@ Note: Empirical neural-network training curves (`ADAM` optimization plots) and h
 - `Papers/arxiv_2401_02300/StokesInfSup.lean`: generalized eigenvalue characterization on $V_G$ and discrete inf–sup stability on $U$.
 - `Papers/arxiv_2401_02300/StokesRobustLoss.lean`: 7-component Stokes residual vector, full $3 \times 3$ block Stokes robust loss (`stokesRobustLoss`) and two-sided error bound (`stokes_robustness_estimate`), plus the reduced-$U$ form (`stokesRobustLossU`) and comparison.
 - `Papers/arxiv_2401_02300/StokesManufactured.lean`: analytical manufactured solution for the 2D Stokes problem in Section 3.6.
-- `## Formalization Notes`: log of minor typographical, convention, and scaling notes in `arXiv:2401.02300v1` with Lean witnesses and adjusted formulations.
+- `## Formalization Notes`: log of minor typographical, convention, and scaling notes in `arXiv:2401.02300v3` with Lean witnesses and adjusted formulations.
 
 ## Formalization Notes
 
-This section records minor typographical, convention, and scaling discrepancies identified in `main.tex` (`arXiv:2401.02300v1`) during formalization, together with the corresponding Lean counterexamples and adjusted formulations in `namespace Papers.arxiv_2401_02300`.
+This section records minor typographical, convention, and scaling discrepancies identified in `main.tex` (`arXiv:2401.02300v3`) during formalization, together with the corresponding Lean counterexamples and adjusted formulations in `namespace Papers.arxiv_2401_02300`.
 
 1. **Collocation grid boundary points (`main.tex:211`, eq. (1))**:
    - Eq. (1) writes $\Omega_h := \{[ih, jh] \in (0, 1)^2 : 0 \le i, j \le N\}$, whereas the boundary indices $i \in \{0, N\}$ and $j \in \{0, N\}$ lie on $\partial [0, 1]^2$ rather than in the open square $(0, 1)^2$. Consistent with $D_h \cong \mathbb{R}^{(N+1)^2}$ (eq. (2)) and homogeneous Dirichlet boundary conditions on $\partial\Omega$ (eq. (11)), `GridPt N` indexes all $(N + 1)^2$ collocation points $(ih, jh) \in [0, 1]^2$.
@@ -108,7 +110,7 @@ This section records minor typographical, convention, and scaling discrepancies 
 - **Title**: *Collocation-based Robust Variational Physics-Informed Neural Networks (CRVPINN)*
 - **Author(s)**: Marcin Łoś, Tomasz Służalec, Paweł Maczuga, Askold Vilkha, Carlos Uriarte, Maciej Paszyński
 - **Copyright**: Copyright © 2024 Marcin Łoś, Tomasz Służalec, Paweł Maczuga, Askold Vilkha, Carlos Uriarte, Maciej Paszyński (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2401.02300 (`arXiv:2401.02300v1`); arXiv cs.LG (2024)
+- **Source**: https://arxiv.org/abs/2401.02300 (`arXiv:2401.02300v3`); arXiv cs.LG (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

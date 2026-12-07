@@ -23,7 +23,7 @@ and flowing-colouring carriers for the formalization of Luigi Caputi, Carlo Coll
 Di Trani, *Multipath matroids, digraph colourings, and the Tutte polynomial* (`arXiv:2409.14528v1`,
 *Discrete Mathematics*, 2026), Sections 1, 3, 4, and 5.
 
-All declarations live strictly inside `namespace Papers.«arxiv-2409.14528»`.
+All declarations live strictly inside `namespace Papers.arxiv_2409_14528`.
 -/
 
 public section
@@ -100,7 +100,8 @@ theorem tgt_mk (M : DirectedMultigraph V E) (vs : Set V) (es : Set E)
 
 /-- Expansion of `MPDigraph.IsLoopEdge`. -/
 theorem isLoopEdge_def (G : MPDigraph V E) (e : E) :
-    G.IsLoopEdge e ↔ e ∈ G.edgeSet ∧ G.src e = G.tgt e := Iff.rfl
+    G.IsLoopEdge e ↔ e ∈ G.edgeSet ∧ G.src e = G.tgt e := by
+  cases G; exact Iff.rfl
 
 /-- A digraph is loopless if no edge of `G` is a loop. -/
 @[expose] def Loopless (G : MPDigraph V E) : Prop :=
@@ -108,7 +109,8 @@ theorem isLoopEdge_def (G : MPDigraph V E) (e : E) :
 
 /-- Expansion of `MPDigraph.Loopless`. -/
 theorem loopless_def (G : MPDigraph V E) :
-    G.Loopless ↔ ∀ e ∈ G.edgeSet, G.src e ≠ G.tgt e := Iff.rfl
+    G.Loopless ↔ ∀ e ∈ G.edgeSet, G.src e ≠ G.tgt e := by
+  cases G; exact Iff.rfl
 
 /-- Predicate expressing that `(v, w)` is a non-loop directed arc in `G`. -/
 @[expose] def HasArc (G : MPDigraph V E) (v w : V) : Prop :=
@@ -116,7 +118,8 @@ theorem loopless_def (G : MPDigraph V E) :
 
 /-- Expansion of `MPDigraph.HasArc`. -/
 theorem hasArc_def (G : MPDigraph V E) (v w : V) :
-    G.HasArc v w ↔ v ≠ w ∧ ∃ e ∈ G.edgeSet, G.src e = v ∧ G.tgt e = w := Iff.rfl
+    G.HasArc v w ↔ v ≠ w ∧ ∃ e ∈ G.edgeSet, G.src e = v ∧ G.tgt e = w := by
+  cases G; exact Iff.rfl
 
 /-- Predicate expressing that edge `e ∈ E(G)` is incident to vertex `v`. -/
 @[expose] def Inc (G : MPDigraph V E) (e : E) (v : V) : Prop :=
@@ -124,7 +127,8 @@ theorem hasArc_def (G : MPDigraph V E) (v w : V) :
 
 /-- Expansion of `MPDigraph.Inc`. -/
 theorem inc_def (G : MPDigraph V E) (e : E) (v : V) :
-    G.Inc e v ↔ e ∈ G.edgeSet ∧ (G.src e = v ∨ G.tgt e = v) := Iff.rfl
+    G.Inc e v ↔ e ∈ G.edgeSet ∧ (G.src e = v ∨ G.tgt e = v) := by
+  cases G; exact Iff.rfl
 
 /-- Underlying undirected multigraph `G^{\mathrm{ud}}` as a canonical Mathlib `Graph V E`. -/
 def toGraph (G : MPDigraph V E) : Graph V E where
@@ -144,17 +148,17 @@ def toGraph (G : MPDigraph V E) : Graph V E where
 
 @[simp]
 theorem toGraph_vertexSet (G : MPDigraph V E) : V(G.toGraph) = G.vertexSet := by
-  dsimp only [toGraph]
+  cases G; dsimp only [toGraph]
 
 @[simp]
 theorem toGraph_edgeSet (G : MPDigraph V E) : E(G.toGraph) = G.edgeSet := by
-  dsimp only [toGraph]
+  cases G; dsimp only [toGraph]
 
 @[simp]
 theorem toGraph_isLink (G : MPDigraph V E) (e : E) (x y : V) :
     G.toGraph.IsLink e x y ↔
       e ∈ G.edgeSet ∧ ((G.src e = x ∧ G.tgt e = y) ∨ (G.src e = y ∧ G.tgt e = x)) := by
-  dsimp only [toGraph]; exact Iff.rfl
+  cases G; dsimp only [toGraph]; exact Iff.rfl
 
 @[simp]
 theorem toGraph_inc_iff (G : MPDigraph V E) (e : E) (v : V) :
@@ -173,7 +177,7 @@ theorem toGraph_inc_iff (G : MPDigraph V E) (e : E) (v : V) :
 @[simp]
 theorem toGraph_isLoopAt_iff (G : MPDigraph V E) (e : E) (v : V) :
     G.toGraph.IsLoopAt e v ↔ e ∈ G.edgeSet ∧ G.src e = v ∧ G.tgt e = v := by
-  rw [← Graph.isLink_self_iff, toGraph_isLink]
+  rw [← Graph.isLink_self_iff, G.toGraph_isLink]
   aesop
 
 @[simp]
@@ -194,25 +198,28 @@ noncomputable def p0 (G : MPDigraph V E) : ℕ := G.toGraph.componentCount
 
 /-- Expansion of `MPDigraph.p0`. -/
 theorem p0_def (G : MPDigraph V E) : G.p0 = G.toGraph.componentCount := by
-  dsimp only [p0]
+  cases G; dsimp only [p0]
 
 /-- Connectedness of the underlying undirected graph of `G`. -/
 @[expose] def Connected (G : MPDigraph V E) : Prop := G.toGraph.Connected
 
 /-- Expansion of `MPDigraph.Connected`. -/
-theorem connected_def (G : MPDigraph V E) : G.Connected ↔ G.toGraph.Connected := Iff.rfl
+theorem connected_def (G : MPDigraph V E) : G.Connected ↔ G.toGraph.Connected := by
+  cases G; exact Iff.rfl
 
 /-- Acyclicity of the underlying undirected graph of `G` (MP-forest property when MP). -/
 @[expose] def IsForest (G : MPDigraph V E) : Prop := G.toGraph.IsForest
 
 /-- Expansion of `MPDigraph.IsForest`. -/
-theorem isForest_def (G : MPDigraph V E) : G.IsForest ↔ G.toGraph.IsForest := Iff.rfl
+theorem isForest_def (G : MPDigraph V E) : G.IsForest ↔ G.toGraph.IsForest := by
+  cases G; exact Iff.rfl
 
 /-- Underlying undirected graph of `G` is a tree. -/
 @[expose] def IsTree (G : MPDigraph V E) : Prop := G.toGraph.IsTree
 
 /-- Expansion of `MPDigraph.IsTree`. -/
-theorem isTree_def (G : MPDigraph V E) : G.IsTree ↔ G.toGraph.IsTree := Iff.rfl
+theorem isTree_def (G : MPDigraph V E) : G.IsTree ↔ G.toGraph.IsTree := by
+  cases G; exact Iff.rfl
 
 /-- Outgoing edge set at `v` in `G`. -/
 @[expose] def outEdges (G : MPDigraph V E) (v : V) : Set E := {e ∈ G.edgeSet | G.src e = v}
@@ -222,11 +229,13 @@ theorem isTree_def (G : MPDigraph V E) : G.IsTree ↔ G.toGraph.IsTree := Iff.rf
 
 @[simp]
 theorem mem_outEdges (G : MPDigraph V E) (v : V) (e : E) :
-    e ∈ G.outEdges v ↔ e ∈ G.edgeSet ∧ G.src e = v := Iff.rfl
+    e ∈ G.outEdges v ↔ e ∈ G.edgeSet ∧ G.src e = v := by
+  cases G; exact Iff.rfl
 
 @[simp]
 theorem mem_inEdges (G : MPDigraph V E) (v : V) (e : E) :
-    e ∈ G.inEdges v ↔ e ∈ G.edgeSet ∧ G.tgt e = v := Iff.rfl
+    e ∈ G.inEdges v ↔ e ∈ G.edgeSet ∧ G.tgt e = v := by
+  cases G; exact Iff.rfl
 
 /-- Out-degree of vertex `v` in `G`. -/
 noncomputable def outdeg (G : MPDigraph V E) (v : V) : ℕ := (G.outEdges v).ncard
@@ -236,11 +245,11 @@ noncomputable def indeg (G : MPDigraph V E) (v : V) : ℕ := (G.inEdges v).ncard
 
 /-- Expansion of `MPDigraph.outdeg`. -/
 theorem outdeg_def (G : MPDigraph V E) (v : V) : G.outdeg v = (G.outEdges v).ncard := by
-  dsimp only [outdeg]
+  cases G; dsimp only [outdeg]
 
 /-- Expansion of `MPDigraph.indeg`. -/
 theorem indeg_def (G : MPDigraph V E) (v : V) : G.indeg v = (G.inEdges v).ncard := by
-  dsimp only [indeg]
+  cases G; dsimp only [indeg]
 
 /-- Non-loop outgoing edge set at `v` in `G`. -/
 @[expose] def nonloopOutEdges (G : MPDigraph V E) (v : V) : Set E :=
@@ -252,11 +261,13 @@ theorem indeg_def (G : MPDigraph V E) (v : V) : G.indeg v = (G.inEdges v).ncard 
 
 @[simp]
 theorem mem_nonloopOutEdges (G : MPDigraph V E) (v : V) (e : E) :
-    e ∈ G.nonloopOutEdges v ↔ e ∈ G.edgeSet ∧ G.src e = v ∧ G.tgt e ≠ v := Iff.rfl
+    e ∈ G.nonloopOutEdges v ↔ e ∈ G.edgeSet ∧ G.src e = v ∧ G.tgt e ≠ v := by
+  cases G; exact Iff.rfl
 
 @[simp]
 theorem mem_nonloopInEdges (G : MPDigraph V E) (v : V) (e : E) :
-    e ∈ G.nonloopInEdges v ↔ e ∈ G.edgeSet ∧ G.tgt e = v ∧ G.src e ≠ v := Iff.rfl
+    e ∈ G.nonloopInEdges v ↔ e ∈ G.edgeSet ∧ G.tgt e = v ∧ G.src e ≠ v := by
+  cases G; exact Iff.rfl
 
 /-- Non-loop out-degree of vertex `v` in `G`. -/
 noncomputable def nonloopOutdeg (G : MPDigraph V E) (v : V) : ℕ := (G.nonloopOutEdges v).ncard
@@ -269,7 +280,7 @@ noncomputable def valence (G : MPDigraph V E) (v : V) : ℕ := G.toGraph.degree 
 
 /-- Expansion of `MPDigraph.valence`. -/
 theorem valence_def (G : MPDigraph V E) (v : V) : G.valence v = G.toGraph.degree v := by
-  dsimp only [valence]
+  cases G; dsimp only [valence]
 
 /-- Valence equals the sum of out-degree and in-degree (including loops, which contribute `1` to
 each of `outdeg` and `indeg`, hence `2` to `valence`). -/
@@ -338,27 +349,27 @@ def restrictEdges (G : MPDigraph V E) (S : Set E) : MPDigraph V E where
 @[simp]
 theorem restrictEdges_toMultigraph (G : MPDigraph V E) (S : Set E) :
     (G.restrictEdges S).toMultigraph = G.toMultigraph := by
-  dsimp only [restrictEdges]
+  cases G; dsimp only [restrictEdges]
 
 @[simp]
 theorem restrictEdges_vertexSet (G : MPDigraph V E) (S : Set E) :
     (G.restrictEdges S).vertexSet = G.vertexSet := by
-  dsimp only [restrictEdges]
+  cases G; dsimp only [restrictEdges]
 
 @[simp]
 theorem restrictEdges_edgeSet (G : MPDigraph V E) (S : Set E) :
     (G.restrictEdges S).edgeSet = G.edgeSet ∩ S := by
-  dsimp only [restrictEdges]
+  cases G; dsimp only [restrictEdges]
 
 @[simp]
 theorem restrictEdges_src (G : MPDigraph V E) (S : Set E) (e : E) :
     (G.restrictEdges S).src e = G.src e := by
-  dsimp only [restrictEdges]
+  cases G; dsimp only [restrictEdges]
 
 @[simp]
 theorem restrictEdges_tgt (G : MPDigraph V E) (S : Set E) (e : E) :
     (G.restrictEdges S).tgt e = G.tgt e := by
-  dsimp only [restrictEdges]
+  cases G; dsimp only [restrictEdges]
 
 theorem restrictEdges_isSpanningSubgraph (G : MPDigraph V E) (S : Set E) :
     (G.restrictEdges S).IsSpanningSubgraph G :=
@@ -379,28 +390,28 @@ def edgeSpan (G : MPDigraph V E) (S : Set E) : MPDigraph V E where
 @[simp]
 theorem edgeSpan_toMultigraph (G : MPDigraph V E) (S : Set E) :
     (G.edgeSpan S).toMultigraph = G.toMultigraph := by
-  dsimp only [edgeSpan]
+  cases G; dsimp only [edgeSpan]
 
 @[simp]
 theorem edgeSpan_edgeSet (G : MPDigraph V E) (S : Set E) :
     (G.edgeSpan S).edgeSet = G.edgeSet ∩ S := by
-  dsimp only [edgeSpan]
+  cases G; dsimp only [edgeSpan]
 
 @[simp]
 theorem edgeSpan_vertexSet (G : MPDigraph V E) (S : Set E) :
     (G.edgeSpan S).vertexSet =
       {v ∈ G.vertexSet | ∃ e ∈ G.edgeSet ∩ S, G.src e = v ∨ G.tgt e = v} := by
-  dsimp only [edgeSpan]
+  cases G; dsimp only [edgeSpan]
 
 @[simp]
 theorem edgeSpan_src (G : MPDigraph V E) (S : Set E) (e : E) :
     (G.edgeSpan S).src e = G.src e := by
-  dsimp only [edgeSpan]
+  cases G; dsimp only [edgeSpan]
 
 @[simp]
 theorem edgeSpan_tgt (G : MPDigraph V E) (S : Set E) (e : E) :
     (G.edgeSpan S).tgt e = G.tgt e := by
-  dsimp only [edgeSpan]
+  cases G; dsimp only [edgeSpan]
 
 theorem edgeSpan_isSubgraph (G : MPDigraph V E) (S : Set E) :
     (G.edgeSpan S).IsSubgraph G :=
@@ -413,27 +424,27 @@ def delEdge (G : MPDigraph V E) (e : E) : MPDigraph V E :=
 @[simp]
 theorem delEdge_toMultigraph (G : MPDigraph V E) (e : E) :
     (G.delEdge e).toMultigraph = G.toMultigraph := by
-  dsimp only [delEdge]; simp
+  cases G; dsimp only [delEdge]; simp
 
 @[simp]
 theorem delEdge_vertexSet (G : MPDigraph V E) (e : E) :
     (G.delEdge e).vertexSet = G.vertexSet := by
-  dsimp only [delEdge]; simp
+  cases G; dsimp only [delEdge]; simp
 
 @[simp]
 theorem delEdge_edgeSet (G : MPDigraph V E) (e : E) :
     (G.delEdge e).edgeSet = G.edgeSet \ {e} := by
-  simp [delEdge]
+  cases G; simp [delEdge]
 
 @[simp]
 theorem delEdge_src (G : MPDigraph V E) (e a : E) :
     (G.delEdge e).src a = G.src a := by
-  dsimp only [delEdge]; simp
+  cases G; dsimp only [delEdge]; simp
 
 @[simp]
 theorem delEdge_tgt (G : MPDigraph V E) (e a : E) :
     (G.delEdge e).tgt a = G.tgt a := by
-  dsimp only [delEdge]; simp
+  cases G; dsimp only [delEdge]; simp
 
 /-- Loopless reduction `\widetilde{G}` obtained by deleting all loops from `G`. -/
 def delLoops (G : MPDigraph V E) : MPDigraph V E :=
@@ -442,27 +453,27 @@ def delLoops (G : MPDigraph V E) : MPDigraph V E :=
 @[simp]
 theorem delLoops_toMultigraph (G : MPDigraph V E) :
     G.delLoops.toMultigraph = G.toMultigraph := by
-  dsimp only [delLoops]; simp
+  cases G; dsimp only [delLoops]; simp
 
 @[simp]
 theorem delLoops_vertexSet (G : MPDigraph V E) :
     G.delLoops.vertexSet = G.vertexSet := by
-  dsimp only [delLoops]; simp
+  cases G; dsimp only [delLoops]; simp
 
 @[simp]
 theorem delLoops_edgeSet (G : MPDigraph V E) :
     G.delLoops.edgeSet = {e ∈ G.edgeSet | G.src e ≠ G.tgt e} := by
-  ext e; simp [delLoops]
+  cases G; ext e; simp [delLoops]
 
 @[simp]
 theorem delLoops_src (G : MPDigraph V E) (e : E) :
     G.delLoops.src e = G.src e := by
-  dsimp only [delLoops]; simp
+  cases G; dsimp only [delLoops]; simp
 
 @[simp]
 theorem delLoops_tgt (G : MPDigraph V E) (e : E) :
     G.delLoops.tgt e = G.tgt e := by
-  dsimp only [delLoops]; simp
+  cases G; dsimp only [delLoops]; simp
 
 theorem delLoops_loopless (G : MPDigraph V E) : G.delLoops.Loopless := by
   intro e he
@@ -482,23 +493,23 @@ def reverse (G : MPDigraph V E) : MPDigraph V E where
 
 @[simp]
 theorem reverse_vertexSet (G : MPDigraph V E) : G.reverse.vertexSet = G.vertexSet := by
-  dsimp only [reverse]
+  cases G; dsimp only [reverse]
 
 @[simp]
 theorem reverse_edgeSet (G : MPDigraph V E) : G.reverse.edgeSet = G.edgeSet := by
-  dsimp only [reverse]
+  cases G; dsimp only [reverse]
 
 @[simp]
 theorem reverse_src (G : MPDigraph V E) (e : E) : G.reverse.src e = G.tgt e := by
-  dsimp only [reverse]
+  cases G; dsimp only [reverse]
 
 @[simp]
 theorem reverse_tgt (G : MPDigraph V E) (e : E) : G.reverse.tgt e = G.src e := by
-  dsimp only [reverse]
+  cases G; dsimp only [reverse]
 
 @[simp]
 theorem reverse_reverse (G : MPDigraph V E) : G.reverse.reverse = G := by
-  ext <;> rfl
+  cases G; rfl
 
 /-- Disjoint union `G₁ ⊔ G₂` of two digraphs. -/
 def disjointUnion {V₁ E₁ V₂ E₂ : Type*} (G₁ : MPDigraph V₁ E₁) (G₂ : MPDigraph V₂ E₂) :
@@ -717,12 +728,12 @@ def mpContract [DecidableEq V] (G : MPDigraph V E) (e : E) : MPDigraph (Option V
 @[simp]
 theorem mpContract_vertexSet [DecidableEq V] (G : MPDigraph V E) (e : E) :
     (G.mpContract e).vertexSet = insert none (some '' (G.vertexSet \ {G.src e, G.tgt e})) := by
-  dsimp only [mpContract]
+  cases G; dsimp only [mpContract]
 
 @[simp]
 theorem mpContract_edgeSet [DecidableEq V] (G : MPDigraph V E) (e : E) :
     (G.mpContract e).edgeSet = G.edgeSet \ {e} := by
-  dsimp only [mpContract]
+  cases G; dsimp only [mpContract]
 
 theorem mpContract_src_eq_some [DecidableEq V] (G : MPDigraph V E) (e a : E)
     (hs : G.src a ≠ G.src e) (hsw : G.src a ≠ G.tgt e) (htw : G.tgt a ≠ G.tgt e) :
@@ -891,7 +902,8 @@ is a multipath). -/
 
 /-- Expansion of `MPDigraph.IsMultipathSet`. -/
 theorem isMultipathSet_def (G : MPDigraph V E) (I : Set E) :
-    G.IsMultipathSet I ↔ I ⊆ G.edgeSet ∧ (G.restrictEdges I).IsMultipathGraph := Iff.rfl
+    G.IsMultipathSet I ↔ I ⊆ G.edgeSet ∧ (G.restrictEdges I).IsMultipathGraph := by
+  cases G; exact Iff.rfl
 
 /-- Set `\Mult(G)` of edge sets of multipaths of `G`. -/
 @[expose] def multipaths (G : MPDigraph V E) : Set (Set E) := {I | G.IsMultipathSet I}
@@ -920,24 +932,27 @@ linear sink, linear source, or coherently oriented cycle (including loops). -/
 
 /-! ### 4. Avoiding Subgraphs and MP-Digraph Conditions -/
 
-/-- `G` contains Figure 4(a) (`v₁ → v₀`, `v₀ → v₂`, `v₁ → v₂` on 3 distinct vertices). -/
+/-- `G` contains Figure 5(a) (`subfig:avoidingA`: `v₁ → v₀`, `v₀ → v₂`, `v₁ → v₂` on 3 distinct
+vertices). -/
 @[expose] def ContainsAvoidingA (G : MPDigraph V E) : Prop :=
   ∃ v₀ v₁ v₂ : V, v₀ ≠ v₁ ∧ v₀ ≠ v₂ ∧ v₁ ≠ v₂ ∧
     G.HasArc v₁ v₀ ∧ G.HasArc v₀ v₂ ∧ G.HasArc v₁ v₂
 
-/-- `G` contains Figure 4(b) (`v₀ → v₁`, `v₂ → v₁`, `v₂ → v₃` on 4 distinct vertices, `A_3`). -/
+/-- `G` contains Figure 5(b) (`subfig:avoidingB`: `v₀ → v₁`, `v₂ → v₁`, `v₂ → v₃` on 4 distinct
+vertices, `A_3`). -/
 @[expose] def ContainsAvoidingB (G : MPDigraph V E) : Prop :=
   ∃ v₀ v₁ v₂ v₃ : V,
     v₀ ≠ v₁ ∧ v₀ ≠ v₂ ∧ v₀ ≠ v₃ ∧ v₁ ≠ v₂ ∧ v₁ ≠ v₃ ∧ v₂ ≠ v₃ ∧
     G.HasArc v₀ v₁ ∧ G.HasArc v₂ v₁ ∧ G.HasArc v₂ v₃
 
-/-- Condition `(MP1)`: `G` avoids both digraphs in Figure 4 (including up to edge reversal). -/
+/-- Condition `(MP1)`: `G` avoids both digraphs in Figure 5 (`fig:avoiding`, including up to edge
+reversal). -/
 @[expose] def SatisfiesMP1 (G : MPDigraph V E) : Prop :=
   ¬ G.ContainsAvoidingA ∧ ¬ G.ContainsAvoidingB ∧
     ¬ G.reverse.ContainsAvoidingA ∧ ¬ G.reverse.ContainsAvoidingB
 
-/-- Literal `(MP2)` from Theorem 1.1 / Theorem 4.8: every non-loop coherently oriented cycle in `G`
-is a connected component of `G`. -/
+/-- Literal `(MP2)` from Theorem 1.1 / Theorem 4.12 (`thm:boom`): every non-loop coherently
+oriented cycle in `G` is a connected component of `G`. -/
 @[expose] def SatisfiesMP2Literal (G : MPDigraph V E) : Prop :=
   ∀ C : MPDigraph V E, C.IsSubgraph G → C.IsNonloopCycleGraph → C.IsConnectedComponentOf G
 
@@ -952,7 +967,8 @@ the loopless reduction `\widetilde{G}` (equivalently, meets no other non-loop ed
 
 /-- Expansion of `MPDigraph.IsMPDigraph`. -/
 theorem isMPDigraph_def (G : MPDigraph V E) :
-    G.IsMPDigraph ↔ G.SatisfiesMP1 ∧ G.SatisfiesMP2 := Iff.rfl
+    G.IsMPDigraph ↔ G.SatisfiesMP1 ∧ G.SatisfiesMP2 := by
+  cases G; exact Iff.rfl
 
 /-! ### 5. Dynamical Regions and Dynamical Modules -/
 
@@ -999,7 +1015,7 @@ theorem complement_isSubgraph (G G' : MPDigraph V E) :
 @[expose] def IsUnstableVertex (G : MPDigraph V E) (v : V) : Prop :=
   v ∈ G.vertexSet ∧ 0 < G.indeg v ∧ 0 < G.outdeg v
 
-/-- A subgraph `R ≤ G` is a dynamical region (Definition 3.4) if `R` is connected with `≥ 1` edge,
+/-- A subgraph `R ≤ G` is a dynamical region (Definition 3.5) if `R` is connected with `≥ 1` edge,
 every vertex in `\partial_G R` is unstable in `G` and stable in both `R` and `C_G(R)`, and no edge
 of `R` belongs to an oriented cycle in `G` not contained in `R`. -/
 @[expose] def IsDynamicalRegion (G R : MPDigraph V E) : Prop :=
@@ -1027,7 +1043,7 @@ at least one such vertex exists. -/
 
 /-! ### 6. Flowing Colourings -/
 
-/-- A flowing `k`-colouring (Definition 5.5) of a digraph `G`. -/
+/-- A flowing `k`-colouring (Definition 5.6) of a digraph `G`. -/
 structure FlowingColoring (G : MPDigraph V E) (k : ℕ) where
   /-- Vertex colouring map `V(G) → Fin k`. -/
   toFun : G.vertexSet → Fin k

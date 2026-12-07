@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Fanchen Bu, Hyeonsoo Jo, Soo Yong Lee, Sungsoo Ahn, and Kijung Shin, "Tackling Prevalent
 Conditions in Unsupervised Combinatorial Optimization: Cardinality, Minimum, Covering, and More",
-arXiv:2405.08424 (v1), https://arxiv.org/abs/2405.08424. Original paper copyright (c) 2024 the
+arXiv:2405.08424 (v2), https://arxiv.org/abs/2405.08424. Original paper copyright (c) 2024 the
 authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original authors is
@@ -16,7 +16,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Pi
 /-!
 # Applications to Clique Cover, Cycles, TSP, and Re-Scaling (Appendices E.3, E.5, B.3)
 
-Formalization of Appendices E.3, E.5 (cycles/TSP), and B.3 of `arXiv:2405.08424v1`:
+Formalization of Appendices E.3, E.5 (cycles/TSP), and B.3 of `arXiv:2405.08424v2`:
 
 1. **Categorical-to-Bernoulli slice bridge**: `colorGroupIndicator`, expectation projection
    `catExp_comp_colorGroupIndicator`, conditioned projection
@@ -60,7 +60,7 @@ All declarations reside in `namespace Papers.arxiv_2405_08424`:
 
 ## Source correspondence
 
-Compiled LaTeX source `arXiv:2405.08424v1`:
+Compiled LaTeX source `arXiv:2405.08424v2`:
 
 - `040anlys.tex` (§4.4 footnote) and `050probl.tex` (§5.3 footnote): independent sets as cliques
   in the complement graph.
@@ -130,7 +130,7 @@ lemma mem_chosenSet_colorGroupIndicator {V : Type*} [Fintype V] {c : ℕ}
   simp [mem_chosenSet_iff]
 
 /-- Equivalence between independent set in `G` and clique in the complement graph `Gᶜ`
-(formalizing the remark in Sections 4.4 and 5.3 of `arXiv:2405.08424v1`). -/
+(formalizing the remark in Sections 4.4 and 5.3 of `arXiv:2405.08424v2`). -/
 lemma isIndepSet_iff_isClique_compl {V : Type*} (G : SimpleGraph V) (S : Set V) :
     G.IsIndepSet S ↔ Gᶜ.IsClique S := by
   rw [SimpleGraph.isIndepSet_iff, SimpleGraph.isClique_iff]
@@ -329,7 +329,7 @@ theorem cliqueCoverViolationObj_tightUB {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- Literal discrete objective $\hat{f}_{\mathrm{CC}}(X) = \sum_{r=0}^{c-1}
 (\mathbb{1}[V_{X, r} \neq \emptyset] + \hat{f}_{\mathrm{cq}}(X_{\cdot, r}))$ from Appendix E.3 of
-`arXiv:2405.08424v1`. -/
+`arXiv:2405.08424v2`. -/
 def cliqueCoverObj {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (c : ℕ) (X : V → Fin c) : ℝ :=
   ∑ r : Fin c,

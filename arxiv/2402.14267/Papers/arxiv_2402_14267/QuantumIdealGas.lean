@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alessandro Bravetti, Miguel Ángel García
    Ariza, Pablo Padilla, "Asymmetric Relaxations Through the Lens of Information Geometry",
-   arXiv:2402.14267 (v1), https://arxiv.org/abs/2402.14267v1. Original paper copyright (c) 2024
+   arXiv:2402.14267 (v2), https://arxiv.org/abs/2402.14267v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -33,7 +33,7 @@ import Mathlib.Topology.Order.IntermediateValue
 # Asymmetric Relaxation of Quantum Ideal Gases
 
 This module formalizes the Bose–Einstein and Fermi–Dirac results of Section 6 (`\label{sec:QG}`,
-lines 552–615) and Appendix B (`\label{app:QG}`, lines 828–859) of `arXiv:2402.14267v1` under
+lines 552–615) and Appendix B (`\label{app:QG}`, lines 828–859) of `arXiv:2402.14267v2` under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - **Equations of state and potential** (`Eq. (20)`): `quantumGasU`, `quantumGasN`,
@@ -572,7 +572,7 @@ private lemma differentiableAt_secondDeriv {ψ : ℝ → ℝ} {τ : ℝ} (hψ : 
   exact (ContinuousLinearMap.apply ℝ ℝ (1 : ℝ)).differentiableAt.comp τ
     ((ContinuousLinearMap.apply ℝ (ℝ →L[ℝ] ℝ) (1 : ℝ)).differentiableAt.comp τ hfd2)
 
-/-- **Figure 2 temperature-asymmetry lemma** (`arXiv:2402.14267v1`, Figure 2 `DBE.eps` at
+/-- **Figure 2 temperature-asymmetry lemma** (`arXiv:2402.14267v2`, Figure 2 `DBE.eps` at
 `drafta.tex:598`): for any `C³` scalar potential `ψ` on `Ioi 0` with `ψ'' > 0` and `ψ''' > 0`,
 an equidistant warmer state `T₀⁺ > T_q` has strictly smaller temperature distance to `T_q` than
 the cooler state `0 < T₀⁻ < T_q`. -/
@@ -713,7 +713,7 @@ private lemma no_two_zeros_of_pos_deriv_at_zero {h : ℝ → ℝ}
       (sub_neg.mpr hx_lt).le))
   linarith [hpos_left x ⟨hx_gt, hx_lt⟩]
 
-/-- **Figure 2 unique critical minimum profile** (`arXiv:2402.14267v1`, Figure 2 `DBE.eps` at
+/-- **Figure 2 unique critical minimum profile** (`arXiv:2402.14267v2`, Figure 2 `DBE.eps` at
 `drafta.tex:598`): for any `C³` scalar potential `ψ` on `Ioi 0` with `ψ''' > 0`, `ΔD*(t) =
 D_ψ(T_q ‖ T⁺(t)) - D_ψ(T_q ‖ T⁻(t))` admits a unique critical equal-speed time `t_* > 0`,
 strictly decreases on `[0, t_*]`, strictly increases on `[t_*, ∞)`, and attains its unique
@@ -999,7 +999,7 @@ theorem isobaric_equidistant_exists_of_tendsto_atTop {ψ : ℝ → ℝ} {Tq T₀
     (by rw [hDTq]; exact ⟨hD_pos.le, by linarith⟩) with ⟨T₀plus, hT₀p_mem, hT₀p_eq⟩
   exact ⟨T₀plus, lt_of_le_of_ne hT₀p_mem.1 (by rintro rfl; linarith), hT₀p_eq⟩
 
-/-- **Proposition 2** (`arXiv:2402.14267v1`, Section 6 `\label{sec:QG}`, lines 596–604):
+/-- **Proposition 2** (`arXiv:2402.14267v2`, Section 6 `\label{sec:QG}`, lines 596–604):
 At constant `μ < 0`, ideal Bose–Einstein and Fermi–Dirac gases cool down strictly faster than they
 warm up when relaxing from thermodynamically equidistant states `0 < T₀⁻ < T_q < T₀⁺`. -/
 theorem quantumGas_cooling_faster_than_warming (st : QuantumStat)
@@ -1024,7 +1024,7 @@ theorem quantumGas_cooling_faster_than_warming (st : QuantumStat)
     h_init
 
 /-- **Figure 2 temperature-asymmetry profile for quantum ideal gases**
-(`arXiv:2402.14267v1`, Figure 2 `DBE.eps` at `drafta.tex:598`): an equidistant warmer state
+(`arXiv:2402.14267v2`, Figure 2 `DBE.eps` at `drafta.tex:598`): an equidistant warmer state
 `T₀⁺ > T_q` lies strictly closer in temperature to `T_q` than `0 < T₀⁻ < T_q`. -/
 theorem quantumGas_equidistant_closer_hot (st : QuantumStat)
     {κ a kB Tq μ T₀minus T₀plus : ℝ}
@@ -1043,7 +1043,7 @@ theorem quantumGas_equidistant_closer_hot (st : QuantumStat)
     h_init
 
 /-- **Figure 2 critical minimum profile for quantum ideal gases**
-(`arXiv:2402.14267v1`, Figure 2 `DBE.eps` at `drafta.tex:598`): `ΔD*(t) = D_ψ(T_q ‖ T⁺(t)) -
+(`arXiv:2402.14267v2`, Figure 2 `DBE.eps` at `drafta.tex:598`): `ΔD*(t) = D_ψ(T_q ‖ T⁺(t)) -
 D_ψ(T_q ‖ T⁻(t))` attains a unique global strict minimum `< 0` at the unique equal-speed
 time `t_* > 0`, strictly decreasing on `[0, t_*]` and strictly increasing on `[t_*, ∞)`. -/
 theorem quantumGas_cooling_crit_min (st : QuantumStat)

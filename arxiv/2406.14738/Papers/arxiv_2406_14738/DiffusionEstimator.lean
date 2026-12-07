@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Albrecht, Sebastian Reich, "Parameter
-   estimation for partially observed second-order diffusion processes", arXiv:2406.14738 (v1),
+   estimation for partially observed second-order diffusion processes", arXiv:2406.14738 (v2),
    https://arxiv.org/abs/2406.14738. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ constant estimator $\sigma_N$, its $d$-dimensional Euclidean decomposition and t
 its bridge from the multi-dimensional second-order reference SDE, and the canonical Wiener-space
 witness for the zero-drift linear Ornstein–Uhlenbeck motivating example of Jan Albrecht and
 Sebastian Reich, *Parameter estimation for partially observed second-order diffusion processes*
-(`arXiv:2406.14738v1`). All results are proved under standard Lean axioms.
+(`arXiv:2406.14738v2`). All results are proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -44,13 +44,15 @@ Sebastian Reich, *Parameter estimation for partially observed second-order diffu
   `Papers.arxiv_2406_14738.isLinearOU_of_isSecondOrderRefProcess_zero`: $d$-dimensional
   coordinate decomposition, trace expectation $d\sigma$, normalized unbiasedness and $L^2$
   consistency of $\sigma_N / d$, and reduction from zero-drift `IsSecondOrderRefProcess`.
-* `Papers.arxiv_2406_14738.exists_wiener_motivatingExample_witness`: canonical Wiener-space
-  witness on `stdWienerInfinitePi` driven by `gluedWienerProcess`.
+* `Papers.arxiv_2406_14738.exists_wiener_motivatingExample_witness`,
+  `Papers.arxiv_2406_14738.exists_wiener_secondOrderSDE_witness`: canonical Wiener-space
+  witnesses on `stdWienerInfinitePi` driven by `gluedWienerProcess` for `IsLinearOU`,
+  `IsSecondOrderSDE`, and `IsSecondOrderRefProcess`.
 
 ## Source correspondence
 
 * `draft_v1.tex`, Section 2:
-  * Eq. (33) (`\label{eq:sigma estimate}`, lines 278–281): `diffusionEstimator_eq_sum_xiTilde_sq`,
+  * Eq. (33) (lines 278–281): `diffusionEstimator_eq_sum_xiTilde_sq`,
     `IsLinearOU.integral_diffusionEstimator`, `IsLinearOU.mse_diffusionEstimator_le`,
     `IsLinearOU.tendsto_diffusionEstimator_L2`, `diffusionEstimator_euclidean_eq_sum`,
     `IsLinearOU.integral_diffusionEstimator_euclidean`,
@@ -58,6 +60,8 @@ Sebastian Reich, *Parameter estimation for partially observed second-order diffu
     `IsLinearOU.mse_diffusionEstimator_euclidean_le`,
     `IsLinearOU.tendsto_diffusionEstimator_euclidean_L2`.
   * Canonical Section 2 witness realizing Eqs. (9)–(33): `exists_wiener_motivatingExample_witness`.
+  * Canonical Section 1 second-order SDE / reference process witness realizing Eqs. (1)–(2):
+    `exists_wiener_secondOrderSDE_witness`.
 -/
 
 public section
@@ -477,6 +481,91 @@ theorem exists_wiener_motivatingExample_witness {σ τ c₁ c₂ : ℝ} (hσ : 0
     hOU.integral_shiftedSGDStepOU_at_zero hB hσ hτ (fun _ _ ↦ rfl) hU0_mem hU0_ind c₁ c₂ le_rfl,
     hOU.integral_diffusionEstimator hB hσ hτ (fun _ _ ↦ rfl) hN,
     hOU.mse_diffusionEstimator_le hB hσ hτ (fun _ _ ↦ rfl) hN⟩
+
+/-- Canonical Wiener-space witness on `stdWienerInfinitePi` driven by `gluedWienerProcess`:
+lifting the 1D Ornstein–Uhlenbeck process `(W1, X1, U1)` to `EuclideanSpace ℝ (Fin 1)`
+simultaneously inhabits both `IsSecondOrderSDE` and `IsSecondOrderRefProcess` for any
+parameters $\theta_\ast, \sigma \in \mathbb{R}$. -/
+theorem exists_wiener_secondOrderSDE_witness {θ_star σ : ℝ} :
+    Nontrivial (ℕ → C(unitInterval, ℝ)) ∧
+      ∃ (W X U : ℝ → (ℕ → C(unitInterval, ℝ)) → EuclideanSpace ℝ (Fin 1)),
+        IsSecondOrderSDE (d := 1) (d_θ := 1) (fun _ _ ↦ 0)
+          (fun _ u ↦ Matrix.of fun _ _ ↦ -(u.ofLp 0)) (WithLp.toLp 2 ![θ_star]) σ W X U ∧
+        IsSecondOrderRefProcess (d := 1)
+          (fun _ u ↦ WithLp.toLp 2 ![-θ_star * u.ofLp 0]) σ W X U := by
+  let B := gluedWienerProcess
+  let W1 : ℝ → (ℕ → C(unitInterval, ℝ)) → ℝ := fun r ω ↦ B r.toNNReal ω
+  let U1 := ouVel θ_star σ 0 B
+  let X1 := ouPos θ_star σ 0 0 B
+  have hBc : ∀ ω, Continuous (B · ω) := continuous_gluedWienerProcess
+  have hOU : IsLinearOU θ_star σ W1 X1 U1 :=
+    isLinearOU_ouProcess θ_star σ 0 0 hBc
+  have hU1c : ∀ ω, Continuous (U1 · ω) := fun ω ↦ continuous_ouVel θ_star σ 0 (hBc ω)
+  let e : ℝ →L[ℝ] EuclideanSpace ℝ (Fin 1) :=
+    ContinuousLinearMap.smulRight (ContinuousLinearMap.id ℝ ℝ) (WithLp.toLp 2 ![(1 : ℝ)])
+  have he_apply : ∀ c : ℝ, e c = WithLp.toLp 2 ![c] := fun c ↦ by
+    ext i
+    fin_cases i
+    simp [e]
+  have hSDE : IsSecondOrderSDE (d := 1) (d_θ := 1) (fun _ _ ↦ 0)
+      (fun _ u ↦ Matrix.of fun _ _ ↦ -(u.ofLp 0))
+      (WithLp.toLp 2 ![θ_star]) σ (fun r ω ↦ WithLp.toLp 2 ![W1 r ω])
+      (fun r ω ↦ WithLp.toLp 2 ![X1 r ω]) (fun r ω ↦ WithLp.toLp 2 ![U1 r ω]) := by
+    rw [isSecondOrderSDE_def]
+    intro ω s t hs hst
+    obtain ⟨hX, hU⟩ := (isLinearOU_def _ _ _ _ _).mp hOU ω s t hs hst
+    have hintU1 : IntervalIntegrable (U1 · ω) volume s t :=
+      (hU1c ω).intervalIntegrable s t
+    have hint_neg : IntervalIntegrable (fun r ↦ -θ_star * U1 r ω) volume s t :=
+      (continuous_const.mul (hU1c ω)).intervalIntegrable s t
+    have hX_vec : WithLp.toLp 2 ![X1 t ω] - WithLp.toLp 2 ![X1 s ω] =
+        ∫ r in s..t, WithLp.toLp 2 ![U1 r ω] := by
+      have h1 : e (X1 t ω - X1 s ω) = e (∫ r in s..t, U1 r ω) := congrArg e hX
+      rw [map_sub, ← e.intervalIntegral_comp_comm hintU1] at h1
+      simpa [he_apply] using h1
+    have hU_vec : WithLp.toLp 2 ![U1 t ω] - WithLp.toLp 2 ![U1 s ω] =
+        (∫ r in s..t, (0 : EuclideanSpace ℝ (Fin 1))) +
+          (∫ r in s..t, Matrix.toEuclideanLin
+            (Matrix.of fun (_ _ : Fin 1) ↦
+              -((WithLp.toLp 2 ![U1 r ω] : EuclideanSpace ℝ (Fin 1)).ofLp 0))
+            (WithLp.toLp 2 ![θ_star])) +
+          Real.sqrt σ • (WithLp.toLp 2 ![W1 t ω] - WithLp.toLp 2 ![W1 s ω]) := by
+      rw [← intervalIntegral.integral_const_mul, ← smul_eq_mul (a := Real.sqrt σ)] at hU
+      have h1 : e (U1 t ω - U1 s ω) =
+          e ((∫ r in s..t, -θ_star * U1 r ω) + Real.sqrt σ • (W1 t ω - W1 s ω)) :=
+        congrArg e hU
+      rw [map_sub, map_add, map_smul, map_sub, ← e.intervalIntegral_comp_comm hint_neg] at h1
+      have hintF_eq : (∫ r in s..t, e (-θ_star * U1 r ω)) =
+          ∫ r in s..t, Matrix.toEuclideanLin
+            (Matrix.of fun (_ _ : Fin 1) ↦
+              -((WithLp.toLp 2 ![U1 r ω] : EuclideanSpace ℝ (Fin 1)).ofLp 0))
+            (WithLp.toLp 2 ![θ_star]) := by
+        refine intervalIntegral.integral_congr fun r _ ↦ ?_
+        rw [he_apply]
+        ext i
+        fin_cases i
+        simp [Matrix.toEuclideanLin, Matrix.toLpLin_apply]
+      rw [hintF_eq] at h1
+      simpa [he_apply, intervalIntegral.integral_zero, zero_add] using h1
+    exact ⟨hX_vec, hU_vec⟩
+  refine ⟨inferInstance, fun r ω ↦ WithLp.toLp 2 ![W1 r ω],
+    fun r ω ↦ WithLp.toLp 2 ![X1 r ω], fun r ω ↦ WithLp.toLp 2 ![U1 r ω], hSDE, ?_⟩
+  rw [isSecondOrderRefProcess_def]
+  intro ω s t hs hst
+  obtain ⟨hX, hU⟩ := (isSecondOrderSDE_def _ _ _ _ _ _ _).mp hSDE ω s t hs hst
+  refine ⟨hX, ?_⟩
+  have heq : (∫ r in s..t, (WithLp.toLp 2 ![-θ_star * (WithLp.toLp 2 ![U1 r ω] :
+      EuclideanSpace ℝ (Fin 1)).ofLp 0] : EuclideanSpace ℝ (Fin 1))) =
+      ∫ r in s..t, Matrix.toEuclideanLin
+        (Matrix.of fun (_ _ : Fin 1) ↦
+          -((WithLp.toLp 2 ![U1 r ω] : EuclideanSpace ℝ (Fin 1)).ofLp 0))
+        (WithLp.toLp 2 ![θ_star]) := by
+    refine intervalIntegral.integral_congr fun r _ ↦ ?_
+    ext i
+    fin_cases i
+    simp [Matrix.toEuclideanLin, Matrix.toLpLin_apply]
+  rw [intervalIntegral.integral_zero, zero_add] at hU
+  rw [hU, heq]
 
 end WienerWitness
 

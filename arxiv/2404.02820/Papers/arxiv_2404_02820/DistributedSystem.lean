@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: Danilo Saccani, Leonardo Massai, Luca Furieri, and Giancarlo Ferrari-Trecate,
    "Optimal distributed control with stability guarantees by training a network of neural
-   closed-loop maps", arXiv:2404.02820v1, https://arxiv.org/abs/2404.02820v1.
+   closed-loop maps", arXiv:2404.02820v2, https://arxiv.org/abs/2404.02820v2.
    Copyright (c) 2024 Danilo Saccani, Leonardo Massai, Luca Furieri, and Giancarlo
    Ferrari-Trecate, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties (Section 5
@@ -25,7 +25,7 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 This module formalizes the foundational mathematical objects and preliminary results of
 Danilo Saccani, Leonardo Massai, Luca Furieri, and Giancarlo Ferrari-Trecate,
 *Optimal distributed control with stability guarantees by training a network of neural closed-loop
-maps* (`arXiv:2404.02820v1`), under standard Lean axioms. It develops stacked network Euclidean
+maps* (`arXiv:2404.02820v2`), under standard Lean axioms. It develops stacked network Euclidean
 spaces and closed-neighborhood projections over an undirected graph, $\ell_2$ sequence norms and
 causal / $\mathcal{L}_2$-stable sequence operators, distributed discrete-time nonlinear plant
 dynamics and unique closed-loop trajectories, the Optimal Distributed Control (ODC) problem and
@@ -82,7 +82,7 @@ of stabilizing causal state-feedback policies.
 
 ## Source correspondence
 
-From `Main_v1.tex` (`arXiv:2404.02820v1`):
+From `Main_v1.tex` (`arXiv:2404.02820v2`):
 - **Notation** (lines 141–147): `Papers.arxiv_2404_02820.stackVec`,
   `Papers.arxiv_2404_02820.sliceVec`, `Papers.arxiv_2404_02820.stackVecEquiv`,
   `Papers.arxiv_2404_02820.NbrCoord`, `Papers.arxiv_2404_02820.sliceNbr`,

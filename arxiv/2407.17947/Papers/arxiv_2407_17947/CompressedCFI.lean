@@ -333,7 +333,7 @@ theorem cfiGraph_adj_iff (G : SimpleGraph V) [DecidableRel G.Adj] (f : Sym2 V �
 theorem cfiGraph_color (G : SimpleGraph V) [DecidableRel G.Adj] (f : Sym2 V → Bool)
     (x : CFIVertex G) :
     (cfiGraph G f).color x = baseColor x.origin := by
-  rw [cfiGraph]
+  cases x; rw [cfiGraph]
 
 /-- Two CFI vertices have the same color iff they have the same origin. -/
 theorem cfiGraph_color_eq_iff (G : SimpleGraph V) [DecidableRel G.Adj] (f g : Sym2 V → Bool)
@@ -403,8 +403,7 @@ def baseSetoid {G : SimpleGraph V} [DecidableRel G.Adj] {r : V → V → Prop}
 /-- Equivalence characterization for `baseSetoid`. -/
 theorem baseSetoid_rel_iff {G : SimpleGraph V} [DecidableRel G.Adj] {r : V → V → Prop}
     (hr : IsCompression G r) {u v : V} :
-    @Setoid.r V (baseSetoid hr) u v ↔ r u v :=
-  Iff.rfl
+    @Setoid.r V (baseSetoid hr) u v ↔ r u v := by rfl
 
 /-- Base equivalence classes `V / r`. -/
 abbrev BaseClass (G : SimpleGraph V) [DecidableRel G.Adj] {r : V → V → Prop}
@@ -415,7 +414,7 @@ abbrev BaseClass (G : SimpleGraph V) [DecidableRel G.Adj] {r : V → V → Prop}
 theorem baseClass_eq_iff {G : SimpleGraph V} [DecidableRel G.Adj] {r : V → V → Prop}
     (hr : IsCompression G r) {u v : V} :
     (Quotient.mk (baseSetoid hr) u : BaseClass G hr) = Quotient.mk (baseSetoid hr) v ↔ r u v :=
-  Quotient.eq
+  Quotient.eq (r := baseSetoid hr)
 
 /-- Canonical color of a base `r`-equivalence class: minimal `baseColor` among its members. -/
 noncomputable def classColor {G : SimpleGraph V} [DecidableRel G.Adj] {r : V → V → Prop}
@@ -482,8 +481,7 @@ theorem cfiQuot_eq_iff {G : SimpleGraph V} [DecidableRel G.Adj] {r : V → V →
 /-- Color of `cfiQuot hr x` in `compCFI G f hr`. -/
 theorem compCFI_color_quot {G : SimpleGraph V} [DecidableRel G.Adj] (f : Sym2 V → Bool)
     {r : V → V → Prop} (hr : IsCompression G r) (x : CFIVertex G) :
-    (compCFI G f hr).color (cfiQuot hr x) = classColor hr x.origin := by
-  rw [compCFI]; rfl
+    (compCFI G f hr).color (cfiQuot hr x) = classColor hr x.origin := by rfl
 
 /-- Two compressed CFI vertices have the same color iff their origins are `r`-equivalent. -/
 theorem compCFI_color_eq_iff {G : SimpleGraph V} [DecidableRel G.Adj] (f g : Sym2 V → Bool)
@@ -498,7 +496,7 @@ theorem compCFI_adj_iff {G : SimpleGraph V} [DecidableRel G.Adj] (f : Sym2 V →
     {r : V → V → Prop} (hr : IsCompression G r) (q₁ q₂ : CompCFIVertex G hr) :
     (compCFI G f hr).Adj q₁ q₂ ↔
       ∃ x y : CFIVertex G, cfiQuot hr x = q₁ ∧ cfiQuot hr y = q₂ ∧ (cfiGraph G f).Adj x y := by
-  rw [ColoredGraph.adj_iff, compCFI]
+  cases hr; rw [ColoredGraph.adj_iff, compCFI]
 
 /-- **Grohe–Lichter–Neuen–Schweitzer (FOCS 2023), Lemma 11**:
 for an `r`-compressible function `f` and CFI vertices `x, y` whose origins are adjacent in `G`,
@@ -730,8 +728,7 @@ theorem precompDuplicatorPebbleWins_succ {k : ℕ} {G : SimpleGraph V} [Decidabl
       (∀ (p : Fin k) (u : CFIVertex G),
         ∃ v : CFIVertex G, PrecompDuplicatorPebbleWins G f g r m (P.place p u v)) ∧
       (∀ (p : Fin k) (v : CFIVertex G),
-        ∃ u : CFIVertex G, PrecompDuplicatorPebbleWins G f g r m (P.place p u v)) := by
-  rw [PrecompDuplicatorPebbleWins]
+        ∃ u : CFIVertex G, PrecompDuplicatorPebbleWins G f g r m (P.place p u v)) := by rfl
 
 /-- Partial isomorphism with blocking on precompressed CFI graphs. -/
 def IsPrecompPartialIsoWithBlocking {k : ℕ} (G : SimpleGraph V) [DecidableRel G.Adj]

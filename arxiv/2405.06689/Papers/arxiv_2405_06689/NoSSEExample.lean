@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mikoto Kudo, Youhei Akimoto, "Policy
-   Iteration for Two-Player General-Sum Stochastic Stackelberg Games", arXiv:2405.06689 (v1),
-   https://arxiv.org/abs/2405.06689v1. Original paper copyright (c) 2026 the author(s), licensed
+   Iteration for Two-Player General-Sum Stochastic Stackelberg Games", arXiv:2405.06689 (v2),
+   https://arxiv.org/abs/2405.06689v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 
 Formalization of Jean-Marie's game without stationary Stackelberg equilibria
 (`arvix_submission.tex`, lines 471–526, Table 1
-`\label{tbl:sevalues}`, Figure 1 `\label{fig:toytask}`) in Kudo and Akimoto (`arXiv:2405.06689v1`).
+`\label{tbl:sevalues}`, Figure 1 `\label{fig:toytask}`) in Kudo and Akimoto (`arXiv:2405.06689v2`).
 
 ## Main declarations
 
@@ -53,7 +53,7 @@ Formalization of Jean-Marie's game without stationary Stackelberg equilibria
 
 ## Formalization Notes
 
-In `arXiv:2405.06689v1`, Table 1 (`\label{tbl:sevalues}`, lines 503–504), rows 1–2 omit the
+In `arXiv:2405.06689v2`, Table 1 (`\label{tbl:sevalues}`, lines 503–504), rows 1–2 omit the
 two-step return factor $1 + \gamma_A (1 - p)$ (resp. $1 + \gamma_A (1 - q)$) when $a_2$ crosses
 states (`jeanMarie_regime1_leaderBestResponseValue`, `jeanMarie_table1_counterexample`). At
 $p = 1$ or $q = 1$ this factor is $1$, leaving lines 486–489 unchanged. See
@@ -786,7 +786,7 @@ theorem jeanMarie_not_exists_ssePolicy (hx : 0 < x) (hxy : x < γB * y) :
 end GameAnalysis
 
 /-- Genuine-carrier counterexample to the unguarded Table 1 formula $p / (1 - \gamma_A)$
-(`arXiv:2405.06689v1`, Table 1 `\label{tbl:sevalues}`, line 503): at $x = 1$, $y = 10$,
+(`arXiv:2405.06689v2`, Table 1 `\label{tbl:sevalues}`, line 503): at $x = 1$, $y = 10$,
 $\gamma_A = \gamma_B = 1/2$, and $(p, q) = (4/5, 0)$, Regime 1 holds with $V_A^{f\dag}(s_1) =
 16 / 11 \neq 8 / 5 = p / (1 - \gamma_A)$. -/
 theorem jeanMarie_table1_counterexample :

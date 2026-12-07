@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ajeet Kumar, Subhamoy Maitra, Somjit Roy,
-   "Almost Perfect Mutually Unbiased Bases that are Sparse", arXiv:2402.03964 (v1),
-   https://arxiv.org/abs/2402.03964v1. Original paper copyright (c) 2024 the author(s), licensed
+   "Almost Perfect Mutually Unbiased Bases that are Sparse", arXiv:2402.03964 (v2),
+   https://arxiv.org/abs/2402.03964v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ public import Papers.arxiv_2402_03964.DesignBounds
 Formalizes the Hadamard-on-blocks orthonormal basis construction from parallel classes and uniform
 RBDs, the algebraic and asymptotic analysis of $\beta = \mu \sqrt{(q + f) / (q - e)}$, complex and
 real $\beta$-AMUB / APMUB / APRMUB / MUB families from RBDs, and the swapped $k = q + 1, s = q,
-\mu = 2$ comparison (`arXiv:2402.03964v1`, Section 4.2) under standard Lean axioms.
+\mu = 2$ comparison (`arXiv:2402.03964v2`, Section 4.2) under standard Lean axioms.
 
 ## Main declarations
 
@@ -32,7 +32,7 @@ real $\beta$-AMUB / APMUB / APRMUB / MUB families from RBDs, and the swapped $k 
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2402.03964v1`), Section 4.2:
+- `main.tex` (`arXiv:2402.03964v2`), Section 4.2:
   - Hadamard-on-blocks bases (lines 491–498, 519–524, 748–754): `basisOfParallelClass`,
     `realBasisOfParallelClass`, `basisFamilyOfRBD`, `realBasisFamilyOfRBD`.
   - Equations ,  (lines 504–518): `amubBeta`, `amubBeta_eq_hyp`,

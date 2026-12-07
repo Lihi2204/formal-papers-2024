@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vignesh Kothapalli, Tom Tirer, "Can Kernel
-   Methods Explain How the Data Affects Neural Collapse?", arXiv:2406.02105 (v1),
+   Methods Explain How the Data Affects Neural Collapse?", arXiv:2406.02105 (v3),
    https://arxiv.org/abs/2406.02105. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ fourth-moment Marcinkiewicz--Zygmund-type tail decay for independent sample aver
 ratio-expectation convergence under decaying variances and a linear-in-$m$ ratio bound without
 almost-sure boundedness assumptions, supporting both ReLU (`ReluAsymptotics`) and linear data
 (`RelativeNC1`) $\mathcal{N}\mathcal{C}_1$ limit theorems in Vignesh Kothapalli and Tom Tirer,
-*"Can Kernel Methods Explain How the Data Affects Neural Collapse?"* (`arXiv:2406.02105v1`), under
+*"Can Kernel Methods Explain How the Data Affects Neural Collapse?"* (`arXiv:2406.02105v3`), under
 standard Lean axioms.
 
 ## Main declarations

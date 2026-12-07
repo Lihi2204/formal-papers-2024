@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francisco J. Perez-Reche, "Impact of
    heterogeneity on infection probability: Insights from single-hit dose-response models",
-   arXiv:2404.00822 (v1), https://arxiv.org/abs/2404.00822. Original paper copyright (c) 2025
+   arXiv:2404.00822 (v2), https://arxiv.org/abs/2404.00822. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -40,7 +40,7 @@ This module formalizes Section 4.5 (`subsec:ModelCprime`, `sec:Example_C1prime`,
 Corollaries `cor:Cprime2_reduces_to_Cprime1` and `pro:PCprime2_variance`, Proposition
 `pro:Inequalities_PA_PC_PCp`, and the Figure 6 illustration) of Francisco J. Perez-Reche,
 *Impact of heterogeneity on infection probability: Insights from single-hit dose-response models*
-(`arXiv:2404.00822v1`), proved entirely under standard Lean axioms.
+(`arXiv:2404.00822v2`), proved entirely under standard Lean axioms.
 
 Because `expectedInfectionProb μX μN` models general `C'`, the small-infectivity asymptotic results
 in `Papers.«arxiv-2404.00822».HomogeneousAndGeneralExpected` apply directly to `C'`, while the four
@@ -89,11 +89,11 @@ Beta regimes from `Papers.«arxiv-2404.00822».BetweenHostBetaRegimes` govern bo
 
 ## Source correspondence
 
-* Section 4.5 (`\label{subsec:ModelCprime}`, `\label{sec:Example_C1prime}`), Eqs. `eq:PCprime_0`,
+* Section 4.5 (`subsec:ModelCprime`, `sec:Example_C1prime`), Eqs. `eq:PCprime_0`,
   `eq:PCprime_1`, `eq:PCprime_2`, `eq:P_C1p`, `eq:Pinf_tildeC1prime`, `eq:C2prime_2`, and
   `eq:Inequalities_PA_PC_PCp`, Corollaries `cor:Cprime2_reduces_to_Cprime1` and
   `pro:PCprime2_variance`, Proposition `pro:Inequalities_PA_PC_PCp`, and Figure 6
-  (`\label{P_ModelsA_C1_Cp1_Cp2}`) of `arXiv:2404.00822v1`.
+  (`P_ModelsA_C1_Cp1_Cp2`) of `arXiv:2404.00822v2`.
 -/
 
 public section
@@ -1160,6 +1160,7 @@ theorem betaPoissonInfectionProb_lt_betaModelInfectionProb {α β μn : ℝ}
   refine integral_lt_of_ae_lt (integrable_poissonDose_beta hα hβ hμn.le)
     (integrable_homogeneousReal_beta hα hβ hμn.le) ?_
   filter_upwards [TauCeti.Probability.ae_mem_Ioo_betaMeasure α β] with x hx
+  rw [homogeneousInfectionProbReal_def]
   exact (homogeneous_gt_poisson_gt_negBin_infectionProb hx hμn (lt_add_one μn)).1
 
 /-- Strict inequality `P^{(C₂')}(α, β, μn, vn) < P^{(C₁')}(α, β, μn)` for all

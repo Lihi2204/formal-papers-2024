@@ -1,10 +1,12 @@
 # On a Combinatorial Problem Arising in Machine Teaching (`arXiv:2402.04907`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *On a Combinatorial Problem Arising in Machine Teaching* (`arXiv:2402.04907`).
 
 ## Formalization Notes
 
-The notes below record the mathematical discrepancies encountered when formalizing the compiled text of *On a Combinatorial Problem Arising in Machine Teaching* (`arXiv:2402.04907v1`, `main.tex`).
+The notes below record the mathematical discrepancies encountered when formalizing the compiled text of *On a Combinatorial Problem Arising in Machine Teaching* (`arXiv:2402.04907v2`, `main.tex`).
 
 ### 1. Lemma 4.5 (Section 4): Counterexample for General `t ≥ 1`
 
@@ -49,7 +51,7 @@ When $k = 1$, $\lceil k/2 \rceil = 1$ and $k - 1 = 0$, so the index interval $[\
 - **Title**: *On a Combinatorial Problem Arising in Machine Teaching*
 - **Author(s)**: Brigt Håvardstun, Jan Kratochvíl, Joakim Sunde, Jan Arne Telle
 - **Copyright**: Copyright © 2024 Brigt Håvardstun, Jan Kratochvíl, Joakim Sunde, Jan Arne Telle (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2402.04907 (`arXiv:2402.04907v1`); arXiv math.CO (2024)
+- **Source**: https://arxiv.org/abs/2402.04907 (`arXiv:2402.04907v2`); arXiv math.CO (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

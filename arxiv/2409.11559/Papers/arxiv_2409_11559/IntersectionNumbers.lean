@@ -24,7 +24,7 @@ $M_\alpha(\mathcal{T})$, the single-arrow difference identity $M(\mathcal{T}_\al
 M_\alpha(\mathcal{T}) = I(\alpha)$, and the additive decomposition formulas for $M(\mathcal{T})$,
 $\delta(\mathcal{T})$, and $g(\mathcal{T}) - 1$ over single arrows and partitions when every
 nonzero arrow is decorated by $1$, under standard Lean axioms, following Cassou-Noguès and Daigle
-(`arXiv:2409.11559v1`).
+(`arXiv:2409.11559v3`).
 
 ## Main declarations
 

@@ -1,5 +1,7 @@
 # Endhered patterns in matchings and RNA (`arXiv:2404.18802`)
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, exact enumeration theorems, generating functions, asymptotic laws, RNA secondary structure models, and RNA shape reductions from Célia Biane, Greg Hampikian, Sergey Kirgizov, and Khaydar Nurligareev, *Endhered patterns in matchings and RNA* (`endhered-first-revision.tex`).
 
 ## Formalization Notes
@@ -21,7 +23,7 @@ Notes on source statement discrepancies encountered while formalizing `endhered-
 - **Title**: *Endhered patterns in matchings and RNA*
 - **Author(s)**: Célia Biane, Greg Hampikian, Sergey Kirgizov, Khaydar Nurligareev
 - **Copyright**: Copyright © 2025 Célia Biane, Greg Hampikian, Sergey Kirgizov, Khaydar Nurligareev (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2404.18802 (`arXiv:2404.18802`); DOI: https://doi.org/10.1089/cmb.2024.0658; J. Comput. Biol., vol. 32, N1, P. 28-46 (2025)
+- **Source**: https://arxiv.org/abs/2404.18802 (`arXiv:2404.18802v4`); DOI: https://doi.org/10.1089/cmb.2024.0658; J. Comput. Biol., vol. 32, N1, P. 28-46 (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` form an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

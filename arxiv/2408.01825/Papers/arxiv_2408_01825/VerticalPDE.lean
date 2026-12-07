@@ -16,7 +16,6 @@ public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Papers.arxiv_2408_01825.InteriorCharFunc
-public import Papers.arxiv_2408_01825.InteriorPDE
 
 import PaperLib.Analysis.Calculus.PlanarPartial
 import PaperLib.Analysis.SpecialFunctions.ModifiedBessel.FirstKind
@@ -29,6 +28,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.Tactic.LinearCombination
+import Papers.arxiv_2408_01825.InteriorPDE
 
 /-!
 # Section 4 Vertical Occupation Time PDE, Density, and Characteristic Function
@@ -40,12 +40,12 @@ Orsingher, *On a planar random motion with asymptotically correlated components*
 * Coordinate partial derivatives `partialS`, `partialTimeV`, the first-order directional system
   `SatisfiesVerticalDirSystem`, and its elimination to the
   second-order hyperbolic PDE operator `verticalPdeOp`;
-* The vertical occupation density `verticalTimeDensity` (`\label{verticaldistrthm}`, Eq.
-  `\label{hdef}`), its pointwise relation to `Real.telegraphKernel`, verification that it
+* The vertical occupation density `verticalTimeDensity` (Theorem 7, Eqs. (39), (42)),
+  its pointwise relation to `Real.telegraphKernel`, verification that it
   solves `verticalPdeOp = 0`, its exact `[0, t]` integral, and
   uniqueness of its Bessel linear combination coefficients `(A, B) = (λ, 1)`;
 * The vertical characteristic function formula `verticalChfFormula` (Theorem 8,
-  Eq. `\label{verticalchf}`), verification of its second-order ODE,
+  Eq. (46)), verification of its second-order ODE,
   and the hydrodynamic limits as `λ → +∞`.
 
 ## Main declarations
@@ -54,7 +54,7 @@ Orsingher, *On a planar random motion with asymptotically correlated components*
   `Papers.arxiv_2408_01825.SatisfiesVerticalDirSystem`,
   `Papers.arxiv_2408_01825.verticalPdeOp`,
   `Papers.arxiv_2408_01825.satisfiesVerticalDirSystem_imp_verticalPde`: Section 4 PDE
-  elimination (`\label{verticaldiffeqs}` to `\label{hpde}`).
+  elimination (Eq. (40) to Eq. (41)).
 * `Papers.arxiv_2408_01825.verticalTimeDensity`,
   `Papers.arxiv_2408_01825.verticalTimeDensity_eq_bessel`,
   `Papers.arxiv_2408_01825.verticalTimeDensity_sub_two_mul_telegraphKernel`,
@@ -72,13 +72,12 @@ Orsingher, *On a planar random motion with asymptotically correlated components*
 ## Source correspondence
 
 * `MarchioneOrsingher_-_Arxiv.tex` (`arXiv:2408.01825`, Section 4):
-  - Eqs. `\label{verticaldiffeqs}`, `\label{hpde}`: `SatisfiesVerticalDirSystem`,
+  - Eqs. (40), (41): `SatisfiesVerticalDirSystem`,
     `verticalPdeOp`, `satisfiesVerticalDirSystem_imp_verticalPde`.
-  - Theorem 7, Eqs. `\label{hdef}`, `\label{s(t-s)besselintegral}`: `verticalTimeDensity`,
+  - Theorem 7, Eqs. (39), (42), (45): `verticalTimeDensity`,
     `verticalTimeDensity_solves_verticalPde`, `integral_verticalTimeDensityGen`,
     `verticalTimeDensity_unique_coeffs`, `integral_verticalTimeDensity`.
-  - Theorem 8, Eqs. `\label{verticalchf}`,
-    `\label{gpdelimit}`: `verticalChfFormula`, `verticalChfFormula_eq_div`,
+  - Theorem 8, Eqs. (46), (48): `verticalChfFormula`, `verticalChfFormula_eq_div`,
     `verticalChfFormula_solves_ode`, `tendsto_verticalPdeOp_div_lam`,
     `tendsto_verticalChfFormula_hydrodynamic`.
 
@@ -87,7 +86,7 @@ Orsingher, *On a planar random motion with asymptotically correlated components*
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -104,7 +103,7 @@ def partialS (u : ℝ × ℝ → ℝ) (q : ℝ × ℝ) : ℝ :=
 
 /-- Definitional unfolding of `partialS`. -/
 theorem partialS_def (u : ℝ × ℝ → ℝ) (q : ℝ × ℝ) :
-    partialS u q = deriv (fun s ↦ u (s, q.2)) q.1 := rfl
+    partialS u q = deriv (fun s ↦ u (s, q.2)) q.1 := by rfl
 
 /-- Partial derivative with respect to the time variable `t` on `ℝ × ℝ`. -/
 def partialTimeV (u : ℝ × ℝ → ℝ) (q : ℝ × ℝ) : ℝ :=
@@ -112,7 +111,7 @@ def partialTimeV (u : ℝ × ℝ → ℝ) (q : ℝ × ℝ) : ℝ :=
 
 /-- Definitional unfolding of `partialTimeV`. -/
 theorem partialTimeV_def (u : ℝ × ℝ → ℝ) (q : ℝ × ℝ) :
-    partialTimeV u q = deriv (fun t ↦ u (q.1, t)) q.2 := rfl
+    partialTimeV u q = deriv (fun t ↦ u (q.1, t)) q.2 := by rfl
 
 /-- First-order system satisfied on an open set `U ⊆ ℝ × ℝ` by the
 horizontal-state and vertical-state occupation densities `h_0(s, t)` and `h_1(s, t)`. -/
@@ -126,7 +125,7 @@ theorem satisfiesVerticalDirSystem_def (lam : ℝ) (U : Set (ℝ × ℝ)) (h0 h1
     SatisfiesVerticalDirSystem lam U h0 h1 ↔
       ∀ q ∈ U,
         partialTimeV h0 q = lam * (h1 q - h0 q) ∧
-          partialTimeV h1 q = -partialS h1 q + lam * (h0 q - h1 q) := Iff.rfl
+          partialTimeV h1 q = -partialS h1 q + lam * (h0 q - h1 q) := by exact Iff.rfl
 
 /-- Second-order hyperbolic differential operator for the vertical occupation
 density `h = h_0 + h_1`: `(∂²/∂t² + ∂²/(∂s ∂t) + 2 λ ∂/∂t + λ ∂/∂s) h`. -/
@@ -138,7 +137,7 @@ def verticalPdeOp (lam : ℝ) (h : ℝ × ℝ → ℝ) (q : ℝ × ℝ) : ℝ :=
 theorem verticalPdeOp_def (lam : ℝ) (h : ℝ × ℝ → ℝ) (q : ℝ × ℝ) :
     verticalPdeOp lam h q =
       partialTimeV (partialTimeV h) q + partialS (partialTimeV h) q +
-        2 * lam * partialTimeV h q + lam * partialS h q := rfl
+        2 * lam * partialTimeV h q + lam * partialS h q := by rfl
 
 private lemma partialS_eq_partialFst : partialS = _root_.partialFst := rfl
 
@@ -188,7 +187,7 @@ theorem satisfiesVerticalDirSystem_imp_verticalPde {lam : ℝ} {U : Set (ℝ × 
 /-! ### 2. Vertical occupation density and `[0, t]` normalization -/
 
 /-- Continuous-part density `h(s, t)` of the vertical occupation time `T(t)` on `s ∈ (0, t)`
-(`\label{verticaldistrthm}`, Eq. `\label{hdef}`). -/
+(Theorem 7, Eqs. (39), (42)). -/
 def verticalTimeDensity (lam s t : ℝ) : ℝ :=
   Real.exp (-lam * t) *
     (lam * Real.besselI 0 (2 * lam * Real.sqrt (s * (t - s))) +
@@ -199,7 +198,7 @@ theorem verticalTimeDensity_def (lam s t : ℝ) :
     verticalTimeDensity lam s t =
       Real.exp (-lam * t) *
         (lam * Real.besselI 0 (2 * lam * Real.sqrt (s * (t - s))) +
-          deriv (fun τ ↦ Real.besselI 0 (2 * lam * Real.sqrt (s * (τ - s)))) t) := rfl
+          deriv (fun τ ↦ Real.besselI 0 (2 * lam * Real.sqrt (s * (τ - s)))) t) := by rfl
 
 private lemma hasDerivAt_besselI_zero_mul_sub (lam : ℝ) {s t : ℝ} (hs : 0 < s) (hst : s < t) :
     HasDerivAt (fun τ ↦ Real.besselI 0 (2 * lam * Real.sqrt (s * (τ - s))))
@@ -436,7 +435,7 @@ private lemma verticalPdeOp_besselI0_base (lam : ℝ) {s t : ℝ} (hs : 0 < s) (
     ring
 
 /-- The vertical occupation density `verticalTimeDensity` solves the second-order PDE
-`\label{hpde}` on the open simplex `0 < s < t`. -/
+Eq. (41) on the open simplex `0 < s < t`. -/
 theorem verticalTimeDensity_solves_verticalPde (lam : ℝ) {s t : ℝ} (hs : 0 < s) (hst : s < t) :
     verticalPdeOp lam (fun q ↦ verticalTimeDensity lam q.1 q.2) (s, t) = 0 := by
   rw [verticalPdeOp_def, partialS_eq_partialFst, partialTimeV_eq_partialSnd]
@@ -546,7 +545,7 @@ theorem verticalTimeDensityGen_def (lam A B s t : ℝ) :
     verticalTimeDensityGen lam A B s t =
       Real.exp (-lam * t) *
         (A * Real.besselI 0 (2 * lam * Real.sqrt (s * (t - s))) +
-          B * deriv (fun τ ↦ Real.besselI 0 (2 * lam * Real.sqrt (s * (τ - s)))) t) := rfl
+          B * deriv (fun τ ↦ Real.besselI 0 (2 * lam * Real.sqrt (s * (τ - s)))) t) := by rfl
 
 private lemma integral_besselI_one_odd_div_sqrt (a K : ℝ) :
     ∫ u in (-a)..a,
@@ -745,7 +744,7 @@ theorem integral_verticalTimeDensity {lam t : ℝ} (hlam : 0 < lam) (ht : 0 < t)
 
 /-! ### 3. Vertical characteristic function, ODE, and hydrodynamic limit -/
 
-/-- Exact characteristic function `E[e^{i α T(t)}]` (`\label{italo70}`, Eq. `\label{verticalchf}`)
+/-- Exact characteristic function `E[e^{i α T(t)}]` (Theorem 8, Eq. (46))
 of the vertical occupation time `T(t)`, written via `telegraphChfFactor` so that the removable
 singularity at `4 λ² - α² = 0` is resolved smoothly. -/
 def verticalChfFormula (lam alpha t : ℝ) : ℂ :=
@@ -758,10 +757,10 @@ theorem verticalChfFormula_def (lam alpha t : ℝ) :
     verticalChfFormula lam alpha t =
       Complex.exp (Complex.I * alpha * (t / 2) - (lam : ℂ) * t) *
         telegraphChfFactor (lam : ℂ)
-          (Complex.sqrt (4 * (lam : ℂ) ^ 2 - (alpha : ℂ) ^ 2) / 2) t := rfl
+          (Complex.sqrt (4 * (lam : ℂ) ^ 2 - (alpha : ℂ) ^ 2) / 2) t := by rfl
 
 /-- When `4 λ² - α² ≠ 0`, `verticalChfFormula` matches the literal square-root quotient formula
-`\label{verticalchf}` of Theorem 8. -/
+Eq. (46) of Theorem 8. -/
 theorem verticalChfFormula_eq_div {lam alpha : ℝ}
     (hdisc : 4 * (lam : ℂ) ^ 2 - (alpha : ℂ) ^ 2 ≠ 0) (t : ℝ) :
     verticalChfFormula lam alpha t =
@@ -832,7 +831,7 @@ private lemma hasDerivAt_telegraphChfFactor_deriv_local (mu z : ℂ) (t : ℝ) :
     field_simp [hz]
 
 /-- The vertical occupation characteristic function `verticalChfFormula` satisfies the
-second-order ODE and initial conditions `\label{verticalchfode}` for all `λ, α ∈ ℝ`. -/
+second-order ODE and initial conditions Eq. (47) for all `λ, α ∈ ℝ`. -/
 theorem verticalChfFormula_solves_ode (lam alpha : ℝ) :
     (∀ t : ℝ,
       deriv (deriv (verticalChfFormula lam alpha)) t +

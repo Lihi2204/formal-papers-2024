@@ -22,11 +22,10 @@ import Mathlib.Tactic.Positivity
 
 Formalization of vertex cloning (`cloneVertex`), real-valued minimum part size predicates for
 complete multipartite graphs, Definition 4.1 (`IsBalancedForWithExp`, `IsBalancedFor`,
-`IsBalancedForNonneg`), Definition 4.2 (`GraphPartition.IsEdgeCritical`), Proposition 4.6
-(`\label{prop4.5}`, `isEdgeCritical_rainbowPartition`), and shared edit-distance / embedding helper
-lemmas from Section 4 of Dániel Gerbner, Hilal Hama Karim, and Gaurav Kucheriya,
-*On Turán-type problems and the abstract chromatic number*
-(`main.tex`, lines 297–317 and 366–377), proved under standard Lean
+`IsBalancedForNonneg`), Definition 4.2 (`GraphPartition.IsEdgeCritical`), Proposition 4.5
+(`isEdgeCritical_rainbowPartition`), and shared edit-distance / embedding helper lemmas from
+Section 4 of Dániel Gerbner, Hilal Hama Karim, and Gaurav Kucheriya, *On Turán-type problems and
+the abstract chromatic number* (`main.tex`, lines 297–317 and 366–377), proved under standard Lean
 axioms.
 
 ## Main declarations
@@ -34,7 +33,7 @@ axioms.
 - **Vertex cloning (`Papers.«arxiv-2410.09617»`)**: `cloneVertex`, `cloneVertex_def`,
   `cloneVertex_adj_some_some`, `cloneVertex_adj_none_some`, `cloneVertex_adj_some_none`,
   `cloneVertex_adj_none_none`, `instDecidableRelCloneVertexAdj`, `cloneVertex_bot`,
-  `cloneVertex_congr`, `card_edgeFinset_cloneVertex`.
+  `cloneVertexCongr`, `card_edgeFinset_cloneVertex`.
 - **Real minimum part size**: `IsCompleteMultipartiteWithRealMinPart`,
   `isCompleteMultipartiteWithRealMinPart_def`, `isCompleteMultipartiteWithRealMinPart_iff_ceil`,
   `IsCompleteMultipartiteWithRealMinPart.isCompleteMultipartiteWithParts`,
@@ -45,7 +44,7 @@ axioms.
   `GraphParameter.isBalancedForWithExp_def`, `GraphParameter.IsBalancedFor`,
   `GraphParameter.isBalancedFor_def`, `GraphParameter.IsBalancedForNonneg`,
   `GraphParameter.isBalancedForNonneg_def`, `GraphParameter.IsBalancedFor.isBalancedForNonneg`.
-- **Definition 4.2 & Proposition 4.6**: `GraphPartition.IsEdgeCritical`,
+- **Definition 4.2 & Proposition 4.5**: `GraphPartition.IsEdgeCritical`,
   `GraphPartition.isEdgeCritical_def`, `isEdgeCritical_rainbowPartition`.
 - **Edit-distance & Turán-plus helpers**: `exists_lipschitz_editDist_of_isBalancedForWithExp`,
   `editDist_le_card_of_le`, `card_le_editDist_of_le`, `editDist_sup_fromEdgeSet_of_le`,
@@ -59,7 +58,7 @@ Corresponds to `main.tex` (in `Papers.«arxiv-2410.09617»`):
 - Lines 301–309 (`Definition 4.1`): `cloneVertex`, `GraphParameter.IsBalancedForWithExp`,
   `GraphParameter.IsBalancedFor`, `GraphParameter.IsBalancedForNonneg`.
 - Lines 312–314 (`Definition 4.2`): `GraphPartition.IsEdgeCritical`.
-- Lines 366–377 (`Proposition 4.6` `\label{prop4.5}`): `isEdgeCritical_rainbowPartition`.
+- Lines 366–377 (`Proposition 4.5`): `isEdgeCritical_rainbowPartition`.
 -/
 
 public section
@@ -124,7 +123,7 @@ theorem cloneVertex_bot (V : Type*) (v : V) :
   ext (_ | x) (_ | y) <;> simp
 
 /-- Graph isomorphism invariance of `cloneVertex`. -/
-def cloneVertex_congr {V₁ V₂ : Type*} {G₁ : SimpleGraph V₁} {G₂ : SimpleGraph V₂}
+def cloneVertexCongr {V₁ V₂ : Type*} {G₁ : SimpleGraph V₁} {G₂ : SimpleGraph V₂}
     (e : G₁ ≃g G₂) (v : V₁) : cloneVertex G₁ v ≃g cloneVertex G₂ (e v) where
   toEquiv := Equiv.optionCongr e.toEquiv
   map_rel_iff' := by rintro (_ | x) (_ | y) <;> simp [e.map_rel_iff]
@@ -305,7 +304,7 @@ theorem GraphParameter.IsBalancedFor.isBalancedForNonneg {h : GraphParameter} {k
 
 end BalancedParameters
 
-/-! ### 3. Definition 4.2 and Proposition 4.6: Edge-Critical Partitions -/
+/-! ### 3. Definition 4.2 and Proposition 4.5: Edge-Critical Partitions -/
 
 section EdgeCriticalPartitions
 
@@ -322,7 +321,7 @@ lemma GraphPartition.isEdgeCritical_def (P : GraphPartition) (k : ℕ) :
     P.IsEdgeCritical k ↔
       P.IsSuitable ∧ P.abstractChromaticNumber = (k : ℕ∞) ∧
         ∀ᶠ n in atTop, ∀ ⦃V : Type⦄ [Fintype V] (G : SimpleGraph V),
-          P.allowed G → (turanGraphPlus n (k - 1)).Free G := Iff.rfl
+          P.allowed G → (turanGraphPlus n (k - 1)).Free G := by rfl
 
 private lemma unbalancedMultipartiteGraph_isContained_turanGraph {k t m n : ℕ}
     (hk : 1 ≤ k) (htm : t ≤ m) (hkm : k * m ≤ n) :
@@ -347,9 +346,9 @@ private lemma unbalancedMultipartiteGraph_isContained_turanGraph {k t m n : ℕ}
     subst hi
     exact congrArg (Sigma.mk i₁) (Fin.ext (Nat.mul_right_cancel hk (Nat.add_right_cancel hval)))
 
-/-- **Proposition 4.6 (`\label{prop4.5}`)**: for any finite `k`-chromatic graph `F` with a
-color-critical edge (`F.IsEdgeCritical`), the rainbow Turán partition `rainbowPartition F` is an
-edge-critical partition with abstract chromatic number `k`. -/
+/-- **Proposition 4.5**: for any finite `k`-chromatic graph `F` with a color-critical edge
+(`F.IsEdgeCritical`), the rainbow Turán partition `rainbowPartition F` is an edge-critical
+partition with abstract chromatic number `k`. -/
 theorem isEdgeCritical_rainbowPartition {W : Type*} [Finite W] (F : SimpleGraph W) {k : ℕ}
     (hχ : F.chromaticNumber = (k : ℕ∞)) (hcrit : F.IsEdgeCritical) :
     (rainbowPartition F).IsEdgeCritical k := by

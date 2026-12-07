@@ -5,7 +5,7 @@ Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Xiaoyuan Zhang, Liang Zhao,
 Yingying Yu, Xi Lin, Yifan Chen, Han Zhao, and Qingfu Zhang, "LibMOON: A
 Gradient-based MultiObjective OptimizatioN Library in PyTorch",
-arXiv:2409.02969 (v1), https://arxiv.org/abs/2409.02969. Original paper
+arXiv:2409.02969 (v3), https://arxiv.org/abs/2409.02969. Original paper
 copyright (c) 2024 the author(s), licensed under Creative Commons Attribution
 4.0 International (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see Section 5 of
@@ -31,7 +31,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 This module formalizes the remaining multiobjective scalarizations and their properties from
 Section 3.2 (lines 237–240), Section 4.1 (lines 448–455), and Appendix A.2 (`\label{sec:agg}`,
-items 1, 5, 6, 7, and 8; Equations 4, 8, 9, 10, and 11; lines 639–687) of `arXiv:2409.02969v1`:
+items 1, 5, 6, 7, and 8; Equations 4, 8, 9, 10, and 11; lines 639–687) of `arXiv:2409.02969v3`:
 
 - **Smooth Tchebycheff and Smooth Modified Tchebycheff (`stcheAgg`, `smtcheAgg`, Appendix A.2
   item 5, Eq. 8)**: strict monotonicity (`isStrictlyDecreasingAgg_stcheAgg`), strict Pareto

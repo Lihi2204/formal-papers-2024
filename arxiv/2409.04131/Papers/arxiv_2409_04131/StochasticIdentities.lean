@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. S. Il'yn, A. V. Kopyev, V. A. Sirota, K.
-   P. Zybin, "Stochastic identities for random isotropic fields", arXiv:2409.04131 (v1),
+   P. Zybin, "Stochastic identities for random isotropic fields", arXiv:2409.04131 (v2),
    https://arxiv.org/abs/2409.04131, DOI: https://doi.org/10.1103/PhysRevFluids.10.L022602.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,7 +23,7 @@ import TauCeti.LinearAlgebra.Matrix.OrthogonalGroup.Basic
 
 Complete formalization of Section 4 (`[SIKZ]`, Eqs. (7)–(8), Table 1, and rotated-frame families)
 of A. S. Il'yn, A. V. Kopyev, V. A. Sirota, and K. P. Zybin, *Stochastic identities for random
-isotropic fields* (`arXiv:2409.04131v1`, *Phys. Rev. Fluids* 10, L022602):
+isotropic fields* (`arXiv:2409.04131v2`, *Phys. Rev. Fluids* 10, L022602):
 
 1. **Jacobi-coefficient stochastic identities** (`jacobiIdentity_of_isSOInvariant`,
    `jacobiIdentity_of_isIsotropic`, Eq. (7) `\label{7}`): setting `m_k = -k` in the `S_d`-invariant
@@ -43,7 +43,7 @@ isotropic fields* (`arXiv:2409.04131v1`, *Phys. Rev. Fluids* 10, L022602):
 
 ## Source correspondence
 
-* `png-PRFluids-Let_2024_invariants_v-arx.tex` (`arXiv:2409.04131v1`):
+* `png-PRFluids-Let_2024_invariants_v-arx.tex` (`arXiv:2409.04131v2`):
   - Eq. (`\label{7}`, L197–L199) -> `jacobiIdentity_of_isSOInvariant`,
     `jacobiIdentity_of_isIsotropic`
   - Eq. (`\label{E:idents}`, L202–L204) -> `leadingMinorIdentityProduct`,

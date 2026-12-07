@@ -32,7 +32,7 @@ This module formalizes the vertical convexity and concavity properties, first-or
 inverse-distance successive convex approximation (SCA) surrogates (`ς_{RE1}^{lb}`, `ς_H^{lb}`,
 `ς_{RD}^{ub}`, `ς_{RE2}^{lb}`, `ς_{RD}^{lb,inv}`, and `ς_{RE2}^{ub,inv}`), vertical trajectory
 subproblem `P_{2.3}` and its inner-approximating repair `P_{2.3}^{\mathrm{rep}}`, and the
-straight-line 2D and 3D trajectory initializations of `arXiv:2407.07314v1` (Section IV-A).
+straight-line 2D and 3D trajectory initializations of `arXiv:2407.07314v1` (Section V-A).
 
 ## Main declarations
 
@@ -83,7 +83,7 @@ straight-line 2D and 3D trajectory initializations of `arXiv:2407.07314v1` (Sect
 
 ## Source correspondence
 
-Read against `double0629.tex` (`arXiv:2407.07314v1`, Section IV-A):
+Read against `double0629.tex` (`arXiv:2407.07314v1`, Section V-A):
 
 * Vertical SCA surrogates and `P_{2.3}`:
   `convexOn_tildeRateE1`, `concaveOn_tildeRateD`, `convexOn_tildeRateE2`, `varsigmaRE1Lb`,
@@ -96,21 +96,22 @@ Read against `double0629.tex` (`arXiv:2407.07314v1`, Section IV-A):
 
 ## Formalization Notes
 
-* In `\label{UBRE1}` of `arXiv:2407.07314v1`, the partial derivative coefficients `B_4[n]`
-  (multiplying `z_h[n] - z_h^{(j)}[n]`) and `C_4[n]` (multiplying `z_{ER}[n] - z_{ER}^{(j)}[n]`)
-  are swapped between `\tilde{d}_{SE}^{(j)}[n]` and `\tilde{d}_{RE}^{(j)}[n]`, and both omit the
-  `1/2` factor on the radical term; `varsigmaRE1Lb` uses the exact partial derivatives.
-* In `P_{2.3}`, `\tilde{R}_D[n]` (concave in `z_h`) is replaced by its tangent upper bound
-  `\varsigma_{RD}^{ub}[n]` and `\tilde{R}_{E2}[n]` (convex in `z_{ER}`) is replaced by its
-  tangent lower bound `\varsigma_{RE2}^{lb}[n]`, relaxing rather than inner-approximating
+* In Eq. `(35)` (`double0629.tex:858-868`) of `arXiv:2407.07314v1`, the partial derivative
+  coefficients `B_4[n]` (multiplying `z_h[n] - z_h^{(j)}[n]`) and `C_4[n]` (multiplying
+  `z_{ER}[n] - z_{ER}^{(j)}[n]`) are swapped between `d̃_{SE}^{(j)}[n]` and `d̃_{RE}^{(j)}[n]`,
+  and both omit the `1/2` factor on the radical term; `varsigmaRE1Lb` uses the exact partial
+  derivatives.
+* In `P_{2.3}` (Eqs. `(37)`–`(39)`, `double0629.tex:878-908`), `R̃_D[n]` (concave in `z_h`) is
+  replaced by its tangent upper bound `ς_{RD}^{ub}[n]` and `R̃_{E2}[n]` (convex in `z_{ER}`) is
+  replaced by its tangent lower bound `ς_{RE2}^{lb}[n]`, relaxing rather than inner-approximating
   `P_{2.2}`; `IsFeasibleP2_3` records the paper formulation while `IsFeasibleP2_3Repaired` uses the
   convex inner-approximating inverse-distance surrogates `varsigmaRDLbInv` and `varsigmaRE2UbInv`.
-* In `\label{eq3.5}`, the straight-line initialization divides by `N + 1` instead of `N`, causing
-  `q_E[N] ≠ q_F` and `z_E[N] ≠ H_F` whenever `q_F ≠ q_I` or `H_F ≠ H_I`; `initLinearQ` and
-  `initLinearZ` divide by `N`.
+* In Eq. `(40)` (`double0629.tex:933-935`), the straight-line initialization divides by `N + 1`
+  instead of `N`, causing `q_E[N] ≠ q_F` and `z_E[N] ≠ H_F` whenever `q_F ≠ q_I` or `H_F ≠ H_I`;
+  `initLinearQ` and `initLinearZ` divide by `N`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Set
 open scoped InnerProductSpace Topology
@@ -121,16 +122,19 @@ section PrivateHelpers
 
 private theorem tildeRateD_eq_hatRateD (net : RelayNetwork) (qE : EuclideanSpace ℝ (Fin 2))
     (zh PE : ℝ) :
-    tildeRateD net qE zh PE = hatRateD net PE (tildeDistSqED net qE zh) := rfl
+    tildeRateD net qE zh PE = hatRateD net PE (tildeDistSqED net qE zh) := by
+  rw [tildeRateD_def, hatRateD_def, tildeDistSqED_apply]
 
 private theorem tildeRateE1_eq_hatRateE1 (net : RelayNetwork) (qE : EuclideanSpace ℝ (Fin 2))
     (zh zER : ℝ) :
     tildeRateE1 net qE zh zER =
-      hatRateE1 net (tildeDistSqSE net qE zh) (tildeDistSqRE net qE zER) := rfl
+      hatRateE1 net (tildeDistSqSE net qE zh) (tildeDistSqRE net qE zER) := by
+  rw [tildeRateE1_def, hatRateE1_def, tildeDistSqSE_apply, tildeDistSqRE_apply]
 
 private theorem tildeRateE2_eq_hatRateE2 (net : RelayNetwork) (qE : EuclideanSpace ℝ (Fin 2))
     (zER : ℝ) :
-    tildeRateE2 net qE zER = hatRateE2 net (tildeDistSqRE net qE zER) := rfl
+    tildeRateE2 net qE zER = hatRateE2 net (tildeDistSqRE net qE zER) := by
+  rw [tildeRateE2_def, hatRateE2_def, tildeDistSqRE_apply]
 
 private theorem tildeDistSqED_pos (net : RelayNetwork) (qE : EuclideanSpace ℝ (Fin 2))
     {zh : ℝ} (hzh : 0 < zh) : 0 < tildeDistSqED net qE zh := by rw [tildeDistSqED_apply]; positivity
@@ -240,7 +244,7 @@ noncomputable def varsigmaRE1Lb (net : RelayNetwork) (qE : EuclideanSpace ℝ (F
   phiRE1Lb net (tildeDistSqSE net qE zh0) (tildeDistSqRE net qE zER0)
     (tildeDistSqSE net qE zh) (tildeDistSqRE net qE zER)
 
-@[simp, grind =]
+@[grind =]
 theorem varsigmaRE1Lb_def (net : RelayNetwork) (qE : EuclideanSpace ℝ (Fin 2))
     (zh0 zER0 zh zER : ℝ) :
     varsigmaRE1Lb net qE zh0 zER0 zh zER =
@@ -292,9 +296,9 @@ theorem varsigmaRE1Lb_self (net : RelayNetwork) (qE : EuclideanSpace ℝ (Fin 2)
 noncomputable def varsigmaHLb (zE0 zE : ℝ) : ℝ :=
   zE0 ^ 2 + 2 * zE0 * (zE - zE0)
 
-@[simp, grind =]
+@[grind =]
 theorem varsigmaHLb_def (zE0 zE : ℝ) :
-    varsigmaHLb zE0 zE = zE0 ^ 2 + 2 * zE0 * (zE - zE0) := rfl
+    varsigmaHLb zE0 zE = zE0 ^ 2 + 2 * zE0 * (zE - zE0) := by rfl
 
 /-- `varsigmaHLb` minorizes `z_E^2` globally on `ℝ`. -/
 theorem varsigmaHLb_le_sq (zE0 zE : ℝ) : varsigmaHLb zE0 zE ≤ zE ^ 2 := by
@@ -309,7 +313,7 @@ noncomputable def varsigmaRDUb (net : RelayNetwork) (qE : EuclideanSpace ℝ (Fi
     (PE zh0 zh : ℝ) : ℝ :=
   phiRDUb net PE (tildeDistSqED net qE zh0) (tildeDistSqED net qE zh)
 
-@[simp, grind =]
+@[grind =]
 theorem varsigmaRDUb_def (net : RelayNetwork) (qE : EuclideanSpace ℝ (Fin 2)) (PE zh0 zh : ℝ) :
     varsigmaRDUb net qE PE zh0 zh =
       let dED0 := ‖qE - net.qD‖ ^ 2 + zh0
@@ -341,7 +345,7 @@ noncomputable def varsigmaRE2Lb (net : RelayNetwork) (qE : EuclideanSpace ℝ (F
     (zER0 zER : ℝ) : ℝ :=
   phiRE2Lb net (tildeDistSqRE net qE zER0) (tildeDistSqRE net qE zER)
 
-@[simp, grind =]
+@[grind =]
 theorem varsigmaRE2Lb_def (net : RelayNetwork) (qE : EuclideanSpace ℝ (Fin 2)) (zER0 zER : ℝ) :
     varsigmaRE2Lb net qE zER0 zER =
       let dRE0 := ‖qE - net.qR‖ ^ 2 + zER0
@@ -370,7 +374,7 @@ noncomputable def varsigmaRDLbInv (net : RelayNetwork) (qE : EuclideanSpace ℝ 
     (PE zh0 zh : ℝ) : ℝ :=
   phiRDLbInv net PE (tildeDistSqED net qE zh0) (tildeDistSqED net qE zh)
 
-@[simp, grind =]
+@[grind =]
 theorem varsigmaRDLbInv_def (net : RelayNetwork) (qE : EuclideanSpace ℝ (Fin 2))
     (PE zh0 zh : ℝ) :
     varsigmaRDLbInv net qE PE zh0 zh =
@@ -403,7 +407,7 @@ noncomputable def varsigmaRE2UbInv (net : RelayNetwork) (qE : EuclideanSpace ℝ
     (zER0 zER : ℝ) : ℝ :=
   phiRE2UbInv net (tildeDistSqRE net qE zER0) (tildeDistSqRE net qE zER)
 
-@[simp, grind =]
+@[grind =]
 theorem varsigmaRE2UbInv_def (net : RelayNetwork) (qE : EuclideanSpace ℝ (Fin 2))
     (zER0 zER : ℝ) :
     varsigmaRE2UbInv net qE zER0 zER =
@@ -568,11 +572,11 @@ noncomputable def initLinearQ (net : RelayNetwork) (n : Fin (net.N + 1)) :
   net.qI + ((n : ℝ) / (net.N : ℝ)) • (net.qF - net.qI)
 
 theorem initLinearQ_def (net : RelayNetwork) (n : Fin (net.N + 1)) :
-    initLinearQ net n = net.qI + ((n : ℝ) / (net.N : ℝ)) • (net.qF - net.qI) := rfl
+    initLinearQ net n = net.qI + ((n : ℝ) / (net.N : ℝ)) • (net.qF - net.qI) := by rfl
 
 @[simp, grind =]
 theorem initLinearQ_apply (net : RelayNetwork) (n : Fin (net.N + 1)) :
-    initLinearQ net n = net.qI + ((n : ℝ) / (net.N : ℝ)) • (net.qF - net.qI) := rfl
+    initLinearQ net n = net.qI + ((n : ℝ) / (net.N : ℝ)) • (net.qF - net.qI) := by rfl
 
 /-- Initial horizontal position identity `initLinearQ net 0 = q_I`. -/
 theorem initLinearQ_zero (net : RelayNetwork) : initLinearQ net 0 = net.qI := by
@@ -591,11 +595,11 @@ noncomputable def initLinearZ (net : RelayNetwork) (n : Fin (net.N + 1)) : ℝ :
   net.HI + ((n : ℝ) / (net.N : ℝ)) * (net.HF - net.HI)
 
 theorem initLinearZ_def (net : RelayNetwork) (n : Fin (net.N + 1)) :
-    initLinearZ net n = net.HI + ((n : ℝ) / (net.N : ℝ)) * (net.HF - net.HI) := rfl
+    initLinearZ net n = net.HI + ((n : ℝ) / (net.N : ℝ)) * (net.HF - net.HI) := by rfl
 
 @[simp, grind =]
 theorem initLinearZ_apply (net : RelayNetwork) (n : Fin (net.N + 1)) :
-    initLinearZ net n = net.HI + ((n : ℝ) / (net.N : ℝ)) * (net.HF - net.HI) := rfl
+    initLinearZ net n = net.HI + ((n : ℝ) / (net.N : ℝ)) * (net.HF - net.HI) := by rfl
 
 /-- Initial altitude identity `initLinearZ net 0 = H_I`. -/
 theorem initLinearZ_zero (net : RelayNetwork) : initLinearZ net 0 = net.HI := by
@@ -639,12 +643,12 @@ theorem initLinearZ_le_Hmax (net : RelayNetwork)
   rw [initLinearZ_apply]; linarith
 
 /-- Uniform-velocity straight-line 2D flight plan initialization with jamming schedule `PE`. -/
-noncomputable def initFlightPlan2D (net : RelayNetwork)
+@[expose] noncomputable def initFlightPlan2D (net : RelayNetwork)
     (PE : Fin (net.N + 1) → ℝ := fun _ ↦ 0) : FlightPlan2D net.N where
   qE := initLinearQ net; vXY := fun _ ↦ (1 / net.T) • (net.qF - net.qI); aXY := fun _ ↦ 0; PE := PE
 
 /-- Uniform-velocity straight-line 3D flight plan initialization with jamming schedule `PE`. -/
-noncomputable def initFlightPlan3D (net : RelayNetwork)
+@[expose] noncomputable def initFlightPlan3D (net : RelayNetwork)
     (PE : Fin (net.N + 1) → ℝ := fun _ ↦ 0) : FlightPlan3D net.N where
   plan2 := initFlightPlan2D net PE; zE := initLinearZ net
   vZ := fun _ ↦ (net.HF - net.HI) / net.T; aZ := fun _ ↦ 0

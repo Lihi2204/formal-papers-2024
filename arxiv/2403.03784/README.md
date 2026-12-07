@@ -1,5 +1,7 @@
 # A quantitative second order Sobolev regularity for (inhmogeneous) normalized $p(\cdot)$-Laplace equations
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of:
 
 - **Authors**: Yuqing Wang, Yuan Zhou
@@ -37,6 +39,15 @@ All paper-specific declarations reside in `namespace Papers.arxiv_2403_03784`:
 | `Papers/arxiv_2403_03784/MainTheorems.lean` | Lemma 4.1 (`lem4_1_higher_integrability`), Theorems 1.1–1.4, and non-constant variable-exponent witnesses |
 
 Reusable PDE foundations live in `PaperLib/Analysis/PDE/NormalizedPLaplace/{Defs,Viscosity,RegularityPillars,HessianAlgebra,WeakJacobian,Sigma2IBP,Sigma2Continuity,BallGehring,SobolevPoincare}.lean`. See `## Formalization Notes` for the sign repair in Definition 2.1 (`main.tex` L743).
+
+## External Axioms (`PaperLib` Megatheorems)
+
+Beyond Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`), this formalization relies on two external published PDE results declared as `PaperLib` megatheorems in `PaperLib/Analysis/PDE/NormalizedPLaplace/RegularityPillars.lean` (matching `status.axioms` in `formalization.yaml` and the Section 4 citations of `arXiv:2403.03784v1`):
+
+- `PaperLib.NormalizedPLaplace.gilbargTrudinger_regNormalizedPLaplace_dirichlet`: classical Dirichlet solvability in $C^\infty(B(z, R)) \cap C(\overline{B(z, R)})$ for the uniformly elliptic regularized equation $-\Delta v - (p(x) - 2)\frac{\Delta_\infty v}{\|\nabla v\|^2 + \varepsilon} + v = g$ on a ball with continuous boundary datum (Gilbarg–Trudinger, *Elliptic Partial Differential Equations of Second Order*, Springer, 2001, Theorems 15.18 and 6.17).
+- `PaperLib.NormalizedPLaplace.siltakoski_regNormalizedPLaplace_holder_grad`: uniform interior $L^\infty$ and $C^{0,\alpha}$ gradient bounds independent of $\varepsilon \in (0, 1]$ for classical solutions of the regularized normalized $p(\cdot)$-Laplace equation (Siltakoski, *J. Math. Anal. Appl.* 513 (2022), Paper 126187, Theorem 1.1 and Section 3).
+
+No custom axioms or `sorry`s are introduced in `Papers/arxiv_2403_03784/`.
 
 ## Formalization Notes
 

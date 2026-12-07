@@ -19,10 +19,10 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 /-!
-# Counterexample to the Remark 4.10 KL-Closure Claim (Section 4.3)
+# Counterexample to the Remark 3 KL-Closure Claim (Section 4.3)
 
 Formalizes a genuine 2-dimensional smooth constrained optimization instance on
-`EuclideanSpace ℝ (Fin 2)` refuting the literal KL-closure sentence in Remark 4.10
+`EuclideanSpace ℝ (Fin 2)` refuting the literal KL-closure sentence in Remark 3
 (`ex_article_rev2.tex:947`): smooth KL objective `F₀ + h` (`p = 1`) and KL constraint `F₀₁`
 (`q = 1`, `m = 1`) satisfying `HasSmoothData`, `HasFeasibleBoundedSublevels`, and `HasMFCQ`
 whose Lyapunov function `mtaLyapunovEReal` fails the KL property at a critical point
@@ -35,14 +35,14 @@ whose Lyapunov function `mtaLyapunovEReal` fails the KL property at a critical p
 ## Source correspondence
 
 Compiled TeX `ex_article_rev2.tex` (`arXiv:2402.15022`):
-- Remark 4.10 (line 947): *"Note that if F and Fᵢ's, for i=1:m, satisfy the KL property, then ξ_p
+- Remark 3 (line 947): *"Note that if F and Fᵢ's, for i=1:m, satisfy the KL property, then ξ_p
   also satisfies the KL property."* `counterexample_remark4_10_kl_closure` documents why KL closure
   of `ξ_p` from KL data `(F, Fᵢ)` requires semialgebraicity/definability (`ex_article_rev2.tex:122`)
-  or an explicit `IsSubdiffKLFun (mtaLyapunovEReal ...)` hypothesis as in Theorem 4.9.
+  or an explicit `HasLocalSubdiffKLAt (mtaLyapunovEReal ...)` hypothesis as in Theorem 4.8.
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` for the Remark 4.10 KL-closure note.
+See `README.md#formalization-notes` for the Remark 3 KL-closure note.
 -/
 
 public section
@@ -519,7 +519,7 @@ private lemma klCe_exists_local_min (n : ℕ) (hn : 10 ≤ n) :
     linarith
   exact ⟨c, hc_pos, hc_ub, hφ_c_pos, hφ_c_le, hc_deriv0⟩
 
-/-- **Counterexample to the Remark 4.10 KL-closure claim** (`ex_article_rev2.tex:947`):
+/-- **Counterexample to the Remark 3 KL-closure claim** (`ex_article_rev2.tex:947`):
 Constructs `F₀, h, F` on `EuclideanSpace ℝ (Fin 2)` with `m = 1`, `p = q = 1` satisfying
 `HasSmoothData F₀ h F 1 1 200 (fun _ ↦ 1)`, `HasFeasibleBoundedSublevels F₀ h F`, `HasMFCQ F`,
 and `VariationalAnalysis.IsSubdiffKLFun` for both the composite objective `F = F₀ + h` and the

@@ -1,5 +1,7 @@
 # Online $b$-Matching with Stochastic Rewards (`arXiv:2411.16947`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of Susanne Albers and Sebastian Schubert, *Online $b$-Matching with Stochastic Rewards* (`arXiv:2411.16947`). Every compiled result in the paper—the $1 - 1/e$ upper bound for every capacity $b \ge 1$ against both the stochastic benchmark $\mathrm{SOpt}$ and the non-stochastic benchmark $\mathrm{Opt}$ (Lemmas 1–7, Theorem 1, Corollary 1) and the primal-dual analysis of `StochasticBalance` achieving a ratio approaching $1 - 1/e$ as $b \to \infty$ for unweighted uniform capacities as well as variable capacities and vertex weights (Algorithm 1, Fact 1, Lemmas 8–14, Theorems 2–3, Appendix A)—is formally verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with two repairable source discrepancies documented with compiled counterexamples and sharp repairs in [Formalization Notes](#formalization-notes).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 (`v4.36.0`, `module` system) formalization of Susanne Albers and Sebastia
 - **Title**: *Online $b$-Matching with Stochastic Rewards*
 - **Author(s)**: Susanne Albers, Sebastian Schubert
 - **Copyright**: Copyright © 2024 Susanne Albers, Sebastian Schubert (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2411.16947 (`arXiv:2411.16947`)
+- **Source**: https://arxiv.org/abs/2411.16947 (`arXiv:2411.16947v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -27,16 +27,16 @@ import TauCeti.MeasureTheory.Function.LocallyIntegrable
 # Cauchy's Tetrahedron Argument for Classical Balance Laws
 
 This module formalizes Cauchy's classical tetrahedron argument for integral balance laws on open
-domains `Ω ⊆ ℝⁿ` (`n ≥ 2`). Given a bounded production `p ∈ L^∞(Ω)` and a flux density `f(x, ν)`
+domains `Ω ⊆ ℝⁿ`. Given a bounded production `p ∈ L^∞(Ω)` and a flux density `f(x, ν)`
 that is continuous in position `x ∈ Ω` for each unit normal `ν` (without assuming any a priori
 continuity or regularity of `f` in `ν`) and satisfies the balance law
 
 `∫_U p(x) dx = ∫_{∂U} f(x, ν_U(x)) dH^{n-1}(x)`
 
 on every nonempty bounded open polytope `U Subset Ω` with interior unit normal `ν_U`, there exists a
-unique continuous vector field `F : ℝⁿ → ℝⁿ` on `Ω` such that `f(x, ν) = ⟪F(x), ν⟫` for all
+unique continuous vector field `F: ℝⁿ → ℝⁿ` on `Ω` such that `f(x, ν) = ⟪F(x), ν⟫` for all
 `x ∈ Ω` and all unit vectors `ν`. The polytope boundary geometry and converse Gauss–Green formula
-for `C¹` vector fields live in `Papers.«arxiv-2410.09214».PolytopeBoundary`.
+for `C¹` vector fields live in `Papers.arxiv_2410_09214.PolytopeBoundary`.
 
 ## Main declarations
 
@@ -52,11 +52,10 @@ for `C¹` vector fields live in `Papers.«arxiv-2410.09214».PolytopeBoundary`.
 
 ## Source correspondence
 
-* Section 6.1 (`\label{sec:flux_history}`): classical balance law Eq. (6.2)
-  (`\label{CauchyBalanceLaw}`) modeled via `IsOpenPolytopeIn` and `interiorUnitNormal`.
-* Theorem 6.1 (`\label{Cau}`): `cauchy_tetrahedron` and `cauchy_tetrahedron_unique`, proved via
-  `cauchy_flux_density_neg` and simplex balance estimates (`\label{eq:tetrahedron_balancelaw}`,
-  `\label{laultima2}`, `\label{6.3a}`, `\label{eq:flux_linearity}`).
+* Section 6.1: classical balance law Eq. (6.2)
+   modeled via `IsOpenPolytopeIn` and `interiorUnitNormal`.
+* Theorem 6.1: `cauchy_tetrahedron` and `cauchy_tetrahedron_unique`, proved via
+  `cauchy_flux_density_neg` and simplex balance estimates.
 
 ## Formalization notes
 
@@ -151,10 +150,10 @@ private lemma abs_div_setIntegral_sub_le_of_subset_ball {n : ℕ}
     exact hg x (hS_sub hx)
 
 /-- **Cauchy's pillbox action-reaction law (`f(x, -u) = -f(x, u)`).** Under the hypotheses of
-Cauchy's tetrahedron theorem (`n ≥ 2`), shrinking a thin coordinate cylinder centered at `x₀ ∈ Ω`
+Cauchy's tetrahedron theorem, shrinking a thin coordinate cylinder centered at `x₀ ∈ Ω`
 aligned with any unit vector `u` (`‖u‖ = 1`) with thickness `h = r²` and lateral half-width `r`
 yields `f x₀ (-u) = -f x₀ u`. -/
-theorem cauchy_flux_density_neg {n : ℕ} (hn : 2 ≤ n)
+theorem cauchy_flux_density_neg {n : ℕ}
     {Ω : Opens (EuclideanSpace ℝ (Fin n))}
     {p : EuclideanSpace ℝ (Fin n) → ℝ} (hp : MemLp p ∞ (volume.restrict Ω))
     {f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → ℝ}
@@ -164,7 +163,12 @@ theorem cauchy_flux_density_neg {n : ℕ} (hn : 2 ≤ n)
     {x₀ u : EuclideanSpace ℝ (Fin n)} (hx₀ : x₀ ∈ Ω) (hu : ‖u‖ = 1) :
     f x₀ (-u) = -f x₀ u := by
   classical
-  have hn0 : 0 < n := by omega
+  have hn0 : 0 < n := by
+    by_contra h0
+    have hn_zero : n = 0 := by omega
+    subst hn_zero
+    have hu0 : u = 0 := Subsingleton.elim u 0
+    simp [hu0] at hu
   let i₀ : Fin n := ⟨0, hn0⟩
   have horth : Orthonormal ℝ
       (({i₀} : Set (Fin n)).domRestrict (fun _ : Fin n ↦ u)) := by
@@ -582,7 +586,7 @@ theorem cauchy_flux_density_neg {n : ℕ} (hn : 2 ≤ n)
       _ = (r * (M_p + B)) * A₀ := by ring
       _ ≤ (r * (M_p + 2 * (n : ℝ) * B + 1)) * A₀ := by
           have hn1 : 1 ≤ 2 * (n : ℝ) := by
-            have : (2 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
+            have : (1 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn0
             linarith
           have hB_le : B ≤ 2 * (n : ℝ) * B := le_mul_of_one_le_left hB_nonneg hn1
           have hlin : M_p + B ≤ M_p + 2 * (n : ℝ) * B + 1 := by linarith
@@ -621,8 +625,8 @@ theorem cauchy_flux_density_neg {n : ℕ} (hn : 2 ≤ n)
 
 /-- **Cauchy simplex linearity along non-coordinate normals.** Suppose `b` is an orthonormal basis
 and `ν` is a unit vector with `0 < ⟪ν, b j⟫` for every `j : Fin n`. Then under the balance law
-hypotheses at `x₀ ∈ Ω` (`n ≥ 2`), `f x₀ ν = ∑ j : Fin n, ⟪ν, b j⟫ * f x₀ (b j)`. -/
-private lemma cauchy_simplex_pos_orthant {n : ℕ} (hn : 2 ≤ n)
+hypotheses at `x₀ ∈ Ω` (`n ≥ 1`), `f x₀ ν = ∑ j : Fin n, ⟪ν, b j⟫ * f x₀ (b j)`. -/
+private lemma cauchy_simplex_pos_orthant {n : ℕ} (hn : 1 ≤ n)
     {Ω : Opens (EuclideanSpace ℝ (Fin n))}
     {p : EuclideanSpace ℝ (Fin n) → ℝ} (hp : MemLp p ∞ (volume.restrict Ω))
     {f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → ℝ}
@@ -881,7 +885,7 @@ private lemma cauchy_simplex_pos_orthant {n : ℕ} (hn : 2 ≤ n)
   rw [hsplit f hf_int, Fin.sum_univ_castSucc] at hbalT
   simp only [νT, Fin.lastCases_castSucc, Fin.lastCases_last] at hbalT
   have hf_neg_ν : f x₀ (-ν) = -f x₀ ν :=
-    cauchy_flux_density_neg hn hp hf_cont hbal hx₀ hν
+    cauchy_flux_density_neg hp hf_cont hbal hx₀ hν
   have hbulk_div : |(∫ x in T, p x) / A_ν| ≤ η / 3 := by
     rw [abs_div, abs_of_pos hAν_pos, div_le_iff₀ hAν_pos]
     have h1 := abs_setIntegral_le_eLpNormEssSup_mul_volume hp hT_poly
@@ -978,7 +982,7 @@ private lemma cauchy_simplex_pos_orthant {n : ℕ} (hn : 2 ≤ n)
 orthonormal basis; combined with `cauchy_flux_density_neg` and `cauchy_simplex_pos_orthant`, any
 orthonormal basis `b` such that `∀ j, ⟪ν, b j⟫ ≠ 0` satisfies
 `f x₀ ν = ∑ j, ⟪ν, b j⟫ * f x₀ (b j)`. -/
-private lemma cauchy_simplex_of_forall_inner_ne_zero {n : ℕ} (hn : 2 ≤ n)
+private lemma cauchy_simplex_of_forall_inner_ne_zero {n : ℕ} (hn : 1 ≤ n)
     {Ω : Opens (EuclideanSpace ℝ (Fin n))}
     {p : EuclideanSpace ℝ (Fin n) → ℝ} (hp : MemLp p ∞ (volume.restrict Ω))
     {f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → ℝ}
@@ -1026,7 +1030,7 @@ private lemma cauchy_simplex_of_forall_inner_ne_zero {n : ℕ} (hn : 2 ≤ n)
   by_cases hj : 0 < ⟪ν, b j⟫
   · simp [s, ite_eq_left_iff.mpr (fun h ↦ absurd hj h)]
   · simp only [s, ite_eq_right_iff.mpr (fun h ↦ absurd h hj), neg_one_smul, inner_neg_right,
-      cauchy_flux_density_neg hn hp hf_cont hbal hx₀ (b.norm_eq_one j)]
+      cauchy_flux_density_neg hp hf_cont hbal hx₀ (b.norm_eq_one j)]
     ring
 
 /-- **Generic orthonormal basis avoidance.** In any finite-dimensional real inner product space `V`
@@ -1159,13 +1163,13 @@ private lemma exists_orthonormalBasis_forall_inner_ne_zero :
           simp [w', inner_sub_left, real_inner_smul_left, horth]
         rwa [← h2]
 
-/-- **Cauchy's tetrahedron theorem (Theorem 6.1, existence).** Let `Ω ⊆ ℝⁿ` (`n ≥ 2`) be open,
+/-- **Cauchy's tetrahedron theorem (Theorem 6.1, existence).** Let `Ω ⊆ ℝⁿ` be open,
 `p ∈ L^∞(Ω)` a bounded production term, and `f : ℝⁿ → ℝⁿ → ℝ` a flux density such that `x ↦ f x ν`
 is continuous on `Ω` for every unit vector `ν` (`‖ν‖ = 1`) and the classical balance law
 `∫_U p = ∫_{∂U} f(x, ν_U(x)) dH^{n-1}` holds on every nonempty bounded open polytope `U` compactly
 contained in `Ω` (`IsOpenPolytopeIn Ω U`). Then there exists a vector field `F : ℝⁿ → ℝⁿ`,
 continuous on `Ω`, such that `f x ν = ⟪F x, ν⟫` for all `x ∈ Ω` and all unit vectors `ν`. -/
-theorem cauchy_tetrahedron {n : ℕ} (hn : 2 ≤ n)
+theorem cauchy_tetrahedron {n : ℕ}
     {Ω : Opens (EuclideanSpace ℝ (Fin n))}
     {p : EuclideanSpace ℝ (Fin n) → ℝ} (hp : MemLp p ∞ (volume.restrict Ω))
     {f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → ℝ}
@@ -1183,6 +1187,11 @@ theorem cauchy_tetrahedron {n : ℕ} (hn : 2 ≤ n)
       (hf_cont (e i) (e.norm_eq_one i)).smul continuousOn_const
   refine ⟨F, hF_cont, fun x₀ hx₀ ν hν ↦ ?_⟩
   have hν_ne : ν ≠ 0 := fun h0 ↦ by simp [h0] at hν
+  have hn1 : 1 ≤ n := by
+    by_contra h0
+    have hn_zero : n = 0 := by omega
+    subst hn_zero
+    exact hν_ne (Subsingleton.elim ν 0)
   let w : Option (Fin n) → EuclideanSpace ℝ (Fin n) := fun o ↦
     match o with
     | none => ν
@@ -1191,12 +1200,12 @@ theorem cauchy_tetrahedron {n : ℕ} (hn : 2 ≤ n)
     rintro (_ | i)
     · exact hν_ne
     · exact fun h0 ↦ by simpa [w, h0] using e.norm_eq_one i
-  obtain ⟨b, hb_ne⟩ := exists_orthonormalBasis_forall_inner_ne_zero n (by omega)
+  obtain ⟨b, hb_ne⟩ := exists_orthonormalBasis_forall_inner_ne_zero n hn1
     finrank_euclideanSpace_fin w hw_ne
   have hf_ν : f x₀ ν = ∑ j : Fin n, ⟪ν, b j⟫ * f x₀ (b j) :=
-    cauchy_simplex_of_forall_inner_ne_zero hn hp hf_cont hbal hx₀ hν b (hb_ne none)
+    cauchy_simplex_of_forall_inner_ne_zero hn1 hp hf_cont hbal hx₀ hν b (hb_ne none)
   have hf_ei (i : Fin n) : f x₀ (e i) = ∑ j : Fin n, ⟪e i, b j⟫ * f x₀ (b j) :=
-    cauchy_simplex_of_forall_inner_ne_zero hn hp hf_cont hbal hx₀ (e.norm_eq_one i) b
+    cauchy_simplex_of_forall_inner_ne_zero hn1 hp hf_cont hbal hx₀ (e.norm_eq_one i) b
       (hb_ne (some i))
   calc f x₀ ν
       = ∑ j : Fin n, ⟪ν, b j⟫ * f x₀ (b j) := hf_ν

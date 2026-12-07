@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yu-Han Huang, Venugopal V. Veeravalli,
    "High Probability Latency Sequential Change Detection over an Unknown Finite Horizon",
-   arXiv:2408.05817 (v1), https://arxiv.org/abs/2408.05817v1. Original paper copyright (c) 2024
+   arXiv:2408.05817 (v2), https://arxiv.org/abs/2408.05817v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Measure.Count
 This module constructs explicit counterexamples on genuine discrete probability spaces (`Bool` and
 `Fin 3` equipped with `Measure.count`) demonstrating all statement and proof-step discrepancies
 identified in Yu-Han Huang and Venugopal V. Veeravalli, *High Probability Latency Quickest Change
-Detection over a Finite Horizon* (`arXiv:2408.05817v1`), under standard Lean axioms:
+Detection over a Finite Horizon* (`arXiv:2408.05817v2`), under standard Lean axioms:
 
 1. **Missing integer ceiling in the TVT-CuSum latency upper bound**:
    - On `Bool` with $T = 1$, $r = 2$, $\delta_{\mathrm{F}} = \delta_{\mathrm{D}} = 9/10$,
@@ -95,31 +95,31 @@ Detection over a Finite Horizon* (`arXiv:2408.05817v1`), under standard Lean axi
 
 ## Source correspondence
 
-- `\label{prop:HPDD_CuSum}` and `\label{eq:HPDD_upp}` (`arXiv:2408.05817v1`, Section III,
+- `\label{prop:HPDD_CuSum}` and `\label{eq:HPDD_upp}` (`arXiv:2408.05817v2`, Section III,
   Theorem 2, Eq. (10)): real-valued latency upper bound without integer ceiling.
-- `\label{eq:FA_window_tilnu}` (`arXiv:2408.05817v1`, Section IV, Eq. (17)) and
-  `\label{lem:LowBoundFA}` (`arXiv:2408.05817v1`, Appendix B, Lemma 2): positive-index window
+- `\label{eq:FA_window_tilnu}` (`arXiv:2408.05817v2`, Section IV, Eq. (17)) and
+  `\label{lem:LowBoundFA}` (`arXiv:2408.05817v2`, Appendix B, Lemma 2): positive-index window
   false-alarm bound with denominator $\lfloor T / d \rfloor$.
-- `\label{eq:sub_mart}` (`arXiv:2408.05817v1`, Appendix C, Lemma 3, Eq. (28)): submartingale
+- `\label{eq:sub_mart}` (`arXiv:2408.05817v2`, Appendix C, Lemma 3, Eq. (28)): submartingale
   one-step inequality $e^C \prod \le e^0 \prod$.
-- `\label{eq:lem_4_proof_1}` (`arXiv:2408.05817v1`, Appendix D, Lemma 4, Eq. (29)): substitution
+- `\label{eq:lem_4_proof_1}` (`arXiv:2408.05817v2`, Appendix D, Lemma 4, Eq. (29)): substitution
   of $\bar{d} \ge d^*$ in $-e^{-d^*(c - C)}$.
 
 ## Formalization Notes
 
-1. `\label{eq:HPDD_upp}` (`arXiv:2408.05817v1`, Theorem 2, Eq. (10)): $d_r(T, \delta_{\mathrm{F}},
+1. `\label{eq:HPDD_upp}` (`arXiv:2408.05817v2`, Theorem 2, Eq. (10)): $d_r(T, \delta_{\mathrm{F}},
    \delta_{\mathrm{D}})$ is an integer infimum over $d \in \mathbb{N}$, whereas the right-hand
    side omits $\lceil \cdot \rceil$. Both `tvtCusumBoundReal_lt_tvtCusumLatency_boolGap` and
    `tvtCusumBoundReal_lt_tvtCusumLatency_fin3Gap` exhibit genuine discrete models where
    `tvtCusumBoundReal` (and its infimum over $\theta \in (0, 1)$) is strictly smaller than
    $d_r(T, \delta_{\mathrm{F}}, \delta_{\mathrm{D}})$.
-2. `\label{eq:FA_window_tilnu}` and `\label{lem:LowBoundFA}` (`arXiv:2408.05817v1`, Section IV
+2. `\label{eq:FA_window_tilnu}` and `\label{lem:LowBoundFA}` (`arXiv:2408.05817v2`, Section IV
    and Appendix B): the pigeonhole argument partitions $[0, d \lfloor T / d \rfloor)$ into
    $\lfloor T / d \rfloor$ blocks starting at $0$. Restricting $\tilde{\nu}$ to
    $\{1, \dots, T - d\}$ drops the initial block $[0, d)$, so the denominator
    $\lfloor T / d \rfloor$ fails (`fin3WindowStoppingTime_pos_window_gt`) and must be replaced by
    $\lfloor T / d \rfloor - 1$ (`fin3WindowStoppingTime_repaired_pos_window_le`).
-3. `\label{eq:sub_mart}` and `\label{eq:lem_4_proof_1}` (`arXiv:2408.05817v1`, Appendices C and D):
+3. `\label{eq:sub_mart}` and `\label{eq:lem_4_proof_1}` (`arXiv:2408.05817v2`, Appendices C and D):
    `\label{eq:sub_mart}` writes $\le$ instead of $\ge$ in $e^C \prod \ge e^0 \prod$ (since $C > 0$),
    and `\label{eq:lem_4_proof_1}` substitutes $\bar{d} \ge d^*$ into $-e^{-d^*(c - C)}$, which
    weakens the subtracted term in the opposite direction because $-e^{-d^*(c - C)} \le

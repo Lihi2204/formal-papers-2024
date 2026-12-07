@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mengwei Xu, Yu-Hong Dai, Xin-Wei Liu, Bo
    Wang, "Enhanced Barrier-Smoothing Technique for Bilevel Optimization with Nonsmooth
-   Mappings", arXiv:2408.09661v1, https://arxiv.org/abs/2408.09661v1. Original paper copyright (c)
+   Mappings", arXiv:2408.09661v2, https://arxiv.org/abs/2408.09661v2. Original paper copyright (c)
    2024 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -30,12 +30,12 @@ factor $\sqrt{m}$.
 
 ## Source correspondence
 
-- `arXiv:2408.09661v1`, Section 3.1 (`\label{gamma-inverse}`, lines 1330-1442, 1524-1592).
-- `arXiv:2408.09661v1`, Section 3.2 (`\label{constrainterr}`, lines 1819-1894).
+- `arXiv:2408.09661v2`, Section 3.1 (`\label{gamma-inverse}`, lines 1330-1442, 1524-1592).
+- `arXiv:2408.09661v2`, Section 3.2 (`\label{constrainterr}`, lines 1819-1894).
 
 ## Formalization Notes
 
-- In `arXiv:2408.09661v1`, Section 3.2, Lemma 3.2 (`\label{constrainterr}`, line 1825) and
+- In `arXiv:2408.09661v2`, Section 3.2, Lemma 3.2 (`\label{constrainterr}`, line 1825) and
   `\label{bou1}` (line 1857), coordinatewise bounds
   $0 \le z_i^{y,u} + g_i(x, y(x)) \le \sqrt{r\rho}$ are summed in Euclidean norm without $\sqrt{m}$,
   stating $\|z^{y,u} + g(x, y(x))\| \le \sqrt{r\rho}$ and

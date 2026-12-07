@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. R. Mane, "Solutions for $k$-generalized
-   Fibonacci numbers using Fuss-Catalan numbers", arXiv:2410.07922 (v1),
-   https://arxiv.org/abs/2410.07922v1. Original paper copyright (c) 2025 the author(s), licensed
+   Fibonacci numbers using Fuss-Catalan numbers", arXiv:2410.07922 (v4),
+   https://arxiv.org/abs/2410.07922v4. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -25,7 +25,7 @@ import Mathlib.Analysis.SpecificLimits.Basic
 This module establishes the series convergence bounds, formal power series Lagrange inversion
 identities, and canonical Fuss-Catalan generating series bridges underlying Section 2 of
 S. R. Mane, *Solutions for $k$-generalized Fibonacci numbers using Fuss-Catalan numbers*
-(`arXiv:2410.07922v1`):
+(`arXiv:2410.07922v4`):
 
 * Rising-factorial product formula $b_n = \frac{1}{n!} \prod_{j=0}^{n-2} (n/k + j)$, base value
   $b_1 = 1$, positivity $0 < b_n$, and sharp exponential growth bounds.

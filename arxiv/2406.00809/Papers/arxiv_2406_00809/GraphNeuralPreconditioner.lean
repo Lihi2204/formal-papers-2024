@@ -84,7 +84,7 @@ Linear Systems* (`arXiv:2406.00809`):
   (`exists_gnpPreconditioner_not_neg_equivariant`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2406_00809
 
@@ -105,7 +105,7 @@ noncomputable def gershgorinScaleFactor {I : Type*} [Fintype I] [Nonempty I]
 theorem gershgorinScaleFactor_def {I : Type*} [Fintype I] [Nonempty I] (A : Matrix I I ℝ) :
     gershgorinScaleFactor A =
       min (Finset.univ.sup' Finset.univ_nonempty fun i ↦ ∑ j : I, |A i j|)
-        (Finset.univ.sup' Finset.univ_nonempty fun j ↦ ∑ i : I, |A i j|) := rfl
+        (Finset.univ.sup' Finset.univ_nonempty fun j ↦ ∑ i : I, |A i j|) := by rfl
 
 /-- Normalized adjacency matrix `Â = γ⁻¹ • A` obtained by dividing `A` by its Gershgorin scale
 factor `γ`. -/
@@ -115,12 +115,12 @@ noncomputable def normalizedAdjacency {I : Type*} [Fintype I] [Nonempty I]
 
 /-- Definitional expansion of `normalizedAdjacency`. -/
 theorem normalizedAdjacency_def {I : Type*} [Fintype I] [Nonempty I] (A : Matrix I I ℝ) :
-    normalizedAdjacency A = (gershgorinScaleFactor A)⁻¹ • A := rfl
+    normalizedAdjacency A = (gershgorinScaleFactor A)⁻¹ • A := by rfl
 
 /-- Entrywise evaluation of `normalizedAdjacency`. -/
 @[simp, grind =] theorem normalizedAdjacency_apply {I : Type*} [Fintype I] [Nonempty I]
     (A : Matrix I I ℝ) (i j : I) :
-    normalizedAdjacency A i j = (gershgorinScaleFactor A)⁻¹ * A i j := rfl
+    normalizedAdjacency A i j = (gershgorinScaleFactor A)⁻¹ * A i j := by rfl
 
 /-- The Gershgorin scale factor of any real square matrix is nonnegative. -/
 theorem gershgorinScaleFactor_nonneg {I : Type*} [Fintype I] [Nonempty I]
@@ -265,7 +265,7 @@ section GNNBackbone
 def relu (x : ℝ) : ℝ := max 0 x
 
 /-- Definitional expansion of `relu`. -/
-theorem relu_def (x : ℝ) : relu x = max 0 x := rfl
+theorem relu_def (x : ℝ) : relu x = max 0 x := by rfl
 
 /-- `relu x` is always nonnegative. -/
 theorem relu_nonneg (x : ℝ) : 0 ≤ relu x := le_max_left 0 x
@@ -291,11 +291,11 @@ def reluMatrix {m n : Type*} (M : Matrix m n ℝ) : Matrix m n ℝ :=
 
 /-- Definitional expansion of `reluMatrix`. -/
 theorem reluMatrix_def {m n : Type*} (M : Matrix m n ℝ) :
-    reluMatrix M = Matrix.of fun i j ↦ relu (M i j) := rfl
+    reluMatrix M = Matrix.of fun i j ↦ relu (M i j) := by rfl
 
 /-- Entrywise evaluation of `reluMatrix`. -/
 @[simp, grind =] theorem reluMatrix_apply {m n : Type*} (M : Matrix m n ℝ) (i : m) (j : n) :
-    reluMatrix M i j = relu (M i j) := rfl
+    reluMatrix M i j = relu (M i j) := by rfl
 
 /-- Positive homogeneity of `reluMatrix`. -/
 theorem reluMatrix_smul_nonneg {m n : Type*} {α : ℝ} (hα : 0 ≤ α) (M : Matrix m n ℝ) :
@@ -308,11 +308,11 @@ def reluVec {n : Type*} (v : n → ℝ) : n → ℝ :=
   fun i ↦ relu (v i)
 
 /-- Definitional expansion of `reluVec`. -/
-theorem reluVec_def {n : Type*} (v : n → ℝ) : reluVec v = fun i ↦ relu (v i) := rfl
+theorem reluVec_def {n : Type*} (v : n → ℝ) : reluVec v = fun i ↦ relu (v i) := by rfl
 
 /-- Entrywise evaluation of `reluVec`. -/
 @[simp, grind =] theorem reluVec_apply {n : Type*} (v : n → ℝ) (i : n) :
-    reluVec v i = relu (v i) := rfl
+    reluVec v i = relu (v i) := by rfl
 
 /-- Positive homogeneity of `reluVec`. -/
 theorem reluVec_smul_nonneg {n : Type*} {α : ℝ} (hα : 0 ≤ α) (v : n → ℝ) :
@@ -330,7 +330,7 @@ def gcnLayer {I : Type*} [Fintype I] {d_in d_out : ℕ}
 theorem gcnLayer_def {I : Type*} [Fintype I] {d_in d_out : ℕ}
     (Ahat : Matrix I I ℝ) (W : Matrix (Fin d_in) (Fin d_out) ℝ)
     (X : Matrix I (Fin d_in) ℝ) :
-    gcnLayer Ahat W X = reluMatrix (Ahat * X * W) := rfl
+    gcnLayer Ahat W X = reluMatrix (Ahat * X * W) := by rfl
 
 /-- Residual graph convolutional layer `Res-GCONV(X) = ReLU(X U + Â X W)`. -/
 def resGConvLayer {I : Type*} [Fintype I] {d : ℕ}
@@ -342,7 +342,7 @@ def resGConvLayer {I : Type*} [Fintype I] {d : ℕ}
 theorem resGConvLayer_def {I : Type*} [Fintype I] {d : ℕ}
     (Ahat : Matrix I I ℝ) (U W : Matrix (Fin d) (Fin d) ℝ)
     (X : Matrix I (Fin d) ℝ) :
-    resGConvLayer Ahat U W X = reluMatrix (X * U + Ahat * X * W) := rfl
+    resGConvLayer Ahat U W X = reluMatrix (X * U + Ahat * X * W) := by rfl
 
 /-- Positive homogeneity of `resGConvLayer` with respect to the node-feature matrix `X`. -/
 theorem resGConvLayer_smul_nonneg {I : Type*} [Fintype I] {d : ℕ}
@@ -368,6 +368,15 @@ structure MLP2Layer (d_in h d_out : ℕ) where
 def MLP2Layer.IsZeroBias {d_in h d_out : ℕ} (mlp : MLP2Layer d_in h d_out) : Prop :=
   mlp.b₁ = 0 ∧ mlp.b₂ = 0
 
+/-- Definitional expansion of `MLP2Layer.IsZeroBias`. -/
+theorem MLP2Layer.isZeroBias_def {d_in h d_out : ℕ} (mlp : MLP2Layer d_in h d_out) :
+    mlp.IsZeroBias ↔ mlp.b₁ = 0 ∧ mlp.b₂ = 0 := by rfl
+
+/-- Characterization of `MLP2Layer.IsZeroBias`. -/
+@[grind =] theorem MLP2Layer.isZeroBias_iff {d_in h d_out : ℕ}
+    {mlp : MLP2Layer d_in h d_out} :
+    mlp.IsZeroBias ↔ mlp.b₁ = 0 ∧ mlp.b₂ = 0 := by rfl
+
 /-- Forward evaluation of a 2-layer MLP on a single feature vector `x : Fin d_in → ℝ`. -/
 def mlp2Eval {d_in h d_out : ℕ} (mlp : MLP2Layer d_in h d_out) (x : Fin d_in → ℝ) :
     Fin d_out → ℝ :=
@@ -375,7 +384,7 @@ def mlp2Eval {d_in h d_out : ℕ} (mlp : MLP2Layer d_in h d_out) (x : Fin d_in �
 
 /-- Definitional expansion of `mlp2Eval`. -/
 theorem mlp2Eval_def {d_in h d_out : ℕ} (mlp : MLP2Layer d_in h d_out) (x : Fin d_in → ℝ) :
-    mlp2Eval mlp x = reluVec (x ᵥ* mlp.W₁ + mlp.b₁) ᵥ* mlp.W₂ + mlp.b₂ := rfl
+    mlp2Eval mlp x = reluVec (x ᵥ* mlp.W₁ + mlp.b₁) ᵥ* mlp.W₂ + mlp.b₂ := by rfl
 
 /-- Positive homogeneity of a zero-bias 2-layer MLP on a single feature vector. -/
 theorem mlp2Eval_smul_nonneg_of_zero_bias {d_in h d_out : ℕ} {mlp : MLP2Layer d_in h d_out}
@@ -393,12 +402,12 @@ def mlp2RowWise {I : Type*} {d_in h d_out : ℕ} (mlp : MLP2Layer d_in h d_out)
 /-- Definitional expansion of `mlp2RowWise`. -/
 theorem mlp2RowWise_def {I : Type*} {d_in h d_out : ℕ} (mlp : MLP2Layer d_in h d_out)
     (X : Matrix I (Fin d_in) ℝ) :
-    mlp2RowWise mlp X = Matrix.of fun i ↦ mlp2Eval mlp (X i) := rfl
+    mlp2RowWise mlp X = Matrix.of fun i ↦ mlp2Eval mlp (X i) := by rfl
 
 /-- Entrywise evaluation of `mlp2RowWise`. -/
 @[simp, grind =] theorem mlp2RowWise_apply {I : Type*} {d_in h d_out : ℕ}
     (mlp : MLP2Layer d_in h d_out) (X : Matrix I (Fin d_in) ℝ) (i : I) (j : Fin d_out) :
-    mlp2RowWise mlp X i j = mlp2Eval mlp (X i) j := rfl
+    mlp2RowWise mlp X i j = mlp2Eval mlp (X i) j := by rfl
 
 /-- Positive homogeneity of row-wise zero-bias 2-layer MLP evaluation. -/
 theorem mlp2RowWise_smul_nonneg_of_zero_bias {I : Type*} {d_in h d_out : ℕ}
@@ -434,7 +443,7 @@ theorem applyResGConvLayers_def {I : Type*} [Fintype I] {d L : ℕ} (Ahat : Matr
     (layers : Fin L → Matrix (Fin d) (Fin d) ℝ × Matrix (Fin d) (Fin d) ℝ)
     (H₀ : Matrix I (Fin d) ℝ) :
     applyResGConvLayers Ahat layers H₀ =
-      Fin.foldl L (fun H ℓ ↦ resGConvLayer Ahat (layers ℓ).1 (layers ℓ).2 H) H₀ := rfl
+      Fin.foldl L (fun H ℓ ↦ resGConvLayer Ahat (layers ℓ).1 (layers ℓ).2 H) H₀ := by rfl
 
 /-- Positive homogeneity of stacked Res-GCONV layers. -/
 theorem applyResGConvLayers_smul_nonneg {I : Type*} [Fintype I] {d L : ℕ} (Ahat : Matrix I I ℝ)
@@ -474,7 +483,7 @@ theorem gnpBackbone_def {I : Type*} [Fintype I] {h d L : ℕ}
       WithLp.toLp 2 (fun i : I ↦
         mlp2RowWise arch.decoder
           (applyResGConvLayers Ahat arch.layers
-            (mlp2RowWise arch.encoder (Matrix.of fun i _ ↦ b i))) i 0) := rfl
+            (mlp2RowWise arch.encoder (Matrix.of fun i _ ↦ b i))) i 0) := by rfl
 
 /-- **Positive homogeneity of zero-bias GNP backbones**: when both the encoder and decoder MLPs
 have zero bias vectors, `gnpBackbone Ahat arch (α • b) = α • gnpBackbone Ahat arch b` for all
@@ -508,7 +517,7 @@ noncomputable def inputScale {I : Type*} [Fintype I] (b : EuclideanSpace ℝ I) 
 
 /-- Definitional expansion of `inputScale`. -/
 theorem inputScale_def {I : Type*} [Fintype I] (b : EuclideanSpace ℝ I) :
-    inputScale b = (Real.sqrt (Fintype.card I) / ‖b‖) • b := rfl
+    inputScale b = (Real.sqrt (Fintype.card I) / ‖b‖) • b := by rfl
 
 /-- Output back-scaling `s⁻¹(w) = (‖b‖₂ / √n) w` paired with input vector `b`. -/
 noncomputable def outputBackScale {I : Type*} [Fintype I] (b w : EuclideanSpace ℝ I) :
@@ -517,7 +526,7 @@ noncomputable def outputBackScale {I : Type*} [Fintype I] (b w : EuclideanSpace 
 
 /-- Definitional expansion of `outputBackScale`. -/
 theorem outputBackScale_def {I : Type*} [Fintype I] (b w : EuclideanSpace ℝ I) :
-    outputBackScale b w = (‖b‖ / Real.sqrt (Fintype.card I)) • w := rfl
+    outputBackScale b w = (‖b‖ / Real.sqrt (Fintype.card I)) • w := by rfl
 
 /-- Scale-equivariant operator wrapper `b ↦ s⁻¹(F(s(b)))` around an operator `F` on `ℝ^I`. -/
 noncomputable def scaleEquivariantOperator {I : Type*} [Fintype I]
@@ -528,7 +537,7 @@ noncomputable def scaleEquivariantOperator {I : Type*} [Fintype I]
 /-- Definitional expansion of `scaleEquivariantOperator`. -/
 theorem scaleEquivariantOperator_def {I : Type*} [Fintype I]
     (F : EuclideanSpace ℝ I → EuclideanSpace ℝ I) (b : EuclideanSpace ℝ I) :
-    scaleEquivariantOperator F b = outputBackScale b (F (inputScale b)) := rfl
+    scaleEquivariantOperator F b = outputBackScale b (F (inputScale b)) := by rfl
 
 /-- Full scale-equivariant Graph Neural Preconditioner `M(b) = s⁻¹(GNN(Â, s(b)))`. -/
 noncomputable def gnpPreconditioner {I : Type*} [Fintype I] [Nonempty I]
@@ -540,7 +549,7 @@ noncomputable def gnpPreconditioner {I : Type*} [Fintype I] [Nonempty I]
 theorem gnpPreconditioner_def {I : Type*} [Fintype I] [Nonempty I]
     (A : Matrix I I ℝ) {h d L : ℕ} (arch : GNPArchitecture h d L) :
     gnpPreconditioner A arch =
-      scaleEquivariantOperator (gnpBackbone (normalizedAdjacency A) arch) := rfl
+      scaleEquivariantOperator (gnpBackbone (normalizedAdjacency A) arch) := by rfl
 
 /-- For every nonzero `b ∈ ℝ^I`, `s(b)` lies on the sphere of radius `√n`. -/
 theorem norm_inputScale_eq_sqrt_card {I : Type*} [Fintype I]
@@ -705,7 +714,7 @@ noncomputable def relativeResidual {I : Type*} [Fintype I] [DecidableEq I] (A : 
 /-- Definitional expansion of `relativeResidual`. -/
 theorem relativeResidual_def {I : Type*} [Fintype I] [DecidableEq I] (A : Matrix I I ℝ)
     (b x : EuclideanSpace ℝ I) :
-    relativeResidual A b x = ‖b - A.toEuclideanLin x‖ / ‖b‖ := rfl
+    relativeResidual A b x = ‖b - A.toEuclideanLin x‖ / ‖b‖ := by rfl
 
 /-- Area under the base-10 logarithmic relative residual curve with respect to iteration count,
 `Iter-AUC = ∑_{i=0}^{iters} (log₁₀ r_i - log₁₀ rtol)`. -/
@@ -715,7 +724,7 @@ noncomputable def iterAUC (r : ℕ → ℝ) (rtol : ℝ) (iters : ℕ) : ℝ :=
 /-- Definitional expansion of `iterAUC`. -/
 theorem iterAUC_def (r : ℕ → ℝ) (rtol : ℝ) (iters : ℕ) :
     iterAUC r rtol iters =
-      ∑ i ∈ Finset.range (iters + 1), (Real.logb 10 (r i) - Real.logb 10 rtol) := rfl
+      ∑ i ∈ Finset.range (iters + 1), (Real.logb 10 (r i) - Real.logb 10 rtol) := by rfl
 
 /-- Area under the base-10 logarithmic relative residual curve with respect to elapsed time,
 `Time-AUC = ∫_0^T (log₁₀ r(t) - log₁₀ rtol) dt`. -/
@@ -724,7 +733,7 @@ noncomputable def timeAUC (r : ℝ → ℝ) (rtol T : ℝ) : ℝ :=
 
 /-- Definitional expansion of `timeAUC`. -/
 theorem timeAUC_def (r : ℝ → ℝ) (rtol T : ℝ) :
-    timeAUC r rtol T = ∫ t in (0 : ℝ)..T, (Real.logb 10 (r t) - Real.logb 10 rtol) := rfl
+    timeAUC r rtol T = ∫ t in (0 : ℝ)..T, (Real.logb 10 (r t) - Real.logb 10 rtol) := by rfl
 
 /-- Right-endpoint quadrature approximation to `Time-AUC` over timestamps `t_0, …, t_iters`,
 `∑_{i=1}^{iters} (log₁₀ r_i - log₁₀ rtol) (t_i - t_{i-1})`. -/
@@ -735,7 +744,7 @@ noncomputable def timeAUCApprox (r : ℕ → ℝ) (t : ℕ → ℝ) (rtol : ℝ)
 theorem timeAUCApprox_def (r : ℕ → ℝ) (t : ℕ → ℝ) (rtol : ℝ) (iters : ℕ) :
     timeAUCApprox r t rtol iters =
       ∑ i ∈ Finset.Icc 1 iters,
-        (Real.logb 10 (r i) - Real.logb 10 rtol) * (t i - t (i - 1)) := rfl
+        (Real.logb 10 (r i) - Real.logb 10 rtol) * (t i - t (i - 1)) := by rfl
 
 /-- Nonnegativity of `iterAUC` whenever `0 < rtol` and all recorded relative residuals satisfy
 `rtol ≤ r i` for `i ≤ iters`. -/

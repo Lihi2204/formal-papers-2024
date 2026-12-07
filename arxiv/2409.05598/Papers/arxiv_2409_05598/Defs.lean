@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tomoyuki Obuchi, Toshiyuki Tanaka, "When
    resampling/reweighting improves feature learning in imbalanced classification?: A toy-model
-   study", arXiv:2409.05598 (v1), https://arxiv.org/abs/2409.05598v1. Original paper copyright (c)
+   study", arXiv:2409.05598 (v2), https://arxiv.org/abs/2409.05598v2. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -343,7 +343,6 @@ lemma isSymmetricLoss_crossEntropy (M : ℝ → ℝ) :
 noncomputable def singleArgLoss (ℓ : ℝ → Bool → ℝ) (h : ℝ) : ℝ :=
   ℓ h true
 
-@[simp]
 lemma singleArgLoss_def (ℓ : ℝ → Bool → ℝ) (h : ℝ) :
     singleArgLoss ℓ h = ℓ h true := by rfl
 
@@ -353,7 +352,7 @@ lemma IsSymmetricLoss.eq_singleArgLoss {ℓ : ℝ → Bool → ℝ} (hℓ : IsSy
   cases y
   · simp only [labelSign_false, neg_one_mul, singleArgLoss_def]
     exact (hℓ h false).symm
-  · simp
+  · simp [singleArgLoss_def]
 
 /-- Zero-one loss with perceptron `ℓ_{01pe}(h, y) = (1 - sgn(y h)) / 2`. -/
 noncomputable def zeroOnePerceptronLoss (h : ℝ) (y : Bool) : ℝ :=
@@ -405,7 +404,7 @@ lemma contDiff_singleArg_crossEntropyLogistic :
     ContDiff ℝ (⊤ : ℕ∞) (singleArgLoss crossEntropyLogisticLoss) := by
   have hfn : singleArgLoss crossEntropyLogisticLoss =
       fun h : ℝ ↦ -h + Real.log (2 * Real.cosh h) := by
-    ext h; simp [crossEntropyLogisticLoss_def]
+    ext h; simp [singleArgLoss_def, crossEntropyLogisticLoss_def]
   rw [hfn]
   refine ContDiff.add contDiff_id.neg ?_
   refine ContDiff.log (contDiff_const.mul Real.contDiff_cosh) fun x ↦ ?_
@@ -415,7 +414,7 @@ lemma deriv_singleArg_crossEntropyLogistic (h : ℝ) :
     deriv (singleArgLoss crossEntropyLogisticLoss) h = -(1 - Real.tanh h) := by
   have hfn : singleArgLoss crossEntropyLogisticLoss =
       fun x : ℝ ↦ -x + Real.log (2 * Real.cosh x) := by
-    ext x; simp [crossEntropyLogisticLoss_def]
+    ext x; simp [singleArgLoss_def, crossEntropyLogisticLoss_def]
   rw [hfn]
   have hd1 : HasDerivAt (fun x : ℝ ↦ -x) (-1) h := (hasDerivAt_id h).neg
   have hd2 : HasDerivAt (fun x : ℝ ↦ 2 * Real.cosh x) (2 * Real.sinh h) h :=

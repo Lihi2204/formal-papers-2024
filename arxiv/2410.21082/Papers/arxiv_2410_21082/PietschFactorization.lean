@@ -60,7 +60,7 @@ Formalization of Section 3 of R. Arnau, E. A. Sánchez Pérez, and S. Sanjuan,
 None.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Set Topology
 open scoped CompactlySupported ENNReal NNReal
@@ -595,6 +595,7 @@ theorem memLp_dist_subtype
 
 /-- The distance embedding $i_d : M \to L^p(\mu)$ sending $x \in M$ to the $\mu$-equivalence
 class of $w \mapsto d(x, w)$ (`arXiv:2410.21082v1`, line 416). -/
+@[expose]
 noncomputable def eccentricDistLpMap
     {M : Type*} [MetricSpace M] {K : Set M} (hK : IsCompact K)
     {_ : MeasurableSpace K} [BorelSpace K] (p : ℝ≥0∞) (μ : Measure K) [IsFiniteMeasure μ]

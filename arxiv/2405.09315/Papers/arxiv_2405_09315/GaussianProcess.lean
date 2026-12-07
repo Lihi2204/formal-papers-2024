@@ -29,9 +29,9 @@ import Mathlib.Probability.Independence.Integration
 /-!
 # Hilbert Space-Valued Gaussian Processes and Operator-Valued Kernels
 
-Formalizes the second half of Section 2 (Theorem 2.3, Definition 2.5, and Theorem 2.6
-`\label{thm:c3}`) of Palle E. T. Jorgensen and James Tian, *Operator-Valued Kernels, Machine
-Learning, and Dynamical Systems* (`arXiv:2405.09315`):
+Formalizes the second half of Section 2 (Theorem 2.3, Definition 2.5, and Theorem 2.6) of
+Palle E. T. Jorgensen and James Tian, *Operator-Valued Kernels, Machine Learning, and Dynamical
+Systems* (`arXiv:2405.09315`):
 
 1. **Canonical i.i.d. standard Gaussian probability space (`StdGaussianSpace`,
    `stdGaussianMeasure`, `stdNormalCoord`)**: constructs $\Omega = \mathbb{R}^\iota$ equipped with
@@ -39,15 +39,15 @@ Learning, and Dynamical Systems* (`arXiv:2405.09315`):
    coordinate projections $Z_i(\omega) = \omega(i)$ are independent $N(0, 1)$ random variables with
    $\mathbb{E}[Z_i] = 0$ and $\mathbb{E}[Z_i Z_j] = \delta_{i, j}$.
 2. **Orthogonal $L^2(\Omega, \mathbb{P}; H)$ Gaussian series (`gaussianSeries`)**: for any
-   square-summable family $(v_i)_{i \in \iota}$ in a separable complex Hilbert space $H$, proves
+   square-summable family $(v_i)_{i \in \iota}$ in a complex Hilbert space $H$, proves
    convergence of $\sum_i Z_i v_i$ in $L^2(\Omega, \mathbb{P}; H)$ via Hilbert-space orthogonality
    (`OrthogonalFamily.summable_of_lp`), establishing zero mean, the Parseval covariance formula,
    and Gaussianity of finite-dimensional marginals via characteristic functions.
 3. **Gaussian process realization of operator-valued kernels (`gaussianKernelProcess`)**: given
    an orthonormal basis $(\varphi_i)_{i \in \iota}$ of $H_{\tilde{K}}$, defines
-   $W(t) = \sum_i (V(t)^* \varphi_i) Z_i$ (`\eqref{eq:d8}`), proves Theorem 2.6 (`\label{thm:c3}`,
-   `\eqref{eq:d9}`) and the rank-one Bochner integral identity
-   $K(s, t) = \int_\Omega |W(s)\rangle\langle W(t)| \, d\mathbb{P}$ (`\eqref{eq:b6}`), together
+   $W(t) = \sum_i (V(t)^* \varphi_i) Z_i$ (Eq. (2.8)), proves Theorem 2.6 (Eq. (2.9)) and the
+   rank-one Bochner integral identity
+   $K(s, t) = \int_\Omega |W(s)\rangle\langle W(t)| \, d\mathbb{P}$ (Eq. (2.6)), together
    with trace-class and finite-dimensional unconditional existence, the converse covariance kernel
    theorem, and unconditional cylindrical realization (`cylindricalGaussianKernelProcess`) for
    arbitrary Hilbert spaces.
@@ -64,7 +64,7 @@ Learning, and Dynamical Systems* (`arXiv:2405.09315`):
   $\mathbb{E}[\langle a, W(s) \rangle \langle W(t), c \rangle] = \langle a, K(s, t) c \rangle$
   (Theorem 2.6).
 - `Papers.arxiv_2405_09315.integral_rankOne_gaussianKernelProcess`: Bochner integral identity
-  $K(s, t) = \int_\Omega |W(s)\rangle\langle W(t)| \, d\mathbb{P}$ (Theorem 2.3, `\eqref{eq:b6}`).
+  $K(s, t) = \int_\Omega |W(s)\rangle\langle W(t)| \, d\mathbb{P}$ (Theorem 2.3, Eq. (2.6)).
 - `Papers.arxiv_2405_09315.exists_gaussianKernelProcess_of_traceClass`: unconditional existence
   when $K(s, s)$ is trace-class.
 - `Papers.arxiv_2405_09315.exists_gaussianKernelProcess_of_finiteDimensional`: unconditional
@@ -76,10 +76,10 @@ Learning, and Dynamical Systems* (`arXiv:2405.09315`):
 ## Source correspondence
 
 - `cp.tex`:
-  - Eq. `\eqref{eq:d8}`: `StdGaussianSpace`, `stdGaussianMeasure`, `gaussianKernelProcess`.
-  - Theorem 2.6 (`\label{thm:c3}`, eq. `\eqref{eq:d9}`): `integral_inner_gaussianKernelProcess`,
+  - Eq. (2.8): `StdGaussianSpace`, `stdGaussianMeasure`, `gaussianKernelProcess`.
+  - Theorem 2.6 (Eq. (2.9)): `integral_inner_gaussianKernelProcess`,
     `isGaussianProcess_gaussianKernelProcess`, `integral_gaussianKernelProcess_eq_zero`.
-  - Theorem 2.3 (eq. `\eqref{eq:b6}`): `integral_rankOne_gaussianKernelProcess`,
+  - Theorem 2.3 (Eq. (2.6)): `integral_rankOne_gaussianKernelProcess`,
     `exists_gaussianKernelProcess_of_traceClass`,
     `exists_gaussianKernelProcess_of_finiteDimensional`,
     `isOpPosDefKernel_of_gaussianProcess`.
@@ -93,7 +93,7 @@ Learning, and Dynamical Systems* (`arXiv:2405.09315`):
   (`cylindricalGaussianKernelProcess`). See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -108,19 +108,22 @@ universe w
 
 /-- Canonical probability space `ℝ^ι` carrying an i.i.d. family of standard real Gaussian random
 variables indexed by `ι`. -/
+@[nolint defsWithUnderscore]
 abbrev StdGaussianSpace (ι : Type w) : Type w := ι → ℝ
 
 /-- Infinite product measure `⨂_{i : ι} N(0, 1)` on `StdGaussianSpace ι`. -/
+@[nolint defsWithUnderscore]
 def stdGaussianMeasure (ι : Type w) : Measure (StdGaussianSpace ι) :=
   Measure.infinitePi (fun _ : ι ↦ gaussianReal 0 1)
 
 /-- The `i`-th standard normal coordinate `ω ↦ ω i` on `StdGaussianSpace ι`. -/
+@[nolint defsWithUnderscore]
 def stdNormalCoord {ι : Type w} (i : ι) (ω : StdGaussianSpace ι) : ℝ :=
   ω i
 
 @[simp, grind =]
 theorem stdNormalCoord_apply {ι : Type w} (i : ι) (ω : StdGaussianSpace ι) :
-    stdNormalCoord i ω = ω i :=
+    stdNormalCoord i ω = ω i := by
   rfl
 
 /-- `stdGaussianMeasure ι` is a probability measure. -/
@@ -204,6 +207,7 @@ theorem integral_stdNormalCoord_complex_mul {ι : Type w} [DecidableEq ι] (i j 
   split_ifs <;> simp
 
 /-- `stdNormalCoord i` embedded into `Lp ℝ 2 (stdGaussianMeasure ι)`. -/
+@[nolint defsWithUnderscore]
 def stdNormalCoordLp {ι : Type w} (i : ι) : Lp ℝ 2 (stdGaussianMeasure ι) :=
   (memLp_stdNormalCoord i).toLp (stdNormalCoord i)
 
@@ -260,7 +264,6 @@ universe v w
 
 variable {ι : Type w} {H : Type v}
   [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-  [MeasurableSpace H] [BorelSpace H] [SecondCountableTopology H]
 
 private def stdGaussianIntegralCLM (𝕜 : Type*) [RCLike 𝕜] {E : Type*}
     [NormedAddCommGroup E] [NormedSpace 𝕜 E] [NormedSpace ℝ E]
@@ -294,11 +297,12 @@ theorem memLp_stdNormalCoord_smul (i : ι) (x : H) :
   have hmul : MemLp (fun ω ↦ ‖stdNormalCoord i ω‖ * ‖x‖) 2 (stdGaussianMeasure ι) :=
     (memLp_stdNormalCoord i).norm.mul_const ‖x‖
   refine MemLp.mono' hmul ?_ (Filter.Eventually.of_forall fun ω ↦ ?_)
-  · exact ((Complex.measurable_ofReal.comp
-      (measurable_stdNormalCoord i)).smul_const x).aestronglyMeasurable
+  · exact (Complex.continuous_ofReal.smul continuous_const).comp_aestronglyMeasurable
+      (measurable_stdNormalCoord i).aestronglyMeasurable
   · rw [norm_smul, Complex.norm_real]
 
 /-- The `i`-th term `ω ↦ (Z_i(ω) : ℂ) • x` embedded into `Lp H 2 (stdGaussianMeasure ι)`. -/
+@[nolint defsWithUnderscore]
 def gaussianTermLp (i : ι) (x : H) : Lp H 2 (stdGaussianMeasure ι) :=
   (memLp_stdNormalCoord_smul i x).toLp (fun ω ↦ (stdNormalCoord i ω : ℂ) • x)
 
@@ -355,10 +359,12 @@ theorem summable_gaussianTermLp {v : ι → H} (hv : Summable (fun i ↦ ‖v i�
   exact horth.summable_of_lp ⟨f, hf⟩
 
 /-- The `L²(stdGaussianMeasure ι; H)` sum `∑' i, Z_i v_i`. -/
+@[nolint defsWithUnderscore]
 def gaussianSeriesLp (v : ι → H) : Lp H 2 (stdGaussianMeasure ι) :=
   ∑' i, gaussianTermLp i (v i)
 
 /-- A concrete measurable representative `StdGaussianSpace ι → H` of `gaussianSeriesLp v`. -/
+@[nolint defsWithUnderscore]
 def gaussianSeries (v : ι → H) : StdGaussianSpace ι → H :=
   gaussianSeriesLp v
 
@@ -598,7 +604,8 @@ private lemma integral_finset_sum' {α E ι' : Type*} {m : MeasurableSpace α} {
 
 /-- Any family of `L²`-convergent Gaussian series `s ↦ gaussianSeries (v s)` is a genuine
 `H`-valued Gaussian process (`ProbabilityTheory.IsGaussianProcess`) over `ℝ`. -/
-theorem isGaussianProcess_gaussianSeries {S : Type*} (v : S → ι → H)
+theorem isGaussianProcess_gaussianSeries [MeasurableSpace H] [BorelSpace H]
+    {S : Type*} (v : S → ι → H)
     (hv : ∀ s, Summable (fun i ↦ ‖v s i‖ ^ 2)) :
     IsGaussianProcess (fun s ↦ gaussianSeries (v s)) (stdGaussianMeasure ι) := by
   classical
@@ -609,291 +616,319 @@ theorem isGaussianProcess_gaussianSeries {S : Type*} (v : S → ι → H)
   let Y : StdGaussianSpace ι → E := fun ω ↦ I.restrict (fun x ↦ gaussianSeries (v x) ω)
   have hY_meas : Measurable Y :=
     measurable_pi_iff.mpr fun s ↦ (Lp.stronglyMeasurable (gaussianSeriesLp (v s.1))).measurable
-  rw [hasGaussianLaw_iff_charFunDual_map_eq hY_meas.aemeasurable]
-  intro L
-  let L_s (s : I) : H →L[ℝ] ℝ :=
-    L.comp (ContinuousLinearMap.single ℝ (fun _ : I ↦ H) s)
-  have hL_apply (x : E) : L x = ∑ s : I, L_s s (x s) := by
-    have hx : x = ∑ s : I, Pi.single s (x s) := (Finset.univ_sum_single x).symm
-    conv_lhs => rw [hx, map_sum]
-    rfl
-  let c : ι → ℝ := fun i ↦ ∑ s : I, L_s s (v s.1 i)
-  have hc_summable : Summable (fun i ↦ c i ^ 2) := by
-    have hbound (i : ι) : c i ^ 2 ≤ (I.card : ℝ) * ∑ s : I, ‖L_s s‖ ^ 2 * ‖v s.1 i‖ ^ 2 := by
-      calc c i ^ 2 = (∑ s : I, L_s s (v s.1 i)) ^ 2 := rfl
-        _ ≤ (I.card : ℝ) * ∑ s : I, L_s s (v s.1 i) ^ 2 := by
-          simpa using
-            sq_sum_le_card_mul_sum_sq (s := Finset.univ) (f := fun s : I ↦ L_s s (v s.1 i))
-        _ ≤ (I.card : ℝ) * ∑ s : I, ‖L_s s‖ ^ 2 * ‖v s.1 i‖ ^ 2 := by
-          refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun s _ ↦ ?_) (Nat.cast_nonneg _)
-          rw [← mul_pow]
-          have hnorm_le : |L_s s (v s.1 i)| ≤ ‖L_s s‖ * ‖v s.1 i‖ := by
-            rw [← Real.norm_eq_abs]
-            exact (L_s s).le_opNorm (v s.1 i)
-          have hsq := (sq_le_sq₀ (abs_nonneg (L_s s (v s.1 i))) (by positivity)).mpr hnorm_le
-          rwa [sq_abs] at hsq
-    refine Summable.of_nonneg_of_le (fun _ ↦ sq_nonneg _) hbound ?_
-    exact (summable_sum fun s _ ↦ (hv s.1).mul_left (‖L_s s‖ ^ 2)).mul_left (I.card : ℝ)
-  let phiLp : Lp ℝ 2 P :=
-    ∑ s : I, ((L_s s).compLpL 2 P) (gaussianSeriesLp (v s.1))
-  have hphi_ae : (fun ω ↦ L (Y ω)) =ᵐ[P] phiLp := by
-    have hterm_ae (s : I) :
-        (fun ω ↦ L_s s (gaussianSeries (v s.1) ω)) =ᵐ[P]
-          ((L_s s).compLpL 2 P) (gaussianSeriesLp (v s.1)) := by
-      filter_upwards [(L_s s).coeFn_compLpL (gaussianSeriesLp (v s.1))] with ω hω
-      rw [hω]
+  have hL_meas (L : StrongDual ℝ E) : Measurable L := by
+    let L_s (s : I) : H →L[ℝ] ℝ :=
+      L.comp (ContinuousLinearMap.single ℝ (fun _ : I ↦ H) s)
+    have hL_eq : (L : E → ℝ) = fun x ↦ ∑ s : I, L_s s (x s) := by
+      ext x
+      have hx : x = ∑ s : I, Pi.single s (x s) := (Finset.univ_sum_single x).symm
+      conv_lhs => rw [hx, map_sum]
       rfl
-    have hall :
-        (fun ω ↦ ∑ s : I, L_s s (gaussianSeries (v s.1) ω)) =ᵐ[P]
-          fun ω ↦ ∑ s : I, ((L_s s).compLpL 2 P) (gaussianSeriesLp (v s.1)) ω :=
-      eventuallyEq_finset_sum (Finset.univ : Finset I) fun s _ ↦ hterm_ae s
-    have hlp_sum := lp_coeFn_finset_sum (Finset.univ : Finset I)
-      (fun s : I ↦ ((L_s s).compLpL 2 P) (gaussianSeriesLp (v s.1)))
-    filter_upwards [hall, hlp_sum] with ω h1 h2
-    rw [hL_apply]
-    change ∑ s : I, L_s s (gaussianSeries (v s.1) ω) = phiLp ω
-    rw [h1, h2]
-  have hphiLp_eq : phiLp = ∑' i, c i • stdNormalCoordLp i := by
-    have hterm_point (s : I) (i : ι) :
-        ((L_s s).compLpL 2 P) (gaussianTermLp i (v s.1 i)) =
-          L_s s (v s.1 i) • stdNormalCoordLp i := by
-      ext1
-      filter_upwards [(L_s s).coeFn_compLpL (gaussianTermLp i (v s.1 i)),
-        (memLp_stdNormalCoord_smul i (v s.1 i)).coeFn_toLp,
-        Lp.coeFn_smul (L_s s (v s.1 i)) (stdNormalCoordLp i),
-        (memLp_stdNormalCoord i).coeFn_toLp] with ω h1 h2 hsmul h3
-      rw [h1, gaussianTermLp, h2, hsmul, Pi.smul_apply, stdNormalCoordLp, h3]
-      have hreal_smul : (stdNormalCoord i ω : ℂ) • v s.1 i = stdNormalCoord i ω • v s.1 i := by
-        rw [Complex.coe_smul]
-      rw [hreal_smul, map_smul, smul_eq_mul, mul_comm, smul_eq_mul]
-    have hterm_s (s : I) :
-        ((L_s s).compLpL 2 P) (gaussianSeriesLp (v s.1)) =
-          ∑' i, L_s s (v s.1 i) • stdNormalCoordLp i := by
-      rw [gaussianSeriesLp, (((L_s s).compLpL 2 P)).map_tsum
-        (summable_gaussianTermLp (hv s.1))]
-      simp_rw [hterm_point]
-    have hsum_s (s : I) : Summable (fun i ↦ L_s s (v s.1 i) • stdNormalCoordLp i) := by
-      simp_rw [← hterm_point s]
-      exact (((L_s s).compLpL 2 P)).summable (summable_gaussianTermLp (hv s.1))
-    simp_rw [phiLp, hterm_s]
-    rw [← Summable.tsum_finsetSum (fun s _ ↦ hsum_s s)]
-    refine tsum_congr fun i ↦ ?_
-    rw [← Finset.sum_smul]
-  let S_F (F : Finset ι) (ω : StdGaussianSpace ι) : ℝ := ∑ i ∈ F, c i * stdNormalCoord i ω
-  have hSF_gauss (F : Finset ι) : HasGaussianLaw (S_F F) P := by
-    have hind : iIndepFun (fun i : F ↦ stdNormalCoord i.1) P :=
-      (iIndepFun_stdNormalCoord ι).precomp Subtype.val_injective
-    have hjoint : HasGaussianLaw (fun ω (i : F) ↦ stdNormalCoord i.1 ω) P :=
-      hind.hasGaussianLaw fun i ↦ hasGaussianLaw_stdNormalCoord i.1
-    let linF : (F → ℝ) →L[ℝ] ℝ := ∑ i : F, (c i.1) • ContinuousLinearMap.proj i
-    have heqF : S_F F = linF ∘ (fun ω (i : F) ↦ stdNormalCoord i.1 ω) := by
-      ext ω
-      simp only [S_F, linF, Function.comp_apply, sum_apply,
-        smul_apply, ContinuousLinearMap.proj_apply, smul_eq_mul,
-        stdNormalCoord_apply]
-      exact (Finset.sum_attach F (fun i ↦ c i * ω i)).symm
-    rw [heqF]
-    exact hjoint.map linF
-  have hSF_mean (F : Finset ι) : ∫ ω, S_F F ω ∂P = 0 := by
-    simp only [S_F]
-    rw [integral_finset_sum' _ fun i _ ↦ (integrable_stdNormalCoord i).const_mul (c i)]
-    simp_rw [integral_const_mul, integral_stdNormalCoord, mul_zero, Finset.sum_const_zero]
-  have hSF_var (F : Finset ι) : Var[S_F F; P] = ∑ i ∈ F, c i ^ 2 := by
-    have hmem : MemLp (S_F F) 2 P := (hSF_gauss F).memLp_two
-    rw [variance_eq_integral hmem.aemeasurable, hSF_mean F]
-    simp only [sub_zero, S_F, sq, Finset.sum_mul_sum]
-    have hint1 :
-        ∫ ω, (∑ i ∈ F, ∑ j ∈ F, (c i * stdNormalCoord i ω) * (c j * stdNormalCoord j ω)) ∂P =
-          ∑ i ∈ F, ∑ j ∈ F, c i * c j * ∫ ω, stdNormalCoord i ω * stdNormalCoord j ω ∂P := by
-      rw [integral_finset_sum' _ fun i _ ↦ ?_]
-      · refine Finset.sum_congr rfl fun i _ ↦ ?_
-        rw [integral_finset_sum' _ fun j _ ↦ ?_]
-        · refine Finset.sum_congr rfl fun j _ ↦ ?_
+    rw [hL_eq]
+    exact Finset.measurable_sum Finset.univ fun s _ ↦
+      (L_s s).continuous.measurable.comp (measurable_pi_apply s)
+  have hchar_one (L : StrongDual ℝ E) :
+      charFun (P.map (fun ω ↦ L (Y ω))) 1 =
+        Complex.exp (- ((∑' i, (∑ s : I,
+          (L.comp (ContinuousLinearMap.single ℝ (fun _ : I ↦ H) s))
+            (v s.1 i)) ^ 2 : ℝ) : ℂ) / 2) := by
+    let L_s (s : I) : H →L[ℝ] ℝ :=
+      L.comp (ContinuousLinearMap.single ℝ (fun _ : I ↦ H) s)
+    have hL_apply (x : E) : L x = ∑ s : I, L_s s (x s) := by
+      have hx : x = ∑ s : I, Pi.single s (x s) := (Finset.univ_sum_single x).symm
+      conv_lhs => rw [hx, map_sum]
+      rfl
+    let c : ι → ℝ := fun i ↦ ∑ s : I, L_s s (v s.1 i)
+    have hc_summable : Summable (fun i ↦ c i ^ 2) := by
+      have hbound (i : ι) : c i ^ 2 ≤ (I.card : ℝ) * ∑ s : I, ‖L_s s‖ ^ 2 * ‖v s.1 i‖ ^ 2 := by
+        calc c i ^ 2 = (∑ s : I, L_s s (v s.1 i)) ^ 2 := rfl
+          _ ≤ (I.card : ℝ) * ∑ s : I, L_s s (v s.1 i) ^ 2 := by
+            simpa using
+              sq_sum_le_card_mul_sum_sq (s := Finset.univ) (f := fun s : I ↦ L_s s (v s.1 i))
+          _ ≤ (I.card : ℝ) * ∑ s : I, ‖L_s s‖ ^ 2 * ‖v s.1 i‖ ^ 2 := by
+            refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun s _ ↦ ?_) (Nat.cast_nonneg _)
+            rw [← mul_pow]
+            have hnorm_le : |L_s s (v s.1 i)| ≤ ‖L_s s‖ * ‖v s.1 i‖ := by
+              rw [← Real.norm_eq_abs]
+              exact (L_s s).le_opNorm (v s.1 i)
+            have hsq := (sq_le_sq₀ (abs_nonneg (L_s s (v s.1 i))) (by positivity)).mpr hnorm_le
+            rwa [sq_abs] at hsq
+      refine Summable.of_nonneg_of_le (fun _ ↦ sq_nonneg _) hbound ?_
+      exact (summable_sum fun s _ ↦ (hv s.1).mul_left (‖L_s s‖ ^ 2)).mul_left (I.card : ℝ)
+    let phiLp : Lp ℝ 2 P :=
+      ∑ s : I, ((L_s s).compLpL 2 P) (gaussianSeriesLp (v s.1))
+    have hphi_ae : (fun ω ↦ L (Y ω)) =ᵐ[P] phiLp := by
+      have hterm_ae (s : I) :
+          (fun ω ↦ L_s s (gaussianSeries (v s.1) ω)) =ᵐ[P]
+            ((L_s s).compLpL 2 P) (gaussianSeriesLp (v s.1)) := by
+        filter_upwards [(L_s s).coeFn_compLpL (gaussianSeriesLp (v s.1))] with ω hω
+        rw [hω]
+        rfl
+      have hall :
+          (fun ω ↦ ∑ s : I, L_s s (gaussianSeries (v s.1) ω)) =ᵐ[P]
+            fun ω ↦ ∑ s : I, ((L_s s).compLpL 2 P) (gaussianSeriesLp (v s.1)) ω :=
+        eventuallyEq_finset_sum (Finset.univ : Finset I) fun s _ ↦ hterm_ae s
+      have hlp_sum := lp_coeFn_finset_sum (Finset.univ : Finset I)
+        (fun s : I ↦ ((L_s s).compLpL 2 P) (gaussianSeriesLp (v s.1)))
+      filter_upwards [hall, hlp_sum] with ω h1 h2
+      rw [hL_apply]
+      change ∑ s : I, L_s s (gaussianSeries (v s.1) ω) = phiLp ω
+      rw [h1, h2]
+    have hphiLp_eq : phiLp = ∑' i, c i • stdNormalCoordLp i := by
+      have hterm_point (s : I) (i : ι) :
+          ((L_s s).compLpL 2 P) (gaussianTermLp i (v s.1 i)) =
+            L_s s (v s.1 i) • stdNormalCoordLp i := by
+        ext1
+        filter_upwards [(L_s s).coeFn_compLpL (gaussianTermLp i (v s.1 i)),
+          (memLp_stdNormalCoord_smul i (v s.1 i)).coeFn_toLp,
+          Lp.coeFn_smul (L_s s (v s.1 i)) (stdNormalCoordLp i),
+          (memLp_stdNormalCoord i).coeFn_toLp] with ω h1 h2 hsmul h3
+        rw [h1, gaussianTermLp, h2, hsmul, Pi.smul_apply, stdNormalCoordLp, h3]
+        have hreal_smul : (stdNormalCoord i ω : ℂ) • v s.1 i = stdNormalCoord i ω • v s.1 i := by
+          rw [Complex.coe_smul]
+        rw [hreal_smul, map_smul, smul_eq_mul, mul_comm, smul_eq_mul]
+      have hterm_s (s : I) :
+          ((L_s s).compLpL 2 P) (gaussianSeriesLp (v s.1)) =
+            ∑' i, L_s s (v s.1 i) • stdNormalCoordLp i := by
+        rw [gaussianSeriesLp, (((L_s s).compLpL 2 P)).map_tsum
+          (summable_gaussianTermLp (hv s.1))]
+        simp_rw [hterm_point]
+      have hsum_s (s : I) : Summable (fun i ↦ L_s s (v s.1 i) • stdNormalCoordLp i) := by
+        simp_rw [← hterm_point s]
+        exact (((L_s s).compLpL 2 P)).summable (summable_gaussianTermLp (hv s.1))
+      simp_rw [phiLp, hterm_s]
+      rw [← Summable.tsum_finsetSum (fun s _ ↦ hsum_s s)]
+      refine tsum_congr fun i ↦ ?_
+      rw [← Finset.sum_smul]
+    let S_F (F : Finset ι) (ω : StdGaussianSpace ι) : ℝ := ∑ i ∈ F, c i * stdNormalCoord i ω
+    have hSF_gauss (F : Finset ι) : HasGaussianLaw (S_F F) P := by
+      have hind : iIndepFun (fun i : F ↦ stdNormalCoord i.1) P :=
+        (iIndepFun_stdNormalCoord ι).precomp Subtype.val_injective
+      have hjoint : HasGaussianLaw (fun ω (i : F) ↦ stdNormalCoord i.1 ω) P :=
+        hind.hasGaussianLaw fun i ↦ hasGaussianLaw_stdNormalCoord i.1
+      let linF : (F → ℝ) →L[ℝ] ℝ := ∑ i : F, (c i.1) • ContinuousLinearMap.proj i
+      have heqF : S_F F = linF ∘ (fun ω (i : F) ↦ stdNormalCoord i.1 ω) := by
+        ext ω
+        simp only [S_F, linF, Function.comp_apply, sum_apply,
+          smul_apply, ContinuousLinearMap.proj_apply, smul_eq_mul,
+          stdNormalCoord_apply]
+        exact (Finset.sum_attach F (fun i ↦ c i * ω i)).symm
+      rw [heqF]
+      exact hjoint.map linF
+    have hSF_mean (F : Finset ι) : ∫ ω, S_F F ω ∂P = 0 := by
+      simp only [S_F]
+      rw [integral_finset_sum' _ fun i _ ↦ (integrable_stdNormalCoord i).const_mul (c i)]
+      simp_rw [integral_const_mul, integral_stdNormalCoord, mul_zero, Finset.sum_const_zero]
+    have hSF_var (F : Finset ι) : Var[S_F F; P] = ∑ i ∈ F, c i ^ 2 := by
+      have hmem : MemLp (S_F F) 2 P := (hSF_gauss F).memLp_two
+      rw [variance_eq_integral hmem.aemeasurable, hSF_mean F]
+      simp only [sub_zero, S_F, sq, Finset.sum_mul_sum]
+      have hint1 :
+          ∫ ω, (∑ i ∈ F, ∑ j ∈ F, (c i * stdNormalCoord i ω) * (c j * stdNormalCoord j ω)) ∂P =
+            ∑ i ∈ F, ∑ j ∈ F, c i * c j * ∫ ω, stdNormalCoord i ω * stdNormalCoord j ω ∂P := by
+        rw [integral_finset_sum' _ fun i _ ↦ ?_]
+        · refine Finset.sum_congr rfl fun i _ ↦ ?_
+          rw [integral_finset_sum' _ fun j _ ↦ ?_]
+          · refine Finset.sum_congr rfl fun j _ ↦ ?_
+            have hmul_eq :
+                (fun ω ↦ (c i * stdNormalCoord i ω) * (c j * stdNormalCoord j ω)) =
+                  fun ω ↦ (c i * c j) * (stdNormalCoord i ω * stdNormalCoord j ω) := by
+              ext ω; ring
+            rw [hmul_eq, integral_const_mul]
+          · have hmul_eq :
+                (fun ω ↦ (c i * stdNormalCoord i ω) * (c j * stdNormalCoord j ω)) =
+                  fun ω ↦ (c i * c j) * (stdNormalCoord i ω * stdNormalCoord j ω) := by
+              ext ω; ring
+            rw [hmul_eq]
+            exact ((memLp_stdNormalCoord i).integrable_mul (memLp_stdNormalCoord j)).const_mul _
+        · refine integrable_finset_sum' _ fun j _ ↦ ?_
           have hmul_eq :
-              (fun ω ↦ (c i * stdNormalCoord i ω) * (c j * stdNormalCoord j ω)) =
-                fun ω ↦ (c i * c j) * (stdNormalCoord i ω * stdNormalCoord j ω) := by
-            ext ω; ring
-          rw [hmul_eq, integral_const_mul]
-        · have hmul_eq :
               (fun ω ↦ (c i * stdNormalCoord i ω) * (c j * stdNormalCoord j ω)) =
                 fun ω ↦ (c i * c j) * (stdNormalCoord i ω * stdNormalCoord j ω) := by
             ext ω; ring
           rw [hmul_eq]
           exact ((memLp_stdNormalCoord i).integrable_mul (memLp_stdNormalCoord j)).const_mul _
-      · refine integrable_finset_sum' _ fun j _ ↦ ?_
-        have hmul_eq :
-            (fun ω ↦ (c i * stdNormalCoord i ω) * (c j * stdNormalCoord j ω)) =
-              fun ω ↦ (c i * c j) * (stdNormalCoord i ω * stdNormalCoord j ω) := by
-          ext ω; ring
-        rw [hmul_eq]
-        exact ((memLp_stdNormalCoord i).integrable_mul (memLp_stdNormalCoord j)).const_mul _
-    rw [hint1]
-    refine Finset.sum_congr rfl fun i hi ↦ ?_
-    rw [← Finset.add_sum_erase F _ hi]
-    have herase :
-        (∑ j ∈ F.erase i, c i * c j * ∫ ω, stdNormalCoord i ω * stdNormalCoord j ω ∂P) = 0 := by
-      refine Finset.sum_eq_zero fun j hj ↦ ?_
-      have hij : i ≠ j := (Finset.ne_of_mem_erase hj).symm
-      rw [integral_stdNormalCoord_mul, ite_eq_right_iff.mpr fun h ↦ absurd h hij, mul_zero]
-    rw [herase, add_zero, integral_stdNormalCoord_mul,
-      ite_eq_left_iff.mpr fun h ↦ absurd rfl h, mul_one]
-  have hSF_tendsto_lp :
-      Tendsto (fun F : Finset ι ↦ ∑ i ∈ F, c i • stdNormalCoordLp i) atTop (𝓝 phiLp) := by
-    rw [hphiLp_eq]
-    exact (summable_smul_stdNormalCoordLp hc_summable).hasSum
-  have hchar_tendsto :
-      Tendsto (fun F : Finset ι ↦ charFun (P.map (S_F F)) 1) atTop
-        (𝓝 (charFun (P.map (fun ω ↦ L (Y ω))) 1)) := by
-    rw [Metric.tendsto_atTop]
-    intro ε hε
-    have hnorm_tendsto :
-        Tendsto (fun F : Finset ι ↦ ‖phiLp - ∑ i ∈ F, c i • stdNormalCoordLp i‖) atTop (𝓝 0) :=
-      tendsto_iff_norm_sub_tendsto_zero.mp hSF_tendsto_lp |>.congr fun F ↦ norm_sub_rev _ _
-    obtain ⟨F₀, hF₀⟩ := (Metric.tendsto_atTop.mp hnorm_tendsto) ε hε
-    refine ⟨F₀, fun F hF ↦ ?_⟩
-    have hSF_ae : (S_F F : StdGaussianSpace ι → ℝ) =ᵐ[P]
-        (∑ i ∈ F, c i • stdNormalCoordLp i : Lp ℝ 2 P) := by
-      have hterm_ae (i : ι) :
-          (fun ω ↦ c i * stdNormalCoord i ω) =ᵐ[P] (c i • stdNormalCoordLp i : Lp ℝ 2 P) := by
-        filter_upwards [(memLp_stdNormalCoord i).coeFn_toLp,
-          Lp.coeFn_smul (c i) (stdNormalCoordLp i)] with ω hω hsmul
-        rw [hsmul, Pi.smul_apply, stdNormalCoordLp, hω, smul_eq_mul, mul_comm]
-      have hall :
-          (fun ω ↦ ∑ i ∈ F, c i * stdNormalCoord i ω) =ᵐ[P]
-            fun ω ↦ ∑ i ∈ F, (c i • stdNormalCoordLp i : Lp ℝ 2 P) ω :=
-        eventuallyEq_finset_sum F fun i _ ↦ hterm_ae i
-      have hlp_sum := lp_coeFn_finset_sum F (fun i : ι ↦ c i • stdNormalCoordLp i)
-      filter_upwards [hall, hlp_sum] with ω h1 h2
-      rw [h2]
-      exact h1
-    have hLY_meas : AEMeasurable (fun ω ↦ L (Y ω)) P :=
-      L.measurable.comp_aemeasurable hY_meas.aemeasurable
-    have hchar_meas :
-        AEStronglyMeasurable (fun x : ℝ ↦ Complex.exp ((1 : ℝ) * (x : ℂ) * Complex.I))
-          (P.map (fun ω ↦ L (Y ω))) :=
-      (Complex.continuous_exp.measurable.comp
-        ((measurable_const.mul Complex.measurable_ofReal).mul
-          measurable_const)).aestronglyMeasurable
-    have hchar_meas_SF :
-        AEStronglyMeasurable (fun x : ℝ ↦ Complex.exp ((1 : ℝ) * (x : ℂ) * Complex.I))
-          (P.map (S_F F)) :=
-      (Complex.continuous_exp.measurable.comp
-        ((measurable_const.mul Complex.measurable_ofReal).mul
-          measurable_const)).aestronglyMeasurable
-    have hchar_Y :
-        charFun (P.map (fun ω ↦ L (Y ω))) 1 =
-          ∫ ω, Complex.exp ((L (Y ω) : ℂ) * Complex.I) ∂P := by
-      rw [charFun_apply_real, integral_map hLY_meas hchar_meas]
-      simp
-    have hchar_SF :
-        charFun (P.map (S_F F)) 1 =
-          ∫ ω, Complex.exp ((S_F F ω : ℂ) * Complex.I) ∂P := by
-      rw [charFun_apply_real, integral_map (hSF_gauss F).aemeasurable hchar_meas_SF]
-      simp
-    have h_exp_meas (f : StdGaussianSpace ι → ℝ) (hf : AEMeasurable f P) :
-        AEStronglyMeasurable (fun ω ↦ Complex.exp ((f ω : ℂ) * Complex.I)) P :=
-      Complex.continuous_exp.measurable.comp_aemeasurable
-        ((Complex.continuous_ofReal.measurable.comp_aemeasurable hf).mul_const Complex.I)
-        |>.aestronglyMeasurable
-    rw [dist_eq_norm, hchar_SF, hchar_Y, ← integral_sub]
-    · calc ‖∫ ω, (Complex.exp ((S_F F ω : ℂ) * Complex.I) -
-              Complex.exp ((L (Y ω) : ℂ) * Complex.I)) ∂P‖
-          ≤ ∫ ω, ‖Complex.exp ((S_F F ω : ℂ) * Complex.I) -
-              Complex.exp ((L (Y ω) : ℂ) * Complex.I)‖ ∂P :=
-            norm_integral_le_integral_norm _
-        _ ≤ ∫ ω, ‖S_F F ω - L (Y ω)‖ ∂P := by
-          refine integral_mono_ae ?_ ?_ (Filter.Eventually.of_forall fun ω ↦ ?_)
-          · exact Integrable.of_bound
-              ((h_exp_meas (S_F F) (hSF_gauss F).aemeasurable).sub
-                (h_exp_meas (fun ω ↦ L (Y ω)) hLY_meas)).norm 2
-              (Filter.Eventually.of_forall fun ω ↦ by
-                rw [Real.norm_of_nonneg (norm_nonneg _)]
-                calc ‖Complex.exp ((S_F F ω : ℂ) * Complex.I) -
-                        Complex.exp ((L (Y ω) : ℂ) * Complex.I)‖
-                    ≤ ‖Complex.exp ((S_F F ω : ℂ) * Complex.I)‖ +
-                        ‖Complex.exp ((L (Y ω) : ℂ) * Complex.I)‖ := norm_sub_le _ _
-                  _ = 1 + 1 := by simp [Complex.norm_exp_ofReal_mul_I]
-                  _ = 2 := by norm_num)
-          · exact (((hSF_gauss F).integrable).sub
-              (memLp_one_iff_integrable.mp
-                (((Lp.memLp phiLp).ae_eq hphi_ae.symm).mono_exponent (by norm_num)))).norm
-          · exact norm_exp_ofReal_mul_I_sub_le (S_F F ω) (L (Y ω))
-        _ = ∫ ω, ‖(phiLp - ∑ i ∈ F, c i • stdNormalCoordLp i) ω‖ ∂P := by
-          refine integral_congr_ae ?_
-          filter_upwards [hphi_ae, hSF_ae,
-            Lp.coeFn_sub phiLp (∑ i ∈ F, c i • stdNormalCoordLp i)] with ω h1 h2 h3
-          rw [h3, Pi.sub_apply, norm_sub_rev, h1, h2]
-        _ ≤ ‖phiLp - ∑ i ∈ F, c i • stdNormalCoordLp i‖ := by
-          have h12 := ENNReal.toReal_mono (Lp.eLpNorm_ne_top _)
-            (eLpNorm_le_eLpNorm_of_exponent_le
-              (f := phiLp - ∑ i ∈ F, c i • stdNormalCoordLp i) (μ := P)
-              (by norm_num : (1 : ℝ≥0∞) ≤ 2))
-          rw [← Lp.norm_def,
-            eLpNorm_one_eq_lintegral_eNorm
-              (Lp.aestronglyMeasurable (phiLp - ∑ i ∈ F, c i • stdNormalCoordLp i)),
-            ← integral_norm_eq_lintegral_eNorm
-              (Lp.aestronglyMeasurable (phiLp - ∑ i ∈ F, c i • stdNormalCoordLp i))] at h12
-          exact h12
-        _ < ε := by
-          simpa [dist_zero_right] using hF₀ F hF
-    · exact Integrable.of_bound (h_exp_meas (S_F F) (hSF_gauss F).aemeasurable) 1
-        (Filter.Eventually.of_forall fun ω ↦ by simp [Complex.norm_exp_ofReal_mul_I])
-    · exact Integrable.of_bound (h_exp_meas (fun ω ↦ L (Y ω)) hLY_meas) 1
-        (Filter.Eventually.of_forall fun ω ↦ by simp [Complex.norm_exp_ofReal_mul_I])
-  have hchar_limit :
-      Tendsto (fun F : Finset ι ↦ charFun (P.map (S_F F)) 1) atTop
-        (𝓝 (Complex.exp (- ((∑' i, c i ^ 2 : ℝ) : ℂ) / 2))) := by
-    have hformula (F : Finset ι) :
-        charFun (P.map (S_F F)) 1 = Complex.exp (- ((∑ i ∈ F, c i ^ 2 : ℝ) : ℂ) / 2) := by
-      rw [(hSF_gauss F).charFun_map_eq]
-      simp only [RCLike.inner_apply, conj_trivial, mul_one]
-      rw [hSF_mean F, hSF_var F]
-      simp [neg_div]
-    simp_rw [hformula]
-    have hsum_tendsto :
-        Tendsto (fun F : Finset ι ↦ ∑ i ∈ F, c i ^ 2) atTop (𝓝 (∑' i, c i ^ 2)) :=
-      hc_summable.hasSum
-    exact Complex.continuous_exp.continuousAt.tendsto.comp
-      (((Complex.continuous_ofReal.continuousAt.tendsto.comp hsum_tendsto).neg).div_const 2)
-  have hchar_eq := tendsto_nhds_unique hchar_tendsto hchar_limit
-  have hchar_dual :
-      charFunDual (P.map Y) L = Complex.exp (- ((∑' i, c i ^ 2 : ℝ) : ℂ) / 2) := by
-    rw [charFunDual_eq_charFun_map_one, Measure.map_map L.measurable hY_meas]
-    exact hchar_eq
-  have hmean : P[L ∘ Y] = 0 := by
-    change ∫ ω, L (Y ω) ∂P = 0
-    rw [integral_congr_ae hphi_ae]
-    let expCLM := stdGaussianIntegralCLM ℝ (E := ℝ) ι
-    have hexp_apply (f : Lp ℝ 2 P) : expCLM f = ∫ ω, f ω ∂P := rfl
-    rw [← hexp_apply, hphiLp_eq, expCLM.map_tsum (summable_smul_stdNormalCoordLp hc_summable)]
-    have hterm (i : ι) : expCLM (c i • stdNormalCoordLp i) = 0 := by
-      rw [map_smul, hexp_apply, stdNormalCoordLp,
-        integral_congr_ae (memLp_stdNormalCoord i).coeFn_toLp,
-        integral_stdNormalCoord, smul_zero]
-    simp [hterm]
-  have hvar : Var[L ∘ Y; P] = ∑' i, c i ^ 2 := by
-    have hmem : MemLp (L ∘ Y) 2 P := (Lp.memLp phiLp).ae_eq hphi_ae.symm
-    rw [variance_eq_integral hmem.aemeasurable, hmean]
-    simp only [sub_zero, Function.comp_apply]
-    have hsq_ae : (fun ω ↦ L (Y ω) ^ 2) =ᵐ[P] fun ω ↦ ⟪phiLp ω, phiLp ω⟫_ℝ := by
-      filter_upwards [hphi_ae] with ω hω
-      rw [hω, RCLike.inner_apply, conj_trivial, sq]
-    rw [integral_congr_ae hsq_ae, ← MeasureTheory.L2.inner_def]
-    have hsum_lp := summable_smul_stdNormalCoordLp hc_summable
-    have hinner_i (i : ι) : ⟪stdNormalCoordLp i, phiLp⟫_ℝ = c i := by
-      rw [hphiLp_eq, ← innerSL_apply_apply, (innerSL ℝ (stdNormalCoordLp i)).map_tsum hsum_lp]
-      simp only [innerSL_apply_apply, inner_smul_right,
-        orthonormal_iff_ite.mp (orthonormal_stdNormalCoordLp ι) i, mul_ite, mul_one, mul_zero]
-      rw [tsum_ite_eq']
-    have h_eq_tsum : ⟪phiLp, phiLp⟫_ℝ = ⟪∑' i, c i • stdNormalCoordLp i, phiLp⟫_ℝ := by
-      nth_rw 1 [hphiLp_eq]
-    rw [h_eq_tsum, ← innerSL_apply_apply, ← ContinuousLinearMap.flip_apply,
-      ((innerSL ℝ).flip phiLp).map_tsum hsum_lp]
-    refine tsum_congr fun i ↦ ?_
-    simp only [ContinuousLinearMap.flip_apply, innerSL_apply_apply, inner_smul_left,
-      conj_trivial, hinner_i i, sq]
-  rw [hchar_dual, hmean, hvar]
-  simp only [Complex.ofReal_zero, zero_mul, zero_sub, neg_div]
+      rw [hint1]
+      refine Finset.sum_congr rfl fun i hi ↦ ?_
+      rw [← Finset.add_sum_erase F _ hi]
+      have herase :
+          (∑ j ∈ F.erase i, c i * c j * ∫ ω, stdNormalCoord i ω * stdNormalCoord j ω ∂P) = 0 := by
+        refine Finset.sum_eq_zero fun j hj ↦ ?_
+        have hij : i ≠ j := (Finset.ne_of_mem_erase hj).symm
+        rw [integral_stdNormalCoord_mul, ite_eq_right_iff.mpr fun h ↦ absurd h hij, mul_zero]
+      rw [herase, add_zero, integral_stdNormalCoord_mul,
+        ite_eq_left_iff.mpr fun h ↦ absurd rfl h, mul_one]
+    have hSF_tendsto_lp :
+        Tendsto (fun F : Finset ι ↦ ∑ i ∈ F, c i • stdNormalCoordLp i) atTop (𝓝 phiLp) := by
+      rw [hphiLp_eq]
+      exact (summable_smul_stdNormalCoordLp hc_summable).hasSum
+    have hchar_tendsto :
+        Tendsto (fun F : Finset ι ↦ charFun (P.map (S_F F)) 1) atTop
+          (𝓝 (charFun (P.map (fun ω ↦ L (Y ω))) 1)) := by
+      rw [Metric.tendsto_atTop]
+      intro ε hε
+      have hnorm_tendsto :
+          Tendsto (fun F : Finset ι ↦ ‖phiLp - ∑ i ∈ F, c i • stdNormalCoordLp i‖) atTop (𝓝 0) :=
+        tendsto_iff_norm_sub_tendsto_zero.mp hSF_tendsto_lp |>.congr fun F ↦ norm_sub_rev _ _
+      obtain ⟨F₀, hF₀⟩ := (Metric.tendsto_atTop.mp hnorm_tendsto) ε hε
+      refine ⟨F₀, fun F hF ↦ ?_⟩
+      have hSF_ae : (S_F F : StdGaussianSpace ι → ℝ) =ᵐ[P]
+          (∑ i ∈ F, c i • stdNormalCoordLp i : Lp ℝ 2 P) := by
+        have hterm_ae (i : ι) :
+            (fun ω ↦ c i * stdNormalCoord i ω) =ᵐ[P] (c i • stdNormalCoordLp i : Lp ℝ 2 P) := by
+          filter_upwards [(memLp_stdNormalCoord i).coeFn_toLp,
+            Lp.coeFn_smul (c i) (stdNormalCoordLp i)] with ω hω hsmul
+          rw [hsmul, Pi.smul_apply, stdNormalCoordLp, hω, smul_eq_mul, mul_comm]
+        have hall :
+            (fun ω ↦ ∑ i ∈ F, c i * stdNormalCoord i ω) =ᵐ[P]
+              fun ω ↦ ∑ i ∈ F, (c i • stdNormalCoordLp i : Lp ℝ 2 P) ω :=
+          eventuallyEq_finset_sum F fun i _ ↦ hterm_ae i
+        have hlp_sum := lp_coeFn_finset_sum F (fun i : ι ↦ c i • stdNormalCoordLp i)
+        filter_upwards [hall, hlp_sum] with ω h1 h2
+        rw [h2]
+        exact h1
+      have hLY_meas : AEMeasurable (fun ω ↦ L (Y ω)) P :=
+        ((hL_meas L).comp hY_meas).aemeasurable
+      have hchar_meas :
+          AEStronglyMeasurable (fun x : ℝ ↦ Complex.exp ((1 : ℝ) * (x : ℂ) * Complex.I))
+            (P.map (fun ω ↦ L (Y ω))) :=
+        (Complex.continuous_exp.measurable.comp
+          ((measurable_const.mul Complex.measurable_ofReal).mul
+            measurable_const)).aestronglyMeasurable
+      have hchar_meas_SF :
+          AEStronglyMeasurable (fun x : ℝ ↦ Complex.exp ((1 : ℝ) * (x : ℂ) * Complex.I))
+            (P.map (S_F F)) :=
+        (Complex.continuous_exp.measurable.comp
+          ((measurable_const.mul Complex.measurable_ofReal).mul
+            measurable_const)).aestronglyMeasurable
+      have hchar_Y :
+          charFun (P.map (fun ω ↦ L (Y ω))) 1 =
+            ∫ ω, Complex.exp ((L (Y ω) : ℂ) * Complex.I) ∂P := by
+        rw [charFun_apply_real, integral_map hLY_meas hchar_meas]
+        simp
+      have hchar_SF :
+          charFun (P.map (S_F F)) 1 =
+            ∫ ω, Complex.exp ((S_F F ω : ℂ) * Complex.I) ∂P := by
+        rw [charFun_apply_real, integral_map (hSF_gauss F).aemeasurable hchar_meas_SF]
+        simp
+      have h_exp_meas (f : StdGaussianSpace ι → ℝ) (hf : AEMeasurable f P) :
+          AEStronglyMeasurable (fun ω ↦ Complex.exp ((f ω : ℂ) * Complex.I)) P :=
+        Complex.continuous_exp.measurable.comp_aemeasurable
+          ((Complex.continuous_ofReal.measurable.comp_aemeasurable hf).mul_const Complex.I)
+          |>.aestronglyMeasurable
+      rw [dist_eq_norm, hchar_SF, hchar_Y, ← integral_sub]
+      · calc ‖∫ ω, (Complex.exp ((S_F F ω : ℂ) * Complex.I) -
+                Complex.exp ((L (Y ω) : ℂ) * Complex.I)) ∂P‖
+            ≤ ∫ ω, ‖Complex.exp ((S_F F ω : ℂ) * Complex.I) -
+                Complex.exp ((L (Y ω) : ℂ) * Complex.I)‖ ∂P :=
+              norm_integral_le_integral_norm _
+          _ ≤ ∫ ω, ‖S_F F ω - L (Y ω)‖ ∂P := by
+            refine integral_mono_ae ?_ ?_ (Filter.Eventually.of_forall fun ω ↦ ?_)
+            · exact Integrable.of_bound
+                ((h_exp_meas (S_F F) (hSF_gauss F).aemeasurable).sub
+                  (h_exp_meas (fun ω ↦ L (Y ω)) hLY_meas)).norm 2
+                (Filter.Eventually.of_forall fun ω ↦ by
+                  rw [Real.norm_of_nonneg (norm_nonneg _)]
+                  calc ‖Complex.exp ((S_F F ω : ℂ) * Complex.I) -
+                          Complex.exp ((L (Y ω) : ℂ) * Complex.I)‖
+                      ≤ ‖Complex.exp ((S_F F ω : ℂ) * Complex.I)‖ +
+                          ‖Complex.exp ((L (Y ω) : ℂ) * Complex.I)‖ := norm_sub_le _ _
+                    _ = 1 + 1 := by simp [Complex.norm_exp_ofReal_mul_I]
+                    _ = 2 := by norm_num)
+            · exact (((hSF_gauss F).integrable).sub
+                (memLp_one_iff_integrable.mp
+                  (((Lp.memLp phiLp).ae_eq hphi_ae.symm).mono_exponent (by norm_num)))).norm
+            · exact norm_exp_ofReal_mul_I_sub_le (S_F F ω) (L (Y ω))
+          _ = ∫ ω, ‖(phiLp - ∑ i ∈ F, c i • stdNormalCoordLp i) ω‖ ∂P := by
+            refine integral_congr_ae ?_
+            filter_upwards [hphi_ae, hSF_ae,
+              Lp.coeFn_sub phiLp (∑ i ∈ F, c i • stdNormalCoordLp i)] with ω h1 h2 h3
+            rw [h3, Pi.sub_apply, norm_sub_rev, h1, h2]
+          _ ≤ ‖phiLp - ∑ i ∈ F, c i • stdNormalCoordLp i‖ := by
+            have h12 := ENNReal.toReal_mono (Lp.eLpNorm_ne_top _)
+              (eLpNorm_le_eLpNorm_of_exponent_le
+                (f := phiLp - ∑ i ∈ F, c i • stdNormalCoordLp i) (μ := P)
+                (by norm_num : (1 : ℝ≥0∞) ≤ 2))
+            rw [← Lp.norm_def,
+              eLpNorm_one_eq_lintegral_eNorm
+                (Lp.aestronglyMeasurable (phiLp - ∑ i ∈ F, c i • stdNormalCoordLp i)),
+              ← integral_norm_eq_lintegral_eNorm
+                (Lp.aestronglyMeasurable (phiLp - ∑ i ∈ F, c i • stdNormalCoordLp i))] at h12
+            exact h12
+          _ < ε := by
+            simpa [dist_zero_right] using hF₀ F hF
+      · exact Integrable.of_bound (h_exp_meas (S_F F) (hSF_gauss F).aemeasurable) 1
+          (Filter.Eventually.of_forall fun ω ↦ by simp [Complex.norm_exp_ofReal_mul_I])
+      · exact Integrable.of_bound (h_exp_meas (fun ω ↦ L (Y ω)) hLY_meas) 1
+          (Filter.Eventually.of_forall fun ω ↦ by simp [Complex.norm_exp_ofReal_mul_I])
+    have hchar_limit :
+        Tendsto (fun F : Finset ι ↦ charFun (P.map (S_F F)) 1) atTop
+          (𝓝 (Complex.exp (- ((∑' i, c i ^ 2 : ℝ) : ℂ) / 2))) := by
+      have hformula (F : Finset ι) :
+          charFun (P.map (S_F F)) 1 = Complex.exp (- ((∑ i ∈ F, c i ^ 2 : ℝ) : ℂ) / 2) := by
+        rw [(hSF_gauss F).charFun_map_eq]
+        simp only [RCLike.inner_apply, conj_trivial, mul_one]
+        rw [hSF_mean F, hSF_var F]
+        simp [neg_div]
+      simp_rw [hformula]
+      have hsum_tendsto :
+          Tendsto (fun F : Finset ι ↦ ∑ i ∈ F, c i ^ 2) atTop (𝓝 (∑' i, c i ^ 2)) :=
+        hc_summable.hasSum
+      exact Complex.continuous_exp.continuousAt.tendsto.comp
+        (((Complex.continuous_ofReal.continuousAt.tendsto.comp hsum_tendsto).neg).div_const 2)
+    exact tendsto_nhds_unique hchar_tendsto hchar_limit
+  refine ⟨hY_meas.aemeasurable, ⟨fun L ↦ ?_⟩⟩
+  let c : ι → ℝ :=
+    fun i ↦ ∑ s : I, (L.comp (ContinuousLinearMap.single ℝ (fun _ : I ↦ H) s)) (v s.1 i)
+  let vVar : ℝ≥0 := ⟨∑' i, c i ^ 2, tsum_nonneg fun _ ↦ sq_nonneg _⟩
+  have hLY_meas : Measurable (fun ω ↦ L (Y ω)) := (hL_meas L).comp hY_meas
+  have hmap_eq : (P.map Y).map L = P.map (fun ω ↦ L (Y ω)) :=
+    Measure.map_map (hL_meas L) hY_meas
+  have hlaw_eq : P.map (fun ω ↦ L (Y ω)) = gaussianReal 0 vVar := by
+    have : IsProbabilityMeasure (P.map (fun ω ↦ L (Y ω))) :=
+      (Measure.isProbabilityMeasure_map_iff hLY_meas.aemeasurable).mpr inferInstance
+    refine Measure.ext_of_charFun (funext fun t ↦ ?_)
+    have hchar_t :
+        charFun (P.map (fun ω ↦ L (Y ω))) t =
+          charFun (P.map (fun ω ↦ (t • L) (Y ω))) 1 := by
+      have hmeas_exp (r : ℝ) :
+          AEStronglyMeasurable (fun x : ℝ ↦ Complex.exp ((r : ℂ) * (x : ℂ) * Complex.I))
+            (P.map (fun ω ↦ L (Y ω))) :=
+        (Complex.continuous_exp.measurable.comp
+          ((measurable_const.mul Complex.measurable_ofReal).mul
+            measurable_const)).aestronglyMeasurable
+      have hmeas_exp1 :
+          AEStronglyMeasurable (fun x : ℝ ↦ Complex.exp ((1 : ℝ) * (x : ℂ) * Complex.I))
+            (P.map (fun ω ↦ (t • L) (Y ω))) :=
+        (Complex.continuous_exp.measurable.comp
+          ((measurable_const.mul Complex.measurable_ofReal).mul
+            measurable_const)).aestronglyMeasurable
+      have htLY_meas : AEMeasurable (fun ω ↦ (t • L) (Y ω)) P :=
+        ((hL_meas (t • L)).comp hY_meas).aemeasurable
+      rw [charFun_apply_real, integral_map hLY_meas.aemeasurable (hmeas_exp t),
+        charFun_apply_real, integral_map htLY_meas hmeas_exp1]
+      refine integral_congr_ae (Filter.Eventually.of_forall fun ω ↦ ?_)
+      simp [smul_apply, smul_eq_mul, mul_assoc]
+    rw [hchar_t, hchar_one (t • L), charFun_gaussianReal]
+    have hc_smul (i : ι) :
+        (∑ s : I, ((t • L).comp (ContinuousLinearMap.single ℝ (fun _ : I ↦ H) s)) (v s.1 i)) ^ 2 =
+          t ^ 2 * c i ^ 2 := by
+      simp only [c, ContinuousLinearMap.smul_comp, smul_apply, smul_eq_mul,
+        ← Finset.mul_sum, mul_pow]
+    simp_rw [hc_smul, tsum_mul_left]
+    have hv_eq : ((t ^ 2 * ∑' i, c i ^ 2 : ℝ) : ℂ) = ((vVar : ℝ) : ℂ) * (t : ℂ) ^ 2 := by
+      rw [Complex.ofReal_mul, Complex.ofReal_pow, mul_comm]
+      rfl
+    congr 1
+    simp only [hv_eq, Complex.ofReal_zero, mul_zero, zero_mul]
+    ring
+  have hmean_eq : (P.map Y)[L] = 0 := by
+    have h1 : (P.map Y)[L] = ∫ x : ℝ, x ∂((P.map Y).map L) :=
+      (integral_map (hL_meas L).aemeasurable measurable_id.aestronglyMeasurable).symm
+    rw [h1, hmap_eq, hlaw_eq, integral_id_gaussianReal]
+  have hvar_eq : Var[L; P.map Y] = vVar := by
+    rw [← variance_id_map (hL_meas L).aemeasurable, hmap_eq, hlaw_eq, variance_id_gaussianReal]
+  rw [hmap_eq, hlaw_eq, hmean_eq, hvar_eq, Real.toNNReal_coe]
 
 end GaussianSeries
 
@@ -919,12 +954,11 @@ private lemma continuous_rankOne (E : Type*) [NormedAddCommGroup E] [InnerProduc
 
 private lemma aestronglyMeasurable_rankOne {Ω E : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [NormedAddCommGroup E] [InnerProductSpace ℂ E]
-    [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E]
-    {f g : Ω → E} (hf : AEMeasurable f P) (hg : AEMeasurable g P) :
+    {f g : Ω → E} (hf : AEStronglyMeasurable f P) (hg : AEStronglyMeasurable g P) :
     AEStronglyMeasurable (fun ω ↦ rankOne ℂ (f ω) (g ω)) P := by
   have hcont : Continuous (Function.uncurry (fun x y : E ↦ rankOne ℂ x y)) :=
     continuous_rankOne E
-  exact hcont.comp_aestronglyMeasurable₂ hf.aestronglyMeasurable hg.aestronglyMeasurable
+  exact hcont.comp_aestronglyMeasurable₂ hf hg
 
 section KernelRealization
 
@@ -932,19 +966,26 @@ universe u v w
 
 variable {S : Type u} {H : Type v} {ι : Type w}
   [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-  [MeasurableSpace H] [BorelSpace H] [SecondCountableTopology H]
 
-/-- **Gaussian Process Realization of an Operator-Valued Kernel** (Definition 2.5, `\eqref{eq:d8}`):
+/-- **Gaussian Process Realization of an Operator-Valued Kernel** (Definition 2.5, Eq. (2.8)):
 given a Hilbert basis `(b i)_{i : ι}` of the canonical factor space `KernelFactorSpace K`,
 defines `W(s) = ∑' i, (V(s)^* (b i)) Z_i`. -/
+@[nolint defsWithUnderscore]
 def gaussianKernelProcess (K : S → S → (H →L[ℂ] H)) [Fact (IsOpPosDefKernel K)]
     (b : HilbertBasis ι ℂ (KernelFactorSpace K)) (s : S) :
     StdGaussianSpace ι → H :=
   gaussianSeries (fun i ↦ (factorOp K s).adjoint (b i))
 
+/-- Definitional unfolding of `gaussianKernelProcess`. -/
+theorem gaussianKernelProcess_def (K : S → S → (H →L[ℂ] H)) [Fact (IsOpPosDefKernel K)]
+    (b : HilbertBasis ι ℂ (KernelFactorSpace K)) (s : S) :
+    gaussianKernelProcess K b s = gaussianSeries (fun i ↦ (factorOp K s).adjoint (b i)) := by
+  rfl
+
 /-- Under the trace-class summability condition, `gaussianKernelProcess K b` is a genuine
 `H`-valued Gaussian process (`ProbabilityTheory.IsGaussianProcess`). -/
 theorem isGaussianProcess_gaussianKernelProcess
+    [MeasurableSpace H] [BorelSpace H]
     (K : S → S → (H →L[ℂ] H)) [Fact (IsOpPosDefKernel K)]
     (b : HilbertBasis ι ℂ (KernelFactorSpace K))
     (htr : ∀ s, Summable (fun i ↦ ‖(factorOp K s).adjoint (b i)‖ ^ 2)) :
@@ -960,7 +1001,7 @@ theorem integral_gaussianKernelProcess_eq_zero
     ∫ ω, gaussianKernelProcess K b s ω ∂stdGaussianMeasure ι = 0 :=
   integral_gaussianSeries_eq_zero (htr s)
 
-/-- **Covariance Identity** (Theorem 2.6, `\eqref{eq:d9}`):
+/-- **Covariance Identity** (Theorem 2.6, Eq. (2.9)):
 `𝔼[⟪a, W(s)⟫_H * ⟪W(t), c⟫_H] = ⟪a, K(s, t) c⟫_H`. -/
 theorem integral_inner_gaussianKernelProcess
     (K : S → S → (H →L[ℂ] H)) [Fact (IsOpPosDefKernel K)]
@@ -979,7 +1020,7 @@ theorem integral_inner_gaussianKernelProcess
   simp_rw [hterm]
   rw [b.tsum_inner_mul_inner (factorOp K s a) (factorOp K t c), inner_factorOp]
 
-/-- **Rank-One Operator Integral Representation** (Theorem 2.3, `\eqref{eq:b6}`):
+/-- **Rank-One Operator Integral Representation** (Theorem 2.3, Eq. (2.6)):
 `∫_Ω |W(s)⟩⟨W(t)| dℙ = K(s, t)` as a Bochner integral in `H →L[ℂ] H`. -/
 theorem integral_rankOne_gaussianKernelProcess
     (K : S → S → (H →L[ℂ] H)) [Fact (IsOpPosDefKernel K)]
@@ -999,7 +1040,7 @@ theorem integral_rankOne_gaussianKernelProcess
     memLp_gaussianSeries (fun i ↦ (factorOp K t).adjoint (b i))
   have hφ_int : Integrable φ (stdGaussianMeasure ι) := by
     have hmeas : AEStronglyMeasurable φ (stdGaussianMeasure ι) :=
-      aestronglyMeasurable_rankOne hmem_s.aemeasurable hmem_t.aemeasurable
+      aestronglyMeasurable_rankOne hmem_s.aestronglyMeasurable hmem_t.aestronglyMeasurable
     have hdom : Integrable (fun ω ↦ ‖W s ω‖ * ‖W t ω‖) (stdGaussianMeasure ι) :=
       hmem_s.norm.integrable_mul hmem_t.norm
     refine Integrable.mono' hdom hmeas (Filter.Eventually.of_forall fun ω ↦ ?_)
@@ -1024,7 +1065,6 @@ private lemma re_inner_mul_inner_symm {E : Type*} [NormedAddCommGroup E] [InnerP
   rw [← inner_conj_symm x y, mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq,
     Complex.ofReal_re]
 
-omit [MeasurableSpace H] [BorelSpace H] [SecondCountableTopology H] in
 /-- Parseval equivalence between trace-class diagonal `∑_j ⟪e_j, K(s, s) e_j⟫ < ∞` in `H` and
 Hilbert-Schmidt square-summability `∑_i ‖V(s)^* b_i‖² < ∞` in `KernelFactorSpace K`. -/
 theorem summable_adjoint_factorOp_of_traceClass {κ : Type*}
@@ -1091,6 +1131,7 @@ theorem summable_adjoint_factorOp_of_traceClass {κ : Type*}
 if `K : S → S → (H →L[ℂ] H)` is positive definite and `K(s, s)` is trace-class with respect to
 some Hilbert basis of `H`, there exists a canonical `H`-valued Gaussian process realizing `K`. -/
 theorem exists_gaussianKernelProcess_of_traceClass {κ : Type*}
+    [MeasurableSpace H] [BorelSpace H]
     (K : S → S → (H →L[ℂ] H)) [Fact (IsOpPosDefKernel K)]
     (e : HilbertBasis κ ℂ H)
     (htr : ∀ s, Summable (fun j : κ ↦ (⟪e j, K s s (e j)⟫_ℂ).re)) :
@@ -1112,6 +1153,7 @@ theorem exists_gaussianKernelProcess_of_traceClass {κ : Type*}
 finite-dimensional over `ℂ`, every operator-valued positive definite kernel `K` is realized by an
 `H`-valued zero-mean Gaussian process. -/
 theorem exists_gaussianKernelProcess_of_finiteDimensional [FiniteDimensional ℂ H]
+    [MeasurableSpace H] [BorelSpace H]
     (K : S → S → (H →L[ℂ] H)) [Fact (IsOpPosDefKernel K)] :
     ∃ (ι : Type (max u v)) (b : HilbertBasis ι ℂ (KernelFactorSpace K)),
       IsGaussianProcess (gaussianKernelProcess K b) (stdGaussianMeasure ι) ∧
@@ -1134,7 +1176,7 @@ theorem isOpPosDefKernel_of_gaussianProcess {Ω : Type*} {mΩ : MeasurableSpace 
       Integrable (fun ω ↦ rankOne ℂ (W s ω) (W t ω)) P := by
     have hmeas : AEStronglyMeasurable
         (fun ω ↦ rankOne ℂ (W s ω) (W t ω)) P :=
-      aestronglyMeasurable_rankOne (hW s).aemeasurable (hW t).aemeasurable
+      aestronglyMeasurable_rankOne (hW s).aestronglyMeasurable (hW t).aestronglyMeasurable
     refine Integrable.mono' ((hW s).norm.integrable_mul (hW t).norm) hmeas
       (Filter.Eventually.of_forall fun ω ↦ ?_)
     rw [norm_rankOne]
@@ -1152,7 +1194,7 @@ theorem isOpPosDefKernel_of_gaussianProcess {Ω : Type*} {mΩ : MeasurableSpace 
     dsimp only
     rw [rankOne_apply, inner_smul_right, mul_comm]
   change IsOpPosDefKernel K
-  refine ⟨fun s t ↦ ?_, fun n s a ↦ ?_⟩
+  refine (isOpPosDefKernel_iff _).mpr ⟨fun s t ↦ ?_, fun n s a ↦ ?_⟩
   · refine ContinuousLinearMap.ext fun b ↦ ?_
     refine ext_inner_left ℂ fun a ↦ ?_
     rw [ContinuousLinearMap.adjoint_inner_right, ← inner_conj_symm, hinner_K s t b a,
@@ -1168,12 +1210,12 @@ theorem isOpPosDefKernel_of_gaussianProcess {Ω : Type*} {mΩ : MeasurableSpace 
           ext ω; simp [inner_conj_symm]
         rw [hceq]
         exact Complex.continuous_conj.comp_aestronglyMeasurable
-          (((innerSL ℂ (a j)).measurable.comp_aemeasurable
-            (hW (s j)).aemeasurable).aestronglyMeasurable)
+          ((innerSL ℂ (a j)).continuous.comp_aestronglyMeasurable
+            (hW (s j)).aestronglyMeasurable)
       have hmeas : AEStronglyMeasurable
           (fun ω ↦ ⟪a i, W (s i) ω⟫_ℂ * ⟪W (s j) ω, a j⟫_ℂ) P :=
-        (((innerSL ℂ (a i)).measurable.comp_aemeasurable
-          (hW (s i)).aemeasurable).aestronglyMeasurable.mul hconj_meas)
+        ((innerSL ℂ (a i)).continuous.comp_aestronglyMeasurable
+          (hW (s i)).aestronglyMeasurable).mul hconj_meas
       have hdom : Integrable (fun ω ↦ (‖a i‖ * ‖a j‖) * (‖W (s i) ω‖ * ‖W (s j) ω‖)) P :=
         ((hW (s i)).norm.integrable_mul (hW (s j)).norm).const_mul (‖a i‖ * ‖a j‖)
       refine Integrable.mono' hdom hmeas (Filter.Eventually.of_forall fun ω ↦ ?_)
@@ -1226,6 +1268,7 @@ variable {S : Type u} {H : Type v} {ι : Type w}
 /-- **Unconditional Cylindrical Gaussian Process Realization**: for an arbitrary complex Hilbert
 space `H` (without separability, measurable structure on `H`, or trace-class hypotheses), defines
 the scalar-valued Gaussian process `(s, a) ↦ ⟪a, W(s)⟫ = ∑' i, ⟪a, V(s)^* b_i⟫ Z_i` on `S × H`. -/
+@[nolint defsWithUnderscore]
 def cylindricalGaussianKernelProcess (K : S → S → (H →L[ℂ] H)) [Fact (IsOpPosDefKernel K)]
     (b : HilbertBasis ι ℂ (KernelFactorSpace K)) (p : S × H) :
     StdGaussianSpace ι → ℂ :=
@@ -1258,7 +1301,7 @@ theorem integral_cylindricalGaussianKernelProcess_eq_zero
     ∫ ω, cylindricalGaussianKernelProcess K b (s, a) ω ∂stdGaussianMeasure ι = 0 :=
   integral_gaussianSeries_eq_zero (summable_cylindrical_coeff K b s a)
 
-/-- **Cylindrical Covariance Identity** (`\eqref{eq:d9}` without trace-class assumptions):
+/-- **Cylindrical Covariance Identity** (Eq. (2.9) without trace-class assumptions):
 `𝔼[⟪a, W(s)⟫ * conj ⟪c, W(t)⟫] = ⟪a, K(s, t) c⟫_H` for all `s, t : S` and `a, c : H`. -/
 theorem integral_cylindricalGaussianKernelProcess_covariance
     (K : S → S → (H →L[ℂ] H)) [Fact (IsOpPosDefKernel K)]

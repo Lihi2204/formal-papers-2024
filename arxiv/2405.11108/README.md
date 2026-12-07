@@ -1,5 +1,7 @@
 # Transposed Poisson Structures on Witt-Type Algebras (`arXiv:2405.11108`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Transposed Poisson structures on Witt-type algebras* by Ivan Kaygorodov, Abror Khudoyberdiyev, and Zarina Shermatova (`arXiv:2405.11108`).
 
 All definitions, intermediate lemmas, main theorems, and statement errata counterexamples and sharp repairs are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), reusing canonical transposed Poisson and graded $\delta$-derivation APIs from `PaperLib` and constructing all Lie algebras on `AddMonoidAlgebra ℂ _`. Detailed notes on two repairable statement discrepancies (including formally proved counterexamples and repairs) are recorded in [Formalization Notes](#formalization-notes).
@@ -9,7 +11,7 @@ All definitions, intermediate lemmas, main theorems, and statement errata counte
 - **Title**: *Transposed Poisson structures on Witt-type algebras*
 - **Author(s)**: Ivan Kaygorodov, Abror Khudoyberdiyev, Zarina Shermatova
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2405.11108 (`arXiv:2405.11108`); arXiv math.RA (2024)
+- **Source**: https://arxiv.org/abs/2405.11108 (`arXiv:2405.11108v1`); arXiv math.RA (2024)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

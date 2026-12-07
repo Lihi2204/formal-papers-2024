@@ -1,12 +1,14 @@
 # Algebraic Topology Without Open Sets: A Net Approach to Homotopy Theory in Limit Spaces
 
-Lean 4 formalization of **Rodrigo Santos Monteiro**, *Algebraic Topology Without Open Sets: A Net Approach to Homotopy Theory in Limit Spaces*, `arXiv:2412.11011v1` (`TCC-Arxiv.tex`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Rodrigo Santos Monteiro**, *Algebraic Topology Without Open Sets: A Net Approach to Homotopy Theory in Limit Spaces*, `arXiv:2412.11011v2` (`TCC-Arxiv.tex`).
 
 ## Formalization Notes
 
-Source preprint: Rodrigo Santos Monteiro, *Algebraic Topology Without Open Sets: A Net Approach to Homotopy Theory in Limit Spaces*, `arXiv:2412.11011v1` (`TCC-Arxiv.tex`).
+Source preprint: Rodrigo Santos Monteiro, *Algebraic Topology Without Open Sets: A Net Approach to Homotopy Theory in Limit Spaces*, `arXiv:2412.11011v2` (`TCC-Arxiv.tex`).
 
-The notes below record three statement discrepancies in the compiled text of `arXiv:2412.11011v1`, each verified in Lean 4 with a compiling counterexample on genuine mathematical carriers alongside the corresponding amended statement.
+The notes below record three statement discrepancies in the compiled text of `arXiv:2412.11011v2`, each verified in Lean 4 with a compiling counterexample on genuine mathematical carriers alongside the corresponding amended statement.
 
 ---
 
@@ -44,18 +46,18 @@ The notes below record three statement discrepancies in the compiled text of `ar
 - **Title**: *Algebraic Topology Without Open Sets: A Net Approach to Homotopy Theory in Limit Spaces*
 - **Author(s)**: Rodrigo Santos Monteiro
 - **Copyright**: Copyright © 2024 Rodrigo Santos Monteiro (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2412.11011 (`arXiv:2412.11011v1`, 2024-12-14); arXiv math.AT (2024)
+- **Source**: https://arxiv.org/abs/2412.11011 (`arXiv:2412.11011v2`, 2024-12-14); arXiv math.AT (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Foundations
 
-Every mathematical definition, construction, example, lemma, proposition, theorem, and corollary in Chapters 1–4 of `arXiv:2412.11011v1` is formalized inside `namespace Papers.arxiv_2412_11011` and proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms, zero external megatheorems, and zero assumed open conjectures. Chapter 5 (`TCC-Arxiv.tex:2217-2244`) consists solely of informal remarks and open research directions on universal coverings and sheaves on limit spaces, with no mathematical theorems, propositions, lemmas, or corollaries to formalize.
+Every mathematical definition, construction, example, lemma, proposition, theorem, and corollary in Chapters 1–4 of `arXiv:2412.11011v2` is formalized inside `namespace Papers.arxiv_2412_11011` and proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms, zero external megatheorems, and zero assumed open conjectures. Chapter 5 (`TCC-Arxiv.tex:2217-2244`) consists solely of informal remarks and open research directions on universal coverings and sheaves on limit spaces, with no mathematical theorems, propositions, lemmas, or corollaries to formalize.
 
 Canonical upstream carriers are used throughout, including `Filter`, `Ultrafilter`, `TopologicalSpace`, `unitInterval`, `Circle`, `EuclideanSpace ℝ (Fin 2)`, `AffineSubspace`, `_root_.FundamentalGroupoid`, `_root_.FundamentalGroup`, and `CategoryTheory.Grpd` from `Mathlib`; `Circle.fundamentalGroupMulEquiv`, `TauCeti.EuclideanSpace.sphereHomeomorphCircle`, and `TauCeti.lebesgue_number_lemma_of_metric_of_mem_nhds` from `TauCeti`; and `IsProperFilterSets`, `IsUltrafilterSets`, `ConvergenceSpace`, and `CategoryTheory.ConvCat` from `PaperLib`.
 
-Three statement discrepancies in `arXiv:2412.11011v1` (infimum vs. supremum in the order characterization of limit modification, isotonicity of the codomain for evaluation continuity of continuous convergence, and membership vs. meshing in clause (2)(ii) of the planar lollipop limit space) are documented alongside compiling counterexamples and adjusted formulations in `## Formalization Notes`. Minor typographical/notational normalizations in `TCC-Arxiv.tex` (pushforward filter direction `Filter.map (f i) ψ.inducedFilter = inducedNetFilter φ` at lines 1134 and 1161, cross-reference `\ref{seq}` at line 1268, image inclusion `H '' A ⊆ C` in Lebesgue's lemma at line 2086, and `(N ∩ M) ∪ {x₀}` at line 2205) are noted in the corresponding module headers.
+Three statement discrepancies in `arXiv:2412.11011v2` (infimum vs. supremum in the order characterization of limit modification, isotonicity of the codomain for evaluation continuity of continuous convergence, and membership vs. meshing in clause (2)(ii) of the planar lollipop limit space) are documented alongside compiling counterexamples and adjusted formulations in `## Formalization Notes`. Minor typographical/notational normalizations in `TCC-Arxiv.tex` (pushforward filter direction `Filter.map (f i) ψ.inducedFilter = inducedNetFilter φ` at lines 1134 and 1161, cross-reference `\ref{seq}` at line 1268, image inclusion `H '' A ⊆ C` in Lebesgue's lemma at line 2086, and `(N ∩ M) ∪ {x₀}` at line 2205) are noted in the corresponding module headers.
 
 ## Module Map
 

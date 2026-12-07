@@ -1,9 +1,9 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Mario Carneiro, "Lean4Lean: Verifying a
-   Typechecker for Lean, in Lean", arXiv:2403.14064, https://arxiv.org/abs/2403.14064. Original
-   paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
+   Adapted (AI-generated Lean 4 formalization) from: Mario Carneiro, "Lean4Lean: Towards a
+   Verified Typechecker for Lean, in Lean", arXiv:2403.14064, https://arxiv.org/abs/2403.14064.
+   Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,7 +16,8 @@ public import Papers.arxiv_2403_14064.Typing
 # Metatheory of the Typing Judgment (Section 2.3)
 
 This module formalizes all proved structural metatheorems of Section 2.3 (`main.tex:223-295`)
-of Mario Carneiro, *Lean4Lean: Verifying a Typechecker for Lean, in Lean* (`arXiv:2403.14064`):
+of Mario Carneiro, *Lean4Lean: Towards a Verified Typechecker for Lean, in Lean*
+(`arXiv:2403.14064`):
 
 - Lemma 2.1 (`lem:closedN`, `main.tex:225-240`):
   1. `VEnv.IsDefEq.closedN` — closedness of typed terms and types.

@@ -22,7 +22,7 @@ sources:
     url: "https://arxiv.org/abs/2402.15074"
     source_category: "arxiv"
     arxiv: "2402.15074"
-    arxiv_version: "v1"
+    arxiv_version: "v5"
     submitted_date: "2025-10-29"
     updated_date: "2025-11-05"
     doi: "10.46298/lmcs-21(4:16)2025"

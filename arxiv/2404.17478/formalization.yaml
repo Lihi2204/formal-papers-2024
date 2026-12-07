@@ -25,7 +25,7 @@ sources:
     url: "https://arxiv.org/abs/2404.17478"
     source_category: "arxiv"
     arxiv: "2404.17478"
-    arxiv_version: "v1"
+    arxiv_version: "v3"
     doi: "10.1103/PRXQuantum.6.010328"
     language: "en"
     note: "arXiv:2404.17478v1 (2024) open-access under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/); published in PRX Quantum 6, 010328 (2025)."

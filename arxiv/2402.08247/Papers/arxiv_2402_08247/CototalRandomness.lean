@@ -10,11 +10,19 @@ module
    original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2402_08247.ArithmeticalRandomness
-public import Papers.arxiv_2402_08247.AutoreducibilityMeasure
-public import Papers.arxiv_2402_08247.DegreeRelations
+public import Mathlib.Computability.Reduce
+public import PaperLib.Computability.TuringDegree.Enumeration.HyperEnumeration
+public import Papers.arxiv_2402_08247.Defs
+public import Papers.arxiv_2402_08247.RandomnessHierarchy
+public import TauCeti.Computability.Hierarchy.Basic
 
 import Mathlib.Topology.Algebra.InfiniteSum.Real
+import PaperLib.Computability.TuringDegree.DeltaTwo
+import Papers.arxiv_2402_08247.ArithmeticalHierarchy
+import Papers.arxiv_2402_08247.ArithmeticalRandomness
+import Papers.arxiv_2402_08247.AutoreducibilityMeasure
+import Papers.arxiv_2402_08247.DegreeRelations
+import Papers.arxiv_2402_08247.LeftmostRandomness
 import TauCeti.Computability.Hierarchy.Closure
 import TauCeti.Computability.Primrec.Bitwise
 import TauCeti.Computability.Primrec.FiniteSet
@@ -64,7 +72,7 @@ and Randomness* (`arXiv:2402.08247v1`), proved under standard Lean axioms (`prop
   `Papers.arxiv_2402_08247.not_hasCototalEDegree_of_isNRandom_three`,
   `Papers.arxiv_2402_08247.line256_implication_counterexample`,
   `Papers.arxiv_2402_08247.setOf_seqToSet_eq_ceEnumOp_compl_enumJump_eq`: Theorem 3.3 and
-  line-256 erratum counterexample and repair.
+  line-256 display discrepancy counterexample and repair.
 - `Papers.arxiv_2402_08247.sigma_two_hasCototalEDegree`,
   `Papers.arxiv_2402_08247.exists_isNRandom_two_and_hasCototalEDegree`,
   `Papers.arxiv_2402_08247.exists_isNRandom_two_and_hasUniformlyIntroenumerableEDegree`,
@@ -74,10 +82,10 @@ and Randomness* (`arXiv:2402.08247v1`), proved under standard Lean axioms (`prop
 
 Corresponds to `main.tex` (`arXiv:2402.08247v1`), Section 3
 (lines 220–269):
-- Theorem 3.1 (`\label{Thm_W2R}`, lines 224–235)
+- Theorem 3.1 (lines 224–235)
 - Theorem 3.2 (lines 239–245)
 - Theorem 3.3 (lines 249–259)
-- Theorem 3.4 (`\label{Thm_2R}`, lines 263–269)
+- Theorem 3.4 (lines 263–269)
 
 ## Formalization Notes
 
@@ -89,7 +97,7 @@ formula holds for every `A` (measure `1`), whereas `A = Γ_e^{\overline{K_A}}` h
 `setOf_seqToSet_eq_ceEnumOp_compl_enumJump_eq`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2402_08247
 
@@ -274,7 +282,7 @@ private lemma primrecPred_cototalBwdPred (e : ℕ) : PrimrecPred (cototalBwdPred
     (hdom.not.or (hnt.or hkex)).of_eq fun _ ↦ imp_iff_not_or.symm
   exact (hnlt.and (hbitslt.and himp)).of_eq fun _ ↦ Iff.rfl
 
-/-- **Theorem 3.1 (`\label{Thm_W2R}`, complexity step)**: For every enumeration index `e : ℕ`,
+/-- **Theorem 3.1 (complexity step)**: For every enumeration index `e : ℕ`,
 the class `{X : ℕ → Bool | seqToSet X = ceEnumOp e (seqToSet X)ᶜ}` is lightface $\Pi^0_2$. -/
 theorem isLightfacePi0_two_setOf_seqToSet_eq_ceEnumOp_compl (e : ℕ) :
     IsLightfacePi0 2 {X : ℕ → Bool | seqToSet X = ceEnumOp e (seqToSet X)ᶜ} := by
@@ -364,7 +372,7 @@ theorem not_isCototal_of_isWeaklyNRandom_two {X : ℕ → Bool} (hX : IsWeaklyNR
     (isLightfacePi0_two_setOf_seqToSet_eq_ceEnumOp_compl e)
     (fairCoinMeasure_setOf_seqToSet_eq_ceEnumOp_compl e) he.symm
 
-/-- **Theorem 3.1 (`\label{Thm_W2R}`, set form)**: If `setToSeq A` is weakly $2$-random, then
+/-- **Theorem 3.1 (set form)**: If `setToSeq A` is weakly $2$-random, then
 `A` is not cototal. -/
 theorem not_isCototal_setToSeq_of_isWeaklyNRandom_two {A : Set ℕ}
     (hA : IsWeaklyNRandom 2 (setToSeq A)) : ¬ IsCototal A := by
@@ -622,12 +630,12 @@ theorem exists_isNRandom_one_and_isCototal :
 
 end Theorem3_2
 
-/-! ### Theorem 3.3: Weakly 3-random sets do not have cototal e-degree (+ line 256 erratum) -/
+/-! ### Theorem 3.3: Weakly 3-random sets and cototal e-degrees (+ line 256 discrepancy) -/
 
 section Theorem3_3
 
 /-- The positive enumeration jump $K_A = \{x \mid x \in \Gamma_x(A)\}$ of a set `A : Set ℕ`. -/
-def enumJump (A : Set ℕ) : Set ℕ := {x : ℕ | x ∈ ceEnumOp x A}
+@[expose] def enumJump (A : Set ℕ) : Set ℕ := {x : ℕ | x ∈ ceEnumOp x A}
 
 /-- Definitional unfolding of `enumJump`. -/
 theorem enumJump_def (A : Set ℕ) : enumJump A = {x : ℕ | x ∈ ceEnumOp x A} := rfl
@@ -965,9 +973,10 @@ theorem not_hasCototalEDegree_of_isNRandom_three {X : ℕ → Bool} (hX : IsNRan
     ¬ HasCototalEDegree (seqToSet X) :=
   not_hasCototalEDegree_of_isWeaklyNRandom_three hX.isWeaklyNRandom
 
-/-- **Source erratum counterexample (`main.tex` line 256)**: Writing `(∃ y) (⟨n, y⟩ ∈ Γ_e →
-D_y ∩ K_A = ∅)` with `→` instead of `∧` yields `Set.univ` (measure `1`) when `Γ_e = ∅`, whereas
-`{X | seqToSet X = ceEnumOp e (enumJump (seqToSet X))ᶜ}` is `{fun _ ↦ false}` (measure `0`). -/
+/-- **Source display discrepancy counterexample (`main.tex` line 256)**: Writing
+`(∃ y) (⟨n, y⟩ ∈ Γ_e → D_y ∩ K_A = ∅)` with `→` instead of `∧` yields `Set.univ` (measure `1`)
+when `Γ_e = ∅`, whereas `{X | seqToSet X = ceEnumOp e (enumJump (seqToSet X))ᶜ}` is
+`{fun _ ↦ false}` (measure `0`). -/
 theorem line256_implication_counterexample :
     ∃ e : ℕ,
       {X : ℕ → Bool | ∀ n : ℕ,

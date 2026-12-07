@@ -62,7 +62,7 @@ open Cslib.Algorithms.Lean.Submodular
 
 namespace Papers.arxiv_2405_12252
 
-/-! ## Case-1 counterexample to literal Algorithm 1 (`main.tex:251`) -/
+/-! ## Counterexample to literal Algorithm 1 (`main.tex:251`) -/
 
 section Counterexample
 
@@ -470,7 +470,7 @@ private theorem ce_pass_frozen
     rw [hstep]
     exact ih
 
-/-- **Case-1 Counterexample to literal Algorithm 1 (`main.tex:251`, `lem:r-small`, `theo:dla`)**:
+/-- **Counterexample to literal Algorithm 1 (`main.tex:251`, `lem:r-small`, `theo:dla`)**:
 for every `\epsilon ∈ (0, 1)`, there exists an `SMKInstance` on `Fin 3` (with non-negative,
 normalized, monotone, submodular `f`, positive costs `≤ B = 1`, optimal solution `O = {2}`, and
 `c 2 < (1 - \epsilon') B`) such that for **every** valid `19`-approximation Step-1 estimate

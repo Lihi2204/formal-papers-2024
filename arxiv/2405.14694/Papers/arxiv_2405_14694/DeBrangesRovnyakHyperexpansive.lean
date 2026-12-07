@@ -16,7 +16,7 @@ public import Papers.arxiv_2405_14694.DeBrangesRovnyakShift
 # Completely Hyperexpansive Shifts on de Branges–Rovnyak Spaces
 
 Formalizes rational multipliers $(c + \gamma z) / (1 - \beta z)$ in $H^\infty(\mathbb{T})$, their
-explicit outer Pythagorean mates, Theorem 1.1 (`\label{t1.1}`), and Proposition 3.1 (`\label{T1}`),
+explicit outer Pythagorean mates, Theorem 1.1, and Proposition 3.1,
 characterizing when $T = S|_{\mathcal{H}(b)}$ is $2$-hyperexpansive (concave), a $2$-isometry, or
 completely hyperexpansive, following Sections 1 and 3 of Joshi and Sholapurkar
 (`arXiv:2405.14694`).
@@ -32,23 +32,21 @@ completely hyperexpansive, following Sections 1 and 3 of Joshi and Sholapurkar
 * `Papers.«arxiv-2405.14694».exists_rational_pythagoreanMate_params`: explicit Pythagorean mate
   parameters $(\rho, \sigma)$ for a non-extreme contractive rational symbol.
 * `Papers.«arxiv-2405.14694».isKHyperexpansive_two_deBrangesRovnyakShift_iff`,
-  `Papers.«arxiv-2405.14694».isTwoIsometry_deBrangesRovnyakShift_iff`: Theorem 1.1 (`\label{t1.1}`),
+  `Papers.«arxiv-2405.14694».isTwoIsometry_deBrangesRovnyakShift_iff`: Theorem 1.1,
   characterizing concavity ($2$-hyperexpansivity) and the $2$-isometry property of
   $S|_{\mathcal{H}(b)}$.
 * `Papers.«arxiv-2405.14694».re_inner_hyperexpansiveForm_deBrangesRovnyakShift_eq_geometric`,
-  `Papers.«arxiv-2405.14694».isCompletelyHyperexpansive_deBrangesRovnyakShift_iff`: Proposition 3.1
-  (`\label{T1}`), proving the geometric-ratio identity for higher hyperexpansivity forms and
+  `Papers.«arxiv-2405.14694».isCompletelyHyperexpansive_deBrangesRovnyakShift_iff`: Proposition 3.1,
+  proving the geometric-ratio identity for higher hyperexpansivity forms and
   characterizing complete hyperexpansivity of $S|_{\mathcal{H}(b)}$.
 
 ## Source correspondence
 
-* `CH_operators_and_deBR_spaces.tex` (Section 1, Theorem 1.1,
-  `\label{t1.1}`, lines 186–188):
+* `CH_operators_and_deBR_spaces.tex` (Section 1, Theorem 1.1, lines 186–188):
   - Concavity ($2$-hyperexpansivity) characterization:
     `isKHyperexpansive_two_deBrangesRovnyakShift_iff`.
   - $2$-isometry characterization: `isTwoIsometry_deBrangesRovnyakShift_iff`.
-* `CH_operators_and_deBR_spaces.tex` (Section 3, Proposition 3.1,
-  `\label{T1}`, lines 379–411):
+* `CH_operators_and_deBR_spaces.tex` (Section 3, Proposition 3.1, lines 379–411):
   - Pythagorean mate parameterization for rational symbols:
     `exists_rational_pythagoreanMate_params`.
   - Geometric-ratio identity and complete hyperexpansivity characterization:
@@ -464,7 +462,7 @@ theorem exists_rational_pythagoreanMate_params {b : TauCeti.hardyMultiplierAlgeb
       Subtype.ext (TauCeti.eq_of_eqOn_diskFunction_toeplitz b.property
         (rationalMultiplier c γ β hβ).property fun w hw ↦ by
           rw [← symbolDiskFun_def, heq w hw, ← symbolDiskFun_rationalMultiplier c γ β hβ hw]; rfl)
-    obtain ⟨a₀, ha₀⟩ := hne
+    obtain ⟨a₀, ha₀⟩ := (isNonExtremeSymbol_iff_exists_isPythagoreanMate b).mp hne
     have hae_b : ∀ᵐ t ∂μT, ‖(b : LinfT) t‖ = 1 := by
       rw [hb_eq]
       filter_upwards [ae_rationalMultiplier c γ β hβ] with t ht
@@ -1023,7 +1021,7 @@ private lemma adjoint_sStarB_of_rational
   refine ⟨ρ, σ, hρ, hσ, hsum, hprod, ?_⟩
   rw [adjoint_sStarB_of_rational_aux b hb hne hβ heq, hratio]
 
-/-- **Theorem 1.1 (`\label{t1.1}`, concavity part)**: For a non-extreme symbol `b` in the unit
+/-- **Theorem 1.1 (concavity part)**: For a non-extreme symbol `b` in the unit
 ball of `H^∞(𝕋)`, the shift `T = S|_{ℋ(b)}` is concave (`2`-hyperexpansive) if and only if
 `b(z) = (c + γ z) / (1 - β z)` on `Metric.ball (0 : ℂ) 1` for some `c, γ, β ∈ ℂ` with
 `‖β‖ < 1`. -/
@@ -1084,7 +1082,7 @@ theorem isKHyperexpansive_two_deBrangesRovnyakShift_iff
         nlinarith [sq_nonneg ‖⟪sb, h⟫_ℂ‖]
       exact mul_nonpos_of_nonneg_of_nonpos ha0_pos.le hdiff
 
-/-- **Theorem 1.1 (`\label{t1.1}`, `2`-isometry part, repaired factor of `2` and constant-symbol
+/-- **Theorem 1.1 (`2`-isometry part, repaired factor of `2` and constant-symbol
 case)**: For a non-extreme symbol `b` in the unit ball of `H^∞(𝕋)`, `T = S|_{ℋ(b)}` is a
 `2`-isometry if and only if either `b` is constant on `Metric.ball (0 : ℂ) 1` (in which case
 `S^* b = 0` and `T` is an isometry) or `b(z) = (c + γ z) / (1 - β z)` on `Metric.ball (0 : ℂ) 1`
@@ -1233,7 +1231,7 @@ theorem re_inner_hyperexpansiveForm_deBrangesRovnyakShift_eq_geometric
       norm_mul, Complex.norm_conj, mul_pow, pow_succ']
     ring
 
-/-- **Proposition 3.1 (`\label{T1}`)**: For a non-extreme symbol `b` in the unit ball of
+/-- **Proposition 3.1**: For a non-extreme symbol `b` in the unit ball of
 `H^∞(𝕋)`, the restriction `T = S|_{ℋ(b)}` is completely hyperexpansive if and only if
 `b(z) = (c + γ z) / (1 - β z)` on `Metric.ball (0 : ℂ) 1` for some `c, γ, β ∈ ℂ` with
 `‖β‖ < 1`. -/

@@ -13,7 +13,6 @@ module
 
 public import CslibFrontier.Foundations.Quantum.DensityMatrix.Isometry
 public import CslibFrontier.Foundations.Quantum.Measurement
-public import Papers.arxiv_2408_01833.LUCJ
 public import Papers.arxiv_2408_01833.PauliChannels
 public import Papers.arxiv_2408_01833.ShiftRules
 
@@ -21,6 +20,7 @@ import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2408_01833.LUCJ
 
 /-!
 # Channel-Based Overlap and Hamiltonian Matrix Elements (Sections IV.B & IV.C)
@@ -333,19 +333,31 @@ theorem hamiltonian_circuitDeriv_eq_channel_sum {G m_g m_h : ℕ} {B : Fin G →
 `|Φ₀⟩ = |01⟩`, `Ĥ = Z ⊗ I`, and `g = h = 0`, the true matrix element `⟨Ψ^0 | Ĥ | Ψ^0⟩` is
 `-√2 / 2`, whereas substituting `U_g^h = U₀` evaluates to `0 ≠ -√2 / 2`. -/
 theorem source_hamiltonian_slice_index_counterexample :
-    let B : Fin 1 → Matrix (Fin 2 → Bool) (Fin 2 → Bool) ℂ := fun _ ↦ genXXYY
-    let α : Fin 1 → ℝ := fun _ ↦ Real.pi / 8
-    let φ₀ : EuclideanSpace ℂ (Fin 2 → Bool) := ket ![false, true]
-    let H : Matrix (Fin 2 → Bool) (Fin 2 → Bool) ℂ := twoQubitTensor pauliZ 1
-    let ρ₀ := pureState (circuitPrefixState B α φ₀ 0)
-    let Ugg := circuitRange (gateFamily B α) 0 1
-    inner ℂ (circuitDerivState B α φ₀ 0) (H.toEuclideanLin (circuitDerivState B α φ₀ 0)) =
-      -((Real.sqrt 2 / 2 : ℝ) : ℂ) ∧
-    (H * (Ugg * B 0 * ρ₀ * Uggᴴ * B 0)).trace = 0 ∧
-    inner ℂ (circuitDerivState B α φ₀ 0) (H.toEuclideanLin (circuitDerivState B α φ₀ 0)) ≠
-      (H * (Ugg * B 0 * ρ₀ * Uggᴴ * B 0)).trace := by
-  intro B α φ₀ H ρ₀ Ugg
+    ∃ (B : Fin 1 → Matrix (Fin 2 → Bool) (Fin 2 → Bool) ℂ) (α : Fin 1 → ℝ)
+      (φ₀ : EuclideanSpace ℂ (Fin 2 → Bool))
+      (H : Matrix (Fin 2 → Bool) (Fin 2 → Bool) ℂ),
+      (∀ k, (B k).IsHermitian) ∧ H.IsHermitian ∧ ‖φ₀‖ = 1 ∧
+      inner ℂ (circuitDerivState B α φ₀ 0) (H.toEuclideanLin (circuitDerivState B α φ₀ 0)) =
+        -((Real.sqrt 2 / 2 : ℝ) : ℂ) ∧
+      (H * (circuitRange (gateFamily B α) 0 1 * B 0 *
+        pureState (circuitPrefixState B α φ₀ 0) *
+        (circuitRange (gateFamily B α) 0 1)ᴴ * B 0)).trace = 0 ∧
+      inner ℂ (circuitDerivState B α φ₀ 0) (H.toEuclideanLin (circuitDerivState B α φ₀ 0)) ≠
+        (H * (circuitRange (gateFamily B α) 0 1 * B 0 *
+          pureState (circuitPrefixState B α φ₀ 0) *
+          (circuitRange (gateFamily B α) 0 1)ᴴ * B 0)).trace := by
+  let B : Fin 1 → Matrix (Fin 2 → Bool) (Fin 2 → Bool) ℂ := fun _ ↦ genXXYY
+  let α : Fin 1 → ℝ := fun _ ↦ Real.pi / 8
+  let φ₀ : EuclideanSpace ℂ (Fin 2 → Bool) := ket ![false, true]
+  let H : Matrix (Fin 2 → Bool) (Fin 2 → Bool) ℂ := twoQubitTensor pauliZ 1
+  let ρ₀ := pureState (circuitPrefixState B α φ₀ 0)
+  let Ugg := circuitRange (gateFamily B α) 0 1
   have hB : ∀ k : Fin 1, (B k).IsHermitian := fun _ ↦ genXXYY_isHermitian
+  have hH : H.IsHermitian := by
+    dsimp only [H]
+    rw [Matrix.IsHermitian, twoQubitTensor_conjTranspose, Cslib.Quantum.pauliZ_isHermitian.eq,
+      Matrix.conjTranspose_one]
+  have hφ₀ : ‖φ₀‖ = 1 := Cslib.Quantum.norm_ket ![false, true]
   have hU0 : gateFamily B α 0 = gateXXYYMat (Real.pi / 8) := by
     rw [gateFamily_apply]
     exact exp_genXXYY_eq_gateXXYYMat (Real.pi / 8)
@@ -548,7 +560,7 @@ theorem source_hamiltonian_slice_index_counterexample :
       push_cast; ring
     rw [h2, ← Complex.ofReal_cos, Real.cos_pi_div_two]
     simp
-  refine ⟨htrue, hwrong, ?_⟩
+  refine ⟨B, α, φ₀, H, hB, hH, hφ₀, htrue, hwrong, ?_⟩
   rw [htrue, hwrong]
   intro h0
   have hre : -(Real.sqrt 2 / 2) = 0 := by exact_mod_cast congrArg Complex.re h0

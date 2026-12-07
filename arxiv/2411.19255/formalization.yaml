@@ -24,6 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2411.19255"
     source_category: "arxiv"
     arxiv: "2411.19255"
+    arxiv_version: "v3"
     doi: "10.46298/cm.14900"
     venue: "Communications in Mathematics, Volume 33 (2025), Issue 1 (April 10, 2025) cm:14900"
 

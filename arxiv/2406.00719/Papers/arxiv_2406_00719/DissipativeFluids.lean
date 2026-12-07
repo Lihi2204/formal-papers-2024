@@ -43,11 +43,11 @@ $$
   \partial_t \bigl(F^0(U) + B^{00}(U) U_t + D^{0j}(U) U_{x^j}\bigr)
   + \partial_{x^k} \bigl(F^k(U) + D^{k0}(U) U_t + B^{jk}(U) U_{x^j}\bigr) = G(U),
 $$
-whose product-rule expansion produces a quasisemilinear second-order system `\eqref{sosn}` with
+whose product-rule expansion produces a quasisemilinear second-order system (eq. (3.1)) with
 principal coefficients $B^{00}(U)$, $C^j(U) = D^{0j}(U) + D^{j0}(U)$, and $B^{jk}(U)$, and lower
 order right-hand side collecting $G(U)$ and all quadratic-in-first-derivatives constitutive-flux
 gradient terms. This module formalizes the divergence-form constitutive balance class, proves its
-$C^2$ PDE reduction to `QuasisemilinearSecondOrderSystem` and first-order system `\eqref{fosn}`,
+$C^2$ PDE reduction to `QuasisemilinearSecondOrderSystem` and first-order system (eq. (3.2)),
 derives `corollary_1` unconditionally from `proposition_1_linearly_degenerate` for every smooth
 mode of any system in this class whose induced principal operator is pointwise semi-strictly
 definitely hyperbolic (along with the weak-mode companion `corollary_1_of_hasContinuousCoeffs`),
@@ -63,7 +63,7 @@ model `fluidSample3D` with multiplicity $\nu = 2$, $\nu = 1$, and zero modes.
   `QuasisemilinearSecondOrderSystem` with $C^j(U) = D^{0j}(U) + D^{j0}(U)$.
 - `FirstOrderDissipativeSystem.dissipativeBalance_implies_secondOrderQuasi` and
   `FirstOrderDissipativeSystem.dissipativeBalance_implies_firstOrderQuasi`: $C^2$ divergence-form
-  balance solutions satisfy `\eqref{sosn}` and lift to $C^1$ solutions of `\eqref{fosn}`.
+  balance solutions satisfy eq. (3.1) and lift to $C^1$ solutions of eq. (3.2).
 - `FirstOrderDissipativeSystem.corollary_1` and
   `FirstOrderDissipativeSystem.corollary_1_of_hasContinuousCoeffs`: linear degeneracy of smooth
   modes (unconditionally) and weak modes (under continuous principal coefficients) of the

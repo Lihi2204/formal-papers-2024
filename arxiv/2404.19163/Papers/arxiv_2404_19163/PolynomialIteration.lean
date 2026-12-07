@@ -59,11 +59,11 @@ Sections 3 and 4.1, and Appendix A), under standard Lean axioms.
 
 ## Source correspondence
 
-- Section 3 (`\label{sec:algorithm}`, Eqs. `eq:zero`–`eq:np1`, Algorithm 1, and the $\delta_n$
+- Section 3 (`main.tex`, lines 154–198, Algorithm 1, and the $\delta_n$
   polynomial expansion): `iterPoly`, `coeffA₀`, `coeffA₁`, `coeffA₂`, `iterPoly2`,
   `iterPoly2_eq_delta_form`, `iterZWith`, `iterXWith`, `iterZ`, `iterX`.
-- Section 4.1 (`\label{sec:stopping}`, Eqs. `eq:X0`–`eq:Xp1`): `iterX_succ_sub_one`.
-- Appendix A (`\label{sec:stopping}` coefficient derivation): `isSymm_iterXWith`,
+- Section 4.1 (`main.tex`, lines 307–321): `iterX_succ_sub_one`.
+- Appendix A (`main.tex`, lines 628–664, coefficient derivation): `isSymm_iterXWith`,
   `isSymm_iterPoly_of_isSymm`, `commute_self_iterPoly`, `iterXWith_succ_eq`,
   `errCoeff₀`–`errCoeff₅`, `mul_iterPoly_sq_eq_delta_poly`,
   `errCoeff₀_canonical`–`errCoeff₅_canonical`.

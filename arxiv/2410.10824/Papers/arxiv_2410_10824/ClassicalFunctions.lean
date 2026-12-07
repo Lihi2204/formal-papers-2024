@@ -25,14 +25,13 @@ README.md.
 public import PaperLib.NumberTheory.ArithmeticFunction.DirichletRing
 public import PaperLib.NumberTheory.ArithmeticFunction.JordanTotient
 public import PaperLib.NumberTheory.ModularForms.RamanujanTau
-public import PaperLib.RingTheory.DedekindDomain.HalfFactorial
 
 /-!
 # Classical Complex Arithmetical Functions and Invertibility Classification
 
 This module formalizes Section 1 and Example 2.2 of Goswami, Kleyn, and Porrill,
-*"On structures of the ring of arithmetical functions: prime ideals and beyond"*
-(`arXiv:2410.10824`), modeled on the complex Dirichlet convolution ring `ArithmeticFunction ℂ`:
+*"Some structural aspects of the ring of arithmetical functions: prime ideals and beyond"*
+(`arXiv:2410.10824v2`), modeled on the complex Dirichlet convolution ring `ArithmeticFunction ℂ`:
 
 * **Dirichlet identity**: pointwise evaluation and invertibility of the Dirichlet identity
   `(1 : ArithmeticFunction ℂ)`.
@@ -74,36 +73,36 @@ This module formalizes Section 1 and Example 2.2 of Goswami, Kleyn, and Porrill,
 
 ## Source correspondence
 
-* Source file: `saar.tex` (`arXiv:2410.10824`, lines 72–150):
-  * Identity $e$ (lines 123–128): `one_complex_apply`, `isUnit_one_complex`.
-  * Möbius $\mu$ (lines 77–82, 141): `moebius_complex_apply_one`,
+* Source file: `saar.tex` (`arXiv:2410.10824v2`, lines 76–160):
+  * Identity $e$ (lines 132–138): `one_complex_apply`, `isUnit_one_complex`.
+  * Möbius $\mu$ (lines 83–88, 151): `moebius_complex_apply_one`,
     `moebius_complex_apply_of_squarefree`, `moebius_complex_apply_of_not_squarefree`,
     `isUnit_moebius_complex`.
-  * Euler totient $\phi$ (lines 83–85, 141): `totient_complex_eq_mul_prod_primeFactors`,
+  * Euler totient $\phi$ (lines 89–91, 151): `totient_complex_eq_mul_prod_primeFactors`,
     `isUnit_totient_complex`.
-  * Mangoldt $\Lambda$ (lines 85–92, 141, 150): `vonMangoldtComplex`,
+  * Mangoldt $\Lambda$ (lines 92–98, 151, 160): `vonMangoldtComplex`,
     `vonMangoldtComplex_apply_prime_pow`, `vonMangoldtComplex_apply_of_not_isPrimePow`,
     `not_isUnit_vonMangoldtComplex`, `not_isAdditive_vonMangoldtComplex`,
     `not_isCompletelyAdditive_vonMangoldtComplex`.
-  * Liouville $\lambda$ (lines 93–100, 141): `liouville_complex_apply_one`,
+  * Liouville $\lambda$ (lines 99–106, 151): `liouville_complex_apply_one`,
     `liouville_complex_apply_of_ne_zero`, `isUnit_liouville_complex`.
-  * Ramanujan $\tau$ (lines 101–102, 141): `ramanujanTauComplex`,
+  * Ramanujan $\tau$ (lines 107–108, 151): `ramanujanTauComplex`,
     `hasSum_ramanujanTauComplex_of_norm_lt_one`,
     `hasSum_ramanujanTauComplex_succ_of_norm_lt_one`, `isUnit_ramanujanTauComplex`.
-  * Dedekind $\psi$ (lines 103–106, 141): `dedekindPsiComplex`,
+  * Dedekind $\psi$ (lines 109–112, 151): `dedekindPsiComplex`,
     `dedekindPsiComplex_eq_mul_prod_primeFactors`, `isUnit_dedekindPsiComplex`.
-  * Prime divisor counts $\Omega$ and $\zeta$ (lines 107–108, 141):
+  * Prime divisor counts $\Omega$ and $\zeta$ (lines 113–114, 151):
     `cardFactors_complex_eq_sum_factorization`, `isCompletelyAdditive_cardFactors_complex`,
     `not_isUnit_cardFactors_complex`, `cardDistinctFactors_complex_eq_card_primeFactors`,
     `isAdditive_cardDistinctFactors_complex`, `not_isUnit_cardDistinctFactors_complex`.
-  * $p$-adic valuation $\nu_p$ and logarithm $\log$ (lines 109–110, 141): `padicValComplex`,
+  * $p$-adic valuation $\nu_p$ and logarithm $\log$ (lines 115–116, 151, 160): `padicValComplex`,
     `isGreatest_dvd_padicValNat`, `isCompletelyAdditive_padicValComplex`,
     `not_isUnit_padicValComplex`, `logComplex`, `isCompletelyAdditive_logComplex`,
     `isAdditive_logComplex`, `not_isUnit_logComplex`.
 
 ## Formalization Notes
 
-* Prose remark on line 150 (`saar.tex`): states that both $\Lambda$ and $\log$ are non-invertible
+* Prose remark on line 160 (`saar.tex`): states that both $\Lambda$ and $\log$ are non-invertible
   and not additive. Formalization note: $\Lambda$ is indeed a non-invertible, non-additive
   arithmetical function (`not_isUnit_vonMangoldtComplex`, `not_isAdditive_vonMangoldtComplex`),
   whereas the classical logarithmic function $\log(n)$ satisfies $\log(1) = 0$ and $\log(mn) =

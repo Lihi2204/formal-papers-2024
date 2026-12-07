@@ -31,14 +31,14 @@ Core definitions and graph-isomorphism functoriality for Mináč–Nguyen–Tân
 
 1. **Unitary Cayley graph of a ring**: for any unital associative ring `R`,
    `Papers.arxiv_2409_01922.unitaryCayleyGraph R : SimpleGraph R` has adjacency
-   `a ≠ b ∧ IsUnit (a - b)` (`\label{sec:introduction}`). On nontrivial rings `a ≠ b` follows
+   `a ≠ b ∧ IsUnit (a - b)` (Section 1). On nontrivial rings `a ≠ b` follows
    from `IsUnit (a - b)`, on `ZMod n` it agrees with `SimpleGraph.unitaryCayleyGraph n`, on
    fields it is the complete graph `⊤`, on subsingleton rings it is `⊥`, and on finite products
    of nontrivial rings it decomposes as a tensor/product of unitary Cayley graphs.
 2. **Semisimple Wedderburn–Artin decomposition data**: `SemisimpleWedderburnData R` packages the
    Artin–Wedderburn factorization of the semisimplification `R ⧸ Ring.jacobson R` into sorted
    finite field factors and matrix rings over finite fields, together with the three-branch
-   perfection criterion `SemisimpleWedderburnData.IsPerfectClassification` (`\label{thm:main}`).
+   perfection criterion `SemisimpleWedderburnData.IsPerfectClassification` (Theorem 4.5).
 
 ## Main declarations
 
@@ -57,13 +57,13 @@ Core definitions and graph-isomorphism functoriality for Mináč–Nguyen–Tân
 ## Source correspondence
 
 `perfect_unitary_cayley.tex` (`arXiv:2409.01922`):
-* Section 1 (`\label{question:main}`): `unitaryCayleyGraph` and basic graph properties.
-* Section 2–4 (`\label{sec:reduction}`, `\label{thm:main}`): `unitaryCayleyGraphProdIso`,
+* Section 1 (Question 1.1): `unitaryCayleyGraph` and basic graph properties.
+* Sections 2–4 (Section 2, Theorem 4.5): `unitaryCayleyGraphProdIso`,
   `unitaryCayleyGraphPiIso`, `SemisimpleWedderburnData`,
   `SemisimpleWedderburnData.IsPerfectClassification`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2409_01922
 
@@ -71,7 +71,7 @@ section UnitaryCayleyGraph
 
 /-- The **unitary Cayley graph** `G_R = \mathrm{Cay}(R, R^\times)` of a unital associative ring
 `R`: two elements `a, b : R` are adjacent if and only if `a ≠ b` and `a - b` is a unit in `R`. -/
-def unitaryCayleyGraph (R : Type*) [Ring R] : SimpleGraph R where
+@[expose] def unitaryCayleyGraph (R : Type*) [Ring R] : SimpleGraph R where
   Adj a b := a ≠ b ∧ IsUnit (a - b)
   symm := ⟨fun _ _ ⟨hne, hu⟩ ↦ ⟨hne.symm, by simpa only [neg_sub] using hu.neg⟩⟩
   loopless := ⟨fun _ ⟨hne, _⟩ ↦ hne rfl⟩
@@ -122,7 +122,7 @@ theorem unitaryCayleyGraph_zmod_eq (n : ℕ) :
 
 /-- A ring isomorphism `e : R ≃+* S` induces a graph isomorphism between `unitaryCayleyGraph R`
 and `unitaryCayleyGraph S`. -/
-def unitaryCayleyGraphRingEquivIso {R S : Type*} [Ring R] [Ring S] (e : R ≃+* S) :
+@[expose] def unitaryCayleyGraphRingEquivIso {R S : Type*} [Ring R] [Ring S] (e : R ≃+* S) :
     unitaryCayleyGraph R ≃g unitaryCayleyGraph S where
   toEquiv := e.toEquiv
   map_rel_iff' {a b} := by
@@ -144,7 +144,7 @@ def unitaryCayleyGraphRingEquivIso {R S : Type*} [Ring R] [Ring S] (e : R ≃+* 
 /-- An injective ring homomorphism `f : R →+* S` induces an induced subgraph embedding
 `unitaryCayleyGraph R ↪g unitaryCayleyGraph S` whenever `f` reflects units (in particular
 for any ring homomorphism between finite rings or into a matrix ring). -/
-def unitaryCayleyGraphRingHomEmbedding {R S : Type*} [Ring R] [Ring S] (f : R →+* S)
+@[expose] def unitaryCayleyGraphRingHomEmbedding {R S : Type*} [Ring R] [Ring S] (f : R →+* S)
     (hinj : Function.Injective f) (hrefl : ∀ r : R, IsUnit (f r) → IsUnit r) :
     unitaryCayleyGraph R ↪g unitaryCayleyGraph S where
   toEmbedding := ⟨f, hinj⟩
@@ -160,7 +160,8 @@ def unitaryCayleyGraphRingHomEmbedding {R S : Type*} [Ring R] [Ring S] (f : R �
 
 /-- For nontrivial rings `R` and `S`, `unitaryCayleyGraph (R × S)` is isomorphic to the tensor
 product `(unitaryCayleyGraph R).tensorProd (unitaryCayleyGraph S)`. -/
-def unitaryCayleyGraphProdIso (R S : Type*) [Ring R] [Ring S] [Nontrivial R] [Nontrivial S] :
+@[expose] def unitaryCayleyGraphProdIso (R S : Type*) [Ring R] [Ring S]
+    [Nontrivial R] [Nontrivial S] :
     unitaryCayleyGraph (R × S) ≃g
       (unitaryCayleyGraph R).tensorProd (unitaryCayleyGraph S) where
   toEquiv := Equiv.refl (R × S)
@@ -190,7 +191,7 @@ private lemma isUnit_pi_iff {ι : Type*} {S : ι → Type*} [∀ i, Ring (S i)] 
 /-- For any family `S : ι → Type*` of nontrivial rings (including empty `ι`),
 `unitaryCayleyGraph (∀ i, S i)` is isomorphic to the indexed tensor product
 `SimpleGraph.piTensorProd (fun i ↦ unitaryCayleyGraph (S i))`. -/
-def unitaryCayleyGraphPiIso {ι : Type*} (S : ι → Type*)
+@[expose] def unitaryCayleyGraphPiIso {ι : Type*} (S : ι → Type*)
     [∀ i, Ring (S i)] [∀ i, Nontrivial (S i)] :
     unitaryCayleyGraph (∀ i, S i) ≃g
       SimpleGraph.piTensorProd (fun i ↦ unitaryCayleyGraph (S i)) where
@@ -231,7 +232,7 @@ structure SemisimpleWedderburnData (R : Type u) [Ring R] where
   fieldFactor : Fin s → Type u
   /-- Field structure on each `fieldFactor i`. -/
   [instFieldFactor : ∀ i, Field (fieldFactor i)]
-  /-- Finiteness of each `fieldFactor i`. -/
+  /-- Fintype instance on each `fieldFactor i`. -/
   [instFintypeFieldFactor : ∀ i, Fintype (fieldFactor i)]
   /-- Non-decreasing cardinality ordering `|R_0| ≤ |R_1| ≤ ... ≤ |R_{s-1}|`. -/
   card_fieldFactor_mono : Monotone (fun i ↦ Fintype.card (fieldFactor i))
@@ -275,12 +276,12 @@ instance SemisimpleWedderburnData.matFieldFintype {R : Type u} [Ring R]
     Fintype (D.matField j) :=
   D.instFintypeMatField j
 
-/-- The three-branch classification predicate of Theorem 4.5 (`\label{thm:main}`) for a
+/-- The three-branch classification predicate of Theorem 4.5 for a
 Wedderburn–Artin decomposition `D` of `R ⧸ Ring.jacobson R`:
 1. `|R_1| = 2` (in 0-indexed notation, `0 < D.s` and `Fintype.card (D.fieldFactor ⟨0, h⟩) = 2`),
 2. `s ≤ 2` and `r = 0`, or
 3. `R ⧸ Ring.jacobson R ≃+* M_2(𝔽_2)` (`s = 0`, `r = 1`, `d_0 = 2`, and `|F_0| = 2`). -/
-def SemisimpleWedderburnData.IsPerfectClassification {R : Type u} [Ring R]
+@[expose] def SemisimpleWedderburnData.IsPerfectClassification {R : Type u} [Ring R]
     (D : SemisimpleWedderburnData R) : Prop :=
   (∃ h : 0 < D.s, Fintype.card (D.fieldFactor ⟨0, h⟩) = 2) ∨
     (D.s ≤ 2 ∧ D.r = 0) ∨

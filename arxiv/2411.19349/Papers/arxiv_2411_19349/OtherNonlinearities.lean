@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrei D. Polyanin, Nikolay A. Kudryashov,
    "Exact solutions and reductions of nonlinear Schr\"odinger equations with delay",
-   arXiv:2411.19349 (v1), https://arxiv.org/abs/2411.19349v1. Original paper copyright (c) 2024
+   arXiv:2411.19349 (v2), https://arxiv.org/abs/2411.19349v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 /-!
 # Weakly Nonlinear and General-Potential Delay Schrödinger Equations
 
-This module formalizes Section 5.1 (items `1°`–`6°`) of `arXiv:2411.19349v1` and re-exports the
+This module formalizes Section 5.1 (items `1°`–`6°`) of `arXiv:2411.19349v2` and re-exports the
 Section 5.2 power-difference and factorized polynomial results from
 `Papers.arxiv_2411_19349.PowerDifferenceNonlinearities` (together with the `c₁ = 1` periodic
 wave branch for `\label{equ06aa*}`).
@@ -54,7 +54,7 @@ wave branch for `\label{equ06aa*}`).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2411.19349v1`), Section 5.1 (`1°`–`6°`,
+- `main.tex` (`arXiv:2411.19349v2`), Section 5.1 (`1°`–`6°`,
   `\label{equ06xyz}`–`\label{equ07yy}`, lines 642–806) and Section 5.2 (`1°`–`2°`,
   `\label{equ06aa}`–`\label{equ06xy}`, lines 808–855).
 

@@ -18,13 +18,12 @@ public import Papers.arxiv_2404_04014.OperatorsProj
 # Classical and Skew Littlewood Identities: Algebraic Proofs
 
 Formalization of the five Littlewood product factors, the Young-lattice instantiation of the
-general ranked-poset framework (`Section 4`, `Proposition 4.1`,
-`\label{prop: general setting}`, `L2144–2196`), local finiteness of skew and straight Schur
-families, and algebraic operator-projection proofs of all five skew Littlewood identities
-(`Theorem 3.6`, `\label{thm:skew Littlewood identities}`, `L2012–2028`) and all five classical
-Littlewood identities (`Section 1`, Equations `(4)–(8)`, `L148–164`; `Section 3.1`,
-`L1356–1377`) for Florian Schreier-Aigner, *Growth diagram proofs for the Littlewood
-identities*, `arXiv:2404.04014v1` (`Littlewood_revisited.tex`).
+general ranked-poset framework (`Section 4`, `Proposition 4.1`, `L2144–2196`), local finiteness of
+skew and straight Schur families, and algebraic operator-projection proofs of all five skew
+Littlewood identities (`Theorem 3.6`, `L2012–2028`) and all five classical Littlewood identities
+(`Section 1`, Equations `(4)–(8)`, `L148–164`; `Section 3.1`, `L1356–1377`) for Florian
+Schreier-Aigner, *Growth diagram proofs for the Littlewood identities*, `arXiv:2404.04014v1`
+(`Littlewood_revisited.tex`).
 See `SkewLittlewoodBijections.lean` for the corresponding weight-preserving triangular (dual)
 growth-diagram bijections and bijective proofs. All declarations rely only on standard Lean
 axioms.
@@ -345,7 +344,7 @@ theorem isCoeffLocallyFinite_schurFamily (K : Type*) [CommRing K] (n : ℕ)
   simpa only [← TauCeti.skewSchurPoly_bot] using
     isCoeffLocallyFinite_littlewoodFamily K n X ⊥
 
-/-- **Theorem 3.6 (`\label{thm:skew Littlewood identities}`, `L2017`)**: algebraic proof of the
+/-- **Theorem 3.6 (`L2017`)**: algebraic proof of the
 skew even-column Littlewood identity. -/
 theorem thm_3_3_even_col_alg (K : Type*) [CommRing K] (n : ℕ) (lam : YoungDiagram) :
     seriesFinsum (fun ν : YoungDiagram ↦ if ν ∈ evenColPartitions then
@@ -366,7 +365,7 @@ theorem thm_3_3_even_col_alg_field (K : Type*) [Field K] (n : ℕ) (lam : YoungD
           (TauCeti.skewSchurPoly n K μ lam : MvPowerSeries (Fin n) K) else 0) := by
   rw [thm_3_3_even_col_alg, littlewoodEvenColProd_eq]
 
-/-- **Theorem 3.6 (`\label{thm:skew Littlewood identities}`, `L2019`)**: algebraic proof of the
+/-- **Theorem 3.6 (`L2019`)**: algebraic proof of the
 skew Littlewood identity over all partitions. -/
 theorem thm_3_3_all_alg (K : Type*) [CommRing K] (n : ℕ) (lam : YoungDiagram) :
     seriesFinsum (fun ν : YoungDiagram ↦
@@ -389,7 +388,7 @@ theorem thm_3_3_all_alg_field (K : Type*) [Field K] (n : ℕ) (lam : YoungDiagra
           (TauCeti.skewSchurPoly n K μ lam : MvPowerSeries (Fin n) K)) := by
   rw [thm_3_3_all_alg, littlewoodAllProd_eq]
 
-/-- **Theorem 3.6 (`\label{thm:skew Littlewood identities}`, `L2021`)**: algebraic proof of the
+/-- **Theorem 3.6 (`L2021`)**: algebraic proof of the
 skew even-row Littlewood identity. -/
 theorem thm_3_3_even_row_alg (K : Type*) [CommRing K] (n : ℕ) (lam : YoungDiagram) :
     seriesFinsum (fun ν : YoungDiagram ↦ if ν ∈ evenRowPartitions then
@@ -411,7 +410,7 @@ theorem thm_3_3_even_row_alg_field (K : Type*) [Field K] (n : ℕ) (lam : YoungD
           (TauCeti.skewSchurPoly n K μ lam : MvPowerSeries (Fin n) K) else 0) := by
   rw [thm_3_3_even_row_alg, littlewoodEvenRowProd_eq]
 
-/-- **Theorem 3.6 (`\label{thm:skew Littlewood identities}`, `L2024`)**: algebraic proof of the
+/-- **Theorem 3.6 (`L2024`)**: algebraic proof of the
 skew `1`-asymmetric Littlewood identity. -/
 theorem thm_3_3_one_asym_alg (K : Type*) [CommRing K] (n : ℕ) (lam : YoungDiagram) :
     seriesFinsum (fun ν : YoungDiagram ↦ if ν ∈ kAsymPartitions 1 then
@@ -425,7 +424,7 @@ theorem thm_3_3_one_asym_alg (K : Type*) [CommRing K] (n : ℕ) (lam : YoungDiag
   refine congrArg seriesFinsum (funext fun μ ↦ ?_)
   simp only [transpose_mem_kAsymPartitions_iff, YoungDiagram.transpose_transpose]
 
-/-- **Theorem 3.6 (`\label{thm:skew Littlewood identities}`, `L2026`)**: algebraic proof of the
+/-- **Theorem 3.6 (`L2026`)**: algebraic proof of the
 skew `-1`-asymmetric Littlewood identity. -/
 theorem thm_3_3_neg_one_asym_alg (K : Type*) [CommRing K] (n : ℕ) (lam : YoungDiagram) :
     seriesFinsum (fun ν : YoungDiagram ↦ if ν ∈ kAsymPartitions (-1) then

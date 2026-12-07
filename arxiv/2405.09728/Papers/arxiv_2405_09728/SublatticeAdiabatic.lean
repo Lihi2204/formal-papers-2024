@@ -6,8 +6,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: K. Monkman, J. Sirker, "Hidden zero modes
-   and topology of multiband non-Hermitian systems", arXiv:2405.09728 (v4),
-   https://arxiv.org/abs/2405.09728v4, DOI: https://doi.org/10.1103/PhysRevLett.134.056601.
+   and topology of multiband non-Hermitian systems", arXiv:2405.09728 (v3),
+   https://arxiv.org/abs/2405.09728v3, DOI: https://doi.org/10.1103/PhysRevLett.134.056601.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,10 +21,10 @@ import Papers.arxiv_2405_09728.BulkBoundary
 import TauCeti.Analysis.Complex.Sqrt
 
 /-!
-# Sum/Difference Invariants, Zero-Converging Modes, and Adiabatic Deformation (`arXiv:2405.09728v4`)
+# Sum/Difference Invariants, Zero-Converging Modes, and Adiabatic Deformation (`arXiv:2405.09728v3`)
 
 This module completes the formalization of Section 6 (`hidden_arxiv_v4.tex`, lines 194–195,
-`Fig_example_chiral2` right column) of Monkman and Sirker (`arXiv:2405.09728v4`):
+`Fig_example_chiral2` right column) of Monkman and Sirker (`arXiv:2405.09728v3`):
 
 1. **Sublattice sum/difference topological invariants**:
    equivalence `(ℐ₁, ℐ₂) ↔ (ℐ₁ + ℐ₂, ℐ₁ - ℐ₂)` onto parity-constrained integer pairs, the
@@ -43,7 +43,7 @@ This module completes the formalization of Section 6 (`hidden_arxiv_v4.tex`, lin
 
 ## Source correspondence
 
-Monkman and Sirker (`arXiv:2405.09728v4`, `hidden_arxiv_v4.tex`):
+Monkman and Sirker (`arXiv:2405.09728v3`, `hidden_arxiv_v4.tex`):
 Section 6, lines 194–195, and `Fig_example_chiral2` (right column).
 -/
 

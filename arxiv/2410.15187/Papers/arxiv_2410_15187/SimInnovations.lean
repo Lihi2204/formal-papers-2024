@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dhrubajyoti Ghosh, Tucker McElroy,
    Soumendra Lahiri, "Polyspectral Mean Estimation of General Nonlinear Processes",
-   arXiv:2410.15187 (v1, arXiv:2410.15187v1), https://arxiv.org/abs/2410.15187. Original paper
+   arXiv:2410.15187 (v1, arXiv:2410.15187v2), https://arxiv.org/abs/2410.15187. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -18,12 +18,12 @@ import TauCeti.Probability.Distributions.Gamma.Basic
 import TauCeti.Probability.Independence.InfinitePi
 
 /-!
-# Section 5 Innovation Laws, Cumulants, and Canonical Realizations (`arXiv:2410.15187v1`)
+# Section 5 Innovation Laws, Cumulants, and Canonical Realizations (`arXiv:2410.15187v2`)
 
 Formalizes the centered innovation measures (`Exp(1) - 1`, `χ²_4 - 4`), raw moments and diagonal
 cumulants (`0, 1, 2, 6` and `0, 8, 32, 192`), general 3rd/4th cumulant moment formulas, and
 canonical bi-infinite product-space realizations (`iidSeqMeasure`, `coordInnov`) for Section 5 of
-`arXiv:2410.15187v1` under standard Lean axioms.
+`arXiv:2410.15187v2` under standard Lean axioms.
 -/
 
 @[expose] public section

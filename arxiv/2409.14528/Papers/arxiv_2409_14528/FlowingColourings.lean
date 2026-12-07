@@ -31,7 +31,7 @@ polynomial* (`arXiv:2409.14528v1`, *Discrete Mathematics*, 2026):
 - Lemma `lem:colouringcontraction`: contraction identity `\tau_G(k) = (k - 1)\tau_{G/e}(k)` for
   trees along coloops (`lem_colouringcontraction`, `lem_colouringcontraction_int`).
 
-All declarations live strictly inside `namespace Papers.«arxiv-2409.14528»`.
+All declarations live strictly inside `namespace Papers.arxiv_2409_14528`.
 -/
 
 public section
@@ -58,7 +58,7 @@ theorem tau_eq_card (G : MPDigraph V E) (k : ℕ) :
     G.tau k = Nat.card (G.FlowingColoring k) := rfl
 
 theorem reverse_isTree_iff (G : MPDigraph V E) : G.reverse.IsTree ↔ G.IsTree := by
-  rw [isTree_def, isTree_def, reverse_toGraph]
+  rw [isTree_def, isTree_def, reverse_toGraph G]
 
 theorem delEdge_toGraph (G : MPDigraph V E) (e : E) :
     (G.delEdge e).toGraph = G.toGraph.deleteEdges {e} := by

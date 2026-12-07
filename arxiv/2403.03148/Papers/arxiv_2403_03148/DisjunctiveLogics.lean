@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrea De Domenico, Ali Farjami, Krishna
    Manoorkar, Alessandra Palmigiano, Mattia Panettiere, Xiaolong Wang, "Obligations and
-   permissions, algebraically", arXiv:2403.03148 (v1), https://arxiv.org/abs/2403.03148. Original
+   permissions, algebraically", arXiv:2403.03148 (v2), https://arxiv.org/abs/2403.03148. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2403_03148.SelfextensionalLogic
 # Selfextensional Logics with Disjunction (Appendix A)
 
 This module formalizes Appendix A of *Obligations and permissions, algebraically*
-(`arXiv:2403.03148v1`), adapting Jansana's theory of semilattice-based logics to disjunctive
+(`arXiv:2403.03148v2`), adapting Jansana's theory of semilattice-based logics to disjunctive
 and super-compact selfextensional logics.
 
 ## Main declarations
@@ -45,7 +45,7 @@ and super-compact selfextensional logics.
 
 ## Source correspondence
 
-- `manuscript.tex` (`arXiv:2403.03148v1`), Appendix A
+- `manuscript.tex` (`arXiv:2403.03148v2`), Appendix A
   (`sec: selfextensional w disj`): Definition A.1 (`def: disjunction of logic`), Propositions
   A.2–A.11 (`prop:idempotence assoc comm of vee`..`prop:supercompact and logical filters`), and
   unlabelled Corollary A.12 (`manuscript.tex` lines 4062–4070).

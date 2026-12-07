@@ -75,20 +75,17 @@ Capacities* (`arXiv:2409.08403`), proved under standard Lean axioms:
 ## Source correspondence
 
 Corresponds to `ArXiV.tex`:
-- Section 1: `\eqref{mod:first-stage}`, `\eqref{probExpr}`,
-  `\eqref{mod:recourse}`–`\eqref{bound}`.
-- Section 3: `\eqref{probExpr-discrete}`,
-  `\eqref{mod:multi-program}`–`\eqref{bound-multi}`.
-- Section 4: convexity of `\recfn` via LP duality.
-- Section 7: conditional independence extension
-  `\eqref{mod:first-stage-cond-indep}`.
+- Section 1: `Eq. (1)`, `Eq. (2)`, `Eqs. (3)–(3d)`.
+- Section 3: `Eq. (4)`, `Eqs. (5)–(5d)`.
+- Section 4: convexity of `\Theta` via LP duality.
+- Section 7: conditional independence extension `Eq. (28)`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix
 
@@ -117,7 +114,7 @@ with `n \le n₂`. -/
 
 /-- Primal feasibility of a second-stage vector `y : Fin n₂ → ℝ` for capacity realization
 `\xi : Fin n → ℝ`. -/
-def RecourseLP.IsFeasible {m n n₂ : ℕ} (P : RecourseLP m n n₂)
+@[expose] def RecourseLP.IsFeasible {m n n₂ : ℕ} (P : RecourseLP m n n₂)
     (ξ : Fin n → ℝ) (y : Fin n₂ → ℝ) : Prop :=
   P.W *ᵥ y = P.b ∧ (∀ i : Fin n, y (Fin.castLE P.hn i) ≤ P.u i * ξ i) ∧ ∀ j : Fin n₂, 0 ≤ y j
 
@@ -148,7 +145,7 @@ theorem RecourseLP.IsFeasible.nonneg {m n n₂ : ℕ} {P : RecourseLP m n n₂}
 
 /-- Optimal second-stage recourse value
 `\inf \{ q^\top y : P.\mathrm{IsFeasible}\;\xi\;y \}`. -/
-noncomputable def RecourseLP.recourseVal {m n n₂ : ℕ} (P : RecourseLP m n n₂)
+@[expose] noncomputable def RecourseLP.recourseVal {m n n₂ : ℕ} (P : RecourseLP m n n₂)
     (ξ : Fin n → ℝ) : ℝ :=
   sInf ((P.q ⬝ᵥ ·) '' {y | P.IsFeasible ξ y})
 
@@ -177,7 +174,7 @@ theorem RecourseLP.le_recourseVal {m n n₂ : ℕ} {P : RecourseLP m n n₂} {ξ
   le_csInf ⟨P.q ⬝ᵥ y, y, hy, rfl⟩ (by rintro _ ⟨y', hy', rfl⟩; exact hLe y' hy')
 
 /-- Standard-form constraint matrix encoding `W y = b` and `y_i + s_i = u_i \xi_i`. -/
-def RecourseLP.stdMatrix {m n n₂ : ℕ} (P : RecourseLP m n n₂) :
+@[expose] def RecourseLP.stdMatrix {m n n₂ : ℕ} (P : RecourseLP m n n₂) :
     Matrix (Fin m ⊕ Fin n) (Fin n₂ ⊕ Fin n) ℝ :=
   Matrix.of fun r c ↦ match r, c with
     | .inl r', .inl j => P.W r' j
@@ -201,7 +198,7 @@ lemma RecourseLP.stdMatrix_def {m n n₂ : ℕ} (P : RecourseLP m n n₂) :
       | .inr i, .inr i' => if i = i' then 1 else 0 := rfl
 
 /-- Standard-form right-hand side vector `(b, u \odot \xi)`. -/
-def RecourseLP.stdRhs {m n n₂ : ℕ} (P : RecourseLP m n n₂) (ξ : Fin n → ℝ) :
+@[expose] def RecourseLP.stdRhs {m n n₂ : ℕ} (P : RecourseLP m n n₂) (ξ : Fin n → ℝ) :
     Fin m ⊕ Fin n → ℝ :=
   Sum.elim P.b (fun i ↦ P.u i * ξ i)
 
@@ -213,7 +210,7 @@ lemma RecourseLP.stdRhs_def {m n n₂ : ℕ} (P : RecourseLP m n n₂) (ξ : Fin
     P.stdRhs ξ r = Sum.elim P.b (fun i ↦ P.u i * ξ i) r := rfl
 
 /-- Standard-form objective cost vector `(q, 0)`. -/
-def RecourseLP.stdCost {m n n₂ : ℕ} (P : RecourseLP m n n₂) : Fin n₂ ⊕ Fin n → ℝ :=
+@[expose] def RecourseLP.stdCost {m n n₂ : ℕ} (P : RecourseLP m n n₂) : Fin n₂ ⊕ Fin n → ℝ :=
   Sum.elim P.q 0
 
 lemma RecourseLP.stdCost_def {m n n₂ : ℕ} (P : RecourseLP m n n₂) :
@@ -225,7 +222,7 @@ lemma RecourseLP.stdCost_def {m n n₂ : ℕ} (P : RecourseLP m n n₂) :
 
 /-- Dual feasibility for the second-stage recourse LP with multipliers `\alpha` on `W y = b`
 and nonnegative capacity multipliers `\beta \ge 0` on `y_i \le u_i \xi_i`. -/
-def RecourseLP.IsDualFeasible {m n n₂ : ℕ} (P : RecourseLP m n n₂)
+@[expose] def RecourseLP.IsDualFeasible {m n n₂ : ℕ} (P : RecourseLP m n n₂)
     (α : Fin m → ℝ) (β : Fin n → ℝ) : Prop :=
   (∀ i : Fin n, 0 ≤ β i) ∧
     ∀ j : Fin n₂, (P.Wᵀ *ᵥ α) j - (if h : (j : ℕ) < n then β ⟨j, h⟩ else 0) ≤ P.q j
@@ -255,7 +252,7 @@ theorem RecourseLP.IsDualFeasible.le {m n n₂ : ℕ} {P : RecourseLP m n n₂}
   hdual.2 j
 
 /-- Dual objective value `b^\top \alpha - \sum_i u_i \xi_i \beta_i` of the recourse LP. -/
-def RecourseLP.dualObj {m n n₂ : ℕ} (P : RecourseLP m n n₂)
+@[expose] def RecourseLP.dualObj {m n n₂ : ℕ} (P : RecourseLP m n n₂)
     (ξ : Fin n → ℝ) (α : Fin m → ℝ) (β : Fin n → ℝ) : ℝ :=
   P.b ⬝ᵥ α - ∑ i : Fin n, P.u i * ξ i * β i
 
@@ -268,7 +265,7 @@ lemma RecourseLP.dualObj_def {m n n₂ : ℕ} (P : RecourseLP m n n₂)
     P.dualObj ξ α β = P.b ⬝ᵥ α - ∑ i : Fin n, P.u i * ξ i * β i := rfl
 
 /-- Primal optimality for the second-stage recourse LP at realization `\xi`. -/
-def RecourseLP.IsPrimalOptimal {m n n₂ : ℕ} (P : RecourseLP m n n₂)
+@[expose] def RecourseLP.IsPrimalOptimal {m n n₂ : ℕ} (P : RecourseLP m n n₂)
     (ξ : Fin n → ℝ) (y : Fin n₂ → ℝ) : Prop :=
   P.IsFeasible ξ y ∧ ∀ y', P.IsFeasible ξ y' → P.q ⬝ᵥ y ≤ P.q ⬝ᵥ y'
 
@@ -300,7 +297,7 @@ theorem RecourseLP.IsPrimalOptimal.dotProduct_eq_recourseVal {m n n₂ : ℕ}
     ⟨⟨y, hy.isFeasible, rfl⟩, by rintro _ ⟨y', hy', rfl⟩; exact hy.le_dotProduct hy'⟩).csInf_eq.symm
 
 /-- Dual optimality for the second-stage recourse LP at realization `\xi`. -/
-def RecourseLP.IsDualOptimal {m n n₂ : ℕ} (P : RecourseLP m n n₂)
+@[expose] def RecourseLP.IsDualOptimal {m n n₂ : ℕ} (P : RecourseLP m n n₂)
     (ξ : Fin n → ℝ) (α : Fin m → ℝ) (β : Fin n → ℝ) : Prop :=
   P.IsDualFeasible α β ∧ ∀ α' β', P.IsDualFeasible α' β' → P.dualObj ξ α' β' ≤ P.dualObj ξ α β
 
@@ -624,7 +621,7 @@ section FirstStageSPDDRC
 
 /-- Product probability law `\prod_{i < n} f_i(\xi_i; x)` for mutually independent random
 component capacities conditioned on first-stage decision `x`. -/
-def prodLaw {n K : ℕ} {X : Type*} (f : Fin n → Fin (K + 1) → X → ℝ)
+@[expose] def prodLaw {n K : ℕ} {X : Type*} (f : Fin n → Fin (K + 1) → X → ℝ)
     (x : X) (ξ : Fin n → Fin (K + 1)) : ℝ :=
   Optimization.prodProbWeights (fun i κ ↦ f i κ x) ξ
 
@@ -657,7 +654,7 @@ theorem isProbWeights_prodLaw {n K : ℕ} {X : Type*} {f : Fin n → Fin (K + 1)
 
 /-- First-stage SP-DDRC objective combining first-stage cost `c x` and expected recourse under
 `prodLaw f x`. -/
-def firstStageObj {n K : ℕ} {X : Type*} (c : X → ℝ)
+@[expose] def firstStageObj {n K : ℕ} {X : Type*} (c : X → ℝ)
     (f : Fin n → Fin (K + 1) → X → ℝ) (Θ : (Fin n → ℝ) → ℝ) (x : X) : ℝ :=
   c x + ∑ ξ : Fin n → Fin (K + 1), prodLaw f x ξ * Θ (fun i ↦ (ξ i : ℝ))
 
@@ -680,7 +677,7 @@ theorem firstStageObj_eq_twoStageObjective {n K : ℕ} {X : Type*} (c : X → �
 
 /-- Optimal value `\inf_{x \in S} \mathrm{firstStageObj}\;c\;f\;\Theta\;x` of the first-stage
 SP-DDRC problem. -/
-noncomputable def firstStageOptVal {n K : ℕ} {X : Type*} (S : Set X) (c : X → ℝ)
+@[expose] noncomputable def firstStageOptVal {n K : ℕ} {X : Type*} (S : Set X) (c : X → ℝ)
     (f : Fin n → Fin (K + 1) → X → ℝ) (Θ : (Fin n → ℝ) → ℝ) : ℝ :=
   sInf (firstStageObj c f Θ '' S)
 
@@ -716,7 +713,7 @@ section OneHotAndMultiProgram
 
 /-- One-hot binary constraint: each entry `x i l` belongs to `\{0, 1\}` and each component `i`
 selects exactly one allocation level `l` (`\sum_l x_{i l} = 1`). -/
-def IsOneHotBinary {n L : ℕ} (x : Fin n → Fin (L + 1) → ℝ) : Prop :=
+@[expose] def IsOneHotBinary {n L : ℕ} (x : Fin n → Fin (L + 1) → ℝ) : Prop :=
   (∀ i l, x i l = 0 ∨ x i l = 1) ∧ ∀ i, ∑ l : Fin (L + 1), x i l = 1
 
 lemma isOneHotBinary_def {n L : ℕ} (x : Fin n → Fin (L + 1) → ℝ) :
@@ -775,7 +772,7 @@ theorem isOneHotBinary_indicator {n L : ℕ} (ℓ : Fin n → Fin (L + 1)) :
 
 /-- Canonical bijection between one-hot binary matrices and discrete component allocation vectors
 `\mathrm{Fin}\, n \to \mathrm{Fin}\, (L + 1)`. -/
-noncomputable def oneHotEquiv (n L : ℕ) :
+@[expose] noncomputable def oneHotEquiv (n L : ℕ) :
     {x : Fin n → Fin (L + 1) → ℝ // IsOneHotBinary x} ≃ (Fin n → Fin (L + 1)) where
   toFun x i := (x.2.existsUnique_eq_one i).choose
   invFun ℓ := ⟨fun i l ↦ if l = ℓ i then 1 else 0, isOneHotBinary_indicator ℓ⟩
@@ -854,7 +851,7 @@ theorem sum_mul_oneHot_eq_coe {n L : ℕ} {x : Fin n → Fin (L + 1) → ℝ}
 
 /-- Marginal probability `\sum_{\ell = 0}^L f_i(\kappa; \ell) x_{i \ell}` of component `i`
 attaining capacity state `\kappa` under allocation matrix `x`. -/
-def discreteMarginalProb {n K L : ℕ} (f : Fin n → Fin (K + 1) → Fin (L + 1) → ℝ)
+@[expose] def discreteMarginalProb {n K L : ℕ} (f : Fin n → Fin (K + 1) → Fin (L + 1) → ℝ)
     (x : Fin n → Fin (L + 1) → ℝ) (i : Fin n) (κ : Fin (K + 1)) : ℝ :=
   ∑ l : Fin (L + 1), f i κ l * x i l
 
@@ -904,7 +901,7 @@ theorem isProbWeights_discreteMarginalProb {n K L : ℕ}
 
 /-- Multilinear scenario probability `\prod_i \sum_\ell f_i(\xi_i; \ell) x_{i \ell}` in the
 one-hot binary formulation. -/
-def discreteProdLaw {n K L : ℕ} (f : Fin n → Fin (K + 1) → Fin (L + 1) → ℝ)
+@[expose] def discreteProdLaw {n K L : ℕ} (f : Fin n → Fin (K + 1) → Fin (L + 1) → ℝ)
     (x : Fin n → Fin (L + 1) → ℝ) (ξ : Fin n → Fin (K + 1)) : ℝ :=
   ∏ i : Fin n, discreteMarginalProb f x i (ξ i)
 
@@ -961,7 +958,7 @@ theorem discreteProdLaw_eq_prodLaw_real_of_isOneHot {n K L : ℕ}
 
 /-- Joint feasibility in the deterministic-equivalent multilinear program: `x \in X` and `y \xi`
 is recourse-feasible for every scenario `\xi`. -/
-def multiProgramFeasible {m n n₂ K L : ℕ} (X : Set (Fin n → Fin (L + 1) → ℝ))
+@[expose] def multiProgramFeasible {m n n₂ K L : ℕ} (X : Set (Fin n → Fin (L + 1) → ℝ))
     (P : RecourseLP m n n₂) (x : Fin n → Fin (L + 1) → ℝ)
     (y : (Fin n → Fin (K + 1)) → Fin n₂ → ℝ) : Prop :=
   x ∈ X ∧ ∀ ξ : Fin n → Fin (K + 1), P.IsFeasible (fun i ↦ (ξ i : ℝ)) (y ξ)
@@ -992,7 +989,7 @@ theorem multiProgramFeasible_recourse {m n n₂ K L : ℕ} {X : Set (Fin n → F
 
 /-- Objective function `c x + \sum_\xi \mathrm{discreteProdLaw}\;f\;x\;\xi \cdot (q^\top y^\xi)`
 of the deterministic-equivalent multilinear program. -/
-def multiProgramObj {n n₂ K L : ℕ}
+@[expose] def multiProgramObj {n n₂ K L : ℕ}
     (c : (Fin n → Fin (L + 1) → ℝ) → ℝ)
     (f : Fin n → Fin (K + 1) → Fin (L + 1) → ℝ)
     (q : Fin n₂ → ℝ) (x : Fin n → Fin (L + 1) → ℝ)
@@ -1016,7 +1013,7 @@ lemma multiProgramObj_def {n n₂ K L : ℕ}
       c x + ∑ ξ : Fin n → Fin (K + 1), discreteProdLaw f x ξ * (q ⬝ᵥ y ξ) := rfl
 
 /-- Optimal value of the deterministic-equivalent multilinear program. -/
-noncomputable def multiProgramOptVal {m n n₂ K L : ℕ}
+@[expose] noncomputable def multiProgramOptVal {m n n₂ K L : ℕ}
     (X : Set (Fin n → Fin (L + 1) → ℝ))
     (c : (Fin n → Fin (L + 1) → ℝ) → ℝ)
     (f : Fin n → Fin (K + 1) → Fin (L + 1) → ℝ)
@@ -1100,6 +1097,8 @@ theorem multiProgramOptVal_eq_firstStageOptVal {m n n₂ K L : ℕ}
     (c : (Fin n → Fin (L + 1) → ℝ) → ℝ)
     (f : Fin n → Fin (K + 1) → Fin (L + 1) → ℝ) (P : RecourseLP m n n₂)
     (hm : ∀ x ∈ X, ∀ i κ, 0 ≤ discreteMarginalProb f x i κ)
+    (hBdd : BddBelow (firstStageObj c
+      (fun i κ x' ↦ discreteMarginalProb f x' i κ) P.recourseVal '' X))
     (hP : ∀ ξ : Fin n → Fin (K + 1), ∃ y₀, P.IsFeasible (fun i ↦ (ξ i : ℝ)) y₀)
     (hD : ∃ α β, P.IsDualFeasible α β) :
     multiProgramOptVal X c f P =
@@ -1130,19 +1129,14 @@ theorem multiProgramOptVal_eq_firstStageOptVal {m n n₂ K L : ℕ}
     have hBempty : B = ∅ := by simp [B]
     rw [hAempty, hBempty]
   · have hBne : B.Nonempty := hXne.image _
-    by_cases hBbdd : BddBelow B
-    · have hAbdd : BddBelow A := by
-        obtain ⟨δ, hδ⟩ := hBbdd
-        refine ⟨δ, fun v hv ↦ ?_⟩
-        obtain ⟨b, hb, hbv⟩ := hAB v hv
-        exact (hδ hb).trans hbv
-      refine le_antisymm (csInf_le_csInf hAbdd hBne hBA) (le_csInf ?_ ?_)
-      · exact hBne.mono hBA
-      · intro v hv
-        obtain ⟨b, hb, hbv⟩ := hAB v hv
-        exact (csInf_le hBbdd hb).trans hbv
-    · have hAnbdd : ¬ BddBelow A := fun hAbdd ↦ hBbdd (hAbdd.mono hBA)
-      rw [Real.sInf_of_not_bddBelow hAnbdd, Real.sInf_of_not_bddBelow hBbdd]
+    have hAbdd : BddBelow A := by
+      obtain ⟨δ, hδ⟩ := hBdd
+      refine ⟨δ, fun v hv ↦ ?_⟩
+      obtain ⟨b, hb, hbv⟩ := hAB v hv
+      exact (hδ hb).trans hbv
+    refine le_antisymm (csInf_le_csInf hAbdd hBne hBA) (le_csInf (hBne.mono hBA) fun v hv ↦ ?_)
+    obtain ⟨b, hb, hbv⟩ := hAB v hv
+    exact (csInf_le hBdd hb).trans hbv
 
 /-- Optimal value equivalence over one-hot binary matrices, matching the discrete first-stage
 problem over allocation vectors `\ell : \mathrm{Fin}\, n \to \mathrm{Fin}\, (L + 1)`. -/
@@ -1160,7 +1154,14 @@ theorem multiProgramOptVal_eq_firstStageOptVal_alloc {m n n₂ K L : ℕ}
       firstStageOptVal S c' (fun i κ (ℓ : Fin n → Fin (L + 1)) ↦ f i κ (ℓ i)) P.recourseVal := by
   have hm : ∀ x ∈ X, ∀ i κ, 0 ≤ discreteMarginalProb f x i κ := fun x hx i κ ↦
     Finset.sum_nonneg fun l _ ↦ mul_nonneg (hf i κ l) ((hX x hx).nonneg i l)
-  rw [multiProgramOptVal_eq_firstStageOptVal c f P hm hP hD]
+  have hBdd : BddBelow (firstStageObj c
+      (fun i κ x' ↦ discreteMarginalProb f x' i κ) P.recourseVal '' X) := by
+    have : Finite {x : Fin n → Fin (L + 1) → ℝ // IsOneHotBinary x} := finite_isOneHotBinary n L
+    have hSub : X ⊆ Subtype.val '' (Set.univ :
+        Set {x : Fin n → Fin (L + 1) → ℝ // IsOneHotBinary x}) :=
+      fun x hx ↦ ⟨⟨x, hX x hx⟩, Set.mem_univ _, rfl⟩
+    exact ((Set.finite_univ.image Subtype.val |>.subset hSub).image _).bddBelow
+  rw [multiProgramOptVal_eq_firstStageOptVal c f P hm hBdd hP hD]
   have hImg :
       firstStageObj c (fun i κ x' ↦ discreteMarginalProb f x' i κ) P.recourseVal '' X =
         firstStageObj c' (fun i κ (ℓ : Fin n → Fin (L + 1)) ↦ f i κ (ℓ i)) P.recourseVal '' S := by
@@ -1202,7 +1203,7 @@ section ConditionalIndependence
 /-- Mixture probability law `\sum_{\gamma \in \Gamma} p(\gamma) \prod_i f_i(\xi_i; x, \gamma)`
 when component capacities are mutually independent conditional on an exogenous random variable
 `\gamma \in \Gamma`. -/
-def condIndepLaw {n K : ℕ} {X Γ : Type*} [Fintype Γ]
+@[expose] def condIndepLaw {n K : ℕ} {X Γ : Type*} [Fintype Γ]
     (pGamma : Γ → ℝ) (fCond : Γ → Fin n → Fin (K + 1) → X → ℝ)
     (x : X) (ξ : Fin n → Fin (K + 1)) : ℝ :=
   ∑ γ : Γ, pGamma γ * prodLaw (fCond γ) x ξ
@@ -1239,7 +1240,7 @@ theorem isProbWeights_condIndepLaw {n K : ℕ} {X Γ : Type*} [Fintype Γ]
 /-- Conditional-independence first-stage SP-DDRC objective
 `c x + \sum_{\gamma \in \Gamma} p(\gamma) \sum_\xi \mathbb{P}[\xi \mid x, \gamma]\,\Theta(\xi)`.
 -/
-def condIndepFirstStageObj {n K : ℕ} {X Γ : Type*} [Fintype Γ]
+@[expose] def condIndepFirstStageObj {n K : ℕ} {X Γ : Type*} [Fintype Γ]
     (c : X → ℝ) (pGamma : Γ → ℝ) (fCond : Γ → Fin n → Fin (K + 1) → X → ℝ)
     (Θ : (Fin n → ℝ) → ℝ) (x : X) : ℝ :=
   c x + ∑ γ : Γ, pGamma γ *

@@ -10,8 +10,9 @@ module
    authors is implied. See README.md.
 -/
 
+public import Mathlib.LinearAlgebra.Matrix.Symmetric
 public import Papers.arxiv_2409_10432.Defs
-public import Papers.arxiv_2409_10432.FullOrderModel
+import Papers.arxiv_2409_10432.FullOrderModel
 
 /-!
 # Linear Algebra and Kahan Polarized-Energy Helpers
@@ -37,7 +38,7 @@ and Zakharov--Kuznetsov case studies in Section 4 (`sec:num`) of Yıldız, Goyal
 ## Source correspondence
 
 - `num.tex` (Section 4, linearly implicit global energy-preserving
-  Kahan schemes `\label{eqn:wave_LIGEP}`).
+  Kahan schemes, Eq. (4.4)).
 -/
 
 public section

@@ -40,11 +40,11 @@ covering heteroskedasticity-based causal identification and estimation with inva
 ## Source correspondence
 
 Compiled source: `Revision_vFinal.tex` (`arXiv:2407.19558v1`),
-Section 4 (`\label{sec:GENIUS}`, lines 526–578):
+Section 4 (lines 526–578):
 
-- Equations `\ref{eq: out model}` and `\ref{eq: exp model}` (lines 529–531, 545): `GeniusModel`,
+- Equations (18) and (19) (lines 529–531, 545): `GeniusModel`,
   `GeniusModel.ofLinear`.
-- Equation `\ref{eq:genius}` and proof chain (lines 533–545): `geniusInstrument`,
+- Equation (20) and proof chain (lines 533–545): `geniusInstrument`,
   `condExpGiven_exposure_ae`, `integral_geniusInstrument_mul_sub_eq_add`,
   `integral_geniusInstrument_mul_add_eq_mul_ξY`,
   `integral_geniusInstrument_mul_ξY_eq_factorized`, `genius_estimating_equation`.
@@ -55,7 +55,7 @@ Section 4 (`\label{sec:GENIUS}`, lines 526–578):
   `geniusWitness_condVar_heteroskedastic`.
 - Sample GENIUS objective and estimator (lines 559–562): `geniusSampleObjective`,
   `geniusSampleEstimator`, `isMinOn_geniusSampleObjective`.
-- Equation `\ref{eq:misteri}` and ATT identification (lines 568–577): `MisteriModel`,
+- Equation (21) and ATT identification (lines 568–577): `MisteriModel`,
   `misteriCondVar`, `misteriCondMean`, `misteri_condMean_eq`, `misteri_condVar_eq`,
   `misteri_unique_identification`, `constantEffect_implies_noAdditiveInteraction`,
   `misteriLogLikelihood`.
@@ -202,15 +202,13 @@ noncomputable def geniusInstrument {Ω ι υ : Type*} [MeasurableSpace Ω] [Meas
 theorem geniusInstrument_def {Ω ι υ : Type*} [MeasurableSpace Ω] [MeasurableSpace υ]
     [Fintype ι] (M : GeniusModel Ω ι υ) (j : ι) :
     geniusInstrument M j =
-      fun ω ↦ (M.Z ω j - ∫ ω', M.Z ω' j ∂M.μ) * (M.D ω - condExpGiven M.Z M.D M.μ ω) := by
-  rfl
+      fun ω ↦ (M.Z ω j - ∫ ω', M.Z ω' j ∂M.μ) * (M.D ω - condExpGiven M.Z M.D M.μ ω) := by rfl
 
 @[simp, grind =]
 theorem geniusInstrument_apply {Ω ι υ : Type*} [MeasurableSpace Ω] [MeasurableSpace υ]
     [Fintype ι] (M : GeniusModel Ω ι υ) (j : ι) (ω : Ω) :
     geniusInstrument M j ω =
-      (M.Z ω j - ∫ ω', M.Z ω' j ∂M.μ) * (M.D ω - condExpGiven M.Z M.D M.μ ω) := by
-  rfl
+      (M.Z ω j - ∫ ω', M.Z ω' j ∂M.μ) * (M.D ω - condExpGiven M.Z M.D M.μ ω) := by rfl
 
 section GeniusProofChain
 
@@ -642,7 +640,7 @@ theorem integral_geniusInstrument_mul_ξY_eq_factorized {Ω ι υ : Type*} [Meas
       (hZ_lp.aestronglyMeasurable) ((hξD_c_lp.integrable_mul M.memLp_ξY).aestronglyMeasurable)
   exact hstep_eq.trans (hZU_eq.trans hfactor)
 
-/-- **GENIUS Moment Identity** (Equation `\ref{eq:genius}`):
+/-- **GENIUS Moment Identity** (Equation (20)):
 `𝔼[(Z_j - 𝔼[Z_j]) (D - 𝔼[D | Z]) (Y - β D)] = 0` for every instrument `j`. -/
 theorem genius_estimating_equation {Ω ι υ : Type*} [MeasurableSpace Ω] [MeasurableSpace υ]
     [Fintype ι] (M : GeniusModel Ω ι υ) (j : ι) :
@@ -1210,7 +1208,7 @@ end GENIUS
 
 section MiSTERI
 
-/-- MiSTERI conditional Gaussian outcome model (Equation `\ref{eq:misteri}`):
+/-- MiSTERI conditional Gaussian outcome model (Equation (21)):
 `Y = β₀ + β D + ∑ j, Z_j π_j + α D exp(η₀ + ∑ j, Z_j η_j) + ξ`, where `ξ | (D, Z) ~ N(0, σ²(Z))`
 with `σ²(z) = exp(η₀ + ∑ j, z_j η_j)` and `η ≠ 0`. -/
 structure MisteriModel (ι : Type*) [Fintype ι] where
@@ -1252,7 +1250,7 @@ theorem misteriCondMean_def {ι : Type*} [Fintype ι]
         M.α * d * Real.exp (M.η₀ + ∑ j : ι, z j * M.η j) := by
   rfl
 
-/-- Conditional distribution of `Y` given `(D, Z) = (d, z)` under Equation `\ref{eq:misteri}`,
+/-- Conditional distribution of `Y` given `(D, Z) = (d, z)` under Equation (21),
 shifted from the mean-zero Gaussian error `ξ ~ N(0, exp(η₀ + zᵀ η))` by `misteriCondMean`. -/
 noncomputable def misteriCondDistrib {ι : Type*} [Fintype ι]
     (M : MisteriModel ι) (d : ℝ) (z : ι → ℝ) : Measure ℝ :=
@@ -1264,7 +1262,7 @@ theorem misteriCondDistrib_eq_gaussianReal {ι : Type*} [Fintype ι]
   rw [misteriCondDistrib, gaussianReal_map_const_add, zero_add]
 
 /-- Exact conditional mean formula implied by `gaussianReal` for `Y | (D = d, Z = z)` in
-Equation `\ref{eq:misteri}`. -/
+Equation (21). -/
 theorem misteri_condMean_eq {ι : Type*} [Fintype ι]
     (M : MisteriModel ι) (d : ℝ) (z : ι → ℝ) :
     ∫ y, y ∂(misteriCondDistrib M d z) =
@@ -1273,13 +1271,13 @@ theorem misteri_condMean_eq {ι : Type*} [Fintype ι]
   rw [misteriCondDistrib_eq_gaussianReal, integral_id_gaussianReal, misteriCondMean_def]
 
 /-- Exact conditional variance formula implied by `gaussianReal` for `Y | (D = d, Z = z)` in
-Equation `\ref{eq:misteri}`. -/
+Equation (21). -/
 theorem misteri_condVar_eq {ι : Type*} [Fintype ι]
     (M : MisteriModel ι) (d : ℝ) (z : ι → ℝ) :
     Var[id; misteriCondDistrib M d z] = Real.exp (M.η₀ + ∑ j : ι, z j * M.η j) := by
   rw [misteriCondDistrib_eq_gaussianReal, variance_id_gaussianReal, misteriCondVar_def]
 
-/-- **MiSTERI Unique Parameter Identification** (Equation `\ref{eq:misteri}`):
+/-- **MiSTERI Unique Parameter Identification** (Equation (21)):
 if two MiSTERI models `M₁, M₂` produce the same conditional mean `μ_Y(d, z)` on `d ∈ {0, 1}`
 and the same conditional variance `σ²(z)` for all `z : ι → ℝ`, then all parameters
 `(β₀, β, π, α, η₀, η)` coincide — even when every instrument has a direct effect (`π j ≠ 0`). -/
@@ -1363,38 +1361,112 @@ theorem misteri_unique_identification {ι : Type*} [Fintype ι]
   exact ⟨hβ₀, hβ, hπ, hα, hη₀, hη⟩
 
 /-- MiSTERI identification condition (a) ("no additive interaction between `D` and `Z` on the
-ATT", line 572): `𝔼[Y(d, z) - Y(0, z) | D = d, Z = z] = d * β` for all `d, z`. -/
+ATT", line 572): `𝔼[Y(d, z) - Y(0, z) | D = d, Z = z] = d * β` for all `d, z`, formalized on
+the realized diagonal as `𝔼[Y(D, Z) - Y(0, Z) | D, Z] = D * β` almost surely (with
+integrability of `Y(D, Z) - Y(0, Z)`). -/
 def SatisfiesNoAdditiveInteraction {Ω ι : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) (D : Ω → ℝ) (Z : Ω → ι → ℝ)
     (Ypot : ℝ → (ι → ℝ) → Ω → ℝ) (β : ℝ) : Prop :=
-  ∀ (d : ℝ) (z : ι → ℝ),
-    condExpGiven (fun ω ↦ (D ω, Z ω)) (fun ω ↦ Ypot d z ω - Ypot 0 z ω) μ =ᵐ[μ]
-      fun _ ↦ d * β
+  Integrable (fun ω ↦ Ypot (D ω) (Z ω) ω - Ypot 0 (Z ω) ω) μ ∧
+    condExpGiven (fun ω ↦ (D ω, Z ω)) (fun ω ↦ Ypot (D ω) (Z ω) ω - Ypot 0 (Z ω) ω) μ =ᵐ[μ]
+      fun ω ↦ D ω * β
 
 theorem satisfiesNoAdditiveInteraction_def {Ω ι : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) (D : Ω → ℝ) (Z : Ω → ι → ℝ)
     (Ypot : ℝ → (ι → ℝ) → Ω → ℝ) (β : ℝ) :
     SatisfiesNoAdditiveInteraction μ D Z Ypot β =
-      (∀ (d : ℝ) (z : ι → ℝ),
-        condExpGiven (fun ω ↦ (D ω, Z ω)) (fun ω ↦ Ypot d z ω - Ypot 0 z ω) μ =ᵐ[μ]
-          fun _ ↦ d * β) := by
+      (Integrable (fun ω ↦ Ypot (D ω) (Z ω) ω - Ypot 0 (Z ω) ω) μ ∧
+        condExpGiven (fun ω ↦ (D ω, Z ω))
+          (fun ω ↦ Ypot (D ω) (Z ω) ω - Ypot 0 (Z ω) ω) μ =ᵐ[μ] fun ω ↦ D ω * β) := by
   rfl
 
 /-- Constant treatment effect `∀ d z ω, Y(d, z, ω) - Y(0, z, ω) = d * β` implies the MiSTERI
-no-additive-interaction condition (line 573). -/
+no-additive-interaction condition (line 573) when `D` is integrable. -/
 theorem constantEffect_implies_noAdditiveInteraction {Ω ι : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ] (D : Ω → ℝ) (Z : Ω → ι → ℝ)
-    (hD : Measurable D) (hZ : Measurable Z) (Ypot : ℝ → (ι → ℝ) → Ω → ℝ) (β : ℝ)
+    (hD : Measurable D) (hZ : Measurable Z) (hD_int : Integrable D μ)
+    (Ypot : ℝ → (ι → ℝ) → Ω → ℝ) (β : ℝ)
     (hconst : ∀ (d : ℝ) (z : ι → ℝ) (ω : Ω), Ypot d z ω - Ypot 0 z ω = d * β) :
     SatisfiesNoAdditiveInteraction μ D Z Ypot β := by
-  intro d z
-  rw [condExpGiven_def]
-  have hfun : (fun ω ↦ Ypot d z ω - Ypot 0 z ω) = fun _ ↦ d * β := by
-    ext ω; exact hconst d z ω
-  rw [hfun, condExp_const (hD.prodMk hZ).comap_le (d * β)]
+  have hfun : (fun ω ↦ Ypot (D ω) (Z ω) ω - Ypot 0 (Z ω) ω) = fun ω ↦ D ω * β := by
+    ext ω
+    exact hconst (D ω) (Z ω) ω
+  have h_int : Integrable (fun ω ↦ Ypot (D ω) (Z ω) ω - Ypot 0 (Z ω) ω) μ := by
+    rw [hfun]
+    exact hD_int.mul_const β
+  refine ⟨h_int, ?_⟩
+  rw [condExpGiven_def, hfun]
+  have hsm : StronglyMeasurable[(inferInstance : MeasurableSpace (ℝ × (ι → ℝ))).comap
+        (fun ω ↦ (D ω, Z ω))] (fun ω ↦ D ω * β) := by
+    have hcomp : (fun ω ↦ D ω * β) =
+        (fun p : ℝ × (ι → ℝ) ↦ p.1 * β) ∘ (fun ω ↦ (D ω, Z ω)) := rfl
+    rw [hcomp]
+    exact ((measurable_fst.mul_const β).comp (comap_measurable _)).stronglyMeasurable
+  exact EventuallyEq.of_eq
+    (condExp_of_stronglyMeasurable (hD.prodMk hZ).comap_le hsm (hD_int.mul_const β))
+
+/-- `SatisfiesNoAdditiveInteraction` is strictly weaker than constant treatment effects and
+allows treatment-effect heterogeneity by `D` (`ATT = 2`, `ATU = 5`). -/
+theorem satisfiesNoAdditiveInteraction_strictly_weaker_witness :
+    let μ : Measure Bool := uniformOn (Set.univ : Set Bool)
+    let D : Bool → ℝ := fun b ↦ if b then 1 else 0
+    let Z : Bool → Fin 1 → ℝ := fun _ _ ↦ 0
+    let Ypot : ℝ → (Fin 1 → ℝ) → Bool → ℝ := fun d _ b ↦ if b then d * 2 else d * 5
+    SatisfiesNoAdditiveInteraction μ D Z Ypot 2 ∧
+      ¬ (∀ (d : ℝ) (z : Fin 1 → ℝ) (ω : Bool), Ypot d z ω - Ypot 0 z ω = d * 2) ∧
+      ¬ (∀ (d : ℝ) (z : Fin 1 → ℝ),
+        condExpGiven (fun ω ↦ (D ω, Z ω)) (fun ω ↦ Ypot d z ω - Ypot 0 z ω) μ =ᵐ[μ]
+          fun _ ↦ d * 2) := by
+  intro μ D Z Ypot
+  have hm : Measurable (fun ω ↦ (D ω, Z ω)) := measurable_of_finite _
+  refine ⟨⟨Integrable.of_finite, ?_⟩, ?_, ?_⟩
+  · have hfun : (fun ω ↦ Ypot (D ω) (Z ω) ω - Ypot 0 (Z ω) ω) = fun ω ↦ D ω * 2 := by
+      ext b
+      cases b <;> simp [D, Ypot]
+    have hsm : StronglyMeasurable[(inferInstance : MeasurableSpace (ℝ × (Fin 1 → ℝ))).comap
+          (fun ω ↦ (D ω, Z ω))] (fun ω ↦ D ω * 2) := by
+      have hcomp : (fun ω ↦ D ω * 2) =
+          (fun p : ℝ × (Fin 1 → ℝ) ↦ p.1 * 2) ∘ (fun ω ↦ (D ω, Z ω)) := rfl
+      rw [hcomp]
+      exact ((measurable_fst.mul_const 2).comp (comap_measurable _)).stronglyMeasurable
+    rw [condExpGiven_def, hfun, condExp_of_stronglyMeasurable hm.comap_le hsm Integrable.of_finite]
+  · intro h
+    have hfalse := h 1 0 false
+    norm_num [Ypot] at hfalse
+  · intro h
+    have h1 := h 1 0
+    have hfun : (fun ω ↦ Ypot 1 0 ω - Ypot 0 0 ω) = fun ω ↦ if ω then (2 : ℝ) else 5 := by
+      ext b
+      cases b <;> norm_num [Ypot]
+    have hsm : StronglyMeasurable[(inferInstance : MeasurableSpace (ℝ × (Fin 1 → ℝ))).comap
+          (fun ω ↦ (D ω, Z ω))] (fun ω ↦ if ω then (2 : ℝ) else 5) := by
+      have hcomp : (fun ω ↦ if ω then (2 : ℝ) else 5) =
+          (fun p : ℝ × (Fin 1 → ℝ) ↦ if p.1 = 1 then (2 : ℝ) else 5) ∘
+            (fun ω ↦ (D ω, Z ω)) := by
+        ext b
+        cases b <;> simp [D]
+      rw [hcomp]
+      exact ((Measurable.ite (measurableSet_eq_fun measurable_fst measurable_const)
+        measurable_const measurable_const).comp (comap_measurable _)).stronglyMeasurable
+    rw [condExpGiven_def, hfun, condExp_of_stronglyMeasurable hm.comap_le hsm Integrable.of_finite]
+      at h1
+    have hne : ¬ ((fun ω : Bool ↦ if ω then (2 : ℝ) else 5) =ᵐ[μ] fun _ ↦ (1 : ℝ) * 2) := by
+      intro hae
+      have hint := integral_congr_ae hae
+      have hlhs : ∫ ω : Bool, (if ω then (2 : ℝ) else 5) ∂μ = 7 / 2 := by
+        rw [integral_fintype Integrable.of_finite]
+        simp only [Fintype.sum_bool, ↓reduceIte, Bool.false_eq_true, smul_eq_mul,
+          Measure.real, μ, uniformOn_univ]
+        norm_num
+      have hrhs : ∫ _ : Bool, (1 : ℝ) * 2 ∂μ = 2 := by
+        have : IsProbabilityMeasure μ := inferInstance
+        rw [integral_const, smul_eq_mul, Measure.real, measure_univ, ENNReal.toReal_one, one_mul]
+        norm_num
+      linarith
+    exact hne h1
 
 /-- Conditional Gaussian log-likelihood for `n` observations `(Y_i, D_i, Z_i)` under
-Equation `\ref{eq:misteri}` (line 577). -/
+Equation (21) (line 577). -/
 noncomputable def misteriLogLikelihood {n : ℕ} {ι : Type*} [Fintype ι]
     (M : MisteriModel ι) (Y D : Fin n → ℝ) (Z : Fin n → ι → ℝ) : ℝ :=
   ∑ i : Fin n, Real.log (gaussianPDFReal (misteriCondMean M (D i) (Z i))

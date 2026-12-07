@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ivan Nasonov, Gaiane Panina, Dirk Siersma,
    "Concurrent normals problem for convex polytopes and Euclidean distance degree",
-   arXiv:2406.01773v1, https://arxiv.org/abs/2406.01773. Original paper copyright (c) 2024 the
+   arXiv:2406.01773v2, https://arxiv.org/abs/2406.01773. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ public import PaperLib.Geometry.Sphere.VoronoiComparison
 
 Foundational spherical-triangle definitions and the skewness characterization from Section 4
 (`ConcNormals.tex`, lines 599–696) of Nasonov–Panina–Siersma, *Concurrent normals problem for
-convex polytopes and Euclidean distance degree* (`arXiv:2406.01773v1`), under standard Lean
+convex polytopes and Euclidean distance degree* (`arXiv:2406.01773v2`), under standard Lean
 axioms:
 
 - **Spherical triangles, distances, angles, and orthogonal projection** (lines 604–608): `S2`,

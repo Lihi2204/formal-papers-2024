@@ -1,5 +1,7 @@
 # Novel Local Characteristic Decomposition Based Path-Conservative Central-Upwind Schemes (`arXiv:2405.01929`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the numerical schemes, well-balancedness theorems, characteristic eigensystems, and benchmark problem formulations in Shaoshuai Chu, Michael Herty, and Alexander Kurganov, *Novel Local Characteristic Decomposition Based Path-Conservative Central-Upwind Schemes* (`arXiv:2405.01929v1`).
 
 ## Formalization Notes

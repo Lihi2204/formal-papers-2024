@@ -1,5 +1,7 @@
 # Complex Fractal Trainability Boundary Can Arise from Trivial Non-Convexity (`arXiv:2406.13971v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the analytical derivations, renormalization scaling laws, and convexity/non-convexity transitions in Yizhou Liu, *Complex fractal trainability boundary can arise from trivial non-convexity* (`arXiv:2406.13971v1`).
 
 ## Formalization Notes

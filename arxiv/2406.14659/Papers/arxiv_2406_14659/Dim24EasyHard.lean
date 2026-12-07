@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seewoo Lee, "Algebraic proof of modular
    form inequalities for optimal sphere packings", arXiv:2406.14659,
-   https://arxiv.org/abs/2406.14659v1. Original paper copyright (c) 2026 the author(s), licensed
+   https://arxiv.org/abs/2406.14659v4. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ public import Papers.arxiv_2406_14659.PositiveQuasiModular
 # `24`-Dimensional Easy and Hard Modular Form Inequalities (`\varphi`, `\psi_S`, `F`, `G`)
 
 Formalizes Sections 6.1 and 6.2, Appendix B.5, and Eqs. (7) and (8)
-of Theorem 1.2 of `arXiv:2406.14659v1`: `\varphi`, `\psi_S`, `F = -\Delta^2 \varphi`,
+of Theorem 1.2 of `arXiv:2406.14659v4`: `\varphi`, `\psi_S`, `F = -\Delta^2 \varphi`,
 `G = -\Delta^2 \psi_S`, `\mathcal{L}_{1, 0}`, `\mathcal{L}_{2, 0}`, Lemma B.4 (`lem_F16identity`),
 the leading `q`-expansion of `F`, Lemma 6.1 (`lem_serrederF16`), Corollary 6.2 (`cor_F16pos`),
 Proposition 6.4 (`prop_d24limit`), the second-order Serre ODEs `d24ssf` and `d24ssg` and `L_{2, 14}`

@@ -1,5 +1,7 @@
 # A Bellman-Ford Algorithm for the Path-Length-Weighted Distance in Graphs (`arXiv:2411.00819`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of R. Arnau, J. M. Calabuig, L. M. García Raffi, E. A. Sánchez Pérez, and S. Sanjuan, *"A Bellman-Ford algorithm for the path-length-weighted distance in graphs"* (`arXiv:2411.00819v1`, DOI: `10.3390/math12162590`).
 
 ## Source & Attribution

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Amir Shakouri, Henk J. van Waarde, M. Kanat
    Camlibel, "Chebyshev centers and radii for sets induced by quadratic matrix inequalities",
-   arXiv:2403.05315v2, https://arxiv.org/abs/2403.05315v2, DOI:
+   arXiv:2403.05315v4, https://arxiv.org/abs/2403.05315v4, DOI:
    https://doi.org/10.1007/s00498-025-00424-w. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -13,40 +13,42 @@ module
 
 public import Papers.arxiv_2403_05315.ArxIdentification
 
+import Papers.arxiv_2403_05315.InnerApproximation
 import TauCeti.Analysis.Matrix.L2OpNorm
 import TauCeti.Analysis.OperatorIdeal.ApproximationNumber.EckartYoung
 
 /-!
 # Choice of Norm, Experiment Design, and Concrete Control Examples
 
-Formalizes Section 4.4–4.6 (`\label{sec:III}`, lines 982–1331) of `arXiv:2403.05315`:
-spectral-norm robustness radius characterization (`Proposition 4` / `\label{prop:spec_norm_rad}`),
+Formalizes Section 4.4–4.6 (Section 4, lines 982–1331) of `arXiv:2403.05315v4`:
+spectral-norm robustness radius characterization (Proposition 16),
 the `2 × 2` spectral-vs-Frobenius norm comparison, Schur complement monotonicity
-(`\label{eq:pf_N|N_{22}}`), repaired experiment-design signal-to-noise ratio bounds
-(`Propositions 5–6` / `\label{prop:SNR_1}` and `\label{prop:SNR_2}`) with a `1 × 1`
-counterexample when `I ≤ -Φ_{22}` is omitted, and concrete noise-QMI witnesses from Examples 1 and 2
+(Equation (72)), general and precision-scaled experiment-design signal-to-noise ratio
+bounds (Propositions 17–18) with `1 × 1` counterexamples when `1 ≤ -Φ_{22}` or
+`N|N_{22} ≠ 0` is omitted, and concrete noise-QMI witnesses from Examples 1 and 2
 (mass-spring-damper system and resistor-capacitor circuit).
 
 ## Main declarations
 
 - **Choice of norm**: `chebyshevRadius_opSeminorm_qmiSet`, `prop_spec_norm_rad`, `deltaP1`,
   `deltaP2`, `deltaP_spectral_vs_frobenius`.
-- **Experiment design & errata witnesses**: `schurComplement₂₂_arxQmiMat_le`,
-  `prop_snr_1`, `prop_snr_2`, `exists_counterexample_prop_snr_1_and_2`.
+- **Experiment design & discrepancy witnesses**: `schurComplement₂₂_arxQmiMat_le`,
+  `prop_snr_1_general`, `prop_snr_1`, `prop_snr_2_general`, `prop_snr_2`,
+  `exists_counterexample_prop_snr_1_and_2`, `exists_counterexample_prop_snr_2_singleton`.
 - **Examples 1 & 2 noise-QMI witnesses**: `msdNoisePi`, `msdNoisePi_mem_piSetStrict`,
   `rcNoisePi`, `rcNoisePi_mem_piSetStrict`.
 
 ## Source correspondence
 
 Corresponds to `sn-article.tex`, Section 4.4–4.6 (lines 982–1331):
-- Section 4.4 (`\label{prop:spec_norm_rad}`): `chebyshevRadius_opSeminorm_qmiSet`,
+- Section 4.4 (Proposition 16): `chebyshevRadius_opSeminorm_qmiSet`,
   `prop_spec_norm_rad`, `deltaP1`, `deltaP2`, `deltaP_spectral_vs_frobenius`.
-- Section 4.5 (`\label{prop:SNR_1}`, `\label{prop:SNR_2}`): `schurComplement₂₂_arxQmiMat_le`,
-  `prop_snr_1`, `prop_snr_2`.
+- Section 4.5 (Propositions 17–18): `schurComplement₂₂_arxQmiMat_le`,
+  `prop_snr_1_general`, `prop_snr_1`, `prop_snr_2_general`, `prop_snr_2`.
 - Section 4.6 (Examples 1 & 2): `msdNoisePi_mem_piSetStrict`, `rcNoisePi_mem_piSetStrict`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -61,7 +63,7 @@ open Metric TauCeti.UnitarilyInvariantSeminorm Matrix
 
 section ChoiceOfNorm
 
-/-- Spectral-norm Chebyshev radius formula (`\label{eq:rad_pf_0}`):
+/-- Spectral-norm Chebyshev radius formula (Equation (64)):
 `rad_{op} 𝓩_s(N) = √(λ_max(N|N_{22}) / λ_min(-N_{22}))`. -/
 theorem chebyshevRadius_opSeminorm_qmiSet {p s : ℕ} [NeZero p] [NeZero s]
     {N : Matrix (Fin p ⊕ Fin s) (Fin p ⊕ Fin s) ℝ} (hN : N ∈ PiSetStrict p s) :
@@ -128,7 +130,7 @@ theorem chebyshevRadius_opSeminorm_qmiSet {p s : ℕ} [NeZero p] [NeZero s]
     exact hQ.l2_opNorm_eq_maxEigenvalue
   rw [hgauge_eq, hL_norm, hR_norm, Real.sqrt_div hQ_max_nonneg, div_eq_mul_inv, mul_comm]
 
-/-- **Proposition 4** (`\label{prop:spec_norm_rad}`): under `[NeZero p]`, `[NeZero (s₁ + s₂)]`,
+/-- **Proposition 16**: under `[NeZero p]`, `[NeZero (s₁ + s₂)]`,
 `Φ ∈ PiSetStrict p K`, `(dataConsistentSet Yp Ym Um Φ).Nonempty`, and
 `rank [Y_-ᵀ  U_-ᵀ] = s₁ + s₂`, every perturbation `(ΔP, ΔQ) ∈ Σ - (\hat{P}, \hat{Q})` satisfies
 `σ_1([ΔP  ΔQ]) ≤ ρ` if and only if `ρ ≥ √(λ_max(N|N_{22}) / λ_min(-N_{22}))`. -/
@@ -195,10 +197,12 @@ theorem prop_spec_norm_rad {p s₁ s₂ K : ℕ} [NeZero p] [NeZero (s₁ + s₂
       (qmiCenter N) hmem).trans hle
 
 /-- First `2 × 2` perturbation matrix `Δ_P^{(1)} = diag(1, 0)` from Section 4.4 (line 1027). -/
+@[expose]
 def deltaP1 : Matrix (Fin 2) (Fin 2) ℝ :=
   diagonal fun i : Fin 2 ↦ if i.1 = 0 then 1 else 0
 
 /-- Second `2 × 2` perturbation matrix `Δ_P^{(2)} = diag(1, 1)` from Section 4.4 (line 1030). -/
+@[expose]
 def deltaP2 : Matrix (Fin 2) (Fin 2) ℝ := 1
 
 /-- Section 4.4 norm comparison (lines 1025–1035): `Δ_P^{(1)}` and `Δ_P^{(2)}` share spectral
@@ -249,7 +253,7 @@ end ChoiceOfNorm
 
 section ExperimentDesign
 
-/-- Schur complement monotonicity (`\label{eq:pf_N|N_{22}}`): under `Φ ∈ PiSetStrict p K`,
+/-- Schur complement monotonicity (Equation (72)): under `Φ ∈ PiSetStrict p K`,
 `(dataConsistentSet Yp Ym Um Φ).Nonempty`, and `rank [Y_-ᵀ  U_-ᵀ] = s₁ + s₂`,
 `N | N_{22} ≤ Φ | Φ_{22}`. -/
 theorem schurComplement₂₂_arxQmiMat_le {p s₁ s₂ K : ℕ}
@@ -375,58 +379,6 @@ theorem schurComplement₂₂_arxQmiMat_le {p s₁ s₂ K : ℕ}
         Matrix.mul_assoc]]
   exact posSemidef_conjTranspose_mul_self _
 
-private lemma singularValues_le_sqrt_of_transpose_mul_self_le {K s : ℕ}
-    {D : Matrix (Fin K) (Fin s) ℝ} {B : Matrix (Fin s) (Fin s) ℝ}
-    (hB : B.PosDef) (hle : Dᵀ * D ≤ B) (i : Fin s) :
-    D.toEuclideanLin.singularValues i ≤ Real.sqrt (B.toEuclideanLin.singularValues i) := by
-  open scoped Matrix.Norms.L2Operator in
-  let R : Matrix (Fin s) (Fin s) ℝ := CFC.sqrt B
-  have hR_pd : R.PosDef := hB.cfc_sqrt
-  have hR_symm : Rᵀ = R := by
-    rw [← conjTranspose_eq_transpose_of_trivial, hR_pd.isHermitian.eq]
-  have hR_sq : R * R = B := CFC.sqrt_mul_sqrt_self B hB.posSemidef.nonneg
-  have hR_det : IsUnit R.det := (isUnit_iff_isUnit_det _).mp hR_pd.isUnit
-  have hRinv_symm : (R⁻¹)ᵀ = R⁻¹ := by rw [transpose_nonsing_inv, hR_symm]
-  let W : Matrix (Fin K) (Fin s) ℝ := D * R⁻¹
-  have hW_con : Wᵀ * W ≤ 1 := by
-    have hWTW : Wᵀ * W = R⁻¹ * (Dᵀ * D) * R⁻¹ := by
-      simp only [W, transpose_mul, hRinv_symm, Matrix.mul_assoc]
-    have h1 : R⁻¹ * B * R⁻¹ = 1 := by
-      calc R⁻¹ * B * R⁻¹ = (R⁻¹ * R) * (R * R⁻¹) := by rw [← hR_sq]; simp only [Matrix.mul_assoc]
-        _ = 1 := by rw [nonsing_inv_mul _ hR_det, mul_nonsing_inv _ hR_det, Matrix.mul_one]
-    rw [hWTW, ← h1, Matrix.le_iff]
-    have hcongr : (R⁻¹ᵀ * (B - Dᵀ * D) * R⁻¹).PosSemidef := by
-      simpa only [conjTranspose_eq_transpose_of_trivial] using
-        (Matrix.le_iff.mp hle).conjTranspose_mul_mul_same R⁻¹
-    simpa only [hRinv_symm, Matrix.mul_sub, Matrix.sub_mul] using hcongr
-  have hW_norm : ‖W‖ ≤ 1 := (l2_opNorm_le_one_iff_transpose_mul_le_one W).mpr hW_con
-  have hD_eq : D.toEuclideanLin = W.toEuclideanLin ∘ₗ R.toEuclideanLin := by
-    ext v j
-    have hWR : W * R = D := by
-      dsimp only [W]; rw [Matrix.mul_assoc, nonsing_inv_mul _ hR_det, Matrix.mul_one]
-    simp only [LinearMap.comp_apply, toEuclideanLin, toLpLin_apply, mulVec_mulVec, hWR]
-  have hcomp : ((LinearMap.toContinuousLinearMap W.toEuclideanLin ∘L
-      LinearMap.toContinuousLinearMap R.toEuclideanLin :
-      EuclideanSpace ℝ (Fin s) →L[ℝ] EuclideanSpace ℝ (Fin K)) :
-      EuclideanSpace ℝ (Fin s) →ₗ[ℝ] EuclideanSpace ℝ (Fin K)) =
-      W.toEuclideanLin ∘ₗ R.toEuclideanLin := by ext v; simp
-  calc D.toEuclideanLin.singularValues i
-      = (W.toEuclideanLin ∘ₗ R.toEuclideanLin).singularValues i := by rw [hD_eq]
-    _ = ((LinearMap.toContinuousLinearMap W.toEuclideanLin ∘L
-          LinearMap.toContinuousLinearMap R.toEuclideanLin).singularValue i : ℝ) := by
-        rw [ContinuousLinearMap.singularValue_eq_linearMap_singularValues, hcomp]
-    _ ≤ ‖LinearMap.toContinuousLinearMap W.toEuclideanLin‖ * R.toEuclideanLin.singularValues i := by
-        simpa only [NNReal.coe_mul, coe_nnNorm,
-          ContinuousLinearMap.singularValue_eq_linearMap_singularValues,
-          LinearMap.coe_toContinuousLinearMap] using
-          NNReal.coe_le_coe.mpr (ContinuousLinearMap.singularValue_comp_le_left
-            (LinearMap.toContinuousLinearMap W.toEuclideanLin)
-            (LinearMap.toContinuousLinearMap R.toEuclideanLin) i)
-    _ ≤ 1 * R.toEuclideanLin.singularValues i :=
-        mul_le_mul_of_nonneg_right hW_norm (R.toEuclideanLin.singularValues_nonneg i)
-    _ = Real.sqrt (B.toEuclideanLin.singularValues i) := by
-        rw [one_mul, hB.posSemidef.singularValues_cfc_sqrt i]
-
 private lemma l2_opNorm_le_of_posSemidef_le {p : ℕ}
     {A B : Matrix (Fin p) (Fin p) ℝ} (hA : A.PosSemidef) (hle : A ≤ B) :
     open scoped Matrix.Norms.L2Operator in ‖A‖ ≤ ‖B‖ := by
@@ -495,57 +447,131 @@ private lemma singularValues_zero_schurComplement₂₂_le {p s₁ s₂ K : ℕ}
   exact l2_opNorm_le_of_posSemidef_le (PiSet.schurComplement₂₂_posSemidef hN.1)
     (schurComplement₂₂_arxQmiMat_le Yp Ym Um hΦ hne hrk)
 
-private lemma dtd_le_neg_arxQmiMat_toBlocks₂₂ {p s₁ s₂ K : ℕ}
+private lemma minEigenvalue_smul_one_le {K : ℕ} [NeZero K] {A : Matrix (Fin K) (Fin K) ℝ}
+    (hA : A.IsHermitian) : hA.minEigenvalue • (1 : Matrix (Fin K) (Fin K) ℝ) ≤ A := by
+  rw [Matrix.le_iff]
+  have hH : (A - hA.minEigenvalue • (1 : Matrix (Fin K) (Fin K) ℝ)).IsHermitian :=
+    hA.sub (isHermitian_one.smul (IsSelfAdjoint.all _))
+  refine posSemidef_iff_dotProduct_mulVec.mpr ⟨hH, fun x ↦ ?_⟩
+  rw [sub_mulVec, smul_mulVec, one_mulVec, dotProduct_sub, dotProduct_smul, smul_eq_mul,
+    sub_nonneg]
+  exact hA.minEigenvalue_mul_dotProduct_le x
+
+private lemma one_le_minEigenvalue_of_one_le {K : ℕ} [NeZero K]
+    {A : Matrix (Fin K) (Fin K) ℝ} (hA : A.IsHermitian) (h1 : 1 ≤ A) :
+    1 ≤ hA.minEigenvalue := by
+  have hsub_psd : (A - 1).PosSemidef := Matrix.le_iff.mp h1
+  have h0 : 0 ≤ hsub_psd.isHermitian.minEigenvalue :=
+    hsub_psd.isHermitian.posSemidef_iff_minEigenvalue_nonneg.mp hsub_psd
+  have hadd := IsHermitian.le_minEigenvalue_add isHermitian_one hsub_psd.isHermitian
+  rw [IsHermitian.minEigenvalue_one] at hadd
+  have hsum_eq : (1 : Matrix (Fin K) (Fin K) ℝ) + (A - 1) = A := by abel
+  have heq : (isHermitian_one.add hsub_psd.isHermitian).minEigenvalue = hA.minEigenvalue := by
+    congr 1
+  linarith
+
+private lemma smul_dtd_le_neg_arxQmiMat_toBlocks₂₂ {p s₁ s₂ K : ℕ} [NeZero K]
     (Yp : Matrix (Fin p) (Fin K) ℝ) (Ym : Matrix (Fin s₁) (Fin K) ℝ)
     (Um : Matrix (Fin s₂) (Fin K) ℝ)
-    (Φ : Matrix (Fin p ⊕ Fin K) (Fin p ⊕ Fin K) ℝ)
-    (hΦ22_scale : 1 ≤ -Φ.toBlocks₂₂) :
-    (arxDataMat Ym Um)ᵀᵀ * (arxDataMat Ym Um)ᵀ ≤ -(arxQmiMat Yp Ym Um Φ).toBlocks₂₂ := by
+    {Φ : Matrix (Fin p ⊕ Fin K) (Fin p ⊕ Fin K) ℝ} (hΦ : Φ ∈ PiSetStrict p K) :
+    hΦ.2.isHermitian.minEigenvalue • ((arxDataMat Ym Um)ᵀᵀ * (arxDataMat Ym Um)ᵀ) ≤
+      -(arxQmiMat Yp Ym Um Φ).toBlocks₂₂ := by
   rw [neg_arxQmiMat_toBlocks₂₂, Matrix.le_iff]
+  have hle := minEigenvalue_smul_one_le hΦ.2.isHermitian
   have hcongr :
-      ((arxDataMat Ym Um)ᵀᵀ * (-Φ.toBlocks₂₂ - 1) * (arxDataMat Ym Um)ᵀ).PosSemidef := by
+      ((arxDataMat Ym Um)ᵀᵀ * (-Φ.toBlocks₂₂ - hΦ.2.isHermitian.minEigenvalue • 1) *
+        (arxDataMat Ym Um)ᵀ).PosSemidef := by
     simpa only [conjTranspose_eq_transpose_of_trivial] using
-      (Matrix.le_iff.mp hΦ22_scale).conjTranspose_mul_mul_same (arxDataMat Ym Um)ᵀ
-  simpa only [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_one] using hcongr
+      (Matrix.le_iff.mp hle).conjTranspose_mul_mul_same (arxDataMat Ym Um)ᵀ
+  simpa only [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul,
+    Matrix.mul_one] using hcongr
 
-/-- **Repaired Proposition 5** (`\label{prop:SNR_1}`): under `[NeZero p]`, `[NeZero (s₁ + s₂)]`,
-`Φ ∈ PiSetStrict p K`, `(dataConsistentSet Yp Ym Um Φ).Nonempty`,
-`rank [Y_-ᵀ  U_-ᵀ] = s₁ + s₂`, and the noise-precision scaling hypothesis `1 ≤ -Φ.toBlocks₂₂`
-(e.g. `Φ_{22} = -I`), `rad 𝓩_s(N) ≤ (√(σ_1(Φ|Φ_{22})) / σ_s([Y_-ᵀ  U_-ᵀ])) * g(1)`. -/
-theorem prop_snr_1 {p s₁ s₂ K : ℕ} [NeZero p] [NeZero (s₁ + s₂)]
+private lemma sqrt_mul_singularValues_le_sqrt_of_smul_le {K s : ℕ}
+    {c : ℝ} (hc : 0 < c) {D : Matrix (Fin K) (Fin s) ℝ} {B : Matrix (Fin s) (Fin s) ℝ}
+    (hB : B.PosDef) (hle : c • (Dᵀ * D) ≤ B) (i : Fin s) :
+    Real.sqrt c * D.toEuclideanLin.singularValues i ≤
+      Real.sqrt (B.toEuclideanLin.singularValues i) := by
+  let R : Matrix (Fin s) (Fin s) ℝ := CFC.sqrt B
+  have hR_pd : R.PosDef := hB.cfc_sqrt
+  have hR_symm : Rᵀ = R := by
+    rw [← conjTranspose_eq_transpose_of_trivial, hR_pd.isHermitian.eq]
+  have hR_sq : R * R = B := CFC.sqrt_mul_sqrt_self B hB.posSemidef.nonneg
+  have hsc_pos : 0 < Real.sqrt c := Real.sqrt_pos.mpr hc
+  have hnorm_le (x : EuclideanSpace ℝ (Fin s)) :
+      ‖D.toEuclideanLin x‖ ≤ (Real.sqrt c)⁻¹ * ‖R.toEuclideanLin x‖ := by
+    have hsqD : ‖D.toEuclideanLin x‖ ^ 2 = x.ofLp ⬝ᵥ (Dᵀ * D) *ᵥ x.ofLp := by
+      rw [EuclideanSpace.norm_sq_eq]
+      have h1 : ∑ j : Fin K, ‖(D.toEuclideanLin x) j‖ ^ 2 =
+          (D *ᵥ x.ofLp) ⬝ᵥ (D *ᵥ x.ofLp) := by
+        refine Finset.sum_congr rfl fun j _ ↦ ?_; rw [Real.norm_eq_abs, sq_abs, sq]; rfl
+      rw [h1, Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, Matrix.mulVec_mulVec,
+        dotProduct_comm]
+    have hsqR : ‖R.toEuclideanLin x‖ ^ 2 = x.ofLp ⬝ᵥ B *ᵥ x.ofLp := by
+      rw [EuclideanSpace.norm_sq_eq]
+      have h1 : ∑ j : Fin s, ‖(R.toEuclideanLin x) j‖ ^ 2 =
+          (R *ᵥ x.ofLp) ⬝ᵥ (R *ᵥ x.ofLp) := by
+        refine Finset.sum_congr rfl fun j _ ↦ ?_; rw [Real.norm_eq_abs, sq_abs, sq]; rfl
+      rw [h1, Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, hR_symm,
+        Matrix.mulVec_mulVec, hR_sq, dotProduct_comm]
+    have hq_le : c * (x.ofLp ⬝ᵥ (Dᵀ * D) *ᵥ x.ofLp) ≤ x.ofLp ⬝ᵥ B *ᵥ x.ofLp := by
+      have hpos := (Matrix.le_iff.mp hle).dotProduct_mulVec_nonneg x.ofLp
+      rw [sub_mulVec, smul_mulVec, dotProduct_sub, dotProduct_smul, smul_eq_mul,
+        sub_nonneg] at hpos
+      exact hpos
+    refine (sq_le_sq₀ (norm_nonneg _) (mul_nonneg (inv_nonneg.mpr hsc_pos.le)
+      (norm_nonneg _))).mp ?_
+    rw [mul_pow, inv_pow, Real.sq_sqrt hc.le, hsqD, hsqR]
+    exact (le_inv_mul_iff₀ hc).mpr hq_le
+  have hsv := LinearMap.singularValues_le_mul_of_norm_apply_le hnorm_le i.1
+  rw [hB.posSemidef.singularValues_cfc_sqrt i.1] at hsv
+  calc Real.sqrt c * D.toEuclideanLin.singularValues i.1
+      ≤ Real.sqrt c * ((Real.sqrt c)⁻¹ * Real.sqrt (B.toEuclideanLin.singularValues i.1)) :=
+        mul_le_mul_of_nonneg_left hsv hsc_pos.le
+    _ = Real.sqrt (B.toEuclideanLin.singularValues i.1) := by
+        rw [← mul_assoc, mul_inv_cancel₀ hsc_pos.ne', one_mul]
+
+/-- **General Proposition 17** (without precision-scaling specialization):
+under `[NeZero p]`, `[NeZero (s₁ + s₂)]`, `[NeZero K]`, `Φ ∈ PiSetStrict p K`,
+`(dataConsistentSet Yp Ym Um Φ).Nonempty`, and `rank [Y_-ᵀ  U_-ᵀ] = s₁ + s₂`,
+`rad 𝓩_s(N) ≤ (√(σ_1(Φ|Φ_{22}) / λ_min(-Φ_{22})) / σ_s([Y_-ᵀ  U_-ᵀ])) * g(1)`. -/
+theorem prop_snr_1_general {p s₁ s₂ K : ℕ} [NeZero p] [NeZero (s₁ + s₂)] [NeZero K]
     (N_norm : TauCeti.UnitarilyInvariantSeminorm ℝ
       (EuclideanSpace ℝ (Fin p)) (EuclideanSpace ℝ (Fin (s₁ + s₂))))
     (Yp : Matrix (Fin p) (Fin K) ℝ) (Ym : Matrix (Fin s₁) (Fin K) ℝ)
     (Um : Matrix (Fin s₂) (Fin K) ℝ)
     {Φ : Matrix (Fin p ⊕ Fin K) (Fin p ⊕ Fin K) ℝ} (hΦ : Φ ∈ PiSetStrict p K)
     (hne : (dataConsistentSet Yp Ym Um Φ).Nonempty)
-    (hΦ22_scale : 1 ≤ -Φ.toBlocks₂₂)
     (hrk : (arxDataMat Ym Um)ᵀ.rank = s₁ + s₂) :
     let N := arxQmiMat Yp Ym Um Φ
     let D := (arxDataMat Ym Um)ᵀ
     Metric.seminormChebyshevRadius N_norm.toMatrixSeminorm (qmiSet p (s₁ + s₂) N) ≤
-      (Real.sqrt ((schurComplement₂₂ Φ).toEuclideanLin.singularValues 0) /
+      (Real.sqrt ((schurComplement₂₂ Φ).toEuclideanLin.singularValues 0 /
+          hΦ.2.isHermitian.minEigenvalue) /
           D.toEuclideanLin.singularValues (s₁ + s₂ - 1)) *
         matrixGauge N_norm (fun _ ↦ 1) := by
   intro N D
   let s := s₁ + s₂
+  let μ := hΦ.2.isHermitian.minEigenvalue
+  have hμ_pos : 0 < μ := hΦ.2.minEigenvalue_pos
   have hN : N ∈ PiSetStrict p s := (arxQmiMat_mem_piSetStrict_iff Yp Ym Um hΦ hne).mpr hrk
   have hQN_psd : (schurComplement₂₂ N).PosSemidef := PiSet.schurComplement₂₂_posSemidef hN.1
   have hDN_pd : (-N.toBlocks₂₂).PosDef := hN.2
   have hQ_le := singularValues_zero_schurComplement₂₂_le Yp Ym Um hΦ hne hrk
-  have hσD_le : D.toEuclideanLin.singularValues (s - 1) ≤
+  have hσD_le : Real.sqrt μ * D.toEuclideanLin.singularValues (s - 1) ≤
       Real.sqrt ((-N.toBlocks₂₂).toEuclideanLin.singularValues (s - 1)) :=
-    singularValues_le_sqrt_of_transpose_mul_self_le hDN_pd
-      (dtd_le_neg_arxQmiMat_toBlocks₂₂ Yp Ym Um Φ hΦ22_scale)
+    sqrt_mul_singularValues_le_sqrt_of_smul_le hμ_pos hDN_pd
+      (smul_dtd_le_neg_arxQmiMat_toBlocks₂₂ Yp Ym Um hΦ)
       ⟨s - 1, Nat.sub_lt (NeZero.pos s) Nat.one_pos⟩
   have hσD_pos : 0 < D.toEuclideanLin.singularValues (s - 1) := by
     rw [LinearMap.singularValues_pos_iff_lt_finrank_range,
       ← rank_eq_finrank_range_toEuclideanLin, hrk]
     exact Nat.sub_lt (NeZero.pos s) Nat.one_pos
+  have hμ_D_pos : 0 < Real.sqrt μ * D.toEuclideanLin.singularValues (s - 1) :=
+    mul_pos (Real.sqrt_pos.mpr hμ_pos) hσD_pos
   have hcoord (i : Fin (min s p)) :
       (singularValuesPad (min s p) (CFC.sqrt (-N.toBlocks₂₂))⁻¹ *
         singularValuesPad (min s p) (CFC.sqrt (schurComplement₂₂ N))) i ≤
-      (Real.sqrt ((schurComplement₂₂ Φ).toEuclideanLin.singularValues 0) /
+      (Real.sqrt ((schurComplement₂₂ Φ).toEuclideanLin.singularValues 0 / μ) /
           D.toEuclideanLin.singularValues (s - 1)) * (1 : Fin (min s p) → ℝ) i := by
     rw [Pi.mul_apply, Pi.one_apply, mul_one]
     have hL_bound : singularValuesPad (min s p) (CFC.sqrt (-N.toBlocks₂₂))⁻¹ i ≤
@@ -580,7 +606,7 @@ theorem prop_snr_1 {p s₁ s₂ K : ℕ} [NeZero p] [NeZero (s₁ + s₂)]
           simpa only [star_eq_conjTranspose, conjTranspose_eq_transpose_of_trivial, sq] using
             (CStarRing.norm_star_mul_self (x := (CFC.sqrt (-N.toBlocks₂₂))⁻¹))
         have hmin_sv_pos : 0 < (-N.toBlocks₂₂).toEuclideanLin.singularValues (s - 1) :=
-          Real.sqrt_pos.mp (hσD_pos.trans_le hσD_le)
+          Real.sqrt_pos.mp (hμ_D_pos.trans_le hσD_le)
         have hpinv_eq : ((-N.toBlocks₂₂).toEuclideanLin.singularValues (s - 1))⁻¹ =
             (hDN_pd.isHermitian.minEigenvalue)⁻¹ := by
           have h1 : ((-N.toBlocks₂₂).toEuclideanLin.singularValues (s - 1))⁻¹ =
@@ -610,33 +636,151 @@ theorem prop_snr_1 {p s₁ s₂ K : ℕ} [NeZero p] [NeZero (s₁ + s₂)]
             Real.sqrt ((schurComplement₂₂ Φ).toEuclideanLin.singularValues 0) :=
           mul_le_mul hL_bound hR_bound (singularValuesPad_nonneg _ _ i)
             (inv_nonneg.mpr (Real.sqrt_nonneg _))
-      _ ≤ (D.toEuclideanLin.singularValues (s - 1))⁻¹ *
+      _ ≤ (Real.sqrt μ * D.toEuclideanLin.singularValues (s - 1))⁻¹ *
             Real.sqrt ((schurComplement₂₂ Φ).toEuclideanLin.singularValues 0) :=
-          mul_le_mul_of_nonneg_right (inv_anti₀ hσD_pos hσD_le) (Real.sqrt_nonneg _)
-      _ = Real.sqrt ((schurComplement₂₂ Φ).toEuclideanLin.singularValues 0) /
-            D.toEuclideanLin.singularValues (s - 1) := by rw [div_eq_inv_mul, mul_comm]
+          mul_le_mul_of_nonneg_right (inv_anti₀ hμ_D_pos hσD_le) (Real.sqrt_nonneg _)
+      _ = Real.sqrt ((schurComplement₂₂ Φ).toEuclideanLin.singularValues 0 / μ) /
+            D.toEuclideanLin.singularValues (s - 1) := by
+          rw [Real.sqrt_div ((schurComplement₂₂ Φ).toEuclideanLin.singularValues_nonneg 0)]
+          ring
   rw [arx_chebyshevRadius N_norm Yp Ym Um hΦ hne hrk]
   have hnonneg : ∀ i, 0 ≤ (singularValuesPad (min s p) (CFC.sqrt (-N.toBlocks₂₂))⁻¹ *
       singularValuesPad (min s p) (CFC.sqrt (schurComplement₂₂ N))) i :=
     fun i ↦ mul_nonneg (singularValuesPad_nonneg _ _ i) (singularValuesPad_nonneg _ _ i)
-  have hc_nonneg : 0 ≤ Real.sqrt ((schurComplement₂₂ Φ).toEuclideanLin.singularValues 0) /
+  have hc_nonneg : 0 ≤ Real.sqrt ((schurComplement₂₂ Φ).toEuclideanLin.singularValues 0 / μ) /
       D.toEuclideanLin.singularValues (s - 1) :=
     div_nonneg (Real.sqrt_nonneg _) hσD_pos.le
   calc matrixGauge N_norm
         (singularValuesPad (min s p) (CFC.sqrt (-N.toBlocks₂₂))⁻¹ *
           singularValuesPad (min s p) (CFC.sqrt (schurComplement₂₂ N)))
       ≤ matrixGauge N_norm
-          ((Real.sqrt ((schurComplement₂₂ Φ).toEuclideanLin.singularValues 0) /
+          ((Real.sqrt ((schurComplement₂₂ Φ).toEuclideanLin.singularValues 0 / μ) /
             D.toEuclideanLin.singularValues (s - 1)) • (fun _ : Fin (min s p) ↦ 1)) := by
         refine (isSymmetricGauge_matrixGauge N_norm).apply_le_of_abs_le fun i ↦ ?_
         rw [Pi.abs_apply, Pi.abs_apply, abs_of_nonneg (hnonneg i), Pi.smul_apply, smul_eq_mul,
           abs_of_nonneg (mul_nonneg hc_nonneg zero_le_one)]
         exact hcoord i
-    _ = (Real.sqrt ((schurComplement₂₂ Φ).toEuclideanLin.singularValues 0) /
+    _ = (Real.sqrt ((schurComplement₂₂ Φ).toEuclideanLin.singularValues 0 / μ) /
           D.toEuclideanLin.singularValues (s - 1)) * matrixGauge N_norm (fun _ ↦ 1) := by
         rw [map_smul_eq_mul, Real.norm_of_nonneg hc_nonneg]
 
-/-- **Repaired Proposition 6** (`\label{prop:SNR_2}`): under `[NeZero p]`, `[NeZero (s₁ + s₂)]`,
+/-- **Repaired Proposition 17**: under `[NeZero p]`, `[NeZero (s₁ + s₂)]`,
+`Φ ∈ PiSetStrict p K`, `(dataConsistentSet Yp Ym Um Φ).Nonempty`,
+`rank [Y_-ᵀ  U_-ᵀ] = s₁ + s₂`, and the noise-precision scaling hypothesis `1 ≤ -Φ.toBlocks₂₂`
+(e.g. `Φ_{22} = -I`), `rad 𝓩_s(N) ≤ (√(σ_1(Φ|Φ_{22})) / σ_s([Y_-ᵀ  U_-ᵀ])) * g(1)`. -/
+theorem prop_snr_1 {p s₁ s₂ K : ℕ} [NeZero p] [NeZero (s₁ + s₂)]
+    (N_norm : TauCeti.UnitarilyInvariantSeminorm ℝ
+      (EuclideanSpace ℝ (Fin p)) (EuclideanSpace ℝ (Fin (s₁ + s₂))))
+    (Yp : Matrix (Fin p) (Fin K) ℝ) (Ym : Matrix (Fin s₁) (Fin K) ℝ)
+    (Um : Matrix (Fin s₂) (Fin K) ℝ)
+    {Φ : Matrix (Fin p ⊕ Fin K) (Fin p ⊕ Fin K) ℝ} (hΦ : Φ ∈ PiSetStrict p K)
+    (hne : (dataConsistentSet Yp Ym Um Φ).Nonempty)
+    (hΦ22_scale : 1 ≤ -Φ.toBlocks₂₂)
+    (hrk : (arxDataMat Ym Um)ᵀ.rank = s₁ + s₂) :
+    let N := arxQmiMat Yp Ym Um Φ
+    let D := (arxDataMat Ym Um)ᵀ
+    Metric.seminormChebyshevRadius N_norm.toMatrixSeminorm (qmiSet p (s₁ + s₂) N) ≤
+      (Real.sqrt ((schurComplement₂₂ Φ).toEuclideanLin.singularValues 0) /
+          D.toEuclideanLin.singularValues (s₁ + s₂ - 1)) *
+        matrixGauge N_norm (fun _ ↦ 1) := by
+  have hK_pos : 0 < K := by
+    have hle : s₁ + s₂ ≤ K := by
+      rw [← hrk]
+      simpa using (arxDataMat Ym Um)ᵀ.rank_le_card_height
+    exact lt_of_lt_of_le (NeZero.pos (s₁ + s₂)) hle
+  have : NeZero K := ⟨hK_pos.ne'⟩
+  have hgen := prop_snr_1_general N_norm Yp Ym Um hΦ hne hrk
+  have hμ : 1 ≤ hΦ.2.isHermitian.minEigenvalue :=
+    one_le_minEigenvalue_of_one_le hΦ.2.isHermitian hΦ22_scale
+  have hdiv_le : (schurComplement₂₂ Φ).toEuclideanLin.singularValues 0 /
+      hΦ.2.isHermitian.minEigenvalue ≤
+      (schurComplement₂₂ Φ).toEuclideanLin.singularValues 0 :=
+    div_le_self ((schurComplement₂₂ Φ).toEuclideanLin.singularValues_nonneg 0) hμ
+  have hD_nonneg : 0 ≤ (arxDataMat Ym Um)ᵀ.toEuclideanLin.singularValues (s₁ + s₂ - 1) :=
+    (arxDataMat Ym Um)ᵀ.toEuclideanLin.singularValues_nonneg _
+  have hgauge_nonneg : 0 ≤ matrixGauge N_norm (fun _ ↦ 1) := apply_nonneg _ _
+  exact hgen.trans (mul_le_mul_of_nonneg_right
+    (div_le_div_of_nonneg_right (Real.sqrt_le_sqrt hdiv_le) hD_nonneg) hgauge_nonneg)
+
+/-- **General Proposition 18** (without precision-scaling specialization):
+under `[NeZero p]`, `[NeZero (s₁ + s₂)]`, `[NeZero K]`, `Φ ∈ PiSetStrict p K`,
+`(dataConsistentSet Yp Ym Um Φ).Nonempty`, `rank [Y_-ᵀ  U_-ᵀ] = s₁ + s₂`, `N|N_{22} ≠ 0`, and
+`IsNormalized N_norm`,
+`rad_in 𝓩_s(N) ≤ √(σ_1(Φ|Φ_{22}) / λ_min(-Φ_{22})) / σ_1([Y_-ᵀ  U_-ᵀ])`. -/
+theorem prop_snr_2_general {p s₁ s₂ K : ℕ} [NeZero p] [NeZero (s₁ + s₂)] [NeZero K]
+    (N_norm : TauCeti.UnitarilyInvariantSeminorm ℝ
+      (EuclideanSpace ℝ (Fin p)) (EuclideanSpace ℝ (Fin (s₁ + s₂))))
+    (hNorm : IsNormalized N_norm)
+    (Yp : Matrix (Fin p) (Fin K) ℝ) (Ym : Matrix (Fin s₁) (Fin K) ℝ)
+    (Um : Matrix (Fin s₂) (Fin K) ℝ)
+    {Φ : Matrix (Fin p ⊕ Fin K) (Fin p ⊕ Fin K) ℝ} (hΦ : Φ ∈ PiSetStrict p K)
+    (hne : (dataConsistentSet Yp Ym Um Φ).Nonempty)
+    (hrk : (arxDataMat Ym Um)ᵀ.rank = s₁ + s₂)
+    (hS : schurComplement₂₂ (arxQmiMat Yp Ym Um Φ) ≠ 0) :
+    let N := arxQmiMat Yp Ym Um Φ
+    let D := (arxDataMat Ym Um)ᵀ
+    Metric.seminormInradius N_norm.toMatrixSeminorm (qmiSet p (s₁ + s₂) N) (qmiCenter N) ≤
+      Real.sqrt ((schurComplement₂₂ Φ).toEuclideanLin.singularValues 0 /
+          hΦ.2.isHermitian.minEigenvalue) /
+        D.toEuclideanLin.singularValues 0 := by
+  intro N D
+  let s := s₁ + s₂
+  let μ := hΦ.2.isHermitian.minEigenvalue
+  have hμ_pos : 0 < μ := hΦ.2.minEigenvalue_pos
+  have hN : N ∈ PiSetStrict p s := (arxQmiMat_mem_piSetStrict_iff Yp Ym Um hΦ hne).mpr hrk
+  have hQN_psd : (schurComplement₂₂ N).PosSemidef := PiSet.schurComplement₂₂_posSemidef hN.1
+  have hDN_pd : (-N.toBlocks₂₂).PosDef := hN.2
+  rw [arx_seminormInradius N_norm hNorm Yp Ym Um hΦ hne hrk hS]
+  have hσ_star_le : (CFC.sqrt (schurComplement₂₂ N)).minNonzeroSingularValue ≤
+      Real.sqrt ((schurComplement₂₂ Φ).toEuclideanLin.singularValues 0) := by
+    rw [hQN_psd.minNonzeroSingularValue_cfc_sqrt]
+    refine Real.sqrt_le_sqrt ?_
+    have hle1 : (schurComplement₂₂ N).minNonzeroSingularValue ≤
+        (schurComplement₂₂ N).toEuclideanLin.singularValues 0 := by
+      rw [minNonzeroSingularValue_def]
+      split_ifs with h0
+      · exact (schurComplement₂₂ N).toEuclideanLin.singularValues_nonneg 0
+      · exact LinearMap.singularValues_antitone _ (Nat.zero_le _)
+    exact hle1.trans (singularValues_zero_schurComplement₂₂_le Yp Ym Um hΦ hne hrk)
+  have hσ1_le : Real.sqrt μ * D.toEuclideanLin.singularValues 0 ≤
+      Real.sqrt ((-N.toBlocks₂₂).toEuclideanLin.singularValues 0) :=
+    sqrt_mul_singularValues_le_sqrt_of_smul_le hμ_pos hDN_pd
+      (smul_dtd_le_neg_arxQmiMat_toBlocks₂₂ Yp Ym Um hΦ) 0
+  have hσ1_pos : 0 < D.toEuclideanLin.singularValues 0 := by
+    rw [LinearMap.singularValues_pos_iff_lt_finrank_range,
+      ← rank_eq_finrank_range_toEuclideanLin, hrk]
+    exact NeZero.pos s
+  have hμ_D_pos : 0 < Real.sqrt μ * D.toEuclideanLin.singularValues 0 :=
+    mul_pos (Real.sqrt_pos.mpr hμ_pos) hσ1_pos
+  have hinv_le :
+      (CFC.sqrt (-N.toBlocks₂₂))⁻¹.toEuclideanLin.singularValues (s - 1) ≤
+        (Real.sqrt μ * D.toEuclideanLin.singularValues 0)⁻¹ := by
+    open scoped Matrix.Norms.L2Operator in
+    let last : Fin (Fintype.card (Fin s)) :=
+      ⟨s - 1, by simpa using Nat.sub_lt (NeZero.pos s) Nat.one_pos⟩
+    have hinv_eq : (CFC.sqrt (-N.toBlocks₂₂))⁻¹.toEuclideanLin.singularValues (s - 1) =
+        (Real.sqrt hDN_pd.isHermitian.maxEigenvalue)⁻¹ := by
+      rw [hDN_pd.singularValues_inv_cfc_sqrt last]
+      simpa [last] using congrArg (fun x ↦ (Real.sqrt x)⁻¹)
+        (Matrix.IsHermitian.maxEigenvalue_eq_eigenvaluesInc_last hDN_pd.isHermitian).symm
+    have h0_eq : (-N.toBlocks₂₂).toEuclideanLin.singularValues 0 =
+        hDN_pd.isHermitian.maxEigenvalue := by
+      rw [← LinearMap.norm_toContinuousLinearMap_eq_singularValues_zero]
+      exact hDN_pd.posSemidef.l2_opNorm_eq_maxEigenvalue
+    rw [hinv_eq, ← h0_eq]
+    exact inv_anti₀ hμ_D_pos hσ1_le
+  calc (CFC.sqrt (schurComplement₂₂ N)).minNonzeroSingularValue *
+        (CFC.sqrt (-N.toBlocks₂₂))⁻¹.toEuclideanLin.singularValues (s - 1)
+      ≤ Real.sqrt ((schurComplement₂₂ Φ).toEuclideanLin.singularValues 0) *
+          (Real.sqrt μ * D.toEuclideanLin.singularValues 0)⁻¹ :=
+        mul_le_mul hσ_star_le hinv_le
+          ((CFC.sqrt (-N.toBlocks₂₂))⁻¹.toEuclideanLin.singularValues_nonneg _) (Real.sqrt_nonneg _)
+    _ = Real.sqrt ((schurComplement₂₂ Φ).toEuclideanLin.singularValues 0 / μ) /
+          D.toEuclideanLin.singularValues 0 := by
+        rw [Real.sqrt_div ((schurComplement₂₂ Φ).toEuclideanLin.singularValues_nonneg 0)]
+        ring
+
+/-- **Repaired Proposition 18**: under `[NeZero p]`, `[NeZero (s₁ + s₂)]`,
 `Φ ∈ PiSetStrict p K`, `(dataConsistentSet Yp Ym Um Φ).Nonempty`, `1 ≤ -Φ.toBlocks₂₂`,
 `rank [Y_-ᵀ  U_-ᵀ] = s₁ + s₂`, `N|N_{22} ≠ 0`, and `IsNormalized N_norm`,
 `rad_in 𝓩_s(N) ≤ √(σ_1(Φ|Φ_{22})) / σ_1([Y_-ᵀ  U_-ᵀ])`. -/
@@ -656,59 +800,25 @@ theorem prop_snr_2 {p s₁ s₂ K : ℕ} [NeZero p] [NeZero (s₁ + s₂)]
     Metric.seminormInradius N_norm.toMatrixSeminorm (qmiSet p (s₁ + s₂) N) (qmiCenter N) ≤
       Real.sqrt ((schurComplement₂₂ Φ).toEuclideanLin.singularValues 0) /
         D.toEuclideanLin.singularValues 0 := by
-  intro N D
-  let s := s₁ + s₂
-  have hN : N ∈ PiSetStrict p s := (arxQmiMat_mem_piSetStrict_iff Yp Ym Um hΦ hne).mpr hrk
-  have hQN_psd : (schurComplement₂₂ N).PosSemidef := PiSet.schurComplement₂₂_posSemidef hN.1
-  have hDN_pd : (-N.toBlocks₂₂).PosDef := hN.2
-  rw [arx_seminormInradius N_norm hNorm Yp Ym Um hΦ hne hrk hS]
-  have hσ_star_le : (CFC.sqrt (schurComplement₂₂ N)).minNonzeroSingularValue ≤
-      Real.sqrt ((schurComplement₂₂ Φ).toEuclideanLin.singularValues 0) := by
-    rw [hQN_psd.minNonzeroSingularValue_cfc_sqrt]
-    refine Real.sqrt_le_sqrt ?_
-    have hle1 : (schurComplement₂₂ N).minNonzeroSingularValue ≤
-        (schurComplement₂₂ N).toEuclideanLin.singularValues 0 := by
-      rw [minNonzeroSingularValue_def]
-      split_ifs with h0
-      · exact (schurComplement₂₂ N).toEuclideanLin.singularValues_nonneg 0
-      · exact LinearMap.singularValues_antitone _ (Nat.zero_le _)
-    exact hle1.trans (singularValues_zero_schurComplement₂₂_le Yp Ym Um hΦ hne hrk)
-  have hσ1_le : D.toEuclideanLin.singularValues 0 ≤
-      Real.sqrt ((-N.toBlocks₂₂).toEuclideanLin.singularValues 0) :=
-    singularValues_le_sqrt_of_transpose_mul_self_le hDN_pd
-      (dtd_le_neg_arxQmiMat_toBlocks₂₂ Yp Ym Um Φ hΦ22_scale) 0
-  have hσ1_pos : 0 < D.toEuclideanLin.singularValues 0 := by
-    rw [LinearMap.singularValues_pos_iff_lt_finrank_range,
-      ← rank_eq_finrank_range_toEuclideanLin, hrk]
-    exact NeZero.pos s
-  have hinv_le :
-      (CFC.sqrt (-N.toBlocks₂₂))⁻¹.toEuclideanLin.singularValues (s - 1) ≤
-        (D.toEuclideanLin.singularValues 0)⁻¹ := by
-    open scoped Matrix.Norms.L2Operator in
-    let last : Fin (Fintype.card (Fin s)) :=
-      ⟨s - 1, by simpa using Nat.sub_lt (NeZero.pos s) Nat.one_pos⟩
-    have hinv_eq : (CFC.sqrt (-N.toBlocks₂₂))⁻¹.toEuclideanLin.singularValues (s - 1) =
-        (Real.sqrt hDN_pd.isHermitian.maxEigenvalue)⁻¹ := by
-      rw [hDN_pd.singularValues_inv_cfc_sqrt last]
-      simpa [last] using congrArg (fun x ↦ (Real.sqrt x)⁻¹)
-        (Matrix.IsHermitian.maxEigenvalue_eq_eigenvaluesInc_last hDN_pd.isHermitian).symm
-    have h0_eq : (-N.toBlocks₂₂).toEuclideanLin.singularValues 0 =
-        hDN_pd.isHermitian.maxEigenvalue := by
-      rw [← LinearMap.norm_toContinuousLinearMap_eq_singularValues_zero]
-      exact hDN_pd.posSemidef.l2_opNorm_eq_maxEigenvalue
-    rw [hinv_eq, ← h0_eq]
-    exact inv_anti₀ hσ1_pos hσ1_le
-  calc (CFC.sqrt (schurComplement₂₂ N)).minNonzeroSingularValue *
-        (CFC.sqrt (-N.toBlocks₂₂))⁻¹.toEuclideanLin.singularValues (s - 1)
-      ≤ Real.sqrt ((schurComplement₂₂ Φ).toEuclideanLin.singularValues 0) *
-          (D.toEuclideanLin.singularValues 0)⁻¹ :=
-        mul_le_mul hσ_star_le hinv_le
-          ((CFC.sqrt (-N.toBlocks₂₂))⁻¹.toEuclideanLin.singularValues_nonneg _) (Real.sqrt_nonneg _)
-    _ = Real.sqrt ((schurComplement₂₂ Φ).toEuclideanLin.singularValues 0) /
-          D.toEuclideanLin.singularValues 0 := by rw [div_eq_inv_mul, mul_comm]
+  have hK_pos : 0 < K := by
+    have hle : s₁ + s₂ ≤ K := by
+      rw [← hrk]
+      simpa using (arxDataMat Ym Um)ᵀ.rank_le_card_height
+    exact lt_of_lt_of_le (NeZero.pos (s₁ + s₂)) hle
+  have : NeZero K := ⟨hK_pos.ne'⟩
+  have hgen := prop_snr_2_general N_norm hNorm Yp Ym Um hΦ hne hrk hS
+  have hμ : 1 ≤ hΦ.2.isHermitian.minEigenvalue :=
+    one_le_minEigenvalue_of_one_le hΦ.2.isHermitian hΦ22_scale
+  have hdiv_le : (schurComplement₂₂ Φ).toEuclideanLin.singularValues 0 /
+      hΦ.2.isHermitian.minEigenvalue ≤
+      (schurComplement₂₂ Φ).toEuclideanLin.singularValues 0 :=
+    div_le_self ((schurComplement₂₂ Φ).toEuclideanLin.singularValues_nonneg 0) hμ
+  have hD_nonneg : 0 ≤ (arxDataMat Ym Um)ᵀ.toEuclideanLin.singularValues 0 :=
+    (arxDataMat Ym Um)ᵀ.toEuclideanLin.singularValues_nonneg 0
+  exact hgen.trans (div_le_div_of_nonneg_right (Real.sqrt_le_sqrt hdiv_le) hD_nonneg)
 
-/-- `1 × 1` counterexample to the unguarded statements of Propositions `\label{prop:SNR_1}` and
-`\label{prop:SNR_2}` when `1 ≤ -Φ_{22}` is omitted: taking `p = 1`, `s₁ = 1`, `s₂ = 0`, `K = 1`,
+/-- `1 × 1` counterexample to the unguarded statements of Propositions 17 and 18
+when `1 ≤ -Φ_{22}` is omitted: taking `p = 1`, `s₁ = 1`, `s₂ = 0`, `K = 1`,
 `Φ = diag(1, -1/4) ∈ PiSetStrict 1 1`, `Y_+ = 0`, `Y_- = I_1`, `U_- = 0`, we have `N = Φ`,
 `σ_1([Y_-ᵀ U_-ᵀ]) = σ_1(I_1) = 1`, `√(σ_1(Φ|Φ_{22})) = 1`, while
 `rad 𝓩_1(N) = rad_in 𝓩_1(N) = 2 > 1`. -/
@@ -716,8 +826,13 @@ theorem exists_counterexample_prop_snr_1_and_2 :
     ∃ (Yp : Matrix (Fin 1) (Fin 1) ℝ) (Ym : Matrix (Fin 1) (Fin 1) ℝ)
       (Um : Matrix (Fin 0) (Fin 1) ℝ) (Φ : Matrix (Fin 1 ⊕ Fin 1) (Fin 1 ⊕ Fin 1) ℝ),
       Φ ∈ PiSetStrict 1 1 ∧
+        (dataConsistentSet Yp Ym Um Φ).Nonempty ∧
         (arxDataMat Ym Um)ᵀ.rank = 1 + 0 ∧
         schurComplement₂₂ (arxQmiMat Yp Ym Um Φ) ≠ 0 ∧
+        Real.sqrt ((schurComplement₂₂ Φ).toEuclideanLin.singularValues 0) /
+            (arxDataMat Ym Um)ᵀ.toEuclideanLin.singularValues 0 *
+          matrixGauge (TauCeti.UnitarilyInvariantSeminorm.opNorm ℝ
+            (EuclideanSpace ℝ (Fin 1)) (EuclideanSpace ℝ (Fin 1))) (fun _ ↦ 1) = 1 ∧
         Metric.seminormChebyshevRadius (opSeminorm 1 1) (qmiSet 1 1 (arxQmiMat Yp Ym Um Φ)) = 2 ∧
         Metric.seminormInradius (opSeminorm 1 1) (qmiSet 1 1 (arxQmiMat Yp Ym Um Φ))
           (qmiCenter (arxQmiMat Yp Ym Um Φ)) = 2 := by
@@ -750,6 +865,13 @@ theorem exists_counterexample_prop_snr_1_and_2 :
     rw [hD_eq, congr_mul_blocks]
     ext (i | i) (j | j) <;>
       simp [Φ, Yp, fromBlocks_apply₁₁, fromBlocks_apply₁₂, fromBlocks_apply₂₁, fromBlocks_apply₂₂]
+  have hcenter0 : qmiCenter Φ = 0 := by simp [qmiCenter_def, Φ]
+  have hne : (dataConsistentSet Yp Ym Um Φ).Nonempty := by
+    refine ⟨(0, 0), ?_⟩
+    rw [mem_dataConsistentSet_iff_mem_qmiSet, hN_eq,
+      show (arxParamMat (0 : Matrix (Fin 1) (Fin 1) ℝ) (0 : Matrix (Fin 1) (Fin 0) ℝ))ᵀ =
+        arxParamPairEquiv 1 1 0 0 from rfl, map_zero, ← hcenter0]
+    exact qmiCenter_mem_qmiSet hΦ
   have hS_ne : schurComplement₂₂ (arxQmiMat Yp Ym Um Φ) ≠ 0 := by
     rw [hN_eq, hschur]; intro h0; simpa using congrFun (congrFun h0 0) 0
   have hsqrtQ : CFC.sqrt (1 : Matrix (Fin 1) (Fin 1) ℝ) = 1 :=
@@ -774,6 +896,19 @@ theorem exists_counterexample_prop_snr_1_and_2 :
     rw [← LinearMap.norm_toContinuousLinearMap_eq_singularValues_zero]
     change ‖(2 : ℝ) • (1 : Matrix (Fin 1) (Fin 1) ℝ)‖ = 2
     rw [norm_smul, Real.norm_of_nonneg (by norm_num), norm_one, mul_one]
+  have hrhs :
+      Real.sqrt ((schurComplement₂₂ Φ).toEuclideanLin.singularValues 0) /
+          (arxDataMat Ym Um)ᵀ.toEuclideanLin.singularValues 0 *
+        matrixGauge (TauCeti.UnitarilyInvariantSeminorm.opNorm ℝ
+          (EuclideanSpace ℝ (Fin 1)) (EuclideanSpace ℝ (Fin 1))) (fun _ ↦ 1) = 1 := by
+    rw [hschur, hD_eq, transpose_one, h1_norm, Real.sqrt_one, div_one, one_mul, matrixGauge_opNorm]
+    change ‖(fun _ : Fin (min 1 1) ↦ (1 : ℝ))‖ = 1
+    refine le_antisymm ?_ ?_
+    · rw [pi_norm_le_iff_of_nonneg zero_le_one]
+      intro _; simp
+    · calc (1 : ℝ) = ‖(1 : ℝ)‖ := by simp
+        _ ≤ ‖(fun _ : Fin (min 1 1) ↦ (1 : ℝ))‖ :=
+          norm_le_pi_norm (fun _ : Fin (min 1 1) ↦ (1 : ℝ)) ⟨0, Nat.one_pos⟩
   have hrad :
       Metric.seminormChebyshevRadius (opSeminorm 1 1) (qmiSet 1 1 (arxQmiMat Yp Ym Um Φ)) = 2 := by
     rw [hN_eq, opSeminorm_def, th_1_rad _ hΦ, hschur, hsqrtQ, hinvD, matrixGauge_opNorm]
@@ -806,7 +941,89 @@ theorem exists_counterexample_prop_snr_1_and_2 :
       rw [minNonzeroSingularValue_def, Matrix.rank_one, Fintype.card_fin]
       simp only [one_ne_zero, ↓reduceIte, Nat.sub_self, h1_norm]
     rw [hmin1, one_mul, h2_norm]
-  exact ⟨Yp, Ym, Um, Φ, hΦ, hrk, hS_ne, hrad, hrad_in⟩
+  exact ⟨Yp, Ym, Um, Φ, hΦ, hne, hrk, hS_ne, hrhs, hrad, hrad_in⟩
+
+/-- `1 × 1` singleton-collapse counterexample explaining why `schurComplement₂₂ N ≠ 0` is required
+in `prop_snr_2` / `prop_snr_2_general`: taking `Φ = diag(0, -1) ∈ PiSetStrict 1 1`, `Y_+ = 0`,
+`Y_- = I_1`, `U_- = 0`, all standing hypotheses (`1 ≤ -Φ_{22}`, nonemptiness, full column rank)
+hold, yet `𝓩_1(N) = {0}` is a singleton so the admissible inner-ball radius set is `[0, ∞)`
+(unbounded above). -/
+theorem exists_counterexample_prop_snr_2_singleton :
+    ∃ (Yp : Matrix (Fin 1) (Fin 1) ℝ) (Ym : Matrix (Fin 1) (Fin 1) ℝ)
+      (Um : Matrix (Fin 0) (Fin 1) ℝ) (Φ : Matrix (Fin 1 ⊕ Fin 1) (Fin 1 ⊕ Fin 1) ℝ),
+      Φ ∈ PiSetStrict 1 1 ∧
+        1 ≤ -Φ.toBlocks₂₂ ∧
+        (dataConsistentSet Yp Ym Um Φ).Nonempty ∧
+        (arxDataMat Ym Um)ᵀ.rank = 1 + 0 ∧
+        schurComplement₂₂ (arxQmiMat Yp Ym Um Φ) = 0 ∧
+        ¬ BddAbove {ρ : ℝ | 0 ≤ ρ ∧
+          Metric.seminormClosedBall (opSeminorm 1 1) (qmiCenter (arxQmiMat Yp Ym Um Φ)) ρ ∩
+            (affineSpan ℝ (qmiSet 1 1 (arxQmiMat Yp Ym Um Φ)) :
+              Set (Matrix (Fin 1) (Fin 1) ℝ)) ⊆
+            qmiSet 1 1 (arxQmiMat Yp Ym Um Φ)} := by
+  let Φ : Matrix (Fin 1 ⊕ Fin 1) (Fin 1 ⊕ Fin 1) ℝ := fromBlocks 0 0 0 (-1)
+  let Yp : Matrix (Fin 1) (Fin 1) ℝ := 0
+  let Ym : Matrix (Fin 1) (Fin 1) ℝ := 1
+  let Um : Matrix (Fin 0) (Fin 1) ℝ := 0
+  have hschur : schurComplement₂₂ Φ = 0 := by
+    rw [schurComplement₂₂_fromBlocks]; simp
+  have h22_unit : IsUnit (-1 : Matrix (Fin 1) (Fin 1) ℝ) := isUnit_one.neg
+  have hΦ : Φ ∈ PiSetStrict 1 1 :=
+    mem_piSetStrict_of_posDef
+      (isSymm_fromBlocks_iff.mpr ⟨isSymm_zero, rfl, rfl, IsSymm.neg isSymm_one⟩)
+      (by simp only [Φ, toBlocks_fromBlocks₂₂, neg_neg]; exact PosDef.one)
+      (by
+        have h22 : Φ.toBlocks₂₂ = -1 := by simp [Φ]
+        rw [h22, ← h22_unit.pinv_eq_inv, ← h22, ← schurComplement₂₂_def, hschur]
+        exact PosSemidef.zero)
+  have hscale : 1 ≤ -Φ.toBlocks₂₂ := by
+    simp only [Φ, toBlocks_fromBlocks₂₂, neg_neg, le_rfl]
+  have hD_eq : arxDataMat Ym Um = 1 := by
+    ext i j; fin_cases i; fin_cases j
+    change (fromRows Ym Um) (finSumFinEquiv.symm ⟨0, Nat.one_pos⟩) 0 = 1
+    rw [show (finSumFinEquiv.symm (⟨0, Nat.one_pos⟩ : Fin (1 + 0))) = Sum.inl 0 from by decide]
+    simp [Ym]
+  have hrk : (arxDataMat Ym Um)ᵀ.rank = 1 + 0 := by rw [hD_eq, transpose_one, Matrix.rank_one]; simp
+  have hN_eq : arxQmiMat Yp Ym Um Φ = Φ := by
+    change fromBlocks 1 Yp 0 (-arxDataMat Ym Um) * Φ *
+      (fromBlocks 1 Yp 0 (-arxDataMat Ym Um))ᵀ = Φ
+    rw [hD_eq, congr_mul_blocks]
+    ext (i | i) (j | j) <;>
+      simp [Φ, Yp, fromBlocks_apply₁₁, fromBlocks_apply₁₂, fromBlocks_apply₂₁, fromBlocks_apply₂₂]
+  have hcenter0 : qmiCenter Φ = 0 := by simp [qmiCenter_def, Φ]
+  have hne : (dataConsistentSet Yp Ym Um Φ).Nonempty := by
+    refine ⟨(0, 0), ?_⟩
+    rw [mem_dataConsistentSet_iff_mem_qmiSet, hN_eq,
+      show (arxParamMat (0 : Matrix (Fin 1) (Fin 1) ℝ) (0 : Matrix (Fin 1) (Fin 0) ℝ))ᵀ =
+        arxParamPairEquiv 1 1 0 0 from rfl, map_zero, ← hcenter0]
+    exact qmiCenter_mem_qmiSet hΦ
+  have hZ_eq : qmiSet 1 1 (arxQmiMat Yp Ym Um Φ) = {0} := by
+    rw [hN_eq, qmiSet_eq_vadd_contraction_image hΦ, hcenter0, hschur, CFC.sqrt_zero]
+    ext W
+    simp only [Set.mem_vadd_set, Set.mem_image, Set.mem_ofPred_eq, vadd_eq_add, zero_add,
+      Matrix.mul_zero, Set.mem_singleton_iff]
+    exact ⟨fun ⟨_, ⟨_, _, hW⟩, hW'⟩ ↦ hW'.symm.trans hW.symm,
+      fun hW ↦ ⟨0, ⟨0, by simp, rfl⟩, hW.symm⟩⟩
+  have hcenter_eq : qmiCenter (arxQmiMat Yp Ym Um Φ) = 0 := by
+    rw [hN_eq, hcenter0]
+  have hset_eq : {ρ : ℝ | 0 ≤ ρ ∧
+      Metric.seminormClosedBall (opSeminorm 1 1) (qmiCenter (arxQmiMat Yp Ym Um Φ)) ρ ∩
+        (affineSpan ℝ (qmiSet 1 1 (arxQmiMat Yp Ym Um Φ)) : Set (Matrix (Fin 1) (Fin 1) ℝ)) ⊆
+        qmiSet 1 1 (arxQmiMat Yp Ym Um Φ)} = Set.Ici 0 := by
+    rw [hZ_eq, hcenter_eq]
+    ext ρ
+    simp only [Set.mem_ofPred_eq, Set.mem_Ici, and_iff_left_iff_imp]
+    intro _ X ⟨_, hX⟩
+    have hspan :
+        (affineSpan ℝ ({0} : Set (Matrix (Fin 1) (Fin 1) ℝ)) :
+          Set (Matrix (Fin 1) (Fin 1) ℝ)) = {0} := by simp
+    rwa [hspan] at hX
+  refine ⟨Yp, Ym, Um, Φ, hΦ, hscale, hne, hrk, by rw [hN_eq, hschur], ?_⟩
+  rw [hset_eq]
+  rintro ⟨B, hB⟩
+  have h1 : max B 0 + 1 ∈ Set.Ici (0 : ℝ) := by
+    simp only [Set.mem_Ici]; linarith [le_max_right B 0]
+  linarith [hB h1, le_max_left B 0]
 
 end ExperimentDesign
 
@@ -816,6 +1033,7 @@ section ApplicationWitnesses
 
 /-- Noise QMI matrix `Φ ∈ ℝ^{(1 + 4) × (1 + 4)}` from Section 4.6 Example 1 (mass-spring-damper
 system, lines 1205–1207): `Φ_{11} = 0`, `Φ_{22} = -I_4`, `Φ_{12} = 0.005 [1  1  1  1]`. -/
+@[expose]
 def msdNoisePi : Matrix (Fin 1 ⊕ Fin 4) (Fin 1 ⊕ Fin 4) ℝ :=
   fromBlocks 0 (Matrix.of fun _ _ ↦ 0.005) (Matrix.of fun _ _ ↦ 0.005) (-1)
 
@@ -849,6 +1067,7 @@ theorem msdNoisePi_mem_piSetStrict :
 
 /-- Noise QMI matrix `Φ ∈ ℝ^{(3 + 10) × (3 + 10)}` from Section 4.6 Example 2 (RC circuit,
 line 1291): `Φ_{11} = 10^{-6} I_3`, `Φ_{22} = -I_{10}`, `Φ_{12} = 0`. -/
+@[expose]
 def rcNoisePi : Matrix (Fin 3 ⊕ Fin 10) (Fin 3 ⊕ Fin 10) ℝ :=
   fromBlocks ((1e-6 : ℝ) • 1) 0 0 (-1)
 

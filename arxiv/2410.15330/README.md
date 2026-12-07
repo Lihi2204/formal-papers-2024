@@ -1,5 +1,7 @@
 # Decoding How Higher-Order Network Interactions Shape Complex Contagion Dynamics
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of István Z. Kiss, Christian Bick, and Péter L. Simon, *Decoding how higher-order network interactions shape complex contagion dynamics*, `arXiv:2410.15330v1` (*Journal of Mathematical Biology* **91**, 29 (2025), DOI `10.1007/s00285-025-02247-4`).
 
 ## Formalization Notes

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kaïs Ammari, Eric Bonnetier, Alessandro
    Duca, "Networks of sign-changing metamaterials: existence and spectral properties",
-   arXiv:2407.06661 (v1), https://arxiv.org/abs/2407.06661. Original paper copyright (c) 2024
+   arXiv:2407.06661 (v2), https://arxiv.org/abs/2407.06661. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (Section 5; see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import TauCeti.Analysis.Normed.Lp.Basic
 # Mixed Dirichlet--Neumann Star-Graph Spectral Theory and Equilateral Representation
 
 This module formalizes Section 6 intro and Section 6.1 of
-Ammari--Bonnetier--Duca (`arXiv:2407.06661v1`) under standard Lean axioms for general mixed
+Ammari--Bonnetier--Duca (`arXiv:2407.06661v2`) under standard Lean axioms for general mixed
 star-graph counts `(NdPos NnPos NdNeg NnNeg : ℕ)` with `NdPos + NnPos + NdNeg + NnNeg = N`,
 `1 ≤ NdPos + NdNeg`, and `kMinus < 0`.
 
@@ -60,7 +60,7 @@ star-graph counts `(NdPos NnPos NdNeg NnNeg : ℕ)` with `NdPos + NnPos + NdNeg 
 
 ## Formalization Notes
 
-In `arXiv:2407.06661v1` Section 6.1:
+In `arXiv:2407.06661v2` Section 6.1:
 1. Line 1258 displays nine vector components instead of eight (extra trailing `0`).
 2. Line 1259 writes `N_d^+ - 1` instead of `N_n^+ - 1` for the positive Neumann multiplicity.
 3. Line 1266 writes `N_d^- - 1` instead of `N_n^- - 1` for the negative Neumann multiplicity.

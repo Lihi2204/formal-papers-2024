@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuandong Tian, "Composing Global Solutions
-   to Reasoning Tasks via Algebraic Objects in Neural Nets", arXiv:2410.01779 (v1),
-   https://arxiv.org/abs/2410.01779v1. Original paper copyright (c) 2025 the author(s), licensed
+   to Reasoning Tasks via Algebraic Objects in Neural Nets", arXiv:2410.01779 (v4),
+   https://arxiv.org/abs/2410.01779v4. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ import Mathlib.GroupTheory.FiniteAbelian.Basic
 
 This module formalizes the character-theoretic Fourier representation of a two-layer neural network
 with quadratic activation $\sigma(x) = x^2$ trained with zero-mean projected $L_2$ loss on group
-multiplication in a finite Abelian group $G$ (`arXiv:2410.01779v1`), together with the proof that
+multiplication in a finite Abelian group $G$ (`arXiv:2410.01779v4`), together with the proof that
 the spatial $L_2$ loss decouples across nonzero frequencies into the analytic spectral loss
 expressed in terms of cubic sum potentials $r_{k_1 k_2 k}$ and $r_{p k_1 k_2 k}$, under standard
 Lean axioms.

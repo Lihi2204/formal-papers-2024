@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Renat Sergazinov, Armeen Taeb, Irina
    Gaynanova, "A spectral method for multi-view subspace learning using the product of
-   projections", arXiv:2410.19125 (v1), https://arxiv.org/abs/2410.19125. Original paper
+   projections", arXiv:2410.19125 (v2), https://arxiv.org/abs/2410.19125. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import Mathlib.Data.Fintype.Card
 
 Canonical carriers, orthogonal projections, subspace decomposition predicates, perturbation
 quantities, subspace estimators, product Marchenko–Pastur edges, evaluation metrics, and
-multi-view / Gaussian model definitions for `arXiv:2410.19125v1`.
+multi-view / Gaussian model definitions for `arXiv:2410.19125v2`.
 
 ## Main declarations
 

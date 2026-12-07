@@ -31,7 +31,7 @@ import TauCeti.Analysis.Convex.Polyhedron.Extreme
 
 This module formalizes Section 6 (`sec:finite`) together with Proposition 3 (`prop:genspan`,
 Section 5 / Section 7) and the constraint-independence of the dual e-class from Eugenio Clerico,
-*Optimal e-value testing for properly constrained hypotheses* (`arXiv:2412.21125v2`), under
+*Optimal e-value testing for properly constrained hypotheses* (`arXiv:2412.21125v3`), under
 standard Lean axioms:
 
 - Finite-domain integrability (`probPhi_eq_probSpace_of_finite`) and the orthogonal subspace

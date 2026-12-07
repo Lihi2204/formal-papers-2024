@@ -48,15 +48,14 @@ polynomial-time decidability (`Computability.InP`) of both the forbidden graph c
 ## Source correspondence
 
 Corresponds to `prisma_polinimial-dmtcs.tex` (`arXiv:2402.06068v1`,
-Section , Conditions 1–5 of
-, and ).
+Section 7, Conditions 1–5 of Theorem 7.1, and Theorem 7.2).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2402_06068
 
@@ -68,7 +67,7 @@ section ForbiddenPredicate
 
 /-- Number of vertices of degree at least `2` in a finite simple graph `G`, counting centers of
 stars $K_{1,m}$ ($m \ge 2$) when every component of `G` is a star. -/
-noncomputable def centersGe2 {V : Type*} [Fintype V] (G : SimpleGraph V) : ℕ :=
+@[expose] noncomputable def centersGe2 {V : Type*} [Fintype V] (G : SimpleGraph V) : ℕ :=
   let _ := Classical.decRel G.Adj
   Finset.univ.filter (fun u : V ↦ 2 ≤ G.degree u) |>.card
 
@@ -79,7 +78,7 @@ theorem centersGe2_def {V : Type*} [Fintype V] (G : SimpleGraph V) :
 
 /-- Number of degree-`1` vertices adjacent to another degree-`1` vertex in `G`, equal to twice
 the number of $K_2$ connected components of `G`. -/
-noncomputable def k2Verts {V : Type*} [Fintype V] (G : SimpleGraph V) : ℕ :=
+@[expose] noncomputable def k2Verts {V : Type*} [Fintype V] (G : SimpleGraph V) : ℕ :=
   let _ := Classical.decRel G.Adj
   Finset.univ.filter (fun u : V ↦ G.degree u = 1 ∧ ∃ v : V, G.Adj u v ∧ G.degree v = 1) |>.card
 
@@ -97,7 +96,7 @@ theorem k2Verts_def {V : Type*} [Fintype V] (G : SimpleGraph V) :
 3. Disjoint unions $K_2^t$ with $t \ge 4$;
 4. Disjoint unions $\bigcup_{i=1}^t K_{1,m_i}$ with $t \ge 3$, $m_1 \ge 2$, and $m_i \ge 1$;
 5. Disjoint unions $K_{1,m_1} \cup K_{1,m_2}$ with $m_1, m_2 \ge 2$. -/
-def isForbiddenPrismGraph {V : Type*} [Fintype V] (G : SimpleGraph V) : Prop :=
+@[expose] def isForbiddenPrismGraph {V : Type*} [Fintype V] (G : SimpleGraph V) : Prop :=
   let _ := Classical.decRel G.Adj
   2 ≤ Fintype.card V ∧
     ((∀ u v : V, u ≠ v → G.Adj u v) ∨
@@ -664,7 +663,7 @@ theorem computableInPolyTime_isForbiddenPrismGraphBool :
       computableInPolyTime_cond345Bool)).of_eq fun _ ↦ rfl
 
 /-- Graph complement operation on `SimpleGraph.FinGraph`, sending `⟨n, G⟩` to `⟨n, Gᶜ⟩`. -/
-def complFinGraph (I : SimpleGraph.FinGraph) : SimpleGraph.FinGraph := ⟨I.1, I.2ᶜ⟩
+@[expose] def complFinGraph (I : SimpleGraph.FinGraph) : SimpleGraph.FinGraph := ⟨I.1, I.2ᶜ⟩
 
 theorem complFinGraph_def (I : SimpleGraph.FinGraph) : complFinGraph I = ⟨I.1, I.2ᶜ⟩ := rfl
 
@@ -764,12 +763,12 @@ end PolyTime
 section Witnesses
 
 /-- Concrete forbidden finite-graph witness $K_2 = \langle 2, \top \rangle$. -/
-def k2FinGraph : SimpleGraph.FinGraph := ⟨2, ⊤⟩
+@[expose] def k2FinGraph : SimpleGraph.FinGraph := ⟨2, ⊤⟩
 
 theorem k2FinGraph_def : k2FinGraph = ⟨2, ⊤⟩ := rfl
 
 /-- Concrete positive finite-graph witness $C_5 = \langle 5, \mathrm{cycleGraph}\; 5 \rangle$. -/
-def c5FinGraph : SimpleGraph.FinGraph := ⟨5, SimpleGraph.cycleGraph 5⟩
+@[expose] def c5FinGraph : SimpleGraph.FinGraph := ⟨5, SimpleGraph.cycleGraph 5⟩
 
 theorem c5FinGraph_def : c5FinGraph = ⟨5, SimpleGraph.cycleGraph 5⟩ := rfl
 

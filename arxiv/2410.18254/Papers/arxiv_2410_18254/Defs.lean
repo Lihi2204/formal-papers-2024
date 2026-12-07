@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad A. Alhejji, "Refining Ky Fan's
-   majorization relation with linear programming", arXiv:2410.18254 (v1),
-   https://arxiv.org/abs/2410.18254v1, DOI: https://doi.org/10.1007/s00023-025-01592-w. Original
+   majorization relation with linear programming", arXiv:2410.18254 (v3),
+   https://arxiv.org/abs/2410.18254v3, DOI: https://doi.org/10.1007/s00023-025-01592-w. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ public import TauCeti.LinearAlgebra.Matrix.Trace.Partial
 # Definitions for LP Refinements of Ky Fan Majorization and 2-Letter Spin Alignment
 
 Core definitions, structures, and `@[simp]`/`_def`/`_iff` APIs for Mohammad A. Alhejji,
-"Refining Ky Fan's majorization relation with linear programming", `arXiv:2410.18254v1` (2025),
+"Refining Ky Fan's majorization relation with linear programming", `arXiv:2410.18254v3` (2025),
 formalized under standard Lean axioms.
 
 ## Main declarations
@@ -54,7 +54,7 @@ formalized under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `main.tex` Sections 1–4 (`arXiv:2410.18254v1`):
+Corresponds to `main.tex` Sections 1–4 (`arXiv:2410.18254v3`):
 - `eq: coherent info` (L63-65), `eq: align entropy` (L82-84), `rel: spin alignment maj` (L92-94).
 - `def: alignment map` (L109-112), `def: perfect alignment` (L113-116).
 - `eq: majorization cond` (L159-163), `eq: subspace flag` (L176-186), `sec: prelims` poset sets

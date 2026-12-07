@@ -17,7 +17,7 @@ import PaperLib.Combinatorics.DifferenceSet.Singer
 # Subtractive Bases of `ZMod m` in Average: Singer Difference Sets and Upper Bound
 
 This module formalizes Section 3 of Liang, Zhang, and Zuo, *Additive and subtractive bases of
-$\mathbb{Z}_m$ in average* (`arXiv:2407.02344v1`), proving that the minimal mean difference
+$\mathbb{Z}_m$ in average* (`arXiv:2407.02344v2`), proving that the minimal mean difference
 representation count $g_m$ satisfies $\limsup_{m \to \infty} g_m \le 2$, together with the
 complementary asymptotic lower bound $\liminf_{m \to \infty} g_m = 1$.
 
@@ -39,7 +39,7 @@ complementary asymptotic lower bound $\liminf_{m \to \infty} g_m = 1$.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2407.02344v1`):
+Corresponds to `main.tex` (`arXiv:2407.02344v2`):
 
 * Section 1 (line 173, Singer's prime-power difference set result):
   `Papers.arxiv_2407_02344.exists_finset_addDiffCount_eq_one_of_isPrimePow`.

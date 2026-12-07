@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gobinda Ghosh, Sachin Pathak, "Construction
-   of CCC and ZCCS Through Additive Characters Over Galois Field", arXiv:2402.09757 (v1),
+   of CCC and ZCCS Through Additive Characters Over Galois Field", arXiv:2402.09757 (v3),
    https://arxiv.org/abs/2402.09757. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.FieldTheory.Finite.GaloisField
 # Construction of Complete Complementary Codes Over Galois Fields
 
 This module formalizes Section 3 (*Constructions of CCC*) of Gobinda Ghosh and Sachin Pathak,
-*Construction of CCC and ZCCS Through Additive Characters Over Galois Field* (`arXiv:2402.09757v1`),
+*Construction of CCC and ZCCS Through Additive Characters Over Galois Field* (`arXiv:2402.09757v3`),
 covering:
 
 1. **Primitive-element field enumeration (`gfEnum`, `gfEnumEquiv`)**:
@@ -42,7 +42,7 @@ covering:
 ## References
 
 * G. Ghosh and S. Pathak, *Construction of CCC and ZCCS Through Additive Characters Over Galois
-  Field*, `arXiv:2402.09757v1` (2024), Section 3.
+  Field*, `arXiv:2402.09757v3` (2024), Section 3.
 -/
 
 @[expose] public section
@@ -430,7 +430,7 @@ theorem codeSetACCS_cccCode (p r : ℕ) [Fact p.Prime] {F : Type*}
     rw [neg_neg] at hsym
     rw [hsym, codeSetACCS_cccCode_of_nonneg p r hcard hα k₂ k₁ hpos, ite_eq_right hne2, star_zero]
 
-/-- **Theorem 1 (`arXiv:2402.09757v1`, Section 3)**: for any prime $p$, $r \in \mathbb{N}$,
+/-- **Theorem 1 (`arXiv:2402.09757v3`, Section 3)**: for any prime $p$, $r \in \mathbb{N}$,
 finite field $F = GF(p^r)$ of order $p^r$, and primitive element $\alpha \in F^*$, the code set
 $S = \{\psi(S_k) : 0 \le k < p^r\}$ is a Complete Complementary Code with parameters
 $(p^r, p^r, p^r)$. -/
@@ -620,7 +620,7 @@ theorem isPrimitiveRoot_of_sq_add_self_add_two {F : Type*} [Field F] [Algebra (Z
   apply h4ne1
   rw [hm, pow_mul, hgcd, one_pow]
 
-/-- **Example 1 (`arXiv:2402.09757v1`, Section 3)**: over $GF(3^2) = \mathbb{F}_3[x]/\langle
+/-- **Example 1 (`arXiv:2402.09757v3`, Section 3)**: over $GF(3^2) = \mathbb{F}_3[x]/\langle
 x^2 + x + 2 \rangle$ with primitive root $\alpha$ satisfying $\alpha^2 + \alpha + 2 = 0$, the code
 set $S = \{\psi(S_k) : 0 \le k \le 8\}$ forms a $(9, 9, 9)$-CCC. -/
 theorem example1_ccc :

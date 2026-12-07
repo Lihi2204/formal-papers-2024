@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "Papers.arxiv_2410_17184"
-  description: "Lean 4 formalization of \"Technical Report: Toward Applying Quantum Computing to Network Verification\" (arXiv:2410.17184v1)."
+  description: "Lean 4 formalization of \"Technical Report: Toward Applying Quantum Computing to Network Verification\" (arXiv:2410.17184v2)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -26,10 +26,10 @@ sources:
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2024
-    url: "https://arxiv.org/abs/2410.17184v1"
+    url: "https://arxiv.org/abs/2410.17184v2"
     source_category: "arxiv"
     arxiv: "2410.17184"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     doi: "10.48550/arXiv.2410.17184"
     language: "en"
     note: "Extended technical report (arXiv:2410.17184v1) based on the HOTNETS '24 workshop paper (DOI: 10.1145/3696348.3696891). Source preprint is licensed under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/); the Lean 4 formalization code is released under Apache-2.0."

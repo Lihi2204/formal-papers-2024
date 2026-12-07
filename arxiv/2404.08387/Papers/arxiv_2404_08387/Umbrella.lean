@@ -23,7 +23,7 @@ public import Papers.arxiv_2404_08387.AsymptoticDistribution
 /-!
 # The Asymptotic Distribution of the Scaled Remainder for Pseudo Golden Ratio Expansions
 
-Formalization of `arXiv:2404.08387v1` (*The asymptotic distribution of the scaled remainder for
+Formalization of `arXiv:2404.08387v3` (*The asymptotic distribution of the scaled remainder for
 pseudo golden ratio expansions of a continuous random variable*, by I. Herbst, J. Møller, and
 A.M. Svane) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 

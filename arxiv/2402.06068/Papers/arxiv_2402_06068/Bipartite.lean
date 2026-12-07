@@ -44,13 +44,10 @@ admit a `3`-role assignment under standard Lean axioms:
 ## Source correspondence
 
 Corresponds to `prisma_polinimial-dmtcs.tex` (`arXiv:2402.06068v1`,
-Section , Lemmas ,
-, , and Theorems
-,
-, ).
+Section 5, Lemmas 5.1, 5.4, 5.5, and Theorems 5.2, 5.3, 5.6).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2402_06068
 
@@ -762,7 +759,7 @@ bipartite graph on at least `2` vertices fails to admit a `3`-role assignment:
 4. `G` has no isolated vertices, every connected component is a star `K_{1,m_i}` (`m_i ≥ 1`), at
    least one vertex has degree at least `2`, and `G` has at least `3` connected components;
 5. `K_{1,m₁} ⊕g K_{1,m₂}` with `m₁, m₂ ≥ 2` (`IsTwoStarsGeTwo G`). -/
-def IsForbiddenBipartitePrismGraph {V : Type*} [Fintype V] (G : SimpleGraph V) : Prop :=
+@[expose] def IsForbiddenBipartitePrismGraph {V : Type*} [Fintype V] (G : SimpleGraph V) : Prop :=
   ((Fintype.card V = 2 ∧ G = ⊤) ∨ (2 ≤ Fintype.card V ∧ G = ⊥)) ∨
   ((∃ a : V, G.IsIsolated a) ∧ EveryNontrivialComponentCompleteBipartite G ∧
     ¬ IsIsolatedPlusStar G) ∨

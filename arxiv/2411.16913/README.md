@@ -1,5 +1,7 @@
 # Entropies of the Poisson Distribution as Functions of Intensity (`arXiv:2411.16913v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Dmitri Finkelshtein, Anatoliy Malyarenko, Yuliya Mishura, and Kostiantyn Ralchenko**, *"Entropies of the Poisson distribution as functions of intensity: "normal" and "anomalous" behavior"* (`arXiv:2411.16913v1`).
 
 ## Formalization Notes

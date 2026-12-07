@@ -23,7 +23,7 @@ import Mathlib.FieldTheory.Finite.Basic
 
 This module formalizes the second half of Section 4 (`main.tex`,
 lines 787–868) of Smaldore, Zanella, and Zullo, *"New scattered linearized quadrinomials"*
-(`arXiv:2402.14742v1`):
+(`arXiv:2402.14742v5`):
 
 * Equation (790) (`traceAdjoint_quadrinomialMap_eq`): $\varphi_{m,q}^\top = \phi_{m^{q^{t-1}}}$
   for $m \in \mathbb{F}_{q^t}$.

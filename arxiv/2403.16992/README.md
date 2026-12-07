@@ -1,5 +1,7 @@
 # Complex-Valued Signal Recovery using the Bayesian LASSO (`arXiv:2403.16992v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, hierarchical Bayesian inverse-problem models, full conditional distributions, theorems, corollaries, rejection and perturbation-optimization sampling algorithms, forward and differencing operators, and LASSO MAP equivalences from Dylan Green, Jonathan Lindbloom, and Anne Gelb, *"Complex-Valued Signal Recovery using the Bayesian LASSO"* (`arXiv:2403.16992v1`).
 
 ## Formalization Notes

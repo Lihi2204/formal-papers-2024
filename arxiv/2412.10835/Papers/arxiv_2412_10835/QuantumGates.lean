@@ -19,8 +19,8 @@ import Mathlib.Tactic.Ring
 /-!
 # Reversible Quantum Gates, Circuit Composition, and Resource Metrics
 
-This module formalizes the quantum state space, elementary gate set (`NOT`, `H`, `CNOT`,
-`CCNOT`, `SWAP`), reversible circuit composition, wire embedding, and gate-cost / quantum-depth
+This module formalizes the quantum state space, elementary gate set (`NOT`, `CNOT`, `CCNOT`,
+`SWAP`), reversible circuit composition, wire embedding, and gate-cost / quantum-depth
 metrics from Section 3 (`main.tex:204-245`) and Section 4 (`main.tex:345, 369-372`) of
 H. O. Cildiroglu and O. Yayla, *Qubit Optimized Quantum Implementation of SLIM*
 (`arXiv:2412.10835`), built directly on `Cslib.Quantum` (`Cslib.Quantum.Qubits`,

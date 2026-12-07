@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anina Gruica, Maria Montanucci, Ferdinando
-   Zullo, "The Geometry of Codes for Random Access in DNA Storage", arXiv:2411.08924 (v1),
-   https://arxiv.org/abs/2411.08924v1. Original paper copyright (c) 2025 the author(s), licensed
+   Zullo, "The Geometry of Codes for Random Access in DNA Storage", arXiv:2411.08924 (v2),
+   https://arxiv.org/abs/2411.08924v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 Algebraic, geometric, and coding-theoretic properties of the rate-$1/2$ point family
 $\mathcal{G}_k \subseteq \mathrm{PG}(k-1, F)$ from Section 5 (`\label{sec:conj}`, Definition 5.4
 `\label{def:daniella}`, `main.tex:938-958`) of Anina Gruica, Maria Montanucci, and Ferdinando
-Zullo, *The Geometry of Codes for Random Access in DNA Storage* (`arXiv:2411.08924v1`), under
+Zullo, *The Geometry of Codes for Random Access in DNA Storage* (`arXiv:2411.08924v2`), under
 standard Lean axioms.
 
 ## Main declarations

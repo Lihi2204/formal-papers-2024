@@ -33,23 +33,23 @@ Xuan He, Honglin Wen, Yufan Zhang, Yize Chen, and Danny H. K. Tsang):
    `PowerGrid.roRecourseScreenedActiveSet`, `PowerGrid.roScreenedActiveSet`,
    `PowerGrid.roRealActiveSet`, `roRecourseScreenedActiveSet_subset_roScreenedActiveSet`,
    `roRealActiveSet_subset_roScreenedActiveSet`, `robust_screening_invariance`,
-   `robust_screening_optVal_eq`, `detScreenedActiveSet_subset_roScreenedActiveSet`, and
-   `det_using_roScreening_invariance`.
+   `robust_screening_optVal_eq`, `detScreenedActiveSet_subset_roScreenedActiveSet`,
+   `detRealActiveSet_subset_roScreenedActiveSet`, `det_using_roScreening_invariance`, and
+   `det_using_roScreening_optVal_eq`.
 3. **Repaired chance-constrained UC screening**: `PowerGrid.ccScreeningDomain`,
    `PowerGrid.ccFlowTripleAffine`, `PowerGrid.ccScreenedActiveSet`, `PowerGrid.ccRealActiveSet`,
    `ccRealActiveSet_subset_ccScreenedActiveSet`, `cc_screening_invariance`, and
    `cc_screening_optVal_eq`.
 4. **Nested screening regions and benchmark witnesses**: `ccScreening_proj_mem_detScreening`,
-   `detScreening_embed_mem_roScreening`, `twoBus_screening_comparison_witness`, `threeBusGrid`,
+   `detScreening_embed_mem_roScreening`, `twoBus_screening_comparison_witness`,
+   `twoBus_det_using_roScreening_witness`, `threeBusGrid`,
    and `threeBus_strict_cc_screening_witness`.
 
 ## Source correspondence
 
-- `arxiv_ver.tex`: Section 3 deterministic screening
-  (`\label{screening2}`, Eq. `(7)`), Section 3.1 robust screening models
-  (`\label{UC_Scr_ori_robust}` Eq. `(8)`, `\label{UC_Scr_robust}` Eq. `(9)`), Lemma 1, and
-  cross-model deterministic reduction (`Testing 3` in Fig. 3), chance-constrained screening
-  (`\label{UC:chance_equai}`, Eq. `(12)`) and Lemma 2.
+- `arxiv_ver.tex`: Section 3 deterministic screening (Eq. `(7)`), Section 3.1 robust screening
+  models (Eqs. `(8)`–`(9)`), Lemma 1, and cross-model deterministic reduction (`Testing 3` in
+  Fig. 3), chance-constrained screening (Eq. `(12)`) and Lemma 2.
 - `Uncertain_influence.jpg`: Figure 1 nested screening regions and
   two-bus line-flow bounds (`3 MW`, `6 MW`, `< 3 MW`).
 
@@ -63,7 +63,7 @@ Xuan He, Honglin Wen, Yufan Zhang, Yize Chen, and Danny H. K. Tsang):
   invariance theorems.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory
 open scoped BigOperators Matrix NNReal RealInnerProductSpace
@@ -117,9 +117,7 @@ private lemma prob_add_inner_le_le_of_hasLaw {Ω ι : Type*} [MeasurableSpace Ω
   have h1ε : 1 - ε ∈ Set.Ioo (0 : ℝ) 1 := ⟨sub_pos.mpr hε.2, sub_lt_self 1 hε.1⟩
   have hcont : Continuous (fun x : EuclideanSpace ℝ ι ↦ ⟪q, x⟫) := by fun_prop
   have hevent : {ω' : Ω | b + ⟪q, ω ω'⟫ ≤ c} = {ω' : Ω | (fun x ↦ ⟪q, x⟫) (ω ω') ≤ c - b} := by
-    ext ω'
-    simp only [Set.mem_ofPred_eq]
-    exact ⟨fun h ↦ by linarith, fun h ↦ by linarith⟩
+    ext ω'; simp only [Set.mem_ofPred_eq]; exact ⟨fun h ↦ by linarith, fun h ↦ by linarith⟩
   let v : ℝ≥0 := (⟪q, S.toEuclideanLin q⟫).toNNReal
   let ν : Measure ℝ :=
     (ProbabilityTheory.multivariateGaussian (0 : EuclideanSpace ℝ ι) S).map (fun x ↦ ⟪q, x⟫)
@@ -134,8 +132,7 @@ private lemma prob_add_inner_le_le_of_hasLaw {Ω ι : Type*} [MeasurableSpace Ω
         MeasureTheory.map_measureReal_apply hcont.measurable measurableSet_Iic]
       rfl
     rwa [← hmap]
-  have hnonneg : 0 ≤ ⟪q, S.toEuclideanLin q⟫ :=
-    (Matrix.isPositive_toEuclideanLin_iff.mpr hS).inner_nonneg_right q
+  have hnonneg := (Matrix.isPositive_toEuclideanLin_iff.mpr hS).inner_nonneg_right q
   have hstd : ProbabilityTheory.gaussianProjStd S q = √(v : ℝ) := by
     rw [ProbabilityTheory.gaussianProjStd_apply, ProbabilityTheory.gaussianProjVar_apply,
       Real.coe_toNNReal _ hnonneg]
@@ -147,8 +144,7 @@ private lemma prob_add_inner_le_le_of_hasLaw {Ω ι : Type*} [MeasurableSpace Ω
     have hcdf0 : ProbabilityTheory.cdf (ProbabilityTheory.gaussianReal 0 0) (c - b) ≤ 1 - ε := by
       simpa [hv] using hcdf
     rw [TauCeti.Probability.cdf_gaussianReal_zero] at hcdf0
-    simp [sub_nonneg.mpr hlt.le] at hcdf0
-    linarith [hε.1]
+    simp [sub_nonneg.mpr hlt.le] at hcdf0; linarith [hε.1]
   · by_contra hlt
     push Not at hlt
     have hq_eq : (ProbabilityTheory.gaussianReal 0 v).quantile (1 - ε) =
@@ -158,16 +154,10 @@ private lemma prob_add_inner_le_le_of_hasLaw {Ω ι : Type*} [MeasurableSpace Ω
         inner_zero_right, zero_add, ProbabilityTheory.gaussianProjStd_apply,
         ProbabilityTheory.gaussianProjVar_apply]
     have hq_lt : (ProbabilityTheory.gaussianReal 0 v).quantile (1 - ε) < c - b := by
-      rw [hq_eq]
-      linarith
-    have hle_cdf : 1 - ε ≤ ProbabilityTheory.cdf (ProbabilityTheory.gaussianReal 0 v)
-        ((ProbabilityTheory.gaussianReal 0 v).quantile (1 - ε)) :=
-      (MeasureTheory.Measure.quantile_le_iff (ProbabilityTheory.gaussianReal 0 v)
-        h1ε.1 h1ε.2).mp le_rfl
-    have hlt_cdf : ProbabilityTheory.cdf (ProbabilityTheory.gaussianReal 0 v)
-        ((ProbabilityTheory.gaussianReal 0 v).quantile (1 - ε)) <
-        ProbabilityTheory.cdf (ProbabilityTheory.gaussianReal 0 v) (c - b) :=
-      TauCeti.Probability.strictMono_cdf_gaussianReal 0 hv hq_lt
+      rw [hq_eq]; linarith
+    have hle_cdf := (MeasureTheory.Measure.quantile_le_iff (ProbabilityTheory.gaussianReal 0 v)
+      h1ε.1 h1ε.2).mp le_rfl
+    have hlt_cdf := TauCeti.Probability.strictMono_cdf_gaussianReal 0 hv hq_lt
     linarith
 
 private lemma prob_le_add_inner_le_of_hasLaw {Ω ι : Type*} [MeasurableSpace Ω] {P : Measure Ω}
@@ -180,13 +170,11 @@ private lemma prob_le_add_inner_le_of_hasLaw {Ω ι : Type*} [MeasurableSpace Ω
     b ≤ c + ProbabilityTheory.gaussianProjStd S q *
       (ProbabilityTheory.gaussianReal 0 1).quantile (1 - ε) := by
   have hevent : {ω' : Ω | c ≤ b + ⟪q, ω ω'⟫} = {ω' : Ω | (-b) + ⟪-q, ω ω'⟫ ≤ -c} := by
-    ext ω'
-    simp only [Set.mem_ofPred_eq, inner_neg_left]
+    ext ω'; simp only [Set.mem_ofPred_eq, inner_neg_left]
     exact ⟨fun h ↦ by linarith, fun h ↦ by linarith⟩
   rw [hevent] at hprob
   have h := prob_add_inner_le_le_of_hasLaw hS hω (-q) (-b) (-c) hε hprob
-  rw [ProbabilityTheory.gaussianProjStd_neg] at h
-  linarith
+  rw [ProbabilityTheory.gaussianProjStd_neg] at h; linarith
 
 namespace PowerGrid
 
@@ -208,11 +196,11 @@ theorem detScreeningDomain_def (lHat : Fin N → ℝ) :
     G.detScreeningDomain lHat =
       {ux | (∀ i, 0 ≤ ux.1 i ∧ ux.1 i ≤ 1) ∧
         (∀ i, ux.1 i * G.genMin i ≤ ux.2 i ∧ ux.2 i ≤ ux.1 i * G.genMax i) ∧
-        ∑ i, ux.2 i - ∑ i, lHat i = 0} :=
+        ∑ i, ux.2 i - ∑ i, lHat i = 0} := by
   rfl
 
 /-- Membership characterization for `PowerGrid.detScreeningDomain`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_detScreeningDomain_iff {lHat : Fin N → ℝ} {ux : (Fin N → ℝ) × (Fin N → ℝ)} :
     ux ∈ G.detScreeningDomain lHat ↔
       (∀ i, 0 ≤ ux.1 i ∧ ux.1 i ≤ 1) ∧
@@ -250,18 +238,20 @@ def detFlowPairAffine (lHat : Fin N → ℝ) (j : Fin M) :
     { toFun := fun v ↦ (G.lineFlowAffine lHat j).linear v.2
       map_add' := fun u v ↦ (G.lineFlowAffine lHat j).linear.map_add u.2 v.2
       map_smul' := fun c v ↦ (G.lineFlowAffine lHat j).linear.map_smul c v.2 }
-  map_vadd' p v := (G.lineFlowAffine lHat j).map_vadd p.2 v.2
+  map_vadd' p v := by
+    simpa only [vadd_eq_add, Prod.snd_add, lineFlowAffine_apply,
+      LinearMap.coe_mk, AddHom.coe_mk] using (G.lineFlowAffine lHat j).map_vadd p.2 v.2
 
 /-- Function-level definitional expansion of `PowerGrid.detFlowPairAffine`. -/
 theorem detFlowPairAffine_def (lHat : Fin N → ℝ) (j : Fin M) :
     (G.detFlowPairAffine lHat j : ((Fin N → ℝ) × (Fin N → ℝ)) → ℝ) =
-      fun ux ↦ G.lineFlow ux.2 lHat j := rfl
+      fun ux ↦ G.lineFlow ux.2 lHat j := by rfl
 
 /-- Pointwise evaluation formula for `PowerGrid.detFlowPairAffine`. -/
 @[simp, grind =]
 theorem detFlowPairAffine_apply (lHat : Fin N → ℝ) (j : Fin M)
     (ux : (Fin N → ℝ) × (Fin N → ℝ)) :
-    G.detFlowPairAffine lHat j ux = G.lineFlow ux.2 lHat j := rfl
+    G.detFlowPairAffine lHat j ux = G.lineFlow ux.2 lHat j := by rfl
 
 /-- Index set of non-redundant transmission lines identified by deterministic UC screening. -/
 noncomputable def detScreenedActiveSet (lHat : Fin N → ℝ) : Finset (Fin M) :=
@@ -271,10 +261,10 @@ noncomputable def detScreenedActiveSet (lHat : Fin N → ℝ) : Finset (Fin M) :
 /-- Definitional expansion of `PowerGrid.detScreenedActiveSet`. -/
 theorem detScreenedActiveSet_def (lHat : Fin N → ℝ) :
     G.detScreenedActiveSet lHat = Optimization.screenedActiveSet
-      (G.detScreeningDomain lHat) (G.detFlowPairAffine lHat) G.flowLimit := rfl
+      (G.detScreeningDomain lHat) (G.detFlowPairAffine lHat) G.flowLimit := by rfl
 
 /-- Membership characterization for `PowerGrid.detScreenedActiveSet`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_detScreenedActiveSet_iff {lHat : Fin N → ℝ} {j : Fin M} :
     j ∈ G.detScreenedActiveSet lHat ↔
       ¬ (∀ ux ∈ G.detScreeningDomain lHat,
@@ -304,10 +294,10 @@ noncomputable def detRealActiveSet (lHat : Fin N → ℝ) : Finset (Fin M) :=
 /-- Definitional expansion of `PowerGrid.detRealActiveSet`. -/
 theorem detRealActiveSet_def (lHat : Fin N → ℝ) :
     G.detRealActiveSet lHat = Optimization.screenedActiveSet
-      (G.singleStepDetBaseFeasible lHat) (G.detFlowPairAffine lHat) G.flowLimit := rfl
+      (G.singleStepDetBaseFeasible lHat) (G.detFlowPairAffine lHat) G.flowLimit := by rfl
 
 /-- Membership characterization for `PowerGrid.detRealActiveSet`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_detRealActiveSet_iff {lHat : Fin N → ℝ} {j : Fin M} :
     j ∈ G.detRealActiveSet lHat ↔
       ¬ (∀ ux ∈ G.singleStepDetBaseFeasible lHat,
@@ -468,11 +458,11 @@ theorem roRecourseScreeningDomain_def (β₁ β₂ lHat : Fin N → ℝ) :
         uxω.2.2 ∈ boxUncertaintySet β₁ β₂ lHat ∧
         (∀ i, uxω.1 i * G.genMin i ≤ G.recourseDispatch uxω.2.1 uxω.2.2 i ∧
           G.recourseDispatch uxω.2.1 uxω.2.2 i ≤ uxω.1 i * G.genMax i) ∧
-        ∑ i, G.recourseDispatch uxω.2.1 uxω.2.2 i - ∑ i, (lHat i - uxω.2.2 i) = 0} :=
+        ∑ i, G.recourseDispatch uxω.2.1 uxω.2.2 i - ∑ i, (lHat i - uxω.2.2 i) = 0} := by
   rfl
 
 /-- Membership characterization for `PowerGrid.roRecourseScreeningDomain`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_roRecourseScreeningDomain_iff {β₁ β₂ lHat : Fin N → ℝ}
     {uxω : (Fin N → ℝ) × (Fin N → ℝ) × (Fin N → ℝ)} :
     uxω ∈ G.roRecourseScreeningDomain β₁ β₂ lHat ↔
@@ -507,11 +497,11 @@ theorem roScreeningDomain_def (β₁ β₂ lHat : Fin N → ℝ) :
       {uxω | (∀ i, 0 ≤ uxω.1 i ∧ uxω.1 i ≤ 1) ∧
         uxω.2.2 ∈ boxUncertaintySet β₁ β₂ lHat ∧
         (∀ i, uxω.1 i * G.genMin i ≤ uxω.2.1 i ∧ uxω.2.1 i ≤ uxω.1 i * G.genMax i) ∧
-        ∑ i, uxω.2.1 i - ∑ i, (lHat i - uxω.2.2 i) = 0} :=
+        ∑ i, uxω.2.1 i - ∑ i, (lHat i - uxω.2.2 i) = 0} := by
   rfl
 
 /-- Membership characterization for `PowerGrid.roScreeningDomain`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_roScreeningDomain_iff {β₁ β₂ lHat : Fin N → ℝ}
     {uxω : (Fin N → ℝ) × (Fin N → ℝ) × (Fin N → ℝ)} :
     uxω ∈ G.roScreeningDomain β₁ β₂ lHat ↔
@@ -535,35 +525,29 @@ def roFlowAffine (lHat : Fin N → ℝ) (j : Fin M) :
     { toFun := fun v ↦ ∑ i, G.ptdf i j * (v.2.1 i + v.2.2 i)
       map_add' := fun u v ↦ by
         rw [← Finset.sum_add_distrib]
-        refine Finset.sum_congr rfl fun i _ ↦ ?_
-        change G.ptdf i j * ((u.2.1 i + v.2.1 i) + (u.2.2 i + v.2.2 i)) =
-          G.ptdf i j * (u.2.1 i + u.2.2 i) + G.ptdf i j * (v.2.1 i + v.2.2 i)
-        ring
+        exact Finset.sum_congr rfl fun i _ ↦ by
+          simp only [Prod.snd_add, Prod.fst_add, Pi.add_apply]; ring
       map_smul' := fun c v ↦ by
-        rw [smul_eq_mul, Finset.mul_sum]
-        refine Finset.sum_congr rfl fun i _ ↦ ?_
-        change G.ptdf i j * (c * v.2.1 i + c * v.2.2 i) =
-          c * (G.ptdf i j * (v.2.1 i + v.2.2 i))
-        ring }
+        rw [RingHom.id_apply, smul_eq_mul, Finset.mul_sum]
+        exact Finset.sum_congr rfl fun i _ ↦ by
+          simp only [Prod.smul_snd, Prod.smul_fst, Pi.smul_apply, smul_eq_mul]; ring }
   map_vadd' p v := by
     simp only [vadd_eq_add, lineFlow_apply, LinearMap.coe_mk, AddHom.coe_mk]
     rw [← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    change G.ptdf i j * ((v.2.1 i + p.2.1 i) - (lHat i - (v.2.2 i + p.2.2 i))) =
-      G.ptdf i j * (v.2.1 i + v.2.2 i) + G.ptdf i j * (p.2.1 i - (lHat i - p.2.2 i))
-    ring
+    exact Finset.sum_congr rfl fun i _ ↦ by
+      simp only [Prod.snd_add, Prod.fst_add, Pi.add_apply, Pi.sub_apply]; ring
 
 /-- Function-level definitional expansion of `PowerGrid.roFlowAffine`. -/
 theorem roFlowAffine_def (lHat : Fin N → ℝ) (j : Fin M) :
     (G.roFlowAffine lHat j : ((Fin N → ℝ) × (Fin N → ℝ) × (Fin N → ℝ)) → ℝ) =
-      fun uxω ↦ G.lineFlow uxω.2.1 (lHat - uxω.2.2) j :=
+      fun uxω ↦ G.lineFlow uxω.2.1 (lHat - uxω.2.2) j := by
   rfl
 
 /-- Pointwise evaluation formula for `PowerGrid.roFlowAffine`. -/
 @[simp, grind =]
 theorem roFlowAffine_apply (lHat : Fin N → ℝ) (j : Fin M)
     (uxω : (Fin N → ℝ) × (Fin N → ℝ) × (Fin N → ℝ)) :
-    G.roFlowAffine lHat j uxω = G.lineFlow uxω.2.1 (lHat - uxω.2.2) j :=
+    G.roFlowAffine lHat j uxω = G.lineFlow uxω.2.1 (lHat - uxω.2.2) j := by
   rfl
 
 /-- Realized DC line flow under affine recourse as an affine functional on `(u, x, ω)`. -/
@@ -575,48 +559,32 @@ def roRecourseFlowAffine (lHat : Fin N → ℝ) (j : Fin M) :
         ∑ i, G.ptdf i j * (G.recourseDispatch v.2.1 v.2.2 i + v.2.2 i)
       map_add' := fun u v ↦ by
         rw [← Finset.sum_add_distrib]
-        refine Finset.sum_congr rfl fun i _ ↦ ?_
-        simp only [G.recourseDispatch_apply]
-        change G.ptdf i j * ((u.2.1 i + v.2.1 i) -
-            G.participation i * ∑ k, (u.2.2 k + v.2.2 k) + (u.2.2 i + v.2.2 i)) =
-          G.ptdf i j * (u.2.1 i - G.participation i * ∑ k, u.2.2 k + u.2.2 i) +
-            G.ptdf i j * (v.2.1 i - G.participation i * ∑ k, v.2.2 k + v.2.2 i)
-        rw [Finset.sum_add_distrib]
-        ring
+        exact Finset.sum_congr rfl fun i _ ↦ by
+          simp only [G.recourseDispatch_apply, Prod.fst_add, Prod.snd_add, Pi.add_apply,
+            Finset.sum_add_distrib]; ring
       map_smul' := fun c v ↦ by
-        rw [smul_eq_mul, Finset.mul_sum]
-        refine Finset.sum_congr rfl fun i _ ↦ ?_
-        simp only [G.recourseDispatch_apply]
-        change G.ptdf i j * (c * v.2.1 i -
-            G.participation i * ∑ k, c * v.2.2 k + c * v.2.2 i) =
-          c * (G.ptdf i j * (v.2.1 i - G.participation i * ∑ k, v.2.2 k + v.2.2 i))
-        rw [← Finset.mul_sum]
-        ring }
+        rw [RingHom.id_apply, smul_eq_mul, Finset.mul_sum]
+        exact Finset.sum_congr rfl fun i _ ↦ by
+          simp only [G.recourseDispatch_apply, Prod.smul_fst, Prod.smul_snd, Pi.smul_apply,
+            smul_eq_mul, ← Finset.mul_sum]; ring }
   map_vadd' p v := by
-    simp only [vadd_eq_add, lineFlow_apply, G.recourseDispatch_apply,
-      LinearMap.coe_mk, AddHom.coe_mk]
+    simp only [vadd_eq_add, lineFlow_apply, LinearMap.coe_mk, AddHom.coe_mk]
     rw [← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    change G.ptdf i j * ((v.2.1 i + p.2.1 i) -
-        G.participation i * ∑ k, (v.2.2 k + p.2.2 k) -
-        (lHat i - (v.2.2 i + p.2.2 i))) =
-      G.ptdf i j * (v.2.1 i - G.participation i * ∑ k, v.2.2 k + v.2.2 i) +
-        G.ptdf i j * (p.2.1 i - G.participation i * ∑ k, p.2.2 k -
-          (lHat i - p.2.2 i))
-    rw [Finset.sum_add_distrib]
-    ring
+    exact Finset.sum_congr rfl fun i _ ↦ by
+      simp only [G.recourseDispatch_apply, Prod.fst_add, Prod.snd_add, Pi.add_apply,
+        Pi.sub_apply, Finset.sum_add_distrib]; ring
 
 /-- Function-level definitional expansion of `PowerGrid.roRecourseFlowAffine`. -/
 theorem roRecourseFlowAffine_def (lHat : Fin N → ℝ) (j : Fin M) :
     (G.roRecourseFlowAffine lHat j : ((Fin N → ℝ) × (Fin N → ℝ) × (Fin N → ℝ)) → ℝ) =
-      fun uxω ↦ G.lineFlow (G.recourseDispatch uxω.2.1 uxω.2.2) (lHat - uxω.2.2) j := rfl
+      fun uxω ↦ G.lineFlow (G.recourseDispatch uxω.2.1 uxω.2.2) (lHat - uxω.2.2) j := by rfl
 
 /-- Pointwise evaluation formula for `PowerGrid.roRecourseFlowAffine`. -/
 @[simp, grind =]
 theorem roRecourseFlowAffine_apply (lHat : Fin N → ℝ) (j : Fin M)
     (uxω : (Fin N → ℝ) × (Fin N → ℝ) × (Fin N → ℝ)) :
     G.roRecourseFlowAffine lHat j uxω =
-      G.lineFlow (G.recourseDispatch uxω.2.1 uxω.2.2) (lHat - uxω.2.2) j := rfl
+      G.lineFlow (G.recourseDispatch uxω.2.1 uxω.2.2) (lHat - uxω.2.2) j := by rfl
 
 /-- Screened active line set of the recourse-coupled robust UC screening formulation. -/
 noncomputable def roRecourseScreenedActiveSet (β₁ β₂ lHat : Fin N → ℝ) : Finset (Fin M) :=
@@ -626,10 +594,10 @@ noncomputable def roRecourseScreenedActiveSet (β₁ β₂ lHat : Fin N → ℝ)
 /-- Definitional expansion of `PowerGrid.roRecourseScreenedActiveSet`. -/
 theorem roRecourseScreenedActiveSet_def (β₁ β₂ lHat : Fin N → ℝ) :
     G.roRecourseScreenedActiveSet β₁ β₂ lHat = Optimization.screenedActiveSet
-      (G.roRecourseScreeningDomain β₁ β₂ lHat) (G.roRecourseFlowAffine lHat) G.flowLimit := rfl
+      (G.roRecourseScreeningDomain β₁ β₂ lHat) (G.roRecourseFlowAffine lHat) G.flowLimit := by rfl
 
 /-- Membership characterization for `PowerGrid.roRecourseScreenedActiveSet`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_roRecourseScreenedActiveSet_iff {β₁ β₂ lHat : Fin N → ℝ} {j : Fin M} :
     j ∈ G.roRecourseScreenedActiveSet β₁ β₂ lHat ↔
       ¬ (∀ uxω ∈ G.roRecourseScreeningDomain β₁ β₂ lHat,
@@ -664,10 +632,10 @@ noncomputable def roScreenedActiveSet (β₁ β₂ lHat : Fin N → ℝ) : Finse
 /-- Definitional expansion of `PowerGrid.roScreenedActiveSet`. -/
 theorem roScreenedActiveSet_def (β₁ β₂ lHat : Fin N → ℝ) :
     G.roScreenedActiveSet β₁ β₂ lHat = Optimization.screenedActiveSet
-      (G.roScreeningDomain β₁ β₂ lHat) (G.roFlowAffine lHat) G.flowLimit := rfl
+      (G.roScreeningDomain β₁ β₂ lHat) (G.roFlowAffine lHat) G.flowLimit := by rfl
 
 /-- Membership characterization for `PowerGrid.roScreenedActiveSet`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_roScreenedActiveSet_iff {β₁ β₂ lHat : Fin N → ℝ} {j : Fin M} :
     j ∈ G.roScreenedActiveSet β₁ β₂ lHat ↔
       ¬ (∀ uxω ∈ G.roScreeningDomain β₁ β₂ lHat,
@@ -711,10 +679,10 @@ theorem roRealActiveSet_def (β₁ β₂ lHat : Fin N → ℝ) :
             -G.flowLimit k ≤ G.lineFlow (G.recourseDispatch ux.2 ω') (lHat - ω') k ∧
               G.lineFlow (G.recourseDispatch ux.2 ω') (lHat - ω') k ≤ G.flowLimit k) ∧
           (G.lineFlow (G.recourseDispatch ux.2 ω) (lHat - ω) j ≤ -G.flowLimit j ∨
-            G.flowLimit j ≤ G.lineFlow (G.recourseDispatch ux.2 ω) (lHat - ω) j)) := rfl
+            G.flowLimit j ≤ G.lineFlow (G.recourseDispatch ux.2 ω) (lHat - ω) j)) := by rfl
 
 /-- Membership characterization for `PowerGrid.roRealActiveSet`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_roRealActiveSet_iff {β₁ β₂ lHat : Fin N → ℝ} {j : Fin M} :
     j ∈ G.roRealActiveSet β₁ β₂ lHat ↔
       ∃ ux ∈ G.robustBaseFeasible β₁ β₂ lHat, ∃ ω ∈ boxUncertaintySet β₁ β₂ lHat,
@@ -789,33 +757,55 @@ theorem robust_screening_optVal_eq {β₁ β₂ lHat : Fin N → ℝ} {S : Finse
       G.robustReducedFeasible β₁ β₂ lHat S) = G.robustOptVal β₁ β₂ lHat := by
   rw [G.robust_screening_invariance hne hsub, robustOptVal_def]
 
-/-- Whenever zero forecast error belongs to `boxUncertaintySet β₁ β₂ lHat`, every line active in
-deterministic screening is also active in robust screening:
-`detScreenedActiveSet lHat ⊆ roScreenedActiveSet β₁ β₂ lHat`. -/
-theorem detScreenedActiveSet_subset_roScreenedActiveSet {β₁ β₂ lHat : Fin N → ℝ}
-    (h0 : (0 : Fin N → ℝ) ∈ boxUncertaintySet β₁ β₂ lHat) :
-    G.detScreenedActiveSet lHat ⊆ G.roScreenedActiveSet β₁ β₂ lHat := by
+/-- Whenever forecast error `ω` belongs to `boxUncertaintySet β₁ β₂ lHat`, every line active in
+deterministic screening at realized load `lHat - ω` is also active in robust screening:
+`detScreenedActiveSet (lHat - ω) ⊆ roScreenedActiveSet β₁ β₂ lHat`. -/
+theorem detScreenedActiveSet_subset_roScreenedActiveSet {β₁ β₂ lHat ω : Fin N → ℝ}
+    (hω : ω ∈ boxUncertaintySet β₁ β₂ lHat) :
+    G.detScreenedActiveSet (lHat - ω) ⊆ G.roScreenedActiveSet β₁ β₂ lHat := by
   refine Optimization.screenedActiveSet_subset_of_proj
-    (π := fun ux ↦ (ux.1, ux.2, 0)) ?_
+    (π := fun ux ↦ (ux.1, ux.2, ω)) ?_
   intro ux hux
   rw [mem_detScreeningDomain_iff] at hux
   rw [mem_roScreeningDomain_iff]
-  refine ⟨⟨hux.1, h0, hux.2.1, ?_⟩, fun k ↦ ?_⟩
-  · simpa only [Pi.zero_apply, sub_zero] using hux.2.2
-  · simp only [detFlowPairAffine_apply, roFlowAffine_apply, sub_zero]
+  refine ⟨⟨hux.1, hω, hux.2.1, ?_⟩, fun k ↦ ?_⟩
+  · simpa only [Pi.sub_apply] using hux.2.2
+  · simp only [detFlowPairAffine_apply, roFlowAffine_apply]
 
-/-- **Deterministic UC Invariance under Robust Screening**: whenever zero forecast error lies in
-the box uncertainty set, the relaxed deterministic screening region is nonempty, and
-`G.roScreenedActiveSet β₁ β₂ lHat ⊆ S`, dropping all lines outside `S` preserves the single-step
-deterministic UC feasible region identically. -/
-theorem det_using_roScreening_invariance {β₁ β₂ lHat : Fin N → ℝ} {S : Finset (Fin M)}
-    (h0 : (0 : Fin N → ℝ) ∈ boxUncertaintySet β₁ β₂ lHat)
-    (hne : (Optimization.symmBoxFeasible (G.detScreeningDomain lHat)
-      (G.detFlowPairAffine lHat) G.flowLimit Finset.univ).Nonempty)
+/-- Whenever forecast error `ω` belongs to `boxUncertaintySet β₁ β₂ lHat`, every actual active
+line of single-step deterministic UC at realized load `lHat - ω` belongs to
+`roScreenedActiveSet β₁ β₂ lHat`. -/
+theorem detRealActiveSet_subset_roScreenedActiveSet {β₁ β₂ lHat ω : Fin N → ℝ}
+    (hω : ω ∈ boxUncertaintySet β₁ β₂ lHat) :
+    G.detRealActiveSet (lHat - ω) ⊆ G.roScreenedActiveSet β₁ β₂ lHat :=
+  (G.detRealActiveSet_subset_detScreenedActiveSet (lHat - ω)).trans
+    (G.detScreenedActiveSet_subset_roScreenedActiveSet hω)
+
+/-- **Deterministic UC Invariance under Robust Screening (`Testing 3`)**: for any forecast error
+`ω ∈ boxUncertaintySet β₁ β₂ lHat`, whenever the relaxed deterministic screening region at realized
+load `lHat - ω` is nonempty and `G.roScreenedActiveSet β₁ β₂ lHat ⊆ S`, dropping all lines outside
+`S` preserves the single-step deterministic UC feasible region at `lHat - ω` identically. -/
+theorem det_using_roScreening_invariance {β₁ β₂ lHat ω : Fin N → ℝ} {S : Finset (Fin M)}
+    (hω : ω ∈ boxUncertaintySet β₁ β₂ lHat)
+    (hne : (Optimization.symmBoxFeasible (G.detScreeningDomain (lHat - ω))
+      (G.detFlowPairAffine (lHat - ω)) G.flowLimit Finset.univ).Nonempty)
     (hsub : G.roScreenedActiveSet β₁ β₂ lHat ⊆ S) :
-    G.singleStepDetReducedFeasible lHat S = G.singleStepDetFeasible lHat :=
+    G.singleStepDetReducedFeasible (lHat - ω) S = G.singleStepDetFeasible (lHat - ω) :=
   G.singleStepDet_screening_invariance hne
-    fun _ hj ↦ hsub (G.detScreenedActiveSet_subset_roScreenedActiveSet h0 hj)
+    fun _ hj ↦ hsub (G.detScreenedActiveSet_subset_roScreenedActiveSet hω hj)
+
+/-- **Deterministic UC Optimal Cost Invariance under Robust Screening (`Testing 3`)**: for any
+forecast error `ω ∈ boxUncertaintySet β₁ β₂ lHat`, retaining
+`S ⊇ G.roScreenedActiveSet β₁ β₂ lHat` preserves the exact optimal single-step deterministic UC
+cost at realized load `lHat - ω`. -/
+theorem det_using_roScreening_optVal_eq {β₁ β₂ lHat ω : Fin N → ℝ} {S : Finset (Fin M)}
+    (hω : ω ∈ boxUncertaintySet β₁ β₂ lHat)
+    (hne : (Optimization.symmBoxFeasible (G.detScreeningDomain (lHat - ω))
+      (G.detFlowPairAffine (lHat - ω)) G.flowLimit Finset.univ).Nonempty)
+    (hsub : G.roScreenedActiveSet β₁ β₂ lHat ⊆ S) :
+    sInf ((fun ux ↦ G.singleStepDetCost ux.2) ''
+      G.singleStepDetReducedFeasible (lHat - ω) S) = G.singleStepDetOptVal (lHat - ω) := by
+  rw [G.det_using_roScreening_invariance hω hne hsub, singleStepDetOptVal_def]
 
 end RobustScreening
 
@@ -845,11 +835,11 @@ theorem ccScreeningDomain_def (S_cov : Matrix (Fin N) (Fin N) ℝ) (lHat : Fin N
           uxr.2.1 i ≤ uxr.1 i * G.genMax i - uxr.2.2 i) ∧
         (∀ i, |G.participation i| * G.totalMismatchStd S_cov *
           (ProbabilityTheory.gaussianReal 0 1).quantile (1 - εx) ≤ uxr.2.2 i) ∧
-        ∑ i, uxr.2.1 i - ∑ i, lHat i = 0} :=
+        ∑ i, uxr.2.1 i - ∑ i, lHat i = 0} := by
   rfl
 
 /-- Membership characterization for `PowerGrid.ccScreeningDomain`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_ccScreeningDomain_iff {S_cov : Matrix (Fin N) (Fin N) ℝ} {lHat : Fin N → ℝ} {εx : ℝ}
     {uxr : (Fin N → ℝ) × (Fin N → ℝ) × (Fin N → ℝ)} :
     uxr ∈ G.ccScreeningDomain S_cov lHat εx ↔
@@ -893,18 +883,20 @@ def ccFlowTripleAffine (lHat : Fin N → ℝ) (j : Fin M) :
     { toFun := fun v ↦ (G.lineFlowAffine lHat j).linear v.2.1
       map_add' := fun u v ↦ (G.lineFlowAffine lHat j).linear.map_add u.2.1 v.2.1
       map_smul' := fun c v ↦ (G.lineFlowAffine lHat j).linear.map_smul c v.2.1 }
-  map_vadd' p v := (G.lineFlowAffine lHat j).map_vadd p.2.1 v.2.1
+  map_vadd' p v := by
+    simpa only [vadd_eq_add, Prod.snd_add, Prod.fst_add, lineFlowAffine_apply,
+      LinearMap.coe_mk, AddHom.coe_mk] using (G.lineFlowAffine lHat j).map_vadd p.2.1 v.2.1
 
 /-- Function-level definitional expansion of `PowerGrid.ccFlowTripleAffine`. -/
 theorem ccFlowTripleAffine_def (lHat : Fin N → ℝ) (j : Fin M) :
     (G.ccFlowTripleAffine lHat j : ((Fin N → ℝ) × (Fin N → ℝ) × (Fin N → ℝ)) → ℝ) =
-      fun uxr ↦ G.lineFlow uxr.2.1 lHat j := rfl
+      fun uxr ↦ G.lineFlow uxr.2.1 lHat j := by rfl
 
 /-- Pointwise evaluation formula for `PowerGrid.ccFlowTripleAffine`. -/
 @[simp, grind =]
 theorem ccFlowTripleAffine_apply (lHat : Fin N → ℝ) (j : Fin M)
     (uxr : (Fin N → ℝ) × (Fin N → ℝ) × (Fin N → ℝ)) :
-    G.ccFlowTripleAffine lHat j uxr = G.lineFlow uxr.2.1 lHat j := rfl
+    G.ccFlowTripleAffine lHat j uxr = G.lineFlow uxr.2.1 lHat j := by rfl
 
 /-- Screened active line set of the repaired chance-constrained UC screening model. -/
 noncomputable def ccScreenedActiveSet (S_cov : Matrix (Fin N) (Fin N) ℝ)
@@ -917,10 +909,10 @@ theorem ccScreenedActiveSet_def (S_cov : Matrix (Fin N) (Fin N) ℝ)
     (lHat : Fin N → ℝ) (εx εf : ℝ) :
     G.ccScreenedActiveSet S_cov lHat εx εf = Optimization.screenedActiveSet
       (G.ccScreeningDomain S_cov lHat εx) (G.ccFlowTripleAffine lHat)
-      (G.ccEffectiveFlowLimit S_cov εf) := rfl
+      (G.ccEffectiveFlowLimit S_cov εf) := by rfl
 
 /-- Membership characterization for `PowerGrid.ccScreenedActiveSet`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_ccScreenedActiveSet_iff {S_cov : Matrix (Fin N) (Fin N) ℝ}
     {lHat : Fin N → ℝ} {εx εf : ℝ} {j : Fin M} :
     j ∈ G.ccScreenedActiveSet S_cov lHat εx εf ↔
@@ -977,10 +969,10 @@ theorem ccRealActiveSet_def {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
           1 - εf < P.real {ω' | -G.flowLimit j ≤
             G.lineFlow (G.recourseDispatch ux.2 (ω ω')) (lHat - ω ω') j} ∧
           1 - εf < P.real {ω' | G.lineFlow (G.recourseDispatch ux.2 (ω ω')) (lHat - ω ω') j ≤
-            G.flowLimit j})) := rfl
+            G.flowLimit j})) := by rfl
 
 /-- Membership characterization for `PowerGrid.ccRealActiveSet`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_ccRealActiveSet_iff {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {ω : Ω → EuclideanSpace ℝ (Fin N)} {lHat : Fin N → ℝ} {εx εf : ℝ} {j : Fin M} :
     j ∈ G.ccRealActiveSet P ω lHat εx εf ↔
@@ -1250,7 +1242,7 @@ theorem twoBus_screening_comparison_witness :
     rw [hdet_flow, twoBusGrid_flowLimit]; norm_num
   have hro_dom : (![1, 1], ![8, 2], ![3, -3]) ∈
       twoBusGrid.roScreeningDomain twoBusBetaLo twoBusBetaHi twoBusForecast := by
-    rw [PowerGrid.mem_roScreeningDomain_iff, twoBusForecast_eq]
+    rw [PowerGrid.mem_roScreeningDomain_iff, mem_boxUncertaintySet_iff, twoBusForecast_eq]
     refine ⟨fun i ↦ by fin_cases i <;> norm_num, fun i ↦ ?_, fun i ↦ ?_,
       by norm_num [Fin.sum_univ_two]⟩
     · rw [twoBusBetaLo_eq, twoBusBetaHi_eq]; fin_cases i <;> norm_num
@@ -1288,6 +1280,46 @@ theorem twoBus_screening_comparison_witness :
     rw [hlim]; linarith [Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 2)]
   exact ⟨⟨hdet_act, hdet_dom, hdet_flow⟩, ⟨hro_act, hro_dom, hro_flow⟩, hcc_bound, hlt, hlim⟩
 
+/-- **Nonzero-Error `Testing 3` Witness on `twoBusGrid`**: for the nonzero forecast error
+`ω = ![1, -1]` in `boxUncertaintySet twoBusBetaLo twoBusBetaHi twoBusForecast` (realized load
+`twoBusForecast - ω = ![4, 6]`), the deterministic screening active set at `twoBusForecast - ω`
+is contained in `roScreenedActiveSet`, and retaining only `roScreenedActiveSet` preserves both the
+single-step deterministic UC feasible region and optimal cost at `twoBusForecast - ω`. -/
+theorem twoBus_det_using_roScreening_witness :
+    let ω : Fin 2 → ℝ := ![1, -1]
+    let S := twoBusGrid.roScreenedActiveSet twoBusBetaLo twoBusBetaHi twoBusForecast
+    ω ≠ 0 ∧
+      ω ∈ boxUncertaintySet twoBusBetaLo twoBusBetaHi twoBusForecast ∧
+      (Optimization.symmBoxFeasible (twoBusGrid.detScreeningDomain (twoBusForecast - ω))
+        (twoBusGrid.detFlowPairAffine (twoBusForecast - ω))
+        twoBusGrid.flowLimit Finset.univ).Nonempty ∧
+      twoBusGrid.detScreenedActiveSet (twoBusForecast - ω) ⊆ S ∧
+      twoBusGrid.singleStepDetReducedFeasible (twoBusForecast - ω) S =
+        twoBusGrid.singleStepDetFeasible (twoBusForecast - ω) ∧
+      sInf ((fun ux ↦ twoBusGrid.singleStepDetCost ux.2) ''
+        twoBusGrid.singleStepDetReducedFeasible (twoBusForecast - ω) S) =
+        twoBusGrid.singleStepDetOptVal (twoBusForecast - ω) := by
+  intro ω S
+  have hne0 : ω ≠ 0 := fun h ↦ by have h0 := congrFun h 0; revert h0; norm_num [ω]
+  have hω : ω ∈ boxUncertaintySet twoBusBetaLo twoBusBetaHi twoBusForecast := by
+    rw [mem_boxUncertaintySet_iff, twoBusBetaLo_eq, twoBusBetaHi_eq, twoBusForecast_eq]
+    intro i; fin_cases i <;> norm_num [ω]
+  have hne : (Optimization.symmBoxFeasible (twoBusGrid.detScreeningDomain (twoBusForecast - ω))
+      (twoBusGrid.detFlowPairAffine (twoBusForecast - ω))
+      twoBusGrid.flowLimit Finset.univ).Nonempty := by
+    refine ⟨(![1, 1], ![4, 6]), Optimization.mem_symmBoxFeasible_iff.mpr ⟨?_, fun j _ ↦ ?_⟩⟩
+    · rw [PowerGrid.mem_detScreeningDomain_iff]
+      refine ⟨fun i ↦ by fin_cases i <;> norm_num, fun i ↦ ?_, by
+        rw [twoBusForecast_eq]; norm_num [ω, Fin.sum_univ_two]⟩
+      rw [twoBusGrid_genMin, twoBusGrid_genMax]; fin_cases i <;> norm_num
+    · obtain rfl : j = 0 := Subsingleton.elim j 0
+      rw [PowerGrid.detFlowPairAffine_apply, PowerGrid.lineFlow_apply, twoBusGrid_ptdf,
+        twoBusGrid_flowLimit, twoBusForecast_eq]
+      norm_num [ω, Fin.sum_univ_two]
+  exact ⟨hne0, hω, hne, twoBusGrid.detScreenedActiveSet_subset_roScreenedActiveSet hω,
+    twoBusGrid.det_using_roScreening_invariance hω hne Finset.Subset.rfl,
+    twoBusGrid.det_using_roScreening_optVal_eq hω hne Finset.Subset.rfl⟩
+
 /-- Three-bus, two-line radial power grid (`0 — 1 — 2`) with reference bus `2` and AGC
 participation on buses `0` and `1`, exhibiting zero line-flow variance on line `1` alongside
 positive total mismatch variance. -/
@@ -1322,8 +1354,7 @@ private lemma threeBusCov_posSemidef : threeBusCov.PosSemidef := by
   have hmul : threeBusCovᴴ * threeBusCov = threeBusCov := by
     ext i j
     fin_cases i <;> fin_cases j <;> simp [threeBusCov, Matrix.mul_apply, Fin.sum_univ_three]
-  have hpos := Matrix.posSemidef_conjTranspose_mul_self threeBusCov
-  rwa [hmul] at hpos
+  exact hmul ▸ Matrix.posSemidef_conjTranspose_mul_self threeBusCov
 
 private lemma threeBus_lineFlow_zero (x : Fin 3 → ℝ) :
     threeBusGrid.lineFlow x threeBusForecast 0 = x 0 - 1 := by
@@ -1331,48 +1362,31 @@ private lemma threeBus_lineFlow_zero (x : Fin 3 → ℝ) :
 
 private lemma threeBus_lineFlow_one (x : Fin 3 → ℝ) :
     threeBusGrid.lineFlow x threeBusForecast 1 = x 0 + x 1 - 2 := by
-  simp [PowerGrid.lineFlow_apply, threeBusGrid_ptdf, threeBusForecast, Fin.sum_univ_three]
-  ring
+  simp [PowerGrid.lineFlow_apply, threeBusGrid_ptdf, threeBusForecast, Fin.sum_univ_three]; ring
 
 private lemma threeBusCov_projVar (q : EuclideanSpace ℝ (Fin 3)) :
     ProbabilityTheory.gaussianProjVar threeBusCov q = q 0 ^ 2 + q 1 ^ 2 := by
-  rw [ProbabilityTheory.gaussianProjVar_eq_sum]
-  simp [threeBusCov, Fin.sum_univ_three]
-  ring
+  rw [ProbabilityTheory.gaussianProjVar_eq_sum]; simp [threeBusCov, Fin.sum_univ_three]; ring
 
 private lemma threeBus_cov_stds :
     threeBusGrid.ccFlowStd threeBusCov 1 = 0 ∧
       threeBusGrid.ccFlowStd threeBusCov 0 = √2 / 2 ∧
       threeBusGrid.totalMismatchStd threeBusCov = √2 := by
-  have hd10 : threeBusGrid.ccFlowDir 1 0 = 0 := by
-    simp [PowerGrid.ccFlowDir_apply, threeBusGrid_ptdf, threeBusGrid_participation,
-      Fin.sum_univ_three]
-    norm_num
-  have hd11 : threeBusGrid.ccFlowDir 1 1 = 0 := by
-    simp [PowerGrid.ccFlowDir_apply, threeBusGrid_ptdf, threeBusGrid_participation,
-      Fin.sum_univ_three]
-    norm_num
-  have hd00 : threeBusGrid.ccFlowDir 0 0 = 1 / 2 := by
-    simp [PowerGrid.ccFlowDir_apply, threeBusGrid_ptdf, threeBusGrid_participation,
-      Fin.sum_univ_three]
-    norm_num
-  have hd01 : threeBusGrid.ccFlowDir 0 1 = -1 / 2 := by
+  have hd : threeBusGrid.ccFlowDir 1 0 = 0 ∧ threeBusGrid.ccFlowDir 1 1 = 0 ∧
+      threeBusGrid.ccFlowDir 0 0 = 1 / 2 ∧ threeBusGrid.ccFlowDir 0 1 = -1 / 2 := by
     simp [PowerGrid.ccFlowDir_apply, threeBusGrid_ptdf, threeBusGrid_participation,
       Fin.sum_univ_three]
     norm_num
   refine ⟨?_, ?_, ?_⟩
   · rw [threeBusGrid.ccFlowStd_apply, ProbabilityTheory.gaussianProjStd_apply, threeBusCov_projVar,
-      hd10, hd11]
-    norm_num
+      hd.1, hd.2.1]; norm_num
   · rw [threeBusGrid.ccFlowStd_apply, ProbabilityTheory.gaussianProjStd_apply, threeBusCov_projVar,
-      hd00, hd01, show (1 / 2 : ℝ) ^ 2 + (-1 / 2 : ℝ) ^ 2 = 1 / 2 by norm_num,
+      hd.2.2.1, hd.2.2.2, show (1 / 2 : ℝ) ^ 2 + (-1 / 2 : ℝ) ^ 2 = 1 / 2 by norm_num,
       Real.sqrt_div zero_le_one, Real.sqrt_one]
-    field_simp
-    norm_num
+    field_simp; norm_num
   · rw [threeBusGrid.totalMismatchStd_apply, ProbabilityTheory.gaussianProjStd_apply,
       threeBusCov_projVar]
-    simp only [oneEuclideanVec_apply]
-    norm_num
+    simp only [oneEuclideanVec_apply]; norm_num
 
 /-- **Strict CC-Screening Subset Witness on `threeBusGrid`**: on `threeBusGrid` with covariance
 `threeBusCov = diag(1, 1, 0)` and `ε = 1 - Φ(1)`:
@@ -1398,8 +1412,7 @@ theorem threeBus_strict_cc_screening_witness :
   obtain ⟨hflowStd1, hflowStd0, hmismatch⟩ := threeBus_cov_stds
   have hmismatch_pos : 0 < threeBusGrid.totalMismatchStd threeBusCov := by
     rw [hmismatch]; exact Real.sqrt_pos.mpr (by norm_num)
-  have hq : (ProbabilityTheory.gaussianReal 0 1).quantile (1 - ε) = 1 :=
-    std_normal_quantile_one_sub
+  have hq := std_normal_quantile_one_sub
   have hsqrt2_pos : (0 : ℝ) < √2 := Real.sqrt_pos.mpr (by norm_num)
   have hsqrt2_lt : √2 < 4 := by rw [Real.sqrt_lt' (by norm_num)]; norm_num
   let uW : Fin 3 → ℝ := ![1, 1, 1]
@@ -1408,13 +1421,12 @@ theorem threeBus_strict_cc_screening_witness :
   have hcc_dom : (uW, xW, rW) ∈
       threeBusGrid.ccScreeningDomain threeBusCov threeBusForecast ε := by
     rw [PowerGrid.mem_ccScreeningDomain_iff]
-    refine ⟨fun i ↦ by fin_cases i <;> norm_num [uW], fun i ↦ ?_, fun i ↦ ?_, ?_⟩
+    refine ⟨fun i ↦ by fin_cases i <;> norm_num [uW], fun i ↦ ?_, fun i ↦ ?_, by
+      simp [xW, threeBusForecast, Fin.sum_univ_three]; ring⟩
     · rw [threeBusGrid_genMin, threeBusGrid_genMax]
       fin_cases i <;> simp [uW, xW, rW] <;> linarith
     · rw [hmismatch, hq, threeBusGrid_participation]
       fin_cases i <;> simp [rW] <;> linarith
-    · simp [xW, threeBusForecast, Fin.sum_univ_three]
-      ring
   have hcc_ne : (Optimization.symmBoxFeasible
       (threeBusGrid.ccScreeningDomain threeBusCov threeBusForecast ε)
       (threeBusGrid.ccFlowTripleAffine threeBusForecast)
@@ -1460,8 +1472,7 @@ theorem threeBus_strict_cc_screening_witness :
     rw [PowerGrid.mem_ccScreeningDomain_iff] at huxr
     obtain ⟨hu, hx, hr, _⟩ := huxr
     have hu0 := (hu 0).2; have hu1 := (hu 1).2
-    have hx0 := hx 0; have hx1 := hx 1
-    have hr0 := hr 0; have hr1 := hr 1
+    have hx0 := hx 0; have hx1 := hx 1; have hr0 := hr 0; have hr1 := hr 1
     rw [hmismatch, hq, threeBusGrid_participation] at hr0 hr1
     rw [threeBusGrid_genMin, threeBusGrid_genMax] at hx0 hx1
     simp only [Matrix.cons_val_zero, Matrix.cons_val_one, mul_zero, zero_add] at hr0 hr1 hx0 hx1
@@ -1473,9 +1484,7 @@ theorem threeBus_strict_cc_screening_witness :
   have hssub : threeBusGrid.ccScreenedActiveSet threeBusCov threeBusForecast ε ε ⊂
       threeBusGrid.detScreenedActiveSet threeBusForecast :=
     (Finset.ssubset_iff_of_subset fun j hj ↦ by
-      fin_cases j
-      · exact h0_det
-      · exact absurd hj h1_not_cc).mpr ⟨(1 : Fin 2), h1_det, h1_not_cc⟩
+      fin_cases j; exacts [h0_det, absurd hj h1_not_cc]).mpr ⟨(1 : Fin 2), h1_det, h1_not_cc⟩
   exact ⟨inferInstance, threeBusCov_posSemidef, hflowStd1, hmismatch_pos, hcc_ne, hssub,
     h1_det, h1_not_cc⟩
 

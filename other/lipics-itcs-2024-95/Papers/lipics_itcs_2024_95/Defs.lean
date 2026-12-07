@@ -209,14 +209,14 @@ input gates (`witnessLen`), and internal gates (`circuit.size`). -/
   n + D.witnessLen + D.circuit.size
 
 theorem NondetCircuit.le_size_input {n : ℕ} (D : NondetCircuit n) : n ≤ D.size := by
-  unfold NondetCircuit.size; omega
+  cases D; unfold NondetCircuit.size; omega
 
 theorem NondetCircuit.witnessLen_le_size {n : ℕ} (D : NondetCircuit n) : D.witnessLen ≤ D.size := by
-  unfold NondetCircuit.size; omega
+  cases D; unfold NondetCircuit.size; omega
 
 theorem NondetCircuit.circuit_size_le_size {n : ℕ} (D : NondetCircuit n) :
     D.circuit.size ≤ D.size := by
-  unfold NondetCircuit.size; omega
+  cases D; unfold NondetCircuit.size; omega
 
 /-- Nondeterministic acceptance (Definition 8): `D` accepts `x` iff there exists an assignment `r`
 to the nondeterministic bits such that `D.circuit(x, r) = 1`. -/
@@ -231,17 +231,17 @@ def NondetCircuit.coAccepts {n : ℕ} (D : NondetCircuit n) (x : BitString n) : 
 theorem NondetCircuit.accepts_eq_true_iff {n : ℕ} (D : NondetCircuit n) (x : BitString n) :
     D.accepts x = true ↔
       ∃ r : BitString D.witnessLen, D.circuit.eval interpretation (Fin.append x r) 0 = true := by
-  simp [NondetCircuit.accepts, existsGuess]
+  cases D; simp [NondetCircuit.accepts, existsGuess]
 
 theorem NondetCircuit.accepts_eq_false_iff {n : ℕ} (D : NondetCircuit n) (x : BitString n) :
     D.accepts x = false ↔
       ∀ r : BitString D.witnessLen, D.circuit.eval interpretation (Fin.append x r) 0 = false := by
-  simp [NondetCircuit.accepts, existsGuess]
+  cases D; simp [NondetCircuit.accepts, existsGuess]
 
 theorem NondetCircuit.coAccepts_eq_true_iff {n : ℕ} (D : NondetCircuit n) (x : BitString n) :
     D.coAccepts x = true ↔
       ∀ r : BitString D.witnessLen, D.circuit.eval interpretation (Fin.append x r) 0 = true := by
-  simp [NondetCircuit.coAccepts, forallGuess]
+  cases D; simp [NondetCircuit.coAccepts, forallGuess]
 
 /-- Build a nondeterministic circuit from a deterministic verifier Boolean function with witness
 length `w`, achieving optimal gate count `complexity interpretation (single V)`. -/

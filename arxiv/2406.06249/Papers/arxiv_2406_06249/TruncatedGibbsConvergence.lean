@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sabine Jansen, Jan Philipp Neumann,
    "Hierarchical Cubes: Gibbs Measures and Decay of Correlations", arXiv:2406.06249,
-   https://arxiv.org/abs/2406.06249v1, DOI: https://doi.org/10.1007/s10955-024-03375-9. Original
+   https://arxiv.org/abs/2406.06249v2, DOI: https://doi.org/10.1007/s10955-024-03375-9. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -42,7 +42,7 @@ proved under standard Lean axioms.
 ## Source correspondence
 
 Formalizes Sabine Jansen and Jan Philipp Neumann, *Hierarchical cubes: Gibbs measures and decay
-of correlations* (`arXiv:2406.06249v1`), Sections 2.2 (truncated point-mass formula) and 3.2
+of correlations* (`arXiv:2406.06249v2`), Sections 2.2 (truncated point-mass formula) and 3.2
 (`\label{lem:convergence-void-weak}` and `\label{lem:convergence-F-void}`).
 
 ## Formalization Notes

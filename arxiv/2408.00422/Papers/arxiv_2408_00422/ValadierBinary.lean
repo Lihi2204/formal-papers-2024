@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Edith J. Zhang, James Scott, Qiang Du, Mason A. Porter,
-"Ginzburg--Landau Functionals in the Large-Graph Limit", arXiv:2408.00422 (v8),
+"Ginzburg--Landau Functionals in the Large-Graph Limit", arXiv:2408.00422 (v2),
 https://arxiv.org/abs/2408.00422. Original paper copyright (c) 2025 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -24,7 +24,7 @@ This module establishes two core properties of binary Young measures `IsBinaryYo
 2. **Deterministic binary recovery**: every binary Young measure is the narrow limit of Dirac
    Young measures of binary step graph functions `stepGraphFunction (m n) (u n)`
    (`IsBinaryGraphFn (u n)`) along any sequence `m n → ∞`, as used in Sections 5.2 and 6.1.2 of
-   Zhang--Scott--Du--Porter (`arXiv:2408.00422v8`).
+   Zhang--Scott--Du--Porter (`arXiv:2408.00422v2`).
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ This module establishes two core properties of binary Young measures `IsBinaryYo
 ## Source correspondence
 
 Corresponds to `GL-reformatted-v8-clean-arXiv.tex`
-(`arXiv:2408.00422v8`), Sections 5.2, 6.1.2, and
+(`arXiv:2408.00422v2`), Sections 5.2, 6.1.2, and
 6.3 (closedness of `\mathcal{Y}^b`).
 
 ## Formalization Notes

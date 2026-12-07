@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joshua Brakensiek, Venkatesan Guruswami,
-   "Redundancy Is All You Need (for CSP Sparsification)", arXiv:2411.03451 (v1),
+   "Redundancy Is All You Need (for CSP Sparsification)", arXiv:2411.03451 (v2),
    https://arxiv.org/abs/2411.03451. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -31,7 +31,7 @@ import Mathlib.Tactic.Ring
 # OR-Closure, VC Dimension, and Sawin's Supporting-Line Lemma (§4.1–§4.2)
 
 Formalization of §4.1 (`subsec:vc-prelim`) and Sawin's supporting-line lemma (Lemma S2 in §4.2) of
-`arXiv:2411.03451v1` (*Redundancy Is All You Need (for CSP Sparsification)* by Joshua Brakensiek
+`arXiv:2411.03451v2` (*Redundancy Is All You Need (for CSP Sparsification)* by Joshua Brakensiek
 and Venkatesan Guruswami), proved under standard Lean axioms.
 
 ## Main declarations
@@ -47,7 +47,7 @@ and Venkatesan Guruswami), proved under standard Lean axioms.
 - Sawin supporting line (Lemma S2): `sawinRatio`, `sawinRatio_supporting_line`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_03451
 
@@ -61,7 +61,7 @@ section OrClosureAndVC
 variable {ι ι' : Type*}
 
 /-- Coordinatewise bitwise OR `a ∨ b` of two Boolean words `a, b : ι → Bool`. -/
-def bitwiseOr (a b : ι → Bool) : ι → Bool := fun i ↦ a i || b i
+@[expose] def bitwiseOr (a b : ι → Bool) : ι → Bool := fun i ↦ a i || b i
 theorem bitwiseOr_def (a b : ι → Bool) : bitwiseOr a b = fun i ↦ a i || b i := rfl
 @[simp, grind =] theorem bitwiseOr_apply (a b : ι → Bool) (i : ι) :
     bitwiseOr a b i = (a i || b i) := rfl
@@ -101,7 +101,7 @@ theorem bitwiseOrFinset_union [DecidableEq (ι → Bool)] (S T : Finset (ι → 
     bitwiseOrFinset_apply, bitwiseOrFinset_apply]; simp [or_and_right, exists_or]
 
 /-- Collective bitwise OR `⋁_{j : Fin k} f j` of a `k`-tuple of Boolean words. -/
-def bitwiseOrFin {k : ℕ} (f : Fin k → ι → Bool) : ι → Bool :=
+@[expose] def bitwiseOrFin {k : ℕ} (f : Fin k → ι → Bool) : ι → Bool :=
   fun i ↦ decide (∃ j : Fin k, f j i = true)
 theorem bitwiseOrFin_def {k : ℕ} (f : Fin k → ι → Bool) :
     bitwiseOrFin f = fun i ↦ decide (∃ j : Fin k, f j i = true) := rfl
@@ -193,7 +193,7 @@ theorem punctureCode_orSpan (I : Finset ι) (C : Finset (ι → Bool)) :
         rwa [hcw]
 
 /-- Predicate stating that `C` is closed under finite (including empty) bitwise ORs. -/
-def IsOrClosed (C : Finset (ι → Bool)) : Prop := orSpan C = C
+@[expose] def IsOrClosed (C : Finset (ι → Bool)) : Prop := orSpan C = C
 theorem isOrClosed_def (C : Finset (ι → Bool)) : IsOrClosed C = (orSpan C = C) := rfl
 @[simp] theorem isOrClosed_orSpan (C : Finset (ι → Bool)) : IsOrClosed (orSpan C) :=
   orSpan_idem C
@@ -396,7 +396,7 @@ theorem card_orSpan_le_pow [Fintype ι] (C : Finset (ι → Bool)) :
   exact h.1.trans h.2
 
 /-- Base-2 binary Shannon entropy `h(x) = \mathrm{binEntropy}(x) / \log 2`. -/
-noncomputable def binEntropy2 (x : ℝ) : ℝ := Real.binEntropy x / Real.log 2
+@[expose] noncomputable def binEntropy2 (x : ℝ) : ℝ := Real.binEntropy x / Real.log 2
 theorem binEntropy2_def (x : ℝ) : binEntropy2 x = Real.binEntropy x / Real.log 2 := rfl
 @[simp] theorem binEntropy2_zero : binEntropy2 0 = 0 := by simp [binEntropy2_def]
 @[simp] theorem binEntropy2_one : binEntropy2 1 = 0 := by simp [binEntropy2_def]
@@ -410,7 +410,7 @@ theorem binEntropy2_pos {x : ℝ} (hx0 : 0 < x) (hx1 : x < 1) : 0 < binEntropy2 
   div_pos (Real.binEntropy_pos hx0 hx1) (Real.log_pos (by norm_num))
 
 /-- Base-2 Shannon entropy `H(D) = H_{\mathbb{R}}(D) / \log 2` of a `PMF` on a finite type. -/
-noncomputable def entropy2PMF {α : Type*} [Fintype α] (D : PMF α) : ℝ :=
+@[expose] noncomputable def entropy2PMF {α : Type*} [Fintype α] (D : PMF α) : ℝ :=
   InformationTheory.pmfShannonEntropyReal D / Real.log 2
 theorem entropy2PMF_def {α : Type*} [Fintype α] (D : PMF α) :
     entropy2PMF D = InformationTheory.pmfShannonEntropyReal D / Real.log 2 := rfl
@@ -430,7 +430,8 @@ private lemma sum_pmf_toReal_eq_one {α : Type*} [Fintype α] (D : PMF α) :
   rw [← ENNReal.toReal_sum (fun a _ ↦ D.apply_ne_top a), hsum, ENNReal.toReal_one]
 
 /-- Coordinate expectation `\mathbb{E}[D]_i = \Pr_{c \sim D}[c_i = 1]`. -/
-noncomputable def coordExpect [Fintype ι] [DecidableEq ι] (D : PMF (ι → Bool)) (i : ι) : ℝ :=
+@[expose] noncomputable def coordExpect [Fintype ι] [DecidableEq ι] (D : PMF (ι → Bool))
+    (i : ι) : ℝ :=
   ∑ c : ι → Bool, if c i then (D c).toReal else 0
 theorem coordExpect_def [Fintype ι] [DecidableEq ι] (D : PMF (ι → Bool)) (i : ι) :
     coordExpect D i = ∑ c : ι → Bool, if c i then (D c).toReal else 0 := rfl
@@ -449,7 +450,7 @@ theorem one_sub_coordExpect_eq [Fintype ι] [DecidableEq ι] (D : PMF (ι → Bo
   cases c i <;> simp
 
 /-- Punctured distribution `D|_I` on `I → Bool`. -/
-noncomputable def puncturePMF (I : Finset ι) (D : PMF (ι → Bool)) : PMF (I → Bool) :=
+@[expose] noncomputable def puncturePMF (I : Finset ι) (D : PMF (ι → Bool)) : PMF (I → Bool) :=
   D.map (punctureWord I)
 theorem puncturePMF_def (I : Finset ι) (D : PMF (ι → Bool)) :
     puncturePMF I D = D.map (punctureWord I) := rfl
@@ -544,7 +545,7 @@ section PolynomialCertificates
 abbrev PolyZ := List ℤ
 
 /-- Horner evaluation of an integer polynomial `p : PolyZ` at `x : ℝ`. -/
-def evalZ : PolyZ → ℝ → ℝ
+@[expose] def evalZ : PolyZ → ℝ → ℝ
   | [], _ => 0
   | c :: cs, x => (c : ℝ) + x * evalZ cs x
 
@@ -553,7 +554,7 @@ def evalZ : PolyZ → ℝ → ℝ
     evalZ (c :: cs) x = (c : ℝ) + x * evalZ cs x := rfl
 
 /-- Unnormalized Bernstein sum `∑_{k=0}^d b_k u^k v^{d-k}`. -/
-def bernsteinSumZ : List ℤ → ℝ → ℝ → ℝ
+@[expose] def bernsteinSumZ : List ℤ → ℝ → ℝ → ℝ
   | [], _, _ => 0
   | b :: bs, u, v => (b : ℝ) * v ^ bs.length + u * bernsteinSumZ bs u v
 
@@ -584,7 +585,7 @@ section SawinSupportingLine
 
 /-- Ratio `R(z) = binEntropy (z ^ 2) / binEntropy z`, extended by `0` on `z ≤ 0` and `2` on
 `1 ≤ z`. -/
-noncomputable def sawinRatio (z : ℝ) : ℝ :=
+@[expose] noncomputable def sawinRatio (z : ℝ) : ℝ :=
   if z ≤ 0 then 0 else if 1 ≤ z then 2 else Real.binEntropy (z ^ 2) / Real.binEntropy z
 
 theorem sawinRatio_of_pos_of_lt_one {z : ℝ} (hz0 : 0 < z) (hz1 : z < 1) :

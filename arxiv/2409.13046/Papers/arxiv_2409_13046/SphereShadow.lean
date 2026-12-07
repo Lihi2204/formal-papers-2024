@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Haim Bar, Vladimir Pozdnyakov, "High
-   Dimensional Space Oddity", arXiv:2409.13046 (v1), https://arxiv.org/abs/2409.13046. Original
+   Dimensional Space Oddity", arXiv:2409.13046 (v2), https://arxiv.org/abs/2409.13046. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import TauCeti.Probability.Distributions.Uniform.Sphere.Coordinate
 # Cube-Vertex Ball Arrangements, Spherical Caps, and Light Shadows
 
 Formalizes Sections 1–4 of Bar and Pozdnyakov, *High Dimensional Space Oddity*
-(`arXiv:2409.13046v1`), under standard Lean axioms.
+(`arXiv:2409.13046v2`), under standard Lean axioms.
 
 ## Main declarations
 * `norm_of_mem_cubeVertices`, `unitCube_subset_closedBall_sqrt`,
@@ -54,7 +54,7 @@ Formalizes Sections 1–4 of Bar and Pozdnyakov, *High Dimensional Space Oddity*
   sphere, spherical cap formulas, single-ball and total shadows, and fixed-radius vanishing.
 
 ## Formalization Notes
-* `arXiv:2409.13046v1`: `unnormalized_dotCap_ne_chordCap_counterexample`,
+* `arXiv:2409.13046v2`: `unnormalized_dotCap_ne_chordCap_counterexample`,
   `unnormalized_angleCap_ne_chordCap_counterexample`,
   `singleBallShadowFraction_ne_linear_arg_counterexample`,
   `regularizedIncompleteBeta_gt_unadjusted_bound_counterexample`, and

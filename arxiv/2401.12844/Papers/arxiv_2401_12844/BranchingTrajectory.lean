@@ -43,7 +43,7 @@ $n_i w_{\mathbf{n}}(t) = p_i \mathbb{P}_t(\mathbf{T}^{(i)} = \mathbf{n})$ to all
 ## Source correspondence
 
 Corresponds to `multicomponent_smoluchowski_through_pde.tex`
-(`arXiv:2401.12844v1`), Section 3.4 (`\label{sec:proof_of_corollaries}`).
+(`arXiv:2401.12844v1`), Section 3.4 (proofs of Corollaries 2.4–2.6).
 -/
 
 public section
@@ -186,17 +186,19 @@ private lemma isReducedSmoluchowskiSolution_coagBranchingSol {m : ℕ}
         ∃ (I : Set ℝ) (U : Set (Fin m → ℝ)) (M : (Fin m → ℕ) → ℝ),
           IsOpen I ∧ IsOpen U ∧ t ∈ I ∧ x ∈ U ∧ I ⊆ Set.Ioo 0 T_c ∧ Summable M ∧
           (∀ n, ∀ s ∈ I, ∀ y ∈ U,
-            (clusterSize n : ℝ) * |w' s n| * Real.exp (-dotProduct y fun j ↦ (n j : ℝ)) ≤ M n) ∧
+            |w' s n| * Real.exp (-dotProduct y fun j ↦ (n j : ℝ)) ≤ M n) ∧
           (∀ n, ∀ s ∈ I, ∀ y ∈ U,
-            (clusterSize n : ℝ) ^ 2 * |w s n| *
-              Real.exp (-dotProduct y fun j ↦ (n j : ℝ)) ≤ M n) := by
+            |w s n| * Real.exp (-dotProduct y fun j ↦ (n j : ℝ)) ≤ M n) := by
       intro t ht x hx
       rcases Nat.eq_zero_or_pos m with rfl | hm
       · refine ⟨Set.Ioo 0 T_c, Set.univ, fun _ ↦ 0, isOpen_Ioo, isOpen_univ, ht,
-          Set.mem_univ x, Set.Subset.rfl, summable_zero, fun n _ _ _ _ ↦ ?_,
-          fun n _ _ _ _ ↦ ?_⟩
-        · rw [Subsingleton.elim n 0, clusterSize_zero]; simp
-        · rw [Subsingleton.elim n 0, clusterSize_zero]; simp
+          Set.mem_univ x, Set.Subset.rfl, summable_zero, fun n s _ _ _ ↦ ?_,
+          fun n s _ _ _ ↦ ?_⟩
+        · have hconst0 : (fun τ : ℝ ↦ w τ n) = fun _ ↦ 0 := by
+            ext τ
+            simp [w, coagBranchingSol]
+          simp [w', hconst0]
+        · simp [w, coagBranchingSol]
       · have : Nonempty (Fin m) := Fin.pos_iff_nonempty.mp hm
         let t₁ : ℝ := (t + T_c) / 2
         let I : Set ℝ := Set.Ioo 0 t₁
@@ -221,9 +223,9 @@ private lemma isReducedSmoluchowskiSolution_coagBranchingSol {m : ℕ}
           exact (hp_nn j₀).trans (Finset.le_sup' p (Finset.mem_univ j₀))
         obtain ⟨C, hC_nn, hC⟩ := abs_deriv_coagProgenyClosedForm_le hA_nn hp_nn ht₁_nn
         let M : (Fin m → ℕ) → ℝ := fun n ↦
-          (pmax * C + pmax) * (clusterSize n : ℝ) ^ 2 * Real.exp (-ε * (clusterSize n : ℝ))
+          (pmax * C + pmax) * (clusterSize n : ℝ) * Real.exp (-ε * (clusterSize n : ℝ))
         have hM : Summable M :=
-          ((summable_clusterSize_pow_mul_exp_neg (m := m) 2 hε_pos).mul_left
+          ((summable_clusterSize_pow_mul_exp_neg (m := m) 1 hε_pos).mul_left
             (pmax * C + pmax)).congr fun n ↦ by dsimp only [M]; ring
         have hexp_le : ∀ y ∈ U, ∀ n : Fin m → ℕ,
             Real.exp (-dotProduct y fun j ↦ (n j : ℝ)) ≤ Real.exp (-ε * (clusterSize n : ℝ)) := by
@@ -261,24 +263,27 @@ private lemma isReducedSmoluchowskiSolution_coagBranchingSol {m : ℕ}
             · rw [deriv_const', abs_zero]
               positivity
           calc
-            (clusterSize n : ℝ) * |w' s n| * Real.exp (-dotProduct y fun j ↦ (n j : ℝ))
-              ≤ (clusterSize n : ℝ) * (pmax * C * (clusterSize n : ℝ)) *
-                  Real.exp (-ε * (clusterSize n : ℝ)) :=
-                mul_le_mul (mul_le_mul_of_nonneg_left hw'_le (Nat.cast_nonneg _))
-                  (hexp_le y hy n) (Real.exp_pos _).le (by positivity)
-            _ = (pmax * C) * (clusterSize n : ℝ) ^ 2 * Real.exp (-ε * (clusterSize n : ℝ)) := by
+            |w' s n| * Real.exp (-dotProduct y fun j ↦ (n j : ℝ))
+              ≤ (pmax * C * (clusterSize n : ℝ)) * Real.exp (-ε * (clusterSize n : ℝ)) :=
+                mul_le_mul hw'_le (hexp_le y hy n) (Real.exp_pos _).le (by positivity)
+            _ = (pmax * C) * (clusterSize n : ℝ) * Real.exp (-ε * (clusterSize n : ℝ)) := by
                 ring
             _ ≤ M n := by
                 dsimp only [M]
-                refine mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right ?_ (sq_nonneg _))
-                  (Real.exp_pos _).le
+                refine mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right ?_
+                  (Nat.cast_nonneg _)) (Real.exp_pos _).le
                 linarith
-        · have hw_le : |w s n| ≤ pmax := by
+        · have hw_le : |w s n| ≤ pmax * (clusterSize n : ℝ) := by
             dsimp only [w, coagBranchingSol]
             split_ifs with h
             · set i₀ := Classical.choose h
               have hi₀ : (1 : ℝ) ≤ (n i₀ : ℝ) := by
                 exact_mod_cast Nat.succ_le_of_lt (Classical.choose_spec h)
+              have hcs_ge1 : (1 : ℝ) ≤ (clusterSize n : ℝ) := by
+                have hle : (n i₀ : ℝ) ≤ (clusterSize n : ℝ) := by
+                  rw [clusterSize_apply, Nat.cast_sum]
+                  exact Finset.single_le_sum (fun _ _ ↦ Nat.cast_nonneg _) (Finset.mem_univ i₀)
+                exact hi₀.trans hle
               rw [← coagProgenyProb_eq_closedForm hs.1.le hA_nn hp_nn, abs_mul, abs_div,
                 abs_of_nonneg (hp_nn i₀), abs_of_nonneg (Nat.cast_nonneg _),
                 abs_of_nonneg (coagProgenyProb_nonneg A p s i₀ n)]
@@ -290,271 +295,26 @@ private lemma isReducedSmoluchowskiSolution_coagBranchingSol {m : ℕ}
                         (by rw [div_one]; exact Finset.le_sup' p (Finset.mem_univ i₀)))
                       (coagProgenyProb_le_one A p s i₀ n)
                       (coagProgenyProb_nonneg A p s i₀ n) hpmax_nn
-                _ = pmax := mul_one _
-            · simpa using hpmax_nn
+                _ ≤ pmax * (clusterSize n : ℝ) :=
+                    mul_le_mul_of_nonneg_left hcs_ge1 hpmax_nn
+            · rw [abs_zero]
+              positivity
           calc
-            (clusterSize n : ℝ) ^ 2 * |w s n| * Real.exp (-dotProduct y fun j ↦ (n j : ℝ))
-              ≤ (clusterSize n : ℝ) ^ 2 * pmax * Real.exp (-ε * (clusterSize n : ℝ)) :=
-                mul_le_mul (mul_le_mul_of_nonneg_left hw_le (sq_nonneg _))
-                  (hexp_le y hy n) (Real.exp_pos _).le (by positivity)
-            _ = pmax * (clusterSize n : ℝ) ^ 2 * Real.exp (-ε * (clusterSize n : ℝ)) := by ring
+            |w s n| * Real.exp (-dotProduct y fun j ↦ (n j : ℝ))
+              ≤ (pmax * (clusterSize n : ℝ)) * Real.exp (-ε * (clusterSize n : ℝ)) :=
+                mul_le_mul hw_le (hexp_le y hy n) (Real.exp_pos _).le (by positivity)
+            _ = pmax * (clusterSize n : ℝ) * Real.exp (-ε * (clusterSize n : ℝ)) := by ring
             _ ≤ M n := by
                 dsimp only [M]
-                refine mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right ?_ (sq_nonneg _))
-                  (Real.exp_pos _).le
+                refine mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right ?_
+                  (Nat.cast_nonneg _)) (Real.exp_pos _).le
                 have h1 : 0 ≤ pmax * C := mul_nonneg hpmax_nn hC_nn
                 linarith
-    have hmaj_one : ∀ t ∈ Set.Ioo 0 T_c,
-        Summable (fun n : Fin m → ℕ ↦
-          (clusterSize n : ℝ) *
-            (|w' t n| +
-              |(1 / 2 : ℝ) * (∑ k ∈ clusterBox n,
-                coagKernel A k (n - k) * w t k * w t (n - k)) -
-                dotProduct (fun r ↦ (n r : ℝ))
-                  (A *ᵥ totalMassVec (monodisperseInit p)) * w t n|) *
-            Real.exp (-dotProduct (fun _ ↦ (1 : ℝ)) fun j ↦ (n j : ℝ))) := by
-      intro t ht
-      rcases Nat.eq_zero_or_pos m with rfl | _
-      · exact (hasSum_unique _).summable
-      · have : Nonempty (Fin m) := Fin.pos_iff_nonempty.mp ‹_›
-        let pmax : ℝ := Finset.univ.sup' Finset.univ_nonempty p
-        have hpmax_nn : 0 ≤ pmax := by
-          obtain ⟨j₀⟩ := ‹Nonempty (Fin m)›
-          exact (hp_nn j₀).trans (Finset.le_sup' p (Finset.mem_univ j₀))
-        let Asum : ℝ := ∑ a : Fin m, ∑ b : Fin m, A a b
-        have hAsum_nn : 0 ≤ Asum := Finset.sum_nonneg fun a _ ↦
-          Finset.sum_nonneg fun b _ ↦ hA_nn a b
-        obtain ⟨C, hC_nn, hC⟩ := abs_deriv_coagProgenyClosedForm_le hA_nn hp_nn ht.1.le
-        have hw_le : ∀ k : Fin m → ℕ, |w t k| ≤ pmax := by
-          intro k
-          dsimp only [w, coagBranchingSol]
-          split_ifs with h
-          · set i₀ := Classical.choose h
-            have hi₀ : (1 : ℝ) ≤ (k i₀ : ℝ) := by
-              exact_mod_cast Nat.succ_le_of_lt (Classical.choose_spec h)
-            rw [← coagProgenyProb_eq_closedForm ht.1.le hA_nn hp_nn, abs_mul, abs_div,
-              abs_of_nonneg (hp_nn i₀), abs_of_nonneg (Nat.cast_nonneg _),
-              abs_of_nonneg (coagProgenyProb_nonneg A p t i₀ k)]
-            calc
-              p i₀ / (k i₀ : ℝ) * coagProgenyProb A p t i₀ k
-                ≤ pmax * 1 :=
-                  mul_le_mul
-                    ((div_le_div_of_nonneg_left (hp_nn i₀) zero_lt_one hi₀).trans
-                      (by rw [div_one]; exact Finset.le_sup' p (Finset.mem_univ i₀)))
-                    (coagProgenyProb_le_one A p t i₀ k)
-                    (coagProgenyProb_nonneg A p t i₀ k) hpmax_nn
-              _ = pmax := mul_one _
-          · simpa using hpmax_nn
-        have hw'_le : ∀ n : Fin m → ℕ, |w' t n| ≤ pmax * C * (clusterSize n : ℝ) := by
-          intro n
-          dsimp only [w', w, coagBranchingSol]
-          split_ifs with h
-          · set i₀ := Classical.choose h
-            have hi₀ : (1 : ℝ) ≤ (n i₀ : ℝ) := by
-              exact_mod_cast Nat.succ_le_of_lt (Classical.choose_spec h)
-            have hderiv_eq : deriv (fun τ ↦ (p i₀ / (n i₀ : ℝ)) *
-                coagProgenyClosedForm A p τ i₀ n) t =
-                (p i₀ / (n i₀ : ℝ)) *
-                  deriv (fun τ ↦ coagProgenyClosedForm A p τ i₀ n) t :=
-              deriv_const_mul _
-                ((analyticOnNhd_coagProgenyClosedForm A p i₀ n t
-                  (Set.mem_univ t)).differentiableAt)
-            rw [hderiv_eq, abs_mul, abs_div, abs_of_nonneg (hp_nn i₀),
-              abs_of_nonneg (Nat.cast_nonneg _)]
-            have hp_le : p i₀ / (n i₀ : ℝ) ≤ pmax := by
-              calc
-                p i₀ / (n i₀ : ℝ) ≤ p i₀ / 1 :=
-                  div_le_div_of_nonneg_left (hp_nn i₀) zero_lt_one hi₀
-                _ = p i₀ := div_one _
-                _ ≤ pmax := Finset.le_sup' p (Finset.mem_univ i₀)
-            exact (mul_le_mul hp_le (hC i₀ n t ⟨ht.1.le, le_rfl⟩) (abs_nonneg _)
-              hpmax_nn).trans_eq (mul_assoc _ _ _).symm
-          · rw [deriv_const', abs_zero]
-            positivity
-        let K₀ : ℝ := pmax * C + (1 / 2 : ℝ) * (2 : ℝ) ^ m * Asum * pmax ^ 2 + Asum * pmax ^ 2
-        refine ((summable_clusterSize_pow_mul_exp_neg (m := m) (m + 3) zero_lt_one).mul_left
-          K₀).of_norm_bounded fun n ↦ ?_
-        have hexp_eq : Real.exp (-dotProduct (fun _ ↦ (1 : ℝ)) fun j ↦ (n j : ℝ)) =
-            Real.exp (-1 * (clusterSize n : ℝ)) := by
-          congr 1
-          simp [dotProduct, clusterSize_apply, Nat.cast_sum]
-        rw [hexp_eq, Real.norm_of_nonneg (by positivity)]
-        rcases eq_or_ne (clusterSize n) 0 with h0 | hne
-        · rw [h0, Nat.cast_zero, zero_mul, zero_mul]
-          positivity
-        · have hn1 : (1 : ℝ) ≤ (clusterSize n : ℝ) := by
-            exact_mod_cast Nat.pos_of_ne_zero hne
-          have hker_le : ∀ k l : Fin m → ℕ,
-              coagKernel A k l ≤ (clusterSize k : ℝ) * Asum * (clusterSize l : ℝ) := by
-            intro k l
-            rw [coagKernel_apply]
-            calc
-              ∑ a : Fin m, ∑ b : Fin m, (k a : ℝ) * A a b * (l b : ℝ)
-                ≤ ∑ a : Fin m, ∑ b : Fin m,
-                    (clusterSize k : ℝ) * A a b * (clusterSize l : ℝ) := by
-                  refine Finset.sum_le_sum fun a _ ↦ Finset.sum_le_sum fun b _ ↦ ?_
-                  have hka : (k a : ℝ) ≤ (clusterSize k : ℝ) := by
-                    rw [clusterSize_apply, Nat.cast_sum]
-                    exact Finset.single_le_sum (fun _ _ ↦ Nat.cast_nonneg _) (Finset.mem_univ a)
-                  have hlb : (l b : ℝ) ≤ (clusterSize l : ℝ) := by
-                    rw [clusterSize_apply, Nat.cast_sum]
-                    exact Finset.single_le_sum (fun _ _ ↦ Nat.cast_nonneg _) (Finset.mem_univ b)
-                  calc
-                    (k a : ℝ) * A a b * (l b : ℝ)
-                      = ((k a : ℝ) * (l b : ℝ)) * A a b := by ring
-                    _ ≤ ((clusterSize k : ℝ) * (clusterSize l : ℝ)) * A a b :=
-                        mul_le_mul_of_nonneg_right
-                          (mul_le_mul hka hlb (Nat.cast_nonneg _) (Nat.cast_nonneg _)) (hA_nn a b)
-                    _ = (clusterSize k : ℝ) * A a b * (clusterSize l : ℝ) := by ring
-              _ = (clusterSize k : ℝ) * Asum * (clusterSize l : ℝ) := by
-                  simp only [Asum, ← Finset.mul_sum, ← Finset.sum_mul]
-          have hcard_le : ((clusterBox n).card : ℝ) ≤ (2 : ℝ) ^ m * (clusterSize n : ℝ) ^ m := by
-            have hcard_eq : (clusterBox n).card = ∏ a : Fin m, (n a + 1) := by
-              rw [clusterBox_def, Fintype.card_piFinset]
-              simp
-            rw [hcard_eq, Nat.cast_prod]
-            push_cast
-            calc
-              ∏ a : Fin m, ((n a : ℝ) + 1)
-                ≤ ∏ _a : Fin m, (2 * (clusterSize n : ℝ)) := by
-                  refine Finset.prod_le_prod₀ (fun _ _ ↦ by positivity) fun a _ ↦ ?_
-                  have hna : (n a : ℝ) ≤ (clusterSize n : ℝ) := by
-                    rw [clusterSize_apply, Nat.cast_sum]
-                    exact Finset.single_le_sum (fun _ _ ↦ Nat.cast_nonneg _) (Finset.mem_univ a)
-                  linarith
-              _ = (2 : ℝ) ^ m * (clusterSize n : ℝ) ^ m := by
-                  rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin, mul_pow]
-          have hgain_le :
-              |(1 / 2 : ℝ) * ∑ k ∈ clusterBox n,
-                coagKernel A k (n - k) * w t k * w t (n - k)| ≤
-                (1 / 2 : ℝ) * (2 : ℝ) ^ m * Asum * pmax ^ 2 *
-                  (clusterSize n : ℝ) ^ (m + 2) := by
-            have hsum_le : |∑ k ∈ clusterBox n,
-                coagKernel A k (n - k) * w t k * w t (n - k)| ≤
-                (2 : ℝ) ^ m * Asum * pmax ^ 2 * (clusterSize n : ℝ) ^ (m + 2) := by
-              refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
-              have hterm : ∀ k ∈ clusterBox n,
-                  |coagKernel A k (n - k) * w t k * w t (n - k)| ≤
-                    Asum * pmax ^ 2 * (clusterSize n : ℝ) ^ 2 := by
-                intro k hk
-                rw [abs_mul, abs_mul, abs_of_nonneg (coagKernel_nonneg hA_nn k (n - k))]
-                have hcs_k : (clusterSize k : ℝ) ≤ (clusterSize n : ℝ) := by
-                  rw [clusterSize_apply, clusterSize_apply, Nat.cast_sum, Nat.cast_sum]
-                  exact Finset.sum_le_sum fun a _ ↦
-                    Nat.cast_le.mpr (mem_clusterBox_iff.mp hk a)
-                have hcs_sub : (clusterSize (n - k) : ℝ) ≤ (clusterSize n : ℝ) := by
-                  rw [clusterSize_apply, clusterSize_apply, Nat.cast_sum, Nat.cast_sum]
-                  exact Finset.sum_le_sum fun a _ ↦ Nat.cast_le.mpr (Nat.sub_le (n a) (k a))
-                calc
-                  coagKernel A k (n - k) * |w t k| * |w t (n - k)|
-                    ≤ ((clusterSize n : ℝ) * Asum * (clusterSize n : ℝ)) * pmax * pmax := by
-                      refine mul_le_mul (mul_le_mul ?_ (hw_le k) (abs_nonneg _) (by positivity))
-                        (hw_le (n - k)) (abs_nonneg _) (by positivity)
-                      exact (hker_le k (n - k)).trans (mul_le_mul
-                        (mul_le_mul_of_nonneg_right hcs_k hAsum_nn) hcs_sub
-                        (Nat.cast_nonneg _) (by positivity))
-                  _ = Asum * pmax ^ 2 * (clusterSize n : ℝ) ^ 2 := by ring
-              calc
-                ∑ k ∈ clusterBox n, |coagKernel A k (n - k) * w t k * w t (n - k)|
-                  ≤ ∑ _k ∈ clusterBox n, (Asum * pmax ^ 2 * (clusterSize n : ℝ) ^ 2) :=
-                    Finset.sum_le_sum hterm
-                _ = ((clusterBox n).card : ℝ) * (Asum * pmax ^ 2 * (clusterSize n : ℝ) ^ 2) := by
-                    simp
-                _ ≤ ((2 : ℝ) ^ m * (clusterSize n : ℝ) ^ m) *
-                      (Asum * pmax ^ 2 * (clusterSize n : ℝ) ^ 2) :=
-                    mul_le_mul_of_nonneg_right hcard_le (by positivity)
-                _ = (2 : ℝ) ^ m * Asum * pmax ^ 2 * (clusterSize n : ℝ) ^ (m + 2) := by
-                    rw [pow_add]; ring
-            rw [abs_mul, abs_of_nonneg (by positivity)]
-            calc
-              (1 / 2 : ℝ) * |∑ k ∈ clusterBox n, coagKernel A k (n - k) * w t k * w t (n - k)|
-                ≤ (1 / 2 : ℝ) * ((2 : ℝ) ^ m * Asum * pmax ^ 2 *
-                    (clusterSize n : ℝ) ^ (m + 2)) :=
-                  mul_le_mul_of_nonneg_left hsum_le (by positivity)
-              _ = (1 / 2 : ℝ) * (2 : ℝ) ^ m * Asum * pmax ^ 2 *
-                    (clusterSize n : ℝ) ^ (m + 2) := by ring
-          have hloss_le :
-              |dotProduct (fun r ↦ (n r : ℝ))
-                (A *ᵥ totalMassVec (monodisperseInit p)) * w t n| ≤
-                Asum * pmax ^ 2 * (clusterSize n : ℝ) := by
-            rw [abs_mul]
-            have hdot_le : |dotProduct (fun r ↦ (n r : ℝ))
-                (A *ᵥ totalMassVec (monodisperseInit p))| ≤
-                Asum * pmax * (clusterSize n : ℝ) := by
-              simp only [dotProduct, Matrix.mulVec, totalMassVec_monodisperseInit]
-              refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
-              calc
-                ∑ a : Fin m, |(n a : ℝ) * ∑ b : Fin m, A a b * p b|
-                  ≤ ∑ a : Fin m, (clusterSize n : ℝ) * ∑ b : Fin m, A a b * pmax := by
-                    refine Finset.sum_le_sum fun a _ ↦ ?_
-                    rw [abs_mul, abs_of_nonneg (Nat.cast_nonneg _)]
-                    have hna : (n a : ℝ) ≤ (clusterSize n : ℝ) := by
-                      rw [clusterSize_apply, Nat.cast_sum]
-                      exact Finset.single_le_sum (fun _ _ ↦ Nat.cast_nonneg _)
-                        (Finset.mem_univ a)
-                    have hbsum : |∑ b : Fin m, A a b * p b| ≤ ∑ b : Fin m, A a b * pmax := by
-                      refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun b _ ↦ ?_)
-                      rw [abs_mul, abs_of_nonneg (hA_nn a b), abs_of_nonneg (hp_nn b)]
-                      exact mul_le_mul_of_nonneg_left (Finset.le_sup' p (Finset.mem_univ b))
-                        (hA_nn a b)
-                    exact mul_le_mul hna hbsum (abs_nonneg _) (Nat.cast_nonneg _)
-                _ = (clusterSize n : ℝ) * Asum * pmax := by
-                    simp only [Asum, ← Finset.mul_sum, ← Finset.sum_mul]; ring
-                _ = Asum * pmax * (clusterSize n : ℝ) := by ring
-            calc
-              |dotProduct (fun r ↦ (n r : ℝ))
-                  (A *ᵥ totalMassVec (monodisperseInit p))| * |w t n|
-                ≤ (Asum * pmax * (clusterSize n : ℝ)) * pmax :=
-                  mul_le_mul hdot_le (hw_le n) (abs_nonneg _) (by positivity)
-              _ = Asum * pmax ^ 2 * (clusterSize n : ℝ) := by ring
-          have hpow_1 : (clusterSize n : ℝ) ≤ (clusterSize n : ℝ) ^ (m + 2) := by
-            have := pow_le_pow_right₀ hn1 (by omega : 1 ≤ m + 2)
-            simpa using this
-          have hbracket :
-              |w' t n| + |(1 / 2 : ℝ) * (∑ k ∈ clusterBox n,
-                coagKernel A k (n - k) * w t k * w t (n - k)) -
-                dotProduct (fun r ↦ (n r : ℝ))
-                  (A *ᵥ totalMassVec (monodisperseInit p)) * w t n| ≤
-                K₀ * (clusterSize n : ℝ) ^ (m + 2) := by
-            calc
-              |w' t n| + |(1 / 2 : ℝ) * (∑ k ∈ clusterBox n,
-                  coagKernel A k (n - k) * w t k * w t (n - k)) -
-                  dotProduct (fun r ↦ (n r : ℝ))
-                    (A *ᵥ totalMassVec (monodisperseInit p)) * w t n|
-                ≤ pmax * C * (clusterSize n : ℝ) +
-                    (|(1 / 2 : ℝ) * (∑ k ∈ clusterBox n,
-                      coagKernel A k (n - k) * w t k * w t (n - k))| +
-                    |dotProduct (fun r ↦ (n r : ℝ))
-                      (A *ᵥ totalMassVec (monodisperseInit p)) * w t n|) :=
-                  add_le_add (hw'_le n) (abs_sub _ _)
-              _ ≤ pmax * C * (clusterSize n : ℝ) ^ (m + 2) +
-                    ((1 / 2 : ℝ) * (2 : ℝ) ^ m * Asum * pmax ^ 2 *
-                      (clusterSize n : ℝ) ^ (m + 2) +
-                    Asum * pmax ^ 2 * (clusterSize n : ℝ) ^ (m + 2)) :=
-                  add_le_add
-                    (mul_le_mul_of_nonneg_left hpow_1 (by positivity))
-                    (add_le_add hgain_le (hloss_le.trans
-                      (mul_le_mul_of_nonneg_left hpow_1 (by positivity))))
-              _ = K₀ * (clusterSize n : ℝ) ^ (m + 2) := by
-                  dsimp only [K₀]; ring
-          calc
-            (clusterSize n : ℝ) *
-                (|w' t n| + |(1 / 2 : ℝ) * (∑ k ∈ clusterBox n,
-                  coagKernel A k (n - k) * w t k * w t (n - k)) -
-                  dotProduct (fun r ↦ (n r : ℝ))
-                    (A *ᵥ totalMassVec (monodisperseInit p)) * w t n|) *
-                Real.exp (-1 * (clusterSize n : ℝ))
-              ≤ (clusterSize n : ℝ) * (K₀ * (clusterSize n : ℝ) ^ (m + 2)) *
-                  Real.exp (-1 * (clusterSize n : ℝ)) :=
-                mul_le_mul_of_nonneg_right
-                  (mul_le_mul_of_nonneg_left hbracket (Nat.cast_nonneg _)) (Real.exp_pos _).le
-            _ = K₀ * ((clusterSize n : ℝ) ^ (m + 3) * Real.exp (-1 * (clusterSize n : ℝ))) := by
-                rw [show m + 3 = (m + 2) + 1 by omega, pow_succ]; ring
     exact isReducedSmoluchowskiSolution_of_coagGFVec_solvesCoagulationPDE hA_symm
       (coagBranchingSol_zero_time A p)
       (fun t _ ↦ (coagBranchingSol_zero_cluster A p t).trans (monodisperseInit_zero p).symm)
       (fun n t _ ↦ (hw_diff n t).hasDerivAt.hasDerivWithinAt)
-      hpde hmaj hmaj_one
+      hpde hmaj
   · refine (isReducedSmoluchowskiSolution_iff _ _ _ _).mpr
       ⟨coagBranchingSol_zero_time A p, fun n t ht ↦ ?_⟩
     exfalso

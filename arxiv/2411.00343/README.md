@@ -1,5 +1,7 @@
 # Treewidth 2 in the Planar Graph Product Structure Theorem (`arXiv:2411.00343v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Marc Distel, Kevin Hendrey, Nikolai Karol, David R. Wood, and Jung Hon Yip, *"Treewidth 2 in the Planar Graph Product Structure Theorem"* (`arXiv:2411.00343v3`, published in *Discrete Mathematics & Theoretical Computer Science*, vol. 27:2, Graph Theory, 2025, `dmtcs:14785`).
 
 ## Source & Attribution

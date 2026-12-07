@@ -11,7 +11,7 @@ Formalizes the symmetric phase-independent next-scale block construction
 across `s = 0` and `s ≥ 1` for every spectral root `θ_{s+1}`, together with three compiling
 counterexamples on the concrete `d = 1` intended-domain model (`amoOmega`, `amoPotential`,
 `amoHopping 5005`) documenting statement discrepancies in `ShiWen-manuscript.tex`
-(`arXiv:2408.01913v1`).
+(`arXiv:2408.01913v2`).
 
 ## Main declarations
 
@@ -22,10 +22,10 @@ counterexamples on the concrete `d = 1` intended-domain model (`amoOmega`, `amoP
 
 ## Source correspondence
 
-Corresponds to `ShiWen-manuscript.tex` (`arXiv:2408.01913v1`), Section 4.2 (`s = 0 → 1` block
+Corresponds to `ShiWen-manuscript.tex` (`arXiv:2408.01913v2`), Section 4.2 (`s = 0 → 1` block
 construction, lines 875–904, 974–1038, 1218–1257) and Section 4.3 (`s → s + 1` block construction,
 lines 1630–1695, 1905–2002) of Yunfeng Shi and Li Wen, *Green's function estimates for
-quasi-periodic operators on `ℤ^d` with power-law long-range hopping* (`arXiv:2408.01913v1`).
+quasi-periodic operators on `ℤ^d` with power-law long-range hopping* (`arXiv:2408.01913v2`).
 
 ## Formalization notes
 

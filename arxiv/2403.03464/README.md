@@ -1,13 +1,15 @@
-# Formalization of *"$q$-identities for parafermion theories"* (`arXiv:2403.03464v1`)
+# Formalization of *"$q$-identities for parafermion theories"* (`arXiv:2403.03464v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Peter Bouwknegt, Shane Chern, and Bolin Han,
-*"$q$-identities for parafermion theories"* (`arXiv:2403.03464v1`), proved entirely under
+*"$q$-identities for parafermion theories"* (`arXiv:2403.03464v2`), proved entirely under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no extra axioms and no
 `sorry`s.
 
 ## Scope & Verification Summary
 
-Every theorem, lemma, and analytic display in the compiled text of `arXiv:2403.03464v1` (Sections
+Every theorem, lemma, and analytic display in the compiled text of `arXiv:2403.03464v2` (Sections
 2–5 and Appendices A–C) is formalized in `namespace Papers.arxiv_2403_03464` on canonical shared
 carriers (`UpperHalfPlane`, `ModularForm.eta`, `TauCeti.qPochhammer`, `TauCeti.qPochhammerInf`,
 `TauCeti.IntegralLattice.typeARootLattice`, `CartanMatrix.Realisation`, and
@@ -35,20 +37,20 @@ carriers (`UpperHalfPlane`, `ModularForm.eta`, `TauCeti.qPochhammer`, `TauCeti.q
   and $q$-Gauss summations, and the bilateral double-sum representation), both lemmas of Appendix B
   (Lemmas 21–22: $S_M$, $T_M$, and $\widetilde{T}_M$), and all three Rogers–Ramanujan type theorems
   of Appendix C (Theorems 23, 24, and 25).
-- **Formalization notes**: Three minor printed discrepancies in `arXiv:2403.03464v1` (one
+- **Formalization notes**: Three minor printed discrepancies in `arXiv:2403.03464v2` (one
   subscript typo in Section 2.4, Theorem 1, and two omitted factors of $2$ in Sections 4.1 and 4.2)
   are documented under [`## Formalization Notes`](#formalization-notes), each accompanied by a
   compiling counterexample and a proved corrected theorem.
 
 ## Formalization Notes
 
-Three minor printed discrepancies were identified in `arXiv:2403.03464v1`. For each item, the
+Three minor printed discrepancies were identified in `arXiv:2403.03464v2`. For each item, the
 formalization includes both a compiling counterexample under standard Lean axioms showing that the
 literal printed expression disagrees on the upper half-plane and a complete proof of the intended
 statement:
 
 1. **Subscript typo $b^{0101}_{0002}$ in Section 2.4, Theorem 1**
-   (`main.tex`, lines 386 and 399, `arXiv:2403.03464v1`):
+   (`main.tex`, lines 386 and 399, `arXiv:2403.03464v2`):
    The printed theorem states
    $$b^{0101}_{2000}(\tau) = b^{0101}_{0002}(\tau) = \frac{3\eta(6\tau)^3}{\eta(\tau)^2\eta(2\tau)},$$
    with a corresponding equality for $b^{0101}_{0002}(-1/\tau)$ in the proof's list of modular
@@ -73,7 +75,7 @@ statement:
      `Papers.arxiv_2403_03464.pf2Sl4Char_0101_0020_S_transform`.
 
 2. **Missing factor of $2$ in the $A_1/\sqrt{2}$ character $\chi_1$ in Section 4.1**
-   (`main.tex`, line 638, `arXiv:2403.03464v1`):
+   (`main.tex`, line 638, `arXiv:2403.03464v2`):
    The unnumbered display prints $\chi_1(\tau) = \eta(\tau)^{-1} \sum_{n \in \mathbb{Z}}
    q^{\frac{1}{2}(n + 1/2)^2} = \eta(\tau)^{-2}\eta(2\tau)^2$. Pairing $n \ge 0$ with
    $-1 - n < 0$ in the bilateral sum yields $2 q^{1/8}\psi(q) = 2\eta(\tau)^{-2}\eta(2\tau)^2$,
@@ -83,7 +85,7 @@ statement:
    - **Repaired theorem**: `Papers.arxiv_2403_03464.chiA1_1_eq_two_mul_eta`.
 
 3. **Missing factor of $2$ in Section 4.2, Theorem 6, eq. (4.4a)**
-   (`main.tex`, line 695, `arXiv:2403.03464v1`):
+   (`main.tex`, line 695, `arXiv:2403.03464v2`):
    The printed statement writes $\chi_{\gamma_0}^T = b^{2000}_{2000} + b^{2000}_{0020} -
    b^{2000}_{0101}$, omitting a factor of $2$ on the last term; the paper's own proof immediately
    below (`main.tex`, lines 709–710) obtains the $\eta$-quotient identity with
@@ -140,7 +142,7 @@ Paper-independent untwisted affine Kac–Moody foundations added to `PaperLib/`:
 - **Title**: *q-Identities for parafermion theories*
 - **Author(s)**: Peter Bouwknegt, Shane Chern, Bolin Han
 - **Copyright**: Copyright © 2024 Peter Bouwknegt, Shane Chern, Bolin Han (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2403.03464 (`arXiv:2403.03464v1`); arXiv hep-th (2024)
+- **Source**: https://arxiv.org/abs/2403.03464 (`arXiv:2403.03464v2`); arXiv hep-th (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

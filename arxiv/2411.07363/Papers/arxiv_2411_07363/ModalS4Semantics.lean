@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Safal Raman Aryal, "Intuitionistic logic,
-   dual intuitionistic logic, and modality", arXiv:2411.07363 (v1),
+   dual intuitionistic logic, and modality", arXiv:2411.07363 (v4),
    https://arxiv.org/abs/2411.07363. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2411_07363.HeytingOpenSets
 # Section 4: Kripke Semantics, Modal Hierarchy, and Topological Completeness of S4
 
 This module formalizes Section 4 (*Kripke semantics*) of Safal Raman Aryal, *Intuitionistic logic,
-dual intuitionistic logic, and modality* (`arXiv:2411.07363v1`), under standard Lean axioms.
+dual intuitionistic logic, and modality* (`arXiv:2411.07363v4`), under standard Lean axioms.
 
 ## Main declarations
 

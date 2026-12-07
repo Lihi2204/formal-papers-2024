@@ -1,8 +1,10 @@
 # A Stochastic Moving Ball Approximation Method for Smooth Convex Constrained Minimization
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-Reference: Nitesh Kumar Singh and Ion Necoara, *A stochastic moving ball approximation method for smooth convex constrained minimization*, `arXiv:2402.15016v1` (`Revision3_Sept24.tex`).
+Reference: Nitesh Kumar Singh and Ion Necoara, *A stochastic moving ball approximation method for smooth convex constrained minimization*, `arXiv:2402.15016v2` (`Revision3_Sept24.tex`).
 
 All Lean declarations referenced below live in `namespace Papers.arxiv_2402_15016`.
 
@@ -46,7 +48,7 @@ All Lean declarations referenced below live in `namespace Papers.arxiv_2402_1501
 - **Title**: *A stochastic moving ball approximation method for smooth convex constrained minimization*
 - **Author(s)**: Nitesh Kumar Singh, Ion Necoara
 - **Copyright**: Copyright © 2024 Nitesh Kumar Singh, Ion Necoara (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2402.15016 (`arXiv:2402.15016v1`, `Revision3_Sept24.tex`); DOI: https://doi.org/10.1007/s10589-024-00612-5; *Computational Optimization and Applications*, 89, 659–689, 2024
+- **Source**: https://arxiv.org/abs/2402.15016 (`arXiv:2402.15016v2`, `Revision3_Sept24.tex`); DOI: https://doi.org/10.1007/s10589-024-00612-5; *Computational Optimization and Applications*, 89, 659–689, 2024
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is, provided without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

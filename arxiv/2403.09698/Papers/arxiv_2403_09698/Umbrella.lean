@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Carlos A. Pérez Aparicio, "New
-   Generalizations of Morrie's Law and the Euler Product Formula", arXiv:2403.09698 (v1),
-   https://arxiv.org/abs/2403.09698v1. Original paper copyright (c) 2024 the author(s), licensed
+   Generalizations of Morrie's Law and the Euler Product Formula", arXiv:2403.09698 (v2),
+   https://arxiv.org/abs/2403.09698v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,11 +20,11 @@ import Mathlib.Analysis.Real.Pi.Bounds
 # New Generalizations of Morrie's Law and the Euler Product Formula
 
 Formalization of Carlos A. Pérez Aparicio, *New Generalizations of Morrie's Law and the Euler
-Product Formula* (`arXiv:2403.09698v1`), under standard Lean axioms.
+Product Formula* (`arXiv:2403.09698v2`), under standard Lean axioms.
 
 ## Scope and Mathematical Summary
 
-All theorems, specializations, and numerical evaluations in Sections 1–3 of `arXiv:2403.09698v1`
+All theorems, specializations, and numerical evaluations in Sections 1–3 of `arXiv:2403.09698v2`
 are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with
 two compiled-source discrepancies formally disproved on genuine carriers and repaired:
 

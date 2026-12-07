@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dhrubajyoti Ghosh, Tucker McElroy,
    Soumendra Lahiri, "Polyspectral Mean Estimation of General Nonlinear Processes",
-   arXiv:2410.15187 (v1, arXiv:2410.15187v1), https://arxiv.org/abs/2410.15187. Original paper
+   arXiv:2410.15187 (v1, arXiv:2410.15187v2), https://arxiv.org/abs/2410.15187. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -18,9 +18,9 @@ public import PaperLib.Probability.CentralLimitTheorem.PolyaSlutsky
 import Mathlib.Probability.Distributions.Gaussian.Real
 
 /-!
-# Theorem 1 and Corollary 2: Asymptotic Normality (`arXiv:2410.15187v1`)
+# Theorem 1 and Corollary 2: Asymptotic Normality (`arXiv:2410.15187v2`)
 
-Formalizes Theorem 1 (`\label{theo1}`) and Corollary 2 (`\label{covCorr}`) of `arXiv:2410.15187v1`
+Formalizes Theorem 1 (`\label{theo1}`) and Corollary 2 (`\label{covCorr}`) of `arXiv:2410.15187v2`
 under standard Lean axioms:
 * `theo1_re_clt`: `√T * (Re M̂_g(f_k) - Re M_g(f_k))` converges in distribution to
   `gaussianReal 0 ⟨asympVar X P g, ...⟩`;

@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2406.16417v2`
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Florian Schager and Michael Wallner, *A Bijection Between Stacked Directed Polyominoes and Motzkin Paths with Catastrophes* (`arXiv_v2.tex`, `arXiv:2406.16417v2`).
 
 All theorems, definitions, bijections, generating function identities, and asymptotic bounds in this formalization are proved completely without `sorry` and strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external axioms or unproven conjecture hypotheses. Eight statement and formula discrepancies found in `arXiv_v2.tex` (`cor:motzkin_meanders`, `thm:width`, Theorem 19, Theorem 20, `lem:cum_size`, and `lem:no-SE`) are shown not to hold as stated by compiling Lean counterexamples and formalized in their sharp amended forms; see `## Formalization Notes`.
@@ -12,7 +14,7 @@ The notes below record verified statement and formula discrepancies found in `ar
 
 - **Compiled source formula**:
   $$M_{\mathcal{M}}(z, u) = \frac{2z(u + 1) - 1 + \sqrt{1 - 2z - 3z^2}}{2z\left(u - z(u^2 + u + 1)\right)}.$$
-- **Formalization note**: Expanding the numerator $2z(u + 1) - 1 + \sqrt{1 - 2z - 3z^2}$ at $u = 1$ yields $4z - 1 + \sqrt{1 - 2z - 3z^2} = 3z - 2z^2 - \cdots$, which gives $[z^1](2z(1 - 3z)M_{\mathcal{M}}(z, 1)) = 3$ instead of $2$ (note $[z^0] M_{\mathcal{M}}(z, 1) = 1$, so $[z^1](2z(1-3z)M_{\mathcal{M}}(z,1)) = 2$). The numerator should be $2zu + z - 1 + \sqrt{1 - 2z - 3z^2}$, whose specialization at $u = 1$ gives $3z - 1 + \sqrt{1 - 2z - 3z^2}$ and reproduces the paper's subsequent expression at line 189.
+- **Formalization note**: Expanding the numerator $2z(u + 1) - 1 + \sqrt{1 - 2z - 3z^2}$ at $u = 1$ yields $4z - 1 + \sqrt{1 - 2z - 3z^2} = 3z - 2z^2 - \cdots$, which gives $[z^1] (2z(1 - 3z)M_{\mathcal{M}}(z, 1)) = 3$ instead of $2$ (note $[z^0] M_{\mathcal{M}}(z, 1) = 1$, so $[z^1] (2z(1-3z)M_{\mathcal{M}}(z,1)) = 2$). The numerator should be $2zu + z - 1 + \sqrt{1 - 2z - 3z^2}$, whose specialization at $u = 1$ gives $3z - 1 + \sqrt{1 - 2z - 3z^2}$ and reproduces the paper's subsequent expression at line 189.
 - **Disproof declarations** (`MotzkinGeneratingFunctions.lean`): `cor_motzkin_meanders_total_literal_false`, `cor_motzkin_meanders_bivar_literal_false`, `cor_motzkin_meanders_bivar_literal_false_rat`.
 - **Repaired declarations** (`MotzkinGeneratingFunctions.lean`): `cor_motzkin_meanders_bivar_eq`, `meanderRatFunc_motzkinStepSet_posSqrt`.
 
@@ -52,7 +54,7 @@ The notes below record verified statement and formula discrepancies found in `ar
 
 - **Compiled source formula**:
   $$S(z, 1, 1) = \frac{z E_{\mathcal{M}}(z)}{1 - z M_{\mathcal{M}}(z)} = z M_{\mathcal{M}}(z).$$
-- **Formalization note**: The intermediate ratio $\frac{z E_{\mathcal{M}}(z)}{1 - z M_{\mathcal{M}}(z)}$ equals $z D(z) E_{\mathcal{M}}(z) = z E_{\mathrm{cat}}(z)$ (confirming Theorem 20 for Motzkin excursions with catastrophes), not $z M_{\mathcal{M}}(z)$. At $z^3$, $[z^3] S(z) = 6 \neq 5 = [z^3](z M_{\mathcal{M}}(z))$. (Relatedly, lines 454 and 464 print $Q_s(z)$ in place of $Q(z)$, and line 433 refers to "Motzkin paths with catastrophes" for Motzkin excursions with catastrophes.)
+- **Formalization note**: The intermediate ratio $\frac{z E_{\mathcal{M}}(z)}{1 - z M_{\mathcal{M}}(z)}$ equals $z D(z) E_{\mathcal{M}}(z) = z E_{\mathrm{cat}}(z)$ (confirming Theorem 20 for Motzkin excursions with catastrophes), not $z M_{\mathcal{M}}(z)$. At $z^3$, $[z^3] S(z) = 6 \neq 5 = [z^3] (z M_{\mathcal{M}}(z))$. (Relatedly, lines 454 and 464 print $Q_s(z)$ in place of $Q(z)$, and line 433 refers to "Motzkin paths with catastrophes" for Motzkin excursions with catastrophes.)
 - **Disproof declarations** (`AnimalGeneratingFunctions.lean`): `stackedPyramidSeries_eq_X_mul_meanderTotalSeries_false`, `stackedPyramidSeries_nat_ne_X_mul_meanderTotalSeries`.
 - **Repaired declarations** (`AnimalGeneratingFunctions.lean`): `one_sub_X_mul_meanderTotalSeries_mul_stackedPyramidSeries`, `stackedPyramidSeries_eq_X_mul_catExcursionSeries`, `stackedAnimalSeries_eq_X_mul_catExcursionSeries`, `card_stackedPyramid_succ_eq_card_motzkinCatExcursion`.
 
@@ -104,7 +106,6 @@ All declarations reside strictly inside `namespace Papers.arxiv_2406_16417`.
 
 | Module | Contents |
 |:--- |:--- |
-| [Papers/arxiv_2406_16417.lean](Papers/arxiv_2406_16417/) | Umbrella module re-exporting all 16 submodules |
 | [DimerHeaps.lean](Papers/arxiv_2406_16417/DimerHeaps.lean) | Lattice/directed animals, heaps of dimers, strict pyramids/half-pyramids, Viennot's bijection |
 | [LatticePaths.lean](Papers/arxiv_2406_16417/LatticePaths.lean) | Simple directed walks, bridges, meanders, excursions, `Combinatorics.MotzkinPath` bridge |
 | [CatastrophePaths.lean](Papers/arxiv_2406_16417/CatastrophePaths.lean) | Lattice paths with alternative catastrophes, arch decompositions, formal GF identities |

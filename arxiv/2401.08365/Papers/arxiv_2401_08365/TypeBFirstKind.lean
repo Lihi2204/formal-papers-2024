@@ -26,7 +26,7 @@ boundary evaluations (including the $s_q^B(n, 0)$ expansion in terms of $s_{q^2}
 $q = 1$ bridge to `typeBStirlingFirst` and `Nat.stirlingFirstB`, the rising-factorial introduction
 equation, Example 4.13 on twelve insertions, and the transition-polynomial generating functions and
 corollaries from Eli Bagno and David Garber, *Combinatorics of $q,r$-analogues of Stirling numbers
-of type $B$* (`arXiv:2401.08365v2`), proved under standard Lean axioms.
+of type $B$* (`arXiv:2401.08365v1`), proved under standard Lean axioms.
 
 ## Source correspondence
 
@@ -38,7 +38,7 @@ of type $B$* (`arXiv:2401.08365v2`), proved under standard Lean axioms.
 ## Formalization Notes
 
 - In `main.tex`, lines 929–930
-  (Proposition `\label{recursion q,r version}` in `arXiv:2401.08365v2`), the boundary conditions
+  (Proposition `\label{recursion q,r version}` in `arXiv:2401.08365v1`), the boundary conditions
   state both $s_q^B(n, k, r) = 0$ for $0 \le k < r$ and $s_q^B(0, k, r) = \delta_{0k}$. When
   $n = k = 0$ and $r \ge 1$, these conflict: by Definition `\ref{def_RGB_kind1_ver_r}`
   (`IsTypeBRRGWordFirst`), no length-$0$ word begins with $(-1, 1)\cdots(-r, 1)$, so

@@ -22,7 +22,7 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 
 This module defines the $L^2$ spatial and delay carrier spaces, the weighted Hilbert state space
 $H = [L^2(0, L)]^2 \times L^2(0, 1)$, and the total energy functional for the feedback boundary
-stabilization of the Hirota–Satsuma system with constant time-delay (`arXiv:2408.15705v1`):
+stabilization of the Hirota–Satsuma system with constant time-delay (`arXiv:2408.15705v2`):
 
 1. **Spatial and delay $L^2$ spaces**: `SpatialL2 L` ($L^2(0, L)$), `SpatialPairL2 L`
    ($X_0 = [L^2(0, L)]^2$ with the Euclidean $L^2$ product norm and inner product), and `DelayL2`
@@ -64,7 +64,7 @@ stabilization of the Hirota–Satsuma system with constant time-delay (`arXiv:24
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2408.15705v1`):
+* `main.tex` (`arXiv:2408.15705v2`):
   * Section 1.1: spatial pair space $X_0 = [L^2(0, L)]^2$
     (`Papers.«arxiv-2408.15705».SpatialPairL2`), delay space $L^2(0, 1)$
     (`Papers.«arxiv-2408.15705».DelayL2`), and state space $H = X_0 \times L^2(0, 1)$

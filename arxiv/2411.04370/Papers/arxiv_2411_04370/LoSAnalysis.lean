@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hongyu Li, Bruno Clerckx, "Non-Reciprocal
    Beyond Diagonal RIS: Multiport Network Models and Performance Benefits in Full-Duplex
-   Systems", arXiv:2411.04370 (v1), https://arxiv.org/abs/2411.04370v1. Original paper copyright
+   Systems", arXiv:2411.04370 (v2), https://arxiv.org/abs/2411.04370v2. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,11 +19,11 @@ import PaperLib.Analysis.Matrix.OrthogonalProcrustes
 import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
-# Line-of-Sight Performance Evaluation, 4x Gain, and Beam Analysis (`arXiv:2411.04370v1`)
+# Line-of-Sight Performance Evaluation, 4x Gain, and Beam Analysis (`arXiv:2411.04370v2`)
 
 This module formalizes Section V of Hongyu Li and Bruno Clerckx, *Non-Reciprocal Beyond Diagonal
 RIS: Multiport Network Models and Performance Benefits in Full-Duplex Systems*
-(`arXiv:2411.04370v1`): LoS ULA propagation, closed-form reciprocal BD-RIS solutions
+(`arXiv:2411.04370v2`): LoS ULA propagation, closed-form reciprocal BD-RIS solutions
 `optRecipThetaSS` and `optRecipThetaNoSS`, the 4x structural-scattering uplink gain and specular
 characterization, repaired mismatch cancellation, beam patterns, aligned singular values, and the
 structural-scattering self-interference peak.

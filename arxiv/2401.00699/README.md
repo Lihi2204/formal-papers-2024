@@ -1,7 +1,9 @@
 # Quantum walk on simplicial complexes for simplicial community detection
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Euijun Song, *"Quantum walk on simplicial complexes for simplicial
-community detection"*, *Quantum Information Processing* **23**, 199 (2024), `arXiv:2401.00699v1`
+community detection"*, *Quantum Information Processing* **23**, 199 (2024), `arXiv:2401.00699v3`
 (`Manuscript_QW.tex`), verified strictly **under standard Lean
 axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external
 axiomatic pillars.
@@ -11,7 +13,7 @@ axiomatic pillars.
 - **Title**: *Quantum walk on simplicial complexes for simplicial community detection*
 - **Author(s)**: Euijun Song
 - **Copyright**: Copyright © 2024 Euijun Song (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2401.00699 (`arXiv:2401.00699v1`); DOI: https://doi.org/10.1007/s11128-024-04415-9; Quantum Information Processing 23, 199 (2024)
+- **Source**: https://arxiv.org/abs/2401.00699 (`arXiv:2401.00699v3`); DOI: https://doi.org/10.1007/s11128-024-04415-9; Quantum Information Processing 23, 199 (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -19,7 +21,7 @@ axiomatic pillars.
 ## Scope
 
 - **Mathematical scope**: All mathematical definitions, constructions, identities, asymptotics,
-  and proofs from Sections 2–4 and Appendices A–B of `Manuscript_QW.tex` (`arXiv:2401.00699v1`)
+  and proofs from Sections 2–4 and Appendices A–B of `Manuscript_QW.tex` (`arXiv:2401.00699v3`)
   are formalized in `namespace Papers.arxiv_2401_00699`, built on canonical shared carriers
   (`AbstractSimplicialComplex`, `AbstractSimplicialComplex.RealizationCell`,
   `TauCeti.OrderedSimplicialChain`, `AbstractSimplicialComplex.hodgeLaplacian`,

@@ -10,7 +10,7 @@ module
    original authors is implied. See README.md.
 -/
 
-public import PaperLib.GroupTheory.HomotopyBraid.ArrowCalculus
+public import Papers.arxiv_2405_04422.TailHeadExchange
 
 import Mathlib.Tactic.Abel
 
@@ -22,31 +22,51 @@ groups (`Homotopybraidtorsion.tex`):
 
 1. **Classical embedding**: the homotopy braid group $hB_n$ injects into the homotopy welded
    braid group $hWB_n$ via `ofHomotopyBraid n`.
-2. **Homotopy arrow calculus**: arrow-isotopic $w$-trees induce identical surgeries on $hWB_n$;
-   surgery along any repeated $w$-tree acts trivially; and all four local endpoint moves
-   (head/tail reversal, tails exchange, heads exchange, and head/tail exchange) hold in $hWB_n$.
+2. **Homotopy arrow calculus**:
+   - Immersed $w$-trees (`ImmersedWTree n`), welded braid diagrams with an immersed $w$-tree
+     (`WeldedWTreeDiagram n`), and strand-ordered unions of immersed $w$-trees (`WTreeUnion n`)
+     formalize Section 1.2 (Definitions 1.4–1.7 and Lemmas 1.6, 1.8, 1.9) up to welded isotopy in
+     `WeldedBraidGroup n` ($WB_n$) and welded link-homotopy in `HomotopyWeldedBraidGroup n`
+     ($hWB_n$), with single-tail reversal `flipTailAt`, explicit commutator/grafted trees
+     (`mergedTree`, `mergedTreeMid`, `graftTreeAt`), and no global strand-disjointness limits.
+   - Algebraic `WTree n` surgery equivalences in `HomotopyWeldedBraidGroup n` used in Section 2
+     are also re-exported verbatim.
 3. **Homotopy welded Artin representation**: explicit action on the pure generators $\chi_{i,j}$,
    injectivity of `artinRep n : HomotopyWeldedBraidGroup n →* MulAut (ReducedFreeGroup n)`, and
    triviality of the action of a $w$-tree surgery on any generator off its head strand.
 4. **Non-vacuity witnesses on `3` strands**: nontriviality of the classical generator
-   `ofHomotopyBraid 3 (HomotopyBraidGroup.sigma 0)` and `WTree.nontrivialDegTwoThree.surgery`,
-   and joint verification of the head-support property on the degree-`2` $w$-tree
-   `degTwoTreeThree`.
+   `ofHomotopyBraid 3 (HomotopyBraidGroup.sigma 0)`, `WTree.nontrivialDegTwoThree.surgery`,
+   `degTwoTreeThree_sondage_witness`, and `interleavedUnionThree_witness`.
 
 ## Main declarations
 
 - `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.homotopyBraid_injects_into_homotopyWeldedBraid`:
   injectivity of `ofHomotopyBraid n : HomotopyBraidGroup n →* HomotopyWeldedBraidGroup n`.
-- `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.wTree_arrowIso_preserves_surgery`:
-  arrow-isotopic $w$-trees produce identical surgeries on any `β : HomotopyWeldedBraidGroup n`.
-- `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.wTree_repeated_surgery_eq_self`:
-  surgery along a repeated $w$-tree fixes every `β : HomotopyWeldedBraidGroup n`.
+- `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.immersedWTree_arrowIso_preserves_weldedSurgery`,
+  `weldedWTreeDiagram_arrowIso_preserves_weldedSurgery`,
+  `weldedWTreeDiagram_arrowIso_preserves_homotopySurgery`,
+  `wTreeUnion_arrowIso_preserves_surgery`, `wTree_arrowIso_preserves_surgery`:
+  arrow-isotopy invariance up to welded isotopy in `WeldedBraidGroup n` ($WB_n$) and welded
+  link-homotopy in `HomotopyWeldedBraidGroup n` ($hWB_n$).
+- `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.weldedWTreeDiagram_repeated_surgery`,
+  `wTreeUnion_repeated_remove`, `wTree_repeated_surgery_eq_self`:
+  vanishing of repeated $w$-trees on welded diagrams and unions in `HomotopyWeldedBraidGroup n`.
+- `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.immersedWTree_head_reversal_welded`,
+  `immersedWTree_tail_reversal_at_welded`, `weldedBraid_head_reversal`,
+  `weldedBraid_tail_reversal_at`, `immersedWTree_tails_exchange_welded`,
+  `immersedWTree_heads_exchange_welded`:
+  welded-isotopy endpoint moves in `WeldedBraidGroup n` ($WB_n$) (single chosen tail reversal and
+  explicit `mergedTree`).
+- `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.wTreeUnion_head_reversal`,
+  `wTreeUnion_tail_reversal_at`, `wTreeUnion_tails_exchange`, `wTreeUnion_heads_exchange`,
+  `wTreeUnion_head_tail_exchange`, `wTreeUnion_tail_head_exchange`:
+  local endpoint moves on arbitrary valid `WTreeUnion n` diagrams in `HomotopyWeldedBraidGroup n`
+  with explicit `mergedTreeMid` and `graftTreeAt` trees and no global strand-disjointness
+  restrictions.
 - `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.wTree_head_reversal`,
-  `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.wTree_tail_reversal`,
-  `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.wTree_tails_exchange`,
-  `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.wTree_heads_exchange`,
-  `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.wTree_head_tail_exchange`:
-  all four local endpoint manipulation moves of homotopy arrow calculus.
+  `wTree_tail_reversal`, `wTree_tails_exchange`, `wTree_heads_exchange`,
+  `wTree_head_tail_exchange`:
+  algebraic `WTree n` surgery-product formulations used in Section 2.
 - `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.pure_generator_chi_artinRep`:
   Artin action of the pure homotopy welded braid generator `chi i j hij`.
 - `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.homotopyWelded_artinRep_injective`:
@@ -56,29 +76,36 @@ groups (`Homotopybraidtorsion.tex`):
 - `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.ofHomotopyBraid_sigma_zero_ne_one_three`,
   `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.wTree_nontrivialDegTwoThree_surgery_ne_one`,
   `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.degTwoTreeThree`,
-  `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.degTwoTreeThree_sondage_witness`:
+  `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.degTwoTreeThree_sondage_witness`,
+  `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.interleavedUnionThree_witness`:
   concrete non-vacuity witnesses on `3` strands.
 
 ## Source correspondence
 
 - `Homotopybraidtorsion.tex`:
-  - Proposition 1.3 (`\label{propbraidembedinwelded}`):
+  - Proposition 1.3:
     `HomotopyWeldedBraidGroup.homotopyBraid_injects_into_homotopyWeldedBraid`.
-  - Definition 1.5, Lemma 1.6 (`\label{defarrowiso}`, `\label{lemarrowmoves}`):
-    `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.wTree_arrowIso_preserves_surgery`.
-  - Lemma 1.8 (`\label{lemarrowrepeat}`):
-    `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.wTree_repeated_surgery_eq_self`.
-  - Lemma 1.9 (`\label{lemexchange}`):
-    `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.wTree_head_reversal`,
-    `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.wTree_tail_reversal`,
-    `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.wTree_tails_exchange`,
-    `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.wTree_heads_exchange`,
-    `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.wTree_head_tail_exchange`.
-  - Example 1.11 (`\label{excalcartinpure}`):
+  - Definition 1.5, Lemma 1.6:
+    `immersedWTree_arrowIso_preserves_weldedSurgery`,
+    `weldedWTreeDiagram_arrowIso_preserves_weldedSurgery`,
+    `weldedWTreeDiagram_arrowIso_preserves_homotopySurgery`,
+    `wTreeUnion_arrowIso_preserves_surgery`, `wTree_arrowIso_preserves_surgery`.
+  - Lemma 1.8:
+    `weldedWTreeDiagram_repeated_surgery`, `wTreeUnion_repeated_remove`,
+    `wTree_repeated_surgery_eq_self`.
+  - Lemma 1.9:
+    `immersedWTree_head_reversal_welded`, `immersedWTree_tail_reversal_at_welded`,
+    `weldedBraid_head_reversal`, `weldedBraid_tail_reversal_at`,
+    `immersedWTree_tails_exchange_welded`, `immersedWTree_heads_exchange_welded`,
+    `wTreeUnion_head_reversal`, `wTreeUnion_tail_reversal_at`, `wTreeUnion_tails_exchange`,
+    `wTreeUnion_heads_exchange`, `wTreeUnion_head_tail_exchange`,
+    `wTreeUnion_tail_head_exchange`, together with `wTree_head_reversal`, `wTree_tail_reversal`,
+    `wTree_tails_exchange`, `wTree_heads_exchange`, `wTree_head_tail_exchange`.
+  - Example 1.11:
     `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.pure_generator_chi_artinRep`.
-  - Proposition 1.12 (`\label{propartininj}`):
+  - Proposition 1.12:
     `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.homotopyWelded_artinRep_injective`.
-  - Lemma 1.13 (`\label{lemsondagewelded}`):
+  - Lemma 1.13:
     `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.wTree_artinRep_fixes_nonHead`.
 -/
 
@@ -106,6 +133,33 @@ end WeldedBraids
 
 section ArrowCalculus
 
+/-- Lemma 1.6 (`WB_n`): arrow-isotopic immersed $w$-trees produce welded isotopic surgeries in
+`_root_.WeldedBraidGroup n`. -/
+theorem immersedWTree_arrowIso_preserves_weldedSurgery {n : ℕ} {T₁ T₂ : ImmersedWTree n}
+    (h : T₁.ArrowIso T₂) : T₁.weldedSurgery = T₂.weldedSurgery :=
+  ImmersedWTree.weldedSurgery_eq_of_arrowIso h
+
+/-- Lemma 1.6 (`WB_n`): arrow-isotopic welded $w$-tree diagrams have welded isotopic surgery
+results in `_root_.WeldedBraidGroup n`. -/
+theorem weldedWTreeDiagram_arrowIso_preserves_weldedSurgery {n : ℕ}
+    {D₁ D₂ : WeldedWTreeDiagram n} (h : D₁.ArrowIso D₂) :
+    D₁.weldedSurgery = D₂.weldedSurgery :=
+  WeldedWTreeDiagram.weldedSurgery_eq_of_arrowIso h
+
+/-- Lemma 1.6 (`hWB_n`): arrow-isotopic welded $w$-tree diagrams have welded link-homotopic
+surgery results in `HomotopyWeldedBraidGroup n`. -/
+theorem weldedWTreeDiagram_arrowIso_preserves_homotopySurgery {n : ℕ}
+    {D₁ D₂ : WeldedWTreeDiagram n} (h : D₁.ArrowIso D₂) :
+    D₁.homotopySurgery = D₂.homotopySurgery :=
+  WeldedWTreeDiagram.homotopySurgery_eq_of_arrowIso h
+
+/-- Lemma 1.6 (`WTreeUnion n`): replacing tree `k` in `U` by an arrow-isotopic immersed $w$-tree
+preserves `homotopySurgery` in `HomotopyWeldedBraidGroup n`. -/
+theorem wTreeUnion_arrowIso_preserves_surgery {n : ℕ} {U : WTreeUnion n} {k : ℕ}
+    (hk : k < U.trees.length) {T' : ImmersedWTree n} (h : U.trees[k].ArrowIso T') :
+    (U.replaceTreeAt k T').homotopySurgery = U.homotopySurgery :=
+  WTreeUnion.homotopySurgery_arrowIsoAt hk h
+
 /-- Two arrow-isotopic $w$-trees produce identical surgery results on any homotopy welded braid
 `β`. -/
 theorem wTree_arrowIso_preserves_surgery {n : ℕ} (β : HomotopyWeldedBraidGroup n)
@@ -113,10 +167,110 @@ theorem wTree_arrowIso_preserves_surgery {n : ℕ} (β : HomotopyWeldedBraidGrou
     WTree.surgeryOn β T₁ = WTree.surgeryOn β T₂ :=
   WTree.surgeryOn_eq_of_arrowIso β h
 
+/-- Lemma 1.8 (`WeldedWTreeDiagram n`): surgery along a repeated immersed $w$-tree does not
+change the welded link-homotopy class of the underlying welded braid diagram `D.above * D.below`.
+-/
+theorem weldedWTreeDiagram_repeated_surgery {n : ℕ} (D : WeldedWTreeDiagram n)
+    (h : D.tree.IsRepeated) :
+    D.homotopySurgery = _root_.HomotopyWeldedBraidGroup.mk n (D.above * D.below) :=
+  WeldedWTreeDiagram.homotopySurgery_eq_of_isRepeated D h
+
+/-- Lemma 1.8 (`WTreeUnion n`): removing a repeated immersed $w$-tree from a valid union
+preserves `homotopySurgery` in `HomotopyWeldedBraidGroup n`. -/
+theorem wTreeUnion_repeated_remove {n : ℕ} {U : WTreeUnion n} (hU : U.Valid) {k : ℕ}
+    (hk : k < U.trees.length) (hrep : U.trees[k].IsRepeated) :
+    (U.removeTree k).homotopySurgery = U.homotopySurgery :=
+  WTreeUnion.homotopySurgery_removeTree_of_isRepeated hU hk hrep
+
 /-- Surgery along a repeated $w$-tree does not change the welded link-homotopy class of `β`. -/
 theorem wTree_repeated_surgery_eq_self {n : ℕ} (β : HomotopyWeldedBraidGroup n) {T : WTree n}
     (h : T.IsRepeated) : WTree.surgeryOn β T = β :=
   WTree.surgeryOn_eq_self_of_isRepeated β h
+
+/-- Lemma 1.9 (`WB_n`): head reversal preserves welded surgery in `_root_.WeldedBraidGroup n`. -/
+theorem immersedWTree_head_reversal_welded {n : ℕ} (T : ImmersedWTree n) :
+    T.reverseHead.weldedSurgery = T.weldedSurgery :=
+  ImmersedWTree.weldedSurgery_reverseHead T
+
+/-- Lemma 1.9 (`WB_n`): flipping a single chosen tail `idx` preserves welded surgery in
+`_root_.WeldedBraidGroup n`. -/
+theorem immersedWTree_tail_reversal_at_welded {n : ℕ} (idx : ℕ) (T : ImmersedWTree n) :
+    (T.flipTailAt idx).weldedSurgery = T.weldedSurgery :=
+  ImmersedWTree.weldedSurgery_flipTailAt idx T
+
+/-- Lemma 1.9 (`WB_n`, diagram context): head reversal preserves welded surgery between `β₁`
+and `β₂` in `_root_.WeldedBraidGroup n`. -/
+theorem weldedBraid_head_reversal {n : ℕ} (β₁ β₂ : _root_.WeldedBraidGroup n)
+    (T : ImmersedWTree n) :
+    β₁ * T.reverseHead.weldedSurgery * β₂ = β₁ * T.weldedSurgery * β₂ := by
+  rw [ImmersedWTree.weldedSurgery_reverseHead T]
+
+/-- Lemma 1.9 (`WB_n`, diagram context): reversing a single chosen tail `idx` preserves welded
+surgery between `β₁` and `β₂` in `_root_.WeldedBraidGroup n`. -/
+theorem weldedBraid_tail_reversal_at {n : ℕ} (β₁ β₂ : _root_.WeldedBraidGroup n) (idx : ℕ)
+    (T : ImmersedWTree n) :
+    β₁ * (T.flipTailAt idx).weldedSurgery * β₂ = β₁ * T.weldedSurgery * β₂ := by
+  rw [ImmersedWTree.weldedSurgery_flipTailAt idx T]
+
+/-- Lemma 1.9 (`WB_n`): tails exchange up to welded isotopy in `_root_.WeldedBraidGroup n`. -/
+theorem immersedWTree_tails_exchange_welded {n : ℕ} {T S : ImmersedWTree n}
+    (hhead : T.head ≠ S.head) (hTS : T.head ∉ S.tails) (hST : S.head ∉ T.tails) :
+    T.weldedSurgery * S.weldedSurgery = S.weldedSurgery * T.weldedSurgery :=
+  ImmersedWTree.welded_tails_exchange hhead hTS hST
+
+/-- Lemma 1.9 (`WB_n`): heads exchange up to welded isotopy in `_root_.WeldedBraidGroup n` with
+the explicit commutator tree `ImmersedWTree.mergedTree T S`. -/
+theorem immersedWTree_heads_exchange_welded {n : ℕ} {T S : ImmersedWTree n}
+    (h : T.head = S.head) :
+    T.weldedSurgery * S.weldedSurgery =
+      S.weldedSurgery * T.weldedSurgery * (ImmersedWTree.mergedTree T S).weldedSurgery :=
+  ImmersedWTree.welded_heads_exchange h
+
+/-- Lemma 1.9 (`WTreeUnion n`): head reversal of tree `k` preserves `homotopySurgery`. -/
+theorem wTreeUnion_head_reversal {n : ℕ} {U : WTreeUnion n} {k : ℕ} (hk : k < U.trees.length) :
+    (U.reverseHeadAt k).homotopySurgery = U.homotopySurgery :=
+  WTreeUnion.homotopySurgery_reverseHeadAt hk
+
+/-- Lemma 1.9 (`WTreeUnion n`): flipping a single chosen tail `idx` of tree `k` preserves
+`homotopySurgery`. -/
+theorem wTreeUnion_tail_reversal_at {n : ℕ} {U : WTreeUnion n} {k : ℕ}
+    (hk : k < U.trees.length) (idx : ℕ) :
+    (U.flipTailAt k idx).homotopySurgery = U.homotopySurgery :=
+  WTreeUnion.homotopySurgery_flipTailAt hk idx
+
+/-- Lemma 1.9 (`WTreeUnion n`): swapping two adjacent tails on strand `s` preserves
+`homotopySurgery`. -/
+theorem wTreeUnion_tails_exchange {n : ℕ} {U : WTreeUnion n} {s : Fin n}
+    {pre : List WTreeEndpoint} {k₁ idx₁ k₂ idx₂ : ℕ} {post : List WTreeEndpoint}
+    (hstr : U.strands s = pre ++ .tail k₁ idx₁ :: .tail k₂ idx₂ :: post) :
+    (U.tailsExchange s pre k₁ idx₁ k₂ idx₂ post).homotopySurgery = U.homotopySurgery :=
+  WTreeUnion.homotopySurgery_tailsExchange hstr
+
+/-- Lemma 1.9 (`WTreeUnion n`): swapping two adjacent heads on strand `s` inserts the explicit
+commutator tree `mergedTreeMid` and preserves `homotopySurgery`. -/
+theorem wTreeUnion_heads_exchange {n : ℕ} {U : WTreeUnion n} (hU : U.Valid) {k₁ k₂ : ℕ}
+    {s : Fin n} {pre post : List WTreeEndpoint}
+    (hstr : U.strands s = pre ++ .head k₁ :: .head k₂ :: post) :
+    (U.headsExchange k₁ k₂ s pre post).homotopySurgery = U.homotopySurgery :=
+  WTreeUnion.homotopySurgery_headsExchange hU hstr
+
+/-- Lemma 1.9 (`WTreeUnion n`): commuting an adjacent head `.head k₁` past `.tail k₂ idx` on
+strand `s` inserts the explicit grafted tree `ImmersedWTree.graftTreeAt` and preserves
+`homotopySurgery`. -/
+theorem wTreeUnion_head_tail_exchange {n : ℕ} {U : WTreeUnion n} (hU : U.Valid) {k₁ k₂ idx : ℕ}
+    {s : Fin n} {pre post : List WTreeEndpoint}
+    (hstr : U.strands s = pre ++ .head k₁ :: .tail k₂ idx :: post) :
+    (U.headTailExchange k₁ k₂ idx s pre post).homotopySurgery = U.homotopySurgery :=
+  WTreeUnion.homotopySurgery_headTailExchange hU hstr
+
+/-- Lemma 1.9 (`WTreeUnion n`): commuting an adjacent tail `.tail k₂ idx` past `.head k₁` on
+strand `s` inserts `(ImmersedWTree.graftTreeAt idx T₁ T₂).twistRoot` and preserves
+`homotopySurgery`. -/
+theorem wTreeUnion_tail_head_exchange {n : ℕ} {U : WTreeUnion n} (hU : U.Valid) {k₂ idx k₁ : ℕ}
+    {s : Fin n} {pre post : List WTreeEndpoint}
+    (hstr : U.strands s = pre ++ .tail k₂ idx :: .head k₁ :: post) :
+    (U.tailHeadExchange k₂ idx k₁ s pre post).homotopySurgery = U.homotopySurgery :=
+  WTreeUnion.homotopySurgery_tailHeadExchange hU hstr
 
 /-- Head reversal: flipping the head attachment side of `T` with a compensating root twist
 preserves surgery on `β` in `HomotopyWeldedBraidGroup n`. -/
@@ -193,13 +347,18 @@ section Witnesses
 
 open ReducedFreeGroup ReducedMagnusAlg
 
+private lemma val_permHom_ofHomotopyBraid_sigma_zero :
+    (permHom 3 (ofHomotopyBraid 3 (HomotopyBraidGroup.sigma 0)) 0 : ℕ) = 1 := by
+  simp [TauCeti.BraidGroup.val_transposition_apply]
+
 /-- Non-vacuity witness on `3` strands: the image of the classical generator `sigma 0` in
 `HomotopyWeldedBraidGroup 3` is nontrivial. -/
 theorem ofHomotopyBraid_sigma_zero_ne_one_three :
     ofHomotopyBraid 3 (HomotopyBraidGroup.sigma 0) ≠ 1 := by
   intro h
   have hp := congrArg (fun g : HomotopyWeldedBraidGroup 3 ↦ (permHom 3 g 0 : ℕ)) h
-  simp [TauCeti.BraidGroup.val_transposition_apply] at hp
+  rw [val_permHom_ofHomotopyBraid_sigma_zero, map_one] at hp
+  simp at hp
 
 /-- Non-vacuity witness on `3` strands: `WTree.nontrivialDegTwoThree.surgery` is nontrivial in
 `HomotopyWeldedBraidGroup 3`. -/

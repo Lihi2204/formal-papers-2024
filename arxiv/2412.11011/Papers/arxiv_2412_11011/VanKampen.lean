@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rodrigo Santos Monteiro, "Algebraic
    Topology Without Open Sets: A Net Approach to Homotopy Theory in Limit Spaces",
-   arXiv:2412.11011 (v1), https://arxiv.org/abs/2412.11011v1. Original paper copyright (c) 2024
+   arXiv:2412.11011 (v2), https://arxiv.org/abs/2412.11011v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ Lebesgue's number lemma for convergence systems on convergence spaces, the group
 Kampen theorem expressing the fundamental groupoid `Π(X)` of a limit space as the colimit in
 `Grpd` over any intersection-closed convergence system `𝒪`, and the van Kampen proof that the
 fundamental groupoid `Π(SeqReal)` of the sequential real line is discrete for Chapter 4 of
-`arXiv:2412.11011v1` (Rodrigo Santos Monteiro).
+`arXiv:2412.11011v2` (Rodrigo Santos Monteiro).
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ fundamental groupoid `Π(SeqReal)` of the sequential real line is discrete for C
 
 ## Source correspondence
 
-- Preprint: Rodrigo Santos Monteiro, `arXiv:2412.11011v1` (`TCC-Arxiv.tex`, Chapter 4, lines
+- Preprint: Rodrigo Santos Monteiro, `arXiv:2412.11011v2` (`TCC-Arxiv.tex`, Chapter 4, lines
   2078--2208):
   - `TCC-Arxiv.tex:2085-2091`: Lemma (Lebesgue) for convergence systems (where "is contained in
     some `C ∈ 𝒞`" means `H '' A ⊆ C` for `A ⊆ K` and `C ⊆ Z`, with `[Nonempty K]` covering

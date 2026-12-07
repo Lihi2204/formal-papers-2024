@@ -28,7 +28,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# Equivalence of Multivariate and Univariate `DegSLP` (Appendix C, `obs:mdegslptodegslp`)
+# Equivalence of Multivariate and Univariate `DegSLP` (Appendix C, Observation C.1)
 
 Formalization of Appendix C of *PosSLP and Sum of Squares* (`arXiv:2403.00115`):
 `MDegSLP ≡_P DegSLP` via Kronecker specialization.
@@ -42,7 +42,7 @@ open Cslib.Complexity Turing.MultiTapeTM
 open PolySLP (encPolySLP)
 open MvSLP (encMvSLP)
 
-/-! ### Appendix C: Equivalence of Multivariate and Univariate `DegSLP` (`obs:mdegslptodegslp`) -/
+/-! ### Appendix C: Equivalence of Multivariate and Univariate `DegSLP` (Observation C.1) -/
 
 /-- Embedding a univariate `PolySLP` into a 1-variable `MvSLP` (`DegSLP ≤_P MDegSLP`). -/
 def polySLPToMvSLP (P : PolySLP) : MvSLP := ⟨1, P.gates, P.valid⟩
@@ -790,7 +790,7 @@ private theorem natDegree_mvSLPToPolySLP (P : MvSLP) :
       rw [abs_neg] at habs
       linarith
 
-/-- **Observation (`obs:mdegslptodegslp`, Appendix C)**: `MDegSLP ≤_P DegSLP`. -/
+/-- **Observation C.1 (Appendix C)**: `MDegSLP ≤_P DegSLP`. -/
 theorem mDegSLP_reduces_degSLP :
     PolyTimeReducible (encPair encMvSLP encNat) (encPair encPolySLP encNat) MDegSLP DegSLP := by
   have hcomp : ComputableInPolyTime mvSLPToPolySLP encMvSLP encPolySLP := by
@@ -915,7 +915,7 @@ theorem mDegSLP_reduces_degSLP :
   change P.eval.totalDegree ≤ d ↔ (mvSLPToPolySLP P).eval.natDegree ≤ d
   rw [natDegree_mvSLPToPolySLP]
 
-/-- **Observation (`obs:mdegslptodegslp`, Appendix C)**:
+/-- **Observation C.1 (Appendix C)**:
 `MDegSLP` and `DegSLP` are equivalent under deterministic polynomial-time many-one reductions. -/
 theorem mDegSLP_equiv_degSLP :
     PolyTimeReducible (encPair encMvSLP encNat) (encPair encPolySLP encNat) MDegSLP DegSLP ∧

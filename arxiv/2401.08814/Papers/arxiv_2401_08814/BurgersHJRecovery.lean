@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Uditnarayan Kouskiya and Amit Acharya,
    "Inviscid Burgers as a degenerate elliptic problem", arXiv:2401.08814 (2024-01-16),
-   https://arxiv.org/abs/2401.08814v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2401.08814v6. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4 (licensed under Apache-2.0); no
@@ -20,7 +20,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 
 First variation, 2D integration by parts, Euler–Lagrange recovery (including natural boundary
 conditions), the Burgers differentiation bridge, and a concrete dual solution witness for Kouskiya
-and Acharya (`arXiv:2401.08814v1`), building on `BurgersHJDual` under standard Lean axioms.
+and Acharya (`arXiv:2401.08814v6`), building on `BurgersHJDual` under standard Lean axioms.
 
 ## Main declarations
 * `viscousBurgersHJWeakResidual`, `burgersHJWeakResidual`, `hasDerivAt_viscousBurgersHJDualAction`,
@@ -34,7 +34,7 @@ and Acharya (`arXiv:2401.08814v1`), building on `BurgersHJDual` under standard L
 * `hjWitnessSolY`, `hjWitnessSolU`, `hjWitnessDualLam`, `hjWitnessDualGam`, `hjWitnessBaseY`,
   `hjWitnessBaseU`, `hj_dual_solution_witness`: concrete dual solution witness on $(0, 1)^2$.
 
-## Source correspondence (`main.tex`, `arXiv:2401.08814v1`)
+## Source correspondence (`main.tex`, `arXiv:2401.08814v6`)
 - `\label{eq:HJ_original}` (Sec. 3): `isClassicalViscousBurgersOn_partialX_of_hj`,
   `isClassicalConservationSolution_partialX_of_hj`, `hjResidual_const_x_of_viscousBurgers`,
   `hjResidual_const_x_of_inviscidBurgers`.

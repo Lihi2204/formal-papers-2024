@@ -24,7 +24,8 @@ sources:
     year: 2024
     url: "https://arxiv.org/abs/2407.13713v1"
     source_category: "arxiv"
-    arxiv: "2407.13713v1"
+    arxiv: "2407.13713"
+    arxiv_version: "v1"
     submitted_date: "2024-07-18"
     doi: "10.1016/j.laa.2020.12.032"
     venue: "Linear Algebra and its Applications"

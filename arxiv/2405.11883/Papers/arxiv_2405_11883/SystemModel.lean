@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tianya Li, Yongpeng Wu, Junyuan Gao, Wenjun
    Zhang, Xiang-Gen Xia, Derrick Wing Kwan Ng, Chengshan Xiao, "Asynchronous MIMO-OFDM Massive
-   Unsourced Random Access with Codeword Collisions", arXiv:2405.11883 (v1),
+   Unsourced Random Access with Codeword Collisions", arXiv:2405.11883 (v2),
    https://arxiv.org/abs/2405.11883. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
 
 Formalization of the asynchronous MIMO-OFDM system model in Section 2 of Tianya Li et al.,
 "Asynchronous MIMO-OFDM Massive Unsourced Random Access with Codeword Collisions"
-(`arXiv:2405.11883v1`), using standard Lean axioms only (`propext`, `Classical.choice`,
+(`arXiv:2405.11883v2`), using standard Lean axioms only (`propext`, `Classical.choice`,
 `Quot.sound`).
 
 ## Source correspondence (`main.tex`, ll. 109–163)

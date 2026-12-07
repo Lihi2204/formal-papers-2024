@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohamed Elfiatoure, Mohammadali Mohammadi,
    Hien Quoc Ngo, Hyundong Shin, Michail Matthaiou, "Multiple-Target Detection in Cell-Free
-   Massive MIMO-Assisted ISAC", arXiv:2404.17263 (v1), https://arxiv.org/abs/2404.17263.
+   Massive MIMO-Assisted ISAC", arXiv:2404.17263 (v2), https://arxiv.org/abs/2404.17263.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -51,7 +51,7 @@ laws and joint mutual independence are proved in `Papers.arxiv_2404_17263.Uplink
 
 ## Source correspondence
 
-- `Final.tex` (`arXiv:2404.17263v1`), Section II-A (`L498–504`):
+- `Final.tex` (`arXiv:2404.17263v2`), Section II-A (`L498–504`):
   Rayleigh fading `g_{mk} = √β_{mk} h_{mk}`, orthogonal pilots `τ_t ≥ K`, MMSE channel estimate
   `ĝ_{mk}`, estimation error `g̃_{mk}`, and LMMSE optimality.
 

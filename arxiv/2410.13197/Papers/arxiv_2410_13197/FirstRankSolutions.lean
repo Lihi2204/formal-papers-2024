@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: O. V. Kaptsov, "Representation of Linear
-   Waves in Inhomogeneous Media", arXiv:2410.13197 (v1), https://arxiv.org/abs/2410.13197v1.
+   Waves in Inhomogeneous Media", arXiv:2410.13197 (v2), https://arxiv.org/abs/2410.13197v2.
    Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -25,7 +25,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 # First-Rank Wave Solutions and Generalized Euler Equations
 
 Formalization of Section 3 (first-rank solutions) of O. V. Kaptsov, *Representation of Linear
-Waves in Inhomogeneous Media* (`arXiv:2410.13197v1`, lines 69–77 and 179–247): characteristic
+Waves in Inhomogeneous Media* (`arXiv:2410.13197v2`, lines 69–77 and 179–247): characteristic
 coordinates, equation `\label{ua}`, rank-1 ansatz and ODE systems, integration, explicit
 $m = m_1 = 0$ solutions, and generalized Euler wave equations
 including Euler's $x^{8/3}$ and $x^{4/3}$ cases.
@@ -52,7 +52,7 @@ including Euler's $x^{8/3}$ and $x^{4/3}$ cases.
 
 ## Source correspondence
 
-* `main.tex`, lines 69–77 and 179–247: `\label{I12}`, `\label{GenEuler}` (`arXiv:2410.13197v1`).
+* `main.tex`, lines 69–77 and 179–247: `\label{I12}`, `\label{GenEuler}` (`arXiv:2410.13197v2`).
 
 ## Formalization Notes
 

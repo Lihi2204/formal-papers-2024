@@ -15,14 +15,14 @@ public import Papers.arxiv_2411_08796.MarkovPreliminaries.Basic
 /-!
 # Dynkin's Formula and Pathwise Hitting Without Negative Jumps
 
-This module formalizes Section 2.5 (lines 440–455, `\eqref{eq:dynFormMarkov}`) of Fabián Crocce
+This module formalizes Section 2.5 (lines 440–455, `Eq. (8)`) of Fabián Crocce
 and Ernesto Mordecki, *"Optimal stopping for Markov processes with positive jumps"*
 (`arXiv:2411.08796v1`):
 
 * `Papers.«arxiv-2411.08796».IsStandardMarkovProcess.lintegral_greenMeasure_eq_preTau_add_postTau`
   and `Papers.«arxiv-2411.08796».IsStandardMarkovProcess.dynkin_formula_resolvent`: strong Markov
   splitting of the α-Green measure at a stopping time `τ` and Dynkin's resolvent formula
-  (`\eqref{eq:dynFormMarkov}`).
+  (`Eq. (8)`).
 * `Papers.«arxiv-2411.08796».HasNoNegativeJumps`,
   `ProbabilityTheory.le_stoppedValue_hittingAfter_Ici_of_isRightContinuous`,
   `ProbabilityTheory.le_stoppedValue_hittingAfter_Ioi_of_isRightContinuous`,
@@ -36,7 +36,7 @@ and Ernesto Mordecki, *"Optimal stopping for Markov processes with positive jump
   lines 440–455).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set TopologicalSpace
 open scoped ENNReal NNReal Topology
@@ -281,7 +281,7 @@ theorem lintegral_greenMeasure_eq_preTau_add_postTau (hM : IsStandardMarkovProce
   · rw [indicator_of_mem hω]
   · rw [indicator_of_notMem hω, not_not.mp hω, expNegDiscount_top, ENNReal.ofReal_zero, zero_mul]
 
-/-- **Dynkin's formula for α-resolvents (`\eqref{eq:dynFormMarkov}`, line 442)**. -/
+/-- **Dynkin's formula for α-resolvents (`Eq. (8)`, line 442)**. -/
 theorem dynkin_formula_resolvent (hM : IsStandardMarkovProcess ℱ P X) {α : ℝ} (hα : 0 < α)
     {h : ℝ → ℝ} (hh : Measurable h)
     (hint : ∀ y : ℝ, Integrable h (greenMeasure P X α y))
@@ -574,7 +574,7 @@ theorem hasNoNegativeJumps_def {Ω : Type*} (X : ℝ≥0 → Ω → ℝ) :
     HasNoNegativeJumps X ↔
       ∀ ω : Ω, IsSpectrallyPositivePath (fun t : ℝ ↦ X t.toNNReal ω) := Iff.rfl
 
-@[simp, grind =] theorem hasNoNegativeJumps_iff {Ω : Type*} {X : ℝ≥0 → Ω → ℝ} :
+@[grind =] theorem hasNoNegativeJumps_iff {Ω : Type*} {X : ℝ≥0 → Ω → ℝ} :
     HasNoNegativeJumps X ↔
       ∀ ω : Ω, IsSpectrallyPositivePath (fun t : ℝ ↦ X t.toNNReal ω) := Iff.rfl
 

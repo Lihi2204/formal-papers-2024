@@ -43,10 +43,10 @@ Two-Point Flux-Approximation (TPFA) system matrix on structured `Nx × Ny × Nz`
   Proposition 3.3 in explicit `PosDef.spectralCond`, `Matrix.l2CondNumber`, `precondCondNumber 1`,
   and universal-constant existential forms, plus a heterogeneous `2 × 2 × 2` witness.
 
-## Source correspondence & errata
-* `main-text.tex` (`arXiv:2404.02433`, Section 3.2, lines
-  534–583): Proposition 3.3 and every step of its proof (establishing the
-  lower bound `\ge c_4 |\mathtt{p}^*|^2` in `two_le_refBilinear_unitReference_unitCornerIndicator`
+## Source correspondence
+* `main-text.tex` (`arXiv:2404.02433v1`, Section 3.2, lines 534–583):
+  Proposition 3.3 and every step of its proof (establishing the lower bound
+  `\ge c_4 |\mathtt{p}^*|^2` in `two_le_refBilinear_unitReference_unitCornerIndicator`
   where line 550's proof prose prints `\le c_4`).
 * Source discrepancies: None in Proposition 3.3's statement.
 -/

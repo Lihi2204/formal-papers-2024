@@ -2,7 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Itzhaki, "Asymptotically Optimal
-   Representation of Palindromic Structure", arXiv:2410.09984, https://arxiv.org/abs/2410.09984.
+   Representation of Palindromic Structure", arXiv:2410.09984v3,
+   https://arxiv.org/abs/2410.09984v3.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +28,7 @@ import Mathlib.Tactic.Linarith
 
 Formalization of Section 3 (`Entropy of Manacher's Array`, `main.tex:237-355`) of
 Michael Itzhaki, *Asymptotically Optimal Representation of Palindromic Structure*
-(`arXiv:2410.09984`).
+(`arXiv:2410.09984v3`).
 
 ## Main definitions
 
@@ -39,6 +40,8 @@ Michael Itzhaki, *Asymptotically Optimal Representation of Palindromic Structure
 * `Papers.«arxiv-2410.09984».encodeManacherBits`, `decodeManacherBits`: `O(n)`-bit Elias-gamma
   bitstring representation of the Manacher array (`≤ 5 * n` bits) using
   `Cslib.BitString.eliasGamma`.
+* `Papers.«arxiv-2410.09984».encodeManacherBitsSteps`, `decodeManacherBitsSteps`: end-to-end
+  operation counts including both diff-array conversion and Elias-gamma bit-packing/unpacking.
 
 ## Main results
 
@@ -55,9 +58,11 @@ Michael Itzhaki, *Asymptotically Optimal Representation of Palindromic Structure
 * `Papers.«arxiv-2410.09984».decodeManacherBits_encodeManacherBits`,
   `Papers.«arxiv-2410.09984».length_encodeManacherBits_le`,
   `Papers.«arxiv-2410.09984».encodeManacherSteps_le`,
-  `Papers.«arxiv-2410.09984».decodeManacherSteps_le`: Lemma 3.4 (`l:compact-man`,
+  `Papers.«arxiv-2410.09984».decodeManacherSteps_le`,
+  `Papers.«arxiv-2410.09984».encodeManacherBitsSteps_le`,
+  `Papers.«arxiv-2410.09984».decodeManacherBitsSteps_le`: Lemma 3.4 (`l:compact-man`,
   `main.tex:286-352`): lossless `O(n)`-bit (`≤ 5 * n` bits) representation with linear-time
-  encoding and decoding.
+  encoding and decoding (including Elias-gamma bit-packing/unpacking).
 -/
 
 public section
@@ -1400,6 +1405,89 @@ theorem length_encodeManacherBits_le {α : Type*} [DecidableEq α] (w : Array α
   have ⟨hlen, hsum⟩ := length_and_sum_encodeManacherDiffs w
   have hle := length_encodeGammaList_le (encodeManacherDiffs (manacher w))
   simp only [encodeManacherBits]
+  omega
+
+/-- Number of bit-emission steps performed by `encodeGammaList ds`. -/
+def encodeGammaListSteps : List ℕ → ℕ
+  | [] => 0
+  | d :: ds => (eliasGamma (d + 1)).length + encodeGammaListSteps ds
+
+private theorem encodeGammaListSteps_eq_length (ds : List ℕ) :
+    encodeGammaListSteps ds = (encodeGammaList ds).length := by
+  induction ds with
+  | nil => rfl
+  | cons d ds ih =>
+    simp only [encodeGammaListSteps, encodeGammaList, List.flatMap_cons, List.length_append, ih]
+
+private def decodeGammaListStepsFuel : ℕ → List Bool → ℕ
+  | 0, _ => 0
+  | _ + 1, [] => 0
+  | fuel + 1, b :: bs =>
+    let bits := b :: bs
+    let k := (bits.takeWhile (fun x ↦ !x)).length
+    (2 * k + 1) + decodeGammaListStepsFuel fuel (bits.drop (2 * k + 1))
+
+/-- Number of bit-inspection steps performed by `decodeGammaList bits`. -/
+def decodeGammaListSteps (bits : List Bool) : ℕ :=
+  decodeGammaListStepsFuel bits.length bits
+
+theorem decodeGammaListSteps_encodeGammaList (ds : List ℕ) :
+    decodeGammaListSteps (encodeGammaList ds) = (encodeGammaList ds).length := by
+  have haux : ∀ (l : List ℕ) (fuel : ℕ), (encodeGammaList l).length ≤ fuel →
+      decodeGammaListStepsFuel fuel (encodeGammaList l) = (encodeGammaList l).length := by
+    intro l
+    induction l with
+    | nil =>
+      intro fuel _
+      cases fuel <;> rfl
+    | cons d ds ih =>
+      intro fuel hfuel
+      simp only [encodeGammaList, List.flatMap_cons] at hfuel ⊢
+      have hlen_g : (eliasGamma (d + 1)).length = 2 * Nat.log 2 (d + 1) + 1 :=
+        length_eliasGamma (d + 1)
+      have hlen_app :
+          (eliasGamma (d + 1) ++ ds.flatMap (fun d ↦ eliasGamma (d + 1))).length =
+            2 * Nat.log 2 (d + 1) + 1 + (ds.flatMap (fun d ↦ eliasGamma (d + 1))).length := by
+        rw [List.length_append, hlen_g]
+      have hfuel_pos : fuel ≠ 0 := by omega
+      obtain ⟨f, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hfuel_pos
+      cases hcons : eliasGamma (d + 1) ++ ds.flatMap (fun d ↦ eliasGamma (d + 1)) with
+      | nil => exact (eliasGamma_ne_nil (d + 1) (List.append_eq_nil_iff.mp hcons).1).elim
+      | cons b bs =>
+        simp only [decodeGammaListStepsFuel, ← hcons]
+        rw [takeWhile_not_eliasGamma_append (d + 1), ← hlen_g, List.drop_left, List.length_append]
+        congr 1
+        exact ih f (by simpa only [encodeGammaList] using
+          (show (ds.flatMap (fun d ↦ eliasGamma (d + 1))).length ≤ f by omega))
+  exact haux ds (encodeGammaList ds).length le_rfl
+
+/-- Total encoding steps for `encodeManacherBits` (diff computation + Elias-gamma bit-packing). -/
+def encodeManacherBitsSteps (rad : Array ℕ) : ℕ :=
+  encodeManacherSteps rad + encodeGammaListSteps (encodeManacherDiffs rad)
+
+/-- Total decoding steps for `decodeManacherBits` (Elias-gamma bit-unpacking + Algorithm 1). -/
+def decodeManacherBitsSteps (bits : List Bool) : ℕ :=
+  decodeGammaListSteps bits + decodeManacherSteps (decodeGammaList bits)
+
+/-- **Lemma 3.4 (End-to-end linear encoding time)**: computing `encodeManacherBits (manacher w)`
+takes at most `8 * w.size + 1` steps (`O(n)`), including Elias-gamma bit-packing. -/
+theorem encodeManacherBitsSteps_le {α : Type*} [DecidableEq α] (w : Array α) :
+    encodeManacherBitsSteps (manacher w) ≤ 8 * w.size + 1 := by
+  simp only [encodeManacherBitsSteps, encodeGammaListSteps_eq_length]
+  have h1 := encodeManacherSteps_le w
+  have h2 := length_encodeManacherBits_le w
+  simp only [encodeManacherBits] at h2
+  omega
+
+/-- **Lemma 3.4 (End-to-end linear decoding time)**: decoding `encodeManacherBits (manacher w)`
+takes at most `8 * w.size` steps (`O(n)`), including Elias-gamma bit-unpacking. -/
+theorem decodeManacherBitsSteps_le {α : Type*} [DecidableEq α] (w : Array α) :
+    decodeManacherBitsSteps (encodeManacherBits (manacher w)) ≤ 8 * w.size := by
+  simp only [decodeManacherBitsSteps, encodeManacherBits, decodeGammaListSteps_encodeGammaList,
+    decodeGammaList_encodeGammaList]
+  have h1 := length_encodeManacherBits_le w
+  have h2 := decodeManacherSteps_le w
+  simp only [encodeManacherBits] at h1
   omega
 
 end Papers.arxiv_2410_09984

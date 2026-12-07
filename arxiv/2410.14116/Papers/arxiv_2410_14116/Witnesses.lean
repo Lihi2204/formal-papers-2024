@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yichen Zhou, Yanglei Song, Serdar Yüksel,
    "Robustness to Model Approximation, Model Learning From Data, and Sample Complexity in
-   Wasserstein Regular MDPs", arXiv:2410.14116 (v1), https://arxiv.org/abs/2410.14116v1. Original
+   Wasserstein Regular MDPs", arXiv:2410.14116 (v6), https://arxiv.org/abs/2410.14116v6. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -59,7 +59,7 @@ Verification module under standard Lean axioms containing:
 
 ## Source correspondence & errata
 
-Corresponds to `ZSYModelApproximation.tex` (`arXiv:2410.14116v1`),
+Corresponds to `ZSYModelApproximation.tex` (`arXiv:2410.14116v6`),
 Sections 1.4, 2.1, 2.4, 3.1, 3.2, and 4. Formally witnesses the
 $M = 1, |\mathbb{U}| = 1$ boundary discrepancy in Lemma 3.3(1).
 -/

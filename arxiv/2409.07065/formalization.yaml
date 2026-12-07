@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2409.07065"
     source_category: "arxiv"
     arxiv: "2409.07065"
-    arxiv_version: "v3"
+    arxiv_version: "v2"
     submitted_date: "2025-06-22"
     updated_date: "2025-11-04"
     doi: "10.25088/ComplexSystems.34.3.259"

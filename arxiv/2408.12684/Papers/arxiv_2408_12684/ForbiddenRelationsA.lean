@@ -36,10 +36,10 @@ standard Lean axioms.
 
 ## Source correspondence
 
-- Section 4 (`arXiv:2408.12684v1`, lines 540–603, 656–659): Lemma 4.1(a) (`\label{lemma2}`,
-  eq. `\label{f1}`) and Theorem 4.1(a).
+- Section 4 (`arXiv:2408.12684v1`, lines 540–603, 656–659): Lemma 4.1(a) (Eq. (21)) and
+  Theorem 4.1(a).
 - Section 1 (`arXiv:2408.12684v1`, lines 112–117): failure of the first forbidden relation
-  `\label{rel8}` in $VB_n$.
+  (Eq. (9)) in $VB_n$.
 
 ## Formalization Notes
 
@@ -616,7 +616,7 @@ theorem theta_opT_opS_opS_ne_a (K : Type*) [Field K] {n : ℕ} {i j : Fin (n - 1
           (opS_mem_thetaGroup K n i)) (opT_mem_thetaGroup K n j)⟩ :=
   fun h ↦ opT_opS_opS_ne_a K hij (congrArg Subtype.val h)
 
-/-- The first forbidden relation (`\label{rel8}`: $\rho_i \sigma_{i+1} \sigma_i =
+/-- The first forbidden relation (Eq. (9): $\rho_i \sigma_{i+1} \sigma_i =
 \sigma_{i+1} \sigma_i \rho_{i+1}$) does not hold in `Braid.VirtualBraidGroup n` when
 `i.1 + 1 = j.1`. -/
 theorem vb_forbidden_rel8_ne {n : ℕ} {i j : Fin (n - 1)} (hij : i.1 + 1 = j.1) :

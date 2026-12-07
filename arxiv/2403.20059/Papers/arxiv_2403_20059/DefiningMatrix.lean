@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marco Calderini, Roberto Civino, Riccardo
    Invernizzi, "Optimal s-boxes against alternative operations and linear propagation",
-   arXiv:2403.20059 (v1), https://arxiv.org/abs/2403.20059, DOI:
+   arXiv:2403.20059 (v3), https://arxiv.org/abs/2403.20059, DOI:
    https://doi.org/10.1016/j.disc.2025.114870. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 This module formalizes the coordinate representation of regular elementary abelian
 $2$-subgroups on $\mathbb{F}_2^n$, the defining matrix $\Theta_\circ$, Theorem `thm:theta`, and
 the coordinate items of Proposition `prop:info_prod` from Calderini, Civino, and Invernizzi
-(*Optimal s-boxes against alternative operations and linear propagation*, `arXiv:2403.20059v1`,
+(*Optimal s-boxes against alternative operations and linear propagation*, `arXiv:2403.20059v3`,
 Section 1.1 and Section 1.2):
 
 1. **Coordinate vectors, row-vector `GL` action & canonical weak-key subspace**: `Vec`,

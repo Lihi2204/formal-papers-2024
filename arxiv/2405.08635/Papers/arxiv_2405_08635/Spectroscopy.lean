@@ -81,27 +81,27 @@ spectroscopy* (`arXiv:2405.08635v1`):
   - Eq. (4.7) (line 754) and Algorithm 3 (lines 788–802):
     `tasForwardOp_eq_of_two_stage`, `two_stage_iff_tasForwardOp_eq_of_injective`, `nfQuadModel`,
     `nfQuadModel_le_zero_of_isMinOn`, `nfPixelStep`, `nfPixelStep_sq_sub_le`.
-  - Eqs. (4.8)–(4.13) (Remark 2, lines 822–860):
+  - Eqs. (4.8)–(4.12) (Remark 2, lines 822–860):
     `positiveOrthant`, `positiveOrthant_subset_nonzeroVec`, `isOpen_positiveOrthant`,
     `boltzmannBetaTilde`, `boltzmannBeta`, `boltzmannBeta_eq_pixelAbsorptionOp`, `boltzmannRatio`,
     `boltzmannBetaTilde_mem_positiveOrthant`, `boltzmannBeta_mem_positiveOrthant`,
     `boltzmannRatio_mem_positiveOrthant`, `isDiagLinearSecond_boltzmannBeta`,
     `ratioOp_boltzmannBetaTilde_eq_boltzmannRatio`.
-  - Lemma 4.1 (Eqs. (4.14)–(4.18), lines 865–898):
+  - Lemma 4.1 (Eqs. (4.13)–(4.17), lines 865–898):
     `tasTempResidual`, `tasTempObj`, `deriv_boltzmannRatio_scalar`,
     `lineDeriv_boltzmannRatio_coord`, `differentiableAt_tasTempObj`, `gradient_tasTempObj`,
     `inner_gradient_tasTempObj`, `isDescentDirection_tasTempObj`, `isDescentPairOn_boltzmannRatio`,
     `not_isDescentDirection_tasTempObj_at_solution_fin2`,
     `not_isDescentDirection_tasTempObj_of_tied_min_fin2`,
     `boltzmannRatio_deriv_ne_double_prefactor`.
-  - Lemma 4.2 (Eqs. (4.19)–(4.22), lines 899–923): `tasConcResidual`, `tasConcObj`,
+  - Lemma 4.2 (Eqs. (4.18)–(4.21), lines 899–923): `tasConcResidual`, `tasConcObj`,
     `differentiableAt_tasConcObj`, `gradient_tasConcObj`, `inner_gradient_tasConcObj`,
     `isDescentDirection_tasConcObj`, `isDescentDirection_tasConcObj_boltzmannBetaTilde`,
     `isDescentPair_diagLin_of_mem_positiveOrthant`, `isRatioDescentFamilyOn_boltzmannBeta`,
     `not_isDescentDirection_tasConcObj_at_solution_fin2`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped Topology
@@ -113,6 +113,7 @@ namespace Papers.arxiv_2405_08635
 section BeerLambertAndForwardModel
 
 /-- Logarithmic Beer–Lambert absorbance $\ln(I_0 / I_t)$ for incident/transmitted intensities. -/
+@[expose]
 noncomputable def beerLambertAbsorbance (I0 It : ℝ) : ℝ := Real.log (I0 / It)
 
 /-- Function-level definitional equality for `beerLambertAbsorbance`. -/
@@ -136,6 +137,7 @@ theorem exp_neg_beerLambertAbsorbance {I0 It : ℝ} (hI0 : 0 < I0) (hIt : 0 < It
   rw [beerLambertAbsorbance_apply, Real.exp_neg, Real.exp_log (div_pos hI0 hIt), inv_div]
 
 /-- Continuous Beer–Lambert line-of-sight integral $\int_0^L P S(x(s)) y(s)\,ds$. -/
+@[expose]
 noncomputable def beerLambertIntegral (P : ℝ) (S : ℝ → ℝ) (x y : ℝ → ℝ) (L : ℝ) : ℝ :=
   ∫ s in (0 : ℝ)..L, P * S (x s) * y s
 
@@ -153,6 +155,7 @@ theorem beerLambertIntegral_const (P : ℝ) (S : ℝ → ℝ) (x₀ y₀ L : ℝ
   rw [beerLambertIntegral_apply, intervalIntegral.integral_const, sub_zero, smul_eq_mul]; ring
 
 /-- Pixelwise absorption coefficient operator evaluating $\alpha_k(x_j, y_j)$ at each pixel $j$. -/
+@[expose]
 def pixelAbsorptionOp {M W : ℕ} (α : Fin W → ℝ × ℝ → ℝ) (k : Fin W)
     (p : EuclideanSpace ℝ (Fin M) × EuclideanSpace ℝ (Fin M)) : EuclideanSpace ℝ (Fin M) :=
   (WithLp.equiv 2 (Fin M → ℝ)).symm fun j ↦ α k (p.1 j, p.2 j)
@@ -168,6 +171,7 @@ theorem pixelAbsorptionOp_def {M W : ℕ} (α : Fin W → ℝ × ℝ → ℝ) (k
 
 /-- Discretized TAS forward operator $L \alpha_k(x, y) \in \mathbb{R}^N$ via chord-length matrix
 $L \in \mathbb{R}^{N \times M}$. -/
+@[expose]
 noncomputable def tasForwardOp {M N W : ℕ} (L : Matrix (Fin N) (Fin M) ℝ)
     (α : Fin W → ℝ × ℝ → ℝ) (k : Fin W)
     (p : EuclideanSpace ℝ (Fin M) × EuclideanSpace ℝ (Fin M)) : EuclideanSpace ℝ (Fin N) :=
@@ -207,6 +211,7 @@ section NonlinearAndLinearTAS
 
 /-- Coupled least-squares objective $\frac{1}{2} \sum_k \|b^k - L \alpha_k(x, y)\|^2$ of nonlinear
 TAS. -/
+@[expose]
 noncomputable def nonlinearTasObj {M N W : ℕ} (L : Matrix (Fin N) (Fin M) ℝ)
     (α : Fin W → ℝ × ℝ → ℝ) (b : Fin W → EuclideanSpace ℝ (Fin N))
     (p : EuclideanSpace ℝ (Fin M) × EuclideanSpace ℝ (Fin M)) : ℝ :=
@@ -273,6 +278,7 @@ theorem two_stage_iff_tasForwardOp_eq_of_injective {M N W : ℕ} {L : Matrix (Fi
 
 /-- Local quadratic trust-region model $\frac{1}{2} \langle s, H s \rangle + \langle g, s \rangle$
 of the pixelwise Nonlinear Fitting (NF) method. -/
+@[expose]
 noncomputable def nfQuadModel (g : EuclideanSpace ℝ (Fin 2)) (H : Matrix (Fin 2) (Fin 2) ℝ)
     (s : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   (1 / 2 : ℝ) * inner ℝ s (Matrix.toEuclideanLin H s) + inner ℝ g s
@@ -300,6 +306,7 @@ theorem nfQuadModel_le_zero_of_isMinOn {g : EuclideanSpace ℝ (Fin 2)}
 
 /-- Pixelwise NF step-acceptance update accepting $(x_j + s_0, y_j + s_1)$ iff it strictly reduces
 $(a_j^k - \alpha_k(\cdot))^2$. -/
+@[expose]
 noncomputable def nfPixelStep (αk : ℝ × ℝ → ℝ) (ajk : ℝ) (p : ℝ × ℝ)
     (s : EuclideanSpace ℝ (Fin 2)) : ℝ × ℝ :=
   if (ajk - αk (p.1 + s 0, p.2 + s 1)) ^ 2 < (ajk - αk p) ^ 2 then (p.1 + s 0, p.2 + s 1) else p
@@ -330,6 +337,7 @@ section BoltzmannOperators
 
 /-- The strictly positive orthant $\mathbb{R}_{++}^M = \{x \mid \forall j,\, 0 < x_j\}$ of
 `EuclideanSpace ℝ (Fin M)`. -/
+@[expose]
 def positiveOrthant (M : ℕ) : Set (EuclideanSpace ℝ (Fin M)) := {x | ∀ j, 0 < x j}
 
 /-- Definitional characterization of `positiveOrthant`. -/
@@ -352,6 +360,7 @@ theorem isOpen_positiveOrthant (M : ℕ) : IsOpen (positiveOrthant M) := by
 
 /-- Boltzmann/Arrhenius temperature-dependent absorption factor
 $(\widetilde{\beta}_k(x))_j = P S_k \exp(-E_k (x_j^{-1} - T_0^{-1}))$. -/
+@[expose]
 noncomputable def boltzmannBetaTilde {M W : ℕ} (P : ℝ) (S E : Fin W → ℝ) (T0 : ℝ)
     (k : Fin W) (x : EuclideanSpace ℝ (Fin M)) : EuclideanSpace ℝ (Fin M) :=
   (WithLp.equiv 2 (Fin M → ℝ)).symm fun j ↦ P * S k * Real.exp (-E k * ((x j)⁻¹ - T0⁻¹))
@@ -377,6 +386,7 @@ theorem boltzmannBetaTilde_mem_positiveOrthant {M W : ℕ} {P : ℝ} {S : Fin W 
 
 /-- Coupled Boltzmann/Arrhenius TAS absorption operator
 $\beta_k(x, y) = \mathrm{diag}(\widetilde{\beta}_k(x)) y$. -/
+@[expose]
 noncomputable def boltzmannBeta {M W : ℕ} (P : ℝ) (S E : Fin W → ℝ) (T0 : ℝ) (k : Fin W)
     (p : EuclideanSpace ℝ (Fin M) × EuclideanSpace ℝ (Fin M)) : EuclideanSpace ℝ (Fin M) :=
   diagLin (boltzmannBetaTilde P S E T0 k p.1) p.2
@@ -421,6 +431,7 @@ theorem isDiagLinearSecond_boltzmannBeta (M : ℕ) {W : ℕ} {P : ℝ} {S : Fin 
 
 /-- Pivot-normalized Boltzmann ratio operator
 $(f_k(x))_j = \frac{S_k}{S_t} \exp(-(E_k - E_t)(x_j^{-1} - T_0^{-1}))$. -/
+@[expose]
 noncomputable def boltzmannRatio {M W : ℕ} (S E : Fin W → ℝ) (T0 : ℝ) (t k : Fin W)
     (x : EuclideanSpace ℝ (Fin M)) : EuclideanSpace ℝ (Fin M) :=
   (WithLp.equiv 2 (Fin M → ℝ)).symm fun j ↦
@@ -540,6 +551,7 @@ end Helpers
 section TemperatureDescent
 
 /-- Temperature-step residual vector $v^k(\bar{x}) = \mathrm{diag}(a^t)^{-1} a^k - f_k(\bar{x})$. -/
+@[expose]
 noncomputable def tasTempResidual {M W : ℕ} (a : Fin W → EuclideanSpace ℝ (Fin M))
     (S E : Fin W → ℝ) (T0 : ℝ) (t k : Fin W)
     (xBar : EuclideanSpace ℝ (Fin M)) : EuclideanSpace ℝ (Fin M) :=
@@ -557,6 +569,7 @@ theorem tasTempResidual_def {M W : ℕ} (a : Fin W → EuclideanSpace ℝ (Fin M
 
 /-- Temperature ratio least-squares objective
 $g_k(x) = \frac{1}{2} \|f_k(x) - \mathrm{diag}(a^t)^{-1} a^k\|^2$. -/
+@[expose]
 noncomputable def tasTempObj {M W : ℕ} (a : Fin W → EuclideanSpace ℝ (Fin M))
     (S E : Fin W → ℝ) (T0 : ℝ) (t k : Fin W) (x : EuclideanSpace ℝ (Fin M)) : ℝ :=
   residualLeastSquares (boltzmannRatio S E T0 t k) (ratioTarget a t k) x
@@ -787,6 +800,7 @@ section ConcentrationDescentAndBenchmark
 
 /-- Concentration-step residual vector
 $w^k(\bar{x}, \bar{y}) = a^k - \mathrm{diag}(\widetilde{\beta}_k(\bar{x})) \bar{y}$. -/
+@[expose]
 noncomputable def tasConcResidual {M W : ℕ}
     (βTilde : Fin W → EuclideanSpace ℝ (Fin M) → EuclideanSpace ℝ (Fin M))
     (a : Fin W → EuclideanSpace ℝ (Fin M)) (k : Fin W)
@@ -809,6 +823,7 @@ theorem tasConcResidual_def {M W : ℕ}
 /-- Concentration least-squares objective
 $h_k(y) = \frac{1}{2} \|a^k - \mathrm{diag}(\widetilde{\beta}_k(\bar{x})) y\|^2$ at fixed
 $\bar{x}$. -/
+@[expose]
 noncomputable def tasConcObj {M W : ℕ}
     (βTilde : Fin W → EuclideanSpace ℝ (Fin M) → EuclideanSpace ℝ (Fin M))
     (a : Fin W → EuclideanSpace ℝ (Fin M)) (k : Fin W)

@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julia Liebert, Federico Castillo,
    Jean-Philippe Labbé, Tomasz Maciazek, Christian Schilling, "Solving one-body ensemble
-   N-representability problems with spin", arXiv:2412.01805 (v1),
-   https://arxiv.org/abs/2412.01805v1, DOI: https://doi.org/10.22331/q-2025-12-02-1921. Original
+   N-representability problems with spin", arXiv:2412.01805 (v2),
+   https://arxiv.org/abs/2412.01805v2, DOI: https://doi.org/10.22331/q-2025-12-02-1921. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,14 +28,14 @@ import TauCeti.Analysis.Matrix.Spectrum
 # Equivalence of the Orbital 1RDM Spectral Set and the Lineup Polytope
 
 Formalization of Sections 2.2, 3.1–3.2, and Figure 2 of Liebert–Castillo–Labbé–Maciazek–Schilling
-(`arXiv:2412.01805v1`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+(`arXiv:2412.01805v2`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Zero-padded ensemble weights (`zeroPadWeights`)**: embedding a length-`r` weight vector `w`
    into `Fin D → ℝ` (`r ≤ D`), preserving antitonicity, nonnegativity, and pairing sums.
-2. **Spectral sets `spectralSet` (`Σ_{N,S}(w)`, `Eq. (15)`) and `orderedSpectralSet`
+2. **Spectral sets `spectralSet` (`Σ_{N,S}(w)`, `Eq. (21)`) and `orderedSpectralSet`
    (`Σ^↓_{N,S}(w)`, Fig. 2)**: permutation invariance, diagonal canonical representatives,
    `isHermitian_mem_relaxedOrbitalRDMs_iff_eigenvalues₀`, `M`-independence
-   (`spectralSet_indep_twoM`), and von Neumann entropy monotonicity (`Eq. (9)`,
+   (`spectralSet_indep_twoM`), and von Neumann entropy monotonicity (`Eq. (17)`,
    `vonNeumannEntropy_le_of_mem_ensembleSpinStates`).
 3. **Central equivalence theorem (`mem_spectralSet_iff_mem_spectralPolytopeVRep`, `§3.1–3.2`)**:
    proving `Σ_{N,S}(w) = spectralPolytopeVRep N twoS d r w` via the diagonal orbital Hamiltonian
@@ -57,10 +57,10 @@ Formalization of Sections 2.2, 3.1–3.2, and Figure 2 of Liebert–Castillo–L
 
 ## Source correspondence
 
-* `w-spin-v5quantum.tex` (`arXiv:2412.01805v1`), Section 2.2
-  (entropy bound `S(Γ) ≥ S(Γ')`, `\label{eq:L1Nw}`–`\label{eq:Lbar1Nw}`, Figure 2
-  `\label{fig:map-mu}`, `\Sigma_{N,S}(\bd w)`), Section 3.1 (`\label{eq:hl}`, `M`-independence),
-  and Section 3.2.
+* `w-spin-v5quantum.tex` (`arXiv:2412.01805v2`), Section 2.2
+  (entropy bound `S(Γ) ≥ S(Γ')`, `w-spin-v5quantum.tex:269,279`, Figure 2
+  at `w-spin-v5quantum.tex:287`, `\Sigma_{N,S}(\bd w)`), Section 3.1
+  (`w-spin-v5quantum.tex:336`, `M`-independence), and Section 3.2.
 
 ## Formalization Notes
 
@@ -160,7 +160,7 @@ end ZeroPadWeights
 
 section SpectralSets
 
-/-- The orbital 1RDM spectral set `\Sigma_{N,S}(\bd w)` (`Eq. (15)` / `§2.2`), consisting of all
+/-- The orbital 1RDM spectral set `\Sigma_{N,S}(\bd w)` (`Eq. (21)` / `§2.2`), consisting of all
 coordinate permutations of eigenvalues of matrices in
 `relaxedOrbitalRDMs ... (zeroPadWeights hr w)`. -/
 noncomputable def spectralSet (N twoS : ℕ) (twoM : ℤ) (d : ℕ)
@@ -345,8 +345,14 @@ theorem decSort_mem_spectralSet_iff {N twoS : ℕ} {twoM : ℤ} {d : ℕ}
     {lam : Fin d → ℝ} :
     TauCeti.decSort lam ∈ spectralSet N twoS twoM d hlo hhi hpar r hr w ↔
       lam ∈ spectralSet N twoS twoM d hlo hhi hpar r hr w := by
-  rw [TauCeti.decSort_eq_comp_sortDesc]
-  exact comp_perm_mem_spectralSet_iff _
+  obtain ⟨σ, hσ⟩ := TauCeti.exists_perm_decSort lam
+  constructor
+  · intro hmem
+    rw [hσ] at hmem
+    exact (comp_perm_mem_spectralSet_iff σ).mp hmem
+  · intro hmem
+    rw [hσ]
+    exact (comp_perm_mem_spectralSet_iff σ).mpr hmem
 
 /-- By `U(d)` invariance, `lam ∈ spectralSet` iff the diagonal matrix with entries
 `TauCeti.decSort lam` lies in `relaxedOrbitalRDMs ... (zeroPadWeights hr w)`. -/
@@ -453,7 +459,7 @@ theorem spectralSet_indep_twoM (N twoS : ℕ) (twoM twoM' : ℤ) (d : ℕ)
   simp only [mem_spectralSet_iff,
     relaxedOrbitalRDMs_indep_twoM N twoS twoM twoM' d hlo hhi hpar hlo' hhi' hpar']
 
-/-- **Entropy lower bound on `ensembleSpinStates` (`§2.2`, `Eq. (9)`, Fig. 2)**: any ensemble
+/-- **Entropy lower bound on `ensembleSpinStates` (`§2.2`, `Eq. (17)`, Fig. 2)**: any ensemble
 state `Γ ∈ \bar{\mathcal{E}}^N_{S,M}(\bd w)` has von Neumann entropy at least that of `\bd w`. -/
 theorem le_vonNeumannEntropy_of_mem_ensembleSpinStates {N twoS d : ℕ}
     {w : Fin (Fintype.card (SpinConfigState N twoS d)) → ℝ} (hw : ∀ k, 0 ≤ w k)
@@ -500,7 +506,7 @@ private lemma re_trace_diagonal_mul_sectorOrbitalRDMLin {N twoS : ℕ} {twoM : �
           rw [Finset.sum_mul, Matrix.trace_sum]
 
 /-- **Exact support-function formula for diagonal orbital Hamiltonians on `relaxedOrbitalRDMs`**
-(`§3.1`, `Eq. (16)` / `h_l = ∑ η_i E_{ii}`): for nonnegative antitone weights `w`, any real vector
+(`§3.1`, `Eq. (22)` / `h_l = ∑ η_i E_{ii}`): for nonnegative antitone weights `w`, any real vector
 `η : Fin d → ℝ`, and `e := Fintype.equivOfCardEq (Fintype.card_fin _)`, the supremum of
 `RCLike.re (diag(η) * γ).trace` over `γ ∈ relaxedOrbitalRDMs ... (zeroPadWeights hr w)` equals the
 `w`-weighted sum of the top `r` diagonal Hamiltonian eigenvalues. -/
@@ -613,7 +619,8 @@ private lemma exists_hermitian_re_trace_eq_strongDual {d : ℕ}
     linarith [hskew]
   rw [hhalf, hB_eq]
 
-/-- **Main spectral-polytope equivalence (`§3.1–3.2`, `Eq. (15)` vs. `Eq. \eqref{eq:Sigma-vrep}`)**:
+/-- **Main spectral-polytope equivalence (`§3.1–3.2`, `Eq. (21)` vs. `Eq. (32)` /
+`w-spin-v5quantum.tex:427`)**:
 the relaxed orbital 1RDM spectral set `\Sigma_{N,S}(\bd w)` coincides identically with the
 permutohedral vertex polytope `spectralPolytopeVRep N twoS d r w`. -/
 theorem mem_spectralSet_iff_mem_spectralPolytopeVRep {N twoS : ℕ} (twoM : ℤ) {d r : ℕ}

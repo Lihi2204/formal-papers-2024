@@ -16,7 +16,7 @@ import TauCeti.MeasureTheory.VectorMeasure.WithDensity
 /-!
 # Entropy Solutions of Hyperbolic Conservation Laws, Cauchy Entropy Fluxes, and Shock Jumps
 
-This module formalizes Section 12.3 (`\label{sec:entropy_sols}`, Equations 12.13–12.16,
+This module formalizes Section 12.3 (Equations 12.13–12.16,
 Definitions 12.2–12.3, and Theorems 12.4–12.5, `main.tex` lines 5033–5175) of Gui-Qiang G. Chen,
 Christopher Irving, and Monica Torres, *Extended Divergence-Measure Fields, the Gauss-Green Formula
 and Cauchy Fluxes* (`arXiv:2410.09214v1`), under standard Lean axioms.
@@ -24,20 +24,20 @@ and Cauchy Fluxes* (`arXiv:2410.09214v1`), under standard Lean axioms.
 ## Main declarations & source correspondence
 
 - **Entropy pairs and linear coordinate entropy pairs (`main.tex` lines 5047–5058 and 5079,
-  Eq. 12.13 `\label{12E-1}`)**:
+  Eq. 12.13)**:
   `IsEntropyPair`, `IsConvexEntropyPair`, `IsStrictlyConvexEntropyPair`,
   `isConvexEntropyPair_coord_pos`, `isConvexEntropyPair_coord_neg`.
 - **Definition 12.2: Lax entropy solutions and weak-solution implication (`main.tex` lines
-  5067–5080, Eq. 12.14 `\label{12E-2}`)**:
+  5067–5080, Eq. 12.14)**:
   `IsNonpositiveDivDist`, `entropySpaceTimeField`, `IsEntropySolution`,
   `IsEntropySolution.isWeakSolutionConservationLaw`.
 - **Laurent Schwartz entropy dissipation theorem (`main.tex` lines 5087–5103, Eq. 12.15
-  `\label{12E-3}`)**:
+  )**:
   `existsUnique_entropyDissipationMeasure_on_compactlyContained`,
   `entropyDissipation_nonneg_of_isExtendedDivMeasure`.
 - **Definition 12.3 & Theorem 12.4: Cauchy entropy fluxes, local
   $\mathcal{DM}^{\mathrm{ext}}_{\mathrm{loc}}$ compatibility, and entropy balance laws (`main.tex`
-  lines 5105–5132, Eq. 12.16 `\label{12E-4}`, `\label{def:12-2}`, `\label{def:12-3}`)**:
+  lines 5105–5132, Eq. 12.16)**:
   `cauchyEntropyFlux`, `cauchyEntropyFluxLiteral`, `isCauchyFlux_cauchyEntropyFlux`,
   `exists_intermediate_isCompactlyContained`, `hasNormalTraceMeasure_restrict_open_iff`,
   `normalTraceCauchyFlux_restrict_open_eq`, `cauchyEntropyFlux_restrict_open_eq`,
@@ -48,7 +48,7 @@ and Cauchy Fluxes* (`arXiv:2410.09214v1`), under standard Lean axioms.
   `entropyDissipation_restrict_eq_of_isNonpositiveDivDist`,
   `entropy_balance_law_of_isExtendedDivMeasure`,
   `entropy_balance_law_of_isNonpositiveDivDist`, `entropy_balance_law`
-  (with the 2D Burgers shock sharpness witness in `Papers.«arxiv-2410.09214».EntropyShockExample`).
+  (with the 2D Burgers shock sharpness witness in `Papers.arxiv_2410_09214.EntropyShockExample`).
 - **Theorem 12.5: Normal-trace continuity for $(\mathbf{u}, \mathbf{f}(\mathbf{u}))$ and entropy
   normal-trace jump across shock waves (`main.tex` lines 5135–5167)**:
   `entropy_normalTrace_jump_eq_neg_dissipation`,
@@ -57,9 +57,9 @@ and Cauchy Fluxes* (`arXiv:2410.09214v1`), under standard Lean axioms.
 
 ## Formalization notes
 
-- **Definition 12.3, Equation (12.16), and Theorem 12.4 (`main.tex` lines 5106–5132,
-  `\label{12E-4}`, `\label{def:12-2}`, `\label{def:12-3}`)**:
-  1. Equation (12.16) writes $\mathcal{F}_U^\eta(S) := -((\eta(\mathbf{u}), \mathbf{q}(\mathbf{u}))
+- **Definition 12.3, Equation (12.16), and Theorem 12.4 (`main.tex` lines 5106–5132
+  )**:
+  1. Equation (12.16) writes $\mathcal{F}_U^\eta(S):= -((\eta(\mathbf{u}), \mathbf{q}(\mathbf{u}))
      \cdot \nu)_{\partial U}(S)$ with an extra minus sign, even though Definition 2.4's normal trace
      already uses the interior unit normal $\nu_U$ and balances $-\mathrm{div}(G_\eta) =
      +\sigma_\eta
@@ -96,7 +96,7 @@ variable {m N : ℕ}
 
 /-- **Entropy pair** $(\eta, \mathbf{q})$ for the hyperbolic system $\partial_t \mathbf{u} +
 \mathrm{div}_x\,\mathbf{f}(\mathbf{u}) = 0$ (`main.tex` lines 5047–5055, Eq. 12.13
-`\label{12E-1}`): $\nabla q_j(\mathbf{u}) = \nabla\eta(\mathbf{u}) \nabla\mathbf{f}_j(\mathbf{u})$
+): $\nabla q_j(\mathbf{u}) = \nabla\eta(\mathbf{u}) \nabla\mathbf{f}_j(\mathbf{u})$
 for every $j = 1, \dots, m$. -/
 @[expose] def IsEntropyPair (f : Fin m → Euc (Fin N) → Euc (Fin N)) (η : Euc (Fin N) → ℝ)
     (q : Euc (Fin N) → Euc (Fin m)) : Prop :=
@@ -159,7 +159,7 @@ theorem isConvexEntropyPair_coord_neg (D : Set (Euc (Fin N)))
     rw [hf1, fderiv_const_apply]; simp
 
 /-- **Lax entropy inequality** $\partial_t \eta(\mathbf{u}) + \mathrm{div}_x\,\mathbf{q}(\mathbf{u})
-\le 0$ in $\mathcal{D}'(\Omega)$ (`main.tex` lines 5070–5072, Eq. 12.14 `\label{12E-2}`): testing
+\le 0$ in $\mathcal{D}'(\Omega)$ (`main.tex` lines 5070–5072, Eq. 12.14): testing
 against nonnegative $\varphi \in C_{\mathrm{c}}^\infty(\Omega)$ gives
 $0 \le \int_\Omega \nabla\varphi \cdot \mathrm{d}G_\eta$. -/
 @[expose] def IsNonpositiveDivDist {n : ℕ} (Ω : Set (Euc (Fin n))) (G_η : VecM n) : Prop :=
@@ -182,8 +182,8 @@ theorem entropySpaceTimeField_def (Ω : Set (Euc (Fin (m + 1))))
     entropySpaceTimeField Ω η q u =
       (volume.restrict Ω).withDensityᵥ (fun y ↦ spaceTimeVec (η (u y)) (q (u y))) := rfl
 
-/-- **Definition 12.2 (`main.tex` lines 5067–5077, Eq. 12.14 `\label{12E-2}`)**: a measurable state
-field $\mathbf{u} : \Omega \to \mathbb{R}^N$ taking values in $D$ is an **entropy solution** of
+/-- **Definition 12.2 (`main.tex` lines 5067–5077, Eq. 12.14)**: a measurable state
+field $\mathbf{u}: \Omega \to \mathbb{R}^N$ taking values in $D$ is an **entropy solution** of
 $\partial_t \mathbf{u} + \mathrm{div}_x\,\mathbf{f}(\mathbf{u}) = 0$ on $\Omega \subseteq
 \mathbb{R}^{m+1}$ if $(\mathbf{u}, \mathbf{f}(\mathbf{u}))$ is integrable on $\Omega$ and every
 convex entropy pair $(\eta, \mathbf{q})$ on $D$ for which $(\eta(\mathbf{u}),
@@ -428,10 +428,10 @@ private lemma nonneg_signedMeasure_of_integral_smooth_nonneg {n : ℕ} {W : Set 
   linarith [(abs_le.mp habs).2]
 
 /-- **Laurent Schwartz Entropy Dissipation Theorem (`main.tex` lines 5087–5103, Eq. 12.15
-`\label{12E-3}`)**: if a Radon vector measure $G_\eta$ satisfies the Lax entropy inequality (12.14)
+)**: if a Radon vector measure $G_\eta$ satisfies the Lax entropy inequality (12.14)
 on $\Omega$, then on every open $W \Subset \Omega$, $G_\eta \mathbin{\llcorner} W \in
 \mathcal{DM}^{\mathrm{ext}}(W)$ (`G_η ∈ DM^ext_loc(Ω)`) and its entropy dissipation measure
-$\sigma_{\eta, W} := -\mathrm{div}_W(G_\eta \mathbin{\llcorner} W)$ is a nonnegative Radon measure
+$\sigma_{\eta, W}:= -\mathrm{div}_W(G_\eta \mathbin{\llcorner} W)$ is a nonnegative Radon measure
 ($\sigma_{\eta, W}(B) \ge 0$ for all Borel $B$). -/
 theorem existsUnique_entropyDissipationMeasure_on_compactlyContained {n : ℕ}
     {Ω W : Set (Euc (Fin n))} {G_η : VecM n} (hlax : IsNonpositiveDivDist Ω G_η)
@@ -528,7 +528,7 @@ theorem entropyDissipation_nonneg_of_isExtendedDivMeasure {n : ℕ} {Ω : Set (E
         integral_divMeasure_eq_neg_integral_gradient_smooth hlax.1 hG hφ hc hs, neg_neg]
       exact hlax.2.2 φ hφ hc hs hφ_nn) B hB
 
-/-- **Definition 12.3 (Cauchy entropy flux, repaired interior-normal convention, `\label{def:12-2}`,
+/-- **Definition 12.3 (Cauchy entropy flux, repaired interior-normal convention,
 `main.tex` lines 5105–5121)**: the normal-trace Cauchy flux of $G_\eta = (\eta(\mathbf{u}),
 \mathbf{q}(\mathbf{u}))$, balancing positive entropy dissipation $\sigma_\eta =
 -\mathrm{div}\,G_\eta
@@ -541,7 +541,7 @@ theorem cauchyEntropyFlux_def {n : ℕ} (Ω : Opens (Euc (Fin n))) (G_η : VecM 
     (U S : Set (Euc (Fin n))) :
     cauchyEntropyFlux Ω G_η U S = normalTraceCauchyFlux Ω G_η U S := rfl
 
-/-- **Literal Equation (12.16) (`\label{12E-4}`, `main.tex` line 5107)** with the extra minus sign
+/-- **Literal Equation (12.16) (`main.tex` line 5107)** with the extra minus sign
 $-((\eta(\mathbf{u}), \mathbf{q}(\mathbf{u})) \cdot \nu)_{\partial U}(S)$. -/
 @[expose]
 noncomputable def cauchyEntropyFluxLiteral {n : ℕ} (Ω : Opens (Euc (Fin n))) (G_η : VecM n)
@@ -941,7 +941,7 @@ theorem entropy_balance_law_of_isNonpositiveDivDist {n : ℕ} {Ω : Set (Euc (Fi
       exact normalTraceCauchyFlux_frontier W hGW hU hUW
     exact ⟨hGW, hσ_nn, hbal, hbal ▸ hσ_nn U hU.measurableSet⟩
 
-/-- **Theorem 12.4 (Entropy Balance Laws, `\label{def:12-3}`, `main.tex` lines 5129–5132)**:
+/-- **Theorem 12.4 (Entropy Balance Laws, `main.tex` lines 5129–5132)**:
 for any entropy solution $\mathbf{u}$ of $\partial_t \mathbf{u} + \mathrm{div}_x\,\mathbf{f}
 (\mathbf{u}) = 0$ on open $\Omega \subseteq \mathbb{R}^{m+1}$ and any convex entropy pair
 $(\eta, \mathbf{q})$ on $D$ with $(\eta(\mathbf{u}), \mathbf{q}(\mathbf{u}))$ integrable on

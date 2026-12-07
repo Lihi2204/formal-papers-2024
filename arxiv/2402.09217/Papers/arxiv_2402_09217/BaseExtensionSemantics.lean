@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander V. Gheorghiu, Tao Gu, David J.
-   Pym, "Inferentialist Resource Semantics", arXiv:2402.09217 (v1),
-   https://arxiv.org/abs/2402.09217v1, DOI: https://doi.org/10.46298/entics.14727. Original paper
+   Pym, "Inferentialist Resource Semantics", arXiv:2402.09217 (v6),
+   https://arxiv.org/abs/2402.09217v6, DOI: https://doi.org/10.46298/entics.14727. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Order.Heyting.Basic
 # Proof-Theoretic Semantics: Base-Extension Semantics
 
 Formalization of Section 2 of Alexander V. Gheorghiu, Tao Gu, and David J. Pym,
-*Inferentialist Resource Semantics* (`arXiv:2402.09217v1`,
+*Inferentialist Resource Semantics* (`arXiv:2402.09217v6`,
 `mfps.tex`), proved entirely from standard Lean axioms:
 
 1. **Intuitionistic Propositional Logic (`ipl_provable_iff_baseEntails`,

@@ -78,7 +78,7 @@ isomorphism for the `𝔨`-invariant Clifford algebra `Cl(𝔭)^𝔨` of the Gra
   - Section 1, compact symmetric space `U(n)/(U(k) × U(n - k)) ≅ Gr(k, ℂ^n)`:
     `grassmannCompactQuotientHomeomorph`, `grassmannStabilizerMulEquiv`,
     `grassmannStabilizerHomeomorph`.
-  - Section 1, `\label{thm:structure}` (Theorem 1.4): `structureAlgEquiv`, `alphaSchur`,
+  - Section 1, Theorem 1.4 (lines 594–600): `structureAlgEquiv`, `alphaSchur`,
     `alphaSchurBasis`, `cliffordInvariants_inf_filtration_two_mul_add_one`,
     `eq_zero_of_mem_filtration_two_mul_of_cliffordInvariantsEquivPi_eq_zero`,
     `mem_filtration_two_mul_iff_alphaSchurBasis_repr`,

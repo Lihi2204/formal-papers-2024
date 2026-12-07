@@ -32,7 +32,7 @@ import Mathlib.MeasureTheory.Measure.Haar.Unique
 /-!
 # Divergent $(p(n), q(n))$-Averages for Simple Singular Zero-Entropy Automorphisms
 
-Assembles Section 3 (`main.tex` lines 37–43, 58, 63–67, 146–178) of `arXiv:2410.11787v1`:
+Assembles Section 3 (`main.tex` lines 37–43, 58, 63–67, 146–178) of `arXiv:2410.11787v3`:
 spectral/entropy/full-group transfer (`divergentParams`, `conjBaseEquiv`, inverses), odd/even
 cylinder limits `exp (-2)` and `exp (-1)`, `exists_divergent_pq_averages_L2`, and `(n^2, n^3)`
 (`frantzikinakis_host_n2_n3_divergent`).

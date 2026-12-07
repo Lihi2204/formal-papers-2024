@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian Reiher and Sofia Zotova,
-   "Large sum-free sets in finite vector spaces I", arXiv:2408.11232 (v1),
+   "Large sum-free sets in finite vector spaces I", arXiv:2408.11232 (v2),
    https://arxiv.org/abs/2408.11232. Original paper copyright (c) 2024 Christian Reiher and
    Sofia Zotova, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -23,7 +23,7 @@ import Papers.arxiv_2408_11232.SumFreeFourier
 # Main Classification Theorems and Higher-Order Evaluations in Prime Vector Spaces
 
 This module completes the formalization of Christian Reiher and Sofia Zotova, *Large sum-free
-sets in finite vector spaces I* (`arXiv:2408.11232v1`), proving the main classification theorems
+sets in finite vector spaces I* (`arXiv:2408.11232v2`), proving the main classification theorems
 (Section 1 and Section 5) and the level-two evaluations for primes $p = 6m - 1 \ge 11$
 (Section 6.3):
 
@@ -64,7 +64,7 @@ sets in finite vector spaces I* (`arXiv:2408.11232v1`), proving the main classif
 
 Formalizes Theorem 1.4, Theorem 1.5, their Section 5
 proof (`\label{sec:2}`, pp. 13–14), and Subsection 6.3 (`\label{sec:final}`, p. 15) of
-`main.tex` (`arXiv:2408.11232v1`).
+`main.tex` (`arXiv:2408.11232v2`).
 
 ## Formalization Notes
 

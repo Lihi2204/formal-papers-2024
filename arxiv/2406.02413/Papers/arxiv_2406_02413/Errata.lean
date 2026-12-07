@@ -22,8 +22,8 @@ public import Papers.arxiv_2406_02413.LinearRate
 
 This module formalizes four explicit counterexamples on genuine carriers witnessing the source
 discrepancies documented in Quoc Tran-Dinh, *Variance-Reduced Fast Krasnoselskii-Mann Methods for
-Finite-Sum Root-Finding Problems* (`arXiv:2406.02413v4`, including regression witnesses for
-`arXiv:2406.02413v1`).
+Finite-Sum Root-Finding Problems* (`arXiv:2406.02413v4`, including regression witnesses for an
+earlier `v1` preprint draft).
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ Finite-Sum Root-Finding Problems* (`arXiv:2406.02413v4`, including regression wi
 
 ## Source correspondence
 
-- `AVFR4NE_MOR2025_R2.tex` (`arXiv:2406.02413v4`) and `arXiv:2406.02413v1` regression witnesses:
+- `AVFR4NE_MOR2025_R2.tex` (`arXiv:2406.02413v4`) and earlier `v1` draft regression witnesses:
   - `eq:SAGA_estimator`, `eq:SAGA_ref_points`, `le:SAGA_estimator` (v1 same-batch regression):
     `sagaSTilde_sameBatch_eq`, `exists_sameBatch_saga_unbiased_failure`.
   - `co:SAGA_complexity` (v1 $16 n^{2/3}$ regression): `saga_complexity_beta_gt_inv_four_L`.
@@ -215,25 +215,34 @@ private lemma twoStepFiltration_add_three (Ω : Type*) (mΩ m2 : MeasurableSpace
 
 end PrivateMeasureHelpers
 
-/-! ### Discrepancy 1: Same-Batch SAGA Unbiasedness Failure (`eq:SAGA_estimator`,
-`eq:SAGA_ref_points`, `le:SAGA_estimator`) -/
+private lemma sampleBatchAvg_fin_one {E : Type*} [AddCommMonoid E] [Module ℝ E] {n : ℕ}
+    (v : Fin n → E) (a : Fin n) :
+    sampleBatchAvg v (fun _ : Fin 1 ↦ a) = v a := by
+  simp
 
 /-- Algebraic simplification of `sagaSTilde` when the SAGA component table `sagaTable` is
 refreshed on the same mini-batch sequence `B` used to evaluate the estimator at step `m + 1`:
-for every `i ∈ B (m + 1) ω`, the table entry equals `G i (x m ω)`, collapsing the
-`(1 - γ (m + 1))` and `γ (m + 1)` mini-batch terms at `x m ω` into `-miniBatchAvg`. -/
-theorem sagaSTilde_sameBatch_eq {Ω E : Type*} [AddCommGroup E] [Module ℝ E] {n : ℕ}
+for every `j : Fin b`, `B (m + 1) ω j` lies in the refreshed set `Finset.univ.image (B (m + 1) ω)`,
+so the table entry equals `G (B (m + 1) ω j) (x m ω)`, collapsing the `(1 - γ (m + 1))` and
+`γ (m + 1)` mini-batch terms at `x m ω` into `-sampleBatchAvg`. -/
+theorem sagaSTilde_sameBatch_eq {Ω E : Type*} [AddCommGroup E] [Module ℝ E] {n b : ℕ}
     (G : Fin n → E → E) (γ : ℕ → ℝ) (x : ℕ → Ω → E)
-    (B : ℕ → Ω → Finset (Fin n)) (m : ℕ) (ω : Ω) :
-    sagaSTilde G γ x (sagaTable G x B) B (m + 1) ω =
-      ((1 - γ (m + 1)) * (n : ℝ)⁻¹) • ∑ i : Fin n, sagaTable G x B (m + 1) ω i +
-        miniBatchAvg (fun i ↦ G i (x (m + 1) ω)) (B (m + 1) ω) -
-        miniBatchAvg (fun i ↦ G i (x m ω)) (B (m + 1) ω) := by
-  have hmb : miniBatchAvg (fun i ↦ sagaTable G x B (m + 1) ω i) (B (m + 1) ω) =
-      miniBatchAvg (fun i ↦ G i (x m ω)) (B (m + 1) ω) := by
-    simp only [miniBatchAvg_def]
+    (B : ℕ → Ω → Fin b → Fin n) (m : ℕ) (ω : Ω) :
+    sagaSTilde G γ x (sagaTable G x (fun k ω' ↦ Finset.univ.image (B k ω'))) B (m + 1) ω =
+      ((1 - γ (m + 1)) * (n : ℝ)⁻¹) •
+          ∑ i : Fin n, sagaTable G x (fun k ω' ↦ Finset.univ.image (B k ω')) (m + 1) ω i +
+        sampleBatchAvg (fun i ↦ G i (x (m + 1) ω)) (B (m + 1) ω) -
+        sampleBatchAvg (fun i ↦ G i (x m ω)) (B (m + 1) ω) := by
+  have hmb :
+      sampleBatchAvg
+          (fun i ↦ sagaTable G x (fun k ω' ↦ Finset.univ.image (B k ω')) (m + 1) ω i)
+          (B (m + 1) ω) =
+        sampleBatchAvg (fun i ↦ G i (x m ω)) (B (m + 1) ω) := by
+    simp only [sampleBatchAvg_def]
     congr 1
-    refine Finset.sum_congr rfl fun i hi ↦ ?_
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
+    have hi : B (m + 1) ω j ∈ Finset.univ.image (B (m + 1) ω) :=
+      Finset.mem_image_of_mem _ (Finset.mem_univ j)
     rw [sagaTable_succ, ite_eq_left_iff.mpr fun hni ↦ (hni hi).elim]
   rw [sagaSTilde_apply, xPrev_apply, xPrev_succ, hmb, sub_smul, one_smul]
   abel
@@ -262,23 +271,37 @@ private def sameBatchG : Fin 2 → ℝ → ℝ
   | 0 => fun u ↦ u
   | 1 => fun _ ↦ 0
 
-private def sameBatchB : ℕ → Bool × Bool → Finset (Fin 2)
-  | 0 => fun _ ↦ {0}
-  | 1 => fun ω ↦ if ω.1 then {1} else {0}
-  | 2 => fun ω ↦ if ω.2 then {1} else {0}
-  | _ + 3 => fun _ ↦ {0}
+private def sameBatchB : ℕ → Bool × Bool → Fin 1 → Fin 2
+  | 0 => fun _ _ ↦ 0
+  | 1 => fun ω _ ↦ if ω.1 then 1 else 0
+  | 2 => fun ω _ ↦ if ω.2 then 1 else 0
+  | _ + 3 => fun _ _ ↦ 0
 
-private lemma sameBatchB_two_false (ω₁ : Bool) : sameBatchB 2 (ω₁, false) = {0} := rfl
-private lemma sameBatchB_two_true (ω₁ : Bool) : sameBatchB 2 (ω₁, true) = {1} := rfl
+private def sameBatchBSet (k : ℕ) (ω : Bool × Bool) : Finset (Fin 2) :=
+  Finset.univ.image (sameBatchB k ω)
+
+private lemma sameBatchB_two_false (ω₁ : Bool) :
+    sameBatchB 2 (ω₁, false) = fun _ ↦ 0 := rfl
+
+private lemma sameBatchB_two_true (ω₁ : Bool) :
+    sameBatchB 2 (ω₁, true) = fun _ ↦ 1 := rfl
+
+private lemma sameBatchBSet_two_false (ω₁ : Bool) :
+    sameBatchBSet 2 (ω₁, false) = {0} := by
+  ext i; fin_cases i <;> simp [sameBatchBSet, sameBatchB]
+
+private lemma sameBatchBSet_two_true (ω₁ : Bool) :
+    sameBatchBSet 2 (ω₁, true) = {1} := by
+  ext i; fin_cases i <;> simp [sameBatchBSet, sameBatchB]
 
 private noncomputable def sameBatchStep (β : ℝ) (k : ℕ) (ω : Bool × Bool)
     (st : ℝ × ℝ × (Fin 2 → ℝ)) : ℝ × ℝ × (Fin 2 → ℝ) :=
   let s := ((1 - sublinearGamma 3 k) * ((2 : ℕ) : ℝ)⁻¹) • (st.2.2 0 + st.2.2 1) +
-    miniBatchAvg (fun i ↦ sameBatchG i st.1) (sameBatchB k ω) -
-    sublinearGamma 3 k • miniBatchAvg (fun i ↦ sameBatchG i st.2.1) (sameBatchB k ω) -
-    (1 - sublinearGamma 3 k) • miniBatchAvg (fun i ↦ st.2.2 i) (sameBatchB k ω)
+    sampleBatchAvg (fun i ↦ sameBatchG i st.1) (sameBatchB k ω) -
+    sublinearGamma 3 k • sampleBatchAvg (fun i ↦ sameBatchG i st.2.1) (sameBatchB k ω) -
+    (1 - sublinearGamma 3 k) • sampleBatchAvg (fun i ↦ st.2.2 i) (sameBatchB k ω)
   let xk1 := st.1 + sublinearTheta 3 k • (st.1 - st.2.1) - sublinearEta 3 β k • s
-  let tk1 := fun i ↦ if i ∈ sameBatchB (k + 1) ω then sameBatchG i st.1 else st.2.2 i
+  let tk1 := fun i ↦ if i ∈ sameBatchBSet (k + 1) ω then sameBatchG i st.1 else st.2.2 i
   (xk1, st.1, tk1)
 
 private noncomputable def sameBatchState (β : ℝ) :
@@ -292,7 +315,7 @@ private noncomputable def sameBatchX (β : ℝ) (k : ℕ) (ω : Bool × Bool) : 
 private lemma sameBatchState_spec (β : ℝ) :
     ∀ k ω,
       (sameBatchState β k ω).2.1 = xPrev (sameBatchX β) k ω ∧
-      (sameBatchState β k ω).2.2 = sagaTable sameBatchG (sameBatchX β) sameBatchB k ω := by
+      (sameBatchState β k ω).2.2 = sagaTable sameBatchG (sameBatchX β) sameBatchBSet k ω := by
   intro k
   induction k with
   | zero =>
@@ -317,18 +340,18 @@ private lemma sameBatchX_one (β : ℝ) (ω : Bool × Bool) :
   change (sameBatchState β 1 ω).1 = 2 - (6 / 5 : ℝ) * β
   simp only [sameBatchState, sameBatchStep, sameBatchB, sameBatchG, sublinearTheta_apply,
     sublinearGamma_apply, sublinearEta_apply, Nat.cast_zero, zero_add, sub_self, add_zero,
-    zero_div, sub_zero, one_mul, miniBatchAvg_singleton, smul_eq_mul, Nat.cast_ofNat]
+    zero_div, sub_zero, one_mul, sampleBatchAvg_fin_one, smul_eq_mul, Nat.cast_ofNat]
   ring
 
 private lemma sameBatchTable_one (β : ℝ) (ω : Bool × Bool) (i : Fin 2) :
-    sagaTable sameBatchG (sameBatchX β) sameBatchB 1 ω i = sameBatchG i 2 := by
+    sagaTable sameBatchG (sameBatchX β) sameBatchBSet 1 ω i = sameBatchG i 2 := by
   rw [sagaTable_succ, sagaTable_zero, sameBatchX_zero]
   split_ifs <;> rfl
 
 private lemma sameBatchState_one_eq (β : ℝ) (ω₁ ω₂ : Bool) :
     sameBatchState β 1 (ω₁, ω₂) = (2 - (6 / 5 : ℝ) * β, 2, fun i ↦ sameBatchG i 2) := by
   refine Prod.ext (sameBatchX_one β (ω₁, ω₂)) (Prod.ext rfl (funext fun i ↦ ?_))
-  change (if i ∈ sameBatchB 1 (ω₁, ω₂) then sameBatchG i 2 else sameBatchG i 2) = sameBatchG i 2
+  change (if i ∈ sameBatchBSet 1 (ω₁, ω₂) then sameBatchG i 2 else sameBatchG i 2) = sameBatchG i 2
   split_ifs <;> rfl
 
 private lemma sameBatchX_two_indep_snd (β : ℝ) (ω₁ : Bool) :
@@ -368,28 +391,28 @@ all standing problem, stepsize, uniform sampling, independence (at $k = 1, 2$), 
 assumptions hold. -/
 theorem exists_sameBatch_saga_unbiased_failure :
     ∃ (Ω : Type) (mΩ : MeasurableSpace Ω) (μ : Measure Ω) (ℱ : Filtration ℕ mΩ)
-      (G : Fin 2 → ℝ → ℝ) (B : ℕ → Ω → Finset (Fin 2)) (x : ℕ → Ω → ℝ) (β : ℝ),
+      (G : Fin 2 → ℝ → ℝ) (B : ℕ → Ω → Fin 1 → Fin 2) (x : ℕ → Ω → ℝ) (β : ℝ),
+      let Bhat : ℕ → Ω → Finset (Fin 2) := fun k ω ↦ Finset.univ.image (B k ω)
       IsProbabilityMeasure μ ∧
       IsAveragedCocoercive 1 G ∧
       (0 : ℝ) ∈ MonotoneEquation.zeroSet (finiteSumOp G) ∧
       IsStronglyQuasiMonotoneAt (1 / 2 : ℝ) (finiteSumOp G) 0 ∧
       0 < β ∧ β < betaBarSublinear 3 (sagaRho 2 1) (sagaTheta 2 1) (sagaThetaHat 2 1) 1 ∧
-      (∀ k ω, B k ω ∈ (Finset.univ : Finset (Fin 2)).powersetCard 1) ∧
       (∀ k, Measurable[ℱ (k + 1)] (B k)) ∧
       (∀ k ∈ ({1, 2} : Finset ℕ),
         Indep (MeasurableSpace.comap (B k) inferInstance) (ℱ k) μ) ∧
-      (∀ k ∈ ({1, 2} : Finset ℕ), ∀ s ∈ (Finset.univ : Finset (Fin 2)).powersetCard 1,
-        μ.real {ω | B k ω = s} = (Nat.choose 2 1 : ℝ)⁻¹) ∧
+      (∀ k ∈ ({1, 2} : Finset ℕ), ∀ s : Fin 1 → Fin 2,
+        μ.real {ω | B k ω = s} = ((2 : ℝ) ^ 1)⁻¹) ∧
       IsVFKM (finiteSumOp G) (sublinearTheta 3) (sublinearGamma 3) (sublinearEta 3 β) ℱ x
-        (sagaSTilde G (sublinearGamma 3) x (sagaTable G x B) B) ∧
-      ¬ (μ[(fun ω ↦ sagaSTilde G (sublinearGamma 3) x (sagaTable G x B) B 2 ω -
+        (sagaSTilde G (sublinearGamma 3) x (sagaTable G x Bhat) B) ∧
+      ¬ (μ[(fun ω ↦ sagaSTilde G (sublinearGamma 3) x (sagaTable G x Bhat) B 2 ω -
           exactSOp (finiteSumOp G) (sublinearGamma 3) (fun m ↦ x m ω) 2) | ℱ 2] =ᵐ[μ] 0) ∧
       ∀ rho theta thetaHat delta,
         ¬ IsVarianceReducedEstimator G (sublinearGamma 3) ℱ μ x
-          (sagaSTilde G (sublinearGamma 3) x (sagaTable G x B) B) rho theta thetaHat delta := by
+          (sagaSTilde G (sublinearGamma 3) x (sagaTable G x Bhat) B) rho theta thetaHat delta := by
   let β : ℝ := 1 / 200
   let sTilde := sagaSTilde sameBatchG (sublinearGamma 3) (sameBatchX β)
-    (sagaTable sameBatchG (sameBatchX β) sameBatchB) sameBatchB
+    (sagaTable sameBatchG (sameBatchX β) sameBatchBSet) sameBatchB
   have hProb : IsProbabilityMeasure twoCoins := isProbabilityMeasure_twoCoins
   have hCoco : IsAveragedCocoercive 1 sameBatchG := by
     refine IsAveragedCocoercive.of_isCocoercive zero_lt_one fun i ↦ ?_
@@ -415,19 +438,12 @@ theorem exists_sameBatch_saga_unbiased_failure :
     rw [betaBarSublinear_def, sagaRho_apply, sagaTheta_apply, sagaThetaHat_apply]
     dsimp [β]
     norm_num
-  have hB_mem : ∀ k ω, sameBatchB k ω ∈ (Finset.univ : Finset (Fin 2)).powersetCard 1 := by
-    intro k ω
-    rcases k with _ | _ | _ | k
-    · simp [sameBatchB]
-    · cases h : ω.1 <;> simp [sameBatchB, h]
-    · cases h : ω.2 <;> simp [sameBatchB, h]
-    · simp [sameBatchB]
   have hB_meas : ∀ k, Measurable[sameBatchFiltration (k + 1)] (sameBatchB k) := by
     intro k
     rcases k with _ | _ | _ | k
     · exact measurable_const
-    · let g : Bool → Finset (Fin 2) := fun b ↦ if b then {1} else {0}
-      have hg : sameBatchB 1 = g ∘ Prod.fst := by ext ω; rfl
+    · let g : Bool → Fin 1 → Fin 2 := fun b _ ↦ if b then 1 else 0
+      have hg : sameBatchB 1 = g ∘ Prod.fst := by ext ω j; rfl
       rw [hg, sameBatchFiltration_two]
       exact (Measurable.of_discrete).comp (comap_measurable Prod.fst)
     · rw [sameBatchFiltration_add_three]
@@ -443,7 +459,7 @@ theorem exists_sameBatch_saga_unbiased_failure :
       exact ProbabilityTheory.indep_bot_right _
     · rw [sameBatchFiltration_two, ProbabilityTheory.Indep_iff]
       rintro t₁ t₂ ⟨S₁, _, rfl⟩ ⟨S₂, _, rfl⟩
-      let A : Set Bool := {b : Bool | (if b then ({1} : Finset (Fin 2)) else {0}) ∈ S₁}
+      let A : Set Bool := {b : Bool | (fun _ : Fin 1 ↦ if b then (1 : Fin 2) else 0) ∈ S₁}
       have ht1 : sameBatchB 2 ⁻¹' S₁ = {ω : Bool × Bool | ω.1 ∈ Set.univ ∧ ω.2 ∈ A} := by
         ext ω; simp [sameBatchB, A]
       have ht2 : Prod.fst ⁻¹' S₂ = {ω : Bool × Bool | ω.1 ∈ S₂ ∧ ω.2 ∈ Set.univ} := by
@@ -461,21 +477,22 @@ theorem exists_sameBatch_saga_unbiased_failure :
       rw [hinter, ht1, ht2, twoCoins_prod_set, twoCoins_prod_set, twoCoins_prod_set, huniv,
         one_mul, mul_one, mul_comm]
   have hB_unif : ∀ k ∈ ({1, 2} : Finset ℕ),
-      ∀ s ∈ (Finset.univ : Finset (Fin 2)).powersetCard 1,
-        twoCoins.real {ω | sameBatchB k ω = s} = (Nat.choose 2 1 : ℝ)⁻¹ := by
-    intro k hk s hs
-    have hs_eq : s = {0} ∨ s = {1} := by
-      rw [Finset.mem_powersetCard] at hs
-      rcases Finset.card_eq_one.mp hs.2 with ⟨a, rfl⟩
-      fin_cases a <;> simp
+      ∀ s : Fin 1 → Fin 2,
+        twoCoins.real {ω | sameBatchB k ω = s} = ((2 : ℝ) ^ 1)⁻¹ := by
+    intro k hk s
+    have hs_eq : s = (fun _ ↦ 0) ∨ s = (fun _ ↦ 1) := by
+      have h0 : s 0 = 0 ∨ s 0 = 1 := by omega
+      rcases h0 with h0 | h0
+      · left; exact funext fun j ↦ by rw [Subsingleton.elim j 0]; exact h0
+      · right; exact funext fun j ↦ by rw [Subsingleton.elim j 0]; exact h0
     simp only [Finset.mem_insert, Finset.mem_singleton] at hk
     rcases hk with rfl | rfl
     · rcases hs_eq with rfl | rfl
-      · rw [twoCoins_real_set_eq]; simp [sameBatchB]; norm_num
-      · rw [twoCoins_real_set_eq]; simp [sameBatchB]; norm_num
+      · rw [twoCoins_real_set_eq]; simp [sameBatchB, funext_iff]; norm_num
+      · rw [twoCoins_real_set_eq]; simp [sameBatchB, funext_iff]; norm_num
     · rcases hs_eq with rfl | rfl
-      · rw [twoCoins_real_set_eq]; simp [sameBatchB]; norm_num
-      · rw [twoCoins_real_set_eq]; simp [sameBatchB]; norm_num
+      · rw [twoCoins_real_set_eq]; simp [sameBatchB, funext_iff]; norm_num
+      · rw [twoCoins_real_set_eq]; simp [sameBatchB, funext_iff]; norm_num
   have hVFKM : IsVFKM (finiteSumOp sameBatchG) (sublinearTheta 3) (sublinearGamma 3)
       (sublinearEta 3 β) sameBatchFiltration (sameBatchX β) sTilde := by
     refine ⟨stronglyMeasurable_sameBatchX β, ?_, ?_, ?_⟩
@@ -494,8 +511,8 @@ theorem exists_sameBatch_saga_unbiased_failure :
             rw [sameBatchX_zero, sameBatchX_zero]
           have hx1 : sameBatchX β 1 ω = sameBatchX β 1 (ω.1, false) := by
             rw [sameBatchX_one, sameBatchX_one]
-          have ht1 : ∀ i, sagaTable sameBatchG (sameBatchX β) sameBatchB 1 ω i =
-              sagaTable sameBatchG (sameBatchX β) sameBatchB 1 (ω.1, false) i := fun i ↦ by
+          have ht1 : ∀ i, sagaTable sameBatchG (sameBatchX β) sameBatchBSet 1 ω i =
+              sagaTable sameBatchG (sameBatchX β) sameBatchBSet 1 (ω.1, false) i := fun i ↦ by
             rw [sameBatchTable_one, sameBatchTable_one]
           have hB1 : sameBatchB 1 ω = sameBatchB 1 (ω.1, false) := rfl
           dsimp [g, sTilde]
@@ -505,17 +522,17 @@ theorem exists_sameBatch_saga_unbiased_failure :
       · rw [sameBatchFiltration_add_three]
         exact StronglyMeasurable.of_discrete
     · intro ω
-      exact sagaSTilde_zero sameBatchG (sublinearGamma 3) (sameBatchX β) sameBatchB sameBatchB ω
+      exact sagaSTilde_zero sameBatchG (sublinearGamma 3) (sameBatchX β) sameBatchBSet sameBatchB ω
     · intro k ω
       have hspec := sameBatchState_spec β k ω
       have hs_eq : sTilde k ω =
           ((1 - sublinearGamma 3 k) * ((2 : ℕ) : ℝ)⁻¹) •
               ((sameBatchState β k ω).2.2 0 + (sameBatchState β k ω).2.2 1) +
-            miniBatchAvg (fun i ↦ sameBatchG i (sameBatchX β k ω)) (sameBatchB k ω) -
+            sampleBatchAvg (fun i ↦ sameBatchG i (sameBatchX β k ω)) (sameBatchB k ω) -
             sublinearGamma 3 k •
-              miniBatchAvg (fun i ↦ sameBatchG i (sameBatchState β k ω).2.1) (sameBatchB k ω) -
+              sampleBatchAvg (fun i ↦ sameBatchG i (sameBatchState β k ω).2.1) (sameBatchB k ω) -
             (1 - sublinearGamma 3 k) •
-              miniBatchAvg (fun i ↦ (sameBatchState β k ω).2.2 i) (sameBatchB k ω) := by
+              sampleBatchAvg (fun i ↦ (sameBatchState β k ω).2.2 i) (sameBatchB k ω) := by
         dsimp [sTilde]
         rw [sagaSTilde_apply, Fin.sum_univ_two, hspec.2, hspec.1]
         simp only [Nat.cast_ofNat, smul_eq_mul]
@@ -530,38 +547,60 @@ theorem exists_sameBatch_saga_unbiased_failure :
   have herr_sum : ∀ ω₁ : Bool, err (ω₁, false) + err (ω₁, true) = (9 / 25 : ℝ) * β := fun ω₁ ↦ by
     let y : ℝ := sameBatchX β 2 (ω₁, false)
     have hy : sameBatchX β 2 (ω₁, true) = y := (sameBatchX_two_indep_snd β ω₁).symm
-    have hB2f : sameBatchB (1 + 1) (ω₁, false) = {0} := rfl
-    have hB2t : sameBatchB (1 + 1) (ω₁, true) = {1} := rfl
-    have ht_f0 : sagaTable sameBatchG (sameBatchX β) sameBatchB 2 (ω₁, false) 0 =
+    have hB2f : sameBatchBSet (1 + 1) (ω₁, false) = {0} := sameBatchBSet_two_false ω₁
+    have hB2t : sameBatchBSet (1 + 1) (ω₁, true) = {1} := sameBatchBSet_two_true ω₁
+    have ht_f0 : sagaTable sameBatchG (sameBatchX β) sameBatchBSet 2 (ω₁, false) 0 =
         2 - (6 / 5 : ℝ) * β := by
       simp only [sagaTable_succ, hB2f, Finset.mem_singleton, ↓reduceIte, sameBatchX_one,
         sameBatchG]
-    have ht_f1 : sagaTable sameBatchG (sameBatchX β) sameBatchB 2 (ω₁, false) 1 = 0 := by
+    have ht_f1 : sagaTable sameBatchG (sameBatchX β) sameBatchBSet 2 (ω₁, false) 1 = 0 := by
       rw [sagaTable_succ, hB2f]
       simp only [Finset.mem_singleton, one_ne_zero, ↓reduceIte, sameBatchTable_one, sameBatchG]
-    have ht_t0 : sagaTable sameBatchG (sameBatchX β) sameBatchB 2 (ω₁, true) 0 = 2 := by
+    have ht_t0 : sagaTable sameBatchG (sameBatchX β) sameBatchBSet 2 (ω₁, true) 0 = 2 := by
       rw [sagaTable_succ, hB2t]
       simp only [Finset.mem_singleton, zero_ne_one, ↓reduceIte, sameBatchTable_one, sameBatchG]
-    have ht_t1 : sagaTable sameBatchG (sameBatchX β) sameBatchB 2 (ω₁, true) 1 = 0 := by
+    have ht_t1 : sagaTable sameBatchG (sameBatchX β) sameBatchBSet 2 (ω₁, true) 1 = 0 := by
       simp only [sagaTable_succ, hB2t, Finset.mem_singleton, ↓reduceIte, sameBatchG]
-    have hsum_t_f : (∑ i : Fin 2, sagaTable sameBatchG (sameBatchX β) sameBatchB 2 (ω₁, false) i) =
-        2 - (6 / 5 : ℝ) * β := by
+    have hsum_t_f :
+        (∑ i : Fin 2, sagaTable sameBatchG (sameBatchX β) sameBatchBSet 2 (ω₁, false) i) =
+          2 - (6 / 5 : ℝ) * β := by
       rw [Fin.sum_univ_two, ht_f0, ht_f1, add_zero]
-    have hsum_t_t : (∑ i : Fin 2, sagaTable sameBatchG (sameBatchX β) sameBatchB 2 (ω₁, true) i) =
-        2 := by
+    have hsum_t_t :
+        (∑ i : Fin 2, sagaTable sameBatchG (sameBatchX β) sameBatchBSet 2 (ω₁, true) i) =
+          2 := by
       rw [Fin.sum_univ_two, ht_t0, ht_t1, add_zero]
     have hs_f : sTilde 2 (ω₁, false) = (3 / 10 : ℝ) * (2 - (6 / 5 : ℝ) * β) +
         y - (2 - (6 / 5 : ℝ) * β) := by
       dsimp [sTilde]
-      rw [sagaSTilde_sameBatch_eq, hsum_t_f, sameBatchB_two_false]
-      simp only [sublinearGamma_apply, miniBatchAvg_singleton, sameBatchG, sameBatchX_one,
+      change sagaSTilde sameBatchG (sublinearGamma 3) (sameBatchX β)
+          (sagaTable sameBatchG (sameBatchX β) (fun k ω' ↦ Finset.univ.image (sameBatchB k ω')))
+          sameBatchB 2 (ω₁, false) = _
+      rw [sagaSTilde_sameBatch_eq]
+      change ((1 - sublinearGamma 3 2) * ((2 : ℕ) : ℝ)⁻¹) •
+            ∑ i : Fin 2, sagaTable sameBatchG (sameBatchX β) sameBatchBSet 2 (ω₁, false) i +
+          sampleBatchAvg (fun i ↦ sameBatchG i (sameBatchX β 2 (ω₁, false)))
+            (sameBatchB 2 (ω₁, false)) -
+          sampleBatchAvg (fun i ↦ sameBatchG i (sameBatchX β 1 (ω₁, false)))
+            (sameBatchB 2 (ω₁, false)) = _
+      rw [hsum_t_f, sameBatchB_two_false]
+      simp only [sublinearGamma_apply, sampleBatchAvg_fin_one, sameBatchG, sameBatchX_one,
         smul_eq_mul, Nat.cast_ofNat]
       dsimp only [y]
       ring
     have hs_t : sTilde 2 (ω₁, true) = (3 / 5 : ℝ) := by
       dsimp [sTilde]
-      rw [sagaSTilde_sameBatch_eq, hsum_t_t, sameBatchB_two_true]
-      simp only [sublinearGamma_apply, miniBatchAvg_singleton, sameBatchG, smul_eq_mul,
+      change sagaSTilde sameBatchG (sublinearGamma 3) (sameBatchX β)
+          (sagaTable sameBatchG (sameBatchX β) (fun k ω' ↦ Finset.univ.image (sameBatchB k ω')))
+          sameBatchB 2 (ω₁, true) = _
+      rw [sagaSTilde_sameBatch_eq]
+      change ((1 - sublinearGamma 3 2) * ((2 : ℕ) : ℝ)⁻¹) •
+            ∑ i : Fin 2, sagaTable sameBatchG (sameBatchX β) sameBatchBSet 2 (ω₁, true) i +
+          sampleBatchAvg (fun i ↦ sameBatchG i (sameBatchX β 2 (ω₁, true)))
+            (sameBatchB 2 (ω₁, true)) -
+          sampleBatchAvg (fun i ↦ sameBatchG i (sameBatchX β 1 (ω₁, true)))
+            (sameBatchB 2 (ω₁, true)) = _
+      rw [hsum_t_t, sameBatchB_two_true]
+      simp only [sublinearGamma_apply, sampleBatchAvg_fin_one, sameBatchG, smul_eq_mul,
         Nat.cast_ofNat]
       norm_num
     have hS_f : exactSOp (finiteSumOp sameBatchG) (sublinearGamma 3)
@@ -594,7 +633,7 @@ theorem exists_sameBatch_saga_unbiased_failure :
         _ = 0 := integral_zero _ _
     exact hint_err hint0
   refine ⟨Bool × Bool, inferInstance, twoCoins, sameBatchFiltration, sameBatchG, sameBatchB,
-    sameBatchX β, β, hProb, hCoco, hZero, hSqm, by dsimp [β]; norm_num, hβ_lt, hB_mem, hB_meas,
+    sameBatchX β, β, hProb, hCoco, hZero, hSqm, by dsimp [β]; norm_num, hβ_lt, hB_meas,
     hB_indep, hB_unif, hVFKM, hnot_unbiased, fun rho theta thetaHat delta hVR ↦ ?_⟩
   exact hnot_unbiased (hVR.unbiased 2 (by norm_num))
 
@@ -602,8 +641,9 @@ theorem exists_sameBatch_saga_unbiased_failure :
 
 /-- Concrete parameter witness showing that $1 \le b \le \min\{n, 16 n^{2/3}\}$ does not imply
 $\frac{b^3}{2L(b^3 + 64n^2)} \le \frac{1}{4L}$: at $n = 125$, $b = 101$, and any $L > 0$, all
-batch-size and sublinear stepsize admissibility bounds hold (with $b < n$ and
-$0 < \beta < \bar{\beta}$), yet $\beta > (4 L)^{-1}$. -/
+batch-size bounds and the un-capped `betaBarSublinear` admissibility bound hold (with $b < n$ and
+$0 < \beta < \mathrm{betaBarSublinear}$), yet $\beta > (4 L)^{-1}$ (exceeding `v4`'s
+$\min$-capped $\bar{\beta} \le (4 L)^{-1}$). -/
 theorem saga_complexity_beta_gt_inv_four_L {L : ℝ} (hL : 0 < L) :
     ∃ n b : ℕ, 1 ≤ b ∧ b < n ∧
       (b : ℝ) ≤ min (n : ℝ) (16 * (n : ℝ) ^ ((2 : ℝ) / 3)) ∧
@@ -716,14 +756,14 @@ theorem exists_avfr4sne_without_delta_zero_counterexample :
       IsStronglyQuasiMonotoneAt σ (finiteSumOp G) xStar ∧
       2 * ρ < 1 ∧
       0 ≤ nLinConst L σ ρ θ θHat ^ 2 + 12 * ρ * mLinConst L σ ρ θ θHat ∧
-      0 < β ∧ β ≤ betaBarLinear L σ ρ θ θHat ∧
+      0 < β ∧ β < betaBarLinear L σ ρ θ θHat ∧
       IsVFKM (finiteSumOp G) (fun _ ↦ (1 / 3 : ℝ)) (fun _ ↦ (1 / 2 : ℝ)) (fun _ ↦ β)
         ℱ x sTilde ∧
       IsVarianceReducedEstimator G (fun _ ↦ (1 / 2 : ℝ)) ℱ μ x sTilde ρ θ θHat delta ∧
       (∀ ω, x 0 ω = x₀) ∧
       4 * (1 + 2 * L ^ 2 * β ^ 2) * (1 - omegaLinConst β σ) ^ 2 * ‖x₀ - xStar‖ ^ 2 <
         ∫ ω, ‖x 2 ω - xStar‖ ^ 2 ∂μ := by
-  let β : ℝ := betaBarLinear 1 1 (1 / 4) 1 0
+  let β : ℝ := betaBarLinear 1 1 (1 / 4) 1 0 / 2
   have hProb : IsProbabilityMeasure fairCoin := isProbabilityMeasure_fairCoin
   have hCoco : IsAveragedCocoercive 1 linCounterG := by
     refine IsAveragedCocoercive.of_isCocoercive zero_lt_one fun i x y ↦ ?_
@@ -741,8 +781,10 @@ theorem exists_avfr4sne_without_delta_zero_counterexample :
       0 ≤ nLinConst 1 1 (1 / 4) 1 0 ^ 2 + 12 * (1 / 4) * mLinConst 1 1 (1 / 4) 1 0 := by
     rw [nLinConst_def, mLinConst_def, gammaLinConst_def, kappaConst_def]
     norm_num
-  have hβ_pos : 0 < β :=
+  have hβ_bar_pos : 0 < betaBarLinear 1 1 (1 / 4) 1 0 :=
     betaBarLinear_pos zero_lt_one zero_lt_one (by norm_num) (by norm_num) zero_le_one le_rfl
+  have hβ_pos : 0 < β := half_pos hβ_bar_pos
+  have hβ_lt : β < betaBarLinear 1 1 (1 / 4) 1 0 := half_lt_self hβ_bar_pos
   have hVFKM : IsVFKM (finiteSumOp linCounterG) (fun _ ↦ (1 / 3 : ℝ)) (fun _ ↦ (1 / 2 : ℝ))
       (fun _ ↦ β) linCounterFiltration (linCounterX β) (linCounterSTilde β) := by
     refine ⟨fun k ↦ ?_, fun k ↦ ?_, fun ω ↦ ?_, fun k ω ↦ ?_⟩
@@ -863,7 +905,7 @@ theorem exists_avfr4sne_without_delta_zero_counterexample :
     ring
   refine ⟨Bool, inferInstance, fairCoin, linCounterFiltration, 1, 1, 1, 1 / 4, 1, 0, β,
     linCounterG, 0, 0, linCounterX β, linCounterSTilde β, linCounterDelta, hProb, Nat.one_pos,
-    hCoco, hSqm, by norm_num, hdisc, hβ_pos, le_rfl, hVFKM, hVR, fun _ ↦ rfl, ?_⟩
+    hCoco, hSqm, by norm_num, hdisc, hβ_pos, hβ_lt, hVFKM, hVR, fun _ ↦ rfl, ?_⟩
   rw [hint_x2, sub_self, norm_zero, zero_pow two_ne_zero, mul_zero]
   exact sq_pos_of_pos hβ_pos
 
@@ -1019,8 +1061,9 @@ end BFSCounterexample
 $L_g = 1$, $\nu = 0$, $\lambda = 1$, $L_{\mathrm{BFS}} = 4/3$) satisfying all hypotheses of
 backward-forward variance-reduced splitting and its convergence analysis, in which
 $\widetilde{S}_u^k$ is a valid `IsVarianceReducedEstimator` for $(G, u)$ with
-$(\rho, \Theta, \hat{\Theta}) = (1/2, 1/32, 0)$ and $\Delta_0^u = 0$, yet the transferred estimator
-$\widetilde{\mathcal{S}}_\lambda^k$ fails to satisfy `IsVarianceReducedEstimator` for
+$(\rho, \Theta, \hat{\Theta}) = (1/2, 1/32, 0)$ (with $\rho \in (0, 1)$), $\Delta_0^u = 0$, and
+$0 < \beta < \min\{\mathrm{betaBarSublinear},\, \frac{1}{4 L_{\mathrm{BFS}}}\}$, yet the transferred
+estimator $\widetilde{\mathcal{S}}_\lambda^k$ fails to satisfy `IsVarianceReducedEstimator` for
 $(\mathcal{G}_\lambda, x)$ with the same $(\rho, \Theta, \hat{\Theta})$ and $\Delta_0 = 0$. -/
 theorem exists_bfs_abstract_vr_transfer_failure :
     ∃ (Ω : Type) (mΩ : MeasurableSpace Ω) (μ : Measure Ω) (ℱ : Filtration ℕ mΩ)
@@ -1041,7 +1084,8 @@ theorem exists_bfs_abstract_vr_transfer_failure :
       uStar ∈ MonotoneOperator.zeroSet
         (MonotoneOperator.opAdd (MonotoneOperator.ofFun (finiteSumOp G)) T) ∧
       IsAveragedCocoercive Lbfs Gbfs ∧
-      0 < β ∧ β < betaBarSublinear 3 ρ θ θHat Lbfs ∧
+      ρ < 1 ∧
+      0 < β ∧ β < betaBarSublinear 3 ρ θ θHat Lbfs ∧ β < 1 / ((3 + 1) * Lbfs) ∧
       (∀ k ω, u k ω = J (x k ω)) ∧
       (∀ k ω, sTildeBFS k ω = sTildeU k ω + lam⁻¹ • (x k ω - u k ω) -
         sublinearGamma 3 k • (lam⁻¹ • (xPrev x k ω - xPrev u k ω))) ∧
@@ -1254,8 +1298,9 @@ theorem exists_bfs_abstract_vr_transfer_failure :
   refine ⟨Bool, inferInstance, fairCoin, linCounterFiltration, 1, 0, 1, 4 / 3, 1 / 2, 1 / 32,
     0, 1 / 12, bfsCounterG, bfsCounterT, uStar, bfsCounterX, bfsCounterU, bfsCounterSTildeU,
     bfsCounterSTildeBFS, bfsCounterDeltaU, hProb, zero_lt_one, le_rfl, by norm_num, by norm_num,
-    by norm_num, hLbfs_eq, bfsCounterT_max, hG_coc, huStar, hGbfs_coc, by norm_num, hβ_lt,
-    fun _ _ ↦ rfl, fun _ _ ↦ rfl, hVFKM, hVRU, Filter.Eventually.of_forall fun _ ↦ rfl, ?_⟩
+    by norm_num, hLbfs_eq, bfsCounterT_max, hG_coc, huStar, hGbfs_coc, by norm_num, by norm_num,
+    hβ_lt, by norm_num, fun _ _ ↦ rfl, fun _ _ ↦ rfl, hVFKM, hVRU,
+    Filter.Eventually.of_forall fun _ ↦ rfl, ?_⟩
   rintro ⟨deltaBFS, hVR_bfs, hΔ0⟩
   have hGbfs_def : (fun i ↦ MonotoneOperator.bfsOp (bfsCounterG i)
       (MonotoneOperator.resolvent bfsCounterT 1) 1) = bfsCounterGbfs := rfl

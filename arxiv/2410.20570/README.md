@@ -1,8 +1,10 @@
-# Formalization of `arXiv:2410.20570v1`
+# Formalization of `arXiv:2410.20570v3`
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Michele Benzi, Daniele La Pegna, and Paolo Maria Mariano,
 *"Spectra and pseudospectra in the evaluation of material stability in phase field schemes"*
-(`arXiv:2410.20570v1`), proved under **standard Lean axioms** (`propext`, `Classical.choice`,
+(`arXiv:2410.20570v3`), proved under **standard Lean axioms** (`propext`, `Classical.choice`,
 `Quot.sound`).
 
 ## Source & Attribution
@@ -10,7 +12,7 @@ Lean 4 formalization of Michele Benzi, Daniele La Pegna, and Paolo Maria Mariano
 - **Title**: *Spectra and pseudospectra in the evaluation of material stability in phase field schemes*
 - **Author(s)**: Michele Benzi, Daniele La Pegna, Paolo Maria Mariano
 - **Copyright**: Copyright © 2024 Michele Benzi, Daniele La Pegna, Paolo Maria Mariano (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.20570 (`arXiv:2410.20570v1`); arXiv math-ph (2024)
+- **Source**: https://arxiv.org/abs/2410.20570 (`arXiv:2410.20570v3`); arXiv math-ph (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -23,9 +25,9 @@ Lean 4 formalization of Michele Benzi, Daniele La Pegna, and Paolo Maria Mariano
   under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 - All continuum mechanics, balance-law, constitutive, standing-wave, pseudospectral, non-normality,
   and icosahedral Al-Pd-Mn quasicrystal claims across Sections 2–8 of `MB_DLP_PMM.tex`
-  (`arXiv:2410.20570v1`) are formalized in `namespace Papers.arxiv_2410_20570` on canonical
+  (`arXiv:2410.20570v3`) are formalized in `namespace Papers.arxiv_2410_20570` on canonical
   `Mathlib`, `TauCeti`, and `PaperLib` carriers.
-- Seven verified mathematical discrepancies in `arXiv:2410.20570v1` are formally disproved by
+- Seven verified mathematical discrepancies in `arXiv:2410.20570v3` are formally disproved by
   explicit counterexamples and accompanied by sharp repaired theorems; see
   [Formalization Notes](#formalization-notes) for details.
 - Where Section 7 of the preprint displays numerical plots generated with Wright's `eigtool` or
@@ -96,7 +98,7 @@ Lean 4 formalization of Michele Benzi, Daniele La Pegna, and Paolo Maria Mariano
 ## Formalization Notes
 
 This section records verified mathematical discrepancies found in the compiled LaTeX source
-`MB_DLP_PMM.tex` (`arXiv:2410.20570v1`) of Michele Benzi, Daniele
+`MB_DLP_PMM.tex` (`arXiv:2410.20570v3`) of Michele Benzi, Daniele
 La Pegna, and Paolo Maria Mariano, *"Spectra and pseudospectra in the evaluation of material
 stability in phase field schemes"*. Every item below is accompanied by a formal counterexample and
 sharp repair proved under standard Lean axioms in `Papers/arxiv_2410_20570/`.

@@ -76,7 +76,7 @@ Section 5, lines 829–832):
 
 For mathematical notes on the $(k + 1)$-iterate normalization, the random-comparator martingale
 term in Equation (37), and the two-step noise and initial-scale adjustments in Lemma 4 and
-Theorem 2, see `Papers/arxiv_2407_17519/README.md` (`## Formalization Notes`, Sections 3–4).
+Theorem 2, see `README.md` (`## Formalization Notes`, Sections 3–4).
 -/
 
 public section
@@ -963,18 +963,16 @@ private lemma isMinOn_half_norm_sq_zero {n : ℕ} (Q : Set (EuclideanSpace ℝ (
   simp only [norm_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, mul_zero]
   positivity
 
-private lemma abs_sqrt_sub_sqrt_le (a b : ℝ) :
+private lemma abs_sqrt_sub_sqrt_le {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
     |Real.sqrt a - Real.sqrt b| ≤ Real.sqrt |a - b| := by
   wlog hab : a ≤ b generalizing a b
-  · rw [abs_sub_comm, abs_sub_comm a b]; exact this b a (le_of_not_ge hab)
+  · rw [abs_sub_comm, abs_sub_comm a b]; exact this hb ha (le_of_not_ge hab)
   rw [show |a - b| = b - a by rw [abs_sub_comm, abs_of_nonneg (sub_nonneg.mpr hab)],
     abs_sub_comm, abs_of_nonneg (sub_nonneg.mpr (Real.sqrt_le_sqrt hab))]
-  rcases le_or_gt a 0 with ha | ha
-  · rw [Real.sqrt_eq_zero_of_nonpos ha, sub_zero]; exact Real.sqrt_le_sqrt (by linarith)
-  · refine Real.le_sqrt_of_sq_le ?_
-    have hprod : 0 ≤ Real.sqrt a * (Real.sqrt b - Real.sqrt a) :=
-      mul_nonneg (Real.sqrt_nonneg a) (sub_nonneg.mpr (Real.sqrt_le_sqrt hab))
-    nlinarith [Real.mul_self_sqrt ha.le, Real.mul_self_sqrt (ha.le.trans hab)]
+  refine Real.le_sqrt_of_sq_le ?_
+  have hprod : 0 ≤ Real.sqrt a * (Real.sqrt b - Real.sqrt a) :=
+    mul_nonneg (Real.sqrt_nonneg a) (sub_nonneg.mpr (Real.sqrt_le_sqrt hab))
+  nlinarith [Real.mul_self_sqrt ha, Real.mul_self_sqrt hb]
 
 /-- Concrete one-dimensional Euclidean counterexample on `Q = [0, 1] ⊂ ℝ¹` with Rademacher oracle
 noise satisfying every standing and local hypothesis (`z₀ = 0` minimizing `(1 / 2) * ‖u‖ ^ 2`,
@@ -1351,7 +1349,17 @@ theorem exists_stochasticUMP_witness_fin2 :
       rw [← Real.sqrt_sq (norm_nonneg r), hr_sq, Real.sqrt_sq_eq_abs, ← Real.sqrt_eq_rpow]
       have hcoord : |x 0 - y 0| ≤ ‖x - y‖ := by
         simpa [Real.norm_eq_abs] using PiLp.norm_apply_le (x - y) 0
-      exact (abs_sqrt_sub_sqrt_le (x 0 + 1) (y 0 + 1)).trans
+      have hx0 : 0 ≤ x 0 + 1 := by
+        have h1 : |x 0| ≤ 1 := le_trans
+          (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le x 0)
+          (by simpa [Q, Metric.mem_closedBall, dist_zero_right] using hx)
+        linarith [(abs_le.mp h1).1]
+      have hy0 : 0 ≤ y 0 + 1 := by
+        have h1 : |y 0| ≤ 1 := le_trans
+          (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le y 0)
+          (by simpa [Q, Metric.mem_closedBall, dist_zero_right] using hy)
+        linarith [(abs_le.mp h1).1]
+      exact (abs_sqrt_sub_sqrt_le hx0 hy0).trans
         ((show |(x 0 + 1) - (y 0 + 1)| = |x 0 - y 0| by ring_nf) ▸ Real.sqrt_le_sqrt hcoord)
     have hs_norm : ‖s‖ ≤ 2 * ‖x - y‖ ^ (1 / 2 : ℝ) := by
       have hs_eq : ‖s‖ = ‖x - y‖ := (sq_eq_sq₀ (norm_nonneg s) (norm_nonneg (x - y))).mp <| by

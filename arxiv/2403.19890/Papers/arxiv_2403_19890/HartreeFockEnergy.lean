@@ -377,7 +377,7 @@ theorem frobenius_norm_sq_shiftedFormFactor (S : FlatBandSystem M nkx nky ℋ) (
 `∑_{k ∈ K} ‖Λ_k(q')‖_F^2`. -/
 theorem frobenius_norm_sq_blockFormFactor (S : FlatBandSystem M nkx nky ℋ) (q' : ℤ × ℤ) :
     ‖blockFormFactor S q'‖ ^ 2 = ∑ k : KGrid nkx nky, ‖S.formFactorGrid k q'‖ ^ 2 := by
-  simp_rw [Matrix.frobenius_norm_sq_eq_sum_normSq]
+  simp_rw [Matrix.frobenius_norm_sq_eq_sum_normSq, blockFormFactor_apply S q']
   rw [sum_modeIndex]
   refine Finset.sum_congr rfl fun k _ ↦ Finset.sum_congr rfl fun m _ ↦ ?_
   rw [sum_modeIndex, Finset.sum_eq_single k]

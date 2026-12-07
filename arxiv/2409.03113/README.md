@@ -1,7 +1,9 @@
 # Paths, Ends and The Separation Problem for Infinite Graphs
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Paths, Ends and The Separation Problem for Infinite Graphs* by Nicanor
-Carrasco-Vargas, Valentino Delle Rose, and Cristóbal Rojas (`arXiv:2409.03113v1`, published in
+Carrasco-Vargas, Valentino Delle Rose, and Cristóbal Rojas (`arXiv:2409.03113v2`, published in
 *Discrete Applied Mathematics*, Vol. 386, 2026, pp. 139–155).
 
 All definitions, constructions, lemmas, propositions, theorems, corollaries, examples, and remarks
@@ -14,7 +16,7 @@ from `main.tex` are formalized inside `namespace Papers.arxiv_2409_03113` on can
 - **Title**: *Paths, Ends and The Separation Problem for Infinite Graphs*
 - **Author(s)**: Nicanor Carrasco-Vargas, Valentino Delle Rose, Cristóbal Rojas
 - **Copyright**: Copyright © 2024 Nicanor Carrasco-Vargas, Valentino Delle Rose, Cristóbal Rojas (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2409.03113 (`arXiv:2409.03113v1`); DOI: https://doi.org/10.1016/j.dam.2026.02.004
+- **Source**: https://arxiv.org/abs/2409.03113 (`arXiv:2409.03113v2`); DOI: https://doi.org/10.1016/j.dam.2026.02.004
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -86,11 +88,11 @@ from `main.tex` are formalized inside `namespace Papers.arxiv_2409_03113` on can
 
 ## Formalization Notes
 
-Two localized technical gaps in `main.tex` (`arXiv:2409.03113v1`)
+Two localized technical gaps in `main.tex` (`arXiv:2409.03113v2`)
 were encountered, verified by explicit counterexamples under standard Lean axioms, and sharply
 repaired without affecting any downstream theorem:
 
-1. **Lemma 3.17 (`main.tex:573–587`, `arXiv:2409.03113v1`)**:
+1. **Lemma 3.17 (`main.tex:573–587`, `arXiv:2409.03113v2`)**:
    - Part (3) asserts without restricting $\mathbf{Ends}(G)$ that $E_r \in \mathbf{Sepmax}(G)$ if
      and only if $E_r$ contains $\mathbf{Ends}(G)$ pairwise disjoint inclusion-minimal elements of
      $\mathbf{Sep}(G)$. When $\mathbf{Ends}(G) = 1$, every $E_r$ belongs to $\mathbf{Sepmax}(G)$
@@ -106,7 +108,7 @@ repaired without affecting any downstream theorem:
      (rather than $G \smallsetminus E_r$); `Papers.arxiv_2409_03113.lemma_3_15_part1` proves the
      intended characterization using the infinite components of $G \smallsetminus E_r$.
 
-2. **Proof of Lemma 4.3 (`main.tex:642–651`, `arXiv:2409.03113v1`)**:
+2. **Proof of Lemma 4.3 (`main.tex:642–651`, `arXiv:2409.03113v2`)**:
    - Line 650 of `main.tex` claims that for an arbitrary finite edge set $E \in \mathbf{Sep}(G)$
      and vertex $v$ incident to $E$, the component $C_v$ of $v$ in $G \smallsetminus E$ is infinite
      if and only if there exists $r \in \mathbb{N}$ such that $E_{v,r} \in \mathbf{Sep}(G)$ (where

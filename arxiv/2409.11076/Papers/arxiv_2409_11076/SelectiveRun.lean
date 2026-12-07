@@ -82,6 +82,20 @@ selector, and finally processes the singleton candidate `y = vi`. -/
   let stFinal := processCandidate stepIdx stMid vi
   { stFinal with stepsProcessed := st₀.stepsProcessed + 1 }
 
+theorem stepValue_rvdp_empty_mem {cfg : BinConfig} (stepIdx vi : ℕ) (st : SelectiveState cfg)
+    (hrec : st.recent = []) (hvi : 0 < st.firstIdx vi) :
+    stepValue (some vi) stepIdx vi st =
+      { st with totalConsidered := st.totalConsidered + 1,
+                stepsProcessed := st.stepsProcessed + 1 } := by
+  cases st
+  dsimp only at hrec hvi
+  subst hrec
+  unfold stepValue
+  dsimp only
+  simp only [↓reduceIte]
+  rw [rvdpCandidates_eq_nil (vi := vi) rfl, processCandidates_nil,
+    processCandidate_of_firstIdx_pos stepIdx _ hvi]
+
 /-- Run the selective algorithm over a list of positive values starting from state `st₀` with
 optional preceding value `prevVal`. -/
 @[expose] def runSelectiveFrom {cfg : BinConfig} :
@@ -107,7 +121,12 @@ theorem runSelectiveFrom_cons {cfg : BinConfig} (prevVal : Option ℕ) (k : ℕ)
 /-- Full selective algorithm system (`main.tex:45-49`): sorts the input multiset low-to-high and
 runs selective DP/SDP/RVDP processing. -/
 @[expose] def runSelective (cfg : BinConfig) (v : List ℕ) : SelectiveState cfg :=
-  runSelectiveSorted (v.insertionSort (· ≤ ·))
+  runSelectiveSorted (v.mergeSort (fun a b => decide (a ≤ b)))
+
+theorem runSelective_eq_runSelectiveSorted_of_pairwise {cfg : BinConfig} {v : List ℕ}
+    (h : v.Pairwise (· ≤ ·)) :
+    runSelective cfg v = runSelectiveSorted (cfg := cfg) v := by
+  rw [runSelective, List.mergeSort_eq_self (· ≤ ·) h]
 
 private theorem processBin_midStepValid {cfg : BinConfig} {v : List ℕ} {k : ℕ}
     {activeUniv S : Finset ℕ} {st₀ st : SelectiveState cfg}
@@ -402,8 +421,8 @@ if and only if `HasSubsetSum (v : Multiset ℕ) y`. -/
 theorem runSelective_firstIdx_pos_iff {cfg : BinConfig} {v : List ℕ} (hv_pos : ∀ a ∈ v, 0 < a)
     {y : ℕ} (hy1 : 1 ≤ y) (hyT : y ≤ cfg.target) :
     0 < (runSelective cfg v).firstIdx y ↔ HasSubsetSum (v : Multiset ℕ) y := by
-  let vSorted := v.insertionSort (· ≤ ·)
-  have hperm : vSorted.Perm v := List.perm_insertionSort (· ≤ ·) v
+  let vSorted := v.mergeSort (fun a b => decide (a ≤ b))
+  have hperm : vSorted.Perm v := List.mergeSort_perm v _
   have hvS_pos : ∀ a ∈ vSorted, 0 < a := fun a ha => hv_pos a (hperm.subset ha)
   have hval := (runSelectiveSorted_valid (cfg := cfg) hvS_pos).1
   rw [runSelective, hval.firstIdx_pos_iff, List.take_length, mem_achievableSums_iff]
@@ -418,8 +437,8 @@ targeting `T = cfg.target`, `(runSelective cfg v).firstIdx cfg.target > 0` holds
 theorem runSelective_decides_subsetSum {cfg : BinConfig} {v : List ℕ} (hv_pos : ∀ a ∈ v, 0 < a) :
     0 < (runSelective cfg v).firstIdx cfg.target ↔
       HasSubsetSum (v : Multiset ℕ) cfg.target := by
-  let vSorted := v.insertionSort (· ≤ ·)
-  have hperm : vSorted.Perm v := List.perm_insertionSort (· ≤ ·) v
+  let vSorted := v.mergeSort (fun a b => decide (a ≤ b))
+  have hperm : vSorted.Perm v := List.mergeSort_perm v _
   have hvS_pos : ∀ a ∈ vSorted, 0 < a := fun a ha => hv_pos a (hperm.subset ha)
   have hval := (runSelectiveSorted_valid (cfg := cfg) hvS_pos).1
   rw [runSelective, hval.firstIdx_pos_iff, List.take_length,
@@ -430,11 +449,11 @@ theorem runSelective_decides_subsetSum {cfg : BinConfig} {v : List ℕ} (hv_pos 
 `n * g` bins in total across all `n` input values. -/
 theorem runSelective_binOps_le (cfg : BinConfig) {v : List ℕ} (hv_pos : ∀ a ∈ v, 0 < a) :
     (runSelective cfg v).binOps ≤ v.length * cfg.numBins := by
-  let vSorted := v.insertionSort (· ≤ ·)
-  have hperm : vSorted.Perm v := List.perm_insertionSort (· ≤ ·) v
+  let vSorted := v.mergeSort (fun a b => decide (a ≤ b))
+  have hperm : vSorted.Perm v := List.mergeSort_perm v _
   have hvS_pos : ∀ a ∈ vSorted, 0 < a := fun a ha => hv_pos a (hperm.subset ha)
   have h := (runSelectiveSorted_valid (cfg := cfg) hvS_pos).2
-  simpa [runSelective, vSorted, List.length_insertionSort] using h
+  simpa [runSelective, vSorted, List.length_mergeSort] using h
 
 /-! ### Backtracking solution recovery (§3, `main.tex:33`) -/
 
@@ -513,7 +532,7 @@ theorem backtrack_sound {v : List ℕ} {T : ℕ} {firstIdx : ℕ → ℕ} {k x :
 /-- Full witness-recovering selective solver (`main.tex:33,45-49`): runs `runSelective` and
 backtracks from `s_T` whenever `s_T > 0`. -/
 @[expose] def solveSelective (cfg : BinConfig) (v : List ℕ) : Option (List ℕ) :=
-  let vSorted := v.insertionSort (· ≤ ·)
+  let vSorted := v.mergeSort (fun a b => decide (a ≤ b))
   let st := runSelectiveSorted (cfg := cfg) vSorted
   if 0 < st.firstIdx cfg.target then
     some (backtrack vSorted st.firstIdx vSorted.length cfg.target)
@@ -529,8 +548,8 @@ theorem solveSelective_sound_and_complete {cfg : BinConfig} {v : List ℕ}
     ((solveSelective cfg v).isSome ↔ HasSubsetSum (v : Multiset ℕ) cfg.target) ∧
       ∀ sol, solveSelective cfg v = some sol →
         (sol : Multiset ℕ) ≤ (v : Multiset ℕ) ∧ sol.sum = cfg.target := by
-  let vSorted := v.insertionSort (· ≤ ·)
-  have hperm : vSorted.Perm v := List.perm_insertionSort (· ≤ ·) v
+  let vSorted := v.mergeSort (fun a b => decide (a ≤ b))
+  have hperm : vSorted.Perm v := List.mergeSort_perm v _
   have hvS_pos : ∀ a ∈ vSorted, 0 < a := fun a ha => hv_pos a (hperm.subset ha)
   have hval := (runSelectiveSorted_valid (cfg := cfg) hvS_pos).1
   have hdec : 0 < (runSelectiveSorted (cfg := cfg) vSorted).firstIdx cfg.target ↔

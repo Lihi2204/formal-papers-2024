@@ -7,8 +7,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hongyu Li, Matteo Nerini, Shanpu Shen,
    Bruno Clerckx, "Beyond Diagonal Reconfigurable Intelligent Surfaces in Wideband OFDM
-   Communications: Circuit-Based Modeling and Optimization", arXiv:2405.07297 (v1),
-   https://arxiv.org/abs/2405.07297v1. Original paper copyright (c) 2024 the author(s), licensed
+   Communications: Circuit-Based Modeling and Optimization", arXiv:2405.07297 (v2),
+   https://arxiv.org/abs/2405.07297v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -38,7 +38,7 @@ import TauCeti.Analysis.Matrix.Cayley
 # Continuous Optimization Framework for Wideband BD-RIS SISO-OFDM
 
 This module formalizes the continuous optimization pipeline of Li, Nerini, Shen, and Clerckx
-(`arXiv:2405.07297v1`), covering the admittance-parameter channel equivalence, two-stage rate
+(`arXiv:2405.07297v2`), covering the admittance-parameter channel equivalence, two-stage rate
 decoupling via Jensen's inequality and water-filling power allocation, duplication-matrix and
 tridiagonal reparameterizations for group- and forest-connected BD-RIS, and the sigmoidal squash
 mapping with its boundary non-attainment analysis.
@@ -77,7 +77,7 @@ mapping with its boundary non-attainment analysis.
 
 ## Source correspondence
 
-- `FINAL_VERSION.tex` (`arXiv:2405.07297v1`), Section IV-A–C
+- `FINAL_VERSION.tex` (`arXiv:2405.07297v2`), Section IV-A–C
   (`\label{sc:Optimization_SISO}`, eqs. (20)–(32)):
   - `\label{eq:channel}` (eqs. (20)–(21)): `scatteringOfAdmittance_eq_two_mul_inv_sub_one`,
     `subcarrierChannel_eq_admittanceSisoChannel`.

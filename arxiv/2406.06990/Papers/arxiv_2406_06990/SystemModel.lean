@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Amin Zarrabian, Parastoo Sadeghi,
-   "Privacy-Utility Tradeoff Based on $\alpha$-lift", arXiv:2406.06990 (v1),
+   "Privacy-Utility Tradeoff Based on $\alpha$-lift", arXiv:2406.06990 (v2),
    https://arxiv.org/abs/2406.06990. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 # Discrete System Model for $\alpha$-Lift Privacy ($S - X - Y$)
 
 Formalizes the discrete system model of Section 2 (lines 172–190) of Zarrabian and Sadeghi
-(*Privacy-Utility Tradeoff Based on $\alpha$-lift*, `arXiv:2406.06990v1`): marginals $P_S$ and
+(*Privacy-Utility Tradeoff Based on $\alpha$-lift*, `arXiv:2406.06990v2`): marginals $P_S$ and
 $P_X$ of a joint source law $P_{SX}$, the conditional channel $P_{S|X}$, the Markov joint law
 $P_{SXY}(s, x, y) = P_{SX}(s, x) M(y \mid x)$ (`jointSXY`), the induced $(S, Y)$ and $Y$ laws, the
 posteriors $P_{S|Y=y}$ and $P_{X|Y=y}$, conditional independence $S \perp Y \mid X$

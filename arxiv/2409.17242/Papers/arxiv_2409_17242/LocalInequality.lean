@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christopher L. Baldwin, "Sub-ballistic
-   operator growth in spin chains with heavy-tailed random fields", arXiv:2409.17242 (v1),
+   operator growth in spin chains with heavy-tailed random fields", arXiv:2409.17242 (v2),
    https://arxiv.org/abs/2409.17242, DOI: https://doi.org/10.1103/PhysRevB.111.184204. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -18,7 +18,7 @@ import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 # Local Lieb–Robinson Inequality at Strong Fields and Obstacle-Chain Iteration
 
 This module formalizes Section III.A (Eqs. (34)–(41), Figs. 2–3) of Baldwin
-(`arXiv:2409.17242v1`). Integrating the Duhamel formula for
+(`arXiv:2409.17242v2`). Integrating the Duhamel formula for
 $\overline{H}(s) = \overline{H}_{\mathrm{fix}, j}(s) + \overline{H}_{\mathrm{osc}, j}(s)$ by parts
 and applying the Jacobi identity isolates a factor $1 / |h_j|$ together with the double commutator
 $\overline{H}_B^{ac}$ and $\overline{H}$ supported on $[j - 2, j + 2]$. Inserting support
@@ -49,7 +49,7 @@ establishes the factorial and exponential bounds (Eqs. (41a)–(41b)).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2409.17242v1`, Sec. III.A):
+- `main.tex` (`arXiv:2409.17242v2`, Sec. III.A):
   - Eqs. (31)–(38): `hasDerivAt_fixedHamiltonian_interaction_picture`,
     `transformed_superProp_duhamel_eq`, `transformed_superProp_ibp_eq`, `blockCommOp`,
     `norm_blockCommOp_le`, `projSuperop_transformed_superProp_ibp_eq`.

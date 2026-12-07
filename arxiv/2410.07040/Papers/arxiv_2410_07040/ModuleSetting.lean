@@ -60,7 +60,8 @@ Formalization of Section 2 of Join, Delaleau, and Fliess,
 - `Papers.arxiv_2410_07040.IsStableLTIDynamics`
 - `Papers.arxiv_2410_07040.IsControllableLTI`, `Papers.arxiv_2410_07040.IsFlatOutput`
 - `Papers.arxiv_2410_07040.companionMatrix`, `Papers.arxiv_2410_07040.companionInput`
-- `Papers.arxiv_2410_07040.isControllable_companion_two`,
+- `Papers.arxiv_2410_07040.isControllable_companion`,
+  `Papers.arxiv_2410_07040.isControllable_companion_two`,
   `Papers.arxiv_2410_07040.canonicalForm_quotient_finrank`
 - `Papers.arxiv_2410_07040.IsObservableLTI`, `Papers.arxiv_2410_07040.isObservableLTI_of_flat`
 - `Papers.arxiv_2410_07040.transferMatrix`, `Papers.arxiv_2410_07040.IsMinimumPhasePoly`
@@ -70,11 +71,11 @@ Formalization of Section 2 of Join, Delaleau, and Fliess,
 
 Compiled `Conf_0.tex`, Section 2:
 - Eq. (1): `exists_torsion_directSum_free`
-- Eq. (2): `companionMatrix`, `companionInput`, `isControllable_companion_two`,
-  `canonicalForm_quotient_finrank`
+- Eq. (2): `companionMatrix`, `companionInput`, `isControllable_companion`,
+  `isControllable_companion_two`, `canonicalForm_quotient_finrank`
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2410_07040
 
@@ -92,7 +93,7 @@ noncomputable def evalDiffOp (p : ℝ[X]) (w : ℝ → ℝ) (t : ℝ) : ℝ :=
   ∑ i ∈ p.support, p.coeff i * iteratedDeriv i w t
 
 lemma evalDiffOp_def (p : ℝ[X]) (w : ℝ → ℝ) (t : ℝ) :
-    evalDiffOp p w t = ∑ i ∈ p.support, p.coeff i * iteratedDeriv i w t :=
+    evalDiffOp p w t = ∑ i ∈ p.support, p.coeff i * iteratedDeriv i w t := by
   rfl
 
 @[simp]
@@ -479,18 +480,18 @@ def IsInvertibleIO {p : ℕ} (M : Type*) [AddCommGroup M] [Module ℝ[X] M]
   Module.IsTorsion ℝ[X] (M ⧸ Submodule.span ℝ[X] (Set.range y))
 
 /-- Section 2.3: A controllable LTI system is a finitely generated free $\mathbb{R}[X]$-module. -/
-def IsControllableLTI (M : Type*) [AddCommGroup M] [Module ℝ[X] M] : Prop :=
+@[expose] def IsControllableLTI (M : Type*) [AddCommGroup M] [Module ℝ[X] M] : Prop :=
   Module.Finite ℝ[X] M ∧ Module.Free ℝ[X] M
 
 /-- Section 2.3: A flat (or basic) output $\mathbf{z} = (z_1, \dots, z_m)$ is a finite
 $\mathbb{R}[X]$-basis of $\Lambda$. -/
-def IsFlatOutput {m : ℕ} (M : Type*) [AddCommGroup M] [Module ℝ[X] M]
+@[expose] def IsFlatOutput {m : ℕ} (M : Type*) [AddCommGroup M] [Module ℝ[X] M]
     (z : Fin m → M) : Prop :=
   LinearIndependent ℝ[X] z ∧ Submodule.span ℝ[X] (Set.range z) = ⊤
 
 /-- Section 2.4: An input-output LTI system $(\Lambda, \mathbf{u}, \mathbf{y})$ is observable if
 $\Lambda = \mathrm{span}_{\mathbb{R}[X]}(\mathbf{u}, \mathbf{y})$. -/
-def IsObservableLTI {m p : ℕ} (M : Type*) [AddCommGroup M] [Module ℝ[X] M]
+@[expose] def IsObservableLTI {m p : ℕ} (M : Type*) [AddCommGroup M] [Module ℝ[X] M]
     (u : Fin m → M) (y : Fin p → M) : Prop :=
   Submodule.span ℝ[X] (Set.range u ∪ Set.range y) = ⊤
 
@@ -660,38 +661,130 @@ theorem canonicalForm_quotient_finrank {n : ℕ} (a : Fin n → ℝ) {b : ℝ} (
       let b_quot : Module.Basis (Fin n') ℝ (ℝ[X] ⧸ I) := Module.Basis.mk hv_li hv_span.ge
       simpa using Module.finrank_eq_card_basis b_quot
 
-/-- For $n = 2$, the controllable canonical form pair `(companionMatrix a, companionInput b)` with
-$b \neq 0$ satisfies Kalman's matrix controllability criterion `Matrix.IsControllable`. -/
-theorem isControllable_companion_two (a : Fin 2 → ℝ) {b : ℝ} (hb : b ≠ 0) :
+/-- Section 2.3, Eq. (2): For every $n \in \mathbb{N}$, the controllable canonical form pair
+`(companionMatrix a, companionInput b)` with $b \neq 0$ satisfies Kalman's matrix controllability
+criterion `Matrix.IsControllable`. -/
+theorem isControllable_companion {n : ℕ} (a : Fin n → ℝ) {b : ℝ} (hb : b ≠ 0) :
     Matrix.IsControllable (companionMatrix a) (companionInput b) := by
   rw [Matrix.isControllable_iff_reachableSubmoduleUpTo_card, Fintype.card_fin, eq_top_iff]
   intro v _
+  let R := Matrix.reachableSubmoduleUpTo (companionMatrix a) (companionInput b) n
   let e₀ : Fin 1 → ℝ := fun _ ↦ 1
-  let c₀ : Fin 2 → ℝ := (companionInput b) *ᵥ e₀
-  let c₁ : Fin 2 → ℝ := (companionMatrix a) *ᵥ c₀
-  have hc₀0 : c₀ 0 = 0 := by simp [c₀, e₀, companionInput, Matrix.mulVec, dotProduct]
-  have hc₀1 : c₀ 1 = b := by simp [c₀, e₀, companionInput, Matrix.mulVec, dotProduct]
-  have hc₁0 : c₁ 0 = b := by
-    simp [c₁, companionMatrix, Matrix.mulVec, dotProduct, Fin.sum_univ_two, hc₀1]
-  have hc₁1 : c₁ 1 = -a 1 * b := by
-    simp [c₁, companionMatrix, Matrix.mulVec, dotProduct, Fin.sum_univ_two, hc₀0, hc₀1]
-  have hv_eq : v = (v 0 * b⁻¹) • c₁ + ((v 1 + a 1 * v 0) * b⁻¹) • c₀ := by
+  let c : ℕ → Fin n → ℝ := fun k ↦ (companionMatrix a ^ k * companionInput b) *ᵥ e₀
+  have hc_mem : ∀ k < n, c k ∈ R :=
+    fun k hk ↦ Matrix.pow_mul_mulVec_mem_reachableSubmoduleUpTo hk e₀
+  have hc_zero : c 0 = fun i ↦ if i.val + 1 = n then b else 0 := by
     ext i
-    fin_cases i
-    · simp [hc₀0, hc₁0, mul_assoc, inv_mul_cancel₀ hb]
-    · simp [hc₀1, hc₁1]
-      field_simp [hb]
-      ring
+    simp [c, e₀, companionInput, Matrix.mulVec, dotProduct]
+  have hc_succ : ∀ k (i : Fin n) (hi : i.val + 1 < n),
+      c (k + 1) i = c k ⟨i.val + 1, hi⟩ := by
+    intro k i hi
+    have hpow : c (k + 1) = (companionMatrix a) *ᵥ c k := by
+      simp [c, pow_succ', Matrix.mul_assoc, Matrix.mulVec_mulVec]
+    rw [hpow, Matrix.mulVec, dotProduct]
+    have hrow : ∀ j : Fin n, companionMatrix a i j * c k j =
+        if j = ⟨i.val + 1, hi⟩ then c k ⟨i.val + 1, hi⟩ else 0 := by
+      intro j
+      simp only [companionMatrix, Matrix.of_apply, hi, ↓reduceIte]
+      by_cases hj : j = ⟨i.val + 1, hi⟩
+      · subst hj; simp
+      · have hjv : j.val ≠ i.val + 1 := fun h ↦ hj (Fin.ext h)
+        simp [hj, hjv]
+    simp [hrow]
+  have hc_anti : ∀ k : ℕ, ∀ i : Fin n,
+      (i.val + k + 1 < n → c k i = 0) ∧ (i.val + k + 1 = n → c k i = b) := by
+    intro k
+    induction k with
+    | zero =>
+      intro i
+      rw [hc_zero]
+      constructor
+      · intro hlt
+        simp [Nat.ne_of_lt hlt]
+      · intro heq
+        simp [heq]
+    | succ k ih =>
+      intro i
+      constructor
+      · intro hlt
+        have hi : i.val + 1 < n := by omega
+        rw [hc_succ k i hi]
+        exact (ih ⟨i.val + 1, hi⟩).1 (by simp; omega)
+      · intro heq
+        have hi : i.val + 1 < n := by omega
+        rw [hc_succ k i hi]
+        exact (ih ⟨i.val + 1, hi⟩).2 (by simp; omega)
+  have hsingle : ∀ k : ℕ, (hk : k < n) →
+      Pi.single (⟨n - 1 - k, by omega⟩ : Fin n) (1 : ℝ) ∈ R := by
+    intro k
+    induction k using Nat.strong_induction_on with
+    | ind k ih =>
+      intro hk
+      let i₀ : Fin n := ⟨n - 1 - k, by omega⟩
+      let tail : Finset (Fin n) := Finset.univ.filter (fun j : Fin n ↦ i₀.val < j.val)
+      let w : Fin n → ℝ := c k - ∑ j ∈ tail, c k j • Pi.single j (1 : ℝ)
+      have htail_mem : (∑ j ∈ tail, c k j • Pi.single j (1 : ℝ)) ∈ R := by
+        refine Submodule.sum_mem R fun j hj ↦ Submodule.smul_mem R _ ?_
+        have hlt : i₀.val < j.val := (Finset.mem_filter.mp hj).2
+        have hkj : n - 1 - j.val < k := by dsimp [i₀] at hlt; omega
+        have hmem := ih (n - 1 - j.val) hkj (by omega)
+        have hj_eq : (⟨n - 1 - (n - 1 - j.val), by omega⟩ : Fin n) = j := by
+          ext; dsimp; omega
+        rwa [hj_eq] at hmem
+      have hw_mem : w ∈ R := Submodule.sub_mem R (hc_mem k hk) htail_mem
+      have hw_eq : w = b • Pi.single i₀ (1 : ℝ) := by
+        ext l
+        have hsum_eval :
+            (∑ j ∈ tail, c k j • Pi.single j (1 : ℝ)) l = if l ∈ tail then c k l else 0 := by
+          rw [Finset.sum_apply]
+          by_cases hl : l ∈ tail
+          · rw [Finset.sum_eq_single l]
+            · simp [hl]
+            · intro j _ hjl
+              simp [hjl]
+            · intro hnot; exact (hnot hl).elim
+          · rw [Finset.sum_eq_zero]
+            · simp [hl]
+            · intro j hj
+              have hjl : l ≠ j := fun h ↦ hl (h ▸ hj)
+              simp [hjl]
+        simp only [w, Pi.sub_apply, hsum_eval, Pi.smul_apply, smul_eq_mul, Pi.single_apply]
+        by_cases hl_eq : l = i₀
+        · have hnot : i₀ ∉ tail := by simp [tail]
+          have hval : c k i₀ = b := (hc_anti k i₀).2 (by dsimp [i₀]; omega)
+          simp [hl_eq, hnot, hval]
+        · have hne_val : l.val ≠ i₀.val := fun h ↦ hl_eq (Fin.ext h)
+          by_cases hgt : i₀.val < l.val
+          · have hl_in : l ∈ tail := Finset.mem_filter.mpr ⟨Finset.mem_univ l, hgt⟩
+            simp [hl_eq, hl_in]
+          · have hlt : l.val + k + 1 < n := by dsimp [i₀] at hne_val hgt; omega
+            have hl_not : l ∉ tail := fun h ↦ hgt (Finset.mem_filter.mp h).2
+            have hval : c k l = 0 := (hc_anti k l).1 hlt
+            simp [hl_eq, hl_not, hval]
+      have hsingle_eq : Pi.single i₀ (1 : ℝ) = b⁻¹ • w := by
+        rw [hw_eq, smul_smul, inv_mul_cancel₀ hb, one_smul]
+      rw [hsingle_eq]
+      exact Submodule.smul_mem R _ hw_mem
+  have hv_eq : v = ∑ i : Fin n, v i • Pi.single i (1 : ℝ) := by
+    ext l
+    rw [Finset.sum_apply, Finset.sum_eq_single l]
+    · simp
+    · intro j _ hjl
+      simp [hjl]
+    · intro hl
+      exact (hl (Finset.mem_univ l)).elim
   rw [hv_eq]
-  refine Submodule.add_mem _ (Submodule.smul_mem _ _ ?_) (Submodule.smul_mem _ _ ?_)
-  · apply Submodule.mem_iSup_of_mem 1
-    apply Submodule.mem_iSup_of_mem (Finset.mem_range.mpr (by decide))
-    refine ⟨e₀, ?_⟩
-    simp [c₁, c₀, pow_one, Matrix.mulVec_mulVec]
-  · apply Submodule.mem_iSup_of_mem 0
-    apply Submodule.mem_iSup_of_mem (Finset.mem_range.mpr (by decide))
-    refine ⟨e₀, ?_⟩
-    simp [c₀]
+  refine Submodule.sum_mem R fun i _ ↦ Submodule.smul_mem R _ ?_
+  have hmem := hsingle (n - 1 - i.val) (by omega)
+  have hi_eq : (⟨n - 1 - (n - 1 - i.val), by omega⟩ : Fin n) = i := by
+    ext; dsimp; omega
+  rwa [hi_eq] at hmem
+
+/-- For $n = 2$, the controllable canonical form pair `(companionMatrix a, companionInput b)` with
+$b \neq 0$ satisfies Kalman's matrix controllability criterion `Matrix.IsControllable`. -/
+theorem isControllable_companion_two (a : Fin 2 → ℝ) {b : ℝ} (hb : b ≠ 0) :
+    Matrix.IsControllable (companionMatrix a) (companionInput b) :=
+  isControllable_companion a hb
 
 /-! ### 5. Transfer matrix and minimum-phase SISO transfer functions -/
 

@@ -1,5 +1,7 @@
 # Formalization of *On a Rice theorem for dynamical properties of SFTs on groups* (`arXiv:2401.10347`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Nicanor Carrasco-Vargas, *On a Rice theorem for dynamical properties of SFTs on groups* (`arXiv:2401.10347`). Every compiled definition, lemma, proposition, theorem, corollary, and example in `main.tex` (lines 1–404 to `\end{document}`) is formalized inside `namespace Papers.arxiv_2401_10347` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and no additional axioms.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of Nicanor Carrasco-Vargas, *On a Rice theorem for dynamica
 - **Title**: *On a Rice theorem for dynamical properties of SFTs on groups*
 - **Author(s)**: Nicanor Carrasco-Vargas
 - **Copyright**: Copyright © 2025 Nicanor Carrasco-Vargas (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2401.10347 (`arXiv:2401.10347`); DOI: https://doi.org/10.1007/s00013-025-02125-x; Archiv der Mathematik (Rank #192)
+- **Source**: https://arxiv.org/abs/2401.10347 (`arXiv:2401.10347v3`); DOI: https://doi.org/10.1007/s00013-025-02125-x; Archiv der Mathematik (Rank #192)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

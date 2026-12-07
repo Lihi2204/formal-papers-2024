@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Belavin, Sergej Parkhomenko,
-   "Conformal bootstrap and Heterotic string Gepner models", arXiv:2406.15144 (v1),
+   "Conformal bootstrap and Heterotic string Gepner models", arXiv:2406.15144 (v2),
    https://arxiv.org/abs/2406.15144. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,10 +21,10 @@ import Mathlib.Tactic.Ring
 import TauCeti.LinearAlgebra.IntegralLattice.RootLattice.TypeD.CosetMinimum
 
 /-!
-# General Critical Massless Matter Classification and Discrepancy Disproofs (`arXiv:2406.15144v1`)
+# General Critical Massless Matter Classification and Discrepancy Disproofs (`arXiv:2406.15144v2`)
 
 Formalizes Section 8.1 (`version_14.tex:800–919`) of Alexander Belavin and Sergej Parkhomenko,
-*"Conformal bootstrap and Heterotic string Gepner models"* (`arXiv:2406.15144v1`), under standard
+*"Conformal bootstrap and Heterotic string Gepner models"* (`arXiv:2406.15144v2`), under standard
 Lean axioms:
 * Lattice norm lower bounds on the conjugacy classes `[0]`, `[V]`, `[S]`, `[C]` of `D_2` and
   `D_5`.

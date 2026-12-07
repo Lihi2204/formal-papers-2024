@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tianming Wang, Ke Wei, "Leave-One-Out
    Analysis for Nonconvex Robust Matrix Completion with General Thresholding Functions",
-   arXiv:2407.19446 (v1), https://arxiv.org/abs/2407.19446v1. Original paper copyright (c) 2025
+   arXiv:2407.19446 (v2), https://arxiv.org/abs/2407.19446v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -14,10 +14,10 @@ public import PaperLib.Analysis.Matrix.SingularSubspacePerturbation
 public import PaperLib.Analysis.Matrix.SparsityNorm
 
 /-!
-# Matrix Norms and Comparisons (`arXiv:2407.19446v1`)
+# Matrix Norms and Comparisons (`arXiv:2407.19446v2`)
 
 Frobenius, entrywise-infinity, row-$\ell_2$, and spectral norm comparisons, block-row bounds,
-and orthonormal-column invariance utilities for Wang & Wei (`arXiv:2407.19446v1`).
+and orthonormal-column invariance utilities for Wang & Wei (`arXiv:2407.19446v2`).
 
 ## Main declarations
 
@@ -31,7 +31,7 @@ and orthonormal-column invariance utilities for Wang & Wei (`arXiv:2407.19446v1`
 
 ## Source correspondence
 
-Compiled source `main.tex` (`arXiv:2407.19446v1`):
+Compiled source `main.tex` (`arXiv:2407.19446v2`):
 * Section 1.2 (`Assumptions and Notations`) and Section 3 (`Proof Outline`).
 
 ## Formalization Notes

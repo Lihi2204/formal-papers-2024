@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohsen Fathi, J. R. Villanueva, Thiago R.
    P. Caramês, Alejandro Morales-Díaz, "Null geodesics around a black hole with weakly coupled
-   global monopole charge", arXiv:2409.17031 (v1), https://arxiv.org/abs/2409.17031v1, DOI:
+   global monopole charge", arXiv:2409.17031 (v2), https://arxiv.org/abs/2409.17031v2, DOI:
    https://doi.org/10.1016/j.aop.2024.169863. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,10 +19,10 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Tactic
 
 /-!
-# Errata Counterexamples for arXiv:2409.17031v1
+# Errata Counterexamples for arXiv:2409.17031v2
 
 Formal counterexamples on genuine `MonopoleBHParams` carriers refuting printed errors and
-misprints in `arXiv:2409.17031v1` (`Article_main.tex`) under standard Lean axioms:
+misprints in `arXiv:2409.17031v2` (`Article_main.tex`) under standard Lean axioms:
 
 1. **Eq. (282) (`angroot`) spurious `|·|`**: negative inner argument for `M = 1, Δ = 0.3`,
    `α = -1.5`, causing the `|·|`-clamped `r_2` formula to miss the horizon root of `horizonCubic`.
@@ -63,12 +63,12 @@ misprints in `arXiv:2409.17031v1` (`Article_main.tex`) under standard Lean axiom
 
 ## Source correspondence
 
-Formalized from `arXiv:2409.17031v1` (`Article_main.tex`, Section 2, Section 3.1, and
+Formalized from `arXiv:2409.17031v2` (`Article_main.tex`, Section 2, Section 3.1, and
 Section 3.2).
 
 ## Formalization Notes
 
-Each theorem in this file witnesses an exact discrepancy in `arXiv:2409.17031v1` as documented in
+Each theorem in this file witnesses an exact discrepancy in `arXiv:2409.17031v2` as documented in
 `README.md#formalization-notes`.
 -/
 

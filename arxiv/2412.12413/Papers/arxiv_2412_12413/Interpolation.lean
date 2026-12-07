@@ -2,10 +2,10 @@ module
 
 public import PaperLib.LinearAlgebra.QuantumInformation.SubspaceSuboptimality
 public import Mathlib.Analysis.Complex.Hadamard
-public import TauCeti.Probability.Distributions.Cauchy.Basic
 
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import TauCeti.Analysis.InnerProductSpace.Trace.Free
+import TauCeti.Probability.Distributions.Cauchy.Basic
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Albert Senen-Cerda, "The suboptimality
@@ -47,25 +47,26 @@ standard axioms.
 
 ## Source correspondence
 
-- Source TeX: `Suboptimality-projective-measurements-restricted-low-rank-subspaces.tex` in
-  `arXiv:2412.12413`:
-  - `\label{lemma:integral_representation_conjugation}`: `spectralImagPow`,
+- Source TeX (`arXiv:2412.12413v1`),
+  `Suboptimality-projective-measurements-restricted-low-rank-subspaces.tex`:
+  - Lemma 9 (line 1470): `spectralImagPow`,
     `spectralPosImagPowEquiv`, `exists_probMeasure_unitary_integral_conj`
-  - `\label{lemma:hadamard_three_lines}`: `hadamard_three_lines_unitStrip`,
+  - Lemma 10 (line 1519): `hadamard_three_lines_unitStrip`,
     `hadamard_three_lines_strip_two`
-  - `\label{lem:inequality_bound_norm_fourth}`: `exists_pm_re_trace_max`,
+  - Proposition 2 (line 1457): `exists_pm_re_trace_max`,
     `exists_pm_re_trace_weightedPM_le_of_isPositive`, `exists_pm_re_trace_weightedPM_le`,
     `exists_pm_re_trace_weightedPM_le_subspace`
 
 ## Formalization Notes
 
-In the source statement of Hadamard's three-lines theorem (`\label{lemma:hadamard_three_lines}` in
+In the source statement of Hadamard's three-lines theorem (Lemma 10 at
+`Suboptimality-projective-measurements-restricted-low-rank-subspaces.tex:1519–1527` in
 `arXiv:2412.12413v1`), the exponents $\mathrm{Re}(z)$ and $1 - \mathrm{Re}(z)$ on $M_0$ and $M_1$
 are transposed in the printed display; `hadamard_three_lines_unitStrip` formalizes the standard
 bound $M_0^{1 - \mathrm{Re}(z)} M_1^{\mathrm{Re}(z)}$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -212,7 +213,7 @@ section SpectralImagPow
 
 /-- Spectral imaginary power $|K|^{-\mathrm{i} t}$ of a symmetric operator $K$ on a
 finite-dimensional complex inner product space, vanishing on $\ker K$. -/
-def spectralImagPow {S : Type*} [NormedAddCommGroup S] [InnerProductSpace ℂ S]
+@[expose] def spectralImagPow {S : Type*} [NormedAddCommGroup S] [InnerProductSpace ℂ S]
     [FiniteDimensional ℂ S] {K : S →ₗ[ℂ] S} (hK : K.IsSymmetric) (t : ℝ) : S →ₗ[ℂ] S :=
   ∑ i, (if (0 : ℝ) < |hK.eigenvalues rfl i|
       then ((|hK.eigenvalues rfl i| : ℝ) : ℂ) ^ (-(t : ℂ) * Complex.I) else 0) •
@@ -302,7 +303,7 @@ theorem spectralImagPow_mul_adjoint_of_ne_zero {S : Type*} [NormedAddCommGroup S
 
 /-- Unitary equivalence $K^{-\mathrm{i} t}$ on $S$ when $K$ is symmetric with strictly positive
 eigenvalues. -/
-def spectralPosImagPowEquiv {S : Type*} [NormedAddCommGroup S] [InnerProductSpace ℂ S]
+@[expose] def spectralPosImagPowEquiv {S : Type*} [NormedAddCommGroup S] [InnerProductSpace ℂ S]
     [FiniteDimensional ℂ S] {K : S →ₗ[ℂ] S} {hK : K.IsSymmetric}
     (hpos : ∀ i, 0 < hK.eigenvalues rfl i) (t : ℝ) : S ≃ₗᵢ[ℂ] S where
   toLinearMap := spectralImagPow hK t

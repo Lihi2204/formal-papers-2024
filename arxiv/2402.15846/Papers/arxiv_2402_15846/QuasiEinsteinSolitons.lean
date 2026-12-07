@@ -190,7 +190,7 @@ private lemma contMDiff_ricciOperator_ssnmc_apply (hdim : Module.finrank ℝ E =
     Pi.smul_apply', smul_smul]
 
 /-- **Repaired curvature identity for operator-form gradient `m`-quasi Einstein solitons**
-(`\label{lem1}`, eq. `6.1`): on a 3-dimensional Riemannian manifold with unit parallel `ξ`,
+(Lemma 7.1, label `lem1`, eq. `6.1`): on a 3-dimensional Riemannian manifold with unit parallel `ξ`,
 under `(6.2)`, evaluating `R̂(U, V)(grad f)` via the covariant derivative of `(6.2)` yields the
 Ricci-operator derivative difference, the `(1 / m)` terms, and the SSNMC torsion defect
 `λ T̂(U, V) - Q̂(T̂(U, V))`. -/
@@ -430,10 +430,10 @@ private lemma gradientMQuasiEinsteinSolitonOp_mgradient_parallel (hdim : Module.
   conv_lhs => rw [hu]
   rw [map_add, map_smul, smul_eq_mul, horth_f _ (inner_orthoProj_xi hξ x u), zero_add, mul_comm]
 
-/-- **Repaired Section 7 operator-form theorem** (`\label{thm6.2}`, eq. `6.2`): on a connected
-3-dimensional Riemannian manifold with unit parallel `ξ` and `m ≠ 0`, an operator-form gradient
-`m`-quasi Einstein soliton `(6.2)` is either expanding with `λ = 2`, or else `grad f = c ξ` for a
-nonzero constant `c` satisfying `c = λ - 2 + c² / m`, with constant scalar curvatures
+/-- **Repaired Section 7 operator-form theorem** (Theorem 7.1, label `thm6.2`, eq. `6.2`): on a
+connected 3-dimensional Riemannian manifold with unit parallel `ξ` and `m ≠ 0`, an operator-form
+gradient `m`-quasi Einstein soliton `(6.2)` is either expanding with `λ = 2`, or else `grad f = c ξ`
+for a nonzero constant `c` satisfying `c = λ - 2 + c² / m`, with constant scalar curvatures
 `r = 4 - 2 c² / m` and `r̂ = r + 2`. -/
 theorem repaired_theorem_7_1_gradientMQuasiEinsteinSolitonOp [ConnectedSpace M]
     (hdim : Module.finrank ℝ E = 3) {ξ : Π x : M, TangentSpace I x} (hξ : IsUnitParallel I ξ)
@@ -529,10 +529,10 @@ theorem repaired_theorem_7_1_gradientMQuasiEinsteinSolitonOp [ConnectedSpace M]
       fun x y ↦ by simp [scalarCurvature_ssnmc_dim_three hdim hξ, hr_val],
       ⟨c, hc_ne, hc_eq, hc_rel, hr_val⟩⟩
 
-/-- **Repaired Section 7 tensor-form theorem** (`\label{thm6.2}`, eq. `a8`): on a 3-dimensional
-Riemannian manifold with unit parallel `ξ`, a tensor-form gradient `m`-quasi Einstein soliton
-`(a8)` satisfies `grad f = df(ξ) ξ`, constant scalar curvatures `r = 2 λ` and `r̂ = 2 λ + 2`, and
-the `ξ`-direction ODE `2 - λ + ξ(df(ξ)) - df(ξ) - (1 / m) (df(ξ))² = 0`. -/
+/-- **Repaired Section 7 tensor-form theorem** (Theorem 7.1, label `thm6.2`, eq. `a8`): on a
+3-dimensional Riemannian manifold with unit parallel `ξ`, a tensor-form gradient `m`-quasi Einstein
+soliton `(a8)` satisfies `grad f = df(ξ) ξ`, constant scalar curvatures `r = 2 λ` and
+`r̂ = 2 λ + 2`, and the `ξ`-direction ODE `2 - λ + ξ(df(ξ)) - df(ξ) - (1 / m) (df(ξ))² = 0`. -/
 theorem repaired_theorem_7_1_gradientMQuasiEinsteinSolitonTensor
     (hdim : Module.finrank ℝ E = 3) {ξ : Π x : M, TangentSpace I x} (hξ : IsUnitParallel I ξ)
     [ContMDiffCovariantDerivative (semiSymmetricNonMetricConnection I M ξ) ∞]

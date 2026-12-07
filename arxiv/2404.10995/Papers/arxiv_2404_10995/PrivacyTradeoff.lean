@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Qiang Li, Michal Yemini, Hoi-To Wai,
 "Clipped SGD Algorithms for Performative Prediction: Tight Bounds for Clipping Bias and Remedies",
-arXiv:2404.10995 (v1), https://arxiv.org/abs/2404.10995. Original paper copyright (c) 2024 the
+arXiv:2404.10995 (v2), https://arxiv.org/abs/2404.10995. Original paper copyright (c) 2024 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -18,7 +18,7 @@ import Papers.arxiv_2404_10995.RolloutConstruct
 
 Formalizes the Section 3.2 privacy-utility trade-off corollaries and
 accompanying sharpness/errata counterexamples of Qiang Li, Michal Yemini, and Hoi-To Wai,
-`arXiv:2404.10995v1`:
+`arXiv:2404.10995v2`:
 
 1. **Unscaled Corollary 1 counterexample (`\label{thm:dp}`, lines 450–455)**:
    `exists_cor_dp_literal_counterexample` shows that at `d = 1`, `m = 1`, `T = 4`, `c = 1`,
@@ -39,13 +39,13 @@ accompanying sharpness/errata counterexamples of Qiang Li, Michal Yemini, and Ho
 
 ## Formalization Notes
 
-- **Unscaled noise multiplier in Corollary 1 (`arXiv:2404.10995v1`)**:
+- **Unscaled noise multiplier in Corollary 1 (`arXiv:2404.10995v2`)**:
   `exists_cor_dp_literal_counterexample` exhibits adjacent 1-element databases satisfying every
   hypothesis of literal Corollary 1 whose 4-step `PCSGD` laws (`N(4, 2)` vs. `N(-4, 2)`) fail
   `(4, Real.exp (-2))`-indistinguishability; see
   `isDifferentiallyPrivate_pcsgdDPTranscriptMechanism` in `PrivacyMechanism` for the repaired bound.
 - **Small-initialization sign of `γ^⋆` in Corollary 2**
-  **(`arXiv:2404.10995v1`)**:
+  **(`arXiv:2404.10995v2`)**:
   when `‖θ_0 - θ_PS‖ ^ 2 < 2 * (2 * (c ^ 2 + G ^ 2) + d * σ_DP ^ 2) / (T * μ_tilde ^ 2)`,
   `Δ(μ_tilde) > 1` and `γ^⋆ = Real.log (Δ(μ_tilde)⁻¹) / (μ_tilde * T) < 0`
   (`exists_cor_finite_negative_stepsize_counterexample`, `exists_stronglyConvex_cor_finite_model`);

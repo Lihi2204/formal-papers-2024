@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Takahilo Tanaka, Yu Nakayama, "Infinitely
    many new renormalization group flows between Virasoro minimal models from non-invertible
-   symmetries", arXiv:2407.21353 (v1), https://arxiv.org/abs/2407.21353. Original paper
+   symmetries", arXiv:2407.21353 (v3), https://arxiv.org/abs/2407.21353. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -38,7 +38,7 @@ $\{h_c - h_d\}$ mod $\mathbb{Z}$ and $\frac{1}{2}\mathbb{Z}$ via `TauCeti.Algebr
 ## Source correspondence
 
 - `minimalmodelRGflow.tex`
-  (`arXiv:2407.21353v1`, §2.2 & §2.3):
+  (`arXiv:2407.21353v3`, §2.2 & §2.3):
   - Eq. (11) / §2.2: `Primary.z2Line`, `Primary.z2Charge`, `z2Charge_add_of_fusion`,
     `qdim_z2Line_eq_neg_one`, `qdim_z2Line_eq_one`.
   - Eq. (15)–(19) / §2.3 (`minimalmodelRGflow.tex:256-267`): `qdim_z2Line_sq`,

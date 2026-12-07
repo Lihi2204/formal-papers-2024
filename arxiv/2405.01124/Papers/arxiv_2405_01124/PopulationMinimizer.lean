@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hiroki Waida, Kimihiro Yamazaki, Atsushi
    Tokuhisa, Mutsuyo Wada, Yuichiro Wada, "Investigating Self-Supervised Image Denoising with
-   Denaturation", arXiv:2405.01124 (v1), https://arxiv.org/abs/2405.01124. Original paper
+   Denaturation", arXiv:2405.01124 (v5), https://arxiv.org/abs/2405.01124. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ Formalizes the least-squares orthogonal risk decomposition, almost-sure characte
 population risk minimizers, clean-image recovery at $t = 0$, zero-support sharpness
 counterexample, and additive-noise invariance of Assumption 1 from Hiroki Waida, Kimihiro
 Yamazaki, Atsushi Tokuhisa, Mutsuyo Wada, and Yuichiro Wada, *"Investigating Self-Supervised Image
-Denoising with Denaturation"* (`arXiv:2405.01124v1`, CC BY 4.0).
+Denoising with Denaturation"* (`arXiv:2405.01124v5`, CC BY 4.0).
 
 ## Main declarations
 
@@ -49,18 +49,18 @@ Denoising with Denaturation"* (`arXiv:2405.01124v1`, CC BY 4.0).
 
 - Section 4.1 (`subsec:a guarantee for population minimizers`, `thm:guarantee for population
   minimizer`) & Appendix A.1 (`appsubsec:proof of proposition 1`, lines 288--320, 1441--1476 of
-  `main_arxiv_v3.tex` in `arXiv:2405.01124v1`): `slice_loss_pythagorean`,
+  `main_arxiv_v3.tex` in `arXiv:2405.01124v5`): `slice_loss_pythagorean`,
   `populationTimeAwareLoss_pythagorean`, `populationMinimizer_ae_eq_denaturation`,
   `guarantee_for_population_minimizer`, `guarantee_for_population_minimizer_of_ae_map`,
   `counterexample_prop1_without_zero_support`.
 - Section 5 (`sec:proposed methodology`, DN2N, lines 440--452 of `main_arxiv_v3.tex`,
-  `arXiv:2405.01124v1`): `dn2n_noise_preserves_assumption1`,
+  `arXiv:2405.01124v5`): `dn2n_noise_preserves_assumption1`,
   `dn2n_noise_preserves_assumption1_of_process_indep`,
   `dn2nTransformedPopulationLoss_eq_populationTimeAwareLoss`.
 
 ## Formalization notes
 
-In `arXiv:2405.01124v1`, Proposition 1 (`thm:guarantee for population minimizer`, lines 309--317)
+In `arXiv:2405.01124v5`, Proposition 1 (`thm:guarantee for population minimizer`, lines 309--317)
 omits $L^2$ integrability of $\bm{y}_\tau$ and $\phi_\tau(\bm{x}_0)$ (with measurable $\tau$) and
 the support condition $P_\tau(\tau \in (0, \varepsilon)) > 0$ for all $\varepsilon > 0$ needed to
 pass from $f^*(\bm{y}_0, \tau) = \phi_\tau(\bm{x}_0)$ almost everywhere to

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hedy Attouch, Jalal Fadili, and Vyacheslav
    Kungurtsev, "The stochastic Ravine accelerated gradient method with general extrapolation
-   coefficients", arXiv:2403.04860 (v1), https://arxiv.org/abs/2403.04860. Original paper
+   coefficients", arXiv:2403.04860 (v2), https://arxiv.org/abs/2403.04860. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -28,7 +28,7 @@ the implicit gradient step, discrete second-order Ravine equations, and the `O(h
 high-resolution ODE approximation theorem with Hessian-driven damping (together with the
 counterexample for the literal statement typo `γ_k = h γ((k+1)h)`) from Section 3 of Hedy Attouch,
 Jalal Fadili, and Vyacheslav Kungurtsev, *"The stochastic Ravine accelerated gradient method with
-general extrapolation coefficients"* (`arXiv:2403.04860v1`).
+general extrapolation coefficients"* (`arXiv:2403.04860v2`).
 
 ## Main declarations
 
@@ -56,7 +56,7 @@ general extrapolation coefficients"* (`arXiv:2403.04860v1`).
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2403.04860v1`):
+From `main.tex` (`arXiv:2403.04860v2`):
 - Implicit time discretization and proximal step (`\label{basic-eq-1}`, `\label{basic-eq-2}`,
   `\label{basic-eq-3}`, lines 544–599):
   `Papers.«arxiv-2403.04860».implicitDiscretization_iff_basic_eq_one`,
@@ -81,7 +81,7 @@ From `main.tex` (`arXiv:2403.04860v1`):
 
 ## Formalization notes
 
-- In `main.tex` line 625 (Theorem 2, `arXiv:2403.04860v1`), the theorem statement
+- In `main.tex` line 625 (Theorem 2, `arXiv:2403.04860v2`), the theorem statement
   prints `\gamma_k = h \gamma ((k+1)h)`, omitting the leading `1 - ` that appears immediately
   above in line 599 and in the proof on lines 644 and 726 (`\gamma_k = 1 - h \gamma ((k+1)h)`).
   Under the literal coefficient `h \gamma ((k+1)h)`, the normalized discrete Ravine operator

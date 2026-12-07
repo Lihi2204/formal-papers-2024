@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julia Liebert, Federico Castillo,
    Jean-Philippe Labbé, Tomasz Maciazek, Christian Schilling, "Solving one-body ensemble
-   N-representability problems with spin", arXiv:2412.01805 (v1),
-   https://arxiv.org/abs/2412.01805v1, DOI: https://doi.org/10.22331/q-2025-12-02-1921. Original
+   N-representability problems with spin", arXiv:2412.01805 (v2),
+   https://arxiv.org/abs/2412.01805v2, DOI: https://doi.org/10.22331/q-2025-12-02-1921. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 
 Formalization of the singlet (`S = 0`) orbital configuration poset up to excitation level `3` in
 Section 4.4, Figure 4, and Appendix A.2 of Liebert–Castillo–Labbé–Maciazek–Schilling
-(`arXiv:2412.01805v1`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+(`arXiv:2412.01805v2`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
 
@@ -41,7 +41,7 @@ Section 4.4, Figure 4, and Appendix A.2 of Liebert–Castillo–Labbé–Maciaze
 
 ## Source correspondence
 
-`w-spin-v5quantum.tex` (`arXiv:2412.01805v1`), Section 4.4, Figure 4, and Appendix A.2.
+`w-spin-v5quantum.tex` (`arXiv:2412.01805v2`), Section 4.4, Figure 4, and Appendix A.2.
 
 ## Formalization Notes
 
@@ -242,12 +242,15 @@ def singletState {N d : ℕ} (c : OrbitalConfig N d) (hc : c.IsSpinValid 0)
 theorem singletState_def {N d : ℕ} (c : OrbitalConfig N d) (hc : c.IsSpinValid 0)
     (hm : spinMultiplicity 0 c = 1) :
     singletState c hc hm = ⟨⟨c, hc⟩, ⟨0, by rw [hm]; exact Nat.one_pos⟩⟩ := by
-  delta singletState; rfl
+  show singletState c hc hm = _
+  delta singletState
+  rfl
 
 /-- Underlying `OrbitalConfig` of `singletState c hc hm` is `c`. -/
 @[simp]
 theorem singletState_cfg {N d : ℕ} (c : OrbitalConfig N d) (hc : c.IsSpinValid 0)
-    (hm : spinMultiplicity 0 c = 1) : (singletState c hc hm).1.1 = c := by rw [singletState_def]
+    (hm : spinMultiplicity 0 c = 1) : (singletState c hc hm).1.1 = c := by
+  rw [singletState_def c hc hm]
 
 /-- Monotonicity of `∑ i ∈ Finset.Iic r, f i` for `ℕ`-valued `f`. -/
 private lemma sum_Iic_mono_nat {d : ℕ} {r₁ r₂ : Fin d} (hle : r₁.1 ≤ r₂.1) (f : Fin d → ℕ) :

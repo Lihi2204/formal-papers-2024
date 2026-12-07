@@ -6,7 +6,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nguyen Van Tuyen, Liguo Jiao, Vu Hong Quan,
    Duong Thi Viet An, "Approximate optimality conditions and sensitivity analysis in nearly
-   convex optimization", arXiv:2410.04710, https://arxiv.org/abs/2410.04710. Original paper
+   convex optimization", arXiv:2410.04710v1, https://arxiv.org/abs/2410.04710. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Papers.arxiv_2410_04710.RelativeInterior
 # Sums and Parametric Optimal Value Functions of Nearly Convex Objects
 
 This module proves the three preservation results for near convexity cited in Sections 2–4 of
-arXiv:2410.04710 (*Approximate optimality conditions and sensitivity analysis in nearly convex
+arXiv:2410.04710v1 (*Approximate optimality conditions and sensitivity analysis in nearly convex
 optimization*):
 
 1. **Sum of nearly convex functions** (`IsNearlyConvexFn.add`, cf. Nam–Thieu–Yen [23],
@@ -37,7 +37,7 @@ optimization*):
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2410.04710`):
+Read against `main.tex` (`arXiv:2410.04710v1`):
 
 * Theorem 2.1 (line 330): `IsNearlyConvexFn.add`.
 * Corollary 2.3 (lines 451, 462): `IsNearlyConvexSetMap.add`.

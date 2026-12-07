@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
    Zhao-Rong Lai, Xiaotian Wu, Liangda Fang, Ziliang Chen, and Cheng Li,
    "De-singularity Subgradient for the $q$-th-Powered $\ell_p$-Norm Weber Location Problem",
-   arXiv:2412.15546 (v1), https://arxiv.org/abs/2412.15546.
+   arXiv:2412.15546 (v2), https://arxiv.org/abs/2412.15546.
    Original paper copyright (c) 2024 the authors, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -29,7 +29,7 @@ the nonsingular locus `(singularSet _)ᶜ` across `1 ≤ q ≤ p < 2` (`1 ≤ d`
 
 ## Source correspondence
 
-- `arXiv:2412.15546v1` (`AAAI_qppnwaws.tex`):
+- `arXiv:2412.15546v2` (`AAAI_qppnwaws.tex`):
   - Section 3.3: `weberGrad_single_origin_diag_diff_norm_div`,
     `tendsto_weiszfeldOp`-adjacent divergence `tendsto_weberGrad_single_origin_diag_diff_atTop`,
     and `not_lipschitzWith_weberGrad_single_origin`.

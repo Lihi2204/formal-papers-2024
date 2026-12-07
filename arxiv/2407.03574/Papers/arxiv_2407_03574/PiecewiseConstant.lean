@@ -19,7 +19,7 @@ import Mathlib.Tactic.NormNum
 /-!
 # Axioms for Hierarchical Clustering of Piecewise Constant Densities
 
-Formalization of Section 3 (`\ref{sec:axioms}`) of Ery Arias-Castro and Elizabeth Coda,
+Formalization of Section 3 of Ery Arias-Castro and Elizabeth Coda,
 *An Axiomatic Definition of Hierarchical Clustering* (`arXiv:2407.03574v1`):
 
 - The class $\mathcal{F}$ of piecewise constant functions
@@ -59,18 +59,18 @@ Formalization of Section 3 (`\ref{sec:axioms}`) of Ery Arias-Castro and Elizabet
 
 ## Source correspondence (`main.tex`, `arXiv:2407.03574v1`)
 
-- `\eqref{f constant}`: `PiecewiseConstantRep`
-- `\eqref{eq:a1}`, `\eqref{eq:a2}`, `\eqref{eq:a3}`: `SatisfiesAxiom1`, `SatisfiesAxiom2`,
+- Eq. (7): `PiecewiseConstantRep`
+- Axioms (A1)–(A3): `SatisfiesAxiom1`, `SatisfiesAxiom2`,
   `clusterNeighborhood`, `SatisfiesAxiom3`, `IsAxiomCluster`, `IsAxiomClusterTree`
-- `\ref{prp:axiom_uniqueness}`, `\ref{def:axiomatic_cluster_tree}`:
+- Proposition 1, Definition 9:
   `isAxiomClusterTree_finestAxiomClusterTree`, `finestAxiomClusterTree_isFiner`,
   `unique_finestAxiomClusterTree`
-- `\ref{thm:hartigan_equivalence_pw}`: `hartiganTree_eq_finestAxiomClusterTree`
-- `\ref{fig:Hartigan}`: `twoDiamondRep`, `twoDiamond_mem_hartiganTree`,
+- Theorem 1: `hartiganTree_eq_finestAxiomClusterTree`
+- Figure 6: `twoDiamondRep`, `twoDiamond_mem_hartiganTree`,
   `twoDiamond_not_mem_finestAxiomClusterTree`
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_03574
 
@@ -81,7 +81,7 @@ section PiecewiseConstant
 variable {α : Type*} [TopologicalSpace α] [Bornology α]
 
 /-- A representation of $f : \alpha \to \mathbb{R}$ in the piecewise constant density class
-$\mathcal{F}$ (`\eqref{f constant}`): $f = \sum_{i \in \iota} \lambda_i \mathbf{1}_{A_i}$ where
+$\mathcal{F}$ (Eq. (7)): $f = \sum_{i \in \iota} \lambda_i \mathbf{1}_{A_i}$ where
 $\iota$ is finite, each $\lambda_i > 0$, each $A_i$ is connected and bounded with connected
 interior, the $A_i$ are pairwise disjoint, and $\mathrm{supp}(f) = \bigcup_i \overline{A_i}$
 has connected interior. -/
@@ -221,7 +221,7 @@ section Axioms
 variable {α : Type*} [TopologicalSpace α] [Bornology α] {f : α → ℝ}
 variable {ι : Type*} [Fintype ι]
 
-/-- Axiom (A1) (`\eqref{eq:a1}`): any two regions $A_i, A_j \subseteq C$ are joined by a finite
+/-- Axiom (A1) (Axiom (A1)): any two regions $A_i, A_j \subseteq C$ are joined by a finite
 chain of neighboring regions inside $C$. -/
 def SatisfiesAxiom1 (P : PiecewiseConstantRep (ι := ι) f) (C : Set α) : Prop :=
   ∀ i j, P.regions i ⊆ C → P.regions j ⊆ C →
@@ -234,15 +234,15 @@ lemma satisfiesAxiom1_def (P : PiecewiseConstantRep (ι := ι) f) (C : Set α) :
       (∀ i j, P.regions i ⊆ C → P.regions j ⊆ C →
         Relation.ReflTransGen
           (fun a b => P.regions a ⊆ C ∧ P.regions b ⊆ C ∧ AreNeighbors (P.regions a) (P.regions b))
-          i j) := rfl
+          i j) := by rfl
 
-/-- Axiom (A2) (`\eqref{eq:a2}`): $C$ is a nonempty union of constant-density regions
+/-- Axiom (A2) (Axiom (A2)): $C$ is a nonempty union of constant-density regions
 $C = \bigcup_{i \in I} A_i$. -/
 def SatisfiesAxiom2 (P : PiecewiseConstantRep (ι := ι) f) (C : Set α) : Prop :=
   ∃ I : Set ι, I.Nonempty ∧ C = ⋃ i ∈ I, P.regions i
 
 lemma satisfiesAxiom2_def (P : PiecewiseConstantRep (ι := ι) f) (C : Set α) :
-    SatisfiesAxiom2 P C = (∃ I : Set ι, I.Nonempty ∧ C = ⋃ i ∈ I, P.regions i) := rfl
+    SatisfiesAxiom2 P C = (∃ I : Set ι, I.Nonempty ∧ C = ⋃ i ∈ I, P.regions i) := by rfl
 
 /-- The region neighborhood $\mathcal{N}(C) = \bigcup_{A_i \subseteq C} \mathcal{N}(A_i)$ of a
 cluster $C$ relative to the representation $P$. -/
@@ -251,7 +251,7 @@ def clusterNeighborhood (P : PiecewiseConstantRep (ι := ι) f) (C : Set α) : S
 
 lemma clusterNeighborhood_def (P : PiecewiseConstantRep (ι := ι) f) (C : Set α) :
     clusterNeighborhood P C =
-      ⋃ i ∈ {i | P.regions i ⊆ C}, regionNeighborhood (Set.range P.regions) (P.regions i) := rfl
+      ⋃ i ∈ {i | P.regions i ⊆ C}, regionNeighborhood (Set.range P.regions) (P.regions i) := by rfl
 
 @[simp, grind =]
 lemma mem_clusterNeighborhood {P : PiecewiseConstantRep (ι := ι) f} {C : Set α} {y : α} :
@@ -265,13 +265,13 @@ lemma mem_clusterNeighborhood {P : PiecewiseConstantRep (ι := ι) f} {C : Set �
   · rintro ⟨i, j, hi, hnb, hy⟩
     exact ⟨i, hi, P.regions j, ⟨j, rfl⟩, hnb, hy⟩
 
-/-- Axiom (A3) (`\eqref{eq:a3}`): $C$ is surrounded by lower-density regions, i.e.,
+/-- Axiom (A3) (Axiom (A3)): $C$ is surrounded by lower-density regions, i.e.,
 $f(y) < h_f(C)$ for every $y \in \mathcal{N}(C) \setminus C$. -/
 def SatisfiesAxiom3 (P : PiecewiseConstantRep (ι := ι) f) (C : Set α) : Prop :=
   ∀ y ∈ clusterNeighborhood P C \ C, f y < hartiganHeight f C
 
 lemma satisfiesAxiom3_def (P : PiecewiseConstantRep (ι := ι) f) (C : Set α) :
-    SatisfiesAxiom3 P C = (∀ y ∈ clusterNeighborhood P C \ C, f y < hartiganHeight f C) := rfl
+    SatisfiesAxiom3 P C = (∀ y ∈ clusterNeighborhood P C \ C, f y < hartiganHeight f C) := by rfl
 
 /-- A set $C \subseteq \alpha$ is an axiom cluster for $P \in \mathcal{F}$ if it is connected and
 satisfies Axioms (A1), (A2), and (A3). -/
@@ -280,7 +280,7 @@ def IsAxiomCluster (P : PiecewiseConstantRep (ι := ι) f) (C : Set α) : Prop :
 
 lemma isAxiomCluster_def (P : PiecewiseConstantRep (ι := ι) f) (C : Set α) :
     IsAxiomCluster P C =
-      (IsConnected C ∧ SatisfiesAxiom1 P C ∧ SatisfiesAxiom2 P C ∧ SatisfiesAxiom3 P C) := rfl
+      (IsConnected C ∧ SatisfiesAxiom1 P C ∧ SatisfiesAxiom2 P C ∧ SatisfiesAxiom3 P C) := by rfl
 
 /-- A collection $\mathcal{C}$ is an axiom cluster tree for $P \in \mathcal{F}$ if it is a
 cluster tree of $\mathrm{supp}(f)$ whose elements all satisfy Axioms (A1)–(A3). -/
@@ -288,11 +288,11 @@ def IsAxiomClusterTree (P : PiecewiseConstantRep (ι := ι) f) (𝒞 : Set (Set 
   IsClusterTreeOf f 𝒞 ∧ ∀ C ∈ 𝒞, IsAxiomCluster P C
 
 lemma isAxiomClusterTree_def (P : PiecewiseConstantRep (ι := ι) f) (𝒞 : Set (Set α)) :
-    IsAxiomClusterTree P 𝒞 = (IsClusterTreeOf f 𝒞 ∧ ∀ C ∈ 𝒞, IsAxiomCluster P C) := rfl
+    IsAxiomClusterTree P 𝒞 = (IsClusterTreeOf f 𝒞 ∧ ∀ C ∈ 𝒞, IsAxiomCluster P C) := by rfl
 
 end Axioms
 
-/-! ### Finest Hierarchical Clustering (`\ref{prp:axiom_uniqueness}`) -/
+/-! ### Finest Hierarchical Clustering (Proposition 1) -/
 
 section FinestClusterTree
 
@@ -302,18 +302,18 @@ def IsFinerClusterTree {α : Type*} (𝒞 𝒞' : Set (Set α)) : Prop :=
   𝒞' ⊆ 𝒞
 
 lemma isFinerClusterTree_def {α : Type*} (𝒞 𝒞' : Set (Set α)) :
-    IsFinerClusterTree 𝒞 𝒞' = (𝒞' ⊆ 𝒞) := rfl
+    IsFinerClusterTree 𝒞 𝒞' = (𝒞' ⊆ 𝒞) := by rfl
 
 variable {α : Type*} [TopologicalSpace α] [Bornology α] {f : α → ℝ}
 variable {ι : Type*} [Fintype ι]
 
-/-- The collection $\mathcal{C}_f^*$ (`\ref{def:axiomatic_cluster_tree}`) of all subsets satisfying
+/-- The collection $\mathcal{C}_f^*$ (Definition 9) of all subsets satisfying
 Axioms (A1)–(A3). -/
 def finestAxiomClusterTree (P : PiecewiseConstantRep (ι := ι) f) : Set (Set α) :=
   {C | IsAxiomCluster P C}
 
 lemma finestAxiomClusterTree_def (P : PiecewiseConstantRep (ι := ι) f) :
-    finestAxiomClusterTree P = {C | IsAxiomCluster P C} := rfl
+    finestAxiomClusterTree P = {C | IsAxiomCluster P C} := by rfl
 
 @[simp, grind =]
 lemma mem_finestAxiomClusterTree {P : PiecewiseConstantRep (ι := ι) f} {C : Set α} :
@@ -375,14 +375,16 @@ private lemma hartiganHeight_lt_of_not_disjoint_not_subset
   have hv_not_I₂ : v ∉ I₂ := fun hvI₂ => hv₂ (hC₂eq ▸ Set.subset_biUnion_of_mem hvI₂)
   have hz_not_C₂ : z ∉ C₂ := hC₂eq ▸ not_mem_biUnion_of_mem_of_not_mem hv_not_I₂ hzv
   have hlt : f z < hartiganHeight f C₂ := ha3₂ z ⟨hz_nb, hz_not_C₂⟩
-  have hle : hartiganHeight f C₁ ≤ f z :=
-    csInf_le ⟨0, by rintro _ ⟨w, _, rfl⟩; exact P.nonneg w⟩ (Set.mem_image_of_mem f (hv₁ hzv))
+  have hle : hartiganHeight f C₁ ≤ f z := by
+    rw [hartiganHeight_def]
+    exact csInf_le ⟨0, by rintro _ ⟨w, _, rfl⟩; exact P.nonneg w⟩ (Set.mem_image_of_mem f (hv₁ hzv))
   exact hle.trans_lt hlt
 
-/-- Proposition `\ref{prp:axiom_uniqueness}` (existence): $\mathcal{C}_f^*$ is an axiom cluster
+/-- Proposition 1 (existence): $\mathcal{C}_f^*$ is an axiom cluster
 tree of $f$. -/
 theorem isAxiomClusterTree_finestAxiomClusterTree (P : PiecewiseConstantRep (ι := ι) f) :
     IsAxiomClusterTree P (finestAxiomClusterTree P) := by
+  rw [isAxiomClusterTree_def, isClusterTreeOf_iff, isClusterTree_iff]
   refine ⟨⟨?_, ?_⟩, fun _ hC => hC⟩
   · intro C hC
     rcases hC with ⟨hconn, _, ⟨I, _, rfl⟩, _⟩
@@ -412,7 +414,7 @@ lemma finestAxiomClusterTree_isFiner (P : PiecewiseConstantRep (ι := ι) f)
     IsFinerClusterTree (finestAxiomClusterTree P) 𝒞 :=
   fun _ hC => h𝒞.2 _ hC
 
-/-- Proposition `\ref{prp:axiom_uniqueness}` (uniqueness): $\mathcal{C}_f^*$ is the unique finest
+/-- Proposition 1 (uniqueness): $\mathcal{C}_f^*$ is the unique finest
 axiom cluster tree of $f \in \mathcal{F}$. -/
 theorem unique_finestAxiomClusterTree (P : PiecewiseConstantRep (ι := ι) f)
     {𝒞 : Set (Set α)} (h𝒞 : IsAxiomClusterTree P 𝒞)
@@ -427,18 +429,29 @@ noncomputable def finestAxiomDendrogram (P : PiecewiseConstantRep (ι := ι) f) 
     Dendrogram (tsupport f) where
   clusters := finestAxiomClusterTree P
   height := hartiganHeight f
-  isClusterTree := (isAxiomClusterTree_finestAxiomClusterTree P).1
+  isClusterTree := isClusterTreeOf_iff.mp (isAxiomClusterTree_finestAxiomClusterTree P).1
   antitoneOn := fun _ h₁ _ _ hsub => hartiganHeight_anti P.nonneg h₁.1.nonempty hsub
 
-/-! ### Equivalence with Hartigan's Cluster Tree (`\ref{thm:hartigan_equivalence_pw}`) -/
+@[simp]
+lemma finestAxiomDendrogram_clusters (P : PiecewiseConstantRep (ι := ι) f) :
+    (finestAxiomDendrogram P).clusters = finestAxiomClusterTree P := by rfl
+
+@[simp]
+lemma finestAxiomDendrogram_height (P : PiecewiseConstantRep (ι := ι) f) :
+    (finestAxiomDendrogram P).height = hartiganHeight f := by rfl
+
+/-! ### Equivalence with Hartigan's Cluster Tree (Theorem 1) -/
 
 /-- A piecewise constant representation $P$ has the internally connected property
-(`\ref{def:neighbor_property}`) if its family of regions does. -/
+(Definition 7) if its family of regions does. -/
 def HasInternallyConnectedRep (P : PiecewiseConstantRep (ι := ι) f) : Prop :=
   HasInternallyConnectedProperty (Set.range P.regions)
 
 lemma hasInternallyConnectedRep_def (P : PiecewiseConstantRep (ι := ι) f) :
-    HasInternallyConnectedRep P = HasInternallyConnectedProperty (Set.range P.regions) := rfl
+    HasInternallyConnectedRep P = HasInternallyConnectedProperty (Set.range P.regions) := by rfl
+
+lemma hasInternallyConnectedRep_iff (P : PiecewiseConstantRep (ι := ι) f) :
+    HasInternallyConnectedRep P ↔ HasInternallyConnectedProperty (Set.range P.regions) := Iff.rfl
 
 /-- Neighboring regions of $P$ have connected union $A_i \cup A_j$. -/
 def HasConnectedNeighborUnions (P : PiecewiseConstantRep (ι := ι) f) : Prop :=
@@ -446,8 +459,14 @@ def HasConnectedNeighborUnions (P : PiecewiseConstantRep (ι := ι) f) : Prop :=
 
 lemma hasConnectedNeighborUnions_def (P : PiecewiseConstantRep (ι := ι) f) :
     HasConnectedNeighborUnions P =
-      (∀ i j, AreNeighbors (P.regions i) (P.regions j) → IsConnected (P.regions i ∪ P.regions j)) :=
+      (∀ i j, AreNeighbors (P.regions i) (P.regions j) →
+        IsConnected (P.regions i ∪ P.regions j)) := by
   rfl
+
+lemma hasConnectedNeighborUnions_iff (P : PiecewiseConstantRep (ι := ι) f) :
+    HasConnectedNeighborUnions P ↔
+      ∀ i j, AreNeighbors (P.regions i) (P.regions j) → IsConnected (P.regions i ∪ P.regions j) :=
+  Iff.rfl
 
 private lemma connectedComponentIn_upperLevelSet_eq_biUnion
     {P : PiecewiseConstantRep (ι := ι) f} {lam : ℝ} (hlam : 0 < lam) {x : α} :
@@ -504,10 +523,12 @@ private lemma exists_neighbor_between_parts
   rw [hclU] at hzU; rw [hclV] at hzV
   rcases Set.mem_iUnion₂.mp hzU with ⟨i, hi, hzi⟩
   rcases Set.mem_iUnion₂.mp hzV with ⟨j, hj, hzj⟩
-  refine ⟨i, hi, j, hj, hint (P.regions i) ⟨i, rfl⟩ (P.regions j) ⟨j, rfl⟩ ?_⟩
+  refine ⟨i, hi, j, hj,
+    hasInternallyConnectedProperty_iff.mp ((hasInternallyConnectedRep_iff P).mp hint)
+      (P.regions i) ⟨i, rfl⟩ (P.regions j) ⟨j, rfl⟩ ?_⟩
   exact (P.regions_connected i).closure.union ⟨z, hzi, hzj⟩ (P.regions_connected j).closure
 
-/-- First inclusion of Theorem `\ref{thm:hartigan_equivalence_pw}`: under the internally
+/-- First inclusion of Theorem 1: under the internally
 connected property, every axiom cluster belongs to Hartigan's cluster tree. -/
 theorem finestAxiomClusterTree_subset_hartiganTree
     (P : PiecewiseConstantRep (ι := ι) f) (hint : HasInternallyConnectedRep P) :
@@ -526,8 +547,11 @@ theorem finestAxiomClusterTree_subset_hartiganTree
     rintro _ ⟨i, hi, rfl⟩
     exact Finset.inf'_le P.values (Set.mem_toFinset.mpr hi)
   have hlam_pos : 0 < lam := hmin_pos.trans_le hmin_le
-  have hC_sub_U : C ⊆ upperLevelSet f lam := fun z hz =>
-    csInf_le ⟨0, by rintro _ ⟨w, _, rfl⟩; exact P.nonneg w⟩ (Set.mem_image_of_mem f hz)
+  have hC_sub_U : C ⊆ upperLevelSet f lam := fun z hz => by
+    rw [mem_upperLevelSet]
+    change hartiganHeight f C ≤ f z
+    rw [hartiganHeight_def]
+    exact csInf_le ⟨0, by rintro _ ⟨w, _, rfl⟩; exact P.nonneg w⟩ (Set.mem_image_of_mem f hz)
   rcases hconn.nonempty with ⟨x, hxC⟩
   set M := connectedComponentIn (upperLevelSet f lam) x
   have hCM : C ⊆ M := hconn.isPreconnected.subset_connectedComponentIn hxC hC_sub_U
@@ -561,17 +585,20 @@ theorem finestAxiomClusterTree_subset_hartiganTree
     mem_clusterNeighborhood.mpr ⟨i, j, hCeq ▸ Set.subset_biUnion_of_mem hiI, hij, hzj⟩
   have hz_not_C : z ∉ C := hCeq ▸ not_mem_biUnion_of_mem_of_not_mem hj_not_I hzj
   have hlt : f z < lam := ha3 z ⟨hz_nb, hz_not_C⟩
-  have hge : lam ≤ f z := connectedComponentIn_subset (upperLevelSet f lam) x (hjJ hzj)
+  have hge : lam ≤ f z :=
+    mem_upperLevelSet.mp (connectedComponentIn_subset (upperLevelSet f lam) x (hjJ hzj))
   linarith
 
-/-- Second inclusion of Theorem `\ref{thm:hartigan_equivalence_pw}`: under the internally
+/-- Second inclusion of Theorem 1: under the internally
 connected property and connected neighbor unions, every Hartigan cluster satisfies Axioms (A1)–(A3).
 -/
 theorem hartiganTree_subset_finestAxiomClusterTree
     (P : PiecewiseConstantRep (ι := ι) f) (hint : HasInternallyConnectedRep P)
     (hunion : HasConnectedNeighborUnions P) :
     hartiganTree f ⊆ finestAxiomClusterTree P := by
-  rintro C ⟨lam, hlam, x, hx, rfl⟩
+  intro C hC
+  rw [mem_hartiganTree] at hC
+  rcases hC with ⟨lam, hlam, x, hx, rfl⟩
   set C := connectedComponentIn (upperLevelSet f lam) x
   have hconn : IsConnected C := isConnected_connectedComponentIn_iff.mpr hx
   set I := {i | P.regions i ⊆ C}
@@ -626,7 +653,7 @@ theorem hartiganTree_subset_finestAxiomClusterTree
       hC_union_conn.isPreconnected.subset_connectedComponentIn (Or.inl (hi hwi)) hC_union_sub
     exact hy_not_C (hCw_eq ▸ hsub_C (Or.inr (Or.inr hyj)))
 
-/-- Theorem `\ref{thm:hartigan_equivalence_pw}`: for a piecewise constant density
+/-- Theorem 1: for a piecewise constant density
 $P \in \mathcal{F}$ satisfying the internally connected property and connected neighbor unions,
 the finest axiom cluster tree coincides with Hartigan's cluster tree
 $\mathcal{C}_f^* = \mathcal{H}_f$. -/
@@ -703,6 +730,7 @@ lemma openInterval_areNeighbors (i j : Fin 2) :
 `HasConnectedNeighborUnions`. -/
 theorem openInterval_hasInternallyConnectedRep :
     HasInternallyConnectedRep openIntervalRep := by
+  rw [hasInternallyConnectedRep_def, hasInternallyConnectedProperty_iff]
   rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩ _
   exact openInterval_areNeighbors i j
 
@@ -736,8 +764,9 @@ theorem finestAxiomClusterTree_openIntervalRep :
        not_mem_biUnion_of_mem_of_not_mem (P := openIntervalRep) h1
         (by norm_num [openIntervalRep, openIntervalRegions])⟩
     have hle : hartiganHeight openIntervalFn (⋃ i ∈ I, openIntervalRep.regions i) ≤
-        openIntervalFn (-1 / 2) :=
-      csInf_le ⟨0, by rintro _ ⟨w, _, rfl⟩; exact openIntervalRep.nonneg w⟩
+        openIntervalFn (-1 / 2) := by
+      rw [hartiganHeight_def]
+      exact csInf_le ⟨0, by rintro _ ⟨w, _, rfl⟩; exact openIntervalRep.nonneg w⟩
         (Set.mem_image_of_mem _
           (Set.mem_biUnion h0 (by norm_num [openIntervalRep, openIntervalRegions])))
     linarith
@@ -747,8 +776,9 @@ theorem finestAxiomClusterTree_openIntervalRep :
        not_mem_biUnion_of_mem_of_not_mem (P := openIntervalRep) h0
         (by norm_num [openIntervalRep, openIntervalRegions])⟩
     have hle : hartiganHeight openIntervalFn (⋃ i ∈ I, openIntervalRep.regions i) ≤
-        openIntervalFn (1 / 2) :=
-      csInf_le ⟨0, by rintro _ ⟨w, _, rfl⟩; exact openIntervalRep.nonneg w⟩
+        openIntervalFn (1 / 2) := by
+      rw [hartiganHeight_def]
+      exact csInf_le ⟨0, by rintro _ ⟨w, _, rfl⟩; exact openIntervalRep.nonneg w⟩
         (Set.mem_image_of_mem _
           (Set.mem_biUnion h1 (by norm_num [openIntervalRep, openIntervalRegions])))
     linarith
@@ -832,7 +862,7 @@ theorem openInterval_finestAxiomClusterTree_ne_hartiganTree :
   intro h
   exact (h ▸ Set.mem_insert _ _ : Set.Ioo (-1 : ℝ) 0 ∈ (∅ : Set (Set ℝ)))
 
-/-! #### Counterexample 2: Two Touching Diamonds Inside a Box (`\ref{fig:Hartigan}`) -/
+/-! #### Counterexample 2: Two Touching Diamonds Inside a Box (Figure 6) -/
 
 /-- The left closed $\ell_1$-diamond $A_0 = \{(x, y) \in \mathbb{R}^2 \mid |x + 1| + |y| \le 1\}$.
 -/
@@ -847,7 +877,7 @@ def outerBoxMinusDiamonds : Set (ℝ × ℝ) :=
   (Set.Ioo (-3) 3 ×ˢ Set.Ioo (-3) 3) \
     ({p | |p.1 + 1| + |p.2| ≤ 1} ∪ {p | |p.1 - 1| + |p.2| ≤ 1})
 
-/-- The three disjoint regions $A_0, A_1, A_2$ in Figure `\ref{fig:Hartigan}`. -/
+/-- The three disjoint regions $A_0, A_1, A_2$ in Figure 6. -/
 def twoDiamondRegions : Fin 3 → Set (ℝ × ℝ)
   | 0 => diamond1
   | 1 => diamond2
@@ -1138,7 +1168,7 @@ private lemma isConnected_outerBoxMinusDiamonds : IsConnected outerBoxMinusDiamo
     · rw [min_eq_right hy2, max_eq_left hy2] at ht
       rintro (h1 | h2) <;> linarith [ht.1, abs_nonneg (x + 1), abs_nonneg (x - 1), le_abs_self t]
 
-/-- Representation of `twoDiamondFn` in $\mathcal{F}$ (`\ref{fig:Hartigan}`). -/
+/-- Representation of `twoDiamondFn` in $\mathcal{F}$ (Figure 6). -/
 noncomputable def twoDiamondRep : PiecewiseConstantRep (ι := Fin 3) twoDiamondFn where
   regions := twoDiamondRegions
   values := twoDiamondValues
@@ -1278,6 +1308,7 @@ theorem twoDiamond_mem_hartiganTree :
     rw [hu]
     exact isConnected_diamond1.union ⟨(0, 0), by simp [diamond1], by simp⟩
       ⟨⟨(1, 0), by simp⟩, convex_isPreconnected_real (convex_closedDiamond 1)⟩
+  rw [mem_hartiganTree]
   refine ⟨2, by norm_num, (0, 0), ?_, ?_⟩
   · rw [hU]; left; simp [diamond1]
   · rw [hU, Set.Subset.antisymm (connectedComponentIn_subset _ _)
@@ -1286,9 +1317,10 @@ theorem twoDiamond_mem_hartiganTree :
 
 /-- In `twoDiamondRep`, $A_0$ and $A_1$ are not neighbors (`AreNeighbors`), so $A_0 \cup A_1$
 violates Axiom (A1) and does not belong to $\mathcal{C}_f^*$, while `HasInternallyConnectedRep`
-also fails (`\ref{fig:Hartigan}`). -/
+also fails (Figure 6). -/
 theorem twoDiamond_not_areNeighbors : ¬AreNeighbors diamond1 diamond2 := by
   intro hnb
+  rw [areNeighbors_def] at hnb
   have hint_sub : interior (closure diamond1 ∪ closure diamond2) ⊆
       {p : ℝ × ℝ | p.1 < 0} ∪ {p : ℝ × ℝ | 0 < p.1} := by
     intro p hp
@@ -1329,10 +1361,11 @@ theorem twoDiamond_not_areNeighbors : ¬AreNeighbors diamond1 diamond2 := by
       hint_sub ⟨(-1, 0), h1, by norm_num⟩ ⟨(1, 0), h2, by norm_num⟩ with ⟨p, _, hp1, hp2⟩
   linarith [show p.1 < 0 from hp1, show 0 < p.1 from hp2]
 
-/-- `twoDiamondRep` does not have the internally connected property (`\ref{fig:Hartigan}`). -/
+/-- `twoDiamondRep` does not have the internally connected property (Figure 6). -/
 theorem twoDiamond_not_hasInternallyConnectedRep :
     ¬HasInternallyConnectedRep twoDiamondRep := by
   intro hint
+  rw [hasInternallyConnectedRep_def, hasInternallyConnectedProperty_iff] at hint
   apply twoDiamond_not_areNeighbors
   refine hint diamond1 ⟨0, rfl⟩ diamond2 ⟨1, rfl⟩ ?_
   rw [closure_diamond1, closure_diamond2]
@@ -1342,7 +1375,7 @@ theorem twoDiamond_not_hasInternallyConnectedRep :
   exact hc1.union ⟨(0, 0), by simp, by simp⟩ hc2
 
 /-- $A_0 \cup A_1$ does not belong to $\mathcal{C}_f^*$ for `twoDiamondRep`, giving
-$\mathcal{C}_f^* \ne \mathcal{H}_f$ (`\ref{fig:Hartigan}`). -/
+$\mathcal{C}_f^* \ne \mathcal{H}_f$ (Figure 6). -/
 theorem twoDiamond_not_mem_finestAxiomClusterTree :
     diamond1 ∪ diamond2 ∉ finestAxiomClusterTree twoDiamondRep := by
   rintro ⟨_, ha1, _, _⟩

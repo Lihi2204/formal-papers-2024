@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Qian Zhang, Mingjie Shao, Tong Zhang,
    Gaojie Chen, Ju Liu, P. C. Ching, "An Efficient Sum-Rate Maximization Algorithm for Fluid
-   Antenna-Assisted ISAC System", arXiv:2405.06516 (v1), https://arxiv.org/abs/2405.06516.
+   Antenna-Assisted ISAC System", arXiv:2405.06516 (v3), https://arxiv.org/abs/2405.06516.
    Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -26,8 +26,8 @@ import Mathlib.Tactic.Ring
 
 Formal verification of:
 1. Compiling counterexamples demonstrating the two formula discrepancies documented in
-   `Papers/arxiv-2405.06516/README.md` (`## Formalization Notes`: Eq. (6), `CL2024_FA.tex:182-184`,
-   and the unnumbered Section III-B gradient display, `CL2024_FA.tex:315-320`).
+   `README.md` (`## Formalization Notes`: Eq. (6), `CL2024_FA.tex:182-184`, and the unnumbered
+   Section III-B gradient display, `CL2024_FA.tex:315-320`).
 2. Joint satisfiability of all primal constraints ($\mathcal{C}_{\mathsf{BS}}, \mathcal{C}_t,
    \mathcal{C}_{\mathsf{FR}}, \mathcal{C}_{\mathsf{AC}}$) and algorithm preconditions on the
    Section IV simulation parameters (`CL2024_FA.tex:423-430`).
@@ -35,21 +35,21 @@ Formal verification of:
 
 ## Main declarations
 
-- `Papers.«arxiv-2405.06516».wmmseObjPrinted`: literal printed objective from Eq. (6)
+- `Papers.arxiv_2405_06516.wmmseObjPrinted`: literal printed objective from Eq. (6)
   (`CL2024_FA.tex:182-184`) omitting the $\sum_{k=1}^K \rho_k(1 + |u_k|^2\sigma_k^2)$ term.
-- `Papers.«arxiv-2405.06516».wmmseObjPrinted_counterexample`: compiling counterexample showing
+- `Papers.arxiv_2405_06516.wmmseObjPrinted_counterexample`: compiling counterexample showing
   that `wmmseOptRho` fails to minimize `wmmseObjPrinted` over $\boldsymbol{\rho} \in
   \mathbb{R}_{++}^K$.
-- `Papers.«arxiv-2405.06516».epgGradWmmsePrinted`: literal printed gradient formula from
+- `Papers.arxiv_2405_06516.epgGradWmmsePrinted`: literal printed gradient formula from
   `CL2024_FA.tex:317-318` omitting the imaginary-part term.
-- `Papers.«arxiv-2405.06516».epgGradWmmsePrinted_counterexample`: compiling counterexample showing
+- `Papers.arxiv_2405_06516.epgGradWmmsePrinted_counterexample`: compiling counterexample showing
   that `epgGradWmmsePrinted` disagrees with the true partial derivative of `wmmseQuadPart` even
   for real channel gain $\delta_1 = 1$.
-- `Papers.«arxiv-2405.06516».simulation_joint_feasibility`: joint inhabitation of all primal
+- `Papers.arxiv_2405_06516.simulation_joint_feasibility`: joint inhabitation of all primal
   constraints and block-descent preconditions on the Section IV simulation setup ($M = 8, K = 2$,
   $D = 10\lambda$, $D_0 = \lambda/2$, $\lambda = 0.01$, $\theta = \pi/3$, $P_{\max} = 1$,
   $P_t = 6$).
-- `Papers.«arxiv-2405.06516».bsum_iteration_complexity_bound`: algebraic upper bound verifying
+- `Papers.arxiv_2405_06516.bsum_iteration_complexity_bound`: algebraic upper bound verifying
   Section III-C's $\mathcal{O}(M^{4.5} + M^2(MK + M + K))$ complexity combination.
 -/
 

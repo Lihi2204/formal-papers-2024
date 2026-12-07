@@ -28,8 +28,7 @@ and Cauchy Fluxes* (`arXiv:2410.09214v1`), under standard Lean axioms.
 
 ## Main declarations & source correspondence
 
-- Lines 1976–2036, Theorem 5.3 (`\label{thm:localisation}`, `\label{eq:UV_local_equality}`,
-  `\label{eq:adelta_common}`, `\label{eq:localisation_meausres}`):
+- Lines 1976–2036, Theorem 5.3:
   `frontier_inter_eq_of_inter_eq`, `parallelSet_inter_parallelSet_eq`,
   `parallelSet_inter_collar_eq`, `eqOn_frontierDist_parallelSet_inter_collar`,
   `anzellottiPairingFrontierDist_restrict_parallelSet_collar_eq`,
@@ -42,8 +41,7 @@ and Cauchy Fluxes* (`arXiv:2410.09214v1`), under standard Lean axioms.
   `inter_frontier_subset_maximalLocalisationSet`, `exists_isOpen_maximalLocalisationSet`,
   `measurableSet_maximalLocalisationSet`, and
   `normalTraceMeasure_restrict_maximalLocalisationSet_eq`.
-- Lines 2446–2489, Theorem 6.7 (`\label{prop:flux_sufficiency}`, `\label{eq:sufficiency_local}`,
-  `\label{eq:sufficiency_global}`): `normalTraceCauchyFlux`, `normalTraceCauchyFlux_def`,
+- Lines 2446–2489, Theorem 6.7: `normalTraceCauchyFlux`, `normalTraceCauchyFlux_def`,
   `normalTraceCauchyFlux_eq_of_hasNormalTraceMeasure`,
   `normalTraceCauchyFlux_frontier_eq_normalTraceW1Infty`, `normalTraceCauchyFlux_frontier`,
   `existsUnique_hasNormalTraceMeasure_of_mem_adaptedOpenClass`,
@@ -67,7 +65,7 @@ local notation "VecM" n => VectorMeasure (EuclideanSpace ℝ (Fin n)) (Euclidean
 local notation "SignM" n => SignedMeasure (EuclideanSpace ℝ (Fin n))
 local notation "mulRR" => ContinuousLinearMap.mul ℝ ℝ
 
-/-! ### 1. Section 5: Theorem 5.3 — Localization of normal traces (`\label{thm:localisation}`) -/
+/-! ### 1. Section 5: Theorem 5.3 — Localization of normal traces -/
 
 section TraceLocalization
 
@@ -158,7 +156,7 @@ private lemma parallelSet_inter_closure_parallelSet_eq {U V A : Set (Euc (Fin n)
       rw [hcl_eq]; exact ⟨hsub hxδ, hxcl⟩
     exact ⟨hxδ, hmem.2⟩
 
-/-- **Equation (5.5) (`\label{eq:adelta_common}`, `main.tex` lines 2002–2006)**: for open `U, V, A`
+/-- **Equation (5.5) (`main.tex` lines 2002–2006)**: for open `U, V, A`
 with `U ∩ A = V ∩ A` and `0 < ε < δ`, the collars of `U` and `V` coincide inside `parallelSet A δ`.
 -/
 theorem parallelSet_inter_collar_eq {U V A : Set (Euc (Fin n))} (hU : IsOpen U) (hV : IsOpen V)
@@ -414,7 +412,7 @@ theorem normalTraceMeasure_restrict_eq_of_inter_eq (Ω : Opens (Euc (Fin n))) {F
   exact normalTraceC1_eq_of_inter_eq Ω hF hU hV hUΩ hVΩ hA heq (hφ.of_le (by simp))
     (hsφ.trans inter_subset_right)
 
-/-- **Equation (5.4) (`\label{eq:localisation_meausres}`, `main.tex` lines 1987–1990)**:
+/-- **Equation (5.4) (`main.tex` lines 1987–1990)**:
 if `U, V ⋐ Ω` are open, `A ⊆ ℝ^n` is open with `U ∩ A = V ∩ A`, and `νU, νV` represent the normal
 traces on `∂U` and `∂V`, then `νU.restrict (frontier U ∩ A) = νV.restrict (frontier V ∩ A)`. -/
 theorem normalTraceMeasure_restrict_frontier_inter_eq_of_inter_eq (Ω : Opens (Euc (Fin n)))
@@ -553,15 +551,15 @@ theorem normalTraceMeasure_restrict_maximalLocalisationSet_eq (Ω : Opens (Euc (
 end MaximalLocalisationSet
 
 /-! ### 3. Section 6.2: Theorem 6.7 — Normal trace induces a Cauchy flux
-(`\label{prop:flux_sufficiency}`) -/
+ -/
 
 section CauchyFluxSufficiency
 
 variable {n : ℕ}
 
 /-- **Cauchy flux induced by the normal trace of $\mathbf{F} \in \mathcal{DM}^{\mathrm{ext}}
-(\Omega)$ (Equations (6.19)–(6.20), `\label{eq:sufficiency_local}`,
-`\label{eq:sufficiency_global}`)**: for an open set `U` whose normal trace is represented by a
+(\Omega)$ (Equations (6.19)–(6.20)
+)**: for an open set `U` whose normal trace is represented by a
 measure `ν`, returns `ν S`; otherwise, returns
 $\langle \mathbf{F} \cdot \nu, \mathbf{1}_\Omega \rangle_{\partial U}$ when `S = frontier U` and
 `0` elsewhere. -/
@@ -896,7 +894,7 @@ theorem variation_le_of_hasNormalTraceMeasure_of_isCollarWeakStarLimit (Ω : Ope
   exact hint_norm.trans (integral_mono_measure hvar_le (ae_of_all _ fun _ ↦ abs_nonneg _)
     (hφ.continuous.abs.integrable_of_hasCompactSupport hcφ.abs))
 
-/-- **Theorem 6.7 (`\label{prop:flux_sufficiency}`, `main.tex` lines 2446–2489)**: for any
+/-- **Theorem 6.7 (`main.tex` lines 2446–2489)**: for any
 $\mathbf{F} \in \mathcal{DM}^{\mathrm{ext}}(\Omega)$ and any finite nonnegative Radon measure
 $\mu$ concentrated on $\Omega$ with $|\mathbf{F}| \le \mu$, `normalTraceCauchyFlux Ω F` is a
 Cauchy flux in the sense of Definition 6.4 with source $\sigma = -\mathrm{div}\,\mathbf{F}$ and

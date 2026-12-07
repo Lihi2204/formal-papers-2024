@@ -25,23 +25,22 @@ import TauCeti.MeasureTheory.Integral.RpowLaplace
 /-!
 # Fractional Moments, Fat Tails, and Stationary Limit Laws of $\mathbb{A}_g$ Models
 
-Completes Section 3.2 (`\label{tail_fatness}`) of Barski–Łochowski (`arXiv:2402.07503v1`) in
+Completes Section 3.2 of Barski–Łochowski (`arXiv:2402.07503v1`) in
 standard Lean axioms:
-1. **Fractional moments (Proposition `\label{moments_r}`, Remark `\label{moments_r1}`)**:
+1. **Fractional moments (Proposition 3.6, Remark 3.7)**:
    `integrable_rpow_of_lt`, `integral_rpow_eq_laplace_of_isAgProcess`,
    `moment_le_exp_mul_of_momentODESolution`, `moment_le_exp_mul_momentODESolution`,
    `moments_r_le_exp_mul_momentMajorant`, `exists_const_moments_r_le_exp_of_pos`,
    `limsup_moments_r_le_autonomousRoot`.
-2. **Fat tails (Proposition `\label{tails_r}`, Remark `\label{tails_r1}`)**:
+2. **Fat tails (Proposition 3.8, Remark 3.9)**:
    `not_integrable_rpow_of_ge`, `not_integrable_rpow_of_gt` (including $p = \alpha_g$).
-3. **Stationary limits and tail asymptotics (Proposition `\label{lim_r}`)**:
+3. **Stationary limits and tail asymptotics (Proposition 3.10)**:
    `stationary_limit_iff`, `stationary_limit_dirac_zero`, `stationary_limit_mean_eq`,
    `stationary_limit_tail_asymptotic`.
 
 ## Source correspondence
 
-Corresponds to Propositions `\label{moments_r}`, `\label{tails_r}`, `\label{lim_r}` and Remarks
-`\label{moments_r1}`, `\label{tails_r1}` in Section 3.2 of
+Corresponds to Propositions 3.6, 3.8, 3.10 and Remarks 3.7, 3.9 in Section 3.2 of
 `CIR_independent_new12022024.tex` (`arXiv:2402.07503v1`).
 See `README.md#formalization-notes` for Peano non-uniqueness at $r_0 = 0, b > 0$.
 -/
@@ -385,7 +384,7 @@ private lemma moment_rpow_continuousOn_and_ineq (P : AgParams) {Ω : Type*}
       (Icc_subset_Ici_self.trans (Ici_subset_Ici.mpr hs)))).intervalIntegrable_of_Icc hst)
     fun u hu ↦ hle u ⟨hs.trans hu.1, hu.2.trans htT⟩
 
-/-- Proposition 3.6 (`\label{moments_r}`): for any canonical $\mathbb{A}_g$ short-rate process,
+/-- Proposition 3.6: for any canonical $\mathbb{A}_g$ short-rate process,
 $p \in (1, \alpha_g)$, and $r_0 \ge 0$, $\mathbb{E}_{r_0}[R(t)^p] \le e^{a p t} I_p(t)$ for every
 global solution $I_p$ of `P.momentODEField p` with $I_p(0) = r_0^p$ satisfying
 $r_0 > 0 \vee b = 0 \vee \forall t > 0,\, 0 < I_p(t)$. -/
@@ -420,7 +419,7 @@ theorem moment_le_exp_mul_of_momentODESolution (P : AgParams) {Ω : Type*}
     · exact Or.inr (Or.inr h3)
   exact P.moment_le_exp_mul_of_integral_ineq hr₀ hp hIp hcont hℰ0 hineq hcond'
 
-/-- Proposition 3.6 (`\label{moments_r}`, maximal positive solution form): unconditionally for
+/-- Proposition 3.6 (maximal positive solution form): unconditionally for
 $r_0 \ge 0$ and $p \in (1, \alpha_g)$, there exists a global solution $I_p$ of `P.momentODEField p`
 with $I_p(0) = r_0^p$, strictly positive on $(0, \infty)$, satisfying
 $\mathbb{E}_{r_0}[R(t)^p] \le e^{a p t} I_p(t)$ for all $t \ge 0$. -/
@@ -436,7 +435,7 @@ theorem moment_le_exp_mul_momentODESolution (P : AgParams) {Ω : Type*}
   exact ⟨I_p, hIp_sol, hIp_pos, hIp_r0,
     moment_le_exp_mul_of_momentODESolution P hAg hr₀ hp hIp_sol (Or.inr (Or.inr hIp_pos))⟩
 
-/-- Remark 3.7 (`\label{moments_r1}`, $a \ge 0$): for $a \ge 0$, $p \in (1, \alpha_g)$, and
+/-- Remark 3.7 ($a \ge 0$): for $a \ge 0$, $p \in (1, \alpha_g)$, and
 $r_0 \ge 0$, $\mathbb{E}_{r_0}[R(t)^p] \le e^{a p t}\,\mathrm{momentMajorant}(r_0, p, t)$ for all
 $t \ge 0$ (uniformly $O(e^{a p t})$ when $a > 0$ and $O(t^{p / (\alpha_g - 1)})$ when $a = 0$). -/
 theorem moments_r_le_exp_mul_momentMajorant (P : AgParams) (ha : 0 ≤ P.a) {Ω : Type*}
@@ -449,7 +448,7 @@ theorem moments_r_le_exp_mul_momentMajorant (P : AgParams) (ha : 0 ≤ P.a) {Ω 
   exact fun t ht ↦ (hbd t ht).trans (mul_le_mul_of_nonneg_left
     (P.momentODESolution_le_momentMajorant ha hr₀ hp hIp_sol t ht) (Real.exp_nonneg _))
 
-/-- Remark 3.7 (`\label{moments_r1}`, $a > 0$ exponential growth bound): for $a > 0$,
+/-- Remark 3.7 ($a > 0$ exponential growth bound): for $a > 0$,
 $p \in (1, \alpha_g)$, and $r_0 \ge 0$, there exists a constant $C > 0$ independent of $t$ such
 that $\mathbb{E}_{r_0}[R(t)^p] \le C e^{a p t}$ for all $t \ge 0$. -/
 theorem exists_const_moments_r_le_exp_of_pos (P : AgParams) (ha : 0 < P.a) {Ω : Type*}
@@ -480,7 +479,7 @@ theorem exists_const_moments_r_le_exp_of_pos (P : AgParams) (ha : 0 < P.a) {Ω :
   have h2 := P.momentMajorant_le_const_of_pos (r₀ := r₀) ha hp t ht
   exact h1.trans (by rw [mul_comm]; exact mul_le_mul_of_nonneg_right h2 (Real.exp_nonneg _))
 
-/-- Remark 3.7 (`\label{moments_r1}`, $a < 0$): for $a < 0$, $p \in (1, \alpha_g)$, and
+/-- Remark 3.7 ($a < 0$): for $a < 0$, $p \in (1, \alpha_g)$, and
 $r_0 \ge 0$, $\limsup_{t \to +\infty} \mathbb{E}_{r_0}[R(t)^p] \le e_p$, where $e_p > 0$ is the
 unique positive root of `P.autonomousMomentField p`. -/
 theorem limsup_moments_r_le_autonomousRoot (P : AgParams) (ha : P.a < 0) {Ω : Type*}
@@ -505,7 +504,7 @@ theorem limsup_moments_r_le_autonomousRoot (P : AgParams) (ha : P.a < 0) {Ω : T
 
 /-! ### 2. Fat Tails (Proposition 3.8 & Remark 3.9) -/
 
-/-- Proposition 3.8 & Remark 3.9 (`\label{tails_r}`, `\label{tails_r1}`): if $\alpha_g < 2$,
+/-- Proposition 3.8 & Remark 3.9: if $\alpha_g < 2$,
 $r_0 \ge 0$ with $r_0 > 0 \vee b > 0$, and $t > 0$, then $\mathbb{E}_{r_0}[R(t)^p] = +\infty$ for
 every $p \ge \alpha_g$ (including $p = \alpha_g$), proved unconditionally under standard axioms. -/
 theorem not_integrable_rpow_of_ge (P : AgParams) (hα_lt : P.α P.lastIdx < 2) {Ω : Type*}
@@ -599,7 +598,7 @@ theorem not_integrable_rpow_of_ge (P : AgParams) (hα_lt : P.α P.lastIdx < 2) {
   rw [Real.norm_of_nonneg (Real.rpow_nonneg (hω t) p₀)]
   exact rpow_le_one_add_rpow (zero_lt_one.trans hp₀.1).le hp (hω t)
 
-/-- Proposition 3.8 (`\label{tails_r}`): if $\alpha_g < 2$, $r_0 \ge 0$ with $r_0 > 0 \vee b > 0$,
+/-- Proposition 3.8: if $\alpha_g < 2$, $r_0 \ge 0$ with $r_0 > 0 \vee b > 0$,
 and $t > 0$, then $\mathbb{E}_{r_0}[R(t)^p] = +\infty$ for every $p > \alpha_g$. -/
 theorem not_integrable_rpow_of_gt (P : AgParams) (hα_lt : P.α P.lastIdx < 2) {Ω : Type*}
     {mΩ : MeasurableSpace Ω} {ℱ : Filtration ℝ≥0 mΩ} {Prob : ℝ → Measure Ω}
@@ -723,7 +722,7 @@ private lemma tendsto_marginalProbMeasure_dirac_zero {Ω : Type*} {mΩ : Measura
   linarith [hint_sub.trans ((integral_mono_ae (hint_g.sub (integrable_const _)).abs
     ((integrable_const _).add (hint_1m.const_mul _)) h_ae).trans_eq hint_ub)]
 
-/-- Proposition 3.10 (`\label{lim_r}`, existence iff): a canonical $\mathbb{A}_g$ short-rate
+/-- Proposition 3.10 (existence iff): a canonical $\mathbb{A}_g$ short-rate
 process converges in distribution as $t \to +\infty$ to a stationary probability law $\nu_\infty$ on
 $[0, \infty)$ for all initial states $x \ge 0$ if and only if
 (i) $b = 0 \wedge a \le 0$, or (ii) $b > 0 \wedge a < 0$, or
@@ -916,7 +915,7 @@ theorem stationary_limit_iff (P : AgParams) {Ω : Type*} {mΩ : MeasurableSpace 
         rw [Real.rpow_sub hlam.1, Real.rpow_sub hlam.1, Real.rpow_one]
         field_simp [(P.hη_pos P.lastIdx).ne', hlam.1.ne']
 
-/-- Proposition 3.10 (`\label{lim_r}`, case i): when $b = 0$ and $a \le 0$, the stationary limit
+/-- Proposition 3.10 (case i): when $b = 0$ and $a \le 0$, the stationary limit
 law $\nu_\infty$ is the Dirac mass at $0$, $\nu_\infty = \delta_0$ ($\nu_\infty(\{0\}) = 1$). -/
 theorem stationary_limit_dirac_zero (P : AgParams) (hb : P.b = 0) (_ha : P.a ≤ 0)
     {Ω : Type*} {mΩ : MeasurableSpace Ω} {ℱ : Filtration ℝ≥0 mΩ}
@@ -978,7 +977,7 @@ private lemma tendsto_one_sub_exp_neg_div {I d : ℝ → ℝ} {L : ℝ}
       (div_le_div_of_nonneg_right (one_sub_exp_neg_bounds (hI_nn u hu)).1 (hd_pos u hu).le)
   · exact div_le_div_of_nonneg_right (one_sub_exp_neg_bounds (hI_nn u hu)).2 (hd_pos u hu).le
 
-/-- Proposition 3.10 (`\label{lim_r}`, case ii): when $b > 0$ and $a < 0$, the stationary limit
+/-- Proposition 3.10 (case ii): when $b > 0$ and $a < 0$, the stationary limit
 law $\nu_\infty$ has finite first moment equal to $\mathbb{E}[R_\infty] = -b / a$. -/
 theorem stationary_limit_mean_eq (P : AgParams) (hb : 0 < P.b) (ha : P.a < 0)
     {Ω : Type*} {mΩ : MeasurableSpace Ω} {ℱ : Filtration ℝ≥0 mΩ}
@@ -1137,7 +1136,7 @@ private lemma exp_neg_sub_laplace_eq_tail_integral {ν : Measure ℝ} [IsProbabi
     measurableSet_Ioi fun t _ ↦ mul_nonneg (Real.exp_nonneg _) measureReal_nonneg))).mp
     h_eq_enn.symm
 
-/-- Proposition 3.10 (`\label{lim_r}`, case iii): when $b > 0$, $a = 0$, and $\alpha_g < 2$, the
+/-- Proposition 3.10 (case iii): when $b > 0$, $a = 0$, and $\alpha_g < 2$, the
 right tail of the stationary limit law $\nu_\infty$ satisfies $\nu_\infty((r, \infty)) \sim$
 $\frac{b}{\eta_g (2 - \alpha_g) \Gamma(\alpha_g - 1)} r^{-(2 - \alpha_g)}$ as $r \to +\infty$. -/
 theorem stationary_limit_tail_asymptotic (P : AgParams) (hb : 0 < P.b) (ha : P.a = 0)

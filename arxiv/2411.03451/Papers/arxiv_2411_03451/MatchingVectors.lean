@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joshua Brakensiek, Venkatesan Guruswami,
-   "Redundancy Is All You Need (for CSP Sparsification)", arXiv:2411.03451 (v1),
+   "Redundancy Is All You Need (for CSP Sparsification)", arXiv:2411.03451 (v2),
    https://arxiv.org/abs/2411.03451. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -46,7 +46,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Matching Vector Ensembles, Lower Bounds, and Bipartite/Polynomial Lemmas for `3LIN*_G`
 
-Formalization of §6.1–§6.4 (up to Lemmas 6.10–6.11) of `arXiv:2411.03451v1` (*Redundancy Is All
+Formalization of §7.1–§7.4 (up to Lemmas 7.10–7.11) of `arXiv:2411.03451v2` (*Redundancy Is All
 You Need (for CSP Sparsification)* by Joshua Brakensiek and Venkatesan Guruswami), proved under
 standard Lean axioms.
 
@@ -55,44 +55,44 @@ standard Lean axioms.
 - `threeLin`, `threeLinStar`, `nrdCSP_threeLin_le`: linear non-redundancy upper bound
   `\mathrm{NRD}(\mathrm{3LIN}_G, n) \le n \lceil \log_2 |G| \rceil` for any finite abelian
   group `G`.
-- `condNrdCSP_threeLinStar_le_sq`, `nrdCSP_threeLinStar_isBigO_sq` (§6.1, Proposition 6.4):
+- `condNrdCSP_threeLinStar_le_sq`, `nrdCSP_threeLinStar_isBigO_sq` (§7.1, Proposition 7.4):
   `\mathrm{NRD}(\mathrm{3LIN}^*_G \mid \mathrm{3LIN}_G, n) \le n^2` and
   `\mathrm{NRD}(\mathrm{3LIN}^*_G, n) = O_G(n^2)`.
-- `GEnsemble`, `maxGEnsembleSize`, `maxGEnsembleSize_eq_condNrdCSP` (§6.2, Definition 6.5 &
-  Proposition 6.6): exact equivalence between `G`-ensembles on `n` vectors and
+- `GEnsemble`, `maxGEnsembleSize`, `maxGEnsembleSize_eq_condNrdCSP` (§7.2, Definition 7.5 &
+  Proposition 7.6): exact equivalence between `G`-ensembles on `n` vectors and
   `\mathrm{3LIN}_G`-conditional non-redundant instances of `\mathrm{3LIN}^*_G`.
 - `exists_three_nonzero_add_eq_zero`, `pow_three_le_condNrdCSP_threeLinStar`,
-  `nrdCSP_threeLinStar_lb`, `nrdCSP_threeLinStar_isBigO_lb` (§6.3, Lemma 6.7 & Theorem 6.8):
+  `nrdCSP_threeLinStar_lb`, `nrdCSP_threeLinStar_isBigO_lb` (§7.3, Lemma 7.7 & Theorem 7.8):
   `\Omega(n^{1.5})` lower bound for every finite abelian group `G` with `|G| \ge 3`.
-- `card_gEnsemble_filter_subspace_le`, `card_gEnsemble_le_choose` (§6.4, Lemma 6.10):
+- `card_gEnsemble_filter_subspace_le`, `card_gEnsemble_le_choose` (§7.4, Lemma 7.10):
   polynomial-method upper bound `\binom{\dim(U) + 2p - 2}{2p - 2}` for `\mathbb{F}_p`-ensembles.
 - `exists_counterexample_ind_ub_card_one`, `card_zero_sum_triples_incident_le`,
-  `card_zero_sum_triples_incident_le_six` (§6.4, Lemma 6.11): bipartite matching induction bound
+  `card_zero_sum_triples_incident_le_six` (§7.4, Lemma 7.11): bipartite matching induction bound
   `3 |V| \log_2(2|V|)` for all `|V| \ge 1` and `6 |V| \log_2 |V|` for `|V| \ge 2`.
 
 ## Formalization Notes
 
-- Lemma 6.11 (`\label{lem:ind-ub}`, `arXiv:2411.03451v1`, line 1369): the bound `6 |V| \log_2 |V|`
+- Lemma 7.11 (`arXiv:2411.03451v2`, line 1832): the bound `6 |V| \log_2 |V|`
   vanishes at `|V| = 1`, where `V = I = \{(1)\} \subseteq (\mathbb{Z}/3\mathbb{Z})^1` admits
   `(1, 1, 1)` (`exists_counterexample_ind_ub_card_one`). The proof establishes
   `3 |V| \log_2(2 |V|)` for all `|V| \ge 1` (`card_zero_sum_triples_incident_le`), implying
   `6 |V| \log_2 |V|` whenever `|V| \ge 2` (`card_zero_sum_triples_incident_le_six`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_03451
 
 open Finset
 open scoped BigOperators
 
-/-! ### Section 1: `3LIN_G`, `3LIN*_G`, and Linear/Quadratic Upper Bounds (§6.1) -/
+/-! ### Section 1: `3LIN_G`, `3LIN*_G`, and Linear/Quadratic Upper Bounds (§7.1) -/
 
 section ThreeLinBasics
 
 /-- The linear `3`-arity predicate `\mathrm{3LIN}_G = \{(x, y, z) \in G^3 : x + y + z = 0\}`
 over an additive commutative group `G`. -/
-def threeLin (G : Type*) [AddCommGroup G] : Set (Fin 3 → G) := {x | x 0 + x 1 + x 2 = 0}
+@[expose] def threeLin (G : Type*) [AddCommGroup G] : Set (Fin 3 → G) := {x | x 0 + x 1 + x 2 = 0}
 
 theorem threeLin_def (G : Type*) [AddCommGroup G] :
     threeLin G = {x : Fin 3 → G | x 0 + x 1 + x 2 = 0} := rfl
@@ -103,7 +103,7 @@ theorem mem_threeLin {G : Type*} [AddCommGroup G] {x : Fin 3 → G} :
 
 /-- The punctured linear predicate `\mathrm{3LIN}^*_G = \mathrm{3LIN}_G \setminus \{(0, 0, 0)\}`
 over an additive commutative group `G`. -/
-def threeLinStar (G : Type*) [AddCommGroup G] : Set (Fin 3 → G) := threeLin G \ {0}
+@[expose] def threeLinStar (G : Type*) [AddCommGroup G] : Set (Fin 3 → G) := threeLin G \ {0}
 
 theorem threeLinStar_def (G : Type*) [AddCommGroup G] :
     threeLinStar G = threeLin G \ {0} := rfl
@@ -117,7 +117,7 @@ theorem threeLinStar_subset_threeLin (G : Type*) [AddCommGroup G] :
     threeLinStar G ⊆ threeLin G := Set.sdiff_subset
 
 /-- Solution set of an instance `Ψ` of `\mathrm{3LIN}_G` as an additive subgroup of `X → G`. -/
-def threeLinSolutionSubgroup {G X : Type*} [AddCommGroup G] (Ψ : Finset (Fin 3 → X)) :
+@[expose] def threeLinSolutionSubgroup {G X : Type*} [AddCommGroup G] (Ψ : Finset (Fin 3 → X)) :
     AddSubgroup (X → G) where
   carrier := satCSP (threeLin G) Ψ
   zero_mem' _ _ := by simp
@@ -187,7 +187,7 @@ theorem nrdCSP_threeLin_le (G : Type*) [AddCommGroup G] [Fintype G] (n : ℕ) :
   nrdCSP_le_clog_of_linear_embed (threeLin G) id (fun _ ↦ 1)
     (fun x ↦ by simp [mem_threeLin, Fin.sum_univ_three, add_assoc]) n
 
-/-- Proposition 6.4: conditional non-redundancy of
+/-- Proposition 7.4: conditional non-redundancy of
 `\mathrm{3LIN}^*_G` given `\mathrm{3LIN}_G` on `n` variables is at most `n^2`. -/
 theorem condNrdCSP_threeLinStar_le_sq (G : Type*) [AddCommGroup G] (n : ℕ) :
     condNrdCSP (threeLinStar G) (threeLin G) n ≤ n ^ 2 := by
@@ -209,7 +209,7 @@ theorem condNrdCSP_threeLinStar_le_sq (G : Type*) [AddCommGroup G] (n : ℕ) :
   simpa [sq] using card_le_card_of_injOn (fun y : Fin 3 → Fin n ↦ (y 0, y 1))
     (fun _ _ ↦ mem_univ _) hinj
 
-/-- Proposition 6.4: `\mathrm{NRD}(\mathrm{3LIN}^*_G, n)` is
+/-- Proposition 7.4: `\mathrm{NRD}(\mathrm{3LIN}^*_G, n)` is
 `O_G(n^2)` for every finite abelian group `G`. -/
 theorem nrdCSP_threeLinStar_isBigO_sq (G : Type*) [AddCommGroup G] [Finite G] :
     (fun n : ℕ ↦ (nrdCSP (threeLinStar G) n : ℝ)) =O[Filter.atTop] fun n ↦ (n : ℝ) ^ 2 := by
@@ -228,11 +228,11 @@ theorem nrdCSP_threeLinStar_isBigO_sq (G : Type*) [AddCommGroup G] [Finite G] :
 
 end ThreeLinBasics
 
-/-! ### Section 2: `G`-Ensembles and the `\Omega(n^{1.5})` Lower Bound (§6.2–§6.3) -/
+/-! ### Section 2: `G`-Ensembles and the `\Omega(n^{1.5})` Lower Bound (§7.2–§7.3) -/
 
 section GEnsembles
 
-/-- Definition 6.5: a `G`-ensemble in dimension `d` consists of
+/-- Definition 7.5: a `G`-ensemble in dimension `d` consists of
 a finite set of vectors `V \subseteq G^d`, a finite set of zero-sum triples `E \subseteq V^3`,
 and homomorphisms `\phi_e : G^d \to+ G` for each `e \in E` vanishing on `e' \in E` iff
 `e = e'`. -/
@@ -251,7 +251,7 @@ structure GEnsemble (G : Type*) [AddCommGroup G] (d : ℕ) where
   zero_iff : ∀ e ∈ E, ∀ e' ∈ E, (∀ i : Fin 3, φ e (e' i) = 0) ↔ e = e'
 
 /-- Maximum size `|E|` of a `G`-ensemble with `|V| = n` across all ambient dimensions `d`. -/
-noncomputable def maxGEnsembleSize (G : Type*) [AddCommGroup G] (n : ℕ) : ℕ :=
+@[expose] noncomputable def maxGEnsembleSize (G : Type*) [AddCommGroup G] (n : ℕ) : ℕ :=
   sSup {k : ℕ | ∃ (d : ℕ) (E : GEnsemble G d), #E.V = n ∧ #E.E = k}
 
 theorem maxGEnsembleSize_def (G : Type*) [AddCommGroup G] (n : ℕ) :
@@ -355,7 +355,7 @@ theorem exists_threeLin_ensemble_of_condNrd {G : Type*} [AddCommGroup G] [Finite
     funext fun i ↦ hφ_eval he' (y i)]
   exact hσ_other _ hsp'.1 y hy fun h ↦ hne (h ▸ hsp'.2)
 
-/-- Proposition 6.6: the maximum size of a `G`-ensemble on `n`
+/-- Proposition 7.6: the maximum size of a `G`-ensemble on `n`
 vectors equals `\mathrm{NRD}(\mathrm{3LIN}^*_G \mid \mathrm{3LIN}_G, n)` whenever `G` has order
 at least `2` (so `G^d` contains at least `n` vectors for sufficiently large `d`). -/
 theorem maxGEnsembleSize_eq_condNrdCSP (G : Type*) [AddCommGroup G] [Finite G]
@@ -366,12 +366,20 @@ theorem maxGEnsembleSize_eq_condNrdCSP (G : Type*) [AddCommGroup G] [Finite G]
   have hG_nt : Nontrivial G := by
     rw [Nat.card_eq_fintype_card] at hG; exact Fintype.one_lt_card_iff_nontrivial.mp (by omega)
   obtain ⟨g₀, hg₀⟩ := exists_ne (0 : G)
+  have hne : {k : ℕ | ∃ (d : ℕ) (E : GEnsemble G d), #E.V = n ∧ #E.E = k}.Nonempty := by
+    let v : Fin n → (Fin n → G) := fun j k ↦ if k = j then g₀ else 0
+    have hv : Function.Injective v := fun j₁ j₂ h ↦ by
+      by_contra hne_j
+      have hj : g₀ = 0 := by simpa [v, hne_j] using congr_fun h j₁
+      exact hg₀ hj
+    refine ⟨0, n, ⟨univ.image v, ∅, ?_, ?_, fun _ ↦ 0, ?_⟩, ?_, card_empty⟩
+    · intro _ he; exact absurd he (notMem_empty _)
+    · intro _ he; exact absurd he (notMem_empty _)
+    · intro _ he; exact absurd he (notMem_empty _)
+    · rw [card_image_of_injective _ hv, card_univ, Fintype.card_fin]
   have hle : maxGEnsembleSize G n ≤ condNrdCSP (threeLinStar G) (threeLin G) n := by
-    by_cases hne : {k : ℕ | ∃ (d : ℕ) (E : GEnsemble G d), #E.V = n ∧ #E.E = k}.Nonempty
-    · rw [maxGEnsembleSize_def, csSup_le_iff (bddAbove_gEnsembleSize_set G n) hne]
-      rintro _ ⟨d, E, rfl, rfl⟩; exact E.card_le_condNrdCSP
-    · rw [maxGEnsembleSize_def, Set.not_nonempty_iff_eq_empty.mp hne, csSup_empty, Nat.bot_eq_zero]
-      exact Nat.zero_le _
+    rw [maxGEnsembleSize_def, csSup_le_iff (bddAbove_gEnsembleSize_set G n) hne]
+    rintro _ ⟨d, E, rfl, rfl⟩; exact E.card_le_condNrdCSP
   refine le_antisymm hle ?_
   obtain ⟨Ψ, hnr, hcard⟩ :=
     le_condNrdCSP_iff.mp (le_refl (condNrdCSP (threeLinStar G) (threeLin G) n))
@@ -426,7 +434,7 @@ theorem maxGEnsembleSize_eq_condNrdCSP (G : Type*) [AddCommGroup G] [Finite G]
   exact hcard.trans (hE_eq ▸ (card_image_of_injective E₀.E hmkE_inj) ▸
     ens.card_le_maxGEnsembleSize hV_card)
 
-/-- Lemma 6.7: every finite abelian group `G` of order at least `3`
+/-- Lemma 7.7: every finite abelian group `G` of order at least `3`
 contains three nonzero elements summing to `0`. -/
 theorem exists_three_nonzero_add_eq_zero (G : Type*) [AddCommGroup G] [Finite G]
     (hG : 3 ≤ Nat.card G) :
@@ -471,7 +479,7 @@ private lemma condNrdCSP_mono_vars {r : ℕ} {D : Type*} [Nonempty D] (P Q : Set
     exact hcomp y' ▸ hother y' hy' fun hEq ↦ hne (hEq ▸ rfl)
   exact (card_image_of_injective Ψ hinj') ▸ le_condNrdCSP_iff.mpr ⟨_, hnr', le_rfl⟩
 
-/-- Explicit `G`-ensemble lower bound (Theorem 6.8):
+/-- Explicit `G`-ensemble lower bound (Theorem 7.8):
 `\lfloor \sqrt{n / 3} \rfloor^3 \le \mathrm{NRD}(\mathrm{3LIN}^*_G \mid \mathrm{3LIN}_G, n)`
 for every finite abelian group `G` of order at least `3`. -/
 theorem pow_three_le_condNrdCSP_threeLinStar (G : Type*) [AddCommGroup G] [Finite G]
@@ -611,7 +619,7 @@ theorem pow_three_le_condNrdCSP_threeLinStar (G : Type*) [AddCommGroup G] [Finit
   exact hE_card ▸ ens.card_le_condNrdCSP.trans
     (condNrdCSP_mono_vars (threeLinStar G) (threeLin G) hV_base_card)
 
-/-- Theorem 6.8: `\mathrm{NRD}(\mathrm{3LIN}^*_G, n)` is at least
+/-- Theorem 7.8: `\mathrm{NRD}(\mathrm{3LIN}^*_G, n)` is at least
 `\lfloor \sqrt{n / 3} \rfloor^3` for every finite abelian group `G` of order at least `3`. -/
 theorem nrdCSP_threeLinStar_lb (G : Type*) [AddCommGroup G] [Finite G]
     (hG : 3 ≤ Nat.card G) (n : ℕ) :
@@ -619,7 +627,7 @@ theorem nrdCSP_threeLinStar_lb (G : Type*) [AddCommGroup G] [Finite G]
   (pow_three_le_condNrdCSP_threeLinStar G hG n).trans
     (condNrdCSP_le_nrdCSP_and_add (threeLinStar_subset_threeLin G) n).1
 
-/-- Asymptotic form of Theorem 6.8:
+/-- Asymptotic form of Theorem 7.8:
 `n^{1.5} = O(\mathrm{NRD}(\mathrm{3LIN}^*_G \mid \mathrm{3LIN}_G, n))` for every finite abelian
 group `G` of order at least `3`. -/
 theorem condNrdCSP_threeLinStar_isBigO_lb (G : Type*) [AddCommGroup G] [Finite G]
@@ -648,7 +656,7 @@ theorem condNrdCSP_threeLinStar_isBigO_lb (G : Type*) [AddCommGroup G] [Finite G
   rw [Real.norm_of_nonneg (Real.rpow_nonneg (Nat.cast_nonneg _) _), Real.norm_natCast]
   linarith [mul_le_mul_of_nonneg_right h12_42 (pow_nonneg ht_nonneg 3)]
 
-/-- Asymptotic form of Theorem 6.8:
+/-- Asymptotic form of Theorem 7.8:
 `n^{1.5} = O(\mathrm{NRD}(\mathrm{3LIN}^*_G, n))` for every finite abelian group `G` of order
 at least `3`. -/
 theorem nrdCSP_threeLinStar_isBigO_lb (G : Type*) [AddCommGroup G] [Finite G]
@@ -662,7 +670,7 @@ theorem nrdCSP_threeLinStar_isBigO_lb (G : Type*) [AddCommGroup G] [Finite G]
 
 end GEnsembles
 
-/-! ### Section 3: Polynomial Method and Bipartite Matching Induction (§6.4, Lemmas 6.10–6.11) -/
+/-! ### Section 3: Polynomial Method and Bipartite Matching Induction (§7.4, Lemmas 7.10–7.11) -/
 
 section SubspaceAndMatchingBounds
 
@@ -795,7 +803,7 @@ theorem card_gEnsemble_filter_subspace_le_aux {p d : ℕ} [Fact (Nat.Prime p)]
           rw [hboth.1, hboth.2, zero_add, zero_add] at hsum; exact hsum
       rcases h01 with h0 | h1 <;> simp [ZMod.pow_card_sub_one_eq_one, *]
 
-/-- Lemma 6.10: for a prime `p`, any `\mathbb{Z}/p\mathbb{Z}`-
+/-- Lemma 7.10: for a prime `p`, any `\mathbb{Z}/p\mathbb{Z}`-
 ensemble `E` in `(\mathbb{Z}/p\mathbb{Z})^d`, and any subspace `U \le (\mathbb{Z}/p\mathbb{Z})^d`,
 the number of triples in `E \cap U^3` is at most `\binom{\dim(U) + 2p - 2}{2p - 2}`. -/
 theorem card_gEnsemble_filter_subspace_le {p d : ℕ} [Fact (Nat.Prime p)]
@@ -806,7 +814,7 @@ theorem card_gEnsemble_filter_subspace_le {p d : ℕ} [Fact (Nat.Prime p)]
   convert card_gEnsemble_filter_subspace_le_aux E U
     (E.E.filter fun e ↦ ∀ i : Fin 3, e i ∈ U) fun _ hx ↦ mem_filter.mp hx
 
-/-- Lemma 6.10 (`\label{lem:dimU-upper-bound}`, span specialization):
+/-- Lemma 7.10 (`lem:dimU-upper-bound`, span specialization):
 `|E| \le \binom{\dim(\mathrm{span}(V)) + 2p - 2}{2p - 2}` for any `\mathbb{Z}/p\mathbb{Z}`-
 ensemble `E`. -/
 theorem card_gEnsemble_le_choose {p d : ℕ} [Fact (Nat.Prime p)] (E : GEnsemble (ZMod p) d) :
@@ -817,8 +825,8 @@ theorem card_gEnsemble_le_choose {p d : ℕ} [Fact (Nat.Prime p)] (E : GEnsemble
     (Submodule.span (ZMod p) (E.V : Set (Fin d → ZMod p))) E.E
     fun _ he ↦ ⟨he, fun i ↦ Submodule.subset_span (E.edges_in_V _ he i)⟩
 
-/-- Counterexample showing `6 |V| \log_2 |V|` fails at `|V| = 1` in Lemma 6.11
-(`\label{lem:ind-ub}`, `arXiv:2411.03451v1` line 1369): over `\mathbb{Z}/3\mathbb{Z}`,
+/-- Counterexample showing `6 |V| \log_2 |V|` fails at `|V| = 1` in Lemma 7.11
+(`lem:ind-ub`, `arXiv:2411.03451v2` line 1832): over `\mathbb{Z}/3\mathbb{Z}`,
 `V = I = \{(1)\}` has one zero-sum triple `(1, 1, 1)` incident to `I`, while
 `6 |V| \log_2 |V| = 0`. -/
 theorem exists_counterexample_ind_ub_card_one :
@@ -1206,7 +1214,7 @@ private lemma prefG_full_edge_bound {K : Type*} [Field K] {d : ℕ} (V I : Finse
         exact_mod_cast hVert_split]; ring
     exact hsum_le.trans (hlog_le.trans_eq hsum_rhs)
 
-/-- Lemma 6.11 (`\label{lem:ind-ub}`, corrected universal form): for any field `K`,
+/-- Lemma 7.11 (corrected universal form): for any field `K`,
 `V \subseteq K^d`, and linearly independent subset `I \subseteq V`, the number of zero-sum triples
 in `V^3` with at least one coordinate in `I` is at most `3 |V| \log_2(2 |V|)`. -/
 theorem card_zero_sum_triples_incident_le {K : Type*} [Field K] [DecidableEq K] {d : ℕ}
@@ -1275,7 +1283,7 @@ theorem card_zero_sum_triples_incident_le {K : Type*} [Field K] [DecidableEq K] 
   have hT_real : (#T : ℝ) ≤ 3 * (#Gt_edges : ℝ) := by exact_mod_cast hT_le
   exact hT_real.trans (by linarith)
 
-/-- Lemma 6.11 (`\label{lem:ind-ub}`, `|V| \ge 2` regime): whenever `2 \le |V|`, the number of
+/-- Lemma 7.11 (`|V| \ge 2` regime): whenever `2 \le |V|`, the number of
 zero-sum triples in `V^3` incident to a linearly independent subset `I \subseteq V` is at most
 `6 |V| \log_2 |V|`. -/
 theorem card_zero_sum_triples_incident_le_six {K : Type*} [Field K] [DecidableEq K] {d : ℕ}

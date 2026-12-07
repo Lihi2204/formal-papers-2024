@@ -72,7 +72,7 @@ in the polar reduction:
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2408.02453v1`):
+In `main.tex` (`arXiv:2408.02453v3`):
 
 * Section 2, lines 154–182: two-variable ratio $T(\alpha, \beta)$, reduction to $t \in [0, 1]$,
   and comparison of the $\pm 2 t \cos(\pi / p)$ branches — `rieszTestRatio`,

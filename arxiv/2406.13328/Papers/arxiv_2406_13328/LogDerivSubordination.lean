@@ -42,7 +42,7 @@ In `maing.tex`:
 
 ## Formalization Notes
 
-In `maing.tex` (`arXiv:2406.13328v1`), Lemma 2.2 states
+In `maing.tex` (`arXiv:2406.13328v2`), Lemma 2.2 states
 `\eqref{lemma2.2a}` for $f \in \mathcal{G}(\alpha)$ without restricting $\alpha \le 1$. At
 $\alpha = 2$, $f_{2,2}(z) = (1 - (1 - z)^3)/3 \in \mathcal{G}(2)$ has
 $\Re(z f_{2,2}'(z)/f_{2,2}(z)) < 0$ at $z = 4/5 + i/2 \in \mathbb{D}$, whereas

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Youssouf Emine, Alexandre Forel, Idriss
    Malek, Thibaut Vidal, "Free Lunch in the Forest: Functionally-Identical Pruning of Boosted
-   Tree Ensembles", arXiv:2408.16167 (v1), https://arxiv.org/abs/2408.16167. Original paper
+   Tree Ensembles", arXiv:2408.16167 (v2), https://arxiv.org/abs/2408.16167. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Tactic.Linarith
 # Finite-Set Faithful Pruning: Margin Formulations, MILP, and $\ell_1$ Relaxation
 
 Formalizes the finite-set pruning subproblems from Section 3.1 of
-Emine, Forel, Malek, and Vidal (`arXiv:2408.16167v1`):
+Emine, Forel, Malek, and Vidal (`arXiv:2408.16167v2`):
 
 - Strict-inequality faithfulness constraints (`SatisfiesStrictFiniteMargins`) and linearized
   unit-margin constraints (`SatisfiesLinearFiniteMargins`), together with their positive-rescaling
@@ -54,7 +54,7 @@ Emine, Forel, Malek, and Vidal (`arXiv:2408.16167v1`):
 
 ## Source correspondence
 
-Corresponds to `sections/3-prune.tex` (`arXiv:2408.16167v1`):
+Corresponds to `sections/3-prune.tex` (`arXiv:2408.16167v2`):
 
 - `\label{subsec:finite-pruning}`: finite-set pruning setup on $\mathcal{D} \subset \mathcal{X}$.
 - `\label{eq:finite-pruning-problem-cons}`: `SatisfiesStrictFiniteMargins`,

@@ -1,5 +1,7 @@
 # Lean 4 Formalization of `arXiv:2405.07285v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ganbileg Bat-Ochir, Khongorzul Dorjgotov, and Uuganbayar Zunderiya, *Solutions of time fractional anomalous diffusion equations with coefficients depending on both time and space variables* (`arXiv:2405.07285v1`).
 
 All definitions, theorems, and counterexamples in `Papers.arxiv_2405_07285` (together with the reusable Fox $H$-function and generalized Wright library modules in `PaperLib.Analysis.SpecialFunctions.FoxH.*`) are proved without `sorry` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).

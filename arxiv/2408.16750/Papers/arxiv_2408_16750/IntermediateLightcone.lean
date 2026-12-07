@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alessandro Foligno, Bruno Bertini,
    "Entanglement of Disjoint Intervals in Dual-Unitary Circuits: Exact Results",
-   arXiv:2408.16750 (v1), https://arxiv.org/abs/2408.16750, DOI:
+   arXiv:2408.16750 (v3), https://arxiv.org/abs/2408.16750, DOI:
    https://doi.org/10.22331/q-2025-03-26-1678. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -17,7 +17,7 @@ public import Papers.arxiv_2408_16750.IntermediateCoreDephase
 
 This module proves the intermediate-time (`x < 2 * t < x + 2 * l`) Fig. 3 transfer-matrix
 factorization of the two-interval reduced density matrix for dual-unitary circuits
-(`arXiv:2408.16750v1`) under standard Lean axioms, building on the wire-grid factorization
+(`arXiv:2408.16750v3`) under standard Lean axioms, building on the wire-grid factorization
 in `IntermediateWireGrid` and re-exporting the soliton-dephased core reduction from
 `IntermediateCoreDephase`.
 

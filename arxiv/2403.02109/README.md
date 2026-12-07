@@ -1,5 +1,7 @@
 # Diagonal operator decomposition on restricted topologies via enumeration of quantum state subsets (`arXiv:2403.02109`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Jan Tułowiecki, Łukasz Czerwiński, Konrad Deka, Jan Gwinner, Witold Jarnicki, and Adam Szady, *"Diagonal operator decomposition on restricted topologies via enumeration of quantum state subsets"* (`arXiv:2403.02109`).
 
 Every compiled mathematical definition, lemma, proposition, theorem, corollary, Appendix A identity, and Section 5.1 observation in `the paper (`arXiv:2403.02109`)` is formalized in `namespace Papers.arxiv_2403_02109` and proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

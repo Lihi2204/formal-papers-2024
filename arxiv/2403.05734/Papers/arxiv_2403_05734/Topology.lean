@@ -46,11 +46,11 @@ $r = 0$ boundary counterexamples together with a concrete general-position witne
 ## Source correspondence
 
 * Section `\label{descriptionsec}` (`\label{descriptionthm}` and Figure `\label{hyperbolafig}`) of
-  `arXiv:2403.05734v1`.
+  `arXiv:2403.05734v2`.
 
 ## Formalization Notes
 
-* In `\label{descriptionthm}` of `arXiv:2403.05734v1`, the hypothesis is stated for $r \ge 0$,
+* In `\label{descriptionthm}` of `arXiv:2403.05734v2`, the hypothesis is stated for $r \ge 0$,
   whereas the topological conclusions for $r < r^*$ (two simple closed curves) and for $r = r^*$
   when $p = q$ (two squares sharing a vertex) require $r > 0$: at $r = 0$ with $p \ne q$,
   $K(p, q; 0) = \{p, q\}$ is a two-point set (`not_exists_two_isJordanCurve_cassiniSet_zero`), and

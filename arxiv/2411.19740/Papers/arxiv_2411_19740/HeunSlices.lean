@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marica Minucci, Rodrigo Panosso Macedo,
    "The Confluent Heun functions in Black Hole Perturbation Theory: a spacetime interpretation",
-   arXiv:2411.19740 (v1), https://arxiv.org/abs/2411.19740v1, DOI:
+   arXiv:2411.19740 (v3), https://arxiv.org/abs/2411.19740v3, DOI:
    https://doi.org/10.1007/s10714-025-03364-7. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -35,7 +35,7 @@ import Mathlib.Tactic.LinearCombination
 # Heun Slices: Spacetime Folia, Null Tetrads, Penrose Asymptotics, and Mean Curvature
 
 Formalization of Section 4.3 (`HypHeunC.tex` `L1030–L1231`, Figure 2) of Minucci and Panosso
-Macedo (2024, `arXiv:2411.19740v1`): Table 3 coefficients, constraints, `s`-homotopic radial
+Macedo (2024, `arXiv:2411.19740v3`): Table 3 coefficients, constraints, `s`-homotopic radial
 factor, regularized null tetrads, horizon generators, Carter–Penrose asymptotics, inverse time
 norm `g^{t̃ t̃}`, conformal norm `Ñ`, extrinsic mean curvature `K`, and source discrepancies.
 -/

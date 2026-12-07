@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jonathon Riddell, Curt von Keyserlingk,
    Tomaž Prosen, Bruno Bertini, "Structural Stability Hypothesis of Dual Unitary Quantum Chaos",
-   arXiv:2402.19096 (v1), https://arxiv.org/abs/2402.19096, DOI:
+   arXiv:2402.19096 (v2), https://arxiv.org/abs/2402.19096, DOI:
    https://doi.org/10.1103/PhysRevResearch.6.033226. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -23,10 +23,10 @@ collapse to `c • circTensorVec N` (`eq_smul_circTensorVec_of_forall_isCircWire
 wire-fixing and Bell-tensor preservation for `adjGateList` (`adjGateList_fixesWire`,
 `adjGateList_mulVec_circTensorVec`), and proves the inductive left-peeling and right-peeling
 steps (`peel_right_base`, `peel_step_right`, `foldedLayer_peel_left_prefix`) for
-`arXiv:2402.19096v1` under standard Lean axioms.
+`arXiv:2402.19096v2` under standard Lean axioms.
 
 ## Source correspondence
-- `arxiv_draft_1.tex` (`arXiv:2402.19096v1`), Sec. 5
+- `arxiv_draft_1.tex` (`arXiv:2402.19096v2`), Sec. 5
   (`sec:discussion`, lines 1444–1466) and Appendix B (`app:proofBtau`, lines 1626–1699).
 -/
 

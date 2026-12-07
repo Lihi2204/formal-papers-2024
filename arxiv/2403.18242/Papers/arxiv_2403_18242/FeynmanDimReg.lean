@@ -17,8 +17,8 @@ public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
-public import Papers.arxiv_2403_18242.Defs
 
+import Papers.arxiv_2403_18242.Defs
 import PaperLib.Analysis.IntegralEquation.IntegroDifferential.Convolution
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
@@ -62,7 +62,7 @@ $m$-loop $2$-vertex hierarchy ($\mathcal{D}_{m,2}, L_{m,2}, \mathfrak{L}_{m,2}$)
   `Papers.«arxiv-2403.18242».D2_symmetrization_factor`,
   `Papers.«arxiv-2403.18242».tendsto_mul_Gamma_neg_one_sub`,
   `Papers.«arxiv-2403.18242».tendsto_Gamma_neg_one_sub_sub_inv`,
-  `Papers.«arxiv-2403.18242».I2_dimReg`,
+  `Papers.«arxiv-2403.18242».I2DimReg`,
   `Papers.«arxiv-2403.18242».I2_dimReg_trace_mu_rho_eq_zero`,
   `Papers.«arxiv-2403.18242».tendsto_mul_I2_dimReg`:
   one-loop $2$-vertex Feynman parameterization, Gamma Laurent expansion, $d$-dimensional
@@ -796,7 +796,7 @@ theorem tendsto_Gamma_neg_one_sub_sub_inv :
 /-- Dimensionally regularized one-loop $2$-vertex integral $\mathcal{I}_2^{\mu\nu\rho\tau}(d, q)$
 assembled from the five shifted even terms via `dimRegMaster` (with phase factors
 $(-1)^{d/2 - 2 + \beta}$ from $\Delta^2 = -q^2 x(1 - x)$) and `Complex.betaIntegral`. -/
-noncomputable def I2_dimReg {D : ℕ} (d : ℂ) (g : Fin D → Fin D → ℂ)
+noncomputable def I2DimReg {D : ℕ} (d : ℂ) (g : Fin D → Fin D → ℂ)
     (q : Fin D → ℂ) (qSq : ℂ) (μ ν ρ τ : Fin D) : ℂ :=
   (1 / (d * (d + 2))) * ((-1 : ℂ) ^ (d / 2 - 2 + 2) * dimRegMaster d 2 2 qSq) *
     Complex.betaIntegral (d / 2 + 1) (d / 2 + 1) *
@@ -811,7 +811,7 @@ noncomputable def I2_dimReg {D : ℕ} (d : ℂ) (g : Fin D → Fin D → ℂ)
 
 theorem I2_dimReg_def {D : ℕ} (d : ℂ) (g : Fin D → Fin D → ℂ)
     (q : Fin D → ℂ) (qSq : ℂ) (μ ν ρ τ : Fin D) :
-    I2_dimReg d g q qSq μ ν ρ τ =
+    I2DimReg d g q qSq μ ν ρ τ =
       (1 / (d * (d + 2))) * ((-1 : ℂ) ^ (d / 2 - 2 + 2) * dimRegMaster d 2 2 qSq) *
           Complex.betaIntegral (d / 2 + 1) (d / 2 + 1) *
           (g μ ν * g ρ τ + g μ ρ * g ν τ + g μ τ * g ν ρ) +
@@ -822,13 +822,13 @@ theorem I2_dimReg_def {D : ℕ} (d : ℂ) (g : Fin D → Fin D → ℂ)
            (q ν * q μ * g τ ρ + g μ τ * q ν * q ρ + g ν μ * q τ * q ρ + g ν ρ * q μ * q τ)) +
       ((-1 : ℂ) ^ (d / 2 - 2 + 0) * dimRegMaster d 2 0 qSq) *
         Complex.betaIntegral (d / 2 + 1) (d / 2 + 1) *
-        (q ν * q μ * q τ * q ρ) := by unfold I2_dimReg; rfl
+        (q ν * q μ * q τ * q ρ) := by unfold I2DimReg; rfl
 
-/-- Closed-form Gamma evaluation of `I2_dimReg` for $\mathrm{Re}(d) > 0$ ($d \neq 2$):
+/-- Closed-form Gamma evaluation of `I2DimReg` for $\mathrm{Re}(d) > 0$ ($d \neq 2$):
 the coefficients are $(+1, +d, -(d + 2), +d(d - 2))$. -/
 theorem I2_dimReg_eq_closed_form {D : ℕ} {d : ℂ} (hd : 0 < d.re) (hd2 : d ≠ 2)
     (g : Fin D → Fin D → ℂ) (q : Fin D → ℂ) (qSq : ℂ) (μ ν ρ τ : Fin D) :
-    I2_dimReg d g q qSq μ ν ρ τ =
+    I2DimReg d g q qSq μ ν ρ τ =
       (Complex.I * (-1 : ℂ) ^ (d / 2) * Complex.Gamma (-d / 2) /
         (4 * (4 * (π : ℂ)) ^ (d / 2))) *
       (Complex.Gamma (d / 2 + 1) ^ 2 / Complex.Gamma (d + 2)) *
@@ -910,10 +910,10 @@ reflecting the scaleless integral $\int (\ell + q)^\nu (\ell + q)^\tau / (\ell +
 theorem I2_dimReg_trace_mu_rho_eq_zero {D : ℕ} (hD : 0 < D) (hD2 : D ≠ 2)
     (q : Fin D → ℂ) (hq : ∑ μ : Fin D, q μ ^ 2 ≠ 0) (ν τ : Fin D) :
     ∑ μ : Fin D,
-      I2_dimReg (D : ℂ) (fun a b ↦ if a = b then 1 else 0) q (∑ a : Fin D, q a ^ 2) μ ν μ τ =
+      I2DimReg (D : ℂ) (fun a b ↦ if a = b then 1 else 0) q (∑ a : Fin D, q a ^ 2) μ ν μ τ =
       0 := by
   set qSq := ∑ a : Fin D, q a ^ 2
-  have hrew : ∀ μ : Fin D, I2_dimReg (D : ℂ) (fun a b ↦ if a = b then 1 else 0) q qSq μ ν μ τ =
+  have hrew : ∀ μ : Fin D, I2DimReg (D : ℂ) (fun a b ↦ if a = b then 1 else 0) q qSq μ ν μ τ =
       (Complex.I * (-1 : ℂ) ^ ((D : ℂ) / 2) * Complex.Gamma (-(D : ℂ) / 2) /
         (4 * (4 * (π : ℂ)) ^ ((D : ℂ) / 2))) *
       (Complex.Gamma ((D : ℂ) / 2 + 1) ^ 2 / Complex.Gamma ((D : ℂ) + 2)) *
@@ -968,7 +968,7 @@ theorem I2_dimReg_trace_mu_rho_eq_zero {D : ℕ} (hD : 0 < D) (hD2 : D ≠ 2)
 as $\varepsilon \to 0$: the coefficients are $(+1, +2, -4)$ rather than $(+1, +2, +4)$. -/
 theorem tendsto_mul_I2_dimReg {D : ℕ} (g : Fin D → Fin D → ℂ)
     (q : Fin D → ℂ) {qSq : ℂ} (hq : qSq ≠ 0) (μ ν ρ τ : Fin D) :
-    Tendsto (fun ε : ℂ ↦ ε * I2_dimReg (2 + 2 * ε) g q qSq μ ν ρ τ) (𝓝[≠] 0)
+    Tendsto (fun ε : ℂ ↦ ε * I2DimReg (2 + 2 * ε) g q qSq μ ν ρ τ) (𝓝[≠] 0)
       (𝓝 ((-Complex.I / (24 * (4 * (π : ℂ)))) *
         (qSq * (g μ ν * g ρ τ + g μ ρ * g ν τ + g μ τ * g ν ρ) +
          2 * (q ν * q μ * g τ ρ + g μ τ * q ν * q ρ + g ν μ * q τ * q ρ + g ν ρ * q μ * q τ) -
@@ -1249,27 +1249,27 @@ theorem dimRegMaster_finite_at_two {n β : ℕ} (hn : 2 < n) (hβ : β ≤ n - 2
 
 /-- Leading $n$-vertex one-loop contribution
 $\mathbf{C}_{2n}(d, n, \Delta^2, g^{\mu_1\cdots\mu_{2n}})$. -/
-noncomputable def C2n_dimReg (d : ℂ) (n : ℕ) (ΔSq gSym : ℂ) : ℂ :=
+noncomputable def C2nDimReg (d : ℂ) (n : ℕ) (ΔSq gSym : ℂ) : ℂ :=
   (Complex.Gamma (d / 2) / (2 ^ n * Complex.Gamma (d / 2 + n))) * dimRegMaster d n n ΔSq * gSym
 
 theorem C2n_dimReg_def (d : ℂ) (n : ℕ) (ΔSq gSym : ℂ) :
-    C2n_dimReg d n ΔSq gSym =
+    C2nDimReg d n ΔSq gSym =
       (Complex.Gamma (d / 2) / (2 ^ n * Complex.Gamma (d / 2 + n))) *
-        dimRegMaster d n n ΔSq * gSym := by unfold C2n_dimReg; rfl
+        dimRegMaster d n n ΔSq * gSym := by unfold C2nDimReg; rfl
 
 /-- Subleading $n$-vertex one-loop contribution $\mathbf{D}_{2n}(d, n, \Delta^2, \text{fTerm})$. -/
-noncomputable def D2n_dimReg (d : ℂ) (n : ℕ) (ΔSq fTerm : ℂ) : ℂ :=
+noncomputable def D2nDimReg (d : ℂ) (n : ℕ) (ΔSq fTerm : ℂ) : ℂ :=
   (Complex.Gamma (d / 2) / (2 ^ (n - 1) * Complex.Gamma (d / 2 + (n - 1 : ℕ)))) *
     dimRegMaster d n (n - 1 : ℕ) ΔSq * fTerm
 
 theorem D2n_dimReg_def (d : ℂ) (n : ℕ) (ΔSq fTerm : ℂ) :
-    D2n_dimReg d n ΔSq fTerm =
+    D2nDimReg d n ΔSq fTerm =
       (Complex.Gamma (d / 2) / (2 ^ (n - 1) * Complex.Gamma (d / 2 + (n - 1 : ℕ)))) *
-        dimRegMaster d n (n - 1 : ℕ) ΔSq * fTerm := by unfold D2n_dimReg; rfl
+        dimRegMaster d n (n - 1 : ℕ) ΔSq * fTerm := by unfold D2nDimReg; rfl
 
 /-- Simple $1/\epsilon$ pole of $\mathbf{C}_{2n}$ at $d = 2 + 2\varepsilon$. -/
 theorem tendsto_mul_C2n {n : ℕ} (hn : 0 < n) {ΔSq : ℂ} (hΔ : ΔSq ≠ 0) (gSym : ℂ) :
-    Tendsto (fun ε : ℂ ↦ ε * C2n_dimReg (2 + 2 * ε) n ΔSq gSym) (𝓝[≠] 0)
+    Tendsto (fun ε : ℂ ↦ ε * C2nDimReg (2 + 2 * ε) n ΔSq gSym) (𝓝[≠] 0)
       (𝓝 ((Complex.I / (2 ^ n * (4 * (π : ℂ)) * Complex.Gamma (n : ℂ))) * ΔSq * gSym)) := by
   have hev : ∀ᶠ ε : ℂ in 𝓝[≠] 0, 0 < (1 + ε).re :=
     nhdsWithin_le_nhds ((Complex.continuous_re.continuousAt.comp (by fun_prop)).eventually
@@ -1309,7 +1309,7 @@ theorem tendsto_mul_C2n {n : ℕ} (hn : 0 < n) {ΔSq : ℂ} (hΔ : ΔSq ≠ 0) (
 
 /-- Simple $1/\epsilon$ pole of $\mathbf{D}_{2n}$ at $d = 2 + 2\varepsilon$. -/
 theorem tendsto_mul_D2n {n : ℕ} (hn : 0 < n) {ΔSq : ℂ} (hΔ : ΔSq ≠ 0) (fTerm : ℂ) :
-    Tendsto (fun ε : ℂ ↦ ε * D2n_dimReg (2 + 2 * ε) n ΔSq fTerm) (𝓝[≠] 0)
+    Tendsto (fun ε : ℂ ↦ ε * D2nDimReg (2 + 2 * ε) n ΔSq fTerm) (𝓝[≠] 0)
       (𝓝 ((Complex.I / (2 ^ (n - 1) * (4 * (π : ℂ)) * Complex.Gamma (n : ℂ))) * fTerm)) := by
   have hev : ∀ᶠ ε : ℂ in 𝓝[≠] 0, 0 < (1 + ε).re :=
     nhdsWithin_le_nhds ((Complex.continuous_re.continuousAt.comp (by fun_prop)).eventually
@@ -1377,12 +1377,12 @@ theorem Lm2_shifted_even_numerator {D : ℕ} (ℓm ℓprev : Fin D → ℂ) (x :
         ℓprev ν1 * ℓm τ1 * ℓm ν0 * ℓprev τ0 + ℓprev ν1 * ℓm τ1 * ℓprev ν0 * ℓm τ0) +
       x ^ 2 * (1 - x) ^ 2 * ℓprev ν1 * ℓprev τ1 * ℓprev ν0 * ℓprev τ0 := by ring
 
-/-- Single-step $L_{m, 2}$ scaling: evaluating the $\ell_m$ integral via `I2_dimReg`
+/-- Single-step $L_{m, 2}$ scaling: evaluating the $\ell_m$ integral via `I2DimReg`
 yields $\Gamma(-d/2)\, (\ell_{m-1}^2)^{d/2}$ times a dimensionless tensor polynomial. -/
 theorem Lm2_one_step_scaling {D : ℕ} {d : ℂ} (hd : 0 < d.re) (hd2 : d ≠ 2)
     (g : Fin D → Fin D → ℂ) (ℓprev : Fin D → ℂ) {ℓSq : ℂ} (hℓ : ℓSq ≠ 0)
     (ν1 τ1 ν0 τ0 : Fin D) :
-    I2_dimReg d g (fun a ↦ -ℓprev a) ℓSq ν1 ν0 τ1 τ0 =
+    I2DimReg d g (fun a ↦ -ℓprev a) ℓSq ν1 ν0 τ1 τ0 =
       Complex.Gamma (-d / 2) * ℓSq ^ (d / 2) *
         ((Complex.I * (-1 : ℂ) ^ (d / 2) / (4 * (4 * (π : ℂ)) ^ (d / 2))) *
           (Complex.Gamma (d / 2 + 1) ^ 2 / Complex.Gamma (d + 2)) *

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Disha Hegde, Mohamed Adil, Jon Cockayne,
-   "Calibrated Computation-Aware Gaussian Processes", arXiv:2410.08796 (v1),
-   https://arxiv.org/abs/2410.08796v1. Original paper copyright (c) 2025 the author(s), licensed
+   "Calibrated Computation-Aware Gaussian Processes", arXiv:2410.08796 (v2),
+   https://arxiv.org/abs/2410.08796v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -25,7 +25,7 @@ import TauCeti.Probability.Distributions.Gaussian.Multivariate
 
 This module formalizes the Gaussian process observation model, exact GP posterior, Bayesian
 probabilistic linear solver (PLS), computation-aware GP (CAGP) marginalization, and
-reparameterized observation model from `arXiv:2410.08796v1` (Sections 2.1, 2.2, and 3), proved
+reparameterized observation model from `arXiv:2410.08796v2` (Sections 2.1, 2.2, and 3), proved
 under standard Lean axioms.
 
 ## Main declarations
@@ -43,7 +43,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2410.08796v1`):
+* `main.tex` (`arXiv:2410.08796v2`):
   * `\label{eq:gp_posterior}`,
     `\label{eq:the_system}`: `gpPostMean`, `gpPostCov`, `gramian_toEuclideanLin_vStar`,
     `gpPostMean_eq_simpleKrigingPredMean`.

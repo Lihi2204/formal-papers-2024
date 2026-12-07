@@ -1,5 +1,7 @@
 # Fine-grained Analysis of In-context Linear Estimation: Data, Architecture, and Beyond
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, lemmas, propositions, theorems, and
 corollaries of `arXiv:2407.10005v1`.
 
@@ -36,7 +38,7 @@ satisfying all standing hypotheses.
   The two expressions agree when $d = 1$ (both equal $9 W_{00}^2$).
 - **Lean 4 counterexample & repair** (`Papers/arxiv_2407_10005/GaussianMoments.lean`):
   - Exact identity: `Papers.arxiv_2407_10005.integral_cross_moment_four_stdGaussian` (and
-    `integral_cross_moment_four_stdGaussian_traceN`).
+    `integral_cross_moment_four_eq_traceN1_add_traceN2`).
   - Agreement at $d = 1$: `Papers.arxiv_2407_10005.integral_cross_moment_four_eq_paper_fin1`.
   - Counterexample at $d = 2, W = I_2$: for $u, v \sim \mathcal{N}(0, I_2)$ independent,
     $(u^\top I_2 v v^\top u)^2 = (u^\top v)^4$, whose expectation is
@@ -190,8 +192,8 @@ satisfying all standing hypotheses.
 
 ## Module Map
 
-All declarations reside in `namespace Papers.arxiv_2407_10005` and are exported via
-`Papers/arxiv_2407_10005.lean`:
+All declarations reside in `namespace Papers.arxiv_2407_10005` under
+`Papers/arxiv_2407_10005/`:
 
 | Module | Contents |
 |:--- |:--- |

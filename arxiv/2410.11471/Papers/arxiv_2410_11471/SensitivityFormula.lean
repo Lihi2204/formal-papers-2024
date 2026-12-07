@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Quentin Badolle, Ankit Gupta, Mustafa
    Khammash, "Unbiased Estimation of Second-Order Parameter Sensitivities for Stochastic
-   Reaction Networks", arXiv:2410.11471, https://arxiv.org/abs/2410.11471, DOI:
+   Reaction Networks", arXiv:2410.11471v1, https://arxiv.org/abs/2410.11471, DOI:
    https://doi.org/10.1137/24m1710097. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,11 +19,11 @@ import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Calculus.UniformLimitsDeriv
 
 /-!
-# Second-Order BPA Sensitivity Formula (Theorem 3.1)
+# Second-Order BPA Sensitivity Formula (Theorem 2.1)
 
 Integral representation, symmetry, finite-difference limit, mass-action reduction, and
 unconditional non-vacuity for second-order parameter sensitivities of stochastic reaction networks
-(`arXiv:2410.11471`, `main.tex`, Section 2.2 & Section 3) under
+(`arXiv:2410.11471v1`, `main.tex`, Section 1.2 & Section 2) under
 standard Lean axioms (`integrable_secondOrderPathFunctional`,
 `secondOrderSensitivity_eq_integral_secondOrderPathFunctional`,
 `continuousOn_secondOrderSensitivity`, `secondOrderSensitivity_comm`,
@@ -40,7 +40,7 @@ open scoped ENNReal Interval Matrix NNReal Topology
 
 namespace Papers.arxiv_2410_11471
 
-/-! ### 1. Main Theorem 3.1: Second-Order BPA Integral Formula & Finite Differences -/
+/-! ### 1. Main Theorem 2.1: Second-Order BPA Integral Formula & Finite Differences -/
 
 namespace ReactionNetwork
 
@@ -217,7 +217,7 @@ theorem hasDerivAt_firstOrderSensitivity_coord (net : ReactionNetwork N M d)
     (fun s hs ↦ tendsto_atTop_of_inv_sqrt fun B hB ↦ hbd₁ _ (hball hs) hB T le_rfl)
     (Metric.mem_ball_self hδ)
 
-/-- **Main Theorem 3.1**: under
+/-- **Main Theorem 2.1**: under
 `SatisfiesPropensityDynkinOn`, `SatisfiesPropensityRegularityOn`, and `HasPolyGrowth`, the
 second-order sensitivity exists and equals the expectation of `secondOrderPathFunctional`. -/
 theorem secondOrderSensitivity_eq_integral_secondOrderPathFunctional
@@ -301,7 +301,7 @@ private lemma exists_hasDerivAt_eq_slope_symm {g g' : ℝ → ℝ} {ε : ℝ} (h
     exact ⟨c, by rw [abs_of_pos hc.1, abs_of_pos hgt]; exact hc.2, by rw [hslope, sub_zero]⟩
 
 /-- Convergence of the forward second-order finite-difference approximation
-(`eq:second_order_finite_difference`, `finite_difference`) as $\varepsilon \to 0$. -/
+(Eqs. (9) and (50)) as $\varepsilon \to 0$. -/
 theorem tendsto_secondOrderFiniteDiff (net : ReactionNetwork N M d) {U : Set (Fin d → ℝ)}
     (hU : IsOpen U) (hdyn : net.SatisfiesPropensityDynkinOn U) {i j : Fin d}
     (hreg : net.SatisfiesPropensityRegularityOn U i j)
@@ -448,7 +448,7 @@ theorem secondOrderPathFunctional_massAction {N d : ℕ} (net : ReactionNetwork 
 
 end ReactionNetwork
 
-/-! ### 2. Unconditional Non-Vacuity Witness for Theorem 3.1 -/
+/-! ### 2. Unconditional Non-Vacuity Witness for Theorem 2.1 -/
 
 section NonVacuity
 
@@ -572,7 +572,7 @@ private lemma bdWitness_expectedOutput_eq {ξ : Fin 2 → ℝ}
         rw [heq_mt]; linear_combination ((1 + ξ 0) * (1 + ξ 1) / 2) * hexp_mul
 
 /-- Unconditional non-vacuity witness inhabiting all hypotheses and conclusions of Main
-Theorem 3.1 (`secondOrderSensitivity_eq_integral_secondOrderPathFunctional`),
+Theorem 2.1 (`secondOrderSensitivity_eq_integral_secondOrderPathFunctional`),
 `tendsto_secondOrderFiniteDiff`, and non-vanishing $\partial_{0,1}^2 \lambda_0$ and
 $S_\theta^{(0,1)}(x_0, f, T)$. -/
 theorem main_theorem_nonvacuity :

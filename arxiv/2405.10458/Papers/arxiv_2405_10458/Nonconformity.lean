@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jonathan P Williams, Yang Liu, "Decision
-   theory via model-free generalized fiducial inference", arXiv:2405.10458,
+   theory via model-free generalized fiducial inference", arXiv:2405.10458v1,
    https://arxiv.org/abs/2405.10458. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -44,15 +44,15 @@ uniformity, and Dempster–Hill identity nonconformity measure in Section 2 of
 
 ## Source correspondence
 
-- `manuscript_mfgf_risk.tex` (arXiv:2405.10458):
-  - Section 2 (`\label{model_free_dge}`): `IsSymmetricNonconformity`, `leaveOneOutScore`,
-    `isExchangeable_leaveOneOutScore`, `mfgfRank`,
+- `manuscript_mfgf_risk.tex` (`arXiv:2405.10458v1`):
+  - Section 2 (Eq. (1), `manuscript_mfgf_risk.tex:121-123`): `IsSymmetricNonconformity`,
+    `leaveOneOutScore`, `isExchangeable_leaveOneOutScore`, `mfgfRank`,
     `measureReal_mfgfRank_eq_of_isExchangeable`, `measureReal_mfgfRank_leaveOneOutScore_pi`.
-  - Section 3.1 (Dempster–Hill setup): `dhNonconformity`, `ae_injective_dhNonconformity_pi`,
-    `measureReal_mfgfRank_dhNonconformity_pi`.
+  - Section 3.1 (Dempster–Hill setup, `manuscript_mfgf_risk.tex:193`): `dhNonconformity`,
+    `ae_injective_dhNonconformity_pi`, `measureReal_mfgfRank_dhNonconformity_pi`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2405_10458
 
@@ -62,7 +62,7 @@ section NonconformityAndLeaveOneOut
 
 /-- A nonconformity measure `Ψ : (Fin n → 𝒴) → 𝒴 → ℝ` is symmetric if it is invariant under
 permutations of its first `n` coordinates. -/
-def IsSymmetricNonconformity {n : ℕ} {𝒴 : Type*} (Ψ : (Fin n → 𝒴) → 𝒴 → ℝ) : Prop :=
+@[expose] def IsSymmetricNonconformity {n : ℕ} {𝒴 : Type*} (Ψ : (Fin n → 𝒴) → 𝒴 → ℝ) : Prop :=
   ∀ (σ : Equiv.Perm (Fin n)) (u : Fin n → 𝒴) (y : 𝒴), Ψ (u ∘ σ) y = Ψ u y
 
 /-- Definitional unfolding of `IsSymmetricNonconformity`. -/
@@ -78,7 +78,7 @@ lemma isSymmetricNonconformity_iff {n : ℕ} {𝒴 : Type*} {Ψ : (Fin n → �
 
 /-- Leave-one-out nonconformity score `t_i(z_i) := Ψ(z_{-i}^{n+1}, z_i)` induced by `Ψ` on a
 tuple `z : Fin (n + 1) → 𝒴`. -/
-def leaveOneOutScore {n : ℕ} {𝒴 : Type*} (Ψ : (Fin n → 𝒴) → 𝒴 → ℝ)
+@[expose] def leaveOneOutScore {n : ℕ} {𝒴 : Type*} (Ψ : (Fin n → 𝒴) → 𝒴 → ℝ)
     (z : Fin (n + 1) → 𝒴) (i : Fin (n + 1)) : ℝ :=
   Ψ (Fin.removeNth i z) (z i)
 
@@ -195,7 +195,7 @@ section RankPivot
 
 /-- One-based ascending rank of coordinate `i` in `s : Fin (n + 1) → ℝ`:
 `1 + #{j | s j < s i}`, taking values in `{1, ..., n + 1}`. -/
-noncomputable def mfgfRank {n : ℕ} (s : Fin (n + 1) → ℝ) (i : Fin (n + 1)) : ℕ :=
+@[expose] noncomputable def mfgfRank {n : ℕ} (s : Fin (n + 1) → ℝ) (i : Fin (n + 1)) : ℕ :=
   1 + (Finset.univ.filter fun j : Fin (n + 1) ↦ s j < s i).card
 
 /-- Definitional unfolding of `mfgfRank`. -/
@@ -394,7 +394,7 @@ end RankPivot
 section DempsterHill
 
 /-- The Dempster–Hill identity nonconformity measure `Ψ(u, y) := y`. -/
-def dhNonconformity (n : ℕ) (_ : Fin n → ℝ) (y : ℝ) : ℝ := y
+@[expose] def dhNonconformity (n : ℕ) (_ : Fin n → ℝ) (y : ℝ) : ℝ := y
 
 /-- Definitional unfolding of `dhNonconformity`. -/
 lemma dhNonconformity_def (n : ℕ) (u : Fin n → ℝ) (y : ℝ) : dhNonconformity n u y = y := rfl

@@ -1,5 +1,7 @@
 # A camel with a less strict diet (`arXiv:2404.02828v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Michiel de Bondt, *"A camel with a less strict diet"*, covering the generalized $(B, 2)$-camel model, potential monotonicity, one-way and round-trip upper bounds (including jeep reductions), David Klarner's original camel-banana problem ($B = 1$, stomach $1$), and constructive lower bounds for $B = 1$, $B = 2$ (both counted and uncounted final stomach fuel), and the original problem.
 
 ## Source & Attribution

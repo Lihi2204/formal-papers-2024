@@ -1,5 +1,7 @@
 # Complete Solution of the Lady in the Lake Scenario (`arXiv:2401.14994`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the differential-game analysis in Alexander Von Moll and Meir Pachter, *Complete Solution of the Lady in the Lake Scenario* (`arXiv:2401.14994`, publication date 2024-01-26).
 
 ## Formalization Notes
@@ -65,7 +67,7 @@ All references cite the compiled LaTeX source `main.tex` (`arXiv:2401.14994`, pu
 
 - **Title**: Complete Solution of the Lady in the Lake Scenario
 - **Authors**: Alexander Von Moll, Meir Pachter
-- **Source**: [`arXiv:2401.14994`](https://arxiv.org/abs/2401.14994) (`math.OC`, publication date `2024-01-26`; no explicit `vN` suffix in staged source metadata)
+- **Source**: [`arXiv:2401.14994v1`](https://arxiv.org/abs/2401.14994) (`math.OC`, publication date `2024-01-26`; no explicit `vN` suffix in staged source metadata)
 - **Public Domain Dedication / Copyright Notice**: Dedicated to the public domain by the authors via Creative Commons Zero v1.0 Universal (CC0 1.0). The preprint title footnote records AFRL clearance (`AFRL-2024-0127`, cleared `2024-01-09`, Distribution Statement A, approved for public release, unlimited distribution).
 - **Source Paper License**: [Creative Commons Zero v1.0 Universal (CC0 1.0)](https://creativecommons.org/publicdomain/zero/1.0/) ([legalcode](https://creativecommons.org/publicdomain/zero/1.0/legalcode))
 - **Disclaimer of Warranties**: Pursuant to Section 4(b) of [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/legalcode), the source work is provided "as-is" without warranties of any kind, express or implied.

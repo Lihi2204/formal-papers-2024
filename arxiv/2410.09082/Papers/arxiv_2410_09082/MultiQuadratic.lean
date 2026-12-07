@@ -18,7 +18,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 /-!
 # Hyperstability of the $m$-Dimensional Quadratic Functional Equation
 
-Formalization of Sections 4 and 5 (`\label{th1}`, Corollary 3, and Corollary 4) of
+Formalization of Sections 4 and 5 (Theorem 3, Corollary 3, Theorem 4, and Corollary 4) of
 Baza, Rossafi, and Mouniane (`arXiv:2410.09082`), establishing hyperstability of the
 $m$-dimensional quadratic functional equation
 $$f\!\left(\sum_{i=1}^{m} x_i\right) + \sum_{1 \le i < j \le m} f(x_i - x_j)
@@ -29,7 +29,7 @@ in convex modular spaces satisfying the $\Delta_2$-condition and in Banach space
 
 * `Papers.arxiv_2410_09082.IsMultiQuadraticOn`,
   `Papers.arxiv_2410_09082.multiQuadraticDefect`: predicate and defect operator for the
-  $m$-dimensional quadratic functional equation `\eqref{eqnd}`.
+  $m$-dimensional quadratic functional equation (Eq. (3)).
 * `Papers.arxiv_2410_09082.hyperstability_multi_quadratic`: Theorem 3 of
   `arXiv:2410.09082` for `2 ≤ m` (plus `hyperstability_multi_quadratic_one` for the tautological
   `m = 1` case).
@@ -47,26 +47,26 @@ in convex modular spaces satisfying the $\Delta_2$-condition and in Banach space
 
 * `Paper_HyperStability_of_some_Eq_Mod_Spa.tex`
   (`arXiv:2410.09082v1`):
-  - Equation `\eqref{eqnd}` (line 94): `IsMultiQuadraticOn`, `multiQuadraticDefect`.
-  - Theorem 3 (`\label{th1}`, lines 417–514): `hyperstability_multi_quadratic`,
+  - Eq. (3) (line 94): `IsMultiQuadraticOn`, `multiQuadraticDefect`.
+  - Theorem 3 (lines 417–514): `hyperstability_multi_quadratic`,
     `hyperstability_multi_quadratic_one`.
   - Corollary 3 (lines 516–537): `hyperstability_multi_quadratic_rpow` (and
     `hyperstability_multi_quadratic_rpow_ne_zero` in `MultiQuadraticRestricted.lean`).
-  - Theorem 4 (`\label{th1-5}`, lines 541–604): `hyperstability_multi_quadratic_banach`.
+  - Theorem 4 (lines 541–604): `hyperstability_multi_quadratic_banach`.
   - Corollary 4 (lines 605–626): `hyperstability_multi_quadratic_banach_rpow` (and
     `hyperstability_multi_quadratic_banach_rpow_ne_zero` in `MultiQuadraticRestricted.lean`).
 
 ## Formalization Notes
 
-* In Corollary 3 (`\label{eq1cor1}`, line 521) and Corollary 4 (line 610), the source assumes the
+* In Corollary 3 (line 521) and Corollary 4 (line 610), the source assumes the
   bound only for `x₁, ..., x_m ∈ E \ {0}` (written `X \ {0}` in line 610) while concluding that
-  `\eqref{eqnd}` holds on all of `E`. When `E = {0}` (`E \ {0} = ∅`), the hypothesis is vacuous and
-  `f(0) ≠ 0` violates `\eqref{eqnd}` at `(0, ..., 0)`; assuming `∃ w ∈ E, w ≠ 0` forces `f 0 = 0`
-  and yields `\eqref{eqnd}` across all of `E` (proved in `MultiQuadraticRestricted.lean`). See
+  Eq. (3) holds on all of `E`. When `E = {0}` (`E \ {0} = ∅`), the hypothesis is vacuous and
+  `f(0) ≠ 0` violates Eq. (3) at `(0, ..., 0)`; assuming `∃ w ∈ E, w ≠ 0` forces `f 0 = 0`
+  and yields Eq. (3) across all of `E` (proved in `MultiQuadraticRestricted.lean`). See
   `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Function Set
 open NormedSpace
@@ -79,7 +79,7 @@ section MultiQuadraticDefs
 variable {X Y : Type*} [AddCommGroup X] [AddCommGroup Y]
 
 /-- Index set of strictly ordered pairs `{(i, j) : Fin m × Fin m | i < j}`. -/
-def strictPairs (m : ℕ) : Finset (Fin m × Fin m) :=
+@[expose] def strictPairs (m : ℕ) : Finset (Fin m × Fin m) :=
   Finset.univ.filter fun p : Fin m × Fin m ↦ p.1 < p.2
 
 /-- Definitional unfolding of `strictPairs`. -/
@@ -91,9 +91,9 @@ theorem strictPairs_def (m : ℕ) :
     p ∈ strictPairs m ↔ p.1 < p.2 := by
   simp [strictPairs]
 
-/-- Defect of the $m$-dimensional quadratic functional equation `\eqref{eqnd}`:
+/-- Defect of the $m$-dimensional quadratic functional equation (Eq. (3)):
 `f (∑ i, x i) + ∑_{i < j} f (x i - x j) - m • ∑ i, f (x i)`. -/
-def multiQuadraticDefect (m : ℕ) (f : X → Y) (x : Fin m → X) : Y :=
+@[expose] def multiQuadraticDefect (m : ℕ) (f : X → Y) (x : Fin m → X) : Y :=
   f (∑ i : Fin m, x i) + ∑ p ∈ strictPairs m, f (x p.1 - x p.2) -
     m • ∑ i : Fin m, f (x i)
 
@@ -105,8 +105,8 @@ theorem multiQuadraticDefect_def (m : ℕ) (f : X → Y) (x : Fin m → X) :
   rfl
 
 /-- Predicate asserting that `f : X → Y` satisfies the $m$-dimensional quadratic functional
-equation `\eqref{eqnd}` on `E ⊆ X`. -/
-def IsMultiQuadraticOn (m : ℕ) (E : Set X) (f : X → Y) : Prop :=
+equation (Eq. (3)) on `E ⊆ X`. -/
+@[expose] def IsMultiQuadraticOn (m : ℕ) (E : Set X) (f : X → Y) : Prop :=
   ∀ x : Fin m → X, (∀ i : Fin m, x i ∈ E) →
     f (∑ i : Fin m, x i) + ∑ p ∈ strictPairs m, f (x p.1 - x p.2) =
       m • ∑ i : Fin m, f (x i)
@@ -126,7 +126,7 @@ theorem isMultiQuadraticOn_iff_multiQuadraticDefect_eq_zero (m : ℕ) (E : Set X
   · rw [multiQuadraticDefect_def, h x hx, sub_self]
   · exact sub_eq_zero.mp (h x hx)
 
-/-- For `m = 1`, equation `\eqref{eqnd}` reduces to `f (x 0) = f (x 0)` and holds for every `f`. -/
+/-- For `m = 1`, Eq. (3) reduces to `f (x 0) = f (x 0)` and holds for every `f`. -/
 theorem hyperstability_multi_quadratic_one (E : Set X) (f : X → Y) :
     IsMultiQuadraticOn 1 E f := by
   intro x _
@@ -202,7 +202,7 @@ private lemma eq_zero_of_multiQuadraticDefect_zero {𝕜' X Y : Type*} [RCLike �
   exact hmul
 
 /-- Test tuple `(x, n • x, ..., n • x)` used to recover `f x` in Theorem 3. -/
-def multiProbeTuple {X : Type*} [AddCommGroup X] (m n : ℕ) (z : X) (i : Fin m) : X :=
+@[expose] def multiProbeTuple {X : Type*} [AddCommGroup X] (m n : ℕ) (z : X) (i : Fin m) : X :=
   if i.1 = 0 then z else n • z
 
 /-- Definitional unfolding of `multiProbeTuple`. -/
@@ -489,8 +489,8 @@ end MultiQuadraticHelpers
 
 section MultiQuadraticHyperstability
 
-/-- **Theorem 3** (`\label{th1}` of `arXiv:2410.09082`): hyperstability of the $m$-dimensional
-quadratic functional equation `\eqref{eqnd}` (`2 ≤ m`) in a convex modular space satisfying the
+/-- **Theorem 3** (lines 417–514 of `arXiv:2410.09082`): hyperstability of the $m$-dimensional
+quadratic functional equation (Eq. (3), `2 ≤ m`) in a convex modular space satisfying the
 `Δ_2`-condition. -/
 theorem hyperstability_multi_quadratic {𝕜 𝕜' X Y : Type*} [Field 𝕜] [RCLike 𝕜'] [AddCommGroup X]
     [Module 𝕜 X] [AddCommGroup Y] [Module 𝕜' Y] {E : Set X} (hE : IsSymmetricLinearClosed 𝕜 E)
@@ -817,7 +817,7 @@ theorem hyperstability_multi_quadratic {𝕜 𝕜' X Y : Type*} [Field 𝕜] [RC
   norm_num at h4
   exact h4
 
-/-- **Corollary 3** (`\label{eq1cor1}` of `arXiv:2410.09082`): hyperstability of the
+/-- **Corollary 3** (lines 516–537 of `arXiv:2410.09082`): hyperstability of the
 $m$-dimensional quadratic functional equation (`2 ≤ m`) in a convex modular space under the
 power-product control `θ * ∏ i, ‖x i‖ ^ p` (`p < 0`) on `E`. -/
 theorem hyperstability_multi_quadratic_rpow {𝕜 𝕜' X Y : Type*} [RCLike 𝕜] [RCLike 𝕜']
@@ -917,8 +917,8 @@ theorem hyperstability_multi_quadratic_rpow {𝕜 𝕜' X Y : Type*} [RCLike �
       filter_upwards [eventually_ge_atTop 1] with n hn
       exact (h_eq n hn).symm
 
-/-- **Theorem 4** (`\label{th1-5}` of `arXiv:2410.09082`): hyperstability of the $m$-dimensional
-quadratic functional equation `\eqref{eqnd}` (`2 ≤ m`) in a normed/Banach space `Y`, derived from
+/-- **Theorem 4** (lines 541–604 of `arXiv:2410.09082`): hyperstability of the $m$-dimensional
+quadratic functional equation (Eq. (3), `2 ≤ m`) in a normed/Banach space `Y`, derived from
 Theorem 3 (`hyperstability_multi_quadratic`) via the canonical norm-modular bridge
 (`NormedSpace.IsConvexModular.ofNormedSpace`, `NormedSpace.hasDeltaCondition_ofNormedSpace`). -/
 theorem hyperstability_multi_quadratic_banach {𝕜 X Y : Type*} [Field 𝕜] [AddCommGroup X]

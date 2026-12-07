@@ -31,29 +31,29 @@ import Papers.arxiv_2403_07123.HankelContinuation
 Compiling, `sorry`-free counterexamples on the paper's genuine canonical carriers establishing
 documented discrepancies in `C_H_Zeta.tex`:
 
-1. **Corollary `ghm` (`C_H_Zeta.tex`:942, 945)**: `ghmPrinted` formalizes the printed formula
+1. **Corollary 3.2 (`C_H_Zeta.tex`:942, 945)**: `ghmPrinted` formalizes the printed formula
    (product instead of difference at L942; `(-1)^{m-v}` instead of `(-1)^v` at L945). We prove
    `-Real.eulerMascheroniConstant ≤ (stieltjesConst 1 1).re`, yielding `ghmPrinted 0 ≠ gammaH 0 1`
    (L942) and `ghmL942Fixed 1 ≠ gammaH 1 1` (isolating L945 at `m = 1`).
-2. **Corollary `ghm1b2-1` / Eq. `(ev2a)` (`C_H_Zeta.tex`:1408)**: `ghm1b2Printed 1 n ≠ gammaH 1
+2. **Corollary 4.1 / Eq. (29) (`C_H_Zeta.tex`:1408)**: `ghm1b2Printed 1 n ≠ gammaH 1
    (1 / 2)` for every `n ≠ 1` (e.g. `n = 0`), caused by the stray `n` in `\frac{\ln 2}{n + 2}`.
-3. **Eqs. `(8a)`, `(8b)`, and Intro table `\gamma_{H^-}(0)` (`C_H_Zeta.tex`:520, 1543, 1586)**:
+3. **Eqs. (35)–(36) and Intro table `\gamma_{H^-}(0)` (`C_H_Zeta.tex`:520, 1543, 1586)**:
    missing factor `\log 2` gives `eq8aPrinted 0 ≠ gammaH 0 (1 / 2)` and
    `eq8bPrinted 0 ≠ gammaHMinus 0`, while `45 / 100 < (gammaHMinus 0).re` disproves the tabulated
    approximation `+0.42762775101889...`.
-4. **Corollary `cor0` & factorial sum (`C_H_Zeta.tex`:1761, 1781, 1816)**:
+4. **Corollary 5.3 & factorial sum (`C_H_Zeta.tex`:1761, 1781, 1816)**:
    `paramEulerSumPP 0 0 (1 / 2) = 1 / 2 ≠ 1` (with `hurwitzZetaPos (1 / 2) 0 = 0 ≠ 1 / 2`) and
    `∑' n, dCoeff n / n! = γ - 1 / 2 ≠ γ`.
-5. **Lemma `lemAnk` intermediate steps (`C_H_Zeta.tex`:1214–1216, 1228, 1244–1245)**: at
+5. **Lemma 3.3 intermediate steps (`C_H_Zeta.tex`:1214–1216, 1228, 1244–1245)**: at
    `k = 2, N = 1`, the printed sums equal `1 / 2` whereas the true partial sum is `3 / 2`, and the
    asymptotic at L1244–1245 (`(3 - k)/(2k) \log N`) cannot hold to `O(N⁻¹)` at `k = 2` for any
    additive constant `c`.
-7. **Lemma `lem3` Taylor-series domain (`C_H_Zeta.tex`:1268–1281)**: `lem3` asserts the Taylor
+7. **Lemma 3.4 Taylor-series domain (`C_H_Zeta.tex`:1268–1281)**: Lemma 3.4 asserts the Taylor
    series of `f(s, k)` around `s = 1` for `Re(s) > 0`, whereas at `s = 3` (`Re(3) > 0`) and
    `k = 1` the series is not summable (`erratum7_lem3_series_not_summable`,
    `erratum7_lem3_not_hasSum`).
 
-See `Papers.arxiv-2403.07123.ErrataRemarkCounterexample` for Erratum 6.
+See `Papers.arxiv_2403_07123.ErrataRemarkCounterexample` for Erratum 6.
 -/
 
 public section
@@ -63,9 +63,9 @@ open scoped Topology
 
 namespace Papers.arxiv_2403_07123
 
-/-! ### 1. Erratum 1: Corollary `ghm` (`C_H_Zeta.tex`:942, 945) -/
+/-! ### 1. Erratum 1: Corollary 3.2 (`C_H_Zeta.tex`:942, 945) -/
 
-/-- Exact printed right-hand side of Corollary `ghm` (`C_H_Zeta.tex`:941–946). -/
+/-- Exact printed right-hand side of Corollary 3.2 (`C_H_Zeta.tex`:941–946). -/
 noncomputable def ghmPrinted (m : ℕ) : ℂ :=
   (-1 : ℂ) ^ m * iteratedDeriv m riemannZeta 2 +
     stieltjesConst (m + 1) 1 *
@@ -74,7 +74,7 @@ noncomputable def ghmPrinted (m : ℕ) : ℂ :=
       (m.choose v : ℂ) * (invGammaDerivAtOne (m - v) * zetaAI v 1 -
         (-1 : ℂ) ^ (m - v) * Complex.polygamma (m - v) 1 * stieltjesConst v 1)
 
-/-- Version of Corollary `ghm` with L942 repaired to a difference while preserving the L945 sign
+/-- Version of Corollary 3.2 with L942 repaired to a difference while preserving the L945 sign
 $(-1)^{m-v}$ in place of $(-1)^v$. -/
 noncomputable def ghmL942Fixed (m : ℕ) : ℂ :=
   (-1 : ℂ) ^ m * iteratedDeriv m riemannZeta 2 + stieltjesConst (m + 1) 1 -
@@ -358,9 +358,9 @@ theorem erratum1_ghm_l945_m1 : ghmL942Fixed 1 ≠ gammaH 1 1 := by
   have hst := neg_eulerMascheroniConstant_le_stieltjesConst_one_re
   nlinarith
 
-/-! ### 2. Erratum 2: Corollary `ghm1b2-1` / Eq. `(ev2a)` (`C_H_Zeta.tex`:1408) -/
+/-! ### 2. Erratum 2: Corollary 4.1 / Eq. (29) (`C_H_Zeta.tex`:1408) -/
 
-/-- Exact printed right-hand side of Corollary `ghm1b2-1` (`C_H_Zeta.tex`:1407–1411) carrying the
+/-- Exact printed right-hand side of Corollary 4.1 (`C_H_Zeta.tex`:1407–1411) carrying the
 stray index `n` in `\frac{\ln 2}{n + 2}`. -/
 noncomputable def ghm1b2Printed (m n : ℕ) : ℂ :=
   -gammaH m 1 +
@@ -414,22 +414,22 @@ theorem erratum2_ghm1b2_1_stray_n {n : ℕ} (hn : n ≠ 1) :
 theorem erratum2_ghm1b2_1_m1_n0 : ghm1b2Printed 1 0 ≠ gammaH 1 (1 / 2) :=
   erratum2_ghm1b2_1_stray_n (by omega)
 
-/-! ### 3. Erratum 3: Eqs. `(8a)`, `(8b)`, and Intro Table `\gamma_{H^-}(0)` -/
+/-! ### 3. Erratum 3: Eqs. (35)–(36) and Intro Table `\gamma_{H^-}(0)` -/
 
-/-- Exact printed right-hand side of `(8a)` (`C_H_Zeta.tex`:1542–1546) with `log^{m+1} 2`. -/
+/-- Exact printed right-hand side of Eq. (35) (`C_H_Zeta.tex`:1542–1546) with `log^{m+1} 2`. -/
 noncomputable def eq8aPrinted (m : ℕ) : ℂ :=
   gammaH m 1 + 2 * (-1 : ℂ) ^ m * (Real.log 2 : ℂ) ^ (m + 1) / ((m : ℂ) + 1) +
     2 * ∑ v ∈ Finset.range (m + 1),
       (m.choose v : ℂ) * (-(Real.log 2 : ℂ)) ^ (m - v) * (gammaHTilde v + gammaHMinus v)
 
-/-- Exact printed right-hand side of `(8b)` (`C_H_Zeta.tex`:1582–1586) with `log^{v+1} 2`. -/
+/-- Exact printed right-hand side of Eq. (36) (`C_H_Zeta.tex`:1582–1586) with `log^{v+1} 2`. -/
 noncomputable def eq8bPrinted (m : ℕ) : ℂ :=
   -gammaHTilde m + (1 / 2 : ℂ) * ∑ v ∈ Finset.range (m + 1),
     (m.choose v : ℂ) * (Real.log 2 : ℂ) ^ (m - v) *
       (gammaH v (1 / 2) - gammaH v 1 - 2 * (-1 : ℂ) ^ v * (Real.log 2 : ℂ) ^ (v + 1) /
         ((v : ℂ) + 1))
 
-/-- Erratum 3 (`C_H_Zeta.tex`:1543): at `m = 0`, printed `(8a)` with `\log^{m+1} 2` differs
+/-- Erratum 3 (`C_H_Zeta.tex`:1543): at `m = 0`, printed Eq. (35) with `\log^{m+1} 2` differs
 strictly from `gammaH 0 (1 / 2)`. -/
 theorem erratum3_eq8a_m0 : eq8aPrinted 0 ≠ gammaH 0 (1 / 2) := by
   intro heq
@@ -445,7 +445,7 @@ theorem erratum3_eq8a_m0 : eq8aPrinted 0 ≠ gammaH 0 (1 / 2) := by
     linarith [Real.log_two_lt_d9]
   exact mul_ne_zero hne1 hne2 hlog
 
-/-- Erratum 3 (`C_H_Zeta.tex`:1586): at `m = 0`, printed `(8b)` with `\log^{v+1} 2` differs
+/-- Erratum 3 (`C_H_Zeta.tex`:1586): at `m = 0`, printed Eq. (36) with `\log^{v+1} 2` differs
 strictly from `gammaHMinus 0`. -/
 theorem erratum3_eq8b_m0 : eq8bPrinted 0 ≠ gammaHMinus 0 := by
   intro heq
@@ -787,7 +787,7 @@ theorem erratum3_table_gammaHMinus_zero :
   rw [hre_c] at hre
   linarith
 
-/-! ### 4. Erratum 4: Corollary `cor0` and Factorial Sum (`C_H_Zeta.tex`:1761, 1781, 1816) -/
+/-! ### 4. Erratum 4: Corollary 5.3 and Factorial Sum (`C_H_Zeta.tex`:1761, 1781, 1816) -/
 
 /-- Erratum 4 (`C_H_Zeta.tex`:1761): `S_{1,0}^{++}(0, 1/2) = 1/2 ≠ 1` (and `1781`:
 `\zeta(0, 1/2) = 0 ≠ 1/2`). -/
@@ -811,7 +811,7 @@ theorem erratum4_dCoeff_factorial_sum :
   have hzero : (1 / 2 : ℂ) = 0 := by linear_combination -h
   norm_num at hzero
 
-/-! ### 5. Erratum 5: Lemma `lemAnk` Intermediate Steps (`C_H_Zeta.tex`:1214–1245) -/
+/-! ### 5. Erratum 5: Lemma 3.3 Intermediate Steps (`C_H_Zeta.tex`:1214–1245) -/
 
 /-- Printed expression in `C_H_Zeta.tex`:1214. -/
 noncomputable def lemAnkPrintedL1214 (k N : ℕ) : ℝ :=
@@ -994,9 +994,9 @@ theorem erratum5_lemAnk_l1244 (c : ℝ) :
   have hM_le : M ≤ |M| := le_abs_self M
   linarith
 
-/-! ### 7. Erratum 7: Lemma `lem3` Taylor-Series Domain (`C_H_Zeta.tex`:1268–1281) -/
+/-! ### 7. Erratum 7: Lemma 3.4 Taylor-Series Domain (`C_H_Zeta.tex`:1268–1281) -/
 
-/-- Erratum 7 (`C_H_Zeta.tex`:1274–1279): Lemma `lem3` asserts the Taylor series of `f(s, k)`
+/-- Erratum 7 (`C_H_Zeta.tex`:1274–1279): Lemma 3.4 asserts the Taylor series of `f(s, k)`
 around `s = 1` for `Re(s) > 0`, whereas at `s = 3` (`Re(3) > 0`) and `k = 1` the series fails to
 be summable because `zetaA 1` has a simple pole at `s = 0` with nonzero residue `1 / 2`. -/
 theorem erratum7_lem3_series_not_summable :
@@ -1102,7 +1102,7 @@ theorem erratum7_lem3_series_not_summable :
   norm_num at heq
 
 /-- Erratum 7 (`C_H_Zeta.tex`:1274–1279): at `s = 3` (`Re(3) > 0`) and `k = 1`, the Taylor series
-of Lemma `lem3` fails to satisfy `HasSum` to `f(3, 1) - (1/1 - γ/1 - C_1)`. -/
+of Lemma 3.4 fails to satisfy `HasSum` to `f(3, 1) - (1/1 - γ/1 - C_1)`. -/
 theorem erratum7_lem3_not_hasSum :
     (0 : ℝ) < (3 : ℂ).re ∧
       ¬ HasSum

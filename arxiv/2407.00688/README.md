@@ -1,6 +1,8 @@
 # On the Number of Quantifiers Needed to Define Boolean Functions
 
-Lean 4 formalization of Marco Carmosino, Ronald Fagin, Neil Immerman, Phokion Kolaitis, Jonathan Lenchner, and Rik Sengupta, *On the Number of Quantifiers Needed to Define Boolean Functions* (`arXiv:2407.00688v2`, 2024; revised 2025), proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Marco Carmosino, Ronald Fagin, Neil Immerman, Phokion Kolaitis, Jonathan Lenchner, and Rik Sengupta, *On the Number of Quantifiers Needed to Define Boolean Functions* (`arXiv:2407.00688v3`, 2024; revised 2025), proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
 
 All compiled definitions, observations, claims, lemmas, propositions, and theorems in Sections 1–5 and Appendices A–B are formalized under `namespace Papers.arxiv_2407_00688`. One literal wording discrepancy in Theorem B (`01intro.tex:38-39`) regarding family-uniformity of the additive constant is formally disproved and repaired; see [Formalization Notes](#formalization-notes) below.
 
@@ -9,7 +11,7 @@ All compiled definitions, observations, claims, lemmas, propositions, and theore
 - **Title**: *On the Number of Quantifiers Needed to Define Boolean Functions*
 - **Author(s)**: Marco Carmosino, Ronald Fagin, Neil Immerman, Phokion Kolaitis, Jonathan Lenchner, Rik Sengupta
 - **Copyright**: Marco Carmosino, Ronald Fagin, Neil Immerman, Phokion Kolaitis, Jonathan Lenchner, and Rik Sengupta
-- **Source**: https://arxiv.org/abs/2407.00688v2 (`arXiv:2407.00688v2`, initially submitted July 2024, revised 2025)
+- **Source**: https://arxiv.org/abs/2407.00688v3 (`arXiv:2407.00688v3`, initially submitted July 2024, revised 2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -38,7 +40,7 @@ This formalization builds directly on canonical upstream carriers and results:
 
 ## Formalization Notes
 
-### Clarified Dependence of the Additive Constant in Theorem B (`01intro.tex:38-39`, `arXiv:2407.00688v2`)
+### Clarified Dependence of the Additive Constant in Theorem B (`01intro.tex:38-39`, `arXiv:2407.00688v3`)
 
 In Section 1 (`01intro.tex:38-39`), Theorem B states:
 

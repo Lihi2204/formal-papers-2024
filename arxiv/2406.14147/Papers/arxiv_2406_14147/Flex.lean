@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Victor Alexandrov, Evgenii Volokitin, "A
    flexible polyhedron without self-intersections in Euclidean 3-space, all of whose dihedral
-   angles change during a flex", arXiv:2406.14147 (v1), https://arxiv.org/abs/2406.14147v1, DOI:
+   angles change during a flex", arXiv:2406.14147 (v2), https://arxiv.org/abs/2406.14147v2, DOI:
    https://doi.org/10.1134/S003744662406003X. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (Section 5, https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ Dihedral angles at $T_1 T_4$ for the Steffen tetrahedron $\mathscr{T}$ and its m
 $\mathscr{M}$, smooth vertex trajectories $C_2(t)$, $A_2(t)$, $B_1(t)$, $\overline{A}_2(t)$,
 $\overline{B}_1(t)$, equivariance and velocity formulas for $\mathscr{M}(t)$ and $\mathscr{P}(t)$,
 spatial flexibility without self-intersections on an open radius `flexRadius` (Lemmas 3 and 4), and
-small-diagonal properties from `arXiv:2406.14147v1`, proved under standard Lean axioms.
+small-diagonal properties from `arXiv:2406.14147v2`, proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ small-diagonal properties from `arXiv:2406.14147v1`, proved under standard Lean 
 
 ## Source correspondence
 
-- Formalized version: `arXiv:2406.14147v1` (`alex_volok_eng.tex`,
+- Formalized version: `arXiv:2406.14147v2` (`alex_volok_eng.tex`,
   Sections 3--8, Lemmas 3--4, `\label{sec3}`--`\label{sec8}`).
 
 ## Formalization Notes

@@ -41,7 +41,7 @@ under standard Lean axioms:
   (`not_isQuasiSurjective_of_comp_eq_zero`, `not_isQuasiIsometry_of_comp_eq_zero`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_18027
 
@@ -56,7 +56,7 @@ variable {G : Type*} [Group G]
 
 /-- The closure $\overline{S} = \{g s g^{-1} : s \in S \cup S^{-1},\, g \in G\}$ of $S \subseteq G$
 under inverses and conjugation. -/
-def conjClosure (S : Set G) : Set G :=
+@[expose] def conjClosure (S : Set G) : Set G :=
   {x | ∃ (g : G) (s : G), s ∈ S ∪ S⁻¹ ∧ g * s * g⁻¹ = x}
 
 /-- Definitional unfolding of `conjClosure`. -/
@@ -119,7 +119,7 @@ theorem subgroup_closure_conjClosure_eq_normalClosure (S : Set G) :
 
 /-- The conjugation-invariant word norm $\|g\|_S = |g|_{\overline{S}} \in \mathbb{N}$ on $G$
 associated with $S \subseteq G$. -/
-noncomputable def conjWordNorm (S : Set G) (g : G) : ℕ :=
+@[expose] noncomputable def conjWordNorm (S : Set G) (g : G) : ℕ :=
   Group.signedWordLength (conjClosure S) g
 
 /-- Definitional unfolding of `conjWordNorm`. -/
@@ -128,7 +128,7 @@ theorem conjWordNorm_def (S : Set G) (g : G) :
 
 /-- The bi-invariant word distance $d_S(g, h) = \|g^{-1} h\|_S \in \mathbb{N}$ on $G$ associated
 with $S \subseteq G$. -/
-noncomputable def conjWordDist (S : Set G) (g h : G) : ℕ :=
+@[expose] noncomputable def conjWordDist (S : Set G) (g h : G) : ℕ :=
   Group.signedWordDist (conjClosure S) g h
 
 /-- Definitional unfolding of `conjWordDist`. -/
@@ -242,7 +242,7 @@ theorem conjWordDist_eq_mul_inv (S : Set G) (g h : G) :
 
 /-- The real-valued bi-invariant word `MetricSpace` on $G$ induced by a normally generating
 subset $S \subseteq G$. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 noncomputable def conjWordMetricSpace {S : Set G} (hS : Subgroup.normalClosure S = ⊤) :
     MetricSpace G :=
   Group.wordMetricSpace ((subgroup_closure_conjClosure_eq_normalClosure S).trans hS)
@@ -259,7 +259,7 @@ section BiInvariantAndLemma21
 
 /-- A pseudometric on a group $G$ is bi-invariant if both left and right translations are
 isometries. -/
-def IsBiInvariantDist (G : Type*) [Group G] [PseudoMetricSpace G] : Prop :=
+@[expose] def IsBiInvariantDist (G : Type*) [Group G] [PseudoMetricSpace G] : Prop :=
   (∀ a g h : G, dist (a * g) (a * h) = dist g h) ∧
     (∀ a g h : G, dist (g * a) (h * a) = dist g h)
 
@@ -307,7 +307,7 @@ theorem isBiInvariantDist_conjWordMetricSpace {G : Type*} [Group G] {S : Set G}
   ⟨fun a g h ↦ congrArg Nat.cast (conjWordDist_mul_left S a g h),
     fun a g h ↦ congrArg Nat.cast (conjWordDist_mul_right S a g h)⟩
 
-/-- **Lemma 2.1 (`\label{L:id-lip}`, distance bound)**: if $S \subseteq G$ is finite and
+/-- **Lemma 2.1 (distance bound)**: if $S \subseteq G$ is finite and
 normally generates $G$, and $d$ is any bi-invariant pseudometric on $G$, then
 $d(g, h) \le C \, d_S(g, h)$ where $C = \max_{s \in S} d(s, 1)$. -/
 theorem dist_le_conjWordDist_of_isBiInvariantDist {G : Type*} [Group G] [PseudoMetricSpace G]
@@ -350,7 +350,7 @@ theorem dist_le_conjWordDist_of_isBiInvariantDist {G : Type*} [Group G] [PseudoM
   rw [hdist_eq, ← hp, conjWordDist_def, Group.signedWordDist_def, ← hlen]
   exact hlist l hl
 
-/-- **Lemma 2.1 (`\label{L:id-lip}`)**: if $S \subseteq G$ is finite and normally generates $G$,
+/-- **Lemma 2.1**: if $S \subseteq G$ is finite and normally generates $G$,
 and $G$ carries a bi-invariant pseudometric, then $\mathrm{id} : (G, d_S) \to (G, d)$ is
 $C$-Lipschitz with $C = \max_{s \in S} d(s, 1)$. -/
 theorem lipschitzWith_id_conjWordMetricSpace {G : Type*} [Group G] [PseudoMetricSpace G]
@@ -361,7 +361,7 @@ theorem lipschitzWith_id_conjWordMetricSpace {G : Type*} [Group G] [PseudoMetric
   @LipschitzWith.of_dist_le_mul G G (conjWordMetricSpace hS).toPseudoMetricSpace inferInstance
     _ id (dist_le_conjWordDist_of_isBiInvariantDist hS_fin hS hbi)
 
-/-- **Lemma 2.1 (`\label{L:id-lip}`, second assertion)**: bi-invariant word metrics associated
+/-- **Lemma 2.1 (second assertion)**: bi-invariant word metrics associated
 with two finite normally generating sets $S_1, S_2 \subseteq G$ are bi-Lipschitz equivalent via
 $\mathrm{id} : (G, d_{S_1}) \to (G, d_{S_2})$. -/
 theorem biLipschitzWith_id_conjWordMetricSpace {G : Type*} [Group G]
@@ -407,8 +407,8 @@ section QuasiIsometryBridges
 variable {X Y : Type*} [PseudoMetricSpace X] [PseudoMetricSpace Y]
 
 /-- A map $f : X \to Y$ is $B$-quasi-surjective if $0 \le B$ and every $y \in Y$ lies within
-distance $B$ of some $f(x)$ (`\eqref{Eq:qsur}`). -/
-def IsQuasiSurjective (B : ℝ) (f : X → Y) : Prop :=
+distance $B$ of some $f(x)$ (Eq. (2.3)). -/
+@[expose] def IsQuasiSurjective (B : ℝ) (f : X → Y) : Prop :=
   0 ≤ B ∧ ∀ y : Y, ∃ x : X, dist (f x) y ≤ B
 
 omit [PseudoMetricSpace X] in
@@ -423,7 +423,7 @@ theorem isQuasiSurjective_iff {B : ℝ} {f : X → Y} :
     IsQuasiSurjective B f ↔ 0 ≤ B ∧ ∀ y : Y, ∃ x : X, dist (f x) y ≤ B := Iff.rfl
 
 /-- Equivalence between the two-parameter quasi-isometric embedding inequality
-`\eqref{Eq:qiso}` (with $C > 0, D \ge 0$) and `Metric.IsQuasiIsometricEmbedding` (with
+Eq. (2.2) (with $C > 0, D \ge 0$) and `Metric.IsQuasiIsometricEmbedding` (with
 $L \ge 1, C \ge 0$). -/
 theorem exists_isQuasiIsometricEmbedding_iff (f : X → Y) :
     (∃ C > 0, ∃ D ≥ 0, ∀ x y : X,
@@ -442,7 +442,7 @@ theorem exists_isQuasiIsometricEmbedding_iff (f : X → Y) :
     mul_le_mul_of_nonneg_right hCL dist_nonneg
   exact ⟨by linarith, by linarith⟩
 
-/-- Equivalence between `\eqref{Eq:qiso}` + `\eqref{Eq:qsur}` and `Metric.IsQuasiIsometry`. -/
+/-- Equivalence between Eq. (2.2) + Eq. (2.3) and `Metric.IsQuasiIsometry`. -/
 theorem exists_isQuasiIsometry_iff (f : X → Y) :
     ((∃ C > 0, ∃ D ≥ 0, ∀ x y : X,
         C⁻¹ * dist x y - D ≤ dist (f x) (f y) ∧ dist (f x) (f y) ≤ C * dist x y + D) ∧
@@ -465,7 +465,7 @@ section Lemma22
 
 variable {G : Type*} [Group G]
 
-/-- **Lemma 2.2 (`\label{L:qmor-lip}`, norm bound)**: if $S$ normally generates $G$ and
+/-- **Lemma 2.2 (norm bound)**: if $S$ normally generates $G$ and
 $\psi : G \to \mathbb{R}$ is a homogeneous quasimorphism satisfying $|\psi(s)| \le B$
 for all $s \in S$, then $|\psi(g)| \le (B + D_\psi)\|g\|_S$ for all $g \in G$. -/
 theorem abs_le_of_isHomogeneousQuasimorphism {S : Set G} (hS : Subgroup.normalClosure S = ⊤)
@@ -517,7 +517,7 @@ theorem abs_le_of_isHomogeneousQuasimorphism {S : Set G} (hS : Subgroup.normalCl
           add_le_add_right hdefect_le (((a :: t).length : ℝ) * B)
       _ = (B + Group.quasimorphismDefect ψ) * ((a :: t).length : ℝ) := by dsimp [D]; ring
 
-/-- **Lemma 2.2 (`\label{L:qmor-lip}`, pairwise Lipschitz inequality)**: under the hypotheses of
+/-- **Lemma 2.2 (pairwise Lipschitz inequality)**: under the hypotheses of
 `abs_le_of_isHomogeneousQuasimorphism`, $|\psi(g) - \psi(h)| \le (B + 2 D_\psi) d_S(g, h)$ for
 all $g, h \in G$. -/
 theorem abs_sub_le_of_isHomogeneousQuasimorphism {S : Set G} (hS : Subgroup.normalClosure S = ⊤)
@@ -547,7 +547,7 @@ theorem abs_sub_le_of_isHomogeneousQuasimorphism {S : Set G} (hS : Subgroup.norm
     linarith [show (B + 2 * D) * (conjWordDist S g h : ℝ) =
       D * (conjWordDist S g h : ℝ) + (B + D) * (conjWordDist S g h : ℝ) by ring]
 
-/-- **Lemma 2.2 (`\label{L:qmor-lip}`)**: if $S$ normally generates $G$ and
+/-- **Lemma 2.2**: if $S$ normally generates $G$ and
 $\psi : G \to \mathbb{R}$ is a homogeneous quasimorphism bounded by $B \ge 0$ on $S$, then
 $\psi$ is $(B + 2 D_\psi)$-Lipschitz with respect to `conjWordMetricSpace hS`. -/
 theorem lipschitzWith_of_isHomogeneousQuasimorphism {S : Set G}
@@ -566,7 +566,26 @@ end Lemma22
 
 section Section3Lemmas
 
-/-- **Lemma 3.1 (`\label{lem:not q-embedding}`)**: let $\rho : H \to^* G$ be a homomorphism
+/-- Positive-integer homogeneity: a function $f : G \to \mathbb{R}$ satisfies
+$f(g^n) = n \cdot f(g)$ for all $g \in G$ and all $n > 0$ (Section 3 of `arXiv:2407.18027v2`). -/
+@[expose] def IsPosHomogeneous {G : Type*} [Group G] (f : G → ℝ) : Prop :=
+  ∀ (g : G) (n : ℕ), 0 < n → f (g ^ n) = (n : ℝ) * f g
+
+/-- Definitional unfolding of `IsPosHomogeneous`. -/
+theorem isPosHomogeneous_def {G : Type*} [Group G] (f : G → ℝ) :
+    IsPosHomogeneous f = ∀ (g : G) (n : ℕ), 0 < n → f (g ^ n) = (n : ℝ) * f g := rfl
+
+/-- Characterization of `IsPosHomogeneous f`. -/
+@[simp, grind =]
+theorem isPosHomogeneous_iff {G : Type*} [Group G] {f : G → ℝ} :
+    IsPosHomogeneous f ↔ ∀ (g : G) (n : ℕ), 0 < n → f (g ^ n) = (n : ℝ) * f g := Iff.rfl
+
+/-- Every `Group.IsPowerHomogeneous` map is positive-integer homogeneous. -/
+theorem isPosHomogeneous_of_isPowerHomogeneous {G : Type*} [Group G] {f : G → ℝ}
+    (hf : Group.IsPowerHomogeneous f) : IsPosHomogeneous f :=
+  fun g n _ ↦ hf.map_pow g n
+
+/-- **Lemma 3.1**: let $\rho : H \to^* G$ be a homomorphism
 between groups equipped with bi-invariant pseudometrics. If there exist a Lipschitz homogeneous
 function $\phi : H \to \mathbb{R}$ and elements $h_1, h_2 \in H$ with $\phi(h_1) \neq \phi(h_2)$
 such that $\rho(h_1)$ and $\rho(h_2)$ are conjugate in $G$, then $\rho$ is not a quasi-isometric
@@ -575,7 +594,7 @@ theorem not_isQuasiIsometricEmbedding_of_conj_of_hom {H G : Type*} [Group H] [Gr
     [PseudoMetricSpace H] [PseudoMetricSpace G]
     (hbiH : IsBiInvariantDist H) (hbiG : IsBiInvariantDist G)
     (ρ : H →* G) {C : ℝ≥0} {ϕ : H → ℝ} (hLip : LipschitzWith C ϕ)
-    (hHom : Group.IsPowerHomogeneous ϕ) {h₁ h₂ : H} (hsep : ϕ h₁ ≠ ϕ h₂)
+    (hHom : IsPosHomogeneous ϕ) {h₁ h₂ : H} (hsep : ϕ h₁ ≠ ϕ h₂)
     (hconj : IsConj (ρ h₁) (ρ h₂)) (L C' : ℝ) :
     ¬ Metric.IsQuasiIsometricEmbedding L C' ρ := by
   intro hqie
@@ -583,6 +602,7 @@ theorem not_isQuasiIsometricEmbedding_of_conj_of_hom {H G : Type*} [Group H] [Gr
   let g : G := (u : G)
   have hg_conj : g * ρ h₁ * g⁻¹ = ρ h₂ := mul_inv_eq_of_eq_mul hu
   have hLpos : 0 < L := hqie.pos
+  have hC'nonneg : 0 ≤ C' := hqie.nonneg
   have hsep_pos : 0 < |ϕ h₁ - ϕ h₂| := abs_pos.mpr (sub_ne_zero.mpr hsep)
   have hbdd_G : ∀ k : ℕ, dist (ρ (h₁ ^ k * (h₂ ^ k)⁻¹)) 1 ≤ 2 * dist g 1 := fun k ↦ by
     have hmap : ρ (h₁ ^ k * (h₂ ^ k)⁻¹) = (ρ h₁ ^ k * g * (ρ h₁ ^ k)⁻¹) * g⁻¹ := by
@@ -595,8 +615,8 @@ theorem not_isQuasiIsometricEmbedding_of_conj_of_hom {H G : Type*} [Group H] [Gr
       simpa using hbiG.dist_mul_right g⁻¹ (ρ h₁ ^ k * g * (ρ h₁ ^ k)⁻¹) 1
     rw [hright, hbiG.dist_conj_one, hbiG.dist_inv_one] at htri
     linarith
-  have hgrowth_H : ∀ k : ℕ,
-      (k : ℝ) * |ϕ h₁ - ϕ h₂| ≤ (C : ℝ) * dist (h₁ ^ k * (h₂ ^ k)⁻¹) 1 := fun k ↦ by
+  have hgrowth_H : ∀ k : ℕ, 0 < k →
+      (k : ℝ) * |ϕ h₁ - ϕ h₂| ≤ (C : ℝ) * dist (h₁ ^ k * (h₂ ^ k)⁻¹) 1 := fun k hk_pos ↦ by
     have hdist_eq : dist (h₁ ^ k) (h₂ ^ k) = dist (h₁ ^ k * (h₂ ^ k)⁻¹) 1 := by
       calc
         dist (h₁ ^ k) (h₂ ^ k) = dist (h₁ ^ k * (h₂ ^ k)⁻¹) (h₂ ^ k * (h₂ ^ k)⁻¹) :=
@@ -604,37 +624,46 @@ theorem not_isQuasiIsometricEmbedding_of_conj_of_hom {H G : Type*} [Group H] [Gr
         _ = dist (h₁ ^ k * (h₂ ^ k)⁻¹) 1 := by rw [mul_inv_cancel]
     have hlip_k : dist (ϕ (h₁ ^ k)) (ϕ (h₂ ^ k)) ≤ (C : ℝ) * dist (h₁ ^ k) (h₂ ^ k) :=
       hLip.dist_le_mul (h₁ ^ k) (h₂ ^ k)
-    rw [Real.dist_eq, hHom.map_pow h₁ k, hHom.map_pow h₂ k, ← mul_sub, abs_mul,
+    rw [Real.dist_eq, hHom h₁ k hk_pos, hHom h₂ k hk_pos, ← mul_sub, abs_mul,
       Nat.abs_cast, hdist_eq] at hlip_k
     exact hlip_k
   obtain ⟨k, hk⟩ := exists_nat_gt ((C : ℝ) * (L * (2 * dist g 1 + C')) / |ϕ h₁ - ϕ h₂|)
+  have hk_pos : 0 < k := by
+    have hnonneg : 0 ≤ (C : ℝ) * (L * (2 * dist g 1 + C')) / |ϕ h₁ - ϕ h₂| :=
+      div_nonneg (mul_nonneg C.coe_nonneg (mul_nonneg hLpos.le
+        (add_nonneg (mul_nonneg (by norm_num) dist_nonneg) hC'nonneg))) hsep_pos.le
+    exact Nat.cast_pos.mp (lt_of_le_of_lt hnonneg hk)
   have hlo := hqie.le_dist (h₁ ^ k * (h₂ ^ k)⁻¹) 1; rw [map_one] at hlo
   have hstep1 : L⁻¹ * dist (h₁ ^ k * (h₂ ^ k)⁻¹) 1 ≤ 2 * dist g 1 + C' := by linarith [hbdd_G k]
   have hstep2 : dist (h₁ ^ k * (h₂ ^ k)⁻¹) 1 ≤ L * (2 * dist g 1 + C') := by
     have hmul := mul_le_mul_of_nonneg_left hstep1 hLpos.le
     rwa [mul_inv_cancel_left₀ hLpos.ne'] at hmul
   have hstep3 : (k : ℝ) * |ϕ h₁ - ϕ h₂| ≤ (C : ℝ) * (L * (2 * dist g 1 + C')) :=
-    (hgrowth_H k).trans (mul_le_mul_of_nonneg_left hstep2 C.coe_nonneg)
+    (hgrowth_H k hk_pos).trans (mul_le_mul_of_nonneg_left hstep2 C.coe_nonneg)
   have hk' : (C : ℝ) * (L * (2 * dist g 1 + C')) < (k : ℝ) * |ϕ h₁ - ϕ h₂| :=
     (div_lt_iff₀ hsep_pos).mp hk
   linarith
 
-/-- **Lemma 3.2 (`\label{lem:not q-sur}`)**: let $\rho : H \to^* G$ be a homomorphism into a
+/-- **Lemma 3.2**: let $\rho : H \to^* G$ be a homomorphism into a
 group equipped with a pseudometric. If there exists a nontrivial Lipschitz homogeneous function
 $\phi : G \to \mathbb{R}$ vanishing on $\rho(H)$, then $\rho$ is not quasi-surjective. -/
 theorem not_isQuasiSurjective_of_comp_eq_zero {H G : Type*} [Group H] [Group G]
     [PseudoMetricSpace G] (ρ : H →* G) {C : ℝ≥0} {ϕ : G → ℝ} (hLip : LipschitzWith C ϕ)
-    (hHom : Group.IsPowerHomogeneous ϕ) (hne : ∃ g : G, ϕ g ≠ 0)
+    (hHom : IsPosHomogeneous ϕ) (hne : ∃ g : G, ϕ g ≠ 0)
     (hcomp : ∀ h : H, ϕ (ρ h) = 0) (B : ℝ) :
     ¬ IsQuasiSurjective B ρ := by
-  rintro ⟨_, hsur⟩
+  rintro ⟨hB0, hsur⟩
   obtain ⟨g, hg⟩ := hne
   have hg_pos : 0 < |ϕ g| := abs_pos.mpr hg
   obtain ⟨n, hn⟩ := exists_nat_gt ((C : ℝ) * B / |ϕ g|)
+  have hn_pos : 0 < n := by
+    have hnonneg : 0 ≤ (C : ℝ) * B / |ϕ g| :=
+      div_nonneg (mul_nonneg C.coe_nonneg hB0) hg_pos.le
+    exact Nat.cast_pos.mp (lt_of_le_of_lt hnonneg hn)
   obtain ⟨h, hh⟩ := hsur (g ^ n)
   have hlip_n : dist (ϕ (ρ h)) (ϕ (g ^ n)) ≤ (C : ℝ) * dist (ρ h) (g ^ n) :=
     hLip.dist_le_mul (ρ h) (g ^ n)
-  rw [Real.dist_eq, hcomp h, zero_sub, abs_neg, hHom.map_pow g n, abs_mul, Nat.abs_cast] at hlip_n
+  rw [Real.dist_eq, hcomp h, zero_sub, abs_neg, hHom g n hn_pos, abs_mul, Nat.abs_cast] at hlip_n
   have hbound : (n : ℝ) * |ϕ g| ≤ (C : ℝ) * B :=
     hlip_n.trans (mul_le_mul_of_nonneg_left hh C.coe_nonneg)
   have hn' : (C : ℝ) * B < (n : ℝ) * |ϕ g| := (div_lt_iff₀ hg_pos).mp hn
@@ -645,7 +674,7 @@ theorem not_isQuasiSurjective_of_comp_eq_zero {H G : Type*} [Group H] [Group G]
 constants $L, C' \in \mathbb{R}$. -/
 theorem not_isQuasiIsometry_of_comp_eq_zero {H G : Type*} [Group H] [Group G]
     [PseudoMetricSpace H] [PseudoMetricSpace G] (ρ : H →* G) {C : ℝ≥0} {ϕ : G → ℝ}
-    (hLip : LipschitzWith C ϕ) (hHom : Group.IsPowerHomogeneous ϕ) (hne : ∃ g : G, ϕ g ≠ 0)
+    (hLip : LipschitzWith C ϕ) (hHom : IsPosHomogeneous ϕ) (hne : ∃ g : G, ϕ g ≠ 0)
     (hcomp : ∀ h : H, ϕ (ρ h) = 0) (L C' : ℝ) :
     ¬ Metric.IsQuasiIsometry L C' ρ := by
   intro hqi

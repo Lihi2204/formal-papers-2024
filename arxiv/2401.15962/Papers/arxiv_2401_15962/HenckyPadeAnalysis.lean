@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pedro Areias, Charles dos Santos, Rui Melicio,
    and Nuno Silvestre, "An implicit staggered algorithm for CPFEM-based analysis of aluminum",
-   arXiv:2401.15962 (v1), https://arxiv.org/abs/2401.15962. Original paper copyright (c) 2024 the
+   arXiv:2401.15962 (v2), https://arxiv.org/abs/2401.15962. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -19,7 +19,7 @@ public import Papers.arxiv_2401_15962.CrystalPlasticity
 
 This module formalizes the finite-strain Hencky kinematic and constitutive transformation framework
 in Section 3 of Pedro Areias, Charles dos Santos, Rui Melicio, and Nuno Silvestre, *An implicit
-staggered algorithm for CPFEM-based analysis of aluminum*, `arXiv:2401.15962v1` (lines 477–602).
+staggered algorithm for CPFEM-based analysis of aluminum*, `arXiv:2401.15962v2` (lines 477–602).
 
 We formalize:
 1. **Power-conjugate second Piola–Kirchhoff stress and material tangent modulus** (Eqs. (16) and
@@ -101,7 +101,7 @@ We formalize:
 
 ## Formalization Notes
 
-* Section 3, Eq. (22) (`eq:oned`, line 544 of `main_preprint.tex` in `arXiv:2401.15962v1`) writes
+* Section 3, Eq. (22) (`eq:oned`, line 544 of `main_preprint.tex` in `arXiv:2401.15962v2`) writes
   `[m/n]_{\log}(2E) - \log[1 + 2E]` without the minus sign on `2E`, whereas Eq. (21) (`eq:ineq`)
   and Eq. (17) (`eq:pade22`) use `[m/n]_{\log}(-2E)` to approximate `\log(1 + 2E)`. Using
   `+2E` violates the Eq. (21) upper bound (see `unrepaired_error1DPade22_exceeds_bound` at

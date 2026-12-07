@@ -38,15 +38,18 @@ canonical weight-bounded character sets for compact tori and `SU(2)`.
   `∑ i ∈ S, χ_i(g) / χ_i(1)` over a finite subset `S` of `TauCeti.IrrepClass ℂ G`.
 * `Papers.«arxiv-2410.12282».irrepClassFinset`: canonical `Finset (TauCeti.IrrepClass ℂ G)`
   for a finite `T1` topological group `G`.
-* `Papers.«arxiv-2410.12282».torusIrrepBall`, `Papers.«arxiv-2410.12282».su2IrrepBall`:
-  canonical weight-bounded irreducible character sets `Irr(T)_n` and `Irr(SU(2))_n`.
+* `Papers.arxiv_2410_12282.torusIrrepBall`, `Papers.arxiv_2410_12282.torusIrrepL1Ball`,
+  `Papers.arxiv_2410_12282.su2IrrepBall`: canonical `ℓ^∞` and `ℓ¹` weight-bounded irreducible
+  character sets `Irr(T)_n` and `Irr(SU(2))_n`.
+* `Papers.arxiv_2410_12282.infinite_setOf_sum_le_compactTorus`: witness that literal signed
+  weight-sum bounds `{m : Fin k → ℤ | ∑ j, m j ≤ n}` are infinite for `0 < k`.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2410.12282`):
+* `main.tex` (`arXiv:2410.12282v1`):
   * Section 1 (`lines 77–114`): `commutatorMap`, `commutatorFiber`, `frobeniusCharSum`.
   * Section 2 (`lines 164–170`): `commutatorCount`.
-  * Section 3 (`lines 280–321`): `torusIrrepBall`, `su2IrrepBall`.
+  * Section 3 (`lines 280–321`): `torusIrrepBall`, `torusIrrepL1Ball`, `su2IrrepBall`.
   * Section 5 (`lines 481–483`): `commutatorSlice`.
   * Section 6 (`lines 534–561`): `commutingProb`, `commutatorProb`.
 
@@ -592,6 +595,101 @@ theorem frobeniusCharSum_torusIrrepBall (k n : ℕ) (t : CompactTorus k) :
 @[simp]
 theorem card_torusIrrepBall (k n : ℕ) : (torusIrrepBall k n).card = (2 * n + 1) ^ k := by
   rw [torusIrrepBall, Finset.card_map, card_torusWeightBox]
+
+/-- The `ℓ¹` weight-sum ball `{m : Fin k → ℤ | ∑ j, |m j| ≤ n}` as a `Finset`. -/
+def torusWeightL1Ball (k n : ℕ) : Finset (Fin k → ℤ) :=
+  (torusWeightBox k n).filter (fun m ↦ (∑ j : Fin k, |m j|) ≤ (n : ℤ))
+
+/-- Definitional unfolding of `torusWeightL1Ball`. -/
+theorem torusWeightL1Ball_def (k n : ℕ) :
+    torusWeightL1Ball k n =
+      (torusWeightBox k n).filter (fun m ↦ (∑ j : Fin k, |m j|) ≤ (n : ℤ)) := by
+  rfl
+
+/-- Membership characterization for `torusWeightL1Ball`. -/
+@[simp, grind =]
+theorem mem_torusWeightL1Ball_iff {k n : ℕ} {m : Fin k → ℤ} :
+    m ∈ torusWeightL1Ball k n ↔ (∑ j : Fin k, |m j|) ≤ (n : ℤ) := by
+  simp only [torusWeightL1Ball, Finset.mem_filter, mem_torusWeightBox_iff, and_iff_right_iff_imp]
+  intro hm j
+  exact (Finset.single_le_sum (f := fun l ↦ |m l|) (fun _ _ ↦ abs_nonneg _)
+    (Finset.mem_univ j)).trans hm
+
+/-- Every weight in the `ℓ¹` ball `torusWeightL1Ball k n` lies in the `ℓ^∞` box
+`torusWeightBox k n`. -/
+theorem torusWeightL1Ball_subset_torusWeightBox (k n : ℕ) :
+    torusWeightL1Ball k n ⊆ torusWeightBox k n :=
+  Finset.filter_subset _ _
+
+/-- The `ℓ^∞` box of radius `n / k` sits inside the `ℓ¹` ball of radius `n`. -/
+theorem torusWeightBox_div_subset_torusWeightL1Ball (k n : ℕ) :
+    torusWeightBox k (n / k) ⊆ torusWeightL1Ball k n := by
+  intro m hm
+  rw [mem_torusWeightBox_iff] at hm
+  rw [mem_torusWeightL1Ball_iff]
+  calc (∑ j : Fin k, |m j|)
+      ≤ ∑ _j : Fin k, ((n / k : ℕ) : ℤ) := Finset.sum_le_sum fun j _ ↦ hm j
+    _ = ((k * (n / k) : ℕ) : ℤ) := by
+        rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, Nat.cast_mul]
+    _ ≤ (n : ℤ) := Int.ofNat_le.mpr (Nat.mul_div_le n k)
+
+/-- The zero weight belongs to `torusWeightL1Ball k n`. -/
+theorem zero_mem_torusWeightL1Ball (k n : ℕ) : (0 : Fin k → ℤ) ∈ torusWeightL1Ball k n := by
+  simp
+
+/-- The finite set `Irr(T)_n^{ℓ¹}` of irreducible unitary representations of `CompactTorus k`
+with `ℓ¹` weight-sum `∑ j, |m_j| ≤ n`. -/
+noncomputable def torusIrrepL1Ball (k n : ℕ) : Finset (IrrepClass ℂ (CompactTorus k)) :=
+  (torusWeightL1Ball k n).map ⟨torusIrrepClass k, torusIrrepClass_injective k⟩
+
+/-- Definitional unfolding of `torusIrrepL1Ball`. -/
+theorem torusIrrepL1Ball_def (k n : ℕ) :
+    torusIrrepL1Ball k n =
+      (torusWeightL1Ball k n).map ⟨torusIrrepClass k, torusIrrepClass_injective k⟩ := by rfl
+
+/-- Membership characterization for `torusIrrepL1Ball`. -/
+@[simp]
+theorem mem_torusIrrepL1Ball_iff {k n : ℕ} {i : IrrepClass ℂ (CompactTorus k)} :
+    i ∈ torusIrrepL1Ball k n ↔ ∃ m ∈ torusWeightL1Ball k n, torusIrrepClass k m = i := by
+  rw [torusIrrepL1Ball_def, Finset.mem_map]
+  rfl
+
+/-- Explicit evaluation of `frobeniusCharSum (torusIrrepL1Ball k n) t`. -/
+theorem frobeniusCharSum_torusIrrepL1Ball (k n : ℕ) (t : CompactTorus k) :
+    frobeniusCharSum (torusIrrepL1Ball k n) t =
+      ∑ m ∈ torusWeightL1Ball k n,
+        ∏ j : Fin k, fourier (T := (1 : ℝ)) (m j) (Multiplicative.toAdd (t j)) := by
+  rw [frobeniusCharSum_def, torusIrrepL1Ball_def, Finset.sum_map]
+  refine Finset.sum_congr rfl fun m _ ↦ ?_
+  simp only [Function.Embedding.coeFn_mk, character_torusIrrepClass_apply, dim_torusIrrepClass,
+    Nat.cast_one, div_one]
+
+/-- Cardinality of `torusIrrepL1Ball k n` equals `(torusWeightL1Ball k n).card`. -/
+theorem card_torusIrrepL1Ball (k n : ℕ) :
+    (torusIrrepL1Ball k n).card = (torusWeightL1Ball k n).card := by
+  rw [torusIrrepL1Ball, Finset.card_map]
+
+/-- `torusIrrepL1Ball k n` is always nonempty. -/
+theorem card_torusIrrepL1Ball_pos (k n : ℕ) : 0 < (torusIrrepL1Ball k n).card := by
+  rw [card_torusIrrepL1Ball]
+  exact Finset.card_pos.mpr ⟨0, zero_mem_torusWeightL1Ball k n⟩
+
+/-- On any positive-dimensional torus `CompactTorus k` (`0 < k`), the literal signed weight-sum
+locus `{m : Fin k → ℤ | ∑ j, m j ≤ n}` is infinite (unlike `torusWeightBox` and
+`torusWeightL1Ball`). -/
+theorem infinite_setOf_sum_le_compactTorus {k : ℕ} (hk : 0 < k) (n : ℤ) :
+    {m : Fin k → ℤ | (∑ j : Fin k, m j) ≤ n}.Infinite := by
+  let j₀ : Fin k := ⟨0, hk⟩
+  let f : ℕ → (Fin k → ℤ) := fun t j ↦ if j = j₀ then n - (t : ℤ) else 0
+  have hinj : Function.Injective f := fun t₁ t₂ h ↦ by
+    have h0 : n - (t₁ : ℤ) = n - (t₂ : ℤ) := by simpa [f] using congrFun h j₀
+    omega
+  refine Set.infinite_of_injective_forall_mem hinj fun t ↦ ?_
+  change (∑ j : Fin k, f t j) ≤ n
+  rw [Finset.sum_eq_single j₀ (fun j _ hj ↦ by simp [f, hj])
+    (fun h ↦ absurd (Finset.mem_univ j₀) h)]
+  simp only [f, ↓reduceIte]
+  omega
 
 /-- Standard unitary `IrrepModel` for the `m`-th symmetric power representation of `SU(2)`. -/
 @[expose] noncomputable def su2IrrepModel (m : ℕ) : IrrepModel ℂ SU2 := by

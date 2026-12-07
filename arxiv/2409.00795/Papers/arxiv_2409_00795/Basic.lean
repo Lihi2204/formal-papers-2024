@@ -6,7 +6,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adithya Rajnarayanan, Manoj Kumar,
    Abdessamad Tridane, "Analysis of a mathematical model for malaria using data-driven
-   approach", arXiv:2409.00795 (v1), https://arxiv.org/abs/2409.00795. Original paper copyright
+   approach", arXiv:2409.00795 (v2), https://arxiv.org/abs/2409.00795. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -49,7 +49,7 @@ population balance identities, and the Fréchet derivative (Jacobian matrix) of 
 
 ## Source correspondence
 
-- Source: `new1.tex` (`arXiv:2409.00795v1`), Section 2:
+- Source: `new1.tex` (`arXiv:2409.00795v2`), Section 2:
   - System `(2.1)` (`new1.tex:135-141`): `sirSiField`.
   - Basic reproduction number (`new1.tex:202`): `basicReproductionNumber`.
   - Normalized system `(2.2)` (`new1.tex:216-222`): `normSirSiField`,

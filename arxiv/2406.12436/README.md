@@ -1,10 +1,12 @@
 # Affordable Mixed-Integer Lagrangian Methods: Optimality Conditions and Convergence Analysis
 
-Lean 4 formalization of **Alberto De Marchi**, *"Affordable mixed-integer Lagrangian methods: optimality conditions and convergence analysis"*, `arXiv:2406.12436v2` (`arXiv math.OC (2024)`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Alberto De Marchi**, *"Affordable mixed-integer Lagrangian methods: optimality conditions and convergence analysis"*, `arXiv:2406.12436v3` (`arXiv math.OC (2024)`).
 
 ## Formalization Notes
 
-The notes below record three mathematical statement discrepancies encountered while formalizing Alberto De Marchi, *"Affordable mixed-integer Lagrangian methods: optimality conditions and convergence analysis"*, `arXiv:2406.12436v2` (`arXiv math.OC (2024)`). Each item identifies the exact location in the compiled TeX source `main.tex`, points to a machine-checked counterexample on canonical carriers satisfying all standing assumptions of the paper, and describes the proved adjusted formulation.
+The notes below record three mathematical statement discrepancies encountered while formalizing Alberto De Marchi, *"Affordable mixed-integer Lagrangian methods: optimality conditions and convergence analysis"*, `arXiv:2406.12436v3` (`arXiv math.OC (2024)`). Each item identifies the exact location in the compiled TeX source `main.tex`, points to a machine-checked counterexample on canonical carriers satisfying all standing assumptions of the paper, and describes the proved adjusted formulation.
 
 ---
 
@@ -50,16 +52,16 @@ The notes below record three mathematical statement discrepancies encountered wh
 - **Title**: *Affordable mixed-integer Lagrangian methods: optimality conditions and convergence analysis*
 - **Author(s)**: Alberto De Marchi
 - **Copyright**: Copyright © 2024 Alberto De Marchi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2406.12436 (`arXiv:2406.12436v2`); arXiv math.OC (2024)
+- **Source**: https://arxiv.org/abs/2406.12436 (`arXiv:2406.12436v3`); arXiv math.OC (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All mathematical definitions, blanket assumptions, optimality and stationarity concepts, illustrative examples, sequential optimization schemes, lemmas, and theorems in Sections 1–4 of `arXiv:2406.12436v2` are formalized inside `namespace Papers.arxiv_2406_12436` **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no external megatheorems and no conditional conjecture or preprint hypotheses.
+All mathematical definitions, blanket assumptions, optimality and stationarity concepts, illustrative examples, sequential optimization schemes, lemmas, and theorems in Sections 1–4 of `arXiv:2406.12436v3` are formalized inside `namespace Papers.arxiv_2406_12436` **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no external megatheorems and no conditional conjecture or preprint hypotheses.
 
-Three statement discrepancies in Theorems 2.8, 3.4, and 4.5 of `arXiv:2406.12436v2` are documented in `## Formalization Notes`: for each, the unconditional conclusions are proved as stated, compiling counterexamples on standard mixed-integer nonlinear programs demonstrate where the unmodified statement does not hold, and the sharp amended theorems are proved under standard Lean axioms. Appendices A and B of `arXiv:2406.12436v2` report numerical optimal-control benchmark experiments (`Ipopt`, `pycombina`, `Gurobi`, and discretized dynamic programming runtimes) and contain no mathematical definitions, lemmas, propositions, or theorems.
+Three statement discrepancies in Theorems 2.8, 3.4, and 4.5 of `arXiv:2406.12436v3` are documented in `## Formalization Notes`: for each, the unconditional conclusions are proved as stated, compiling counterexamples on standard mixed-integer nonlinear programs demonstrate where the unmodified statement does not hold, and the sharp amended theorems are proved under standard Lean axioms. Appendices A and B of `arXiv:2406.12436v3` report numerical optimal-control benchmark experiments (`Ipopt`, `pycombina`, `Gurobi`, and discretized dynamic programming runtimes) and contain no mathematical definitions, lemmas, propositions, or theorems.
 
 ## Canonical Shared Carriers
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Blixt, Alejandro Jiménez Cano, Aneta
    Wojnar, "Foliation-generating observers under Lorentz transformations", arXiv:2408.16513
-   (v1), https://arxiv.org/abs/2408.16513, DOI: https://doi.org/10.3390/sym16101384. Original
+   (v2), https://arxiv.org/abs/2408.16513, DOI: https://doi.org/10.3390/sym16101384. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.LinearAlgebra.Matrix.Symmetric
 This module formalizes `(m + 1)`-dimensional orthonormal tetrads, dual cotetrads, local Lorentz
 transformations, the kinematic transformation laws relating two observer `n`-fields, and the
 foliation preservation conditions under local Lorentz rotations and boosts in Blixt, Jiménez Cano,
-and Wojnar, *Foliation-generating observers under Lorentz transformations* (`arXiv:2408.16513v1`),
+and Wojnar, *Foliation-generating observers under Lorentz transformations* (`arXiv:2408.16513v2`),
 on any smooth pseudo-Riemannian manifold `(M, g)` modelled on a real normed space `E` under
 standard Lean axioms.
 
@@ -60,7 +60,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-* `mainv2.tex` (`arXiv:2408.16513v1`):
+* `mainv2.tex` (`arXiv:2408.16513v2`):
   - Sec. 2.1 (`\label{sec:Tetrad}`), Eqs. `\eqref{eq:fundrel}`, `\eqref{eq:orth}`, and volume
     element `√(-g) = |det(E^A_μ)|`: `minkowskiDiag`, `minkowskiEta`, `OrthonormalTetrad`,
     `OrthonormalTetrad.cotetrad`, `OrthonormalTetrad.cotetrad_apply_vec`,
@@ -90,9 +90,9 @@ standard Lean axioms.
 
 ## Formalization notes
 
-* Section 2.2.4, Eq. (245) (`arXiv:2408.16513v1`): the printed last term `- \tilde{h}_{μν}` has an
+* Section 2.2.4, Eq. (245) (`arXiv:2408.16513v2`): the printed last term `- \tilde{h}_{μν}` has an
   inverted sign and is formalized as `+ \tilde{h}_{μν}` in `spatialProj_eq_of_decomp`.
-* Section 2.2.4, Eq. (249) (`arXiv:2408.16513v1`): propagating the sign from Eq. (245), the printed
+* Section 2.2.4, Eq. (249) (`arXiv:2408.16513v2`): propagating the sign from Eq. (245), the printed
   middle expression `(f² - 1) u_ν + f b_ν` has an inverted overall sign and is formalized as
   `(1 - f²) u_ν - f b_ν` in `tilde_spatialProj_apply_u`; the outer identity
   `u^μ \tilde{h}_{μν} = -(1 / f) b^μ \tilde{h}_{μν}` holds as printed

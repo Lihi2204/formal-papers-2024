@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Isaac Grosof, Yige Hong, Mor
    Harchol-Balter, "Analysis of Markovian Arrivals and Service with Applications to Intermittent
-   Overload", arXiv:2405.04102 (v1), https://arxiv.org/abs/2405.04102. Original paper copyright
+   Overload", arXiv:2405.04102 (v4), https://arxiv.org/abs/2405.04102. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import PaperLib.Probability.MarkovProcess.DeviationMatrix
 /-!
 # MAMS Models, Relative Event Functions, and Generators
 
-This module defines the canonical MAMS mathematical objects for `arXiv:2405.04102v1`:
+This module defines the canonical MAMS mathematical objects for `arXiv:2405.04102v4`:
 
 1. **Guarded queue-completion arithmetic** (`unusedService`, `postCompQueue`): unused service
    $u = (c - q)^+$ and post-completion queue length $(q - c)^+ = q - c + u$.
@@ -53,14 +53,14 @@ All declarations in this module hold under standard Lean axioms.
 
 ## Source correspondence
 
-* `arXiv:2405.04102v1`, Section 4:
+* `arXiv:2405.04102v4`, Section 4:
   - Lemma 4.2: `MamsQueue.gen_eq`.
   - Definition 4.1: `MarkovEventChain.relEvents`, `MamsQueue.relArrival`,
     `MamsQueue.relCompletion`.
   - Lemma 4.3: `MarkovEventChain.expected_relEvents_eq_zero`,
     `MamsQueue.expected_relArrival_eq_zero`, `MamsQueue.expected_relCompletion_eq_zero`.
   - Section 4.5 test function (Definition 4.2, `main.tex:869-871`): `MamsQueue.testFunc`.
-* `arXiv:2405.04102v1`, Appendix B:
+* `arXiv:2405.04102v4`, Appendix B:
   - Lemma B.1:
     `MarkovEventChain.relEvents_poisson_eq`, `MamsQueue.relArrival_poisson_eq`,
     `MamsQueue.relCompletion_poisson_eq`.

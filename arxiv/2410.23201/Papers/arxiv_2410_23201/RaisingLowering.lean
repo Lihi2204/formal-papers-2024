@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alessandro Monteverdi, Elizabeth
    Winstanley, "Some addition theorems for spin-weighted spherical harmonics", arXiv:2410.23201
-   (v1), https://arxiv.org/abs/2410.23201v1. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2410.23201v2. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -48,7 +48,7 @@ Lean axioms.
 
 ## Source correspondence
 
-* `swsh.tex` (`arXiv:2410.23201v1`, Sections III–IV):
+* `swsh.tex` (`arXiv:2410.23201v2`, Sections III–IV):
   - `\label{def:edth}` (Definition 2, eqs. `(3.4a)`–`(3.4b)`): `edth`, `edthBar`.
   - Remark after `\label{def:edth}`: primed operators `${}_{s'}\eth'$` and
     `${}_{s'}\overline{\eth}'$` are `edth s'` and `edthBar s'` evaluated at $(\theta', \phi')$.

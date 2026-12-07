@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Scott McCullough, Georgios Tsikalas, "The
    complete Pick property for pairs of kernels and Shimorin's factorization", arXiv:2405.16319,
-   https://arxiv.org/abs/2405.16319v2, DOI: https://doi.org/10.1112/jlms.70325. Original paper
+   https://arxiv.org/abs/2405.16319v3, DOI: https://doi.org/10.1112/jlms.70325. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,23 +12,27 @@ module
 -/
 
 public import Papers.arxiv_2405_16319.DirectPassage.PolynomialMultipliers
+public import Papers.arxiv_2405_16319.DirectPassage.Projections
 
+import Papers.arxiv_2405_16319.Caratheodory.Equivalence
+import Papers.arxiv_2405_16319.Caratheodory.MasterCert
+import Papers.arxiv_2405_16319.Caratheodory.OneStep
 import Mathlib.LinearAlgebra.Matrix.PosDef
 import TauCeti.Analysis.Matrix.PosSemidef.Basic
 
 /-!
 # Graded-Lexicographic One-Step Extension and Direct CP-to-CC Passage
 
-Section 5.4 of McCullough–Tsikalas (`arXiv:2405.16319v2`), proved
-under standard Lean axioms (`\label{lexiconvenient}` and `\label{directpassage}`).
+Section 5.4 of McCullough–Tsikalas (`arXiv:2405.16319v3`), proved
+under standard Lean axioms (Lemma 5.18 (lexiconvenient) and Theorem 5.19 (directpassage)).
 
 ## Source correspondence
 Cites `The_complete_Pick_property_for_pairs_of_kernels_and_`
 `Shimorins_factorization.tex`:
-* `\label{lexiconvenient}`, `\eqref{e:Cablex}`, `\eqref{onepointlex}` (lines 1982–2003):
+* Lemma 5.18 (lexiconvenient), Eq. (5.106) (e:Cablex), Eq. (5.107) (onepointlex) (lines 1982–2003):
   `HasGradedLexOneStepCaratheodory`, `isCompleteCaratheodoryPair_iff_gradedLexOneStep`,
   `hasGradedLexOneStepCaratheodory_iff_hasMatrixCompleteCaratheodory`.
-* `\label{directpassage}`, `\eqref{primalCP}`, `\eqref{thatsit}` (lines 2005–2029):
+* Theorem 5.19 (directpassage), Eq. (5.108) (primalCP), Eq. (5.109) (thatsit) (lines 2005–2029):
   `opNorm_projBlock_polyMultAdjoint_zero_le_of_isCompletePickPair`,
   `opNorm_projBlock_polyMultAdjoint_spanSubspace_zero_le`,
   `isCompleteCaratheodoryPair_of_isCompletePickPair_normalized`,
@@ -397,7 +401,7 @@ theorem isCompleteCaratheodoryPair_iff_gradedLexOneStep [NeZero g] {Ω : Set (Fi
     (hasGradedLexOneStepCaratheodory_iff_hasMatrixCompleteCaratheodory
       hk.coeff_pos hℓ.coeff_pos).symm
 
-/-! ### 3. Base Pick-to-Zero Inequality (`\eqref{primalCP}`) -/
+/-! ### 3. Base Pick-to-Zero Inequality (Eq. (5.108) (primalCP)) -/
 
 private lemma inner_diagFeatureVec_stdBasisVec_zero {Ω : Set (Fin g → ℂ)}
     {k : (Fin g → ℂ) → (Fin g → ℂ) → ℂ} {kc : (Fin g → ℕ) → ℝ}
@@ -519,7 +523,7 @@ private lemma exists_coeffs_projBlock_spanSubspaceZero [NeZero g] {m J : ℕ}
   simp only [WithLp.ofLp_sum, WithLp.ofLp_smul, Finset.sum_apply, Pi.smul_apply,
     lpBlockSingle_apply, smul_ite, smul_zero, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]; rfl
 
-/-- Base Pick-to-zero inequality (`\eqref{primalCP}`): for a complete Pick pair `(k, ℓ)` of
+/-- Base Pick-to-zero inequality (Eq. (5.108) (primalCP)): for a complete Pick pair `(k, ℓ)` of
 normalized diagonal holomorphic kernels on `Ω` and any finite set `Λ ⊆ Ω`, compressing
 `polyMultAdjoint` by `P^0_Λ, Q^0_Λ` has norm bounded by compression by `P_Λ, Q_Λ`. -/
 theorem opNorm_projBlock_polyMultAdjoint_zero_le_of_isCompletePickPair [NeZero g]

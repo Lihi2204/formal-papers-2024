@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lucas Backes, Davor Dragicevic, Mihaly
-   Pituk, "Shadowing and hyperbolicity for linear delay difference equations", arXiv:2401.10767v1,
+   Pituk, "Shadowing and hyperbolicity for linear delay difference equations", arXiv:2401.10767v2,
    https://arxiv.org/abs/2401.10767v1, DOI: https://doi.org/10.1017/prm.2024.124. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see

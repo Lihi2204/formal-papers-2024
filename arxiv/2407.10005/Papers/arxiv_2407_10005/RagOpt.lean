@@ -19,9 +19,9 @@ import Mathlib.Analysis.SpecificLimits.Basic
 # Optimal Predictors and Risk Bounds for the RAG Linear Model
 
 Derives the complete-the-square identity, strong convexity (`0 < n`, `γ ≠ 0`), exact optimal
-predictor and risk (**Theorem 4**, `\eqref{formula rag app 1}`),
+predictor and risk (**Theorem 4**, Eq. (36)),
 non-asymptotic approximation bounds and asymptotic limits (**Theorem 2**,
-`\eqref{formula rag}`, `\eqref{formula rag app 2}`), and a non-degenerate `d = 2, n = 2`
+Eq. (10), Eq. (37)), and a non-degenerate `d = 2, n = 2`
 intended-domain witness (`rag_witness_dim2`) for `IsRagLinearData`.
 
 ## Main declarations
@@ -41,10 +41,10 @@ intended-domain witness (`rag_witness_dim2`) for `IsRagLinearData`.
 
 ## Source correspondence
 
-* `sec/main.tex`: lines 56–68 (`\label{thm:rag}`,
-  `\eqref{formula rag}`, `α = 1` specialization).
-* `app/proof_rag.tex`: lines 12–31 (`\label{thm:rag exact}`,
-  `\eqref{formula rag app 1}`, `\eqref{formula rag app 2}`), lines 106–150.
+* `sec/main.tex`: lines 56–68 (Theorem 2,
+  Eq. (10), `α = 1` specialization).
+* `app/proof_rag.tex`: lines 12–31 (Theorem 4,
+  Eq. (36), Eq. (37)), lines 106–150.
 
 ## Formalization Notes
 
@@ -52,7 +52,7 @@ None (strong convexity and uniqueness additionally require `γ ≠ 0` since skew
 deviations lie in the kernel of `traceN1`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -77,7 +77,7 @@ theorem ragOptDenom_def (n d : ℕ) (α γ σ : ℝ) :
       α ^ 4 * n * (d + 2 : ℝ) * (d + 4 : ℝ) +
         α ^ 2 * γ ^ 2 * (d + 2 : ℝ) * (d + 2 * n + 3 : ℝ) +
         γ ^ 4 * (d + n + 1 : ℝ) +
-        σ ^ 2 * (α ^ 2 * (d + 2 : ℝ) + γ ^ 2) := rfl
+        σ ^ 2 * (α ^ 2 * (d + 2 : ℝ) + γ ^ 2) := by rfl
 
 /-- Exact optimal isotropic weight scalar `c` for retrieval-augmented PGD. -/
 def ragOptScalar (n d : ℕ) (α γ σ : ℝ) : ℝ :=
@@ -85,7 +85,7 @@ def ragOptScalar (n d : ℕ) (α γ σ : ℝ) : ℝ :=
 
 theorem ragOptScalar_def (n d : ℕ) (α γ σ : ℝ) :
     ragOptScalar n d α γ σ =
-      (α ^ 2 * (d + 2 : ℝ) + γ ^ 2) / ragOptDenom n d α γ σ := rfl
+      (α ^ 2 * (d + 2 : ℝ) + γ ^ 2) / ragOptDenom n d α γ σ := by rfl
 
 /-- Exact minimum population risk `L_*` for retrieval-augmented PGD. -/
 def ragOptRisk (n d : ℕ) (α γ σ : ℝ) : ℝ :=
@@ -94,14 +94,14 @@ def ragOptRisk (n d : ℕ) (α γ σ : ℝ) : ℝ :=
 theorem ragOptRisk_def (n d : ℕ) (α γ σ : ℝ) :
     ragOptRisk n d α γ σ =
       (d : ℝ) + σ ^ 2 -
-        ragOptScalar n d α γ σ * n * d * (α ^ 2 * (d + 2 : ℝ) + γ ^ 2) := rfl
+        ragOptScalar n d α γ σ * n * d * (α ^ 2 * (d + 2 : ℝ) + γ ^ 2) := by rfl
 
 /-- High-dimensional approximate weight scalar `1 / (κ n + d + σ²)` with `κ = α² d + 1`. -/
 def ragApproxScalar (n d : ℕ) (α σ : ℝ) : ℝ :=
   1 / ((α ^ 2 * d + 1) * n + d + σ ^ 2)
 
 theorem ragApproxScalar_def (n d : ℕ) (α σ : ℝ) :
-    ragApproxScalar n d α σ = 1 / ((α ^ 2 * d + 1) * n + d + σ ^ 2) := rfl
+    ragApproxScalar n d α σ = 1 / ((α ^ 2 * d + 1) * n + d + σ ^ 2) := by rfl
 
 /-- High-dimensional approximate risk `d + σ² - κ n d / (κ n + d + σ²)` with `κ = α² d + 1`. -/
 def ragApproxRisk (n d : ℕ) (α σ : ℝ) : ℝ :=
@@ -109,7 +109,7 @@ def ragApproxRisk (n d : ℕ) (α σ : ℝ) : ℝ :=
 
 theorem ragApproxRisk_def (n d : ℕ) (α σ : ℝ) :
     ragApproxRisk n d α σ =
-      (d : ℝ) + σ ^ 2 - (α ^ 2 * d + 1) * n * d / ((α ^ 2 * d + 1) * n + d + σ ^ 2) := rfl
+      (d : ℝ) + σ ^ 2 - (α ^ 2 * d + 1) * n * d / ((α ^ 2 * d + 1) * n + d + σ ^ 2) := by rfl
 
 private lemma trace_mul_transpose_eq_sum_sq {d : ℕ} (B : Matrix (Fin d) (Fin d) ℝ) :
     (B * Bᵀ).trace = ∑ i : Fin d, ∑ j : Fin d, (B i j) ^ 2 := by

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Deeksha Tomer, Bankim Chandra Mandal,
    "Dirichlet-Neumann and Neumann-Neumann Waveform Relaxation Methods for PDEs with Time Delay",
-   arXiv:2408.11171 (v1), https://arxiv.org/abs/2408.11171v1. Original paper copyright (c) 2024 the
+   arXiv:2408.11171 (v2), https://arxiv.org/abs/2408.11171v2. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -33,11 +33,11 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# Hyperbolic Delay PDE: Unconditional Energy Uniqueness (`arXiv:2408.11171v1`)
+# Hyperbolic Delay PDE: Unconditional Energy Uniqueness (`arXiv:2408.11171v2`)
 
 This module establishes unconditional bounded-interval energy-method uniqueness for classical
 solutions of the homogeneous delay wave equation and the inhomogeneous full-domain delay wave
-model problem from Section 3 of `arXiv:2408.11171v1` in Lean with standard axioms.
+model problem from Section 3 of `arXiv:2408.11171v2` in Lean with standard axioms.
 
 ## Main declarations
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jose Luis Castiglioni, Rodolfo
-   Ertola-Biraben, "Assume-guarantee contract algebras are dp-algebras", arXiv:2402.12514 (v1),
+   Ertola-Biraben, "Assume-guarantee contract algebras are dp-algebras", arXiv:2402.12514 (v3),
    https://arxiv.org/abs/2402.12514. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_2402_12514.DPAlgebras
 # Varieties Term-Equivalent to Centred Three-Valued dp-Algebras
 
 This module formalizes Remark 2.7 and Sections 5.1, 5.2, and 5.3 (`\label{G3D}`) of Castiglioni and
-Ertola-Biraben, *Assume-guarantee contract algebras are dp-algebras* (`arXiv:2402.12514v1`):
+Ertola-Biraben, *Assume-guarantee contract algebras are dp-algebras* (`arXiv:2402.12514v3`):
 
 1. **Odd Sugihara monoids (`OddSugiharaMonoid`, `BoundedOddSugiharaMonoid`)**: distributive
    commutative monoids equipped with an order-reversing involution `sInv` (`~x`) satisfying

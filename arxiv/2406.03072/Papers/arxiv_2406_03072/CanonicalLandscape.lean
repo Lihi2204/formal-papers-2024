@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ashok Vardhan Makkuva, Marco Bondaschi,
    Chanakya Ekbote, Adway Girish, Alliot Nagle, Hyeji Kim, Michael Gastpar, "Local to Global:
-   Learning Dynamics and Effect of Initialization for Transformers", arXiv:2406.03072 (v1),
-   https://arxiv.org/abs/2406.03072v1. Original paper copyright (c) 2024 the author(s), licensed
+   Learning Dynamics and Effect of Initialization for Transformers", arXiv:2406.03072 (v2),
+   https://arxiv.org/abs/2406.03072v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -53,12 +53,12 @@ regimes.
 
 ## Source correspondence
 
-- `arXiv:2406.03072v1`, `background.tex`.
-- `arXiv:2406.03072v1`, `loss_wo_bias.tex`.
+- `arXiv:2406.03072v2`, `background.tex`.
+- `arXiv:2406.03072v2`, `loss_wo_bias.tex`.
 
 ## Formalization Notes
 
-In `arXiv:2406.03072v1`, `background.tex` (`\label{thm:all_character}`(ii)), `Θ_min(p, q)` is
+In `arXiv:2406.03072v2`, `background.tex` (`\label{thm:all_character}`(ii)), `Θ_min(p, q)` is
 described as "the set of all local minima" rather than "the set of all bad local minima", even
 though global minima in `Θ_*(p, q)` are also local minima under the paper's own neighborhood
 definition (`not_mem_thetaLocalMinSet_of_globalMin`). The full set of local minima is

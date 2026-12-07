@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xuejian Li, John R. Singler, Xiaoming He,
    "Incremental data compression for PDE-constrained optimization with a data assimilation
-   application", arXiv:2404.09323, https://arxiv.org/abs/2404.09323. Original paper copyright
+   application", arXiv:2404.09323v3, https://arxiv.org/abs/2404.09323v3. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,12 +20,10 @@ import Mathlib.LinearAlgebra.Dual.Lemmas
 # Navier–Stokes Discrete Assimilation Schemes and `H¹` Gram Matrix Bridge
 
 Formalization of the discrete mixed and divergence-free Navier–Stokes forward/adjoint trajectories,
-pressure equivalence/uniqueness, discrete objective gradient (`\label{NSeqnfor}`,
-`\label{NSeqnfordv}`, `\label{NSeqnback}`, `\label{NSApp}`, `\label{NSeqngradient}`), and the
-`H¹(Ω)` Gram matrix / snapshot Hilbert–Schmidt isometry (`\label{thm2}`, Remark 8) from
-Section 4.2.2 (`\label{NGD}`) of Xuejian Li, John R. Singler, and Xiaoming He, "Incremental data
-compression for PDE-constrained optimization with a data assimilation application"
-(`arXiv:2404.09323`).
+pressure equivalence/uniqueness, discrete objective gradient (eqs. (35), (36), (38), (39), (41)),
+and the `H¹(Ω)` Gram matrix / snapshot Hilbert–Schmidt isometry (Theorem 8, Remark 9) from
+Section 4.2.2 of Xuejian Li, John R. Singler, and Xiaoming He, "Incremental data compression for
+PDE-constrained optimization with a data assimilation application" (`arXiv:2404.09323v3`).
 
 ## Main declarations
 
@@ -42,13 +40,13 @@ compression for PDE-constrained optimization with a data assimilation applicatio
 
 ## Source correspondence
 
-Section 4.2.2 (`\label{NGD}`) of `sn-article.tex`:
-* `\label{NSeqnfor}`, `\label{NSeqnfordv}`: `IsNSForwardMixedTrajectory`,
-  `IsNSForwardDivFreeTrajectory`, `isNSForwardDivFreeTrajectory_iff_exists_mixed`.
-* `\label{NSeqnback}`, `\label{NSApp}`, `\label{NSeqngradient}`: `IsNSAdjointMixedTrajectory`,
-  `IsNSAdjointDivFreeTrajectory`, `isNSAdjointDivFreeTrajectory_iff_exists_mixed`,
-  `eq_of_isNSAdjointMixedTrajectory_infSup`, `discreteNSGrad`, `discreteNSGrad_sub_discreteNSGrad`.
-* `\label{thm2}`, Remark 8: `inner_sobolevH10Vec_eq`, `h1GramMatrix`, `posDef_h1GramMatrix`,
+Section 4.2.2 of `sn-article.tex`:
+* Eqs. (35), (36): `IsNSForwardMixedTrajectory`, `IsNSForwardDivFreeTrajectory`,
+  `isNSForwardDivFreeTrajectory_iff_exists_mixed`.
+* Eqs. (38), (39), (41): `IsNSAdjointMixedTrajectory`, `IsNSAdjointDivFreeTrajectory`,
+  `isNSAdjointDivFreeTrajectory_iff_exists_mixed`, `eq_of_isNSAdjointMixedTrajectory_infSup`,
+  `discreteNSGrad`, `discreteNSGrad_sub_discreteNSGrad`.
+* Theorem 8, Remark 9: `inner_sobolevH10Vec_eq`, `h1GramMatrix`, `posDef_h1GramMatrix`,
   `feExpand`, `norm_feExpand_h1_eq`, `h1ScaledSnapshotMatrix`,
   `sq_hilbertSchmidtNorm_h1ScaledSnapshotMatrix_sub`.
 
@@ -60,7 +58,7 @@ Section 4.2.2 (`\label{NGD}`) of `sn-article.tex`:
   `V_h^{div} ⊂ H¹₀(Ω)`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -175,7 +173,8 @@ private lemma exists_pressure_of_vanishes_on_divFree
 abbrev VelocityL2 (Ω : Opens (EuclideanSpace ℝ (Fin d))) :=
   PiLp 2 (fun _ : Fin d ↦ Lp ℝ 2 (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))))
 
-/-- Mixed backward Euler finite-element Navier–Stokes forward trajectory (`\label{NSeqnfor}`). -/
+/-- Mixed backward Euler finite-element Navier–Stokes forward trajectory (eq. (35)). -/
+@[expose]
 def IsNSForwardMixedTrajectory (hb : IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d))))
     (hd1 : 1 ≤ d) (hd3 : d ≤ 3) (V_h : Submodule ℝ (SobolevH10Vec Ω))
     (Q_h : Submodule ℝ (l2ZeroMeanSubmodule Ω)) (ν τ : ℝ) {n : ℕ} (u₀ : V_h)
@@ -205,8 +204,8 @@ theorem isNSForwardMixedTrajectory_iff (hb : IsBounded (Ω : Set (EuclideanSpace
               (u j.succ : SobolevH10Vec Ω) v +
             ⟪(p j : l2ZeroMeanSubmodule Ω).1, sobolevDivH10L v⟫_ℝ = f j v := Iff.rfl
 
-/-- Discretely divergence-free backward Euler Navier–Stokes forward trajectory
-(`\label{NSeqnfordv}`). -/
+/-- Discretely divergence-free backward Euler Navier–Stokes forward trajectory (eq. (36)). -/
+@[expose]
 def IsNSForwardDivFreeTrajectory (hb : IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d))))
     (hd1 : 1 ≤ d) (hd3 : d ≤ 3) (V_h : Submodule ℝ (SobolevH10Vec Ω))
     (Q_h : Submodule ℝ (l2ZeroMeanSubmodule Ω)) (ν τ : ℝ) {n : ℕ} (u₀ : V_h)
@@ -288,8 +287,9 @@ theorem isNSForwardDivFreeTrajectory_iff_exists_mixed
   refine ⟨fun j ↦ (hstep j).choose, h.1, h.2.1, fun j v hv ↦ ?_⟩
   exact eq_add_of_sub_eq ((hstep j).choose_spec ⟨v, hv⟩)
 
-/-- Mixed backward Euler Navier–Stokes adjoint trajectory (`\label{NSeqnback}` / `\label{NSApp}`)
+/-- Mixed backward Euler Navier–Stokes adjoint trajectory (eq. (38) / eq. (41))
 driven by forward data `uFwd : Fin n → SobolevH10Vec Ω` and target `uHat`. -/
+@[expose]
 def IsNSAdjointMixedTrajectory (hb : IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d))))
     (hd1 : 1 ≤ d) (hd3 : d ≤ 3) (V_h : Submodule ℝ (SobolevH10Vec Ω))
     (Q_h : Submodule ℝ (l2ZeroMeanSubmodule Ω)) (ν τ : ℝ) {n : ℕ}
@@ -327,6 +327,7 @@ theorem isNSAdjointMixedTrajectory_iff (hb : IsBounded (Ω : Set (EuclideanSpace
 
 /-- Discretely divergence-free backward Euler Navier–Stokes adjoint trajectory tested on
 `V_h^{div}`. -/
+@[expose]
 def IsNSAdjointDivFreeTrajectory (hb : IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d))))
     (hd1 : 1 ≤ d) (hd3 : d ≤ 3) (V_h : Submodule ℝ (SobolevH10Vec Ω))
     (Q_h : Submodule ℝ (l2ZeroMeanSubmodule Ω)) (ν τ : ℝ) {n : ℕ}
@@ -445,7 +446,8 @@ theorem eq_of_isNSAdjointMixedTrajectory_infSup
   exact Subtype.ext (sub_eq_zero.mp hzero)
 
 /-- Discrete Navier–Stokes data-assimilation gradient `\nabla J(u_{0,h}) = -u_h^{*0} + γ u_{0,h}`
-(`\label{NSeqngradient}`) represented in `L²(Ω; ℝ^d)`. -/
+(eq. (39)) represented in `L²(Ω; ℝ^d)`. -/
+@[expose]
 def discreteNSGrad (γ : ℝ) (u₀ : VelocityL2 Ω) (uStar0 : SobolevH10Vec Ω) : VelocityL2 Ω :=
   -sobolevH10VecValueL uStar0 + γ • u₀
 
@@ -469,7 +471,7 @@ section H1GramAndSnapshot
 variable {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d))}
 
 /-- Inner-product decomposition on `H¹₀(Ω; ℝ^d)`:
-`⟪u, v⟫_{H¹} = ⟪u, v⟫_{L²} + ⟪∇u, ∇v⟫_{L²}` (Remark 8). -/
+`⟪u, v⟫_{H¹} = ⟪u, v⟫_{L²} + ⟪∇u, ∇v⟫_{L²}` (Remark 9). -/
 theorem inner_sobolevH10Vec_eq (u v : SobolevH10Vec Ω) :
     ⟪u, v⟫_ℝ =
       ⟪sobolevH10VecValueL u, sobolevH10VecValueL v⟫_ℝ +
@@ -477,8 +479,8 @@ theorem inner_sobolevH10Vec_eq (u v : SobolevH10Vec Ω) :
   inner_sum_eq_self_add_of_sq (valLM Ω) (gradLM Ω) norm_sobolevH10Vec_sq_eq u v
 
 /-- The `H¹(Ω)` finite-element weight matrix `M` induced by a finite-element basis `φ`
-(`M_{ij} = ⟪φ_i, φ_j⟫_{H¹(Ω)}`, Remark 8). -/
-def h1GramMatrix {V_h : Submodule ℝ (SobolevH10Vec Ω)} {m : ℕ}
+(`M_{ij} = ⟪φ_i, φ_j⟫_{H¹(Ω)}`, Remark 9). -/
+@[expose] def h1GramMatrix {V_h : Submodule ℝ (SobolevH10Vec Ω)} {m : ℕ}
     (φ : Module.Basis (Fin m) ℝ V_h) : Matrix (Fin m) (Fin m) ℝ :=
   gramMatrix fun i ↦ (φ i : SobolevH10Vec Ω)
 
@@ -503,7 +505,7 @@ theorem posDef_h1GramMatrix {V_h : Submodule ℝ (SobolevH10Vec Ω)} {m : ℕ}
   posDef_gramMatrix (φ.linearIndependent.map' V_h.subtype (Submodule.ker_subtype V_h))
 
 /-- Finite-element basis expansion `∑ i, c_i • φ_i` in `V_h`. -/
-def feExpand {V_h : Submodule ℝ (SobolevH10Vec Ω)} {m : ℕ}
+@[expose] def feExpand {V_h : Submodule ℝ (SobolevH10Vec Ω)} {m : ℕ}
     (φ : Module.Basis (Fin m) ℝ V_h) (c : Fin m → ℝ) : V_h := ∑ i : Fin m, c i • φ i
 
 theorem feExpand_def {V_h : Submodule ℝ (SobolevH10Vec Ω)} {m : ℕ}
@@ -555,8 +557,8 @@ theorem norm_feExpand_h1_eq {V_h : Submodule ℝ (SobolevH10Vec Ω)} {m : ℕ}
         (fun i ↦ (φ i : SobolevH10Vec Ω)) rfl c)
   exact (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp hsq
 
-/-- Time-scaled snapshot matrix `U = [√τ v¹ ... √τ vⁿ] ∈ ℝ^{m × n}` (`\label{thm2}`). -/
-def h1ScaledSnapshotMatrix {m n : ℕ} (τ : ℝ) (uVec : Fin n → Fin m → ℝ) :
+/-- Time-scaled snapshot matrix `U = [√τ v¹ ... √τ vⁿ] ∈ ℝ^{m × n}` (Theorem 8). -/
+@[expose] def h1ScaledSnapshotMatrix {m n : ℕ} (τ : ℝ) (uVec : Fin n → Fin m → ℝ) :
     Matrix (Fin m) (Fin n) ℝ :=
   Matrix.of fun i j ↦ Real.sqrt τ * uVec j i
 

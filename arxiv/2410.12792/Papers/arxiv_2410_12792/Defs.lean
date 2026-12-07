@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luis David Rivera, "A convergence not
-   metrizable", arXiv:2410.12792 (v1), https://arxiv.org/abs/2410.12792v1. Original paper
+   metrizable", arXiv:2410.12792 (v2), https://arxiv.org/abs/2410.12792v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Topology.Separation.Basic
 # Strongly Second Countable Spaces and Path-Component Hypotheses
 
 This module formalizes the foundational definitions and domain examples from Luis David Rivera,
-*A convergence not metrizable* (`arXiv:2410.12792v1`):
+*A convergence not metrizable* (`arXiv:2410.12792v2`):
 
 1. **Strongly second countable spaces (`IsStronglySecondCountable`)**: topological (in particular,
    metric) spaces admitting a countable dense subset whose complement is also dense.

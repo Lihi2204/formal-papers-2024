@@ -26,15 +26,10 @@ import Mathlib.Tactic.Ring
 Formalization of Lemma 1 and Corollary 2 from Section 3.1 and Appendix A of Bubel et al.,
 "Cubature-based uncertainty estimation for nonlinear regression models" (`arXiv:2409.08756v1`):
 
-1. **Exact least-squares estimator
-   (`lm:least-squares-estimator-toy-example-multivariate`,
-   `\eqref{eq:multivariatetoymodelexactestimator}`–`\eqref{eq:estimated-quadratic-model}`)**:
+1. **Exact least-squares estimator (Lemma 1, Eqs. `(55)`, `(77)`–`(78)`)**:
    `quadLsEstimate`, `isUniqueLeastSquaresEstimate_quadModel`,
    `quadModel_quadLsEstimate_eq`, and noise-free consistency `quadLsEstimate_stackedModel`.
-2. **Exact prediction uncertainty
-   (`cor:exact-prediction-uncertainty-toy-example-multivariate`,
-   `\eqref{eq:exact-expected-prediction-quadratic-model}`–
-   `\eqref{eq:multivariateanalyticalmodelvariance}`)**:
+2. **Exact prediction uncertainty (Corollary 2, Eqs. `(56)`, `(90)`–`(91)`)**:
    `exact_expectedPrediction_quadModel`, `exact_predictionUncertainty_quadModel`, and bias of the
    trained model prediction (`biased_quadModel_prediction_of_ne`).
 
@@ -47,9 +42,7 @@ Formalization of Lemma 1 and Corollary 2 from Section 3.1 and Appendix A of Bube
 
 ## Source correspondence
 
-- `text.tex`, Section 3.1
-  (`\eqref{eq:multivariatetoymodelexactestimator}`–
-   `\eqref{eq:multivariateanalyticalmodelvariance}`).
+- `text.tex`, Section 3.1 (Eqs. `(55)`–`(56)`).
 - `appendix.tex`, Lemma 1 and Corollary 2.
 
 ## Formalization Notes
@@ -57,7 +50,7 @@ Formalization of Lemma 1 and Corollary 2 from Section 3.1 and Appendix A of Bube
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -69,9 +62,8 @@ namespace Papers.arxiv_2409_08756
 /-! ### 1. Exact Least-Squares Estimator for the Generic Quadratic Model (Lemma 1) -/
 
 /-- Closed-form least-squares estimator $\hat{\theta}_f(\tilde{x}, \tilde{y})$ for the generic
-quadratic model on an orthogonal corner design
-(`\eqref{eq:multivariatetoymodelexactestimator}`, `\eqref{eq:ls-estimator-quadratic-model}`). -/
-def quadLsEstimate {n dx : ℕ} (α β : Fin dx → ℝ) (xDesign : Fin n → Fin dx → ℝ)
+quadratic model on an orthogonal corner design (Eqs. `(55)`, `(77)`). -/
+@[expose] def quadLsEstimate {n dx : ℕ} (α β : Fin dx → ℝ) (xDesign : Fin n → Fin dx → ℝ)
     (y : EuclideanSpace ℝ (Fin n)) : Fin (dx + 1) → ℝ :=
   Fin.cases
     ((1 / (n : ℝ)) * ∑ i : Fin n, y i -
@@ -310,7 +302,7 @@ theorem isUniqueLeastSquaresEstimate_quadModel {n dx : ℕ} (hn : 0 < n)
     linarith
 
 /-- **Lemma 1 (Part II)**: Explicit formula for the estimated quadratic model
-$f(x, \hat{\theta}_f(\tilde{x}, \tilde{y}))$ (`\eqref{eq:estimated-quadratic-model}`). -/
+$f(x, \hat{\theta}_f(\tilde{x}, \tilde{y}))$ (Eq. `(78)`). -/
 theorem quadModel_quadLsEstimate_eq {n dx : ℕ} (hn : 0 < n)
     {α : Fin dx → ℝ} (hα : ∀ k, α k ≠ 0) (β : Fin dx → ℝ)
     (xDesign : Fin n → Fin dx → ℝ) (y : EuclideanSpace ℝ (Fin n)) (x : Fin dx → ℝ) :
@@ -346,7 +338,7 @@ theorem quadModel_quadLsEstimate_eq {n dx : ℕ} (hn : 0 < n)
     exact Finset.sum_congr rfl fun k _ ↦ h2 k
   linarith
 
-/-- Noise-free consistency (`\eqref{eq:hat-theta-equals-true-theta}`):
+/-- Noise-free consistency (Eq. `(92)`):
 $\hat{\theta}_f(\tilde{x}, \tilde{f}(\tilde{x}, \theta^*)) = \theta^*$. -/
 theorem quadLsEstimate_stackedModel {n dx : ℕ} (hn : 0 < n)
     {α : Fin dx → ℝ} (hα : ∀ k, α k ≠ 0) (β : Fin dx → ℝ)
@@ -366,7 +358,7 @@ theorem quadLsEstimate_stackedModel {n dx : ℕ} (hn : 0 < n)
 
 /-! ### 2. Exact Expected Prediction and Prediction Uncertainty (Corollary 2) -/
 
-/-- Exact perturbation expansion (`\eqref{eq:exact-prediction-uncertainty-step3.1}`) of
+/-- Exact perturbation expansion (Eq. `(95)`) of
 $f(x, \hat{\theta}_f(\tilde{x}, \tilde{y}^* + z))$ as a quadratic polynomial in the noise
 $z \in \mathbb{R}^n$:
 $f(x, \theta^*) + A(z) + B(x, z) + C(x, z)$. -/
@@ -730,7 +722,7 @@ private lemma integral_corner_prod_four_isotropicGaussian {n dx : ℕ} (σ : ℝ
 /-- **Corollary 2 (Part I)**: Exact closed-form expected prediction
 $\mu_{\tilde{x}}(x) = f(x, \theta^*) +
 \frac{\sigma^2}{2n} \sum_{k=1}^{d_x} \frac{\beta_k}{\alpha_k^2}(x_k^2 - 1)$
-(`\eqref{eq:exact-expected-prediction-quadratic-model}`). -/
+(Eq. `(90)`). -/
 theorem exact_expectedPrediction_quadModel {n dx : ℕ} (hn : 0 < n)
     {α : Fin dx → ℝ} (hα : ∀ k, α k ≠ 0) (β : Fin dx → ℝ)
     {xDesign : Fin n → Fin dx → ℝ} (hxD : IsOrthogonalCornerDesign xDesign)
@@ -848,8 +840,7 @@ theorem exact_expectedPrediction_quadModel {n dx : ℕ} (hn : 0 < n)
 $V_{\tilde{x}}(x) = \frac{\sigma^2}{n}\left(1 + \sum_{k=1}^{d_x}
 \left(x_k + \frac{\beta_k}{\alpha_k}(x_k^2 - 1)\theta^*_k\right)^2\right)
 + \frac{\sigma^4}{2n^2}\sum_{k=1}^{d_x} \frac{\beta_k^2}{\alpha_k^4}(x_k^2 - 1)^2$
-(`\eqref{eq:multivariateanalyticalmodelvariance}`,
-`\eqref{eq:exact-prediction-uncertainty-quadratic-model}`). -/
+(Eqs. `(56)`, `(91)`). -/
 theorem exact_predictionUncertainty_quadModel {n dx : ℕ} (hn : 0 < n)
     {α : Fin dx → ℝ} (hα : ∀ k, α k ≠ 0) (β : Fin dx → ℝ)
     {xDesign : Fin n → Fin dx → ℝ} (hxD : IsOrthogonalCornerDesign xDesign)

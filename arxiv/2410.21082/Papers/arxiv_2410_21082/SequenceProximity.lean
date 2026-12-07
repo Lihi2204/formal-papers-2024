@@ -42,7 +42,7 @@ Formalization of Remark `rem1` and Section 2 of R. Arnau, E. A. Sánchez Pérez,
   $k$-norming on finite molecules, $D_{p,wc} \le k \, D^S_{p,cc}$ for all $1 \le p$.
 -/
 
-@[expose] public section
+public section
 
 open scoped ENNReal NNReal
 
@@ -52,6 +52,7 @@ section PointedLipBall
 
 /-- The closed unit ball $B_{M^\#}$ of the pointed Lipschitz dual $\mathrm{Lip}_0(M)$ with
 basepoint $z \in M$, consisting of $1$-Lipschitz real functions vanishing at $z$. -/
+@[expose]
 def PointedLipUnitBall (M : Type*) [PseudoMetricSpace M] (z : M) : Type _ :=
   {f : M → ℝ // LipschitzWith 1 f ∧ f z = 0}
 
@@ -59,6 +60,7 @@ variable {M : Type*} [PseudoMetricSpace M]
 
 /-- The pointed distance-difference functional $f_y(x) = d(x, y) - d(y, z)$ viewed as an element
 of `PointedLipUnitBall M z`. -/
+@[expose]
 def distDiffBallElement (z y : M) : PointedLipUnitBall M z :=
   ⟨distDiffFunc z y, lipschitzWith_distDiffFunc z y, distDiffFunc_base z y⟩
 
@@ -82,6 +84,7 @@ theorem sSup_abs_distDiffFunc_sub (z x₁ x₂ : M) :
 
 /-- Pairing of a finitely supported $0$-chain (molecule) $\gamma \in \mathbb{R}^{(M)}$ with a real
 function $f : M \to \mathbb{R}$, given by $\langle \gamma, f \rangle = \sum_{x} \gamma(x) f(x)$. -/
+@[expose]
 def moleculeEval {α : Type*} (γ : α →₀ ℝ) (f : α → ℝ) : ℝ :=
   γ.sum fun x c ↦ c * f x
 
@@ -94,11 +97,12 @@ section DiscreteFourPointCounterexample
 
 /-- The discrete distance function on `Fin 4`, taking value $0$ on the diagonal and $1$ on
 distinct points. -/
+@[expose]
 def discreteDistFin4 (a b : Fin 4) : ℝ :=
   if a = b then 0 else 1
 
 /-- The discrete metric space structure on `Fin 4` with distance `discreteDistFin4`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def discreteMetricSpaceFin4 : MetricSpace (Fin 4) where
   dist := discreteDistFin4
   dist_self a := by simp [discreteDistFin4]
@@ -116,6 +120,7 @@ private lemma discreteFin4_dist_eq (a b : Fin 4) : dist a b = if a = b then 0 el
 
 /-- The balanced molecule
 $\gamma = \frac{1}{2}(\delta_0 - \delta_1) + \frac{1}{2}(\delta_2 - \delta_3)$ on `Fin 4`. -/
+@[expose]
 noncomputable def balancedFourPointMolecule : Fin 4 →₀ ℝ :=
   (1 / 2 : ℝ) • (Finsupp.single 0 1 - Finsupp.single 1 1) +
     (1 / 2 : ℝ) • (Finsupp.single 2 1 - Finsupp.single 3 1)
@@ -318,6 +323,7 @@ section KNorming
 if $k > 0$ and for every finite molecule $\sum_{i=1}^n \lambda_i (\delta_{x^1_i} - \delta_{x^2_i})$,
 its supremum pairing over $B_{M^\#}$ is at most $k$ times its supremum pairing over
 $\{f_y : y \in S\}$. -/
+@[expose]
 def IsKNormingDiffFuncs {M : Type*} [PseudoMetricSpace M] (z : M) (S : Set M) (k : ℝ) : Prop :=
   0 < k ∧ ∀ (n : ℕ) (x₁ x₂ : Fin n → M) (lam : Fin n → ℝ),
     sSup (Set.range fun f : PointedLipUnitBall M z ↦
@@ -327,7 +333,6 @@ def IsKNormingDiffFuncs {M : Type*} [PseudoMetricSpace M] (z : M) (S : Set M) (k
 
 variable {M : Type*} [PseudoMetricSpace M]
 
-@[simp]
 lemma isKNormingDiffFuncs_iff (z : M) (S : Set M) (k : ℝ) :
     IsKNormingDiffFuncs z S k ↔
       0 < k ∧ ∀ (n : ℕ) (x₁ x₂ : Fin n → M) (lam : Fin n → ℝ),

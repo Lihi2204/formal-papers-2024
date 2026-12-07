@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jean-François Marckert, Ludovic Morin, "The
-   Sylvester question in $\mathbb{R}^d$: convex sets with a flat floor", arXiv:2411.08456 (v1),
+   Sylvester question in $\mathbb{R}^d$: convex sets with a flat floor", arXiv:2411.08456 (v2),
    https://arxiv.org/abs/2411.08456, DOI: https://doi.org/10.1214/YY-TN. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 
 This module proves the Beta integral identity, the explicit recurrences for the 2D sequences
 `tSeq`, `qSeq`, and `pSeq`, and the `{+2, -1}` lattice-path Cycle Lemma and first-passage
-convolution identity from Section 3.2 of Marckert and Morin (`arXiv:2411.08456v1`,
+convolution identity from Section 3.2 of Marckert and Morin (`arXiv:2411.08456v2`,
 `arkiv_version.tex:730-821`).
 
 ## Main results

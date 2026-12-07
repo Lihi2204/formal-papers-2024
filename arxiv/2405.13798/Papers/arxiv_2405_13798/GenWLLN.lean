@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Tyler Bell, Avinash Mudireddy, Ivan
    Johnson-Eversoll, Soura Dasgupta, Raghu Mudumbai, "Slaves to the Law of Large Numbers: An
    Asymptotic Equipartition Property for Perplexity in Generative Language Models",
-   arXiv:2405.13798 (v1), https://arxiv.org/abs/2405.13798. Original paper copyright (c) 2025
+   arXiv:2405.13798 (v4), https://arxiv.org/abs/2405.13798. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,12 +23,12 @@ import TauCeti.Probability.Moments.Chebyshev
 import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 /-!
-# Generalized Weak Law of Large Numbers for Arbitrarily Dependent Sequences (`arXiv:2405.13798v1`)
+# Generalized Weak Law of Large Numbers for Arbitrarily Dependent Sequences (`arXiv:2405.13798v4`)
 
 Complete formalization of Appendix A (*A Generalized Law of Large Numbers for Random Variables
 with Arbitrary Dependence*, `gen_wlln.tex`) for
 *Slaves to the Law of Large Numbers: An Asymptotic Equipartition Property for Perplexity in
-Generative Language Models* (`arXiv:2405.13798v1`), verified under standard Lean axioms.
+Generative Language Models* (`arXiv:2405.13798v4`), verified under standard Lean axioms.
 
 ## Main declarations
 
@@ -60,7 +60,7 @@ Generative Language Models* (`arXiv:2405.13798v1`), verified under standard Lean
     `condVarSeq_eq_sub_sq`,
     `condExp_seqProcess_ae_eq`, `condVar_seqProcess_ae_eq`, `abs_condMean_le_of_bdd`,
     `condVarSeq_le_sq_of_bdd`.
-  - Partial sums and martingale structure (`\label{eq:meansum}`, `gen_wlln.tex:47`):
+  - Partial sums and martingale structure (Equation (31), `gen_wlln.tex:44-47`):
     `partialSum`, `condMeanSum`, `integral_seqProcess_eq_integral_condMean`,
     `integral_partialSum_eq_integral_condMeanSum`,
     `isMartingaleDifference_seqProcess_sub_condMean`, `martingale_partialSum_sub_condMeanSum`.
@@ -74,7 +74,7 @@ Generative Language Models* (`arXiv:2405.13798v1`), verified under standard Lean
     `tendstoInMeasure_partialSum_sub_condMeanSum_of_bdd`,
     `tendsto_prob_partialSum_sub_condMeanSum_of_condVar_bdd`,
     `tendstoInMeasure_partialSum_sub_condMeanSum_of_condVar_bdd`.
-  - Proposition A.3:
+  - Proposition A.1:
     `tendstoInMeasure_partialSum_of_bdd`, `tendsto_prob_partialSum_of_bdd`,
     `tendstoInMeasure_partialSum_of_ae_bdd`, `tendsto_prob_partialSum_of_ae_bdd`,
     `tendstoInMeasure_partialSum_of_condVar_bdd`, `tendsto_prob_partialSum_of_condVar_bdd`,

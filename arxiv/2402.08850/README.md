@@ -1,11 +1,13 @@
 # Simultaneous Diophantine Approximation with a Divisibility Condition (`arXiv:2402.08850`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: Simultaneous Diophantine approximation with a divisibility condition
 - **Author**: Bernard de Mathan
 - **Journal**: Journal de Théorie des Nombres de Bordeaux (2025-03-31)
-- **Identifiers**: `arXiv:2402.08850` (<https://arxiv.org/abs/2402.08850>), DOI `10.5802/jtnb.1303` (<https://doi.org/10.5802/jtnb.1303>)
+- **Identifiers**: `arXiv:2402.08850v1` (<https://arxiv.org/abs/2402.08850>), DOI `10.5802/jtnb.1303` (<https://doi.org/10.5802/jtnb.1303>)
 - **Source copyright & license**: Original paper copyright (c) 2025 the author(s), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (full legal text: <https://creativecommons.org/licenses/by/4.0/legalcode>), provided without warranties (Section 5 of CC BY 4.0).
 - **Adaptation & non-endorsement notice**: This Lean 4 formalization is an AI-generated adaptation translating the paper's definitions, lemmas, propositions, theorems, and proofs into Lean 4. No endorsement by the original author is implied.
 

@@ -1,10 +1,12 @@
-# Counting Rational Maps on $\mathbb{P}^1$ with Prescribed Local Conditions (`arXiv:2408.15648v5`)
+# Counting Rational Maps on $\mathbb{P}^1$ with Prescribed Local Conditions (`arXiv:2408.15648v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-Source version formalized: Khoa D. Nguyen and Anwesh Ray, *"Counting rational maps on $\mathbb{P}^1$ with prescribed local conditions"*, `arXiv:2408.15648v5` (`v5_Submitted.tex`), DOI `10.1007/s40993-026-00703-8`, *Res. Number Theory* 12, No. 12 (2026).
+Source version formalized: Khoa D. Nguyen and Anwesh Ray, *"Counting rational maps on $\mathbb{P}^1$ with prescribed local conditions"*, `arXiv:2408.15648v3` (`v5_Submitted.tex`), DOI `10.1007/s40993-026-00703-8`, *Res. Number Theory* 12, No. 12 (2026).
 
-During formalization in Lean 4, three localized statement discrepancies in `arXiv:2408.15648v5` were identified, verified with compiling counterexamples in `namespace Papers.arxiv_2408_15648`, and repaired without affecting the main results (Theorems A, B, and C):
+During formalization in Lean 4, three localized statement discrepancies in `arXiv:2408.15648v3` were identified, verified with compiling counterexamples in `namespace Papers.arxiv_2408_15648`, and repaired without affecting the main results (Theorems A, B, and C):
 
 1. **Reduction modulo composite integers (`v5_Submitted.tex:485`, Section 3.1)**
    - *Source text*: For a point $Q = (A_0, \dots, A_d, B_0, \dots, B_d) \in \mathbb{P}^{2d+1}(\mathbb{Q})$ written in normalized primitive integer coordinates (`Notation 2.2`, $\gcd(A_0, \dots, A_d, B_0, \dots, B_d) = 1$) and an arbitrary natural number $N \ge 2$, the reduction $Q_N$ modulo $N$ is stated to lie in $\mathbb{P}^{2d+1}(\mathbb{Z}/N\mathbb{Z})$, defined at `v5_Submitted.tex:475` as tuples in $(\mathbb{Z}/N\mathbb{Z})^{2d+2}$ having at least one unit coordinate modulo $(\mathbb{Z}/N\mathbb{Z})^\times$.
@@ -28,14 +30,14 @@ During formalization in Lean 4, three localized statement discrepancies in `arXi
 - **Title**: *Counting rational maps on $\mathbb{P}^1$ with prescribed local conditions*
 - **Author(s)**: Khoa D. Nguyen, Anwesh Ray
 - **Copyright**: Copyright © 2026 Khoa D. Nguyen, Anwesh Ray (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2408.15648 (`arXiv:2408.15648v5`); DOI: https://doi.org/10.1007/s40993-026-00703-8; *Res. Number Theory* Vol. 12, No. 12 (2026).
+- **Source**: https://arxiv.org/abs/2408.15648 (`arXiv:2408.15648v3`); DOI: https://doi.org/10.1007/s40993-026-00703-8; *Res. Number Theory* Vol. 12, No. 12 (2026).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint (`arXiv:2408.15648v5`). No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint (`arXiv:2408.15648v3`). No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All definitions, lemmas, propositions, theorems, and corollaries of `arXiv:2408.15648v5` (`v5_Submitted.tex`) are formalized in `namespace Papers.arxiv_2408_15648` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero external megatheorem axioms and zero open-conjecture hypotheses. Three localized statement discrepancies in `arXiv:2408.15648v5` are documented with compiling counterexamples and repairs in `## Formalization Notes`.
+All definitions, lemmas, propositions, theorems, and corollaries of `arXiv:2408.15648v3` (`v5_Submitted.tex`) are formalized in `namespace Papers.arxiv_2408_15648` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero external megatheorem axioms and zero open-conjecture hypotheses. Three localized statement discrepancies in `arXiv:2408.15648v3` are documented with compiling counterexamples and repairs in `## Formalization Notes`.
 
 ## Mathematical Overview & Main Results
 

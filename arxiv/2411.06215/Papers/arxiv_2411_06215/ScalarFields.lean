@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
    Peter Grindrod and Ka Man Yim, "Dynamical Systems On Generalised Klein Bottles",
-   arXiv:2411.06215 (v1), https://arxiv.org/abs/2411.06215. Original paper copyright (c) 2024
+   arXiv:2411.06215 (v2), https://arxiv.org/abs/2411.06215. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import TauCeti.Analysis.Fourier.Monomial
 # Fourier Theory and Explicit Mode Bases of Scalar Fields on Generalised Klein Bottles
 
 Appendix A of Peter Grindrod and Ka Man Yim, *Dynamical Systems On Generalised Klein Bottles*
-(`arXiv:2411.06215v1`): general scalar symmetry and split-frequency dual Fourier operators
+(`arXiv:2411.06215v2`): general scalar symmetry and split-frequency dual Fourier operators
 (`kleinScalarSymmetryOp`, `kleinDualScalarOp`), standard Klein bottle $\mathbb{K}(1, 1, (1))$
 (`stdKleinCoeffBasis`, `stdKleinTrigBasis`, `not_linearIndependent_stdKleinCoeffGen`),
 transpose-and-flip (`transposeFlipMatrix9`, `transposeFlipKerBasis`,
@@ -51,10 +51,9 @@ transpose-and-flip (`transposeFlipMatrix9`, `transposeFlipKerBasis`,
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2411.06215v1`, Appendix A
-`\label{appA}`):
-* Scalar symmetry and dual Fourier operators (`\label{eq:operator_scalar}`,
-  `\label{eq:dual_operator_scalar}`, `lines 575–584`): `kleinScalarSymmetryOp`,
+Anchored to `main.tex` (`arXiv:2411.06215v2`, Appendix A):
+* Scalar symmetry and dual Fourier operators (Eqs. (28)–(29),
+  `lines 575–584`): `kleinScalarSymmetryOp`,
   `mem_ker_kleinScalarSymmetryOp_iff_exists_torusPullback`, `kleinDualScalarOp`,
   `exists_continuous_torusToKlein_iff_mFourierCoeff_mem_ker`,
   `kleinScalarSymmetryOp_invKleinFourierFinsupp`, `contMDiff_torusDescend_invKleinFourierFinsupp`,
@@ -62,7 +61,7 @@ Anchored to `main.tex` (`arXiv:2411.06215v1`, Appendix A
 * Standard Klein bottle example (`lines 587–614`): `stdKleinDualScalarOp_apply_eq`,
   `mem_ker_stdKleinDualScalarOp_iff`, `span_range_stdKleinCoeffGen`, `stdKleinCoeffBasis`,
   `span_range_stdKleinTrigGen`, `stdKleinTrigBasis`, `stdKleinTrigGen_deck_invariant`.
-* Transpose-and-flip example (`\label{eq:orbits_flip_action}`, `\label{fig:orbits_flip}`,
+* Transpose-and-flip example (Eq. (36), Figure 9,
   `lines 615–671`): `transposeFlipTwist`, `transposeFlipOrbit_zero`, `transposeFlipOrbit_diagSame`,
   `transposeFlipOrbit_diagOpp`, `transposeFlipOrbit_axes`, `transposeFlipMatrix9`,
   `kleinDualScalarOp_transposeFlip_eq_matrix`, `mulVec_transposeFlipMatrix9_eq_zero_iff`,

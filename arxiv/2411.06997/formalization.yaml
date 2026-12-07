@@ -15,16 +15,17 @@ sources:
       - "Maurizio Ceseri"
       - "Roberto Natalini"
       - "Mario Pezzella"
-    id: "https://arxiv.org/abs/2411.06997v2"
+    id: "https://arxiv.org/abs/2411.06997v1"
     type: "article"
     relationship: "formalizes"
     license: "CC-BY-4.0"
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2024
-    url: "https://arxiv.org/abs/2411.06997v2"
+    url: "https://arxiv.org/abs/2411.06997v1"
     source_category: "arxiv"
-    arxiv: "2411.06997v2"
+    arxiv: "2411.06997"
+    arxiv_version: "v1"
     submitted_date: "2024-11-11"
     updated_date: "2025-11-24"
     doi: "10.1137/24M1709704"
@@ -52,9 +53,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

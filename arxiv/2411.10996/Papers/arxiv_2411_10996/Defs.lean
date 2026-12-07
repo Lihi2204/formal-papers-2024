@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xinyu Mao, Guangxu Yang, Jiapeng Zhang,
    "Gadgetless Lifting Beats Round Elimination: Improved Lower Bounds for Pointer Chasing",
-   arXiv:2411.10996, https://arxiv.org/abs/2411.10996. Original paper copyright (c) 2024 the
+   arXiv:2411.10996 (v1), https://arxiv.org/abs/2411.10996. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -39,8 +39,9 @@ Definitions and preliminary results from Sections 1–2 and Appendix A of Mao, Y
 2. **Definitions 2.1–2.2, Lemma 2.3, and Appendix A**: min-entropy `minEntropy`, min-entropy
    deficiency `minEntropyDeficiency`, `γ`-density `IsGammaDense`, full density-restoring partitions
    `lemma_density_restoring_partition` and `greedy_density_restoring_partition` (keeping `J` fixed
-   across iterations, plus `mutated_J_violates_density_restoring` witnessing why mutating
-   `J := J \ I_i` in the `appendix.tex:30` loop body would violate density on `J \ I_i`).
+   across iterations, plus `mutated_J_violates_density_restoring` and
+   `mutated_J_two_step_violates_density_restoring` witnessing why mutating `J := J \ I_i` in the
+   `appendix.tex:30` loop body would violate density on `J \ I_i`).
 3. **Fact 2.4 (`fact_internal_vertex_rectangle`) and communication/round complexity**:
    `commComplexity`, `StartsWithAlice`, `roundComplexity`, and exact-round normalization.
 4. **Section 3 density parameter (`gammaParam`)**: numerical identities and bounds for
@@ -65,7 +66,7 @@ noncomputable def uniformPairPMF (n : ℕ) [NeZero n] : PMF (Func n × Func n) :
   have : Nonempty (Func n × Func n) := ⟨(fun _ ↦ 0, fun _ ↦ 0)⟩
   Cslib.Probability.PMF.uniformOfFintype (Func n × Func n)
 
-/-- **Definition 1.1** (`Introduction.tex:31-35`): `r`-step pointer trajectory `pt_r(f_A, f_B)`. -/
+/-- **Definition 1.1** (`Introduction.tex:8-19`): `r`-step pointer trajectory `pt_r(f_A, f_B)`. -/
 abbrev pointerAt {n : ℕ} [NeZero n] : ℕ → Func n → Func n → Fin n :=
   PaperLib.CommunicationComplexity.pointerAt
 
@@ -73,7 +74,7 @@ abbrev pointerAt {n : ℕ} [NeZero n] : ℕ → Func n → Func n → Fin n :=
 abbrev pointerParity {n : ℕ} : Fin n → Bool :=
   PaperLib.CommunicationComplexity.pointerParity
 
-/-- **Definition 1.1** (`Introduction.tex:31-35`): the Boolean `k`-step pointer chasing function
+/-- **Definition 1.1** (`Introduction.tex:8-19`): the Boolean `k`-step pointer chasing function
 `PC_k(f_A, f_B) = pt_k(f_A, f_B) mod 2`. -/
 abbrev pointerChase {n : ℕ} [NeZero n] (k : ℕ) : Func n → Func n → Bool :=
   PaperLib.CommunicationComplexity.pointerChase k
@@ -188,17 +189,17 @@ theorem protocolAccuracy_eq_one_of_forall {n : ℕ} [NeZero n] (k : ℕ)
 
 /-! ### 2. Min-Entropy Deficiency, Density, and Lemma 2.3 / Appendix A -/
 
-/-- **Definition 2.1** (`Preliminaries.tex:29-34`): min-entropy `H_∞(X)` in bits. -/
+/-- **Definition 2.1** (`Preliminaries.tex:15-25`): min-entropy `H_∞(X)` in bits. -/
 noncomputable abbrev minEntropy {α : Type*} (p : PMF α) : ℝ :=
   Cslib.Probability.PMF.minEntropy p
 
-/-- **Definition 2.1** (`Preliminaries.tex:33-34`): min-entropy deficiency
+/-- **Definition 2.1** (`Preliminaries.tex:21-24`): min-entropy deficiency
 `D_∞(X) = |J| log₂ n - H_∞(X)`. -/
 noncomputable abbrev minEntropyDeficiency {ι α : Type*} (n : ℕ) (J : Finset ι)
     (p : PMF (J → α)) : ℝ :=
   PaperLib.CommunicationComplexity.minEntropyDeficiency n J p
 
-/-- **Definition 2.2** (`Preliminaries.tex:37-42`): blockwise `γ`-density on `J → α`. -/
+/-- **Definition 2.2** (`Preliminaries.tex:29-32`): blockwise `γ`-density on `J → α`. -/
 abbrev IsGammaDense {ι α : Type*} (n : ℕ) (γ : ℝ) (J : Finset ι) (p : PMF (J → α)) : Prop :=
   PaperLib.CommunicationComplexity.IsGammaDense n γ J p
 
@@ -220,10 +221,10 @@ theorem greedy_density_restoring_partition {M n : ℕ} [NeZero n] (γ : ℝ)
       (PaperLib.CommunicationComplexity.greedyDensityPartition γ J X) :=
   PaperLib.CommunicationComplexity.isDensityRestoringPartition_greedyDensityPartition γ J X hfix
 
-/-- Concrete `M = 1, n = 2, γ = 1/2` witness for the `appendix.tex:30` loop-variable note: if the
-first iteration extracts `I_1 = {0}` (`X^1 = {fun _ ↦ 0}`) from `X = univ` on `J = {0}` and mutates
-`J` to `J \ I_1 = ∅`, then the second iteration on `X^2 = {fun _ ↦ 1}` sees empty `J` and selects
-`I_2 = ∅`, leaving `X^2` NOT `(1/2)`-dense on the original complement `J \ I_2 = {0}`. -/
+/-- Concrete `M = 1, n = 2, γ = 1/2` witness illustrating the `appendix.tex:30` loop-variable note:
+if iteration 1 has extracted `I_1 = {0}` and mutated `J` to `J_mutated = J \ I_1 = ∅`, then
+running `chooseGreedyStep (1/2) J_mutated X_2` on `X_2 = {fun _ ↦ 1}` sees empty `J_mutated` and
+selects `I_2 = ∅`, leaving `X_2` NOT `(1/2)`-dense on the original complement `J \ I_2 = {0}`. -/
 theorem mutated_J_violates_density_restoring :
     let J : Finset (Fin 1) := Finset.univ
     let I₁ : Finset (Fin 1) := Finset.univ
@@ -259,10 +260,229 @@ theorem mutated_J_violates_density_restoring :
     Real.one_lt_rpow (by norm_num) (by norm_num)
   linarith
 
+/-- Genuine two-step greedy witness (`M = 2, n = 4, γ = 1/2`) for the `appendix.tex:30`
+loop-variable note: starting from `X = {![0,0], ![0,1], ![0,2], ![1,0], ![1,1]}` on `J = {0, 1}`,
+the first piece `p₁` of `greedyDensityPartition (1/2) J X` extracts `p₁.coords = {0}` and
+`p₁.part = {![0,0], ![0,1], ![0,2]}`; if `J` is mutated to `J \ p₁.coords = {1}`, then running
+`greedyDensityPartition (1/2) (J \ p₁.coords) (X \ p₁.part)` returns a single piece with
+`coords = ∅` whose part `X \ p₁.part = {![1,0], ![1,1]}` is NOT `(1/2)`-dense on
+`J \ ∅ = {0, 1}`. -/
+theorem mutated_J_two_step_violates_density_restoring :
+    let J : Finset (Fin 2) := Finset.univ
+    let X : Finset (Fin 2 → Fin 4) := {![0, 0], ![0, 1], ![0, 2], ![1, 0], ![1, 1]}
+    let L₁ := PaperLib.CommunicationComplexity.greedyDensityPartition (1 / 2 : ℝ) J X
+    ∃ hL₁ : 0 < L₁.length,
+      let p₁ := L₁[0]'hL₁
+      let L₂ := PaperLib.CommunicationComplexity.greedyDensityPartition (1 / 2 : ℝ)
+        (J \ p₁.coords) (X \ p₁.part)
+      p₁.coords = {0} ∧
+        p₁.part = {![0, 0], ![0, 1], ![0, 2]} ∧
+        ∃ p₂, L₂ = [p₂] ∧ p₂.coords = ∅ ∧
+          ∃ hp₂ : p₂.part.Nonempty,
+            ¬ IsGammaDense 4 (1 / 2 : ℝ) (J \ p₂.coords)
+              (PaperLib.CommunicationComplexity.flatProjPMF p₂.part hp₂ (J \ p₂.coords)) := by
+  intro J X L₁
+  have hX_ne : X.Nonempty := ⟨![0, 0], by simp [X]⟩
+  have hX_card : #X = 5 := by decide
+  have hp := PaperLib.CommunicationComplexity.isDensityRestoringPartition_greedyDensityPartition
+    (1 / 2 : ℝ) J X fun _ _ _ _ i hi ↦ absurd (Finset.mem_univ i) hi
+  have hL₁ : 0 < L₁.length := by
+    by_contra h0
+    have hlen : L₁.length = 0 := by omega
+    have hsum := PaperLib.CommunicationComplexity.sum_card_part_eq hp
+    simp only [L₁] at hlen
+    rw [Finset.sum_eq_zero (fun i _ ↦ absurd i.isLt (by omega))] at hsum
+    omega
+  refine ⟨hL₁, ?_⟩
+  dsimp only
+  set p₁ := L₁[0]'hL₁
+  have hp₁_ne : p₁.part.Nonempty := hp.part_nonempty ⟨0, hL₁⟩
+  have hp₁_sub : p₁.part ⊆ X := hp.part_subset ⟨0, hL₁⟩
+  have hp₁_coords : p₁.coords ⊆ J := hp.coords_subset ⟨0, hL₁⟩
+  have hp₁_fix : ∀ x ∈ p₁.part, ∀ j ∈ p₁.coords, x j = p₁.assign j :=
+    hp.fixed_on_coords ⟨0, hL₁⟩
+  have hp₁_dense : IsGammaDense 4 (1 / 2 : ℝ) (J \ p₁.coords)
+      (PaperLib.CommunicationComplexity.flatProjPMF p₁.part hp₁_ne (J \ p₁.coords)) :=
+    hp.dense_sdiff ⟨0, hL₁⟩
+  have hp₁_def : minEntropyDeficiency 4 (J \ p₁.coords)
+        (PaperLib.CommunicationComplexity.flatProjPMF p₁.part hp₁_ne (J \ p₁.coords)) ≤
+      minEntropyDeficiency 4 J (PaperLib.CommunicationComplexity.flatProjPMF X hX_ne J) -
+        (1 - 1 / 2 : ℝ) * Real.logb 2 4 * #p₁.coords +
+      Real.logb 2 ((#X : ℝ) / ∑ j : Fin L₁.length with ⟨0, hL₁⟩ ≤ j, #((L₁[j]).part)) :=
+    hp.deficiency_le hX_ne ⟨0, hL₁⟩
+  have : NeZero L₁.length := ⟨Nat.ne_of_gt hL₁⟩
+  have htail : (∑ j : Fin L₁.length with ⟨0, hL₁⟩ ≤ j, #((L₁[j]).part)) = #X := by
+    have hfilt : (Finset.univ.filter fun j : Fin L₁.length ↦ (⟨0, hL₁⟩ : Fin L₁.length) ≤ j) =
+        Finset.univ := by
+      ext j
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and, iff_true]
+      exact Fin.zero_le j
+    rw [hfilt]
+    exact PaperLib.CommunicationComplexity.sum_card_part_eq hp
+  have hlog4 : Real.logb 2 (4 : ℝ) = 2 := by
+    rw [show (4 : ℝ) = 2 ^ (2 : ℕ) by norm_num, Real.logb_pow]
+    norm_num
+  have hfix_compl : ∀ x ∈ p₁.part, ∀ y ∈ p₁.part, ∀ i ∉ J \ p₁.coords, x i = y i := by
+    intro x hx y hy i hi
+    have hi' : i ∈ p₁.coords := by
+      simpa [J, Finset.mem_sdiff] using hi
+    exact (hp₁_fix x hx i hi').trans (hp₁_fix y hy i hi').symm
+  dsimp only [minEntropyDeficiency] at hp₁_def
+  have hJ_card : #J = 2 := by decide
+  have hcard_sdiff : #(J \ p₁.coords) = 2 - #p₁.coords := by
+    rw [Finset.card_sdiff_of_subset hp₁_coords, hJ_card]
+  have hle_coords : #p₁.coords ≤ 2 := by
+    calc #p₁.coords ≤ #J := Finset.card_le_card hp₁_coords
+      _ = 2 := hJ_card
+  rw [htail, hX_card, div_self (by norm_num), Real.logb_one, add_zero,
+    PaperLib.CommunicationComplexity.minEntropyDeficiency_flatProjPMF_of_fixed_compl 4 hp₁_ne
+      hfix_compl,
+    PaperLib.CommunicationComplexity.minEntropyDeficiency_flatProjPMF_of_fixed_compl 4 hX_ne
+      (fun _ _ _ _ i hi ↦ absurd (Finset.mem_univ i) hi),
+    hX_card, hcard_sdiff, hJ_card, Nat.cast_sub hle_coords] at hp₁_def
+  norm_num at hp₁_def
+  rw [hlog4] at hp₁_def
+  have hlog_le : Real.logb 2 (5 : ℝ) ≤ Real.logb 2 (#p₁.part) + (#p₁.coords : ℝ) := by
+    linarith
+  have hp₁_pos : (0 : ℝ) < #p₁.part := Nat.cast_pos.mpr (Finset.card_pos.mpr hp₁_ne)
+  have hpow_eq : (#p₁.coords : ℝ) = Real.logb 2 ((2 : ℝ) ^ (#p₁.coords : ℕ)) := by
+    rw [Real.logb_pow]
+    norm_num
+  rw [hpow_eq, ← Real.logb_mul hp₁_pos.ne' (by positivity)] at hlog_le
+  have hnat_bound : 5 ≤ #p₁.part * 2 ^ #p₁.coords := by
+    by_contra hlt
+    have hlt_real : ((#p₁.part : ℝ) * (2 : ℝ) ^ #p₁.coords) < (5 : ℝ) := by
+      exact_mod_cast (by omega : #p₁.part * 2 ^ #p₁.coords < 5)
+    have hlog_lt := Real.logb_lt_logb (b := (2 : ℝ)) (by norm_num) (by positivity) hlt_real
+    linarith
+  have hcard_le_one : ∀ a : Fin 4, #(X.filter fun x : Fin 2 → Fin 4 ↦ x 1 = a) ≤ 2 := by
+    intro a; fin_cases a <;> decide
+  have hcard_le_zero : ∀ a : Fin 4, a ≠ 0 →
+      #(X.filter fun x : Fin 2 → Fin 4 ↦ x 0 = a) ≤ 2 := by
+    intro a ha
+    fin_cases a
+    · exact absurd rfl ha
+    · decide
+    · decide
+    · decide
+  have hp₁_sub_eq : ∀ i ∈ p₁.coords,
+      p₁.part ⊆ X.filter fun x ↦ x i = p₁.assign i := by
+    intro i hi x hx
+    exact Finset.mem_filter.mpr ⟨hp₁_sub hx, hp₁_fix x hx i hi⟩
+  have h4pow : ((4 : ℝ) ^ (1 / 2 : ℝ)) = 2 := by
+    rw [show (4 : ℝ) = 2 ^ (2 : ℝ) by norm_num, ← Real.rpow_mul (by norm_num)]
+    norm_num
+  have hcoords_ne0 : #p₁.coords ≠ 0 := by
+    intro hc0
+    rw [Finset.card_eq_zero] at hc0
+    have hp₁_ge5 : 5 ≤ #p₁.part := by simpa [hc0] using hnat_bound
+    have hp₁_eq : p₁.part = X :=
+      Finset.eq_of_subset_of_card_le hp₁_sub (by omega)
+    rw [hc0, sdiff_empty] at hp₁_dense
+    dsimp only [IsGammaDense] at hp₁_dense
+    rw [PaperLib.CommunicationComplexity.isGammaDense_flatProjPMF_iff_isDense hp₁_ne] at hp₁_dense
+    have hviol := hp₁_dense {0} (Finset.subset_univ _) (Finset.singleton_nonempty _) ![0, 0]
+    simp only [Nat.cast_ofNat] at hviol
+    rw [hp₁_eq, hX_card, Finset.card_singleton, pow_one, h4pow] at hviol
+    have hfilt0 : #(X.filter fun x : Fin 2 → Fin 4 ↦ ∀ i ∈ ({0} : Finset (Fin 2)),
+        x i = ![0, 0] i) = 3 := by decide
+    rw [hfilt0] at hviol
+    norm_num at hviol
+  have hcoords_ne2 : #p₁.coords ≠ 2 := by
+    intro hc2
+    have hcoords_eq : p₁.coords = J :=
+      Finset.eq_of_subset_of_card_le hp₁_coords (by omega)
+    have hp₁_le1 : #p₁.part ≤ 1 := by
+      refine Finset.card_le_one.mpr fun x hx y hy ↦ ?_
+      funext i
+      have hi : i ∈ p₁.coords := hcoords_eq ▸ Finset.mem_univ i
+      exact (hp₁_fix x hx i hi).trans (hp₁_fix y hy i hi).symm
+    rw [hc2] at hnat_bound
+    omega
+  have hcoords_card1 : #p₁.coords = 1 := by omega
+  have hp₁_ge3 : 3 ≤ #p₁.part := by
+    rw [hcoords_card1, pow_one] at hnat_bound
+    omega
+  obtain ⟨c, hc⟩ := Finset.card_eq_one.mp hcoords_card1
+  have hc0 : c = 0 := by
+    fin_cases c
+    · rfl
+    · have hsub := hp₁_sub_eq 1 (by simp [hc])
+      have hle := Finset.card_le_card hsub
+      have h2 := hcard_le_one (p₁.assign 1)
+      omega
+  have hcoords_eq0 : p₁.coords = {0} := hc.trans (by rw [hc0])
+  have hass0 : p₁.assign 0 = 0 := by
+    by_contra hne
+    have hsub := hp₁_sub_eq 0 (by simp [hcoords_eq0])
+    have hle := Finset.card_le_card hsub
+    have h2 := hcard_le_zero (p₁.assign 0) hne
+    omega
+  have hX0_card : #(X.filter fun x : Fin 2 → Fin 4 ↦ x 0 = 0) = 3 := by decide
+  have hX0_eq : X.filter (fun x : Fin 2 → Fin 4 ↦ x 0 = 0) = {![0, 0], ![0, 1], ![0, 2]} := by
+    decide
+  have hsub0 : p₁.part ⊆ X.filter fun x ↦ x 0 = 0 := by
+    have h1 := hp₁_sub_eq 0 (by simp [hcoords_eq0])
+    simpa [hass0] using h1
+  have hp₁_eq_set : p₁.part = {![0, 0], ![0, 1], ![0, 2]} := by
+    rw [← hX0_eq]
+    exact Finset.eq_of_subset_of_card_le hsub0 (by omega)
+  have hJdiff : J \ p₁.coords = {1} := by
+    rw [hcoords_eq0]
+    decide
+  have hXdiff : X \ p₁.part = {![1, 0], ![1, 1]} := by
+    rw [hp₁_eq_set]
+    decide
+  have hXdiff_ne : (X \ p₁.part).Nonempty := by rw [hXdiff]; simp
+  have hno : ∀ I ⊆ J \ p₁.coords, ∀ α : Fin 2 → Fin 4,
+      ¬ Cslib.Communication.Lifting.Violates ((4 : ℝ) ^ (1 / 2 : ℝ)) (X \ p₁.part) I α := by
+    intro I hI α hv
+    rw [hJdiff, Finset.subset_singleton_iff] at hI
+    rw [hXdiff] at hv
+    dsimp only [Cslib.Communication.Lifting.Violates, Cslib.Communication.Lifting.agreeOn] at hv
+    rw [h4pow] at hv
+    have hcard2 : #({![1, 0], ![1, 1]} : Finset (Fin 2 → Fin 4)) = 2 := by decide
+    rcases hI with rfl | rfl
+    · simp only [Finset.card_empty, pow_zero, mul_one, Nat.cast_lt] at hv
+      have hle : #(({![1, 0], ![1, 1]} : Finset (Fin 2 → Fin 4)).filter
+          fun x ↦ ∀ i ∈ (∅ : Finset (Fin 2)), x i = α i) ≤
+          #({![1, 0], ![1, 1]} : Finset (Fin 2 → Fin 4)) :=
+        Finset.card_le_card (Finset.filter_subset _ _)
+      rw [hcard2] at hle
+      omega
+    · have hle1 : #(({![1, 0], ![1, 1]} : Finset (Fin 2 → Fin 4)).filter
+          fun x ↦ ∀ i ∈ ({1} : Finset (Fin 2)), x i = α i) ≤ 1 := by
+        have ha : ∀ a : Fin 4, #(({![1, 0], ![1, 1]} : Finset (Fin 2 → Fin 4)).filter
+            fun x ↦ x 1 = a) ≤ 1 := by
+          intro a; fin_cases a <;> decide
+        simpa using ha (α 1)
+      rw [Finset.card_singleton, pow_one, hcard2] at hv
+      have hnat : 2 < #(({![1, 0], ![1, 1]} : Finset (Fin 2 → Fin 4)).filter
+          fun x ↦ ∀ i ∈ ({1} : Finset (Fin 2)), x i = α i) * 2 := by
+        exact_mod_cast hv
+      omega
+  have hL₂ : PaperLib.CommunicationComplexity.greedyDensityPartition (1 / 2 : ℝ)
+      (J \ p₁.coords) (X \ p₁.part) = [⟨∅, fun _ ↦ 0, X \ p₁.part⟩] :=
+    PaperLib.CommunicationComplexity.greedyDensityPartition_eq_singleton_of_not_violates
+      (1 / 2 : ℝ) (J \ p₁.coords) hXdiff_ne hno
+  refine ⟨hcoords_eq0, hp₁_eq_set, ⟨∅, fun _ ↦ 0, X \ p₁.part⟩, hL₂, rfl, hXdiff_ne, ?_⟩
+  rw [sdiff_empty]
+  dsimp only [IsGammaDense]
+  rw [PaperLib.CommunicationComplexity.isGammaDense_flatProjPMF_iff_isDense hXdiff_ne]
+  intro hd
+  have h1 := hd {0} (Finset.subset_univ _) (Finset.singleton_nonempty _) ![1, 0]
+  simp only [Nat.cast_ofNat] at h1
+  rw [hXdiff, Finset.card_singleton, pow_one, h4pow] at h1
+  have hfilt : #(({![1, 0], ![1, 1]} : Finset (Fin 2 → Fin 4)).filter
+      fun x ↦ ∀ i ∈ ({0} : Finset (Fin 2)), x i = ![1, 0] i) = 2 := by decide
+  have hcard2 : #({![1, 0], ![1, 1]} : Finset (Fin 2 → Fin 4)) = 2 := by decide
+  rw [hfilt, hcard2] at h1
+  norm_num at h1
+
 /-! ### 3. Communication Protocols, Fact 2.4, and Round Complexity -/
 
 /-- Worst-case deterministic communication complexity `CC(Π) = depth(Π)`
-(`Preliminaries.tex:75`). -/
+(`Preliminaries.tex:82`). -/
 abbrev commComplexity {X Y Z : Type*} (prot : Protocol X Y Z) : ℕ :=
   prot.depth
 
@@ -319,7 +539,7 @@ theorem roundComplexity_comap {X' Y' X Y Z : Type*} (f : X' → X) (g : Y' → Y
     roundComplexity (Protocol.comap f g P) = roundComplexity P :=
   roundsFrom_comap f g true P
 
-/-- **Fact 2.4** (`Preliminaries.tex:78-81`): for every vertex `v` in protocol tree `Π`, the set
+/-- **Fact 2.4** (`Preliminaries.tex:78-80`): for every vertex `v` in protocol tree `Π`, the set
 `Π_v` of input pairs reaching `v` is the combinatorial rectangle `X_v × Y_v`. -/
 theorem fact_internal_vertex_rectangle {X Y Z : Type*} (prot : Protocol X Y Z) (v : List Bool) :
     {q : X × Y | PaperLib.CommunicationComplexity.reachesNode prot v q.1 q.2} =
@@ -329,7 +549,7 @@ theorem fact_internal_vertex_rectangle {X Y Z : Type*} (prot : Protocol X Y Z) (
 
 /-! ### 4. Section 3 Density Parameter `γ = 1 - 0.1 / log₂ n` and Numerical Bounds -/
 
-/-- The density threshold exponent `γ = 1 - (1 / 10) / log₂ n` (`\gammavalue`, `macros.tex:46`,
+/-- The density threshold exponent `γ = 1 - (1 / 10) / log₂ n` (`\gammavalue`, `macros.tex:23`,
 `Proof.tex:63, 94`). -/
 @[expose]
 noncomputable def gammaParam (n : ℕ) : ℝ :=

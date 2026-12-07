@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Otis Chodosh, Ian Ruohoniemi, "On
-   minimizers in the liquid drop model", arXiv:2401.04822, https://arxiv.org/abs/2401.04822.
-   Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
+   minimizers in the liquid drop model", arXiv:2401.04822v2, https://arxiv.org/abs/2401.04822.
+   Original paper copyright (c) 2024 Otis Chodosh, Ian Ruohoniemi, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,7 +17,7 @@ public import PaperLib.Geometry.SmoothBoundary.OuterMinimizing
 # Newtonian Ball Potential and Conditional Strict Outer-Minimality of Liquid-Drop Minimizers
 
 This module formalizes Sections 2 and 3 of Otis Chodosh and Ian Ruohoniemi,
-*On minimizers in the liquid drop model* (`arXiv:2401.04822`):
+*On minimizers in the liquid drop model* (`arXiv:2401.04822v2`):
 
 1. **Piecewise Newtonian potential of balls and the Riesz–Talenti bound**:
    explicit interior, exterior, and unified piecewise formulas for the Newtonian potential
@@ -75,15 +75,15 @@ This module formalizes Sections 2 and 3 of Otis Chodosh and Ian Ruohoniemi,
 ## Source correspondence
 
 * `Chodosh_Ruohoniemi_-_Liquid_Drop.tex`:
-  - Section `\label{sec:newt-pot}`, equation `\eqref{eq:Newtonian-potential}`
-  - Lemma `\label{lemm:NewtonianBall}` (`newtonianPotential_ball_eq_ite`,
+  - Section 2, Eq. (6)
+  - Lemma 2 (`newtonianPotential_ball_eq_ite`,
     `newtonianPotential_closedBall_eq_ite`, `newtonianPotential_and_coulombEnergyReal_ball`,
     `newtonianPotential_and_coulombEnergyReal_closedBall`,
     `newtonianPotential_and_coulombEnergyReal_ball_zero`,
     `newtonianPotential_and_coulombEnergyReal_closedBall_zero`)
-  - Lemma `\label{lemm:riesz-Talenti}` (`newtonianPotential_le_newtonianPotential_ball_zero`,
+  - Lemma 3 (`newtonianPotential_le_newtonianPotential_ball_zero`,
     `newtonianPotential_le_newtonianPotential_closedBall_zero`)
-  - Section `\label{sec:outer-min}`, Proposition `\label{prop:outer-min}`
+  - Section 3, Proposition 4
     (`isStrictlyOuterMinimizing_of_isLiquidDropMinimizer`,
     `isOuterMinimizing_of_isLiquidDropMinimizer`,
     `isStrictlyOuterMinimizing_of_liquidDropEnergy_eq`,
@@ -93,8 +93,7 @@ This module formalizes Sections 2 and 3 of Otis Chodosh and Ian Ruohoniemi,
 
 * **Missing finite-excess hypothesis `|Ω̂ \ Ω| < ∞` in the prose definitions of outer-minimizing
   and strictly outer-minimizing sets**
-  (`Chodosh_Ruohoniemi_-_Liquid_Drop.tex`, Section 3
-  `\label{sec:outer-min}`, line 357):
+  (`Chodosh_Ruohoniemi_-_Liquid_Drop.tex`, Section 3, line 357):
   Line 357 defines a measurable Caccioppoli set `Ω ⊆ ℝ³` to be outer-minimizing if every measurable
   `Ω̂ ⊇ Ω` satisfies `P(Ω) ≤ P(Ω̂)`, and strictly outer-minimizing if every measurable `Ω̂ ⊇ Ω` with
   `P(Ω̂) ≤ P(Ω)` satisfies `|Ω̂ \ Ω| = 0`, without restricting to finite-excess competitors

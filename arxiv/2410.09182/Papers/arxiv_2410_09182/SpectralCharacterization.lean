@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Khaled Alomar, Tatjana Chavdarova, "On the
-   Hypomonotone Class of Variational Inequalities", arXiv:2410.09182 (v1),
-   https://arxiv.org/abs/2410.09182v1. Original paper copyright (c) 2024 the author(s), licensed
+   Hypomonotone Class of Variational Inequalities", arXiv:2410.09182 (v2),
+   https://arxiv.org/abs/2410.09182v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ public import Papers.arxiv_2410_09182.Defs
 Formalization of Theorem `\label{thm:spectral}`, Lemma `\label{lem:normal-operator}`, and
 Theorem `\label{th:spe-charac-normal-operator}` (Normal Spectral Characterization Theorem) from
 Sections 3 and 4.1 of Alomar and Chavdarova, *On the Hypomonotone Class of Variational
-Inequalities* (`arXiv:2410.09182v1`).
+Inequalities* (`arXiv:2410.09182v2`).
 
 ## Main declarations
 

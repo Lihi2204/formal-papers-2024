@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julia Jansson, Ottmar Cronie, "Comparison
    of Point Process Learning and its special case Takacs-Fiksel estimation", arXiv:2405.19523
-   (v1), https://arxiv.org/abs/2405.19523. Original paper copyright (c) 2024 the author(s),
+   (v3), https://arxiv.org/abs/2405.19523. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -18,7 +18,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 # PPL-Weights and Estimators for Gibbs, Poisson, Hard-Core, and Strauss Models
 
 This module formalizes Section 4.1 (through Section 4.1.3), Section 4.2, and Appendix A.1.3–A.1.4
-of Jansson and Cronie (`arXiv:2405.19523v1`), covering general Gibbs PPL-weight representations
+of Jansson and Cronie (`arXiv:2405.19523v3`), covering general Gibbs PPL-weight representations
 (Theorem 4, `\label{thm:PPLweights}`), Poisson, hard-core (`\label{lemma:HardCore}`), and Strauss
 (`\label{lemma:Strauss}`) processes, two-sided local-stability bounds, and Section 4.2 weight
 estimators (`\label{e:WeightEst}`). Geyer saturation processes are in `GeyerModel.lean`.
@@ -53,7 +53,7 @@ estimators (`\label{e:WeightEst}`). Geyer saturation processes are in `GeyerMode
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2405.19523v1`), Section 4 (`\label{s:Gibbs}`),
+- `main.tex` (`arXiv:2405.19523v3`), Section 4 (`\label{s:Gibbs}`),
   Theorem 4 (`\label{thm:PPLweights}`), Lemma 1 (`\label{lemma:HardCore}`), Lemma 2
   (`\label{lemma:Strauss}`), `\eqref{e:WeightEst}`, and Appendix B (`\label{sec:implementation}`).
 

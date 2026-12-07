@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pedro Areias, Charles dos Santos, Rui Melicio,
    and Nuno Silvestre, "An implicit staggered algorithm for CPFEM-based analysis of aluminum",
-   arXiv:2401.15962 (v1), https://arxiv.org/abs/2401.15962. Original paper copyright (c) 2024 the
+   arXiv:2401.15962 (v2), https://arxiv.org/abs/2401.15962. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -22,7 +22,7 @@ import Mathlib.LinearAlgebra.Matrix.SchurComplement
 
 Formalization of the 3D 8-node hexahedral enhanced assumed strain (EAS) finite element formulation
 in Section 4 of Pedro Areias, Charles dos Santos, Rui Melicio, and Nuno Silvestre,
-*An implicit staggered algorithm for CPFEM-based analysis of aluminum* (`arXiv:2401.15962v1`).
+*An implicit staggered algorithm for CPFEM-based analysis of aluminum* (`arXiv:2401.15962v2`).
 
 We formalize:
 1. **Green–Lagrange strain kinematics and first variation**: symmetry, relation to the right
@@ -117,7 +117,7 @@ We formalize:
 ## Source correspondence
 
 - Section 4 (`\label{secfiniteelementformulation}`, lines 710–790 of `main_preprint.tex` in
-  `arXiv:2401.15962v1`):
+  `arXiv:2401.15962v2`):
   - `eq:edecomp` (Eq. 29): additive Green–Lagrange strain decomposition
     $\boldsymbol{E} = \boldsymbol{E}_u + \boldsymbol{E}_\alpha$, reflected in
     `internalVirtualWorkIntegrand` and `internalVirtualWorkIntegrand_eq_add`.

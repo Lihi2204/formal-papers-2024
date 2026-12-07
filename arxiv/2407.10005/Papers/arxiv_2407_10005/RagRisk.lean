@@ -33,14 +33,14 @@ RAG linear data model (`IsRagLinearData`), corresponding to `app/proof_rag.tex` 
 
 ## Source correspondence
 
-* `app/proof_rag.tex`: lines 41–105 (`\eqref{ind loss eq 1}`).
+* `app/proof_rag.tex`: lines 41–105 (Eq. (38)).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -58,20 +58,20 @@ def ragA1 (n d : ℕ) (α γ : ℝ) : ℝ :=
   α ^ 4 * n ^ 2 * (d + 4 : ℝ) + α ^ 2 * γ ^ 2 * n * (2 * n + d + 2 : ℝ)
 
 theorem ragA1_def (n d : ℕ) (α γ : ℝ) : ragA1 n d α γ =
-    α ^ 4 * n ^ 2 * (d + 4 : ℝ) + α ^ 2 * γ ^ 2 * n * (2 * n + d + 2 : ℝ) := rfl
+    α ^ 4 * n ^ 2 * (d + 4 : ℝ) + α ^ 2 * γ ^ 2 * n * (2 * n + d + 2 : ℝ) := by rfl
 
 /-- Fourth-moment scalar coefficient `A₂` of `traceN2 W` in the RAG PGD risk. -/
 def ragA2 (n d : ℕ) (α γ : ℝ) : ℝ :=
   α ^ 2 * γ ^ 2 * n * (d + 2 : ℝ) + γ ^ 4 * n * (d + n + 1 : ℝ)
 
 theorem ragA2_def (n d : ℕ) (α γ : ℝ) : ragA2 n d α γ =
-    α ^ 2 * γ ^ 2 * n * (d + 2 : ℝ) + γ ^ 4 * n * (d + n + 1 : ℝ) := rfl
+    α ^ 2 * γ ^ 2 * n * (d + 2 : ℝ) + γ ^ 4 * n * (d + n + 1 : ℝ) := by rfl
 
 /-- Linear-term scalar coefficient `A₃` of `traceN3 W` in the RAG PGD risk. -/
 def ragA3 (n d : ℕ) (α γ : ℝ) : ℝ := α ^ 2 * n * (d + 2 : ℝ) + γ ^ 2 * n
 
 theorem ragA3_def (n d : ℕ) (α γ : ℝ) :
-    ragA3 n d α γ = α ^ 2 * n * (d + 2 : ℝ) + γ ^ 2 * n := rfl
+    ragA3 n d α γ = α ^ 2 * n * (d + 2 : ℝ) + γ ^ 2 * n := by rfl
 
 private lemma integral_comp_mp {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
     {μ : Measure α} {ν : Measure β} {f : α → β} (hmp : MeasurePreserving f μ ν)
@@ -306,7 +306,8 @@ private lemma wt_mulVec_dot_wt_mulVec {d : ℕ} (W : Matrix (Fin d) (Fin d) ℝ)
     Wᵀ.mulVec u ⬝ᵥ Wᵀ.mulVec u = u ⬝ᵥ (W * Wᵀ).mulVec u := by
   rw [Matrix.dotProduct_mulVec, Matrix.vecMul_transpose, Matrix.mulVec_mulVec, dotProduct_comm]
 
-private lemma of_row_eq {m n : ℕ} (f : Fin m → Fin n → ℝ) (i : Fin m) : Matrix.of f i = f i := rfl
+private lemma of_row_eq {m n : ℕ} (f : Fin m → Fin n → ℝ) (i : Fin m) : Matrix.of f i = f i := by
+  rfl
 
 /-! ### 2. Exact constant, linear, quadratic, and total PGD risk formulas -/
 
@@ -352,7 +353,7 @@ theorem pgdConstTerm_rag_eq {Ω : Type*} [MeasurableSpace Ω] {n d : ℕ} {P : M
           (Fin n → EuclideanSpace ℝ (Fin d))) × (Fin (n + 1) → ℝ)) :
         U (Prod.map (ragSignalMap α γ) id q) =
           (fun p : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d) ↦
-            (p.1.ofLp ⬝ᵥ p.2.ofLp) ^ 2) (((fun s ↦ (s.1, s.2.1)) ∘ Prod.fst) q) := rfl
+            (p.1.ofLp ⬝ᵥ p.2.ofLp) ^ 2) (((fun s ↦ (s.1, s.2.1)) ∘ Prod.fst) q) := by rfl
     simp_rw [hcomp]
     rw [integral_comp_mp (hmp2.comp hmp1) hint_p.aestronglyMeasurable, integral_prod _ hint_p]
     have hinner (x₀ : EuclideanSpace ℝ (Fin d)) :
@@ -758,7 +759,7 @@ private lemma integral_rag_noise_quad {Ω : Type*} [MeasurableSpace Ω] {n d : �
     have hcomp : (fun s : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d) ×
         (Fin n → EuclideanSpace ℝ (Fin d)) ↦
         (s.1.ofLp ⬝ᵥ W.mulVec (fun k ↦ α * s.1 k + γ * s.2.2 i k)) ^ 2) =
-        fun s ↦ f (s.1, s.2.2 i) := rfl
+        fun s ↦ f (s.1, s.2.2 i) := by rfl
     rw [hcomp, integral_comp_mp hmp hf_meas.aestronglyMeasurable, integral_prod _ hf_int]
     have hinner (x₀ : EuclideanSpace ℝ (Fin d)) : (∫ g : EuclideanSpace ℝ (Fin d), f (x₀, g) ∂μE) =
         α ^ 2 * (x₀.ofLp ⬝ᵥ W.mulVec x₀.ofLp) ^ 2 +
@@ -890,7 +891,7 @@ private lemma integral_rag_signal_quad {Ω : Type*} [MeasurableSpace Ω] {n d : 
               ((x₀.ofLp ⬝ᵥ W.mulVec (fun r ↦ α * x₀ r + γ * G j r)) *
                 (α * x₀ k + γ * G j k)) := by
         have hdot : ((fun k ↦ α * x₀ k + γ * G i k) ⬝ᵥ (fun k ↦ α * x₀ k + γ * G j k)) =
-            ∑ k : Fin d, (α * x₀ k + γ * G i k) * (α * x₀ k + γ * G j k) := rfl
+            ∑ k : Fin d, (α * x₀ k + γ * G i k) * (α * x₀ k + γ * G j k) := by rfl
         rw [hdot, Finset.mul_sum]
         exact Finset.sum_congr rfl fun _ _ ↦ by ring
       simp_rw [hexp]
@@ -986,7 +987,7 @@ private lemma integral_rag_signal_quad {Ω : Type*} [MeasurableSpace Ω] {n d : 
               ∑ k : Fin d, ψ k (G i) * ψ k (G j) := by
           have hd : ((fun k ↦ α * x₀ k + γ * G i k) ⬝ᵥ
               (fun k ↦ α * x₀ k + γ * G j k)) =
-              ∑ k : Fin d, (α * x₀ k + γ * G i k) * (α * x₀ k + γ * G j k) := rfl
+              ∑ k : Fin d, (α * x₀ k + γ * G i k) * (α * x₀ k + γ * G j k) := by rfl
           rw [hd, Finset.mul_sum]
           exact Finset.sum_congr rfl fun k _ ↦ by dsimp only [ψ]; ring
         simp_rw [hsplit]
@@ -1041,7 +1042,7 @@ private lemma integral_rag_signal_quad {Ω : Type*} [MeasurableSpace Ω] {n d : 
                 = Wᵀ.mulVec x₀.ofLp ⬝ᵥ Wᵀ.mulVec x₀.ofLp := by simp [dotProduct, sq]
               _ = x₀.ofLp ⬝ᵥ (W * Wᵀ).mulVec x₀.ofLp := wt_mulVec_dot_wt_mulVec W x₀.ofLp
           have h2 : (∑ k : Fin d, x₀ k * Wᵀ.mulVec x₀.ofLp k) = x₀.ofLp ⬝ᵥ W.mulVec x₀.ofLp := by
-            calc ∑ k : Fin d, x₀ k * Wᵀ.mulVec x₀.ofLp k = x₀.ofLp ⬝ᵥ Wᵀ.mulVec x₀.ofLp := rfl
+            calc ∑ k : Fin d, x₀ k * Wᵀ.mulVec x₀.ofLp k = x₀.ofLp ⬝ᵥ Wᵀ.mulVec x₀.ofLp := by rfl
               _ = x₀.ofLp ⬝ᵥ W.mulVec x₀.ofLp := by
                   rw [dot_W_mulVec, Matrix.transpose_transpose, dotProduct_comm]
           have h3 : (∑ k : Fin d, (x₀ k) ^ 2) = x₀.ofLp ⬝ᵥ x₀.ofLp := by simp [dotProduct, sq]

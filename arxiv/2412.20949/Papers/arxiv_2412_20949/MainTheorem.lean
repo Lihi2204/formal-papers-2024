@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ingvar Ziemann, "A Vector Bernstein
    Inequality for Self-Normalized Martingales", arXiv:2412.20949 (v1, 2024-12-30),
-   https://arxiv.org/abs/2412.20949v1. Original paper copyright (c) 2024 Ingvar Ziemann, licensed
+   https://arxiv.org/abs/2412.20949v2. Original paper copyright (c) 2024 Ingvar Ziemann, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ This file combines the stopped Bernstein exponential supermartingale bound with 
 ellipsoidal PAC-Bayesian calculus to establish the unit-scale and general-scale vector Bernstein
 inequalities for self-normalized martingales, their algebraic and ridge-regression corollaries, and
 a genuine two-dimensional Rademacher ordinary-least-squares witness under standard Lean axioms
-for arXiv:2412.20949v1.
+for arXiv:2412.20949v2.
 
 ## Main declarations
 
@@ -64,7 +64,7 @@ for arXiv:2412.20949v1.
 
 ## Formalization Notes
 
-In Section 1.1, Theorem 1 (`\label{thm:selfnormalizedbernstein}`, arXiv:2412.20949v1, lines 33–40),
+In Section 1.1, Theorem 1 (`\label{thm:selfnormalizedbernstein}`, arXiv:2412.20949v2, lines 33–40),
 comparing the stated theorem against the Section 2.2 proof (`\label{proof:selfnormalizedbernstein}`,
 lines 166 and 186) and Section 3, Lemma 2 (`\label{lem:emartingale}`, line 219) shows two scaling
 adjustments needed beyond the unit-scale regime $\sigma_{\mathrm{var},\varepsilon}^2 = 1$:

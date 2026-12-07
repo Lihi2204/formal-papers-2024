@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Clotilde Djuikem, Julien Arino,
-   "Transmission of multiple pathogens across species", arXiv:2405.20264 (v1),
+   "Transmission of multiple pathogens across species", arXiv:2405.20264 (v2),
    https://arxiv.org/abs/2405.20264, DOI: https://doi.org/10.1007/s11538-025-01469-3.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -16,7 +16,7 @@ public import Papers.arxiv_2405_20264.BranchingThreshold
 import Mathlib.Tactic.FinCases
 
 /-!
-# MBPA Errata Witnesses (`arXiv:2405.20264v1`, Section 2.5)
+# MBPA Errata Witnesses (`arXiv:2405.20264v2`, Section 2.5)
 
 This module formalizes concrete counterexample witnesses for the literal source typos in
 Section 2.5 (`main.tex:467, 486, 500`) under standard Lean axioms (`propext`, `Classical.choice`,

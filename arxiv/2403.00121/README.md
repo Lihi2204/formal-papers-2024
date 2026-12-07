@@ -1,5 +1,7 @@
 # On the Optimality of CVOD-based Column Selection (`arXiv:2403.00121`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Maria Emelianenko and Guy B. Oldaker IV, *On the Optimality of CVOD-based
 Column Selection* (`arXiv:2403.00121v2`), carried out inside `namespace Papers.arxiv_2403_00121`.
 
@@ -75,17 +77,20 @@ together with explicit counterexamples and the amended statements proved in
   `UpdateCentroidsAdapt`), no $d_{\sigma(s)}$-column subset of $\tilde{V}_s$ has rank
   $d_{\sigma(s)}$.
 - **Counterexample**: `Papers.arxiv_2403_00121.independent_paper_counterexample`
-  (`Papers/arxiv_2403_00121/Preliminaries.lean`), constructing an explicit $4 \times 8$ matrix $A$
-  of rank $4$ partitioned into $k = 4$ two-column blocks with $d = (1, 1, 1, 0)$ ($\sum_i d_i = 3 < 4$,
-  matching the top $3$ block singular values $25\sqrt{2}, 25\sqrt{2}, 25\sqrt{5}$), where the first
-  two blocks span $\mathbb{R}^2 \times \{0\}^2$, forcing $\tilde{V}_2 = 0$ and
-  $\mathrm{rank}(C) \le 2 < 3$ for every `IsValidCSSPSelector` routine.
+  (`Papers/arxiv_2403_00121/Preliminaries.lean`), constructing an explicit $5 \times 9$ matrix $A$
+  of rank $5$ partitioned into $k = 4$ clusters (three $2$-column blocks and one $3$-column block)
+  with $d = (1, 1, 1, 1)$ ($\forall i,\, d_i > 0$, $\sum_i d_i = 4 < 5$, recovered by
+  `adaptClusterDims` from the top $4$ block singular values $50, 25\sqrt{2}, 25\sqrt{2}, 5$
+  with each $U_i$ a top-$1$ left singular basis of $V_i$), where the first three blocks span
+  $\mathbb{R}^2 \times \{0\}^3$ and the fourth block spans $\{0\}^2 \times \mathbb{R}^3$, forcing
+  $\mathrm{rank}(C) \le 3 < 4$ for every `IsValidCSSPSelector` routine.
 - **Formalized statement**: `Papers.arxiv_2403_00121.partitionedCSSP_rank_eq` (Lemma 3) adds
   the explicit projected block rank-sufficiency hypothesis
   `hrank_cond : ∀ s, d (σ s) ≤ rank(Ṽ_s)`. Because Theorem 3 (`csspError`, `csspError_cvod`,
-  `csspError_adaptCvod`) and Theorem 5 (`cvodCsspError`, `cvodCsspError_cvod`,
-  `cvodCsspError_adaptCvod`) rely on `partitionedCSSP_rank_eq`, they inherit this `hrank_cond`
-  hypothesis.
+  `csspError_adaptCvod`, `csspError_adaptCvodIter`, `csspError_cvod_tol`, `csspError_adaptCvod_tol`)
+  and Theorem 5 (`cvodCsspError`, `cvodCsspError_cvod`, `cvodCsspError_adaptCvod`,
+  `cvodCsspError_adaptCvodIter`, `cvodCsspError_cvod_tol`, `cvodCsspError_adaptCvod_tol`) rely on
+  `partitionedCSSP_rank_eq`, they inherit this `hrank_cond` hypothesis.
 
 ---
 
@@ -111,14 +116,17 @@ together with explicit counterexamples and the amended statements proved in
 
 ---
 
-### 5. Single-Step Scope for `adaptCVOD` (Theorems 3, 4, and 5)
+### 5. Iterative and Tolerance-Terminated `CVOD` / `adaptCVOD` Scope (Theorems 3, 4, and 5)
 
-- **Scope note**: While `CVOD` is formalized as a multi-step iteration (`cvodIter`) and
-  specialized in `csspError_cvod`, `energyError_cvod`, and `cvodCsspError_cvod`, the adaptive
-  variant `adaptCVOD` is formalized for a single step `adaptCvodStep` followed by centroid
-  re-optimization via `updateCentroidsFixed` in `csspError_adaptCvod` (Theorem 3),
-  `energyError_adaptCvod` (Theorem 4), and `cvodCsspError_adaptCvod` (Theorem 5), rather than
-  multi-step `adaptCVOD` iteration.
+- **Scope note**: Both `CVOD` and `adaptCVOD` are formalized as arbitrary-iteration loops
+  (`cvodIter`, `adaptCvodIter`, `adaptCvodResult`, with monotone energy descent
+  `cvodIterEnergy_antitone` and `adaptCvodIterEnergy_antitone`) and as $\varepsilon$-tolerance
+  while-loop terminated algorithms (`cvod` / `cvodStopIter` / `cvod_tol_spec` and `adaptCvod` /
+  `adaptCvodStopIter` / `adaptCvod_tol_spec`), alongside the single-step `adaptCvodStep`
+  specialization (`*_adaptCvod`). Because `CVOD` and `adaptCVOD` (`main.tex` lines 172–173, 248)
+  update centroids before reassigning Voronoi sets in each iteration, the `_cvod`, `_adaptCvod`,
+  `_adaptCvodIter`, and `*_tol` error-bound specializations apply `updateCentroidsFixed` to the
+  terminal partition so each centroid is a top-$d_i$ left singular basis of its final block.
 
 ## Source & Attribution
 
@@ -167,10 +175,11 @@ intended-domain witnesses are proved under standard Lean axioms (`propext`, `Cla
 
 | Source Section / Item | Lean Module | Key Declarations |
 |:--- |:--- |:--- |
-| Section 2 & Frobenius / SVD helpers | `Papers.arxiv_2403_00121.FrobeniusSVD` | `frobenius_norm_sq_pythagoras_of_isOrthonormalCols`, `frobenius_norm_one_sub_mul_pinv_submatrix_le`, `pinv_eq_inv_mul_transpose_of_thin_qr`, `frobenius_norm_one_sub_isTopLeftSingularBasis_sq`, `frobenius_norm_mul_isTopLeftSingularBasis_sq`, `sq_singularValue_last_le_frobenius_norm_sub_truncatedSVD_sq` |
-| Section 3.1 (`CVOD`, `FindVoronoiSets`, `UpdateCentroidsFixed`) | `Papers.arxiv_2403_00121.Algorithms` | `blockMatrix`, `cvodEnergy`, `findVoronoiSets`, `cvodEnergy_findVoronoiSets_le`, `updateCentroidsFixed`, `cvodEnergy_updateCentroidsFixed_le`, `cvodStep`, `cvodIter`, `cvodEnergy_cvodIter_antitone` |
-| Section 3.2 (`adaptCVOD`, `UpdateCentroidsAdapt`) | `Papers.arxiv_2403_00121.Algorithms` | `blockDiagPartition`, `frobenius_norm_blockDiagPartition_sq`, `adaptCvodGlobalEnergy_eq_cvodEnergy`, `rank_le_totalBlockSVSlots`, `adaptClusterDims_spec`, `updateCentroidsAdapt`, `adaptCvodStep` |
+| Section 2 & Frobenius / SVD helpers | `Papers.arxiv_2403_00121.FrobeniusSVD` | `frobenius_norm_sq_pythagoras_of_isOrthonormalCols`, `frobenius_norm_one_sub_mul_pinv_submatrix_le`, `pinv_eq_inv_mul_transpose_of_thin_qr`, `frobenius_norm_one_sub_isTopLeftSingularBasis_sq`, `frobenius_norm_mul_isTopLeftSingularBasis_sq`, `sq_singularValue_last_le_frobenius_norm_sub_truncatedSVD_sq`, `block_orthonormal_proj_energy_le_top_sv` |
+| Section 3.1 (`CVOD`, `FindVoronoiSets`, `UpdateCentroidsFixed`) | `Papers.arxiv_2403_00121.Algorithms` | `blockMatrix`, `cvodEnergy`, `findVoronoiSets`, `cvodEnergy_findVoronoiSets_le`, `updateCentroidsFixed`, `cvodEnergy_updateCentroidsFixed_le`, `cvodStep`, `cvodIter`, `cvodEnergy_cvodIter_antitone`, `cvodIterEnergy`, `cvodIterEnergy_antitone`, `cvodStopIter`, `cvod`, `cvod_tol_spec` |
+| Section 3.2 (`adaptCVOD`, `UpdateCentroidsAdapt`) | `Papers.arxiv_2403_00121.Algorithms` | `blockDiagPartition`, `frobenius_norm_blockDiagPartition_sq`, `adaptCvodGlobalEnergy_eq_cvodEnergy`, `rank_le_totalBlockSVSlots`, `adaptClusterDims_spec`, `updateCentroidsAdapt`, `adaptCvodStep`, `adaptCvodIter`, `adaptCvodResult`, `cvodEnergy_updateCentroidsAdapt_le`, `cvodEnergy_adaptCvodStep_le`, `adaptCvodIterEnergy_antitone`, `adaptCvodStopIter`, `adaptCvod`, `adaptCvod_tol_spec` |
 | Section 3.3 (`PartitionedCSSP`) | `Papers.arxiv_2403_00121.Algorithms` | `IsValidCSSPSelector`, `greedyCSSP_isValid`, `sortClusterPerm`, `monotone_rank_sortClusterPerm`, `partitionedCSSP`, `partitionedCSSPIdx_eq_localIdx`, `partitionedCSSPLocalMatrix_eq_submatrix` |
 | Section 4 (Lemma 1, Theorem 1 / CUR) | `Papers.arxiv_2403_00121.Preliminaries` | `lemma2_of_submatrices`, `lemma2`, `cur_error_bound_of_submatrices`, `cur_error_bound` |
 | Section 4.1 (Theorem 2, Lemma 2, Lemma 3) | `Papers.arxiv_2403_00121.Preliminaries` | `golub_subspace_distance`, `golub_paper_counterexample`, `proj_sub_pinv_frobenius_norm_le`, `bound_paper_counterexample`, `partitionedCSSP_rank_eq`, `independent_paper_counterexample` |
-| Section 4.2 (Theorem 3, Theorem 4, Theorem 5) | `Papers.arxiv_2403_00121.ErrorBounds` | `csspError`, `csspError_cvod`, `csspError_adaptCvod`, `csspError_paper_counterexample`, `energyError`, `energyError_cvod`, `energyError_adaptCvod`, `cvodCsspError`, `cvodCsspError_cvod`, `cvodCsspError_adaptCvod`, `intended_domain_joint_witness` |
+| Section 4.2 (Theorem 3, Theorem 4, Theorem 5) | `Papers.arxiv_2403_00121.ErrorBounds` | `csspError`, `csspError_cvod`, `csspError_adaptCvod`, `csspError_adaptCvodIter`, `csspError_paper_counterexample`, `energyError`, `energyError_cvod`, `energyError_adaptCvod`, `energyError_adaptCvodIter`, `cvodCsspError`, `cvodCsspError_cvod`, `cvodCsspError_adaptCvod`, `cvodCsspError_adaptCvodIter`, `intended_domain_joint_witness` |
+| Section 3.1–3.2 & 4.2 ($\varepsilon$-tolerance bounds) | `Papers.arxiv_2403_00121.AlgorithmBounds` | `csspError_cvod_tol`, `csspError_adaptCvod_tol`, `energyError_cvod_tol`, `energyError_adaptCvod_tol`, `cvodCsspError_cvod_tol`, `cvodCsspError_adaptCvod_tol` |

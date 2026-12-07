@@ -1,18 +1,20 @@
-# Node Similarities under Random Projections: Limits and Pathological Cases (`arXiv:2404.10148v1`)
+# Node Similarities under Random Projections: Limits and Pathological Cases (`arXiv:2404.10148v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Node Similarities under Random Projections: Limits and Pathological Cases*
 - **Author(s)**: Tvrtko Tadić, Cassiano Becker, Jennifer Neville
 - **Copyright**: Copyright © 2024 Tvrtko Tadić, Cassiano Becker, Jennifer Neville (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2404.10148 (`arXiv:2404.10148v1`); arXiv cs.SI (2024)
+- **Source**: https://arxiv.org/abs/2404.10148 (`arXiv:2404.10148v2`); arXiv cs.SI (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview and Formalization Scope
 
-This directory formalizes the mathematical definitions, propositions, lemmas, theorems, and corollaries of *Node Similarities under Random Projections: Limits and Pathological Cases* (`arXiv:2404.10148v1`) in Lean 4 inside `namespace Papers.arxiv_2404_10148`, re-exported via [`Papers/arxiv-2404.10148.lean`](Papers/arxiv_2404_10148/).
+This directory formalizes the mathematical definitions, propositions, lemmas, theorems, and corollaries of *Node Similarities under Random Projections: Limits and Pathological Cases* (`arXiv:2404.10148v2`) in Lean 4 inside `namespace Papers.arxiv_2404_10148`, re-exported via [`Papers/arxiv-2404.10148.lean`](Papers/arxiv_2404_10148/).
 
 All proofs are verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero extra axioms. The formalization states all results on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers:
 - `EuclideanSpace ℝ (Fin n)` (`Mathlib.Analysis.InnerProductSpace.PiL2`),
@@ -59,7 +61,7 @@ Ten statement discrepancies discovered during formalization (edge cases at $q = 
 
 Ten statement discrepancies (all accompanied by formal counterexamples proved under standard Lean axioms and verified repairs) are recorded in [Formalization Notes](#formalization-notes), covering `propo:vectorRepresentation`, the $q = 1$ edge cases in `propo:cosineEqual1`/`cor:cosineEqual1`/`propo:cosSimProperties` (b)/`cor:rankingCosine` (a), non-strict $|\rho| = 1$ in `thm:cosineConcentration`, deterministic bounds in `lemma:cosineConcentration`, the Arpit et al. comparison lemma (`cosine_similarity_comparable lemma`), the missing $-\frac{2}{3}\varepsilon^3$ term in `OriginalJLLemma`, the extraneous $\log$ in the gamma-tail corollary, the $0 \le \rho$ hypothesis in `lemma:denominatorBounds`, the weighted-graph factor $\gamma$ vs. $\sqrt{\gamma}$ in `eq:similarityEstimates:a2`, and the strict `>` inequalities attained with equality on $K_{1,q} \sqcup K_2$ in `cor:relVarianceTIssue`, `cor:RelevanceT`, `cor:rankingVarianceAIssue`, and `cor:RelevanceA`.
 
-During formalization of *Node Similarities under Random Projections: Limits and Pathological Cases* by Tvrtko Tadić, Cassiano Becker, and Jennifer Neville (`arXiv:2404.10148v1`, compiled source `main.tex` -> `paper_main_part.tex`, `paper_appendix.tex`), ten statement discrepancies in the compiled source required minor hypotheses or repairs to hold in full generality. Each discrepancy is accompanied by a verified counterexample theorem (proved solely under standard Lean axioms) and a corresponding repaired theorem in `Papers.arxiv_2404_10148`.
+During formalization of *Node Similarities under Random Projections: Limits and Pathological Cases* by Tvrtko Tadić, Cassiano Becker, and Jennifer Neville (`arXiv:2404.10148v2`, compiled source `main.tex` -> `paper_main_part.tex`, `paper_appendix.tex`), ten statement discrepancies in the compiled source required minor hypotheses or repairs to hold in full generality. Each discrepancy is accompanied by a verified counterexample theorem (proved solely under standard Lean axioms) and a corresponding repaired theorem in `Papers.arxiv_2404_10148`.
 
 1. **Gram–Schmidt vector representation (`propo:vectorRepresentation`, `paper_appendix.tex:273-279`)**
    - **Discrepancy**: The compiled proposition states that for any two nonzero vectors $x, y \in \mathbb{R}^n$, there exists a *unique* unit vector $\tilde{r}$ orthogonal to $\tilde{y} = y / \|y\|$ such that $\tilde{x} = \rho \tilde{y} + \sqrt{1 - \rho^2}\,\tilde{r}$, where $\rho = \cos(x, y)$.

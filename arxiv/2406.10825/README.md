@@ -1,5 +1,7 @@
 # `arXiv:2406.10825` — Formalization in Lean 4
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization of Hao Chen, *Griesmer and Optimal Linear Codes from the Affine Solomon–Stiffler
 Construction* (`arXiv:2406.10825`, `main.tex`, IEEE Transactions on
 Information Theory, Sep 2025, DOI `10.1109/tit.2025.3588778`).
@@ -311,7 +313,7 @@ and sharp amended theorem.
 - **Author(s)**: Hao Chen
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain
   Dedication.
-- **Source**: https://arxiv.org/abs/2406.10825 (`arXiv:2406.10825`); DOI:
+- **Source**: https://arxiv.org/abs/2406.10825 (`arXiv:2406.10825v3`); DOI:
   https://doi.org/10.1109/tit.2025.3588778; IEEE Transactions on Information Theory (Sep 2025)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication
   (https://creativecommons.org/publicdomain/zero/1.0/, legal code:

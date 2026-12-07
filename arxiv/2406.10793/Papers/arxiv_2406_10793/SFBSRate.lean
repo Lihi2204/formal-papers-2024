@@ -130,7 +130,7 @@ theorem sfbsStep_sub_zHalf_eq {F : H → H} {G : H → Set H} {s : ℝ} (hs : 0 
   rw [sfbsStep_z_succ_eq hs, sfbsStepZHalf_def]
   simp only [smul_add, smul_sub, smul_smul]; match_scalars <;> ring
 
-/-- Midpoint Lipschitz bound (`\eqref{eq:usefulthm1_c}`) for general `s`-step SFBS. -/
+/-- Midpoint Lipschitz bound (Eq. (14) `eq:usefulthm1_c`) for general `s`-step SFBS. -/
 theorem sfbsStep_norm_sub_zHalf_sq_le {F : H → H} {G : H → Set H} {s : ℝ} (hs : 0 < s)
     (hF : ∀ x y : H, ‖F x - F y‖ ≤ s⁻¹ * ‖x - y‖) (ρ r D : ℝ) (z₀ : H) (k : ℕ) :
     ‖F (sfbsStepZ F G s ρ r D z₀ (k + 1)) - F (sfbsStepZHalf F G s ρ r D z₀ k)‖ ^ 2 ≤
@@ -142,7 +142,7 @@ theorem sfbsStep_norm_sub_zHalf_sq_le {F : H → H} {G : H → Set H} {s : ℝ} 
     ← mul_assoc, inv_mul_cancel₀ hs.ne', one_mul] at hlip
   exact pow_le_pow_left₀ (norm_nonneg _) hlip 2
 
-/-- Algebraic identity (`\eqref{eq:usefulthm1_a}` generalized to step `s`):
+/-- Algebraic identity (Eq. (12) `eq:usefulthm1_a` generalized to step `s`):
 `k(z_{k+1}-z_k) = r(u_k-z_{k+1}) - (k+r)s(F(z_{k+1/2})+\tilde{G}_{k+1}) - 2\rho k\tilde{T}_k`.
 -/
 theorem sfbsStep_nat_mul_z_sub {F : H → H} {G : H → Set H} {s : ℝ} (hs : 0 < s)
@@ -157,7 +157,7 @@ theorem sfbsStep_nat_mul_z_sub {F : H → H} {G : H → Set H} {s : ℝ} (hs : 0
   rw [sfbsStep_z_succ_eq hs, sfbsStepZTilde_def]
   simp only [smul_add, smul_sub, smul_smul]; match_scalars <;> (field_simp [hkr]; ring)
 
-/-- Algebraic identity (`\eqref{eq:usefulthm1_b}` generalized to step `s`):
+/-- Algebraic identity (Eq. (13) `eq:usefulthm1_b` generalized to step `s`):
 `r(z_k - u_k) = -(k+r)(z_{k+1}-z_k) - (k+r)s(F(z_{k+1/2})+\tilde{G}_{k+1}) - 2\rho k\tilde{T}_k`.
 -/
 theorem sfbsStep_r_mul_z_sub_u {F : H → H} {G : H → Set H} {s : ℝ} (hs : 0 < s)
@@ -315,7 +315,7 @@ private lemma sfbsStep_partII_le [CompleteSpace H] {F : H → H} {G : H → Set 
       rw [h1]; linarith
   rw [hII_split, hp1, hp2, hp3]; linarith [hs_le, hcomono_term]
 
-/-- General `s`-step SFBS Lyapunov descent (`\eqref{lya:seg+}` generalized to step `s > 0`):
+/-- General `s`-step SFBS Lyapunov descent (Eq. (11) `lya:seg+` generalized to step `s > 0`):
 `E(k+1) - E(k) ≤ -(D/2)((r-1)(s+2\rho) - D)(2k+r+1)‖F z_{k+1} + \tilde{G}_{k+1}‖^2`. -/
 theorem sfbsStep_lyap_diff_le [CompleteSpace H] {F : H → H} {G : H → Set H}
     {s : ℝ} (hs : 0 < s) (hF : ∀ x y : H, ‖F x - F y‖ ≤ s⁻¹ * ‖x - y‖)

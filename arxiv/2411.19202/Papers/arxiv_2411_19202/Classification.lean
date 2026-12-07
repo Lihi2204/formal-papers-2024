@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Lemma 3.5 (`\ref{Lm:Equiv Ineq}`, `main.tex` lines 506–532) and Remark 3.6
 (`main.tex` lines 534–564) of Sam Adriaensen and Zsuzsa Weiner, *"Points below a parabola in affine
-planes of prime order"* (`arXiv:2411.19202v1`), under standard Lean axioms (`propext`,
+planes of prime order"* (`arXiv:2411.19202v2`), under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`):
 
 - **Lemma 3.5 (`nu_neg_sub_one`, `lm_equiv_ineq`, `Lm:Equiv Ineq`)**: Order-reversal identity

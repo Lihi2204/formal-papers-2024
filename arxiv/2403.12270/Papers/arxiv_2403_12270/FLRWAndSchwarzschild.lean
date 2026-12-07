@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marc Basquens, Antonio Lasanta, Emanuel
    Mompó, Valle Varo, Eduardo J. S. Villaseñor, "Spacetime symmetries and geometric diffusion",
-   arXiv:2403.12270 (v1), https://arxiv.org/abs/2403.12270, DOI:
+   arXiv:2403.12270 (v2), https://arxiv.org/abs/2403.12270, DOI:
    https://doi.org/10.1088/1751-8121/ad5a57. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -28,14 +28,13 @@ import Mathlib.Topology.Basic
 /-!
 # Symmetric Relativistic Diffusion in Flat FLRW and Exterior Schwarzschild Spacetimes
 
-This module formalizes Sections 4.1 and 4.2 (`\label{fp_flrw}` and `\label{SchReducido}`) of
-Basquens, Lasanta, Mompó, Varo, and Villaseñor (`arXiv:2403.12270v1`, *Spacetime symmetries and
-geometric diffusion*):
+This module formalizes Sections 4.1 and 4.2 (Eqs. (22) and (23)) of Basquens, Lasanta,
+Mompó, Varo, and Villaseñor (`arXiv:2403.12270v2`, *Spacetime symmetries and geometric diffusion*):
 
 1. **Flat Friedmann–Lemaître–Robertson–Walker (FLRW) cosmologies (Section 4.1)**:
    - Metric `ds² = -(dx⁰)² + a(x⁰)² δ_{ij} dx^i dx^j`, mass-shell velocity `v⁰ = √(m² + a² v²)`,
      geodesic spray `flrwGeodesicSprayOf`, vertical Laplacian `flrwVerticalLaplacianOf`, and full
-     FLRW Fokker–Planck equation `\label{fp_flrw}` (`SatisfiesFLRWFokkerPlanckOf`) defined via
+     FLRW Fokker–Planck equation (Eq. (22), `SatisfiesFLRWFokkerPlanckOf`) defined via
      actual Fréchet/coordinate derivatives `fderiv`/`deriv`.
    - `E(3)` rotation invariance of `v²` (`flrwRotationLift_spatialNormSq`), geodesic conservation of
      the squared momentum norm `p² = a(x⁰)⁴ ∑_k (v^k)²` (`flrwGeodesicSpray_momentumNormSq`),
@@ -59,7 +58,7 @@ geometric diffusion*):
      invariance `𝓛_{ξ^{ct}_k} ℓ² = 0` (`schwarzschildRotationLift_angMomSq`) and
      `𝓛_{L_m} ℓ² = 0` (`schwarzschildGeodesicSpray_angMomSq`) via `deriv`, and the chain-rule
      derivation `schwarzschild_symmetric_fp_reduction` of the reduced Fokker–Planck PDE
-     `\label{SchReducido}` (`SatisfiesSchwarzschildReducedFPOf`).
+     Eq. (23) (`SatisfiesSchwarzschildReducedFPOf`).
 
 ## Main declarations
 
@@ -96,15 +95,15 @@ geometric diffusion*):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2403.12270v1`, Sections 4.1 & 4.2):
-  - Flat FLRW `L_m`, `Δ^{ver}_m`, `\label{fp_flrw}`, `(x⁰, v)` and `(x⁰, p)` reductions,
+* `main.tex` (`arXiv:2403.12270v2`, Sections 4.1 & 4.2):
+  - Flat FLRW `L_m`, `Δ^{ver}_m`, Eq. (22), `(x⁰, v)` and `(x⁰, p)` reductions,
     currents `𝒥^0, 𝒥^i, 𝒮^0, 𝒮^i`, radial integral, `n(Σ_t)`, and conservation:
     `flrwGeodesicSprayOf`, `flrwVerticalLaplacianOf`, `SatisfiesFLRWFokkerPlanckOf`,
     `flrw_symmetric_fp_v_reduction`, `flrw_symmetric_fp_p_reduction`, `flrwEntropyS0`,
     `flrwEntropySi`, `flrwSymmetricJ0Radial`, `flrwRenormalizedNumberDensity`,
     `flrw_conserved_number_density`.
   - Exterior Schwarzschild `L_m`, `ℝ ⊕ 𝔰𝔬(3)` lifts, `ℓ² = δ_{ij} C^{ξ_i} C^{ξ_j}`, and reduced
-    FP equation `\label{SchReducido}`: `schwarzschild_mass_shell_constraint`,
+    FP equation Eq. (23): `schwarzschild_mass_shell_constraint`,
     `schwarzschildAngMomSq_eq_killing_sum`, `schwarzschildGeodesicSpray_angMomSq`,
     `SatisfiesSchwarzschildReducedFPOf`, `schwarzschild_symmetric_fp_reduction`.
 -/
@@ -123,11 +122,11 @@ namespace Papers.arxiv_2403_12270
 section FLRWSpacetime
 
 /-- Euclidean spatial velocity norm `v = √(δ_{ij} v^i v^j)` on `ℝ³` (Section 4.1, line 873). -/
-def flrwSpatialNorm (v : Fin 3 → ℝ) : ℝ :=
+@[expose] def flrwSpatialNorm (v : Fin 3 → ℝ) : ℝ :=
   Real.sqrt (∑ i : Fin 3, (v i) ^ 2)
 
 /-- Mass-shell temporal velocity `v⁰(x⁰, v^i) = √(m² + a(x⁰)² v²)` on `U^m M` (line 872). -/
-def flrwTimeVel (m a : ℝ) (v : Fin 3 → ℝ) : ℝ :=
+@[expose] def flrwTimeVel (m a : ℝ) (v : Fin 3 → ℝ) : ℝ :=
   Real.sqrt (m ^ 2 + a ^ 2 * ∑ i : Fin 3, (v i) ^ 2)
 
 /-- Mass-shell normalization `-(v⁰)² + a² δ_{ij} v^i v^j = -m²` for the flat FLRW metric
@@ -142,7 +141,7 @@ theorem flrwTimeVel_sq_sub (m a : ℝ) (v : Fin 3 → ℝ) :
 
 /-- Geodesic spray `(L_m f)(t, x, v) = v⁰ (∂_{x⁰} f - 2 a' a⁻¹ v^i ∂_{v^i} f) + v^i ∂_{x^i} f`
 in flat FLRW coordinates using actual coordinate derivatives `deriv`/`fderiv` (line 869). -/
-def flrwGeodesicSprayOf (m : ℝ) (a : ℝ → ℝ)
+@[expose] def flrwGeodesicSprayOf (m : ℝ) (a : ℝ → ℝ)
     (f : ℝ → (Fin 3 → ℝ) → (Fin 3 → ℝ) → ℝ)
     (t : ℝ) (x v : Fin 3 → ℝ) : ℝ :=
   flrwTimeVel m (a t) v *
@@ -153,7 +152,7 @@ def flrwGeodesicSprayOf (m : ℝ) (a : ℝ → ℝ)
 
 /-- Vertical Laplacian `(Δ^{\mathrm{ver}}_m f)(t, x, v)` in flat FLRW coordinates using actual
 coordinate derivatives `fderiv` (line 870). -/
-def flrwVerticalLaplacianOf (m : ℝ) (a : ℝ → ℝ)
+@[expose] def flrwVerticalLaplacianOf (m : ℝ) (a : ℝ → ℝ)
     (f : ℝ → (Fin 3 → ℝ) → (Fin 3 → ℝ) → ℝ)
     (t : ℝ) (x v : Fin 3 → ℝ) : ℝ :=
   (∑ i : Fin 3, ∑ j : Fin 3,
@@ -161,9 +160,9 @@ def flrwVerticalLaplacianOf (m : ℝ) (a : ℝ → ℝ)
         fderiv ℝ (fun u ↦ fderiv ℝ (fun w ↦ f t x w) u (Pi.single j 1)) v (Pi.single i 1)) +
     ∑ i : Fin 3, (3 * v i / m ^ 2) * fderiv ℝ (fun w ↦ f t x w) v (Pi.single i 1)
 
-/-- Full flat FLRW Fokker–Planck equation `\label{fp_flrw}` for a smooth distribution
+/-- Full flat FLRW Fokker–Planck equation (Eq. (22), `main.tex:875`) for a smooth distribution
 `f : ℝ → (Fin 3 → ℝ) → (Fin 3 → ℝ) → ℝ` (lines 876–879). -/
-def SatisfiesFLRWFokkerPlanckOf (m σ : ℝ) (a : ℝ → ℝ)
+@[expose] def SatisfiesFLRWFokkerPlanckOf (m σ : ℝ) (a : ℝ → ℝ)
     (f : ℝ → (Fin 3 → ℝ) → (Fin 3 → ℝ) → ℝ) : Prop :=
   ∀ (t : ℝ) (x v : Fin 3 → ℝ),
     flrwGeodesicSprayOf m a f t x v =
@@ -921,11 +920,11 @@ section SchwarzschildSpacetime
 
 /-- Spatial squared norm `v² = (r / (r - r_s)) (v^r)² + r² ((v^θ)² + sin²θ (v^φ)²)` on the
 exterior Schwarzschild spacetime `M = ℝ × (r_s, ∞) × 𝕊²` (Section 4.2, line 968). -/
-def schwarzschildSpatialNormSq (r_s r θ vr vθ vφ : ℝ) : ℝ :=
+@[expose] def schwarzschildSpatialNormSq (r_s r θ vr vθ vφ : ℝ) : ℝ :=
   (r / (r - r_s)) * vr ^ 2 + r ^ 2 * (vθ ^ 2 + Real.sin θ ^ 2 * vφ ^ 2)
 
 /-- Mass-shell temporal velocity `v^t = √((r / (r - r_s)) (m² + v²))` on `U^m M` (line 963). -/
-def schwarzschildTimeVel (m r_s r θ vr vθ vφ : ℝ) : ℝ :=
+@[expose] def schwarzschildTimeVel (m r_s r θ vr vθ vφ : ℝ) : ℝ :=
   Real.sqrt ((r / (r - r_s)) * (m ^ 2 + schwarzschildSpatialNormSq r_s r θ vr vθ vφ))
 
 /-- Mass-shell constraint `-(1 - r_s / r) (v^t)² + (1 - r_s / r)⁻¹ (v^r)² + r²((v^θ)² + sin²θ(v^φ)²)
@@ -1041,7 +1040,7 @@ theorem schwarzschildRotationLift_angMomSq (r θ φ vθ vφ : ℝ) (hsin : Real.
 
 /-- Exterior Schwarzschild geodesic spray `(L_m f)(t, r, θ, φ, vr, vθ, vφ)` on `U^m M`
 using actual `deriv` partial derivatives (Section 4.2, lines 963–965). -/
-def schwarzschildGeodesicSprayOf (m r_s : ℝ)
+@[expose] def schwarzschildGeodesicSprayOf (m r_s : ℝ)
     (f : ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ)
     (t r θ φ vr vθ vφ : ℝ) : ℝ :=
   schwarzschildTimeVel m r_s r θ vr vθ vφ * deriv (fun s ↦ f s r θ φ vr vθ vφ) t +
@@ -1058,7 +1057,7 @@ def schwarzschildGeodesicSprayOf (m r_s : ℝ)
 
 /-- Exterior Schwarzschild vertical Laplacian `(Δ^{\mathrm{ver}}_m f)(t, r, θ, φ, vr, vθ, vφ)` on
 `U^m M` (`h_{ab} = diag((1 - r_s/r)⁻¹, r², r² sin²θ)`) using actual `deriv` partial derivatives. -/
-def schwarzschildVerticalLaplacianOf (m r_s : ℝ)
+@[expose] def schwarzschildVerticalLaplacianOf (m r_s : ℝ)
     (f : ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ)
     (t r θ φ vr vθ vφ : ℝ) : ℝ :=
   (1 - r_s / r + vr ^ 2 / m ^ 2) *
@@ -1078,7 +1077,7 @@ def schwarzschildVerticalLaplacianOf (m r_s : ℝ)
     (3 * vφ / m ^ 2) * deriv (fun w ↦ f t r θ φ vr vθ w) vφ
 
 /-- Full exterior Schwarzschild Fokker–Planck equation `L_m f = (σ² / 2) Δ^{\mathrm{ver}}_m f`. -/
-def SatisfiesSchwarzschildFokkerPlanckOf (m σ r_s : ℝ)
+@[expose] def SatisfiesSchwarzschildFokkerPlanckOf (m σ r_s : ℝ)
     (f : ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ) : Prop :=
   ∀ (t r θ φ vr vθ vφ : ℝ), r_s < r → Real.sin θ ≠ 0 →
     schwarzschildGeodesicSprayOf m r_s f t r θ φ vr vθ vφ =
@@ -1142,7 +1141,7 @@ theorem schwarzschildGeodesicSpray_angMomSq (m r_s t r θ φ vr vθ vφ : ℝ)
           Real.sin θ ^ 2 * vφ) * hr4 -
       4 * r ^ 4 * vθ * vφ ^ 2 * hsin_inv
 
-/-- Symmetry-reduced exterior Schwarzschild Fokker–Planck PDE `\label{SchReducido}` for
+/-- Symmetry-reduced exterior Schwarzschild Fokker–Planck PDE (Eq. (23), `main.tex:1008`) for
 `(ℝ ⊕ 𝔰𝔬(3))`-invariant functions `F(r, v^r, ℓ)` using actual `deriv` partial derivatives
 (Section 4.2, lines 1008–1014). -/
 def SatisfiesSchwarzschildReducedFPOf (m σ r_s : ℝ)
@@ -1170,12 +1169,11 @@ private lemma differentiable_partial_snd {G : ℝ × ℝ → ℝ} (hG : ContDiff
   exact (((hG.fderiv_right (m := 1) (by decide)).clm_apply contDiff_const).differentiable
     (by decide)).comp (differentiable_id.prodMk (differentiable_const y))
 
-/-- **Exterior Schwarzschild symmetry reduction (`\label{SchReducido}`, Section 4.2, lines
-1008–1014)**:
+/-- **Exterior Schwarzschild symmetry reduction (Eq. (23), Section 4.2, lines 1008–1014)**:
 If an `(ℝ ⊕ 𝔰𝔬(3))`-invariant function `f(t, r, θ, φ, vr, vθ, vφ) = F(r, vr, ℓ)` (`F` twice
 continuously differentiable, `ℓ = r² √((v^θ)² + sin²θ (v^φ)²)`) solves the exterior Schwarzschild
 Fokker–Planck equation `SatisfiesSchwarzschildFokkerPlanckOf m σ r_s f`, then `F` solves the
-reduced PDE `\label{SchReducido}` (`SatisfiesSchwarzschildReducedFPOf m σ r_s F`). -/
+reduced PDE Eq. (23) (`SatisfiesSchwarzschildReducedFPOf m σ r_s F`). -/
 theorem schwarzschild_symmetric_fp_reduction
     {m σ r_s : ℝ} (hm : 0 < m)
     (F : ℝ → ℝ → ℝ → ℝ)

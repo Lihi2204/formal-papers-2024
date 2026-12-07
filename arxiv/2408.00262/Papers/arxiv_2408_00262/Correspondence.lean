@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jim de Groot, Ian Shillito, Ranald
    Clouston, "Semantical Analysis of Intuitionistic Modal Logics between CK and IK",
-   arXiv:2408.00262 (v1), https://arxiv.org/abs/2408.00262v1. Original paper copyright (c) 2025
+   arXiv:2408.00262 (v3), https://arxiv.org/abs/2408.00262v3. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ public import Papers.arxiv_2408_00262.CanonicalCK
 
 Formalization of Section V (`\label{sec:three-axioms}`, lines 909–1385) of Jim de Groot,
 Ian Shillito, and Ranald Clouston, *Semantical Analysis of Intuitionistic Modal Logics between
-CK and IK*, `arXiv:2408.00262v1` (`LICS2025-revision.tex`).
+CK and IK*, `arXiv:2408.00262v3` (`LICS2025-revision.tex`).
 All declarations in this module are proved under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 

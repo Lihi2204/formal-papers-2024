@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Albrecht, Sebastian Reich, "Parameter
-   estimation for partially observed second-order diffusion processes", arXiv:2406.14738 (v1),
+   estimation for partially observed second-order diffusion processes", arXiv:2406.14738 (v2),
    https://arxiv.org/abs/2406.14738. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ properties of the rescaled second-order finite-difference innovations $\tilde\Xi
 with unbiasedness of the shifted discrete-time SGD update at $\theta = \theta_\ast = 0$ and a
 concrete Wiener-space counterexample documenting the sign discrepancy in Eq. (23) of Jan
 Albrecht and Sebastian Reich, *Parameter estimation for partially observed second-order diffusion
-processes* (`arXiv:2406.14738v1`). All results are proved under standard Lean axioms.
+processes* (`arXiv:2406.14738v2`). All results are proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -62,9 +62,9 @@ processes* (`arXiv:2406.14738v1`). All results are proved under standard Lean ax
 ## Source correspondence
 
 * `draft_v1.tex`, Section 2:
-  * Eq. (23) (`\label{eq:SGD}`, line 206) and lines 215–228:
+  * Eq. (23) (line 206) and lines 215–228:
     `IsLinearOU.indepFun_xiTilde_velCenteredApprox`, `IsLinearOU.integral_shiftedSGDStepOU_at_zero`.
-  * Eq. (24) (line 213) and Eq. (28) (`\label{eq:Xi_variance}`, line 243):
+  * Eq. (24) (line 213) and Eq. (28) (line 243):
     `IsLinearOU.hasGaussianLaw_xiTilde`, `IsLinearOU.hasGaussianLaw_xiTilde_prod`,
     `IsLinearOU.integral_xiTilde`, `IsLinearOU.variance_xiTilde`, `IsLinearOU.hasLaw_xiTilde`.
   * Eq. (29) (lines 249–253): `IsLinearOU.covariance_xiTilde_succ`,

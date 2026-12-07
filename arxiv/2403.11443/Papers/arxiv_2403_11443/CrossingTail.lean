@@ -34,7 +34,7 @@ import TauCeti.Probability.Distributions.Poisson.Basic
 This module formalizes the fractional-horizon conditioning expansions, floor-horizon subadditivity
 (`expectedFinalAbsPos_floor_le_add`), below-line first-hitting conditional regret bound
 (`regret_below_le_mul_prob_hit`), and above-line first-crossing conditional regret bound
-(`regret_above_le_mul_prob_cross`) for Banerjee, Erera, and Toriello (`arXiv:2403.11443v1`,
+(`regret_above_le_mul_prob_cross`) for Banerjee, Erera, and Toriello (`arXiv:2403.11443v2`,
 Sections 2.3–2.4 and Appendix `\ref{proof:unif_floor_bound}`).
 
 ## Main declarations
@@ -49,7 +49,7 @@ Sections 2.3–2.4 and Appendix `\ref{proof:unif_floor_bound}`).
 
 ## Source correspondence
 
-- `_main.tex` (`arXiv:2403.11443v1`):
+- `_main.tex` (`arXiv:2403.11443v2`):
   - Section 2.3 (`\label{unif_floor_bound}`) and Appendix `\label{proof:unif_floor_bound}`
     (`\eqref{floor_lemma_step0}`–`\eqref{floor_lemma_step3}`, line 814):
     `expectedFinalAbsPos_add_eq_tsum`, `expectedFinalAbsPos_floor_eq_tsum`,

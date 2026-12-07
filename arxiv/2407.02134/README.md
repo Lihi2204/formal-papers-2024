@@ -1,11 +1,13 @@
-# Abstract Markov Random Fields (`arXiv:2407.02134v1`)
+# Abstract Markov Random Fields (`arXiv:2407.02134v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Abstract Markov Random Fields*
 - **Author(s)**: Leon Lang, Clélia de Mulatier, Rick Quax, Patrick Forré
 - **Copyright**: Copyright © 2026 Leon Lang, Clélia de Mulatier, Rick Quax, Patrick Forré (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2407.02134 (`arXiv:2407.02134v1`); DOI: https://doi.org/10.46298/compositionality-8-1; Compositionality, Volume 8 (2026) (March 20, 2026) compositionality:14620
+- **Source**: https://arxiv.org/abs/2407.02134 (`arXiv:2407.02134v3`); DOI: https://doi.org/10.46298/compositionality-8-1; Compositionality, Volume 8 (2026) (March 20, 2026) compositionality:14620
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -13,7 +15,7 @@
 ## Scope
 
 This formalization covers all definitions, lemmas, propositions, theorems, corollaries, and
-worked counterexamples across Sections 2–5 and Appendices A–D of `arXiv:2407.02134v1`
+worked counterexamples across Sections 2–5 and Appendices A–D of `arXiv:2407.02134v3`
 (`markov_random_fields.tex`).
 
 Every declaration lives strictly inside `namespace Papers.arxiv_2407_02134` and is proved under

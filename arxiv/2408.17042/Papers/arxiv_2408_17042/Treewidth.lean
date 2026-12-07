@@ -50,7 +50,7 @@ tree-decomposition edge separation, and bag-summary counting for
 * `Papers.arxiv_2408_17042.WeightedCircuit.exists_niceTreeDecomposition_of_treewidth`:
   linear-size nice tree decomposition of width at most `treewidth` (`main.tex:250`,
   recalled from `CslibFrontier`).
-* `Papers.arxiv_2408_17042.WeightedCircuit.addOutputGate_equiv`: equivalence of
+* `Papers.arxiv_2408_17042.WeightedCircuit.addOutputGateEquiv`: equivalence of
   satisfying acyclic evaluations and costs under Step 1 (`main.tex:268`).
 * `Papers.arxiv_2408_17042.card_bagSummary_le`: exact `2 ^ ((w + 1) ^ 2 + 2 * (w + 1))`
   upper bound on the number of bag summaries (`main.tex:300`).
@@ -92,7 +92,7 @@ def underlyingGraph (G : WeightedCircuit V) : SimpleGraph V where
 
 theorem underlyingGraph_adj_iff (G : WeightedCircuit V) {u v : V} :
     G.underlyingGraph.Adj u v ↔ u ≠ v ∧ (G.graph.Adj u v ∨ G.graph.Adj v u) :=
-  Iff.rfl
+  by rfl
 
 /-- Every finite circuit admits a nice tree decomposition of its underlying undirected graph
 of width at most `treewidth` and size at most `(3 * w + 5) * (|V| + 1)` (`main.tex:250`),
@@ -126,7 +126,7 @@ def addOutputGate (G : WeightedCircuit V) : WeightedCircuit (Option V) where
 
 theorem addOutputGate_isInput_some_iff (G : WeightedCircuit V) (v : V) :
     G.addOutputGate.IsInput (some v) ↔ G.IsInput v := by
-  rw [WeightedCircuit.isInput_iff, WeightedCircuit.isInput_iff]
+  rw [G.addOutputGate.isInput_iff, G.isInput_iff]
   constructor
   · intro h w hw
     exact h (some w) hw
@@ -144,7 +144,7 @@ theorem addOutputGate_not_isInput_none (G : WeightedCircuit V) (hout : G.outputs
 /-- When `G.outputs` is nonempty, adjoining `u_out` yields a cost- and acyclicity-preserving
 bijection between satisfying evaluations of `G` and satisfying evaluations of
 `G.addOutputGate` (Section 3.2, Step 1, `main.tex:268`). -/
-def addOutputGate_equiv (G : WeightedCircuit V) (hout : G.outputs.Nonempty) :
+def addOutputGateEquiv (G : WeightedCircuit V) (hout : G.outputs.Nonempty) :
     {α : V → Bool // G.IsSatisfyingEval α} ≃
       {β : Option V → Bool // G.addOutputGate.IsSatisfyingEval β} where
   toFun α :=
@@ -324,7 +324,7 @@ def IsLocallyValidPartialEval (G : WeightedCircuit V) (U : Set V) (α : V → Bo
 theorem isLocallyValidPartialEval_iff (G : WeightedCircuit V) (U : Set V) (α : V → Bool) :
     G.IsLocallyValidPartialEval U α ↔
       ∀ u ∈ U, ∃ β : V → Bool, (∀ v ∈ U, β v = α v) ∧ G.IsValidAt β u :=
-  Iff.rfl
+  by rfl
 
 theorem isLocallyValidPartialEval_univ_iff (G : WeightedCircuit V) (α : V → Bool) :
     G.IsLocallyValidPartialEval Set.univ α ↔ G.IsValidEval α := by

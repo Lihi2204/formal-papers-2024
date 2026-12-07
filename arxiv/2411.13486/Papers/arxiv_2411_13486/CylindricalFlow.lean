@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Valery V. Ryzhikov,
 "Around Krygin-Atkinson, Shneiberg theorems, the recurrence with zero integrals",
-arXiv:2411.13486 (v1), https://arxiv.org/abs/2411.13486.
+arXiv:2411.13486 (v2), https://arxiv.org/abs/2411.13486.
 Original paper copyright (c) 2024 Valery V. Ryzhikov, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -64,7 +64,7 @@ of zeros of $\sigma(t_k, x)$ along almost every orbit.
 ## Source correspondence
 
 Corresponds to Valery V. Ryzhikov, *Around Krygin-Atkinson, Shneiberg theorems, the recurrence
-with zero integrals*, `arXiv:2411.13486v1` (`main.tex`):
+with zero integrals*, `arXiv:2411.13486v2` (`main.tex`):
 
 - Section 1, lines 48–51 (Russian text lines 251–255): definition of the cylindrical flow $F_t$
   and $\mu \times \mathrm{Leb}$ preservation (`cylindricalFlow`,

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Radu Curticapean, Daniel Neuen, "Counting
-   Small Induced Subgraphs: Hardness via Fourier Analysis", arXiv:2407.07051,
+   Small Induced Subgraphs: Hardness via Fourier Analysis", arXiv:2407.07051v3,
    https://arxiv.org/abs/2407.07051. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,10 +22,10 @@ import Mathlib.Computability.Primrec.List
 import TauCeti.Computability.Partrec.List
 
 /-!
-# Grid-Minor Parameterized Hardness: Theorem A.6 (`thm:grid-minor`)
+# Grid-Minor Parameterized Hardness: Theorem A.5 (`thm:grid-minor`)
 
 This module implements an executable primitive-recursive minor-model verifier and proves
-**Theorem A.6 (`thm:grid-minor`)** under standard Lean axioms using the Excluded Grid Theorem
+**Theorem A.5 (`thm:grid-minor`)** under standard Lean axioms using the Excluded Grid Theorem
 (`ExcludedGrid.GridMinor.exists_treewidth_bound_of_not_isMinor_squareGridGraph`) and the
 parsimonious grid-clique and minor gadgets:
 
@@ -34,7 +34,7 @@ parsimonious grid-clique and minor gadgets:
 * `parsimonious_gridColSub_to_colSub`: parsimonious parameterized reduction from square-grid
   colored subgraph counting to `#ParColSub(ℋ)` for any recursively enumerable class `ℋ` of
   unbounded treewidth.
-* `grid_minor_sharpW1Hard`, `grid_minor_modW1Hard`: **Theorem A.6 (`thm:grid-minor`)**.
+* `grid_minor_sharpW1Hard`, `grid_minor_modW1Hard`: **Theorem A.5 (`thm:grid-minor`)**.
 -/
 
 public section
@@ -633,7 +633,7 @@ private theorem exists_computable_gridMinorSearch {ℋ : Set EncSimpleGraph}
       have := hW H.toSimpleGraph hno
       omega
     have hminor : SimpleGraph.IsMinor (rectGridEnc k).toSimpleGraph H.toSimpleGraph :=
-      ((rectGridEnc_iso k).isMinor_congr_left).mpr hminor_sq
+      ((rectGridEncIso k).isMinor_congr_left).mpr hminor_sq
     obtain ⟨b, hb⟩ := exists_minorModel_of_isMinor hminor
     have hmem_range : H ∈ Set.range enum := henum_range.symm ▸ hH_mem
     obtain ⟨t, rfl⟩ := hmem_range
@@ -763,7 +763,7 @@ theorem parsimonious_gridColSub_to_colSub {ℋ : Set EncSimpleGraph}
   rw [hsqrt, ← hk]
   exact (encColSubCount_minorGadget (hmodel k) G).symm
 
-/-- **Theorem A.6 (`thm:grid-minor`), counting part**: if `ℋ` is a recursively enumerable class of
+/-- **Theorem A.5 (`thm:grid-minor`), counting part**: if `ℋ` is a recursively enumerable class of
 graphs of unbounded treewidth, then `#ParColSub(ℋ)` is `#W[1]`-hard. -/
 theorem grid_minor_sharpW1Hard {ℋ : Set EncSimpleGraph}
     (hREC : IsRECGraphClass ℋ) (hTw : HasUnboundedTreewidth ℋ) :
@@ -772,7 +772,7 @@ theorem grid_minor_sharpW1Hard {ℋ : Set EncSimpleGraph}
     (parsimonious_gridColSub_to_colSub hREC hTw)).map_output (fun n : ℕ => (n : ℚ))
   exact ParamTuringReducible.of_parsimonious hcomp
 
-/-- **Theorem A.6 (`thm:grid-minor`), modular part**: if `ℋ` is a recursively enumerable class of
+/-- **Theorem A.5 (`thm:grid-minor`), modular part**: if `ℋ` is a recursively enumerable class of
 graphs of unbounded treewidth, then `#_p ParColSub(ℋ)` is `Mod_p W[1]`-hard for every prime `p`. -/
 theorem grid_minor_modW1Hard (p : ℕ) [NeZero p] {ℋ : Set EncSimpleGraph}
     (hREC : IsRECGraphClass ℋ) (hTw : HasUnboundedTreewidth ℋ) :

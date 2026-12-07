@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2412.20599`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Bouzid Mosbahi and Ahmed Zahari, *An Algorithmic Approach to Inner
 Derivations of Low-Dimensional Zinbiel Algebras* (`arXiv:2412.20599v1`).
 
@@ -26,56 +28,6 @@ are verbatim duplicates and abelian/decomposable classes are omitted) — do not
   together with a non-vacuity witness confirming all standing hypotheses hold on genuine
   non-abelian finite-dimensional complex Zinbiel algebras
   (`Papers.arxiv_2412_20599.standing_hypotheses_nonvacuous`).
-
-## Refuted Key Results
-
-Each refuted compiled result below is disproved under standard Lean axioms with all standing
-and local hypotheses intact; full details and sharp amended versions are logged in
-[Formalization Notes](#formalization-notes).
-
-- **Lemma 2.6 (`main.tex:283-314`, `arXiv:2412.20599`)**: Claims $R(A)$ and $L(A)$ are
-  subalgebras of $\mathrm{Der}(A)$ satisfying $R_u R_v = R_{[u,v]}$, $L_u L_v = L_{[u,v]}$,
-  $[R_u, R_v] = R_{[u,v]}$, and $[L_u, L_v] = L_{[u,v]}$.
-  Disproved by `Papers.arxiv_2412_20599.lemma_2_6_leftMul_not_derivation`,
-  `Papers.arxiv_2412_20599.lemma_2_6_rightMul_not_derivation`,
-  `Papers.arxiv_2412_20599.lemma_2_6_rightMul_comp_ne_commBracket`,
-  `Papers.arxiv_2412_20599.lemma_2_6_leftMul_comp_ne_commBracket`,
-  `Papers.arxiv_2412_20599.lemma_2_6_lie_rightMul_ne_commBracket`, and
-  `Papers.arxiv_2412_20599.lemma_2_6_lie_leftMul_ne_commBracket` (see `## Formalization Notes` §3).
-- **Lemma 3.3 (`main.tex:341-385`, `arXiv:2412.20599`)**: Claims both $\mathrm{Ann}_R(A)$ and
-  $\mathrm{Ann}_L(A)$ are two-sided ideals of $A$.
-  Disproved for $\{u \mid \forall w,\, u \circ w = 0\}$ by
-  `Papers.arxiv_2412_20599.lemma_3_3_rightAnnihilator_not_left_ideal` (see `## Formalization Notes` §4).
-- **Lemma 3.4 (`main.tex:388-449`, `arXiv:2412.20599`) and Proposition 3.5 (`main.tex:452-505`,
-  `arXiv:2412.20599`)**: Claim every $\mathrm{ad}_w$ is a Zinbiel derivation and
-  $\mathrm{Inn}(A)$ is an ideal of $\mathrm{Der}(A)$ with $[\mathrm{Inn}(A), \mathrm{Inn}(A)]
-  = 0$.
-  Disproved by `Papers.arxiv_2412_20599.prop_3_5_innerAd_not_derivation`,
-  `Papers.arxiv_2412_20599.prop_3_5_adLeft_not_derivation`,
-  `Papers.arxiv_2412_20599.lemma_3_4_innerAd_not_le_derivation`, and
-  `Papers.arxiv_2412_20599.lemma_3_4_innerAd_not_abelian` (see `## Formalization Notes` §5).
-- **Theorem 4.5 (`main.tex:794-812`, `arXiv:2412.20599`)**: Claims every 4-dimensional complex
-  Zinbiel algebra is isomorphic to one of the pairwise non-isomorphic algebras $A_4^1, \dots,
-  A_4^{16}$.
-  Disproved by `Papers.arxiv_2412_20599.thm_4_5_not_pairwise_nonisomorphic`,
-  `Papers.arxiv_2412_20599.thm_4_5_duplicate_equivs`,
-  `Papers.arxiv_2412_20599.thm_4_5_not_exhaustive_abelian`, and
-  `Papers.arxiv_2412_20599.thm_4_5_not_exhaustive_nonabelian` (see `## Formalization Notes` §8).
-  - Downstream results not formalized (depend on refuted Theorem 4.5): the Table 3 entries of
-    Theorem 4.6 (`main.tex:946-986`) for the intended distinct classes $A_4^{13}, A_4^{14},
-    A_4^{15}(\alpha), A_4^{16}$ whose defining tables were overwritten by duplicates of
-    $A_4^{12}$ in compiled Theorem 4.5 (`main.tex:808-811`), and the claimed exhaustiveness of
-    Table 3 over all 4-dimensional complex Zinbiel algebras. (All distinct compiled models
-    $A_4^1$–$A_4^{12}$, plus $A_4^0$ and $A_2^1 \oplus A_2^1$, are formalized in
-    `LowDimInnerDerivations.lean`, and Corollary 4.7(3) is proved unconditionally for all
-    4-dimensional complex Zinbiel algebras via `Nilpotency.lean`.)
-
-Additional local discrepancies (Definition 2.3 composition remark, Proposition 2.4 bracket
-order, Theorem 4.1 omission of $A_2^0$, Theorem 4.4 / Table 2 entry for $A_3^7$, Theorem 4.6 /
-Table 3 dimension of $A_4^2$, coefficient of $A_4^{10}$, proof of $A_4^{14}$, $\alpha = 0$
-degeneration of $A_4^{15}$, and Section 5 prose dimension shift) are disproved and repaired in
-`ErrataCounterexamples.lean`, `Classification2D3D.lean`, and `LowDimInnerDerivations.lean`;
-see [Formalization Notes](#formalization-notes).
 
 ## Module Map
 
@@ -111,10 +63,12 @@ see [Formalization Notes](#formalization-notes).
 
 All items below refer to the compiled LaTeX source `main.tex` of
 Bouzid Mosbahi and Ahmed Zahari, *An Algorithmic Approach to Inner Derivations of
-Low-Dimensional Zinbiel Algebras* (`arXiv:2412.20599v1`). Every discrepancy is witnessed by a
-public, `sorry`-free theorem in `Papers/arxiv_2412_20599/ErrataCounterexamples.lean` (and, for
-the Section 5 dimension-shift remark in §10, in `LowDimInnerDerivations.lean`) proved under
-standard Lean axioms on genuine finite-dimensional complex Zinbiel algebras; non-vacuity of the
+Low-Dimensional Zinbiel Algebras* (`arXiv:2412.20599v1`). Every discrepancy and counterexample
+is witnessed by a public, `sorry`-free theorem in
+`Papers/arxiv_2412_20599/ErrataCounterexamples.lean` (with repairs and additional formalizations
+across `ErrataCounterexamples.lean`, `Classification2D3D.lean`, and
+`LowDimInnerDerivations.lean`) proved under standard Lean axioms with all standing and local
+hypotheses intact on genuine finite-dimensional complex Zinbiel algebras; non-vacuity of the
 standing hypotheses on all counterexample carriers is verified by
 `Papers.arxiv_2412_20599.standing_hypotheses_nonvacuous`.
 
@@ -150,7 +104,7 @@ standing hypotheses on all counterexample carriers is verified by
   in `Papers.arxiv_2412_20599.isZinbielDerivation_iff_lie_leftMul` and
   `Papers.arxiv_2412_20599.isZinbielDerivation_iff_lie_rightMul` (`Derivations.lean`).
 
-### 3. Lemma 2.6 (`main.tex:283-314`) — Multiplication operators as subalgebras of `Der(A)` (Refuted)
+### 3. Lemma 2.6 (`main.tex:283-314`) — Multiplication operators as subalgebras of `Der(A)`
 
 - **Compiled statement**: Claims that $R(A) = \{R_u \mid u \in A\}$ and
   $L(A) = \{L_u \mid u \in A\}$ are subalgebras of $\mathrm{Der}(A)$, asserting in the proof
@@ -178,7 +132,7 @@ standing hypotheses on all counterexample carriers is verified by
   `Papers.arxiv_2412_20599.isZinbielDerivation_rightMul_of_isTwoStepNilpotent`
   (`Derivations.lean`).
 
-### 4. Lemma 3.3 (`main.tex:341-385`) — Two-sided ideal property of annihilators (Refuted)
+### 4. Lemma 3.3 (`main.tex:341-385`) — Two-sided ideal property of annihilators
 
 - **Compiled statement**: Claims that both $\mathrm{Ann}_R(A)$ and $\mathrm{Ann}_L(A)$ are
   two-sided ideals of a Zinbiel algebra $A$. (Note also that Definition 3.2 at
@@ -201,7 +155,7 @@ standing hypotheses on all counterexample carriers is verified by
   `Papers.arxiv_2412_20599.prec_mem_twoSidedAnnihilator_of_isTwoStepNilpotent`
   (`InnerDerivations.lean`).
 
-### 5. Lemma 3.4 (`main.tex:388-449`) and Proposition 3.5 (`main.tex:452-505`) — Adjoint maps as derivations and Lie ideal (Refuted)
+### 5. Lemma 3.4 (`main.tex:388-449`) and Proposition 3.5 (`main.tex:452-505`) — Adjoint maps as derivations and Lie ideal
 
 - **Compiled statements**:
   - Proposition 3.5 (`main.tex:452-458`) claims that for every Zinbiel algebra $A$ and every
@@ -259,7 +213,7 @@ standing hypotheses on all counterexample carriers is verified by
   `Papers.arxiv_2412_20599.finrank_innerAdSubmodule_inf_derivationSubmodule_A3_7`
   (`LowDimInnerDerivations.lean`).
 
-### 8. Theorem 4.5 (`main.tex:794-812`) — 4-dimensional classification (Refuted)
+### 8. Theorem 4.5 (`main.tex:794-812`) — 4-dimensional classification
 
 - **Compiled statement**: Asserts that any 4-dimensional complex Zinbiel algebra is isomorphic
   to one of the pairwise non-isomorphic algebras $A_4^1, \dots, A_4^{16}$ listed at
@@ -275,12 +229,15 @@ standing hypotheses on all counterexample carriers is verified by
      algebra in the compiled list
      (`Papers.arxiv_2412_20599.thm_4_5_not_exhaustive_abelian`,
      `Papers.arxiv_2412_20599.thm_4_5_not_exhaustive_nonabelian`).
-- **Scope impact**: Because the multiplication tables of $A_4^{13}$–$A_4^{16}$ were overwritten
-  in compiled Theorem 4.5, the Table 3 entries for the intended distinct classes
-  $A_4^{13}, A_4^{14}, A_4^{15}(\alpha), A_4^{16}$ cannot be formalized from the compiled
-  source. Every distinct compiled model ($A_4^1$–$A_4^{12}$, plus $A_4^0$ and
-  $A_2^1 \oplus A_2^1$) is formalized, and Corollary 4.7(3) is proved unconditionally for all
-  4-dimensional complex Zinbiel algebras independently of Theorem 4.5.
+- **Scope impact and downstream results not formalized**: Because the multiplication tables of
+  $A_4^{13}$–$A_4^{16}$ were overwritten by duplicates of $A_4^{12}$ in compiled Theorem 4.5
+  (`main.tex:808-811`), the Table 3 entries of Theorem 4.6 (`main.tex:946-986`) for the intended
+  distinct classes $A_4^{13}, A_4^{14}, A_4^{15}(\alpha), A_4^{16}$, as well as the claimed
+  exhaustiveness of Table 3 over all 4-dimensional complex Zinbiel algebras, depend on
+  Theorem 4.5 and are not formalized. All distinct compiled models ($A_4^1$–$A_4^{12}$, plus
+  $A_4^0$ and $A_2^1 \oplus A_2^1$) are formalized in `LowDimInnerDerivations.lean`, and
+  Corollary 4.7(3) is proved unconditionally for all 4-dimensional complex Zinbiel algebras via
+  `Nilpotency.lean` independently of Theorem 4.5.
 
 ### 9. Theorem 4.6 / Table 3 (`main.tex:814-1044`) — Specific 4-dimensional matrix and dimension entries
 

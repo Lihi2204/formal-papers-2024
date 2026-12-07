@@ -1,19 +1,9 @@
 module
 
-/- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Jay Jorgenson, Anders Karlsson, Lejla
-   Smajlović, "Constructing heat kernels on infinite graphs", arXiv:2404.11535,
-   https://arxiv.org/abs/2404.11535. Original paper copyright (c) 2024 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
--/
-
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Jay Jorgenson, Anders Karlsson, and Lejla
-Smajlović, "Constructing heat kernels on infinite graphs", arXiv:2404.11535 (v1),
+Smajlović, "Constructing heat kernels on infinite graphs", arXiv:2404.11535 (v2),
 https://arxiv.org/abs/2404.11535. Original paper copyright (c) 2024 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/, legalcode:
 https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties (Section 5).
@@ -28,17 +18,17 @@ import Mathlib.Analysis.SpecialFunctions.NonIntegrable
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 /-!
-# Source Discrepancies and Counterexamples for `arXiv:2404.11535v1`
+# Source Discrepancies and Counterexamples for `arXiv:2404.11535v2`
 
 This module formalizes compiling counterexamples on the integer line graph $\mathbb{Z}$ (satisfying
-all standing hypotheses `(G1)`, `(G2)`, and `(G3)` / `(G3')`) to four literal statements in
-`main.tex` (`arXiv:2404.11535v1`), alongside references to the
-repaired theorems in `NeumannSeries.lean`, `GraphDistance.lean`, `GaussianParametrix.lean`, and
-`DiracParametrix.lean`.
+all standing hypotheses `(G1)`, `(G2)`, and `(G3)` / `(G3')`) to literal statements in
+`main.tex` (`arXiv:2404.11535v2`), alongside references to the repaired theorems in
+`NeumannSeries.lean`, `Parametrix.lean`, `ParametrixTheorem.lean`, `GraphDistance.lean`,
+`GaussianParametrix.lean`, and `DiracParametrix.lean`.
 
 ## Main declarations
 
-- **Section 3, Lemma 3 (`\label{lem:convergence of the series}`, `main.tex:496–524`)**:
+- **Section 3, Lemma 5 (`main.tex:496–524`)**:
   `erratumLemma3Kernel` and `erratumLemma3_counterexample` (showing that without a uniform
   $L^1(\theta)$ bound $\sup_{(y, t)} \|f(\cdot, y; t)\|_{1, \theta} \le M_1$, even the $\ell = 2$
   self-convolution $(f * f)(0, 0; t)$ fails to be integrable).
@@ -46,23 +36,25 @@ repaired theorems in `NeumannSeries.lean`, `GraphDistance.lean`, `GaussianParame
   `erratumScaledIntLineWeight`, `erratumScaledIntLineTheta`, and
   `erratum_normalizedCombGraphDist_lower_bound` (showing that for $\eta > 1$ with
   $A(G, w, \theta) = M$, $\rho_G(0, 1) = M^{-1/2} < (M / \eta)^{-1/2}$).
-- **Section 6.2 (`\label{prop. Gaussian parametrix}`, `main.tex:1049–1059, 1085–1086`)**:
+- **Section 6.2, Proposition 12 (`main.tex:1049–1059`)**:
   `erratumDiscreteMetricZ` and `erratum_gaussianParametrix_discreteMetricZ` (showing that for the
   discrete metric $d(x, y) = \mathbf{1}_{x \ne y}$ on $\mathbb{Z}$, $H_d(0, \cdot; 1) \notin
   L^1(\theta)$ and $H_d$ is not a parametrix).
-- **Section 1.1 & Section 5 (`\eqref{eq. L of Dirac}`, `\eqref{eq. HK from dirac}`,
-  `\label{prop. dirac delta HK}`, `\label{cor. amall time asy}`, `main.tex:202–204, 219–229,
-  757–767, 774`)**: `erratumNonconstTheta` and `erratum_diracLaplacian_and_asymptotics` (showing
-  that when $\theta$ is non-constant, $(L_{G,x} H)(0, 1; 1) = -\frac{1}{2} \ne -1 =
+- **Section 1.1 & Section 5 (Eq. (18), Eq. (1), Proposition 9, Corollary 2)**:
+  `erratumNonconstTheta` and `erratum_diracLaplacian_and_asymptotics`
+  (showing that when $\theta$ is non-constant, $(L_{G,x} H)(0, 1; 1) = -\frac{1}{2} \ne -1 =
   \theta(0)^{-2}(-w_{0,1})$ and the unscaled small-time asymptotic formula omits $\theta(y)^{-1}$).
+
+See also `ParametrixErrata.lean` for counterexamples showing the necessity of the uniform
+$L^1(\theta)$ and local-in-time hypotheses in Definition 6 and Lemma 7 (`main.tex:591–628`).
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2404.11535v1`), documented in
+Corresponds to `main.tex` (`arXiv:2404.11535v2`), documented in
 `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open scoped ENNReal NNReal Topology Filter Interval
 
@@ -70,7 +62,7 @@ namespace Papers.arxiv_2404_11535
 
 open WeightedGraph
 
-/-! ### 1. Section 3, Lemma 3 (`\label{lem:convergence of the series}`, `main.tex:496–524`) -/
+/-! ### 1. Section 3, Lemma 5 (`main.tex:496–524`) -/
 
 section Lemma3Counterexample
 
@@ -81,7 +73,7 @@ noncomputable def erratumLemma3Kernel (_x y : ℤ) (t : ℝ) : ℝ := by
 
 lemma erratumLemma3Kernel_def (x y : ℤ) (t : ℝ) :
     erratumLemma3Kernel x y t = by
-      classical exact if 0 ≤ y ∧ (y : ℝ) ≤ 1 / t then 1 else 0 := rfl
+      classical exact if 0 ≤ y ∧ (y : ℝ) ≤ 1 / t then 1 else 0 := by rfl
 
 private lemma erratumLemma3Kernel_abs_le_one (x y : ℤ) (t : ℝ) :
     |erratumLemma3Kernel x y t| ≤ 1 * t ^ (0 : ℕ) := by
@@ -208,9 +200,9 @@ private lemma thetaInner_erratumLemma3Kernel_ge {t r : ℝ} (hr : 0 < r) (htr : 
     rw [hsub, Int.toNat_natCast]
   linarith
 
-/-- **Counterexample to literal Lemma 3 (`\label{lem:convergence of the series}`,
-`main.tex:496–524`)**: on the integer line graph $\mathbb{Z}$ with unit weights (satisfying `(G1)`,
-`(G2)`, and `(G3')`), `erratumLemma3Kernel` satisfies every hypothesis stated in Lemma 3
+/-- **Counterexample to literal Lemma 5** (`main.tex:496–524`): on the integer line graph
+$\mathbb{Z}$ with unit weights (satisfying `(G1)`, `(G2)`, and `(G3')`), `erratumLemma3Kernel`
+satisfies every hypothesis stated in Lemma 5
 (integrability in $t$ on $(0, t_0]$, membership $f(x, \cdot; t) \in L^1(\theta)$ for every $t > 0$,
 and uniform pointwise bound $|f(x, y; t)| \le 1 \cdot t^0$), yet the self-convolution integrand
 $r \mapsto \langle f(0, \cdot; t - r), f(\cdot, 0; r) \rangle_\theta$ is bounded below by
@@ -303,7 +295,7 @@ private lemma erratumScaledIntLine_supportGraph_eq :
 
 /-- `(G1)` holds with $M = 2$ (and $A(G, w, \theta) = 2$) on
 `(ℤ, erratumScaledIntLineWeight, 2)`. -/
-noncomputable instance erratumScaledIntLine_isInfiniteWeightedGraph :
+theorem erratumScaledIntLine_isInfiniteWeightedGraph :
     IsInfiniteWeightedGraph ℤ erratumScaledIntLineWeight erratumScaledIntLineTheta where
   countable := inferInstance
   infinite := inferInstance
@@ -316,8 +308,8 @@ noncomputable instance erratumScaledIntLine_isInfiniteWeightedGraph :
       (u := u) (v := v) (by rw [SimpleGraph.edist_intLineGraph]; exact ENat.natCast_ne_top _)
     exact ⟨p⟩
 
-/-- `(G1)` instance with $M = 2$ on `(ℤ, erratumScaledIntLineWeight, erratumScaledIntLineTheta)`. -/
-instance erratumScaledIntLine_isLaplacianBounded :
+/-- `(G1)` witness with $M = 2$ on `(ℤ, erratumScaledIntLineWeight, erratumScaledIntLineTheta)`. -/
+theorem erratumScaledIntLine_isLaplacianBounded :
     IsLaplacianBounded erratumScaledIntLineWeight erratumScaledIntLineTheta 2 where
   bound_pos := zero_lt_two
   ratio_le x := by
@@ -335,8 +327,8 @@ instance erratumScaledIntLine_isLaplacianBounded :
     dsimp only [erratumScaledIntLineTheta]
     norm_num
 
-/-- `(G2)` instance with $\eta = 3/2$ on `erratumScaledIntLineTheta`. -/
-instance erratumScaledIntLine_hasVertexWeightLowerBound :
+/-- `(G2)` witness with $\eta = 3/2$ on `erratumScaledIntLineTheta`. -/
+theorem erratumScaledIntLine_hasVertexWeightLowerBound :
     HasVertexWeightLowerBound erratumScaledIntLineTheta (3 / 2) where
   lower_pos := by norm_num
   lt_sInf := by
@@ -350,8 +342,13 @@ on $G = \mathbb{Z}$ with $w_{x, x\pm 1} = 2$ and $\theta(x) = 2$ (satisfying `(G
 `(G2)` with $\eta = 3/2$), the normalized combinatorial graph distance
 $\rho_G = A(G, w, \theta)^{-1/2} d_G$ satisfies $\rho_G(0, 1) = 2^{-1/2} < (2 / (3/2))^{-1/2}$. -/
 theorem erratum_normalizedCombGraphDist_lower_bound :
+    let _ := erratumScaledIntLine_isInfiniteWeightedGraph
+    let _ := erratumScaledIntLine_isLaplacianBounded
     (normalizedCombGraphDist erratumScaledIntLineWeight erratumScaledIntLineTheta 2).dist 0 1 <
       (2 / (3 / 2 : ℝ)) ^ (-(1 / 2 : ℝ)) := by
+  let _ := erratumScaledIntLine_isInfiniteWeightedGraph
+  let _ := erratumScaledIntLine_isLaplacianBounded
+  let _ := erratumScaledIntLine_hasVertexWeightLowerBound
   have hA_le : laplacianSupRatio erratumScaledIntLineWeight erratumScaledIntLineTheta ≤ 2 :=
     laplacianSupRatio_le (M := 2)
   have hA_ge : 2 ≤ laplacianSupRatio erratumScaledIntLineWeight erratumScaledIntLineTheta := by
@@ -378,6 +375,7 @@ theorem erratum_normalizedCombGraphDist_lower_bound :
         erratumScaledIntLine_isGraphWeight).Adj 0 1 := by
       rw [erratumScaledIntLine_supportGraph_eq, SimpleGraph.intLineGraph_adj_iff_eq_add_or_sub]
       exact Or.inl rfl
+    rw [combGraphDist_apply]
     exact SimpleGraph.weightedDist_adj_le (fun _ _ _ ↦ zero_le_one) hadj
   have hrho_le :
       (normalizedCombGraphDist erratumScaledIntLineWeight erratumScaledIntLineTheta 2).dist 0 1 ≤
@@ -418,12 +416,12 @@ noncomputable def erratumDiscreteMetricZ : LowerBoundedGraphMetric ℤ where
   delta_pos := zero_lt_one
   delta_le_of_ne x y hxy := by classical simp [hxy]
 
-/-- **Counterexample to literal Proposition 7 (`\label{prop. Gaussian parametrix}`,
-`main.tex:1049–1059, 1085–1086`)**: on $G = \mathbb{Z}$ with unit edge and vertex weights
-(satisfying `(G1)` with $M = 2$, `(G2)` with $\eta = 1/2$, and `(G3')` with $N = 2$), the discrete
-metric `erratumDiscreteMetricZ` satisfies $d_{\mathrm{disc}}(x, y) \ge 1$ for all $x \ne y$, yet
-the dilated Gaussian $H_{d_{\mathrm{disc}}}(0, \cdot; 1) \notin L^1(\theta)$ and hence
-$H_{d_{\mathrm{disc}}}$ is not a parametrix of order $k = 0$. -/
+/-- **Counterexample to literal Proposition 12** (`main.tex:1049–1059, 1085–1086`): on
+$G = \mathbb{Z}$ with unit edge and vertex weights (satisfying `(G1)` with $M = 2$, `(G2)` with
+$\eta = 1/2$, and `(G3')` with $N = 2$), the discrete metric `erratumDiscreteMetricZ` satisfies
+$d_{\mathrm{disc}}(x, y) \ge 1$ for all $x \ne y$, yet the dilated Gaussian
+$H_{d_{\mathrm{disc}}}(0, \cdot; 1) \notin L^1(\theta)$ and hence $H_{d_{\mathrm{disc}}}$ is not a
+parametrix of order $k = 0$. -/
 theorem erratum_gaussianParametrix_discreteMetricZ :
     ¬ IsParametrix (WeightedGraph.simpleGraphWeight SimpleGraph.intLineGraph)
         (fun _ : ℤ ↦ 1) 0
@@ -512,16 +510,16 @@ theorem erratumNonconstTheta_hasVertexWeightLowerBound :
     rw [hrange, csInf_pair]
     norm_num
 
-/-- **Counterexample to literal `\eqref{eq. L of Dirac}` (`main.tex:774`) and unscaled
-`\eqref{eq. HK from dirac}` / Corollary `\ref{cor. amall time asy}` (`main.tex:203, 222`)**:
+/-- **Counterexample to literal Eq. (18) (`main.tex:774`) and unscaled
+Eq. (1) / Corollary 2 (`main.tex:203, 222`)**:
 on $G = \mathbb{Z}$ with unit edge weights and non-constant vertex weight $\theta(0) = 1$,
 $\theta(x) = 2$ ($x \ne 0$) (satisfying `(G1)`, `(G2)`, and `(G3)`):
 1. At $(x, y, t) = (0, 1, 1)$,
    $(L_{G,x} H)(0, 1; 1) = -\frac{1}{2} \ne -1 = \theta(0)^{-2}(-w_{0,1})$,
-   refuting the $\theta(x)^{-2}$ prefactor in `\eqref{eq. L of Dirac}` (`main.tex:774`);
+   refuting the $\theta(x)^{-2}$ prefactor in Eq. (18) (`main.tex:774`);
 2. For any heat kernel $H_G$ on $(G, w, \theta)$ and any constant $C_0 > 0$, there exists
    $t \in (0, 1)$ where $\lvert H_G(0, 1; t) - (-t \delta_0(1))\rvert > C_0 t^2$, refuting the
-   unscaled leading term in Corollary `\ref{cor. amall time asy}` (`main.tex:222`). -/
+   unscaled leading term in Corollary 2 (`main.tex:222`). -/
 theorem erratum_diracLaplacian_and_asymptotics :
     heatOp (WeightedGraph.simpleGraphWeight SimpleGraph.intLineGraph) erratumNonconstTheta
       (diracKernel erratumNonconstTheta) 0 1 1 = -(1 / 2) ∧
@@ -571,7 +569,7 @@ theorem erratum_diracLaplacian_and_asymptotics :
           erratumNonconstTheta 0 1 t := fun t ht ↦ by
       rw [diracHeatKernel_def]
       exact heatKernel_eq_of_isHeatKernel (M := 2) hHG
-        (isHeatKernel_parametrixHeatKernel (M := 2)
+        (isHeatKernel_parametrixHeatKernel (M := 2) (η := 1 / 2)
           (isParametrix_diracKernel (WeightedGraph.simpleGraphWeight SimpleGraph.intLineGraph)
             (M := 2) (η := 1 / 2)))
         0 1 ht

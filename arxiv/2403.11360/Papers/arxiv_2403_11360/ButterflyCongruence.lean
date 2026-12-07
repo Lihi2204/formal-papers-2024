@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ádám Sagmeister, "On the area of ordinary
-   hyperbolic reduced polygons", arXiv:2403.11360 (v1), https://arxiv.org/abs/2403.11360v1.
+   hyperbolic reduced polygons", arXiv:2403.11360 (v2), https://arxiv.org/abs/2403.11360v2.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.Analysis.Complex.UpperHalfPlane.Triangle.Convex
 # Congruence of Butterfly Triangles and Butterfly Area Bounds
 
 Formalizes Lemma 3.3 (`\label{lemma:congruence}`, `main.tex`, lines 192–224) of Ádám Sagmeister,
-*On the area of ordinary hyperbolic reduced polygons* (`arXiv:2403.11360v1`), proving that the two
+*On the area of ordinary hyperbolic reduced polygons* (`arXiv:2403.11360v2`), proving that the two
 triangles `[v_i, p_i, t_{i + (n+1)/2}]` and `[v_{i + (n+1)/2}, p_i, t_i]` forming each butterfly
 `B_i` are congruent, together with the interior angle sum `∑_j ∠ v_j = 2 ∑_i α_i`, the butterfly
 area `area(B_i) = π - 2 φ_i - 2 α_i`, and the angle sum bound `∑_i φ_i ≤ π`.

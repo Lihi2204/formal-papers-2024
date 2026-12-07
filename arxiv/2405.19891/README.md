@@ -1,5 +1,7 @@
 # Improving the Fidelity of CNOT Circuits on NISQ Hardware
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Dohun Kim, Minyoung Kim, Sarah Meng Li, and Michele Mosca,
 *"Improving the Fidelity of CNOT Circuits on NISQ Hardware"* (`arXiv:2405.19891v1`), carried out
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and

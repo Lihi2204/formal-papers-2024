@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Viktor Bezborodov, Tyll Krueger, Cornelia
    Pokalyuk, Piotr Szymański, Aurélien Velleret, "Inter-city infections and the role of size
-   heterogeneity in containment strategies", arXiv:2402.03100 (v1),
-   https://arxiv.org/abs/2402.03100v1. Original paper copyright (c) 2025 the author(s), licensed
+   heterogeneity in containment strategies", arXiv:2402.03100 (v4),
+   https://arxiv.org/abs/2402.03100v4. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ import TauCeti.Probability.Distributions.LogNormal.PowerBias
 /-!
 # Edge-Probability Justification, Heavy-Tailed Moments, and Goodness-of-Fit Analysis
 
-This module formalizes three analytical components of `arXiv:2402.03100v1` under standard Lean
+This module formalizes three analytical components of `arXiv:2402.03100v4` under standard Lean
 axioms: (1) the citizen-pair and infection-age Tonelli justifications for exponential inter-city
 edge probabilities, (2) heavy-tailed power-law and log-normal city-size distributions, exact
 `L^1(\beta \otimes \beta)` and transmission-matrix moment regimes, and empirical degree proxies,
@@ -65,9 +65,9 @@ bias-variance analysis.
 
 ## Source correspondence
 
-* `arXiv:2402.03100v1`, `JTB_Supplementary_material.tex`:
+* `arXiv:2402.03100v4`, `JTB_Supplementary_material.tex`:
   `\label{sec_exp_form_prob}`, `\label{strP_reg}`.
-* `arXiv:2402.03100v1`, `JTB_ELS_Main_content.tex`:
+* `arXiv:2402.03100v4`, `JTB_ELS_Main_content.tex`:
   `\label{sec_inf_cities}`, `\label{sec_degree}`.
 
 ## Formalization Notes

@@ -53,7 +53,7 @@ piecewise-continuous Euler–Lagrange solution predicates for restricted Mallows
 
 ## Source correspondence
 
-Corresponds to `6v_perm4.tex` (`arXiv:2408.14446v1`):
+Corresponds to `6v_perm4.tex` (`arXiv:2408.14446v2`):
 * `\label{eq_energy}`: `heightQuadTerm`, `permutonEnergy`, `heightQuadTerm_permHeightFun`.
 * `\label{Definition_smooth_solution}` and `\label{eq_rectangle_condition_2}`:
   `IsCellContinuousDensity`, `quadLimLL`, `quadLimRR`, `quadLimLR`, `quadLimRL`,

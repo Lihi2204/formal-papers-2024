@@ -10,18 +10,19 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Dynamics.Topological.Expansivity
 public import PaperLib.ModelTheory.Saturation.InternalSet
 public import PaperLib.ModelTheory.Saturation.TopologicalMonad
 public import Mathlib.Analysis.Real.Hyperreal
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+
+import PaperLib.Dynamics.Topological.Expansivity
 
 /-!
 # Nonstandard Metric Spaces, Infinitesimal Proximity, and Robinson Criteria
 
 This module formalizes the nonstandard metric space, hyperreal power, and Robinson compactness and
 continuity criteria from Alfonso Artigue, Luis Ferrari, and Jorge Groisman, *Nonstandard analysis
-of asymptotic points of expansive systems* (`arXiv:2412.10201`, CC0 1.0):
+of asymptotic points of expansive systems* (`arXiv:2412.10201v1`, CC0 1.0):
 
 1. **Canonical ultrapower carriers over `hyperfilter ℕ`**:
    `StarInt`, `StarNat`, `StarSpace`, `Infinitesimal` (including `infinitesimal_sub_stdPart` for
@@ -37,12 +38,12 @@ of asymptotic points of expansive systems* (`arXiv:2412.10201`, CC0 1.0):
 
 ## Main declarations
 
-- `Papers.«arxiv-2412.10201».StarInt`, `StarNat`, `StarSpace`, `StarNat.toStarInt`,
+- `Papers.arxiv_2412_10201.StarInt`, `StarNat`, `StarSpace`, `StarNat.toStarInt`,
   `StarNat.omega`, `Infinitesimal`, `infinitesimal_sub_stdPart`.
-- `Papers.«arxiv-2412.10201».IsInfiniteNat`, `IsInfinitePosInt`, `IsInfiniteNegInt`,
+- `Papers.arxiv_2412_10201.IsInfiniteNat`, `IsInfinitePosInt`, `IsInfiniteNegInt`,
   `IsInfiniteInt`, `starNatToReal`, `starIntToReal`, `starRpow`,
   `infinitesimal_div_starRpow_half_of_isInfiniteNat`.
-- `Papers.«arxiv-2412.10201».starDist`, `starInfClose`, `starZPow`,
+- `Papers.arxiv_2412_10201.starDist`, `starInfClose`, `starZPow`,
   `robinson_isCompact_iff`, `isCompact_forall_mem_starSet_exists_starInfClose`,
   `continuousAt_iff_starInfClose`, `continuous_starZPow_const_infClose`.
 
@@ -52,13 +53,13 @@ Corresponds to `main.tex` (`arXiv:2412.10201v1`):
 - §2 (lines 272–296): `StarInt`, `StarNat`, `StarSpace`, `IsInfiniteNat`, `IsInfinitePosInt`,
   `IsInfiniteNegInt`, `IsInfiniteInt`, `Infinitesimal`, `infinitesimal_sub_stdPart`, `starDist`,
   `starInfClose`, `le_dist_of_starInfClose`, `dist_le_of_starInfClose`.
-- Theorem `\ref{Robinson}` (lines 299–302): `robinson_isCompact_iff`,
+- Theorem 2.1 (lines 299–302): `robinson_isCompact_iff`,
   `isCompact_forall_mem_starSet_exists_starInfClose`.
-- Proposition `\ref{continuidadnoestandar}` (lines 305–308): `continuousAt_iff_starInfClose`,
+- Proposition 2.2 (lines 305–308): `continuousAt_iff_starInfClose`,
   `continuous_starZPow_const_infClose`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2412_10201
 
@@ -83,7 +84,7 @@ abbrev StarNat : Type := Germ (hyperfilter ℕ : Filter ℕ) ℕ
 abbrev StarSpace (X : Type*) : Type _ := Germ (hyperfilter ℕ : Filter ℕ) X
 
 /-- Canonical embedding `StarNat → StarInt`. -/
-def StarNat.toStarInt (N : StarNat) : StarInt := N.map Nat.cast
+@[expose] def StarNat.toStarInt (N : StarNat) : StarInt := N.map Nat.cast
 
 lemma StarNat.toStarInt_def (N : StarNat) : N.toStarInt = N.map Nat.cast := rfl
 
@@ -120,12 +121,12 @@ theorem StarNat.toStarInt_lt_iff {M N : StarNat} : M.toStarInt < N.toStarInt ↔
     congr 1
 
 /-- The canonical infinite nonstandard natural number `⟦(0, 1, 2, ⋯)⟧ ∈ ^*ℕ`. -/
-def StarNat.omega : StarNat := Germ.ofFun id
+@[expose] def StarNat.omega : StarNat := Germ.ofFun id
 
 lemma StarNat.omega_def : StarNat.omega = (Germ.ofFun id : StarNat) := rfl
 
 /-- A hyperreal `x : ℝ*` is infinitesimal if `0 < ArchimedeanClass.mk x`. -/
-def Infinitesimal (x : ℝ*) : Prop := 0 < ArchimedeanClass.mk x
+@[expose] def Infinitesimal (x : ℝ*) : Prop := 0 < ArchimedeanClass.mk x
 
 lemma infinitesimal_def (x : ℝ*) : Infinitesimal x = (0 < ArchimedeanClass.mk x) := rfl
 
@@ -200,27 +201,27 @@ theorem Infinitesimal.lt_of_pos {x : ℝ*} (hx : Infinitesimal x) {r : ℝ} (hr 
   (le_abs_self x).trans_lt (infinitesimal_iff_forall_lt.mp hx r hr)
 
 /-- A nonstandard natural number `N : StarNat` is infinite if `(k : StarNat) < N` for all `k`. -/
-def IsInfiniteNat (N : StarNat) : Prop := ∀ k : ℕ, (k : StarNat) < N
+@[expose] def IsInfiniteNat (N : StarNat) : Prop := ∀ k : ℕ, (k : StarNat) < N
 lemma isInfiniteNat_def (N : StarNat) : IsInfiniteNat N = ∀ k : ℕ, (k : StarNat) < N := rfl
 @[grind =] lemma isInfiniteNat_iff {N : StarNat} :
     IsInfiniteNat N ↔ ∀ k : ℕ, (k : StarNat) < N := Iff.rfl
 
 /-- A nonstandard integer `m : StarInt` is infinitely positive if `(k : StarInt) < m` for all `k`.
 -/
-def IsInfinitePosInt (m : StarInt) : Prop := ∀ k : ℤ, (k : StarInt) < m
+@[expose] def IsInfinitePosInt (m : StarInt) : Prop := ∀ k : ℤ, (k : StarInt) < m
 lemma isInfinitePosInt_def (m : StarInt) : IsInfinitePosInt m = ∀ k : ℤ, (k : StarInt) < m := rfl
 @[grind =] lemma isInfinitePosInt_iff {m : StarInt} :
     IsInfinitePosInt m ↔ ∀ k : ℤ, (k : StarInt) < m := Iff.rfl
 
 /-- A nonstandard integer `m : StarInt` is infinitely negative if `m < (k : StarInt)` for all `k`.
 -/
-def IsInfiniteNegInt (m : StarInt) : Prop := ∀ k : ℤ, m < (k : StarInt)
+@[expose] def IsInfiniteNegInt (m : StarInt) : Prop := ∀ k : ℤ, m < (k : StarInt)
 lemma isInfiniteNegInt_def (m : StarInt) : IsInfiniteNegInt m = ∀ k : ℤ, m < (k : StarInt) := rfl
 @[grind =] lemma isInfiniteNegInt_iff {m : StarInt} :
     IsInfiniteNegInt m ↔ ∀ k : ℤ, m < (k : StarInt) := Iff.rfl
 
 /-- A nonstandard integer `m : StarInt` is infinite if `(k : StarInt) < |m|` for all `k : ℕ`. -/
-def IsInfiniteInt (m : StarInt) : Prop := ∀ k : ℕ, (k : StarInt) < |m|
+@[expose] def IsInfiniteInt (m : StarInt) : Prop := ∀ k : ℕ, (k : StarInt) < |m|
 lemma isInfiniteInt_def (m : StarInt) : IsInfiniteInt m = ∀ k : ℕ, (k : StarInt) < |m| := rfl
 @[grind =] lemma isInfiniteInt_iff {m : StarInt} :
     IsInfiniteInt m ↔ ∀ k : ℕ, (k : StarInt) < |m| := Iff.rfl
@@ -338,7 +339,7 @@ theorem exists_nat_of_nonneg_of_not_isInfiniteInt {m : StarInt} (hm0 : 0 ≤ m)
   exact ⟨k.toNat, by rw [← Int.cast_natCast, Int.toNat_of_nonneg hk0]⟩
 
 /-- Canonical embedding `^*ℕ → ℝ*` obtained by mapping `Nat.cast` along germs. -/
-def starNatToReal (N : StarNat) : ℝ* := N.map Nat.cast
+@[expose] def starNatToReal (N : StarNat) : ℝ* := N.map Nat.cast
 
 lemma starNatToReal_def (N : StarNat) : starNatToReal N = N.map Nat.cast := rfl
 @[simp, grind =] lemma starNatToReal_coe (f : ℕ → ℕ) :
@@ -364,7 +365,7 @@ theorem starNatToReal_strictMono : StrictMono starNatToReal := fun M N hMN ↦
   Germ.inductionOn₂ M N fun f g ↦ congrArg ofSeq (funext fun n ↦ Nat.cast_mul (f n) (g n))
 @[simp] theorem starNatToReal_omega : starNatToReal StarNat.omega = omega := rfl
 /-- Canonical embedding `^*ℤ → ℝ*` obtained by mapping `Int.cast` along germs. -/
-def starIntToReal (m : StarInt) : ℝ* := m.map Int.cast
+@[expose] def starIntToReal (m : StarInt) : ℝ* := m.map Int.cast
 lemma starIntToReal_def (m : StarInt) : starIntToReal m = m.map Int.cast := rfl
 @[simp, grind =] lemma starIntToReal_coe (f : ℕ → ℤ) :
     starIntToReal (f : StarInt) = ofSeq (fun n ↦ (f n : ℝ)) := rfl
@@ -391,7 +392,7 @@ theorem starIntToReal_strictMono : StrictMono starIntToReal := fun m n hmn ↦
 @[simp] theorem starIntToReal_abs (m : StarInt) : starIntToReal |m| = |starIntToReal m| :=
   Germ.inductionOn m fun _ ↦ congrArg ofSeq (funext fun _ ↦ by simp)
 /-- Internal hyperreal exponentiation `a ^ x` lifted from `Real.rpow` via `Filter.Germ.map₂`. -/
-def starRpow (a x : ℝ*) : ℝ* := Germ.map₂ Real.rpow a x
+@[expose] def starRpow (a x : ℝ*) : ℝ* := Germ.map₂ Real.rpow a x
 lemma starRpow_def (a x : ℝ*) : starRpow a x = Germ.map₂ Real.rpow a x := rfl
 @[simp, grind =] lemma starRpow_ofSeq (f g : ℕ → ℝ) :
     starRpow (ofSeq f) (ofSeq g) = ofSeq (fun n ↦ (f n) ^ (g n)) := rfl
@@ -513,7 +514,7 @@ section NonstandardMetric
 open ArchimedeanClass
 
 /-- Nonstandard distance `^*dist x y ∈ ℝ*` on `StarSpace X`. -/
-def starDist {X : Type*} [Dist X] (x y : StarSpace X) : ℝ* := Germ.map₂ dist x y
+@[expose] def starDist {X : Type*} [Dist X] (x y : StarSpace X) : ℝ* := Germ.map₂ dist x y
 
 lemma starDist_def {X : Type*} [Dist X] (x y : StarSpace X) :
     starDist x y = Germ.map₂ dist x y := rfl
@@ -549,7 +550,7 @@ theorem starDist_eq_zero_iff {X : Type*} [MetricSpace X] {x y : StarSpace X} :
     exact Filter.eventually_congr (Eventually.of_forall fun _ ↦ dist_eq_zero)
 
 /-- Infinitesimal proximity `x ~ y` on `StarSpace X`: `starDist x y` is infinitesimal. -/
-def starInfClose {X : Type*} [Dist X] (x y : StarSpace X) : Prop :=
+@[expose] def starInfClose {X : Type*} [Dist X] (x y : StarSpace X) : Prop :=
   Infinitesimal (starDist x y)
 
 lemma starInfClose_def {X : Type*} [Dist X] (x y : StarSpace X) :
@@ -716,6 +717,7 @@ theorem continuousAt_iff_starInfClose {X Y : Type*} [MetricSpace X] [MetricSpace
 
 /-- Internal nonstandard integer power `(f ^ n) x` of a homeomorphism `f : X ≃ₜ X` on `StarSpace X`
 for `n : StarInt` and `x : StarSpace X`. -/
+@[expose]
 def starZPow {X : Type*} [TopologicalSpace X] (f : X ≃ₜ X) (n : StarInt) (x : StarSpace X) :
     StarSpace X :=
   Germ.map₂ (fun k z ↦ (f ^ k) z) n x

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lorenzo Fiaschi, Marco Cococcioni,
    "Informed deep hierarchical classification: a non-standard analysis inspired approach",
-   arXiv:2409.16956 (v1), https://arxiv.org/abs/2409.16956v1. Original paper copyright (c) 2024
+   arXiv:2409.16956 (v2), https://arxiv.org/abs/2409.16956v2. Original paper copyright (c) 2024
    Lorenzo Fiaschi, Marco Cococcioni ("IEEE is credited as copyright holder of the present
    version of the manuscript"), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -33,7 +33,7 @@ import Mathlib.Tactic.Positivity
 # Non-Standard Analysis Background and Lexicographic Scalarization
 
 This module formalizes Section 2 of Fiaschi and Cococcioni, *"Informed deep hierarchical
-classification: a non-standard analysis inspired approach"* (`arXiv:2409.16956v1`,
+classification: a non-standard analysis inspired approach"* (`arXiv:2409.16956v2`,
 `main.tex`, lines 115–218) under standard Lean axioms, using the
 hyperreal ordered field `ℝ*` (`Hyperreal`) as the non-Archimedean real closed extension of `ℝ`:
 

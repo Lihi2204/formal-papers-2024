@@ -60,39 +60,40 @@ are imported from `TauCeti.LinearAlgebra.Matrix.Antitranspose`.
 ## Source correspondence
 
 - `parikh.tex`:
-  - Section 2.1 (`\label{thm:inverse2}`, lines 365–431):
+  - Section 2.1 (Theorem 2.10, lines 365–431):
     `AdjDistinct`, `isChain_ne_iff_adjDistinct`, `elemMatrixInvOver`, `inv_elemMatrixOver`,
     `inv_elemMatrixInt`, `inv_parikhMatrixInt_apply_of_lt`, `inv_parikhMatrixInt_apply_diag`,
     `toLaurent_inv_parikhMatrixInt_apply_of_lt`.
-  - Section 2.1 (`\label{rem:no_aa}`, lines 433–453):
+  - Section 2.1 (Remark 2.11, lines 433–453):
     `inv_elemMatrixInt_replicate`, `inv_elemMatrixInt_replicate_three`,
     `not_inv_parikhMatrixInt_without_isChain`.
-  - Section 2.2 (`\label{prop:reverse}`, lines 457, 469–503):
+  - Section 2.2 (Proposition 2.13, lines 457, 469–503):
     `Matrix.antitranspose` (from `TauCeti.LinearAlgebra.Matrix.Antitranspose`),
     `toLaurent_parikhMatrixInt_reverse`, `parikhMatrix_example_reverse`,
     `parikhMatrix_reverse_example`.
-  - Section 2.2 (`\label{thm:reverse}`, lines 506–516):
+  - Section 2.2 (Theorem 2.14, lines 506–516):
     `signMatrix`, `inv_parikhMatrixOver_eq_sign_antitranspose`,
     `inv_parikhMatrixInt_eq_sign_antitranspose`, `inv_parikhMatrixInt_apply`.
-  - Section 2.3 (`\label{eq:firstrel1}`,
+  - Section 2.3 (Eq. (5), Corollary 2.15, Proposition 2.16,
     lines 520–583): `eq_firstrel1`, `not_eq_firstrel1_of_eq`, `cor_easy`, `wordSplits`,
     `pro_general_relation2_repaired`, `pro_general_relation2_splits`,
     `pro_general_relation2_false_of_nil`, `pro_general_relation2_false_of_nil_bool`.
 
 ## Formalization Notes
 
-- **Erratum 1 (`pro:general_relation2`, lines 541–548)**: the statement omits the hypothesis
-  $z \ne \varepsilon$. For $z = \varepsilon$, the adjacent-distinctness hypothesis holds vacuously,
-  while the single $i = 0$ summand equals $1 \ne 0$ for every word $u$
-  (`pro_general_relation2_false_of_nil`, `pro_general_relation2_false_of_nil_bool`); adding
-  `z ≠ []` repairs the proposition (`pro_general_relation2_repaired`,
-  `pro_general_relation2_splits`). See `README.md#formalization-notes`.
+- **Empty-word boundary in Proposition 2.16 (lines 541–548)**: the
+  statement omits the hypothesis $z \ne \varepsilon$. For $z = \varepsilon$, the
+  adjacent-distinctness hypothesis holds vacuously, while the single $i = 0$ summand equals
+  $1 \ne 0$ for every word $u$ (`pro_general_relation2_false_of_nil`,
+  `pro_general_relation2_false_of_nil_bool`); adding `z ≠ []` repairs the proposition
+  (`pro_general_relation2_repaired`, `pro_general_relation2_splits`). See
+  `README.md#formalization-notes`.
 - **Typo in example (line 483)**: `parikh.tex` prints `$z = 23112311$ and $z = 123$` instead of
   `$u = 23112311$ and $z = 123$`; the displayed matrices match $u = 23112311$ and $z = 123$
   (`parikhMatrix_example_reverse`, `parikhMatrix_reverse_example`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2402_05657
 
@@ -108,10 +109,10 @@ def signMatrix (n : ℕ) {R : Type*} [Ring R] : Matrix (Fin n) (Fin n) R :=
 
 /-- Definitional unfolding of `signMatrix`. -/
 lemma signMatrix_def (n : ℕ) {R : Type*} [Ring R] :
-    signMatrix n (R := R) = Matrix.of fun i j : Fin n ↦ (-1 : R) ^ ((i : ℕ) + (j : ℕ)) := rfl
+    signMatrix n (R := R) = Matrix.of fun i j : Fin n ↦ (-1 : R) ^ ((i : ℕ) + (j : ℕ)) := by rfl
 
 @[simp, grind =] lemma signMatrix_apply (n : ℕ) {R : Type*} [Ring R] (i j : Fin n) :
-    signMatrix n (R := R) i j = (-1 : R) ^ ((i : ℕ) + (j : ℕ)) := rfl
+    signMatrix n (R := R) i j = (-1 : R) ^ ((i : ℕ) + (j : ℕ)) := by rfl
 
 private lemma neg_one_pow_add_self_mul_two {R : Type*} [Ring R] (a b : ℕ) :
     (-1 : R) ^ (a + 2 * b) = (-1 : R) ^ a := by
@@ -212,10 +213,10 @@ theorem toLaurent_parikhMatrixInt_reverse {α : Type*} [DecidableEq α] (z u : L
         LaurentPolynomial.T (-(triNat (r - 1) : ℤ)) * qBinomialInvEval u v.reverse := by
       change (Polynomial.eval₂RingHom (LaurentPolynomial.C : ℤ →+* ℤ[T;T⁻¹])
           (LaurentPolynomial.T (-1))) (Polynomial.X ^ triNat (r - 1) * qBinomialInt u v.reverse) = _
-      rw [map_mul, map_pow]
+      rw [map_mul, map_pow, qBinomialInvEval_def]
       change (Polynomial.eval₂ (LaurentPolynomial.C : ℤ →+* ℤ[T;T⁻¹])
           (LaurentPolynomial.T (-1)) Polynomial.X) ^ triNat (r - 1) *
-          qBinomialInvEval u v.reverse = _
+          ((qBinomialInt u v.reverse).eval₂ LaurentPolynomial.C (LaurentPolynomial.T (-1))) = _
       rw [Polynomial.eval₂_X, LaurentPolynomial.T_pow, mul_neg_one]
     rw [hhom, map_mul, Polynomial.toLaurent_X_pow]
     have hrev_q := toLaurent_qBinomialInt_eq_mul_invEval_reverse u.reverse v
@@ -312,7 +313,7 @@ def AdjDistinct {α : Type*} (z : List α) : Prop :=
 
 /-- Definitional unfolding of `AdjDistinct`. -/
 lemma adjDistinct_def {α : Type*} (z : List α) :
-    AdjDistinct z ↔ ∀ i : ℕ, (hi : i + 1 < z.length) → z[i] ≠ z[i + 1] := Iff.rfl
+    AdjDistinct z ↔ ∀ i : ℕ, (hi : i + 1 < z.length) → z[i] ≠ z[i + 1] := by rfl
 
 /-- Equivalence between `z.IsChain (· ≠ ·)` and `AdjDistinct z`. -/
 lemma isChain_ne_iff_adjDistinct {α : Type*} (z : List α) :
@@ -357,12 +358,12 @@ def elemMatrixInvOver {R : Type*} [Ring R] (q : R) (z : List α) (d : α) (j : �
 lemma elemMatrixInvOver_def {R : Type*} [Ring R] (q : R) (z : List α) (d : α) (j : ℕ) :
     elemMatrixInvOver q z d j = Matrix.of fun r c : Fin (z.length + 1) ↦
       if r = c then 1
-      else if (c : ℕ) = (r : ℕ) + 1 ∧ z[(r : ℕ)]? = some d then -(q ^ j) else 0 := rfl
+      else if (c : ℕ) = (r : ℕ) + 1 ∧ z[(r : ℕ)]? = some d then -(q ^ j) else 0 := by rfl
 
 @[simp, grind =] lemma elemMatrixInvOver_apply {R : Type*} [Ring R]
     (q : R) (z : List α) (d : α) (j : ℕ) (r c : Fin (z.length + 1)) :
     elemMatrixInvOver q z d j r c = if r = c then 1
-      else if (c : ℕ) = (r : ℕ) + 1 ∧ z[(r : ℕ)]? = some d then -(q ^ j) else 0 := rfl
+      else if (c : ℕ) = (r : ℕ) + 1 ∧ z[(r : ℕ)]? = some d then -(q ^ j) else 0 := by rfl
 
 private lemma elemMatrixOver_sub_one_sq {R : Type*} [Ring R] {z : List α}
     (hz : z.IsChain (· ≠ ·)) (q : R) (d : α) (j : ℕ) :
@@ -532,8 +533,9 @@ theorem inv_parikhMatrixInt_eq_sign_antitranspose {z : List α} (hz : z.IsChain 
     (parikhMatrixInt z u)⁻¹ =
       signMatrix (z.length + 1) ⊙
         ((parikhMatrixInt z.reverse u).reindex
-          (finCongr (by simp)) (finCongr (by simp))).antitranspose :=
-  inv_parikhMatrixOver_eq_sign_antitranspose hz Polynomial.X u
+          (finCongr (by simp)) (finCongr (by simp))).antitranspose := by
+  rw [parikhMatrixInt_def, parikhMatrixInt_def]
+  exact inv_parikhMatrixOver_eq_sign_antitranspose hz Polynomial.X u
 
 /-- Entrywise form of the antitranspose inverse formula: when `z.IsChain (· ≠ ·)`,
 $(\mathcal{P}_z(u)^{-1})_{i,j} = (-1)^{i+j} (\mathcal{P}_{\widetilde{z}}(u))_{|z|-j,\,|z|-i}$. -/
@@ -689,8 +691,8 @@ theorem inv_elemMatrixOver_replicate {R : Type*} [CommRing R] (q : R) (t : ℕ) 
 theorem inv_elemMatrixInt_replicate (t : ℕ) (d : α) (j : ℕ) :
     (elemMatrixInt (List.replicate t d) d j)⁻¹ =
       Matrix.of fun r c : Fin ((List.replicate t d).length + 1) ↦
-        if c < r then 0 else (-Polynomial.X ^ j) ^ ((c : ℕ) - (r : ℕ)) :=
-  inv_elemMatrixOver_replicate Polynomial.X t d j
+        if c < r then 0 else (-Polynomial.X ^ j) ^ ((c : ℕ) - (r : ℕ)) := by
+  rw [elemMatrixInt_def]; exact inv_elemMatrixOver_replicate Polynomial.X t d j
 
 /-- Explicit $4 \times 4$ inverse block for three consecutive identical letters $z = [d, d, d]$. -/
 theorem inv_elemMatrixInt_replicate_three (d : α) (j : ℕ) :
@@ -823,7 +825,7 @@ def wordSplits (z : List α) : Finset (List α × List α) :=
 /-- Definitional unfolding of `wordSplits`. -/
 lemma wordSplits_def (z : List α) :
     wordSplits z =
-      Finset.univ.image fun i : Fin (z.length + 1) ↦ (z.take (i : ℕ), z.drop (i : ℕ)) := rfl
+      Finset.univ.image fun i : Fin (z.length + 1) ↦ (z.take (i : ℕ), z.drop (i : ℕ)) := by rfl
 
 @[simp, grind =] lemma mem_wordSplits {z : List α} {p : List α × List α} :
     p ∈ wordSplits z ↔ p.1 ++ p.2 = z := by
@@ -905,13 +907,11 @@ theorem eq_firstrel1 {a b : α} (hab : a ≠ b) (u : List α) :
     zero_tsub, triNat_zero, zero_add, add_zero, pow_zero, pow_one, one_mul, List.take_zero,
     List.take_succ_cons, List.take_nil, List.drop_zero, List.drop_succ_cons, List.drop_nil,
     List.reverse_cons, List.reverse_nil, List.nil_append, List.cons_append,
-    qBinomialInt_nil_right, mul_one, neg_one_sq, show triNat 1 = 1 from rfl] at hrel
+    qBinomialInt_nil_right, mul_one, neg_one_sq, show triNat 1 = 1 from by rw [triNat_def]] at hrel
   have hint : (Polynomial.X * (qBinomial u [a, b] + qBinomial u [b, a])).map
       (Nat.castRingHom ℤ) =
       (qBinomial u [a] * qBinomial u [b]).map (Nat.castRingHom ℤ) := by
-    simp only [Polynomial.map_mul, Polynomial.map_add, Polynomial.map_X]
-    change Polynomial.X * (qBinomialInt u [a, b] + qBinomialInt u [b, a]) =
-      qBinomialInt u [a] * qBinomialInt u [b]
+    simp only [Polynomial.map_mul, Polynomial.map_add, Polynomial.map_X, ← qBinomialInt_def]
     rw [← sub_eq_zero]
     calc Polynomial.X * (qBinomialInt u [a, b] + qBinomialInt u [b, a]) -
           qBinomialInt u [a] * qBinomialInt u [b]
@@ -944,7 +944,7 @@ theorem cor_easy {a b c : α} (hab : a ≠ b) (hbc : b ≠ c) (u : List α) :
     pow_one, one_mul, List.take_zero, List.take_succ_cons, List.take_nil, List.drop_zero,
     List.drop_succ_cons, List.drop_nil, List.reverse_cons, List.reverse_nil, List.nil_append,
     List.cons_append, qBinomialInt_nil_right, mul_one, neg_one_sq,
-    show triNat 1 = 1 from rfl, show triNat 2 = 3 from rfl,
+    show triNat 1 = 1 from by rw [triNat_def], show triNat 2 = 3 from by rw [triNat_def],
     show (-1 : Polynomial ℤ) ^ 3 = -1 from by norm_num] at hrel
   have hX : Polynomial.X *
       (qBinomialInt u [a] * qBinomialInt u [c, b] + Polynomial.X ^ 2 * qBinomialInt u [a, b, c]) =

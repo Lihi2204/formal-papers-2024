@@ -20,8 +20,7 @@ import Mathlib.Tactic.Ring
 # Crossing Resolution Relation and Genuine Racetrack Loop Decomposition
 
 Formalizes the abstract crossing-resolution relation and genuine racetrack alternating-loop
-decomposition of Section IV (`\label{sec:racetrack_construction}`, Lemma
-`\ref{lem:resolving_intersection}`) in Sri Tata,
+decomposition of Section IV.A (`main.tex:738–790`) and Lemma 10 (`main.tex:1158–1160`) in Sri Tata,
 *Rank-$N$ Dimer Models on Surfaces* (`arXiv:2408.12066v1`):
 
 1. **Crossing resolution relation (`CrossingResolutionStep`, `CrossingResolutionTrace`)**:
@@ -221,7 +220,7 @@ theorem blowupLoopPerm_def {Γ : BipartiteRibbonGraph.{u}} {N : ℕ}
 theorem liftBlowup_toEquiv_blowupLoopPerm {Γ : BipartiteRibbonGraph.{u}} {N : ℕ}
     (M : BlowupMatching Γ N) (R : DimerCover Γ) (p : Γ.B × Fin N) :
     (R.liftBlowup N).toEquiv (blowupLoopPerm M R p) = M.toEquiv p := by
-  rw [blowupLoopPerm_def, Equiv.trans_apply, Equiv.apply_symm_apply]
+  rw [blowupLoopPerm_def M R, Equiv.trans_apply, Equiv.apply_symm_apply]
 
 /-- Finite collection of racetrack alternating-loop orbits in `M ⊔ R.liftBlowup N`. -/
 noncomputable def racetrackLoops {Γ : BipartiteRibbonGraph.{u}} {N : ℕ}
@@ -279,8 +278,7 @@ theorem racetrackLoopWinding_def {Γ : BipartiteRibbonGraph.{u}} {N : ℕ}
     (C : Finset (Γ.B × Fin N)) :
     racetrackLoopWinding ε M R C =
       if hC : C ∈ racetrackLoops M R then (racetrackLoopCycle M R C hC).relativeWinding ε
-      else 0 := by
-  rfl
+      else 0 := by rfl
 
 /-- Unfolding `racetrackLoopWinding` for `C ∈ racetrackLoops M R`. -/
 @[simp]
@@ -288,7 +286,7 @@ theorem racetrackLoopWinding_of_mem {Γ : BipartiteRibbonGraph.{u}} {N : ℕ}
     (ε : KasteleynSigning Γ) (M : BlowupMatching Γ N) (R : DimerCover Γ)
     {C : Finset (Γ.B × Fin N)} (hC : C ∈ racetrackLoops M R) :
     racetrackLoopWinding ε M R C = (racetrackLoopCycle M R C hC).relativeWinding ε := by
-  rw [racetrackLoopWinding_def]; split_ifs; rfl
+  rw [racetrackLoopWinding_def ε M R C]; split_ifs; rfl
 
 private noncomputable def racetrackLoopEquiv {Γ : BipartiteRibbonGraph.{u}} {N : ℕ}
     (M : BlowupMatching Γ N) (R : DimerCover Γ) {C : Finset (Γ.B × Fin N)}

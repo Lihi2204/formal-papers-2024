@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Scott McCullough, Georgios Tsikalas, "The
    complete Pick property for pairs of kernels and Shimorin's factorization", arXiv:2405.16319,
-   https://arxiv.org/abs/2405.16319v2, DOI: https://doi.org/10.1112/jlms.70325. Original paper
+   https://arxiv.org/abs/2405.16319v3, DOI: https://doi.org/10.1112/jlms.70325. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,7 +11,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2405_16319.Defs
+public import PaperLib.Analysis.ReproducingKernel.CompletePick
 
 import PaperLib.Analysis.OperatorDilation.Parrott
 import Mathlib.Analysis.InnerProductSpace.GramMatrix
@@ -36,8 +36,8 @@ one-point Pick extension characterization of Section 4.2 and Appendix A in McCul
    `linearDependent_left_of_isCompletePickPair` proves that if `(k, ℓ)` is a complete Pick pair
    and `ℓ_{z_last} = ∑ i, c i • ℓ_{z_i}` with `ℓ_{z_i}` linearly independent, then for every `j`
    with `c j ≠ 0`, `k_{z_j}` is a scalar multiple of `k_{z_last}`.
-3. **One-point Pick extension characterization via Parrott's lemma** (`\label{boringonepoint}` and
-   Appendix A `\label{1stap}`): `exists_pickMatrix_snoc_posSemidef_iff` proves that when
+3. **One-point Pick extension characterization via Parrott's lemma** (Lemma 4.6 (boringonepoint) and
+   Appendix A (1stap)): `exists_pickMatrix_snoc_posSemidef_iff` proves that when
    `ℓ_{z_1}, …, ℓ_{z_n}, ℓ_{z_new}` are linearly independent and `pickMatrix k ℓ z W ⪰ 0`, a
    contractive one-point extension `W_new` exists if and only if the Schur-complement Pick matrix
    `pickMatrix (schurKernel k z_new) (schurKernel ℓ z_new) z W` is positive semidefinite.
@@ -53,10 +53,10 @@ one-point Pick extension characterization of Section 4.2 and Appendix A in McCul
 
 Cites `The_complete_Pick_property_for_pairs_of_kernels_and_`
 `Shimorins_factorization.tex`:
-* `\label{deplemma}`, `\eqref{elldep}`, `\eqref{kdep}`:
+* Lemma 4.4 (deplemma), Eq. (4.3) (elldep), Eq. (4.4) (kdep):
   `exists_pos_pickMatrix_single_posSemidef`, `linearDependent_left_of_isCompletePickPair`.
-* `\label{boringonepoint}`, Appendix A `\label{1stap}` (`\eqref{RWdecomp}`, `\eqref{QperpRPperp}`,
-  `\eqref{RWcompl}`): `exists_pickMatrix_snoc_posSemidef_iff`.
+* Lemma 4.6 (boringonepoint), Appendix A (1stap) (Eq. (A.1) (RWdecomp), Eq. (A.2) (QperpRPperp),
+  Eq. (A.3) (RWcompl)): `exists_pickMatrix_snoc_posSemidef_iff`.
 -/
 
 public section

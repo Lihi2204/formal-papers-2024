@@ -1,18 +1,20 @@
-# Formalization of `arXiv:2407.15971v1`
+# Formalization of `arXiv:2407.15971v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Well-posedness of the Stokes problem under modified pressure Dirichlet boundary conditions*
 - **Author(s)**: Igor Tominec, Josefin Ahlkrona, Malte Braack
 - **Copyright**: Copyright © 2025 Igor Tominec, Josefin Ahlkrona, Malte Braack (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2407.15971 (`arXiv:2407.15971v1`); DOI: https://doi.org/10.1007/s10543-025-01068-7; BIT Numerical Mathematics
+- **Source**: https://arxiv.org/abs/2407.15971 (`arXiv:2407.15971v2`); DOI: https://doi.org/10.1007/s10543-025-01068-7; BIT Numerical Mathematics
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview
 
-This directory formalizes the mathematical definitions, Hilbert-space and operator-theoretic lemmas, Babuška–Brezzi well-posedness framework, extended Nečas inequality, weak Stokes well-posedness and a priori estimates, divergence bounds, optimal constant analysis ($C_\Delta = \sqrt{|\Delta|/|\Omega|}$), and limiting degeneration ($C_\Delta^{-1} \to +\infty$ as $|\Delta| \to 0$) from `main.tex` (`arXiv:2407.15971v1`), all proved in Lean 4 strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no external axioms and no `sorry`s.
+This directory formalizes the mathematical definitions, Hilbert-space and operator-theoretic lemmas, Babuška–Brezzi well-posedness framework, extended Nečas inequality, weak Stokes well-posedness and a priori estimates, divergence bounds, optimal constant analysis ($C_\Delta = \sqrt{|\Delta|/|\Omega|}$), and limiting degeneration ($C_\Delta^{-1} \to +\infty$ as $|\Delta| \to 0$) from `main.tex` (`arXiv:2407.15971v2`), all proved in Lean 4 strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no external axioms and no `sorry`s.
 
 ## Scope & Verification
 
@@ -36,7 +38,7 @@ This directory formalizes the mathematical definitions, Hilbert-space and operat
 
 ## Formalization Notes
 
-All line and label references below refer to the compiled LaTeX source `main.tex` (`arXiv:2407.15971v1`, DOI `10.1007/s10543-025-01068-7`). For each minor statement or proof discrepancy below, a compiling counterexample on genuine mathematical carriers satisfying all stated assumptions is formalized under standard Lean axioms alongside the sharp repaired statement and all downstream consequences.
+All line and label references below refer to the compiled LaTeX source `main.tex` (`arXiv:2407.15971v2`, DOI `10.1007/s10543-025-01068-7`). For each minor statement or proof discrepancy below, a compiling counterexample on genuine mathematical carriers satisfying all stated assumptions is formalized under standard Lean axioms alongside the sharp repaired statement and all downstream consequences.
 
 ### 1. Essential-Support Equality in the Definition of $L^2_\Delta(\Omega)$ (`main.tex:220-223`)
 

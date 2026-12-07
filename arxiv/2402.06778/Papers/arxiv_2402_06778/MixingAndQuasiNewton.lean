@@ -24,7 +24,7 @@ Proves Metropolis–Hastings compatibility, double stochasticity, and spectral c
 connected graphs, the mixing limit `W^k → (1 / |ι|) 1 1ᵀ` (`eq:global_prob_uncons` context),
 the centralized BFGS weighted-Frobenius projection characterization (`eq:BFGS_problem`),
 spectral/operator norm properties of `HasSpectralBounds`, and the equivalence between matrix and
-agent-wise DQN updates (`eq:dqn_x_update`–`eq:dqn_z_update`) for `arXiv:2402.06778v1`, under
+agent-wise DQN updates (`eq:dqn_x_update`–`eq:dqn_z_update`) for `arXiv:2402.06778v2`, under
 standard Lean axioms.
 
 ## Main declarations
@@ -39,10 +39,10 @@ standard Lean axioms.
 
 ## Source correspondence
 
-* `sections/problem.tex` (`arXiv:2402.06778v1`): `mem_doublyStochastic_metropolisHastings`,
+* `sections/problem.tex` (`arXiv:2402.06778v2`): `mem_doublyStochastic_metropolisHastings`,
   `mixingRate_metropolisHastings_lt_one`, `tendsto_mixing_pow_meanProjMatrix`,
   `bfgsInvUpdate_isMinOn_weightedFrobenius` (`\label{eq:BFGS_problem}`–`\label{eq:BFGS_update}`).
-* `sections/distributed_algorithm.tex` (`arXiv:2402.06778v1`): `isDQNSequence_iff_agentwise`
+* `sections/distributed_algorithm.tex` (`arXiv:2402.06778v2`): `isDQNSequence_iff_agentwise`
   (`\label{eq:dqn_v_update}`, `\label{eq:dqn_x_update}`, `\label{eq:dqn_z_update}`).
 
 ## Formalization notes

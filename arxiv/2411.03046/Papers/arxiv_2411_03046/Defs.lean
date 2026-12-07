@@ -29,7 +29,7 @@ This module defines the fundamental algebraic structures introduced in Sections 
   (plus the Section 1 modified Rota–Baxter and differential graded Poisson definitions).
 - `λ`-differential Poisson (`λ`-DP) and modified `λ`-differential Poisson (`λ`-mDP) algebras,
   their subalgebras, ideals, simplicity, and homomorphisms (monomorphisms, epimorphisms,
-  isomorphisms), together with the non-commutative associative variant used in Example 1, proved
+  isomorphisms), together with the non-commutative associative variant used in Example 2.2, proved
   under standard Lean axioms.
 - Tensor-product differential operators `tensorLambdaDiffMap` and `tensorModLambdaDiffMap` on
   `M ⊗[R] N`, together with preservation of `IsLambdaDiffOp` and `IsModLambdaDiffOp` on tensor
@@ -58,7 +58,7 @@ From `main.tex` (`arXiv:2411.03046v1`):
   `λ`-DL algebra, modified `λ`-Rota–Baxter
   identity, modified `λ`-differential algebra,
   graded Poisson algebra, and differential graded Poisson algebra.
-- Section 2.1 (`main.tex:584-660`): `\label{defi:modi-diff-Poialg}`,
+- Section 2.1 (`main.tex:584-660`): Definition 2.1 (`λ`-DP and `λ`-mDP algebras),
   subalgebra, ideal, simplicity, and homomorphism definitions.
 
 ## Formalization Notes
@@ -66,7 +66,7 @@ From `main.tex` (`arXiv:2411.03046v1`):
 See `README.md#formalization-notes`. In particular, `IsLambdaDP` and `IsModLambdaDP` require
 `CommRing A` (matching `LinearMap.IsPoissonBracket` and required by the tensor-product and
 universal-enveloping theorems), while `IsNonCommLambdaDP` and `IsNonCommModLambdaDP` record the
-non-commutative associative form relevant to Example 1.
+non-commutative associative form relevant to Example 2.2.
 -/
 
 public section

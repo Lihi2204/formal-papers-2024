@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ken Yamamoto, Takashi Bando, Hirokazu
    Yanagawa, Yoshihiro Yamazaki, "Deformation of power law in the double Pareto distribution
-   using uniformly distributed observation time", arXiv:2403.12091 (v1),
+   using uniformly distributed observation time", arXiv:2403.12091 (v2),
    https://arxiv.org/abs/2403.12091, DOI: https://doi.org/10.1088/1742-5468/ad3a5c. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,7 +20,7 @@ public import Mathlib.Analysis.Calculus.LHopital
 /-!
 # Complementary Cumulative Distribution Function and Moments (`arXiv:2403.12091` v1)
 
-Formalizes Sections 3 and 4 of Yamamoto, Bando, Yanagawa, and Yamazaki (`arXiv:2403.12091v1`):
+Formalizes Sections 3 and 4 of Yamamoto, Bando, Yanagawa, and Yamazaki (`arXiv:2403.12091v2`):
 absolute-value-free PDF (`uniformTimeGBMPDF_eq_no_abs`), tail integrals $I_1(x), I_2(x)$
 (`integral_Ioi_erfc_log_div`, `integral_Ioi_rpow_mul_erfc_log_div`), CCDF derivative, continuity,
 boundary limits, tail-integral identity, unit normalization, zero-drift limit
@@ -1088,7 +1088,7 @@ private lemma tendsto_uniformTimeGBMCCDFZeroDrift_nhdsGT_zero {s0 sigmaStar : �
   dsimp [s2]; rw [div_pow, mul_pow, Real.sq_sqrt zero_le_two, neg_sq]
   field_simp [htwo, hpi, hσ.ne']; ring
 
-/-- Erratum witness for `manuscript.tex` (`arXiv:2403.12091v1`), Section 3, Eq. (12). -/
+/-- Erratum witness for `manuscript.tex` (`arXiv:2403.12091v2`), Section 3, Eq. (12). -/
 theorem uniformTimeGBMCCDF_mutildeStar_zero_ne_tailIntegral_at_s0 {s0 sigmaStar : ℝ}
     (hs0 : 0 < s0) (hσ : 0 < sigmaStar) :
     uniformTimeGBMCCDF s0 0 sigmaStar s0 ≠
@@ -1445,7 +1445,7 @@ theorem uniformTimeGBMMoment_two_sub_sq_eq_variance_of_muStar_zero (s0 sigmaStar
   rw [uniformTimeGBMMoment_two_sub_sq_eq_varianceCorrected]
   simp [uniformTimeGBMVarianceCorrected, uniformTimeGBMVariance_def]
 
-/-- Erratum witness for `manuscript.tex` (`arXiv:2403.12091v1`), Section 4 (lines 467, 471–473). -/
+/-- Erratum witness for `manuscript.tex` (`arXiv:2403.12091v2`), Section 4 (lines 467, 471–473). -/
 theorem uniformTimeGBMVariance_ne_moment_two_sub_sq : uniformTimeGBMVariance 1 1 1 ≠
     uniformTimeGBMMoment 1 (1 - 1 ^ 2 / 2) 1 2 - (uniformTimeGBMMean 1 1) ^ 2 := by
   rw [uniformTimeGBMMoment_two_sub_sq_eq_varianceCorrected, uniformTimeGBMVariance_def]

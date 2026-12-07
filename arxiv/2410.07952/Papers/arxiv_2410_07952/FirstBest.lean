@@ -29,7 +29,7 @@ import Mathlib.Topology.Order.DenselyOrdered
 
 This module formalizes Section 4 ("First-best Eco-driving Incentive Mechanism") of Niazi, Cho,
 Dahleh, Dong, and Wu (2025), *Eco-driving Incentive Mechanisms for Mitigating Emissions in Urban
-Transportation* (`arXiv:2410.07952v1`).
+Transportation* (`arXiv:2410.07952v2`).
 
 ## Main declarations
 
@@ -57,7 +57,7 @@ Transportation* (`arXiv:2410.07952v1`).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2410.07952v1`):
+- `main.tex` (`arXiv:2410.07952v2`):
   - Section 4.2: `edgEquilibriumSet`, `firstBestFeasibleSet`,
     `IsFirstBestOptimal`, `exists_isFirstBestOptimal`.
   - Section 4.3 (`\label{thm:mech-equiv}`,

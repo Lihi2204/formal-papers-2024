@@ -25,7 +25,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 /-!
 # 2D Stream Function, Grad–Shafranov Reduction, and Keplerian Disk/Ring Solutions
 
-Formalization of Section 2.2.1 (equations (9)–(22)) of Nickeler and Kraus,
+Formalization of Section 2.2.1 (equations (9)–(21)) of Nickeler and Kraus,
 *Rings, shells, and arc structures around B[e] supergiants: I. Classical tools of non-linear
 hydrodynamics* (`arXiv:2401.08416v1`).
 
@@ -33,24 +33,24 @@ hydrodynamics* (`arXiv:2401.08416v1`).
 
 * `planarLift`, `planarStreamVector`: embedding of 2D planar scalar fields into $\mathbb{R}^3$
   ($\partial_z = 0$) and the planar streaming vector
-  $\mathbf{w} = \nabla \psi \times \mathbf{e}_z = (\partial_y \psi, -\partial_x \psi, 0)$ (eq. (9)).
+  $\mathbf{w} = \nabla \psi \times \mathbf{e}_z = (\partial_y \psi, -\partial_x \psi, 0)$.
 * `pointwiseDiv_planarStreamVector`, `inner_planarStreamVector_grad_comp`: divergence-freeness
   $\nabla \cdot \mathbf{w} = 0$ and density-streamline orthogonality
-  $\langle \mathbf{w}, \nabla \rho(\psi) \rangle = 0$ (eq. (10)).
+  $\langle \mathbf{w}, \nabla \rho(\psi) \rangle = 0$ (2D analog of eq. (5)).
 * `vecCurl_planarStreamVector`, `cross_planarStreamVector_curl`: planar vorticity
   $\nabla \times \mathbf{w} = (-\Delta \psi)\,\mathbf{e}_z$ and Lamb–Weber cross product
-  $\mathbf{w} \times (\nabla \times \mathbf{w}) = \Delta \psi\,\nabla \psi$ (eq. (11)).
+  $\mathbf{w} \times (\nabla \times \mathbf{w}) = \Delta \psi\,\nabla \psi$ (used in eq. (9)).
 * `planar_bernoulli_grad_expansion`, `gradShafranov_pdes_of_nonparallel`,
   `gradShafranov_bernoulli_and_pde`, `gradShafranov_linear_density_poisson`: 2D Grad–Shafranov
-  reduction (eqs. (12)–(16)) and linear density reduction to the Poisson equation
-  $\Delta \psi = \lambda \phi$ (eqs. (17)–(18)).
+  reduction (eqs. (9)–(13)) and linear density reduction to the Poisson equation
+  $\Delta \psi = \lambda \phi$ (eqs. (14)–(15)).
 * `laplacian_eq_four_wirtinger`, `laplacian_norm_complex_eq_inv`,
   `wirtinger_general_solution_poisson`: Wirtinger calculus identity $\Delta \psi = 4 \partial_u
   \partial_v \psi$ and general solution $\psi = -\lambda G M_* \sqrt{uv} + \psi_1(u) + \psi_2(v)$
-  (eqs. (18)–(20)).
+  (eqs. (16)–(17)).
 * `keplerianStreamFun`, `keplerianGravPotential`, `keplerian_quasi_keplerian_flow`,
   `keplerian_limit_rho0_zero`: axisymmetric Keplerian/quasi-Keplerian velocity and pressure
-  (eqs. (20)–(22)) and the exact Keplerian limit at $\rho_0 = 0$.
+  (eqs. (18)–(21)) and the exact Keplerian limit at $\rho_0 = 0$.
 -/
 
 public section
@@ -152,16 +152,13 @@ private lemma laplacian_ofReal_eq_four_wirtinger_aux {ψ : ℂ → ℝ} {z : ℂ
   have hfg : ∀ u v : ℂ, fderiv ℝ (fderiv ℝ g) z u v =
       ((fderiv ℝ (fderiv ℝ ψ) z u v : ℝ) : ℂ) := by
     intro u v
-    have hfderiv_g : fderiv ℝ g = fun w ↦ Complex.ofRealCLM.comp (fderiv ℝ ψ w) := funext fun w ↦ by
-      by_cases hw : DifferentiableAt ℝ ψ w
-      · exact (Complex.ofRealCLM.hasFDerivAt.comp w hw.hasFDerivAt).fderiv
-      · have hng : ¬ DifferentiableAt ℝ g w := fun hgw ↦
-          hw (Complex.reCLM.differentiableAt.comp w hgw)
-        rw [fderiv_zero_of_not_differentiableAt hw, fderiv_zero_of_not_differentiableAt hng]
-        simp
-    rw [hfderiv_g]
+    have hψ_nhd : ∀ᶠ w in 𝓝 z, DifferentiableAt ℝ ψ w :=
+      (hψ.eventually (by norm_num)).mono fun _ hw ↦ hw.differentiableAt (by norm_num)
+    have hfderiv_g : fderiv ℝ g =ᶠ[𝓝 z] fun w ↦ Complex.ofRealCLM.comp (fderiv ℝ ψ w) :=
+      hψ_nhd.mono fun w hw ↦ (Complex.ofRealCLM.hasFDerivAt.comp w hw.hasFDerivAt).fderiv
     have hcomp := (ContinuousLinearMap.compL ℝ ℂ ℝ ℂ Complex.ofRealCLM).hasFDerivAt.comp
       z hf'.hasFDerivAt
+    rw [hfderiv_g.fderiv_eq]
     change ((fderiv ℝ (⇑((ContinuousLinearMap.compL ℝ ℂ ℝ ℂ) Complex.ofRealCLM) ∘
       fderiv ℝ ψ) z) u) v = _
     rw [hcomp.fderiv]; rfl
@@ -288,36 +285,15 @@ theorem contDiffAt_planarLift {n : WithTop ℕ∞} {f : EuclideanSpace ℝ (Fin 
   exact hf.comp x proj2DCLM.contDiff.contDiffAt
 
 /-- Vertical derivative $\partial_z (\mathrm{planarLift}\,f)(x) = 0$. -/
-theorem fderiv_planarLift_single_two (f : EuclideanSpace ℝ (Fin 2) → ℝ) (x : Vec3) :
+theorem fderiv_planarLift_single_two {f : EuclideanSpace ℝ (Fin 2) → ℝ} {x : Vec3}
+    (hf : DifferentiableAt ℝ f (WithLp.toLp 2 ![x 0, x 1])) :
     fderiv ℝ (planarLift f) x (single 2 1) = 0 := by
   have heq : planarLift f = f ∘ proj2DCLM := funext fun y ↦ by
     simp [planarLift_apply, proj2DCLM_apply]
-  rw [heq]
-  by_cases hf : DifferentiableAt ℝ f (proj2DCLM x)
-  · rw [(hf.hasFDerivAt.comp x proj2DCLM.hasFDerivAt).fderiv]
-    simp [proj2DCLM_single_two]
-  · have hnf : ¬ DifferentiableAt ℝ (f ∘ proj2DCLM) x := by
-      intro hcomp
-      let embed : EuclideanSpace ℝ (Fin 2) → Vec3 := fun q ↦ WithLp.toLp 2 ![q 0, q 1, x 2]
-      have hembed_diff : DifferentiableAt ℝ embed (proj2DCLM x) := by
-        have hemb_eq : embed = fun q ↦ q 0 • single 0 1 + q 1 • single 1 1 + x 2 • single 2 1 := by
-          ext q i; fin_cases i <;> simp [embed]
-        rw [hemb_eq]
-        exact (((proj (0 : Fin 2) : EuclideanSpace ℝ (Fin 2) →L[ℝ] ℝ).differentiableAt.smul
-          (differentiableAt_const _)).add
-          ((proj (1 : Fin 2) : EuclideanSpace ℝ (Fin 2) →L[ℝ] ℝ).differentiableAt.smul
-            (differentiableAt_const _))).add (differentiableAt_const _)
-      have hleft : (f ∘ proj2DCLM) ∘ embed = f := funext fun q ↦ by
-        simp only [Function.comp_apply, proj2DCLM_apply]
-        congr 1; ext i; fin_cases i <;> simp [embed]
-      have hx_eq : embed (proj2DCLM x) = x := by
-        ext i; fin_cases i <;> simp [embed, proj2DCLM_apply]
-      rw [← hx_eq] at hcomp
-      have hc := hcomp.comp (proj2DCLM x) hembed_diff
-      rw [hleft] at hc
-      exact hf hc
-    rw [fderiv_zero_of_not_differentiableAt hnf]
-    simp
+  have hx : proj2DCLM x = WithLp.toLp 2 ![x 0, x 1] := proj2DCLM_apply x
+  have hf' : DifferentiableAt ℝ f (proj2DCLM x) := hx.symm ▸ hf
+  rw [heq, (hf'.hasFDerivAt.comp x proj2DCLM.hasFDerivAt).fderiv]
+  simp [proj2DCLM_single_two]
 
 /-- First component of the 3D gradient of `planarLift f` agrees with $\partial_x f$. -/
 theorem grad_planarLift_apply_zero {f : EuclideanSpace ℝ (Fin 2) → ℝ} {x : Vec3}
@@ -345,12 +321,13 @@ theorem grad_planarLift_apply_one {f : EuclideanSpace ℝ (Fin 2) → ℝ} {x : 
 
 /-- Third component of the 3D gradient of `planarLift f` vanishes:
 $(\nabla(\mathrm{planarLift}\,f))_2 = 0$. -/
-theorem grad_planarLift_apply_two (f : EuclideanSpace ℝ (Fin 2) → ℝ) (x : Vec3) :
+theorem grad_planarLift_apply_two {f : EuclideanSpace ℝ (Fin 2) → ℝ} {x : Vec3}
+    (hf : DifferentiableAt ℝ f (WithLp.toLp 2 ![x 0, x 1])) :
     ∇ (planarLift f) x 2 = 0 := by
-  rw [grad3_apply_eq_fderiv_single_aux, fderiv_planarLift_single_two]
+  rw [grad3_apply_eq_fderiv_single_aux, fderiv_planarLift_single_two hf]
 
 /-- Planar streaming vector $\mathbf{w}(x) = \nabla(\mathrm{planarLift}\,\psi)(x) \times
-\mathbf{e}_z = (\partial_y \psi, -\partial_x \psi, 0)$ (eq. (9)). -/
+\mathbf{e}_z = (\partial_y \psi, -\partial_x \psi, 0)$ (Section 2.2.1). -/
 def planarStreamVector (ψ : EuclideanSpace ℝ (Fin 2) → ℝ) (x : Vec3) : Vec3 :=
   crossProduct3D (∇ (planarLift ψ) x) (single 2 1)
 
@@ -382,9 +359,9 @@ theorem planarStreamVector_apply_two (ψ : EuclideanSpace ℝ (Fin 2) → ℝ) (
     planarStreamVector ψ x 2 = 0 := by
   simp [planarStreamVector_apply]
 
-/-! ### 2. Solenoidality, density orthogonality, and planar vorticity (eqs. (10)–(11)) -/
+/-! ### 2. Solenoidality, density orthogonality, and planar vorticity (Section 2.2.1, eq. (9)) -/
 
-/-- **Solenoidality of the planar streaming vector (eq. (10), second conjunct).**
+/-- **Solenoidality of the planar streaming vector (Section 2.2.1, 2D analog of eq. (5)).**
 For any $C^2$ stream function $\psi$, $\nabla \cdot (\nabla \psi \times \mathbf{e}_z) = 0$. -/
 theorem pointwiseDiv_planarStreamVector {ψ : EuclideanSpace ℝ (Fin 2) → ℝ} {x : Vec3}
     (hψ : ContDiffAt ℝ 2 ψ (WithLp.toLp 2 ![x 0, x 1])) :
@@ -419,7 +396,7 @@ theorem pointwiseDiv_planarStreamVector {ψ : EuclideanSpace ℝ (Fin 2) → ℝ
   rw [fderiv_fun_neg, neg_apply, snd_fderiv_symm3_aux hlift 0 1]
   ring
 
-/-- **Density–streamline orthogonality (eq. (10), first conjunct).**
+/-- **Density–streamline orthogonality (Section 2.2.1, 2D analog of eq. (5)).**
 When $\rho = \rho(\psi)$, $\langle \mathbf{w}(x), \nabla \rho(x) \rangle = 0$. -/
 theorem inner_planarStreamVector_grad_comp {ψ : EuclideanSpace ℝ (Fin 2) → ℝ}
     {ρ_fn : ℝ → ℝ} {x : Vec3}
@@ -435,7 +412,7 @@ theorem inner_planarStreamVector_grad_comp {ψ : EuclideanSpace ℝ (Fin 2) → 
   rw [hgrad, real_inner_smul_right, planarStreamVector_apply, real_inner_comm,
     inner_crossProduct3D_left, mul_zero]
 
-/-- **Planar vorticity identity (eq. (11), curl factor).**
+/-- **Planar vorticity identity (Section 2.2.1, curl factor for eq. (9)).**
 For any $C^2$ stream function $\psi$,
 $(\nabla \times \mathbf{w})(x) = (-\Delta \psi(x_0, x_1))\,\mathbf{e}_z$. -/
 theorem vecCurl_planarStreamVector {ψ : EuclideanSpace ℝ (Fin 2) → ℝ} {x : Vec3}
@@ -455,100 +432,57 @@ theorem vecCurl_planarStreamVector {ψ : EuclideanSpace ℝ (Fin 2) → ℝ} {x 
     simp [planarStreamVector_apply, grad3_apply_eq_fderiv_single_aux]
   have h2_eq : (fun y : Vec3 ↦ planarStreamVector ψ y 2) = fun _ ↦ 0 := funext fun y ↦ by
     simp
+  have hψ_nhd : ∀ᶠ q in 𝓝 (WithLp.toLp 2 ![x 0, x 1]), DifferentiableAt ℝ ψ q :=
+    (hψ.eventually (by norm_num)).mono fun _ hq ↦ hq.differentiableAt (by norm_num)
+  have hψ_x : ∀ᶠ y : Vec3 in 𝓝 x, DifferentiableAt ℝ ψ (WithLp.toLp 2 ![y 0, y 1]) := by
+    have hfun : (fun y : Vec3 ↦ WithLp.toLp 2 ![y 0, y 1]) = proj2DCLM :=
+      funext fun y ↦ (proj2DCLM_apply y).symm
+    have hcont : ContinuousAt (fun y : Vec3 ↦ WithLp.toLp 2 ![y 0, y 1]) x := by
+      rw [hfun]
+      exact proj2DCLM.continuous.continuousAt
+    exact hcont.preimage_mem_nhds hψ_nhd
   have hdz_0 :
       fderiv ℝ (fun y : Vec3 ↦ fderiv ℝ (planarLift ψ) y (single 0 1)) x (single 2 1) = 0 := by
     rw [snd_fderiv_symm3_aux hlift 2 0]
-    have hconst : (fun y : Vec3 ↦ fderiv ℝ (planarLift ψ) y (single 2 1)) = fun _ ↦ 0 :=
-      funext fun y ↦ fderiv_planarLift_single_two ψ y
-    rw [hconst]; simp
+    have hconst : (fun y : Vec3 ↦ fderiv ℝ (planarLift ψ) y (single 2 1)) =ᶠ[𝓝 x] fun _ ↦ 0 :=
+      hψ_x.mono fun y hy ↦ fderiv_planarLift_single_two hy
+    rw [hconst.fderiv_eq]; simp
   have hdz_1 :
       fderiv ℝ (fun y : Vec3 ↦ fderiv ℝ (planarLift ψ) y (single 1 1)) x (single 2 1) = 0 := by
     rw [snd_fderiv_symm3_aux hlift 2 1]
-    have hconst : (fun y : Vec3 ↦ fderiv ℝ (planarLift ψ) y (single 2 1)) = fun _ ↦ 0 :=
-      funext fun y ↦ fderiv_planarLift_single_two ψ y
-    rw [hconst]; simp
+    have hconst : (fun y : Vec3 ↦ fderiv ℝ (planarLift ψ) y (single 2 1)) =ᶠ[𝓝 x] fun _ ↦ 0 :=
+      hψ_x.mono fun y hy ↦ fderiv_planarLift_single_two hy
+    rw [hconst.fderiv_eq]; simp
   have hxx : fderiv ℝ (fun y : Vec3 ↦ fderiv ℝ (planarLift ψ) y (single 0 1)) x (single 0 1) =
       fderiv ℝ (fun q : EuclideanSpace ℝ (Fin 2) ↦ fderiv ℝ ψ q (single 0 1))
         (WithLp.toLp 2 ![x 0, x 1]) (single 0 1) := by
-    have hfn : (fun y : Vec3 ↦ fderiv ℝ (planarLift ψ) y (single 0 1)) =
+    have hfn : (fun y : Vec3 ↦ fderiv ℝ (planarLift ψ) y (single 0 1)) =ᶠ[𝓝 x]
         (fun q : EuclideanSpace ℝ (Fin 2) ↦ fderiv ℝ ψ q (single 0 1)) ∘ proj2DCLM :=
-      funext fun y ↦ by
+      hψ_x.mono fun y hy ↦ by
         dsimp only [Function.comp_apply]
         rw [← grad3_apply_eq_fderiv_single_aux, ← grad2_apply_eq_fderiv_single_aux, proj2DCLM_apply]
-        by_cases hy : DifferentiableAt ℝ ψ (WithLp.toLp 2 ![y 0, y 1])
-        · exact grad_planarLift_apply_zero hy
-        · have hny : ¬ DifferentiableAt ℝ (planarLift ψ) y := fun hly ↦ by
-            have hemb : DifferentiableAt ℝ
-                (fun q : EuclideanSpace ℝ (Fin 2) ↦ WithLp.toLp 2 ![q 0, q 1, y 2])
-                (WithLp.toLp 2 ![y 0, y 1]) := by
-              have hlin : (fun q : EuclideanSpace ℝ (Fin 2) ↦ WithLp.toLp 2 ![q 0, q 1, y 2]) =
-                  fun q ↦ q 0 • single 0 1 + q 1 • single 1 1 + y 2 • single 2 1 := by
-                ext q i; fin_cases i <;> simp
-              rw [hlin]
-              exact (((proj (0 : Fin 2) : EuclideanSpace ℝ (Fin 2) →L[ℝ] ℝ).differentiableAt.smul
-                (differentiableAt_const _)).add
-                ((proj (1 : Fin 2) : EuclideanSpace ℝ (Fin 2) →L[ℝ] ℝ).differentiableAt.smul
-                  (differentiableAt_const _))).add (differentiableAt_const _)
-            have hcomp_eq : planarLift ψ ∘
-                (fun q : EuclideanSpace ℝ (Fin 2) ↦ WithLp.toLp 2 ![q 0, q 1, y 2]) = ψ :=
-              funext fun q ↦ by
-                simp only [Function.comp_apply, planarLift_apply]
-                congr 1; ext i; fin_cases i <;> simp
-            have hy_eq : (WithLp.toLp 2 ![y 0, y 1, y 2] : Vec3) = y := by
-              ext i; fin_cases i <;> rfl
-            rw [← hy_eq] at hly
-            have hc := hly.comp (WithLp.toLp 2 ![y 0, y 1]) hemb
-            rw [hcomp_eq] at hc
-            exact hy hc
-          simp [gradient, fderiv_zero_of_not_differentiableAt hy,
-            fderiv_zero_of_not_differentiableAt hny]
+        exact grad_planarLift_apply_zero hy
     have hdq : DifferentiableAt ℝ
         (fun q : EuclideanSpace ℝ (Fin 2) ↦ fderiv ℝ ψ q (single 0 1)) (proj2DCLM x) := by
       rw [proj2DCLM_apply]
       exact hf2'.clm_apply (differentiableAt_const _)
-    rw [hfn, (hdq.hasFDerivAt.comp x proj2DCLM.hasFDerivAt).fderiv]
+    rw [hfn.fderiv_eq, (hdq.hasFDerivAt.comp x proj2DCLM.hasFDerivAt).fderiv]
     simp only [ContinuousLinearMap.comp_apply, proj2DCLM_apply]
     congr 1; ext j; fin_cases j <;> simp
   have hyy : fderiv ℝ (fun y : Vec3 ↦ fderiv ℝ (planarLift ψ) y (single 1 1)) x (single 1 1) =
       fderiv ℝ (fun q : EuclideanSpace ℝ (Fin 2) ↦ fderiv ℝ ψ q (single 1 1))
         (WithLp.toLp 2 ![x 0, x 1]) (single 1 1) := by
-    have hfn : (fun y : Vec3 ↦ fderiv ℝ (planarLift ψ) y (single 1 1)) =
+    have hfn : (fun y : Vec3 ↦ fderiv ℝ (planarLift ψ) y (single 1 1)) =ᶠ[𝓝 x]
         (fun q : EuclideanSpace ℝ (Fin 2) ↦ fderiv ℝ ψ q (single 1 1)) ∘ proj2DCLM :=
-      funext fun y ↦ by
+      hψ_x.mono fun y hy ↦ by
         dsimp only [Function.comp_apply]
         rw [← grad3_apply_eq_fderiv_single_aux, ← grad2_apply_eq_fderiv_single_aux, proj2DCLM_apply]
-        by_cases hy : DifferentiableAt ℝ ψ (WithLp.toLp 2 ![y 0, y 1])
-        · exact grad_planarLift_apply_one hy
-        · have hny : ¬ DifferentiableAt ℝ (planarLift ψ) y := fun hly ↦ by
-            have hemb : DifferentiableAt ℝ
-                (fun q : EuclideanSpace ℝ (Fin 2) ↦ WithLp.toLp 2 ![q 0, q 1, y 2])
-                (WithLp.toLp 2 ![y 0, y 1]) := by
-              have hlin : (fun q : EuclideanSpace ℝ (Fin 2) ↦ WithLp.toLp 2 ![q 0, q 1, y 2]) =
-                  fun q ↦ q 0 • single 0 1 + q 1 • single 1 1 + y 2 • single 2 1 := by
-                ext q i; fin_cases i <;> simp
-              rw [hlin]
-              exact (((proj (0 : Fin 2) : EuclideanSpace ℝ (Fin 2) →L[ℝ] ℝ).differentiableAt.smul
-                (differentiableAt_const _)).add
-                ((proj (1 : Fin 2) : EuclideanSpace ℝ (Fin 2) →L[ℝ] ℝ).differentiableAt.smul
-                  (differentiableAt_const _))).add (differentiableAt_const _)
-            have hcomp_eq : planarLift ψ ∘
-                (fun q : EuclideanSpace ℝ (Fin 2) ↦ WithLp.toLp 2 ![q 0, q 1, y 2]) = ψ :=
-              funext fun q ↦ by
-                simp only [Function.comp_apply, planarLift_apply]
-                congr 1; ext i; fin_cases i <;> simp
-            have hy_eq : (WithLp.toLp 2 ![y 0, y 1, y 2] : Vec3) = y := by
-              ext i; fin_cases i <;> rfl
-            rw [← hy_eq] at hly
-            have hc := hly.comp (WithLp.toLp 2 ![y 0, y 1]) hemb
-            rw [hcomp_eq] at hc
-            exact hy hc
-          simp [gradient, fderiv_zero_of_not_differentiableAt hy,
-            fderiv_zero_of_not_differentiableAt hny]
+        exact grad_planarLift_apply_one hy
     have hdq : DifferentiableAt ℝ
         (fun q : EuclideanSpace ℝ (Fin 2) ↦ fderiv ℝ ψ q (single 1 1)) (proj2DCLM x) := by
       rw [proj2DCLM_apply]
       exact hf2'.clm_apply (differentiableAt_const _)
-    rw [hfn, (hdq.hasFDerivAt.comp x proj2DCLM.hasFDerivAt).fderiv]
+    rw [hfn.fderiv_eq, (hdq.hasFDerivAt.comp x proj2DCLM.hasFDerivAt).fderiv]
     simp only [ContinuousLinearMap.comp_apply, proj2DCLM_apply]
     congr 1; ext j; fin_cases j <;> simp
   let b2 := basisFun (Fin 2) ℝ
@@ -573,7 +507,7 @@ theorem vecCurl_planarStreamVector {ψ : EuclideanSpace ℝ (Fin 2) → ℝ} {x 
       PiLp.single_apply, ↓reduceIte, smul_eq_mul, mul_one, hlap2]
     ring
 
-/-- **Planar Lamb–Weber cross-product identity (eq. (11)).**
+/-- **Planar Lamb–Weber cross-product identity (Section 2.2.1, eq. (9)).**
 For any $C^2$ stream function $\psi$,
 $\mathbf{w}(x) \times (\nabla \times \mathbf{w})(x) =
   \Delta \psi(x_0, x_1)\,\nabla(\mathrm{planarLift}\,\psi)(x)$. -/
@@ -586,11 +520,11 @@ theorem cross_planarStreamVector_curl {ψ : EuclideanSpace ℝ (Fin 2) → ℝ} 
   fin_cases i
   · simp [planarStreamVector_apply]; ring
   · simp [planarStreamVector_apply]; ring
-  · simp [planarStreamVector_apply, grad_planarLift_apply_two]
+  · simp [planarStreamVector_apply, grad_planarLift_apply_two (hψ.differentiableAt (by norm_num))]
 
-/-! ### 3. 2D Grad–Shafranov equations and linear density reduction (eqs. (12)–(18)) -/
+/-! ### 3. 2D Grad–Shafranov equations and linear density reduction (eqs. (9)–(15)) -/
 
-/-- **2D Bernoulli–Euler gradient expansion (eqs. (12)–(13)).**
+/-- **2D Bernoulli–Euler gradient expansion (eqs. (9)–(10)).**
 Substituting $\mathbf{w} = \nabla \psi \times \mathbf{e}_z$, $\rho = \rho(\psi)$,
 $\phi = \phi(x, y)$, and $\Pi = \Pi(x, y)$ into the 3D Bernoulli–Euler momentum equation (8)
 delivers $\nabla \Pi = \Delta \psi\,\nabla \psi - \rho(\psi)\,\nabla \phi$. -/
@@ -620,7 +554,7 @@ theorem planar_bernoulli_grad_expansion {ψ φ PiPot : EuclideanSpace ℝ (Fin 2
   rw [hPi, hw, cross_planarStreamVector_curl hψ] at hbe
   exact hbe
 
-/-- **Grad–Shafranov partial differential equations (eq. (14)).**
+/-- **Grad–Shafranov partial differential equations (eq. (11)).**
 When $\Pi(y) = \widehat{\Pi}(\psi(y), \phi(y))$ with $\nabla \psi(q)$ and $\nabla \phi(q)$
 linearly independent in $\mathbb{R}^2$, comparing coefficients in
 $\nabla \Pi = \Delta \psi\,\nabla \psi - \rho(\psi)\,\nabla \phi$ yields
@@ -700,7 +634,7 @@ theorem gradShafranov_pdes_of_nonparallel {ψ φ PiPot : EuclideanSpace ℝ (Fin
   have hc1 : deriv (fun r ↦ PiHat (ψ q, r)) (φ q) + ρ_fn (ψ q) = 0 := hcoeffs 1
   exact ⟨sub_eq_zero.mp hc0, eq_neg_of_add_eq_zero_left hc1⟩
 
-/-- **Integrated Bernoulli ansatz and Grad–Shafranov equation (eqs. (15)–(16)).**
+/-- **Integrated Bernoulli ansatz and Grad–Shafranov equation (eqs. (12)–(13)).**
 For $\widehat{\Pi}(s, r) = -\rho(s)\,r + \Pi_0(s)$, $\partial_r \widehat{\Pi}(s, r) = -\rho(s)$
 and $\partial_s \widehat{\Pi}(s, r) = \Delta \psi(q) \iff
 \Delta \psi(q) = -\rho'(s)\,r + \Pi_0'(s)$. -/
@@ -724,9 +658,9 @@ theorem gradShafranov_bernoulli_and_pde {ρ_fn Pi₀ : ℝ → ℝ} {PiHat : ℝ
   rw [hd_s.deriv]
   exact eq_comm
 
-/-- **Linear density reduction to the Poisson equation (eqs. (17)–(18)).**
+/-- **Linear density reduction to the Poisson equation (eqs. (14)–(15)).**
 When $\rho'(s) = -\lambda$ (i.e. $\rho(s) = -\lambda s + \rho_0$) and $\Pi_0(s) = \Pi_{00}$ is
-constant, the Grad–Shafranov equation (16) reduces to $\Delta \psi(q) = \lambda\,\phi(q)$. -/
+constant, the Grad–Shafranov equation (13) reduces to $\Delta \psi(q) = \lambda\,\phi(q)$. -/
 theorem gradShafranov_linear_density_poisson {ρ_fn Pi₀ : ℝ → ℝ}
     {ψ φ : EuclideanSpace ℝ (Fin 2) → ℝ} {q : EuclideanSpace ℝ (Fin 2)}
     {lam ρ₀ Pi₀₀ : ℝ}
@@ -744,9 +678,9 @@ theorem gradShafranov_linear_density_poisson {ρ_fn Pi₀ : ℝ → ℝ}
   rw [hd_ρ, hd_Pi₀]
   ring_nf
 
-/-! ### 4. Wirtinger calculus representation and general Poisson solution (eqs. (18)–(20)) -/
+/-! ### 4. Wirtinger calculus representation and general Poisson solution (eqs. (16)–(17)) -/
 
-/-- **Wirtinger calculus representation of the 2D Laplacian (eqs. (18)–(19)).**
+/-- **Wirtinger calculus representation of the 2D Laplacian (eq. (16)).**
 For any $C^2$ scalar field $\psi : \mathbb{C} \to \mathbb{R}$,
 $\Delta \psi(z) = 4\,\mathrm{Re}(\partial_u \partial_v \psi(z))$. -/
 theorem laplacian_eq_four_wirtinger {ψ : ℂ → ℝ} {z : ℂ} (hψ : ContDiffAt ℝ 2 ψ z) :
@@ -755,7 +689,7 @@ theorem laplacian_eq_four_wirtinger {ψ : ℂ → ℝ} {z : ℂ} (hψ : ContDiff
         (fun w ↦ TauCeti.conjWirtingerDeriv (fun ζ ↦ (ψ ζ : ℂ)) w 1) z 1).re :=
   laplacian_ofReal_eq_four_wirtinger_aux hψ
 
-/-- **2D Laplacian of the Euclidean norm on $\mathbb{C} \setminus \{0\}$ (eqs. (19)–(20)).**
+/-- **2D Laplacian of the Euclidean norm on $\mathbb{C} \setminus \{0\}$ (eqs. (16)–(17)).**
 For every $z \ne 0$ in $\mathbb{C}$, $\Delta (w \mapsto \|w\|)(z) = \|z\|^{-1}$. -/
 theorem laplacian_norm_complex_eq_inv {z : ℂ} (hz : z ≠ 0) :
     Δ (fun w : ℂ ↦ ‖w‖) z = ‖z‖⁻¹ := by
@@ -839,7 +773,7 @@ theorem antiHolomorphicAt_iff_wirtingerDeriv_apply_one_eq_zero {ψ₂ : ℂ → 
     simp only [map_mul, map_sub, map_zero, Complex.conj_I, map_inv₀, map_ofNat] at hconj_eq
     linear_combination hconj_eq
 
-/-- **General Wirtinger solution of the Keplerian Poisson equation (eqs. (19)–(20)).**
+/-- **General Wirtinger solution of the Keplerian Poisson equation (eqs. (16)–(17)).**
 For any $z \ne 0$, any holomorphic $\psi_1$ near $z$ ($\partial_{\bar u}\psi_1 = 0$), and any
 anti-holomorphic $\psi_2$ near $z$ ($\partial_u \psi_2 = 0$), the stream function
 $\psi(w) = -\lambda G M_* \|w\| + \mathrm{Re}(\psi_1(w) + \psi_2(w))$ satisfies
@@ -908,9 +842,9 @@ theorem wirtinger_general_solution_poisson {ψ₁ ψ₂ : ℂ → ℂ} {z : ℂ}
     hre1_lap, hre2_lap, add_zero, add_zero]
   ring
 
-/-! ### 5. Keplerian and quasi-Keplerian disk/ring solutions (eqs. (20)–(22)) -/
+/-! ### 5. Keplerian and quasi-Keplerian disk/ring solutions (eqs. (18)–(21)) -/
 
-/-- Axisymmetric Keplerian stream function $\psi(q) = -\lambda G M_* \|q\|$ (eq. (20) with
+/-- Axisymmetric Keplerian stream function $\psi(q) = -\lambda G M_* \|q\|$ (eq. (17) with
 $\psi_1 = \psi_2 = 0$). -/
 def keplerianStreamFun (lam G M_star : ℝ) (q : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   -lam * G * M_star * ‖q‖
@@ -983,7 +917,7 @@ theorem laplacian_keplerianStreamFun (lam G M_star : ℝ) {q : EuclideanSpace �
     keplerianGravPotential_apply]
   ring
 
-/-- **Quasi-Keplerian rotation velocity and thermal pressure (eqs. (20)–(22)).**
+/-- **Quasi-Keplerian rotation velocity and thermal pressure (eqs. (18)–(21)).**
 For $q = (x_0, x_1) \ne 0$, $R = \|q\| > 0$, $\lambda \ne 0$, $G > 0$, $M_* > 0$,
 and $\rho_0 \ge 0$:
 1. $\Delta \psi(q) = \lambda \phi(q)$,
@@ -1133,12 +1067,15 @@ theorem keplerian_limit_rho0_zero {lam G M_star Pi₀₀ : ℝ}
     simp
   exact ⟨hv_kep, hp_all q hq, hgrad_zero⟩
 
-/-- **Non-vacuity witness for the 2D Grad–Shafranov system (Section 2.2.1, eqs. (9)–(16)).**
+/-- **Non-vacuity witness for the 2D Grad–Shafranov system (Section 2.2.1, eqs. (9)–(11)).**
 There exist smooth planar fields $\psi, \phi, \Pi : \mathbb{R}^2 \to \mathbb{R}$,
 $\widehat{\Pi} : \mathbb{R}^2 \to \mathbb{R}$, a density profile $\rho : \mathbb{R} \to \mathbb{R}$,
 and a point $x_0 \in \mathbb{R}^3$ ($q_0 = (x_{0,0}, x_{0,1})$) such that
-$\nabla \psi(q_0)$ and $\nabla \phi(q_0)$ are linearly independent, $\rho(\psi(q_0)) > 0$,
-$\nabla \cdot \mathbf{w}(x_0) = 0$, $\langle \mathbf{w}(x_0), \nabla \rho(\psi)(x_0) \rangle = 0$,
+$\psi$ is $C^2$ at $q_0$, $\phi$ is differentiable at $q_0$, $\rho$ is differentiable at
+$\psi(q_0)$, $\widehat{\Pi}$ is differentiable at $(\psi(q_0), \phi(q_0))$,
+$\Pi = \widehat{\Pi}(\psi, \phi)$, $\nabla \psi(q_0)$ and $\nabla \phi(q_0)$ are linearly
+independent, $\rho(\psi(q_0)) > 0$, $\nabla \cdot \mathbf{w}(x_0) = 0$,
+$\langle \mathbf{w}(x_0), \nabla \rho(\psi)(x_0) \rangle = 0$,
 $\nabla \Pi(x_0) = \Delta \psi(q_0)\,\nabla \psi(x_0) - \rho(\psi(q_0))\,\nabla \phi(x_0)$, and
 $\partial_\psi \widehat{\Pi} = \Delta \psi(q_0)$,
 $\partial_\phi \widehat{\Pi} = -\rho(\psi(q_0))$. -/
@@ -1146,6 +1083,11 @@ theorem exists_nontrivial_gradShafranov_witness :
     ∃ (ψ φ PiPot : EuclideanSpace ℝ (Fin 2) → ℝ) (PiHat : ℝ × ℝ → ℝ)
       (ρ_fn : ℝ → ℝ) (x₀ : Vec3),
       let q₀ : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![x₀ 0, x₀ 1]
+      ContDiffAt ℝ 2 ψ q₀ ∧
+      DifferentiableAt ℝ φ q₀ ∧
+      DifferentiableAt ℝ ρ_fn (ψ q₀) ∧
+      DifferentiableAt ℝ PiHat (ψ q₀, φ q₀) ∧
+      (PiPot = fun y ↦ PiHat (ψ y, φ y)) ∧
       0 < ρ_fn (ψ q₀) ∧
       LinearIndependent ℝ ![∇ ψ q₀, ∇ φ q₀] ∧
       pointwiseDiv (planarStreamVector ψ) x₀ = 0 ∧
@@ -1215,10 +1157,10 @@ theorem exists_nontrivial_gradShafranov_witness :
       simp only [Fin.mk_one, Fin.isValue]
       rw [grad_planarLift_apply_one hφ_diff, ← hq0, hgrad_φ]
       simp [x₀, ψ, q₀, ρ_fn]
-    · simp [grad_planarLift_apply_two]
+    · simp [grad_planarLift_apply_two hφ_diff]
   have hpdes := gradShafranov_pdes_of_nonparallel hψ_diff hφ_diff hPiHat_diff rfl hgrad_Pi hli
-  refine ⟨ψ, φ, PiPot, PiHat, ρ_fn, x₀, by simp [ρ_fn, ψ, x₀], hli,
-    pointwiseDiv_planarStreamVector hψ_cd,
+  refine ⟨ψ, φ, PiPot, PiHat, ρ_fn, x₀, hψ_cd, hφ_diff, differentiableAt_id, hPiHat_diff, rfl,
+    by simp [ρ_fn, ψ, x₀], hli, pointwiseDiv_planarStreamVector hψ_cd,
     inner_planarStreamVector_grad_comp hψ_diff differentiableAt_id, hgrad_Pi, hpdes.1, hpdes.2⟩
 
 end Papers.arxiv_2401_08416

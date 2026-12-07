@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Philippe Malbos, Tanguy Massacrier, Georg
    Struth, "Single-set cubical categories and their formalisation with a proof assistant
-   (extended version)", arXiv:2401.10553 (v1), https://arxiv.org/abs/2401.10553. Original paper
+   (extended version)", arXiv:2401.10553 (v3), https://arxiv.org/abs/2401.10553. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ Adjoining two interior elements `1, 2 : Fin 4` with `mergePt true 1 2 = 1` and
 `mergePt true 2 2 = 0` yields a model satisfying all $31$ axioms of `ClassCubOmegaConnCatBase`
 (and `IsOmegaPCat 0`) while violating 3-connection associativity
 (`ClassCubOmegaConnCat.conn_conn_eq'`). Transferring through `fsgBaseObj` exhibits a single-set
-cubical category satisfying every axiom of `SSS:DefCubSingleSetWithConn` in `arXiv:2401.10553v1`
+cubical category satisfying every axiom of `SSS:DefCubSingleSetWithConn` in `arXiv:2401.10553v3`
 whose image under `fcgBaseObj` fails `conn_conn_eq'` (Erratum 1 in `ErrataWitnesses.lean` and
 `README.md#formalization-notes`).
 
@@ -39,7 +39,7 @@ whose image under `fcgBaseObj` fails `conn_conn_eq'` (Erratum 1 in `ErrataWitnes
 
 Supports Erratum 1 for `\label{SSS:DefCubSingleSetWithConn}`, and
 `\label{T:EquivSinSetClassConnInv}` in
-`formal_arXiv_ExtendedVersion_V1.tex` (`arXiv:2401.10553v1`).
+`formal_arXiv_ExtendedVersion_V1.tex` (`arXiv:2401.10553v3`).
 
 ## Formalization Notes
 

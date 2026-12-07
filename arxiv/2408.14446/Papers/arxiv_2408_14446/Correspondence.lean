@@ -50,7 +50,7 @@ explicit density formula (`eq_def_permuton`) of Gorin–Kenyon (`arXiv:2408.1444
 
 ## Source correspondence
 
-Corresponds to `6v_perm4.tex` (`arXiv:2408.14446v1`):
+Corresponds to `6v_perm4.tex` (`arXiv:2408.14446v2`):
 * `\label{Definition_Height_function}`: `SixVertexConfig.extendFullSquare`, `sixVertexHeight`.
 * `\label{eq_def_permuton}`: `permPermutonDensity`, `permHeightFun_eq_integral_permPermutonDensity`.
 * `\label{Theorem_correspondence}`: `degenerateSixVertexEquivRestrictedPerm`,

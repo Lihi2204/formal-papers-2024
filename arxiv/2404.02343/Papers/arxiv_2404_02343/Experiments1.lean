@@ -19,38 +19,43 @@ import Mathlib.MeasureTheory.Measure.Dirac.Def
 import Mathlib.Tactic.FinCases
 
 /-!
-# Multi-Asset Option Payoffs, Gaussian Benchmark Model, and Experiment 1
+# Multi-Asset Option Payoffs, Black–Scholes Benchmark, and Experiment 1
 
-This module formalizes multi-asset option payoffs and bounded continuous variants, nested
-option-implied information monotonicity, the multivariate Gaussian benchmark pricing model, the
-three-asset call-on-max option hierarchies of Experiment 1, concrete multi-asset superhedging
-witnesses, and counterexamples to additivity of the superhedging strategy set and price functional
-in Lean 4 under standard Lean axioms.
+This module formalizes multi-asset option payoffs, bounded continuous variants and cap-removal
+convergence, nested option-implied information monotonicity, integrable consistent measures,
+unbounded model-free bounds and weak duality, the Black–Scholes log-normal benchmark model,
+Experiment 1 capped and uncapped hierarchies, concrete superhedging witnesses, and counterexamples
+to additivity of the superhedging strategy set and price functional under standard Lean axioms.
 
 ## Main declarations
 
 * `Papers.arxiv_2404_02343.callOnMaxPayoff`, `callOnMinPayoff`, `putOnMinPayoff`,
-  `basketCallPayoff`, `cappedCallOnMax`, `cappedCallOnMin`, `cappedPutOnMin`, `cappedBasketCall`.
-* `Papers.arxiv_2404_02343.consistentMeasures_anti_of_embed`, `superhedgingPrice_anti_of_embed`,
-  `superhedgingPrice_anti_of_subset`, and `reference_le_superhedgingPrice`.
-* `Papers.arxiv_2404_02343.gaussianBenchmarkMeasure`, `instIsProbabilityMeasureGaussianBenchmark`,
-  `posSemidef_exp1CorrelationMatrix`, `posSemidef_exp1CovarianceMatrix`,
-  `exp1CaseBound_chain_one`, `exp1CaseBound_chain_two`, and `exp1CaseBound_supersedes`.
+  `basketCallPayoff`, `cappedCallOnMax`, `cappedCallOnMin`, `cappedPutOnMin`, `cappedBasketCall`,
+  `tendsto_integral_cappedCallOnMax`, `tendsto_integral_cappedCallOnMin`,
+  `tendsto_integral_cappedPutOnMin`, and `tendsto_integral_cappedBasketCall`.
+* `Papers.arxiv_2404_02343.integrableConsistentMeasures`, `unboundedModelFreeBound`,
+  `integrableSuperhedgingStrategies`, `integrableSuperhedgingPrice`,
+  `unboundedModelFreeBound_le_integrableSuperhedgingPrice`,
+  `bddAbove_unboundedModelFreeBound_of_bound`, and `unboundedModelFreeBound_anti_of_subset`.
+* `Papers.arxiv_2404_02343.blackScholesLogReturnMeasure`, `blackScholesBenchmarkMeasure`,
+  `ae_pos_blackScholesBenchmarkMeasure`, `integrable_eval_blackScholesBenchmarkMeasure`,
+  `integral_eval_blackScholesBenchmarkMeasure`, `exp1GaussianMeasure`, `exp1CaseBound_chain_one`,
+  `exp1CaseBound_chain_two`, `exp1CaseBound_supersedes`, `exp1UnboundedCaseBound_chain_one`,
+  `exp1UnboundedCaseBound_chain_two`, and `exp1UnboundedCaseBound_supersedes`.
 * `Papers.arxiv_2404_02343.threeAssetCallOnMaxWitness`, `twoAssetCallOnMaxWitness`,
   `superhedgingPrice_not_additive_witness`, and `superhedgingStrategies_not_additive_witness`.
 
 ## Source correspondence
 
-Formalizes the Gaussian benchmark setup and Subsection 5.1 (`\label{sec:results}`,
-`\eqref{eq:exp1}`, `\label{E11}`–`\label{E19}`) of
-`main.tex` (`arXiv:2404.02343v1`), plus counterexamples to the
-additivity remarks in Steps I and II of the proof of Proposition `dr`.
+Formalizes the Black–Scholes benchmark setup (`main.tex:884`), Subsection 5.1 (`main.tex:890–985`,
+cases `E1.0`–`E1.8` at `main.tex:920–930, 973–978`), and counterexamples to the additivity remarks
+in Steps I and II of Proposition 2.4 (`arXiv:2404.02343v1`).
 
 ## Formalization Notes
 
-Steps I and II of Proposition `dr` write `\Theta(f + g) = \Theta(f) + \Theta(g)` and
-`\Phi(f + g) = \Phi(f) + \Phi(g)` rather than inclusion and subadditivity; see
-`superhedgingStrategies_not_additive_witness` and `superhedgingPrice_not_additive_witness`.
+Steps I and II of Proposition 2.4 write `Θ(f + g) = Θ(f) + Θ(g)` and `Φ(f + g) = Φ(f) + Φ(g)`
+rather than inclusion and subadditivity; see `superhedgingStrategies_not_additive_witness` and
+`superhedgingPrice_not_additive_witness`.
 -/
 
 public section
@@ -93,7 +98,6 @@ private lemma continuous_finset_sup' {d : ℕ} (S : Finset (Fin d)) (hS : S.None
     exact (funext fun x ↦ Finset.sup'_cons hs x :
       (fun x : Fin d → ℝ ↦ (Finset.cons a s has).sup' (Finset.cons_nonempty has) x) = _) ▸
       (continuous_apply a).max ih
-
 private lemma continuous_finset_inf' {d : ℕ} (S : Finset (Fin d)) (hS : S.Nonempty) :
     Continuous (fun x : Fin d → ℝ ↦ S.inf' hS x) := by
   induction hS using Finset.Nonempty.cons_induction with
@@ -102,7 +106,6 @@ private lemma continuous_finset_inf' {d : ℕ} (S : Finset (Fin d)) (hS : S.None
     exact (funext fun x ↦ Finset.inf'_cons hs x :
       (fun x : Fin d → ℝ ↦ (Finset.cons a s has).inf' (Finset.cons_nonempty has) x) = _) ▸
       (continuous_apply a).min ih
-
 /-- Pointwise ordering between call-on-min and equally weighted basket call payoffs. -/
 theorem callOnMinPayoff_le_basketCallPayoff {d : ℕ} (S : Finset (Fin d)) (hS : S.Nonempty)
     (K : ℝ) (x : Fin d → ℝ) : callOnMinPayoff S hS K x ≤ basketCallPayoff S K x := by
@@ -111,7 +114,6 @@ theorem callOnMinPayoff_le_basketCallPayoff {d : ℕ} (S : Finset (Fin d)) (hS :
       (Finset.sum_le_sum fun j hj ↦ Finset.inf'_le x hj : ∑ _j ∈ S, S.inf' hS x ≤ ∑ j ∈ S, x j)
   exact max_le_max_right 0 (sub_le_sub_right ((le_div_iff₀' (Nat.cast_pos.mpr hS.card_pos)).mpr
     hsum) K)
-
 /-- Pointwise ordering between equally weighted basket call and call-on-max payoffs. -/
 theorem basketCallPayoff_le_callOnMaxPayoff {d : ℕ} (S : Finset (Fin d)) (hS : S.Nonempty)
     (K : ℝ) (x : Fin d → ℝ) : basketCallPayoff S K x ≤ callOnMaxPayoff S hS K x := by
@@ -120,7 +122,6 @@ theorem basketCallPayoff_le_callOnMaxPayoff {d : ℕ} (S : Finset (Fin d)) (hS :
       (Finset.sum_le_sum fun j hj ↦ Finset.le_sup' x hj : ∑ j ∈ S, x j ≤ ∑ _j ∈ S, S.sup' hS x)
   exact max_le_max_right 0 (sub_le_sub_right ((div_le_iff₀ (Nat.cast_pos.mpr hS.card_pos)).mpr
     hsum) K)
-
 /-- Packages a nonnegative continuous payoff on `Fin d → ℝ` capped at `M ≥ 0` into BCF. -/
 def cappedNonnegBCF {d : ℕ} (g : (Fin d → ℝ) → ℝ) (hg_cont : Continuous g)
     (hg_nonneg : ∀ x, 0 ≤ g x) (M : ℝ) (hM : 0 ≤ M) : (Fin d → ℝ) →ᵇ ℝ :=
@@ -175,6 +176,126 @@ theorem cappedCallOnMin_le_cappedBasketCall {d : ℕ} (S : Finset (Fin d)) (hS :
 theorem cappedBasketCall_le_cappedCallOnMax {d : ℕ} (S : Finset (Fin d)) (hS : S.Nonempty)
     (K M : ℝ) (hM : 0 ≤ M) : cappedBasketCall S K M hM ≤ cappedCallOnMax S hS K M hM :=
   fun x ↦ min_le_min_left M (basketCallPayoff_le_callOnMaxPayoff S hS K x)
+/-- Linear coordinate bound `|callOnMaxPayoff S hS K x| ≤ |K| + ∑ j, |x j|`. -/
+theorem abs_callOnMaxPayoff_le {d : ℕ} (S : Finset (Fin d)) (hS : S.Nonempty)
+    (K : ℝ) (x : Fin d → ℝ) : |callOnMaxPayoff S hS K x| ≤ |K| + ∑ j : Fin d, |x j| := by
+  rw [callOnMaxPayoff_apply, abs_of_nonneg (le_max_right _ 0)]
+  obtain ⟨j₀, _, hmax⟩ := Finset.exists_mem_eq_sup' hS x
+  have hsup : S.sup' hS x ≤ ∑ j : Fin d, |x j| := hmax ▸ (le_abs_self (x j₀)).trans
+    (Finset.single_le_sum (fun j _ ↦ abs_nonneg (x j)) (Finset.mem_univ j₀))
+  exact max_le (by linarith [neg_le_abs K]) (add_nonneg (abs_nonneg K)
+    (Finset.sum_nonneg fun _ _ ↦ abs_nonneg _))
+/-- Linear coordinate bound `|callOnMinPayoff S hS K x| ≤ |K| + ∑ j, |x j|`. -/
+theorem abs_callOnMinPayoff_le {d : ℕ} (S : Finset (Fin d)) (hS : S.Nonempty)
+    (K : ℝ) (x : Fin d → ℝ) : |callOnMinPayoff S hS K x| ≤ |K| + ∑ j : Fin d, |x j| := by
+  have hmax := abs_callOnMaxPayoff_le S hS K x
+  rw [callOnMaxPayoff_apply, abs_of_nonneg (le_max_right _ 0)] at hmax
+  rw [callOnMinPayoff_apply, abs_of_nonneg (le_max_right _ 0)]
+  exact (callOnMinPayoff_le_basketCallPayoff S hS K x).trans
+    ((basketCallPayoff_le_callOnMaxPayoff S hS K x).trans hmax)
+/-- Linear coordinate bound `|putOnMinPayoff S hS K x| ≤ |K| + ∑ j, |x j|`. -/
+theorem abs_putOnMinPayoff_le {d : ℕ} (S : Finset (Fin d)) (hS : S.Nonempty)
+    (K : ℝ) (x : Fin d → ℝ) : |putOnMinPayoff S hS K x| ≤ |K| + ∑ j : Fin d, |x j| := by
+  rw [putOnMinPayoff_apply, abs_of_nonneg (le_max_right _ 0)]
+  obtain ⟨j₀, _, hmin⟩ := Finset.exists_mem_eq_inf' hS x
+  have hinf : -S.inf' hS x ≤ ∑ j : Fin d, |x j| := hmin ▸ (neg_le_abs (x j₀)).trans
+    (Finset.single_le_sum (fun j _ ↦ abs_nonneg (x j)) (Finset.mem_univ j₀))
+  exact max_le (by linarith [le_abs_self K]) (add_nonneg (abs_nonneg K)
+    (Finset.sum_nonneg fun _ _ ↦ abs_nonneg _))
+/-- Linear coordinate bound `|basketCallPayoff S K x| ≤ |K| + ∑ j, |x j|`. -/
+theorem abs_basketCallPayoff_le {d : ℕ} (S : Finset (Fin d)) (K : ℝ) (x : Fin d → ℝ) :
+    |basketCallPayoff S K x| ≤ |K| + ∑ j : Fin d, |x j| := by
+  by_cases hS : S.Nonempty
+  · have hmax := abs_callOnMaxPayoff_le S hS K x
+    rw [callOnMaxPayoff_apply, abs_of_nonneg (le_max_right _ 0)] at hmax
+    rw [basketCallPayoff_apply, abs_of_nonneg (le_max_right _ 0)]
+    exact (basketCallPayoff_le_callOnMaxPayoff S hS K x).trans hmax
+  · rw [Finset.not_nonempty_iff_eq_empty.mp hS, basketCallPayoff_apply, Finset.sum_empty,
+      zero_div, zero_sub, abs_of_nonneg (le_max_right _ 0)]
+    exact max_le (by linarith [neg_le_abs K,
+      Finset.sum_nonneg (fun j (_ : j ∈ (Finset.univ : Finset (Fin d))) ↦ abs_nonneg (x j))])
+      (add_nonneg (abs_nonneg K) (Finset.sum_nonneg fun _ _ ↦ abs_nonneg _))
+private lemma integrable_of_abs_le_sum_eval {d : ℕ} (μ : Measure (Fin d → ℝ)) [IsFiniteMeasure μ]
+    (h_eval : ∀ j, Integrable (fun x ↦ x j) μ) {g : (Fin d → ℝ) → ℝ} (K : ℝ)
+    (hg_cont : Continuous g) (hbound : ∀ x, |g x| ≤ |K| + ∑ j : Fin d, |x j|) :
+    Integrable g μ :=
+  ((integrable_const |K|).add (integrable_finsetSum Finset.univ fun j _ ↦
+    (h_eval j).abs)).mono' hg_cont.aestronglyMeasurable
+    (ae_of_all μ fun x ↦ by simpa only [Real.norm_eq_abs, Pi.add_apply] using hbound x)
+/-- Integrability of `callOnMaxPayoff` under any finite measure with finite first moments. -/
+theorem integrable_callOnMaxPayoff_of_integrable_eval {d : ℕ} (μ : Measure (Fin d → ℝ))
+    [IsFiniteMeasure μ] (h_eval : ∀ j, Integrable (fun x ↦ x j) μ)
+    (S : Finset (Fin d)) (hS : S.Nonempty) (K : ℝ) : Integrable (callOnMaxPayoff S hS K) μ :=
+  integrable_of_abs_le_sum_eval μ h_eval K
+    (((continuous_finset_sup' S hS).sub continuous_const).max continuous_const)
+    (abs_callOnMaxPayoff_le S hS K)
+/-- Integrability of `callOnMinPayoff` under any finite measure with finite first moments. -/
+theorem integrable_callOnMinPayoff_of_integrable_eval {d : ℕ} (μ : Measure (Fin d → ℝ))
+    [IsFiniteMeasure μ] (h_eval : ∀ j, Integrable (fun x ↦ x j) μ)
+    (S : Finset (Fin d)) (hS : S.Nonempty) (K : ℝ) : Integrable (callOnMinPayoff S hS K) μ :=
+  integrable_of_abs_le_sum_eval μ h_eval K
+    (((continuous_finset_inf' S hS).sub continuous_const).max continuous_const)
+    (abs_callOnMinPayoff_le S hS K)
+/-- Integrability of `putOnMinPayoff` under any finite measure with finite first moments. -/
+theorem integrable_putOnMinPayoff_of_integrable_eval {d : ℕ} (μ : Measure (Fin d → ℝ))
+    [IsFiniteMeasure μ] (h_eval : ∀ j, Integrable (fun x ↦ x j) μ)
+    (S : Finset (Fin d)) (hS : S.Nonempty) (K : ℝ) : Integrable (putOnMinPayoff S hS K) μ :=
+  integrable_of_abs_le_sum_eval μ h_eval K
+    ((continuous_const.sub (continuous_finset_inf' S hS)).max continuous_const)
+    (abs_putOnMinPayoff_le S hS K)
+/-- Integrability of `basketCallPayoff` under any finite measure with finite first moments. -/
+theorem integrable_basketCallPayoff_of_integrable_eval {d : ℕ} (μ : Measure (Fin d → ℝ))
+    [IsFiniteMeasure μ] (h_eval : ∀ j, Integrable (fun x ↦ x j) μ)
+    (S : Finset (Fin d)) (K : ℝ) : Integrable (basketCallPayoff S K) μ :=
+  integrable_of_abs_le_sum_eval μ h_eval K (by unfold basketCallPayoff; fun_prop)
+    (abs_basketCallPayoff_le S K)
+/-- Cap-removal convergence for any nonnegative continuous `μ`-integrable payoff. -/
+theorem tendsto_integral_cappedNonnegBCF {d : ℕ} (μ : Measure (Fin d → ℝ))
+    (g : (Fin d → ℝ) → ℝ) (hg_cont : Continuous g) (hg_nonneg : ∀ x, 0 ≤ g x)
+    (hg_int : Integrable g μ) :
+    Tendsto (fun M : ℕ ↦
+      ∫ x, cappedNonnegBCF g hg_cont hg_nonneg (M : ℝ) (Nat.cast_nonneg M) x ∂μ)
+      atTop (𝓝 (∫ x, g x ∂μ)) := by
+  refine tendsto_integral_of_dominated_convergence g
+    (fun M ↦ (cappedNonnegBCF g hg_cont hg_nonneg (M : ℝ)
+      (Nat.cast_nonneg M)).continuous.aestronglyMeasurable)
+    hg_int (fun M ↦ ae_of_all μ fun x ↦ ?_) (ae_of_all μ fun x ↦ ?_)
+  · rw [cappedNonnegBCF_apply, Real.norm_of_nonneg (le_min (Nat.cast_nonneg M) (hg_nonneg x))]
+    exact min_le_right _ _
+  · obtain ⟨N, hN⟩ := exists_nat_ge (g x)
+    refine tendsto_const_nhds.congr' (eventually_atTop.mpr ⟨N, fun M hM ↦ ?_⟩)
+    dsimp only; rw [cappedNonnegBCF_apply, min_eq_right (hN.trans (Nat.cast_le.mpr hM))]
+/-- Cap-removal convergence for `cappedCallOnMax` under finite coordinate first moments. -/
+theorem tendsto_integral_cappedCallOnMax {d : ℕ} (μ : Measure (Fin d → ℝ)) [IsFiniteMeasure μ]
+    (h_eval : ∀ j, Integrable (fun x ↦ x j) μ) (S : Finset (Fin d)) (hS : S.Nonempty) (K : ℝ) :
+    Tendsto (fun M : ℕ ↦ ∫ x, cappedCallOnMax S hS K (M : ℝ) (Nat.cast_nonneg M) x ∂μ)
+      atTop (𝓝 (∫ x, callOnMaxPayoff S hS K x ∂μ)) :=
+  tendsto_integral_cappedNonnegBCF μ (callOnMaxPayoff S hS K)
+    (((continuous_finset_sup' S hS).sub continuous_const).max continuous_const)
+    (fun _ ↦ le_max_right _ 0) (integrable_callOnMaxPayoff_of_integrable_eval μ h_eval S hS K)
+/-- Cap-removal convergence for `cappedCallOnMin` under finite coordinate first moments. -/
+theorem tendsto_integral_cappedCallOnMin {d : ℕ} (μ : Measure (Fin d → ℝ)) [IsFiniteMeasure μ]
+    (h_eval : ∀ j, Integrable (fun x ↦ x j) μ) (S : Finset (Fin d)) (hS : S.Nonempty) (K : ℝ) :
+    Tendsto (fun M : ℕ ↦ ∫ x, cappedCallOnMin S hS K (M : ℝ) (Nat.cast_nonneg M) x ∂μ)
+      atTop (𝓝 (∫ x, callOnMinPayoff S hS K x ∂μ)) :=
+  tendsto_integral_cappedNonnegBCF μ (callOnMinPayoff S hS K)
+    (((continuous_finset_inf' S hS).sub continuous_const).max continuous_const)
+    (fun _ ↦ le_max_right _ 0) (integrable_callOnMinPayoff_of_integrable_eval μ h_eval S hS K)
+/-- Cap-removal convergence for `cappedPutOnMin` under finite coordinate first moments. -/
+theorem tendsto_integral_cappedPutOnMin {d : ℕ} (μ : Measure (Fin d → ℝ)) [IsFiniteMeasure μ]
+    (h_eval : ∀ j, Integrable (fun x ↦ x j) μ) (S : Finset (Fin d)) (hS : S.Nonempty) (K : ℝ) :
+    Tendsto (fun M : ℕ ↦ ∫ x, cappedPutOnMin S hS K (M : ℝ) (Nat.cast_nonneg M) x ∂μ)
+      atTop (𝓝 (∫ x, putOnMinPayoff S hS K x ∂μ)) :=
+  tendsto_integral_cappedNonnegBCF μ (putOnMinPayoff S hS K)
+    ((continuous_const.sub (continuous_finset_inf' S hS)).max continuous_const)
+    (fun _ ↦ le_max_right _ 0) (integrable_putOnMinPayoff_of_integrable_eval μ h_eval S hS K)
+/-- Cap-removal convergence for `cappedBasketCall` under finite coordinate first moments. -/
+theorem tendsto_integral_cappedBasketCall {d : ℕ} (μ : Measure (Fin d → ℝ)) [IsFiniteMeasure μ]
+    (h_eval : ∀ j, Integrable (fun x ↦ x j) μ) (S : Finset (Fin d)) (K : ℝ) :
+    Tendsto (fun M : ℕ ↦ ∫ x, cappedBasketCall S K (M : ℝ) (Nat.cast_nonneg M) x ∂μ)
+      atTop (𝓝 (∫ x, basketCallPayoff S K x ∂μ)) :=
+  tendsto_integral_cappedNonnegBCF μ (basketCallPayoff S K) (by unfold basketCallPayoff; fun_prop)
+    (fun _ ↦ le_max_right _ 0) (integrable_basketCallPayoff_of_integrable_eval μ h_eval S K)
 
 /-! ### Nested Information Monotonicity and Reference-Model Lower Bound -/
 
@@ -243,7 +364,251 @@ theorem mem_consistentMeasures_benchmarkMarginals {d : ℕ} {ι : Type*}
     μ_ref ∈ consistentMeasures (benchmarkMarginals μ_ref) φ (fun i ↦ ∫ x, φ i x ∂μ_ref) :=
   ⟨inferInstance, fun _ ↦ rfl, fun _ ↦ rfl⟩
 
-/-! ### Multivariate Gaussian Benchmark Model and Experiment 1 -/
+/-! ### Unbounded Model-Free Bounds and Integrable Semi-Static Superhedging -/
+
+/-- Consistent pricing measures for general integrable payoffs `φ : ι → (Fin d → ℝ) → ℝ` with
+prescribed marginals `ν` and prices `p`. -/
+@[expose]
+def integrableConsistentMeasures {d : ℕ} {ι : Type*} (ν : Fin d → Measure ℝ)
+    (φ : ι → (Fin d → ℝ) → ℝ) (p : ι → ℝ) : Set (Measure (Fin d → ℝ)) :=
+  {μ | IsProbabilityMeasure μ ∧ (∀ j, μ.map (Function.eval j) = ν j) ∧
+    (∀ i, Integrable (φ i) μ) ∧ ∀ i, ∫ x, φ i x ∂μ = p i}
+/-- Membership characterization for `integrableConsistentMeasures`. -/
+@[simp, grind =]
+theorem mem_integrableConsistentMeasures_iff {d : ℕ} {ι : Type*} (ν : Fin d → Measure ℝ)
+    (φ : ι → (Fin d → ℝ) → ℝ) (p : ι → ℝ) (μ : Measure (Fin d → ℝ)) :
+    μ ∈ integrableConsistentMeasures ν φ p ↔
+      IsProbabilityMeasure μ ∧ (∀ j, μ.map (Function.eval j) = ν j) ∧
+        (∀ i, Integrable (φ i) μ) ∧ ∀ i, ∫ x, φ i x ∂μ = p i := by rfl
+/-- Adding traded integrable options shrinks `integrableConsistentMeasures` along `e : ι₁ ↪ ι₂`. -/
+theorem integrableConsistentMeasures_anti_of_embed {d : ℕ} {ι₁ ι₂ : Type*} (e : ι₁ ↪ ι₂)
+    (ν : Fin d → Measure ℝ) (φ : ι₂ → (Fin d → ℝ) → ℝ) (p : ι₂ → ℝ) :
+    integrableConsistentMeasures ν φ p ⊆ integrableConsistentMeasures ν (φ ∘ e) (p ∘ e) :=
+  fun _ ⟨hprob, hmarg, hint, hprice⟩ ↦ ⟨hprob, hmarg, fun i ↦ hint (e i), fun i ↦ hprice (e i)⟩
+/-- Any probability measure `μ_ref` belongs to `integrableConsistentMeasures` of its generated
+market for `μ_ref`-integrable payoffs `φ`. -/
+theorem mem_integrableConsistentMeasures_benchmarkMarginals {d : ℕ} {ι : Type*}
+    (μ_ref : Measure (Fin d → ℝ)) [IsProbabilityMeasure μ_ref] (φ : ι → (Fin d → ℝ) → ℝ)
+    (hφ : ∀ i, Integrable (φ i) μ_ref) :
+    μ_ref ∈ integrableConsistentMeasures (benchmarkMarginals μ_ref) φ
+      (fun i ↦ ∫ x, φ i x ∂μ_ref) :=
+  ⟨inferInstance, fun _ ↦ rfl, hφ, fun _ ↦ rfl⟩
+/-- Model-free upper bound `sup_{μ ∈ Q_int, f ∈ L¹(μ)} ∫ f dμ` for an unbounded payoff `f`. -/
+def unboundedModelFreeBound {d : ℕ} {ι : Type*} (ν : Fin d → Measure ℝ)
+    (φ : ι → (Fin d → ℝ) → ℝ) (p : ι → ℝ) (f : (Fin d → ℝ) → ℝ) : ℝ :=
+  sSup ((fun μ ↦ ∫ x, f x ∂μ) '' {μ ∈ integrableConsistentMeasures ν φ p | Integrable f μ})
+/-- Pointwise payoff of an unbounded semi-static strategy `(ψ, b)`. -/
+def unboundedStrategyPayoff {d : ℕ} {ι : Type*} [Fintype ι]
+    (φ : ι → (Fin d → ℝ) → ℝ) (ψ : Fin d → ℝ → ℝ) (b : ι → ℝ) (x : Fin d → ℝ) : ℝ :=
+  (∑ j : Fin d, ψ j (x j)) + ∑ i : ι, b i * φ i x
+/-- Pointwise evaluation of `unboundedStrategyPayoff`. -/
+@[simp, grind =]
+theorem unboundedStrategyPayoff_apply {d : ℕ} {ι : Type*} [Fintype ι]
+    (φ : ι → (Fin d → ℝ) → ℝ) (ψ : Fin d → ℝ → ℝ) (b : ι → ℝ) (x : Fin d → ℝ) :
+    unboundedStrategyPayoff φ ψ b x = (∑ j : Fin d, ψ j (x j)) + ∑ i : ι, b i * φ i x := by rfl
+/-- Initial cost of an unbounded semi-static strategy `(ψ, b)` under `ν` and `p`. -/
+def unboundedStrategyCost {d : ℕ} {ι : Type*} [Fintype ι]
+    (ν : Fin d → Measure ℝ) (p : ι → ℝ) (ψ : Fin d → ℝ → ℝ) (b : ι → ℝ) : ℝ :=
+  (∑ j : Fin d, ∫ y, ψ j y ∂(ν j)) + ∑ i : ι, b i * p i
+/-- Semi-static superhedging strategies `(ψ, b)` with continuous `L¹(ν)` single-asset legs. -/
+@[expose]
+def integrableSuperhedgingStrategies {d : ℕ} {ι : Type*} [Fintype ι]
+    (ν : Fin d → Measure ℝ) (φ : ι → (Fin d → ℝ) → ℝ) (f : (Fin d → ℝ) → ℝ) :
+    Set ((Fin d → ℝ → ℝ) × (ι → ℝ)) :=
+  {sb | (∀ j, Continuous (sb.1 j)) ∧ (∀ j, Integrable (sb.1 j) (ν j)) ∧
+    ∀ x, f x ≤ unboundedStrategyPayoff φ sb.1 sb.2 x}
+/-- Membership characterization for `integrableSuperhedgingStrategies`. -/
+@[simp, grind =]
+theorem mem_integrableSuperhedgingStrategies_iff {d : ℕ} {ι : Type*} [Fintype ι]
+    (ν : Fin d → Measure ℝ) (φ : ι → (Fin d → ℝ) → ℝ) (f : (Fin d → ℝ) → ℝ)
+    (sb : (Fin d → ℝ → ℝ) × (ι → ℝ)) :
+    sb ∈ integrableSuperhedgingStrategies ν φ f ↔
+      (∀ j, Continuous (sb.1 j)) ∧ (∀ j, Integrable (sb.1 j) (ν j)) ∧
+        ∀ x, f x ≤ unboundedStrategyPayoff φ sb.1 sb.2 x := by rfl
+/-- Superhedging price over semi-static strategies with continuous `L¹(ν)` single-asset legs. -/
+def integrableSuperhedgingPrice {d : ℕ} {ι : Type*} [Fintype ι]
+    (ν : Fin d → Measure ℝ) (φ : ι → (Fin d → ℝ) → ℝ) (p : ι → ℝ)
+    (f : (Fin d → ℝ) → ℝ) : ℝ :=
+  sInf ((fun sb ↦ unboundedStrategyCost ν p sb.1 sb.2) ''
+    integrableSuperhedgingStrategies ν φ f)
+private lemma integrable_coord_of_map {d : ℕ} {μ : Measure (Fin d → ℝ)} {ν : Fin d → Measure ℝ}
+    (hmarg : ∀ j, μ.map (Function.eval j) = ν j) {g : Fin d → ℝ → ℝ}
+    (hg : ∀ j, Integrable (g j) (ν j)) (j : Fin d) : Integrable (fun x ↦ g j (x j)) μ := by
+  have hj := hg j; rw [← hmarg j] at hj
+  exact (integrable_map_measure hj.aestronglyMeasurable
+    (measurable_pi_apply j).aemeasurable).mp hj
+private lemma integrable_unboundedStrategyPayoff_of_mem {d : ℕ} {ι : Type*} [Fintype ι]
+    {ν : Fin d → Measure ℝ} {φ : ι → (Fin d → ℝ) → ℝ} {p : ι → ℝ}
+    {μ : Measure (Fin d → ℝ)} (hμ : μ ∈ integrableConsistentMeasures ν φ p)
+    {ψ : Fin d → ℝ → ℝ} (hint_ψ : ∀ j, Integrable (ψ j) (ν j)) (b : ι → ℝ) :
+    Integrable (unboundedStrategyPayoff φ ψ b) μ :=
+  (integrable_finsetSum Finset.univ fun j _ ↦ integrable_coord_of_map hμ.2.1 hint_ψ j).add
+    (integrable_finsetSum Finset.univ fun i _ ↦ (hμ.2.2.1 i).const_mul (b i))
+private lemma integral_unboundedStrategyPayoff_of_mem {d : ℕ} {ι : Type*} [Fintype ι]
+    {ν : Fin d → Measure ℝ} {φ : ι → (Fin d → ℝ) → ℝ} {p : ι → ℝ}
+    {μ : Measure (Fin d → ℝ)} (hμ : μ ∈ integrableConsistentMeasures ν φ p)
+    {ψ : Fin d → ℝ → ℝ} (hcont : ∀ j, Continuous (ψ j))
+    (hint_ψ : ∀ j, Integrable (ψ j) (ν j)) (b : ι → ℝ) :
+    ∫ x, unboundedStrategyPayoff φ ψ b x ∂μ = unboundedStrategyCost ν p ψ b := by
+  have h1 := integrable_coord_of_map hμ.2.1 hint_ψ
+  have h2 : ∀ i, Integrable (fun x ↦ b i * φ i x) μ := fun i ↦ (hμ.2.2.1 i).const_mul (b i)
+  change ∫ x, (∑ j : Fin d, ψ j (x j)) + (∑ i : ι, b i * φ i x) ∂μ = _
+  rw [integral_add (integrable_finsetSum Finset.univ fun j _ ↦ h1 j)
+    (integrable_finsetSum Finset.univ fun i _ ↦ h2 i),
+    integral_finsetSum Finset.univ fun j _ ↦ h1 j,
+    integral_finsetSum Finset.univ fun i _ ↦ h2 i, unboundedStrategyCost]
+  congr 1
+  · refine Finset.sum_congr rfl fun j _ ↦ ?_
+    rw [← hμ.2.1 j, integral_map (measurable_pi_apply j).aemeasurable
+      (hcont j).aestronglyMeasurable]
+  · refine Finset.sum_congr rfl fun i _ ↦ by rw [integral_const_mul, hμ.2.2.2 i]
+/-- Weak duality inequality for unbounded payoffs: for any consistent measure `μ` making `f`
+integrable and any integrable superhedging strategy `(ψ, b)`, `∫ f dμ ≤ cost(ψ, b)`. -/
+theorem integral_le_unboundedStrategyCost_of_mem {d : ℕ} {ι : Type*} [Fintype ι]
+    {ν : Fin d → Measure ℝ} {φ : ι → (Fin d → ℝ) → ℝ} {p : ι → ℝ} {f : (Fin d → ℝ) → ℝ}
+    {μ : Measure (Fin d → ℝ)} (hμ : μ ∈ integrableConsistentMeasures ν φ p)
+    (hf : Integrable f μ) {ψ : Fin d → ℝ → ℝ} {b : ι → ℝ}
+    (hsb : (ψ, b) ∈ integrableSuperhedgingStrategies ν φ f) :
+    ∫ x, f x ∂μ ≤ unboundedStrategyCost ν p ψ b := by
+  rw [← integral_unboundedStrategyPayoff_of_mem hμ hsb.1 hsb.2.1 b]
+  exact integral_mono hf (integrable_unboundedStrategyPayoff_of_mem hμ hsb.2.1 b) hsb.2.2
+/-- Weak duality upper bound against a single integrable superhedging strategy. -/
+theorem unboundedModelFreeBound_le_unboundedStrategyCost {d : ℕ} {ι : Type*} [Fintype ι]
+    {ν : Fin d → Measure ℝ} {φ : ι → (Fin d → ℝ) → ℝ} {p : ι → ℝ} {f : (Fin d → ℝ) → ℝ}
+    (h_ne : {μ ∈ integrableConsistentMeasures ν φ p | Integrable f μ}.Nonempty)
+    {ψ : Fin d → ℝ → ℝ} {b : ι → ℝ}
+    (hsb : (ψ, b) ∈ integrableSuperhedgingStrategies ν φ f) :
+    unboundedModelFreeBound ν φ p f ≤ unboundedStrategyCost ν p ψ b :=
+  csSup_le (h_ne.image _) fun _ ⟨_, ⟨hμ, hf⟩, h⟩ ↦
+    h ▸ integral_le_unboundedStrategyCost_of_mem hμ hf hsb
+/-- **Weak duality** between `unboundedModelFreeBound` and `integrableSuperhedgingPrice`. -/
+theorem unboundedModelFreeBound_le_integrableSuperhedgingPrice {d : ℕ} {ι : Type*} [Fintype ι]
+    {ν : Fin d → Measure ℝ} {φ : ι → (Fin d → ℝ) → ℝ} {p : ι → ℝ} {f : (Fin d → ℝ) → ℝ}
+    (h_ne_meas : {μ ∈ integrableConsistentMeasures ν φ p | Integrable f μ}.Nonempty)
+    (h_ne_strat : (integrableSuperhedgingStrategies ν φ f).Nonempty) :
+    unboundedModelFreeBound ν φ p f ≤ integrableSuperhedgingPrice ν φ p f :=
+  le_csInf (h_ne_strat.image _) fun _ ⟨⟨_, _⟩, hsb, h⟩ ↦
+    h ▸ unboundedModelFreeBound_le_unboundedStrategyCost h_ne_meas hsb
+/-- Nonemptiness of `integrableSuperhedgingStrategies` from a continuous `L¹(ν)` dominance bound. -/
+theorem integrableSuperhedgingStrategies_nonempty_of_bound {d : ℕ} {ι : Type*} [Fintype ι]
+    (hd : 0 < d) {ν : Fin d → Measure ℝ} [∀ j, IsFiniteMeasure (ν j)]
+    (φ : ι → (Fin d → ℝ) → ℝ) {f : (Fin d → ℝ) → ℝ} {C : ℝ} {g : Fin d → ℝ → ℝ}
+    (hg_cont : ∀ j, Continuous (g j)) (hg_int : ∀ j, Integrable (g j) (ν j))
+    (hf_bound : ∀ x, |f x| ≤ C + ∑ j, g j (x j)) :
+    (integrableSuperhedgingStrategies ν φ f).Nonempty := by
+  refine ⟨(fun j t ↦ if j = ⟨0, hd⟩ then C + g j t else g j t, 0),
+    fun j ↦ by dsimp only; split_ifs; exacts [continuous_const.add (hg_cont j), hg_cont j],
+    fun j ↦ by dsimp only; split_ifs; exacts [(integrable_const C).add (hg_int j), hg_int j],
+    fun x ↦ ?_⟩
+  simp only [unboundedStrategyPayoff_apply, Pi.zero_apply, zero_mul,
+    Finset.sum_const_zero, add_zero]
+  have hsum : (∑ j : Fin d, if j = ⟨0, hd⟩ then C + g j (x j) else g j (x j)) =
+      C + ∑ j : Fin d, g j (x j) := by
+    rw [← Finset.add_sum_erase _ _ (Finset.mem_univ ⟨0, hd⟩),
+      ← Finset.add_sum_erase _ (fun j ↦ g j (x j)) (Finset.mem_univ ⟨0, hd⟩)]
+    simp only [↓reduceIte, add_assoc]
+    congr 2; exact Finset.sum_congr rfl fun j hj ↦ ite_eq_right_iff.mpr fun h ↦
+      absurd h (Finset.mem_erase.mp hj).1
+  rw [hsum]; exact (le_abs_self (f x)).trans (hf_bound x)
+/-- If `f` is `AEStronglyMeasurable` under `μ ∈ integrableConsistentMeasures ν φ p` and
+`|f x| ≤ C + ∑ j, g j (x j)` with `g j ∈ L¹(ν j)`, then `f` is `μ`-integrable. -/
+theorem integrable_of_abs_le_sum_of_mem_integrableConsistentMeasures {d : ℕ} {ι : Type*}
+    {ν : Fin d → Measure ℝ} {φ : ι → (Fin d → ℝ) → ℝ} {p : ι → ℝ} {f : (Fin d → ℝ) → ℝ}
+    {μ : Measure (Fin d → ℝ)} (hμ : μ ∈ integrableConsistentMeasures ν φ p)
+    (hf_meas : AEStronglyMeasurable f μ) {C : ℝ} {g : Fin d → ℝ → ℝ}
+    (hg_int : ∀ j, Integrable (g j) (ν j)) (hf_bound : ∀ x, |f x| ≤ C + ∑ j, g j (x j)) :
+    Integrable f μ := by
+  have _ : IsProbabilityMeasure μ := hμ.1
+  exact ((integrable_const C).add (integrable_finsetSum Finset.univ fun j _ ↦
+    integrable_coord_of_map hμ.2.1 hg_int j)).mono' hf_meas
+    (ae_of_all μ fun x ↦ by simpa only [Real.norm_eq_abs, Pi.add_apply] using hf_bound x)
+/-- `BddAbove` for `unboundedModelFreeBound` when `|f x| ≤ C + ∑ j, g j (x j)` with
+`g j ∈ L¹(ν j)`. -/
+theorem bddAbove_unboundedModelFreeBound_of_bound {d : ℕ} {ι : Type*}
+    (ν : Fin d → Measure ℝ) (φ : ι → (Fin d → ℝ) → ℝ) (p : ι → ℝ) (f : (Fin d → ℝ) → ℝ)
+    {C : ℝ} {g : Fin d → ℝ → ℝ} (hg_int : ∀ j, Integrable (g j) (ν j))
+    (hf_bound : ∀ x, |f x| ≤ C + ∑ j, g j (x j)) :
+    BddAbove ((fun μ ↦ ∫ x, f x ∂μ) ''
+      {μ ∈ integrableConsistentMeasures ν φ p | Integrable f μ}) := by
+  refine ⟨C + ∑ j : Fin d, ∫ y, g j y ∂(ν j), ?_⟩
+  rintro _ ⟨μ, ⟨hμ, hf⟩, rfl⟩
+  have _ : IsProbabilityMeasure μ := hμ.1
+  have hcoord := integrable_coord_of_map hμ.2.1 hg_int
+  calc ∫ x, f x ∂μ ≤ ∫ x, (C + ∑ j, g j (x j)) ∂μ := integral_mono hf
+        ((integrable_const C).add (integrable_finsetSum Finset.univ fun j _ ↦ hcoord j))
+        fun x ↦ (le_abs_self (f x)).trans (hf_bound x)
+    _ = C + ∑ j : Fin d, ∫ y, g j y ∂(ν j) := by
+      rw [integral_add (integrable_const C) (integrable_finsetSum Finset.univ fun j _ ↦ hcoord j),
+        integral_const, smul_eq_mul, MeasureTheory.measureReal_def, measure_univ,
+        ENNReal.toReal_one, one_mul, integral_finsetSum Finset.univ fun j _ ↦ hcoord j]
+      congr 1; refine Finset.sum_congr rfl fun j _ ↦ ?_
+      have hj := hg_int j; rw [← hμ.2.1 j] at hj ⊢
+      exact (integral_map (φ := Function.eval j) (measurable_pi_apply j).aemeasurable
+        hj.aestronglyMeasurable).symm
+/-- Consistent reference measure with integrable `f` lower-bounds `unboundedModelFreeBound`. -/
+theorem reference_le_unboundedModelFreeBound {d : ℕ} {ι : Type*} (ν : Fin d → Measure ℝ)
+    (φ : ι → (Fin d → ℝ) → ℝ) (p : ι → ℝ) (f : (Fin d → ℝ) → ℝ)
+    (μ_ref : Measure (Fin d → ℝ)) (hμ : μ_ref ∈ integrableConsistentMeasures ν φ p)
+    (hf : Integrable f μ_ref)
+    (hbdd : BddAbove ((fun μ ↦ ∫ x, f x ∂μ) ''
+      {μ ∈ integrableConsistentMeasures ν φ p | Integrable f μ})) :
+    ∫ x, f x ∂μ_ref ≤ unboundedModelFreeBound ν φ p f :=
+  le_csSup hbdd ⟨μ_ref, ⟨hμ, hf⟩, rfl⟩
+/-- Reference lower bound for `unboundedModelFreeBound` under a coordinate `L¹(ν)` bound. -/
+theorem reference_le_unboundedModelFreeBound_of_bound {d : ℕ} {ι : Type*} (ν : Fin d → Measure ℝ)
+    (φ : ι → (Fin d → ℝ) → ℝ) (p : ι → ℝ) (f : (Fin d → ℝ) → ℝ)
+    (μ_ref : Measure (Fin d → ℝ)) (hμ : μ_ref ∈ integrableConsistentMeasures ν φ p)
+    (hf : Integrable f μ_ref) {C : ℝ} {g : Fin d → ℝ → ℝ}
+    (hg_int : ∀ j, Integrable (g j) (ν j)) (hf_bound : ∀ x, |f x| ≤ C + ∑ j, g j (x j)) :
+    ∫ x, f x ∂μ_ref ≤ unboundedModelFreeBound ν φ p f :=
+  reference_le_unboundedModelFreeBound ν φ p f μ_ref hμ hf
+    (bddAbove_unboundedModelFreeBound_of_bound ν φ p f hg_int hf_bound)
+/-- Adding traded integrable options lowers `unboundedModelFreeBound` along `e : ι₁ ↪ ι₂`. -/
+theorem unboundedModelFreeBound_anti_of_embed {d : ℕ} {ι₁ ι₂ : Type*} (e : ι₁ ↪ ι₂)
+    (ν : Fin d → Measure ℝ) (φ : ι₂ → (Fin d → ℝ) → ℝ) (p : ι₂ → ℝ) (f : (Fin d → ℝ) → ℝ)
+    (h_ne : {μ ∈ integrableConsistentMeasures ν φ p | Integrable f μ}.Nonempty)
+    (h_bdd : BddAbove ((fun μ ↦ ∫ x, f x ∂μ) ''
+      {μ ∈ integrableConsistentMeasures ν (φ ∘ e) (p ∘ e) | Integrable f μ})) :
+    unboundedModelFreeBound ν φ p f ≤ unboundedModelFreeBound ν (φ ∘ e) (p ∘ e) f :=
+  csSup_le_csSup h_bdd (h_ne.image _) fun _ ⟨μ, ⟨hμ, hf⟩, h⟩ ↦
+    ⟨μ, ⟨integrableConsistentMeasures_anti_of_embed e ν φ p hμ, hf⟩, h⟩
+/-- Subset anti-monotonicity of `unboundedModelFreeBound` over finite option sets `I₁ ⊆ I₂`. -/
+theorem unboundedModelFreeBound_anti_of_subset {d : ℕ} {α : Type*} {I₁ I₂ : Finset α}
+    (hsub : I₁ ⊆ I₂) (ν : Fin d → Measure ℝ) (φ : α → (Fin d → ℝ) → ℝ) (p : α → ℝ)
+    (f : (Fin d → ℝ) → ℝ)
+    (h_ne : {μ ∈ integrableConsistentMeasures ν (fun i : ↥I₂ ↦ φ i.1)
+      (fun i : ↥I₂ ↦ p i.1) | Integrable f μ}.Nonempty)
+    (h_bdd : BddAbove ((fun μ ↦ ∫ x, f x ∂μ) '' {μ ∈ integrableConsistentMeasures ν
+      (fun i : ↥I₁ ↦ φ i.1) (fun i : ↥I₁ ↦ p i.1) | Integrable f μ})) :
+    unboundedModelFreeBound ν (fun i : ↥I₂ ↦ φ i.1) (fun i : ↥I₂ ↦ p i.1) f ≤
+      unboundedModelFreeBound ν (fun i : ↥I₁ ↦ φ i.1) (fun i : ↥I₁ ↦ p i.1) f :=
+  unboundedModelFreeBound_anti_of_embed ⟨fun x ↦ ⟨x.1, hsub x.2⟩, fun _ _ h ↦ Subtype.ext
+    (Subtype.mk.inj h)⟩ ν (fun i : ↥I₂ ↦ φ i.1) (fun i : ↥I₂ ↦ p i.1) f h_ne h_bdd
+/-- Subset anti-monotonicity of `unboundedModelFreeBound` from a consistent reference measure. -/
+theorem unboundedModelFreeBound_anti_of_subset_of_bound {d : ℕ} {α : Type*} {I₁ I₂ : Finset α}
+    (hsub : I₁ ⊆ I₂) (ν : Fin d → Measure ℝ) (φ : α → (Fin d → ℝ) → ℝ) (p : α → ℝ)
+    (f : (Fin d → ℝ) → ℝ) (μ_ref : Measure (Fin d → ℝ))
+    (hμ : μ_ref ∈ integrableConsistentMeasures ν (fun i : ↥I₂ ↦ φ i.1) (fun i : ↥I₂ ↦ p i.1))
+    (hf_int : Integrable f μ_ref) {C : ℝ} {g : Fin d → ℝ → ℝ}
+    (hg_int : ∀ j, Integrable (g j) (ν j)) (hf_bound : ∀ x, |f x| ≤ C + ∑ j, g j (x j)) :
+    unboundedModelFreeBound ν (fun i : ↥I₂ ↦ φ i.1) (fun i : ↥I₂ ↦ p i.1) f ≤
+      unboundedModelFreeBound ν (fun i : ↥I₁ ↦ φ i.1) (fun i : ↥I₁ ↦ p i.1) f :=
+  unboundedModelFreeBound_anti_of_subset hsub ν φ p f ⟨μ_ref, hμ, hf_int⟩
+    (bddAbove_unboundedModelFreeBound_of_bound ν _ _ f hg_int hf_bound)
+/-- For `∅ : Finset α`, `unboundedModelFreeBound` equals the `Empty`-indexed base bound. -/
+theorem unboundedModelFreeBound_empty_finset_eq {d : ℕ} {α : Type*} (ν : Fin d → Measure ℝ)
+    (φ : α → (Fin d → ℝ) → ℝ) (p : α → ℝ) (f : (Fin d → ℝ) → ℝ) :
+    unboundedModelFreeBound ν (fun i : ↥(∅ : Finset α) ↦ φ i.1)
+      (fun i : ↥(∅ : Finset α) ↦ p i.1) f =
+      unboundedModelFreeBound ν (Empty.elim : Empty → (Fin d → ℝ) → ℝ) Empty.elim f := by
+  rw [unboundedModelFreeBound, unboundedModelFreeBound]; congr 1; ext r
+  simp only [Set.mem_image, Set.mem_ofPred_eq, mem_integrableConsistentMeasures_iff]
+  refine ⟨fun ⟨μ, ⟨⟨hp, hm, _, _⟩, hf⟩, h⟩ ↦ ⟨μ, ⟨⟨hp, hm, fun e ↦ e.elim, fun e ↦ e.elim⟩,
+    hf⟩, h⟩, fun ⟨μ, ⟨⟨hp, hm, _, _⟩, hf⟩, h⟩ ↦ ⟨μ, ⟨⟨hp, hm,
+    fun i ↦ (Finset.notMem_empty i.1 i.2).elim, fun i ↦ (Finset.notMem_empty i.1 i.2).elim⟩,
+    hf⟩, h⟩⟩
+
+/-! ### Multivariate Gaussian, Black–Scholes Benchmark Model, and Experiment 1 -/
 
 /-- Multivariate Gaussian benchmark measure on `Fin d → ℝ` with mean `μ` and covariance `S`. -/
 def gaussianBenchmarkMeasure {d : ℕ} (μ : EuclideanSpace ℝ (Fin d))
@@ -271,6 +636,156 @@ theorem posSemidef_covariance_of_correlation {d : ℕ} {T : ℝ} (hT : 0 ≤ T) 
       Matrix.diagonal_conjTranspose, star_trivial, Matrix.diagonal_mul, Matrix.mul_diagonal]; ring
   exact heq ▸ (hR.conjTranspose_mul_mul_same (Matrix.diagonal σ)).smul hT
 
+/-- Risk-neutral Black–Scholes log-return drift vector `-(1/2) T σ_j²`. -/
+def blackScholesLogReturnMean {d : ℕ} (T : ℝ) (σ : Fin d → ℝ) : Fin d → ℝ :=
+  fun j ↦ -(1 / 2 : ℝ) * T * σ j ^ 2
+/-- Black–Scholes log-return covariance matrix `Σ_{ij} = T σ_i σ_j ρ_{ij}`. -/
+def blackScholesCovarianceMatrix {d : ℕ} (T : ℝ) (σ : Fin d → ℝ)
+    (ρ : Matrix (Fin d) (Fin d) ℝ) : Matrix (Fin d) (Fin d) ℝ :=
+  Matrix.of fun i j ↦ T * σ i * σ j * ρ i j
+/-- Multivariate Gaussian log-return measure on `Fin d → ℝ` for the Black–Scholes benchmark. -/
+def blackScholesLogReturnMeasure {d : ℕ} (T : ℝ) (σ : Fin d → ℝ)
+    (ρ : Matrix (Fin d) (Fin d) ℝ) : Measure (Fin d → ℝ) :=
+  gaussianBenchmarkMeasure
+    ((EuclideanSpace.equiv (Fin d) ℝ).symm (blackScholesLogReturnMean T σ))
+    (blackScholesCovarianceMatrix T σ ρ)
+/-- `blackScholesLogReturnMeasure T σ ρ` is a Borel probability measure on `Fin d → ℝ`. -/
+instance instIsProbabilityMeasureBlackScholesLogReturn {d : ℕ} (T : ℝ) (σ : Fin d → ℝ)
+    (ρ : Matrix (Fin d) (Fin d) ℝ) : IsProbabilityMeasure (blackScholesLogReturnMeasure T σ ρ) :=
+  instIsProbabilityMeasureGaussianBenchmark _ _
+private lemma continuous_bsExp {d : ℕ} (S₀ : Fin d → ℝ) :
+    Continuous (fun z : Fin d → ℝ ↦ fun j ↦ S₀ j * Real.exp (z j)) :=
+  continuous_pi fun j ↦ continuous_const.mul (Real.continuous_exp.comp (continuous_apply j))
+/-- Multivariate Black–Scholes terminal price measure `S_T = S_0 exp(Z)` on `Fin d → ℝ`. -/
+def blackScholesBenchmarkMeasure {d : ℕ} (S₀ : Fin d → ℝ) (T : ℝ) (σ : Fin d → ℝ)
+    (ρ : Matrix (Fin d) (Fin d) ℝ) : Measure (Fin d → ℝ) :=
+  (blackScholesLogReturnMeasure T σ ρ).map (fun z j ↦ S₀ j * Real.exp (z j))
+/-- `blackScholesBenchmarkMeasure S₀ T σ ρ` is a Borel probability measure on `Fin d → ℝ`. -/
+instance instIsProbabilityMeasureBlackScholesBenchmark {d : ℕ} (S₀ : Fin d → ℝ) (T : ℝ)
+    (σ : Fin d → ℝ) (ρ : Matrix (Fin d) (Fin d) ℝ) :
+    IsProbabilityMeasure (blackScholesBenchmarkMeasure S₀ T σ ρ) :=
+  (Measure.isProbabilityMeasure_map_iff (continuous_bsExp S₀).aemeasurable).mpr inferInstance
+/-- `blackScholesBenchmarkMeasure` belongs to `consistentMeasures` for its generated market. -/
+theorem blackScholesBenchmarkMeasure_mem_consistentMeasures {d : ℕ} {ι : Type*}
+    (S₀ : Fin d → ℝ) (T : ℝ) (σ : Fin d → ℝ) (ρ : Matrix (Fin d) (Fin d) ℝ)
+    (φ : ι → (Fin d → ℝ) →ᵇ ℝ) :
+    blackScholesBenchmarkMeasure S₀ T σ ρ ∈
+      consistentMeasures (benchmarkMarginals (blackScholesBenchmarkMeasure S₀ T σ ρ)) φ
+        (fun i ↦ ∫ x, φ i x ∂blackScholesBenchmarkMeasure S₀ T σ ρ) :=
+  mem_consistentMeasures_benchmarkMarginals (blackScholesBenchmarkMeasure S₀ T σ ρ) φ
+/-- When `∀ j, 0 < S₀ j`, terminal prices under `blackScholesBenchmarkMeasure` are a.s. positive. -/
+theorem ae_pos_blackScholesBenchmarkMeasure {d : ℕ} {S₀ : Fin d → ℝ}
+    (hS₀ : ∀ j, 0 < S₀ j) (T : ℝ) (σ : Fin d → ℝ) (ρ : Matrix (Fin d) (Fin d) ℝ) :
+    ∀ᵐ x ∂(blackScholesBenchmarkMeasure S₀ T σ ρ), ∀ j, 0 < x j := by
+  have hmeas : MeasurableSet {x : Fin d → ℝ | ∀ j, 0 < x j} := by
+    simpa only [Set.ofPred_forall] using
+      MeasurableSet.iInter fun j ↦ measurableSet_lt measurable_const (measurable_pi_apply j)
+  rw [blackScholesBenchmarkMeasure, ae_map_iff (continuous_bsExp S₀).aemeasurable hmeas]
+  exact ae_of_all _ fun z j ↦ mul_pos (hS₀ j) (Real.exp_pos (z j))
+/-- Each coordinate marginal of `blackScholesLogReturnMeasure` is `gaussianReal` when `T ≥ 0` and
+`ρ` is positive semidefinite. -/
+theorem map_eval_blackScholesLogReturnMeasure {d : ℕ} {T : ℝ} (hT : 0 ≤ T) (σ : Fin d → ℝ)
+    {ρ : Matrix (Fin d) (Fin d) ℝ} (hρ : ρ.PosSemidef) (j : Fin d) :
+    (blackScholesLogReturnMeasure T σ ρ).map (Function.eval j) =
+      ProbabilityTheory.gaussianReal (-(1 / 2 : ℝ) * T * σ j ^ 2)
+        (T * σ j ^ 2 * ρ j j).toNNReal := by
+  have hS : (blackScholesCovarianceMatrix T σ ρ).PosSemidef :=
+    posSemidef_covariance_of_correlation hT σ hρ
+  rw [blackScholesLogReturnMeasure, gaussianBenchmarkMeasure,
+    Measure.map_map (measurable_pi_apply j) (by fun_prop)]
+  have hmp := (ProbabilityTheory.measurePreserving_eval_multivariateGaussian
+    (μ := (EuclideanSpace.equiv (Fin d) ℝ).symm (blackScholesLogReturnMean T σ))
+    hS (i := j)).map_eq
+  rw [show (Function.eval j ∘ EuclideanSpace.equiv (Fin d) ℝ) = fun x ↦ x j from rfl, hmp]
+  change ProbabilityTheory.gaussianReal (blackScholesLogReturnMean T σ j)
+    (blackScholesCovarianceMatrix T σ ρ j j).toNNReal = _
+  simp only [blackScholesLogReturnMean, blackScholesCovarianceMatrix, Matrix.of_apply]
+  congr 2; ring
+/-- Coordinate covariance of `blackScholesLogReturnMeasure` equals `T σ_i σ_j ρ_{ij}`. -/
+theorem covariance_eval_blackScholesLogReturnMeasure {d : ℕ} {T : ℝ} (hT : 0 ≤ T)
+    (σ : Fin d → ℝ) {ρ : Matrix (Fin d) (Fin d) ℝ} (hρ : ρ.PosSemidef) (i j : Fin d) :
+    cov[fun x ↦ x i, fun x ↦ x j; blackScholesLogReturnMeasure T σ ρ] =
+      blackScholesCovarianceMatrix T σ ρ i j := by
+  rw [blackScholesLogReturnMeasure, gaussianBenchmarkMeasure,
+    ProbabilityTheory.covariance_map (measurable_pi_apply i).aestronglyMeasurable
+      (measurable_pi_apply j).aestronglyMeasurable (by fun_prop)]
+  exact ProbabilityTheory.covariance_eval_multivariateGaussian
+    (posSemidef_covariance_of_correlation hT σ hρ) i j
+/-- Coordinate variance of `blackScholesLogReturnMeasure` equals `T σ_i² ρ_{ii}`. -/
+theorem variance_eval_blackScholesLogReturnMeasure {d : ℕ} {T : ℝ} (hT : 0 ≤ T)
+    (σ : Fin d → ℝ) {ρ : Matrix (Fin d) (Fin d) ℝ} (hρ : ρ.PosSemidef) (i : Fin d) :
+    Var[fun x ↦ x i; blackScholesLogReturnMeasure T σ ρ] =
+      blackScholesCovarianceMatrix T σ ρ i i := by
+  rw [blackScholesLogReturnMeasure, gaussianBenchmarkMeasure,
+    ProbabilityTheory.variance_map (measurable_pi_apply i).aemeasurable (by fun_prop)]
+  exact ProbabilityTheory.variance_eval_multivariateGaussian
+    (posSemidef_covariance_of_correlation hT σ hρ) i
+/-- Each asset price coordinate is integrable under `blackScholesBenchmarkMeasure` when `T ≥ 0`
+and `ρ` is positive semidefinite. -/
+theorem integrable_eval_blackScholesBenchmarkMeasure {d : ℕ} (S₀ : Fin d → ℝ) {T : ℝ}
+    (hT : 0 ≤ T) (σ : Fin d → ℝ) {ρ : Matrix (Fin d) (Fin d) ℝ} (hρ : ρ.PosSemidef) (j : Fin d) :
+    Integrable (fun x ↦ x j) (blackScholesBenchmarkMeasure S₀ T σ ρ) := by
+  refine (integrable_map_measure (measurable_pi_apply j).aestronglyMeasurable
+    (continuous_bsExp S₀).aemeasurable).mpr ?_
+  have h1 := ProbabilityTheory.integrable_exp_mul_gaussianReal
+    (μ := -(1 / 2 : ℝ) * T * σ j ^ 2) (v := (T * σ j ^ 2 * ρ j j).toNNReal) 1
+  rw [← map_eval_blackScholesLogReturnMeasure hT σ hρ j] at h1
+  have h2 : Integrable (fun z : Fin d → ℝ ↦ Real.exp (z j))
+      (blackScholesLogReturnMeasure T σ ρ) := by
+    simpa only [one_mul, Function.comp_def] using (integrable_map_measure
+      (by fun_prop : Continuous fun t : ℝ ↦ Real.exp (1 * t)).aestronglyMeasurable
+      (measurable_pi_apply j).aemeasurable).mp h1
+  exact h2.const_mul (S₀ j)
+/-- Expected terminal price of asset `j` under `blackScholesBenchmarkMeasure` equals `S₀ j` when
+`T ≥ 0`, `ρ.PosSemidef`, and `ρ j j = 1`. -/
+theorem integral_eval_blackScholesBenchmarkMeasure {d : ℕ} (S₀ : Fin d → ℝ) {T : ℝ}
+    (hT : 0 ≤ T) (σ : Fin d → ℝ) {ρ : Matrix (Fin d) (Fin d) ℝ} (hρ : ρ.PosSemidef)
+    (hρ_diag : ∀ j, ρ j j = 1) (j : Fin d) :
+    ∫ x, x j ∂(blackScholesBenchmarkMeasure S₀ T σ ρ) = S₀ j := by
+  rw [blackScholesBenchmarkMeasure,
+    integral_map (continuous_bsExp S₀).aemeasurable (measurable_pi_apply j).aestronglyMeasurable]
+  change ∫ z : Fin d → ℝ, S₀ j * Real.exp (z j) ∂(blackScholesLogReturnMeasure T σ ρ) = S₀ j
+  rw [integral_const_mul]
+  have hexp : ∫ z : Fin d → ℝ, Real.exp (z j) ∂(blackScholesLogReturnMeasure T σ ρ) =
+      ∫ t : ℝ, Real.exp (1 * t) ∂((blackScholesLogReturnMeasure T σ ρ).map (Function.eval j)) := by
+    rw [integral_map (measurable_pi_apply j).aemeasurable
+      (continuous_const.mul continuous_id).rexp.aestronglyMeasurable]; simp [one_mul]
+  rw [hexp, map_eval_blackScholesLogReturnMeasure hT σ hρ j]
+  change S₀ j * ProbabilityTheory.mgf (fun t : ℝ ↦ t) (ProbabilityTheory.gaussianReal
+    (-(1 / 2 : ℝ) * T * σ j ^ 2) (T * σ j ^ 2 * ρ j j).toNNReal) 1 = S₀ j
+  rw [ProbabilityTheory.mgf_fun_id_gaussianReal, hρ_diag j, Real.coe_toNNReal _ (by positivity)]
+  dsimp only
+  rw [show -(1 / 2 : ℝ) * T * σ j ^ 2 * 1 + T * σ j ^ 2 * 1 * 1 ^ 2 / 2 = 0 by ring,
+    Real.exp_zero, mul_one]
+/-- `callOnMaxPayoff` is integrable under `blackScholesBenchmarkMeasure`. -/
+theorem integrable_callOnMaxPayoff_blackScholesBenchmarkMeasure {d : ℕ} (S₀ : Fin d → ℝ)
+    {T : ℝ} (hT : 0 ≤ T) (σ : Fin d → ℝ) {ρ : Matrix (Fin d) (Fin d) ℝ} (hρ : ρ.PosSemidef)
+    (S : Finset (Fin d)) (hS : S.Nonempty) (K : ℝ) :
+    Integrable (callOnMaxPayoff S hS K) (blackScholesBenchmarkMeasure S₀ T σ ρ) :=
+  integrable_callOnMaxPayoff_of_integrable_eval _
+    (integrable_eval_blackScholesBenchmarkMeasure S₀ hT σ hρ) S hS K
+/-- `callOnMinPayoff` is integrable under `blackScholesBenchmarkMeasure`. -/
+theorem integrable_callOnMinPayoff_blackScholesBenchmarkMeasure {d : ℕ} (S₀ : Fin d → ℝ)
+    {T : ℝ} (hT : 0 ≤ T) (σ : Fin d → ℝ) {ρ : Matrix (Fin d) (Fin d) ℝ} (hρ : ρ.PosSemidef)
+    (S : Finset (Fin d)) (hS : S.Nonempty) (K : ℝ) :
+    Integrable (callOnMinPayoff S hS K) (blackScholesBenchmarkMeasure S₀ T σ ρ) :=
+  integrable_callOnMinPayoff_of_integrable_eval _
+    (integrable_eval_blackScholesBenchmarkMeasure S₀ hT σ hρ) S hS K
+/-- `putOnMinPayoff` is integrable under `blackScholesBenchmarkMeasure`. -/
+theorem integrable_putOnMinPayoff_blackScholesBenchmarkMeasure {d : ℕ} (S₀ : Fin d → ℝ)
+    {T : ℝ} (hT : 0 ≤ T) (σ : Fin d → ℝ) {ρ : Matrix (Fin d) (Fin d) ℝ} (hρ : ρ.PosSemidef)
+    (S : Finset (Fin d)) (hS : S.Nonempty) (K : ℝ) :
+    Integrable (putOnMinPayoff S hS K) (blackScholesBenchmarkMeasure S₀ T σ ρ) :=
+  integrable_putOnMinPayoff_of_integrable_eval _
+    (integrable_eval_blackScholesBenchmarkMeasure S₀ hT σ hρ) S hS K
+/-- `basketCallPayoff` is integrable under `blackScholesBenchmarkMeasure`. -/
+theorem integrable_basketCallPayoff_blackScholesBenchmarkMeasure {d : ℕ} (S₀ : Fin d → ℝ)
+    {T : ℝ} (hT : 0 ≤ T) (σ : Fin d → ℝ) {ρ : Matrix (Fin d) (Fin d) ℝ} (hρ : ρ.PosSemidef)
+    (S : Finset (Fin d)) (K : ℝ) :
+    Integrable (basketCallPayoff S K) (blackScholesBenchmarkMeasure S₀ T σ ρ) :=
+  integrable_basketCallPayoff_of_integrable_eval _
+    (integrable_eval_blackScholesBenchmarkMeasure S₀ hT σ hρ) S K
+
 /-- Initial asset price vector `S_0 = (10, 10, 10)` in Experiment 1. -/
 def exp1InitialPrices : Fin 3 → ℝ := ![10, 10, 10]
 /-- Option maturity `T = 1.5` years in Experiment 1. -/
@@ -282,15 +797,22 @@ def exp1CorrelationMatrix : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of fun i j ↦ if i = j then 1 else 1 / 2
 /-- Covariance matrix `Σ_{ij} = T * σ_i * σ_j * ρ_{ij}` in Experiment 1. -/
 def exp1CovarianceMatrix : Matrix (Fin 3) (Fin 3) ℝ :=
-  Matrix.of fun i j ↦ exp1Maturity * exp1Volatilities i * exp1Volatilities j *
-    exp1CorrelationMatrix i j
-/-- Three-asset Gaussian benchmark measure for Experiment 1 centered at `exp1InitialPrices`. -/
-def exp1GaussianMeasure : Measure (Fin 3 → ℝ) :=
-  gaussianBenchmarkMeasure ((EuclideanSpace.equiv (Fin 3) ℝ).symm exp1InitialPrices)
-    exp1CovarianceMatrix
+  blackScholesCovarianceMatrix exp1Maturity exp1Volatilities exp1CorrelationMatrix
+/-- Three-asset Gaussian log-return measure for Experiment 1. -/
+def exp1LogReturnMeasure : Measure (Fin 3 → ℝ) :=
+  blackScholesLogReturnMeasure exp1Maturity exp1Volatilities exp1CorrelationMatrix
+/-- Three-asset Black–Scholes log-normal benchmark measure for Experiment 1. -/
+def exp1BlackScholesMeasure : Measure (Fin 3 → ℝ) :=
+  blackScholesBenchmarkMeasure exp1InitialPrices exp1Maturity exp1Volatilities
+    exp1CorrelationMatrix
+/-- Three-asset Black–Scholes benchmark measure for Experiment 1 (`S_T = S_0 exp(Z)`). -/
+def exp1GaussianMeasure : Measure (Fin 3 → ℝ) := exp1BlackScholesMeasure
+/-- `exp1LogReturnMeasure` is a Borel probability measure on `Fin 3 → ℝ`. -/
+instance instIsProbabilityMeasureExp1LogReturn : IsProbabilityMeasure exp1LogReturnMeasure :=
+  instIsProbabilityMeasureBlackScholesLogReturn _ _ _
 /-- `exp1GaussianMeasure` is a Borel probability measure on `Fin 3 → ℝ`. -/
 instance instIsProbabilityMeasureExp1Gaussian : IsProbabilityMeasure exp1GaussianMeasure :=
-  instIsProbabilityMeasureGaussianBenchmark _ _
+  instIsProbabilityMeasureBlackScholesBenchmark _ _ _ _
 /-- Positive semidefiniteness of `exp1CorrelationMatrix`. -/
 theorem posSemidef_exp1CorrelationMatrix : exp1CorrelationMatrix.PosSemidef := by
   refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg
@@ -317,10 +839,48 @@ theorem covariance_and_variance_eval_exp1 (μ : EuclideanSpace ℝ (Fin 3)) (i j
     i j, ProbabilityTheory.covariance_eval_multivariateGaussian posSemidef_exp1CovarianceMatrix i j,
     ?_⟩
   rw [ProbabilityTheory.variance_eval_multivariateGaussian posSemidef_exp1CovarianceMatrix i]
-  simp only [exp1CovarianceMatrix, exp1CorrelationMatrix, Matrix.of_apply, ↓reduceIte]; ring
+  simp only [exp1CovarianceMatrix, blackScholesCovarianceMatrix, exp1CorrelationMatrix,
+    Matrix.of_apply, ↓reduceIte]; ring
+/-- Coordinate covariances and variances of `exp1LogReturnMeasure`. -/
+theorem covariance_and_variance_eval_exp1LogReturn (i j : Fin 3) :
+    cov[fun x ↦ x i, fun x ↦ x j; exp1LogReturnMeasure] = exp1CovarianceMatrix i j ∧
+    Var[fun x ↦ x i; exp1LogReturnMeasure] = exp1Maturity * exp1Volatilities i ^ 2 := by
+  have hT : 0 ≤ exp1Maturity := by norm_num [exp1Maturity]
+  refine ⟨covariance_eval_blackScholesLogReturnMeasure hT exp1Volatilities
+    posSemidef_exp1CorrelationMatrix i j, ?_⟩
+  rw [exp1LogReturnMeasure, variance_eval_blackScholesLogReturnMeasure hT exp1Volatilities
+    posSemidef_exp1CorrelationMatrix i]
+  simp only [blackScholesCovarianceMatrix, exp1CorrelationMatrix, Matrix.of_apply, ↓reduceIte]; ring
+/-- Terminal asset prices under `exp1GaussianMeasure` are almost surely strictly positive. -/
+theorem ae_pos_exp1GaussianMeasure : ∀ᵐ x ∂exp1GaussianMeasure, ∀ j, 0 < x j :=
+  ae_pos_blackScholesBenchmarkMeasure (fun j ↦ by fin_cases j <;> norm_num [exp1InitialPrices])
+    _ _ _
+/-- Each coordinate price is integrable under `exp1GaussianMeasure`. -/
+theorem integrable_eval_exp1GaussianMeasure (j : Fin 3) :
+    Integrable (fun x ↦ x j) exp1GaussianMeasure :=
+  integrable_eval_blackScholesBenchmarkMeasure exp1InitialPrices (by norm_num [exp1Maturity])
+    exp1Volatilities posSemidef_exp1CorrelationMatrix j
+/-- Expected terminal price of every asset under `exp1GaussianMeasure` equals `10`. -/
+theorem integral_eval_exp1GaussianMeasure (j : Fin 3) :
+    ∫ x, x j ∂exp1GaussianMeasure = 10 := by
+  rw [exp1GaussianMeasure, exp1BlackScholesMeasure,
+    integral_eval_blackScholesBenchmarkMeasure exp1InitialPrices (by norm_num [exp1Maturity])
+      exp1Volatilities posSemidef_exp1CorrelationMatrix
+      (fun k ↦ by simp [exp1CorrelationMatrix]) j]
+  fin_cases j <;> norm_num [exp1InitialPrices]
+/-- `exp1GaussianMeasure` belongs to `consistentMeasures` for bounded continuous payoffs. -/
+theorem exp1GaussianMeasure_mem_consistentMeasures {ι : Type*} (φ : ι → (Fin 3 → ℝ) →ᵇ ℝ) :
+    exp1GaussianMeasure ∈ consistentMeasures (benchmarkMarginals exp1GaussianMeasure) φ
+      (fun i ↦ ∫ x, φ i x ∂exp1GaussianMeasure) :=
+  mem_consistentMeasures_benchmarkMarginals exp1GaussianMeasure φ
+/-- `exp1GaussianMeasure` belongs to `integrableConsistentMeasures` for integrable payoffs. -/
+theorem exp1GaussianMeasure_mem_integrableConsistentMeasures {ι : Type*}
+    (φ : ι → (Fin 3 → ℝ) → ℝ) (hφ : ∀ i, Integrable (φ i) exp1GaussianMeasure) :
+    exp1GaussianMeasure ∈ integrableConsistentMeasures (benchmarkMarginals exp1GaussianMeasure) φ
+      (fun i ↦ ∫ x, φ i x ∂exp1GaussianMeasure) :=
+  mem_integrableConsistentMeasures_benchmarkMarginals exp1GaussianMeasure φ hφ
 /-- The four multi-asset call-on-max payoff families `φ₁, φ₂, φ₃, φ₄` in Experiment 1. -/
 inductive Exp1OptionFamily : Type | max12 | max23 | max13 | max123 deriving DecidableEq
-
 /-- Bounded capped payoff in `(Fin 3 → ℝ) →ᵇ ℝ` for an Experiment 1 option `(family, strike)`. -/
 def exp1OptionPayoff (M : ℝ) (hM : 0 ≤ M) : Exp1OptionFamily × ℕ → (Fin 3 → ℝ) →ᵇ ℝ
   | (.max12, K) => cappedCallOnMax {0, 1} ⟨0, by decide⟩ K M hM
@@ -362,21 +922,19 @@ def exp1CaseBound (μ_ref : Measure (Fin 3 → ℝ)) (M : ℝ) (hM : 0 ≤ M) (c
 theorem exp1CaseBound_zero_eq_base (μ_ref : Measure (Fin 3 → ℝ)) (M : ℝ) (hM : 0 ≤ M)
     (f : (Fin 3 → ℝ) →ᵇ ℝ) :
     exp1CaseBound μ_ref M hM 0 f = superhedgingPrice (benchmarkMarginals μ_ref)
-      (Empty.elim : Empty → (Fin 3 → ℝ) →ᵇ ℝ) Empty.elim f := by
-  unfold exp1CaseBound
-  exact superhedgingPrice_empty_finset_eq _ (exp1OptionPayoff M hM)
+      (Empty.elim : Empty → (Fin 3 → ℝ) →ᵇ ℝ) Empty.elim f :=
+  superhedgingPrice_empty_finset_eq _ (exp1OptionPayoff M hM)
     (fun i ↦ ∫ x, exp1OptionPayoff M hM i x ∂μ_ref) f
 private lemma ref_le_exp1CaseBound (μ_ref : Measure (Fin 3 → ℝ)) [IsProbabilityMeasure μ_ref]
     (M : ℝ) (hM : 0 ≤ M) (c : Fin 9) (f : (Fin 3 → ℝ) →ᵇ ℝ) :
-    ∫ x, f x ∂μ_ref ≤ exp1CaseBound μ_ref M hM c f := by
-  unfold exp1CaseBound; exact reference_le_superhedgingPrice (by decide) _ _ _ f μ_ref
+    ∫ x, f x ∂μ_ref ≤ exp1CaseBound μ_ref M hM c f :=
+  reference_le_superhedgingPrice (by decide) _ _ _ f μ_ref
     (mem_consistentMeasures_benchmarkMarginals μ_ref _)
 private lemma exp1CaseBound_le_of_subset (μ_ref : Measure (Fin 3 → ℝ))
     [IsProbabilityMeasure μ_ref] (M : ℝ) (hM : 0 ≤ M) {c₁ c₂ : Fin 9}
     (hsub : exp1CaseOptions c₁ ⊆ exp1CaseOptions c₂) (f : (Fin 3 → ℝ) →ᵇ ℝ) :
-    exp1CaseBound μ_ref M hM c₂ f ≤ exp1CaseBound μ_ref M hM c₁ f := by
-  unfold exp1CaseBound
-  exact superhedgingPrice_anti_of_subset (by decide) hsub (benchmarkMarginals μ_ref)
+    exp1CaseBound μ_ref M hM c₂ f ≤ exp1CaseBound μ_ref M hM c₁ f :=
+  superhedgingPrice_anti_of_subset (by decide) hsub (benchmarkMarginals μ_ref)
     (exp1OptionPayoff M hM) (fun i ↦ ∫ x, exp1OptionPayoff M hM i x ∂μ_ref)
     (noArbitrage_of_mem_consistentMeasures (mem_consistentMeasures_benchmarkMarginals μ_ref
       (fun i : ↥(exp1CaseOptions c₂) ↦ exp1OptionPayoff M hM i.1))) f
@@ -387,11 +945,11 @@ theorem exp1CaseBound_chain_one (μ_ref : Measure (Fin 3 → ℝ)) [IsProbabilit
     exp1CaseBound μ_ref M hM 4 f ≤ exp1CaseBound μ_ref M hM 3 f ∧
     exp1CaseBound μ_ref M hM 3 f ≤ exp1CaseBound μ_ref M hM 2 f ∧
     exp1CaseBound μ_ref M hM 2 f ≤ exp1CaseBound μ_ref M hM 1 f ∧
-    exp1CaseBound μ_ref M hM 1 f ≤ exp1CaseBound μ_ref M hM 0 f :=
-  ⟨ref_le_exp1CaseBound μ_ref M hM 4 f, exp1CaseBound_le_of_subset μ_ref M hM (by decide) f,
-    exp1CaseBound_le_of_subset μ_ref M hM (by decide) f,
-    exp1CaseBound_le_of_subset μ_ref M hM (by decide) f,
-    exp1CaseBound_le_of_subset μ_ref M hM (by decide) f⟩
+    exp1CaseBound μ_ref M hM 1 f ≤ exp1CaseBound μ_ref M hM 0 f := by
+  have h {c₁ c₂} (hs : exp1CaseOptions c₁ ⊆ exp1CaseOptions c₂) :=
+    exp1CaseBound_le_of_subset μ_ref M hM hs f
+  exact ⟨ref_le_exp1CaseBound μ_ref M hM 4 f,
+    h (by decide), h (by decide), h (by decide), h (by decide)⟩
 /-- Monotonicity chain `ref ≤ Case 8 ≤ Case 7 ≤ Case 6 ≤ Case 5 ≤ Base` in Experiment 1. -/
 theorem exp1CaseBound_chain_two (μ_ref : Measure (Fin 3 → ℝ)) [IsProbabilityMeasure μ_ref]
     (M : ℝ) (hM : 0 ≤ M) (f : (Fin 3 → ℝ) →ᵇ ℝ) :
@@ -399,11 +957,11 @@ theorem exp1CaseBound_chain_two (μ_ref : Measure (Fin 3 → ℝ)) [IsProbabilit
     exp1CaseBound μ_ref M hM 8 f ≤ exp1CaseBound μ_ref M hM 7 f ∧
     exp1CaseBound μ_ref M hM 7 f ≤ exp1CaseBound μ_ref M hM 6 f ∧
     exp1CaseBound μ_ref M hM 6 f ≤ exp1CaseBound μ_ref M hM 5 f ∧
-    exp1CaseBound μ_ref M hM 5 f ≤ exp1CaseBound μ_ref M hM 0 f :=
-  ⟨ref_le_exp1CaseBound μ_ref M hM 8 f, exp1CaseBound_le_of_subset μ_ref M hM (by decide) f,
-    exp1CaseBound_le_of_subset μ_ref M hM (by decide) f,
-    exp1CaseBound_le_of_subset μ_ref M hM (by decide) f,
-    exp1CaseBound_le_of_subset μ_ref M hM (by decide) f⟩
+    exp1CaseBound μ_ref M hM 5 f ≤ exp1CaseBound μ_ref M hM 0 f := by
+  have h {c₁ c₂} (hs : exp1CaseOptions c₁ ⊆ exp1CaseOptions c₂) :=
+    exp1CaseBound_le_of_subset μ_ref M hM hs f
+  exact ⟨ref_le_exp1CaseBound μ_ref M hM 8 f,
+    h (by decide), h (by decide), h (by decide), h (by decide)⟩
 /-- Cross-chain refinement `Case 5 ≤ Case 1`, `Case 6 ≤ Case 2`, `Case 7 ≤ Case 3`, and
 `Case 8 ≤ Case 4` showing the multi-strike hierarchy refines the initial Experiment 1 chain. -/
 theorem exp1CaseBound_supersedes (μ_ref : Measure (Fin 3 → ℝ)) [IsProbabilityMeasure μ_ref]
@@ -411,11 +969,170 @@ theorem exp1CaseBound_supersedes (μ_ref : Measure (Fin 3 → ℝ)) [IsProbabili
     exp1CaseBound μ_ref M hM 5 f ≤ exp1CaseBound μ_ref M hM 1 f ∧
     exp1CaseBound μ_ref M hM 6 f ≤ exp1CaseBound μ_ref M hM 2 f ∧
     exp1CaseBound μ_ref M hM 7 f ≤ exp1CaseBound μ_ref M hM 3 f ∧
-    exp1CaseBound μ_ref M hM 8 f ≤ exp1CaseBound μ_ref M hM 4 f :=
-  ⟨exp1CaseBound_le_of_subset μ_ref M hM (by decide) f,
-    exp1CaseBound_le_of_subset μ_ref M hM (by decide) f,
-    exp1CaseBound_le_of_subset μ_ref M hM (by decide) f,
-    exp1CaseBound_le_of_subset μ_ref M hM (by decide) f⟩
+    exp1CaseBound μ_ref M hM 8 f ≤ exp1CaseBound μ_ref M hM 4 f := by
+  have h {c₁ c₂} (hs : exp1CaseOptions c₁ ⊆ exp1CaseOptions c₂) :=
+    exp1CaseBound_le_of_subset μ_ref M hM hs f
+  exact ⟨h (by decide), h (by decide), h (by decide), h (by decide)⟩
+
+/-! ### Uncapped Experiment 1 Payoffs and Model-Free Bound Hierarchies -/
+
+/-- Uncapped call-on-max payoff `(max_{j ∈ S} x_j - K)^+` for an Experiment 1 option. -/
+def exp1UnboundedOptionPayoff : Exp1OptionFamily × ℕ → (Fin 3 → ℝ) → ℝ
+  | (.max12, K) => callOnMaxPayoff {0, 1} ⟨0, by decide⟩ K
+  | (.max23, K) => callOnMaxPayoff {1, 2} ⟨1, by decide⟩ K
+  | (.max13, K) => callOnMaxPayoff {0, 2} ⟨0, by decide⟩ K
+  | (.max123, K) => callOnMaxPayoff Finset.univ ⟨0, by decide⟩ K
+/-- Uncapped target 3-asset call-on-max payoff `(x₀ ∨ x₁ ∨ x₂ - K)^+` in Experiment 1. -/
+def exp1UnboundedTargetPayoff (K : ℝ) : (Fin 3 → ℝ) → ℝ :=
+  callOnMaxPayoff Finset.univ ⟨0, by decide⟩ K
+/-- Integrability of `exp1UnboundedOptionPayoff` under finite coordinate-integrable measures. -/
+theorem integrable_exp1UnboundedOptionPayoff_of_integrable_eval (μ : Measure (Fin 3 → ℝ))
+    [IsFiniteMeasure μ] (h_eval : ∀ j, Integrable (fun x ↦ x j) μ)
+    (opt : Exp1OptionFamily × ℕ) : Integrable (exp1UnboundedOptionPayoff opt) μ := by
+  rcases opt with ⟨fam, K⟩
+  cases fam <;> exact integrable_callOnMaxPayoff_of_integrable_eval μ h_eval _ _ _
+/-- Integrability of `exp1UnboundedTargetPayoff` under finite coordinate-integrable measures. -/
+theorem integrable_exp1UnboundedTargetPayoff_of_integrable_eval (μ : Measure (Fin 3 → ℝ))
+    [IsFiniteMeasure μ] (h_eval : ∀ j, Integrable (fun x ↦ x j) μ) (K : ℝ) :
+    Integrable (exp1UnboundedTargetPayoff K) μ :=
+  integrable_callOnMaxPayoff_of_integrable_eval μ h_eval _ _ K
+/-- Integrability of `exp1UnboundedOptionPayoff` under `exp1GaussianMeasure`. -/
+theorem integrable_exp1UnboundedOptionPayoff_exp1GaussianMeasure (opt : Exp1OptionFamily × ℕ) :
+    Integrable (exp1UnboundedOptionPayoff opt) exp1GaussianMeasure :=
+  integrable_exp1UnboundedOptionPayoff_of_integrable_eval _ integrable_eval_exp1GaussianMeasure opt
+/-- Integrability of `exp1UnboundedTargetPayoff` under `exp1GaussianMeasure`. -/
+theorem integrable_exp1UnboundedTargetPayoff_exp1GaussianMeasure (K : ℝ) :
+    Integrable (exp1UnboundedTargetPayoff K) exp1GaussianMeasure :=
+  integrable_exp1UnboundedTargetPayoff_of_integrable_eval _ integrable_eval_exp1GaussianMeasure K
+/-- Uncapped model-free upper bound in Experiment 1 case `c : Fin 9` under `μ_ref`. -/
+def exp1UnboundedCaseBound (μ_ref : Measure (Fin 3 → ℝ)) (c : Fin 9) (f : (Fin 3 → ℝ) → ℝ) : ℝ :=
+  unboundedModelFreeBound (benchmarkMarginals μ_ref)
+    (fun i : ↥(exp1CaseOptions c) ↦ exp1UnboundedOptionPayoff i.1)
+    (fun i : ↥(exp1CaseOptions c) ↦ ∫ x, exp1UnboundedOptionPayoff i.1 x ∂μ_ref) f
+/-- Case `0` of `exp1UnboundedCaseBound` coincides with the marginal-only unbounded base bound. -/
+theorem exp1UnboundedCaseBound_zero_eq_base (μ_ref : Measure (Fin 3 → ℝ)) (f : (Fin 3 → ℝ) → ℝ) :
+    exp1UnboundedCaseBound μ_ref 0 f = unboundedModelFreeBound (benchmarkMarginals μ_ref)
+      (Empty.elim : Empty → (Fin 3 → ℝ) → ℝ) Empty.elim f :=
+  unboundedModelFreeBound_empty_finset_eq _ exp1UnboundedOptionPayoff
+    (fun i ↦ ∫ x, exp1UnboundedOptionPayoff i x ∂μ_ref) f
+private lemma ref_le_exp1UnboundedCaseBound (μ_ref : Measure (Fin 3 → ℝ))
+    [IsProbabilityMeasure μ_ref] (h_eval : ∀ j, Integrable (fun x ↦ x j) μ_ref)
+    (c : Fin 9) {f : (Fin 3 → ℝ) → ℝ} (hf_int : Integrable f μ_ref) {C : ℝ}
+    {g : Fin 3 → ℝ → ℝ} (hg_int : ∀ j, Integrable (g j) (benchmarkMarginals μ_ref j))
+    (hf_bound : ∀ x, |f x| ≤ C + ∑ j, g j (x j)) :
+    ∫ x, f x ∂μ_ref ≤ exp1UnboundedCaseBound μ_ref c f :=
+  reference_le_unboundedModelFreeBound_of_bound _ _ _ f μ_ref
+    (mem_integrableConsistentMeasures_benchmarkMarginals μ_ref _ fun i ↦
+      integrable_exp1UnboundedOptionPayoff_of_integrable_eval μ_ref h_eval i.1)
+    hf_int hg_int hf_bound
+private lemma exp1UnboundedCaseBound_le_of_subset (μ_ref : Measure (Fin 3 → ℝ))
+    [IsProbabilityMeasure μ_ref] (h_eval : ∀ j, Integrable (fun x ↦ x j) μ_ref)
+    {c₁ c₂ : Fin 9} (hsub : exp1CaseOptions c₁ ⊆ exp1CaseOptions c₂)
+    {f : (Fin 3 → ℝ) → ℝ} (hf_int : Integrable f μ_ref) {C : ℝ} {g : Fin 3 → ℝ → ℝ}
+    (hg_int : ∀ j, Integrable (g j) (benchmarkMarginals μ_ref j))
+    (hf_bound : ∀ x, |f x| ≤ C + ∑ j, g j (x j)) :
+    exp1UnboundedCaseBound μ_ref c₂ f ≤ exp1UnboundedCaseBound μ_ref c₁ f :=
+  unboundedModelFreeBound_anti_of_subset_of_bound hsub (benchmarkMarginals μ_ref)
+    exp1UnboundedOptionPayoff (fun i ↦ ∫ x, exp1UnboundedOptionPayoff i x ∂μ_ref) f μ_ref
+    (mem_integrableConsistentMeasures_benchmarkMarginals μ_ref _ fun i ↦
+      integrable_exp1UnboundedOptionPayoff_of_integrable_eval μ_ref h_eval i.1)
+    hf_int hg_int hf_bound
+/-- Uncapped monotonicity chain `ref ≤ Case 4 ≤ Case 3 ≤ Case 2 ≤ Case 1 ≤ Base` for `μ_ref`. -/
+theorem exp1UnboundedCaseBound_chain_one (μ_ref : Measure (Fin 3 → ℝ))
+    [IsProbabilityMeasure μ_ref] (h_eval : ∀ j, Integrable (fun x ↦ x j) μ_ref)
+    {f : (Fin 3 → ℝ) → ℝ} (hf_int : Integrable f μ_ref) {C : ℝ} {g : Fin 3 → ℝ → ℝ}
+    (hg_int : ∀ j, Integrable (g j) (benchmarkMarginals μ_ref j))
+    (hf_bound : ∀ x, |f x| ≤ C + ∑ j, g j (x j)) :
+    ∫ x, f x ∂μ_ref ≤ exp1UnboundedCaseBound μ_ref 4 f ∧
+    exp1UnboundedCaseBound μ_ref 4 f ≤ exp1UnboundedCaseBound μ_ref 3 f ∧
+    exp1UnboundedCaseBound μ_ref 3 f ≤ exp1UnboundedCaseBound μ_ref 2 f ∧
+    exp1UnboundedCaseBound μ_ref 2 f ≤ exp1UnboundedCaseBound μ_ref 1 f ∧
+    exp1UnboundedCaseBound μ_ref 1 f ≤ exp1UnboundedCaseBound μ_ref 0 f := by
+  have h {c₁ c₂} (hs : exp1CaseOptions c₁ ⊆ exp1CaseOptions c₂) :=
+    exp1UnboundedCaseBound_le_of_subset μ_ref h_eval hs hf_int hg_int hf_bound
+  exact ⟨ref_le_exp1UnboundedCaseBound μ_ref h_eval 4 hf_int hg_int hf_bound,
+    h (by decide), h (by decide), h (by decide), h (by decide)⟩
+/-- Uncapped monotonicity chain `ref ≤ Case 8 ≤ Case 7 ≤ Case 6 ≤ Case 5 ≤ Base` for `μ_ref`. -/
+theorem exp1UnboundedCaseBound_chain_two (μ_ref : Measure (Fin 3 → ℝ))
+    [IsProbabilityMeasure μ_ref] (h_eval : ∀ j, Integrable (fun x ↦ x j) μ_ref)
+    {f : (Fin 3 → ℝ) → ℝ} (hf_int : Integrable f μ_ref) {C : ℝ} {g : Fin 3 → ℝ → ℝ}
+    (hg_int : ∀ j, Integrable (g j) (benchmarkMarginals μ_ref j))
+    (hf_bound : ∀ x, |f x| ≤ C + ∑ j, g j (x j)) :
+    ∫ x, f x ∂μ_ref ≤ exp1UnboundedCaseBound μ_ref 8 f ∧
+    exp1UnboundedCaseBound μ_ref 8 f ≤ exp1UnboundedCaseBound μ_ref 7 f ∧
+    exp1UnboundedCaseBound μ_ref 7 f ≤ exp1UnboundedCaseBound μ_ref 6 f ∧
+    exp1UnboundedCaseBound μ_ref 6 f ≤ exp1UnboundedCaseBound μ_ref 5 f ∧
+    exp1UnboundedCaseBound μ_ref 5 f ≤ exp1UnboundedCaseBound μ_ref 0 f := by
+  have h {c₁ c₂} (hs : exp1CaseOptions c₁ ⊆ exp1CaseOptions c₂) :=
+    exp1UnboundedCaseBound_le_of_subset μ_ref h_eval hs hf_int hg_int hf_bound
+  exact ⟨ref_le_exp1UnboundedCaseBound μ_ref h_eval 8 hf_int hg_int hf_bound,
+    h (by decide), h (by decide), h (by decide), h (by decide)⟩
+/-- Uncapped cross-chain refinement `Case 5 ≤ Case 1`, ..., `Case 8 ≤ Case 4` for `μ_ref`. -/
+theorem exp1UnboundedCaseBound_supersedes (μ_ref : Measure (Fin 3 → ℝ))
+    [IsProbabilityMeasure μ_ref] (h_eval : ∀ j, Integrable (fun x ↦ x j) μ_ref)
+    {f : (Fin 3 → ℝ) → ℝ} (hf_int : Integrable f μ_ref) {C : ℝ} {g : Fin 3 → ℝ → ℝ}
+    (hg_int : ∀ j, Integrable (g j) (benchmarkMarginals μ_ref j))
+    (hf_bound : ∀ x, |f x| ≤ C + ∑ j, g j (x j)) :
+    exp1UnboundedCaseBound μ_ref 5 f ≤ exp1UnboundedCaseBound μ_ref 1 f ∧
+    exp1UnboundedCaseBound μ_ref 6 f ≤ exp1UnboundedCaseBound μ_ref 2 f ∧
+    exp1UnboundedCaseBound μ_ref 7 f ≤ exp1UnboundedCaseBound μ_ref 3 f ∧
+    exp1UnboundedCaseBound μ_ref 8 f ≤ exp1UnboundedCaseBound μ_ref 4 f := by
+  have h {c₁ c₂} (hs : exp1CaseOptions c₁ ⊆ exp1CaseOptions c₂) :=
+    exp1UnboundedCaseBound_le_of_subset μ_ref h_eval hs hf_int hg_int hf_bound
+  exact ⟨h (by decide), h (by decide), h (by decide), h (by decide)⟩
+private lemma integrable_abs_benchmarkMarginals {d : ℕ} (μ_ref : Measure (Fin d → ℝ))
+    (h_eval : ∀ j, Integrable (fun x ↦ x j) μ_ref) (j : Fin d) :
+    Integrable (fun y : ℝ ↦ |y|) (benchmarkMarginals μ_ref j) :=
+  (integrable_map_measure continuous_abs.aestronglyMeasurable
+    (measurable_pi_apply j).aemeasurable).mpr (h_eval j).abs
+/-- Uncapped monotonicity chain `ref ≤ Case 4 ≤ Case 3 ≤ Case 2 ≤ Case 1 ≤ Base` for
+`exp1GaussianMeasure` and `exp1UnboundedTargetPayoff K`. -/
+theorem exp1UnboundedCaseBound_exp1Gaussian_chain_one (K : ℝ) :
+    ∫ x, exp1UnboundedTargetPayoff K x ∂exp1GaussianMeasure ≤
+      exp1UnboundedCaseBound exp1GaussianMeasure 4 (exp1UnboundedTargetPayoff K) ∧
+    exp1UnboundedCaseBound exp1GaussianMeasure 4 (exp1UnboundedTargetPayoff K) ≤
+      exp1UnboundedCaseBound exp1GaussianMeasure 3 (exp1UnboundedTargetPayoff K) ∧
+    exp1UnboundedCaseBound exp1GaussianMeasure 3 (exp1UnboundedTargetPayoff K) ≤
+      exp1UnboundedCaseBound exp1GaussianMeasure 2 (exp1UnboundedTargetPayoff K) ∧
+    exp1UnboundedCaseBound exp1GaussianMeasure 2 (exp1UnboundedTargetPayoff K) ≤
+      exp1UnboundedCaseBound exp1GaussianMeasure 1 (exp1UnboundedTargetPayoff K) ∧
+    exp1UnboundedCaseBound exp1GaussianMeasure 1 (exp1UnboundedTargetPayoff K) ≤
+      exp1UnboundedCaseBound exp1GaussianMeasure 0 (exp1UnboundedTargetPayoff K) :=
+  exp1UnboundedCaseBound_chain_one exp1GaussianMeasure integrable_eval_exp1GaussianMeasure
+    (integrable_exp1UnboundedTargetPayoff_exp1GaussianMeasure K)
+    (integrable_abs_benchmarkMarginals exp1GaussianMeasure integrable_eval_exp1GaussianMeasure)
+    (fun x ↦ abs_callOnMaxPayoff_le Finset.univ ⟨0, by decide⟩ K x)
+/-- Uncapped monotonicity chain `ref ≤ Case 8 ≤ Case 7 ≤ Case 6 ≤ Case 5 ≤ Base` for
+`exp1GaussianMeasure` and `exp1UnboundedTargetPayoff K`. -/
+theorem exp1UnboundedCaseBound_exp1Gaussian_chain_two (K : ℝ) :
+    ∫ x, exp1UnboundedTargetPayoff K x ∂exp1GaussianMeasure ≤
+      exp1UnboundedCaseBound exp1GaussianMeasure 8 (exp1UnboundedTargetPayoff K) ∧
+    exp1UnboundedCaseBound exp1GaussianMeasure 8 (exp1UnboundedTargetPayoff K) ≤
+      exp1UnboundedCaseBound exp1GaussianMeasure 7 (exp1UnboundedTargetPayoff K) ∧
+    exp1UnboundedCaseBound exp1GaussianMeasure 7 (exp1UnboundedTargetPayoff K) ≤
+      exp1UnboundedCaseBound exp1GaussianMeasure 6 (exp1UnboundedTargetPayoff K) ∧
+    exp1UnboundedCaseBound exp1GaussianMeasure 6 (exp1UnboundedTargetPayoff K) ≤
+      exp1UnboundedCaseBound exp1GaussianMeasure 5 (exp1UnboundedTargetPayoff K) ∧
+    exp1UnboundedCaseBound exp1GaussianMeasure 5 (exp1UnboundedTargetPayoff K) ≤
+      exp1UnboundedCaseBound exp1GaussianMeasure 0 (exp1UnboundedTargetPayoff K) :=
+  exp1UnboundedCaseBound_chain_two exp1GaussianMeasure integrable_eval_exp1GaussianMeasure
+    (integrable_exp1UnboundedTargetPayoff_exp1GaussianMeasure K)
+    (integrable_abs_benchmarkMarginals exp1GaussianMeasure integrable_eval_exp1GaussianMeasure)
+    (fun x ↦ abs_callOnMaxPayoff_le Finset.univ ⟨0, by decide⟩ K x)
+/-- Uncapped cross-chain refinement for `exp1GaussianMeasure` and `exp1UnboundedTargetPayoff K`. -/
+theorem exp1UnboundedCaseBound_exp1Gaussian_supersedes (K : ℝ) :
+    exp1UnboundedCaseBound exp1GaussianMeasure 5 (exp1UnboundedTargetPayoff K) ≤
+      exp1UnboundedCaseBound exp1GaussianMeasure 1 (exp1UnboundedTargetPayoff K) ∧
+    exp1UnboundedCaseBound exp1GaussianMeasure 6 (exp1UnboundedTargetPayoff K) ≤
+      exp1UnboundedCaseBound exp1GaussianMeasure 2 (exp1UnboundedTargetPayoff K) ∧
+    exp1UnboundedCaseBound exp1GaussianMeasure 7 (exp1UnboundedTargetPayoff K) ≤
+      exp1UnboundedCaseBound exp1GaussianMeasure 3 (exp1UnboundedTargetPayoff K) ∧
+    exp1UnboundedCaseBound exp1GaussianMeasure 8 (exp1UnboundedTargetPayoff K) ≤
+      exp1UnboundedCaseBound exp1GaussianMeasure 4 (exp1UnboundedTargetPayoff K) :=
+  exp1UnboundedCaseBound_supersedes exp1GaussianMeasure integrable_eval_exp1GaussianMeasure
+    (integrable_exp1UnboundedTargetPayoff_exp1GaussianMeasure K)
+    (integrable_abs_benchmarkMarginals exp1GaussianMeasure integrable_eval_exp1GaussianMeasure)
+    (fun x ↦ abs_callOnMaxPayoff_le Finset.univ ⟨0, by decide⟩ K x)
 
 /-! ### Concrete Multi-Asset Market Witnesses and Non-Additivity Counterexamples -/
 

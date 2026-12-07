@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Difeng Cai, Edmond Chow, Yuanzhe Xi,
-   "Posterior Covariance Structures in Gaussian Processes", arXiv:2408.07379 (v1),
-   https://arxiv.org/abs/2408.07379v1. Original paper copyright (c) 2025 the author(s), licensed
+   "Posterior Covariance Structures in Gaussian Processes", arXiv:2408.07379 (v2),
+   https://arxiv.org/abs/2408.07379v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 # Posterior Covariance Structures in Gaussian Processes: Small Bandwidth Case
 
 Formalization of Section 3.1 of *Posterior Covariance Structures in
-Gaussian Processes* (`arXiv:2408.07379v1`), proving upper bounds, asymptotic limits, lower bounds,
+Gaussian Processes* (`arXiv:2408.07379v2`), proving upper bounds, asymptotic limits, lower bounds,
 and posterior variance lower bounds in the small-bandwidth regime under standard Lean axioms.
 
 ## Main declarations
@@ -56,7 +56,7 @@ and posterior variance lower bounds in the small-bandwidth regime under standard
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2408.07379v1`), Section 3.1:
+Anchored to `main.tex` (`arXiv:2408.07379v2`), Section 3.1:
 - `\eqref{eq:Gamma}` and the compactness argument for $\Gamma_p$: `gammaConst`,
   `exists_closedBall_norm_krigingWeights_lt_half`, `exists_isMaxOn_norm_krigingWeights`.
 - Theorem, `\eqref{eq:RxyCase1far}`, `\eqref{eq:RxyCase1Gamma}`:

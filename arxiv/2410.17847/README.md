@@ -1,14 +1,16 @@
-# Formalization of `arXiv:2410.17847v1`
+# Formalization of `arXiv:2410.17847v3`
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Dagur Asgeirsson, *"A formal characterization of discrete condensed
-objects"* (`arXiv:2410.17847v1`), developed entirely inside `namespace Papers.arxiv_2410_17847`
+objects"* (`arXiv:2410.17847v3`), developed entirely inside `namespace Papers.arxiv_2410_17847`
 on canonical `Mathlib` condensed-mathematics carriers under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
 All file and line references below refer to the compiled LaTeX source of Dagur Asgeirsson, *"A
-formal characterization of discrete condensed objects"*, `arXiv:2410.17847v1` (`main.tex` and
+formal characterization of discrete condensed objects"*, `arXiv:2410.17847v3` (`main.tex` and
 included files).
 
 ### 1. Section 3, Proposition 3.6 (`prop:isDiscrete_iff_forget`, `3-constant.tex:56-65`)
@@ -47,7 +49,7 @@ included files).
 - **Title**: *A formal characterization of discrete condensed objects*
 - **Author(s)**: Dagur Asgeirsson
 - **Copyright**: Copyright © 2024 Dagur Asgeirsson (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.17847 (`arXiv:2410.17847v1`); arXiv math.CT (2024)
+- **Source**: https://arxiv.org/abs/2410.17847 (`arXiv:2410.17847v3`); arXiv math.CT (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

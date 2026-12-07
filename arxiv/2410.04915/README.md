@@ -1,10 +1,12 @@
-# Formalization of `arXiv:2410.04915v2`
+# Formalization of `arXiv:2410.04915v3`
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of the analytical, variational, algorithmic, and bifurcation-theoretic results in:
 
 > Milan Jirásek, Martin Horák, Emma La Malfa Ribolla, and Chiara Bonvissuto,
 > *Shear-flexible geometrically exact beam element based on finite differences*,
-> `arXiv:2410.04915v2`, *Computer Methods in Applied Mechanics and Engineering*, 436, 117671 (2025).
+> `arXiv:2410.04915v3`, *Computer Methods in Applied Mechanics and Engineering*, 436, 117671 (2025).
 
 ## Upstream Foundations
 
@@ -12,7 +14,7 @@ All declarations live strictly inside `namespace Papers.arxiv_2410_04915` and ar
 
 ## Section-to-Module Mapping
 
-| Source Section / Appendix (`arXiv:2410.04915v2`) | Lean Module | Key Formalized Content |
+| Source Section / Appendix (`arXiv:2410.04915v3`) | Lean Module | Key Formalized Content |
 |---|---|---|
 | Sec. 2.1–2.3, 3.2.2, 5.1 | [`Defs.lean`](Papers/arxiv_2410_04915/Defs.lean) | `SectionStiffness`, `SectionCompliance` (`kirchhoffCompliance`, `eulerCompliance`, `rigidCompliance`), `stiffnessRatio` ($\Gamma$), `reissnerBeta` ($\beta$), `slenderness` ($s$), `isotropicRectangular`, `eulerBucklingLoad`, Cosserat/Reissner/Ziegler kinematics, Kirchhoff identities |
 | Sec. 2.1–2.3, App. A.1–A.2 | [`Constitutive.lean`](Papers/arxiv_2410_04915/Constitutive.lean) | Curve strains on $[0, L]$, Reissner & Ziegler strain energies, `HasDerivAt` work-conjugacy, sectional constitutive inversions, load and distributed-moment resultants |
@@ -35,14 +37,14 @@ All declarations live strictly inside `namespace Papers.arxiv_2410_04915` and ar
 - **Title**: *Shear-flexible geometrically exact beam element based on finite differences*
 - **Author(s)**: Milan Jirasek, Martin Horak, Emma La Malfa Ribolla, Chiara Bonvissuto
 - **Copyright**: Copyright © 2025 Milan Jirasek, Martin Horak, Emma La Malfa Ribolla, Chiara Bonvissuto (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.04915 (`arXiv:2410.04915v2`); DOI: https://doi.org/10.1016/j.cma.2024.117671; Computer Methods in Applied Mechanics and Engineering, 436, 117671 (2025)
+- **Source**: https://arxiv.org/abs/2410.04915 (`arXiv:2410.04915v3`); DOI: https://doi.org/10.1016/j.cma.2024.117671; Computer Methods in Applied Mechanics and Engineering, 436, 117671 (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Formalization Notes
 
-All items below refer to the compiled LaTeX source `CMAME-D-24-03171.tex` of `arXiv:2410.04915v2` (*Shear-flexible geometrically exact beam element based on finite differences*, M. Jirásek, M. Horák, E. La Malfa Ribolla, and C. Bonvissuto). Each item documents a minor typographical, sign, or normalization discrepancy verified against the source equations, together with the sharp repaired Lean theorem and a compiled public shared-carrier counterexample inside `namespace Papers.arxiv_2410_04915`.
+All items below refer to the compiled LaTeX source `CMAME-D-24-03171.tex` of `arXiv:2410.04915v3` (*Shear-flexible geometrically exact beam element based on finite differences*, M. Jirásek, M. Horák, E. La Malfa Ribolla, and C. Bonvissuto). Each item documents a minor typographical, sign, or normalization discrepancy verified against the source equations, together with the sharp repaired Lean theorem and a compiled public shared-carrier counterexample inside `namespace Papers.arxiv_2410_04915`.
 
 ### 1. Right-End Horizontal Force Balance (`Sec. 3.1.1`, line 546)
 

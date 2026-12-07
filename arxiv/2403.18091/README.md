@@ -1,8 +1,10 @@
-# The Flying Sidekick Traveling Salesman Problem with Multiple Drops (`arXiv:2403.18091v1`)
+# The Flying Sidekick Traveling Salesman Problem with Multiple Drops (`arXiv:2403.18091v4`)
+
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical formulations, split algorithm, complexity bounds, route
 translations, local search neighborhoods, heuristic dynamics, and Euclidean benchmarks of
-Schaumann et al. (`arXiv:2403.18091v1`).
+Schaumann et al. (`arXiv:2403.18091v4`).
 
 ## Formalization Notes
 
@@ -10,12 +12,12 @@ The notes below record minor statement discrepancies between prose conventions, 
 pseudocode in the compiled LaTeX source of Sarah K. Schaumann, Abhishake Kundu, Juan C. Pina-Pardo,
 Matthias Winkenbach, Ricardo A. Gatica, Stephan M. Wagner, and Timothy I. Matis, *"The Flying
 Sidekick Traveling Salesman Problem with Multiple Drops: A Simple and Effective Heuristic
-Approach"* (`arXiv:2403.18091v1`, 2024-03-26), together with the corresponding Lean 4 definitions
+Approach"* (`arXiv:2403.18091v4`, 2024-03-26), together with the corresponding Lean 4 definitions
 and counterexamples in `Papers.arxiv_2403_18091`.
 
 ### 1. Carried-Transit Case ($k = i$) in Equation (2) and Definition 2
 
-- **Source location (`arXiv:2403.18091v1`)**:
+- **Source location (`arXiv:2403.18091v4`)**:
   - `02_Mainmatter/2_Literature_Review.tex`, line 56 (Section 3, Problem Definition): states
     that the truck can carry the drone and all packages with no restriction on its travel time or
     distance, whereas the flight endurance limit $E$ applies to drone flights.
@@ -45,7 +47,7 @@ and counterexamples in `Papers.arxiv_2403_18091`.
 
 ### 2. Depot-to-Depot Sorties Between Tour Indices `0` and `n + 1` (Section 3 vs. Algorithm 1)
 
-- **Source location (`arXiv:2403.18091v1`)**:
+- **Source location (`arXiv:2403.18091v4`)**:
   - `02_Mainmatter/2_Literature_Review.tex`, lines 61–63 (Section 3, Problem Definition):
     line 61 states that the truck and drone may depart from and return to the depot together or
     independently, while line 63 states that launch and rendezvous points are confined to the depot
@@ -82,7 +84,7 @@ and counterexamples in `Papers.arxiv_2403_18091`.
 - **Title**: *The Flying Sidekick Traveling Salesman Problem with Multiple Drops: A Simple and Effective Heuristic Approach*
 - **Author(s)**: Sarah K. Schaumann, Abhishake Kundu, Juan C. Pina-Pardo, Matthias Winkenbach, Ricardo A. Gatica, Stephan M. Wagner, Timothy I. Matis
 - **Copyright**: Copyright © 2024 Sarah K. Schaumann, Abhishake Kundu, Juan C. Pina-Pardo, Matthias Winkenbach, Ricardo A. Gatica, Stephan M. Wagner, Timothy I. Matis (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2403.18091 (`arXiv:2403.18091v1`); arXiv math.OC (2024)
+- **Source**: https://arxiv.org/abs/2403.18091 (`arXiv:2403.18091v4`); arXiv math.OC (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

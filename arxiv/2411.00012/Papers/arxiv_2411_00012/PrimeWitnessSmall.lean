@@ -19,7 +19,7 @@ import Mathlib.Tactic.NormNum.Prime
 
 Formalization in Lean 4 under standard Lean axioms of the explicit prime-sum lower bound for
 $n \ge 1831$ (`lines 452–457`, Eq. (80)) of Thang Pang Ern,
-*Finding Squares in a Product involving Squares*, `arXiv:2411.00012v1`
+*Finding Squares in a Product involving Squares*, `arXiv:2411.00012v2`
 (`main.tex`), together with universe-polymorphic balanced binary
 prime-witness trees used to certify partial sums of $\frac{\log p}{p - 1}$.
 

@@ -28,26 +28,31 @@ Controlled SDE `C²` Itô formulas (global, open-domain, and stopped), Mao's sto
 exponential stability theorem on arbitrary state sets (both global `C²` and open-domain `C²`
 versions), and the explicit one-dimensional geometric Brownian motion witness illustrating that
 almost-sure exponential stability does not force trajectory boundedness (`arXiv:2405.11406`,
-Sections 2.1–2.2, 3.2, and Appendix A.3).
+Sections 2.1–2.2, 3.2, and Appendix A.1.3).
 
 ## Main declarations
 - **Controlled SDE Itô formulas**: `IsControlledSDESolution.comp_contDiff`,
   `IsControlledSDESolution.comp_contDiffOn`,
   `IsControlledSDESolution.stoppedProcess_comp_contDiffOn`.
 - **Stochastic Lyapunov exponential stability**: `mao_stochastic_lyapunov_stability`,
-  `mao_stochastic_lyapunov_stability_on`, `lyapunov_potential_zero_at_equilibrium`.
+  `mao_stochastic_lyapunov_stability_on`, `mao_stochastic_lyapunov_stability_from_time`,
+  `lyapunov_potential_zero_at_equilibrium`.
 - **Exponential martingale example**: `geomBrownianProcess`, `geomBrownianProcess_def`,
   `geomBrownianProcess_apply`, `isControlledSDESolution_geomBrownianProcess`,
   `geomBrownian_lyapunov_generator`, `geomBrownian_tendsto_zero`, `geomBrownian_prob_gt_pos`.
 
 ## Source correspondence
 Anchored to `main.tex` (`arXiv:2405.11406`): Section 2.1
-(`\label{SDE1}`, `\label{derivative}`), Section 2.2 (`\label{thm1}`), Section 3.2
-(`\label{ex1}`), and Appendix A.3 (`\label{proof ex1}`).
+(Eq. (2), Definition 2.1), Section 2.2 (Theorem 2.1), Section 3.2
+(Example 3.2), and Appendix A.1.3 (Proof of Example 3.2).
 
 ## Formalization notes
-None in `\label{thm1}` or `\label{ex1}`: both Mao's exponential stability theorem and the
-geometric Brownian motion example are proved unconditionally under standard Lean axioms.
+Both Mao's exponential stability theorem and the geometric Brownian motion example are proved
+unconditionally under standard Lean axioms. Matching the autonomous SDE formulation in Section 2.1
+(`main.tex:170-174`), `IsControlledSDESolution` and `mao_stochastic_lyapunov_stability` fix
+initial time `t₀ = 0` and use `erealLog` (mapping `(-∞, 0]` to `⊥ : EReal`) to avoid
+`Real.log 0 = 0` totalization when `c / p < 0`; `mao_stochastic_lyapunov_stability_from_time`
+handles any shifted initial time `t₀ ≥ 0` (`main.tex:235-237`).
 -/
 
 public section
@@ -590,6 +595,69 @@ theorem mao_stochastic_lyapunov_stability {d r : ℕ}
     (c < 0 → ∀ᵐ ω ∂(multiWienerMeasure (Fin r)), Tendsto (fun t : ℝ≥0 ↦ X t ω) atTop (𝓝 0)) :=
   mao_stochastic_lyapunov_stability_on hX isOpen_univ (subset_univ Xset) hV.contDiffOn hp hε
     hV_lower hLV hX_mem
+
+/-- **Mao's stochastic Lyapunov exponential stability theorem (shifted initial time `t₀ ≥ 0`)**:
+when the autonomous controlled SDE trajectory `Y` shifted from initial time `t₀ : ℝ≥0`
+(`s ↦ Y (t₀ + s) ω`) is a controlled SDE solution staying in `Xset` almost surely, `Y` obeys
+the same exponential envelope for `t ≥ t₀`, `erealLog` Lyapunov exponent `≤ c / p`, and
+almost-sure convergence `Y t → 0` when `c < 0` (`arXiv:2405.11406`, Theorem 2.1). -/
+theorem mao_stochastic_lyapunov_stability_from_time {d r : ℕ}
+    {f u : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
+    {g : EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin r) ℝ}
+    {x₀ : MultiWienerSpace (Fin r) → EuclideanSpace ℝ (Fin d)}
+    (t₀ : ℝ≥0) {Y : ℝ≥0 → MultiWienerSpace (Fin r) → EuclideanSpace ℝ (Fin d)}
+    {Xset : Set (EuclideanSpace ℝ (Fin d))} {V : EuclideanSpace ℝ (Fin d) → ℝ} {p ε c : ℝ}
+    (hY : IsControlledSDESolution f u g x₀ (fun s ω ↦ Y (t₀ + s) ω)) (hV : ContDiff ℝ 2 V)
+    (hp : 0 < p) (hε : 0 < ε) (hV_lower : ∀ x ∈ Xset, ε * ‖x‖ ^ p ≤ V x)
+    (hLV : ∀ x ∈ Xset, derivativeOperator f g u V x ≤ c * V x)
+    (hY_mem : ∀ᵐ ω ∂(multiWienerMeasure (Fin r)), ∀ s : ℝ≥0, Y (t₀ + s) ω ∈ Xset) :
+    (∀ᵐ ω ∂(multiWienerMeasure (Fin r)), ∃ M > (0 : ℝ),
+      ∀ t : ℝ≥0, t₀ ≤ t → ‖Y t ω‖ ≤ M * Real.exp ((c / p) * (t : ℝ))) ∧
+    (∀ᵐ ω ∂(multiWienerMeasure (Fin r)), Filter.limsup
+      (fun t : ℝ≥0 ↦ (((t : ℝ)⁻¹ : ℝ) : EReal) * erealLog ‖Y t ω‖) atTop ≤
+      ((c / p : ℝ) : EReal)) ∧
+    (c < 0 → ∀ᵐ ω ∂(multiWienerMeasure (Fin r)), Tendsto (fun t : ℝ≥0 ↦ Y t ω) atTop (𝓝 0)) := by
+  have hbase := mao_stochastic_lyapunov_stability hY hV hp hε hV_lower hLV hY_mem
+  have henv : ∀ᵐ ω ∂(multiWienerMeasure (Fin r)), ∃ M > (0 : ℝ),
+      ∀ t : ℝ≥0, t₀ ≤ t → ‖Y t ω‖ ≤ M * Real.exp ((c / p) * (t : ℝ)) := by
+    filter_upwards [hbase.1] with ω ⟨M₀, hM₀_pos, hM₀⟩
+    refine ⟨M₀ * Real.exp (-(c / p) * (t₀ : ℝ)),
+      mul_pos hM₀_pos (Real.exp_pos _), fun t ht ↦ ?_⟩
+    have hsub := hM₀ (t - t₀)
+    rw [add_tsub_cancel_of_le ht] at hsub
+    refine hsub.trans_eq ?_
+    rw [NNReal.coe_sub ht, mul_assoc, ← Real.exp_add]
+    congr 2
+    ring
+  refine ⟨henv, ?_, ?_⟩
+  · filter_upwards [henv] with ω ⟨M, hM_pos, hM⟩
+    have hlog_bd : ∀ᶠ t : ℝ≥0 in atTop, (((t : ℝ)⁻¹ : ℝ) : EReal) * erealLog ‖Y t ω‖ ≤
+          (((t : ℝ)⁻¹ * Real.log M + c / p : ℝ) : EReal) := by
+      filter_upwards [eventually_ge_atTop (max t₀ 1)] with t ht
+      have ht_ge_t0 : t₀ ≤ t := le_trans (le_max_left _ _) ht
+      have ht_ge_1 : (1 : ℝ≥0) ≤ t := le_trans (le_max_right _ _) ht
+      have ht_pos : (0 : ℝ) < (t : ℝ) := lt_of_lt_of_le zero_lt_one (by exact_mod_cast ht_ge_1)
+      calc (((t : ℝ)⁻¹ : ℝ) : EReal) * erealLog ‖Y t ω‖
+          ≤ (((t : ℝ)⁻¹ : ℝ) : EReal) * erealLog (M * Real.exp ((c / p) * (t : ℝ))) :=
+            mul_le_mul_of_nonneg_left (erealLog_mono (hM t ht_ge_t0))
+              (EReal.coe_nonneg.mpr (inv_nonneg.mpr ht_pos.le))
+        _ = (((t : ℝ)⁻¹ : ℝ) : EReal) * ((Real.log M + (c / p) * (t : ℝ) : ℝ) : EReal) := by
+            rw [erealLog_of_pos (mul_pos hM_pos (Real.exp_pos _)),
+              Real.log_mul hM_pos.ne' (Real.exp_pos _).ne', Real.log_exp]
+        _ = (((t : ℝ)⁻¹ * Real.log M + c / p : ℝ) : EReal) := by
+            rw [← EReal.coe_mul]; congr 1; field_simp
+    exact (Filter.limsup_le_limsup hlog_bd).trans_eq (EReal.tendsto_coe.mpr <| by
+      simpa using ((tendsto_inv_atTop_zero.comp (NNReal.tendsto_coe_atTop.mpr tendsto_id)).mul_const
+        (Real.log M)).add tendsto_const_nhds).limsup_eq
+  · intro hc
+    filter_upwards [hbase.2.2 hc] with ω hlim
+    rw [tendsto_atTop'] at hlim ⊢
+    intro s hs
+    obtain ⟨a, ha⟩ := hlim s hs
+    refine ⟨t₀ + a, fun t ht ↦ ?_⟩
+    have hta : a ≤ t - t₀ := le_tsub_of_add_le_left ht
+    have h0 : t₀ ≤ t := le_trans le_self_add ht
+    simpa [add_tsub_cancel_of_le h0] using ha (t - t₀) hta
 
 /-- At an equilibrium `0` with `u 0 = 0`, any nonnegative Lyapunov potential satisfying
 `ℒ_u V(0) ≤ c V(0)` with `c < 0` automatically vanishes at `0`. -/

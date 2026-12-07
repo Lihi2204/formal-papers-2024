@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christoph Berkholz, Dietrich Kuske,
    Christian Schwarz, "Boolean basis, formula size, and number of modal operators",
-   arXiv:2408.11651, https://arxiv.org/abs/2408.11651v2, DOI:
+   arXiv:2408.11651, https://arxiv.org/abs/2408.11651v4, DOI:
    https://doi.org/10.46298/lmcs-21(3:10)2025. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -49,7 +49,7 @@ axioms.
   completeness and separation/collapse witnesses over `V = ℕ`.
 
 ## Source correspondence & errata
-* `final.tex` (`arXiv:2408.11651v2`): Theorem 3.2
+* `final.tex` (`arXiv:2408.11651v4`): Theorem 3.2
   (`\label{T-main}`, lines 587–594 and 1678–1727), Corollary 3.3
   (`\label{C-two-succinctness-classes}`, lines 603–629 and 1776–1779), and Theorem 4.4
   (`\label{T:one-succinctness-class-in-S5}`, lines 2234–2237 and 2492–2502).

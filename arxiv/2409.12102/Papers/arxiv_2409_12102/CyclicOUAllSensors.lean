@@ -57,7 +57,7 @@ Corresponds to `Chapter4/ch4-cyclicouprocess.tex`
   disproved by `cyclicOrderPermLiteral_counterexample` at `N = 3, p = 1, q = 1`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -77,7 +77,7 @@ def allSensorVolatility (N : ℕ) : Matrix (Fin N) (Fin N) ℝ :=
 
 /-- Definitional unfolding of `allSensorVolatility`. -/
 theorem allSensorVolatility_def (N : ℕ) :
-    allSensorVolatility N = Real.sqrt 2 • (1 : Matrix (Fin N) (Fin N) ℝ) := rfl
+    allSensorVolatility N = Real.sqrt 2 • (1 : Matrix (Fin N) (Fin N) ℝ) := by rfl
 
 @[simp, grind =]
 theorem ouDiffusion_allSensorVolatility (N : ℕ) :
@@ -97,7 +97,7 @@ def allSensorLeadCoeff (N : ℕ) (p : Fin N) (b_p ε : ℝ) (n : Fin N) : ℝ :=
 theorem allSensorLeadCoeff_def (N : ℕ) (p : Fin N) (b_p ε : ℝ) (n : Fin N) :
     allSensorLeadCoeff N p b_p ε n =
       b_p * Real.sin (2 * Real.pi * (n : ℕ) * (p : ℕ) / N) /
-        (ε - 2 * b_p * Real.sin (Real.pi * (n : ℕ) * (p : ℕ) / N) ^ 2) := rfl
+        (ε - 2 * b_p * Real.sin (Real.pi * (n : ℕ) * (p : ℕ) / N) ^ 2) := by rfl
 
 @[simp, grind =]
 theorem allSensorLeadCoeff_zero (N : ℕ) [NeZero N] (p : Fin N) (b_p ε : ℝ) :
@@ -745,6 +745,59 @@ theorem eventually_leading_eigenpair_allSensor {N M : ℕ} [NeZero N] (hN : 3 �
     (I_smul_ouLeadMatrix_allSensor_mulVec_circulantMode hp0 hb_p hε hS) hlt
   exact ⟨hpos, hlt, hnlt, heig0, heig1, huniq⟩
 
+/-- **Sharpness of `3 ≤ N` in Theorem 4.15** (`arXiv:2409.12102v1`, §4.5, lines 800, 888–890):
+at `N = 2`, `p = 2` (0-indexed `p = 1`, `q = 1`), the standing assumptions `1 < p ≤ N` and
+`gcd(p - 1, N) = 1` hold (`Nat.Coprime 1 2`), yet `allSensorLeadCoeff 2 1 b_p ε' r = 0` for all
+`r : Fin 2` and `ε' : ℝ`, so `Q(ε) = 0` identically for every `b_p < 0`, `ε > 0`, and
+`ouDiffusion S = 1`. In particular, neither a strictly positive leading eigenvalue nor a unique
+leading eigenvector `w_q` exists at `N = 2`. -/
+theorem allSensor_fin_two_counterexample {M : ℕ} {b_p ε : ℝ} (hb_p : b_p < 0) (hε : 0 < ε)
+    {S : Matrix (Fin 2) (Fin M) ℝ} (hS : ouDiffusion S = 1) :
+    Nat.Coprime ((1 : Fin 2) : ℕ) 2 ∧
+    (1 : Fin 2) * (1 : Fin 2) = 1 ∧
+    (∀ r : Fin 2, ∀ ε' : ℝ, allSensorLeadCoeff 2 1 b_p ε' r = 0) ∧
+    ouLeadMatrix (perturbedCirculantFriction (Function.update 0 (1 : Fin 2) b_p) ε) S = 0 ∧
+    ¬ (0 < -allSensorLeadCoeff 2 1 b_p ε 1) ∧
+    (Complex.I • (ouLeadMatrix (perturbedCirculantFriction (Function.update 0 (1 : Fin 2) b_p) ε)
+      S).map Complex.ofReal) *ᵥ (circulantModeEuclidean 2 0).ofLp =
+      ((-allSensorLeadCoeff 2 1 b_p ε 1 : ℝ) : ℂ) • (circulantModeEuclidean 2 0).ofLp ∧
+    circulantModeEuclidean 2 0 ≠
+      ⟪circulantModeEuclidean 2 1, circulantModeEuclidean 2 0⟫_ℂ • circulantModeEuclidean 2 1 := by
+  have hcop : Nat.Coprime ((1 : Fin 2) : ℕ) 2 := by decide
+  have hqp : (1 : Fin 2) * (1 : Fin 2) = 1 := by decide
+  have hcoeff : ∀ r : Fin 2, ∀ ε' : ℝ, allSensorLeadCoeff 2 1 b_p ε' r = 0 := by
+    intro r ε'
+    fin_cases r
+    · exact allSensorLeadCoeff_zero 2 1 b_p ε'
+    · rw [allSensorLeadCoeff_def]
+      simp
+  have hQ0 : ouLeadMatrix (perturbedCirculantFriction (Function.update 0 (1 : Fin 2) b_p) ε) S =
+      0 := by
+    ext i j
+    apply Complex.ofReal_injective
+    change ((ouLeadMatrix (perturbedCirculantFriction (Function.update 0 (1 : Fin 2) b_p) ε)
+      S).map Complex.ofReal) i j = 0
+    rw [map_ofReal_ouLeadMatrix_allSensor (by decide : (1 : Fin 2) ≠ 0) hb_p hε hS]
+    simp [hcoeff]
+  have hnpos : ¬ (0 < -allSensorLeadCoeff 2 1 b_p ε 1) := by
+    rw [hcoeff 1 ε]; norm_num
+  have heig0 :
+      (Complex.I • (ouLeadMatrix (perturbedCirculantFriction (Function.update 0 (1 : Fin 2) b_p) ε)
+        S).map Complex.ofReal) *ᵥ (circulantModeEuclidean 2 0).ofLp =
+        ((-allSensorLeadCoeff 2 1 b_p ε 1 : ℝ) : ℂ) • (circulantModeEuclidean 2 0).ofLp := by
+    rw [hQ0, hcoeff 1 ε]; simp
+  have hne : circulantModeEuclidean 2 0 ≠
+      ⟪circulantModeEuclidean 2 1, circulantModeEuclidean 2 0⟫_ℂ •
+        circulantModeEuclidean 2 1 := by
+    have horth : ⟪circulantModeEuclidean 2 1, circulantModeEuclidean 2 0⟫_ℂ = 0 :=
+      (orthonormal_circulantModeEuclidean 2).2 (by decide)
+    rw [horth, zero_smul]
+    intro h0
+    have hn := (orthonormal_circulantModeEuclidean 2).1 (0 : Fin 2)
+    rw [h0, norm_zero] at hn
+    exact one_ne_zero hn.symm
+  exact ⟨hcop, hqp, hcoeff, hQ0, hnpos, heig0, hne⟩
+
 end AllSensorSecondRegime
 
 /-! ### 3. Cyclic Order of Component Phases and Counterexample (Theorem 4.16) -/
@@ -758,7 +811,7 @@ def argIco (z : ℂ) : ℝ :=
 
 /-- Definitional unfolding of `argIco`. -/
 theorem argIco_def (z : ℂ) :
-    argIco z = if 0 ≤ Complex.arg z then Complex.arg z else Complex.arg z + 2 * Real.pi := rfl
+    argIco z = if 0 ≤ Complex.arg z then Complex.arg z else Complex.arg z + 2 * Real.pi := by rfl
 
 /-- `argIco z` always lies in `[0, 2π)`. -/
 theorem argIco_mem_Ico (z : ℂ) : argIco z ∈ Set.Ico 0 (2 * Real.pi) := by
@@ -820,15 +873,15 @@ def cyclicOrderPerm {N : ℕ} [NeZero N] {p q : Fin N} (hqp : q * p = 1) : Equiv
 
 /-- Definitional unfolding of `cyclicOrderPerm`. -/
 theorem cyclicOrderPerm_def {N : ℕ} [NeZero N] {p q : Fin N} (hqp : q * p = 1) :
-    (cyclicOrderPerm hqp : Fin N → Fin N) = fun n ↦ n * p := rfl
+    (cyclicOrderPerm hqp : Fin N → Fin N) = fun n ↦ n * p := by rfl
 
 @[simp, grind =]
 theorem cyclicOrderPerm_apply {N : ℕ} [NeZero N] {p q : Fin N} (hqp : q * p = 1) (n : Fin N) :
-    cyclicOrderPerm hqp n = n * p := rfl
+    cyclicOrderPerm hqp n = n * p := by rfl
 
 @[simp, grind =]
 theorem cyclicOrderPerm_symm_apply {N : ℕ} [NeZero N] {p q : Fin N} (hqp : q * p = 1) (k : Fin N) :
-    (cyclicOrderPerm hqp).symm k = k * q := rfl
+    (cyclicOrderPerm hqp).symm k = k * q := by rfl
 
 /-- Congruence identity eq. (4.60): `q * σ(n) = n` in `Fin N`. -/
 theorem mul_cyclicOrderPerm {N : ℕ} [NeZero N] {p q : Fin N} (hqp : q * p = 1) (n : Fin N) :
@@ -895,11 +948,11 @@ def cyclicOrderPermConj {N : ℕ} [NeZero N] {p q : Fin N} (hqp : q * p = 1) :
 
 /-- Definitional unfolding of `cyclicOrderPermConj`. -/
 theorem cyclicOrderPermConj_def {N : ℕ} [NeZero N] {p q : Fin N} (hqp : q * p = 1) :
-    (cyclicOrderPermConj hqp : Fin N → Fin N) = fun n ↦ -(n * p) := rfl
+    (cyclicOrderPermConj hqp : Fin N → Fin N) = fun n ↦ -(n * p) := by rfl
 
 @[simp, grind =]
 theorem cyclicOrderPermConj_apply {N : ℕ} [NeZero N] {p q : Fin N} (hqp : q * p = 1) (n : Fin N) :
-    cyclicOrderPermConj hqp n = -(n * p) := rfl
+    cyclicOrderPermConj hqp n = -(n * p) := by rfl
 
 /-- Component evaluation of `circulantMode N (-q)` under `cyclicOrderPermConj hqp`. -/
 theorem circulantMode_neg_cyclicOrderPermConj {N : ℕ} [NeZero N] {p q : Fin N} (hqp : q * p = 1)
@@ -939,12 +992,12 @@ def cyclicOrderPermLiteral {N : ℕ} [NeZero N] {p q : Fin N} (hqp : q * p = 1) 
 
 /-- Definitional unfolding of `cyclicOrderPermLiteral`. -/
 theorem cyclicOrderPermLiteral_def {N : ℕ} [NeZero N] {p q : Fin N} (hqp : q * p = 1) :
-    (cyclicOrderPermLiteral hqp : Fin N → Fin N) = fun n ↦ -(n * p) - 1 := rfl
+    (cyclicOrderPermLiteral hqp : Fin N → Fin N) = fun n ↦ -(n * p) - 1 := by rfl
 
 @[simp, grind =]
 theorem cyclicOrderPermLiteral_apply {N : ℕ} [NeZero N] {p q : Fin N} (hqp : q * p = 1)
     (n : Fin N) :
-    cyclicOrderPermLiteral hqp n = -(n * p) - 1 := rfl
+    cyclicOrderPermLiteral hqp n = -(n * p) - 1 := by rfl
 
 /-- Counterexample to literal Theorem 4.16 (`arXiv:2409.12102v1`, line 922): at `N = 3`, `p = 1`,
 `q = 1`, `cyclicOrderPermLiteral` sends `(0, 1, 2) ↦ (2, 1, 0)`, yielding strictly decreasing

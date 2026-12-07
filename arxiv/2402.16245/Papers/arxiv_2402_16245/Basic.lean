@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Qianfan Wang, Yiwen Wang, Yixin Wang, Jifan
    Liang, Xiao Ma, "Random Staircase Generator Matrix Codes: Performance Analysis and
-   Construction", arXiv:2402.16245 (v1), https://arxiv.org/abs/2402.16245. Original paper
+   Construction", arXiv:2402.16245 (v2), https://arxiv.org/abs/2402.16245. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -59,7 +59,7 @@ over $\mathbb{F}_2 = \mathrm{ZMod}\,2$:
 ## Source correspondence
 
 Corresponds to `Random_Staircase_Generator_Matrix_Code_Ensembles.tex`
-(`arXiv:2402.16245v1`):
+(`arXiv:2402.16245v2`):
 - Section `\label{sec2}` Subsection B: Definition 1 (`IsStaircaseMatrix`), Example 1
   (`rmExampleProfile`, `rmExampleGenMatrix`), and Definition 2 (`StaircaseEnsemble`).
 - Section `\label{sec2}` Subsection C: message partition $\mathcal{U}_\ell$ (`rightmostOneSet`),

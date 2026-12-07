@@ -1,5 +1,7 @@
 # Pseudocentralizers and the Chermak Delgado Measure of the Mod $p^n$ Heisenberg Group (`arXiv:2405.07080`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record mathematical statement and proof discrepancies identified while formalizing Allen, La Luz, Majewicz, and Zyman, *"Pseudocentralizers and the Chermak Delgado Measure of the Mod $p^{n}$ Heisenberg Group"* (`arXiv:2405.07080`, compiled source `main.tex`). Every discrepancy listed below is accompanied by compiling Lean 4 counterexamples on `ModHeisenberg` / `GroupExtension` carriers in [`Errata.lean`](Papers/arxiv_2405_07080/Errata.lean) and [`ErrataSpecial.lean`](Papers/arxiv_2405_07080/ErrataSpecial.lean), together with sharp amended statements used in the main formalization.
@@ -77,7 +79,7 @@ The notes below record mathematical statement and proof discrepancies identified
 - **Title**: *Pseudocentralizers and the Chermak Delgado Measure of the Mod $p^{n}$ Heisenberg Group*
 - **Author(s)**: David Allen, José J. La Luz, Stephen Majewicz, Marcos Zyman
 - **Copyright**: Copyright © 2024 David Allen, José J. La Luz, Stephen Majewicz, Marcos Zyman (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.07080 (`arXiv:2405.07080`, publication date 2024-05-11); arXiv math.GR (2024)
+- **Source**: https://arxiv.org/abs/2405.07080 (`arXiv:2405.07080v1`, publication date 2024-05-11); arXiv math.GR (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` form an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

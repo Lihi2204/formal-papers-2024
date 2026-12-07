@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Euijun Song, "Quantum walk on simplicial
-   complexes for simplicial community detection", arXiv:2401.00699 (v1),
-   https://arxiv.org/abs/2401.00699v1, DOI: https://doi.org/10.1007/s11128-024-04415-9. Original
+   complexes for simplicial community detection", arXiv:2401.00699 (v3),
+   https://arxiv.org/abs/2401.00699v3, DOI: https://doi.org/10.1007/s11128-024-04415-9. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Tactic
 /-!
 # Transition Probability Asymptotics and Community Detection Criterion
 
-This module formalizes Sections 4.2-4.3 and Appendices A-B of Euijun Song (arXiv:2401.00699v1):
+This module formalizes Sections 4.2-4.3 and Appendices A-B of Euijun Song (arXiv:2401.00699v3):
 Cesaro averages of unitary eigenphases, normalized transition probabilities `p`, finite- and
 long-time averages `\tilde{q}_T` and `q`, spectral limits with and without non-degeneracy, the
 Cauchy-Schwarz lower bound via uniform simplex superpositions, the `O(1 / T)` finite-time error
@@ -41,7 +41,7 @@ bound, and vanishing of transition probabilities between disconnected lower comm
 
 ## Source correspondence
 
-* `Manuscript_QW.tex` (arXiv:2401.00699v1), Sections 4.2-4.3 (`secqw`, lines 208-272) and
+* `Manuscript_QW.tex` (arXiv:2401.00699v3), Sections 4.2-4.3 (`secqw`, lines 208-272) and
   Appendices A-B (`appendix1`, `appendix2`, lines 333-369).
 
 ## Formalization Notes

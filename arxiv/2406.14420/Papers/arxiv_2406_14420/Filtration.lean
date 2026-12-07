@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pedro Valdeira, João Xavier, Cláudia
    Soares, Yuejie Chi, "Communication-efficient Vertical Federated Learning via Compressed Error
-   Feedback", arXiv:2406.14420 (v1), https://arxiv.org/abs/2406.14420. Original paper copyright
+   Feedback", arXiv:2406.14420 (v3), https://arxiv.org/abs/2406.14420. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import TauCeti.MeasureTheory.Function.L2Space
 Deterministic public-label and private-label surrogate gradient offset bounds, natural generated
 filtrations $\mathcal{F}_t$ and $\mathcal{F}'_t$ of the EF-VFL stochastic process, and conditional
 expectation / second-moment calculus under unbiased bounded-variance stochastic updates for
-Vertical Federated Learning with Compressed Error Feedback (`arXiv:2406.14420v1`), proved under
+Vertical Federated Learning with Compressed Error Feedback (`arXiv:2406.14420v3`), proved under
 standard Lean axioms.
 
 ## Main declarations

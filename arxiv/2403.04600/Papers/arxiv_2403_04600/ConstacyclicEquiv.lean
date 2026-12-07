@@ -43,8 +43,7 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 * `arXiv:2403.04600`
   `Equivalence_of_constacyclic_codes_with_shift_constants_of_different_orders.tex`:
-  Theorem 2.4 (`\label{Aydin1}`, lines 276–281), Theorem 2.5 (`\label{Bierbrauer}`,
-  lines 287–292), Section 3 (`\label{S2}`, lines 296–465).
+  Theorem 2.4 (lines 276–281), Theorem 2.5 (lines 287–292), Section 3 (lines 296–465).
 
 ## Formalization Notes
 
@@ -141,7 +140,7 @@ private lemma exists_lt_card_sub_one_pow_eq {F : Type*} [Field F] [Fintype F] {�
   · have hlt := Nat.mod_lt r (by omega : 0 < Fintype.card F - 1); omega
   · rw [← hord_ξ, pow_mod_orderOf, hr]
 
-/-! ### Theorem 2.4 (`Aydin1`): Equal-order monomial equivalence -/
+/-! ### Theorem 2.4 (Aydin et al., Corollary 1): Equal-order monomial equivalence -/
 
 section EqualOrder
 
@@ -271,7 +270,7 @@ theorem monomiallyEquivalent_of_orderOf_eq {F : Type*} [Field F] [Fintype F] {n 
   monomiallyEquivalent_of_orderOf_eq' hn hord
 
 end EqualOrder
-/-! ### Theorem 3.1 (`mainTheorem`): Different-order monomial equivalence -/
+/-! ### Theorem 3.1: Different-order monomial equivalence -/
 section DifferentOrder
 
 /-- Diagonal scaling transformation `v j ↦ ξ ^ (i * j) * v j` on `Fin n → F`. -/
@@ -500,7 +499,7 @@ theorem monomiallyEquivalent_pow_of_dvd_gcd {F : Type*} [Field F] [Fintype F] {�
   monomiallyEquivalent_pow_of_dvd_gcd' hgen hn hi hm hdvd
 
 end DifferentOrder
-/-! ### Corollary 3.2 (`GeneralizedAydingcd1`) and Examples over `F_5` and `F_7` -/
+/-! ### Corollary 3.2 and Examples over `F_5` and `F_7` -/
 section GeneralizedAydin
 
 /-- Corollary 3.2: over a finite field `F`, if
@@ -578,7 +577,7 @@ theorem example_F7_six_five {n : ℕ} (hn : 0 < n) (hcop : Nat.Coprime n 7)
     (by simpa [ZMod.card] using hgcd) (by decide)
 
 end GeneralizedAydin
-/-! ### Theorem 2.5 (`Bierbrauer`), Example 3.5, Corollary 3.6, and L464 remark -/
+/-! ### Theorem 2.5 (Bierbrauer), Example 3.5, Corollary 3.6, and L464 remark -/
 section BierbrauerAndCorollaries
 
 private lemma int_dvd_gcd_of_dvd {m a q : ℕ} (hq : 0 < q) (ha : m ∣ a) (hm : m ∣ q - 1) :

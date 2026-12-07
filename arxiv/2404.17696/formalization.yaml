@@ -24,7 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2404.17696"
     source_category: "arxiv"
     arxiv: "2404.17696"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     doi: "10.1137/24m1657493"
     venue: "SIAM Journal on Optimization"
 

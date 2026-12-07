@@ -1,5 +1,7 @@
 # On Differential Operators and Linear Differential Equations on Torus (`arXiv:2407.01632`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record mathematical statement discrepancies identified while formalizing Vladimir P. Burskii's *"On differential operators and linear differential equations on torus"* (`main.tex`, `arXiv:2407.01632`) in Lean 4, together with Lean counterexamples and sharp amended statements.
@@ -69,7 +71,7 @@ The notes below record mathematical statement discrepancies identified while for
 - **Title**: *On differential operators and linear differential equations on torus*
 - **Author(s)**: Vladimir P. Burskii
 - **Copyright**: Copyright © 2024 Vladimir P. Burskii (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2407.01632 (`arXiv:2407.01632`); arXiv math.AP (2024)
+- **Source**: https://arxiv.org/abs/2407.01632 (`arXiv:2407.01632v1`); arXiv math.AP (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

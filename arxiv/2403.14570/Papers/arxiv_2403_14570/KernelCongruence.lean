@@ -1,23 +1,13 @@
 module
 
-/- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Li Tuobang, "Robust estimations from
-   distribution structures: II. Central Moments", arXiv:2403.14570,
-   https://arxiv.org/abs/2403.14570. Original paper copyright (c) 2024 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
--/
-
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Li Tuobang, "Robust estimations from distribution
-structures: II. Central Moments", arXiv:2403.14570 (2024-03-20), https://arxiv.org/abs/2403.14570.
-Original paper copyright (c) 2024 Li Tuobang, licensed under CC BY 4.0
-(https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
-https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
-proofs translated and formalized in Lean 4; no endorsement by the original author is implied.
+structures: II. Central Moments", arXiv:2403.14570v4 (2024-09-11),
+https://arxiv.org/abs/2403.14570. Original paper copyright (c) 2024 Li Tuobang, licensed under
+CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5
+of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
+and proofs translated and formalized in Lean 4; no endorsement by the original author is implied.
 See README.md.
 -/
 
@@ -28,18 +18,18 @@ public import Papers.arxiv_2403_14570.SpreadAndSecondMoment
 /-!
 # Congruence of the Second Central Moment Kernel Distribution of Location-Scale Unimodal Laws
 
-This module formalizes Theorem `\label{hhhh1}` of Li Tuobang, *Robust estimations from distribution
-structures: II. Central Moments* (`arXiv:2403.14570`, Section "Congruent Distribution", line 251):
+This module formalizes Theorem 0.6 of Li Tuobang, *Robust estimations from distribution
+structures: II. Central Moments* (`arXiv:2403.14570v4`, Section "Congruent Distribution", line 251):
 
 > The second central moment kernel distribution derived from a continuous location-scale unimodal
 > distribution is always $\gamma$-congruent.
 
-Combining the affine equivariance of the central moment kernel distribution (`\label{kkd}`,
+Combining the affine equivariance of the central moment kernel distribution (Theorem 0.3,
 `centralMomentKernelLaw_map_affine`), the positive-definiteness of the second central moment
-kernel law of any unimodal distribution (`\label{scmkdti}`,
+kernel law of any unimodal distribution (Theorem 0.1,
 `secondCentralMomentKernelLaw_measure_Iio_zero_of_isUnimodalPDF`), and positive-definite
 location-scale congruence, we prove both $\gamma$-congruence and
-$\gamma$-$U$-congruence in location `m` and in positive scale `s > 0` for every `γ > 0`, and
+$\gamma$-$U$-congruence in location `m` and in positive scale `s > 0` for every `γ ≥ 0`, and
 instantiate the theorem on the exponential and Gaussian location-scale families.
 
 ## Main declarations
@@ -54,17 +44,17 @@ instantiate the theorem on the exponential and Gaussian location-scale families.
 - `isGammaCongruentAt_secondCentralMomentKernelLaw_locationScale_scale`,
   `isGammaUCongruentAt_secondCentralMomentKernelLaw_locationScale_scale`:
   scale $\gamma$-congruence and $\gamma$-$U$-congruence in `s` at every `s₀ > 0` for any unimodal
-  base distribution.
+  base distribution and `0 ≤ γ`.
 - `secondCentralMomentKernelLaw_locationScale_gammaCongruent_of_isUnimodalPDF`:
-  combined location and scale $\gamma$-congruence and $\gamma$-$U$-congruence theorem.
+  combined location and scale $\gamma$-congruence and $\gamma$-$U$-congruence theorem (`0 ≤ γ`).
 - `secondCentralMomentKernelLaw_expMeasure_locationScale_gammaCongruent`,
   `secondCentralMomentKernelLaw_gaussianReal_locationScale_gammaCongruent`:
   concrete exponential and Gaussian location-scale instantiations.
 
 ## Source correspondence
 
-- `PNAS-template-main.tex`:
-  - Theorem `\label{hhhh1}` (line 251):
+- `arXiv:2403.14570v4` (`PNAS-template-main.tex`):
+  - Theorem 0.6 (line 251):
     `secondCentralMomentKernelLaw_map_affine`,
     `isGammaCongruentAt_secondCentralMomentKernelLaw_locationScale_loc`,
     `isGammaUCongruentAt_secondCentralMomentKernelLaw_locationScale_loc`,
@@ -79,7 +69,7 @@ instantiate the theorem on the exponential and Gaussian location-scale families.
 None in this section.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -90,6 +80,11 @@ namespace Papers.arxiv_2403_14570
 
 section KernelLocationScaleCongruence
 
+private lemma isProbabilityMeasure_secondCentralMomentKernelLaw (μ : Measure ℝ)
+    [IsProbabilityMeasure μ] : IsProbabilityMeasure (secondCentralMomentKernelLaw μ) := by
+  rw [secondCentralMomentKernelLaw_def, ← centralMomentKernelLaw_def]
+  exact isProbabilityMeasure_centralMomentKernelLaw μ 2
+
 /-- **Location-scale transformation of the second central moment kernel distribution.** For any
 Borel probability measure `ν` on `ℝ` and any `s, m : ℝ`, pushing `ν` forward along
 `x ↦ s * x + m` pushes `secondCentralMomentKernelLaw ν` forward along `z ↦ s ^ 2 * z`. -/
@@ -97,10 +92,8 @@ theorem secondCentralMomentKernelLaw_map_affine (ν : Measure ℝ) [IsProbabilit
     (s m : ℝ) :
     secondCentralMomentKernelLaw (ν.map fun x ↦ s * x + m) =
       (secondCentralMomentKernelLaw ν).map (fun z ↦ s ^ 2 * z) := by
-  have h1 : secondCentralMomentKernelLaw (ν.map fun x ↦ s * x + m) =
-      centralMomentKernelLaw (ν.map fun x ↦ s * x + m) 2 := rfl
-  have h2 : secondCentralMomentKernelLaw ν = centralMomentKernelLaw ν 2 := rfl
-  rw [h1, h2]
+  rw [secondCentralMomentKernelLaw_def, secondCentralMomentKernelLaw_def,
+    ← centralMomentKernelLaw_def, ← centralMomentKernelLaw_def]
   exact centralMomentKernelLaw_map_affine ν (by decide : 1 ≤ 2) s m
 
 /-- **Location $\gamma$-$U$-congruence of `secondCentralMomentKernelLaw` under location-scale
@@ -131,7 +124,7 @@ theorem isGammaCongruentAt_secondCentralMomentKernelLaw_locationScale_loc (ν : 
       m₀ γ := by
   have _ : ∀ m : ℝ,
       IsProbabilityMeasure (secondCentralMomentKernelLaw (ν.map fun x ↦ s₀ * x + m)) :=
-    fun m ↦ isProbabilityMeasure_centralMomentKernelLaw (ν.map fun x ↦ s₀ * x + m) 2
+    fun m ↦ isProbabilityMeasure_secondCentralMomentKernelLaw (ν.map fun x ↦ s₀ * x + m)
   have hU := isGammaUCongruentAt_secondCentralMomentKernelLaw_locationScale_loc ν s₀ m₀ γ
   exact hU.isGammaCongruentAt
 
@@ -175,17 +168,17 @@ private lemma quantile_one_scale_of_not_nonempty {μ : Measure ℝ} [IsProbabili
 
 /-- **Scale $\gamma$-$U$-congruence of `secondCentralMomentKernelLaw` derived from a unimodal
 distribution.** For any unimodal probability density `f` with induced law `ν`, fixed location
-`m : ℝ`, positive scale `0 < s₀`, and asymmetry weight `0 < γ`, the scale family
+`m : ℝ`, positive scale `0 < s₀`, and asymmetry weight `0 ≤ γ`, the scale family
 `s ↦ secondCentralMomentKernelLaw (ν.map fun x ↦ s * x + m)` is $\gamma$-$U$-congruent at `s₀`. -/
 theorem isGammaUCongruentAt_secondCentralMomentKernelLaw_locationScale_scale {f : ℝ → ℝ}
     {m_mode : ℝ} (hf : IsUnimodalPDF f m_mode) {ν : Measure ℝ}
     (hν : ν = volume.withDensity (fun x ↦ ENNReal.ofReal (f x)))
-    (m : ℝ) {s₀ γ : ℝ} (hs₀ : 0 < s₀) (hγ : 0 < γ) :
+    (m : ℝ) {s₀ γ : ℝ} (hs₀ : 0 < s₀) (hγ : 0 ≤ γ) :
     IsGammaUCongruentAt (fun s ↦ secondCentralMomentKernelLaw (ν.map fun x ↦ s * x + m))
       s₀ γ := by
   have hprob_ν : IsProbabilityMeasure ν := hν ▸ hf.isProbabilityMeasure_withDensity
   let κ : Measure ℝ := secondCentralMomentKernelLaw ν
-  have hprob_κ : IsProbabilityMeasure κ := isProbabilityMeasure_centralMomentKernelLaw ν 2
+  have hprob_κ : IsProbabilityMeasure κ := isProbabilityMeasure_secondCentralMomentKernelLaw ν
   have hκ_nonneg : κ (Set.Iio 0) = 0 :=
     secondCentralMomentKernelLaw_measure_Iio_zero_of_isUnimodalPDF hf hν
   rw [isGammaUCongruentAt_iff]
@@ -225,51 +218,83 @@ theorem isGammaUCongruentAt_secondCentralMomentKernelLaw_locationScale_scale {f 
           symmKTupleMeanLaw_map_affine hk 0 (s ^ 2), quantileAverage_zero_left,
           quantile_one_scale_of_not_nonempty (sq_pos_of_pos hs) hne, zero_div]
       exact (hd.congr_of_eventuallyEq hev.symm).unique (hasDerivAt_const s₀ 0) ▸ le_rfl
-  · let c₁ : ℝ := quantileHLMean κ k ε γ
-    have hc₁_nonneg : 0 ≤ c₁ := by
-      dsimp only [c₁]
-      rw [quantileHLMean_def]
-      exact quantileAverage_nonneg_of_measure_Iio_zero hbar_nonneg ε γ
-    have hev : (fun s : ℝ ↦
-        quantileHLMean (secondCentralMomentKernelLaw (ν.map fun x ↦ s * x + m)) k ε γ) =ᶠ[𝓝 s₀]
-        fun s ↦ c₁ * s ^ 2 := by
-      filter_upwards [Ioi_mem_nhds hs₀] with s hs
-      rw [secondCentralMomentKernelLaw_map_affine ν s m, hmap_zero_add s,
-        quantileHLMean_map_affine_pos hk (sq_pos_of_pos hs) hγ ⟨hε_pos, hε.2⟩, zero_add]
-      dsimp only [c₁]
-      ring
-    have hd_model : HasDerivAt (fun s : ℝ ↦ c₁ * s ^ 2) (c₁ * (2 * s₀)) s₀ :=
-      hsq_deriv.const_mul c₁
-    rw [(hd.congr_of_eventuallyEq hev.symm).unique hd_model]
-    exact mul_nonneg hc₁_nonneg (by linarith)
+  · rcases eq_or_lt_of_le hγ with rfl | hγ0
+    · have hε_le1 : ε ≤ 1 := by simpa using hε.2
+      rcases eq_or_lt_of_le hε_le1 with rfl | hε1
+      · have hfun : (fun s : ℝ ↦
+            quantileHLMean (secondCentralMomentKernelLaw (ν.map fun x ↦ s * x + m)) k 1 0) =
+            fun _ ↦ 0 := by
+          ext s
+          simp [quantileHLMean_def, quantileAverage_def]
+        rw [hfun] at hd
+        exact hd.unique (hasDerivAt_const s₀ 0) ▸ le_rfl
+      · let c₁ : ℝ := quantileHLMean κ k ε 0
+        have hc₁_nonneg : 0 ≤ c₁ := by
+          dsimp only [c₁]
+          rw [quantileHLMean_def]
+          exact quantileAverage_nonneg_of_measure_Iio_zero hbar_nonneg ε 0
+        have h1ε : 1 - ε ∈ Ioo (0 : ℝ) 1 := ⟨by linarith, by linarith⟩
+        have hev : (fun s : ℝ ↦
+            quantileHLMean (secondCentralMomentKernelLaw (ν.map fun x ↦ s * x + m)) k ε 0) =ᶠ[𝓝 s₀]
+            fun s ↦ c₁ * s ^ 2 := by
+          filter_upwards [Ioi_mem_nhds hs₀] with s hs
+          rw [secondCentralMomentKernelLaw_map_affine ν s m, hmap_zero_add s, quantileHLMean_def,
+            symmKTupleMeanLaw_map_affine hk 0 (s ^ 2), quantileAverage_def, zero_mul,
+            Measure.quantile_of_nonpos _ le_rfl, zero_add,
+            TauCeti.Probability.quantile_map_affine_pos (sq_pos_of_pos hs) h1ε.1 h1ε.2, zero_add]
+          dsimp only [c₁]
+          rw [quantileHLMean_def, quantileAverage_def, zero_mul,
+            Measure.quantile_of_nonpos _ le_rfl, zero_add]
+          ring
+        have hd_model : HasDerivAt (fun s : ℝ ↦ c₁ * s ^ 2) (c₁ * (2 * s₀)) s₀ :=
+          hsq_deriv.const_mul c₁
+        rw [(hd.congr_of_eventuallyEq hev.symm).unique hd_model]
+        exact mul_nonneg hc₁_nonneg (by linarith)
+    · let c₁ : ℝ := quantileHLMean κ k ε γ
+      have hc₁_nonneg : 0 ≤ c₁ := by
+        dsimp only [c₁]
+        rw [quantileHLMean_def]
+        exact quantileAverage_nonneg_of_measure_Iio_zero hbar_nonneg ε γ
+      have hev : (fun s : ℝ ↦
+          quantileHLMean (secondCentralMomentKernelLaw (ν.map fun x ↦ s * x + m)) k ε γ) =ᶠ[𝓝 s₀]
+          fun s ↦ c₁ * s ^ 2 := by
+        filter_upwards [Ioi_mem_nhds hs₀] with s hs
+        rw [secondCentralMomentKernelLaw_map_affine ν s m, hmap_zero_add s,
+          quantileHLMean_map_affine_pos hk (sq_pos_of_pos hs) hγ0 ⟨hε_pos, hε.2⟩, zero_add]
+        dsimp only [c₁]
+        ring
+      have hd_model : HasDerivAt (fun s : ℝ ↦ c₁ * s ^ 2) (c₁ * (2 * s₀)) s₀ :=
+        hsq_deriv.const_mul c₁
+      rw [(hd.congr_of_eventuallyEq hev.symm).unique hd_model]
+      exact mul_nonneg hc₁_nonneg (by linarith)
 
 /-- **Scale $\gamma$-congruence of `secondCentralMomentKernelLaw` derived from a unimodal
 distribution.** For any unimodal probability density `f` with induced law `ν`, fixed location
-`m : ℝ`, positive scale `0 < s₀`, and asymmetry weight `0 < γ`, the scale family
+`m : ℝ`, positive scale `0 < s₀`, and asymmetry weight `0 ≤ γ`, the scale family
 `s ↦ secondCentralMomentKernelLaw (ν.map fun x ↦ s * x + m)` is $\gamma$-congruent at `s₀`. -/
 theorem isGammaCongruentAt_secondCentralMomentKernelLaw_locationScale_scale {f : ℝ → ℝ}
     {m_mode : ℝ} (hf : IsUnimodalPDF f m_mode) {ν : Measure ℝ}
     (hν : ν = volume.withDensity (fun x ↦ ENNReal.ofReal (f x)))
-    (m : ℝ) {s₀ γ : ℝ} (hs₀ : 0 < s₀) (hγ : 0 < γ) :
+    (m : ℝ) {s₀ γ : ℝ} (hs₀ : 0 < s₀) (hγ : 0 ≤ γ) :
     IsGammaCongruentAt (fun s ↦ secondCentralMomentKernelLaw (ν.map fun x ↦ s * x + m))
       s₀ γ := by
   have _ : IsProbabilityMeasure ν := hν ▸ hf.isProbabilityMeasure_withDensity
   have _ : ∀ s : ℝ,
       IsProbabilityMeasure (secondCentralMomentKernelLaw (ν.map fun x ↦ s * x + m)) :=
-    fun s ↦ isProbabilityMeasure_centralMomentKernelLaw (ν.map fun x ↦ s * x + m) 2
+    fun s ↦ isProbabilityMeasure_secondCentralMomentKernelLaw (ν.map fun x ↦ s * x + m)
   exact (isGammaUCongruentAt_secondCentralMomentKernelLaw_locationScale_scale
     hf hν m hs₀ hγ).isGammaCongruentAt
 
-/-- **Theorem `\label{hhhh1}` (Congruence of the Second Central Moment Kernel Distribution of a
+/-- **Theorem 0.6 (Congruence of the Second Central Moment Kernel Distribution of a
 Location-Scale Unimodal Distribution):** for any unimodal probability density `f` with induced
-probability measure `ν`, any asymmetry weight `0 < γ`, any positive scale `0 < s₀`, and any
+probability measure `ν`, any asymmetry weight `0 ≤ γ`, any positive scale `0 < s₀`, and any
 location `m₀ : ℝ`, the second central moment kernel distribution
 `secondCentralMomentKernelLaw (ν.map fun x ↦ s * x + m)` is both $\gamma$-congruent and
 $\gamma$-$U$-congruent in location `m` at `m₀` and in scale `s` at `s₀`. -/
 theorem secondCentralMomentKernelLaw_locationScale_gammaCongruent_of_isUnimodalPDF
     {f : ℝ → ℝ} {m_mode : ℝ} (hf : IsUnimodalPDF f m_mode) {ν : Measure ℝ}
     (hν : ν = volume.withDensity (fun x ↦ ENNReal.ofReal (f x)))
-    {γ s₀ : ℝ} (hγ : 0 < γ) (hs₀ : 0 < s₀) (m₀ : ℝ) :
+    {γ s₀ : ℝ} (hγ : 0 ≤ γ) (hs₀ : 0 < s₀) (m₀ : ℝ) :
     IsGammaCongruentAt (fun m ↦ secondCentralMomentKernelLaw (ν.map fun x ↦ s₀ * x + m))
         m₀ γ ∧
       IsGammaUCongruentAt (fun m ↦ secondCentralMomentKernelLaw (ν.map fun x ↦ s₀ * x + m))
@@ -284,12 +309,12 @@ theorem secondCentralMomentKernelLaw_locationScale_gammaCongruent_of_isUnimodalP
     isGammaCongruentAt_secondCentralMomentKernelLaw_locationScale_scale hf hν m₀ hs₀ hγ,
     isGammaUCongruentAt_secondCentralMomentKernelLaw_locationScale_scale hf hν m₀ hs₀ hγ⟩
 
-/-- **Concrete instantiation of `\label{hhhh1}` on the exponential location-scale family:** for
-`0 < γ`, `0 < s₀`, and `m₀ : ℝ`,
+/-- **Concrete instantiation of Theorem 0.6 on the exponential location-scale family:** for
+`0 ≤ γ`, `0 < s₀`, and `m₀ : ℝ`,
 `secondCentralMomentKernelLaw ((expMeasure 1).map (fun x ↦ s * x + m))` is both
 $\gamma$-congruent and $\gamma$-$U$-congruent in `m` at `m₀` and in `s` at `s₀`. -/
 theorem secondCentralMomentKernelLaw_expMeasure_locationScale_gammaCongruent
-    {γ s₀ : ℝ} (hγ : 0 < γ) (hs₀ : 0 < s₀) (m₀ : ℝ) :
+    {γ s₀ : ℝ} (hγ : 0 ≤ γ) (hs₀ : 0 < s₀) (m₀ : ℝ) :
     IsGammaCongruentAt
         (fun m ↦ secondCentralMomentKernelLaw ((expMeasure 1).map fun x ↦ s₀ * x + m)) m₀ γ ∧
       IsGammaUCongruentAt
@@ -301,12 +326,12 @@ theorem secondCentralMomentKernelLaw_expMeasure_locationScale_gammaCongruent
   secondCentralMomentKernelLaw_locationScale_gammaCongruent_of_isUnimodalPDF
     (isUnimodalPDF_exponentialPDFReal (r := 1) one_pos) rfl hγ hs₀ m₀
 
-/-- **Concrete instantiation of `\label{hhhh1}` on the Gaussian location-scale family:** for
-`0 < γ`, `0 < s₀`, and `m₀ : ℝ`,
+/-- **Concrete instantiation of Theorem 0.6 on the Gaussian location-scale family:** for
+`0 ≤ γ`, `0 < s₀`, and `m₀ : ℝ`,
 `secondCentralMomentKernelLaw ((gaussianReal 0 1).map (fun x ↦ s * x + m))` is both
 $\gamma$-congruent and $\gamma$-$U$-congruent in `m` at `m₀` and in `s` at `s₀`. -/
 theorem secondCentralMomentKernelLaw_gaussianReal_locationScale_gammaCongruent
-    {γ s₀ : ℝ} (hγ : 0 < γ) (hs₀ : 0 < s₀) (m₀ : ℝ) :
+    {γ s₀ : ℝ} (hγ : 0 ≤ γ) (hs₀ : 0 < s₀) (m₀ : ℝ) :
     IsGammaCongruentAt
         (fun m ↦ secondCentralMomentKernelLaw ((gaussianReal 0 1).map fun x ↦ s₀ * x + m))
         m₀ γ ∧

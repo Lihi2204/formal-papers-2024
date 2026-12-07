@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. R. Mane, "Solutions for $k$-generalized
-   Fibonacci numbers using Fuss-Catalan numbers", arXiv:2410.07922 (v1),
-   https://arxiv.org/abs/2410.07922v1. Original paper copyright (c) 2025 the author(s), licensed
+   Fibonacci numbers using Fuss-Catalan numbers", arXiv:2410.07922 (v4),
+   https://arxiv.org/abs/2410.07922v4. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ import Papers.arxiv_2410_07922.FussCatalanRoots
 # Companion Matrix Formalism for Constant-Coefficient Linear Recurrences
 
 This module formalizes Section 8 of S. R. Mane, *Solutions for
-$k$-generalized Fibonacci numbers using Fuss-Catalan numbers* (`arXiv:2410.07922v1`), covering
+$k$-generalized Fibonacci numbers using Fuss-Catalan numbers* (`arXiv:2410.07922v4`), covering
 the companion matrix $C_k$, its bridges to `LinearRecurrence.companionMatrix`
 and `Matrix.companion`, its characteristic polynomial, determinant, trace, invertibility,
 eigenvectors, eigenvalues, power iteration (eq. (8.4)), column-basis correspondence,
@@ -78,12 +78,12 @@ Proposition 8.1, and the Chen--Louck multinomial entry formula
 
 ## Formalization Notes
 
-1. Index sign typo in `arXiv:2410.07922v1` (line 781): line 781 prints
+1. Index sign typo in `arXiv:2410.07922v4` (line 781): line 781 prints
    $W_{k-j}(n - k - i) = c_{i,j}^{(n)}$ instead of $W_{k-j}(n + k - i) = c_{i,j}^{(n)}$;
    `maneCompanion_column_index_typo_counterexample` witnesses $W_1(-1) = 1/2 \ne 3 = c_{1,1}^{(2)}$
    at $k = 2$, $n = 2$, $\beta = (1, 2)$ over $\mathbb{Q}$.
 2. Missing index bound in Proposition 8.1 (`\label{thm:ident_cmpmtx}`,
-   lines 782--790 of `arXiv:2410.07922v1`): `\label{eq:cijn_ident}` requires $n > i - j$
+   lines 782--790 of `arXiv:2410.07922v4`): `\label{eq:cijn_ident}` requires $n > i - j$
    (`i.1 < n + j.1` in 0-based indexing). `prop8_1_missing_bound_counterexample` witnesses the
    boundary failure $1 \ne 0$ at $k = 3$, $n = 1$, $i = \langle 2, \_ \rangle$,
    $j = \langle 1, \_ \rangle$ over $\mathbb{Z}$.
@@ -101,7 +101,7 @@ namespace Papers.arxiv_2410_07922
 section DefinitionAndCharpoly
 
 /-- The $k \times k$ Mane / Chen--Louck companion matrix $C_k$ (`\label{eq:ck}` of
-`arXiv:2410.07922v1`) associated to recurrence coefficients $\beta : \mathrm{Fin}\,k \to R$,
+`arXiv:2410.07922v4`) associated to recurrence coefficients $\beta : \mathrm{Fin}\,k \to R$,
 with row `0` given by $\beta$ and subdiagonal `(j + 1, j)` entries equal to `1`. -/
 @[expose]
 def maneCompanion {k : ℕ} {R : Type*} [Semiring R] (β : Fin k → R) :
@@ -214,7 +214,7 @@ theorem maneCompanion_eq_reindex_companionMatrix {k : ℕ} {R : Type*} [CommRing
   rw [Matrix.reindex_apply, Equiv.symm_symm, maneCompanion_eq_submatrix_companionMatrix]
 
 /-- The characteristic polynomial of `maneCompanion β` equals `(genRecurrence β).charPoly`
-(`\label{sec:compmtx}` of `arXiv:2410.07922v1`). -/
+(`\label{sec:compmtx}` of `arXiv:2410.07922v4`). -/
 theorem charpoly_maneCompanion {k : ℕ} {R : Type*} [CommRing R] (β : Fin k → R) :
     (maneCompanion β).charpoly = (genRecurrence β).charPoly := by
   rw [maneCompanion_eq_reindex_companionMatrix, Matrix.charpoly_reindex,
@@ -312,7 +312,7 @@ theorem maneCompanion_eigenvector_ne_zero {k : ℕ} {R : Type*} [CommRing R] [No
 
 /-- Every root `r : K` of `(maneCompanion β).charpoly` over a field `K` is an eigenvalue of the
 associated linear endomorphism `Matrix.toLin' (maneCompanion β)` (`\label{sec:compmtx}` of
-`arXiv:2410.07922v1`). -/
+`arXiv:2410.07922v4`). -/
 theorem hasEigenvalue_toLin'_maneCompanion_of_isRoot {k : ℕ} {K : Type*} [Field K]
     (hk : 0 < k) (β : Fin k → K) {r : K} (hr : (maneCompanion β).charpoly.IsRoot r) :
     Module.End.HasEigenvalue (Matrix.toLin' (maneCompanion β)) r := by
@@ -325,7 +325,7 @@ theorem hasEigenvalue_toLin'_maneCompanion_of_isRoot {k : ℕ} {K : Type*} [Fiel
 /-- In the $k$-generalized Fibonacci specialization $\beta_1 = \dots = \beta_k = 1$, every root
 `fibRoot k j` ($j : \mathrm{Fin}\,k$, $2 \le k$) is an eigenvalue of the companion matrix
 endomorphism `Matrix.toLin' (maneCompanion (fun _ : Fin k ↦ (1 : ℂ)))`
-(`arXiv:2410.07922v1`, lines 756--759). -/
+(`arXiv:2410.07922v4`, lines 756--759). -/
 theorem hasEigenvalue_toLin'_maneCompanion_fibRoot {k : ℕ} (hk : 2 ≤ k) (j : Fin k) :
     Module.End.HasEigenvalue
       (Matrix.toLin' (maneCompanion (fun _ : Fin k ↦ (1 : ℂ)))) (fibRoot k j) := by
@@ -334,7 +334,7 @@ theorem hasEigenvalue_toLin'_maneCompanion_fibRoot {k : ℕ} (hk : 2 ≤ k) (j :
   exact isRoot_fibRoot_auxPoly hk j
 
 /-- Power iteration of `maneCompanion β` on any solution `f` of `genRecurrence β`
-(eq. (8.4), line 772 of `arXiv:2410.07922v1`): multiplying `maneCompanion β ^ n` on the right
+(eq. (8.4), line 772 of `arXiv:2410.07922v4`): multiplying `maneCompanion β ^ n` on the right
 by `(f (k - 1), ..., f 0)` advances the index window by `n`. -/
 theorem maneCompanion_pow_mulVec_solution {k : ℕ} {R : Type*} [CommSemiring R]
     (β : Fin k → R) (n : ℕ) {f : ℕ → R} (hf : (genRecurrence β).IsSolution f) :
@@ -351,7 +351,7 @@ theorem maneCompanion_pow_mulVec_solution {k : ℕ} {R : Type*} [CommSemiring R]
     · rw [ite_eq_right hi0]; dsimp only
       rw [show n + k - 1 - (i.1 - 1) = n + 1 + k - 1 - i.1 by omega]
 
-/-- Column-basis correspondence (`\label{sec:compmtx}`, line 781 of `arXiv:2410.07922v1`, with
+/-- Column-basis correspondence (`\label{sec:compmtx}`, line 781 of `arXiv:2410.07922v4`, with
 corrected index `n + k - 1 - i.1`): the `(i, j)` entry of `maneCompanion β ^ n` equals
 `basisGenSeq β ⟨k - 1 - j.1, _⟩ (n + k - 1 - i.1)`. -/
 theorem maneCompanion_pow_entry_eq_basisGenSeq {k : ℕ} {R : Type*} [CommSemiring R]
@@ -451,7 +451,7 @@ theorem maneCompanion_pow_entry_eq_sum_col_zero_add {k : ℕ} {R : Type*} [CommS
       show n - s.1 - 1 + k - 1 - i.1 = n + k - 1 - i.1 - s.1 - 1 by omega]
 
 /-- **Proposition 8.1** (`\label{thm:ident_cmpmtx}`, `\label{eq:cijn_ident}` of
-`arXiv:2410.07922v1`): for `1 ≤ n` and `i.1 < n + j.1` (corresponding to $n > i - j$ in
+`arXiv:2410.07922v4`): for `1 ≤ n` and `i.1 < n + j.1` (corresponding to $n > i - j$ in
 1-based indexing, including $j = 2, \dots, k$), `(maneCompanion β ^ n) i j` expands as a
 linear combination of column-`0` entries of lower powers. -/
 theorem maneCompanion_pow_entry_ident {k : ℕ} {R : Type*} [CommSemiring R]
@@ -469,7 +469,7 @@ end Proposition81
 section ChenLouckFormula
 
 /-- Finite set of $k$-tuples $a : \mathrm{Fin}\,k \to \mathbb{N}$ satisfying
-$\sum_{r=0}^{k-1} (r + 1) a_r = w$ (`\label{eq:cijn}` of `arXiv:2410.07922v1`),
+$\sum_{r=0}^{k-1} (r + 1) a_r = w$ (`\label{eq:cijn}` of `arXiv:2410.07922v4`),
 bridged to `MvPolynomial.weightedTuples`. -/
 public abbrev weightedTuples (k w : ℕ) : Finset (Fin k → ℕ) :=
   MvPolynomial.weightedTuples k w
@@ -509,7 +509,7 @@ private lemma sum_tail_eq_zero_of_mem_weightedTuples_le {k w : ℕ} {j : Fin k} 
 
 /-- Integer Chen--Louck multinomial weight
 $\frac{\sum_{r \ge j} a_r}{\sum_r a_r} \binom{\sum_r a_r}{a_0, \dots, a_{k-1}}$
-(`1` when $\sum_r a_r = 0$, matching `\label{eq:cijn}` of `arXiv:2410.07922v1`). -/
+(`1` when $\sum_r a_r = 0$, matching `\label{eq:cijn}` of `arXiv:2410.07922v4`). -/
 @[expose]
 def chenLouckWeight {k : ℕ} (a : Fin k → ℕ) (j : Fin k) : ℕ :=
   let sumAll := ∑ r : Fin k, a r
@@ -713,7 +713,7 @@ private lemma sum_col_zero_eq_sum_Ici {k : ℕ} {R : Type*} [CommSemiring R]
       rw [show n - s.1 - 1 - i.1 = n + j.1 - i.1 - (j.1 + s.1 + 1) by omega])
 
 /-- Multinomial formula for the `(0, 0)` entry of `maneCompanion β ^ n`
-(`\label{eq:cijn}` at $i = j = 1$ of `arXiv:2410.07922v1`). -/
+(`\label{eq:cijn}` at $i = j = 1$ of `arXiv:2410.07922v4`). -/
 theorem maneCompanion_pow_zero_zero_eq_multinomial {k : ℕ} {R : Type*} [CommSemiring R]
     (hk : 0 < k) (β : Fin k → R) (n : ℕ) :
     (maneCompanion β ^ n) ⟨0, hk⟩ ⟨0, hk⟩ =
@@ -737,7 +737,7 @@ theorem maneCompanion_pow_zero_zero_eq_multinomial {k : ℕ} {R : Type*} [CommSe
       rw [show j0.1 = 0 from rfl, add_zero, Nat.sub_zero, ih (m + 1 - (r.1 + 1)) (by omega)]
 
 /-- General Chen--Louck entry formula for `maneCompanion β ^ n` over any commutative semiring `R`
-(`\label{eq:cijn}`, eq. (8.3) of `arXiv:2410.07922v1`): entries below the `n`-shifted diagonal
+(`\label{eq:cijn}`, eq. (8.3) of `arXiv:2410.07922v4`): entries below the `n`-shifted diagonal
 vanish (`n + j.1 < i.1`), entries on it equal `1` (`n + j.1 = i.1`), and entries above it equal
 the weighted multinomial sum with `chenLouckWeight`. -/
 theorem maneCompanion_pow_entry_eq_chenLouck {k : ℕ} {R : Type*} [CommSemiring R]
@@ -771,7 +771,7 @@ theorem maneCompanion_pow_entry_eq_chenLouck {k : ℕ} {R : Type*} [CommSemiring
         sum_weightedTuples_chenLouckWeight_step β j (by omega)]
       exact Finset.sum_congr rfl fun r _ ↦ by rw [maneCompanion_pow_zero_zero_eq_multinomial i.pos]
 
-/-- Chen--Louck multinomial entry formula (`\label{eq:cijn}`, eq. (8.3) of `arXiv:2410.07922v1`)
+/-- Chen--Louck multinomial entry formula (`\label{eq:cijn}`, eq. (8.3) of `arXiv:2410.07922v4`)
 over any characteristic-zero field `K` when `i.1 < n + j.1`. -/
 theorem maneCompanion_pow_entry_eq_chenLouck_field {k : ℕ} {K : Type*} [Field K] [CharZero K]
     (β : Fin k → K) (n : ℕ) (i j : Fin k) (hij : i.1 < n + j.1) :
@@ -789,7 +789,7 @@ end ChenLouckFormula
 
 section ErrataWitnesses
 
-/-- Concrete counterexample witnessing the index sign typo in line 781 of `arXiv:2410.07922v1`:
+/-- Concrete counterexample witnessing the index sign typo in line 781 of `arXiv:2410.07922v4`:
 at $k = 2$, $n = 2$, $\beta = (1, 2)$ over $\mathbb{Q}$, and $i = j = 1$ (0-based `0, 0`),
 the printed expression $W_{k-j}(n - k - i) = W_1(-1)$ evaluates to `1 / 2`, whereas
 $c_{1,1}^{(2)} = (C_2^2)_{0,0} = 3$. -/
@@ -819,7 +819,7 @@ theorem maneCompanion_column_index_typo_counterexample :
 
 /-- Concrete counterexample witnessing the missing index bound $n > i - j$ (`i.1 < n + j.1`) in
 Proposition 8.1 (`\label{thm:ident_cmpmtx}`, lines 782--790 of
-`arXiv:2410.07922v1`): for $k = 3$, $n = 1$, `i = ⟨2, _⟩`, `j = ⟨1, _⟩` over $\mathbb{Z}$, the
+`arXiv:2410.07922v4`): for $k = 3$, $n = 1$, `i = ⟨2, _⟩`, `j = ⟨1, _⟩` over $\mathbb{Z}$, the
 left-hand side equals `1` while the right-hand sum equals `0`. -/
 theorem prop8_1_missing_bound_counterexample (β : Fin 3 → ℤ) :
     (maneCompanion β ^ 1) (2 : Fin 3) (1 : Fin 3) = 1 ∧

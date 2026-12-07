@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rajarshi Saha, Naomi Sagan, Varun
    Srivastava, Andrea J. Goldsmith, Mert Pilanci, "Compressing Large Language Models using Low
-   Rank and Low Precision Decomposition", arXiv:2405.18886 (v1),
+   Rank and Low Precision Decomposition", arXiv:2405.18886 (v2),
    https://arxiv.org/abs/2405.18886. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,11 +31,11 @@ import TauCeti.Probability.Distributions.Affine
 Formalizes the column-recursive LDLQ quantizer with strictly upper-triangular feedback, its error
 identities, Fubini-adapted unbiasedness and orthogonality, the QuIP Frobenius expectation bound,
 the `η D ηᵀ` sorted-eigenvalue comparison, and the variance-scaled Marchenko–Pastur inverse-CDF
-and trailing-eigenvalue integral bounds for `arXiv:2405.18886v1`.
+and trailing-eigenvalue integral bounds for `arXiv:2405.18886v2`.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2405.18886v1`):
+* `main.tex` (`arXiv:2405.18886v2`):
   `\label{eq:LDLQ-update}` (lines 399--411), `\label{eq:quip_upper_bound}` (lines 594--597),
   `\label{eq:ldlq-error-in-terms-of-quantizer-error}` (lines 1722--1747),
   `\label{eq:upper_bound_eigenvalue_eta_D_eta.T}` (lines 1755--1760),
@@ -44,7 +44,7 @@ and trailing-eigenvalue integral bounds for `arXiv:2405.18886v1`.
 
 ## Formalization Notes
 
-* In `\label{eq:MP_upper_bound_trailing_singular_values}` (`arXiv:2405.18886v1`,
+* In `\label{eq:MP_upper_bound_trailing_singular_values}` (`arXiv:2405.18886v2`,
   `main.tex:1774-1776`), the trailing-eigenvalue bound
   `(Δ² / π) * (1 - k / n) * (n - k / 2)` holds at unit aspect ratio `γ = 1` (`n = d`,
   `mpTrailingTail_le_unit_aspect`), while for general aspect ratios `γ = n / d > 0` the universal

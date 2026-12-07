@@ -1,5 +1,7 @@
 # Bounds for Rainbow-uncommon Graphs (`arXiv:2403.04055`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Bounds for Rainbow-uncommon Graphs* by Blake Bates, Zhanar Berikkyzy,
 Nick Chiem, Gabriel Elvin, Risa Fines, Maja Lie, Hanna Mikulás, Isaac Reiter, and Kevin Zhou
 (`arXiv:2403.04055`, March 6, 2024).

@@ -18,7 +18,7 @@ public import Papers.arxiv_2406_15772.Examples
 
 This module formalizes the one-dimensional real-subspace, ray, zero-radius, interior/closure
 comparison, and concentric-interval examples from Sections 3 and 6 of Badra and Singh, *Center and
-radius of a subset of metric space* (`arXiv:2406.15772v1`), proved under standard Lean axioms.
+radius of a subset of metric space* (`arXiv:2406.15772v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -37,9 +37,9 @@ radius of a subset of metric space* (`arXiv:2406.15772v1`), proved under standar
 
 ## Source correspondence
 
-- `arXiv:2406.15772v1`, Section 3 (`\label{2.6}`, line 194, line 212, line 293, Remark at
+- `arXiv:2406.15772v2`, Section 3 (`\label{2.6}`, line 194, line 212, line 293, Remark at
   line 323).
-- `arXiv:2406.15772v1`, Section 6 (`\label{3.20}`, Remark at line 979).
+- `arXiv:2406.15772v2`, Section 6 (`\label{3.20}`, Remark at line 979).
 
 ## Formalization Notes
 

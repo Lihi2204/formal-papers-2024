@@ -1,5 +1,7 @@
 # A Characterization of Permutability of 2-Uniform Tolerances on Posets
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `arXiv:2402.09496` (submitted 2024-02-14) by Ivan Chajda and Helmut Länger. All definitions, lemmas, remarks, theorems, and concrete Hasse-diagram examples in the compiled manuscript (`main.tex`, Sections 1–4 and Figures 1–3) are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms or external megatheorems. Two minor source discrepancies—the missing $T \neq P^2$ (equivalently $|P| \neq 2$) hypothesis in Lemma 3.1(ii) on the 2-element antichain, and a missing square in the final summand $\{i, 1\}^2$ of $T$ in Example 4.2—are documented with a machine-checked counterexample and adjusted formulations in `## Formalization Notes`.
 
 ## Formalization Notes
@@ -49,7 +51,7 @@ posets"* (`arXiv:2402.09496`, `main.tex`).
 - **Title**: *A characterization of permutability of 2-uniform tolerances on posets*
 - **Author(s)**: Ivan Chajda, Helmut Länger
 - **Copyright**: Copyright © 2024 Ivan Chajda, Helmut Länger (retained under CC BY 4.0)
-- **Source**: https://arxiv.org/abs/2402.09496 (`arXiv:2402.09496`, 2024-02-14); arXiv math.CO (2024)
+- **Source**: https://arxiv.org/abs/2402.09496 (`arXiv:2402.09496v1`, 2024-02-14); arXiv math.CO (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), https://creativecommons.org/licenses/by/4.0/ (legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Pursuant to Section 5 of CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/legalcode), the original work is provided as-is without warranties of any kind.
 - **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2402_09496.lean`, `Papers/arxiv_2402_09496/Basic.lean`, `Papers/arxiv_2402_09496/MainTheorem.lean`, `Papers/arxiv_2402_09496/FiniteTolerances.lean`, `Papers/arxiv_2402_09496/Example1.lean`, `Papers/arxiv_2402_09496/Example2.lean`, `Papers/arxiv_2402_09496/Example3.lean`, and reusable poset tolerance infrastructure in `PaperLib/Order/Tolerance/Basic.lean`) and companion `README.md` form an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

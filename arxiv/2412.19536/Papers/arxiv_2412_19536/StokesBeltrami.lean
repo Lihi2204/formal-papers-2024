@@ -75,7 +75,7 @@ $\alpha$-Meridional Mappings of the Second Kind $(\alpha \in \mathbb{R})$"* (`ar
   $\breve{\gamma} > 0$.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open Laplacian Set Filter
@@ -87,13 +87,13 @@ private def coordCLM2' (i : Fin 2) : Vec2 →L[ℝ] ℝ := EuclideanSpace.proj i
 
 /-- Two-dimensional elliptic Euler–Poisson–Darboux (EPD) equation in meridian coordinates
 $q = (x_0, \rho)$: $\rho (\partial_0^2 g + \partial_1^2 g) - (\alpha - 1)\partial_1 g = 0$. -/
-def IsEllipticEPDOn (α : ℝ) (g : Vec2 → ℝ) (D : Set Vec2) : Prop :=
+@[expose] def IsEllipticEPDOn (α : ℝ) (g : Vec2 → ℝ) (D : Set Vec2) : Prop :=
   ∀ q ∈ D, q 1 * (partialDeriv 0 (partialDeriv 0 g) q + partialDeriv 1 (partialDeriv 1 g) q) -
     (α - 1) * partialDeriv 1 g q = 0
 
 /-- Conjugate Stokes stream equation in meridian coordinates $q = (x_0, \rho)$:
 $\rho (\partial_0^2 \hat{g} + \partial_1^2 \hat{g}) + (\alpha - 1)\partial_1 \hat{g} = 0$. -/
-def IsEllipticEPDOppositeOn (α : ℝ) (gHat : Vec2 → ℝ) (D : Set Vec2) : Prop :=
+@[expose] def IsEllipticEPDOppositeOn (α : ℝ) (gHat : Vec2 → ℝ) (D : Set Vec2) : Prop :=
   ∀ q ∈ D, q 1 * (partialDeriv 0 (partialDeriv 0 gHat) q +
       partialDeriv 1 (partialDeriv 1 gHat) q) + (α - 1) * partialDeriv 1 gHat q = 0
 
@@ -111,12 +111,12 @@ theorem isEllipticEPDOn_zero_iff (g gHat : Vec2 → ℝ) (D : Set Vec2) :
   constructor <;> refine forall₂_congr fun q _ ↦ ?_ <;> ring_nf
 
 /-- Pullback of an axisymmetric meridian function $g(x_0, \rho)$ to $\mathbb{R}^3$. -/
-def pullbackCyl (g : Vec2 → ℝ) (x : Vec3) : ℝ := g (vec2 (x 0) (cylRho x))
+@[expose] def pullbackCyl (g : Vec2 → ℝ) (x : Vec3) : ℝ := g (vec2 (x 0) (cylRho x))
 
 /-- Unfolding lemma for `pullbackCyl`. -/
 @[simp, grind =]
 theorem pullbackCyl_apply (g : Vec2 → ℝ) (x : Vec3) :
-    pullbackCyl g x = g (vec2 (x 0) (cylRho x)) := rfl
+    pullbackCyl g x = g (vec2 (x 0) (cylRho x)) := by rfl
 
 private lemma contDiffAt_cylRho {x : Vec3} (hx : 0 < cylRho x) : ContDiffAt ℝ 2 cylRho x := by
   have hsq_ne : x 1 ^ 2 + x 2 ^ 2 ≠ 0 := by rw [← cylRho_sq]; exact (sq_pos_of_pos hx).ne'
@@ -378,7 +378,7 @@ def axisymLevelFun (g : Vec2 → ℝ) (C : ℝ) (q : Vec2) : ℝ := g q - C
 /-- Unfolding lemma for `axisymLevelFun`. -/
 @[simp, grind =]
 theorem axisymLevelFun_apply (g : Vec2 → ℝ) (C : ℝ) (q : Vec2) :
-    axisymLevelFun g C q = g q - C := rfl
+    axisymLevelFun g C q = g q - C := by rfl
 
 /-- Meridian level set $\{q \in D \mid g_C(q) = 0\} = \{q \in D \mid g(q) = C\}$. -/
 def axisymLevelSurface (g : Vec2 → ℝ) (D : Set Vec2) (C : ℝ) : Set Vec2 :=
@@ -573,7 +573,7 @@ private lemma exists_axisymLevel_implicit_gen {g : Vec2 → ℝ} {q : Vec2} (hg 
   dsimp [Function.comp_def] at hs
   have hpair : pairCLM (s, hF_cd.implicitFunction one_ne_zero hinv s) =
       s • EuclideanSpace.single j 1 +
-        hF_cd.implicitFunction one_ne_zero hinv s • EuclideanSpace.single k 1 := rfl
+        hF_cd.implicitFunction one_ne_zero hinv s • EuclideanSpace.single k 1 := by rfl
   rw [axisymLevelFun_apply, ← hpair, hs, hq_u, sub_self]
 
 /-- Local Implicit Function Theorem existence for $g(x_0, \rho) = g(\breve{q})$ solved as
@@ -620,33 +620,34 @@ theorem exists_axisymLevel_implicit_rho {g : Vec2 → ℝ} {q : Vec2} (hg : Cont
 
 /-- Separated $x_0$-mode $\Xi_{\breve{\beta}}(x_0) = b_1 \cosh(\breve{\beta} x_0) +
 b_2 \sinh(\breve{\beta} x_0)$ for the elliptic EPD equation. -/
-def epdModeX0 (beta b₁ b₂ x₀ : ℝ) : ℝ := b₁ * Real.cosh (beta * x₀) + b₂ * Real.sinh (beta * x₀)
+@[expose] def epdModeX0 (beta b₁ b₂ x₀ : ℝ) : ℝ :=
+  b₁ * Real.cosh (beta * x₀) + b₂ * Real.sinh (beta * x₀)
 
 /-- Unfolding lemma for `epdModeX0`. -/
 theorem epdModeX0_def (beta b₁ b₂ x₀ : ℝ) :
-    epdModeX0 beta b₁ b₂ x₀ = b₁ * Real.cosh (beta * x₀) + b₂ * Real.sinh (beta * x₀) := rfl
+    epdModeX0 beta b₁ b₂ x₀ = b₁ * Real.cosh (beta * x₀) + b₂ * Real.sinh (beta * x₀) := by rfl
 
 /-- Separated $\rho$-mode
 $\Upsilon_{\breve{\beta}}(\rho) = \mathrm{Re}\!\left(\rho^{\alpha/2} \left(a_1 J_{\alpha/2}
 (\breve{\beta}\rho) + a_2 Y_{\alpha/2}(\breve{\beta}\rho)\right)\right)$. -/
-def epdModeRho (α beta a₁ a₂ rho : ℝ) : ℝ :=
+@[expose] def epdModeRho (α beta a₁ a₂ rho : ℝ) : ℝ :=
   (besselPowerModeℂ (α - 1) (beta : ℂ) (a₁ : ℂ) (a₂ : ℂ) rho).re
 
 /-- Unfolding lemma for `epdModeRho`. -/
 theorem epdModeRho_def (α beta a₁ a₂ rho : ℝ) :
     epdModeRho α beta a₁ a₂ rho =
-      (besselPowerModeℂ (α - 1) (beta : ℂ) (a₁ : ℂ) (a₂ : ℂ) rho).re := rfl
+      (besselPowerModeℂ (α - 1) (beta : ℂ) (a₁ : ℂ) (a₂ : ℂ) rho).re := by rfl
 
 /-- Separated Bessel–hyperbolic mode $g(x_0, \rho) = \Xi_{\breve{\beta}}(x_0)\,
 \Upsilon_{\breve{\beta}}(\rho)$ solving the elliptic EPD equation on $\{\rho > 0\}$ when
 $\breve{\beta} > 0$. -/
-def epdMode (α beta b₁ b₂ a₁ a₂ : ℝ) (q : Vec2) : ℝ :=
+@[expose] def epdMode (α beta b₁ b₂ a₁ a₂ : ℝ) (q : Vec2) : ℝ :=
   epdModeX0 beta b₁ b₂ (q 0) * epdModeRho α beta a₁ a₂ (q 1)
 
 /-- Unfolding lemma for `epdMode`. -/
 theorem epdMode_def (α beta b₁ b₂ a₁ a₂ : ℝ) (q : Vec2) :
     epdMode α beta b₁ b₂ a₁ a₂ q =
-      epdModeX0 beta b₁ b₂ (q 0) * epdModeRho α beta a₁ a₂ (q 1) := rfl
+      epdModeX0 beta b₁ b₂ (q 0) * epdModeRho α beta a₁ a₂ (q 1) := by rfl
 
 /-- Smoothness and 1D ODEs for `epdModeX0` and `epdModeRho`:
 $\Xi''(x_0) - \breve{\beta}^2 \Xi(x_0) = 0$ and
@@ -879,7 +880,7 @@ def epdModModeX0 (gamma b₁ b₂ x₀ : ℝ) : ℝ := b₁ * Real.cos (gamma * 
 /-- Unfolding lemma for `epdModModeX0`. -/
 @[simp, grind =]
 theorem epdModModeX0_def (gamma b₁ b₂ x₀ : ℝ) :
-    epdModModeX0 gamma b₁ b₂ x₀ = b₁ * Real.cos (gamma * x₀) + b₂ * Real.sin (gamma * x₀) := rfl
+    epdModModeX0 gamma b₁ b₂ x₀ = b₁ * Real.cos (gamma * x₀) + b₂ * Real.sin (gamma * x₀) := by rfl
 
 /-- Separated $\rho$-mode $\Upsilon_{\breve{\gamma}}(\rho) = \rho^{\alpha/2} \left(a_1
 I_{\alpha/2}(\breve{\gamma}\rho) + a_2 K_{\alpha/2}(\breve{\gamma}\rho)\right)$ via real
@@ -892,7 +893,7 @@ def epdModModeRho (α gamma a₁ a₂ rho : ℝ) : ℝ :=
 theorem epdModModeRho_def (α gamma a₁ a₂ rho : ℝ) :
     epdModModeRho α gamma a₁ a₂ rho =
       rho ^ (α / 2) * (a₁ * Real.besselI (α / 2) (gamma * rho) +
-        a₂ * Real.besselK (α / 2) (gamma * rho)) := rfl
+        a₂ * Real.besselK (α / 2) (gamma * rho)) := by rfl
 
 /-- Separated trigonometric–modified-Bessel mode $g(x_0, \rho) = \Xi_{\breve{\gamma}}(x_0)\,
 \Upsilon_{\breve{\gamma}}(\rho)$ solving the elliptic EPD equation on $\{\rho > 0\}$ when
@@ -904,7 +905,7 @@ def epdModMode (α gamma b₁ b₂ a₁ a₂ : ℝ) (q : Vec2) : ℝ :=
 @[simp, grind =]
 theorem epdModMode_def (α gamma b₁ b₂ a₁ a₂ : ℝ) (q : Vec2) :
     epdModMode α gamma b₁ b₂ a₁ a₂ q =
-      epdModModeX0 gamma b₁ b₂ (q 0) * epdModModeRho α gamma a₁ a₂ (q 1) := rfl
+      epdModModeX0 gamma b₁ b₂ (q 0) * epdModModeRho α gamma a₁ a₂ (q 1) := by rfl
 
 /-- Finite superposition of separated trigonometric–modified-Bessel EPD modes over `S : Finset ι`.
 -/
@@ -917,7 +918,7 @@ def epdModModeSum {ι : Type*} (α : ℝ) (gamma b₁ b₂ a₁ a₂ : ι → �
 theorem epdModModeSum_def {ι : Type*} (α : ℝ) (gamma b₁ b₂ a₁ a₂ : ι → ℝ) (S : Finset ι)
     (q : Vec2) :
     epdModModeSum α gamma b₁ b₂ a₁ a₂ S q =
-      ∑ k ∈ S, epdModMode α (gamma k) (b₁ k) (b₂ k) (a₁ k) (a₂ k) q := rfl
+      ∑ k ∈ S, epdModMode α (gamma k) (b₁ k) (b₂ k) (a₁ k) (a₂ k) q := by rfl
 
 private lemma contDiffAt_besselI_of_pos (ν : ℝ) {x : ℝ} (hx : 0 < x) :
     ContDiffAt ℝ 2 (Real.besselI ν) x := by
@@ -1231,6 +1232,14 @@ def IsStokesBeltramiPairOn (α : ℝ) (g gHat : Vec2 → ℝ) (D : Set Vec2) : P
   ∀ q ∈ D,
     q 1 ^ (-(α - 1)) * partialDeriv 0 g q = partialDeriv 1 gHat q ∧
       q 1 ^ (-(α - 1)) * partialDeriv 1 g q = -partialDeriv 0 gHat q
+
+/-- Unfolding lemma for `IsStokesBeltramiPairOn`. -/
+theorem isStokesBeltramiPairOn_def (α : ℝ) (g gHat : Vec2 → ℝ) (D : Set Vec2) :
+    IsStokesBeltramiPairOn α g gHat D ↔
+      ∀ q ∈ D,
+        q 1 ^ (-(α - 1)) * partialDeriv 0 g q = partialDeriv 1 gHat q ∧
+          q 1 ^ (-(α - 1)) * partialDeriv 1 g q = -partialDeriv 0 gHat q := by
+  exact Iff.rfl
 
 private lemma contDiffAt_coord1_rpow {c : ℝ} {q : Vec2} (hq1 : q 1 ≠ 0) :
     ContDiffAt ℝ 1 (fun y : Vec2 ↦ y 1 ^ c) q :=

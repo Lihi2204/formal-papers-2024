@@ -10,14 +10,17 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Analysis.Matrix.SingularSubspacePerturbation
+public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Data.Fin.Tuple.Sort
-public import Papers.arxiv_2403_00121.FrobeniusSVD
+public import PaperLib.Analysis.Matrix.SingularSubspacePerturbation
+public import PaperLib.LinearAlgebra.Matrix.GeneralizedInverse
+public import PaperLib.NumericalAnalysis.LinearAlgebra.LeastSquares
 
-import PaperLib.NumericalAnalysis.LinearAlgebra.LeastSquares
 import PaperLib.NumericalAnalysis.LinearAlgebra.SubspacePreconditioning
+import Papers.arxiv_2403_00121.FrobeniusSVD
 import TauCeti.Analysis.Matrix.EuclideanLin
 import TauCeti.Analysis.Matrix.Frobenius
+import TauCeti.Analysis.Matrix.SingularValues
 
 /-!
 # CVOD, Adaptive CVOD, and Partitioned CSSP Algorithms
@@ -42,7 +45,7 @@ Formalization of the column-partitioning and column-subset selection algorithms 
   sequential QR-orthogonalized `partitionedCSSP` (`\mathsf{PartitionedCSSP}`).
 -/
 
-@[expose] public section
+public section
 
 open scoped InnerProductSpace Matrix
 
@@ -66,12 +69,12 @@ def blockMatrix {m n k : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (part : Fin n →
 
 /-- Definitional expansion of `blockMatrix`. -/
 theorem blockMatrix_def {m n k : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (part : Fin n → Fin k)
-    (i : Fin k) : blockMatrix A part i = A.submatrix id Subtype.val := rfl
+    (i : Fin k) : blockMatrix A part i = A.submatrix id Subtype.val := by rfl
 
 @[simp, grind =]
 theorem blockMatrix_apply {m n k : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (part : Fin n → Fin k)
     (i : Fin k) (r : Fin m) (c : BlockCols part i) :
-    blockMatrix A part i r c = A r c.1 := rfl
+    blockMatrix A part i r c = A r c.1 := by rfl
 
 /-- Left matrix multiplication commutes with extracting a partition block `blockMatrix`. -/
 theorem mul_blockMatrix {p m n k : ℕ} (M : Matrix (Fin p) (Fin m) ℝ)
@@ -119,7 +122,7 @@ noncomputable def colResidualSq {m d : ℕ} (U : Matrix (Fin m) (Fin d) ℝ) (x 
 
 /-- Definitional expansion of `colResidualSq`. -/
 theorem colResidualSq_def {m d : ℕ} (U : Matrix (Fin m) (Fin d) ℝ) (x : Fin m → ℝ) :
-    colResidualSq U x = ∑ r : Fin m, ((1 - U * Uᵀ) *ᵥ x) r ^ 2 := rfl
+    colResidualSq U x = ∑ r : Fin m, ((1 - U * Uᵀ) *ᵥ x) r ^ 2 := by rfl
 
 /-- `colResidualSq` is always nonnegative. -/
 theorem colResidualSq_nonneg {m d : ℕ} (U : Matrix (Fin m) (Fin d) ℝ) (x : Fin m → ℝ) :
@@ -138,7 +141,7 @@ theorem cvodEnergy_def {m n k : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (part : Fin n → Fin k) (d : Fin k → ℕ)
     (U : (i : Fin k) → Matrix (Fin m) (Fin (d i)) ℝ) :
     cvodEnergy A part d U =
-      ∑ i : Fin k, ∑ j : BlockCols part i, colResidualSq (U i) (fun r ↦ A r j.1) := rfl
+      ∑ i : Fin k, ∑ j : BlockCols part i, colResidualSq (U i) (fun r ↦ A r j.1) := by rfl
 
 /-- `cvodEnergy` is always nonnegative. -/
 theorem cvodEnergy_nonneg {m n k : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
@@ -183,7 +186,7 @@ theorem findVoronoiSets_def {m n k : ℕ} (hk : 0 < k) (A : Matrix (Fin m) (Fin 
       have hex : ∃ idx : ℕ, ∃ h : idx < k, cost ⟨idx, h⟩ = mval := by
         obtain ⟨i, _, hi⟩ := Finset.exists_mem_eq_inf' ⟨⟨0, hk⟩, Finset.mem_univ _⟩ cost
         exact ⟨i.1, i.2, hi.symm⟩
-      ⟨Nat.find hex, (Nat.find_spec hex).1⟩ := rfl
+      ⟨Nat.find hex, (Nat.find_spec hex).1⟩ := by rfl
 
 /-- Optimality and smallest-index tie-breaking of `findVoronoiSets`. -/
 theorem findVoronoiSets_spec {m n k : ℕ} (hk : 0 < k) (A : Matrix (Fin m) (Fin n) ℝ)
@@ -244,7 +247,7 @@ theorem topLeftSingularBasis_def {m p : Type*} [Fintype m] [DecidableEq m]
     [Fintype p] [DecidableEq p] (M : Matrix m p ℝ)
     {d : ℕ} (hd : d ≤ Fintype.card m) :
     topLeftSingularBasis M hd =
-      Classical.choose (Matrix.exists_isTopLeftSingularBasis M hd) := rfl
+      Classical.choose (Matrix.exists_isTopLeftSingularBasis M hd) := by rfl
 
 /-- `topLeftSingularBasis M hd` satisfies `Matrix.IsTopLeftSingularBasis M d`. -/
 theorem topLeftSingularBasis_spec {m p : Type*} [Fintype m] [DecidableEq m]
@@ -264,13 +267,13 @@ noncomputable def updateCentroidsFixed {m n k : ℕ} (A : Matrix (Fin m) (Fin n)
 theorem updateCentroidsFixed_def {m n k : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (part : Fin n → Fin k) {d : Fin k → ℕ} (hd : ∀ i, d i ≤ m) :
     updateCentroidsFixed A part hd =
-      fun i ↦ topLeftSingularBasis (blockMatrix A part i) (by simpa using hd i) := rfl
+      fun i ↦ topLeftSingularBasis (blockMatrix A part i) (by simpa using hd i) := by rfl
 
 @[simp, grind =]
 theorem updateCentroidsFixed_apply {m n k : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (part : Fin n → Fin k) {d : Fin k → ℕ} (hd : ∀ i, d i ≤ m) (i : Fin k) :
     updateCentroidsFixed A part hd i =
-      topLeftSingularBasis (blockMatrix A part i) (by simpa using hd i) := rfl
+      topLeftSingularBasis (blockMatrix A part i) (by simpa using hd i) := by rfl
 
 /-- Each centroid returned by `updateCentroidsFixed` is a top-`d i` left singular basis of
 `blockMatrix A part i`. -/
@@ -324,7 +327,7 @@ noncomputable def cvodStep {m n k : ℕ} (hk : 0 < k) (A : Matrix (Fin m) (Fin n
 /-- Definitional expansion of `cvodStep`. -/
 theorem cvodStep_def {m n k : ℕ} (hk : 0 < k) (A : Matrix (Fin m) (Fin n) ℝ)
     {d : Fin k → ℕ} (hd : ∀ i, d i ≤ m) (part : Fin n → Fin k) :
-    cvodStep hk A hd part = findVoronoiSets hk A (updateCentroidsFixed A part hd) := rfl
+    cvodStep hk A hd part = findVoronoiSets hk A (updateCentroidsFixed A part hd) := by rfl
 
 /-- `iter` iterations of `\mathsf{CVOD}` starting from initial column partition `part₀`. -/
 noncomputable def cvodIter {m n k : ℕ} (hk : 0 < k) (A : Matrix (Fin m) (Fin n) ℝ)
@@ -334,12 +337,12 @@ noncomputable def cvodIter {m n k : ℕ} (hk : 0 < k) (A : Matrix (Fin m) (Fin n
 /-- Definitional expansion of `cvodIter`. -/
 theorem cvodIter_def {m n k : ℕ} (hk : 0 < k) (A : Matrix (Fin m) (Fin n) ℝ)
     {d : Fin k → ℕ} (hd : ∀ i, d i ≤ m) (part₀ : Fin n → Fin k) (iter : ℕ) :
-    cvodIter hk A hd part₀ iter = (cvodStep hk A hd)^[iter] part₀ := rfl
+    cvodIter hk A hd part₀ iter = (cvodStep hk A hd)^[iter] part₀ := by rfl
 
 @[simp]
 theorem cvodIter_zero {m n k : ℕ} (hk : 0 < k) (A : Matrix (Fin m) (Fin n) ℝ)
     {d : Fin k → ℕ} (hd : ∀ i, d i ≤ m) (part₀ : Fin n → Fin k) :
-    cvodIter hk A hd part₀ 0 = part₀ := rfl
+    cvodIter hk A hd part₀ 0 = part₀ := by rfl
 
 @[simp]
 theorem cvodIter_succ {m n k : ℕ} (hk : 0 < k) (A : Matrix (Fin m) (Fin n) ℝ)
@@ -374,6 +377,89 @@ theorem cvodEnergy_cvodIter_antitone {m n k : ℕ} (hk : 0 < k) (A : Matrix (Fin
     simpa [cvodIter, Function.iterate_succ_apply'] using
       cvodEnergy_cvodStep_le hk A (cvodIter hk A hd part₀ iter) hd
 
+/-- Energy `\mathcal{G}^{t+1}` recorded at iteration `t + 1` (`j = t + 1` in `\mathsf{CVOD}`)
+immediately after `UpdateCentroidsFixed` and `FindVoronoiSets`. -/
+noncomputable def cvodIterEnergy {m n k : ℕ} (hk : 0 < k) (A : Matrix (Fin m) (Fin n) ℝ)
+    {d : Fin k → ℕ} (hd : ∀ i, d i ≤ m) (part₀ : Fin n → Fin k) (t : ℕ) : ℝ :=
+  let part_prev := cvodIter hk A hd part₀ t
+  let U := updateCentroidsFixed A part_prev hd
+  cvodEnergy A (findVoronoiSets hk A U) d U
+
+/-- `cvodIterEnergy` is always nonnegative. -/
+theorem cvodIterEnergy_nonneg {m n k : ℕ} (hk : 0 < k) (A : Matrix (Fin m) (Fin n) ℝ)
+    {d : Fin k → ℕ} (hd : ∀ i, d i ≤ m) (part₀ : Fin n → Fin k) (t : ℕ) :
+    0 ≤ cvodIterEnergy hk A hd part₀ t :=
+  cvodEnergy_nonneg _ _ _ _
+
+/-- `cvodIterEnergy` is antitone across `\mathsf{CVOD}` iterations. -/
+theorem cvodIterEnergy_antitone {m n k : ℕ} (hk : 0 < k) (A : Matrix (Fin m) (Fin n) ℝ)
+    {d : Fin k → ℕ} (hd : ∀ i, d i ≤ m) (part₀ : Fin n → Fin k) :
+    Antitone (cvodIterEnergy hk A hd part₀) := by
+  refine antitone_nat_of_succ_le fun t ↦ ?_
+  let p₁ := cvodIter hk A hd part₀ (t + 1)
+  let U₁ := updateCentroidsFixed A (cvodIter hk A hd part₀ t) hd
+  let U₂ := updateCentroidsFixed A p₁ hd
+  have hU₁ : ∀ i, (U₁ i).IsOrthonormalCols :=
+    fun i ↦ (updateCentroidsFixed_isTopLeftSingularBasis A _ hd i).1
+  have hp₁ : findVoronoiSets hk A U₁ = p₁ := by
+    simp [p₁, U₁, cvodIter_succ, cvodStep]
+  calc cvodIterEnergy hk A hd part₀ (t + 1)
+      = cvodEnergy A (findVoronoiSets hk A U₂) d U₂ := rfl
+    _ ≤ cvodEnergy A p₁ d U₂ := cvodEnergy_findVoronoiSets_le hk A p₁ U₂
+    _ ≤ cvodEnergy A p₁ d U₁ := cvodEnergy_updateCentroidsFixed_le A p₁ hd U₁ hU₁
+    _ = cvodIterEnergy hk A hd part₀ t := by simp [cvodIterEnergy, hp₁, U₁]
+
+private lemma exists_tol_of_nonneg {E : ℕ → ℝ} (hE : ∀ t, 0 ≤ E t) {ε : ℝ} (hε : 0 < ε) :
+    ∃ t : ℕ, E t - E (t + 1) ≤ ε := by
+  by_contra hno
+  push Not at hno
+  have hbound : ∀ t : ℕ, E t ≤ E 0 - (t : ℝ) * ε := by
+    intro t
+    induction t with
+    | zero => simp
+    | succ t ih => have ht := hno t; push_cast; linarith
+  obtain ⟨N, hN⟩ := exists_nat_gt (E 0 / ε)
+  have hlt : E 0 < (N : ℝ) * ε := (div_lt_iff₀ hε).mp hN
+  exact not_lt_of_ge (hE N) ((hbound N).trans_lt (sub_lt_zero.mpr hlt))
+
+/-- For every `ε > 0`, the `\mathsf{CVOD}` while-loop stopping condition `\Delta^{j-1} ≤ ε` is
+satisfied in finitely many steps. -/
+theorem cvod_exists_tol {m n k : ℕ} (hk : 0 < k) (A : Matrix (Fin m) (Fin n) ℝ)
+    {d : Fin k → ℕ} (hd : ∀ i, d i ≤ m) (part₀ : Fin n → Fin k)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∃ t : ℕ, cvodIterEnergy hk A hd part₀ t - cvodIterEnergy hk A hd part₀ (t + 1) ≤ ε :=
+  exists_tol_of_nonneg (cvodIterEnergy_nonneg hk A hd part₀) hε
+
+/-- Stopping iteration count of `\mathsf{CVOD}` under tolerance `ε > 0` (at least `2` iterations
+since `\Delta^1 = \Delta^0 = ε + 1 > ε`). -/
+noncomputable def cvodStopIter {m n k : ℕ} (hk : 0 < k) (A : Matrix (Fin m) (Fin n) ℝ)
+    {d : Fin k → ℕ} (hd : ∀ i, d i ≤ m) (part₀ : Fin n → Fin k)
+    {ε : ℝ} (hε : 0 < ε) : ℕ :=
+  Nat.find (cvod_exists_tol hk A hd part₀ hε) + 2
+
+/-- Full `\mathsf{CVOD}` algorithm with `\Delta^{j-1} > ε` while-loop termination. -/
+@[expose] noncomputable def cvod {m n k : ℕ} (hk : 0 < k) (A : Matrix (Fin m) (Fin n) ℝ)
+    {d : Fin k → ℕ} (hd : ∀ i, d i ≤ m) (part₀ : Fin n → Fin k)
+    {ε : ℝ} (hε : 0 < ε) : Fin n → Fin k :=
+  cvodIter hk A hd part₀ (cvodStopIter hk A hd part₀ hε)
+
+/-- Stopping specification of `cvod`: at least `2` iterations are executed, every prior step has
+energy drop `> ε`, and the final energy drop satisfies `≤ ε`. -/
+theorem cvod_tol_spec {m n k : ℕ} (hk : 0 < k) (A : Matrix (Fin m) (Fin n) ℝ)
+    {d : Fin k → ℕ} (hd : ∀ i, d i ≤ m) (part₀ : Fin n → Fin k)
+    {ε : ℝ} (hε : 0 < ε) :
+    2 ≤ cvodStopIter hk A hd part₀ hε ∧
+    (∀ t < cvodStopIter hk A hd part₀ hε - 2,
+      ε < cvodIterEnergy hk A hd part₀ t - cvodIterEnergy hk A hd part₀ (t + 1)) ∧
+    cvodIterEnergy hk A hd part₀ (cvodStopIter hk A hd part₀ hε - 2) -
+      cvodIterEnergy hk A hd part₀ (cvodStopIter hk A hd part₀ hε - 1) ≤ ε := by
+  let N := Nat.find (cvod_exists_tol hk A hd part₀ hε)
+  refine ⟨Nat.le_add_left 2 N, fun t ht ↦ ?_, ?_⟩
+  · exact not_le.mp
+      (Nat.find_min (cvod_exists_tol hk A hd part₀ hε) (by simpa [cvodStopIter] using ht))
+  · simpa [cvodStopIter, Nat.add_sub_cancel] using
+      Nat.find_spec (cvod_exists_tol hk A hd part₀ hε)
+
 end CVOD
 
 /-! ### Adaptive CVOD (`adaptCVOD`) -/
@@ -392,12 +478,12 @@ def blockDiagPartition {m n k : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
 theorem blockDiagPartition_def {m n k : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (part : Fin n → Fin k) :
     blockDiagPartition A part =
-      Matrix.of fun (i, r) j ↦ if part j = i then A r j else 0 := rfl
+      Matrix.of fun (i, r) j ↦ if part j = i then A r j else 0 := by rfl
 
 @[simp, grind =]
 theorem blockDiagPartition_apply {m n k : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (part : Fin n → Fin k) (i : Fin k) (r : Fin m) (j : Fin n) :
-    blockDiagPartition A part (i, r) j = if part j = i then A r j else 0 := rfl
+    blockDiagPartition A part (i, r) j = if part j = i then A r j else 0 := by rfl
 
 /-- Squared Frobenius norm of `\mathrm{diag}(V_1, \dots, V_k)` equals `‖A‖_F²`. -/
 theorem frobenius_norm_blockDiagPartition_sq {m n k : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
@@ -421,14 +507,14 @@ def blockDiagCentroids {m k : ℕ} (d : Fin k → ℕ)
 theorem blockDiagCentroids_def {m k : ℕ} (d : Fin k → ℕ)
     (U : (i : Fin k) → Matrix (Fin m) (Fin (d i)) ℝ) :
     blockDiagCentroids d U =
-      Matrix.of fun (i₁, r) ⟨i₂, c⟩ ↦ if h : i₁ = i₂ then U i₁ r (h ▸ c) else 0 := rfl
+      Matrix.of fun (i₁, r) ⟨i₂, c⟩ ↦ if h : i₁ = i₂ then U i₁ r (h ▸ c) else 0 := by rfl
 
 @[simp, grind =]
 theorem blockDiagCentroids_apply {m k : ℕ} (d : Fin k → ℕ)
     (U : (i : Fin k) → Matrix (Fin m) (Fin (d i)) ℝ)
     (i₁ : Fin k) (r : Fin m) (i₂ : Fin k) (c : Fin (d i₂)) :
     blockDiagCentroids d U (i₁, r) ⟨i₂, c⟩ =
-      if h : i₁ = i₂ then U i₁ r (h ▸ c) else 0 := rfl
+      if h : i₁ = i₂ then U i₁ r (h ▸ c) else 0 := by rfl
 
 /-- The global `\mathsf{adaptCVOD}` objective `‖\mathrm{diag}(V_i) - \Phi \mathrm{diag}(V_i)‖_F²`
 for `\Phi = \mathrm{diag}(U_i U_iᵀ)` equals `cvodEnergy A part d U`. -/
@@ -495,27 +581,22 @@ abbrev BlockSVIdx (m : ℕ) {n k : ℕ} (part : Fin n → Fin k) : Type :=
   Σ i : Fin k, Fin (min m (Fintype.card (BlockCols part i)))
 
 /-- Total number of block singular value slots `∑ i, min m n_i`. -/
-def totalBlockSVSlots (m : ℕ) {n k : ℕ} (part : Fin n → Fin k) : ℕ :=
+@[expose] def totalBlockSVSlots (m : ℕ) {n k : ℕ} (part : Fin n → Fin k) : ℕ :=
   Fintype.card (BlockSVIdx m part)
 
 /-- Definitional expansion of `totalBlockSVSlots`. -/
 theorem totalBlockSVSlots_def (m : ℕ) {n k : ℕ} (part : Fin n → Fin k) :
-    totalBlockSVSlots m part = Fintype.card (BlockSVIdx m part) := rfl
+    totalBlockSVSlots m part = Fintype.card (BlockSVIdx m part) := by rfl
 
 private lemma finrank_sup_le_add {E : Type*} [AddCommGroup E] [Module ℝ E]
     [FiniteDimensional ℝ E] (p q : Submodule ℝ E) :
     Module.finrank ℝ ↥(p ⊔ q) ≤ Module.finrank ℝ p + Module.finrank ℝ q := by
   let φ : (p × q) →ₗ[ℝ] E := p.subtype.coprod q.subtype
-  have hrange : LinearMap.range φ = p ⊔ q := by
-    refine le_antisymm ?_ (sup_le ?_ ?_)
-    · rintro _ ⟨⟨⟨x, hx⟩, ⟨y, hy⟩⟩, rfl⟩
-      exact Submodule.add_mem _ (Submodule.mem_sup_left hx) (Submodule.mem_sup_right hy)
-    · intro x hx
-      exact ⟨(⟨x, hx⟩, 0), by simp [φ]⟩
-    · intro y hy
-      exact ⟨(0, ⟨y, hy⟩), by simp [φ]⟩
-  calc Module.finrank ℝ ↥(p ⊔ q)
-      = Module.finrank ℝ (LinearMap.range φ) := by rw [hrange]
+  have hrange : LinearMap.range φ = p ⊔ q := le_antisymm
+    (by rintro _ ⟨⟨⟨x, hx⟩, ⟨y, hy⟩⟩, rfl⟩
+        exact Submodule.add_mem _ (Submodule.mem_sup_left hx) (Submodule.mem_sup_right hy))
+    (sup_le (fun x hx ↦ ⟨(⟨x, hx⟩, 0), by simp [φ]⟩) (fun y hy ↦ ⟨(0, ⟨y, hy⟩), by simp [φ]⟩))
+  calc Module.finrank ℝ ↥(p ⊔ q) = Module.finrank ℝ (LinearMap.range φ) := by rw [hrange]
     _ ≤ Module.finrank ℝ (p × q) := LinearMap.finrank_range_le φ
     _ = Module.finrank ℝ p + Module.finrank ℝ q := Module.finrank_prod
 
@@ -525,13 +606,10 @@ private lemma finrank_iSup_fin_le {E : Type*} [AddCommGroup E] [Module ℝ E]
   classical
   have hsup : (⨆ i : Fin k, S i) = Finset.univ.sup S :=
     le_antisymm (iSup_le fun i ↦ Finset.le_sup (Finset.mem_univ i))
-      (Finset.sup_le fun i _ ↦ le_iSup S i)
+      (Finset.sup_le fun _ _ ↦ le_iSup S _)
   rw [hsup]
   induction (Finset.univ : Finset (Fin k)) using Finset.induction_on with
-  | empty =>
-    have hbot : (∅ : Finset (Fin k)).sup S = ⊥ := rfl
-    rw [hbot, finrank_bot]
-    simp
+  | empty => have hbot : (∅ : Finset (Fin k)).sup S = ⊥ := rfl; simp [hbot]
   | @insert a s ha ih =>
     rw [Finset.sup_insert, Finset.sum_insert ha]
     exact (finrank_sup_le_add (S a) (s.sup S)).trans (Nat.add_le_add_left ih _)
@@ -603,7 +681,7 @@ theorem adaptClusterDims_def {m n k : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
       let e : Fin N ≃ BlockSVIdx m part := (Fintype.equivFin (BlockSVIdx m part)).symm
       let sv : Fin N → ℝ := fun p ↦ (blockMatrix A part (e p).1).singularValue (e p).2
       let perm : Equiv.Perm (Fin N) := Tuple.sortDesc sv
-      fun i ↦ (Finset.univ.filter fun t : Fin r ↦ (e (perm (Fin.castLE hr t))).1 = i).card :=
+      fun i ↦ (Finset.univ.filter fun t : Fin r ↦ (e (perm (Fin.castLE hr t))).1 = i).card := by
   rfl
 
 /-- `adaptClusterDims` sums to `r` and satisfies `adaptClusterDims A part hr i ≤ m` and
@@ -681,7 +759,7 @@ theorem updateCentroidsAdapt_def {m n k : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
       let U : (s : Fin k_tilde) → Matrix (Fin m) (Fin (d_tilde s)) ℝ :=
         fun s ↦ topLeftSingularBasis (blockMatrix A part (active s))
           (by simpa using (adaptClusterDims_spec A part hr).2.1 (active s))
-      ⟨k_tilde, ⟨active, d_tilde, U⟩⟩ := rfl
+      ⟨k_tilde, ⟨active, d_tilde, U⟩⟩ := by rfl
 
 /-- Every active cluster dimension returned by `updateCentroidsAdapt` is strictly positive. -/
 theorem updateCentroidsAdapt_dim_pos {m n k : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
@@ -721,9 +799,19 @@ theorem updateCentroidsAdapt_pos {m n k : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     Finset.sum_eq_zero fun i _ ↦ hzero i
   omega
 
+/-- Each centroid returned by `updateCentroidsAdapt` is a top-`d_tilde s` left singular basis
+of its active cluster block. -/
+theorem updateCentroidsAdapt_isTopLeftSingularBasis {m n k : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
+    (part : Fin n → Fin k) {r : ℕ} (hr : r ≤ totalBlockSVSlots m part)
+    (s : Fin (updateCentroidsAdapt A part hr).1) :
+    Matrix.IsTopLeftSingularBasis (blockMatrix A part ((updateCentroidsAdapt A part hr).2.1 s))
+      ((updateCentroidsAdapt A part hr).2.2.1 s)
+      ((updateCentroidsAdapt A part hr).2.2.2 s) :=
+  topLeftSingularBasis_spec _ (by simpa using updateCentroidsAdapt_dim_le A part hr s)
+
 /-- One step of `\mathsf{adaptCVOD}`: runs `updateCentroidsAdapt` and reassigns all columns of `A`
 to the surviving active centroids via `findVoronoiSets`. -/
-noncomputable def adaptCvodStep {m n k : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
+@[expose] noncomputable def adaptCvodStep {m n k : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (part : Fin n → Fin k) {r : ℕ} (hr_pos : 0 < r) (hr : r ≤ totalBlockSVSlots m part) :
     Σ (k_tilde : ℕ), (Fin n → Fin k_tilde) × (Fin k_tilde → ℕ) :=
   let res := updateCentroidsAdapt A part hr
@@ -742,7 +830,269 @@ theorem adaptCvodStep_def {m n k : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
       let d_tilde := res.2.2.1
       let U := res.2.2.2
       have hk_pos : 0 < k_tilde := updateCentroidsAdapt_pos A part hr_pos hr
-      ⟨k_tilde, findVoronoiSets hk_pos A U, d_tilde⟩ := rfl
+      ⟨k_tilde, findVoronoiSets hk_pos A U, d_tilde⟩ := by rfl
+
+/-- Single state transition for multi-step `\mathsf{adaptCVOD}` on variable-cluster partitions. -/
+noncomputable def adaptCvodNext {m n r : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
+    (hr_pos : 0 < r) (hrA : r ≤ A.rank) (s : Σ k : ℕ, Fin n → Fin k) :
+    Σ k : ℕ, Fin n → Fin k :=
+  let step := adaptCvodStep A s.2 hr_pos (le_trans hrA (rank_le_totalBlockSVSlots A s.2))
+  ⟨step.1, step.2.1⟩
+
+/-- `iter` iterations of `\mathsf{adaptCVOD}` starting from initial partition `part₀`. -/
+noncomputable def adaptCvodIter {m n r k₀ : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
+    (hr_pos : 0 < r) (hrA : r ≤ A.rank) (part₀ : Fin n → Fin k₀) (iter : ℕ) :
+    Σ k : ℕ, Fin n → Fin k :=
+  (adaptCvodNext A hr_pos hrA)^[iter] ⟨k₀, part₀⟩
+
+@[simp]
+theorem adaptCvodIter_zero {m n r k₀ : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
+    (hr_pos : 0 < r) (hrA : r ≤ A.rank) (part₀ : Fin n → Fin k₀) :
+    adaptCvodIter A hr_pos hrA part₀ 0 = ⟨k₀, part₀⟩ := by rfl
+
+@[simp]
+theorem adaptCvodIter_succ {m n r k₀ : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
+    (hr_pos : 0 < r) (hrA : r ≤ A.rank) (part₀ : Fin n → Fin k₀) (iter : ℕ) :
+    adaptCvodIter A hr_pos hrA part₀ (iter + 1) =
+      adaptCvodNext A hr_pos hrA (adaptCvodIter A hr_pos hrA part₀ iter) :=
+  Function.iterate_succ_apply' (adaptCvodNext A hr_pos hrA) iter ⟨k₀, part₀⟩
+
+/-- Active cluster count, partition, and adaptive centroid dimensions after `iter + 1` steps of
+`\mathsf{adaptCVOD}` starting from `part₀`. -/
+noncomputable def adaptCvodResult {m n r k₀ : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
+    (hr_pos : 0 < r) (hrA : r ≤ A.rank) (part₀ : Fin n → Fin k₀) (iter : ℕ) :
+    Σ (k_tilde : ℕ), (Fin n → Fin k_tilde) × (Fin k_tilde → ℕ) :=
+  let prev := adaptCvodIter A hr_pos hrA part₀ iter
+  adaptCvodStep A prev.2 hr_pos (le_trans hrA (rank_le_totalBlockSVSlots A prev.2))
+
+theorem adaptCvodResult_pos {m n r k₀ : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
+    (hr_pos : 0 < r) (hrA : r ≤ A.rank) (part₀ : Fin n → Fin k₀) (iter : ℕ) :
+    0 < (adaptCvodResult A hr_pos hrA part₀ iter).1 :=
+  let prev := adaptCvodIter A hr_pos hrA part₀ iter
+  updateCentroidsAdapt_pos A prev.2 hr_pos (le_trans hrA (rank_le_totalBlockSVSlots A prev.2))
+
+theorem adaptCvodResult_dim_pos {m n r k₀ : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
+    (hr_pos : 0 < r) (hrA : r ≤ A.rank) (part₀ : Fin n → Fin k₀) (iter : ℕ)
+    (s : Fin (adaptCvodResult A hr_pos hrA part₀ iter).1) :
+    0 < (adaptCvodResult A hr_pos hrA part₀ iter).2.2 s :=
+  let prev := adaptCvodIter A hr_pos hrA part₀ iter
+  updateCentroidsAdapt_dim_pos A prev.2 (le_trans hrA (rank_le_totalBlockSVSlots A prev.2)) s
+
+theorem adaptCvodResult_dim_le {m n r k₀ : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
+    (hr_pos : 0 < r) (hrA : r ≤ A.rank) (part₀ : Fin n → Fin k₀) (iter : ℕ)
+    (s : Fin (adaptCvodResult A hr_pos hrA part₀ iter).1) :
+    (adaptCvodResult A hr_pos hrA part₀ iter).2.2 s ≤ m :=
+  let prev := adaptCvodIter A hr_pos hrA part₀ iter
+  updateCentroidsAdapt_dim_le A prev.2 (le_trans hrA (rank_le_totalBlockSVSlots A prev.2)) s
+
+theorem adaptCvodResult_dim_sum {m n r k₀ : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
+    (hr_pos : 0 < r) (hrA : r ≤ A.rank) (part₀ : Fin n → Fin k₀) (iter : ℕ) :
+    ∑ s : Fin (adaptCvodResult A hr_pos hrA part₀ iter).1,
+      (adaptCvodResult A hr_pos hrA part₀ iter).2.2 s = r := by
+  classical
+  let part := (adaptCvodIter A hr_pos hrA part₀ iter).2
+  let hr_slots := le_trans hrA (rank_le_totalBlockSVSlots A part)
+  let d := adaptClusterDims A part hr_slots
+  let e := (Fintype.equivFin {i // 0 < d i}).symm
+  have h1 : (∑ s : Fin (Fintype.card {i // 0 < d i}), d (e s).1) =
+      ∑ i : {i // 0 < d i}, d i.1 :=
+    Equiv.sum_comp e (fun i : {i // 0 < d i} ↦ d i.1)
+  have h2 : (∑ i : {i // 0 < d i}, d i.1) = ∑ i, d i := by
+    rw [← Finset.sum_filter_add_sum_filter_not Finset.univ (fun i ↦ 0 < d i) d]
+    have hzero : ∑ i ∈ Finset.univ.filter (fun i ↦ ¬ 0 < d i), d i = 0 :=
+      Finset.sum_eq_zero fun i hi ↦ Nat.eq_zero_of_not_pos (Finset.mem_filter.mp hi).2
+    rw [hzero, add_zero, ← Finset.sum_coe_sort (Finset.univ.filter fun i ↦ 0 < d i)]
+    exact Fintype.sum_equiv (Equiv.subtypeEquivRight fun i ↦ by simp) _ _ fun _ ↦ rfl
+  exact h1.trans (h2.trans (adaptClusterDims_spec A part hr_slots).1)
+
+/-- One-step energy functional `\mathcal{G}_1` evaluated on an arbitrary `(k, part)` state of
+`\mathsf{adaptCVOD}`. -/
+noncomputable def adaptCvodStateEnergy {m n r : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
+    (hr_pos : 0 < r) (hrA : r ≤ A.rank) (state : Σ k : ℕ, Fin n → Fin k) : ℝ :=
+  let hr_slots := le_trans hrA (rank_le_totalBlockSVSlots A state.2)
+  let res := updateCentroidsAdapt A state.2 hr_slots
+  let hk_pos : 0 < res.1 := updateCentroidsAdapt_pos A state.2 hr_pos hr_slots
+  cvodEnergy A (findVoronoiSets hk_pos A res.2.2.2) res.2.2.1 res.2.2.2
+
+/-- Energy `\mathcal{G}^{t+1}` recorded at iteration `t + 1` of `\mathsf{adaptCVOD}`. -/
+noncomputable def adaptCvodIterEnergy {m n r k₀ : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
+    (hr_pos : 0 < r) (hrA : r ≤ A.rank) (part₀ : Fin n → Fin k₀) (t : ℕ) : ℝ :=
+  adaptCvodStateEnergy A hr_pos hrA (adaptCvodIter A hr_pos hrA part₀ t)
+
+theorem adaptCvodIterEnergy_nonneg {m n r k₀ : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
+    (hr_pos : 0 < r) (hrA : r ≤ A.rank) (part₀ : Fin n → Fin k₀) (t : ℕ) :
+    0 ≤ adaptCvodIterEnergy A hr_pos hrA part₀ t :=
+  cvodEnergy_nonneg _ _ _ _
+
+private lemma colResidualSq_congr_index {m k : ℕ} {d : Fin k → ℕ}
+    (U : (i : Fin k) → Matrix (Fin m) (Fin (d i)) ℝ) {i j : Fin k} (h : i = j)
+    (x : Fin m → ℝ) : colResidualSq (U i) x = colResidualSq (U j) x := by subst h; rfl
+
+private lemma colResidualSq_le_sum_sq {m c : ℕ} {W : Matrix (Fin m) (Fin c) ℝ}
+    (hW : W.IsOrthonormalCols) (x : Fin m → ℝ) :
+    colResidualSq W x ≤ ∑ row : Fin m, (x row) ^ 2 := by
+  open Matrix.Norms.Frobenius in
+  let M : Matrix (Fin m) (Fin 1) ℝ := Matrix.of fun row _ ↦ x row
+  have hpy := frobenius_norm_sq_pythagoras_of_isOrthonormalCols hW M
+  have h1 : ‖(1 - W * Wᵀ) * M‖ ^ 2 = colResidualSq W x := by
+    rw [frobenius_norm_sq_eq_sum_sq]
+    simp [colResidualSq, M, Matrix.mul_apply, Matrix.mulVec, dotProduct]
+  have h2 : ‖M‖ ^ 2 = ∑ row : Fin m, (x row) ^ 2 := by rw [frobenius_norm_sq_eq_sum_sq]; simp [M]
+  linarith [sq_nonneg ‖W * Wᵀ * M‖]
+
+/-- `\mathsf{UpdateCentroidsAdapt}` minimizes `cvodEnergy` over all centroid dimension
+allocations summing to `r` and all orthonormal-column centroid families. -/
+theorem cvodEnergy_updateCentroidsAdapt_le {m n k r : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
+    (part : Fin n → Fin k) (hr : r ≤ totalBlockSVSlots m part)
+    (d : Fin k → ℕ) (hd_sum : ∑ i : Fin k, d i = r)
+    (W : (i : Fin k) → Matrix (Fin m) (Fin (d i)) ℝ) (hW : ∀ i, (W i).IsOrthonormalCols) :
+    let d' := adaptClusterDims A part hr
+    let U' : (i : Fin k) → Matrix (Fin m) (Fin (d' i)) ℝ :=
+      fun i ↦ topLeftSingularBasis (blockMatrix A part i)
+        (by simpa using (adaptClusterDims_spec A part hr).2.1 i)
+    cvodEnergy A part d' U' ≤ cvodEnergy A part d W := by
+  classical
+  intro d' U'
+  have henergy : ∀ (d₀ : Fin k → ℕ) (W₀ : (i : Fin k) → Matrix (Fin m) (Fin (d₀ i)) ℝ),
+      (∀ i, (W₀ i).IsOrthonormalCols) →
+      cvodEnergy A part d₀ W₀ =
+        ∑ i : Fin k, ‖blockMatrix A part i‖ ^ 2 -
+          ∑ i : Fin k, ‖(W₀ i)ᵀ * blockMatrix A part i‖ ^ 2 := by
+    intro d₀ W₀ hW₀
+    rw [cvodEnergy_eq_sum_frobenius_norm_sq, ← Finset.sum_sub_distrib]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    have hpy := frobenius_norm_sq_pythagoras_of_isOrthonormalCols (hW₀ i) (blockMatrix A part i)
+    have hmul : ‖W₀ i * (W₀ i)ᵀ * blockMatrix A part i‖ = ‖(W₀ i)ᵀ * blockMatrix A part i‖ := by
+      rw [Matrix.mul_assoc]; exact (hW₀ i).frobenius_norm_mul_left_eq _
+    rw [hmul] at hpy; linarith
+  rw [henergy d' U' (fun i ↦ (topLeftSingularBasis_spec _ _).1), henergy d W hW]
+  let N := totalBlockSVSlots m part
+  let e : Fin N ≃ BlockSVIdx m part := (Fintype.equivFin (BlockSVIdx m part)).symm
+  let sv : Fin N → ℝ := fun q ↦ (blockMatrix A part (e q).1).singularValue (e q).2
+  let perm : Equiv.Perm (Fin N) := Tuple.sortDesc sv
+  have hle := block_orthonormal_proj_energy_le_top_sv (blockMatrix A part) e perm
+    (Tuple.antitone_sortDesc sv) hr d hd_sum W hW d' (fun _ ↦ rfl)
+    (fun i ↦ le_min ((adaptClusterDims_spec A part hr).2.1 i)
+      ((adaptClusterDims_spec A part hr).2.2 i))
+    U' (fun i ↦ topLeftSingularBasis_spec _ _)
+  linarith
+
+private lemma cvodEnergy_adaptStep_part_le {m n k r : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
+    (part : Fin n → Fin k) (hr_pos : 0 < r) (hr : r ≤ totalBlockSVSlots m part) :
+    let res := updateCentroidsAdapt A part hr
+    let hk : 0 < res.1 := updateCentroidsAdapt_pos A part hr_pos hr
+    let d_all := adaptClusterDims A part hr
+    let U_all : (i : Fin k) → Matrix (Fin m) (Fin (d_all i)) ℝ := fun i ↦
+      topLeftSingularBasis (blockMatrix A part i)
+        (by simpa using (adaptClusterDims_spec A part hr).2.1 i)
+    cvodEnergy A (findVoronoiSets hk A res.2.2.2) res.2.2.1 res.2.2.2 ≤
+      cvodEnergy A part d_all U_all := by
+  classical
+  intro res hk d_all U_all
+  have hsum_eq : ∀ {k' : ℕ} (part' : Fin n → Fin k') (d' : Fin k' → ℕ)
+      (U' : (s : Fin k') → Matrix (Fin m) (Fin (d' s)) ℝ),
+      cvodEnergy A part' d' U' =
+        ∑ j : Fin n, colResidualSq (U' (part' j)) (fun row ↦ A row j) := by
+    intro k' part' d' U'
+    rw [cvodEnergy_def, ← Finset.sum_fiberwise_of_maps_to (s := Finset.univ) (t := Finset.univ)
+      (g := part') (fun _ _ ↦ Finset.mem_univ _)]
+    refine Finset.sum_congr rfl fun s _ ↦ Finset.sum_bij (fun (c : BlockCols part' s) _ ↦ c.1)
+      (fun c _ ↦ Finset.mem_filter.mpr ⟨Finset.mem_univ _, c.2⟩) (fun _ _ _ _ h ↦ Subtype.ext h)
+      (fun j hj ↦ ⟨⟨j, (Finset.mem_filter.mp hj).2⟩, Finset.mem_univ _, rfl⟩)
+      (fun c _ ↦ by rw [c.2])
+  rw [hsum_eq, hsum_eq]
+  refine Finset.sum_le_sum fun j _ ↦ ?_
+  by_cases hpos : 0 < d_all (part j)
+  · let e := Fintype.equivFin {i : Fin k // 0 < d_all i}
+    let s₀ : Fin res.1 := e ⟨part j, hpos⟩
+    have hs₀ : (e.symm s₀).1 = part j := congrArg Subtype.val (Equiv.symm_apply_apply e _)
+    have hUeq : colResidualSq (res.2.2.2 s₀) (fun row ↦ A row j) =
+        colResidualSq (U_all (part j)) (fun row ↦ A row j) :=
+      colResidualSq_congr_index U_all hs₀ _
+    exact ((findVoronoiSets_spec hk A res.2.2.2 j).1 s₀).trans_eq hUeq
+  · have h0 : d_all (part j) = 0 := Nat.eq_zero_of_not_pos hpos
+    let s₀ : Fin res.1 := ⟨0, hk⟩
+    have hle_x := colResidualSq_le_sum_sq
+      (updateCentroidsAdapt_isTopLeftSingularBasis A part hr s₀).1 (fun row ↦ A row j)
+    have heq_0 : colResidualSq (U_all (part j)) (fun row ↦ A row j) =
+        ∑ row : Fin m, (A row j) ^ 2 := by
+      simp only [colResidualSq]
+      refine Finset.sum_congr rfl fun row _ ↦ ?_
+      have hmul0 : (U_all (part j) * (U_all (part j))ᵀ) = 0 := by
+        ext a b; simp [Matrix.mul_apply, h0]
+      simp [hmul0]
+    exact ((findVoronoiSets_spec hk A res.2.2.2 j).1 s₀).trans (hle_x.trans_eq heq_0.symm)
+
+/-- One iteration of `\mathsf{adaptCVOD}` never increases `adaptCvodIterEnergy`. -/
+theorem cvodEnergy_adaptCvodStep_le {m n r k₀ : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
+    (hr_pos : 0 < r) (hrA : r ≤ A.rank) (part₀ : Fin n → Fin k₀) (t : ℕ) :
+    adaptCvodIterEnergy A hr_pos hrA part₀ (t + 1) ≤
+      adaptCvodIterEnergy A hr_pos hrA part₀ t := by
+  let prev := adaptCvodIter A hr_pos hrA part₀ t
+  let hr_s0 := le_trans hrA (rank_le_totalBlockSVSlots A prev.2)
+  let res0 := updateCentroidsAdapt A prev.2 hr_s0
+  let hk0 : 0 < res0.1 := updateCentroidsAdapt_pos A prev.2 hr_pos hr_s0
+  let p₁ := findVoronoiSets hk0 A res0.2.2.2
+  let hr_s1 := le_trans hrA (rank_le_totalBlockSVSlots A p₁)
+  have hU0 : ∀ i, (res0.2.2.2 i).IsOrthonormalCols := fun i ↦
+    (updateCentroidsAdapt_isTopLeftSingularBasis A prev.2 hr_s0 i).1
+  have hsum0 : ∑ i : Fin res0.1, res0.2.2.1 i = r :=
+    adaptCvodResult_dim_sum A hr_pos hrA part₀ t
+  have hopt := cvodEnergy_updateCentroidsAdapt_le A p₁ hr_s1 res0.2.2.1 hsum0 res0.2.2.2 hU0
+  have hvor := cvodEnergy_adaptStep_part_le A p₁ hr_pos hr_s1
+  have hnext : adaptCvodIter A hr_pos hrA part₀ (t + 1) = ⟨res0.1, p₁⟩ :=
+    adaptCvodIter_succ A hr_pos hrA part₀ t
+  have he_succ : adaptCvodIterEnergy A hr_pos hrA part₀ (t + 1) =
+      adaptCvodStateEnergy A hr_pos hrA ⟨res0.1, p₁⟩ :=
+    congrArg (adaptCvodStateEnergy A hr_pos hrA) hnext
+  exact he_succ.trans_le (hvor.trans hopt)
+
+/-- Along `adaptCvodIter`, the energy sequence is antitone in the iteration index. -/
+theorem adaptCvodIterEnergy_antitone {m n r k₀ : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
+    (hr_pos : 0 < r) (hrA : r ≤ A.rank) (part₀ : Fin n → Fin k₀) :
+    Antitone (adaptCvodIterEnergy A hr_pos hrA part₀) :=
+  antitone_nat_of_succ_le (cvodEnergy_adaptCvodStep_le A hr_pos hrA part₀)
+
+/-- For every `ε > 0`, the `\mathsf{adaptCVOD}` while-loop stopping condition `\Delta^{j-1} ≤ ε`
+is satisfied in finitely many steps. -/
+theorem adaptCvod_exists_tol {m n r k₀ : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
+    (hr_pos : 0 < r) (hrA : r ≤ A.rank) (part₀ : Fin n → Fin k₀)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∃ t : ℕ, adaptCvodIterEnergy A hr_pos hrA part₀ t -
+      adaptCvodIterEnergy A hr_pos hrA part₀ (t + 1) ≤ ε :=
+  exists_tol_of_nonneg (adaptCvodIterEnergy_nonneg A hr_pos hrA part₀) hε
+
+/-- Stopping iteration count of `\mathsf{adaptCVOD}` under tolerance `ε > 0` (at least `2`
+iterations since `\Delta^1 = \Delta^0 = ε + 1 > ε`). -/
+noncomputable def adaptCvodStopIter {m n r k₀ : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
+    (hr_pos : 0 < r) (hrA : r ≤ A.rank) (part₀ : Fin n → Fin k₀)
+    {ε : ℝ} (hε : 0 < ε) : ℕ :=
+  Nat.find (adaptCvod_exists_tol A hr_pos hrA part₀ hε) + 2
+
+/-- Full `\mathsf{adaptCVOD}` algorithm with `\Delta^{j-1} > ε` while-loop termination. -/
+@[expose] noncomputable def adaptCvod {m n r k₀ : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
+    (hr_pos : 0 < r) (hrA : r ≤ A.rank) (part₀ : Fin n → Fin k₀)
+    {ε : ℝ} (hε : 0 < ε) :
+    Σ (k_tilde : ℕ), (Fin n → Fin k_tilde) × (Fin k_tilde → ℕ) :=
+  adaptCvodResult A hr_pos hrA part₀ (adaptCvodStopIter A hr_pos hrA part₀ hε - 1)
+
+/-- Stopping specification of `adaptCvod`: at least `2` iterations are executed, every prior step
+has energy drop `> ε`, and the final energy drop satisfies `≤ ε`. -/
+theorem adaptCvod_tol_spec {m n r k₀ : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
+    (hr_pos : 0 < r) (hrA : r ≤ A.rank) (part₀ : Fin n → Fin k₀)
+    {ε : ℝ} (hε : 0 < ε) :
+    2 ≤ adaptCvodStopIter A hr_pos hrA part₀ hε ∧
+    (∀ t < adaptCvodStopIter A hr_pos hrA part₀ hε - 2,
+      ε < adaptCvodIterEnergy A hr_pos hrA part₀ t -
+        adaptCvodIterEnergy A hr_pos hrA part₀ (t + 1)) ∧
+    adaptCvodIterEnergy A hr_pos hrA part₀ (adaptCvodStopIter A hr_pos hrA part₀ hε - 2) -
+      adaptCvodIterEnergy A hr_pos hrA part₀ (adaptCvodStopIter A hr_pos hrA part₀ hε - 1) ≤ ε := by
+  let N := Nat.find (adaptCvod_exists_tol A hr_pos hrA part₀ hε)
+  refine ⟨Nat.le_add_left 2 N, fun t ht ↦ ?_, ?_⟩
+  · exact not_le.mp (Nat.find_min (adaptCvod_exists_tol A hr_pos hrA part₀ hε)
+      (by simpa [adaptCvodStopIter] using ht))
+  · simpa [adaptCvodStopIter, Nat.add_sub_cancel] using
+      Nat.find_spec (adaptCvod_exists_tol A hr_pos hrA part₀ hε)
 
 end AdaptCVOD
 
@@ -784,27 +1134,22 @@ theorem exists_col_submatrix_rank_eq {m p : Type} [Finite m] [Fintype p]
       rw [← Matrix.rank_transpose B, Matrix.rank_eq_finrank_span_row]
     have h2 : Module.finrank ℝ (Submodule.span ℝ s) = fs.card := by
       have hindep_fs : LinearIndependent ℝ (fun x : fs ↦ (x : m → ℝ)) :=
-        hs_indep.comp (fun x : fs ↦ ⟨x.1, hfs_coe ▸ x.2⟩) fun a b hab ↦
-          Subtype.ext (Subtype.mk.inj hab)
-      have hrange : Set.range (fun x : fs ↦ (x : m → ℝ)) = s := by
-        ext v; simp [← hfs_coe]
+        hs_indep.comp (fun x : fs ↦ ⟨x.1, hfs_coe ▸ x.2⟩) fun _ _ h ↦
+          Subtype.ext (Subtype.mk.inj h)
+      have hrange : Set.range (fun x : fs ↦ (x : m → ℝ)) = s := by ext v; simp [← hfs_coe]
       rw [← hrange, finrank_span_eq_card hindep_fs, Fintype.card_coe]
-    rw [← hs_span, h2] at h1
-    omega
-  let e : Fin fs.card ≃ fs :=
-    (finCongr (Fintype.card_coe fs).symm).trans (Fintype.equivFin fs).symm
+    rw [← hs_span, h2] at h1; omega
+  let e : Fin fs.card ≃ fs := (finCongr (Fintype.card_coe fs).symm).trans (Fintype.equivFin fs).symm
   let emb : Fin d → fs := fun t ↦ e (Fin.castLE hcard_ge t)
-  have hmem : ∀ t : Fin d, (emb t).1 ∈ Set.range Bᵀ.row := fun t ↦
-    hs_sub (hfs_coe ▸ (emb t).2)
+  have hmem : ∀ t : Fin d, (emb t).1 ∈ Set.range Bᵀ.row := fun t ↦ hs_sub (hfs_coe ▸ (emb t).2)
   let f : Fin d → p := fun t ↦ Classical.choose (hmem t)
   have hf_spec : ∀ t : Fin d, Bᵀ.row (f t) = (emb t).1 := fun t ↦ Classical.choose_spec (hmem t)
   have hindep : LinearIndependent ℝ (fun t : Fin d ↦ (B.submatrix id f)ᵀ.row t) := by
     have hrow : (fun t : Fin d ↦ (B.submatrix id f)ᵀ.row t) =
         fun t : Fin d ↦ ((⟨(emb t).1, hfs_coe ▸ (emb t).2⟩ : s) : m → ℝ) := by
-      ext t i
-      simp [Matrix.row_apply, Matrix.transpose_apply, Matrix.submatrix_apply, ← hf_spec t]
+      ext t i; simp [Matrix.row_apply, Matrix.transpose_apply, Matrix.submatrix_apply, ← hf_spec t]
     rw [hrow]
-    exact hs_indep.comp (fun t : Fin d ↦ ⟨(emb t).1, hfs_coe ▸ (emb t).2⟩) fun a b hab ↦
+    exact hs_indep.comp (fun t : Fin d ↦ ⟨(emb t).1, hfs_coe ▸ (emb t).2⟩) fun _ _ hab ↦
       Fin.castLE_injective hcard_ge (e.injective (Subtype.ext (Subtype.mk.inj hab)))
   refine ⟨f, ?_⟩
   rw [← Matrix.rank_transpose (B.submatrix id f), Matrix.rank_eq_finrank_span_row,
@@ -827,7 +1172,7 @@ theorem greedyCSSP_def {m p : Type} [Fintype m] [DecidableEq m] [Fintype p] [Dec
     greedyCSSP B d hd_card =
       if h : d ≤ B.rank then Classical.choose (exists_col_submatrix_rank_eq B h)
       else if hd0 : d = 0 then fun i ↦ Fin.elim0 (hd0 ▸ i)
-      else fun _ ↦ @Classical.arbitrary p (Fintype.card_pos_iff.mp (by omega)) := rfl
+      else fun _ ↦ @Classical.arbitrary p (Fintype.card_pos_iff.mp (by omega)) := by rfl
 
 /-- `greedyCSSP` satisfies `IsValidCSSPSelector`. -/
 theorem greedyCSSP_isValid : IsValidCSSPSelector greedyCSSP := by
@@ -845,7 +1190,7 @@ noncomputable def sortClusterPerm {m k : ℕ} {d : Fin k → ℕ}
 /-- Definitional expansion of `sortClusterPerm`. -/
 theorem sortClusterPerm_def {m k : ℕ} {d : Fin k → ℕ}
     (U : (i : Fin k) → Matrix (Fin m) (Fin (d i)) ℝ) :
-    sortClusterPerm U = Tuple.sort (fun i ↦ (U i).rank) := rfl
+    sortClusterPerm U = Tuple.sort (fun i ↦ (U i).rank) := by rfl
 
 /-- `sortClusterPerm U` orders cluster centroids by nondecreasing rank. -/
 theorem monotone_rank_sortClusterPerm {m k : ℕ} {d : Fin k → ℕ}
@@ -886,7 +1231,7 @@ theorem prefixStepIdx_zero {m n k : ℕ}
       Matrix m' p' ℝ → (d' : ℕ) → d' ≤ Fintype.card p' → (Fin d' → p'))
     (hd_card : ∀ i : Fin k, d i ≤ Fintype.card (BlockCols part i))
     (hs : 0 ≤ k) (idx : Σ t : Fin 0, Fin (d (σ ⟨t.1, Nat.lt_of_lt_of_le t.2 hs⟩))) :
-    prefixStepIdx A part d σ cssp hd_card 0 hs idx = Fin.elim0 idx.1 := rfl
+    prefixStepIdx A part d σ cssp hd_card 0 hs idx = Fin.elim0 idx.1 := by rfl
 
 @[simp]
 theorem prefixStepIdx_succ {m n k : ℕ}
@@ -909,7 +1254,7 @@ theorem prefixStepIdx_succ {m n k : ℕ}
           have hidx : (⟨t.1, Nat.lt_of_lt_of_le t.2 hs⟩ : Fin k) = ⟨s, hs⟩ := Fin.ext h
           rw [hidx]))).1
       else
-        prev ⟨⟨t.1, Nat.lt_of_le_of_ne (Nat.lt_succ_iff.mp t.2) h⟩, c⟩ := rfl
+        prev ⟨⟨t.1, Nat.lt_of_le_of_ne (Nat.lt_succ_iff.mp t.2) h⟩, c⟩ := by rfl
 
 /-- The accumulated column matrix `C_{<s}` after `s` steps of `\mathsf{PartitionedCSSP}`. -/
 noncomputable def partitionedCSSPPrevMatrix {m n k : ℕ}
@@ -931,7 +1276,7 @@ theorem partitionedCSSPPrevMatrix_def {m n k : ℕ}
     (hd_card : ∀ i : Fin k, d i ≤ Fintype.card (BlockCols part i))
     (s : ℕ) (hs : s ≤ k) :
     partitionedCSSPPrevMatrix A part d σ cssp hd_card s hs =
-      A.submatrix id (prefixStepIdx A part d σ cssp hd_card s hs) := rfl
+      A.submatrix id (prefixStepIdx A part d σ cssp hd_card s hs) := by rfl
 
 /-- The projected block `\tilde{V}_s = (I_m - C_{<s} C_{<s}⁺) V_{σ(s)}` at step `s < k` of
 `\mathsf{PartitionedCSSP}`. -/
@@ -957,7 +1302,7 @@ theorem partitionedCSSPProjectedBlock_def {m n k : ℕ}
     partitionedCSSPProjectedBlock A part d σ cssp hd_card s hs =
       (1 - partitionedCSSPPrevMatrix A part d σ cssp hd_card s (Nat.le_of_succ_le hs) *
         (partitionedCSSPPrevMatrix A part d σ cssp hd_card s (Nat.le_of_succ_le hs)).pinv) *
-        blockMatrix A part (σ ⟨s, hs⟩) := rfl
+        blockMatrix A part (σ ⟨s, hs⟩) := by rfl
 
 /-- Local block column selection `\mathcal{J}_s` at step `s < k` of
 `\mathsf{PartitionedCSSP}`. -/
@@ -982,7 +1327,7 @@ theorem partitionedCSSPLocalIdx_def {m n k : ℕ}
     (s : ℕ) (hs : s < k) :
     partitionedCSSPLocalIdx A part d σ cssp hd_card s hs =
       cssp (partitionedCSSPProjectedBlock A part d σ cssp hd_card s hs) (d (σ ⟨s, hs⟩))
-        (hd_card (σ ⟨s, hs⟩)) := rfl
+        (hd_card (σ ⟨s, hs⟩)) := by rfl
 
 /-- Local selected submatrix `C_{σ(s)} = V_{σ(s)}(:, \mathcal{J}_s)` at step `s < k`. -/
 noncomputable def partitionedCSSPLocalMatrix {m n k : ℕ}
@@ -1006,7 +1351,7 @@ theorem partitionedCSSPLocalMatrix_def {m n k : ℕ}
     (s : ℕ) (hs : s < k) :
     partitionedCSSPLocalMatrix A part d σ cssp hd_card s hs =
       (blockMatrix A part (σ ⟨s, hs⟩)).submatrix id
-        (partitionedCSSPLocalIdx A part d σ cssp hd_card s hs) := rfl
+        (partitionedCSSPLocalIdx A part d σ cssp hd_card s hs) := by rfl
 
 /-- Prefix entries of `partitionedCSSPPrevMatrix` at step `s + 1` agree with step `s`. -/
 theorem partitionedCSSPPrevMatrix_succ_castSucc {m n k : ℕ}
@@ -1060,7 +1405,7 @@ theorem partitionedCSSPIdx_def {m n k : ℕ}
       Matrix m' p' ℝ → (d' : ℕ) → d' ≤ Fintype.card p' → (Fin d' → p'))
     (idx : Σ s : Fin k, Fin (d (sortClusterPerm U s))) :
     partitionedCSSPIdx A part d hd_card U cssp idx =
-      prefixStepIdx A part d (sortClusterPerm U) cssp hd_card k le_rfl idx := rfl
+      prefixStepIdx A part d (sortClusterPerm U) cssp hd_card k le_rfl idx := by rfl
 
 /-- Algorithm `\mathsf{PartitionedCSSP}`: sorts clusters by `rank(U_i)` and sequentially selects
 `d_{σ(s)}` columns from each orthogonalized block `\tilde{V}_s`. -/
@@ -1081,7 +1426,7 @@ theorem partitionedCSSP_def {m n k : ℕ}
     (cssp : ∀ {m' p' : Type} [Fintype m'] [DecidableEq m'] [Fintype p'] [DecidableEq p'],
       Matrix m' p' ℝ → (d' : ℕ) → d' ≤ Fintype.card p' → (Fin d' → p')) :
     partitionedCSSP A part d hd_card U cssp =
-      A.submatrix id (partitionedCSSPIdx A part d hd_card U cssp) := rfl
+      A.submatrix id (partitionedCSSPIdx A part d hd_card U cssp) := by rfl
 
 /-- Full output of `\mathsf{PartitionedCSSP}` coincides with `partitionedCSSPPrevMatrix` after
 all `k` steps. -/
@@ -1092,7 +1437,7 @@ theorem partitionedCSSP_eq_prevMatrix {m n k : ℕ}
     (cssp : ∀ {m' p' : Type} [Fintype m'] [DecidableEq m'] [Fintype p'] [DecidableEq p'],
       Matrix m' p' ℝ → (d' : ℕ) → d' ≤ Fintype.card p' → (Fin d' → p')) :
     partitionedCSSP A part d hd_card U cssp =
-      partitionedCSSPPrevMatrix A part d (sortClusterPerm U) cssp hd_card k le_rfl :=
+      partitionedCSSPPrevMatrix A part d (sortClusterPerm U) cssp hd_card k le_rfl := by
   rfl
 
 /-- Each global column index selected by `\mathsf{PartitionedCSSP}` agrees with the corresponding
@@ -1106,21 +1451,17 @@ theorem partitionedCSSPIdx_eq_localIdx {m n k : ℕ}
     (s : Fin k) (c : Fin (d (sortClusterPerm U s))) :
     partitionedCSSPIdx A part d hd_card U cssp ⟨s, c⟩ =
       (partitionedCSSPLocalIdx A part d (sortClusterPerm U) cssp hd_card s.1 s.2 c).1 := by
-  revert c
-  set σ := sortClusterPerm U
-  intro c
+  revert c; set σ := sortClusterPerm U; intro c
   have hprefix_mono : ∀ {a b : ℕ} (ha : a ≤ k) (hb : b ≤ k) (hab : a ≤ b)
       (t : Fin a) (c' : Fin (d (σ ⟨t.1, Nat.lt_of_lt_of_le t.2 ha⟩))),
       prefixStepIdx A part d σ cssp hd_card b hb ⟨⟨t.1, Nat.lt_of_lt_of_le t.2 hab⟩, c'⟩ =
         prefixStepIdx A part d σ cssp hd_card a ha ⟨t, c'⟩ := by
-    intro a b ha hb hab
-    induction hab with
+    intro a b ha hb hab; induction hab with
     | refl => intro t' c'; rfl
     | @step b' hab' ih =>
       intro t' c'
       have hne : (⟨t'.1, Nat.lt_of_lt_of_le t'.2 (Nat.le_succ_of_le hab')⟩ : Fin (b' + 1)).1 ≠
-          b' := by
-        simpa using (Nat.lt_of_lt_of_le t'.2 hab').ne
+          b' := by simpa using (Nat.lt_of_lt_of_le t'.2 hab').ne
       simp only [prefixStepIdx, dite_eq_right hne]
       exact ih (Nat.le_of_succ_le hb) t' c'
   have htop : ∀ (s' : ℕ) (hs' : s' < k) (c' : Fin (d (σ ⟨s', hs'⟩))),
@@ -1129,12 +1470,7 @@ theorem partitionedCSSPIdx_eq_localIdx {m n k : ℕ}
     intro s' hs' c'
     simp [prefixStepIdx, partitionedCSSPLocalIdx, partitionedCSSPProjectedBlock,
       partitionedCSSPPrevMatrix]
-  have h1 : prefixStepIdx A part d σ cssp hd_card k le_rfl ⟨s, c⟩ =
-      prefixStepIdx A part d σ cssp hd_card (s.1 + 1) s.2
-        ⟨⟨s.1, Nat.lt_succ_self s.1⟩, c⟩ :=
-    hprefix_mono s.2 le_rfl s.2 ⟨s.1, Nat.lt_succ_self s.1⟩ c
-  dsimp only [partitionedCSSPIdx]
-  exact h1.trans (htop s.1 s.2 c)
+  exact (hprefix_mono s.2 le_rfl s.2 ⟨s.1, Nat.lt_succ_self s.1⟩ c).trans (htop s.1 s.2 c)
 
 /-- Every local selected matrix `C_{σ(s)}` is a column submatrix of the full output `C` of
 `\mathsf{PartitionedCSSP}`. -/
@@ -1148,8 +1484,7 @@ theorem partitionedCSSPLocalMatrix_eq_submatrix {m n k : ℕ}
     ∃ f : Fin (d (sortClusterPerm U s)) → Σ t : Fin k, Fin (d (sortClusterPerm U t)),
       partitionedCSSPLocalMatrix A part d (sortClusterPerm U) cssp hd_card s.1 s.2 =
         (partitionedCSSP A part d hd_card U cssp).submatrix id f := by
-  refine ⟨fun c ↦ ⟨s, c⟩, ?_⟩
-  ext r c
+  refine ⟨fun c ↦ ⟨s, c⟩, ?_⟩; ext r c
   simp only [partitionedCSSPLocalMatrix, blockMatrix_apply, Matrix.submatrix_apply, id_eq,
     partitionedCSSP]
   rw [partitionedCSSPIdx_eq_localIdx]

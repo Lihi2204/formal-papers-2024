@@ -49,21 +49,21 @@ lines 137–173).
 
 ## Source correspondence
 
-- **Section 1, line 137 (`\label{optchrombd}`, `k = 1`)**: `isP2P3GemFree_bot_fin`,
+- **Section 1, Corollary 2 (line 137, `k = 1`)**: `isP2P3GemFree_bot_fin`,
   `cliqueNum_bot_fin`, `chromaticNumber_bot_fin_eq_optChiBound`.
-- **Section 1, line 137 (`\label{optchrombd}`, `k = 2`)**: `grotzschGraph`,
+- **Section 1, Corollary 2 (line 137, `k = 2`)**: `grotzschGraph`,
   `isP2P3GemFree_grotzschGraph`, `cliqueNum_grotzschGraph`,
   `chromaticNumber_grotzschGraph_eq_optChiBound`.
-- **Section 1, lines 140–158**: `tableOneWeights`, `tableOneGraph`,
+- **Section 1, Table 1 (lines 140–158)**: `tableOneWeights`, `tableOneGraph`,
   `inClassC_tableOneGraph`, `cliqueNum_tableOneGraph`, `indepNum_tableOneGraph`,
   `chromaticNumber_tableOneGraph`.
-- **Section 1, lines 137–158 (`\label{optchrombd}` attainment)**: `exists_p2p3GemFree_extremal`.
-- **Section 1, lines 167 & 172 (`\label{optattaingr}(ii)`)**: `gStarGraph`, `gStarBlowup`,
+- **Section 1, Corollary 2 attainment (lines 137–158)**: `exists_p2p3GemFree_extremal`.
+- **Section 1, Theorem 3(ii) (lines 167 & 172)**: `gStarGraph`, `gStarBlowup`,
   `exists_p2p3GemFree_extremal_not_inClassC`.
 
 ## Formalization Notes
 
-- **Section 1, line 172 (parameter range in proof of `\label{optattaingr}(ii)`)**: Line 172 of
+- **Section 1, line 172 (parameter range in proof of Theorem 3(ii))**: Line 172 of
   `arXiv:2405.17819` writes "For $t \in \{3, 4\}$, consider the graph
   $H \cong G^*\langle K_{t-1}, K_1, K_{t-1}, K_1, K_1, K_1\rangle$ ... $\omega(H) = t$ and
   $\chi(H) = t + 1$" while proving the existence of $H \notin \mathcal{C}$ with

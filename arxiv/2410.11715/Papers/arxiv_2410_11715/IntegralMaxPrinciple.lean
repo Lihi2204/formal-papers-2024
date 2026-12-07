@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian Rose, "Gaussian upper heat kernel
    bounds and Faber-Krahn inequalities on graphs", arXiv:2410.11715,
-   https://arxiv.org/abs/2410.11715v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2410.11715v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 This module formalizes the discrete integral maximum principle for adapted Hamilton-Jacobi
 (eikonal) subsolutions and the resulting weighted $\ell^2$-norm estimates for the minimal heat
 kernel on locally finite weighted graphs supporting an intrinsic path metric
-(`arXiv:2410.11715v1`, Sections 4 and 5), under standard Lean axioms.
+(`arXiv:2410.11715v2`, Sections 4 and 5), under standard Lean axioms.
 
 ## Main declarations
 
@@ -56,7 +56,7 @@ kernel on locally finite weighted graphs supporting an intrinsic path metric
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2410.11715v1`):
+Corresponds to `main.tex` (`arXiv:2410.11715v2`):
 - Section 4 (`main.tex:1522–1666`, finite-domain Dirichlet eikonal
   monotonicity `main.tex:1583–1650`, and `\label{thm:intmaxprinciple}`).
 - Section 5 (`main.tex:1678–1878`, definitions of $h(\eta)$ and $E_\eta(x, t)$, and

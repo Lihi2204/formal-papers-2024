@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Huiyuan Yu, Jia He, Maggie Cheng, "Fast
-   Orthogonal Matching Pursuit through Successive Regression", arXiv:2404.00146 (v1),
+   Orthogonal Matching Pursuit through Successive Regression", arXiv:2404.00146 (v3),
    https://arxiv.org/abs/2404.00146. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2404_00146.WeakRecovery
 
 This module formalizes three concrete rational unit-column dictionary counterexamples under
 standard Lean axioms clarifying the scope of intermediate and strong recovery statements in
-Yu–He–Cheng (`arXiv:2404.00146v1`):
+Yu–He–Cheng (`arXiv:2404.00146v3`):
 
 1. **Block coherence counterexample (`c = 2`, `lm-strong-mu` and `eq:thm-strong-mu`)**:
    On an explicit rational unit-column dictionary $\Phi \in \mathbb{R}^{4 \times 4}$ with
@@ -39,11 +39,15 @@ Yu–He–Cheng (`arXiv:2404.00146v1`):
    whereas on the active step-$2$ residual $\boldsymbol{r}_1 \ne 0$ the unrestricted ratio
    satisfies $\rho_2(\boldsymbol{r}_1) = 1$ (with positive denominator), failing
    $\rho_2(\boldsymbol{r}_1) < 1$.
-3. **Neumann subblock norm counterexample (`appendix.tex`, Lemma `eq:lm-mu` proof)**:
-   On an explicit rational unit-column dictionary $\Phi \in \mathbb{R}^{5 \times 4}$ with
-   $k = 2$, $X_{\mathrm{set}} = \{0, 1, 2\}$ ($n = 3$), and $P = \{0, 1\}$ ($l = \min(2, 1) = 1$),
-   we have $\mu_1(1) + \mu_1(3) = 57 / 81 < 1$ and $X^\top X$ invertible, yet
-   $\|((X^\top X)^{-1})_{P,:}\|_1 = 6561 / 4300 > 81 / 62 = (1 - \mu_1(1))^{-1}$.
+3. **Neumann subblock norm counterexample (`appendix.tex:114, 134`, Lemma `eq:lm-mu` proof)**:
+   On an explicit rational unit-column dictionary $\Phi \in \mathbb{R}^{5 \times 5}$ with
+   $\mu = 455 / 1849$, $k = 2$, $\Lambda_{\mathrm{opt}} = \{0, 1\}$, and $c = 3$, BSR uniquely
+   selects $\Gamma_1 = \{0, 2, 3\}$ at step $1$ on $\boldsymbol{x} = (10, 1, 0, 0, 0)$, giving
+   $X_{\mathrm{set}} = \{0, 1, 2, 3\}$ ($n = 4$) and $P = \{1\}$ ($|P| = 1 \le k - 1$,
+   $l = \min(1, 1) = 1$). Here $\mu_1(1) + \mu_1(4) = 1820 / 1849 < 1$,
+   $\|A\|_1 = 1365 / 1849 < 1$, and step `(c)` holds with equality
+   $\|A_{P,:}\|_1 = 455 / 1849 = \mu_1(1)$, yet step `(a)` fails and
+   $\|((X^\top X)^{-1})_{P,:}\|_1 = 1736211 / 1115136 > 1849 / 1394 = (1 - \mu_1(1))^{-1}$.
 
 ## Main declarations
 
@@ -58,17 +62,19 @@ Yu–He–Cheng (`arXiv:2404.00146v1`):
   `Papers.arxiv_2404_00146.remainderStepCe_stepTwo_recovery`,
   `Papers.arxiv_2404_00146.remainderStepCe_strongGreedyRatio_fails`.
 - `Papers.arxiv_2404_00146.neumannSubblockCeDict`,
+  `Papers.arxiv_2404_00146.neumannSubblockCeSignal`,
+  `Papers.arxiv_2404_00146.neumannSubblockCe_bsr_stepOne`,
   `Papers.arxiv_2404_00146.neumannSubblockCe_gram_inv`,
   `Papers.arxiv_2404_00146.neumannSubblockCe_subblock_norm_gt`.
 
 ## Source correspondence
 
-- Section 3.2 (`shorttheory.tex:34-48, 135-142`) and Appendices D–E (`appendix.tex:114, 147-160`).
+- Section 3.2 (`shorttheory.tex:34-48, 135-142`) and Appendices D–E (`appendix.tex:114, 131-160`).
 
 ## Formalization Notes
 
 All three counterexamples in this module correspond to genuine mathematical discrepancies in
-`arXiv:2404.00146v1` under the paper's standing assumptions.
+`arXiv:2404.00146v3` under the paper's standing assumptions.
 -/
 
 public section
@@ -366,7 +372,7 @@ theorem strongCoherenceCe_signal_props :
     ext j; fin_cases j <;> simp [mem_signalSupport_iff]
   have hl0 : EuclideanSpace.l0Norm strongCoherenceCeSignal = 2 := by
     rw [← card_signalSupport_eq_l0Norm, hsupp]; decide
-  exact ⟨hsupp, hl0, hl0⟩
+  exact ⟨hsupp, hl0, isExactSparse_iff.mpr hl0⟩
 
 private lemma strongCoherenceCe_inner_y (j : Fin 4) :
     ⟪strongCoherenceCeDict.colEuclidean j, strongCoherenceCeObs⟫_ℝ =
@@ -838,7 +844,7 @@ theorem remainderStepCe_signal_props :
     ext j; fin_cases j <;> simp [mem_signalSupport_iff]
   have hl0 : EuclideanSpace.l0Norm remainderStepCeSignal = 3 := by
     rw [← card_signalSupport_eq_l0Norm, hsupp]; decide
-  exact ⟨hsupp, hl0, hl0⟩
+  exact ⟨hsupp, hl0, isExactSparse_iff.mpr hl0⟩
 
 private lemma remainderStepCe_inner_y (j : Fin 5) :
     ⟪remainderStepCeDict.colEuclidean j, remainderStepCeObs⟫_ℝ =
@@ -1202,209 +1208,287 @@ theorem remainderStepCe_strongGreedyRatio_fails :
     exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
   exact ⟨hle_one, hgt⟩
 
-/-! ### Section 3: Counterexample to Intermediate Neumann Subblock Bound (`appendix.tex:114`) -/
+/-! ### Section 3: Counterexample to Neumann Subblock Bound (`appendix.tex:114, 134`) -/
 
-/-- Concrete rational $5 \times 4$ unit-column dictionary with $\mu = 19 / 81$ refuting the
-intermediate Neumann-series subblock inequality
-$\|((X^\top X)^{-1})_{\Pi, :}\|_1 \le (1 - \mu_1(l))^{-1}$ in `appendix.tex:114`. -/
-noncomputable def neumannSubblockCeDict : Matrix (Fin 5) (Fin 4) ℝ :=
-  !![8 / 9, -2 / 9, -2 / 9, 0;
-     -2 / 9, 8 / 9, -2 / 9, 0;
-     -2 / 9, -2 / 9, 8 / 9, 0;
-     1 / 3, 1 / 3, 1 / 3, 0;
-     0, 0, 0, 1]
+/-- Concrete rational $5 \times 5$ unit-column dictionary with $\mu = 455 / 1849$ refuting step
+`(a)` (`appendix.tex:134`) and item `2).` (`appendix.tex:114`) under the standing trajectory
+invariant $|\Pi| \le k - 1$ (`appendix.tex:139`). -/
+noncomputable def neumannSubblockCeDict : Matrix (Fin 5) (Fin 5) ℝ :=
+  !![ 83 / 86, -13 / 86, -13 / 86, -13 / 86, 0;
+     -13 / 86,  83 / 86, -13 / 86, -13 / 86, 0;
+     -13 / 86, -13 / 86,  83 / 86, -13 / 86, 0;
+     -13 / 86, -13 / 86, -13 / 86,  83 / 86, 0;
+            0,        0,        0,        0, 1]
 
 /-- Definitional formula for `neumannSubblockCeDict`. -/
-theorem neumannSubblockCeDict_def :
-    neumannSubblockCeDict =
-      !![(8 : ℝ) / 9, -2 / 9, -2 / 9, 0;
-         -2 / 9, 8 / 9, -2 / 9, 0;
-         -2 / 9, -2 / 9, 8 / 9, 0;
-         1 / 3, 1 / 3, 1 / 3, 0;
-         0, 0, 0, 1] := by
+theorem neumannSubblockCeDict_def : neumannSubblockCeDict =
+    !![(83 : ℝ) / 86, -13 / 86, -13 / 86, -13 / 86, 0; -13 / 86, 83 / 86, -13 / 86, -13 / 86, 0;
+       -13 / 86, -13 / 86, 83 / 86, -13 / 86, 0; -13 / 86, -13 / 86, -13 / 86, 83 / 86, 0;
+       0, 0, 0, 0, 1] := by
   rfl
 
-/-- Column subset $X_{\mathrm{set}} = \{0, 1, 2\}$ ($n = 3$) for the Neumann subblock
-counterexample. -/
-def neumannSubblockCeXset : Finset (Fin 4) :=
-  {0, 1, 2}
+/-- Exact $2$-sparse signal $\boldsymbol{x} = (10, 1, 0, 0, 0)$
+($\Lambda_{\mathrm{opt}} = \{0, 1\}$) for the Neumann subblock counterexample. -/
+def neumannSubblockCeSignal : EuclideanSpace ℝ (Fin 5) := WithLp.toLp 2 ![10, 1, 0, 0, 0]
+
+/-- Coordinate evaluation for `neumannSubblockCeSignal`. -/
+@[simp] theorem neumannSubblockCeSignal_apply (j : Fin 5) :
+    neumannSubblockCeSignal j = (![10, 1, 0, 0, 0] : Fin 5 → ℝ) j := by rfl
+
+/-- Observation $\boldsymbol{y} = \Phi \boldsymbol{x}$ for the Neumann subblock counterexample. -/
+noncomputable def neumannSubblockCeObs : EuclideanSpace ℝ (Fin 5) :=
+  neumannSubblockCeDict.toEuclideanLin neumannSubblockCeSignal
+
+/-- Column subset $X_{\mathrm{set}} = \{0, 1, 2, 3\}$ ($n = 4$) after BSR step 1. -/
+def neumannSubblockCeXset : Finset (Fin 5) := {0, 1, 2, 3}
 
 /-- Definitional formula for `neumannSubblockCeXset`. -/
-theorem neumannSubblockCeXset_def : neumannSubblockCeXset = ({0, 1, 2} : Finset (Fin 4)) := by
-  rfl
+theorem neumannSubblockCeXset_def :
+    neumannSubblockCeXset = ({0, 1, 2, 3} : Finset (Fin 5)) := by rfl
 
 /-- Membership characterization for `neumannSubblockCeXset`. -/
-@[simp]
-theorem mem_neumannSubblockCeXset_iff (j : Fin 4) :
-    j ∈ neumannSubblockCeXset ↔ j = 0 ∨ j = 1 ∨ j = 2 := by
-  simp [neumannSubblockCeXset]
+@[simp] theorem mem_neumannSubblockCeXset_iff (j : Fin 5) :
+    j ∈ neumannSubblockCeXset ↔ j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 := by simp [neumannSubblockCeXset]
 
-/-- Row subset $P = \{0, 1\}$ ($|P| = 2$, $k = 2$, $l = \min(2, 1) = 1$) for the Neumann subblock
-counterexample. -/
-def neumannSubblockCeP : Finset (Fin 4) :=
-  {0, 1}
+/-- Row subset $P = \Lambda_{\mathrm{opt}} \setminus \Gamma_1 = \{1\}$ ($|P| = 1 \le k - 1$,
+$l = \min(1, 1) = 1$). -/
+def neumannSubblockCeP : Finset (Fin 5) := {1}
 
 /-- Definitional formula for `neumannSubblockCeP`. -/
-theorem neumannSubblockCeP_def : neumannSubblockCeP = ({0, 1} : Finset (Fin 4)) := by
-  rfl
+theorem neumannSubblockCeP_def : neumannSubblockCeP = ({1} : Finset (Fin 5)) := by rfl
 
 /-- Membership characterization for `neumannSubblockCeP`. -/
-@[simp]
-theorem mem_neumannSubblockCeP_iff (j : Fin 4) :
-    j ∈ neumannSubblockCeP ↔ j = 0 ∨ j = 1 := by
-  simp [neumannSubblockCeP]
+@[simp] theorem mem_neumannSubblockCeP_iff (j : Fin 5) :
+    j ∈ neumannSubblockCeP ↔ j = 1 := by simp [neumannSubblockCeP]
 
-private lemma neumannSubblockCe_inner_cols (i j : Fin 4) :
+private lemma sum_neumannXset (f : Fin 5 → ℝ) :
+    (∑ m : neumannSubblockCeXset, f m.1) = f 0 + f 1 + f 2 + f 3 := by
+  rw [Finset.sum_coe_sort neumannSubblockCeXset f]
+  change ∑ m ∈ ({0, 1, 2, 3} : Finset (Fin 5)), f m = _
+  rw [Finset.sum_insert (by decide), Finset.sum_insert (by decide), Finset.sum_pair (by decide)]
+  ring
+
+private lemma neumannSubblockCe_inner_cols (i j : Fin 5) :
     ⟪neumannSubblockCeDict.colEuclidean i, neumannSubblockCeDict.colEuclidean j⟫_ℝ =
-      if i = j then 1 else if i = 3 ∨ j = 3 then 0 else -19 / 81 := by
+      if i = j then 1 else if i = 4 ∨ j = 4 then 0 else -455 / 1849 := by
   rw [PiLp.inner_apply, Fin.sum_univ_five]
   simp only [RCLike.inner_apply, conj_trivial, Matrix.colEuclidean_apply]
   fin_cases i <;> fin_cases j <;> norm_num [neumannSubblockCeDict]
 
 /-- `neumannSubblockCeDict` has unit-norm columns. -/
-theorem neumannSubblockCe_isUnitColumnDictionary :
-    IsUnitColumnDictionary neumannSubblockCeDict :=
+theorem neumannSubblockCe_isUnitColumnDictionary : IsUnitColumnDictionary neumannSubblockCeDict :=
   isUnitColumnDictionary_of_inner_self fun j ↦ by rw [neumannSubblockCe_inner_cols]; simp
 
-/-- `neumannSubblockCeDict` has mutual coherence $\mu = 19 / 81$. -/
+/-- `neumannSubblockCeDict` has mutual coherence $\mu = 455 / 1849$. -/
 theorem neumannSubblockCe_mutualCoherence :
-    neumannSubblockCeDict.mutualCoherence = 19 / 81 := by
+    neumannSubblockCeDict.mutualCoherence = 455 / 1849 := by
   refine mutualCoherence_eq_of_unit neumannSubblockCe_isUnitColumnDictionary (by norm_num)
-    (fun i j hij ↦ ?_) (by decide : (0 : Fin 4) ≠ 1) ?_
+    (fun i j hij ↦ ?_) (by decide : (0 : Fin 5) ≠ 1) ?_
   · rw [neumannSubblockCe_inner_cols, ite_eq_right_iff.mpr fun h ↦ absurd h hij]
     split_ifs <;> norm_num
   · rw [neumannSubblockCe_inner_cols]; norm_num
 
-/-- `neumannSubblockCeDict` satisfies $\mu_1(1) = 19 / 81$, $\mu_1(3) = 38 / 81$, and
-$\mu_1(1) + \mu_1(3) = 57 / 81 < 1$. -/
+/-- `neumannSubblockCeDict` satisfies $\mu_1(1) = 455 / 1849$,
+$\mu_1(3) = \mu_1(4) = 1365 / 1849$, and $\mu_1(1) + \mu_1(4) = 1820 / 1849 < 1$. -/
 theorem neumannSubblockCe_cumulativeCoherence :
-    cumulativeCoherence neumannSubblockCeDict 1 = 19 / 81 ∧
-      cumulativeCoherence neumannSubblockCeDict 3 = 38 / 81 ∧
+    cumulativeCoherence neumannSubblockCeDict 1 = 455 / 1849 ∧
+      cumulativeCoherence neumannSubblockCeDict 3 = 1365 / 1849 ∧
+      cumulativeCoherence neumannSubblockCeDict 4 = 1365 / 1849 ∧
       cumulativeCoherence neumannSubblockCeDict 1 +
-        cumulativeCoherence neumannSubblockCeDict 3 = 57 / 81 ∧
+        cumulativeCoherence neumannSubblockCeDict 4 = 1820 / 1849 ∧
       cumulativeCoherence neumannSubblockCeDict 1 +
-        cumulativeCoherence neumannSubblockCeDict 3 < 1 := by
-  have h1 : cumulativeCoherence neumannSubblockCeDict 1 = 19 / 81 := by
+        cumulativeCoherence neumannSubblockCeDict 4 < 1 := by
+  have h1 : cumulativeCoherence neumannSubblockCeDict 1 = 455 / 1849 := by
     rw [cumulativeCoherence_one neumannSubblockCe_isUnitColumnDictionary,
       neumannSubblockCe_mutualCoherence]
-  have h3 : cumulativeCoherence neumannSubblockCeDict 3 = 38 / 81 := by
-    refine cumulativeCoherence_eq_of_bounds (by norm_num) (fun j ↦ ?_)
-      (by decide : (0 : Fin 4) ∉ ({1, 2, 3} : Finset (Fin 4))) (by decide) ?_
-    · fin_cases j <;> simp [Fin.sum_univ_four, neumannSubblockCe_inner_cols] <;> norm_num
-    · simp [neumannSubblockCe_inner_cols]; norm_num
-  refine ⟨h1, h3, by linarith, by linarith⟩
+  have hbd : ∀ j : Fin 5, ∑ i ∈ Finset.univ.erase j,
+      |⟪neumannSubblockCeDict.colEuclidean i, neumannSubblockCeDict.colEuclidean j⟫_ℝ| ≤
+        1365 / 1849 := fun j ↦ by
+    fin_cases j <;>
+      simp [Finset.sum_erase_eq_sub, Fin.sum_univ_five, neumannSubblockCe_inner_cols] <;> norm_num
+  have h3 : cumulativeCoherence neumannSubblockCeDict 3 = 1365 / 1849 :=
+    cumulativeCoherence_eq_of_bounds (by norm_num) hbd
+      (by decide : (0 : Fin 5) ∉ ({1, 2, 3} : Finset (Fin 5))) (by decide)
+      (by simp [neumannSubblockCe_inner_cols]; norm_num)
+  have h4 : cumulativeCoherence neumannSubblockCeDict 4 = 1365 / 1849 :=
+    cumulativeCoherence_eq_of_bounds (by norm_num) hbd
+      (by decide : (0 : Fin 5) ∉ ({1, 2, 3, 4} : Finset (Fin 5))) (by decide)
+      (by simp [neumannSubblockCe_inner_cols]; norm_num)
+  exact ⟨h1, h3, h4, by linarith, by linarith⟩
 
-/-- Explicit inverse and invertibility of the Gram matrix $X^\top X$ on
-`neumannSubblockCeXset = {0, 1, 2}`. -/
+private lemma neumannSubblockCe_inner_y (j : Fin 5) :
+    ⟪neumannSubblockCeDict.colEuclidean j, neumannSubblockCeObs⟫_ℝ =
+      (![18035 / 1849, -2701 / 1849, -5005 / 1849, -5005 / 1849, 0] : Fin 5 → ℝ) j := by
+  have hobs : ∀ i : Fin 5, neumannSubblockCeObs i =
+      (![817 / 86, -47 / 86, -143 / 86, -143 / 86, 0] : Fin 5 → ℝ) i := fun i ↦ by
+    change (neumannSubblockCeDict.toEuclideanLin neumannSubblockCeSignal) i = _
+    simp only [Matrix.toEuclideanLin, Matrix.toLpLin_apply, Matrix.mulVec, dotProduct,
+      Fin.sum_univ_five, neumannSubblockCeSignal_apply]
+    fin_cases i <;> norm_num [neumannSubblockCeDict]
+  rw [PiLp.inner_apply, Fin.sum_univ_five]
+  simp only [RCLike.inner_apply, conj_trivial, Matrix.colEuclidean_apply, hobs]
+  fin_cases j <;> norm_num [neumannSubblockCeDict]
+
+/-- Support, sparsity, and authentic BSR step-1 trajectory state for $c = 3$: starting from
+$\Gamma_0 = \emptyset$ on `neumannSubblockCeSignal` ($\Lambda_{\mathrm{opt}} = \{0, 1\}$, $k = 2$),
+BSR uniquely selects $\Gamma_1 = \{0, 2, 3\}$ ($1$ optimal and $2$ non-optimal atoms), giving
+$X_{\mathrm{set}} = \Lambda_{\mathrm{opt}} \cup \Gamma_1 = \{0, 1, 2, 3\}$ and
+$P = \Lambda_{\mathrm{opt}} \setminus \Gamma_1 = \{1\}$ with $|P| \le k - 1$. -/
+theorem neumannSubblockCe_bsr_stepOne :
+    let Λopt := signalSupport neumannSubblockCeSignal
+    let Γ₁ : Finset (Fin 5) := {0, 2, 3}
+    Λopt = {0, 1} ∧ IsExactSparse 2 neumannSubblockCeSignal ∧
+      (∀ Ω : Finset (Fin 5), Ω.card = 3 → Ω ≠ Γ₁ →
+        blockCorrNorm neumannSubblockCeDict Ω neumannSubblockCeObs <
+          blockCorrNorm neumannSubblockCeDict Γ₁ neumannSubblockCeObs) ∧
+      Λopt ∪ Γ₁ = neumannSubblockCeXset ∧ Λopt \ Γ₁ = neumannSubblockCeP ∧
+      neumannSubblockCeP.card ≤ 2 - 1 := by
+  intro Λopt Γ₁
+  have hΛ : Λopt = {0, 1} := by ext j; fin_cases j <;> simp [Λopt, mem_signalSupport_iff]
+  have hsp : IsExactSparse 2 neumannSubblockCeSignal := isExactSparse_iff.mpr <| by
+    rw [← card_signalSupport_eq_l0Norm]; change Λopt.card = 2; rw [hΛ]; decide
+  have huniq : ∀ Ω : Finset (Fin 5), Ω.card = 3 → Ω ≠ Γ₁ →
+      blockCorrNorm neumannSubblockCeDict Ω neumannSubblockCeObs <
+        blockCorrNorm neumannSubblockCeDict Γ₁ neumannSubblockCeObs := by
+    intro Ω hΩ hne
+    rw [blockCorrNorm_def, blockCorrNorm_def]
+    refine Real.sqrt_lt_sqrt (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _) ?_
+    let f := fun j : Fin 5 ↦ ⟪neumannSubblockCeDict.colEuclidean j, neumannSubblockCeObs⟫_ℝ ^ 2
+    have hcomp : ∀ S : Finset (Fin 5), ∑ j ∈ S, f j = (∑ j, f j) - ∑ j ∈ Finset.univ \ S, f j :=
+      fun S ↦ by linarith [Finset.sum_sdiff (Finset.subset_univ S) (f := f)]
+    have hcompΓ : Finset.univ \ Γ₁ = ({1, 4} : Finset (Fin 5)) := by decide
+    obtain ⟨a, b, hab, hΩc⟩ := Finset.card_eq_two.mp (by
+      rw [Finset.card_sdiff, Finset.inter_univ, Finset.card_univ, Fintype.card_fin, hΩ] :
+        (Finset.univ \ Ω).card = 2)
+    have hc_ne : ({a, b} : Finset (Fin 5)) ≠ {1, 4} := fun heq ↦ hne <| by
+      rw [← sdiff_sdiff_eq_self (Finset.subset_univ Ω),
+        ← sdiff_sdiff_eq_self (Finset.subset_univ Γ₁), hΩc, hcompΓ, heq]
+    rw [hcomp Ω, hcomp Γ₁, hcompΓ, hΩc, Finset.sum_pair hab,
+      Finset.sum_pair (by decide : (1 : Fin 5) ≠ 4)]
+    refine sub_lt_sub_left ?_ _
+    fin_cases a <;> fin_cases b
+    all_goals first | exact absurd rfl hab | exact absurd rfl hc_ne |
+      exact absurd (Finset.pair_comm 4 1) hc_ne |
+      (simp only [f, neumannSubblockCe_inner_y]; norm_num)
+  refine ⟨hΛ, hsp, huniq, ?_, ?_, ?_⟩ <;> [change Λopt ∪ Γ₁ = {0, 1, 2, 3};
+    change Λopt \ Γ₁ = {1}; skip] <;> [rw [hΛ]; rw [hΛ]; skip] <;> decide
+
+private lemma l1OpNorm_neumannP_const {M : Matrix neumannSubblockCeP neumannSubblockCeXset ℝ}
+    (d o m : ℝ) (hd : 0 ≤ d) (hm : d ≤ m ∧ o ≤ m) (h1 : d = m ∨ o = m)
+    (hcol : ∀ j : neumannSubblockCeXset, |M ⟨1, by simp⟩ j| = if j.1 = 1 then d else o) :
+    M.l1OpNorm = m := by
+  have hsum : ∀ j : neumannSubblockCeXset, ∑ i : neumannSubblockCeP, |M i j| = |M ⟨1, by simp⟩ j| :=
+    fun j ↦ Fintype.sum_eq_single ⟨1, by simp⟩ fun i hi ↦
+      absurd (Subtype.ext ((mem_neumannSubblockCeP_iff i.1).mp i.2)) hi
+  refine le_antisymm ((l1OpNorm_le_iff M (le_trans hd hm.1)).mpr fun j ↦ ?_) ?_
+  · rw [hsum, hcol]; split_ifs <;> [exact hm.1; exact hm.2]
+  · rcases h1 with rfl | rfl
+    · have h := sum_abs_le_l1OpNorm M ⟨1, by simp⟩; rw [hsum, hcol ⟨1, by simp⟩] at h; simpa using h
+    · have h := sum_abs_le_l1OpNorm M ⟨0, by simp⟩; rw [hsum, hcol ⟨0, by simp⟩] at h; simpa using h
+
+/-- Explicit inverse, invertibility, and Neumann matrix $A = X^\top X - I_4$ on
+`neumannSubblockCeXset = {0, 1, 2, 3}`: $\|A\|_1 = 1365 / 1849 < 1$ (so the Neumann series
+converges), while $\|A_{P, :}\|_1 = 455 / 1849 = \mu_1(1)$ (step `(c)` holds with equality). -/
 theorem neumannSubblockCe_gram_inv :
+    let hP : neumannSubblockCeP ⊆ neumannSubblockCeXset := by decide
     let X := submatrixCols neumannSubblockCeDict neumannSubblockCeXset
     let G := Xᵀ * X
+    let A := G - 1
+    let AP : Matrix neumannSubblockCeP neumannSubblockCeXset ℝ :=
+      A.submatrix (fun i : neumannSubblockCeP ↦ ⟨i.1, hP i.2⟩) id
     let Ginv : Matrix neumannSubblockCeXset neumannSubblockCeXset ℝ :=
-      Matrix.of fun i j ↦ if i = j then 5022 / 4300 else 1539 / 4300
-    G * Ginv = 1 ∧ G⁻¹ = Ginv ∧ IsUnit G.det ∧ Function.Injective X.mulVec := by
-  intro X G Ginv
+      Matrix.of fun i j ↦ if i = j then 1736211 / 1115136 else 841295 / 1115136
+    G * Ginv = 1 ∧ G⁻¹ = Ginv ∧ IsUnit G.det ∧ Function.Injective X.mulVec ∧
+      A.l1OpNorm = 1365 / 1849 ∧ A.l1OpNorm < 1 ∧ AP.l1OpNorm = 455 / 1849 := by
+  intro hP X G A AP Ginv
   have hG_entry : ∀ i j : neumannSubblockCeXset,
-      G i j = if i.1 = j.1 then 1 else -19 / 81 := by
-    intro i j
+      G i j = if i.1 = j.1 then 1 else -455 / 1849 := fun i j ↦ by
     have h1 : G i j =
         ⟪neumannSubblockCeDict.colEuclidean i.1, neumannSubblockCeDict.colEuclidean j.1⟫_ℝ := by
-      dsimp only [G]
-      rw [Matrix.mul_apply, PiLp.inner_apply]
+      dsimp only [G]; rw [Matrix.mul_apply, PiLp.inner_apply]
       exact Finset.sum_congr rfl fun r _ ↦ by simp [X, RCLike.inner_apply, mul_comm]
+    have hi4 : i.1 ≠ 4 := fun h ↦ absurd (h ▸ i.2) (by decide)
+    have hj4 : j.1 ≠ 4 := fun h ↦ absurd (h ▸ j.2) (by decide)
     rw [h1, neumannSubblockCe_inner_cols]
-    have hi3 : i.1 ≠ 3 := by
-      rcases (mem_neumannSubblockCeXset_iff i.1).mp i.2 with h | h | h <;> simp [h]
-    have hj3 : j.1 ≠ 3 := by
-      rcases (mem_neumannSubblockCeXset_iff j.1).mp j.2 with h | h | h <;> simp [h]
-    by_cases hij : i.1 = j.1 <;> simp [hij, hi3, hj3]
+    by_cases hij : i.1 = j.1 <;> simp [hij, hi4, hj4]
   have hmul : G * Ginv = 1 := by
-    ext ⟨i, hi⟩ ⟨j, hj⟩
-    rw [Matrix.mul_apply]
+    ext ⟨i, hi⟩ ⟨j, hj⟩; rw [Matrix.mul_apply]
     have h1 : (∑ m : neumannSubblockCeXset, G ⟨i, hi⟩ m * Ginv m ⟨j, hj⟩) =
-        ∑ m ∈ neumannSubblockCeXset, (if i = m then (1 : ℝ) else -19 / 81) *
-          (if m = j then 5022 / 4300 else 1539 / 4300) := by
-      trans ∑ m : neumannSubblockCeXset, (if i = m.1 then (1 : ℝ) else -19 / 81) *
-          (if m.1 = j then 5022 / 4300 else 1539 / 4300)
-      · refine Finset.sum_congr rfl fun ⟨m, hm⟩ _ ↦ ?_
-        rw [hG_entry ⟨i, hi⟩ ⟨m, hm⟩]
-        simp only [Ginv, Matrix.of_apply, Subtype.mk.injEq]
-      · exact Finset.sum_coe_sort neumannSubblockCeXset
-          (fun m ↦ (if i = m then (1 : ℝ) else -19 / 81) *
-            (if m = j then 5022 / 4300 else 1539 / 4300))
-    rw [h1]
+        ∑ m : neumannSubblockCeXset, (if i = m.1 then (1 : ℝ) else -455 / 1849) *
+          (if m.1 = j then 1736211 / 1115136 else 841295 / 1115136) :=
+      Finset.sum_congr rfl fun ⟨m, hm⟩ _ ↦ by rw [hG_entry ⟨i, hi⟩ ⟨m, hm⟩]; simp [Ginv]
+    rw [h1, sum_neumannXset (fun m ↦ (if i = m then (1 : ℝ) else -455 / 1849) *
+      (if m = j then 1736211 / 1115136 else 841295 / 1115136))]
     simp only [Matrix.one_apply, Subtype.mk.injEq]
-    rw [neumannSubblockCeXset_def,
-      Finset.sum_insert (by decide : (0 : Fin 4) ∉ ({1, 2} : Finset (Fin 4))),
-      Finset.sum_pair (by decide : (1 : Fin 4) ≠ 2)]
-    rcases (mem_neumannSubblockCeXset_iff i).mp hi with rfl | rfl | rfl <;>
-      rcases (mem_neumannSubblockCeXset_iff j).mp hj with rfl | rfl | rfl <;> norm_num
+    rcases (mem_neumannSubblockCeXset_iff i).mp hi with rfl | rfl | rfl | rfl <;>
+      rcases (mem_neumannSubblockCeXset_iff j).mp hj with rfl | rfl | rfl | rfl <;> norm_num
   have hinv : G⁻¹ = Ginv := Matrix.inv_eq_right_inv hmul
-  have hdet_unit : IsUnit G.det := by
-    refine IsUnit.of_mul_eq_one Ginv.det ?_
+  have hdet_unit : IsUnit G.det := IsUnit.of_mul_eq_one Ginv.det <| by
     rw [← Matrix.det_mul, hmul, Matrix.det_one]
   have hinj : Function.Injective X.mulVec := by
     refine mulVec_submatrixCols_injective_of_cumulativeCoherence
       neumannSubblockCe_isUnitColumnDictionary ?_
-    have hcard : neumannSubblockCeXset.card - 1 = 2 := by
-      rw [neumannSubblockCeXset_def]; decide
-    rw [hcard]
-    have hle := cumulativeCoherence_mono neumannSubblockCeDict (m₁ := 2) (m₂ := 3)
-      (by decide) (by decide)
-    linarith [neumannSubblockCe_cumulativeCoherence.2.1]
-  exact ⟨hmul, hinv, hdet_unit, hinj⟩
+    have hcard : neumannSubblockCeXset.card - 1 = 3 := by decide
+    rw [hcard, neumannSubblockCe_cumulativeCoherence.2.1]; norm_num
+  have hA_col : ∀ j : neumannSubblockCeXset,
+      ∑ i : neumannSubblockCeXset, |A i j| = 1365 / 1849 := fun ⟨j, hj⟩ ↦ by
+    have h1 : (∑ i : neumannSubblockCeXset, |A i ⟨j, hj⟩|) =
+        ∑ i : neumannSubblockCeXset, |if i.1 = j then (0 : ℝ) else -455 / 1849| :=
+      Finset.sum_congr rfl fun i _ ↦ by
+        simp only [A, Matrix.sub_apply, Matrix.one_apply, Subtype.ext_iff, hG_entry]
+        split_ifs <;> norm_num
+    rw [h1, sum_neumannXset (fun i ↦ |if i = j then (0 : ℝ) else -455 / 1849|)]
+    rcases (mem_neumannSubblockCeXset_iff j).mp hj with rfl | rfl | rfl | rfl <;> norm_num
+  have hA_norm : A.l1OpNorm = 1365 / 1849 := le_antisymm
+    ((l1OpNorm_le_iff A (by norm_num)).mpr fun j ↦ (hA_col j).le)
+    (by have h := sum_abs_le_l1OpNorm A ⟨0, by simp⟩; rwa [hA_col] at h)
+  have hAP_norm : AP.l1OpNorm = 455 / 1849 :=
+    l1OpNorm_neumannP_const 0 (455 / 1849) (455 / 1849) le_rfl (by norm_num) (Or.inr rfl)
+      fun ⟨j, hj⟩ ↦ by
+        simp only [AP, A, Matrix.submatrix_apply, Matrix.sub_apply, Matrix.one_apply,
+          Subtype.ext_iff, id_eq, hG_entry]
+        rcases (mem_neumannSubblockCeXset_iff j).mp hj with rfl | rfl | rfl | rfl <;> norm_num
+  exact ⟨hmul, hinv, hdet_unit, hinj, hA_norm, by rw [hA_norm]; norm_num, hAP_norm⟩
 
-/-- Counterexample to `appendix.tex:114`, item `2).`: on `neumannSubblockCeDict` with
-$k = 2$, $X_{\mathrm{set}} = \{0, 1, 2\}$, $P = \{0, 1\}$, and $l = \min(|P|, k - 1) = 1$,
-$\mu_1(1) + \mu_1(3) = 57 / 81 < 1$, yet
-$1 / (1 - \mu_1(1)) = 81 / 62 < 6561 / 4300 = \|((X^\top X)^{-1})_{P, :}\|_1$. -/
+/-- Counterexample to `appendix.tex:114` item `2).` and step `(a)` (`appendix.tex:134`) under
+the full trajectory invariant: on `neumannSubblockCeDict` with $k = 2$, $c = 3$,
+$X_{\mathrm{set}} = \{0, 1, 2, 3\}$ ($n = 4$), $P = \{1\}$ ($|P| = 1 \le k - 1$), and
+$l = \min(|P|, k - 1) = 1$, we have $\mu_1(1) + \mu_1(4) = 1820 / 1849 < 1$ and step `(c)`
+holds with equality ($\|A_{P, :}\|_1 = \mu_1(1) = 455 / 1849$), yet step `(a)` fails:
+$\sum_{m=0}^\infty \|A_{P, :}\|_1^m = (1 - \|A_{P, :}\|_1)^{-1} = (1 - \mu_1(1))^{-1} =
+1849 / 1394 < 1736211 / 1115136 = \|((X^\top X)^{-1})_{P, :}\|_1$. -/
 theorem neumannSubblockCe_subblock_norm_gt :
-    let hP : neumannSubblockCeP ⊆ neumannSubblockCeXset := by
-      rw [neumannSubblockCeP_def, neumannSubblockCeXset_def]; decide
+    let hP : neumannSubblockCeP ⊆ neumannSubblockCeXset := by decide
     let X := submatrixCols neumannSubblockCeDict neumannSubblockCeXset
+    let AP : Matrix neumannSubblockCeP neumannSubblockCeXset ℝ :=
+      (Xᵀ * X - 1).submatrix (fun i : neumannSubblockCeP ↦ ⟨i.1, hP i.2⟩) id
     let GinvSub : Matrix neumannSubblockCeP neumannSubblockCeXset ℝ :=
       ((Xᵀ * X)⁻¹).submatrix (fun i : neumannSubblockCeP ↦ ⟨i.1, hP i.2⟩) id
     let l := min neumannSubblockCeP.card (2 - 1)
-    l = 1 ∧
-      1 / (1 - cumulativeCoherence neumannSubblockCeDict l) = 81 / 62 ∧
-      GinvSub.l1OpNorm = 6561 / 4300 ∧
+    l = 1 ∧ AP.l1OpNorm = cumulativeCoherence neumannSubblockCeDict l ∧
+      (∑' m : ℕ, AP.l1OpNorm ^ m) = 1 / (1 - AP.l1OpNorm) ∧
+      1 / (1 - cumulativeCoherence neumannSubblockCeDict l) = 1849 / 1394 ∧
+      GinvSub.l1OpNorm = 1736211 / 1115136 ∧
+      (∑' m : ℕ, AP.l1OpNorm ^ m) < GinvSub.l1OpNorm ∧
       1 / (1 - cumulativeCoherence neumannSubblockCeDict l) < GinvSub.l1OpNorm := by
-  intro hP X GinvSub l
-  have hl : l = 1 := by simp only [l, neumannSubblockCeP_def]; decide
-  have hlhs : 1 / (1 - cumulativeCoherence neumannSubblockCeDict l) = 81 / 62 := by
+  intro hP X AP GinvSub l
+  have hl : l = 1 := by simp only [l]; decide
+  obtain ⟨_, hinv_eq, _, _, _, _, hAP_norm⟩ := neumannSubblockCe_gram_inv
+  have hstep_c : AP.l1OpNorm = cumulativeCoherence neumannSubblockCeDict l := by
+    rw [hl, hAP_norm, neumannSubblockCe_cumulativeCoherence.1]
+  have htsum : (∑' m : ℕ, AP.l1OpNorm ^ m) = 1 / (1 - AP.l1OpNorm) := by
+    rw [one_div, tsum_geometric_of_lt_one AP.l1OpNorm_nonneg (by rw [hAP_norm]; norm_num)]
+  have hlhs : 1 / (1 - cumulativeCoherence neumannSubblockCeDict l) = 1849 / 1394 := by
     rw [hl, neumannSubblockCe_cumulativeCoherence.1]; norm_num
-  have hinv_eq := neumannSubblockCe_gram_inv.2.1
-  have hentry : ∀ (i : neumannSubblockCeP) (j : neumannSubblockCeXset),
-      GinvSub i j = if i.1 = j.1 then 5022 / 4300 else 1539 / 4300 := by
-    intro i j
-    simp only [GinvSub, Matrix.submatrix_apply, id_eq]
-    rw [hinv_eq]
-    simp only [Matrix.of_apply, Subtype.ext_iff]
-  have hcol_sum : ∀ j : neumannSubblockCeXset,
-      ∑ i : neumannSubblockCeP, |GinvSub i j| =
-        if j.1 ∈ neumannSubblockCeP then 6561 / 4300 else 3078 / 4300 := by
-    intro ⟨j, hj⟩
-    have h1 : (∑ i : neumannSubblockCeP, |GinvSub i ⟨j, hj⟩|) =
-        ∑ i ∈ neumannSubblockCeP, |if i = j then (5022 : ℝ) / 4300 else 1539 / 4300| := by
-      trans ∑ i : neumannSubblockCeP, |if i.1 = j then (5022 : ℝ) / 4300 else 1539 / 4300|
-      · exact Finset.sum_congr rfl fun i _ ↦ by rw [hentry i ⟨j, hj⟩]
-      · exact Finset.sum_coe_sort neumannSubblockCeP
-          (fun i ↦ |if i = j then (5022 : ℝ) / 4300 else 1539 / 4300|)
-    change (∑ i : neumannSubblockCeP, |GinvSub i ⟨j, hj⟩|) =
-      if j ∈ neumannSubblockCeP then 6561 / 4300 else 3078 / 4300
-    rw [h1, neumannSubblockCeP_def, Finset.sum_pair (by decide : (0 : Fin 4) ≠ 1)]
-    rcases (mem_neumannSubblockCeXset_iff j).mp hj with rfl | rfl | rfl <;> norm_num
-  have hnorm_ge : 6561 / 4300 ≤ GinvSub.l1OpNorm := by
-    have h0mem : (0 : Fin 4) ∈ neumannSubblockCeXset := by simp
-    have h0P : (0 : Fin 4) ∈ neumannSubblockCeP := by simp
-    have hcol0 := sum_abs_le_l1OpNorm GinvSub ⟨0, h0mem⟩
-    rw [hcol_sum ⟨0, h0mem⟩] at hcol0
-    simpa [h0P] using hcol0
-  have hnorm_le : GinvSub.l1OpNorm ≤ 6561 / 4300 := by
-    refine (l1OpNorm_le_iff GinvSub (by norm_num)).mpr fun j ↦ ?_
-    rw [hcol_sum j]; split_ifs <;> norm_num
-  have hnorm_eq : GinvSub.l1OpNorm = 6561 / 4300 := le_antisymm hnorm_le hnorm_ge
+  have hnorm_eq : GinvSub.l1OpNorm = 1736211 / 1115136 :=
+    l1OpNorm_neumannP_const (1736211 / 1115136) (841295 / 1115136) (1736211 / 1115136)
+      (by norm_num) (by norm_num) (Or.inl rfl) fun ⟨j, hj⟩ ↦ by
+        dsimp only [GinvSub]
+        rw [Matrix.submatrix_apply, id_eq, hinv_eq]
+        simp only [Matrix.of_apply, Subtype.ext_iff]
+        rcases (mem_neumannSubblockCeXset_iff j).mp hj with rfl | rfl | rfl | rfl <;> norm_num
   have hlt : 1 / (1 - cumulativeCoherence neumannSubblockCeDict l) < GinvSub.l1OpNorm := by
     rw [hlhs, hnorm_eq]; norm_num
-  exact ⟨hl, hlhs, hnorm_eq, hlt⟩
+  exact ⟨hl, hstep_c, htsum, hlhs, hnorm_eq, by rwa [htsum, hstep_c], hlt⟩
 
 end Papers.arxiv_2404_00146

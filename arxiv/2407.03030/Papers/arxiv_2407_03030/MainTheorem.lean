@@ -25,7 +25,7 @@ import Mathlib.Topology.UniformSpace.UniformEmbedding
 # Global Isometric Extensor of Metrics, Continuous Pseudometric Extension, and Applications
 
 This module completes the formalization of Yoshito Ishiki's *An isometric extensor of metrics*
-(`arXiv:2407.03030v1`) under standard Lean axioms:
+(`arXiv:2407.03030v4`) under standard Lean axioms:
 
 1. **Global isometric metric extensor `metricExtensor`**:
    gluing the classwise pullback extensors `extClassMetric` across the partition of
@@ -95,7 +95,7 @@ This module completes the formalization of Yoshito Ishiki's *An isometric extens
 
 ## Source correspondence
 
-- Source preprint: Yoshito Ishiki, *An isometric extensor of metrics*, `arXiv:2407.03030v1`.
+- Source preprint: Yoshito Ishiki, *An isometric extensor of metrics*, `arXiv:2407.03030v4`.
 - Section 1 (`extmet.tex` lines 905–957) and Section 4 (`extmet.tex` lines 5992–6167),
   Theorem 1.1:
   - `(1)`: `metricExtensor_restrict`.
@@ -117,7 +117,7 @@ This module completes the formalization of Yoshito Ishiki's *An isometric extens
 
 ## Formalization Notes
 
-- In Theorem 1.1(4) of `arXiv:2407.03030v1`, the inclusion
+- In Theorem 1.1(4) of `arXiv:2407.03030v4`, the inclusion
   $E(\mathrm{Comp}(A)) \subseteq \mathrm{Comp}(X)$ is stated assuming only that $X$ is metrizable.
   However, if $X$ is metrizable but not completely metrizable (so $\mathrm{Comp}(X) = \emptyset$)
   while $A$ is a nonempty closed completely metrizable subset (so

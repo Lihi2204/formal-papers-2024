@@ -14,7 +14,6 @@ public import CslibFrontier.Computability.Complexity.Problems.ThreeSAT
 public import CslibFrontier.Computability.Complexity.Reduction
 public import Papers.arxiv_2403_00115.Defs
 public import Papers.arxiv_2403_00115.PolySLPConstruct
-public import Papers.arxiv_2403_00115.RealPosPoly
 public import Papers.arxiv_2403_00115.SLPConstruct
 
 import CslibFrontier.Computability.Complexity.CookLevin.Completeness
@@ -39,17 +38,18 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2403_00115.RealPosPoly
 
 /-!
 # `coNP`-Hardness of `PosPolySLP` (§4.1)
 
-Formalization of Section 4.1 of *PosSLP and Sum of Squares* (`arXiv:2403.00115`):
+Formalization of Section 4.1 of *PosSLP and Sum of Squares* (`arXiv:2403.00115v1`):
 
 - Unary odd-prime generator `oddPrimesList`.
-- `perrucciSabiaSLP` and `perrucciSabiaSLP_spec` (`thm:pmwsmallcircuit`, Perrucci–Sabia 2007):
+- `perrucciSabiaSLP` and `perrucciSabiaSLP_spec` (Theorem 4.1, Perrucci–Sabia 2007):
   polynomial-time construction of a `PolySLP` computing a sum-of-squares polynomial `P_M(W)`
   that has a real root if and only if the CNF formula `W` is satisfiable.
-- `posPolySLP_coNPHard` (`thm:pospolyslpsonphard`): `PosPolySLP` is `coNP`-hard under
+- `posPolySLP_coNPHard` (Theorem 1.8): `PosPolySLP` is `coNP`-hard under
   polynomial-time many-one reductions.
 -/
 
@@ -174,7 +174,7 @@ private theorem computableInPolyTime_oddPrimesList :
   have hfilt := (ComputableInPolyTime.filter htest).comp (ComputableInPolyTime.range.comp hB)
   exact ComputableInPolyTime.listTakeWithInput hfilt ComputableInPolyTime.id'
 
-/-! ### Perrucci–Sabia Polynomial SLP (`thm:pmwsmallcircuit`) -/
+/-! ### Perrucci–Sabia Polynomial SLP (Theorem 4.1) -/
 
 /-- Compute `T_{∏_{k ∈ ps, k ≠ j} p_k}(X)` as a `PolySLP`. -/
 def chebCofactorSLP (ps : List ℕ) (j : ℕ) : PolySLP :=
@@ -259,7 +259,7 @@ private theorem exists_crt_list :
         have hdvd : ps[j] ∣ ps.prod := List.dvd_prod (List.getElem_mem hj')
         exact (hk2.of_dvd hdvd).trans (hk' j hj')
 
-/-- **Theorem (`thm:pmwsmallcircuit`, Perrucci–Sabia 2007)**:
+/-- **Theorem 4.1 (Perrucci–Sabia 2007)**:
 1. `P_M(φ)` is a sum of squares of real polynomials, hence nonnegative on all of `ℝ`.
 2. `P_M(φ)` has a real root if and only if `φ` is satisfiable. -/
 theorem perrucciSabiaSLP_spec (φ : CNF ℕ) :
@@ -857,7 +857,7 @@ private theorem two_mul_add_four_le_six_mul_two_pow (s : ℕ) : 2 * s + 4 ≤ 6 
     have hpow : 1 ≤ 2 ^ s := Nat.one_le_two_pow
     omega
 
-/-- **Theorem (`thm:pospolyslpsonphard`)**: `PosPolySLP` is `coNP`-hard under polynomial-time
+/-- **Theorem 1.8**: `PosPolySLP` is `coNP`-hard under polynomial-time
 many-one reductions. -/
 theorem posPolySLP_coNPHard : coNPHard encPolySLP PosPolySLP := by
   refine CookLevin.SAT_npHard.compl.trans ⟨unsatToPosPolySLP,

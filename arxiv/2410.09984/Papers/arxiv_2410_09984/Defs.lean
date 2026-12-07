@@ -2,7 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Itzhaki, "Asymptotically Optimal
-   Representation of Palindromic Structure", arXiv:2410.09984, https://arxiv.org/abs/2410.09984.
+   Representation of Palindromic Structure", arXiv:2410.09984v3,
+   https://arxiv.org/abs/2410.09984v3.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +21,7 @@ import Mathlib.Tactic.Linarith
 
 Core definitions and foundational combinatorial lemmas from Section 2 (`Preliminaries`) and
 Sections 4–5 of Michael Itzhaki, *Asymptotically Optimal Representation of Palindromic Structure*
-(`arXiv:2410.09984`).
+(`arXiv:2410.09984v3`).
 
 Built directly over Mathlib's `List.Palindrome` and `CslibFrontier`'s all-centers Manacher
 infrastructure (`Cslib.Algorithms.Lean.Palindrome.radius`, `maxPalindrome`, `manacher`).

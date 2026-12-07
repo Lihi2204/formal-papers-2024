@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bojan Banjac, Branko Malesevic, Milos
    Micovic, Bojana Mihailovic, Milica Savatovic, "The best possible constants approach for
-   Wilker-Cusa-Huygens inequalities via stratification", arXiv:2404.05733 (v1),
-   https://arxiv.org/abs/2404.05733v1, DOI: https://doi.org/10.2298/AADM240308012B. Original paper
+   Wilker-Cusa-Huygens inequalities via stratification", arXiv:2404.05733 (v2),
+   https://arxiv.org/abs/2404.05733v2, DOI: https://doi.org/10.2298/AADM240308012B. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -35,10 +35,10 @@ import Mathlib.Tactic.Ring
 import Mathlib.Topology.Order.IntermediateValue
 
 /-!
-# Cusa–Huygens Inequalities (`arXiv:2404.05733v1`, Lemmas 4–5 & Statement 2(i)–(iii))
+# Cusa–Huygens Inequalities (`arXiv:2404.05733v2`, Lemmas 4–5 & Statement 2(i)–(iii))
 
 This module formalizes Part 2 (`Improvement of Theorem 2`) of Banjac, Malešević, Mićović,
-Mihailović, and Savatović (`arXiv:2404.05733v1`) up to Statement 2(i)–(iii), under standard Lean
+Mihailović, and Savatović (`arXiv:2404.05733v2`) up to Statement 2(i)–(iii), under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`):
 1. Constants `A2`, `B2`, decimal enclosures `A2_bounds`, `B2_bounds`, family `phi2`, ratio `g2`,
    boundary limit `phi2_b`, and Lemma 4 (`lemma4_phi2_increasinglyStratified`).
@@ -50,7 +50,7 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`):
 Minimax optimality (`statement2_iv_v`), `p₀`/`d₀` enclosures, Proposition 2, and Mortici's
 Theorem 2 live in `Papers.arxiv_2404_05733.CusaHuygensMinimax`.
 
-## Source correspondence (`arXiv.TeX`, `arXiv:2404.05733v1`)
+## Source correspondence (`arXiv.TeX`, `arXiv:2404.05733v2`)
 * Lemma 4 (lines 1121–1146): `phi2`, `g2`, `lemma4_phi2_increasinglyStratified`,
   `phi2_eq_zero_iff_eq_g2`, `phi2_eq_sub_mul`.
 * Lemma 5 (lines 1148–1170): `g2_hasDerivAt`, `lemma5_g2_strictAntiOn`.

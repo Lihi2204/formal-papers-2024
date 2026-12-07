@@ -25,7 +25,7 @@ import Papers.arxiv_2409_11559.Simplifications
 This module formalizes the multiplicity correction term $\mathfrak{M}(\mathcal{T}, X)$ and the
 arrow-splitting identities for intersection numbers and correction sums needed for the general
 additive formulas for $M(\mathcal{T})$ under standard Lean axioms, following Cassou-Noguès and
-Daigle (`arXiv:2409.11559v1`).
+Daigle (`arXiv:2409.11559v3`).
 
 ## Main declarations
 

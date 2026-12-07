@@ -23,26 +23,24 @@ import TauCeti.Analysis.Matrix.L2OpNorm
 /-!
 # Combined Least-Squares and Augmented Iterative Refinement and Cross-Method Synthesis
 
-Formalization of Section 6 (`\label{sec:combining_ls_augmented}`, Algorithm 6.1
-`\label{alg:combined_approach}`), the preconditioned subproblem equivalences of Section 7.2
-(`lines 1064–1065`), and the cross-method theoretical comparison and decision tree of Section 8
-(`\label{sec:summary}`, Figure 8.1 `\label{fig:tree}`) of Carson and Daužickaitė, *A Comparison
-of Mixed Precision Iterative Refinement Approaches for Least-Squares Problems*
-(`arXiv:2405.18363v2`):
+Formalization of Section 6 (Algorithm 6.1), the preconditioned subproblem equivalences of Section
+7.2 (`lines 1064–1065`), and the cross-method theoretical comparison and decision tree of Section 8
+(Figure 8.1) of Carson and Daužickaitė, *A Comparison of Mixed Precision Iterative Refinement
+Approaches for Least-Squares Problems* (`arXiv:2405.18363v2`):
 
 1. **Block inverse of $\widetilde{A}$ and mixed correction formula (`augmentedMatrix_inv_blocks`,
    `combinedMixedCorrection`, `combinedMixedCorrection_eq_augmentedExactCorrection`)**:
    explicit $2 \times 2$ block inverse $\widetilde{A}^{-1} = \begin{pmatrix} P_N & (A^\dagger)^T \\
    A^\dagger & -(A^T A)^{-1} \end{pmatrix}$ with $P_N = I - A A^\dagger$ and equivalence of
-   `\eqref{eq:corrections_mixed_approach}` with `augmentedExactCorrection`.
+   the mixed correction with `augmentedExactCorrection`.
 2. **Three decoupled least-squares subproblems (`combinedSubproblemDr1`, `combinedSubproblemDx1`,
    `combinedSubproblemDr2`, `combinedSubproblemDx2`)**:
-   - `\eqref{eq:ls_problem_dr1}`: $\delta r_i^{(1)} = (A^\dagger)^T g_i$ is the unique minimum-norm
-     least-squares solution to the underdetermined problem $\min_{y_1} \|g_i - A^T y_1\|_2$;
-   - `\eqref{eq:ls_problem_dx1}`: $\delta x_i^{(1)} = A^\dagger f_i$ is the unique least-squares
-     solution to $\min_{y_2} \|f_i - A y_2\|_2$, with residual $f_i - A \delta x_i^{(1)} = P_N f_i$;
-   - `\eqref{eq:ls_problem_dx2}`: $\delta x_i^{(2)} = -(A^T A)^{-1} g_i = -R^{-1} R^{-T} g_i$
-     solves $R^T R y_3 = -g_i$ and equals $A^\dagger r_i$ when $g_i = -A^T r_i$.
+   - $\delta r_i^{(1)} = (A^\dagger)^T g_i$ is the unique minimum-norm least-squares solution to the
+     underdetermined problem $\min_{y_1} \|g_i - A^T y_1\|_2$;
+   - $\delta x_i^{(1)} = A^\dagger f_i$ is the unique least-squares solution to
+     $\min_{y_2} \|f_i - A y_2\|_2$, with residual $f_i - A \delta x_i^{(1)} = P_N f_i$;
+   - $\delta x_i^{(2)} = -(A^T A)^{-1} g_i = -R^{-1} R^{-T} g_i$ solves $R^T R y_3 = -g_i$ and
+     equals $A^\dagger r_i$ when $g_i = -A^T r_i$.
 3. **Algorithm 6.1 (`combinedExactStep`, `combinedExactStep_eq_truePair`,
    `combinedExactStep_consistent_residual`) and residual sensitivity**: exact one-step
    convergence to $(r^*, x^*)$ and Golub–Wilkinson residual sensitivity of the $\delta x_i^{(2)}$
@@ -91,13 +89,14 @@ of Mixed Precision Iterative Refinement Approaches for Least-Squares Problems*
   `Papers.arxiv_2405_18363.optimal_augmented_scaling_reduces_cond_sq_to_linear`,
   `Papers.arxiv_2405_18363.joint_lsir_methods_nonvacuous_witness`.
 
-## Source correspondence & errata
+## Source correspondence
 
-- `main_final.tex`: Section 6 (`lines 755–838`,
-  `\eqref{eq:corrections_mixed_approach}`–`\eqref{eq:ls_problem_dx2}`, Algorithm 6.1
-  `\label{alg:combined_approach}`), Section 7.2 (`lines 1064–1065`), and Section 8
-  (`lines 1289–1340`, Figure 8.1 `\label{fig:tree}`).
-- Source discrepancies: None.
+- `main_final.tex`: Section 6 (`lines 755–838`, Eqs. (53)–(56), Algorithm 6.1), Section 7.2
+  (`lines 1064–1065`), and Section 8 (`lines 1289–1340`, Figure 8.1).
+
+## Formalization Notes
+
+None.
 -/
 
 public section
@@ -107,8 +106,7 @@ open scoped Matrix Matrix.Norms.L2Operator
 
 namespace Papers.arxiv_2405_18363
 
-/-! ### 1. Block inverse of $\widetilde{A}$ and mixed correction formula
-`\eqref{eq:corrections_mixed_approach}` -/
+/-! ### 1. Block inverse of $\widetilde{A}$ and mixed correction formula -/
 
 section CombinedDefinitions
 
@@ -184,8 +182,7 @@ theorem combinedMixedCorrection_eq_augmentedExactCorrection {m n : ℕ}
     (rx : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n)) :
     combinedMixedCorrection A b rx = augmentedExactCorrection A b rx := rfl
 
-/-! ### 2. Three decoupled least-squares subproblems
-`\eqref{eq:ls_problem_dr1}`–`\eqref{eq:ls_problem_dx2}` -/
+/-! ### 2. Three decoupled least-squares subproblems (Eqs. (54)–(56)) -/
 
 /-- First decoupled subproblem: minimum-norm solution `δr_i^{(1)} = (A†)ᵀ g_i` to the
 underdetermined least-squares problem $\min_{y_1} \|g_i - A^T y_1\|_2$. -/
@@ -436,8 +433,8 @@ theorem combinedExactStep_consistent_residual {m n : ℕ} {A : Matrix (Fin m) (F
     exact h1
   exact ⟨hfg1, hdx1, hdr2, hdx2, hdr1, combinedExactStep_eq_truePair hA b (r₀, x₀)⟩
 
-/-- Third decoupled subproblem: normal-equation correction
-`δx_i^{(2)} = -(Aᵀ A)⁻¹ g_i`. -/
+/-- **Residual sensitivity of `combinedSubproblemDx2` at `x_i = x*`**:
+perturbed bound for `δx̂_i^{(2)} = (A + ΔA)† (r* + Δr)` under `(ΔA, Δr)`. -/
 theorem combinedSubproblemDx2_perturbed_trueSol_bound {m n : ℕ}
     {A ΔA : Matrix (Fin m) (Fin n) ℝ} (hA : Function.Injective A.mulVec)
     (b : EuclideanSpace ℝ (Fin m)) (Δr : EuclideanSpace ℝ (Fin m)) {ε : ℝ}
@@ -608,7 +605,7 @@ inductive LSIRMethod
       if accurateRFactor then .semiNormal else .augmented
     else .lsSystem
 
-@[simp, grind =] theorem selectLSIRMethod_def (refineBothXR illConditioned largeResidual
+theorem selectLSIRMethod_def (refineBothXR illConditioned largeResidual
     accurateRFactor iterativeOnly : Bool) :
     selectLSIRMethod refineBothXR illConditioned largeResidual accurateRFactor iterativeOnly =
       if refineBothXR then
@@ -720,7 +717,7 @@ theorem optimal_augmented_scaling_reduces_cond_sq_to_linear {m n : ℕ} [NeZero 
 /-- **Joint intended-domain non-vacuity witness across all four LSIR approaches**:
 on the concrete non-degenerate overdetermined matrix
 $A = \begin{pmatrix} 2 & 0 \\ 0 & 1 \\ 0 & 0 \end{pmatrix} \in \mathbb{R}^{3 \times 2}$
-with $\kappa_2(A) = 2 > 1$, right-hand side $b = (2, 1, 1/4)^T$ (giving nonzero $x^* = (1, 1)^T$
+with $\kappa_2(A) = 2 > 1$, right-hand side $b = (2, 0, 1/4)^T$ (giving nonzero $x^* = (1, 0)^T$
 and nonzero residual $r^* = (0, 0, 1/4)^T$), working precision $u = 1/64$, residual precision
 $u_r = u^2 = 1/4096$, QR factor $R = \mathrm{diag}(2, 1)$, and optimal scaling
 $\alpha = 2^{-1/2}\sigma_{\min}(A) = 2^{-1/2}$:

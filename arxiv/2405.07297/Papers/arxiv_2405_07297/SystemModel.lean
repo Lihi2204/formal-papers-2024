@@ -7,8 +7,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hongyu Li, Matteo Nerini, Shanpu Shen,
    Bruno Clerckx, "Beyond Diagonal Reconfigurable Intelligent Surfaces in Wideband OFDM
-   Communications: Circuit-Based Modeling and Optimization", arXiv:2405.07297 (v1),
-   https://arxiv.org/abs/2405.07297v1. Original paper copyright (c) 2024 the author(s), licensed
+   Communications: Circuit-Based Modeling and Optimization", arXiv:2405.07297 (v2),
+   https://arxiv.org/abs/2405.07297v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -59,7 +59,7 @@ All results are proved under standard Lean axioms (`propext`, `Classical.choice`
 
 ## Source correspondence
 
-- `FINAL_VERSION.tex` (`arXiv:2405.07297v1`):
+- `FINAL_VERSION.tex` (`arXiv:2405.07297v2`):
   - Section I (`\label{eq:circulant_mtx}`, eq. (1)): `extractCirculant_blockCirculant`.
   - Section II (`\label{sc:System}`, eqs. (2)–(8)):
     - eqs. (2)–(5): `freqDomainReceived_timeDomainReceived`, `extractCirculant_tapBlockCirculant`,

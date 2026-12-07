@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marco Calderini, Roberto Civino, Riccardo
    Invernizzi, "Optimal s-boxes against alternative operations and linear propagation",
-   arXiv:2403.20059 (v1), https://arxiv.org/abs/2403.20059, DOI:
+   arXiv:2403.20059 (v3), https://arxiv.org/abs/2403.20059, DOI:
    https://doi.org/10.1016/j.disc.2025.114870. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -26,7 +26,7 @@ import Papers.arxiv_2403_20059.Idea2LocalHelpers
 
 This module formalizes the first part of Section 3 (`sec3_sbox.tex`) of Calderini, Civino, and
 Invernizzi (*Optimal s-boxes against alternative operations and linear propagation*,
-`arXiv:2403.20059v1`):
+`arXiv:2403.20059v3`):
 
 1. **`∘`-DDT and `∘`-differential uniformity**: `liftAlt`, `altDDTEntry`,
    `altDDTEntry_eq_card_filter`, `altDifferentialUniformity`, and bound/attainment lemmas.

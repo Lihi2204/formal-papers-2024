@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Elisabete Barreiro, Saïd Benayadi, Carla
    Rizzo, "Bialgebra theory for nearly associative algebras and LR-algebras: Equivalence,
-   characterization, and LR-Yang-Baxter equation", arXiv:2409.00390v1,
-   https://arxiv.org/abs/2409.00390v1, DOI: https://doi.org/10.1016/j.laa.2025.02.017. Original
+   characterization, and LR-Yang-Baxter equation", arXiv:2409.00390v2,
+   https://arxiv.org/abs/2409.00390v2, DOI: https://doi.org/10.1016/j.laa.2025.02.017. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_2409_00390.BialgebraExamples
 # Low-Dimensional Coboundary Bialgebra and `LRYBE` Examples (Section 7)
 
 Formalization of Examples 7.6, 7.7, 7.13, and 7.14 from Section 7 of E. Barreiro, S. Benayadi,
-and C. Rizzo (`arXiv:2409.00390v1`, `main.tex` lines `1813–2006`)
+and C. Rizzo (`arXiv:2409.00390v2`, `main.tex` lines `1813–2006`)
 under standard Lean axioms, together with a joint intended-domain non-vacuity theorem. For
 Examples 7.2, 7.4, 7.9, 7.11, and 7.15 on `NonAssocNAL` (`r₂₆` and `r₁₅`), see
 `Papers/arxiv_2409_00390/CoboundaryExamples.lean`.

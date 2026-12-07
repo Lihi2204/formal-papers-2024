@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: José A. Carrillo, Tommaso Lorenzi, and
    Fiona R. Macfarlane, "Spatial segregation across travelling fronts in individual-based and
-   continuum models for the growth of heterogeneous cell populations", arXiv:2412.08535v2 (source
-   dated 2025-04-03), https://arxiv.org/abs/2412.08535v2. Original paper copyright (c) 2025 the
+   continuum models for the growth of heterogeneous cell populations", arXiv:2412.08535v3 (source
+   dated 2025-04-03), https://arxiv.org/abs/2412.08535v3. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -36,7 +36,7 @@ segregated travelling fronts.
 
 ## Source correspondence
 
-Corresponds to `ArxivVersion.tex` (`arXiv:2412.08535v2`):
+Corresponds to `ArxivVersion.tex` (`arXiv:2412.08535v3`):
 - Section 3: `\label{th:theo1}`,
   Steps 1–8 of the proof of `\label{th:theo1}`, Remark 3, and Remark 4.
 

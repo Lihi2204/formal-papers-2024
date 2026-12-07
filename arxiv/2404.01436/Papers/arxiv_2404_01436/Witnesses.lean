@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Qi Zhang, Yi Zhou, Shaofeng Zou,
 "Convergence Guarantees for RMSProp and Adam in Generalized-smooth Non-convex Optimization
-with Affine Noise Variance", arXiv:2404.01436 (v1), https://arxiv.org/abs/2404.01436v1.
+with Affine Noise Variance", arXiv:2404.01436 (v3), https://arxiv.org/abs/2404.01436v3.
 Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -35,7 +35,7 @@ affine noise variance, verifying:
    * `adam_convergence_paper_C5_intended_witness` (Theorem 2 / Theorem 4,
      with the paper's verbatim `adamC5Paper` in the regime `1 ≤ 84 D₁ C₁ C₄ (1 - β₁) d`).
 2. A compiling counterexample `appendix_H_C5_paper_counterexample` on a genuine non-convex
-   stochastic problem satisfying every assumption of Appendix H (`arXiv:2404.01436v1`, Theorem
+   stochastic problem satisfying every assumption of Appendix H (`arXiv:2404.01436v3`, Theorem
    4) where the verbatim `adamC5Paper` fails the `≤ 1/2`
    quadratic coefficient bound claimed in Appendix H (evaluating to `> 1 > 1/2`).
 
@@ -53,7 +53,7 @@ affine noise variance, verifying:
   `Papers.arxiv_2404_01436.adam_convergence_paper_C5_intended_witness`: Joint non-vacuity
   witnesses for the main convergence guarantees.
 * `Papers.arxiv_2404_01436.appendix_H_C5_paper_counterexample`: Compiling counterexample to the
-  `≤ 1/2` quadratic coefficient inequality in Appendix H (`arXiv:2404.01436v1`) under the
+  `≤ 1/2` quadratic coefficient inequality in Appendix H (`arXiv:2404.01436v3`) under the
   verbatim `C₅ = adamC5Paper`.
 
 ## Source correspondence

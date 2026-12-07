@@ -42,7 +42,7 @@ Barbălat lemmas used in the global endemic stability proofs of Sections 6 and 7
 
 ## Source correspondence
 
-- `paper.tex` (`arXiv:2405.15532v1`): Section 6 (`\label{S6}`) and
+- `paper.tex` (`arXiv:2405.15532v1`): Section 6 and
   Section 7.2.2.
 
 ## Formalization notes

@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bojan Banjac, Branko Malesevic, Milos
    Micovic, Bojana Mihailovic, Milica Savatovic, "The best possible constants approach for
-   Wilker-Cusa-Huygens inequalities via stratification", arXiv:2404.05733 (v1),
-   https://arxiv.org/abs/2404.05733v1, DOI: https://doi.org/10.2298/AADM240308012B. Original paper
+   Wilker-Cusa-Huygens inequalities via stratification", arXiv:2404.05733 (v2),
+   https://arxiv.org/abs/2404.05733v2, DOI: https://doi.org/10.2298/AADM240308012B. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -39,7 +39,7 @@ import Mathlib.Topology.Order.IntermediateValue
 This module formalizes the definitions, regularity, monotonicity, endpoint limits, range
 characterization, and the three sign regimes (`statement1_i`–`statement1_iii`) for the stratified
 family `phi1` and ratio `g1` improving Mortici's first Wilker-cube inequality on `(0, π / 2)` from
-Banjac, Malesevic, Micovic, Mihailovic, and Savatovic (`arXiv:2404.05733v1`), entirely under
+Banjac, Malesevic, Micovic, Mihailovic, and Savatovic (`arXiv:2404.05733v2`), entirely under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Constants and Bounds**: `A1`, `B1`, `phi1`, `g1`, `phi1_b`, positivity, `A1_lt_B1`,

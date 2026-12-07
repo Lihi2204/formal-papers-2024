@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Jake A. Soloff, Rina Foygel Barber, Rebecca Willett, "Building a stable classifier with the
-inflated argmax", arXiv:2405.14064 (v1), https://arxiv.org/abs/2405.14064. Original paper
+inflated argmax", arXiv:2405.14064 (v2), https://arxiv.org/abs/2405.14064. Original paper
 copyright (c) 2025 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -26,7 +26,7 @@ import TauCeti.Probability.Moments.SampleMean
 /-!
 # Finite-$B$ Monte Carlo Bagging and Non-Vacuity Witnesses (Appendix C)
 
-Formalizes Appendix C of Soloff, Barber, and Willett (`arXiv:2405.14064v1`) together with
+Formalizes Appendix C of Soloff, Barber, and Willett (`arXiv:2405.14064v2`) together with
 intended-domain joint satisfiability witnesses.
 
 ## Main declarations
@@ -52,14 +52,14 @@ intended-domain joint satisfiability witnesses.
 
 ## Source correspondence
 
-Source: `arXiv:2405.14064v1` (`src/appendix.tex`).
+Source: `arXiv:2405.14064v2` (`src/appendix.tex`).
 
-- Theorem 16 (`\label{thm:bagging-stability_finite-B}`, Appendix C `\label{sec:finite_B}`):
+- Theorem 17 (`thm:bagging-stability_finite-B`, Appendix C `sec:finite_B`):
   `finiteBootstrapBagging`, `finiteSubbagging`, `randFiniteBootstrapLearner`,
   `randFiniteSubbaggingLearner`, `hasRandTailStability_finiteBootstrapBagging`,
   `hasRandTailStability_finiteSubbagging`, `hasRandTailStability_uniform_finiteBootstrapBagging`,
   `hasRandTailStability_uniform_finiteSubbagging`.
-- Theorem 17 (`\label{thm:main_finite-B}`, Appendix C `\label{sec:finite_B}`, Eq. 8):
+- Theorem 18 (`thm:main_finite-B`, Appendix C `sec:finite_B`, Eq. 15):
   `uniformBootstrapBagsLaw`, `uniformSubbaggingBagsLaw`, `canonicalBootstrapBagFamily`,
   `canonicalSubbaggingBagFamily`,
   `hasRandSelectionStability_inflatedArgmax_finiteBootstrapBagging`,
@@ -72,7 +72,7 @@ Source: `arXiv:2405.14064v1` (`src/appendix.tex`).
 None.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Finset
 open scoped BigOperators RealInnerProductSpace
@@ -124,7 +124,7 @@ private lemma integral_uniformOn_injective {m k : ℕ} {E : Type*} [NormedAddCom
   rw [← map_coe_uniformOn_emb, integral_map (measurable_of_finite _).aemeasurable
     (measurable_of_finite φ).aestronglyMeasurable, TauCeti.Probability.integral_uniformOn_univ]
 
-/-! ### Finite-$B$ Monte Carlo bagging (Appendix C, `sec:finite_B`, Theorems 16 and 17) -/
+/-! ### Finite-$B$ Monte Carlo bagging (Appendix C, `sec:finite_B`, Theorems 17 and 18) -/
 
 section FiniteBBagging
 

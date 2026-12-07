@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marietta Galea, John Baptist Gauci, "The
    minimum orientable genus of the repeated Cartesian product of graphs", arXiv:2405.05368,
-   https://arxiv.org/abs/2405.05368v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2405.05368v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 # Statement Discrepancy Counterexamples and Hypothesis-Sharpness Witnesses
 
 Formal compiling counterexamples and sharpness witnesses for Marietta Galea and John Baptist Gauci,
-*"The minimum orientable genus of the repeated Cartesian product of graphs"* (`arXiv:2405.05368v1`,
+*"The minimum orientable genus of the repeated Cartesian product of graphs"* (`arXiv:2405.05368v2`,
 `GaleaGauci-final-arxiv.tex`), distinguishing strictly between compiled-source statement
 discrepancies on non-degenerate graphs and hypothesis-sharpness witnesses for the Lean API.
 
@@ -88,7 +88,7 @@ discrepancies on non-degenerate graphs and hypothesis-sharpness witnesses for th
 
 ## Formalization Notes
 
-Documents the three compiled-source statement discrepancies in `arXiv:2405.05368v1` (L218–221
+Documents the three compiled-source statement discrepancies in `arXiv:2405.05368v2` (L218–221
 `\reppath{j}` vs. $\Box_{\alpha=1}^j P_{m_\alpha}$, L223 $(j - 4)$ vs. $(jr - 4)$, and L234–236
 `\label{lem:WhitePartitionK2s2s}` universal vs. existential quadrilateral embedding of $K_{2r,2r}$),
 while separating API hypothesis-sharpness witnesses (`Nonempty`, `Connected`, `Nonempty G.Dart`,

@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Function.Floor
 Measurability of the multi-class `β`-LT policy (`aemeasurable_multiLTPolicy`), integrability of
 `multiHindsightRevenue - multiPolicyRevenue` (`integrable_multiHindsight_sub_multiPolicyRevenue`),
 and basic properties (`multiRegret_nonneg`, `multiRegret_zero_inventory`,
-`multiRegret_zero_horizon`) for Section 3 of Banerjee, Erera, and Toriello (`arXiv:2403.11443v1`),
+`multiRegret_zero_horizon`) for Section 3 of Banerjee, Erera, and Toriello (`arXiv:2403.11443v2`),
 under standard Lean axioms.
 
 ## Main declarations
@@ -38,7 +38,7 @@ under standard Lean axioms.
 
 ## Source correspondence & errata
 
-- `_main.tex` (`arXiv:2403.11443v1`, Section 3, lines 449–476).
+- `_main.tex` (`arXiv:2403.11443v2`, Section 3, lines 449–476).
 - Uses the repaired upper threshold index `β_{K - 1}` (`β ⟨K - 2, _⟩`) from
   `Errata.erratum_line471_repaired`.
 -/

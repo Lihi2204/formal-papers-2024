@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Simon Dima, Simon Fischer, Jobst Heitzig,
    Joss Oliver, "Non-maximizing policies that fulfill multi-criterion aspirations in
-   expectation", arXiv:2408.04385 (v1), https://arxiv.org/abs/2408.04385, DOI:
+   expectation", arXiv:2408.04385 (v2), https://arxiv.org/abs/2408.04385, DOI:
    https://doi.org/10.1007/978-3-031-73903-3_8. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,7 +26,7 @@ direction-averaging sequence, cone sufficiency criterion for convex hull contain
 of the Equation (11) non-looping claim (`MAIN.tex` line 551) paired with sharp global cosine
 maximization analysis, and the Footnote 3 Wendel random-direction expected iteration identities
 ($\sum_{k=d+1}^\infty f(k) = d$ and $\mathbb{E}[K] = 2d + 1$), formalizing Section 5 (lines
-536–571) of Dima, Fischer, Heitzig, and Oliver (`arXiv:2408.04385v1`) under standard Lean axioms.
+536–571) of Dima, Fischer, Heitzig, and Oliver (`arXiv:2408.04385v2`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ maximization analysis, and the Footnote 3 Wendel random-direction expected itera
 
 ## Source correspondence
 
-`MAIN.tex` (`arXiv:2408.04385v1`, Section 5, lines 536–571):
+`MAIN.tex` (`arXiv:2408.04385v2`, Section 5, lines 536–571):
 - Equation (11) (`MAIN.tex:541–551`): `greedyDirectionalPolicy`,
   `pureStateVal_greedyDirectionalPolicy_eq`, `cosineScore_le_greedyDirectionalPolicy`,
   `greedyRefIter`, `greedyRefPoint`, `greedyRefDir`.

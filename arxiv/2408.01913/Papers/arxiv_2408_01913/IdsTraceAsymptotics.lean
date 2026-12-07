@@ -17,7 +17,7 @@ import TauCeti.Analysis.Matrix.Spectrum
 This module formalizes the uniform-in-phase Weyl equidistribution and functional-trace Cauchy
 convergence results on finite lattice boxes `latticeBoxFinset N`, bridging finite-volume
 power traces of `qpHamiltonian` to `θ`-independent continuous functional traces
-(`arXiv:2408.01913v1`).
+(`arXiv:2408.01913v2`).
 
 ## Main declarations
 
@@ -31,7 +31,7 @@ power traces of `qpHamiltonian` to `θ`-independent continuous functional traces
 
 ## Source correspondence
 
-Corresponds to `ShiWen-manuscript.tex` (`arXiv:2408.01913v1`), Section 1.1.2 (`\eqref{ids}`,
+Corresponds to `ShiWen-manuscript.tex` (`arXiv:2408.01913v2`), Section 1.1.2 (`\eqref{ids}`,
 lines 311–316) and Section 7.
 -/
 

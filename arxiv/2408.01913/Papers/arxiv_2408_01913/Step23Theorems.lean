@@ -7,7 +7,7 @@ public import Papers.arxiv_2408_01913.Step23Assembly
 
 Proves the collar-elimination, block-reduction, truncated left-inverse, non-resonant enlarged-block
 Green's function, and good-set Green's function theorems of Section 4.2 Steps 2–3 (base scale
-`s = 0 → 1`) and Section 4.3 Steps 2–3 (inductive scale `s → s + 1`) of `arXiv:2408.01913v1`,
+`s = 0 → 1`) and Section 4.3 Steps 2–3 (inductive scale `s → s + 1`) of `arXiv:2408.01913v2`,
 together with the arbitrary-separation variant `remt_sobolevNorm_greenOp_le` (also used in
 Section 7) and the unified single-step induction `scalePropE_succ` with a scale-, energy-, and
 phase-uniform smallness threshold `ε_bound > 0`.
@@ -23,17 +23,17 @@ phase-uniform smallness threshold `ε_bound > 0`.
 
 ## Source correspondence
 
-Corresponds to `ShiWen-manuscript.tex` (`arXiv:2408.01913v1`), Section 4.2 Step 2 & Step 3 (Lemmas
+Corresponds to `ShiWen-manuscript.tex` (`arXiv:2408.01913v2`), Section 4.2 Step 2 & Step 3 (Lemmas
 `\label{mn}`, Theorem `\label{psq1}`, `\eqref{eq1}`–`\eqref{eq3}`,
 Theorem `\label{1g}`, lines 1200–1600) and Section 4.3 Step 2 & Step 3 (Lemmas `\label{mn2}`,
 Theorem `\label{psqs}`, Remark `\label{remt}`,
 `\eqref{eql1}`–`\eqref{eql3}`, Theorem `\label{s+1gt}`, lines 2295–2680) of Yunfeng Shi and Li Wen,
 *Green's function estimates for quasi-periodic operators on `ℤ^d` with power-law long-range
-hopping* (`arXiv:2408.01913v1`).
+hopping* (`arXiv:2408.01913v2`).
 
 ## Formalization notes
 
-Theorem `\label{1g}` and Theorem `\label{s+1gt}` of `ShiWen-manuscript.tex` (`arXiv:2408.01913v1`)
+Theorem `\label{1g}` and Theorem `\label{s+1gt}` of `ShiWen-manuscript.tex` (`arXiv:2408.01913v2`)
 are formalized with `max 1 (goodResonantSup ...)` in `ScalePropE.good_set` (matching
 `ScaleBlocks.lean`) so the `0`-Sobolev upper bound remains positive when no enlarged block at scale
 `s + 1` is contained in `Λ`.

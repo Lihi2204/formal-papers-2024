@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Miklós Bóna and Boris Pittel,
 "Counting pairs of cycles whose product is a permutation with restricted cycle lengths",
-arXiv:2407.10024 (v1), https://arxiv.org/abs/2407.10024. Original paper copyright (c) 2024
+arXiv:2407.10024 (v3), https://arxiv.org/abs/2407.10024. Original paper copyright (c) 2024
 Miklós Bóna, Boris Pittel, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -20,7 +20,7 @@ public import Papers.arxiv_2407_10024.CycleProductFormulas
 This module formalizes the derangement specialization $A = \{2, 3, \dots\}$ of
 `Papers.arxiv_2407_10024.cycleProdProb` from Section 1.2 and Appendix 2 of Miklós Bóna and Boris
 Pittel, *Counting pairs of cycles whose product is a permutation with restricted cycle lengths*
-(`arXiv:2407.10024v1`): the double factorial sum `(N - 1)! q_N({2, 3, ...})`, the direct
+(`arXiv:2407.10024v3`): the double factorial sum `(N - 1)! q_N({2, 3, ...})`, the direct
 algebraic proof via Zhu Shijie's hockey-stick identity equating it to the inclusion-exclusion sum
 for shift-avoiding maximal cycles $C_N$, the combinatorial bijection with `shiftAvoidingCycles N`,
 and small-degree benchmarks.

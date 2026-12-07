@@ -1,7 +1,9 @@
-# Irreversible and Dissipative Systems (`arXiv:2404.00078v1`)
+# Irreversible and Dissipative Systems (`arXiv:2404.00078v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of J. Beck, W. W. L. Chen, and Y. Yang, *"Irreversible and dissipative
-systems"*, `arXiv:2404.00078v1` (`math.DS`), developed in `namespace Papers.arxiv_2404_00078` on
+systems"*, `arXiv:2404.00078v2` (`math.DS`), developed in `namespace Papers.arxiv_2404_00078` on
 shared `Mathlib`, `TauCeti`, and `PaperLib` dynamical and measure-theoretic carriers.
 
 ## Formalization Notes
@@ -9,13 +11,13 @@ shared `Mathlib`, `TauCeti`, and `PaperLib` dynamical and measure-theoretic carr
 ### Section 4, Equation `(4.1)`: Missing Lower Bound `3α - 2 ≤ b` on the Modified L-Surface
 
 This note documents a repairable parameter-bound oversight identified while formalizing
-J. Beck, W. W. L. Chen, and Y. Yang, *"Irreversible and dissipative systems"*, `arXiv:2404.00078v1`
+J. Beck, W. W. L. Chen, and Y. Yang, *"Irreversible and dissipative systems"*, `arXiv:2404.00078v2`
 (`https://arxiv.org/abs/2404.00078`) in Lean 4 under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
 #### Source Statement
 
-In Section 4 (`paper-ids-bcy.tex:1581–1816`, `arXiv:2404.00078v1`), the authors study the modified
+In Section 4 (`paper-ids-bcy.tex:1581–1816`, `arXiv:2404.00078v2`), the authors study the modified
 3-square L-surface (`Dynamics.lShapeRegion`, consisting of bottom-left `(0, 0)`, bottom-right
 `(1, 0)`, and top-left `(0, 1)`) equipped with the vertical barrier `B = [0, b)` on the common
 vertical edge between `(0, 0)` and `(1, 0)` jumping back to the left vertical edge of `(0, 0)`.
@@ -82,14 +84,14 @@ results are proved in `Papers/arxiv_2404_00078/ModifiedLSurface.lean` and
 - **Title**: *Irreversible and dissipative systems*
 - **Author(s)**: J. Beck, W. W. L. Chen, Y. Yang
 - **Copyright**: Copyright © 2024 J. Beck, W. W. L. Chen, Y. Yang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2404.00078 (`arXiv:2404.00078v1`); arXiv math.DS
+- **Source**: https://arxiv.org/abs/2404.00078 (`arXiv:2404.00078v2`); arXiv math.DS
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Mathematical Notes
 
-All declarations in `Papers/arxiv_2404_00078.lean` and its 35 submodules are proved under standard
+All declarations in the 35 Lean 4 modules under `Papers/arxiv_2404_00078/` are proved under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) over `PaperLib.Dynamics.Surface`
 origami, polysquare, and interval-exchange carriers and `Mathlib` Lebesgue/product measures.
 
@@ -119,8 +121,7 @@ origami, polysquare, and interval-exchange carriers and `Mathlib` Lebesgue/produ
 | **Theorem 1** (modified 2-square torus) | `thm1`, `uniformDistribution_jordanMeasurable`, `uniformDistribution_continuous` | `TwoSquareSplit`, `TwoSquareInvariance`, `TwoSquareTheorem` |
 | **Theorem 2** (weak area theorem, single-barrier `n`-square torus) | `thmIDS_2`, `phaseMeasure_recurrentSet_singleBarrierNSquare_le` | `UnitTorusBarrier`, `NSquare` |
 | **Theorem 3** (small attractor theorem, irrational slopes with unbounded partial quotients) | `thmIDS_3`, `exists_smallAttractor_rationalBarrier` | `SmallAttractor` |
-| Example 3.1 (cyclic `n`-square barrier system) | `cyclicBarrier_thm`, `cyclicUniformDistribution_jordanMeasurable` | `PolysquareExamples`, `CyclicBarrierTheorem` |
-| Example 3.2 (Boshernitzan–Kornfeld zero-drift system at `α³ - α² + α - 1/4 = 0`) | `existsUnique_bkAlpha`, `irrational_bkAlpha`, `bkReturnTime_unbounded`, `bkDrift_zero` | `BoshernitzanKornfeld` |
+| Section 3 (cyclic `n`-square barrier system, Figure 11) | `cyclicBarrier_thm`, `cyclicUniformDistribution_jordanMeasurable` | `PolysquareExamples`, `CyclicBarrierTheorem` |
 | Examples 4.1 & 4.2 (reversed-L towers) | `ex21_top_squares_subset_transientSet`, `ex21_transient_fraction_tendsto_one`, `ex22_bottom_squares_subset_recurrentSet`, `ex22_transient_fraction_tendsto_zero` | `ReversedLExamples` |
 | Example 4.3 (two-copy reversed-L non-ergodic invariant split) | `ex23_two_invariant_components_and_non_ergodic` | `TwoCopyRevLExample` |
 | **Lemma 4.1** (overlapping-graph ergodicity & unique ergodicity of `{α}`-shift IETs) | `lem41`, `uniqueErgodicMeasure_lem41`, `lem41_sheet`, `lem41_flat` | `SheetIETErgodicity` |
@@ -128,23 +129,24 @@ origami, polysquare, and interval-exchange carriers and `Mathlib` Lebesgue/produ
 | **Lemmas 5.1 & 5.2** (Kakutani–Kac skyscraper & return integral) | `lem51_inducedProb`, `lem52`, `iUnion_skyscraperPiece_ae_eq_univ` | `KakutaniKac` |
 | **Theorem 4** (general extension process, Case 1 finite termination, 3-square & L-surface corollaries, seam-gluing witness) | `thm4`, `thm4_case1`, `threeSquare_extension_finite`, `lSurface_extension_finite`, `not_isSlopePolygonUnion_single_square` | `ExtensionProcess`, `ExtensionFibers`, `ExtensionInvariant`, `ExtensionTheorem4` |
 | **Theorem 5** (rational barrier endpoints, conjugated `Q`-magnified IET, Figures 27–28 witnesses) | `thm5`, `thm5_covering_degree`, `thm5_minimal_iet_equidistribution`, `exists_conjugated_magnified_iet`, `fig27System`, `fig28System`, `twoSquareSystem_half_minimal_iet_connected` | `RationalTerminationGrid`, `RationalTerminationIET`, `RationalTerminationThm5` |
-| **Lemmas 6.1 & 6.2** (4-color component count bound, singularity elimination, & convergent rational gap bound) | `lem61`, `exists_eventually_splittingFreeImages`, `lem61_bound`, `lem62`, `lem62_fract_shift_gap`, `lem62_rational_endpoint_gap` | `ClearIntervals`, `RationalTermination` |
+| **Lemmas 6.1 & 6.2** (4-color component count bound, singularity elimination, & convergent rational gap bound) | `lem61`, `exists_eventually_splittingFreeImages`, `lem61_bound`, `lem62`, `lem62_fract_shift_gap`, `lem62_rational_endpoint_gap` | `ClearIntervals`, `RationalTermination`, `RationalTerminationThm5` |
 | **Lemma 6.3** and **Theorem 6** (finite component bound for all irrational barriers) | `lem63_assertionA`, `lem63_assertionB`, `thm6` | `FiniteComponents`, `FiniteComponentsLift`, `FiniteComponentsTheorem6` |
 | **Lemma 6.4** and **Theorem 7** (integer recurrent-region areas & finite extension termination) | `lem64`, `thm7`, `recurrentSet_phaseMeasure_card_bounds` | `GeneralTermination` |
+| **Section 7** (Boshernitzan–Kornfeld ITM at `x³ - x² - 3x + 1 = 0`, Equations `(7.1)`–`(7.5)`, Figure 39) | `existsUnique_bkAlpha`, `irrational_bkAlpha`, `bkBarrierReturn_eq_bkMap`, `inducedMap_bkMap_I1_eq`, `semiconj_bkRescale1`, `inducedMap_bkMap_I2_eq`, `semiconj_bkRescale2` | `BoshernitzanKornfeld` |
 
 ## Module Map (`Papers/arxiv_2404_00078/`)
 
 - `Defs.lean` — Core `DissipativeSystem Sq` carrier (arbitrary finite connected `Dynamics.Origami Sq`), left-edge return maps, geodesic/dissipative flows, flat-surface topology, wandering/transient/recurrent sets, and horizontal-seam-glued slope-`α` polygon algebra.
 - `EuclideanTower.lean`, `SkewConcentration.lean`, `SkewErgodicity.lean` — Multiplicative Euclidean renormalization tower and absence of non-trivial invariant measurable sets for 2-interval skew extensions.
 - `OrigamiErgodicity.lean`, `OrigamiEquidistribution.lean` — Ergodicity, unique ergodicity, dense orbits, uniform hitting bounds, and Birkhoff/Weyl Cesàro equidistribution for connected polysquare geodesic flows.
-- `TwoSquare.lean`, `TwoSquareSplit.lean`, `TwoSquareInvariance.lean`, `TwoSquareTheorem.lean` — Lemma 2.1, synchronization, involution area split, forward invariance, and Theorem 1.
+- `TwoSquare.lean`, `TwoSquareSplit.lean`, `TwoSquareInvariance.lean`, `TwoSquareTheorem.lean` — Irrational Rotation Lemma, synchronization, involution area split, forward invariance, and Theorem 1.
 - `UnitTorusBarrier.lean`, `NSquare.lean`, `SmallAttractor.lean` — Unit-torus vertical barrier dynamics, `n`-square horizontal torus rescaling, Theorem 2, and Theorem 3.
-- `PolysquareExamples.lean`, `CyclicBarrierTheorem.lean` — Example 3.1 cyclic `n`-square barrier synchronization, area `1` attractor, and continuous/Jordan-measurable time equidistribution.
-- `BoshernitzanKornfeld.lean` — Example 3.2 cubic-irrational parameter `α³ - α² + α - 1/4 = 0`, unbounded barrier return times, and zero asymptotic drift.
-- `ReversedLExamples.lean`, `TwoCopyRevLExample.lean` — Examples 4.1–4.2 (`(m + 2)`-square reversed-L towers with asymptotic transient fractions `→ 1` and `→ 0`) and Example 4.3 (`6`-square two-copy reversed-L surface with two disjoint area-`1` invariant recurrent components).
+- `PolysquareExamples.lean`, `CyclicBarrierTheorem.lean` — Section 3 cyclic `n`-square barrier synchronization, area `1` attractor, and continuous/Jordan-measurable time equidistribution.
+- `ReversedLExamples.lean`, `TwoCopyRevLExample.lean` — Examples 4.1–4.2 (`(m + 3)`-square reversed-L towers with asymptotic transient fractions `→ 1` and `→ 0`) and Example 4.3 (`6`-square two-copy reversed-L surface with two disjoint area-`1` invariant recurrent components).
 - `SheetIETErgodicity.lean` — Lemma 4.1 (`{α}`-shift interval exchange ergodicity and unique ergodicity from overlapping-graph connectivity).
 - `ModifiedLSurface.lean`, `ModifiedLSurfaceIET.lean` — Section 4 modified L-surface: literal `(4.1)` non-vacuity and disproofs, sharp repaired `(4.2)`–`(4.3)` identities, recurrent/transient and per-square areas, 10-IET conjugacy and unique ergodicity, and the `b = 4/5` strict-inclusion example.
 - `KakutaniKac.lean`, `ExtensionProcess.lean`, `ExtensionFibers.lean`, `ExtensionInvariant.lean`, `ExtensionTheorem4.lean` — Lemmas 5.1–5.2, induced map `T*` on `A ∪ B`, extension sequence `A = E₁, E₂, ...`, skyscraper invariance, Theorem 4, 3-square/L-surface termination, and seam-gluing negative witness.
 - `ClearIntervals.lean`, `RationalTermination.lean`, `RationalTerminationGrid.lean`, `RationalTerminationIET.lean`, `RationalTerminationThm5.lean` — `K`-clear interval mechanism, singularity elimination and unconditional essential-component bound (Lemma 6.1), rational gap bound (Lemma 6.2), rational shift-grid skyscraper, constructed & conjugated `Q`-magnified interval exchange `T_Q`, Theorem 5, Figures 27–28 non-perpendicular origami witnesses, and minimal-attractor equidistribution.
 - `FiniteComponents.lean`, `FiniteComponentsLift.lean`, `FiniteComponentsTheorem6.lean` — Circle-rotation lifting sets `Ψ_k, Φ_k`, Lemma 6.3, and Theorem 6.
 - `GeneralTermination.lean` — Recurrent-region integer-area theorem (Lemma 6.4) and general finite termination of the extension process (Theorem 7).
+- `BoshernitzanKornfeld.lean` — Section 7 Boshernitzan–Kornfeld interval translation mapping at the unique root `α ∈ (0, 1)` of `x³ - x² - 3x + 1 = 0`, barrier first-return equivalence `(7.1)`, and induced self-similarities on `[1 - α, 1)` (`(7.2)`–`(7.3)`) and `[0, α²)` (`(7.4)`–`(7.5)`).

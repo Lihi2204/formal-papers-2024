@@ -27,7 +27,7 @@ $\lambda_1 > 0$ (Theorem 4.1), conical-hull Poincaré inequality and universal s
 (Corollary 4.5), coordinate-periodic potentials with strip–Steklov boundary conditions
 (Corollary 4.6, Example 4.8), and Ahmad–Lazer–Paul anti-coercive potentials (Corollary 4.9,
 Example 4.10) from Section 4 of Petru Jebelean, *Potential systems with singular
-$\phi$-Laplacian*, `arXiv:2406.09090v1` (`main.tex`, lines 602–940).
+$\phi$-Laplacian*, `arXiv:2406.09090v2` (`main.tex`, lines 602–940).
 All declarations are proved under standard Lean axioms.
 
 ## Main declarations

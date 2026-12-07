@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Scott McCullough, Georgios Tsikalas, "The
    complete Pick property for pairs of kernels and Shimorin's factorization", arXiv:2405.16319,
-   https://arxiv.org/abs/2405.16319v2, DOI: https://doi.org/10.1112/jlms.70325. Original paper
+   https://arxiv.org/abs/2405.16319v3, DOI: https://doi.org/10.1112/jlms.70325. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,8 +11,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2405_16319.Caratheodory.FeatureSpace
+public import Papers.arxiv_2405_16319.Defs
 
+import Papers.arxiv_2405_16319.Caratheodory.FeatureSpace
 import Mathlib.LinearAlgebra.Matrix.PosDef
 import TauCeti.Analysis.SpecificLimits.Normed
 
@@ -23,7 +24,7 @@ Equivalence between the function-theoretic complete Carathéodory interpolation 
 (`IsCompleteCaratheodoryPair`) and the purely matrix-theoretic complete Carathéodory extension
 property (`HasMatrixCompleteCaratheodory`), together with the resulting coefficient dominance
 bound `kc a ≤ ℓc a` for normalized positive sequences, for McCullough and Tsikalas, *"The complete
-Pick property for pairs of kernels and Shimorin's factorization"* (`arXiv:2405.16319v2`).
+Pick property for pairs of kernels and Shimorin's factorization"* (`arXiv:2405.16319v3`).
 
 ## Main declarations
 * `caratheodoryBlockMatrix_contractive_of_posSemidef_multiplierDefect`.
@@ -33,9 +34,9 @@ Pick property for pairs of kernels and Shimorin's factorization"* (`arXiv:2405.1
 ## Source correspondence
 Cites `The_complete_Pick_property_for_pairs_of_kernels_and_`
 `Shimorins_factorization.tex`:
-* `\label{d:ccp}`: `isCompleteCaratheodoryPair_iff_hasMatrixCompleteCaratheodory`,
+* Proposition 2.15 (d:ccp): `isCompleteCaratheodoryPair_iff_hasMatrixCompleteCaratheodory`,
   `caratheodoryBlockMatrix_contractive_of_posSemidef_multiplierDefect`.
-* `\label{r:ka<=la}`: `coeff_le_of_hasMatrixCompleteCaratheodory`.
+* Remark 2.16 (r:ka<=la): `coeff_le_of_hasMatrixCompleteCaratheodory`.
 
 ## Formalization Notes
 None.
@@ -332,7 +333,7 @@ theorem caratheodoryBlockMatrix_contractive_of_posSemidef_multiplierDefect
     · intro k _ hk'; simp [e_j, Pi.single_apply, hk']
     · simp
   let pM (M : ℕ) (m : Fin g → Fin M) : Ω :=
-    ⟨rootGrid ρ M m, hball (rootGrid_mem_ball hρpos.le hρr M m)⟩
+    ⟨rootGrid ρ M m, hball (rootGrid_mem_ball r hρpos.le hρr M m)⟩
   let scale (c : (Fin g → ℕ) → ℝ) (a : Fin g → ℕ) : ℂ :=
     ((Real.sqrt (c a) : ℝ) : ℂ) * ∏ r : Fin g, (ρ : ℂ) ^ a r
   have hscale_ne {c : (Fin g → ℕ) → ℝ} (hc : ∀ a, 0 < c a) (a : Fin g → ℕ) : scale c a ≠ 0 :=

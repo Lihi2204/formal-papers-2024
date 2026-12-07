@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikos G. Evgenidis, Nikos A. Mitsiou,
    Sotiris A. Tegos, Panagiotis D. Diamantoulakis, Panagiotis Sarigiannidis, Ioannis T. Rekanos,
-   George K. Karagiannidis, "Waveform Design for Over-the-Air Computing", arXiv:2405.20877 (v1),
-   https://arxiv.org/abs/2405.20877v1, DOI: https://doi.org/10.1109/TWC.2025.3613838. Original
+   George K. Karagiannidis, "Waveform Design for Over-the-Air Computing", arXiv:2405.20877 (v2),
+   https://arxiv.org/abs/2405.20877v2, DOI: https://doi.org/10.1109/TWC.2025.3613838. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -59,11 +59,11 @@ six-harmonic cosine-series waveform approximation with its tabulated coefficient
 
 ## Source correspondence
 
-* `arXiv:2405.20877v1` Section II-A (Eqs. (1)–(2)): `IsNomographic`, `nomographicEval`,
+* `arXiv:2405.20877v2` Section II-A (Eqs. (1)–(2)): `IsNomographic`, `nomographicEval`,
   `noisyNomographicReception`, `noisyNomographicReception_ideal`.
-* `arXiv:2405.20877v1` Section II-B (Eqs. (3)–(5)): `rcWaveform`, `btrcBeta`,
+* `arXiv:2405.20877v2` Section II-B (Eqs. (3)–(5)): `rcWaveform`, `btrcBeta`,
   `btrcWaveform`, `utilizedBandwidth` (built on `Approximation.normSinc`).
-* `arXiv:2405.20877v1` Section V-B (Eq. (49), and Table I): `CosineSeriesFit`,
+* `arXiv:2405.20877v2` Section V-B (Eq. (49), and Table I): `CosineSeriesFit`,
   `cosineFittedWaveform`, `tableCoefAlpha02`,
   `tableCoefAlpha05`, `tableCoefAlpha08`.
 

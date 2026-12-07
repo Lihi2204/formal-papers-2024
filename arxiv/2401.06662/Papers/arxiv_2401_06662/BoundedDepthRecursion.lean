@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Toufik Mansour, Howard Skogman, Rebecca
-   Smith, "Sorting inversion sequences", arXiv:2401.06662 (v2), https://arxiv.org/abs/2401.06662v2,
+   Smith, "Sorting inversion sequences", arXiv:2401.06662 (v6), https://arxiv.org/abs/2401.06662v6,
    DOI: https://doi.org/10.46298/dmtcs.14010. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -16,7 +16,7 @@ public import Papers.arxiv_2401_06662.BoundedDepthLayers
 
 Formalizes the leading-zero subsets `LDI_k(n, m_1)` and `LDI_k(n, m_1, a_2)` and the recursive
 enumeration formula `(E2)` in Section 3.1 of Mansour, Skogman, and Smith, *Sorting inversion
-sequences* (`arXiv:2401.06662v2`), under standard Lean axioms:
+sequences* (`arXiv:2401.06662v6`), under standard Lean axioms:
 1. Exact partition of `LDI_k(n)` into the all-zeros sequence `{0^n}` and the disjoint subsets
    `LDI_k(n, m_1)` (`1 ≤ m_1 < n`), and further into `LDI_k(n, m_1, a_2)` (`1 ≤ a_2 ≤ m_1`).
 2. Concrete disproofs of the printed formula `(E2)` at `(k, n, m_1) = (1, 2, 1)` and `(1, 3, 1)`.
@@ -42,7 +42,7 @@ sequences* (`arXiv:2401.06662v2`), under standard Lean axioms:
 
 ## Source correspondence
 
-Corresponds to `InvSeqFinal.tex` (arXiv:2401.06662v2), Section 3.1,
+Corresponds to `InvSeqFinal.tex` (arXiv:2401.06662v6), Section 3.1,
 lines 486–511 (`LDI_k(n)`, Proposition `(E1)` canonical bridge, `LDI_k(n, m_1)`,
 `LDI_k(n, m_1, a_2)`, and Proposition `(E2)`).
 

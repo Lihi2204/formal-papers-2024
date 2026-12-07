@@ -26,7 +26,7 @@ Thue equations with linear recurrence sequences as factors"* (`arXiv:2406.01111v
    (Equation 14).
 -/
 
-@[expose] public section
+public section
 
 open Filter Module NumberField NumberField.InfinitePlace NumberField.Units
 open Polynomial TauCeti.GlobalNumberFields TauCeti.NumberField TauCeti.NumberField.Units

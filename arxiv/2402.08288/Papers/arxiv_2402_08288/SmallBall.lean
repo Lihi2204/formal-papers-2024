@@ -45,7 +45,7 @@ Mendelson, "Covariance estimation with direction dependence accuracy" (`arXiv:24
   (Lemma `lem:construction_E_Eperp`).
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Matrix Set
 open scoped RealInnerProductSpace BigOperators ENNReal NNReal
@@ -279,6 +279,7 @@ theorem distance_oracle_upper_general {d N : ℕ} (hN : 0 < N)
   measureReal_compl_le_imp (distance_oracle_upper_general_compl hN hμ2 hmean hθ0 hθ1 hM hsum)
 
 /-- Trimming fraction `θ(κ) = 1 / (16 κ^4)` used in Proposition `prop:L_2_Oracle`. -/
+@[expose]
 noncomputable def oracleTheta (κ : ℝ) : ℝ :=
   (16 * κ ^ 4)⁻¹
 
@@ -296,6 +297,7 @@ lemma oracleTheta_lt_one {κ : ℝ} (hκ : 1 ≤ κ) : oracleTheta κ < 1 := by
 
 /-- Lower-bound proportionality constant `c_low(θ, κ) = (θ / 2) * κ² * √(θ / 8)` for
 Proposition `prop:L_2_Oracle` Part (2). -/
+@[expose]
 noncomputable def oracleLowerConst (θ κ : ℝ) : ℝ :=
   θ * Real.sqrt (θ / 8) / 2 * κ ^ 2
 
@@ -307,6 +309,7 @@ lemma oracleLowerConst_pos {θ κ : ℝ} (hθ : 0 < θ) (hκ : 0 < κ) : 0 < ora
 
 /-- Sample-size constant `κ̃(κ) = 262144 * √2 * κ^8` ensuring the Rademacher terms in Proposition
 `prop:L_2_Oracle` are dominated by `θ / 4`. -/
+@[expose]
 noncomputable def oracleSampleConst (κ : ℝ) : ℝ :=
   262144 * Real.sqrt 2 * κ ^ 8
 
@@ -736,6 +739,7 @@ theorem distance_oracle_bounds {d N : ℕ} (hN : 0 < N)
 /-! ### 3. Countable Rational-Subspace Construction (`lem:construction_E_Eperp`) -/
 
 /-- Embeds a rational vector `Fin d → ℚ` into `EuclideanSpace ℝ (Fin d)`. -/
+@[expose]
 def ratVecToEucl {d : ℕ} (v : Fin d → ℚ) : EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2 (fun j ↦ (v j : ℝ))
 
@@ -743,6 +747,7 @@ lemma ratVecToEucl_def {d : ℕ} (v : Fin d → ℚ) :
     ratVecToEucl v = WithLp.toLp 2 (fun j ↦ (v j : ℝ)) := rfl
 
 /-- Real linear span of a finite tuple of rational vectors in `EuclideanSpace ℝ (Fin d)`. -/
+@[expose]
 def ratTupleSpan {d m : ℕ} (v : Fin m → Fin d → ℚ) :
     Submodule ℝ (EuclideanSpace ℝ (Fin d)) :=
   Submodule.span ℝ (Set.range fun i : Fin m ↦ ratVecToEucl (v i))
@@ -769,6 +774,7 @@ lemma exists_fullRank_ratTuple {d m : ℕ} (hm : m ≤ d) :
 
 /-- Countable enumeration of `(d - r)`-dimensional subspaces of `ℝ^d` spanned by rational vectors
 (equals `⊥` when `r ≥ d`). -/
+@[expose]
 noncomputable def rationalSubspace (d r : ℕ) (k : ℕ) :
     Submodule ℝ (EuclideanSpace ℝ (Fin d)) :=
   have : Nonempty {v : Fin (d - r) → Fin d → ℚ // Module.finrank ℝ (ratTupleSpan v) = d - r} :=
@@ -810,6 +816,7 @@ private lemma exists_rationalSubspace_eq {d r : ℕ}
   exact congrArg (fun p ↦ ratTupleSpan p.1) hk
 
 /-- Fixed countable dense subset of `subspaceUnitSphere (rationalSubspace d r k)`. -/
+@[expose]
 noncomputable def rationalSubspaceSphereDense (d r k : ℕ) :
     Set (EuclideanSpace ℝ (Fin d)) :=
   Subtype.val '' Classical.choose
@@ -844,6 +851,7 @@ lemma rationalSubspaceSphereDense_dense (d r k : ℕ) :
     ((closure_mono (Set.subset_preimage_image Subtype.val _)) hmem)
 
 /-- Supremum of `trimmedOracle θ x` over the unit sphere of `rationalSubspace d r k`. -/
+@[expose]
 noncomputable def subspaceScore {d N : ℕ} (θ : ℝ) (r : ℕ)
     (x : Fin N → EuclideanSpace ℝ (Fin d)) (k : ℕ) : ℝ :=
   sSup ((trimmedOracle θ x) '' subspaceUnitSphere (rationalSubspace d r k))
@@ -879,6 +887,7 @@ lemma subspaceScore_nonneg {d N : ℕ} (θ : ℝ) (r : ℕ)
   exact Real.sSup_nonneg fun _ ⟨_, _, h⟩ ↦ h ▸ trimmedOracle_nonneg θ x _
 
 /-- Infimum of `subspaceScore θ r x` over all rational `(d - r)`-dimensional subspaces. -/
+@[expose]
 noncomputable def infSubspaceScore {d N : ℕ} (θ : ℝ) (r : ℕ)
     (x : Fin N → EuclideanSpace ℝ (Fin d)) : ℝ :=
   ⨅ j : ℕ, subspaceScore θ r x j
@@ -889,6 +898,7 @@ lemma infSubspaceScore_def {d N : ℕ} (θ : ℝ) (r : ℕ)
 
 /-- Selection threshold `2 * infSubspaceScore θ r x + infSubspaceScore θ (r - 1) x` guaranteeing
 strict positivity whenever `infSubspaceScore θ (r - 1) x > 0` while remaining `O(λ_r)`. -/
+@[expose]
 noncomputable def subspaceThreshold {d N : ℕ} (θ : ℝ) (r : ℕ)
     (x : Fin N → EuclideanSpace ℝ (Fin d)) : ℝ :=
   2 * infSubspaceScore θ r x + infSubspaceScore θ (r - 1) x
@@ -899,6 +909,7 @@ lemma subspaceThreshold_def {d N : ℕ} (θ : ℝ) (r : ℕ)
 
 /-- Measurable index selector picking the first rational `(d - r)`-dimensional subspace whose
 oracle score is at most `subspaceThreshold θ r x`. -/
+@[expose]
 noncomputable def subspaceEstimatorIdx {d N : ℕ} (θ : ℝ) (r : ℕ)
     (x : Fin N → EuclideanSpace ℝ (Fin d)) : ℕ :=
   let _ := Classical.propDecidable
@@ -916,6 +927,7 @@ lemma subspaceEstimatorIdx_def {d N : ℕ} (θ : ℝ) (r : ℕ)
 
 /-- Data-dependent `r`-dimensional subspace estimator `E(X₁, …, X_N) := Zᗮ` of Lemma
 `lem:construction_E_Eperp`. -/
+@[expose]
 noncomputable def subspaceEstimator {d N : ℕ} (θ : ℝ) (r : ℕ)
     (x : Fin N → EuclideanSpace ℝ (Fin d)) : Submodule ℝ (EuclideanSpace ℝ (Fin d)) :=
   (rationalSubspace d r (subspaceEstimatorIdx θ r x))ᗮ
@@ -1278,6 +1290,7 @@ private lemma exists_unit_quadForm_ge_of_finrank {d : ℕ} {S : Matrix (Fin d) (
           (orderedEigenvalue_antitone hS_psd (by omega) hidx) (sq_nonneg _)
 
 /-- Constant `κ₄(κ) = 96 / (θ(κ)² * c_low(θ(κ), κ))` in Lemma `lem:construction_E_Eperp`. -/
+@[expose]
 noncomputable def subspaceKappa4 (κ : ℝ) : ℝ :=
   96 / (oracleTheta κ ^ 2 * oracleLowerConst (oracleTheta κ) κ)
 

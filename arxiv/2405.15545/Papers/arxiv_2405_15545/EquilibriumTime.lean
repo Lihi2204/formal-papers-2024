@@ -43,7 +43,7 @@ asymptotic straggler-ignoring limit as $\tau_n \to \infty$ under standard Lean a
 
 ## Source correspondence
 
-From `neurips_2024.tex` (`arXiv:2405.15545v1`):
+From `neurips_2024.tex` (`arXiv:2405.15545v2`):
 
 * `\label{ass:m_is_large}`: `IsLargeDataset`, `min_mul_log_min_le_of_isLargeDataset`.
 * `\label{def:time_budget}`, `\eqref{eq:equil_time}`: `equilTime`, `equilTimeReal`.

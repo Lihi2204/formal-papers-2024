@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Palle E. T. Jorgensen, James Tian, "From
-   Classical to Quantum: Polymorphisms in Non-Commutative Probability", arXiv:2407.11846 (v1),
+   Classical to Quantum: Polymorphisms in Non-Commutative Probability", arXiv:2407.11846 (v2),
    https://arxiv.org/abs/2407.11846. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,11 +19,11 @@ public import PaperLib.Analysis.OperatorDilation.ProductProjectionMeasure
 public import Papers.arxiv_2407_11846.Classical
 
 /-!
-# Quantum Polymorphisms and Operator-Kernel Disintegration (`arXiv:2407.11846v1`)
+# Quantum Polymorphisms and Operator-Kernel Disintegration (`arXiv:2407.11846v2`)
 
 Formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of
 Section 4 of Palle E. T. Jorgensen and James Tian, *"From Classical to Quantum: Polymorphisms in
-Non-Commutative Probability"* (`arXiv:2407.11846v1`, `qpoly.tex`).
+Non-Commutative Probability"* (`arXiv:2407.11846v2`, `qpoly.tex`).
 
 ## Mathematical Overview
 
@@ -85,7 +85,7 @@ the dilation-space Kolmogorov Radon–Nikodym sandwich identities and the canoni
 ## Source correspondence
 
 Corresponds to Section 4 (`\label{sec:4}`, lines 448–628) of
-`qpoly.tex` (`arXiv:2407.11846v1`):
+`qpoly.tex` (`arXiv:2407.11846v2`):
 - Definition 4.1 (`\label{def:4-1}`, lines 465–476):
   `fstMarginal`, `sndMarginal`, `IsQuantumPolymorphism`, and classical/scalar bridges.
 - Lemma 4.2 (`\label{lem:4-2}`, lines 480–497):

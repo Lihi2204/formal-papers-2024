@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tvrtko Tadić, Cassiano Becker, Jennifer
    Neville, "Node Similarities under Random Projections: Limits and Pathological Cases",
-   arXiv:2404.10148 (v1), https://arxiv.org/abs/2404.10148. Original paper copyright (c) 2024
+   arXiv:2404.10148 (v2), https://arxiv.org/abs/2404.10148. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,9 +20,9 @@ import PaperLib.Probability.GaussianTail.MillsRatio
 import Papers.arxiv_2404_10148.SubGammaAppendix
 
 /-!
-# Finite-Sample Cosine Similarity Concentration and JL Theorems (`arXiv:2404.10148v1`)
+# Finite-Sample Cosine Similarity Concentration and JL Theorems (`arXiv:2404.10148v2`)
 
-Formalizes Appendix §A.4.3–§A.4.5 and §1.1 (`propo:cosineSimilairty` (b)) of `arXiv:2404.10148v1`
+Formalizes Appendix §A.4.3–§A.4.5 and §1.1 (`propo:cosineSimilairty` (b)) of `arXiv:2404.10148v2`
 on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers, including Errata #3–#5.
 -/
 

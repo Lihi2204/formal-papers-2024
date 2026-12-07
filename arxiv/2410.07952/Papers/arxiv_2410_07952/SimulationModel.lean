@@ -32,7 +32,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 This module formalizes the concrete network simulation models of Section 6 of Niazi, Cho,
 Dahleh, Dong, and Wu (2025), *Eco-driving Incentive
-Mechanisms for Mitigating Emissions in Urban Transportation* (`arXiv:2410.07952v1`), and verifies
+Mechanisms for Mitigating Emissions in Urban Transportation* (`arXiv:2410.07952v2`), and verifies
 joint non-vacuity of the main mechanism existence, equivalence, compliance, and optimality
 theorems on concrete multi-driver network instances.
 
@@ -57,7 +57,7 @@ theorems on concrete multi-driver network instances.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2410.07952v1`):
+- `main.tex` (`arXiv:2410.07952v2`):
   - Section 6.1 (`\label{eq:em-fun}`, network parameters L698–720):
     `simEmission`, `simTravelTime`, regularity lemmas,
     `sim_all_edgNashEquilibrium_ge_of_secondBest`, `twoDriverSim_joint_nonvacuity`,

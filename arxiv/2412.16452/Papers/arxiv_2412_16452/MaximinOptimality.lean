@@ -17,7 +17,7 @@ import Mathlib.Tactic.FieldSimp
 /-!
 # Principal's Utility and Maximin Optimality
 
-This module formalizes Section 3.4 (`\label{SecMain:maximin_optimality}`, `main.tex:1353-1496`)
+This module formalizes Section 3.4 (`main.tex:1353-1496`)
 of Shi, Bates, and Wainwright (`arXiv:2412.16452v1`), characterizing maximin-optimal approval
 thresholds via the worst-case Bayes FDR bound `\widetilde{\Psi}(\tau)`:
 
@@ -27,7 +27,7 @@ thresholds via the worst-case Bayes FDR bound `\widetilde{\Psi}(\tau)`:
 2. Regime suprema `supNullApprovalProb` (`\widetilde{\beta}_0(\tau)`) and
    `supAltApprovalProb` (`\widetilde{\beta}_1(\tau)`), and the worst-case bound `tildePsi`
    (`\widetilde{\Psi}(\tau)`, `main.tex:1407-1422`).
-3. `propMaximin` (`\label{PropMaximin}`, `main.tex:1428-1436`): when reward laws depend only on
+3. `propMaximin` (Proposition 2, `main.tex:1428-1436`): when reward laws depend only on
    whether `θ ∈ Θ₀`, a threshold `τ` is maximin optimal if and only if
    `tildePsi ... ≤ ω₁ / (ω₁ + ω₀)`.
 

@@ -1,4 +1,6 @@
-# Formalization of `arXiv:2406.07425v1`
+# Formalization of `arXiv:2406.07425v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Complete Lean 4 formalization of the classification of symmetry-integrable second-order fully-nonlinear evolution equations, their first-order recursion operators, and their links via potentialisation to third-order fully-nonlinear evolution equations.
 
@@ -7,7 +9,7 @@ Complete Lean 4 formalization of the classification of symmetry-integrable secon
 - **Title**: *On 2nd-order fully-nonlinear equations with links to 3rd-order fully-nonlinear equations*
 - **Author(s)**: Marianna Euler, Norbert Euler
 - **Copyright**: Copyright © 2024 the author(s) (Marianna Euler, Norbert Euler; source notice: `"The author(s). Distributed under a Creative Commons Attribution 4.0 International License"`).
-- **Source**: https://arxiv.org/abs/2406.07425 (`arXiv:2406.07425v1`); DOI: https://doi.org/10.46298/ocnmp.13765; *Open Communications in Nonlinear Mathematical Physics*, Proceedings: OCNMP Conference, Bad Ems (Germany), 23–29 June 2024 (August 8, 2024), `ocnmp:13765`.
+- **Source**: https://arxiv.org/abs/2406.07425 (`arXiv:2406.07425v2`); DOI: https://doi.org/10.46298/ocnmp.13765; *Open Communications in Nonlinear Mathematical Physics*, Proceedings: OCNMP Conference, Bad Ems (Germany), 23–29 June 2024 (August 8, 2024), `ocnmp:13765`.
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint (mathematical statements and proofs translated and formalized in Lean 4). No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -45,13 +47,13 @@ Every declaration in this formalization resides inside `namespace Papers.arxiv_2
 
 ## Formalization Notes
 
-This document records typographical discrepancies identified during formal verification of Marianna Euler and Norbert Euler, *"On 2nd-order fully-nonlinear equations with links to 3rd-order fully-nonlinear equations"* (`arXiv:2406.07425v1`, `DOI: 10.46298/ocnmp.13765`, `main.tex`). Each discrepancy is both refuted by an explicit counterexample and proved in repaired form in the Lean 4 modules.
+This document records typographical discrepancies identified during formal verification of Marianna Euler and Norbert Euler, *"On 2nd-order fully-nonlinear equations with links to 3rd-order fully-nonlinear equations"* (`arXiv:2406.07425v2`, `DOI: 10.46298/ocnmp.13765`, `main.tex`). Each discrepancy is both refuted by an explicit counterexample and proved in repaired form in the Lean 4 modules.
 
 ---
 
 ### 1. Subcase 1.3b: Printed exponent $2^{-1/2}$ in logarithmic potentialisation links
 
-- **Source location**: `arXiv:2406.07425v1`, Section 3, Item 1.3b, displayed equations (3.20) and (3.21) (`main.tex`, lines 916 and 920).
+- **Source location**: `arXiv:2406.07425v2`, Section 3, Item 1.3b, displayed equations (3.20) and (3.21) (`main.tex`, lines 916 and 920).
 - **Printed statements**:
   Between (3.14) / (3.13) and the zero-order potentialisation (3.19),
   $$V_t = \frac{V_{xxx}}{V_{xx}^3} - 3 \cdot 2^{-2/3} \frac{1}{V_{xx}} - 2^{-1/3} x,$$
@@ -72,7 +74,7 @@ This document records typographical discrepancies identified during formal verif
 
 ### 2. Case 2: Printed sign error in the recursion-operator coefficient $G_1$
 
-- **Source location**: `arXiv:2406.07425v1`, Section 3, Case 2, displayed equation (3.35a) (`main.tex`, line 1028).
+- **Source location**: `arXiv:2406.07425v2`, Section 3, Case 2, displayed equation (3.35a) (`main.tex`, line 1028).
 - **Printed statement**:
   For the second-order equation (3.33) (`\label{vt-2nd-case14}`, $v_t = -1/v_{xx}$, `main.tex` line 1014), the source lists the first-order differential recursion operator $R_{14}[v] = G_1 D_x + G_0$ with
   $$G_1 = -\frac{1}{v_{xx}} \quad \text{(line 1028)}, \qquad G_0 = 0 \quad \text{(line 1030)},$$
@@ -90,7 +92,7 @@ This document records typographical discrepancies identified during formal verif
 
 ### Verification Note on Section 3, Subcase 1.1 (Equations (3.1)–(3.3))
 
-In Section 3 (`arXiv:2406.07425v1`, Subcase 1.1, `main.tex`, lines 739–757), substituting the zero-order potentialisation link (3.3),
+In Section 3 (`arXiv:2406.07425v2`, Subcase 1.1, `main.tex`, lines 739–757), substituting the zero-order potentialisation link (3.3),
 $$v_x = -\frac{2}{\lambda_1^2}\sqrt{u_{xx}(\lambda_1 + \lambda_2 u_{xx})},$$
 into $1 + \lambda_1^2 \lambda_2 v_x^2$ gives
 $$1 + \lambda_1^2 \lambda_2 v_x^2 = \left(\frac{\lambda_1 + 2\lambda_2 u_{xx}}{\lambda_1}\right)^2.$$

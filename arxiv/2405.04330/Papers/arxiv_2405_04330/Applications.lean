@@ -26,8 +26,9 @@ Alex Townsend, and Annan Yu, *"How to reveal the rank of a matrix?"* (`arXiv:240
   near-local maximum volume skeletons (`pseudoskeletonApprox_rankRevealer`), and the Runge-like
   (`eq:RungeLikeFunctions`) and Wendland RBF (`eq:WendlandFunctions`) kernel families.
 - **Section 8.2 (`sec:ROMapplication`)**: QDEIM error analysis (`qdeimApprox`) bridging
-  `Matrix.deimProj` and `Matrix.deimSelectionMatrix`, Chaturantabut–Sorensen error bound
-  `qdeim_error_bound_of_deim`, strong rank-revealing QR inverse bound `srrqr_qdeim_inv_bound`
+  `Matrix.deimProj` and `Matrix.deimSelectionMatrix` via the Euclidean `Q = 1` specializations
+  (`qNorm_one_eq_norm`, `isQOrthonormal_one_iff`, `qOrthProj_one`), Chaturantabut–Sorensen error
+  bound `qdeim_error_bound_of_deim`, strong rank-revealing QR inverse bound `srrqr_qdeim_inv_bound`
   (`‖(Sᵀ U)⁻¹‖₂ = ‖R₁₁⁻¹‖₂ ≤ √(1 + η² m (n - m))`, `eqn:srrqr_bound_qdeim`), and combined
   QDEIM error guarantee `qdeim_nearLocalMaxVol_error_bound`.
 - **Section 8.3 (`sec:QCapplication`)**: Selected Columns of the Density Matrix (SCDM)
@@ -43,7 +44,7 @@ Alex Townsend, and Annan Yu, *"How to reveal the rank of a matrix?"* (`arXiv:240
 None for the declarations in this module.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -70,6 +71,7 @@ private lemma mul_permMatrix_apply {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
 section PseudoskeletonAndKernels
 
 /-- Pseudoskeleton (CUR) approximation `A[:, J] * (A[I, J])⁻¹ * A[I, :]` (`§8.1`). -/
+@[expose]
 def pseudoskeletonApprox {m n k : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (I : Fin k ↪ Fin m) (J : Fin k ↪ Fin n) : Matrix (Fin m) (Fin n) ℝ :=
   A.submatrix id J * (A.submatrix I J)⁻¹ * A.submatrix I id
@@ -203,6 +205,7 @@ theorem pseudoskeletonApprox_rankRevealer {m n k : ℕ} {A : Matrix (Fin m) (Fin
   exact sufficientLUnear F hmaxvol
 
 /-- 2D Runge-like kernel function `f_β(x, y) = (1 + β (x² + y²)²)⁻¹` (`eq:RungeLikeFunctions`). -/
+@[expose]
 def rungeLikeKernel (β x y : ℝ) : ℝ :=
   1 / (1 + β * (x ^ 2 + y ^ 2) ^ 2)
 
@@ -224,6 +227,7 @@ theorem rungeLikeKernel_le_one {β : ℝ} (hβ : 0 ≤ β) (x y : ℝ) :
 
 /-- Wendland compactly-supported radial basis kernel `φ_{3,s}(x, y)` for `s ∈ {0, 1, 3}`
 (`eq:WendlandFunctions`), evaluated at `d = |x - y|`. -/
+@[expose]
 def wendlandRBF (s : ℕ) (x y : ℝ) : ℝ :=
   let d := |x - y|
   let t := max (1 - d) 0
@@ -290,6 +294,7 @@ theorem qOrthProj_one {n m : ℕ} (U : Matrix (Fin n) (Fin m) ℝ) :
 
 /-- Discrete Empirical Interpolation / QDEIM approximation
 `f̂ = U * (Sᵀ * U)⁻¹ * Sᵀ * f` (`§8.2`), via `Matrix.deimProj` and `Matrix.deimSelectionMatrix`. -/
+@[expose]
 def qdeimApprox {n m : ℕ} (U : Matrix (Fin n) (Fin m) ℝ) (p : Fin m → Fin n)
     (f : Fin n → ℝ) : Fin n → ℝ :=
   Matrix.deimProj U (Matrix.deimSelectionMatrix p) *ᵥ f
@@ -526,6 +531,7 @@ end ModelOrderReduction
 section QuantumChemistrySCDM
 
 /-- SCDM Orthogonal Procrustes objective `‖Ψ * Cᵀ - Ψ * Z‖_F` (`§8.3`). -/
+@[expose]
 def scdmProcrustesObj {n N : ℕ} (Ψ : Matrix (Fin n) (Fin N) ℝ)
     (C Z : Matrix (Fin N) (Fin N) ℝ) : ℝ :=
   frobNorm (Ψ * Cᵀ - Ψ * Z)

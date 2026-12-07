@@ -1,10 +1,12 @@
 # Gaussian Upper Heat Kernel Bounds and Faber-Krahn Inequalities on Graphs
 
-Lean 4 formalization of Christian Rose, *"Gaussian upper heat kernel bounds and Faber-Krahn inequalities on graphs"* (`arXiv:2410.11715v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Christian Rose, *"Gaussian upper heat kernel bounds and Faber-Krahn inequalities on graphs"* (`arXiv:2410.11715v2`).
 
 ## Formalization Notes
 
-The following discrepancies between the compiled text of Christian Rose, *"Gaussian upper heat kernel bounds and Faber-Krahn inequalities on graphs"* (`arXiv:2410.11715v1`, `main.tex`) and the corresponding Lean 4 theorems were identified and verified during formalization. Each mathematical discrepancy is accompanied by a compiling counterexample on a weighted graph satisfying the standing assumptions and by a amended Lean statement.
+The following discrepancies between the compiled text of Christian Rose, *"Gaussian upper heat kernel bounds and Faber-Krahn inequalities on graphs"* (`arXiv:2410.11715v2`, `main.tex`) and the corresponding Lean 4 theorems were identified and verified during formalization. Each mathematical discrepancy is accompanied by a compiling counterexample on a weighted graph satisfying the standing assumptions and by a amended Lean statement.
 
 Note on macro suppression: `main.tex:113` defines `\newcommand{\eat}[1]{}`, so `main.tex:339–381` (`thm:normalizinggeneralizedglobal`), `2442–2452`, `2497–2507`, `2787–2795`, and `2833–2855` are excluded from the compiled preprint and omitted accordingly.
 
@@ -79,7 +81,7 @@ Note on macro suppression: `main.tex:113` defines `\newcommand{\eat}[1]{}`, so `
 - **Title**: *Gaussian upper heat kernel bounds and Faber-Krahn inequalities on graphs*
 - **Author(s)**: Christian Rose
 - **Copyright**: Copyright © 2024 Christian Rose (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.11715 (`arXiv:2410.11715v1`); arXiv math.AP (2024)
+- **Source**: https://arxiv.org/abs/2410.11715 (`arXiv:2410.11715v2`); arXiv math.AP (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -88,7 +90,7 @@ Note on macro suppression: `main.tex:113` defines `\newcommand{\eat}[1]{}`, so `
 
 All results in this formalization (`Papers.arxiv_2410_11715` and its supporting `PaperLib.Combinatorics.WeightedGraph` library leaves) are proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external axioms.
 
-Every compiled mathematical definition, construction, lemma, proposition, theorem, corollary, and proof in `arXiv:2410.11715v1` (`main.tex`, `3119` lines) is formalized in `Papers/arxiv_2410_11715/`, with statement repairs and explicit finite/lattice counterexamples documented in `## Formalization Notes`. In `main.tex`, lines `339–381`, `2442–2452`, `2497–2507`, `2787–2795`, and `2833–2855` are suppressed from the compiled document by `\newcommand{\eat}[1]{}` (`main.tex:113`) and are excluded accordingly.
+Every compiled mathematical definition, construction, lemma, proposition, theorem, corollary, and proof in `arXiv:2410.11715v2` (`main.tex`, `3119` lines) is formalized in `Papers/arxiv_2410_11715/`, with statement repairs and explicit finite/lattice counterexamples documented in `## Formalization Notes`. In `main.tex`, lines `339–381`, `2442–2452`, `2497–2507`, `2787–2795`, and `2833–2855` are suppressed from the compiled document by `\newcommand{\eat}[1]{}` (`main.tex:113`) and are excluded accordingly.
 
 ## Module Guide
 

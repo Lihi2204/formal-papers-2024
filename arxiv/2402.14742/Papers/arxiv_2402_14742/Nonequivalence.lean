@@ -18,7 +18,7 @@ import all Papers.arxiv_2402_14742.Defs
 # Section 4: $\mathrm{\Gamma L}$-Nonequivalence with Families $(i)$, $(ii)$, and $(iii)$
 
 This module formalizes Section 4 (`main.tex`, lines 627–773) of Smaldore, Zanella, and Zullo,
-*"New scattered linearized quadrinomials"* (`arXiv:2402.14742v1`), together with the full
+*"New scattered linearized quadrinomials"* (`arXiv:2402.14742v5`), together with the full
 family-$(iii)$ norm criterion used unconditionally in the proof of the main theorem.
 
 ## Main declarations

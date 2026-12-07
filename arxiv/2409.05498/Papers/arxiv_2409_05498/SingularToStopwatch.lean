@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Catalin Dima, Mariem Hammami, Youssouf
    Oualhadj, Régine Laleau, "Deciding the synthesis problem for hybrid games through
-   bisimulation", arXiv:2409.05498v1, https://arxiv.org/abs/2409.05498v1. Original paper
+   bisimulation", arXiv:2409.05498v3, https://arxiv.org/abs/2409.05498v3. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Tactic.FieldSimp
 # Section 3: From Initialized Singular Games to Stopwatch Games
 
 Formalizes Section 3 (`main.tex:362-702`) of Dima, Hammami, Oualhadj, and Laleau
-(`arXiv:2409.05498v1`):
+(`arXiv:2409.05498v3`):
 
 - The flow-rescaling transformation `toStopwatch` sending an arbitrary initialized singular game
   `𝒢_S` to an initialized stopwatch game `𝒢_W` (`main.tex:373-419`),

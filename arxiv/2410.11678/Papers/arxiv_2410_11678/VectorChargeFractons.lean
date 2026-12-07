@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Erica Bertolini, Hyungrok Kim, "Strings as
-   Hyper-Fractons", arXiv:2410.11678 (v1), https://arxiv.org/abs/2410.11678, DOI:
+   Hyper-Fractons", arXiv:2410.11678 (v3), https://arxiv.org/abs/2410.11678, DOI:
    https://doi.org/10.1007/JHEP10(2025)058. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -16,13 +16,13 @@ public import Papers.arxiv_2410_11678.ConformalKillingPolys
 # Vector-Charge Fractonic Tensor Gauge Theories (`Table 1` Models 3–4 & Section 3.2)
 
 This module formalizes the rank-2 vector-charge fracton models of `Table 1` (Models 3–4) and
-Section 3.2 (`eqs. (25)–(28)`) of Erica Bertolini and Hyungrok Kim, *"Strings as Hyper-Fractons"*
-(`arXiv:2410.11678v1`), building on `ConformalKillingPolys` and proved under standard Lean axioms:
+Section 3.2 (`eqs. (29)–(34)`) of Erica Bertolini and Hyungrok Kim, *"Strings as Hyper-Fractons"*
+(`arXiv:2410.11678v3`), building on `ConformalKillingPolys` and proved under standard Lean axioms:
 
-1. **Conformal Killing polynomial rigidity (`eq. (27)`, $l \ge 3$)**:
+1. **Conformal Killing polynomial rigidity (`eq. (32)`, $l \ge 3$)**:
    `conformalKilling_poly_eq_zero_of_ge_three` proves that all degree-$l \ge 3$ conformal Killing
    polynomials vanish in spatial dimension $d \ge 3$.
-2. **Symmetric traceless 2-tensor with vector charge (`Section 3.2`, `eqs. (25)–(28)` & `Table 1`,
+2. **Symmetric traceless 2-tensor with vector charge (`Section 3.2`, `eqs. (29)–(34)` & `Table 1`,
    Model 4)**:
    `tracelessSym2VectorChargeOp` ($\partial_i E^{ij} = \rho^j$, $E^{ij} = E^{\langle ij\rangle}$),
    conservation of the four moments $Q^{(0)j}, Q^{(1)}, Q^{(1')ij}, Q^{(2)i}$
@@ -35,20 +35,20 @@ Section 3.2 (`eqs. (25)–(28)`) of Erica Bertolini and Hyungrok Kim, *"Strings 
 
 ## Source correspondence
 
-* Section 1, `Table 1` (`forme-frattoniche2.tex`, lines 41–67): Pretko rank-2 vector-charge
+* Section 1, `Table 1` (`forme-frattoniche2.tex`, lines 46–67): Pretko rank-2 vector-charge
   theories without and with trace constraint.
-* Section 3.2 (`forme-frattoniche2.tex`, lines 266–298): `eqs. (25)–(28)`.
+* Section 3.2 (`forme-frattoniche2.tex`, lines 266–298): `eqs. (29)–(34)`.
 
 ## Formalization Notes
 
 * In `Table 1`, Row 4 (`forme-frattoniche2.tex`, line 61), the degree-2 conserved vector moment of
   the traceless vector-charge theory is printed with a `+` sign as
-  $(\vec{x} \cdot \vec{\rho})\vec{x} + \frac{1}{2} x^2 \vec{\rho}$, whereas Section 3.2 `eq. (28d)`
+  $(\vec{x} \cdot \vec{\rho})\vec{x} + \frac{1}{2} x^2 \vec{\rho}$, whereas Section 3.2 `eq. (34)`
   (line 295) has the relative `-` sign $|x|^2 \rho^i - 2(\rho \cdot x) x^i$
   ($= -2[(\vec{x} \cdot \vec{\rho}) x^i - \frac{1}{2}|x|^2 \rho^i]$). Here
   `table1_tracelessVector_plus_sign_counterexample` constructs a smooth compactly supported
   traceless symmetric field $E$ in every dimension $d \ge 2$ for which the `+`-sign integral is
-  nonzero, while `tracelessSym2_vectorCharge_conserved` proves conservation of `eq. (28d)`. See
+  nonzero, while `tracelessSym2_vectorCharge_conserved` proves conservation of `eq. (34)`. See
   `README.md#formalization-notes`.
 -/
 
@@ -58,9 +58,9 @@ open scoped TensorProduct BigOperators
 
 namespace Papers.arxiv_2410_11678
 
-/-! ### 1. Conformal Killing polynomial rigidity (`eq. (27)`, $l \ge 3$) -/
+/-! ### 1. Conformal Killing polynomial rigidity (`eq. (32)`, $l \ge 3$) -/
 
-/-- **Conformal Killing polynomial rigidity (`eq. (27)`)**: in $d \ge 3$ spatial dimensions, if
+/-- **Conformal Killing polynomial rigidity (`eq. (32)`)**: in $d \ge 3$ spatial dimensions, if
 a $d$-tuple of homogeneous polynomials $M_0, \dots, M_{d-1}$ of degree $l \ge 3$ satisfies the
 conformal Killing system $\partial_i M_j + \partial_j M_i = \frac{2}{d}\delta_{ij} \sum_k
 \partial_k M_k$, then $M_j = 0$ for all $j$. -/
@@ -131,10 +131,10 @@ theorem conformalKilling_poly_eq_zero_of_ge_three {d l : ℕ} (hd : 3 ≤ d) (hl
   apply smul_right_injective (MvPolynomial (Fin d) ℝ) (by positivity : (l : ℝ) ≠ 0)
   dsimp only; rw [← he1, smul_zero]; simp [h1zero]
 
-/-! ### 2. Section 3.2: Symmetric traceless 2-tensor with vector charge & Table 1 Row 4 erratum -/
+/-! ### 2. Section 3.2: Symmetric traceless 2-tensor with vector charge & Table 1 Row 4 sign note -/
 
 /-- Gauss law operator $\rho^j(x) = \partial_i E^{ij}(x)$ for a symmetric traceless rank-2
-electric field $E^{ij} = E^{\langle ij\rangle}$ (`eq. (26)`). -/
+electric field $E^{ij} = E^{\langle ij\rangle}$ (`eq. (30)`). -/
 noncomputable def tracelessSym2VectorChargeOp (d : ℕ) (E : Space d → Tensor d 2)
     (x : Space d) (j : Fin d) : ℝ :=
   ∑ i : Fin d, partialDeriv d i (fun y ↦ E y ![i, j]) x
@@ -152,12 +152,12 @@ theorem tracelessSym2VectorChargeOp_apply (d : ℕ) (E : Space d → Tensor d 2)
   unfold tracelessSym2VectorChargeOp; rfl
 
 /-- **Four conserved moments of the traceless symmetric vector-charge theory
-(`eqs. (28a)–(28d)`)**: for any compactly supported $C^1$ traceless symmetric 2-tensor field
+(`eqs. (33)–(34)`)**: for any compactly supported $C^1$ traceless symmetric 2-tensor field
 $E^{ij} = E^{\langle ij\rangle}$ with $\partial_i E^{ij} = \rho^j$:
-1. $Q^{(0)j} = \int \rho^j = 0$ (`eq. (28a)`),
-2. $Q^{(1)} = \int (x \cdot \rho) = 0$ (`eq. (28b)`),
-3. $Q^{(1')ij} = \int (x^i \rho^j - x^j \rho^i) = 0$ (`eq. (28c)`),
-4. $Q^{(2)i} = \int (|x|^2 \rho^i - 2 (x \cdot \rho) x^i) = 0$ (`eq. (28d)`). -/
+1. $Q^{(0)j} = \int \rho^j = 0$ (`eq. (33)`),
+2. $Q^{(1)} = \int (x \cdot \rho) = 0$ (`eq. (33)`),
+3. $Q^{(1')ij} = \int (x^i \rho^j - x^j \rho^i) = 0$ (`eq. (34)`),
+4. $Q^{(2)i} = \int (|x|^2 \rho^i - 2 (x \cdot \rho) x^i) = 0$ (`eq. (34)`). -/
 theorem tracelessSym2_vectorCharge_conserved {d : ℕ} (E : Space d → Tensor d 2)
     (hE_traceless : ∀ x : Space d, E x ∈ tracelessSymTensor d 2)
     (hE_smooth : ∀ i j : Fin d, ContDiff ℝ 1 (fun x ↦ E x ![i, j]))
@@ -275,7 +275,7 @@ theorem tracelessSym2_vectorCharge_conserved {d : ℕ} (E : Space d → Tensor d
 in every spatial dimension $d \ge 2$, there exists a smooth ($C^\infty$) compactly supported
 traceless symmetric rank-2 electric field $E : \mathbb{R}^d \to \square^{\vee 2}$ such that the
 printed `+`-sign combination $\int [(\vec{x} \cdot \vec{\rho}) x^i + \frac{1}{2}|x|^2 \rho^i]\,dx$
-is nonzero (whereas `eq. (28d)` with the relative `-` sign vanishes identically). -/
+is nonzero (whereas `eq. (34)` with the relative `-` sign vanishes identically). -/
 theorem table1_tracelessVector_plus_sign_counterexample {d : ℕ} (hd : 2 ≤ d) :
     ∃ E : Space d → Tensor d 2,
       (∀ x, E x ∈ tracelessSymTensor d 2) ∧

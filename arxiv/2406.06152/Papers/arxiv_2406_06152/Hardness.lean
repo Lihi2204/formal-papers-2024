@@ -205,7 +205,11 @@ def valFn (I : DetermineWeightInstance) (x : ℤ × ℤ) : ℝ :=
 lemma valFn_nat (I : DetermineWeightInstance) (x₁ x₂ : ℕ) :
     I.valFn (x₁, x₂) =
       (I.valPos.getD (triIdx x₁ x₂) 0 : ℝ) - (I.valNeg.getD (triIdx x₁ x₂) 0 : ℝ) := by
-  simp [valFn]
+  change (if 0 ≤ (x₁ : ℤ) ∧ 0 ≤ (x₂ : ℤ) then
+      (I.valPos.getD (triIdx (x₁ : ℤ).toNat (x₂ : ℤ).toNat) 0 : ℝ) -
+        (I.valNeg.getD (triIdx (x₁ : ℤ).toNat (x₂ : ℤ).toNat) 0 : ℝ)
+    else 0) = _
+  simp
 
 /-- Flattened natural-number list representation of a `DetermineWeightInstance`. -/
 def toNatList (I : DetermineWeightInstance) : List ℕ :=

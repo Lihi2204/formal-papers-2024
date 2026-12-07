@@ -14,7 +14,7 @@ public import Papers.arxiv_2410_04860.PeaksEnumeration
 /-!
 # Generating Function for Inner Peaks of 321-Avoiding Permutations
 
-This module formalizes Equation `\eqref{PeaksGenFun}` from Section 3 of `arXiv:2410.04860v2`
+This module formalizes Equation `\eqref{PeaksGenFun}` from Section 3 of `arXiv:2410.04860v1`
 (originally proved by Bukata et al.), deriving it directly from the weighted Motzkin radical
 solution `motz12PosGF_posSqrt_eq` (`GeneratingFunctions.lean`) and the bijection
 `card_setValuedSYT_twoRowRect_eq_card_innerPeaks` (`PermBijection.lean`), under standard Lean
@@ -31,7 +31,7 @@ axioms:
 
 ## Source correspondence
 
-Anchored to `Paper__Clean_for_ArXiv_.tex` (`arXiv:2410.04860v2`,
+Anchored to `Paper__Clean_for_ArXiv_.tex` (`arXiv:2410.04860v1`,
 Section 3, eq. `\eqref{PeaksGenFun}`, lines 336–339).
 
 ## Formalization Notes
@@ -307,7 +307,7 @@ theorem peaks321GF_eq_one_add_X_mul_sq :
     mul_ne_zero (mul_ne_zero (pow_ne_zero 2 h1S0) hq0) hX0
   exact ⟨h1S_W, hDW, mul_left_cancel₀ hcoeff0 hprod⟩
 
-/-- Equation `\eqref{PeaksGenFun}` of Section 3 (`arXiv:2410.04860v2`), cleared-denominator form:
+/-- Equation `\eqref{PeaksGenFun}` of Section 3 (`arXiv:2410.04860v1`), cleared-denominator form:
 $(2z(zq - z + 1))^2 \sum_{n,k \ge 0} a_{n,k}^{\mathrm{pk}}(321) q^k z^n =
 (2z(zq - z + 1))^2 + z(-(-1 + \sqrt{-4z^2 q + 4z^2 - 4z + 1}))^2$. -/
 theorem peaksGenFun_eq :

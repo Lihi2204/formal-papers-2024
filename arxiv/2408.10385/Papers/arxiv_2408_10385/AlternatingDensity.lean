@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted from: Maciej Radziejewski, "Forbidden conductors and sequences of ±1s",
-   arXiv:2408.10385 (v1), https://arxiv.org/abs/2408.10385v1 (DOI: 10.7169/facm/2121;
+   arXiv:2408.10385 (v2), https://arxiv.org/abs/2408.10385v2 (DOI: 10.7169/facm/2121;
    Funct. Approx. Comment. Math. 71(1): 127-136, 2024). Copyright (c) 2024 Maciej
    Radziejewski, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties
@@ -19,7 +19,7 @@ import Mathlib.Topology.Algebra.Polynomial
 # Alternating Continuant Polynomials and Density of Forbidden Conductors
 
 This module formalizes Section 3 and Theorem 1 of Maciej Radziejewski,
-*Forbidden conductors and sequences of $\pm 1$s* (`arXiv:2408.10385v1`), proving that the set of
+*Forbidden conductors and sequences of $\pm 1$s* (`arXiv:2408.10385v2`), proving that the set of
 forbidden conductors is dense in the open interval $(0, 4)$.
 
 ## Main declarations

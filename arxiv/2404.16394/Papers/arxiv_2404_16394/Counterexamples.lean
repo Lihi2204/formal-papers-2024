@@ -31,18 +31,20 @@ demonstrating every mathematical error documented in `README.md#formalization-no
 - `erratum_zeroPadded_hoydis_not_isHermitian`: `[A 0]` in `RIS_RADAR.tex` (`L152`) fails
   Hermitianity.
 - `erratum_theorem1_theorem2_cascaded_strict_gap`: strict gap between Gaussian-equivalent SINRs
-  and exact `fastFadingMeasure` SINRs in Theorems 1–2 (`\label{SINR10}`, `\label{Theorem2}`).
+  and exact `fastFadingMeasure` SINRs in Theorems 1–2 (eqs. (15), (17)).
 - `erratum_theorem2_literal_negative_sinr`: double subtraction of `\mathrm{tr}^2(\mathbf{R}_{BSk})`
-  in `\eqref{Ik}`, `\eqref{est3}`, and `\eqref{maxsinr1}` yields negative denominator and SINR.
-- `erratum_prop1_literal_gradient_mismatch`: literal Prop. 1 (`\label{LemmaGradients}`)
+  in eqs. (19), (49), and (38) yields negative denominator and SINR.
+- `erratum_prop1_literal_gradient_mismatch`: literal Proposition 1
   gradient formula mismatches exact Wirtinger/real coordinate gradients.
-- `erratum_algo1_armijo_repeated_phase_arg`: `\label{Algoa1}` repeats `\theta^{n+1}` instead of
+- `erratum_algo1_armijo_repeated_phase_arg`: Algorithm 1 repeats `\theta^{n+1}` instead of
   `\beta^{n+1}` in `armijoQuadModel`.
+- `erratum_eq27_armijo_amp_penalty_strict_decrease`: eq. (27)'s `-(1/\mu)` amplitude penalty in
+  `armijoQuadModel` strictly accepts a PGAM step that strictly decreases a concave objective.
 - `erratum_prop2_p4_min_vs_max`, `erratum_prop2_sherman_morrison_scalar_mismatch`,
   `erratum_prop2_eta2_numerator_suboptimal`, `erratum_appE_slackness_spurious_lam`: Prop. 2 and
   Appendix D–E (`(\mathcal{P}4)` sense, Sherman–Morrison factor, `\eta_{z,2}^\star` numerator,
   slackness numerator).
-- `erratum_prop3_posDef_interference_floor`: Prop. 3 (`\label{Proposition2}`) zero-interference
+- `erratum_prop3_posDef_interference_floor`: Proposition 3 zero-interference
   limit fails for every budget `P_{\max}` when `\mathbf{R}_{RSk}` is positive definite.
 -/
 
@@ -59,18 +61,17 @@ noncomputable section
 
 private lemma posSemidef_sincRisCorrMatrix_two :
     let pos : Fin 2 → EuclideanSpace ℝ (Fin 3) := fun i ↦
-      if i = 0 then 0 else (WithLp.equiv 2 (Fin 3 → ℝ)).symm ![Real.pi / 4, 0, 0]
+      if i = 0 then 0 else (WithLp.equiv 2 (Fin 3 → ℝ)).symm ![1 / 4, 0, 0]
     (sincRisCorrMatrix pos 1).PosSemidef := by
   intro pos
   let R := sincRisCorrMatrix pos 1
   have hH : R.IsHermitian := isHermitian_sincRisCorrMatrix pos 1
-  have hdist : ‖pos 0 - pos 1‖ = Real.pi / 4 := by
+  have hdist : ‖pos 0 - pos 1‖ = 1 / 4 := by
     simp only [pos, Fin.isValue, ↓reduceIte, one_ne_zero, zero_sub, norm_neg,
       EuclideanSpace.norm_eq]
-    have hpi : 0 ≤ Real.pi / 4 := by positivity [Real.pi_pos]
-    simp [Fin.sum_univ_three, Real.sqrt_sq hpi]
-  have hsinc_val : Real.sinc (2 * ‖pos 0 - pos 1‖ / 1) = 2 / Real.pi := by
-    rw [hdist, show 2 * (Real.pi / 4) / 1 = Real.pi / 2 by ring,
+    simp [Fin.sum_univ_three]
+  have hsinc_val : Real.sinc (Real.pi * (2 * ‖pos 0 - pos 1‖ / 1)) = 2 / Real.pi := by
+    rw [hdist, show Real.pi * (2 * (1 / 4 : ℝ) / 1) = Real.pi / 2 by ring,
       Real.sinc_of_ne_zero (by positivity [Real.pi_pos]), Real.sin_pi_div_two]
     ring
   have hs0 : 0 ≤ (2 / Real.pi : ℝ) := by positivity [Real.pi_pos]
@@ -107,7 +108,7 @@ coexistence system with `hoydisCorrMatrix`, `sincRisCorrMatrix`, `ulaSteeringVec
 `β_t = β_r = √(1/2)`, `IsFeasibleP1`, positive radar/comm SINRs, and nonzero `S_0` gradient. -/
 theorem exists_genuine_system_nonvacuous :
     let pos : Fin 2 → EuclideanSpace ℝ (Fin 3) := fun i ↦
-      if i = 0 then 0 else (WithLp.equiv 2 (Fin 3 → ℝ)).symm ![Real.pi / 4, 0, 0]
+      if i = 0 then 0 else (WithLp.equiv 2 (Fin 3 → ℝ)).symm ![1 / 4, 0, 0]
     let Rbs := hoydisCorrMatrix 2 1 0.3 (fun _ ↦ 0)
     let Rr := hoydisCorrMatrix 2 2 0.3 (fun p ↦ if p = 0 then -Real.pi / 2 else 0)
     let Rris := sincRisCorrMatrix pos 1
@@ -167,16 +168,15 @@ theorem exists_genuine_system_nonvacuous :
   have hRris_diag : Rris 0 0 = 1 ∧ Rris 1 1 = 1 :=
     ⟨sincRisCorrMatrix_diag pos 1 0, sincRisCorrMatrix_diag pos 1 1⟩
   have hRris_off : 0 < (Rris 0 1).re ∧ 0 < (Rris 1 0).re := by
-    have hdist : ‖pos 0 - pos 1‖ = Real.pi / 4 := by
+    have hdist : ‖pos 0 - pos 1‖ = 1 / 4 := by
       simp only [pos, Fin.isValue, ↓reduceIte, one_ne_zero, zero_sub, norm_neg,
         EuclideanSpace.norm_eq]
-      have hpi : 0 ≤ Real.pi / 4 := by positivity [Real.pi_pos]
-      simp [Fin.sum_univ_three, Real.sqrt_sq hpi]
+      simp [Fin.sum_univ_three]
     have hs : 0 < Real.sinc (Real.pi / 2) := by
       rw [Real.sinc_of_ne_zero (by positivity [Real.pi_pos]), Real.sin_pi_div_two]
       positivity [Real.pi_pos]
     simp only [Rris, sincRisCorrMatrix_def, Matrix.of_apply, hdist,
-      norm_sub_rev (pos 1) (pos 0), show 2 * (Real.pi / 4) / 1 = Real.pi / 2 by ring,
+      norm_sub_rev (pos 1) (pos 0), show Real.pi * (2 * (1 / 4 : ℝ) / 1) = Real.pi / 2 by ring,
       Complex.ofReal_re]
     exact ⟨hs, hs⟩
   have hRris_eq : Rris 0 1 = Rris 1 0 := by
@@ -271,14 +271,13 @@ theorem exists_genuine_system_nonvacuous :
       have hR10_re : Rris 1 0 = Rris 0 1 := hRris_eq.symm
       rw [hRris_diag.1, ← hR10_re]
       have h01r : ∃ r : ℝ, Rris 0 1 = (r : ℂ) ∧ 0 < r := by
-        refine ⟨Real.sinc (2 * ‖pos 0 - pos 1‖ / 1),
+        refine ⟨Real.sinc (Real.pi * (2 * ‖pos 0 - pos 1‖ / 1)),
           by simp only [Rris, sincRisCorrMatrix_def, Matrix.of_apply], ?_⟩
-        rw [show ‖pos 0 - pos 1‖ = Real.pi / 4 by
+        rw [show ‖pos 0 - pos 1‖ = 1 / 4 by
           simp only [pos, Fin.isValue, ↓reduceIte, one_ne_zero, zero_sub, norm_neg,
             EuclideanSpace.norm_eq]
-          have hpi : 0 ≤ Real.pi / 4 := by positivity [Real.pi_pos]
-          simp [Fin.sum_univ_three, Real.sqrt_sq hpi],
-          show 2 * (Real.pi / 4) / 1 = Real.pi / 2 by ring,
+          simp [Fin.sum_univ_three],
+          show Real.pi * (2 * (1 / 4 : ℝ) / 1) = Real.pi / 2 by ring,
           Real.sinc_of_ne_zero (by positivity [Real.pi_pos]), Real.sin_pi_div_two]
         positivity [Real.pi_pos]
       rcases h01r with ⟨r, hr, hr_pos⟩
@@ -307,10 +306,10 @@ theorem erratum_zeroPadded_hoydis_not_isHermitian :
   have h10 := congrFun (congrFun hH 1) 0
   simp [hoydisSteeringMatrix_def, Matrix.conjTranspose_apply] at h10
 
-/-! ### 3. Theorems 1–2 (`\label{SINR10}`, `\label{Theorem2}`): Exact Cascaded vs. Gaussian SINRs -/
+/-! ### 3. Theorems 1–2 (eqs. (15), (17)): Exact Cascaded vs. Gaussian SINRs -/
 
 /-- **Erratum (Theorems 1–2 & Appendices A–B)**: exact `fastFadingMeasure` SINRs strictly differ
-from the Gaussian-equivalent closed forms in `\label{SINR10}` and `\label{Theorem2}` due to
+from the Gaussian-equivalent closed forms in Theorem 1 (eq. (15)) and Theorem 2 (eq. (17)) due to
 non-vanishing fourth-moment BS–RIS coupling terms. -/
 theorem erratum_theorem1_theorem2_cascaded_strict_gap :
     let βBk : Fin 1 → ℝ := 0
@@ -397,9 +396,9 @@ theorem erratum_theorem1_theorem2_cascaded_strict_gap :
     norm_num
   exact ⟨hrad_scale_g.symm ▸ hrad_scale_c.symm ▸ hsc_lt, hrad_sinr, hcomm_sinr⟩
 
-/-! ### 4. Theorem 2 (`\label{Ik}`), App. B (`\label{est3}`), and Prop. 3 (`\label{maxsinr1}`) -/
+/-! ### 4. Theorem 2 (eq. (19)), Appendix B (eq. (49)), and Proposition 3 (eq. (38)) -/
 
-/-- **Erratum (`\label{Ik}`, `\label{est3}`, `\label{maxsinr1}`)**: subtracting
+/-- **Erratum (eqs. (19), (49), (38))**: subtracting
 `\mathrm{tr}^2(\mathbf{R}_{BSk})` from `\mathrm{tr}(\mathbf{R}_{BSk}^2)` produces strictly
 negative interference power and negative SINR when `\mathbf{R}_{BSk} = \mathbf{I}_2`, whereas the
 Gaussian-equivalent SINR (equal to `stochCommSINR`) is strictly positive. -/
@@ -435,9 +434,9 @@ theorem erratum_theorem2_literal_negative_sinr :
   rw [hstoch, hgauss]
   refine ⟨by linarith, by linarith, by linarith, by linarith, by norm_num⟩
 
-/-! ### 5. Proposition 1 (`\label{LemmaGradients}`) and Appendix C (`\label{lem2}`) -/
+/-! ### 5. Proposition 1 and Appendix C -/
 
-/-- **Erratum (Proposition 1 `\label{LemmaGradients}` & Appendix C `\label{lem2}`)**: the literal
+/-- **Erratum (Proposition 1 & Appendix C)**: the literal
 printed Prop. 1 formulas (with `-\mathrm{nuCoeff}` in `\bar{\nu}_k`, `i \in \mathcal{K}_u`, and
 sign-flipped `-K/(\bar{\lambda}^2\rho)` in `\tilde{\nu}_{ki}`) have opposite sign from the exact
 real/Wirtinger derivatives of both `starRisInterfLiteral` and `starRisSumSELiteral`, even at
@@ -554,9 +553,9 @@ theorem erratum_prop1_literal_gradient_mismatch :
     norm_num at hcancel
   refine ⟨hgradI, by rw [hpr]; norm_num, hSE⟩
 
-/-! ### 6. Algorithm 1 (`\label{Algoa1}`): Repeated `\theta^{n+1}` in Armijo Model -/
+/-! ### 6. Algorithm 1: Repeated `\theta^{n+1}` in Armijo Model -/
 
-/-- **Erratum (`\label{Algoa1}` L356, L359)**: repeating `\boldsymbol{\theta}^{n+1}` as the
+/-- **Erratum (Algorithm 1, L356, L359)**: repeating `\boldsymbol{\theta}^{n+1}` as the
 fourth argument of `Q_{\mu_n}` instead of `\boldsymbol{\beta}^{n+1}` alters the quadratic model
 whenever `\boldsymbol{\beta}^{n+1} \neq \mathrm{Re}(\boldsymbol{\theta}^{n+1})`. -/
 theorem erratum_algo1_armijo_repeated_phase_arg :
@@ -570,7 +569,131 @@ theorem erratum_algo1_armijo_repeated_phase_arg :
       armijoQuadModel 1 0 θt θr 0 0 βt βr gβt 0 θt θr βt βr := by
   simp [armijoQuadModel_def, vecNormSq_def]; norm_num
 
-/-! ### 7. Proposition 2 (`\label{Proposition1}`) and Appendices D–E -/
+/-- **Erratum (eq. (27) amplitude penalty)**: retaining `-(1/\mu)` on the real amplitude step
+in `armijoQuadModel` instead of `-(1/(2\mu))` (`armijoQuadModelRepaired`) fails `f_n ≤ Q_{\mu_n}`
+and allows the strict Armijo acceptance test `f(y) > Q_{\mu}(x; y)` to accept a PGAM amplitude
+step `pgamNextAmplitude` that strictly decreases a smooth concave quadratic objective `f`. -/
+theorem erratum_eq27_armijo_amp_penalty_strict_decrease :
+    let f : (Fin 1 → ℝ) → (Fin 1 → ℝ) → ℝ :=
+      fun bt br ↦ -(bt 0) + br 0 - (19 / 10 : ℝ) * ((bt 0 - 1) ^ 2 + (br 0) ^ 2)
+    let θt : Fin 1 → ℂ := fun _ ↦ 1
+    let θr : Fin 1 → ℂ := fun _ ↦ 1
+    let βt : Fin 1 → ℝ := fun _ ↦ 1
+    let βr : Fin 1 → ℝ := fun _ ↦ 0
+    let gβt : Fin 1 → ℝ := fun _ ↦ -1
+    let gβr : Fin 1 → ℝ := fun _ ↦ 1
+    let y := pgamNextAmplitude (1 / 2) βt βr gβt gβr
+    IsEnergySplittingAmplitude βt βr ∧
+      IsEnergySplittingAmplitude y.1 y.2 ∧
+      realCoordGrad (fun b ↦ f b βr) βt = gβt ∧
+      realCoordGrad (fun b ↦ f βt b) βr = gβr ∧
+      armijoQuadModel (1 / 2) (f βt βr) θt θr 0 0 βt βr gβt gβr θt θr y.1 y.2 < f y.1 y.2 ∧
+      f y.1 y.2 < f βt βr := by
+  intro f θt θr βt βr gβt gβr y
+  have hy1 : y.1 0 = 1 / Real.sqrt 2 := by
+    dsimp only [y]
+    rw [pgamNextAmplitude_def, projStarRisAmplitude_def]
+    dsimp only [βt, βr, gβt, gβr]
+    rw [projUnitCirclePair_of_ne_zero (by norm_num)]
+    have hsq : ((1 : ℝ) + 1 / 2 * -1) ^ 2 + (0 + 1 / 2 * 1) ^ 2 = 1 / 2 := by norm_num
+    rw [hsq, Real.sqrt_div zero_le_one, Real.sqrt_one]
+    have h2 : Real.sqrt 2 ≠ 0 := by positivity
+    field_simp [h2]
+    rw [Real.sq_sqrt (by norm_num)]; norm_num
+  have hy2 : y.2 0 = 1 / Real.sqrt 2 := by
+    dsimp only [y]
+    rw [pgamNextAmplitude_def, projStarRisAmplitude_def]
+    dsimp only [βt, βr, gβt, gβr]
+    rw [projUnitCirclePair_of_ne_zero (by norm_num)]
+    have hsq : ((1 : ℝ) + 1 / 2 * -1) ^ 2 + (0 + 1 / 2 * 1) ^ 2 = 1 / 2 := by norm_num
+    rw [hsq, Real.sqrt_div zero_le_one, Real.sqrt_one]
+    have h2 : Real.sqrt 2 ≠ 0 := by positivity
+    field_simp [h2]
+    rw [Real.sq_sqrt (by norm_num)]; norm_num
+  have hsq2 : (Real.sqrt 2) ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  have hsqrt2_lt : Real.sqrt 2 < 71 / 50 := by
+    have hlt : Real.sqrt 2 < Real.sqrt (5041 / 2500) :=
+      Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
+    have h5041 : Real.sqrt (5041 / 2500 : ℝ) = 71 / 50 := by
+      rw [show (5041 / 2500 : ℝ) = (71 / 50) ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+    linarith
+  have hdist : (y.1 0 - 1) ^ 2 + (y.2 0) ^ 2 = 2 - Real.sqrt 2 := by
+    rw [hy1, hy2]
+    have h2 : Real.sqrt 2 ≠ 0 := by positivity
+    field_simp [h2]
+    nlinarith [hsq2]
+  have hf0 : f βt βr = -1 := by dsimp [f, βt, βr]; norm_num
+  have hfy : f y.1 y.2 = -(19 / 10 : ℝ) * (2 - Real.sqrt 2) := by
+    dsimp [f]; rw [hdist, hy1, hy2]; ring
+  have hQ : armijoQuadModel (1 / 2) (f βt βr) θt θr 0 0 βt βr gβt gβr θt θr y.1 y.2 =
+      -2 * (2 - Real.sqrt 2) := by
+    rw [armijoQuadModel_def, hf0]
+    simp only [Fin.sum_univ_one, sub_self, Pi.zero_apply, vecNormSq_def, norm_zero, sq,
+      mul_zero, add_zero, sub_zero, Complex.zero_re]
+    have h1 : (y.1 0 - βt 0) * (y.1 0 - βt 0) + (y.2 0 - βr 0) * (y.2 0 - βr 0) =
+        2 - Real.sqrt 2 := by
+      dsimp [βt, βr]; simpa [sq] using hdist
+    have hlin : gβt 0 * (y.1 0 - βt 0) + gβr 0 * (y.2 0 - βr 0) = 1 := by
+      dsimp [gβt, gβr, βt, βr]; rw [hy1, hy2]; ring
+    rw [hlin, h1]; ring
+  have hgβt : realCoordGrad (fun b ↦ f b βr) βt = gβt := by
+    ext n; rw [Fin.eq_zero n]
+    rw [realCoordGrad_apply]
+    have hp : HasFDerivAt (fun b : Fin 1 → ℝ ↦ b 0)
+        (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 1 ↦ ℝ) 0) βt :=
+      ContinuousLinearMap.hasFDerivAt
+        (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 1 ↦ ℝ) 0)
+    have h1 : HasFDerivAt (fun b : Fin 1 → ℝ ↦ -(b 0) + βr 0)
+        (-ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 1 ↦ ℝ) 0) βt := by
+      simpa using hp.neg.add_const (βr 0)
+    have hsub : HasFDerivAt (fun b : Fin 1 → ℝ ↦ b 0 - 1)
+        (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 1 ↦ ℝ) 0) βt := hp.sub_const 1
+    have hsq' : HasFDerivAt (fun b : Fin 1 → ℝ ↦ (b 0 - 1) ^ 2)
+        ((2 * (βt 0 - 1)) • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 1 ↦ ℝ) 0) βt := by
+      simpa [pow_two, two_mul, add_smul] using hsub.fun_mul hsub
+    have h2 : HasFDerivAt (fun b : Fin 1 → ℝ ↦ (19 / 10 : ℝ) * ((b 0 - 1) ^ 2 + (βr 0) ^ 2))
+        (0 : (Fin 1 → ℝ) →L[ℝ] ℝ) βt := by
+      have hzero : 2 * (βt 0 - 1) = 0 := by simp [βt]
+      rw [hzero, zero_smul] at hsq'
+      simpa using (hsq'.add_const ((βr 0) ^ 2)).const_mul (19 / 10 : ℝ)
+    have hfd : HasFDerivAt (fun b : Fin 1 → ℝ ↦ f b βr)
+        ((-1 : ℝ) • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 1 ↦ ℝ) 0) βt := by
+      simpa [f, neg_one_smul] using h1.fun_sub h2
+    rw [hfd.fderiv]; simp [gβt]
+  have hgβr : realCoordGrad (fun b ↦ f βt b) βr = gβr := by
+    ext n; rw [Fin.eq_zero n]
+    rw [realCoordGrad_apply]
+    have hp : HasFDerivAt (fun b : Fin 1 → ℝ ↦ b 0)
+        (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 1 ↦ ℝ) 0) βr :=
+      ContinuousLinearMap.hasFDerivAt
+        (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 1 ↦ ℝ) 0)
+    have h1 : HasFDerivAt (fun b : Fin 1 → ℝ ↦ -(βt 0) + b 0)
+        (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 1 ↦ ℝ) 0) βr := by
+      simpa using hp.const_add (-(βt 0))
+    have hsq' : HasFDerivAt (fun b : Fin 1 → ℝ ↦ (b 0) ^ 2)
+        ((2 * βr 0) • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 1 ↦ ℝ) 0) βr := by
+      simpa [pow_two, two_mul, add_smul] using hp.fun_mul hp
+    have h2 : HasFDerivAt (fun b : Fin 1 → ℝ ↦ (19 / 10 : ℝ) * ((βt 0 - 1) ^ 2 + (b 0) ^ 2))
+        (0 : (Fin 1 → ℝ) →L[ℝ] ℝ) βr := by
+      have hzero : 2 * βr 0 = 0 := by simp [βr]
+      rw [hzero, zero_smul] at hsq'
+      simpa using (hsq'.const_add ((βt 0 - 1) ^ 2)).const_mul (19 / 10 : ℝ)
+    have hfd : HasFDerivAt (fun b : Fin 1 → ℝ ↦ f βt b)
+        ((1 : ℝ) • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 1 ↦ ℝ) 0) βr := by
+      simpa [f, one_smul] using h1.fun_sub h2
+    rw [hfd.fderiv]; simp [gβr]
+  refine ⟨?_, ?_, hgβt, hgβr, ?_, ?_⟩
+  · rw [isEnergySplittingAmplitude_iff]
+    refine ⟨fun n ↦ by fin_cases n; simp [βt], fun n ↦ by fin_cases n; simp [βr],
+      fun n ↦ by fin_cases n; simp [βt, βr]⟩
+  · rw [isEnergySplittingAmplitude_iff]
+    refine ⟨fun n ↦ by rw [Fin.eq_zero n, hy1]; positivity,
+      fun n ↦ by rw [Fin.eq_zero n, hy2]; positivity,
+      fun n ↦ by rw [Fin.eq_zero n, hy1, hy2]; field_simp; nlinarith [hsq2]⟩
+  · rw [hQ, hfy]; nlinarith [hsqrt2_lt]
+  · rw [hf0, hfy]; nlinarith [hsqrt2_lt]
+
+/-! ### 7. Proposition 2 and Appendices D–E -/
 
 /-- **Erratum (Appendix D `(\mathcal{P}4)`–`(\mathcal{P}5)` `\max` vs. `\min`)**: maximizing
 `radarInterfTerm` strictly degrades `sumSE` when communication signals are active; maximizing
@@ -669,7 +792,7 @@ theorem erratum_prop2_eta2_numerator_suboptimal :
   · rw [radarInterfTerm_def, radarInterfTerm_def, Fin.sum_univ_one, Fin.sum_univ_one]
     rw [huStar_eq, huLit_eq]; simp [R, g, Matrix.mulVec, dotProduct, Complex.conj_ofNat]; norm_num
 
-/-- **Erratum (Appendix E `\eqref{Maximization7}`)**: the printed complementary slackness equation
+/-- **Erratum (Appendix E, eq. (76))**: the printed complementary slackness equation
 adds a spurious `+\bar{\lambda}^\star` to the numerator of the power term
 `(\mathbf{a}^{\mathsf{T}}\mathbf{R}\mathbf{a}^*)(\mathbf{e}^{\mathsf{H}}\mathbf{R}\mathbf{e})`. -/
 theorem erratum_appE_slackness_spurious_lam :
@@ -699,9 +822,9 @@ theorem erratum_appE_slackness_spurious_lam :
     (by rw [hRee]; norm_num)]
   dsimp only [printedPowerTerm]; rw [hRaa, hRee]; norm_num
 
-/-! ### 8. Proposition 3 (`\label{Proposition2}`): Positive-Definite Interference Floor -/
+/-! ### 8. Proposition 3: Positive-Definite Interference Floor -/
 
-/-- **Erratum (Proposition 3 `\label{Proposition2}` L489–494, Appendix E L826)**: when
+/-- **Erratum (Proposition 3, L489–494; Appendix E, L826)**: when
 `\mathbf{R}_{RSk}` is positive definite (`\tilde{\beta}_{Rk} > 0`, `\mathbf{R}_{\mathrm{R}} > 0`),
 no power budget `P_{\max}` can drive radar-to-UE interference to zero; `commSINRGauss` stays
 uniformly strictly below `commSINRNoRadarGauss`. -/

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. S. Il'yn, A. V. Kopyev, V. A. Sirota, K.
-   P. Zybin, "Stochastic identities for random isotropic fields", arXiv:2409.04131 (v1),
+   P. Zybin, "Stochastic identities for random isotropic fields", arXiv:2409.04131 (v2),
    https://arxiv.org/abs/2409.04131, DOI: https://doi.org/10.1103/PhysRevFluids.10.L022602.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -19,7 +19,7 @@ import Mathlib.LinearAlgebra.UnitaryGroup
 # Stochastic Identities for Axially Symmetric Random Tensors in Three Dimensions
 
 Core formalization of Section 5 of A. S. Il'yn, A. V. Kopyev, V. A. Sirota, and K. P. Zybin,
-*Stochastic identities for random isotropic fields* (`arXiv:2409.04131v1`, *Phys. Rev. Fluids* 10,
+*Stochastic identities for random isotropic fields* (`arXiv:2409.04131v2`, *Phys. Rev. Fluids* 10,
 L022602):
 
 1. Axial symmetry `IsAxiallySymmetricMatrixLaw μ u` around an arbitrary direction
@@ -45,7 +45,7 @@ L022602):
 
 ## Source correspondence
 
-* `png-PRFluids-Let_2024_invariants_v-arx.tex` (`arXiv:2409.04131v1`, Section 5):
+* `png-PRFluids-Let_2024_invariants_v-arx.tex` (`arXiv:2409.04131v2`, Section 5):
   - L280–L288 -> `IsAxiallySymmetricMatrixLaw`,
     `isPlaneRotationInvariant_two_three_of_axial_e1`, `axial_first_axis_frame_identity`
   - L303–L313 -> `isPlaneRotationInvariant_one_two_of_axial_e3`,

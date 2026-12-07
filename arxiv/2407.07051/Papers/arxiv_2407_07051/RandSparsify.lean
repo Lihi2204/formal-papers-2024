@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Radu Curticapean, Daniel Neuen, "Counting
-   Small Induced Subgraphs: Hardness via Fourier Analysis", arXiv:2407.07051,
+   Small Induced Subgraphs: Hardness via Fourier Analysis", arXiv:2407.07051v3,
    https://arxiv.org/abs/2407.07051. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,8 +30,8 @@ import Mathlib.Tactic.Ring
 /-!
 # Deterministic and Single-Seed Randomized `3SAT-3` Sparsification
 
-This module derives the clause-count lower bounds for `ThreeSATThree` used by Theorem 1.3
-(`fact:density-makes-hard` / `fact:density-makes-hard-decision`) and Theorem 3.7
+This module derives the clause-count lower bounds for `ThreeSATThree` used by Theorem 1.1
+(`fact:density-makes-hard`), Theorem A.6 (`fact:density-makes-hard-decision`), and Theorem 3.8
 (`thm:hardness-eth`) under standard Lean axioms:
 * `eth_not_decidableInExpTime_threeSATThree`: assuming `ETH`, there exists `δ > 0` such that
   `ThreeSATThree` is not decidable in time `2^(δ * m) * poly(L)`.

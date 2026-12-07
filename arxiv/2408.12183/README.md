@@ -1,5 +1,7 @@
 # Formalization of *A Fast and Effective Breakpoints Heuristic Algorithm for the Quadratic Knapsack Problem*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 **Authors:** Dorit S. Hochbaum, Philipp Baumann, Olivier Goldschmidt, Yiqing Zhang
 **Publication:** *European Journal of Operational Research* (2025), DOI [`10.1016/j.ejor.2024.12.019`](https://doi.org/10.1016/j.ejor.2024.12.019)
 **Preprint:** [`arXiv:2408.12183v2`](https://arxiv.org/abs/2408.12183v2) (submitted `2024-08-22`, updated/EJOR publication date `2025-02-07`)

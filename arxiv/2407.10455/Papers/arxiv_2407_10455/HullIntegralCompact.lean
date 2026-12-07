@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eduard Emelyanov, "On collectively L-weakly
-   compact sets of operators", arXiv:2407.10455, https://arxiv.org/abs/2407.10455v1. Original
+   compact sets of operators", arXiv:2407.10455, https://arxiv.org/abs/2407.10455v2. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import TauCeti.Analysis.Normed.Module.WeakSpace.Approximation
 /-!
 # Hulls, Closures, Bochner Integrals, and Totally Bounded Collective Sets
 
-Formalization of `arXiv:2407.10455v1` (Eduard Emelyanov, *On collectively L-weakly compact sets
+Formalization of `arXiv:2407.10455v2` (Eduard Emelyanov, *On collectively L-weakly compact sets
 of operators*, Section 2, up to Theorem `CLWC-compact`), proved under standard Lean axioms on
 canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers in `namespace Papers.arxiv_2407_10455`.
 

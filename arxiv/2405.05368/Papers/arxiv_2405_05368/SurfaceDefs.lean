@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marietta Galea, John Baptist Gauci, "The
    minimum orientable genus of the repeated Cartesian product of graphs", arXiv:2405.05368,
-   https://arxiv.org/abs/2405.05368v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2405.05368v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 
 Introductory topological surface definitions and foundational properties from Section 1 of Marietta
 Galea and John Baptist Gauci, *"The minimum orientable genus of the repeated Cartesian product of
-graphs"* (`arXiv:2405.05368v1`), formalized on canonical `Mathlib`, `TauCeti`, and `PaperLib`
+graphs"* (`arXiv:2405.05368v2`), formalized on canonical `Mathlib`, `TauCeti`, and `PaperLib`
 carriers under standard Lean axioms.
 
 ## Main declarations
@@ -38,7 +38,7 @@ carriers under standard Lean axioms.
   `isCompactSurface_connectedSum`, `exists_openDiskEmbedding_of_isCompactSurface`, `addHandle`,
   `addCrosscap`, `orientableSurfaceModel`, `nonorientableSurfaceModel`
 
-## Source correspondence (`arXiv:2405.05368v1`, `GaleaGauci-final-arxiv.tex`)
+## Source correspondence (`arXiv:2405.05368v2`, `GaleaGauci-final-arxiv.tex`)
 
 * Section 1, first `definition` environment (L123–131): `openUnitDisk`, `IsOpenDisk`,
   `openUnitDiskHomeomorphPlane` (Item 1, L125); `unitHalfDisk`, `IsHalfDisk`,

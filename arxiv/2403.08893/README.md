@@ -1,5 +1,7 @@
 # Solving the Gibbs Problem with Algebraic Projective Geometry (`arXiv:2403.08893`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All items below refer to the compiled LaTeX source `main.tex`
@@ -63,7 +65,7 @@ data alongside the amended definition and theorem in `Papers.arxiv_2403_08893`.
 - **Title**: *Solving the Gibbs Problem with Algebraic Projective Geometry*
 - **Author(s)**: Michela Mancini, John A. Christian
 - **Copyright**: Copyright © 2024 Michela Mancini, John A. Christian (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2403.08893 (`arXiv:2403.08893`, staged source
+- **Source**: https://arxiv.org/abs/2403.08893 (`arXiv:2403.08893v1`, staged source
   `main.tex`, publication date `2024-03-13` in `SOURCE_LICENSE.txt`);
   arXiv math.AG (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)

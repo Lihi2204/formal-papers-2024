@@ -27,12 +27,12 @@ import Mathlib.LinearAlgebra.Matrix.PosDef
 /-!
 # Primal Recovery, Strong Duality, and Second-Order MTA Subproblem Bridge
 
-Completes the formalization of Section 6 (`\label{sec:4}`, lines 1135–1257) of Yassine Nabou and
+Completes the formalization of Section 6 (lines 1135–1257) of Yassine Nabou and
 Ion Necoara, *Moving higher-order Taylor approximations method for smooth constrained minimization
 problems* (`arXiv:2402.15022`, `ex_article_rev2.tex`):
 
 - Weak and strong minimax duality (`iInf`/`sSup` in `EReal` and over the primal feasible set) and
-  full primal recovery (Theorem 6.1 and Corollary 6.3) from any dual maximizer
+  full primal recovery (Theorem 6.1 and Corollary 6.2) from any dual maximizer
   `(u^*, w^*) ∈ cubicDualDomain A` (covering both interior `w^* > 0` and boundary `w^* = 0`, and
   deriving primal feasibility and complementary slackness directly from multiplier directional
   stationarity without assuming them a priori).
@@ -65,9 +65,9 @@ Compiled TeX `ex_article_rev2.tex` (`arXiv:2402.15022`):
 - Theorem 6.1 (lines 1192–1239): `cubic_dual_max_radius_eq`,
   `hasDerivAt_cubicDualObj_u`, `cubic_strong_duality`, `cubic_minimax_weak_duality`,
   `cubic_minimax_strong_duality`.
-- Corollary 6.3, part 2 (lines 1252–1255): `cubic_strong_duality`.
-- Section 6 connection to `(8)` for `p = q = 2` and `p = 2, q = 1` with `h = 0`
-  (`\label{eq:c-sbp}`, lines 1136–1141 & 1256): `Optimization.hessianMatrix`,
+- Corollary 6.2, part 2 (lines 1252–1255): `cubic_strong_duality`.
+- Section 6 connection to `(3.3)` for `p = q = 2` and `p = 2, q = 1` with `h = 0`
+  (`(6.1)`, lines 1136–1141 & 1256): `Optimization.hessianMatrix`,
   `isHermitian_hessianMatrix`, `euclidQuadForm_hessianMatrix`, `cubicModelTerm_eq_mtaConModel`,
   `cubicModelTerm_eq_mtaObjModel`, `mta_cubic_subproblem_global_min_of_dual_max`,
   `cubicModelTerm_eq_mtaConModel_one`, `cubicModelTerm_eq_mtaObjModel_two_one`,
@@ -77,7 +77,7 @@ Compiled TeX `ex_article_rev2.tex` (`arXiv:2402.15022`):
 
 See `README.md#formalization-notes`: `counterexample_cubic_unattained_dual_max` shows that
 `sSup (β '' D)` can be finite yet unattained on `D` (since `H(u, w) ≻ 0` leaves `D` open at the
-semidefinite boundary, explaining Corollary 6.3's explicit dual attainment hypothesis), and
+semidefinite boundary, explaining Corollary 6.2's explicit dual attainment hypothesis), and
 `counterexample_cubic_dual_pos_M0_needed` in `CubicSubproblem.lean` shows why `0 < M 0`
 (`∀ i, 0 ≤ M i`) is required.
 -/

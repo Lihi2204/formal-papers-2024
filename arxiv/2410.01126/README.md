@@ -1,13 +1,15 @@
-# Upper Bounds on Polynomial Root Separation (`arXiv:2410.01126v1`)
+# Upper Bounds on Polynomial Root Separation (`arXiv:2410.01126v2`)
 
-A complete, `sorry`-free Lean 4 formalization of Greg Knapp and Chi Hoi Yip, *"Upper Bounds on Polynomial Root Separation"*, Bull. Aust. Math. Soc. 112 (2025) 274–289 (`arXiv:2410.01126v1`), proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+A complete, `sorry`-free Lean 4 formalization of Greg Knapp and Chi Hoi Yip, *"Upper Bounds on Polynomial Root Separation"*, Bull. Aust. Math. Soc. 112 (2025) 274–289 (`arXiv:2410.01126v2`), proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
 - **Title**: *Upper Bounds on Polynomial Root Separation*
 - **Author(s)**: Greg Knapp, Chi Hoi Yip
 - **Copyright**: Copyright © 2024 Greg Knapp, Chi Hoi Yip (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.01126 (`arXiv:2410.01126v1`); DOI: https://doi.org/10.1017/S0004972724001199; Bull. Aust. Math. Soc. 112 (2025) 274-289
+- **Source**: https://arxiv.org/abs/2410.01126 (`arXiv:2410.01126v2`); DOI: https://doi.org/10.1017/S0004972724001199; Bull. Aust. Math. Soc. 112 (2025) 274-289
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -24,7 +26,7 @@ A complete, `sorry`-free Lean 4 formalization of Greg Knapp and Chi Hoi Yip, *"U
 
 - **Axiom footprint**: Every theorem in `Papers/arxiv-2410.01126/` and `PaperLib/NumberTheory/Height/MahlerSeparation.lean` is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external axiomatized theorems.
 - **Lehmer's conjecture**: Lehmer's Mahler measure conjecture (`Polynomial.LehmerMahlerConjecture`, Section 1, Conjecture 1.4) is formalized as a `Prop` predicate and proved equivalent to the separation-window formulation (`lehmerMahlerConjecture_iff_sep_window`, Section 1, lines 125–127).
-- **Formalization notes**: Two mathematical discrepancies in the compiled preprint (`arXiv:2410.01126v1`)—the unconditional claim $\operatorname{abs\,sep}(f) \leq \sep(f)$ at Section 1, line 117, and the unoriented inequality `eq:mOfGLowerBound` at Section 3, line 269—are formalized with concrete counterexamples and sharp repairs; see [Formalization Notes](#formalization-notes).
+- **Formalization notes**: Two mathematical discrepancies in the compiled preprint (`arXiv:2410.01126v2`)—the unconditional claim $\operatorname{abs\,sep}(f) \leq \sep(f)$ at Section 1, line 117, and the unoriented inequality `eq:mOfGLowerBound` at Section 3, line 269—are formalized with concrete counterexamples and sharp repairs; see [Formalization Notes](#formalization-notes).
 
 ---
 
@@ -41,7 +43,7 @@ A complete, `sorry`-free Lean 4 formalization of Greg Knapp and Chi Hoi Yip, *"U
 
 ---
 
-## Result Correspondence (`arXiv:2410.01126v1`)
+## Result Correspondence (`arXiv:2410.01126v2`)
 
 | Source Location (`upper_bounds_on_polynomial_root_separation.tex`) | Lean Declaration(s) |
 | :--- | :--- |
@@ -70,11 +72,11 @@ A complete, `sorry`-free Lean 4 formalization of Greg Knapp and Chi Hoi Yip, *"U
 
 ## Formalization Notes
 
-This section records two mathematical discrepancies identified in the compiled LaTeX source of Greg Knapp and Chi Hoi Yip, *"Upper Bounds on Polynomial Root Separation"* (`arXiv:2410.01126v1`, `upper_bounds_on_polynomial_root_separation.tex`), together with formal counterexamples and sharp repairs proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This section records two mathematical discrepancies identified in the compiled LaTeX source of Greg Knapp and Chi Hoi Yip, *"Upper Bounds on Polynomial Root Separation"* (`arXiv:2410.01126v2`, `upper_bounds_on_polynomial_root_separation.tex`), together with formal counterexamples and sharp repairs proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 1. Section 1, line 117: `abs sep(f) ≤ sep(f)` and transfer of upper bounds to `abs sep(f)`
 
-- **Source location**: `upper_bounds_on_polynomial_root_separation.tex:117` (`arXiv:2410.01126v1`, Section 1).
+- **Source location**: `upper_bounds_on_polynomial_root_separation.tex:117` (`arXiv:2410.01126v2`, Section 1).
 - **Compiled statement**: Following Definition 1 (`def:separation`) and Theorems 1.2 and 1.3, the source defines the absolute root separation
   $$\operatorname{abs\,sep}(f) = \min_{|\alpha_i| \neq |\alpha_j|} \bigl||\alpha_i| - |\alpha_j|\bigr|$$
   and states that *"each of our main theorems produce the same bounds on absolute separation ... since we have $\operatorname{abs\,sep}(f) \leq \sep(f)$ for all $f$."*
@@ -87,7 +89,7 @@ This section records two mathematical discrepancies identified in the compiled L
 
 ### 2. Section 3, line 269 (`eq:mOfGLowerBound`): Orientation of $(T, S)$ in the opposite-sign bound
 
-- **Source location**: `upper_bounds_on_polynomial_root_separation.tex:269` (`arXiv:2410.01126v1`, Section 3, proof of Proposition 3.1 `totallyRealSeparationProp`, `eq:mOfGLowerBound`).
+- **Source location**: `upper_bounds_on_polynomial_root_separation.tex:269` (`arXiv:2410.01126v2`, Section 3, proof of Proposition 3.1 `totallyRealSeparationProp`, `eq:mOfGLowerBound`).
 - **Compiled statement**: In the case where not all roots of $g(x) = \prod_{i=1}^T (x - \beta - r i) \cdot (x - \beta) \cdot \prod_{j=1}^S (x - \beta + r j)$ have the same sign (so $T, S \geq 1$, $T + S + 1 = n$, and $|\beta| \leq r/2$), the proof reduces by $g(-x)$ to $\beta \leq 0$ and asserts
   $$M(g) \geq \prod_{i=1}^T |\beta + r i| \cdot \prod_{j=1}^S |\beta - r j| \geq \prod_{i=1}^T \left(r i - \frac{r}{2}\right) \cdot \prod_{j=1}^S \left(r j + \frac{r}{2}\right) = r^{n-1} \prod_{i=1}^T \left(i - \frac{1}{2}\right) \cdot \prod_{j=1}^S \left(j + \frac{1}{2}\right).$$
 - **Mathematical discrepancy**: When $-r/2 \leq \beta \leq 0$, the first set of factors satisfies $|\beta + r i| = r i + \beta \geq r i - r/2$, whereas for the second set of factors $|\beta - r j| = r j - \beta \leq r j + r/2$ (with strict inequality whenever $\beta > -r/2$). Consequently, the asserted product lower bound can fail whenever $T < S$—both at $\beta = 0$ and for small $\beta < 0$ (e.g. $\beta = -0.01$, $r = 2$, $T = 1$, $S = 4$). The condition $\beta \leq 0$ alone does not ensure $T \geq S$.

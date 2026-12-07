@@ -1,15 +1,17 @@
 # Formalization of `arXiv:2404.13989`: *Three Simple Reduction Formulas for the Denumerant Functions*
 
-This directory contains a complete Lean 4 formalization of Feihu Liu, Guoce Xin, and Chen Zhang, *Three Simple Reduction Formulas for the Denumerant Functions* (`arXiv:2404.13989v1`, April 22, 2024; DOI [`10.1007/s11139-024-00955-x`](https://doi.org/10.1007/s11139-024-00955-x)).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
-All compiled definitions, lemmas, propositions, theorems, and corollaries in `main.tex` (`arXiv:2404.13989v1`) are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry` and zero extra axioms.
+This directory contains a complete Lean 4 formalization of Feihu Liu, Guoce Xin, and Chen Zhang, *Three Simple Reduction Formulas for the Denumerant Functions* (`arXiv:2404.13989v2`, April 22, 2024; DOI [`10.1007/s11139-024-00955-x`](https://doi.org/10.1007/s11139-024-00955-x)).
+
+All compiled definitions, lemmas, propositions, theorems, and corollaries in `main.tex` (`arXiv:2404.13989v2`) are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry` and zero extra axioms.
 
 ## Source & Attribution
 
 - **Title**: *Three Simple Reduction Formulas for the Denumerant Functions*
 - **Author(s)**: Feihu Liu, Guoce Xin, Chen Zhang
 - **Copyright**: Copyright © 2024 Feihu Liu, Guoce Xin, Chen Zhang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2404.13989 (`arXiv:2404.13989v1`); DOI: https://doi.org/10.1007/s11139-024-00955-x
+- **Source**: https://arxiv.org/abs/2404.13989 (`arXiv:2404.13989v2`); DOI: https://doi.org/10.1007/s11139-024-00955-x
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -52,4 +54,4 @@ All compiled definitions, lemmas, propositions, theorems, and corollaries in `ma
 
 ## Formalization Notes
 
-All compiled mathematical statements in `main.tex` (`arXiv:2404.13989v1`, April 22, 2024) are formalized faithfully under standard Lean axioms. Routine tacit standing conditions from the source proofs—namely pairwise distinct nonzero poles $\xi_i$ in Lemma 2.2, distinctness of the elements of the set $A = \{a_1, \dots, a_k\}$ in Theorem 1.2 and Corollaries 4.2–4.3 for $k \ge 3$, and $k \ge 2$ in Theorem 3.1 (the Section 3 recursive formula involving $f_{k - 2}$)—are stated explicitly in the corresponding Lean signatures.
+All compiled mathematical statements in `main.tex` (`arXiv:2404.13989v2`, April 22, 2024) are formalized faithfully under standard Lean axioms. Routine tacit standing conditions from the source proofs—namely pairwise distinct nonzero poles $\xi_i$ in Lemma 2.2, distinctness of the elements of the set $A = \{a_1, \dots, a_k\}$ in Theorem 1.2 and Corollaries 4.2–4.3 for $k \ge 3$, and $k \ge 2$ in Theorem 3.1 (the Section 3 recursive formula involving $f_{k - 2}$)—are stated explicitly in the corresponding Lean signatures.

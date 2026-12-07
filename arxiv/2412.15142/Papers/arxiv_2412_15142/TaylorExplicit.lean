@@ -39,7 +39,7 @@ and comparison with Theorem 1 in `arXiv:2412.15142v1` under standard Lean axioms
 - `SSP_MDRKreview.tex` (`arXiv:2412.15142v1`, Section 3.2):
   - Example 2 (`upwindFdot`, `upwind_satisfiesTaylorSeries`,
     `not_upwindFdot_satisfiesSecondDerivative`),
-  - Theorem 2 (`\label{thmTS}`: `ssp_of_tsCond_of_isStageSolution`,
+  - Theorem 2 (lines 781–797: `ssp_of_tsCond_of_isStageSolution`,
     `explicitStep_ssp_of_tsCond`),
   - Inclusion and strictness (`satisfiesSDMatrixConds_of_ts`,
     `not_method2s4p_satisfiesTSMatrixConds`).
@@ -628,9 +628,9 @@ theorem explicitStep_ssp_of_tsCond {s : ℕ} {E : Type*} [AddCommGroup E] [Modul
     (ssp_of_tsCond_of_isStageSolution hJ hFE hTS hMat hdt.1 hdt.2
       (M.isStageSolution_explicitStages hExp F Fdot dt u0)).2
 
-/-- Any explicit `MDRKMethod s` satisfying `SatisfiesTSMatrixConds M κ r` (`κ > 0, r > 0`)
+/-- Any `MDRKMethod s` satisfying `SatisfiesTSMatrixConds M κ r` (`κ > 0, r > 0`)
 satisfies `SatisfiesSDMatrixConds` with `r_SD = r / (2 * κ + 2)` and `K_SD = κ / (2 * κ + 2)`. -/
-theorem satisfiesSDMatrixConds_of_ts {s : ℕ} {M : MDRKMethod s} (hExp : M.IsExplicit)
+theorem satisfiesSDMatrixConds_of_ts {s : ℕ} {M : MDRKMethod s}
     {κ r : ℝ} (hκ : 0 < κ) (hr : 0 < r) (hTS : SatisfiesTSMatrixConds M κ r) :
     SatisfiesSDMatrixConds M (κ / (2 * κ + 2)) (r / (2 * κ + 2)) := by
   rcases satisfiesTSMatrixConds_iff.mp hTS with ⟨_, _, hUnit, hTe, hPnn, hQnn⟩
@@ -639,43 +639,123 @@ theorem satisfiesSDMatrixConds_of_ts {s : ℕ} {M : MDRKMethod s} (hExp : M.IsEx
   have hden : 0 < 2 * κ + 2 := by positivity
   have hrSD : 0 < rSD := div_pos hr hden
   have hKSD : 0 < KSD := div_pos hκ hden
-  let T := (1 + r • M.augS + ((2 * r ^ 2 / κ ^ 2) * (1 - κ)) • M.augSdot)⁻¹
+  let L_TS := 1 + r • M.augS + ((2 * r ^ 2 / κ ^ 2) * (1 - κ)) • M.augSdot
+  let T := L_TS⁻¹
   let P := r • (T * (M.augS - (2 * r / κ) • M.augSdot))
   let Q := (2 * r ^ 2 / κ ^ 2) • (T * M.augSdot)
-  let TSD := (1 + rSD • M.augS + (rSD ^ 2 / KSD ^ 2) • M.augSdot)⁻¹
+  let L_SD := 1 + rSD • M.augS + (rSD ^ 2 / KSD ^ 2) • M.augSdot
+  let TSD := L_SD⁻¹
   have hdec := tsMatrix_decomp hκ.ne' hr.ne' hUnit
-  have hPQ_str := tsMatrix_PQ_strictLower hExp κ r
   have hTPQ : T + P + Q = 1 := hdec.1
   have hPQ_S : P + κ • Q = r • (T * M.augS) := hdec.2
   let α : ℝ := 1 - rSD / r
   let β : ℝ := 1 - κ * rSD / r - (rSD ^ 2 * κ ^ 2) / (2 * r ^ 2 * KSD ^ 2)
-  have hα : 0 ≤ α := by
+  have hα_val : α = 1 - 1 / (2 * κ + 2) := by
     dsimp [α, rSD]
     have hdiv : r / (2 * κ + 2) / r = 1 / (2 * κ + 2) := by
       have := hr.ne'; field_simp
     rw [hdiv]
+  have hα : 0 ≤ α := by
+    rw [hα_val]
     have hle : 1 / (2 * κ + 2) ≤ 1 := (div_le_one hden).mpr (by linarith)
     linarith
-  have hβ : 0 ≤ β := by
+  have hα_lt : α < 1 := by
+    rw [hα_val]
+    have hpos : (0 : ℝ) < 1 / (2 * κ + 2) := one_div_pos.mpr hden
+    linarith
+  have hβ_val : β = 1 / 2 - κ / (2 * κ + 2) := by
     dsimp [β, rSD, KSD]
     have hκne := hκ.ne'; have hrne := hr.ne'; have hden_ne := hden.ne'
     have h1 : κ * (r / (2 * κ + 2)) / r = κ / (2 * κ + 2) := by field_simp
     have h2 : (r / (2 * κ + 2)) ^ 2 * κ ^ 2 / (2 * r ^ 2 * (κ / (2 * κ + 2)) ^ 2) = 1 / 2 := by
       field_simp
-    rw [h1, h2]
+    rw [h1, h2]; ring
+  have hβ : 0 ≤ β := by
+    rw [hβ_val]
     have hle : κ / (2 * κ + 2) ≤ 1 / 2 := (div_le_div_iff₀ hden (by norm_num)).mpr (by linarith)
     linarith
+  have hβ_lt : β < 1 := by
+    rw [hβ_val]
+    have hpos : (0 : ℝ) < κ / (2 * κ + 2) := div_pos hκ hden
+    linarith
   let D : Matrix (Fin (s + 1)) (Fin (s + 1)) ℝ := α • P + β • Q
-  have hD_str : D.IsStrictlyLower := Matrix.isStrictlyLower_iff.mpr fun i j hij ↦ by
-    obtain ⟨hp, hq⟩ := hPQ_str i j hij
-    have hp' : P i j = 0 := hp
-    have hq' : Q i j = 0 := hq
-    simp [D, hp', hq']
   have hD_nn : ∀ i j : Fin (s + 1), 0 ≤ D i j := fun i j ↦
     add_nonneg (mul_nonneg hα (hPnn i j)) (mul_nonneg hβ (hQnn i j))
-  have hID_nn : ∀ i j : Fin (s + 1), 0 ≤ (1 - D)⁻¹ i j :=
-    inv_one_sub_nonneg_of_isStrictlyLower hD_str hD_nn
-  have hT_prod : T * (1 + rSD • M.augS + (rSD ^ 2 / KSD ^ 2) • M.augSdot) = 1 - D := by
+  have hPQ_sum_le : ∀ i : Fin (s + 1), ∑ j : Fin (s + 1), (P i j + Q i j) ≤ 1 := fun i ↦ by
+    have hrow : ((T + P + Q) *ᵥ (1 : Fin (s + 1) → ℝ)) i =
+        ((1 : Matrix (Fin (s + 1)) (Fin (s + 1)) ℝ) *ᵥ (1 : Fin (s + 1) → ℝ)) i := by
+      rw [hTPQ]
+    rw [Matrix.add_mulVec, Matrix.add_mulVec, Matrix.one_mulVec] at hrow
+    simp only [Pi.add_apply, Pi.one_apply, Matrix.mulVec, dotProduct, mul_one] at hrow
+    have hTe_i : 0 ≤ ∑ j : Fin (s + 1), T i j := by
+      simpa [Matrix.mulVec, dotProduct, mul_one] using hTe i
+    have hsum : ∑ j : Fin (s + 1), (P i j + Q i j) =
+        (∑ j : Fin (s + 1), P i j) + ∑ j : Fin (s + 1), Q i j := Finset.sum_add_distrib
+    linarith
+  have hD_row_lt : ∀ i : Fin (s + 1), (∑ j : Fin (s + 1), D i j) < 1 := fun i ↦ by
+    let m := max α β
+    have hm_lt : m < 1 := max_lt hα_lt hβ_lt
+    have hm_nn : 0 ≤ m := le_trans hα (le_max_left α β)
+    have hle : ∑ j : Fin (s + 1), D i j ≤ m * ∑ j : Fin (s + 1), (P i j + Q i j) := by
+      rw [Finset.mul_sum]
+      refine Finset.sum_le_sum fun j _ ↦ ?_
+      simp only [D, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
+      have h1 : α * P i j ≤ m * P i j := mul_le_mul_of_nonneg_right (le_max_left α β) (hPnn i j)
+      have h2 : β * Q i j ≤ m * Q i j := mul_le_mul_of_nonneg_right (le_max_right α β) (hQnn i j)
+      linarith
+    have hmul_le : m * ∑ j : Fin (s + 1), (P i j + Q i j) ≤ m * 1 :=
+      mul_le_mul_of_nonneg_left (hPQ_sum_le i) hm_nn
+    linarith
+  have hD_row_le : ∀ i : Fin (s + 1), (∑ j : Fin (s + 1), D i j) ≤ 1 :=
+    fun i ↦ (hD_row_lt i).le
+  have hUnit_D : IsUnit (1 - D) := by
+    rw [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero]
+    intro hdet
+    obtain ⟨v, hv_ne, hv_zero⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hdet
+    have hne_univ : (Finset.univ : Finset (Fin (s + 1))).Nonempty :=
+      ⟨0, Finset.mem_univ 0⟩
+    obtain ⟨iMax, _, hiMax⟩ := Finset.univ.exists_max_image (fun i ↦ |v i|) hne_univ
+    have hv_pos : 0 < |v iMax| := by
+      by_contra hle
+      have h0 : |v iMax| = 0 := le_antisymm (not_lt.mp hle) (abs_nonneg _)
+      apply hv_ne; ext i
+      exact abs_eq_zero.mp (le_antisymm ((hiMax i (Finset.mem_univ i)).trans h0.le) (abs_nonneg _))
+    have hmul_eq : v iMax = (D *ᵥ v) iMax := by
+      have h0 := congrFun hv_zero iMax
+      simp only [Matrix.sub_mulVec, Matrix.one_mulVec, Pi.sub_apply, Pi.zero_apply] at h0
+      linarith
+    have hbound : |v iMax| ≤ (∑ j : Fin (s + 1), D iMax j) * |v iMax| := by
+      calc |v iMax| = |∑ j : Fin (s + 1), D iMax j * v j| := by
+            simpa [Matrix.mulVec, dotProduct] using congrArg abs hmul_eq
+        _ ≤ ∑ j : Fin (s + 1), |D iMax j * v j| := Finset.abs_sum_le_sum_abs _ _
+        _ = ∑ j : Fin (s + 1), D iMax j * |v j| := Finset.sum_congr rfl fun j _ ↦ by
+            rw [abs_mul, abs_of_nonneg (hD_nn iMax j)]
+        _ ≤ ∑ j : Fin (s + 1), D iMax j * |v iMax| := Finset.sum_le_sum fun j _ ↦
+            mul_le_mul_of_nonneg_left (hiMax j (Finset.mem_univ j)) (hD_nn iMax j)
+        _ = (∑ j : Fin (s + 1), D iMax j) * |v iMax| := (Finset.sum_mul _ _ _).symm
+    have hlt : (∑ j : Fin (s + 1), D iMax j) * |v iMax| < 1 * |v iMax| :=
+      mul_lt_mul_of_pos_right (hD_row_lt iMax) hv_pos
+    linarith
+  have hID_nn : ∀ i j : Fin (s + 1), 0 ≤ (1 - D)⁻¹ i j := fun i j ↦ by
+    let f : Fin (s + 1) → ℝ := fun k ↦ -((1 - D)⁻¹ k j)
+    have hdetD := (Matrix.isUnit_iff_isUnit_det _).mp hUnit_D
+    have hf : ∀ k : Fin (s + 1), f k ≤ (D *ᵥ f) k := fun k ↦ by
+      have hmul : ((1 - D) * (1 - D)⁻¹) k j = (1 : Matrix (Fin (s + 1)) (Fin (s + 1)) ℝ) k j := by
+        rw [Matrix.mul_nonsing_inv _ hdetD]
+      have hle_zero : -((1 - D) * (1 - D)⁻¹) k j ≤ 0 := by
+        rw [hmul]
+        by_cases hkj : k = j
+        · subst hkj; simp
+        · simp [Matrix.one_apply_ne hkj]
+      have hsub : ((1 - D) *ᵥ f) k = f k - (D *ᵥ f) k := by
+        simp [Matrix.sub_mulVec, Matrix.one_mulVec]
+      have hneg : ((1 - D) *ᵥ f) k = -((1 - D) * (1 - D)⁻¹) k j := by
+        simp only [Matrix.mulVec, dotProduct, f, Matrix.mul_apply, mul_neg, Finset.sum_neg_distrib]
+      linarith
+    have hnonpos := nonpos_of_le_mulVec_of_isUnit_one_sub hD_nn hD_row_le hUnit_D hf i
+    dsimp [f] at hnonpos
+    linarith
+  have hT_prod : T * L_SD = 1 - D := by
     have hS1 : rSD • (T * M.augS) = (rSD / r) • (P + κ • Q) := by
       rw [hPQ_S, smul_smul, show (rSD / r) * r = rSD by have := hr.ne'; field_simp]
     have hSd1 : (rSD ^ 2 / KSD ^ 2) • (T * M.augSdot) =
@@ -683,9 +763,9 @@ theorem satisfiesSDMatrixConds_of_ts {s : ℕ} {M : MDRKMethod s} (hExp : M.IsEx
       dsimp [Q]; rw [smul_smul]
       have hκne := hκ.ne'; have hrne := hr.ne'; have hKne := hKSD.ne'
       congr 1; field_simp
-    calc T * (1 + rSD • M.augS + (rSD ^ 2 / KSD ^ 2) • M.augSdot)
+    calc T * L_SD
         = T + rSD • (T * M.augS) + (rSD ^ 2 / KSD ^ 2) • (T * M.augSdot) := by
-          simp [Matrix.mul_add]
+          simp [L_SD, Matrix.mul_add]
       _ = (1 - P - Q) + (rSD / r) • (P + κ • Q) +
             ((rSD ^ 2 * κ ^ 2) / (2 * r ^ 2 * KSD ^ 2)) • Q := by
           have hT' : T = 1 - P - Q := eq_sub_of_add_eq (eq_sub_of_add_eq (by
@@ -696,26 +776,27 @@ theorem satisfiesSDMatrixConds_of_ts {s : ℕ} {M : MDRKMethod s} (hExp : M.IsEx
           ext i j
           simp only [Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, D, α, β]
           ring
+  have hL_SD_eq : L_SD = L_TS * (1 - D) := by
+    have hdetTS := (Matrix.isUnit_iff_isUnit_det _).mp hUnit
+    calc L_SD = (L_TS * T) * L_SD := by
+          rw [Matrix.mul_nonsing_inv _ hdetTS, Matrix.one_mul]
+      _ = L_TS * (T * L_SD) := Matrix.mul_assoc _ _ _
+      _ = L_TS * (1 - D) := by rw [hT_prod]
+  have hUnit_SD : IsUnit L_SD := by
+    rw [hL_SD_eq]
+    exact hUnit.mul hUnit_D
   have hTSD_eq : TSD = (1 - D)⁻¹ * T := by
-    have hcancel_D := one_sub_inv_mul_cancel hD_str
-    have hLSD_str : (rSD • M.augS + (rSD ^ 2 / KSD ^ 2) • M.augSdot).IsStrictlyLower :=
-      Matrix.isStrictlyLower_iff.mpr fun i j hij ↦ by
-        obtain ⟨hS, hSd⟩ := M.augS_eq_zero_of_le hExp hij; simp [hS, hSd]
-    have hcancel_TSD := one_add_inv_mul_cancel hLSD_str
-    have hmul : (1 - D)⁻¹ * T * (1 + rSD • M.augS + (rSD ^ 2 / KSD ^ 2) • M.augSdot) = 1 := by
-      rw [Matrix.mul_assoc, hT_prod, hcancel_D.1]
+    have hdetD := (Matrix.isUnit_iff_isUnit_det _).mp hUnit_D
+    have hdetSD := (Matrix.isUnit_iff_isUnit_det _).mp hUnit_SD
+    have hmul : (1 - D)⁻¹ * T * L_SD = 1 := by
+      rw [Matrix.mul_assoc, hT_prod, Matrix.nonsing_inv_mul _ hdetD]
     calc TSD = 1 * TSD := (Matrix.one_mul _).symm
-      _ = ((1 - D)⁻¹ * T * (1 + rSD • M.augS + (rSD ^ 2 / KSD ^ 2) • M.augSdot)) * TSD := by
-          rw [hmul]
-      _ = (1 - D)⁻¹ * T * ((1 + rSD • M.augS + (rSD ^ 2 / KSD ^ 2) • M.augSdot) * TSD) := by
-          simp [Matrix.mul_assoc]
-      _ = (1 - D)⁻¹ * T := by
-          have h2 : (1 + rSD • M.augS + (rSD ^ 2 / KSD ^ 2) • M.augSdot) * TSD = 1 := by
-            simpa [TSD, add_assoc] using hcancel_TSD.2
-          rw [h2, Matrix.mul_one]
+      _ = ((1 - D)⁻¹ * T * L_SD) * TSD := by rw [hmul]
+      _ = (1 - D)⁻¹ * T * (L_SD * TSD) := Matrix.mul_assoc _ _ _
+      _ = (1 - D)⁻¹ * T := by rw [Matrix.mul_nonsing_inv _ hdetSD, Matrix.mul_one]
   rw [satisfiesSDMatrixConds_iff]
   refine ⟨hKSD, hrSD, ?_, ?_, ?_, ?_⟩
-  · simpa [add_assoc] using M.isUnit_one_add_augS_add_augSdot hExp rSD (rSD ^ 2 / KSD ^ 2)
+  · simpa [L_SD, add_assoc] using hUnit_SD
   · intro i
     change 0 ≤ (TSD *ᵥ 1) i
     rw [hTSD_eq, ← Matrix.mulVec_mulVec, Matrix.mulVec]

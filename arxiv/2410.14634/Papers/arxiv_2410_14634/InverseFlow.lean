@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sandeep Nagar, Girish Varma, "Parallel
    Backpropagation for Inverse of a Convolution with Application to Normalizing Flows",
-   arXiv:2410.14634 (v1), https://arxiv.org/abs/2410.14634. Original paper copyright (c) 2025
+   arXiv:2410.14634 (v3), https://arxiv.org/abs/2410.14634. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,16 +25,17 @@ import Mathlib.Topology.Order.MonotoneContinuity
 # Inverse-Flow Normalizing Flow Layers and Exact Log-Likelihood
 
 Formalizes Section 4 (Eqs. (5)–(6), unit-Jacobian `inv-conv` layers, and Sections 4.1–4.3 layer
-building blocks) of Nagar and Varma (`arXiv:2410.14634v1`) on
-`PaperLib.Analysis.InvertibleMap.NormalizingFlow`, `Papers.arxiv_2410_14634.ConvOperator`,
+building blocks) of Nagar and Varma (`arXiv:2410.14634v3`) on
+`PaperLib.Analysis.Calculus.InvertibleMap.NormalizingFlow`, `Papers.arxiv_2410_14634.ConvOperator`,
 and `Papers.arxiv_2410_14634.ParallelBackprop`.
 
 ## Main declarations
 
 * `Papers.arxiv_2410_14634.inverseFlow_pushforward_density`,
   `Papers.arxiv_2410_14634.inverseFlow_abs_det_inv`,
-  `Papers.arxiv_2410_14634.inverseFlow_logLikelihood`: normalizing flow change-of-variables
-  density, inverse-Jacobian relation, and exact log-likelihood.
+  `Papers.arxiv_2410_14634.inverseFlow_logLikelihood`,
+  `Papers.arxiv_2410_14634.inverseFlow_logLikelihood_stdGaussian`: normalizing flow
+  change-of-variables density, inverse-Jacobian relation, and exact log-likelihood.
 * `Papers.arxiv_2410_14634.invConvHomeomorph`,
   `Papers.arxiv_2410_14634.invConvHomeomorph_logLikelihood`,
   `Papers.arxiv_2410_14634.convMCFlatCLE`,
@@ -53,13 +54,13 @@ and `Papers.arxiv_2410_14634.ParallelBackprop`.
 
 ## Source correspondence
 
-* `sections/4_inverse_flow.tex` (Section 4, Eqs. (5)–(6), Sections 4.1–4.3,
-  Fig. `\ref{fig:ms_if_arch}`), in `arXiv:2410.14634v1`.
+* `sections/4_inverse_flow.tex` (Section 4, Eqs. (5)–(6), Sections 4.1–4.3, Fig. 3),
+  in `arXiv:2410.14634v3`.
 
 ## Formalization Notes
 
-None in Section 4 (line 17 prints `y = f_θ(z)` while Eq. (6) and Section 4.2 use `z = f_θ(y)`;
-lines 38–40 and Fig. `\ref{fig:ms_if_arch}` place `SplineActivation` directly after `Inv_Conv`).
+Line 17 prints `y = f_θ(z)` while Eq. (6) and Section 4.2 use `z = f_θ(y)`; lines 38–40 and
+Fig. 3 place `SplineActivation` directly after `Inv_Conv` (see `README.md#formalization-notes`).
 -/
 
 public section

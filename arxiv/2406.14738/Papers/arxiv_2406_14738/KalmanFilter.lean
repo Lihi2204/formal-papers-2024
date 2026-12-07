@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Albrecht, Sebastian Reich, "Parameter
-   estimation for partially observed second-order diffusion processes", arXiv:2406.14738 (v1),
+   estimation for partially observed second-order diffusion processes", arXiv:2406.14738 (v2),
    https://arxiv.org/abs/2406.14738. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2406_14738.ErgodicAndSGD
 
 This module formalizes the mathematical properties of the online unbiased Kalman filter in
 Section 4 of Jan Albrecht and Sebastian Reich, *Parameter estimation for partially observed
-second-order diffusion processes* (`arXiv:2406.14738v1`), under standard Lean axioms.
+second-order diffusion processes* (`arXiv:2406.14738v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -54,13 +54,13 @@ second-order diffusion processes* (`arXiv:2406.14738v1`), under standard Lean ax
 
 ## Source correspondence
 
-* `draft_v1.tex`, Section 4 (`\label{sec:Kalman}`, lines 312–337): Eqs. (36)–(37) unbiased
+* `draft_v1.tex`, Section 4 (lines 312–337): Eqs. (36)–(37) unbiased
   Kalman filter recursion, posterior precision summation, $1 / t_n$ covariance decay under
   ergodicity and non-singular Fisher information, and $\sigma$-absorption invariance.
 
 ## Formalization Notes
 
-* In `draft_v1.tex` lines 328–331 (`\label{eq:gain}`, Eq. (37)), the gain formula writes
+* In `draft_v1.tex` lines 328–331 (Eq. (37)), the gain formula writes
   $K_n := \Sigma_n F(X_{t_n}^\dagger, \tilde U_n)^{\mathrm{T}}
   (F(X_{t_n}^\dagger, \tilde U_n)^{\mathrm{T}} \Sigma_n F(X_{t_n}^\dagger, \tilde U_n) +
   \frac{\sigma}{\tau} I)^{-1}$.

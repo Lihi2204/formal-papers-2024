@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sandeep Nagar, Girish Varma, "Parallel
    Backpropagation for Inverse of a Convolution with Application to Normalizing Flows",
-   arXiv:2410.14634 (v1), https://arxiv.org/abs/2410.14634. Original paper copyright (c) 2025
+   arXiv:2410.14634 (v3), https://arxiv.org/abs/2410.14634. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,8 +24,8 @@ import Mathlib.Analysis.Calculus.FDeriv.Pow
 # Source Discrepancy Counterexamples and Intended-Domain Witnesses
 
 Constructs concrete, non-degenerate counterexamples demonstrating why the literal un-repaired
-statements of Theorem 1 (`the:dx_dy`), Theorem 2 (`eq:dx_dw`), and Algorithm 1 (`algo:bp_cuda`)
-in Nagar and Varma (`arXiv:2410.14634v1`) fail on genuine convolution kernels and image grids,
+statements of Theorem 1, Theorem 2, and Algorithm 1
+in Nagar and Varma (`arXiv:2410.14634v3`) fail on genuine convolution kernels and image grids,
 together with joint intended-domain witnesses for the repaired theorems.
 
 ## Main declarations
@@ -34,16 +34,14 @@ together with joint intended-domain witnesses for the repaired theorems.
   weight `1` and non-zero causal weights `1 / 2`.
 * `Papers.arxiv_2410_14634.theorem1_case2_counterexample`,
   `Papers.arxiv_2410_14634.theorem1_case3_counterexample`: refutations of the literal Case 2
-  (`q ≰ p`) and Case 3 (`r ∈ Δ(p)`) formulas of Theorem `\ref{the:dx_dy}` and Supplementary
-  Section `\ref{sec:proofs}` Theorem 1.
+  (`q ≰ p`) and Case 3 (`r ∈ Δ(p)`) formulas of Theorem 1 and Supplementary Section 5 Theorem 1.
 * `Papers.arxiv_2410_14634.theorem2_case1_counterexample`,
   `Papers.arxiv_2410_14634.theorem2_case2_counterexample`: refutations of the literal Case 1
-  (`q ≤ a`) and Case 2 (`- x_{q-a}`) formulas of Theorem `\ref{eq:dx_dw}` and Supplementary
-  Section `\ref{sec:proofs}` Theorem 2.
+  (`q ≤ a`) and Case 2 (`- x_{q-a}`) formulas of Theorem 2 and Supplementary Section 5 Theorem 2.
 * `Papers.arxiv_2410_14634.algo1_inputGrad_counterexample`,
   `Papers.arxiv_2410_14634.algo1_weightGrad_counterexample_last`,
   `Papers.arxiv_2410_14634.algo1_weightGrad_counterexample_active`: refutations of the literal
-  Algorithm `\ref{algo:bp_cuda}` loop formulas for both input and kernel weight gradients.
+  Algorithm 1 loop formulas for both input and kernel weight gradients.
 * `Papers.arxiv_2410_14634.intended_domain_joint_witness`: non-degenerate `3 × 3` quadratic-loss
   witness simultaneously verifying `rawConv2D = conv2D`, non-trivial gradients in
   `inputLossGrad_eq_sum_dxDy`, `weightLossGrad_eq_sum_dxDW`, `backpropInputGrad_eq_inputLossGrad`,
@@ -51,9 +49,8 @@ together with joint intended-domain witnesses for the repaired theorems.
 
 ## Source correspondence
 
-* `sections/3_inv_bpp.tex` (Theorems `\ref{the:dx_dy}`, `\ref{eq:dx_dw}`, Algorithm
-  `\ref{algo:bp_cuda}`) and `supplement.tex` (Section `\ref{sec:proofs}`) in
-  `arXiv:2410.14634v1`.
+* `sections/3_inv_bpp.tex` (Theorems 1–2, Algorithm 1) and `supplement.tex` (Section 5) in
+  `arXiv:2410.14634v3`.
 
 ## Formalization Notes
 

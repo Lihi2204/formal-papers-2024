@@ -37,8 +37,7 @@ and attributes* (`arXiv:2409.20212`).
   equations. Here `t = 0` corresponds to paper iteration `k = 1` (`X_1`),
   and `t` corresponds to `k = t + 1` (`X_{t+1}`).
 * `ugInitMatrix`, `ugMatrixStepY`, `ugMatrixStepX`, `ugMatrixX`, `ugMatrixY`, `ugComplMatrixX`:
-  matrix formulations with and without complement switching (`\label{eq:ug_init_mat}`–
-  `\label{eq:ug_update_mat_X}`).
+  matrix formulations with and without complement switching (Eqs. (13)–(18)).
 * `ugFinalScore`: post-iteration score matrix with isolated-vertex restoration.
 * `approxNormFactorMax`, `approxNormFactor`.
 
@@ -55,7 +54,7 @@ and attributes* (`arXiv:2409.20212`).
   matchings under arbitrary positive step normalizations (`main.tex:262, 687`).
 * `ugScoreX_isolated_eq_zero`: isolated vertices have score `0` at every iteration (`main.tex:369`).
 * `ugMatrixX_sum_regular`: exact grand-sum growth factor `4 d_A d_B` on regular loopless graphs,
-  explaining `\label{eq:normalization_1}` and `\label{eq:normalization}`.
+  explaining Eq. (S1) and Eq. (S2).
 * `incidenceGram_pow_pos_iff_dist_le`: exact graph-distance propagation characterization
   `((R Rᵀ)^t)_{uv} > 0 ↔ dist(u, v) ≤ t` on connected graphs with no isolated vertices.
 * `ugMatrixX_aut_invariant`: automorphism equivariance under invariant attributes and noise.
@@ -73,12 +72,12 @@ open scoped Matrix
 section NormalizationFactor
 
 /-- Preliminary approximate normalization factor `f_x = max(4 d_A d_B, 1)`
-(`\label{eq:normalization_1}`, `main.tex:694`). -/
+(Eq. (S1), `main.tex:694`). -/
 def approxNormFactorMax (dA dB : ℝ) : ℝ :=
   max (4 * dA * dB) 1
 
 /-- Improved approximate normalization factor `f_x = 4 d_A d_B + 1`
-(`\label{eq:normalization}`, `main.tex:701`). -/
+(Eq. (S2), `main.tex:701`). -/
 def approxNormFactor (dA dB : ℝ) : ℝ :=
   4 * dA * dB + 1
 
@@ -295,7 +294,7 @@ theorem undirected_compl_edgeCount {V : Type*} [Fintype V]
   have hmul := Nat.mul_div_cancel' heven
   simpa [Nat.add_sub_cancel, mul_comm] using hmul
 
-/-- Optimality of the undirected complement-switching threshold (`\label{eq:def_incidence}`,
+/-- Optimality of the undirected complement-switching threshold (Eq. (16),
 `main.tex:285`): `4(m_A + m_B) ≤ n_A(n_A + 1) + n_B(n_B + 1)` iff `G_A, G_B` have at most as many
 edges combined as their complements. -/
 theorem undirected_compl_switch_iff {V_A V_B : Type*}
@@ -316,7 +315,7 @@ section UndirectedGASM
 variable {V_A V_B : Type*} [Fintype V_A] [Fintype V_B] [DecidableEq V_A] [DecidableEq V_B]
 
 /-- Entrywise initialization `x_{uv}(1) = (ν_{uv} + h_{uv}) ∑_{i∈C_A(u), j∈C_B(v)} ε_{ij}`
-(`\label{eq:ug_init_dvlp}`, `main.tex:247`). -/
+(Eq. (9), `main.tex:247`). -/
 def ugInitScore (G_A : UndirectedGraph V_A) (G_B : UndirectedGraph V_B)
     [DecidableRel G_A.Adj] [DecidableRel G_B.Adj]
     (V H : Matrix V_A V_B ℝ) (E : Matrix G_A.Edge G_B.Edge ℝ) : Matrix V_A V_B ℝ :=
@@ -324,14 +323,14 @@ def ugInitScore (G_A : UndirectedGraph V_A) (G_B : UndirectedGraph V_B)
     (V u v + H u v) * ∑ i ∈ G_A.incidentEdges u, ∑ j ∈ G_B.incidentEdges v, E i j
 
 /-- Entrywise edge-score update `y_{ij} = (1 / f_y) ∑_{u∈D_A(i), v∈D_B(j)} x_{uv}`
-(`\label{eq:ug_update_dvlp_Y}`, `main.tex:256`). -/
+(Eq. (10), `main.tex:256`). -/
 noncomputable def ugStepY (G_A : UndirectedGraph V_A) (G_B : UndirectedGraph V_B)
     (fy : ℝ) (X : Matrix V_A V_B ℝ) : Matrix G_A.Edge G_B.Edge ℝ :=
   Matrix.of fun i j ↦
     (1 / fy) * ∑ u ∈ G_A.edgeVertices i, ∑ v ∈ G_B.edgeVertices j, X u v
 
 /-- Entrywise vertex-score update `x_{uv} = (1 / f_x) ∑_{i∈C_A(u), j∈C_B(v)} y_{ij}`
-(`\label{eq:ug_update_dvlp_X}`, `main.tex:258`). -/
+(Eq. (11), `main.tex:258`). -/
 noncomputable def ugStepX (G_A : UndirectedGraph V_A) (G_B : UndirectedGraph V_B)
     [DecidableRel G_A.Adj] [DecidableRel G_B.Adj]
     (fx : ℝ) (Y : Matrix G_A.Edge G_B.Edge ℝ) : Matrix V_A V_B ℝ :=
@@ -339,7 +338,7 @@ noncomputable def ugStepX (G_A : UndirectedGraph V_A) (G_B : UndirectedGraph V_B
     (1 / fx) * ∑ i ∈ G_A.incidentEdges u, ∑ j ∈ G_B.incidentEdges v, Y i j
 
 /-- Undirected GASM vertex score iterate `X_{t+1}` with per-step normalizations `fx, fy`
-(`t = 0` is `X_1`, `\label{eq:ug_init_dvlp}`–`\label{eq:ug_update_dvlp_X}`). -/
+(`t = 0` is `X_1`, Eqs. (9)–(11)). -/
 noncomputable def ugScoreX (G_A : UndirectedGraph V_A) (G_B : UndirectedGraph V_B)
     [DecidableRel G_A.Adj] [DecidableRel G_B.Adj]
     (V H : Matrix V_A V_B ℝ) (E : Matrix G_A.Edge G_B.Edge ℝ)
@@ -354,20 +353,20 @@ noncomputable def ugScoreY (G_A : UndirectedGraph V_A) (G_B : UndirectedGraph V_
     (fx fy : ℕ → ℝ) (t : ℕ) : Matrix G_A.Edge G_B.Edge ℝ :=
   ugStepY G_A G_B (fy t) (ugScoreX G_A G_B V H E fx fy t)
 
-/-- Matrix initialization `X_1 = (V + H) ⊙ (R_A E R_Bᵀ)` (`\label{eq:ug_init_mat}`,
+/-- Matrix initialization `X_1 = (V + H) ⊙ (R_A E R_Bᵀ)` (Eq. (13),
 `main.tex:275`). -/
 def ugInitMatrix (G_A : UndirectedGraph V_A) (G_B : UndirectedGraph V_B)
     [DecidableRel G_A.Adj] [DecidableRel G_B.Adj]
     (V H : Matrix V_A V_B ℝ) (E : Matrix G_A.Edge G_B.Edge ℝ) : Matrix V_A V_B ℝ :=
   (V + H) ⊙ (G_A.incidenceMatrix * E * G_B.incidenceMatrixᵀ)
 
-/-- Matrix edge-score update `Y = R_Aᵀ X R_B` (`\label{eq:ug_update_mat_Y_tmp}`,
+/-- Matrix edge-score update `Y = R_Aᵀ X R_B` (Eq. (14),
 `main.tex:276`). -/
 def ugMatrixStepY (G_A : UndirectedGraph V_A) (G_B : UndirectedGraph V_B)
     (X : Matrix V_A V_B ℝ) : Matrix G_A.Edge G_B.Edge ℝ :=
   G_A.incidenceMatrixᵀ * X * G_B.incidenceMatrix
 
-/-- Matrix vertex-score update `X = R_A Y R_Bᵀ` (`\label{eq:ug_update_mat_X_tmp}`,
+/-- Matrix vertex-score update `X = R_A Y R_Bᵀ` (Eq. (15),
 `main.tex:277`). -/
 def ugMatrixStepX (G_A : UndirectedGraph V_A) (G_B : UndirectedGraph V_B)
     [DecidableRel G_A.Adj] [DecidableRel G_B.Adj]
@@ -388,7 +387,7 @@ def ugMatrixY (G_A : UndirectedGraph V_A) (G_B : UndirectedGraph V_B)
     Matrix G_A.Edge G_B.Edge ℝ :=
   ugMatrixStepY G_A G_B (ugMatrixX G_A G_B V H E t)
 
-/-- Complement-switched matrix GASM vertex score iterate (`\label{eq:def_incidence}`,
+/-- Complement-switched matrix GASM vertex score iterate (Eq. (16),
 `main.tex:284-295`): uses `R_A, R_B`
 for initialization `t = 0`, and switches to `R̄_A, R̄_B` for updates `t ≥ 1` whenever
 `4(m_A + m_B) > n_A(n_A+1) + n_B(n_B+1)`. -/
@@ -405,7 +404,7 @@ def ugComplMatrixX (G_A : UndirectedGraph V_A) (G_B : UndirectedGraph V_B)
       ugMatrixStepX G_A.compl G_B.compl (ugMatrixStepY G_A.compl G_B.compl Xprev)
 
 /-- Post-iteration undirected GASM score matrix with isolated-vertex restoration
-(`\label{eq:isolated_vertices}`, `main.tex:372`): for constant `fx` (with `fy = 1`),
+(Eq. (29), `main.tex:372`): for constant `fx` (with `fy = 1`),
 sets `x_{u,v} ← ν_{u,v} / f_x^t` whenever `u` or `v` is isolated. -/
 noncomputable def ugFinalScore (G_A : UndirectedGraph V_A) (G_B : UndirectedGraph V_B)
     [DecidableRel G_A.Adj] [DecidableRel G_B.Adj]
@@ -642,7 +641,7 @@ theorem ugScoreX_isolated_eq_zero (G_A : UndirectedGraph V_A) (G_B : UndirectedG
     · simp [hB]
 
 /-- Under constant step normalization `fx` (with `fy = 1`), the post-restoration
-score matrix (`\label{eq:isolated_vertices}`, `main.tex:372`) scales uniformly by `1 / fx^t`. -/
+score matrix (Eq. (29), `main.tex:372`) scales uniformly by `1 / fx^t`. -/
 theorem ugFinalScore_eq_smul_unnormalized (G_A : UndirectedGraph V_A) (G_B : UndirectedGraph V_B)
     [DecidableRel G_A.Adj] [DecidableRel G_B.Adj]
     (V H : Matrix V_A V_B ℝ) (E : Matrix G_A.Edge G_B.Edge ℝ) (fx : ℝ) (t : ℕ) :
@@ -658,7 +657,7 @@ theorem ugFinalScore_eq_smul_unnormalized (G_A : UndirectedGraph V_A) (G_B : Und
   · simp [div_eq_mul_inv, mul_comm]
 
 /-- Positive normalization invariance after isolated-vertex restoration
-(`\label{eq:isolated_vertices}`, `main.tex:372, 687`): optimal LAP matchings on `ugFinalScore`
+(Eq. (29), `main.tex:372, 687`): optimal LAP matchings on `ugFinalScore`
 are strictly invariant to the choice of constant positive normalization `fx > 0`
 (including `fx = 4 d_A d_B + 1`). -/
 theorem ugFinalScore_isOptimalLAP_iff (G_A : UndirectedGraph V_A) (G_B : UndirectedGraph V_B)
@@ -700,7 +699,7 @@ private theorem incidenceGram_col_sum_regular {W : Type*} [Fintype W] [Decidable
 /-- On loopless undirected graphs where every vertex of `G_A` has degree `d_A` and every vertex of
 `G_B` has degree `d_B`, each GASM iteration multiplies the grand sum of vertex scores by the exact
 factor `4 d_A d_B`, explaining the approximate normalization factor `f_x = 4 d_A d_B + 1`
-(`\label{eq:normalization}`, `main.tex:689-703`). -/
+(Eq. (S2), `main.tex:689-703`). -/
 theorem ugMatrixX_sum_regular (G_A : UndirectedGraph V_A) (G_B : UndirectedGraph V_B)
     [DecidableRel G_A.Adj] [DecidableRel G_B.Adj]
     (hloopA : ∀ u, ¬ G_A.Adj u u) (hloopB : ∀ v, ¬ G_B.Adj v v)

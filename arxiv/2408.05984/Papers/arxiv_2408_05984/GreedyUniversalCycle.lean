@@ -38,7 +38,7 @@ permutations"* (`arXiv:2408.05984`), under standard Lean axioms:
 - `gksz_perm_uword_and_ucycle`, `greedyCycle_three_two_is_ucycle`
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2408_05984
 
@@ -459,8 +459,10 @@ private lemma greedyWord_initial_order {d n : ℕ} (hd : 2 ≤ d) (hn : 2 ≤ n)
   obtain ⟨hinc, hlt0⟩ := greedyMat_initial_order_of_ge hd hn
     (by omega : n - 1 ≤ greedyStopStep d n hn) (greedyActive_greedyStopStep d n hn) r
   have hgw : ∀ c : Fin ((n.factorial) ^ (d - 1) + n - 1),
-      greedyWord d n hn r c = greedyMat d n hn (greedyStopStep d n hn) r (c.cast (by omega)) :=
-    fun _ ↦ rfl
+      greedyWord d n hn r c = greedyMat d n hn (greedyStopStep d n hn) r (c.cast (by omega)) := by
+    intro c
+    rw [greedyWord_def, greedyWordRaw_def]
+    rfl
   refine ⟨fun c₁ c₂ h12 hc₂ ↦ ?_, fun c hc ↦ ?_⟩
   · rw [hgw, hgw]; exact hinc (c₁.cast (by omega)) (c₂.cast (by omega)) h12 hc₂
   · rw [hgw, hgw]; exact hlt0 (c.cast (by omega)) hc
@@ -473,7 +475,10 @@ private lemma greedyWord_window_sigmaPrime {d n j : ℕ} {hn : 2 ≤ n}
   have hk_eq := greedyStopStep_eq_card d n hn
   have hwin : (greedyWord d n hn).window j (n - 1)
       (by have := Nat.one_le_pow (d - 1) n.factorial (Nat.factorial_pos n); omega) =
-      (greedyWordRaw d n hn).window j (n - 1) (by omega) := by funext r i; rfl
+      (greedyWordRaw d n hn).window j (n - 1) (by omega) := by
+    funext r i
+    simp only [WordMatrix.window_apply, greedyWord_def]
+    rfl
   rw [hwin]; exact greedyWordRaw_window_sigmaPrime (by omega)
 
 private lemma greedyWord_window_sigma {d n j : ℕ} {hn : 2 ≤ n} (hj1 : 1 ≤ j)
@@ -484,7 +489,10 @@ private lemma greedyWord_window_sigma {d n j : ℕ} {hn : 2 ≤ n} (hj1 : 1 ≤ 
   have hk_eq := greedyStopStep_eq_card d n hn
   have hwin : (greedyWord d n hn).window (j - 1) n
       (by have := Nat.one_le_pow (d - 1) n.factorial (Nat.factorial_pos n); omega) =
-      (greedyWordRaw d n hn).window (j - 1) n (by omega) := by funext r i; rfl
+      (greedyWordRaw d n hn).window (j - 1) n (by omega) := by
+    funext r i
+    simp only [WordMatrix.window_apply, greedyWord_def]
+    rfl
   rw [hwin]; exact greedyWordRaw_window_sigma hj1 (by omega)
 
 private lemma greedyWord_congr_col {d n : ℕ} {hn : 2 ≤ n} (r : Fin (d - 1))
@@ -606,8 +614,9 @@ private lemma greedyWord_not_last_implies_covered_later {d n i : ℕ} (hd : 2 �
               ((sigmaPrime d n hn i).extend (finCongr (by congr 1; omega) idx))) := by
       refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ⟨⟨j.1, hj_lt⟩, ?_⟩⟩
       have hstab_j : ((greedyMat d n hn i).window j.1 n (by omega)).red =
-          ((greedyWordRaw d n hn).window j.1 n (by omega)).red :=
-        (greedyMat_window_stabilizes_width_le (by omega : i ≤ greedyStopStep d n hn)
+          ((greedyWordRaw d n hn).window j.1 n (by omega)).red := by
+        rw [greedyWordRaw_def]
+        exact (greedyMat_window_stabilizes_width_le (by omega : i ≤ greedyStopStep d n hn)
           (greedyActive_greedyStopStep d n hn) j.1 n (by omega)).symm
       rw [hstab_j, show ((greedyWordRaw d n hn).window j.1 n (by omega)).red =
         ((greedyWordRaw d n hn).window j_raw.1 n (by omega)).red from rfl, hj_raw]
@@ -786,8 +795,7 @@ theorem greedyCycle_isMultiDimPermUniversalCycle (d n : ℕ) (hn : 2 ≤ n) :
   let N := (n.factorial) ^ (d - 1)
   have hN_pos : 0 < N := Nat.pow_pos (Nat.factorial_pos n)
   refine IsMultiDimPermUniversalCycle.of_orderIso_uWord
-    (greedyWord_isMultiDimPermUniversalWord d n hn) rfl
-    (greedyCycle_hasDistinctRows d n hn) ?_
+    (greedyWord_isMultiDimPermUniversalWord d n hn) rfl ?_
   intro k r i₁ i₂
   by_cases hd : d ≤ 1
   · exfalso; have := r.2; omega

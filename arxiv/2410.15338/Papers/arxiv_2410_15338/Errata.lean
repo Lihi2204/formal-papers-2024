@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Timoteo Carletti, Lorenzo Giambagli,
    Riccardo Muolo, Ginestra Bianconi, "Global Topological Dirac Synchronization",
-   arXiv:2410.15338 (v1), https://arxiv.org/abs/2410.15338, DOI:
+   arXiv:2410.15338 (v2), https://arxiv.org/abs/2410.15338, DOI:
    https://doi.org/10.1088/2632-072X/add0fe. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,11 +19,11 @@ public import Papers.arxiv_2410_15338.TorusComplexes
 import Mathlib.Tactic.FinCases
 
 /-!
-# Statement Discrepancies and Counterexamples for `arXiv:2410.15338v1`
+# Statement Discrepancies and Counterexamples for `arXiv:2410.15338v2`
 
 This module formalizes concrete, non-degenerate counterexamples and exact discrepancy
 characterizations for the four statement, typographical, and formula discrepancies identified in
-*Global Topological Dirac Synchronization* (`arXiv:2410.15338v1`), under standard Lean axioms:
+*Global Topological Dirac Synchronization* (`arXiv:2410.15338v2`), under standard Lean axioms:
 
 1. **Hodge Laplacian nonzero-spectrum mismatch** (Sec. 4.3, `L190`, and Sec. 5, `L218`): on
    `trianglePlusPendantComplex` (the filled triangle `{0, 1, 2}` with pendant edge `{0, 3}`),

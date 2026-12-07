@@ -1,8 +1,10 @@
-# Model Agnostic Signal Encoding by Leaky Integrate and Fire, Performance and Uncertainty (`arXiv:2412.12994v2`)
+# Model Agnostic Signal Encoding by Leaky Integrate and Fire, Performance and Uncertainty (`arXiv:2412.12994v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-All numbered claims are referenced against `if_arxiv_v2.tex` (`arXiv:2412.12994v2`).
+All numbered claims are referenced against `if_arxiv_v2.tex` (`arXiv:2412.12994v3`).
 
 ### 1. End Note 2: Boundary Case $M = 0$ (§7.2, `if_arxiv_v2.tex`)
 
@@ -27,14 +29,14 @@ In [Models.lean](Papers/arxiv_2412_12994/Models.lean):
 - **Title**: *Model agnostic signal encoding by leaky integrate and fire, performance and uncertainty*
 - **Author(s)**: Diana Carbajal, José Luis Romero
 - **Copyright**: Copyright © 2026 Diana Carbajal, José Luis Romero (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2412.12994 (`arXiv:2412.12994v2`); DOI: https://doi.org/10.1016/j.acha.2026.101856; Applied and Computational Harmonic Analysis (2026-03-01)
+- **Source**: https://arxiv.org/abs/2412.12994 (`arXiv:2412.12994v3`); DOI: https://doi.org/10.1016/j.acha.2026.101856; Applied and Computational Harmonic Analysis (2026-03-01)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All definitions, lemmas, propositions, and theorems in `if_arxiv_v2.tex` (`arXiv:2412.12994v2`, including Section 2 main theorems, Section 3 sensitivity and recovery proofs, Section 4 signal-model bandwidth estimates, and End Notes 1–3) are formalized in Lean with standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) — no custom axioms or external theorem oracles.
+All definitions, lemmas, propositions, and theorems in `if_arxiv_v2.tex` (`arXiv:2412.12994v3`, including Section 2 main theorems, Section 3 sensitivity and recovery proofs, Section 4 signal-model bandwidth estimates, and End Notes 1–3) are formalized in Lean with standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) — no custom axioms or external theorem oracles.
 
 Every result is formalized on canonical MeasureTheory/Fourier/OptimalTransport types (`Lp ℂ 2`, `Lp ℂ ∞`, tempered-distribution Fourier transforms `𝓢'(ℝ, ℂ)`, Bochner integrals, Wiener amalgam norms, and 1-Wasserstein extended distance `TauCeti.wassersteinEDist 1`), using:
 

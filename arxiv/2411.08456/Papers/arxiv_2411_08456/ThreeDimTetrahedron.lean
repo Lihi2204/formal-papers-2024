@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jean-François Marckert, Ludovic Morin, "The
-   Sylvester question in $\mathbb{R}^d$: convex sets with a flat floor", arXiv:2411.08456 (v1),
+   Sylvester question in $\mathbb{R}^d$: convex sets with a flat floor", arXiv:2411.08456 (v2),
    https://arxiv.org/abs/2411.08456, DOI: https://doi.org/10.1214/YY-TN. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -17,7 +17,7 @@ public import Papers.arxiv_2411_08456.TetraUpper
 # Three-Dimensional Tetrahedron Lower Bound and Comparison (Section 4.2)
 
 This module completes Section 4.2 of Marckert and Morin, *The Sylvester question in
-$\mathbb{R}^d$: convex sets with a flat floor* (`arXiv:2411.08456v1`, `arkiv_version.tex:955-1109`)
+$\mathbb{R}^d$: convex sets with a flat floor* (`arXiv:2411.08456v2`, `arkiv_version.tex:955-1109`)
 by proving the lower bound and sequence comparison (and re-exporting `theo_tetra_upper_bound` from
 `TetraUpper`):
 

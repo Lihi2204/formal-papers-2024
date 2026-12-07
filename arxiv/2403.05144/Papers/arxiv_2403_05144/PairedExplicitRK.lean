@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Daniel Doehring, Michael
    Schlottke-Lakemper, Gregor J. Gassner, Manuel Torrilhon, "Multirate Time-Integration based on
    Dynamic ODE Partitioning through Adaptively Refined Meshes for Compressible Fluid Dynamics",
-   arXiv:2403.05144, https://arxiv.org/abs/2403.05144v1, DOI:
+   arXiv:2403.05144, https://arxiv.org/abs/2403.05144v2, DOI:
    https://doi.org/10.1016/j.jcp.2024.113223. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ public import PaperLib.NumericalAnalysis.TimeIntegration.RungeKutta.MultiratePar
 Formalizes Sections 2.3, 3, 3.1, and 3.2 (preamble) of Daniel Doehring, Michael
 Schlottke-Lakemper, Gregor J. Gassner, and Manuel Torrilhon, *Multirate Time-Integration based on
 Dynamic ODE Partitioning through Adaptively Refined Meshes for Compressible Fluid Dynamics*
-(`arXiv:2403.05144v1`, DOI `10.1016/j.jcp.2024.113223`) under standard Lean axioms:
+(`arXiv:2403.05144v2`, DOI `10.1016/j.jcp.2024.113223`) under standard Lean axioms:
 
 1. **Internal consistency** (Section 2.3): equivalence with `HasStageOrder 1` plus shared nodes.
 2. **DG local timescale & scaling** (Section 3): `dgLocalTimescale`, `IsCFLAdmissible`,
@@ -63,7 +63,7 @@ Dynamic ODE Partitioning through Adaptively Refined Meshes for Compressible Flui
 
 ## Formalization notes
 
-In Section 2.2 of `arXiv:2403.05144v1`, `\label{eq:StabFuncPRK}` (`article.tex:559`) prints
+In Section 2.2 of `arXiv:2403.05144v2`, `\label{eq:StabFuncPRK}` (`article.tex:559`) prints
 `Z^{(r)} \otimes I` instead of `I_S \otimes Z^{(r)}` inside `P(Z)`. `kroneckerStabilityMatrix` and
 `kroneckerPencil_eq_mul` in `MultiratePartitionedRK` use `(1 : Matrix (Fin s) (Fin s) ℝ) ⊗ₖ Z r`,
 and `paperStabFuncPRK_kronecker_discrepancy` exhibits an explicit `R = 1, S = N = 2` witness

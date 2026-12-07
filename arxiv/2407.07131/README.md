@@ -1,5 +1,7 @@
 # Formalization of `arxiv-2407.07131`: *A Matrix Solution to Any Polygon Equation*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 formalization of Zheyan Wan, *A matrix solution to any polygon
 equation* (`arXiv:2407.07131`, `polygon.tex`), exported via
 `Papers/arxiv-2407.07131.lean`.
@@ -196,7 +198,7 @@ sharp amended theorem.
 - **Title**: *A matrix solution to any polygon equation*
 - **Author(s)**: Zheyan Wan
 - **Copyright**: Copyright © 2024 Zheyan Wan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2407.07131 (`arXiv:2407.07131`); DOI: https://doi.org/10.4310/ATMP.251120034604; Advances in Theoretical and Mathematical Physics, Vol. 29, Issue 7 (2025), pp. 1827-1855
+- **Source**: https://arxiv.org/abs/2407.07131 (`arXiv:2407.07131v1`); DOI: https://doi.org/10.4310/ATMP.251120034604; Advances in Theoretical and Mathematical Physics, Vol. 29, Issue 7 (2025), pp. 1827-1855
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kimia Kazemian, Yahya Sattar, Sarah Dean,
-   "Random Features Approximation for Control-Affine Systems", arXiv:2406.06514 (v1),
-   https://arxiv.org/abs/2406.06514v1. Original paper copyright (c) 2024 the author(s), licensed
+   "Random Features Approximation for Control-Affine Systems", arXiv:2406.06514 (v2),
+   https://arxiv.org/abs/2406.06514v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -26,7 +26,7 @@ import TauCeti.Probability.Distributions.Rademacher.Basic
 # Compound ADP and AD `RF-CCF-SOCP` Probabilistic Safety Guarantees
 
 Formalization of the end-to-end componentwise-to-compound ADP and AD `RF-CCF-SOCP` probabilistic
-safety theorems of `arXiv:2406.06514v1` (*Random Features Approximation for Control-Affine
+safety theorems of `arXiv:2406.06514v2` (*Random Features Approximation for Control-Affine
 Systems*, Kazemian–Sattar–Dean, L4DC 2024) in Lean with standard axioms, combining the
 componentwise-to-compound RKHS bridges in `Papers/arxiv_2406_06514/KernelRKHSBridges.lean` with
 the Proposition 2 polynomial error bounds in `Papers/arxiv_2406_06514/SafetyBounds.lean`:

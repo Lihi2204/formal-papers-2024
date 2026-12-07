@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thomas Hillen, Maria R. D’Orsogna, Jacob C.
    Mantooth, Alan E. Lindsay, "Mean First Passage Times for Transport Equations",
-   arXiv:2404.00400v2, https://arxiv.org/abs/2404.00400v2, DOI: https://doi.org/10.1137/24m1647667.
+   arXiv:2404.00400v3, https://arxiv.org/abs/2404.00400v3, DOI: https://doi.org/10.1137/24m1647667.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,23 +21,23 @@ import TauCeti.Geometry.Euclidean.Volume.Polar
 import TauCeti.Probability.Distributions.VonMises.Fisher
 import TauCeti.Probability.Distributions.VonMisesFisher.Equivariance
 import TauCeti.Probability.Distributions.VonMisesFisher.Support
-import all TauCeti.Probability.Distributions.VonMisesFisher.Basic
+import TauCeti.Probability.Distributions.VonMisesFisher.Basic
 
 /-!
 # Turning Distributions, Velocity Moments, and Diffusion Tensors
 
-Velocity domain normalization (`\eqref{norm}`), expectation and variance–covariance matrices
-(`\eqref{EV}`), uniform and strict-alignment laws (§2.3.1–§2.3.2), 2D single and bimodal von
-Mises turning distributions (`\eqref{vonMises}`–`\eqref{eq:DiffVonMises}`), spectral positivity,
+Velocity domain normalization (Eq. (5)), expectation and variance–covariance matrices
+(Eq. (7)), uniform and strict-alignment laws (§2.3.1–§2.3.2), 2D single and bimodal von
+Mises turning distributions (Eq. (8)–Eq. (62)), spectral positivity,
 large-concentration limits, and `[Nontrivial]` / erratum witnesses.
 
 ## Main declarations
 
-- Domain (`\eqref{norm}`): `velAnnulus`, `velSphere`, `velNormFactor`, `defaultUnitSphere`,
+- Domain (Eq. (5)): `velAnnulus`, `velSphere`, `velNormFactor`, `defaultUnitSphere`,
   `scaledTurnDensity`, `annulusTurnDensity`, `integral_velAnnulus_sphereDirection`,
   `integral_openVelAnnulus_sphereDirection`, `integral_velAnnulus_annulusTurnDensity`,
   `integral_sphere_sphereDirection`, `integral_sphere_scaledTurnDensity`.
-- Moments (`\eqref{EV}`): `turnExpectation`, `turnCovMatrix`, `turnCovMatrix_eq_covMatrix`,
+- Moments (Eq. (7)): `turnExpectation`, `turnCovMatrix`, `turnCovMatrix_eq_covMatrix`,
   `turnCovMatrix_posSemidef`, `turnCovMatrix_posDef_iff`, `sphereVelocityMeasure`,
   `radialVelocityMeasure`, `sphereVelocityMeasure_scaledTurnDensity`,
   `turnExpectation_radialVelocityMeasure`, `turnCovMatrix_radialVelocityMeasure`.
@@ -74,7 +74,7 @@ namespace Papers.arxiv_2404_00400
 
 open KineticTransport
 
-/-! ### 1. Velocity domain normalization (`\eqref{norm}`) -/
+/-! ### 1. Velocity domain normalization (Eq. (5)) -/
 section VelocityDomain
 /-- Radial velocity annulus `V = {v ∈ ℝⁿ | σ₁ ≤ ‖v‖ ≤ σ₂}`. -/
 def velAnnulus (n : ℕ) (σ₁ σ₂ : ℝ) : Set (EuclideanSpace ℝ (Fin n)) := {v | σ₁ ≤ ‖v‖ ∧ ‖v‖ ≤ σ₂}
@@ -370,7 +370,7 @@ theorem integral_sphere_scaledTurnDensity {n : ℕ} (hn : 1 ≤ n) {σ : ℝ} (h
     hnorm, mul_one, velNormFactor_self, inv_mul_cancel₀ (pow_pos hσ _).ne']
 end VelocityDomain
 
-/-! ### 2. Expectation, variance–covariance matrix, and constant-speed scaling (`\eqref{EV}`) -/
+/-! ### 2. Expectation, variance–covariance matrix, and constant-speed scaling (Eq. (7)) -/
 section MomentsAndScaling
 /-- Mean velocity vector `∫ v ∂P` of a velocity measure `P` on `ℝⁿ`. -/
 def turnExpectation {n : ℕ} (P : Measure (EuclideanSpace ℝ (Fin n))) : EuclideanSpace ℝ (Fin n) :=
@@ -651,7 +651,7 @@ theorem turnCovMatrix_strictAlignmentMeasure {n : ℕ} (σ : ℝ) (γ : UnitSphe
     strictAlignmentMeasure_eq_dirac, integral_dirac _ (σ • (γ : EuclideanSpace ℝ (Fin n)))]; simp
 end UniformAndStrictAlignment
 
-/-! ### 4. Two-dimensional single von Mises law (`\eqref{vonMises}`–`\eqref{vm2diffusion}`) -/
+/-! ### 4. Two-dimensional single von Mises law (Eqs. (8)–(9b)) -/
 section SingleVonMises
 private lemma inner_single_pair {n : ℕ} (i j : Fin n) :
     ⟪EuclideanSpace.single i (1 : ℝ), EuclideanSpace.single j (1 : ℝ)⟫_ℝ =
@@ -1010,6 +1010,8 @@ private theorem tendsto_integral_vonMisesFisherMeasure_atTop (γ : UnitSphere 2)
     rw [Measure.real, TauCeti.Probability.vonMisesFisherMeasure_of_nonneg γ hk0,
       TauCeti.Probability.vonMisesFisherNaturalMeasure_eq_withDensity,
       withDensity_apply _ hU_meas.compl]
+    simp_rw [TauCeti.Probability.vonMisesFisherNaturalPDF_def,
+      TauCeti.Probability.vonMisesFisherNaturalPDFReal_def]
     have hle_set := setLIntegral_mono_ae (μ := σ₀) (s := Uᶜ) (f := fun θ ↦
       ENNReal.ofReal (Real.exp ⟪k • γ.1, θ.1⟫_ℝ / Z)) (g := fun _ ↦
       ENNReal.ofReal (Real.exp (k * (1 - c)) / Z)) (by fun_prop) (ae_of_all _ fun θ hθ ↦
@@ -1047,7 +1049,7 @@ theorem tendsto_integral_singleVonMises_atTop (σ : ℝ) (γ : UnitSphere 2)
 end SingleVonMises
 
 /-! ### 5. Two-dimensional bimodal von Mises law and diffusion tensor
-(`\eqref{bimodalvonMises}`–`\eqref{difftensor}`, `\eqref{eq:vonMises}`–`\eqref{eq:DiffVonMises}`) -/
+(Eqs. (10)–(11), Eqs. (61)–(62)) -/
 
 section BimodalVonMises
 /-- Planar bimodal von Mises directional density `(2π I₀(k))⁻¹ cosh(k ⟨γ, θ⟩)` on `UnitSphere 2`. -/

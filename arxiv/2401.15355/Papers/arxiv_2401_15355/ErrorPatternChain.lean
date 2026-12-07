@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mudit Aggarwal, Manuj Mukherjee, "Improved
-   bounds on the interactive capacity via error pattern analysis", arXiv:2401.15355 (v1),
+   bounds on the interactive capacity via error pattern analysis", arXiv:2401.15355 (v2),
    https://arxiv.org/abs/2401.15355. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ Formalization of the protocol state classification (states I–VI and collapsed 
 $S = \{s_1, s_2, s_3\}$), the three-state Markov reward-on-edges process $(Z_i, R_i)$,
 irreducibility and finiteness of the transition-chain hitting time $\mathrm{Hit}_{\mathrm{tr}}$, and
 the exact distributional coupling between $2N$ memoryless $\mathrm{BEC}(\varepsilon)$ uses and $N$
-steps of the error-pattern Markov chain in Aggarwal and Mukherjee (`arXiv:2401.15355v1`,
+steps of the error-pattern Markov chain in Aggarwal and Mukherjee (`arXiv:2401.15355v2`,
 Section 4.2).
 
 ## Main declarations
@@ -44,7 +44,7 @@ Section 4.2).
 
 Corresponds to the first half of Section `\label{sec:errorpattern}` of Mudit Aggarwal and Manuj
 Mukherjee, *Improved bounds on the interactive capacity via error pattern analysis*
-(`arXiv:2401.15355v1`):
+(`arXiv:2401.15355v2`):
 
 - Protocol states `(I)`–`(VI)` and Equation `\label{eq:states}`: `ProtocolState`, `StateClass`,
   `ProtocolState.toStateClass`, `protocolStateOfRound`, `roundStateClass`.

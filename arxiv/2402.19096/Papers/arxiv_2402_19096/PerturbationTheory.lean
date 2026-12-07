@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jonathon Riddell, Curt von Keyserlingk,
    Tomaž Prosen, Bruno Bertini, "Structural Stability Hypothesis of Dual Unitary Quantum Chaos",
-   arXiv:2402.19096 (v1), https://arxiv.org/abs/2402.19096, DOI:
+   arXiv:2402.19096 (v2), https://arxiv.org/abs/2402.19096, DOI:
    https://doi.org/10.1103/PhysRevResearch.6.033226. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecificLimits.Normed
 /-!
 # Dressed Perturbation Theory, Symbolic Expansion, and Exponential Decay Bounds
 
-Formalizes Sec. 4 (`sec:pertubationtheory`) and App. A (`app:PT`) of `arXiv:2402.19096v1`:
+Formalizes Sec. 4 (`sec:pertubationtheory`) and App. A (`app:PT`) of `arXiv:2402.19096v2`:
 projected resolvent (`eq:Kktilde`), recursive perturbation & uniqueness (`eq:pertordern`–
 `eq:recursivelambdavec`), symbolic expansion (`eq:lambdaxn`–`eq:lambda1`), conservation laws
 (`1026`, `1030`), and Assumption 2 decay (`eq:lambdanboundmod`, `eq:eigenvalueapprox`, with

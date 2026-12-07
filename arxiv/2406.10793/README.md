@@ -1,5 +1,7 @@
 # Symplectic Extra-Gradient Type Method for Solving General Non-Monotone Inclusion Problem
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ya-xiang Yuan and Yi Zhang, *Symplectic Extra-gradient Type Method for
 Solving General Non-monotone Inclusion Problem* (`arXiv:2406.10793`).
 
@@ -8,7 +10,7 @@ Solving General Non-monotone Inclusion Problem* (`arXiv:2406.10793`).
 - **Title**: *Symplectic Extra-gradient Type Method for Solving General Non-monotone Inclusion Problem*
 - **Author(s)**: Ya-xiang Yuan, Yi Zhang
 - **Copyright**: Copyright © 2025 Ya-xiang Yuan, Yi Zhang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2406.10793 (`arXiv:2406.10793`); arXiv math.OC (2025)
+- **Source**: https://arxiv.org/abs/2406.10793 (`arXiv:2406.10793v2`); arXiv math.OC (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -69,14 +71,13 @@ intermediate lemmas, propositions, theorems, and corollaries in the compiled LaT
 
 | Module | Source Correspondence | Summary |
 | :--- | :--- | :--- |
-| `Papers.arxiv_2406_10793` (`Papers/arxiv_2406_10793.lean`) | All sections | Public umbrella module re-exporting all 10 leaf modules. |
 | `Papers.arxiv_2406_10793.Defs` | §2 (`prop:discreteopial`, `prop:weakclosed`), §3–§5, App. A–B | Iterative schemes, Lyapunov functions, `IsMaximalComonotone`, Section 2 bridges. |
 | `Papers.arxiv_2406_10793.SFBSRate` | §3 (`thm:sfbsmrate`, `ex:matrixgame`) | `SFBS` $O(1/k^2)$ rates, Stampacchia VI equivalence, matrix game saddle points, witnesses. |
 | `Papers.arxiv_2406_10793.SPEGRate` | §3 (`thm:spegrate`) | `SPEG+` $O(1/k^2)$ residual and $O(1/k)$ gap rates, missing-$D$ counterexample. |
 | `Papers.arxiv_2406_10793.SEGConvergence` | App. A (`thm:lyapunov`, `lem:1`, `lem:2`, `coro:segconstant`) | Varying- and constant-step `SEG` convergence rates and swapped-weight counterexamples. |
 | `Papers.arxiv_2406_10793.SharperRate` | §4 (`lem:error`–`coro:fastpseg+`) | Sharper $o(1/k^2)$ rates, maximal comonotonicity, demiclosedness, weak convergence. |
 | `Papers.arxiv_2406_10793.LineSearch` | §5 (`thm:linesearchseg+`–`coro:linesearchseg+constant`) | Line-search `SEG+` Lyapunov descent, convergence rates, and counterexamples. |
-| `Papers.arxiv_2406_10793.LineSearchSPEG` | §5 (`coro:linesearchspeg+`, `\eqref{eq:seg+linesearchoriginal}`) | Line-search `SPEG+` rates, counterexamples, and 2D planar spiral witness. |
+| `Papers.arxiv_2406_10793.LineSearchSPEG` | §5 (`coro:linesearchspeg+`, Eq. (36) `eq:seg+linesearchoriginal`) | Line-search `SPEG+` rates, counterexamples, and 2D planar spiral witness. |
 | `Papers.arxiv_2406_10793.StochasticSEG` | App. B (`eq:ssega`–`eq:ssegd`, `lem:sseglemma`) | Three-phase oracle streams, $L^2$ martingale-difference noise bounds, `Bool` counterexamples. |
 | `Papers.arxiv_2406_10793.StochasticSEGRate` | App. B (`thm:ssegrate`) | Expected Lyapunov recursion for `SSEG+` and deterministic counterexamples on $\mathbb{R}$. |
 | `Papers.arxiv_2406_10793.StochasticSSEGPlus` | App. B (`al:sseg`, `coro:sseg+`) | Expected $O(1/k^2) + O(\varepsilon)$ `SSEG+` rates, 2D counterexamples, Rademacher witness. |
@@ -198,10 +199,13 @@ Problem*, together with the repaired statements and compiling Lean 4 counterexam
     is allowed to vary non-monotonically ($E_0 = 0$, $E_1 = 1/2$, and $E_k = 0$ for all $k \ge 2$),
     both the ergodic bound at `L976` ($1521/80 > 2$) and the last-iterate bound at `L978` at
     $k = 1$ ($169/40 > 4/3$) fail.
-- **Repaired formalization**: `lineSearchSEG_constant_slack_rate`
-  (`Papers/arxiv_2406_10793/LineSearch.lean`) proves both the ergodic sum bound and the
-  last-iterate rate for constant $E \in [0, 1)$ when $\tilde{\rho}_k$ is paired with $z_{k+1}$
-  (`L987`).
+- **Repaired formalization**: `lineSearchSEG_slack_rate` (`Papers/arxiv_2406_10793/LineSearch.lean`)
+  proves the ergodic sum bound, the un-divided last-iterate bound, and (when $E_k < 1$) the
+  $O(1 / ((1 - E_k) \Sigma_{k+1}^2))$ rate for arbitrary time-varying sequences $E_k \in [0, 1]$
+  when $\tilde{\rho}_k$ is paired with $z_{k+1}$ (`L987`); `lineSearchSEG_shifted_slack_rate`
+  establishes the $k$-indexed last-iterate bound (`L978`) under $z_k$-indexed $\tilde{\rho}_k$
+  with shifted slack $\rho_k - \tilde{\rho}_{k+1}$ against $E_{k+1} \in [0, 1]$; and
+  `lineSearchSEG_constant_slack_rate` records the uniform $E \in [0, 1)$ specialization.
 
 ### 8. Section 5: Step-Size and Gap Denominators in `coro:linesearchspeg+` (`Manuscript.tex:1014, 1016`)
 
@@ -315,7 +319,7 @@ Problem*, together with the repaired statements and compiling Lean 4 counterexam
   (`L1405`) fails at $k = 1$; and `sseglemma_halfStep_reuse_counterexample` shows that even when
   the two-phase stream `ssegHalfStepSeq ζ ζHalf` is a genuine martingale-difference sequence on
   `Bool`, reusing $\zeta_{k+1}^{\mathrm{full}} = \zeta_{k+1}$ (with $\zeta_{k+1/2} = 0$,
-  $\alpha = 1/2$, $\beta = 1$, $C = 1$) in `\eqref{eq:ssegd}` violates `L1405` at $k = 1$
+  $\alpha = 1/2$, $\beta = 1$, $C = 1$) in Eq. (50d) (`eq:ssegd`) violates `L1405` at $k = 1$
   ($1/2 < 1$) (`Papers/arxiv_2406_10793/StochasticSEG.lean`).
 - **Repaired formalization**: `sseg_inner_noise_half_le`, `sseg_inner_noise_zero_le`, and the
   shared-filtration variants `sseg_inner_noise_half_shared_le`,

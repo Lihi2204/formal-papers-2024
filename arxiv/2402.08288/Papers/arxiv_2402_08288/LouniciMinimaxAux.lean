@@ -34,7 +34,7 @@ Supporting constructions for Section 2 (`lem:minimax_lounici_covariance`,
   `17 ≤ m`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory InformationTheory Matrix Set
 open scoped RealInnerProductSpace BigOperators ENNReal NNReal
@@ -43,9 +43,11 @@ namespace Papers.arxiv_2402_08288
 
 /-- Absolute probability lower bound constant `β = 1 / 8` in Lounici's covariance minimax
 theorem. -/
+@[expose]
 noncomputable def louniciBeta : ℝ := 1 / 8
 
 /-- Absolute rate constant `κ₁ = 1 / 128` in Lounici's covariance minimax theorem. -/
+@[expose]
 noncomputable def louniciKappa : ℝ := 1 / 128
 
 lemma louniciBeta_def : louniciBeta = 1 / 8 := rfl

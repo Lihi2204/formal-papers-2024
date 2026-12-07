@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Justin Lidard, Haimin Hu, Asher Hancock,
    Zixu Zhang, Albert Gimó Contreras, Vikash Modi, Jonathan DeCastro, Deepak Gopinath, Guy
    Rosman, Naomi Ehrich Leonard, María Santos, Jaime Fernández Fisac, "Blending Data-Driven
-   Priors in Dynamic Games", arXiv:2402.14174 (v1), https://arxiv.org/abs/2402.14174. Original
+   Priors in Dynamic Games", arXiv:2402.14174 (v3), https://arxiv.org/abs/2402.14174. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import Papers.arxiv_2402_14174.Variational
 Complete dynamic-programming existence, uniqueness, equilibrium value, Riccati characterization, and
 static game-theoretic Nash equilibrium proofs for Theorem 1 (`thm:global_nash`) and Proposition 1
 (`prop:cl_guide`) in Lidard et al., *Blending Data-Driven Priors in Dynamic Games*
-(`arXiv:2402.14174v1`). For the coupled witness game and errata counterexamples, see
+(`arXiv:2402.14174v3`). For the coupled witness game and errata counterexamples, see
 `Papers.arxiv_2402_14174.GlobalNashExamples`.
 
 ## Main declarations
@@ -60,17 +60,17 @@ static game-theoretic Nash equilibrium proofs for Theorem 1 (`thm:global_nash`) 
 
 ## Formalization notes
 
-1. Theorem 1 (`\label{thm:global_nash}`, `subtex/formulation.tex` lines 442–497) omits the
+1. Theorem 1 (`subtex/formulation.tex` lines 442–497) omits the
    unique-solvability assumption on the stagewise coupled Riccati equations (`subtex/appendix.tex`
    line 257), made explicit via `HasUniqueRiccatiSolution`.
-2. Eq. `(11)` (`\label{eq:update}`, `subtex/formulation.tex` line 492) writes
+2. Eq. `(12)` (`subtex/formulation.tex` line 492) writes
    $(\kappa_t^i - \tilde{\mu}_t^i)$ instead of $(\kappa_t^i + \tilde{\mu}_t^i)$.
-3. Eq. `(14)` (`\label{eq:cl_update}`, `subtex/formulation.tex` lines 580–583) writes
+3. Eq. `(15)` (`subtex/formulation.tex` lines 580–583) writes
    $(K_t^i + \tilde{K}_t^i)$ and $(\kappa_t^i + \tilde{\kappa}_t^i)$ instead of
    $(K_t^i - \tilde{K}_t^i)$ and $(\kappa_t^i - \tilde{\kappa}_t^i)$.
-4. Eqs. `(10)` and `(13)` (`subtex/formulation.tex` lines 482–483, 571–572) print
+4. Eqs. `(11)` and `(14)` (`subtex/formulation.tex` lines 482–483, 571–572) print
    $B_t^{i\top} Z_{t+1}^i B_t^{i\top}$ in place of $B_t^{i\top} Z_{t+1}^i B_t^i$.
-   See `Papers.arxiv_2402_14174.GlobalNashExamples` and `Papers/arxiv_2402_14174/README.md`.
+   See `Papers.arxiv_2402_14174.GlobalNashExamples` and `README.md`.
 -/
 
 public section
@@ -389,7 +389,7 @@ theorem closedLoop_riccatiPolicy_isFeedbackNashEquilibrium {G : ClosedLoopKLLQGG
       exact hvar_upd.2.1
 
 /-- First-order equilibrium equation forced at stage `t` and state `x` for any FBNE whose
-continuation value at `t.succ` equals `(riccatiZ G t.succ, riccatiz G t.succ, ricatiEta G t.succ)`.
+continuation value at `t.succ` equals `(riccatiZ G t.succ, riccatiz G t.succ, riccatiEta G t.succ)`.
 Factored without assuming bijectivity at `t` so it also yields non-existence counterexamples. -/
 theorem stage_fbne_firstOrder_of_eq_next {G : ClosedLoopKLLQGGame ι T nx m}
     (hG : G.WellPosed) {polStar : ∀ j, Fin (T + 1) → Kernel (𝔼 nx) (𝔼 (m j))}

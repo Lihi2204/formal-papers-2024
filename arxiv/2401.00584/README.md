@@ -1,5 +1,7 @@
 # Representing Maps for Semibounded Forms and Their Lebesgue-Type Decompositions
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of S. Hassi and H. S. V. de Snoo, *Representing maps for semibounded forms
 and their Lebesgue‐type decompositions*, *Journal of the London Mathematical Society* (2025), DOI
 `10.1112/jlms.70368`, `arXiv:2401.00584`.

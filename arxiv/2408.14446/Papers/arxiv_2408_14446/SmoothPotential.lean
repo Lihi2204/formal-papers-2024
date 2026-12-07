@@ -38,7 +38,7 @@ This module formalizes in Lean with standard axioms the structural properties of
 
 ## Source correspondence
 
-Corresponds to `6v_perm4.tex` (`arXiv:2408.14446v1`):
+Corresponds to `6v_perm4.tex` (`arXiv:2408.14446v2`):
 * `\label{Definition_smooth_solution}`, `\label{eq_rectangle_condition_2}`:
   `not_isLiteralSmoothELSolution_of_exists_false`,
   `IsSmoothELSolution.hasAdditiveELPotential_of_isConvexArray`.

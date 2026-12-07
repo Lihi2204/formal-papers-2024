@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ghislain Fourier, León van Eß, "A minimal
    Gr\"obner basis for simple $\mathfrak{sl}_n$- or $\mathfrak{sp}_n$-modules", arXiv:2401.01634
-   (v1), https://arxiv.org/abs/2401.01634. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2401.01634. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -29,7 +29,7 @@ violation `s ∈ typeCMinimalViolations m` and every good linear ordering `g : G
 
 * Section 2.1 (`main.tex:128-140`, `[FFLa2, Theorem 3.4]`), Section 2.2 (`\label{defn-gb}`,
   `main.tex:157-170`), and Section 3 (`\label{sec-main}`, `main.tex:205-212`) of
-  `arXiv:2401.01634v1`, verified under standard Lean axioms.
+  `arXiv:2401.01634v2`, verified under standard Lean axioms.
 -/
 
 public section

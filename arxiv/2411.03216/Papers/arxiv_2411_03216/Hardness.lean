@@ -49,12 +49,26 @@ separation witnesses.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2411.03216`): Theorem 1,
-  Theorem 2, Theorem 3, Theorem 4, and Subsection 3.3 (`\lambda \ge 2`).
+- `main.tex` (`arXiv:2411.03216`): Theorem 2.1 (`thm_NCP_*`), Theorem 2.2 (`thm_CP_*`), Theorem 3.1
+  (`thm_NP_hard_NUP_*`), Theorem 3.2 (`thm_NP_hard_up_*`), and Subsection 3.3 (`\lambda \ge 2`).
 
 ## Formalization Notes
 
-None.
+- **Rational parameter specialization (`τ, lam : ℚ`)**: In `main.tex`, Theorems 2.1, 2.2, 3.1,
+  3.2 (here `thm_NCP_isNPHard`, `thm_CP_isNPHard`, `thm_NP_hard_NUP_isNPHard`,
+  `thm_NP_hard_up_isNPHard`) and Subsection 3.3 state $\mathrm{NP}$-hardness for real parameters
+  $\tau$ and $\lambda$. Because `Computability.IsNPHard encodeLinearOpt` reduces to rational
+  bit-string instances `LinearOptInstance` (`mat`, `rhs`, `bound` over `ℚ`), the formal
+  `IsNPHard` theorems specialize $\tau$ and $\lambda$ to `ℚ` in those exact intervals (arbitrary
+  uncomputable real thresholds cannot be computed in polynomial time), while all underlying
+  variational reductions in `Constrained.lean` and `Unconstrained.lean` hold over arbitrary `ℝ`.
+- **Rational scaling for $\lambda \ge 2$**: In Subsection 3.3, `main.tex` scales $(A, b)$ by
+  $\sqrt{\lambda}$. Alongside `thm_NP_hard_up_sq_isNPHard` / `thm_NP_hard_NUP_sq_isNPHard`
+  ($\lambda = s^2$, $s \in \mathbb{Q}_{>0}$), `thm_NP_hard_up_pos_isNPHard` and
+  `thm_NP_hard_NUP_pos_isNPHard` scale $(A, b)$ by $s = 1$ when $\lambda < 2$ and $s = \lambda$
+  when $\lambda \ge 2$ (`s : ℚ := if lam < 2 then 1 else lam`) so that
+  $\lambda' = \lambda / s^2 \in (0, 2) \cap \mathbb{Q}$ and the reduction produces rational
+  matrices for every rational $\lambda > 0$.
 -/
 
 public section
@@ -230,7 +244,7 @@ theorem thm_NCP_isNPHard {τ : ℚ} (hτ : 0 < τ) :
     exact ⟨fun h ↦ False.elim (not_mem_posPartitionLanguage_of_not_valid hv h),
       fun h ↦ False.elim (dummyNoLinearOptInstance_not_mem_nonnegConstrainedL1L2Language (τ : ℝ) h)⟩
 
-/-- Corollary of Theorem 1 for $\tau = 1$ (`\eqref{eqnmain}` with nonnegativity constraints):
+/-- Corollary of Theorem 1 for $\tau = 1$ (Eq. (1) with nonnegativity constraints):
 nonnegative constrained $L_1 - L_2$ minimization is $\mathrm{NP}$-hard. -/
 theorem thm_NCP_one_isNPHard :
     IsNPHard encodeLinearOpt (nonnegConstrainedL1L2Language 1) := by
@@ -256,7 +270,7 @@ theorem thm_CP_isNPHard {τ : ℚ} (hτ0 : 0 < τ) (hτ2 : (τ : ℝ) < Real.sqr
     exact ⟨fun h ↦ False.elim (not_mem_posPartitionLanguage_of_not_valid hv h),
       fun h ↦ False.elim (dummyNoLinearOptInstance_not_mem_constrainedL1L2Language (τ : ℝ) h)⟩
 
-/-- Corollary of Theorem 2 for $\tau = 1$ (`\eqref{eqnmain}`): constrained $L_1 - L_2$
+/-- Corollary of Theorem 2 for $\tau = 1$ (Eq. (1)): constrained $L_1 - L_2$
 minimization is $\mathrm{NP}$-hard. -/
 theorem thm_CP_one_isNPHard :
     IsNPHard encodeLinearOpt (constrainedL1L2Language 1) := by
@@ -325,7 +339,7 @@ private lemma rational_scale_param_props {lam : ℚ} (hlam : 0 < lam) :
 
 /-- **Subsection 3.3 (All rational $\lambda > 0$, `(UP)`)**: For *every* rational $\lambda > 0$
 (including all rational $\lambda \ge 2$ regardless of whether $\sqrt{\lambda} \in \mathbb{Q}$),
-scaling $(A, b)$ by $s = \max(1, \lambda) \in \mathbb{Q}$ reduces $\lambda$ to
+scaling $(A, b)$ by $s = 1$ ($\lambda < 2$) or $s = \lambda$ ($\lambda \ge 2$) reduces $\lambda$ to
 $\lambda' = \lambda / s^2 \in (0, 2)$ and proves `unconstrainedL1L2Language lam` is
 unconditionally $\mathrm{NP}$-hard. -/
 theorem thm_NP_hard_up_pos_isNPHard {lam : ℚ} (hlam : 0 < lam) :
@@ -338,8 +352,9 @@ theorem thm_NP_hard_up_pos_isNPHard {lam : ℚ} (hlam : 0 < lam) :
   exact isNPHard_of_partitionToLinearOpt_iff s _ _ _ _ hiff
 
 /-- **Subsection 3.3 (All rational $\lambda > 0$, `(NUP)`)**: For *every* rational $\lambda > 0$
-(including all rational $\lambda \ge 2$), scaling $(A, b)$ by $s = \max(1, \lambda) \in \mathbb{Q}$
-proves `nonnegUnconstrainedL1L2Language lam` is unconditionally $\mathrm{NP}$-hard. -/
+(including all rational $\lambda \ge 2$), scaling $(A, b)$ by $s = 1$ ($\lambda < 2$) or
+$s = \lambda$ ($\lambda \ge 2$) proves `nonnegUnconstrainedL1L2Language lam` is unconditionally
+$\mathrm{NP}$-hard. -/
 theorem thm_NP_hard_NUP_pos_isNPHard {lam : ℚ} (hlam : 0 < lam) :
     IsNPHard encodeLinearOpt (nonnegUnconstrainedL1L2Language (lam : ℝ)) := by
   let s : ℚ := if lam < 2 then 1 else lam

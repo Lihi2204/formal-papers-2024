@@ -1,14 +1,16 @@
 # A Simulation Preorder for Koopman-like Lifted Control Systems
 
-Lean 4 formalization of **Antoine Aspeel and Necmiye Ozay**, *"A Simulation Preorder for Koopman-like Lifted Control Systems"*, `arXiv:2401.14909v1` (`arxiv_v2.tex`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Antoine Aspeel and Necmiye Ozay**, *"A Simulation Preorder for Koopman-like Lifted Control Systems"*, `arXiv:2401.14909v2` (`arxiv_v2.tex`).
 
 ## Formalization Notes
 
-The notes below record one mathematical discrepancy encountered while formalizing **Antoine Aspeel and Necmiye Ozay**, *"A Simulation Preorder for Koopman-like Lifted Control Systems"*, `arXiv:2401.14909v1` (`arxiv_v2.tex`).
+The notes below record one mathematical discrepancy encountered while formalizing **Antoine Aspeel and Necmiye Ozay**, *"A Simulation Preorder for Koopman-like Lifted Control Systems"*, `arXiv:2401.14909v2` (`arxiv_v2.tex`).
 
 ### 1. Theorem 4.1 (Section 4.2, lines 378–415): Boundedness of $W_{\mathcal{Z}}$ in the Necessity of Condition Eq. (8d)
 
-#### Source Statement (`arXiv:2401.14909v1`, lines 349–415)
+#### Source Statement (`arXiv:2401.14909v2`, lines 349–415)
 
 In Definition 5 (Section 3.1, line 101) and Assumption 2 (Section 4.2, lines 349–363), $\mathcal{X} \subseteq \mathbb{R}^{n_{\mathcal{X}}}$ and $\mathcal{U} \subseteq \mathbb{R}^{n_{\mathcal{U}}}$ are full-dimensional polytopes, and $W_{\mathcal{Y}} \subseteq \mathbb{R}^{n_{\mathcal{Y}}}$ and $W_{\mathcal{Z}} \subseteq \mathbb{R}^{n_{\mathcal{Z}}}$ are full-dimensional convex polyhedra (not assumed bounded in Definition 5 or Assumption 2, though treated as bounded in the polytope containment analysis of Section 4.2 and Appendix A). An affine refinement map (`arxiv_v2.tex`, lines 364–368) has the form $\rho(z) = R z \oplus W_\rho$ where $R \in \mathbb{R}^{n_{\mathcal{Y}} \times n_{\mathcal{Z}}}$ and $W_\rho \subseteq \mathbb{R}^{n_{\mathcal{Y}}}$ is a non-empty and bounded polytope.
 
@@ -42,14 +44,14 @@ In [`Papers/arxiv_2401_14909/AffineComparison.lean`](Papers/arxiv_2401_14909/Aff
 - **Title**: *A Simulation Preorder for Koopman-like Lifted Control Systems*
 - **Author(s)**: Antoine Aspeel, Necmiye Ozay
 - **Copyright**: Copyright © 2024 Antoine Aspeel, Necmiye Ozay (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2401.14909 (`arXiv:2401.14909v1`); arXiv eess.SY (2024)
+- **Source**: https://arxiv.org/abs/2401.14909 (`arXiv:2401.14909v2`); arXiv eess.SY (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All definitions, assumptions, remarks, propositions, theorems, corollaries, and analytical examples of `arXiv:2401.14909v1` (Sections 1–5 and Appendix A; Section 6 is prose conclusion and future work) are formalized inside `namespace Papers.arxiv_2401_14909` and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+All definitions, assumptions, remarks, propositions, theorems, corollaries, and analytical examples of `arXiv:2401.14909v2` (Sections 1–5 and Appendix A; Section 6 is prose conclusion and future work) are formalized inside `namespace Papers.arxiv_2401_14909` and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 In Section 5 (Experiments and Discussion), the explicit-Euler discretized Duffing system, its semialgebraic state-input constraints, its polynomial dynamics, its verification of Assumption 1 (`duffing_satisfies_assumption1`, `duffing_satisfies_assumption1_psi1`), the three monomial lifting maps $\psi_1, \psi_2, \psi_3$, its verification of Assumption 2 on axis-aligned hyper-box disturbances (`duffing_affineSystemAssumption`, `duffing_psi1_assumption2`, `duffing_psi2_assumption2`, `duffing_psi3_assumption2`, `duffing_pair_satisfies_assumption2`), and the mathematical monotonicity claim for disturbance polyhedron inflation $h_j \mapsto h_j + 10$ (`ofAffine_refines_inflated_by_ten`, `ofAffine_box_refines_inflated_by_ten`) are formalized and proved in `DuffingExample.lean`; external Julia/SOS solver computations referenced in Section 5 are empirical numerical outputs outside the scope of formal proof.
 

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yaogan Mensah, "Sobolev spaces of
-   vector-valued functions on compact groups", arXiv:2406.10191v1 (2024-06-14),
-   https://arxiv.org/abs/2406.10191v1. Original paper copyright (c) 2024 the author(s), licensed
+   vector-valued functions on compact groups", arXiv:2406.10191v3 (2024-06-14),
+   https://arxiv.org/abs/2406.10191v3. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,13 +19,13 @@ public import Papers.arxiv_2406_10191.SobolevSpace
 # Sobolev Spaces of Vector-Valued Functions on Compact Groups
 
 Formalization of Yaogan Mensah, *"Sobolev spaces of vector-valued functions on compact groups"*
-(`arXiv:2406.10191v1`, 2024-06-14), under standard Lean axioms (`propext`, `Classical.choice`,
+(`arXiv:2406.10191v3`, 2024-06-14), under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`) with zero `sorry`s and zero additional axioms.
 
 ## Scope and faithful formulation
 
 Every formalizable definition, lemma, and theorem of Section 2 and
-Section 3 in `arXiv:2406.10191v1` is formalized on canonical
+Section 3 in `arXiv:2406.10191v3` is formalized on canonical
 `Mathlib`, `TauCeti`, and `PaperLib` carriers:
 
 * `Papers.arxiv_2406_10191.Preliminaries`: $SU(2)$ matrix characterization and
@@ -71,7 +71,7 @@ Section 3 in `arXiv:2406.10191v1` is formalized on canonical
 ## Formalization Notes
 
 See `README.md#formalization-notes` for three statement discrepancies in Section 3 of
-`arXiv:2406.10191v1` concerning arbitrary complex Banach spaces $E$ vs. complex Hilbert spaces (or
+`arXiv:2406.10191v3` concerning arbitrary complex Banach spaces $E$ vs. complex Hilbert spaces (or
 supercritical weight summability), together with their compiling Lean counterexamples and repaired
 theorems.
 -/

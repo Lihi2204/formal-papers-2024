@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ramin Okhrati, "Dynamic Estimation of
-   Learning Rates Using a Non-Linear Autoregressive Model", arXiv:2410.09943 (v1),
+   Learning Rates Using a Non-Linear Autoregressive Model", arXiv:2410.09943 (v2),
    https://arxiv.org/abs/2410.09943. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.PSeries
 
 Almost-sure convergence proofs for the three Nlar learning-rate estimators introduced in Section 3
 and Appendix B of Ramin Okhrati's *Dynamic Estimation of Learning Rates Using a Non-Linear
-Autoregressive Model* (`arXiv:2410.09943v1`):
+Autoregressive Model* (`arXiv:2410.09943v2`):
 
 * `Papers.arxiv_2410_09943.th_main` & `Papers.arxiv_2410_09943.th_main_scalar`:
   Theorem 4 (`\label{th:main}`, proof in `\label{proof:th-main}`), establishing

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Minh-Thang Do, Hoang-Long Ngo, Dai Taguchi,
    "Strong solution and approximation of time-dependent radial Dunkl processes with
-   multiplicative noise", arXiv:2410.10457, https://arxiv.org/abs/2410.10457. Original paper
+   multiplicative noise", arXiv:2410.10457 (v1), https://arxiv.org/abs/2410.10457. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.Probability.Finance.SimpleStrategy.Approximation
 This module completes Section 3 (lines 1446–1935) of Do, Ngo, and Taguchi,
 *Strong solution and approximation of time-dependent radial Dunkl processes with multiplicative
 noise* (`arXiv:2410.10457`), establishing the uniform $L^2$-supremum convergence bounds and
-`Theorem \ref{main_3}` via the continuous-time martingale representation and Burkholder–Davis–Gundy
+Theorem 3.2 (`main_3`) via the continuous-time martingale representation and Burkholder–Davis–Gundy
 inequality.
 -/
 
@@ -1342,7 +1342,7 @@ theorem thetaScheme_sup_Icc_L2_error_uniform_div
       (Real.sqrt_nonneg _)))
 
 /-- **Theorem `main_3`** (lines 1446–1461 of `arXiv:2410.10457`): uniform $L^2$-supremum rate
-$O(n^{-1/2})$ for the general $\theta$-scheme under Assumption 2 and \eqref{ass: main_3}. -/
+$O(n^{-1/2})$ for the general $\theta$-scheme under Assumption 2 and Eq. (24). -/
 theorem theorem_main_3 (hc : ∀ j, ∀ᵐ ω ∂P, Continuous (fun t ↦ B j t ω))
     (hA : Assump2 hB T D b σ g ξ V Lbs h₀) {θ₀ : ℝ} (hθ₀ : θ₀ ∈ Set.Ico 0 (1 / 2))
     (hMain : ∃ C > 0, ∀ n : ℕ, 1 ≤ n → gridStep T n < h₀ → ∀ θ ∈ Set.Icc 0 θ₀,

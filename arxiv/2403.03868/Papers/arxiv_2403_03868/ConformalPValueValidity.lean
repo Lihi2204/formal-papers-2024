@@ -18,9 +18,9 @@ public import Mathlib.Probability.Independence.Basic
 # Conformal P-Value Validity and Dominance over Jin–Candès P-Values
 
 Formalization of Section 4.2 (`implementation.tex:182-215`) and Appendix E.2, **Lemma 2**
-(`\label{lem:pvals_compare}`, `appendix.tex:2468-2574`) of Jin and Ren (`arXiv:2403.03868v3`),
-under standard Lean axioms: randomized conformal and Jin–Candès (2023) baseline p-values, null
-validity under conditional exchangeability, deterministic dominance when `S(x, ·)` is antitone,
+(`appendix.tex:2468-2574`) of Jin and Ren (`arXiv:2403.03868v3`), under standard Lean axioms:
+randomized conformal and Jin–Candès (2023) baseline p-values, null validity under conditional
+exchangeability, deterministic dominance when `S(x, ·)` is antitone, randomized dominance, and the
 repaired indicator-score equalities, and three compiling counterexamples.
 
 ## Main declarations
@@ -37,9 +37,8 @@ repaired indicator-score equalities, and three compiling counterexamples.
   `Papers.arxiv_2403_03868.exists_indicator_boundary_conformalPValue_lt`
 
 ## Source correspondence
-- `appendix.tex:2477-2490` and **Lemma 2** (`\label{lem:pvals_compare}`,
-  `implementation.tex:209-213`, `appendix.tex:2496-2574`): p-value definitions, null validity,
-  dominance, and indicator scores.
+- `appendix.tex:2477-2490` and **Lemma 2** (`implementation.tex:209-213`,
+  `appendix.tex:2496-2574`): p-value definitions, null validity, dominance, and indicator scores.
 
 ## Formalization notes
 1. `appendix.tex:2481-2482` (`arXiv:2403.03868v3`) misplaces `)` in `p_j^rand`, multiplying both
@@ -361,8 +360,8 @@ private lemma measurable_scoreVecCount_last {𝒳 : Type*} [MeasurableSpace 𝒳
     (measurable_snd.comp (measurable_fst.comp (measurable_pi_apply r)))).inter
     (hR.preimage ((hS r).prodMk (hS (Fin.last n))))
 
-/-- **Lemma 2, Part 2 — Randomized conformal p-value validity** (`\label{lem:pvals_compare}`,
-`appendix.tex:2498-2502, 2534-2562`): for all `t ≥ 0` (in particular `t ∈ [0, 1]`),
+/-- **Lemma 2, Part 2 — Randomized conformal p-value validity**
+(`appendix.tex:2498-2502, 2534-2562`): for all `t ≥ 0` (in particular `t ∈ [0, 1]`),
 `ℙ(p_j^{\mathrm{rand}} ≤ t, Y_{n+j} ≤ c_{n+j}) ≤ t`. -/
 theorem conformalPValueRand_null_le {Ω 𝒳 : Type*} [MeasurableSpace Ω] [MeasurableSpace 𝒳]
     {n m : ℕ} {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -469,9 +468,9 @@ theorem conformalPValueRand_null_le {Ω 𝒳 : Type*} [MeasurableSpace Ω] [Meas
     ENNReal.toReal_ofReal (by positivity)] at htoReal
   exact le_of_mul_le_mul_right (by linarith) (by positivity : (0 : ℝ) < (n : ℝ) + 1)
 
-/-- **Lemma 2, Part 1 — Deterministic conformal p-value validity** (`\label{lem:pvals_compare}`,
-`implementation.tex:209-213`, `appendix.tex:2498-2501, 2513-2532`): for all `t ≥ 0` (in particular
-`t ∈ [0, 1]`), `ℙ(p_j ≤ t, Y_{n+j} ≤ c_{n+j}) ≤ t`. -/
+/-- **Lemma 2, Part 1 — Deterministic conformal p-value validity** (`implementation.tex:209-213`,
+`appendix.tex:2498-2501, 2513-2532`): for all `t ≥ 0` (in particular `t ∈ [0, 1]`),
+`ℙ(p_j ≤ t, Y_{n+j} ≤ c_{n+j}) ≤ t`. -/
 theorem conformalPValue_null_le {Ω 𝒳 : Type*} [MeasurableSpace Ω] [MeasurableSpace 𝒳]
     {n m : ℕ} {μ : Measure Ω} [IsProbabilityMeasure μ]
     {S : 𝒳 → ℝ → ℝ} (hMeasS : Measurable (Function.uncurry S))
@@ -514,8 +513,8 @@ end TypeIErrorValidity
 /-! ### 3. Lemma 2 Part 3: Deterministic dominance over Jin–Candès p-values -/
 section Dominance
 variable {𝒳 : Type*} {n m : ℕ}
-/-- **Lemma 2, Part 3a — Deterministic dominance** (`\label{lem:pvals_compare}`,
-`appendix.tex:2505-2506, 2563-2570`): when `S(x, ·)` is antitone, `p_j ≤ \bar{p}_j`. -/
+/-- **Lemma 2, Part 3a — Deterministic dominance** (`appendix.tex:2505-2506, 2563-2570`): when
+`S(x, ·)` is antitone, `p_j ≤ \bar{p}_j`. -/
 theorem conformalPValue_le_jinCandesPValue {S : 𝒳 → ℝ → ℝ} (hAnti : ∀ x : 𝒳, Antitone (S x))
     (dc : Fin n → (𝒳 × ℝ) × ℝ) (dt : Fin m → 𝒳 × ℝ) (j : Fin m) :
     conformalPValue S dc dt j ≤ jinCandesPValue S dc dt j := by
@@ -539,9 +538,8 @@ private lemma randScore_sum_eq {ι : Type*} [Fintype ι] (a : ι → ℝ) (b u :
   rw [mul_add, mul_one, add_assoc, hsum, ← one_mul (#(@Finset.filter ι
     (fun i ↦ b < a i ∧ Q i) (Classical.decPred _) Finset.univ) : ℝ), hsum, Finset.sum_add_distrib]
 
-/-- **Lemma 2, Part 3b — Randomized dominance** (`\label{lem:pvals_compare}`,
-`appendix.tex:2505-2506, 2573`): for antitone `S(x, ·)` and `u ∈ [0, 1]`,
-`p_j^{\mathrm{rand}} ≤ \bar{p}_j^{\mathrm{rand}}`. -/
+/-- **Lemma 2, Part 3b — Randomized dominance** (`appendix.tex:2505-2506, 2573`): for antitone
+`S(x, ·)` and `u ∈ [0, 1]`, `p_j^{\mathrm{rand}} ≤ \bar{p}_j^{\mathrm{rand}}`. -/
 theorem conformalPValueRand_le_jinCandesPValueRand {S : 𝒳 → ℝ → ℝ}
     (hAnti : ∀ x : 𝒳, Antitone (S x)) (dc : Fin n → (𝒳 × ℝ) × ℝ) (dt : Fin m → 𝒳 × ℝ)
     (j : Fin m) {u : ℝ} (hu₀ : 0 ≤ u) (hu₁ : u ≤ 1) :

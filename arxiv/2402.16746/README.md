@@ -1,5 +1,7 @@
 # Asymptotic-Preserving and Energy-Stable DLRA for Thermal Radiative Transfer Equations
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Chinmay Patwardhan, Martin Frank, and Jonas Kusch,
 *"Asymptotic-preserving and energy stable dynamical low-rank approximation for thermal radiative
 transfer equations"* (`arXiv:2402.16746v1`, submitted 2024-02-26, DOI

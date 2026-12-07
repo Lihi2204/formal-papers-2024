@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Miklós Bóna and Boris Pittel,
 "Counting pairs of cycles whose product is a permutation with restricted cycle lengths",
-arXiv:2407.10024 (v1), https://arxiv.org/abs/2407.10024. Original paper copyright (c) 2024
+arXiv:2407.10024 (v3), https://arxiv.org/abs/2407.10024. Original paper copyright (c) 2024
 Miklós Bóna, Boris Pittel, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -88,14 +88,14 @@ transpositions to sort (`Papers.arxiv_2407_10024.hardBtdFinset`,
 
 ## Formalization Notes
 
-* In `arXiv:2407.10024v1` (`main.tex`, line 187), `$q_N(\mathcal{E}),\, q_N(\mathcal{O}) \sim
+* In `arXiv:2407.10024v3` (`main.tex`, line 187), `$q_N(\mathcal{E}),\, q_N(\mathcal{O}) \sim
   (\pi N / 2)^{-1/2}$ as $N \to \infty$`: (1) $q_N(\mathcal{E}) = 0$ for odd $N$, so the asymptotic
   holds along even $N = 2m \to \infty$ (`isEquivalent_cycleProdProb_evenPos_two_mul`,
   `not_isEquivalent_cycleProdProb_evenPos_atTop`); (2) for $A = \mathcal{O}$, both endpoints
   $k = 0$ and $\ell = 0$ in `\eqref{5*}` contribute $(\pi N / 2)^{-1/2}$, giving
   $q_N(\mathcal{O}) \sim 2 (\pi N / 2)^{-1/2}$ (`isEquivalent_cycleProdProb_oddPos_atTop`,
   `not_isEquivalent_cycleProdProb_oddPos_one_atTop`).
-* In `arXiv:2407.10024v1` (`main.tex`, lines 620–629), the counting bound
+* In `arXiv:2407.10024v3` (`main.tex`, lines 620–629), the counting bound
   $N! \, q_{N+1}(\mathcal{E}) \le \#\{u \in \mathfrak{S}_N \mid \lceil (N + 1) / 2 \rceil \le
   \mathrm{btd}(u)\}$ holds for all $N \in \mathbb{N}$
   (`card_hardBtdFinset_ge_factorial_mul_cycleProdProb`), while $q_{N+1}(\mathcal{E}) \sim

@@ -23,11 +23,10 @@ import TauCeti.Probability.Distributions.Gaussian.ProperComplex.Moments
 /-!
 # Achievable Downlink SINRs, Remark 1 Phase Shaping, and ES vs. MS Dominance
 
-Formalization of MRT power normalizations, Theorem 2 (`\label{Theorem2}`, `\label{SINR4}`,
-Appendix B `\label{Theor2}`) in both the Gaussian-equivalent effective-channel model and the exact
-cascaded-Rayleigh model, Remark 1 (`L271–272`) on spatial-correlation phase shaping, and ES vs. MS
-protocol dominance (`L128`) of Papazafeiropoulos, Kourtessis, and Chatzinotas
-(`arXiv:2404.16394v1`).
+Formalization of MRT power normalizations, Theorem 2 (eq. (17), Appendix B) in both the
+Gaussian-equivalent effective-channel model and the exact cascaded-Rayleigh model, Remark 1
+(`L271–272`) on spatial-correlation phase shaping, and ES vs. MS protocol dominance (`L128`) of
+Papazafeiropoulos, Kourtessis, and Chatzinotas (`arXiv:2404.16394v1`).
 
 ## Main declarations
 
@@ -43,9 +42,8 @@ protocol dominance (`L128`) of Papazafeiropoulos, Kourtessis, and Chatzinotas
 ## Source correspondence
 
 - Section II.A (`L128`): MS vs. ES achievable sum-SE dominance (`sSup` and strict separation).
-- Section III (`\label{PerformanceAnalysis}`): Theorem 2 (`\label{Theorem2}`, `\label{SINR4}`),
-  and Remark 1 (`L271–272`).
-- Appendix B (`\label{Theor2}`): full variance, inter-user, and fourth-moment proofs.
+- Section III: Theorem 2 (eq. (17)) and Remark 1 (`L271–272`).
+- Appendix B: full variance, inter-user, and fourth-moment proofs.
 -/
 
 public section
@@ -111,9 +109,9 @@ private lemma hasLaw_gaussChannel_f_pair {M Q K : ℕ} (N : ℕ)
       (measurePreserving_eval (fun j ↦ properComplexGaussianMeasure 0 (Rbsi j)) i).map_eq]
   exact hpi.comp (hasLaw_gaussChannel_f N Rbsi Rrsk)
 
-/-! ### 2. Theorem 2 (`\label{Theorem2}`, `\label{SINR4}`, Appendix B) -/
+/-! ### 2. Theorem 2 (eq. (17), Appendix B) -/
 
-/-- **Theorem 2 (`\label{Theorem2}`, Gaussian-equivalent model)**: exact closed-form downlink
+/-- **Theorem 2 (Gaussian-equivalent model)**: exact closed-form downlink
 communication SINR under `gaussChannelMeasure N Rbsi Rrsk`. -/
 theorem theorem2_commSINR_gauss {M N Q K Z : ℕ}
     (Rbsi : Fin K → Matrix (Fin M) (Fin M) ℂ) (Rrsk : Matrix (Fin Q) (Fin Q) ℂ)
@@ -689,7 +687,7 @@ private lemma theorem2_cascaded_radar_term {M N Q K : ℕ} {βRk : Fin K → ℝ
   exact integral_norm_sq_star_dotProduct_of_cov (fun q₁ q₂ ↦ ((hm q₁).mul (hm q₂).conj).integrable)
     (fun q₁ q₂ ↦ integral_fastFadingEffRS_mul_star Φ w k hRk hSR hSk hRr hRris q₁ q₂) (uBar z)
 
-/-- **Theorem 2 (`\label{Theorem2}`, exact cascaded-Rayleigh model)**: exact closed-form downlink
+/-- **Theorem 2 (exact cascaded-Rayleigh model)**: exact closed-form downlink
 communication SINR under `fastFadingMeasure`, capturing both BS–RIS fourth-moment self-variance
 and cross-user coupling terms. -/
 theorem theorem2_commSINR_cascaded {M N Q K Z : ℕ} {βBk βSk βRk : Fin K → ℝ} {βBS βSR : ℝ}
@@ -765,24 +763,26 @@ theorem remark1_sumSE_one_phase_invariant {K M N Q Z : ℕ} (τc : ℝ)
       userCovBSk βBk βBSk Rbs (1 : Matrix (Fin N) (Fin N) ℂ) w βt βr θt₂ θr₂ := by
     ext i m₁ m₂
     simp only [userCovBSk_def, covBSk_def]
-    cases hwi : w i <;> simp only [modeSelect_trans, modeSelect_refl]
+    rcases risRegion_eq_trans_or_refl (w i) with hwi | hwi <;>
+      simp only [hwi, modeSelect_trans, modeSelect_refl]
     · rw [risQuadTrace_one βt ht₁, risQuadTrace_one βt ht₂]
     · rw [risQuadTrace_one βr hr₁, risQuadTrace_one βr hr₂]
   have hcovRS (k : Fin K) :
       userCovRSk βRk βRSk Rr (1 : Matrix (Fin N) (Fin N) ℂ) w βt βr θt₁ θr₁ k =
         userCovRSk βRk βRSk Rr (1 : Matrix (Fin N) (Fin N) ℂ) w βt βr θt₂ θr₂ k := by
     simp only [userCovRSk_def, covRSk_def]
-    cases hwk : w k <;> simp only [modeSelect_trans, modeSelect_refl]
+    rcases risRegion_eq_trans_or_refl (w k) with hwk | hwk <;>
+      simp only [hwk, modeSelect_trans, modeSelect_refl]
     · rw [risQuadTrace_one βt ht₁, risQuadTrace_one βt ht₂]
     · rw [risQuadTrace_one βr hr₁, risQuadTrace_one βr hr₂]
   simp only [starRisSumSEGauss_def, hcovBS, hcovRS]
 
 /-- **Remark 1 (Correlated RIS phase sensitivity)**: under a correlated `sincRisCorrMatrix`
-(`\lambda = 1`, element separation `\pi / 4` under Mathlib's unnormalized `Real.sinc`), changing
-unit-modulus phases strictly changes `risQuadTrace` even with fixed unit amplitudes. -/
+(`\lambda = 1`, element separation `\lambda / 4 = 1 / 4`), changing unit-modulus phases
+strictly changes `risQuadTrace` even with fixed unit amplitudes. -/
 theorem remark1_exists_sincRisCorrMatrix_phase_sensitive :
     let pos : Fin 2 → EuclideanSpace ℝ (Fin 3) := fun i ↦
-      if i = 0 then 0 else (WithLp.equiv 2 (Fin 3 → ℝ)).symm ![Real.pi / 4, 0, 0]
+      if i = 0 then 0 else (WithLp.equiv 2 (Fin 3 → ℝ)).symm ![1 / 4, 0, 0]
     let Rris := sincRisCorrMatrix pos 1
     let β : Fin 2 → ℝ := fun _ ↦ 1
     let θ₁ : Fin 2 → ℂ := fun _ ↦ 1
@@ -793,15 +793,14 @@ theorem remark1_exists_sincRisCorrMatrix_phase_sensitive :
   intro pos Rris β θ₁ θ₂
   refine ⟨isUnitModulusPhase_iff.mpr fun _ ↦ by simp [θ₁],
     isUnitModulusPhase_iff.mpr fun i ↦ by fin_cases i <;> simp [θ₂], ?_⟩
-  have hpos_dist : ‖pos 0 - pos 1‖ = Real.pi / 4 := by
+  have hpos_dist : ‖pos 0 - pos 1‖ = 1 / 4 := by
     simp only [pos, Fin.isValue, ↓reduceIte, one_ne_zero, zero_sub, norm_neg]
     rw [EuclideanSpace.norm_eq]
-    have hpi : 0 ≤ Real.pi / 4 := by positivity [Real.pi_pos]
-    simp [Fin.sum_univ_three, Real.sqrt_sq hpi]
+    simp [Fin.sum_univ_three]
   have hsinc_pos : 0 < Real.sinc (Real.pi / 2) := by
     rw [Real.sinc_of_ne_zero (by positivity [Real.pi_pos]), Real.sin_pi_div_two]
     positivity [Real.pi_pos]
-  have harg : 2 * (Real.pi / 4) / 1 = Real.pi / 2 := by ring
+  have harg : Real.pi * (2 * (1 / 4 : ℝ) / 1) = Real.pi / 2 := by ring
   have h01 : Rris 0 1 = (Real.sinc (Real.pi / 2) : ℂ) := by
     simp only [Rris, sincRisCorrMatrix_def, Matrix.of_apply, hpos_dist, harg]
   have h10 : Rris 1 0 = (Real.sinc (Real.pi / 2) : ℂ) := by

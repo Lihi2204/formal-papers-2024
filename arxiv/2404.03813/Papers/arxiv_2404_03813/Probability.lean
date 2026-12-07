@@ -13,17 +13,15 @@ module
 
 public import CslibFrontier.Probability.IID
 public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
-public import Papers.arxiv_2404_03813.DKW
-public import Papers.arxiv_2404_03813.BinomialMedian
 import CslibFrontier.Probability.Chernoff
 
 /-!
 # Probability Preliminaries
 
 This module collects Section 2.1 of Grewal–Iyer–Kretschmer–Liang (`arXiv:2404.03813`):
-binary entropy in bits, Fact 2.1 (Chernoff bound), Fact 2.2 (DKW inequality, in `DKW.lean`),
-Lemma 2.3 (`ℓ_∞` estimation, in `DKW.lean`), and the Kaas–Buhrman binomial median bound (in
-`BinomialMedian.lean`).
+binary entropy in bits and Fact 2.1 (Chernoff bound); Fact 2.2 (DKW inequality) and Lemma 2.3
+(`ℓ_∞` estimation) live in `DKW.lean`, and the Kaas–Buhrman binomial median bound lives in
+`BinomialMedian.lean`.
 
 ## Main definitions
 

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ajeet Kumar, Subhamoy Maitra, Somjit Roy,
-   "Almost Perfect Mutually Unbiased Bases that are Sparse", arXiv:2402.03964 (v1),
-   https://arxiv.org/abs/2402.03964v1. Original paper copyright (c) 2024 the author(s), licensed
+   "Almost Perfect Mutually Unbiased Bases that are Sparse", arXiv:2402.03964 (v2),
+   https://arxiv.org/abs/2402.03964v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -35,7 +35,7 @@ non-existence of a $6$-class uniform resolvable block design with $(k, s, \mu) =
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2402.03964v1`):
+- `main.tex` (`arXiv:2402.03964v2`):
   - Section 5.1, Corollary 2 (, lines 761–764), Corollary 3
     (, lines 768–771), and Section 5.3 (lines 1171–1172):
     `isComplexWeighingMatrix_of_sparse_isAPMUBFamily`,

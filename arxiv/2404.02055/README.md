@@ -1,5 +1,7 @@
 # Formalization of *On Hamiltonian Structures of Partial Difference Equations* (`arXiv:2404.02055v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Zhonglun Cao, *On Hamiltonian Structures of Partial Difference Equations* (`arXiv:2404.02055v1`, `main2.tex`), placed in `namespace Papers.arxiv_2404_02055` and exported via [`Papers/arxiv-2404.02055.lean`](Papers/arxiv_2404_02055/).
 
 ## Source & Attribution

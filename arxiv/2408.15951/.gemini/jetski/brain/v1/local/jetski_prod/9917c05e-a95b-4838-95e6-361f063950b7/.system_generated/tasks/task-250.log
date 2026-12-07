@@ -1,7 +1,0 @@
-Build completed successfully (6912 jobs).
-duplicate-declarations: checked 8 local modules and 5160 dependency modules; no duplicate declarations.
-axioms: audited 809 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 0 valid PaperLib megatheorem(s).
-axioms-used: ["propext","Classical.choice","Quot.sound"]
-OK   /work/paper/formalization.yaml
-eligible for public
-{"paper_id": "formal-papers-2024/arxiv/2408.15951", "status": "fixed_ready", "resolved_issues": ["polish-lean-code", "polish-only"], "summary": "Repaired PaperLib@9207e598ef4a compatibility (paper-local strong-product metric/fiber helpers in Defs.lean, PaperLib.SimpleGraph.{IsBlockGraph,IsConvexSet} qualification, public import ShannonCapacity), resolved all Lean/linter/metadata polish issues (scoped instDecidableRelCyclePlusPendantAdj, lowerCamelCase propLexSR{One,Two,Three,Four}, author diacritic in formalization.yaml, README.md cleanup), verified clean lake build and axioms check ([propext, Classical.choice, Quot.sound], 0 megatheorems), stamped canonical status.axioms, and cleared use: [public]."}

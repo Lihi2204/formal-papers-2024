@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jim de Groot, Ian Shillito, Ranald
    Clouston, "Semantical Analysis of Intuitionistic Modal Logics between CK and IK",
-   arXiv:2408.00262 (v1), https://arxiv.org/abs/2408.00262v1. Original paper copyright (c) 2025
+   arXiv:2408.00262 (v3), https://arxiv.org/abs/2408.00262v3. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ public import Papers.arxiv_2408_00262.Correspondence
 
 Formalization of the pruned canonical segment constructions from Section VI
 (`\label{sec:eight}`, lines 1416–1696) of Jim de Groot, Ian Shillito, and Ranald Clouston,
-*"Semantical Analysis of Intuitionistic Modal Logics between CK and IK"*, `arXiv:2408.00262v1`
+*"Semantical Analysis of Intuitionistic Modal Logics between CK and IK"*, `arXiv:2408.00262v3`
 (`LICS2025-revision.tex`). All constructions and truth/frame
 lemmas are parameterized over an arbitrary axiom set `Ax : Set (IntModalFormula P)` so that they
 apply both to subsets of $\{\mathsf{N}_\Diamond, \mathsf{C}_\Diamond, \mathsf{I}_{\Diamond\Box}\}$
@@ -63,7 +63,7 @@ unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot
 
 ## Source correspondence
 
-- Source file: `LICS2025-revision.tex` (`arXiv:2408.00262v1`).
+- Source file: `LICS2025-revision.tex` (`arXiv:2408.00262v3`).
 - Section VI (`\label{sec:eight}`, lines 1416–1696):
   - Definition of A- and B-segments (lines 1419–1435): `aTail`, `bTail`, `topTheory_mem_bTail`,
     `topTheory_mem_aTail_iff`, `IsABSegment`, `ABSegment`.

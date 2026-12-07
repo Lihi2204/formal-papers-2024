@@ -11,14 +11,17 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2403_19959.GaussianSDE
-public import Papers.arxiv_2403_19959.ItoChainRule
+public import PaperLib.Probability.StochasticCalculus.ItoFormula.ItoProcess.Basic
+public import Mathlib.Analysis.Calculus.ContDiff.Basic
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Papers.arxiv_2403_19959.DeterministicIto
 
 import PaperLib.Probability.StochasticCalculus.ItoIntegral.Elementary
 import PaperLib.Probability.StochasticCalculus.LocalIntegral.Localization
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2403_19959.ItoChainRule
 
 /-!
 # Spatial Differential Operators, SPDE Solution Predicates, and Interval Bridges
@@ -43,7 +46,7 @@ bridges used across the advection, additive, and multiplicative noise reductions
 ## Source correspondence
 
 * `main.tex` (`arXiv:2403.19959v1`, Section 1):
-  equations `\eqref{eq1}` (lines 125–129), `\eqref{eq1_10}` (lines 130–136), and `\eqref{eq1_11}`
+  equations Eq. (1.1) (lines 125–129), Eq. (1.2) (lines 130–136), and Eq. (1.3)
   (lines 137–143).
 
 ## Formalization Notes
@@ -66,6 +69,7 @@ section SpatialOperatorsAndPredicates
 
 /-- Variable-coefficient KdV–Burgers spatial differential operator
 `δ(t) ∂_{zzz} w + β(t) w ∂_z w + μ(t) ∂_{zz} w + α(t) ∂_z w + γ(t) w`. -/
+@[nolint defsWithUnderscore]
 def kdvBurgersSpatialOp (δ μ β α γ : ℝ → ℝ) (w : ℝ → ℝ) (t z : ℝ) : ℝ :=
   δ t * deriv (deriv (deriv w)) z + β t * w z * deriv w z +
     μ t * deriv (deriv w) z + α t * deriv w z + γ t * w z
@@ -84,6 +88,7 @@ theorem kdvBurgersSpatialOp_apply (δ μ β α γ : ℝ → ℝ) (w : ℝ → �
 
 /-- Variable-coefficient linear KdV spatial differential operator
 `δ(t) ∂_{zzz} w + μ(t) ∂_{zz} w + α(t) ∂_z w + γ(t) w`. -/
+@[nolint defsWithUnderscore]
 def linearKdVSpatialOp (δ μ α γ : ℝ → ℝ) (w : ℝ → ℝ) (t z : ℝ) : ℝ :=
   δ t * deriv (deriv (deriv w)) z + μ t * deriv (deriv w) z + α t * deriv w z + γ t * w z
 
@@ -105,6 +110,7 @@ theorem kdvBurgersSpatialOp_zero_beta (δ μ α γ : ℝ → ℝ) (w : ℝ → �
   simp [kdvBurgersSpatialOp_apply, linearKdVSpatialOp_apply]
 
 /-- Clamping extension of `f : ℝ → ℝ` from `[a, b]` to `ℝ` via `max a (min t b)`. -/
+@[nolint defsWithUnderscore]
 def restrictIcc (a b : ℝ) (f : ℝ → ℝ) (t : ℝ) : ℝ :=
   f (max a (min t b))
 
@@ -133,6 +139,7 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 
 /-- Global classical Itô-process solution predicate for the variable-coefficient stochastic
 KdV–Burgers equation with advection noise `σ(t) ∂_z u dW_t`. -/
+@[nolint defsWithUnderscore]
 def SolvesAdvectionKdVBurgersSPDE (ℱ : Filtration ℝ≥0 mΩ) (W : ℝ≥0 → Ω → ℝ) (P : Measure Ω)
     (δ μ β α γ σ : ℝ → ℝ) (u : ℝ≥0 → ℝ → Ω → ℝ) : Prop :=
   (∀ᵐ ω ∂P, ∀ t : ℝ≥0, ContDiff ℝ 3 (fun z ↦ u t z ω)) ∧
@@ -159,6 +166,7 @@ theorem solvesAdvectionKdVBurgersSPDE_iff (ℱ : Filtration ℝ≥0 mΩ) (W : �
 
 /-- Global classical Itô-process solution predicate for the variable-coefficient stochastic
 KdV–Burgers equation with additive noise `σ(t) dW_t`. -/
+@[nolint defsWithUnderscore]
 def SolvesAdditiveKdVBurgersSPDE (ℱ : Filtration ℝ≥0 mΩ) (W : ℝ≥0 → Ω → ℝ) (P : Measure Ω)
     (δ μ β α γ σ : ℝ → ℝ) (u : ℝ≥0 → ℝ → Ω → ℝ) : Prop :=
   (∀ᵐ ω ∂P, ∀ t : ℝ≥0, ContDiff ℝ 3 (fun z ↦ u t z ω)) ∧
@@ -185,6 +193,7 @@ theorem solvesAdditiveKdVBurgersSPDE_iff (ℱ : Filtration ℝ≥0 mΩ) (W : ℝ
 
 /-- Global classical Itô-process solution predicate for the variable-coefficient linear KdV
 equation with multiplicative noise `σ(t) u dW_t`. -/
+@[nolint defsWithUnderscore]
 def SolvesMultiplicativeLinearKdVSPDE (ℱ : Filtration ℝ≥0 mΩ) (W : ℝ≥0 → Ω → ℝ) (P : Measure Ω)
     (δ μ α γ σ : ℝ → ℝ) (u : ℝ≥0 → ℝ → Ω → ℝ) : Prop :=
   (∀ᵐ ω ∂P, ∀ t : ℝ≥0, ContDiff ℝ 3 (fun z ↦ u t z ω)) ∧
@@ -211,6 +220,7 @@ theorem solvesMultiplicativeLinearKdVSPDE_iff (ℱ : Filtration ℝ≥0 mΩ) (W 
 
 /-- Classical integral SPDE solution predicate on `[t₀, T]` for the variable-coefficient
 stochastic KdV–Burgers equation with advection noise `σ(t) ∂_z u dW_t`. -/
+@[nolint defsWithUnderscore]
 def SolvesAdvectionKdVBurgersSPDEOn (ℱ : Filtration ℝ≥0 mΩ) (W : ℝ≥0 → Ω → ℝ) (P : Measure Ω)
     (t₀ T : ℝ≥0) (δ μ β α γ σ : ℝ → ℝ) (u : ℝ≥0 → ℝ → Ω → ℝ) : Prop :=
   ∃ hW : IsFilteredPreBrownianReal ℱ W P,
@@ -282,6 +292,7 @@ theorem solvesAdvectionKdVBurgersSPDEOn_iff (ℱ : Filtration ℝ≥0 mΩ) (W : 
 
 /-- Classical integral SPDE solution predicate on `[t₀, T]` for the variable-coefficient
 stochastic KdV–Burgers equation with additive noise `σ(t) dW_t`. -/
+@[nolint defsWithUnderscore]
 def SolvesAdditiveKdVBurgersSPDEOn (ℱ : Filtration ℝ≥0 mΩ) (W : ℝ≥0 → Ω → ℝ) (P : Measure Ω)
     (t₀ T : ℝ≥0) (δ μ β α γ σ : ℝ → ℝ) (u : ℝ≥0 → ℝ → Ω → ℝ) : Prop :=
   ∃ hW : IsFilteredPreBrownianReal ℱ W P,
@@ -350,6 +361,7 @@ theorem solvesAdditiveKdVBurgersSPDEOn_iff (ℱ : Filtration ℝ≥0 mΩ) (W : �
 
 /-- Classical integral SPDE solution predicate on `[t₀, T]` for the variable-coefficient linear
 KdV equation with multiplicative noise `σ(t) u dW_t`. -/
+@[nolint defsWithUnderscore]
 def SolvesMultiplicativeLinearKdVSPDEOn (ℱ : Filtration ℝ≥0 mΩ) (W : ℝ≥0 → Ω → ℝ)
     (P : Measure Ω) (t₀ T : ℝ≥0) (δ μ α γ σ : ℝ → ℝ) (u : ℝ≥0 → ℝ → Ω → ℝ) : Prop :=
   ∃ hW : IsFilteredPreBrownianReal ℱ W P,

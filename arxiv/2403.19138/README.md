@@ -1,7 +1,9 @@
 # Bertrand Types of Regular Curves and Bertrand Framed Curves in the Euclidean 3-Space
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Nozomi Nakatsuyama and Masatomo Takahashi, *Bertrand types of regular curves
-and Bertrand framed curves in the Euclidean 3-space* (`arXiv:2403.19138v1`), verified under standard
+and Bertrand framed curves in the Euclidean 3-space* (`arXiv:2403.19138v2`), verified under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
@@ -9,15 +11,15 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - **Title**: *Bertrand types of regular curves and Bertrand framed curves in the Euclidean 3-space*
 - **Author(s)**: Nozomi Nakatsuyama, Masatomo Takahashi
 - **Copyright**: Copyright © 2024 Nozomi Nakatsuyama, Masatomo Takahashi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2403.19138 (`arXiv:2403.19138v1`); arXiv math.DG (2024)
+- **Source**: https://arxiv.org/abs/2403.19138 (`arXiv:2403.19138v2`); arXiv math.DG (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint (`arXiv:2403.19138v1`). No endorsement by or affiliation with the original authors is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint (`arXiv:2403.19138v2`). No endorsement by or affiliation with the original authors is implied.
 
 ## Mathematical Scope
 
 Every compiled definition, proposition, theorem, mathematical remark, and concrete example in
-`arXiv:2403.19138v1` is formalized inside `namespace Papers.arxiv_2403_19138` under standard Lean
+`arXiv:2403.19138v2` is formalized inside `namespace Papers.arxiv_2403_19138` under standard Lean
 axioms, using canonical Euclidean 3-space (`EuclideanSpace ℝ (Fin 3)`), interval Frenet–Serret
 apparatus (`InnerProductGeometry.IsNonDegenerateCurveOn`, `curveTangentWithin`,
 `principalNormalWithin`, `curveBinormalWithin`, `frenetCurvatureWithin`, `frenetTorsionWithin`),
@@ -70,12 +72,12 @@ framed curves (`InnerProductGeometry.IsFramedCurveOn`, `IsFramedCongruentOn`, `f
 
 ## Formalization Notes
 
-1. **Frame assignment in Proposition 2.14 (`\label{framed-Bertrand_curvature}`, `main.tex:783–791`, `arXiv:2403.19138v1`)**:
+1. **Frame assignment in Proposition 2.14 (`\label{framed-Bertrand_curvature}`, `main.tex:783–791`, `arXiv:2403.19138v2`)**:
    - The printed statement assumes that $(\gamma, \nu_1, \nu_2)$ and $(\overline{\gamma}, \overline{\nu}_1, \overline{\nu}_2) : I \to \mathbb{R}^3 \times \Delta$ are Bertrand mates with $\overline{\gamma}(t) = \gamma(t) + \lambda\nu_1(t)$, $\overline{\nu}_1(t) = \sin\theta(t)\nu_2(t) + \cos\theta(t)\mu(t)$, and $\overline{\nu}_2(t) = \nu_1(t)$, and states $\overline{\ell}(t) = \ell(t)\cos\theta(t) - m(t)\sin\theta(t)$, $\overline{m}(t) = \ell(t)\sin\theta(t) + m(t)\cos\theta(t)$, $\overline{n}(t) = n(t) - \dot{\theta}(t)$, and $\overline{\alpha}(t) = \lambda\ell(t)\sin\theta(t) + (\alpha(t) + \lambda m(t))\cos\theta(t)$.
    - By Definition 2.12 (`\label{Bertrand.framed}`, `main.tex:768–772`), Bertrand mates satisfy $\nu_1(t) = \overline{\nu}_1(t)$, whereas the hypothesis writes the Mannheim mate frame $\overline{\nu}_2(t) = \nu_1(t)$. Combining this with $\overline{\nu}_2(t) = \nu_1(t)$ forces $\overline{\nu}_1(t) = \overline{\nu}_2(t)$ and contradicts $(\overline{\nu}_1(t), \overline{\nu}_2(t)) \in \Delta$ (`\langle\overline{\nu}_1(t), \overline{\nu}_2(t)\rangle = 0`) on any nonempty domain (`Papers.arxiv_2403_19138.not_areFramedBertrandMatesOn_of_nu2bar_eq_nu1`, proved under standard Lean axioms). Conversely, under the Mannheim mate condition $\overline{\nu}_2(t) = \nu_1(t)$ with the printed frame, the unit circle $\gamma(t) = (\cos t, \sin t, 0)$ with $\nu_1(t) = (-\cos t, -\sin t, 0)$, $\nu_2(t) = (0, 0, 1)$, $\lambda = 1$, and $\theta \equiv \pi/2$ yields $\overline{\ell}(0) = 0 \neq 1 = \ell(0)\cos(\pi/2) - m(0)\sin(\pi/2)$ (`Papers.arxiv_2403_19138.exists_mannheim_frame_refuting_printed_bertrand_curvature`, proved under standard Lean axioms).
    - **Formalized repair**: For Bertrand mates with $\overline{\gamma}(t) = \gamma(t) + \lambda\nu_1(t)$, $\overline{\nu}_1(t) = \nu_1(t)$, and $\overline{\nu}_2(t) = \cos\theta(t)\nu_2(t) - \sin\theta(t)\mu(t)$ (so $\overline{\mu}(t) = \sin\theta(t)\nu_2(t) + \cos\theta(t)\mu(t)$, matching Theorem 2.13, `main.tex:776–781`), all four displayed curvature formulas hold (`Papers.arxiv_2403_19138.framedBertrandMate_curvatures`), verified non-vacuously on a circular helix in `Papers.arxiv_2403_19138.exists_framedBertrandMatesOn_helix`.
 
-2. **Sign of $\overline{\alpha}(t)$ in Proposition 4.7 (`\label{mu-nu1_curvature}`, `main.tex:1448–1457`, `arXiv:2403.19138v1`)**:
+2. **Sign of $\overline{\alpha}(t)$ in Proposition 4.7 (`\label{mu-nu1_curvature}`, `main.tex:1448–1457`, `arXiv:2403.19138v2`)**:
    - For $(\mu, \overline{\nu}_1)$-mates written as $\overline{\gamma}(t) = \gamma(t) - A(t)\mu(t)$ with $A'(t) = \alpha(t)$, $\overline{\nu}_2(t) = \cos\theta(t)\nu_1(t) - \sin\theta(t)\nu_2(t)$, and $\overline{\mu}(t) = \sin\theta(t)\nu_1(t) + \cos\theta(t)\nu_2(t)$, `main.tex:1455` prints $\overline{\alpha}(t) = -A(t)(m(t)\sin\theta(t) + n(t)\cos\theta(t))$.
    - In the proof (`main.tex:1468`), the authors obtain $\overline{\alpha}(t) = -\lambda(t)(m(t)\sin\theta(t) + n(t)\cos\theta(t))$ for $\overline{\gamma}(t) = \gamma(t) + \lambda(t)\mu(t)$; substituting $\lambda(t) = -A(t)$ cancels the leading minus sign to give $+A(t)(m(t)\sin\theta(t) + n(t)\cos\theta(t))$. On the spherical unit circle $\gamma(t) = (\cos t, 0, \sin t)$, $\nu_1 = \gamma$, $\nu_2 = (0, 1, 0)$ (where $m \equiv 1$, $n \equiv 0$, $\alpha \equiv 1$) with $A(t) = t$ and $\theta \equiv \pi/2$, one has $\overline{\alpha}(1) = 1 \neq -1$ (`Papers.arxiv_2403_19138.exists_mu_nu1_mates_refuting_printed_alpha_sign`, proved under standard Lean axioms).
    - **Formalized repair**: The corrected identity $\overline{\alpha}(t) = A(t)(m(t)\sin\theta(t) + n(t)\cos\theta(t))$ is proved in `Papers.arxiv_2403_19138.framedBertrandTypeMate_mu_nu1_curvatures`.

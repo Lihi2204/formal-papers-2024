@@ -1,13 +1,15 @@
-# Intuitionistic Logic, Dual Intuitionistic Logic, and Modality (`arXiv:2411.07363v1`)
+# Intuitionistic Logic, Dual Intuitionistic Logic, and Modality (`arXiv:2411.07363v4`)
+
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization under standard Lean axioms of the preprint *"Intuitionistic logic, dual
-intuitionistic logic, and modality"* by Safal Raman Aryal (`arXiv:2411.07363v1`).
+intuitionistic logic, and modality"* by Safal Raman Aryal (`arXiv:2411.07363v4`).
 
 ## Formalization Notes
 
 The notes below record mathematical statement and proof-step discrepancies encountered while
 formalizing Safal Raman Aryal, *"Intuitionistic logic, dual intuitionistic logic, and modality"*,
-`arXiv:2411.07363v1` (2024-11-11). Each item cites the exact location in
+`arXiv:2411.07363v4` (2024-11-11). Each item cites the exact location in
 `coheyting.tex`, gives the compiling counterexample on canonical
 carriers, and records the corresponding amended statement proved under standard Lean axioms.
 
@@ -15,7 +17,7 @@ carriers, and records the corresponding amended statement proved under standard 
 
 ### 1. Ideal vs. Filter Quotients of Heyting Algebras (`coheyting.tex`, Definition 1.0.15 & Proposition 1.0.5, lines 309–335)
 
-- **Source location (`arXiv:2411.07363v1`)**: Section 1, Definition 1.0.15 (lines 309–313) and
+- **Source location (`arXiv:2411.07363v4`)**: Section 1, Definition 1.0.15 (lines 309–313) and
   Proposition 1.0.5 (lines 314–335).
 - **Statement in source**: For a Heyting algebra $H$ and a lattice ideal $I \subseteq H$,
   Definition 1.0.15 defines $x R y$ by $x \to y \in I \iff y \to x \in I$, Proposition 1.0.5 writes
@@ -59,7 +61,7 @@ carriers, and records the corresponding amended statement proved under standard 
 
 ### 2. Forward Direction of the Open-Map Criterion for Heyting Pullbacks (`coheyting.tex`, Proposition 2.0.2, lines 418–436)
 
-- **Source location (`arXiv:2411.07363v1`)**: Section 2, Proposition 2.0.2 (lines 418–436).
+- **Source location (`arXiv:2411.07363v4`)**: Section 2, Proposition 2.0.2 (lines 418–436).
 - **Statement in source**: A continuous map $f : Y \to X$ induces a Heyting algebra homomorphism
   $\varphi = f^{-1} : \mathcal{O}(X) \to \mathcal{O}(Y)$ if and only if $f$ is an open map.
 - **Note**: The reverse implication ($f$ continuous and open $\implies f^{-1}$ is a Heyting
@@ -89,7 +91,7 @@ carriers, and records the corresponding amended statement proved under standard 
 
 ### 3. Ordinary Prime Filters vs. Completely Prime Filters in the $\mathbf{Top}$–$\mathbf{Frm}^{\mathrm{op}}$ Adjunction (`coheyting.tex`, Propositions 2.0.4 & 2.0.5, lines 486–548)
 
-- **Source location (`arXiv:2411.07363v1`)**: Section 2, Proposition 2.0.4 (lines 486–504) and
+- **Source location (`arXiv:2411.07363v4`)**: Section 2, Proposition 2.0.4 (lines 486–504) and
   Proposition 2.0.5 (lines 516–548).
 - **Statement in source**: Proposition 2.0.4 defines $G : \mathbf{Frm} \to \mathbf{Top}^{\mathrm{op}}$
   by sending a frame $H$ to the space of *all prime filters* on $H$, and Proposition 2.0.5 states
@@ -119,7 +121,7 @@ carriers, and records the corresponding amended statement proved under standard 
 
 ### 4. Co-Implication Argument Order on $H^{\mathrm{op}}$ and Covariant vs. Contravariant Equivalence of $\mathbf{Heyt}$ and $\mathbf{CoHeyt}$ (`coheyting.tex`, Propositions 3.0.1 & 3.0.3, lines 591–652)
 
-- **Source location (`arXiv:2411.07363v1`)**: Section 3, Proposition 3.0.1 (lines 591–616) and
+- **Source location (`arXiv:2411.07363v4`)**: Section 3, Proposition 3.0.1 (lines 591–616) and
   Proposition 3.0.3 (lines 639–652).
 - **Statement in source**:
   1. Proposition 3.0.1 states that in the order-dual co-Heyting algebra $H^{\mathrm{op}}$ of a
@@ -154,7 +156,7 @@ carriers, and records the corresponding amended statement proved under standard 
 
 ### 5. Modal $\mathsf{S5}$ Schema, Alexandrov Specialization Exactness, and Three-World Fork Details (`coheyting.tex`, Definition 4.0.5(4), Proposition 4.0.1 proof, and Example 4.0.2, lines 1033–1038, 1119–1131, 1189–1199)
 
-- **Source location (`arXiv:2411.07363v1`)**: Section 4, Definition 4.0.5(4) (lines 1033–1038),
+- **Source location (`arXiv:2411.07363v4`)**: Section 4, Definition 4.0.5(4) (lines 1033–1038),
   proof of Proposition 4.0.1 (lines 1119–1131), and Example 4.0.2 (lines 1189–1199).
 - **Note**:
   1. Definition 4.0.5(4) states that symmetry of an $\mathsf{S4}$ accessibility relation (making $R$
@@ -195,7 +197,7 @@ carriers, and records the corresponding amended statement proved under standard 
 
 ### 6. Implicational Characterization of Meet and Join (`coheyting.tex`, Definition 3.0.1, lines 575–579)
 
-- **Source location (`arXiv:2411.07363v1`)**: Section 3, Definition 3.0.1 (lines 575–579).
+- **Source location (`arXiv:2411.07363v4`)**: Section 3, Definition 3.0.1 (lines 575–579).
 - **Statement in source**: Defines the meet $a \wedge b$ in a Heyting algebra $H$ as the largest
   $x \in H$ such that $a \to x$ and $b \to x$ ("in other words, smallest $x$ such that $a \le x$
   and $b \le x$").
@@ -212,17 +214,17 @@ carriers, and records the corresponding amended statement proved under standard 
 - **Title**: *Intuitionistic logic, dual intuitionistic logic, and modality*
 - **Author(s)**: Safal Raman Aryal
 - **Copyright**: Copyright © 2024 Safal Raman Aryal (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2411.07363 (`arXiv:2411.07363v1`, 2024-11-11); arXiv math.LO (2024)
+- **Source**: https://arxiv.org/abs/2411.07363 (`arXiv:2411.07363v4`, 2024-11-11); arXiv math.LO (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All definitions, propositions, theorems, and examples across Sections 1–4 of `arXiv:2411.07363v1`
+All definitions, propositions, theorems, and examples across Sections 1–4 of `arXiv:2411.07363v4`
 (`coheyting.tex`) are formalized under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`), with zero `sorry`s and zero custom axioms. Statement and proof-step discrepancies in
-`arXiv:2411.07363v1` are documented in `## Formalization Notes` alongside compiling counterexamples
+`arXiv:2411.07363v4` are documented in `## Formalization Notes` alongside compiling counterexamples
 on canonical carriers and sharp amended theorems. All paper-specific declarations reside in
 `namespace Papers.arxiv_2411_07363` and are re-exported by
 [`Papers/arxiv_2411_07363.lean`](Papers/arxiv_2411_07363/).

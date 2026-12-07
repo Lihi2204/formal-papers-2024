@@ -16,7 +16,7 @@ import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.Tactic.FinCases
 
 /-!
-# Counterexample to Literal Edge Action in Eq. (3) (`main.tex:222`)
+# Counterexample to Literal Edge Action in Eq. (6) (`main.tex:222`)
 
 Formalizes the counterexample demonstrating why `edgeTensorAction` applies `(Φ e)ᵀ.mulVecLin`
 (so that `⟨j, e| ϕ_e |i, e⟩ = (Φ e)_{i, j}`) rather than `(Φ e).mulVecLin`: with the literal
@@ -49,12 +49,12 @@ section GenericLiteral
 
 variable {Γ : BipartiteRibbonGraph.{u}} {N : ℕ} {R : Type v} [CommRing R]
 
-/-- Edge tensor action using `(Φ e).mulVecLin` directly without transposition (literal Eq. (3)). -/
+/-- Edge tensor action using `(Φ e).mulVecLin` directly without transposition (literal Eq. (6)). -/
 noncomputable def edgeTensorActionLiteralEq3 (Φ : GraphConnection Γ N R) :
     WebTensorSpace Γ N R →ₗ[R] WebTensorSpace Γ N R :=
   PiTensorProduct.map fun e ↦ (Φ e).mulVecLin
 
-/-- Web trace evaluated with `edgeTensorActionLiteralEq3` (literal Eq. (3), `main.tex:222`). -/
+/-- Web trace evaluated with `edgeTensorActionLiteralEq3` (literal Eq. (6), `main.tex:222`). -/
 noncomputable def webTraceLiteralEq3 (hB : ∀ b : Γ.B, Γ.blackDegree b = N)
     (hW : ∀ w : Γ.W, Γ.whiteDegree w = N) (cil : Ciliation Γ) (Φ : GraphConnection Γ N R) : R :=
   globalBra hW cil (edgeTensorActionLiteralEq3 Φ (globalKet hB cil))
@@ -72,7 +72,7 @@ theorem webTraceLiteralEq3_eq_webTrace_transpose (hB : ∀ b : Γ.B, Γ.blackDeg
   exact congrArg (globalBra hW cil) (congrArg (fun f ↦ PiTensorProduct.map f (globalKet hB cil))
     (funext fun e ↦ by simp))
 
-/-- Split-web trace evaluated with literal Eq. (3). -/
+/-- Split-web trace evaluated with literal Eq. (6). -/
 noncomputable def splitWebTraceLiteralEq3 (m : Multiweb Γ N) (hN : 0 < N) (cil : Ciliation Γ)
     (Φ : GraphConnection Γ N R) : R :=
   webTraceLiteralEq3 (m.splitWeb_blackDegree cil hN) (m.splitWeb_whiteDegree cil hN)
@@ -115,10 +115,10 @@ theorem sl3CounterexampleConnection_det (e : (cycleRibbonGraph 3 (by decide)).E)
   · fin_cases r <;> decide
   · exact Matrix.det_one
 
-/-- **Counterexample to literal Eq. (3) (`main.tex:222`)**: on `cycleRibbonGraph 3` (`N = 3, k = 1`)
+/-- **Counterexample to literal Eq. (6) (`main.tex:222`)**: on `cycleRibbonGraph 3` (`N = 3, k = 1`)
 with `sl3CounterexampleConnection ∈ SL_3(ℤ)`, `splitWebTraceLiteralEq3` evaluates to `±24` whereas
-`m₀.factorialProd * tr(⋀^1 mon(loop)) = ±32`, so no sign `u : ℤˣ` reconciles literal Eq. (3) with
-Eq. (9) / Eq. (14). -/
+`m₀.factorialProd * tr(⋀^1 mon(loop)) = ±32`, so no sign `u : ℤˣ` reconciles literal Eq. (6) with
+Eq. (11) / Eq. (15). -/
 theorem splitWebTraceLiteralEq3_ne_unit_mul_factorialProd_mul_trace :
     let L := cycleLoop 3 (by decide)
     let cil := cycleCiliation 3 (by decide)

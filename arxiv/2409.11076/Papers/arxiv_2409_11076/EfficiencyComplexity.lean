@@ -10,7 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2409_11076.SpecialCases
+public import Papers.arxiv_2409_11076.OnlineDrivers
 public import Mathlib.Data.Finset.Powerset
 public import Mathlib.Data.Nat.Log
 import Mathlib.Algebra.BigOperators.Fin
@@ -36,7 +36,8 @@ conditional/structural time complexity analyses from Sections 1, 3, 4, and 5.2 o
 - Unconditional `O(max(T, n))` space complexity bound (`main.tex:20,41`).
 - Unconditional initialization `O(max(T, n))`, sorting `O(n log n) ⊆ O(n^2)`, bin-management
   `O(n^2)`, and conditional `O(max(T, n^2))` total complexity under an efficiency floor `e ≥ ε`
-  (`main.tex:15,20,41`).
+  (`main.tex:15,20,41`), including `runCombined_conditional_time_bound` binding the actual
+  instrumented `binOps`, `ipscdWork`, `partWork`, and `totalConsidered` of `runCombinedExec`.
 - Fixed bin-size `Ω(nT / l)` bin-management lower bound (`main.tex:198`).
 - All-even bin-saturation theorem explaining mathematically why IPSCD (§4.1) is needed
   (`main.tex:143,150`).
@@ -55,10 +56,12 @@ conditional/structural time complexity analyses from Sections 1, 3, 4, and 5.2 o
   average DP/SDP bin efficiency and `≥ 1/2` bound under homogeneous local density.
 - `efficiency_ge_of_step_efficiency_ge`: global aggregation from per-step efficiency `≥ ε`.
 - `spaceWords_bound_linear_max`: unconditional `O(max(T, n))` space bound.
-- `conditional_time_bound_max_T_nsq`: conditional `O(max(T, n^2))` bound given `e ≥ ε`.
+- `conditional_time_bound_max_T_nsq`, `runSelective_conditional_time_bound`, and
+  `runCombined_conditional_time_bound`: conditional `O(max(T, n^2))` bounds given `e ≥ ε`.
 - `fixed_bin_size_overhead`: `n * (T / l)` bin-management overhead for fixed bin size `l`.
-- `all_even_bin_saturation_collapse`: all-even inputs leave `≥ l / 2` uncomputed odd sums in
-  every even-width non-last bin, collapsing `e*` to `0` once even sums saturate.
+- `all_even_bin_saturation_collapse` and `all_even_bin_saturation_state_collapse`: all-even
+  inputs leave `≥ l / 2` uncomputed odd sums in every even-width non-last bin and collapse
+  actual newly created candidate counts and `e*` to `0` on saturated target bins.
 -/
 
 public section
@@ -466,6 +469,39 @@ theorem conditional_time_bound_max_T_nsq
   rw [Nat.cast_add]
   linarith
 
+theorem runSelective_conditional_time_bound {cfg : BinConfig} {v : List ℕ}
+    {kBin ipscdWork partWork : ℕ} {ε : ℚ}
+    (hv : ∀ a ∈ v, 0 < a) (hg : cfg.numBins ≤ kBin * v.length)
+    (hipscd : ipscdWork ≤ 2 * cfg.target) (hpart : partWork ≤ 3 * cfg.target + cfg.numBins)
+    (hz : 0 < (runSelective cfg v).totalConsidered) (hε : 0 < ε)
+    (he : ε ≤ efficiency cfg.target (runSelective cfg v).totalConsidered) :
+    (totalWork cfg.target cfg.numBins v.length (runSelective cfg v).binOps ipscdWork partWork
+      (runSelective cfg v).totalConsidered : ℚ) ≤
+      (1 / ε + 9 + 3 * (kBin : ℚ)) * ((max cfg.target (v.length ^ 2) : ℕ) : ℚ) :=
+  conditional_time_bound_max_T_nsq hg (runSelective_binOps_le cfg hv) hipscd hpart hz hε he
+
+/-- **Unified combined solver conditional `O(max(T, n^2))` bound** (`main.tex:15,20,41,145,154`):
+directly binds all instrumented work fields (`binOps`, `ipscdWork`, `partWork`, and
+`totalConsidered`) of `runCombinedExec` into `conditional_time_bound_max_T_nsq` with zero
+abstract work parameters. -/
+theorem runCombined_conditional_time_bound {cfg : BinConfig} {v : List ℕ}
+    {kBin sampleSize : ℕ} {limit : ℕ → ℕ} {P1 P2 : ℚ} {P3 : ℕ} {ε : ℚ}
+    (hv : ∀ a ∈ v, 0 < a) (hg : cfg.numBins ≤ kBin * v.length)
+    (hlim : ∀ d, 0 < limit d)
+    (hz : 0 < (runCombinedExec cfg v sampleSize limit P1 P2 P3).totalConsidered)
+    (hε : 0 < ε)
+    (he : ε ≤ efficiency cfg.target
+      (runCombinedExec cfg v sampleSize limit P1 P2 P3).totalConsidered) :
+    (totalWork cfg.target cfg.numBins v.length
+      (runCombinedExec cfg v sampleSize limit P1 P2 P3).binOps
+      (runCombinedExec cfg v sampleSize limit P1 P2 P3).ipscdWork
+      (runCombinedExec cfg v sampleSize limit P1 P2 P3).partWork
+      (runCombinedExec cfg v sampleSize limit P1 P2 P3).totalConsidered : ℚ) ≤
+      (1 / ε + 9 + 3 * (kBin : ℚ)) * ((max cfg.target (v.length ^ 2) : ℕ) : ℚ) := by
+  obtain ⟨hbin, hipscd, hpart⟩ :=
+    runCombinedExec_bounds (cfg := cfg) hv sampleSize hlim P1 P2 P3
+  exact conditional_time_bound_max_T_nsq hg hbin hipscd hpart hz hε he
+
 /-- **Headline Theorem 9 (Fixed bin-size overhead, §5.2)** (`main.tex:198`): if bin width `l > 0`
 is held fixed independent of `n` and `g` bins of width `l` cover `1..T` (`T ≤ g * l`), then
 scanning all `g` bins for each of `n` input values requires at least `n * (T / l)` bin operations,
@@ -483,21 +519,62 @@ theorem fixed_bin_size_overhead {T l g n : ℕ} (hl : 0 < l) (hcov : T ≤ g * l
 
 /-! ### Necessity of IPSCD: all-even bin saturation collapse (§4, `main.tex:143,150`) -/
 
+private theorem even_mem_of_saturated_bin {cfg : BinConfig} {S : Finset ℕ} {m y : ℕ}
+    (hSev : ∀ x ∈ S, 2 ∣ x)
+    (hwidth : cfg.binSize = 2 * m) (b : Fin cfg.numBins) (hb : b.val + 1 < cfg.numBins)
+    (hcard : (S ∩ cfg.binRange b).card = m) (hyB : y ∈ cfg.binRange b) (hyEv : 2 ∣ y) :
+    y ∈ S := by
+  let odds := (Finset.range m).image (fun t => cfg.lo b + 2 * t)
+  have hinj : Set.InjOn (fun t => cfg.lo b + 2 * t) (Finset.range m : Set ℕ) := by
+    intro a _ c _ hEq; dsimp only at hEq; omega
+  have hoddsCard : odds.card = m := by
+    rw [Finset.card_image_of_injOn hinj, Finset.card_range]
+  have hloOdd : cfg.lo b % 2 = 1 := cfg.lo_mod_two_of_even ⟨m, hwidth⟩ b
+  have hoddsSubB : odds ⊆ cfg.binRange b := by
+    intro x hx
+    obtain ⟨t, ht, rfl⟩ := Finset.mem_image.1 hx
+    rw [Finset.mem_range] at ht
+    exact cfg.lo_add_mem_binRange_of_lt hb (by omega)
+  have hdisj : Disjoint (S ∩ cfg.binRange b) odds := by
+    rw [Finset.disjoint_left]
+    intro x hxS hxO
+    obtain ⟨t, _, rfl⟩ := Finset.mem_image.1 hxO
+    have hxEv := hSev _ (Finset.mem_inter.1 hxS).1
+    omega
+  have hunionSub : (S ∩ cfg.binRange b) ∪ odds ⊆ cfg.binRange b :=
+    Finset.union_subset (Finset.inter_subset_right) hoddsSubB
+  have hunionEq : (S ∩ cfg.binRange b) ∪ odds = cfg.binRange b := by
+    refine Finset.eq_of_subset_of_card_le hunionSub ?_
+    rw [Finset.card_union_of_disjoint hdisj, hcard, hoddsCard, cfg.card_binRange_of_lt hb, hwidth]
+    omega
+  have hyU : y ∈ (S ∩ cfg.binRange b) ∪ odds := by rw [hunionEq]; exact hyB
+  rcases Finset.mem_union.1 hyU with hyS | hyO
+  · exact (Finset.mem_inter.1 hyS).1
+  · obtain ⟨t, _, rfl⟩ := Finset.mem_image.1 hyO
+    omega
+
 /-- **Headline Theorem 10 (All-even bin saturation collapse)** (`main.tex:143,150`): if all input
 values in `v` are even and bin `j` is a non-last bin of even width `l = 2 * m` (`m > 0`) in
 standard mode (`activeUniv = Finset.Icc 1 T`), then:
 1. At least `m = l / 2` sums in bin `j` (all odd integers in its range) remain permanently
    uncomputed.
 2. At most `m = l / 2` sums in bin `j` (the even integers) can ever be computed.
-3. Once all even sums in bin `j` are computed (`count = m`), both DP (`m`) and exact-range SDP
-   (`≥ m`) inspect at least `m` sums on any saturated even target bin while producing `0` new
-   sums (`binEfficiency 0 m = 0`). -/
+3. For any even item `vi`, once every target bin `cfg.binOf y` hit by shifting bin `j`'s
+   computed sums by `vi` is a saturated non-last bin (`count = m`), the actual set of newly
+   created sums is empty (`newSums.card = 0`) and `binEfficiency newSums.card m = 0`. -/
 theorem all_even_bin_saturation_collapse {cfg : BinConfig} {v : List ℕ} {m : ℕ}
     (heven : ∀ a ∈ v, 2 ∣ a) (hwidth : cfg.binSize = 2 * m)
     (j : Fin cfg.numBins) (hj : j.val + 1 < cfg.numBins) :
     m ≤ ((Finset.Icc 1 cfg.target \ achievableSums v cfg.target) ∩ cfg.binRange j).card ∧
       (achievableSums v cfg.target ∩ cfg.binRange j).card ≤ m ∧
-      binEfficiency 0 m = 0 := by
+      (∀ vi, 2 ∣ vi →
+        (∀ y ∈ (achievableSums v cfg.target ∩ cfg.binRange j).image (· + vi),
+          y ∈ Finset.Icc 1 cfg.target →
+          (cfg.binOf y).val + 1 < cfg.numBins ∧
+            (achievableSums v cfg.target ∩ cfg.binRange (cfg.binOf y)).card = m) →
+        let newSums := ((achievableSums v cfg.target ∩ cfg.binRange j).image (· + vi)) ∩
+          (Finset.Icc 1 cfg.target \ achievableSums v cfg.target)
+        newSums.card = 0 ∧ binEfficiency newSums.card m = 0) := by
   let odds := (Finset.range m).image (fun t => cfg.lo j + 2 * t)
   have hinj : Set.InjOn (fun t => cfg.lo j + 2 * t) (Finset.range m : Set ℕ) := by
     intro a _ b _ hEq; dsimp only at hEq; omega
@@ -540,6 +617,294 @@ theorem all_even_bin_saturation_collapse {cfg : BinConfig} {v : List ℕ} {m : �
       by_cases hS : x ∈ achievableSums v cfg.target
       · left; exact ⟨hS, hB⟩
       · right; exact ⟨⟨cfg.binRange_subset_Icc j hB, hS⟩, hB⟩
-  refine ⟨huncompGe, by omega, by simp [binEfficiency]⟩
+  refine ⟨huncompGe, by omega, ?_⟩
+  intro vi hviEven hsatTgt
+  have hnewEmpty : ((achievableSums v cfg.target ∩ cfg.binRange j).image (· + vi)) ∩
+      (Finset.Icc 1 cfg.target \ achievableSums v cfg.target) = ∅ := by
+    rw [Finset.eq_empty_iff_forall_notMem]
+    intro y hy
+    obtain ⟨hyImg, hySdiff⟩ := Finset.mem_inter.1 hy
+    obtain ⟨hyIcc, hyNotS⟩ := Finset.mem_sdiff.1 hySdiff
+    obtain ⟨x, hxInter, rfl⟩ := Finset.mem_image.1 hyImg
+    have hxEv : 2 ∣ x := dvd_of_mem_achievableSums heven (Finset.mem_inter.1 hxInter).1
+    have hyEv : 2 ∣ x + vi := dvd_add hxEv hviEven
+    obtain ⟨hbNonlast, hbCard⟩ := hsatTgt (x + vi) hyImg hyIcc
+    have hyB : x + vi ∈ cfg.binRange (cfg.binOf (x + vi)) :=
+      cfg.mem_binRange_binOf (Finset.mem_Icc.1 hyIcc).1 (Finset.mem_Icc.1 hyIcc).2
+    have hyS : x + vi ∈ achievableSums v cfg.target :=
+      even_mem_of_saturated_bin
+        (fun z hz => dvd_of_mem_achievableSums heven hz) hwidth (cfg.binOf (x + vi))
+        hbNonlast hbCard hyB hyEv
+    exact hyNotS hyS
+  dsimp only
+  rw [hnewEmpty, Finset.card_empty]
+  exact ⟨rfl, by simp [binEfficiency]⟩
+
+/-- **State-level all-even bin saturation collapse** (`main.tex:143,150`): on any valid
+`SelectiveState` over an all-even input list `v` and an even incoming item `vi` (`2 ∣ vi`), where
+a non-last even-width bin `j` (`l = 2 * m`, `2 ≤ m`) is saturated (`count = m`):
+- DP evaluates `m` candidates (`estimateDP = m`), all `m` odd sums in `binRange j` remain
+  uncomputed, and whenever the target range lies above `cfg.target` or the target bin(s) `b₁` (and
+  `b₂` when `b₂ ≠ b₁`) are saturated non-last bins (`count = m`), the actual newly created DP sum
+  list `dpNew` has length `0` and `binEfficiency dpNew.length (dpCandidates st vi j).length = 0`.
+- Under the same target-bin saturation hypotheses (and `a₁ ≤ lo b₁ + 1`), `(sdpExactCandidates st
+  vi j).length = 0`, `(sdpCandidates st vi j).length = 0`, `sdpInspected` walks at least
+  `m - 1 ≥ 1` odd uncomputed sums (`0 < (sdpInspected st vi j).length`), and both
+  `binEfficiency (sdpExactCandidates st vi j).length (sdpInspected st vi j).length` and
+  `binEfficiency (sdpCandidates st vi j).length (sdpInspected st vi j).length` collapse to `0`. -/
+theorem all_even_bin_saturation_state_collapse {cfg : BinConfig} {v : List ℕ}
+    {k m vi : ℕ} {st : SelectiveState cfg}
+    (hst : st.Valid v k (Finset.Icc 1 cfg.target)) (heven : ∀ a ∈ v, 2 ∣ a)
+    (hviEven : 2 ∣ vi) (hwidth : cfg.binSize = 2 * m) (hm : 2 ≤ m)
+    (j : Fin cfg.numBins) (hj : j.val + 1 < cfg.numBins) (hsat : (st.bins j).count = m) :
+    (dpCandidates st vi j).length = m ∧
+      estimateDP st j = m ∧
+      ((Finset.Icc 1 cfg.target \ achievableSums (v.take k) cfg.target) ∩
+        cfg.binRange j).card = m ∧
+      (∃ c₁ c₂, (st.bins j).minComputed = some c₁ ∧ (st.bins j).maxComputed = some c₂) ∧
+      (∀ c₁ c₂, (st.bins j).minComputed = some c₁ → (st.bins j).maxComputed = some c₂ →
+        let dpNew := (dpCandidates st vi j).filter
+          (fun y => decide (1 ≤ y ∧ y ≤ cfg.target ∧ st.firstIdx y = 0))
+        (cfg.target < c₁ + vi →
+          dpNew.length = 0 ∧
+          binEfficiency dpNew.length (dpCandidates st vi j).length = 0 ∧
+          (sdpExactCandidates st vi j).length = 0 ∧
+          (sdpCandidates st vi j).length = 0) ∧
+        (c₁ + vi ≤ cfg.target →
+          let a₁ := c₁ + vi
+          let a₂ := min (c₂ + vi) cfg.target
+          let b₁ := cfg.binOf a₁
+          let b₂ := cfg.binOf a₂
+          b₁.val + 1 < cfg.numBins → (st.bins b₁).count = m →
+          (b₂ ≠ b₁ → b₂.val + 1 < cfg.numBins ∧ (st.bins b₂).count = m) →
+          dpNew.length = 0 ∧
+          binEfficiency dpNew.length (dpCandidates st vi j).length = 0 ∧
+          (sdpExactCandidates st vi j).length = 0 ∧
+          (sdpCandidates st vi j).length = 0 ∧
+          (a₁ ≤ cfg.lo b₁ + 1 →
+            m - 1 ≤ (sdpInspected st vi j).length ∧
+            0 < (sdpInspected st vi j).length ∧
+            binEfficiency (sdpExactCandidates st vi j).length
+              (sdpInspected st vi j).length = 0 ∧
+            binEfficiency (sdpCandidates st vi j).length
+              (sdpInspected st vi j).length = 0))) := by
+  have hdp : (dpCandidates st vi j).length = m :=
+    (length_dpCandidates hst vi j).trans hsat
+  have hest : estimateDP st j = m := hsat
+  have htakeEven : ∀ a ∈ v.take k, 2 ∣ a := fun a ha => heven a (List.mem_of_mem_take ha)
+  have hcntCard : (achievableSums (v.take k) cfg.target ∩ cfg.binRange j).card = m := by
+    rw [← BinSummary.count_eq_card (hst.bins_consistent j), hsat]
+  have hbinCard : (cfg.binRange j).card = 2 * m := by
+    rw [cfg.card_binRange_of_lt hj, hwidth]
+  have hpart : (achievableSums (v.take k) cfg.target ∩ cfg.binRange j).card +
+      ((Finset.Icc 1 cfg.target \ achievableSums (v.take k) cfg.target) ∩
+        cfg.binRange j).card = (cfg.binRange j).card := by
+    have hdisj : Disjoint (achievableSums (v.take k) cfg.target ∩ cfg.binRange j)
+        ((Finset.Icc 1 cfg.target \ achievableSums (v.take k) cfg.target) ∩
+          cfg.binRange j) := by
+      rw [Finset.disjoint_left]
+      intro x hx1 hx2
+      exact (Finset.mem_sdiff.1 (Finset.mem_inter.1 hx2).1).2 (Finset.mem_inter.1 hx1).1
+    rw [← Finset.card_union_of_disjoint hdisj]
+    congr 1; ext x
+    simp only [Finset.mem_union, Finset.mem_inter, Finset.mem_sdiff]
+    constructor
+    · rintro (⟨_, hB⟩ | ⟨_, hB⟩) <;> exact hB
+    · intro hB
+      by_cases hS : x ∈ achievableSums (v.take k) cfg.target
+      · left; exact ⟨hS, hB⟩
+      · right; exact ⟨⟨cfg.binRange_subset_Icc j hB, hS⟩, hB⟩
+  have huncompEq : ((Finset.Icc 1 cfg.target \ achievableSums (v.take k) cfg.target) ∩
+      cfg.binRange j).card = m := by omega
+  have hS_ne : (achievableSums (v.take k) cfg.target ∩ cfg.binRange j).Nonempty := by
+    rw [← Finset.card_pos, hcntCard]
+    omega
+  have hexBounds :
+      ∃ c₁ c₂, (st.bins j).minComputed = some c₁ ∧ (st.bins j).maxComputed = some c₂ := by
+    have hminS := (hst.bins_consistent j).minComputed_spec
+    have hmaxS := (hst.bins_consistent j).maxComputed_spec
+    cases hmin : (st.bins j).minComputed with
+    | none => rw [hmin] at hminS; exact absurd hminS.eq_empty hS_ne.ne_empty
+    | some c₁ =>
+      cases hmax : (st.bins j).maxComputed with
+      | none => rw [hmax] at hmaxS; exact absurd hmaxS.eq_empty hS_ne.ne_empty
+      | some c₂ => exact ⟨c₁, c₂, rfl, rfl⟩
+  refine ⟨hdp, hest, huncompEq, hexBounds, ?_⟩
+  intro c₁ c₂ hmin hmax
+  have hminSpec := (hst.bins_consistent j).minComputed_spec
+  have hmaxSpec := (hst.bins_consistent j).maxComputed_spec
+  rw [hmin] at hminSpec
+  rw [hmax] at hmaxSpec
+  have hcompSub : ∀ x ∈ (st.bins j).computed,
+      x ∈ achievableSums (v.take k) cfg.target ∩ cfg.binRange j := fun x hx =>
+    ((hst.bins_consistent j).computed_mem x).1 hx
+  constructor
+  · intro hgt
+    have hdpEmpty : (dpCandidates st vi j).filter
+        (fun y => decide (1 ≤ y ∧ y ≤ cfg.target ∧ st.firstIdx y = 0)) = [] := by
+      rw [List.eq_nil_iff_forall_not_mem]
+      intro y hy
+      simp only [List.mem_filter, mem_dpCandidates_iff, decide_eq_true_eq] at hy
+      obtain ⟨⟨x, hxMem, rfl⟩, _, hyT, _⟩ := hy
+      have hc₁_le : c₁ ≤ x := hminSpec.2 x (hcompSub x hxMem)
+      omega
+    have hsdpInspNil : sdpInspected st vi j = [] :=
+      sdpInspected_eq_nil_of_target_lt hmin hmax hgt
+    have hsdpNil : sdpCandidates st vi j = [] :=
+      sdpCandidates_eq_nil_of_inspected_nil hsdpInspNil
+    have hsdpExNil : sdpExactCandidates st vi j = [] :=
+      sdpExactCandidates_eq_nil_of_candidates_nil hsdpNil
+    rw [hdpEmpty, hsdpExNil, hsdpNil]
+    exact ⟨rfl, by simp [binEfficiency], rfl, rfl⟩
+  · intro ha₁T
+    dsimp only
+    intro hb₁ hb₁Sat hb₂Sat
+    set a₁ := c₁ + vi
+    set a₂ := min (c₂ + vi) cfg.target
+    set b₁ := cfg.binOf a₁
+    set b₂ := cfg.binOf a₂
+    have hS_b₁ : (achievableSums (v.take k) cfg.target ∩ cfg.binRange b₁).card = m := by
+      rw [← BinSummary.count_eq_card (hst.bins_consistent b₁), hb₁Sat]
+    have hdpEmpty : (dpCandidates st vi j).filter
+        (fun y => decide (1 ≤ y ∧ y ≤ cfg.target ∧ st.firstIdx y = 0)) = [] := by
+      rw [List.eq_nil_iff_forall_not_mem]
+      intro y hy
+      simp only [List.mem_filter, mem_dpCandidates_iff, decide_eq_true_eq] at hy
+      obtain ⟨⟨x, hxMem, rfl⟩, hy1, hyT, hyIdx⟩ := hy
+      have hxInter := hcompSub x hxMem
+      have hx_lo : c₁ ≤ x := hminSpec.2 x hxInter
+      have hx_hi : x ≤ c₂ := hmaxSpec.2 x hxInter
+      have ha₁_le : a₁ ≤ x + vi := by omega
+      have h_le_a₂ : x + vi ≤ a₂ := by omega
+      have hb_lo : b₁.val ≤ (cfg.binOf (x + vi)).val := cfg.binOf_mono ha₁_le
+      have hb_hi : (cfg.binOf (x + vi)).val ≤ b₂.val := cfg.binOf_mono h_le_a₂
+      have hc₁_mem : c₁ ∈ cfg.binRange j := (Finset.mem_inter.1 hminSpec.1).2
+      have hc₂_mem : c₂ ∈ cfg.binRange j := (Finset.mem_inter.1 hmaxSpec.1).2
+      have hspan : b₂.val ≤ b₁.val + 1 :=
+        (cfg.sdp_bin_span_le_one (v := vi) hc₁_mem hc₂_mem (hminSpec.2 c₂ hmaxSpec.1) ha₁T).2
+      have hxEv : 2 ∣ x := dvd_of_mem_achievableSums htakeEven (Finset.mem_inter.1 hxInter).1
+      have hyEv : 2 ∣ x + vi := dvd_add hxEv hviEven
+      have hyB : x + vi ∈ cfg.binRange (cfg.binOf (x + vi)) := cfg.mem_binRange_binOf hy1 hyT
+      have hyS : x + vi ∈ achievableSums (v.take k) cfg.target := by
+        by_cases hbEq : cfg.binOf (x + vi) = b₁
+        · rw [hbEq] at hyB
+          exact even_mem_of_saturated_bin
+            (fun z hz => dvd_of_mem_achievableSums htakeEven hz) hwidth b₁ hb₁ hS_b₁ hyB hyEv
+        · have hbEq2 : cfg.binOf (x + vi) = b₂ := by
+            apply Fin.ext
+            have hneVal : (cfg.binOf (x + vi)).val ≠ b₁.val := fun h => hbEq (Fin.ext h)
+            omega
+          have hb₂Ne : b₂ ≠ b₁ := by rw [← hbEq2]; exact hbEq
+          obtain ⟨hb₂Nonlast, hb₂Cnt⟩ := hb₂Sat hb₂Ne
+          have hS_b₂ : (achievableSums (v.take k) cfg.target ∩ cfg.binRange b₂).card = m := by
+            rw [← BinSummary.count_eq_card (hst.bins_consistent b₂), hb₂Cnt]
+          rw [hbEq2] at hyB
+          exact even_mem_of_saturated_bin
+            (fun z hz => dvd_of_mem_achievableSums htakeEven hz) hwidth b₂ hb₂Nonlast hS_b₂
+            hyB hyEv
+      have hpos := (hst.firstIdx_pos_iff (x + vi)).2 hyS
+      omega
+    have hsdpNil : sdpCandidates st vi j = [] := by
+      rw [List.eq_nil_iff_forall_not_mem]
+      intro y hy
+      have hySnd := sdpCandidates_sound hst j hy
+      obtain ⟨hyStep, hyNotS⟩ := Finset.mem_sdiff.1 hySnd
+      obtain ⟨hy1, hyT, hyDisj⟩ := mem_stepSums_iff.1 hyStep
+      have hyEv : 2 ∣ y := by
+        rcases hyDisj with hS | rfl | ⟨x, hxS, rfl⟩
+        · exact absurd hS hyNotS
+        · exact hviEven
+        · exact dvd_add (dvd_of_mem_achievableSums htakeEven hxS) hviEven
+      have hyInsp : y ∈ sdpInspected st vi j := mem_sdpInspected_of_mem_sdpCandidates hy
+      have hyRng := sdpInspected_mem_binRange hst hmin hmax ha₁T hyInsp
+      have hyS : y ∈ achievableSums (v.take k) cfg.target := by
+        rcases hyRng with hyB₁ | ⟨hb₂Ne, hyB₂⟩
+        · exact even_mem_of_saturated_bin
+            (fun z hz => dvd_of_mem_achievableSums htakeEven hz) hwidth b₁ hb₁ hS_b₁ hyB₁ hyEv
+        · obtain ⟨hb₂Nonlast, hb₂Cnt⟩ := hb₂Sat hb₂Ne
+          have hS_b₂ : (achievableSums (v.take k) cfg.target ∩ cfg.binRange b₂).card = m := by
+            rw [← BinSummary.count_eq_card (hst.bins_consistent b₂), hb₂Cnt]
+          exact even_mem_of_saturated_bin
+            (fun z hz => dvd_of_mem_achievableSums htakeEven hz) hwidth b₂ hb₂Nonlast hS_b₂
+            hyB₂ hyEv
+      exact hyNotS hyS
+    have hsdpExNil : sdpExactCandidates st vi j = [] :=
+      sdpExactCandidates_eq_nil_of_candidates_nil hsdpNil
+    have hdpLen0 : ((dpCandidates st vi j).filter
+        (fun y => decide (1 ≤ y ∧ y ≤ cfg.target ∧ st.firstIdx y = 0))).length = 0 := by
+      rw [hdpEmpty, List.length_nil]
+    have hsdpExLen0 : (sdpExactCandidates st vi j).length = 0 := by
+      rw [hsdpExNil, List.length_nil]
+    have hsdpLen0 : (sdpCandidates st vi j).length = 0 := by
+      rw [hsdpNil, List.length_nil]
+    refine ⟨hdpLen0, ?_, hsdpExLen0, hsdpLen0, ?_⟩
+    · rw [hdpLen0]
+      simp [binEfficiency]
+    · intro ha₁lo
+      let odds := (Finset.range m).image (fun t => cfg.lo b₁ + 2 * t)
+      have hinj : Set.InjOn (fun t => cfg.lo b₁ + 2 * t) (Finset.range m : Set ℕ) := by
+        intro a _ b _ hEq; dsimp only at hEq; omega
+      have hloOdd : cfg.lo b₁ % 2 = 1 := cfg.lo_mod_two_of_even ⟨m, hwidth⟩ b₁
+      have hoddsSub : odds ⊆ (Finset.Icc 1 cfg.target \ achievableSums (v.take k) cfg.target) ∩
+          cfg.binRange b₁ := by
+        intro x hx
+        obtain ⟨t, ht, rfl⟩ := Finset.mem_image.1 hx
+        rw [Finset.mem_range] at ht
+        have hxB : cfg.lo b₁ + 2 * t ∈ cfg.binRange b₁ :=
+          cfg.lo_add_mem_binRange_of_lt hb₁ (by omega)
+        have hxNotS : cfg.lo b₁ + 2 * t ∉ achievableSums (v.take k) cfg.target := by
+          intro hmem
+          obtain ⟨q, hq⟩ := dvd_of_mem_achievableSums htakeEven hmem
+          omega
+        exact Finset.mem_inter.2
+          ⟨Finset.mem_sdiff.2 ⟨cfg.binRange_subset_Icc b₁ hxB, hxNotS⟩, hxB⟩
+      have hmaxSpecU := (hst.bins_consistent b₁).maxUncomputed_spec
+      have hU_nonempty : ((Finset.Icc 1 cfg.target \ achievableSums (v.take k) cfg.target) ∩
+          cfg.binRange b₁).Nonempty :=
+        ⟨cfg.lo b₁ + 2 * 0, hoddsSub (Finset.mem_image.2 ⟨0, Finset.mem_range.2 (by omega), rfl⟩)⟩
+      cases hmaxU : (st.bins b₁).maxUncomputed with
+      | none =>
+        rw [hmaxU] at hmaxSpecU
+        exact absurd hmaxSpecU.eq_empty hU_nonempty.ne_empty
+      | some u₁ =>
+        rw [hmaxU] at hmaxSpecU
+        obtain ⟨hu₁Mem, hu₁Max⟩ := hmaxSpecU
+        obtain ⟨part2, hpart2⟩ := sdpInspected_eq_walkDown_append hmin hmax ha₁T hmaxU
+        have hu₁U : u₁ ∈ Finset.Icc 1 cfg.target \ achievableSums (v.take k) cfg.target :=
+          (Finset.mem_inter.1 hu₁Mem).1
+        obtain ⟨hwNodup, hwMem⟩ := UncomputedList.walkDown_nodup_and_mem hst.uncomp_consistent hu₁U
+        let subOdds := (Finset.Icc 1 (m - 1)).image (fun t => cfg.lo b₁ + 2 * t)
+        have hsubInj : Set.InjOn (fun t => cfg.lo b₁ + 2 * t)
+            (Finset.Icc 1 (m - 1) : Set ℕ) := by
+          intro a _ b _ hEq; dsimp only at hEq; omega
+        have hsubCard : subOdds.card = m - 1 := by
+          rw [Finset.card_image_of_injOn hsubInj, Nat.card_Icc]
+          omega
+        have hsubWalk : subOdds ⊆ (st.uncomp.walkDown u₁ a₁).toFinset := by
+          intro x hx
+          obtain ⟨t, ht, rfl⟩ := Finset.mem_image.1 hx
+          rw [Finset.mem_Icc] at ht
+          have hxOdd : cfg.lo b₁ + 2 * t ∈ odds :=
+            Finset.mem_image.2 ⟨t, Finset.mem_range.2 (by omega), rfl⟩
+          have hxInt := hoddsSub hxOdd
+          have hlastOdd : cfg.lo b₁ + 2 * (m - 1) ∈
+              (Finset.Icc 1 cfg.target \ achievableSums (v.take k) cfg.target) ∩
+                cfg.binRange b₁ :=
+            hoddsSub (Finset.mem_image.2 ⟨m - 1, Finset.mem_range.2 (by omega), rfl⟩)
+          have hle_u₁ : cfg.lo b₁ + 2 * t ≤ u₁ := by
+            have := hu₁Max _ hlastOdd
+            omega
+          rw [List.mem_toFinset]
+          exact (hwMem _).2 ⟨(Finset.mem_inter.1 hxInt).1, by omega, hle_u₁⟩
+        have hlenWalk : m - 1 ≤ (st.uncomp.walkDown u₁ a₁).length := by
+          rw [← hsubCard, ← List.toFinset_card_of_nodup hwNodup]
+          exact Finset.card_le_card hsubWalk
+        have hinspGe : m - 1 ≤ (sdpInspected st vi j).length := by
+          dsimp only [a₁] at hlenWalk
+          rw [hpart2, List.length_append]
+          omega
+        refine ⟨hinspGe, by omega, ?_, ?_⟩
+        · rw [hsdpExLen0]; simp [binEfficiency]
+        · rw [hsdpLen0]; simp [binEfficiency]
 
 end Papers.arxiv_2409_11076

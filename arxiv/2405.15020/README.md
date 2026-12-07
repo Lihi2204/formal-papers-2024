@@ -1,20 +1,22 @@
-# AdjointDEIS: Efficient Gradients for Diffusion Models (`arXiv:2405.15020v1`)
+# AdjointDEIS: Efficient Gradients for Diffusion Models (`arXiv:2405.15020v3`)
 
-Lean 4 (`v4.36.0`, `module` system) formalization of the mathematical theory in *AdjointDEIS: Efficient Gradients for Diffusion Models* by Zander W. Blasingame and Chen Liu (`arXiv:2405.15020v1`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 (`v4.36.0`, `module` system) formalization of the mathematical theory in *AdjointDEIS: Efficient Gradients for Diffusion Models* by Zander W. Blasingame and Chen Liu (`arXiv:2405.15020v3`).
 
 ## Source & Attribution
 
 - **Title**: *AdjointDEIS: Efficient Gradients for Diffusion Models*
 - **Author(s)**: Zander W. Blasingame, Chen Liu
 - **Copyright**: Copyright © 2024 Zander W. Blasingame, Chen Liu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.15020 (`arXiv:2405.15020v1`); arXiv cs.CV (2024)
+- **Source**: https://arxiv.org/abs/2405.15020 (`arXiv:2405.15020v3`); arXiv cs.CV (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-- **Coverage**: Covers every mathematical definition, proposition, lemma, theorem, solver derivation, and algorithm step in Sections 1–4 and Appendices A–E, G.1, and I of `arXiv:2405.15020v1` (`neurips_2024.tex`), strictly inside `namespace Papers.arxiv_2405_15020` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`, including repaired statements and Lean counterexamples documented in [Formalization Notes](#formalization-notes). Empirical face-morphing experiments, dataset/recognition configurations, and hyperparameter ablations in Section 5 and Appendices F, G.2, and H (including the experimental DiM evaluation setup in Algorithm H.1) are experimental evaluations outside the scope of formal mathematical theorem proving.
+- **Coverage**: Covers every mathematical definition, proposition, lemma, theorem, solver derivation, and algorithm step in Sections 1–4 and Appendices A–E, G.1, and I of `arXiv:2405.15020v3` (`neurips_2024.tex`), strictly inside `namespace Papers.arxiv_2405_15020` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`, including repaired statements and Lean counterexamples documented in [Formalization Notes](#formalization-notes). Empirical face-morphing experiments, dataset/recognition configurations, and hyperparameter ablations in Section 5 and Appendices F, G.2, and H (including the experimental DiM evaluation setup in Algorithm H.1) are experimental evaluations outside the scope of formal mathematical theorem proving.
 - **Discrepancy Repairs**: Four mathematical statement discrepancies (Theorem 2.1's `O(h_max^2)` claim at `k = 1` and signed `h_max` formula, Lemma C.1's state-only VJP Lipschitz formula, Appendix E.2's double-negated backward Stratonovich diffusion sign, and Appendix I's `-2 * β₀ * t` linear-VP exponent typo) are formalized with compiling genuine-carrier counterexamples and repaired theorems; see [Formalization Notes](#formalization-notes).
 
 ## Module Map
@@ -51,7 +53,7 @@ lake env .lake/build/bin/module-system 'Papers.arxiv_2405_15020'
 
 ## Formalization Notes
 
-This document records mathematical statement discrepancies and typographical indexing notes observed in the compiled LaTeX source `neurips_2024.tex` of *AdjointDEIS: Efficient Gradients for Diffusion Models* (`arXiv:2405.15020v1`), together with the corresponding compiling Lean 4 counterexamples and repaired theorems inside `Papers.arxiv_2405_15020`.
+This document records mathematical statement discrepancies and typographical indexing notes observed in the compiled LaTeX source `neurips_2024.tex` of *AdjointDEIS: Efficient Gradients for Diffusion Models* (`arXiv:2405.15020v3`), together with the corresponding compiling Lean 4 counterexamples and repaired theorems inside `Papers.arxiv_2405_15020`.
 
 ### Statement Discrepancies
 

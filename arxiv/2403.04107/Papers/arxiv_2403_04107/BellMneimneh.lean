@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ende Pan, Ce Xu, "General Mneimneh-type
-   Binomial Sum involving Harmonic Numbers", arXiv:2403.04107v1, https://arxiv.org/abs/2403.04107.
+   Binomial Sum involving Harmonic Numbers", arXiv:2403.04107v2, https://arxiv.org/abs/2403.04107.
    Original paper copyright (c) 2024 Ende Pan, Ce Xu, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Papers.arxiv_2403_04107.IntegralsAndSums
 # General Mneimneh-Type Binomial Sums Involving Harmonic Bell Numbers
 
 Section 3 proof and Theorem 1.1 (with its polynomial extension and classical specializations) from
-*General Mneimneh-type Binomial Sum involving Harmonic Numbers* (`arXiv:2403.04107v1`,
+*General Mneimneh-type Binomial Sum involving Harmonic Numbers* (`arXiv:2403.04107v2`,
 `main.tex`, dated 2024-03-06):
 
 1. Section 3 integral derivation transforming the binomial harmonic Bell sum into a combination of

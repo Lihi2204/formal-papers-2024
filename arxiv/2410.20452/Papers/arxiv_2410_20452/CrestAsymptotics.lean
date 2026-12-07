@@ -71,7 +71,10 @@ All results are proved under standard Lean axioms.
 
 ## Formalization Notes
 
-None.
+- `IsConormalPeriodicRem R α` formalizes the $2\pi$-periodic $C^2$-conormal remainder
+  regularity needed for $K_\infty = -\mathcal{H}\partial_u$ to act soundly on the asymptotic
+  remainders in Theorems 1 and 2 (`LeadingExponent.lean`, `PeakedStokesExponents.lean`), making
+  explicit the differentiation and remainder-bounding regularity used implicitly in `main.tex`.
 -/
 
 public section

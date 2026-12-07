@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Elisha Dayag, Kevin Bui, Fredrick Park,
    Jack Xin, "An Image Segmentation Model with Transformed Total Variation", arXiv:2406.00571
-   (v1), https://arxiv.org/abs/2406.00571v1. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2406.00571v2. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -19,7 +19,7 @@ Formalizes the Section 2 `V`-subproblem (equivalence with the periodic Helmholtz
 2D DFT solution), dual multiplier and phase-mean updates, and the iterative Alternating Direction
 Method of Multipliers (ADMM) procedure from Elisha Dayag, Kevin Bui,
 Fredrick Park, and Jack Xin, *An Image Segmentation Model with Transformed Total Variation*,
-`arXiv:2406.00571v1` (`https://arxiv.org/abs/2406.00571v1`).
+`arXiv:2406.00571v2` (`https://arxiv.org/abs/2406.00571v2`).
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ Fredrick Park, and Jack Xin, *An Image Segmentation Model with Transformed Total
 
 ## Source correspondence
 
-`arXiv:2406.00571v1` (`conference_101719.tex`), Section 2:
+`arXiv:2406.00571v2` (`conference_101719.tex`), Section 2:
 
 * ADMM iteration scheme (lines 149–156): `admmStep`, `admmIterate`,
   `admmIterate_subproblems_optimal`.

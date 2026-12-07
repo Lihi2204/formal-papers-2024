@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matteo Nerini, Gabriele Gradoni, Bruno
    Clerckx, "Physics-Compliant Modeling and Scaling Laws of Multi-RIS Aided MIMO Systems",
-   arXiv:2411.06309 (v1), https://arxiv.org/abs/2411.06309v1. Original paper copyright (c) 2025
+   arXiv:2411.06309 (v2), https://arxiv.org/abs/2411.06309v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ import TauCeti.Analysis.Matrix.L2OpNorm
 # Alternating Optimization Algorithm Monotonicity and Objective Convergence
 
 This module formalizes Algorithm 1 from Sections VII-A and VII-B of Nerini–Gradoni–Clerckx
-(`arXiv:2411.06309v1`) under standard Lean axioms for both the physics-compliant and widely used
+(`arXiv:2411.06309v2`) under standard Lean axioms for both the physics-compliant and widely used
 multi-hop channel models: inner `(u, v)` / `θ` alternating steps, D-RIS single-RIS matrix updates
 over `diagPhase`, cyclic multi-RIS outer coordinate sweeps over arbitrary unitary BD-RIS / D-RIS
 constraint sets `S ⊆ U(N_I)`, uniform channel-gain bounds, monotone non-decrease, and objective

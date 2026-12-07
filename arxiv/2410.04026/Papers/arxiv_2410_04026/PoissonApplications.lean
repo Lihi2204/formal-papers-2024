@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ahmad Y. Al-Dweik, Abdallah Sayyed-Ahmad,
    "Efficient tensor-based approach to solving linear systems involving Kronecker sum of
-   matrices", arXiv:2410.04026 (v1), https://arxiv.org/abs/2410.04026. Original paper copyright
+   matrices", arXiv:2410.04026 (v2), https://arxiv.org/abs/2410.04026. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Papers.arxiv_2410_04026.NormalKroneckerSolver
 This module formalizes the two- and three-dimensional discrete Dirichlet Poisson solvers and
 manufactured benchmark PDE from Ahmad Y. Al-Dweik and Abdallah Sayyed-Ahmad,
 *"Efficient tensor-based approach to solving linear systems involving Kronecker sum of matrices"*
-(`arXiv:2410.04026v1`).
+(`arXiv:2410.04026v2`).
 
 ## Main declarations
 
@@ -53,12 +53,12 @@ manufactured benchmark PDE from Ahmad Y. Al-Dweik and Abdallah Sayyed-Ahmad,
 ## Source correspondence
 
 * Section 5.1, Steps 1–6, Table 1, Remark 5.1, and manufactured 2D Poisson equation on
-  `[-1, 1] × [-1, 1]` (`arXiv:2410.04026v1`, lines 412–506, 565–576).
-* Section 5.2, Steps 1–6 and Table 2 (`arXiv:2410.04026v1`, lines 509–561).
+  `[-1, 1] × [-1, 1]` (`arXiv:2410.04026v2`, lines 412–506, 565–576).
+* Section 5.2, Steps 1–6 and Table 2 (`arXiv:2410.04026v2`, lines 509–561).
 
 ## Formalization Notes
 
-* On line 445 of `arXiv:2410.04026v1` (`X = U (C ⊙ (U* Y U)) U*`), `U` is the real orthogonal DST-I
+* On line 445 of `arXiv:2410.04026v2` (`X = U (C ⊙ (U* Y U)) U*`), `U` is the real orthogonal DST-I
   matrix (`dstOneMatrix`), so `Uᴴ = Uᵀ = U`; over `ℝ`, no conjugation discrepancy arises.
 -/
 
@@ -166,9 +166,11 @@ theorem poisson2DSolver_solve_iff (N : ℕ) (u b : Fin N × Fin N → ℝ) :
 /-- Existence and uniqueness of the solution of `poisson2DOp N *ᵥ u = b` given explicitly by
 `poisson2DSolver N b`. -/
 theorem poisson2DSolver_unique (N : ℕ) (b : Fin N × Fin N → ℝ) :
-    ∃! u : Fin N × Fin N → ℝ, poisson2DOp N *ᵥ u = b ∧ u = poisson2DSolver N b :=
-  ⟨poisson2DSolver N b, ⟨(poisson2DSolver_solve_iff N _ b).mpr rfl, rfl⟩,
-    fun _ ⟨_, h⟩ ↦ h⟩
+    (∃! u : Fin N × Fin N → ℝ, poisson2DOp N *ᵥ u = b) ∧
+      poisson2DOp N *ᵥ poisson2DSolver N b = b :=
+  ⟨⟨poisson2DSolver N b, (poisson2DSolver_solve_iff N _ b).mpr rfl,
+    fun u hu ↦ (poisson2DSolver_solve_iff N u b).mp hu⟩,
+    (poisson2DSolver_solve_iff N _ b).mpr rfl⟩
 
 /-- Scaled Dirichlet Laplacian variant `h⁻² • (T_N ⊕ T_N)` (matching `Matrix.dirichletLaplacian1D`).
 -/
@@ -350,9 +352,11 @@ theorem poisson3DSolver_solve_iff (N : ℕ) (u b : (Fin N × Fin N) × Fin N →
 /-- Existence and uniqueness of the solution of `poisson3DOp N *ᵥ u = b` given explicitly by
 `poisson3DSolver N b`. -/
 theorem poisson3DSolver_unique (N : ℕ) (b : (Fin N × Fin N) × Fin N → ℝ) :
-    ∃! u : (Fin N × Fin N) × Fin N → ℝ, poisson3DOp N *ᵥ u = b ∧ u = poisson3DSolver N b :=
-  ⟨poisson3DSolver N b, ⟨(poisson3DSolver_solve_iff N _ b).mpr rfl, rfl⟩,
-    fun _ ⟨_, h⟩ ↦ h⟩
+    (∃! u : (Fin N × Fin N) × Fin N → ℝ, poisson3DOp N *ᵥ u = b) ∧
+      poisson3DOp N *ᵥ poisson3DSolver N b = b :=
+  ⟨⟨poisson3DSolver N b, (poisson3DSolver_solve_iff N _ b).mpr rfl,
+    fun u hu ↦ (poisson3DSolver_solve_iff N u b).mp hu⟩,
+    (poisson3DSolver_solve_iff N _ b).mpr rfl⟩
 
 /-- Arithmetic operation count across Steps 2–5 of the 3D Poisson solver:
 Step 2 (`2N³` adds + `N³` divs), Step 3 (`3N³(N-1)` adds + `3N⁴` muls), Step 4 (`N³` muls),

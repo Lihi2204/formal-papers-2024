@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luka Milićević, "Good bounds for sets
-   lacking skew corners", arXiv:2404.07180, https://arxiv.org/abs/2404.07180v1. Original paper
+   lacking skew corners", arXiv:2404.07180, https://arxiv.org/abs/2404.07180v2. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 
 This module establishes the explicit parameter-scaling estimates needed to assemble
 `density_increment_sub` (Proposition 11) in Luka Milićević's paper *Good bounds for sets lacking
-skew corners* (`arXiv:2404.07180v1`) under standard Lean axioms:
+skew corners* (`arXiv:2404.07180v2`) under standard Lean axioms:
 
 1. **`mu0_nonneg_and_small`**: verifies `0 ≤ μ₀` and `24 * d * μ₀ ≤ 1 / 1000` for
    `μ₀ = (α * δ / (2 * d)) ^ (densIncConst * (Real.log (2 * δ⁻¹)) ^ 2)`.

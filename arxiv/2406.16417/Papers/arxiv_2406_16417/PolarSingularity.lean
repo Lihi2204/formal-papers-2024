@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Florian Schager, Michael Wallner, "A
    Bijection between Stacked Directed Polyominoes and Motzkin Paths with Alternative
    Catastrophes", arXiv:2406.16417 (v2), https://arxiv.org/abs/2406.16417, DOI:
-   https://doi.org/10.4204/EPTCS.403.34. Original paper copyright (c) 2026 the author(s),
+   https://doi.org/10.4204/EPTCS.403.34. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the

@@ -23,7 +23,7 @@ import TauCeti.LinearAlgebra.Matrix.Rank
 This module formalizes the discrete-time linear-systems derivation of closed time-delay propagation
 equations for reduced quantities of interest from `mainREVISED.tex`
 (Harish S. Bhat, Hardeep Bassi, Karnamohit Ranka, and Christine M. Isborn, *Incorporating Memory
-into Propagation of 1-Electron Reduced Density Matrices*, `arXiv:2403.15596v2`), proved under
+into Propagation of 1-Electron Reduced Density Matrices*, `arXiv:2403.15596v4`), proved under
 standard Lean axioms.
 
 Working over arbitrary finite index types `nIdx` and `mIdx` over `ℂ` (supporting both vector index

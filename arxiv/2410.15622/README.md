@@ -1,5 +1,7 @@
 # Semigroups of Ideals and Isomorphism Problems (`arXiv:2410.15622`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Pedro A. García-Sánchez and Salvatore Tringali, *Semigroups of ideals and isomorphism problems* (`arXiv:2410.15622`, DOI: `10.1090/proc/17122`).
 
 All compiled mathematical definitions, constructions, remarks, examples, lemmas, propositions, theorems, and corollaries in `main.tex` are formalized inside `namespace Papers.arxiv_2410_15622` **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry` and no additional axioms. Minor statement discrepancies in two remarks/examples and one proof cross-reference typo are accompanied by Lean counterexamples and sharp repairs documented in [Formalization Notes](#formalization-notes).
@@ -9,7 +11,7 @@ All compiled mathematical definitions, constructions, remarks, examples, lemmas,
 - **Title**: *Semigroups of ideals and isomorphism problems*
 - **Author(s)**: Pedro García-Sánchez, Salvatore Tringali
 - **Copyright**: Copyright © 2025 Pedro García-Sánchez, Salvatore Tringali (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.15622 (`arXiv:2410.15622`); DOI: https://doi.org/10.1090/proc/17122; Proceedings of the American Mathematical Society
+- **Source**: https://arxiv.org/abs/2410.15622 (`arXiv:2410.15622v1`); DOI: https://doi.org/10.1090/proc/17122; Proceedings of the American Mathematical Society
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

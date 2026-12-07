@@ -45,7 +45,7 @@ $\sigma$-evolution Cauchy problem:
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2409.04287v1`), Section 3.3
+Corresponds to `main.tex` (`arXiv:2409.04287v2`), Section 3.3
 (`lemma2.5`) and Section 3.4 (low-frequency exponential bounds when $\sigma_1 = 0$ in the proof
 of `Linear_Asym_1`), formalized under standard Lean axioms.
 

@@ -5,7 +5,7 @@ Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Xiaoyuan Zhang, Liang Zhao,
 Yingying Yu, Xi Lin, Yifan Chen, Han Zhao, and Qingfu Zhang, "LibMOON: A
 Gradient-based MultiObjective OptimizatioN Library in PyTorch",
-arXiv:2409.02969 (v1), https://arxiv.org/abs/2409.02969. Original paper
+arXiv:2409.02969 (v3), https://arxiv.org/abs/2409.02969. Original paper
 copyright (c) 2024 the author(s), licensed under Creative Commons Attribution
 4.0 International (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see Section 5 of
@@ -32,7 +32,7 @@ methods (Section 3.2), the Pareto Set Learning (PSL) architecture,
 training losses, three-factor chain rule, and exact Pareto recovery theorem (Section 3.3, Figure
 2 `\label{fig:psl:arch}`), and the
 preference-conditional acquisition functions for multiobjective Bayesian optimization (Section
-3.4, Table 4 `\label{tab:mobod:acquisition}`) of `arXiv:2409.02969v1`:
+3.4, Table 4 `\label{tab:mobod:acquisition}`) of `arXiv:2409.02969v3`:
 
 - **Gradient descent and two-step generalized aggregation equivalence (Section 3.2,
   lines 241–295)**:

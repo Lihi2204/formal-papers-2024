@@ -1,5 +1,7 @@
 # Parity Quantum Computing as YZ-Plane Measurement-Based Quantum Computing (`arXiv:2401.10079`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Isaac D. Smith, Hendrik Poulsen Nautrup, and Hans J. Briegel, *Parity Quantum Computing as YZ-Plane Measurement-Based Quantum Computing* (`arXiv:2401.10079`, DOI: `10.1103/PhysRevLett.132.220602`).
 
 All definitions, intermediate results, main theorems, the full Hilbert-space equivalence between deterministic Pauli-corrected MBQC and generalized flow (Browne et al., 2007, Theorems 2 and 3), and concrete witnesses are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero megatheorem axioms and zero open-conjecture axioms. All declarations live inside `namespace Papers.arxiv_2401_10079`, built directly on canonical `Mathlib` simple graphs (`SimpleGraph`, `IsBipartiteWith`, `IsBipartite`, `IsIndepSet`, `Connected`) and `PaperLib.InformationTheory.Coding.StabilizerCode.Defs` (`QubitHilbert`, `PauliOp`, `StabilizerCode`).
@@ -9,7 +11,7 @@ All definitions, intermediate results, main theorems, the full Hilbert-space equ
 - **Title**: *Parity Quantum Computing as YZ-Plane Measurement-Based Quantum Computing*
 - **Author(s)**: Isaac D. Smith, Hendrik Poulsen Nautrup, Hans J. Briegel
 - **Copyright**: Copyright © 2024 Isaac D. Smith, Hendrik Poulsen Nautrup, Hans J. Briegel (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2401.10079 (`arXiv:2401.10079`); DOI: https://doi.org/10.1103/PhysRevLett.132.220602
+- **Source**: https://arxiv.org/abs/2401.10079 (`arXiv:2401.10079v2`); DOI: https://doi.org/10.1103/PhysRevLett.132.220602
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

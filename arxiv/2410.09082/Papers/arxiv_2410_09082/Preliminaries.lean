@@ -39,7 +39,7 @@ non-empty subsets `E ⊆ X` closed under negation, addition, subtraction, and `�
 ## Source correspondence
 
 * `Paper_HyperStability_of_some_Eq_Mod_Spa.tex` (`arXiv:2410.09082`):
-  - `\label{Definition1.1}` (lines 127–141): represented via `NormedSpace.IsModular`,
+  - Definition 1 (lines 127–141): represented via `NormedSpace.IsModular`,
     `NormedSpace.IsConvexModular`, `NormedSpace.modularSubmodule`, and
     `NormedSpace.HasDeltaCondition`.
   - Definition 2 (lines 142–152): represented via `NormedSpace.ModularTendsto`,
@@ -51,13 +51,13 @@ non-empty subsets `E ⊆ X` closed under negation, addition, subtraction, and `�
 
 ## Formalization Notes
 
-* In `\label{Definition1.1}` (lines 132 and 134), the source writes "if and only if
+* In Definition 1 (lines 132 and 134), the source writes "if and only if
   `α + β = 1` and `α, β ≥ 0`" for the convexity inequalities; as standard in Nakano modular space
   theory (and as used in Remark 1, line 163), only the forward implication `α ≥ 0, β ≥ 0,
   α + β = 1 → ...` holds. See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Function Set
 open NormedSpace
@@ -128,7 +128,7 @@ variable (𝕜 : Type*) {X : Type*} [Field 𝕜] [AddCommGroup X] [Module 𝕜 X
 
 /-- Predicate asserting that `E ⊆ X` is non-empty, symmetric with respect to `0`, and closed
 under addition, subtraction, and `𝕜`-scalar multiplication. -/
-def IsSymmetricLinearClosed (E : Set X) : Prop :=
+@[expose] def IsSymmetricLinearClosed (E : Set X) : Prop :=
   E.Nonempty ∧
   (∀ x ∈ E, -x ∈ E) ∧
   (∀ x ∈ E, ∀ y ∈ E, x + y ∈ E) ∧
@@ -145,7 +145,7 @@ theorem isSymmetricLinearClosed_def (E : Set X) :
        (∀ (k : 𝕜) {x : X}, x ∈ E → k • x ∈ E)) :=
   rfl
 
-@[simp, grind =] theorem isSymmetricLinearClosed_iff (E : Set X) :
+@[grind =] theorem isSymmetricLinearClosed_iff (E : Set X) :
     IsSymmetricLinearClosed 𝕜 E ↔
       E.Nonempty ∧
       (∀ x ∈ E, -x ∈ E) ∧

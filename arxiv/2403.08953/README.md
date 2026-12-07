@@ -1,14 +1,16 @@
 # On the Intersection of Two Conics
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-Every item below cites the compiled text of Michela Mancini and John A. Christian, *On the Intersection of Two Conics*, `arXiv:2403.08953v1` (`template.tex`, lines 1–780 before `\end{document}`), includes a compiling Lean 4 counterexample satisfying all standing assumptions of the paper, and points to the sharp amended theorem in `Papers/arxiv_2403_08953/`.
+Every item below cites the compiled text of Michela Mancini and John A. Christian, *On the Intersection of Two Conics*, `arXiv:2403.08953v2` (`template.tex`, lines 1–780 before `\end{document}`), includes a compiling Lean 4 counterexample satisfying all standing assumptions of the paper, and points to the sharp amended theorem in `Papers/arxiv_2403_08953/`.
 
 ---
 
 ### 1. Degree Reduction of the Canonical Quartic (Section 3.1, line 247)
 
-- **Compiled source (`arXiv:2403.08953v1`, `template.tex` line 247)**:
+- **Compiled source (`arXiv:2403.08953v2`, `template.tex` line 247)**:
   > "Note that if one of the points $\bp_0$, $\bp_1$, $\bp_2$ is an intersection point, Eq. \eqref{eq:quartic} will have degree less than four. The missing solution will be one of the reference points."
 
 - **Note**: Under the standing assumption that $\mathbf{C}_1$ is symmetric and nonsingular:
@@ -23,7 +25,7 @@ Every item below cites the compiled text of Michela Mancini and John A. Christia
 
 ### 2. Printed Entry `672` in $\mathbf{C}_1$ (Section 4.2, line 607)
 
-- **Compiled source (`arXiv:2403.08953v1`, `template.tex` lines 605–609)**:
+- **Compiled source (`arXiv:2403.08953v2`, `template.tex` lines 605–609)**:
   $$\mathbf{C}_1 \propto \begin{bmatrix} -8 & 72 & 0 \\ 672 & -8 & 0 \\ 0 & 0 & 320 \end{bmatrix}$$
 
 - **Note**: By lines 97–102 in Section 2.1, conic matrices are symmetric, and line 626 identifies $\mathbf{p}_1 \propto [\sqrt{2}, -\sqrt{2}, 1]^\top$ as the tangency point of $\mathbf{C}_1$ and $\mathbf{C}_2$. With $(1, 0)$ entry `672` (`sec42PrintedC1`), $\mathbf{C}_1$ is neither symmetric (`72 ≠ 672`) nor vanishes on $\mathbf{p}_1$. Replacing `672` with `72` (`sec42C1`, corresponding to $-8x^2 + 144xy - 8y^2 + 320 = 0$, $\det \mathbf{C}_1 = -1638400$) restores symmetry and agrees with every subsequent matrix and intersection point in lines 626–685 (alongside `sec42C2`, $\det \mathbf{C}_2 = -810000$, and exact transformed $(2,2)$ entry $2520 + 200\sqrt{5} \in (2967.21, 2967.22)$).
@@ -35,7 +37,7 @@ Every item below cites the compiled text of Michela Mancini and John A. Christia
 
 ### 3. Canonical-Method Pseudocode Guard & Scalar Indexing (Appendix A, Algorithm 1 `\label{alg:method2}`, lines 704 and 707)
 
-- **Compiled source (`arXiv:2403.08953v1`, `template.tex` lines 704 and 707)**:
+- **Compiled source (`arXiv:2403.08953v2`, `template.tex` lines 704 and 707)**:
   - Line 704: "set $\lambda_3 = 1$ and compute $\lambda_{1,2,3}$ \Comment{Eq. \eqref{eq:lambdas}}"
   - Line 707: "compute $x'_{a,b,c,d}$ solving the quartic of Eq. \eqref{eq:quartic} \Comment{see Appendix \ref{app:quarticsolution}}"
 
@@ -50,7 +52,7 @@ Every item below cites the compiled text of Michela Mancini and John A. Christia
 
 ### 4. Self-Polar Triangle Pseudocode Conditions (Appendix A, Algorithm 2 `\label{alg:cap}`, lines 721, 733, and 737; Section 3.2, line 356)
 
-- **Compiled source (`arXiv:2403.08953v1`, `template.tex` lines 356 and 721–737)**:
+- **Compiled source (`arXiv:2403.08953v2`, `template.tex` lines 356 and 721–737)**:
   - Line 721: `\If{\(\bp_l^T\bC_1\bp_l=\bp_l^T\bC_2\bp_l=\bp_m^T\bC_1\bp_m=\bp_m^T\bC_2\bp_m=0\) for some \(l\neq m\)}`
   - Line 733: `set \(\bp_{3}\propto[1\,1\,1]^T,\,\lambda_3=1\)`
   - Line 737 (and Section 3.2 line 356): computes $x'^2$ and $y'^2$ via Eqs. `\eqref{eq:self-polarX_sq}` and `\eqref{eq:self-polarY_sq_v2}`, dividing by $a_2' c_1' - a_1' c_2'$, after Section 3.2 line 356 asserts that double tangency "doesn't really represent a problem for our approach, as the number of common self-polar triangles is infinite and the algorithm continues to be valid."
@@ -66,7 +68,7 @@ Every item below cites the compiled text of Michela Mancini and John A. Christia
 
 ### 5. Singular Cases in the Ferrari–Cardano Quartic Formulas (Appendix B, lines 759–773)
 
-- **Compiled source (`arXiv:2403.08953v1`, `template.tex` lines 759–773)**:
+- **Compiled source (`arXiv:2403.08953v2`, `template.tex` lines 759–773)**:
   $$\Delta_0 = \sqrt[3]{\frac{s + \sqrt{s^2 - 4q^3}}{2}}, \qquad Q = \frac{1}{2}\sqrt{-\frac{2}{3}p + \frac{1}{3a}\left(\Delta_0 + \frac{q}{\Delta_0}\right)}$$
   followed by rotating $\Delta_0 \mapsto \Delta_0 e^{2\pi n i / 3}$ when $Q \simeq 0$ and dividing by $Q$ in $S / Q$ inside lines 769–773.
 
@@ -82,21 +84,21 @@ Every item below cites the compiled text of Michela Mancini and John A. Christia
 - **Title**: *On the Intersection of Two Conics*
 - **Author(s)**: Michela Mancini, John A. Christian
 - **Copyright**: Copyright © 2024 Michela Mancini, John A. Christian (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2403.08953 (`arXiv:2403.08953v1`); arXiv math.AG (2024), Publication Date: 2024-03-13
+- **Source**: https://arxiv.org/abs/2403.08953 (`arXiv:2403.08953v2`); arXiv math.AG (2024), Publication Date: 2024-03-13
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This directory contains a complete Lean 4 formalization of the compiled LaTeX body of `arXiv:2403.08953v1` (`template.tex`, lines 1–780 before `\end{document}`, excluding the `\begin{comment}` block at lines 191–208 and `%`-comment line 689). All declarations live inside `namespace Papers.arxiv_2403_08953` and are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), exported through the umbrella module [`Papers/arxiv_2403_08953.lean`](Papers/arxiv_2403_08953/).
+This directory contains a complete Lean 4 formalization of the compiled LaTeX body of `arXiv:2403.08953v2` (`template.tex`, lines 1–780 before `\end{document}`, excluding the `\begin{comment}` block at lines 191–208 and `%`-comment line 689). All declarations live inside `namespace Papers.arxiv_2403_08953` and are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), exported through the umbrella module [`Papers/arxiv_2403_08953.lean`](Papers/arxiv_2403_08953/).
 
 The formalization uses canonical `Mathlib` and `PaperLib` types directly:
 - Symmetric $3 \times 3$ conic matrices `C : Matrix (Fin 3) (Fin 3) K`, incidence `EuclideanGeometry.IsOnConic`, line tangency `EuclideanGeometry.IsTangentToConic`, and projective point sets `ProjectiveConicSet C : Set (ℙ K (Fin 3 → K))`.
 - Projective frames `Projectivization.IsProjectiveFrame` (from `PaperLib.LinearAlgebra.Projectivization.Frame`), general-position predicate `NoThreeCollinear4`, and explicit frame homographies `frameHomography`.
 - Univariate polynomial ring `K[X]` with quartic discriminant and resolvent cubic identities (`PaperLib.Algebra.Polynomial.QuarticDiscriminant` and `QuarticResolvent`), real intermediate-value root localization, and exact complex root factorizations.
 
-Four figure files referenced in `template.tex` (`pole-polar.png`, `self-polar2.png`, `four-points.png`, `tangent.png`) are not included in the arXiv LaTeX source archive; their associated geometric constructions, polarity diagrams, and numerical conics are formalized directly from the definitions, equations, and matrices in `template.tex`. Five source-statement discrepancies and unguarded edge cases in `arXiv:2403.08953v1` are documented with compiling Lean counterexamples and amended statements in `## Formalization Notes`.
+Four figure files referenced in `template.tex` (`pole-polar.png`, `self-polar2.png`, `four-points.png`, `tangent.png`) are not included in the arXiv LaTeX source archive; their associated geometric constructions, polarity diagrams, and numerical conics are formalized directly from the definitions, equations, and matrices in `template.tex`. Five source-statement discrepancies and unguarded edge cases in `arXiv:2403.08953v2` are documented with compiling Lean counterexamples and amended statements in `## Formalization Notes`.
 
 ## Section-to-Module Mapping
 

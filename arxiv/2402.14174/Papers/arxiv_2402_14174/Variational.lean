@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Justin Lidard, Haimin Hu, Asher Hancock,
    Zixu Zhang, Albert Gimó Contreras, Vikash Modi, Jonathan DeCastro, Deepak Gopinath, Guy
    Rosman, Naomi Ehrich Leonard, María Santos, Jaime Fernández Fisac, "Blending Data-Driven
-   Priors in Dynamic Games", arXiv:2402.14174 (v1), https://arxiv.org/abs/2402.14174. Original
+   Priors in Dynamic Games", arXiv:2402.14174 (v3), https://arxiv.org/abs/2402.14174. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ Temperature-scaled Kullback–Leibler variational duality (Donsker–Varadhan / 
 variational formula), single-stage dynamic-programming Fubini reduction to the Bellman action-value
 function, closed-form multivariate Gaussian posteriors under positive-semidefinite quadratic tilts,
 and counterexamples for the boundary cases of Lemma 1 in Lidard et al., *Blending Data-Driven Priors
-in Dynamic Games* (`arXiv:2402.14174v1`).
+in Dynamic Games* (`arXiv:2402.14174v3`).
 
 ## Main declarations
 
@@ -75,13 +75,12 @@ in Dynamic Games* (`arXiv:2402.14174v1`).
 
 ## Formalization Notes
 
-In `arXiv:2402.14174v1`, Lemma 1 (`\label{lem:Dupuis}`, `subtex/formulation.tex` lines 225–240)
-contains two statement discrepancies relative to Appendix A (`\label{apdx:proof_lem_Dupuis}`,
-`subtex/appendix.tex` lines 6–47):
+In `arXiv:2402.14174v3`, Lemma 1 (`subtex/formulation.tex` lines 225–240)
+contains two statement discrepancies relative to Appendix A (`subtex/appendix.tex` lines 6–47):
 
-1. On the left-hand side of `\label{eqn: dupuis_lemma}`, the integrand is printed as
+1. On the left-hand side of Eq. `(6)`, the integrand is printed as
    $e^{-\mathcal{Q}(x, u)}$ without dividing the exponent by $\lambda$, whereas both the closed-form
-   minimizer formula in Lemma 1 and lines 24–25 of `\label{apdx:proof_lem_Dupuis}` use
+   minimizer formula in Lemma 1 and lines 24–25 of Appendix A use
    $e^{-\mathcal{Q}(x, u)/\lambda}$ (`dupuis_unrepaired_omitted_div_counterexample`).
 2. Lemma 1 quantifies over $\lambda \ge 0$, whereas at $\lambda = 0$ the left-hand side vanishes
    identically while the right-hand side equals $\inf_{\pi} \mathbb{E}^\pi[\mathcal{Q}(x, u)]$

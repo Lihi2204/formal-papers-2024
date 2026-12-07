@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ran Ben-Basat, Yaniv Ben-Itzhak, Michael
    Mitzenmacher, Shay Vargaftik, "Optimal and Near-Optimal Adaptive Vector Quantization",
-   arXiv:2402.03158 (v1), https://arxiv.org/abs/2402.03158v1. Original paper copyright (c) 2025
+   arXiv:2402.03158 (v2), https://arxiv.org/abs/2402.03158v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -28,7 +28,7 @@ This module formalizes the scalar Stochastic Quantization (SQ) probability law, 
 Adaptive Stochastic Quantization (ASQ) objective and product probability law over
 `EuclideanSpace ℝ (Fin d)`, coordinatewise and vector unbiasedness, variance decompositions, and
 subset optimality (`Q ⊆ X`) from `neurips_2024.tex`
-(`arXiv:2402.03158v1`), under standard Lean axioms.
+(`arXiv:2402.03158v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -45,7 +45,7 @@ subset optimality (`Q ⊆ X`) from `neurips_2024.tex`
 
 ## Source correspondence
 
-Corresponds to `neurips_2024.tex` (`arXiv:2402.03158v1`),
+Corresponds to `neurips_2024.tex` (`arXiv:2402.03158v2`),
 Introduction (§1, line 240) and Background (§2.2–§2.3, lines 345–381).
 
 ## Formalization Notes

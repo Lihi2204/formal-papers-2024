@@ -1,5 +1,7 @@
 # Discretize First, Filter Next (`arXiv:2403.18088v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Syver Døving Agdestein and Benjamin Sanderse, *"Discretize first, filter next: learning divergence-consistent closure models for large-eddy simulation"* (`arXiv:2403.18088v2`, *Journal of Computational Physics*, 2024), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) strictly inside `namespace Papers.arxiv_2403_18088`.
 
 ## Formalization Notes

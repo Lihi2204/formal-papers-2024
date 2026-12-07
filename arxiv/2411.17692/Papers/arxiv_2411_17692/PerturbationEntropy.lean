@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xinhao Fan, Shreesh P Mysore, "Quantifying
    information stored in synaptic connections rather than in firing activities of neural
-   networks", arXiv:2411.17692 (v1), https://arxiv.org/abs/2411.17692v1. Original paper copyright
+   networks", arXiv:2411.17692 (v2), https://arxiv.org/abs/2411.17692v2. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import TauCeti.MeasureTheory.OptimalTransport.Wasserstein.InternalEnergy.Basic
 /-!
 # Density Perturbation and Differential Entropy Stability (Propositions S2 and S3)
 
-Formalizes Propositions S2 and S3 of `arXiv:2411.17692v1` (`manuscript.tex` Section 4.6 and
+Formalizes Propositions S2 and S3 of `arXiv:2411.17692v2` (`manuscript.tex` Section 4.6 and
 `supplementary.pdf` pp. 3–7, Eqs. 10–28, included via `\includepdf` at `manuscript.tex:941`) on
 `EuclideanSpace ℝ η` under standard Lean axioms. Source discrepancies: None.
 -/

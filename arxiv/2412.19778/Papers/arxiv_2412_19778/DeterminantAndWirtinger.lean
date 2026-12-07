@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Viktor Mirjanić and Challenger Mishra, "Symbolic Approximations to Ricci-flat Metrics Via Extrinsic
-Symmetries of Calabi-Yau Hypersurfaces", arXiv:2412.19778 (v1), https://arxiv.org/abs/2412.19778.
+Symmetries of Calabi-Yau Hypersurfaces", arXiv:2412.19778 (v2), https://arxiv.org/abs/2412.19778.
 Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -10,64 +10,66 @@ proofs translated and formalized in Lean 4; no endorsement by the original autho
 See README.md. -/
 
 public import PaperLib.Geometry.ComplexGeometricAnalysis.KahlerWirtinger
-public import Mathlib.RingTheory.MvPolynomial.EulerIdentity
-public import TauCeti.LinearAlgebra.Matrix.SchurComplement
+public import Mathlib.Algebra.MvPolynomial.PDeriv
+public import Mathlib.RingTheory.MvPolynomial.Homogeneous
+
+import Mathlib.RingTheory.MvPolynomial.EulerIdentity
+import TauCeti.LinearAlgebra.Matrix.SchurComplement
 
 /-!
 # Determinant Lemma, Euler's Theorem, Wirtinger Chain Rule, and Gradient $L^1$ Functional Equation
 
-Foundational linear-algebraic and differential-calculus identities used in arXiv:2412.19778v1
+Foundational linear-algebraic and differential-calculus identities used in arXiv:2412.19778v2
 (*"Symbolic Approximations to Ricci-flat Metrics Via Extrinsic Symmetries of Calabi-Yau
 Hypersurfaces"*, Viktor Mirjanić and Challenger Mishra):
 
-## Source correspondence (`arXiv:2412.19778v1`)
+## Source correspondence (`arXiv:2412.19778v2`)
 
 1. **Matrix Determinant Lemma and Sherman–Morrison Formula** (Appendix A.1, Lemma A.1):
    rank-one determinant and inverse updates `A + u vᵀ` and conjugate-transpose updates `A + u v†`.
 2. **Euler's Homogeneous Function Theorem** (Appendix A.1, Lemma A.2):
    the Euler radial derivative identity for homogeneous multivariate polynomials and complex
    differentiable homogeneous functions, together with Cauchy–Riemann vanishing of `∂ / ∂Z̄ᵢ`.
-3. **Second-Order Mixed Wirtinger Chain Rule** (Appendix E, `\label{sec:chain_rule}`, Lemma E.1,
+3. **Second-Order Mixed Wirtinger Chain Rule** (Appendix E, Lemma E.1,
    and Section 3.2): partial derivatives `realPartDeriv`, first- and second-order mixed Wirtinger
    chain rules for real-valued feature maps `g ∘ f`, and the Hermitian matrix formula for
    `i∂∂̄ (g ∘ f)`.
-4. **Gradient $L^1$-Norm Functional Equation** (Section 5.2, Proposition 5.2,
-   `\label{prop:sqrt_ansatz}`): explicit radial feature-space ansatz `sqrtAnsatzFun` solving
-   `‖∇f‖₁ = α f⁻ⁿ` on the simplex `∑ i, xᵢ = 1`.
+4. **Gradient $L^1$-Norm Functional Equation** (Section 5.2, Proposition 5.2): explicit radial
+   feature-space ansatz `sqrtAnsatzFun` solving `‖∇f‖₁ = α f⁻ⁿ` on the simplex `∑ i, xᵢ = 1`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2412.19778».det_add_vecMulVec_of_isUnit`,
-  `Papers.«arxiv-2412.19778».det_add_vecMulVec_star`,
-  `Papers.«arxiv-2412.19778».isUnit_add_vecMulVec_star_iff`,
-  `Papers.«arxiv-2412.19778».inv_add_vecMulVec_star`.
-- `Papers.«arxiv-2412.19778».sum_X_mul_pderiv_of_isHomogeneous`,
-  `Papers.«arxiv-2412.19778».sum_mul_eval_pderiv_of_isHomogeneous`,
-  `Papers.«arxiv-2412.19778».wirtDel_eq_fderiv_single_of_differentiableAt`,
-  `Papers.«arxiv-2412.19778».wirtDelBar_eq_zero_of_differentiableAt`,
-  `Papers.«arxiv-2412.19778».euler_homogeneous_holomorphic`.
-- `Papers.«arxiv-2412.19778».realPartDeriv`,
-  `Papers.«arxiv-2412.19778».realPartDeriv_def`,
-  `Papers.«arxiv-2412.19778».realPartDeriv_const`,
-  `Papers.«arxiv-2412.19778».realPartDeriv_proj`,
-  `Papers.«arxiv-2412.19778».realPartDeriv_congr_of_eventuallyEq`,
-  `Papers.«arxiv-2412.19778».realPartDeriv_add`,
-  `Papers.«arxiv-2412.19778».realPartDeriv_const_mul`,
-  `Papers.«arxiv-2412.19778».contDiffAt_realPartDeriv`,
-  `Papers.«arxiv-2412.19778».wirtDel_comp_ofReal`,
-  `Papers.«arxiv-2412.19778».wirtDelBar_comp_ofReal`,
-  `Papers.«arxiv-2412.19778».wirtDelBar_wirtDel_comp_ofReal`,
-  `Papers.«arxiv-2412.19778».hermMat_realIDelDelBar_comp`.
-- `Papers.«arxiv-2412.19778».sqrtAnsatzFun`,
-  `Papers.«arxiv-2412.19778».sqrtAnsatzFun_def`,
-  `Papers.«arxiv-2412.19778».sqrtAnsatzFun_pos`,
-  `Papers.«arxiv-2412.19778».realPartDeriv_sqrtAnsatzFun`,
-  `Papers.«arxiv-2412.19778».l1GradNorm_sqrtAnsatzFun`,
-  `Papers.«arxiv-2412.19778».sqrtAnsatzFun_solves_pde`,
-  `Papers.«arxiv-2412.19778».sqrtAnsatzFun_solves_pde_div`.
+- `Papers.arxiv_2412_19778.det_add_vecMulVec_of_isUnit`,
+  `Papers.arxiv_2412_19778.det_add_vecMulVec_star`,
+  `Papers.arxiv_2412_19778.isUnit_add_vecMulVec_star_iff`,
+  `Papers.arxiv_2412_19778.inv_add_vecMulVec_star`.
+- `Papers.arxiv_2412_19778.sum_X_mul_pderiv_of_isHomogeneous`,
+  `Papers.arxiv_2412_19778.sum_mul_eval_pderiv_of_isHomogeneous`,
+  `Papers.arxiv_2412_19778.wirtDel_eq_fderiv_single_of_differentiableAt`,
+  `Papers.arxiv_2412_19778.wirtDelBar_eq_zero_of_differentiableAt`,
+  `Papers.arxiv_2412_19778.euler_homogeneous_holomorphic`.
+- `Papers.arxiv_2412_19778.realPartDeriv`,
+  `Papers.arxiv_2412_19778.realPartDeriv_def`,
+  `Papers.arxiv_2412_19778.realPartDeriv_const`,
+  `Papers.arxiv_2412_19778.realPartDeriv_proj`,
+  `Papers.arxiv_2412_19778.realPartDeriv_congr_of_eventuallyEq`,
+  `Papers.arxiv_2412_19778.realPartDeriv_add`,
+  `Papers.arxiv_2412_19778.realPartDeriv_const_mul`,
+  `Papers.arxiv_2412_19778.contDiffAt_realPartDeriv`,
+  `Papers.arxiv_2412_19778.wirtDel_comp_ofReal`,
+  `Papers.arxiv_2412_19778.wirtDelBar_comp_ofReal`,
+  `Papers.arxiv_2412_19778.wirtDelBar_wirtDel_comp_ofReal`,
+  `Papers.arxiv_2412_19778.hermMat_realIDelDelBar_comp`.
+- `Papers.arxiv_2412_19778.sqrtAnsatzFun`,
+  `Papers.arxiv_2412_19778.sqrtAnsatzFun_def`,
+  `Papers.arxiv_2412_19778.sqrtAnsatzFun_pos`,
+  `Papers.arxiv_2412_19778.realPartDeriv_sqrtAnsatzFun`,
+  `Papers.arxiv_2412_19778.l1GradNorm_sqrtAnsatzFun`,
+  `Papers.arxiv_2412_19778.sqrtAnsatzFun_solves_pde`,
+  `Papers.arxiv_2412_19778.sqrtAnsatzFun_solves_pde_div`.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open Filter Finset Matrix TopologicalSpace
@@ -210,7 +212,7 @@ end EulerHomogeneous
 section WirtingerChainRule
 
 /-- Coordinate partial derivative `∂g / ∂yᵢ` of a real-valued function `g : (Fin m → ℝ) → ℝ`. -/
-def realPartDeriv {m : ℕ} (g : (Fin m → ℝ) → ℝ) (y : Fin m → ℝ) (i : Fin m) : ℝ :=
+@[expose] def realPartDeriv {m : ℕ} (g : (Fin m → ℝ) → ℝ) (y : Fin m → ℝ) (i : Fin m) : ℝ :=
   fderiv ℝ g y (Pi.single i 1)
 
 /-- Definitional unfolding of `realPartDeriv`. -/
@@ -446,7 +448,7 @@ section SqrtAnsatz
 /-- Feature-space radial ansatz `f(x) = (α * ((n + 1) / 2) * ∑ i, xᵢ²) ^ (1 / (n + 1))`
 solving the gradient `L¹`-norm functional equation `‖∇f‖₁ = α f⁻ⁿ` on the simplex
 `∑ i, xᵢ = 1`. -/
-def sqrtAnsatzFun (α : ℝ) (n : ℕ) {m : ℕ} (x : Fin m → ℝ) : ℝ :=
+@[expose] def sqrtAnsatzFun (α : ℝ) (n : ℕ) {m : ℕ} (x : Fin m → ℝ) : ℝ :=
   (α * ((n + 1 : ℝ) / 2) * ∑ i : Fin m, (x i) ^ 2) ^ ((1 : ℝ) / (n + 1 : ℝ))
 
 /-- Definitional unfolding of `sqrtAnsatzFun`. -/

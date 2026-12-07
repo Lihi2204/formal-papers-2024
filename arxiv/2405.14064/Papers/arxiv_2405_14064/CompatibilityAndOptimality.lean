@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Jake A. Soloff, Rina Foygel Barber, Rebecca Willett, "Building a stable classifier with the
-inflated argmax", arXiv:2405.14064 (v1), https://arxiv.org/abs/2405.14064. Original paper
+inflated argmax", arXiv:2405.14064 (v2), https://arxiv.org/abs/2405.14064. Original paper
 copyright (c) 2025 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -18,7 +18,7 @@ public import Papers.arxiv_2405_14064.StabilityFramework
 # $\varepsilon$-Compatibility, Singleton Optimality, and Fixed-Margin Comparison
 
 Formalizes the $\varepsilon$-compatibility, singleton optimality, and fixed-margin comparison
-theorems for the inflated argmax from Soloff, Barber, and Willett (`arXiv:2405.14064v1`).
+theorems for the inflated argmax from Soloff, Barber, and Willett (`arXiv:2405.14064v2`).
 
 ## Main declarations
 
@@ -41,19 +41,19 @@ theorems for the inflated argmax from Soloff, Barber, and Willett (`arXiv:2405.1
 
 ## Source correspondence
 
-Source: `arXiv:2405.14064v1` (`src/body.tex`, `src/appendix.tex`).
+Source: `arXiv:2405.14064v2` (`src/body.tex`, `src/appendix.tex`).
 
-- Lemma 13 (`\label{lem:vector_sum_lemma}`, Appendix A.1 & A.6.1): `vector_sum_lemma`.
-- Theorem 8 (`\label{thm:multiclass-consistency}`, Section 3.2.1 & Appendix A.1):
+- Lemma 14 (`lem:vector_sum_lemma`, Appendix A.1 & A.6.1): `vector_sum_lemma`.
+- Theorem 9 (`thm:multiclass-consistency`, Section 3.2.1 & Appendix A.1):
   `inflatedArgmax_inter_nonempty_of_dist_lt`,
   `isEpsCompatible_inflatedArgmax`, `reuleaux_center_inflatedArgmax_eq_univ`.
-- Lemma 14 (`\label{lem:singleton}`, Appendix A.4 & A.6.2):
+- Lemma 15 (`lem:singleton`, Appendix A.4 & A.6.2):
   `mem_marginRegion_iff_inflatedArgmax_eq_singleton`.
-- Proposition 11 (`\label{prop:optimality}`, Section 3.2.2 & Appendix A.4):
+- Proposition 12 (`prop:optimality`, Section 3.2.2 & Appendix A.4):
   `inflatedArgmax_eq_singleton_of_singleton`.
-- Proposition 18 (`\label{prop:s_margin_compatible}`, Appendix D.1 & D.3.1):
+- Proposition 19 (`prop:s_margin_compatible`, Appendix D.1 & D.3.1):
   `fixedMarginRule_inter_nonempty_of_dist_lt`, `isEpsCompatible_fixedMarginRule`.
-- Proposition 19 (`\label{prop:s_margin_subset}`, Appendix D.1 & D.3.2):
+- Proposition 20 (`prop:s_margin_subset`, Appendix D.1 & D.3.2):
   `inflatedArgmax_subset_fixedMarginRule`, `inflatedArgmax_eq_fixedMarginRule_fin_two`,
   `exists_strictSubset_fixedMarginRule_fin_three`.
 
@@ -62,7 +62,7 @@ Source: `arXiv:2405.14064v1` (`src/body.tex`, `src/appendix.tex`).
 None.
 -/
 
-@[expose] public section
+public section
 
 open Finset
 open scoped BigOperators
@@ -288,7 +288,7 @@ theorem vector_sum_lemma {k k' : ℕ} [NeZero k] [NeZero k'] {ε : ℝ} (hε : 0
 
 end VectorSumLemma
 
-/-! ### $\varepsilon$-Compatibility of the Inflated Argmax (Theorem 8) -/
+/-! ### $\varepsilon$-Compatibility of the Inflated Argmax (Theorem 9) -/
 
 section MulticlassConsistency
 
@@ -469,6 +469,7 @@ theorem inflatedArgmax_inter_nonempty_of_dist_lt {L : ℕ} [NeZero L] {ε : ℝ}
 theorem isEpsCompatible_inflatedArgmax {L : ℕ} {ε : ℝ} (hε : 0 < ε) :
     IsEpsCompatible (fun w : Convexity.StdSimplex ℝ (Fin L) ↦
       inflatedArgmax ε (simplexToEuclidean w)) ε := by
+  rw [isEpsCompatible_def]
   intro v w hvw
   cases L with
   | zero =>
@@ -480,7 +481,7 @@ theorem isEpsCompatible_inflatedArgmax {L : ℕ} {ε : ℝ} (hε : 0 < ε) :
 
 end MulticlassConsistency
 
-/-! ### Singleton Characterization and Optimality (Lemma 14 & Proposition 11) -/
+/-! ### Singleton Characterization and Optimality (Lemma 15 & Proposition 12) -/
 
 section SingletonAndOptimality
 
@@ -610,7 +611,7 @@ theorem inflatedArgmax_eq_singleton_of_singleton {L : ℕ} {ε : ℝ} (hε : 0 <
   rw [← mem_marginRegion_iff_inflatedArgmax_eq_singleton hε, mem_marginRegion_iff]
   intro k hkj
   obtain ⟨m, hm⟩ := argmaxSet_nonempty (simplexToEuclidean w)
-  have hm_s : m ∈ s w := hArg w hm
+  have hm_s : m ∈ s w := (containsArgmax_def s).mp hArg w hm
   rw [hs, Set.mem_singleton_iff] at hm_s
   subst hm_s
   have hwk_le_wj : w.weights k ≤ w.weights m := by
@@ -622,13 +623,13 @@ theorem inflatedArgmax_eq_singleton_of_singleton {L : ℕ} {ε : ℝ} (hε : 0 <
     rw [Set.mem_singleton_iff]
     constructor
     · intro hℓ
-      have hσℓ : σ ℓ ∈ s w := (hPerm σ w ℓ).mp hℓ
+      have hσℓ : σ ℓ ∈ s w := ((isPermInvariantRule_def s).mp hPerm σ w ℓ).mp hℓ
       rw [hs, Set.mem_singleton_iff] at hσℓ
       have hσk : σ k = m := Equiv.swap_apply_right m k
       exact σ.injective (hσℓ.trans hσk.symm)
     · intro hℓ
       rw [hℓ]
-      refine (hPerm σ w k).mpr ?_
+      refine ((isPermInvariantRule_def s).mp hPerm σ w k).mpr ?_
       rw [Equiv.swap_apply_right, hs]
       exact Set.mem_singleton m
   have hdisj : s w ∩ s v = ∅ := by
@@ -640,7 +641,7 @@ theorem inflatedArgmax_eq_singleton_of_singleton {L : ℕ} {ε : ℝ} (hε : 0 <
     exact hkj (hℓ2.symm.trans hℓ1)
   have hdist_ge : ε ≤ dist (simplexToEuclidean w) (simplexToEuclidean v) := by
     by_contra! hlt
-    obtain ⟨z, hz⟩ := hComp w v hlt
+    obtain ⟨z, hz⟩ := (isEpsCompatible_def s ε).mp hComp w v hlt
     rw [hdisj] at hz
     exact hz
   have hdist_sq : dist (simplexToEuclidean w) (simplexToEuclidean v) ^ 2 =
@@ -748,6 +749,7 @@ $\Delta_{L-1}$ is $\varepsilon$-compatible. -/
 theorem isEpsCompatible_fixedMarginRule {L : ℕ} {ε : ℝ} (hε : 0 < ε) :
     IsEpsCompatible (fun w : Convexity.StdSimplex ℝ (Fin L) ↦
       fixedMarginRule ε (simplexToEuclidean w)) ε := by
+  rw [isEpsCompatible_def]
   intro v w hvw
   cases L with
   | zero =>

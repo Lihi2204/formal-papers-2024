@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Heinz-Jürgen Schmidt, "Species of structure
-   and physical dimensions", arXiv:2404.19305 (v1), https://arxiv.org/abs/2404.19305v1. Original
+   and physical dimensions", arXiv:2404.19305 (v3), https://arxiv.org/abs/2404.19305v3. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the plane mathematical pendulum example from Section 3.2 (`sec:BPT`, lines
 808–856) of Schmidt's *Species of structure and physical dimensions* (`SSPDRevision.tex`,
-`arXiv:2404.19305v1`) under standard Lean axioms, covering both small oscillations and
+`arXiv:2404.19305v3`) under standard Lean axioms, covering both small oscillations and
 finite-amplitude oscillations via `TauCeti.Real.legendreK` on genuine dimensional quantity spaces
 `QPlus`.
 
@@ -58,7 +58,7 @@ finite-amplitude oscillations via `TauCeti.Real.legendreK` on genuine dimensiona
 
 ## Source correspondence
 
-* `SSPDRevision.tex` (`arXiv:2404.19305v1`), Section 3.2 `sec:BPT` (lines 808–856): equations
+* `SSPDRevision.tex` (`arXiv:2404.19305v3`), Section 3.2 `sec:BPT` (lines 808–856): equations
   `defA`, `PigroupEx`, `omegasqrt`, and `omegaexact`.
 
 ## Formalization Notes

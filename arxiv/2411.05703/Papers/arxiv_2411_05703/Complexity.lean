@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mithilesh Kumar, "On properties of Schmidt
-   Decomposition", arXiv:2411.05703 (v1), https://arxiv.org/abs/2411.05703. Original paper
+   Decomposition", arXiv:2411.05703 (v2), https://arxiv.org/abs/2411.05703. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import Mathlib.NumberTheory.PrimeCounting
 
 Formalizes **Theorem 4** (`\label{thm:Spart}`, `main.tex`, lines 291–296) and **Corollary 1**
 (`main.tex`, lines 298–300) of Mithilesh Kumar, *"On properties of Schmidt Decomposition"*,
-`arXiv:2411.05703v1`, under standard Lean axioms.
+`arXiv:2411.05703v2`, under standard Lean axioms.
 
 While `main.tex` (lines 294–296) reduces `SCHMIDT-PARTITION` forward to logarithmic Subset Sum
 (which proves containment rather than hardness and would blow up exponentially under $a_i \mapsto

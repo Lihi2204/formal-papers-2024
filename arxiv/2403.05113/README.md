@@ -1,10 +1,12 @@
 # Lean 4 Formalization of *On the set partitions that require maximum sorts through the $aba-$avoiding stack* (arXiv:2403.05113)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *On the set partitions that require maximum sorts through the $aba-$avoiding stack*
 - **Author(s)**: Yunseo Choi, Katelyn Gan, Andrew Li, Tiffany Zhu
-- **Source**: [arXiv:2403.05113](https://arxiv.org/abs/2403.05113) (2024)
+- **Source**: [arXiv:2403.05113v1](https://arxiv.org/abs/2403.05113) (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), legal code: <https://creativecommons.org/licenses/by/4.0/legalcode>)
 - **Copyright**: Original paper copyright (c) 2024 the author(s), provided without warranties under CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/legalcode>).
 - **Adaptation & Modifications**: Adapted (AI-generated Lean 4 formalization) from the source paper; mathematical definitions, statements, and proofs have been translated and formalized in Lean 4 as documented in this `README.md`. No endorsement by the original authors is implied.

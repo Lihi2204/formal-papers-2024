@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christoph Berkholz, Dietrich Kuske,
    Christian Schwarz, "Boolean basis, formula size, and number of modal operators",
-   arXiv:2408.11651, https://arxiv.org/abs/2408.11651v2, DOI:
+   arXiv:2408.11651, https://arxiv.org/abs/2408.11651v4, DOI:
    https://doi.org/10.46298/lmcs-21(3:10)2025. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -49,7 +49,7 @@ formalized under standard Lean axioms.
   `Papers.arxiv_2408_11651.hasPolyTranslations_elimConstants`
 
 ## Source correspondence
-* `final.tex` (`arXiv:2408.11651v2`): Definition 2.2
+* `final.tex` (`arXiv:2408.11651v4`): Definition 2.2
   (`\label{def:succinctness}`, lines 512–528), succinctness classes (lines 530–541), and
   conjunction/constant elimination in Section 3.4 (`\label{SS-proof-main-theorem}`,
   lines 1685–1727).

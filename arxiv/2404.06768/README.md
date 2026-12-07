@@ -1,5 +1,7 @@
 # A New Approach to Construct Minimal Linear Codes over $\mathbb{F}_3$ — Lean 4 Formalization
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All items below refer to the compiled LaTeX source `construnction_of_codes_over_Ternary_functions.tex` (`arXiv:2404.06768v1`, Wajid M. Shaikh, Rupali S. Jain, B. Surendranath Reddy, Bhagyashri S. Patil, Sahar M. A. Maqbol, *A new approach to construct minimal linear codes over $\mathbb{F}_3$*). Compiling Lean counterexamples on genuine coding-theoretic carriers satisfying all standing assumptions of the paper are formalized in `Papers/arxiv_2404.06768/ErrataCounterexamples.lean`.

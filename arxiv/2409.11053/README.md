@@ -1,5 +1,7 @@
 # Functional Adaptive Huber Linear Regression (`arXiv:2409.11053`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ling Peng, Xiaohui Liu, and Heng Lian, *"Functional Adaptive Huber Linear Regression"* (`arXiv:2409.11053`), proving all definitions, intermediate concentration lemmas, main convergence-in-probability and exponential-tail theorems, optimal scaling rates, and RKHS extensions under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of Ling Peng, Xiaohui Liu, and Heng Lian, *"Functional Adap
 - **Title**: *Functional Adaptive Huber Linear Regression*
 - **Author(s)**: Ling Peng, Xiaohui Liu, Heng Lian
 - **Copyright**: Copyright © 2026 Ling Peng, Xiaohui Liu, Heng Lian (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2409.11053 (`arXiv:2409.11053`); DOI: https://doi.org/10.1137/24m171125x; SIAM Journal on Mathematics of Data Science (Rank #162)
+- **Source**: https://arxiv.org/abs/2409.11053 (`arXiv:2409.11053v1`); DOI: https://doi.org/10.1137/24m171125x; SIAM Journal on Mathematics of Data Science (Rank #162)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

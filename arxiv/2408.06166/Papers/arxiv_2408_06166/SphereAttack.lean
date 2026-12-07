@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gleb Smirnov,
-   "Detecting adversarial attacks on random samples", arXiv:2408.06166 (v1),
+   "Detecting adversarial attacks on random samples", arXiv:2408.06166 (v2),
    https://arxiv.org/abs/2408.06166. Original paper copyright (c) 2024 Gleb Smirnov,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -17,7 +17,7 @@ public import Papers.arxiv_2408_06166.SphereCoupling
 This module formalizes the radially refined adaptive sphere attack kernel, the strict
 undetectability lower bound in Section 2 (`\label{ell2}`), and the Minkowski-sum Gaussian volume
 inequality for spheres in dimensions `2 ≤ n` in Corollary 2 (`= Proposition \ref{t_sphere}`)
-of Gleb Smirnov, *Detecting adversarial attacks on random samples* (`arXiv:2408.06166v1`).
+of Gleb Smirnov, *Detecting adversarial attacks on random samples* (`arXiv:2408.06166v2`).
 
 Mixing `sphereIntersectionKernel n hn R` with a small radial exchange between concentric shells
 inside and outside `Metric.closedBall 0 (R / 2)` yields the strict error-rate sum bound
@@ -41,7 +41,7 @@ inside and outside `Metric.closedBall 0 (R / 2)` yields the strict error-rate su
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2408.06166v1`):
+Corresponds to `main.tex` (`arXiv:2408.06166v2`):
 
 * Section 1, Corollary 2 (`= Proposition \ref{t_sphere}`, lines 300–314, for `2 ≤ n`):
   `Papers.«arxiv-2408.06166».add_measureReal_sphere_gt_of_two_le`.

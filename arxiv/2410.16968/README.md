@@ -1,9 +1,11 @@
-# Formalization of `arXiv:2410.16968v1`
+# Formalization of `arXiv:2410.16968v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
 The notes below record discrepancies verified against the compiled LaTeX source
-(`arxiv.tex`, `arXiv:2410.16968v1`, Shay Golan and Arseny M.
+(`arxiv.tex`, `arXiv:2410.16968v2`, Shay Golan and Arseny M.
 Shur, *Expected Density of Random Minimizers*), together with the Lean 4 disproofs, repaired
 statements, and non-vacuity checks formalized in `Papers/arxiv_2410_16968/`.
 
@@ -69,14 +71,14 @@ statements, and non-vacuity checks formalized in `Papers/arxiv_2410_16968/`.
 - **Title**: *Expected Density of Random Minimizers*
 - **Author(s)**: Shay Golan, Arseny M. Shur
 - **Copyright**: Copyright © 2024 Shay Golan, Arseny M. Shur (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.16968 (`arXiv:2410.16968v1`); arXiv math.CO (2024)
+- **Source**: https://arxiv.org/abs/2410.16968 (`arXiv:2410.16968v2`); arXiv math.CO (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-This formalization covers all compiled definitions, constructions, lemmas, propositions, theorems, corollaries, remarks, and threshold tables of Shay Golan and Arseny M. Shur, *Expected Density of Random Minimizers* (`arXiv:2410.16968v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no additional axioms.
+This formalization covers all compiled definitions, constructions, lemmas, propositions, theorems, corollaries, remarks, and threshold tables of Shay Golan and Arseny M. Shur, *Expected Density of Random Minimizers* (`arXiv:2410.16968v2`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no additional axioms.
 
 Two statement discrepancies in Section 3.3 of the compiled LaTeX source (`arxiv.tex:528` in the proof of Lemma 8 and `arxiv.tex:587` in part `(ii)` of Theorem 4) are documented in `## Formalization Notes`, accompanied by concrete counterexamples/refutations under standard Lean axioms and amended theorems under which all downstream results hold. The open third-range threshold conjecture from Section 5 is formalized as the explicit predicate `MediumWThresholdConjecture`, and the qualitative bounds illustrated in Figure 1 ($\sigma = 2, k = 5$) are covered by the proved short-window, large-window, and window-monotonicity theorems.
 

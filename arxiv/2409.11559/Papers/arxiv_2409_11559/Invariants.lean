@@ -20,7 +20,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Notation 4.17 (`87654xvbnqctfctdvuhdiu3o9d4efwdgRSDFWe439w8d`),
 Remark 4.18 (`34eDwctppCldnBpsd9iAsdtazcs2f`), and Theorem 4.19
-(`90323673738bbcgcbcnpss899aaw1a`) of Cassou-Noguès and Daigle (`arXiv:2409.11559v1`) under
+(`90323673738bbcgcbcnpss899aaw1a`) of Cassou-Noguès and Daigle (`arXiv:2409.11559v3`) under
 standard Lean axioms.
 
 ## Main declarations

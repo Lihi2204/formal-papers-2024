@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paula Belzig, Li Gao, Graeme Smith, Peixue
-   Wu, "Reverse-Type Data Processing Inequality", arXiv:2411.19890,
+   Wu, "Reverse-Type Data Processing Inequality", arXiv:2411.19890v3,
    https://arxiv.org/abs/2411.19890, DOI: https://doi.org/10.1007/s00220-025-05474-4. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -13,8 +13,8 @@ module
 
 public import Papers.arxiv_2411_19890.Defs
 public import Papers.arxiv_2411_19890.Channels
-public import Papers.arxiv_2411_19890.PureStateChannels
 
+import Papers.arxiv_2411_19890.PureStateChannels
 import PaperLib.InformationTheory.QuantumChannel.BkmMetric
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.LinearAlgebra.Dimension.Finrank
@@ -22,12 +22,10 @@ import TauCeti.Analysis.Matrix.Entropy
 import TauCeti.Analysis.Matrix.FunctionalCalculus
 import TauCeti.LinearAlgebra.Matrix.PosSemidef
 
-import all Papers.arxiv_2411_19890.Channels
-
 /-!
-# Impossibility of a Reverse Data Processing Inequality (`arXiv:2411.19890`, Section 3)
+# Impossibility of a Reverse Data Processing Inequality (`arXiv:2411.19890v3`, Section 3)
 
-Formalization of Section 3 of `arXiv:2411.19890`:
+Formalization of Section 3 of `arXiv:2411.19890v3`:
 - Vanishing of the expansion coefficient $\widecheck{\eta}_{\mathcal{N}}$ for every non-unitary
   channel with $d_A \ge d_B$ (`expansionCoeff_eq_one_iff_isUnitary`,
   `expansionCoeff_eq_zero_iff_not_isUnitary`, `expansionCoeff_impossibility_cases`).
@@ -699,9 +697,6 @@ end Impossibility
 /-! ### Erasure Channel Counterexample and Non-Vacuity Witnesses -/
 
 section ErasureAndWitnesses
-
-private lemma someIso_apply (m : Type*) [DecidableEq m] (o : Option m) (j : m) :
-    someIso m o j = if o = some j then 1 else 0 := rfl
 
 private lemma someIso_conj_apply {m : Type*} [Fintype m] [DecidableEq m]
     (X : Matrix m m ℂ) (x y : Option m) :

@@ -1,5 +1,7 @@
 # Extended Resolution Clause Learning via Dual Implication Points (`arXiv:2406.14190`)
 
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, theorems, invariants, and worked examples from Sam Buss, Jonathan Chung, Vijay Ganesh, and Albert Oliveras, *Extended Resolution Clause Learning via Dual Implication Points* (`arXiv:2406.14190`, DOI `10.46298/lmcs-22(2:23)2026`).
 
 All theorems are proved with zero `sorry` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), built on canonical shared carriers from `Mathlib` (`Digraph`) and `CslibFrontier` (`Cslib.Logic.PL.{Literal, Clause, CNF, CNF.Derives, CNF.Satisfiable, CNF.tseitinFormula}`, `Digraph.{IsDipath, InternallyDisjoint, IsVertexCut, IsSeparator}`, `Cslib.Algorithms.Lean.MaxFlow`, and `Cslib.Algorithms.Lean.CDCL`).

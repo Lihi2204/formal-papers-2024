@@ -15,22 +15,23 @@ public import Mathlib.Topology.MetricSpace.Contracting
 public import Mathlib.Topology.Semicontinuity.Defs
 public import Papers.arxiv_2411_11062.BoundedMeasurable
 
+import Mathlib.Topology.MetricSpace.Completion
 import Mathlib.Topology.MetricSpace.HausdorffDistance
 
 /-!
 # Standard Markov Decision Processes, Policy Operators, and Bellman Optimality
 
-Formalization of Section 2.2 of Stachurski, Yang, and Yang (`arXiv:2411.11062`):
+Formalization of Section 2.2 of Stachurski, Yang, and Yang (`arXiv:2411.11062v3`):
 - Standard MDP environment `(r, Γ, β, P)` on metric state and action spaces under assumptions
   (a)–(d).
 - Feasible Borel measurable policies $\Sigma$, policy rewards $r_\sigma$, policy transition kernels
   $P_\sigma$, policy operators $T_\sigma$, iterate identity, and lifetime values
   $v_\sigma$.
-- Bellman operator $T$, value function $v^*$, and Proposition 2.1: unique Bellman fixed point in
+- Bellman operator $T$, value function $v^*$, and Proposition 2.2: unique Bellman fixed point in
   $b\mathsf{X}$, continuity $v^* \in cb\mathsf{X}$,
   and existence of an optimal policy $\sigma^* \in \Sigma$ via Berge's maximum theorem and
   Kuratowski–Ryll-Nardzewski measurable selection.
-- Lemma 2.2: vanishing of
+- Lemma 2.3: vanishing of
   $\sum_{n \in \mathbb{N}} \int (v^* - v_\sigma)\,dP_\sigma^n(x, \cdot)$ whenever
   $v_\sigma(x) = v^*(x)$.
 
@@ -46,27 +47,34 @@ Formalization of Section 2.2 of Stachurski, Yang, and Yang (`arXiv:2411.11062`):
   operator $T$.
 - `Papers.arxiv_2411_11062.StandardMDP.bellmanOp_unique_fixedPoint`,
   `Papers.arxiv_2411_11062.StandardMDP.valueFunction_mem_cb`,
-  `Papers.arxiv_2411_11062.StandardMDP.exists_optimalPolicy`: Proposition 2.1.
+  `Papers.arxiv_2411_11062.StandardMDP.exists_optimalPolicy`: Proposition 2.2.
 - `Papers.arxiv_2411_11062.StandardMDP.tsum_iter_integral_valueFunction_sub_eq_zero`:
-  Lemma 2.2.
+  Lemma 2.3.
 
 ## Source correspondence
 
-Corresponds to `opt.tex` (`arXiv:2411.11062`), Section 2.2:
-- Equation `\label{eq:tsw}`: `StandardMDP.policyOp_iterate_eq`.
-- Equation `\label{eq:lv}`: `StandardMDP.lifetimeValue_eq_tsum`.
-- Equation `\label{eq:bop}`: `StandardMDP.bellmanOp`.
-- Proposition `\label{p:ff}`: `StandardMDP.bellmanOp_unique_fixedPoint`,
+Corresponds to `opt.tex` (`arXiv:2411.11062v3`), Section 2.2:
+- Equation (4): `StandardMDP.policyOp_iterate_eq`.
+- Equation (3): `StandardMDP.lifetimeValue_eq_tsum`.
+- Equation (5): `StandardMDP.bellmanOp`.
+- Proposition 2.2: `StandardMDP.bellmanOp_unique_fixedPoint`,
   `StandardMDP.valueFunction_mem_cb`, `StandardMDP.exists_optimalPolicy`.
-- Lemma `\label{l:e1}`: `StandardMDP.iter_integral_valueFunction_sub_eq_zero`,
+- Lemma 2.3: `StandardMDP.iter_integral_valueFunction_sub_eq_zero`,
   `StandardMDP.tsum_iter_integral_valueFunction_sub_eq_zero`.
 
 ## Formalization Notes
 
-None.
+Although Section 2.2 of `opt.tex` introduces $\mathsf{X}$ and $\mathsf{A}$ simply as metric
+spaces, the product Borel measurability of $(x, \sigma(x)) \mapsto r(x, \sigma(x))$ for a general
+continuous reward $r$ and Borel measurable $\sigma$—as well as the Borel-space measurable
+selection of Proposition 2.2 (via isometric embedding into the metric completion of $\mathsf{A}$
+when $\mathsf{A}$ is second-countable, or into a closed separable subspace containing
+$\bigcup_{x \in \mathsf{X}} \Gamma(x)$ via lower hemicontinuity and compactness of $\Gamma$
+when $\mathsf{X}$ is second-countable)—is formalized under `[SecondCountableTopologyEither X A]`
+without requiring completeness (`PolishSpace A`).
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open scoped BoundedContinuousFunction ENNReal NNReal Topology
@@ -113,7 +121,7 @@ structure StandardMDP (X A : Type*) [MetricSpace X] [MeasurableSpace X] [BorelSp
 
 /-- The feasible graph $\mathsf{G} = \{(x, a) \in \mathsf{X} \times \mathsf{A} : a \in \Gamma(x)\}$
 of a standard MDP. -/
-def StandardMDP.graph {X A : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]
+@[expose] def StandardMDP.graph {X A : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]
     [MetricSpace A] [MeasurableSpace A] [BorelSpace A] (M : StandardMDP X A) : Set (X × A) :=
   {p : X × A | p.2 ∈ M.Γ p.1}
 
@@ -187,8 +195,8 @@ theorem isClosed_graph (M : StandardMDP X A) : IsClosed M.graph := by
   linarith
 
 /-- Policy reward function $r_\sigma(x) = r(x, \sigma(x))$ in $b\mathsf{X}$. -/
-def rPolicy [SecondCountableTopology A] (M : StandardMDP X A) (σ : FeasiblePolicy M) :
-    BoundedMeasurable X :=
+@[expose] def rPolicy [SecondCountableTopologyEither X A] (M : StandardMDP X A)
+    (σ : FeasiblePolicy M) : BoundedMeasurable X :=
   let Cr := Classical.choose M.hr_bdd
   have hCr : ∀ x : X, ∀ a ∈ M.Γ x, |M.r x a| ≤ Cr := Classical.choose_spec M.hr_bdd
   have hg_meas : Measurable (fun x : X ↦ (x, σ x)) := measurable_id.prodMk σ.measurable
@@ -203,12 +211,12 @@ def rPolicy [SecondCountableTopology A] (M : StandardMDP X A) (σ : FeasiblePoli
   BoundedMeasurable.ofBound (fun x ↦ M.r x (σ x)) hr_comp Cr (fun x ↦ hCr x (σ x) (σ.mem x))
 
 @[simp, grind =]
-lemma rPolicy_apply [SecondCountableTopology A] (M : StandardMDP X A) (σ : FeasiblePolicy M)
-    (x : X) : M.rPolicy σ x = M.r x (σ x) := rfl
+lemma rPolicy_apply [SecondCountableTopologyEither X A] (M : StandardMDP X A)
+    (σ : FeasiblePolicy M) (x : X) : M.rPolicy σ x = M.r x (σ x) := rfl
 
 /-- Transition kernel $P_\sigma(x, \mathrm{d}x') = P(x, \sigma(x), \mathrm{d}x')$ generated by a
 feasible policy $\sigma$. -/
-def kernelPolicy (M : StandardMDP X A) (σ : FeasiblePolicy M) : Kernel X X where
+@[expose] def kernelPolicy (M : StandardMDP X A) (σ : FeasiblePolicy M) : Kernel X X where
   toFun x := M.P x (σ x)
   measurable' := Measure.measurable_of_measurable_coe _ fun B hB ↦
     (M.hP_meas B hB).comp (measurable_id.prodMk σ.measurable)
@@ -222,27 +230,28 @@ instance instIsMarkovKernel_kernelPolicy (M : StandardMDP X A) (σ : FeasiblePol
   isProbabilityMeasure x := M.hP_prob x (σ x) (σ.mem x)
 
 /-- The policy Bellman operator $T_\sigma v = r_\sigma + \beta P_\sigma v$ on $b\mathsf{X}$. -/
-def policyOp [SecondCountableTopology A] (M : StandardMDP X A) (σ : FeasiblePolicy M)
-    (v : BoundedMeasurable X) : BoundedMeasurable X :=
+@[expose] def policyOp [SecondCountableTopologyEither X A] (M : StandardMDP X A)
+    (σ : FeasiblePolicy M) (v : BoundedMeasurable X) : BoundedMeasurable X :=
   M.rPolicy σ + M.β • markovOp (M.kernelPolicy σ) v
 
-lemma policyOp_def [SecondCountableTopology A] (M : StandardMDP X A) (σ : FeasiblePolicy M)
+lemma policyOp_def [SecondCountableTopologyEither X A] (M : StandardMDP X A) (σ : FeasiblePolicy M)
     (v : BoundedMeasurable X) :
     M.policyOp σ v = M.rPolicy σ + M.β • markovOp (M.kernelPolicy σ) v := rfl
 
 @[simp, grind =]
-lemma policyOp_apply [SecondCountableTopology A] (M : StandardMDP X A) (σ : FeasiblePolicy M)
-    (v : BoundedMeasurable X) (x : X) :
+lemma policyOp_apply [SecondCountableTopologyEither X A] (M : StandardMDP X A)
+    (σ : FeasiblePolicy M) (v : BoundedMeasurable X) (x : X) :
     M.policyOp σ v x = M.r x (σ x) + M.β * ∫ x', v x' ∂M.P x (σ x) := rfl
 
-lemma policyOp_mono [SecondCountableTopology A] (M : StandardMDP X A) (σ : FeasiblePolicy M)
-    {v w : BoundedMeasurable X} (hvw : v ≤ w) : M.policyOp σ v ≤ M.policyOp σ w := fun x ↦ by
+lemma policyOp_mono [SecondCountableTopologyEither X A] (M : StandardMDP X A)
+    (σ : FeasiblePolicy M) {v w : BoundedMeasurable X} (hvw : v ≤ w) :
+    M.policyOp σ v ≤ M.policyOp σ w := fun x ↦ by
   simp only [policyOp_apply]
   exact add_le_add_right
     (mul_le_mul_of_nonneg_left (markovOp_mono (M.kernelPolicy σ) hvw x) M.hβ_pos.le) _
 
-lemma dist_policyOp_le [SecondCountableTopology A] (M : StandardMDP X A) (σ : FeasiblePolicy M)
-    (v w : BoundedMeasurable X) :
+lemma dist_policyOp_le [SecondCountableTopologyEither X A] (M : StandardMDP X A)
+    (σ : FeasiblePolicy M) (v w : BoundedMeasurable X) :
     dist (M.policyOp σ v) (M.policyOp σ w) ≤ M.β * dist v w := by
   rw [dist_eq_norm, dist_eq_norm]
   have hdiff : M.policyOp σ v - M.policyOp σ w = M.β • markovOp (M.kernelPolicy σ) (v - w) := by
@@ -256,14 +265,14 @@ lemma dist_policyOp_le [SecondCountableTopology A] (M : StandardMDP X A) (σ : F
   rw [hdiff, norm_smul, Real.norm_of_nonneg M.hβ_pos.le]
   exact mul_le_mul_of_nonneg_left (norm_markovOp_le (M.kernelPolicy σ) (v - w)) M.hβ_pos.le
 
-theorem contractingWith_policyOp [SecondCountableTopology A] (M : StandardMDP X A)
+theorem contractingWith_policyOp [SecondCountableTopologyEither X A] (M : StandardMDP X A)
     (σ : FeasiblePolicy M) :
     ContractingWith ⟨M.β, M.hβ_pos.le⟩ (M.policyOp σ) :=
   ⟨M.hβ_lt, LipschitzWith.of_dist_le_mul fun v w ↦ M.dist_policyOp_le σ v w⟩
 
-/-- Iterate formula for $T_\sigma^n v$ (Equation `\label{eq:tsw}`):
+/-- Iterate formula for $T_\sigma^n v$ (Equation (4)):
 $T_\sigma^n v = \sum_{k=0}^{n-1} \beta^k P_\sigma^k r_\sigma + \beta^n P_\sigma^n v$. -/
-theorem policyOp_iterate_eq [SecondCountableTopology A] (M : StandardMDP X A)
+theorem policyOp_iterate_eq [SecondCountableTopologyEither X A] (M : StandardMDP X A)
     (σ : FeasiblePolicy M) (n : ℕ) (v : BoundedMeasurable X) :
     (M.policyOp σ)^[n] v =
       (∑ k ∈ Finset.range n, M.β ^ k • (markovOp (M.kernelPolicy σ) ^ k) (M.rPolicy σ)) +
@@ -272,9 +281,9 @@ theorem policyOp_iterate_eq [SecondCountableTopology A] (M : StandardMDP X A)
   | zero =>
     simp
   | succ n ih =>
-    rw [Function.iterate_succ_apply', ih, policyOp_def, map_add, smul_add,
-      map_sum, Finset.smul_sum, Finset.sum_range_succ', pow_zero, _root_.pow_zero, one_smul,
-      one_apply_eq_self, ← add_assoc]
+    rw [Function.iterate_succ_apply', M.policyOp_def σ ((M.policyOp σ)^[n] v), ih,
+      map_add, smul_add, map_sum, Finset.smul_sum, Finset.sum_range_succ', pow_zero,
+      _root_.pow_zero, one_smul, one_apply_eq_self, ← add_assoc]
     congr 1
     · rw [add_comm]
       congr 1
@@ -290,28 +299,28 @@ theorem policyOp_iterate_eq [SecondCountableTopology A] (M : StandardMDP X A)
 
 /-- The lifetime value $v_\sigma \in b\mathsf{X}$ of a feasible policy $\sigma$, defined as the
 unique fixed point of $T_\sigma$ in $b\mathsf{X}$. -/
-def lifetimeValue [SecondCountableTopology A] (M : StandardMDP X A) (σ : FeasiblePolicy M) :
-    BoundedMeasurable X :=
+def lifetimeValue [SecondCountableTopologyEither X A] (M : StandardMDP X A)
+    (σ : FeasiblePolicy M) : BoundedMeasurable X :=
   (M.contractingWith_policyOp σ).fixedPoint (M.policyOp σ)
 
-theorem policyOp_lifetimeValue [SecondCountableTopology A] (M : StandardMDP X A)
+theorem policyOp_lifetimeValue [SecondCountableTopologyEither X A] (M : StandardMDP X A)
     (σ : FeasiblePolicy M) :
     M.policyOp σ (M.lifetimeValue σ) = M.lifetimeValue σ :=
   (M.contractingWith_policyOp σ).fixedPoint_isFixedPt
 
-theorem eq_lifetimeValue_of_fixedPt [SecondCountableTopology A] (M : StandardMDP X A)
+theorem eq_lifetimeValue_of_fixedPt [SecondCountableTopologyEither X A] (M : StandardMDP X A)
     (σ : FeasiblePolicy M) {v : BoundedMeasurable X} (hv : M.policyOp σ v = v) :
     v = M.lifetimeValue σ :=
   (M.contractingWith_policyOp σ).fixedPoint_unique hv
 
-theorem tendsto_policyOp_iterate [SecondCountableTopology A] (M : StandardMDP X A)
+theorem tendsto_policyOp_iterate [SecondCountableTopologyEither X A] (M : StandardMDP X A)
     (σ : FeasiblePolicy M) (v : BoundedMeasurable X) :
     Tendsto (fun n : ℕ ↦ (M.policyOp σ)^[n] v) atTop (𝓝 (M.lifetimeValue σ)) :=
   (M.contractingWith_policyOp σ).tendsto_iterate_fixedPoint v
 
 /-- Neumann-series representation $v_\sigma = \sum_{t=0}^\infty (\beta P_\sigma)^t r_\sigma$
-(Equation `\label{eq:lv}`). -/
-theorem lifetimeValue_eq_tsum [SecondCountableTopology A] (M : StandardMDP X A)
+(Equation (3)). -/
+theorem lifetimeValue_eq_tsum [SecondCountableTopologyEither X A] (M : StandardMDP X A)
     (σ : FeasiblePolicy M) :
     M.lifetimeValue σ =
       ∑' t : ℕ, M.β ^ t • (markovOp (M.kernelPolicy σ) ^ t) (M.rPolicy σ) := by
@@ -340,7 +349,7 @@ theorem lifetimeValue_eq_tsum [SecondCountableTopology A] (M : StandardMDP X A)
   rw [hiter] at hlim1
   exact tendsto_nhds_unique hlim1 hsum.tendsto_sum_tsum_nat
 
-lemma policyOp_iterate_mono [SecondCountableTopology A] (M : StandardMDP X A)
+lemma policyOp_iterate_mono [SecondCountableTopologyEither X A] (M : StandardMDP X A)
     (σ : FeasiblePolicy M) (n : ℕ) {v w : BoundedMeasurable X} (hvw : v ≤ w) :
     (M.policyOp σ)^[n] v ≤ (M.policyOp σ)^[n] w := by
   induction n with
@@ -349,7 +358,7 @@ lemma policyOp_iterate_mono [SecondCountableTopology A] (M : StandardMDP X A)
     rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
     exact M.policyOp_mono σ ih
 
-lemma lifetimeValue_le_of_policyOp_le [SecondCountableTopology A] (M : StandardMDP X A)
+lemma lifetimeValue_le_of_policyOp_le [SecondCountableTopologyEither X A] (M : StandardMDP X A)
     (σ : FeasiblePolicy M) {v : BoundedMeasurable X} (hv : M.policyOp σ v ≤ v) :
     M.lifetimeValue σ ≤ v := by
   intro x
@@ -370,7 +379,7 @@ lemma lifetimeValue_le_of_policyOp_le [SecondCountableTopology A] (M : StandardM
       (by simpa [dist_eq_norm] using hN n hn)
   exact le_of_tendsto' hpt fun n ↦ hdec n x
 
-lemma le_lifetimeValue_of_le_policyOp [SecondCountableTopology A] (M : StandardMDP X A)
+lemma le_lifetimeValue_of_le_policyOp [SecondCountableTopologyEither X A] (M : StandardMDP X A)
     (σ : FeasiblePolicy M) {v : BoundedMeasurable X} (hv : v ≤ M.policyOp σ v) :
     v ≤ M.lifetimeValue σ := by
   intro x
@@ -399,7 +408,8 @@ variable {X A : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]
   [MetricSpace A] [MeasurableSpace A] [BorelSpace A]
 
 /-- State-action Bellman objective $r(x, a) + \beta \int v(x')\,P(x, a, \mathrm{d}x')$. -/
-def bellmanStateActionVal (M : StandardMDP X A) (v : BoundedMeasurable X) (x : X) (a : A) : ℝ :=
+@[expose] def bellmanStateActionVal (M : StandardMDP X A) (v : BoundedMeasurable X) (x : X)
+    (a : A) : ℝ :=
   M.r x a + M.β * ∫ x', v x' ∂M.P x a
 
 lemma bellmanStateActionVal_def (M : StandardMDP X A) (v : BoundedMeasurable X) (x : X) (a : A) :
@@ -413,8 +423,8 @@ lemma continuousOn_bellmanStateActionVal_ofContinuous (M : StandardMDP X A) (v :
 
 /-- Pointwise Bellman operator
 $(Tv)(x) = \max_{a \in \Gamma(x)} \{r(x, a) + \beta \int v(x')\,P(x, a, \mathrm{d}x')\}$
-(Equation `\label{eq:bop}`). -/
-def bellmanOp (M : StandardMDP X A) (v : BoundedMeasurable X) (x : X) : ℝ :=
+(Equation (5)). -/
+@[expose] def bellmanOp (M : StandardMDP X A) (v : BoundedMeasurable X) (x : X) : ℝ :=
   sSup ((fun a : A ↦ M.bellmanStateActionVal v x a) '' M.Γ x)
 
 lemma bellmanOp_def (M : StandardMDP X A) (v : BoundedMeasurable X) (x : X) :
@@ -542,7 +552,7 @@ theorem continuous_bellmanOp_ofContinuous (M : StandardMDP X A) (v : X →ᵇ �
   exact ⟨by linarith, by linarith⟩
 
 /-- The Bellman operator restricted to $cb\mathsf{X}$. -/
-def bellmanOpCB (M : StandardMDP X A) (v : X →ᵇ ℝ) : X →ᵇ ℝ :=
+@[expose] def bellmanOpCB (M : StandardMDP X A) (v : X →ᵇ ℝ) : X →ᵇ ℝ :=
   BoundedContinuousFunction.ofNormedAddCommGroup
     (M.bellmanOp (BoundedMeasurable.ofContinuous v))
     (M.continuous_bellmanOp_ofContinuous v)
@@ -626,7 +636,7 @@ theorem contractingWith_bellmanOpCB (M : StandardMDP X A) :
     _ = M.β * dist v w := by rw [dist_eq_norm]
 
 /-- The unique fixed point of the Bellman operator in $cb\mathsf{X}$. -/
-def bellmanFixedPointCB (M : StandardMDP X A) : X →ᵇ ℝ :=
+@[expose] def bellmanFixedPointCB (M : StandardMDP X A) : X →ᵇ ℝ :=
   (M.contractingWith_bellmanOpCB).fixedPoint M.bellmanOpCB
 
 theorem bellmanOpCB_bellmanFixedPointCB (M : StandardMDP X A) :
@@ -635,7 +645,7 @@ theorem bellmanOpCB_bellmanFixedPointCB (M : StandardMDP X A) :
 
 /-- The argmax correspondence $x \mapsto \{a \in \Gamma(x) : F_v(x, a) = (Tv)(x)\}$ for
 $v \in cb\mathsf{X}$. -/
-def argmaxCorrespondence (M : StandardMDP X A) (v : X →ᵇ ℝ) (x : X) : Set A :=
+@[expose] def argmaxCorrespondence (M : StandardMDP X A) (v : X →ᵇ ℝ) (x : X) : Set A :=
   {a ∈ M.Γ x |
     M.bellmanStateActionVal (BoundedMeasurable.ofContinuous v) x a =
       M.bellmanOp (BoundedMeasurable.ofContinuous v) x}
@@ -767,99 +777,26 @@ lemma isClosed_preimage_argmaxCorrespondence_of_isClosed (M : StandardMDP X A) (
   exact ⟨a₀, ⟨ha₀Γ, hmax₀⟩, ha₀K⟩
 
 /-- The optimal value function $v^*(x) = \sup_{\sigma \in \Sigma} v_\sigma(x)$ of the MDP. -/
-def valueFunction [SecondCountableTopology A] (M : StandardMDP X A) (x : X) : ℝ :=
+@[expose] def valueFunction [SecondCountableTopologyEither X A] (M : StandardMDP X A)
+    (x : X) : ℝ :=
   ⨆ σ : FeasiblePolicy M, M.lifetimeValue σ x
 
-lemma valueFunction_def [SecondCountableTopology A] (M : StandardMDP X A) (x : X) :
+lemma valueFunction_def [SecondCountableTopologyEither X A] (M : StandardMDP X A) (x : X) :
     M.valueFunction x = ⨆ σ : FeasiblePolicy M, M.lifetimeValue σ x := rfl
 
 /-- A feasible policy $\sigma \in \Sigma$ is optimal if $v_\sigma(x) = v^*(x)$ for all
 $x \in \mathsf{X}$. -/
-def IsOptimalPolicy [SecondCountableTopology A] (M : StandardMDP X A) (σ : FeasiblePolicy M) :
-    Prop :=
+def IsOptimalPolicy [SecondCountableTopologyEither X A] (M : StandardMDP X A)
+    (σ : FeasiblePolicy M) : Prop :=
   ∀ x : X, M.lifetimeValue σ x = M.valueFunction x
 
-lemma isOptimalPolicy_iff [SecondCountableTopology A] (M : StandardMDP X A)
+lemma isOptimalPolicy_iff [SecondCountableTopologyEither X A] (M : StandardMDP X A)
     (σ : FeasiblePolicy M) :
     M.IsOptimalPolicy σ ↔ ∀ x : X, M.lifetimeValue σ x = M.valueFunction x := Iff.rfl
 
-end BellmanOperator
-
-section MeasurableSelectionAndOptimality
-
-variable {X A : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]
-  [MetricSpace A] [MeasurableSpace A] [BorelSpace A] [PolishSpace A]
-
-theorem isEffrosMeasurable_argmaxCorrespondence (M : StandardMDP X A) (v : X →ᵇ ℝ) :
-    IsEffrosMeasurable (M.argmaxCorrespondence v) := by
-  rw [isEffrosMeasurable_iff]
-  intro U hU
-  obtain ⟨D, hD_count, hD_dense⟩ := TopologicalSpace.exists_countable_dense A
-  have : Countable D := hD_count.to_subtype
-  let ι := {p : D × ℚ // 0 < (p.2 : ℝ) ∧ Metric.closedBall (p.1 : A) p.2 ⊆ U}
-  have : Countable ι := Subtype.countable
-  have hU_eq : U = ⋃ p : ι, Metric.closedBall (p.1.1 : A) p.1.2 := by
-    ext y
-    simp only [mem_iUnion]
-    constructor
-    · intro hyU
-      obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.mp hU y hyU
-      obtain ⟨q, hq_pos, hq_lt⟩ := exists_rat_btwn (show (0 : ℝ) < ε / 3 by linarith)
-      have hq_real : (0 : ℝ) < (q : ℝ) := by exact_mod_cast hq_pos
-      obtain ⟨d, hyd, hdD⟩ := Metric.dense_iff.mp hD_dense y (q : ℝ) hq_real
-      have hcb : Metric.closedBall d (q : ℝ) ⊆ U := fun z hz ↦ by
-        apply hball
-        rw [Metric.mem_ball]
-        rw [Metric.mem_closedBall] at hz
-        calc dist z y ≤ dist z d + dist d y := dist_triangle _ _ _
-          _ ≤ (q : ℝ) + dist d y := add_le_add hz le_rfl
-          _ < (q : ℝ) + (q : ℝ) := add_lt_add_right hyd _
-          _ < ε := by linarith
-      refine ⟨⟨(⟨d, hdD⟩, q), hq_real, hcb⟩, ?_⟩
-      rw [Metric.mem_closedBall, dist_comm]
-      exact hyd.le
-    · rintro ⟨p, hy⟩
-      exact p.2.2 hy
-  rw [hU_eq, SetValuedMap.preimage_iUnion]
-  refine MeasurableSet.iUnion fun p ↦ ?_
-  have hcl := M.isClosed_preimage_argmaxCorrespondence_of_isClosed v
-    (Metric.isClosed_closedBall (x := (p.1.1 : A)) (ε := (p.1.2 : ℝ)))
-  exact hcl.measurableSet
-
-/-- Measurable greedy selector $\sigma_v \in \Sigma$ maximizing the Bellman objective for
-$v \in cb\mathsf{X}$. -/
-def greedyPolicy (M : StandardMDP X A) (v : X →ᵇ ℝ) : FeasiblePolicy M where
-  toFun := MeasureTheory.measurableSelection
-    (M.argmaxCorrespondence_nonempty v)
-    (fun x ↦ (M.argmaxCorrespondence_isCompact v x).isClosed)
-    (M.isEffrosMeasurable_argmaxCorrespondence v)
-  measurable' := MeasureTheory.measurable_measurableSelection _ _ _
-  mem_Γ x := (MeasureTheory.measurableSelection_mem
-    (M.argmaxCorrespondence_nonempty v)
-    (fun x ↦ (M.argmaxCorrespondence_isCompact v x).isClosed)
-    (M.isEffrosMeasurable_argmaxCorrespondence v) x).1
-
-lemma policyOp_greedyPolicy (M : StandardMDP X A) (v : X →ᵇ ℝ) :
-    M.policyOp (M.greedyPolicy v) (BoundedMeasurable.ofContinuous v) =
-      BoundedMeasurable.ofContinuous (M.bellmanOpCB v) := by
-  ext x
-  have hmem := MeasureTheory.measurableSelection_mem
-    (M.argmaxCorrespondence_nonempty v)
-    (fun x ↦ (M.argmaxCorrespondence_isCompact v x).isClosed)
-    (M.isEffrosMeasurable_argmaxCorrespondence v) x
-  exact hmem.2
-
-/-- The greedy policy for `bellmanFixedPointCB` attains `bellmanFixedPointCB` as its lifetime
-value. -/
-theorem lifetimeValue_greedy_bellmanFixedPointCB (M : StandardMDP X A) :
-    M.lifetimeValue (M.greedyPolicy M.bellmanFixedPointCB) =
-      BoundedMeasurable.ofContinuous M.bellmanFixedPointCB := by
-  symm
-  refine M.eq_lifetimeValue_of_fixedPt (M.greedyPolicy M.bellmanFixedPointCB) ?_
-  rw [M.policyOp_greedyPolicy M.bellmanFixedPointCB, M.bellmanOpCB_bellmanFixedPointCB]
-
 /-- Every feasible policy is dominated pointwise by `bellmanFixedPointCB`. -/
-theorem lifetimeValue_le_bellmanFixedPointCB (M : StandardMDP X A) (σ : FeasiblePolicy M) :
+theorem lifetimeValue_le_bellmanFixedPointCB [SecondCountableTopologyEither X A]
+    (M : StandardMDP X A) (σ : FeasiblePolicy M) :
     M.lifetimeValue σ ≤ BoundedMeasurable.ofContinuous M.bellmanFixedPointCB := by
   refine M.lifetimeValue_le_of_policyOp_le σ fun x ↦ ?_
   have hle : M.policyOp σ (BoundedMeasurable.ofContinuous M.bellmanFixedPointCB) x ≤
@@ -868,8 +805,206 @@ theorem lifetimeValue_le_bellmanFixedPointCB (M : StandardMDP X A) (σ : Feasibl
   rw [M.bellmanOpCB_bellmanFixedPointCB] at hle
   exact hle
 
+end BellmanOperator
+
+section MeasurableSelectionAndOptimality
+
+variable {X A : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]
+  [MetricSpace A] [MeasurableSpace A] [BorelSpace A]
+
+omit [MetricSpace X] [BorelSpace X] in
+theorem exists_measurableSelection_compact [SecondCountableTopology A] {Φ : X → Set A}
+    (h_ne : ∀ x, (Φ x).Nonempty) (h_compact : ∀ x, IsCompact (Φ x))
+    (h_meas : IsEffrosMeasurable Φ) :
+    ∃ φ : X → A, Measurable φ ∧ ∀ x, φ x ∈ Φ x := by
+  let Ā := UniformSpace.Completion A
+  let coeA : A → Ā := ((↑) : A → UniformSpace.Completion A)
+  let _ : MeasurableSpace Ā := borel Ā
+  have _ : BorelSpace Ā := ⟨rfl⟩
+  have _ : TopologicalSpace.SeparableSpace Ā :=
+    UniformSpace.Completion.denseRange_coe.separableSpace
+      (UniformSpace.Completion.continuous_coe A)
+  have hcont : Continuous coeA := UniformSpace.Completion.continuous_coe A
+  have hemb : Topology.IsEmbedding coeA := UniformSpace.Completion.coe_isometry.isEmbedding
+  let Φ' : X → Set Ā := fun x ↦ coeA '' Φ x
+  have h_ne' : ∀ x, (Φ' x).Nonempty := fun x ↦ (h_ne x).image coeA
+  have h_closed' : ∀ x, IsClosed (Φ' x) := fun x ↦ ((h_compact x).image hcont).isClosed
+  have h_meas' : IsEffrosMeasurable Φ' := by
+    rw [isEffrosMeasurable_iff]
+    intro U hU
+    have heq : SetValuedMap.preimage Φ' U = SetValuedMap.preimage Φ (coeA ⁻¹' U) := by
+      ext x
+      simp only [SetValuedMap.mem_preimage_iff, Φ']
+      constructor
+      · rintro ⟨_, ⟨a, ha, rfl⟩, hy⟩
+        exact ⟨a, ha, hy⟩
+      · rintro ⟨a, ha, hy⟩
+        exact ⟨coeA a, ⟨a, ha, rfl⟩, hy⟩
+    rw [heq]
+    exact h_meas (coeA ⁻¹' U) (hU.preimage hcont)
+  obtain ⟨g, hg_meas, hg_mem⟩ :=
+    MeasureTheory.exists_everywhereMeasurableSelection_of_isEffrosMeasurable
+      h_ne' h_closed' h_meas'
+  refine ⟨fun x ↦ (hg_mem x).choose, ?_, fun x ↦ (hg_mem x).choose_spec.1⟩
+  have hopen : ∀ V : Set A, IsOpen V →
+      MeasurableSet ((fun x ↦ (hg_mem x).choose) ⁻¹' V) := fun V hV ↦ by
+    obtain ⟨U, hU_open, hUV⟩ := hemb.isOpen_iff.mp hV
+    have hpre : (fun x ↦ (hg_mem x).choose) ⁻¹' V = g ⁻¹' U := by
+      ext x
+      simp only [Set.mem_preimage]
+      rw [← hUV, Set.mem_preimage, (hg_mem x).choose_spec.2]
+    rw [hpre]
+    exact hg_meas hU_open.measurableSet
+  rw [BorelSpace.measurable_eq (α := A)]
+  exact measurable_generateFrom hopen
+
+private lemma exists_countable_closure_of_Γ [SecondCountableTopologyEither X A]
+    (M : StandardMDP X A) :
+    ∃ S : Set A, S.Countable ∧ ∀ x : X, M.Γ x ⊆ closure S := by
+  rcases ‹SecondCountableTopologyEither X A›.out with hX | hA
+  · obtain ⟨D, hD_count, hD_dense⟩ := TopologicalSpace.exists_countable_dense X
+    have : Countable D := hD_count.to_subtype
+    have hex : ∀ d : D, ∃ S_d : Set A, S_d.Countable ∧ M.Γ d ⊆ closure S_d := fun d ↦ by
+      have : CompactSpace (M.Γ d) := isCompact_iff_compactSpace.mp (M.hΓ_compact d)
+      obtain ⟨T, hT_count, hT_dense⟩ := TopologicalSpace.exists_countable_dense (M.Γ d)
+      refine ⟨Subtype.val '' T, hT_count.image _, fun a ha ↦ ?_⟩
+      rw [Metric.mem_closure_iff]
+      intro ε hε
+      have hmem : (⟨a, ha⟩ : M.Γ d) ∈ closure T := hT_dense.closure_eq ▸ Set.mem_univ _
+      obtain ⟨t, htT, hdt⟩ := Metric.mem_closure_iff.mp hmem ε hε
+      exact ⟨t.1, ⟨t, htT, rfl⟩, hdt⟩
+    choose S_d hS_count hS_cl using hex
+    refine ⟨⋃ d : D, S_d d, Set.countable_iUnion hS_count, fun x a ha ↦ ?_⟩
+    rw [Metric.mem_closure_iff]
+    intro ε hε
+    have hopen : IsOpen {x' : X | (M.Γ x' ∩ Metric.ball a ε).Nonempty} :=
+      isOpen_iff_mem_nhds.mpr fun x' hx' ↦
+        lowerHemicontinuousAt_iff.mp (M.hΓ_lhc x') (Metric.ball a ε) Metric.isOpen_ball hx'
+    have hx_mem : x ∈ {x' : X | (M.Γ x' ∩ Metric.ball a ε).Nonempty} :=
+      ⟨a, ha, Metric.mem_ball_self hε⟩
+    obtain ⟨d, hd_mem, hdD⟩ := hD_dense.inter_open_nonempty _ hopen ⟨x, hx_mem⟩
+    obtain ⟨b, hbΓ, hba⟩ := hd_mem
+    have hb_cl : b ∈ closure (S_d ⟨d, hdD⟩) := hS_cl ⟨d, hdD⟩ hbΓ
+    have hrad : 0 < ε - dist b a :=
+      sub_pos.mpr (by simpa [dist_comm] using Metric.mem_ball.mp hba)
+    obtain ⟨s, hsS, hbs⟩ := Metric.mem_closure_iff.mp hb_cl (ε - dist b a) hrad
+    refine ⟨s, Set.mem_iUnion.mpr ⟨⟨d, hdD⟩, hsS⟩, ?_⟩
+    calc dist a s ≤ dist a b + dist b s := dist_triangle a b s
+      _ = dist b a + dist b s := by rw [dist_comm a b]
+      _ < ε := by linarith
+  · obtain ⟨S, hS_count, hS_dense⟩ := TopologicalSpace.exists_countable_dense A
+    exact ⟨S, hS_count, fun x _ _ ↦ hS_dense.closure_eq ▸ Set.mem_univ _⟩
+
+theorem isEffrosMeasurable_argmaxCorrespondence [SecondCountableTopologyEither X A]
+    (M : StandardMDP X A) (v : X →ᵇ ℝ) :
+    IsEffrosMeasurable (M.argmaxCorrespondence v) := by
+  rw [isEffrosMeasurable_iff]
+  intro U hU
+  obtain ⟨S, hS_count, hS_cl⟩ := M.exists_countable_closure_of_Γ
+  have : Countable S := hS_count.to_subtype
+  let ι := {p : S × ℚ // 0 < (p.2 : ℝ) ∧ Metric.closedBall (p.1 : A) p.2 ⊆ U}
+  have : Countable ι := Subtype.countable
+  have hpre_eq : SetValuedMap.preimage (M.argmaxCorrespondence v) U =
+      ⋃ p : ι, SetValuedMap.preimage (M.argmaxCorrespondence v)
+        (Metric.closedBall (p.1.1 : A) p.1.2) := by
+    ext x
+    simp only [SetValuedMap.mem_preimage_iff, mem_iUnion]
+    constructor
+    · rintro ⟨y, hy_arg, hyU⟩
+      obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.mp hU y hyU
+      obtain ⟨q, hq_pos, hq_lt⟩ := exists_rat_btwn (show (0 : ℝ) < ε / 3 by linarith)
+      have hq_real : (0 : ℝ) < (q : ℝ) := by exact_mod_cast hq_pos
+      have hy_cl : y ∈ closure S := hS_cl x hy_arg.1
+      obtain ⟨d, hdS, hyd⟩ := Metric.mem_closure_iff.mp hy_cl (q : ℝ) hq_real
+      have hcb : Metric.closedBall d (q : ℝ) ⊆ U := fun z hz ↦ by
+        apply hball
+        rw [Metric.mem_ball]
+        rw [Metric.mem_closedBall] at hz
+        calc dist z y ≤ dist z d + dist d y := dist_triangle _ _ _
+          _ ≤ (q : ℝ) + dist d y := add_le_add hz le_rfl
+          _ < (q : ℝ) + (q : ℝ) := by rw [dist_comm d y]; exact add_lt_add_right hyd _
+          _ < ε := by linarith
+      refine ⟨⟨(⟨d, hdS⟩, q), hq_real, hcb⟩, y, hy_arg, ?_⟩
+      rw [Metric.mem_closedBall]
+      exact hyd.le
+    · rintro ⟨p, y, hy_arg, hy_cb⟩
+      exact ⟨y, hy_arg, p.2.2 hy_cb⟩
+  rw [hpre_eq]
+  refine MeasurableSet.iUnion fun p ↦ ?_
+  have hcl := M.isClosed_preimage_argmaxCorrespondence_of_isClosed v
+    (Metric.isClosed_closedBall (x := (p.1.1 : A)) (ε := (p.1.2 : ℝ)))
+  exact hcl.measurableSet
+
+private lemma exists_measurableSelection_argmaxCorrespondence
+    [SecondCountableTopologyEither X A] (M : StandardMDP X A) (v : X →ᵇ ℝ) :
+    ∃ φ : X → A, Measurable φ ∧ ∀ x : X, φ x ∈ M.argmaxCorrespondence v x := by
+  obtain ⟨S, hS_count, hS_cl⟩ := M.exists_countable_closure_of_Γ
+  let Y := (closure S : Set A)
+  let _ : MeasurableSpace Y := borel Y
+  have _ : BorelSpace Y := ⟨rfl⟩
+  have _ : TopologicalSpace.SeparableSpace Y := by
+    refine ⟨⟨Subtype.val ⁻¹' S, hS_count.preimage Subtype.val_injective, fun y ↦ ?_⟩⟩
+    rw [Metric.mem_closure_iff]
+    intro ε hε
+    obtain ⟨s, hsS, hys⟩ := Metric.mem_closure_iff.mp y.2 ε hε
+    exact ⟨⟨s, subset_closure hsS⟩, hsS, hys⟩
+  let Φ_Y : X → Set Y := fun x ↦ Subtype.val ⁻¹' M.argmaxCorrespondence v x
+  have h_ne : ∀ x, (Φ_Y x).Nonempty := fun x ↦ by
+    obtain ⟨a, ha⟩ := M.argmaxCorrespondence_nonempty v x
+    exact ⟨⟨a, hS_cl x ha.1⟩, ha⟩
+  have h_compact : ∀ x, IsCompact (Φ_Y x) := fun x ↦
+    isClosed_closure.isClosedEmbedding_subtypeVal.isCompact_preimage
+      (M.argmaxCorrespondence_isCompact v x)
+  have h_meas : IsEffrosMeasurable Φ_Y := by
+    rw [isEffrosMeasurable_iff]
+    intro U hU
+    obtain ⟨V, hV_open, hUV⟩ := isOpen_induced_iff.mp hU
+    have heq : SetValuedMap.preimage Φ_Y U =
+        SetValuedMap.preimage (M.argmaxCorrespondence v) V := by
+      ext x
+      simp only [SetValuedMap.mem_preimage_iff, Φ_Y]
+      constructor
+      · rintro ⟨⟨a, _⟩, ha, haU⟩
+        refine ⟨a, ha, ?_⟩
+        rw [← hUV] at haU
+        exact haU
+      · rintro ⟨a, ha, haV⟩
+        refine ⟨⟨a, hS_cl x ha.1⟩, ha, ?_⟩
+        rw [← hUV]
+        exact haV
+    rw [heq]
+    exact M.isEffrosMeasurable_argmaxCorrespondence v V hV_open
+  obtain ⟨φ_Y, hφ_meas, hφ_mem⟩ := exists_measurableSelection_compact h_ne h_compact h_meas
+  exact ⟨fun x ↦ (φ_Y x).1, continuous_subtype_val.measurable.comp hφ_meas, hφ_mem⟩
+
+/-- Measurable greedy selector $\sigma_v \in \Sigma$ maximizing the Bellman objective for
+$v \in cb\mathsf{X}$. -/
+def greedyPolicy [SecondCountableTopologyEither X A] (M : StandardMDP X A) (v : X →ᵇ ℝ) :
+    FeasiblePolicy M where
+  toFun := (M.exists_measurableSelection_argmaxCorrespondence v).choose
+  measurable' := (M.exists_measurableSelection_argmaxCorrespondence v).choose_spec.1
+  mem_Γ x := ((M.exists_measurableSelection_argmaxCorrespondence v).choose_spec.2 x).1
+
+lemma policyOp_greedyPolicy [SecondCountableTopologyEither X A] (M : StandardMDP X A)
+    (v : X →ᵇ ℝ) :
+    M.policyOp (M.greedyPolicy v) (BoundedMeasurable.ofContinuous v) =
+      BoundedMeasurable.ofContinuous (M.bellmanOpCB v) := by
+  ext x
+  exact ((M.exists_measurableSelection_argmaxCorrespondence v).choose_spec.2 x).2
+
+/-- The greedy policy for `bellmanFixedPointCB` attains `bellmanFixedPointCB` as its lifetime
+value. -/
+theorem lifetimeValue_greedy_bellmanFixedPointCB [SecondCountableTopologyEither X A]
+    (M : StandardMDP X A) :
+    M.lifetimeValue (M.greedyPolicy M.bellmanFixedPointCB) =
+      BoundedMeasurable.ofContinuous M.bellmanFixedPointCB := by
+  symm
+  refine M.eq_lifetimeValue_of_fixedPt (M.greedyPolicy M.bellmanFixedPointCB) ?_
+  rw [M.policyOp_greedyPolicy M.bellmanFixedPointCB, M.bellmanOpCB_bellmanFixedPointCB]
+
 /-- The optimal value function $v^*$ coincides everywhere with `bellmanFixedPointCB`. -/
-theorem valueFunction_eq_bellmanFixedPointCB (M : StandardMDP X A) (x : X) :
+theorem valueFunction_eq_bellmanFixedPointCB [SecondCountableTopologyEither X A]
+    (M : StandardMDP X A) (x : X) :
     M.valueFunction x = M.bellmanFixedPointCB x := by
   let σ₀ := M.greedyPolicy M.bellmanFixedPointCB
   have : Nonempty (FeasiblePolicy M) := ⟨σ₀⟩
@@ -884,9 +1019,9 @@ theorem valueFunction_eq_bellmanFixedPointCB (M : StandardMDP X A) (x : X) :
           rw [M.lifetimeValue_greedy_bellmanFixedPointCB, BoundedMeasurable.ofContinuous_apply]
       _ ≤ ⨆ σ : FeasiblePolicy M, M.lifetimeValue σ x := le_ciSup hbdd σ₀
 
-/-- **Proposition 2.1(a)**: the optimal value function $v^*$ is the unique fixed
+/-- **Proposition 2.2(a)**: the optimal value function $v^*$ is the unique fixed
 point of the Bellman operator in $b\mathsf{X}$. -/
-theorem bellmanOp_unique_fixedPoint (M : StandardMDP X A) :
+theorem bellmanOp_unique_fixedPoint [SecondCountableTopologyEither X A] (M : StandardMDP X A) :
     (∀ x : X, M.bellmanOp (BoundedMeasurable.ofContinuous M.bellmanFixedPointCB) x =
       M.valueFunction x) ∧
     (∀ v : BoundedMeasurable X, (∀ x : X, M.bellmanOp v x = v x) →
@@ -913,21 +1048,22 @@ theorem bellmanOp_unique_fixedPoint (M : StandardMDP X A) :
       exact sub_eq_zero.mp (norm_eq_zero.mp hzero)
     rw [hv_eq, BoundedMeasurable.ofContinuous_apply]
 
-/-- **Proposition 2.1(b)**: the value function $v^*$ belongs to $cb\mathsf{X}$. -/
-theorem valueFunction_mem_cb (M : StandardMDP X A) :
+/-- **Proposition 2.2(b)**: the value function $v^*$ belongs to $cb\mathsf{X}$. -/
+theorem valueFunction_mem_cb [SecondCountableTopologyEither X A] (M : StandardMDP X A) :
     ∃ v : X →ᵇ ℝ, ∀ x : X, v x = M.valueFunction x :=
   ⟨M.bellmanFixedPointCB, fun x ↦ (M.valueFunction_eq_bellmanFixedPointCB x).symm⟩
 
-/-- **Proposition 2.1(c)**: at least one optimal policy exists. -/
-theorem exists_optimalPolicy (M : StandardMDP X A) :
+/-- **Proposition 2.2(c)**: at least one optimal policy exists. -/
+theorem exists_optimalPolicy [SecondCountableTopologyEither X A] (M : StandardMDP X A) :
     ∃ σ : FeasiblePolicy M, M.IsOptimalPolicy σ := by
   refine ⟨M.greedyPolicy M.bellmanFixedPointCB, fun x ↦ ?_⟩
   rw [M.lifetimeValue_greedy_bellmanFixedPointCB, BoundedMeasurable.ofContinuous_apply,
     M.valueFunction_eq_bellmanFixedPointCB]
 
-/-- **Lemma 2.2**: if $\sigma \in \Sigma$ and $v_\sigma(x) = v^*(x)$, then
+/-- **Lemma 2.3**: if $\sigma \in \Sigma$ and $v_\sigma(x) = v^*(x)$, then
 $\int (v^*(x') - v_\sigma(x'))\,P_\sigma^n(x, \mathrm{d}x') = 0$ for every $n \in \mathbb{N}$. -/
-theorem iter_integral_valueFunction_sub_eq_zero (M : StandardMDP X A) (σ : FeasiblePolicy M)
+theorem iter_integral_valueFunction_sub_eq_zero [SecondCountableTopologyEither X A]
+    (M : StandardMDP X A) (σ : FeasiblePolicy M)
     {x : X} (hx : M.lifetimeValue σ x = M.valueFunction x) (n : ℕ) :
     ∫ x', (M.valueFunction x' - M.lifetimeValue σ x') ∂((M.kernelPolicy σ ^ n) x) = 0 := by
   let vstar : BoundedMeasurable X := BoundedMeasurable.ofContinuous M.bellmanFixedPointCB
@@ -969,9 +1105,10 @@ theorem iter_integral_valueFunction_sub_eq_zero (M : StandardMDP X A) (σ : Feas
   rw [markovOp_pow_apply] at hPn_zero
   simpa [BoundedMeasurable.sub_apply, hvstar_eq] using hPn_zero
 
-/-- **Lemma 2.2**: series form
+/-- **Lemma 2.3**: series form
 $\sum_{n \in \mathbb{N}} \int (v^*(x') - v_\sigma(x'))\,P_\sigma^n(x, \mathrm{d}x') = 0$. -/
-theorem tsum_iter_integral_valueFunction_sub_eq_zero (M : StandardMDP X A) (σ : FeasiblePolicy M)
+theorem tsum_iter_integral_valueFunction_sub_eq_zero [SecondCountableTopologyEither X A]
+    (M : StandardMDP X A) (σ : FeasiblePolicy M)
     {x : X} (hx : M.lifetimeValue σ x = M.valueFunction x) :
     (∑' n : ℕ, ∫ x', (M.valueFunction x' - M.lifetimeValue σ x') ∂((M.kernelPolicy σ ^ n) x)) =
       0 := by

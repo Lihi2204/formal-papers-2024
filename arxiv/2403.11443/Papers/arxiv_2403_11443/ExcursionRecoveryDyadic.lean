@@ -26,7 +26,7 @@ import TauCeti.Probability.PointProcess.Poisson.Independence
 
 This module establishes the dyadic Poisson-increment Wald stopping infrastructure and the
 fixed-overshoot below-line recovery time analysis (`𝔼[B_y] = y / (β - lam₁)`) for Banerjee,
-Erera, and Toriello (`arXiv:2403.11443v1`, Section 2.5), under standard Lean axioms:
+Erera, and Toriello (`arXiv:2403.11443v2`, Section 2.5), under standard Lean axioms:
 
 - **Exponential tail-sum domination and counting measure helpers**: shift/sum integer-valued
   and locally finite helpers, `arrivalCount_add_shift`, `setLIntegral_comp_shiftPair`, and
@@ -48,7 +48,7 @@ Erera, and Toriello (`arXiv:2403.11443v1`, Section 2.5), under standard Lean axi
 
 ## Source correspondence
 
-- `_main.tex` (`arXiv:2403.11443v1`), Section 2.5 (lines 432–443).
+- `_main.tex` (`arXiv:2403.11443v2`), Section 2.5 (lines 432–443).
 -/
 
 public section

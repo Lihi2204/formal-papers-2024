@@ -1,5 +1,7 @@
 # Solvability of a Class of Systems of Quadratic Integral Equations (`arXiv:2403.07119v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Yuming Chen and Vitali Vougalter, *"Solvability of a class of
 systems of quadratic integral equations"* (`arXiv:2403.07119v1`, 2024), verified under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

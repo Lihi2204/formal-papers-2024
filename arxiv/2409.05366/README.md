@@ -1,5 +1,7 @@
 # Asymptotic Symmetry of Solutions for Reaction-Diffusion Equations via Elliptic Geometry
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`, `module` system) of Baiyu Liu and Wenlong Yang,
 *"Asymptotic symmetry of solutions for reaction-diffusion equations via elliptic geometry"*
 (`arXiv:2409.05366v1`).

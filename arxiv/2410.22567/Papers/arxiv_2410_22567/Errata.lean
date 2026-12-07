@@ -9,8 +9,9 @@ https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathemati
 and proofs translated and formalized in Lean 4; no endorsement by the original authors is implied.
 See README.md. -/
 
+public import Papers.arxiv_2410_22567.DenselyScattered
 public import Papers.arxiv_2410_22567.LocalMetricTwist
-public import Papers.arxiv_2410_22567.QuadraticMaps
+public import TauCeti.MeasureTheory.OptimalTransport.Wasserstein.Basic
 
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.MeasureTheory.Constructions.Polish.Basic
@@ -18,6 +19,7 @@ import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 import Mathlib.MeasureTheory.Measure.OpenPos
+import Papers.arxiv_2410_22567.QuadraticMaps
 import TauCeti.MeasureTheory.OptimalTransport.Cost.Basic
 import TauCeti.MeasureTheory.OptimalTransport.Existence.Basic
 import TauCeti.MeasureTheory.OptimalTransport.GraphPlan.Basic
@@ -31,47 +33,50 @@ Timo Schultz,
 (`arXiv:2410.22567`, 2024):
 
 1. **Verified counterexamples for `README.md#formalization-notes`**:
-   - **Erratum 1 (`def:C1(Met)` strict inequality at `x' = x̄`)**: In the compiled text of
-     Definition `def:C1(Met)`, the second clause requires `< ε * d(x', x̄)` for all
-     `x' ∈ B_δ(x̄)`. Taking `x' = x̄` yields `0 < 0`, which is false for every cost function `c`
-     and every nonempty space `(X, d)`. We also verify that the repaired non-strict form (`≤` /
-     equivalently `<` for `x' ≠ x̄`) holds genuinely for `c(x, y) = (x - y)²` on `(ℝ, d)`.
-   - **Erratum 2 (`prop:doublingtoDS` global/local doubling on `supp(μ)` vs.
+   - **Erratum 1 (Definition 2.5, `def:C1(Met)` strict inequality at `x' = x̄`)**: In the compiled
+     text of Definition 2.5 (`def:C1(Met)`), the second clause requires `< ε * d(x', x̄)` for
+     all `x' ∈ B_δ(x̄)`. Taking `x' = x̄` yields `0 < 0`, which is false for every cost function
+     `c` and every nonempty space `(X, d)`. We also verify that the repaired non-strict form
+     (`≤` / equivalently `<` for `x' ≠ x̄`) holds genuinely for `c(x, y) = (x - y)²` on `(ℝ, d)`.
+   - **Erratum 2 (Proposition 3.3, `prop:doublingtoDS` global/local doubling on `supp(μ)` vs.
      `IsAsymptoticallyDoubling`)**: We exhibit a genuine probability measure `μ ≪ volume` on
      `(ℝ, d, volume)` whose density is a rapidly decaying step density on `(0, 1]` with
      `0 ∈ supp(μ)`, for which `μ (ball 0 (2 * r)) / μ (ball 0 r) → ∞` along `r = 2⁻ⁿ`. Thus `μ`
      is neither globally nor locally doubling on `supp(μ)`, whereas
      `isAsymptoticallyDoubling_of_ac_locallyDoubling` and
      `isDenselyScattered_of_ac_locallyDoubling` hold for this `μ`.
-   - **Erratum 3 (`def:denselyscattered` and `thm:NonBranch+ DenselyScattered -> !OTM` without
-     atomlessness)**: The Dirac mass `μ = Measure.dirac 0` on `ℝ` satisfies the literal
-     `IsDenselyScatteredOnSupport` predicate (doubling on `{0}` and cone density `1`), yet the
-     unique coupling `π = δ_0 × ((1/2) δ_(-1) + (1/2) δ_1)` is optimal for `sqDistCost` and is
-     not induced by a map.
+   - **Erratum 3 (Definition 3.2, `def:denselyscattered` and Theorem 3.8,
+     `thm:NonBranch+ DenselyScattered -> !OTM` without atomlessness)**: The Dirac mass
+     `μ = Measure.dirac 0` on `ℝ` satisfies the literal `IsDenselyScatteredOnSupport` predicate
+     (doubling on `{0}` and cone density `1`), yet the unique coupling
+     `π = δ_0 × ((1/2) δ_(-1) + (1/2) δ_1)` is optimal for `sqDistCost` and is not induced by
+     a map.
 
 2. **Joint intended-domain non-vacuity witnesses** for our main theorems:
    - `witness_main1_euclidean`: all hypotheses of `exists_unique_optimalPlan_and_map_of_lmtc`
-     (`thm:main1`) hold simultaneously on `EuclideanSpace ℝ (Fin 2)` with `volume`,
-     `c(x, y) = ‖x - y‖²`, and non-degenerate absolutely continuous probability measures on distinct
-     balls (`ball 0 1` and its translate by `(1, 0)`).
+     (Theorem 1.1 / Theorem 2.10, `thm:main1` / `thm: LMTC -> !OTM`) hold simultaneously on
+     `EuclideanSpace ℝ (Fin 2)` with `volume`, `c(x, y) = ‖x - y‖²`, and non-degenerate
+     absolutely continuous probability measures on distinct balls (`ball 0 1` and its translate
+     by `(1, 0)`).
    - `witness_main2_euclidean`: all hypotheses of
      `exists_unique_optimalPlan_and_map_of_nonbranching_denselyScattered_p2` and `cor:final`
-     (`thm:main2` and `cor:final`) hold simultaneously on `EuclideanSpace ℝ (Fin 2)` with
-     `volume`, `isLocallyUniformlyNonBranching_euclideanSpace 2`, and non-degenerate absolutely
-     continuous finite-second-moment probability measures on distinct balls.
+     (Theorem 1.2 / Corollary 3.10, `thm:main2` / `cor:final`) hold simultaneously on
+     `EuclideanSpace ℝ (Fin 2)` with `volume`, `isLocallyUniformlyNonBranching_euclideanSpace 2`,
+     and non-degenerate absolutely continuous finite-second-moment probability measures on distinct
+     balls.
 
 ## Main declarations
 
 In namespace `Papers.arxiv_2410_22567`:
 
-- `erratum_c1_strict_false`, `quadraticCostReal_c1_second`
+- `erratum_c1_strict_false`, `quadraticCostReal_c1_second`, `witness_pmtc_c1_real`
 - `rapidDecayMeasure`, `isProbabilityMeasure_rapidDecayMeasure`, `rapidDecayMeasure_ac_volume`,
   `zero_mem_support_rapidDecayMeasure`, `erratum_prop_doublingtoDS_not_doubling_on_support`
 - `erratum_dirac_denselyScatteredOnSupport`, `erratum_dirac_not_inducedByMap`
 - `witness_main1_euclidean`, `witness_main2_euclidean`
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -116,6 +121,119 @@ theorem quadraticCostReal_c1_second (x y : ℝ) {ε : ℝ} (hε : 0 < ε) :
   have h2y : |(2 : ℝ)| * |y - ybar| ≤ ε := by
     rw [abs_of_pos two_pos]; linarith
   exact mul_le_mul_of_nonneg_right h2y (abs_nonneg _)
+
+/-- **Joint non-vacuity witness for `SatisfiesPMTC`, `IsC1Cost`, and `satisfiesLMTC_of_pmtc_c1`**
+(Definition 2.3, Definition 2.5, and Proposition 2.7): on `(ℝ, |·|, volume)` with quadratic cost
+`c(x, y) = (x - y)²`, both `SatisfiesPMTC` and `IsC1Cost` (both clauses) hold simultaneously,
+yielding `SatisfiesLMTC`. -/
+theorem witness_pmtc_c1_real :
+    let c : ℝ × ℝ → ℝ := fun p ↦ (p.1 - p.2) ^ 2
+    (∀ p, 0 ≤ c p) ∧
+      SatisfiesPMTC (volume : Measure ℝ) (fun p ↦ ENNReal.ofReal (c p)) ∧
+      IsC1Cost (volume : Measure ℝ) c ∧
+      SatisfiesLMTC (volume : Measure ℝ) (fun p ↦ ENNReal.ofReal (c p)) := by
+  intro c
+  have hc_nn : ∀ p, 0 ≤ c p := fun p ↦ sq_nonneg _
+  have hmem_iff : ∀ {s ε x y z x' : ℝ} (hε : 0 < ε),
+      x' ∈ pmtcSet (fun p ↦ ENNReal.ofReal (c p)) s ε x y z ↔
+        x' ∈ ball x s ∧ 2 * (z - y) * (x' - x) + ε * |x' - x| < 0 := by
+    intro s ε x y z x' hε
+    rw [mem_pmtcSet_iff, Real.dist_eq]
+    refine and_congr_right fun _ ↦ ?_
+    have hεd : 0 ≤ ε * |x' - x| := mul_nonneg hε.le (abs_nonneg _)
+    rw [← ENNReal.ofReal_add (hc_nn _) (hc_nn _),
+      ← ENNReal.ofReal_add (add_nonneg (hc_nn _) (hc_nn _)) hεd,
+      ← ENNReal.ofReal_add (hc_nn _) (hc_nn _),
+      ENNReal.ofReal_lt_ofReal_iff_of_nonneg
+        (add_nonneg (add_nonneg (hc_nn _) (hc_nn _)) hεd)]
+    have halg : c (x', y) + c (x, z) - (c (x, y) + c (x', z)) = 2 * (z - y) * (x' - x) := by
+      dsimp only [c]; ring
+    constructor <;> intro h <;> linarith
+  have hlim_eq : ∀ (x y z : ℝ) {ε : ℝ} (hε : 0 < ε),
+      liminf (fun s : ℝ ↦
+        (volume : Measure ℝ) (pmtcSet (fun p ↦ ENNReal.ofReal (c p)) s ε x y z) /
+          (volume : Measure ℝ) (ball x s)) (𝓝[>] (0 : ℝ)) =
+        if ε < 2 * |z - y| then (2⁻¹ : ℝ≥0∞) else 0 := by
+    intro x y z ε hε
+    by_cases hlt : ε < 2 * |z - y|
+    · simp only [hlt, ↓reduceIte]
+      have hev : ∀ᶠ s : ℝ in 𝓝[>] (0 : ℝ),
+          (volume : Measure ℝ) (pmtcSet (fun p ↦ ENNReal.ofReal (c p)) s ε x y z) /
+            (volume : Measure ℝ) (ball x s) = 2⁻¹ := by
+        filter_upwards [self_mem_nhdsWithin] with s (hs : 0 < s)
+        have hvol_ball : (volume : Measure ℝ) (ball x s) = ENNReal.ofReal (2 * s) := by
+          rw [Real.ball_eq_Ioo, Real.volume_Ioo]; congr 1; ring
+        have hvol_set : (volume : Measure ℝ)
+            (pmtcSet (fun p ↦ ENNReal.ofReal (c p)) s ε x y z) = ENNReal.ofReal s := by
+          rcases lt_trichotomy y z with hyz | rfl | hzy
+          · have habs : |z - y| = z - y := abs_of_pos (sub_pos.mpr hyz)
+            have hset : pmtcSet (fun p ↦ ENNReal.ofReal (c p)) s ε x y z = Ioo (x - s) x := by
+              ext x'
+              rw [hmem_iff hε, Real.ball_eq_Ioo, mem_Ioo, mem_Ioo]
+              constructor
+              · rintro ⟨⟨hx1, _⟩, hineq⟩
+                refine ⟨hx1, ?_⟩
+                by_contra hle
+                push Not at hle
+                rw [abs_of_nonneg (sub_nonneg.mpr hle)] at hineq
+                nlinarith [sub_nonneg.mpr hle, sub_pos.mpr hyz]
+              · rintro ⟨hx1, hx2⟩
+                refine ⟨⟨hx1, by linarith⟩, ?_⟩
+                rw [abs_of_neg (sub_neg.mpr hx2)]
+                nlinarith [sub_pos.mpr (sub_pos.mpr hx2)]
+            rw [hset, Real.volume_Ioo]; congr 1; ring
+          · exfalso; simp only [sub_self, abs_zero, mul_zero] at hlt; linarith
+          · have habs : |z - y| = y - z := by rw [abs_sub_comm, abs_of_pos (sub_pos.mpr hzy)]
+            have hset : pmtcSet (fun p ↦ ENNReal.ofReal (c p)) s ε x y z = Ioo x (x + s) := by
+              ext x'
+              rw [hmem_iff hε, Real.ball_eq_Ioo, mem_Ioo, mem_Ioo]
+              constructor
+              · rintro ⟨⟨_, hx2⟩, hineq⟩
+                refine ⟨?_, hx2⟩
+                by_contra hle
+                push Not at hle
+                rw [abs_of_nonpos (sub_nonpos.mpr hle)] at hineq
+                nlinarith [sub_nonpos.mpr hle, sub_pos.mpr hzy]
+              · rintro ⟨hx1, hx2⟩
+                refine ⟨⟨by linarith, hx2⟩, ?_⟩
+                rw [abs_of_pos (sub_pos.mpr hx1)]
+                nlinarith [sub_pos.mpr hx1]
+            rw [hset, Real.volume_Ioo]; congr 1; ring
+        have hs_pos : (0 : ℝ≥0∞) < ENNReal.ofReal s := ENNReal.ofReal_pos.mpr hs
+        have h2s_eq : ENNReal.ofReal (2 * s) = 2 * ENNReal.ofReal s := by
+          rw [ENNReal.ofReal_mul (by norm_num), ENNReal.ofReal_ofNat]
+        rw [hvol_set, hvol_ball, h2s_eq, ENNReal.div_eq_inv_mul,
+          ENNReal.mul_inv (Or.inl two_ne_zero) (Or.inl ENNReal.ofNat_ne_top),
+          mul_assoc, ENNReal.inv_mul_cancel hs_pos.ne' ENNReal.ofReal_ne_top, mul_one]
+      exact (liminf_congr hev).trans (liminf_const _)
+    · simp only [hlt, ↓reduceIte]
+      have hge : 2 * |z - y| ≤ ε := not_lt.mp hlt
+      have hemp : ∀ s : ℝ, pmtcSet (fun p ↦ ENNReal.ofReal (c p)) s ε x y z = ∅ := fun s ↦ by
+        rw [eq_empty_iff_forall_notMem]
+        intro x' hx'
+        rw [hmem_iff hε] at hx'
+        have hneg : -(2 * |z - y| * |x' - x|) ≤ 2 * (z - y) * (x' - x) := by
+          have := neg_abs_le (2 * (z - y) * (x' - x))
+          rwa [abs_mul, abs_mul, abs_of_pos two_pos] at this
+        nlinarith [abs_nonneg (x' - x)]
+      simp [hemp]
+  have hpmtc : SatisfiesPMTC (volume : Measure ℝ) (fun p ↦ ENNReal.ofReal (c p)) := by
+    intro x y z hyz
+    have hε : 0 < |z - y| := abs_sub_pos.mpr hyz.symm
+    refine ⟨|z - y|, hε, ?_⟩
+    rw [hlim_eq x y z hε]
+    simp only [show |z - y| < 2 * |z - y| by linarith, ↓reduceIte]
+    norm_num
+  have hc1 : IsC1Cost (volume : Measure ℝ) c := by
+    refine ⟨fun y z ε hε ↦ ?_, fun x y ε hε ↦ quadraticCostReal_c1_second x y hε⟩
+    have hfun : (fun x : ℝ ↦ liminf (fun s : ℝ ↦
+        (volume : Measure ℝ) (pmtcSet (fun p ↦ ENNReal.ofReal (c p)) s ε x y z) /
+          (volume : Measure ℝ) (ball x s)) (𝓝[>] (0 : ℝ))) =
+        fun _ : ℝ ↦ if ε < 2 * |z - y| then (2⁻¹ : ℝ≥0∞) else 0 := by
+      ext x; exact hlim_eq x y z hε
+    rw [hfun]
+    exact continuous_const
+  exact ⟨hc_nn, hpmtc, hc1, satisfiesLMTC_of_pmtc_c1 hc_nn hpmtc hc1⟩
 
 end ErratumC1
 
@@ -168,8 +286,13 @@ theorem measurable_rapidDecayWeight : Measurable rapidDecayWeight := by
     Measurable.ite measurableSet_Ioc measurable_const measurable_const
 
 /-- Total `volume`-mass of `rapidDecayWeight` on `ℝ`. -/
+@[expose]
 def rapidDecayTotalMass : ℝ≥0∞ :=
   ∫⁻ x, rapidDecayWeight x ∂(volume : Measure ℝ)
+
+/-- Definitional unfolding of `rapidDecayTotalMass`. -/
+theorem rapidDecayTotalMass_def :
+    rapidDecayTotalMass = ∫⁻ x, rapidDecayWeight x ∂(volume : Measure ℝ) := rfl
 
 private lemma rapidDecayTotalMass_pos : 0 < rapidDecayTotalMass := by
   have hpos_int : (0 : ℝ≥0∞) < ∫⁻ x in Ioc ((2 : ℝ)⁻¹ ^ (0 + 1)) ((2 : ℝ)⁻¹ ^ 0),
@@ -213,8 +336,15 @@ private lemma rapidDecayTotalMass_lt_top : rapidDecayTotalMass < ∞ := by
 
 /-- Normalized probability measure `μ ≪ volume` on `ℝ` with density
 `rapidDecayTotalMass⁻¹ * rapidDecayWeight`. -/
+@[expose]
 def rapidDecayMeasure : Measure ℝ :=
   (volume : Measure ℝ).withDensity (fun x ↦ rapidDecayTotalMass⁻¹ * rapidDecayWeight x)
+
+/-- Definitional unfolding of `rapidDecayMeasure`. -/
+theorem rapidDecayMeasure_def :
+    rapidDecayMeasure =
+      (volume : Measure ℝ).withDensity (fun x ↦ rapidDecayTotalMass⁻¹ * rapidDecayWeight x) :=
+  rfl
 
 instance isProbabilityMeasure_rapidDecayMeasure : IsProbabilityMeasure rapidDecayMeasure := by
   refine ⟨?_⟩

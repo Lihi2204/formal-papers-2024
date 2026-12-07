@@ -16,11 +16,11 @@ public import PaperLib.Probability.StochasticApproximation.RandomizedStopping
 public import Papers.arxiv_2411_11747.GaussianDifferentiation
 public import Papers.arxiv_2411_11747.GaussianMoments
 public import Papers.arxiv_2411_11747.SmoothingProperties
+public import Mathlib.Probability.ProductMeasure
 
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Probability.Independence.InfinitePi
 import Mathlib.Probability.Independence.Integration
-public import Mathlib.Probability.ProductMeasure
 
 /-!
 # Anisotropic Gaussian Smoothing Stochastic Gradient Descent (AGS-SGD)
@@ -42,12 +42,12 @@ Gradient Descent (AGS-SGD) on `EuclideanSpace ℝ (Fin d)`.
   linearity `f_S(x) = K⁻¹ ∑_k f_{k, S}(x)` and gradient counterpart under bounded component
   gradients.
 * `Papers.arxiv_2411_11747.agssgdIter`: recursive stochastic iterate sequence `x_t` of AGS-SGD
-  (Algorithm `\ref{alg:agssgd}`).
+  (Algorithm 2, `main.tex:489`).
 * `Papers.arxiv_2411_11747.agssgd_weighted_sum_grad_sq_le`,
   `Papers.arxiv_2411_11747.agssgd_convergence`: step-weighted expected squared smoothed
   gradient bound and variable-step convergence rate.
 * `Papers.arxiv_2411_11747.agssgd_paper_unsquared_lam_counterexample`: concrete counterexample
-  refuting the un-squared second-moment bound `≤ lam` in `\label{thm:GSSGD}`.
+  refuting the un-squared second-moment bound `≤ lam` in Theorem 4.1 (`main.tex:512-528`).
 * `Papers.arxiv_2411_11747.agssgd_witness`: concrete `K = 2` non-quadratic finite-sum
   intended-domain non-vacuity witness on `EuclideanSpace ℝ (Fin 2)`.
 
@@ -58,17 +58,16 @@ Appendix C:
 
 * Section 2 finite-sum smoothing identity `f_S(x) = 𝔼[f_{k, S}(x)]`: `gaussianSmooth_finAvg`,
   `gaussianSmoothGrad_finAvg_of_bounded_grad`.
-* `\label{alg:agssgd}`: `agssgdIter`.
-* `\label{thm:GSSGD}`: `agssgd_weighted_sum_grad_sq_le`, `agssgd_convergence`,
+* Algorithm 2 (`main.tex:489`): `agssgdIter`.
+* Theorem 4.1 (`main.tex:512`): `agssgd_weighted_sum_grad_sq_le`, `agssgd_convergence`,
   `agssgd_paper_unsquared_lam_counterexample`.
 
 ## Formalization Notes
 
-* In `\label{thm:GSSGD}`, the second-moment assumption is stated with `lam ^ 2` matching
-  Appendix C (`\mathbb{E}[\|\nabla f_{k,\Sigma}\|^2] \le 2\lambda^2 + \dots`) rather than the
-  un-squared `\lambda` in the theorem display (refuted by
-  `agssgd_paper_unsquared_lam_counterexample`), and zero-padded initial smoothing matrix `S₀ = 0`
-  is made explicit in `B (S0 (t + 1)) (S0 t)`.
+* In Theorem 4.1 (`main.tex:512-528`), the second-moment assumption is stated with `lam ^ 2`
+  matching Appendix C (`main.tex:1485`, `𝔼[‖∇ f_{k,Σ}‖²] ≤ 2 λ² + ...`) rather than the
+  un-squared `λ` in the theorem display (refuted by `agssgd_paper_unsquared_lam_counterexample`),
+  and zero-padded initial smoothing matrix `S₀ = 0` is made explicit in `B (S0 (t + 1)) (S0 t)`.
 -/
 
 public section
@@ -85,6 +84,12 @@ section SampleMeasure
 /-- Canonical i.i.d. uniform product probability measure on `ℕ → Fin K` for `1 ≤ K`. -/
 def unifSampleMeasure (K : ℕ) (hK : 1 ≤ K) : Measure (ℕ → Fin K) :=
   Measure.infinitePi fun _ ↦ ProbabilityTheory.uniformFinMeasure K hK
+
+/-- Definitional equation for `unifSampleMeasure`. -/
+theorem unifSampleMeasure_def (K : ℕ) (hK : 1 ≤ K) :
+    unifSampleMeasure K hK =
+      Measure.infinitePi fun _ ↦ ProbabilityTheory.uniformFinMeasure K hK := by
+  rfl
 
 instance instIsProbabilityMeasureUnifSampleMeasure (K : ℕ) (hK : 1 ≤ K) :
     IsProbabilityMeasure (unifSampleMeasure K hK) := by

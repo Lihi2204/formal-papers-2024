@@ -90,9 +90,9 @@ privacy under standard Lean axioms:
 ## Source correspondence
 
 Corresponds to `arXiv:2409.09558v2` (`ht.tex`):
-- `\label{axiom:ht}` (`ht.tex:40–50`) — `IsMetricDiffPrivate`, `IsMetricDiffPrivate.mono`,
+- Axiom 1 (`ht.tex:40–50`) — `IsMetricDiffPrivate`, `IsMetricDiffPrivate.mono`,
   `isMetricDiffPrivate_const`.
-- `\label{axim}` (`ht.tex:57–68`) — `IsPostProcessingInvariant`,
+- Axiom 2 (`ht.tex:57–68`) — `IsPostProcessingInvariant`,
   `IsMetricDiffPrivate.comp_markovKernel`, `IsMetricDiffPrivate.map`, `tvDist_comp_le`,
   `isPostProcessingInvariant_tvDist`, `isPostProcessingInvariant_renyiDiv`,
   `isPostProcessingInvariant_maxDiv`, `isPostProcessingInvariant_klDiv`,
@@ -100,9 +100,9 @@ Corresponds to `arXiv:2409.09558v2` (`ht.tex`):
 - `ht.tex:69` (Wasserstein affine-scaling counterexample) —
   `wassersteinEDist_affine_gt_of_one_lt`, `wassersteinEDist_scale_gt_of_one_lt`,
   `not_wassersteinEDist_postProcessing`.
-- `\label{thm:blackwell}` (`ht.tex:173–179`) — `tradeOff_le_iff_exists_markovKernel`,
+- Theorem 4 (`ht.tex:173–179`) — `tradeOff_le_iff_exists_markovKernel`,
   `tradeOff_eq_iff_exists_markovKernel_both`.
-- `\label{thm:full}` and `\label{eq:represent}` (`ht.tex:84–100, 186–198`) —
+- Theorem 3 and Eq. (2.3) (`ht.tex:84–100, 186–198`) —
   `le_of_isPostProcessingInvariant_of_tradeOff_le`,
   `eq_of_isPostProcessingInvariant_of_tradeOff_eq`, `canonicalDPLink`,
   `eq_canonicalDPLink_tradeOff`, `canonicalDPLink_le_of_le`,

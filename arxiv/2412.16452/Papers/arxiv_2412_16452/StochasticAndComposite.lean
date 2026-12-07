@@ -35,9 +35,9 @@ Bates, and Wainwright (`arXiv:2412.16452v1`):
    differences (`pointwiseUtilityGain`, `compositeUtilityGain`, `compositeApprovalUtilityGain`),
    the zero within-regime covariance condition (`HasUncorrelatedRegimeGain`), denial utility loss
    (`denyUtilityLoss`), and the sharp known-`β` upper-bound formula (`knownBetaBound`).
-3. The linear participation decomposition (`expectedOptInUtility_mixturePrior`, Equations `(34a)`,
-   `(35)`, `(36a)`, `(36b)`), positive approval probability from opt-in, and the Bayes' rule
-   curve `fdrCurve` (`EqnFDRPhi` `(38a)` and `EqnMonotonePhi` `(38b)`).
+3. The linear participation decomposition (`expectedOptInUtility_mixturePrior`, Equations `(22a)`,
+   `(23)`, `(24a)`, `(24b)`), positive approval probability from opt-in, and the Bayes' rule
+   curve `fdrCurve` (Equations `(26a)` and `(26b)`).
 
 ## Main declarations
 
@@ -56,7 +56,7 @@ Bates, and Wainwright (`arXiv:2412.16452v1`):
 
 ## Source correspondence
 
-* `main.tex:838-891` (`\label{EqnDefnCompositePower}`, utility differences):
+* `main.tex:838-891` (Equation `(11a)`, utility differences):
   `compositeApprovalProb`, `pointwiseUtilityGain`, `compositeUtilityGain`, `denyUtilityLoss`,
   `knownBetaBound`.
 * `main.tex:1906-2022`:

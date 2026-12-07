@@ -18,7 +18,7 @@ public import Papers.arxiv_2403_18956.RankCondition
 This module formalizes the linearized discretized power-grid swing-equation benchmark from Section
 5.1 of Lauren Conger, Yiheng Lin, Adam Wierman, and Eric Mazumdar, *Characterizing Controllability
 and Observability for Systems with Locality, Communication, and Actuation Constraints*
-(`arXiv:2403.18956v1`), together with concrete intended-domain witnesses and compiling
+(`arXiv:2403.18956v2`), together with concrete intended-domain witnesses and compiling
 counterexamples for the errata documented in `README.md#formalization-notes`:
 
 1. **Linearized discretized swing equations on networked grids**:
@@ -58,7 +58,7 @@ counterexamples for the errata documented in `README.md#formalization-notes`:
 
 ## Source correspondence
 
-Formalizes `output.tex` (`arXiv:2403.18956v1`):
+Formalizes `output.tex` (`arXiv:2403.18956v2`):
 - Section 5.1: `swingDiagBlock`, `swingOffDiagBlock`,
   `swingActuatorBlock`, `swingStateMatrix`, `swingInputMatrix`, `gridAdj`, `paperGridDimX`,
   `paperGridDimU`, `paperGridStep`, `paperGridHorizon`,

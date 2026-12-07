@@ -33,17 +33,17 @@ comparison theorem relating strong duality for `(P)–(D_L)` to strong duality f
 ## Source correspondence
 
 Read against `Lagrange_duality_DCproblems.tex`
-(`\label{sec:Comp_DL1}`, lines 764–848):
+(Section 5, lines 764–848):
 
-* `\eqref{eq:Set Omegapp}`: `standardLagrangeOmega`, `standardLagrangeRaySet`.
-* `\label{prop:Zero_DG2}`: `standardLagrangeRaySet_subset_epigraph`,
+* Eq. (16): `standardLagrangeOmega`, `standardLagrangeRaySet`.
+* Proposition 5.1: `standardLagrangeRaySet_subset_epigraph`,
   `hasLagrangeZeroDualityGap_iff_ePrimeConvexSetHull_eq`, `hasLagrangeStrongDuality_iff_eq`.
-* `\label{thm:SD_mixed}` (`\eqref{eq:problemPe}`):
+* Theorem 5.2 (Eq. (17)):
   `hasLagrangeStrongDuality_of_hasCConjLagrangeStrongDuality_of_raySet_eq`,
   `hasLagrangeStrongDuality_iff_hasCConjLagrangeStrongDuality_and_raySet_eq`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -84,6 +84,7 @@ variable {X T : Type*}
 /-- The multiplier value-level set
 `Ω = {β : ℝ | ∃ lam : T →₀ NNReal, ∀ x ∈ dom g, -(β : EReal) ≤ (f + lam h - g)(x)}`
 associated with the standard Lagrange dual `(D_L)`. -/
+@[expose]
 def standardLagrangeOmega (f g : X → EReal) (h : T → X → EReal) : Set ℝ :=
   {β : ℝ | ∃ lam : T →₀ NNReal,
     ∀ x ∈ {x | g x ≠ ⊤}, -(β : EReal) ≤ primalObj f g x + lagrangeTerm h lam x}
@@ -126,6 +127,7 @@ variable [TopologicalSpace X] [AddCommGroup X] [Module ℝ X]
 /-- The dual ray set
 `Ω' = {(0, 0, δ, β) : δ > 0 ∧ β ∈ standardLagrangeOmega f g h}` in
 `(StrongDual ℝ X × StrongDual ℝ X × ℝ) × ℝ`. -/
+@[expose]
 def standardLagrangeRaySet (f g : X → EReal) (h : T → X → EReal) :
     Set ((StrongDual ℝ X × StrongDual ℝ X × ℝ) × ℝ) :=
   {p | p.1.1 = 0 ∧ p.1.2.1 = 0 ∧ 0 < p.1.2.2 ∧ p.2 ∈ standardLagrangeOmega f g h}
@@ -427,7 +429,7 @@ variable {X T : Type*} [TopologicalSpace X] [AddCommGroup X] [Module ℝ X]
 
 /-- **Unconditional implication `(ii) ⇒ (i)` in Theorem 5.2**: strong duality for `(P)–(D̄_L)`
 together with `standardLagrangeRaySet f g h = lagrangeConjRaySet f g h` implies strong duality for
-`(P)–(D_L)` without requiring the epigraphical regularity hypothesis `\eqref{eq:problemPe}`. -/
+`(P)–(D_L)` without requiring the epigraphical regularity hypothesis Eq. (17). -/
 theorem hasLagrangeStrongDuality_of_hasCConjLagrangeStrongDuality_of_raySet_eq
     {f g : X → EReal} {h : T → X → EReal} (hdom : ∀ x, f x ≠ ⊤ → g x ≠ ⊤)
     (hh_bot : ∀ t x, h t x ≠ ⊥) (hg_ex : ∃ x, g x ≠ ⊤) (hP_top : primalVal f g h ≠ ⊤)

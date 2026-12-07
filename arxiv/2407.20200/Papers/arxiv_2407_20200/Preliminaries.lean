@@ -61,27 +61,26 @@ and `PaperLib` carriers:
 
 ## Source correspondence
 
-Corresponds to `output.tex`, Section :
+Corresponds to `output.tex`, Section 2:
 - Section 2.1.1 (unscaled & scaled monomial lifts `x^{[d]}`, induced matrix `A^{[d]}`,
-  ): `HomIndex`, `monomialLift`, `scaledMonomialLift`, `scaleDiag`,
+  Eq. (1)): `HomIndex`, `monomialLift`, `scaledMonomialLift`, `scaleDiag`,
   `inducedMatrix`, `inducedMatrix_mulVec_monomialLift`, `eval_linearSubst_eq_dotProduct`.
-- Section 2.1.2 (SOS & Gram matrices, ,
-  ): `homGramPoly`, `eval_homGramPoly`,
-  `linearSubst_homGramPoly`, `posSemidef_congr_inducedMatrix`, `IsHomogeneousSOS`,
+- Section 2.1.2 (SOS & Gram matrices, Eq. (2), Eq. (3)):
+  `homGramPoly`, `eval_homGramPoly`, `linearSubst_homGramPoly`,
+  `posSemidef_congr_inducedMatrix`, `IsHomogeneousSOS`,
   `isHomogeneousSOS_iff_exists_posSemidef`, `isSumSq_iff_isHomogeneousSOS`.
 - Section 2.2.1 (Harmonic decomposition & orthogonal invariance): `harmonicComponentSpace`,
   `harmonic_decomposition_even_degree`, `orthogonalGroup_mem_harmonicSubmodule`.
 
 ## Formalization Notes
 
-In `output.tex:56`, `p(A x)` is written as
+In Eq. (1) (`output.tex:56`), `p(A x)` is written as
 `vᵀ A^{[d]ᵀ} x^{[d]} = (A^{[d]} v)ᵀ x^{[d]}` where `A^{[d]} x^{[d]} = (A x)^{[d]}`; the
 transposed matrix acting on coefficients is `A^{[d]ᵀ} v`, as proved in
-`eval_linearSubst_eq_dotProduct` (whereas `A^{[d]ᵀ} Q A^{[d]}` in
- is exact).
+`eval_linearSubst_eq_dotProduct` (whereas `A^{[d]ᵀ} Q A^{[d]}` in Eq. (3) is exact).
 -/
 
-@[expose] public section
+public section
 
 open MvPolynomial Matrix
 open scoped BigOperators
@@ -111,7 +110,7 @@ theorem card_homIndex (n d : ℕ) : Fintype.card (HomIndex n d) = n.multichoose 
   rfl
 
 /-- The unscaled monomial lift `x^{[d]} : HomIndex n d → ℝ` sending `α` to `∏ i, x i ^ α i`. -/
-noncomputable def monomialLift (n d : ℕ) (x : Fin n → ℝ) : HomIndex n d → ℝ :=
+@[expose] noncomputable def monomialLift (n d : ℕ) (x : Fin n → ℝ) : HomIndex n d → ℝ :=
   fun α ↦ ∏ i : Fin n, x i ^ α.1 i
 
 /-- Definitional formula for `monomialLift`. -/
@@ -137,7 +136,7 @@ theorem monomialLift_mul_monomialLift {n d₁ d₂ : ℕ} (x : Fin n → ℝ)
 
 /-- The scaled monomial lift `\tilde{x}^{[d]}` whose `α`-entry is `√(α!) * x^α`, where
 `α! = Finsupp.multinomial α` is the multinomial coefficient `(∑ᵢ αᵢ)! / ∏ᵢ (αᵢ!)`. -/
-noncomputable def scaledMonomialLift (n d : ℕ) (x : Fin n → ℝ) : HomIndex n d → ℝ :=
+@[expose] noncomputable def scaledMonomialLift (n d : ℕ) (x : Fin n → ℝ) : HomIndex n d → ℝ :=
   fun α ↦ Real.sqrt (Finsupp.multinomial α.1 : ℝ) * monomialLift n d x α
 
 /-- Definitional formula for `scaledMonomialLift`. -/
@@ -152,7 +151,7 @@ theorem scaledMonomialLift_def (n d : ℕ) (x : Fin n → ℝ) :
 
 /-- The diagonal conversion matrix `D` with diagonal entries `√(α!)` relating the unscaled and
 scaled monomial bases. -/
-noncomputable def scaleDiag (n d : ℕ) : Matrix (HomIndex n d) (HomIndex n d) ℝ :=
+@[expose] noncomputable def scaleDiag (n d : ℕ) : Matrix (HomIndex n d) (HomIndex n d) ℝ :=
   diagonal fun α ↦ Real.sqrt (Finsupp.multinomial α.1 : ℝ)
 
 /-- Definitional formula for `scaleDiag`. -/
@@ -173,8 +172,12 @@ theorem scaleDiag_diag_pos (n d : ℕ) (α : HomIndex n d) :
   exact_mod_cast Nat.multinomial_pos (s := α.1.support) (f := α.1)
 
 /-- The inverse diagonal scaling matrix with diagonal entries `(√(α!))⁻¹`. -/
-noncomputable def scaleDiagInv (n d : ℕ) : Matrix (HomIndex n d) (HomIndex n d) ℝ :=
+@[expose] noncomputable def scaleDiagInv (n d : ℕ) : Matrix (HomIndex n d) (HomIndex n d) ℝ :=
   diagonal fun α ↦ (Real.sqrt (Finsupp.multinomial α.1 : ℝ))⁻¹
+
+/-- Definitional formula for `scaleDiagInv`. -/
+theorem scaleDiagInv_def (n d : ℕ) :
+    scaleDiagInv n d = diagonal fun α ↦ (Real.sqrt (Finsupp.multinomial α.1 : ℝ))⁻¹ := rfl
 
 /-- `scaleDiag n d * scaleDiagInv n d = 1`. -/
 theorem scaleDiag_mul_scaleDiagInv (n d : ℕ) :
@@ -200,7 +203,7 @@ theorem scaleDiagInv_mul_scaleDiag (n d : ℕ) :
 
 /-- The induced matrix `A^{[d]}` of an `n × n` matrix `A` on `HomIndex n d` in the unscaled
 monomial basis, defined so that `A^{[d]} x^{[d]} = (A x)^{[d]}` for all `x ∈ ℝⁿ`. -/
-noncomputable def inducedMatrix (n d : ℕ) (A : Matrix (Fin n) (Fin n) ℝ) :
+@[expose] noncomputable def inducedMatrix (n d : ℕ) (A : Matrix (Fin n) (Fin n) ℝ) :
     Matrix (HomIndex n d) (HomIndex n d) ℝ :=
   Matrix.of fun α β ↦ (linearSubst A (monomial α.1 (1 : ℝ))).coeff β.1
 
@@ -291,9 +294,13 @@ theorem inducedMatrix_mul (n d : ℕ) (A B : Matrix (Fin n) (Fin n) ℝ) :
   simp only [map_sum, map_mul, algHom_C, algebraMap_eq, coeff_sum, coeff_C_mul]
 
 /-- The induced matrix `\tilde{A}^{[d]} = D A^{[d]} D⁻¹` in the scaled monomial basis. -/
-noncomputable def scaledInducedMatrix (n d : ℕ) (A : Matrix (Fin n) (Fin n) ℝ) :
+@[expose] noncomputable def scaledInducedMatrix (n d : ℕ) (A : Matrix (Fin n) (Fin n) ℝ) :
     Matrix (HomIndex n d) (HomIndex n d) ℝ :=
   scaleDiag n d * inducedMatrix n d A * scaleDiagInv n d
+
+/-- Definitional formula for `scaledInducedMatrix`. -/
+theorem scaledInducedMatrix_def (n d : ℕ) (A : Matrix (Fin n) (Fin n) ℝ) :
+    scaledInducedMatrix n d A = scaleDiag n d * inducedMatrix n d A * scaleDiagInv n d := rfl
 
 /-- Lifting compatibility in the scaled monomial basis: `\tilde{A}^{[d]} \tilde{x}^{[d]} =
 \tilde{(A x)}^{[d]}`. -/
@@ -313,7 +320,7 @@ section HomogeneousGram
 
 /-- The degree-`2d` homogeneous polynomial `∑ α β, Q α β * X^(α + β)` represented by a Gram
 matrix `Q : Matrix (HomIndex n d) (HomIndex n d) ℝ` in the unscaled monomial basis. -/
-noncomputable def homGramPoly {n d : ℕ}
+@[expose] noncomputable def homGramPoly {n d : ℕ}
     (Q : Matrix (HomIndex n d) (HomIndex n d) ℝ) : MvPolynomial (Fin n) ℝ :=
   ∑ α : HomIndex n d, ∑ β : HomIndex n d, C (Q α β) * monomial (α.1 + β.1) 1
 
@@ -465,7 +472,7 @@ theorem posSemidef_congr_inducedMatrix {n d : ℕ} (A : Matrix (Fin n) (Fin n) �
 
 /-- A homogeneous polynomial `p` of degree `2d` in `n` variables is a *homogeneous sum of squares*
 if `p = ∑ j, (q j)^2` for finitely many degree-`d` homogeneous polynomials `q j`. -/
-def IsHomogeneousSOS (n d : ℕ) (p : MvPolynomial (Fin n) ℝ) : Prop :=
+@[expose] def IsHomogeneousSOS (n d : ℕ) (p : MvPolynomial (Fin n) ℝ) : Prop :=
   ∃ (J : ℕ) (q : Fin J → MvPolynomial (Fin n) ℝ),
     (∀ j, (q j).IsHomogeneous d) ∧ p = ∑ j, q j ^ 2
 
@@ -703,13 +710,20 @@ section HarmonicDecomposition
 
 /-- The `j`-th harmonic component subspace `H_{n, 2j} ‖x‖^{2(d - j)}` inside `F(n, 2d)`
 (`j ≤ d`). -/
-noncomputable def harmonicComponentSpace (n d j : ℕ) : Submodule ℝ (MvPolynomial (Fin n) ℝ) :=
+@[expose] noncomputable def harmonicComponentSpace (n d j : ℕ) :
+    Submodule ℝ (MvPolynomial (Fin n) ℝ) :=
   (harmonicSubmodule (Fin n) ℝ (2 * j)).map
     (LinearMap.mulLeft ℝ (normSq (Fin n) ℝ ^ (d - j)))
 
+/-- Definitional formula for `harmonicComponentSpace`. -/
+theorem harmonicComponentSpace_def (n d j : ℕ) :
+    harmonicComponentSpace n d j =
+      (harmonicSubmodule (Fin n) ℝ (2 * j)).map
+        (LinearMap.mulLeft ℝ (normSq (Fin n) ℝ ^ (d - j))) := rfl
+
 /-- **Harmonic decomposition of even-degree forms** (Section 2.2.1): every homogeneous form
 `p ∈ F(n, 2d)` decomposes as a sum `∑_{j ≤ d} p_{2j} ‖x‖^{2(d - j)}` with `p_{2j} ∈ H_{n, 2j}`. -/
-theorem harmonic_decomposition_even_degree (n d : ℕ) [NeZero n] :
+theorem harmonic_decomposition_even_degree (n d : ℕ) :
     homogeneousSubmodule (Fin n) ℝ (2 * d) =
       ⨆ j ≤ d, harmonicComponentSpace n d j := by
   have hdec := homogeneousSubmodule_eq_iSup_map_mulLeft_normSq_pow
@@ -730,9 +744,14 @@ theorem harmonic_decomposition_even_degree (n d : ℕ) [NeZero n] :
 the action `(g • p)(x) = p(g⁻¹ x)` leaves `H_{n, k}` invariant. -/
 theorem orthogonalGroup_mem_harmonicSubmodule (n k : ℕ) (g : orthogonalGroup (Fin n) ℝ)
     {p : MvPolynomial (Fin n) ℝ} (hp : p ∈ harmonicSubmodule (Fin n) ℝ k) :
-    (harmonicRep (Fin n) ℝ k g ⟨p, hp⟩ : MvPolynomial (Fin n) ℝ) ∈
-      harmonicSubmodule (Fin n) ℝ k :=
-  (harmonicRep (Fin n) ℝ k g ⟨p, hp⟩).2
+    linearSubst (g⁻¹ : Matrix (Fin n) (Fin n) ℝ) p ∈ harmonicSubmodule (Fin n) ℝ k := by
+  have hg : (g : Matrix (Fin n) (Fin n) ℝ) * (g : Matrix (Fin n) (Fin n) ℝ)ᵀ = 1 :=
+    (mem_orthogonalGroup_iff (Fin n) ℝ).mp g.2
+  have hinv : (g⁻¹ : Matrix (Fin n) (Fin n) ℝ) = (g : Matrix (Fin n) (Fin n) ℝ)ᵀ :=
+    Matrix.inv_eq_right_inv hg
+  rw [hinv]
+  exact linearSubst_mem_harmonicSubmodule
+    (by simpa [transpose_transpose] using mul_eq_one_comm.mp hg) hp
 
 end HarmonicDecomposition
 

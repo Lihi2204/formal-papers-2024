@@ -20,7 +20,7 @@ import TauCeti.Analysis.Convex.EffectiveDomain
 Boundary functional $J$ with effective domain formula, $C^1$ potential functional $\mathcal{F}$,
 and the Szulkin energy functional $\mathcal{E} = \Psi + J + \mathcal{F}$ with critical points
 and Palais–Smale sequences for Petru Jebelean, *Potential systems with singular $\phi$-Laplacian*,
-`arXiv:2406.09090v1` (`main.tex`, Section 3). All declarations are
+`arXiv:2406.09090v2` (`main.tex`, Section 3). All declarations are
 proved under standard Lean axioms.
 
 ## Source correspondence

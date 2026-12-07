@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. R. Mane, "Solutions for $k$-generalized
-   Fibonacci numbers using Fuss-Catalan numbers", arXiv:2410.07922 (v1),
-   https://arxiv.org/abs/2410.07922v1. Original paper copyright (c) 2025 the author(s), licensed
+   Fibonacci numbers using Fuss-Catalan numbers", arXiv:2410.07922 (v4),
+   https://arxiv.org/abs/2410.07922v4. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ import Mathlib.Analysis.Normed.Algebra.Exponential
 
 This module develops the algebraic and generating-series foundations of Sections 1–2 of
 S. R. Mane, *Solutions for $k$-generalized Fibonacci numbers using Fuss-Catalan numbers*
-(`arXiv:2410.07922v1`), under standard Lean axioms:
+(`arXiv:2410.07922v4`), under standard Lean axioms:
 
 * Two-sided recurrence `fibSeqInt_add_order` for `fibSeqInt`.
 * Bernoulli success-run waiting-time recurrence bridge at $p = 1/2$:
@@ -614,7 +614,7 @@ theorem separable_bernoulliRunRecurrence {k : ℕ} (hk : 2 ≤ k) {p : ℝ} (hp0
 /-! ### 4. Fuss-Catalan identities and Proposition 2.1 -/
 
 /-- Identity $b_n = -A_n(1 + 1/k, -1)$ for all $n \ge 1$ and $k \in \mathbb{N}$
-(eq. (2.6) of `arXiv:2410.07922v1`). -/
+(eq. (2.6) of `arXiv:2410.07922v4`). -/
 theorem fussCatalanCoeff_eq_neg_fussCatalanNum {n k : ℕ} (hn : 1 ≤ n) :
     fussCatalanCoeff n k = -fussCatalanNum n (1 + 1 / (k : ℝ)) (-1) := by
   rw [fussCatalanCoeff_def, fussCatalanNum_def, ← Nat.sub_add_cancel hn,
@@ -660,7 +660,7 @@ theorem fussCatalanNum_nat_one (k m : ℕ) :
   field_simp [hm_ne, hkm_ne, hkm1_ne]
 
 /-- Binomial simplification of $b_{mk}$ for $m \ge 1$ and $k \ge 1$:
-$b_{mk} = \frac{1}{mk} \binom{(k+1)m - 2}{m - 1}$ (Proposition 2.1 of `arXiv:2410.07922v1`). -/
+$b_{mk} = \frac{1}{mk} \binom{(k+1)m - 2}{m - 1}$ (Proposition 2.1 of `arXiv:2410.07922v4`). -/
 theorem fussCatalanCoeff_mul_eq_choose {m k : ℕ} (hm : 1 ≤ m) (hk : 1 ≤ k) :
     fussCatalanCoeff (m * k) k =
       (Nat.choose ((k + 1) * m - 2) (m - 1) : ℝ) / ((m * k : ℕ) : ℝ) := by
@@ -715,7 +715,7 @@ theorem fussCatalanCoeff_mul_eq_choose {m k : ℕ} (hm : 1 ≤ m) (hk : 1 ≤ k)
   have hne3 : ((m * k : ℕ) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
   field_simp [hne1, hne2, hne3]
 
-/-- Proposition 2.1 of `arXiv:2410.07922v1`: for every $k \ge 1$, the Fuss-Catalan series for
+/-- Proposition 2.1 of `arXiv:2410.07922v4`: for every $k \ge 1$, the Fuss-Catalan series for
 `principalRoot k` equals Wolfram's binomial series expression $2(1 - \varepsilon_k)$. -/
 theorem principalRoot_eq_two_mul_one_sub_wolframEpsilon {k : ℕ} (hk : 1 ≤ k) :
     principalRoot k = 2 * (1 - wolframEpsilon k) := by

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiale Chen, Dingling Yao, Adeel Pervez, Dan
    Alistarh, Francesco Locatello, "Scalable Mechanistic Neural Networks for Differential
-   Equations and Machine Learning", arXiv:2410.06074 (v1), https://arxiv.org/abs/2410.06074v1.
+   Equations and Machine Learning", arXiv:2410.06074 (v3), https://arxiv.org/abs/2410.06074v3.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -54,7 +54,7 @@ blocks.
 
 ## Source correspondence
 
-Formalizes `arXiv:2410.06074v1`:
+Formalizes `arXiv:2410.06074v3`:
 - Section 3.1, forward and backward Taylor smoothness constraints
 - Appendix A.1, homogeneous Taylor smoothness matrix blocks
 - Appendix B.1, standalone validation ODEs

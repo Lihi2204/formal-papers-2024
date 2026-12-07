@@ -14,7 +14,8 @@ public import PaperLib.Topology.InfiniteDimensionalManifolds.AbsoluteRetract
 public import PaperLib.Topology.Metrizable.HilbertCube
 public import Papers.arxiv_2409_20464.Compactness
 public import Papers.arxiv_2409_20464.Defs
-public import Papers.arxiv_2409_20464.NormalityFibrations
+import Papers.arxiv_2409_20464.NormalityFibrations
+import Papers.arxiv_2409_20464.TietzeContractibility
 import TauCeti.AlgebraicTopology.Singular.BrouwerFixedPoint
 
 /-!
@@ -218,5 +219,13 @@ theorem thm_brouwer_fixed_point_hom {K : Type u} [TopologicalSpace K] [Separable
     (f : TopCat.of K ⟶ TopCat.of K) :
     ∃ x : K, f x = x :=
   thm_brouwer_fixed_point hcontr hcomp f.hom
+
+/-- Concrete non-degenerate witness verifying both lifting hypotheses of `thm_brouwer_fixed_point`
+on `[-1, 1]`. -/
+theorem thm_brouwer_fixed_point_Icc_witness :
+    contractibleGenProp.{0}.llp.rlp (toPt (TopCat.of (Set.Icc (-1 : ℝ) 1))) ∧
+      finiteClosedLt5Prop.{0}.llp.rlp (toPt (TopCat.of (Set.Icc (-1 : ℝ) 1))) :=
+  ⟨Icc_neg_one_one_mem_rlp_llp,
+    (compactSpace_iff_mem_rlp_llp_finiteClosedLt5Prop (Set.Icc (-1 : ℝ) 1)).mp inferInstance⟩
 
 end Papers.arxiv_2409_20464

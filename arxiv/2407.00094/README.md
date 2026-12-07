@@ -1,13 +1,15 @@
 # Berwald $m$-Kropina Spaces of Arbitrary Signature: Metrizability and Ricci-Flatness
 
-Formalization in Lean 4 (`v4.36.0`) of Sjors Heefer, *"Berwald $m$-Kropina spaces of arbitrary signature: Metrizability and Ricci-flatness"* (`arXiv:2407.00094v3`, DOI [`10.1063/5.0227285`](https://doi.org/10.1063/5.0227285)).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 (`v4.36.0`) of Sjors Heefer, *"Berwald $m$-Kropina spaces of arbitrary signature: Metrizability and Ricci-flatness"* (`arXiv:2407.00094v2`, DOI [`10.1063/5.0227285`](https://doi.org/10.1063/5.0227285)).
 
 ## Source & Attribution
 
 - **Title:** Berwald $m$-Kropina spaces of arbitrary signature: Metrizability and Ricci-flatness
 - **Author:** Sjors Heefer
 - **Copyright:** Copyright © 2024 the author(s)
-- **Source:** [`https://arxiv.org/abs/2407.00094`](https://arxiv.org/abs/2407.00094) (`arXiv:2407.00094v3`), DOI: [`https://doi.org/10.1063/5.0227285`](https://doi.org/10.1063/5.0227285)
+- **Source:** [`https://arxiv.org/abs/2407.00094`](https://arxiv.org/abs/2407.00094) (`arXiv:2407.00094v2`), DOI: [`https://doi.org/10.1063/5.0227285`](https://doi.org/10.1063/5.0227285)
 - **License:** Creative Commons Attribution 4.0 International (CC BY 4.0), [`https://creativecommons.org/licenses/by/4.0/`](https://creativecommons.org/licenses/by/4.0/) (legal code: [`https://creativecommons.org/licenses/by/4.0/legalcode`](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer (§5):** This material is provided on an "as-is" basis without warranties or representations of any kind, express or implied.
 - **Modifications:** AI-generated Lean 4 adaptation translating and formalizing the mathematical definitions, theorem statements, and proofs from `main_V3__final_arXiv_version_.tex`.
@@ -15,7 +17,7 @@ Formalization in Lean 4 (`v4.36.0`) of Sjors Heefer, *"Berwald $m$-Kropina space
 
 ## Formalization Notes
 
-- **Example 21, Eq. (41) (`main_V3__final_arXiv_version_.tex:694`, `arXiv:2407.00094v3`):** Eq. (41) prints the transformed $m$-Kropina metric with exponent $(\mathrm{d}\tilde t)^m$, whereas applying the coordinate transformation (Eq. (40)) to Eq. (39) yields $(\mathrm{d}\tilde t)^{-m}$ (and $(\mathrm{d}\tilde t)^m$ fails positive $1$-homogeneity for all $m \neq 0$). In `Papers/arxiv_2407_00094/CosmologicalExample.lean`, `Papers.arxiv_2407_00094.example14_printed_positive_exponent_counterexample` proves both the mismatch with $F$ on the conic domain and the failure of positive $1$-homogeneity for the printed $(\mathrm{d}\tilde t)^m$ formula, while `Papers.arxiv_2407_00094.flrwMKropinaMetric_eq_pullback_minkowskiConstantMKropina` and `Papers.arxiv_2407_00094.example14_deSitter_witness` formalize the corrected $(\mathrm{d}\tilde t)^{-m}$ identity and all downstream flatness/Ricci-flatness claims (note that the Lean identifiers in `CosmologicalExample.lean` use `example14_*` for Example 21).
+- **Example 21, Eq. (41) (`main_V3__final_arXiv_version_.tex:694`, `arXiv:2407.00094v2`):** Eq. (41) prints the transformed $m$-Kropina metric with exponent $(\mathrm{d}\tilde t)^m$, whereas applying the coordinate transformation (Eq. (40)) to Eq. (39) yields $(\mathrm{d}\tilde t)^{-m}$ (and $(\mathrm{d}\tilde t)^m$ fails positive $1$-homogeneity for all $m \neq 0$). In `Papers/arxiv_2407_00094/CosmologicalExample.lean`, `Papers.arxiv_2407_00094.example14_printed_positive_exponent_counterexample` proves both the mismatch with $F$ on the conic domain and the failure of positive $1$-homogeneity for the printed $(\mathrm{d}\tilde t)^m$ formula, while `Papers.arxiv_2407_00094.flrwMKropinaMetric_eq_pullback_minkowskiConstantMKropina` and `Papers.arxiv_2407_00094.example14_deSitter_witness` formalize the corrected $(\mathrm{d}\tilde t)^{-m}$ identity and all downstream flatness/Ricci-flatness claims (note that the Lean identifiers in `CosmologicalExample.lean` use `example14_*` for Example 21).
 
 ## Modules
 

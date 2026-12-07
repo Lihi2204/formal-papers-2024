@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Georgios Bakirtzis, Michail Savvas, Ruihan
    Zhao, Sandeep Chinchali, Ufuk Topcu, "Reduce, Reuse, Recycle: Categories for Compositional
-   Reinforcement Learning", arXiv:2408.13376 (v1), https://arxiv.org/abs/2408.13376, DOI:
+   Reinforcement Learning", arXiv:2408.13376 (v3), https://arxiv.org/abs/2408.13376, DOI:
    https://doi.org/10.3233/faia240797. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -18,7 +18,7 @@ public import Papers.arxiv_2408_13376.ZigZag
 
 Provides concrete intended-domain instantiations, pushout and subprocess witnesses, and
 compiling counterexamples for `manuscript.tex`
-(`arXiv:2408.13376v1`, CC0 1.0), under standard Lean axioms.
+(`arXiv:2408.13376v3`, CC0 1.0), under standard Lean axioms.
 
 ## Main declarations
 
@@ -38,7 +38,7 @@ compiling counterexamples for `manuscript.tex`
 
 ## Source correspondence
 
-Corresponds to `manuscript.tex` (`arXiv:2408.13376v1`):
+Corresponds to `manuscript.tex` (`arXiv:2408.13376v3`):
 - Section 2, L191 (disjoint union pushout): `emptyMDP`, `pushoutMDP_emptyMDP_equiv_S`.
 - Section 3, L253 (terminal object erratum): `twoStateNonConstMDP`,
   `twoStateNonConstMDP_to_ptMDP_isEmpty`.

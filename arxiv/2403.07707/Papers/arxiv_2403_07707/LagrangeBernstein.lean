@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eduardo M. G. Vila, Eric C. Kerrigan, Paul
    Bruce, "Tight Bounds on Polynomials and Its Application to Dynamic Optimization Problems",
-   arXiv:2403.07707 (v1), https://arxiv.org/abs/2403.07707, DOI:
+   arXiv:2403.07707 (v4), https://arxiv.org/abs/2403.07707, DOI:
    https://doi.org/10.1109/TAC.2026.3678437. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -44,18 +44,18 @@ on $[-1, 1]$, and a nodal-only counterexample on 3-point Legendre–Gauss–Rada
 
 ## Source correspondence
 
-From `brief.tex` (`arXiv:2403.07707v1`, Sections IV-E–IV-F):
-- Eq. `\eqref{eq:lagrange-bernstein}`: `scaledNodes`, `scaledVandermonde`,
+From `brief.tex` (`arXiv:2403.07707v4`, Sections IV-E–IV-F):
+- Eq. (41): `scaledNodes`, `scaledVandermonde`,
   `lagrangeToBernsteinMatrix`, `bernsteinEval_lagrangeToBernsteinMatrix_mulVec`.
-- Eq. `\eqref{eq:good_bounds}`: `lagrange_mem_Icc_of_coeff_mem_Icc`.
-- Eqs. `\eqref{eq:lazy_bounds}`, `\eqref{eq:safe_bounds}`: `lgr3_nodal_bounds_insufficient`.
+- Eq. (42): `lagrange_mem_Icc_of_coeff_mem_Icc`.
+- Eqs. (39)–(40): `lgr3_nodal_bounds_insufficient`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2403_07707
 
@@ -66,7 +66,8 @@ section LagrangeToBernstein
 
 /-- Linearly scaled interpolation nodes $s_j = 0.5 \tau^y_j + 0.5$ mapping $[-1, 1]$ onto
 $[0, 1]$. -/
-noncomputable def scaledNodes (n : ℕ) (τ : Fin (n + 1) → ℝ) : Fin (n + 1) → ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def scaledNodes
+    (n : ℕ) (τ : Fin (n + 1) → ℝ) : Fin (n + 1) → ℝ :=
   fun j ↦ (1 / 2 : ℝ) * τ j + (1 / 2 : ℝ)
 
 lemma scaledNodes_def (n : ℕ) (τ : Fin (n + 1) → ℝ) :
@@ -92,8 +93,8 @@ theorem scaledNodes_mem_Icc {n : ℕ} {τ : Fin (n + 1) → ℝ}
   exact ⟨by linarith [hj.1], by linarith [hj.2]⟩
 
 /-- Vandermonde matrix $V_{j,k} = (0.5 \tau^y_j + 0.5)^k$ for the scaled interpolation nodes. -/
-noncomputable def scaledVandermonde (n : ℕ) (τ : Fin (n + 1) → ℝ) :
-    Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def scaledVandermonde
+    (n : ℕ) (τ : Fin (n + 1) → ℝ) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=
   Matrix.vandermonde (scaledNodes n τ)
 
 lemma scaledVandermonde_def (n : ℕ) (τ : Fin (n + 1) → ℝ) :
@@ -118,17 +119,17 @@ theorem nonsing_inv_mul_scaledVandermonde {n : ℕ} {τ : Fin (n + 1) → ℝ}
     (scaledVandermonde n τ)⁻¹ * scaledVandermonde n τ = 1 :=
   Matrix.nonsing_inv_mul _ (isUnit_det_scaledVandermonde hτ)
 
-/-- Lagrange-to-Bernstein conversion matrix $C = B V^{-1}$ (`\eqref{eq:lagrange-bernstein}`)
+/-- Lagrange-to-Bernstein conversion matrix $C = B V^{-1}$ (Eq. (41))
 mapping nodal values $y \in \mathbb{R}^{n_p + 1}$ at $\{\tau^y_j\}_{j=0}^{n_p}$ to Bernstein
 coefficients $\beta = C y$ on $[0, 1]$. -/
-noncomputable def lagrangeToBernsteinMatrix (n : ℕ) (τ : Fin (n + 1) → ℝ) :
-    Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def lagrangeToBernsteinMatrix
+    (n : ℕ) (τ : Fin (n + 1) → ℝ) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=
   bernsteinCoeffMatrix n * (scaledVandermonde n τ)⁻¹
 
 lemma lagrangeToBernsteinMatrix_def (n : ℕ) (τ : Fin (n + 1) → ℝ) :
     lagrangeToBernsteinMatrix n τ = bernsteinCoeffMatrix n * (scaledVandermonde n τ)⁻¹ := rfl
 
-/-- Exact polynomial identity (`\eqref{eq:lagrange-bernstein}`): evaluating the Bernstein
+/-- Exact polynomial identity (Eq. (41)): evaluating the Bernstein
 polynomial with coefficients $\beta = C y$ at $0.5 \tau + 0.5$ equals the Lagrange interpolating
 polynomial $\tilde{y}(\tau; y)$ at nodes $\tau^y$. -/
 theorem bernsteinEval_lagrangeToBernsteinMatrix_mulVec {n : ℕ} {τ : Fin (n + 1) → ℝ}
@@ -184,7 +185,7 @@ theorem bernsteinEval_lagrangeToBernsteinMatrix_mulVec {n : ℕ} {τ : Fin (n + 
   have harg : (1 / 2 : ℝ) + (1 / 2 : ℝ) * t = t * (1 / 2 : ℝ) + (1 / 2 : ℝ) := by ring
   rwa [hnodes, harg] at haff
 
-/-- **Rigorous interval bounds on interpolating polynomials (`\eqref{eq:good_bounds}`)**:
+/-- **Rigorous interval bounds on interpolating polynomials (Eq. (42))**:
 if $y_\ell \le (C y)_j \le y_u$ for every $j \in \{0, \dots, n_p\}$, then
 $y_\ell \le \tilde{y}(\tau; y) \le y_u$ for all $\tau \in [-1, 1]$. -/
 theorem lagrange_mem_Icc_of_coeff_mem_Icc {n : ℕ} {τ : Fin (n + 1) → ℝ}
@@ -196,6 +197,44 @@ theorem lagrange_mem_Icc_of_coeff_mem_Icc {n : ℕ} {τ : Fin (n + 1) → ℝ}
   have hs : (1 / 2 : ℝ) * t + (1 / 2 : ℝ) ∈ Set.Icc (0 : ℝ) 1 :=
     ⟨by linarith [ht.1], by linarith [ht.2]⟩
   exact bernsteinEval_mem_Icc_of_coeff_mem_Icc n ((lagrangeToBernsteinMatrix n τ).mulVec y) hCy hs
+
+/-- Non-constant witness for `lagrange_mem_Icc_of_coeff_mem_Icc`: for nodes $\tau = (-1, 1)$
+and nodal values $y = (0, 1)$, the Bernstein coefficients are $\beta = Cy = (0, 1) \in [0, 1]^2$,
+yielding $0 \le \tilde{y}(\tau; y) \le 1$ on $[-1, 1]$ with $\tilde{y}(1/2; y) = 3/4$. -/
+theorem lagrange_mem_Icc_witness :
+    let τ : Fin 2 → ℝ := ![-1, 1]
+    let y : Fin 2 → ℝ := ![0, 1]
+    Function.Injective τ ∧
+      (∀ j : Fin 2, (lagrangeToBernsteinMatrix 1 τ).mulVec y j ∈ Set.Icc (0 : ℝ) 1) ∧
+      (∀ t ∈ Set.Icc (-1 : ℝ) 1, Lagrange.nodalReconstruct τ y t ∈ Set.Icc (0 : ℝ) 1) ∧
+      Lagrange.nodalReconstruct τ y (1 / 2 : ℝ) = 3 / 4 := by
+  dsimp only
+  set τ : Fin 2 → ℝ := ![-1, 1]
+  set y : Fin 2 → ℝ := ![0, 1]
+  have hτ : Function.Injective τ := fun i j hij ↦ by
+    fin_cases i <;> fin_cases j <;> simp_all [τ] <;> norm_num at hij
+  have hV_mul : (scaledVandermonde 1 τ).mulVec ![0, 1] = y := by
+    ext i
+    fin_cases i <;> simp [scaledVandermonde_def, scaledNodes_apply, Matrix.mulVec, dotProduct,
+      Matrix.vandermonde_apply, τ, y]; norm_num
+  have hCy_eq : (lagrangeToBernsteinMatrix 1 τ).mulVec y = ![0, 1] := by
+    rw [lagrangeToBernsteinMatrix_def, ← hV_mul, Matrix.mulVec_mulVec, Matrix.mul_assoc,
+      nonsing_inv_mul_scaledVandermonde hτ, Matrix.mul_one]
+    ext j
+    fin_cases j <;> simp [Matrix.mulVec, dotProduct, bernsteinCoeffMatrix_def]
+  have hCy : ∀ j : Fin 2, (lagrangeToBernsteinMatrix 1 τ).mulVec y j ∈ Set.Icc (0 : ℝ) 1 := by
+    intro j
+    rw [hCy_eq]
+    fin_cases j <;> simp
+  have heval : Lagrange.nodalReconstruct τ y (1 / 2 : ℝ) = 3 / 4 := by
+    have hp : (Polynomial.C (1 / 2 : ℝ) + Polynomial.C (1 / 2 : ℝ) * Polynomial.X).natDegree ≤
+        1 := by compute_degree!
+    have hy : y = fun j ↦ (Polynomial.C (1 / 2 : ℝ) +
+        Polynomial.C (1 / 2 : ℝ) * Polynomial.X).eval (τ j) := by
+      ext j; fin_cases j <;> simp [τ, y]; norm_num
+    rw [hy, Lagrange.nodalReconstruct_eval_poly hτ hp]
+    simp; norm_num
+  exact ⟨hτ, hCy, fun t ht ↦ lagrange_mem_Icc_of_coeff_mem_Icc hτ y hCy ht, heval⟩
 
 end LagrangeToBernstein
 
@@ -263,8 +302,8 @@ private lemma lgrNode_three_interior :
 
 /-- Explicit nodal values $y = (0, 1, 0)$ at the 3 Legendre–Gauss–Radau nodes
 $\tau_0 = -1, \tau_1 = (1 - \sqrt{6})/5, \tau_2 = (1 + \sqrt{6})/5$, showing that enforcing
-pointwise bounds $0 \le y_j \le 1$ only at the collocation nodes (`\eqref{eq:lazy_bounds}`)
-fails to enforce $0 \le \tilde{y}(\tau; y) \le 1$ across $[-1, 1]$ (`\eqref{eq:safe_bounds}`). -/
+pointwise bounds $0 \le y_j \le 1$ only at the collocation nodes (Eq. (39))
+fails to enforce $0 \le \tilde{y}(\tau; y) \le 1$ across $[-1, 1]$ (Eq. (40)). -/
 theorem lgr3_nodal_bounds_insufficient :
     let y : Fin 3 → ℝ := ![0, 1, 0]
     (∀ j : Fin 3, y j ∈ Set.Icc (0 : ℝ) 1) ∧

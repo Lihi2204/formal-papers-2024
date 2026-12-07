@@ -1,5 +1,7 @@
 # Legendre transforms for type $A_{n}$ and $B_{n}$ $\vee$-systems
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Paper:** Misha Feigin, Leo Kaminski, and Ian A. B. Strachan, *"Legendre transforms for type $A_{n}$ and $B_{n}$ $\vee$-systems"*, `arXiv:2407.20349v1` (`https://arxiv.org/abs/2407.20349`), J. Phys. A: Math. Theor. **57** (2024), DOI [`10.1088/1751-8121/ad8cb3`](https://doi.org/10.1088/1751-8121/ad8cb3).
 - **Namespace:** `Papers.arxiv_2407_20349`
 - **Root umbrella:** [Papers/arxiv_2407_20349.lean](Papers/arxiv_2407_20349/)

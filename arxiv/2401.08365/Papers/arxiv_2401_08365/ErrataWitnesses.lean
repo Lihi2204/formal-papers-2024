@@ -20,7 +20,7 @@ public import Papers.arxiv_2401_08365.SaganSwanson
 
 This module formalizes literal readings and standard-axiom counterexamples for the verified source
 errata in Sections 2–5 of Eli Bagno and David Garber, *Combinatorics of $q,r$-analogues of
-Stirling numbers of type $B$* (`arXiv:2401.08365v2`). Section 6 errata witnesses (`Lemma
+Stirling numbers of type $B$* (`arXiv:2401.08365v1`). Section 6 errata witnesses (`Lemma
 \ref{specialization in h}` and `Theorem \ref{orthogonality}`) reside in
 `Papers.arxiv_2401_08365.OrthogonalityPowerSums`.
 

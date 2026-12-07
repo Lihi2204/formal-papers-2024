@@ -48,7 +48,7 @@ construction and Kantorovich–Rubinstein duality in `WassersteinDuality.lean`:
 
 ## Source correspondence
 
-- Source preprint: Yoshito Ishiki, *An isometric extensor of metrics*, `arXiv:2407.03030v1`.
+- Source preprint: Yoshito Ishiki, *An isometric extensor of metrics*, `arXiv:2407.03030v4`.
 - Subsubsection 2.4.1 (`\label{subsec:ell1}`, Proposition `\label{prop:ellisom}`):
   `ell1CompatibleMetric`, `ell1Emb`, `ell1CompatibleMetric_emb_eq`,
   `isometry_ell1CompatibleMetric`, `ell1CompatibleMetric_mem_finiteDistClass`.

@@ -1,20 +1,22 @@
-# Formalization of `arXiv:2405.18815v1`
+# Formalization of `arXiv:2405.18815v2`
 
-Formalization in Lean 4 of *Number of Independent Sets in Regular and Irregular Graphs: A 31 Year Journey* (`arXiv:2405.18815v1`) by Dev Chheda, Ram Goel, and Eddie Qiao.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of *Number of Independent Sets in Regular and Irregular Graphs: A 31 Year Journey* (`arXiv:2405.18815v2`) by Dev Chheda, Ram Goel, and Eddie Qiao.
 
 ## Source & Attribution
 
 - **Title**: *Number of Independent Sets in Regular and Irregular Graphs: A 31 Year Journey*
 - **Author(s)**: Dev Chheda, Ram Goel, Eddie Qiao
 - **Copyright**: Copyright © 2024 Dev Chheda, Ram Goel, Eddie Qiao (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.18815 (`arXiv:2405.18815v1`); arXiv math.CO (2024)
+- **Source**: https://arxiv.org/abs/2405.18815 (`arXiv:2405.18815v2`); arXiv math.CO (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Formalized version**: `arXiv:2405.18815v1` (`main.tex`).
+- **Formalized version**: `arXiv:2405.18815v2` (`main.tex`).
 - **Scope**: Every theorem, conjecture, lemma, definition, proof construction, and remark in the compiled paper is formalized inside `namespace Papers.arxiv_2405_18815`, including Kahn's entropy proof for bipartite regular graphs, Zhao's bipartite-swapping bijection and regular-graph theorem (with full $K_{d,d}$ equality characterization), and the complete Sah–Sawhney–Stoner–Zhao upper and lower bounds (unweighted $i(G)$, single-fugacity $P_G(\lambda)$, and biweighted bigraph $P_G(\lambda, \mu)$ forms) together with concrete non-vacuity and strictness witnesses. Three minor typographical omissions in intermediate proof displays in Section 4 (`main.tex:413-415, 435`, self-corrected by the paper at `main.tex:442`) and an isolated-vertex remark in Section 5.1 (`main.tex:507`) are clarified and handled accurately in the formalization, with concrete illustrating examples in `MainTheorems.lean` (see [Formalization Notes](#formalization-notes)).
 - **Shared library carriers**: Built directly over `Mathlib`'s `SimpleGraph`, `completeBipartiteGraph`, `pathGraph`, `bipartiteDoubleCover`, `deleteVertex`, `deleteClosedNeighborhood`, `IndependencePolynomial`, and `PaperLib` carriers for `SimpleGraph.indepFinsets`, `SimpleGraph.merrifieldSimmonsIndex`, `SimpleGraph.independencePolynomial`, `SimpleGraph.biweightedIndepSum`, `SimpleGraph.IsBipartiteIndepPair`, `InformationTheory.binEntropy2`, `InformationTheory.shannonEntropyReal`, `InformationTheory.condEntropyRVReal`, and Shearer's submodular entropy inequality.
 
@@ -54,7 +56,7 @@ Formalization in Lean 4 of *Number of Independent Sets in Regular and Irregular 
 
 ## Formalization Notes
 
-All main theorems of `arXiv:2405.18815v1` (*Number of Independent Sets in Regular and Irregular Graphs: A 31 Year Journey*, Dev Chheda, Ram Goel, and Eddie Qiao) hold as intended and are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `Papers.arxiv_2405_18815`. During formalization, we noted three minor typographical omissions in intermediate proof displays in Section 4 (which the paper itself resolves in the subsequent display at `main.tex:442`) as well as a remark after Theorem 5.4 in Section 5.1 whose isolated-vertex factor applies to the unweighted case. Each is handled accurately in the formalization and illustrated by concrete examples in `Papers/arxiv_2405_18815/MainTheorems.lean`:
+All main theorems of `arXiv:2405.18815v2` (*Number of Independent Sets in Regular and Irregular Graphs: A 31 Year Journey*, Dev Chheda, Ram Goel, and Eddie Qiao) hold as intended and are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `Papers.arxiv_2405_18815`. During formalization, we noted three minor typographical omissions in intermediate proof displays in Section 4 (which the paper itself resolves in the subsequent display at `main.tex:442`) as well as a remark after Theorem 5.4 in Section 5.1 whose isolated-vertex factor applies to the unweighted case. Each is handled accurately in the formalization and illustrated by concrete examples in `Papers/arxiv_2405_18815/MainTheorems.lean`:
 
 1. **Omitted exponent in the intermediate display for $j(G)$ (Section 4, `main.tex:413`)**
    - *Context*: The intermediate display at `main.tex:413` writes $j(G) = 2^{\mathrm{iso}(G)} \prod_{(u,v) \in E} i(K_{d_u, d_v})$, omitting the exponent $1 / (d_u d_v)$ that is present in the paper's definition of $j(G)$ at `main.tex:354` and in the later displays.

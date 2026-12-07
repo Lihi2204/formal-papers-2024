@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel L. Freed, "Combinatorial
-   Nullstellensatz Techniques", arXiv:2408.03443 (v1), https://arxiv.org/abs/2408.03443v1.
+   Nullstellensatz Techniques", arXiv:2408.03443 (v2), https://arxiv.org/abs/2408.03443v2.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.FieldTheory.Finite.Basic
 # Boolean-Cube Parity Corollaries, Reduced Polynomials, and Nonzero Multiplicity
 
 This module formalizes Section 2 ("General Corollaries of Exclusion Polynomials", lines 171–187)
-of Daniel L. Freed's preprint *Combinatorial Nullstellensatz Techniques* (`arXiv:2408.03443v1`)
+of Daniel L. Freed's preprint *Combinatorial Nullstellensatz Techniques* (`arXiv:2408.03443v2`)
 under standard Lean axioms.
 
 Using the Boolean-cube point-exclusion polynomial `(-1)^{|c|+1} ∏ i, ((1 - c_i) - x_i)` and
@@ -75,7 +75,7 @@ prove Theorem 8 on reduced polynomials over `ZMod p` with a unique nonzero value
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2408.03443v1`), Section 2
+Corresponds to `main.tex` (`arXiv:2408.03443v2`), Section 2
 ("General Corollaries of Exclusion Polynomials", lines 171–187):
 - Theorem 6 (lines 173–174): `boolExclusionPoly`,
   `card_boolEvenSubsets_eq_card_boolOddSubsets_of_indicator`, `theorem6_ne_zero`,
@@ -90,7 +90,7 @@ Corresponds to `main.tex` (`arXiv:2408.03443v1`), Section 2
 ## Formalization Notes
 
 - **Section 2, Theorem 7 (`main.tex`, lines 178–182,
-  `arXiv:2408.03443v1`)**: The statement reduces the degrees of terms of `f ^ (p - 1)` modulo
+  `arXiv:2408.03443v2`)**: The statement reduces the degrees of terms of `f ^ (p - 1)` modulo
   `p - 1` (yielding exponents in `{0, 1, ..., p - 1}`) and equates `|S_e| - |S_o|` modulo `p` to
   `(-1) ^ n * d`, where `d` is the coefficient of `∏ i, x_i` in the reduced polynomial `g`.
   For `p > 2`, however, `g` may still contain higher-degree monomials `∏ i, x_i ^ u_i` with

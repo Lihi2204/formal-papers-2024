@@ -11,7 +11,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2409_10455.PeriodicMDP
+public import Papers.arxiv_2409_10455.PeriodicMDPAdmissible
 
 /-!
 # Hydro-Thermal Reservoir Management and Offshore Wind Thermal Backup MDPs
@@ -46,16 +46,20 @@ decision making under uncertainty"*, `arXiv:2409.10455v1`, under standard Lean a
      (`exists_waitaki_optimal_cyclostationary_policy`).
 3. **Offshore wind thermal backup 14-CCGT ramp MDP and seasonal vs diurnal-only plans
    (Section 6, lines 781–846)**:
-   - Three-action ramp space `RampAction` (`rampDown`, `stay`, `rampUp`), state space
+   - Three-action ramp label space `RampAction` (`rampDown`, `stay`, `rampUp`), state space
      `CCGTState m Gmax := Fin m × Fin (Gmax + 1)` (`14 * 2000 = 28000` MW total capacity, `60`
-     states for `m = 4, Gmax = 14`), boundary-guarded ramp transition `nextCCGTLevel` with unit
-     step bound `|nextCCGTLevel g a - g| ≤ 1`, and `ccgtTransition`
-     (`isPeriodicMDPTransition_ccgtTransition`, `exists_ccgt_optimal_cyclostationary_policy`).
-   - Universal domination of diurnal-only (`H`-periodic) CCGT plans by optimal seasonal
-     (`(D * H)`-periodic) plans (`ccgt_seasonal_opt_le_diurnal_only`), plus a concrete 60-state
-     `CCGTState 4 14` seasonal net-demand model (`exists_ccgt_seasonal_strictly_beats_diurnal`)
-     where the optimal seasonal policy achieves cycle cost `1` while every diurnal-only policy
-     incurs cycle cost at least `2`.
+     states for `m = 4, Gmax = 14`), state-dependent admissible action predicate
+     `IsAdmissibleRampAction` (`rampDown` admissible iff `1 ≤ g.1` / `≥ 2000` MW; `rampUp`
+     admissible iff `g.1 < Gmax` / `≤ 26000` MW when `Gmax = 14`), un-clamped transition
+     `nextCCGTLevel` (returning `none` on inadmissible boundary ramps) and
+     `nextCCGTLevelAdmissible` with unit step bound `|g' - g| ≤ 1`, and
+     `ccgtTransition` (`isPeriodicMDPTransition_ccgtTransition`,
+     `exists_ccgt_optimal_cyclostationary_policy`).
+   - Universal domination of admissible diurnal-only (`H`-periodic) CCGT plans by optimal
+     admissible seasonal (`(D * H)`-periodic) plans (`ccgt_seasonal_opt_le_diurnal_only`), plus a
+     concrete 60-state `CCGTState 4 14` seasonal net-demand model
+     (`exists_ccgt_seasonal_strictly_beats_diurnal`) where the optimal seasonal policy achieves
+     cycle cost `1` while every admissible diurnal-only policy incurs cycle cost at least `2`.
 
 ## Main declarations
 
@@ -66,9 +70,11 @@ decision making under uncertainty"*, `arXiv:2409.10455v1`, under standard Lean a
   `reservoirCost`.
 - `WaitakiState`, `WaitakiAction`, `card_waitakiState`, `card_waitakiAction`,
   `card_waitakiLPVariables`, `exists_waitaki_optimal_cyclostationary_policy`.
-- `RampAction`, `CCGTState`, `nextCCGTLevel`, `ccgtTransition`,
-  `isPeriodicMDPTransition_ccgtTransition`, `exists_ccgt_optimal_cyclostationary_policy`,
-  `ccgt_seasonal_opt_le_diurnal_only`, `exists_ccgt_seasonal_strictly_beats_diurnal`.
+- `RampAction`, `IsAdmissibleRampAction`, `ccgtAdmissibleActions`, `AdmissibleRampAction`,
+  `CCGTState`, `nextCCGTLevel`, `nextCCGTLevelAdmissible`, `ccgtTransition`,
+  `isPeriodicMDPTransition_ccgtTransition`,
+  `exists_ccgt_optimal_cyclostationary_policy`, `ccgt_seasonal_opt_le_diurnal_only`,
+  `exists_ccgt_seasonal_strictly_beats_diurnal`.
 
 ## Source correspondence
 
@@ -83,13 +89,15 @@ Corresponds to `main.tex` (`arXiv:2409.10455v1`):
   `WaitakiState`, `WaitakiAction`, `waitaki_unit_consistency`, `card_waitakiState`,
   `card_waitakiAction`, `card_waitakiLPVariables`, `exists_waitaki_optimal_cyclostationary_policy`.
 - Section 6, lines 781–846 (14-CCGT offshore wind thermal backup MDP and seasonal vs diurnal-only
-  comparison): `RampAction`, `CCGTState`, `nextCCGTLevel`, `abs_sub_nextCCGTLevel_le_one`,
-  `ccgtTransition`, `isPeriodicMDPTransition_ccgtTransition`,
+  comparison): `RampAction`, `IsAdmissibleRampAction`, `ccgtAdmissibleActions`,
+  `AdmissibleRampAction`, `CCGTState`, `nextCCGTLevel`, `nextCCGTLevelAdmissible`,
+  `abs_sub_nextCCGTLevel_le_one`, `ccgtTransition`,
+  `isPeriodicMDPTransition_ccgtTransition`,
   `exists_ccgt_optimal_cyclostationary_policy`, `ccgt_seasonal_opt_le_diurnal_only`,
   `exists_ccgt_seasonal_strictly_beats_diurnal`.
 -/
 
-@[expose] public section
+public section
 
 open Finset Function MeasureTheory ProbabilityTheory
 
@@ -102,7 +110,7 @@ section InflowNormalizations
 /-- Affine normalization $x \mapsto (x - q_{\mathrm{low}}) / (q_{\mathrm{high}} - q_{\mathrm{low}})$
 mapping an interior quantile interval $[q_{p_{i-1}}(t), q_{p_i}(t)]$ onto $[0, 1]$
 (Section 5, lines 582–589). -/
-noncomputable def interiorInflowNorm (qLow qHigh x : ℝ) : ℝ :=
+@[expose] noncomputable def interiorInflowNorm (qLow qHigh x : ℝ) : ℝ :=
   (x - qLow) / (qHigh - qLow)
 
 /-- Definitional unfolding of `interiorInflowNorm`. -/
@@ -111,7 +119,7 @@ theorem interiorInflowNorm_def (qLow qHigh x : ℝ) :
 
 /-- Affine inverse $u \mapsto q_{\mathrm{low}} + u (q_{\mathrm{high}} - q_{\mathrm{low}})$ of
 `interiorInflowNorm`. -/
-def interiorInflowUnnorm (qLow qHigh u : ℝ) : ℝ :=
+@[expose] def interiorInflowUnnorm (qLow qHigh u : ℝ) : ℝ :=
   qLow + u * (qHigh - qLow)
 
 /-- Definitional unfolding of `interiorInflowUnnorm`. -/
@@ -187,7 +195,7 @@ theorem bijOn_interiorInflowNorm_Ico {qLow qHigh : ℝ} (hq : qLow < qHigh) :
 /-- Endpoint-division normalization $x \mapsto x / q_{\mathrm{end}}$ for the lowest and highest
 semi-infinite quantile states $(-\infty, q_{p_1}(t)]$ and $[q_{p_{m-1}}(t), \infty)$
 (Section 5, lines 592–595). -/
-noncomputable def endpointInflowNorm (qEnd x : ℝ) : ℝ :=
+@[expose] noncomputable def endpointInflowNorm (qEnd x : ℝ) : ℝ :=
   x / qEnd
 
 /-- Definitional unfolding of `endpointInflowNorm`. -/
@@ -256,7 +264,7 @@ abbrev ReservoirAction (Kmax : ℕ) : Type :=
 /-- Hydropower energy blocks dispatched to meet residual demand `D - k.1`, capped by hydro
 generation capacity `Hmax` and available water `l.1 + w` (Section 4 line 416 & Section 5 lines
 480–483). -/
-def hydroDispatch {Cmax Kmax : ℕ} (l : Fin (Cmax + 1)) (w : ℕ) (k : Fin (Kmax + 1))
+@[expose] def hydroDispatch {Cmax Kmax : ℕ} (l : Fin (Cmax + 1)) (w : ℕ) (k : Fin (Kmax + 1))
     (D Hmax : ℕ) : ℕ :=
   min (D - k.1) (min Hmax (l.1 + w))
 
@@ -286,7 +294,7 @@ theorem cast_shortfall_eq_max {Kmax : ℕ} (k : Fin (Kmax + 1)) (D : ℕ) :
 
 /-- Unserved demand blocks (curtailment) remaining after non-hydro dispatch `k` and hydro dispatch
 (Section 4 lines 425–427 & Section 5 lines 481–483). -/
-def unservedDemandBlocks {Cmax Kmax : ℕ} (l : Fin (Cmax + 1)) (w : ℕ) (k : Fin (Kmax + 1))
+@[expose] def unservedDemandBlocks {Cmax Kmax : ℕ} (l : Fin (Cmax + 1)) (w : ℕ) (k : Fin (Kmax + 1))
     (D Hmax : ℕ) : ℕ :=
   (D - k.1) - hydroDispatch l w k D Hmax
 
@@ -320,8 +328,8 @@ theorem unservedDemandBlocks_pos_iff {Cmax Kmax : ℕ} (l : Fin (Cmax + 1)) (w :
 
 /-- Next reservoir storage level in `Fin (Cmax + 1)` after adding inflow `w`, subtracting
 `hydroDispatch`, and clamping overflows at storage capacity `Cmax` (Section 5, lines 493–499). -/
-def nextStorageLevel (Cmax : ℕ) {Kmax : ℕ} (l : Fin (Cmax + 1)) (w : ℕ) (k : Fin (Kmax + 1))
-    (D Hmax : ℕ) : Fin (Cmax + 1) :=
+@[expose] def nextStorageLevel (Cmax : ℕ) {Kmax : ℕ} (l : Fin (Cmax + 1)) (w : ℕ)
+    (k : Fin (Kmax + 1)) (D Hmax : ℕ) : Fin (Cmax + 1) :=
   ⟨min Cmax (l.1 + w - hydroDispatch l w k D Hmax), Nat.lt_succ_of_le (Nat.min_le_left _ _)⟩
 
 /-- Definitional unfolding of `nextStorageLevel`. -/
@@ -347,7 +355,7 @@ theorem cast_avail_sub_hydroDispatch {Cmax Kmax : ℕ} (l : Fin (Cmax + 1)) (w :
 /-- Periodic reservoir MDP transition probabilities derived from a periodic Markov inflow chain
 `Pin` and conditional block-inflow distribution `inflowDist` chosen independently given `(q, t)`
 (Section 4 lines 429–433 & Section 5 lines 542–551). -/
-def reservoirTransition {m Kmax Wmax T : ℕ} (Cmax D Hmax : ℕ)
+@[expose] def reservoirTransition {m Kmax Wmax T : ℕ} (Cmax D Hmax : ℕ)
     (Pin : Fin m → Fin m → ZMod T → ℝ)
     (inflowDist : Fin m → ZMod T → Fin (Wmax + 1) → ℝ)
     (s s' : ReservoirState m Cmax) (t : ZMod T) (k : ReservoirAction Kmax) : ℝ :=
@@ -394,7 +402,7 @@ theorem isPeriodicMDPTransition_reservoirTransition {m Kmax Wmax T : ℕ} (Cmax 
 /-- Expected single-step reservoir cost combining linear non-hydro dispatch cost `cThermal` per
 block and expected unserved-demand curtailment cost `cVOLL` per block
 (Section 4 lines 421–427 & Section 5 lines 481–483). -/
-def reservoirCost {m Kmax Wmax T : ℕ} (Cmax D Hmax : ℕ) (cThermal cVOLL : ℝ)
+@[expose] def reservoirCost {m Kmax Wmax T : ℕ} (Cmax D Hmax : ℕ) (cThermal cVOLL : ℝ)
     (inflowDist : Fin m → ZMod T → Fin (Wmax + 1) → ℝ)
     (s : ReservoirState m Cmax) (k : ReservoirAction Kmax) (t : ZMod T) : ℝ :=
   cThermal * (k.1 : ℝ) +
@@ -485,7 +493,7 @@ theorem card_waitakiState : Fintype.card WaitakiState = 204 := by
 theorem card_waitakiAction : Fintype.card WaitakiAction = 9 :=
   Fintype.card_fin 9
 
-/-- Exact LP decision-variable count `204 * 9 * 52 = 95472` in `\eqref{eq:MDPLP}` for the Waitaki
+/-- Exact LP decision-variable count `204 * 9 * 52 = 95472` in Eq. (9) for the Waitaki
 River model (Section 5, lines 508–509). -/
 theorem card_waitakiLPVariables :
     Fintype.card (WaitakiState × WaitakiAction × ZMod 52) = 95472 := by
@@ -519,7 +527,7 @@ theorem exists_waitaki_optimal_cyclostationary_policy {Wmax : ℕ}
         (reservoirTransition (Kmax := 8) 50 waitakiDemandBlocks waitakiHydroCapBlocks
           Pin inflowDist)
         (reservoirCost 50 waitakiDemandBlocks waitakiHydroCapBlocks cThermal cVOLL inflowDist) y ∧
-      ProbabilityTheory.IsCyclostationary
+      IsCyclostationary
         (fun t (ω : ℕ → WaitakiState × WaitakiAction) ↦ ω t)
         (mdpTrajectoryLaw (0 : WaitakiAction)
           (reservoirTransition (Kmax := 8) 50 waitakiDemandBlocks waitakiHydroCapBlocks
@@ -583,108 +591,254 @@ theorem ccgt_calibration_identities :
   refine ⟨by norm_num [ccgtMaxUnits, ccgtUnitMW], ?_⟩
   rw [Fintype.card_prod, Fintype.card_fin, Fintype.card_fin]
 
-/-- Boundary-guarded deterministic thermal level transition under `RampAction`: `rampUp` adds one
-unit when `g.1 < Gmax` (`≤ 26000` MW when `Gmax = 14`), `rampDown` removes one unit when
-`1 ≤ g.1` (`≥ 2000` MW), and `stay` preserves `g` (Section 6, lines 790–794). -/
-def nextCCGTLevel {Gmax : ℕ} (g : Fin (Gmax + 1)) : RampAction → Fin (Gmax + 1)
-  | .rampDown => ⟨g.1 - 1, by omega⟩
-  | .stay => g
-  | .rampUp => ⟨min Gmax (g.1 + 1), by omega⟩
+/-- State-dependent admissibility predicate for CCGT ramping actions (Section 6, lines 790–793):
+`rampDown` is admissible iff at least one CCGT unit is active (`1 ≤ g.1`, i.e., `≥ 2000` MW),
+`stay` is always admissible, and `rampUp` is admissible iff current generation is strictly below
+`Gmax` (`g.1 < Gmax`, i.e., `≤ 26000` MW when `Gmax = 14`). -/
+@[expose] def IsAdmissibleRampAction {Gmax : ℕ} (g : Fin (Gmax + 1)) : RampAction → Prop
+  | .rampDown => 1 ≤ g.1
+  | .stay => True
+  | .rampUp => g.1 < Gmax
+
+instance instDecidableIsAdmissibleRampAction {Gmax : ℕ} (g : Fin (Gmax + 1)) (a : RampAction) :
+    Decidable (IsAdmissibleRampAction g a) := by
+  cases a <;> simp only [IsAdmissibleRampAction] <;> infer_instance
+
+/-- Status-quo action `stay` is admissible at every CCGT generation level `g`. -/
+@[simp]
+theorem isAdmissibleRampAction_stay {Gmax : ℕ} (g : Fin (Gmax + 1)) :
+    IsAdmissibleRampAction g .stay := trivial
+
+/-- State-dependent admissible action predicate on `CCGTState m Gmax`. -/
+@[expose] def ccgtAdmissibleActions (m Gmax : ℕ) (s : CCGTState m Gmax) (a : RampAction) : Prop :=
+  IsAdmissibleRampAction s.2 a
+
+/-- Exact megawatt calibration of `IsAdmissibleRampAction` for the `14`-unit, `2000`-MW-per-unit
+CCGT fleet (Section 6, lines 790–793): `rampUp` is admissible iff `g * 2000 ≤ 26000` and
+`rampDown` is admissible iff `2000 ≤ g * 2000`. -/
+theorem isAdmissibleRampAction_ccgt_iff (g : Fin 15) :
+    (IsAdmissibleRampAction g .rampUp ↔ g.1 * ccgtUnitMW ≤ 26000) ∧
+      (IsAdmissibleRampAction g .rampDown ↔ 2000 ≤ g.1 * ccgtUnitMW) := by
+  simp [IsAdmissibleRampAction, ccgtUnitMW]
+  omega
+
+/-- State-dependent subtype of admissible ramp actions at generation level `g`. -/
+abbrev AdmissibleRampAction {Gmax : ℕ} (g : Fin (Gmax + 1)) : Type :=
+  {a : RampAction // IsAdmissibleRampAction g a}
+
+/-- Exact, un-clamped deterministic thermal level transition on admissible CCGT ramp actions
+`AdmissibleRampAction g`: `rampDown` decreases active units by `1` (`1 ≤ g.1`), `stay` preserves
+`g`, and `rampUp` increases active units by `1` (`g.1 < Gmax`) (Section 6, lines 790–794). -/
+@[expose] def nextCCGTLevelAdmissible {Gmax : ℕ} (g : Fin (Gmax + 1)) :
+    AdmissibleRampAction g → Fin (Gmax + 1)
+  | ⟨.rampDown, h⟩ => ⟨g.1 - 1, by simp only [IsAdmissibleRampAction] at h; omega⟩
+  | ⟨.stay, _⟩ => g
+  | ⟨.rampUp, h⟩ => ⟨g.1 + 1, by simp only [IsAdmissibleRampAction] at h; omega⟩
+
+@[simp, grind =]
+theorem nextCCGTLevelAdmissible_stay {Gmax : ℕ} (g : Fin (Gmax + 1)) :
+    nextCCGTLevelAdmissible g ⟨.stay, trivial⟩ = g := rfl
+
+/-- On an admissible `rampUp` (`g.1 < Gmax`), `nextCCGTLevelAdmissible` increases active units by
+exact integer `+1`. -/
+theorem val_nextCCGTLevelAdmissible_rampUp {Gmax : ℕ} {g : Fin (Gmax + 1)}
+    (ha : IsAdmissibleRampAction g .rampUp) :
+    (nextCCGTLevelAdmissible g ⟨.rampUp, ha⟩).1 = g.1 + 1 := rfl
+
+/-- On an admissible `rampDown` (`1 ≤ g.1`), `nextCCGTLevelAdmissible` decreases active units by
+exact integer `-1`. -/
+theorem cast_val_nextCCGTLevelAdmissible_rampDown {Gmax : ℕ} {g : Fin (Gmax + 1)}
+    (ha : IsAdmissibleRampAction g .rampDown) :
+    ((nextCCGTLevelAdmissible g ⟨.rampDown, ha⟩).1 : ℤ) = (g.1 : ℤ) - 1 := by
+  simp only [IsAdmissibleRampAction] at ha
+  simp only [nextCCGTLevelAdmissible]
+  omega
+
+/-- Single-unit ramp bound: every admissible action changes the active CCGT unit count by at most
+`1` (`2000` MW per period, lines 790–794). -/
+theorem abs_sub_nextCCGTLevelAdmissible_le_one {Gmax : ℕ} (g : Fin (Gmax + 1))
+    (a : AdmissibleRampAction g) :
+    |((nextCCGTLevelAdmissible g a).1 : ℤ) - (g.1 : ℤ)| ≤ 1 := by
+  rcases a with ⟨a, ha⟩
+  cases a
+  · simp only [IsAdmissibleRampAction] at ha
+    simp only [nextCCGTLevelAdmissible]
+    exact abs_le.mpr ⟨by omega, by omega⟩
+  · simp [nextCCGTLevelAdmissible]
+  · simp only [IsAdmissibleRampAction] at ha
+    simp only [nextCCGTLevelAdmissible]
+    exact abs_le.mpr ⟨by omega, by omega⟩
+
+/-- Exact un-clamped deterministic thermal level partial transition on `RampAction`: returns
+`some (g - 1)` for `rampDown` when `1 ≤ g.1` (`≥ 2000` MW), `some g` for `stay`, `some (g + 1)`
+for `rampUp` when `g.1 < Gmax` (`≤ 26000` MW when `Gmax = 14`), and `none` for inadmissible
+boundary ramps (Section 6, lines 790–794). -/
+@[expose] def nextCCGTLevel {Gmax : ℕ} (g : Fin (Gmax + 1)) :
+    RampAction → Option (Fin (Gmax + 1))
+  | .rampDown => if h : 1 ≤ g.1 then some ⟨g.1 - 1, by omega⟩ else none
+  | .stay => some g
+  | .rampUp => if h : g.1 < Gmax then some ⟨g.1 + 1, by omega⟩ else none
 
 @[simp, grind =]
 theorem nextCCGTLevel_stay {Gmax : ℕ} (g : Fin (Gmax + 1)) :
-    nextCCGTLevel g .stay = g := rfl
+    nextCCGTLevel g .stay = some g := rfl
 
-/-- Below maximum capacity (`g.1 < Gmax`), `rampUp` increases active CCGT units by `1`. -/
+/-- Below maximum capacity (`g.1 < Gmax`), `rampUp` produces `some g'` with `g'.1 = g.1 + 1`. -/
 theorem val_nextCCGTLevel_rampUp_of_lt {Gmax : ℕ} {g : Fin (Gmax + 1)} (hg : g.1 < Gmax) :
-    (nextCCGTLevel g .rampUp).1 = g.1 + 1 := by
-  simp [nextCCGTLevel, Nat.min_eq_right (Nat.succ_le_of_lt hg)]
+    ∃ g', nextCCGTLevel g .rampUp = some g' ∧ g'.1 = g.1 + 1 :=
+  ⟨⟨g.1 + 1, by omega⟩, by simp [nextCCGTLevel, hg], rfl⟩
 
-/-- At maximum capacity (`g.1 = Gmax`), `rampUp` keeps `g` unchanged. -/
+/-- At maximum capacity (`g.1 = Gmax`), `rampUp` is inadmissible and returns `none`. -/
 theorem nextCCGTLevel_rampUp_of_eq {Gmax : ℕ} {g : Fin (Gmax + 1)} (hg : g.1 = Gmax) :
-    nextCCGTLevel g .rampUp = g := by
-  ext; simp [nextCCGTLevel, hg]
+    nextCCGTLevel g .rampUp = none := by
+  simp [nextCCGTLevel, hg]
 
-/-- When at least one CCGT unit is active (`1 ≤ g.1`), `rampDown` decreases active units by exact
+/-- When at least one CCGT unit is active (`1 ≤ g.1`), `rampDown` produces `some g'` with exact
 integer difference `-1`. -/
 theorem cast_val_nextCCGTLevel_rampDown_of_pos {Gmax : ℕ} {g : Fin (Gmax + 1)} (hg : 1 ≤ g.1) :
-    ((nextCCGTLevel g .rampDown).1 : ℤ) = (g.1 : ℤ) - 1 := by
-  simp only [nextCCGTLevel]
-  omega
+    ∃ g', nextCCGTLevel g .rampDown = some g' ∧ (g'.1 : ℤ) = (g.1 : ℤ) - 1 :=
+  ⟨⟨g.1 - 1, by omega⟩, by simp [nextCCGTLevel, hg], by dsimp; omega⟩
 
-/-- At zero thermal generation (`g.1 = 0`), `rampDown` keeps `g` at `0`. -/
+/-- At zero thermal generation (`g.1 = 0`), `rampDown` is inadmissible and returns `none`. -/
 theorem nextCCGTLevel_rampDown_of_zero {Gmax : ℕ} {g : Fin (Gmax + 1)} (hg : g.1 = 0) :
-    nextCCGTLevel g .rampDown = g := by
-  ext; simp [nextCCGTLevel, hg]
+    nextCCGTLevel g .rampDown = none := by
+  simp [nextCCGTLevel, hg]
 
-/-- Single-unit ramp bound: every action changes the active CCGT unit count by at most `1`
-(`2000` MW per period, lines 790–794). -/
-theorem abs_sub_nextCCGTLevel_le_one {Gmax : ℕ} (g : Fin (Gmax + 1)) (a : RampAction) :
-    |((nextCCGTLevel g a).1 : ℤ) - (g.1 : ℤ)| ≤ 1 := by
-  cases a <;> simp only [nextCCGTLevel] <;> exact abs_le.mpr ⟨by omega, by omega⟩
+/-- Single-unit ramp bound: every valid transition `nextCCGTLevel g a = some g'` changes the
+active CCGT unit count by at most `1` (`2000` MW per period, lines 790–794). -/
+theorem abs_sub_nextCCGTLevel_le_one {Gmax : ℕ} (g : Fin (Gmax + 1)) (a : RampAction)
+    {g' : Fin (Gmax + 1)} (h : nextCCGTLevel g a = some g') :
+    |(g'.1 : ℤ) - (g.1 : ℤ)| ≤ 1 := by
+  cases a <;> simp only [nextCCGTLevel] at h
+  · split_ifs at h with hg
+    · simp only [Option.some.injEq] at h; subst h; simp only
+      exact abs_le.mpr ⟨by omega, by omega⟩
+  · simp only [Option.some.injEq] at h; subst h; simp
+  · split_ifs at h with hg
+    · simp only [Option.some.injEq] at h; subst h; simp only
+      exact abs_le.mpr ⟨by omega, by omega⟩
+
+/-- Equivalence between `nextCCGTLevel g a = some g'` and admissibility with
+`nextCCGTLevelAdmissible`. -/
+theorem nextCCGTLevel_eq_some_iff {Gmax : ℕ} (g : Fin (Gmax + 1)) (a : RampAction)
+    (g' : Fin (Gmax + 1)) :
+    nextCCGTLevel g a = some g' ↔
+      ∃ h : IsAdmissibleRampAction g a, nextCCGTLevelAdmissible g ⟨a, h⟩ = g' := by
+  cases a <;> simp only [nextCCGTLevel, IsAdmissibleRampAction, nextCCGTLevelAdmissible]
+  · split_ifs with h
+    · constructor
+      · intro heq; cases heq; exact ⟨h, rfl⟩
+      · rintro ⟨_, rfl⟩; rfl
+    · constructor
+      · intro heq; cases heq
+      · rintro ⟨h', _⟩; exact absurd h' h
+  · constructor
+    · intro heq; cases heq; exact ⟨trivial, rfl⟩
+    · rintro ⟨_, rfl⟩; rfl
+  · split_ifs with h
+    · constructor
+      · intro heq; cases heq; exact ⟨h, rfl⟩
+      · rintro ⟨_, rfl⟩; rfl
+    · constructor
+      · intro heq; cases heq
+      · rintro ⟨h', _⟩; exact absurd h' h
 
 /-- Induced periodic MDP transition kernel on `CCGTState m Gmax` driven by a periodic net-demand
-Markov chain `Pnet` and deterministic thermal ramp `nextCCGTLevel`. -/
-def ccgtTransition {m Gmax T : ℕ} (Pnet : Fin m → Fin m → ZMod T → ℝ)
+Markov chain `Pnet` and un-clamped partial thermal ramp `nextCCGTLevel` (returning `0` on
+forbidden boundary ramp actions). -/
+@[expose] def ccgtTransition {m Gmax T : ℕ} (Pnet : Fin m → Fin m → ZMod T → ℝ)
     (s s' : CCGTState m Gmax) (t : ZMod T) (a : RampAction) : ℝ :=
-  if s'.2 = nextCCGTLevel s.2 a then Pnet s.1 s'.1 t else 0
+  if nextCCGTLevel s.2 a = some s'.2 then Pnet s.1 s'.1 t else 0
 
 /-- Definitional unfolding of `ccgtTransition`. -/
 theorem ccgtTransition_def {m Gmax T : ℕ} (Pnet : Fin m → Fin m → ZMod T → ℝ)
     (s s' : CCGTState m Gmax) (t : ZMod T) (a : RampAction) :
     ccgtTransition Pnet s s' t a =
-      if s'.2 = nextCCGTLevel s.2 a then Pnet s.1 s'.1 t else 0 := rfl
+      if nextCCGTLevel s.2 a = some s'.2 then Pnet s.1 s'.1 t else 0 := rfl
+
+private theorem ccgtTransition_of_admissible {m Gmax T : ℕ} (Pnet : Fin m → Fin m → ZMod T → ℝ)
+    (s s' : CCGTState m Gmax) (t : ZMod T) (a : RampAction)
+    (h : IsAdmissibleRampAction s.2 a) :
+    ccgtTransition Pnet s s' t a =
+      if s'.2 = nextCCGTLevelAdmissible s.2 ⟨a, h⟩ then Pnet s.1 s'.1 t else 0 := by
+  rw [ccgtTransition_def]
+  split_ifs with heq hs hs
+  · rfl
+  · obtain ⟨_, heq'⟩ := (nextCCGTLevel_eq_some_iff s.2 a s'.2).mp heq
+    exact absurd heq'.symm hs
+  · exact absurd ((nextCCGTLevel_eq_some_iff s.2 a s'.2).mpr ⟨h, hs.symm⟩) heq
+  · rfl
+
+private theorem ccgtTransition_of_not_admissible {m Gmax T : ℕ}
+    (Pnet : Fin m → Fin m → ZMod T → ℝ) (s s' : CCGTState m Gmax) (t : ZMod T) (a : RampAction)
+    (h : ¬ IsAdmissibleRampAction s.2 a) :
+    ccgtTransition Pnet s s' t a = 0 := by
+  rw [ccgtTransition_def]
+  split_ifs with heq
+  · obtain ⟨hadm, _⟩ := (nextCCGTLevel_eq_some_iff s.2 a s'.2).mp heq
+    exact absurd hadm h
+  · rfl
 
 /-- Whenever `Pnet` is a periodic row-stochastic Markov kernel on `Fin m`, `ccgtTransition Pnet`
-satisfies `IsPeriodicMDPTransition`. -/
+satisfies `IsAdmissiblePeriodicMDPTransition (ccgtAdmissibleActions m Gmax) T`. -/
 theorem isPeriodicMDPTransition_ccgtTransition {m Gmax T : ℕ}
     {Pnet : Fin m → Fin m → ZMod T → ℝ}
     (hP_nn : ∀ q q' t, 0 ≤ Pnet q q' t)
     (hP_sum : ∀ q t, ∑ q' : Fin m, Pnet q q' t = 1) :
-    IsPeriodicMDPTransition T (ccgtTransition (Gmax := Gmax) Pnet) := by
-  rw [isPeriodicMDPTransition_iff]
-  refine ⟨fun s s' t a ↦ by rw [ccgtTransition_def]; split_ifs <;> [exact hP_nn _ _ _; norm_num],
-    fun s t a ↦ ?_⟩
-  rw [Fintype.sum_prod_type]
-  simp only [ccgtTransition_def, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
-  exact hP_sum s.1 t
+    IsAdmissiblePeriodicMDPTransition (ccgtAdmissibleActions m Gmax) T
+      (ccgtTransition (Gmax := Gmax) Pnet) := by
+  refine ⟨fun s s' t a ha ↦ ?_, fun s t a ha ↦ ?_⟩
+  · rw [ccgtTransition_of_admissible _ _ _ _ _ ha]
+    split_ifs <;> [exact hP_nn _ _ _; norm_num]
+  · rw [Fintype.sum_prod_type]
+    simp only [ccgtTransition_of_admissible _ _ _ _ _ ha, Finset.sum_ite_eq', Finset.mem_univ,
+      ↓reduceIte]
+    exact hP_sum s.1 t
 
 /-- Product discrete measurable space instance on `CCGTState m Gmax × RampAction`. -/
 scoped instance instDiscreteMeasurableSpaceCCGTStateProd (m Gmax : ℕ) :
     DiscreteMeasurableSpace (CCGTState m Gmax × RampAction) :=
   @MeasurableSingletonClass.toDiscreteMeasurableSpace _ _ inferInstance Finite.to_countable
 
-/-- Unconditional existence of an optimal LP occupation measure and `T`-cyclostationary trajectory
-law for any `m`-state, `Gmax`-unit CCGT backup MDP (`[NeZero m] [NeZero T]`). -/
+/-- Unconditional existence of an optimal admissible LP occupation measure and
+`T`-cyclostationary admissible trajectory law for any `m`-state, `Gmax`-unit CCGT backup MDP
+(`[NeZero m] [NeZero T]`). -/
 theorem exists_ccgt_optimal_cyclostationary_policy {m Gmax T : ℕ} [NeZero m] [NeZero T]
     {Pnet : Fin m → Fin m → ZMod T → ℝ}
     (hP_nn : ∀ q q' t, 0 ≤ Pnet q q' t)
     (hP_sum : ∀ q t, ∑ q' : Fin m, Pnet q q' t = 1)
     (c : CCGTState m Gmax → RampAction → ZMod T → ℝ) :
     ∃ (y : CCGTState m Gmax → RampAction → ZMod T → ℝ)
-      (hP : IsPeriodicMDPTransition T (ccgtTransition (Gmax := Gmax) Pnet))
-      (hy : IsMDPLPFeasible (ccgtTransition (Gmax := Gmax) Pnet) y),
-      IsMDPLPOptimal (ccgtTransition (Gmax := Gmax) Pnet) c y ∧
-      ProbabilityTheory.IsCyclostationary
-        (fun t (ω : ℕ → CCGTState m Gmax × RampAction) ↦ ω t)
-        (mdpTrajectoryLaw RampAction.stay
-          (ccgtTransition (Gmax := Gmax) Pnet) y hP hy) T := by
+      (hP : IsAdmissiblePeriodicMDPTransition (ccgtAdmissibleActions m Gmax) T
+        (ccgtTransition (Gmax := Gmax) Pnet))
+      (hy : IsAdmissibleMDPLPFeasible (ccgtAdmissibleActions m Gmax)
+        (ccgtTransition (Gmax := Gmax) Pnet) y),
+      IsAdmissibleMDPLPOptimal (ccgtAdmissibleActions m Gmax)
+        (ccgtTransition (Gmax := Gmax) Pnet) c y ∧
+      let Q := admissibleMdpTrajectoryLaw (ccgtAdmissibleActions m Gmax) (fun _ ↦ RampAction.stay)
+        (fun _ ↦ trivial) (ccgtTransition (Gmax := Gmax) Pnet) y hP hy
+      IsCyclostationary (fun t (ω : ℕ → CCGTState m Gmax × RampAction) ↦ ω t) Q T ∧
+        Q {ω | ∀ n, IsAdmissibleRampAction (ω n).1.2 (ω n).2} = 1 := by
   have : Nonempty (Fin m) := Fin.pos_iff_nonempty.mp (NeZero.pos m)
   have hP := isPeriodicMDPTransition_ccgtTransition (Gmax := Gmax) hP_nn hP_sum
-  obtain ⟨y, hy_opt⟩ := exists_isMDPLPOptimal hP c
-  have hy : IsMDPLPFeasible (ccgtTransition (Gmax := Gmax) Pnet) y :=
-    (isMDPLPOptimal_iff.mp hy_opt).1
-  exact ⟨y, hP, hy, hy_opt, isCyclostationary_mdpTrajectoryLaw RampAction.stay hP hy⟩
+  obtain ⟨y, hy_opt⟩ :=
+    exists_isAdmissibleMDPLPOptimal hP (k₀ := fun _ ↦ RampAction.stay) (fun _ ↦ trivial) c
+  have hy : IsAdmissibleMDPLPFeasible (ccgtAdmissibleActions m Gmax)
+      (ccgtTransition (Gmax := Gmax) Pnet) y := hy_opt.1
+  have htraj := isCyclostationary_admissibleMdpTrajectoryLaw
+    (fun _ ↦ RampAction.stay) (fun _ ↦ trivial) hP hy
+  exact ⟨y, hP, hy, hy_opt, htraj.2.1, htraj.2.2⟩
 
-/-- Seasonal (`(D * H)`-periodic) optimal CCGT policies universally achieve cycle cost at most that
-of any diurnal-only (`H`-periodic) operation plan `liftSubperiodPolicy d₀` across `D` days of `H`
-diurnal steps (Section 6, lines 798–845, Figures 6–7 & Table 1). -/
+/-- Seasonal (`(D * H)`-periodic) optimal admissible CCGT policies universally achieve cycle cost at
+most that of any admissible diurnal-only (`H`-periodic) operation plan `liftSubperiodPolicy d₀`
+across `D` days of `H` diurnal steps (Section 6, lines 798–845, Figures 6–7 & Table 1). -/
 theorem ccgt_seasonal_opt_le_diurnal_only {m Gmax D H : ℕ} [NeZero D] [NeZero H]
     {Pnet : Fin m → Fin m → ZMod (D * H) → ℝ}
     {c : CCGTState m Gmax → RampAction → ZMod (D * H) → ℝ}
     {y : CCGTState m Gmax → RampAction → ZMod (D * H) → ℝ}
-    (hy : IsMDPLPOptimal (ccgtTransition Pnet) c y)
-    {d₀ : CCGTState m Gmax → RampAction → ZMod H → ℝ} (hd₀ : IsPeriodicPolicy H d₀)
+    (hy : IsAdmissibleMDPLPOptimal (ccgtAdmissibleActions m Gmax) (ccgtTransition Pnet) c y)
+    {d₀ : CCGTState m Gmax → RampAction → ZMod H → ℝ}
+    (hd₀ : IsAdmissiblePeriodicPolicy (ccgtAdmissibleActions m Gmax) H d₀)
     {μ : ZMod (D * H) → CCGTState m Gmax → ℝ}
     (hμ : IsCycleStationary
       (policyTransition (ccgtTransition Pnet) (liftSubperiodPolicy (T := D * H) d₀)) μ) :
@@ -693,7 +847,7 @@ theorem ccgt_seasonal_opt_le_diurnal_only {m Gmax D H : ℕ} [NeZero D] [NeZero 
       mdpCycleCost c y ≤
         ∑ t : ZMod (D * H), ∑ s : CCGTState m Gmax,
           μ t s * policyStepCost c (liftSubperiodPolicy (T := D * H) d₀) t s :=
-  mdpCycleCost_le_liftSubperiodPolicy (dvd_mul_left H D) hy hd₀ hμ
+  mdpCycleCost_le_liftSubperiodPolicy_admissible (dvd_mul_left H D) hy hd₀ hμ
 
 /-- Concrete seasonal `4`-state Markov net-demand transition kernel over `D = 2` seasons
 (winter `t ∈ {0, 1}`, summer `t ∈ {2, 3}`) and `H = 2` diurnal phases (morning, afternoon):
@@ -717,21 +871,45 @@ def ccgtSeasonalPlanY (s : CCGTState 4 14) (a : RampAction) (t : ZMod 4) : ℝ :
   else if t = 2 then (if s = (0, 0) ∧ a = .rampUp then 1 else 0)
   else if s = (3, 1) ∧ a = .rampDown then 1 else 0
 
-private theorem isPeriodicMDPTransition_ccgtSeasonalPnet :
-    IsPeriodicMDPTransition 4 (ccgtTransition (Gmax := 14) ccgtSeasonalPnet) := by
+private theorem isAdmissiblePeriodicMDPTransition_ccgtSeasonalPnet :
+    IsAdmissiblePeriodicMDPTransition (ccgtAdmissibleActions 4 14) 4
+      (ccgtTransition (Gmax := 14) ccgtSeasonalPnet) := by
   refine isPeriodicMDPTransition_ccgtTransition (Gmax := 14)
     (fun _ _ _ ↦ by dsimp [ccgtSeasonalPnet]; split_ifs <;> norm_num) (fun _ t ↦ ?_)
   by_cases ht : t = 2 <;> simp [ccgtSeasonalPnet, ht]
 
-private theorem isMDPLPFeasible_ccgtSeasonalPlanY :
-    IsMDPLPFeasible (ccgtTransition (Gmax := 14) ccgtSeasonalPnet) ccgtSeasonalPlanY := by
-  rw [isMDPLPFeasible_iff]
+private theorem isAdmissibleMDPLPFeasible_ccgtSeasonalPlanY :
+    IsAdmissibleMDPLPFeasible (ccgtAdmissibleActions 4 14)
+      (ccgtTransition (Gmax := 14) ccgtSeasonalPnet) ccgtSeasonalPlanY := by
   have ht4 : ∀ t : ZMod 4, t = 0 ∨ t = 1 ∨ t = 2 ∨ t = 3 := fun t ↦ by
     fin_cases t
     · exact Or.inl rfl
     · exact Or.inr (Or.inl rfl)
     · exact Or.inr (Or.inr (Or.inl rfl))
     · exact Or.inr (Or.inr (Or.inr rfl))
+  have hadm : ∀ s a t, ¬ ccgtAdmissibleActions 4 14 s a → ccgtSeasonalPlanY s a t = 0 := by
+    intro s a t ha
+    rcases ht4 t with rfl | rfl | rfl | rfl
+    · simp only [ccgtSeasonalPlanY, ↓reduceIte]
+      split_ifs with hs <;> [exact absurd (by rcases hs with ⟨_, rfl⟩; trivial) ha; rfl]
+    · simp only [ccgtSeasonalPlanY, show (1 : ZMod 4) ≠ 0 by decide, ↓reduceIte]
+      split_ifs with hs <;> [exact absurd (by rcases hs with ⟨_, rfl⟩; trivial) ha; rfl]
+    · simp only [ccgtSeasonalPlanY, show (2 : ZMod 4) ≠ 0 by decide,
+        show (2 : ZMod 4) ≠ 1 by decide, ↓reduceIte]
+      split_ifs with hs
+      · exact absurd (by
+          rcases hs with ⟨hs, rfl⟩
+          simp [hs, ccgtAdmissibleActions, IsAdmissibleRampAction]) ha
+      · rfl
+    · simp only [ccgtSeasonalPlanY, show (3 : ZMod 4) ≠ 0 by decide,
+        show (3 : ZMod 4) ≠ 1 by decide, show (3 : ZMod 4) ≠ 2 by decide, ↓reduceIte]
+      split_ifs with hs
+      · exact absurd (by
+          rcases hs with ⟨hs, rfl⟩
+          simp [hs, ccgtAdmissibleActions, IsAdmissibleRampAction]) ha
+      · rfl
+  refine ⟨?_, hadm⟩
+  rw [isMDPLPFeasible_iff]
   have sum_pair : ∀ (s₀ : CCGTState 4 14) (a₀ : RampAction),
       (∑ s : CCGTState 4 14, ∑ a : RampAction,
         if s = s₀ ∧ a = a₀ then (1 : ℝ) else 0) = 1 := fun s₀ a₀ ↦ by
@@ -781,7 +959,8 @@ private theorem isMDPLPFeasible_ccgtSeasonalPlanY :
           ccgtSeasonalPlanY s a 0 * ccgtTransition ccgtSeasonalPnet s j 0 a) =
           ccgtTransition ccgtSeasonalPnet (0, 0) j 0 .stay := by
         simpa [ccgtSeasonalPlanY] using sum_flow (0, 0) j .stay 0
-      rw [hL, hR, ccgtTransition_def, nextCCGTLevel_stay, ccgtSeasonalPnet]
+      rw [hL, hR, ccgtTransition_of_admissible _ _ _ _ _ (isAdmissibleRampAction_stay _),
+        nextCCGTLevelAdmissible_stay, ccgtSeasonalPnet]
       rcases j with ⟨q, g⟩
       simp only [Prod.mk.injEq, show (0 : ZMod 4) ≠ 2 by decide, ↓reduceIte]
       by_cases hq : q = 0 <;> by_cases hg : g = 0 <;> simp [hq, hg]
@@ -794,7 +973,8 @@ private theorem isMDPLPFeasible_ccgtSeasonalPlanY :
           ccgtSeasonalPlanY s a 1 * ccgtTransition ccgtSeasonalPnet s j 1 a) =
           ccgtTransition ccgtSeasonalPnet (0, 0) j 1 .stay := by
         simpa [ccgtSeasonalPlanY, show (1 : ZMod 4) ≠ 0 by decide] using sum_flow (0, 0) j .stay 1
-      rw [hL, hR, ccgtTransition_def, nextCCGTLevel_stay, ccgtSeasonalPnet]
+      rw [hL, hR, ccgtTransition_of_admissible _ _ _ _ _ (isAdmissibleRampAction_stay _),
+        nextCCGTLevelAdmissible_stay, ccgtSeasonalPnet]
       rcases j with ⟨q, g⟩
       simp only [Prod.mk.injEq, show (1 : ZMod 4) ≠ 2 by decide, ↓reduceIte]
       by_cases hq : q = 0 <;> by_cases hg : g = 0 <;> simp [hq, hg]
@@ -808,8 +988,9 @@ private theorem isMDPLPFeasible_ccgtSeasonalPlanY :
           ccgtTransition ccgtSeasonalPnet (0, 0) j 2 .rampUp := by
         simpa [ccgtSeasonalPlanY, show (2 : ZMod 4) ≠ 0 by decide,
           show (2 : ZMod 4) ≠ 1 by decide] using sum_flow (0, 0) j .rampUp 2
-      have hup : nextCCGTLevel (0 : Fin 15) .rampUp = 1 := by decide
-      rw [hL, hR, ccgtTransition_def, hup, ccgtSeasonalPnet]
+      have hadm : IsAdmissibleRampAction (0 : Fin 15) .rampUp := by decide
+      have hup : nextCCGTLevelAdmissible (0 : Fin 15) ⟨.rampUp, hadm⟩ = 1 := rfl
+      rw [hL, hR, ccgtTransition_of_admissible _ _ _ _ _ hadm, hup, ccgtSeasonalPnet]
       rcases j with ⟨q, g⟩
       simp only [Prod.mk.injEq, ↓reduceIte]
       by_cases hq : q = 3 <;> by_cases hg : g = 1 <;> simp [hq, hg]
@@ -822,8 +1003,9 @@ private theorem isMDPLPFeasible_ccgtSeasonalPlanY :
         simpa [ccgtSeasonalPlanY, show (3 : ZMod 4) ≠ 0 by decide,
           show (3 : ZMod 4) ≠ 1 by decide, show (3 : ZMod 4) ≠ 2 by decide] using
           sum_flow (3, 1) j .rampDown 3
-      have hdn : nextCCGTLevel (1 : Fin 15) .rampDown = 0 := by decide
-      rw [hL, hR, ccgtTransition_def, hdn, ccgtSeasonalPnet]
+      have hadm : IsAdmissibleRampAction (1 : Fin 15) .rampDown := by decide
+      have hdn : nextCCGTLevelAdmissible (1 : Fin 15) ⟨.rampDown, hadm⟩ = 0 := rfl
+      rw [hL, hR, ccgtTransition_of_admissible _ _ _ _ _ hadm, hdn, ccgtSeasonalPnet]
       rcases j with ⟨q, g⟩
       simp only [Prod.mk.injEq, show (3 : ZMod 4) ≠ 2 by decide, ↓reduceIte]
       by_cases hq : q = 0 <;> by_cases hg : g = 0 <;> simp [hq, hg]
@@ -861,16 +1043,17 @@ private theorem mdpCycleCost_ccgtSeasonalPlanY :
 
 /-- Non-degenerate intended-domain separation theorem on the `60`-state, `14`-CCGT backup model
 `CCGTState 4 14` (`D = 2` seasons, `H = 2` diurnal phases, `T = 4`, Section 6, lines 798–845 &
-Table 1): there exists an optimal `4`-periodic seasonal CCGT policy achieving expected cycle cost
-`1`, whereas *every* diurnal-only (`2`-periodic) policy `d₀` under *every* cycle-stationary law `μ`
-incurs expected cycle cost at least `2 > 1`. -/
+Table 1): there exists an optimal `4`-periodic admissible seasonal CCGT policy achieving expected
+cycle cost `1`, whereas *every* admissible diurnal-only (`2`-periodic) policy `d₀` under *every*
+cycle-stationary law `μ` incurs expected cycle cost at least `2 > 1`. -/
 theorem exists_ccgt_seasonal_strictly_beats_diurnal :
     ∃ y : CCGTState 4 14 → RampAction → ZMod 4 → ℝ,
-      IsMDPLPOptimal (ccgtTransition ccgtSeasonalPnet) ccgtSeasonalCost y ∧
+      IsAdmissibleMDPLPOptimal (ccgtAdmissibleActions 4 14)
+        (ccgtTransition ccgtSeasonalPnet) ccgtSeasonalCost y ∧
       mdpCycleCost ccgtSeasonalCost y = 1 ∧
       ∀ (d₀ : CCGTState 4 14 → RampAction → ZMod 2 → ℝ)
         (μ : ZMod 4 → CCGTState 4 14 → ℝ),
-        IsPeriodicPolicy 2 d₀ →
+        IsAdmissiblePeriodicPolicy (ccgtAdmissibleActions 4 14) 2 d₀ →
         IsCycleStationary
           (policyTransition (ccgtTransition ccgtSeasonalPnet) (liftSubperiodPolicy (T := 4) d₀))
           μ →
@@ -879,13 +1062,13 @@ theorem exists_ccgt_seasonal_strictly_beats_diurnal :
               μ t s * policyStepCost ccgtSeasonalCost (liftSubperiodPolicy (T := 4) d₀) t s ∧
           2 ≤ ∑ t : ZMod 4, ∑ s : CCGTState 4 14,
               μ t s * policyStepCost ccgtSeasonalCost (liftSubperiodPolicy (T := 4) d₀) t s := by
-  have hP := isPeriodicMDPTransition_ccgtSeasonalPnet
-  obtain ⟨y, hy_opt⟩ := exists_isMDPLPOptimal hP ccgtSeasonalCost
-  have hy_feas : IsMDPLPFeasible (ccgtTransition ccgtSeasonalPnet) y :=
-    (isMDPLPOptimal_iff.mp hy_opt).1
+  have hP := isAdmissiblePeriodicMDPTransition_ccgtSeasonalPnet
+  obtain ⟨y, hy_opt⟩ := exists_isAdmissibleMDPLPOptimal hP (k₀ := fun _ ↦ RampAction.stay)
+    (fun _ ↦ trivial) ccgtSeasonalCost
+  have hy_feas : IsMDPLPFeasible (ccgtTransition ccgtSeasonalPnet) y := hy_opt.1.1
   have hy_le : mdpCycleCost ccgtSeasonalCost y ≤ 1 :=
     mdpCycleCost_ccgtSeasonalPlanY ▸
-      (isMDPLPOptimal_iff.mp hy_opt).2 ccgtSeasonalPlanY isMDPLPFeasible_ccgtSeasonalPlanY
+      hy_opt.2 ccgtSeasonalPlanY isAdmissibleMDPLPFeasible_ccgtSeasonalPlanY
   have hy_ge : 1 ≤ mdpCycleCost ccgtSeasonalCost y := by
     have hy_nn := (isMDPLPFeasible_iff.mp hy_feas).1
     have hy_sum3 := (isMDPLPFeasible_iff.mp hy_feas).2.1 3
@@ -895,7 +1078,8 @@ theorem exists_ccgt_seasonal_strictly_beats_diurnal :
       rw [show (2 + 1 : ZMod 4) = 3 by decide] at hf
       rw [hf]
       exact Finset.sum_eq_zero fun s₀ _ ↦ Finset.sum_eq_zero fun a _ ↦ by
-        simp [ccgtTransition_def, ccgtSeasonalPnet, hs]
+        rw [ccgtTransition_def]
+        split_ifs <;> simp [ccgtSeasonalPnet, hs]
     have h1_le_c3 : ∀ (s : CCGTState 4 14) (a : RampAction), s.1 = 3 →
         1 ≤ ccgtSeasonalCost s a 3 := fun s a hs ↦ by
       rw [ccgtSeasonalCost]
@@ -928,13 +1112,17 @@ theorem exists_ccgt_seasonal_strictly_beats_diurnal :
   have hy_eq : mdpCycleCost ccgtSeasonalCost y = 1 := le_antisymm hy_le hy_ge
   refine ⟨y, hy_opt, hy_eq, fun d₀ μ hd₀ hμ ↦ ?_⟩
   let d := liftSubperiodPolicy (T := 4) d₀
-  have hd : IsPeriodicPolicy 4 d := isPeriodicPolicy_liftSubperiodPolicy hd₀
-  have hd_nn := (isPeriodicPolicy_iff.mp hd).1
-  have hd_sum := (isPeriodicPolicy_iff.mp hd).2
+  have hd : IsAdmissiblePeriodicPolicy (ccgtAdmissibleActions 4 14) 4 d :=
+    isAdmissiblePeriodicPolicy_liftSubperiodPolicy hd₀
+  have hd_nn := (isPeriodicPolicy_iff.mp hd.1).1
+  have hd_sum := (isPeriodicPolicy_iff.mp hd.1).2
   have hμ_nn := (isCycleStationary_iff.mp hμ).1
   have hμ_sum := (isCycleStationary_iff.mp hμ).2.1
   have hμ_step := (isCycleStationary_iff.mp hμ).2.2
-  have hP_nn := (isPeriodicMDPTransition_iff.mp hP).1
+  have hP_nn : ∀ s s' t a, 0 ≤ ccgtTransition (Gmax := 14) ccgtSeasonalPnet s s' t a := by
+    intro s s' t a
+    rw [ccgtTransition_def, ccgtSeasonalPnet]
+    split_ifs <;> norm_num
   suffices hge2 : 2 ≤
       ∑ t : ZMod 4, ∑ s : CCGTState 4 14, μ t s * policyStepCost ccgtSeasonalCost d t s by
     exact ⟨by linarith, hge2⟩
@@ -950,21 +1138,25 @@ theorem exists_ccgt_seasonal_strictly_beats_diurnal :
     rw [show (3 + 1 : ZMod 4) = 0 by decide] at h
     rw [h]
     exact Finset.sum_eq_zero fun s₀ _ ↦ by
-      simp [policyTransition_apply, ccgtTransition_def, ccgtSeasonalPnet,
-        show (3 : ZMod 4) ≠ 2 by decide, hs]
+      refine mul_eq_zero_of_right _ (Finset.sum_eq_zero fun a _ ↦ ?_)
+      rw [ccgtTransition_def]
+      split_ifs <;> simp [ccgtSeasonalPnet, show (3 : ZMod 4) ≠ 2 by decide, hs]
   have hμ2_zero : ∀ s : CCGTState 4 14, s.1 ≠ 0 → μ 2 s = 0 := fun s hs ↦ by
     have h := hμ_step 1 s
     rw [show (1 + 1 : ZMod 4) = 2 by decide] at h
     rw [h]
     exact Finset.sum_eq_zero fun s₀ _ ↦ by
-      simp [policyTransition_apply, ccgtTransition_def, ccgtSeasonalPnet,
-        show (1 : ZMod 4) ≠ 2 by decide, hs]
+      refine mul_eq_zero_of_right _ (Finset.sum_eq_zero fun a _ ↦ ?_)
+      rw [ccgtTransition_def]
+      split_ifs <;> simp [ccgtSeasonalPnet, show (1 : ZMod 4) ≠ 2 by decide, hs]
   have hμ3_zero : ∀ s : CCGTState 4 14, s.1 ≠ 3 → μ 3 s = 0 := fun s hs ↦ by
     have h := hμ_step 2 s
     rw [show (2 + 1 : ZMod 4) = 3 by decide] at h
     rw [h]
     exact Finset.sum_eq_zero fun s₀ _ ↦ by
-      simp [policyTransition_apply, ccgtTransition_def, ccgtSeasonalPnet, hs]
+      refine mul_eq_zero_of_right _ (Finset.sum_eq_zero fun a _ ↦ ?_)
+      rw [ccgtTransition_def]
+      split_ifs <;> simp [ccgtSeasonalPnet, hs]
   let z : ZMod 4 → ℝ := fun t ↦ ∑ q : Fin 4, μ t (q, 0)
   have hz_nn : ∀ t, 0 ≤ z t := fun t ↦ Finset.sum_nonneg fun q _ ↦ hμ_nn t (q, 0)
   have hz_le : ∀ t, z t ≤ 1 := fun t ↦ by
@@ -1030,11 +1222,11 @@ theorem exists_ccgt_seasonal_strictly_beats_diurnal :
         Nat.one_le_cast.mpr (Nat.pos_of_ne_zero (Fin.val_ne_of_ne hg))
       simp only [hg, ↓reduceIte]; split_ifs <;> linarith
   let α : ℝ := d₀ (0, 0) .rampUp 0
-  have hα_nn : 0 ≤ α := (isPeriodicPolicy_iff.mp hd₀).1 (0, 0) .rampUp 0
+  have hα_nn : 0 ≤ α := (isPeriodicPolicy_iff.mp hd₀.1).1 (0, 0) .rampUp 0
   have hα_le : α ≤ 1 := by
-    have hsum := (isPeriodicPolicy_iff.mp hd₀).2 (0, 0) 0
+    have hsum := (isPeriodicPolicy_iff.mp hd₀.1).2 (0, 0) 0
     rw [← hsum]
-    exact Finset.single_le_sum (fun a _ ↦ (isPeriodicPolicy_iff.mp hd₀).1 (0, 0) a 0)
+    exact Finset.single_le_sum (fun a _ ↦ (isPeriodicPolicy_iff.mp hd₀.1).1 (0, 0) a 0)
       (Finset.mem_univ RampAction.rampUp)
   have hd0_eq : ∀ a : RampAction, d (0, 0) a 0 = d₀ (0, 0) a 0 := fun a ↦ by
     simp [d, liftSubperiodPolicy_apply]
@@ -1063,9 +1255,10 @@ theorem exists_ccgt_seasonal_strictly_beats_diurnal :
       refine le_trans ?_ (Finset.single_le_sum
         (fun a _ ↦ mul_nonneg (hd_nn (0, 0) a 0) (hP_nn (0, 0) (0, 1) 0 a))
         (Finset.mem_univ RampAction.rampUp))
-      have hup : nextCCGTLevel (0 : Fin 15) .rampUp = 1 := by decide
-      simp [hd0_eq, α, ccgtTransition_def, hup, ccgtSeasonalPnet,
-        show (0 : ZMod 4) ≠ 2 by decide]
+      have hadm : IsAdmissibleRampAction (0 : Fin 15) .rampUp := by decide
+      have hup : nextCCGTLevelAdmissible (0 : Fin 15) ⟨.rampUp, hadm⟩ = 1 := rfl
+      simp [hd0_eq, α, ccgtTransition_of_admissible _ (0, 0) (0, 1) 0 .rampUp hadm, hup,
+        ccgtSeasonalPnet, show (0 : ZMod 4) ≠ 2 by decide]
     exact h2.trans h1
   have hz3_bound : z 2 * (1 - α) ≤ z 3 := by
     rw [hz3_eq, hz2_eq]
@@ -1079,17 +1272,25 @@ theorem exists_ccgt_seasonal_strictly_beats_diurnal :
     refine mul_le_mul_of_nonneg_left ?_ (hμ_nn 2 (0, 0))
     have hunivA : (Finset.univ : Finset RampAction) = {.rampDown, .stay, .rampUp} := rfl
     have hact_sum : d₀ (0, 0) .rampDown 0 + d₀ (0, 0) .stay 0 + d₀ (0, 0) .rampUp 0 = 1 := by
-      have hs := (isPeriodicPolicy_iff.mp hd₀).2 (0, 0) 0
+      have hs := (isPeriodicPolicy_iff.mp hd₀.1).2 (0, 0) 0
       rw [hunivA, Finset.sum_insert (by decide), Finset.sum_insert (by decide),
         Finset.sum_singleton] at hs
       linarith
+    have hd_dn : d₀ (0, 0) .rampDown 0 = 0 :=
+      hd₀.2 (0, 0) .rampDown 0 (by simp [ccgtAdmissibleActions, IsAdmissibleRampAction])
     change 1 - α ≤
       ∑ a : RampAction, d (0, 0) a 2 * ccgtTransition ccgtSeasonalPnet (0, 0) (3, 0) 2 a
     rw [hunivA, Finset.sum_insert (by decide), Finset.sum_insert (by decide), Finset.sum_singleton]
-    have hdn : nextCCGTLevel (0 : Fin 15) .rampDown = 0 := by decide
-    have hup : nextCCGTLevel (0 : Fin 15) .rampUp = 1 := by decide
-    simp only [hd2_eq, ccgtTransition_def, hdn, nextCCGTLevel_stay, hup,
-      show (0 : Fin 15) ≠ 1 by decide, ↓reduceIte, ccgtSeasonalPnet, mul_one, mul_zero, add_zero]
+    have hnot_dn : ¬ IsAdmissibleRampAction (0 : Fin 15) .rampDown := by
+      simp [IsAdmissibleRampAction]
+    have hadm_up : IsAdmissibleRampAction (0 : Fin 15) .rampUp := by decide
+    have hup : nextCCGTLevelAdmissible (0 : Fin 15) ⟨.rampUp, hadm_up⟩ = 1 := rfl
+    simp only [hd2_eq,
+      ccgtTransition_of_not_admissible _ (0, 0) (3, 0) 2 .rampDown hnot_dn,
+      ccgtTransition_of_admissible _ (0, 0) (3, 0) 2 .stay (isAdmissibleRampAction_stay _),
+      ccgtTransition_of_admissible _ (0, 0) (3, 0) 2 .rampUp hadm_up,
+      nextCCGTLevelAdmissible_stay, hup, show (0 : Fin 15) ≠ 1 by decide, ↓reduceIte,
+      ccgtSeasonalPnet, mul_one, mul_zero, add_zero, zero_add]
     linarith [show α = d₀ (0, 0) .rampUp 0 from rfl]
   have huniv4 : (Finset.univ : Finset (ZMod 4)) = {0, 1, 2, 3} := by decide
   rw [huniv4, Finset.sum_insert (by decide), Finset.sum_insert (by decide),

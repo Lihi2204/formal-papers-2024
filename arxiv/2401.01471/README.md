@@ -1,18 +1,20 @@
 # Formalization of *Polynomials that preserve nonnegative monomial matrices* (`arXiv:2401.01471v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All items below refer to the compiled LaTeX source `monomialmatrices.tex` (`arXiv:2401.01471v1`).
 
-### 1. Block Vector Notation and Zero-Entry Case in Corollary 4.2 (`\label{cor:monpoly}`, Equation `\eqref{eq:monpoly}`, lines 253–260)
+### 1. Block Vector Notation in Corollary 4.2 (Equation (7), lines 253–260)
 
-- **Source statement**: For $A = D_x P \ge 0$ with Frobenius normal form $Q^\top A Q = \bigoplus_{i=1}^k D_{y_i} C_{n_i} = \bigoplus_{i=1}^k K_{y_i}$ (where $y = Q^\top x$, Equation `\eqref{fnfmm}`), Equation `\eqref{eq:monpoly}` writes
+- **Source statement**: For a nonnegative monomial matrix $A = D_x P \ge 0$ ($A \in \mathsf{GP}_n$, so $D_x$ is invertible and hence $x > 0$) with Frobenius normal form $Q^\top A Q = \bigoplus_{i=1}^k D_{y_i} C_{n_i} = \bigoplus_{i=1}^k K_{y_i}$ (where $y = Q^\top x$, Equation (5)), Equation (7) writes
   $$p(A) = Q \left(\bigoplus_{i=1}^k \sum_{r=0}^{n_i - 1} \frac{p_{(r,n_i)}(\alpha_{x_i}^{1/n_i})}{\alpha_{x_i}^{r/n_i}} K_{x_i}^r\right) Q^\top.$$
 - **Note**:
-  1. The block vectors in `\eqref{fnfmm}` are the contiguous blocks $y_i \in \mathbb{R}^{n_i}$ of the permuted vector $y = Q^\top x$, rather than the unpermuted blocks $x_i$ of $x$.
-  2. When $A = D_x P \ge 0$ has a zero diagonal entry, some block product $\alpha_{y_i}$ vanishes, making the quotient $p_{(r,n_i)}(\alpha_{y_i}^{1/n_i}) / \alpha_{y_i}^{r/n_i}$ undefined for $r \ge 1$ (its continuous limit as $\alpha_{y_i} \to 0^+$ is the polynomial coefficient $a_r$).
+  - The block vectors in Equation (5) are the contiguous blocks $y_i \in \mathbb{R}^{n_i}$ of the permuted vector $y = Q^\top x$, rather than the unpermuted blocks $x_i$ of $x$.
+  - On the intended domain $A \in \mathsf{GP}_n$ with $A \ge 0$, every diagonal entry satisfies $x_j > 0$ (hence $\alpha_{y_i} > 0$), so the fractional-power quotients in Equation (7) are well-defined. When generalizing to possibly singular matrices $A = D_x P$ with $x \ge 0$, some block product $\alpha_{y_i}$ may vanish, in which case the continuous limit as $\alpha_{y_i} \to 0^+$ of the $r$-th coefficient is the polynomial coefficient $a_r$.
 - **Resolution & Counterexample**:
-  - `aeval_monomialMatrix_of_frobenius_normal_form` states the division-free polynomial-coefficient formula on the permuted blocks $y_i$ for all $A = D_x P \ge 0$ (including zero entries), and `aeval_monomialMatrix_of_frobenius_normal_form_of_pos` states the fractional-power formula on $y_i$ when $x > 0$.
+  - `aeval_monomialMatrix_of_frobenius_normal_form_of_pos` states the exact fractional-power formula on the permuted blocks $y_i$ for $x > 0$ (all nonnegative monomial matrices $A \in \mathsf{GP}_n$), and `aeval_monomialMatrix_of_frobenius_normal_form` generalizes it to the division-free polynomial-coefficient formula on $y_i$ for all $x \in \mathbb{R}^n$.
   - `cor_monpoly_unpermuted_counterexample` constructs an explicit $3 \times 3$ positive monomial matrix $A = \mathrm{diag}(1, 2, 1) P_{(0\;1)}$ and $p(t) = t$ where substituting the unpermuted partition slices $x_i$ into $Q (\bigoplus_{i=1}^2 K_{x_i}) Q^\top$ gives `(0, 1)`-entry `2` instead of `p(A) 0 1 = 1`.
 
 ### 2. Leading Term Coefficient in Example 4.3 (line 287)

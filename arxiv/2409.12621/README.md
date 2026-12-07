@@ -1,5 +1,7 @@
 # Formalization of *The Maximality of $T$ in Thompson's group $V$*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Source inspected: `TMaxInV.tex` (`arXiv:2409.12621`, J. Belk, C. Bleak, M. Quick, and R. Skipper, *The maximality of $T$ in Thompson's group $V$*, *Archiv der Mathematik*, 2025).
@@ -21,7 +23,7 @@ Source inspected: `TMaxInV.tex` (`arXiv:2409.12621`, J. Belk, C. Bleak, M. Quick
 - **Title**: *The Maximality of $T$ in Thompson's group $V$*
 - **Author(s)**: James Belk, Collin Bleak, Martyn Quick, Rachel Skipper
 - **Copyright**: Copyright © 2025 James Belk, Collin Bleak, Martyn Quick, Rachel Skipper (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2409.12621 (`arXiv:2409.12621`); DOI: https://doi.org/10.1007/s00013-025-02136-8; *Archiv der Mathematik* (2025)
+- **Source**: https://arxiv.org/abs/2409.12621 (`arXiv:2409.12621v2`); DOI: https://doi.org/10.1007/s00013-025-02136-8; *Archiv der Mathematik* (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

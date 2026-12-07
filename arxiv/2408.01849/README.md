@@ -1,5 +1,7 @@
 # A Tree Sampler for Bounded Context-Free Languages (`arXiv:2408.01849`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 A complete Lean 4 formalization of Breandan Considine, *A Tree Sampler for Bounded Context-Free
 Languages* (`arXiv:2408.01849`, 2024), verified strictly under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`) with zero `sorry` and zero megatheorem axioms.
@@ -15,14 +17,13 @@ modular-PRNG sampling theorems in `namespace Papers.arxiv_2408_01849`.
 - **Title**: *A Tree Sampler for Bounded Context-Free Languages*
 - **Author(s)**: Breandan Considine
 - **Copyright**: Copyright © 2024 Breandan Considine (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2408.01849 (`arXiv:2408.01849`)
+- **Source**: https://arxiv.org/abs/2408.01849 (`arXiv:2408.01849v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Module Overview
 
-- `Papers/arxiv_2408_01849.lean`: Root re-export module for `Papers.arxiv_2408_01849`.
 - `Papers/arxiv_2408_01849/Defs.lean`: Porous strings (`Completes`, `completionSet`,
   `CompletesSlice`), bounded context-free languages (`bcfl`), CNF binary parse trees (`ForestSym`,
   `BTree`, `IsParseTree`, `exists_isParseTree_iff_derives`), shared parse forests (`ParseForest`,
@@ -52,11 +53,11 @@ modular-PRNG sampling theorems in `namespace Papers.arxiv_2408_01849`.
   unranking bijection `φ` (`prefixCount`, `findBucket`, `findBucket_eq_sInf`, `decode`,
   `decode_eq_bucket_formula`, `decodeZMod`, `bcflTreeEquiv`, `bcflTreeEquivZMod`), equivalence of
   unranking and with-replacement uniform sampling (`uniform_map_decode_eq_sampleWithReplacement`),
-  full-cycle modular PRNG enumeration (`modularCyclePerm`, `decode_perm_bijective`), exact uniform
-  `k`-sampling without replacement (`uniform_without_replacement_k`), counterexamples to the
-  literal `eq:pairing` equations (`literal_pairing_residual_nonpos`,
-  `literal_pairing_dyck_counterexample`), and an unconditional non-degenerate joint witness on
-  `dyckCNF` (`dyckCNF_joint_nonvacuity`).
+  full-cycle modular PRNG enumeration (`modularCyclePerm`, `modularCyclePerm_one_fullCycle`,
+  `decode_perm_bijective`, `decode_fullCycle_bijective`), exact uniform `k`-sampling without
+  replacement (`uniform_without_replacement_k`), counterexamples to the literal modular pairing
+  equations (`literal_pairing_residual_nonpos`, `literal_pairing_dyck_counterexample`), and an
+  unconditional non-degenerate joint witness on `dyckCNF` (`dyckCNF_joint_nonvacuity`).
 
 ## Paper-to-Lean Result Mapping
 
@@ -75,13 +76,13 @@ modular-PRNG sampling theorems in `namespace Papers.arxiv_2408_01849`.
 | §2.2 Type fixpoints `L(p) = 1 + p L(p)`, `P = Σ + V L(V² P²)` (`main.tex:642`) | `listFixpointEquiv`, `RecForest`, `recForestEquiv` |
 | §2.2 Parse-forest cardinality `|T : 𝕋₂|` (`main.tex:692-700`) | `ParseForest.treeCount`, `ParseForest.allTrees_length`, `ParseForest.IsDisjointForest.card_toFinset`, `bcflForest_card_eq_treeCount` |
 | §2.2 Modular pairing `φ : 𝕋₂ → ℤ_{|T|} → BTree` (`main.tex:702-716`) | `prefixCount`, `findBucket`, `findBucket_eq_sInf`, `decode`, `decode_eq_bucket_formula`, `decode_eq_allTrees_getElem`, `decodeZMod`, `bcflTreeEquiv`, `bcflTreeEquivZMod`, `literal_pairing_residual_nonpos`, `literal_pairing_dyck_counterexample` |
-| §2.2 Full-cycle PRNG & uniform sampling without replacement (`main.tex:702, 733`) | `uniform_map_decode_eq_uniformOfFinset`, `uniform_map_decode_eq_sampleWithReplacement`, `modularCyclePerm`, `decode_perm_bijective`, `uniform_without_replacement_k` |
+| §2.2 Full-cycle PRNG & uniform sampling without replacement (`main.tex:702, 733`) | `uniform_map_decode_eq_uniformOfFinset`, `uniform_map_decode_eq_sampleWithReplacement`, `modularCyclePerm`, `modularCyclePerm_one_fullCycle`, `decode_perm_bijective`, `decode_fullCycle_bijective`, `uniform_without_replacement_k` |
 | §3 All-holes BCFL coincidence with Chomsky–Schützenberger word count (`main.tex:746`) | `bcfl_allHoles_eq`, `bcflForest_unambiguous_allHoles_card` |
 | Joint non-vacuity witness on `dyckCNF` (`main.tex:542`) | `dyckCNF_joint_nonvacuity` |
 
 ## Formalization Notes
 
-1. **Bucket offset and indexing in `eq:pairing` (`main.tex:708-711`, `arXiv:2408.01849`)**:
+1. **Bucket offset and indexing in the modular pairing equation (`main.tex:708-711`, `arXiv:2408.01849`)**:
    In the displayed definition of the modular pairing function `φ` (`main.tex:708-711`), line 711
    references an unbound index `t` (`l, r = children[t]`, intended as `t = F⁻¹(i)`), and lines
    709–710 write `F⁻¹(u) = inf {x | u ≤ F(x)}` together with `q = i - F(F⁻¹(i))`. Whenever the set

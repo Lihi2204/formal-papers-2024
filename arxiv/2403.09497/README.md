@@ -1,5 +1,7 @@
 # Formalization of "On the Gotzmann threshold of monomials" (`arXiv:2403.09497`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Source: Vittoria Bonanzinga and Shalom Eliahou, *"On the Gotzmann threshold of monomials"* (`arXiv:2403.09497v1`, `main.tex`; DOI `10.1007/s10801-025-01475-7`).

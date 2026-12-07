@@ -1,5 +1,7 @@
 # Formalization of *On Polar Jacobi Polynomials* (`arXiv:2409.04502v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Every discrepancy below was identified in the compiled LaTeX source `mathematics-3160533.tex` (`arXiv:2409.04502v1`) under the paper's stated hypotheses. Each entry gives the compiled location, mathematical obstruction, compiling Lean 4 counterexample, and amended formulation proved under standard Lean axioms.

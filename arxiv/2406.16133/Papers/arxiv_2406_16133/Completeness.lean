@@ -47,7 +47,7 @@ existence of countable and non-isomorphic universal structures.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2406.16133v1`): Section 2 (universal structure
+- `main.tex` (`arXiv:2406.16133v2`): Section 2 (universal structure
   remarks, lines 97–98), Section 4 (canonical structure $\mathcal{A}^{\mathcal{MC}}$, truth lemma,
   and completeness `\label{completness}`, lines 246–259), and Section 5 (final theorem on
   satisfiability of $\BOX A$, lines 261–267). Verified under standard Lean axioms.

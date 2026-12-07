@@ -72,7 +72,7 @@ nonempty.
 Source paper: Netzer Moriya, *The Largest Empty Sphere Problem in 3D Hollowed Point Clouds*,
 `arXiv:2401.07593` (`Largest_Empty_Sphere_Problem_4.tex`).
 
-- Section 4 (lines 164--179) and Table 1 (`\label{table:algorithm 1}`, Steps 1--4):
+- Section 4 (lines 164--179) and Table 1 (lines 265--285, Steps 1--4):
   `convexHullVertices`, `interiorCloud`, `segDist`, `segProj`, `mdsScore`.
 - Section 4.1.1 Equation (1) (lines 206--216): `mdsScore`, `mdsScore_eq_sum`, `mdsScore_nonneg`,
   `mdsScore_symm`, `mdsScore_eq_zero_iff`, `mdsScore_le_avg_dist_of_mem`.
@@ -82,7 +82,7 @@ Source paper: Netzer Moriya, *The Largest Empty Sphere Problem in 3D Hollowed Po
   `exists_isBestHullSegment_of_interiorCloud_nonempty`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2401_07593
 
@@ -104,10 +104,10 @@ lemma convexHullVertices_def (P : Finset E) :
     convexHullVertices P = by
       classical
       exact P.filter (fun p ↦ p ∈ Set.extremePoints ℝ (convexHull ℝ (P : Set E))) :=
-  rfl
+  by rfl
 
 /-- Membership characterization for `convexHullVertices`. -/
-@[simp, grind =]
+@[grind =]
 lemma mem_convexHullVertices_iff {P : Finset E} {p : E} :
     p ∈ convexHullVertices P ↔
       p ∈ P ∧ p ∈ Set.extremePoints ℝ (convexHull ℝ (P : Set E)) := by
@@ -131,14 +131,14 @@ theorem coe_convexHullVertices_eq_extremePoints (P : Finset E) :
 @[simp]
 theorem convexHullVertices_empty : convexHullVertices (∅ : Finset E) = ∅ := by
   ext p
-  simp
+  simp [mem_convexHullVertices_iff]
 
 /-- The unique convex hull vertex of a singleton `{p}` is `p`. -/
 @[simp]
 theorem convexHullVertices_singleton (p : E) :
     convexHullVertices ({p} : Finset E) = {p} := by
   ext q
-  simp [convexHull_singleton]
+  simp [mem_convexHullVertices_iff, convexHull_singleton]
 
 /-- The interior cloud $P \setminus P_{\mathrm{CH}}$ of points not among the convex hull vertices.
 -/
@@ -151,10 +151,10 @@ lemma interiorCloud_def (P : Finset E) :
     interiorCloud P = by
       classical
       exact P \ convexHullVertices P :=
-  rfl
+  by rfl
 
 /-- Membership characterization for `interiorCloud`. -/
-@[simp, grind =]
+@[grind =]
 lemma mem_interiorCloud_iff {P : Finset E} {p : E} :
     p ∈ interiorCloud P ↔ p ∈ P ∧ p ∉ convexHullVertices P := by
   classical
@@ -232,7 +232,7 @@ noncomputable def segDist (u v p : E) : ℝ :=
 
 /-- Definitional unfolding of `segDist`. -/
 lemma segDist_def (u v p : E) : segDist u v p = Metric.infDist p (segment ℝ u v) :=
-  rfl
+  by rfl
 
 /-- Point-to-segment distance is nonnegative. -/
 lemma segDist_nonneg (u v p : E) : 0 ≤ segDist u v p :=
@@ -301,7 +301,7 @@ lemma segProjParam_def (u v p : E) :
     segProjParam u v p = by
       classical
       exact if u = v then 0 else max 0 (min 1 (inner ℝ (p - u) (v - u) / ‖v - u‖ ^ 2)) :=
-  rfl
+  by rfl
 
 /-- At a degenerate segment `[u, u]`, the projection parameter is `0`. -/
 @[simp]
@@ -324,7 +324,7 @@ noncomputable def segProj (u v p : E) : E :=
 
 /-- Definitional unfolding of `segProj`. -/
 lemma segProj_def (u v p : E) : segProj u v p = AffineMap.lineMap u v (segProjParam u v p) :=
-  rfl
+  by rfl
 
 /-- Projection onto a degenerate segment `[u, u]` returns `u`. -/
 @[simp]
@@ -441,13 +441,13 @@ $\mathrm{MDS}([u, v]) = \frac{1}{|P \setminus P_{\mathrm{CH}}|} \sum_{p \in P \s
 P_{\mathrm{CH}}} d([u, v], p)$. -/
 noncomputable def mdsScore (P : Finset E) (hInt : (interiorCloud P).Nonempty) (u v : E) : ℝ :=
   ((interiorCloud P).sum (fun p ↦ segDist u v p)) /
-    ((⟨(interiorCloud P).card, hInt.card_pos⟩ : {n : ℕ // 0 < n}).1 : ℝ)
+    ((⟨(interiorCloud P).card, hInt.card_pos⟩ : {n : ℕ // 0 < n}).val : ℝ)
 
 /-- Definitional unfolding of `mdsScore`. -/
 lemma mdsScore_def (P : Finset E) (hInt : (interiorCloud P).Nonempty) (u v : E) :
     mdsScore P hInt u v =
       ((interiorCloud P).sum (fun p ↦ segDist u v p)) / ((interiorCloud P).card : ℝ) :=
-  rfl
+  by rfl
 
 /-- Sum-factorization formula for `mdsScore` matching
 $|P \setminus P_{\mathrm{CH}}|^{-1} \sum_{p \in P \setminus P_{\mathrm{CH}}} d([u, v], p)$. -/
@@ -486,7 +486,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- The Minimal Distance Score of `[u, v]` vanishes if and only if every point of the interior
 cloud lies on `[u, v]`. -/
-@[simp]
 theorem mdsScore_eq_zero_iff (P : Finset E) (hInt : (interiorCloud P).Nonempty) (u v : E) :
     mdsScore P hInt u v = 0 ↔ ∀ p ∈ interiorCloud P, p ∈ segment ℝ u v := by
   have hcard_pos : (0 : ℝ) < (interiorCloud P).card := Nat.cast_pos.mpr hInt.card_pos
@@ -514,10 +513,10 @@ lemma isBestHullSegment_def (P : Finset E) (hInt : (interiorCloud P).Nonempty) (
       (u ∈ convexHullVertices P ∧ v ∈ convexHullVertices P ∧ u ≠ v ∧
         ∀ u' ∈ convexHullVertices P, ∀ v' ∈ convexHullVertices P, u' ≠ v' →
           mdsScore P hInt u v ≤ mdsScore P hInt u' v') :=
-  rfl
+  by rfl
 
 /-- Equivalence characterization of `IsBestHullSegment`. -/
-@[simp, grind =]
+@[grind =]
 lemma isBestHullSegment_iff (P : Finset E) (hInt : (interiorCloud P).Nonempty) (u v : E) :
     IsBestHullSegment P hInt u v ↔
       u ∈ convexHullVertices P ∧ v ∈ convexHullVertices P ∧ u ≠ v ∧

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alessandro Foligno, Bruno Bertini,
    "Entanglement of Disjoint Intervals in Dual-Unitary Circuits: Exact Results",
-   arXiv:2408.16750 (v1), https://arxiv.org/abs/2408.16750, DOI:
+   arXiv:2408.16750 (v3), https://arxiv.org/abs/2408.16750, DOI:
    https://doi.org/10.22331/q-2025-03-26-1678. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -31,7 +31,7 @@ import TauCeti.Topology.Instances.Matrix
 # Charged Block Transfer Matrices and Asymptotic Soliton Dephasing Convergence
 
 This module formalizes the general rank-2 soliton basis and blocked charged dual-unitary ensemble
-on local dimension $d = 2m$, the counterexample to Eq. (52b) of `arXiv:2408.16750v1`, the
+on local dimension $d = 2m$, the counterexample to Eq. (52b) of `arXiv:2408.16750v3`, the
 projected sector transfer matrices and left-moving charge-string commutation, the folded soliton
 dephasing projector, and the almost-sure exponential convergence of charged left and right transfer
 matrix powers to tensor powers of soliton-block dephasing channels under standard Lean axioms.
@@ -59,7 +59,7 @@ matrix powers to tensor powers of soliton-block dephasing channels under standar
 
 ## Source correspondence
 
-* Appendix C, Eqs. (51)–(64) of `arXiv:2408.16750v1`.
+* Appendix C, Eqs. (51)–(64) of `arXiv:2408.16750v3`.
 -/
 
 public section
@@ -665,7 +665,7 @@ theorem isChargedDualUnitary_genericBlockedGate {m : ℕ}
     IsChargedDualUnitary (genericBlockedGate UL UR bp) (rankTwoProj UL) (rankTwoProj UR) :=
   isChargedDualUnitary_blockedGate UL UR fun α β ↦ isDualUnitary_leftDUGate (bp (α, β))
 
-/-- **Counterexample gate for Eq. (52b)** (`arXiv:2408.16750v1`, line 849): the literal swapped-leg
+/-- **Counterexample gate for Eq. (52b)** (`arXiv:2408.16750v3`, line 849): the literal swapped-leg
 ansatz $S \cdot U^{[u],\leftarrow} \cdot (v \otimes \mathbf{1}_2)$ in place of
 $\mathbf{1}_2 \otimes v$. -/
 noncomputable def swappedLeftQubitGate (p : DUParams 2) :
@@ -696,7 +696,7 @@ theorem swappedLeftQubitGate_eq_bareLeftGate (p : DUParams 2) :
     · subst hpr; simp [hpq]
     · simp [hpr]
 
-/-- **Counterexample for Eq. (52b)** (`arXiv:2408.16750v1`, line 849): for every
+/-- **Counterexample for Eq. (52b)** (`arXiv:2408.16750v3`, line 849): for every
 `p : DUParams 2` and `z : ℕ`, `leftTransferMatrix (swappedLeftQubitGate p) z` equals the diagonal
 control matrix `bareLeftTransferMatrix (fun j ↦ p.2 j * p.1) z`. -/
 theorem leftTransferMatrix_swappedLeftQubitGate (p : DUParams 2) (z : ℕ) :

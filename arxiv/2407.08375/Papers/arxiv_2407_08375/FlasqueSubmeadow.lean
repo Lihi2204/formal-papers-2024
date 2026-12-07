@@ -89,7 +89,7 @@ of João Dias and Bruno Dinis, *Flasque Meadows* (`arXiv:2407.08375v1`, lines 66
    `PreMeadow.intConstantDiamondSystem.Meadow` (`PreMeadow.intConstantDiamondToFlasqueCoreEquiv`).
 -/
 
-@[expose] public section
+public section
 
 universe u v
 
@@ -118,7 +118,7 @@ private theorem add_zero_mul_mul_add_zero_mul {P : Type u} [PreMeadow P]
 
 /-- The largest flasque submeadow `P_0 + 0 · P` of a pre-meadow `P` with absorbent element `abf`,
 consisting of all elements `x : P` that decompose as `x = y + 0 * x` with `0 * y = 0`. -/
-def flasqueCore (P : Type u) [PreMeadowWithA P] : SubPreMeadow P where
+@[expose] def flasqueCore (P : Type u) [PreMeadowWithA P] : SubPreMeadow P where
   carrier := {x : P | ∃ y : P, 0 * y = 0 ∧ x = y + 0 * x}
   zero_mem' := ⟨0, zero_mul_zero, (add_zero_mul 0).symm⟩
   one_mem' := ⟨1, mul_one 0, (add_zero_mul 1).symm⟩
@@ -188,7 +188,7 @@ theorem setOf_mem_flasqueCore_and_zero_mul_eq_zero (P : Type u) [PreMeadowWithA 
   Set.ext fun _ ↦ ⟨fun h ↦ h.2, fun hx ↦ ⟨mem_flasqueCore_of_zero_mul_eq_zero hx, hx⟩⟩
 
 /-- Canonical ring isomorphism `Fiber (flasqueCore P) ⊤ ≃+* Fiber P ⊤` (`\overline{P}_0 = P_0`). -/
-def flasqueCoreFiberTopRingEquiv (P : Type u) [PreMeadowWithA P] :
+@[expose] def flasqueCoreFiberTopRingEquiv (P : Type u) [PreMeadowWithA P] :
     Fiber (flasqueCore P) ⊤ ≃+* Fiber P ⊤ where
   toFun x := ⟨x.val.val, congrArg Subtype.val x.zero_mul_val⟩
   invFun y :=
@@ -205,7 +205,7 @@ def flasqueCoreFiberTopRingEquiv (P : Type u) [PreMeadowWithA P] :
 
 /-- Canonical order isomorphism `ZeroMul (flasqueCore P) ≃o ZeroMul P`
 (`0 · \overline{P} = 0 · P`). -/
-def flasqueCoreZeroMulOrderIso (P : Type u) [PreMeadowWithA P] :
+@[expose] def flasqueCoreZeroMulOrderIso (P : Type u) [PreMeadowWithA P] :
     ZeroMul (flasqueCore P) ≃o ZeroMul P where
   toFun := ZeroMul.map (flasqueCore P).subtypeHom
   invFun e := ⟨⟨e.val, mem_flasqueCore_of_zero_mul_eq e.zero_mul_val⟩, Subtype.ext e.zero_mul_val⟩
@@ -221,7 +221,7 @@ def flasqueCoreZeroMulOrderIso (P : Type u) [PreMeadowWithA P] :
     (e : ZeroMul P) : (((flasqueCoreZeroMulOrderIso P).symm e).val : P) = e.val := rfl
 
 /-- Canonical injective ring homomorphism from the `e`-fiber of `flasqueCore P` into `Fiber P e`. -/
-def flasqueCoreFiberToFiberHom (P : Type u) [PreMeadowWithA P] (e : ZeroMul P) :
+@[expose] def flasqueCoreFiberToFiberHom (P : Type u) [PreMeadowWithA P] (e : ZeroMul P) :
     Fiber (flasqueCore P) ((flasqueCoreZeroMulOrderIso P).symm e) →+* Fiber P e where
   toFun x := ⟨x.val.val, congrArg Subtype.val x.zero_mul_val⟩
   map_one' := Fiber.ext rfl
@@ -313,7 +313,7 @@ theorem isGreatest_flasqueCore_with_fiberTop (P : Type u) [PreMeadowWithA P] :
 
 /-- The Cartesian product carrier `Fiber P ⊤ × ZeroMul P` (`P_0 × 0 · P`) equipped with coordinate
 ring operations on `Fiber P ⊤` and semilattice-product operations on `ZeroMul P`. -/
-def TopZeroProduct (P : Type u) [PreMeadow P] : Type u := Fiber P ⊤ × ZeroMul P
+@[expose] def TopZeroProduct (P : Type u) [PreMeadow P] : Type u := Fiber P ⊤ × ZeroMul P
 
 namespace TopZeroProduct
 section Ops
@@ -359,7 +359,7 @@ end TopZeroProduct
 
 /-- Canonical surjective pre-meadow homomorphism `TopZeroProduct P → flasqueCore P` sending
 `(x, e) ↦ x + e`. -/
-def topZeroToFlasqueCoreHom (P : Type u) [PreMeadowWithA P] :
+@[expose] def topZeroToFlasqueCoreHom (P : Type u) [PreMeadowWithA P] :
     PreMeadowHom (TopZeroProduct P) (flasqueCore P) where
   toFun p := ⟨p.1.val + p.2.val, p.1.val, by rw [p.1.zero_mul_val, ZeroMul.val_top], by
     rw [zero_mul_add, ← zero_mul_add_zero_mul, p.1.zero_mul_val, ZeroMul.val_top, zero_add,
@@ -482,7 +482,7 @@ end Diamond5
 
 /-- Localization subring `ℤ_{(5)} = {q ∈ ℚ | 5 ∤ q.den}` of rational numbers whose reduced
 denominator is not divisible by `5`. -/
-def ZLoc5 : Subring ℚ where
+@[expose] def ZLoc5 : Subring ℚ where
   carrier := {q : ℚ | ¬ (5 : ℕ) ∣ q.den}
   mul_mem' {a b} ha hb h := (Nat.prime_five.not_dvd_mul ha hb) (h.trans (Rat.mul_den_dvd a b))
   one_mem' := by change ¬ (5 : ℕ) ∣ (1 : ℚ).den; rw [Rat.den_one]; decide
@@ -504,7 +504,7 @@ private theorem zLoc5_intCast_eq_zMod5 (q : ZLoc5) :
   rw [mul_left_comm, mul_inv_cancel₀ (zLoc5_den_cast_ne_zero q), mul_one]
 
 /-- Canonical residue ring homomorphism `ℤ_{(5)} →+* ZMod 5` sending `a / b ↦ a * b⁻¹ mod 5`. -/
-noncomputable def zLoc5ToZMod5 : ZLoc5 →+* ZMod 5 :=
+@[expose] noncomputable def zLoc5ToZMod5 : ZLoc5 →+* ZMod 5 :=
   let _ : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   { toFun := fun q ↦ (q.1.num : ZMod 5) * ((q.1.den : ZMod 5))⁻¹
     map_one' := by change (((1 : ℚ).num : ZMod 5) * (((1 : ℚ).den : ZMod 5))⁻¹) = 1; simp
@@ -833,7 +833,7 @@ theorem isCommonMeadow_flasqueCore_of_isArtinianRing_fiberTop (P : Type u) [Comm
 
 /-- Directed lattice of rings over `Diamond5` with `ℤ` at `.top`, `ℝ × ℝ` at `.mid`, `ℂ` at
 `.left`, `ℝ` at `.right`, and `ULift PUnit` at `.bot`, linked by `n ↦ (n, n)`, `ι ∘ π₁`, `π₂`. -/
-noncomputable def realComplexDiamondSystem : DirectedRingLattice Diamond5 :=
+@[expose] noncomputable def realComplexDiamondSystem : DirectedRingLattice Diamond5 :=
   Diamond5.directedRingLattice (Int.castRingHom (ℝ × ℝ))
     (Complex.ofRealHom.comp (RingHom.fst ℝ ℝ)) (RingHom.snd ℝ ℝ)
 
@@ -881,7 +881,7 @@ theorem not_isFlasque_intPairPrintedDiamondSystem :
 
 /-- Constant `ℤ` directed lattice over `Diamond5`, representing the transition-map image fibers of
 `realComplexDiamondSystem` (`{(n, n) | n ∈ ℤ} ⊆ ℝ × ℝ` at `.mid`). -/
-def intConstantDiamondSystem : DirectedRingLattice Diamond5 :=
+@[expose] def intConstantDiamondSystem : DirectedRingLattice Diamond5 :=
   Diamond5.directedRingLattice (RingHom.id ℤ) (RingHom.id ℤ) (RingHom.id ℤ)
 
 /-- `intConstantDiamondSystem.Meadow` is flasque. -/
@@ -901,7 +901,7 @@ noncomputable instance instCommonMeadowIntConstantDiamondSystem :
 
 /-- Extracts the integer coordinate from non-bottom elements of
 `intConstantDiamondSystem.Meadow`. -/
-def intConstantExtractInt : intConstantDiamondSystem.Meadow → ℤ
+@[expose] def intConstantExtractInt : intConstantDiamondSystem.Meadow → ℤ
   | ⟨.bot, _⟩ => 0
   | ⟨.top, n⟩ | ⟨.mid, n⟩ | ⟨.left, n⟩ | ⟨.right, n⟩ => n
 
@@ -918,7 +918,7 @@ private theorem intConstantExtractInt_mul_eq {m₁ m₂ : intConstantDiamondSyst
   cases i <;> cases j <;> first | exact False.elim (h rfl) | rfl
 
 /-- Embeds `n : ℤ` into the top fiber `Fiber realComplexDiamondSystem.Meadow ⊤`. -/
-def realComplexTopFiberOfInt (n : ℤ) : Fiber realComplexDiamondSystem.Meadow ⊤ :=
+@[expose] def realComplexTopFiberOfInt (n : ℤ) : Fiber realComplexDiamondSystem.Meadow ⊤ :=
   ⟨⟨.top, n⟩, DirectedRingLattice.Meadow.zero_mul_mk (Γ := realComplexDiamondSystem) .top n⟩
 
 private theorem intConstantToFlasqueCore_bot_eq {m : intConstantDiamondSystem.Meadow}

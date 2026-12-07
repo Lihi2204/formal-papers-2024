@@ -13,7 +13,7 @@ import TauCeti.Analysis.Matrix.Eigenvalues.Interlacing
 This module formalizes Hermitian finite-volume submatrices, the finite-volume integrated density of
 states `finiteVolumeIDS` (`\mathscr{N}_\Lambda(E; \theta)`), the resolvent and energy-gap
 spectral-oscillation lemmas, and the two-step Cauchy interlacing bound of Section 7
-(`ShiWen-manuscript.tex`, `arXiv:2408.01913v1`).
+(`ShiWen-manuscript.tex`, `arXiv:2408.01913v2`).
 
 ## Main declarations
 
@@ -32,7 +32,7 @@ spectral-oscillation lemmas, and the two-step Cauchy interlacing bound of Sectio
 
 ## Source correspondence
 
-Corresponds to `ShiWen-manuscript.tex` (`arXiv:2408.01913v1`), Section 1.1.2 (`\eqref{ids}`,
+Corresponds to `ShiWen-manuscript.tex` (`arXiv:2408.01913v2`), Section 1.1.2 (`\eqref{ids}`,
 lines 304–315) and Section 7 (`\eqref{et-1}`, lines 2893–3024).
 -/
 

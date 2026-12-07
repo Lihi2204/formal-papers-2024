@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Heyang Gong, "An Information Aggregation Operator", arXiv:2401.15867 (v1),
+Heyang Gong, "An Information Aggregation Operator", arXiv:2401.15867 (v2),
 https://arxiv.org/abs/2401.15867. Original paper copyright (c) 2024 the author(s), licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -16,7 +16,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 /-!
 # Derivations in Direct Preference Optimization (DPO) via InfoAgg
 
-This module formalizes Appendix B of `arXiv:2401.15867v1`:
+This module formalizes Appendix B of `arXiv:2401.15867v2`:
 1. **Variational Optimality on General Measurable Spaces**:
    For any measurable action space `Y`, reference probability measure `P_ref : Measure Y`,
    `P_ref`-a.e. bounded measurable reward `r : Y → ℝ`, and regularization temperature `β > 0`,
@@ -25,8 +25,10 @@ This module formalizes Appendix B of `arXiv:2401.15867v1`:
    over all probability measures `P` with finite relative entropy `klDiv P P_ref ≠ ∞` has the
    unique closed-form solution
    `dpoOptimalMeasure P_ref r β = P_ref.tilted (fun y ↦ (1 / β) * r y)`
-   (`dpoOptimalMeasure_variational_eq`, `dpo_kl_objective_le`, `existsUnique_dpoOptimalMeasure`),
-   and likewise for prompt-averaged policies (`promptAveragedDPOObjective_le`).
+   (`dpoOptimalMeasure_variational_eq`, `dpo_kl_objective_le`, `existsUnique_dpoOptimalMeasure`,
+   `dpoOptimalMeasure_const`), and likewise for prompt-averaged policies on general measurable
+   prompt spaces (`promptAveragedDPOObjective_measure_le`) and finite prompt spaces
+   (`promptAveragedDPOObjective_le`).
 2. **InfoAgg Factorization of the DPO Policy**:
    For a finite nonempty action space `Y`, reference policy `polRef : ProbDist Y`, reward
    `r : Y → ℝ`, and inverse-temperature parameter `β ≠ 0`, defining the softmax reward distribution
@@ -36,8 +38,10 @@ This module formalizes Appendix B of `arXiv:2401.15867v1`:
    (`dpoPolicy_eq_infoAgg`), together with the measure-theoretic equivalence between
    `dpoOptimalMeasure` and `dpoPolicy` (`dpoOptimalMeasure_eq_dpoPolicy`).
 3. **Absence of Preference Information and Exploitation–Exploration Asymptotics**:
-   - Constant reward reduction: if `r y = c` for all `y`, then `rewardSoftmaxDist r β` is uniform
-     and `dpoPolicy polRef r β = polRef` (`rewardSoftmaxDist_const`, `dpoPolicy_const`).
+   - Constant reward reduction: if `r y = c` for all `y`, then `dpoOptimalMeasure` equals `P_ref`
+     on general measurable `Y` (`dpoOptimalMeasure_const`), and on finite nonempty `Y`,
+     `rewardSoftmaxDist r β` is uniform and `dpoPolicy polRef r β = polRef`
+     (`rewardSoftmaxDist_const`, `dpoPolicy_const`).
    - Exploration limit ($\beta \to +\infty$): `rewardSoftmaxDist r β` converges pointwise to
      `uniformProbDist Y` and `dpoPolicy polRef r β` converges pointwise to `polRef`
      (`tendsto_rewardSoftmaxDist_atTop`, `tendsto_dpoPolicy_atTop`).
@@ -51,11 +55,13 @@ This module formalizes Appendix B of `arXiv:2401.15867v1`:
 
 * `Papers.arxiv_2401_15867.dpoOptimalMeasure`,
   `Papers.arxiv_2401_15867.dpoOptimalMeasure_isProbabilityMeasure`,
+  `Papers.arxiv_2401_15867.dpoOptimalMeasure_const`,
   `Papers.arxiv_2401_15867.dpoOptimalMeasure_variational_eq`,
   `Papers.arxiv_2401_15867.dpo_kl_objective_le`,
   `Papers.arxiv_2401_15867.existsUnique_dpoOptimalMeasure`,
+  `Papers.arxiv_2401_15867.promptAveragedDPOObjective_measure_le`,
   `Papers.arxiv_2401_15867.promptAveragedDPOObjective_le`: general measurable-space KL-regularized
-  reward maximization and uniqueness.
+  reward maximization, constant-reward reversion, and uniqueness (with finite-prompt sum form).
 * `Papers.arxiv_2401_15867.rewardSoftmaxDist`, `Papers.arxiv_2401_15867.dpoPolicy`,
   `Papers.arxiv_2401_15867.dpoPolicy_eq_infoAgg`,
   `Papers.arxiv_2401_15867.dpoOptimalMeasure_eq_dpoPolicy`:
@@ -71,24 +77,39 @@ This module formalizes Appendix B of `arXiv:2401.15867v1`:
 
 ## Source correspondence
 
-* Appendix B (`arXiv:2401.15867v1`, `main.tex`, lines 581–618):
-  - KL-regularized reward objective and closed-form solution (Eqs. `(22)`–`(23)`):
+* Appendix B (`arXiv:2401.15867v2`, `main.tex`, lines 581–618):
+  - KL-regularized reward objective and closed-form solution (Eqs. `(27)`–`(28)`):
     `Papers.arxiv_2401_15867.dpoOptimalMeasure`,
     `Papers.arxiv_2401_15867.dpo_kl_objective_le`,
     `Papers.arxiv_2401_15867.existsUnique_dpoOptimalMeasure`,
+    `Papers.arxiv_2401_15867.promptAveragedDPOObjective_measure_le`,
     `Papers.arxiv_2401_15867.promptAveragedDPOObjective_le`.
   - InfoAgg reinterpretation $\pi(\cdot \mid x) = \pi_{\mathrm{ref}}(\cdot \mid x) \cupplus
-    p_r(\cdot \mid x; \beta)$ (Eq. `(24)`):
+    p_r(\cdot \mid x; \beta)$ (Eq. `(29)`):
     `Papers.arxiv_2401_15867.rewardSoftmaxDist`, `Papers.arxiv_2401_15867.dpoPolicy`,
     `Papers.arxiv_2401_15867.dpoPolicy_eq_infoAgg`.
   - Insights and limiting behavior ($\beta \to 0^+$, $\beta \to +\infty$, constant reward):
+    `Papers.arxiv_2401_15867.dpoOptimalMeasure_const`,
     `Papers.arxiv_2401_15867.dpoPolicy_const`,
     `Papers.arxiv_2401_15867.tendsto_dpoPolicy_atTop`,
     `Papers.arxiv_2401_15867.tendsto_dpoPolicy_nhdsGT_zero`,
     `Papers.arxiv_2401_15867.tendsto_dpoPolicy_nhdsGT_zero_unique`.
+
+## Formalization Notes
+
+* General variational optimality (`dpo_kl_objective_le`, `existsUnique_dpoOptimalMeasure`,
+  `promptAveragedDPOObjective_measure_le`) assumes `P_ref`-a.e. bounded measurable rewards,
+  finite KL divergence `klDiv P P_ref ≠ ∞`, and `0 < β` (or `β ≠ 0` in
+  `dpoOptimalMeasure_variational_eq`), with `promptAveragedDPOObjective_measure_le` additionally
+  assuming integrability of the per-prompt objective over `promptDist : Measure X`;
+  `promptAveragedDPOObjective_le` specializes the prompt space `X` to `[Fintype X]`.
+* Finite-action identities (`dpoPolicy_eq_infoAgg`, `dpoOptimalMeasure_eq_dpoPolicy`,
+  `dpoPolicy_const`, `dpoPolicy_ratio_eq`) and discrete DPO asymptotics specialize `Y` to
+  `[Fintype Y] [Nonempty Y]`, guard `β ≠ 0` (and `0 < polRef.1 y₂`), and the $\beta \to 0^+$
+  limits assume positive reference mass on the reward-maximizing action set.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory InformationTheory Real Filter Topology
 open scoped BigOperators ENNReal NNReal
@@ -250,6 +271,37 @@ theorem promptAveragedDPOObjective_le {X : Type*} [Fintype X] (promptDist : Prob
   refine Finset.sum_le_sum fun x _ ↦ mul_le_mul_of_nonneg_left
     (dpo_kl_objective_le (hr x) (hM x) (hkl x) hβ) (promptDist.nonneg x)
 
+/-- **Prompt-averaged KL-regularized DPO objective on a general measurable prompt space**:
+given any measurable prompt space `X` with prompt measure `promptDist : Measure X`, reference
+conditional policies `polRef : X → Measure Y`, and bounded measurable rewards `r : X → Y → ℝ`,
+the prompt-averaged objective
+$$\int_X \Bigl(\mathbb{E}_{y \sim \pi(\cdot \mid x)}[r(x, y)] -
+  \beta D_{\mathrm{KL}}(\pi(\cdot \mid x) \,\|\, \pi_{\mathrm{ref}}(\cdot \mid x))\Bigr) \,
+  d(\mathrm{promptDist})$$
+is maximized by `pol x = dpoOptimalMeasure (polRef x) (r x) β`. -/
+theorem promptAveragedDPOObjective_measure_le {X : Type*} [MeasurableSpace X]
+    (promptDist : Measure X)
+    (polRef pol : X → Measure Y) [∀ x, IsProbabilityMeasure (polRef x)]
+    [∀ x, IsProbabilityMeasure (pol x)] (r : X → Y → ℝ)
+    (hr : ∀ x, AEMeasurable (r x) (polRef x)) (M : ℝ)
+    (hM : ∀ x, ∀ᵐ y ∂(polRef x), |r x y| ≤ M) (hkl : ∀ x, klDiv (pol x) (polRef x) ≠ ∞)
+    {β : ℝ} (hβ : 0 < β)
+    (hint₁ : Integrable
+      (fun x ↦ ∫ y, r x y ∂(pol x) - β * (klDiv (pol x) (polRef x)).toReal) promptDist)
+    (hint₂ : Integrable
+      (fun x ↦ ∫ y, r x y ∂(dpoOptimalMeasure (polRef x) (r x) β) -
+        β * (klDiv (dpoOptimalMeasure (polRef x) (r x) β) (polRef x)).toReal) promptDist) :
+    ∫ x, (∫ y, r x y ∂(pol x) - β * (klDiv (pol x) (polRef x)).toReal) ∂promptDist ≤
+      ∫ x, (∫ y, r x y ∂(dpoOptimalMeasure (polRef x) (r x) β) -
+        β * (klDiv (dpoOptimalMeasure (polRef x) (r x) β) (polRef x)).toReal) ∂promptDist :=
+  integral_mono hint₁ hint₂ fun x ↦ dpo_kl_objective_le (hr x) (hM x) (hkl x) hβ
+
+/-- **Constant-reward reduction on general measurable action spaces**: when `r y = c` is
+constant, `dpoOptimalMeasure P_ref (fun _ ↦ c) β = P_ref`. -/
+theorem dpoOptimalMeasure_const {P_ref : Measure Y} [IsProbabilityMeasure P_ref] (c β : ℝ) :
+    dpoOptimalMeasure P_ref (fun _ ↦ c) β = P_ref :=
+  expWeightsUpdate_const P_ref (1 / β) (-c)
+
 end VariationalDPO
 
 /-! ### 2. InfoAgg Factorization `π(· | x) = π_ref(· | x) ∪plus p_r(· | x; β)` -/
@@ -260,6 +312,7 @@ variable {Y : Type*} [Fintype Y] [Nonempty Y]
 
 /-- Softmax reward distribution $p_r(\cdot \mid x; \beta) \propto \exp\bigl(\frac{1}{\beta}
 r(x, \cdot)\bigr)$ on a finite nonempty action space `Y`. -/
+@[expose]
 noncomputable def rewardSoftmaxDist (r : Y → ℝ) (β : ℝ) : ProbDist Y :=
   ⟨fun y ↦ exp ((1 / β) * r y) / ∑ z : Y, exp ((1 / β) * r z), by
     have hsum_pos : 0 < ∑ z : Y, exp ((1 / β) * r z) :=
@@ -290,6 +343,7 @@ private lemma dpo_partition_pos (polRef : ProbDist Y) (r : Y → ℝ) (β : ℝ)
 
 /-- Closed-form finite-action DPO policy:
 $$\pi'(y) = \frac{\pi_{\mathrm{ref}}(y) \exp\bigl(\frac{1}{\beta} r(y)\bigr)}{Z}.$$ -/
+@[expose]
 noncomputable def dpoPolicy (polRef : ProbDist Y) (r : Y → ℝ) (β : ℝ) : ProbDist Y :=
   ⟨fun y ↦ (polRef.1 y * exp ((1 / β) * r y)) / ∑ z : Y, polRef.1 z * exp ((1 / β) * r z), by
     have hZ : 0 < ∑ z : Y, polRef.1 z * exp ((1 / β) * r z) := dpo_partition_pos polRef r β
@@ -309,7 +363,7 @@ theorem dpoPolicy_apply (polRef : ProbDist Y) (r : Y → ℝ) (β : ℝ) (y : Y)
 `polRef : ProbDist Y`, reward function `r : Y → ℝ`, and parameter `β : ℝ`, the optimal DPO policy
 equals the InfoAgg combination of the reference policy and the softmax reward distribution:
 $$\pi(\cdot \mid x) = \pi_{\mathrm{ref}}(\cdot \mid x) \cupplus p_r(\cdot \mid x; \beta).$$ -/
-theorem dpoPolicy_eq_infoAgg (polRef : ProbDist Y) (r : Y → ℝ) (β : ℝ) :
+theorem dpoPolicy_eq_infoAgg (polRef : ProbDist Y) (r : Y → ℝ) (β : ℝ) (_hβ : β ≠ 0) :
     dpoPolicy polRef r β = infoAgg polRef (rewardSoftmaxDist r β) := by
   have hS : 0 < ∑ z : Y, exp ((1 / β) * r z) :=
     Finset.sum_pos (fun z _ ↦ exp_pos _) Finset.univ_nonempty
@@ -329,7 +383,7 @@ measure `P_ref` on a finite measurable singleton space `Y` is `(probDistEquivPMF
 the singleton measure `(dpoOptimalMeasure P_ref r β) {y}` equals
 `ENNReal.ofReal ((dpoPolicy polRef r β).1 y)`. -/
 theorem dpoOptimalMeasure_eq_dpoPolicy [MeasurableSpace Y] [MeasurableSingletonClass Y]
-    (polRef : ProbDist Y) (r : Y → ℝ) (β : ℝ) (y : Y) :
+    (polRef : ProbDist Y) (r : Y → ℝ) (β : ℝ) (_hβ : β ≠ 0) (y : Y) :
     (dpoOptimalMeasure (probDistEquivPMF polRef).toMeasure r β) {y} =
       ENNReal.ofReal ((dpoPolicy polRef r β).1 y) := by
   let P_ref : Measure Y := (probDistEquivPMF polRef).toMeasure
@@ -371,7 +425,7 @@ variable {Y : Type*} [Fintype Y] [Nonempty Y]
 
 /-- **Constant-reward reduction (softmax distribution)**: when `r y = c` is constant across all
 actions `y`, `rewardSoftmaxDist (fun _ ↦ c) β` equals `uniformProbDist Y`. -/
-theorem rewardSoftmaxDist_const (c β : ℝ) :
+theorem rewardSoftmaxDist_const (c β : ℝ) (_hβ : β ≠ 0) :
     rewardSoftmaxDist (fun _ : Y ↦ c) β = uniformProbDist Y := by
   have hcard_pos : (0 : ℝ) < Fintype.card Y := Nat.cast_pos.mpr Fintype.card_pos
   ext y
@@ -383,9 +437,9 @@ theorem rewardSoftmaxDist_const (c β : ℝ) :
 /-- **Constant-reward reduction for DPO policy**: when `r y = c` is constant for all `y`, the
 optimal DPO policy reverts identically to the reference policy:
 `dpoPolicy polRef (fun _ ↦ c) β = polRef`. -/
-theorem dpoPolicy_const (polRef : ProbDist Y) (c β : ℝ) :
+theorem dpoPolicy_const (polRef : ProbDist Y) (c β : ℝ) (hβ : β ≠ 0) :
     dpoPolicy polRef (fun _ ↦ c) β = polRef := by
-  rw [dpoPolicy_eq_infoAgg, rewardSoftmaxDist_const, infoAgg_uniform]
+  rw [dpoPolicy_eq_infoAgg _ _ _ hβ, rewardSoftmaxDist_const _ _ hβ, infoAgg_uniform]
 
 /-- **Exploration limit ($\beta \to +\infty$, softmax distribution)**: as `β → atTop`,
 `rewardSoftmaxDist r β` converges pointwise to the uniform distribution `uniformProbDist Y`. -/
@@ -615,10 +669,12 @@ theorem tendsto_dpoPolicy_nhdsGT_zero_unique [DecidableEq Y] (polRef : ProbDist 
 
 omit [Nonempty Y] in
 /-- **Log-odds probability ratio identity for `dpoPolicy`**: for any reference policy
-`polRef : ProbDist Y`, reward `r : Y → ℝ`, parameter `β : ℝ`, and actions `y₁, y₂ : Y`,
+`polRef : ProbDist Y`, reward `r : Y → ℝ`, nonzero parameter `β ≠ 0`, and actions `y₁, y₂ : Y`
+with `0 < polRef y₂`,
 `(dpoPolicy polRef r β).1 y₁ / (dpoPolicy polRef r β).1 y₂ =
   (polRef.1 y₁ / polRef.1 y₂) * exp ((r y₁ - r y₂) / β)`. -/
-theorem dpoPolicy_ratio_eq (polRef : ProbDist Y) (r : Y → ℝ) (β : ℝ) (y₁ y₂ : Y) :
+theorem dpoPolicy_ratio_eq (polRef : ProbDist Y) (r : Y → ℝ) (β : ℝ) (_hβ : β ≠ 0)
+    (y₁ y₂ : Y) (_h₂ : 0 < polRef.1 y₂) :
     (dpoPolicy polRef r β).1 y₁ / (dpoPolicy polRef r β).1 y₂ =
       (polRef.1 y₁ / polRef.1 y₂) * exp ((r y₁ - r y₂) / β) := by
   rw [dpoPolicy_apply, dpoPolicy_apply]
@@ -639,7 +695,8 @@ theorem dpoPolicy_ratio_lt_of_lt (polRef : ProbDist Y) (r₁ r₂ : Y → ℝ) {
     (hgap : r₁ y₁ - r₁ y₂ < r₂ y₁ - r₂ y₂) :
     (dpoPolicy polRef r₁ β).1 y₁ / (dpoPolicy polRef r₁ β).1 y₂ <
       (dpoPolicy polRef r₂ β).1 y₁ / (dpoPolicy polRef r₂ β).1 y₂ := by
-  rw [dpoPolicy_ratio_eq, dpoPolicy_ratio_eq]
+  rw [dpoPolicy_ratio_eq polRef r₁ β hβ.ne' y₁ y₂ h₂,
+    dpoPolicy_ratio_eq polRef r₂ β hβ.ne' y₁ y₂ h₂]
   exact mul_lt_mul_of_pos_left
     (Real.exp_lt_exp.mpr (div_lt_div_of_pos_right hgap hβ)) (div_pos h₁ h₂)
 
@@ -669,7 +726,8 @@ theorem dpo_concrete_witness :
     · change |r 1| ≤ log 2
       rw [show r 1 = log 2 from rfl, abs_of_nonneg (Real.log_nonneg one_le_two)]
   have hkl : klDiv P_ref P_ref ≠ ∞ := by simp [klDiv_self]
-  refine ⟨dpoPolicy_eq_infoAgg polRef r 1, ?_, ?_, dpoPolicy_const polRef 5 1,
+  refine ⟨dpoPolicy_eq_infoAgg polRef r 1 one_ne_zero, ?_, ?_,
+    dpoPolicy_const polRef 5 1 one_ne_zero,
     dpo_kl_objective_le hr hM hkl zero_lt_one⟩
   · rw [dpoPolicy_apply, Fin.sum_univ_two]
     rw [show polRef.1 0 = 1 / 3 from rfl, show polRef.1 1 = 2 / 3 from rfl,

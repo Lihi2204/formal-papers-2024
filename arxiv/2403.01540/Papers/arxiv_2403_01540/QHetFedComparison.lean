@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seyed Mohammad Azimi-Abarghouyi, Viktoria
    Fodor, "A Hierarchical Federated Learning Approach for the Internet of Things",
-   arXiv:2403.01540 (v1), https://arxiv.org/abs/2403.01540. Public domain dedication under CC0
+   arXiv:2403.01540 (v2), https://arxiv.org/abs/2403.01540. Public domain dedication under CC0
    1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -21,7 +21,7 @@ public import Papers.arxiv_2403_01540.QHetFedProbability
 /-!
 # Analytical Comparison Between `QHetFed` and `Hier-Local-QSGD`
 
-Formalizes Section III of `arXiv:2403.01540v1` under standard Lean axioms: printed vs repaired
+Formalizes Section III of `arXiv:2403.01540v2` under standard Lean axioms: printed vs repaired
 error formulas (`qhetFedErrorPrinted`, `hierLocalStepCondPrinted`, `hierLocalErrorPrinted`),
 four-part decompositions of `Δ = ē - e`, sharp positivity (`tau_mul_gamma_sub_sum_pos`,
 `q1_coeff_printed_pos`, `localComp_coeff_pos`) in `(3 ≤ τ ∧ 2 ≤ γ) ∨ (2 ≤ τ ∧ 3 ≤ γ)`,

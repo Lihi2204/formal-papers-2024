@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paula Belzig, Li Gao, Graeme Smith, Peixue
-   Wu, "Reverse-Type Data Processing Inequality", arXiv:2411.19890,
+   Wu, "Reverse-Type Data Processing Inequality", arXiv:2411.19890v3,
    https://arxiv.org/abs/2411.19890, DOI: https://doi.org/10.1007/s00220-025-05474-4. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -16,7 +16,7 @@ public import Papers.arxiv_2411_19890.Defs
 /-!
 # Flagged Direct-Sum Channels and Stinespring Uniqueness
 
-Supporting channel constructions for Sections 6 and 7 of `arXiv:2411.19890`:
+Supporting channel constructions for Sections 6 and 7 of `arXiv:2411.19890v3`:
 - General flagged direct-sum channels `flaggedSumChannel` on `n₁ ⊕ n₂`, Stinespring isometries
   (`swapStinespring`, `flaggedSumIsometry`, `flaggedMixtureIsometry`), and complementary channels.
 - Stinespring uniqueness for complementary channels (`exists_channel_comp_complementaryOfIsometry`)

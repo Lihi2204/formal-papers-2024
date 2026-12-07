@@ -26,11 +26,11 @@ import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 
 Formalizes Section 3 (`main.tex:327-440`) of Heinrich Freistühler,
 *Linear Degeneracy in a Class of Nonlinear Second-Order Hyperbolic Systems*
-(`arXiv:2406.00719v1`): quasisemilinear second-order systems `\eqref{sosn}`, pointwise
+(`arXiv:2406.00719v1`): quasisemilinear second-order systems (eq. (3.1)), pointwise
 semi-strict definite hyperbolicity, the $(d+2)n$-dimensional first-order formulation
-`\eqref{fosn}`/`\eqref{fosnb}`, $C^2 \to C^1$ PDE solution lifting, non-zero and zero mode
-decompositions (`\eqref{eqkern}`, `\eqref{nonzeromode}`), Proposition 1 (all smooth modes of
-`\eqref{fosn}` are linearly degenerate, proved unconditionally without assuming continuity of
+(eqs. (3.2)–(3.3)), $C^2 \to C^1$ PDE solution lifting, non-zero and zero mode
+decompositions (eqs. (3.4), (3.5)), Proposition 1 (all smooth modes of
+eq. (3.2) are linearly degenerate, proved unconditionally without assuming continuity of
 the principal coefficients), and a discontinuous-coefficient sharpness counterexample for weak
 modes lacking a smooth local frame.
 
@@ -59,8 +59,8 @@ modes lacking a smooth local frame.
 ## Source correspondence
 
 - `main.tex` (`arXiv:2406.00719v1`):
-  - Section 3 (`main.tex:327-440`), eqs. `\eqref{sosn}`, `\eqref{fosn}`, `\eqref{fosnb}`,
-    `\eqref{eqkern}`, `\eqref{nonzeromode}`, Proposition 1 (`\begin{prop}...\end{prop}`).
+  - Section 3 (`main.tex:327-440`), eqs. (3.1), (3.2), (3.3),
+    (3.4), (3.5), Proposition 1 (`main.tex:432-435`).
 -/
 
 public section
@@ -334,7 +334,6 @@ def QuasisemilinearSecondOrderSystem.SatisfiesSecondOrderQuasi
         (fderiv ℝ (fun q ↦ fderiv ℝ U q (0, Pi.single j 1)) p (0, Pi.single k 1)) =
       S.H (U p) (fderiv ℝ U p (1, 0)) (fun j ↦ fderiv ℝ U p (0, Pi.single j 1))
 
-@[simp]
 lemma QuasisemilinearSecondOrderSystem.satisfiesSecondOrderQuasi_iff
     {D : Set (ℝ × (Fin d → ℝ))} {U : (ℝ × (Fin d → ℝ)) → Fin n → ℝ} :
     S.SatisfiesSecondOrderQuasi D U ↔
@@ -793,7 +792,6 @@ def QuasisemilinearSecondOrderSystem.IsWeakQuasiModeOn (Vstar : Set (QuasiState 
     ∀ v ∈ Vstar, R v ≠ ⊥ ∧
       R v = LinearMap.ker ((-lam v) • S.quasiA0 v + S.quasiDirMat v ξ).mulVecLin
 
-@[simp]
 lemma QuasisemilinearSecondOrderSystem.isWeakQuasiModeOn_iff {Vstar : Set (QuasiState d n)}
     {ξ : EuclideanSpace ℝ (Fin d)} {lam : QuasiState d n → ℝ}
     {R : QuasiState d n → Submodule ℝ (QuasiState d n)} :
@@ -823,7 +821,6 @@ def QuasisemilinearSecondOrderSystem.IsSmoothQuasiModeOn (Vstar : Set (QuasiStat
         ∀ v ∈ O, LinearIndependent ℝ (fun i ↦ r i v) ∧
           Submodule.span ℝ (Set.range fun i ↦ r i v) = R v
 
-@[simp]
 lemma QuasisemilinearSecondOrderSystem.isSmoothQuasiModeOn_iff {Vstar : Set (QuasiState d n)}
     {ξ : EuclideanSpace ℝ (Fin d)} {lam : QuasiState d n → ℝ}
     {R : QuasiState d n → Submodule ℝ (QuasiState d n)} :
@@ -858,7 +855,6 @@ def IsLinearlyDegenerateModeOn (Vstar : Set (QuasiState d n)) (lam : QuasiState 
     (R : QuasiState d n → Submodule ℝ (QuasiState d n)) : Prop :=
   ∀ v ∈ Vstar, ∀ w ∈ R v, fderiv ℝ lam v w = 0
 
-@[simp]
 lemma isLinearlyDegenerateModeOn_iff {Vstar : Set (QuasiState d n)}
     {lam : QuasiState d n → ℝ} {R : QuasiState d n → Submodule ℝ (QuasiState d n)} :
     IsLinearlyDegenerateModeOn Vstar lam R ↔

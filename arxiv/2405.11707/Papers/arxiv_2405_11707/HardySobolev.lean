@@ -29,10 +29,10 @@ $$\int_\Omega \frac{\varphi(x)^2}{\|x\|^s}\,dx \le C_{**} \|\nabla\varphi\|_2^2,
 
 ## Source correspondence
 
-* `main.tex`: Section 2 (`\label{C**}`).
+* `main.tex`: Section 2, Eq. (2.4).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -587,7 +587,7 @@ private lemma mem_hardySobolevSet_ofTestFunction (hn : 2 < n) {R : ℝ}
 
 /-- There exists a constant $C_{**} > 0$ such that
 $\int_\Omega \frac{\varphi(x)^2}{\|x\|^s}\,dx \le C_{**} \|\nabla\varphi\|_2^2$ for all
-$\varphi \in H_0^1(\Omega)$ (`\label{C**}`). -/
+$\varphi \in H_0^1(\Omega)$ (Eq. (2.4)). -/
 theorem exists_hardySobolevConst (hn : 2 < n)
     (hΩ_bdd : Bornology.IsBounded (Ω : Set (Space n)))
     (hs0 : 0 ≤ s) (hs2 : s ≤ 2) :

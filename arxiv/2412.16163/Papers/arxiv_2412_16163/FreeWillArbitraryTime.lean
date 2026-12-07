@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Renyongkang Zhang, Ge Guo, Zeng-di Zhou,
    "Corrigendum to "Balance of Communication and Convergence: Predefined-time Distributed
-   Optimization Based on Zero-Gradient-Sum"", arXiv:2412.16163 (v1),
+   Optimization Based on Zero-Gradient-Sum"", arXiv:2412.16163 (v2),
    https://arxiv.org/abs/2412.16163, DOI: https://doi.org/10.1109/TCYB.2024.3498323. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -32,7 +32,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Free-Will Arbitrary Time Distributed Optimization (Remark 5)
 
 Formalizes Remark 5 (`\label{FreeWill-T_Algorithm}`, eqs. 17a–17c) of Zhang, Guo, and Zhou
-(`arXiv:2412.16163v1`): `IsFreeWillSol`, `IsFreeWillUnclippedSol`,
+(`arXiv:2412.16163v2`): `IsFreeWillSol`, `IsFreeWillUnclippedSol`,
 `counterexample_FreeWill_Algorithm` (`η = 3/4`), `unclipped_freeWill_no_sol_at_switch`,
 `theorem_FreeWill_Algorithm_repaired` (`0 < η < 1/2`), and `freeWill_repaired_witness`.
 -/

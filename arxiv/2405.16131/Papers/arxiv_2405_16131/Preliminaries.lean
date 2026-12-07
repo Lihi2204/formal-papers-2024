@@ -21,10 +21,10 @@ public import PaperLib.RingTheory.Polynomial.SquarefreeBound
 import PaperLib.RingTheory.Polynomial.Ideal
 
 /-!
-# Preliminaries for `arXiv:2405.16131v1`
+# Preliminaries for `arXiv:2405.16131v2`
 
 Formalization of Sections 1–2 of Sarah Nakato and Roswitha Rissner, *Irreducible integer-valued
-polynomials with prescribed minimal power that factors non-uniquely* (`arXiv:2405.16131v1`),
+polynomials with prescribed minimal power that factors non-uniquely* (`arXiv:2405.16131v2`),
 exposing the definitions, facts, membership/prime-index criteria, and the compiled Section 2
 image-primitivity repair with counterexamples on `(ℤ, ℚ)` and arbitrary domains with primes.
 
@@ -47,7 +47,7 @@ image-primitivity repair with counterexamples on `(ℤ, ℚ)` and arbitrary doma
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2405.16131v1`):
+* `main.tex` (`arXiv:2405.16131v2`):
   * Section 1 (`Definition`, lines 150–153): `Factorization.IsAbsolutelyIrreducibleAtom`.
   * Section 1 (`\label{fact:square-free-bound}`, lines 218–224):
     `Papers.arxiv_2405_16131.fact_squareFreeBound`.

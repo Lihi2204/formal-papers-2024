@@ -51,12 +51,10 @@ over `Matrix.IsStrictlyLower` from `ModifiedShuOsher`, and multistage two-deriva
 ## Source correspondence
 
 - `SSP_MDRKreview.tex` (`arXiv:2412.15142v1`):
-  - `\label{sec:SSP}` (`\eqref{FEcond}`, `\eqref{DWcond}`): `SatisfiesForwardEuler`,
-    `SatisfiesDownwind`.
-  - `\label{sec:RK-2D}` (`\eqref{MSMD}`, `\eqref{MSMDmatrix}`, `\eqref{SDcond}`, `\eqref{TScond}`,
-    `\eqref{iNegative}`, `\eqref{BEcond}`): `MDRKMethod`, `SatisfiesSecondDerivative`,
-    `SatisfiesTaylorSeries`, `SatisfiesExplicitNegDeriv`, `SatisfiesImplicitNegDeriv`,
-    `SatisfiesBackwardEuler`.
+  - Section 2 (Eq. (3), Eq. (7)): `SatisfiesForwardEuler`, `SatisfiesDownwind`.
+  - Section 3 (Eq. (8), Eq. (9), Eq. (10), Eq. (17), Eq. (20), Eq. (26)): `MDRKMethod`,
+    `SatisfiesSecondDerivative`, `SatisfiesTaylorSeries`, `SatisfiesExplicitNegDeriv`,
+    `SatisfiesImplicitNegDeriv`, `SatisfiesBackwardEuler`.
 
 ## Formalization Notes
 
@@ -510,7 +508,8 @@ theorem toTwoDerivativeButcherTableau_ofTwoDerivativeButcherTableau
 
 /-- `M.toTwoDerivativeButcherTableau` is always node-consistent. -/
 theorem toTwoDerivativeButcherTableau_isNodeConsistent (M : MDRKMethod s) :
-    M.toTwoDerivativeButcherTableau.IsNodeConsistent := fun _ ↦ rfl
+    M.toTwoDerivativeButcherTableau.IsNodeConsistent :=
+  fun i ↦ Eq.refl (M.c i)
 
 /-- A two-derivative Runge–Kutta method is explicit if both `A` and `Adot` are strictly lower
 triangular (`i ≤ j → A i j = 0 ∧ Adot i j = 0`). -/

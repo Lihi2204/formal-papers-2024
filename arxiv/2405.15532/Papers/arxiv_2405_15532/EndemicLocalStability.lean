@@ -24,10 +24,11 @@ import TauCeti.MeasureTheory.Function.L2Space
 This module formalizes Part B of Section 5 (Theorem 3) of `arXiv:2405.15532v1` under standard Lean
 axioms:
 1. Supercritical nonlinear `(L²(𝒰))⁴` Lyapunov stability and local asymptotic stability of the
-   endemic equilibrium `E*` when `1 < basicReproductionNumber r` against non-negative `(H²(𝒰))⁴`
-   initial perturbations, proved via the `2 × 2` Bartels–Stewart SPD quadratic Lyapunov matrix
-   `(P₁₁, P₁₂; P₁₂, P₂₂)`, polarized parabolic energy identity, 2D trilinear `L² × H¹ × H¹`
-   Sobolev estimate, exit-time energy trapping, and sequential damped linear bounds for `(H, R)`.
+   endemic equilibrium `E*` when `1 < basicReproductionNumber r` against `(L²(𝒰))⁴` perturbations
+   of non-negative `(H²(𝒰))⁴` initial data, proved via the `2 × 2` Bartels–Stewart SPD quadratic
+   Lyapunov matrix `(P₁₁, P₁₂; P₁₂, P₂₂)`, polarized parabolic energy identity, 2D trilinear
+   `L² × H¹ × H¹` Sobolev estimate, exit-time energy trapping, and sequential damped linear bounds
+   for `(H, R)`.
 2. Complete Theorem 3 local stability dichotomy `schr_local_stability_theorem` on smooth bounded
    connected planar domains `𝒰 ⊂ ℝ²`.
 
@@ -43,8 +44,8 @@ axioms:
 
 ## Source correspondence
 
-- `paper.tex` (`arXiv:2405.15532v1`): Section 5 (`\label{S5}`,
-  Theorem 3, endemic equilibrium `E*` when `R₀ > 1` and threshold dichotomy).
+- `paper.tex` (`arXiv:2405.15532v1`): Section 5 (Theorem 3, endemic equilibrium `E*` when
+  `R₀ > 1` and threshold dichotomy).
 -/
 
 public section
@@ -581,7 +582,8 @@ private lemma endemic_l2_bound_and_tendsto
         ∀ (ψ₀ : Fin 4 → Wkp volume 𝒰 2 2) (u : Fin 4 → ℝ → W1p volume 𝒰 2),
           (∀ i, 0 ≤ᵐ[volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))]
             (Wkp.value 2 (ψ₀ i) : EuclideanSpace ℝ (Fin 2) → ℝ)) →
-          h2EquilibriumDist 𝒰 h𝒰.isBounded 4 ψ₀ (endemicEquilibrium r) < δ →
+          l2EquilibriumDist 𝒰 h𝒰.isBounded 4 (fun i ↦ Wkp.value 2 (ψ₀ i))
+            (endemicEquilibrium r) < δ →
           IsGlobalStrongReactionDiffusionSolution 𝒰 4 r.d (schrReaction r)
             (fun i ↦ Wkp.firstOrder 1 (ψ₀ i)) u →
           (∀ t : ℝ, 0 ≤ t →
@@ -591,7 +593,6 @@ private lemma endemic_l2_bound_and_tendsto
             (fun i ↦ W1p.value (u i t)) (endemicEquilibrium r)) atTop (𝓝 0) := by
   let _ : IsFiniteMeasure (volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))) :=
     isFiniteMeasure_restrict_of_isBounded h𝒰.isBounded
-  obtain ⟨C_H2, hCH2_pos, hSob⟩ := exists_ae_abs_le_of_wkp_two_dim2 h𝒰
   obtain ⟨C_tri, hC_tri, hTri⟩ := exists_trilinear_l2_w1p_dim2 h𝒰
   obtain ⟨hc_min_pos, hc_max_pos, _, _, _, _, hk_diss_pos⟩ := endemic_constants_pos r hR0 hC_tri
   let C_sc : ℝ := Real.sqrt (2 * endemicCMax r / endemicCMin r)
@@ -602,7 +603,7 @@ private lemma endemic_l2_bound_and_tendsto
   let δ₀ : ℝ := Real.sqrt (endemicTrapB r C_tri / (2 * endemicCMax r))
   refine ⟨δ₀, C_unif, Real.sqrt_pos.mpr (by positivity), Real.sqrt_pos.mpr (by positivity),
     fun {δ} hδ_pos hδ_le ψ₀ u _ hdist hu ↦ ?_⟩
-  obtain ⟨_, hl2_init, _⟩ := initial_linfty_and_l2_of_h2EquilibriumDist_lt h𝒰 hCH2_pos hSob hdist
+  have hl2_init := initial_l2_of_l2EquilibriumDist_lt h𝒰 hdist
   obtain ⟨hV_bounds, hV_cont, hdiss_below⟩ :=
     endemic_sc_energy_dissipation h𝒰 r hR0 hC_tri hTri hu
   let w : Fin 4 → ℝ → W1p volume 𝒰 2 := fun i t ↦ u i t - W1p.const (endemicEquilibrium r i)

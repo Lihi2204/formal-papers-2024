@@ -27,7 +27,7 @@ All declarations are proved under standard Lean axioms.
 
 ## Source correspondence
 
-Anchored to `Paper__Clean_for_ArXiv_.tex` (`arXiv:2410.04860v2`, lines 438–483).
+Anchored to `Paper__Clean_for_ArXiv_.tex` (`arXiv:2410.04860v1`, lines 438–483).
 
 ## Formalization Notes
 

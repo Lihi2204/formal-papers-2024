@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Albert C. Soewongsono, Michael J. Landis,
    "A Diffusion-Based Approach for Simulating Forward-in-Time State-Dependent Speciation and
-   Extinction Dynamics", arXiv:2402.00246 (v1), https://arxiv.org/abs/2402.00246. Original paper
+   Extinction Dynamics", arXiv:2402.00246 (v2), https://arxiv.org/abs/2402.00246. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import Papers.arxiv_2402_00246.TwoRegionStationaryODE
 Large-$N$ scaling of GeoSSE event rates and infinitesimal moments, exact asymptotic drift and
 variance limits for relative state frequencies, stationary total-flux characterizations and
 non-uniform counterexamples, and parameterized two-region GeoSSE rate scenarios yielding uniform
-stationary frequencies $(1/3, 1/3, 1/3)$ (`arXiv:2402.00246v1`, Sections 2.6 and 3.2), proved under
+stationary frequencies $(1/3, 1/3, 1/3)$ (`arXiv:2402.00246v2`, Sections 2.6 and 3.2), proved under
 standard Lean axioms.
 
 ## Main declarations
@@ -61,7 +61,7 @@ standard Lean axioms.
 
 ## Formalization Notes
 
-1. In Section 2.6 Eq. (22) (lines 728–730) of `arXiv:2402.00246v1`, $\lim_{N \to \infty} \mu_{\Pi_i}
+1. In Section 2.6 Eq. (22) (lines 728–730) of `arXiv:2402.00246v2`, $\lim_{N \to \infty} \mu_{\Pi_i}
    = \hat{\mu}_{\Pi_i} - \Pi_i \sum_{j \in S} \hat{\mu}_{\Pi_j}$ rather than $\hat{\mu}_{\Pi_i}$
    unless $\Pi_i = 0$ or $\sum_{j \in S} \hat{\mu}_{\Pi_j} = 0$ (`eq22_drift_limit_counterexample`);
    at any zero-drift equilibrium $\hat{\mathbb{P}}_j^+ = \hat{\mathbb{P}}_j^-$, net diversification

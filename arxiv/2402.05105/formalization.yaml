@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2402.05105"
     source_category: "arxiv"
     arxiv: "2402.05105"
-    arxiv_version: "v1"
+    arxiv_version: "v3"
     submitted_date: "2025-11-03"
     updated_date: "2025-11-20"
     doi: "10.1088/1361-6382/ae1801"

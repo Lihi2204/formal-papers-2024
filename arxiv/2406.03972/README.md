@@ -1,5 +1,7 @@
 # Eigenpath Traversal by Poisson-Distributed Phase Randomisation (`arXiv:2406.03972`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete, `sorry`-free Lean 4 (`v4.36.0`) formalization of Joseph
 Cunningham and Jérémie Roland, *"Eigenpath traversal by Poisson-distributed phase randomisation"*
 (`arXiv:2406.03972v1`, DOI: `10.4230/LIPIcs.TQC.2024.7`), proved unconditionally under **standard

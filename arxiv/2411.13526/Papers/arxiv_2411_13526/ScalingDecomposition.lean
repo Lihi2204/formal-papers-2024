@@ -1,9 +1,9 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adrian Barquero-Sanchez, Jimmy Calvo-Monge,
-   "The density and distribution of CM elliptic curves over Q", arXiv:2411.13526,
-   https://arxiv.org/abs/2411.13526, DOI: https://doi.org/10.1016/j.jmaa.2024.129192. Original
-   paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
+   "The density and distribution of CM elliptic curves over Q", arXiv:2411.13526v1,
+   https://arxiv.org/abs/2411.13526v1, DOI: https://doi.org/10.1016/j.jmaa.2024.129192. Original
+   paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,10 +21,10 @@ import TauCeti.RingTheory.UniqueFactorizationDomain.WeightedPrimitivePair
 
 Formalizes the auxiliary bounded short-curve families $\mathcal{D}(X)$, $\mathcal{D}'(X)$,
 $\mathcal{M}(X)$, and $\mathcal{S}(X)$, the weighted scaling action $d * E_{A,B} = E_{d^4 A, d^6 B}$
-and disjoint-union decompositions (`\label{eqn:curve-families-decomposition}`), and the integral
+and disjoint-union decompositions (Eq. `(2.2)`), and the integral
 parametrization and $O(X^{1/6})$ bound for singular minimal-pair curves
-(`\label{eq:singular-curves-bound}`) for Adrian Barquero-Sanchez and Jimmy Calvo-Monge, *The density
-and distribution of CM elliptic curves over $\mathbb{Q}$* (`arXiv:2411.13526`,
+(Eq. `(2.3)`) for Adrian Barquero-Sanchez and Jimmy Calvo-Monge, *The density
+and distribution of CM elliptic curves over $\mathbb{Q}$* (`arXiv:2411.13526v1`,
 `Densities.tex`, Section 2, lines 562–590).
 
 ## Main declarations
@@ -53,7 +53,7 @@ and distribution of CM elliptic curves over $\mathbb{Q}$* (`arXiv:2411.13526`,
 
 ## Source correspondence
 
-Coverage of `Densities.tex` (`arXiv:2411.13526`), Section 2
+Coverage of `Densities.tex` (`arXiv:2411.13526v1`), Section 2
 (`lines 562–590, 691–693`):
 - Auxiliary curve families $\mathcal{D}(X)$, $\mathcal{D}'(X)$, $\mathcal{M}(X)$, $\mathcal{S}(X)$,
   inclusions, and $\mathcal{E}(X) = \{E_{A,B} \in \mathcal{M}(X) \mid \Delta_{E_{A,B}} \ne 0\}$
@@ -63,7 +63,7 @@ Coverage of `Densities.tex` (`arXiv:2411.13526`), Section 2
   `Papers.arxiv_2411_13526.singularMinimalPairShortCurvesLe`,
   `Papers.arxiv_2411_13526.minimalShortCurvesLe_eq_setOf_mem_minimalPairShortCurvesLe`.
 - Weighted scaling $d * E_{A,B} = E_{d^4 A, d^6 B}$, height homogeneity, unique extraction, and
-  decompositions `\label{eqn:curve-families-decomposition}` (`lines 573–580, 691–693`):
+  decompositions Eq. `(2.2)` (`lines 573–580, 691–693`):
   `Papers.arxiv_2411_13526.scaleShortCurve`,
   `Papers.arxiv_2411_13526.shortEquationHeight_scaleShortCurve`,
   `Papers.arxiv_2411_13526.existsUnique_minimalPairShortCurvesLe_scaleShortCurve`,
@@ -72,7 +72,7 @@ Coverage of `Densities.tex` (`arXiv:2411.13526`), Section 2
   `Papers.arxiv_2411_13526.minimalPairShortCurvesLe_eq_union`,
   `Papers.arxiv_2411_13526.ncard_minimalShortCurvesLe_eq_sub`,
   `Papers.arxiv_2411_13526.cast_ncard_minimalShortCurvesLe_eq_sub`.
-- Singular curve parametrization and `\label{eq:singular-curves-bound}` (`lines 585–590`):
+- Singular curve parametrization and Eq. `(2.3)` (`lines 585–590`):
   `Papers.arxiv_2411_13526.singular_shortCurve_iff_exists_int`,
   `Papers.arxiv_2411_13526.ncard_singularMinimalPairShortCurvesLe_le`,
   `Papers.arxiv_2411_13526.isBigO_singularMinimalPairShortCurvesLe_ncard`.

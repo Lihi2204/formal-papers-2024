@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mark J. Crumpton, Tim R. Würfel, "Spectral
    density of complex eigenvalues and associated mean eigenvector self-overlaps at the edge of
-   elliptic Ginibre ensembles", arXiv:2405.02103 (v1), https://arxiv.org/abs/2405.02103.
+   elliptic Ginibre ensembles", arXiv:2405.02103 (v2), https://arxiv.org/abs/2405.02103.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import TauCeti.Analysis.SpecialFunctions.Erf.Basic
 # Strong Non-Hermiticity (SNH) Edge Limits for Elliptic Ginibre Ensembles
 
 This module proves the Strong Non-Hermiticity (SNH) edge scaling limits of Crumpton & Würfel
-(`arXiv:2405.02103v1`) for fixed ellipticity parameter `τ ∈ [0, 1)` at any boundary angle `θ`
+(`arXiv:2405.02103v2`) for fixed ellipticity parameter `τ ∈ [0, 1)` at any boundary angle `θ`
 (with `sin θ ≠ 0` for `eGinOE`) and normal offset `η ∈ ℝ`:
 
 - Proposition 2.2(a)–(b): SNH edge limits of `rhoEGinUE` and `rhoEGinOE`

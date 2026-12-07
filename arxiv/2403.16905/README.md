@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2403.16905`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Théophile Dolmaire and Juan J. L. Velázquez, *Properties of some dynamical systems for three collapsing inelastic particles* (`arXiv:2403.16905v1`, `DOI: 10.1016/j.physd.2024.134477`), implemented in `namespace Papers.arxiv_2403_16905` on canonical `Mathlib` carriers and proved with zero `sorry`s under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

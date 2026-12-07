@@ -1,5 +1,7 @@
 # Multifractal Level Sets and Metric Mean Dimension with Potential
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The items below document statements and proof inequalities in `main.tex` (`arXiv:2407.15027v1`) that require an additional standing hypothesis or corrected scale/oscillation term under the paper's standing assumptions. Each discrepancy is accompanied by a compiling Lean 4 counterexample on genuine dynamical systems satisfying all stated standing assumptions and an adjusted formulation.

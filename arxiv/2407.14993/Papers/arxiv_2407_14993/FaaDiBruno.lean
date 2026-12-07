@@ -60,7 +60,7 @@ nonparametric estimation of ordinary differential equations (`arXiv:2407.14993v1
 * Periodic diffeomorphism construction (`sec_app_stubble.tex`, lines 29–42) — `globalSmoothInv`,
   `periodicStdKernel`, `periodic_periodicStdKernel`, `contDiff_periodicStdKernel`,
   `integral_rpow_abs_deriv_periodicStdKernel_pos`.
-* `\label{lmm:faa:di:bruno}` (`sec_app_stubble.tex`, lines 170–186) — `finPartitions`,
+* Lemma C.3 (`sec_app_stubble.tex`, lines 170–186) — `finPartitions`,
   `iteratedDeriv_comp_eq_sum_finPartitions`.
 
 ## Formalization Notes

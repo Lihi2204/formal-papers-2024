@@ -58,9 +58,9 @@ The state vector is $x = (p, \dot{p}, l, \dot{l}) \in \mathbb{R}^4$ (`Fin 4 → 
 
 ## Source correspondence
 
-* Equation (1) (`\label{eq:hol}`, `initial_submission.tex:83-85`): `holonomicConstraint`,
+* Equation (1) (`initial_submission.tex:83-85`): `holonomicConstraint`,
   `holonomicConstraint_mkState_eq_zero_iff`.
-* Equation (2) (`\label{eq:model}`, `initial_submission.tex:88-126`): `springForce`,
+* Equation (2) (`initial_submission.tex:88-126`): `springForce`,
   `contactTermVel`, `contactTermSpring`, `contactTermLatch`, `activeContactForce`,
   `contactForce`, `vectorField`, together with `contactTermLatchLagrangian`,
   `activeContactForceLagrangian`, `latchedVectorFieldLagrangian`.
@@ -80,7 +80,7 @@ the holonomic constraint twice (`contactTermLatchLagrangian`). See
 `README.md#formalization-notes` Section 1 for details and full-equilibrium consequences.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2405_18421
 
@@ -89,31 +89,31 @@ namespace Papers.arxiv_2405_18421
 /-- Constructs a 4-dimensional LaMSA state vector $x = (p, \dot{p}, l, \dot{l}) \in \mathbb{R}^4$
 from projectile position $p$, projectile velocity $\dot{p}$, latch position $l$, and latch
 velocity $\dot{l}$. -/
-def mkState (p dp l dl : ℝ) : Fin 4 → ℝ :=
+@[expose] def mkState (p dp l dl : ℝ) : Fin 4 → ℝ :=
   ![p, dp, l, dl]
 
 lemma mkState_def (p dp l dl : ℝ) : mkState p dp l dl = ![p, dp, l, dl] := rfl
 
 /-- The projectile position $p = x_1$ of a state $x \in \mathbb{R}^4$. -/
-def projPos (x : Fin 4 → ℝ) : ℝ :=
+@[expose] def projPos (x : Fin 4 → ℝ) : ℝ :=
   x 0
 
 lemma projPos_def (x : Fin 4 → ℝ) : projPos x = x 0 := rfl
 
 /-- The projectile velocity $\dot{p} = x_2$ of a state $x \in \mathbb{R}^4$. -/
-def projVel (x : Fin 4 → ℝ) : ℝ :=
+@[expose] def projVel (x : Fin 4 → ℝ) : ℝ :=
   x 1
 
 lemma projVel_def (x : Fin 4 → ℝ) : projVel x = x 1 := rfl
 
 /-- The latch position $l = x_3$ of a state $x \in \mathbb{R}^4$. -/
-def latchPos (x : Fin 4 → ℝ) : ℝ :=
+@[expose] def latchPos (x : Fin 4 → ℝ) : ℝ :=
   x 2
 
 lemma latchPos_def (x : Fin 4 → ℝ) : latchPos x = x 2 := rfl
 
 /-- The latch velocity $\dot{l} = x_4$ of a state $x \in \mathbb{R}^4$. -/
-def latchVel (x : Fin 4 → ℝ) : ℝ :=
+@[expose] def latchVel (x : Fin 4 → ℝ) : ℝ :=
   x 3
 
 lemma latchVel_def (x : Fin 4 → ℝ) : latchVel x = x 3 := rfl
@@ -160,7 +160,7 @@ lemma mkState_eq_zero_iff (p dp l dl : ℝ) :
 /-! ### Holonomic constraint and circular latch geometry (Equation (1) and Remark 1) -/
 
 /-- The holonomic contact constraint $h(q) = l^2 + (R - p)^2 - R^2$ from Equation (1). -/
-def holonomicConstraint (R : ℝ) (x : Fin 4 → ℝ) : ℝ :=
+@[expose] def holonomicConstraint (R : ℝ) (x : Fin 4 → ℝ) : ℝ :=
   (latchPos x) ^ 2 + (R - projPos x) ^ 2 - R ^ 2
 
 @[simp]
@@ -175,7 +175,7 @@ lemma holonomicConstraint_mkState_eq (R p dp l dl : ℝ) :
 
 /-- The constrained latch position $l(p) = \sqrt{R^2 - (R - p)^2}$ as a function of the
 projectile position $p$ for latch radius $R$. -/
-noncomputable def latchPosOfProjPos (R p : ℝ) : ℝ :=
+@[expose] noncomputable def latchPosOfProjPos (R p : ℝ) : ℝ :=
   Real.sqrt (R ^ 2 - (R - p) ^ 2)
 
 lemma latchPosOfProjPos_def (R p : ℝ) :
@@ -293,7 +293,7 @@ theorem latchPos_bounds_of_holonomicConstraint_eq_zero {R p dp l dl : ℝ}
 /-! ### Hookean spring force, constrained contact force $\tau$, and Latched Manifold $\mathrm{M}$ -/
 
 /-- The Hookean spring force $F_s(p) = -k(p - p_0)$ with stiffness $k$ and natural length $p_0$. -/
-def springForce (k p₀ p : ℝ) : ℝ :=
+@[expose] def springForce (k p₀ p : ℝ) : ℝ :=
   -k * (p - p₀)
 
 lemma springForce_def (k p₀ p : ℝ) : springForce k p₀ p = -k * (p - p₀) := rfl
@@ -309,7 +309,7 @@ lemma springForce_pos {k p₀ p : ℝ} (hk : 0 < k) (hp : p < p₀) :
 
 /-- The effective inverse-mass denominator $\frac{(R - p)^2}{m} + \frac{l^2}{M}$ appearing in the
 constrained Lagrangian contact force expressions $n_1, g_1, g_2$. -/
-noncomputable def effectiveMassDenom (m M R p l : ℝ) : ℝ :=
+@[expose] noncomputable def effectiveMassDenom (m M R p l : ℝ) : ℝ :=
   (R - p) ^ 2 / m + l ^ 2 / M
 
 lemma effectiveMassDenom_def (m M R p l : ℝ) :
@@ -351,7 +351,7 @@ lemma effectiveMassDenom_pos_of_holonomicConstraint_eq_zero {m M R : ℝ} {x : F
 /-- The velocity-dependent normal acceleration term
 $n_1(q, \dot{q}, R) = -\left(\frac{(R - p)^2}{m} + \frac{l^2}{M}\right)^{-1}(\dot{p}^2 + \dot{l}^2)$
 of the contact force $\tau$ (`initial_submission.tex:122`). -/
-noncomputable def contactTermVel (m M R : ℝ) (x : Fin 4 → ℝ) : ℝ :=
+@[expose] noncomputable def contactTermVel (m M R : ℝ) (x : Fin 4 → ℝ) : ℝ :=
   -(effectiveMassDenom m M R (projPos x) (latchPos x))⁻¹ * ((projVel x) ^ 2 + (latchVel x) ^ 2)
 
 lemma contactTermVel_def (m M R : ℝ) (x : Fin 4 → ℝ) :
@@ -362,7 +362,7 @@ lemma contactTermVel_def (m M R : ℝ) (x : Fin 4 → ℝ) :
 /-- The spring-force coupling coefficient
 $g_1(q, R) = -\left(\frac{(R - p)^2}{m} + \frac{l^2}{M}\right)^{-1} \frac{p - R}{m}$
 of the contact force $\tau$ (`initial_submission.tex:123`). -/
-noncomputable def contactTermSpring (m M R p l : ℝ) : ℝ :=
+@[expose] noncomputable def contactTermSpring (m M R p l : ℝ) : ℝ :=
   -(effectiveMassDenom m M R p l)⁻¹ * ((p - R) / m)
 
 lemma contactTermSpring_def (m M R p l : ℝ) :
@@ -371,7 +371,7 @@ lemma contactTermSpring_def (m M R p l : ℝ) :
 /-- The latch-force coupling coefficient
 $g_2(q, R) = -\left(\frac{(R - p)^2}{m} + \frac{l^2}{M}\right)^{-1} \frac{l}{m}$
 of the contact force $\tau$ as written in `initial_submission.tex:124`. -/
-noncomputable def contactTermLatch (m M R p l : ℝ) : ℝ :=
+@[expose] noncomputable def contactTermLatch (m M R p l : ℝ) : ℝ :=
   -(effectiveMassDenom m M R p l)⁻¹ * (l / m)
 
 lemma contactTermLatch_def (m M R p l : ℝ) :
@@ -380,7 +380,7 @@ lemma contactTermLatch_def (m M R p l : ℝ) :
 /-- The constrained Lagrangian latch-force coupling coefficient
 $g_{2,\mathrm{Lag}}(q, R) = -\left(\frac{(R - p)^2}{m} + \frac{l^2}{M}\right)^{-1} \frac{l}{M}$
 with the latch mass $M$ in the denominator of $\frac{l}{M}$. -/
-noncomputable def contactTermLatchLagrangian (m M R p l : ℝ) : ℝ :=
+@[expose] noncomputable def contactTermLatchLagrangian (m M R p l : ℝ) : ℝ :=
   -(effectiveMassDenom m M R p l)⁻¹ * (l / M)
 
 lemma contactTermLatchLagrangian_def (m M R p l : ℝ) :
@@ -388,7 +388,7 @@ lemma contactTermLatchLagrangian_def (m M R p l : ℝ) :
 
 /-- The active contact force $\tau(R, q, \dot{q}, F_s, F_L) = n_1 + g_1 F_s + g_2 F_L$ when the
 holonomic constraint is active (`initial_submission.tex:117`). -/
-noncomputable def activeContactForce (m M R k p₀ F_L : ℝ) (x : Fin 4 → ℝ) : ℝ :=
+@[expose] noncomputable def activeContactForce (m M R k p₀ F_L : ℝ) (x : Fin 4 → ℝ) : ℝ :=
   contactTermVel m M R x +
     contactTermSpring m M R (projPos x) (latchPos x) * springForce k p₀ (projPos x) +
     contactTermLatch m M R (projPos x) (latchPos x) * F_L
@@ -413,8 +413,10 @@ lemma activeContactForce_mkState_zero_vel (m M R k p₀ F_L p l : ℝ) :
 
 /-- At the stationary origin state $x = (0, 0, 0, 0)$, the active contact force evaluates to
 $\tau = \frac{k p_0}{R}$. -/
-lemma activeContactForce_origin {m M R k p₀ : ℝ} (F_L : ℝ) (hm : m ≠ 0) (hR : R ≠ 0) :
+lemma activeContactForce_origin {m M R k p₀ : ℝ} (F_L : ℝ)
+    (hm : m ≠ 0) (hM : M ≠ 0) (hR : R ≠ 0) :
     activeContactForce m M R k p₀ F_L (mkState 0 0 0 0) = k * p₀ / R := by
+  have _ := hM
   simp only [activeContactForce_mkState_zero_vel, contactTermSpring, contactTermLatch,
     effectiveMassDenom, springForce]
   field_simp [hm, hR]
@@ -422,24 +424,24 @@ lemma activeContactForce_origin {m M R k p₀ : ℝ} (F_L : ℝ) (hm : m ≠ 0) 
 
 /-- The Latched Manifold $\mathrm{M} = \{x \in \mathbb{R}^4 \mid h(q) = 0 \wedge \tau > 0\}$
 (`initial_submission.tex:129`). -/
-def latchedManifold (m M R k p₀ F_L : ℝ) : Set (Fin 4 → ℝ) :=
+@[expose] def latchedManifold (m M R k p₀ F_L : ℝ) : Set (Fin 4 → ℝ) :=
   {x | holonomicConstraint R x = 0 ∧ 0 < activeContactForce m M R k p₀ F_L x}
 
 /-- The switching manifold $\partial \mathrm{M}$, defined as the topological boundary (frontier) of
 the latched manifold $\mathrm{M}$ in $\mathbb{R}^4$ (`initial_submission.tex:131`). -/
-def switchingManifold (m M R k p₀ F_L : ℝ) : Set (Fin 4 → ℝ) :=
+@[expose] def switchingManifold (m M R k p₀ F_L : ℝ) : Set (Fin 4 → ℝ) :=
   frontier (latchedManifold m M R k p₀ F_L)
 
 /-- **Definition 1 (Latched Mode)** (`initial_submission.tex:134-136`): the system is in the
 latched mode when the projectile is in contact with the latch and there is a positive contact
 force pushing them against each other, namely $x \in \mathrm{M}$. -/
-def IsLatchedMode (m M R k p₀ F_L : ℝ) (x : Fin 4 → ℝ) : Prop :=
+@[expose] def IsLatchedMode (m M R k p₀ F_L : ℝ) (x : Fin 4 → ℝ) : Prop :=
   x ∈ latchedManifold m M R k p₀ F_L
 
 /-- **Definition 2 (Unlatched Mode)** (`initial_submission.tex:137-139`): the system is in the
 unlatched mode when the projectile and latch are not pushing against each other, namely
 $x \notin \mathrm{M}$. -/
-def IsUnlatchedMode (m M R k p₀ F_L : ℝ) (x : Fin 4 → ℝ) : Prop :=
+@[expose] def IsUnlatchedMode (m M R k p₀ F_L : ℝ) (x : Fin 4 → ℝ) : Prop :=
   x ∉ latchedManifold m M R k p₀ F_L
 
 @[simp]
@@ -454,20 +456,20 @@ lemma isUnlatchedMode_iff (m M R k p₀ F_L : ℝ) (x : Fin 4 → ℝ) :
   Iff.rfl
 
 /-- The origin state $(0, 0, 0, 0)$ lies in the latched manifold $\mathrm{M}$ for every latch
-force $F_L \in \mathbb{R}$ whenever $m > 0$, $R > 0$, $k > 0$, and $p_0 > 0$. -/
+force $F_L \in \mathbb{R}$ whenever $m > 0$, $M > 0$, $R > 0$, $k > 0$, and $p_0 > 0$. -/
 theorem origin_mem_latchedManifold {m M R k p₀ : ℝ} (F_L : ℝ)
-    (hm : 0 < m) (hR : 0 < R) (hk : 0 < k) (hp₀ : 0 < p₀) :
+    (hm : 0 < m) (hM : 0 < M) (hR : 0 < R) (hk : 0 < k) (hp₀ : 0 < p₀) :
     mkState 0 0 0 0 ∈ latchedManifold m M R k p₀ F_L := by
   refine ⟨?_, ?_⟩
   · simp [holonomicConstraint]
-  · rw [activeContactForce_origin F_L hm.ne' hR.ne']
+  · rw [activeContactForce_origin F_L hm.ne' hM.ne' hR.ne']
     exact div_pos (mul_pos hk hp₀) hR
 
 /-! ### Switching contact multiplier $\lambda$ and vector field $f(x, F_L)$ (Equation (2)) -/
 
 /-- The switching contact force multiplier $\lambda$, equal to $\tau$ in the latched mode
 ($h(q) = 0 \wedge \tau > 0$) and $0$ in the unlatched mode (`initial_submission.tex:103-106`). -/
-noncomputable def contactForce (m M R k p₀ F_L : ℝ) (x : Fin 4 → ℝ) : ℝ :=
+@[expose] noncomputable def contactForce (m M R k p₀ F_L : ℝ) (x : Fin 4 → ℝ) : ℝ :=
   by
     classical
     exact if holonomicConstraint R x = 0 ∧ 0 < activeContactForce m M R k p₀ F_L x then
@@ -499,8 +501,8 @@ lemma contactForce_nonneg (m M R k p₀ F_L : ℝ) (x : Fin 4 → ℝ) :
   · exact le_rfl
 
 /-- The 4-dimensional switched LaMSA system vector field $f(x, F_L) \in \mathbb{R}^4$ from
-Equation (2) (`\label{eq:model}`, `initial_submission.tex:88-100`). -/
-noncomputable def vectorField (m M R k p₀ F_L : ℝ) (x : Fin 4 → ℝ) : Fin 4 → ℝ :=
+Equation (2) (`initial_submission.tex:88-100`). -/
+@[expose] noncomputable def vectorField (m M R k p₀ F_L : ℝ) (x : Fin 4 → ℝ) : Fin 4 → ℝ :=
   let lam := contactForce m M R k p₀ F_L x
   mkState
     (projVel x)
@@ -510,7 +512,8 @@ noncomputable def vectorField (m M R k p₀ F_L : ℝ) (x : Fin 4 → ℝ) : Fin
 
 /-- The smooth latched-mode vector field branch obtained by substituting the active contact force
 $\lambda = \tau$ directly into Equation (2). -/
-noncomputable def latchedVectorField (m M R k p₀ F_L : ℝ) (x : Fin 4 → ℝ) : Fin 4 → ℝ :=
+@[expose] noncomputable def latchedVectorField
+    (m M R k p₀ F_L : ℝ) (x : Fin 4 → ℝ) : Fin 4 → ℝ :=
   let tau := activeContactForce m M R k p₀ F_L x
   mkState
     (projVel x)
@@ -529,7 +532,8 @@ lemma latchedVectorField_def (m M R k p₀ F_L : ℝ) (x : Fin 4 → ℝ) :
 /-- The active contact force $\tau_{\mathrm{Lag}} = n_1 + g_1 F_s + g_{2,\mathrm{Lag}} F_L$
 obtained from the constrained Lagrangian formula with $g_{2,\mathrm{Lag}} =
 -\left(\frac{(R - p)^2}{m} + \frac{l^2}{M}\right)^{-1} \frac{l}{M}$. -/
-noncomputable def activeContactForceLagrangian (m M R k p₀ F_L : ℝ) (x : Fin 4 → ℝ) : ℝ :=
+@[expose] noncomputable def activeContactForceLagrangian
+    (m M R k p₀ F_L : ℝ) (x : Fin 4 → ℝ) : ℝ :=
   contactTermVel m M R x +
     contactTermSpring m M R (projPos x) (latchPos x) * springForce k p₀ (projPos x) +
     contactTermLatchLagrangian m M R (projPos x) (latchPos x) * F_L
@@ -543,7 +547,7 @@ lemma activeContactForceLagrangian_mkState_zero_vel (m M R k p₀ F_L p l : ℝ)
 
 /-- The smooth unlatched-mode vector field branch obtained by substituting $\lambda = 0$ into
 Equation (2) (**Remark 5**, `initial_submission.tex:486-499`). -/
-noncomputable def unlatchedVectorField (m M k p₀ F_L : ℝ) (x : Fin 4 → ℝ) : Fin 4 → ℝ :=
+@[expose] noncomputable def unlatchedVectorField (m M k p₀ F_L : ℝ) (x : Fin 4 → ℝ) : Fin 4 → ℝ :=
   mkState
     (projVel x)
     (springForce k p₀ (projPos x) / m)
@@ -556,7 +560,8 @@ lemma unlatchedVectorField_def (m M k p₀ F_L : ℝ) (x : Fin 4 → ℝ) :
 
 /-- The smooth latched-mode vector field branch using the constrained Lagrangian contact force
 $\tau_{\mathrm{Lag}}$. -/
-noncomputable def latchedVectorFieldLagrangian (m M R k p₀ F_L : ℝ) (x : Fin 4 → ℝ) : Fin 4 → ℝ :=
+@[expose] noncomputable def latchedVectorFieldLagrangian
+    (m M R k p₀ F_L : ℝ) (x : Fin 4 → ℝ) : Fin 4 → ℝ :=
   let tau := activeContactForceLagrangian m M R k p₀ F_L x
   mkState
     (projVel x)
@@ -587,9 +592,10 @@ lemma vectorField_eq_unlatchedVectorField {m M R k p₀ F_L : ℝ} {x : Fin 4 �
 reaches $p = R$, the contact force multiplier $\lambda$ vanishes in the projectile acceleration
 equation $\ddot{p} = \frac{1}{m}(F_s + (p - R)\lambda) = \frac{1}{m} F_s$, so no contact force from
 the latch can hold the projectile in the latched position. -/
-theorem vectorField_projAccel_at_takeoff (m M R k p₀ F_L dp l dl : ℝ) :
+theorem vectorField_projAccel_at_takeoff {m : ℝ} (hm : 0 < m) (M R k p₀ F_L dp l dl : ℝ) :
     projVel (vectorField m M R k p₀ F_L (mkState R dp l dl)) =
       springForce k p₀ R / m := by
+  have _ := hm
   simp [vectorField]
 
 /-- **Remark 5 (Unlatched equilibrium characterization)** (`initial_submission.tex:486-502`): in

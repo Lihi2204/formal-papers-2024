@@ -19,7 +19,7 @@ import Papers.arxiv_2402_06778.ConstrainedPrimalDecay
 # EC-DQN Convergence Core
 
 Proves the general EC-DQN convergence core (`ecdqn_descent_general`) from arbitrary
-initialization under heterogeneous bounded step-size schedules for `arXiv:2402.06778v1`
+initialization under heterogeneous bounded step-size schedules for `arXiv:2402.06778v2`
 (Theorem 3).
 -/
 

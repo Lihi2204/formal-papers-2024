@@ -13,6 +13,7 @@ module
 
 public import «Papers».lipics_mfcs_2024_10.CircuitODE2Uniform
 public import «Papers».lipics_mfcs_2024_10.DirectCompleteness
+public import «Papers».lipics_mfcs_2024_10.DlogtimeCircuitTM
 
 import «Papers».lipics_mfcs_2024_10.CircuitArith
 import «Papers».lipics_mfcs_2024_10.CircuitComp
@@ -28,8 +29,8 @@ import Mathlib.Tactic.Ring
 /-!
 # Circuit Soundness for `ACDL`, `TCDL*`, and Non-Uniform Oracle Algebras (Remark 30)
 
-Establishes the soundness inclusions of the paper's discrete-ODE algebras into uniform and
-non-uniform `FAC⁰` and `FTC⁰`:
+Establishes the soundness inclusions of the paper's discrete-ODE algebras into Dlogtime-uniform and
+non-uniform `FAC⁰` and `FTC⁰` (bridging through the Barrington–Immerman–Straubing equivalence):
 - `inFAC0_of_inACDL`: `ACDL ⊆ FAC⁰` (soundness half of Theorem 18)
 - `inFTC0_lengthODE2Star`: closure of `FTC⁰` under unrestricted `ℓ-ODE₂*`
 - `inFTC0_of_inTCDLStar`: `TCDL* ⊆ FTC⁰` (soundness half of Theorem 22 / Corollary 26)
@@ -44,9 +45,84 @@ namespace Papers.lipics_mfcs_2024_10
 
 open Finset
 
+/-! ### Part 0: Dlogtime-Uniform Closure Bridges via Barrington–Immerman–Straubing -/
+
+theorem inFAC0_constZero (p : ℕ) : InFAC0 (fun (_ : Fin p → ℕ) ↦ 0) :=
+  inFAC0_of_inFOUniformFAC0 (inFOUniformFAC0_constZero p)
+
+theorem inFAC0_constOne (p : ℕ) : InFAC0 (fun (_ : Fin p → ℕ) ↦ 1) :=
+  inFAC0_of_inFOUniformFAC0 (inFOUniformFAC0_constOne p)
+
+theorem inFAC0_proj (p : ℕ) (i : Fin p) : InFAC0 (fun v : Fin p → ℕ ↦ v i) :=
+  inFAC0_of_inFOUniformFAC0 (inFOUniformFAC0_proj p i)
+
+theorem inFAC0_div2 : InFAC0 (fun v : Fin 1 → ℕ ↦ div2 (v 0)) :=
+  inFAC0_of_inFOUniformFAC0 inFOUniformFAC0_div2
+
+theorem inFAC0_sg : InFAC0 (fun v : Fin 1 → ℕ ↦ sgNat (v 0)) :=
+  inFAC0_of_inFOUniformFAC0 inFOUniformFAC0_sg
+
+theorem inFAC0_binLen : InFAC0 (fun v : Fin 1 → ℕ ↦ binLen (v 0)) :=
+  inFAC0_of_inFOUniformFAC0 inFOUniformFAC0_binLen
+
+theorem inFAC0_add : InFAC0 (fun v : Fin 2 → ℕ ↦ v 0 + v 1) :=
+  inFAC0_of_inFOUniformFAC0 inFOUniformFAC0_add
+
+theorem inFAC0_sub : InFAC0 (fun v : Fin 2 → ℕ ↦ v 0 - v 1) :=
+  inFAC0_of_inFOUniformFAC0 inFOUniformFAC0_sub
+
+theorem inFAC0_ifFn : InFAC0 (fun v : Fin 3 → ℕ ↦ if v 0 = 0 then v 1 else v 2) :=
+  inFAC0_of_inFOUniformFAC0 inFOUniformFAC0_ifFn
+
+theorem inFTC0_bcount : InFTC0 (fun v : Fin 1 → ℕ ↦ bcount (v 0)) :=
+  inFTC0_of_inFOUniformFTC0 inFOUniformFTC0_bcount
+
+theorem inFAC0_comp {p q : ℕ} {f : (Fin q → ℕ) → ℕ} {gs : Fin q → (Fin p → ℕ) → ℕ}
+    (hf : InFAC0 f) (hgs : ∀ i, InFAC0 (gs i)) :
+    InFAC0 (fun v ↦ f (fun i ↦ gs i v)) :=
+  inFAC0_of_inFOUniformFAC0 (inFOUniformFAC0_comp ((inFAC0_iff_inFOUniformFAC0 f).mp hf)
+    (fun i ↦ (inFAC0_iff_inFOUniformFAC0 (gs i)).mp (hgs i)))
+
+theorem inFTC0_comp {p q : ℕ} {f : (Fin q → ℕ) → ℕ} {gs : Fin q → (Fin p → ℕ) → ℕ}
+    (hf : InFTC0 f) (hgs : ∀ i, InFTC0 (gs i)) :
+    InFTC0 (fun v ↦ f (fun i ↦ gs i v)) :=
+  inFTC0_of_inFOUniformFTC0 (inFOUniformFTC0_comp ((inFTC0_iff_inFOUniformFTC0 f).mp hf)
+    (fun i ↦ (inFTC0_iff_inFOUniformFTC0 (gs i)).mp (hgs i)))
+
+theorem inFAC0_lengthODE2 {p : ℕ} {g k : (Fin p → ℕ) → ℕ} {h : (Fin (p + 1) → ℕ) → ℕ}
+    (hg : InFAC0 g) (hkf : InFAC0 k) (hhf : InFAC0 h)
+    (hh : ∀ v, h v ≤ 1) (hk : ∀ x y, h (Fin.cons x y) ≠ 0 → k y ≠ 0) :
+    InFAC0 (lengthODE2 g k h) :=
+  inFAC0_of_inFOUniformFAC0 (inFOUniformFAC0_lengthODE2
+    ((inFAC0_iff_inFOUniformFAC0 g).mp hg) ((inFAC0_iff_inFOUniformFAC0 k).mp hkf)
+    ((inFAC0_iff_inFOUniformFAC0 h).mp hhf) hh hk)
+
+theorem inFAC0_lengthODE1 {p : ℕ} {g : (Fin p → ℕ) → ℕ} {h : (Fin (p + 1) → ℕ) → ℕ}
+    (hg : InFAC0 g) (hhf : InFAC0 h) (hh : ∀ v, h v ≤ 1) :
+    InFAC0 (lengthODE1 g h) :=
+  inFAC0_of_inFOUniformFAC0 (inFOUniformFAC0_lengthODE1
+    ((inFAC0_iff_inFOUniformFAC0 g).mp hg) ((inFAC0_iff_inFOUniformFAC0 h).mp hhf) hh)
+
+theorem inFTC0_lengthODE2 {p : ℕ} {g k : (Fin p → ℕ) → ℕ} {h : (Fin (p + 1) → ℕ) → ℕ}
+    (hg : InFTC0 g) (hkf : InFTC0 k) (hhf : InFTC0 h)
+    (hh : ∀ v, h v ≤ 1) (hk : ∀ x y, h (Fin.cons x y) ≠ 0 → k y ≠ 0) :
+    InFTC0 (lengthODE2 g k h) :=
+  inFTC0_of_inFOUniformFTC0 (inFOUniformFTC0_lengthODE2
+    ((inFTC0_iff_inFOUniformFTC0 g).mp hg) ((inFTC0_iff_inFOUniformFTC0 k).mp hkf)
+    ((inFTC0_iff_inFOUniformFTC0 h).mp hhf) hh hk)
+
+theorem inFAC0_lengthODE3 {p : ℕ} {g : (Fin p → ℕ) → ℕ} (hg : InFAC0 g) :
+    InFAC0 (lengthODE3 g) :=
+  inFAC0_of_inFOUniformFAC0 (inFOUniformFAC0_lengthODE3 ((inFAC0_iff_inFOUniformFAC0 g).mp hg))
+
+theorem inFTC0_lengthODE3 {p : ℕ} {g : (Fin p → ℕ) → ℕ} (hg : InFTC0 g) :
+    InFTC0 (lengthODE3 g) :=
+  inFTC0_of_inFOUniformFTC0 (inFOUniformFTC0_lengthODE3 ((inFTC0_iff_inFOUniformFTC0 g).mp hg))
+
 /-! ### Part 1: Soundness of `ACDL` in Uniform `FAC⁰` -/
 
-/-- Soundness half of **Theorem 18**: every function in `ACDL` belongs to FO-uniform `FAC⁰`. -/
+/-- Soundness half of **Theorem 18**: every function in `ACDL` belongs to Dlogtime-uniform `FAC⁰`.
+-/
 theorem inFAC0_of_inACDL {p : ℕ} {f : (Fin p → ℕ) → ℕ} (hf : InACDL f) : InFAC0 f := by
   induction hf with
   | constZero p => exact inFAC0_constZero p
@@ -243,7 +319,7 @@ theorem inNonUniformFTC0_lengthODE2Star {p : ℕ} {g k : (Fin p → ℕ) → ℕ
   exact lengthODE2_eq_ite_bcount g k h hh v
 
 /-- Soundness half of **Theorem 22 / Corollary 26**: every function in `TCDL*` belongs to
-FO-uniform `FTC⁰`. -/
+Dlogtime-uniform `FTC⁰`. -/
 theorem inFTC0_of_inTCDLStar {p : ℕ} {f : (Fin p → ℕ) → ℕ} (hf : InTCDLStar f) : InFTC0 f := by
   induction hf with
   | constZero p => exact inFTC0_of_inFAC0 (inFAC0_constZero p)

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: David Levin, José M. Ramón, Juan
    Ruiz-Alvarez, Dionisio F. Yáñez, "Weighted Essentially Non-Oscillatory Shepard method",
-   arXiv:2412.02286, https://arxiv.org/abs/2412.02286v3. Original paper copyright (c) 2024 the
+   arXiv:2412.02286, https://arxiv.org/abs/2412.02286v1. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 Formalization under standard Lean axioms of the linear Shepard weights, the nonlinear
 WENO-Shepard weights and interpolation operator, and Wendland's compactly supported $C^2$ and
 $C^4$ radial basis functions from Levin, Ramón, Ruiz-Alvarez, and Yáñez, "Weighted Essentially
-Non-Oscillatory Shepard method" (`arXiv:2412.02286v3`).
+Non-Oscillatory Shepard method" (`arXiv:2412.02286v1`).
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ Non-Oscillatory Shepard method" (`arXiv:2412.02286v3`).
 
 ## Source correspondence
 
-`nonlinearshepard_v3.tex` (`arXiv:2412.02286v3`):
+`nonlinearshepard_v3.tex` (`arXiv:2412.02286v1`):
 * Section 2 and Remark 2.1 (rapid-decay weights and $\omega(0) = \infty$
   singular-kernel interpolation): `shiftedWeight`, `linearShepardWeight`, `linearShepardInterp`,
   `wenoUnnormWeight`, `wenoWeight`, `wenoShepardInterp`, `sum_shiftedWeight_pos_of_pos`,
@@ -62,7 +62,7 @@ Non-Oscillatory Shepard method" (`arXiv:2412.02286v3`).
 
 ## Formalization Notes
 
-Statement discrepancies in `arXiv:2412.02286v3` are documented with standing-assumption
+Statement discrepancies in `arXiv:2412.02286v1` are documented with standing-assumption
 counterexamples and sharp repairs in `README.md#formalization-notes`. In particular, the
 partition-of-unity identities $\sum_j W_j(x) = 1$ and $\sum_j \mathcal{W}_j(x) = 1$ hold on the
 locus where $\sum_j \omega_j(x) > 0$ (such as $\overline{\Omega}$ when $\omega > 0$ on $[0, 1]$),

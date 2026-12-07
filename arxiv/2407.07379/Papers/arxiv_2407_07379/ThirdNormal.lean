@@ -63,7 +63,7 @@ In `namespace Papers.arxiv_2407_07379`:
   `h₃(t) = h₃₀ - 2 c h₂₀ t - 2 c³ t²` (`normTraj3_z_sub_zero_witness`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -316,7 +316,7 @@ Lorentzian problem (Subsection 4.3, line 743). -/
 def hamiltonian3 (h : ℝ × ℝ × ℝ) : ℝ := (-h.1 ^ 2 + h.2.1 ^ 2 + h.2.2 ^ 2) / 2
 
 lemma hamiltonian3_def (h : ℝ × ℝ × ℝ) :
-    hamiltonian3 h = (-h.1 ^ 2 + h.2.1 ^ 2 + h.2.2 ^ 2) / 2 := rfl
+    hamiltonian3 h = (-h.1 ^ 2 + h.2.1 ^ 2 + h.2.2 ^ 2) / 2 := by rfl
 
 /-- `hamiltonian3 h = lorentzQuad23 h / 2`. -/
 theorem hamiltonian3_eq_lorentzQuad23 (h : ℝ × ℝ × ℝ) : hamiltonian3 h = lorentzQuad23 h / 2 := by
@@ -456,7 +456,8 @@ theorem hasDerivAt_hamiltonian3_zero {h : ℝ → ℝ × ℝ × ℝ} {t : ℝ}
 family of the third problem (line 772). -/
 def normConstC3 (h₂₀ h₃₀ : ℝ) : ℝ := -√(1 + h₂₀ ^ 2 + h₃₀ ^ 2) + h₃₀
 
-lemma normConstC3_def (h₂₀ h₃₀ : ℝ) : normConstC3 h₂₀ h₃₀ = -√(1 + h₂₀ ^ 2 + h₃₀ ^ 2) + h₃₀ := rfl
+lemma normConstC3_def (h₂₀ h₃₀ : ℝ) : normConstC3 h₂₀ h₃₀ = -√(1 + h₂₀ ^ 2 + h₃₀ ^ 2) + h₃₀ := by
+  rfl
 
 /-- Left-invariant covector curve `normCovec3 h₂₀ h₃₀ t` for the normal geodesic family of the
 third problem. -/
@@ -471,7 +472,7 @@ lemma normCovec3_def (h₂₀ h₃₀ t : ℝ) :
       let h₁₀ := -√(1 + h₂₀ ^ 2 + h₃₀ ^ 2)
       let c := normConstC3 h₂₀ h₃₀
       (h₁₀ + 2 * c * h₂₀ * t + 2 * c ^ 3 * t ^ 2, h₂₀ + 2 * c ^ 2 * t,
-        h₃₀ - 2 * c * h₂₀ * t - 2 * c ^ 3 * t ^ 2) := rfl
+        h₃₀ - 2 * c * h₂₀ * t - 2 * c ^ 3 * t ^ 2) := by rfl
 
 /-- Normal control `normControl3 h₂₀ h₃₀ t = (-h₁(t), h₂(t), h₃(t))` along `normCovec3`. -/
 def normControl3 (h₂₀ h₃₀ t : ℝ) : ℝ × ℝ × ℝ :=
@@ -479,7 +480,7 @@ def normControl3 (h₂₀ h₃₀ t : ℝ) : ℝ × ℝ × ℝ :=
 
 lemma normControl3_def (h₂₀ h₃₀ t : ℝ) :
     normControl3 h₂₀ h₃₀ t =
-      (-(normCovec3 h₂₀ h₃₀ t).1, (normCovec3 h₂₀ h₃₀ t).2.1, (normCovec3 h₂₀ h₃₀ t).2.2) := rfl
+      (-(normCovec3 h₂₀ h₃₀ t).1, (normCovec3 h₂₀ h₃₀ t).2.1, (normCovec3 h₂₀ h₃₀ t).2.2) := by rfl
 
 /-- Explicit polynomial normal geodesic trajectory `normTraj3 h₂₀ h₃₀ t` starting at `(0, 0, 0)`
 (lines 772–779). -/
@@ -496,7 +497,7 @@ lemma normTraj3_def (h₂₀ h₃₀ t : ℝ) :
           (√(1 + h₂₀ ^ 2 + h₃₀ ^ 2) - h₃₀) ^ 2 * t ^ 2,
         (-h₂₀ - h₃₀ + √(1 + h₂₀ ^ 2 + h₃₀ ^ 2)) * t -
           (√(1 + h₂₀ ^ 2 + h₃₀ ^ 2) - h₃₀) ^ 2 * t ^ 2,
-        h₃₀ * t - c * h₂₀ * t ^ 2 - c ^ 3 * t ^ 3 / 3) := rfl
+        h₃₀ * t - c * h₂₀ * t ^ 2 - c ^ 3 * t ^ 3 / 3) := by rfl
 
 /-- Canonical covector curve `normCanonCovec3 h₂₀ h₃₀ t = canonCovec3 (normTraj3 h₂₀ h₃₀ t)
 (normCovec3 h₂₀ h₃₀ t)` solving lines 753–757. -/
@@ -504,7 +505,7 @@ def normCanonCovec3 (h₂₀ h₃₀ t : ℝ) : ℝ × ℝ × ℝ :=
   canonCovec3 (normTraj3 h₂₀ h₃₀ t) (normCovec3 h₂₀ h₃₀ t)
 
 lemma normCanonCovec3_def (h₂₀ h₃₀ t : ℝ) :
-    normCanonCovec3 h₂₀ h₃₀ t = canonCovec3 (normTraj3 h₂₀ h₃₀ t) (normCovec3 h₂₀ h₃₀ t) := rfl
+    normCanonCovec3 h₂₀ h₃₀ t = canonCovec3 (normTraj3 h₂₀ h₃₀ t) (normCovec3 h₂₀ h₃₀ t) := by rfl
 
 @[simp, grind =] theorem leftInvHam3_normCanonCovec3 (h₂₀ h₃₀ t : ℝ) :
     leftInvHam3 (normTraj3 h₂₀ h₃₀ t) (normCanonCovec3 h₂₀ h₃₀ t) = normCovec3 h₂₀ h₃₀ t :=

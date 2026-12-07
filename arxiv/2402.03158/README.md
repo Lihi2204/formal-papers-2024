@@ -1,10 +1,12 @@
-# Optimal and Approximate Adaptive Stochastic Quantization (`arXiv:2402.03158v1`)
+# Optimal and Approximate Adaptive Stochastic Quantization (`arXiv:2402.03158v2`)
 
-Lean 4 formalization of the mathematical definitions, algorithms, lemmas, theorems, and corollaries of **Ran Ben-Basat, Yaniv Ben-Itzhak, Michael Mitzenmacher, and Shay Vargaftik**, *Optimal and Approximate Adaptive Stochastic Quantization* (arXiv metadata title: *Optimal and Near-Optimal Adaptive Vector Quantization*, `arXiv:2402.03158v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical definitions, algorithms, lemmas, theorems, and corollaries of **Ran Ben-Basat, Yaniv Ben-Itzhak, Michael Mitzenmacher, and Shay Vargaftik**, *Optimal and Approximate Adaptive Stochastic Quantization* (arXiv metadata title: *Optimal and Near-Optimal Adaptive Vector Quantization*, `arXiv:2402.03158v2`).
 
 ## Scope
 
-Every mathematical definition, algorithm, lemma, theorem, and corollary in the compiled source (`neurips_2024.tex`, `arXiv:2402.03158v1`) is formalized and proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero external megatheorems and zero unproven hypotheses:
+Every mathematical definition, algorithm, lemma, theorem, and corollary in the compiled source (`neurips_2024.tex`, `arXiv:2402.03158v2`) is formalized and proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero external megatheorems and zero unproven hypotheses:
 
 - Scalar Stochastic Quantization (`sqProb`, `sqMeasure`) via `ProbabilityTheory.bernoulliMeasure`, vector Adaptive Stochastic Quantization (`asqMeasure`, `asqMSE`) on `EuclideanSpace ℝ (Fin d)` via `MeasureTheory.Measure.pi`, unbiasedness, coordinatewise and sum variance decompositions, and subset optimality (`exists_subset_covering_le_mse`, `exists_optimal_subset`).
 - Linear-space prefix-sum preprocessing (`prefSum`, `prefSqSum`), constant-time interval variance evaluation (`intervalCost_eq_prefix_formula`), exact prefix dynamic programming (`dpMSE`, `dpMSE_eq_prefix_sInf`, `dpMSE_eq_optMSE`), and baseline traceback reconstruction (`basicDPTrace_correct`, Appendix A Algorithm 3).
@@ -33,13 +35,13 @@ Empirical vNMSE/runtime evaluations on synthetic i.i.d. distributions (`LogNorma
 
 ## Formalization Notes
 
-Source: `neurips_2024.tex` (`arXiv:2402.03158v1`, Ran Ben-Basat, Yaniv Ben-Itzhak, Michael Mitzenmacher, and Shay Vargaftik).
+Source: `neurips_2024.tex` (`arXiv:2402.03158v2`, Ran Ben-Basat, Yaniv Ben-Itzhak, Michael Mitzenmacher, and Shay Vargaftik).
 
 All counterexamples referenced below are proved on canonical `EuclideanSpace ℝ (Fin d)` carriers under the paper's standing hypotheses in `Papers/arxiv_2402_03158/Errata.lean`.
 
 ### 1. Lower-Index Bound in Dynamic Programming Recurrences and Traceback
 
-- **Compiled source locations** (`arXiv:2402.03158v1`, `neurips_2024.tex`):
+- **Compiled source locations** (`arXiv:2402.03158v2`, `neurips_2024.tex`):
   - Section 2.3, line 405 (unweighted one-step recurrence for $\mathrm{DP}[i, j]$),
   - Appendix A, Algorithm 3, lines 1288 and 1294 (baseline DP loop and traceback range),
   - Section 5, line 886 (two-step recurrence for $\mathrm{DP}[i, j]$ using $C^2[k, j]$).
@@ -53,7 +55,7 @@ All counterexamples referenced below are proved on canonical `EuclideanSpace ℝ
 
 ### 2. Grid Bucketing and Base-Row Initialization in Approximate QUIVER
 
-- **Compiled source locations** (`arXiv:2402.03158v1`, `neurips_2024.tex`):
+- **Compiled source locations** (`arXiv:2402.03158v2`, `neurips_2024.tex`):
   - Appendix E, lines 1402–1413 (bucket index $\ell_x$ and cumulative sums $\alpha_\ell, \beta_\ell, \gamma_\ell$),
   - Appendix E, Algorithm 4, lines 1425–1430 (base-row initialization $\mathrm{DP}[2, j] = C_m[1, j]$).
 - **Note**:
@@ -66,7 +68,7 @@ All counterexamples referenced below are proved on canonical `EuclideanSpace ℝ
 
 ### 3. Sign Typos in the Weighted Interval-Cost Prefix Formula
 
-- **Compiled source location** (`arXiv:2402.03158v1`, `neurips_2024.tex`):
+- **Compiled source location** (`arXiv:2402.03158v2`, `neurips_2024.tex`):
   - Appendix K, lines 1889–1892.
 - **Note**:
   - Expanding $w_\ell (x_j - x_\ell)(x_\ell - x_k) = -x_j x_k w_\ell + (x_j + x_k) w_\ell x_\ell - w_\ell x_\ell^2$ over $x_\ell \in (x_k, x_j]$ gives
@@ -81,7 +83,7 @@ All counterexamples referenced below are proved on canonical `EuclideanSpace ℝ
 - **Title**: *Optimal and Near-Optimal Adaptive Vector Quantization* (compiled preprint title: *Optimal and Approximate Adaptive Stochastic Quantization*)
 - **Author(s)**: Ran Ben-Basat, Yaniv Ben-Itzhak, Michael Mitzenmacher, Shay Vargaftik
 - **Copyright**: Copyright © 2025 Ran Ben-Basat, Yaniv Ben-Itzhak, Michael Mitzenmacher, Shay Vargaftik (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2402.03158 (`arXiv:2402.03158v1`); arXiv cs.LG (2025)
+- **Source**: https://arxiv.org/abs/2402.03158 (`arXiv:2402.03158v2`); arXiv cs.LG (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

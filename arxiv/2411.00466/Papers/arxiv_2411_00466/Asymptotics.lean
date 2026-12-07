@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Igor Dolinka, D. G. FitzGerald, James D.
    Mitchell, "Semirigidity and the enumeration of nilpotent semigroups of index three",
-   arXiv:2411.00466v1, https://arxiv.org/abs/2411.00466, DOI:
+   arXiv:2411.00466v2, https://arxiv.org/abs/2411.00466, DOI:
    https://doi.org/10.1007/s00233-025-10608-0. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -29,7 +29,7 @@ import Mathlib.GroupTheory.Perm.Support
 
 Formalization of Section 1 (`Semirigid_rev1.tex`, lines 159–175) from Igor Dolinka,
 D. G. FitzGerald, and James D. Mitchell, *Semirigidity and the enumeration of nilpotent
-semigroups of index three* (`arXiv:2411.00466v1`), proving Grillet `[PAG2]` Theorem 4.5 and
+semigroups of index three* (`arXiv:2411.00466v2`), proving Grillet `[PAG2]` Theorem 4.5 and
 Corollary `\label{corPAG}` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 - **Result 1.1 (`Grillet [PAG2]`, Theorem 4.5)**: `tendsto_f_div_t_zero`, `tendsto_r_div_t_one`,

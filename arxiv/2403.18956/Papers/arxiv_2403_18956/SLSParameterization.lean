@@ -21,7 +21,7 @@ This module formalizes the classical finite-horizon controllability and observab
 and the System Level Synthesis (SLS) closed-loop parameterization for discrete-time linear systems
 from Lauren Conger, Yiheng Lin, Adam Wierman, and Eric Mazumdar, *Characterizing Controllability
 and Observability for Systems with Locality, Communication, and Actuation Constraints*
-(`arXiv:2403.18956v1`):
+(`arXiv:2403.18956v2`):
 
 1. **Classical controllability/observability determinants and horizon controllability**:
    `classicalControllability`, `classicalObservability`, Kalman transpose duality
@@ -61,7 +61,7 @@ and Observability for Systems with Locality, Communication, and Actuation Constr
 
 ## Source correspondence
 
-Formalizes `output.tex` (`arXiv:2403.18956v1`):
+Formalizes `output.tex` (`arXiv:2403.18956v2`):
 - Section 2.1,
   `\label{eq:observability_classical}`: `classicalControllability`, `classicalObservability`,
   `classicalObservability_eq_classicalControllability_transpose`, `horizonControllabilityMatrix`,

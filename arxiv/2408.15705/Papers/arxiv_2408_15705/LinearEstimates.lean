@@ -31,7 +31,7 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 
 This module establishes the Morawetz multiplier identities, explicit Kato smoothing bound, and
 continuous linear Kato smoothing operator for the linearized delayed Hirota–Satsuma system
-(`arXiv:2408.15705v1`, Section 2.1, Proposition `pr:Kato`, `\eqref{eq:Kato2}`):
+(`arXiv:2408.15705v2`, Section 2.1, Proposition `pr:Kato`, `\eqref{eq:Kato2}`):
 
 1. **Affine Morawetz multiplier identity**: proves `morawetz_affine_combo_identity` on
    `hsGeneratorDomain L α β h` by differentiating spatial bilinear forms with affine weights
@@ -60,7 +60,7 @@ continuous linear Kato smoothing operator for the linearized delayed Hirota–Sa
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2408.15705v1`):
+* `main.tex` (`arXiv:2408.15705v2`):
   * Proposition `pr:Kato` (`\label{eq:Kato2}`): `katoSmoothingConst`,
     `morawetz_identity_of_mem_domain`, `setIntegral_norm_gradient_sq_le_of_mem_domain`,
     `linearKatoCLM`, `linearKatoCLM_traj_apply`, `linearKatoCLM_isZeroBoundary`,
@@ -68,7 +68,7 @@ continuous linear Kato smoothing operator for the linearized delayed Hirota–Sa
 
 ## Source notes
 
-* In `arXiv:2408.15705v1` (`main.tex:399`), the Kato smoothing constant uses the unweighted trace
+* In `arXiv:2408.15705v2` (`main.tex:399`), the Kato smoothing constant uses the unweighted trace
   constant from `\eqref{eq:Katotr0}`; here `katoSmoothingConst` carries the exact dissipation
   factor `1 / (2 * dissipationConst α β)`.
 -/

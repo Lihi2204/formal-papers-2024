@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Ananth Balashankar, Ziteng Sun, Jonathan
    Berant, Jacob Eisenstein, Michael Collins, Adrian Hutter, Jong Lee, Chirag Nagpal, Flavien
    Prost, Aradhana Sinha, Ananda Theertha Suresh, Ahmad Beirami, "InfAlign: Inference-aware
-   language model alignment", arXiv:2412.19792 (v1), https://arxiv.org/abs/2412.19792. Original
+   language model alignment", arXiv:2412.19792 (v5), https://arxiv.org/abs/2412.19792. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Set
 
 This module formalizes the core RLHF and InfAlign characterization results (`sec:setup`,
 `sec:calibration`, `app:proofs`) from Balashankar et al.,
-*InfAlign: Inference-aware language model alignment* (`arXiv:2412.19792v1`):
+*InfAlign: Inference-aware language model alignment* (`arXiv:2412.19792v5`):
 
 ## Main results
 

@@ -39,23 +39,23 @@ where every dyadic square up to scale `r` contains a backtrack:
   `Papers.arxiv_2412_16448.backtrack_ratio_of_sigma_gt`: three-case charging bound and
   competitive ratio lower bound `orderCost S / tsp S ≥ l / (5760 * w)`.
 
-## Source correspondence & errata
+## Source correspondence and formalization notes
 
-- `main.tex`, Section 6 (lines 382–481).
+- `main.tex`, Section 6 (lines 493–618).
 - Because closed dyadic squares share boundaries and a backtrack's middle strip segment can
   extend up to `4 * 2^(-ct)` from `Q` into the concentric `11×` grid neighborhood, we formalize the
   sharp constants `2^(r + 5)`, `288`, `3456 / 2^c`, and `5760 * w` (with threshold
   `37440 / w + 34560 * r / (c * 2^c)`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2412_16448
 
 /-! ### Dyadic square grid combinatorics and dilations -/
 
 /-- Equivalence between dyadic squares at scale `t` and grid pairs `Fin (2^t) × Fin (2^t)`. -/
-def dyadicSquareEquiv (t : ℕ) : DyadicSquare t ≃ Fin (2 ^ t) × Fin (2 ^ t) where
+@[expose] def dyadicSquareEquiv (t : ℕ) : DyadicSquare t ≃ Fin (2 ^ t) × Fin (2 ^ t) where
   toFun Q := (Q.a, Q.b)
   invFun p := ⟨p.1, p.2⟩
   left_inv _ := rfl
@@ -69,7 +69,7 @@ theorem card_dyadicSquare (t : ℕ) : Fintype.card (DyadicSquare t) = 2 ^ (2 * t
     two_mul]
 
 /-- Membership in the concentric `11×` grid neighborhood of a dyadic square `Q` at scale `t`. -/
-def memNineTimesDyadicSquare {t : ℕ} (Q : DyadicSquare t) (p : UnitSquare) : Prop :=
+@[expose] def memNineTimesDyadicSquare {t : ℕ} (Q : DyadicSquare t) (p : UnitSquare) : Prop :=
   ((Q.a.1 : ℝ) - 5) * dyadicSide t ≤ p.1 0 ∧ p.1 0 ≤ ((Q.a.1 : ℝ) + 6) * dyadicSide t ∧
   ((Q.b.1 : ℝ) - 5) * dyadicSide t ≤ p.1 1 ∧ p.1 1 ≤ ((Q.b.1 : ℝ) + 6) * dyadicSide t
 
@@ -186,7 +186,7 @@ structure OrientedLine (M : ℕ) where
 
 /-- Condition that an oriented line `L` passes through (is parallel to and within `(1/4) 2^(-t) w`
 in normal offset of) a scaled backtrack `bt` at scale `t`. -/
-def PassesThrough {M t : ℕ} {le : LinearOrder UnitSquare} {l w : ℝ}
+@[expose] def PassesThrough {M t : ℕ} {le : LinearOrder UnitSquare} {l w : ℝ}
     (L : OrientedLine M) (_Q : DyadicSquare t)
     (bt : Backtrack M le (dyadicSide t * l) (dyadicSide t * w)) : Prop :=
   L.angleIdx = bt.angleIdx ∧ |L.offset - bt.offset| ≤ (1 / 4 : ℝ) * (dyadicSide t * w)
@@ -213,7 +213,7 @@ private theorem mul_le_of_mem_Icc_div {r c t : ℕ} (ht : t ∈ Finset.Icc 0 (r 
 
 /-- The finite set `Bad_{ct}` of dyadic squares at scale `c * t` whose chosen backtrack is
 aligned with `L`. -/
-noncomputable def badSquares {M r : ℕ} {le : LinearOrder UnitSquare} {l w : ℝ}
+@[expose] noncomputable def badSquares {M r : ℕ} {le : LinearOrder UnitSquare} {l w : ℝ}
     (L : OrientedLine M) (c t : ℕ) (ht : c * t ≤ r)
     (choice : BacktrackChoice M r le l w) : Finset (DyadicSquare (c * t)) :=
   @Finset.filter _ (fun Q : DyadicSquare (c * t) ↦ PassesThrough L Q (choice.bt (c * t) ht Q))
@@ -251,7 +251,7 @@ theorem mem_backtrackSet_iff {M : ℕ} {le : LinearOrder UnitSquare} {l w : ℝ}
     simp only [ht, ↓reduceDIte]; exact Finset.mem_image.mpr ⟨Q, hQ, rfl⟩
 
 /-- The scale-weighted bad-square sum `Σ = ∑_{t=0}^{⌊r/c⌋} ∑_{Q ∈ Bad_{ct}} 2^(-ct)`. -/
-noncomputable def badSigma {M : ℕ} {le : LinearOrder UnitSquare} {l w : ℝ}
+@[expose] noncomputable def badSigma {M : ℕ} {le : LinearOrder UnitSquare} {l w : ℝ}
     (L : OrientedLine M) (r c : ℕ) (choice : BacktrackChoice M r le l w) : ℝ :=
   ∑ t ∈ Finset.Icc 0 (r / c),
     if ht : c * t ≤ r then ∑ _Q ∈ badSquares L c t ht choice, dyadicSide (c * t) else 0
@@ -262,7 +262,8 @@ theorem badSigma_nonneg {M : ℕ} {le : LinearOrder UnitSquare} {l w : ℝ}
   unfold badSigma
   refine Finset.sum_nonneg fun t _ ↦ ?_
   split_ifs with ht
-  · exact Finset.sum_nonneg fun Q _ ↦ (dyadicSide_pos (c * t)).le
+  · exact Finset.sum_nonneg fun Q (_ : Q ∈ badSquares L c t ht choice) ↦
+      (dyadicSide_pos (c * t)).le
   · exact le_rfl
 
 private abbrev ScaleTIdx (r c : ℕ) := {t : ℕ // t ∈ Finset.Icc 0 (r / c)}
@@ -590,7 +591,7 @@ private theorem pathCost_sorted_tangent_le (θ b : ℝ) (L : List UnitSquare)
     have hx := hcons x xs hpair; simp only [List.map_cons, List.sum_cons] at hx ⊢
     linarith [abs_nonneg (normalCoord θ x.1 - b)]
 
-/-- **Lemma 6.1** (`main.tex`, lines 397–404): sorting `backtrackSet L r c choice` along `L`
+/-- **Lemma 6.1** (`main.tex`, lines 510–517): sorting `backtrackSet L r c choice` along `L`
 produces a Hamiltonian path of length at most `Real.sqrt 2 + 4 * w * badSigma L r c choice`. -/
 theorem backtrack_tsp_le {M : ℕ} {le : LinearOrder UnitSquare} {l w : ℝ}
     (hw₀ : 0 < w) (L : OrientedLine M) (r c : ℕ)
@@ -1283,7 +1284,7 @@ private theorem backtrack_charging_case3 {M : ℕ} {le : LinearOrder UnitSquare}
     _ = 288 * @orderCost UnitSquare _ le S := by
         rw [orderCost_eq_pathCost_sortedPoints, ← Finset.mul_sum, pathCost_eq_sum_fin]
 
-/-- **Lemma 6.2 (Charging argument)** (`main.tex`, lines 414–465): partitioning bad squares
+/-- **Lemma 6.2 (Charging argument)** (`main.tex`, lines 528–599): partitioning bad squares
 into the three cases (containing `s₁`, containing a strictly larger bad-square point in `11Q`,
 or charging the first entry step into the middle strip `R`) yields
 `288 * orderCost S + 288 ≥ l * ∑_{t=0}^{⌊r/c⌋} (∑_{Q ∈ Bad_{ct}} 2^(-ct) - 3456 / 2^c)`. -/
@@ -1336,7 +1337,7 @@ theorem backtrack_charging {M : ℕ} {le : LinearOrder UnitSquare} {l w : ℝ}
     simp only [mul_le_of_mem_Icc_div ht, ↓reduceDIte]
   rw [hrhs_eq]; linarith
 
-/-- **Competitive ratio lower bound for backtracks** (`main.tex`, lines 467–476): when `badSigma`
+/-- **Competitive ratio lower bound for backtracks** (`main.tex`, lines 601–618): when `badSigma`
 exceeds `37440 / w + 34560 * r / (c * 2^c)`, the backtracking set `S` has at least two points and
 achieves competitive ratio `orderCost S / tsp S ≥ l / (5760 * w)`. -/
 theorem backtrack_ratio_of_sigma_gt {M : ℕ} {le : LinearOrder UnitSquare} {l w : ℝ}

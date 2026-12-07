@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Walaa Asakly and Noor Kezil,
-   "Counting symmetric and non-symmetric peaks in a set partition", arXiv:2401.01687 (v1),
+   "Counting symmetric and non-symmetric peaks in a set partition", arXiv:2401.01687 (v3),
    https://arxiv.org/abs/2401.01687. Original paper copyright (c) 2024 Walaa Asakly and
    Noor Kezil, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (Section 5 of CC BY 4.0,
@@ -22,7 +22,7 @@ import Mathlib.Data.Fintype.BigOperators
 
 Formalizes the purely combinatorial proofs in Sections 2.2 (`main.tex`, lines 183–193) and 3.2
 (`main.tex`, lines 263–269) of Walaa Asakly and Noor Kezil, *Counting symmetric and non-symmetric
-peaks in a set partition* (`arXiv:2401.01687v1`), independently of formal power series:
+peaks in a set partition* (`arXiv:2401.01687v3`), independently of formal power series:
 
 - **Record peaks (`recordSymPeakFinset`, `recordNonSymPeakFinset`)**: deleting the letter at
   $\ell + 2$ after a record peak $\pi_\ell \pi_{\ell + 1} \pi_{\ell + 2}$ gives a bijection with

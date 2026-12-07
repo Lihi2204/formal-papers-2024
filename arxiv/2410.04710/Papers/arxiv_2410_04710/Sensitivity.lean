@@ -1,9 +1,13 @@
+/-
+Copyright (c) 2026 The Formal Papers contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+-/
 module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nguyen Van Tuyen, Liguo Jiao, Vu Hong Quan,
    Duong Thi Viet An, "Approximate optimality conditions and sensitivity analysis in nearly
-   convex optimization", arXiv:2410.04710, https://arxiv.org/abs/2410.04710. Original paper
+   convex optimization", arXiv:2410.04710v1, https://arxiv.org/abs/2410.04710. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +21,7 @@ public import Papers.arxiv_2410_04710.Calculus
 # Sensitivity Analysis in Nearly Convex Optimization (Section 4)
 
 This module formalizes Section 4 (*Sensitivity Analysis*, lines 591–815) of
-Tuyen, Jiao, Quan, and An (`arXiv:2410.04710`), under standard Lean axioms:
+Tuyen, Jiao, Quan, and An (`arXiv:2410.04710v1`), under standard Lean axioms:
 
 1. **Unconstrained parametric nearly convex optimization** (Subsection 4.1):
    * `unconstrainedValue`, `unconstrainedSolSet`, and `unconstrainedApproxSolSet` — the optimal
@@ -128,7 +132,7 @@ theorem isNearlyConvexFn_unconstrainedValue {E F : Type*}
     IsNearlyConvexFn (unconstrainedValue f) :=
   hf.isNearlyConvexFn_iInf
 
-/-- **Theorem 4.1 (`\label{sensitivity1}`, eq. (20))**: Sensitivity formula for the
+/-- **Theorem 4.1 (eq. (22))**: Sensitivity formula for the
 $\varepsilon$-subdifferential of the unconstrained optimal value function $m(x) = \inf_y f(x, y)$
 at a point $\bar x$ where $m(\bar x)$ is finite. -/
 theorem epsSubdifferential_unconstrainedValue_eq {E F : Type*}
@@ -263,7 +267,7 @@ theorem epsSubdifferential_unconstrainedValue_eq {E F : Type*}
   exact ⟨subset_antisymm hL_sub_M (hM_sub_R.trans hR_sub_L),
     subset_antisymm (hL_sub_M.trans hM_sub_R) hR_sub_L⟩
 
-/-- **Theorem 4.1 (eq. (21))**: Exact subdifferential formula for the unconstrained optimal
+/-- **Theorem 4.1 (eq. (23))**: Exact subdifferential formula for the unconstrained optimal
 value function $m(x) = \inf_y f(x, y)$ obtained by specializing at $\varepsilon = 0$. -/
 theorem subdifferential_unconstrainedValue_eq {E F : Type*}
     [NormedAddCommGroup E] [InnerProductSpace ℝ E]
@@ -284,7 +288,7 @@ theorem subdifferential_unconstrainedValue_eq {E F : Type*}
   rw [epsSubdifferential_zero_eq_subdifferential] at h
   simpa only [zero_add] using h
 
-/-- **Theorem 4.1 (eq. (22))**: Exact multiplier characterization when the solution set
+/-- **Theorem 4.1 (eq. (24))**: Exact multiplier characterization when the solution set
 $S(\bar x)$ is nonempty: for every $y \in S(\bar x)$ and $\varepsilon \in \mathbb{R}$,
 $\partial_\varepsilon m(\bar x) =
   \{\xi \in E \mid (\xi, 0) \in \partial_\varepsilon f(\bar x, y)\}$. -/
@@ -326,7 +330,7 @@ end UnconstrainedSensitivity
 section ConstrainedSensitivity
 
 /-- The parametric constrained optimal value function
-$m(x) := \inf \{f(x, y) \mid y \in G(x)\}$ (eq. (24), `\label{marginalfunction1}`). -/
+$m(x) := \inf \{f(x, y) \mid y \in G(x)\}$ (eq. (34)). -/
 def constrainedValue {E F : Type*} (f : E × F → EReal) (G : E → Set F) (x : E) : EReal :=
   ⨅ y ∈ G x, f (x, y)
 
@@ -368,7 +372,7 @@ theorem mem_constrainedSolSet_iff {E F : Type*} {f : E × F → EReal} {G : E �
 
 /-- The $\eta$-approximate solution set
 $S_\eta(\bar x) := \{y \in G(\bar x) \mid f(\bar x, y) \le m(\bar x) + \eta\}$ of the
-constrained parametric problem (eq. (25), `\label{solutionset}`). -/
+constrained parametric problem (eq. (35)). -/
 def constrainedApproxSolSet {E F : Type*} (f : E × F → EReal) (G : E → Set F)
     (η : ℝ) (x₀ : E) : Set F :=
   {y ∈ G x₀ | f (x₀, y) ≤ constrainedValue f G x₀ + (η : EReal)}
@@ -399,7 +403,7 @@ theorem constrainedApproxSolSet_eq_unconstrainedApproxSolSet {E F : Type*}
       EReal.add_top_of_ne_bot (hbot y), top_le_iff, false_iff]
     exact EReal.add_ne_top hm_top (EReal.coe_ne_top η)
 
-/-- **Proposition 4.2 (`\label{Pro5.2}`)**: If $f : E \times F \to \overline{\mathbb{R}}$ is
+/-- **Proposition 4.2**: If $f : E \times F \to \overline{\mathbb{R}}$ is
 proper and nearly convex, $G : E \rightrightarrows F$ is nearly convex, and
 $\mathrm{ri}(\mathrm{dom}\, f) \cap \mathrm{ri}(\mathrm{gph}\, G) \ne \emptyset$, then the
 constrained optimal value function $m(x) = \inf_{y \in G(x)} f(x, y)$ is nearly convex. -/
@@ -428,7 +432,7 @@ theorem isNearlyConvexFn_constrainedValue {E F : Type*}
   exact (hf.add hbot (TauCeti.erealIndicator_ne_bot (setGraph G)) hind_nc
     hri_ind).isNearlyConvexFn_iInf
 
-/-- **Theorem 4.2 (`\label{thm_sensitivity_1}`)**: Sensitivity formula for the
+/-- **Theorem 4.2**: Sensitivity formula for the
 $\varepsilon$-subdifferential of the constrained optimal value function
 $m(x) = \inf_{y \in G(x)} f(x, y)$ under the relative-interior qualification condition
 $\mathrm{ri}(\mathrm{dom}\, f) \cap \mathrm{ri}(\mathrm{gph}\, G) \ne \emptyset$. -/

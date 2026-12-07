@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rui Pan, Dylan Zhang, Hanning Zhang,
    Xingyuan Pan, Minrui Xu, Jipeng Zhang, Renjie Pi, Xiaoyu Wang, Tong Zhang, "ScaleBiO:
-   Scalable Bilevel Optimization for LLM Data Reweighting", arXiv:2406.19976 (v1),
+   Scalable Bilevel Optimization for LLM Data Reweighting", arXiv:2406.19976 (v2),
    https://arxiv.org/abs/2406.19976. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -35,7 +35,7 @@ import TauCeti.Probability.Independence.DisjointBlocks
 Two-dimensional Euclidean witnesses verifying joint non-vacuity of `OrthogonalBlockPartition`,
 softmax data reweighting, `ScaleBiOAssumptions`, `BilevelBoundedBelow`, and stochastic
 `ScaleBiOIterate` trajectories, plus three genuine-carrier errata counterexamples for
-`arXiv:2406.19976v1` (`acl_latex.tex:272-292, 343-349, 374-390, 825-828, 1012, 1020-1025`).
+`arXiv:2406.19976v2` (`acl_latex.tex:272-292, 343-349, 374-390, 825-828, 1012, 1020-1025`).
 -/
 
 noncomputable section

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Georgios Bakirtzis, Michail Savvas, Ruihan
    Zhao, Sandeep Chinchali, Ufuk Topcu, "Reduce, Reuse, Recycle: Categories for Compositional
-   Reinforcement Learning", arXiv:2408.13376 (v1), https://arxiv.org/abs/2408.13376, DOI:
+   Reinforcement Learning", arXiv:2408.13376 (v3), https://arxiv.org/abs/2408.13376, DOI:
    https://doi.org/10.3233/faia240797. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -21,7 +21,7 @@ public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 
 Formalizes Markov decision processes, morphisms, the category $\mathsf{MDP}$, terminal object
 analysis, subprocesses, full subprocesses, and the canonical maximal subprocess factorization
-theorem from Section 3 of Bakirtzis, Savvas, Zhao, Chinchali, and Topcu (`arXiv:2408.13376v1`).
+theorem from Section 3 of Bakirtzis, Savvas, Zhao, Chinchali, and Topcu (`arXiv:2408.13376v3`).
 
 ## Main declarations
 
@@ -45,7 +45,7 @@ theorem from Section 3 of Bakirtzis, Savvas, Zhao, Chinchali, and Topcu (`arXiv:
 
 ## Source correspondence
 
-Corresponds to `manuscript.tex` (`arXiv:2408.13376v1`):
+Corresponds to `manuscript.tex` (`arXiv:2408.13376v3`):
 - `\label{def:mdp}`: `Papers.arxiv_2408_13376.MDP`.
 - Definition (Category of MDPs): `Papers.arxiv_2408_13376.MDP.Hom`, `MDP.instCategoryMDP`.
 - L253 terminal object claim: `ptMDP`, `ptMDP_not_isTerminal`, `ptMDP_unique_of_const_reward`,

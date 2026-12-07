@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Naudts, "Duality of quantum
-   geometries", arXiv:2401.17908 (v1), https://arxiv.org/abs/2401.17908. Original paper
+   geometries", arXiv:2401.17908 (v3), https://arxiv.org/abs/2401.17908. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -55,7 +55,7 @@ including coordinate paths. All results are proved under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `alpha_arxiv_v3.tex` (`arXiv:2401.17908v1`):
+Corresponds to `alpha_arxiv_v3.tex` (`arXiv:2401.17908v3`):
 - Kubo–Mori inner product and tangent Hilbert space: `sect:tanop`, `qg:metric:def`, `tan:inner`.
 - Coordinate parameter paths: `sect:vecpot`.
 

@@ -45,7 +45,7 @@ the full cycle types of `T.σ0`, `T.σ1`, and `T.σinf`.
 
 ## Source correspondence
 
-Corresponds to the Riemann existence / uniformization step used in Section 3 of `arXiv:2401.06956v1`
+Corresponds to the Riemann existence / uniformization step used in Section 3 of `arXiv:2401.06956v9`
 (`main.tex`), turning an admissible monodromy permutation triple
 whose associated compact Riemann surface is simply connected into a rational map on the Riemann
 sphere.

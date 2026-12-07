@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Emmanuel Abbe, Colin Sandon, Vladyslav
    Shashkov, Maryna Viazovska, "Polynomial Freiman-Ruzsa, Reed-Muller codes and Shannon
-   capacity", arXiv:2411.13493 (v1), https://arxiv.org/abs/2411.13493. Original paper copyright
+   capacity", arXiv:2411.13493 (v2), https://arxiv.org/abs/2411.13493. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ Foundational definitions, bridges to `TauCeti.reedMullerCode` and `TauCeti.reedM
 BSC noise and conditional entropy calculus (`Additive.pmfCondEnt`, `Additive.uniformSubgroupPMF`),
 maximum-likelihood error bounds, compact layer-entropy identities, and
 $\mathrm{GL}_m(\mathbb{F}_2)$ symmetries (`prop:automorph`, `corr:automorph`,
-`weighted_noise_invariance`) from `arXiv:2411.13493v1` (Sections 1, 2, 5.1, and 6.1.1).
+`weighted_noise_invariance`) from `arXiv:2411.13493v2` (Sections 1, 2, 5.1, and 6.1.1).
 
 ## Main declarations
 

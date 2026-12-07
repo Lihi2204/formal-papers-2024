@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Youbang Sun, Shixiang Chen, Alfredo Garcia,
    Shahin Shahrampour, "Retraction-Free Decentralized Non-convex Optimization with Orthogonal
-   Constraints", arXiv:2405.11590 (v1), https://arxiv.org/abs/2405.11590. Original paper
+   Constraints", arXiv:2405.11590 (v2), https://arxiv.org/abs/2405.11590. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Papers.arxiv_2405_11590.MeritCalculus
 
 /-!
-# Counterexample for Locally Lipschitz Hessian in `prop_L` (`arXiv:2405.11590v1`)
+# Counterexample for Locally Lipschitz Hessian in `prop_L` (`arXiv:2405.11590v2`)
 
 Concrete counterexample on `Matrix (Fin 1) (Fin 1) ℝ` satisfying all stated hypotheses of
 `assump:Lip` (`HasSmoothLocalObjectives 1 0 (1 / 2)`), showing that without local Lipschitz

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ryu Sasaki, "Towards verifications of
-   Krylov complexity", arXiv:2403.06391 (v1), https://arxiv.org/abs/2403.06391v1, DOI:
+   Krylov complexity", arXiv:2403.06391 (v2), https://arxiv.org/abs/2403.06391v2, DOI:
    https://doi.org/10.1093/ptep/ptae073. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -17,7 +17,7 @@ public import Papers.arxiv_2403_06391.DiscreteMomentsGeneral
 
 Formalizes Section 5.1 (`\label{sec:KrdHn}`, `main.tex:906-956`) and the Krawtchouk introductory
 data (`main.tex:529-545`) of Ryu Sasaki, *Towards verifications of Krylov complexity*
-(`arXiv:2403.06391v1`), under standard Lean axioms.
+(`arXiv:2403.06391v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ data (`main.tex:529-545`) of Ryu Sasaki, *Towards verifications of Krylov comple
 
 - `main.tex:529-545` (Krawtchouk introductory data).
 - `main.tex` `\label{sec:KrdHn}` (`main.tex:906-956`), equations `\eqref{mu2KdH}`, `\eqref{b30}`,
-  `\eqref{Kmu2}`, and `\eqref{dH1}` (`arXiv:2403.06391v1`).
+  `\eqref{Kmu2}`, and `\eqref{dH1}` (`arXiv:2403.06391v2`).
 
 ## Formalization Notes
 

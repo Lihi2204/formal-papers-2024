@@ -1,5 +1,7 @@
 # Structured IB: Improving Information Bottleneck with Structured Feature Learning (`arXiv:2412.08222v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Hanzhe Yang, Youlong Wu, Dingzhu Wen, Yong Zhou, and Yuanming Shi, *"Structured IB: Improving Information Bottleneck with Structured Feature Learning"* (`arXiv:2412.08222v2`, AAAI 2025, Vol. 39, No. 20, pp. 21955–21963, DOI: `10.1609/aaai.v39i20.35499`).
 
 All declarations live inside `namespace Papers.arxiv_2412_08222` and are verified with zero `sorry`s under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

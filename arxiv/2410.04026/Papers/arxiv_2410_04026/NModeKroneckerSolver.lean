@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ahmad Y. Al-Dweik, Abdallah Sayyed-Ahmad,
    "Efficient tensor-based approach to solving linear systems involving Kronecker sum of
-   matrices", arXiv:2410.04026 (v1), https://arxiv.org/abs/2410.04026. Original paper copyright
+   matrices", arXiv:2410.04026 (v2), https://arxiv.org/abs/2410.04026. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Papers.arxiv_2410_04026.UpperTriangularKronecker
 This module formalizes the finite `d`-factor multi-mode generalization of the upper-triangular
 splitting and recursive nilpotent Schur tensor solver from Ahmad Y. Al-Dweik and Abdallah
 Sayyed-Ahmad, *"Efficient tensor-based approach to solving linear systems involving Kronecker sum
-of matrices"* (`arXiv:2410.04026v1`).
+of matrices"* (`arXiv:2410.04026v2`).
 
 ## Main declarations
 
@@ -41,7 +41,7 @@ of matrices"* (`arXiv:2410.04026v1`).
 
 ## Source correspondence
 
-* Section 4.2, Remark 4.6 (`arXiv:2410.04026v1`, lines 381–383).
+* Section 4.2, Remark 4.6 (`arXiv:2410.04026v2`, lines 381–383).
 
 ## Formalization Notes
 
@@ -617,8 +617,8 @@ theorem nModeKroneckerSum_solve_of_schur {d : ℕ} {n : Fin d → ℕ}
       (∀ k, A k = U k * T k * (U k)ᴴ) ∧
       ((∀ σ : (k : Fin d) → Fin (n k), (∑ k, T k (σ k) (σ k)) ≠ 0) →
         ∀ Y : ((k : Fin d) → Fin (n k)) → ℂ,
-          ∃! X : ((k : Fin d) → Fin (n k)) → ℂ,
-            nModeKronSumMap A X = Y ∧ X = nModeTensorSolver U T (∏ k, n k) Y) := by
+          (∃! X : ((k : Fin d) → Fin (n k)) → ℂ, nModeKronSumMap A X = Y) ∧
+            nModeKronSumMap A (nModeTensorSolver U T (∏ k, n k) Y) = Y) := by
   have hschur : ∀ k : Fin d, ∃ U ∈ unitaryGroup (Fin (n k)) ℂ,
       (star U * A k * U).IsUpperTriangular :=
     fun k ↦ Matrix.exists_mem_unitaryGroup_isUpperTriangular (A k)
@@ -630,8 +630,10 @@ theorem nModeKroneckerSum_solve_of_schur {d : ℕ} {n : Fin d → ℕ}
     rw [← Matrix.mul_assoc (U k), hu, Matrix.one_mul]
   refine ⟨U, T, hU, hT, hA, ?_⟩
   intro hsum Y
-  refine ⟨nModeTensorSolver U T (∏ k, n k) Y, ?_, fun X ⟨_, hX⟩ ↦ hX⟩
-  exact ⟨(nModeKronSumMap_solve_iff A U T hU hT hA hsum _ Y).mpr rfl, rfl⟩
+  have hsol : nModeKronSumMap A (nModeTensorSolver U T (∏ k, n k) Y) = Y :=
+    (nModeKronSumMap_solve_iff A U T hU hT hA hsum _ Y).mpr rfl
+  refine ⟨⟨nModeTensorSolver U T (∏ k, n k) Y, hsol, fun X hX ↦ ?_⟩, hsol⟩
+  exact (nModeKronSumMap_solve_iff A U T hU hT hA hsum X Y).mp hX
 
 end NModeRemark
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Masataka Watanabe, "On perturbation around
-   closed exclusion processes", arXiv:2406.02675 (v1), https://arxiv.org/abs/2406.02675v1, DOI:
+   closed exclusion processes", arXiv:2406.02675 (v3), https://arxiv.org/abs/2406.02675v3, DOI:
    https://doi.org/10.21468/SciPostPhys.17.3.092. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -20,7 +20,7 @@ Formalization of the sector direct-sum decomposition, probability conservation, 
 perturbation theory construction of the leading-order stationary state (Theorem 1), homogeneous
 Langmuir kinetics specialization (Corollary 1), and the effective birth-death Markov chain on
 particle-number sectors (Appendix A) from Masataka Watanabe, *On perturbation around closed
-exclusion processes* (`arXiv:2406.02675v1`).
+exclusion processes* (`arXiv:2406.02675v3`).
 
 ## Main declarations
 
@@ -75,7 +75,7 @@ exclusion processes* (`arXiv:2406.02675v1`).
 
 ## Source correspondence
 
-- `scipost.tex` (`arXiv:2406.02675v1`):
+- `scipost.tex` (`arXiv:2406.02675v3`):
   - Section 2, eq. (2.4)–(2.5) and eq. (2.9).
   - Section 3, Theorem 1, Corollary 1, eq. (3.1)–(3.24).
   - Appendix A, eq. (A.1).

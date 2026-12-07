@@ -22,12 +22,12 @@ import Papers.arxiv_2410_00278.HalfEinsteinBias
 # Static Ergodic Convergence and Dominant Martingale Variance of `heEstimator`
 
 Uniform $L^2(\mathbf{P})$ bounds and asymptotic limits for $T^{-1} A_T$ (`heStaticTerm`) and
-$T^{-1} M_T$ (`heMartingaleTerm`) from Proposition 2.6 in `arXiv:2410.00278v1` under standard
+$T^{-1} M_T$ (`heMartingaleTerm`) from Proposition 2.6 in `arXiv:2410.00278v2` under standard
 Lean axioms, without assuming $w(0) = 1$.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2410.00278v1`), Section 2, proof of Proposition 2.6
+* `main.tex` (`arXiv:2410.00278v2`), Section 2, proof of Proposition 2.6
   (`\label{prop:var_standard_HE}`, `\eqref{eq:three_limits_M}`).
 -/
 

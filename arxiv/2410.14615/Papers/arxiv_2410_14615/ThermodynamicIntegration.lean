@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arman Adibi, Sanjeev Kulkarni, H. Vincent
    Poor, Taposh Banerjee, Vahid Tarokh, "Asymptotically Optimal Change Detection for
-   Unnormalized Pre- and Post-Change Distributions", arXiv:2410.14615 (v1),
+   Unnormalized Pre- and Post-Change Distributions", arXiv:2410.14615 (v2),
    https://arxiv.org/abs/2410.14615. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import PaperLib.Probability.Moments.Cumulant
 This module formalizes the thermodynamic integration (TI) identities, importance-sampling
 representations, estimator variance analysis, and errata counterexamples from Section 5.4 and
 Appendices F–I of Adibi et al., *Asymptotically Optimal Change Detection for Unnormalized Pre- and
-Post-Change Distributions* (`arXiv:2410.14615v1`).
+Post-Change Distributions* (`arXiv:2410.14615v2`).
 
 ## Main results
 

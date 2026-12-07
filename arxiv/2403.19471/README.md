@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2403.19471v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Merve Bodur, Timothy C. Y. Chan, and Ian Yihang Zhu, *Network Flow Models for Robust Binary Optimization with Selective Adaptability* (`arXiv:2403.19471v1`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external megatheorems.
 
 ## Formalization Notes

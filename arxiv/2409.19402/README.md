@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2409.19402`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Katherine Keegan and Elizabeth Newman**,
 *Projected Tensor-Tensor Products for Efficient Computation of Optimal Multiway Data Representations*
 (`arXiv:2409.19402v1`, 2024; subsequently published in *Linear Algebra and its Applications*, 2026,

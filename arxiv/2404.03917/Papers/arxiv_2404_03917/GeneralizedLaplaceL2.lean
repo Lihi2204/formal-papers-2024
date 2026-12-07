@@ -30,7 +30,7 @@ K. Yu. Osipenko, *Recovery of differential operators from a noisy Fourier transf
    `IsOptimalGenLaplaceMultiplier`, `canonicalGenLaplaceMultiplier`, `freqMultiplierRecoveryL2`,
    `optimalRecoveryError_genLaplace_L2`, `methodError_freqMultiplierRecoveryL2_eq`,
    `isOptimalGenLaplaceMultiplier_canonical`.
-2. **Sharp Carlson/Kolmogorov-type inequality (`\eqref{Sl2}`)**:
+2. **Sharp Carlson/Kolmogorov-type inequality (Eq. (11))**:
    `norm_opLambda_genLaplace_le`, `sharpConstGenLaplaceL2_optimal`, and
    `theorem_2_generalizedLaplace_L2`.
 3. **Specialization to even-order generalized Laplacians $\mu = 2\nu$**:
@@ -851,7 +851,7 @@ private lemma optimalError_le_sup_opLambda {d : ℕ} [NeZero d] {θ η μ ν δ 
   rw [hlim_val] at htend
   exact le_of_tendsto htend (eventually_nhdsWithin_of_forall hball_lb)
 
-/-- Exact optimal recovery error (`\eqref{E}`) in $L^2(\mathbb{R}^d)$ for generalized Laplace
+/-- Exact optimal recovery error (Eq. (8)) in $L^2(\mathbb{R}^d)$ for generalized Laplace
 operators $\Lambda_\theta^{\eta/2}$ from $\Lambda_\mu^{\nu/2}$. -/
 theorem optimalRecoveryError_genLaplace_L2 {d : ℕ} [NeZero d] {θ η μ ν δ : ℝ}
     (hη : 0 < η) (hην : η < ν) (hθ : 0 < θ) (hθμ : θ ≤ μ) (hδ : 0 < δ) :
@@ -865,7 +865,7 @@ theorem optimalRecoveryError_genLaplace_L2 {d : ℕ} [NeZero d] {θ η μ ν δ 
     (canonicalGenLaplaceMultiplier d θ η μ ν δ))).trans
     (methodError_freqMultiplierRecoveryL2_le hη hην hθ hδ ha)
 
-/-- Optimality (`\eqref{mma}`, `\eqref{aa}`) of every frequency-multiplier recovery method
+/-- Optimality (Eqs. (9)–(10)) of every frequency-multiplier recovery method
 satisfying `IsOptimalGenLaplaceMultiplier`. -/
 theorem methodError_freqMultiplierRecoveryL2_eq {d : ℕ} [NeZero d] {θ η μ ν δ : ℝ}
     (hη : 0 < η) (hην : η < ν) (hθ : 0 < θ) (hθμ : θ ≤ μ) (hδ : 0 < δ)
@@ -878,7 +878,7 @@ theorem methodError_freqMultiplierRecoveryL2_eq {d : ℕ} [NeZero d] {θ η μ �
   rw [optimalRecoveryError_genLaplace_L2 hη hην hθ hθμ hδ]
   exact methodError_freqMultiplierRecoveryL2_le hη hην hθ hδ ha
 
-/-- Sharp Carlson/Kolmogorov-type inequality (`\eqref{Sl2}`) for generalized Laplace operators in
+/-- Sharp Carlson/Kolmogorov-type inequality (Eq. (11)) for generalized Laplace operators in
 $L^2(\mathbb{R}^d)$. -/
 theorem norm_opLambda_genLaplace_le {d : ℕ} [NeZero d] {θ η μ ν : ℝ}
     (hη : 0 < η) (hην : η < ν) (hθ : 0 < θ) (hθμ : θ ≤ μ)
@@ -956,7 +956,7 @@ theorem norm_opLambda_genLaplace_le {d : ℕ} [NeZero d] {θ η μ ν : ℝ}
     simp only [add_zero] at htend
     exact ge_of_tendsto htend (eventually_nhdsWithin_of_forall hε_bound)
 
-/-- Sharpness of `sharpConstGenLaplaceL2` in `\eqref{Sl2}`. -/
+/-- Sharpness of `sharpConstGenLaplaceL2` in Eq. (11). -/
 theorem sharpConstGenLaplaceL2_optimal {d : ℕ} [NeZero d] {θ η μ ν : ℝ}
     (hη : 0 < η) (hην : η < ν) (hθ : 0 < θ) (hθμ : θ ≤ μ)
     {C : ℝ} (hC : C < sharpConstGenLaplaceL2 d θ η μ ν) :
@@ -1000,7 +1000,7 @@ theorem sharpConstGenLaplaceL2_optimal {d : ℕ} [NeZero d] {θ η μ ν : ℝ}
 /-- **Theorem 2**: Optimal recovery in $L^2(\mathbb{R}^d)$ of the fractional
 generalized Laplace operator $\Lambda_\theta^{\eta/2}$ from noisy Fourier observations of
 $\Lambda_\mu^{\nu/2}$, characterization of optimal frequency-multiplier methods, nonemptiness of
-the multiplier family, and the sharp Carlson/Kolmogorov-type inequality (`\eqref{Sl2}`). -/
+the multiplier family, and the sharp Carlson/Kolmogorov-type inequality (Eq. (11)). -/
 theorem theorem_2_generalizedLaplace_L2 {d : ℕ} [NeZero d] {θ η μ ν δ : ℝ}
     (hη : 0 < η) (hην : η < ν) (hθ : 0 < θ) (hθμ : θ ≤ μ) (hδ : 0 < δ) :
     optimalRecoveryError (genLaplaceSymbol d μ ν) (genLaplaceSymbol d θ η) 2 δ =
@@ -1088,7 +1088,7 @@ theorem norm_opD_genLaplace_two_mul_sq_eq_sum {d : ℕ} {θ η ν : ℝ} (hν : 
   simp_rw [norm_mul, mul_pow, ← Finset.sum_mul, sum_norm_sq_fracDiffSymbol_eq_psiTheta_pow hν ξ]
   rw [hφξ, norm_mul, mul_pow, norm_genLaplaceSymbol_sq]
 
-/-- Sharp Carlson/Kolmogorov-type inequality (`\eqref{Sl2a}`) in terms of coordinate fractional
+/-- Sharp Carlson/Kolmogorov-type inequality (Eq. (16)) in terms of coordinate fractional
 derivatives $D^{\nu e_j}$. -/
 theorem norm_opLambda_genLaplace_le_sum_partial {d : ℕ} [NeZero d] {θ η ν : ℝ}
     (hη : 0 < η) (hην : η < ν) (hθ : 0 < θ) (hθμ : θ ≤ 2 * ν)
@@ -1113,7 +1113,7 @@ theorem norm_opLambda_genLaplace_le_sum_partial {d : ℕ} [NeZero d] {θ η ν :
   exact norm_opLambda_genLaplace_le hη hην hθ hθμ hx hfx
 
 /-- **Corollary 2**: Specialization of Theorem 2 to $\mu = 2\nu$, expressing the
-constraint norm via coordinate derivatives $D^{\nu e_j}$ (`\eqref{Sl2a}`). -/
+constraint norm via coordinate derivatives $D^{\nu e_j}$ (Eq. (16)). -/
 theorem corollary_2_generalizedLaplace_L2_even {d : ℕ} [NeZero d] {θ η ν δ : ℝ}
     (hη : 0 < η) (hην : η < ν) (hθ : 0 < θ) (hθμ : θ ≤ 2 * ν) (hδ : 0 < δ) :
     optimalRecoveryError (genLaplaceSymbol d (2 * ν) ν) (genLaplaceSymbol d θ η) 2 δ =

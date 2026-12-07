@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shahar Mendelson, Grigoris Paouris, Roman
-   Vershynin, "Can we spot a fake?", arXiv:2410.18880 (v1), https://arxiv.org/abs/2410.18880.
+   Vershynin, "Can we spot a fake?", arXiv:2410.18880 (v2), https://arxiv.org/abs/2410.18880.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,18 +17,20 @@ public import Papers.arxiv_2410_18880.UndetectableLower
 
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Convex.Integral
+import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Probability.Distributions.Gaussian.Real
 import PaperLib.Probability.GenericChaining.FerniqueTalagrand
 import PaperLib.Probability.LogSobolev.Gaussian
 import PaperLib.Probability.LogSobolev.Herbst
+import TauCeti.Probability.Distributions.Gaussian.Moments
 
 /-!
-# Sparse Perturbations Example (`arXiv:2410.18880v1`, Section 1.5, Eq. (1.8))
+# Sparse Perturbations Example (`arXiv:2410.18880v2`, Section 1.5, Eq. (1.9))
 
 This module formalizes the sparse adversarial perturbation set
 `T_{n,s} = {t ∈ ℝⁿ : ‖t‖₂ ≥ 1, ‖t‖₀ ≤ s}` analyzed in Section 1.5 of Mendelson, Paouris, and
-Vershynin, *Can we spot a fake?* (`arXiv:2410.18880v1`):
+Vershynin, *Can we spot a fake?* (`arXiv:2410.18880v2`):
 
 - High symmetry, closedness, and `inradius = 1`.
 - Exact supremum representation `scaledSup T_{n,s} x = max_{|I| = s} ‖x_I‖₂` for `1 ≤ s ≤ n`.
@@ -36,7 +38,7 @@ Vershynin, *Can we spot a fake?* (`arXiv:2410.18880v1`):
   `r(T_{n,s}) ≍ √(s ln(e n / s))`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -49,9 +51,9 @@ namespace Papers.arxiv_2410_18880
 
 section SparseBallComplement
 
-/-- **Equation (1.8) (Section 1.5)**: the set `T_{n,s} = {t ∈ ℝⁿ : ‖t‖₂ ≥ 1, ‖t‖₀ ≤ s}` of
+/-- **Equation (1.9) (Section 1.5)**: the set `T_{n,s} = {t ∈ ℝⁿ : ‖t‖₂ ≥ 1, ‖t‖₀ ≤ s}` of
 `s`-sparse vectors of Euclidean norm at least `1`. -/
-def sparseBallComplementSet (n s : ℕ) : Set (EuclideanSpace ℝ (Fin n)) :=
+@[expose] def sparseBallComplementSet (n s : ℕ) : Set (EuclideanSpace ℝ (Fin n)) :=
   {t | 1 ≤ ‖t‖ ∧ (supportSet t).card ≤ s}
 
 theorem sparseBallComplementSet_def (n s : ℕ) :
@@ -613,9 +615,8 @@ theorem scaledGaussianWidth_sparseBallComplementSet_le {n s : ℕ} (hs : 1 ≤ s
     Real.sq_sqrt hlog_nonneg]
   nlinarith
 
-/-- **Section 1.5 (Sparse Width Lower Bound)**: for `1 ≤ s` and `2 * s ≤ n`,
-`w̄(T_{n,s}) ≥ (1 / 512) √(s ln(e n / s))`. -/
-theorem scaledGaussianWidth_sparseBallComplementSet_ge {n s : ℕ} (hs : 1 ≤ s) (h2sn : 2 * s ≤ n) :
+private lemma scaledGaussianWidth_sparseBallComplementSet_ge_of_two_mul_le
+    {n s : ℕ} (hs : 1 ≤ s) (h2sn : 2 * s ≤ n) :
     (1 / 512 : ℝ) * Real.sqrt ((s : ℝ) * Real.log (Real.exp 1 * (n : ℝ) / (s : ℝ))) ≤
       scaledGaussianWidth n (sparseBallComplementSet n s) := by
   let γ := stdGaussian (EuclideanSpace ℝ (Fin n))
@@ -853,6 +854,135 @@ theorem scaledGaussianWidth_sparseBallComplementSet_ge {n s : ℕ} (hs : 1 ≤ s
           rw [Real.sqrt_mul (by norm_num), hsqrt4]
   linarith
 
+/-- **Section 1.5 (Sparse Width Lower Bound)**: for `1 ≤ s ≤ n`,
+`w̄(T_{n,s}) ≥ (1 / 512) √(s ln(e n / s))`. -/
+theorem scaledGaussianWidth_sparseBallComplementSet_ge {n s : ℕ} (hs : 1 ≤ s) (hsn : s ≤ n) :
+    (1 / 512 : ℝ) * Real.sqrt ((s : ℝ) * Real.log (Real.exp 1 * (n : ℝ) / (s : ℝ))) ≤
+      scaledGaussianWidth n (sparseBallComplementSet n s) := by
+  by_cases h2sn : 2 * s ≤ n
+  · exact scaledGaussianWidth_sparseBallComplementSet_ge_of_two_mul_le hs h2sn
+  · have hn_lt : n < 2 * s := Nat.lt_of_not_le h2sn
+    let γ := stdGaussian (EuclideanSpace ℝ (Fin n))
+    have hρ : 0 < inradius (sparseBallComplementSet n s) := by
+      rw [inradius_sparseBallComplementSet (by omega : 0 < n) hs]; exact zero_lt_one
+    have hint_rhs : Integrable (scaledSup (sparseBallComplementSet n s)) γ :=
+      (logSobolevInequality_stdGaussian (E := EuclideanSpace ℝ (Fin n))).integrable_of_lipschitzWith
+        (C := 1) (lipschitzWith_scaledSup hρ)
+    have hs_pos : (0 : ℝ) < s := Nat.cast_pos.mpr (by omega)
+    have hlog_le : Real.log (Real.exp 1 * (n : ℝ) / (s : ℝ)) ≤ 2 := by
+      have hn_lt_r : (n : ℝ) < 2 * (s : ℝ) := by exact_mod_cast hn_lt
+      have he_gt : (2 : ℝ) < Real.exp 1 := by linarith [Real.exp_one_gt_d9]
+      have harg_pos : 0 < Real.exp 1 * (n : ℝ) / (s : ℝ) :=
+        div_pos (mul_pos (Real.exp_pos 1) (Nat.cast_pos.mpr (by omega))) hs_pos
+      have harg_le : Real.exp 1 * (n : ℝ) / (s : ℝ) ≤ Real.exp 1 ^ 2 := by
+        rw [div_le_iff₀ hs_pos]
+        calc Real.exp 1 * (n : ℝ) ≤ Real.exp 1 * (2 * (s : ℝ)) :=
+              mul_le_mul_of_nonneg_left hn_lt_r.le (Real.exp_pos 1).le
+          _ ≤ Real.exp 1 * (Real.exp 1 * (s : ℝ)) :=
+              mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right he_gt.le (Nat.cast_nonneg s))
+                (Real.exp_pos 1).le
+          _ = Real.exp 1 ^ 2 * (s : ℝ) := by ring
+      calc Real.log (Real.exp 1 * (n : ℝ) / (s : ℝ))
+          ≤ Real.log (Real.exp 1 ^ 2) := Real.log_le_log harg_pos harg_le
+        _ = 2 := by rw [Real.log_pow, Real.log_exp]; norm_num
+    have hsqrt_le : Real.sqrt ((s : ℝ) * Real.log (Real.exp 1 * (n : ℝ) / (s : ℝ))) ≤
+        Real.sqrt (2 * (s : ℝ)) :=
+      Real.sqrt_le_sqrt ((mul_le_mul_of_nonneg_left hlog_le (Nat.cast_nonneg s)).trans_eq (by ring))
+    have hf_inj : Function.Injective (Fin.castLE hsn) :=
+      fun _ _ h ↦ Fin.ext (by simpa using congrArg Fin.val h)
+    let I₀ : Finset (Fin n) := Finset.univ.image (Fin.castLE hsn)
+    have hI₀_card : I₀.card = s := by
+      rw [Finset.card_image_of_injective _ hf_inj, Finset.card_univ, Fintype.card_fin]
+    have hI₀_mem : I₀ ∈ (Finset.univ : Finset (Fin n)).powersetCard s :=
+      Finset.mem_powersetCard.mpr ⟨Finset.subset_univ I₀, hI₀_card⟩
+    have hS_ne : ((Finset.univ : Finset (Fin n)).powersetCard s).Nonempty :=
+      Finset.powersetCard_nonempty.mpr (by simpa using hsn)
+    by_cases hs5 : 5 ≤ s
+    · let proj : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin s) :=
+        fun x ↦ WithLp.toLp 2 (fun k : Fin s ↦ x.ofLp (Fin.castLE hsn k))
+      have hproj_meas : Measurable proj := by dsimp [proj]; fun_prop
+      have hproj_law : γ.map proj = stdGaussian (EuclideanSpace ℝ (Fin s)) :=
+        stdGaussian_subcoord_map (Fin.castLE hsn) hf_inj
+      have hnorm_eq : ∀ x : EuclideanSpace ℝ (Fin n), ‖proj x‖ = restrictNorm I₀ x := by
+        intro x
+        rw [← sq_eq_sq₀ (norm_nonneg _) (restrictNorm_nonneg _ _), EuclideanSpace.norm_sq_eq,
+          restrictNorm_sq, Finset.sum_image (fun a _ b _ h ↦ hf_inj h)]
+        exact Finset.sum_congr rfl fun k _ ↦ by simp [proj, Real.norm_eq_abs, sq_abs]
+      have hpwise : ∀ x : EuclideanSpace ℝ (Fin n),
+          ‖proj x‖ ≤ scaledSup (sparseBallComplementSet n s) x := by
+        intro x
+        rw [hnorm_eq x, scaledSup_sparseBallComplementSet hs hsn x]
+        exact Finset.le_sup' (fun J ↦ restrictNorm J x) hI₀_mem
+      have hnorm_lip : LipschitzWith 1 (fun y : EuclideanSpace ℝ (Fin s) ↦ ‖y‖) :=
+        LipschitzWith.of_dist_le_mul fun y₁ y₂ ↦ by
+          simpa [Real.dist_eq, dist_eq_norm] using abs_norm_sub_norm_le y₁ y₂
+      have hint_s : Integrable (fun y : EuclideanSpace ℝ (Fin s) ↦ ‖y‖)
+          (stdGaussian (EuclideanSpace ℝ (Fin s))) :=
+        (logSobolevInequality_stdGaussian
+          (E := EuclideanSpace ℝ (Fin s))).integrable_of_lipschitzWith (C := 1) hnorm_lip
+      have hint_proj : Integrable (fun x ↦ ‖proj x‖) γ := by
+        have h1 := hint_s
+        rw [← hproj_law] at h1
+        exact h1.comp_aemeasurable hproj_meas.aemeasurable
+      have hwidth_ge :
+          Real.sqrt ((s : ℝ) - 4) ≤ scaledGaussianWidth n (sparseBallComplementSet n s) := by
+        calc Real.sqrt ((s : ℝ) - 4)
+            ≤ scaledGaussianWidth s (ballComplementSet s) :=
+              scaledGaussianWidth_ballComplementSet_ge_sqrt_sub (by omega : 4 ≤ s)
+          _ = ∫ y : EuclideanSpace ℝ (Fin s), ‖y‖ ∂stdGaussian (EuclideanSpace ℝ (Fin s)) :=
+              scaledGaussianWidth_ballComplementSet_eq_integral_norm (by omega : 0 < s)
+          _ = ∫ x : EuclideanSpace ℝ (Fin n), ‖proj x‖ ∂γ := by
+              rw [← hproj_law, integral_map hproj_meas.aemeasurable
+                continuous_norm.aestronglyMeasurable]
+          _ ≤ ∫ x : EuclideanSpace ℝ (Fin n), scaledSup (sparseBallComplementSet n s) x ∂γ :=
+              integral_mono hint_proj hint_rhs hpwise
+          _ = scaledGaussianWidth n (sparseBallComplementSet n s) := rfl
+      have hconst : (1 / 512 : ℝ) * Real.sqrt (2 * (s : ℝ)) ≤ Real.sqrt ((s : ℝ) - 4) := by
+        have hs5_r : (5 : ℝ) ≤ s := by exact_mod_cast hs5
+        rw [← sq_le_sq₀ (by positivity) (Real.sqrt_nonneg _), mul_pow,
+          Real.sq_sqrt (by positivity), Real.sq_sqrt (by linarith)]
+        linarith
+      exact ((mul_le_mul_of_nonneg_left hsqrt_le (by norm_num)).trans hconst).trans hwidth_ge
+    · have hs4 : s ≤ 4 := by omega
+      let k₀ : Fin s := ⟨0, by omega⟩
+      let i₀ : Fin n := Fin.castLE hsn k₀
+      have hi₀_mem : i₀ ∈ I₀ := Finset.mem_image_of_mem _ (Finset.mem_univ k₀)
+      have hpwise : ∀ x : EuclideanSpace ℝ (Fin n),
+          |x.ofLp i₀| ≤ scaledSup (sparseBallComplementSet n s) x := by
+        intro x
+        rw [scaledSup_sparseBallComplementSet hs hsn x]
+        have h1 : |x.ofLp i₀| ≤ restrictNorm I₀ x := by
+          rw [← sq_le_sq₀ (abs_nonneg _) (restrictNorm_nonneg _ _), sq_abs, restrictNorm_sq]
+          exact Finset.single_le_sum (fun _ _ ↦ sq_nonneg _) hi₀_mem
+        exact h1.trans (Finset.le_sup' (fun J ↦ restrictNorm J x) hI₀_mem)
+      have hcoord_meas : Measurable (fun x : EuclideanSpace ℝ (Fin n) ↦ x.ofLp i₀) := by fun_prop
+      have hint_abs : Integrable (fun x : EuclideanSpace ℝ (Fin n) ↦ |x.ofLp i₀|) γ := by
+        have h1 : Integrable (fun t : ℝ ↦ |t|) (gaussianReal 0 1) :=
+          ((memLp_id_gaussianReal (μ := 0) (v := 1) 1).integrable le_rfl).abs
+        rw [← stdGaussian_coord_map_sparse i₀] at h1
+        exact (h1.comp_aemeasurable hcoord_meas.aemeasurable).congr
+          (Filter.Eventually.of_forall fun _ ↦ rfl)
+      have hwidth_ge : Real.sqrt (2 / Real.pi) ≤
+          scaledGaussianWidth n (sparseBallComplementSet n s) := by
+        calc Real.sqrt (2 / Real.pi)
+            = ∫ t : ℝ, |t| ∂gaussianReal 0 1 := by
+              rw [TauCeti.Probability.integral_abs_gaussianReal 1]; simp
+          _ = ∫ x : EuclideanSpace ℝ (Fin n), |x.ofLp i₀| ∂γ := by
+              rw [← stdGaussian_coord_map_sparse i₀,
+                integral_map hcoord_meas.aemeasurable continuous_abs.aestronglyMeasurable]
+          _ ≤ ∫ x : EuclideanSpace ℝ (Fin n), scaledSup (sparseBallComplementSet n s) x ∂γ :=
+              integral_mono hint_abs hint_rhs hpwise
+          _ = scaledGaussianWidth n (sparseBallComplementSet n s) := rfl
+      have hconst : (1 / 512 : ℝ) * Real.sqrt (2 * (s : ℝ)) ≤ Real.sqrt (2 / Real.pi) := by
+        have hs4_r : (s : ℝ) ≤ 4 := by exact_mod_cast hs4
+        have hpi4 : Real.pi < 4 := Real.pi_lt_four
+        rw [← sq_le_sq₀ (by positivity) (Real.sqrt_nonneg _), mul_pow,
+          Real.sq_sqrt (by positivity), Real.sq_sqrt (by positivity)]
+        have h2pi : (1 / 2 : ℝ) < 2 / Real.pi := by
+          rw [lt_div_iff₀ Real.pi_pos]; linarith
+        linarith
+      exact ((mul_le_mul_of_nonneg_left hsqrt_le (by norm_num)).trans hconst).trans hwidth_ge
+
 /-- **Section 1.5**: `r(T_{n,s}) ≤ 6 √(s ln(e n / s)) + √(8 ln 10)` for `1 ≤ s ≤ n`. -/
 theorem detectabilityRadius_sparseBallComplementSet_le {n s : ℕ} (hs : 1 ≤ s) (hsn : s ≤ n) :
     detectabilityRadius n (sparseBallComplementSet n s) ≤
@@ -869,9 +999,8 @@ theorem detectabilityRadius_sparseBallComplementSet_le {n s : ℕ} (hs : 1 ≤ s
         rw [inradius_sparseBallComplementSet (by omega : 0 < n) hs, div_one]
         linarith [scaledGaussianWidth_sparseBallComplementSet_le hs hsn]
 
-/-- **Section 1.5**: `r(T_{n,s}) ≥ (1 / 256) √(s ln(e n / s)) - √(8 ln(5/4))` for `1 ≤ s`,
-`2 * s ≤ n`. -/
-theorem detectabilityRadius_sparseBallComplementSet_ge {n s : ℕ} (hs : 1 ≤ s) (h2sn : 2 * s ≤ n) :
+/-- **Section 1.5**: `r(T_{n,s}) ≥ (1 / 256) √(s ln(e n / s)) - √(8 ln(5/4))` for `1 ≤ s ≤ n`. -/
+theorem detectabilityRadius_sparseBallComplementSet_ge {n s : ℕ} (hs : 1 ≤ s) (hsn : s ≤ n) :
     (1 / 256 : ℝ) * Real.sqrt ((s : ℝ) * Real.log (Real.exp 1 * (n : ℝ) / (s : ℝ))) -
         Real.sqrt (8 * Real.log (5 / 4)) ≤
       detectabilityRadius n (sparseBallComplementSet n s) := by
@@ -882,10 +1011,9 @@ theorem detectabilityRadius_sparseBallComplementSet_ge {n s : ℕ} (hs : 1 ≤ s
       ≤ 2 * scaledGaussianWidth n (sparseBallComplementSet n s) -
           Real.sqrt (8 * Real.log (5 / 4)) / inradius (sparseBallComplementSet n s) := by
         rw [inradius_sparseBallComplementSet (by omega : 0 < n) hs, div_one]
-        linarith [scaledGaussianWidth_sparseBallComplementSet_ge hs h2sn]
+        linarith [scaledGaussianWidth_sparseBallComplementSet_ge hs hsn]
     _ ≤ detectabilityRadius n (sparseBallComplementSet n s) :=
-        detectabilityRadius_ge (isClosed_sparseBallComplementSet n s)
-          (isHighlySymmetric_sparseBallComplementSet n s) hρ
+        detectabilityRadius_ge (isHighlySymmetric_sparseBallComplementSet n s) hρ
 
 end SparseBallComplement
 

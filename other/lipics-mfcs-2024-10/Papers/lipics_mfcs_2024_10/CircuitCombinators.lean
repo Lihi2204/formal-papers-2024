@@ -1210,7 +1210,8 @@ theorem LayeredCircuitFam.flipArg0Fam_evalLayer (F : LayeredCircuitFam 2) (n : �
       simp only [hℓ, hℓ', ↓reduceDIte]
 
 theorem LayeredCircuitFam.flipArg0Fam_isPureAC (F : LayeredCircuitFam 2)
-    (hAC : F.IsPureAC) : F.flipArg0Fam.IsPureAC := hAC
+    (hAC : F.IsPureAC) : F.flipArg0Fam.IsPureAC := by
+  exact (hAC : F.IsPureAC)
 
 theorem LayeredCircuitFam.flipArg0Fam_isFOUniform (F : LayeredCircuitFam 2)
     (hU : F.IsFOUniform) : F.flipArg0Fam.IsFOUniform := by

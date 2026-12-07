@@ -21,7 +21,7 @@ import TauCeti.Probability.Distributions.Uniform.Action
 Core carrier `OrderedMatching r n`, bridge to `TauCeti.PerfectMatching`, permutation-chopping
 map `chopPerm`, exact enumeration, and uniform probability measure `uniformMeasure r n` for
 Andrzej Dudek, Jarosław Grytczuk, and Andrzej Ruciński, *Largest bipartite sub-matchings of a
-random ordered matching or a problem with socks* (`arXiv:2402.02223v1`,
+random ordered matching or a problem with socks* (`arXiv:2402.02223v2`,
 `main.tex`).
 
 ## Main declarations

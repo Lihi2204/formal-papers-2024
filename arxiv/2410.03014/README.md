@@ -1,10 +1,12 @@
-# Formalization of `arXiv:2410.03014v1`: Unified Sparse Polyhedral Regression and Coordinate Descent for BVLS/NNLS
+# Formalization of `arXiv:2410.03014v2`: Unified Sparse Polyhedral Regression and Coordinate Descent for BVLS/NNLS
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
 The notes below record six mathematical discrepancies identified in the compiled LaTeX source of
 James Yang and Trevor Hastie, *"A Fast Coordinate Descent Method for High-Dimensional Non-Negative
-Least Squares using a Unified Sparse Regression Framework"* (`arXiv:2410.03014v1`), together with
+Least Squares using a Unified Sparse Regression Framework"* (`arXiv:2410.03014v2`), together with
 the verified Lean counterexamples in `Papers/arxiv_2410_03014/Errata.lean` and the repaired
 formalizations in `Papers/arxiv_2410_03014/`.
 
@@ -143,7 +145,7 @@ formalizations in `Papers/arxiv_2410_03014/`.
 - **Title**: *A Fast Coordinate Descent Method for High-Dimensional Non-Negative Least Squares using a Unified Sparse Regression Framework*
 - **Author(s)**: James Yang, Trevor Hastie
 - **Copyright**: Copyright © 2024 James Yang, Trevor Hastie (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.03014 (`arXiv:2410.03014v1`); arXiv stat.CO (2024)
+- **Source**: https://arxiv.org/abs/2410.03014 (`arXiv:2410.03014v2`); arXiv stat.CO (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -152,14 +154,14 @@ formalizations in `Papers/arxiv_2410_03014/`.
 
 This formalization covers **100% of the mathematical definitions, background lemmas, main theorems,
 sparse regression corollaries, and BVLS/NNLS coordinate descent optimality/update/termination
-results** in Sections 3–4 and Appendix A of `arXiv:2410.03014v1`, proved under **standard Lean
+results** in Sections 3–4 and Appendix A of `arXiv:2410.03014v2`, proved under **standard Lean
 axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external
 axioms.
 
 Section 5 (`experiments.tex`) reports empirical runtime/objective benchmarks on simulated Gaussian
 data and carbon-monoxide spike deconvolution on the UCI Air Quality dataset; those empirical plots
 and numerical experiments lie outside the mathematical theorem inventory. Six compiled statement
-discrepancies in `arXiv:2410.03014v1` are documented with compiling counterexamples in
+discrepancies in `arXiv:2410.03014v2` are documented with compiling counterexamples in
 `## Formalization Notes` and `Papers/arxiv_2410_03014/Errata.lean`.
 
 ## Module Map
@@ -204,7 +206,7 @@ discrepancies in `arXiv:2410.03014v1` are documented with compiling counterexamp
   `exists_compl_violation_of_subproblem_optimal`, `isBVLSSol_of_workingSet_eq_univ`,
   `workingSet_strictly_increasing_chain_bound`).
 - `Papers/arxiv_2410_03014/Errata.lean`: six verified Lean counterexamples to the unguarded
-  statements in `arXiv:2410.03014v1`.
+  statements in `arXiv:2410.03014v2`.
 - `Papers/arxiv_2410_03014/Witnesses.lean`: concrete non-degenerate high-dimensional domain
   witnesses for polyhedral Carathéodory sparsity, local uniqueness, sparse regression models, and
   finite/mixed-box extended-real coordinate descent updates

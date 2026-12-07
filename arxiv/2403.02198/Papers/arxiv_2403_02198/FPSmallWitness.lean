@@ -69,10 +69,14 @@ open scoped Nat
       (J.initAssets.foldl max 0))
 
 lemma one_le_maxNumericParam (J : IDMInstance) (b : ℕ) : 1 ≤ maxNumericParam J b := by
-  unfold maxNumericParam; omega
+  change 1 ≤ max (max 1 b)
+    (max (J.debts.foldl (fun acc d => max acc d.amount) 0) (J.initAssets.foldl max 0))
+  omega
 
 lemma b_le_maxNumericParam (J : IDMInstance) (b : ℕ) : b ≤ maxNumericParam J b := by
-  unfold maxNumericParam; omega
+  change b ≤ max (max 1 b)
+    (max (J.debts.foldl (fun acc d => max acc d.amount) 0) (J.initAssets.foldl max 0))
+  omega
 
 lemma amount_le_maxNumericParam {J : IDMInstance} {d : Debt} (hd : d ∈ J.debts) (b : ℕ) :
     d.amount ≤ maxNumericParam J b := by

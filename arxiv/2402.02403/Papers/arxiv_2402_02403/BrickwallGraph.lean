@@ -12,7 +12,7 @@ module
 -/
 
 public import Papers.arxiv_2402_02403.Reduction
-public import Papers.arxiv_2402_02403.Involution
+import Papers.arxiv_2402_02403.Involution
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring

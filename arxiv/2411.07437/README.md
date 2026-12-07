@@ -1,5 +1,7 @@
 # Time-Asymptotic Bounds and Transitional Exponent for the Sublinear Fujita Problem (`arXiv:2411.07437v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *A note on time-asymptotic bounds with a sharp algebraic rate and a transitional exponent for the sublinear Fujita problem*

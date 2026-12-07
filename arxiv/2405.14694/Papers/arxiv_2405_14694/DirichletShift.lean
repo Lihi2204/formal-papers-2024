@@ -25,7 +25,7 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 
 Formalizes the bounded multiplication operator $M_z$ on the weighted Dirichlet space $D(\mu)$,
 Aleman's defect identities, analyticity, complete hyperexpansivity, the $2$-isometry criterion,
-and Proposition 2.1 (`\label{l1}`), showing that $\Delta_{M_z} = M_z^* M_z - I$ has finite rank
+and Proposition 2.1, showing that $\Delta_{M_z} = M_z^* M_z - I$ has finite rank
 $k$ if and only if $\mu = \sum_{i=1}^k c_i \delta_{\zeta_i}$ with $c_i > 0$ and distinct
 $\zeta_i \in \overline{\mathbb{D}}$, following Sections 1 and 2 of Joshi and Sholapurkar
 (`arXiv:2405.14694`).
@@ -53,9 +53,8 @@ $\zeta_i \in \overline{\mathbb{D}}$, following Sections 1 and 2 of Joshi and Sho
   - Boundedness, complete hyperexpansivity, and $2$-isometry characterization of $M_z$ on
     $D(\mu)$: `dirichletShift`, `isAnalyticOperator_dirichletShift`,
     `isCompletelyHyperexpansive_dirichletShift`, `isTwoIsometry_dirichletShift_iff`.
-* `CH_operators_and_deBR_spaces.tex` (Section 2, Proposition 2.1,
-  `\label{l1}`, lines 248–369):
-  - Aleman's identities (`\ref{rf1}`–`\ref{E3}`): `norm_dirichletShift_sq_sub`,
+* `CH_operators_and_deBR_spaces.tex` (Section 2, Proposition 2.1, lines 248–369):
+  - Aleman's identities (Eqs. (2)–(4)): `norm_dirichletShift_sq_sub`,
     `inner_defectOperator_dirichletShift`, `inner_defectOperator_dirichletShift_monomial`.
   - Finite-rank characterization: `finrank_range_defectOperator_dirichletShift_iff`.
 -/
@@ -198,9 +197,9 @@ theorem coe_dirichletShift_apply {μ : MeasureTheory.Measure ℂ} [MeasureTheory
     ((dirichletShift hμ f : DirichletMeasureSpace μ hμ) : TauCeti.HardySpace) =
       TauCeti.hardyShift f.1 := by
   rw [dirichletShift, LinearMap.mkContinuous_apply]
-  rfl
+  exact (rfl : TauCeti.hardyShift f.1 = _)
 
-/-- **Aleman's norm identity** (eq. `\ref{rf1}`):
+/-- **Aleman's norm identity** (Eq. (2)):
 `‖M_z f‖_{D(μ)}^2 - ‖f‖_{D(μ)}^2 = ∫ ζ, ‖f(ζ)‖^2 dμ(ζ)`. -/
 theorem norm_dirichletShift_sq_sub {μ : MeasureTheory.Measure ℂ} [MeasureTheory.IsFiniteMeasure μ]
     (hμ : μ (Metric.closedBall (0 : ℂ) 1)ᶜ = 0) (f : DirichletMeasureSpace μ hμ) :
@@ -234,7 +233,7 @@ private lemma integrable_conj_dirichletEval_mul {μ : MeasureTheory.Measure ℂ}
   have hsq := sq_nonneg (‖dirichletEval ζ f.1‖ - ‖dirichletEval ζ g.1‖)
   nlinarith [norm_nonneg (dirichletEval ζ f.1), norm_nonneg (dirichletEval ζ g.1)]
 
-/-- **Aleman's polarized defect identity** (eqs. `\ref{rf2}` and `\ref{E3}`):
+/-- **Aleman's polarized defect identity** (Eqs. (3) and (4)):
 `⟪f, Δ_{M_z} g⟫_{D(μ)} = ∫ ζ, conj(f(ζ)) g(ζ) dμ(ζ)`. -/
 theorem inner_defectOperator_dirichletShift {μ : MeasureTheory.Measure ℂ}
     [MeasureTheory.IsFiniteMeasure μ] (hμ : μ (Metric.closedBall (0 : ℂ) 1)ᶜ = 0)
@@ -271,7 +270,7 @@ theorem inner_defectOperator_dirichletShift {μ : MeasureTheory.Measure ℂ}
   rw [hS, hq_eq]
   ring
 
-/-- Moment formula (eq. `\ref{E3}`):
+/-- Moment formula (Eq. (4)):
 `⟪z^m, Δ_{M_z} z^n⟫_{D(μ)} = ∫ ζ, conj(ζ^m) ζ^n dμ(ζ)`. -/
 theorem inner_defectOperator_dirichletShift_monomial {μ : MeasureTheory.Measure ℂ}
     [MeasureTheory.IsFiniteMeasure μ] (hμ : μ (Metric.closedBall (0 : ℂ) 1)ᶜ = 0) (m n : ℕ) :
@@ -844,7 +843,7 @@ private lemma finrank_range_defectOperator_of_atomic {μ : MeasureTheory.Measure
   rw [hrange_eq]
   exact (finrank_span_eq_card hli).trans (Fintype.card_fin m)
 
-/-- **Proposition 2.1 (`\label{l1}`)**: For a finite positive Borel measure `μ` supported on
+/-- **Proposition 2.1**: For a finite positive Borel measure `μ` supported on
 `Metric.closedBall (0 : ℂ) 1`, the defect operator `Δ_{M_z} = M_z^* M_z - I` on `D(μ)` has finite
 rank `k` if and only if `μ = ∑_{i=1}^k c_i δ_{ζ_i}` for some `c_i > 0` and pairwise distinct
 `ζ_i ∈ Metric.closedBall (0 : ℂ) 1`. -/

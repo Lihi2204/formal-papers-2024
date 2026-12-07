@@ -71,11 +71,12 @@ characterizations.
   `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2412_12554
 
 open Set TopologicalSpace
+open scoped _root_.Papers.arxiv_2412_12554
 
 section BiContinuous
 
@@ -86,6 +87,7 @@ variable {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
 and every pair of $e^\star$-open subsets $W, S \subseteq Y$ containing $f(x)$, there exist
 $e^\star$-open subsets $U, V \subseteq X$ containing $x$ such that
 $f(U^\gamma \cap V^{\gamma'}) \subseteq W^\beta \cap S^{\beta'}$. -/
+@[expose]
 def IsEStarBiContinuous (γ γ' : EStarOperation X) (β β' : EStarOperation Y)
     (f : X → Y) : Prop :=
   ∀ (x : X) (W S : Set Y), IsEStarOpen W → IsEStarOpen S → f x ∈ W → f x ∈ S →
@@ -111,7 +113,7 @@ lemma isEStarBiContinuous_iff {γ γ' : EStarOperation X} {β β' : EStarOperati
           f '' (γ U ∩ γ' V) ⊆ β W ∩ β' S :=
   Iff.rfl
 
-/-- Theorem 4.1 (`\label{t4.1}`, $(1) \Rightarrow (2)$): If $f$ is
+/-- Theorem 4.1 ($(1) \Rightarrow (2)$): If $f$ is
 $(e^\star_{[\gamma,\gamma']}, e^\star_{[\beta,\beta']})$-continuous, then
 $f(e^\star\mathrm{Cl}_{[\gamma,\gamma']}(A)) \subseteq
 e^\star\mathrm{Cl}_{[\beta,\beta']}(f(A))$ for every $A \subseteq X$. -/
@@ -123,7 +125,7 @@ theorem IsEStarBiContinuous.image_eStarBiPreClosure_subset {γ γ' : EStarOperat
   obtain ⟨a, haUV, haA⟩ := hx U V hU hV hxU hxV
   exact ⟨f a, ⟨hsub (mem_image_of_mem f haUV), mem_image_of_mem f haA⟩⟩
 
-/-- Theorem 4.1 (`\label{t4.1}`, $(2) \Leftrightarrow (3)$):
+/-- Theorem 4.1 ($(2) \Leftrightarrow (3)$):
 $f(e^\star\mathrm{Cl}_{[\gamma,\gamma']}(A)) \subseteq
 e^\star\mathrm{Cl}_{[\beta,\beta']}(f(A))$ for all $A \subseteq X$ if and only if
 $e^\star\mathrm{Cl}_{[\gamma,\gamma']}(f^{-1}(B)) \subseteq
@@ -138,7 +140,7 @@ theorem image_eStarBiPreClosure_subset_iff_preimage {γ γ' : EStarOperation X}
   · exact image_subset_iff.mpr
       ((eStarBiPreClosure_mono (subset_preimage_image f A)).trans (h (f '' A)))
 
-/-- Theorem 4.1 (`\label{t4.1}`, $(3) \Rightarrow (4)$): If
+/-- Theorem 4.1 ($(3) \Rightarrow (4)$): If
 $e^\star\mathrm{Cl}_{[\gamma,\gamma']}(f^{-1}(B)) \subseteq
 f^{-1}(e^\star\mathrm{Cl}_{[\beta,\beta']}(B))$ for all $B \subseteq Y$, then the preimage of
 every $e^\star_{[\beta,\beta']}$-closed set is $e^\star_{[\gamma,\gamma']}$-closed. -/
@@ -151,7 +153,7 @@ theorem isEStarBiclosed_preimage_of_eStarBiPreClosure {γ γ' : EStarOperation X
   refine Subset.antisymm ?_ (subset_eStarBiPreClosure γ γ' (f ⁻¹' B))
   simpa only [hB] using h B
 
-/-- Theorem 4.1 (`\label{t4.1}`, $(4) \Leftrightarrow (5)$): Preimages of
+/-- Theorem 4.1 ($(4) \Leftrightarrow (5)$): Preimages of
 $e^\star_{[\beta,\beta']}$-closed sets are $e^\star_{[\gamma,\gamma']}$-closed if and only if
 $f(e^\star_{[\gamma,\gamma']}\text{-}\mathrm{Cl}(A)) \subseteq
 e^\star_{[\beta,\beta']}\text{-}\mathrm{Cl}(f(A))$ for all $A \subseteq X$. -/
@@ -168,7 +170,7 @@ theorem preimage_isEStarBiclosed_iff_image_eStarBiclosure {γ γ' : EStarOperati
       (h (f ⁻¹' B)).trans ((eStarBiclosure_mono (image_preimage_subset f B)).trans hB.subset)
     exact image_subset_iff.mp hsub
 
-/-- Theorem 4.1 (`\label{t4.1}`, $(4) \Leftrightarrow (6)$): Preimages of
+/-- Theorem 4.1 ($(4) \Leftrightarrow (6)$): Preimages of
 $e^\star_{[\beta,\beta']}$-closed sets are $e^\star_{[\gamma,\gamma']}$-closed if and only if
 preimages of $e^\star_{[\beta,\beta']}$-open sets are $e^\star_{[\gamma,\gamma']}$-open. -/
 theorem preimage_isEStarBiclosed_iff_preimage_isEStarBiopen {γ γ' : EStarOperation X}
@@ -180,7 +182,7 @@ theorem preimage_isEStarBiclosed_iff_preimage_isEStarBiopen {γ γ' : EStarOpera
       h Vᶜ (isEStarBiclosed_compl_iff.mpr hV)
   · simpa only [isEStarBiclosed_iff, preimage_compl, compl_compl] using h Bᶜ hB
 
-/-- Theorem 4.1 (`\label{t4.1}`, $(6) \Leftrightarrow (7)$): Preimages of
+/-- Theorem 4.1 ($(6) \Leftrightarrow (7)$): Preimages of
 $e^\star_{[\beta,\beta']}$-open sets are $e^\star_{[\gamma,\gamma']}$-open if and only if for
 every $x \in X$ and $e^\star_{[\beta,\beta']}$-open $W \subseteq Y$ containing $f(x)$, there
 exists an $e^\star_{[\gamma,\gamma']}$-open $U \subseteq X$ containing $x$ with
@@ -223,7 +225,7 @@ theorem isEStarBiContinuous_implications (γ γ' : EStarOperation X) (β β' : E
     preimage_isEStarBiclosed_iff_preimage_isEStarBiopen f,
     preimage_isEStarBiopen_iff_forall_exists f⟩
 
-/-- Corollary 4.1 (`\label{c4.1}`, $e^\star$-open operations branch): If $\beta$ and $\beta'$ are
+/-- Corollary 4.1 ($e^\star$-open operations branch): If $\beta$ and $\beta'$ are
 $e^\star$-open operations on $e^\star O(Y, \sigma)$, then all seven conditions of Theorem 4.1 are
 equivalent. -/
 theorem isEStarBiContinuous_tfae_of_isEStarOpenOp {γ γ' : EStarOperation X}
@@ -252,7 +254,7 @@ theorem isEStarBiContinuous_tfae_of_isEStarOpenOp {γ γ' : EStarOperation X}
     exact (image_subset_iff.mpr hUV).trans (inter_subset_inter hAsub hBsub)
   tfae_finish
 
-/-- Corollary 4.1 (`\label{c4.1}`, $e^\star_{[\beta,\beta']}$-regular target branch): When
+/-- Corollary 4.1 ($e^\star_{[\beta,\beta']}$-regular target branch): When
 $(Y, \sigma)$ is $e^\star_{[\beta,\beta']}$-regular and binary intersections of $e^\star$-open
 subsets of $Y$ are $e^\star$-open, all seven conditions of Theorem 4.1 are equivalent. -/
 theorem isEStarBiContinuous_tfae_of_isEStarBiRegularSpace {γ γ' : EStarOperation X}
@@ -354,6 +356,7 @@ variable {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
 /-- A function $f : X \to Y$ is **$(e^\star_{[\gamma,\gamma']}, e^\star_{[\beta,\beta']})$-closed**
 if $f(A)$ is $e^\star_{[\beta,\beta']}$-closed in $Y$ for every
 $e^\star_{[\gamma,\gamma']}$-closed subset $A \subseteq X$. -/
+@[expose]
 def IsEStarBiClosedMap (γ γ' : EStarOperation X) (β β' : EStarOperation Y)
     (f : X → Y) : Prop :=
   ∀ A : Set X, IsEStarBiclosed γ γ' A → IsEStarBiclosed β β' (f '' A)

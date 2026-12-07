@@ -39,9 +39,11 @@ regularity assumptions for unbounded generator commutators.
 * `Papers.arxiv_2401_06635.boundedLieTrotterOp`,
   `Papers.arxiv_2401_06635.boundedPalindromicLieTrotterOp`,
   `Papers.arxiv_2401_06635.boundedStrangOp` and their error counterparts for bounded operators.
-* `Papers.arxiv_2401_06635.IsGeneratorSumOn`,
-  `Papers.arxiv_2401_06635.IsCommutatorOn`: generator additivity `C = A + B` and
-  bounded-operator commutator representations `[A, B]` on a common core.
+* `Papers.arxiv_2401_06635.pmapApply`, `Papers.arxiv_2401_06635.ContinuousAlongOn`: totalized
+  evaluation of partial linear maps on cores and continuity along parameterized curves.
+* `Papers.arxiv_2401_06635.IsGeneratorSumOn`, `Papers.arxiv_2401_06635.IsCommutatorOn`,
+  `Papers.arxiv_2401_06635.IsBoundedCommutatorOn`: generator additivity `C = A + B` and
+  (possibly unbounded or bounded) commutator representations `[A, B]` on a common core.
 
 ## Source correspondence
 
@@ -389,6 +391,102 @@ section UnboundedRegularity
 
 variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
 
+/-- Application of a partial linear map `Q : X →ₗ.[ℝ] X` to `x : X`, taking `0` outside `Q.domain`.
+Theorems using `pmapApply` ensure every evaluated trajectory point lies in a core `D ⊆ Q.domain`,
+so the fallback value `0` is never reached on the integration domain. -/
+@[expose] def pmapApply (Q : X →ₗ.[ℝ] X) (x : X) : X := by
+  classical exact if hx : x ∈ Q.domain then Q ⟨x, hx⟩ else 0
+
+/-- Simplification of `pmapApply` on `Q.domain`. -/
+@[simp, grind =]
+theorem pmapApply_of_mem {Q : X →ₗ.[ℝ] X} {x : X} (hx : x ∈ Q.domain) :
+    pmapApply Q x = Q ⟨x, hx⟩ := by
+  classical
+  simp [pmapApply, hx]
+
+/-- Simplification of `pmapApply` for a bounded linear operator lifted to `⊤`. -/
+@[simp, grind =]
+theorem pmapApply_toPMap_top (Q : X →L[ℝ] X) (x : X) :
+    pmapApply (Q.toLinearMap.toPMap ⊤) x = Q x := by
+  rw [pmapApply_of_mem trivial]
+  rfl
+
+/-- Negation commutes with `pmapApply`. -/
+theorem pmapApply_neg (Q : X →ₗ.[ℝ] X) (x : X) :
+    pmapApply (-Q) x = -pmapApply Q x := by
+  classical
+  by_cases hx : x ∈ Q.domain
+  · have hx' : x ∈ (-Q).domain := hx
+    rw [pmapApply_of_mem hx', pmapApply_of_mem hx]
+    rfl
+  · simp [pmapApply, hx]
+
+/-- Continuity of a partial linear map `Q : X →ₗ.[ℝ] X` along a curve `γ : α → X` on `s : Set α`,
+requiring `γ a ∈ Q.domain` for all `a ∈ s`. -/
+def ContinuousAlongOn {α : Type*} [TopologicalSpace α] (Q : X →ₗ.[ℝ] X) (γ : α → X)
+    (s : Set α) : Prop :=
+  ∃ g : α → X, ContinuousOn g s ∧ ∀ a ∈ s, ∃ ha : γ a ∈ Q.domain, Q ⟨γ a, ha⟩ = g a
+
+/-- Logical unfolding of `ContinuousAlongOn`. -/
+theorem continuousAlongOn_iff {α : Type*} [TopologicalSpace α] {Q : X →ₗ.[ℝ] X} {γ : α → X}
+    {s : Set α} :
+    ContinuousAlongOn Q γ s ↔
+      ∃ g : α → X, ContinuousOn g s ∧ ∀ a ∈ s, ∃ ha : γ a ∈ Q.domain, Q ⟨γ a, ha⟩ = g a :=
+  Iff.rfl
+
+/-- A bounded continuous linear operator is `ContinuousAlongOn` along any continuous curve. -/
+theorem continuousAlongOn_toPMap_top {α : Type*} [TopologicalSpace α] (B : X →L[ℝ] X)
+    {γ : α → X} {s : Set α} (hγ : ContinuousOn γ s) :
+    ContinuousAlongOn (B.toLinearMap.toPMap ⊤) γ s :=
+  ⟨fun a ↦ B (γ a), B.continuous.comp_continuousOn hγ, fun _ _ ↦ ⟨trivial, rfl⟩⟩
+
+/-- Negating a partial linear map preserves `ContinuousAlongOn`. -/
+theorem ContinuousAlongOn.neg {α : Type*} [TopologicalSpace α] {Q : X →ₗ.[ℝ] X}
+    {γ : α → X} {s : Set α} (h : ContinuousAlongOn Q γ s) :
+    ContinuousAlongOn (-Q) γ s := by
+  rcases h with ⟨g, hg, hmem⟩
+  refine ⟨-g, hg.neg, fun a ha ↦ ?_⟩
+  obtain ⟨haQ, hga⟩ := hmem a ha
+  exact ⟨haQ, by change -Q ⟨γ a, haQ⟩ = -g a; rw [hga]⟩
+
+/-- `ContinuousAlongOn` is monotone under taking subsets. -/
+theorem ContinuousAlongOn.mono {α : Type*} [TopologicalSpace α] {Q : X →ₗ.[ℝ] X}
+    {γ : α → X} {s₁ s₂ : Set α} (h : ContinuousAlongOn Q γ s₂) (hs : s₁ ⊆ s₂) :
+    ContinuousAlongOn Q γ s₁ := by
+  rcases h with ⟨g, hg, hmem⟩
+  exact ⟨g, hg.mono hs, fun a ha ↦ hmem a (hs ha)⟩
+
+/-- `pmapApply Q` is continuous along `γ` on `s` whenever `ContinuousAlongOn Q γ s`. -/
+theorem ContinuousAlongOn.continuousOn_pmapApply {α : Type*} [TopologicalSpace α]
+    {Q : X →ₗ.[ℝ] X} {γ : α → X} {s : Set α} (h : ContinuousAlongOn Q γ s) :
+    ContinuousOn (fun a ↦ pmapApply Q (γ a)) s := by
+  rcases h with ⟨g, hg, hmem⟩
+  refine hg.congr fun a ha ↦ ?_
+  obtain ⟨haQ, hga⟩ := hmem a ha
+  rw [pmapApply_of_mem haQ, hga]
+
+/-- Composition of `ContinuousAlongOn` with a continuous map. -/
+theorem ContinuousAlongOn.comp {α β : Type*} [TopologicalSpace α] [TopologicalSpace β]
+    {Q : X →ₗ.[ℝ] X} {γ : α → X} {s : Set α} (h : ContinuousAlongOn Q γ s)
+    {f : β → α} {t : Set β} (hf : ContinuousOn f t) (hmaps : Set.MapsTo f t s) :
+    ContinuousAlongOn Q (fun b ↦ γ (f b)) t := by
+  rcases h with ⟨g, hg, hmem⟩
+  exact ⟨g ∘ f, hg.comp hf hmaps, fun b hb ↦ hmem (f b) (hmaps hb)⟩
+
+/-- Every point on `s` lies in `Q.domain` under `ContinuousAlongOn Q γ s`. -/
+theorem ContinuousAlongOn.mem_domain {α : Type*} [TopologicalSpace α]
+    {Q : X →ₗ.[ℝ] X} {γ : α → X} {s : Set α} (h : ContinuousAlongOn Q γ s)
+    {a : α} (ha : a ∈ s) : γ a ∈ Q.domain :=
+  (h.choose_spec.2 a ha).choose
+
+/-- Congruence for `ContinuousAlongOn` along curves that agree on `s`. -/
+theorem ContinuousAlongOn.congr {α : Type*} [TopologicalSpace α]
+    {Q : X →ₗ.[ℝ] X} {γ₁ γ₂ : α → X} {s : Set α}
+    (h : ContinuousAlongOn Q γ₁ s) (heq : ∀ a ∈ s, γ₁ a = γ₂ a) :
+    ContinuousAlongOn Q γ₂ s := by
+  rcases h with ⟨g, hg, hmem⟩
+  exact ⟨g, hg, fun a ha ↦ by rw [← heq a ha]; exact hmem a ha⟩
+
 /-- `C` acts as the formal sum `A + B` on a subspace `D ⊆ dom(A) ∩ dom(B) ∩ dom(C)`. -/
 def IsGeneratorSumOn (A B C : X →ₗ.[ℝ] X) (D : Submodule ℝ X) : Prop :=
   ∀ x ∈ D, ∃ (hxA : x ∈ A.domain) (hxB : x ∈ B.domain) (hxC : x ∈ C.domain),
@@ -401,25 +499,72 @@ theorem isGeneratorSumOn_iff {A B C : X →ₗ.[ℝ] X} {D : Submodule ℝ X} :
       ∀ x ∈ D, ∃ (hxA : x ∈ A.domain) (hxB : x ∈ B.domain) (hxC : x ∈ C.domain),
         C ⟨x, hxC⟩ = A ⟨x, hxA⟩ + B ⟨x, hxB⟩ := Iff.rfl
 
-/-- A bounded operator `Q : X →L[ℝ] X` represents the commutator `[A, B]` of unbounded operators
-`A, B : X →ₗ.[ℝ] X` on a common invariant core `D` when `D` is mapped into `dom(A) ∩ dom(B)` by
-both `A` and `B`, and `A (B x) - B (A x) = Q x` for every `x ∈ D`. -/
-def IsCommutatorOn (A B : X →ₗ.[ℝ] X) (Q : X →L[ℝ] X) (D : Submodule ℝ X) : Prop :=
+/-- A (possibly unbounded) partial linear operator `Q : X →ₗ.[ℝ] X` represents the commutator
+`[A, B]` of unbounded operators `A, B : X →ₗ.[ℝ] X` on a common core `D` when
+`D ⊆ dom(A) ∩ dom(B) ∩ dom(Q)`, `B(D) ⊆ dom(A)`, `A(D) ⊆ dom(B)`, and
+`A (B x) - B (A x) = Q x` for every `x ∈ D`. -/
+def IsCommutatorOn (A B Q : X →ₗ.[ℝ] X) (D : Submodule ℝ X) : Prop :=
   ∀ x ∈ D, ∃ (hxA : x ∈ A.domain) (hxB : x ∈ B.domain)
-    (hBA : B ⟨x, hxB⟩ ∈ A.domain) (hAB : A ⟨x, hxA⟩ ∈ B.domain),
-    A ⟨B ⟨x, hxB⟩, hBA⟩ - B ⟨A ⟨x, hxA⟩, hAB⟩ = Q x
+    (hBA : B ⟨x, hxB⟩ ∈ A.domain) (hAB : A ⟨x, hxA⟩ ∈ B.domain) (hxQ : x ∈ Q.domain),
+    A ⟨B ⟨x, hxB⟩, hBA⟩ - B ⟨A ⟨x, hxA⟩, hAB⟩ = Q ⟨x, hxQ⟩
 
 /-- Logical unfolding of `IsCommutatorOn`. -/
 @[simp, grind =]
-theorem isCommutatorOn_iff {A B : X →ₗ.[ℝ] X} {Q : X →L[ℝ] X} {D : Submodule ℝ X} :
+theorem isCommutatorOn_iff {A B Q : X →ₗ.[ℝ] X} {D : Submodule ℝ X} :
     IsCommutatorOn A B Q D ↔
       ∀ x ∈ D, ∃ (hxA : x ∈ A.domain) (hxB : x ∈ B.domain)
-        (hBA : B ⟨x, hxB⟩ ∈ A.domain) (hAB : A ⟨x, hxA⟩ ∈ B.domain),
-        A ⟨B ⟨x, hxB⟩, hBA⟩ - B ⟨A ⟨x, hxA⟩, hAB⟩ = Q x := Iff.rfl
+        (hBA : B ⟨x, hxB⟩ ∈ A.domain) (hAB : A ⟨x, hxA⟩ ∈ B.domain) (hxQ : x ∈ Q.domain),
+        A ⟨B ⟨x, hxB⟩, hBA⟩ - B ⟨A ⟨x, hxA⟩, hAB⟩ = Q ⟨x, hxQ⟩ := Iff.rfl
 
 /-- If `Q` represents `[A, B]` on `D`, then `-Q` represents `[B, A]` on `D`. -/
-theorem IsCommutatorOn.symm {A B : X →ₗ.[ℝ] X} {Q : X →L[ℝ] X} {D : Submodule ℝ X}
+theorem IsCommutatorOn.symm {A B Q : X →ₗ.[ℝ] X} {D : Submodule ℝ X}
     (hQ : IsCommutatorOn A B Q D) : IsCommutatorOn B A (-Q) D := by
+  intro x hx
+  obtain ⟨hxA, hxB, hBA, hAB, hxQ, hcomm⟩ := hQ x hx
+  refine ⟨hxB, hxA, hAB, hBA, hxQ, ?_⟩
+  change B ⟨A ⟨x, hxA⟩, hAB⟩ - A ⟨B ⟨x, hxB⟩, hBA⟩ = -Q ⟨x, hxQ⟩
+  rw [← hcomm, neg_sub]
+
+/-- If `Q₁` represents `[A, Q]` on `D`, then `-Q₁` represents `[A, -Q]` on `D`. -/
+theorem IsCommutatorOn.neg_right {A Q Q₁ : X →ₗ.[ℝ] X} {D : Submodule ℝ X}
+    (hQ : IsCommutatorOn A Q Q₁ D) : IsCommutatorOn A (-Q) (-Q₁) D := by
+  intro x hx
+  obtain ⟨hxA, hxQ, hQA, hAQ, hxQ₁, hcomm⟩ := hQ x hx
+  have hQA' : (-Q) ⟨x, hxQ⟩ ∈ A.domain := by
+    change -(Q ⟨x, hxQ⟩) ∈ A.domain
+    exact A.domain.neg_mem hQA
+  refine ⟨hxA, hxQ, hQA', hAQ, hxQ₁, ?_⟩
+  have hmk : (⟨(-Q) ⟨x, hxQ⟩, hQA'⟩ : A.domain) = -⟨Q ⟨x, hxQ⟩, hQA⟩ := Subtype.ext rfl
+  change A ⟨(-Q) ⟨x, hxQ⟩, hQA'⟩ - (-Q) ⟨A ⟨x, hxA⟩, hAQ⟩ = -Q₁ ⟨x, hxQ₁⟩
+  rw [hmk, A.map_neg]
+  change -(A ⟨Q ⟨x, hxQ⟩, hQA⟩) - -(Q ⟨A ⟨x, hxA⟩, hAQ⟩) = -Q₁ ⟨x, hxQ₁⟩
+  rw [← hcomm]
+  abel
+
+/-- Bounded-operator specialization of `IsCommutatorOn`: a bounded operator `Q : X →L[ℝ] X`
+represents `[A, B]` on `D` when `Q.toLinearMap.toPMap ⊤` satisfies `IsCommutatorOn A B _ D`. -/
+def IsBoundedCommutatorOn (A B : X →ₗ.[ℝ] X) (Q : X →L[ℝ] X) (D : Submodule ℝ X) : Prop :=
+  IsCommutatorOn A B (Q.toLinearMap.toPMap ⊤) D
+
+/-- Logical unfolding of `IsBoundedCommutatorOn`. -/
+@[simp, grind =]
+theorem isBoundedCommutatorOn_iff {A B : X →ₗ.[ℝ] X} {Q : X →L[ℝ] X} {D : Submodule ℝ X} :
+    IsBoundedCommutatorOn A B Q D ↔
+      ∀ x ∈ D, ∃ (hxA : x ∈ A.domain) (hxB : x ∈ B.domain)
+        (hBA : B ⟨x, hxB⟩ ∈ A.domain) (hAB : A ⟨x, hxA⟩ ∈ B.domain),
+        A ⟨B ⟨x, hxB⟩, hBA⟩ - B ⟨A ⟨x, hxA⟩, hAB⟩ = Q x := by
+  constructor
+  · intro h x hx
+    obtain ⟨hxA, hxB, hBA, hAB, _, hcomm⟩ := h x hx
+    exact ⟨hxA, hxB, hBA, hAB, hcomm⟩
+  · intro h x hx
+    obtain ⟨hxA, hxB, hBA, hAB, hcomm⟩ := h x hx
+    exact ⟨hxA, hxB, hBA, hAB, trivial, hcomm⟩
+
+/-- If bounded `Q` represents `[A, B]` on `D`, then `-Q` represents `[B, A]` on `D`. -/
+theorem IsBoundedCommutatorOn.symm {A B : X →ₗ.[ℝ] X} {Q : X →L[ℝ] X} {D : Submodule ℝ X}
+    (hQ : IsBoundedCommutatorOn A B Q D) : IsBoundedCommutatorOn B A (-Q) D := by
+  rw [isBoundedCommutatorOn_iff] at hQ ⊢
   intro x hx
   obtain ⟨hxA, hxB, hBA, hAB, hcomm⟩ := hQ x hx
   refine ⟨hxB, hxA, hAB, hBA, ?_⟩

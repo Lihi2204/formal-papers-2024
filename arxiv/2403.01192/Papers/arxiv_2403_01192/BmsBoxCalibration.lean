@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maojiang Tian, Minyang Chen, Wei Du, Yang
    Tang, Yaochu Jin, Gary G. Yen, "A Composite Decomposition Method for Large-Scale Global
-   Optimization", arXiv:2403.01192 (v1), https://arxiv.org/abs/2403.01192v1. Original paper
+   Optimization", arXiv:2403.01192 (v2), https://arxiv.org/abs/2403.01192v2. Original paper
    copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -31,7 +31,7 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Analytical Calibration and Concrete 16-D BMS Setup (`arXiv:2403.01192v1`)
+# Analytical Calibration and Concrete 16-D BMS Setup (`arXiv:2403.01192v2`)
 
 Trigonometric and exponential Taylor bounds, Rastrigin calculus, the concrete 16-dimensional
 shifted-permuted BMS instance (`bmsPerm`, `bmsShift`, `bmsRot`, `bmsLb`, `bmsUb`), additive

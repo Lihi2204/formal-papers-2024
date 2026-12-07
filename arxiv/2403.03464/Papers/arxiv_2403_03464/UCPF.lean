@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Peter Bouwknegt, Shane Chern, Bolin Han,
-   "q-Identities for parafermion theories", arXiv:2403.03464 (v1),
+   "q-Identities for parafermion theories", arXiv:2403.03464 (v2),
    https://arxiv.org/abs/2403.03464. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ This module formalizes Section 3.2 (Theorem `\ref{th:sl2UCPF}`), Section 3.3 (Th
 `\ref{th:sl3UCPF}` together with `\eqref{eq:triple-AG-1}`, `\eqref{eq:G-modular-eqn}`,
 `\eqref{eq:triple-AG-1-2}`, `\eqref{eq:triple-AG-2}`, `\eqref{eq:H-modular-eqn}`, and
 `\eqref{eq:triple-AG-2-2}`), and Appendix C, Theorem 1 of Bouwknegt, Chern, and Han,
-*"q-Identities for parafermion theories"* (`arXiv:2403.03464v1`), over $\mathbb{C}$ under standard
+*"q-Identities for parafermion theories"* (`arXiv:2403.03464v2`), over $\mathbb{C}$ under standard
 Lean axioms. The $\mathfrak{sl}_4$ results from Section 3.4 and Appendix C, Theorem `\ref{th:G4-1}`
 are formalized in `Papers.arxiv_2403_03464.UCPFSl4`.
 

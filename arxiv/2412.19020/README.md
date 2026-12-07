@@ -1,5 +1,7 @@
 # Travelling Wave Solutions of an Equation of Harry Dym Type Arising in the Black–Scholes Framework
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Zubelli, Singh, Albani, and Kourakis, *Travelling wave solutions of an equation of Harry Dym type arising in the Black-Scholes framework* (`arXiv:2412.19020v2`, compiled source `ZSAK2024_v2_arxiv.tex`).
 
 ## Formalization Notes

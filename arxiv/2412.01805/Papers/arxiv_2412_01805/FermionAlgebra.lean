@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julia Liebert, Federico Castillo,
    Jean-Philippe Labbé, Tomasz Maciazek, Christian Schilling, "Solving one-body ensemble
-   N-representability problems with spin", arXiv:2412.01805 (v1),
-   https://arxiv.org/abs/2412.01805v1, DOI: https://doi.org/10.22331/q-2025-12-02-1921. Original
+   N-representability problems with spin", arXiv:2412.01805 (v2),
+   https://arxiv.org/abs/2412.01805v2, DOI: https://doi.org/10.22331/q-2025-12-02-1921. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,8 +31,8 @@ import TauCeti.LinearAlgebra.ExteriorPower.Basic
 # Fermionic Fock Space, Spin $\mathfrak{su}(2)$ Generators, and $U(d)$ Generators
 
 Spin-`1/2` fermionic Hilbert space, CAR, total-spin `SU(2)` representation, Casimir sector
-decomposition (`Eqs. (1)–(4)`), and orbital `U(d)` generators (`Eqs. (5)–(6)`) from
-`w-spin-v5quantum.tex` (`arXiv:2412.01805v1`, §2.1), under
+decomposition (`Eqs. (1)–(4)`), and orbital `U(d)` generators (`Eqs. (10)–(11)`) from
+`w-spin-v5quantum.tex` (`arXiv:2412.01805v2`, §2.1), under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 -/
 
@@ -140,9 +140,14 @@ private theorem basisFun_apply_ite {ι : Type*} [Fintype ι] [DecidableEq ι] (a
     else 0 := by
   change (EuclideanSpace.basisFun (SpinOrbital d) ℂ).toBasis.exteriorCreation
       (toLex (i, σ)) ψ.ofLp s = _
-  rw [Module.Basis.exteriorCreation_apply,
-    TauCeti.ExteriorAlgebra.basisEraseSign_eq_neg_one_pow_card_filter_lt]
-  split_ifs <;> simp [Units.smul_def, zsmul_eq_mul]
+  rw [Module.Basis.exteriorCreation_apply]
+  by_cases hs : toLex (i, σ) ∈ s
+  · rw [ite_eq_left_iff.mpr (fun hnot ↦ absurd hs hnot),
+      ite_eq_left_iff.mpr (fun hnot ↦ absurd hs hnot),
+      TauCeti.ExteriorAlgebra.basisEraseSign_eq_neg_one_pow_card_filter_lt]
+    simp [Units.smul_def, zsmul_eq_mul]
+  · rw [ite_eq_right_iff.mpr (fun hyes ↦ absurd hyes hs),
+      ite_eq_right_iff.mpr (fun hyes ↦ absurd hyes hs)]
 
 /-- Coordinatewise action of `fockAnnihilation`. -/
 @[simp] theorem fockAnnihilation_apply {d : ℕ} (i : Fin d) (σ : Fin 2)
@@ -152,9 +157,14 @@ private theorem basisFun_apply_ite {ι : Type*} [Fintype ι] [DecidableEq ι] (a
         ψ (insert (toLex (i, σ)) s) := by
   change (EuclideanSpace.basisFun (SpinOrbital d) ℂ).toBasis.exteriorContraction
       (toLex (i, σ)) ψ.ofLp s = _
-  rw [Module.Basis.exteriorContraction_apply,
-    TauCeti.ExteriorAlgebra.basisEraseSign_eq_neg_one_pow_card_filter_lt]
-  split_ifs <;> simp [Finset.filter_insert, Units.smul_def, zsmul_eq_mul]
+  rw [Module.Basis.exteriorContraction_apply]
+  by_cases hs : toLex (i, σ) ∈ s
+  · rw [ite_eq_left_iff.mpr (fun hnot ↦ absurd hs hnot),
+      ite_eq_left_iff.mpr (fun hnot ↦ absurd hs hnot)]
+  · rw [ite_eq_right_iff.mpr (fun hyes ↦ absurd hyes hs),
+      ite_eq_right_iff.mpr (fun hyes ↦ absurd hyes hs),
+      TauCeti.ExteriorAlgebra.basisEraseSign_eq_neg_one_pow_card_filter_lt]
+    simp [Finset.filter_insert, Units.smul_def, zsmul_eq_mul]
 
 /-- Canonical anticommutation relation `{f_{iσ}^†, f_{jτ}} = δ_{ij} δ_{στ} I`. -/
 theorem fockCreation_comp_fockAnnihilation_add {d : ℕ} (i j : Fin d) (σ τ : Fin 2) :
@@ -674,7 +684,7 @@ end SpinGenerators
 
 section UnitaryGenerators
 
-/-- Orbital `U(d)` generator `E_{ij} = f_{jα}^† f_{iα} + f_{jβ}^† f_{iβ}` (`Eq. (6)`). -/
+/-- Orbital `U(d)` generator `E_{ij} = f_{jα}^† f_{iα} + f_{jβ}^† f_{iβ}` (`Eq. (11)`). -/
 noncomputable def uGenOp (N d : ℕ) (i j : Fin d) :
     FermionHilbertSpace N d →ₗ[ℂ] FermionHilbertSpace N d :=
   oneBodyFermionOp N d (toLex (j, 0)) (toLex (i, 0)) +
@@ -809,7 +819,7 @@ theorem sum_uGenOp_diag (N d : ℕ) :
     fun i ↦ by rw [orbitalCount_eq_ite]; push_cast; split_ifs <;> ring
   simp_rw [h, ← Finset.sum_mul, ← Nat.cast_sum, sum_orbitalCount_eq_card, s.2]
 
-/-- Trace normalization of the orbital 1RDM (`Eq. (5)–(6)`): `∑ i, Tr[E_{ii} Γ] = N Tr[Γ]`. -/
+/-- Trace normalization of the orbital 1RDM (`Eqs. (10)–(11)`): `∑ i, Tr[E_{ii} Γ] = N Tr[Γ]`. -/
 theorem sum_trace_uGenOp_diag_comp (N d : ℕ)
     (Γ : FermionHilbertSpace N d →ₗ[ℂ] FermionHilbertSpace N d) :
     ∑ i : Fin d, LinearMap.trace ℂ (FermionHilbertSpace N d) (uGenOp N d i i ∘ₗ Γ) =

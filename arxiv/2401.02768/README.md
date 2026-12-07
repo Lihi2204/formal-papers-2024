@@ -1,5 +1,7 @@
 # Gauss Curvature Flow on Surfaces of Revolution -- The Noncompact Case
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Thalia D. Jeffres and Leonardo Solanilla, *Gauss Curvature Flow on
 Surfaces of Revolution -- The Noncompact Case* ([arXiv:2401.02768v1](https://arxiv.org/abs/2401.02768v1),
 submitted `2024-01-05`; compiled source in

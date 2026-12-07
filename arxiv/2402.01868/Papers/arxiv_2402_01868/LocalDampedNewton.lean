@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pratik Rathore, Weimu Lei, Zachary
    Frangella, Lu Lu, Madeleine Udell, "Challenges in Training PINNs: A Loss Landscape
-   Perspective", arXiv:2402.01868 (v1), https://arxiv.org/abs/2402.01868. Original paper
+   Perspective", arXiv:2402.01868 (v2), https://arxiv.org/abs/2402.01868. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import TauCeti.LinearAlgebra.Matrix.Rank
 Local spectral perturbation bounds, tangent-kernel and Gauss-Newton Loewner comparisons,
 preconditioned smoothness and $\mathrm{P\L}^\star$ inequalities, one-step preconditioned descent,
 and one-step ellipsoid confinement for Phase II of Gradient-Damped Newton Descent in
-`arXiv:2402.01868v1` (Appendix G.3).
+`arXiv:2402.01868v2` (Appendix G.3).
 
 ## Main declarations and source correspondence
 

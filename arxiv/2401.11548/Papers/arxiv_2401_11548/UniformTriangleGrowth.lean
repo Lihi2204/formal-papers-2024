@@ -41,12 +41,12 @@ Sections 2–4.1 of `arXiv:2401.11548v1`:
 
 ## Source correspondence (`CA-08.tex`, `arXiv:2401.11548v1`)
 
-- Section 3 (`\label{sec2}`, Proposition 1 `\label{prop1}`): `caPairPMF`,
+- Section 4 (Proposition 1): `caPairPMF`,
   `caPairPMF_apply_mem_active`, `caPairPMF_apply_notMem_active`, `caPairPMF_sum_active_eq_one`.
-- Section 4.1: `caPairPMF_sum_active_edges_eq`, `caStepPMF_birthSet_real`.
+- Section 5.1: `caPairPMF_sum_active_edges_eq`, `caStepPMF_birthSet_real`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2401_11548
 
@@ -62,28 +62,32 @@ private lemma two_mul_pred_div_two (v : ℕ) : 2 * (v * (v - 1) / 2) = v * (v - 
 section TrajectoryObservables
 
 /-- `1`-indexed graph `G_n = (ω (n - 1)).1` along a CA trajectory `ω`. -/
-def caGraphAt {V₀ : Type*} [Fintype V₀] [DecidableEq V₀]
+@[expose] def caGraphAt {V₀ : Type*} [Fintype V₀] [DecidableEq V₀]
     (ω : Π k : ℕ, CAGraphState V₀ k) (n : ℕ) : SimpleGraph (V₀ ⊕ ℕ) :=
   (ω (n - 1)).1
 
 /-- `1`-indexed active vertex set `Ṽ_n` along a CA trajectory `ω`. -/
+@[expose]
 noncomputable def caActiveVerticesAt (V₀ : Type*) [Fintype V₀] [DecidableEq V₀] (n : ℕ)
     (ω : Π k : ℕ, CAGraphState V₀ k) : Finset (V₀ ⊕ ℕ) := by
   classical
   exact caActiveVertices V₀ uniformAttachmentFun n (ω (n - 1)).1
 
 /-- `1`-indexed complete active pair set `Ẽ_n` along a CA trajectory `ω`. -/
+@[expose]
 noncomputable def caActiveCompleteEdgesAt (V₀ : Type*) [Fintype V₀] [DecidableEq V₀] (n : ℕ)
     (ω : Π k : ℕ, CAGraphState V₀ k) : Finset (Sym2 (V₀ ⊕ ℕ)) :=
   completeEdgeFinset (caActiveVerticesAt V₀ n ω)
 
 /-- `1`-indexed active edge set `Ẽ_n ∩ E_n` along a CA trajectory `ω`. -/
+@[expose]
 noncomputable def caActiveEdgesAt (V₀ : Type*) [Fintype V₀] [DecidableEq V₀] (n : ℕ)
     (ω : Π k : ℕ, CAGraphState V₀ k) : Finset (Sym2 (V₀ ⊕ ℕ)) := by
   classical
   exact caActiveCompleteEdgesAt V₀ n ω ∩ supportedEdgeFinset (caVertexFinset V₀ n) (ω (n - 1)).1
 
 /-- `1`-indexed total triangle count `Δ_n` along a CA trajectory `ω`. -/
+@[expose]
 noncomputable def caTotalTrianglesAt (V₀ : Type*) [Fintype V₀] [DecidableEq V₀] (n : ℕ)
     (ω : Π k : ℕ, CAGraphState V₀ k) : ℕ := by
   classical
@@ -91,7 +95,7 @@ noncomputable def caTotalTrianglesAt (V₀ : Type*) [Fintype V₀] [DecidableEq 
 
 /-- One-step birth predicate `caStepBirthRel n g g'` asserting that `g'` is obtained from `g` by
 connecting `Sum.inr (n - 1)` to an adjacent pair in `Ẽ_n ∩ E_n`. -/
-def caStepBirthRel {V₀ : Type*} [Fintype V₀] [DecidableEq V₀] (n : ℕ)
+@[expose] def caStepBirthRel {V₀ : Type*} [Fintype V₀] [DecidableEq V₀] (n : ℕ)
     (g : CAGraphState V₀ (n - 1)) (g' : CAGraphState V₀ n) : Prop := by
   classical
   exact ∃ u v : V₀ ⊕ ℕ,
@@ -100,7 +104,7 @@ def caStepBirthRel {V₀ : Type*} [Fintype V₀] [DecidableEq V₀] (n : ℕ)
     g'.1 = caAppendStep n g.1 {u, v}
 
 /-- `1`-indexed triangle-birth event `B_n` (`{W_n ∈ Ẽ_n ∩ E_n}`) along CA trajectories. -/
-def caBirthEvent (V₀ : Type*) [Fintype V₀] [DecidableEq V₀] (n : ℕ) :
+@[expose] def caBirthEvent (V₀ : Type*) [Fintype V₀] [DecidableEq V₀] (n : ℕ) :
     Set (Π k : ℕ, CAGraphState V₀ k) :=
   {ω | caStepBirthRel n (ω (n - 1)) (ω n)}
 
@@ -337,7 +341,7 @@ private lemma caStepRel_ae (G₁ : SimpleGraph V₀) (f : ℝ → ℝ) (ε : ℝ
 
 /-- Feasible uniform CA trajectory starting at `liftInitialGraph G₁` and attaching each new
 vertex `Sum.inr k` to a distinct pair of active vertices in `Ẽ_{k+1}`. -/
-def ValidCATraj (G₁ : SimpleGraph V₀) : Set (Π k : ℕ, CAGraphState V₀ k) :=
+@[expose] def ValidCATraj (G₁ : SimpleGraph V₀) : Set (Π k : ℕ, CAGraphState V₀ k) :=
   {ω | (ω 0).1 = liftInitialGraph G₁ ∧ ∀ k : ℕ, ∃ u v : V₀ ⊕ ℕ, u ≠ v ∧
     ∃ (inst : DecidableRel (ω k).1.Adj),
       u ∈ @caActiveVertices V₀ _ _ uniformAttachmentFun (k + 1) (ω k).1 inst ∧

@@ -74,7 +74,7 @@ $\alpha$-Meridional Mappings of the Second Kind $(\alpha \in \mathbb{R})$"* (`ar
   `not_biplanar_unscaled_equations_always_hold`).
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open Laplacian Set Filter
@@ -93,7 +93,7 @@ def biplanarDensity (ϕ₁ ϕ₂ : ℝ → ℝ) (x : Vec3) : ℝ := ϕ₁ (x 1) 
 /-- Unfolding lemma for `biplanarDensity`. -/
 @[simp, grind =]
 theorem biplanarDensity_def (ϕ₁ ϕ₂ : ℝ → ℝ) (x : Vec3) :
-    biplanarDensity ϕ₁ ϕ₂ x = ϕ₁ (x 1) * ϕ₂ (x 2) := rfl
+    biplanarDensity ϕ₁ ϕ₂ x = ϕ₁ (x 1) * ϕ₂ (x 2) := by rfl
 
 /-- Biplanar Cauchy–Riemann-type system for $u = (V_0, -V_1, -V_2)$ with mass density
 $\phi(x_1, x_2) = \phi_1(x_1)\,\phi_2(x_2)$ (with exact cross factors $\phi_2(x_2)\phi_1'(x_1)$
@@ -107,6 +107,18 @@ def IsBiplanarCRTripleOn (ϕ₁ ϕ₂ : ℝ → ℝ) (u : Vec3 → Vec3) (Ω : S
     partialDeriv 2 (fun y ↦ u y 0) x = -partialDeriv 0 (fun y ↦ u y 2) x ∧
     partialDeriv 2 (fun y ↦ u y 1) x = partialDeriv 1 (fun y ↦ u y 2) x
 
+/-- Unfolding lemma for `IsBiplanarCRTripleOn`. -/
+theorem isBiplanarCRTripleOn_def (ϕ₁ ϕ₂ : ℝ → ℝ) (u : Vec3 → Vec3) (Ω : Set Vec3) :
+    IsBiplanarCRTripleOn ϕ₁ ϕ₂ u Ω ↔
+      ∀ x ∈ Ω,
+        ϕ₁ (x 1) * ϕ₂ (x 2) * (partialDeriv 0 (fun y ↦ u y 0) x -
+          partialDeriv 1 (fun y ↦ u y 1) x - partialDeriv 2 (fun y ↦ u y 2) x) -
+          (ϕ₂ (x 2) * deriv ϕ₁ (x 1) * u x 1 + ϕ₁ (x 1) * deriv ϕ₂ (x 2) * u x 2) = 0 ∧
+        partialDeriv 1 (fun y ↦ u y 0) x = -partialDeriv 0 (fun y ↦ u y 1) x ∧
+        partialDeriv 2 (fun y ↦ u y 0) x = -partialDeriv 0 (fun y ↦ u y 2) x ∧
+        partialDeriv 2 (fun y ↦ u y 1) x = partialDeriv 1 (fun y ↦ u y 2) x :=
+  by exact Iff.rfl
+
 /-- Expanded continuity PDE for a biplanar density $\phi(x_1, x_2) = \phi_1(x_1)\,\phi_2(x_2)$
 with exact cross factors $\phi_2(x_2)\phi_1'(x_1)\partial_1 h +
 \phi_1(x_1)\phi_2'(x_2)\partial_2 h$. -/
@@ -115,6 +127,15 @@ def IsBiplanarExpandedContinuityOn (ϕ₁ ϕ₂ : ℝ → ℝ) (h : Vec3 → ℝ
     ϕ₁ (x 1) * ϕ₂ (x 2) * (Δ h) x +
       ϕ₂ (x 2) * deriv ϕ₁ (x 1) * partialDeriv 1 h x +
       ϕ₁ (x 1) * deriv ϕ₂ (x 2) * partialDeriv 2 h x = 0
+
+/-- Unfolding lemma for `IsBiplanarExpandedContinuityOn`. -/
+theorem isBiplanarExpandedContinuityOn_def (ϕ₁ ϕ₂ : ℝ → ℝ) (h : Vec3 → ℝ) (Ω : Set Vec3) :
+    IsBiplanarExpandedContinuityOn ϕ₁ ϕ₂ h Ω ↔
+      ∀ x ∈ Ω,
+        ϕ₁ (x 1) * ϕ₂ (x 2) * (Δ h) x +
+          ϕ₂ (x 2) * deriv ϕ₁ (x 1) * partialDeriv 1 h x +
+          ϕ₁ (x 1) * deriv ϕ₂ (x 2) * partialDeriv 2 h x = 0 :=
+  by exact Iff.rfl
 
 private lemma contDiffAt_biplanarDensity {ϕ₁ ϕ₂ : ℝ → ℝ} {x : Vec3}
     (hϕ₁ : ContDiffAt ℝ 1 ϕ₁ (x 1)) (hϕ₂ : ContDiffAt ℝ 1 ϕ₂ (x 2)) :
@@ -363,9 +384,13 @@ theorem not_biplanar_unscaled_equations_always_hold :
 /-- Power-law biplanar density $\phi(x_1, x_2) = x_1^{-\alpha_1}\,x_2^{-\alpha_2}$. -/
 def biplanarPowerDensity (α₁ α₂ : ℝ) (x : Vec3) : ℝ := x 1 ^ (-α₁) * x 2 ^ (-α₂)
 
+/-- Unfolding lemma for `biplanarPowerDensity`. -/
+theorem biplanarPowerDensity_def (α₁ α₂ : ℝ) (x : Vec3) :
+    biplanarPowerDensity α₁ α₂ x = x 1 ^ (-α₁) * x 2 ^ (-α₂) := by rfl
+
 /-- Elliptic PDE with two singular coefficients:
 $\Delta h - \frac{\alpha_1}{x_1}\partial_1 h - \frac{\alpha_2}{x_2}\partial_2 h = 0$. -/
-def IsBihyperbolicPotentialOn (α₁ α₂ : ℝ) (h : Vec3 → ℝ) (Ω : Set Vec3) : Prop :=
+@[expose] def IsBihyperbolicPotentialOn (α₁ α₂ : ℝ) (h : Vec3 → ℝ) (Ω : Set Vec3) : Prop :=
   ∀ x ∈ Ω, (Δ h) x - (α₁ / x 1) * partialDeriv 1 h x - (α₂ / x 2) * partialDeriv 2 h x = 0
 
 /-- Simplified Cauchy–Riemann-type system for power-law biplanar media. -/
@@ -378,6 +403,18 @@ def IsBihyperbolicCRTripleOn (α₁ α₂ : ℝ) (u : Vec3 → Vec3) (Ω : Set V
     partialDeriv 2 (fun y ↦ u y 0) x = -partialDeriv 0 (fun y ↦ u y 2) x ∧
     partialDeriv 2 (fun y ↦ u y 1) x = partialDeriv 1 (fun y ↦ u y 2) x
 
+/-- Unfolding lemma for `IsBihyperbolicCRTripleOn`. -/
+theorem isBihyperbolicCRTripleOn_def (α₁ α₂ : ℝ) (u : Vec3 → Vec3) (Ω : Set Vec3) :
+    IsBihyperbolicCRTripleOn α₁ α₂ u Ω ↔
+      ∀ x ∈ Ω,
+        partialDeriv 0 (fun y ↦ u y 0) x - partialDeriv 1 (fun y ↦ u y 1) x -
+            partialDeriv 2 (fun y ↦ u y 2) x +
+          (α₁ / x 1) * u x 1 + (α₂ / x 2) * u x 2 = 0 ∧
+        partialDeriv 1 (fun y ↦ u y 0) x = -partialDeriv 0 (fun y ↦ u y 1) x ∧
+        partialDeriv 2 (fun y ↦ u y 0) x = -partialDeriv 0 (fun y ↦ u y 2) x ∧
+        partialDeriv 2 (fun y ↦ u y 1) x = partialDeriv 1 (fun y ↦ u y 2) x := by
+  exact Iff.rfl
+
 /-- Equivalence of the weighted potential system with `biplanarPowerDensity α₁ α₂` and the
 simplified bihyperbolic Cauchy–Riemann system on $\{x_1 > 0, x_2 > 0\}$. -/
 theorem isWeightedPotentialFieldOn_biplanarPowerDensity_iff (α₁ α₂ : ℝ) {V : Vec3 → Vec3}
@@ -386,7 +423,7 @@ theorem isWeightedPotentialFieldOn_biplanarPowerDensity_iff (α₁ α₂ : ℝ) 
     IsWeightedPotentialFieldOn (biplanarPowerDensity α₁ α₂) V Ω ↔
       IsBihyperbolicCRTripleOn α₁ α₂ (conjField3 V) Ω := by
   have hdens : biplanarPowerDensity α₁ α₂ =
-      biplanarDensity (fun t ↦ t ^ (-α₁)) (fun t ↦ t ^ (-α₂)) := rfl
+      biplanarDensity (fun t ↦ t ^ (-α₁)) (fun t ↦ t ^ (-α₂)) := by rfl
   rw [hdens, isWeightedPotentialFieldOn_biplanarDensity_iff hΩ
     (fun x hx ↦ Real.contDiffAt_rpow_const_of_ne (hpos x hx).1.ne')
     (fun x hx ↦ Real.contDiffAt_rpow_const_of_ne (hpos x hx).2.ne') hV]
@@ -421,7 +458,7 @@ theorem isBihyperbolicPotentialOn_iff_continuity (α₁ α₂ : ℝ) {h : Vec3 �
     IsContinuityPotentialOn (biplanarPowerDensity α₁ α₂) h Ω ↔
       IsBihyperbolicPotentialOn α₁ α₂ h Ω := by
   have hdens : biplanarPowerDensity α₁ α₂ =
-      biplanarDensity (fun t ↦ t ^ (-α₁)) (fun t ↦ t ^ (-α₂)) := rfl
+      biplanarDensity (fun t ↦ t ^ (-α₁)) (fun t ↦ t ^ (-α₂)) := by rfl
   rw [hdens, isContinuityPotentialOn_biplanarDensity_iff hΩ
     (fun x hx ↦ Real.contDiffAt_rpow_const_of_ne (hpos x hx).1.ne')
     (fun x hx ↦ Real.contDiffAt_rpow_const_of_ne (hpos x hx).2.ne') hh]
@@ -446,12 +483,16 @@ theorem isBihyperbolicPotentialOn_iff_continuity (α₁ α₂ : ℝ) {h : Vec3 �
 /-- An $(\alpha_1, \alpha_2)$-bihyperbolic harmonic potential in $\Lambda \subset \{x_1 > 0,
 x_2 > 0\}$: an exact $C^2$ solution of `IsBihyperbolicPotentialOn α₁ α₂ h Λ` with $\alpha_1,
 \alpha_2 > 0$ on a simply connected open domain $\Lambda \subset \{x_1 > 0, x_2 > 0\}$. -/
-def IsBihyperbolicHarmonicPotential (α₁ α₂ : ℝ) (h : Vec3 → ℝ) (Λ : Set Vec3) : Prop :=
+@[expose] def IsBihyperbolicHarmonicPotential (α₁ α₂ : ℝ) (h : Vec3 → ℝ) (Λ : Set Vec3) : Prop :=
   0 < α₁ ∧ 0 < α₂ ∧ IsOpen Λ ∧ IsSimplyConnected Λ ∧ (∀ x ∈ Λ, 0 < x 1 ∧ 0 < x 2) ∧
     ContDiffOn ℝ 2 h Λ ∧ IsBihyperbolicPotentialOn α₁ α₂ h Λ
 
 /-- The quarter-space $\{x \in \mathbb{R}^3 \mid 0 < x_1 \wedge 0 < x_2\}$. -/
 def bihyperbolicQuarterSpace : Set Vec3 := {x : Vec3 | 0 < x 1 ∧ 0 < x 2}
+
+/-- Unfolding lemma for `bihyperbolicQuarterSpace`. -/
+theorem bihyperbolicQuarterSpace_def :
+    bihyperbolicQuarterSpace = {x : Vec3 | 0 < x 1 ∧ 0 < x 2} := by rfl
 
 /-- The quarter-space `bihyperbolicQuarterSpace` is open, convex, nonempty, and simply
 connected. -/
@@ -478,7 +519,7 @@ theorem bihyperbolicQuarterSpace_props :
 /-! ### 3. Weinstein Equation and $\alpha_2$-Hyperbolic Potentials -/
 
 /-- Three-dimensional Weinstein equation $x_2 \Delta h - \alpha_2 \partial_2 h = 0$. -/
-def IsWeinsteinPotentialOn (α₂ : ℝ) (h : Vec3 → ℝ) (Ω : Set Vec3) : Prop :=
+@[expose] def IsWeinsteinPotentialOn (α₂ : ℝ) (h : Vec3 → ℝ) (Ω : Set Vec3) : Prop :=
   ∀ x ∈ Ω, x 2 * (Δ h) x - α₂ * partialDeriv 2 h x = 0
 
 /-- Exact equivalence between the Weinstein equation and `IsBihyperbolicPotentialOn 0 α₂ h Ω`
@@ -496,14 +537,14 @@ theorem isWeinsteinPotentialOn_iff_bihyperbolic_zero (α₂ : ℝ) (h : Vec3 →
 /-- An $\alpha_2$-hyperbolic harmonic potential in $\Lambda \subset \{x_2 > 0\}$: an exact $C^2$
 solution of the Weinstein equation with $\alpha_2 > 0$ on a simply connected open domain
 $\Lambda \subset \{x \in \mathbb{R}^3 \mid x_2 > 0\}$. -/
-def IsHyperbolicHarmonicPotential (α₂ : ℝ) (h : Vec3 → ℝ) (Λ : Set Vec3) : Prop :=
+@[expose] def IsHyperbolicHarmonicPotential (α₂ : ℝ) (h : Vec3 → ℝ) (Λ : Set Vec3) : Prop :=
   0 < α₂ ∧ IsOpen Λ ∧ IsSimplyConnected Λ ∧ (∀ x ∈ Λ, 0 < x 2) ∧
     ContDiffOn ℝ 2 h Λ ∧ IsWeinsteinPotentialOn α₂ h Λ
 
 /-- A $\beta$-modified harmonic function in $\Lambda \subset \{x_2 > 0\}$: an exact $C^2$ solution
 of the Weinstein equation with parameter $\alpha_2 = -\beta < 0$ (i.e. $x_2 \Delta h +
 \beta \partial_2 h = 0$ with $\beta > 0$). -/
-def IsModifiedHarmonicFunction (β : ℝ) (h : Vec3 → ℝ) (Λ : Set Vec3) : Prop :=
+@[expose] def IsModifiedHarmonicFunction (β : ℝ) (h : Vec3 → ℝ) (Λ : Set Vec3) : Prop :=
   0 < β ∧ IsOpen Λ ∧ IsSimplyConnected Λ ∧ (∀ x ∈ Λ, 0 < x 2) ∧
     ContDiffOn ℝ 2 h Λ ∧ IsWeinsteinPotentialOn (-β) h Λ
 
@@ -673,7 +714,7 @@ def cylToVec3 (x₀ ρ θ : ℝ) : Vec3 := vec3 x₀ (ρ * Real.cos θ) (ρ * Re
 /-- Unfolding lemma for `cylToVec3`. -/
 @[simp, grind =]
 theorem cylToVec3_apply (x₀ ρ θ : ℝ) :
-    cylToVec3 x₀ ρ θ = vec3 x₀ (ρ * Real.cos θ) (ρ * Real.sin θ) := rfl
+    cylToVec3 x₀ ρ θ = vec3 x₀ (ρ * Real.cos θ) (ρ * Real.sin θ) := by rfl
 
 private lemma vec3_hasDerivAt {f₀ f₁ f₂ : ℝ → ℝ} {d₀ d₁ d₂ t : ℝ}
     (hf₀ : HasDerivAt f₀ d₀ t) (hf₁ : HasDerivAt f₁ d₁ t) (hf₂ : HasDerivAt f₂ d₂ t) :

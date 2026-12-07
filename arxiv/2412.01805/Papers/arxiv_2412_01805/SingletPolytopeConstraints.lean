@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julia Liebert, Federico Castillo,
    Jean-Philippe Labbé, Tomasz Maciazek, Christian Schilling, "Solving one-body ensemble
-   N-representability problems with spin", arXiv:2412.01805 (v1),
-   https://arxiv.org/abs/2412.01805v1, DOI: https://doi.org/10.22331/q-2025-12-02-1921. Original
+   N-representability problems with spin", arXiv:2412.01805 (v2),
+   https://arxiv.org/abs/2412.01805v2, DOI: https://doi.org/10.22331/q-2025-12-02-1921. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,12 +32,12 @@ import Mathlib.Tactic.Ring
 
 Formalization of the singlet (`S = 0`) spectral polytope for `r = 3`, Figure 8, and the
 `S = 0, r = 3` majorization-inclusion counterexample and sharp repair from Section 4.4 and
-Appendix A.2 of Liebert–Castillo–Labbé–Maciazek–Schilling (`arXiv:2412.01805v1`), under standard
+Appendix A.2 of Liebert–Castillo–Labbé–Maciazek–Schilling (`arXiv:2412.01805v2`), under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). The `r = 2` polytope and shared helpers
 live in `SingletR2Constraints.lean`, and `r = 4` lives in `SingletR4Constraints.lean`.
 
-1. **Singlet `r = 3` (`Eqs. (35)–(36)`, Appendix A.2)**: `singletV3_1`–`singletV3_3`,
-   `generatingVertices_singlet_three`, `SatisfiesSingletR3Constraints`,
+1. **Singlet `r = 3` (`Eqs. (49)–(50)`, Appendix A.2)**: `singletV3_1`, `singletV3_2`,
+   `singletV33`, `generatingVertices_singlet_three`, `SatisfiesSingletR3Constraints`,
    `three_mul_prefixSum_add_eq`, `singlet_r3_vrep_iff_hrep` via the 3-cone dual ray
    decomposition, and `satisfiesSingletR3Constraints_zero_last_iff`.
 2. **Figure 8 witnesses and `S = 0, r = 3` inclusion repair**: `N = d = 4, S = 0` polytope
@@ -47,7 +47,7 @@ live in `SingletR2Constraints.lean`, and `r = 4` lives in `SingletR4Constraints.
 
 ## Main declarations
 
-* `Papers.arxiv_2412_01805.singletV3_1`, `singletV3_2`, `singletV3_3`,
+* `Papers.arxiv_2412_01805.singletV3_1`, `singletV3_2`, `singletV33`,
   `generatingVertices_singlet_three`, `SatisfiesSingletR3Constraints`,
   `three_mul_prefixSum_add_eq`, `singlet_r3_vrep_iff_hrep`,
   `satisfiesSingletR3Constraints_zero_last_iff`.
@@ -57,8 +57,8 @@ live in `SingletR2Constraints.lean`, and `r = 4` lives in `SingletR4Constraints.
 
 ## Source correspondence
 
-* `w-spin-v5quantum.tex` (`arXiv:2412.01805v1`), Section 4.4
-  (`\label{sec:singlet}`, Eqs. (35)–(36)), Figure 8 (`polytopes_S0_2.pdf`), and Appendix A.2.
+* `w-spin-v5quantum.tex` (`arXiv:2412.01805v2`), Section 4.4
+  (`w-spin-v5quantum.tex:557`, Eqs. (49)–(50)), Figure 8 (`polytopes_S0_2.pdf`), and Appendix A.2.
 
 ## Formalization Notes
 
@@ -133,26 +133,26 @@ theorem singletV3_2_apply (N d : ℕ) (w : Fin 3 → ℝ) (i : Fin d) :
 
 /-- Third generating vertex `(2,...,2, 1 + w 0 + w 1, 2 - w 1, 1 - w 0, 0,...)` of `Σ_{N,0}(w)`
 for `r = 3`. -/
-def singletV3_3 (N d : ℕ) (w : Fin 3 → ℝ) : Fin d → ℝ :=
+def singletV33 (N d : ℕ) (w : Fin 3 → ℝ) : Fin d → ℝ :=
   fun i ↦ if i.1 < N / 2 - 2 then 2
     else if i.1 = N / 2 - 2 then 1 + w 0 + w 1
     else if i.1 = N / 2 - 1 then 2 - w 1
     else if i.1 = N / 2 then 1 - w 0
     else 0
 
-/-- Definitional expansion of `singletV3_3`. -/
+/-- Definitional expansion of `singletV33`. -/
 theorem singletV3_3_def (N d : ℕ) (w : Fin 3 → ℝ) :
-    singletV3_3 N d w = fun i ↦ if i.1 < N / 2 - 2 then 2
+    singletV33 N d w = fun i ↦ if i.1 < N / 2 - 2 then 2
       else if i.1 = N / 2 - 2 then 1 + w 0 + w 1
       else if i.1 = N / 2 - 1 then 2 - w 1
       else if i.1 = N / 2 then 1 - w 0
       else 0 := by
-  delta singletV3_3; rfl
+  delta singletV33; rfl
 
-/-- Coordinate evaluation of `singletV3_3`. -/
+/-- Coordinate evaluation of `singletV33`. -/
 @[simp, grind =]
 theorem singletV3_3_apply (N d : ℕ) (w : Fin 3 → ℝ) (i : Fin d) :
-    singletV3_3 N d w i = if i.1 < N / 2 - 2 then 2
+    singletV33 N d w i = if i.1 < N / 2 - 2 then 2
       else if i.1 = N / 2 - 2 then 1 + w 0 + w 1
       else if i.1 = N / 2 - 1 then 2 - w 1
       else if i.1 = N / 2 then 1 - w 0
@@ -398,7 +398,7 @@ private lemma singletV3_2_eq_patchVec {N d : ℕ} (hN4 : 4 ≤ N) (w : Fin 3 →
         show i.1 ≠ N / 2 - 1 by omega, show i.1 ≠ N / 2 by omega])
 
 private lemma singletV3_3_eq_patchVec {N d : ℕ} (hN4 : 4 ≤ N) (w : Fin 3 → ℝ) :
-    singletV3_3 N d w = patchVec d (N / 2 - 2) 3 ![1 + w 0 + w 1, 2 - w 1, 1 - w 0] :=
+    singletV33 N d w = patchVec d (N / 2 - 2) 3 ![1 + w 0 + w 1, 2 - w 1, 1 - w 0] :=
   eq_patchVec_of_cases (fun i hi ↦ by simp [singletV3_3_apply, hi])
     (fun j i hij ↦ by
       fin_cases j <;> (dsimp at hij; simp only [singletV3_3_apply]
@@ -444,7 +444,7 @@ private lemma singletV3_2_eq_lineupVertex {N d : ℕ} (hN : Even N) (hN4 : 4 ≤
 
 private lemma singletV3_3_eq_lineupVertex {N d : ℕ} (hN : Even N) (hN4 : 4 ≤ N)
     (hd : N / 2 + 2 ≤ d) {w : Fin 3 → ℝ} (hsum : w 0 + w 1 + w 2 = 1) :
-    singletV3_3 N d w =
+    singletV33 N d w =
       lineupVertex w (singletLineup3 hN hN4 hd (singletState (cfgC2c N d hN hN4 (by omega))
         (cfgC2c_spin hN hN4 (by omega)).1 (cfgC2c_spin hN hN4 (by omega)).2)) := by
   rw [singletV3_3_eq_patchVec hN4]
@@ -462,10 +462,10 @@ private lemma singletV3_3_eq_lineupVertex {N d : ℕ} (hN : Even N) (hN4 : 4 ≤
 
 /-- **Singlet `r = 3` generating vertices**: under `Even N`, `4 ≤ N`, `N / 2 + 2 ≤ d`, and
 `w 0 + w 1 + w 2 = 1`, the generating vertices of `Σ_{N,0}(w)` are `singletV3_1`, `singletV3_2`,
-and `singletV3_3`. -/
+and `singletV33`. -/
 theorem generatingVertices_singlet_three {N d : ℕ} (hN : Even N) (hN4 : 4 ≤ N)
     (hd : N / 2 + 2 ≤ d) {w : Fin 3 → ℝ} (hsum : w 0 + w 1 + w 2 = 1) :
-    generatingVertices N 0 d 3 w = {singletV3_1 N d w, singletV3_2 N d w, singletV3_3 N d w} := by
+    generatingVertices N 0 d 3 w = {singletV3_1 N d w, singletV3_2 N d w, singletV33 N d w} := by
   ext v
   simp only [generatingVertices_def, Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff]
   refine ⟨?_, ?_⟩
@@ -595,7 +595,7 @@ private lemma singletV3_2_prefixSum {N d : ℕ} (hN : Even N) (hN4 : 4 ≤ N) (h
 
 private lemma singletV3_3_prefixSum {N d : ℕ} (hN : Even N) (hN4 : 4 ≤ N) (hd : N / 2 + 2 ≤ d)
     (w : Fin 3 → ℝ) (m : ℕ) :
-    TauCeti.prefixSum m (singletV3_3 N d w) =
+    TauCeti.prefixSum m (singletV33 N d w) =
       if m < N / 2 - 1 then 2 * (m : ℝ)
       else if m = N / 2 - 1 then (N : ℝ) - 3 + w 0 + w 1
       else if m = N / 2 then (N : ℝ) - 1 + w 0
@@ -637,9 +637,9 @@ private lemma singletV3_2_r3Sum {N d : ℕ} (hN : Even N) (hN4 : 4 ≤ N) (hd : 
 
 private lemma singletV3_3_r3Sum {N d : ℕ} (hN : Even N) (hN4 : 4 ≤ N) (hd : N / 2 + 2 ≤ d)
     (w : Fin 3 → ℝ) :
-    TauCeti.prefixSum (N / 2 - 1) (singletV3_3 N d w) +
-        TauCeti.prefixSum (N / 2) (singletV3_3 N d w) +
-        TauCeti.prefixSum (N / 2 + 1) (singletV3_3 N d w) =
+    TauCeti.prefixSum (N / 2 - 1) (singletV33 N d w) +
+        TauCeti.prefixSum (N / 2) (singletV33 N d w) +
+        TauCeti.prefixSum (N / 2 + 1) (singletV33 N d w) =
       3 * (N : ℝ) - 4 + 2 * w 0 + w 1 := by
   rw [singletV3_3_prefixSum hN hN4 hd w (N / 2 - 1),
     singletV3_3_prefixSum hN hN4 hd w (N / 2), singletV3_3_prefixSum hN hN4 hd w (N / 2 + 1)]
@@ -651,7 +651,7 @@ theorem singlet_r3_vrep_iff_hrep {N d : ℕ} (hN : Even N) (hN4 : 4 ≤ N) (hd :
     {w : Fin 3 → ℝ} (hw : Antitone w) (hw0 : ∀ J, 0 ≤ w J) (hsum : w 0 + w 1 + w 2 = 1)
     {lam : Fin d → ℝ} :
     lam ∈ spectralPolytopeVRep N 0 d 3 w ↔ SatisfiesSingletR3Constraints N d w lam := by
-  let V : Finset (Fin d → ℝ) := {singletV3_1 N d w, singletV3_2 N d w, singletV3_3 N d w}
+  let V : Finset (Fin d → ℝ) := {singletV3_1 N d w, singletV3_2 N d w, singletV33 N d w}
   have hVcoe : (V : Set (Fin d → ℝ)) = generatingVertices N 0 d 3 w := by
     rw [generatingVertices_singlet_three hN hN4 hd hsum]; simp [V]
   have hwsum' : ∑ J : Fin 3, w J = 1 := by simpa [Fin.sum_univ_three] using hsum
@@ -825,7 +825,7 @@ theorem singlet_r3_vrep_iff_hrep {N d : ℕ} (hN : Even N) (hN4 : 4 ≤ N) (hd :
         · simp only [Finset.mem_singleton] at hj; subst hj
           simp [r₂, j₂, hne12.symm, hne23]
         · rw [hr₂_eval, hr₂_eval, singletV3_2_r3Sum hN hN4 hd w]; linarith
-      · refine ⟨singletV3_3 N (d' + 1) w, by simp [V], ?_⟩
+      · refine ⟨singletV33 N (d' + 1) w, by simp [V], ?_⟩
         refine abel_sum_le_of_cone (by rw [hsum_dec, hVs _ (by simp [V])]) ?_
         simp_rw [prefixSum_castSucc_eq_sum_Iic]
         change ∑ j : Fin d', c j * _ ≤ ∑ j : Fin d', c j * _

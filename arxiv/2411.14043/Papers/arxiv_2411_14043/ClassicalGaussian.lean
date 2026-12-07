@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Giorgio Lo Giudice, Lorenzo Leone, Fedele
    Lizzi, "From classical probability densities to quantum states: quantization of Gaussians for
-   arbitrary orderings", arXiv:2411.14043 (v1), https://arxiv.org/abs/2411.14043. Original paper
+   arbitrary orderings", arXiv:2411.14043 (v2), https://arxiv.org/abs/2411.14043. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 /-!
 # Classical Phase-Space Densities, Gaussians, and Fourier Transforms
 
-This module formalizes the classical phase-space foundations for `arXiv:2411.14043v1`:
+This module formalizes the classical phase-space foundations for `arXiv:2411.14043v2`:
 1. Complex phase-space coordinates `phaseZ`, inverse `phaseZInv`, and Lebesgue Jacobian `2`.
 2. Integrable normalized classical probability densities `IsClassicalDensity`, second moments
    `HasFiniteSecondMoments`, convex decompositions, variances, shifts, and centering.

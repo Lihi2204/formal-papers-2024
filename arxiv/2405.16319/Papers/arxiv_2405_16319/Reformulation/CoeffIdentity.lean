@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Scott McCullough, Georgios Tsikalas, "The
    complete Pick property for pairs of kernels and Shimorin's factorization", arXiv:2405.16319,
-   https://arxiv.org/abs/2405.16319v2, DOI: https://doi.org/10.1112/jlms.70325. Original paper
+   https://arxiv.org/abs/2405.16319v3, DOI: https://doi.org/10.1112/jlms.70325. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,6 +14,7 @@ module
 public import Papers.arxiv_2405_16319.Caratheodory.MasterCert
 
 import Mathlib.Analysis.Calculus.FDeriv.Mul
+import Papers.arxiv_2405_16319.Caratheodory.Fourier
 import Papers.arxiv_2405_16319.HolomorphicDomains
 
 /-!
@@ -23,7 +24,7 @@ Formal reciprocal and quotient power-series coefficients, analytic positivity br
 iterated and masked monomial-subtraction sequences, the double-induction quotient-coefficient
 identity, and the bidirectional characterization of formal Shimorin certificates via iterated
 quotient nonnegativity for McCullough and Tsikalas, *"The complete Pick property for pairs of
-kernels and Shimorin's factorization"* (`arXiv:2405.16319v2`), proved under standard Lean axioms.
+kernels and Shimorin's factorization"* (`arXiv:2405.16319v3`), proved under standard Lean axioms.
 
 ## Main declarations
 * `invSeriesCoeff`, `sum_invSeriesCoeff_mul_eq_ite`, `divSeriesCoeff`, `sum_divSeriesCoeff_mul_eq`,
@@ -41,9 +42,9 @@ kernels and Shimorin's factorization"* (`arXiv:2405.16319v2`), proved under stan
 
 ## Source correspondence
 `The_complete_Pick_property_for_pairs_of_kernels_and_`
-`Shimorins_factorization.tex`: `\label{reform}`, `\eqref{maybeneg}`,
-`\eqref{fund}`, `\eqref{newnot}`, `\eqref{coeff}`, `\eqref{indstep}`, `\eqref{runout}`,
-`\eqref{secgoal}`, `\eqref{nicc}` (lines 2839–3029).
+`Shimorins_factorization.tex`: Section 9 (reform), Eq. (9.1) (maybeneg),
+Eq. (9.2) (fund), Eq. (9.3) (newnot), Eq. (9.4) (coeff), Eq. (9.5) (indstep), Eq. (9.6) (runout),
+Eq. (9.7) (secgoal), Eq. (9.8) (nicc) (lines 2839–3029).
 
 ## Formalization Notes
 None.
@@ -573,7 +574,7 @@ theorem iterSubSeqKernel_id (kc ℓc : ℕ → ℝ) (ℓ : ℂ → ℂ → ℂ) 
     rw [iterSubSeqKernel_succ, ih, id_eq, hdiv,
       Finset.sum_range_succ (fun k ↦ (ℓc k : ℂ) * (z * starRingEnd ℂ w) ^ k) (j + 1)]; ring
 
-/-- Masked subtraction sequence `ℓ_{[0, 1, ..., m]}` (`\eqref{newnot}`). -/
+/-- Masked subtraction sequence `ℓ_{[0, 1, ..., m]}` (Eq. (9.3) (newnot)). -/
 def maskedSubCoeff (kc ℓc aTilde : ℕ → ℝ) : ℕ → ℕ → ℝ
   | 0, n => if n = 0 then ℓc 0 - aTilde 0 * divSeriesCoeff ℓc kc 0 else ℓc n
   | m + 1, n => if n = m + 1 then maskedSubCoeff kc ℓc aTilde m n -
@@ -678,7 +679,8 @@ private lemma invSeriesCoeff_succ_mul_eq {kc : ℕ → ℝ} (hk0 : kc 0 = 1) (d 
     sub_mul, neg_mul, Finset.sum_mul, mul_comm (kc (d + 1)) x]
   congr 1; exact Finset.sum_congr rfl fun _ _ ↦ by ring
 
-/-- Double-induction quotient-coefficient identity `\eqref{coeff}`: for normalized `kc, ℓc : ℕ → ℝ`
+/-- Double-induction quotient-coefficient identity Eq. (9.4) (coeff): for normalized
+`kc, ℓc : ℕ → ℝ`
 (`kc 0 = 1`, `ℓc 0 = 1`), `aTilde r = 1 - a r`, `v 0 = a 0`, and
 `v (r + 1) = a (r + 1) * (ℓc (r + 1) - ∑ j ∈ range (r + 1), v j * kc (r + 1 - j))`, every `n : ℕ`
 satisfies `(ℓ_{[0, ..., n]} / k)_{n+1} = ℓ_{n+1} - ∑_{m=0}^n v_m * k_{n+1-m}`. -/
@@ -780,7 +782,7 @@ private lemma sum_erase_multiBox_finOne_eq_range (f g : (Fin 1 → ℕ) → ℝ)
       show ((fun _ : Fin 1 ↦ m) - u) = fun _ ↦ m - u 0 from funext fun r ↦ by fin_cases r; rfl]
 
 /-- Specialization of `divSeriesCoeff_maskedSubCoeff_succ_eq` to `auxSeq` on `Fin 1 → ℕ` (covering
-`\eqref{coeff}` for every choice-sequence zero-set `S`). -/
+Eq. (9.4) (coeff) for every choice-sequence zero-set `S`). -/
 theorem divSeriesCoeff_maskedSubCoeff_succ_eq_auxSeq {kc ℓc : ℕ → ℝ} (hk0 : kc 0 = 1)
     (hℓ0 : ℓc 0 = 1) (S : Set (Fin 1 → ℕ)) {aTilde : ℕ → ℝ}
     (haTilde : ∀ r, ((fun _ : Fin 1 ↦ r) ∈ S → aTilde r = 1) ∧
@@ -805,7 +807,7 @@ theorem divSeriesCoeff_maskedSubCoeff_succ_eq_auxSeq {kc ℓc : ℕ → ℝ} (hk
     · rw [auxSeq_ne_zero_of_notMem kc₁ ℓ₁ (fun h ↦ Nat.succ_ne_zero r (congrFun h 0)) hrS,
         ite_eq_right hrS, one_mul, sum_erase_multiBox_finOne_eq_range (auxSeq kc₁ ℓ₁ S) kc₁ (r + 1)]
 
-/-- Nonnegativity `\eqref{runout}` of `(ℓ_{[0, ..., n]} / k)_{n+1}` under
+/-- Nonnegativity Eq. (9.6) (runout) of `(ℓ_{[0, ..., n]} / k)_{n+1}` under
 `HasMatrixCompleteCaratheodory`. -/
 theorem divSeriesCoeff_maskedSubCoeff_succ_nonneg {kc ℓc : ℕ → ℝ} (hk_nn : ∀ n, 0 ≤ kc n)
     (hℓ_pos : ∀ n, 0 < ℓc n) (hk0 : kc 0 = 1) (hℓ0 : ℓc 0 = 1)

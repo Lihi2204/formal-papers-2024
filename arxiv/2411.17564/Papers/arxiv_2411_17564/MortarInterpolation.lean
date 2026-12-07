@@ -21,7 +21,7 @@ import TauCeti.MeasureTheory.Integral.Bochner.Basic
 # Tangential `C^{1,1}` Linear Interpolation Estimates Along a Zero-Measure Interface
 
 This module formalizes Lemma 11 (`\label{lem:interp_error_gamma}`) and the accompanying
-`1 / 30` sharp integral remark of Appendix B (`main.tex:1274–1319`) of `arXiv:2411.17564v1`
+`1 / 30` sharp integral remark of Appendix B (`main.tex:1274–1319`) of `arXiv:2411.17564v2`
 under standard Lean axioms:
 
 1. **1D `C^{1,1}` linear Lagrange interpolation remainder along `Γ`**:
@@ -39,7 +39,7 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2411.17564v1`): Appendix B
+* `main.tex` (`arXiv:2411.17564v2`): Appendix B
   (`\label{lem:interp_error_gamma}`, `\eqref{lem:interp_error_gamma_est1}`,
   `\eqref{lem:interp_error_gamma_est2}`, and `1 / 30` remark at `main.tex:1319`).
 

@@ -1,5 +1,7 @@
 # Disconnected Cliques in Derangement Graphs (`arXiv:2407.14155`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Sara Anderson, W. Riley Casper, Sam Fleyshman, and Matt Rathbun, *Disconnected Cliques in Derangement Graphs* (`arXiv:2407.14155`), based on the compiled source `s6proof.tex` (`1007` lines up to `\end{document}`).
 
 ## Source & Attribution

@@ -1,5 +1,7 @@
 # Implications in Pseudocomplemented and Stone Lattices (`arXiv:2401.05541`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of *Implications in pseudocomplemented and Stone lattices* by Ivan Chajda and Helmut Länger (`arXiv:2401.05541`).
 
 ## Formalization Notes
@@ -44,7 +46,7 @@ The notes below record the statement discrepancies identified in Ivan Chajda and
 - **Title**: *Implications in pseudocomplemented and Stone lattices*
 - **Author(s)**: Ivan Chajda, Helmut Länger
 - **Copyright**: Copyright © 2024 Ivan Chajda, Helmut Länger (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2401.05541 (`arXiv:2401.05541`); arXiv math.LO (2024)
+- **Source**: https://arxiv.org/abs/2401.05541 (`arXiv:2401.05541v1`); arXiv math.LO (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

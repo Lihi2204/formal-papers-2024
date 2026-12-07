@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Davide Lonigro, Fattah Sakuldee, Łukasz
    Cywiński, Dariusz Chruściński, Piotr Szańkowski, "Double or nothing: a Kolmogorov extension
-   theorem for multitime (bi)probabilities in quantum mechanics", arXiv:2402.01218 (v1),
+   theorem for multitime (bi)probabilities in quantum mechanics", arXiv:2402.01218 (v3),
    https://arxiv.org/abs/2402.01218, DOI: https://doi.org/10.22331/q-2024-08-27-1447. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -26,7 +26,7 @@ import TauCeti.Analysis.InnerProductSpace.UnitarilyInvariantSeminorm.Schatten
 This module formalizes the two-dimensional qubit dynamics and infinite-time non-convergence
 example from Section 4.1, together with the quantum comb matrix-inner-product representation,
 Schatten–Hölder estimate, and non-completely-positive bi-instrument formalism from Section 4.3 of
-Lonigro, Sakuldee, Cywiński, Chruściński, and Szańkowski (`arXiv:2402.01218v1`).
+Lonigro, Sakuldee, Cywiński, Chruściński, and Szańkowski (`arXiv:2402.01218v3`).
 
 ## Main declarations
 
@@ -56,7 +56,7 @@ Lonigro, Sakuldee, Cywiński, Chruściński, and Szańkowski (`arXiv:2402.01218v
 
 ## Source correspondence
 
-- Source paper: `arXiv:2402.01218v1` (`manuscript.tex`).
+- Source paper: `arXiv:2402.01218v3` (`manuscript.tex`).
 - `\label{sec:the_matter_of_time}` (lines 652–664): `QubitHilbert`, `qubitKetPlus`,
   `qubitKetMinus`, `qubitRhoPlus`, `qubitPauliZPVM`, `qubitPauliZOp`, `qubitPauliXCLM`,
   `qubitHamiltonian`, `unitaryPropagator_qubitHamiltonian`, `qubit_singleTime_biProb_plus`,

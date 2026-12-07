@@ -27,20 +27,20 @@ nominal identification (`Fact`).
 - `Papers.arxiv_2412_01484.IsHintikkaBranch`: open, rule-saturated branch predicate for
   $\mathscr{TC}'$ with `@_j ⊥ / ⊥`.
 - `Papers.arxiv_2412_01484.SimRel`, `Papers.arxiv_2412_01484.ApproxRel`: canonical branch
-  equivalence relations (`\eqref{rel::P}`, `\eqref{rel::N}`).
+  equivalence relations (`Eq. (P)`, `Eq. (N)` at `main.tex:584`).
 - `Papers.arxiv_2412_01484.sim_equivalence`, `Papers.arxiv_2412_01484.approx_equivalence`:
   equivalence proofs.
 - `Papers.arxiv_2412_01484.IsHintikkaBranch.objRepl_iff`,
-  `Papers.arxiv_2412_01484.IsHintikkaBranch.atNom_iff`: branch invariance (`Fact`).
+  `Papers.arxiv_2412_01484.IsHintikkaBranch.atNom_iff`: branch invariance (`Fact 1`).
 
 ## Source correspondence
 
-- `main.tex`:
-  `\label{prop::Equivalence}` and `Fact`.
+- `main.tex:576-627`:
+  Proposition 5 (`main.tex:590`) and `Fact 1` (`main.tex:621`).
 
 ## Formalization Notes
 
-- In `\label{subsect::Completeness}`, openness and saturation use `IsHintikkaBranch` for
+- In Section 4.2 (`main.tex:576`), openness and saturation use `IsHintikkaBranch` for
   $\mathscr{TC}'$ with `@_j ⊥ / ⊥` rather than cut-free $\mathscr{TC}$, which is incomplete even
   with `@_j ⊥ / ⊥` (see `Incompleteness.lean`).
 -/
@@ -162,7 +162,7 @@ structure IsHintikkaBranch (B : Set (Form Pred Cons Nom)) : Prop where
   replRule : ∀ {b₁ b₂ φ φ'}, φ ∈ B → .eq b₁ b₂ ∈ B →
     b₁ ∈ BranchObjAtoms B → b₂ ∈ BranchObjAtoms B → Form.IsObjRepl b₁ b₂ φ φ' → φ' ∈ B
 
-/-! ### Branch Equivalence Relations (`\label{prop::Equivalence}` and `Fact`) -/
+/-! ### Branch Equivalence Relations (Proposition 5 and `Fact 1`) -/
 
 /-- Object atoms (`FVAR ∪ CONS`) occurring on branch `B`. -/
 abbrev BranchObjAtom (B : Set (Form Pred Cons Nom)) : Type v :=
@@ -173,16 +173,16 @@ abbrev BranchNom (B : Set (Form Pred Cons Nom)) : Type w :=
   {j : Nom // j ∈ BranchNoms B}
 
 /-- Branch equality relation $\sim_{\mathfrak{B}}$ on $\mathsf{FVAR}_{\mathfrak{B}} \cup
-\mathsf{CONS}_{\mathfrak{B}}$ (`\eqref{rel::P}`). -/
+\mathsf{CONS}_{\mathfrak{B}}$ (`Eq. (P)`, `main.tex:584`). -/
 def SimRel (B : Set (Form Pred Cons Nom)) (b₁ b₂ : BranchObjAtom B) : Prop :=
   .eq b₁.1 b₂.1 ∈ B
 
 /-- Branch nominal co-designation relation $\approx_{\mathfrak{B}}$ on
-$\mathsf{NOM}_{\mathfrak{B}}$ (`\eqref{rel::N}`). -/
+$\mathsf{NOM}_{\mathfrak{B}}$ (`Eq. (N)`, `main.tex:584`). -/
 def ApproxRel (B : Set (Form Pred Cons Nom)) (j₁ j₂ : BranchNom B) : Prop :=
   .atNom j₁.1 (.tenseAtom (.nom j₂.1)) ∈ B
 
-/-- Proposition 1 (`\label{prop::Equivalence}`, part 1): $\sim_{\mathfrak{B}}$ is an
+/-- Proposition 5 (`main.tex:590`, part 1): $\sim_{\mathfrak{B}}$ is an
 equivalence relation on `BranchObjAtom B`. -/
 theorem sim_equivalence {B : Set (Form Pred Cons Nom)} (hB : IsHintikkaBranch B) :
     Equivalence (SimRel B) where
@@ -199,7 +199,7 @@ theorem sim_equivalence {B : Set (Form Pred Cons Nom)} (hB : IsHintikkaBranch B)
       .eq (.inl rfl) (.inr ⟨rfl, rfl⟩)
     exact hB.replRule h₁₂ h₂₃ b₂.2 b₃.2 hrepl
 
-/-- Proposition 1 (`\label{prop::Equivalence}`, part 2): $\approx_{\mathfrak{B}}$ is an
+/-- Proposition 5 (`main.tex:590`, part 2): $\approx_{\mathfrak{B}}$ is an
 equivalence relation on `BranchNom B`. -/
 theorem approx_equivalence {B : Set (Form Pred Cons Nom)} (hB : IsHintikkaBranch B) :
     Equivalence (ApproxRel B) where
@@ -229,11 +229,11 @@ lemma approxRel_iff {B : Set (Form Pred Cons Nom)} {j₁ j₂ : BranchNom B} :
 
 lemma simSetoid_iff {B : Set (Form Pred Cons Nom)} (hB : IsHintikkaBranch B)
     {b₁ b₂ : BranchObjAtom B} :
-    (simSetoid hB) b₁ b₂ ↔ .eq b₁.1 b₂.1 ∈ B := Iff.rfl
+    (simSetoid hB) b₁ b₂ ↔ .eq b₁.1 b₂.1 ∈ B := by rfl
 
 lemma approxSetoid_iff {B : Set (Form Pred Cons Nom)} (hB : IsHintikkaBranch B)
     {j₁ j₂ : BranchNom B} :
-    (approxSetoid hB) j₁ j₂ ↔ .atNom j₁.1 (.tenseAtom (.nom j₂.1)) ∈ B := Iff.rfl
+    (approxSetoid hB) j₁ j₂ ↔ .atNom j₁.1 (.tenseAtom (.nom j₂.1)) ∈ B := by rfl
 
 lemma quotient_sim_eq_iff {B : Set (Form Pred Cons Nom)} (hB : IsHintikkaBranch B)
     (b₁ b₂ : BranchObjAtom B) :

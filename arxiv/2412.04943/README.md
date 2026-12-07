@@ -1,13 +1,15 @@
 # Individually Fair $k$-Center in Subquadratic Time (`arXiv:2412.04943`)
 
-Lean 4 (`v4.36.0`) formalization of all definitions, algorithms, claims, lemmas, theorems, and remarks in *"A Subquadratic Time Approximation Algorithm for Individually Fair k-Center"* (`arXiv:2412.04943v1`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 (`v4.36.0`) formalization of all definitions, algorithms, claims, lemmas, theorems, and remarks in *"A Subquadratic Time Approximation Algorithm for Individually Fair k-Center"* (`arXiv:2412.04943v2`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`.
 
 ## Source & Attribution
 
 - **Title**: *A Subquadratic Time Approximation Algorithm for Individually Fair k-Center*
 - **Author(s)**: Matthijs Ebbens, Nicole Funk, Jan Höckendorff, Christian Sohler, Vera Weil
 - **Copyright**: Copyright © 2024 Matthijs Ebbens, Nicole Funk, Jan Höckendorff, Christian Sohler, Vera Weil (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2412.04943 (`arXiv:2412.04943v1`)
+- **Source**: https://arxiv.org/abs/2412.04943 (`arXiv:2412.04943v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

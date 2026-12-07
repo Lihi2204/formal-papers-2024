@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrea De Domenico, Ali Farjami, Krishna
    Manoorkar, Alessandra Palmigiano, Mattia Panettiere, Xiaolong Wang, "Obligations and
-   permissions, algebraically", arXiv:2403.03148 (v1), https://arxiv.org/abs/2403.03148. Original
+   permissions, algebraically", arXiv:2403.03148 (v2), https://arxiv.org/abs/2403.03148. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import PaperLib.ModelTheory.UniversalAlgebra.Variety
 # Selfextensional Logics, Generalized Models, and Logics with Disjunction
 
 This module formalizes Section 2.1 of *Obligations and permissions, algebraically*
-(`arXiv:2403.03148v1`), working over canonical term algebras `L.Term P`, consequence relations
+(`arXiv:2403.03148v2`), working over canonical term algebras `L.Term P`, consequence relations
 `MatrixLogic.SetFmlaRelation L P`, congruences `FirstOrder.Language.Congruence`, and equational
 varieties `FirstOrder.Language.classHSP` from `PaperLib`.
 
@@ -43,7 +43,7 @@ varieties `FirstOrder.Language.classHSP` from `PaperLib`.
 
 ## Source correspondence
 
-- `manuscript.tex` (`arXiv:2403.03148v1`), Section 2.1
+- `manuscript.tex` (`arXiv:2403.03148v2`), Section 2.1
   (`ssec:selfextensional`): consequence relations, selfextensionality, generalized models, Frege
   relations, `Alg(L) ⊆ K_L`, connective properties, and Lemma 2.1 (`lemma:antitonicity of neg`).
 

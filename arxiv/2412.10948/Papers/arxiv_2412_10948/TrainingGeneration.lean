@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Justin Le,
-   "Generative Modeling with Diffusion", arXiv:2412.10948 (v1),
+   "Generative Modeling with Diffusion", arXiv:2412.10948 (v2),
    https://arxiv.org/abs/2412.10948. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -23,7 +23,7 @@ import PaperLib.Optimization.NonlinearProgramming.MeritFunction
 # Diffusion Model Parameterizations, MSE Training, and Reverse Generation
 
 This module formalizes Section 3 (`\label{training_section}`) of Justin Le,
-*"Generative Modeling with Diffusion"*, `arXiv:2412.10948v1`, covering alternative posterior-mean
+*"Generative Modeling with Diffusion"*, `arXiv:2412.10948v2`, covering alternative posterior-mean
 parameterizations, forward trajectory simulation and mean-square error (MSE) training
 (Algorithm 1), and reverse diffusion sample generation (Algorithm 2).
 
@@ -64,7 +64,7 @@ parameterizations, forward trajectory simulation and mean-square error (MSE) tra
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2412.10948v1`):
+Corresponds to `main.tex` (`arXiv:2412.10948v2`):
 * Section 3.1 (`\eqref{x_0_with_eps}`, `\eqref{mu_with_eps}`, `\eqref{mu_theta_with_x0}`,
   `\eqref{mu_theta_with_eps}`): noise inversion and equivalent posterior-mean parameterizations.
 * Section 3.2 (`\label{sec:train}`, Algorithm 1 `\label{training_algo}`, `\eqref{eps_0_exact}`,

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marietta Galea, John Baptist Gauci, "The
    minimum orientable genus of the repeated Cartesian product of graphs", arXiv:2405.05368,
-   https://arxiv.org/abs/2405.05368v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2405.05368v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 Formalization of White's quadrilateral embedding theorem for repeated Cartesian products of paths
 and the resulting orientable genus formula for hypercubes $Q_n$ for Marietta Galea and John Baptist
 Gauci, *"The minimum orientable genus of the repeated Cartesian product of graphs"*
-(`arXiv:2405.05368v1`, `GaleaGauci-final-arxiv.tex`):
+(`arXiv:2405.05368v2`, `GaleaGauci-final-arxiv.tex`):
 
 1. **Base 3-path quadrilateral embedding**
    (`exists_isQuadRotation_three_vertexExact_tripleEvenPath`): explicit 6-slot quadrilateral
@@ -66,7 +66,7 @@ Gauci, *"The minimum orientable genus of the repeated Cartesian product of graph
   `SimpleGraph.hypercubeGraph n` and `repCube n 1`, quadrilateral embedding, and orientable genus
   formula for `2 ≤ n`.
 
-## Source correspondence (`arXiv:2405.05368v1`, `GaleaGauci-final-arxiv.tex`)
+## Source correspondence (`arXiv:2405.05368v2`, `GaleaGauci-final-arxiv.tex`)
 
 * Section 1 Remark (ii)–(iii) (L174–176): `hypercube`, `hypercubeIsoHypercubeGraph`,
   `repCubeOneIsoHypercube`, `graphGenus_hypercube`, `graphGenus_hypercube_nat`,

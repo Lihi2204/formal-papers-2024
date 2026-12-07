@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Houssem Sifaou, Osvaldo Simeone,
    "Semi-Supervised Learning via Cross-Prediction-Powered Inference for Wireless Systems",
-   arXiv:2405.15415 (v1), https://arxiv.org/abs/2405.15415v1. Original paper copyright (c) 2024
+   arXiv:2405.15415 (v2), https://arxiv.org/abs/2405.15415v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,7 +26,7 @@ This module formalizes the global minimizer predicates, mean squared error (MSE)
 average predictor, asymptotic sandwich covariance matrices, closed-form optimal tuning parameter
 (general and scalar mean-estimation specialization), and `[0, 1]` clipping optimality from
 Sections II–IV of Sifaou and Simeone, *Semi-Supervised Learning via Cross-Prediction-Powered
-Inference for Wireless Systems* (`arXiv:2405.15415v1`), in Lean under standard Lean axioms.
+Inference for Wireless Systems* (`arXiv:2405.15415v2`), in Lean under standard Lean axioms.
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ Inference for Wireless Systems* (`arXiv:2405.15415v1`), in Lean under standard L
 
 ## Source correspondence
 
-From `arxiv_version.tex` (`arXiv:2405.15415v1`):
+From `arxiv_version.tex` (`arXiv:2405.15415v2`):
 
 * Sections II–III & IV-A (`\eqref{estimand}`, `\eqref{classic}`, `\eqref{SS_est}`, `\eqref{ppi}`,
   `\eqref{tppi}`, `\eqref{cp}`, `\eqref{tcp}`, `\eqref{lam_star}`): `IsPopulationMinimizer`,

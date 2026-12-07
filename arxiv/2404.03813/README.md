@@ -1,5 +1,7 @@
 # Agnostic Tomography of Stabilizer Product States (`arXiv:2404.03813`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Agnostic Tomography of Stabilizer Product States*
@@ -24,7 +26,6 @@ This package formalizes every compiled definition, fact, lemma, algorithm, theor
 - `Papers/arxiv_2404_03813/BellDifference.lean` — Pure- and mixed-state Pauli/Weyl distributions, 4-copy projective Bell difference POVM, pure/mixed agreement, and Lemmas 3.1, 3.2, A.1, A.2, A.3.
 - `Papers/arxiv_2404_03813/Algorithm.lean` — Agnostic tomography (Definition 1.1), Lemma 3.3, Algorithm 1 (`stabilizerProductAlg`), Lemma 3.4, Theorem 3.5, Corollary A.4, and unpromised proper agnostic tomography.
 - `Papers/arxiv_2404_03813/Complexity.lean` — Section 3.2 time and sample complexity bounds, Theorem 1.2 (`main_theorem`), the 2-qubit GHZ example (`main.tex:280`), and joint non-vacuity witnesses on a strictly mixed noisy GHZ state.
-- `Papers/arxiv_2404_03813.lean` — Root entry point re-exporting all submodules.
 
 ## Formalized Results
 
@@ -41,7 +42,7 @@ This package formalizes every compiled definition, fact, lemma, algorithm, theor
 | Lemma 3.1 (`fact:q-psi-trivial-upper`, `main.tex:623-633`) | `bellDiffDistPure_le_inv_two_pow` |
 | Lemma 3.2 (`lem:fidelity_q`, `main.tex:637-661`) | `sum_bellDiffDistPure_stab_ge` |
 | Lemma 3.3 (`lem:sampling_conditional`, `main.tex:665-705`) | `sampling_conditional_of_bounds`, `sampling_conditional`, `sampling_conditional_mixed` |
-| Kaas–Buhrman median bound (`main.tex:726`) | `binomial_ge_floor_mean_ge_half`, `iid_count_ge_floor_ge_half` |
+| Kaas–Buhrman median bound (`main.tex:740`) | `binomial_ge_floor_mean_ge_half`, `iid_count_ge_floor_ge_half` |
 | Lemma 3.4 (`lem:inner_succeeds_1/4`, `main.tex:734-745`) | `inner_succeeds_quarter_of_bounds`, `inner_succeeds_quarter`, `inner_succeeds_quarter_mixed` |
 | Theorem 3.5 (`thm:alg-correctness`, `main.tex:749-786`) | `alg_correctness_pure`, `isProperAgnosticTomography_stabilizerProductAlg` |
 | Section 3.2 Time Complexity (`main.tex:788-836`) | `algGroupBudget`, `algSampleComplexity`, `algRuntime`, `choose_mClique_k_le`, `algGroupBudget_quasipoly`, `runtime_quasipoly_with_promise`, `runtime_quasipoly_bounded_tau` |
@@ -49,3 +50,9 @@ This package formalizes every compiled definition, fact, lemma, algorithm, theor
 | Lemma A.2 (`fact:q-pho-trivial-upper-mixed`, `main.tex:952-969`) | `bellDiffDistMixed_le_purity_div` |
 | Lemma A.3 (`lem:fidelity_q_mixed`, `main.tex:978-1025`) | `sum_bellDiffDistMixed_stab_ge` |
 | Corollary A.4 (`main.tex:1029-1035`) | `alg_correctness_mixed`, `witness_alg_correctness_mixed` |
+
+## Formalization Notes
+
+- **Pure-state normalization in `IsAgnosticTomography` (`Papers/arxiv_2404_03813/Algorithm.lean`)**: Consistent with Definition 1.1 (`main.tex:255-262`), `IsAgnosticTomography` requires the output vector `decode d` in the success event to have unit norm (`‖decode d‖ = 1`), preventing unnormalized vectors from inflating `⟨decode d|ρ|decode d⟩`.
+- **Boundary hypotheses in `main_theorem` (`Papers/arxiv_2404_03813/Complexity.lean`)**: `main_theorem` states the asymptotic runtime bound `n^{C (1 + log(1/ε))} (log(1/δ))^2` for `n ≥ 2` and `0 < δ ≤ 1/2` to avoid `1^x = 1` and `log(1) = 0` degeneracies, while unpromised proper agnostic tomography correctness (`isProperAgnosticTomography_stabilizerProductAlg`) holds for all `n ≥ 1` and `0 < δ < 1`.
+- **Symbolic resource model (`Papers/arxiv_2404_03813/Complexity.lean`)**: Sample and time complexity bounds (`algSampleComplexity`, `algRuntime`) formalize the Section 3.2 resource formulas (`main.tex:791-807`), including the `4 m_outer m_clique` Bell-sampling cost and `O(n k^2)` clique-checking overhead alongside `S`-basis estimation.

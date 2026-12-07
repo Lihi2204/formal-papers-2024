@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Peter Bouwknegt, Shane Chern, Bolin Han,
-   "q-Identities for parafermion theories", arXiv:2403.03464 (v1),
+   "q-Identities for parafermion theories", arXiv:2403.03464 (v2),
    https://arxiv.org/abs/2403.03464. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.NumberTheory.ModularForms.DedekindEta.Basic
 This module defines the shared functions, statistical interaction matrices, universal chiral
 partition functions (UCPFs), parafermionic character formulas, and lattice orbifold characters
 used throughout the formalization of Bouwknegt, Chern, and Han,
-*"q-Identities for parafermion theories"* (`arXiv:2403.03464v1`).
+*"q-Identities for parafermion theories"* (`arXiv:2403.03464v2`).
 
 ## Main declarations
 
@@ -548,7 +548,7 @@ lemma bSl4_2000_0101_def (τ : ℂ) :
         ((ModularForm.eta τ) ^ 3 * ModularForm.eta (3 * τ)) := rfl
 
 /-- Character $b^{0101}_{2000}(\tau) = b^{0101}_{0020}(\tau)$ of
-$\mathrm{PF}_2(\mathfrak{sl}_4)$ (printed with subscript $0002$ in `arXiv:2403.03464v1`; see
+$\mathrm{PF}_2(\mathfrak{sl}_4)$ (printed with subscript $0002$ in `arXiv:2403.03464v2`; see
 `README.md` under `## Formalization Notes`). -/
 noncomputable def bSl4_0101_2000 (τ : ℂ) : ℂ :=
   3 * (ModularForm.eta (6 * τ)) ^ 3 / ((ModularForm.eta τ) ^ 2 * ModularForm.eta (2 * τ))

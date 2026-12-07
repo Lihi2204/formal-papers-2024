@@ -19,12 +19,12 @@ public import Papers.arxiv_2411_00893.SignalModel
 /-!
 # Blind ToF Imaging Algorithm, Random-Phase Initialization, and Recovery Guarantees
 
-Formalization of Algorithm 1 (`alg:sparse recovery`, `SBD.tex:653-675`), random-phase kernel
-initialization `\eqref{eq:ini}` (`SBD.tex:686-690`), stopping criterion
-`\eqref{eq:stopping criterion}` (`SBD.tex:691-696`), physical depth-delay conversion
-(`SBD.tex:226, 858`), and noiseless fixed-point recovery for `arXiv:2411.00893v1` (Ruiming Guo
-and Ayush Bhandari, *Blind Time-of-Flight Imaging: Sparse Deconvolution on the Continuum with
-Unknown Kernels*), using standard Lean axioms only (`propext`, `Classical.choice`, `Quot.sound`).
+Formalization of Algorithm 1 (`SBD.tex:653-675`), random-phase kernel initialization Eq. (4.19)
+(`SBD.tex:686-690`), stopping criterion Eq. (4.20) (`SBD.tex:691-696`), physical depth-delay
+conversion (`SBD.tex:226, 858`), and noiseless fixed-point recovery for `arXiv:2411.00893v1`
+(Ruiming Guo and Ayush Bhandari, *Blind Time-of-Flight Imaging: Sparse Deconvolution on the
+Continuum with Unknown Kernels*), using standard Lean axioms only
+(`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
 
@@ -38,9 +38,11 @@ Unknown Kernels*), using standard Lean axioms only (`propext`, `Classical.choice
 3. **Stopping criterion & Algorithm 1 (`SBD.tex:653-675, 691-696`)**:
    `stoppingCriterion_iff_sq`, `stoppingCriterion_iff_mse`, `stoppingCriterion_mono`,
    `stoppingCriterion_zero_iff`, `polyOfVec`, `vecOfPoly`, `evalRatioVec`, `extractDelays`,
-   `extractAmplitudes`, `reconstructSpikeSignal`, `p1KktUpdate`, `BlindToFState`,
-   `initBlindToFState`, `runP1Inner`, `p2OuterStep`, `runBlindToFOp`, `runBlindToF`,
-   `runP1Inner_terminated_spec`, `p2OuterStep_descent`, `runBlindToFOp_terminated_spec`,
+   `extractAmplitudes`, `reconstructSpikeSignal`, `HasValidPronyRoots`,
+   `extractAndReconstructSpike`, `p1ExtractSpikeStep`, `p1KktUpdate`, `BlindToFState`,
+   `initBlindToFState`, `runP1Inner`, `p2OuterStep`, `runBlindToFOpFrom`, `runBlindToFOp`,
+   `runBlindToF`, `runP1Inner_terminated_spec`, `p2OuterStep_descent`,
+   `runBlindToFOpFrom_terminated_spec`, `runBlindToFOp_terminated_spec`,
    `runBlindToF_terminated_spec`, `runBlindToF_terminates_after_p2`.
 4. **Circulant invertibility & noiseless recovery**: `isUnit_circulant_of_dftVec_ne_zero`,
    `extractParams_eq_true`, `demodulated_signal_model_eq`,
@@ -94,7 +96,7 @@ theorem depthSeparation_eq_abs_sub {c : ℝ} (hc : 0 ≤ c) (τ₁ τ₂ : ℝ) 
   have h1 : c * τ₁ / 2 - c * τ₂ / 2 = (c / 2) * (τ₁ - τ₂) := by ring
   rw [h1, abs_mul, abs_of_nonneg (by positivity : 0 ≤ c / 2)]; ring
 
-/-! ### 2. DFT Plancherel identity and random-phase kernel initialization (`\eqref{eq:ini}`) -/
+/-! ### 2. DFT Plancherel identity and random-phase kernel initialization (Eq. (4.19)) -/
 
 private lemma xi_add' (N : ℕ) (a b : ℤ) : xi N (a + b) = xi N a * xi N b := by
   rw [xi_def, xi_def, xi_def, ← Complex.exp_add]; congr 1; push_cast; ring
@@ -169,7 +171,7 @@ theorem sum_norm_sq_dftVec {N : ℕ} (hN : 0 < N) (f : Fin N → ℂ) :
     rw [Pi.smul_apply, smul_eq_mul]; ring
   exact Complex.ofReal_injective hsumC
 
-/-- Complex random-phase initialization vector prior to taking the real part in `\eqref{eq:ini}`:
+/-- Complex random-phase initialization vector prior to taking the real part in Eq. (4.19):
 $\mathbf{V}_N^N \mathrm{diag}(e^{i\mathbf{w}}) \mathbf{W}_N^N \mathbf{g}$. -/
 noncomputable def initKernelComplex {N : ℕ} (w : Fin N → ℝ) (g : Fin N → ℂ) : Fin N → ℂ :=
   vMat N N *ᵥ ((Matrix.diagonal fun k ↦ Complex.exp (Complex.I * (w k : ℂ))) *ᵥ (wMat N N *ᵥ g))
@@ -274,7 +276,7 @@ private lemma xi_mul_conjFreqIndex {N : ℕ} (hN : 0 < N) (n k : Fin N) :
   exact dvd_mul_of_dvd_right hdvd _
 
 /-- Hermitian phase symmetry preserves real-valuedness and exact Euclidean energy under
-random-phase kernel initialization `\eqref{eq:ini}`. -/
+random-phase kernel initialization Eq. (4.19). -/
 theorem initKernelEstimate_hermitian_phase {N : ℕ} (hN : 0 < N) (w : Fin N → ℝ)
     (g : Fin N → ℂ) (hreal : ∀ n : Fin N, (g n).im = 0)
     (hw : ∀ k : Fin N,
@@ -332,7 +334,7 @@ theorem initKernelEstimate_hermitian_phase {N : ℕ} (hN : 0 < N) (w : Fin N →
     conv_lhs => rw [hz, Complex.norm_real, Real.norm_eq_abs]
   rw [hnorm, sq_abs]
 
-/-! ### 3. Stopping criterion and Algorithm 1 (`alg:sparse recovery`) -/
+/-! ### 3. Stopping criterion and Algorithm 1 (`SBD.tex:653-675`) -/
 
 /-- Equivalence between `stoppingCriterion g φ d σ` and `0 ≤ σ ∧ globalObjective g φ d ≤ σ ^ 2`.
 -/
@@ -412,7 +414,7 @@ theorem evalRatioVec_def {N K : ℕ} (p : Fin K → ℂ) (q : Fin (K + 1) → �
     evalRatioVec p q = fun n : Fin N ↦ evalPolyVec p (xi N n.val) / evalPolyVec q (xi N n.val) := by
   unfold evalRatioVec; rfl
 
-/-- Delay extraction `\eqref{eq:parameter estimates}` via `delayFromNode` from nodes `u`. -/
+/-- Delay extraction Eq. (4.12) via `delayFromNode` from nodes `u`. -/
 noncomputable def extractDelays (τ : ℝ) {K : ℕ} (u : Fin K → ℂ) : Fin K → ℝ :=
   fun k ↦ delayFromNode τ (u k)
 
@@ -420,7 +422,7 @@ theorem extractDelays_def (τ : ℝ) {K : ℕ} (u : Fin K → ℂ) :
     extractDelays τ u = fun k ↦ delayFromNode τ (u k) := by
   unfold extractDelays; rfl
 
-/-- Amplitude extraction `\eqref{eq:parameter estimates}` via `residueAmplitude` from `(p, q)`
+/-- Amplitude extraction Eq. (4.12) via `residueAmplitude` from `(p, q)`
 and nodes `u`. -/
 noncomputable def extractAmplitudes (N : ℕ) {K : ℕ} (p : Fin K → ℂ) (q : Fin (K + 1) → ℂ)
     (u : Fin K → ℂ) : Fin K → ℂ :=
@@ -432,8 +434,8 @@ theorem extractAmplitudes_def (N : ℕ) {K : ℕ} (p : Fin K → ℂ) (q : Fin (
       fun k ↦ residueAmplitude N (polyOfVec p) (polyOfVec q) (u k) := by
   unfold extractAmplitudes; rfl
 
-/-- Sparse spike-signal reconstruction (`SBD.tex:581`) via `\eqref{eq:parameter estimates}` and
-`\eqref{eq:circ model}`. -/
+/-- Sparse spike-signal reconstruction (`SBD.tex:581`) via Eq. (4.12) and
+Eq. (4.1). -/
 noncomputable def reconstructSpikeSignal (N : ℕ) {K : ℕ} (τ : ℝ) (p : Fin K → ℂ)
     (q : Fin (K + 1) → ℂ) (u : Fin K → ℂ) : Fin N → ℂ :=
   rationalSpikeModel N (extractAmplitudes N p q u) (pronyNodes τ (extractDelays τ u))
@@ -444,7 +446,7 @@ theorem reconstructSpikeSignal_def (N : ℕ) {K : ℕ} (τ : ℝ) (p : Fin K →
       rationalSpikeModel N (extractAmplitudes N p q u) (pronyNodes τ (extractDelays τ u)) := by
   unfold reconstructSpikeSignal; rfl
 
-/-- Single inner KKT update `\eqref{eq:optimal solution}` of sub-problem P1. -/
+/-- Single inner KKT update Eq. (4.17) of sub-problem P1. -/
 noncomputable def p1KktUpdate {N K : ℕ} (φ g : Fin N → ℂ) (q0 qj : Fin (K + 1) → ℂ) :
     (Fin (K + 1) → ℂ) × (Fin K → ℂ) :=
   let d0 := p1InitialEstimate φ g
@@ -462,20 +464,9 @@ theorem p1KktUpdate_def {N K : ℕ} (φ g : Fin N → ℂ) (q0 qj : Fin (K + 1) 
       (sol ∘ Sum.inl ∘ Sum.inl, sol ∘ Sum.inl ∘ Sum.inr) := by
   unfold p1KktUpdate; rfl
 
-/-- State record for Algorithm 1 (`alg:sparse recovery`, `SBD.tex:653-675`). -/
-structure BlindToFState (N K : ℕ) where
-  /-- Current kernel estimate $\boldsymbol{\varphi}$. -/
-  phi : Fin N → ℂ
-  /-- Current rational spike-sequence estimate $\mathbf{d}$. -/
-  d : Fin N → ℂ
-  /-- Current denominator polynomial coefficients $\mathbf{q}$. -/
-  q : Fin (K + 1) → ℂ
-  /-- Current numerator polynomial coefficients $\mathbf{p}$. -/
-  p : Fin K → ℂ
-  /-- Whether `\eqref{eq:stopping criterion}` has triggered early termination. -/
-  terminated : Bool
+/-! ### Initial state and loops for Algorithm 1 -/
 
-/-- Initial state for Algorithm 1 using the random-phase kernel initialization `\eqref{eq:ini}`
+/-- Initial state for Algorithm 1 using the random-phase kernel initialization Eq. (4.19)
 and initial P1 deconvolution estimate `p1InitialEstimate`. -/
 noncomputable def initBlindToFState {N K : ℕ} (w : Fin N → ℝ) (g : Fin N → ℂ)
     (q0 : Fin (K + 1) → ℂ) (p0 : Fin K → ℂ) : BlindToFState N K :=
@@ -526,7 +517,7 @@ theorem runP1Inner_succ {N K : ℕ} (g : Fin N → ℂ) (q0 : Fin (K + 1) → �
         runP1Inner g q0 σ j { st with d := d', q := qp.1, p := qp.2, terminated := term } := by
   conv_lhs => unfold runP1Inner
 
-/-- Outer P2 kernel update (`\eqref{eq:opt phi}`) with stopping criterion check (lines 11-14 of
+/-- Outer P2 kernel update Eq. (4.18) with stopping criterion check (lines 11-14 of
 Algorithm 1). -/
 noncomputable def p2OuterStep {N K : ℕ} (g : Fin N → ℂ) (σ : ℝ) (st : BlindToFState N K) :
     BlindToFState N K :=
@@ -546,42 +537,183 @@ theorem p2OuterStep_def {N K : ℕ} (g : Fin N → ℂ) (σ : ℝ) (st : BlindTo
         { st with phi := phi', terminated := term } := by
   unfold p2OuterStep; rfl
 
-/-- Outer alternating-minimization loop (lines 2-15 of Algorithm 1). -/
-noncomputable def runBlindToFOp {N K : ℕ} (g : Fin N → ℂ) (q0 : Fin (K + 1) → ℂ) (σ : ℝ)
-    (jmax : ℕ) : ℕ → BlindToFState N K → BlindToFState N K
-  | 0 => fun st ↦ st
-  | l + 1 => fun st ↦
+/-- Predicate asserting that `u : Fin K → ℂ` is a nonvanishing injective tuple of reciprocal
+roots of `polyOfVec q` whose extracted delays lie in `[0, τ)` with non-grid-resonant
+denominators `1 - pronyNodes τ (extractDelays τ u) k * xi N n.val ≠ 0`. -/
+def HasValidPronyRoots (N : ℕ) {K : ℕ} (τ : ℝ) (q : Fin (K + 1) → ℂ)
+    (u : Fin K → ℂ) : Prop :=
+  (∀ k : Fin K, u k ≠ 0) ∧
+    Function.Injective u ∧
+    (∀ z : ℂ, (polyOfVec q).IsRoot z ↔ ∃ k : Fin K, z = (u k)⁻¹) ∧
+    (∀ k : Fin K, delayFromNode τ (u k) ∈ Set.Ico 0 τ) ∧
+    (∀ (k : Fin K) (n : Fin N), 1 - pronyNodes τ (extractDelays τ u) k * xi N n.val ≠ 0)
+
+theorem hasValidPronyRoots_iff (N : ℕ) {K : ℕ} (τ : ℝ) (q : Fin (K + 1) → ℂ)
+    (u : Fin K → ℂ) :
+    HasValidPronyRoots N τ q u ↔
+      (∀ k : Fin K, u k ≠ 0) ∧
+        Function.Injective u ∧
+        (∀ z : ℂ, (polyOfVec q).IsRoot z ↔ ∃ k : Fin K, z = (u k)⁻¹) ∧
+        (∀ k : Fin K, delayFromNode τ (u k) ∈ Set.Ico 0 τ) ∧
+        (∀ (k : Fin K) (n : Fin N), 1 - pronyNodes τ (extractDelays τ u) k * xi N n.val ≠ 0) := by
+  unfold HasValidPronyRoots; rfl
+
+/-- Any two valid reciprocal-root tuples for the same denominator polynomial `polyOfVec q`
+differ by a permutation `e : Fin K ≃ Fin K`. -/
+theorem exists_perm_of_hasValidPronyRoots {N K : ℕ} {τ : ℝ} {q : Fin (K + 1) → ℂ}
+    {u₁ u₂ : Fin K → ℂ}
+    (h₁ : HasValidPronyRoots N τ q u₁) (h₂ : HasValidPronyRoots N τ q u₂) :
+    ∃ e : Fin K ≃ Fin K, u₁ = u₂ ∘ e := by
+  have hex : ∀ k : Fin K, ∃ j : Fin K, u₁ k = u₂ j := fun k ↦ by
+    have hroot : (polyOfVec q).IsRoot (u₁ k)⁻¹ := (h₁.2.2.1 _).mpr ⟨k, rfl⟩
+    obtain ⟨j, hj⟩ := (h₂.2.2.1 _).mp hroot
+    exact ⟨j, inv_inj.mp hj⟩
+  choose f hf using hex
+  have hfinj : Function.Injective f := fun k₁ k₂ hfk ↦
+    h₁.2.1 (by rw [hf k₁, hf k₂, hfk])
+  refine ⟨Equiv.ofBijective f (Finite.injective_iff_bijective.mp hfinj), ?_⟩
+  ext k; exact hf k
+
+/-- Permutation invariance of `reconstructSpikeSignal` in the node ordering `u`. -/
+theorem reconstructSpikeSignal_perm (N : ℕ) {K : ℕ} (τ : ℝ) (p : Fin K → ℂ)
+    (q : Fin (K + 1) → ℂ) (u : Fin K → ℂ) (e : Fin K ≃ Fin K) :
+    reconstructSpikeSignal N τ p q (u ∘ e) = reconstructSpikeSignal N τ p q u := by
+  ext n
+  rw [reconstructSpikeSignal_def, rationalSpikeModel_def, reconstructSpikeSignal_def,
+    rationalSpikeModel_def]
+  congr 1
+  exact Fintype.sum_equiv e _ _ fun k ↦ by
+    simp_rw [extractAmplitudes_def, extractDelays_def, pronyNodes_def]; rfl
+
+/-- Line 10 parameter extraction and spike-signal reconstruction (`SBD.tex:667, 581`): when
+`polyOfVec q` admits `K` valid simple reciprocal roots (`HasValidPronyRoots`), extract
+`{τ_k, Γ_k}` via `extractDelays` and `extractAmplitudes` and reconstruct `d` via
+`reconstructSpikeSignal` (Eq. (4.1)); otherwise return `dFallback`. -/
+noncomputable def extractAndReconstructSpike (N : ℕ) {K : ℕ} (τ : ℝ) (p : Fin K → ℂ)
+    (q : Fin (K + 1) → ℂ) (dFallback : Fin N → ℂ) : Fin N → ℂ :=
+  @dite (Fin N → ℂ) (∃ u : Fin K → ℂ, HasValidPronyRoots N τ q u) (Classical.propDecidable _)
+    (fun h ↦ reconstructSpikeSignal N τ p q (Classical.choose h))
+    (fun _ ↦ dFallback)
+
+theorem extractAndReconstructSpike_def (N : ℕ) {K : ℕ} (τ : ℝ) (p : Fin K → ℂ)
+    (q : Fin (K + 1) → ℂ) (dFallback : Fin N → ℂ) :
+    extractAndReconstructSpike N τ p q dFallback =
+      @dite (Fin N → ℂ) (∃ u : Fin K → ℂ, HasValidPronyRoots N τ q u) (Classical.propDecidable _)
+        (fun h ↦ reconstructSpikeSignal N τ p q (Classical.choose h))
+        (fun _ ↦ dFallback) := by
+  unfold extractAndReconstructSpike; rfl
+
+/-- Whenever `u` satisfies `HasValidPronyRoots N τ q u`, `extractAndReconstructSpike` agrees
+identically with `reconstructSpikeSignal N τ p q u` independently of root ordering. -/
+theorem extractAndReconstructSpike_eq_of_hasValidPronyRoots {N K : ℕ} {τ : ℝ}
+    {p : Fin K → ℂ} {q : Fin (K + 1) → ℂ} {dFallback : Fin N → ℂ} {u : Fin K → ℂ}
+    (hu : HasValidPronyRoots N τ q u) :
+    extractAndReconstructSpike N τ p q dFallback = reconstructSpikeSignal N τ p q u := by
+  have hex : ∃ u' : Fin K → ℂ, HasValidPronyRoots N τ q u' := ⟨u, hu⟩
+  rw [extractAndReconstructSpike_def, dite_eq_left_of_eq_true (eq_true hex)]
+  obtain ⟨e, he⟩ := exists_perm_of_hasValidPronyRoots (Classical.choose_spec hex) hu
+  rw [he, reconstructSpikeSignal_perm]
+
+/-- Line 10 projection step between `runP1Inner` and `p2OuterStep` in Algorithm 1
+(`SBD.tex:667, 581`): if `st.terminated = false`, extract delays/amplitudes and reconstruct
+`st.d` via `extractAndReconstructSpike`. -/
+noncomputable def p1ExtractSpikeStep {N K : ℕ} (τ : ℝ) (st : BlindToFState N K) :
+    BlindToFState N K :=
+  if st.terminated then st
+  else { st with d := extractAndReconstructSpike N τ st.p st.q st.d }
+
+theorem p1ExtractSpikeStep_def {N K : ℕ} (τ : ℝ) (st : BlindToFState N K) :
+    p1ExtractSpikeStep τ st =
+      if st.terminated then st
+      else { st with d := extractAndReconstructSpike N τ st.p st.q st.d } := by
+  unfold p1ExtractSpikeStep; rfl
+
+@[simp]
+theorem p1ExtractSpikeStep_terminated {N K : ℕ} (τ : ℝ) (st : BlindToFState N K) :
+    (p1ExtractSpikeStep τ st).terminated = st.terminated := by
+  rw [p1ExtractSpikeStep_def]
+  split_ifs <;> rfl
+
+@[simp]
+theorem p1ExtractSpikeStep_phi {N K : ℕ} (τ : ℝ) (st : BlindToFState N K) :
+    (p1ExtractSpikeStep τ st).phi = st.phi := by
+  rw [p1ExtractSpikeStep_def]
+  split_ifs <;> rfl
+
+/-- Outer alternating-minimization loop with outer-loop initialization restarts
+`qInit : ℕ → Fin (K + 1) → ℂ` (lines 2-15 of Algorithm 1 and footnote 1, `SBD.tex:651, 653-675`),
+running `lmax` outer iterations starting from outer iteration index `idx`. -/
+noncomputable def runBlindToFOpFrom {N K : ℕ} (τ : ℝ) (g : Fin N → ℂ)
+    (qInit : ℕ → Fin (K + 1) → ℂ) (σ : ℝ) (jmax : ℕ) :
+    ℕ → ℕ → BlindToFState N K → BlindToFState N K
+  | _, 0 => fun st ↦ st
+  | idx, l + 1 => fun st ↦
     if st.terminated then st
     else
-      let st1 := runP1Inner g q0 σ jmax st
-      let st2 := p2OuterStep g σ st1
-      runBlindToFOp g q0 σ jmax l st2
+      let st1 := runP1Inner g (qInit idx) σ jmax st
+      let st1' := p1ExtractSpikeStep τ st1
+      let st2 := p2OuterStep g σ st1'
+      let stNext := if st2.terminated then st2 else { st2 with q := qInit (idx + 1) }
+      runBlindToFOpFrom τ g qInit σ jmax (idx + 1) l stNext
 
-theorem runBlindToFOp_zero {N K : ℕ} (g : Fin N → ℂ) (q0 : Fin (K + 1) → ℂ) (σ : ℝ)
-    (jmax : ℕ) (st : BlindToFState N K) : runBlindToFOp g q0 σ jmax 0 st = st := by
-  unfold runBlindToFOp; rfl
+theorem runBlindToFOpFrom_zero {N K : ℕ} (τ : ℝ) (g : Fin N → ℂ)
+    (qInit : ℕ → Fin (K + 1) → ℂ) (σ : ℝ) (jmax idx : ℕ) (st : BlindToFState N K) :
+    runBlindToFOpFrom τ g qInit σ jmax idx 0 st = st := by
+  unfold runBlindToFOpFrom; rfl
 
-theorem runBlindToFOp_succ {N K : ℕ} (g : Fin N → ℂ) (q0 : Fin (K + 1) → ℂ) (σ : ℝ)
-    (jmax l : ℕ) (st : BlindToFState N K) :
-    runBlindToFOp g q0 σ jmax (l + 1) st =
+theorem runBlindToFOpFrom_succ {N K : ℕ} (τ : ℝ) (g : Fin N → ℂ)
+    (qInit : ℕ → Fin (K + 1) → ℂ) (σ : ℝ) (jmax idx l : ℕ) (st : BlindToFState N K) :
+    runBlindToFOpFrom τ g qInit σ jmax idx (l + 1) st =
       if st.terminated then st
       else
-        let st1 := runP1Inner g q0 σ jmax st
-        let st2 := p2OuterStep g σ st1
-        runBlindToFOp g q0 σ jmax l st2 := by
-  conv_lhs => unfold runBlindToFOp
+        let st1 := runP1Inner g (qInit idx) σ jmax st
+        let st1' := p1ExtractSpikeStep τ st1
+        let st2 := p2OuterStep g σ st1'
+        let stNext := if st2.terminated then st2 else { st2 with q := qInit (idx + 1) }
+        runBlindToFOpFrom τ g qInit σ jmax (idx + 1) l stNext := by
+  conv_lhs => unfold runBlindToFOpFrom
 
-/-- Complete Algorithm 1 (`alg:sparse recovery`, `SBD.tex:653-675`) combining random-phase
-initialization `\eqref{eq:ini}` with `lmax` outer P1/P2 alternating iterations. -/
-noncomputable def runBlindToF {N K : ℕ} (w : Fin N → ℝ) (g : Fin N → ℂ)
-    (q0 : Fin (K + 1) → ℂ) (p0 : Fin K → ℂ) (σ : ℝ) (jmax lmax : ℕ) :
+/-- Outer alternating-minimization loop (lines 2-15 of Algorithm 1) with line-10 parameter
+extraction/spike reconstruction and outer-loop initialization restarts `qInit`. -/
+noncomputable def runBlindToFOp {N K : ℕ} (τ : ℝ) (g : Fin N → ℂ)
+    (qInit : ℕ → Fin (K + 1) → ℂ) (σ : ℝ) (jmax lmax : ℕ) (st : BlindToFState N K) :
     BlindToFState N K :=
-  runBlindToFOp g q0 σ jmax lmax (initBlindToFState w g q0 p0)
+  runBlindToFOpFrom τ g qInit σ jmax 0 lmax st
 
-theorem runBlindToF_def {N K : ℕ} (w : Fin N → ℝ) (g : Fin N → ℂ)
-    (q0 : Fin (K + 1) → ℂ) (p0 : Fin K → ℂ) (σ : ℝ) (jmax lmax : ℕ) :
-    runBlindToF w g q0 p0 σ jmax lmax =
-      runBlindToFOp g q0 σ jmax lmax (initBlindToFState w g q0 p0) := by
+theorem runBlindToFOp_def {N K : ℕ} (τ : ℝ) (g : Fin N → ℂ)
+    (qInit : ℕ → Fin (K + 1) → ℂ) (σ : ℝ) (jmax lmax : ℕ) (st : BlindToFState N K) :
+    runBlindToFOp τ g qInit σ jmax lmax st = runBlindToFOpFrom τ g qInit σ jmax 0 lmax st := by
+  unfold runBlindToFOp; rfl
+
+theorem runBlindToFOp_zero {N K : ℕ} (τ : ℝ) (g : Fin N → ℂ)
+    (qInit : ℕ → Fin (K + 1) → ℂ) (σ : ℝ) (jmax : ℕ) (st : BlindToFState N K) :
+    runBlindToFOp τ g qInit σ jmax 0 st = st := by
+  unfold runBlindToFOp; rw [runBlindToFOpFrom_zero]
+
+theorem runBlindToFOp_succ {N K : ℕ} (τ : ℝ) (g : Fin N → ℂ)
+    (qInit : ℕ → Fin (K + 1) → ℂ) (σ : ℝ) (jmax l : ℕ) (st : BlindToFState N K) :
+    runBlindToFOp τ g qInit σ jmax (l + 1) st =
+      if st.terminated then st
+      else
+        let st1 := runP1Inner g (qInit 0) σ jmax st
+        let st1' := p1ExtractSpikeStep τ st1
+        let st2 := p2OuterStep g σ st1'
+        let stNext := if st2.terminated then st2 else { st2 with q := qInit 1 }
+        runBlindToFOpFrom τ g qInit σ jmax 1 l stNext := by
+  unfold runBlindToFOp; rw [runBlindToFOpFrom_succ]
+
+/-- Complete Algorithm 1 (`SBD.tex:653-675`) combining random-phase
+initialization Eq. (4.19) with `lmax` outer P1/extraction/P2 alternating iterations and
+initialization restarts `qInit`. -/
+noncomputable def runBlindToF {N K : ℕ} (τ : ℝ) (w : Fin N → ℝ) (g : Fin N → ℂ)
+    (qInit : ℕ → Fin (K + 1) → ℂ) (p0 : Fin K → ℂ) (σ : ℝ) (jmax lmax : ℕ) :
+    BlindToFState N K :=
+  runBlindToFOp τ g qInit σ jmax lmax (initBlindToFState w g (qInit 0) p0)
+
+theorem runBlindToF_def {N K : ℕ} (τ : ℝ) (w : Fin N → ℝ) (g : Fin N → ℂ)
+    (qInit : ℕ → Fin (K + 1) → ℂ) (p0 : Fin K → ℂ) (σ : ℝ) (jmax lmax : ℕ) :
+    runBlindToF τ w g qInit p0 σ jmax lmax =
+      runBlindToFOp τ g qInit σ jmax lmax (initBlindToFState w g (qInit 0) p0) := by
   unfold runBlindToF; rfl
 
 /-- Termination soundness of `runP1Inner`: whenever `st.terminated = true` implies
@@ -629,73 +761,106 @@ theorem p2OuterStep_descent {N K : ℕ} (g : Fin N → ℂ) {σ : ℝ} (hσ : 0 
   rw [hstep]
   exact ⟨rfl, hmin st.phi, hobj0, hcirc, rfl, hstop⟩
 
-/-- Termination soundness of `runBlindToFOp`. -/
-theorem runBlindToFOp_terminated_spec {N K : ℕ} (g : Fin N → ℂ) (q0 : Fin (K + 1) → ℂ) (σ : ℝ)
-    (jmax : ℕ) :
-    ∀ (lmax : ℕ) (st : BlindToFState N K),
+/-- Termination soundness of `runBlindToFOpFrom`. -/
+theorem runBlindToFOpFrom_terminated_spec {N K : ℕ} (τ : ℝ) (g : Fin N → ℂ)
+    (qInit : ℕ → Fin (K + 1) → ℂ) (σ : ℝ) (jmax : ℕ) :
+    ∀ (lmax idx : ℕ) (st : BlindToFState N K),
       (st.terminated = true → stoppingCriterion g st.phi st.d σ) →
-      (runBlindToFOp g q0 σ jmax lmax st).terminated = true →
-      stoppingCriterion g (runBlindToFOp g q0 σ jmax lmax st).phi
-        (runBlindToFOp g q0 σ jmax lmax st).d σ := by
+      (runBlindToFOpFrom τ g qInit σ jmax idx lmax st).terminated = true →
+      stoppingCriterion g (runBlindToFOpFrom τ g qInit σ jmax idx lmax st).phi
+        (runBlindToFOpFrom τ g qInit σ jmax idx lmax st).d σ := by
   intro lmax
   induction lmax with
-  | zero => intro st hst ht; rw [runBlindToFOp_zero] at ht ⊢; exact hst ht
+  | zero => intro idx st hst ht; rw [runBlindToFOpFrom_zero] at ht ⊢; exact hst ht
   | succ l ih =>
-    intro st hst ht
-    rw [runBlindToFOp_succ] at ht ⊢
+    intro idx st hst ht
+    rw [runBlindToFOpFrom_succ] at ht ⊢
     by_cases h0 : st.terminated = true
     · simp only [h0, ↓reduceIte] at ht ⊢; exact hst h0
     · simp only [h0, Bool.false_eq_true, ↓reduceIte] at ht ⊢
-      refine ih _ (fun hterm ↦ ?_) ht
-      rw [p2OuterStep_def] at hterm ⊢
-      by_cases h1 : (runP1Inner g q0 σ jmax st).terminated = true
-      · simp only [h1, ↓reduceIte]
-        exact runP1Inner_terminated_spec g q0 σ jmax st hst h1
-      · simp only [h1, Bool.false_eq_true, ↓reduceIte] at hterm ⊢
-        split_ifs at hterm with hstop
-        exact hstop
+      refine ih (idx + 1) _ (fun hterm ↦ ?_) ht
+      by_cases h2 :
+          (p2OuterStep g σ (p1ExtractSpikeStep τ (runP1Inner g (qInit idx) σ jmax st))).terminated =
+            true
+      · simp only [h2, ↓reduceIte] at hterm ⊢
+        rw [p2OuterStep_def] at h2 ⊢
+        by_cases h1 : (runP1Inner g (qInit idx) σ jmax st).terminated = true
+        · have hproj : p1ExtractSpikeStep τ (runP1Inner g (qInit idx) σ jmax st) =
+              runP1Inner g (qInit idx) σ jmax st := by
+            rw [p1ExtractSpikeStep_def, h1]; rfl
+          rw [hproj]
+          simp only [h1, ↓reduceIte]
+          exact runP1Inner_terminated_spec g (qInit idx) σ jmax st hst h1
+        · have hproj_t :
+              (p1ExtractSpikeStep τ (runP1Inner g (qInit idx) σ jmax st)).terminated = false := by
+            rw [p1ExtractSpikeStep_terminated]; exact Bool.eq_false_iff.mpr h1
+          simp only [hproj_t, Bool.false_eq_true, ↓reduceIte] at h2 ⊢
+          split_ifs at h2 with hstop
+          exact hstop
+      · simp only [h2, Bool.false_eq_true, ↓reduceIte] at hterm
+
+/-- Termination soundness of `runBlindToFOp`. -/
+theorem runBlindToFOp_terminated_spec {N K : ℕ} (τ : ℝ) (g : Fin N → ℂ)
+    (qInit : ℕ → Fin (K + 1) → ℂ) (σ : ℝ) (jmax lmax : ℕ) (st : BlindToFState N K)
+    (hst : st.terminated = true → stoppingCriterion g st.phi st.d σ)
+    (ht : (runBlindToFOp τ g qInit σ jmax lmax st).terminated = true) :
+    stoppingCriterion g (runBlindToFOp τ g qInit σ jmax lmax st).phi
+      (runBlindToFOp τ g qInit σ jmax lmax st).d σ :=
+  runBlindToFOpFrom_terminated_spec τ g qInit σ jmax lmax 0 st hst ht
 
 /-- Any terminating run of `runBlindToF` satisfies `stoppingCriterion` (hence MSE and `ℓ²` bounds).
 -/
-theorem runBlindToF_terminated_spec {N K : ℕ} (w : Fin N → ℝ) (g : Fin N → ℂ)
-    (q0 : Fin (K + 1) → ℂ) (p0 : Fin K → ℂ) (σ : ℝ) (jmax lmax : ℕ)
-    (ht : (runBlindToF w g q0 p0 σ jmax lmax).terminated = true) :
-    stoppingCriterion g (runBlindToF w g q0 p0 σ jmax lmax).phi
-      (runBlindToF w g q0 p0 σ jmax lmax).d σ := by
+theorem runBlindToF_terminated_spec {N K : ℕ} (τ : ℝ) (w : Fin N → ℝ) (g : Fin N → ℂ)
+    (qInit : ℕ → Fin (K + 1) → ℂ) (p0 : Fin K → ℂ) (σ : ℝ) (jmax lmax : ℕ)
+    (ht : (runBlindToF τ w g qInit p0 σ jmax lmax).terminated = true) :
+    stoppingCriterion g (runBlindToF τ w g qInit p0 σ jmax lmax).phi
+      (runBlindToF τ w g qInit p0 σ jmax lmax).d σ := by
   rw [runBlindToF_def] at ht ⊢
-  refine runBlindToFOp_terminated_spec g q0 σ jmax lmax _ (fun hinit ↦ ?_) ht
+  refine runBlindToFOp_terminated_spec τ g qInit σ jmax lmax _ (fun hinit ↦ ?_) ht
   simp [initBlindToFState_def] at hinit
 
-/-- If the first outer cycle either terminates inside P1 or reaches a P2 iterate whose spike
-circulant matrix has invertible Gram matrix, then `runBlindToF` terminates within `lmax ≥ 1`
-cycles and returns a solution satisfying `stoppingCriterion`. -/
-theorem runBlindToF_terminates_after_p2 {N K : ℕ} (w : Fin N → ℝ) (g : Fin N → ℂ)
-    (q0 : Fin (K + 1) → ℂ) (p0 : Fin K → ℂ) {σ : ℝ} (hσ : 0 ≤ σ)
+/-- If the first outer cycle either terminates inside P1 or reaches a line-10 reconstructed spike
+vector whose circulant matrix has invertible Gram matrix, then `runBlindToF` terminates within
+`lmax ≥ 1` cycles and returns a solution satisfying `stoppingCriterion`. -/
+theorem runBlindToF_terminates_after_p2 {N K : ℕ} (τ : ℝ) (w : Fin N → ℝ) (g : Fin N → ℂ)
+    (qInit : ℕ → Fin (K + 1) → ℂ) (p0 : Fin K → ℂ) {σ : ℝ} (hσ : 0 ≤ σ)
     (jmax lmax : ℕ) (hl : 1 ≤ lmax)
-    (hGd : let st1 := runP1Inner g q0 σ jmax (initBlindToFState w g q0 p0)
-           st1.terminated = true ∨ IsUnit (gramMatrix (Matrix.circulant st1.d))) :
-    let res := runBlindToF w g q0 p0 σ jmax lmax
+    (hGd : let st1 := runP1Inner g (qInit 0) σ jmax (initBlindToFState w g (qInit 0) p0)
+           let st1' := p1ExtractSpikeStep τ st1
+           st1.terminated = true ∨ IsUnit (gramMatrix (Matrix.circulant st1'.d))) :
+    let res := runBlindToF τ w g qInit p0 σ jmax lmax
     res.terminated = true ∧ stoppingCriterion g res.phi res.d σ := by
   obtain ⟨l, rfl⟩ := Nat.exists_eq_add_of_le' hl
   dsimp only
-  set st0 := initBlindToFState w g q0 p0
-  set st1 := runP1Inner g q0 σ jmax st0
-  have hst0_nt : (initBlindToFState w g q0 p0).terminated = false := rfl
-  have hst2_term : (p2OuterStep g σ st1).terminated = true := by
+  set st0 := initBlindToFState w g (qInit 0) p0
+  set st1 := runP1Inner g (qInit 0) σ jmax st0
+  set st1' := p1ExtractSpikeStep τ st1
+  have hst0_nt : (initBlindToFState w g (qInit 0) p0).terminated = false := rfl
+  have hst2_term : (p2OuterStep g σ st1').terminated = true := by
     rcases hGd with ht | hunit
-    · rw [p2OuterStep_def, ht]; exact ht
+    · have h1' : st1'.terminated = true := by rw [p1ExtractSpikeStep_terminated]; exact ht
+      rw [p2OuterStep_def, h1']; exact h1'
     · by_cases ht : st1.terminated = true
-      · rw [p2OuterStep_def, ht]; exact ht
-      · exact (p2OuterStep_descent g hσ st1 (Bool.eq_false_iff.mpr ht) hunit).2.2.2.2.1
-  have hconst : ∀ m : ℕ, (runBlindToFOp g q0 σ jmax m (p2OuterStep g σ st1)).terminated = true := by
-    intro m
+      · have h1' : st1'.terminated = true := by rw [p1ExtractSpikeStep_terminated]; exact ht
+        rw [p2OuterStep_def, h1']; exact h1'
+      · have h1'_nt : st1'.terminated = false := by
+          rw [p1ExtractSpikeStep_terminated]; exact Bool.eq_false_iff.mpr ht
+        exact (p2OuterStep_descent g hσ st1' h1'_nt hunit).2.2.2.2.1
+  have hconst : ∀ (m idx : ℕ),
+      (runBlindToFOpFrom τ g qInit σ jmax idx m (p2OuterStep g σ st1')).terminated = true := by
+    intro m idx
     cases m with
-    | zero => rw [runBlindToFOp_zero]; exact hst2_term
-    | succ m => rw [runBlindToFOp_succ, hst2_term]; exact hst2_term
-  have hres_term : (runBlindToF w g q0 p0 σ jmax (l + 1)).terminated = true := by
+    | zero => rw [runBlindToFOpFrom_zero]; exact hst2_term
+    | succ m => rw [runBlindToFOpFrom_succ, hst2_term]; exact hst2_term
+  have hres_term : (runBlindToF τ w g qInit p0 σ jmax (l + 1)).terminated = true := by
     rw [runBlindToF_def, runBlindToFOp_succ, hst0_nt]
-    exact hconst l
-  exact ⟨hres_term, runBlindToF_terminated_spec w g q0 p0 σ jmax (l + 1) hres_term⟩
+    simp only [Bool.false_eq_true, ↓reduceIte]
+    change (runBlindToFOpFrom τ g qInit σ jmax 1 l
+      (if (p2OuterStep g σ st1').terminated then p2OuterStep g σ st1'
+        else { p2OuterStep g σ st1' with q := qInit 1 })).terminated = true
+    simp only [hst2_term, ↓reduceIte]
+    exact hconst l 1
+  exact ⟨hres_term, runBlindToF_terminated_spec τ w g qInit p0 σ jmax (l + 1) hres_term⟩
 
 /-! ### 4. Circulant invertibility, parameter extraction, and noiseless recovery -/
 
@@ -763,6 +928,35 @@ theorem extractParams_eq_true {K N : ℕ} (hK : 0 < K) (hN : 0 < N) {τ : ℝ} (
   have hd_rec : reconstructSpikeSignal N τ p q u = rationalSpikeModel N Γ u := by
     rw [reconstructSpikeSignal_def, hΓ_rec, hτ_rec]
   exact ⟨hpolyQ, hpolyP, hroots, hτ_rec, hΓ_rec, hd_rec⟩
+
+/-- Under `0 < τ`, injective `τs` in `[0, τ)`, non-grid-resonant denominators `hden`, and
+`α ≠ 0`, `pronyNodes τ τs` satisfies `HasValidPronyRoots` for the normalized denominator vector
+`α • vecOfPoly (K + 1) (qPolyOfNodes (pronyNodes τ τs))`. -/
+theorem hasValidPronyRoots_of_pronyNodes {K N : ℕ} {τ : ℝ} (hτ : 0 < τ)
+    {τs : Fin K → ℝ} (hIco : ∀ k : Fin K, τs k ∈ Set.Ico 0 τ) (hinj : Function.Injective τs)
+    (hden : ∀ (k : Fin K) (n : Fin N), 1 - pronyNodes τ τs k * xi N n.val ≠ 0)
+    {α : ℂ} (hα : α ≠ 0) :
+    let u := pronyNodes τ τs
+    let q := α • vecOfPoly (K + 1) (qPolyOfNodes u)
+    HasValidPronyRoots N τ q u := by
+  dsimp only
+  set u := pronyNodes τ τs
+  set q := α • vecOfPoly (K + 1) (qPolyOfNodes u)
+  have hdegQ : (qPolyOfNodes u).natDegree < K + 1 :=
+    Nat.lt_succ_of_le (natDegree_qPolyOfNodes_le u)
+  have hpolyQ : polyOfVec q = α • qPolyOfNodes u := by
+    dsimp [q]; rw [polyOfVec_smul, polyOfVec_vecOfPoly hdegQ]
+  have ⟨hu_inj, hu_ne⟩ := pronyNodes_injective_of_Ico hτ hIco hinj
+  have hroots : ∀ z : ℂ, (polyOfVec q).IsRoot z ↔ ∃ k : Fin K, z = (u k)⁻¹ := fun z ↦ by
+    rw [hpolyQ, Polynomial.IsRoot, Polynomial.eval_smul, smul_eq_mul, mul_eq_zero,
+      or_iff_right hα]
+    exact isRoot_qPolyOfNodes_iff hu_ne z
+  have hτ_rec : extractDelays τ u = τs := funext fun k ↦ by
+    rw [extractDelays_def]; dsimp only [u]; rw [pronyNodes_apply]
+    exact delayFromNode_pronyNodes hτ (hIco k)
+  refine ⟨hu_ne, hu_inj, hroots, fun k ↦ ?_, fun k n ↦ ?_⟩
+  · dsimp only [u]; rw [pronyNodes_apply, delayFromNode_pronyNodes hτ (hIco k)]; exact hIco k
+  · rw [hτ_rec]; exact hden k n
 
 /-- Demodulation of the bandlimited Nyquist sparse signal model: multiplying both `g` and `φVec`
 by the DFT modulation character `xi N (M * n)` turns `modulatedRationalSpikeModel` into an exact
@@ -902,7 +1096,8 @@ Under `HasOneSidedFourierSeries hτ φ N`, distinct delays `τs` in `[0, τ)`, o
 invertible kernel Gram matrix, and non-orthogonal initialization `parsevalInner q0 qTrue ≠ 0`
 with nonsingular KKT saddle-point matrix, `(qStar, pStar)` is an exact fixed point of
 `p1KktUpdate`, parameter extraction recovers `(τs, Γ)` identically, P2 recovers `φVec`, and
-`runBlindToFOp` from the fixed point terminates with zero residual. -/
+`runBlindToFOp` from the fixed point (for any restart schedule `qInit` with `qInit 0 = q0`)
+terminates with zero residual. -/
 theorem blindToF_oneSided_fixed_point_recovery {K N : ℕ} {T τ : ℝ} {hτ : 0 < τ}
     (hK : 0 < K) (hN : 0 < N) (hT : 0 < T) (hτN : τ = (N : ℝ) * T)
     {Γ : Fin K → ℂ} {τs : Fin K → ℝ} {φ : ℝ → ℂ}
@@ -937,10 +1132,11 @@ theorem blindToF_oneSided_fixed_point_recovery {K N : ℕ} {T τ : ℝ} {hτ : 0
       reconstructSpikeSignal N τ pStar qStar u = dTrue ∧
       p2LeastSquaresUpdate (reconstructSpikeSignal N τ pStar qStar u) g = φVec ∧
       globalObjective g φVec (reconstructSpikeSignal N τ pStar qStar u) = 0 ∧
-      (∀ (σ : ℝ) (jmax lmax : ℕ), 0 ≤ σ → 1 ≤ lmax →
+      (∀ (σ : ℝ) (jmax lmax : ℕ) (qInit : ℕ → Fin (K + 1) → ℂ),
+        qInit 0 = q0 → 0 ≤ σ → 1 ≤ lmax →
         let stInit : BlindToFState N K :=
           { phi := φVec, d := dTrue, q := qStar, p := pStar, terminated := false }
-        let res := runBlindToFOp g q0 σ jmax lmax stInit
+        let res := runBlindToFOp τ g qInit σ jmax lmax stInit
         res.terminated = true ∧ stoppingCriterion g res.phi res.d σ ∧
           res.phi = φVec ∧ res.d = dTrue) := by
   classical
@@ -954,13 +1150,18 @@ theorem blindToF_oneSided_fixed_point_recovery {K N : ℕ} {T τ : ℝ} {hτ : 0
   have hsig : g = circConv φVec dTrue := signal_model_one_sided_eq hN hT hτN hφ hden
   obtain ⟨hkkt_fp, hpars, hratio, hτ_rec, hΓ_rec, hd_rec, hP2_rec, hobj0⟩ :=
     kkt_fixed_point_core hK hN hτ hIco hinj Γ φVec g hgrid hden hsig hGφ q0 hq0 hUkkt hGd
+  have hvalid : HasValidPronyRoots N τ qStar u :=
+    hasValidPronyRoots_of_pronyNodes hτ hIco hinj hden (inv_ne_zero hq0)
+  have hproj_eq : extractAndReconstructSpike N τ pStar qStar dTrue = dTrue := by
+    rw [extractAndReconstructSpike_eq_of_hasValidPronyRoots hvalid, hd_rec]
   refine ⟨hkkt_fp, hpars, hratio, hτ_rec, hΓ_rec, hd_rec, hP2_rec, hobj0,
-    fun σ jmax lmax hσ hl ↦ ?_⟩
+    fun σ jmax lmax qInit hqInit0 hσ hl ↦ ?_⟩
   set stInit : BlindToFState N K :=
     { phi := φVec, d := dTrue, q := qStar, p := pStar, terminated := false }
   have hp1_inv : ∀ j : ℕ,
-      let st1 := runP1Inner g q0 σ j stInit
+      let st1 := runP1Inner g (qInit 0) σ j stInit
       st1.phi = φVec ∧ st1.d = dTrue ∧ st1.q = qStar ∧ st1.p = pStar := fun j ↦ by
+    rw [hqInit0]
     induction j with
     | zero => rw [runP1Inner_zero]; exact ⟨rfl, rfl, rfl, rfl⟩
     | succ j ih =>
@@ -983,10 +1184,21 @@ theorem blindToF_oneSided_fixed_point_recovery {K N : ℕ} {T τ : ℝ} {hτ : 0
         | succ j' => rw [runP1Inner_succ]; simp only [↓reduceIte]; exact ⟨rfl, rfl, rfl, rfl⟩
       · simp only [hstop, ↓reduceIte]; exact ih
   obtain ⟨hphi1, hd1, hq1, hp1⟩ := hp1_inv jmax
-  set st1 := runP1Inner g q0 σ jmax stInit
-  have hp2_step : p2OuterStep g σ st1 =
+  set st1 := runP1Inner g (qInit 0) σ jmax stInit
+  have hproj_step : p1ExtractSpikeStep τ st1 = st1 := by
+    rw [p1ExtractSpikeStep_def]
+    by_cases ht1 : st1.terminated = true
+    · simp only [ht1, ↓reduceIte]
+    · have htf : st1.terminated = false := Bool.eq_false_iff.mpr ht1
+      simp only [htf, Bool.false_eq_true, ↓reduceIte]
+      cases hmk : st1 with
+      | mk phi d q p term =>
+        rw [hmk] at hphi1 hd1 hq1 hp1 htf
+        dsimp only at hphi1 hd1 hq1 hp1 htf
+        rw [hp1, hq1, hd1, hproj_eq, htf]
+  have hp2_step : p2OuterStep g σ (p1ExtractSpikeStep τ st1) =
       { phi := φVec, d := dTrue, q := qStar, p := pStar, terminated := true } := by
-    rw [p2OuterStep_def]
+    rw [hproj_step, p2OuterStep_def]
     by_cases ht1 : st1.terminated = true
     · simp only [ht1, ↓reduceIte]
       change BlindToFState.mk st1.phi st1.d st1.q st1.p st1.terminated = _
@@ -999,18 +1211,20 @@ theorem blindToF_oneSided_fixed_point_recovery {K N : ℕ} {T τ : ℝ} {hτ : 0
         exact ⟨hσ, sq_nonneg σ⟩
       simp only [Bool.false_eq_true, ↓reduceIte, hd1, hq1, hp1, hP2_1, hstop1]
   obtain ⟨l, rfl⟩ := Nat.exists_eq_add_of_le' hl
-  have hterm_const : ∀ m : ℕ,
-      runBlindToFOp g q0 σ jmax m
+  have hterm_const : ∀ (m idx : ℕ),
+      runBlindToFOpFrom τ g qInit σ jmax idx m
         { phi := φVec, d := dTrue, q := qStar, p := pStar, terminated := true } =
-        { phi := φVec, d := dTrue, q := qStar, p := pStar, terminated := true } := fun m ↦ by
+        { phi := φVec, d := dTrue, q := qStar, p := pStar, terminated := true } := fun m idx ↦ by
     cases m with
-    | zero => rw [runBlindToFOp_zero]
-    | succ m => rw [runBlindToFOp_succ]; simp
+    | zero => rw [runBlindToFOpFrom_zero]
+    | succ m => rw [runBlindToFOpFrom_succ]; simp
   have hst0_nt : stInit.terminated = false := rfl
   dsimp only
   rw [runBlindToFOp_succ, hst0_nt]
   simp only [Bool.false_eq_true, ↓reduceIte]
-  rw [show runP1Inner g q0 σ jmax stInit = st1 from rfl, hp2_step, hterm_const l]
+  rw [show runP1Inner g (qInit 0) σ jmax stInit = st1 from rfl, hp2_step]
+  simp only [↓reduceIte]
+  rw [hterm_const l 1]
   refine ⟨rfl, ?_, rfl, rfl⟩
   rw [stoppingCriterion_iff_sq, (globalObjective_eq_zero_iff g φVec dTrue).mpr hsig.symm]
   exact ⟨hσ, sq_nonneg σ⟩

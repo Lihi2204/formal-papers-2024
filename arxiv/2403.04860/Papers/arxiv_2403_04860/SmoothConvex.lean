@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hedy Attouch, Jalal Fadili, and Vyacheslav
    Kungurtsev, "The stochastic Ravine accelerated gradient method with general extrapolation
-   coefficients", arXiv:2403.04860 (v1), https://arxiv.org/abs/2403.04860. Original paper
+   coefficients", arXiv:2403.04860 (v2), https://arxiv.org/abs/2403.04860. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -29,7 +29,7 @@ Smooth convex optimization standing assumption `(H)`, metric projection onto the
 set, Baillon–Haddad co-coercive gradient bounds, extended descent inequality, linearly tilted
 objectives, and quadratic non-vacuity witness on real Hilbert spaces from Section 1 and Appendix A
 of Hedy Attouch, Jalal Fadili, and Vyacheslav Kungurtsev, *"The stochastic Ravine accelerated
-gradient method with general extrapolation coefficients"* (`arXiv:2403.04860v1`).
+gradient method with general extrapolation coefficients"* (`arXiv:2403.04860v2`).
 
 ## Main declarations
 
@@ -57,7 +57,7 @@ gradient method with general extrapolation coefficients"* (`arXiv:2403.04860v1`)
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2403.04860v1`):
+From `main.tex` (`arXiv:2403.04860v2`):
 - Standing assumption `(H)` (`\label{assum:H}`, lines 215–220):
   `Papers.«arxiv-2403.04860».IsConvexLSmoothMin`,
   `Papers.«arxiv-2403.04860».IsConvexLSmoothMin.projArgmin`.

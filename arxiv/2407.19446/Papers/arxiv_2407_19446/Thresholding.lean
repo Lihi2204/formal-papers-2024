@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tianming Wang, Ke Wei, "Leave-One-Out
    Analysis for Nonconvex Robust Matrix Completion with General Thresholding Functions",
-   arXiv:2407.19446 (v1), https://arxiv.org/abs/2407.19446v1. Original paper copyright (c) 2025
+   arXiv:2407.19446 (v2), https://arxiv.org/abs/2407.19446v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -13,7 +13,7 @@ module
 public import Papers.arxiv_2407_19446.Perturbation
 
 /-!
-# Outlier Thresholding Support and Perturbation Bounds (`arXiv:2407.19446v1`)
+# Outlier Thresholding Support and Perturbation Bounds (`arXiv:2407.19446v2`)
 
 Outlier thresholding support inclusion and entrywise error bound (`\label{lem:thresh}`, Section 3
 and Appendix A.3), together with spectral, row-$\ell_2$, and Frobenius leave-one-out difference
@@ -28,7 +28,7 @@ bounds for the outlier perturbation $E_1^{t,i}$.
 
 ## Source correspondence
 
-Compiled source `main.tex` (`arXiv:2407.19446v1`):
+Compiled source `main.tex` (`arXiv:2407.19446v2`):
 * Section 3, Appendix A.3, and Sections 4–5 outlier bounds.
 
 ## Formalization Notes

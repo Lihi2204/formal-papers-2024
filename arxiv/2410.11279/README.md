@@ -1,5 +1,7 @@
 # Formalization of *Advancing the Understanding of Fixed Point Iterations in Deep Neural Networks: A Detailed Analytical Study*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The following discrepancies in the compiled LaTeX source of `arXiv:2410.11279v1` affect formalizability under standard mathematical meaning and are documented with Lean counterexamples in [ErrataCounterexamples.lean](Papers/arxiv_2410_11279/ErrataCounterexamples.lean) and repaired in the corresponding theorem modules.

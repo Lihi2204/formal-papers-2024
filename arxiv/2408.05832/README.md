@@ -1,5 +1,7 @@
 # Compact Majority-Minority Districts Almost Never Exist (`arXiv:2408.05832v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Boris Alexeev and Dustin G. Mixon, *"Compact majority-minority districts
 almost never exist"* (`arXiv:2408.05832v1`, 2024), formalized under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`).

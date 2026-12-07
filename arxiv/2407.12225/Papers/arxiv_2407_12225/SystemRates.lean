@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Saber Jafarpour, Zishun Liu, Yongxin Chen,
-   "Probabilistic Reachability Analysis of Stochastic Control Systems", arXiv:2407.12225 (v1),
-   https://arxiv.org/abs/2407.12225v1. Original paper copyright (c) 2024 the author(s), licensed
+   "Probabilistic Reachability Analysis of Stochastic Control Systems", arXiv:2407.12225 (v2),
+   https://arxiv.org/abs/2407.12225v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -12,7 +12,7 @@ module
 public import Papers.arxiv_2407_12225.Defs
 
 /-!
-# Stochastic Trajectory Bridges and System Rate Consequences (`arXiv:2407.12225v1`)
+# Stochastic Trajectory Bridges and System Rate Consequences (`arXiv:2407.12225v2`)
 
 Bridges from global `L²` multi-driver Itô processes (`IsVectorMultiItoProcess`) and affine-linear
 SDE solutions (`IsLinearItoSDESolution`) to `IsStochTrajectory`, together with drift monotonicity,
@@ -37,7 +37,7 @@ of `varianceFactor` under `HasBoundedSystemRates`.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2407.12225v1`, Section III):
+* `main.tex` (`arXiv:2407.12225v2`, Section III):
   * `\eqref{eq:stochastic}`, `\eqref{eq:Psi}`: SDE carrier bridges and
     consequences of uniform Jacobian matrix-measure and Loewner diffusion bounds.
 

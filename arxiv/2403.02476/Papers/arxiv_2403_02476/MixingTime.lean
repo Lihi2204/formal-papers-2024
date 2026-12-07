@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aritra Mitra,
    "A Simple Finite-Time Analysis of TD Learning with Linear Function Approximation",
-   arXiv:2403.02476 (v1), https://arxiv.org/abs/2403.02476. Original paper copyright (c) 2024 the
+   arXiv:2403.02476 (v2), https://arxiv.org/abs/2403.02476. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -20,7 +20,7 @@ This module formalizes Assumption `\ref{ass:aperiodic}`, Definition `\ref{def:mi
 logarithmic mixing-time bound $\tau_\epsilon = O(\log(1/\epsilon))$, Remark 1 (existence of a
 constant step-size satisfying $\alpha \tau_\alpha \le c$), and the multi-step Markov conditional
 expectation identities on canonical path space `ℕ → S` for Aritra Mitra, *"A Simple Finite-Time
-Analysis of TD Learning with Linear Function Approximation"* (`arXiv:2403.02476v1`):
+Analysis of TD Learning with Linear Function Approximation"* (`arXiv:2403.02476v2`):
 
 1. **Unique positive stationary distribution (`FiniteMDP.stationaryDist`)**: for any policy
    $\mu$ whose transition matrix $P_\mu$ is irreducible on a nonempty finite state space

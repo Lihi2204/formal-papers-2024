@@ -74,11 +74,12 @@ for the pseudo-inverse and cumulative distribution functions.
 
 ## Formalization Notes
 
-* In `\label{p:ubisT}` (ii), when $K \subset \mathbb{R}$ is an arbitrary bounded set (for example a
-  two-point set $\{0, 1\}$), the interval $[x_0^N(t), x_N^N(t))$ need not lie in $K_T$ itself, so
-  $\mathrm{supp}(\rho^{E,N}(t, \cdot))$ and $\mathrm{supp}(y^{E,N}(t, \cdot))$ lie in the convex
-  hull $\mathrm{conv}(K_T) \subseteq [\inf K, \sup K + T v_{\max}]$ (and in $K_T$ when $K$ is an
-  interval), whereas $\mathrm{supp}(\rho^{D,N}(t, \cdot)) \subseteq K_T$ unconditionally.
+* In Proposition 3.7(ii) (`main.tex:1507`), when $K \subset \mathbb{R}$ is an arbitrary bounded set
+  (for example a two-point set $\{0, 1\}$), the interval $[x_0^N(t), x_N^N(t))$ need not lie in
+  $K_T$ itself, so $\mathrm{supp}(\rho^{E,N}(t, \cdot))$ and $\mathrm{supp}(y^{E,N}(t, \cdot))$ lie
+  in the convex hull $\mathrm{conv}(K_T) \subseteq [\inf K, \sup K + T v_{\max}]$ (and in $K_T$
+  when $K$ is an interval), whereas $\mathrm{supp}(\rho^{D,N}(t, \cdot)) \subseteq K_T$
+  unconditionally.
 -/
 
 public section
@@ -90,7 +91,7 @@ namespace Papers.arxiv_2403_11526
 open MeasureTheory ProbabilityTheory Set Filter
 open scoped NNReal ENNReal Topology InnerProductSpace
 
-/-! ### Propagated support bounds (Proposition 3.6 / `\label{p:ubisT}`) -/
+/-! ### Propagated support bounds (Proposition 3.7, `main.tex:1507`) -/
 
 /-- If $K \subseteq [a, b]$, then the propagated support set
 $K_T = K + [0, T v_{\max}]$ satisfies $K_T \subseteq [a, b + T v_{\max}]$. -/
@@ -157,7 +158,7 @@ private lemma first_last_mem_Icc_of_mem_supportSetKT {v : ℝ → ℝ} {L : ℝ�
     by linarith [le_csSup hKbd.bddAbove ha₁, hz₁.2]⟩
 
 /-- Under `IsVelocityV1` and `HasUniformBoundedInitialSupport`, every vehicle trajectory lies in
-`supportSetKT v K T` on $[0, T]$ (Proposition 3.6 (i)). -/
+`supportSetKT v K T` on $[0, T]$ (Proposition 3.7 (i)). -/
 theorem HasUniformBoundedInitialSupport.mem_supportSetKT {v : ℝ → ℝ} {L : ℝ≥0}
     (hv : IsVelocityV1 v L) {x : (N : ℕ) → ℝ → Fin (N + 1) → ℝ} {K : Set ℝ}
     (hK : HasUniformBoundedInitialSupport x K)
@@ -234,7 +235,7 @@ theorem HasUniformBoundedInitialSupport.support_empiricalMeasure_subset_supportS
 
 /-- Containment of the supports of `eulerianDensity`, `invEulerianDensity`, `eulerianMeasure`, and
 `empiricalMeasure` inside `convexHull ℝ (supportSetKT v K T)` and inside
-`Icc (sInf (closure K)) (sSup (closure K) + T * vmax v)` (Proposition 3.6 (ii)).
+`Icc (sInf (closure K)) (sSup (closure K) + T * vmax v)` (Proposition 3.7 (ii)).
 -/
 theorem HasUniformBoundedInitialSupport.supports_subset {v : ℝ → ℝ}
     {L : ℝ≥0} (hv : IsVelocityV1 v L) {x : (N : ℕ) → ℝ → Fin (N + 1) → ℝ} {K : Set ℝ}
@@ -297,7 +298,7 @@ theorem not_tsupport_eulerianDensity_subset_supportSetKT_two_point (v : ℝ → 
   rcases ha with rfl | rfl <;> norm_num at heq
 
 /-- Left-tail vanishing of `cumulDist` for both `eulerianMeasure` and `empiricalMeasure` strictly
-to the left of `sInf K` (Proposition 3.6 (iii)). -/
+to the left of `sInf K` (Proposition 3.7 (iii)). -/
 theorem HasUniformBoundedInitialSupport.cumulDist_eq_zero_of_lt {v : ℝ → ℝ} {L : ℝ≥0}
     (hv : IsVelocityV1 v L) {x : (N : ℕ) → ℝ → Fin (N + 1) → ℝ} {K : Set ℝ}
     (hK : HasUniformBoundedInitialSupport x K)
@@ -311,7 +312,7 @@ theorem HasUniformBoundedInitialSupport.cumulDist_eq_zero_of_lt {v : ℝ → ℝ
     cumulDist_empiricalMeasure_eq_zero_of_lt hN (hsol.strictMono ht.1) hlt⟩
 
 /-- Right-tail saturation at $1$ of `cumulDist` for both `eulerianMeasure` and `empiricalMeasure` on
-$[\sup K + T v_{\max}, +\infty)$ (Proposition 3.6 (iii)). -/
+$[\sup K + T v_{\max}, +\infty)$ (Proposition 3.7 (iii)). -/
 theorem HasUniformBoundedInitialSupport.cumulDist_eq_one_of_le {v : ℝ → ℝ} {L : ℝ≥0}
     (hv : IsVelocityV1 v L) {x : (N : ℕ) → ℝ → Fin (N + 1) → ℝ} {K : Set ℝ}
     (hK : HasUniformBoundedInitialSupport x K)
@@ -351,7 +352,7 @@ theorem HasUniformBoundedInitialSupport.cumulDist_eq_one_of_le_of_subset_Icc {v 
   hK.cumulDist_eq_one_of_le hv hx hN ht (by linarith)
 
 /-! ### Pseudo-inverse estimates and Helly compactness
-(Proposition 3.7 / `\label{prop:convofXrho}`) -/
+(Proposition 3.8, `main.tex:1535`) -/
 
 private lemma abs_coord_sub_le_vmax_mul_abs_sub {v : ℝ → ℝ} {L : ℝ≥0} (hv : IsVelocityV1 v L)
     {N : ℕ} {xBar : Fin (N + 1) → ℝ} {x : ℝ → Fin (N + 1) → ℝ}
@@ -1101,7 +1102,7 @@ private lemma tendstoL1LocSpaceTime_of_tendsto_integral_univ {F_k : ℕ → ℝ 
         (Eventually.of_forall fun _ hp ↦ ⟨hp.1, trivial⟩))
 
 /-- Subsequence compactness along an arbitrary strictly increasing index sequence $\sigma$ for the
-Eulerian and empirical pseudo-inverses and cumulative distributions (Proposition 3.7). -/
+Eulerian and empirical pseudo-inverses and cumulative distributions (Proposition 3.8). -/
 theorem exists_subsubseq_tendsto_pseudoInverse_and_cumulDist {v : ℝ → ℝ} {L : ℝ≥0}
     (hv : IsVelocityV1 v L) {x : (N : ℕ) → ℝ → Fin (N + 1) → ℝ} {K : Set ℝ}
     (hK : HasUniformBoundedInitialSupport x K)
@@ -1254,7 +1255,7 @@ theorem exists_subsubseq_tendsto_pseudoInverse_and_cumulDist {v : ℝ → ℝ} {
       (fun k ↦ measurable_cumulDist_empiricalMeasure hx (φ k) (hφ_pos k)) hF_meas hD_int hF_D_conv⟩
 
 /-- Subsequence compactness for the Eulerian and empirical pseudo-inverses and cumulative
-distributions (Proposition 3.7). -/
+distributions (Proposition 3.8). -/
 theorem exists_subseq_tendsto_pseudoInverse_and_cumulDist {v : ℝ → ℝ} {L : ℝ≥0}
     (hv : IsVelocityV1 v L) {x : (N : ℕ) → ℝ → Fin (N + 1) → ℝ} {K : Set ℝ}
     (hK : HasUniformBoundedInitialSupport x K)

@@ -32,13 +32,13 @@ import Mathlib.Tactic.Ring
 Explicit plane-wave factors, Case 1 diagonal Cauchy matrix solutions, and Case 2 Jordan/Toeplitz
 Sylvester and spectral coprimality identities from Section 3 of `arXiv:2406.18101v1`:
 
-1. **Plane-wave factors (`\eqref{PWF-3.1}`, `\eqref{PWF-3.2}`)**: Unextended (`pwfRho`,
+1. **Plane-wave factors (Eq. (3.1), Eq. (3.2))**: Unextended (`pwfRho`,
    `pwfSigma`) and integral-extended (`pwfRhoExt`, `pwfSigmaExt`) plane-wave factors, their
    discrete `(n, m)` lattice shifts, and their continuous `x`-derivatives (including Lebesgue
    integrals `\int_0^x c(t)\,dt`).
-2. **Case 1 (Diagonal spectra, `\eqref{M-1}`)**: `diagCauchyMatrix`, `diagSylvester_eq`,
+2. **Case 1 (Diagonal spectra, Eq. (3.3))**: `diagCauchyMatrix`, `diagSylvester_eq`,
    `diagIsCoprime_charpoly`, `diag_dispersion_ext1`, and `diag_dispersion_base`.
-3. **Case 2 (Jordan block matrices and Sylvester equation, `\eqref{FGH-2}`)**: `jordanBlock`,
+3. **Case 2 (Jordan block matrices and Sylvester equation, Eq. (3.4))**: `jordanBlock`,
    `lowerToeplitz`, `skewLowerToeplitz`, `cauchyJordanRect`, `cauchyJordanMatrix`,
    `jordanSylvester_rect_eq`, `jordanSylvester_eq`, `charpoly_jordanBlock`,
    `charpoly_neg_jordanBlock`, and `jordanIsCoprime_charpoly`.
@@ -54,21 +54,22 @@ Sylvester and spectral coprimality identities from Section 3 of `arXiv:2406.1810
 
 ## Source correspondence
 
-Corresponds to Section `\label{sec-3}` (`\eqref{PWF-3.1}`, `\eqref{PWF-3.2}`, Case 1 `\eqref{M-1}`,
-and Case 2 matrix setup `\eqref{FGH-2}`) of `arXiv:2406.18101v1`.
+Corresponds to Section 3 (Eq. (3.1), Eq. (3.2), Case 1 Eq. (3.3),
+and Case 2 matrix setup Eq. (3.4)) of `arXiv:2406.18101v1`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2406_18101
 
 open Matrix
 
-/-! ### 1. Plane-wave factors (`\eqref{PWF-3.1}` and `\eqref{PWF-3.2}`) -/
+/-! ### 1. Plane-wave factors (Eq. (3.1) and Eq. (3.2)) -/
 
 section PlaneWaveFactors
 
 /-- Unextended plane-wave factor `\rho(k_0) = (p + k_0)^n (q + k_0)^m \exp(k_0 x + \eta_0)`. -/
+@[expose]
 noncomputable def pwfRho (p q k₀ eta0 : ℂ) (n m : ℤ) (x : ℝ) : ℂ :=
   (p + k₀) ^ n * (q + k₀) ^ m * Complex.exp (k₀ * (x : ℂ) + eta0)
 
@@ -85,6 +86,7 @@ theorem pwfRho_apply (p q k₀ eta0 : ℂ) (n m : ℤ) (x : ℝ) :
 
 /-- Unextended dual plane-wave factor
 `\sigma(l_0) = (p - l_0)^{-n} (q - l_0)^{-m} \exp(l_0 x + \zeta_0)`. -/
+@[expose]
 noncomputable def pwfSigma (p q l₀ zeta0 : ℂ) (n m : ℤ) (x : ℝ) : ℂ :=
   (p - l₀) ^ (-n) * (q - l₀) ^ (-m) * Complex.exp (l₀ * (x : ℂ) + zeta0)
 
@@ -101,6 +103,7 @@ theorem pwfSigma_apply (p q l₀ zeta0 : ℂ) (n m : ℤ) (x : ℝ) :
 
 /-- Extended plane-wave factor
 `\rho(k_0) = (p + k_0)^n (q + k_0)^m \exp(k_0 x + C_{\mathrm{int}}(x) + \eta_0)`. -/
+@[expose]
 noncomputable def pwfRhoExt (p q k₀ eta0 : ℂ) (CInt : ℝ → ℂ) (n m : ℤ) (x : ℝ) : ℂ :=
   (p + k₀) ^ n * (q + k₀) ^ m * Complex.exp (k₀ * (x : ℂ) + CInt x + eta0)
 
@@ -117,6 +120,7 @@ theorem pwfRhoExt_apply (p q k₀ eta0 : ℂ) (CInt : ℝ → ℂ) (n m : ℤ) (
 
 /-- Extended dual plane-wave factor
 `\sigma(l_0) = (p - l_0)^{-n} (q - l_0)^{-m} \exp(l_0 x + C_{\mathrm{int}}(x) + \zeta_0)`. -/
+@[expose]
 noncomputable def pwfSigmaExt (p q l₀ zeta0 : ℂ) (CInt : ℝ → ℂ) (n m : ℤ) (x : ℝ) : ℂ :=
   (p - l₀) ^ (-n) * (q - l₀) ^ (-m) * Complex.exp (l₀ * (x : ℂ) + CInt x + zeta0)
 
@@ -246,11 +250,12 @@ theorem hasDerivAt_pwfSigma (p q l₀ zeta0 : ℂ) (n m : ℤ) (x : ℝ) :
 
 end PlaneWaveFactors
 
-/-! ### 2. Case 1: Diagonal Sylvester & Dispersion Solution (`\eqref{M-1}`) -/
+/-! ### 2. Case 1: Diagonal Sylvester & Dispersion Solution (Eq. (3.3)) -/
 
 section Case1Diagonal
 
-/-- Diagonal Cauchy matrix `M_{i,j} = r_i s_j / (k_i + l_j)` (`\eqref{M-1}`). -/
+/-- Diagonal Cauchy matrix `M_{i,j} = r_i s_j / (k_i + l_j)` (Eq. (3.3)). -/
+@[expose]
 noncomputable def diagCauchyMatrix {N : ℕ} (k l r s : Fin N → ℂ) : Matrix (Fin N) (Fin N) ℂ :=
   Matrix.of fun i j ↦ r i * s j / (k i + l j)
 
@@ -382,12 +387,13 @@ theorem diag_dispersion_base {N : ℕ} (p q : ℂ) (k l eta0 zeta0 : Fin N → �
 
 end Case1Diagonal
 
-/-! ### 3. Case 2: Jordan Block Matrix Algebra & Sylvester Identity (`\eqref{FGH-2}`) -/
+/-! ### 3. Case 2: Jordan Block Matrix Algebra & Sylvester Identity (Eq. (3.4)) -/
 
 section Case2JordanMatrices
 
 /-- Lower-triangular `N × N` Jordan block `J^{[N]}(a)` with `a` on the diagonal and `1` on the
 first subdiagonal. -/
+@[expose]
 def jordanBlock (N : ℕ) (a : ℂ) : Matrix (Fin N) (Fin N) ℂ :=
   Matrix.of fun (i j : Fin N) ↦
     if (i : ℕ) = j then a else if (i : ℕ) = (j : ℕ) + 1 then 1 else 0
@@ -405,6 +411,7 @@ theorem jordanBlock_apply (N : ℕ) (a : ℂ) (i j : Fin N) :
 
 /-- Lower-triangular Toeplitz matrix `T^{[N]}(r)` with `T_{i,j} = r_{i-j}` for `j ≤ i` and `0`
 otherwise. -/
+@[expose]
 def lowerToeplitz (N : ℕ) (r : Fin N → ℂ) : Matrix (Fin N) (Fin N) ℂ :=
   Matrix.of fun (i j : Fin N) ↦
     if (j : ℕ) ≤ i then r ⟨(i : ℕ) - j, Nat.lt_of_le_of_lt (Nat.sub_le _ _) i.isLt⟩ else 0
@@ -424,6 +431,7 @@ theorem lowerToeplitz_apply (N : ℕ) (r : Fin N → ℂ) (i j : Fin N) :
 
 /-- Skew lower-triangular Toeplitz matrix `H^{[N]}(s)` with `H_{i,j} = s_{i+j}` for `i + j < N` and
 `0` otherwise. -/
+@[expose]
 def skewLowerToeplitz (N : ℕ) (s : Fin N → ℂ) : Matrix (Fin N) (Fin N) ℂ :=
   Matrix.of fun (i j : Fin N) ↦ if h : (i : ℕ) + j < N then s ⟨(i : ℕ) + j, h⟩ else 0
 
@@ -439,6 +447,7 @@ theorem skewLowerToeplitz_apply (N : ℕ) (s : Fin N → ℂ) (i j : Fin N) :
 
 /-- Rectangular `N × M` Jordan Cauchy kernel
 `G_{i,j} = C(i + j, i) (-1)^{i+j} / (a + b)^{i+j+1}`. -/
+@[expose]
 noncomputable def cauchyJordanRect (N M : ℕ) (a b : ℂ) : Matrix (Fin N) (Fin M) ℂ :=
   Matrix.of fun (i : Fin N) (j : Fin M) ↦
     (Nat.choose ((i : ℕ) + j) i : ℂ) * (-1 : ℂ) ^ ((i : ℕ) + j) / (a + b) ^ ((i : ℕ) + j + 1)
@@ -457,6 +466,7 @@ theorem cauchyJordanRect_apply (N M : ℕ) (a b : ℂ) (i : Fin N) (j : Fin M) :
         (a + b) ^ ((i : ℕ) + j + 1) := rfl
 
 /-- Square `N × N` Jordan Cauchy kernel `G^{[N;N]}_{JJ}(a; b)`. -/
+@[expose]
 noncomputable def cauchyJordanMatrix (N : ℕ) (a b : ℂ) : Matrix (Fin N) (Fin N) ℂ :=
   Matrix.of fun (i j : Fin N) ↦
     (Nat.choose ((i : ℕ) + j) i : ℂ) * (-1 : ℂ) ^ ((i : ℕ) + j) / (a + b) ^ ((i : ℕ) + j + 1)
@@ -678,7 +688,7 @@ theorem jordanSylvester_rect_eq (N M : ℕ) (a b : ℂ) (hab : a + b ≠ 0)
     _ = lowerToeplitz N r * E00 * skewLowerToeplitz M s := by rw [hmid]
     _ = vecMulVec r s := lowerToeplitz_mul_e00_mul_skewLowerToeplitz r s
 
-/-- Case 2 Sylvester equation (`\eqref{FGH-2}`): for all `N : ℕ`, `a b : ℂ` with `a + b ≠ 0`, and
+/-- Case 2 Sylvester equation (Eq. (3.4)): for all `N : ℕ`, `a b : ℂ` with `a + b ≠ 0`, and
 `r s : Fin N → ℂ`, `M = T(r) G(a, b) H(s)` solves `J(a) M + M J(b) = r s^T`. -/
 theorem jordanSylvester_eq (N : ℕ) (a b : ℂ) (hab : a + b ≠ 0) (r s : Fin N → ℂ) :
     jordanBlock N a * (lowerToeplitz N r * cauchyJordanMatrix N a b * skewLowerToeplitz N s) +

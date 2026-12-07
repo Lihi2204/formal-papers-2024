@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Otis Chodosh, Ian Ruohoniemi, "On
-   minimizers in the liquid drop model", arXiv:2401.04822, https://arxiv.org/abs/2401.04822.
-   Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
+   minimizers in the liquid drop model", arXiv:2401.04822v2, https://arxiv.org/abs/2401.04822.
+   Original paper copyright (c) 2024 Otis Chodosh, Ian Ruohoniemi, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,9 +20,9 @@ import TauCeti.MeasureTheory.Constructions.HaarToSphere
 # Santaló's Kinematic Formula and Isoperimetric-Type Coulomb Energy Estimates
 
 Complete formalization (under standard Lean axioms) of Section 4 and Appendix A of O. Chodosh and I.
-Ruohoniemi,
-*On minimizers in the liquid drop model*, relating bulk and boundary Coulomb energies of compact
-smooth-boundary domains `Ω ⊆ ℝ³` to their volume and De Giorgi perimeter via Santaló's formula:
+Ruohoniemi, *On minimizers in the liquid drop model* (`arXiv:2401.04822v2`), relating bulk and
+boundary Coulomb energies of compact smooth-boundary domains `Ω ⊆ ℝ³` to their volume and
+De Giorgi perimeter via Santaló's formula:
 
 1. **Boundary Coulomb interaction `D^∂(Ω)`**:
    extended-nonnegative and real-valued boundary Coulomb interactions
@@ -70,22 +70,21 @@ smooth-boundary domains `Ω ⊆ ℝ³` to their volume and De Giorgi perimeter v
 ## Source correspondence
 
 * `Chodosh_Ruohoniemi_-_Liquid_Drop.tex`:
-  - Section `\ref{sec:santalo}` (lines 431–558) and Appendix `\ref{proof:stantalo}` (lines 695–718)
-  - Equation `\eqref{eq:D-partial}` (`boundaryCoulombInteractionENNReal`,
+  - Section 4 (lines 431–558) and Appendix A (lines 695–718)
+  - Eq. (10) (`boundaryCoulombInteractionENNReal`,
     `boundaryCoulombInteraction`, `boundaryCoulombInteractionENNReal_toReal`,
     `integral_prod_inv_norm_sub_eq_boundaryCoulombInteraction`,
     `boundaryCoulombInteraction_closedBall`)
-  - Theorem `\ref{theo:santalo}` and Appendix `\ref{proof:stantalo}`
+  - Theorem 8 and Appendix A
     (`map_rayParam_closedChordLength_inwardBundleMeasure`, `santalo_integral_sphereBundle`)
-  - Proposition `\ref{prop:santalo-ell}` (`santalo_closedChordLength_rpow`)
-  - Corollary `\ref{coro:volume-santalo}` (`santalo_volume_closedChordLength`,
+  - Proposition 9 (`santalo_closedChordLength_rpow`)
+  - Corollary 10 (`santalo_volume_closedChordLength`,
     `santalo_volume_closedChordLength_three`)
-  - Lemma `\ref{lemm:D-est}` (`integral_closedChordLength_pow_three_le_coulombEnergyReal`)
-  - Unlabelled boundary second-moment lemma, lines 531–543
+  - Lemma 11 (`integral_closedChordLength_pow_three_le_coulombEnergyReal`)
+  - Lemma 12 (lines 531–543)
     (`half_setIntegral_hemisphere_chordLength_sq_le_newtonianPotential`,
     `setIntegral_closedChordLength_sq_le_boundaryCoulombInteraction`)
-  - Theorem `\ref{theo:est-for-R3-LD}`, `\eqref{eq:P-D-main-ineq}` and
-    `\eqref{eq:P-bdry-D-main-ineq}`
+  - Theorem 6, Eqs. (11) and (12)
     (`volume_real_pow_three_lt_mul_perimeter_sq_coulombEnergyReal`,
     `volume_real_sq_le_mul_perimeter_boundaryCoulombInteraction`,
     `volume_real_sq_eq_mul_perimeter_boundaryCoulombInteraction_iff`)

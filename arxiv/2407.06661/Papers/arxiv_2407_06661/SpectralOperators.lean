@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kaïs Ammari, Eric Bonnetier, Alessandro
    Duca, "Networks of sign-changing metamaterials: existence and spectral properties",
-   arXiv:2407.06661 (v1), https://arxiv.org/abs/2407.06661. Original paper copyright (c) 2024
+   arXiv:2407.06661 (v2), https://arxiv.org/abs/2407.06661. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (Section 5; see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.Primitive
 # Rellich Compactness, One-Dimensional Elliptic Regularity, and Spectral Operator Bridges
 
 This module establishes the analytical and operator-theoretic infrastructure connecting the
-variational metric-graph spaces of Ammari--Bonnetier--Duca (`arXiv:2407.06661v1`) to spectral
+variational metric-graph spaces of Ammari--Bonnetier--Duca (`arXiv:2407.06661v2`) to spectral
 decompositions under standard Lean axioms:
 
 1. **Rellich--Kondrachov compactness** on single edges `(0, L)` and broken metric-graph Sobolev

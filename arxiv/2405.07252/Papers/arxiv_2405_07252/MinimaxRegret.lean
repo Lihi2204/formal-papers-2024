@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shlomi Vituri, Meir Feder, "Universal Batch
-   Learning Under The Misspecification Setting", arXiv:2405.07252 (v1),
+   Learning Under The Misspecification Setting", arXiv:2405.07252 (v2),
    https://arxiv.org/abs/2405.07252. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,12 +24,12 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 # Min-Max Regret and Universal Mixture Predictor for Misspecified Batch Learning
 
 Formalization of Section III-A (`Min-Max Regret Derivation`, Theorem 1,
-`main.tex:208-341`) of `arXiv:2405.07252v1`.
+`main.tex:208-341`) of `arXiv:2405.07252v2`.
 
 ## Source correspondence
 
 * Section III-A (`Min-Max Regret Derivation`, Theorem 1, `main.tex:208-223`,
-  proof `main.tex:226-341`) in `arXiv:2405.07252v1`.
+  proof `main.tex:226-341`) in `arXiv:2405.07252v2`.
 
 ## Formalization Notes
 
@@ -167,7 +167,7 @@ section MixtureOptimality
 variable {Y : Type*}
 
 /-- **Pythagorean / golden-formula identity for conditional mutual information**:
-$I_\pi(Y_N; \Phi \mid Y^{N-1}) = E_\pi[D_{c,N}(P_\phi \Vert Q_\pi)]$ (`arXiv:2405.07252v1`,
+$I_\pi(Y_N; \Phi \mid Y^{N-1}) = E_\pi[D_{c,N}(P_\phi \Vert Q_\pi)]$ (`arXiv:2405.07252v2`,
 eq. 23, `main.tex:331-340`). -/
 theorem priorCondMutualInfo_eq_priorExpectation_condKLDiv [Fintype Y] [Nonempty Y]
     {N : ℕ} (hN : 1 ≤ N) (p : PMF (PMF (Fin N → Y))) (hp : p.support.Finite) :
@@ -355,7 +355,7 @@ theorem priorCondMutualInfo_eq_priorExpectation_condKLDiv [Fintype Y] [Nonempty 
 /-- **Variational optimality of the Bayesian mixture predictor**: for any finitely supported prior
 `p` and any conditional predictor `Q`,
 $I_\pi(Y_N; \Phi \mid Y^{N-1}) \le E_\pi[D_{c,N}(P_\phi \Vert Q)]$
-(`arXiv:2405.07252v1`, eqs. 17-22, `main.tex:292-328`). -/
+(`arXiv:2405.07252v2`, eqs. 17-22, `main.tex:292-328`). -/
 theorem priorExpectation_condKLDiv_ge [Fintype Y] [Nonempty Y]
     {N : ℕ} (hN : 1 ≤ N) (p : PMF (PMF (Fin N → Y))) (hp : p.support.Finite)
     (Q : (Fin (N - 1) → Y) → PMF Y) :
@@ -459,7 +459,7 @@ theorem priorExpectation_condKLDiv_ge [Fintype Y] [Nonempty Y]
 
 /-- **Universal mixture predictor optimality**: for any finitely supported prior `p`,
 `mixturePredictor hN p` attains `regretObjective hN Θ p` and minimizes the expected worst-case
-regret over all predictive kernels `Q` (`arXiv:2405.07252v1`, Theorem 1, `main.tex:220`). -/
+regret over all predictive kernels `Q` (`arXiv:2405.07252v2`, Theorem 1, `main.tex:220`). -/
 theorem thmFirst_universal_predictor [Fintype Y] [Nonempty Y]
     {N : ℕ} (hN : 1 ≤ N) {Θ : Set (PMF (Fin N → Y))}
     {p : PMF (PMF (Fin N → Y))} (hp : p.support.Finite) :

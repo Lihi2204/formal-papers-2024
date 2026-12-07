@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Timoteo Carletti, Lorenzo Giambagli,
    Riccardo Muolo, Ginestra Bianconi, "Global Topological Dirac Synchronization",
-   arXiv:2410.15338 (v1), https://arxiv.org/abs/2410.15338, DOI:
+   arXiv:2410.15338 (v2), https://arxiv.org/abs/2410.15338, DOI:
    https://doi.org/10.1088/2632-072X/add0fe. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -27,7 +27,7 @@ This module formalizes the exterior calculus, metric-weighted boundary operators
 Topological Dirac operator, Moore–Penrose spectral projectors, three-way orthogonal Dirac
 decomposition, and the bridge to `AbstractSimplicialComplex` (`K = 2` truncation) from Sections 2–5
 of Carletti–Giambagli–Muolo–Bianconi, *Global Topological Dirac Synchronization*
-(`arXiv:2410.15338v1`).
+(`arXiv:2410.15338v2`).
 
 ## Main declarations
 
@@ -52,20 +52,20 @@ of Carletti–Giambagli–Muolo–Bianconi, *Global Topological Dirac Synchroniz
 
 ## Source correspondence
 
-- Section 2 (`arXiv:2410.15338v1`): affinity weights and diagonal metric matrix `G_k`
+- Section 2 (`arXiv:2410.15338v2`): affinity weights and diagonal metric matrix `G_k`
   (`metricMatrix`, `metricSqrt`, `metricInvSqrt`).
-- Section 3 (`arXiv:2410.15338v1`): topological spinor index `SpinorIdx V₀ V₁ V₂ := V₀ ⊕ V₁ ⊕ V₂`
+- Section 3 (`arXiv:2410.15338v2`): topological spinor index `SpinorIdx V₀ V₁ V₂ := V₀ ⊕ V₁ ⊕ V₂`
   and `spinorVec`.
-- Section 4 (`arXiv:2410.15338v1`): unweighted and weighted boundary matrices `B_k`, null boundary
+- Section 4 (`arXiv:2410.15338v2`): unweighted and weighted boundary matrices `B_k`, null boundary
   composition `B_k * B_{k+1} = 0`, Hodge Laplacians `L₀`, `L₁^up`, `L₁^down`, `L₁`, `L₂`,
   Hodge orthogonality, and repaired nonzero spectral duality.
-- Section 5 (`arXiv:2410.15338v1`): Topological Dirac operator `D = D_[1] + D_[2]`, squaring
+- Section 5 (`arXiv:2410.15338v2`): Topological Dirac operator `D = D_[1] + D_[2]`, squaring
   identity `D^2 = L`, spectral squaring, symmetric pseudoinverse projectors `P_[1]`, `P_[2]`,
   `P_harm`, and unique three-way orthogonal Dirac decomposition.
 
 ## Formalization Notes
 
-- Section 4.3 of `arXiv:2410.15338v1` states that `L_k^{\mathrm{down}}` and
+- Section 4.3 of `arXiv:2410.15338v2` states that `L_k^{\mathrm{down}}` and
   `L_k^{\mathrm{up}}` share the same nonzero spectrum (which fails in general since
   `L_k^{\mathrm{up}}` and `L_k^{\mathrm{down}}` are orthogonal operators), and Section 5
   contains typographical index mismatches (`L_{[0]}`/`L_{[1]}` and

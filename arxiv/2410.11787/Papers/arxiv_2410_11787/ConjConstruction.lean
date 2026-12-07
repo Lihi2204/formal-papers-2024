@@ -48,7 +48,7 @@ automorphism $\mathbf{T} = \mathbf{P} \mathbf{S} \mathbf{P}^{-1}$ (`conjBaseEqui
 ## Source correspondence
 
 Corresponds to Section 3 (`\bf Definition of \T \rm`, `\bf For odd j \rm`, `\bf For even j \rm`,
-lines 120–162) and the full-group claim in the Abstract (line 43) of `arXiv:2410.11787v1`.
+lines 120–162) and the full-group claim in the Abstract (line 43) of `arXiv:2410.11787v3`.
 -/
 
 public section

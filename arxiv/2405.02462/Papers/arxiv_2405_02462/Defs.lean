@@ -55,7 +55,7 @@ All results are proved under standard Lean axioms.
 
 ## Source correspondence
 
-* `arXiv:2405.02462v1` (`ex_article.tex`):
+* `arXiv:2405.02462v2` (`ex_article.tex`):
   * Problem setup, one-step gradient descent, and expected generalization error
     (`\label{sec:exgenerr}`, `\label{thm:EE}`, `\label{eq:ExpectedLoss}`).
   * Finite-sample variance bound and noiseless systematic error

@@ -65,13 +65,13 @@ In `namespace Papers.arxiv_2407_07379`:
 
 * `main.tex` (`arXiv:2407.07379`):
   - Section 1 (lines 78–110): Lie-algebra causal character, Lorentzian length, causal future
-    and past, Lorentzian distance `\label{eq:dlinna}`, Lorentzian length maximizers, and the
+    and past, Lorentzian distance Eq. (1), Lorentzian length maximizers, and the
     left-invariant frame `(X₁, X₂, X₃)`.
-  - Section 2 (`\label{pr1}`–`\label{pr4}`): first Lorentzian metric, control cone `controlSet1`,
+  - Section 2 (Eqs. (2)–(5)): first Lorentzian metric, control cone `controlSet1`,
     and admissible trajectories `IsAdmissible1`.
-  - Section 3 (`\label{pr21}`–`\label{pr24}`): second Lorentzian metric, control cone
+  - Section 3 (Eqs. (11)–(14)): second Lorentzian metric, control cone
     `controlSet2`, and admissible trajectories `IsAdmissible2`.
-  - Section 4 (`\label{pr31}`–`\label{pr34}`, lines 615–629): third left-invariant frame
+  - Section 4 (Eqs. (19)–(22), lines 615–629): third left-invariant frame
     `(Y₁, Y₂, Y₃)`, third Lorentzian metric, control cone `controlSet3`, and `IsAdmissible3`.
 
 ## Formalization Notes
@@ -79,7 +79,7 @@ In `namespace Papers.arxiv_2407_07379`:
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -99,18 +99,19 @@ def vecY2 (p : ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ := (1, -1, -(p.1 + p.2.1) 
 /-- Third left-invariant vector field `Y₃ = -∂_x - ∂_y + ((2 - x + y) / 2) ∂_z` of the third
 frame. -/
 def vecY3 (p : ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ := (-1, -1, (2 - p.1 + p.2.1) / 2)
-lemma vecY1_def (p : ℝ × ℝ × ℝ) : vecY1 p = (1, 1, (p.1 - p.2.1) / 2) := rfl
-lemma vecY2_def (p : ℝ × ℝ × ℝ) : vecY2 p = (1, -1, -(p.1 + p.2.1) / 2) := rfl
-lemma vecY3_def (p : ℝ × ℝ × ℝ) : vecY3 p = (-1, -1, (2 - p.1 + p.2.1) / 2) := rfl
-@[simp, grind =] lemma vecY1_fst (p : ℝ × ℝ × ℝ) : (vecY1 p).1 = 1 := rfl
-@[simp, grind =] lemma vecY1_snd_fst (p : ℝ × ℝ × ℝ) : (vecY1 p).2.1 = 1 := rfl
-@[simp, grind =] lemma vecY1_snd_snd (p : ℝ × ℝ × ℝ) : (vecY1 p).2.2 = (p.1 - p.2.1) / 2 := rfl
-@[simp, grind =] lemma vecY2_fst (p : ℝ × ℝ × ℝ) : (vecY2 p).1 = 1 := rfl
-@[simp, grind =] lemma vecY2_snd_fst (p : ℝ × ℝ × ℝ) : (vecY2 p).2.1 = -1 := rfl
-@[simp, grind =] lemma vecY2_snd_snd (p : ℝ × ℝ × ℝ) : (vecY2 p).2.2 = -(p.1 + p.2.1) / 2 := rfl
-@[simp, grind =] lemma vecY3_fst (p : ℝ × ℝ × ℝ) : (vecY3 p).1 = -1 := rfl
-@[simp, grind =] lemma vecY3_snd_fst (p : ℝ × ℝ × ℝ) : (vecY3 p).2.1 = -1 := rfl
-@[simp, grind =] lemma vecY3_snd_snd (p : ℝ × ℝ × ℝ) : (vecY3 p).2.2 = (2 - p.1 + p.2.1) / 2 := rfl
+lemma vecY1_def (p : ℝ × ℝ × ℝ) : vecY1 p = (1, 1, (p.1 - p.2.1) / 2) := by rfl
+lemma vecY2_def (p : ℝ × ℝ × ℝ) : vecY2 p = (1, -1, -(p.1 + p.2.1) / 2) := by rfl
+lemma vecY3_def (p : ℝ × ℝ × ℝ) : vecY3 p = (-1, -1, (2 - p.1 + p.2.1) / 2) := by rfl
+@[simp, grind =] lemma vecY1_fst (p : ℝ × ℝ × ℝ) : (vecY1 p).1 = 1 := by rfl
+@[simp, grind =] lemma vecY1_snd_fst (p : ℝ × ℝ × ℝ) : (vecY1 p).2.1 = 1 := by rfl
+@[simp, grind =] lemma vecY1_snd_snd (p : ℝ × ℝ × ℝ) : (vecY1 p).2.2 = (p.1 - p.2.1) / 2 := by rfl
+@[simp, grind =] lemma vecY2_fst (p : ℝ × ℝ × ℝ) : (vecY2 p).1 = 1 := by rfl
+@[simp, grind =] lemma vecY2_snd_fst (p : ℝ × ℝ × ℝ) : (vecY2 p).2.1 = -1 := by rfl
+@[simp, grind =] lemma vecY2_snd_snd (p : ℝ × ℝ × ℝ) : (vecY2 p).2.2 = -(p.1 + p.2.1) / 2 := by rfl
+@[simp, grind =] lemma vecY3_fst (p : ℝ × ℝ × ℝ) : (vecY3 p).1 = -1 := by rfl
+@[simp, grind =] lemma vecY3_snd_fst (p : ℝ × ℝ × ℝ) : (vecY3 p).2.1 = -1 := by rfl
+@[simp, grind =] lemma vecY3_snd_snd (p : ℝ × ℝ × ℝ) : (vecY3 p).2.2 = (2 - p.1 + p.2.1) / 2 := by
+  rfl
 /-- Basis expansion `Y₁ = X₁ + X₂`. -/
 theorem vecY1_eq (p : ℝ × ℝ × ℝ) : vecY1 p = vecX p + vecY p := by
   ext <;> simp [vecY1_def, vecX_def, vecY_def]; ring
@@ -186,7 +187,7 @@ private lemma fderiv_eval_fderiv {f : ℝ × ℝ × ℝ → ℝ} (hf : ContDiff 
   have hbilin := ContinuousLinearMap.hasFDerivAt_of_bilinear
     (ContinuousLinearMap.id ℝ ((ℝ × ℝ × ℝ) →L[ℝ] ℝ)) hf'.hasFDerivAt hV
   have hfun : (fun q ↦ fderiv ℝ f q (V q)) =
-      fun y ↦ (ContinuousLinearMap.id ℝ ((ℝ × ℝ × ℝ) →L[ℝ] ℝ)) (fderiv ℝ f y) (V y) := rfl
+      fun y ↦ (ContinuousLinearMap.id ℝ ((ℝ × ℝ × ℝ) →L[ℝ] ℝ)) (fderiv ℝ f y) (V y) := by rfl
   rw [hfun, hbilin.fderiv]
   simp [ContinuousLinearMap.precompL, ContinuousLinearMap.precompR, add_comm]
 /-- Lie bracket `[X₁, X₂] = X₃` on `C²` scalar functions:
@@ -234,20 +235,20 @@ def frameEquiv12 (p : ℝ × ℝ × ℝ) : (ℝ × ℝ × ℝ) ≃ₗ[ℝ] (ℝ 
   left_inv _ := by ext <;> simp; ring
   right_inv _ := by ext <;> simp; ring
 lemma frameEquiv12_def (p u : ℝ × ℝ × ℝ) :
-    frameEquiv12 p u = (u.1, u.2.1, -p.2.1 * u.1 / 2 + p.1 * u.2.1 / 2 + u.2.2) := rfl
+    frameEquiv12 p u = (u.1, u.2.1, -p.2.1 * u.1 / 2 + p.1 * u.2.1 / 2 + u.2.2) := by rfl
 lemma frameEquiv12_symm_def (p v : ℝ × ℝ × ℝ) :
-    (frameEquiv12 p).symm v = (v.1, v.2.1, v.2.2 + p.2.1 * v.1 / 2 - p.1 * v.2.1 / 2) := rfl
-@[simp, grind =] lemma frameEquiv12_fst (p u : ℝ × ℝ × ℝ) : (frameEquiv12 p u).1 = u.1 := rfl
+    (frameEquiv12 p).symm v = (v.1, v.2.1, v.2.2 + p.2.1 * v.1 / 2 - p.1 * v.2.1 / 2) := by rfl
+@[simp, grind =] lemma frameEquiv12_fst (p u : ℝ × ℝ × ℝ) : (frameEquiv12 p u).1 = u.1 := by rfl
 @[simp, grind =] lemma frameEquiv12_snd_fst (p u : ℝ × ℝ × ℝ) :
-    (frameEquiv12 p u).2.1 = u.2.1 := rfl
+    (frameEquiv12 p u).2.1 = u.2.1 := by rfl
 @[simp, grind =] lemma frameEquiv12_snd_snd (p u : ℝ × ℝ × ℝ) :
-    (frameEquiv12 p u).2.2 = -p.2.1 * u.1 / 2 + p.1 * u.2.1 / 2 + u.2.2 := rfl
+    (frameEquiv12 p u).2.2 = -p.2.1 * u.1 / 2 + p.1 * u.2.1 / 2 + u.2.2 := by rfl
 @[simp, grind =] lemma frameEquiv12_symm_fst (p v : ℝ × ℝ × ℝ) :
-    ((frameEquiv12 p).symm v).1 = v.1 := rfl
+    ((frameEquiv12 p).symm v).1 = v.1 := by rfl
 @[simp, grind =] lemma frameEquiv12_symm_snd_fst (p v : ℝ × ℝ × ℝ) :
-    ((frameEquiv12 p).symm v).2.1 = v.2.1 := rfl
+    ((frameEquiv12 p).symm v).2.1 = v.2.1 := by rfl
 @[simp, grind =] lemma frameEquiv12_symm_snd_snd (p v : ℝ × ℝ × ℝ) :
-    ((frameEquiv12 p).symm v).2.2 = v.2.2 + p.2.1 * v.1 / 2 - p.1 * v.2.1 / 2 := rfl
+    ((frameEquiv12 p).symm v).2.2 = v.2.2 + p.2.1 * v.1 / 2 - p.1 * v.2.1 / 2 := by rfl
 /-- Frame expansion `frameEquiv12 p u = u₁ X₁(p) + u₂ X₂(p) + u₃ X₃(p)`. -/
 theorem frameEquiv12_eq (p u : ℝ × ℝ × ℝ) :
     frameEquiv12 p u = u.1 • vecX p + u.2.1 • vecY p + u.2.2 • vecT p := by
@@ -265,24 +266,24 @@ def frameEquiv3 (p : ℝ × ℝ × ℝ) : (ℝ × ℝ × ℝ) ≃ₗ[ℝ] (ℝ �
   right_inv _ := by ext <;> simp <;> ring
 lemma frameEquiv3_def (p u : ℝ × ℝ × ℝ) :
     frameEquiv3 p u = (u.1 + u.2.1 - u.2.2, u.1 - u.2.1 - u.2.2,
-      (p.1 - p.2.1) * u.1 / 2 - (p.1 + p.2.1) * u.2.1 / 2 + (2 - p.1 + p.2.1) * u.2.2 / 2) := rfl
+      (p.1 - p.2.1) * u.1 / 2 - (p.1 + p.2.1) * u.2.1 / 2 + (2 - p.1 + p.2.1) * u.2.2 / 2) := by rfl
 lemma frameEquiv3_symm_def (p v : ℝ × ℝ × ℝ) :
     (frameEquiv3 p).symm v = ((v.1 + v.2.1) / 2 + (v.2.2 + p.2.1 * v.1 / 2 - p.1 * v.2.1 / 2),
-      (v.1 - v.2.1) / 2, v.2.2 + p.2.1 * v.1 / 2 - p.1 * v.2.1 / 2) := rfl
+      (v.1 - v.2.1) / 2, v.2.2 + p.2.1 * v.1 / 2 - p.1 * v.2.1 / 2) := by rfl
 @[simp, grind =] lemma frameEquiv3_fst (p u : ℝ × ℝ × ℝ) :
-    (frameEquiv3 p u).1 = u.1 + u.2.1 - u.2.2 := rfl
+    (frameEquiv3 p u).1 = u.1 + u.2.1 - u.2.2 := by rfl
 @[simp, grind =] lemma frameEquiv3_snd_fst (p u : ℝ × ℝ × ℝ) :
-    (frameEquiv3 p u).2.1 = u.1 - u.2.1 - u.2.2 := rfl
+    (frameEquiv3 p u).2.1 = u.1 - u.2.1 - u.2.2 := by rfl
 @[simp, grind =] lemma frameEquiv3_snd_snd (p u : ℝ × ℝ × ℝ) :
     (frameEquiv3 p u).2.2 =
-      (p.1 - p.2.1) * u.1 / 2 - (p.1 + p.2.1) * u.2.1 / 2 + (2 - p.1 + p.2.1) * u.2.2 / 2 := rfl
+      (p.1 - p.2.1) * u.1 / 2 - (p.1 + p.2.1) * u.2.1 / 2 + (2 - p.1 + p.2.1) * u.2.2 / 2 := by rfl
 @[simp, grind =] lemma frameEquiv3_symm_fst (p v : ℝ × ℝ × ℝ) :
     ((frameEquiv3 p).symm v).1 =
-      (v.1 + v.2.1) / 2 + (v.2.2 + p.2.1 * v.1 / 2 - p.1 * v.2.1 / 2) := rfl
+      (v.1 + v.2.1) / 2 + (v.2.2 + p.2.1 * v.1 / 2 - p.1 * v.2.1 / 2) := by rfl
 @[simp, grind =] lemma frameEquiv3_symm_snd_fst (p v : ℝ × ℝ × ℝ) :
-    ((frameEquiv3 p).symm v).2.1 = (v.1 - v.2.1) / 2 := rfl
+    ((frameEquiv3 p).symm v).2.1 = (v.1 - v.2.1) / 2 := by rfl
 @[simp, grind =] lemma frameEquiv3_symm_snd_snd (p v : ℝ × ℝ × ℝ) :
-    ((frameEquiv3 p).symm v).2.2 = v.2.2 + p.2.1 * v.1 / 2 - p.1 * v.2.1 / 2 := rfl
+    ((frameEquiv3 p).symm v).2.2 = v.2.2 + p.2.1 * v.1 / 2 - p.1 * v.2.1 / 2 := by rfl
 /-- Frame expansion `frameEquiv3 p u = u₁ Y₁(p) + u₂ Y₂(p) + u₃ Y₃(p)`. -/
 theorem frameEquiv3_eq (p u : ℝ × ℝ × ℝ) :
     frameEquiv3 p u = u.1 • vecY1 p + u.2.1 • vecY2 p + u.2.2 • vecY3 p := by
@@ -349,13 +350,13 @@ def lorentzBilin23 (u w : ℝ × ℝ × ℝ) : ℝ := -u.1 * w.1 + u.2.1 * w.2.1
 /-- Lie-algebra Lorentzian quadratic form `-u₁² + u₂² + u₃²` for the second and third problems. -/
 def lorentzQuad23 (u : ℝ × ℝ × ℝ) : ℝ := -u.1 ^ 2 + u.2.1 ^ 2 + u.2.2 ^ 2
 lemma lorentzBilin1_def (u w : ℝ × ℝ × ℝ) :
-    lorentzBilin1 u w = u.1 * w.1 + u.2.1 * w.2.1 - u.2.2 * w.2.2 := rfl
+    lorentzBilin1 u w = u.1 * w.1 + u.2.1 * w.2.1 - u.2.2 * w.2.2 := by rfl
 lemma lorentzQuad1_def (u : ℝ × ℝ × ℝ) :
-    lorentzQuad1 u = u.1 ^ 2 + u.2.1 ^ 2 - u.2.2 ^ 2 := rfl
+    lorentzQuad1 u = u.1 ^ 2 + u.2.1 ^ 2 - u.2.2 ^ 2 := by rfl
 lemma lorentzBilin23_def (u w : ℝ × ℝ × ℝ) :
-    lorentzBilin23 u w = -u.1 * w.1 + u.2.1 * w.2.1 + u.2.2 * w.2.2 := rfl
+    lorentzBilin23 u w = -u.1 * w.1 + u.2.1 * w.2.1 + u.2.2 * w.2.2 := by rfl
 lemma lorentzQuad23_def (u : ℝ × ℝ × ℝ) :
-    lorentzQuad23 u = -u.1 ^ 2 + u.2.1 ^ 2 + u.2.2 ^ 2 := rfl
+    lorentzQuad23 u = -u.1 ^ 2 + u.2.1 ^ 2 + u.2.2 ^ 2 := by rfl
 @[simp, grind =] lemma lorentzBilin1_self (u : ℝ × ℝ × ℝ) :
     lorentzBilin1 u u = lorentzQuad1 u := by
   simp only [lorentzBilin1_def, lorentzQuad1_def]; ring
@@ -375,21 +376,21 @@ def IsLightlikeAlg (g : (ℝ × ℝ × ℝ) → ℝ) (X : ℝ × ℝ × ℝ) : P
 /-- A Lie-algebra element `X` is **nonspacelike** for a quadratic form `g` if `g X ≤ 0`. -/
 def IsNonspacelikeAlg (g : (ℝ × ℝ × ℝ) → ℝ) (X : ℝ × ℝ × ℝ) : Prop := g X ≤ 0
 lemma isTimelikeAlg_def (g : (ℝ × ℝ × ℝ) → ℝ) (X : ℝ × ℝ × ℝ) :
-    IsTimelikeAlg g X ↔ g X < 0 := Iff.rfl
+    IsTimelikeAlg g X ↔ g X < 0 := by rfl
 lemma isSpacelikeAlg_def (g : (ℝ × ℝ × ℝ) → ℝ) (X : ℝ × ℝ × ℝ) :
-    IsSpacelikeAlg g X ↔ 0 < g X := Iff.rfl
+    IsSpacelikeAlg g X ↔ 0 < g X := by rfl
 lemma isLightlikeAlg_def (g : (ℝ × ℝ × ℝ) → ℝ) (X : ℝ × ℝ × ℝ) :
-    IsLightlikeAlg g X ↔ g X = 0 := Iff.rfl
+    IsLightlikeAlg g X ↔ g X = 0 := by rfl
 lemma isNonspacelikeAlg_def (g : (ℝ × ℝ × ℝ) → ℝ) (X : ℝ × ℝ × ℝ) :
-    IsNonspacelikeAlg g X ↔ g X ≤ 0 := Iff.rfl
+    IsNonspacelikeAlg g X ↔ g X ≤ 0 := by rfl
 @[simp, grind =] lemma isTimelikeAlg_iff (g : (ℝ × ℝ × ℝ) → ℝ) (X : ℝ × ℝ × ℝ) :
-    IsTimelikeAlg g X ↔ g X < 0 := Iff.rfl
+    IsTimelikeAlg g X ↔ g X < 0 := by rfl
 @[simp, grind =] lemma isSpacelikeAlg_iff (g : (ℝ × ℝ × ℝ) → ℝ) (X : ℝ × ℝ × ℝ) :
-    IsSpacelikeAlg g X ↔ 0 < g X := Iff.rfl
+    IsSpacelikeAlg g X ↔ 0 < g X := by rfl
 @[simp, grind =] lemma isLightlikeAlg_iff (g : (ℝ × ℝ × ℝ) → ℝ) (X : ℝ × ℝ × ℝ) :
-    IsLightlikeAlg g X ↔ g X = 0 := Iff.rfl
+    IsLightlikeAlg g X ↔ g X = 0 := by rfl
 @[simp, grind =] lemma isNonspacelikeAlg_iff (g : (ℝ × ℝ × ℝ) → ℝ) (X : ℝ × ℝ × ℝ) :
-    IsNonspacelikeAlg g X ↔ g X ≤ 0 := Iff.rfl
+    IsNonspacelikeAlg g X ↔ g X ≤ 0 := by rfl
 private lemma trivializationAt_prod3_symm (p₀ p u : ℝ × ℝ × ℝ) :
     (trivializationAt (ℝ × ℝ × ℝ) (TangentSpace 𝓘(ℝ, ℝ × ℝ × ℝ)) p₀).symm p u = u := by
   have h := (trivializationAt (ℝ × ℝ × ℝ)
@@ -481,7 +482,7 @@ private lemma nondegenerate_of_frame_diag (F : (ℝ × ℝ × ℝ) ≃ₗ[ℝ] �
   simpa using congrArg F hu
 /-- The first left-invariant Lorentzian metric on the Heisenberg group, given in the frame
 `(X₁, X₂, X₃)` by `u₁² + u₂² - u₃²`. -/
-@[no_expose] def lorentzMetric1 :
+def lorentzMetric1 :
     TauCeti.Manifold.ContMDiffNondegenerateMetric (I := 𝓘(ℝ, ℝ × ℝ × ℝ)) (M := ℝ × ℝ × ℝ) :=
   mkMetricOnProd3 metricForm1
     (contDiff_const.sub (contDiff_coframe3Form.smulRight contDiff_coframe3Form))
@@ -491,7 +492,7 @@ private lemma nondegenerate_of_frame_diag (F : (ℝ × ℝ × ℝ) ≃ₗ[ℝ] �
       fun v w ↦ by rw [metricForm1_apply, lorentzBilin1_def]; ring)
 /-- The second left-invariant Lorentzian metric on the Heisenberg group, given in the frame
 `(X₁, X₂, X₃)` by `-u₁² + u₂² + u₃²`. -/
-@[no_expose] def lorentzMetric2 :
+def lorentzMetric2 :
     TauCeti.Manifold.ContMDiffNondegenerateMetric (I := 𝓘(ℝ, ℝ × ℝ × ℝ)) (M := ℝ × ℝ × ℝ) :=
   mkMetricOnProd3 metricForm2
     (contDiff_const.add (contDiff_coframe3Form.smulRight contDiff_coframe3Form))
@@ -501,7 +502,7 @@ private lemma nondegenerate_of_frame_diag (F : (ℝ × ℝ × ℝ) ≃ₗ[ℝ] �
       fun v w ↦ by rw [metricForm2_apply, lorentzBilin23_def]; ring)
 /-- The third left-invariant Lorentzian metric on the Heisenberg group, given in the frame
 `(Y₁, Y₂, Y₃)` by `-u₁² + u₂² + u₃²`. -/
-@[no_expose] def lorentzMetric3 :
+def lorentzMetric3 :
     TauCeti.Manifold.ContMDiffNondegenerateMetric (I := 𝓘(ℝ, ℝ × ℝ × ℝ)) (M := ℝ × ℝ × ℝ) :=
   mkMetricOnProd3 metricForm3
     (by
@@ -606,14 +607,14 @@ private def mkVectorFieldOnProd3 (V : (ℝ × ℝ × ℝ) → ℝ × ℝ × ℝ)
           ⟨p, (V p : TangentSpace 𝓘(ℝ, ℝ × ℝ × ℝ) p)⟩).2 = V p
         rw [trivializationAt_model_space_apply]
 /-- Global time orientation `X₃ = ∂_z` for `lorentzMetric1`. -/
-@[no_expose] def timeOrientation1 : TauCeti.Manifold.TimeOrientation lorentzMetric1 where
+def timeOrientation1 : TauCeti.Manifold.TimeOrientation lorentzMetric1 where
   timeField := mkVectorFieldOnProd3 vecT contDiff_const
   timelike p := by
     rw [lorentzMetric1_apply]
     change lorentzBilin1 ((frameEquiv12 p).symm (vecT p)) ((frameEquiv12 p).symm (vecT p)) < 0
     simp [lorentzQuad1_def, vecT_def]
 /-- Global time orientation `X₁ = ∂_x - (y / 2) ∂_z` for `lorentzMetric2`. -/
-@[no_expose] def timeOrientation2 : TauCeti.Manifold.TimeOrientation lorentzMetric2 where
+def timeOrientation2 : TauCeti.Manifold.TimeOrientation lorentzMetric2 where
   timeField := mkVectorFieldOnProd3 vecX (by
     change ContDiff ℝ ∞ (fun p : ℝ × ℝ × ℝ ↦ ((1 : ℝ), (0 : ℝ), -p.2.1 / 2)); fun_prop)
   timelike p := by
@@ -623,7 +624,7 @@ private def mkVectorFieldOnProd3 (V : (ℝ × ℝ × ℝ) → ℝ × ℝ × ℝ)
       frameEquiv12_symm_snd_fst, frameEquiv12_symm_snd_snd, vecX_def]
     ring_nf; norm_num
 /-- Global time orientation `Y₁ = ∂_x + ∂_y + ((x - y) / 2) ∂_z` for `lorentzMetric3`. -/
-@[no_expose] def timeOrientation3 : TauCeti.Manifold.TimeOrientation lorentzMetric3 where
+def timeOrientation3 : TauCeti.Manifold.TimeOrientation lorentzMetric3 where
   timeField := mkVectorFieldOnProd3 vecY1 (by
     change ContDiff ℝ ∞ (fun p : ℝ × ℝ × ℝ ↦ ((1 : ℝ), (1 : ℝ), (p.1 - p.2.1) / 2)); fun_prop)
   timelike p := by
@@ -677,17 +678,17 @@ def controlSet2 : Set (ℝ × ℝ × ℝ) := {u | -u.1 ^ 2 + u.2.1 ^ 2 + u.2.2 ^
 /-- Future nonspacelike control cone `{u | 0 ≤ u₁² - u₂² - u₃² ∧ 0 ≤ u₁}` of the third problem. -/
 def controlSet3 : Set (ℝ × ℝ × ℝ) := {u | 0 ≤ u.1 ^ 2 - u.2.1 ^ 2 - u.2.2 ^ 2 ∧ 0 ≤ u.1}
 lemma controlSet1_def :
-    controlSet1 = {u : ℝ × ℝ × ℝ | u.1 ^ 2 + u.2.1 ^ 2 - u.2.2 ^ 2 ≤ 0 ∧ 0 ≤ u.2.2} := rfl
+    controlSet1 = {u : ℝ × ℝ × ℝ | u.1 ^ 2 + u.2.1 ^ 2 - u.2.2 ^ 2 ≤ 0 ∧ 0 ≤ u.2.2} := by rfl
 lemma controlSet2_def :
-    controlSet2 = {u : ℝ × ℝ × ℝ | -u.1 ^ 2 + u.2.1 ^ 2 + u.2.2 ^ 2 ≤ 0 ∧ 0 ≤ u.1} := rfl
+    controlSet2 = {u : ℝ × ℝ × ℝ | -u.1 ^ 2 + u.2.1 ^ 2 + u.2.2 ^ 2 ≤ 0 ∧ 0 ≤ u.1} := by rfl
 lemma controlSet3_def :
-    controlSet3 = {u : ℝ × ℝ × ℝ | 0 ≤ u.1 ^ 2 - u.2.1 ^ 2 - u.2.2 ^ 2 ∧ 0 ≤ u.1} := rfl
+    controlSet3 = {u : ℝ × ℝ × ℝ | 0 ≤ u.1 ^ 2 - u.2.1 ^ 2 - u.2.2 ^ 2 ∧ 0 ≤ u.1} := by rfl
 @[simp, grind =] lemma mem_controlSet1_iff {u : ℝ × ℝ × ℝ} :
-    u ∈ controlSet1 ↔ u.1 ^ 2 + u.2.1 ^ 2 - u.2.2 ^ 2 ≤ 0 ∧ 0 ≤ u.2.2 := Iff.rfl
+    u ∈ controlSet1 ↔ u.1 ^ 2 + u.2.1 ^ 2 - u.2.2 ^ 2 ≤ 0 ∧ 0 ≤ u.2.2 := by rfl
 @[simp, grind =] lemma mem_controlSet2_iff {u : ℝ × ℝ × ℝ} :
-    u ∈ controlSet2 ↔ -u.1 ^ 2 + u.2.1 ^ 2 + u.2.2 ^ 2 ≤ 0 ∧ 0 ≤ u.1 := Iff.rfl
+    u ∈ controlSet2 ↔ -u.1 ^ 2 + u.2.1 ^ 2 + u.2.2 ^ 2 ≤ 0 ∧ 0 ≤ u.1 := by rfl
 @[simp, grind =] lemma mem_controlSet3_iff {u : ℝ × ℝ × ℝ} :
-    u ∈ controlSet3 ↔ 0 ≤ u.1 ^ 2 - u.2.1 ^ 2 - u.2.2 ^ 2 ∧ 0 ≤ u.1 := Iff.rfl
+    u ∈ controlSet3 ↔ 0 ≤ u.1 ^ 2 - u.2.1 ^ 2 - u.2.2 ^ 2 ∧ 0 ≤ u.1 := by rfl
 /-- Square-root characterization of `controlSet1`. -/
 theorem mem_controlSet1_iff_sqrt {u : ℝ × ℝ × ℝ} :
     u ∈ controlSet1 ↔ √(u.1 ^ 2 + u.2.1 ^ 2) ≤ u.2.2 := by
@@ -727,7 +728,7 @@ lemma isAdmissibleTraj_def (F : (ℝ × ℝ × ℝ) → (ℝ × ℝ × ℝ) ≃�
     (U : Set (ℝ × ℝ × ℝ)) (γ : ℝ → ℝ × ℝ × ℝ) (q₀ q₁ : ℝ × ℝ × ℝ) (t₁ : ℝ) :
     IsAdmissibleTraj F U γ q₀ q₁ t₁ ↔
       0 ≤ t₁ ∧ (∃ K : NNReal, LipschitzOnWith K γ (Icc 0 t₁)) ∧ γ 0 = q₀ ∧ γ t₁ = q₁ ∧
-        ∀ᵐ t ∂(volume.restrict (Icc 0 t₁)), (F (γ t)).symm (deriv γ t) ∈ U := Iff.rfl
+        ∀ᵐ t ∂(volume.restrict (Icc 0 t₁)), (F (γ t)).symm (deriv γ t) ∈ U := by rfl
 /-- A Lipschitz curve `γ : ℝ → ℝ × ℝ × ℝ` on `[0, t₁]` is **past admissible** for frame `F` and
 control cone `U` from `q₀` to `q₁` if `-(F (γ t)).symm (deriv γ t) ∈ U` a.e. on `[0, t₁]`. -/
 def IsPastAdmissibleTraj (F : (ℝ × ℝ × ℝ) → (ℝ × ℝ × ℝ) ≃ₗ[ℝ] (ℝ × ℝ × ℝ))
@@ -738,7 +739,7 @@ lemma isPastAdmissibleTraj_def (F : (ℝ × ℝ × ℝ) → (ℝ × ℝ × ℝ) 
     (U : Set (ℝ × ℝ × ℝ)) (γ : ℝ → ℝ × ℝ × ℝ) (q₀ q₁ : ℝ × ℝ × ℝ) (t₁ : ℝ) :
     IsPastAdmissibleTraj F U γ q₀ q₁ t₁ ↔
       0 ≤ t₁ ∧ (∃ K : NNReal, LipschitzOnWith K γ (Icc 0 t₁)) ∧ γ 0 = q₀ ∧ γ t₁ = q₁ ∧
-        ∀ᵐ t ∂(volume.restrict (Icc 0 t₁)), -((F (γ t)).symm (deriv γ t)) ∈ U := Iff.rfl
+        ∀ᵐ t ∂(volume.restrict (Icc 0 t₁)), -((F (γ t)).symm (deriv γ t)) ∈ U := by rfl
 /-- Future admissible trajectory for the first Lorentzian problem. -/
 abbrev IsAdmissible1 := IsAdmissibleTraj frameEquiv12 controlSet1
 /-- Future admissible trajectory for the second Lorentzian problem. -/
@@ -880,7 +881,7 @@ theorem isAdmissibleTraj_symmLeftMul_iff
 def concatTraj (γ₁ γ₂ : ℝ → ℝ × ℝ × ℝ) (t₁ : ℝ) (t : ℝ) : ℝ × ℝ × ℝ :=
   if t ≤ t₁ then γ₁ t else γ₂ (t - t₁)
 lemma concatTraj_def (γ₁ γ₂ : ℝ → ℝ × ℝ × ℝ) (t₁ t : ℝ) :
-    concatTraj γ₁ γ₂ t₁ t = if t ≤ t₁ then γ₁ t else γ₂ (t - t₁) := rfl
+    concatTraj γ₁ γ₂ t₁ t = if t ≤ t₁ then γ₁ t else γ₂ (t - t₁) := by rfl
 lemma concatTraj_of_le {γ₁ γ₂ : ℝ → ℝ × ℝ × ℝ} {t₁ t : ℝ} (ht : t ≤ t₁) :
     concatTraj γ₁ γ₂ t₁ t = γ₁ t := ite_eq_left_iff.mpr fun h ↦ absurd ht h
 lemma concatTraj_of_gt {γ₁ γ₂ : ℝ → ℝ × ℝ × ℝ} {t₁ t : ℝ} (ht : t₁ < t) :
@@ -971,7 +972,7 @@ private lemma metric_congr_apply {p₁ p₂ v₁ v₂ : ℝ × ℝ × ℝ} (hp :
 def lorentzianLength (γ : ℝ → ℝ × ℝ × ℝ) (t₁ : ℝ) : ℝ :=
   ∫ t in (0 : ℝ)..t₁, √|g (γ t) (deriv γ t) (deriv γ t)|
 lemma lorentzianLength_def (γ : ℝ → ℝ × ℝ × ℝ) (t₁ : ℝ) :
-    lorentzianLength g γ t₁ = ∫ t in (0 : ℝ)..t₁, √|g (γ t) (deriv γ t) (deriv γ t)| := rfl
+    lorentzianLength g γ t₁ = ∫ t in (0 : ℝ)..t₁, √|g (γ t) (deriv γ t) (deriv γ t)| := by rfl
 private lemma continuous_inCoordinates_self :
     Continuous (fun p : ℝ × ℝ × ℝ ↦ g.inCoordinates p p) := by
   refine continuous_iff_continuousAt.mpr fun p₀ ↦ ?_
@@ -1234,16 +1235,16 @@ variable (F : (ℝ × ℝ × ℝ) → (ℝ × ℝ × ℝ) ≃ₗ[ℝ] (ℝ × �
 def causalFuture (q₀ : ℝ × ℝ × ℝ) : Set (ℝ × ℝ × ℝ) :=
   {q₁ | ∃ t₁ γ, IsAdmissibleTraj F U γ q₀ q₁ t₁}
 lemma causalFuture_def (q₀ : ℝ × ℝ × ℝ) :
-    causalFuture F U q₀ = {q₁ | ∃ t₁ γ, IsAdmissibleTraj F U γ q₀ q₁ t₁} := rfl
+    causalFuture F U q₀ = {q₁ | ∃ t₁ γ, IsAdmissibleTraj F U γ q₀ q₁ t₁} := by rfl
 @[simp, grind =] lemma mem_causalFuture_iff {F} {U} {q₀ q₁ : ℝ × ℝ × ℝ} :
-    q₁ ∈ causalFuture F U q₀ ↔ ∃ t₁ γ, IsAdmissibleTraj F U γ q₀ q₁ t₁ := Iff.rfl
+    q₁ ∈ causalFuture F U q₀ ↔ ∃ t₁ γ, IsAdmissibleTraj F U γ q₀ q₁ t₁ := by rfl
 /-- Causal past `J⁻(q₀)` for frame `F` and cone `U`. -/
 def causalPast (q₀ : ℝ × ℝ × ℝ) : Set (ℝ × ℝ × ℝ) :=
   {q₁ | ∃ t₁ γ, IsPastAdmissibleTraj F U γ q₀ q₁ t₁}
 lemma causalPast_def (q₀ : ℝ × ℝ × ℝ) :
-    causalPast F U q₀ = {q₁ | ∃ t₁ γ, IsPastAdmissibleTraj F U γ q₀ q₁ t₁} := rfl
+    causalPast F U q₀ = {q₁ | ∃ t₁ γ, IsPastAdmissibleTraj F U γ q₀ q₁ t₁} := by rfl
 @[simp, grind =] lemma mem_causalPast_iff {F} {U} {q₀ q₁ : ℝ × ℝ × ℝ} :
-    q₁ ∈ causalPast F U q₀ ↔ ∃ t₁ γ, IsPastAdmissibleTraj F U γ q₀ q₁ t₁ := Iff.rfl
+    q₁ ∈ causalPast F U q₀ ↔ ∃ t₁ γ, IsPastAdmissibleTraj F U γ q₀ q₁ t₁ := by rfl
 
 variable (g : TauCeti.Manifold.ContMDiffNondegenerateMetric (I := 𝓘(ℝ, ℝ × ℝ × ℝ)) (M := ℝ × ℝ × ℝ))
 /-- Lorentzian distance (time separation function) `d(q₀, q₁) = sup {l(γ) | γ ∈ Ω_{q₀,q₁}}`
@@ -1254,7 +1255,7 @@ def lorentzianDist (q₀ q₁ : ℝ × ℝ × ℝ) : ℝ≥0∞ :=
 lemma lorentzianDist_def (q₀ q₁ : ℝ × ℝ × ℝ) :
     lorentzianDist F U g q₀ q₁ =
       ⨆ (p : {p : ℝ × (ℝ → ℝ × ℝ × ℝ) // IsAdmissibleTraj F U p.2 q₀ q₁ p.1}),
-        ENNReal.ofReal (lorentzianLength g p.1.2 p.1.1) := rfl
+        ENNReal.ofReal (lorentzianLength g p.1.2 p.1.1) := by rfl
 /-- An admissible trajectory `γ` from `q₀` to `q₁` on `[0, t₁]` is a **Lorentzian length
 maximizer** if its Lorentzian length equals the Lorentzian distance `lorentzianDist F U g q₀ q₁`. -/
 def IsLorentzianMaximizer (γ : ℝ → ℝ × ℝ × ℝ) (q₀ q₁ : ℝ × ℝ × ℝ) (t₁ : ℝ) : Prop :=
@@ -1263,7 +1264,7 @@ def IsLorentzianMaximizer (γ : ℝ → ℝ × ℝ × ℝ) (q₀ q₁ : ℝ × �
 lemma isLorentzianMaximizer_def (γ : ℝ → ℝ × ℝ × ℝ) (q₀ q₁ : ℝ × ℝ × ℝ) (t₁ : ℝ) :
     IsLorentzianMaximizer F U g γ q₀ q₁ t₁ ↔
       IsAdmissibleTraj F U γ q₀ q₁ t₁ ∧
-        ENNReal.ofReal (lorentzianLength g γ t₁) = lorentzianDist F U g q₀ q₁ := Iff.rfl
+        ENNReal.ofReal (lorentzianLength g γ t₁) = lorentzianDist F U g q₀ q₁ := by rfl
 
 end DistAndMaximizerDefs
 

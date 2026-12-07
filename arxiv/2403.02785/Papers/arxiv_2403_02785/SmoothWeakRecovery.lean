@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuri Ashrafyan, Diogo Gomes, "A
-   Fully-discrete Semi-Lagrangian scheme for a price formation MFG model", arXiv:2403.02785 (v1),
+   Fully-discrete Semi-Lagrangian scheme for a price formation MFG model", arXiv:2403.02785 (v2),
    https://arxiv.org/abs/2403.02785. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 /-!
 # Smooth Weak-to-Classical Recovery for Continuous Minty Weak MFG Solutions
 
-Formalizes Section 7 (`\label{monotonicity}`, lines 1116–1131) of `arXiv:2403.02785v1` under
+Formalizes Section 7 (`\label{monotonicity}`, lines 1116–1131) of `arXiv:2403.02785v2` under
 standard Lean axioms: directional linearization of the Minty variational inequality as `ε → 0⁺`,
 pointwise recovery of the Fokker–Planck and balance equations on `[0, T]` and of the
 Hamilton–Jacobi equation on `{m > 0}`, sharpness outside `{m > 0}`, and a non-degenerate witness.

@@ -21,7 +21,7 @@ import TauCeti.Analysis.Convex.Caratheodory
 Formalizes convexification $\langle f \rangle$ (`convexification`), its representation
 $\mathrm{conv}(f \cdot \eta) + C$, equations `\eqref{4.1}`–`\eqref{4.3}`, Lemma `L4.a`,
 $C$-defined pseudo-cones $\mathcal{K}^*(C, \eta)$ (`IsCDefinedBy`), duality `\eqref{4.3b}`, and
-concentration Lemma `4.0a` for `arXiv:2412.06005v1`.
+concentration Lemma `4.0a` for `arXiv:2412.06005v4`.
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ concentration Lemma `4.0a` for `arXiv:2412.06005v1`.
 
 ## Source correspondence & errata
 
-`main.tex` (`arXiv:2412.06005v1`): Section `\label{sec2}`
+`main.tex` (`arXiv:2412.06005v4`): Section `\label{sec2}`
 (`L285–337`) and Section `\label{sec3}` (`L362–368`). In `L324`, the identity
 $\langle \rho_K|_\eta \rangle = r_K(\eta) + C$ omits the convex hull around $r_K(\eta)$, which
 fails for disconnected compact sets such as two-point sets; the corrected statement with

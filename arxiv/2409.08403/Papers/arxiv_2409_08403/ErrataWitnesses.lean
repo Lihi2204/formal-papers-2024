@@ -80,11 +80,10 @@ proved under standard Lean axioms:
 ## Source correspondence
 
 Witnesses compiled source discrepancies in `ArXiV.tex`:
-- Section 4.1–4.2 (lines 229–239, 296, 357, 367): `\eqref{mod:penalty-mvp}`, `\eqref{eqn:ub}`,
+- Section 4.1–4.2 (lines 229–239, 296, 357, 367): `Eq. (8)`, `Eq. (9)`,
   and multi-level concave extension claims.
 - Section 5.2 and Algorithm 1 (lines 424 and 453): component selection objective.
-- Section 6.1 (lines 486, 490, 502–513, 517, 518): `\eqref{flow-conserve}`,
-  `\eqref{mod:interdict-epi}`, and `\eqref{mod:max-flow-penalty-recourse}`.
+- Section 6.1 (lines 486, 490, 502–513, 517, 518): `Eq. (23b)`, `Eq. (25)`, and `Eq. (26)`.
 
 ## Formalization Notes
 
@@ -94,7 +93,7 @@ verified mathematical repairs (`RecourseLP.penalizedRecourseVal`, `refinedChildG
 `InterdictionNetwork.penalizedMaxFlowVal`).
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix
 
@@ -106,8 +105,8 @@ section PenalizedFormulationErrata
 
 /-- Penalized recourse expression without static upper capacity bounds `y_i ≤ u_i` and with
 penalty term `+\sum_i \xi_i M_i y_i`. -/
-noncomputable def verbatimPenalizedVal {m n n₂ : ℕ} (P : RecourseLP m n n₂) (M : Fin n → ℝ)
-    (ξ : Fin n → ℝ) : ℝ :=
+@[expose] noncomputable def verbatimPenalizedVal {m n n₂ : ℕ} (P : RecourseLP m n n₂)
+    (M : Fin n → ℝ) (ξ : Fin n → ℝ) : ℝ :=
   sInf ((fun y ↦ P.q ⬝ᵥ y + ∑ i : Fin n, ξ i * M i * y (Fin.castLE P.hn i)) ''
     {y : Fin n₂ → ℝ | P.W *ᵥ y = P.b ∧ ∀ j : Fin n₂, 0 ≤ y j})
 
@@ -459,7 +458,7 @@ section ComponentSelectionErrata
 /-- Outcome-and-marginal-weighted child-gap objective weighting each child gap
 `D^{\Lambda(\lambda, i, \kappa)}` by both outcome index `\kappa` and marginal probability
 `p_i(\kappa)`. -/
-def kappaWeightedChildGap {n K L : ℕ} (f : Fin n → Fin (K + 1) → Fin (L + 1) → ℝ)
+@[expose] def kappaWeightedChildGap {n K L : ℕ} (f : Fin n → Fin (K + 1) → Fin (L + 1) → ℝ)
     (Θ Θtilde : (Fin n → ℝ) → ℝ) (T : Optimization.SupportPartitionTree n K)
     (l : Optimization.SupportLeaf T) (i : Fin n) (x : Fin n → Fin (L + 1) → ℝ) : ℝ :=
   ∑ κ : Fin (K + 1), (κ : ℝ) * discreteMarginalProb f x i κ *
@@ -481,7 +480,7 @@ lemma kappaWeightedChildGap_def {n K L : ℕ} (f : Fin n → Fin (K + 1) → Fin
         leafGap f Θ Θtilde (T.refineLeaf l i) x (Optimization.refinedChildLeaf l i κ) := rfl
 
 /-- Component-selection rule choosing an unfixed coordinate minimizing `kappaWeightedChildGap`. -/
-noncomputable def selectMinKappaWeightedCoord {n K L : ℕ}
+@[expose] noncomputable def selectMinKappaWeightedCoord {n K L : ℕ}
     (f : Fin n → Fin (K + 1) → Fin (L + 1) → ℝ) (Θ Θtilde : (Fin n → ℝ) → ℝ)
     (T : Optimization.SupportPartitionTree n K) (l : Optimization.SupportLeaf T)
     (x : Fin n → Fin (L + 1) → ℝ) (hUnf : ∃ i : Fin n, i ∉ l.fixedCoords) :
@@ -826,7 +825,7 @@ section InterdictionErrata
 
 /-- Flow-conservation predicate placing `-y_{ts}` at `s` and `y_{ts}` at `t` on the
 outflow-minus-inflow left-hand side. -/
-def IsVerbatimFlowConserve {V A : Type*} [Fintype A] [DecidableEq V]
+@[expose] def IsVerbatimFlowConserve {V A : Type*} [Fintype A] [DecidableEq V]
     (G : InterdictionNetwork V A) (y : A → ℝ) (yts : ℝ) : Prop :=
   0 ≤ yts ∧ (∀ k : A, 0 ≤ y k ∧ y k ≤ G.cap k) ∧
     ∀ i : V, (∑ k : A, if G.src k = i then y k else 0) -
@@ -1303,8 +1302,8 @@ theorem exists_interdict_tree_upper_exceeds_true_opt :
     hTreeUb, by linarith⟩
 
 /-- Penalized max-flow objective with verbatim sign `y_{ts} - \sum_{k \in A} (1 - \xi_k) y_k`. -/
-noncomputable def InterdictionNetwork.verbatimPenalizedMaxFlowVal {V A : Type*} [Fintype V]
-    [Fintype A] (G : InterdictionNetwork V A) (ξ : A → ℝ) : ℝ :=
+@[expose] noncomputable def InterdictionNetwork.verbatimPenalizedMaxFlowVal {V A : Type*}
+    [Fintype V] [Fintype A] (G : InterdictionNetwork V A) (ξ : A → ℝ) : ℝ :=
   sSup {v : ℝ | ∃ f : TauCeti.NonnegFlow (G.tauCap 0 (fun _ ↦ zero_le_one)) G.s G.t,
     v = f.val - ∑ k : A, (1 - ξ k) * arrowVal f k}
 

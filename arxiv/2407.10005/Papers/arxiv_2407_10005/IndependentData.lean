@@ -17,8 +17,8 @@ public import TauCeti.Analysis.Matrix.Sqrt
 /-!
 # Independent Linear Data Model: Theorem 1, Corollary 1, and Non-Degenerate Witness
 
-Formalizes Theorem 1 (`\label{thm:independent}`, `\eqref{formula ind}`), uniqueness and model
-equivalence (`independent_optimal_unique`), Corollary 1 (`\label{corol:iid}`, `iid_optimal_pgd`
+Formalizes Theorem 1 (Eq. (8)), uniqueness and model
+equivalence (`independent_optimal_unique`), Corollary 1 (`iid_optimal_pgd`
 and `iid_optimal_unique`), and a concrete non-degenerate `d = 2, n = 2` witness
 (`independent_nondegenerate_witness`) on top of `IndependentDataLaw` and `IndependentDataRisk`.
 
@@ -35,7 +35,7 @@ and `iid_optimal_unique`), and a concrete non-degenerate `d = 2, n = 2` witness
 ## Source correspondence
 
 * `sec/main.tex`:
-  `\label{thm:independent}`, `\eqref{formula ind}`, `\label{corol:iid}`.
+  Theorem 1, Eq. (8), Corollary 1.
 * `app/proof_iid.tex`: Proof of Theorem 1 (incl. line 82 trace
   identity).
 
@@ -44,7 +44,7 @@ and `iid_optimal_unique`), and a concrete non-degenerate `d = 2, n = 2` witness
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -582,11 +582,11 @@ theorem iid_optimal_unique (hn : 0 < n)
   exact huniq
 
 /-- Non-diagonal covariate covariance witness (`d = 2`). -/
-def witnessSx : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] def witnessSx : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ if i = j then 2 else 1
 
 /-- Anisotropic task covariance witness (`d = 2`). -/
-def witnessSβ : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] def witnessSβ : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ if i = j then (if i = 0 then 3 else 1) else 0
 
 private lemma posDef_witnessSx : witnessSx.PosDef := by

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Toufik Mansour, Howard Skogman, Rebecca
-   Smith, "Sorting inversion sequences", arXiv:2401.06662 (v2), https://arxiv.org/abs/2401.06662v2,
+   Smith, "Sorting inversion sequences", arXiv:2401.06662 (v6), https://arxiv.org/abs/2401.06662v6,
    DOI: https://doi.org/10.46298/dmtcs.14010. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -34,7 +34,7 @@ sequences, building on `Papers.arxiv_2401_06662.InversionBase`.
 
 ## Source correspondence
 
-Corresponds to `InvSeqFinal.tex` (arXiv:2401.06662v2):
+Corresponds to `InvSeqFinal.tex` (arXiv:2401.06662v6):
 - Section 2, lines 199–247: `IsSortedWord`, `stackSortAlg`, `StackStep`, `IsStackSortableWord`,
   `isSortedWord_stackSortAlg_iff_avoids_120`, `isStackSortableWord_iff_avoids_120`,
   `invSeq_isStackSortableWord_iff`, `filter_isStackSortableWord_inversionSeqs`,

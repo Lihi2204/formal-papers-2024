@@ -58,7 +58,7 @@ omitted $\sigma_1 > 0$ requirement on $\mathcal{A}_0^k, \mathcal{A}_1^k$ in `lem
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2409.04287v1`), Section 2.2
+Corresponds to `main.tex` (`arXiv:2409.04287v2`), Section 2.2
 (explicit profile calculations in `Optimal_Rep` and the $\sigma_1 = 0$ remark) and Section 3.3
 (`lemma2.6` boundary behavior at $\sigma_1 = 0$), formalized under standard Lean axioms.
 

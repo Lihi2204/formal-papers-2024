@@ -33,7 +33,7 @@ preconditioner baselines in Section 3.3.1 of *Neural operators meet conjugate gr
 FCG-NO method for efficient PDE solving* (`arXiv:2402.05598`, `main_parts/preconditioner.tex`
 and `main_parts/experiments.tex`) under standard Lean axioms.
 
-## Source convention for `\label{eq:general_elliptic_equation}`
+## Source convention for Eq. (1) (`eq:general_elliptic_equation`)
 
 Literal line 9 of `main_parts/preconditioner.tex` writes the cross-index expression
 `-\sum_{ij=1}^2 \partial_{x_i} (a(x) \partial_{x_j} u(x)) = f(x)`, whose diffusion matrix

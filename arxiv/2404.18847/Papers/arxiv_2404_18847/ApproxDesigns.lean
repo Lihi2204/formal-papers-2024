@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Victor Gonzalez Avella, Jakub Czartowski,
    Dardo Goyeneche, Karol Życzkowski, "Cyclic measurements and simplified quantum state
-   tomography", arXiv:2404.18847 (v1), https://arxiv.org/abs/2404.18847, DOI:
+   tomography", arXiv:2404.18847 (v4), https://arxiv.org/abs/2404.18847, DOI:
    https://doi.org/10.22331/q-2025-06-04-1763. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -33,7 +33,7 @@ import Papers.arxiv_2404_18847.WelchBound
 
 This module formalizes Section 3.2 (Theorem 25, Corollary 27) and Appendix F.1 of Gonzalez
 Avella, Czartowski, Goyeneche, and Życzkowski, *"Cyclic measurements and simplified quantum state
-tomography"* (`arXiv:2404.18847v1`), under standard Lean axioms:
+tomography"* (`arXiv:2404.18847v4`), under standard Lean axioms:
 
 1. **Operator-norm bound for $\varepsilon$-approximate $t$-designs** (Theorem 25, Eq. (21)):
    `approxDesignDelta`, `approxDesign_opNorm_bound`, and the `ContinuousLinearMap` operator-norm
@@ -60,7 +60,7 @@ In `Papers.arxiv_2404_18847`: `approxDesignDelta`, `approxDesign_opNorm_bound`,
 
 ## Source correspondence
 
-- `Paper.tex` (`arXiv:2404.18847v1`), Section 3.2 (`\label{res2}`,
+- `Paper.tex` (`arXiv:2404.18847v4`), Section 3.2 (`\label{res2}`,
   Theorem 25, Eq. (21); Corollary 27, Eqs. (25)–(27)) and Subsection F.1 (`\label{app:random_reco}`,
   Eqs. (F9)–(F14)).
 
@@ -81,7 +81,7 @@ section ApproxDesignOpNorm
 
 /-- The operator-norm error bound
 $\delta = \sqrt{\varepsilon}\sqrt{d_{\mathrm{sym}} - 1} / d_{\mathrm{sym}}$ with
-$d_{\mathrm{sym}} = \binom{d + t - 1}{t}$ from Theorem 25 (Eq. (21) of `arXiv:2404.18847v1`). -/
+$d_{\mathrm{sym}} = \binom{d + t - 1}{t}$ from Theorem 25 (Eq. (21) of `arXiv:2404.18847v4`). -/
 noncomputable def approxDesignDelta (d t : ℕ) (ε : ℝ) : ℝ :=
   Real.sqrt ε * Real.sqrt ((Nat.choose (d + t - 1) t : ℝ) - 1) /
     (Nat.choose (d + t - 1) t : ℝ)
@@ -311,7 +311,7 @@ private lemma approxDesign_opNorm_mul_le {d t : ℕ} (hd : 1 ≤ d) {ε : ℝ} (
   have hN_nn : (0 : ℝ) ≤ (N : ℝ) - 1 := by linarith [show (1 : ℝ) ≤ (N : ℝ) by exact_mod_cast hN]
   rw [approxDesignDelta_def, div_pow, mul_pow, Real.sq_sqrt hε, Real.sq_sqrt hN_nn]; exact h1
 
-/-- **Theorem 25** (Eq. (21) of `arXiv:2404.18847v1`): for any $\varepsilon$-approximate complex
+/-- **Theorem 25** (Eq. (21) of `arXiv:2404.18847v4`): for any $\varepsilon$-approximate complex
 projective $t$-design in dimension $d \ge 1$ ($\varepsilon \ge 0$), the empirical $t$-copy operator
 differs from $\frac{1}{\binom{d+t-1}{t}}\Pi_{\mathrm{sym}}$ by at most
 $\delta = \sqrt{\varepsilon}\sqrt{d_{\mathrm{sym}} - 1} / d_{\mathrm{sym}}$ on unit vectors. -/
@@ -348,7 +348,7 @@ section TomographicReconstruction
 
 /-- Total experimental time $T = N\bigl[\frac{k(k+1)}{2}\tau_{\mathrm{int}} +
 (k+1)\tau_{\mathrm{prep}}\bigr]$ for $N$ samples per basis across $U^0, \dots, U^k$
-(Corollary 27, Eq. (25) of `arXiv:2404.18847v1`). -/
+(Corollary 27, Eq. (25) of `arXiv:2404.18847v4`). -/
 noncomputable def tomographyTotalTime (N k : ℕ) (τ_int τ_prep : ℝ) : ℝ :=
   (N : ℝ) * (((k * (k + 1) : ℝ) / 2) * τ_int + ((k + 1 : ℝ)) * τ_prep)
 
@@ -387,7 +387,7 @@ lemma partialTraceLeft_def {d : ℕ} (M : Matrix (Fin d × Fin d) (Fin d × Fin 
 
 /-- Linear tomographic state reconstruction formula
 $\tilde{\rho} = \frac{d}{|s|} \sum_{j \in s} ((d + 1)\langle \psi_j | \rho | \psi_j \rangle - 1)
-|\psi_j\rangle\langle\psi_j|$ (Corollary 27, Eq. (26) and Eq. (F11) of `arXiv:2404.18847v1`). -/
+|\psi_j\rangle\langle\psi_j|$ (Corollary 27, Eq. (26) and Eq. (F11) of `arXiv:2404.18847v4`). -/
 noncomputable def linearTomographyReconstruct {d : ℕ} {ι : Type*} (s : Finset ι)
     (ψ : ι → EuclideanSpace ℂ (Fin d)) (ρ : Matrix (Fin d) (Fin d) ℂ) :
     Matrix (Fin d) (Fin d) ℂ :=
@@ -758,7 +758,7 @@ private lemma linearTomographyReconstruct_mul_le_of_oneDesign {d : ℕ} (hd : 1 
     _ = approxDesignDelta d 2 ε * ‖u‖ * ‖w'‖ := by rw [← Finset.sum_mul, hsum_eig, one_mul]
   exact (mul_le_mul_of_nonneg_left hsum_norm (by positivity)).trans_eq (by ring)
 
-/-- **Corollary 27 / Subsection F.1** (Eqs. (27) and (F12)–(F13) of `arXiv:2404.18847v1`): when
+/-- **Corollary 27 / Subsection F.1** (Eqs. (27) and (F12)–(F13) of `arXiv:2404.18847v4`): when
 an $\varepsilon$-approximate $2$-design is also a $1$-design (in particular, for every cyclic
 ensemble of orthonormal bases), the linear tomographic reconstruction error for any density matrix
 `ρ.IsDensityMatrix` satisfies $\|\tilde{\rho} - \rho\|_\infty \le d(d + 1)\delta$. -/
@@ -915,7 +915,7 @@ theorem cyclicMeasurementVectors_isComplexProjectiveDesign_one {d k : ℕ} (hd :
   have hk_ne : ((k + 1 : ℕ) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.succ_ne_zero k)
   push_cast at hk_ne ⊢; field_simp [show (d : ℝ) ≠ 0 from Nat.cast_ne_zero.mpr (by omega), hk_ne]
 
-/-- **Corollary 27** (Eq. (27) of `arXiv:2404.18847v1`): for a cyclic $\varepsilon$-approximate
+/-- **Corollary 27** (Eq. (27) of `arXiv:2404.18847v4`): for a cyclic $\varepsilon$-approximate
 $2$-design generated by $U \in \mathcal{U}(d)$ ($d \ge 1$), linear state tomography on any density
 matrix `ρ.IsDensityMatrix` achieves operator-norm accuracy
 $\|\tilde{\rho} - \rho\|_\infty \le d(d + 1)\delta$ on unit vectors. -/

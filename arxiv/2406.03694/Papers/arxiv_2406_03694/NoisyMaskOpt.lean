@@ -84,26 +84,27 @@ theorem hasDerivAt_noisyUpperBound {B n k : ℕ} (δ ρ σ_z L : ℝ) {p : ℝ}
     HasDerivAt (noisyUpperBound B n k δ ρ σ_z L)
       ((1 / 2) * (1 + (B : ℝ) * p / (1 - p)) ^ (-(1 / 2 : ℝ)) *
           ((B : ℝ) * δ / (1 - p) ^ 2) -
-        noisyNoiseLead σ_z B (Nat.ceil (Real.logb 2 (Real.logb 2 n))) k n *
-          (1 - 2 * p) / (p * (1 - p)) ^ 2 -
+        (3 * σ_z * √(1 / Real.logb 2 n)) * (1 - 2 * p) / (p * (1 - p)) ^ 2 -
         (1 / 2) * (1 - 2 * p) * (p * (1 - p)) ^ (-(3 / 2 : ℝ)) *
-          (noisyCrossCoeff B k n * √(δ * σ_z) + noisyEpsSqrtSeq ρ σ_z L B k n)) p := by
+          ((8 / Real.logb 2 n) ^ ((1 : ℝ) / 4) * √(δ * σ_z) * (1 + noisyAlphaSeq n) +
+            (ρ / (Real.logb 2 n) ^ ((1 : ℝ) / 8)) * (1 + noisyBetaSeq ρ L n))) p := by
   obtain ⟨hp0, hp1⟩ := hp
   have hp_sub : 0 < 1 - p := sub_pos.mpr hp1
   have hp_prod : 0 < p * (1 - p) := mul_pos hp0 hp_sub
   have hq1_pos : 0 < 1 + (B : ℝ) * p / (1 - p) :=
     add_pos_of_pos_of_nonneg zero_lt_one (by positivity)
-  let q := Nat.ceil (Real.logb 2 (Real.logb 2 n))
-  let A : ℝ := noisyNoiseLead σ_z B q k n
-  let C : ℝ := noisyCrossCoeff B k n * √(δ * σ_z) + noisyEpsSqrtSeq ρ σ_z L B k n
+  let A : ℝ := 3 * σ_z * √(1 / Real.logb 2 n)
+  let C : ℝ := (8 / Real.logb 2 n) ^ ((1 : ℝ) / 4) * √(δ * σ_z) * (1 + noisyAlphaSeq n) +
+    (ρ / (Real.logb 2 n) ^ ((1 : ℝ) / 8)) * (1 + noisyBetaSeq ρ L n)
   let G : ℝ := noisyGammaSeq L B k n
   have hfun_eq : ∀ᶠ x in 𝓝 p, noisyUpperBound B n k δ ρ σ_z L x =
       δ * √(1 + (B : ℝ) * x / (1 - x)) + A / (x * (1 - x)) + C / √(x * (1 - x)) + G := by
     filter_upwards [Ioo_mem_nhds hp0 hp1] with x ⟨hx0, hx1⟩
     have hx_prod : 0 ≤ x * (1 - x) := mul_nonneg hx0.le (sub_nonneg.mpr hx1.le)
     rw [noisyUpperBound_def]
-    dsimp only [q, A, C, G]
-    rw [Real.sqrt_div' (δ * σ_z) hx_prod]
+    dsimp only [A, C, G]
+    rw [Real.sqrt_div' (δ * σ_z) hx_prod, Real.sqrt_div zero_le_one, Real.sqrt_one,
+      Real.sqrt_div zero_le_one, Real.sqrt_one]
     ring
   refine HasDerivAt.congr_of_eventuallyEq ?_ hfun_eq
   have hd_num : HasDerivAt (fun x : ℝ ↦ (B : ℝ) * x) (B : ℝ) p :=
@@ -152,54 +153,35 @@ theorem noisyUpperBound_minimized_lt_half {B n k : ℕ}
       ∀ p ∈ Set.Ioo (0 : ℝ) 1,
         noisyUpperBound B n k δ ρ σ_z L p_star ≤ noisyUpperBound B n k δ ρ σ_z L p := by
   have hB_pos : (0 : ℝ) < B := by exact_mod_cast hB
-  have hn_pos : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
-  have hk_pos : (0 : ℝ) < k := by exact_mod_cast hk
-  have ⟨_, hloglog_pos⟩ := logb_two_logb_two_pos hn
-  let q := Nat.ceil (Real.logb 2 (Real.logb 2 n))
-  have hq_pos : (0 : ℝ) < q := by
-    exact_mod_cast Nat.ceil_pos.mpr hloglog_pos
-  have hln2_pos : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  have ⟨hlog1, _⟩ := logb_two_logb_two_pos hn
+  have hlog_pos : 0 < Real.logb 2 n := by linarith
+  have hbeta_nn : 0 ≤ noisyBetaSeq ρ L n := noisyBetaSeq_nonneg hρ hL hn
   let f := noisyUpperBound B n k δ ρ σ_z L
-  let A : ℝ := noisyNoiseLead σ_z B q k n
-  let C : ℝ := noisyCrossCoeff B k n * √(δ * σ_z) + noisyEpsSqrtSeq ρ σ_z L B k n
+  let A : ℝ := 3 * σ_z * √(1 / Real.logb 2 n)
+  let C : ℝ := (8 / Real.logb 2 n) ^ ((1 : ℝ) / 4) * √(δ * σ_z) * (1 + noisyAlphaSeq n) +
+    (ρ / (Real.logb 2 n) ^ ((1 : ℝ) / 8)) * (1 + noisyBetaSeq ρ L n)
   let G : ℝ := noisyGammaSeq L B k n
   have hf_eq : ∀ p ∈ Set.Ioo (0 : ℝ) 1,
       f p = δ * √(1 + (B : ℝ) * p / (1 - p)) + A / (p * (1 - p)) + C / √(p * (1 - p)) + G := by
     intro p ⟨hp0, hp1⟩
     have hp_prod : 0 ≤ p * (1 - p) := mul_nonneg hp0.le (sub_nonneg.mpr hp1.le)
-    dsimp [f]; rw [noisyUpperBound_def]; dsimp only [q, A, C, G]
-    rw [Real.sqrt_div' (δ * σ_z) hp_prod]; ring
-  have hA_nn : 0 ≤ A := by
-    dsimp [A]; rw [noisyNoiseLead_def]
-    have := noisyEpsZ2_nonneg B q k n; positivity
+    dsimp [f]; rw [noisyUpperBound_def]; dsimp only [A, C, G]
+    rw [Real.sqrt_div' (δ * σ_z) hp_prod, Real.sqrt_div zero_le_one, Real.sqrt_one,
+      Real.sqrt_div zero_le_one, Real.sqrt_one]
+    ring
+  have hA_nn : 0 ≤ A := by dsimp [A]; positivity
   have hC_pos : 0 < C := by
-    have hcc_pos : 0 < noisyCrossCoeff B k n := by
-      rw [noisyCrossCoeff_def]
-      have hez1_pos : 0 < noisyEpsZ1 B q k n := by
-        rw [noisyEpsZ1_def]; positivity
-      exact Real.rpow_pos_of_pos (by positivity) _
-    have hes_nn : 0 ≤ noisyEpsSqrtSeq ρ σ_z L B k n := by
-      rw [noisyEpsSqrtSeq_def]; exact Real.sqrt_nonneg _
+    dsimp [C]; rw [noisyAlphaSeq_def, add_zero, mul_one]
+    have h2_nn : 0 ≤ (ρ / (Real.logb 2 n) ^ ((1 : ℝ) / 8)) * (1 + noisyBetaSeq ρ L n) := by
+      positivity
+    have h1_nn : 0 ≤ (8 / Real.logb 2 n) ^ ((1 : ℝ) / 4) * √(δ * σ_z) := by positivity
     rcases hσρ with hσ_pos | hρ_pos
-    · have h1 : 0 < noisyCrossCoeff B k n * √(δ * σ_z) := by positivity
-      dsimp [C]; linarith
-    · have he1_pos : 0 < noisyEps1 B q k n := by rw [noisyEps1_def]; positivity
-      have heo_pos : 0 < noisyEpsO B q k n ρ σ_z := by
-        rw [noisyEpsO_def]
-        have := noisyEps2_nonneg B q k n
-        have := noisyEpsZ1_nonneg B q k n
-        have := noisyEpsZ2_nonneg B q k n
-        have h1 : 0 < ρ ^ 2 * (noisyEps1 B q k n + noisyEps2 B q k n) := by positivity
-        have h2 : 0 ≤ 2 * √2 * ρ * σ_z *
-            (noisyEpsZ1 B q k n * √(noisyEps1 B q k n) +
-              noisyEpsZ2 B q k n * √(noisyEps2 B q k n)) := by positivity
-        linarith
-      have hes_pos : 0 < noisyEpsSqrtSeq ρ σ_z L B k n := by
-        rw [noisyEpsSqrtSeq_def]
-        have hqr_nn := noisyQuantRem_nonneg B q k n hρ hσ hL
-        exact Real.sqrt_pos.mpr (by linarith)
-      have h1 : 0 ≤ noisyCrossCoeff B k n * √(δ * σ_z) := by positivity
-      dsimp [C]; linarith
+    · have h1 : 0 < (8 / Real.logb 2 n) ^ ((1 : ℝ) / 4) * √(δ * σ_z) := by positivity
+      linarith
+    · have h2 : 0 < (ρ / (Real.logb 2 n) ^ ((1 : ℝ) / 8)) * (1 + noisyBetaSeq ρ L n) := by
+        have : (0 : ℝ) < 1 + noisyBetaSeq ρ L n := by linarith
+        positivity
+      linarith
   have hG_nn : 0 ≤ G := by dsimp [G]; rw [noisyGammaSeq_def]; positivity
   have hhalf_mem : (1 / 2 : ℝ) ∈ Set.Ioo (0 : ℝ) 1 := ⟨by norm_num, by norm_num⟩
   have h_ge_half : ∀ p ∈ Set.Ico (1 / 2 : ℝ) 1, f (1 / 2) ≤ f p := by
@@ -267,10 +249,11 @@ theorem noisyUpperBound_minimized_lt_half {B n k : ℕ}
     have hzero := hloc.hasDerivAt_eq_zero hderiv_half
     have hpos : 0 < (1 / 2) * (1 + (B : ℝ) * (1 / 2) / (1 - 1 / 2)) ^ (-(1 / 2 : ℝ)) *
           ((B : ℝ) * δ / (1 - 1 / 2) ^ 2) -
-        noisyNoiseLead σ_z B (Nat.ceil (Real.logb 2 (Real.logb 2 n))) k n *
+        (3 * σ_z * √(1 / Real.logb 2 n)) *
           (1 - 2 * (1 / 2 : ℝ)) / ((1 / 2 : ℝ) * (1 - 1 / 2)) ^ 2 -
         (1 / 2) * (1 - 2 * (1 / 2 : ℝ)) * ((1 / 2 : ℝ) * (1 - 1 / 2)) ^ (-(3 / 2 : ℝ)) *
-          (noisyCrossCoeff B k n * √(δ * σ_z) + noisyEpsSqrtSeq ρ σ_z L B k n) := by
+          ((8 / Real.logb 2 n) ^ ((1 : ℝ) / 4) * √(δ * σ_z) * (1 + noisyAlphaSeq n) +
+            (ρ / (Real.logb 2 n) ^ ((1 : ℝ) / 8)) * (1 + noisyBetaSeq ρ L n)) := by
       rw [show (1 : ℝ) - 2 * (1 / 2 : ℝ) = 0 by norm_num]
       simp only [mul_zero, zero_div, zero_mul, sub_zero]
       have hbase_pos : 0 < 1 + (B : ℝ) * (1 / 2) / (1 - 1 / 2) := by positivity

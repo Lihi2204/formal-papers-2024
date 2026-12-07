@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Viktor Bezborodov, Tyll Krueger, Cornelia
    Pokalyuk, Piotr Szymański, Aurélien Velleret, "Inter-city infections and the role of size
-   heterogeneity in containment strategies", arXiv:2402.03100 (v1),
-   https://arxiv.org/abs/2402.03100v1. Original paper copyright (c) 2025 the author(s), licensed
+   heterogeneity in containment strategies", arXiv:2402.03100 (v4),
+   https://arxiv.org/abs/2402.03100v4. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -27,7 +27,7 @@ import Mathlib.Topology.Order.IntermediateValue
 # Joint Intended-Domain Witnesses and Moment Divergence Verification
 
 This module establishes non-vacuity and joint instantiability across all main hypotheses of
-`arXiv:2402.03100v1` on heavy-tailed Pareto (`powerLawCityMeasure`) and log-normal
+`arXiv:2402.03100v4` on heavy-tailed Pareto (`powerLawCityMeasure`) and log-normal
 (`logNormalMeasure`) city-size distributions, together with the extended-real moment divergence
 witness complementing `counterexample_strU_reg`, under standard Lean axioms.
 
@@ -45,9 +45,9 @@ witness complementing `counterexample_strU_reg`, under standard Lean axioms.
 
 ## Source correspondence
 
-* `arXiv:2402.03100v1`, `JTB_ELS_Main_content.tex`:
+* `arXiv:2402.03100v4`, `JTB_ELS_Main_content.tex`:
   `\label{beta}`, `\label{p_Comp3}`.
-* `arXiv:2402.03100v1`, `JTB_Supplementary_material.tex`:
+* `arXiv:2402.03100v4`, `JTB_Supplementary_material.tex`:
   `\label{sec_ineq}`, `\label{SDT}`.
 
 ## Formalization Notes

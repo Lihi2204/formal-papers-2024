@@ -1,5 +1,7 @@
 # Space-Variant Total Variation Boosted by Learning Techniques in Few-View Tomographic Imaging (`arXiv:2404.16900v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, variational uniqueness theory, reconstructor
 accuracy and stability analysis, elastic loss formulation, and Chambolle–Pock primal–dual solver
 from `arXiv:2404.16900v1`.

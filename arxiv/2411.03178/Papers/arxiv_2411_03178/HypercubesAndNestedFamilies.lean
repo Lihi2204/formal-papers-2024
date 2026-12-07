@@ -57,15 +57,17 @@ Corresponds to `LeakyForcing.tex`:
    `leakyForcingNumber_two_hypercubeGraph_three` establishes $Z_{(2)}(Q_3) = 6$, disproving the
    literal $2^{d - 2} + 2$ statement (`not_hypercubeSubdegreeLeakyConjecture`), and
    `leakyForcingNumber_three_hypercubeGraph_four` verifies $Z_{(3)}(Q_4) = 10$.
-2. In `\label{fig:cube5}`, the authors explicitly mark the $18$-vertex blue subset of $Q_5$ as
+2. In Figure 6, the authors explicitly mark the $18$-vertex blue subset of $Q_5$ as
    unverified ("appears to be $4$-leaky forcing, however a formal proof or exhaustive computer
    search is still needed"); `figSixHypercubeFiveSet` matches 1-to-1 the $18$ geometric $Q_5$
-   blue vertices in Figure 6 (`SimpleGraph.hypercubeGraph 5`), whereas in the literal TikZ source
+   blue vertices in Figure 6 (`SimpleGraph.hypercubeGraph 5`, with `W = (3, -2) ↦ 11101` and
+   `AE = (8, -2) ↦ 11111` in `(y, x, z, b₃, b₄)` order), whereas in the literal TikZ source
    the vertical order of `(W, X)` and `(AE, AF)` is inverted relative to `(G, H)` and `(O, P)` so
    the $4$ vertical edges `G--W`, `H--X`, `O--AE`, `P--AF` cross relative to $Q_5$ (turning it into
    a non-$Q_5$ $5$-regular graph with $5$-cycles, where the $18$ blue vertices also fail
-   $3$- and $4$-leaky forcing). On $Q_5$, `not_isLeakyForcingSet_three_figSixHypercubeFiveSet`
-   and `not_isLeakyForcingSet_four_figSixHypercubeFiveSet` exhibit an explicit $6$-vertex
+   $3$- and $4$-leaky forcing, as does the alphabetical `01101`/`01111` mapping on $Q_5$). On $Q_5$,
+   `not_isLeakyForcingSet_three_figSixHypercubeFiveSet` and
+   `not_isLeakyForcingSet_four_figSixHypercubeFiveSet` exhibit an explicit $6$-vertex
    $3$-leaky fort disjoint from `figSixHypercubeFiveSet`.
 -/
 
@@ -648,8 +650,10 @@ theorem leakyForcingNumber_three_hypercubeGraph_four :
   · exact hfort_of_four oddPart (Finset.filter_subset _ _) hodd
       (fun x hx y hy ↦ (Finset.mem_filter.mp hx).2.trans (Finset.mem_filter.mp hy).2.symm)
 
-/-- An $18$-vertex candidate subset of $Q_5$ (`Fin 5 → Bool`) given in 3D-cube coordinates
-`(b₀, b₁, b₂)` across the `2 × 2` grid `(b₃, b₄)`. -/
+/-- An $18$-vertex candidate subset of $Q_5$ (`Fin 5 → Bool`) given in geometric 3D-cube
+coordinates `(b₀, b₁, b₂) = (y, x, z)` (vertical, horizontal, depth) across the `2 × 2` grid
+`(b₃, b₄)`, matching the geometric blue node positions of Figure 6 (`W = (3, -2) ↦ 11101`,
+`AE = (8, -2) ↦ 11111`). -/
 def figSixHypercubeFiveSet : Set (Fin 5 → Bool) :=
   { ![false, false, false, false, false], ![true,  false, false, false, false],
     ![false, true,  false, false, false], ![true,  true,  false, false, false],
@@ -658,8 +662,8 @@ def figSixHypercubeFiveSet : Set (Fin 5 → Bool) :=
     ![true,  true,  false, true,  false], ![false, false, true,  true,  false],
     ![false, true,  true,  true,  false], ![false, true,  false, false, true],
     ![true,  true,  false, false, true],  ![false, false, true,  false, true],
-    ![false, true,  true,  false, true],  ![true,  false, false, true,  true],
-    ![true,  true,  false, true,  true],  ![false, true,  true,  true,  true] }
+    ![true,  true,  true,  false, true],  ![true,  false, false, true,  true],
+    ![true,  true,  false, true,  true],  ![true,  true,  true,  true,  true] }
 
 lemma figSixHypercubeFiveSet_def :
     figSixHypercubeFiveSet =
@@ -670,8 +674,8 @@ lemma figSixHypercubeFiveSet_def :
         ![true,  true,  false, true,  false], ![false, false, true,  true,  false],
         ![false, true,  true,  true,  false], ![false, true,  false, false, true],
         ![true,  true,  false, false, true],  ![false, false, true,  false, true],
-        ![false, true,  true,  false, true],  ![true,  false, false, true,  true],
-        ![true,  true,  false, true,  true],  ![false, true,  true,  true,  true] } := by rfl
+        ![true,  true,  true,  false, true],  ![true,  false, false, true,  true],
+        ![true,  true,  false, true,  true],  ![true,  true,  true,  true,  true] } := by rfl
 
 private def figSixHypercubeFiveFinset : Finset (Fin 5 → Bool) :=
   { ![false, false, false, false, false], ![true,  false, false, false, false],
@@ -681,8 +685,8 @@ private def figSixHypercubeFiveFinset : Finset (Fin 5 → Bool) :=
     ![true,  true,  false, true,  false], ![false, false, true,  true,  false],
     ![false, true,  true,  true,  false], ![false, true,  false, false, true],
     ![true,  true,  false, false, true],  ![false, false, true,  false, true],
-    ![false, true,  true,  false, true],  ![true,  false, false, true,  true],
-    ![true,  true,  false, true,  true],  ![false, true,  true,  true,  true] }
+    ![true,  true,  true,  false, true],  ![true,  false, false, true,  true],
+    ![true,  true,  false, true,  true],  ![true,  true,  true,  true,  true] }
 
 private lemma coe_figSixHypercubeFiveFinset :
     (figSixHypercubeFiveFinset : Set (Fin 5 → Bool)) = figSixHypercubeFiveSet := by
@@ -694,12 +698,12 @@ theorem ncard_figSixHypercubeFiveSet : figSixHypercubeFiveSet.ncard = 18 := by
 
 private def figSixFortSixFinset : Finset (Fin 5 → Bool) :=
   { ![false, false, false, false, true], ![false, false, true,  true,  true],
-    ![false, true,  false, true,  true], ![true,  false, true,  false, true],
-    ![true,  false, true,  true,  false], ![true,  true,  true,  true,  true] }
+    ![false, true,  true,  false, true], ![true,  false, true,  false, true],
+    ![true,  false, true,  true,  false], ![true,  true,  true,  false, false] }
 
 private def figSixLeakThreeFinset : Finset (Fin 5 → Bool) :=
-  { ![false, false, false, false, false], ![false, true,  false, true,  false],
-    ![true,  false, false, true,  false] }
+  { ![false, false, false, false, false], ![true,  false, false, true,  false],
+    ![true,  true,  false, false, false] }
 
 private lemma isLeakyFort_three_figSixFortSix :
     IsLeakyFort (SimpleGraph.hypercubeGraph 5) 3 (figSixFortSixFinset : Set (Fin 5 → Bool)) := by
@@ -722,7 +726,7 @@ private lemma isLeakyFort_three_figSixFortSix :
 
 /-- Refutation of `figSixHypercubeFiveSet` on $Q_5$ (the $Q_5$ candidate diagram): it is not a
 $3$-leaky forcing set of $Q_5$, because the $6$-vertex $3$-leaky fort `figSixFortSixFinset`
-(with boundary `{00000, 01010, 10010}`) is disjoint from `figSixHypercubeFiveSet`. -/
+(with boundary `{00000, 10010, 11000}`) is disjoint from `figSixHypercubeFiveSet`. -/
 theorem not_isLeakyForcingSet_three_figSixHypercubeFiveSet :
     ¬ IsLeakyForcingSet (SimpleGraph.hypercubeGraph 5) 3 figSixHypercubeFiveSet := by
   intro hB

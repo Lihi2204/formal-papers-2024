@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Ruderman, Denis Efimov,
    "Non-overshooting continuous in convergence sliding mode control of second-order systems",
-   arXiv:2406.14000 (v1), https://arxiv.org/abs/2406.14000. Original paper copyright (c) 2025
+   arXiv:2406.14000 (v3), https://arxiv.org/abs/2406.14000. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 Strict Lyapunov function \eqref{eq:lyapunov}, positive definiteness, radial unboundedness,
 explicit class-$\mathcal{K}_\infty$ norm bounds, differentiability off $\mathcal{X}$, Young's
 inequalities, and exact Lyapunov derivative bounds along \eqref{eq:aux} and \eqref{eq:CL_syst}
-for `arXiv:2406.14000v1`.
+for `arXiv:2406.14000v3`.
 
 ## Main declarations
 
@@ -39,7 +39,7 @@ for `arXiv:2406.14000v1`.
 
 ## Source correspondence
 
-- `LAST_version_for_Arxiv.tex` (`arXiv:2406.14000v1`):
+- `LAST_version_for_Arxiv.tex` (`arXiv:2406.14000v3`):
   Section 3.2 (`eq:lyapunov`, `eq:dV`), Appendix (proof of `lem:aux`, L855–905).
 -/
 

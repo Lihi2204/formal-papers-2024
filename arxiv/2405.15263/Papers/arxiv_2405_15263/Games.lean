@@ -19,7 +19,7 @@ import Mathlib.Tactic.Linarith
 
 This module formalizes Section 2 ("A scheme of games") of Marek Balcerzak, Tomasz Natkaniec, and
 Piotr Szuca, *Point-set games and functions with the hereditary small oscillation property*
-(`arXiv:2405.15263v1`), under standard Lean axioms.
+(`arXiv:2405.15263v2`), under standard Lean axioms.
 
 Given a space `X`, a family `S` of subsets of `X`, and `f : X → ℝ`, two players alternate choosing
 sets in `S` and points (or nonempty finite blocks of points) from those sets. Player II wins when

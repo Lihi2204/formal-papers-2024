@@ -486,7 +486,7 @@ end Lemma62
 
 section Theorem63
 
-/-- **Gol'denweizer compatibility system** (`\eqref{eq:Goldenweizer}`) on a domain
+/-- **Gol'denweizer compatibility system** (eq. (34)) on a domain
 $U \subseteq \mathbb{R}^2$ in terms of $(A_1, A_2, p, q, H_\circ, K_\circ, P, Q, \omega,
 H_\circ', K_\circ', \tau)$. -/
 def IsGoldenweizerSystemOn
@@ -615,7 +615,7 @@ theorem matPartialX_strainMatM' {A₂ q K0 Q ω K0' τ : ℝ² → ℝ} {x : ℝ
   · simp
 
 /-- Explicit computation of $L'_\beta - M'_\alpha$ using the GMC system
-(`\eqref{eq:Goldenweizer1}`). -/
+(eq. (37)). -/
 theorem matPartialY_strainMatL'_sub_matPartialX_strainMatM'
     {A₁ A₂ p q H0 K0 P Q ω H0' K0' τ : ℝ² → ℝ} {x : ℝ²}
     (hA₁ : DifferentiableAt ℝ A₁ x) (hA₂ : DifferentiableAt ℝ A₂ x)
@@ -676,7 +676,7 @@ theorem matComm_connMatL_strainMatM' (A₂ p q H0 K0 Q ω ωβ K0' τ : ℝ) :
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three] <;> ring
 
 /-- Explicit sum $[L', M] + [L, M']$ in terms of $h = Q H_\circ + q H_\circ' + p \tau A_2$ and
-$k = P K_\circ + p K_\circ' + q \tau A_1$ (`\eqref{eq:Goldenweizer2}`). -/
+$k = P K_\circ + p K_\circ' + q \tau A_1$ (eq. (38)). -/
 theorem matComm_strainMatL'_add_connMatL_strainMatM'
     (A₁ A₂ p q H0 K0 P Q ω ωα ωβ H0' K0' τ : ℝ) :
     let h := Q * H0 + q * H0' + p * τ * A₂
@@ -694,7 +694,7 @@ theorem matComm_strainMatL'_add_connMatL_strainMatM'
 /-- **Theorem 6.3 (Gol'denweizer's compatibility condition, pointwise form)**: under the background
 GMC equations and $(A_1)_\beta = p A_2$, $(A_2)_\alpha = q A_1$, the linearized zero-curvature
 equation $L'_\beta - M'_\alpha = [L', M] + [L, M']$ at $x$ holds if and only if the three scalar
-Gol'denweizer compatibility equations `\eqref{eq:Goldenweizer}` hold at $x$. -/
+Gol'denweizer compatibility equations (eq. (34)) hold at $x$. -/
 theorem theorem_6_3_goldenweizer_at_iff {A₁ A₂ p q H0 K0 P Q ω H0' K0' τ : ℝ² → ℝ} {x : ℝ²}
     (hA₁ : DifferentiableAt ℝ A₁ x) (hA₂ : DifferentiableAt ℝ A₂ x)
     (hp : DifferentiableAt ℝ p x) (hq : DifferentiableAt ℝ q x)

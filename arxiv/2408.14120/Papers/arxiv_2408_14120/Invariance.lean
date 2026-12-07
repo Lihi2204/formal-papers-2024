@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: M. Cristina Câmara, Jonathan R. Partington,
-   "Kernels of paired operators and their adjoints", arXiv:2408.14120 (v1),
+   "Kernels of paired operators and their adjoints", arXiv:2408.14120 (v2),
    https://arxiv.org/abs/2408.14120. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -51,7 +51,7 @@ non-vacuity witness on $(e_{-2}, 1)$.
 
 ## Source correspondence
 
-- Câmara–Partington, *Kernels of paired operators and their adjoints*, `arXiv:2408.14120v1`
+- Câmara–Partington, *Kernels of paired operators and their adjoints*, `arXiv:2408.14120v2`
   (`main.tex`, Sec. 5 `\label{sec:5}`, lines 978–1273):
   Props 5.1, 5.4, 5.5, 5.12; Cors 5.2, 5.6, 5.13; Defs 5.3, 5.7–5.11.
 

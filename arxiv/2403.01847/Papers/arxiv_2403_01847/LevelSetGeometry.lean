@@ -42,7 +42,8 @@ Mossier–Jöns–Chiocchetti–Beck–Munz (`arXiv:2403.01847v1`), built direct
   `sphericalSignedDist_zero_iff`, `hasGradientAt_sphericalSignedDist`,
   `gradient_sphericalSignedDist`, `isEikonalOn_sphericalSignedDist`,
   `levelSetUnitNormal_sphericalSignedDist`, `euclideanDiv_levelSetUnitNormal_sphericalSignedDist`,
-  `meanCurvature_sphericalSignedDist`, and `dropletCapillaryJump_eq_spherical3D`.
+  `meanCurvature_sphericalSignedDist`, `dropletCapillaryJump_eq_spherical3D`, and
+  `dropletCapillaryJump_inward_eq_spherical3D`.
 - **Characteristic zero-contour invariance and translating-droplet witness**:
   `hasDerivAt_levelSet_along_characteristic`, `levelSet_zero_contour_invariance`, and
   `translatingDroplet_zero_contour_witness`.
@@ -55,14 +56,14 @@ property, outward unit normal $\mathbf{n} = +\nabla \Phi / \|\nabla \Phi\|$ (opp
 `TauCeti.PDE.levelSetUnitNormal := -‖∇v‖⁻¹ • ∇v`), and spherical curvature coupling
 $\kappa = +\frac{1}{2} \nabla \cdot \mathbf{n} = (d - 1)/(2 R)$ (`p_v - p_l = +2 \sigma / R`
 cavity sign convention; for a liquid droplet with $p_l > p_v$, the negated inward normal `-n`
-gives $\kappa = -(d - 1)/(2 R)$) to `\eqref{eq:young_laplace_law}`.
+gives $\kappa = -(d - 1)/(2 R)$) to Eq. (14).
 
 ## Formalization Notes
 
 None for Section 2.3.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2403_01847
 
@@ -81,7 +82,7 @@ private lemma inner_gradient_eq_fderiv {d : ℕ} (Φ : EuclideanSpace ℝ (Fin d
 /-- Outward level-set unit normal vector field $\mathbf{n} = \frac{\nabla \Phi}{\|\nabla \Phi\|}$
 (opposite to `TauCeti.PDE.levelSetUnitNormal`, which takes the inward normal $-\nabla v /
 \|\nabla v\|$). -/
-noncomputable def levelSetUnitNormal {d : ℕ} (Φ : EuclideanSpace ℝ (Fin d) → ℝ)
+@[expose] noncomputable def levelSetUnitNormal {d : ℕ} (Φ : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   ‖gradient Φ x‖⁻¹ • gradient Φ x
 
@@ -107,7 +108,7 @@ theorem levelSetUnitNormal_eq_gradient_of_eikonal {d : ℕ} {Φ : EuclideanSpace
 /-- Signed-distance level-set function $\Phi(\mathbf{x}) = \|\mathbf{x} - \mathbf{c}\| - R$
 for a circular ($d = 2$) or spherical ($d = 3$) droplet or cavity of radius $R$ centered at
 $\mathbf{c} \in \mathbb{R}^d$, shifted from `EuclideanGeometry.sphereSignedDist`. -/
-noncomputable def sphericalSignedDist {d : ℕ} (c : EuclideanSpace ℝ (Fin d)) (R : ℝ)
+@[expose] noncomputable def sphericalSignedDist {d : ℕ} (c : EuclideanSpace ℝ (Fin d)) (R : ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   sphereSignedDist R (x - c)
 
@@ -241,6 +242,20 @@ theorem dropletCapillaryJump_eq_spherical3D {c : EuclideanSpace ℝ (Fin 3)} {R 
     youngLaplaceJump
         ((1 / 2 : ℝ) * euclideanDiv (levelSetUnitNormal (sphericalSignedDist c R)) x) σ =
       2 * σ / R := by
+  rw [meanCurvature_sphericalSignedDist hR hx_surf, youngLaplaceJump_def]
+  norm_num
+  ring
+
+/-- Inward-normal liquid-droplet counterpart of `dropletCapillaryJump_eq_spherical3D`: taking the
+inward normal $\mathbf{n}_{\mathrm{in}} = -\mathbf{n}$ gives mean curvature $\kappa_{\mathrm{in}}
+= -\frac{1}{2}\nabla\cdot\mathbf{n} = -1/R$ and $\Delta p_\sigma = p_v - p_l = -2\sigma/R$
+($p_l - p_v = +2\sigma/R$). -/
+theorem dropletCapillaryJump_inward_eq_spherical3D {c : EuclideanSpace ℝ (Fin 3)} {R σ : ℝ}
+    (hR : 0 < R) {x : EuclideanSpace ℝ (Fin 3)}
+    (hx_surf : x ∈ levelSet (sphericalSignedDist c R) 0) :
+    youngLaplaceJump
+        (-((1 / 2 : ℝ) * euclideanDiv (levelSetUnitNormal (sphericalSignedDist c R)) x)) σ =
+      -(2 * σ / R) := by
   rw [meanCurvature_sphericalSignedDist hR hx_surf, youngLaplaceJump_def]
   norm_num
   ring

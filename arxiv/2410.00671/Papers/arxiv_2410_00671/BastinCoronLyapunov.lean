@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Martin Gugat, "New Lyapunov functions for
-   systems with source terms", arXiv:2410.00671, https://arxiv.org/abs/2410.00671. Original
+   systems with source terms", arXiv:2410.00671v1, https://arxiv.org/abs/2410.00671. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,24 +21,23 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 # Lyapunov Stability and Instability Criteria for the Bastin--Coron System
 
 This module formalizes Sections 2.1, 4, and 5 of Martin Gugat, *New Lyapunov functions for systems
-with source terms* (`arXiv:2410.00671`):
+with source terms* (`arXiv:2410.00671v1`):
 
-- **Section 2.1 (`\label{proposition1a}`, `\eqref{alteschranke}`)**:
+- **Section 2.1 (Proposition 2, Eq. (5))**:
   - `HyperbolicBalance.bastinCoron_exp_stabilization` (Proposition 2): exponential stabilization
     via exponential weights when $|k| \le e^{-\lambda L}$ and
     $\mathcal{M} < \frac{\lambda}{1 + e^{2\lambda L}}$.
-  - `HyperbolicBalance.bastinCoron_exp_weight_limit_eq` (`\eqref{alteschranke}`): exact supremum
+  - `HyperbolicBalance.bastinCoron_exp_weight_limit_eq` (Eq. (5)): exact supremum
     $\sup_{z > 0} \frac{z}{1 + e^{2z}} = \frac{W_0(e^{-1})}{2} \in (0.139, 0.140)$.
-- **Section 3 (`\label{lemma1}`, `\eqref{quationt23022024}`)**:
+- **Section 3 (Lemma 1, Eq. (6))**:
   - `HyperbolicBalance.hyperbolicWeight_lemma1`: 1-to-1 paper-namespace recall of parts (a)--(e)
-    and `\eqref{quationt23022024}` of Lemma 1 from
-    `PaperLib.Analysis.SpecialFunctions.HyperbolicWeights`.
-- **Section 4 (`\label{proposition1b}`, `\eqref{10072023}`--`\eqref{10072023xyz}`)**:
+    and Eq. (6) of Lemma 1 from `PaperLib.Analysis.SpecialFunctions.HyperbolicWeights`.
+- **Section 4 (Proposition 3, Eqs. (8)--(9))**:
   - `HyperbolicBalance.bastinCoron_hyperbolic_stabilization_of_params` and
     `HyperbolicBalance.bastinCoron_hyperbolic_stabilization` (Proposition 3): exponential
     stabilization via hyperbolic weights $h_\pm(\upsilon, \psi, x - L)$ for
     $\mathcal{M} L < \frac{1}{2}$ and small feedback gain $|k|$.
-- **Section 5**:
+- **Section 5 (Proposition 4)**:
   - `HyperbolicBalance.bastinCoron_affine_energy_monotone` and
     `HyperbolicBalance.bastinCoron_affine_instability` (Proposition 4): non-decreasing affine
     Lyapunov energy and failure of exponential stability when $\mathcal{M} L < \frac{1}{2}$ and
@@ -47,14 +46,13 @@ with source terms* (`arXiv:2410.00671`):
 ## Source correspondence
 
 - `main.tex`:
-  - Section 2.1, Proposition 2, `\eqref{alteschranke}`:
+  - Section 2.1, Proposition 2 (`main.tex:264-280`), Eq. (5) (`main.tex:293-296`):
     `bastinCoron_exp_stabilization`, `bastinCoron_exp_weight_limit_eq`.
-  - Section 3, Lemma 1, `\eqref{quationt23022024}`:
+  - Section 3, Lemma 1 (`main.tex:387-485`), Eq. (6) (`main.tex:450-455`):
     `hyperbolicWeight_lemma1`.
-  - Section 4, Proposition 3, `\eqref{lyapdefi}`, `\eqref{10072023}`,
-    `\eqref{10072023xyz}`:
+  - Section 4, Proposition 3 (`main.tex:897-918`), Eqs. (7)--(9) (`main.tex:676-799`):
     `bastinCoron_hyperbolic_stabilization_of_params`, `bastinCoron_hyperbolic_stabilization`.
-  - Section 5, Proposition 4:
+  - Section 5, Proposition 4 (`main.tex:1084-1101`):
     `bastinCoron_affine_energy_monotone`, `bastinCoron_affine_instability`.
 
 ## Formalization Notes
@@ -62,7 +60,7 @@ with source terms* (`arXiv:2410.00671`):
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -71,7 +69,7 @@ open scoped InnerProductSpace ENNReal Topology
 
 namespace Papers.arxiv_2410_00671.HyperbolicBalance
 
-/-! ### 3. Section 2.1 Proposition 2 & `\eqref{alteschranke}` -/
+/-! ### 3. Section 2.1 Proposition 2 & Eq. (5) -/
 
 private lemma mulBounded_of_cont {L : ℝ} {w : ℝ → ℝ} (hw : ContinuousOn w (Set.Icc 0 L)) :
     ∃ (C : ℝ) (_ : AEStronglyMeasurable w (volume.restrict (Set.Ioc 0 L)))
@@ -382,7 +380,7 @@ theorem bastinCoron_exp_stabilization {L M k lam : ℝ} (hL : 0 < L) (hlam : 0 <
   refine ⟨Real.sqrt (Real.exp (lam * L) / Real.exp (-lam * L)), γ / 2,
     by positivity, half_pos hγ_pos, hnorm⟩
 
-/-- **Equation `\eqref{alteschranke}`**: the supremum over $z > 0$ of $\frac{z}{1 + e^{2z}}$ is
+/-- **Eq. (5) (`main.tex:293-296`)**: the supremum over $z > 0$ of $\frac{z}{1 + e^{2z}}$ is
 $\frac{W_0(e^{-1})}{2} \in (0.139, 0.140)$, bounding the admissible $\mathcal{M} L$ range of
 Proposition 2. -/
 theorem bastinCoron_exp_weight_limit_eq :
@@ -396,7 +394,7 @@ theorem bastinCoron_exp_weight_limit_eq :
 
 /-! ### 3. Section 3 Lemma 1 Recall -/
 
-/-- **Lemma 1 (`\label{lemma1}`, `\eqref{quationt23022024}`)**: 1-to-1 paper-namespace recall of
+/-- **Lemma 1 (`main.tex:387-485`, Eq. (6))**: 1-to-1 paper-namespace recall of
 parts (a)--(e) for the hyperbolic weight functions $h_\pm(\upsilon, \psi, x)$ on $[-L, L]$
 when $L > 0$, $\psi > 0$, and $\upsilon > \tanh^2(\psi L)$, proved in
 `PaperLib.Analysis.SpecialFunctions.HyperbolicWeights`. -/
@@ -475,14 +473,14 @@ theorem hyperbolicWeight_lemma1 {L ψ υ : ℝ} (hL : 0 < L) (hψ : 0 < ψ)
 
 /-! ### 4. Section 4 Proposition 3 with Hyperbolic Weights -/
 
-/-- **Proposition 3 (`\label{proposition1b}`, explicit parameter form)**: if $\psi > 0$,
-$\upsilon \in (\tanh^2(\psi L), 1)$,
-$|\mathcal{M}| L \le \frac{\psi L}{2}(\upsilon^{-1/2} - \upsilon^{1/2})$ (`\eqref{10072023xyz}`),
+/-- **Proposition 3 (`main.tex:897-918`, explicit parameter form)**: if $\psi > 0$,
+$\upsilon \in (\tanh^2(\psi L), 1]$ (`main.tex:728`),
+$|\mathcal{M}| L \le \frac{\psi L}{2}(\upsilon^{-1/2} - \upsilon^{1/2})$ (Eq. (9), `main.tex:786`),
 and $k^2 \le \frac{\sqrt{\upsilon} - \tanh(\psi L)}{\sqrt{\upsilon} + \tanh(\psi L)}$, then the
 hyperbolic-weight Lyapunov functional decays exponentially at rate $\psi \sqrt{\upsilon}$ and
 the closed-loop Bastin--Coron system is exponentially stable on $L^2(0, L)^2$. -/
 theorem bastinCoron_hyperbolic_stabilization_of_params {L M k ψ υ : ℝ}
-    (hL : 0 < L) (hψ : 0 < ψ) (hυ : υ ∈ Set.Ioo (Real.tanh (ψ * L) ^ 2) 1)
+    (hL : 0 < L) (hψ : 0 < ψ) (hυ : υ ∈ Set.Ioc (Real.tanh (ψ * L) ^ 2) 1)
     (hM : |M| * L ≤ (ψ * L / 2) * (1 / Real.sqrt υ - Real.sqrt υ))
     (hk : k ^ 2 ≤ (Real.sqrt υ - Real.tanh (ψ * L)) / (Real.sqrt υ + Real.tanh (ψ * L))) :
     IsExponentiallyStableBastinCoron hL M k := by
@@ -502,9 +500,9 @@ theorem bastinCoron_hyperbolic_stabilization_of_params {L M k ψ υ : ℝ}
   have hm_pos : 0 < Real.hyperbolicWeightPlus υ ψ L := hwPos_L_pos
   have hMw_pos : 0 < Real.hyperbolicWeightMinus υ ψ L := hwNeg_L_pos
   have hanti : StrictAntiOn (Real.hyperbolicWeightPlus υ ψ) (Set.Icc (-L) L) :=
-    Real.strictAntiOn_hyperbolicWeightPlus hL hψ hυ.1 hυ.2.le
+    Real.strictAntiOn_hyperbolicWeightPlus hL hψ hυ.1 hυ.2
   have hmono : StrictMonoOn (Real.hyperbolicWeightMinus υ ψ) (Set.Icc (-L) L) :=
-    Real.strictMonoOn_hyperbolicWeightMinus hL hψ hυ.1 hυ.2.le
+    Real.strictMonoOn_hyperbolicWeightMinus hL hψ hυ.1 hυ.2
   have hm_bd : ∀ y ∈ Set.Icc 0 L,
       Real.hyperbolicWeightPlus υ ψ L ≤ wPos y ∧ Real.hyperbolicWeightPlus υ ψ L ≤ wNeg y := by
     intro y hy
@@ -725,10 +723,10 @@ theorem bastinCoron_hyperbolic_stabilization_of_params {L M k ψ υ : ℝ}
   refine ⟨Real.sqrt (Real.hyperbolicWeightMinus υ ψ L / Real.hyperbolicWeightPlus υ ψ L),
     (ψ * Real.sqrt υ) / 2, by positivity, half_pos hγ_pos, hnorm⟩
 
-/-- **Proposition 3**: whenever $|\mathcal{M}| L < \frac{1}{2}$ and
+/-- **Proposition 3 (`main.tex:897-918`)**: whenever $|\mathcal{M}| L < \frac{1}{2}$ and
 $|k|$ is sufficiently small (specifically $k^2 < \frac{1 - 2|\mathcal{M}| L}{1 + 2|\mathcal{M}| L}$,
 which covers all $|k| < 1$ as $|\mathcal{M}| L \to 0^+$ and strictly enlarges the exponential-weight
-bound `\eqref{alteschranke}`), there exist hyperbolic weight parameters $(\psi, \upsilon)$
+bound Eq. (5)), there exist hyperbolic weight parameters $(\psi, \upsilon)$
 establishing exponential stability of the closed-loop Bastin--Coron system. -/
 theorem bastinCoron_hyperbolic_stabilization {L M k : ℝ} (hL : 0 < L)
     (hk : k ^ 2 < (1 - 2 * |M| * L) / (1 + 2 * |M| * L)) :
@@ -749,11 +747,11 @@ theorem bastinCoron_hyperbolic_stabilization {L M k : ℝ} (hL : 0 < L)
     linarith
   obtain ⟨ψ, hψ, υ, hυ, hM_cond, hk_cond⟩ :=
     (Real.exists_hyperbolicWeight_joint_iff hL).mpr ⟨habs_k, hM_joint⟩
-  exact bastinCoron_hyperbolic_stabilization_of_params hL hψ hυ hM_cond hk_cond
+  exact bastinCoron_hyperbolic_stabilization_of_params hL hψ ⟨hυ.1, hυ.2.le⟩ hM_cond hk_cond
 
 /-! ### 5. Section 5 Proposition 4 with Affine Linear Weights -/
 
-/-- **Proposition 4 (`\label{proposition1bb}`, Lyapunov energy monotonicity)**: when
+/-- **Proposition 4 (`main.tex:1084-1101`, Lyapunov energy monotonicity)**: when
 $0 \le \mathcal{M}$, $\mathcal{M} L < \frac{1}{2}$, and
 $k^2 \ge \frac{1 + 2\mathcal{M} L}{1 - 2\mathcal{M} L}$, the affine-weighted Lyapunov functional
 $\mathcal{E}(t) = \frac{1}{2} \int_0^L \bigl((1 + 2\mathcal{M}(x-L))\delta_+^2 +
@@ -859,7 +857,7 @@ theorem bastinCoron_affine_energy_monotone {L M k : ℝ} (hL : 0 < L)
       ((ae_restrict_iff' measurableSet_Ioc).mpr (.of_forall hpt))
   linarith
 
-/-- **Proposition 4 (`\label{proposition1bb}`, instability)**: if $0 \le \mathcal{M}$,
+/-- **Proposition 4 (`main.tex:1084-1101`, instability)**: if $0 \le \mathcal{M}$,
 $\mathcal{M} L < \frac{1}{2}$, and $k^2 \ge \frac{1 + 2\mathcal{M} L}{1 - 2\mathcal{M} L}$, then
 the closed-loop Bastin--Coron system is not exponentially stable: there exists $c_0 > 0$ such
 that $\|(S(t) x_0)\| \ge c_0 \|x_0\|$ for all $x_0 \in \text{bastinCoronDomain}$ and $t \ge 0$,

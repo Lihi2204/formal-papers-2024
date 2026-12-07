@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Georgios Bakirtzis, Michail Savvas, Ruihan
    Zhao, Sandeep Chinchali, Ufuk Topcu, "Reduce, Reuse, Recycle: Categories for Compositional
-   Reinforcement Learning", arXiv:2408.13376 (v1), https://arxiv.org/abs/2408.13376, DOI:
+   Reinforcement Learning", arXiv:2408.13376 (v3), https://arxiv.org/abs/2408.13376, DOI:
    https://doi.org/10.3233/faia240797. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -18,7 +18,7 @@ public import Papers.arxiv_2408_13376.Bellman
 # Zig-Zag Diagrams, Truncation, and Compositional Bellman Optimality
 
 Formalizes Section 4.1 (`\label{zig-zag}`, `\label{Theorem 3}`) of
-`manuscript.tex` (`arXiv:2408.13376v1`, CC0 1.0), building on
+`manuscript.tex` (`arXiv:2408.13376v3`, CC0 1.0), building on
 `Pushout.lean` and `Bellman.lean` under standard Lean axioms.
 
 ## Main declarations
@@ -39,7 +39,7 @@ Formalizes Section 4.1 (`\label{zig-zag}`, `\label{Theorem 3}`) of
 
 ## Source correspondence
 
-Corresponds to `manuscript.tex` (`arXiv:2408.13376v1`):
+Corresponds to `manuscript.tex` (`arXiv:2408.13376v3`):
 - Section 4.1 (`\label{zig-zag}`, L325-339): `ZigZagDiagram`, `composite`, `compInclusion`.
 - L353-358 (forward-moving and truncation): `IsForwardMoving`, `truncate`, `truncateInclusion`,
   `optValue_truncate_eq`, `paperMonotonicity_tautological`.

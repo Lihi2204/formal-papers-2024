@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 Formalization of Section 3 (Subsection 3.1 nonemptiness, convexity, and closedness Lemmas 3.1–3.2;
 Subsection 3.2 sequential closedness Lemmas 3.3–3.4 of admissible state–control pairs) of Joshua M.
 Siktar, *Existence of Solutions for Fractional Optimal Control Problems with Superlinear-subcritical
-Controls* (`arXiv:2408.09586v1`), under standard Lean axioms.
+Controls* (`arXiv:2408.09586v2`), under standard Lean axioms.
 -/
 
 public section
@@ -658,7 +658,7 @@ private lemma isControlCore_tendstoUniformlyOn_of_weak (hn : 0 < n)
     (hwseq_val M hM) (hwlim_val M hM)
 
 /-- **Lemma 3.1 (Weak `W^{1,r}` closedness)**: `IsAdmissibleControlRepaired` is weakly closed in
-`W^{1,r}(Ω × (-M, M))` via Morrey's compact embedding (`P4`). -/
+`W^{1,r}(Ω × (-M, M))` via Morrey's compact embedding (`P2`). -/
 theorem isAdmissibleControlRepaired_closed_weak (hn : 0 < n)
     {Ω : Opens (EuclideanSpace ℝ (Fin n))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin n))))
@@ -685,7 +685,7 @@ theorem isAdmissibleControlRepaired_closed_weak (hn : 0 < n)
       (fun k ↦ (hgseq k).2.2.2.1) hg_cont hw_weak hwseq_val hwlim_val hM)
 
 /-- **Lemma 3.2 (Weak `W^{1,r}` closedness)**: `IsLocalAdmissibleControlRepaired` is weakly
-closed in `W^{1,r}(Ω × (-M, M))` via Morrey's compact embedding (`P4`). -/
+closed in `W^{1,r}(Ω × (-M, M))` via Morrey's compact embedding (`P2`). -/
 theorem isLocalAdmissibleControlRepaired_closed_weak (hn : 0 < n)
     {Ω : Opens (EuclideanSpace ℝ (Fin n))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin n))))

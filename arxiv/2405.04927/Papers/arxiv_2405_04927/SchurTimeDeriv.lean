@@ -41,8 +41,8 @@ utilities for the backward Schur gauge transformation.
 ## Source correspondence
 
 - `higher-order-pseudos-final.tex` (`arXiv:2405.04927v1`):
-  - Proposition `Prop_Schur_decomposition` (lines 423–582): `T⁻¹ T = I`, differentiated in `t`.
-  - Section 3.1 (`\label{eq-tranformed_systemm}`, lines 715–769): `∂_t(T⁻¹)` and gauge algebra.
+  - Proposition 2.1 (lines 423–582): `T⁻¹ T = I`, differentiated in `t`.
+  - Section 3.1, eq. (11) (lines 715–769): `∂_t(T⁻¹)` and gauge algebra.
 -/
 
 public section
@@ -204,13 +204,8 @@ order `s + i.1`. -/
 theorem memSmoothSobolev_cutApplySym0 {T : ℝ} (M : Fin m → Fin m → ℝ → Symbol n ℂ ℂ 0)
     (hM_sc : ∀ a b : Fin m, ∀ t ∈ Icc 0 T, IsSpatialConst (M a b t))
     (W : Fin m → ℝ → 𝓢'(CoordinateSpace n, ℂ)) (hW : ∀ k t, MemSmoothSobolev (W k t)) :
-    let V : Fin m → ℝ → 𝓢'(CoordinateSpace n, ℂ) := fun i t ↦
-      if ht : t ∈ Icc 0 T then
-        applySym0Vec (fun a b ↦ M a b t) (fun a b ↦ (hM_sc a b t ht).isUniform)
-          (fun j ↦ W j t) (fun j ↦ hW j t) i
-      else 0
-    (∀ k t, MemSmoothSobolev (V k t)) ∧
-      ∀ (hV : ∀ k t, MemSmoothSobolev (V k t)) (s R : ℝ)
+    (∀ k t, MemSmoothSobolev (cutApplySym0Vec T M hM_sc W hW k t)) ∧
+      ∀ (hV : ∀ k t, MemSmoothSobolev (cutApplySym0Vec T M hM_sc W hW k t)) (s R : ℝ)
         (hSR : ∀ i j : Fin m, s + (i.1 : ℝ) ≤ R + (j.1 : ℝ) - 0)
         (Mcut : Fin m → Fin m → ℝ → Symbol n ℂ ℂ 0),
         (∀ i j : Fin m, ∀ t ∈ Icc 0 T, Mcut i j t = M i j t) →
@@ -220,15 +215,15 @@ theorem memSmoothSobolev_cutApplySym0 {T : ℝ} (M : Fin m → Fin m → ℝ →
           ∑ j : Fin m, BesselPotentialSpace.inclusion (hSR i j)
             (sobolevMap (R + (j.1 : ℝ)) (Mcut i j t) (hMcutU i j t)
               ((hW j t).toBessel (R + (j.1 : ℝ)))) := by
-  intro V
+  let V := cutApplySym0Vec T M hM_sc W hW
   have hV : ∀ k t, MemSmoothSobolev (V k t) := fun k t ↦ by
-    dsimp only [V]; split_ifs
+    dsimp only [V]; rw [cutApplySym0Vec_apply]; split_ifs
     · exact memSmoothSobolev_applySym0Vec _ _ _ _ k
     · exact memSmoothSobolev_zero
   refine ⟨hV, fun hV' s R hSR Mcut hMcut_eq hMcutU i t ht ↦ ?_⟩
   apply BesselPotentialSpace.ext
   rw [(hV' i t).toDistr_toBessel, toDistr_sum_fin]
-  dsimp only [V]; simp only [ht, ↓reduceDIte, applySym0Vec_def]
+  rw [cutApplySym0Vec_apply]; simp only [ht, ↓reduceDIte, applySym0Vec_def]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [BesselPotentialSpace.toDistr_inclusion]
   have hMU : (M i j t).IsUniform := (hM_sc i j t ht).isUniform
@@ -244,6 +239,10 @@ theorem memSmoothSobolev_cutApplySym0 {T : ℝ} (M : Fin m → Fin m → ℝ →
     simpa only [ContinuousLinearMap.comp_apply, BesselPotentialSpace.toDistr_inclusion,
       (hW j t).inclusion_toBessel hr'] using hc
 
+/-- Extend a symbol family `M : ℝ → Symbol n ℂ ℂ ord` by zero outside `[0, T]`. -/
+abbrev cutSymOnIcc {n : ℕ} {ord : ℝ} (T : ℝ) (M : ℝ → Symbol n ℂ ℂ ord) :
+    ℝ → Symbol n ℂ ℂ ord := fun t ↦ if t ∈ Icc 0 T then M t else 0
+
 /-- Extend a uniform differentiable family `M : ℝ → Symbol n ℂ ℂ 0` on `Icc 0 T` by zero outside
 `Icc 0 T` while preserving `IsSpatialConst`, `ContinuousOnUniform`, and `HasTimeDerivWithinUniform`.
 -/
@@ -251,23 +250,22 @@ theorem hasTimeDerivWithinUniform_cutIcc {T : ℝ}
     {M dM : ℝ → Symbol n ℂ ℂ 0} (hMdM : HasTimeDerivWithinUniform (Icc 0 T) M dM)
     (hM_sc : ∀ t ∈ Icc 0 T, IsSpatialConst (M t))
     (hdM_sc : ∀ t ∈ Icc 0 T, IsSpatialConst (dM t)) :
-    let Mcut : ℝ → Symbol n ℂ ℂ 0 := fun t ↦ if t ∈ Icc 0 T then M t else 0
-    let dMcut : ℝ → Symbol n ℂ ℂ 0 := fun t ↦ if t ∈ Icc 0 T then dM t else 0
-    (∀ t : ℝ, IsSpatialConst (Mcut t)) ∧
-    (∀ t : ℝ, IsSpatialConst (dMcut t)) ∧
-    ContinuousOnUniform (Icc 0 T) Mcut ∧
-    ContinuousOnUniform (Icc 0 T) dMcut ∧
-    HasTimeDerivWithinUniform (Icc 0 T) Mcut dMcut := by
-  intro Mcut dMcut
+    (∀ t : ℝ, IsSpatialConst (cutSymOnIcc T M t)) ∧
+    (∀ t : ℝ, IsSpatialConst (cutSymOnIcc T dM t)) ∧
+    ContinuousOnUniform (Icc 0 T) (cutSymOnIcc T M) ∧
+    ContinuousOnUniform (Icc 0 T) (cutSymOnIcc T dM) ∧
+    HasTimeDerivWithinUniform (Icc 0 T) (cutSymOnIcc T M) (cutSymOnIcc T dM) := by
+  let Mcut := cutSymOnIcc T M
+  let dMcut := cutSymOnIcc T dM
   have hM_eq : ∀ {t : ℝ}, t ∈ Icc 0 T → Mcut t = M t := fun {_} ht ↦ by
-    dsimp only [Mcut]; simp only [ht, ↓reduceIte]
+    dsimp only [Mcut, cutSymOnIcc]; simp only [ht, ↓reduceIte]
   have hdM_eq : ∀ {t : ℝ}, t ∈ Icc 0 T → dMcut t = dM t := fun {_} ht ↦ by
-    dsimp only [dMcut]; simp only [ht, ↓reduceIte]
+    dsimp only [dMcut, cutSymOnIcc]; simp only [ht, ↓reduceIte]
   have hMsc : ∀ t : ℝ, IsSpatialConst (Mcut t) := fun t ↦ by
-    dsimp only [Mcut]; split_ifs with ht
+    dsimp only [Mcut, cutSymOnIcc]; split_ifs with ht
     exacts [hM_sc t ht, isSpatialConst_zero 0]
   have hdMsc : ∀ t : ℝ, IsSpatialConst (dMcut t) := fun t ↦ by
-    dsimp only [dMcut]; split_ifs with ht
+    dsimp only [dMcut, cutSymOnIcc]; split_ifs with ht
     exacts [hdM_sc t ht, isSpatialConst_zero 0]
   have hMc : ContinuousOnUniform (Icc 0 T) Mcut := by
     have hc := hMdM.continuousOnUniform
@@ -284,6 +282,7 @@ theorem hasTimeDerivWithinUniform_cutIcc {T : ℝ}
     exact (hc.2 α β t₀ ht₀).congr' (hmem.mono fun t ht ↦ by
       dsimp only; rw [hdM_eq ht, hdM_eq ht₀])
   refine ⟨hMsc, hdMsc, hMc, hdMc, ?_⟩
+  change HasTimeDerivWithinUniform (Icc 0 T) Mcut dMcut
   rw [hasTimeDerivWithinUniform_iff] at hMdM ⊢
   refine ⟨hMc, hdMc, fun t ht x ξ ↦ ?_, fun α β t₀ ht₀ ↦ ?_⟩
   · have hmem : ∀ᶠ τ in 𝓝[Icc 0 T] t, τ ∈ Icc 0 T := eventually_mem_nhdsWithin

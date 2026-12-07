@@ -1,10 +1,12 @@
 # Rainbow Combinatorial Lines in Hypercubes (`arXiv:2410.12192`)
 
-Complete Lean 4 formalization of Michael Zheng's preprint *"Rainbow Combinatorial Lines in Hypercubes"* (`arXiv:2410.12192v1`, submitted `2024-10-15`, updated `2024-10-16`, CC BY 4.0).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Complete Lean 4 formalization of Michael Zheng's preprint *"Rainbow Combinatorial Lines in Hypercubes"* (`arXiv:2410.12192v2`, submitted `2024-10-15`, updated `2024-10-16`, CC BY 4.0).
 
 ## Overview
 
-All definitions, intermediate lemmas, propositions, theorems, and corollaries of `Anti_Hales_Jewett_Hypercubes.tex` (`arXiv:2410.12192v1`) are formalized inside `namespace Papers.arxiv_2410_12192` without `sorry` and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+All definitions, intermediate lemmas, propositions, theorems, and corollaries of `Anti_Hales_Jewett_Hypercubes.tex` (`arXiv:2410.12192v2`) are formalized inside `namespace Papers.arxiv_2410_12192` without `sorry` and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 The formalization states every result directly on the canonical anti-Hales–Jewett carriers in [`PaperLib/Combinatorics/Ramsey/AntiHalesJewett.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Combinatorics/Ramsey/AntiHalesJewett.lean) (`Combinatorics.Line`, `Combinatorics.Line.IsRainbow`, `Combinatorics.IsRainbowFree`, `Combinatorics.IsMinimalColoring`, `Combinatorics.antiHalesJewett`).
 
@@ -45,7 +47,7 @@ The formalization states every result directly on the canonical anti-Hales–Jew
 
 ### 1. Missing `k > 2` Hypothesis in Corollary 2.5
 
-- **Source location**: `Anti_Hales_Jewett_Hypercubes.tex`, lines 111–113 (`arXiv:2410.12192v1`, submitted `2024-10-15`, updated `2024-10-16`):
+- **Source location**: `Anti_Hales_Jewett_Hypercubes.tex`, lines 111–113 (`arXiv:2410.12192v2`, submitted `2024-10-15`, updated `2024-10-16`):
   > **Corollary 2.5.** *Suppose we know $ah(k, m) \leq a_m$. Then for $n > m$, $ah(k, n) \leq \frac{(a_m - 1)(k - 1) - 2}{k - 1}\cdot k^{n-m} + \frac{k + 1}{k - 1}$.*
 - **Note**: In Section 2, Theorems 2.1 and 2.2 explicitly assume $k > 2$ in their statements (lines 57–62), whereas the unnumbered observation $ah(k, 1) = k$ (line 74) holds for all $k \ge 1$ and is used at $k = 2$ in Section 3 (line 121). Corollary 2.5 is derived by iterating the Theorem 2.1 recursive upper bound starting from $ah(k, m) \leq a_m$, but its statement omits repeating the $k > 2$ hypothesis. At $k = 2$, $m = 1$, $a_1 = 2$, and $n = 2$ (satisfying $ah(2, 1) = 2 \leq a_1$ and $n > m$), Theorem 3.1 gives $ah(2, 2) = 2$, whereas the right-hand side of Corollary 2.5 evaluates to
   $$\frac{(2 - 1)(2 - 1) - 2}{2 - 1} \cdot 2^{2 - 1} + \frac{2 + 1}{2 - 1} = (-1) \cdot 2 + 3 = 1 < 2.$$
@@ -55,7 +57,7 @@ The formalization states every result directly on the canonical anti-Hales–Jew
 
 ### 2. Typographical Notation in Theorem 1.1
 
-- **Source location**: `Anti_Hales_Jewett_Hypercubes.tex`, line 51 (`arXiv:2410.12192v1`, Theorem 1.1).
+- **Source location**: `Anti_Hales_Jewett_Hypercubes.tex`, line 51 (`arXiv:2410.12192v2`, Theorem 1.1).
 - **Note**: In the statement of Theorem 1.1 (Hales–Jewett, 1963), the threshold dimension is written $HJ(k, n)$ rather than $HJ(k, r)$ (where $r$ is the number of colors).
 - **Formalization**: `Papers.arxiv_2410_12192.halesJewett_1963` and `Papers.arxiv_2410_12192.halesJewett_1963_iccOne` in [`Papers/arxiv_2410_12192/Basic.lean`](Papers/arxiv_2410_12192/Basic.lean) quantify existentially over the threshold `N₀ : ℕ` depending on `k` and `r` (with `1 ≤ k` reflecting the paper's positive-integer convention).
 
@@ -63,7 +65,7 @@ The formalization states every result directly on the canonical anti-Hales–Jew
 
 - **Title**: Rainbow Combinatorial Lines in Hypercubes
 - **Author**: Michael Zheng
-- **Source**: `arXiv:2410.12192v1` (<https://arxiv.org/abs/2410.12192v1>, submitted `2024-10-15`, updated `2024-10-16`)
+- **Source**: `arXiv:2410.12192v2` (<https://arxiv.org/abs/2410.12192v2>, submitted `2024-10-15`, updated `2024-10-16`)
 - **Original Copyright Notice**: Copyright © 2024 the author(s)
 - **License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`, <https://creativecommons.org/licenses/by/4.0/>; legal code at <https://creativecommons.org/licenses/by/4.0/legalcode>)
 - **Warranties**: Provided by the original author(s) without warranties (see Section 5 of the CC BY 4.0 legal code).

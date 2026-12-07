@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Catalin Dima, Mariem Hammami, Youssouf
    Oualhadj, Régine Laleau, "Deciding the synthesis problem for hybrid games through
-   bisimulation", arXiv:2409.05498v1, https://arxiv.org/abs/2409.05498v1. Original paper
+   bisimulation", arXiv:2409.05498v3, https://arxiv.org/abs/2409.05498v3. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Linarith
 # Section 4: From Initialized Stopwatch Games to Updatable Timed Games
 
 Formalizes Section 4 (`main.tex:703-845`) of Dima, Hammami, Oualhadj, and Laleau
-(`arXiv:2409.05498v1`), covering:
+(`arXiv:2409.05498v3`), covering:
 
 1. **Step 1 (verbatim from `main.tex:724-810`)**:
    - The memory-augmented stopwatch game `toAugmentedStopwatch` (`\overline{\mathcal{G}_W}`) and

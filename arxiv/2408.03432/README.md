@@ -1,5 +1,7 @@
 # Algebras and Varieties Where Sasaki Operations Form an Adjoint Pair
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ivan Chajda and Helmut Länger, *Algebras and varieties where Sasaki operations form an adjoint pair* (`arXiv:2408.03432v1`).
 
 ## Formalization Notes

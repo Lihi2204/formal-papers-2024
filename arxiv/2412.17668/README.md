@@ -1,5 +1,7 @@
 # Formalization of *The Graph Coloring Game on $4\times n$-Grids* (`arXiv:2412.17668v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 formalization of Caroline Brosse, Nicolas Martins, Nicolas Nisse, and
 Rudini Sampaio, *The Graph Coloring Game on $4\times n$-Grids* (`arXiv:2412.17668v1`), built on
 canonical `SimpleGraph` carriers (`SimpleGraph.pathGraph`, `SimpleGraph.cycleGraph`,

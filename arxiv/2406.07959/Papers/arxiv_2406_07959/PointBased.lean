@@ -106,7 +106,7 @@ Anchored to Section 4.3 (`lines 741–835`, plus the Table 1 / line 860 weak-eff
   `isStrictlyPointBasedMaroEfficient_iff_isPointBasedMaroEfficient_and_eq`.
 - Definition 23 (`lines 759–768`): reused via `Multiobjective.idealPoint` and
   `Multiobjective.antiIdealPoint` (`PaperLib.Optimization.Multiobjective.ExternalStability`).
-- Remark 24 (`\label{pointest}`, `lines 770–776`): `maroJointImage`, `maroJointImage_def`,
+- Remark 24 (`lines 770–776`): `maroJointImage`, `maroJointImage_def`,
   `mem_maroJointImage_iff`, `maroJointImage_nonempty`, `isCompact_maroJointImage_of_finite`,
   `isCompact_maroJointImage_of_const_recourse`,
   `idealPoint_maroJointImage_le_and_le_antiIdealPoint`,
@@ -114,18 +114,18 @@ Anchored to Section 4.3 (`lines 741–835`, plus the Table 1 / line 860 weak-eff
   `maroPointBasedObj_le_antiIdealPoint_maroJointImage`,
   `idealPoint_maroJointImage_le_and_le_antiIdealPoint_of_isCompact`,
   `exists_isStrictlyPointBasedMaroEfficient_eq_idealPoint_and_antiIdealPoint`.
-- Figure 4 (`\label{badexample}`, `lines 778–793`): `fig4S`, `fig4S_def`, `fig4U`, `fig4U_def`,
+- Figure 4 (`lines 778–793`): `fig4S`, `fig4S_def`, `fig4U`, `fig4U_def`,
   `fig4Y`, `fig4Y_def`, `fig4F`, `fig4F_def`, `continuous_fig4F`, `maroJointImage_fig4F_zero`,
   `maroJointImage_fig4F_one`, `idealPoint_fig4F_zero`, `antiIdealPoint_fig4F_one`,
   `maroPointBasedObj_fig4F_zero`, `maroPointBasedObj_fig4F_one`,
   `isStrictlyPointBasedMaroEfficient_fig4S`, `not_exists_le_maroPointBasedObj_fig4_zero`.
-- Figure 5 (`\label{scalarizations}`, `lines 795–816`): `fig5S`, `fig5S_def`, `fig5U`, `fig5U_def`,
+- Figure 5 (`lines 795–816`): `fig5S`, `fig5S_def`, `fig5U`, `fig5U_def`,
   `fig5Y`, `fig5Y_def`, `fig5F`, `fig5F_def`, `continuous_fig5F`,
   `paretoFront_fig5_eq_image`, `fig5_maroPointBasedObj_eval`,
   `isStrictlyPointBasedMaroEfficient_fig5S`, `fig5_x1_dominated_by_jointImage`,
   `fig5_x2_no_weak_dominator_in_jointImage`, `fig5_x3_ambiguous_fronts`,
   `fig5_optimistic_and_incomparable_and_ambiguous`.
-- Definition 25 & Lemma 26 (`\label{pointfront}`, `lines 819–833`) and Table 1 / line 860 note:
+- Definition 25 & Lemma 26 (`lines 819–833`) and Table 1 / line 860 note:
   `maroPointBasedImage`, `maroPointBasedImage_def`, `mem_maroPointBasedImage_iff`,
   `maroPointBasedImage_eq_paretoFront`, `maroPointBasedImage_subset_image`,
   `isEfficient_of_mem_maroPointBasedImage`, `not_lt_of_mem_maroPointBasedImage`,
@@ -144,7 +144,7 @@ Anchored to Section 4.3 (`lines 741–835`, plus the Table 1 / line 860 weak-eff
 
 ## Formalization Notes
 
-1. **Order relation symbol in the ideal/anti-ideal estimate** (`\label{pointest}`, line 773):
+1. **Order relation symbol in the ideal/anti-ideal estimate** (Remark 24, line 773):
    the source writes `f(x, U, Y)_{I^{min}} \leq f^{pb}(x) \leq f(x, U, Y)_{I^{max}}`, where
    `\leq` in the paper's convention denotes strict vector dominance (`y \neq y'` and
    `y_i \leq y'_i` for all `i`). As shown immediately by Figure 4 and by
@@ -154,7 +154,7 @@ Anchored to Section 4.3 (`lines 741–835`, plus the Table 1 / line 860 weak-eff
 
 ## Formalization notes
 
-- **Standing assumptions in `\label{pointest}` (`lines 770–775`)**: the sandwich inequality
+- **Standing assumptions in Remark 24 (`lines 770–775`)**: the sandwich inequality
   requires nonemptiness of `U` and `Y x u` plus coordinatewise boundedness (e.g. compactness of
   `f(x, U, Y)`), and holds under those conditions for every decision `x` without assuming
   point-based efficiency.
@@ -164,7 +164,7 @@ Anchored to Section 4.3 (`lines 741–835`, plus the Table 1 / line 860 weak-eff
   when `u ↦ \min_{y ∈ Y(x, u)} f_i(x, u, y)` is continuous on `U`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2406_07959
 
@@ -178,6 +178,7 @@ open scoped Topology
 
 /-- Inner wait-and-see coordinate infimum `sInf ((fun y ↦ f x u y i) '' Y x u)` at first-stage
 decision `x`, uncertainty realization `u`, and criterion `i`. -/
+@[expose]
 noncomputable def maroPointBasedInnerVal {X Ω W ι : Type*} (Y : X → Ω → Set W)
     (f : X → Ω → W → ι → ℝ) (x : X) (u : Ω) (i : ι) : ℝ :=
   sInf ((fun y ↦ f x u y i) '' Y x u)
@@ -196,6 +197,7 @@ theorem maroPointBasedInnerVal_apply {X Ω W ι : Type*} (Y : X → Ω → Set W
 /-- Point-based min-max-min MARO objective
 `sSup ((fun u ↦ sInf ((fun y ↦ f x u y i) '' Y x u)) '' U)` evaluating each criterion by
 taking the supremum over scenarios `u ∈ U` of the inner wait-and-see coordinate infima. -/
+@[expose]
 noncomputable def maroPointBasedObj {X Ω W ι : Type*} (U : Set Ω) (Y : X → Ω → Set W)
     (f : X → Ω → W → ι → ℝ) (x : X) (i : ι) : ℝ :=
   sSup ((fun u ↦ sInf ((fun y ↦ f x u y i) '' Y x u)) '' U)
@@ -463,6 +465,7 @@ section PointBasedEfficiency
 
 /-- `x` is strictly point-based min-max-min MARO-efficient on `S` for `(U, Y, f)` if `x` is
 strictly Pareto efficient on `S` for `maroPointBasedObj U Y f`. -/
+@[expose]
 def IsStrictlyPointBasedMaroEfficient {X Ω W ι : Type*} (S : Set X) (U : Set Ω)
     (Y : X → Ω → Set W) (f : X → Ω → W → ι → ℝ) (x : X) : Prop :=
   IsStrictlyEfficient S (maroPointBasedObj U Y f) x
@@ -500,6 +503,7 @@ theorem isStrictlyPointBasedMaroEfficient_iff_forall_ne {X Ω W ι : Type*} {S :
 
 /-- `x` is point-based min-max-min MARO-efficient on `S` for `(U, Y, f)` if `x` is Pareto
 efficient on `S` for `maroPointBasedObj U Y f`. -/
+@[expose]
 def IsPointBasedMaroEfficient {X Ω W ι : Type*} (S : Set X) (U : Set Ω) (Y : X → Ω → Set W)
     (f : X → Ω → W → ι → ℝ) (x : X) : Prop :=
   IsEfficient S (maroPointBasedObj U Y f) x
@@ -539,6 +543,7 @@ theorem isPointBasedMaroEfficient_iff_forall_ne {X Ω W ι : Type*} {S : Set X} 
 
 /-- `x` is weakly point-based min-max-min MARO-efficient on `S` for `(U, Y, f)` if `x` is weakly
 Pareto efficient on `S` for `maroPointBasedObj U Y f`. -/
+@[expose]
 def IsWeaklyPointBasedMaroEfficient {X Ω W ι : Type*} (S : Set X) (U : Set Ω)
     (Y : X → Ω → Set W) (f : X → Ω → W → ι → ℝ) (x : X) : Prop :=
   IsWeaklyEfficient S (maroPointBasedObj U Y f) x
@@ -621,6 +626,7 @@ section JointImageBounds
 
 /-- The joint scenario-reaction objective image `⋃ u ∈ U, f x u '' Y x u` at first-stage
 decision `x`. -/
+@[expose]
 def maroJointImage {X Ω W ι : Type*} (U : Set Ω) (Y : X → Ω → Set W) (f : X → Ω → W → ι → ℝ)
     (x : X) : Set (ι → ℝ) :=
   ⋃ u ∈ U, f x u '' Y x u
@@ -771,12 +777,14 @@ private lemma sInf_image_pair (g : ℝ → ℝ) :
   rw [Set.image_pair, csInf_pair]
 
 /-- Two-decision feasible set `{0, 1} ⊆ ℝ` for the ideal/anti-ideal sharpness benchmark. -/
+@[expose]
 def fig4S : Set ℝ := {0, 1}
 
 /-- Definitional equality for `Papers.arxiv_2406_07959.fig4S`. -/
 theorem fig4S_def : fig4S = {0, 1} := rfl
 
 /-- Two-scenario uncertainty set `{0, 1} ⊆ ℝ` for the ideal/anti-ideal sharpness benchmark. -/
+@[expose]
 def fig4U : Set ℝ := {0, 1}
 
 /-- Definitional equality for `Papers.arxiv_2406_07959.fig4U`. -/
@@ -784,6 +792,7 @@ theorem fig4U_def : fig4U = {0, 1} := rfl
 
 /-- Constant compact interval wait-and-see feasible set `Set.Icc 0 1` for the ideal/anti-ideal
 sharpness benchmark. -/
+@[expose]
 def fig4Y (_ _ : ℝ) : Set ℝ := Set.Icc 0 1
 
 /-- Definitional equality for `Papers.arxiv_2406_07959.fig4Y`. -/
@@ -791,6 +800,7 @@ theorem fig4Y_def (x u : ℝ) : fig4Y x u = Set.Icc 0 1 := rfl
 
 /-- Jointly continuous bi-objective function interpolating `(1 + 3y, 9 - 3y)` at `x = 0` and
 `(5, 4)` (`u = 0`) / `(8, 2)` (`u = 1`) at `x = 1`. -/
+@[expose]
 def fig4F (x u y : ℝ) : Fin 2 → ℝ :=
   ![(1 - x) * (1 + 3 * y) + x * ((1 - u) * 5 + u * 8),
     (1 - x) * (9 - 3 * y) + x * ((1 - u) * 4 + u * 2)]
@@ -999,12 +1009,14 @@ theorem exists_isStrictlyPointBasedMaroEfficient_eq_idealPoint_and_antiIdealPoin
 
 /-- Three-decision feasible set `{0, 1, 2} ⊆ ℝ` for the optimistic/incomparable/ambiguous
 behavior benchmark. -/
+@[expose]
 def fig5S : Set ℝ := {0, 1, 2}
 
 /-- Definitional equality for `Papers.arxiv_2406_07959.fig5S`. -/
 theorem fig5S_def : fig5S = {0, 1, 2} := rfl
 
 /-- Two-scenario uncertainty set `{0, 1} ⊆ ℝ` for the three-decision behavior benchmark. -/
+@[expose]
 def fig5U : Set ℝ := {0, 1}
 
 /-- Definitional equality for `Papers.arxiv_2406_07959.fig5U`. -/
@@ -1012,6 +1024,7 @@ theorem fig5U_def : fig5U = {0, 1} := rfl
 
 /-- Constant compact interval wait-and-see feasible set `Set.Icc 0 1` for the three-decision
 behavior benchmark. -/
+@[expose]
 def fig5Y (_ _ : ℝ) : Set ℝ := Set.Icc 0 1
 
 /-- Definitional equality for `Papers.arxiv_2406_07959.fig5Y`. -/
@@ -1019,6 +1032,7 @@ theorem fig5Y_def (x u : ℝ) : fig5Y x u = Set.Icc 0 1 := rfl
 
 /-- Jointly continuous bi-objective polynomial map on `ℝ × ℝ × ℝ` matching the three
 two-scenario nondominated front pairs (`x = 0, 1, 2`; `u = 0, 1`). -/
+@[expose]
 noncomputable def fig5F (x u y : ℝ) : Fin 2 → ℝ :=
   let l0 : ℝ := (x - 1) * (x - 2) / 2
   let l1 : ℝ := -x * (x - 2)
@@ -1203,6 +1217,7 @@ section ObjectiveImage
 
 /-- The point-based min-max-min MARO-efficiency objective space image
 `{z | ∃ x, IsPointBasedMaroEfficient S U Y f x ∧ maroPointBasedObj U Y f x = z}`. -/
+@[expose]
 def maroPointBasedImage {X Ω W ι : Type*} (S : Set X) (U : Set Ω) (Y : X → Ω → Set W)
     (f : X → Ω → W → ι → ℝ) : Set (ι → ℝ) :=
   {z | ∃ x, IsPointBasedMaroEfficient S U Y f x ∧ maroPointBasedObj U Y f x = z}
@@ -1283,6 +1298,7 @@ theorem maroPointBasedImage_eq_paretoSet_self {X Ω W ι : Type*} (S : Set X) (U
 
 /-- The weakly point-based min-max-min MARO-efficiency objective space image
 `{z | ∃ x, IsWeaklyPointBasedMaroEfficient S U Y f x ∧ maroPointBasedObj U Y f x = z}`. -/
+@[expose]
 def weakMaroPointBasedImage {X Ω W ι : Type*} (S : Set X) (U : Set Ω) (Y : X → Ω → Set W)
     (f : X → Ω → W → ι → ℝ) : Set (ι → ℝ) :=
   {z | ∃ x, IsWeaklyPointBasedMaroEfficient S U Y f x ∧ maroPointBasedObj U Y f x = z}

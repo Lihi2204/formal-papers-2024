@@ -23,18 +23,18 @@ import Mathlib.LinearAlgebra.Basis.VectorSpace
 # Dimension of Regular Near-Vector Spaces, Two-Level Decomposition, and Span of an Element
 
 Formalization of Corollary 4.5, Remark 4.6(2), and Lemma 4.7
-(`\label{dimension}`–`\label{spanfamily}`) of *Distributive decomposition of near-vector spaces*
-(`arXiv:2407.17134v1`) inside `Papers.«arxiv-2407.17134»` under standard Lean axioms:
+of *Distributive decomposition of near-vector spaces*
+(`arXiv:2407.17134v1`) inside `Papers.arxiv_2407_17134` under standard Lean axioms:
 
-1. **Corollary 4.5 (`\label{dimension}`)**: for any regular left near-vector space `V` over `F`
+1. **Corollary 4.5**: for any regular left near-vector space `V` over `F`
    and any `u ∈ Q(V)*`, `nearDim F V = Module.rank (F_u)_d (Q_u(V)) = nearDim (F_u)_d (Q_u(V))`
    (`corollary_4_5`).
-2. **Remark 4.6(2) (`\label{rem}`)**: every (not necessarily regular) left near-vector space `V`
+2. **Remark 4.6(2)**: every (not necessarily regular) left near-vector space `V`
    decomposes into maximal regular subspaces `W i` (`exists_isRegularDecompFamily`), each of which
    further decomposes via Theorem 4.3 `(8)` into distributive subspaces `Q_{δ_{i,j} u_i}(W i)`
    (`remark_4_6_2_twoLevel`), yielding a combined internal direct sum decomposition of `V` into
    distributive additive subgroups indexed by `(i, j)` (`remark_4_6_2_directSum`).
-3. **Lemma 4.7 (`\label{spanfamily}`, sharp repair & nonzero specialization)**: for any regular
+3. **Lemma 4.7 (sharp repair & nonzero specialization)**: for any regular
    decomposition family `W : ι → NearSubspace F V`, vector `v : V`, and regular components
    `c : ι → V`, every `c i ∈ NearSubspace.span F {v}`, the nonzero-component restriction
    `i ↦ NearSubspace.span F {⟨c i.1, _⟩}` over `{i : ι // c i ≠ 0}` is a regular decomposition
@@ -56,7 +56,7 @@ section Corollary45
 
 universe u v
 
-/-- **Corollary 4.5** (`\label{dimension}`): if `V` is a regular left near-vector space over `F`
+/-- **Corollary 4.5**: if `V` is a regular left near-vector space over `F`
 and `u ∈ Q(V)*`, then `nearDim F V` equals the dimension of `Q_u(V)` as a vector space over the
 distributive division subring `(F_u)_d`. -/
 theorem corollary_4_5 {F : Type u} {V : Type v} [ScalarGroup F] [AddCommGroup V] [SMul F V]
@@ -101,7 +101,7 @@ private theorem coe_finset_sum_subspace {F V κ : Type*} [ScalarGroup F] [AddCom
   rw [← W.subtypeHom_apply, _root_.map_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ W.subtypeHom_apply _
 
-/-- **Remark 4.6(2)** (`\label{rem}`, two-level form): every left near-vector space `V` admits a
+/-- **Remark 4.6(2)** (two-level form): every left near-vector space `V` admits a
 regular decomposition family `W : ι → NearSubspace F V` (via `exists_isRegularDecompFamily`), and
 every maximal regular summand `W i` is nontrivial and decomposes by Theorem 4.3 `(1) → (8)` into an
 internal direct sum of distributive vector spaces `Q_{δ_{i,j} u_i}(W i)`. -/
@@ -225,7 +225,7 @@ private theorem twoLevel_directSum_internal {F : Type u} {V : Type v} [ScalarGro
           simpa [DirectSum.coeAddMonoidHom_eq_dfinsuppSum, DFinsupp.sum] using h
       _ = v := by simpa [DirectSum.coeAddMonoidHom_eq_dfinsuppSum, DFinsupp.sum] using hzW
 
-/-- **Remark 4.6(2)** (`\label{rem}`, combined internal direct sum): every left near-vector space
+/-- **Remark 4.6(2)** (combined internal direct sum): every left near-vector space
 `V` decomposes as an internal direct sum over `Σ i : ι, J i` of additive subgroups
 `(Q_{δ_{i,j} u_i}(W i)).map (W i).toAddSubgroup.subtype`, each canonically isomorphic to the
 `(F_{δ_{i,j} u_i})_d`-vector space `Q_{δ_{i,j} u_i}(W i)` via `W i`'s subtype inclusion. -/
@@ -695,7 +695,7 @@ private theorem elemDim_regularComponents {F V ι : Type*} [ScalarGroup F] [AddC
   · rw [hcard_idx]; exact hle_sfin
   · rw [hcard_val]; exact hle_sfin
 
-/-- **Lemma 4.7** (`\label{spanfamily}`, sharp support repair): given `v : V`, a regular
+/-- **Lemma 4.7** (sharp support repair): given `v : V`, a regular
 decomposition family `W : ι → NearSubspace F V`, and regular components `c : ι → V`, let
 `S := {i : ι // c i ≠ 0}` be the nonzero support. Then:
 1. Each `c i` belongs to `NearSubspace.span F {v}`, and
@@ -730,7 +730,7 @@ theorem lemma_4_7 {F V ι : Type*} [ScalarGroup F] [AddCommGroup V] [SMul F V]
   rw [isRegularDecompFamily_def]
   exact ⟨hU_max, hU_int⟩
 
-/-- **Lemma 4.7** (`\label{spanfamily}`, nonvanishing-components specialization): when every
+/-- **Lemma 4.7** (nonvanishing-components specialization): when every
 regular component `c i` of `v` is nonzero, `{NearSubspace.span F {⟨c i, _⟩}}_{i : ι}` is directly
 a regular decomposition family of `NearSubspace.span F {v}` indexed by `ι`. -/
 theorem lemma_4_7_of_ne_zero {F V ι : Type*} [ScalarGroup F] [AddCommGroup V] [SMul F V]

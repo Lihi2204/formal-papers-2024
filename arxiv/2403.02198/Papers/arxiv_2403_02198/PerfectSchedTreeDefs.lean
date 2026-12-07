@@ -815,8 +815,8 @@ lemma thm4LitTime_sep {Φ : CNF3Reg} (hΦ : Φ.IsValid)
 lemma thm4RedCore_debt_cases (Φ : CNF3Reg) (d : Debt) (hd : d ∈ (thm4RedCore Φ).debts) :
     (∃ i < Φ.numVars, d ∈ thm4VarDebts i) ∨
     (∃ j < Φ.clauses.length, d ∈ thm4ClauseDebts Φ j) := by
-  simp only [thm4RedCore, List.mem_append, List.mem_flatMap, List.mem_range] at hd
-  exact hd
+  simpa only [thm4RedCore, List.mem_append, List.mem_flatMap, List.mem_range] using
+    (hd : d ∈ (thm4RedCore Φ).debts)
 
 lemma thm4RedCore_isWellFormed {Φ : CNF3Reg} (hΦ : Φ.IsValid) :
     (thm4RedCore Φ).IsWellFormed := by

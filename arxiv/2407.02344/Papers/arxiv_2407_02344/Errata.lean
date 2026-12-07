@@ -11,11 +11,11 @@ endorsement by the original authors is implied. See README.md. -/
 public import Papers.arxiv_2407_02344.Defs
 
 /-!
-# Statement Discrepancies and Sharp Repairs for `arXiv:2407.02344v1`
+# Statement Discrepancies and Sharp Repairs for `arXiv:2407.02344v2`
 
 This module formalizes compiling counterexamples on genuine `ZMod`, `ℕ`, and `ℝ` carriers together
 with sharp repaired statements for the three source-text discrepancies in
-`main.tex` (`arXiv:2407.02344v1`):
+`main.tex` (`arXiv:2407.02344v2`):
 
 1. **Section 1 representation formulas (lines 125 and 152)**: the displayed formulas literally
    range over $x, y \in \mathbb{Z}_m$ instead of $x, y \in A$, giving constant value $m$ and
@@ -60,7 +60,7 @@ with sharp repaired statements for the three source-text discrepancies in
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2407.02344v1`):
+Corresponds to `main.tex` (`arXiv:2407.02344v2`):
 
 * Section 1, displayed $\sigma_A(n)$ and $\delta_A(n)$ (lines 125 and 152):
   `Papers.arxiv_2407_02344.literalAddRepCount`, `Papers.arxiv_2407_02344.literalDiffRepCount`,

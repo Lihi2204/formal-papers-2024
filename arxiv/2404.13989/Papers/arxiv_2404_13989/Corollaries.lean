@@ -22,7 +22,7 @@ import Papers.arxiv_2404_13989.RecursiveFormula
 # Explicit Reduction Corollaries and Non-Vacuity Witnesses
 
 This module formalizes all explicit small-$k$ reduction corollaries (`k = 2, 3, 4, 5`) from
-Sections 2, 4, and 5 of Liu–Xin–Zhang (`arXiv:2404.13989v1`), together with the Brown–Chou–Shiue
+Sections 2, 4, and 5 of Liu–Xin–Zhang (`arXiv:2404.13989v2`), together with the Brown–Chou–Shiue
 specializations and intended-domain non-vacuity witnesses on coprime prime tuples.
 
 ## Main declarations
@@ -40,7 +40,7 @@ specializations and intended-domain non-vacuity witnesses on coprime prime tuple
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2404.13989v1`), Corollary 2.3, Corollary 2.4, Corollaries 4.1–4.3, and
+- `main.tex` (`arXiv:2404.13989v2`), Corollary 2.3, Corollary 2.4, Corollaries 4.1–4.3, and
   Corollary 5.1 with the Brown–Chou–Shiue specializations.
 -/
 

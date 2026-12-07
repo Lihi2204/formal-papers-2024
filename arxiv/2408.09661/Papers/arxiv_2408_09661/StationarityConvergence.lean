@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mengwei Xu, Yu-Hong Dai, Xin-Wei Liu, Bo
    Wang, "Enhanced Barrier-Smoothing Technique for Bilevel Optimization with Nonsmooth
-   Mappings", arXiv:2408.09661v1, https://arxiv.org/abs/2408.09661v1. Original paper copyright (c)
+   Mappings", arXiv:2408.09661v2, https://arxiv.org/abs/2408.09661v2. Original paper copyright (c)
    2024 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -29,16 +29,16 @@ subsequence from `inStationary` rather than possibly empty $K_2$).
 
 ## Source correspondence
 
-- `arXiv:2408.09661v1`, Section 4.1 (`Theorem \ref{alsta}`, `Theorem \ref{penaty}`,
+- `arXiv:2408.09661v2`, Section 4.1 (`Theorem \ref{alsta}`, `Theorem \ref{penaty}`,
   lines 2878-2999).
 
 ## Formalization Notes
 
-- In `arXiv:2408.09661v1`, Theorem 4.5 (`\label{alsta}`, lines 2880-2943) asserts C- and
+- In `arXiv:2408.09661v2`, Theorem 4.5 (`\label{alsta}`, lines 2880-2943) asserts C- and
   B-stationarity for *any* full-sequence accumulation point of $\{(x_k, y_{k+1})\}$, whereas its
   proof applies only along $K_2$-cluster points; a 4-periodic trace with infinite $K_2$ can have
   infeasible non-$K_2$ accumulation points (`exists_counterexample_thm_4_5_non_k2_accum`).
-- In `arXiv:2408.09661v1`, the proof of Theorem 4.6 (`\label{penaty}`, line 2963) extracts the
+- In `arXiv:2408.09661v2`, the proof of Theorem 4.6 (`\label{penaty}`, line 2963) extracts the
   divergent subsequence $\bar{K}_0$ from $K_2$, which can be empty when $c_k \to \infty$; the
   repaired proof in `isBounded_multipliers_of_ENNAMCQ` extracts it from `inStationary`.
 -/

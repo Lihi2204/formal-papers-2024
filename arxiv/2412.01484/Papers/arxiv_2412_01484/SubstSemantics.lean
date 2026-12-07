@@ -38,7 +38,7 @@ equivalences needed for tableau soundness, completeness, and interpolation.
 
 ## Formalization Notes
 
-- `\label{lem::Substitution}` omits `CONS` (`b ∈ FVAR ∪ CONS`), though later proofs instantiate
+- Lemma 2 (`main.tex:527-530`) omits `CONS` (`b ∈ FVAR ∪ CONS`), though later proofs instantiate
   it for constants as well; `sat_substBVar_of_isFreeOrCons` covers all `FVAR ∪ CONS`.
 -/
 
@@ -70,7 +70,7 @@ private lemma evalTenseAtom_substTVar (M : TenseModel.{u, v, w, u₁, u₂} Pred
   | nom _ => simp
   | tvar y => by_cases hy : y = x <;> simp [hy]
 
-/-- Substitution Lemma for bound object variables (`\label{lem::Substitution}`, part 1):
+/-- Substitution Lemma for bound object variables (Lemma 2, `main.tex:527-530`, part 1):
 under capture-avoidance (`∀ z ∈ η.bvarSet, z ∉ φ.allBVars`), substituting `η` for `x` equals
 updating `x` to `evalObjAtom M v η`. -/
 theorem sat_substBVar {M : TenseModel.{u, v, w, u₁, u₂} Pred Cons Nom} {t : M.frame.Time}
@@ -208,7 +208,7 @@ lemma sat_substBVar_of_isFreeOrCons {M : TenseModel.{u, v, w, u₁, u₂} Pred C
     Sat M t v (φ.substBVar x η) ↔ Sat M t (v.updateBVar x (evalObjAtom M v η)) φ :=
   sat_substBVar fun z hz _ ↦ by cases η <;> simp at hη hz
 
-/-- Substitution Lemma for tense variables (`\label{lem::Substitution}`, part 2):
+/-- Substitution Lemma for tense variables (Lemma 2, `main.tex:527-530`, part 2):
 under capture-avoidance (`∀ y ∈ ξ.tvarSet, y ∉ φ.allTVars`), substituting `ξ` for `x` equals
 updating `x` to `evalTenseAtom M v ξ`. -/
 theorem sat_substTVar {M : TenseModel.{u, v, w, u₁, u₂} Pred Cons Nom} {t : M.frame.Time}

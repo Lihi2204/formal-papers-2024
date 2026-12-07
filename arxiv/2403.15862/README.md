@@ -1,5 +1,7 @@
 # Non-monotone dependence modeling with copulas: an application to the volume-return relationship (`arXiv:2403.15862v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, propositions, and theorems in Manfred
 Marvin Marchione and Fabio Baione, *"Non-monotone dependence modeling with copulas: an
 application to the volume-return relationship"* (`arXiv:2403.15862v1`, March 2024).

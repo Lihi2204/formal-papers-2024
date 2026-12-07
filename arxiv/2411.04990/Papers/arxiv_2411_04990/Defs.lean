@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikita Karagodin, Yury Polyanskiy, Philippe
-   Rigollet, "Clustering in Causal Attention Masking", arXiv:2411.04990 (v1),
+   Rigollet, "Clustering in Causal Attention Masking", arXiv:2411.04990 (v2),
    https://arxiv.org/abs/2411.04990. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import Mathlib.RingTheory.TensorProduct.Basic
 Foundational mathematical definitions for the continuous-time causal self-attention particle
 system on the unit sphere $\mathbb{S}^{d-1}$, its two-dimensional polar-coordinate reduction,
 its interaction potential, Rényi parking centers, top-spectral subspaces, and the open
-conjectures of Karagodin, Polyanskiy, and Rigollet (`arXiv:2411.04990v1`).
+conjectures of Karagodin, Polyanskiy, and Rigollet (`arXiv:2411.04990v2`).
 
 ## Main declarations
 
@@ -64,7 +64,7 @@ conjectures of Karagodin, Polyanskiy, and Rigollet (`arXiv:2411.04990v1`).
 
 ## Source correspondence
 
-Corresponds to `main_arxiv.tex` (`arXiv:2411.04990v1`):
+Corresponds to `main_arxiv.tex` (`arXiv:2411.04990v2`):
 - `Eq. (SA)` (Section 2, line 285): `selfAttentionZ`, `selfAttentionField`.
 - `Eq. (CSA)` (Section 2, line 300): `causalAttentionZ`, `causalAttentionField`.
 - Section 3 (line 393): `topEigenRealPart`, `topRealPartSubspace`,
@@ -620,7 +620,7 @@ theorem topJordanBlockSubspace_le_topRealPartSubspace {d : ℕ} (hd : 0 < d)
     exact ⟨1, by simpa using hw⟩
   exact hle hv
 
-/-- **Conjecture 1** (`Conjecture 1` of Section 4, `arXiv:2411.04990v1`):
+/-- **Conjecture 1** (`Conjecture 1` of Section 4, `arXiv:2411.04990v2`):
 for $2 \le d$, $1 \le n$, arbitrary $Q, K$, $\beta \in \mathbb{R}$, and diagonalizable $V$ with
 $d$ distinct positive real eigenvalues and top unit eigenvector $\xi$, for almost every initial
 configuration on $(\mathbb{S}^{d-1})^n$ under the product uniform spherical measure, the causal
@@ -682,7 +682,7 @@ theorem conjectureSingleTopEigenvalueClustering_iff (d n : ℕ) :
                 Filter.Tendsto (fun t : ℝ ↦ x t k) Filter.atTop (𝓝 (-ξ))) :=
   Iff.rfl
 
-/-- **Conjecture 2** (Section 4, `arXiv:2411.04990v1`):
+/-- **Conjecture 2** (Section 4, `arXiv:2411.04990v2`):
 for $2 \le d$, $1 \le n$, arbitrary $Q, K$, $\beta \in \mathbb{R}$, and $V$ whose largest real
 eigenvalue $\lambda_{\max} > 0$ has eigenspace $L$ with $\dim L \ge 2$ and $V(L^\perp) \subseteq
 L^\perp$ satisfying $\langle V z, z \rangle < \lambda_{\max} \|z\|^2$ for nonzero $z \in L^\perp$,

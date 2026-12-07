@@ -1,11 +1,15 @@
 # Formalization of `arXiv:2401.06501v1`: *On the discrete analogues of Appell function $F_2$*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 A complete, `sorry`-free Lean 4 formalization of every compiled definition, construction, theorem,
 formula, and recursion relation in Ravi Dwivedi and Vivek Sahai, *On the discrete analogues of
 Appell function $F_2$* (`arXiv:2401.06501v1`), proving algebraic difference, differential,
-summation, and recursion laws on the polynomial-terminating discrete parameter domain (with
-arbitrary-`t` companions on `a = -N`), resolving six printed statement discrepancies via explicit
-counterexamples and adjusted formulations in [Formalization Notes](#formalization-notes), and working strictly inside
+summation, and recursion laws across all valid polynomial-terminating branches ($t_1, t_2, t \in
+\mathbb{N}$, $a \in -\mathbb{N}$, $b_1, b_2 \in -\mathbb{N}$, mixed cases, and $k_1, k_2, k = 0$)
+as well as convergent analytic domains ($\lvert x\rvert + \lvert y\rvert < 1$ and shifted/diagonal
+disks), resolving six printed statement discrepancies via explicit counterexamples and adjusted
+formulations in [Formalization Notes](#formalization-notes), and working strictly inside
 `namespace Papers.arxiv_2401_06501` under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
 
@@ -84,11 +88,15 @@ compiled paper and from formalization.
        (`Papers.arxiv_2401_06501.not_summable_kampeDeFeriet_gamma_t₁_integrand` at
        $a = b_1 = b_2 = c_1 = c_2 = 1$, $t_1 = -1$, $t_2 = 0$, $k_1 = k_2 = 1$, $x = 1/4$,
        $y = 0$, for every $u > 4$).
-   - **Formalization**: Formalized in `Papers/arxiv_2401_06501/IntegralRepresentations.lean` under the
-     natural real-part hypotheses and polynomial termination hypotheses ($t_1, t_2, t \in
+   - **Formalization**: Formalized in `Papers/arxiv_2401_06501/IntegralRepresentations.lean` under
+     the natural real-part hypotheses and polynomial termination hypotheses ($t_1, t_2, t \in
      \mathbb{N}$ for Beta and $a, b_1, b_2$-Gamma integrals; $a \in -\mathbb{N}$ with
      $\operatorname{Re}(-t_i) > 0$ or $\operatorname{Re}(-t) > 0$ for the $t_1, t_2, t$-Gamma
-     integrals).
+     integrals), and extended in `Papers/arxiv_2401_06501/IntegralRepresentationsBranches.lean`
+     to all remaining valid terminating branches ($a \in -\mathbb{N}$, $b_1, b_2 \in -\mathbb{N}$,
+     and mixed $b_1 \in -\mathbb{N} \land t_2 \in \mathbb{N}$ / $t_1 \in \mathbb{N} \land b_2 \in
+     -\mathbb{N}$), zero-step branches ($k_1, k_2, k = 0$), and convergent analytic branches on
+     $\lvert x\rvert + \lvert y\rvert < 1$.
 
 4. **Iterated Euler operators $\theta^r, \phi^r$ versus $x^r (\partial/\partial x)^r, y^r (\partial/\partial y)^r$**
    - **Location**: `arXiv:2401.06501v1`, Section 3 (Theorem 3.1, Eqs. (3.3)–(3.4), `main.tex` lines 319–324)
@@ -111,7 +119,12 @@ compiled paper and from formalization.
      (`Papers/arxiv_2401_06501/DifferentialFormulas.lean`).
    - **Formalization**: Formalized both the exact $r = 1$ Euler-operator formulas and the all-order
      $x^r (\partial/\partial x)^r$ and $y^r (\partial/\partial y)^r$ formulas
-     (`discreteAppellF2₁_mul_pow_iteratedDeriv_x`, etc.).
+     (`discreteAppellF2₁_mul_pow_iteratedDeriv_x`, etc.) in `DifferentialFormulas.lean`, and
+     extended (together with weighted complex-power derivatives under `Complex.slitPlane`) across
+     $a \in -\mathbb{N}$, $b_1, b_2 \in -\mathbb{N}$, mixed, zero-step, and analytic domains
+     ($\lvert x\rvert + \lvert y\rvert < 1$ and diagonal $\lvert x\rvert + \lvert xy\rvert < 1$,
+     $\lvert xy\rvert + \lvert y\rvert < 1$) in `DifferentialFormulasBranches.lean`,
+     `DifferentialFormulasAnalyticBranches.lean`, and `DifferentialFormulasSecondBranches.lean`.
 
 5. **Omitted convergence condition $\lvert z\rvert < 1$ in infinite generating-function sums**
    - **Location**: `arXiv:2401.06501v1`, Section 4 (Theorem 4.1, Eqs. (4.3)–(4.5), `main.tex`
@@ -125,7 +138,10 @@ compiled paper and from formalization.
      `not_summable_discreteAppellF2₁_shift_{a,b₁,b₂}_at_two` and
      `not_summable_discreteAppellF2₂_shift_{a,b₁,b₂}_at_two`
      (`Papers/arxiv_2401_06501/SummationFormulas.lean`).
-   - **Formalization**: Proved as `HasSum` and `tsum` identities under `‖z‖ < 1`.
+   - **Formalization**: Proved as `HasSum` and `tsum` identities under `‖z‖ < 1` in
+     `SummationFormulas.lean`, and extended across $a \in -\mathbb{N}$, $b_1, b_2 \in -\mathbb{N}$,
+     mixed, zero-step, and shifted analytic domains in `SummationFormulasBranches.lean` and
+     `SummationFormulasSecondBranches.lean`.
 
 6. **Spurious $y$-sum in the $c_1 - s$ multi-step contiguous recursions**
    - **Location**: `arXiv:2401.06501v1`, Section 5 (Theorem 5.1, Eq. (5.5), `main.tex`
@@ -143,7 +159,9 @@ compiled paper and from formalization.
      `discreteAppellF2₂_printed_recursion_sub_c₁_counterexample`
      (`Papers/arxiv_2401_06501/DifferentialRecursionsSecond.lean`).
    - **Formalization**: Omitting the spurious $y$-sum gives the exact identities
-     `discreteAppellF2₁_recursion_sub_c₁` and `discreteAppellF2₂_recursion_sub_c₁`.
+     `discreteAppellF2₁_recursion_sub_c₁` and `discreteAppellF2₂_recursion_sub_c₁` (extended to
+     $a \in -\mathbb{N}$, $b_1, b_2 \in -\mathbb{N}$, and $\lvert x\rvert + \lvert y\rvert < 1$ in
+     the `DifferentialRecursions*Branches.lean` companions).
 
 ### Minor Typographical Slips in Compiled Source
 
@@ -207,10 +225,14 @@ shared carriers: `Hypergeometric.appellF2` and `Hypergeometric.summable_norm_app
 `Mathlib.Algebra.Group.ForwardDiff`; plus `Polynomial.ascPochhammer`, `Complex.Gamma`,
 `Complex.betaIntegral`, `deriv`, and `iteratedDeriv`. Algebraic difference, differential,
 summation, and recursion theorems are proved on the polynomial-terminating discrete parameter
-domain $t_1, t_2, t \in \mathbb{N}$ with positive steps $k_1, k_2, k \ge 1$ (with arbitrary
-complex $t_1, t_2, t$ companions on the terminating hypergeometric branch $a = -N$ for difference
-equations, Humbert limits, and the $-t_1, -t_2, -t$ Laplace-Gamma integrals, and $k_1, k_2, k = 0$
-covered in convergence and special-value theorems). Six statement discrepancies in the compiled
+domain $t_1, t_2, t \in \mathbb{N}$ with positive steps $k_1, k_2, k \ge 1$ and extended across
+all remaining valid branches: arbitrary complex $t_1, t_2, t$ on the terminating hypergeometric
+branches $a \in -\mathbb{N}$ and $b_1, b_2 \in -\mathbb{N}$ (plus mixed $b_1 \in -\mathbb{N}
+\land t_2 \in \mathbb{N}$ and $t_1 \in \mathbb{N} \land b_2 \in -\mathbb{N}$), zero-step
+branches $k_1, k_2, k = 0$, and convergent analytic domains ($\lvert x\rvert + \lvert y\rvert < 1$,
+shifted binomial disks $\lvert z\rvert < 1$, and diagonal domains $\lvert x\rvert + \lvert xy\rvert < 1$,
+$\lvert xy\rvert + \lvert y\rvert < 1$, with `Complex.slitPlane` for principal-branch complex
+powers). Six statement discrepancies in the compiled
 preprint—concerning the convergence domain for non-terminating $t_1, t_2, t$, a spurious factor $k$
 in Section 6 difference-differential equations, omitted integrability and convergence hypotheses in
 Euler Beta and Laplace-Gamma integrals, the distinction between $\theta^r, \phi^r$ and
@@ -222,7 +244,6 @@ draft blocks excluded from the compiled paper are not part of the formalization.
 
 ## Module Structure
 
-- **`Papers/arxiv_2401_06501.lean`**: Umbrella module re-exporting all eleven formalization leaves.
 - **`Papers/arxiv_2401_06501/Defs.lean`**: Pochhammer splitting helpers (using
   `Hypergeometric.ascPochhammer_eval_mul_nat`), list-indexed Kampé de Fériet adapter, definitions of
   `discreteAppellF2₁`, `discreteAppellF2₂`, `discreteAppellF2₃`, and the discrete Humbert
@@ -236,6 +257,10 @@ draft blocks excluded from the compiled paper are not part of the formalization.
 - **`Papers/arxiv_2401_06501/ConvergenceAndLimits.lean`**: Classical $\lvert x\rvert + \lvert y\rvert < 1$
   absolute convergence (`Summable`), divergence counterexamples at $t = -1$, and Humbert confluence
   limits as $\varepsilon \to 0$.
+- **`Papers/arxiv_2401_06501/BranchHelpers.lean`**: Box-polynomial truncation identities for
+  $b_1, b_2 \in -\mathbb{N}$ and mixed parameters, plus univariate and bivariate power-series
+  analytic calculus and operator-commutation helpers on $\lvert x\rvert + \lvert y\rvert < 1$ and
+  diagonal domains.
 - **`Papers/arxiv_2401_06501/DifferenceEquations.lean`**: Section 2.1 difference equations for
   `discreteAppellF2₁`, repaired Section 6 difference-differential equations for `discreteAppellF2₂`,
   and `k = 2` counterexamples to the printed equations.
@@ -243,30 +268,78 @@ draft blocks excluded from the compiled paper are not part of the formalization.
   Laplace-Gamma single-integral representations for `discreteAppellF2₁` and `discreteAppellF2₂`,
   along with counterexamples witnessing the omitted integrability and hypergeometric convergence
   hypotheses.
+- **`Papers/arxiv_2401_06501/IntegralRepresentationsHelpers.lean`**: Shared dominated-convergence,
+  Fubini/integral-series interchange, and parameter-splitting helpers for Beta and Laplace-Gamma
+  integrals.
+- **`Papers/arxiv_2401_06501/IntegralRepresentationsBranches.lean`**: Terminating ($a \in -\mathbb{N}$,
+  $b_1, b_2 \in -\mathbb{N}$, mixed), zero-step ($k_1, k_2, k = 0$), and convergent analytic
+  ($\lvert x\rvert + \lvert y\rvert < 1$) companions for all Euler Beta and Laplace-Gamma integrals
+  in Sections 2.2 and 6.1.
 - **`Papers/arxiv_2401_06501/DifferentialFormulas.lean`**: Higher-order forward-difference
   formulas in $t_1, t_2$, first-order $(\theta, \phi)$ identities, repaired all-order
   $x^r (\partial/\partial x)^r$ and $y^r (\partial/\partial y)^r$ formulas with $r = 2$
   counterexamples, and weighted $r$-th derivative identities.
+- **`Papers/arxiv_2401_06501/DifferentialFormulasBranches.lean`**: Terminating ($a \in -\mathbb{N}$,
+  $b_1, b_2 \in -\mathbb{N}$, mixed) companions for Section 3 difference-differential and weighted
+  derivative formulas of `discreteAppellF2₁`.
+- **`Papers/arxiv_2401_06501/DifferentialFormulasAnalyticBranches.lean`**: Zero-step ($k_i = 0$) and
+  convergent analytic ($\lvert x\rvert + \lvert y\rvert < 1$ and diagonal domains) companions for
+  Section 3 formulas of `discreteAppellF2₁`.
+- **`Papers/arxiv_2401_06501/DifferentialFormulasSecondBranches.lean`**: Terminating ($a \in -\mathbb{N}$,
+  $b_1, b_2 \in -\mathbb{N}$), zero-step ($k = 0$), and convergent analytic companions for Section
+  6.2 differential formulas of `discreteAppellF2₂`.
 - **`Papers/arxiv_2401_06501/SummationFormulas.lean`**: Finite Chu-Vandermonde shift summation
   formulas and infinite generating-function sums on `‖z‖ < 1`, plus `z = 2` divergence
   counterexamples.
+- **`Papers/arxiv_2401_06501/SummationFormulasBranches.lean`**: Section 4 summation companions for
+  `discreteAppellF2₁` across $a \in -\mathbb{N}$, $b_1, b_2 \in -\mathbb{N}$, mixed cases,
+  $k_1, k_2 = 0$, and shifted analytic domains.
+- **`Papers/arxiv_2401_06501/SummationFormulasSecondBranches.lean`**: Section 6.3 summation
+  companions for `discreteAppellF2₂` across $a \in -\mathbb{N}$, $b_1, b_2 \in -\mathbb{N}$,
+  $k = 0$, and shifted analytic domains.
 - **`Papers/arxiv_2401_06501/DifferentialRecursionsFirst.lean`**: Section 5 multi-step contiguous
   recursions for `discreteAppellF2₁` (with `c₁ - s` counterexample and repair), 10 first-order
   $(\theta, \phi)$ relations, and all 45 combined differential recursion relations.
+- **`Papers/arxiv_2401_06501/DifferentialRecursionsFirstBranches.lean`**: Terminating ($a \in -\mathbb{N}$,
+  $b_1, b_2 \in -\mathbb{N}$, arbitrary $t_1, t_2 \in \mathbb{C}$, $k_1, k_2 \in \mathbb{N}$)
+  companions for the 5 multi-step and 10 first-order differential relations of `discreteAppellF2₁`.
+- **`Papers/arxiv_2401_06501/DifferentialRecursionsFirstCombinedBranches.lean`**: Terminating
+  ($a \in -\mathbb{N}$ and $b_1, b_2 \in -\mathbb{N}$) companions for all 45 combined differential
+  recursions of `discreteAppellF2₁`.
+- **`Papers/arxiv_2401_06501/DifferentialRecursionsFirstAnalyticBranches.lean`**: Zero-step
+  ($k_i = 0$) and convergent analytic ($\lvert x\rvert + \lvert y\rvert < 1$) companions for all 5
+  multi-step, 10 first-order, and 45 combined differential recursions of `discreteAppellF2₁`.
 - **`Papers/arxiv_2401_06501/DifferenceRecursionsFirst.lean`**: Section 5 first-order and all 45
   combined $(\Theta_{t_1}, \Theta_{t_2})$ difference recursion relations for `discreteAppellF2₁`.
+- **`Papers/arxiv_2401_06501/DifferenceRecursionsFirstBranches.lean`**: Section 5 $(\Theta_{t_1},
+  \Theta_{t_2})$ first-order relations on $a \in -\mathbb{N}$ and $b_1, b_2 \in -\mathbb{N}$, plus
+  all 45 combined difference recursions on $a \in -\mathbb{N}$.
+- **`Papers/arxiv_2401_06501/DifferenceRecursionsFirstCombinedBranches.lean`**: Section 5 combined
+  $(\Theta_{t_1}, \Theta_{t_2})$ difference recursions (45 formulas) on $b_1, b_2 \in -\mathbb{N}$.
 - **`Papers/arxiv_2401_06501/DifferentialRecursionsSecond.lean`**: Section 6.4 multi-step
   contiguous recursions for `discreteAppellF2₂` (with `c₁ - s` counterexample and repair), 10
   first-order $(\theta, \phi)$ relations, and all 45 combined differential recursion relations.
+- **`Papers/arxiv_2401_06501/DifferentialRecursionsSecondBranches.lean`**: Terminating ($a \in -\mathbb{N}$,
+  $b_1, b_2 \in -\mathbb{N}$, arbitrary $t \in \mathbb{C}$, $k \in \mathbb{N}$) companions for the
+  5 multi-step and 10 first-order differential relations of `discreteAppellF2₂`.
+- **`Papers/arxiv_2401_06501/DifferentialRecursionsSecondCombinedBranches.lean`**: Terminating
+  ($a \in -\mathbb{N}$ and $b_1, b_2 \in -\mathbb{N}$) companions for all 45 combined differential
+  recursions of `discreteAppellF2₂`.
+- **`Papers/arxiv_2401_06501/DifferentialRecursionsSecondAnalyticBranches.lean`**: Zero-step
+  ($k = 0$) and convergent analytic ($\lvert x\rvert + \lvert y\rvert < 1$) companions for all 5
+  multi-step, 10 first-order, and 45 combined differential recursions of `discreteAppellF2₂`.
 - **`Papers/arxiv_2401_06501/DifferenceRecursionsSecond.lean`**: Section 6.4 first-order and all 17
   compiled $(\Theta_t, \theta, \phi)$ difference-differential recursion relations for
   `discreteAppellF2₂`.
+- **`Papers/arxiv_2401_06501/DifferenceRecursionsSecondBranches.lean`**: Section 6.4 first-order
+  and all 17 compiled $(\Theta_t, \theta, \phi)$ difference-differential recursions on both
+  $a \in -\mathbb{N}$ and $b_1, b_2 \in -\mathbb{N}$ for `discreteAppellF2₂`.
 
 ## Verification
 
-- Built target `Papers.arxiv_2401_06501` cleanly with zero `sorry`s and zero warnings.
-- Verified zero custom or non-standard axioms across the entire dependency cone using
-  `lake exe axioms --module Papers.arxiv_2401_06501` (`propext`, `Classical.choice`,
-  `Quot.sound` only).
-- Verified `lake exe runLinter --no-build` and
-  `lake exe module-system Papers.arxiv_2401_06501` pass cleanly.
+- Built library `Papers_arxiv_2401_06501` cleanly across all 28 modules with zero `sorry`s and
+  zero warnings.
+- Verified that all declarations depend strictly on standard Lean axioms (`propext`,
+  `Classical.choice`, `Quot.sound`) using `lake exe axioms`.
+- Verified `lake exe runLinter --no-build`, `lake exe module-system`, and `pre_commit.py` pass
+  cleanly across all 28 modules.

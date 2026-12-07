@@ -23,7 +23,7 @@ import TauCeti.Analysis.Normed.Module.WeakSpace.SeqCompact
 /-!
 # Surjectivity of Monotone Plus Strongly Continuous Operators
 
-This module formalizes Section 2.2 (`Proposition 2.1`, `\label{surj}`) of Jerome's work on linear
+This module formalizes Section 2.2 (`Proposition 2.1`) of Jerome's work on linear
 reduction and homotopy control for steady drift-diffusion systems: on any (not necessarily
 separable) reflexive real Banach space $X$, any coercive operator $L = L_1 + L_2 : X \to X^*$
 decomposed into a monotone continuous part $L_1$ and a strongly continuous part $L_2$ is
@@ -592,7 +592,7 @@ private lemma exists_seq_tendsto_toWeakSpace_of_mem_closure
     linarith
   exact ⟨fun m ↦ a (φ m), fun m ↦ ha_mem (φ m), hvu_eq ▸ hφ_weak⟩
 
-/-- **Proposition 2.1 (`\label{surj}` of Jerome, arXiv:2412.01918)**:
+/-- **Proposition 2.1 (Section 2.2 of Jerome, arXiv:2412.01918)**:
 Let $X$ be a reflexive real Banach space and let $L = L_1 + L_2 : X \to X^*$ satisfy:
 1. $L_1$ is monotone and continuous;
 2. $L_2$ is strongly continuous;

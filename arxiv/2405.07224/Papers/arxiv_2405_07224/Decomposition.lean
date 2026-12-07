@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Davide Legacci, Panayotis Mertikopoulos,
    Bary Pradelski, "A geometric decomposition of finite games: Convergence vs. recurrence under
-   exponential weights", arXiv:2405.07224, https://arxiv.org/abs/2405.07224v1. Original paper
+   exponential weights", arXiv:2405.07224, https://arxiv.org/abs/2405.07224v2. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Strategic and Geometric Decompositions of Finite Games
 
-This module formalizes the game decompositions and game-class comparisons in `arXiv:2405.07224v1`:
+This module formalizes the game decompositions and game-class comparisons in `arXiv:2405.07224v2`:
 
 - Candogan et al. (2011) strategic decomposition (`eq:Candogan`) via the Hamming graph
   Laplacian on pure strategy profiles, with uniqueness up to strategic equivalence

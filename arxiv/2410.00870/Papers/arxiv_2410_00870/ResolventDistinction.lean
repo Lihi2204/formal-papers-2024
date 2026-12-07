@@ -58,7 +58,7 @@ explicit resolvent reducibility corollaries.
 
 ## Source correspondence
 
-Corresponds to `dodecics-v2.tex` (`arXiv:2410.00870v2`),
+Corresponds to `dodecics-v2.tex` (`arXiv:2410.00870v3`),
 Section `\label{prelim}` (`\label{soicher}`, lines 66–102) and
 Subsection `\label{G12b}` (`\label{dodecic2}`, lines 402–464).
 

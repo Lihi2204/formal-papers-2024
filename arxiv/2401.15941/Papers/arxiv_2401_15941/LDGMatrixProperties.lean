@@ -57,8 +57,7 @@ Tang, Zhang, and Xiong (`arXiv:2401.15941v1`, 2024-01-29).
 ## Source correspondence
 
 - `main.tex` (`arXiv:2401.15941v1`, 2024-01-29):
-  - Section 3.4 (, ,
-    , , lines 604–670).
+  - Section 3.4, Eqs. (3.6)–(3.9) (lines 604–670).
 
 ## Formalization Notes
 

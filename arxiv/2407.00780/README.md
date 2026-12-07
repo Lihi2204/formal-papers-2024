@@ -1,8 +1,10 @@
 # Unified Control Framework: A Novel Perspective on Constrained Optimization, Optimization-based Control, and Parameter Estimation (`arXiv:2407.00780`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-All line and equation references below refer to the compiled body of `main.tex` (`arXiv:2407.00780v1`, submitted `2024-06-30`). Each entry pairs the compiled source statement with a Lean counterexample satisfying the source's standing assumptions and the amended theorem proved under standard Lean axioms.
+All line and equation references below refer to the compiled body of `main.tex` (`arXiv:2407.00780v2`, submitted `2024-06-30`). Each entry pairs the compiled source statement with a Lean counterexample satisfying the source's standing assumptions and the amended theorem proved under standard Lean axioms.
 
 ---
 
@@ -79,14 +81,14 @@ All line and equation references below refer to the compiled body of `main.tex` 
 - **Title**: *Unified Control Framework: A Novel Perspective on Constrained Optimization, Optimization-based Control, and Parameter Estimation*
 - **Author(s)**: Revati Gunjal, Syed Shadab Nayyer, Sushama Wagh, Navdeep Singh
 - **Copyright**: Copyright © 2024 Revati Gunjal, Syed Shadab Nayyer, Sushama Wagh, Navdeep Singh (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2407.00780 (`arXiv:2407.00780v1`); arXiv math.OC (2024)
+- **Source**: https://arxiv.org/abs/2407.00780 (`arXiv:2407.00780v2`); arXiv math.OC (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This directory formalizes the continuous-time mathematical frameworks, invariant-manifold constructions, stability theorems, and benchmark optimization/control/estimation models of `main.tex` (`arXiv:2407.00780v1`, submitted `2024-06-30`) inside `namespace Papers.arxiv_2407_00780`.
+This directory formalizes the continuous-time mathematical frameworks, invariant-manifold constructions, stability theorems, and benchmark optimization/control/estimation models of `main.tex` (`arXiv:2407.00780v2`, submitted `2024-06-30`) inside `namespace Papers.arxiv_2407_00780`.
 
 - **Axioms and verification**: All definitions, lemmas, and theorems compile `sorry`-free under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero external pillar axioms and zero open-conjecture hypotheses.
 - **Mathematical scope**: Systems are modeled in continuous time on finite-dimensional real Euclidean spaces (`EuclideanSpace ℝ (Fin n)`, `Fin q → ℝ`, and real matrices `Matrix (Fin m) (Fin n) ℝ`), with Fréchet gradients (`gradient`), derivatives (`fderiv`, `HasDerivAt`), Hilbert-space adjoints (`ContinuousLinearMap.adjoint`), and Hessian matrices/operators (`TauCeti.hessianMatrix`, `TauCeti.hessianOperator`).

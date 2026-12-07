@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Catalin Dima, Mariem Hammami, Youssouf
    Oualhadj, Régine Laleau, "Deciding the synthesis problem for hybrid games through
-   bisimulation", arXiv:2409.05498v1, https://arxiv.org/abs/2409.05498v1. Original paper
+   bisimulation", arXiv:2409.05498v3, https://arxiv.org/abs/2409.05498v3. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Linarith
 # Section 6: End-to-End Reduction from Initialized Singular Games to Timed Games
 
 Composes Sections 3, 4 (with the compact-interval guard repair), and 5 of Dima, Hammami,
-Oualhadj, and Laleau (`arXiv:2409.05498v1`) to establish the main results (`main.tex:115-121`,
+Oualhadj, and Laleau (`arXiv:2409.05498v3`) to establish the main results (`main.tex:115-121`,
 `main.tex:1041-1073`):
 
 - `singularToTimed`: maps any initialized singular game `𝒢_S` to a finite-location timed

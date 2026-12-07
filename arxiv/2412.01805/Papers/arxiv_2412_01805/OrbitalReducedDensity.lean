@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julia Liebert, Federico Castillo,
    Jean-Philippe Labbé, Tomasz Maciazek, Christian Schilling, "Solving one-body ensemble
-   N-representability problems with spin", arXiv:2412.01805 (v1),
-   https://arxiv.org/abs/2412.01805v1, DOI: https://doi.org/10.22331/q-2025-12-02-1921. Original
+   N-representability problems with spin", arXiv:2412.01805 (v2),
+   https://arxiv.org/abs/2412.01805v2, DOI: https://doi.org/10.22331/q-2025-12-02-1921. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -35,16 +35,16 @@ import TauCeti.Topology.Algebra.UnitaryGroup
 # Orbital Reduced Density Matrices, Spin-Block Diagonality, and `U(d)` Covariance
 
 Formalization of Sections 2.1–2.2, 3.1, and Figure 1 of Liebert–Castillo–Labbé–Maciazek–Schilling
-(`arXiv:2412.01805v1`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+(`arXiv:2412.01805v2`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
-1. **Full 1RDM, spin-block diagonality (`Eq. (7)`), and orbital 1RDM (`Eqs. (5)–(6)`)**:
+1. **Full 1RDM, spin-block diagonality (`Eq. (7)`), and orbital 1RDM (`Eqs. (8)–(11)`)**:
    `fullOneRDM`, `fullOneRDM_comm_spinSz_eq_zero`, `orbitalRDM`,
    `orbitalRDM_eq_sum_spinBlocks`, `trace_orbitalRDM_eq`, and `orbitalRDM_uOrbLift_conj`.
 2. **Symmetry-sector matrix bridge via `spinConfigBasis`**: `sectorUGenMat`, `sectorOpOfMatrix`,
    `sectorEmbedOp`, `sectorOrbitalRDM`, `sectorOrbitalRDM_eq_orbitalRDM`, `sectorOrbitalRDMLin`,
    Hermiticity `sectorOrbitalRDMLin_isHermitian`, positivity `sectorOrbitalRDMLin_posSemidef`,
    trace normalization `trace_sectorOrbitalRDM_eq`, and `sectorOrbitalRDMLin_uOrbLiftSector_conj`.
-3. **Pure and ensemble spin states and orbital 1RDM sets (Fig. 1, `Eqs. (5), (8)–(12)`)**:
+3. **Pure and ensemble spin states and orbital 1RDM sets (Fig. 1, `Eqs. (5), (14)–(19)`)**:
    `pureSpinStates`, `ensembleSpinStates`, `pureState_w0_iff_rank_one_proj`,
    `convexHull_pureSpinStates_eq`, `fixedSpecOrbitalRDMs`, `relaxedOrbitalRDMs`,
    `convexHull_fixedSpecOrbitalRDMs_eq`, `isCompact_relaxedOrbitalRDMs`, `U(d)` invariance
@@ -53,8 +53,8 @@ Formalization of Sections 2.1–2.2, 3.1, and Figure 1 of Liebert–Castillo–L
 
 ## Source correspondence
 
-* `w-spin-v5quantum.tex` (`arXiv:2412.01805v1`), Section 2.1, Section 2.2 (`\label{eq:L1N}`,
-  Figure 1), and Section 3.1 (`M`-independence).
+* `w-spin-v5quantum.tex` (`arXiv:2412.01805v2`), Section 2.1, Section 2.2
+  (`w-spin-v5quantum.tex:220`, Figure 1), and Section 3.1 (`M`-independence).
 
 ## Formalization Notes
 
@@ -178,7 +178,7 @@ theorem fullOneRDM_comm_spinSz_eq_zero {N d : ℕ}
   ⟨fullOneRDM_eq_zero_of_ne_spin hcomm i j (by decide),
     fullOneRDM_eq_zero_of_ne_spin hcomm i j (by decide)⟩
 
-/-- Spin-traced orbital 1RDM map `μ(Γ)_{ij} = Tr_N[E_{ij} Γ]` (`Eqs. (5)–(6)`). -/
+/-- Spin-traced orbital 1RDM map `μ(Γ)_{ij} = Tr_N[E_{ij} Γ]` (`Eqs. (9)–(11)`). -/
 noncomputable def orbitalRDM (N d : ℕ)
     (Γ : FermionHilbertSpace N d →ₗ[ℂ] FermionHilbertSpace N d) : Matrix (Fin d) (Fin d) ℂ :=
   fun i j ↦ LinearMap.trace ℂ (FermionHilbertSpace N d) (uGenOp N d i j ∘ₗ Γ)
@@ -197,7 +197,7 @@ theorem orbitalRDM_apply (N d : ℕ) (Γ : FermionHilbertSpace N d →ₗ[ℂ] F
       LinearMap.trace ℂ (FermionHilbertSpace N d) (uGenOp N d i j ∘ₗ Γ) := by
   rfl
 
-/-- `Eqs. (5)–(6)`: the orbital 1RDM equals the spin trace `γ_{αα} + γ_{ββ}` of `fullOneRDM`. -/
+/-- `Eqs. (8)–(10)`: the orbital 1RDM equals the spin trace `γ_{αα} + γ_{ββ}` of `fullOneRDM`. -/
 theorem orbitalRDM_eq_sum_spinBlocks (N d : ℕ)
     (Γ : FermionHilbertSpace N d →ₗ[ℂ] FermionHilbertSpace N d) (i j : Fin d) :
     orbitalRDM N d Γ i j =
@@ -487,7 +487,7 @@ theorem sectorOrbitalRDM_eq_orbitalRDM (N twoS : ℕ) (twoM : ℤ) (d : ℕ)
   rw [sectorOpOfMatrix_def, LinearMap.toMatrix_toLin]
   rfl
 
-/-- Real-linear map `μ` sending sector matrices to `d × d` orbital 1RDMs (`Eqs. (6), (11)`). -/
+/-- Real-linear map `μ` sending sector matrices to `d × d` orbital 1RDMs (`Eqs. (9)–(10)`). -/
 noncomputable def sectorOrbitalRDMLin (N twoS : ℕ) (twoM : ℤ) (d : ℕ)
     (hlo : -(twoS : ℤ) ≤ twoM) (hhi : twoM ≤ (twoS : ℤ))
     (hpar : Even ((twoS : ℤ) - twoM)) :
@@ -747,7 +747,7 @@ end SectorMatrixBridge
 section PureAndRelaxedRDMs
 
 /-- Fixed-spectrum `N`-fermion states in `symmSector N twoS twoM d` (`\mathcal{E}^N_{S,M}(w)`,
-`Eq. (8)`). -/
+`Eq. (15)`). -/
 noncomputable def pureSpinStates (N twoS d : ℕ)
     (w : Fin (Fintype.card (SpinConfigState N twoS d)) → ℝ) :
     Set (Matrix (SpinConfigState N twoS d) (SpinConfigState N twoS d) ℂ) :=
@@ -770,7 +770,7 @@ theorem mem_pureSpinStates_iff {N twoS d : ℕ}
   Matrix.mem_isoSpectralHermitianSet_iff
 
 /-- Relaxed `w`-ensemble `N`-fermion states in `symmSector N twoS twoM d`
-(`\bar{\mathcal{E}}^N_{S,M}(w)`, `Eq. (9)`). -/
+(`\bar{\mathcal{E}}^N_{S,M}(w)`, `Eq. (16)`). -/
 noncomputable def ensembleSpinStates (N twoS d : ℕ)
     (w : Fin (Fintype.card (SpinConfigState N twoS d)) → ℝ) :
     Set (Matrix (SpinConfigState N twoS d) (SpinConfigState N twoS d) ℂ) :=
@@ -932,7 +932,7 @@ theorem pureState_w0_iff_rank_one_proj {N twoS d : ℕ} [Nonempty (SpinConfigSta
           linarith
         linarith
 
-/-- `Eq. (9)` (Fig. 1): `ensembleSpinStates` is the convex hull of `pureSpinStates`. -/
+/-- `Eq. (16)` (Fig. 1): `ensembleSpinStates` is the convex hull of `pureSpinStates`. -/
 theorem convexHull_pureSpinStates_eq (N twoS d : ℕ)
     (w : Fin (Fintype.card (SpinConfigState N twoS d)) → ℝ) :
     convexHull ℝ (pureSpinStates N twoS d w) = ensembleSpinStates N twoS d w :=
@@ -1015,7 +1015,7 @@ theorem isCompact_ensembleSpinStates (N twoS d : ℕ)
   rw [heq]
   exact hcomp.image eMat.symm.continuous
 
-/-- Pure-state / fixed-spectrum orbital 1RDM set `\mathcal{L}^1_{N,S}(w)` (`Eq. (10)`). -/
+/-- Pure-state / fixed-spectrum orbital 1RDM set `\mathcal{L}^1_{N,S}(w)` (`Eq. (18)`). -/
 noncomputable def fixedSpecOrbitalRDMs (N twoS : ℕ) (twoM : ℤ) (d : ℕ)
     (hlo : -(twoS : ℤ) ≤ twoM) (hhi : twoM ≤ (twoS : ℤ))
     (hpar : Even ((twoS : ℤ) - twoM))
@@ -1042,7 +1042,7 @@ theorem mem_fixedSpecOrbitalRDMs_iff {N twoS : ℕ} {twoM : ℤ} {d : ℕ}
         sectorOrbitalRDMLin N twoS twoM d hlo hhi hpar Γ = γ :=
   Iff.rfl
 
-/-- Relaxed `w`-ensemble orbital 1RDM set `\bar{\mathcal{L}}^1_{N,S}(w)` (`Eq. (10)`). -/
+/-- Relaxed `w`-ensemble orbital 1RDM set `\bar{\mathcal{L}}^1_{N,S}(w)` (`Eq. (18)`). -/
 noncomputable def relaxedOrbitalRDMs (N twoS : ℕ) (twoM : ℤ) (d : ℕ)
     (hlo : -(twoS : ℤ) ≤ twoM) (hhi : twoM ≤ (twoS : ℤ))
     (hpar : Even ((twoS : ℤ) - twoM))
@@ -1069,7 +1069,7 @@ theorem mem_relaxedOrbitalRDMs_iff {N twoS : ℕ} {twoM : ℤ} {d : ℕ}
         sectorOrbitalRDMLin N twoS twoM d hlo hhi hpar Γ = γ :=
   Iff.rfl
 
-/-- **Figure 1 / `Eq. (11)`**: `conv(L^1_{N,S}(w)) = \bar{L}^1_{N,S}(w)` by linearity of `μ`. -/
+/-- **Figure 1 / `Eq. (19)`**: `conv(L^1_{N,S}(w)) = \bar{L}^1_{N,S}(w)` by linearity of `μ`. -/
 theorem convexHull_fixedSpecOrbitalRDMs_eq (N twoS : ℕ) (twoM : ℤ) (d : ℕ)
     (hlo : -(twoS : ℤ) ≤ twoM) (hhi : twoM ≤ (twoS : ℤ))
     (hpar : Even ((twoS : ℤ) - twoM))
@@ -1189,7 +1189,7 @@ private lemma unitary_conj_inv_cancel {m : Type*} [Fintype m] [DecidableEq m]
       = (U⁻¹.1 * U.1) * γ * (star U.1 * star U⁻¹.1) := by simp only [Matrix.mul_assoc]
     _ = γ := by rw [h1, h2, Matrix.one_mul, Matrix.mul_one]
 
-/-- **Orbital `U(d)` invariance of `fixedSpecOrbitalRDMs` (`Eq. (12)`)**. -/
+/-- **Orbital `U(d)` invariance of `fixedSpecOrbitalRDMs` (`Eq. (14)`)**. -/
 theorem unitary_conj_mem_fixedSpecOrbitalRDMs_iff {N twoS : ℕ} {twoM : ℤ} {d : ℕ}
     {hlo : -(twoS : ℤ) ≤ twoM} {hhi : twoM ≤ (twoS : ℤ)} {hpar : Even ((twoS : ℤ) - twoM)}
     {w : Fin (Fintype.card (SpinConfigState N twoS d)) → ℝ}
@@ -1205,7 +1205,7 @@ theorem unitary_conj_mem_fixedSpecOrbitalRDMs_iff {N twoS : ℕ} {twoM : ℤ} {d
     obtain ⟨Q, hQ, hconj⟩ := sectorOrbitalRDMLin_uOrbLiftSector_conj N twoS twoM d hlo hhi hpar U
     exact ⟨Q * Γ * star Q, unitary_conj_mem_pureSpinStates hQ hΓ, (hconj Γ).symm⟩
 
-/-- **Orbital `U(d)` invariance of `relaxedOrbitalRDMs` (`Eq. (12)`)**. -/
+/-- **Orbital `U(d)` invariance of `relaxedOrbitalRDMs` (`Eq. (14)`)**. -/
 theorem unitary_conj_mem_relaxedOrbitalRDMs_iff {N twoS : ℕ} {twoM : ℤ} {d : ℕ}
     {hlo : -(twoS : ℤ) ≤ twoM} {hhi : twoM ≤ (twoS : ℤ)} {hpar : Even ((twoS : ℤ) - twoM)}
     {w : Fin (Fintype.card (SpinConfigState N twoS d)) → ℝ}

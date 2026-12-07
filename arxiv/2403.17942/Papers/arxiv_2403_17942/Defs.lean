@@ -15,7 +15,7 @@ public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Finset.Card
 public import Mathlib.Data.Finset.Dedup
 public import Mathlib.Order.Interval.Finset.Nat
-public import Mathlib.Order.Lattice.Nat
+import Mathlib.Order.Lattice.Nat
 
 /-!
 # Core Lookahead and Competitive Analysis Definitions (`arXiv:2403.17942`)
@@ -128,39 +128,58 @@ theorem mem_strongLookaheadIndices [DecidableEq α] {r : α} {fut : List α} {l 
       1 ≤ k ∧ k ≤ fut.length ∧ (r :: fut.take k).toFinset.card = l + 1 := by
   simp only [strongLookaheadIndices, Finset.mem_filter, Finset.mem_Icc, and_assoc]
 
-/-- Length `t' - t` of the strong lookahead window of size `l` (§4.2, `main.tex:298`):
-the minimal `k ≥ 1` with `card({r, fut[0], ..., fut[k-1]}) = l + 1`, or `fut.length` when the
-remaining suffix contains fewer than `l` distinct items different from `r`. -/
+/-- Length `t' - t` of the strong lookahead window of size `l` (§4.2, `main.tex:294, 298`,
+where `l ≥ 1`): the minimal `k ≥ 1` with `card({r, fut[0], ..., fut[k-1]}) = l + 1`, or
+`fut.length` when the remaining suffix contains fewer than `l` distinct items different from `r`.
+For the degenerate case `l = 0`, it evaluates to `0` (zero lookahead). -/
 def strongLookaheadLen [DecidableEq α] (r : α) (fut : List α) (l : ℕ) : ℕ :=
-  if h : (strongLookaheadIndices r fut l).Nonempty then
+  if l = 0 then 0
+  else if h : (strongLookaheadIndices r fut l).Nonempty then
     (strongLookaheadIndices r fut l).min' h
   else
     fut.length
+
+/-- Strong lookahead length of size `0` is `0`. -/
+@[simp]
+theorem strongLookaheadLen_zero [DecidableEq α] (r : α) (fut : List α) :
+    strongLookaheadLen r fut 0 = 0 := by
+  simp only [strongLookaheadLen, ite_true]
 
 /-- Strong lookahead length never exceeds the length of the remaining suffix. -/
 theorem strongLookaheadLen_le_length [DecidableEq α] (r : α) (fut : List α) (l : ℕ) :
     strongLookaheadLen r fut l ≤ fut.length := by
   unfold strongLookaheadLen
-  split_ifs with h
+  split_ifs with hl h
+  · exact Nat.zero_le _
   · exact (mem_strongLookaheadIndices.mp (Finset.min'_mem _ h)).2.1
   · exact le_rfl
 
-/-- When `strongLookaheadIndices r fut l` is nonempty, `strongLookaheadLen` equals its minimum. -/
+/-- When `1 ≤ l` and `strongLookaheadIndices r fut l` is nonempty, `strongLookaheadLen` equals its
+minimum. -/
 theorem strongLookaheadLen_eq_min' [DecidableEq α] {r : α} {fut : List α} {l : ℕ}
-    (h : (strongLookaheadIndices r fut l).Nonempty) :
+    (hl : 1 ≤ l) (h : (strongLookaheadIndices r fut l).Nonempty) :
     strongLookaheadLen r fut l = (strongLookaheadIndices r fut l).min' h := by
-  simp only [strongLookaheadLen, h, dite_true]
+  have hl0 : l ≠ 0 := by omega
+  simp only [strongLookaheadLen, hl0, ite_false, h, dite_true]
 
-/-- When `strongLookaheadIndices r fut l` is empty, `strongLookaheadLen` equals `fut.length`. -/
+/-- When `1 ≤ l` and `strongLookaheadIndices r fut l` is empty, `strongLookaheadLen` equals
+`fut.length`. -/
 theorem strongLookaheadLen_eq_length_of_not_nonempty [DecidableEq α] {r : α} {fut : List α}
-    {l : ℕ} (h : ¬ (strongLookaheadIndices r fut l).Nonempty) :
+    {l : ℕ} (hl : 1 ≤ l) (h : ¬ (strongLookaheadIndices r fut l).Nonempty) :
     strongLookaheadLen r fut l = fut.length := by
-  simp only [strongLookaheadLen, h, dite_false]
+  have hl0 : l ≠ 0 := by omega
+  simp only [strongLookaheadLen, hl0, ite_false, h, dite_false]
 
 /-- Strong lookahead window of size `l` (§4.2, `main.tex:297-298`): the visible future requests
 `σ(t+1), ..., σ(t')` when serving `r = σ(t)` with remaining suffix `fut`. -/
 def strongLookaheadWindow [DecidableEq α] (r : α) (fut : List α) (l : ℕ) : List α :=
   fut.take (strongLookaheadLen r fut l)
+
+/-- Strong lookahead window of size `0` is empty. -/
+@[simp]
+theorem strongLookaheadWindow_zero [DecidableEq α] (r : α) (fut : List α) :
+    strongLookaheadWindow r fut 0 = [] := by
+  simp only [strongLookaheadWindow, strongLookaheadLen_zero, List.take_zero]
 
 /-- The strong lookahead window is always a prefix of the remaining future suffix. -/
 theorem strongLookaheadWindow_prefix [DecidableEq α] (r : α) (fut : List α) (l : ℕ) :
@@ -206,13 +225,17 @@ theorem toFinset_cons_strongLookaheadWindow [DecidableEq α] (r : α) (fut : Lis
 theorem strongLookaheadWindow_of_prefix [DecidableEq α] {r : α} {w fut : List α} {l : ℕ}
     (hpre : w <+: fut) (hlen : strongLookaheadLen r fut l ≤ w.length) :
     strongLookaheadWindow r w l = strongLookaheadWindow r fut l := by
+  by_cases hl0 : l = 0
+  · subst hl0
+    simp only [strongLookaheadWindow_zero]
+  have hl : 1 ≤ l := Nat.one_le_iff_ne_zero.mpr hl0
   obtain ⟨t, rfl⟩ := hpre
   have htake : ∀ k ≤ w.length, (w ++ t).take k = w.take k := fun k hk ↦ by
     rw [List.take_append, Nat.sub_eq_zero_of_le hk, List.take_zero, List.append_nil]
   by_cases hne : (strongLookaheadIndices r (w ++ t) l).Nonempty
   · set k := strongLookaheadLen r (w ++ t) l with hk_def
     have hk_eq : k = (strongLookaheadIndices r (w ++ t) l).min' hne :=
-      strongLookaheadLen_eq_min' hne
+      strongLookaheadLen_eq_min' hl hne
     have hk_mem : k ∈ strongLookaheadIndices r (w ++ t) l := by
       rw [hk_eq]
       exact Finset.min'_mem _ hne
@@ -223,7 +246,7 @@ theorem strongLookaheadWindow_of_prefix [DecidableEq α] {r : α} {w fut : List 
       rwa [← htake k hlen]
     have hne_w : (strongLookaheadIndices r w l).Nonempty := ⟨k, hkw_mem⟩
     have hlen_w : strongLookaheadLen r w l = k := by
-      rw [strongLookaheadLen_eq_min' hne_w]
+      rw [strongLookaheadLen_eq_min' hl hne_w]
       apply le_antisymm
       · exact Finset.min'_le _ k hkw_mem
       · rw [hk_eq]
@@ -236,7 +259,7 @@ theorem strongLookaheadWindow_of_prefix [DecidableEq α] {r : α} {w fut : List 
     unfold strongLookaheadWindow
     rw [hlen_w, ← hk_def, htake k hlen]
   · have hk_eq : strongLookaheadLen r (w ++ t) l = (w ++ t).length :=
-      strongLookaheadLen_eq_length_of_not_nonempty hne
+      strongLookaheadLen_eq_length_of_not_nonempty hl hne
     rw [hk_eq, List.length_append] at hlen
     have ht : t = [] := List.eq_nil_of_length_eq_zero (by omega)
     subst ht
@@ -369,7 +392,7 @@ structure LookaheadStrategy (P : Problem) (L : LookaheadModel P) where
   /-- Internal algorithm memory state. -/
   Mem : Type
   /-- Invariant maintained on internal memory across steps. -/
-  ValidMem : Mem → Prop
+  ValidMem : Set Mem
   /-- Observable configuration of `P` represented by memory `m`. -/
   project : Mem → P.State
   /-- Initialization from an admissible initial state `s₀`. -/
@@ -377,10 +400,10 @@ structure LookaheadStrategy (P : Problem) (L : LookaheadModel P) where
   /-- Transition given current memory, present request `r`, and visible lookahead window `win`. -/
   step : Mem → P.Req → List P.Req → Mem
   /-- Initialization establishes `ValidMem` and projects back to `s₀`. -/
-  valid_init : ∀ {s₀}, P.ValidInit s₀ → ValidMem (init s₀) ∧ project (init s₀) = s₀
+  valid_init : ∀ {s₀}, P.ValidInit s₀ → init s₀ ∈ ValidMem ∧ project (init s₀) = s₀
   /-- Every step preserves `ValidMem` and induces a valid transition of `P`. -/
-  valid_step : ∀ {m} (r : P.Req) (win : List P.Req), ValidMem m →
-    ValidMem (step m r win) ∧ P.ValidStep (project m) r (project (step m r win))
+  valid_step : ∀ {m} (r : P.Req) (win : List P.Req), m ∈ ValidMem →
+    step m r win ∈ ValidMem ∧ P.ValidStep (project m) r (project (step m r win))
 
 namespace LookaheadStrategy
 
@@ -511,7 +534,7 @@ end LookaheadStrategy
 def ofDetStrategy {P : Problem} (A : DetStrategy P) :
     LookaheadStrategy P (zeroLookahead P) where
   Mem := A.Mem
-  ValidMem := A.ValidMem
+  ValidMem := { m | A.ValidMem m }
   project := A.project
   init := A.init
   step m r _ := A.step m r
@@ -524,7 +547,7 @@ from a zero-lookahead `LookaheadStrategy` (`main.tex:71`). -/
 def toDetStrategy {P : Problem} (A : LookaheadStrategy P (zeroLookahead P)) :
     DetStrategy P where
   Mem := A.Mem
-  ValidMem := A.ValidMem
+  ValidMem m := m ∈ A.ValidMem
   project := A.project
   init := A.init
   step m r := A.step m r []
@@ -550,19 +573,19 @@ theorem ofDetStrategy_step {P : Problem} (A : DetStrategy P) (m : A.Mem) (r : P.
 @[simp]
 theorem toDetStrategy_project {P : Problem} (A : LookaheadStrategy P (zeroLookahead P))
     (m : A.Mem) :
-    (toDetStrategy A).project m = A.project m := by
+    (toDetStrategy A).project m = A.project m :=
   rfl
 
 @[simp]
 theorem toDetStrategy_init {P : Problem} (A : LookaheadStrategy P (zeroLookahead P))
     (s₀ : P.State) :
-    (toDetStrategy A).init s₀ = A.init s₀ := by
+    (toDetStrategy A).init s₀ = A.init s₀ :=
   rfl
 
 @[simp]
 theorem toDetStrategy_step {P : Problem} (A : LookaheadStrategy P (zeroLookahead P))
     (m : A.Mem) (r : P.Req) :
-    (toDetStrategy A).step m r = A.step m r [] := by
+    (toDetStrategy A).step m r = A.step m r [] :=
   rfl
 
 /-! ### Offline optimum `OPT(σ)` (§1.4, `main.tex:130`) -/

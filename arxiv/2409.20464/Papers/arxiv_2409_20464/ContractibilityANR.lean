@@ -11,15 +11,15 @@ module
 -/
 
 public import Papers.arxiv_2409_20464.Defs
-public import Papers.arxiv_2409_20464.NormalityFibrations
-public import Papers.arxiv_2409_20464.TietzeContractibility
 public import PaperLib.Topology.InfiniteDimensionalManifolds.NeighborhoodRetract
-public import PaperLib.Topology.Metrizable.HilbertCube
 public import Mathlib.Data.List.TFAE
 public import Mathlib.Topology.Homotopy.Contractible
 public import Mathlib.Topology.Homotopy.HomotopyGroup
 public import Mathlib.Topology.MetricSpace.Polish
 public import TauCeti.Topology.Homotopy.HomotopyGroup.WeakHomotopyEquivalence
+import Papers.arxiv_2409_20464.NormalityFibrations
+import Papers.arxiv_2409_20464.TietzeContractibility
+import PaperLib.Topology.Metrizable.HilbertCube
 import Mathlib.Analysis.Convex.PartitionOfUnity
 import Mathlib.Topology.EMetricSpace.Paracompact
 import Mathlib.Topology.GDelta.Basic
@@ -211,7 +211,6 @@ def IsAbsoluteNeighborhoodRetractForSeparableMetrizable (Y : Type u) [Topologica
           ∀ y : Y, r ⟨e y, he ⟨y, rfl⟩⟩ = y
 
 /-- Definitional characterization of `IsAbsoluteNeighborhoodRetractForSeparableMetrizable`. -/
-@[simp]
 lemma isAbsoluteNeighborhoodRetractForSeparableMetrizable_iff (Y : Type u) [TopologicalSpace Y] :
     IsAbsoluteNeighborhoodRetractForSeparableMetrizable Y ↔
       SeparableSpace Y ∧ MetrizableSpace Y ∧
@@ -228,7 +227,6 @@ def IsAbsoluteRetractForSeparableMetrizable (Y : Type u) [TopologicalSpace Y] : 
       Topology.IsClosedEmbedding e → ∃ r : C(Z, Y), ∀ y : Y, r (e y) = y
 
 /-- Definitional characterization of `IsAbsoluteRetractForSeparableMetrizable`. -/
-@[simp]
 lemma isAbsoluteRetractForSeparableMetrizable_iff (Y : Type u) [TopologicalSpace Y] :
     IsAbsoluteRetractForSeparableMetrizable Y ↔
       SeparableSpace Y ∧ MetrizableSpace Y ∧
@@ -412,7 +410,6 @@ def IsHomotopicallyTrivial (X : Type u) [TopologicalSpace X] : Prop :=
   Nonempty X ∧ PathConnectedSpace X ∧ ∀ (x : X) (n : ℕ), Subsingleton (π_ (n + 1) X x)
 
 /-- Definitional characterization of `IsHomotopicallyTrivial`. -/
-@[simp]
 lemma isHomotopicallyTrivial_iff (X : Type u) [TopologicalSpace X] :
     IsHomotopicallyTrivial X ↔
       Nonempty X ∧ PathConnectedSpace X ∧ ∀ (x : X) (n : ℕ), Subsingleton (π_ (n + 1) X x) :=
@@ -797,5 +794,12 @@ theorem coro_contrCW_tfae (X : Type u) [TopologicalSpace X] [SeparableSpace X]
     (isAbsoluteRetractForSeparableMetrizable_iff_forMetrizable X).mpr
       ((isAbsoluteRetractForMetrizable_iff_contractibleSpace_and_anr X).mpr ⟨hC, hANR_met⟩)
   tfae_finish
+
+/-- Concrete non-degenerate witness for `IsAbsoluteNeighborhoodRetractForSeparableMetrizable`:
+the unit interval `unitInterval`. -/
+theorem isAbsoluteNeighborhoodRetractForSeparableMetrizable_unitInterval :
+    IsAbsoluteNeighborhoodRetractForSeparableMetrizable unitInterval :=
+  (isAbsoluteNeighborhoodRetractForSeparableMetrizable_iff_forMetrizable unitInterval).mpr
+    (isAbsoluteNeighborhoodRetractForMetrizable_of_convex (convex_Icc (0 : ℝ) 1))
 
 end Papers.arxiv_2409_20464

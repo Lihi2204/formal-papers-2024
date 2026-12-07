@@ -1,5 +1,7 @@
 # Components, Large and Small, Are as They Should Be II (`arXiv:2408.04599`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`) under standard Lean axioms of Sahar Diskin and Michael Krivelevich, *Components, large and small, are as they should be II: supercritical percolation on regular graphs of constant degree*.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Formalization in Lean 4 (`v4.36.0`) under standard Lean axioms of Sahar Diskin a
 - **Title**: *Components, Large and Small, Are as They Should Be II: Supercritical Percolation on Regular Graphs of Constant Degree*
 - **Author(s)**: Sahar Diskin, Michael Krivelevich
 - **Copyright**: Copyright © 2025 Sahar Diskin, Michael Krivelevich (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2408.04599 (`arXiv:2408.04599`); DOI: https://doi.org/10.1093/imrn/rnaf167; International Mathematics Research Notices
+- **Source**: https://arxiv.org/abs/2408.04599 (`arXiv:2408.04599v2`); DOI: https://doi.org/10.1093/imrn/rnaf167; International Mathematics Research Notices
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

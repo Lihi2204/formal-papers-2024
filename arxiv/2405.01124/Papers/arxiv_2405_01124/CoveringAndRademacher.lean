@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hiroki Waida, Kimihiro Yamazaki, Atsushi
    Tokuhisa, Mutsuyo Wada, Yuichiro Wada, "Investigating Self-Supervised Image Denoising with
-   Denaturation", arXiv:2405.01124 (v1), https://arxiv.org/abs/2405.01124. Original paper
+   Denaturation", arXiv:2405.01124 (v5), https://arxiv.org/abs/2405.01124. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ Lipschitz functions on $[0, 1]$, the $O(N^{-1/2})$ empirical and population Rade
 bounds for norm and inner-product evaluations (proved under standard Lean axioms), and
 statement-discrepancy counterexamples from Hiroki Waida, Kimihiro Yamazaki, Atsushi Tokuhisa,
 Mutsuyo Wada, and Yuichiro Wada, *"Investigating Self-Supervised Image Denoising with
-Denaturation"* (`arXiv:2405.01124v1`, CC BY 4.0).
+Denaturation"* (`arXiv:2405.01124v5`, CC BY 4.0).
 
 ## Main declarations
 
@@ -66,11 +66,11 @@ Denaturation"* (`arXiv:2405.01124v1`, CC BY 4.0).
 
 ## Formalization notes
 
-- In `arXiv:2405.01124v1`, Lemma 1 (`\label{lem:uniform boundedness}`, line 1490) displays
+- In `arXiv:2405.01124v5`, Lemma 1 (`\label{lem:uniform boundedness}`, line 1490) displays
   $L^2(B_1^2 + 1) + B_2^2$ while its proof (line 1507) derives $(L\sqrt{B_1^2 + 1} + B_2)^2$, and
   coordinatewise $L$-Lipschitzness of $f_1, \dots, f_d$ introduces an additional $\sqrt{d}$ factor
   in $\|f(\bm{u}, t)\|_2$ (`counterexample_lem1_missing_cross_term`, `uniform_boundedness_sharp`).
-- In `arXiv:2405.01124v1`, Lemma 5 (`\label{citelem:von lemma}`, lines 1767--1776) omits a uniform
+- In `arXiv:2405.01124v5`, Lemma 5 (`\label{citelem:von lemma}`, lines 1767--1776) omits a uniform
   envelope or basepoint condition on $\widetilde{\mathcal{G}}$, allowing constant shifts with
   unbounded Rademacher supremum (`counterexample_lem5_unbounded`); Lemmas 3 and 4 hold because
   $f(\bm{0}, 0) = \bm{0}$ makes the induced classes uniformly bounded (`boundedLipschitzIcc`).

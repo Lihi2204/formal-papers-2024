@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chris Jones, Lucas Pesenti, "Fourier
-   Analysis of Iterative Algorithms", arXiv:2404.07881, https://arxiv.org/abs/2404.07881.
+   Analysis of Iterative Algorithms", arXiv:2404.07881v2, https://arxiv.org/abs/2404.07881.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 
 Formalizes the exact non-asymptotic algebraic operations on Fourier diagrams from Appendix A
 (`app-fourier.tex:76-126, 180-235`) and Appendix B (`app-scalars.tex:25-39`) of Jones and Pesenti,
-*"Fourier Analysis of Iterative Algorithms"* (`arXiv:2404.07881`).
+*"Fourier Analysis of Iterative Algorithms"* (`arXiv:2404.07881v2`).
 
 ## Main definitions
 

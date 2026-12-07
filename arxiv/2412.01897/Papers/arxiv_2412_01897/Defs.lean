@@ -35,8 +35,9 @@ Einstein-Podolsky-Rosen (EPR) states studied in `arXiv:2412.01897v1`, using stan
   probability `g_ε(x) = Pr(y ∈ B_ε(x) | ψ_x)` on a metric space `X` with measurable open balls.
 * `Papers.arxiv_2412_01897.mixedGuessingProb`,
   `Papers.arxiv_2412_01897.mixedGuessingProb_traceClassRankOne`: the mixed-state singleton
-  guessing probability `g(x) = Re Tr(E({x}) ρ_x)` on `TauCeti.TraceClassEnd H` (interoperating with
-  `TauCeti.IsDensityState`) and its agreement with `guessingProb` on rank-one pure states.
+  guessing probability `g(x) = Re Tr(E({x}) ρ_x)` on `PaperLib.OperatorIdeal.TraceClassEnd H`
+  (interoperating with `PaperLib.OperatorIdeal.IsDensityState`) and its agreement with
+  `guessingProb` on rank-one pure states.
 * `Papers.arxiv_2412_01897.IsEPRStateAt`, `Papers.arxiv_2412_01897.IsEPRState`: nonzero
   bipartite vectors `ψ ∈ HilbertTensorProduct ℂ H_A H_B` satisfying the Weyl canonical commutation
   relation eigenvalue equations `(W_A(a, 0) ⊗ W_B(a, 0)) ψ = e^{i a x} ψ` and
@@ -50,7 +51,7 @@ Corresponds to `main.tex` (`arXiv:2412.01897v1`):
   `PrepareAndMeasureStrategy.guessingProb`.
 * Mixed-state guessing probability `g(x) = tr(E({x}) ρ_x)` (`main.tex:105`, Footnote 2):
   `mixedGuessingProb`, `mixedGuessingProb_traceClassRankOne` (with density states modeled by
-  `TauCeti.IsDensityState`).
+  `PaperLib.OperatorIdeal.IsDensityState`).
 * Finite-accuracy metric guessing probability `g_ε(x)` (`main.tex:118`):
   `PrepareAndMeasureStrategy.ballGuessingProb`.
 * Bipartite EPR state conditions `(i)` and `(ii)` (`main.tex:125-136`, labels `condii`, `condiii`):
@@ -90,14 +91,14 @@ namespace PrepareAndMeasureStrategy
 
 /-- The conditional Born probability `Pr(y ∈ S | ψ_x) = Re ⟪ψ_x, E(S) ψ_x⟫_ℂ` that Bob's outcome
 lies in a measurable set `S` when Alice prepares `ψ_x`. -/
+@[expose]
 def outcomeProb (S : PrepareAndMeasureStrategy X H) (x : X) (A : Set X) (hA : MeasurableSet A) :
     ℝ :=
   Complex.re ⟪S.prep x, S.povm.toFun A hA (S.prep x)⟫_ℂ
 
 theorem outcomeProb_def (S : PrepareAndMeasureStrategy X H) (x : X) (A : Set X)
     (hA : MeasurableSet A) :
-    S.outcomeProb x A hA = Complex.re ⟪S.prep x, S.povm.toFun A hA (S.prep x)⟫_ℂ := by
-  rw [outcomeProb]
+    S.outcomeProb x A hA = Complex.re ⟪S.prep x, S.povm.toFun A hA (S.prep x)⟫_ℂ := rfl
 
 @[simp]
 theorem outcomeProb_apply (S : PrepareAndMeasureStrategy X H) (x : X) (A : Set X)
@@ -129,22 +130,20 @@ theorem outcomeProb_le_one (S : PrepareAndMeasureStrategy X H) (x : X) (A : Set 
 
 /-- The exact singleton guessing probability `g(x) = Pr(y = x | ψ_x) = Re ⟪ψ_x, E({x}) ψ_x⟫_ℂ`
 when all singletons `{x}` in `X` are measurable. -/
+@[expose]
 def guessingProb (S : PrepareAndMeasureStrategy X H)
     (hsingleton : ∀ x : X, MeasurableSet ({x} : Set X)) (x : X) : ℝ :=
   S.outcomeProb x {x} (hsingleton x)
 
 theorem guessingProb_def (S : PrepareAndMeasureStrategy X H)
     (hsingleton : ∀ x : X, MeasurableSet ({x} : Set X)) :
-    S.guessingProb hsingleton = fun x ↦ S.outcomeProb x {x} (hsingleton x) := by
-  ext x
-  rw [guessingProb]
+    S.guessingProb hsingleton = fun x ↦ S.outcomeProb x {x} (hsingleton x) := rfl
 
 @[simp]
 theorem guessingProb_apply (S : PrepareAndMeasureStrategy X H)
     (hsingleton : ∀ x : X, MeasurableSet ({x} : Set X)) (x : X) :
     S.guessingProb hsingleton x =
-      Complex.re ⟪S.prep x, S.povm.toFun {x} (hsingleton x) (S.prep x)⟫_ℂ := by
-  rw [guessingProb, outcomeProb]
+      Complex.re ⟪S.prep x, S.povm.toFun {x} (hsingleton x) (S.prep x)⟫_ℂ := rfl
 
 /-- Complex-valued form of the singleton guessing probability:
 `⟪ψ_x, E({x}) ψ_x⟫_ℂ = (g(x) : ℂ)`. -/
@@ -172,22 +171,20 @@ theorem guessingProb_le_one (S : PrepareAndMeasureStrategy X H)
 /-- The finite-accuracy `ε`-ball guessing probability
 `g_ε(x) = Pr(y ∈ B_ε(x) | ψ_x) = Re ⟪ψ_x, E(B_ε(x)) ψ_x⟫_ℂ` on a metric space `X` whose open
 sets are measurable. -/
+@[expose]
 def ballGuessingProb {Y : Type*} [MetricSpace Y] [MeasurableSpace Y] [OpensMeasurableSpace Y]
     (S : PrepareAndMeasureStrategy Y H) (ε : ℝ) (x : Y) : ℝ :=
   S.outcomeProb x (Metric.ball x ε) measurableSet_ball
 
 theorem ballGuessingProb_def {Y : Type*} [MetricSpace Y] [MeasurableSpace Y]
     [OpensMeasurableSpace Y] (S : PrepareAndMeasureStrategy Y H) (ε : ℝ) :
-    S.ballGuessingProb ε = fun x ↦ S.outcomeProb x (Metric.ball x ε) measurableSet_ball := by
-  ext x
-  rw [ballGuessingProb]
+    S.ballGuessingProb ε = fun x ↦ S.outcomeProb x (Metric.ball x ε) measurableSet_ball := rfl
 
 @[simp]
 theorem ballGuessingProb_apply {Y : Type*} [MetricSpace Y] [MeasurableSpace Y]
     [OpensMeasurableSpace Y] (S : PrepareAndMeasureStrategy Y H) (ε : ℝ) (x : Y) :
     S.ballGuessingProb ε x =
-      Complex.re ⟪S.prep x, S.povm.toFun (Metric.ball x ε) measurableSet_ball (S.prep x)⟫_ℂ := by
-  rw [ballGuessingProb, outcomeProb]
+      Complex.re ⟪S.prep x, S.povm.toFun (Metric.ball x ε) measurableSet_ball (S.prep x)⟫_ℂ := rfl
 
 /-- Complex-valued form of `g_ε(x)`:
 `⟪ψ_x, E(B_ε(x)) ψ_x⟫_ℂ = (g_ε(x) : ℂ)`. -/
@@ -217,7 +214,7 @@ end PrepareAndMeasureStrategy
 /-! ### Trace-Class Mixed Guessing Probability -/
 
 /-- The mixed-state singleton guessing probability `g(x) = Re Tr(E({x}) ρ_x)` for an arbitrary
-family of trace-class preparations `ρ : X → TauCeti.TraceClassEnd H` and POVM `E`. -/
+family of trace-class preparations `ρ : X → PaperLib.OperatorIdeal.TraceClassEnd H` and POVM `E`. -/
 def mixedGuessingProb (E : PositiveOperatorMeasure X H)
     (hsingleton : ∀ x : X, MeasurableSet ({x} : Set X))
     (ρ : X → PaperLib.OperatorIdeal.TraceClassEnd H) (x : X) : ℝ :=
@@ -303,7 +300,6 @@ theorem isEPRStateAt_def (W_A : WeylRepresentation H_A) (W_B : WeylRepresentatio
             Complex.exp (Complex.I * (b : ℂ) * (p : ℂ)) • ψ)) := by
   rw [IsEPRStateAt]
 
-@[simp]
 theorem isEPRStateAt_iff {W_A : WeylRepresentation H_A} {W_B : WeylRepresentation H_B}
     {x p : ℝ} {ψ : HilbertTensorProduct ℂ H_A H_B} :
     IsEPRStateAt W_A W_B x p ψ ↔
@@ -328,7 +324,6 @@ theorem isEPRState_def (W_A : WeylRepresentation H_A) (W_B : WeylRepresentation 
     IsEPRState W_A W_B ψ = ∃ x p : ℝ, IsEPRStateAt W_A W_B x p ψ := by
   rw [IsEPRState]
 
-@[simp]
 theorem isEPRState_iff {W_A : WeylRepresentation H_A} {W_B : WeylRepresentation H_B}
     {ψ : HilbertTensorProduct ℂ H_A H_B} :
     IsEPRState W_A W_B ψ ↔ ∃ x p : ℝ, IsEPRStateAt W_A W_B x p ψ := by

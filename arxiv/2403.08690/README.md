@@ -1,5 +1,7 @@
 # Controllability of Continuous Networks and a Kernel-Based Learning Approximation (`arXiv:2403.08690v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Controllability of continuous networks and a kernel-based learning approximation*
@@ -15,12 +17,6 @@
 All formalizable definitions, propositions, theorems, corollaries, and concrete low-dimensional witnesses across Sections 2, 3, and 4 of `arXiv:2403.08690v1` are formalized in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), isolated inside `namespace Papers.arxiv_2403_08690.Dynamics`.
 
 One statement discrepancy in Corollary 1 (`\label{corr1}` in `Sections/Control_problem.tex`) for multi-particle (`M ≥ 2`) networks with a shared bias control is documented with a compiling Lean counterexample and sharp repaired statements in [Formalization Notes](#formalization-notes), together with clarifications on Theorem 2, Definition 2, Proposition 2, Theorem 3, and Assumptions `(A1)`–`(A2)`.
-
-## Refuted Key Results
-
-- **Corollary 1** (`\label{corr1}`, `Sections/Control_problem.tex:57`, lines 57–81, `arXiv:2403.08690v1`): shared-bias Kronecker network controllability fails for `M ≥ 2`, `d ≥ 1` (`Papers.arxiv_2403_08690.Dynamics.twoDim_twoParticle_net_not_controllable_witness`, sharp characterization [`Papers.arxiv_2403_08690.Dynamics.isMicroControllable_net_iff`](Papers/arxiv_2403_08690/MicroHumControllability.lean)).
-
-All downstream sections of `arXiv:2403.08690v1` and sharp repaired variants of Corollary 1 ([`Papers.arxiv_2403_08690.Dynamics.isMicroControllable_net_single`](Papers/arxiv_2403_08690/MicroHumControllability.lean), [`Papers.arxiv_2403_08690.Dynamics.net_sharedBias_reachable_iff`](Papers/arxiv_2403_08690/MicroHumControllability.lean), [`Papers.arxiv_2403_08690.Dynamics.isControllable_net_individualBias`](Papers/arxiv_2403_08690/MicroHumControllability.lean)) are formalized; zero downstream claims depend unconditionally on the refuted `M ≥ 2` shared-bias claim.
 
 ## Section-to-Module Map
 
@@ -56,6 +52,7 @@ Reusable results on strict positive definiteness and nonsingularity of length-sc
   1. **Single-particle (`M = 1`) shared-bias controllability**: [`Papers.arxiv_2403_08690.Dynamics.isMicroControllable_net_single`](Papers/arxiv_2403_08690/MicroHumControllability.lean) and [`Papers.arxiv_2403_08690.Dynamics.exists_continuous_bias_steers_net_single`](Papers/arxiv_2403_08690/MicroHumControllability.lean) prove that for $M = 1$, $t_0 < T$, and every $w \in L^\infty((t_0, T); \mathbb{R}^{d \times d})$, the network is controllable via a continuous shared bias $b$.
   2. **Exact necessary and sufficient condition for general `M, d`**: [`Papers.arxiv_2403_08690.Dynamics.net_sharedBias_reachable_iff`](Papers/arxiv_2403_08690/MicroHumControllability.lean) characterizes the exact reachable set $\{Y \in \mathbb{R}^{Md} \mid \exists z \in \mathbb{R}^d,\ \forall i,\ Y_i = \Phi_w(T) X_{0,i} + z\}$, and [`Papers.arxiv_2403_08690.Dynamics.isMicroControllable_net_iff`](Papers/arxiv_2403_08690/MicroHumControllability.lean) proves that shared-bias controllability on $[t_0, T]$ ($t_0 < T$) holds if and only if $M \le 1 \lor d = 0$.
   3. **Multi-particle controllability with particle-dependent biases**: [`Papers.arxiv_2403_08690.Dynamics.isControllable_net_individualBias`](Papers/arxiv_2403_08690/MicroHumControllability.lean) proves that when each particle receives its own bias control $b_i \in L^\infty((t_0, T); \mathbb{R}^d)$ (corresponding to $B(t) = I_{Md}$), full controllability holds on $[t_0, T]$ for every $M, d \in \mathbb{N}$, $t_0 < T$, and $w \in L^\infty((t_0, T); \mathbb{R}^{d \times d})$.
+- **Downstream Impact**: All downstream sections of `arXiv:2403.08690v1` are formalized; zero downstream claims depend unconditionally on the `M ≥ 2` shared-bias claim.
 
 ### 2. Microscopic Reachable Set and Ambient Dimension in Theorem 2
 

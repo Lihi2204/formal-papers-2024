@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ashish Khisti, M. Reza Ebrahimi, Hassan
    Dbouk, Arash Behboodi, Roland Memisevic, Christos Louizos, "Multi-Draft Speculative Sampling:
-   Canonical Decomposition and Theoretical Limits", arXiv:2410.18234 (v1),
+   Canonical Decomposition and Theoretical Limits", arXiv:2410.18234 (v2),
    https://arxiv.org/abs/2410.18234. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,12 +17,12 @@ public import PaperLib.Probability.ProbabilityMassFunction.ProductDistribution
 import Mathlib.Tactic.Ring
 
 /-!
-# Multi-Draft Speculative Sampling Definitions and Draft Models (`arXiv:2410.18234v1`)
+# Multi-Draft Speculative Sampling Definitions and Draft Models (`arXiv:2410.18234v2`)
 
 This module formalizes the foundational token-selection definitions, index-selection
 parameterizations, and joint draft models of Ashish Khisti, M. Reza Ebrahimi, Hassan Dbouk, Arash
 Behboodi, Roland Memisevic, and Christos Louizos, *Multi-Draft Speculative Sampling: Canonical
-Decomposition and Theoretical Limits* (`arXiv:2410.18234v1`):
+Decomposition and Theoretical Limits* (`arXiv:2410.18234v2`):
 
 1. **Single-draft speculative sampling** (Appendix A, Algorithm `\ref{alg}`): exact marginal
    preservation, total-variation acceptance rate `1 - finTvDist p q`, unit-acceptance equivalence

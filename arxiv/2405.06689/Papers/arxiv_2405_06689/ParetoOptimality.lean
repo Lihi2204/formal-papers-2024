@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mikoto Kudo, Youhei Akimoto, "Policy
-   Iteration for Two-Player General-Sum Stochastic Stackelberg Games", arXiv:2405.06689 (v1),
-   https://arxiv.org/abs/2405.06689v1. Original paper copyright (c) 2026 the author(s), licensed
+   Iteration for Two-Player General-Sum Stochastic Stackelberg Games", arXiv:2405.06689 (v2),
+   https://arxiv.org/abs/2405.06689v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ import Mathlib.Topology.Order.Basic
 # Pareto-Optimal Policies and Characterization of Stackelberg Equilibria
 
 Formalization of Section 6.1 and Appendix B of Kudo and Akimoto,
-*Policy Iteration for Two-Player General-Sum Stochastic Stackelberg Games* (`arXiv:2405.06689v1`):
+*Policy Iteration for Two-Player General-Sum Stochastic Stackelberg Games* (`arXiv:2405.06689v2`):
 
 - **Dominance relations on state value functions (Section 6)**: pointwise equality `valEq`
   ($v \eqs v'$), weak dominance `weakDom` ($v \succcurlyeq v'$), and strict dominance `strictDom`

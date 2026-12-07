@@ -54,7 +54,7 @@ cannot be embedded into any spectrum in dimensions $d \ge 3$.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2410.12387v1`): §6 (lines 928–964), including
+* `main.tex` (`arXiv:2410.12387v2`): §6 (lines 928–964), including
   weak-limit compactness of cube spectra and the unlabelled finite-unembeddable theorem for
   $d \ge 3$.
 -/

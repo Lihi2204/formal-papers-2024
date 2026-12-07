@@ -28,18 +28,18 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 /-!
 # Vectorization Identities, Exact Gradients, and Value-Gradient Bounds for Softmax Attention
 
-Vectorization identities (`\label{lemma:vectorization}`), exact differentiability and Fréchet
+Vectorization identities (Lemma 5), exact differentiability and Fréchet
 gradients of `softmaxLoss` with respect to `W^V`, `W^Q`, `W^K`, and `(W^Q, W^K, W^V)`
-(`\label{thm:softlemma}`), and Frobenius upper and Polyak–Łojasiewicz lower bounds on the value
+(Lemma 1), and Frobenius upper and Polyak–Łojasiewicz lower bounds on the value
 gradient `gradWVBlock` (`arXiv:2411.07538v1`, Appendix 1.2).
 
 ## Main declarations
 
-- Vectorization (`\label{lemma:vectorization}`, `\label{thm:softlemma}`): `vecCol_mul_eq_left`,
+- Vectorization (Lemma 5, Lemma 1): `vecCol_mul_eq_left`,
   `vecCol_mul_eq_right`, `vecCol_mul_mul_eq_left`, `vecCol_mul_mul_eq_right`,
   `vecCol_hadamard_eq`, `vecCol_mul_mul_mid`, `vecCol_gradWVBlock_sample`, `vecCol_gradWVBlock`,
   `vecCol_gradWVDense`, `vecCol_gradWVDense_factored`, `vecCol_gradWVBlock_eq_of_one`.
-- Exact gradients (`\label{thm:softlemma}`): `hasGradientAt_softmaxLoss_{V,WQ,WK,QKV}`,
+- Exact gradients (Lemma 1): `hasGradientAt_softmaxLoss_{V,WQ,WK,QKV}`,
   `differentiableAt_softmaxLoss_{V,WQ,WK,QKV}`, `gradient_softmaxLoss_{V,WQ,WK,QKV}`.
 - Value-gradient norm and PL bounds: `frobNorm_gradWVBlock_le`,
   `frobNorm_gradWVBlock_le_of_kernel_bound`, `frobNorm_gradWVBlock_softmax_le`,
@@ -47,9 +47,9 @@ gradient `gradWVBlock` (`arXiv:2411.07538v1`, Appendix 1.2).
 
 ## Source correspondence
 
-- Appendix 1.2 (`\label{lemma:vectorization}`, `\label{thm:softlemma}`): Kronecker vectorization
+- Appendix 1.2 (Lemma 5, Lemma 1): Kronecker vectorization
   identities and exact closed-form gradients for `softmaxLoss`.
-- Section 3.1 (`\label{thm:wv}`, `\label{thm:qkv}`): PL lower bound
+- Section 4.1 (Theorem 1, Theorem 2): PL lower bound
   `minRowSingularValue_mul_norm_le_gradWVBlock` and upper bound `frobNorm_gradWVBlock_softmax_le`.
 
 ## Formalization notes

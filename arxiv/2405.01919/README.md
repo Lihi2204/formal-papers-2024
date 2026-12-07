@@ -1,14 +1,16 @@
 # Channel Orthogonalization in Panel-Based LIS
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, equations, lemmas, and optimization theorems from:
 
-> Juan Vidal Alegría and Ove Edfors, *"Channel Orthogonalization in Panel-Based LIS"*, `arXiv:2405.01919v1` (2025).
+> Juan Vidal Alegría and Ove Edfors, *"Channel Orthogonalization in Panel-Based LIS"*, `arXiv:2405.01919v2` (2025).
 
 ## Formalization Notes
 
 ### 1. Right-Singular-Vector Conjugate Transpose in Eq. (10) vs. Eq. (15)
 
-- **Source location**: `main.tex:202-205` (Eq. (10), SVD of $\boldsymbol{H}_0$) and `main.tex:228-230` (Eq. (15), ), in `arXiv:2405.01919v1`.
+- **Source location**: `main.tex:202-205` (Eq. (10), SVD of $\boldsymbol{H}_0$) and `main.tex:228-230` (Eq. (15), ), in `arXiv:2405.01919v2`.
 - **Note**: Eq. (10) writes the singular value decomposition of $\boldsymbol{H}_0$ without the conjugate transpose on $\boldsymbol{V}_0$:
   $$\boldsymbol{H}_0 = \boldsymbol{U}_0 \begin{bmatrix} \boldsymbol{\Lambda}_0^{1/2} \\ \boldsymbol{0} \end{bmatrix} \boldsymbol{V}_0,$$
   which gives $\boldsymbol{H}_0^{\mathrm{H}} \boldsymbol{H}_0 = \boldsymbol{V}_0^{\mathrm{H}} \boldsymbol{\Lambda}_0 \boldsymbol{V}_0$. However, Eq. (15) subsequently sets
@@ -24,14 +26,14 @@ Lean 4 formalization of the mathematical definitions, equations, lemmas, and opt
 - **Title**: *Channel Orthogonalization in Panel-Based LIS*
 - **Author(s)**: Juan Vidal Alegría, Ove Edfors
 - **Copyright**: Copyright © 2025 Juan Vidal Alegría, Ove Edfors (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.01919 (`arXiv:2405.01919v1`); arXiv cs.IT (2025)
+- **Source**: https://arxiv.org/abs/2405.01919 (`arXiv:2405.01919v2`); arXiv cs.IT (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All mathematical models, equations, lemmas, and optimization theorems from Sections II–IV of `arXiv:2405.01919v1` are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2405_01919`, built on canonical Mathlib, TauCeti, and PaperLib carriers (`Matrix.unitaryGroup`, `Matrix.semiUnitarySet` from `PaperLib.Geometry.Manifold.StiefelTangentNormal`, `Matrix.pinv` from `PaperLib.LinearAlgebra.Matrix.GeneralizedInverse`, `Equiv.Perm.permMatrix ℂ`, `Matrix.Norms.Frobenius` and `TauCeti.Analysis.Matrix.Frobenius`, `Matrix.PosDef`, `Matrix.PosSemidef`, `Matrix.IsHermitian.spectral_theorem`, `Matrix.nonsing_inv`, `NormedSpace.exp`, and `Antivary.sum_mul_le_sum_mul_comp_perm`):
+All mathematical models, equations, lemmas, and optimization theorems from Sections II–IV of `arXiv:2405.01919v2` are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2405_01919`, built on canonical Mathlib, TauCeti, and PaperLib carriers (`Matrix.unitaryGroup`, `Matrix.semiUnitarySet` from `PaperLib.Geometry.Manifold.StiefelTangentNormal`, `Matrix.pinv` from `PaperLib.LinearAlgebra.Matrix.GeneralizedInverse`, `Equiv.Perm.permMatrix ℂ`, `Matrix.Norms.Frobenius` and `TauCeti.Analysis.Matrix.Frobenius`, `Matrix.PosDef`, `Matrix.PosSemidef`, `Matrix.IsHermitian.spectral_theorem`, `Matrix.nonsing_inv`, `NormedSpace.exp`, and `Antivary.sum_mul_le_sum_mul_comp_perm`):
 
 - **Section II**: Three-panel large intelligent surface (P-LIS) uplink reception model with $M$ antennas per panel and $K$ single-antenna user equipments (UEs), where one active panel decodes the signal and two low-power panels (LP-Rx and LP-Tx) implement a one-slot delayed baseband receive-and-retransmit (RRTx) process (`activeReceivedSignal`, `lpRxReceivedSignal`).
 - **Section III**:

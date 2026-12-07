@@ -1,5 +1,7 @@
 # PDFA Distillation via String Probability Queries (`arXiv:2406.18328`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, observation-tree algorithms, and convergence
 theorems of Robert Baumgartner and Sicco Verwer, *PDFA Distillation via String Probability
 Queries* (`arXiv:2406.18328`).
@@ -29,7 +31,6 @@ All declarations live in `namespace Papers.arxiv_2406_18328` and build directly 
 
 ## Module Structure
 
-- `Papers/arxiv_2406_18328.lean`: Root re-export module for `Papers.arxiv_2406_18328`.
 - `Papers/arxiv_2406_18328/Defs.lean`: Section 2 definitions (`PDFA` extending `Cslib.Automata.DA`,
   `PDFA.pathProb`, `PDFA.stringProb`, `PDFA.IsProper`, `PDFA.IsEverywhereProper`,
   `PDFA.IsProper.toPMF`, `IsStringDist`, `prefixProb`, `PartialDA`,
@@ -44,10 +45,11 @@ All declarations live in `namespace Papers.arxiv_2406_18328` and build directly 
   `theorem1_pathProb_tendsto`, `theorem1_stopEst_tendsto`, `theorem1_transEst_tendsto`,
   `theorem1_pdfa`, and `theorem1_lookahead_pdfa`).
 - `Papers/arxiv_2406_18328/Hypothesis.lean`: Section 3.2–3.3 hypothesis construction
-  (`consistencyDist` Equation (1), `Consistent`, `Mergeable`, `blueFringe`, `IsCompleteBasis`,
-  `IsCompleteBasis.toPDFA`, Algorithm 6 `chooseMergeOp` and `all_blue_mergeable_complete_basis`,
-  `IsEquivalent`, `IsCounterexample`, `counterexample_hits_undefined`, `processCounterexample`,
-  and Algorithm 7 `mainLoopStep` / `mainLoop_trees_exhausting`).
+  (`consistencyDist` Equation (1), `pathConsistencyDist`, `Consistent`, `Mergeable`, `blueFringe`,
+  `IsCompleteBasis`, `IsCompleteBasis.toPDFA`, Algorithm 6 `chooseMergeOp` and
+  `all_blue_mergeable_complete_basis`, `IsEquivalent`, `IsCounterexample`,
+  `counterexample_hits_undefined`, `processCounterexample`, and Algorithm 7 `MainOutcome` /
+  `mainLoopStep` / `mainLoopStepOutcome` / `mainLoop_trees_exhausting`).
 - `Papers/arxiv_2406_18328/Examples.lean`: Figure 1 three-state PDFA (`fig1PDFA`), unconditional
   joint-hypothesis non-vacuity witness (`nonvacuity_main_theorems`), and compiling counterexamples
   supporting the formalization notes below.
@@ -62,10 +64,10 @@ All declarations live in `namespace Papers.arxiv_2406_18328` and build directly 
 | Algorithm 1, Extend fringe (`main.tex:146-166`) | `PrefixTree.extendFringeWith`, `PrefixTree.extendFringe`, `PrefixTree.fullTree`, `PrefixTree.iterate_extendFringe_root` |
 | Algorithm 2 & Algorithm 3 (`main.tex:174-211`) | `NodeAttrs`, `updatePath`, `updatePathStrictAncestors`, `initNode`, `initNodeLookahead`, `initNodeLiteral`, `initNodes_repaired_weight`, `initNodes_lookahead_weight`, `initNodes_literal_weight` |
 | Algorithm 4 & Algorithm 5 (`main.tex:213-257`) | `normalizeNode`, `dfsPathProb`, `dfsStopEst`, `dfsTransEst`, `dfsStringProb`, `dfsStackStep`, `dfsStackStep_preserves_invariant` |
-| Equation (1), Consistency & Mergeability (`main.tex:265-273`) | `consistencyDist`, `consistencyDist_eq_pathProb`, `consistencyDist_self_eq_zero`, `Consistent`, `Mergeable`, `IsCompleteBasis`, `IsCompleteBasis.toPDFA` |
+| Equation (1), Consistency & Mergeability (`main.tex:265-273`) | `consistencyDist`, `pathConsistencyDist`, `consistencyDist_eq_pathProb`, `consistencyDist_self_eq_zero`, `Consistent`, `Mergeable`, `IsCompleteBasis`, `IsCompleteBasis.toPDFA` |
 | Algorithm 6, Merge layer (`main.tex:275-307`) | `MergeOp`, `chooseMergeOp`, `chooseMergeOp_spec`, `all_blue_mergeable_complete_basis` |
 | Section 3.3, Equivalence & Counterexample parsing (`main.tex:309-316`) | `IsEquivalent`, `IsCounterexample`, `counterexample_hits_undefined`, `processCounterexample`, `processCounterexample_strict_ssubset` |
-| Algorithm 7, Main routine (`main.tex:317-347`) | `MainOutcome`, `mainLoopStep`, `mainLoop_trees_exhausting` |
+| Algorithm 7, Main routine (`main.tex:317-347`) | `MainOutcome`, `mainLoopStep`, `mainLoopStepOutcome`, `mainLoopStepOutcome_sound`, `mainLoop_trees_exhausting` |
 | Lemma 1 (`main.tex:431-434`) | `lemma1_dfs_stringProb_eq`, `lemma1_dfs_stringProb_eq_of_isStringDist`, `lemma1_dfs_stringProb_eq_of_pdfa` |
 | Lemma 2 (`main.tex:442-449`) | `lemma2_root_stopEst_eq`, `lemma2_root_transEst_tendsto`, `lemma2_root_weight_sum_tendsto` |
 | Lemma 3 (`main.tex:453-456`) | `lemma3_weight_tendsto` |
@@ -74,8 +76,8 @@ All declarations live in `namespace Papers.arxiv_2406_18328` and build directly 
 ## Formalization Notes
 
 The following clarifications and repairs were verified under standard Lean axioms against the
-source `main.tex` (`arXiv:2406.18328v1`), with Notes 1–4 each backed by a public compiling
-counterexample theorem in `Papers/arxiv_2406_18328/Examples.lean`:
+source `main.tex` (`arXiv:2406.18328v2`), with Notes 1–4 and 6 each backed by a public compiling
+counterexample or witness theorem in `Papers/arxiv_2406_18328/Examples.lean`:
 
 1. **Double counting in literal Algorithm 2 + Algorithm 3 (`main.tex:185, 201-208`) and sharp
    repairs for Lemmas 1–3 and Theorem 1 (`main.tex:431-467`).**
@@ -85,9 +87,9 @@ counterexample theorem in `Papers/arxiv_2406_18328/Examples.lean`:
    `P(x_q^A a)` to `m(q, a)` a second time (`initNodes_literal_weight` proves the exact identity
    `m_lit(q, a) = repairedWeight(q, a) + P(x_q^A a)`).
    - *Counterexample to Lemma 1:* `Papers.arxiv_2406_18328.literal_alg23_refutes_lemma1` constructs
-     a 5-state proper PDFA (`cexLemma1PDFA`, with `P(aa) = 1/2`, `P(aaa) = 1/6`, `P(b) = 1/3`) on
-     which literal Algorithms 2–5 on `fullTree 3` yield `π_lit(q_{aa}) = 1`, zeroing the outgoing
-     transition and giving `π_lit(aaa) = 0 ≠ 1/6 = P(aaa)`.
+     a 5-state everywhere-proper PDFA (`cexLemma1PDFA`, with `P(aa) = 1/2`, `P(aaa) = 1/6`,
+     `P(b) = 1/3`) on which literal Algorithms 2–5 on `fullTree 3` yield `π_lit(q_{aa}) = 1`,
+     zeroing the outgoing transition and giving `π_lit(aaa) = 0 ≠ 1/6 = P(aaa)`.
    - *Counterexample to Lemmas 2–3 and Theorem 1:*
      `Papers.arxiv_2406_18328.literal_alg23_refutes_lemma2_lemma3_theorem1` constructs a 3-state
      everywhere-proper PDFA (`cexLiteralLimitPDFA`, with `P(a) = 1/2`, `P(bb) = 1/2`) on which for
@@ -113,27 +115,36 @@ counterexample theorem in `Papers/arxiv_2406_18328/Examples.lean`:
 2. **Positive prefix-probability condition in Theorem 1 (`main.tex:466`).**
    Because `ExtendFringe` creates nodes for every `a ∈ Σ`, a proper PDFA may contain transitions
    with `π(q, a) = 0`, producing observation-tree nodes `x` with `P(x Σ*) = 0` whose true target
-   parameters cannot be identified from string probability queries alone.
-   - *Counterexample:* `Papers.arxiv_2406_18328.theorem1_requires_pos_pathProb` constructs a
-     2-state everywhere-proper PDFA (`cexZeroBranchPDFA`) where child `[0]` has `pathProb [0] = 0`
-     and true stopping probability `1`, yet `dfsStopEst` stays `0` for all depths `d`.
-   - *Sharp repair:* Adding `0 < prefixProb P x` (equivalently `0 < A.pathProb x` on an
-     everywhere-proper PDFA) suffices for `theorem1_stopEst_tendsto`, `theorem1_transEst_tendsto`,
-     and `theorem1_pdfa`, while path probabilities converge unconditionally for all `x ∈ Σ*`
-     (`theorem1_pathProb_tendsto`).
+   parameters cannot be identified from string probability queries alone (and at which Algorithm 4's
+   denominator `dfsPathProb P T x` vanishes at every depth `d`).
+   - *Counterexample:* `Papers.arxiv_2406_18328.theorem1_requires_pos_pathProb` constructs two
+     everywhere-proper PDFAs (`cexZeroBranchPDFA` and `cexZeroBranchAltPDFA`) with identical
+     string probability distributions `stringProb` and `pathProb [0] = 0` (and
+     `dfsPathProb ... [0] = 0` for all `d`), yet distinct target stopping probabilities `1 ≠ 0` at
+     `mtr start [0]`. Consequently, no estimator depending only on `P = A.stringProb` (regardless of
+     any `0 / 0` totalization convention) can converge to the true stopping probability on both.
+   - *Sharp repair:* Adding `0 < prefixProb P x` (equivalently `0 < A.pathProb x` on any
+     proper PDFA) suffices for `theorem1_stopEst_tendsto`, `theorem1_transEst_tendsto`,
+     `theorem1_pdfa`, and `theorem1_lookahead_pdfa`, while path probabilities converge
+     unconditionally for all `x ∈ Σ*` (`theorem1_pathProb_tendsto`).
 
 3. **Properness of the target PDFA (`main.tex:86, 444, 466`).**
    The local state-sum constraint `∑ a, π(q, a) + π(q) = 1` (`main.tex:86`) permits improper PDFAs
    whose probability mass escapes to infinite strings (`∑' x, π(x) < 1`).
-   - *Counterexample:* `Papers.arxiv_2406_18328.lemma2_requires_proper_pdfa` exhibits the 1-state
-     improper PDFA (`cexImproperPDFA`, `π(q₀) = 0, π(q₀, a) = 1`), where `P(x) = 0` for all finite
-     strings `x` and `dfsTransEst` stays `0` instead of converging to `1`.
-   - *Sharp repair:* Assuming `IsStringDist P` (`HasSum P 1`) for Lemmas 2–3 and
-     `PDFA.IsEverywhereProper` for `theorem1_pdfa` (guaranteed whenever stopping probabilities have
-     a positive lower bound, `PDFA.isEverywhereProper_of_stopProb_pos_lower_bound`) yields exact
-     convergence. Note that `PDFA.IsProper` together with `0 < A.pathProb x` already suffices for
-     convergence at `x`, whereas `theorem1_pdfa` assumes the stronger `PDFA.IsEverywhereProper`
-     hypothesis uniformly across states.
+   - *Counterexample:* `Papers.arxiv_2406_18328.lemma2_requires_proper_pdfa` exhibits the 3-state
+     improper PDFA (`cexImproperPDFA`, with `π(q₀) = 1/2`, `π(q₀, 0) = 1/4` to halting state `q₁`,
+     and `π(q₀, 1) = 1/4` to non-halting loop `q₂`), where `P(λ) = 1/2`, `P([0]) = 1/4`, and
+     `P(x) = 0` otherwise (`∑' x, P(x) = 3/4 < 1`). For every `d ≥ 1`, Algorithm 5's normalization
+     denominator `s = ∑ b, m(q₀, b) = 1/4 > 0` avoids division by zero, yet `dfsTransEst [] 0 = 1/2`
+     for all `d ≥ 1`, failing to converge to both `P([0] Σ*) = 1/4` (Lemma 2) and
+     `π(q₀, 0) = 1/4` (Theorem 1).
+   - *Sharp repair:* Lemma 3 (`lemma3_weight_tendsto`) requires only nonnegativity
+     (`∀ y, 0 ≤ P y`) and `Summable P`, and already holds for improper PDFAs. Assuming
+     `IsStringDist P` (`HasSum P 1`) for Lemma 2 (`lemma2_root_transEst_tendsto`,
+     `lemma2_root_weight_sum_tendsto`) and `PDFA.IsProper` for `theorem1_pdfa` and
+     `theorem1_lookahead_pdfa` (guaranteed whenever stopping probabilities have a uniform positive
+     lower bound, `PDFA.isEverywhereProper_of_stopProb_pos_lower_bound`) yields exact convergence
+     without constraining unreachable or zero-probability states.
 
 4. **Minimum-score guard in literal Algorithm 6 (`main.tex:284, 287`).**
    In Algorithm 6 (`main.tex:284-290`), `s_min` is initialized to `0` and updated only when
@@ -151,3 +162,21 @@ counterexample theorem in `Papers/arxiv_2406_18328/Examples.lean`:
    `P(a | q₁)` (matching its subsequent use in Equation (3)). The formalization proves the
    corrected cylinder chain rule in `eq2_cylinder_chain_rule`
    (`Papers/arxiv_2406_18328/ObservationTree.lean`).
+
+6. **Zero-denominator singularity in Equation (1) (`main.tex:268`).**
+   Equation (1) defines `d(q_r, q_b) = |(π(x_{q_b}^A) / π(q_b)) · π(q_r) - P(x_{q_b}^A)|`
+   (`consistencyDist`), which simplifies to the path-probability form
+   `pathConsistencyDist P T xr xb = |dfsPathProb P T xb * dfsStopEst P T xr - P xb|` whenever
+   `dfsStopEst P T xb ≠ 0` (`consistencyDist_eq_pathProb`). However, whenever `P(x_{q_b}^A) = 0`
+   (so `dfsStopEst P T xb = 0`), `dfsPathProb P T xb > 0`, and `dfsStopEst P T xr > 0`, dividing by
+   `0` collapses `consistencyDist P T xr xb` to `0` (`consistencyDist_of_stopEst_eq_zero`,
+   `consistencyDist_lt_pathConsistencyDist_of_zero_stopEst`) even though `pathConsistencyDist` is
+   strictly positive (`consistencyDist_zero_stopEst_singularity` exhibits this on
+   `cexLiteralLimitPDFA`).
+
+7. **Tree-domain scope of `Mergeable` (`main.tex:271`).**
+   In `Hypothesis.lean`, `Mergeable P T μ xr xb` checks `Consistent P T μ (xr ++ w) (xb ++ w)`
+   over suffixes `w` where both `xb ++ w` and `xr ++ w` lie in the unmerged observation tree `T`
+   (`xr ++ w ∈ T.nodes`), modeling the initial merge layer before cycles are introduced into the
+   red core rather than arbitrary partially-merged red automata.
+

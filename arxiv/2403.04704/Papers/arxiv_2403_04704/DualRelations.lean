@@ -19,7 +19,7 @@ This module formalizes the select gates $E_{\mathrm{FT}}(U)$, $D(U)$, and the in
 $E(U)$ of `arXiv:2403.04704`, proving Lemma S2 (Dual Relations,
 `main.tex:829-852`), Remark 2 (`main.tex:897-900`), Corollary S3 (Simplified Dual Relations and
 initializing equation, `main.tex:906-923`), the Section 2 duality equations
-(`main.tex:622-626`), and Eq. (S25) (`main.tex:940`).
+(`main.tex:622-626`), and the decoder identity (`main.tex:940`).
 
 To avoid duplicating proofs for the multi-qudit extension in Appendix C (`main.tex:1208-1246`),
 we first establish the dual relations for any finite additive abelian group $G$ equipped with a
@@ -686,14 +686,14 @@ theorem simplified_dual_relation_decoder [Nonempty G] (U : Matrix G G ℂ) :
     χ.qft_kronecker_mulVec_zero, ← χ.dual_relation_decoder, ← Matrix.mul_assoc,
     ← Matrix.mul_assoc, hQQ, Matrix.one_mul]
 
-/-- Generalized Eq. (S25): `D_χ(U)† · (|0⟩ ⊗ I) = |0⟩ ⊗ U†`. -/
+/-- Generalized decoder identity: `D_χ(U)† · (|0⟩ ⊗ I) = |0⟩ ⊗ U†`. -/
 theorem decoder_conjTranspose_zero [Nonempty G] (U : Matrix G G ℂ) :
     (χ.decoder U)ᴴ * ketTensorId (ι := G) (zeroVec (G × G)) =
       ketTensorId (ι := G) (zeroVec (G × G)) * Uᴴ := by
   rw [decoder, ctrlBlockDiag_conjTranspose, ctrlBlockDiag_mul_ketTensorId_zero]
   simp [shiftOp_zero, χ.clockOp_zero]
 
-/-- Generalized initializing equation (Corollary S3 Eq. (S21)):
+/-- Generalized initializing equation (Corollary S3, `main.tex:917-921`):
 `E_χ(U) · (|0⟩ ⊗ I) = sin Δ_d · D_χ(U)† (|0⟩ ⊗ I) + cos Δ_d · D_χ(U)† (|0^⊥⟩ ⊗ I)`. -/
 theorem encoder_init_eq (hG : 2 ≤ Fintype.card G) (U : Matrix G G ℂ) :
     χ.encoder U * ketTensorId (ι := G) (zeroVec (G × G)) =
@@ -953,7 +953,7 @@ theorem cor_encoder_init (hd : 2 ≤ d) (U : Matrix (ZMod d) (ZMod d) ℂ) :
   simpa only [stdBichar_encoder, stdBichar_decoder, ZMod.card] using
     (stdBichar d).encoder_init_eq hcard U
 
-/-- **Eq. (S25) (`main.tex:940`)**:
+/-- **Decoder identity (`main.tex:940`)**:
 $D(U)^\dagger \cdot (\ket{0}_{d^2} \otimes \mathbbm{1}) = \ket{0}_{d^2} \otimes U^\dagger$. -/
 theorem selectDecoder_conjTranspose_zero (U : Matrix (ZMod d) (ZMod d) ℂ) :
     (selectDecoder U)ᴴ * ketTensorId (ι := ZMod d) (zeroVec (ZMod d × ZMod d)) =

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kwara Nantomah, "On Gauss Calendar Formula:
-   An Application of Modular Arithmetic", arXiv:2402.04085 (v1),
-   https://arxiv.org/abs/2402.04085v1. Original paper copyright (c) 2024 the author(s), licensed
+   An Application of Modular Arithmetic", arXiv:2402.04085 (v2),
+   https://arxiv.org/abs/2402.04085v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 # Dates of Particular Weekdays of a Month
 
 This module formalizes Section 4 and Concluding Remark (b) of Kwara Nantomah's note *On Gauss
-Calendar Formula: An Application of Modular Arithmetic* (`arXiv:2402.04085v1`), including the
+Calendar Formula: An Application of Modular Arithmetic* (`arXiv:2402.04085v2`), including the
 modular formula for dates of a given weekday in a month (`Proposition \ref{prop:Nantomah-DF}`),
 the repaired first valid date and complete sorted list of matching dates in the month, the
 restriction to Gregorian dates (`≥ 1582-10-15`), and all four worked examples from Section 4.

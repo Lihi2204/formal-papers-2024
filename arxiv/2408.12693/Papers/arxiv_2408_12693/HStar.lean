@@ -10,8 +10,8 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2408_12693.ForbiddenSubstructures
 public import PaperLib.Combinatorics.SimpleGraph.MaxAverageDegree
+public import PaperLib.Combinatorics.SimpleGraph.VertexCritical
 
 import Mathlib.Data.Finset.Card
 import Mathlib.Tactic.FinCases

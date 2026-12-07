@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Camille Castera, Peter Ochs, "From Learning
-   to Optimize to Learning Optimization Algorithms", arXiv:2405.18222 (v1),
-   https://arxiv.org/abs/2405.18222v1. Original paper copyright (c) 2025 the author(s), licensed
+   to Optimize to Learning Optimization Algorithms", arXiv:2405.18222 (v3),
+   https://arxiv.org/abs/2405.18222v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -32,7 +32,7 @@ This module formalizes the stateful `StateLoa` realization of `LOA-BFGS` and van
 the coordinate-free `L`-smoothness bridge, the spectral quadratic-form and one-step descent
 bounds, the convergence theorems for general quasi-Newton sequences, `LOA-BFGS`, and vanilla `BFGS`,
 a non-diagonal `Fin 2` convergence witness, and critical-stepsize counterexamples in `Fin 2` and
-`Fin 1` for Castera and Ochs (`arXiv:2405.18222v1`).
+`Fin 1` for Castera and Ochs (`arXiv:2405.18222v3`).
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ a non-diagonal `Fin 2` convergence witness, and critical-stepsize counterexample
 
 ## Source correspondence
 
-From `arxiv.tex` (`arXiv:2405.18222v1`):
+From `arxiv.tex` (`arXiv:2405.18222v3`):
 
 * `sec::ourL2O` (footnote): `loaBfgsStateLoa`, `loaBfgsStateLoa_iter_eq`, `bfgsStateLoa_iter_eq`.
 * `thm::conv` and `app:proofs` (`eq::descentlemma`–`eq::boundedSum`):

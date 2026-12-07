@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hedy Attouch, Jalal Fadili, and Vyacheslav
    Kungurtsev, "The stochastic Ravine accelerated gradient method with general extrapolation
-   coefficients", arXiv:2403.04860 (v1), https://arxiv.org/abs/2403.04860. Original paper
+   coefficients", arXiv:2403.04860 (v2), https://arxiv.org/abs/2403.04860. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -28,7 +28,7 @@ starting at `K₀ ≥ 1`), stochastic martingale-difference noise conditions `(K
 `L²`/adaptedness propagation for `(SNAG)` and `(SRAG)`, and the canonical filtrations of `(SNAG)`
 and `(SRAG)` from Section 4.1 of Hedy Attouch, Jalal Fadili, and Vyacheslav Kungurtsev, *"The
 stochastic Ravine accelerated gradient method with general extrapolation coefficients"*
-(`arXiv:2403.04860v1`).
+(`arXiv:2403.04860v2`).
 
 ## Main declarations
 
@@ -57,7 +57,7 @@ stochastic Ravine accelerated gradient method with general extrapolation coeffic
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2403.04860v1`):
+From `main.tex` (`arXiv:2403.04860v2`):
 - Weight sequence `t_k` and inverse transform (`\label{def:tk}`, `\label{inverse_tk}`,
   lines 795–803): `Papers.«arxiv-2403.04860».extrapWeight`,
   `Papers.«arxiv-2403.04860».extrapWeight_eq_one_add_mul`,

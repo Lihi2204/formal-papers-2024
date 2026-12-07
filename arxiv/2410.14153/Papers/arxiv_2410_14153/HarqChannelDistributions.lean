@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gaoyang Pang, Wanchun Liu, Dusit Niyato,
    Daniel Quevedo, Branka Vucetic, Yonghui Li, "Wireless Human-Machine Collaboration in Industry
-   5.0", arXiv:2410.14153 (v1), https://arxiv.org/abs/2410.14153. Original paper copyright (c)
+   5.0", arXiv:2410.14153 (v2), https://arxiv.org/abs/2410.14153. Original paper copyright (c)
    2024 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import TauCeti.Probability.Distributions.Hypoexponential.Basic
 
 Wireless channel models, HARQ decoding error monotonicity, gamma/Erlang combined-SNR law for
 Chase-Combining HARQ, and sensor-human (SH) retransmission delay PMF from Section III-A.2 and
-Section III-C (`Human_Machine_Collaboration.tex`, `arXiv:2410.14153v1`).
+Section III-C (`Human_Machine_Collaboration.tex`, `arXiv:2410.14153v2`).
 
 ## Main declarations
 
@@ -29,17 +29,16 @@ Section III-C (`Human_Machine_Collaboration.tex`, `arXiv:2410.14153v1`).
   free-space path loss and Rayleigh SNR exponential scaling (Section III-C, lines 523--524).
 * `hasLaw_sum_rayleighSnr_gammaMeasure`, `hasPDF_sum_rayleighSnr`,
   `pdf_sum_rayleighSnr_eq_erlang`: CC-HARQ combined SNR gamma law and Erlang density
-  (`\label{PDFforSumRayleigh}`, eq. 12, lines 306--310).
+  (Eq. (13), lines 306--310).
 * `fblBlockErrorRate_strictAntiOn_snr`, `tiHarqErrorProb_antitone`,
-  `ccHarqErrorProb_antitone`: FBL, TI-HARQ, and CC-HARQ error monotonicity
-  (`\label{EqBLERinSHchannel}`, eq. 11).
+  `ccHarqErrorProb_antitone`: FBL, TI-HARQ, and CC-HARQ error monotonicity (Eq. (12)).
 * `shDelayProb`, `hasSum_shDelayProb_eq_one`, `shDelayPMF`, `shDelayProb_tail_eq`,
-  `shDelayProb_tail_mono`, `shDelayProb_errorFree`: SH delay PMF (`\label{eq:S-Hdelay}`, lines
-  316--329), normalization, tail survival, stochastic dominance, and error-free limit.
+  `shDelayProb_tail_mono`, `shDelayProb_errorFree`: SH delay PMF (Eq. (14),
+  lines 316--329), normalization, tail survival, stochastic dominance, and error-free limit.
 
 ## Source correspondence
 
-* `Human_Machine_Collaboration.tex` (`arXiv:2410.14153v1`), Section III-A.2 and Section
+* `Human_Machine_Collaboration.tex` (`arXiv:2410.14153v2`), Section III-A.2 and Section
   III-C (free-space path loss and Rayleigh fading SNR, lines 523--524).
 
 ## Formalization Notes
@@ -113,7 +112,7 @@ end RayleighFadingChannel
 
 section CcHarqGammaSum
 
-/-- Equation (12), law characterization: the sum of `r ≥ 1`
+/-- Equation (13), law characterization: the sum of `r ≥ 1`
 independent `Exp(1)` fading gains scaled by `γBar > 0` follows `gammaMeasure (r : ℝ) γBar⁻¹`. -/
 theorem hasLaw_sum_rayleighSnr_gammaMeasure {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {r : ℕ} (hr : 1 ≤ r) {γBar : ℝ} (hγ : 0 < γBar) {h : Fin r → Ω → ℝ}
@@ -145,7 +144,7 @@ theorem hasPDF_sum_rayleighSnr {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω
   TauCeti.Probability.hasPDF_of_hasLaw_gammaMeasure
     (hasLaw_sum_rayleighSnr_gammaMeasure hr hγ hindep hh)
 
-/-- Equation (12): the Lebesgue PDF of the $r$-attempt CC-HARQ
+/-- Equation (13): the Lebesgue PDF of the $r$-attempt CC-HARQ
 combined SNR equals the Erlang density
 $\hat{\gamma} \mapsto \frac{1}{\bar{\gamma}^r (r - 1)!} \hat{\gamma}^{r-1}
 e^{-\hat{\gamma}/\bar{\gamma}}$ for $\hat{\gamma} \ge 0$ a.e. wrt `volume`. -/
@@ -184,60 +183,72 @@ theorem fblBlockErrorRate_antiOn_snr {lp b : ℝ} (hlp : 0 < lp) (hb : 0 ≤ b) 
     AntitoneOn (fblBlockErrorRate lp b) (Set.Ioi 0) :=
   (fblBlockErrorRate_strictAntiOn_snr hlp hb).antitoneOn
 
-/-- `tiHarqErrorProb` is strictly positive for any SNR vector. -/
-theorem tiHarqErrorProb_pos (lp b : ℝ) {r : ℕ} (γ : Fin r → ℝ) :
-    0 < tiHarqErrorProb lp b γ := by
+/-- For `0 < lp` and positive SNRs `∀ i, 0 < γ i`, `tiHarqErrorProb` is strictly positive. -/
+theorem tiHarqErrorProb_pos (lp b : ℝ) (hlp : 0 < lp) {r : ℕ} (γ : Fin r → ℝ)
+    (hγ : ∀ i, 0 < γ i) : 0 < tiHarqErrorProb lp b γ := by
   rw [tiHarqErrorProb_def]
-  exact Finset.prod_pos fun i _ ↦ (fblBlockErrorRate_mem_Ioo lp b (γ i)).1
+  exact Finset.prod_pos fun i _ ↦ (fblBlockErrorRate_mem_Ioo lp b (γ i) hlp (hγ i)).1
 
-/-- `tiHarqErrorProb` is at most `1` for any SNR vector. -/
-theorem tiHarqErrorProb_le_one (lp b : ℝ) {r : ℕ} (γ : Fin r → ℝ) :
-    tiHarqErrorProb lp b γ ≤ 1 := by
+/-- For `0 < lp` and positive SNRs `∀ i, 0 < γ i`, `tiHarqErrorProb` is at most `1`. -/
+theorem tiHarqErrorProb_le_one (lp b : ℝ) (hlp : 0 < lp) {r : ℕ} (γ : Fin r → ℝ)
+    (hγ : ∀ i, 0 < γ i) : tiHarqErrorProb lp b γ ≤ 1 := by
   rw [tiHarqErrorProb_def]
-  exact Finset.prod_le_one₀ (fun i _ ↦ (fblBlockErrorRate_mem_Ioo lp b (γ i)).1.le)
-    fun i _ ↦ (fblBlockErrorRate_mem_Ioo lp b (γ i)).2.le
+  exact Finset.prod_le_one₀ (fun i _ ↦ (fblBlockErrorRate_mem_Ioo lp b (γ i) hlp (hγ i)).1.le)
+    fun i _ ↦ (fblBlockErrorRate_mem_Ioo lp b (γ i) hlp (hγ i)).2.le
 
-/-- `tiHarqErrorProb` is strictly less than `1` whenever `1 ≤ r`. -/
-theorem tiHarqErrorProb_lt_one (lp b : ℝ) {r : ℕ} (hr : 1 ≤ r) (γ : Fin r → ℝ) :
-    tiHarqErrorProb lp b γ < 1 := by
+/-- For `0 < lp`, `1 ≤ r`, and positive SNRs `∀ i, 0 < γ i`, `tiHarqErrorProb < 1`. -/
+theorem tiHarqErrorProb_lt_one (lp b : ℝ) (hlp : 0 < lp) {r : ℕ} (hr : 1 ≤ r) (γ : Fin r → ℝ)
+    (hγ : ∀ i, 0 < γ i) : tiHarqErrorProb lp b γ < 1 := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hr
   rw [tiHarqErrorProb_def, Fin.prod_univ_castSucc]
   exact (mul_lt_of_lt_one_right
-    (Finset.prod_pos fun i _ ↦ (fblBlockErrorRate_mem_Ioo lp b (γ (Fin.castSucc i))).1)
-    (fblBlockErrorRate_mem_Ioo lp b (γ (Fin.last k))).2).trans_le
+    (Finset.prod_pos fun i _ ↦
+      (fblBlockErrorRate_mem_Ioo lp b (γ (Fin.castSucc i)) hlp (hγ (Fin.castSucc i))).1)
+    (fblBlockErrorRate_mem_Ioo lp b (γ (Fin.last k)) hlp (hγ (Fin.last k))).2).trans_le
     (Finset.prod_le_one₀
-      (fun i _ ↦ (fblBlockErrorRate_mem_Ioo lp b (γ (Fin.castSucc i))).1.le)
-      fun i _ ↦ (fblBlockErrorRate_mem_Ioo lp b (γ (Fin.castSucc i))).2.le)
+      (fun i _ ↦
+        (fblBlockErrorRate_mem_Ioo lp b (γ (Fin.castSucc i)) hlp (hγ (Fin.castSucc i))).1.le)
+      fun i _ ↦
+        (fblBlockErrorRate_mem_Ioo lp b (γ (Fin.castSucc i)) hlp (hγ (Fin.castSucc i))).2.le)
 
-/-- Appending one more TI-HARQ attempt strictly decreases the decoding error probability. -/
-theorem tiHarqErrorProb_succ_lt (lp b : ℝ) (γ : ℕ → ℝ) (r : ℕ) :
+/-- For `0 < lp` and positive SNRs, appending one more TI-HARQ attempt strictly decreases the
+decoding error probability. -/
+theorem tiHarqErrorProb_succ_lt (lp b : ℝ) (hlp : 0 < lp) (γ : ℕ → ℝ) (hγ : ∀ i, 0 < γ i)
+    (r : ℕ) :
     tiHarqErrorProb lp b (fun i : Fin (r + 1) ↦ γ i) <
       tiHarqErrorProb lp b (fun i : Fin r ↦ γ i) := by
   rw [tiHarqErrorProb_def, tiHarqErrorProb_def, Fin.prod_univ_castSucc]
   simp only [Fin.val_castSucc, Fin.val_last]
   exact mul_lt_of_lt_one_right
-    (Finset.prod_pos fun i _ ↦ (fblBlockErrorRate_mem_Ioo lp b (γ i)).1)
-    (fblBlockErrorRate_mem_Ioo lp b (γ r)).2
+    (Finset.prod_pos fun i _ ↦ (fblBlockErrorRate_mem_Ioo lp b (γ i) hlp (hγ i)).1)
+    (fblBlockErrorRate_mem_Ioo lp b (γ r) hlp (hγ r)).2
 
-/-- TI-HARQ decoding error probability is strictly decreasing in `r : ℕ`. -/
-theorem tiHarqErrorProb_strictAnti (lp b : ℝ) (γ : ℕ → ℝ) :
+/-- For `0 < lp` and positive SNRs, TI-HARQ decoding error probability is strictly decreasing in
+`r : ℕ`. -/
+theorem tiHarqErrorProb_strictAnti (lp b : ℝ) (hlp : 0 < lp) (γ : ℕ → ℝ)
+    (hγ : ∀ i, 0 < γ i) :
     StrictAnti (fun r : ℕ ↦ tiHarqErrorProb lp b (fun i : Fin r ↦ γ i)) :=
-  strictAnti_nat_of_succ_lt (tiHarqErrorProb_succ_lt lp b γ)
+  strictAnti_nat_of_succ_lt (tiHarqErrorProb_succ_lt lp b hlp γ hγ)
 
-/-- TI-HARQ decoding error probability is nonincreasing in `r : ℕ`. -/
-theorem tiHarqErrorProb_antitone (lp b : ℝ) (γ : ℕ → ℝ) :
+/-- For `0 < lp` and positive SNRs, TI-HARQ decoding error probability is nonincreasing in
+`r : ℕ`. -/
+theorem tiHarqErrorProb_antitone (lp b : ℝ) (hlp : 0 < lp) (γ : ℕ → ℝ) (hγ : ∀ i, 0 < γ i) :
     Antitone (fun r : ℕ ↦ tiHarqErrorProb lp b (fun i : Fin r ↦ γ i)) :=
-  (tiHarqErrorProb_strictAnti lp b γ).antitone
+  (tiHarqErrorProb_strictAnti lp b hlp γ hγ).antitone
 
 /-- With zero transmission attempts (`r = 0`), `tiHarqErrorProb` equals `1`. -/
 theorem tiHarqErrorProb_zero (lp b : ℝ) (γ : Fin 0 → ℝ) :
     tiHarqErrorProb lp b γ = 1 := by
   simp [tiHarqErrorProb_def]
 
-/-- `ccHarqErrorProb` always lies strictly in `(0, 1)`. -/
-theorem ccHarqErrorProb_mem_Ioo (lp b : ℝ) {r : ℕ} (γ : Fin r → ℝ) :
+/-- For `1 ≤ r`, `0 < lp`, and positive SNRs, `ccHarqErrorProb` lies strictly in `(0, 1)`. -/
+theorem ccHarqErrorProb_mem_Ioo (lp b : ℝ) (hlp : 0 < lp) {r : ℕ} (hr : 1 ≤ r) (γ : Fin r → ℝ)
+    (hγ : ∀ i, 0 < γ i) :
     ccHarqErrorProb lp b γ ∈ Set.Ioo 0 1 := by
-  rw [ccHarqErrorProb_def]; exact fblBlockErrorRate_mem_Ioo lp b (∑ i : Fin r, γ i)
+  have : Nonempty (Fin r) := Fin.pos_iff_nonempty.mp hr
+  have hsum_pos : 0 < ∑ i : Fin r, γ i := Finset.sum_pos (fun i _ ↦ hγ i) Finset.univ_nonempty
+  rw [ccHarqErrorProb_def]
+  exact fblBlockErrorRate_mem_Ioo lp b (∑ i : Fin r, γ i) hlp hsum_pos
 
 /-- Adding another CC-HARQ attempt strictly decreases decoding error for `1 ≤ r`. -/
 theorem ccHarqErrorProb_succ_lt {lp b : ℝ} (hlp : 0 < lp) (hb : 0 ≤ b)
@@ -272,9 +283,13 @@ theorem ccHarqErrorProb_antitone {lp b : ℝ} (hlp : 0 < lp) (hb : 0 ≤ b)
     AntitoneOn (fun r : ℕ ↦ ccHarqErrorProb lp b (fun i : Fin r ↦ γ i)) (Set.Ici 1) :=
   (ccHarqErrorProb_strictAntiOn hlp hb hγ).antitoneOn
 
-/-- `irHarqErrorProb` always lies strictly in `(0, 1)`. -/
-theorem irHarqErrorProb_mem_Ioo (lp b : ℝ) {r : ℕ} (γ : Fin r → ℝ) :
+/-- For `1 ≤ r`, `0 < lp`, and positive SNRs, `irHarqErrorProb` lies strictly in `(0, 1)`. -/
+theorem irHarqErrorProb_mem_Ioo (lp b : ℝ) (hlp : 0 < lp) {r : ℕ} (hr : 1 ≤ r) (γ : Fin r → ℝ)
+    (hγ : ∀ i, 0 < γ i) :
     irHarqErrorProb lp b γ ∈ Set.Ioo 0 1 := by
+  have : 0 < lp := hlp
+  have : Nonempty (Fin r) := Fin.pos_iff_nonempty.mp hr
+  have : 0 < ∑ i : Fin r, γ i := Finset.sum_pos (fun i _ ↦ hγ i) Finset.univ_nonempty
   rw [irHarqErrorProb_def]
   exact ⟨ProbabilityTheory.gaussianQ_pos _, ProbabilityTheory.gaussianQ_lt_one _⟩
 
@@ -284,7 +299,7 @@ end HarqMonotonicity
 
 section ShDelayDistribution
 
-/-- Equation (13): probability $w_k = \mathbb{P}[\tau_{SH}(t') = k]$ of
+/-- Equation (14): probability $w_k = \mathbb{P}[\tau_{SH}(t') = k]$ of
 SH HARQ success on step `k`, given cycle limit `N` and `r`-attempt error rates `Θ r`. -/
 def shDelayProb (N : ℕ) (Θ : ℕ → ℝ) (k : ℕ) : ℝ :=
   if N = 0 ∨ k = 0 then 0
@@ -318,14 +333,14 @@ private lemma nat_div_mod_decomp {N k : ℕ} (hN : 1 ≤ N) (hk : 1 ≤ k) :
   rw [Nat.mul_comm] at hdiv
   exact ⟨by omega, Nat.succ_le_succ (Nat.zero_le _), Nat.succ_le_of_lt (Nat.mod_lt _ hN)⟩
 
-/-- First branch of eq. (13): at `k = q * N + 1`, $w_{qN + 1} = \Theta(N)^q (1 - \Theta(1))$. -/
+/-- First branch of eq. (14): at `k = q * N + 1`, $w_{qN + 1} = \Theta(N)^q (1 - \Theta(1))$. -/
 lemma shDelayProb_eq_first {N : ℕ} (hN : 1 ≤ N) (Θ : ℕ → ℝ) (q : ℕ) :
     shDelayProb N Θ (q * N + 1) = (Θ N) ^ q * (1 - Θ 1) := by
   rw [shDelayProb_def, ite_eq_right (by omega)]
   dsimp only
   rw [Nat.add_sub_cancel, Nat.mul_div_left q hN, Nat.mul_mod_left q N, zero_add, ite_eq_left rfl]
 
-/-- Second branch of eq. (13): for `q * N + 2 ≤ k ≤ (q + 1) * N`,
+/-- Second branch of eq. (14): for `q * N + 2 ≤ k ≤ (q + 1) * N`,
 $w_k = \Theta(N)^q (\Theta(k - qN - 1) - \Theta(k - qN))$. -/
 lemma shDelayProb_eq_step (Θ : ℕ → ℝ) {N q k : ℕ}
     (hk_lo : q * N + 2 ≤ k) (hk_hi : k ≤ (q + 1) * N) :
@@ -555,7 +570,7 @@ theorem shDelayProb_errorFree_of_eq_zero {N : ℕ} {Θ : ℕ → ℝ} (hN : 1 �
         zero_mul]
     · rw [hΘ r ⟨hr1, hrN⟩, hΘ (r - 1) ⟨by omega, by omega⟩, sub_zero, mul_zero]
 
-/-- Error-free specialization of eq. (13): under `1 ≤ N`, `Θ 1 = 0`, `Θ N = 0`, and
+/-- Error-free specialization of eq. (14): under `1 ≤ N`, `Θ 1 = 0`, `Θ N = 0`, and
 `AntitoneOn Θ (Set.Icc 1 N)`, `shDelayProb N Θ` is the unit point mass at `1`. -/
 theorem shDelayProb_errorFree {N : ℕ} {Θ : ℕ → ℝ} (hN : 1 ≤ N)
     (hΘ1 : Θ 1 = 0) (hΘN : Θ N = 0) (hanti : AntitoneOn Θ (Set.Icc 1 N)) :

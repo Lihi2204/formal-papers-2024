@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thomas M. Bendall, James Kent, "SWIFT: A
    Monotonic, Flux-Form Semi-Lagrangian Tracer Transport Scheme for Flow with Large Courant
-   Numbers", arXiv:2405.20006 (v1), https://arxiv.org/abs/2405.20006v1. Original paper (c) 2024
+   Numbers", arXiv:2405.20006 (v3), https://arxiv.org/abs/2405.20006v3. Original paper (c) 2024
    Crown Copyright, Met Office, and the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.IntegrableOn
 
 This module builds on `Papers.arxiv_2405_20006.OneDimFFSLCore` to formalize the 1D density,
 advective, and consistent conservative tracer transport schemes (Sections 2.1.4–2.1.5 and 2.2 of
-Bendall & Kent, `arXiv:2405.20006v1`), together with periodic conservation, divergence-linearity,
+Bendall & Kent, `arXiv:2405.20006v3`), together with periodic conservation, divergence-linearity,
 constant-preservation, the arbitrary-Courant 1D monotonicity and positivity theorem via cumulative
 mass coordinate integration, and explicit counterexamples for the compiled-source statement
 discrepancies in Sections 2.1.3 and 2.2.
@@ -56,11 +56,11 @@ All proofs use standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`
 
 ## Formalization Notes
 
-* Section 2.1.3, Eqs. (13), (14), and (16) (`arXiv:2405.20006v1`): `printedEq13IntFlux` omits the
+* Section 2.1.3, Eqs. (13), (14), and (16) (`arXiv:2405.20006v3`): `printedEq13IntFlux` omits the
   leading minus sign for `u < 0`, and `printedEq14FracFlux` indexes the departure cell as
   `i + 1 + c^{int}` rather than `i + 1 - c^{int}` for `u < 0`
   (`erratum1_printedEq13_counterexample`, `erratum1_printedEq14_counterexample`).
-* Section 2.2, Eq. (27) (`arXiv:2405.20006v1`): `printedEq27TracerMix` divides `(\rho m)^n` by
+* Section 2.2, Eq. (27) (`arXiv:2405.20006v3`): `printedEq27TracerMix` divides `(\rho m)^n` by
   `\rho^n` instead of `(\rho m)^{n+1}` by `\rho^{n+1}` (`erratum2_printedEq27_counterexample`).
 -/
 

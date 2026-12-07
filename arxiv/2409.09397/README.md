@@ -1,5 +1,7 @@
 # Trees and Near-Linear Stable Sets (`arXiv:2409.09397`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Tung Nguyen, Alex Scott, and Paul Seymour, *Trees and near-linear stable sets* (`arXiv:2409.09397`; *Combinatorica*, 2025, DOI [`10.1007/s00493-025-00177-9`](https://doi.org/10.1007/s00493-025-00177-9)).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Formalization in Lean 4 of Tung Nguyen, Alex Scott, and Paul Seymour, *Trees and
 - **Title**: *Trees and near-linear stable sets*
 - **Author(s)**: Tung Nguyen, Alex Scott, Paul Seymour
 - **Copyright**: Copyright © 2025 Tung Nguyen, Alex Scott, Paul Seymour (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2409.09397 (`arXiv:2409.09397`); DOI: https://doi.org/10.1007/s00493-025-00177-9; Combinatorica (Rank #40)
+- **Source**: https://arxiv.org/abs/2409.09397 (`arXiv:2409.09397v2`); DOI: https://doi.org/10.1007/s00493-025-00177-9; Combinatorica (Rank #40)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

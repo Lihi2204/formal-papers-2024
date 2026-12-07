@@ -19,7 +19,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Hilbert–Schmidt Norms of Real and Imaginary Parts of Volterra Powers
 
 This module formalizes the Hilbert–Schmidt norm formulas and bounds from Section 3
-(`\label{S:norms}`) of Ransford and Tsedenbayar (`arXiv:2402.09287v4`): exact evaluation of
+(`\label{S:norms}`) of Ransford and Tsedenbayar (`arXiv:2402.09287v1`): exact evaluation of
 $\|\mathrm{Re}(V^n)\|_{\mathrm{HS}}$ and $\|\mathrm{Im}(V^n)\|_{\mathrm{HS}}$, the parallelogram
 relation with $\|V^n\|_{\mathrm{HS}}$, the lower bound on $\|(\mathrm{Re}(V^n))^2\|_{\mathrm{HS}}$,
 the Hilbert–Schmidt norm of $(\mathrm{Re}(V^n))^2 - (\mathrm{Im}(V^n))^2 = \mathrm{Re}(V^{2n})$,
@@ -50,7 +50,7 @@ and the resulting lower bound on $\|(\mathrm{Im}(V^n))^2\|_{\mathrm{HS}}$.
 
 ## Source correspondence
 
-- `paper_v4.tex` (`arXiv:2402.09287v4`), Section 3
+- `paper_v4.tex` (`arXiv:2402.09287v1`), Section 3
   (`\label{S:norms}`):
   - Theorem `\ref{T:HS}` and `\eqref{E:doubleint}` (lines 400–428):
     `hilbertSchmidtNorm_realPart_volterraPow`, `hilbertSchmidtNorm_imaginaryPart_volterraPow`

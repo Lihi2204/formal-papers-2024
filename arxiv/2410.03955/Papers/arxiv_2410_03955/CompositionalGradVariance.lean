@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gang Li, Wendi Yu, Yao Yao, Wei Tong,
    Yingbin Liang, Qihang Lin, Tianbao Yang, "A Retention-Centric Framework for Continual
-   Learning with Guaranteed Model Developmental Safety", arXiv:2410.03955 (v1),
+   Learning with Guaranteed Model Developmental Safety", arXiv:2410.03955 (v4),
    https://arxiv.org/abs/2410.03955. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 
 This module formalizes the repaired one-step conditional expectation recursion for the target
 compositional gradient variance $\Delta_1^t = \|v_1^t - \nabla F(w^t)\|^2$ (Lemma 5) of
-`arXiv:2410.03955v1` under standard Lean axioms.
+`arXiv:2410.03955v4` under standard Lean axioms.
 
 ## Main declarations
 
@@ -29,7 +29,7 @@ compositional gradient variance $\Delta_1^t = \|v_1^t - \nabla F(w^t)\|^2$ (Lemm
 
 ## Source correspondence
 
-* `arxiv_version.tex` (`arXiv:2410.03955v1`):
+* `arxiv_version.tex` (`arXiv:2410.03955v4`):
   * Lemma 5 (`\label{eqn:lemma1}`, lines 1666--1758): `gradVarF_step_le`.
 
 ## Formalization notes

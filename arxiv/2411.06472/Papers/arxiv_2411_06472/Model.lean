@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Saori Morimoto, Makoto Katori, Tomoyuki
    Shirai, "Generalized Eigenspaces and Pseudospectra of Nonnormal and Defective Matrix-Valued
-   Dynamical Systems", arXiv:2411.06472 (v1), https://arxiv.org/abs/2411.06472. Original paper
+   Dynamical Systems", arXiv:2411.06472 (v3), https://arxiv.org/abs/2411.06472. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -48,7 +48,7 @@ $n \ge 2$ on `Matrix (Fin n) (Fin n) ℂ`, built directly on `TauCeti.superdiago
 
 ## Source correspondence
 
-- `arXiv:2411.06472v1` (`MKS_KIAS_2024_e3a_submit.tex`):
+- `arXiv:2411.06472v3` (`MKS_KIAS_2024_e3a_submit.tex`):
   - Section 1 (`eq:S`, `eq:model`, `eq:p1`, `eq:a0`, `eq:xi`, `eq:k02`): `shiftMat`, `dynMat`,
     `p1`, `a0Formula`, `xi`, `jordanIndex`.
   - Section 2 (`eq:alpha`, `eq:Jv=a1`, `eq:p2`): `vecSum`, `allOnesMat_mulVec`, `p2`.

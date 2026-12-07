@@ -61,20 +61,27 @@ standard Lean axioms.
 
 ## Source correspondence
 
-- `ElectricEngine.tex` (`arXiv:2405.06388v1`, Sections 2.2–2.3,
-  `eq:comp_tIsotropic`, `sec:solve_COMSOL`): stiffness matrix inversion of the five-parameter
-  transversely isotropic compliance model, three-component rotor Rayleigh-quotient eigenvalue map,
-  uninformative six zero-strain rigid-body modes, and weak eigenvalue dependence on $\nu_{xz}$.
-- `numerical_methods.tex` (`arXiv:2405.06388v1`, Sections 3–4,
-  `sec:lsq`, `sec:EKI`, `sec:Num_res`, `sec:lsq_nonoise`, `sec:EKI_nonoise`): mode-count
-  identifiability comparing two bending pairs ($N = 4$) against three bending pairs plus one
-  torsional mode ($N = 7$), initialization of $J = 60$ ensemble members inside
+- `ElectricEngine.tex` (`arXiv:2405.06388v1`, Sections 2.2–2.3, Eq. (2.12)):
+  stiffness matrix inversion of the five-parameter transversely isotropic compliance model,
+  three-component rotor Rayleigh-quotient eigenvalue map, uninformative six zero-strain rigid-body
+  modes, and weak eigenvalue dependence on $\nu_{xz}$.
+- `numerical_methods.tex` (`arXiv:2405.06388v1`, Sections 3–4):
+  mode-count identifiability comparing two bending pairs ($N = 4$) against three bending pairs plus
+  one torsional mode ($N = 7$), initialization of $J = 60$ ensemble members inside
   $(0.5\mathbf{p}_{\mathrm{true}}, 1.5\mathbf{p}_{\mathrm{true}})$ with $\alpha = 1$, and noisy
   spectral parameter recovery.
 
 ## Formalization Notes
 
-None.
+- `modalRayleighForward` and `sevenModeStrains` model the Section 4 spectral forward map via
+  frozen-strain Rayleigh quotients rather than proprietary COMSOL finite-element meshes; the source
+  preprint states no formal PDE spectral-uniqueness or EKI convergence theorems.
+- `benchmarkEnsemble60` samples $60$ symmetric perturbations inside
+  $[0.9\mathbf{p}_{\mathrm{true}}, 1.1\mathbf{p}_{\mathrm{true}}] \subset
+  (0.5\mathbf{p}_{\mathrm{true}}, 1.5\mathbf{p}_{\mathrm{true}})$ because the full coordinate
+  hyperrectangle $(0.5\mathbf{p}_{\mathrm{true}}, 1.5\mathbf{p}_{\mathrm{true}})$ contains
+  non-positive-semidefinite parameter vectors violating Eq. (4.1) (for example, when
+  $E_x = 1.4 p_{\mathrm{true},0}$ and $G_{xy} = 0.6 p_{\mathrm{true},2}$).
 -/
 
 public section

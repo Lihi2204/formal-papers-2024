@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ahmed S. Alahmed, Guido Cavraro, Andrey
    Bernstein, Lang Tong, "A Decentralized Market Mechanism for Energy Communities under
-   Operating Envelopes", arXiv:2402.17201 (v1), https://arxiv.org/abs/2402.17201v1. Original paper
+   Operating Envelopes", arXiv:2402.17201 (v3), https://arxiv.org/abs/2402.17201v3. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Topology.Order.Monotone
 Unconstrained price-responsive member and aggregate demand maps, continuity and antitonicity,
 strong-concavity unique optimality for uniform volumetric prices, and the four aggregate
 renewable thresholds `σ_1 ≤ σ_2 ≤ σ_3 ≤ σ_4`, formalizing the demand-curve layer of Section III-A
-of `arXiv:2402.17201v1` (`MktMech.tex`).
+of `arXiv:2402.17201v3` (`MktMech.tex`).
 
 ## Main declarations
 

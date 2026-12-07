@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Berfin Şimşek, Amire Bendjeddou, Daniel
    Hsu, "Learning Gaussian Multi-Index Models with Gradient Flow: Time Complexity and
-   Directional Convergence", arXiv:2411.08798 (v1), https://arxiv.org/abs/2411.08798v1. Original
+   Directional Convergence", arXiv:2411.08798 (v2), https://arxiv.org/abs/2411.08798v2. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.LinearAlgebra.Dimension.Finrank
 
 Formalizes Section 1.2, Appendix A, and the positive-quadrant
 invariance preamble of Appendix B of
-Şimşek–Bendjeddou–Hsu (`arXiv:2411.08798v1`).
+Şimşek–Bendjeddou–Hsu (`arXiv:2411.08798v2`).
 
 ## Main declarations
 
@@ -52,7 +52,7 @@ invariance preamble of Appendix B of
 
 ## Source correspondence
 
-`aistats.tex` (`arXiv:2411.08798v1`): Section 1.2, Appendix A, and
+`aistats.tex` (`arXiv:2411.08798v2`): Section 1.2, Appendix A, and
 Appendix B preamble.
 -/
 

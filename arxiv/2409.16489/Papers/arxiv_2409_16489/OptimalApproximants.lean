@@ -18,7 +18,7 @@ public import Papers.arxiv_2409_16489.ForwardMonoid
 
 Least-squares approximation theory, normal equations, and aleph-vector characterizations of
 cyclicity and innerness for forward operator monoids on complex Hilbert spaces, formalizing
-Section 4 (`\label{least-squares}`) of C. Felder, *Forward Operator Monoids*
+Section 4 of C. Felder, *Forward Operator Monoids*
 (`arXiv:2409.16489v1`).
 
 Note on inner-product conventions: the source paper's inner product
@@ -54,14 +54,14 @@ All declarations live in the namespace `Papers.arxiv_2409_16489`:
 
 ## Source correspondence
 
-- `arXiv:2409.16489v1`, Section 4 (`\label{least-squares}`, lines 441–617):
+- `arXiv:2409.16489v1`, Section 4 (lines 441–617):
   - Remark 4.1 (lines 446–448): `IsForwardEnumeration`,
     `IsForwardOperatorMonoid.exists_isForwardEnumeration`, `isForwardEnumeration_iterateSet`,
     `extendFromOne`, `isForwardEnumeration_range_pnat`.
   - Proposition 4.2 (lines 450–465): `IsForwardOperatorMonoid.isCyclicFor_tfae`,
     `IsForwardEnumeration.isCyclicFor_of_forall_exists_seq_tendsto`,
     `isCyclicFor_and_not_exists_seq_tendsto_hardyShiftMonoid`.
-  - Problem 4.3, Equation (4.1) (`\label{opt-sys}`), and distance identities (lines 469–536):
+  - Problem 4.3, Equation (4.1), and distance identities (lines 469–536):
     `approxSubspace`, `optimalApproximant`, `norm_optimalApproximant_sub_sq_le`,
     `eq_optimalApproximant_iff_forall_norm_sub_sq_le`,
     `sum_mul_inner_eq_iff_eq_optimalApproximant`, `inv_mulVec_zero_eq_transpose_of_isHermitian`,
@@ -69,11 +69,11 @@ All declarations live in the namespace `Papers.arxiv_2409_16489`:
     `infDist_approxSubspace_sq`,
     `IsForwardEnumeration.mem_invariantSubspace_iff_tendsto_norm_optimalApproximant`,
     `IsForwardOperatorMonoid.isCyclicFor_iff_tendsto_norm_optimalApproximant`.
-  - Theorem 4.5 (`\label{al-approx}`, lines 542–561):
+  - Theorem 4.5 (lines 542–561):
     `IsForwardOperatorMonoid.norm_optimalApproximant_aleph_sq`,
     `IsForwardOperatorMonoid.infDist_approxSubspace_aleph_sq`,
     `IsForwardOperatorMonoid.isCyclicFor_iff_tendsto_coeff_mul_inner`.
-  - Theorem 4.7 (`\label{opa}`, lines 586–616):
+  - Theorem 4.7 (lines 586–616):
     `IsForwardOperatorMonoid.optimalApproximant_eq_base_of_isInnerFor`,
     `IsForwardOperatorMonoid.forall_optimalApproximant_eq_base_iff`,
     `IsForwardOperatorMonoid.isInnerFor_iff_forall_optimalApproximant_eq_base`,
@@ -83,7 +83,7 @@ All declarations live in the namespace `Papers.arxiv_2409_16489`:
 
 Three formalization notes and statement discrepancies in Section 4 of `arXiv:2409.16489v1`:
 
-1. **Theorem 4.7 (`\label{opa}`, lines 586–615)**: The forward implication ($h$ inner implies
+1. **Theorem 4.7 (lines 586–615)**: The forward implication ($h$ inner implies
    $P_N u = P_{n_0} u$ for all $N \ge n_0$) holds unconditionally
    (`IsForwardOperatorMonoid.optimalApproximant_eq_base_of_isInnerFor`). For the converse, when
    $\langle u, h \rangle = 0$, Lemma 3.2 implies $u \perp V_N$ for every $N \ge n_0$, so
@@ -103,7 +103,7 @@ Three formalization notes and statement discrepancies in Section 4 of `arXiv:240
    three-way equivalence (`IsForwardOperatorMonoid.isCyclicFor_tfae`), while the fixed-sequence
    condition remains sufficient for cyclicity
    (`IsForwardEnumeration.isCyclicFor_of_forall_exists_seq_tendsto`).
-3. **Equation (4.1) (`\label{opt-sys}`, lines 495–518)**: Line 495 derives the normal equations
+3. **Equation (4.1) (lines 495–518)**: Line 495 derives the normal equations
    $\sum_{j=n_0}^N c_j^{(N)} \langle T_j h, T_k h \rangle_{\mathcal{H}} =
    \langle \sigma, T_k h \rangle_{\mathcal{H}}$ (`⟪T k h, T j h⟫_ℂ`), whereas the matrix display
    (4.1) places $\langle T_k h, T_j h \rangle_{\mathcal{H}}$ (`⟪T j h, T k h⟫_ℂ`, the transpose of

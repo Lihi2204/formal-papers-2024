@@ -1,5 +1,7 @@
 # Multi-dimensional Approximate Counting (`arXiv:2411.03071`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Dingyu Wang, *Multi-dimensional Approximate Counting*
 (`arXiv:2411.03071`), proved entirely under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
@@ -9,7 +11,7 @@ Lean 4 (`v4.36.0`) formalization of Dingyu Wang, *Multi-dimensional Approximate 
 - **Title**: *Multi-dimensional Approximate Counting*
 - **Author(s)**: Dingyu Wang
 - **Copyright**: Copyright © 2024 Dingyu Wang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2411.03071 (`arXiv:2411.03071`)
+- **Source**: https://arxiv.org/abs/2411.03071 (`arXiv:2411.03071v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -51,7 +53,6 @@ $d \sigma^{-1} \le n^{2/3}$ (matching $n / (d \sigma^{-1}) \ge n^{1/3}$ in the p
 - `Papers/arxiv_2411_03071/Main.lean`: Theorem 1 (`theorem_main_upper_bound`,
   `theorem_main_lower_bound`, `theorem_main`) and intended-domain joint non-vacuity witness
   (`main_hypotheses_nonvacuous`).
-- `Papers/arxiv_2411_03071.lean`: Package root re-exporting all modules.
 
 ## Source-to-Lean Correspondence
 
@@ -104,6 +105,14 @@ $d \sigma^{-1} \le n^{2/3}$ (matching $n / (d \sigma^{-1}) \ge n^{1/3}$ in the p
    repaired hypotheses on an intended-domain instance ($n = 1000, d = 2, \sigma = 1/20$) is proved
    in `Papers.arxiv_2411_03071.main_hypotheses_nonvacuous`.
 
+2. **Empty-stream convention in Definition 1 (`def:counter`, `main.tex:104-107`):**
+   Definition 1 asks for $\mathbb{E}|\hat{x} - x|^2 < \sigma^2 |x|^2$ on input sequences of length
+   $k \le n$. When $k = 0$ (the empty stream), $x = 0$ and $|x|^2 = 0$, so the strict inequality
+   $\mathbb{E}|\hat{x}|^2 < 0$ is impossible. Accordingly, `EuclideanCounter.IsCounter` enforces
+   the strict mean squared error bound on all nonempty streams $1 \le k \le n$ (all constructed
+   counters `detCounter`, `bufCounter`, and `truncCounter` deterministically return $0$ with zero
+   error on the empty stream).
+
 ## Implementation Notes
 
 - **Elementary proof of Lemma 5 (`lem:cover_sphere`):** proved directly under standard Lean axioms
@@ -115,8 +124,6 @@ $d \sigma^{-1} \le n^{2/3}$ (matching $n / (d \sigma^{-1}) \ge n^{1/3}$ in the p
   $2\sigma$-covering (`two_sigma_covering`), which combines with `cover_sphere_sharp` on $(0, 2/3)$
   and anchored geometric layers $b_k = \alpha ((1 + 2\sigma)/(1 - 2\sigma))^k$ to establish
   `lower_bound_card` verbatim across all $\sigma \in (0, 1/3)$.
-- **Stream length convention & Theorem 2 budget:** `EuclideanCounter.IsCounter` enforces the strict
-  mean squared error bound on all nonempty streams $1 \le k \le n$ (all constructed counters return
-  $0$ deterministically on the empty stream), and `theorem_mean_var_general` establishes Theorem 2
+- **Theorem 2 budget:** `theorem_mean_var_general` establishes Theorem 2
   for every budget $M \ge 4d + d \log_2(1 + a)$, specializing to $M_* = 4d + 2d \log_2(1 + a)$ in
   `theorem_mean_var`.

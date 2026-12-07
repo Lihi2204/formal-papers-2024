@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eduard Emelyanov, Nazife Erkursun-Ozcan,
    Svetlana Gorokhova, "Collective order boundedness of sets of operators between ordered vector
-   spaces", arXiv:2410.17030 (v1), https://arxiv.org/abs/2410.17030v1. Original paper copyright
+   spaces", arXiv:2410.17030 (v4), https://arxiv.org/abs/2410.17030v4. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 # Mean Ergodicity on Von Neumann Algebra Preduals
 
 This module formalizes `Corollary 3.5` (`prop A-4 + normal`, lines 504–511 of
-`arXiv:2410.17030v1`): mean ergodicity of `C₀`-semigroups, `C₀`-groups, and discrete
+`arXiv:2410.17030v4`): mean ergodicity of `C₀`-semigroups, `C₀`-groups, and discrete
 one-parameter semigroups and groups (`J = ℕ, ℤ, ℝ≥0, ℝ`) on the self-adjoint predual
 `SelfAdjointPredual M` (`M_{*,sa}`) and the complex predual `Predual M` (`M_*`) of a concrete
 von Neumann algebra `M` acting on a Hilbert space `H`. All results are proved under standard Lean
@@ -57,7 +57,7 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source correspondence
 
-- `Corollary 3.5` (`prop A-4 + normal`, `arXiv:2410.17030v1`, lines 504–511):
+- `Corollary 3.5` (`prop A-4 + normal`, `arXiv:2410.17030v4`, lines 504–511):
   `tendsto_cesaro_selfAdjointPredual_of_isCollAlmostOrderBounded`,
   `tendsto_cesaro_int_selfAdjointPredual_of_isCollAlmostOrderBounded`,
   `tendsto_cesaroAverage_selfAdjointPredual_of_isCollAlmostOrderBounded`,

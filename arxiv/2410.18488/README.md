@@ -1,5 +1,7 @@
 # Kac's Lemma and Countable Generators for Actions of Countable Groups (`arXiv:2410.18488v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record four mathematical statement discrepancies encountered while formalizing Tom Meyerovitch and Benjamin Weiss, *Kac's Lemma and countable generators for actions of countable groups* (`arXiv:2410.18488v2`, compiled source `main.tex`, lines 1–708), together with Lean counterexamples and amended formulations proved under standard Lean axioms.

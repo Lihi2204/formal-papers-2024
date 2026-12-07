@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: O. V. Kaptsov, "Representation of Linear
-   Waves in Inhomogeneous Media", arXiv:2410.13197 (v1), https://arxiv.org/abs/2410.13197v1.
+   Waves in Inhomogeneous Media", arXiv:2410.13197 (v2), https://arxiv.org/abs/2410.13197v2.
    Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -22,7 +22,7 @@ import Mathlib.Analysis.Calculus.FDeriv.CompCLM
 
 Foundational differential operators, Laplace cascade operators, characteristic coordinates,
 finite-rank cascade representations, and local PDE solution predicates for O. V. Kaptsov,
-*Representation of Linear Waves in Inhomogeneous Media* (`arXiv:2410.13197v1`).
+*Representation of Linear Waves in Inhomogeneous Media* (`arXiv:2410.13197v2`).
 
 ## Main declarations
 
@@ -53,7 +53,7 @@ finite-rank cascade representations, and local PDE solution predicates for O. V.
 ## Source correspondence
 
 * `main.tex`,
-  `\label{cylindr}` (`arXiv:2410.13197v1`).
+  `\label{cylindr}` (`arXiv:2410.13197v2`).
 
 ## Formalization Notes
 

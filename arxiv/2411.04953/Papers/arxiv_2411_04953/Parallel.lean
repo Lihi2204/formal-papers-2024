@@ -421,8 +421,7 @@ theorem parallelList_cons {n : ℕ} (p : LayeredCircuit n × Finset (Fin n))
         (List.pairwise_cons.mp hdisj).2)
         (hsupp p List.mem_cons_self)
         (supportedOn_parallelList rest _ _)
-        (disjoint_supportUnion p.2 rest (List.pairwise_cons.mp hdisj).1) := by
-  rfl
+        (disjoint_supportUnion p.2 rest (List.pairwise_cons.mp hdisj).1) := by rfl
 
 theorem depth_parallelList_le {n : ℕ} (items : List (LayeredCircuit n × Finset (Fin n)))
     (hsupp : ∀ p ∈ items, p.1.SupportedOn p.2)
@@ -495,10 +494,11 @@ theorem size_parallelCopies {m N : ℕ} (C : LayeredCircuit m) (embs : List (Fin
     (hembs : embs.Pairwise fun e₁ e₂ => ∀ i j, e₁ i ≠ e₂ j) :
     (parallelCopies C embs hembs).size = embs.length * C.size := by
   rw [parallelCopies, size_parallelList]
+  have hsz : ∀ e : Fin m ↪ Fin N, (C.mapWires e).size = C.size := fun e => size_mapWires e C
   induction embs with
   | nil => simp
   | cons e rest ih =>
-    simp only [List.map_cons, List.sum_cons, size_mapWires, List.length_cons]
+    simp only [List.map_cons, List.sum_cons, hsz, List.length_cons]
     rw [ih (List.pairwise_cons.mp hembs).2]
     ring
 
@@ -529,7 +529,7 @@ theorem eval_parallelCopies_eq_seq {m N : ℕ} (C : LayeredCircuit m)
     (ψ : Qubits N) :
     (parallelCopies C embs hembs).eval ψ =
       (seq (embs.map fun e => C.mapWires e)).eval ψ := by
-  rw [eval_eq_unitaryEquiv, eval_eq_unitaryEquiv]
+  rw [eval_eq_unitaryEquiv (parallelCopies C embs hembs), eval_eq_unitaryEquiv]
   congr 1
   rw [parallelCopies, matrix_parallelList, matrix_eq, toCircuit_seq, List.flatMap_map,
     List.flatMap_map]
@@ -571,7 +571,7 @@ theorem hasMaj9_iff {B : Set (Σ k, Gate k)} :
     HasMaj9 B ↔
       ∃ (a : ℕ) (C : LayeredCircuit (10 + a)),
         C.IsOver B ∧ ExactImplements (thresholdGate 9 5) C :=
-  Iff.rfl
+  by rfl
 
 theorem hasCNOT_of_qncGates_subset {B : Set (Σ k, Gate k)} (hB : qncGates ⊆ B) : HasCNOT B :=
   ⟨LayeredCircuit.singleGate ⟨2, Gate.cnot, Function.Embedding.refl _⟩,
@@ -925,12 +925,12 @@ def swapTwoQubits {N : ℕ} (Cswap : LayeredCircuit 2) (p q : Fin N) (hpq : p �
 @[simp]
 theorem depth_swapTwoQubits {N : ℕ} (Cswap : LayeredCircuit 2) (p q : Fin N) (hpq : p ≠ q) :
     (swapTwoQubits Cswap p q hpq).depth = Cswap.depth := by
-  simp [swapTwoQubits]
+  rw [swapTwoQubits, LayeredCircuit.depth_mapWires _ Cswap]
 
 @[simp]
 theorem size_swapTwoQubits {N : ℕ} (Cswap : LayeredCircuit 2) (p q : Fin N) (hpq : p ≠ q) :
     (swapTwoQubits Cswap p q hpq).size = Cswap.size := by
-  simp [swapTwoQubits]
+  rw [swapTwoQubits, LayeredCircuit.size_mapWires _ Cswap]
 
 theorem isOver_swapTwoQubits {N : ℕ} {B : Set (Σ k, Gate k)} {Cswap : LayeredCircuit 2}
     (hC : Cswap.IsOver B) (p q : Fin N) (hpq : p ≠ q) :

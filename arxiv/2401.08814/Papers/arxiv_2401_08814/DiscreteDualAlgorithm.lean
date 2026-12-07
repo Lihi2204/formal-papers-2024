@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Uditnarayan Kouskiya, Amit Acharya,
    "Inviscid Burgers as a degenerate elliptic problem", arXiv:2401.08814,
-   https://arxiv.org/abs/2401.08814v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2401.08814v6. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,13 +24,13 @@ import Mathlib.Topology.Algebra.Polynomial
 # Space-Time Stage Marching, 2-Point Gauss Quadrature, and Discrete FEM Jacobians
 
 Formalizes the numerical algorithm and discrete FEM machinery from Sections 4.1–4.2 and 5.3 of
-Kouskiya and Acharya (`arXiv:2401.08814v1`) under standard Lean axioms (`propext`,
+Kouskiya and Acharya (`arXiv:2401.08814v6`) under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`): stage time-marching and truncation, 2-point Gauss–Legendre
 tensor quadrature with separable bicubic polynomial exactness, Gateaux Jacobians of the Burgers and
 Burgers–HJ weak residuals, finite-element assembly, Jacobian symmetry and negative
 semi-definiteness, active-DOF max-norm convergence, and Newton–Raphson step uniqueness.
 
-## Source correspondence (`main.tex`, `arXiv:2401.08814v1`)
+## Source correspondence (`main.tex`, `arXiv:2401.08814v6`)
 
 - `\label{sec:algorithm}`, ll. 441–576;
   `\label{sec:algo1}`, ll. 452–474,

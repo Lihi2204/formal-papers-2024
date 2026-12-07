@@ -1,8 +1,10 @@
-# Spherically Symmetric Einstein–Scalar-Field Equations (`arXiv:2404.19493v1`)
+# Spherically Symmetric Einstein–Scalar-Field Equations (`arXiv:2404.19493v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-Reference: Chuxiao Liu and Xiao Zhang, *Spherically symmetric Einstein-scalar-field equations for slowly particle-like decaying null infinity*, `sesf-lz241221-final.tex` (`arXiv:2404.19493v1`).
+Reference: Chuxiao Liu and Xiao Zhang, *Spherically symmetric Einstein-scalar-field equations for slowly particle-like decaying null infinity*, `sesf-lz241221-final.tex` (`arXiv:2404.19493v2`).
 
 ### Scale Dependence of the Decay Constant in Theorem 1.1
 
@@ -28,17 +30,17 @@ Reference: Chuxiao Liu and Xiao Zhang, *Spherically symmetric Einstein-scalar-fi
 - **Title**: *Spherically symmetric Einstein-scalar-field equations for slowly particle-like decaying null infinity*
 - **Author(s)**: Chuxiao Liu, Xiao Zhang
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2404.19493 (`arXiv:2404.19493v1`); arXiv gr-qc (2025)
+- **Source**: https://arxiv.org/abs/2404.19493 (`arXiv:2404.19493v2`); arXiv gr-qc (2025)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This formalization covers all definitions, constructions, intermediate lemmas, and main results of `sesf-lz241221-final.tex` (`arXiv:2404.19493v1`), placed strictly inside `namespace Papers.arxiv_2404_19493`:
+This formalization covers all definitions, constructions, intermediate lemmas, and main results of `sesf-lz241221-final.tex` (`arXiv:2404.19493v2`), placed strictly inside `namespace Papers.arxiv_2404_19493`:
 
 - **Canonical shared carriers**: Built on `Mathlib` alongside `TauCeti.Analysis.Calculus.ParametricIntegral` (parametric Leibniz differentiation), `PaperLib.Analysis.ODE.PeanoDissipative` (global Peano ODE existence), `PaperLib.MeasureTheory.Integral.MovingBoundaryLeibniz` (moving-boundary integral differentiation), and `PaperLib.Topology.CompactOpen.Ascoli` (sequential Arzelà–Ascoli).
-- **Statement discrepancy (detailed in `## Formalization Notes`)**: In Theorem 1.1 (lines 301–304 and proof lines 853–855), `arXiv:2404.19493v1` asserts that the decay constant `C` depends on `ε` alone; as formalized in `counterexample_decay_const_depends_on_scale` and `counterexample_deriv_decay_const_depends_on_scale`, `C` necessarily depends on both `ε` and the initial-data rescaling parameter `a > 0`. `theorem_1_1` proves the repaired sharp bound `C = max (a ^ ε) (max 1 a⁻¹) * x`.
+- **Statement discrepancy (detailed in `## Formalization Notes`)**: In Theorem 1.1 (lines 301–304 and proof lines 853–855), `arXiv:2404.19493v2` asserts that the decay constant `C` depends on `ε` alone; as formalized in `counterexample_decay_const_depends_on_scale` and `counterexample_deriv_decay_const_depends_on_scale`, `C` necessarily depends on both `ε` and the initial-data rescaling parameter `a > 0`. `theorem_1_1` proves the repaired sharp bound `C = max (a ^ ε) (max 1 a⁻¹) * x`.
 - **Non-vacuity**: `theorem_1_1_sample_witness` jointly instantiates all hypotheses and conclusions of `theorem_1_1` (including `1 / 2 < ε < 1`, `0 < initInfNorm ε h₀ < smallDataDelta ε`, and vanishing final Bondi mass) on the concrete `C¹` initial profile `sampleInitialData η r = η / (1 + r)²`.
 
 ## Module Map

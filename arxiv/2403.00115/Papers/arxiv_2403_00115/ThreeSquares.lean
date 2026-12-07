@@ -32,14 +32,14 @@ import Mathlib.Tactic.Ring
 Formalization of the three-squares lower and upper bounds in *PosSLP and Sum of Squares*
 (`arXiv:2403.00115`):
 
-- `exists_isThreeSoS_pair` (`lem:nn23sos`): for every `n : ℕ`, at least one of `n` or `n + 2`
+- `exists_isThreeSoS_pair` (Lemma 2.1): for every `n : ℕ`, at least one of `n` or `n + 2`
   is a sum of three integer squares.
-- `not_isThreeSoS_seven_mul_pow_four` (`lem:gen3sos`): for every `M > 0`, `7 * M ^ 4` is not
+- `not_isThreeSoS_seven_mul_pow_four` (Lemma 2.2): for every `M > 0`, `7 * M ^ 4` is not
   a sum of three integer squares.
-- `equSLP_reduces_threeSoSSLP` (`lem:3sosseqslphard`): `EquSLP ≤_P ThreeSoSSLP`.
-- `posSLP_mem_PWithOracle_threeSoSSLP` / `posSLP_turingReducible_threeSoSSLP` (`thm:3soshard`):
+- `equSLP_reduces_threeSoSSLP` (Lemma 2.3): `EquSLP ≤_P ThreeSoSSLP`.
+- `posSLP_mem_PWithOracle_threeSoSSLP` / `posSLP_turingReducible_threeSoSSLP` (Theorem 1.4):
   `PosSLP ∈ P^{ThreeSoSSLP}` (equivalently `PosSLP ≤^P_T ThreeSoSSLP`).
-- `threeSoSSLP_mem_PWithOracle_div2SLP_posSLP` (`thm:threesostodivslp`):
+- `threeSoSSLP_mem_PWithOracle_div2SLP_posSLP` (Theorem 1.6):
   `ThreeSoSSLP ∈ P^{{Div2SLP, PosSLP}}`.
 -/
 
@@ -51,7 +51,7 @@ open Cslib.Complexity IntSLP Turing.MultiTapeTM
 
 /-! ### Section 2.1: Lower Bound for `3SoSSLP` -/
 
-/-- **Lemma (`lem:nn23sos`)**: For every `n : ℕ`, at least one of `n` and `n + 2` is a sum of
+/-- **Lemma 2.1**: For every `n : ℕ`, at least one of `n` and `n + 2` is a sum of
 three integer squares. -/
 theorem exists_isThreeSoS_pair (n : ℕ) :
     IsThreeSoS (n : ℤ) ∨ IsThreeSoS ((n + 2 : ℕ) : ℤ) := by
@@ -87,7 +87,7 @@ theorem exists_isThreeSoS_pair (n : ℕ) :
         have h42 : 4 ∣ 2 := (Nat.dvd_add_right h4a).mp h4b
         omega
 
-/-- **Lemma (`lem:gen3sos`)**: For every strictly positive integer `M > 0`, `7 * M ^ 4` is not
+/-- **Lemma 2.2**: For every strictly positive integer `M > 0`, `7 * M ^ 4` is not
 a sum of three integer squares. -/
 theorem not_isThreeSoS_seven_mul_pow_four {M : ℤ} (hM : 0 < M) :
     ¬ IsThreeSoS (7 * M ^ 4) := by
@@ -142,7 +142,7 @@ theorem computableInPolyTime_equToThreeSoSGadget :
       (IntSLP.computableInPolyTime_sq.comp
         (IntSLP.computableInPolyTime_sq.comp IntSLP.computableInPolyTime_sq)))
 
-/-- **Lemma (`lem:3sosseqslphard`)**: `EquSLP ≤_P ThreeSoSSLP`. -/
+/-- **Lemma 2.3**: `EquSLP ≤_P ThreeSoSSLP`. -/
 theorem equSLP_reduces_threeSoSSLP :
     PolyTimeReducible encIntSLP encIntSLP EquSLP ThreeSoSSLP := by
   refine ⟨equToThreeSoSGadget, computableInPolyTime_equToThreeSoSGadget, fun P => ?_⟩
@@ -157,7 +157,7 @@ theorem equSLP_reduces_threeSoSSLP :
     have hM : 0 < P.eval ^ 2 := sq_pos_of_ne_zero hne
     exact not_isThreeSoS_seven_mul_pow_four hM h3
 
-/-- **Theorem (`thm:3soshard`)**: `PosSLP ∈ P^{ThreeSoSSLP}`. -/
+/-- **Theorem 1.4**: `PosSLP ∈ P^{ThreeSoSSLP}`. -/
 theorem posSLP_mem_PWithOracle_threeSoSSLP :
     PosSLP ∈ PWithOracle (encIntSLP '' ThreeSoSSLP) encIntSLP := by
   classical
@@ -241,12 +241,12 @@ theorem posSLP_mem_PWithOracle_threeSoSSLP :
     · have hnn := (isThreeSoS_iff (P.eval + 2)).mp hsos |>.1
       omega
 
-/-- **Theorem (`thm:3soshard`, Turing-reducibility form)**: `PosSLP ≤^P_T ThreeSoSSLP`. -/
+/-- **Theorem 1.4 (Turing-reducibility form)**: `PosSLP ≤^P_T ThreeSoSSLP`. -/
 theorem posSLP_turingReducible_threeSoSSLP :
     PolyTimeTuringReducible encIntSLP encIntSLP PosSLP ThreeSoSSLP :=
   posSLP_mem_PWithOracle_threeSoSSLP
 
-/-! ### Section 2.2: Upper Bound `3SoSSLP ∈ P^{{Div2SLP, PosSLP}}` (`thm:threesostodivslp`) -/
+/-! ### Section 2.2: Upper Bound `3SoSSLP ∈ P^{{Div2SLP, PosSLP}}` (Theorem 1.6) -/
 
 /-- Auxiliary binary-search oracle language matching `BinarySearch.search`'s query format
 `encPair encBits encNat (encIntSLP P, k)` for `(P, k) ∈ Div2SLP`. -/
@@ -333,7 +333,7 @@ private theorem div2SearchOracle_reduces_taggedUnion :
       simp only [valid, D, Decoder.decode_enc, beq_self_eq_true, Bool.and_self]
     exact ⟨fun h => absurd h hnot, fun h => absurd h hno⟩
 
-/-- **Theorem (`thm:threesostodivslp`)**: `ThreeSoSSLP ∈ P^{{Div2SLP, PosSLP}}`.
+/-- **Theorem 1.6**: `ThreeSoSSLP ∈ P^{{Div2SLP, PosSLP}}`.
 The combined oracle `{Div2SLP, PosSLP}` is represented canonically as
 `taggedUnion (encPair encIntSLP encNat '' Div2SLP) (encIntSLP '' PosSLP)`. -/
 theorem threeSoSSLP_mem_PWithOracle_div2SLP_posSLP :

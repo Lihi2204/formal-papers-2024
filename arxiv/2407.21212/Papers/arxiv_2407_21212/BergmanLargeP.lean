@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Iván Jiménez and Dragan Vukotić, "Non-normable spaces of analytic functions",
-arXiv:2407.21212 (v1), https://arxiv.org/abs/2407.21212v1. Original paper copyright (c) 2024 the
+arXiv:2407.21212 (v2), https://arxiv.org/abs/2407.21212v2. Original paper copyright (c) 2024 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -16,7 +16,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 Formalizes the first Bergman counterexample family in Section 3.2 of Iván Jiménez and Dragan
 Vukotić, *Non-normable spaces of analytic
-functions* (`arXiv:2407.21212v1`), proved under standard Lean axioms (`propext`,
+functions* (`arXiv:2407.21212v2`), proved under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`):
 
 * For `1 / 2 ≤ p < 1` and `ε ≤ 1` with `(1 - p) / p ≤ ε < 2 * (1 - p) / p`, the functions
@@ -50,7 +50,7 @@ functions* (`arXiv:2407.21212v1`), proved under standard Lean axioms (`propext`,
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2407.21212v1`, Section 3.2,
+Corresponds to `main.tex` (`arXiv:2407.21212v2`, Section 3.2,
 ):
 *  (Section 3.2):
   `Papers.arxiv_2407_21212.bergmanLargeF`, `Papers.arxiv_2407_21212.bergmanLargeG`,

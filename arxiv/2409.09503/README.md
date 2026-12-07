@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2409.09503v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete Lean 4 formalization of Choon-Lin Ho's paper *"A class of exactly solvable Convection-Diffusion-Reaction equations in similarity form with intrinsic supersymmetry"* (`arXiv:2409.09503v1`), proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 All compiled definitions, scaling reductions, coupled Schrödinger recastings, Darboux/SUSY shape-invariance hierarchies, radial harmonic oscillator results, and Section 5.3 benchmark solutions are formalized in `Papers.arxiv_2409_09503`. Four minor typographical discrepancies in the source LaTeX (listed in `## Formalization Notes`) are amended in the positive theorems and explicitly refuted by standard-Lean-axioms counterexamples in [`Errata.lean`](Papers/arxiv_2409_09503/Errata.lean).

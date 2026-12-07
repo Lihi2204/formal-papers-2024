@@ -1,5 +1,7 @@
 # The Second Moment of the Riemann Zeta Function at its Local Extrema
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Christopher Hughes, Solomon Lugmayer, and Andrew Pearce-Crump, *"The second moment of the Riemann zeta function at its local extrema"*, `arXiv:2411.05573v1` (2024; published in *Journal of the London Mathematical Society*, 2025, DOI: `10.1112/jlms.70250`).
 
 ## Source & Attribution

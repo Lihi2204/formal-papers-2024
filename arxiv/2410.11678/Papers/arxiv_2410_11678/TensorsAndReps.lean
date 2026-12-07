@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Erica Bertolini, Hyungrok Kim, "Strings as
-   Hyper-Fractons", arXiv:2410.11678 (v1), https://arxiv.org/abs/2410.11678, DOI:
+   Hyper-Fractons", arXiv:2410.11678 (v3), https://arxiv.org/abs/2410.11678, DOI:
    https://doi.org/10.1007/JHEP10(2025)058. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,7 +23,7 @@ public import TauCeti.RingTheory.MvPolynomial.Harmonic
 # Spatial Rotation Representations, Symmetric Tensors, and Traceless Harmonics
 
 This module formalizes the representation-theoretic and tensor-algebraic foundations of Section 1.1
-of Erica Bertolini and Hyungrok Kim, *"Strings as Hyper-Fractons"* (`arXiv:2410.11678v1`).
+of Erica Bertolini and Hyungrok Kim, *"Strings as Hyper-Fractons"* (`arXiv:2410.11678v3`).
 
 ## Main declarations
 
@@ -35,7 +35,7 @@ of Erica Bertolini and Hyungrok Kim, *"Strings as Hyper-Fractons"* (`arXiv:2410.
 * `Papers.arxiv_2410_11678.symTensor`, `altTensor`, `tracelessSymTensor`: totally symmetric,
   totally antisymmetric, and totally traceless totally symmetric $k$-tensors ($\square^{\vee k}$),
   together with the rank-2 and rank-3 symmetrization, antisymmetrization, and traceless
-  symmetrization projectors (`eqs. (1a)–(1f)`).
+  symmetrization projectors (`eqs. (3a)–(3f)`).
 * `Papers.arxiv_2410_11678.tensorToPoly` and `polyToSymTensor`: polynomial-tensor bridge
   connecting symmetric tensors to homogeneous polynomials and harmonic polynomials
   (`MvPolynomial.harmonicSubmodule (Fin d) ℝ k`).
@@ -52,7 +52,7 @@ of Erica Bertolini and Hyungrok Kim, *"Strings as Hyper-Fractons"* (`arXiv:2410.
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped TensorProduct BigOperators
 
@@ -73,7 +73,7 @@ noncomputable def trivialRep (d : ℕ) : Representation ℝ (SO d) ℝ :=
 
 /-- The defining $d$-dimensional vector representation $\square$ of $\mathrm{SO}(d)$
 acting on $\mathbb{R}^d$. -/
-noncomputable def definingRep (d : ℕ) : Representation ℝ (SO d) (Space d) where
+@[expose] noncomputable def definingRep (d : ℕ) : Representation ℝ (SO d) (Space d) where
   toFun g := (g.1 : Space d →L[ℝ] Space d).toLinearMap
   map_one' := by
     ext x
@@ -84,8 +84,8 @@ noncomputable def definingRep (d : ℕ) : Representation ℝ (SO d) (Space d) wh
 
 @[simp]
 theorem definingRep_apply (d : ℕ) (g : SO d) (x : Space d) :
-    definingRep d g x = (g.1 : Space d →L[ℝ] Space d) x :=
-  rfl
+    definingRep d g x = (g.1 : Space d →L[ℝ] Space d) x := by
+  unfold definingRep; rfl
 
 /-- The $k$-th symmetric tensor power representation $\square^{\odot k}$ of
 $\mathrm{SO}(d)$. -/
@@ -103,7 +103,7 @@ noncomputable def extPowerRep (d k : ℕ) : Representation ℝ (SO d) (⋀[ℝ]^
 abbrev Tensor (d k : ℕ) : Type := (Fin k → Fin d) → ℝ
 
 /-- Totally symmetric rank-$k$ tensors on $\mathbb{R}^d$. -/
-def symTensor (d k : ℕ) : Submodule ℝ (Tensor d k) where
+@[expose] def symTensor (d k : ℕ) : Submodule ℝ (Tensor d k) where
   carrier := {T | ∀ σ : Equiv.Perm (Fin k), ∀ idx, T (idx ∘ σ) = T idx}
   zero_mem' _ _ := rfl
   add_mem' h₁ h₂ σ idx := by simp [h₁ σ idx, h₂ σ idx]
@@ -115,7 +115,7 @@ theorem mem_symTensor_iff {d k : ℕ} {T : Tensor d k} :
   Iff.rfl
 
 /-- Totally antisymmetric rank-$k$ tensors on $\mathbb{R}^d$. -/
-def altTensor (d k : ℕ) : Submodule ℝ (Tensor d k) where
+@[expose] def altTensor (d k : ℕ) : Submodule ℝ (Tensor d k) where
   carrier :=
     {T | ∀ σ : Equiv.Perm (Fin k), ∀ idx,
       T (idx ∘ σ) = ((Equiv.Perm.sign σ : ℤ) : ℝ) * T idx}
@@ -145,8 +145,8 @@ noncomputable def symmetrize {d k : ℕ} : Tensor d k →ₗ[ℝ] Tensor d k whe
     ring
 
 theorem symmetrize_apply {d k : ℕ} (T : Tensor d k) (idx : Fin k → Fin d) :
-    symmetrize T idx = ((Nat.factorial k : ℝ))⁻¹ * ∑ σ : Equiv.Perm (Fin k), T (idx ∘ σ) :=
-  rfl
+    symmetrize T idx = ((Nat.factorial k : ℝ))⁻¹ * ∑ σ : Equiv.Perm (Fin k), T (idx ∘ σ) := by
+  unfold symmetrize; rfl
 
 /-- `symmetrize T` is always totally symmetric. -/
 theorem symmetrize_mem_symTensor {d k : ℕ} (T : Tensor d k) :
@@ -169,7 +169,7 @@ theorem symmetrize_eq_self {d k : ℕ} {T : Tensor d k} (hT : T ∈ symTensor d 
   rw [hsum, inv_mul_cancel_left₀ hfac]
 
 /-- Rank-2 normalized symmetrization matches $X^{(ij)} = \frac{1}{2}(X^{ij} + X^{ji})$
-(`eq. (1a)`). -/
+(`eq. (3a)`). -/
 theorem symmetrize_rank2 (d : ℕ) (T : Tensor d 2) (i j : Fin d) :
     symmetrize T ![i, j] = (1 / 2 : ℝ) * (T ![i, j] + T ![j, i]) := by
   have huniv : (Finset.univ : Finset (Equiv.Perm (Fin 2))) = {1, Equiv.swap 0 1} := by
@@ -204,8 +204,8 @@ noncomputable def antisymmetrize {d k : ℕ} : Tensor d k →ₗ[ℝ] Tensor d k
 theorem antisymmetrize_apply {d k : ℕ} (T : Tensor d k) (idx : Fin k → Fin d) :
     antisymmetrize T idx =
       ((Nat.factorial k : ℝ))⁻¹ *
-        ∑ σ : Equiv.Perm (Fin k), ((Equiv.Perm.sign σ : ℤ) : ℝ) * T (idx ∘ σ) :=
-  rfl
+        ∑ σ : Equiv.Perm (Fin k), ((Equiv.Perm.sign σ : ℤ) : ℝ) * T (idx ∘ σ) := by
+  unfold antisymmetrize; rfl
 
 /-- `antisymmetrize T` is always totally antisymmetric. -/
 theorem antisymmetrize_mem_altTensor {d k : ℕ} (T : Tensor d k) :
@@ -238,7 +238,7 @@ theorem antisymmetrize_mem_altTensor {d k : ℕ} (T : Tensor d k) :
   rw [hsign, ← mul_assoc, hsq, one_mul]
   rfl
 
-/-- Unnormalized rank-2 antisymmetrization $X^{[ij]} = X^{ij} - X^{ji}$ (`eq. (1b)`). -/
+/-- Unnormalized rank-2 antisymmetrization $X^{[ij]} = X^{ij} - X^{ji}$ (`eq. (3b)`). -/
 def antisymmetrize2 (d : ℕ) : Tensor d 2 →ₗ[ℝ] Tensor d 2 where
   toFun T idx := T idx - T (idx ∘ Equiv.swap 0 1)
   map_add' T₁ T₂ := by ext idx; simp; ring
@@ -252,18 +252,18 @@ theorem antisymmetrize2_apply (d : ℕ) (T : Tensor d 2) (i j : Fin d) :
 
 /-- Metric trace contraction $\mathrm{tr}(T)_{i_1 \dots i_k} =
 \sum_{a} T_{a, a, i_1, \dots, i_k}$ with respect to the Euclidean Kronecker delta $\delta_{ab}$. -/
-def traceContract {d k : ℕ} : Tensor d (k + 2) →ₗ[ℝ] Tensor d k where
+@[expose] def traceContract {d k : ℕ} : Tensor d (k + 2) →ₗ[ℝ] Tensor d k where
   toFun T idx := ∑ a : Fin d, T (Fin.cons a (Fin.cons a idx))
   map_add' T₁ T₂ := by ext idx; simp [Finset.sum_add_distrib]
   map_smul' c T := by ext idx; simp [Finset.mul_sum]
 
 theorem traceContract_apply {d k : ℕ} (T : Tensor d (k + 2)) (idx : Fin k → Fin d) :
-    traceContract T idx = ∑ a : Fin d, T (Fin.cons a (Fin.cons a idx)) :=
-  rfl
+    traceContract T idx = ∑ a : Fin d, T (Fin.cons a (Fin.cons a idx)) := by
+  unfold traceContract; rfl
 
 /-- Totally symmetric, totally traceless rank-$k$ tensors $\square^{\vee k}$ on $\mathbb{R}^d$.
 For $k \le 1$ every symmetric tensor is traceless; for $k = m + 2$, `traceContract T = 0`. -/
-def tracelessSymTensor (d : ℕ) : (k : ℕ) → Submodule ℝ (Tensor d k)
+@[expose] def tracelessSymTensor (d : ℕ) : (k : ℕ) → Submodule ℝ (Tensor d k)
   | 0 => symTensor d 0
   | 1 => symTensor d 1
   | m + 2 => symTensor d (m + 2) ⊓ LinearMap.ker (traceContract (d := d) (k := m))
@@ -280,7 +280,7 @@ theorem mem_tracelessSymTensor_add_two_iff {d m : ℕ} {T : Tensor d (m + 2)} :
   Iff.rfl
 
 /-- Rank-2 traceless symmetric projection $X^{\langle ij \rangle} = X^{(ij)} -
-\frac{1}{d} X^{kl}\delta_{kl}\delta^{ij}$ (`eq. (1c)`). -/
+\frac{1}{d} X^{kl}\delta_{kl}\delta^{ij}$ (`eq. (3c)`). -/
 noncomputable def tracelessSym2 (d : ℕ) : Tensor d 2 →ₗ[ℝ] Tensor d 2 where
   toFun T idx :=
     symmetrize T idx -
@@ -301,8 +301,8 @@ noncomputable def tracelessSym2 (d : ℕ) : Tensor d 2 →ₗ[ℝ] Tensor d 2 wh
 
 theorem tracelessSym2_apply (d : ℕ) (T : Tensor d 2) (i j : Fin d) :
     tracelessSym2 d T ![i, j] =
-      symmetrize T ![i, j] - (if i = j then ((d : ℝ))⁻¹ * ∑ a : Fin d, T ![a, a] else 0) :=
-  rfl
+      symmetrize T ![i, j] - (if i = j then ((d : ℝ))⁻¹ * ∑ a : Fin d, T ![a, a] else 0) := by
+  unfold tracelessSym2; rfl
 
 /-- For $d \ge 1$, `tracelessSym2 d T` is symmetric and traceless (`tracelessSymTensor d 2`). -/
 theorem tracelessSym2_mem {d : ℕ} [NeZero d] (T : Tensor d 2) :
@@ -338,7 +338,7 @@ theorem tracelessSym2_mem {d : ℕ} [NeZero d] (T : Tensor d 2) :
 
 /-- Rank-3 traceless symmetric projection $X^{\langle ijk \rangle} = X^{(ijk)} -
 \frac{\delta_{lm}}{d+2}(\delta^{ij} X^{(klm)} + \delta^{jk} X^{(ilm)} + \delta^{ki} X^{(jlm)})$
-(`eq. (1f)`). -/
+(`eq. (3f)`). -/
 noncomputable def tracelessSym3 (d : ℕ) : Tensor d 3 →ₗ[ℝ] Tensor d 3 where
   toFun T idx :=
     symmetrize T idx -
@@ -365,8 +365,8 @@ theorem tracelessSym3_apply (d : ℕ) (T : Tensor d 3) (i j k : Fin d) :
         (((d : ℝ) + 2)⁻¹ *
           ((if i = j then ∑ l : Fin d, symmetrize T ![k, l, l] else 0) +
            (if j = k then ∑ l : Fin d, symmetrize T ![i, l, l] else 0) +
-           (if k = i then ∑ l : Fin d, symmetrize T ![j, l, l] else 0))) :=
-  rfl
+           (if k = i then ∑ l : Fin d, symmetrize T ![j, l, l] else 0))) := by
+  unfold tracelessSym3; rfl
 
 private lemma sum_ite_eq_val {d : ℕ} (j : Fin d) (f : Fin d → ℝ) :
     ∑ a : Fin d, (if a = j then f a else 0) = f j := by
@@ -496,7 +496,7 @@ private lemma sum_perm_three (f : Equiv.Perm (Fin 3) → ℝ) :
     not_false_eq_true, Finset.sum_insert, Finset.sum_singleton]
   ring
 
-/-- Rank-3 normalized symmetrization (`eq. (1d)`). -/
+/-- Rank-3 normalized symmetrization (`eq. (3d)`). -/
 theorem symmetrize_rank3 (d : ℕ) (T : Tensor d 3) (i j k : Fin d) :
     symmetrize T ![i, j, k] =
       (1 / 6 : ℝ) *
@@ -518,7 +518,7 @@ theorem symmetrize_rank3 (d : ℕ) (T : Tensor d 3) (i j k : Fin d) :
   rw [e1, e2, e3, e4, e5, e6]
   norm_num [Nat.factorial]
 
-/-- Rank-3 normalized antisymmetrization (`eq. (1e)`). -/
+/-- Rank-3 normalized antisymmetrization (`eq. (3e)`). -/
 theorem antisymmetrize_rank3 (d : ℕ) (T : Tensor d 3) (i j k : Fin d) :
     antisymmetrize T ![i, j, k] =
       (1 / 6 : ℝ) *
@@ -558,8 +558,8 @@ noncomputable def tensorToPoly {d k : ℕ} : Tensor d k →ₗ[ℝ] MvPolynomial
   map_smul' c T := by simp [mul_smul, Finset.smul_sum]
 
 theorem tensorToPoly_apply {d k : ℕ} (T : Tensor d k) :
-    tensorToPoly T = ∑ idx : Fin k → Fin d, T idx • ∏ r : Fin k, MvPolynomial.X (idx r) :=
-  rfl
+    tensorToPoly T = ∑ idx : Fin k → Fin d, T idx • ∏ r : Fin k, MvPolynomial.X (idx r) := by
+  unfold tensorToPoly; rfl
 
 /-- `tensorToPoly T` is homogeneous of degree `k`. -/
 theorem tensorToPoly_isHomogeneous {d k : ℕ} (T : Tensor d k) :
@@ -632,8 +632,8 @@ noncomputable def polyToSymTensor {d k : ℕ} : MvPolynomial (Fin d) ℝ →ₗ[
 theorem polyToSymTensor_apply {d k : ℕ} (p : MvPolynomial (Fin d) ℝ) (idx : Fin k → Fin d) :
     polyToSymTensor p idx =
       ((Nat.factorial k : ℝ))⁻¹ *
-        MvPolynomial.eval 0 ((List.ofFn idx).foldr (fun i q ↦ MvPolynomial.pderiv i q) p) :=
-  rfl
+        MvPolynomial.eval 0 ((List.ofFn idx).foldr (fun i q ↦ MvPolynomial.pderiv i q) p) := by
+  unfold polyToSymTensor; rfl
 
 private lemma foldr_pderiv_perm {d : ℕ} {l₁ l₂ : List (Fin d)} (h : l₁.Perm l₂)
     (p : MvPolynomial (Fin d) ℝ) :
@@ -994,7 +994,7 @@ theorem laplacian_tensorToPoly {d m : ℕ} {T : Tensor d (m + 2)} (hT : T ∈ sy
 
 /-- Canonical linear isomorphism between totally traceless symmetric rank-`k` tensors
 $\square^{\vee k}$ and harmonic homogeneous polynomials of degree `k`. -/
-noncomputable def tracelessSymHarmonicEquiv (d k : ℕ) :
+@[expose] noncomputable def tracelessSymHarmonicEquiv (d k : ℕ) :
     tracelessSymTensor d k ≃ₗ[ℝ] MvPolynomial.harmonicSubmodule (Fin d) ℝ k where
   toFun T :=
     ⟨tensorToPoly T.1, by

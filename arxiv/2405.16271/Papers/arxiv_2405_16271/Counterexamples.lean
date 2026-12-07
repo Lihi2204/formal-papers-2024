@@ -11,27 +11,33 @@ module
 -/
 
 public import Mathlib.Algebra.Ring.Rat
+public import Mathlib.Data.ZMod.Defs
 public import Papers.arxiv_2405_16271.Defs
 
 import Mathlib.Algebra.DualNumber
 import Mathlib.Algebra.MvPolynomial.CommRing
 import Mathlib.Algebra.MvPolynomial.Eval
 import Mathlib.Algebra.MvPolynomial.PDeriv
+import Mathlib.Data.ZMod.Basic
 import Mathlib.RingTheory.Ideal.Quotient.Operations
 import TauCeti.Algebra.Lie.Derivation.Quotient
 
 /-!
-# Sharpness Counterexamples for Single-Element and Two-Element Closed Products
+# Sharpness Counterexamples for Pair Transfer, Single-Element, and Two-Element Closed Products
 
-This module provides characteristic-zero (`ℚ`-algebra) commutative-algebra counterexamples
-establishing the necessity of the repaired hypotheses in the closed-product criteria from
-Sections 4.3 and 5.1 of Levin and Zuevsky, *The hierarchies of identities and closed products for
-multiple complexes* (`arXiv:2405.16271`). All derivations are constructed directly via
+This module provides commutative-algebra counterexamples establishing the necessity of the
+repaired hypotheses in the pair-transfer deduction from Section 3.1 (`2`-torsion-freeness /
+characteristic-`2` sharpness) and the closed-product criteria from Sections 4.3 and 5.1 of Levin
+and Zuevsky, *The hierarchies of identities and closed products for multiple complexes*
+(`arXiv:2405.16271`). All derivations are constructed directly via
 `TauCeti.derivationEquivDerivationLieAlgebra` and `TauCeti.derivationQuotientHom`, and every
 counterexample satisfies all standing finite-order and distributed-power hypotheses.
 
 ## Main declarations
 
+* `Papers.arxiv_2405_16271.exists_counterexample_vanishesPair_deriv_charTwo`:
+  Section 3.1 (`identZ.tex`, lines 2205–2207): `(φ, ψ) ∈ I(2)` and `D^2 φ = D^2 ψ = 0` fail to
+  imply `(D φ, D ψ) ∈ I(2)` in characteristic `2` (`ZMod 2`) without `2`-torsion-freeness.
 * `Papers.arxiv_2405_16271.exists_counterexample_block_self_pair_card_one`:
   Section 4.3, Case 1, Condition 2 (`identZ.tex`, lines 2998–3037): `d^{p_s + 1} φ, d^{p_s} φ ∈
   I(2)` fails to force `d`-closedness when `q_s = 1`.
@@ -90,8 +96,8 @@ private lemma map_eq_zero_of_mem_ideal_span {P Q : Type*} [CommRing P] [CommRing
     (fun u v _ _ hu hv ↦ by rw [map_add, hu, hv, add_zero])
     (fun r u _ hu ↦ by rw [smul_eq_mul, map_mul, hu, mul_zero]) hx
 
-private lemma coeff_eq_zero_of_mem_ideal_span {σ : Type*} {P : (σ →₀ ℕ) → Prop}
-    (hdown : ∀ m₁ m₂, P (m₁ + m₂) → P m₂) {S : Set (MvPolynomial σ ℚ)}
+private lemma coeff_eq_zero_of_mem_ideal_span {K σ : Type*} [CommRing K] {P : (σ →₀ ℕ) → Prop}
+    (hdown : ∀ m₁ m₂, P (m₁ + m₂) → P m₂) {S : Set (MvPolynomial σ K)}
     (hS : ∀ g ∈ S, ∀ m, P m → g.coeff m = 0) :
     ∀ f ∈ Ideal.span S, ∀ m, P m → f.coeff m = 0 := by
   classical
@@ -104,10 +110,10 @@ private lemma coeff_eq_zero_of_mem_ideal_span {σ : Type*} {P : (σ →₀ ℕ) 
   refine Finset.sum_eq_zero fun ab hab ↦ ?_
   rw [hu ab.2 (hdown ab.1 ab.2 (Finset.mem_antidiagonal.mp hab ▸ hm)), mul_zero]
 
-private lemma mk_ne_zero_of_monomial_pred {σ : Type*} {P : (σ →₀ ℕ) → Prop}
-    (hdown : ∀ m₁ m₂, P (m₁ + m₂) → P m₂) {S : Set (MvPolynomial σ ℚ)}
+private lemma mk_ne_zero_of_monomial_pred {K σ : Type*} [CommRing K] {P : (σ →₀ ℕ) → Prop}
+    (hdown : ∀ m₁ m₂, P (m₁ + m₂) → P m₂) {S : Set (MvPolynomial σ K)}
     (hS : ∀ g ∈ S, ∀ m, P m → g.coeff m = 0)
-    {f : MvPolynomial σ ℚ} {m : σ →₀ ℕ} (hm : P m) (hcoeff : f.coeff m ≠ 0) :
+    {f : MvPolynomial σ K} {m : σ →₀ ℕ} (hm : P m) (hcoeff : f.coeff m ≠ 0) :
     Ideal.Quotient.mk (Ideal.span S) f ≠ 0 := fun h0 ↦
   hcoeff (coeff_eq_zero_of_mem_ideal_span hdown hS f (Ideal.Quotient.eq_zero_iff_mem.mp h0) m hm)
 
@@ -136,16 +142,202 @@ private lemma isClosedCompletion_pair_univ {R B : Type*} [CommRing R] [Ring B] [
   isClosedCompletion_of_forall_compl_eq_zero fun j hj ↦
     absurd (by fin_cases j <;> simp : j ∈ ({0, 1} : Finset (Fin 2))) (Finset.mem_compl.mp hj)
 
-private lemma coeff_X_pow_mul_X_pow {σ : Type*} [DecidableEq σ] (m : σ →₀ ℕ) (i j : σ) (a b : ℕ) :
-    (MvPolynomial.X i ^ a * MvPolynomial.X j ^ b : MvPolynomial σ ℚ).coeff m =
+private lemma coeff_X_pow_mul_X_pow {K σ : Type*} [CommRing K] [DecidableEq σ] (m : σ →₀ ℕ)
+    (i j : σ) (a b : ℕ) :
+    (MvPolynomial.X i ^ a * MvPolynomial.X j ^ b : MvPolynomial σ K).coeff m =
       if Finsupp.single i a + Finsupp.single j b = m then 1 else 0 := by
   rw [MvPolynomial.X_pow_eq_monomial, MvPolynomial.X_pow_eq_monomial,
     MvPolynomial.monomial_mul_monomial, one_mul, MvPolynomial.coeff_monomial]
 
-private lemma coeff_X_mul_X {σ : Type*} [DecidableEq σ] (m : σ →₀ ℕ) (i j : σ) :
-    (MvPolynomial.X i * MvPolynomial.X j : MvPolynomial σ ℚ).coeff m =
+private lemma coeff_X_mul_X {K σ : Type*} [CommRing K] [DecidableEq σ] (m : σ →₀ ℕ) (i j : σ) :
+    (MvPolynomial.X i * MvPolynomial.X j : MvPolynomial σ K).coeff m =
       if Finsupp.single i 1 + Finsupp.single j 1 = m then 1 else 0 := by
   simpa using coeff_X_pow_mul_X_pow m i j 1 1
+
+/-- Counterexample for Section 3.1 (`identZ.tex`, lines 2205–2207): without `2`-torsion-freeness,
+`VanishesPair` is not preserved under a derivation `D` satisfying `D^2 = 0`. In characteristic `2`
+(`ZMod 2`), there exists a commutative algebra `A` with derivation `D` satisfying `D^2 = 0`
+globally, `(φ, ψ) ∈ I(2)`, and distributed maximal power `2` on `φ`, `ψ`, `D φ`, and `D ψ`, yet
+`(D φ) · (D ψ) ≠ 0`, so `¬ VanishesPair (ZMod 2) (D φ) (D ψ)`. -/
+theorem exists_counterexample_vanishesPair_deriv_charTwo :
+    ∃ (A : Type) (_ : CommRing A) (_ : Algebra (ZMod 2) A)
+      (D : TauCeti.derivationLieAlgebra (ZMod 2) A) (φ ψ : A),
+      (∀ x : A, ((D : Module.End (ZMod 2) A) ^ 2) x = 0) ∧
+      HasMaxDiffOrder D φ 2 ∧
+      HasMaxDiffOrder D ψ 2 ∧
+      (D : Module.End (ZMod 2) A) φ ≠ 0 ∧
+      (D : Module.End (ZMod 2) A) ψ ≠ 0 ∧
+      HasDistributedMaxPower (ZMod 2) φ 2 ∧
+      HasDistributedMaxPower (ZMod 2) ψ 2 ∧
+      HasDistributedMaxPower (ZMod 2) ((D : Module.End (ZMod 2) A) φ) 2 ∧
+      HasDistributedMaxPower (ZMod 2) ((D : Module.End (ZMod 2) A) ψ) 2 ∧
+      IsDistributedIdeal (ZMod 2) 2 {φ, ψ} ∧
+      VanishesPair (ZMod 2) φ ψ ∧
+      multiProd (ZMod 2) 2 ![(D : Module.End (ZMod 2) A) φ, (D : Module.End (ZMod 2) A) ψ] ≠ 0 ∧
+      ¬ VanishesPair (ZMod 2) ((D : Module.End (ZMod 2) A) φ) ((D : Module.End (ZMod 2) A) ψ) := by
+  let P := MvPolynomial (Fin 4) (ZMod 2)
+  let x₀ : P := MvPolynomial.X 0
+  let x₁ : P := MvPolynomial.X 1
+  let x₂ : P := MvPolynomial.X 2
+  let x₃ : P := MvPolynomial.X 3
+  let gens : Set P :=
+    {x₀ * x₀, x₀ * x₁, x₁ * x₁, x₂ * x₂, x₃ * x₃, x₀ * x₂, x₁ * x₃, x₀ * x₃ + x₁ * x₂}
+  let I : Ideal P := Ideal.span gens
+  let Da : TauCeti.derivationLieAlgebra (ZMod 2) P :=
+    TauCeti.derivationEquivDerivationLieAlgebra
+      (x₂ • MvPolynomial.pderiv (0 : Fin 4) + x₃ • MvPolynomial.pderiv (1 : Fin 4))
+  have hDa_apply : ∀ f : P,
+      (Da : Module.End (ZMod 2) P) f =
+        x₂ * MvPolynomial.pderiv 0 f + x₃ * MvPolynomial.pderiv 1 f :=
+    fun f ↦ by simp [Da, TauCeti.derivationEquivDerivationLieAlgebra_apply]
+  have hDa_x0 : (Da : Module.End (ZMod 2) P) x₀ = x₂ := by
+    simp [hDa_apply, x₀, MvPolynomial.pderiv_X]
+  have hDa_x1 : (Da : Module.End (ZMod 2) P) x₁ = x₃ := by
+    simp [hDa_apply, x₁, MvPolynomial.pderiv_X]
+  have hDa_x2 : (Da : Module.End (ZMod 2) P) x₂ = 0 := by
+    simp [hDa_apply, x₂, MvPolynomial.pderiv_X]
+  have hDa_x3 : (Da : Module.End (ZMod 2) P) x₃ = 0 := by
+    simp [hDa_apply, x₃, MvPolynomial.pderiv_X]
+  have htwo_P : ∀ p : P, p + p = 0 := fun p ↦ by
+    have h2 : (2 : ZMod 2) = 0 := by decide
+    calc
+      p + p = (2 : ZMod 2) • p := (two_smul (ZMod 2) p).symm
+      _ = 0 := by rw [h2, zero_smul]
+  have hDa_I : Da ∈ TauCeti.stableDerivations (ZMod 2) (I.restrictScalars (ZMod 2)) := by
+    refine mem_stableDerivations_ideal_span Da fun g hg ↦ ?_
+    rcases hg with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · rw [TauCeti.derivationLieAlgebra.leibniz, hDa_x0, mul_comm x₀ x₂, htwo_P]
+      exact I.zero_mem
+    · rw [TauCeti.derivationLieAlgebra.leibniz, hDa_x0, hDa_x1, add_comm (x₂ * x₁), mul_comm x₂ x₁]
+      exact Ideal.subset_span (by simp [gens])
+    · rw [TauCeti.derivationLieAlgebra.leibniz, hDa_x1, mul_comm x₁ x₃, htwo_P]
+      exact I.zero_mem
+    · simp [TauCeti.derivationLieAlgebra.leibniz, hDa_x2]
+    · simp [TauCeti.derivationLieAlgebra.leibniz, hDa_x3]
+    · rw [TauCeti.derivationLieAlgebra.leibniz, hDa_x0, hDa_x2, mul_zero, add_zero]
+      exact Ideal.subset_span (by simp [gens])
+    · rw [TauCeti.derivationLieAlgebra.leibniz, hDa_x1, hDa_x3, mul_zero, add_zero]
+      exact Ideal.subset_span (by simp [gens])
+    · rw [map_add, TauCeti.derivationLieAlgebra.leibniz, TauCeti.derivationLieAlgebra.leibniz,
+        hDa_x0, hDa_x3, hDa_x1, hDa_x2, mul_zero, add_zero, mul_zero, add_zero, mul_comm x₃ x₂,
+        htwo_P]
+      exact I.zero_mem
+  let D : TauCeti.derivationLieAlgebra (ZMod 2) (P ⧸ I) :=
+    TauCeti.derivationQuotientHom (ZMod 2) I ⟨Da, hDa_I⟩
+  have hD_mk : ∀ f : P, (D : Module.End (ZMod 2) (P ⧸ I)) (Ideal.Quotient.mk I f) =
+      Ideal.Quotient.mk I ((Da : Module.End (ZMod 2) P) f) :=
+    TauCeti.derivationQuotientHom_apply_mk (ZMod 2) I ⟨Da, hDa_I⟩
+  have hD2 : ∀ z : P ⧸ I, ((D : Module.End (ZMod 2) (P ⧸ I)) ^ 2) z = 0 := by
+    intro z; obtain ⟨f, rfl⟩ := Ideal.Quotient.mk_surjective z
+    rw [pow_two, mul_apply_eq_comp, hD_mk, hD_mk]
+    refine Ideal.Quotient.eq_zero_iff_mem.mpr ?_
+    have hstep : (Da : Module.End (ZMod 2) P) ((Da : Module.End (ZMod 2) P) f) =
+        (x₂ * x₂) * MvPolynomial.pderiv 0 (MvPolynomial.pderiv 0 f) +
+        (x₃ * x₃) * MvPolynomial.pderiv 1 (MvPolynomial.pderiv 1 f) := by
+      have hcomm : MvPolynomial.pderiv (1 : Fin 4) (MvPolynomial.pderiv (0 : Fin 4) f) =
+          MvPolynomial.pderiv 0 (MvPolynomial.pderiv 1 f) :=
+        MvPolynomial.pderiv_comm 1 0 f
+      rw [hDa_apply f, map_add, TauCeti.derivationLieAlgebra.leibniz,
+        TauCeti.derivationLieAlgebra.leibniz, hDa_x2, hDa_x3, zero_mul, zero_mul, zero_add,
+        zero_add, hDa_apply, hDa_apply, hcomm]
+      have hcross :
+          x₂ * (x₃ * MvPolynomial.pderiv 0 (MvPolynomial.pderiv 1 f)) +
+            x₃ * (x₂ * MvPolynomial.pderiv 0 (MvPolynomial.pderiv 1 f)) = 0 := by
+        rw [← mul_assoc, ← mul_assoc, mul_comm x₃ x₂, htwo_P]
+      calc
+        x₂ * (x₂ * MvPolynomial.pderiv 0 (MvPolynomial.pderiv 0 f) +
+            x₃ * MvPolynomial.pderiv 0 (MvPolynomial.pderiv 1 f)) +
+          x₃ * (x₂ * MvPolynomial.pderiv 0 (MvPolynomial.pderiv 1 f) +
+            x₃ * MvPolynomial.pderiv 1 (MvPolynomial.pderiv 1 f))
+          = ((x₂ * x₂) * MvPolynomial.pderiv 0 (MvPolynomial.pderiv 0 f) +
+              (x₃ * x₃) * MvPolynomial.pderiv 1 (MvPolynomial.pderiv 1 f)) +
+            (x₂ * (x₃ * MvPolynomial.pderiv 0 (MvPolynomial.pderiv 1 f)) +
+              x₃ * (x₂ * MvPolynomial.pderiv 0 (MvPolynomial.pderiv 1 f))) := by ring
+        _ = (x₂ * x₂) * MvPolynomial.pderiv 0 (MvPolynomial.pderiv 0 f) +
+              (x₃ * x₃) * MvPolynomial.pderiv 1 (MvPolynomial.pderiv 1 f) := by
+            rw [hcross, add_zero]
+    rw [hstep]
+    exact I.add_mem (I.mul_mem_right _ (Ideal.subset_span (by simp [gens])))
+      (I.mul_mem_right _ (Ideal.subset_span (by simp [gens])))
+  let Q : (Fin 4 →₀ ℕ) → Prop := fun m ↦ m 0 = 0 ∧ m 1 = 0 ∧ m 2 ≤ 1 ∧ m 3 ≤ 1
+  have hQ_down : ∀ m₁ m₂, Q (m₁ + m₂) → Q m₂ := fun m₁ m₂ h ↦
+    ⟨Nat.eq_zero_of_add_eq_zero_left h.1, Nat.eq_zero_of_add_eq_zero_left h.2.1,
+      le_trans (Nat.le_add_left _ _) h.2.2.1, le_trans (Nat.le_add_left _ _) h.2.2.2⟩
+  have hQ_gens : ∀ g ∈ gens, ∀ m, Q m → g.coeff m = 0 := by
+    intro g hg m hm
+    rcases hg with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · rw [coeff_X_mul_X]; split_ifs with h
+      · have h0 := congrArg (· 0) h; simp [hm.1] at h0
+      · rfl
+    · rw [coeff_X_mul_X]; split_ifs with h
+      · have h0 := congrArg (· 0) h; simp [hm.1] at h0
+      · rfl
+    · rw [coeff_X_mul_X]; split_ifs with h
+      · have h1 := congrArg (· 1) h; simp [hm.2.1] at h1
+      · rfl
+    · rw [coeff_X_mul_X]; split_ifs with h
+      · have h2 := congrArg (· 2) h; simp at h2; omega
+      · rfl
+    · rw [coeff_X_mul_X]; split_ifs with h
+      · have h3 := congrArg (· 3) h; simp at h3; omega
+      · rfl
+    · rw [coeff_X_mul_X]; split_ifs with h
+      · have h0 := congrArg (· 0) h; simp [hm.1] at h0
+      · rfl
+    · rw [coeff_X_mul_X]; split_ifs with h
+      · have h1 := congrArg (· 1) h; simp [hm.2.1] at h1
+      · rfl
+    · rw [AddMonoidAlgebra.coeff_add, Finsupp.add_apply, coeff_X_mul_X, coeff_X_mul_X]
+      have h₁ : ¬ (Finsupp.single (0 : Fin 4) 1 + Finsupp.single 3 1 = m) := fun h ↦ by
+        have h0 := congrArg (· 0) h; simp [hm.1] at h0
+      have h₂ : ¬ (Finsupp.single (1 : Fin 4) 1 + Finsupp.single 2 1 = m) := fun h ↦ by
+        have h1 := congrArg (· 1) h; simp [hm.2.1] at h1
+      simp [h₁, h₂]
+  let m₂₃ : Fin 4 →₀ ℕ := Finsupp.single 2 1 + Finsupp.single 3 1
+  have hmk23_ne : Ideal.Quotient.mk I (x₂ * x₃) ≠ 0 :=
+    mk_ne_zero_of_monomial_pred hQ_down hQ_gens (m := m₂₃)
+      (by simp [Q, m₂₃]) (by rw [coeff_X_mul_X]; simp [m₂₃])
+  have hmk_zero : ∀ g ∈ gens, Ideal.Quotient.mk I g = 0 := fun g hg ↦
+    Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span hg)
+  have hD0 :
+      (D : Module.End (ZMod 2) (P ⧸ I)) (Ideal.Quotient.mk I x₀) = Ideal.Quotient.mk I x₂ := by
+    rw [hD_mk, hDa_x0]
+  have hD1 :
+      (D : Module.End (ZMod 2) (P ⧸ I)) (Ideal.Quotient.mk I x₁) = Ideal.Quotient.mk I x₃ := by
+    rw [hD_mk, hDa_x1]
+  have hideal : IsDistributedIdeal (ZMod 2) 2 {Ideal.Quotient.mk I x₀, Ideal.Quotient.mk I x₁} :=
+    isDistributedIdeal_pair_of_mul_eq_zero_comm
+      (by rw [← map_mul]; exact hmk_zero _ (by simp [gens]))
+      (by rw [← map_mul]; exact hmk_zero _ (by simp [gens]))
+      (by rw [← map_mul]; exact hmk_zero _ (by simp [gens]))
+  have hpair : VanishesPair (ZMod 2) (Ideal.Quotient.mk I x₀) (Ideal.Quotient.mk I x₁) :=
+    hideal.vanishesPair (by simp) (by simp)
+  have hprod_ne :
+      multiProd (ZMod 2) 2
+        ![(D : Module.End (ZMod 2) (P ⧸ I)) (Ideal.Quotient.mk I x₀),
+          (D : Module.End (ZMod 2) (P ⧸ I)) (Ideal.Quotient.mk I x₁)] ≠ 0 := by
+    simp only [multiProd_two, Matrix.cons_val_zero, Matrix.cons_val_one, hD0, hD1, ← map_mul]
+    exact hmk23_ne
+  refine ⟨P ⧸ I, inferInstance, inferInstance, D, Ideal.Quotient.mk I x₀, Ideal.Quotient.mk I x₁,
+    hD2, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, hideal, hpair, hprod_ne, ?_⟩
+  · rw [hasMaxDiffOrder_iff]; exact hD2 _
+  · rw [hasMaxDiffOrder_iff]; exact hD2 _
+  · intro h0; apply hprod_ne; simp [h0]
+  · intro h0; apply hprod_ne; simp [h0]
+  · rw [hasDistributedMaxPower_iff_pow_eq_zero_comm, sq, ← map_mul]
+    exact hmk_zero _ (by simp [gens])
+  · rw [hasDistributedMaxPower_iff_pow_eq_zero_comm, sq, ← map_mul]
+    exact hmk_zero _ (by simp [gens])
+  · rw [hasDistributedMaxPower_iff_pow_eq_zero_comm, hD0, sq, ← map_mul]
+    exact hmk_zero _ (by simp [gens])
+  · rw [hasDistributedMaxPower_iff_pow_eq_zero_comm, hD1, sq, ← map_mul]
+    exact hmk_zero _ (by simp [gens])
+  · intro hvan
+    apply hprod_ne
+    exact hvan.apply 2
+      ![(D : Module.End (ZMod 2) (P ⧸ I)) (Ideal.Quotient.mk I x₀),
+        (D : Module.End (ZMod 2) (P ⧸ I)) (Ideal.Quotient.mk I x₁)]
+      0 1 (by decide) rfl rfl
 
 /-- Counterexample for Section 4.3, Case 1, Condition 2 (`identZ.tex`, lines 2998–3037):
 intra-block order-`2` distributed ideal membership for `{D^2 φ, D φ}` does not imply

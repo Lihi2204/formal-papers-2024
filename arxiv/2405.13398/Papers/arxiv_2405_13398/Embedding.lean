@@ -216,26 +216,9 @@ theorem lem_4_7_AKtoEL {Agent : Type u} {PropVar : Type v} {PropA : Type uPA} {P
 
 /-! ### Theorem 4.1: Embedding Epistemic Logic into Agent-Knowledge Logic -/
 
-/-- **Theorem 4.1** (`thmembed`, `main.tex:355-361`, proof `main.tex:486-488`): For every
-epistemic formula $\varphi \in \mathcal{L}_{\mathrm{EL}}$,
-$\models_{\mathrm{EL}} \varphi \iff \models_{\mathrm{AK}} T(\varphi)$. -/
-theorem thm_4_1_embed {Agent : Type u} {PropVar : Type v} {PropA : Type uPA} {PropK : Type uPK}
-    {NomA : Type uNA} {NomK : Type uNK} [Nonempty Agent]
-    (eP : PropVar ≃ PropK) (eA : Agent ≃ NomA) (φ : ELFormula Agent PropVar) :
-    ValidEL.{u, v, w} φ ↔
-      ValidAK.{uPA, uPK, uNA, uNK, u, w} (translate (PropA := PropA) (NomK := NomK) eP eA φ) := by
-  rw [validEL_iff, validAK_iff]
-  constructor
-  · intro hEL M x y
-    exact (lem_4_7_AKtoEL M eP eA φ x y).2 (hEL (inducedELModel M eP eA) y)
-  · intro hAK M w
-    obtain ⟨i⟩ := ‹Nonempty Agent›
-    exact (lem_4_5_ELtoAK (PropA := PropA) (NomK := NomK) M eP eA w φ w i).2
-      (hAK (inducedAKModel M eP eA w) i w)
-
 /-- Universe-lifted variant of Theorem 4.1 allowing arbitrary agent-world universe `max u wA`. -/
 theorem thm_4_1_embed_lift {Agent : Type u} {PropVar : Type v} {PropA : Type uPA}
-    {PropK : Type uPK} {NomA : Type uNA} {NomK : Type uNK} [Nonempty Agent]
+    {PropK : Type uPK} {NomA : Type uNA} {NomK : Type uNK}
     (eP : PropVar ≃ PropK) (eA : Agent ≃ NomA) (φ : ELFormula Agent PropVar) :
     ValidEL.{u, v, w} φ ↔
       ValidAK.{uPA, uPK, uNA, uNK, max u wA, w}
@@ -245,40 +228,83 @@ theorem thm_4_1_embed_lift {Agent : Type u} {PropVar : Type v} {PropA : Type uPA
   · intro hEL M x y
     exact (lem_4_7_AKtoEL M eP eA φ x y).2 (hEL (inducedELModel M eP eA) y)
   · intro hAK M w
-    obtain ⟨i⟩ := ‹Nonempty Agent›
-    let M' : AKModel.{uPA, uPK, uNA, uNK, max u wA, w} PropA PropK NomA NomK :=
-      { WorldA := ULift.{wA} Agent
-        WorldK := M.World
-        nonemptyA := ⟨ULift.up i⟩
-        nonemptyK := M.nonempty
-        relA := fun _ => ∅
-        relK := fun x => M.rel x.down
-        valA := fun _ => ∅
-        valK := fun pK => M.val (eP.symm pK)
-        nomValA := fun a => ULift.up (eA.symm a)
-        nomValK := fun _ => w }
-    have hsat := (lem_4_7_AKtoEL M' eP eA φ (ULift.up i) w).1 (hAK M' (ULift.up i) w)
-    have hiff : ∀ ψ (v : M.World), (inducedELModel M' eP eA).Satisfies v ψ ↔ M.Satisfies v ψ := by
-      intro ψ
-      induction ψ with
-      | var p =>
-        intro v
-        rw [ELModel.satisfies_var (inducedELModel M' eP eA) v p, ELModel.satisfies_var]
-        simp only [inducedELModel_val, M', Equiv.symm_apply_apply]
-        rfl
-      | neg χ ih =>
-        intro v
-        rw [ELModel.satisfies_neg (inducedELModel M' eP eA) v, ELModel.satisfies_neg, ih v]
-      | and χ₁ χ₂ ih₁ ih₂ =>
-        intro v
-        rw [ELModel.satisfies_and (inducedELModel M' eP eA) v, ELModel.satisfies_and, ih₁ v, ih₂ v]
-      | know j χ ih =>
-        intro v
-        rw [ELModel.satisfies_know (inducedELModel M' eP eA) v, ELModel.satisfies_know,
-          inducedELModel_rel]
-        simp only [M', Equiv.symm_apply_apply]
-        exact forall₂_congr fun u _ => ih u
-    exact (hiff φ w).1 hsat
+    by_cases hne : Nonempty Agent
+    · obtain ⟨i⟩ := hne
+      let M' : AKModel.{uPA, uPK, uNA, uNK, max u wA, w} PropA PropK NomA NomK :=
+        { WorldA := ULift.{wA} Agent
+          WorldK := M.World
+          nonemptyA := ⟨ULift.up i⟩
+          nonemptyK := M.nonempty
+          relA := fun _ => ∅
+          relK := fun x => M.rel x.down
+          valA := fun _ => ∅
+          valK := fun pK => M.val (eP.symm pK)
+          nomValA := fun a => ULift.up (eA.symm a)
+          nomValK := fun _ => w }
+      have hsat := (lem_4_7_AKtoEL M' eP eA φ (ULift.up i) w).1 (hAK M' (ULift.up i) w)
+      have hiff : ∀ ψ (v : M.World),
+          (inducedELModel M' eP eA).Satisfies v ψ ↔ M.Satisfies v ψ := by
+        intro ψ
+        induction ψ with
+        | var p =>
+          intro v
+          rw [ELModel.satisfies_var (inducedELModel M' eP eA) v p, ELModel.satisfies_var]
+          simp only [inducedELModel_val, M', Equiv.symm_apply_apply]
+          rfl
+        | neg χ ih =>
+          intro v
+          rw [ELModel.satisfies_neg (inducedELModel M' eP eA) v, ELModel.satisfies_neg, ih v]
+        | and χ₁ χ₂ ih₁ ih₂ =>
+          intro v
+          rw [ELModel.satisfies_and (inducedELModel M' eP eA) v, ELModel.satisfies_and, ih₁ v,
+            ih₂ v]
+        | know j χ ih =>
+          intro v
+          rw [ELModel.satisfies_know (inducedELModel M' eP eA) v, ELModel.satisfies_know,
+            inducedELModel_rel]
+          simp only [M', Equiv.symm_apply_apply]
+          exact forall₂_congr fun u _ => ih u
+      exact (hiff φ w).1 hsat
+    · let M' : AKModel.{uPA, uPK, uNA, uNK, max u wA, w} PropA PropK NomA NomK :=
+        { WorldA := PUnit.{max u wA + 1}
+          WorldK := M.World
+          nonemptyA := ⟨PUnit.unit⟩
+          nonemptyK := M.nonempty
+          relA := fun _ => ∅
+          relK := fun _ => ∅
+          valA := fun _ => ∅
+          valK := fun pK => M.val (eP.symm pK)
+          nomValA := fun a => False.elim (hne ⟨eA.symm a⟩)
+          nomValK := fun _ => w }
+      have hsat := (lem_4_7_AKtoEL M' eP eA φ PUnit.unit w).1 (hAK M' PUnit.unit w)
+      have hiff : ∀ ψ (v : M.World),
+          (inducedELModel M' eP eA).Satisfies v ψ ↔ M.Satisfies v ψ := by
+        intro ψ
+        induction ψ with
+        | var p =>
+          intro v
+          rw [ELModel.satisfies_var (inducedELModel M' eP eA) v p, ELModel.satisfies_var]
+          simp only [inducedELModel_val, M', Equiv.symm_apply_apply]
+          rfl
+        | neg χ ih =>
+          intro v
+          rw [ELModel.satisfies_neg (inducedELModel M' eP eA) v, ELModel.satisfies_neg, ih v]
+        | and χ₁ χ₂ ih₁ ih₂ =>
+          intro v
+          rw [ELModel.satisfies_and (inducedELModel M' eP eA) v, ELModel.satisfies_and, ih₁ v,
+            ih₂ v]
+        | know j _ _ => exact False.elim (hne ⟨j⟩)
+      exact (hiff φ w).1 hsat
+
+/-- **Theorem 4.1** (`thmembed`, `main.tex:355-361`, proof `main.tex:486-488`): For every
+epistemic formula $\varphi \in \mathcal{L}_{\mathrm{EL}}$,
+$\models_{\mathrm{EL}} \varphi \iff \models_{\mathrm{AK}} T(\varphi)$. -/
+theorem thm_4_1_embed {Agent : Type u} {PropVar : Type v} {PropA : Type uPA} {PropK : Type uPK}
+    {NomA : Type uNA} {NomK : Type uNK}
+    (eP : PropVar ≃ PropK) (eA : Agent ≃ NomA) (φ : ELFormula Agent PropVar) :
+    ValidEL.{u, v, w} φ ↔
+      ValidAK.{uPA, uPK, uNA, uNK, u, w} (translate (PropA := PropA) (NomK := NomK) eP eA φ) :=
+  thm_4_1_embed_lift.{u, v, uPA, uPK, uNA, uNK, w, u} eP eA φ
 
 /-! ### Proposition 4.8: Preservation of Relational Frame Properties -/
 

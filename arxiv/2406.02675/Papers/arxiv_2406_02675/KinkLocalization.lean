@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Masataka Watanabe, "On perturbation around
-   closed exclusion processes", arXiv:2406.02675 (v1), https://arxiv.org/abs/2406.02675v1, DOI:
+   closed exclusion processes", arXiv:2406.02675 (v3), https://arxiv.org/abs/2406.02675v3, DOI:
    https://doi.org/10.21468/SciPostPhys.17.3.092. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -14,7 +14,7 @@ public import Papers.arxiv_2406_02675.PerturbationExpansion
 public import Papers.arxiv_2406_02675.PhaseDiagram
 
 /-!
-# Open ASEP Density Limits, Closed ASEP Kink Localization, and Eq. (4.26) (`arXiv:2406.02675v1`)
+# Open ASEP Density Limits, Closed ASEP Kink Localization, and Eq. (4.26) (`arXiv:2406.02675v3`)
 
 Direct thermodynamic-limit theorems for the open ASEP (Section 4.1, eqs. (4.19)--(4.21)),
 exponential kink-localization bounds for the closed ASEP Bethe-ansatz stationary state for all

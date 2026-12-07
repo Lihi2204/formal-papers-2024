@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jose Luis Castiglioni, Rodolfo
-   Ertola-Biraben, "Assume-guarantee contract algebras are dp-algebras", arXiv:2402.12514 (v1),
+   Ertola-Biraben, "Assume-guarantee contract algebras are dp-algebras", arXiv:2402.12514 (v3),
    https://arxiv.org/abs/2402.12514. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2402_12514.DPAlgebras
 # Categorical Equivalence Between Boolean Algebras and c3dp-Algebras
 
 This module formalizes Section 4 (`\label{OSM-G}`) of Castiglioni and Ertola-Biraben,
-*Assume-guarantee contract algebras are dp-algebras* (`arXiv:2402.12514v1`):
+*Assume-guarantee contract algebras are dp-algebras* (`arXiv:2402.12514v3`):
 
 1. **Morphisms, equivalences, and category of c3dp-algebras (`C3DPHom`, `C3DPEquiv`, `C3DPAlg`)**:
    structure-preserving homomorphisms and isomorphisms of `(⊓, ⊔, ¬, D, ⊥, γ, ⊤)`-algebras and the
@@ -74,7 +74,7 @@ This module formalizes Section 4 (`\label{OSM-G}`) of Castiglioni and Ertola-Bir
 
 ## Formalization notes
 
-- In `AGCs_are_dps.tex:332` (`arXiv:2402.12514v1`), the complement operation on `A⁻ = {x ≤ γ}` is
+- In `AGCs_are_dps.tex:332` (`arXiv:2402.12514v3`), the complement operation on `A⁻ = {x ≤ γ}` is
   printed as `x' := x ∧ γ`, omitting `¬`. For any `x ∈ A⁻`, `x ∧ γ = x`, which fails `x ∨ x' = γ`
   at `x = 0` whenever `γ ≠ 0` (`lowerIdeal_literal_meet_not_compl` on `ContractAlgebra Bool`). The
   intended formula `x' := ¬x ∧ γ` (`AGCs_are_dps.tex:367, 372, 663`) is formalized in

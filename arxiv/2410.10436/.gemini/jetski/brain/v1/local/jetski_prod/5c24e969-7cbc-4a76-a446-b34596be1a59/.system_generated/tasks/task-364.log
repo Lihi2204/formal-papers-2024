@@ -1,9 +1,0 @@
-✔ [7706/7712] Built Papers.arxiv_2410_10436.WeakElasticity (23s)
-✔ [7708/7712] Built Papers.arxiv_2410_10436.MainConvergence (17s)
-✔ [7710/7712] Built Papers.arxiv_2410_10436.ErrataAndWitnesses (11s)
-Build completed successfully (7712 jobs).
-duplicate-declarations: checked 9 local modules and 6262 dependency modules; no duplicate declarations.
-axioms: audited 452 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 0 valid PaperLib megatheorem(s).
-axioms-used: ["propext","Classical.choice","Quot.sound"]
-[«arxiv-2410-10436»/Papers_arxiv_2410_10436:default] Axiom audit: 3085 declarations checked; axioms used: [Quot.sound, Classical.choice, propext]
--- Linting passed for «arxiv-2410-10436»/Papers_arxiv_2410_10436:default.

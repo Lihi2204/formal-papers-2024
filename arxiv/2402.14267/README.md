@@ -1,7 +1,9 @@
-# Asymmetric Relaxations Through the Lens of Information Geometry (`arXiv:2402.14267v1`)
+# Asymmetric Relaxations Through the Lens of Information Geometry (`arXiv:2402.14267v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Alessandro Bravetti, Miguel Ángel García Ariza, and Pablo Padilla,
-*Asymmetric Relaxations Through the Lens of Information Geometry* (`arXiv:2402.14267v1`),
+*Asymmetric Relaxations Through the Lens of Information Geometry* (`arXiv:2402.14267v2`),
 inside `namespace Papers.arxiv_2402_14267`.
 
 ## Source & Attribution
@@ -9,15 +11,15 @@ inside `namespace Papers.arxiv_2402_14267`.
 - **Title**: *Asymmetric Relaxations Through the Lens of Information Geometry*
 - **Author(s)**: Alessandro Bravetti, Miguel Ángel García Ariza, Pablo Padilla
 - **Copyright**: Copyright © 2024 Alessandro Bravetti, Miguel Ángel García Ariza, Pablo Padilla (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2402.14267 (`arXiv:2402.14267v1`); arXiv math-ph (2024)
+- **Source**: https://arxiv.org/abs/2402.14267 (`arXiv:2402.14267v2`); arXiv math-ph (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Coverage**: All formalizable mathematical definitions, lemmas, propositions, theorems, corollaries, and figure-associated mathematical assertions in Sections 2–7 and Appendices A–C of `drafta.tex` (`arXiv:2402.14267v1`) are formalized in full, including explicit non-vacuity checks on genuine examples. Section 8 (`\label{sec:C}`, *Concluding remarks*, `drafta.tex:714–762`) consists purely of interpretive discussion and open future research directions and contains no formal theorems or proofs.
-- **Source repairs**: Four verified statement or calculation discrepancies in `drafta.tex` (`arXiv:2402.14267v1`) are proved as standard-Lean-axioms counterexample/disproof theorems and paired with repaired proofs of every downstream claim; see [Formalization Notes](#formalization-notes).
+- **Coverage**: All formalizable mathematical definitions, lemmas, propositions, theorems, corollaries, and figure-associated mathematical assertions in Sections 2–7 and Appendices A–C of `drafta.tex` (`arXiv:2402.14267v2`) are formalized in full, including explicit non-vacuity checks on genuine examples. Section 8 (`\label{sec:C}`, *Concluding remarks*, `drafta.tex:714–762`) consists purely of interpretive discussion and open future research directions and contains no formal theorems or proofs.
+- **Source repairs**: Four verified statement or calculation discrepancies in `drafta.tex` (`arXiv:2402.14267v2`) are proved as standard-Lean-axioms counterexample/disproof theorems and paired with repaired proofs of every downstream claim; see [Formalization Notes](#formalization-notes).
   1. **Theorem 2 (`drafta.tex:508–517`)**: Requires strict inequality $C(\dot\gamma^2)^3 < C(\dot\gamma^1)^3$ at equal-speed times (plus explicit rate positivity $\lambda > 0$, equidistant initial divergence, and $\Delta D^* \to 0$); counterexample in `thm_main_nonstrict_counterexample`.
   2. **Equation `(23)` (`drafta.tex:710`)**: Restores the symmetry factor `3` on the mixed $\mathrm{d}T\,\mathrm{d}P^2$ term; counterexample in `eq_AChIG_missing_factor_three_counterexample`.
   3. **Appendix B (`drafta.tex:868–876`)**: Fixed-$\mu$ high-temperature limit $T \to +\infty$ yields $\xi \to 1$ and $C^{111}_\pm / C^{111}_c \to \mp\mathrm{Li}_{a+2}(\mp 1) \neq 1$ (`quantumGas_classical_fixedMu_ratio_ne_one`), whereas the true classical limit `C^{111}_± / C^{111}_c → 1` holds uniformly as fugacity $\xi \to 0^+$ (`quantumGasC111_div_rigidGasC111_tendsto_one_fugacity`).
@@ -50,7 +52,7 @@ lake exe axioms --module 'Papers.arxiv_2402_14267'
 ## Formalization Notes
 
 All references below refer to the compiled source
-`drafta.tex` (`arXiv:2402.14267v1`). Each entry records the source
+`drafta.tex` (`arXiv:2402.14267v2`). Each entry records the source
 statement discrepancy, a Lean 4 counterexample or disproof proved strictly under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`), and the repaired theorem formalized in
 `Papers.arxiv_2402_14267`.

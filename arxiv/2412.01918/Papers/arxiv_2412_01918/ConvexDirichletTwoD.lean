@@ -11,7 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2412_01918.ConvexDirichletRegularity
-public import Papers.arxiv_2412_01918.ConvexDirichletCylinderAvg
+import Papers.arxiv_2412_01918.ConvexDirichletCylinderAvg
 
 import Mathlib.Analysis.Calculus.Gradient.Basic
 import Mathlib.MeasureTheory.Function.LocallyIntegrable

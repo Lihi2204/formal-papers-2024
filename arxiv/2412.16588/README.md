@@ -1,5 +1,7 @@
 # Kernel Methods for the Approximation of the Eigenfunctions of the Koopman Operator (`arXiv:2412.16588`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All line citations below refer to the compiled manuscript `main_122024.tex` (`arXiv:2412.16588v1`, up to `\end{document}` at line 1108). Each statement discrepancy below is accompanied by a formal counterexample theorem proven under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `namespace Papers.arxiv_2412_16588`.
@@ -12,12 +14,12 @@ All line citations below refer to the compiled manuscript `main_122024.tex` (`ar
 Theorem 5 (`main_122024.tex:589-615`, referencing Eq. (24) at `L594`, Eq. (25) at `L598`, and Eq. (26) at `L607`) assumes that $x_e$ is a hyperbolic equilibrium of $\dot{x} = f(x)$ with $f \in C^m(\Omega, \mathbb{R}^d)$ for an integer $m \ge 1$ on an open neighborhood $\Omega \ni x_e$, fixes $w \in \mathbb{R}^d$ (the §2.2 left eigenvector of $Df(x_e)$ for a simple real eigenvalue $\lambda$), and considers the PDE
 $$Dh(x) := \nabla h(x) \cdot f(x) - \lambda h(x) = -w^\top G(x), \qquad x \in \Omega,$$
 with boundary conditions $h(x_e) = 0$ and $\nabla h(x_e) = 0$. It concludes that:
-1. $h \in W_2^{m+1}(\Omega)$; and
+1. $h \in W_2^{m+1}(\Omega)$ (`TauCeti.Wkp`); and
 2. there exist constants $C_D, C_0, C'_0 > 0$ and $p, q, r \in [1, \infty]$ such that
    $$\|h\|_{L_p(\Omega)} \le C_D \|Dh\|_{L_q(\Omega)} + C_0 |h(x_e)| + C'_0 \|\nabla h(x_e)\|_{\ell^r}.$$
 
 ### Discrepancy analysis and formal counterexamples
-All standing and local hypotheses of Theorem 5 are jointly satisfiable on non-degenerate nonlinear systems with $G \neq 0$ and $h \in W_2^{m+1}(\Omega)$ for all $m \ge 1$ (verified by `Papers.arxiv_2412_16588.theorem_stability_validity_hypotheses_nonvacuous` in `Papers/arxiv_2412_16588/StabilityRefutation.lean`). However, both claimed conclusions fail in general under those hypotheses, and the paper's proof (`main_122024.tex:617-665`) relies on elliptic PDE regularity (`Step 2`, `L632-642`) even though $D$ is a first-order transport operator:
+All standing and local hypotheses of Theorem 5 are jointly satisfiable on non-degenerate nonlinear systems with `nonlinearPart` $G \neq 0$ and $h \in W_2^{m+1}(\Omega)$ for all $m \ge 1$ (verified by `Papers.arxiv_2412_16588.theorem_stability_validity_hypotheses_nonvacuous` in `Papers/arxiv_2412_16588/StabilityRefutation.lean`). However, both claimed conclusions fail in general under those hypotheses, and the paper's proof (`main_122024.tex:617-665`) relies on elliptic PDE regularity (`Step 2`, `L632-642`) even though $D$ is a first-order transport operator:
 
 1. **Failure of Sobolev regularity ($h \in W_2^{m+1}(\Omega)$)**:
    - **1D nonlinear $C^1$ system (`m = 1`)**: For $\Omega = (-1, 1)$, $f(x) = x + x\sqrt{|x|} \in C^1(\mathbb{R})$ (with hyperbolic equilibrium $x_e = 0$, $Df(0) = 1$, $\lambda = 1$, $w = 1$, and nonzero nonlinear part $G$), the $C^1$ function $h(x) = x / (1 + \sqrt{|x|})^2 - x$ satisfies $h(0) = 0$, $h'(0) = 0$, and $Dh(x) = -G(x)$ everywhere on $\Omega$, yet $h''(x) = -\frac{3}{2} x^{-1/2}(1 + \sqrt{x})^{-4} \notin L^2(0, 1)$, so $h \notin W_2^2(\Omega)$. Formalized in `Papers.arxiv_2412_16588.theorem_stability_validity_false_regularity_c1_1d`.
@@ -72,18 +74,8 @@ This directory formalizes the compiled LaTeX source `main_122024.tex` (`arXiv:24
 - **Axiom profile**: Every declaration across all Lean modules compiles with zero `sorry`s strictly **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero additional axioms or conjectured hypotheses.
 - **Formalization scope (Theorem 5 refuted; Sections 2, 3, and 5 formalized)**:
   - **Sections 2, 3.1, 3.2, and 5** are formalized in full on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers (Koopman operators and generators, open eigenfunctions, linear-nonlinear PDE decompositions, RKHS foundations, Gaussian-process optimal recovery and representer formulas, PDE collocation and Tikhonov regularization, and all four Section 5 dynamical systems and Gaussian kernels). Empirical numerical plots in Figures 1–6 and the external GitHub code link in Section 6 carry no formal mathematical claims beyond the system definitions, eigenfunction verifications, equilibrium/stability properties, and kernel positive definiteness formalized in `Examples.lean`.
-  - **Section 4 Theorem 5** is **formally refuted** under all standing and local hypotheses under standard Lean axioms (together with a standing-hypothesis non-vacuity proof); strictly dependent downstream **Theorem 6** and its ensuing remark (`L781-783`) are omitted without conditional wrappers (see `## Refuted Key Results` below and `## Formalization Notes`).
+  - **Section 4 Theorem 5** is **formally refuted** under all standing and local hypotheses under standard Lean axioms (together with a standing-hypothesis non-vacuity proof); strictly dependent downstream **Theorem 6** and its ensuing remark (`L781-783`) are omitted without conditional wrappers (see `## Formalization Notes`).
   - **Section 3.1 Examples (6)–(7)** and **Section 5.4 numerical values** have formal counterexamples and repairs logged in `## Formalization Notes`.
-
----
-
-## Refuted Key Results
-
-- **Theorem 5 (Validity of Stability and Smoothness Assumptions)** (`main_122024.tex:589-615`, Eq. (24)–(26), `arXiv:2412.16588v1`) is refuted under standard Lean axioms by `Papers.arxiv_2412_16588.theorem_stability_validity_refuted`: there exists a $C^\infty$ 2D system with a hyperbolic equilibrium satisfying all standing and local hypotheses of Theorem 5 for all $m \ge 1$, yet both $h \notin W_2^{m+1}(\Omega)$ (`TauCeti.Wkp`) for all $m \ge 1$ and the stability inequality Eq. (26) fails for all $p, q, r \in [1, \infty]$ and $C_D, C_0, C'_0 > 0$. Joint non-vacuity of all standing and local hypotheses (with nonzero `nonlinearPart` and $h \in W_2^{m+1}(\Omega)$ for all $m \ge 1$) is verified on a 2D nonlinear ODE by `Papers.arxiv_2412_16588.theorem_stability_validity_hypotheses_nonvacuous` (see `## Formalization Notes`).
-- **Component stability-bound refutations (Eq. (26))**: `Papers.arxiv_2412_16588.theorem_stability_validity_false_operator_bound` (1D smooth family violating the operator stability bound for all $m \ge 1$, $p, q \in [1, \infty]$, and $C_D, C_0, C'_0 > 0$) and `Papers.arxiv_2412_16588.theorem_stability_validity_false_single_solution` (2D $C^\infty$ single fixed solution violating Eq. (26) even with solution-dependent constants).
-- **Component Sobolev-regularity refutations ($h \in W_2^{m+1}(\Omega)$)**: `Papers.arxiv_2412_16588.theorem_stability_validity_false_regularity_c1_1d` (1D $C^1$ nonlinear ODE at $m = 1$), `Papers.arxiv_2412_16588.theorem_stability_validity_false_regularity_smooth_2d` (2D $C^\infty$ ODE for all $m \ge 1$), and `Papers.arxiv_2412_16588.theorem_stability_validity_false_regularity` (combined disproof; see `## Formalization Notes`, alongside counterexamples and repairs for §3.1 Examples (6)–(7) and §5.4 numerical discrepancies).
-
-Downstream results not formalized (depend on refuted Theorem 5): Theorem 6 (`main_122024.tex:714-724`) and the immediately following remark (`main_122024.tex:781-783`).
 
 ---
 

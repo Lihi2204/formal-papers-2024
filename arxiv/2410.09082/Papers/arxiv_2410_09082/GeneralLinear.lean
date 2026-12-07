@@ -15,11 +15,12 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
+import Papers.arxiv_2410_09082.GeneralLinearExtend
 
 /-!
 # Hyperstability of a General Linear Functional Equation in Modular Spaces
 
-Formalization of Section 3 (`\label{th3}`, Corollary 2, and Remark 2) of Baza, Rossafi, and
+Formalization of Section 3 (Theorem 2, Corollary 2, and Remark 2) of Baza, Rossafi, and
 Mouniane (`arXiv:2410.09082`), establishing hyperstability of the general linear functional
 equation
 $$\varphi(a x + b y) = A \varphi(x) + B \varphi(y) + C$$
@@ -47,25 +48,27 @@ corollaries and specializations to the Cauchy additive and Jensen functional equ
 
 * `Paper_HyperStability_of_some_Eq_Mod_Spa.tex`
   (`arXiv:2410.09082v1`):
-  - Theorem 2 (`\label{th3}`, lines 287–376): `hyperstability_general_linear`,
+  - Theorem 2 (lines 287–376): `hyperstability_general_linear`,
     `hyperstability_general_linear_global`.
   - Corollary 2 (lines 377–400): `hyperstability_general_linear_rpow`.
   - Remark 2 (lines 401–414): `hyperstability_additive`, `hyperstability_jensen`.
 
 ## Formalization Notes
 
-* In Theorem 2 (`\label{th3}`, lines 294–309), the source assumes the bound only on the exterior
+* In Theorem 2 (lines 294–309), the source assumes the bound only on the exterior
   ball `M_α = {z ∈ E : ‖z‖ ≥ α}` (`α > 0`) without assuming `E ≠ {0}` (so `M_α` can be empty,
   leaving `φ(0)` undetermined at `0 ∈ E`). Assuming `∃ w ∈ E, w ≠ 0` supplies non-zero rays
   `k • w ∈ E` whose norms exceed `α₀` for large `k`, determining `φ(0)` and extending all three
   identities across all `x, y ∈ E` (`Counterexamples.lean`).
 * In Corollary 2(i)–(ii) (lines 379 and 383), the source writes `p + q + r ≤ 0` and `p + q ≤ 0`;
   equality (`= 0`) leaves non-vanishing constant bounds (`Counterexamples.lean`), so strict
-  inequalities `p + q + r < 0` and `p + q < 0` (plus `p + q < 0` when `r < 0` and `a = ±b`) are
-  required. See `README.md#formalization-notes`.
+  inequalities `p + q + r < 0` and `p + q < 0` are required. In branch (i), negative powers are
+  guarded via `p < 0 → x ≠ 0`, `q < 0 → y ≠ 0`, and `r < 0 → x + y ≠ 0 ∧ x - y ≠ 0`; once the
+  singular diagonals `x ± y = 0` are excluded for `r < 0`, `a ≠ b ∧ a ≠ -b` is also required when
+  `r < 0` (`Counterexamples.lean`). See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Function Set
 open NormedSpace
@@ -77,8 +80,9 @@ section GeneralLinearDefs
 
 /-- Defect of the general linear functional equation
 `φ (a • x + b • y) - (A : 𝕜') • φ x - (B : 𝕜') • φ y - C`. -/
-def generalLinearDefect {𝕜 𝕜' X Y : Type*} [Ring 𝕜] [RCLike 𝕜'] [AddCommGroup X] [Module 𝕜 X]
-    [AddCommGroup Y] [Module 𝕜' Y] (a b : 𝕜) (A B : ℝ) (C : Y) (φ : X → Y) (x y : X) : Y :=
+@[expose] def generalLinearDefect {𝕜 𝕜' X Y : Type*} [Ring 𝕜] [RCLike 𝕜'] [AddCommGroup X]
+    [Module 𝕜 X] [AddCommGroup Y] [Module 𝕜' Y] (a b : 𝕜) (A B : ℝ) (C : Y) (φ : X → Y)
+    (x y : X) : Y :=
   φ (a • x + b • y) - (A : 𝕜') • φ x - (B : 𝕜') • φ y - C
 
 /-- Definitional unfolding of `generalLinearDefect`. -/
@@ -315,7 +319,8 @@ private lemma generalLinear_zero_identities {𝕜 𝕜' X Y : Type*} [RCLike �
     (hα₂ : ∀ x ∈ E, x ≠ 0 → ∀ y ∈ E, y ≠ 0 →
       Tendsto (fun n : ℕ ↦ α ((n : 𝕜) • x) ((n : 𝕜) • y)) atTop (nhds 0))
     {φ : X → Y}
-    (hφ : ∀ x ∈ E, α₀ ≤ ‖x‖ → ∀ y ∈ E, α₀ ≤ ‖y‖ →
+    (hφ : ∀ x ∈ E, α₀ ≤ ‖x‖ → ∀ y ∈ E, α₀ ≤ ‖y‖ → x ≠ 0 → y ≠ 0 →
+      (a ≠ b → x + y ≠ 0) → (a ≠ -b → x - y ≠ 0) →
       ρ (generalLinearDefect (𝕜' := 𝕜') a b A B C φ x y) ≤ α x y)
     (hS_tendsto : ∀ z ∈ E, z ≠ 0 →
       Tendsto (fun n : ℕ ↦ ρ (linApprox (𝕜' := 𝕜') a b A B C φ n z - φ z)) atTop (nhds 0)) :
@@ -381,7 +386,8 @@ private lemma generalLinear_zero_identities {𝕜 𝕜' X Y : Type*} [RCLike �
     have h_four : Tendsto (fun _ : ℕ ↦ ρ (((1 / 4 : ℝ) : 𝕜') • D₀)) atTop (nhds 0) := by
       refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds h_upper
         (Eventually.of_forall fun _ ↦ hρ.nonneg _) ?_
-      filter_upwards [hev_u1, hev_u2, hev_v1, hev_v2] with n hu1 hu2 hv1 hv2
+      filter_upwards [eventually_ge_atTop 1, hev_u1, hev_u2, hev_v1, hev_v2]
+        with n hn1 hu1 hu2 hv1 hv2
       set u₁ : X := (a⁻¹ * ((n + 1 : ℕ) : 𝕜)) • x
       set u₂ : X := (-b⁻¹ * ((n + 1 : ℕ) : 𝕜)) • x
       set v₁ : X := (-b⁻¹ * (n : ℕ)) • x
@@ -463,8 +469,73 @@ private lemma generalLinear_zero_identities {𝕜 𝕜' X Y : Type*} [RCLike �
           hρ.toIsModular.smul_le_of_norm_le_one (by rw [RCLike.norm_ofReal]; exact hB) _
         have hτ_pos := hΔ.tau_pos
         nlinarith
-      have hE₁_le : ρ E₁ ≤ α u₁ u₂ := hφ u₁ (hE.smul_mem _ hx) hu1 u₂ (hE.smul_mem _ hx) hu2
-      have hE₂_le : ρ E₂ ≤ α v₁ v₂ := hφ v₁ (hE.smul_mem _ hx) hv1 v₂ (hE.smul_mem _ hx) hv2
+      have hn_ne : ((n : ℕ) : 𝕜) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+      have hn1_ne : ((n + 1 : ℕ) : 𝕜) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.succ_ne_zero n)
+      have hu1_ne : u₁ ≠ 0 := smul_ne_zero (mul_ne_zero (inv_ne_zero ha) hn1_ne) hx0
+      have hu2_ne : u₂ ≠ 0 :=
+        smul_ne_zero (mul_ne_zero (neg_ne_zero.mpr (inv_ne_zero hb)) hn1_ne) hx0
+      have hv1_ne : v₁ ≠ 0 :=
+        smul_ne_zero (mul_ne_zero (neg_ne_zero.mpr (inv_ne_zero hb)) hn_ne) hx0
+      have hv2_ne : v₂ ≠ 0 :=
+        smul_ne_zero (mul_ne_zero (mul_ne_zero ha (pow_ne_zero 2 (inv_ne_zero hb))) hn_ne) hx0
+      have hu_add : a ≠ b → u₁ + u₂ ≠ 0 := by
+        intro hab
+        dsimp only [u₁, u₂]
+        rw [← add_smul]
+        refine smul_ne_zero ?_ hx0
+        have hc : a⁻¹ * ((n + 1 : ℕ) : 𝕜) + -b⁻¹ * ((n + 1 : ℕ) : 𝕜) =
+            (a⁻¹ - b⁻¹) * ((n + 1 : ℕ) : 𝕜) := by ring
+        rw [hc]
+        exact mul_ne_zero (sub_ne_zero.mpr (fun hinv ↦ hab (inv_injective hinv))) hn1_ne
+      have hu_sub : a ≠ -b → u₁ - u₂ ≠ 0 := by
+        intro hab
+        dsimp only [u₁, u₂]
+        rw [← sub_smul]
+        refine smul_ne_zero ?_ hx0
+        have hc : a⁻¹ * ((n + 1 : ℕ) : 𝕜) - -b⁻¹ * ((n + 1 : ℕ) : 𝕜) =
+            (a⁻¹ + b⁻¹) * ((n + 1 : ℕ) : 𝕜) := by ring
+        rw [hc]
+        refine mul_ne_zero ?_ hn1_ne
+        intro hinv
+        apply hab
+        have h1 : a⁻¹ = (-b)⁻¹ := by rw [inv_neg]; exact eq_neg_of_add_eq_zero_left hinv
+        exact inv_injective h1
+      have hv_add : a ≠ b → v₁ + v₂ ≠ 0 := by
+        intro hab
+        dsimp only [v₁, v₂]
+        rw [← add_smul]
+        refine smul_ne_zero ?_ hx0
+        have hc : -b⁻¹ * (n : 𝕜) + a * b⁻¹ ^ 2 * (n : 𝕜) =
+            b⁻¹ * (a * b⁻¹ - 1) * (n : 𝕜) := by ring
+        rw [hc]
+        refine mul_ne_zero (mul_ne_zero (inv_ne_zero hb) ?_) hn_ne
+        intro h0
+        apply hab
+        have h1 : a * b⁻¹ = 1 := sub_eq_zero.mp h0
+        calc
+          a = a * b⁻¹ * b := by rw [mul_assoc, inv_mul_cancel₀ hb, mul_one]
+          _ = 1 * b := by rw [h1]
+          _ = b := one_mul b
+      have hv_sub : a ≠ -b → v₁ - v₂ ≠ 0 := by
+        intro hab
+        dsimp only [v₁, v₂]
+        rw [← sub_smul]
+        refine smul_ne_zero ?_ hx0
+        have hc : -b⁻¹ * (n : 𝕜) - a * b⁻¹ ^ 2 * (n : 𝕜) =
+            -b⁻¹ * (a * b⁻¹ + 1) * (n : 𝕜) := by ring
+        rw [hc]
+        refine mul_ne_zero (mul_ne_zero (neg_ne_zero.mpr (inv_ne_zero hb)) ?_) hn_ne
+        intro h0
+        apply hab
+        have h1 : a * b⁻¹ = -1 := eq_neg_of_add_eq_zero_left h0
+        calc
+          a = a * b⁻¹ * b := by rw [mul_assoc, inv_mul_cancel₀ hb, mul_one]
+          _ = -1 * b := by rw [h1]
+          _ = -b := neg_one_mul b
+      have hE₁_le : ρ E₁ ≤ α u₁ u₂ :=
+        hφ u₁ (hE.smul_mem _ hx) hu1 u₂ (hE.smul_mem _ hx) hu2 hu1_ne hu2_ne hu_add hu_sub
+      have hE₂_le : ρ E₂ ≤ α v₁ v₂ :=
+        hφ v₁ (hE.smul_mem _ hx) hv1 v₂ (hE.smul_mem _ hx) hv2 hv1_ne hv2_ne hv_add hv_sub
       have hτ_pos := hΔ.tau_pos
       nlinarith
     have h0 : ρ (((1 / 4 : ℝ) : 𝕜') • D₀) = 0 :=
@@ -493,9 +564,10 @@ private lemma generalLinear_zero_identities {𝕜 𝕜' X Y : Type*} [RCLike �
       have hev2 := (eventually_norm_ge_of_ne_zero (one_ne_zero : (1 : 𝕜) ≠ 0) haw0 α₀).2
       simp only [one_mul] at hev1 hev2
       filter_upwards [eventually_ge_atTop 1, hev1, hev2] with n hn hnb hna
+      have hn_ne : (n : 𝕜) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
       have hnbw : (n : 𝕜) • (b • w) ∈ E := hE.smul_mem (n : 𝕜) hbw
-      have hnbw0 : (n : 𝕜) • (b • w) ≠ 0 :=
-        smul_ne_zero (Nat.cast_ne_zero.mpr (by omega)) hbw0
+      have hnbw0 : (n : 𝕜) • (b • w) ≠ 0 := smul_ne_zero hn_ne hbw0
+      have hnaw0 : (n : 𝕜) • ((-a) • w) ≠ 0 := smul_ne_zero hn_ne haw0
       have hsym_n := hsym_nz ((n : 𝕜) • (b • w)) hnbw hnbw0
       have harg_n : (-a * b⁻¹) • ((n : 𝕜) • (b • w)) = (n : 𝕜) • ((-a) • w) := by
         rw [smul_smul, smul_smul, smul_smul]
@@ -514,8 +586,22 @@ private lemma generalLinear_zero_identities {𝕜 𝕜' X Y : Type*} [RCLike �
         rw [harg0, ← harg_n, sub_sub (φ 0), ← hsym_n, RCLike.ofReal_add, add_smul,
           RCLike.ofReal_sub, RCLike.ofReal_sub, RCLike.ofReal_one, sub_smul, sub_smul, one_smul]
         abel
+      have h_add : a ≠ b → (n : 𝕜) • (b • w) + (n : 𝕜) • ((-a) • w) ≠ 0 := by
+        intro hab
+        rw [smul_smul, smul_smul, ← add_smul]
+        refine smul_ne_zero ?_ hw0
+        have hc : (n : 𝕜) * b + (n : 𝕜) * (-a) = (n : 𝕜) * (b - a) := by ring
+        rw [hc]
+        exact mul_ne_zero hn_ne (sub_ne_zero.mpr (Ne.symm hab))
+      have h_sub : a ≠ -b → (n : 𝕜) • (b • w) - (n : 𝕜) • ((-a) • w) ≠ 0 := by
+        intro hab
+        rw [smul_smul, smul_smul, ← sub_smul]
+        refine smul_ne_zero ?_ hw0
+        have hc : (n : 𝕜) * b - (n : 𝕜) * (-a) = (n : 𝕜) * (a + b) := by ring
+        rw [hc]
+        exact mul_ne_zero hn_ne (fun h0 ↦ hab (eq_neg_of_add_eq_zero_left h0))
       rw [← hdef_eq]
-      exact hφ _ hnbw hnb _ (hE.smul_mem (n : 𝕜) haw) hna
+      exact hφ _ hnbw hnb _ (hE.smul_mem (n : 𝕜) haw) hna hnbw0 hnaw0 h_add h_sub
     have hρ0 : ρ (((1 - A - B : ℝ) : 𝕜') • φ 0 - C) = 0 :=
       tendsto_nhds_unique
         (tendsto_const_nhds : Tendsto (fun _ : ℕ ↦ ρ (((1 - A - B : ℝ) : 𝕜') • φ 0 - C)) atTop
@@ -527,255 +613,7 @@ private lemma generalLinear_zero_identities {𝕜 𝕜' X Y : Type*} [RCLike �
   · simp [RCLike.ofReal_add, add_smul]
   · exact hsym_nz x hx hx0
 
-private lemma generalLinear_extend_to_all {𝕜 𝕜' X Y : Type*} [RCLike 𝕜] [RCLike 𝕜']
-    [AddCommGroup X] [Module 𝕜 X] [AddCommGroup Y] [Module 𝕜' Y] {E : Set X}
-    (hE : IsSymmetricLinearClosed 𝕜 E) (hE_ne : ∃ w ∈ E, w ≠ 0) {a b : 𝕜} (ha : a ≠ 0)
-    (hb : b ≠ 0) {A B : ℝ} {C : Y} {φ : X → Y}
-    (hgen : ∀ x ∈ E, x ≠ 0 → ∀ y ∈ E, y ≠ 0 → a • x + b • y ≠ 0 →
-      φ (a • x + b • y) = (A : 𝕜') • φ x + (B : 𝕜') • φ y + C)
-    (h0_sym : ∀ x ∈ E, ((A + B : ℝ) : 𝕜') • φ 0 = (A : 𝕜') • φ x + (B : 𝕜') • φ ((-a * b⁻¹) • x))
-    (hC : C = ((1 - A - B : ℝ) : 𝕜') • φ 0) :
-    ∀ x ∈ E, ∀ y ∈ E, φ (a • x + b • y) = (A : 𝕜') • φ x + (B : 𝕜') • φ y + C := by
-  let g : X → Y := fun z ↦ φ z - φ 0
-  have hg0 : g 0 = 0 := sub_self _
-  have hiff : ∀ u v : X,
-      φ (a • u + b • v) = (A : 𝕜') • φ u + (B : 𝕜') • φ v + C ↔
-      g (a • u + b • v) = (A : 𝕜') • g u + (B : 𝕜') • g v := by
-    intro u v
-    dsimp only [g]
-    rw [hC, RCLike.ofReal_sub, RCLike.ofReal_sub, RCLike.ofReal_one, sub_smul, sub_smul, one_smul,
-      smul_sub, smul_sub]
-    constructor
-    · intro h
-      have h' := congr_arg (fun z : Y ↦ z - φ 0) h
-      abel_nf at h' ⊢
-      exact h'
-    · intro h
-      have h' := congr_arg (fun z : Y ↦ z + φ 0) h
-      abel_nf at h' ⊢
-      exact h'
-  have hg_cancel : ∀ u ∈ E, (A : 𝕜') • g u + (B : 𝕜') • g ((-a * b⁻¹) • u) = 0 := by
-    intro u hu
-    have h1 := h0_sym u hu
-    rw [RCLike.ofReal_add, add_smul] at h1
-    calc
-      (A : 𝕜') • g u + (B : 𝕜') • g ((-a * b⁻¹) • u)
-        = (A : 𝕜') • φ u + (B : 𝕜') • φ ((-a * b⁻¹) • u) -
-            ((A : 𝕜') • φ 0 + (B : 𝕜') • φ 0) := by dsimp only [g]; rw [smul_sub, smul_sub]; abel
-      _ = ((A : 𝕜') • φ 0 + (B : 𝕜') • φ 0) - ((A : 𝕜') • φ 0 + (B : 𝕜') • φ 0) := by rw [← h1]
-      _ = 0 := sub_self _
-  have hg_nz : ∀ u ∈ E, u ≠ 0 → ∀ v ∈ E, v ≠ 0 →
-      g (a • u + b • v) = (A : 𝕜') • g u + (B : 𝕜') • g v := by
-    intro u hu hu0 v hv hv0
-    by_cases huv0 : a • u + b • v = 0
-    · have hv_eq : v = (-a * b⁻¹) • u := by
-        have hbv : b • v = (b * (-a * b⁻¹)) • u := by
-          have hb1 : b • v = -(a • u) := eq_neg_of_add_eq_zero_right huv0
-          rw [hb1]
-          calc
-            -(a • u) = (-a) • u := (neg_smul a u).symm
-            _ = (-a * (b * b⁻¹)) • u := by rw [mul_inv_cancel₀ hb, mul_one]
-            _ = (b * (-a * b⁻¹)) • u := by ring_nf
-        have hinv := congr_arg (fun z : X ↦ b⁻¹ • z) hbv
-        rw [smul_smul, smul_smul, inv_mul_cancel₀ hb, one_smul, ← mul_assoc, inv_mul_cancel₀ hb,
-          one_mul] at hinv
-        exact hinv
-      rw [huv0, hg0, hv_eq, hg_cancel u hu]
-    · exact (hiff u v).mp (hgen u hu hu0 v hv hv0 huv0)
-  have h_ax_by : ∀ x ∈ E, x ≠ 0 → ∀ y ∈ E, y ≠ 0 →
-      g (a • (x + y)) = (A : 𝕜') • g x + (B : 𝕜') • g ((a * b⁻¹) • y) := by
-    intro x hx hx0 y hy hy0
-    have hvec : a • (x + y) = a • x + b • ((a * b⁻¹) • y) := by
-      rw [smul_add, smul_smul]
-      congr 2
-      calc
-        a = a * (b * b⁻¹) := by rw [mul_inv_cancel₀ hb, mul_one]
-        _ = b * (a * b⁻¹) := by ring
-    rw [hvec]
-    exact hg_nz x hx hx0 ((a * b⁻¹) • y) (hE.smul_mem (a * b⁻¹) hy)
-      (smul_ne_zero (mul_ne_zero ha (inv_ne_zero hb)) hy0)
-  obtain ⟨w₀, hw₀, hw₀_ne⟩ := hE_ne
-  set c₀ : Y := (B : 𝕜') • g ((a * b⁻¹) • w₀) - (A : 𝕜') • g w₀
-  have h_by_to_ay : ∀ y ∈ E, y ≠ 0 → (B : 𝕜') • g ((a * b⁻¹) • y) = (A : 𝕜') • g y + c₀ := by
-    intro y hy hy0
-    have h1 := h_ax_by w₀ hw₀ hw₀_ne y hy hy0
-    have h2 := h_ax_by y hy hy0 w₀ hw₀ hw₀_ne
-    rw [add_comm y w₀] at h2
-    have heq := h1.symm.trans h2
-    dsimp only [c₀]
-    have hsub := congr_arg (fun z : Y ↦ z - (A : 𝕜') • g w₀) heq
-    abel_nf at hsub ⊢
-    exact hsub
-  have h_sum_a : ∀ u ∈ E, u ≠ 0 → ∀ v ∈ E, v ≠ 0 →
-      g (a • (u + v)) = (A : 𝕜') • g u + (A : 𝕜') • g v + c₀ := by
-    intro u hu hu0 v hv hv0
-    rw [h_ax_by u hu hu0 v hv hv0, h_by_to_ay v hv hv0, add_assoc]
-  have h_odd_a : ∀ x ∈ E, x ≠ 0 → (A : 𝕜') • g x + (A : 𝕜') • g (-x) = -c₀ := by
-    intro x hx hx0
-    have h1 := h_sum_a x hx hx0 (-x) (hE.neg_mem hx) (neg_ne_zero.mpr hx0)
-    rw [add_neg_cancel, smul_zero, hg0] at h1
-    have hsub := congr_arg (fun z : Y ↦ z - c₀) h1.symm
-    abel_nf at hsub ⊢
-    exact hsub
-  have h_shift_a : ∀ x ∈ E, x ≠ 0 →
-      g (a • x) = (A : 𝕜') • g x + ((1 / 2 : ℝ) : 𝕜') • c₀ := by
-    intro x hx hx0
-    have h2x : (2 : 𝕜) • x ∈ E := hE.smul_mem 2 hx
-    have h3x : (3 : 𝕜) • x ∈ E := hE.smul_mem 3 hx
-    have h2x0 : (2 : 𝕜) • x ≠ 0 := smul_ne_zero two_ne_zero hx0
-    have h3x0 : (3 : 𝕜) • x ≠ 0 := smul_ne_zero (by norm_num) hx0
-    have e11 : x + x = (2 : 𝕜) • x := by module
-    have e2m1 : (2 : 𝕜) • x + (-x) = x := by module
-    have e21 : (2 : 𝕜) • x + x = (3 : 𝕜) • x := by module
-    have e3m1 : (3 : 𝕜) • x + (-x) = (2 : 𝕜) • x := by module
-    have e22 : (2 : 𝕜) • x + (2 : 𝕜) • x = (4 : 𝕜) • x := by module
-    have e31 : (3 : 𝕜) • x + x = (4 : 𝕜) • x := by module
-    have s11 := h_sum_a x hx hx0 x hx hx0
-    rw [e11] at s11
-    have s2m1 := h_sum_a ((2 : 𝕜) • x) h2x h2x0 (-x) (hE.neg_mem hx) (neg_ne_zero.mpr hx0)
-    rw [e2m1] at s2m1
-    have s21 := h_sum_a ((2 : 𝕜) • x) h2x h2x0 x hx hx0
-    rw [e21] at s21
-    have s3m1 := h_sum_a ((3 : 𝕜) • x) h3x h3x0 (-x) (hE.neg_mem hx) (neg_ne_zero.mpr hx0)
-    rw [e3m1] at s3m1
-    have s22 := h_sum_a ((2 : 𝕜) • x) h2x h2x0 ((2 : 𝕜) • x) h2x h2x0
-    rw [e22] at s22
-    have s31 := h_sum_a ((3 : 𝕜) • x) h3x h3x0 x hx hx0
-    rw [e31] at s31
-    have h_odd_sub : (A : 𝕜') • g (-x) = -c₀ - (A : 𝕜') • g x :=
-      eq_sub_of_add_eq' (h_odd_a x hx hx0)
-    have h_a_x : g (a • x) = (A : 𝕜') • g ((2 : 𝕜) • x) - (A : 𝕜') • g x := by
-      rw [s2m1, h_odd_sub]
-      abel
-    have h_a_2x : g (a • ((2 : 𝕜) • x)) = (A : 𝕜') • g ((3 : 𝕜) • x) - (A : 𝕜') • g x := by
-      rw [s3m1, h_odd_sub]
-      abel
-    have h_A3 : (A : 𝕜') • g ((3 : 𝕜) • x) =
-        (A : 𝕜') • g ((2 : 𝕜) • x) + (A : 𝕜') • g ((2 : 𝕜) • x) - (A : 𝕜') • g x := by
-      have h1 : (A : 𝕜') • g ((2 : 𝕜) • x) + (A : 𝕜') • g ((2 : 𝕜) • x) =
-          (A : 𝕜') • g ((3 : 𝕜) • x) + (A : 𝕜') • g x := add_right_cancel (s22.symm.trans s31)
-      exact eq_sub_of_add_eq h1.symm
-    have h_diff_2 : ((2 : ℝ) : 𝕜') • ((A : 𝕜') • g ((2 : 𝕜) • x) - (2 : 𝕜') • ((A : 𝕜') • g x)) =
-        c₀ := by
-      have h1 : g (a • ((2 : 𝕜) • x)) = (A : 𝕜') • g x + (A : 𝕜') • g x + c₀ := s11
-      rw [h_a_2x, h_A3] at h1
-      rw [RCLike.ofReal_ofNat, two_smul 𝕜' ((A : 𝕜') • g x), two_smul 𝕜']
-      have h2 : (A : 𝕜') • g ((2 : 𝕜) • x) - ((A : 𝕜') • g x + (A : 𝕜') • g x) +
-          ((A : 𝕜') • g ((2 : 𝕜) • x) - ((A : 𝕜') • g x + (A : 𝕜') • g x)) +
-          ((A : 𝕜') • g x + (A : 𝕜') • g x) =
-          c₀ + ((A : 𝕜') • g x + (A : 𝕜') • g x) := by
-        calc
-          _ = (A : 𝕜') • g ((2 : 𝕜) • x) + (A : 𝕜') • g ((2 : 𝕜) • x) - (A : 𝕜') • g x -
-                (A : 𝕜') • g x := by abel
-          _ = (A : 𝕜') • g x + (A : 𝕜') • g x + c₀ := h1
-          _ = c₀ + ((A : 𝕜') • g x + (A : 𝕜') • g x) := add_comm _ _
-      exact add_right_cancel h2
-    have hhalf : (A : 𝕜') • g ((2 : 𝕜) • x) - ((A : 𝕜') • g x + (A : 𝕜') • g x) =
-        ((1 / 2 : ℝ) : 𝕜') • c₀ := by
-      have h1 := congr_arg (fun z : Y ↦ ((1 / 2 : ℝ) : 𝕜') • z) h_diff_2
-      rw [smul_smul, ← RCLike.ofReal_mul] at h1
-      have hhalf_mul : ((1 / 2 : ℝ) * (2 : ℝ) : ℝ) = 1 := by norm_num
-      rw [hhalf_mul, RCLike.ofReal_one, one_smul, two_smul 𝕜' ((A : 𝕜') • g x)] at h1
-      exact h1
-    rw [h_a_x]
-    calc
-      (A : 𝕜') • g ((2 : 𝕜) • x) - (A : 𝕜') • g x
-        = (A : 𝕜') • g ((2 : 𝕜) • x) - ((A : 𝕜') • g x + (A : 𝕜') • g x) + (A : 𝕜') • g x := by
-          abel
-      _ = ((1 / 2 : ℝ) : 𝕜') • c₀ + (A : 𝕜') • g x := by rw [hhalf]
-      _ = (A : 𝕜') • g x + ((1 / 2 : ℝ) : 𝕜') • c₀ := add_comm _ _
-  have hg_add_nz : ∀ z ∈ E, z ≠ 0 → ∀ w ∈ E, w ≠ 0 → g (z + w) = g z + g w := by
-    intro z hz hz0 w hw hw0
-    have haz : a⁻¹ • z ∈ E := hE.smul_mem a⁻¹ hz
-    have haz0 : a⁻¹ • z ≠ 0 := smul_ne_zero (inv_ne_zero ha) hz0
-    have haw : a⁻¹ • w ∈ E := hE.smul_mem a⁻¹ hw
-    have haw0 : a⁻¹ • w ≠ 0 := smul_ne_zero (inv_ne_zero ha) hw0
-    have h1 := h_shift_a (a⁻¹ • z) haz haz0
-    have h2 := h_shift_a (a⁻¹ • w) haw haw0
-    rw [smul_smul, mul_inv_cancel₀ ha, one_smul] at h1 h2
-    have hsum := h_sum_a (a⁻¹ • z) haz haz0 (a⁻¹ • w) haw haw0
-    have hvec : a • (a⁻¹ • z + a⁻¹ • w) = z + w := by
-      rw [smul_add, smul_smul, smul_smul, mul_inv_cancel₀ ha, one_smul, one_smul]
-    rw [hvec] at hsum
-    have h1' : (A : 𝕜') • g (a⁻¹ • z) = g z - ((1 / 2 : ℝ) : 𝕜') • c₀ := eq_sub_of_add_eq h1.symm
-    have h2' : (A : 𝕜') • g (a⁻¹ • w) = g w - ((1 / 2 : ℝ) : 𝕜') • c₀ := eq_sub_of_add_eq h2.symm
-    rw [hsum, h1', h2']
-    have hhalf_c : ((1 / 2 : ℝ) : 𝕜') • c₀ + ((1 / 2 : ℝ) : 𝕜') • c₀ = c₀ := by
-      rw [← add_smul, ← RCLike.ofReal_add]
-      norm_num
-    calc
-      g z - ((1 / 2 : ℝ) : 𝕜') • c₀ + (g w - ((1 / 2 : ℝ) : 𝕜') • c₀) + c₀
-        = g z + g w - (((1 / 2 : ℝ) : 𝕜') • c₀ + ((1 / 2 : ℝ) : 𝕜') • c₀) + c₀ := by abel
-      _ = g z + g w - c₀ + c₀ := by rw [hhalf_c]
-      _ = g z + g w := sub_add_cancel _ _
-  have hg_a : ∀ x ∈ E, g (a • x) = (A : 𝕜') • g x := by
-    intro x hx
-    rcases eq_or_ne x 0 with rfl | hx0
-    · simp [hg0]
-    · have h2x : (2 : 𝕜) • x ∈ E := hE.smul_mem 2 hx
-      have h2x0 : (2 : 𝕜) • x ≠ 0 := smul_ne_zero two_ne_zero hx0
-      have hdouble : g ((2 : 𝕜) • x) = g x + g x := by
-        have e11 : x + x = (2 : 𝕜) • x := by module
-        rw [← e11]
-        exact hg_add_nz x hx hx0 x hx hx0
-      have h2m1 : (2 : 𝕜) • x + (-x) = x := by module
-      have s2m1 := h_sum_a ((2 : 𝕜) • x) h2x h2x0 (-x) (hE.neg_mem hx) (neg_ne_zero.mpr hx0)
-      rw [h2m1] at s2m1
-      have h_odd_sub : (A : 𝕜') • g (-x) = -c₀ - (A : 𝕜') • g x :=
-        eq_sub_of_add_eq' (h_odd_a x hx hx0)
-      rw [s2m1, h_odd_sub, hdouble, smul_add]
-      abel
-  have hg_b : ∀ y ∈ E, g (b • y) = (B : 𝕜') • g y := by
-    intro y hy
-    rcases eq_or_ne y 0 with rfl | hy0
-    · simp [hg0]
-    · have hby : b • y ∈ E := hE.smul_mem b hy
-      have hby0 : b • y ≠ 0 := smul_ne_zero hb hy0
-      have hneg_by : g (-(b • y)) = -g (b • y) := by
-        have h1 := hg_add_nz (b • y) hby hby0 (-(b • y)) (hE.neg_mem hby) (neg_ne_zero.mpr hby0)
-        rw [add_neg_cancel, hg0] at h1
-        exact eq_neg_of_add_eq_zero_right h1.symm
-      have hu_mem : (-b * a⁻¹) • y ∈ E := hE.smul_mem (-b * a⁻¹) hy
-      have hu0 : (-b * a⁻¹) • y ≠ 0 :=
-        smul_ne_zero (mul_ne_zero (neg_ne_zero.mpr hb) (inv_ne_zero ha)) hy0
-      have h0_eq := hg_nz ((-b * a⁻¹) • y) hu_mem hu0 y hy hy0
-      have harg0 : a • ((-b * a⁻¹) • y) + b • y = 0 := by
-        rw [smul_smul]
-        have hc : a * (-b * a⁻¹) = -b := by
-          calc
-            a * (-b * a⁻¹) = -b * (a * a⁻¹) := by ring
-            _ = -b * 1 := by rw [mul_inv_cancel₀ ha]
-            _ = -b := by ring
-        rw [hc, neg_smul, neg_add_cancel]
-      have ha_u : a • ((-b * a⁻¹) • y) = -(b • y) := by
-        rw [smul_smul]
-        have hc : a * (-b * a⁻¹) = -b := by
-          calc
-            a * (-b * a⁻¹) = -b * (a * a⁻¹) := by ring
-            _ = -b * 1 := by rw [mul_inv_cancel₀ ha]
-            _ = -b := by ring
-        rw [hc, neg_smul]
-      have hA_term : (A : 𝕜') • g ((-b * a⁻¹) • y) = -g (b • y) := by
-        rw [← hg_a _ hu_mem, ha_u, hneg_by]
-      rw [harg0, hg0, hA_term] at h0_eq
-      exact eq_of_neg_add_eq_zero h0_eq.symm
-  intro x hx y hy
-  rw [hiff]
-  rcases eq_or_ne x 0 with rfl | hx0
-  · rw [smul_zero, zero_add, hg0, smul_zero, zero_add]
-    exact hg_b y hy
-  · rcases eq_or_ne y 0 with rfl | hy0
-    · rw [smul_zero, add_zero, hg0, smul_zero, add_zero]
-      exact hg_a x hx
-    · exact hg_nz x hx hx0 y hy hy0
-
-/-- **Theorem 2** (`\label{th3}`, and line 375 of
-`arXiv:2410.09082`): hyperstability of the general linear functional equation
-`φ (a • x + b • y) = (A : 𝕜') • φ x + (B : 𝕜') • φ y + C`, the symmetry identity
-`((A + B : ℝ) : 𝕜') • φ 0 = (A : 𝕜') • φ x + (B : 𝕜') • φ ((-a * b⁻¹) • x)`, and
-`C = ((1 - A - B : ℝ) : 𝕜') • φ 0` on all of `E` (when `∃ w ∈ E, w ≠ 0`), under the
-exterior-ball bound on `M_{α₀} = {z ∈ E : α₀ ≤ ‖z‖}`. -/
-theorem hyperstability_general_linear {𝕜 𝕜' X Y : Type*} [RCLike 𝕜] [RCLike 𝕜']
+private lemma hyperstability_general_linear_aux {𝕜 𝕜' X Y : Type*} [RCLike 𝕜] [RCLike 𝕜']
     [NormedAddCommGroup X] [NormedSpace 𝕜 X] [AddCommGroup Y] [Module 𝕜' Y] {E : Set X}
     (hE : IsSymmetricLinearClosed 𝕜 E) (hE_ne : ∃ w ∈ E, w ≠ 0) {ρ : Y → ℝ}
     (hρ : IsConvexModular 𝕜' ρ) {τ : ℝ} (hΔ : HasDeltaCondition 𝕜' ρ 2 τ) {a b : 𝕜}
@@ -787,7 +625,8 @@ theorem hyperstability_general_linear {𝕜 𝕜' X Y : Type*} [RCLike 𝕜] [RC
     (hα₂ : ∀ x ∈ E, x ≠ 0 → ∀ y ∈ E, y ≠ 0 →
       Tendsto (fun n : ℕ ↦ α ((n : 𝕜) • x) ((n : 𝕜) • y)) atTop (nhds 0))
     {φ : X → Y}
-    (hφ : ∀ x ∈ E, α₀ ≤ ‖x‖ → ∀ y ∈ E, α₀ ≤ ‖y‖ →
+    (hφ : ∀ x ∈ E, α₀ ≤ ‖x‖ → ∀ y ∈ E, α₀ ≤ ‖y‖ → x ≠ 0 → y ≠ 0 →
+      (a ≠ b → x + y ≠ 0) → (a ≠ -b → x - y ≠ 0) →
       ρ (generalLinearDefect (𝕜' := 𝕜') a b A B C φ x y) ≤ α x y) :
     (∀ x ∈ E, ∀ y ∈ E, φ (a • x + b • y) = (A : 𝕜') • φ x + (B : 𝕜') • φ y + C) ∧
     (∀ x ∈ E, ((A + B : ℝ) : 𝕜') • φ 0 = (A : 𝕜') • φ x + (B : 𝕜') • φ ((-a * b⁻¹) • x)) ∧
@@ -797,14 +636,53 @@ theorem hyperstability_general_linear {𝕜 𝕜' X Y : Type*} [RCLike 𝕜] [RC
     intro z hz hz0
     have hev1 := (eventually_norm_ge_of_ne_zero (inv_ne_zero ha) hz0 α₀).1
     have hev2 := (eventually_norm_ge_of_ne_zero (neg_ne_zero.mpr (inv_ne_zero hb)) hz0 α₀).2
+    have hev_add : ∀ᶠ n : ℕ in atTop,
+        a ≠ b → (a⁻¹ * ((n + 1 : ℕ) : 𝕜)) • z + (-b⁻¹ * (n : ℕ)) • z ≠ 0 := by
+      by_cases hab : a = b
+      · exact Eventually.of_forall fun _ h ↦ absurd hab h
+      · have hc : a⁻¹ - b⁻¹ ≠ 0 := sub_ne_zero.mpr (fun hinv ↦ hab (inv_injective hinv))
+        refine (eventually_add_mul_nat_ne_zero (a⁻¹ - b⁻¹) a⁻¹ (Or.inl hc)).mono
+          fun n hn _ ↦ ?_
+        rw [← add_smul]
+        refine smul_ne_zero ?_ hz0
+        push_cast
+        have hlin : a⁻¹ * ((n : 𝕜) + 1) + -b⁻¹ * (n : 𝕜) = (a⁻¹ - b⁻¹) * (n : 𝕜) + a⁻¹ := by
+          ring
+        rw [hlin]
+        exact hn
+    have hev_sub : ∀ᶠ n : ℕ in atTop,
+        a ≠ -b → (a⁻¹ * ((n + 1 : ℕ) : 𝕜)) • z - (-b⁻¹ * (n : ℕ)) • z ≠ 0 := by
+      by_cases hab : a = -b
+      · exact Eventually.of_forall fun _ h ↦ absurd hab h
+      · have hc : a⁻¹ + b⁻¹ ≠ 0 := by
+          intro h0
+          apply hab
+          have h1 : a⁻¹ = (-b)⁻¹ := by rw [inv_neg]; exact eq_neg_of_add_eq_zero_left h0
+          exact inv_injective h1
+        refine (eventually_add_mul_nat_ne_zero (a⁻¹ + b⁻¹) a⁻¹ (Or.inl hc)).mono
+          fun n hn _ ↦ ?_
+        rw [← sub_smul]
+        refine smul_ne_zero ?_ hz0
+        push_cast
+        have hlin : a⁻¹ * ((n : 𝕜) + 1) - -b⁻¹ * (n : 𝕜) = (a⁻¹ + b⁻¹) * (n : 𝕜) + a⁻¹ := by
+          ring
+        rw [hlin]
+        exact hn
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds (hα₁ z hz hz0)
       (Eventually.of_forall fun _ ↦ hρ.nonneg _) ?_
-    filter_upwards [hev1, hev2] with n hn1 hn2
+    filter_upwards [eventually_ge_atTop 1, hev1, hev2, hev_add, hev_sub]
+      with n hn1 h1 h2 hadd hsub
+    have hu_ne : (a⁻¹ * ((n + 1 : ℕ) : 𝕜)) • z ≠ 0 :=
+      smul_ne_zero (mul_ne_zero (inv_ne_zero ha) (Nat.cast_ne_zero.mpr (Nat.succ_ne_zero n))) hz0
+    have hv_ne : (-b⁻¹ * (n : ℕ)) • z ≠ 0 :=
+      smul_ne_zero (mul_ne_zero (neg_ne_zero.mpr (inv_ne_zero hb))
+        (Nat.cast_ne_zero.mpr (by omega))) hz0
     rw [linApprox_sub_self ha hb A B C φ n z, hρ.neg]
-    exact hφ _ (hE.smul_mem _ hz) hn1 _ (hE.smul_mem _ hz) hn2
+    exact hφ _ (hE.smul_mem _ hz) h1 _ (hE.smul_mem _ hz) h2 hu_ne hv_ne hadd hsub
   have hgen : ∀ x ∈ E, x ≠ 0 → ∀ y ∈ E, y ≠ 0 → a • x + b • y ≠ 0 →
+      (a ≠ b → x + y ≠ 0) → (a ≠ -b → x - y ≠ 0) →
       φ (a • x + b • y) = (A : 𝕜') • φ x + (B : 𝕜') • φ y + C := by
-    intro x hx hx0 y hy hy0 hxy0
+    intro x hx hx0 y hy hy0 hxy0 hadd_xy hsub_xy
     have hxy : a • x + b • y ∈ E := hE.add_mem (hE.smul_mem a hx) (hE.smul_mem b hy)
     have hα_a : Tendsto (fun n : ℕ ↦
         α ((a⁻¹ * ((n + 1 : ℕ) : 𝕜)) • x) ((a⁻¹ * ((n + 1 : ℕ) : 𝕜)) • y)) atTop (nhds 0) := by
@@ -837,14 +715,51 @@ theorem hyperstability_general_linear {𝕜 𝕜' X Y : Type*} [RCLike 𝕜] [RC
     refine generalLinear_pointwise_step hE hρ hΔ ha hb hA hB C hx hy
       (hS_tendsto (a • x + b • y) hxy hxy0) (hS_tendsto x hx hx0) (hS_tendsto y hy hy0)
       hα_a hα_b ?_
-    filter_upwards [hev_x1, hev_y1, hev_x2, hev_y2] with n hnx1 hny1 hnx2 hny2
-    exact ⟨hφ _ (hE.smul_mem _ hx) hnx1 _ (hE.smul_mem _ hy) hny1,
-      hφ _ (hE.smul_mem _ hx) hnx2 _ (hE.smul_mem _ hy) hny2⟩
+    filter_upwards [eventually_ge_atTop 1, hev_x1, hev_y1, hev_x2, hev_y2]
+      with n hn1 hnx1 hny1 hnx2 hny2
+    have hn_ne : (n : 𝕜) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+    have hn1_ne : ((n + 1 : ℕ) : 𝕜) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.succ_ne_zero n)
+    have hc1 : a⁻¹ * ((n + 1 : ℕ) : 𝕜) ≠ 0 := mul_ne_zero (inv_ne_zero ha) hn1_ne
+    have hc2 : -b⁻¹ * (n : ℕ) ≠ 0 := mul_ne_zero (neg_ne_zero.mpr (inv_ne_zero hb)) hn_ne
+    refine ⟨hφ _ (hE.smul_mem _ hx) hnx1 _ (hE.smul_mem _ hy) hny1
+      (smul_ne_zero hc1 hx0) (smul_ne_zero hc1 hy0)
+      (fun hab ↦ by rw [← smul_add]; exact smul_ne_zero hc1 (hadd_xy hab))
+      (fun hab ↦ by rw [← smul_sub]; exact smul_ne_zero hc1 (hsub_xy hab)),
+      hφ _ (hE.smul_mem _ hx) hnx2 _ (hE.smul_mem _ hy) hny2
+      (smul_ne_zero hc2 hx0) (smul_ne_zero hc2 hy0)
+      (fun hab ↦ by rw [← smul_add]; exact smul_ne_zero hc2 (hadd_xy hab))
+      (fun hab ↦ by rw [← smul_sub]; exact smul_ne_zero hc2 (hsub_xy hab))⟩
   obtain ⟨h0_sym, hC⟩ :=
     generalLinear_zero_identities hE hE_ne hρ hΔ ha hb hA hB C hα₂ hφ hS_tendsto
   exact ⟨generalLinear_extend_to_all hE hE_ne ha hb hgen h0_sym hC, h0_sym, hC⟩
 
-/-- Global version of Theorem 2 (`\label{th3}`, and line 375 of
+/-- **Theorem 2** (lines 287–376 of
+`arXiv:2410.09082`): hyperstability of the general linear functional equation
+`φ (a • x + b • y) = (A : 𝕜') • φ x + (B : 𝕜') • φ y + C`, the symmetry identity
+`((A + B : ℝ) : 𝕜') • φ 0 = (A : 𝕜') • φ x + (B : 𝕜') • φ ((-a * b⁻¹) • x)`, and
+`C = ((1 - A - B : ℝ) : 𝕜') • φ 0` on all of `E` (when `∃ w ∈ E, w ≠ 0`), under the
+exterior-ball bound on `M_{α₀} = {z ∈ E : α₀ ≤ ‖z‖}`. -/
+theorem hyperstability_general_linear {𝕜 𝕜' X Y : Type*} [RCLike 𝕜] [RCLike 𝕜']
+    [NormedAddCommGroup X] [NormedSpace 𝕜 X] [AddCommGroup Y] [Module 𝕜' Y] {E : Set X}
+    (hE : IsSymmetricLinearClosed 𝕜 E) (hE_ne : ∃ w ∈ E, w ≠ 0) {ρ : Y → ℝ}
+    (hρ : IsConvexModular 𝕜' ρ) {τ : ℝ} (hΔ : HasDeltaCondition 𝕜' ρ 2 τ) {a b : 𝕜}
+    (ha : a ≠ 0) (hb : b ≠ 0) {A B : ℝ} (hA : |A| ≤ 1) (hB : |B| ≤ 1) (C : Y) {α₀ : ℝ}
+    {α : X → X → ℝ}
+    (hα₁ : ∀ x ∈ E, x ≠ 0 →
+      Tendsto (fun n : ℕ ↦ α ((a⁻¹ * ((n + 1 : ℕ) : 𝕜)) • x) ((-b⁻¹ * (n : ℕ)) • x))
+        atTop (nhds 0))
+    (hα₂ : ∀ x ∈ E, x ≠ 0 → ∀ y ∈ E, y ≠ 0 →
+      Tendsto (fun n : ℕ ↦ α ((n : 𝕜) • x) ((n : 𝕜) • y)) atTop (nhds 0))
+    {φ : X → Y}
+    (hφ : ∀ x ∈ E, α₀ ≤ ‖x‖ → ∀ y ∈ E, α₀ ≤ ‖y‖ →
+      ρ (generalLinearDefect (𝕜' := 𝕜') a b A B C φ x y) ≤ α x y) :
+    (∀ x ∈ E, ∀ y ∈ E, φ (a • x + b • y) = (A : 𝕜') • φ x + (B : 𝕜') • φ y + C) ∧
+    (∀ x ∈ E, ((A + B : ℝ) : 𝕜') • φ 0 = (A : 𝕜') • φ x + (B : 𝕜') • φ ((-a * b⁻¹) • x)) ∧
+    C = ((1 - A - B : ℝ) : 𝕜') • φ 0 :=
+  hyperstability_general_linear_aux hE hE_ne hρ hΔ ha hb hA hB C hα₁ hα₂
+    fun x hx hnx y hy hny _ _ _ _ ↦ hφ x hx hnx y hy hny
+
+/-- Global version of Theorem 2 (lines 287–376 of
 `arXiv:2410.09082`): when the approximation bound and asymptotic decay hold across all of `E`
 (including `0`), the functional equation `φ (a • x + b • y) = (A : 𝕜') • φ x + (B : 𝕜') • φ y + C`,
 the symmetry identity `((A + B : ℝ) : 𝕜') • φ 0 = (A : 𝕜') • φ x + (B : 𝕜') • φ ((-a * b⁻¹) • x)`,
@@ -978,7 +893,7 @@ private lemma tendsto_rpow_pair {𝕜 X : Type*} [RCLike 𝕜] [NormedAddCommGro
   filter_upwards [eventually_ge_atTop 1] with n hn
   exact (h_eq n hn).symm
 
-/-- **Corollary 2** (`\label{eq3th3}` of `arXiv:2410.09082`): hyperstability of the general linear
+/-- **Corollary 2** (lines 377–400 of `arXiv:2410.09082`): hyperstability of the general linear
 functional equation under power-law controls `(i)`, `(ii)`, and `(iii)` on all of `E` (when
 `∃ w ∈ E, w ≠ 0`). -/
 theorem hyperstability_general_linear_rpow {𝕜 𝕜' X Y : Type*} [RCLike 𝕜] [RCLike 𝕜']
@@ -988,25 +903,29 @@ theorem hyperstability_general_linear_rpow {𝕜 𝕜' X Y : Type*} [RCLike 𝕜
     (ha : a ≠ 0) (hb : b ≠ 0) {A B : ℝ} (hA : |A| ≤ 1) (hB : |B| ≤ 1) (C : Y) {α₀ θ θ' p q r : ℝ}
     {φ : X → Y}
     (hcontrol :
-      (p + q + r < 0 ∧ p + q < 0 ∧
+      (p + q + r < 0 ∧ (r < 0 → a ≠ b ∧ a ≠ -b) ∧
         ∀ x ∈ E, α₀ ≤ ‖x‖ → ∀ y ∈ E, α₀ ≤ ‖y‖ →
+          (p < 0 → x ≠ 0) → (q < 0 → y ≠ 0) →
+          (r < 0 → x + y ≠ 0 ∧ x - y ≠ 0) →
           ρ (generalLinearDefect (𝕜' := 𝕜') a b A B C φ x y) ≤
             ‖x‖ ^ p * ‖y‖ ^ q * (θ * ‖x + y‖ ^ r + θ * ‖x - y‖ ^ r)) ∨
       (p + q < 0 ∧
         ∀ x ∈ E, α₀ ≤ ‖x‖ → ∀ y ∈ E, α₀ ≤ ‖y‖ →
+          (p < 0 → x ≠ 0) → (q < 0 → y ≠ 0) →
           ρ (generalLinearDefect (𝕜' := 𝕜') a b A B C φ x y) ≤ θ * ‖x‖ ^ p * ‖y‖ ^ q) ∨
       (p < 0 ∧ q < 0 ∧
-        ∀ x ∈ E, α₀ ≤ ‖x‖ → ∀ y ∈ E, α₀ ≤ ‖y‖ →
+        ∀ x ∈ E, α₀ ≤ ‖x‖ → ∀ y ∈ E, α₀ ≤ ‖y‖ → x ≠ 0 → y ≠ 0 →
           ρ (generalLinearDefect (𝕜' := 𝕜') a b A B C φ x y) ≤ θ * ‖x‖ ^ p + θ' * ‖y‖ ^ q)) :
     (∀ x ∈ E, ∀ y ∈ E, φ (a • x + b • y) = (A : 𝕜') • φ x + (B : 𝕜') • φ y + C) ∧
     (∀ x ∈ E, ((A + B : ℝ) : 𝕜') • φ 0 = (A : 𝕜') • φ x + (B : 𝕜') • φ ((-a * b⁻¹) • x)) ∧
     C = ((1 - A - B : ℝ) : 𝕜') • φ 0 := by
-  rcases hcontrol with ⟨hpqr, hpq, hφ₁⟩ | ⟨hpq, hφ₂⟩ | ⟨hp, hq, hφ₃⟩
+  rcases hcontrol with ⟨hpqr, hab_r, hφ₁⟩ | ⟨hpq, hφ₂⟩ | ⟨hp, hq, hφ₃⟩
   · set α : X → X → ℝ := fun u v ↦ ‖u‖ ^ p * ‖v‖ ^ q * (θ * ‖u + v‖ ^ r + θ * ‖u - v‖ ^ r)
     have h_pair : ∀ (c₁ c₂ : 𝕜), c₁ ≠ 0 → c₂ ≠ 0 → ∀ x ∈ E, x ≠ 0 → ∀ y ∈ E, y ≠ 0 →
+        (r < 0 → ∀ s : ℝ, s = 1 ∨ s = -1 → c₁ • x + (s : 𝕜) • (c₂ • y) = 0 → p + q < 0) →
         Tendsto (fun n : ℕ ↦ α ((c₁ * ((n + 1 : ℕ) : 𝕜)) • x) ((c₂ * (n : ℕ)) • y))
           atTop (nhds 0) := by
-      intro c₁ c₂ hc₁ hc₂ x _ hx0 y _ hy0
+      intro c₁ c₂ hc₁ hc₂ x _ hx0 y _ hy0 hc_col
       dsimp only [α]
       have h_expand : ∀ n : ℕ,
           ‖(c₁ * ((n + 1 : ℕ) : 𝕜)) • x‖ ^ p * ‖(c₂ * (n : ℕ)) • y‖ ^ q *
@@ -1027,16 +946,31 @@ theorem hyperstability_general_linear_rpow {𝕜 𝕜' X Y : Type*} [RCLike 𝕜
         intro s hs
         by_cases hcomb0 : ∀ᶠ n : ℕ in atTop,
             (c₁ * ((n + 1 : ℕ) : 𝕜)) • x + (s : 𝕜) • ((c₂ * (n : ℕ)) • y) = 0
-        · by_cases hr0 : r = 0
-          · subst hr0
-            simp only [Real.rpow_zero, mul_one]
-            exact tendsto_rpow_pair hc₁ hc₂ hpq hx0 hy0
-          · have h_ev0 : ∀ᶠ n : ℕ in atTop,
-                θ * ‖(c₁ * ((n + 1 : ℕ) : 𝕜)) • x‖ ^ p * ‖(c₂ * (n : ℕ)) • y‖ ^ q *
-                  ‖(c₁ * ((n + 1 : ℕ) : 𝕜)) • x + (s : 𝕜) • ((c₂ * (n : ℕ)) • y)‖ ^ r = 0 := by
-              filter_upwards [hcomb0] with n hn
-              rw [hn, norm_zero, Real.zero_rpow hr0, mul_zero]
-            exact tendsto_const_nhds.congr' (h_ev0.mono fun _ h ↦ h.symm)
+        · exfalso
+          obtain ⟨N, hN⟩ := eventually_atTop.mp hcomb0
+          have h0 := hN N le_rfl
+          have h1 := hN (N + 1) (Nat.le_succ N)
+          have hsub : ((c₁ * (((N + 1 : ℕ) + 1 : ℕ) : 𝕜)) • x +
+                (s : 𝕜) • ((c₂ * ((N + 1 : ℕ) : 𝕜)) • y)) -
+              ((c₁ * ((N + 1 : ℕ) : 𝕜)) • x + (s : 𝕜) • ((c₂ * (N : ℕ)) • y)) =
+              c₁ • x + (s : 𝕜) • (c₂ • y) := by
+            push_cast
+            simp only [mul_add, mul_one, add_smul, smul_add, smul_smul]
+            abel
+          have hcol : c₁ • x + (s : 𝕜) • (c₂ • y) = 0 := by
+            rw [← hsub, h1, h0, sub_zero]
+          have h0' : ((N : ℕ) : 𝕜) • (c₁ • x + (s : 𝕜) • (c₂ • y)) + c₁ • x = 0 := by
+            have heq : (c₁ * ((N + 1 : ℕ) : 𝕜)) • x + (s : 𝕜) • ((c₂ * (N : ℕ)) • y) =
+                ((N : ℕ) : 𝕜) • (c₁ • x + (s : 𝕜) • (c₂ • y)) + c₁ • x := by
+              push_cast
+              simp only [mul_add, mul_one, add_smul, smul_add, smul_smul]
+              have hc1 : c₁ * (N : 𝕜) = (N : 𝕜) * c₁ := mul_comm _ _
+              have hc2 : (s : 𝕜) * (c₂ * (N : 𝕜)) = (N : 𝕜) * ((s : 𝕜) * c₂) := by ring
+              rw [hc1, hc2]
+              abel
+            rwa [← heq]
+          rw [hcol, smul_zero, zero_add] at h0'
+          exact hc₁ ((smul_eq_zero.mp h0').resolve_right hx0)
         · -- Even when non-zero, norm is bounded by `(‖c₁‖ * ‖x‖ + ‖c₂‖ * ‖y‖) * (n + 1)`
           -- and bounded below for large `n` unless linearly dependent with canceling coefficients
           by_cases hdep : ∃ M : ℝ, 0 < M ∧ ∀ᶠ n : ℕ in atTop,
@@ -1226,16 +1160,39 @@ theorem hyperstability_general_linear_rpow {𝕜 𝕜' X Y : Type*} [RCLike 𝕜
               intro n
               ring
             simp_rw [h_pull]
-            exact tendsto_rpow_pair hc₁ hc₂ hpq hx0 hy0
+            have hpq_col : p + q < 0 := by
+              by_cases hr_neg : r < 0
+              · exact hc_col hr_neg s hs hcol
+              · linarith
+            exact tendsto_rpow_pair hc₁ hc₂ hpq_col hx0 hy0
       have h1 := h_term 1 (Or.inl rfl)
       have h2 := h_term (-1) (Or.inr rfl)
       simp only [RCLike.ofReal_one, one_smul, RCLike.ofReal_neg, neg_one_smul, ← sub_eq_add_neg]
         at h1 h2
       simpa only [add_zero] using h1.add h2
-    refine hyperstability_general_linear hE hE_ne hρ hΔ ha hb hA hB C (α₀ := α₀)
+    refine hyperstability_general_linear_aux hE hE_ne hρ hΔ ha hb hA hB C (α₀ := α₀)
       (fun x hx hx0 ↦ h_pair a⁻¹ (-b⁻¹) (inv_ne_zero ha) (neg_ne_zero.mpr (inv_ne_zero hb))
-        x hx hx0 x hx hx0)
-      (fun x _ hx0 y _ hy0 ↦ ?_) hφ₁
+        x hx hx0 x hx hx0 (fun hr_neg s hs hcol ↦ by
+          exfalso
+          have ⟨hne1, hne2⟩ := hab_r hr_neg
+          rw [smul_smul, ← add_smul] at hcol
+          have hc0 : a⁻¹ + (s : 𝕜) * (-b⁻¹) = 0 := by
+            by_contra hcne
+            exact hx0 ((smul_eq_zero_iff_right hcne).mp hcol)
+          rcases hs with rfl | rfl
+          · have hinv : a⁻¹ = b⁻¹ := by
+              have h' : a⁻¹ - b⁻¹ = 0 := by simpa [sub_eq_add_neg] using hc0
+              exact sub_eq_zero.mp h'
+            exact hne1 (inv_injective hinv)
+          · have hinv : a⁻¹ = (-b)⁻¹ := by
+              have h' : a⁻¹ + b⁻¹ = 0 := by simpa using hc0
+              rw [inv_neg]
+              exact eq_neg_of_add_eq_zero_left h'
+            exact hne2 (inv_injective hinv)))
+      (fun x _ hx0 y _ hy0 ↦ ?_)
+      (fun x hx hnx y hy hny hx0 hy0 hadd hsub ↦
+        hφ₁ x hx hnx y hy hny (fun _ ↦ hx0) (fun _ ↦ hy0)
+          (fun hr_neg ↦ ⟨hadd (hab_r hr_neg).1, hsub (hab_r hr_neg).2⟩))
     have h_same : ∀ (s : ℝ), s = 1 ∨ s = -1 →
         Tendsto (fun n : ℕ ↦
           θ * ‖(n : 𝕜) • x‖ ^ p * ‖(n : 𝕜) • y‖ ^ q * ‖(n : 𝕜) • x + (s : 𝕜) • ((n : 𝕜) • y)‖ ^ r)
@@ -1269,10 +1226,11 @@ theorem hyperstability_general_linear_rpow {𝕜 𝕜' X Y : Type*} [RCLike 𝕜
     simp only [add_zero] at hsum
     refine hsum.congr fun n ↦ ?_
     ring
-  · refine hyperstability_general_linear hE hE_ne hρ hΔ ha hb hA hB C (α₀ := α₀)
+  · refine hyperstability_general_linear_aux hE hE_ne hρ hΔ ha hb hA hB C (α₀ := α₀)
       (fun x _ hx0 ↦ tendsto_rpow_pair (inv_ne_zero ha) (neg_ne_zero.mpr (inv_ne_zero hb))
         hpq hx0 hx0)
-      (fun x _ hx0 y _ hy0 ↦ ?_) hφ₂
+      (fun x _ hx0 y _ hy0 ↦ ?_)
+      (fun x hx hnx y hy hny hx0 hy0 _ _ ↦ hφ₂ x hx hnx y hy hny (fun _ ↦ hx0) (fun _ ↦ hy0))
     have h_eq : ∀ n : ℕ, 1 ≤ n →
         θ * ‖(n : 𝕜) • x‖ ^ p * ‖(n : 𝕜) • y‖ ^ q =
           (θ * ‖x‖ ^ p * ‖y‖ ^ q) * (n : ℝ) ^ (p + q) := by
@@ -1289,8 +1247,9 @@ theorem hyperstability_general_linear_rpow {𝕜 𝕜' X Y : Type*} [RCLike 𝕜
     refine hmul.congr' ?_
     filter_upwards [eventually_ge_atTop 1] with n hn
     exact (h_eq n hn).symm
-  · refine hyperstability_general_linear hE hE_ne hρ hΔ ha hb hA hB C (α₀ := α₀)
-      (fun x _ hx0 ↦ ?_) (fun x _ hx0 y _ hy0 ↦ ?_) hφ₃
+  · refine hyperstability_general_linear_aux hE hE_ne hρ hΔ ha hb hA hB C (α₀ := α₀)
+      (fun x _ hx0 ↦ ?_) (fun x _ hx0 y _ hy0 ↦ ?_)
+      (fun x hx hnx y hy hny hx0 hy0 _ _ ↦ hφ₃ x hx hnx y hy hny hx0 hy0)
     · have ht1 : Tendsto (fun n : ℕ ↦
           θ * ‖(a⁻¹ * ((n + 1 : ℕ) : 𝕜)) • x‖ ^ p * ‖(-b⁻¹ * (n : ℕ)) • x‖ ^ (0 : ℝ))
           atTop (nhds 0) :=

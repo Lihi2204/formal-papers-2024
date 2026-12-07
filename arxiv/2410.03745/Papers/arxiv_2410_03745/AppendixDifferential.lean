@@ -24,9 +24,9 @@ import Mathlib.Tactic.Ring
 
 Formalization of Appendices A.2–A.4 of David A. Cox, *Notes on Three Formulas of Abel*
 (`arXiv:2410.03745v1`), proved under standard Lean axioms:
-* **Abel's Partial-Fraction Proof (`\label{SecRoweAbel}`,
-  `\label{n86}`–`\label{n88a}`)**: `abel_eq_n86`, `abel_eq_n87`, `abel_eq_n88`, `abel_eq_n89`,
-  `abel_eq_n88a`, `abel_original_formula_dv`, and `abel_original_formula_dv_roots`.
+* **Abel's Partial-Fraction Proof (Section A.2, Equations (A.11)–(A.15))**: `abel_eq_n86`,
+  `abel_eq_n87`, `abel_eq_n88`, `abel_eq_n89`, `abel_eq_n88a`, `abel_original_formula_dv`, and
+  `abel_original_formula_dv_roots`.
 * **Sylow's Correction and Figure Transformation**: `sylowTheta1`, `mul_sylowTheta1_of_dvd`,
   `abel_remark_A11_counterexample`, and `abel_figure_A2_transformation`.
 * **Rowe's `Θ`-Operator Form**: `abel_formula_dv_booleTheta`.

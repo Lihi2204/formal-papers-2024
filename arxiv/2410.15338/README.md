@@ -1,6 +1,8 @@
-# Global Topological Dirac Synchronization (`arXiv:2410.15338v1`)
+# Global Topological Dirac Synchronization (`arXiv:2410.15338v2`)
 
-Lean 4 formalization of the mathematical definitions, analytical derivations, existence criteria, Master Stability Function (MSF) reductions, spectral theorems, and benchmark witnesses from Timoteo Carletti, Lorenzo Giambagli, Riccardo Muolo, and Ginestra Bianconi, *Global Topological Dirac Synchronization* (`arXiv:2410.15338v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical definitions, analytical derivations, existence criteria, Master Stability Function (MSF) reductions, spectral theorems, and benchmark witnesses from Timoteo Carletti, Lorenzo Giambagli, Riccardo Muolo, and Ginestra Bianconi, *Global Topological Dirac Synchronization* (`arXiv:2410.15338v2`).
 
 Every Lean theorem in this formalization is proved with zero `sorry`s **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no external megatheorem axioms or conjecture axioms. All source statement and formula discrepancies found during formalization are repaired and accompanied by concrete compiling counterexamples in [`Papers/arxiv_2410_15338/Errata.lean`](Papers/arxiv_2410_15338/Errata.lean) and documented in [Formalization Notes](#formalization-notes).
 
@@ -9,14 +11,14 @@ Every Lean theorem in this formalization is proved with zero `sorry`s **under st
 - **Title**: *Global Topological Dirac Synchronization*
 - **Author(s)**: Timoteo Carletti, Lorenzo Giambagli, Riccardo Muolo, Ginestra Bianconi
 - **Copyright**: Copyright © 2025 Timoteo Carletti, Lorenzo Giambagli, Riccardo Muolo, Ginestra Bianconi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.15338 (`arXiv:2410.15338v1`); DOI: https://doi.org/10.1088/2632-072X/add0fe; Journal of Physics: Complexity, 2025, Volume 6(2)
+- **Source**: https://arxiv.org/abs/2410.15338 (`arXiv:2410.15338v2`); DOI: https://doi.org/10.1088/2632-072X/add0fe; Journal of Physics: Complexity, 2025, Volume 6(2)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Formalization Scope
 
-- **Version pinned**: `arXiv:2410.15338v1`.
+- **Version pinned**: `arXiv:2410.15338v2`.
 - **Axioms**: Standard Lean axioms only (`propext`, `Classical.choice`, `Quot.sound`).
 - **Mathematical vs. numerical/prose sections**: All mathematical definitions, algebraic topology operators, dynamical systems, existence theorems, spectral derivations, Routh–Hurwitz and asymptotic stability analyses, parameter-plane region decompositions (Figure 3), torus constructions (Figure 9), and exact spectral/trajectory witnesses corresponding to Figures 2, 6, 7, and 8 are formalized in Lean. The paper's numerical ODE time-series integrations, machine-learning / grid-search parameter sweeps (Figures 2, 4, 5, 6, 7, 8), Supplementary Movie S1, external code repository references, and physical-application discussion in the Introduction and Conclusions are numerical simulations or qualitative prose rather than formal theorem statements.
 
@@ -67,13 +69,13 @@ All declarations live strictly inside `namespace Papers.arxiv_2410_15338`.
 
 ## Formalization Notes
 
-Formalization identified four mathematical, formula, and regularity discrepancies plus a figure-caption mismatch and minor typographical notation differences in the compiled LaTeX source `Global_Dirac_resubmission_final.tex` of Timoteo Carletti, Lorenzo Giambagli, Riccardo Muolo, and Ginestra Bianconi, *Global Topological Dirac Synchronization* (`arXiv:2410.15338v1`, DOI `10.1088/2632-072X/add0fe`). None blocks the main GTDS theory once repaired. The notes below record each discrepancy together with the exact repairs and compiling counterexamples verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in [`Papers/arxiv_2410_15338/Errata.lean`](Papers/arxiv_2410_15338/Errata.lean), [`Papers/arxiv_2410_15338/DiracComplex.lean`](Papers/arxiv_2410_15338/DiracComplex.lean), [`Papers/arxiv_2410_15338/BlockMatrixSpectrum.lean`](Papers/arxiv_2410_15338/BlockMatrixSpectrum.lean), [`Papers/arxiv_2410_15338/StuartLandau.lean`](Papers/arxiv_2410_15338/StuartLandau.lean), [`Papers/arxiv_2410_15338/TorusComplexes.lean`](Papers/arxiv_2410_15338/TorusComplexes.lean), and [`Papers/arxiv_2410_15338/Witnesses.lean`](Papers/arxiv_2410_15338/Witnesses.lean).
+Formalization identified four mathematical, formula, and regularity discrepancies plus a figure-caption mismatch and minor typographical notation differences in the compiled LaTeX source `Global_Dirac_resubmission_final.tex` of Timoteo Carletti, Lorenzo Giambagli, Riccardo Muolo, and Ginestra Bianconi, *Global Topological Dirac Synchronization* (`arXiv:2410.15338v2`, DOI `10.1088/2632-072X/add0fe`). None blocks the main GTDS theory once repaired. The notes below record each discrepancy together with the exact repairs and compiling counterexamples verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in [`Papers/arxiv_2410_15338/Errata.lean`](Papers/arxiv_2410_15338/Errata.lean), [`Papers/arxiv_2410_15338/DiracComplex.lean`](Papers/arxiv_2410_15338/DiracComplex.lean), [`Papers/arxiv_2410_15338/BlockMatrixSpectrum.lean`](Papers/arxiv_2410_15338/BlockMatrixSpectrum.lean), [`Papers/arxiv_2410_15338/StuartLandau.lean`](Papers/arxiv_2410_15338/StuartLandau.lean), [`Papers/arxiv_2410_15338/TorusComplexes.lean`](Papers/arxiv_2410_15338/TorusComplexes.lean), and [`Papers/arxiv_2410_15338/Witnesses.lean`](Papers/arxiv_2410_15338/Witnesses.lean).
 
 ---
 
 ### 1. Nonzero Spectra of the Hodge Laplacians (`Sec. 4.3` L190 and `Sec. 5` L218)
 
-- **Source location (`arXiv:2410.15338v1`)**:
+- **Source location (`arXiv:2410.15338v2`)**:
   - `Global_Dirac_resubmission_final.tex:190` (Section 4.3): states that *"the non-zero spectrum of $\mathbf{L}_{k}^{\textrm{down}}$ coincides with the non-zero spectrum of $\mathbf{L}_{k}^{\textrm{up}}$."*
   - `Global_Dirac_resubmission_final.tex:218` (Section 5): states that *"$\mathbf{L}_{[0]}$ and $\mathbf{L}_{[1]}$ have the same non-zero eigenvalues, and, similarly, also $\mathbf{L}_{[1]}^{down}$ and $\mathbf{L}_{[2]}^{down}$ share the same non-zero spectrum."*
 - **Observation**:
@@ -87,7 +89,7 @@ Formalization identified four mathematical, formula, and regularity discrepancie
 
 ### 2. Block-Perturbed Matrix Powers, $(2, 2)$ Square Block, and Determinant Trace Expressions (`Sec. 7.1` Prop. 1 L509–521 and `App. B` L811–881)
 
-- **Source location (`arXiv:2410.15338v1`)**:
+- **Source location (`arXiv:2410.15338v2`)**:
   - `Global_Dirac_resubmission_final.tex:509–521` (Section 7.1, Proposition 1 and following paragraph).
   - `Global_Dirac_resubmission_final.tex:811–881` (Appendix B, proof of Proposition 1).
 - **Observations**:
@@ -104,7 +106,7 @@ Formalization identified four mathematical, formula, and regularity discrepancie
 
 ### 3. Stuart–Landau $4 \times 4$ Mode Jacobian Coefficient $a_4$ (`Sec. 7.2` L601 and `App. D` L930)
 
-- **Source location (`arXiv:2410.15338v1`)**:
+- **Source location (`arXiv:2410.15338v2`)**:
   - `Global_Dirac_resubmission_final.tex:601` (Section 7.2, Eq. (57), characteristic polynomial coefficients $a_0, \dots, a_4$).
   - `Global_Dirac_resubmission_final.tex:930` (Appendix D, perturbative root calculation).
 - **Observation**:
@@ -118,7 +120,7 @@ Formalization identified four mathematical, formula, and regularity discrepancie
 
 ### 4. Weighted Triangulated $2$-Torus (WTT) $1$-Skeleton Regularity (`App. E` L982)
 
-- **Source location (`arXiv:2410.15338v1`)**:
+- **Source location (`arXiv:2410.15338v2`)**:
   - `Global_Dirac_resubmission_final.tex:982` (Appendix E).
 - **Observation**:
   The text states: *"Therefore the network skeleton of the WTT is a regular lattice in which some nodes have degree $6$ and others degree $4$."* A regular graph cannot possess vertices of two different degrees; moreover, under periodic boundary conditions on the $\hat{L} \times \hat{L}$ square grid with one diagonal per square ($\hat{L} \ge 3$), every vertex is incident to $2$ horizontal, $2$ vertical, and $2$ diagonal edges, so the $1$-skeleton is $6$-regular and has no degree-$4$ vertex.

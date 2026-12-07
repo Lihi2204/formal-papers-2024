@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ulysse Gazin, Ruth Heller, Ariane Marandon,
    Etienne Roquain, "Selecting informative conformal prediction sets with false coverage rate
-   control", arXiv:2403.12295 (v2), https://arxiv.org/abs/2403.12295, DOI:
+   control", arXiv:2403.12295 (v3), https://arxiv.org/abs/2403.12295, DOI:
    https://doi.org/10.1093/jrsssb/qkae120. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,7 +19,7 @@ public import Papers.arxiv_2403_12295.RegressionExclusion
 Formalizes Section 4.2 (`\label{cor:length}` and unnumbered CQR remark), Appendix I
 (`\label{cor:JConesided}` and `\label{subsec-yeast}`), and a continuous joint non-vacuity witness
 for Gazin, Heller, Marandon, and Roquain, *Selecting informative conformal prediction sets with
-false coverage rate control* (`arXiv:2403.12295v2`,
+false coverage rate control* (`arXiv:2403.12295v3`,
 `GHRM24_Rev.tex`), re-exporting interval-exclusion and directional
 FDR applications via `Papers.«arxiv-2403.12295».RegressionExclusion`:
 
@@ -68,7 +68,7 @@ FDR applications via `Papers.«arxiv-2403.12295».RegressionExclusion`:
 
 ## Source correspondence
 
-From `GHRM24_Rev.tex` (`arXiv:2403.12295v2`):
+From `GHRM24_Rev.tex` (`arXiv:2403.12295v3`):
 - Section 4.1 (`\label{cor:abexcluded}`, `\label{rem-excludingintervals-scores}`) and Appendix B
   (`\label{rem:predictioninterval}`): re-exported from `RegressionExclusion`.
 - Section 4.2, Corollary `\label{cor:length}` (lines 767--778) and unnumbered CQR remark
@@ -87,7 +87,7 @@ From `GHRM24_Rev.tex` (`arXiv:2403.12295v2`):
 
 ## Formalization notes
 
-In `GHRM24_Rev.tex` (`arXiv:2403.12295v2`) Section 4.2 (lines 765
+In `GHRM24_Rev.tex` (`arXiv:2403.12295v3`) Section 4.2 (lines 765
 and 769), the length criterion is written
 $\mathcal{I}_{>0} = \{[a, b] \subset \mathbb{R} : 0 < b - a \le 2\lambda_0\}$ rather than
 $\{I \text{ interval of } \mathbb{R} : |I| \le 2\lambda_0\}$ (Example `\label{ex:regression}` (2)

@@ -77,7 +77,7 @@ Silverstein (`arXiv:2406.12493v1`):
   `Papers/arxiv_2406_12493/README.md`, `## Formalization Notes`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -91,6 +91,7 @@ section TrajectoryTopology
 variable {M d m : ℕ} (sys : PdmpSystem M d m)
 
 /-- Stoichiometric norm constant $C_\xi = \sum_{\alpha \in \mathscr{R}} \|\xi_\alpha\| \ge 0$. -/
+@[expose]
 def stoichNormConst : ℝ :=
   ∑ α : Fin M, ‖sys.stoich α‖
 
@@ -995,7 +996,8 @@ instance instSecondCountableTopologyPdmpTrajectory {M d m : ℕ} (sys : PdmpSyst
 /-- **Separability of trajectory space $\Upsilon$**:
 `PdmpTrajectory sys` is separable. -/
 theorem separableSpace_pdmpTrajectory {M d m : ℕ} (sys : PdmpSystem M d m) :
-    TopologicalSpace.SeparableSpace (PdmpTrajectory sys) :=
-  inferInstance
+    TopologicalSpace.SeparableSpace (PdmpTrajectory sys) := by
+  let _ := sys.initConc
+  exact inferInstance
 
 end Papers.arxiv_2406_12493

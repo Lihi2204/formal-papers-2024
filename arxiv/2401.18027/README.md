@@ -1,6 +1,8 @@
 # Affine Toda Field Theories Related to $\mathbf{D}_r$ Algebras and Their Real Hamiltonian Forms
 
-Lean 4 formalization of Vladimir S. Gerdjikov and Georgi G. Grahovski, *"On affine Toda field theories related to ${\bf D}_r$ algebras and their real Hamiltonian forms"*, `arXiv:2401.18027v1`, *J. Phys.: Conf. Ser.* **2719** (2024) 012004, DOI `10.1088/1742-6596/2719/1/012004`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Vladimir S. Gerdjikov and Georgi G. Grahovski, *"On affine Toda field theories related to ${\bf D}_r$ algebras and their real Hamiltonian forms"*, `arXiv:2401.18027v2`, *J. Phys.: Conf. Ser.* **2719** (2024) 012004, DOI `10.1088/1742-6596/2719/1/012004`.
 
 ## Scope
 
@@ -18,7 +20,7 @@ The formalization covers every mathematical definition, algebraic identity, symp
 
 ## Formalization Notes
 
-The notes below record minor typographical and indexing discrepancies identified in the compiled LaTeX source (`main.tex`, `arXiv:2401.18027v1`) during formalization, together with their exact amended statements and compiling counterexamples in Lean 4.
+The notes below record minor typographical and indexing discrepancies identified in the compiled LaTeX source (`main.tex`, `arXiv:2401.18027v2`) during formalization, together with their exact amended statements and compiling counterexamples in Lean 4.
 
 1. **Kinetic summation upper limit and potential index shift in Eq. (21) (`main.tex:347-348`)**
    - *Source text*: Writes $H_{\mathbf{D}_r^{(1)}} = \int_{-\infty}^{\infty} \mathrm{d}x\,\bigl(\sum_{k=1}^r p_k^2/2 + \sum_{k=1}^r n_k e^{2(q_k - q_{k-1})} + e^{2(q_{r+1} - q_r)} + e^{-2(q_{r+1} + q_r)} + e^{2(q_1 + q_2)}\bigr)$ on the $(r+1)$-dimensional phase space $\mathbf{q} = \sum_{k=1}^{r+1} q_k e_k$ (`main.tex:335`).
@@ -65,7 +67,7 @@ The notes below record minor typographical and indexing discrepancies identified
 - **Title**: *On affine Toda field theories related to ${\bf D}_r$ algebras and their real Hamiltonian forms*
 - **Authors / Creators**: Vladimir S. Gerdjikov, Georgi G. Grahovski
 - **Copyright**: Copyright © 2024 the author(s)
-- **Source & Publication**: `arXiv:2401.18027v1` (<https://arxiv.org/abs/2401.18027>), published in *J. Phys.: Conf. Ser.* **2719** (2024) 012004, DOI <https://doi.org/10.1088/1742-6596/2719/1/012004>
+- **Source & Publication**: `arXiv:2401.18027v2` (<https://arxiv.org/abs/2401.18027>), published in *J. Phys.: Conf. Ser.* **2719** (2024) 012004, DOI <https://doi.org/10.1088/1742-6596/2719/1/012004>
 - **License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`, <https://creativecommons.org/licenses/by/4.0/>; full legal code at <https://creativecommons.org/licenses/by/4.0/legalcode>)
 - **Warranty Disclaimer**: As provided under Section 5 of CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/legalcode>), the original work and this adapted formalization are provided as-is without warranties of any kind.
 - **Adaptation / Modification Notice**: This repository directory contains an AI-generated Lean 4 formalization and accompanying documentation adapted from the original LaTeX preprint (`main.tex`), translating definitions, equations, and proofs into Lean 4 and repairing minor index and coefficient misprints documented in `## Formalization Notes`.

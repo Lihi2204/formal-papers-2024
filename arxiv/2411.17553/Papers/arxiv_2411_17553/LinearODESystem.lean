@@ -82,12 +82,12 @@ Lean axioms:
 ## Source correspondence
 
 Formalizes `arXiv:2411.17553` (version in `main.tex`), Section 1
-Figure 1a (`\label{fig1}`) and Section 2 (`\label{secODEs}`):
-* `\label{eq:linear_homogeneous_ODE_proto}` — `IsLinearODEIVPSol`, `IsGlobalLinearODEIVPSol`,
+Figure 1a and Section 2:
+* Eq. (2.1) — `IsLinearODEIVPSol`, `IsGlobalLinearODEIVPSol`,
   `odeExpSol`, `hasDerivAt_odeExpSol`, `isLinearODEIVPSol_odeExpSol`,
   `eq_odeExpSol_of_isLinearODEIVPSol`, `AreODEIndistinguishable`, `AreODEDistinguishable`,
   `IsODEIdentifiableFrom`.
-* `\label{prop:ODE_prop_1}` — `exists_ker_ne_zero_of_not_isUnit`,
+* Proposition 2.1 — `exists_ker_ne_zero_of_not_isUnit`,
   `mul_odeExpSol_eq_zero_of_commute_ker`, `ode_simultaneous_sol_of_commute_ker`,
   `ode_simultaneous_sol_of_det_eq_zero`.
 * Example 2.1 — `example1Matrix`, `example1GenSol`, `odeExpSol_example1Matrix`,

@@ -1,14 +1,16 @@
-# Hypothesis Testing of Symmetry in Quantum Dynamics (`arXiv:2411.14292v1`)
+# Hypothesis Testing of Symmetry in Quantum Dynamics (`arXiv:2411.14292v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical definitions, protocol constructions, error bounds,
 semidefinite programming duality, representation-theoretic lower bounds, and optimality results of
-*"Hypothesis testing of symmetry in quantum dynamics"* (`arXiv:2411.14292v1`).
+*"Hypothesis testing of symmetry in quantum dynamics"* (`arXiv:2411.14292v2`).
 
 ## Formalization Notes
 
 This document records mathematical statement discrepancies noted while formalizing
 Yu-Ao Chen, Chenghong Zhu, Keming He, Yingjian Liu, and Xin Wang,
-*"Hypothesis testing of symmetry in quantum dynamics"*, `arXiv:2411.14292v1`
+*"Hypothesis testing of symmetry in quantum dynamics"*, `arXiv:2411.14292v2`
 (`PRA_v2.tex`). Every item below corresponds to compiled text prior
 to `\end{document}` and is accompanied by a compiling counterexample on the paper's canonical
 unitary-group carriers in `Papers.arxiv_2411_14292.Errata` under standard Lean axioms, together
@@ -170,7 +172,7 @@ with the corresponding repair in `Papers.arxiv_2411_14292`.
 - **Title**: *Hypothesis testing of symmetry in quantum dynamics*
 - **Author(s)**: Yu-Ao Chen, Chenghong Zhu, Keming He, Yingjian Liu, Xin Wang
 - **Copyright**: Copyright © 2025 Yu-Ao Chen, Chenghong Zhu, Keming He, Yingjian Liu, Xin Wang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2411.14292 (`arXiv:2411.14292v1`); arXiv quant-ph (2025)
+- **Source**: https://arxiv.org/abs/2411.14292 (`arXiv:2411.14292v2`); arXiv quant-ph (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -186,7 +188,7 @@ with the corresponding repair in `Papers.arxiv_2411_14292`.
   the existence of $\mathcal{O}(m^{-2})$ upper-bound protocols for arbitrary $m \to \infty$ is not
   assumed by any theorem in the paper; the matching $\Theta(m^{-2})$ lower bound is proved for all
   $m \in \mathbb{N}$.
-- **Statement discrepancies**: Five statement/notation discrepancies in `arXiv:2411.14292v1` (with
+- **Statement discrepancies**: Five statement/notation discrepancies in `arXiv:2411.14292v2` (with
   compiling genuine-carrier counterexamples and repairs) are documented in
   `## Formalization Notes` and formalized in `Papers.arxiv_2411_14292.Errata`.
 

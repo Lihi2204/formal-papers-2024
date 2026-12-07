@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Igor Dolinka, D. G. FitzGerald, James D.
    Mitchell, "Semirigidity and the enumeration of nilpotent semigroups of index three",
-   arXiv:2411.00466v1, https://arxiv.org/abs/2411.00466, DOI:
+   arXiv:2411.00466v2, https://arxiv.org/abs/2411.00466, DOI:
    https://doi.org/10.1007/s00233-025-10608-0. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ import Mathlib.GroupTheory.GroupAction.Quotient
 
 Formalization of Section 7 (`Semirigid_rev1.tex`, lines 760–800) from Igor Dolinka,
 D. G. FitzGerald, and James D. Mitchell, *Semirigidity and the enumeration of nilpotent
-semigroups of index three* (`arXiv:2411.00466v1`), under standard Lean axioms.
+semigroups of index three* (`arXiv:2411.00466v2`), under standard Lean axioms.
 
 ## Main declarations
 

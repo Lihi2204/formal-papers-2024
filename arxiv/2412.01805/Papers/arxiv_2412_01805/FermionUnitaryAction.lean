@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julia Liebert, Federico Castillo,
    Jean-Philippe Labbé, Tomasz Maciazek, Christian Schilling, "Solving one-body ensemble
-   N-representability problems with spin", arXiv:2412.01805 (v1),
-   https://arxiv.org/abs/2412.01805v1, DOI: https://doi.org/10.22331/q-2025-12-02-1921. Original
+   N-representability problems with spin", arXiv:2412.01805 (v2),
+   https://arxiv.org/abs/2412.01805v2, DOI: https://doi.org/10.22331/q-2025-12-02-1921. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import TauCeti.LinearAlgebra.ExteriorPower.Basic
 Lifts orbital unitary transformations `U ∈ U(d)` to `OneParticleSpace d`, `FermionFockSpace d`,
 `FermionHilbertSpace N d`, and spin symmetry sectors `symmSector N twoS twoM d`, proving exact
 spin-generator commutation and the `U(d)` conjugation law on `oneBodyFermionOp` and `uGenOp`
-from `w-spin-v5quantum.tex` (`arXiv:2412.01805v1`, §2.2), under
+from `w-spin-v5quantum.tex` (`arXiv:2412.01805v2`, §2.2), under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 -/
 

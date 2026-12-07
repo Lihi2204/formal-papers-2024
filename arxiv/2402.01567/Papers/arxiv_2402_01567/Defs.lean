@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kwangjun Ahn, Zhiyu Zhang, Yunbum Kook, Yan
    Dai, "Understanding Adam Optimizer via Online Learning of Updates: Adam is FTRL in Disguise",
-   arXiv:2402.01567 (v1), https://arxiv.org/abs/2402.01567. Original paper copyright (c) 2024
+   arXiv:2402.01567 (v2), https://arxiv.org/abs/2402.01567. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -14,12 +14,12 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import PaperLib.Optimization.OnlineConvex.DynamicRegret
 
 /-!
-# Core Definitions for Online Learning of Updates and Discounted FTRL (`arXiv:2402.01567v1`)
+# Core Definitions for Online Learning of Updates and Discounted FTRL (`arXiv:2402.01567v2`)
 
 Core definitions and canonical carrier interfaces for Online Linear Optimization (OLO), Online
 Learning of Updates (OLU), quadratic Follow-the-Regularized-Leader (FTRL), scale-free FTRL,
 discounted FTRL (`β`-FTRL and `β`-FTRL`_D`), interval partitions, comparator variation, and causal
-OLU optimization trajectories from Ahn, Zhang, Kook, and Dai (`arXiv:2402.01567v1`), proved under
+OLU optimization trajectories from Ahn, Zhang, Kook, and Dai (`arXiv:2402.01567v2`), proved under
 standard Lean axioms.
 
 ## Main declarations

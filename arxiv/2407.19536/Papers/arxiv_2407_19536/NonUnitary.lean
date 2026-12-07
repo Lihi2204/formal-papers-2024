@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: L. L. Salcedo, "Reduction of unitary
-   operators, quantum graphs and quantum channels", arXiv:2407.19536 (v1),
-   https://arxiv.org/abs/2407.19536v1, DOI: https://doi.org/10.1088/1751-8121/ada2c8. Original
+   operators, quantum graphs and quantum channels", arXiv:2407.19536 (v2),
+   https://arxiv.org/abs/2407.19536v2, DOI: https://doi.org/10.1088/1751-8121/ada2c8. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -60,7 +60,7 @@ complex vector spaces.
   `(4.4)` (`eq:1.43`), `(4.5)` (`eq:3.6a`), `(4.8)` (`eq:1.43a`), `(4.9)` (line 2037),
   Proposition 8 (`pr:6a`), unitary footnote (line 1956), separation counterexamples (lines
   2006-2013), Definition 4 (`df:7`), Proposition 9 (`pr:13`), and Theorem 5 (`th:6`),
-  `arXiv:2407.19536v1`.
+  `arXiv:2407.19536v2`.
 
 ## Formalization Notes
 

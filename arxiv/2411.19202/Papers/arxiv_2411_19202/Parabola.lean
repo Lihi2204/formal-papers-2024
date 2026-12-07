@@ -32,7 +32,7 @@ import Mathlib.Tactic.Ring
 # Points Below a Parabola in Affine Planes of Prime Order
 
 This module formalizes Section 3.1–3.2 of Sam Adriaensen and Zsuzsa Weiner,
-*"Points below a parabola in affine planes of prime order"* (`arXiv:2411.19202v1`), under standard
+*"Points below a parabola in affine planes of prime order"* (`arXiv:2411.19202v2`), under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - Point sets `belowGraph`, `belowOrOnGraph`, `aboveGraph`, `aboveOrOnGraph` and their parabola

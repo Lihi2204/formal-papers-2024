@@ -26,17 +26,12 @@ import Mathlib.Tactic.Ring
 Formalization of Proposition 5 and Corollary 6 from Section 3.1 and Appendix A of Bubel et al.,
 "Cubature-based uncertainty estimation for nonlinear regression models" (`arXiv:2409.08756v1`):
 
-1. **Sigma-point closed-form expressions
-   (`prop:sigma-point-prediction-uncertainty-toy-example-multivariate`,
-   `\eqref{eq:sigma-point-prediction-uncertainty-quadratic-model}`)**:
+1. **Sigma-point closed-form expressions (Proposition 5, Eq. `(117)`)**:
    `sigmaPoint_perturbedPrediction_quadModel`, `sigmaPoint_expectedPrediction_quadModel`, and
    `sigmaPoint_predictionUncertainty_quadModel`.
-2. **Fifth-degree cubature exactness
-   (`cor:comparison-of-prediction-uncertainty-measures-toy-example-multivariate`,
-   `\eqref{eq:mcnamee-stenger-and-lu-darmofal-are-exact}`)**:
+2. **Fifth-degree cubature exactness (Corollary 6, Eq. `(127)`)**:
    `quadPerturbedPoly`, `quadModel_ms_eq_exact`, and `quadModel_ld_eq_exact`.
-3. **Strict inexactness ordering
-   (`\eqref{eq:sigma-point-uncertainty-between-linearized-and-exact-uncertainty-multivariate}`)**:
+3. **Strict inexactness ordering (Eq. `(125)`)**:
    `quadModel_lin_lt_exact_lt_sp` showing
    $V_{\tilde{x}, \tilde{y}}^{\mathrm{LIN}}(x) < V_{\tilde{x}}(x) <
    V_{\tilde{x}, \tilde{y}}^{\mathrm{SP}}(x)$
@@ -57,17 +52,14 @@ Formalization of Proposition 5 and Corollary 6 from Section 3.1 and Appendix A o
 
 ## Source correspondence
 
-- `text.tex`, Section 3.1
-  (`\eqref{eq:validationloss}`–`\eqref{eq:factorial-design-for-validation}`).
+- `text.tex`, Section 3.1 (Eqs. `(57)`–`(59)`).
 - `appendix.tex`, Proposition 5 and Corollary 6.
-- Note: in `appendix.tex`, `\eqref{eq:sigma-point-prediction-uncertainty,step2.2}` prints
-  $\alpha_k$ in the denominator instead of $\alpha_k^2$ (whereas
-  `\eqref{eq:exact-expected-prediction-quadratic-model}`
-  and `\eqref{eq:sigma-point-prediction-uncertainty-quadratic-model}` have $\alpha_k^2$);
+- Note: in `appendix.tex`, Eq. `(120)` prints $\alpha_k$ in the denominator instead of
+  $\alpha_k^2$ (whereas Eq. `(90)` and Eq. `(117)` have $\alpha_k^2$);
   `sigmaPoint_expectedPrediction_quadModel` states the exact identity with $\alpha_k^2$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -79,7 +71,7 @@ namespace Papers.arxiv_2409_08756
 /-! ### 1. Sigma-Point Closed-Form Prediction Uncertainty (Proposition 5) -/
 
 /-- Evaluation of the perturbed quadratic model at axial sigma points $\pm \delta e_i$
-(`\eqref{eq:sigma-point-prediction-uncertainty,step2.1}`). -/
+(Eq. `(119)`). -/
 theorem sigmaPoint_perturbedPrediction_quadModel {n dx : ℕ} (hn : 0 < n)
     {α : Fin dx → ℝ} (hα : ∀ k, α k ≠ 0) (β : Fin dx → ℝ)
     {xDesign : Fin n → Fin dx → ℝ} (hxD : IsOrthogonalCornerDesign xDesign)
@@ -123,7 +115,7 @@ theorem sigmaPoint_perturbedPrediction_quadModel {n dx : ℕ} (hn : 0 < n)
 /-- **Proposition 5 (Part I)**: Sigma-point expected prediction
 $\mu_{\tilde{x}, \tilde{y}}^{\mathrm{SP}}(x) =
 f(x, \bar{\theta}) + \frac{\sigma^2}{2n}\sum_{k=1}^{d_x} \frac{\beta_k}{\alpha_k^2}(x_k^2 - 1)$
-(`\eqref{eq:sigma-point-prediction-uncertainty,step2.2}`). -/
+(Eq. `(120)`). -/
 theorem sigmaPoint_expectedPrediction_quadModel {n dx : ℕ} (hn : 0 < n)
     {α : Fin dx → ℝ} (hα : ∀ k, α k ≠ 0) (β : Fin dx → ℝ)
     {xDesign : Fin n → Fin dx → ℝ} (hxD : IsOrthogonalCornerDesign xDesign)
@@ -197,7 +189,7 @@ $V_{\tilde{x}, \tilde{y}}^{\mathrm{SP}}(x) =
 \left(x_k + \frac{\beta_k}{\alpha_k}(x_k^2 - 1)\bar{\theta}_k\right)^2\right)
 + \frac{\kappa}{n}\frac{\sigma^4}{4n^2}
 \left(\sum_{k=1}^{d_x}\frac{\beta_k}{\alpha_k^2}(x_k^2 - 1)\right)^2$
-(`\eqref{eq:sigma-point-prediction-uncertainty-quadratic-model}`). -/
+(Eq. `(117)`). -/
 theorem sigmaPoint_predictionUncertainty_quadModel {n dx : ℕ} (hn : 0 < n)
     {α : Fin dx → ℝ} (hα : ∀ k, α k ≠ 0) (β : Fin dx → ℝ)
     {xDesign : Fin n → Fin dx → ℝ} (hxD : IsOrthogonalCornerDesign xDesign)
@@ -368,8 +360,8 @@ theorem sigmaPoint_predictionUncertainty_quadModel {n dx : ℕ} (hn : 0 < n)
 
 /-- The degree-$2$ multivariate polynomial $P(z) \in \mathbb{R}[z_1, \dots, z_n]$ representing
 $z \mapsto f(x, \hat{\theta}_f(\tilde{x}, \tilde{y}^* + z))$
-(`\eqref{eq:ms-and-ld-exact,step3.1}`). -/
-def quadPerturbedPoly {n dx : ℕ} (α β : Fin dx → ℝ) (xDesign : Fin n → Fin dx → ℝ)
+(Eq. `(134)`). -/
+@[expose] def quadPerturbedPoly {n dx : ℕ} (α β : Fin dx → ℝ) (xDesign : Fin n → Fin dx → ℝ)
     (θStar : Fin (dx + 1) → ℝ) (x : Fin dx → ℝ) : MvPolynomial (Fin n) ℝ :=
   MvPolynomial.C (quadModel α β x θStar) +
     MvPolynomial.C (1 / (n : ℝ)) * ∑ i : Fin n, MvPolynomial.X i +
@@ -454,8 +446,7 @@ theorem eval_quadPerturbedPoly {n dx : ℕ} (hn : 0 < n)
 
 /-- **Corollary 6 (Part Ia)**: Under noise-free observations $\tilde{y} = \tilde{y}^*$, the
 McNamee–Stenger cubature rule ($2n^2 + 1$ points) reproduces both `expectedPrediction` and
-`predictionUncertainty` of `quadModel` **without approximation error**
-(`\eqref{eq:mcnamee-stenger-and-lu-darmofal-are-exact}`). -/
+`predictionUncertainty` of `quadModel` **without approximation error** (Eq. `(127)`). -/
 theorem quadModel_ms_eq_exact {n dx : ℕ} (hn : 0 < n)
     {α : Fin dx → ℝ} (hα : ∀ k, α k ≠ 0) (β : Fin dx → ℝ)
     {xDesign : Fin n → Fin dx → ℝ} (hxD : IsOrthogonalCornerDesign xDesign)
@@ -476,7 +467,7 @@ theorem quadModel_ms_eq_exact {n dx : ℕ} (hn : 0 < n)
 /-- **Corollary 6 (Part Ib)**: Under noise-free observations $\tilde{y} = \tilde{y}^*$, for
 $n \ge 2$ the Lu–Darmofal cubature rule ($n^2 + 3n + 3$ points) reproduces both
 `expectedPrediction` and `predictionUncertainty` of `quadModel` **without approximation error**
-(`\eqref{eq:mcnamee-stenger-and-lu-darmofal-are-exact}`). -/
+(Eq. `(127)`). -/
 theorem quadModel_ld_eq_exact {n dx : ℕ} (hn2 : 2 ≤ n)
     {α : Fin dx → ℝ} (hα : ∀ k, α k ≠ 0) (β : Fin dx → ℝ)
     {xDesign : Fin n → Fin dx → ℝ} (hxD : IsOrthogonalCornerDesign xDesign)
@@ -502,9 +493,7 @@ the exact prediction uncertainty at every non-corner input
 $x \in [-1, 1]^{d_x} \setminus \{-1, 1\}^{d_x}$:
 $V_{\tilde{x}, \tilde{y}}^{\mathrm{LIN}}(x) <$
 $V_{\tilde{x}}(x) < V_{\tilde{x}, \tilde{y}}^{\mathrm{SP}}(x)$
-(see
-`\eqref{eq:sigma-point-uncertainty-between-linearized-and-exact-uncertainty-multivariate}`).
--/
+(see Eq. `(125)`). -/
 theorem quadModel_lin_lt_exact_lt_sp {n dx : ℕ} (hn : 0 < n)
     {α : Fin dx → ℝ} (hα : ∀ k, α k ≠ 0) {β : Fin dx → ℝ}
     (hβ : (∀ k, 0 < β k) ∨ (∀ k, β k < 0))
@@ -629,8 +618,7 @@ theorem quadModel_lin_eq_exact_eq_sp_on_corners {n dx : ℕ} (hn : 0 < n)
 
 /-! ### 3. Section 3.1 Validation Benchmark Specialization -/
 
-/-- Specialization of Corollary 6 to the 2D validation benchmark
-(`\eqref{eq:model-coefficients-validation}`–`\eqref{eq:factorial-design-for-validation}`): on
+/-- Specialization of Corollary 6 to the 2D validation benchmark (Eqs. `(58)`–`(59)`): on
 `validationFactorialDesign` ($n = 8$, $d_x = 2$) with $\alpha_k = \beta_k = 1$,
 $\theta^* = \mathrm{validationThetaStar}$, and $\sigma = 0.1$, Lu–Darmofal cubature has zero
 approximation error on all of $[-1, 1]^2$, while linearization strictly underestimates the exact

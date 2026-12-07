@@ -1,6 +1,8 @@
 # High-Order Contour Integral Methods for Strongly Continuous Semigroups (`arXiv:2408.07691`)
 
-Lean 4 formalization of Andrew Horning and Adam R. Gerlach, *"A family of high-order accurate contour integral methods for strongly continuous semigroups"* (`arXiv:2408.07691v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Andrew Horning and Adam R. Gerlach, *"A family of high-order accurate contour integral methods for strongly continuous semigroups"* (`arXiv:2408.07691v2`).
 
 ## Overview
 
@@ -55,7 +57,7 @@ All definitions and theorems are formalized under standard Lean axioms (`propext
 
 - **Title**: *A family of high-order accurate contour integral methods for strongly continuous semigroups*
 - **Authors**: Andrew Horning, Adam R. Gerlach
-- **Source**: [arXiv:2408.07691](https://arxiv.org/abs/2408.07691) (`arXiv:2408.07691v1`, `sn-article.tex`)
+- **Source**: [arXiv:2408.07691](https://arxiv.org/abs/2408.07691) (`arXiv:2408.07691v2`, `sn-article.tex`)
 - **Copyright**: Copyright © 2024 Andrew Horning and Adam R. Gerlach
 - **License**: Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); legal code at <https://creativecommons.org/licenses/by/4.0/legalcode>), provided without warranties or representations of any kind (CC BY 4.0 §5).
-- **Adaptation & Non-Endorsement Notice**: This Lean 4 formalization is an AI-generated adapted work translating and proving the mathematical statements of `arXiv:2408.07691v1`. No endorsement by the original authors is implied.
+- **Adaptation & Non-Endorsement Notice**: This Lean 4 formalization is an AI-generated adapted work translating and proving the mathematical statements of `arXiv:2408.07691v2`. No endorsement by the original authors is implied.

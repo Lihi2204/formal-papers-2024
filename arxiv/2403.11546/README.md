@@ -1,5 +1,7 @@
 # Norm-Induced Cuts: Outer Approximation for Lipschitzian Constraint Functions (`arXiv:2403.11546`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Norm-induced Cuts: Outer Approximation for Lipschitzian Constraint
 Functions* by Adrian Göß, Alexander Martin, Sebastian Pokutta, and Kartikey Sharma
 (`arXiv:2403.11546`). All results across Sections 1–5 and Appendices A–B are proved under standard
@@ -153,7 +155,7 @@ declarations listed below reside in `namespace Papers.arxiv_2403_11546`.
 - **Author(s)**: Adrian Göß, Alexander Martin, Sebastian Pokutta, Kartikey Sharma
 - **Copyright**: Copyright © 2025 Adrian Göß, Alexander Martin, Sebastian Pokutta, Kartikey Sharma
   (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2403.11546 (`arXiv:2403.11546`); DOI:
+- **Source**: https://arxiv.org/abs/2403.11546 (`arXiv:2403.11546v3`); DOI:
   https://doi.org/10.1007/s10898-025-01563-9; *Journal of Global Optimization*, Volume 94,
   pp. 35–63 (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)

@@ -3,7 +3,7 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Dror Chawin, Ishay Haviv,
-"Nearly Orthogonal Sets over Finite Fields", arXiv:2402.08274 (v1),
+"Nearly Orthogonal Sets over Finite Fields", arXiv:2402.08274 (v2),
 https://arxiv.org/abs/2402.08274. Original paper copyright (c) 2024 the author(s),
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -22,7 +22,7 @@ import Mathlib.Data.Fintype.Pi
 # General Finite Fields: Normalized Non-Self-Orthogonal Vectors and Tensor Boxes
 
 This module formalizes Parts 1 and 2 of Section 4.3 (*Proof of Theorem 4.1*, lines 570–620) of
-Dror Chawin and Ishay Haviv, *Nearly Orthogonal Sets over Finite Fields* (`arXiv:2402.08274v1`).
+Dror Chawin and Ishay Haviv, *Nearly Orthogonal Sets over Finite Fields* (`arXiv:2402.08274v2`).
 All proofs use only standard Lean axioms.
 
 ## Main declarations
@@ -50,7 +50,7 @@ All proofs use only standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `nearly.tex` (`arXiv:2402.08274v1`), Section 4.3:
+Corresponds to `nearly.tex` (`arXiv:2402.08274v2`), Section 4.3:
 
 - Equation (12): `firstOneFinset`, `nonSelfOrthogonalFirstOneFinset`,
   `card_firstOneFinset`, `div_le_card_nonSelfOrthogonalFirstOneFinset`,

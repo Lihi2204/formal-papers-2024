@@ -45,34 +45,34 @@ This module formalizes Section 6 and Section 6.1 of Di Crescenzo and Paraggio
 (`arXiv:2405.06123v1`) for proportional time-inhomogeneous rates `λ(t) = ρ μ(t)` (`ρ > 0`)
 under standard Lean axioms:
 
-1. **Cumulative Inactivity Intensity (`\label{intmu}`)**:
+1. **Cumulative Inactivity Intensity (Eq. (32))**:
    `cumInact mu t = ∫ τ in (0 : ℝ)..t, mu τ`, continuity, differentiability, and strict
    monotonicity.
 2. **Closed-Form PGF, Absorption Probabilities, Example `p_{0,1}`, and Outbreak Limits
-   (`\label{probPAprop}`)**:
+   (Eq. (33))**:
    Exact PGF `bivariatePGF_prop`, absorption probability `absorptionProb_prop`, single-spreader
    absorption example `stateProb_zero_one_prop`, finite and infinite cumulative-intensity limits
    (including the ballot/Catalan limit `tendsto_stateProb_zero_prop_atTop`), and explicit
    counterexamples to the missing-`ρ` factors in Section 6 and Example 6.1.
 3. **Conditional Moments, Dispersion, and Periodic Rates for `X(t)` (Section 6.1,
-   `\label{VarXprop}`, `\label{fig:Figure2}`)**:
+   Eq. (34), Figure 8)**:
    Closed forms `meanX_prop`, `varX_prop`, `fanoX_prop`, `cvX_prop`, sharp dispersion regime
    characterization `isUnderdispersed_X_prop`, periodic inactivity rate `periodicInactRate` and
    its integral, and finite/infinite cumulative-intensity limits.
 
 ## Source correspondence
 
-* `Paper-MMAS-arXiv.tex`, Section 6 (`\label{Section9}`):
-  - Eq. `\label{intmu}`: `cumInact`, `hasDerivWithinAt_cumInact`, `strictMonoOn_cumInact`.
-  - Section 6 PGF & `\label{probPAprop}` & Example 6.1: `bivariatePGF_prop`,
+* `Paper-MMAS-arXiv.tex`, Section 6:
+  - Eq. (32): `cumInact`, `hasDerivWithinAt_cumInact`, `strictMonoOn_cumInact`.
+  - Section 6 PGF & Eq. (33) & Example 6.1: `bivariatePGF_prop`,
     `absorptionProb_prop`, `stateProb_zero_one_prop`, `tendsto_stateProb_zero_prop_atTop`.
-  - Section 6.1 (`\label{VarXprop}`, `\label{fig:Figure2}`): `meanX_prop`, `varX_prop`,
+  - Section 6.1 (Eq. (34), Figure 8): `meanX_prop`, `varX_prop`,
     `fanoX_prop`, `cvX_prop`, `isUnderdispersed_X_prop`, `periodicInactRate`.
 
 ## Formalization notes
 
 * Missing `ρ` factor in the exponent `exp((ξ₂ - ξ₁) M(t))` of the Section 6 PGF for `ρ ≠ 1`,
-  propagating to `exp((ρ - 1) / ρ * M(t))` in `\label{probPAprop}` and its finite-`M` limit,
+  propagating to `exp((ρ - 1) / ρ * M(t))` in Eq. (33) and its finite-`M` limit,
   and to `exp(-(1 + ρ) / ρ * M(t))` in Example `p_{0,1}(t)`; refuted by explicit canonical-process
   counterexamples at `ρ = 2, μ ≡ 1, j = 1, t = 1`.
 -/
@@ -83,11 +83,11 @@ open MeasureTheory Filter Topology
 
 namespace Papers.arxiv_2405_06123
 
-/-! ### 1. Cumulative inactivity intensity `\label{intmu}` -/
+/-! ### 1. Cumulative inactivity intensity Eq. (32) -/
 
 section CumulativeInactivity
 
-/-- Cumulative inactivity intensity `M(t) = ∫_0^t μ(τ) dτ` (`\label{intmu}`). -/
+/-- Cumulative inactivity intensity `M(t) = ∫_0^t μ(τ) dτ` (Eq. (32)). -/
 noncomputable def cumInact (mu : ℝ → ℝ) (t : ℝ) : ℝ := ∫ τ in (0 : ℝ)..t, mu τ
 
 /-- Unapplied definitional unfolding of `cumInact`. -/
@@ -458,7 +458,7 @@ theorem bivariatePGF_prop (P : Measure Ω) [IsProbabilityMeasure P] (X Y : ℝ �
   rw [bivariatePGF_eq_pow_one P X Y P₁ canonicalSpreaders canonicalInactives
     hlam hmu hlam_nn hmu_nn j ht hz₁ hz₂, hcan_Icc z₁ z₂ hz₁ hz₂]
 
-/-- **Eq. `\label{probPAprop}` (corrected exponent)**: closed-form absorption probability
+/-- **Eq. (33) (corrected exponent)**: closed-form absorption probability
 `p_{A_j}(t)` for proportional rates `λ(t) = ρ μ(t)` (`ρ > 0`), fixing the missing `ρ` factor in
 the paper's exponent `(ρ - 1) M(t)`. -/
 theorem absorptionProb_prop (P : Measure Ω) [IsProbabilityMeasure P] (X Y : ℝ → Ω → ℕ)
@@ -970,7 +970,7 @@ theorem tendsto_stateProb_zero_prop_atTop (P : Measure Ω) [IsProbabilityMeasure
   have hLt := hLtend k; rw [hLk] at hLt
   simpa only [A, Nat.add_sub_of_le hk, ballotDiffProp] using hLt
 
-/-- Sum of long-time absorption-state limits equals `lim_{t → ∞} p_{A_j}(t)` (`\label{Section9}`).
+/-- Sum of long-time absorption-state limits equals `lim_{t → ∞} p_{A_j}(t)` (Section 6).
 -/
 theorem tsum_stateProb_zero_prop_limit_eq {rho : ℝ} (hrho : 0 < rho) {j : ℕ} (hj : 1 ≤ j) :
     (∑' k : ℕ, (1 + 1 / rho) ^ j * (rho / (1 + rho) ^ 2) ^ (j + k) *
@@ -1022,7 +1022,7 @@ theorem tsum_stateProb_zero_prop_limit_eq {rho : ℝ} (hrho : 0 < rho) {j : ℕ}
 
 /-! #### Section 6 PGF / Absorption / Example `p_{0,1}` Errata Counterexamples -/
 
-/-- Counterexample refuting the paper's missing-`ρ` PGF formula, `\label{probPAprop}`, and
+/-- Counterexample refuting the paper's missing-`ρ` PGF formula, Eq. (33), and
 finite-`M` absorption limit in Section 6 at `ρ = 2, μ ≡ 1, j = 1, t = 1`. -/
 theorem erratum_prop_pgf_and_absorption_counterexample :
     ∃ (P : Measure CanonicalSpace) (_ : IsProbabilityMeasure P)
@@ -1144,7 +1144,7 @@ theorem meanX_prop (P : Measure Ω) [IsProbabilityMeasure P] (X Y : ℝ → Ω �
   have hlam_nn : ∀ s ≥ 0, 0 ≤ rho * mu s := fun s hs ↦ mul_nonneg hrho.le (hmu_nn s hs)
   rw [meanX_eq P X Y hlam hmu hlam_nn hmu_nn j ht, etaFun_prop rho hmu ht]
 
-/-- **Eq. `\label{VarXprop}`**: closed-form conditional variance `Var_X(t; j)`. -/
+/-- **Eq. (34)**: closed-form conditional variance `Var_X(t; j)`. -/
 theorem varX_prop (P : Measure Ω) [IsProbabilityMeasure P] (X Y : ℝ → Ω → ℕ)
     {mu : ℝ → ℝ} {rho : ℝ} (hrho : 0 < rho) (hmu : ContinuousOn mu (Set.Ici 0))
     (hmu_nn : ∀ t ≥ 0, 0 ≤ mu t) (j : ℕ)
@@ -1261,7 +1261,7 @@ theorem isUnderdispersed_X_prop (P : Measure Ω) [IsProbabilityMeasure P] (X Y :
       constructor <;> intro h <;> nlinarith
   · push Not at hne; subst hne; constructor <;> intro h <;> linarith
 
-/-- Periodic inactivity rate `μ(t) = μ₀ + α cos(2π t / Q)` (`\label{fig:Figure2}`). -/
+/-- Periodic inactivity rate `μ(t) = μ₀ + α cos(2π t / Q)` (Figure 8). -/
 noncomputable def periodicInactRate (mu0 alpha Q t : ℝ) : ℝ :=
   mu0 + alpha * Real.cos (2 * Real.pi / Q * t)
 

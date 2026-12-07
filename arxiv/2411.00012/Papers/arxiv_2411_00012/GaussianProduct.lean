@@ -23,7 +23,7 @@ import Mathlib.NumberTheory.Harmonic.Bounds
 
 Formalization in Lean 4 under standard Lean axioms of Section 1 and the first half of Section 2
 (`lines 59–170`) of Thang Pang Ern, *Finding Squares in a Product involving Squares*,
-`arXiv:2411.00012v1` (`main.tex`).
+`arXiv:2411.00012v2` (`main.tex`).
 
 This module develops:
 1. The core arithmetic and analytic objects of the paper: the shifted-square product

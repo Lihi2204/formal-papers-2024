@@ -19,8 +19,8 @@ import Mathlib.Algebra.Order.Star.Real
 /-!
 # Second-Order Trust-Region Subproblem and Spectral Bisection (`arXiv:2401.02012v1`)
 
-Formalization of Section 3.1 (`03_01_trust_region_subproblem.tex`, Algorithm 1 `\label{alg:TRS}`,
-eqs. `\label{eq:ourapp-TRS-quadratic approx}` through `(3.9)`) of Minch, Vu, and Warren,
+Formalization of Section 3.1 (`03_01_trust_region_subproblem.tex`, Algorithm 1,
+Eqs. (3.1)–(3.9)) of Minch, Vu, and Warren,
 *Fast & Fair: Efficient Second-Order Robust Optimization for Fairness in Machine Learning*
 (`arXiv:2401.02012v1`):
 
@@ -77,13 +77,13 @@ eqs. `\label{eq:ourapp-TRS-quadratic approx}` through `(3.9)`) of Minch, Vu, and
 ## Source correspondence
 
 Anchored to `03_01_trust_region_subproblem.tex` (Section 3.1,
-Algorithm 1, eqs. `\label{eq:ourapp-TRS-quadratic approx}` through `(3.9)`) of `arXiv:2401.02012v1`.
+Algorithm 1, Eqs. (3.1)–(3.9)) of `arXiv:2401.02012v1`.
 Three statement discrepancies in Section 3.1.1 (`03_01_trust_region_subproblem.tex`,
 lines 66–73 and Algorithm 1 line 9 of `arXiv:2401.02012v1`) are documented via compiling
 counterexamples and sharp repairs; see `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix Set Optimization
 open scoped Topology
@@ -158,7 +158,7 @@ variable {n : ℕ}
 
 /-- Negated second-order Taylor approximation `-L₀ - g ⬝ᵥ δ - (1 / 2) * (δ ⬝ᵥ H *ᵥ δ)`
 minimized over `{δ | ‖δ‖₂ ≤ r}` in `eq:ourapp-TRS-quadratic approx`. -/
-noncomputable def trsQuadObj (L₀ : ℝ) (g : Fin n → ℝ) (H : Matrix (Fin n) (Fin n) ℝ)
+@[expose] noncomputable def trsQuadObj (L₀ : ℝ) (g : Fin n → ℝ) (H : Matrix (Fin n) (Fin n) ℝ)
     (δ : Fin n → ℝ) : ℝ :=
   -L₀ - dotProduct g δ - (1 / 2 : ℝ) * dotProduct δ (H.mulVec δ)
 
@@ -180,6 +180,7 @@ theorem trsQuadObj_eq_trQuadModel (L₀ : ℝ) (g : Fin n → ℝ) (H : Matrix (
 
 /-- Trust-region Lagrangian `trsQuadObj L₀ g H δ + (lam / 2) * (‖δ‖₂² - r²)`
 from `eq:ourapp-TRS-lagrangian`. -/
+@[expose]
 noncomputable def trsQuadLagrangian (L₀ : ℝ) (g : Fin n → ℝ) (H : Matrix (Fin n) (Fin n) ℝ)
     (r : ℝ) (δ : Fin n → ℝ) (lam : ℝ) : ℝ :=
   trsQuadObj L₀ g H δ + (lam / 2) * (‖WithLp.toLp 2 δ‖ ^ 2 - r ^ 2)
@@ -191,7 +192,7 @@ lemma trsQuadLagrangian_def (L₀ : ℝ) (g : Fin n → ℝ) (H : Matrix (Fin n)
 
 /-- Resolvent trial step `δ(lam) = -(H - lam • 1)⁻¹ *ᵥ g` from
 `eq:ourapp-stationarity-delta_x`. -/
-noncomputable def trsResolventStep (H : Matrix (Fin n) (Fin n) ℝ) (g : Fin n → ℝ)
+@[expose] noncomputable def trsResolventStep (H : Matrix (Fin n) (Fin n) ℝ) (g : Fin n → ℝ)
     (lam : ℝ) : Fin n → ℝ :=
   -((H - lam • 1)⁻¹.mulVec g)
 
@@ -205,7 +206,7 @@ lemma trsResolventStep_zero_grad (H : Matrix (Fin n) (Fin n) ℝ) (lam : ℝ) :
 
 /-- Univariate secular residual `lam ↦ ‖trsResolventStep H g lam‖₂ - r` whose root determines the
 boundary Lagrange multiplier in Algorithm 1. -/
-noncomputable def trsSecular (H : Matrix (Fin n) (Fin n) ℝ) (g : Fin n → ℝ)
+@[expose] noncomputable def trsSecular (H : Matrix (Fin n) (Fin n) ℝ) (g : Fin n → ℝ)
     (r lam : ℝ) : ℝ :=
   ‖WithLp.toLp 2 (trsResolventStep H g lam)‖ - r
 
@@ -378,7 +379,7 @@ theorem norm_trsResolventStep_le_frobenius_mul {n : ℕ} {H : Matrix (Fin n) (Fi
           rw [Real.sqrt_sq (norm_nonneg _)]
 
 /-- Largest real eigenvalue `d_max` of a nonempty symmetric `n × n` matrix `H`. -/
-noncomputable def trsMaxEig {n : ℕ} (hn : 0 < n) {H : Matrix (Fin n) (Fin n) ℝ}
+@[expose] noncomputable def trsMaxEig {n : ℕ} (hn : 0 < n) {H : Matrix (Fin n) (Fin n) ℝ}
     (hH : H.IsHermitian) : ℝ :=
   Finset.univ.sup' ⟨⟨0, hn⟩, Finset.mem_univ _⟩ hH.eigenvalues
 
@@ -395,7 +396,7 @@ lemma exists_eq_trsMaxEig {n : ℕ} (hn : 0 < n) {H : Matrix (Fin n) (Fin n) ℝ
   exact ⟨i, hi.symm⟩
 
 /-- Upper bisection bracket endpoint `λ_high = |d_max| + (√n * ‖g‖₂) / r` from `(3.8)`. -/
-noncomputable def trsLambdaHigh {n : ℕ} (hn : 0 < n) {H : Matrix (Fin n) (Fin n) ℝ}
+@[expose] noncomputable def trsLambdaHigh {n : ℕ} (hn : 0 < n) {H : Matrix (Fin n) (Fin n) ℝ}
     (hH : H.IsHermitian) (g : Fin n → ℝ) (r : ℝ) : ℝ :=
   |trsMaxEig hn hH| + (Real.sqrt n * ‖WithLp.toLp 2 g‖) / r
 
@@ -629,7 +630,7 @@ theorem existsUnique_trsSecular_eq_zero_Ioi {n : ℕ} (hn : 0 < n) {H : Matrix (
   · have := hanti hlamStar_mem hlam'_mem hgt; linarith
 
 /-- One step of scalar bisection on an interval `[p.1, p.2]`. -/
-noncomputable def bisectStep (f : ℝ → ℝ) (p : ℝ × ℝ) : ℝ × ℝ :=
+@[expose] noncomputable def bisectStep (f : ℝ → ℝ) (p : ℝ × ℝ) : ℝ × ℝ :=
   let m := (p.1 + p.2) / 2
   if 0 ≤ f m then (m, p.2) else (p.1, m)
 
@@ -639,7 +640,7 @@ lemma bisectStep_def (f : ℝ → ℝ) (p : ℝ × ℝ) :
       if 0 ≤ f m then (m, p.2) else (p.1, m) := rfl
 
 /-- `k`-th bisection bracket `bisectIter f a b k` starting from `[a, b]`. -/
-noncomputable def bisectIter (f : ℝ → ℝ) (a b : ℝ) : ℕ → ℝ × ℝ
+@[expose] noncomputable def bisectIter (f : ℝ → ℝ) (a b : ℝ) : ℕ → ℝ × ℝ
   | 0 => (a, b)
   | k + 1 => bisectStep f (bisectIter f a b k)
 

@@ -14,7 +14,6 @@ public import Mathlib.Algebra.Category.ModuleCat.Basic
 public import Mathlib.Analysis.Calculus.ContDiff.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Basic.Real.Basic
-public import Mathlib.CategoryTheory.Category.Preorder
 public import Papers.arxiv_2406_01303.IntervalSheaves
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.ContDiff.Operations
@@ -64,9 +63,9 @@ standard axioms.
 
 ## Source correspondence
 
-- Example 2.6 (`\label{ex:ODE}`, lines 192--228): `IsC1CurveOn`, `IsODESolCurve`,
+- Example 2.6 (`Behavioural_arxiv.tex:192-228`): `IsC1CurveOn`, `IsODESolCurve`,
   `odeBehaviourSheaf`, `odeIntervalSolEquiv`.
-- Definition 2.7 and Remark 2.8 (lines 232--239): `ContDynamicalSystem`,
+- Definition 2.7 and Remark 2.8 (`Behavioural_arxiv.tex:232-239`): `ContDynamicalSystem`,
   `IsLinearContIntervalSheaf`, `LinearContDynamicalSystem`, `linearContCurveSystem`.
 
 ## Formalization Notes
@@ -80,7 +79,7 @@ standard axioms.
   `ode_positive_shift_not_sol`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2406_01303
 
@@ -91,7 +90,7 @@ open CategoryTheory Opposite
 /-- A curve $x : [0, \tau] \to \mathbb{R}^n$ belongs to $\mathcal{C}^1([0, \tau], \mathbb{R}^n)$
 if it extends to a $C^1$ function on $(-\varepsilon, \tau + \varepsilon)$ for some
 $\varepsilon > 0$. -/
-def IsC1CurveOn (n : ℕ) (τ : ContInterval)
+@[expose] def IsC1CurveOn (n : ℕ) (τ : ContInterval)
     (x : Set.Icc (0 : ℝ) τ.val → (Fin n → ℝ)) : Prop :=
   ∃ (ε : ℝ) (_ : 0 < ε) (xExt : ℝ → (Fin n → ℝ)),
     ContDiffOn ℝ 1 xExt (Set.Ioo (-ε) (τ.val + ε)) ∧
@@ -119,7 +118,7 @@ theorem IsC1CurveOn.continuous {n : ℕ} {τ : ContInterval}
 /-- General predicate that $x : [0, \tau] \to \mathbb{R}^n$ extends to a $C^1$ curve on an open
 neighborhood $(-\varepsilon, \tau + \varepsilon)$ satisfying $\dot{x}(t) = F(t, x(t))$ at every
 $t \in [0, \tau]$. -/
-def IsC1TimeVaryingODESol (n : ℕ) (τ : ContInterval)
+@[expose] def IsC1TimeVaryingODESol (n : ℕ) (τ : ContInterval)
     (F : Set.Icc (0 : ℝ) τ.val × (Fin n → ℝ) → (Fin n → ℝ))
     (x : Set.Icc (0 : ℝ) τ.val → (Fin n → ℝ)) : Prop :=
   ∃ (ε : ℝ) (_ : 0 < ε) (xExt : ℝ → (Fin n → ℝ)),
@@ -130,7 +129,7 @@ def IsC1TimeVaryingODESol (n : ℕ) (τ : ContInterval)
 /-- Predicate that $(x, \vartheta)$ belongs to $\mathfrak{B}_f(\tau)$, i.e., $x$ extends to a
 $C^1$ curve on $(-\varepsilon, \tau + \varepsilon)$ solving $\dot{x}(t) = f(t - \vartheta, x(t))$
 for all $t \in [0, \tau]$. -/
-def IsODESolCurve (n : ℕ) (f : ℝ × (Fin n → ℝ) → (Fin n → ℝ)) (τ : ContInterval)
+@[expose] def IsODESolCurve (n : ℕ) (f : ℝ × (Fin n → ℝ) → (Fin n → ℝ)) (τ : ContInterval)
     (x : Set.Icc (0 : ℝ) τ.val → (Fin n → ℝ)) (ϑ : ℝ) : Prop :=
   ∃ (ε : ℝ) (_ : 0 < ε) (xExt : ℝ → (Fin n → ℝ)),
     ContDiffOn ℝ 1 xExt (Set.Ioo (-ε) (τ.val + ε)) ∧
@@ -509,7 +508,7 @@ structure ODEBehaviourSection (n : ℕ) (f : ℝ × (Fin n → ℝ) → (Fin n �
   isSol : IsODESolCurve n f τ curve shiftTime
 
 /-- Restriction of an `ODEBehaviourSection` along a morphism in `ContInterval`. -/
-def ODEBehaviourSection.shift {n : ℕ} {f : ℝ × (Fin n → ℝ) → (Fin n → ℝ)}
+@[expose] def ODEBehaviourSection.shift {n : ℕ} {f : ℝ × (Fin n → ℝ) → (Fin n → ℝ)}
     {τ₁ τ₀ : ContInterval} (s : τ₀ ⟶ τ₁) (p : ODEBehaviourSection n f τ₁) :
     ODEBehaviourSection n f τ₀ where
   curve t := p.curve ⟨t.1 + s.offset, s.add_offset_mem_Icc t.2⟩
@@ -556,7 +555,7 @@ theorem ODEBehaviourSection.shift_comp {n : ℕ} {f : ℝ × (Fin n → ℝ) →
 $\dot{x}(t) = f(t, x(t))$ for continuous $f : \mathbb{R} \times \mathbb{R}^n \to \mathbb{R}^n$,
 assigning to $\tau \ge 0$ all pairs $(x, \vartheta)$ where $x \in \mathcal{C}^1([0, \tau],
 \mathbb{R}^n)$ satisfies $\dot{x}(t) = f(t - \vartheta, x(t))$. -/
-def odeBehaviourSheaf (n : ℕ) (f : ℝ × (Fin n → ℝ) → (Fin n → ℝ))
+@[expose] def odeBehaviourSheaf (n : ℕ) (f : ℝ × (Fin n → ℝ) → (Fin n → ℝ))
     (hf : Continuous f) : ContIntervalSheaf where
   presheaf :=
     { obj := fun A ↦ ODEBehaviourSection n f A.unop
@@ -674,7 +673,7 @@ theorem odeBehaviourSheaf_gluing_compat_iff (n : ℕ)
 /-- Predicate that $x : [t_0, t_1] \to \mathbb{R}^n$ extends to a $C^1$ curve on
 $(t_0 - \varepsilon, t_1 + \varepsilon)$ satisfying $\dot{x}(t) = f(t, x(t))$ for all
 $t \in [t_0, t_1]$. -/
-def IsODESolOnIcc (n : ℕ) (f : ℝ × (Fin n → ℝ) → (Fin n → ℝ)) (t₀ t₁ : ℝ)
+@[expose] def IsODESolOnIcc (n : ℕ) (f : ℝ × (Fin n → ℝ) → (Fin n → ℝ)) (t₀ t₁ : ℝ)
     (x : Set.Icc t₀ t₁ → (Fin n → ℝ)) : Prop :=
   ∃ (ε : ℝ) (_ : 0 < ε) (xExt : ℝ → (Fin n → ℝ)),
     ContDiffOn ℝ 1 xExt (Set.Ioo (t₀ - ε) (t₁ + ε)) ∧
@@ -693,7 +692,7 @@ theorem IsODESolOnIcc_def (n : ℕ) (f : ℝ × (Fin n → ℝ) → (Fin n → �
 /-- Bijection between $C^1$ solutions of $\dot{x}(t) = f(t, x(t))$ on $[t_0, t_1]$ ($t_0 \le t_1$)
 and the fiber of `(odeBehaviourSheaf n f hf).presheaf.obj (op ⟨t₁ - t₀, _⟩)` at shift parameter
 $\vartheta = -t_0$, given by $x \mapsto (s \mapsto x(s + t_0), -t_0)$. -/
-def odeIntervalSolEquiv (n : ℕ) (f : ℝ × (Fin n → ℝ) → (Fin n → ℝ)) (hf : Continuous f)
+@[expose] def odeIntervalSolEquiv (n : ℕ) (f : ℝ × (Fin n → ℝ) → (Fin n → ℝ)) (hf : Continuous f)
     {t₀ t₁ : ℝ} (h : t₀ ≤ t₁) :
     { x : Set.Icc t₀ t₁ → (Fin n → ℝ) // IsODESolOnIcc n f t₀ t₁ x } ≃
       { p : (odeBehaviourSheaf n f hf).presheaf.obj (op ⟨t₁ - t₀, sub_nonneg.mpr h⟩) //

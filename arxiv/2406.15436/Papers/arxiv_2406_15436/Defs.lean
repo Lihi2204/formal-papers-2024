@@ -10,10 +10,6 @@ module
 -/
 
 public import PaperLib.Analysis.ModularSpace.Basic
-public import PaperLib.Analysis.ModularSpace.Instances
-public import PaperLib.Analysis.ModularSpace.Sharpness
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Mathlib.Analysis.SpecialFunctions.Log.Base
 
 /-!
 # Additive-Quadratic Functional Equation and Modular Preliminaries
@@ -50,7 +46,7 @@ by Abderrahman Baza, Mohamed Rossafi, and Choonkil Park).
 - `Proposition 1.3` (`main.tex:83-89`) and `Remark 1.4` (`main.tex:91-103`): recorded via
   `modular_tendsto_add_const`, `modular_tendsto_smul_add_smul`, `modular_mono_real_smul`,
   `modular_map_smul_le`, `modular_map_sum_real_smul_le`, `modular_tendsto_smul_of_abs_le_one`,
-  and `modular_delta2_two_le`.
+  `modular_eq_zero_of_delta2_lt_two`, and `modular_delta2_two_le`.
 - `Lemma 2.1` (`main.tex:120-126`): formalized as `IsAddQuadEq.isAdditiveQuadratic`.
 - Equations `(2.1)`, `(2.2)` (`main.tex:132-138`): formalized as `fatouPhi` and `fatouPsi`.
 - Equations `(3.1)`, `(3.2)` (`main.tex:369-375`): formalized as `delta2Phi` and `delta2Psi`.
@@ -65,7 +61,7 @@ by Abderrahman Baza, Mohamed Rossafi, and Choonkil Park).
   (added in `modular_delta2_two_le`). See `Papers/arxiv_2406_15436/README.md`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2406_15436
 
@@ -81,13 +77,15 @@ def addQuadDiff (φ : X × X → Y) (x y z w : X) : Y :=
 /-- Definitional unfolding of `addQuadDiff`. -/
 theorem addQuadDiff_def (φ : X × X → Y) (x y z w : X) :
     addQuadDiff φ x y z w =
-      φ (x + y, z + w) + φ (x - y, z - w) - (2 : ℝ) • φ (x, z) - (2 : ℝ) • φ (x, w) := rfl
+      φ (x + y, z + w) + φ (x - y, z - w) - (2 : ℝ) • φ (x, z) - (2 : ℝ) • φ (x, w) := by
+  unfold addQuadDiff; rfl
 
 /-- Evaluation rule for `addQuadDiff`. -/
 @[simp, grind =]
 theorem addQuadDiff_apply (φ : X × X → Y) (x y z w : X) :
     addQuadDiff φ x y z w =
-      φ (x + y, z + w) + φ (x - y, z - w) - (2 : ℝ) • φ (x, z) - (2 : ℝ) • φ (x, w) := rfl
+      φ (x + y, z + w) + φ (x - y, z - w) - (2 : ℝ) • φ (x, z) - (2 : ℝ) • φ (x, w) := by
+  unfold addQuadDiff; rfl
 
 /-- The zero map has vanishing `addQuadDiff`. -/
 theorem addQuadDiff_zero (x y z w : X) :
@@ -104,14 +102,16 @@ def IsAddQuadEq (φ : X × X → Y) : Prop :=
 theorem isAddQuadEq_def (φ : X × X → Y) :
     IsAddQuadEq φ =
       ((∀ z : X, φ (0, z) = 0) ∧ (∀ x : X, φ (x, 0) = 0) ∧
-        ∀ x y z w : X, addQuadDiff φ x y z w = 0) := rfl
+        ∀ x y z w : X, addQuadDiff φ x y z w = 0) := by
+  unfold IsAddQuadEq; rfl
 
 /-- Logical equivalence unfolding `IsAddQuadEq`. -/
-@[simp, grind =]
+@[grind =]
 theorem isAddQuadEq_iff (φ : X × X → Y) :
     IsAddQuadEq φ ↔
       (∀ z : X, φ (0, z) = 0) ∧ (∀ x : X, φ (x, 0) = 0) ∧
-        ∀ x y z w : X, addQuadDiff φ x y z w = 0 := Iff.rfl
+        ∀ x y z w : X, addQuadDiff φ x y z w = 0 := by
+  unfold IsAddQuadEq; exact Iff.rfl
 
 /-- Predicate that `φ : X × X → Y` is an additive-quadratic mapping: additive in the first
 argument and quadratic in the second argument. -/
@@ -123,15 +123,16 @@ def IsAdditiveQuadratic (φ : X × X → Y) : Prop :=
 theorem isAdditiveQuadratic_def (φ : X × X → Y) :
     IsAdditiveQuadratic φ =
       ((∀ x y z : X, φ (x + y, z) = φ (x, z) + φ (y, z)) ∧
-        ∀ x z w : X, φ (x, z + w) + φ (x, z - w) = (2 : ℝ) • φ (x, z) + (2 : ℝ) • φ (x, w)) := rfl
+        ∀ x z w : X, φ (x, z + w) + φ (x, z - w) = (2 : ℝ) • φ (x, z) + (2 : ℝ) • φ (x, w)) := by
+  unfold IsAdditiveQuadratic; rfl
 
 /-- Logical equivalence unfolding `IsAdditiveQuadratic`. -/
-@[simp, grind =]
+@[grind =]
 theorem isAdditiveQuadratic_iff (φ : X × X → Y) :
     IsAdditiveQuadratic φ ↔
       (∀ x y z : X, φ (x + y, z) = φ (x, z) + φ (y, z)) ∧
-        ∀ x z w : X, φ (x, z + w) + φ (x, z - w) = (2 : ℝ) • φ (x, z) + (2 : ℝ) • φ (x, w) :=
-  Iff.rfl
+        ∀ x z w : X, φ (x, z + w) + φ (x, z - w) = (2 : ℝ) • φ (x, z) + (2 : ℝ) • φ (x, w) := by
+  unfold IsAdditiveQuadratic; exact Iff.rfl
 
 /-- The zero map is additive-quadratic. -/
 theorem isAdditiveQuadratic_zero : IsAdditiveQuadratic (fun _ : X × X ↦ (0 : Y)) := by
@@ -262,14 +263,14 @@ noncomputable def fatouPhi (α : X × X → ℝ) (x y : X) : ℝ :=
 
 /-- Definitional unfolding of `fatouPhi`. -/
 theorem fatouPhi_def (α : X × X → ℝ) (x y : X) :
-    fatouPhi α x y = ∑' j : ℕ, (1 / 2 : ℝ) ^ (j + 1) * α ((2 : ℝ) ^ j • x, (2 : ℝ) ^ j • y) :=
-  rfl
+    fatouPhi α x y = ∑' j : ℕ, (1 / 2 : ℝ) ^ (j + 1) * α ((2 : ℝ) ^ j • x, (2 : ℝ) ^ j • y) := by
+  unfold fatouPhi; rfl
 
 /-- Evaluation rule for `fatouPhi`. -/
 @[simp, grind =]
 theorem fatouPhi_apply (α : X × X → ℝ) (x y : X) :
-    fatouPhi α x y = ∑' j : ℕ, (1 / 2 : ℝ) ^ (j + 1) * α ((2 : ℝ) ^ j • x, (2 : ℝ) ^ j • y) :=
-  rfl
+    fatouPhi α x y = ∑' j : ℕ, (1 / 2 : ℝ) ^ (j + 1) * α ((2 : ℝ) ^ j • x, (2 : ℝ) ^ j • y) := by
+  unfold fatouPhi; rfl
 
 /-- Control series `ψ(x, y) = ∑_{j=0}^∞ 4^{-(j+1)} α(2^j x, 2^j y)` from Section 2
 (Equation `(2.2)`). -/
@@ -278,14 +279,14 @@ noncomputable def fatouPsi (α : X × X → ℝ) (x y : X) : ℝ :=
 
 /-- Definitional unfolding of `fatouPsi`. -/
 theorem fatouPsi_def (α : X × X → ℝ) (x y : X) :
-    fatouPsi α x y = ∑' j : ℕ, (1 / 4 : ℝ) ^ (j + 1) * α ((2 : ℝ) ^ j • x, (2 : ℝ) ^ j • y) :=
-  rfl
+    fatouPsi α x y = ∑' j : ℕ, (1 / 4 : ℝ) ^ (j + 1) * α ((2 : ℝ) ^ j • x, (2 : ℝ) ^ j • y) := by
+  unfold fatouPsi; rfl
 
 /-- Evaluation rule for `fatouPsi`. -/
 @[simp, grind =]
 theorem fatouPsi_apply (α : X × X → ℝ) (x y : X) :
-    fatouPsi α x y = ∑' j : ℕ, (1 / 4 : ℝ) ^ (j + 1) * α ((2 : ℝ) ^ j • x, (2 : ℝ) ^ j • y) :=
-  rfl
+    fatouPsi α x y = ∑' j : ℕ, (1 / 4 : ℝ) ^ (j + 1) * α ((2 : ℝ) ^ j • x, (2 : ℝ) ^ j • y) := by
+  unfold fatouPsi; rfl
 
 /-- Control series `φ_τ(x, y) = ∑_{j=0}^∞ (τ^2 / 2)^{j+1} α(2^{-(j+1)} x, 2^{-(j+1)} y)` from
 Section 3 (Equation `(3.1)`). -/
@@ -297,14 +298,16 @@ noncomputable def delta2Phi (τ : ℝ) (α : X × X → ℝ) (x y : X) : ℝ :=
 theorem delta2Phi_def (τ : ℝ) (α : X × X → ℝ) (x y : X) :
     delta2Phi τ α x y =
       ∑' j : ℕ, (τ ^ 2 / 2) ^ (j + 1) *
-        α (((2⁻¹ : ℝ) ^ (j + 1)) • x, ((2⁻¹ : ℝ) ^ (j + 1)) • y) := rfl
+        α (((2⁻¹ : ℝ) ^ (j + 1)) • x, ((2⁻¹ : ℝ) ^ (j + 1)) • y) := by
+  unfold delta2Phi; rfl
 
 /-- Evaluation rule for `delta2Phi`. -/
 @[simp, grind =]
 theorem delta2Phi_apply (τ : ℝ) (α : X × X → ℝ) (x y : X) :
     delta2Phi τ α x y =
       ∑' j : ℕ, (τ ^ 2 / 2) ^ (j + 1) *
-        α (((2⁻¹ : ℝ) ^ (j + 1)) • x, ((2⁻¹ : ℝ) ^ (j + 1)) • y) := rfl
+        α (((2⁻¹ : ℝ) ^ (j + 1)) • x, ((2⁻¹ : ℝ) ^ (j + 1)) • y) := by
+  unfold delta2Phi; rfl
 
 /-- Control series `ψ_τ(x, y) = ∑_{j=0}^∞ (τ^3 / 2)^{j+1} α(2^{-(j+1)} x, 2^{-(j+1)} y)` from
 Section 3 (Equation `(3.2)`). -/
@@ -316,14 +319,16 @@ noncomputable def delta2Psi (τ : ℝ) (α : X × X → ℝ) (x y : X) : ℝ :=
 theorem delta2Psi_def (τ : ℝ) (α : X × X → ℝ) (x y : X) :
     delta2Psi τ α x y =
       ∑' j : ℕ, (τ ^ 3 / 2) ^ (j + 1) *
-        α (((2⁻¹ : ℝ) ^ (j + 1)) • x, ((2⁻¹ : ℝ) ^ (j + 1)) • y) := rfl
+        α (((2⁻¹ : ℝ) ^ (j + 1)) • x, ((2⁻¹ : ℝ) ^ (j + 1)) • y) := by
+  unfold delta2Psi; rfl
 
 /-- Evaluation rule for `delta2Psi`. -/
 @[simp, grind =]
 theorem delta2Psi_apply (τ : ℝ) (α : X × X → ℝ) (x y : X) :
     delta2Psi τ α x y =
       ∑' j : ℕ, (τ ^ 3 / 2) ^ (j + 1) *
-        α (((2⁻¹ : ℝ) ^ (j + 1)) • x, ((2⁻¹ : ℝ) ^ (j + 1)) • y) := rfl
+        α (((2⁻¹ : ℝ) ^ (j + 1)) • x, ((2⁻¹ : ℝ) ^ (j + 1)) • y) := by
+  unfold delta2Psi; rfl
 
 /-- Nonnegativity of `fatouPhi` when `α` is nonnegative. -/
 theorem fatouPhi_nonneg {α : X × X → ℝ} (hα : ∀ p : X × X, 0 ≤ α p) (x y : X) :
@@ -387,6 +392,12 @@ theorem modular_tendsto_smul_of_abs_le_one (ρ : FunctionModular ℝ Y) {u : ℕ
     {c : ℝ} (hc : |c| ≤ 1) (hu : ρ.Tendsto u Filter.atTop x) :
     ρ.Tendsto (fun n ↦ c • u n) Filter.atTop (c • x) :=
   ρ.tendsto_smul_of_norm_le_one (𝕜 := ℝ) hc hu
+
+/-- If a convex modular `ρ` satisfies the `Δ_2`-condition with `τ < 2`, then `ρ` vanishes on
+`ρ.space` (`Remark 1.4`, part 5). -/
+theorem modular_eq_zero_of_delta2_lt_two (ρ : FunctionModular ℝ Y) [ρ.IsConvex] {τ : ℝ}
+    (hΔ : ρ.HasDelta2 τ) (hτ : τ < 2) {u : Y} (hu : u ∈ ρ.space) : ρ u = 0 :=
+  (ρ.map_eq_zero_iff u).2 (ρ.eq_zero_of_hasDeltaK_lt one_lt_two hΔ hτ hu)
 
 /-- Lower bound `2 ≤ τ` on the `Δ_2` constant of a nontrivial convex modular space
 (`Remark 1.4`, part 5). -/

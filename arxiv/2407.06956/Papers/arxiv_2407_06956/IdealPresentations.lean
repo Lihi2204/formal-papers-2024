@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tom de Jong, Martín Hötzel Escardó,
-   "Continuous and algebraic domains in univalent foundations", arXiv:2407.06956,
+   "Continuous and algebraic domains in univalent foundations", arXiv:2407.06956v5,
    https://arxiv.org/abs/2407.06956, DOI: https://doi.org/10.1016/j.jpaa.2025.108072. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -16,38 +16,38 @@ public import Papers.arxiv_2407_06956.SmallBases
 public import Papers.arxiv_2407_06956.Bilimits
 
 /-!
-# Ideal Presentations of Dcpos with Small Bases (Sections 8.1–8.3)
+# Ideal Presentations of Dcpos with Small Bases (Sections 8–8.3)
 
 Formalization of the bundled small-basis and small-compact-basis theorems for round ideal
-completions from Sections 8.1–8.2 (`\label{Idl-has-small-basis}`,
-`\label{Idl-has-small-compact-basis}`, and the dyadics proposition at lines 3767–3779), together
-with all of Section 8.3 (`\label{sec:ideal-completions-of-small-bases}`, lines 3781–4043) of
+completions from Sections 8–8.2 (Theorem 8.9,
+Theorem 8.13, and the dyadics proposition at lines 3767–3779), together
+with all of Section 8.3 (lines 3781–4043) of
 Tom de Jong and Martín Hötzel Escardó, *Continuous and algebraic domains in univalent foundations*
-(`submission.tex`, `arXiv:2407.06956`).
+(`submission.tex`, `arXiv:2407.06956v5`).
 
 ## Main declarations
 
-- **Bundled basis completions (Sec. 8.1–8.2)**:
-  `idlDCPO_smallBasis`, `idlDCPO_hasSmallBasis`, `idlDCPO_isContinuous`
-  (`\label{Idl-has-small-basis}`), `idlDCPO_smallCompactBasis_of_refl`,
+- **Bundled basis completions (Sec. 8–8.2)**:
+  `idlDCPOSmallBasis`, `idlDCPO_hasSmallBasis`, `idlDCPO_isContinuous`
+  (Theorem 8.9), `idlDCPOSmallCompactBasisOfRefl`,
   `idlDCPO_hasSmallCompactBasis_of_refl`, `idlDCPO_isAlgebraic_of_refl`
-  (`\label{Idl-has-small-compact-basis}`), `dyadicsIdl_smallBasis`, `dyadicsIdl_isContinuous`,
+  (Theorem 8.13), `dyadicsIdlSmallBasis`, `dyadicsIdl_isContinuous`,
   `dyadicsIdl_not_isAlgebraic`, `dyadicsIdl_not_hasSmallCompactBasis`.
 - **Way-below subsets and ideal criteria (Sec. 8.3)**:
   `ddsetSubset`, `ddsetSubset_holds`, `subsetFamily`, `ddsetSubset_scottContinuous`,
-  `ddsetSubsetHom` (`\label{ddsets-is-continuous}`), `ddsetSubset_sup_le_of_lower`,
+  `ddsetSubsetHom` (Lemma 8.21), `ddsetSubset_sup_le_of_lower`,
   `le_ddsetSubset_sup_of_round`, `ddsetSubset_sup_eq_of_lower_of_round`
-  (`\label{inflation-deflation-criteria}`), `ddsetSubset_lower_of_le`,
-  `ddsetSubset_semidirected_of_wayBelow` (`\label{semidirected-lower-set-criteria}`).
+  (Lemma 8.22), `ddsetSubset_lower_of_le`,
+  `ddsetSubset_semidirected_of_wayBelow` (Lemma 8.23).
 - **Ideal presentation via `≪_β` (Sec. 8.3.1)**:
-  `SmallBasis.wayBelowAbstractBasis` (`\label{way-below-abstract-basis}`),
+  `SmallBasis.wayBelowAbstractBasis` (Lemma 8.24),
   `SmallBasis.ddsetWayBelowIdeal`, `SmallBasis.ddsetWayBelowHom`,
-  `SmallBasis.idlWayBelowIso` (`\label{Idl-iso-continuous}`).
+  `SmallBasis.idlWayBelowIso` (Theorem 8.26).
 - **Ideal embedding via `≤_β` (Sec. 8.3.2)**:
-  `SmallBasis.leAbstractBasis` (`\label{below-abstract-basis}`),
+  `SmallBasis.leAbstractBasis` (Lemma 8.27),
   `SmallBasis.ddsetLeIdeal`, `SmallBasis.ddsetLeHom`,
   `SmallBasis.idlLeEPPair`, `SmallBasis.idlLeRetract`, `SmallCompactBasis.idlLeIso`
-  (`\label{Idl-iso-algebraic}`).
+  (Theorem 8.29).
 - **Presentation and universe-lowering corollaries (Sec. 8.3 end)**:
   `hasSmallBasis_iff_exists_iso_idl`, `hasSmallCompactBasis_iff_exists_iso_idl_refl`,
   `hasSmallBasis_of_retract_hasSmallCompactBasis`,
@@ -59,29 +59,29 @@ Tom de Jong and Martín Hötzel Escardó, *Continuous and algebraic domains in u
 
 ## Source correspondence
 
-- Section 8.1 (`\label{sec:round-ideal-completion}`, ll. 3501–3535):
-  `\label{Idl-has-small-basis}` -> `idlDCPO_smallBasis`, `idlDCPO_hasSmallBasis`,
+- Section 8 (ll. 3501–3535):
+  Theorem 8.9 -> `idlDCPOSmallBasis`, `idlDCPO_hasSmallBasis`,
   `idlDCPO_isContinuous`.
-- Section 8.2.1 (`\label{sec:round-ideal-completion-reflexive}`, ll. 3573–3582):
-  `\label{Idl-has-small-compact-basis}` -> `idlDCPO_smallCompactBasis_of_refl`,
+- Section 8.1 (ll. 3573–3582):
+  Theorem 8.13 -> `idlDCPOSmallCompactBasisOfRefl`,
   `idlDCPO_hasSmallCompactBasis_of_refl`, `idlDCPO_isAlgebraic_of_refl`.
-- Section 8.2 (`\label{sec:dyadics}`, ll. 3767–3779):
-  Proposition -> `dyadicsIdl_smallBasis`, `dyadicsIdl_isContinuous`,
+- Section 8.2 (ll. 3767–3779):
+  Proposition -> `dyadicsIdlSmallBasis`, `dyadicsIdl_isContinuous`,
   `dyadicsIdl_not_isAlgebraic`, `dyadicsIdl_not_hasSmallCompactBasis`.
-- Section 8.3 (`\label{sec:ideal-completions-of-small-bases}`, ll. 3781–4043):
+- Section 8.3 (ll. 3781–4043):
   - Subset `↓ₓ_β` (ll. 3804–3810) -> `ddsetSubset`, `subsetFamily`.
-  - `\label{ddsets-is-continuous}` (ll. 3812–3828) -> `ddsetSubset_scottContinuous`,
+  - Lemma 8.21 (ll. 3812–3828) -> `ddsetSubset_scottContinuous`,
     `ddsetSubsetHom`.
-  - `\label{inflation-deflation-criteria}` (ll. 3836–3868) ->
+  - Lemma 8.22 (ll. 3836–3868) ->
     `ddsetSubset_sup_le_of_lower`, `le_ddsetSubset_sup_of_round`,
     `ddsetSubset_sup_eq_of_lower_of_round`.
-  - `\label{semidirected-lower-set-criteria}` (ll. 3870–3891) ->
+  - Lemma 8.23 (ll. 3870–3891) ->
     `ddsetSubset_lower_of_le`, `ddsetSubset_semidirected_of_wayBelow`.
-  - `\label{way-below-abstract-basis}` (ll. 3895–3913) -> `SmallBasis.wayBelowAbstractBasis`.
-  - `\label{Idl-iso-continuous}` (ll. 3918–3960) -> `SmallBasis.ddsetWayBelowIdeal`,
+  - Lemma 8.24 (ll. 3895–3913) -> `SmallBasis.wayBelowAbstractBasis`.
+  - Theorem 8.26 (ll. 3918–3960) -> `SmallBasis.ddsetWayBelowIdeal`,
     `SmallBasis.idlWayBelowIso`.
-  - `\label{below-abstract-basis}` (ll. 3964–3980) -> `SmallBasis.leAbstractBasis`.
-  - `\label{Idl-iso-algebraic}` (ll. 3982–4024) -> `SmallBasis.ddsetLeIdeal`,
+  - Lemma 8.27 (ll. 3964–3980) -> `SmallBasis.leAbstractBasis`.
+  - Theorem 8.29 (ll. 3982–4024) -> `SmallBasis.ddsetLeIdeal`,
     `SmallBasis.idlLeEPPair`, `SmallCompactBasis.idlLeIso`.
   - Corollary (ll. 4029–4043) -> `hasSmallBasis_iff_exists_iso_idl`,
     `hasSmallCompactBasis_iff_exists_iso_idl_refl`,
@@ -91,13 +91,14 @@ Tom de Jong and Martín Hötzel Escardó, *Continuous and algebraic domains in u
 
 namespace Papers.arxiv_2407_06956
 
-@[expose] public section
+public section
 
 universe v u t u' t'
 
 /-! ### Reindexing and powerset-supremum helpers -/
 
 /-- Reindexing equivalence `{ a : α // P a } ≃ Σ a : α, PLift (P a)`. -/
+@[expose]
 def subtypeEquivSigmaPLift {α : Type v} (P : α → Prop) :
     { a : α // P a } ≃ Σ a : α, PLift (P a) where
   toFun p := ⟨p.1, PLift.up p.2⟩
@@ -106,6 +107,7 @@ def subtypeEquivSigmaPLift {α : Type v} (P : α → Prop) :
   right_inv _ := rfl
 
 /-- Equivalence between `TotalSpace S` and `{ x : X // (S.eval x).Holds }`. -/
+@[expose]
 def totalSpaceEquivSubtype {X : Type v} (S : Powerset.{v, v} X) :
     TotalSpace S ≃ { x : X // (S.eval x).Holds } where
   toFun p := ⟨p.1, Powerset.mem_iff_holds.mp ⟨p.2⟩⟩
@@ -132,37 +134,39 @@ private theorem isSupremum_idl_of_powerset {B : AbstractBasis.{v}} {S : Type*}
     exact (RoundIdeal.mem_def K b).mpr
       ((powersetDCPO_le_iff _ _).mp (hsup.2 K.subset hKsub) b ((RoundIdeal.mem_def J b).mp hb))
 
-/-! ### Bundled basis completions for `idlDCPO` (Sec. 8.1–8.2) -/
+/-! ### Bundled basis completions for `idlDCPO` (Sec. 8–8.2) -/
 
-/-- Theorem `\label{Idl-has-small-basis}` (Sec. 8.1, ll. 3501–3505):
+/-- Theorem 8.9 (Sec. 8, ll. 3501–3505):
 the principal ideals `principalIdeal B : B.B → idlDCPO B` form a small basis for `idlDCPO B`. -/
-noncomputable def idlDCPO_smallBasis (B : AbstractBasis.{v}) : SmallBasis (idlDCPO B) where
+@[expose]
+noncomputable def idlDCPOSmallBasis (B : AbstractBasis.{v}) : SmallBasis (idlDCPO B) where
   idx := B.B
   toFun := principalIdeal B
   directed' I := PLift.up (isDirected_of_equiv (subtypeEquivSigmaPLift _) (fun _ ↦ rfl)
     (idl_wayBelow_principal_family_directed_sup I).1)
   isSup' I := PLift.up (isSupremum_of_equiv (subtypeEquivSigmaPLift _) (fun _ ↦ rfl)
     (idl_wayBelow_principal_family_directed_sup I).2)
-  wayBelowSmall I b := idl_wayBelow_isSmall (principalIdeal B b) I
+  wayBelowSmall I b := idlWayBelowIsSmall (principalIdeal B b) I
 
 @[simp] theorem idlDCPO_smallBasis_idx (B : AbstractBasis.{v}) :
-    (idlDCPO_smallBasis B).idx = B.B := rfl
+    (idlDCPOSmallBasis B).idx = B.B := rfl
 
 @[simp] theorem idlDCPO_smallBasis_toFun (B : AbstractBasis.{v}) :
-    (idlDCPO_smallBasis B).toFun = principalIdeal B := rfl
+    (idlDCPOSmallBasis B).toFun = principalIdeal B := rfl
 
-/-- `idlDCPO B` admits an unspecified small basis (`\label{Idl-has-small-basis}`). -/
+/-- `idlDCPO B` admits an unspecified small basis (Theorem 8.9). -/
 theorem idlDCPO_hasSmallBasis (B : AbstractBasis.{v}) : HasSmallBasis (idlDCPO B) :=
-  (idlDCPO_smallBasis B).hasSmallBasis
+  (idlDCPOSmallBasis B).hasSmallBasis
 
-/-- Corollary of `\label{Idl-has-small-basis}` (Sec. 8.1, ll. 3503–3504):
+/-- Corollary of Theorem 8.9 (Sec. 8, ll. 3503–3504):
 `idlDCPO B` is continuous for every abstract `v`-basis `B`. -/
 theorem idlDCPO_isContinuous (B : AbstractBasis.{v}) : IsContinuous (idlDCPO B) :=
   (idlDCPO_hasSmallBasis B).isContinuous
 
-/-- Theorem `\label{Idl-has-small-compact-basis}` (Sec. 8.2.1, ll. 3573–3578):
+/-- Theorem 8.13 (Sec. 8.1, ll. 3573–3578):
 if `B.lt` is reflexive, then the principal ideals form a small compact basis for `idlDCPO B`. -/
-def idlDCPO_smallCompactBasis_of_refl {B : AbstractBasis.{v}}
+@[expose]
+def idlDCPOSmallCompactBasisOfRefl {B : AbstractBasis.{v}}
     (hrefl : ∀ b : B.B, B.lt b b) : SmallCompactBasis (idlDCPO B) where
   idx := B.B
   toFun := principalIdeal B
@@ -175,18 +179,18 @@ def idlDCPO_smallCompactBasis_of_refl {B : AbstractBasis.{v}}
 
 @[simp] theorem idlDCPO_smallCompactBasis_of_refl_idx {B : AbstractBasis.{v}}
     (hrefl : ∀ b : B.B, B.lt b b) :
-    (idlDCPO_smallCompactBasis_of_refl hrefl).idx = B.B := rfl
+    (idlDCPOSmallCompactBasisOfRefl hrefl).idx = B.B := rfl
 
 @[simp] theorem idlDCPO_smallCompactBasis_of_refl_toFun {B : AbstractBasis.{v}}
     (hrefl : ∀ b : B.B, B.lt b b) :
-    (idlDCPO_smallCompactBasis_of_refl hrefl).toFun = principalIdeal B := rfl
+    (idlDCPOSmallCompactBasisOfRefl hrefl).toFun = principalIdeal B := rfl
 
 /-- If `B.lt` is reflexive, `idlDCPO B` has an unspecified small compact basis. -/
 theorem idlDCPO_hasSmallCompactBasis_of_refl {B : AbstractBasis.{v}}
     (hrefl : ∀ b : B.B, B.lt b b) : HasSmallCompactBasis (idlDCPO B) :=
-  (idlDCPO_smallCompactBasis_of_refl hrefl).hasSmallCompactBasis
+  (idlDCPOSmallCompactBasisOfRefl hrefl).hasSmallCompactBasis
 
-/-- Corollary of `\label{Idl-has-small-compact-basis}` (Sec. 8.2.1, ll. 3576–3577):
+/-- Corollary of Theorem 8.13 (Sec. 8.1, ll. 3576–3577):
 if `B.lt` is reflexive, then `idlDCPO B` is algebraic. -/
 theorem idlDCPO_isAlgebraic_of_refl {B : AbstractBasis.{v}}
     (hrefl : ∀ b : B.B, B.lt b b) : IsAlgebraic (idlDCPO B) :=
@@ -194,8 +198,9 @@ theorem idlDCPO_isAlgebraic_of_refl {B : AbstractBasis.{v}}
 
 /-- Final Proposition of Section 8.2 (ll. 3767–3770), part 1:
 `principalIdeal dyadicsAbstractBasis` is a small basis for `idlDCPO dyadicsAbstractBasis`. -/
-noncomputable def dyadicsIdl_smallBasis : SmallBasis (idlDCPO dyadicsAbstractBasis) :=
-  idlDCPO_smallBasis dyadicsAbstractBasis
+@[expose]
+noncomputable def dyadicsIdlSmallBasis : SmallBasis (idlDCPO dyadicsAbstractBasis) :=
+  idlDCPOSmallBasis dyadicsAbstractBasis
 
 /-- Final Proposition of Section 8.2 (ll. 3767–3770), part 2:
 `idlDCPO dyadicsAbstractBasis` is continuous. -/
@@ -223,6 +228,7 @@ theorem dyadicsIdl_not_hasSmallCompactBasis :
 
 /-- The subset `↓ₓ_β x := {b ∈ β.idx | β(b) ≪ x}` in `Powerset.{v, v} β.idx`, constructed via
 `β.wayBelowSmall` (Sec. 8.3, ll. 3804–3810). -/
+@[expose]
 def ddsetSubset {D : DCPO.{v, u, t}} (β : SmallBasis D) (x : D.carrier) :
     Powerset.{v, v} β.idx :=
   fun b ↦ Omega.mk (isProp_equiv_left (β.wayBelowSmall x b).2 (fun ⟨_⟩ ⟨_⟩ ↦ rfl))
@@ -236,6 +242,7 @@ def ddsetSubset {D : DCPO.{v, u, t}} (β : SmallBasis D) (x : D.carrier) :
 
 /-- Associated family `Ī : TotalSpace I → D.carrier` sending `(b, _) ↦ β.toFun b` for
 `I : Powerset.{v, v} β.idx` (Sec. 8.3, ll. 3838–3840). -/
+@[expose]
 def subsetFamily {D : DCPO.{v, u, t}} (β : SmallBasis D) (I : Powerset.{v, v} β.idx) :
     TotalSpace I → D.carrier :=
   fun p ↦ β.toFun p.1
@@ -245,6 +252,7 @@ def subsetFamily {D : DCPO.{v, u, t}} (β : SmallBasis D) (I : Powerset.{v, v} �
     subsetFamily β I p = β.toFun p.1 := rfl
 
 /-- Equivalence between `TotalSpace (ddsetSubset β x)` and `β.ddset x`. -/
+@[expose]
 def ddsetSubsetTotalSpaceEquiv {D : DCPO.{v, u, t}} (β : SmallBasis D) (x : D.carrier) :
     TotalSpace (ddsetSubset β x) ≃ β.ddset x where
   toFun p := ⟨p.1, PLift.up ((ddsetSubset_holds β x p.1).mp (Powerset.mem_iff_holds.mp ⟨p.2⟩))⟩
@@ -268,7 +276,7 @@ theorem ddsetSubset_sup_eq {D : DCPO.{v, u, t}} (β : SmallBasis D) (x : D.carri
     (isSupremum_of_equiv (ddsetSubsetTotalSpaceEquiv β x).symm
       (fun p ↦ (β.ddsetFam_apply x p).symm) (β.isSup x))
 
-/-- Lemma `\label{ddsets-is-continuous}` (Sec. 8.3, ll. 3812–3828):
+/-- Lemma 8.21 (Sec. 8.3, ll. 3812–3828):
 the assignment `x ↦ ddsetSubset β x` from `D` to `powersetDCPO.{v, v} β.idx` is Scott
 continuous. -/
 theorem ddsetSubset_scottContinuous {D : DCPO.{v, u, t}} (β : SmallBasis D) :
@@ -287,16 +295,17 @@ theorem ddsetSubset_scottContinuous {D : DCPO.{v, u, t}} (β : SmallBasis D) :
       (ddsetSubset_holds β (α i) b).mpr (le_wayBelow_le (D.le_refl _) hbc hi)
     exact (powersetDCPO_le_iff _ _).mp (hB i) b hbi
 
-/-- Bundled Scott continuous homomorphism `x ↦ ddsetSubset β x` (`\label{ddsets-is-continuous}`). -/
+/-- Bundled Scott continuous homomorphism `x ↦ ddsetSubset β x` (Lemma 8.21). -/
+@[expose]
 def ddsetSubsetHom {D : DCPO.{v, u, t}} (β : SmallBasis D) :
     ScottContinuousHom D (powersetDCPO.{v, v} β.idx).toDCPO where
   toFun := ddsetSubset β
-  continuous' := PLift.up (ddsetSubset_scottContinuous β)
+  continuous' := ULift.up (PLift.up (ddsetSubset_scottContinuous β))
 
 @[simp] theorem ddsetSubsetHom_apply {D : DCPO.{v, u, t}} (β : SmallBasis D) (x : D.carrier) :
     (ddsetSubsetHom β).toFun x = ddsetSubset β x := rfl
 
-/-- Lemma `\label{inflation-deflation-criteria}` (i) (Sec. 8.3, ll. 3842–3844, 3858–3861):
+/-- Lemma 8.22 (i) (Sec. 8.3, ll. 3842–3844, 3858–3861):
 if `I` is a lower set w.r.t. the order of `D`, then `ddsetSubset β (⊔ Ī) ≤ I`. -/
 theorem ddsetSubset_sup_le_of_lower {D : DCPO.{v, u, t}} (β : SmallBasis D)
     (I : Powerset.{v, v} β.idx) (hdir : IsDirected D.toPoset (subsetFamily β I))
@@ -308,7 +317,7 @@ theorem ddsetSubset_sup_le_of_lower {D : DCPO.{v, u, t}} (β : SmallBasis D)
   rcases WayBelow.elim hb (subsetFamily β I) hdir (D.le_refl _) with ⟨p, hp⟩
   exact hlow b p.1 hp (Powerset.mem_iff_holds.mp ⟨p.2⟩)
 
-/-- Lemma `\label{inflation-deflation-criteria}` (ii) (Sec. 8.3, ll. 3845–3847, 3863–3867):
+/-- Lemma 8.22 (ii) (Sec. 8.3, ll. 3845–3847, 3863–3867):
 if `I` is round w.r.t. `WayBelow` on basis elements, then `I ≤ ddsetSubset β (⊔ Ī)`. -/
 theorem le_ddsetSubset_sup_of_round {D : DCPO.{v, u, t}} (β : SmallBasis D)
     (I : Powerset.{v, v} β.idx) (hdir : IsDirected D.toPoset (subsetFamily β I))
@@ -322,7 +331,7 @@ theorem le_ddsetSubset_sup_of_round {D : DCPO.{v, u, t}} (β : SmallBasis D)
     D.le_sup (subsetFamily β I) hdir ⟨c, Omega.witnessOfHolds hc⟩
   exact (ddsetSubset_holds β _ b).mpr (le_wayBelow_le (D.le_refl _) hbc hsup)
 
-/-- Lemma `\label{inflation-deflation-criteria}` (combined, ll. 3849–3850):
+/-- Lemma 8.22 (combined, ll. 3849–3850):
 if `I` is both a lower set w.r.t. `D.Le` and round w.r.t. `WayBelow`, then
 `ddsetSubset β (⊔ Ī) = I`. -/
 theorem ddsetSubset_sup_eq_of_lower_of_round {D : DCPO.{v, u, t}} (β : SmallBasis D)
@@ -335,7 +344,7 @@ theorem ddsetSubset_sup_eq_of_lower_of_round {D : DCPO.{v, u, t}} (β : SmallBas
     (ddsetSubset_sup_le_of_lower β I hdir hlow)
     (le_ddsetSubset_sup_of_round β I hdir hround)
 
-/-- Lemma `\label{semidirected-lower-set-criteria}` (i) (Sec. 8.3, ll. 3874–3876):
+/-- Lemma 8.23 (i) (Sec. 8.3, ll. 3874–3876):
 if `rel b c` implies `β(b) ≤ β(c)`, then `ddsetSubset β x` is a lower set w.r.t. `rel`. -/
 theorem ddsetSubset_lower_of_le {D : DCPO.{v, u, t}} (β : SmallBasis D)
     (rel : β.idx → β.idx → Prop) (x : D.carrier)
@@ -344,7 +353,7 @@ theorem ddsetSubset_lower_of_le {D : DCPO.{v, u, t}} (β : SmallBasis D)
   fun a b hb hab ↦ (ddsetSubset_holds β x a).mpr
     (le_wayBelow_le (hmono a b hab) ((ddsetSubset_holds β x b).mp hb) (D.le_refl x))
 
-/-- Lemma `\label{semidirected-lower-set-criteria}` (ii) (Sec. 8.3, ll. 3877–3879):
+/-- Lemma 8.23 (ii) (Sec. 8.3, ll. 3877–3879):
 if `β(b) ≪ β(c)` implies `rel b c`, then `ddsetSubset β x` is semidirected w.r.t. `rel`. -/
 theorem ddsetSubset_semidirected_of_wayBelow {D : DCPO.{v, u, t}} (β : SmallBasis D)
     (rel : β.idx → β.idx → Prop) (x : D.carrier)
@@ -385,9 +394,10 @@ private theorem idlMediatingMap_eq_subsetFamily_sup {D : DCPO.{v, u, t}} (β : S
 
 /-! ### Ideal completion with respect to `≪_β` (Sec. 8.3.1, ll. 3893–3960) -/
 
-/-- Lemma `\label{way-below-abstract-basis}` (Sec. 8.3.1, ll. 3895–3913):
+/-- Lemma 8.24 (Sec. 8.3.1, ll. 3895–3913):
 a small basis `β` on `D` equips `β.idx` with the structure of an abstract `v`-basis under the
 `v`-small relation equivalent to `WayBelow D (β.toFun b) (β.toFun c)`. -/
+@[expose]
 noncomputable def SmallBasis.wayBelowAbstractBasis {D : DCPO.{v, u, t}} (β : SmallBasis D) :
     AbstractBasis.{v} where
   B := β.idx
@@ -428,6 +438,7 @@ noncomputable def SmallBasis.wayBelowAbstractBasis {D : DCPO.{v, u, t}} (β : Sm
 
 /-- Every `ddsetSubset β x` is a round ideal of `β.wayBelowAbstractBasis`
 (Sec. 8.3.1, ll. 3923–3927). -/
+@[expose]
 noncomputable def SmallBasis.ddsetWayBelowIdeal {D : DCPO.{v, u, t}} (β : SmallBasis D)
     (x : D.carrier) : RoundIdeal β.wayBelowAbstractBasis :=
   RoundIdeal.ofSubset (ddsetSubset β x) (by
@@ -456,18 +467,20 @@ theorem SmallBasis.ddsetWayBelowIdeal_scottContinuous {D : DCPO.{v, u, t}} (β :
   fun α hdir ↦ isSupremum_idl_of_powerset (ddsetSubset_scottContinuous β α hdir)
 
 /-- Bundled Scott continuous map `D → idlDCPO β.wayBelowAbstractBasis`. -/
+@[expose]
 noncomputable def SmallBasis.ddsetWayBelowHom {D : DCPO.{v, u, t}} (β : SmallBasis D) :
     ScottContinuousHom D (idlDCPO β.wayBelowAbstractBasis) where
   toFun := β.ddsetWayBelowIdeal
-  continuous' := PLift.up β.ddsetWayBelowIdeal_scottContinuous
+  continuous' := ULift.up (PLift.up β.ddsetWayBelowIdeal_scottContinuous)
 
 @[simp] theorem SmallBasis.ddsetWayBelowHom_apply {D : DCPO.{v, u, t}} (β : SmallBasis D)
     (x : D.carrier) :
     β.ddsetWayBelowHom.toFun x = β.ddsetWayBelowIdeal x := rfl
 
-/-- Theorem `\label{Idl-iso-continuous}` (Sec. 8.3.1, ll. 3918–3960):
+/-- Theorem 8.26 (Sec. 8.3.1, ll. 3918–3960):
 `β.ddsetWayBelowIdeal` and the mediating map `idlMediatingHom β.toFun _` form a dcpo isomorphism
 between `D` and `idlDCPO β.wayBelowAbstractBasis`. -/
+@[expose]
 noncomputable def SmallBasis.idlWayBelowIso {D : DCPO.{v, u, t}} (β : SmallBasis D) :
     DCPOIso D (idlDCPO β.wayBelowAbstractBasis) :=
   let hf : ∀ ⦃a b : β.wayBelowAbstractBasis.B⦄,
@@ -518,11 +531,12 @@ noncomputable def SmallBasis.idlWayBelowIso {D : DCPO.{v, u, t}} (β : SmallBasi
 
 /-! ### Ideal completion with respect to `≤_β` (Sec. 8.3.2, ll. 3962–4024) -/
 
-/-- Lemma `\label{below-abstract-basis}` (Sec. 8.3.2, ll. 3964–3980):
+/-- Lemma 8.27 (Sec. 8.3.2, ll. 3964–3980):
 a small basis `β` on `D` equips `β.idx` with the structure of a reflexive abstract `v`-basis under
 the `v`-small relation equivalent to `D.Le (β.toFun b) (β.toFun c)` via `β.toLocalSmall`. -/
+@[expose]
 def SmallBasis.leAbstractBasis {D : DCPO.{v, u, t}} (β : SmallBasis D) : AbstractBasis.{v} :=
-  abstractBasis_of_reflexive
+  abstractBasisOfReflexive
     (fun b c : β.idx ↦ (β.toLocalSmall (β.toFun b) (β.toFun c)).1)
     (fun b c ↦ isProp_equiv_left (β.toLocalSmall (β.toFun b) (β.toFun c)).2
       (D.toPoset.leWitness_isProp _ _))
@@ -553,6 +567,7 @@ theorem SmallBasis.leAbstractBasis_refl {D : DCPO.{v, u, t}} (β : SmallBasis D)
 
 /-- Every `ddsetSubset β x` is a round ideal of `β.leAbstractBasis`
 (Sec. 8.3.2, ll. 3993–3997). -/
+@[expose]
 def SmallBasis.ddsetLeIdeal {D : DCPO.{v, u, t}} (β : SmallBasis D) (x : D.carrier) :
     RoundIdeal β.leAbstractBasis :=
   RoundIdeal.ofSubset (ddsetSubset β x) (by
@@ -581,18 +596,20 @@ theorem SmallBasis.ddsetLeIdeal_scottContinuous {D : DCPO.{v, u, t}} (β : Small
   fun α hdir ↦ isSupremum_idl_of_powerset (ddsetSubset_scottContinuous β α hdir)
 
 /-- Bundled Scott continuous map `D → idlDCPO β.leAbstractBasis`. -/
+@[expose]
 def SmallBasis.ddsetLeHom {D : DCPO.{v, u, t}} (β : SmallBasis D) :
     ScottContinuousHom D (idlDCPO β.leAbstractBasis) where
   toFun := β.ddsetLeIdeal
-  continuous' := PLift.up β.ddsetLeIdeal_scottContinuous
+  continuous' := ULift.up (PLift.up β.ddsetLeIdeal_scottContinuous)
 
 @[simp] theorem SmallBasis.ddsetLeHom_apply {D : DCPO.{v, u, t}} (β : SmallBasis D)
     (x : D.carrier) :
     β.ddsetLeHom.toFun x = β.ddsetLeIdeal x := rfl
 
-/-- Theorem `\label{Idl-iso-algebraic}` (Sec. 8.3.2, ll. 3982–4016), part 1:
+/-- Theorem 8.29 (Sec. 8.3.2, ll. 3982–4016), part 1:
 `β.ddsetLeIdeal` and the mediating map `idlMediatingHom β.toFun _` form an embedding-projection
 pair from `D` to the algebraic dcpo `idlDCPO β.leAbstractBasis`. -/
+@[expose]
 def SmallBasis.idlLeEPPair {D : DCPO.{v, u, t}} (β : SmallBasis D) :
     EPPair D (idlDCPO β.leAbstractBasis) :=
   let hf : ∀ ⦃a b : β.leAbstractBasis.B⦄,
@@ -628,14 +645,16 @@ def SmallBasis.idlLeEPPair {D : DCPO.{v, u, t}} (β : SmallBasis D) :
     β.idlLeEPPair.projection = idlMediatingHom (B := β.leAbstractBasis) β.toFun
       (fun _ _ hab ↦ (β.leAbstractBasis_lt _ _).mp hab) := rfl
 
-/-- Corollary of `\label{Idl-iso-algebraic}` (ll. 3986–3987):
+/-- Corollary of Theorem 8.29 (ll. 3986–3987):
 `D` is a continuous retract of `idlDCPO β.leAbstractBasis`. -/
+@[expose]
 def SmallBasis.idlLeRetract {D : DCPO.{v, u, t}} (β : SmallBasis D) :
     ContinuousRetract D (idlDCPO β.leAbstractBasis) :=
   β.idlLeEPPair.toContinuousRetract
 
-/-- Theorem `\label{Idl-iso-algebraic}` (Sec. 8.3.2, ll. 3989–3990, 4018–4024), part 2:
+/-- Theorem 8.29 (Sec. 8.3.2, ll. 3989–3990, 4018–4024), part 2:
 when `κ` is a small compact basis, `κ.toSmallBasis.idlLeEPPair` is an isomorphism of `v`-dcpos. -/
+@[expose]
 def SmallCompactBasis.idlLeIso {D : DCPO.{v, u, t}} (κ : SmallCompactBasis D) :
     DCPOIso D (idlDCPO κ.toSmallBasis.leAbstractBasis) :=
   let β := κ.toSmallBasis
@@ -672,6 +691,7 @@ def SmallCompactBasis.idlLeIso {D : DCPO.{v, u, t}} (κ : SmallCompactBasis D) :
 /-! ### Presentation and universe-lowering corollaries (Sec. 8.3, ll. 4026–4043) -/
 
 /-- Underlying continuous retract of a dcpo isomorphism. -/
+@[expose]
 def DCPOIso.toContinuousRetract {D : DCPO.{v, u, t}} {E : DCPO.{v, u', t'}}
     (φ : DCPOIso D E) : ContinuousRetract D E where
   sectionHom := φ.toHom
@@ -700,7 +720,7 @@ theorem hasSmallCompactBasis_iff_exists_iso_idl_refl (D : DCPO.{v, u, t}) :
     rcases (hasSmallCompactBasis_iff_nonempty D).mp h with ⟨κ⟩
     exact ⟨κ.toSmallBasis.leAbstractBasis, κ.toSmallBasis.leAbstractBasis_refl, ⟨κ.idlLeIso⟩⟩
   · rintro ⟨B, hrefl, ⟨φ⟩⟩
-    exact ((idlDCPO_smallCompactBasis_of_refl hrefl).ofIso φ).hasSmallCompactBasis
+    exact ((idlDCPOSmallCompactBasisOfRefl hrefl).ofIso φ).hasSmallCompactBasis
 
 /-- A continuous retract of a `v`-dcpo with a small compact basis has a small basis. -/
 theorem hasSmallBasis_of_retract_hasSmallCompactBasis
@@ -739,22 +759,22 @@ theorem exists_iso_small_carrier_of_hasSmallBasis {D : DCPO.{v, u, t}} (hD : Has
     ∃ E : DCPO.{v, v + 1, v}, Nonempty (LocalSmall.{v, v + 1, v} E) ∧ Nonempty (DCPOIso D E) := by
   rcases (hasSmallBasis_iff_nonempty D).mp hD with ⟨β⟩
   exact ⟨idlDCPO β.wayBelowAbstractBasis,
-    ⟨idlDCPO_locallySmall β.wayBelowAbstractBasis⟩,
+    ⟨idlDCPOLocallySmall β.wayBelowAbstractBasis⟩,
     ⟨β.idlWayBelowIso⟩⟩
 
 /-! ### Concrete intended-domain benchmarks -/
 
-/-- Benchmark 1 on `omegaDCPO_smallCompactBasis.{0}`: `ddsetSubset` separates `Omega.zero` and
+/-- Benchmark 1 on `omegaDCPOSmallCompactBasis.{0}`: `ddsetSubset` separates `Omega.zero` and
 `Omega.one`, `idlLeIso` maps them to distinct round ideals in `idlDCPO leAbstractBasis`, and
 `omegaDCPO.{0}` satisfies the reflexive ideal presentation characterization. -/
 theorem omegaIdl_benchmark_examples :
-    let κ := omegaDCPO_smallCompactBasis.{0}
+    let κ := omegaDCPOSmallCompactBasis.{0}
     ((ddsetSubset κ.toSmallBasis Omega.zero).eval TwoU.zero).Holds ∧
     ¬ ((ddsetSubset κ.toSmallBasis Omega.zero).eval TwoU.one).Holds ∧
     ((ddsetSubset κ.toSmallBasis Omega.one).eval TwoU.one).Holds ∧
     κ.idlLeIso.toHom.toFun Omega.zero ≠ κ.idlLeIso.toHom.toFun Omega.one ∧
     κ.idlLeIso.invHom.toFun (κ.idlLeIso.toHom.toFun Omega.one) = Omega.one := by
-  let κ := omegaDCPO_smallCompactBasis.{0}
+  let κ := omegaDCPOSmallCompactBasis.{0}
   have h00 : ((ddsetSubset κ.toSmallBasis Omega.zero).eval TwoU.zero).Holds :=
     (ddsetSubset_holds κ.toSmallBasis Omega.zero TwoU.zero).mpr
       ((isCompact_iff _ _).mp (κ.isCompact TwoU.zero))
@@ -777,11 +797,11 @@ theorem omegaIdl_benchmark_examples :
       ((κ.toSmallBasis.ddsetLeIdeal_mem Omega.zero TwoU.one).mp hm))
   exact ⟨h00, h10, h11, hne, (κ.idlLeIso.leftInv Omega.one).down⟩
 
-/-- Benchmark 2 on `powersetDCPO_smallCompactBasis.{0} Nat`: `ddsetSubset` separates
+/-- Benchmark 2 on `powersetDCPOSmallCompactBasis.{0} Nat`: `ddsetSubset` separates
 `Powerset.singleton 0` and `listToPowerset [0, 1]`, and `idlLeIso` embeds their order relation
 faithfully into `idlDCPO leAbstractBasis`. -/
 theorem powersetNatIdl_benchmark_examples :
-    let κ := powersetDCPO_smallCompactBasis.{0} Nat
+    let κ := powersetDCPOSmallCompactBasis.{0} Nat
     let s0 := Powerset.singleton.{0, 0} (0 : Nat)
     let s01 := listToPowerset.{0, 0} ([0, 1] : List Nat)
     ((ddsetSubset κ.toSmallBasis s0).eval [0]).Holds ∧
@@ -790,7 +810,7 @@ theorem powersetNatIdl_benchmark_examples :
     (idlDCPO κ.toSmallBasis.leAbstractBasis).Le
       (κ.idlLeIso.toHom.toFun s0) (κ.idlLeIso.toHom.toFun s01) ∧
     κ.idlLeIso.toHom.toFun s0 ≠ κ.idlLeIso.toHom.toFun s01 := by
-  let κ := powersetDCPO_smallCompactBasis.{0} Nat
+  let κ := powersetDCPOSmallCompactBasis.{0} Nat
   let s0 := Powerset.singleton.{0, 0} (0 : Nat)
   let s01 := listToPowerset.{0, 0} ([0, 1] : List Nat)
   have hs0_0 : ((ddsetSubset κ.toSmallBasis s0).eval [0]).Holds := by
@@ -831,40 +851,40 @@ theorem powersetNatIdl_benchmark_examples :
   exact ⟨hs0_0, hns0_01, hs01_01, hle_idl, hne⟩
 
 /-- Benchmark 3 on `dyadicsAbstractBasis`: `idlDCPO dyadicsAbstractBasis` is a continuous,
-non-algebraic `U_0`-dcpo with a small basis `dyadicsIdl_smallBasis` whose `wayBelowAbstractBasis`
+non-algebraic `U_0`-dcpo with a small basis `dyadicsIdlSmallBasis` whose `wayBelowAbstractBasis`
 inherits strict pairs from `Dyadic.lt` without reflexivity while its `leAbstractBasis` embeds
 `idlDCPO dyadicsAbstractBasis` as a retract of an algebraic `U_0`-dcpo. -/
 theorem dyadicsIdl_presentation_benchmark_examples :
     IsContinuous (idlDCPO dyadicsAbstractBasis) ∧
     ¬ IsAlgebraic (idlDCPO dyadicsAbstractBasis) ∧
     ¬ HasSmallCompactBasis (idlDCPO dyadicsAbstractBasis) ∧
-    (∃ a b : dyadicsIdl_smallBasis.wayBelowAbstractBasis.B,
-      dyadicsIdl_smallBasis.wayBelowAbstractBasis.lt a b) ∧
-    (∀ b : dyadicsIdl_smallBasis.wayBelowAbstractBasis.B,
-      ¬ dyadicsIdl_smallBasis.wayBelowAbstractBasis.lt b b) ∧
-    (∀ b : dyadicsIdl_smallBasis.leAbstractBasis.B,
-      dyadicsIdl_smallBasis.leAbstractBasis.lt b b) ∧
-    IsAlgebraic (idlDCPO dyadicsIdl_smallBasis.leAbstractBasis) ∧
+    (∃ a b : dyadicsIdlSmallBasis.wayBelowAbstractBasis.B,
+      dyadicsIdlSmallBasis.wayBelowAbstractBasis.lt a b) ∧
+    (∀ b : dyadicsIdlSmallBasis.wayBelowAbstractBasis.B,
+      ¬ dyadicsIdlSmallBasis.wayBelowAbstractBasis.lt b b) ∧
+    (∀ b : dyadicsIdlSmallBasis.leAbstractBasis.B,
+      dyadicsIdlSmallBasis.leAbstractBasis.lt b b) ∧
+    IsAlgebraic (idlDCPO dyadicsIdlSmallBasis.leAbstractBasis) ∧
     Nonempty (ContinuousRetract (idlDCPO dyadicsAbstractBasis)
-      (idlDCPO dyadicsIdl_smallBasis.leAbstractBasis)) := by
-  have hxy : ∃ a b : dyadicsIdl_smallBasis.wayBelowAbstractBasis.B,
-      dyadicsIdl_smallBasis.wayBelowAbstractBasis.lt a b := by
+      (idlDCPO dyadicsIdlSmallBasis.leAbstractBasis)) := by
+  have hxy : ∃ a b : dyadicsIdlSmallBasis.wayBelowAbstractBasis.B,
+      dyadicsIdlSmallBasis.wayBelowAbstractBasis.lt a b := by
     have hex : ∃ x y : Dyadic, Dyadic.lt x y := ⟨_, _, dyadics_benchmark_examples.1⟩
     rcases hex with ⟨a, b, hab⟩
-    refine ⟨a, b, (dyadicsIdl_smallBasis.wayBelowAbstractBasis_lt a b).mpr ?_⟩
+    refine ⟨a, b, (dyadicsIdlSmallBasis.wayBelowAbstractBasis_lt a b).mpr ?_⟩
     change WayBelow (idlDCPO dyadicsAbstractBasis)
-      ((idlDCPO_smallBasis dyadicsAbstractBasis).toFun a)
-      ((idlDCPO_smallBasis dyadicsAbstractBasis).toFun b)
+      ((idlDCPOSmallBasis dyadicsAbstractBasis).toFun a)
+      ((idlDCPOSmallBasis dyadicsAbstractBasis).toFun b)
     rw [idlDCPO_smallBasis_toFun]
     exact principalIdeal_wayBelow_of_mem ((principalIdeal_mem_iff dyadicsAbstractBasis a b).mpr hab)
-  have hnirr : ∀ b : dyadicsIdl_smallBasis.wayBelowAbstractBasis.B,
-      ¬ dyadicsIdl_smallBasis.wayBelowAbstractBasis.lt b b := fun b hbb ↦ by
+  have hnirr : ∀ b : dyadicsIdlSmallBasis.wayBelowAbstractBasis.B,
+      ¬ dyadicsIdlSmallBasis.wayBelowAbstractBasis.lt b b := fun b hbb ↦ by
     have hwb : WayBelow (idlDCPO dyadicsAbstractBasis)
-        (dyadicsIdl_smallBasis.toFun b) (dyadicsIdl_smallBasis.toFun b) :=
-      (dyadicsIdl_smallBasis.wayBelowAbstractBasis_lt b b).mp hbb
+        (dyadicsIdlSmallBasis.toFun b) (dyadicsIdlSmallBasis.toFun b) :=
+      (dyadicsIdlSmallBasis.wayBelowAbstractBasis_lt b b).mp hbb
     change WayBelow (idlDCPO dyadicsAbstractBasis)
-      ((idlDCPO_smallBasis dyadicsAbstractBasis).toFun b)
-      ((idlDCPO_smallBasis dyadicsAbstractBasis).toFun b) at hwb
+      ((idlDCPOSmallBasis dyadicsAbstractBasis).toFun b)
+      ((idlDCPOSmallBasis dyadicsAbstractBasis).toFun b) at hwb
     rw [idlDCPO_smallBasis_toFun] at hwb
     exact dyadicsIdl_no_compact_elements _ hwb
   exact ⟨dyadicsIdl_isContinuous,
@@ -872,9 +892,9 @@ theorem dyadicsIdl_presentation_benchmark_examples :
     dyadicsIdl_not_hasSmallCompactBasis,
     hxy,
     hnirr,
-    dyadicsIdl_smallBasis.leAbstractBasis_refl,
-    idlDCPO_isAlgebraic_of_refl dyadicsIdl_smallBasis.leAbstractBasis_refl,
-    ⟨dyadicsIdl_smallBasis.idlLeRetract⟩⟩
+    dyadicsIdlSmallBasis.leAbstractBasis_refl,
+    idlDCPO_isAlgebraic_of_refl dyadicsIdlSmallBasis.leAbstractBasis_refl,
+    ⟨dyadicsIdlSmallBasis.idlLeRetract⟩⟩
 
 end
 end Papers.arxiv_2407_06956

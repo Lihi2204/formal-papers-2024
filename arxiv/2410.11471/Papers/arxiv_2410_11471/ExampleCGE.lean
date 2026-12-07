@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Quentin Badolle, Ankit Gupta, Mustafa
    Khammash, "Unbiased Estimation of Second-Order Parameter Sensitivities for Stochastic
-   Reaction Networks", arXiv:2410.11471, https://arxiv.org/abs/2410.11471, DOI:
+   Reaction Networks", arXiv:2410.11471v1, https://arxiv.org/abs/2410.11471, DOI:
    https://doi.org/10.1137/24m1710097. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,11 +21,10 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import TauCeti.Analysis.SpecialFunctions.Integrals.Basic
 
 /-!
-# Example 5.1: Constitutive Gene Expression Network
+# Example 4.1: Constitutive Gene Expression Network
 
-Formalization of Example 5.1 (`\label{ex:cge}`, Figure 4) from
-Badolle–Gupta–Khammash (`arXiv:2410.11471`, `main.tex`, Section 5)
-under standard Lean axioms:
+Formalization of Example 4.1 (Figure 4) from Badolle–Gupta–Khammash (`arXiv:2410.11471v1`,
+`main.tex`, Section 4) under standard Lean axioms:
 
 1. **Constitutive gene expression SRN**: `cgeNet`, `cgeParam`, `cgeInit`, `cgeMRNA`, `cgeObs`,
    `cgeNet_positiveDriftSet`, `cgeNet_satisfiesPropensityDynkinOn_posBox`,
@@ -41,8 +40,7 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-* `main.tex`: `\label{ex:cge}`, `\label{eq:prop_cge}`
-  (lines 835–849), Figure 4 (`\label{fig:cge}`, lines 889–926).
+* `main.tex`: Example 4.1 (Eqs. (37)–(38), `main.tex:835-849`), Figure 4 (lines 889–926).
 
 ## Source notes
 
@@ -97,7 +95,7 @@ theorem cgeNet_def :
 @[simp, grind =] theorem cgeNet_propensity_three (x : Fin 2 → ℕ) (θ : Fin 4 → ℝ) :
     cgeNet.propensity 3 x θ = θ 3 * (x 1 : ℝ) := by rfl
 
-/-- Nominal parameters $(0.6, 1.7329, 0.3466, 0.0023)$ for Example 5.1. -/
+/-- Nominal parameters $(0.6, 1.7329, 0.3466, 0.0023)$ for Example 4.1. -/
 def cgeParam : Fin 4 → ℝ := ![0.6, 1.7329, 0.3466, 0.0023]
 theorem cgeParam_def : cgeParam = ![0.6, 1.7329, 0.3466, 0.0023] := by rfl
 @[simp, grind =] theorem cgeParam_apply (m : Fin 4) :
@@ -105,7 +103,7 @@ theorem cgeParam_def : cgeParam = ![0.6, 1.7329, 0.3466, 0.0023] := by rfl
 theorem cgeParam_pos (m : Fin 4) : 0 < cgeParam m := by fin_cases m <;> norm_num
 theorem cgeParam_two_ne_three : cgeParam 2 ≠ cgeParam 3 := by norm_num
 
-/-- Initial state $x = (0, 0)$ for Example 5.1. -/
+/-- Initial state $x = (0, 0)$ for Example 4.1. -/
 def cgeInit : Fin 2 → ℕ := 0
 theorem cgeInit_def : cgeInit = 0 := by rfl
 @[simp, grind =] theorem cgeInit_apply (c : Fin 2) : cgeInit c = 0 := by rfl
@@ -115,7 +113,7 @@ def cgeMRNA (x : Fin 2 → ℕ) : ℝ := (x 0 : ℝ)
 theorem cgeMRNA_def : cgeMRNA = fun x ↦ (x 0 : ℝ) := by rfl
 @[simp, grind =] theorem cgeMRNA_apply (x : Fin 2 → ℕ) : cgeMRNA x = (x 0 : ℝ) := by rfl
 
-/-- Protein output observable $f(x) = x_1$ (`cgeObs`) for Example 5.1. -/
+/-- Protein output observable $f(x) = x_1$ (`cgeObs`) for Example 4.1. -/
 def cgeObs (x : Fin 2 → ℕ) : ℝ := (x 1 : ℝ)
 theorem cgeObs_def : cgeObs = fun x ↦ (x 1 : ℝ) := by rfl
 @[simp, grind =] theorem cgeObs_apply (x : Fin 2 → ℕ) : cgeObs x = (x 1 : ℝ) := by rfl
@@ -269,7 +267,7 @@ theorem cgeNet_satisfiesPropensityRegularityOn_paramBox (θ : Fin 4 → ℝ) (ε
 theorem cgeParam_mem_posBox : cgeParam ∈ {ξ : Fin 4 → ℝ | ∀ m, 0 < ξ m ∧ ξ m < 2} := fun m ↦ by
   fin_cases m <;> norm_num
 
-/-- Nominal non-vacuity witness for Example 5.1: at `cgeParam` and `cgeInit = 0`, `cgeNet`
+/-- Nominal non-vacuity witness for Example 4.1: at `cgeParam` and `cgeInit = 0`, `cgeNet`
 satisfies `SatisfiesPropensityDynkinOn` and `SatisfiesPropensityRegularityOn` on the open box
 `paramBox cgeParam (1 / 1000)` for all `(i, j) : Fin 4 × Fin 4`, and `cgeObs` has polynomial
 growth. -/
@@ -434,7 +432,7 @@ private lemma linear_ode_exp_factor {m g : ℝ → ℝ} (hm : Continuous m) (hg 
   dsimp only [Function.comp_def, Pi.mul_apply, id_eq] at hftc
   rw [mul_zero, Real.exp_zero, one_mul] at hftc; exact hftc.symm
 
-/-- Closed-form expected mRNA abundance for Example 5.1 (`cgeNet`). -/
+/-- Closed-form expected mRNA abundance for Example 4.1 (`cgeNet`). -/
 theorem cge_expectedMRNA_eq {θ : Fin 4 → ℝ} (hθ : ∀ m, 0 < θ m) (x : Fin 2 → ℕ) (t : ℝ≥0) :
     cgeNet.expectedOutput θ x cgeMRNA t =
       Real.exp (-θ 2 * (t : ℝ)) * (x 0 : ℝ) +
@@ -529,7 +527,7 @@ private lemma cge_expectedProtein_integral_rep {θ : Fin 4 → ℝ} (hθ : ∀ m
           (θ 0 * θ 1 / θ 2) * Real.exp (θ 3 * s) := by ring
     _ = _ := by rw [hexp_add]
 
-/-- Closed-form expected protein abundance for Example 5.1 when $\theta_2 \ne \theta_3$. -/
+/-- Closed-form expected protein abundance for Example 4.1 when $\theta_2 \ne \theta_3$. -/
 theorem cge_expectedProtein_eq_of_ne {θ : Fin 4 → ℝ} (hθ : ∀ m, 0 < θ m) (hne : θ 2 ≠ θ 3)
     (x : Fin 2 → ℕ) (t : ℝ≥0) :
     cgeNet.expectedOutput θ x cgeObs t =
@@ -568,7 +566,7 @@ theorem cge_expectedProtein_eq_of_ne {θ : Fin 4 → ℝ} (hθ : ∀ m, 0 < θ m
               Real.exp (-θ 3 * (t : ℝ))) := by ring
     _ = _ := by rw [he1, he2]
 
-/-- Closed-form expected protein abundance for Example 5.1 in the resonant case
+/-- Closed-form expected protein abundance for Example 4.1 in the resonant case
 $\theta_2 = \theta_3$. -/
 theorem cge_expectedProtein_eq_of_eq {θ : Fin 4 → ℝ} (hθ : ∀ m, 0 < θ m) (heq : θ 2 = θ 3)
     (x : Fin 2 → ℕ) (t : ℝ≥0) :
@@ -598,7 +596,7 @@ theorem cge_expectedProtein_eq_of_eq {θ : Fin 4 → ℝ} (hθ : ∀ m, 0 < θ m
               Real.exp (-θ 3 * (t : ℝ))) := by ring
     _ = _ := by rw [he2]; nth_rw 2 [he23]
 
-/-- Unified closed-form expected protein abundance for Example 5.1 across both
+/-- Unified closed-form expected protein abundance for Example 4.1 across both
 $\theta_2 \ne \theta_3$ and $\theta_2 = \theta_3$. -/
 theorem cge_expectedProtein_eq {θ : Fin 4 → ℝ} (hθ : ∀ m, 0 < θ m) (x : Fin 2 → ℕ) (t : ℝ≥0) :
     cgeNet.expectedOutput θ x cgeObs t =
@@ -745,7 +743,7 @@ private lemma cge_firstOrder_ker_3 {θ : Fin 4 → ℝ} (hθ : ∀ m, 0 < θ m) 
     (fun s hs1 hs2 ↦ by rw [cge_expectedProtein_eq_ker hs1 hs2 x t]; simp)
     (((hE.fun_add hA).fun_add hB).congr_deriv (by ring))
 
-/-- Closed-form first-order parameter sensitivities of `cgeObs` in Example 5.1 whenever
+/-- Closed-form first-order parameter sensitivities of `cgeObs` in Example 4.1 whenever
 $\theta > 0$ componentwise and $\theta_2 \ne \theta_3$. -/
 theorem cge_firstOrderSensitivity_eq (j : Fin 4) {θ : Fin 4 → ℝ} (hθ : ∀ m, 0 < θ m)
     (hne : θ 2 ≠ θ 3) (x : Fin 2 → ℕ) (t : ℝ≥0) :
@@ -815,7 +813,7 @@ theorem cge_firstOrderSensitivity_eq (j : Fin 4) {θ : Fin 4 → ℝ} (hθ : ∀
   · rw [cge_firstOrder_ker_3 hθ hne x t]; simp only [cgeKerB_db, cgeKerA_db]
 
 /-- Closed-form second-order sensitivity $S_\theta^{(0,3)}(x, f, t)$ (panel `(1, 4)` in Figure 4)
-for Example 5.1. -/
+for Example 4.1. -/
 theorem cge_secondOrderSensitivity_03_eq {θ : Fin 4 → ℝ} (hθ : ∀ m, 0 < θ m) (hne : θ 2 ≠ θ 3)
     (x : Fin 2 → ℕ) (t : ℝ≥0) :
     cgeNet.secondOrderSensitivity 0 3 θ x cgeObs t =
@@ -836,7 +834,7 @@ theorem cge_secondOrderSensitivity_03_eq {θ : Fin 4 → ℝ} (hθ : ∀ m, 0 < 
   rw [h]; simp only [cgeKerB_db, cgeKerA_db]
 
 /-- Closed-form second-order sensitivity $S_\theta^{(1,3)}(x, f, t)$ (panel `(2, 4)` in Figure 4)
-for Example 5.1. -/
+for Example 4.1. -/
 theorem cge_secondOrderSensitivity_13_eq {θ : Fin 4 → ℝ} (hθ : ∀ m, 0 < θ m) (hne : θ 2 ≠ θ 3)
     (x : Fin 2 → ℕ) (t : ℝ≥0) :
     cgeNet.secondOrderSensitivity 1 3 θ x cgeObs t =
@@ -862,7 +860,7 @@ theorem cge_secondOrderSensitivity_13_eq {θ : Fin 4 → ℝ} (hθ : ∀ m, 0 < 
   rw [h]; simp only [cgeKerB_db, cgeKerA_db]
 
 /-- Closed-form second-order sensitivity $S_\theta^{(2,3)}(x, f, t)$ (panel `(3, 4)` in Figure 4)
-for Example 5.1. -/
+for Example 4.1. -/
 theorem cge_secondOrderSensitivity_23_eq {θ : Fin 4 → ℝ} (hθ : ∀ m, 0 < θ m) (hne : θ 2 ≠ θ 3)
     (x : Fin 2 → ℕ) (t : ℝ≥0) :
     cgeNet.secondOrderSensitivity 2 3 θ x cgeObs t =

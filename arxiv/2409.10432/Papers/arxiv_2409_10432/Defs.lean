@@ -10,9 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
-public import Mathlib.LinearAlgebra.Matrix.Symmetric
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 /-!
@@ -38,11 +36,11 @@ operators, Kronecker-product spatial/reduced-order matrix operators, and Operato
 
 ## Source correspondence
 
-- `fom.tex` (`\label{eqn:Ms_PDEs}`, Definition at lines 30–32, discrete operators at lines 36–45).
+- `fom.tex` (Eq. (2.1), Definition 1 at lines 30–32, discrete operators at lines 36–45).
 - `rom.tex`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2409_10432
 
@@ -63,7 +61,7 @@ theorem isSkewSymm_iff {n α : Type*} [Neg α] (A : Matrix n n α) :
   Iff.rfl
 
 /-- Canonical skew-symmetric/bilinear pairing `ξᵀ M η` associated to a square matrix `M`. -/
-def symplecticForm {n α : Type*} [Fintype n] [CommRing α]
+@[expose] def symplecticForm {n α : Type*} [Fintype n] [CommRing α]
     (M : Matrix n n α) (ξ η : n → α) : α :=
   ∑ i, ξ i * (M *ᵥ η) i
 
@@ -79,7 +77,7 @@ theorem symplecticForm_apply {n α : Type*} [Fintype n] [CommRing α]
   rfl
 
 /-- Temporal multi-symplectic 2-form `ω(ξ, η) = ξᵀ K η`. -/
-def multiSymplecticOmega {d : ℕ} (K : Matrix (Fin d) (Fin d) ℝ)
+@[expose] def multiSymplecticOmega {d : ℕ} (K : Matrix (Fin d) (Fin d) ℝ)
     (ξ η : Fin d → ℝ) : ℝ :=
   symplecticForm K ξ η
 
@@ -94,7 +92,7 @@ theorem multiSymplecticOmega_apply {d : ℕ} (K : Matrix (Fin d) (Fin d) ℝ)
   rfl
 
 /-- Spatial multi-symplectic 2-form `κ(ξ, η) = ξᵀ L η`. -/
-def multiSymplecticKappa {d : ℕ} (L : Matrix (Fin d) (Fin d) ℝ)
+@[expose] def multiSymplecticKappa {d : ℕ} (L : Matrix (Fin d) (Fin d) ℝ)
     (ξ η : Fin d → ℝ) : ℝ :=
   symplecticForm L ξ η
 
@@ -109,7 +107,7 @@ theorem multiSymplecticKappa_apply {d : ℕ} (L : Matrix (Fin d) (Fin d) ℝ)
   rfl
 
 /-- Splitting decomposition `K = K₊ - K₊ᵀ` of a skew-symmetric matrix `K`. -/
-def IsMultiSymplecticSplitting {n α : Type*} [Sub α] (K KPlus : Matrix n n α) : Prop :=
+@[expose] def IsMultiSymplecticSplitting {n α : Type*} [Sub α] (K KPlus : Matrix n n α) : Prop :=
   K = KPlus - KPlusᵀ
 
 @[simp]
@@ -118,7 +116,7 @@ theorem isMultiSymplecticSplitting_iff {n α : Type*} [Sub α] (K KPlus : Matrix
   Iff.rfl
 
 /-- Local momentum density `I = -zₓᵀ K₊ z` for a multi-symplectic PDE. -/
-def localMomentumDensity {d : ℕ} (KPlus : Matrix (Fin d) (Fin d) ℝ)
+@[expose] def localMomentumDensity {d : ℕ} (KPlus : Matrix (Fin d) (Fin d) ℝ)
     (z zx : Fin d → ℝ) : ℝ :=
   -symplecticForm KPlus zx z
 
@@ -133,7 +131,7 @@ theorem localMomentumDensity_apply {d : ℕ} (KPlus : Matrix (Fin d) (Fin d) ℝ
   rfl
 
 /-- Local momentum flux `G = S(z) + zₜᵀ K₊ z` for a multi-symplectic PDE. -/
-def localMomentumFlux {d : ℕ} (S : (Fin d → ℝ) → ℝ)
+@[expose] def localMomentumFlux {d : ℕ} (S : (Fin d → ℝ) → ℝ)
     (KPlus : Matrix (Fin d) (Fin d) ℝ) (z zt : Fin d → ℝ) : ℝ :=
   S z + symplecticForm KPlus zt z
 
@@ -149,7 +147,7 @@ theorem localMomentumFlux_apply {d : ℕ} (S : (Fin d → ℝ) → ℝ)
   rfl
 
 /-- Local energy density `E = S(z) + zₓᵀ L₊ z` for a multi-symplectic PDE. -/
-def localEnergyDensity {d : ℕ} (S : (Fin d → ℝ) → ℝ)
+@[expose] def localEnergyDensity {d : ℕ} (S : (Fin d → ℝ) → ℝ)
     (LPlus : Matrix (Fin d) (Fin d) ℝ) (z zx : Fin d → ℝ) : ℝ :=
   S z + symplecticForm LPlus zx z
 
@@ -165,7 +163,7 @@ theorem localEnergyDensity_apply {d : ℕ} (S : (Fin d → ℝ) → ℝ)
   rfl
 
 /-- Local energy flux `F = -zₜᵀ L₊ z` for a multi-symplectic PDE. -/
-def localEnergyFlux {d : ℕ} (LPlus : Matrix (Fin d) (Fin d) ℝ)
+@[expose] def localEnergyFlux {d : ℕ} (LPlus : Matrix (Fin d) (Fin d) ℝ)
     (z zt : Fin d → ℝ) : ℝ :=
   -symplecticForm LPlus zt z
 
@@ -180,7 +178,7 @@ theorem localEnergyFlux_apply {d : ℕ} (LPlus : Matrix (Fin d) (Fin d) ℝ)
   rfl
 
 /-- Global energy `𝓔(t) = ∫_{a}^{b} E(z(x, t)) dx` over spatial interval `[a, b]`. -/
-def globalEnergy {d : ℕ} (S : (Fin d → ℝ) → ℝ)
+@[expose] def globalEnergy {d : ℕ} (S : (Fin d → ℝ) → ℝ)
     (LPlus : Matrix (Fin d) (Fin d) ℝ) (a b : ℝ)
     (z zx : ℝ → Fin d → ℝ) : ℝ :=
   ∫ x in a..b, localEnergyDensity S LPlus (z x) (zx x)
@@ -200,11 +198,10 @@ theorem globalEnergy_apply {d : ℕ} (S : (Fin d → ℝ) → ℝ)
   rfl
 
 /-- One-dimensional multi-symplectic PDE `K zₜ + L zₓ = ∇_z S(z)` with skew-symmetric `K, L`. -/
-def IsMultiSymplecticPDE {d : ℕ} (K L : Matrix (Fin d) (Fin d) ℝ)
+@[expose] def IsMultiSymplecticPDE {d : ℕ} (K L : Matrix (Fin d) (Fin d) ℝ)
     (gradS : (Fin d → ℝ) → Fin d → ℝ) (z zt zx : ℝ → ℝ → Fin d → ℝ) : Prop :=
   IsSkewSymm K ∧ IsSkewSymm L ∧ ∀ x t, K *ᵥ zt x t + L *ᵥ zx x t = gradS (z x t)
 
-@[simp]
 theorem isMultiSymplecticPDE_iff {d : ℕ} (K L : Matrix (Fin d) (Fin d) ℝ)
     (gradS : (Fin d → ℝ) → Fin d → ℝ) (z zt zx : ℝ → ℝ → Fin d → ℝ) :
     IsMultiSymplecticPDE K L gradS z zt zx ↔
@@ -216,7 +213,7 @@ end BilinearAndPDE
 section DiscreteOperators
 
 /-- Forward temporal finite-difference operator `δₜ vⱼⁿ = (vⱼ^{n+1} - vⱼⁿ) / Δt`. -/
-def deltaT (dt : ℝ) (v : ℤ → ℤ → ℝ) (j n : ℤ) : ℝ :=
+@[expose] def deltaT (dt : ℝ) (v : ℤ → ℤ → ℝ) (j n : ℤ) : ℝ :=
   (v j (n + 1) - v j n) / dt
 
 theorem deltaT_def (dt : ℝ) (v : ℤ → ℤ → ℝ) :
@@ -229,7 +226,7 @@ theorem deltaT_apply (dt : ℝ) (v : ℤ → ℤ → ℝ) (j n : ℤ) :
   rfl
 
 /-- Central temporal finite-difference operator `δₜ^{1/2} vⱼⁿ = (vⱼ^{n+1} - vⱼ^{n-1}) / (2 Δt)`. -/
-def deltaTHalf (dt : ℝ) (v : ℤ → ℤ → ℝ) (j n : ℤ) : ℝ :=
+@[expose] def deltaTHalf (dt : ℝ) (v : ℤ → ℤ → ℝ) (j n : ℤ) : ℝ :=
   (v j (n + 1) - v j (n - 1)) / (2 * dt)
 
 theorem deltaTHalf_def (dt : ℝ) (v : ℤ → ℤ → ℝ) :
@@ -242,7 +239,7 @@ theorem deltaTHalf_apply (dt : ℝ) (v : ℤ → ℤ → ℝ) (j n : ℤ) :
   rfl
 
 /-- Temporal midpoint averaging operator `μₜ vⱼⁿ = (vⱼ^{n+1} + vⱼⁿ) / 2`. -/
-def muT (v : ℤ → ℤ → ℝ) (j n : ℤ) : ℝ :=
+@[expose] def muT (v : ℤ → ℤ → ℝ) (j n : ℤ) : ℝ :=
   (v j (n + 1) + v j n) / 2
 
 theorem muT_def (v : ℤ → ℤ → ℝ) :
@@ -255,7 +252,7 @@ theorem muT_apply (v : ℤ → ℤ → ℝ) (j n : ℤ) :
   rfl
 
 /-- Forward spatial finite-difference operator `δₓ vⱼⁿ = (v_{j+1}ⁿ - vⱼⁿ) / Δx`. -/
-def deltaX (dx : ℝ) (v : ℤ → ℤ → ℝ) (j n : ℤ) : ℝ :=
+@[expose] def deltaX (dx : ℝ) (v : ℤ → ℤ → ℝ) (j n : ℤ) : ℝ :=
   (v (j + 1) n - v j n) / dx
 
 theorem deltaX_def (dx : ℝ) (v : ℤ → ℤ → ℝ) :
@@ -268,7 +265,7 @@ theorem deltaX_apply (dx : ℝ) (v : ℤ → ℤ → ℝ) (j n : ℤ) :
   rfl
 
 /-- Central spatial finite-difference operator `δₓ^{1/2} vⱼⁿ = (v_{j+1}ⁿ - v_{j-1}ⁿ) / (2 Δx)`. -/
-def deltaXHalf (dx : ℝ) (v : ℤ → ℤ → ℝ) (j n : ℤ) : ℝ :=
+@[expose] def deltaXHalf (dx : ℝ) (v : ℤ → ℤ → ℝ) (j n : ℤ) : ℝ :=
   (v (j + 1) n - v (j - 1) n) / (2 * dx)
 
 theorem deltaXHalf_def (dx : ℝ) (v : ℤ → ℤ → ℝ) :
@@ -281,7 +278,7 @@ theorem deltaXHalf_apply (dx : ℝ) (v : ℤ → ℤ → ℝ) (j n : ℤ) :
   rfl
 
 /-- Spatial midpoint averaging operator `μₓ vⱼⁿ = (v_{j+1}ⁿ + vⱼⁿ) / 2`. -/
-def muX (v : ℤ → ℤ → ℝ) (j n : ℤ) : ℝ :=
+@[expose] def muX (v : ℤ → ℤ → ℝ) (j n : ℤ) : ℝ :=
   (v (j + 1) n + v j n) / 2
 
 theorem muX_def (v : ℤ → ℤ → ℝ) :
@@ -294,17 +291,16 @@ theorem muX_apply (v : ℤ → ℤ → ℝ) (j n : ℤ) :
   rfl
 
 /-- Definition of a multi-symplectic numerical scheme: discrete conservation `δₜ ω + δₓ κ = 0`. -/
-def IsMultiSymplecticScheme (dt dx : ℝ) (omega kappa : ℤ → ℤ → ℝ) : Prop :=
+@[expose] def IsMultiSymplecticScheme (dt dx : ℝ) (omega kappa : ℤ → ℤ → ℝ) : Prop :=
   ∀ j n, deltaT dt omega j n + deltaX dx kappa j n = 0
 
-@[simp]
 theorem isMultiSymplecticScheme_iff (dt dx : ℝ) (omega kappa : ℤ → ℤ → ℝ) :
     IsMultiSymplecticScheme dt dx omega kappa ↔
       ∀ j n, deltaT dt omega j n + deltaX dx kappa j n = 0 :=
   Iff.rfl
 
 /-- Forward temporal difference `(u^{n+1} - uⁿ) / Δt` on time-indexed state vectors. -/
-def seqDeltaT {m : Type*} (dt : ℝ) (u : ℕ → m → ℝ) (n : ℕ) (i : m) : ℝ :=
+@[expose] def seqDeltaT {m : Type*} (dt : ℝ) (u : ℕ → m → ℝ) (n : ℕ) (i : m) : ℝ :=
   (u (n + 1) i - u n i) / dt
 
 theorem seqDeltaT_def {m : Type*} (dt : ℝ) (u : ℕ → m → ℝ) :
@@ -317,7 +313,7 @@ theorem seqDeltaT_apply {m : Type*} (dt : ℝ) (u : ℕ → m → ℝ) (n : ℕ)
   rfl
 
 /-- Temporal midpoint average `(u^{n+1} + uⁿ) / 2` on time-indexed state vectors. -/
-def seqMuT {m : Type*} (u : ℕ → m → ℝ) (n : ℕ) (i : m) : ℝ :=
+@[expose] def seqMuT {m : Type*} (u : ℕ → m → ℝ) (n : ℕ) (i : m) : ℝ :=
   (u (n + 1) i + u n i) / 2
 
 theorem seqMuT_def {m : Type*} (u : ℕ → m → ℝ) :
@@ -330,7 +326,7 @@ theorem seqMuT_apply {m : Type*} (u : ℕ → m → ℝ) (n : ℕ) (i : m) :
   rfl
 
 /-- Iterated forward temporal difference `δₜ² uⁿ = δₜ (δₜ u)ⁿ`. -/
-def seqDeltaT2 {m : Type*} (dt : ℝ) (u : ℕ → m → ℝ) (n : ℕ) (i : m) : ℝ :=
+@[expose] def seqDeltaT2 {m : Type*} (dt : ℝ) (u : ℕ → m → ℝ) (n : ℕ) (i : m) : ℝ :=
   seqDeltaT dt (seqDeltaT dt u) n i
 
 theorem seqDeltaT2_def {m : Type*} (dt : ℝ) (u : ℕ → m → ℝ) :
@@ -343,7 +339,7 @@ theorem seqDeltaT2_apply {m : Type*} (dt : ℝ) (u : ℕ → m → ℝ) (n : ℕ
   rfl
 
 /-- Iterated temporal midpoint average `μₜ² uⁿ = μₜ (μₜ u)ⁿ`. -/
-def seqMuT2 {m : Type*} (u : ℕ → m → ℝ) (n : ℕ) (i : m) : ℝ :=
+@[expose] def seqMuT2 {m : Type*} (u : ℕ → m → ℝ) (n : ℕ) (i : m) : ℝ :=
   seqMuT (seqMuT u) n i
 
 theorem seqMuT2_def {m : Type*} (u : ℕ → m → ℝ) :
@@ -356,7 +352,7 @@ theorem seqMuT2_apply {m : Type*} (u : ℕ → m → ℝ) (n : ℕ) (i : m) :
   rfl
 
 /-- Periodic central difference matrix `Dₓ` on `Fin N` with step size `dx`. -/
-def periodicCentralDiffMat (N : ℕ) [NeZero N] (dx : ℝ) : Matrix (Fin N) (Fin N) ℝ :=
+@[expose] def periodicCentralDiffMat (N : ℕ) [NeZero N] (dx : ℝ) : Matrix (Fin N) (Fin N) ℝ :=
   Matrix.of fun i j ↦
     ((if j = i + 1 then (1 : ℝ) else 0) - (if j = i - 1 then (1 : ℝ) else 0)) / (2 * dx)
 
@@ -377,7 +373,7 @@ end DiscreteOperators
 section KroneckerAndOpInf
 
 /-- Kronecker-lifted state matrix `K ⊗ₖ I_N` acting on `Fin d × Fin N`. -/
-def kronStateMat {d : ℕ} (K : Matrix (Fin d) (Fin d) ℝ) (N : ℕ) :
+@[expose] def kronStateMat {d : ℕ} (K : Matrix (Fin d) (Fin d) ℝ) (N : ℕ) :
     Matrix (Fin d × Fin N) (Fin d × Fin N) ℝ :=
   K ⊗ₖ (1 : Matrix (Fin N) (Fin N) ℝ)
 
@@ -392,7 +388,7 @@ theorem kronStateMat_apply {d : ℕ} (K : Matrix (Fin d) (Fin d) ℝ) (N : ℕ)
   rfl
 
 /-- Kronecker-lifted spatial operator `I_d ⊗ₖ D` acting on `Fin d × Fin N`. -/
-def kronSpaceMat (d : ℕ) {N : ℕ} (D : Matrix (Fin N) (Fin N) ℝ) :
+@[expose] def kronSpaceMat (d : ℕ) {N : ℕ} (D : Matrix (Fin N) (Fin N) ℝ) :
     Matrix (Fin d × Fin N) (Fin d × Fin N) ℝ :=
   (1 : Matrix (Fin d) (Fin d) ℝ) ⊗ₖ D
 
@@ -407,7 +403,7 @@ theorem kronSpaceMat_apply (d : ℕ) {N : ℕ} (D : Matrix (Fin N) (Fin N) ℝ)
   rfl
 
 /-- Block-diagonal POD basis matrix `V = I_d ⊗ₖ V` mapping `Fin d × Fin r` to `Fin d × Fin N`. -/
-def kronBasis (d : ℕ) {N r : ℕ} (V : Matrix (Fin N) (Fin r) ℝ) :
+@[expose] def kronBasis (d : ℕ) {N r : ℕ} (V : Matrix (Fin N) (Fin r) ℝ) :
     Matrix (Fin d × Fin N) (Fin d × Fin r) ℝ :=
   (1 : Matrix (Fin d) (Fin d) ℝ) ⊗ₖ V
 
@@ -422,7 +418,7 @@ theorem kronBasis_apply (d : ℕ) {N r : ℕ} (V : Matrix (Fin N) (Fin r) ℝ)
   rfl
 
 /-- Spatial node slice `z_m = [z_{1,m}, ..., z_{d,m}]ᵀ` of a discretized state vector `z`. -/
-def nodeSlice {d N : ℕ} (z : Fin d × Fin N → ℝ) (m : Fin N) : Fin d → ℝ :=
+@[expose] def nodeSlice {d N : ℕ} (z : Fin d × Fin N → ℝ) (m : Fin N) : Fin d → ℝ :=
   fun i ↦ z (i, m)
 
 theorem nodeSlice_def {d N : ℕ} (z : Fin d × Fin N → ℝ) :
@@ -435,7 +431,7 @@ theorem nodeSlice_apply {d N : ℕ} (z : Fin d × Fin N → ℝ) (m : Fin N) (i 
   rfl
 
 /-- State component slice `z_i = [z_{i,1}, ..., z_{i,N}]ᵀ` of a discretized state vector `z`. -/
-def componentSlice {d N : ℕ} (z : Fin d × Fin N → ℝ) (i : Fin d) : Fin N → ℝ :=
+@[expose] def componentSlice {d N : ℕ} (z : Fin d × Fin N → ℝ) (i : Fin d) : Fin N → ℝ :=
   fun j ↦ z (i, j)
 
 theorem componentSlice_def {d N : ℕ} (z : Fin d × Fin N → ℝ) :
@@ -448,7 +444,7 @@ theorem componentSlice_apply {d N : ℕ} (z : Fin d × Fin N → ℝ) (i : Fin d
   rfl
 
 /-- Galerkin-projected spatial differentiation matrix `D̃ₓ = Vᵀ D V`. -/
-def reducedDiffOp {N r : ℕ} (V : Matrix (Fin N) (Fin r) ℝ)
+@[expose] def reducedDiffOp {N r : ℕ} (V : Matrix (Fin N) (Fin r) ℝ)
     (D : Matrix (Fin N) (Fin N) ℝ) : Matrix (Fin r) (Fin r) ℝ :=
   Vᵀ * D * V
 
@@ -464,7 +460,7 @@ theorem reducedDiffOp_apply {N r : ℕ} (V : Matrix (Fin N) (Fin r) ℝ)
   rfl
 
 /-- Kronecker-lifted reduced spatial operator `D̃ₓ = Vᵀ Dₓ V`. -/
-def reducedKronDiffOp (d : ℕ) {N r : ℕ} (V : Matrix (Fin N) (Fin r) ℝ)
+@[expose] def reducedKronDiffOp (d : ℕ) {N r : ℕ} (V : Matrix (Fin N) (Fin r) ℝ)
     (D : Matrix (Fin N) (Fin N) ℝ) : Matrix (Fin d × Fin r) (Fin d × Fin r) ℝ :=
   (kronBasis d V)ᵀ * kronSpaceMat d D * kronBasis d V
 
@@ -480,7 +476,7 @@ theorem reducedKronDiffOp_apply (d : ℕ) {N r : ℕ} (V : Matrix (Fin N) (Fin r
   rfl
 
 /-- Squared Frobenius norm `‖A‖_F² = ∑_{i,j} A_{i,j}²` of a real matrix `A`. -/
-def frobeniusNormSq {m n : Type*} [Fintype m] [Fintype n] (A : Matrix m n ℝ) : ℝ :=
+@[expose] def frobeniusNormSq {m n : Type*} [Fintype m] [Fintype n] (A : Matrix m n ℝ) : ℝ :=
   ∑ i, ∑ j, (A i j) ^ 2
 
 theorem frobeniusNormSq_def {m n : Type*} [Fintype m] [Fintype n] (A : Matrix m n ℝ) :
@@ -493,7 +489,7 @@ theorem frobeniusNormSq_apply {m n : Type*} [Fintype m] [Fintype n] (A : Matrix 
   rfl
 
 /-- Continuous-time multi-symplectic OpInf squared residual objective. -/
-def opInfContinuousObjective {d r Nt : ℕ} (K L : Matrix (Fin d) (Fin d) ℝ)
+@[expose] def opInfContinuousObjective {d r Nt : ℕ} (K L : Matrix (Fin d) (Fin d) ℝ)
     (Gtilde GtildeDot Ftilde : Matrix (Fin d × Fin r) (Fin Nt) ℝ)
     (Dtilde : Matrix (Fin r) (Fin r) ℝ) : ℝ :=
   frobeniusNormSq
@@ -519,7 +515,7 @@ theorem opInfContinuousObjective_apply {d r Nt : ℕ} (K L : Matrix (Fin d) (Fin
   rfl
 
 /-- Discrete-time multi-symplectic OpInf squared residual objective (implicit midpoint rule). -/
-def opInfDiscreteObjective {d r Nt : ℕ} (dt : ℝ) (K L : Matrix (Fin d) (Fin d) ℝ)
+@[expose] def opInfDiscreteObjective {d r Nt : ℕ} (dt : ℝ) (K L : Matrix (Fin d) (Fin d) ℝ)
     (Gtilde0 Gtilde1 Ftilde0 Ftilde1 : Matrix (Fin d × Fin r) (Fin Nt) ℝ)
     (Dtilde : Matrix (Fin r) (Fin r) ℝ) : ℝ :=
   frobeniusNormSq

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jonathan M. Fraser, "On variants of the
-   Furstenberg set problem", arXiv:2409.03678v1, https://arxiv.org/abs/2409.03678v1, DOI:
+   Furstenberg set problem", arXiv:2409.03678v2, https://arxiv.org/abs/2409.03678v2, DOI:
    https://doi.org/10.1090/proc/17521. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,10 +19,10 @@ import PaperLib.MeasureTheory.Geometric.CantorRealization
 import Papers.arxiv_2409_03678.BoxBounds
 
 /-!
-# Sharpness for Box-Dimension Furstenberg Sets (`arXiv:2409.03678v1`, Section 3)
+# Sharpness for Box-Dimension Furstenberg Sets (`arXiv:2409.03678v2`, Section 3)
 
 Formalizes Theorem 1.2 of Jonathan M. Fraser, *On variants of the Furstenberg
-set problem* (`arXiv:2409.03678v1`), constructing for every $d \ge 2$, $s \in [0, 1]$, and
+set problem* (`arXiv:2409.03678v2`), constructing for every $d \ge 2$, $s \in [0, 1]$, and
 $t \in [0, 2(d - 1)]$ a bounded set $X \subseteq \mathbb{R}^d$ with
 $\underline{\dim}_{\mathrm{B}}(X) = \overline{\dim}_{\mathrm{B}}(X) = \max\{s, t + 1 - d\}$
 and a nonempty line family $\mathcal{L} \subseteq \mathcal{A}(d, 1)$ with

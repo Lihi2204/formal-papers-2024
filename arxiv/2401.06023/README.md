@@ -1,10 +1,12 @@
 # Almost Bijective Parametrization of $3 \times 3$ Copositive Matrices
 
-Lean 4 formalization of **Hoon Hong** and **Ezra Nance**, *Almost Bijective Parametrization of $3 \times 3$ Copositive Matrices* (`arXiv:2401.06023v1`, 2024-01-11).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Hoon Hong** and **Ezra Nance**, *Almost Bijective Parametrization of $3 \times 3$ Copositive Matrices* (`arXiv:2401.06023v2`, 2024-01-11).
 
 ## Formalization Notes
 
-Source paper: Hoon Hong and Ezra Nance, *Almost Bijective Parametrization of $3 \times 3$ Copositive Matrices*, `arXiv:2401.06023v1` (2024-01-11), `paper.tex`.
+Source paper: Hoon Hong and Ezra Nance, *Almost Bijective Parametrization of $3 \times 3$ Copositive Matrices*, `arXiv:2401.06023v2` (2024-01-11), `paper.tex`.
 
 ### 1. Affine Slice vs. Cone Terminology for $\widehat{\mathcal{CF}}_3$ (`paper.tex:131`)
 
@@ -46,14 +48,14 @@ Source paper: Hoon Hong and Ezra Nance, *Almost Bijective Parametrization of $3 
 - **Title**: *Almost Bijective Parametrization of $3 \times 3$ Copositive Matrices*
 - **Author(s)**: Hoon Hong, Ezra Nance
 - **Copyright**: Copyright © 2024 Hoon Hong, Ezra Nance (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2401.06023 (`arXiv:2401.06023v1`, 2024-01-11); arXiv math.OC (2024)
+- **Source**: https://arxiv.org/abs/2401.06023 (`arXiv:2401.06023v2`, 2024-01-11); arXiv math.OC (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All definitions, intermediate lemmas, theorems, explicit witness matrices, and counterexamples in `arXiv:2401.06023v1` are formalized inside `namespace Papers.arxiv_2401_06023` and proved solely under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no external `megatheorem` axioms and no unproved conjecture or preprint hypotheses. Illustrative plots in the preprint (Figures 1–5) depict geometric slices, simplex curves, and singular corner splitting whose underlying sets, fibers, and bijections are formalized analytically in the modules below. Three minor discrepancies in motivating/bridging prose (`paper.tex:131`, `paper.tex:206-213`, and `paper.tex:648`) are documented with compiling counterexamples and exact amended statements in `## Formalization Notes`.
+All definitions, intermediate lemmas, theorems, explicit witness matrices, and counterexamples in `arXiv:2401.06023v2` are formalized inside `namespace Papers.arxiv_2401_06023` and proved solely under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no external `megatheorem` axioms and no unproved conjecture or preprint hypotheses. Illustrative plots in the preprint (Figures 1–5) depict geometric slices, simplex curves, and singular corner splitting whose underlying sets, fibers, and bijections are formalized analytically in the modules below. Three minor discrepancies in motivating/bridging prose (`paper.tex:131`, `paper.tex:206-213`, and `paper.tex:648`) are documented with compiling counterexamples and exact amended statements in `## Formalization Notes`.
 
 ## Module Map
 

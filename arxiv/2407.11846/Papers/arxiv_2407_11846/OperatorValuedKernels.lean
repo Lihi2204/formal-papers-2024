@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Palle E. T. Jorgensen, James Tian, "From
-   Classical to Quantum: Polymorphisms in Non-Commutative Probability", arXiv:2407.11846 (v1),
+   Classical to Quantum: Polymorphisms in Non-Commutative Probability", arXiv:2407.11846 (v2),
    https://arxiv.org/abs/2407.11846. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,11 +21,11 @@ import TauCeti.Analysis.OperatorIdeal.ApproximationNumber.Schmidt
 import TauCeti.Analysis.OperatorIdeal.Family.DixmierTrace.Basic
 
 /-!
-# Operator-Valued Kernels and State-Expected Polymorphisms (`arXiv:2407.11846v1`)
+# Operator-Valued Kernels and State-Expected Polymorphisms (`arXiv:2407.11846v2`)
 
 Formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of
 Section 5.2 of Palle E. T. Jorgensen and James Tian, *"From Classical to Quantum: Polymorphisms in
-Non-Commutative Probability"* (`arXiv:2407.11846v1`, `qpoly.tex`).
+Non-Commutative Probability"* (`arXiv:2407.11846v2`, `qpoly.tex`).
 
 ## Mathematical Overview
 
@@ -86,7 +86,7 @@ Non-Commutative Probability"* (`arXiv:2407.11846v1`, `qpoly.tex`).
 ## Source correspondence
 
 Corresponds to Section 5.2 (lines 659–723) of `qpoly.tex`
-(`arXiv:2407.11846v1`):
+(`arXiv:2407.11846v2`):
 - Lines 665–673: `stateExpectedKernel`, `posSemidef_stateExpectedKernel`, `IsKernelPolymorphism`,
   and `IsNormalizedKernelPolymorphism`.
 - Lines 676–689 (Lemma 5.1 and proof): `orthogonalRankOneKernel`,

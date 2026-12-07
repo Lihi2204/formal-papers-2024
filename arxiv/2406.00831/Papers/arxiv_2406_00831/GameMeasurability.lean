@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sayar Karmakar, Moumanti Podder, Souvik
    Roy, Soumyarup Sadhukhan, "Percolation games on rooted, edge-weighted random trees",
-   arXiv:2406.00831, https://arxiv.org/abs/2406.00831v1. Original paper copyright (c) 2024 the
+   arXiv:2406.00831, https://arxiv.org/abs/2406.00831v2. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -37,7 +37,7 @@ deterministic game witnesses.
 
 ## Source correspondence
 
-- `arXiv:2406.00831v1` §3.1, §6.1, §6.5: measurability of root and vertex outcome events and
+- `arXiv:2406.00831v2` §3.1, §6.1, §6.5: measurability of root and vertex outcome events and
   minimax duration.
 
 ## Formalization Notes
@@ -45,7 +45,7 @@ deterministic game witnesses.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2406_00831
 
@@ -203,7 +203,8 @@ theorem measurable_gameDuration (κ i j : ℕ) (u : List ℕ) :
       have hal : u ∈ ProbabilityTheory.ulamHarrisAliveSet t.1 := by
         by_contra hnal
         have htop : gameDuration t κ i j u = ⊤ := by
-          rw [gameDuration_def, ite_eq_right fun hw ↦ hnal hw.1, ite_eq_right fun hl ↦ hnal hl.1]
+          rw [gameDuration_def, ite_eq_right fun hw ↦ hnal (mem_winSet_iff.mp hw).1,
+            ite_eq_right fun hl ↦ hnal (mem_lossSet_iff.mp hl).1]
         rw [htop] at hle; exact absurd hle (not_le_of_gt (ENat.natCast_lt_top n))
       exact ⟨hal, gameDuration_le_natCast_iff.mp ⟨hal, hle⟩⟩
     rw [heq]; exact (measurableSet_ulamHarrisAliveSet u).inter
@@ -302,12 +303,15 @@ theorem zeroWeightBinaryTree_root_draw :
       rw [mem_winFinSet_succ_iff (by omega) (by omega) (by omega) (by omega),
         mem_lossFinSet_succ_iff (by omega) (by omega) (by omega) (by omega)]
       refine ⟨fun ⟨_, k, hk, hvk⟩ ↦ ?_, fun ⟨_, hall⟩ ↦ ?_⟩
-      · have hstep : capStep 1 (t.2 (u ++ [k])) = 1 := by simp [t]
+      · have hstep : capStep 1 (t.2 (u ++ [k])) = 1 := by simp [t, capStep_def]
+        rw [hstep] at hvk
         exact (ih (u ++ [k]) (ProbabilityTheory.mem_ulamHarrisAliveSet_snoc_iff.mpr
-          ⟨hu, hk⟩)).2 (hstep ▸ hvk)
-      · have hstep : capStep 1 (t.2 (u ++ [0])) = 1 := by simp [t]
+          ⟨hu, hk⟩)).2 hvk
+      · have hstep : capStep 1 (t.2 (u ++ [0])) = 1 := by simp [t, capStep_def]
+        have h0 := hall 0 (by simp [t])
+        rw [hstep] at h0
         exact (ih (u ++ [0]) (ProbabilityTheory.mem_ulamHarrisAliveSet_snoc_iff.mpr
-          ⟨hu, by simp [t]⟩)).1 (hstep ▸ hall 0 (by simp [t]))
+          ⟨hu, by simp [t]⟩)).1 h0
   have hd : [] ∈ drawSet t 2 1 1 := by
     rw [mem_drawSet_iff, winSet_eq_iUnion_winFinSet, lossSet_eq_iUnion_lossFinSet]
     exact ⟨ProbabilityTheory.nil_mem_ulamHarrisAliveSet t.1,
@@ -324,7 +328,7 @@ theorem oneStepWinTree_root_win :
   have hw1 : [] ∈ winFinSet t 2 1 1 1 := by
     rw [mem_winFinSet_succ_iff (by omega) (by omega) (by omega) (by omega)]
     refine ⟨ProbabilityTheory.nil_mem_ulamHarrisAliveSet t.1, 0, by simp [t], ?_⟩
-    have hstep : capStep 1 (t.2 [0]) = 2 := by simp [t]
+    have hstep : capStep 1 (t.2 [0]) = 2 := by simp [t, capStep_def]
     rw [List.nil_append, hstep, lossFinSet_of_loss_boundary t 2 0 (by omega) (by omega)]
     exact ProbabilityTheory.mem_ulamHarrisAliveSet_snoc_iff.mpr
       ⟨ProbabilityTheory.nil_mem_ulamHarrisAliveSet t.1, by simp [t]⟩

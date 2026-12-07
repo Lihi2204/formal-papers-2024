@@ -1,12 +1,14 @@
-# The Gauss Image Problem for Pseudo-Cones (`arXiv:2412.06005v1`)
+# The Gauss Image Problem for Pseudo-Cones (`arXiv:2412.06005v4`)
 
-Lean 4 formalization of Rolf Schneider, *The Gauss image problem for pseudo-cones*, `arXiv:2412.06005v1` (published in *Advances in Mathematics*, 2025, DOI `10.1016/j.aim.2025.110461`), strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Rolf Schneider, *The Gauss image problem for pseudo-cones*, `arXiv:2412.06005v4` (published in *Advances in Mathematics*, 2025, DOI `10.1016/j.aim.2025.110461`), strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 All compiled definitions, constructions, intermediate lemmas, and main results of `main.tex` are formalized. Three minor statement discrepancies in the preprint are documented in `## Formalization Notes`, accompanied by explicit $\mathbb{R}^2$ counterexamples and sharp amended theorems; all downstream results hold in full.
 
 ## Formalization Notes
 
-During formalization of Rolf Schneider, *The Gauss image problem for pseudo-cones* (`main.tex`, `arXiv:2412.06005v1`), three minor statement discrepancies were identified. Each is accompanied by an explicit `EuclideanSpace ℝ (Fin 2)` counterexample satisfying all standing assumptions (with `C = nonnegQuadrantFinTwo` and `lam = nonnegQuadrantDualMeasure`), a sharp amended theorem proved strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), and all downstream results formalized in full.
+During formalization of Rolf Schneider, *The Gauss image problem for pseudo-cones* (`main.tex`, `arXiv:2412.06005v4`), three minor statement discrepancies were identified. Each is accompanied by an explicit `EuclideanSpace ℝ (Fin 2)` counterexample satisfying all standing assumptions (with `C = nonnegQuadrantFinTwo` and `lam = nonnegQuadrantDualMeasure`), a sharp amended theorem proved strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), and all downstream results formalized in full.
 
 ### 1. Unguarded Necessity Direction in Theorem 1.1 (`T1.1`, `main.tex:157–161`, `main.tex:567`)
 

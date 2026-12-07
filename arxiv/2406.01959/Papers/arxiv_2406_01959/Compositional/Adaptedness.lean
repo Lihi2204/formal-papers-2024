@@ -20,7 +20,7 @@ import PaperLib.Probability.StochasticApproximation.Storm
 
 `L²` pushforward helpers, adaptedness and `L²` tower (`compositionalStorm_measurable_L2`),
 step-size integrability, and `L²` error regularity (`compositionalStorm_errors_L2`) for
-Compositional STORM (`arXiv:2406.01959v1`, Section 4 and Appendix C).
+Compositional STORM (`arXiv:2406.01959v2`, Section 4 and Appendix C).
 
 ## Main declarations
 

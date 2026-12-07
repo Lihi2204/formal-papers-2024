@@ -34,7 +34,7 @@ universe lifting for validity (`valid_ulift`).
 
 ## Formalization Notes
 
-- `\label{lem::Coincidence}` omits free `BVAR`s in its statement for arbitrary `Form`, though the
+- Lemma 1 (`main.tex:522-525`) omits free `BVAR`s in its statement for arbitrary `Form`, though the
   induction requires agreement on `freeBVars`; `sat_coincidence` includes `freeBVars` explicitly
   and agrees with the paper statement on `NoFreeBinders` formulas.
 -/
@@ -56,6 +56,7 @@ lemma evalObjAtom_coincidence (M : TenseModel.{u, v, w, u₁, u₂} Pred Cons No
     (hb : ∀ x ∈ η.bvarSet, v₁.bvarVal x = v₂.bvarVal x)
     (hf : ∀ a ∈ η.fvarSet, v₁.fvarVal a = v₂.fvarVal a) :
     evalObjAtom M v₁ η = evalObjAtom M v₂ η := by
+  cases M
   cases η with
   | fvar a => simp [hf a (by simp)]
   | cons _ => simp
@@ -65,6 +66,7 @@ lemma evalTenseAtom_coincidence (M : TenseModel.{u, v, w, u₁, u₂} Pred Cons 
     {v₁ v₂ : Assignment M.frame} {ξ : TenseAtom Nom}
     (ht : ∀ x ∈ ξ.tvarSet, v₁.tvarVal x = v₂.tvarVal x) :
     evalTenseAtom M v₁ ξ = evalTenseAtom M v₂ ξ := by
+  cases M
   cases ξ with
   | tvar x => simp [ht x (by simp)]
   | nom _ => simp

@@ -35,11 +35,14 @@ axioms.
 ## Source correspondence
 
 - `paper.tex` (`arXiv:2405.15532v1`):
-  Section 3 (`\label{S3}`, Theorems 1 and 2).
+  Section 3 (Theorems 1 and 2).
 
 ## Formalization notes
 
-None in Section 3.
+In `paper.tex` lines 500–509 (proof of Theorem 2), integrating
+`∫₀ᵗ ∫_𝒰 ∂_τ ψ₁ Δ ψ₁ = (1 / 2) ∫_𝒰 (-|∇ψ₁|² + |∇ψ₁⁰|²)` omits the `1 / 2` factor,
+yielding `2 d` instead of `d` on the gradient terms; `schr_strongSolution_parabolic_bounds`
+formalizes the exact identity with `r.d`.
 -/
 
 public section

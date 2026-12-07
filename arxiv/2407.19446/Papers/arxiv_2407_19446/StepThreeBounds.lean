@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tianming Wang, Ke Wei, "Leave-One-Out
    Analysis for Nonconvex Robust Matrix Completion with General Thresholding Functions",
-   arXiv:2407.19446 (v1), https://arxiv.org/abs/2407.19446v1. Original paper copyright (c) 2025
+   arXiv:2407.19446 (v2), https://arxiv.org/abs/2407.19446v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -15,7 +15,7 @@ public import Papers.arxiv_2407_19446.ProximityBounds
 import TauCeti.LinearAlgebra.Matrix.Rank
 
 /-!
-# Section 5 Concentration, Step 1, and Step 3 Bounds (`arXiv:2407.19446v1`)
+# Section 5 Concentration, Step 1, and Step 3 Bounds (`arXiv:2407.19446v2`)
 
 Reusable concentration scalings (`spectralNorm_rmcLoo_diagonal_le`,
 `maxRowEuclideanNorm_rmcLooF_le_t`, `vec_bernstein_bound_of_p_ge`, `mat_bernstein_bound_of_p_ge`,

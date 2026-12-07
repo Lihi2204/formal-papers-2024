@@ -28,7 +28,7 @@ proves the repaired bound with the missing exponent `k`; a concrete counterexamp
 exponent-1 bound is formalized in `Papers.arxiv_2405_04330.GECPComplexity`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -43,6 +43,7 @@ section GECPGrowthAndVolume
 /-- **GECP growth factor `ρ_p`** (`lem:GECPvolume`, Wilkinson 1961): supremum over all
 `q ≤ p`, `s < q`, nonzero `q × q` matrices `B`, and `s`-step GECP factorizations `G` of
 `‖S_s‖_max / ‖B‖_max`. Satisfies `1 ≤ gecpGrowth p ≤ 2^(p - 1)` for `1 ≤ p`. -/
+@[expose]
 noncomputable def gecpGrowth (p : ℕ) : ℝ :=
   sSup {r : ℝ | ∃ (q s : ℕ) (_ : q ≤ p) (_ : s < q) (B : Matrix (Fin q) (Fin q) ℝ)
     (G : PartialLU B s), B ≠ 0 ∧ IsGECPPivot G ∧

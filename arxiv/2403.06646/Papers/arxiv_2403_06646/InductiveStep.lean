@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francesco Dell'Accio, Alvise Sommariva,
    Marco Vianello, "Unisolvence of random Kansa collocation by Thin-Plate Splines for the
-   Poisson equation", arXiv:2403.06646 (v1), https://arxiv.org/abs/2403.06646v1. Original paper
+   Poisson equation", arXiv:2403.06646 (v2), https://arxiv.org/abs/2403.06646v2. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import Mathlib.Topology.Connected.LocallyConnected
 This module proves under standard Lean axioms the inductive step ($N \ge 3 \to N + 1$) and
 complete strong induction ($N = n + m \ge 2$) showing that the singular configuration set of
 unsymmetric Thin-Plate Spline (TPS) Kansa collocation matrices for the 2D Poisson equation with
-Dirichlet boundary conditions on planar domains with real-analytic boundary (`arXiv:2403.06646v1`)
+Dirichlet boundary conditions on planar domains with real-analytic boundary (`arXiv:2403.06646v2`)
 has zero reference Lebesgue measure:
 
 1. **Interior node inductive branch (`volume_singularConfigSet_succ_left`)**: adding an interior
@@ -49,7 +49,7 @@ has zero reference Lebesgue measure:
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2403.06646v1`, Section 2, Theorem 1 induction).
+`main.tex` (`arXiv:2403.06646v2`, Section 2, Theorem 1 induction).
 -/
 
 @[expose] public section

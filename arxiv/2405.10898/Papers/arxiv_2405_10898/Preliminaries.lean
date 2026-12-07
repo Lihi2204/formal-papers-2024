@@ -49,17 +49,17 @@ codimension-two irreducible subvarieties on integral locally Noetherian schemes.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2405.10898`, Section `\label{prelim}`):
-  * Subsection `\label{divval}`: `divisorialVal`, `stalkDivisorialVal`,
+* `main.tex` (`arXiv:2405.10898`, Section 1):
+  * Subsection 1.1 (Divisorial valuations): `divisorialVal`, `stalkDivisorialVal`,
     `stalkDivisorialVal_germ_eq`, `stalkDivisorialVal_eq_of_eq_pow_mul`,
     `divisorialVal_zero`, `divisorialVal_one`, `divisorialVal_mul`, `divisorialVal_add_ge`,
     `divisorialVal_eq_top_iff`, `quotientDivisorialVal`, `quotientDivisorialVal_eq_top_iff`.
-  * Subsection `\label{intmult}`: `intersectionMult`, `intersectionMult_comm`,
+  * Subsection 1.2 (Intersection multiplicities): `intersectionMult`, `intersectionMult_comm`,
     `intersectionMult_eq_finrank_of_ne_top`, `intersectionMult_eq_top_iff_of_prime`,
     `intersectionMult_mul_right_of_notMem_sq`, `intersectionMult_span_parameters_eq_one`.
 -/
 
-@[expose] public section
+public section
 
 open AlgebraicGeometry CategoryTheory IsLocalRing Order TopologicalSpace
 open TauCeti TauCeti.AlgebraicGeometry
@@ -110,7 +110,7 @@ theorem divisorialVal_def (v : CodimensionOnePoint M) {U : M.Opens} (hv : v.1 �
     let _ : Nonempty U := ⟨⟨v.1, hv⟩⟩
     divisorialVal v hv g = by
       classical
-      exact if g = 0 then (⊤ : ℕ∞) else ↑(M.ord (M.germToFunctionField U g) v.1).toNat :=
+      exact if g = 0 then (⊤ : ℕ∞) else ↑(M.ord (M.germToFunctionField U g) v.1).toNat := by
   rfl
 
 /-- Zero has divisorial valuation `⊤`. -/
@@ -239,7 +239,7 @@ theorem stalkDivisorialVal_def (v : CodimensionOnePoint M) {P : M} (hP : v.1 ⤳
     (g : M.presheaf.stalk P) :
     stalkDivisorialVal v hP g =
       by classical exact if g = 0 then (⊤ : ℕ∞)
-        else ↑(M.ord (algebraMap (M.presheaf.stalk P) M.functionField g) v.1).toNat :=
+        else ↑(M.ord (algebraMap (M.presheaf.stalk P) M.functionField g) v.1).toNat := by
   rfl
 
 /-- Zero has local vanishing order `⊤`. -/
@@ -468,7 +468,7 @@ noncomputable def intersectionMult {R : Type*} [CommRing R] (f g : R) : ℕ∞ :
 
 /-- Definitional unfolding of `intersectionMult`. -/
 theorem intersectionMult_def {R : Type*} [CommRing R] (f g : R) :
-    intersectionMult f g = Module.length R (R ⧸ Ideal.span {f, g}) :=
+    intersectionMult f g = Module.length R (R ⧸ Ideal.span {f, g}) := by
   rfl
 
 /-- Symmetry of intersection multiplicity in the two defining equations. -/

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Qinzi Zhang, Ashok Cutkosky, "Random
-   Scaling and Momentum for Non-smooth Non-convex Optimization", arXiv:2405.09742 (v1),
+   Scaling and Momentum for Non-smooth Non-convex Optimization", arXiv:2405.09742 (v2),
    https://arxiv.org/abs/2405.09742. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,11 +25,11 @@ import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
-# Core Definitions and Standing Optimization Framework for arXiv:2405.09742v1
+# Core Definitions and Standing Optimization Framework for arXiv:2405.09742v2
 
 This module establishes the foundational definitions and algorithmic recursions for the
 formalization of *Random Scaling and Momentum for Non-smooth Non-convex Optimization*
-(`arXiv:2405.09742v1`).
+(`arXiv:2405.09742v2`).
 
 ## Main declarations
 

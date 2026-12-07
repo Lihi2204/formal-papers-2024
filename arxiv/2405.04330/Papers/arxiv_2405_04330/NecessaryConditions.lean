@@ -31,7 +31,7 @@ and Annan Yu, *"How to reveal the rank of a matrix?"* (`arXiv:2405.04330`):
 None for the declarations in this module.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

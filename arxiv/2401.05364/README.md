@@ -1,5 +1,7 @@
 # Constructor Theory as Process Theory (`arXiv:2401.05364v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All notes below refer to the compiled LaTeX source `main.tex` of `arXiv:2401.05364v1` (EPTCS 397, 2023, pp. 137–151). Each item records a minor subscript or boundary-case discrepancy in the compiled text, points to a self-contained finite-carrier counterexample proved in Lean, and summarizes the amended statement proved in the formalization.

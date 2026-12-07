@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yanzhe Li, Jun Li, Shuang Liang, Manli Lou,
-   "Assouad type dimensions of homogeneous Moran sets and Cantor-like sets", arXiv:2407.14837 (v1),
-   https://arxiv.org/abs/2407.14837v1. Original paper copyright (c) 2024 the author(s), licensed
+   "Assouad type dimensions of homogeneous Moran sets and Cantor-like sets", arXiv:2407.14837 (v2),
+   https://arxiv.org/abs/2407.14837v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ import Mathlib.Order.Filter.ENNReal
 # Assouad Dimension and Lower Dimension of Homogeneous Moran Sets
 
 This module formalizes the homogeneous Moran dimension results of Sections 3 and 4 of
-*Assouad type dimensions of homogeneous Moran sets and Cantor-like sets* (`arXiv:2407.14837v1`).
+*Assouad type dimensions of homogeneous Moran sets and Cantor-like sets* (`arXiv:2407.14837v2`).
 It establishes the diameter-cutoff characterizations of Assouad and lower dimensions on compact
 sets together with a singleton counterexample when the positive-diameter hypothesis is omitted,
 defines the finite-block logarithmic ratio `moranBlockRatio` and the asymptotic Moran dimension
@@ -63,7 +63,7 @@ as under $\inf_{k \ge 1} c_k > 0$), and evaluates these bounds on the middle-thi
 
 ## Source correspondence
 
-- `main.tex` (Sections 3–4, `arXiv:2407.14837v1`):
+- `main.tex` (Sections 3–4, `arXiv:2407.14837v2`):
   `\label{thm1}` (`main.tex:320-326`), `main.tex:328-331`, `\label{thm2}` (`main.tex:334-340`),
   `\label{eq}` (`main.tex:371-384`),
   `main.tex:388-469` (`\label{1}`–`\label{7}`), `main.tex:472-503` (`\label{8}`–`\label{9}`),
@@ -71,7 +71,7 @@ as under $\inf_{k \ge 1} c_k > 0$), and evaluates these bounds on the middle-thi
 
 ## Formalization Notes
 
-- In `arXiv:2407.14837v1`, Eq. (`Assouad21`) of `\label{eq}` (`main.tex:380-383`) is stated for an
+- In `arXiv:2407.14837v2`, Eq. (`Assouad21`) of `\label{eq}` (`main.tex:380-383`) is stated for an
   arbitrary compact subset $F$ of a metric space without requiring $0 < \mathrm{diam}(F)$. When
   $F = \{0\} \subset \mathbb{R}$, $\mathrm{diam}(F) = 0$ makes the scale range $r < R < |F|$ empty
   so the supremum evaluates to $\infty$, whereas $\dim_{\mathrm{L}}(\{0\}) = 0$; see

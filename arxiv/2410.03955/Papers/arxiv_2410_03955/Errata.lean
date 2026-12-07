@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gang Li, Wendi Yu, Yao Yao, Wei Tong,
    Yingbin Liang, Qihang Lin, Tianbao Yang, "A Retention-Centric Framework for Continual
-   Learning with Guaranteed Model Developmental Safety", arXiv:2410.03955 (v1),
+   Learning with Guaranteed Model Developmental Safety", arXiv:2410.03955 (v4),
    https://arxiv.org/abs/2410.03955. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 # Source Statement Discrepancy Counterexamples and Sharpness Witnesses
 
 This module constructs self-contained, genuine-carrier counterexamples documenting three
-quantitative statement discrepancies in `arXiv:2410.03955v1` under standard Lean axioms, verifying
+quantitative statement discrepancies in `arXiv:2410.03955v4` under standard Lean axioms, verifying
 that every repaired constant in the formalization is mathematically necessary.
 
 ## Main declarations
@@ -54,7 +54,7 @@ that every repaired constant in the formalization is mathematically necessary.
 
 ## Source correspondence
 
-* `arxiv_version.tex` (`arXiv:2410.03955v1`):
+* `arxiv_version.tex` (`arXiv:2410.03955v4`):
   * `\label{eqn:lemma1}` (lines 1666--1675, 1724--1736): `unrepaired_lemma5_counterexample`.
   * Lines 1654, `\label{eqn:lemma3}` (lines 1911--2000), and line 2157:
     `exists_clipCrossEntropyLoss_diff_gt_two`,

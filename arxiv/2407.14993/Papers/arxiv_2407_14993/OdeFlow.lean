@@ -40,15 +40,15 @@ and the continuous integral Grönwall inequality for `arXiv:2407.14993v1`.
 
 * Section 2.2, Eq. (1) (`sec_model.tex`) — `odeFlow`, `odeFlow_semigroup`.
 * Assumption `EquidistantTime` (`sec_stubble.tex`) — `IsEquidistantTime`.
-* Definition 4.1 (`\label{def:tube}`, `sec_snake.tex`) — `trajectoryTube`, `tubeDist`.
-* Remark 4.2 (`\label{rem:snake:lower:tube}`, `sec_snake.tex`) —
+* Definition 4.1 (`sec_snake.tex`) — `trajectoryTube`, `tubeDist`.
+* Remark 4.2 (`sec_snake.tex`) —
   `trajectoryTube_eq_empty_of_deriv_eq_zero`.
-* Definition 4.3 (`\label{def:snake:smoothnessclass}`, `sec_snake.tex`) — `TrajectoryFamily`,
+* Definition 4.3 (`sec_snake.tex`) — `TrajectoryFamily`,
   `snakeBaseClass`, `snakeParamClass`.
-* Assumption `CoverTime` and Remark 4.6(i) (`\label{ass:snake:lower:cover}`, `sec_snake.tex`) —
+* Assumption 4.5 (`CoverTime`) and Remark 4.6(i) (`sec_snake.tex`) —
   `HasCoverTime`, `hasCoverTime_of_isEquidistantTime`.
-* Definition D.2 (`\label{def:hausdorff}`, `sec_app_snake.tex`) — `oneSidedHausdorffDist`.
-* Lemma A.10 (`\label{lem:snake:lower:Gronwall}`, `sec_app_kernel.tex`) — `gronwall_integral_Icc`.
+* Definition D.2 (`sec_app_snake.tex`) — `oneSidedHausdorffDist`.
+* Lemma A.10 (`sec_app_kernel.tex`) — `gronwall_integral_Icc`.
 
 ## Formalization Notes
 
@@ -399,7 +399,7 @@ theorem hasCoverTime_of_isEquidistantTime {m : ℕ} {nObs : Fin m → ℕ} {T : 
 /-! ### Trajectory tubes, snake parameter class, and one-sided Hausdorff distance -/
 
 /-- Closed normal tube `\mathcal{T}(u, δ)` of radius `δ` around a trajectory `u : ℝ → ℝ^d` over
-`[0, T]` (`\label{def:tube}`(i)): points `u(t) + v` with `t ∈ [0, T]`, `deriv u t ≠ 0`,
+`[0, T]` (Definition 4.1(i)): points `u(t) + v` with `t ∈ [0, T]`, `deriv u t ≠ 0`,
 `⟪v, deriv u t⟫_ℝ = 0`, and `‖v‖ ≤ δ`. -/
 def trajectoryTube {d : ℕ} (u : ℝ → EuclideanSpace ℝ (Fin d)) (T δ : ℝ) :
     Set (EuclideanSpace ℝ (Fin d)) :=
@@ -434,7 +434,7 @@ theorem trajectoryTube_eq_empty_of_deriv_eq_zero {d : ℕ} {u : ℝ → Euclidea
   ext y; simp only [mem_trajectoryTube_iff, Set.mem_empty_iff_false, iff_false, not_exists, not_and]
   exact fun t ht _ hdu ↦ False.elim (hdu (hzero t ht))
 
-/-- Extended-nonnegative tube covering distance `d_{\mathcal{T}}(A, θ)` (`\label{def:tube}`(ii)),
+/-- Extended-nonnegative tube covering distance `d_{\mathcal{T}}(A, θ)` (Definition 4.1(ii)),
 defined in `ℝ≥0∞` as the infimum of `ENNReal.ofReal δ` over all `δ > 0` whose trajectory tubes
 cover `A` (evaluating to `⊤` when no finite radius covers `A`). -/
 def tubeDist {d m : ℕ} (A : Set (EuclideanSpace ℝ (Fin d)))

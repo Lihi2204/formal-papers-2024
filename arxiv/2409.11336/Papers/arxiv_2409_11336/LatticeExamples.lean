@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arindam Mallick, Alexei Andreanov, "Flat
-   bands in tight-binding lattices with anisotropic potentials", arXiv:2409.11336 (v1),
+   bands in tight-binding lattices with anisotropic potentials", arXiv:2409.11336 (v2),
    https://arxiv.org/abs/2409.11336, DOI: https://doi.org/10.1103/PhysRevB.111.014201. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -57,7 +57,7 @@ Formalizes the concrete 2D lattice constructions and no-go examples:
 * Section III.A (`sec:tilted_square`), Eqs. `(7)`–`(13)` (`eq:2D_(1_1)`,
   `eq:coordinate_def_11`, `eq:2D_(1_1)_eta`, `eq:2D_(1_1)_k`, `eq:coordinate_def_31`,
   `eq:2D_(3_1)_k`, `eq:(3_1)_ham_square_k`) in
-  `aa_fb_2_Jan_2025.tex` (`arXiv:2409.11336v1`).
+  `aa_fb_2_Jan_2025.tex` (`arXiv:2409.11336v2`).
 * Appendix A (`app:general_lattice`), items `(i)`–`(ii)` (lines 621–625), and
   Appendix A.1 (`app:triangular`), Eqs. `(A6)`–`(A8)` (`eq:triang_ham`).
 

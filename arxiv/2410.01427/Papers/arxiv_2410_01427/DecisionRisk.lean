@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ryan Martin, "Regularized e-processes:
-   Anytime valid inference with knowledge-based efficiency gains", arXiv:2410.01427 (v2),
+   Anytime valid inference with knowledge-based efficiency gains", arXiv:2410.01427 (v4),
    https://arxiv.org/abs/2410.01427, DOI: https://doi.org/10.3150/25-bej1939. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,7 +21,7 @@ import PaperLib.Statistics.Sequential.ConfidenceSequence
 Possibilistic IM Choquet action risk (`regIMActionRisk`, `unregIMActionRisk`, `IsOptimalIMAction`),
 guarded action loss ratios, sharp cap-corrected Theorem 4 expectation bounds (`≤ 2`, excess `≤ 1`,
 and uncapped `≤ 1`), unconditional exact Decision Ville bounds (`≤ α`), and fair-coin and
-`2 - ε → 2` sharpness counterexamples (`arXiv:2410.01427v2`).
+`2 - ε → 2` sharpness counterexamples (`arXiv:2410.01427v4`).
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ and uncapped `≤ 1`), unconditional exact Decision Ville bounds (`≤ α`), and
 
 ## Source correspondence
 
-Reference: `imeval.tex` (`arXiv:2410.01427v2`):
+Reference: `imeval.tex` (`arXiv:2410.01427v4`):
 - `\label{SS:euq.behavior}`, `\eqref{eq:a.hat}`: `regIMActionRisk`, `unregIMActionRisk`,
   `IsOptimalIMAction`, `exists_isOptimalIMAction_of_finite`, `actionLossRatio`.
 - `\label{thm:imdec}`, `\eqref{eq:dec.bound}`, `\eqref{eq:dec.ville}`:

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vignesh Kothapalli, Tom Tirer, "Can Kernel
-   Methods Explain How the Data Affects Neural Collapse?", arXiv:2406.02105 (v1),
+   Methods Explain How the Data Affects Neural Collapse?", arXiv:2406.02105 (v3),
    https://arxiv.org/abs/2406.02105. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ This module formalizes Section 6.1 (`sec:eos`, Definition 6.1, Eq. (18), and the
 initialization correspondence) and the synthetic Gaussian mixture datasets $\mathcal{D}_1(N, d_0)$
 (Section 5.4, Eq. (17)) and $\mathcal{D}_2(N, d_0)$ (Appendix G, Eq. (156)) of Vignesh Kothapalli
 and Tom Tirer, *"Can Kernel Methods Explain How the Data Affects Neural Collapse?"*
-(`arXiv:2406.02105v1`), under standard Lean axioms.
+(`arXiv:2406.02105v3`), under standard Lean axioms.
 
 ## Main declarations
 

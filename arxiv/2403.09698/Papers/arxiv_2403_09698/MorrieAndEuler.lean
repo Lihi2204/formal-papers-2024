@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Carlos A. Pérez Aparicio, "New
-   Generalizations of Morrie's Law and the Euler Product Formula", arXiv:2403.09698 (v1),
-   https://arxiv.org/abs/2403.09698v1. Original paper copyright (c) 2024 the author(s), licensed
+   Generalizations of Morrie's Law and the Euler Product Formula", arXiv:2403.09698 (v2),
+   https://arxiv.org/abs/2403.09698v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -26,7 +26,7 @@ import Mathlib.Topology.MetricSpace.Bounded
 # Morrie's Law, Euler's Sinc Product Formula, and Telescoping Generalizations
 
 This module formalizes Sections 1 and 2 (Equations (1)–(7)) of Carlos A. Pérez Aparicio,
-*New Generalizations of Morrie's Law and the Euler Product Formula* (`arXiv:2403.09698v1`),
+*New Generalizations of Morrie's Law and the Euler Product Formula* (`arXiv:2403.09698v2`),
 under standard Lean axioms.
 
 ## Main declarations
@@ -63,7 +63,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2403.09698v1`):
+* `main.tex` (`arXiv:2403.09698v2`):
   - Section 1, Equation (1): `sin_mul_morrieLaw_complex`, `morrieLaw_complex`,
     `sin_mul_morrieLaw_real`, `morrieLaw_real`.
   - Section 1, Equation (2) & Viète specialization: `hasProd_cos_two_zpow_complex`,

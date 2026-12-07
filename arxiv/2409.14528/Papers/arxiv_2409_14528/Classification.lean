@@ -26,7 +26,7 @@ This module formalizes the main classification theorem of Section 4.1 of Caputi�
 - Canonical `multipathMatroid` construction and its ground, independence, circuit, finiteness,
   uniqueness, and edge-reversal API.
 
-All declarations live strictly inside `namespace Papers.«arxiv-2409.14528»`.
+All declarations live strictly inside `namespace Papers.arxiv_2409_14528`.
 -/
 
 public section
@@ -705,9 +705,9 @@ theorem delLoops_satisfiesMP1_iff (G : MPDigraph V E) :
     · rw [← reverse_delLoops]; exact mt (hB G.reverse).mp h4
 
 /-- Theorem `thm:boom` / Theorem `thm:intro-multipath-matroid` (repaired for graphs with loops):
-`(E(G), \Mult(G))` is a matroid iff `G` is an MP-digraph (i.e., `G` avoids Figure 4 up to edge
-reversal, and every non-loop coherently oriented cycle of `G` is a connected component of the
-loopless reduction `\widetilde{G}`). -/
+`(E(G), \Mult(G))` is a matroid iff `G` is an MP-digraph (i.e., `G` avoids Figure 5 (`fig:avoiding`)
+up to edge reversal, and every non-loop coherently oriented cycle of `G` is a connected component
+of the loopless reduction `\widetilde{G}`). -/
 theorem thm_boom (G : MPDigraph V E) :
     G.IsMultipathMatroid ↔ G.IsMPDigraph := by
   rw [rmk_looped_iff, thm_boom_loopless G.delLoops_loopless, delLoops_satisfiesMP1_iff]
@@ -746,7 +746,8 @@ theorem multipathMatroid_eq {G : MPDigraph V E} (hG : G.IsMPDigraph) {M : Matroi
 /-- Reversing all edges leaves the multipath matroid unchanged on the same edge set `E(G)`. -/
 theorem multipathMatroid_reverse (G : MPDigraph V E) (hG : G.IsMPDigraph) :
     G.reverse.multipathMatroid ((reverse_isMPDigraph_iff G).mpr hG) = G.multipathMatroid hG :=
-  multipathMatroid_eq hG (by simp) fun I ↦ by simp [reverse_isMultipathSet_iff]
+  multipathMatroid_eq hG (by rw [multipathMatroid_ground, G.reverse_edgeSet])
+    fun I ↦ by simp [reverse_isMultipathSet_iff]
 
 end MPDigraph
 

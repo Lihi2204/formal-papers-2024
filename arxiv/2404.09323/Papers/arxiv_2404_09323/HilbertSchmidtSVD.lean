@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xuejian Li, John R. Singler, Xiaoming He,
    "Incremental data compression for PDE-constrained optimization with a data assimilation
-   application", arXiv:2404.09323, https://arxiv.org/abs/2404.09323. Original paper copyright
+   application", arXiv:2404.09323v3, https://arxiv.org/abs/2404.09323v3. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import TauCeti.Analysis.OperatorIdeal.ApproximationNumber.HilbertSchmidt
 Formalization of the Hilbert–Schmidt and Proper Orthogonal Decomposition (POD) theory in
 Section 2.1 ("POD and Hilbert-Schmidt operators") of Xuejian Li, John R. Singler, and
 Xiaoming He, "Incremental data compression for PDE-constrained optimization with a data
-assimilation application" (`arXiv:2404.09323`).
+assimilation application" (`arXiv:2404.09323v3`).
 
 ## Main declarations
 
@@ -45,26 +45,26 @@ assimilation application" (`arXiv:2404.09323`).
 
 ## Source correspondence
 
-Section 2.1 of `sn-article.tex`: `\label{HSd}` (uses upstream
-`ContinuousLinearMap.IsHilbertSchmidt` and `IsHilbertSchmidt.tsum_norm_sq_apply`); `\label{SVDC}`
-& Remark (`isHilbertSchmidt_of_isCompactOperator`, `isHilbertSchmidt_of_schmidtBasis`,
+Section 2.1 of `sn-article.tex`: Definition 1 (uses upstream
+`ContinuousLinearMap.IsHilbertSchmidt` and `IsHilbertSchmidt.tsum_norm_sq_apply`); Lemma 1
+& Remark 1 (`isHilbertSchmidt_of_isCompactOperator`, `isHilbertSchmidt_of_schmidtBasis`,
 `sq_hilbertSchmidtNorm_eq_sum_sq_singularValues`, `isCompactOperator_of_isHilbertSchmidt`,
 `invSqrtDiagCLM`, `isCompactOperator_invSqrtDiagCLM`, `not_isHilbertSchmidt_invSqrtDiagCLM`,
-`exists_isCompactOperator_not_isHilbertSchmidt`); `\label{svdoperator}`, `\label{HSnorm}`
+`exists_isCompactOperator_not_isHilbertSchmidt`); eq. (2), Lemma 2
 (`podOperator`, `isHilbertSchmidt_podOperator`, `sq_hilbertSchmidtNorm_podOperator`);
-`\label{PODproblem}`, `\label{H1}`, `\label{H2}` (`sq_hilbertSchmidtNorm_sub_comp_podOperator`,
+eqs. (1), (3), and (4) (`sq_hilbertSchmidtNorm_sub_comp_podOperator`,
 `sq_hilbertSchmidtNorm_sub_starProjection_podOperator`, `truncatedSVDCLM`,
 `sq_hilbertSchmidtNorm_sub_truncatedSVDCLM`, `hilbertSchmidtNorm_sub_truncatedSVDCLM_le`,
 `exists_pod_optimal_subspace`, `exists_pod_optimal_modes`).
 
 ## Formalization notes
 
-Statements `\label{PODproblem}`, `\label{H1}`, and `\label{H2}` are formalized with squared
+Equations (1), (3), and (4) are formalized with squared
 projection errors; counterexamples refuting the unsquared printed inequalities appear in
 `WeightedSVD.lean`.
 -/
 
-@[expose] public section
+public section
 
 open scoped InnerProductSpace ENNReal
 
@@ -175,7 +175,7 @@ private theorem invSqrtWeight_mul_norm_le (n : ℕ) (r : ℝ) :
   exact mul_le_of_le_one_left (abs_nonneg r) (invSqrtWeight_le_one n)
 
 /-- Diagonal operator on `ℓ²(ℕ, ℝ)` multiplying the `n`-th coordinate by `(n + 1) ^ (-1/2)`. -/
-noncomputable def invSqrtDiagCLM : lp (fun _ : ℕ ↦ ℝ) 2 →L[ℝ] lp (fun _ : ℕ ↦ ℝ) 2 :=
+@[expose] noncomputable def invSqrtDiagCLM : lp (fun _ : ℕ ↦ ℝ) 2 →L[ℝ] lp (fun _ : ℕ ↦ ℝ) 2 :=
   let f : lp (fun _ : ℕ ↦ ℝ) 2 →ₗ[ℝ] lp (fun _ : ℕ ↦ ℝ) 2 :=
     { toFun := fun x ↦ ⟨fun n ↦ (n + 1 : ℝ) ^ (-(1 / 2 : ℝ)) * x n,
         (lp.memℓp x).mono' fun n ↦ by exact invSqrtWeight_mul_norm_le n (x n)⟩
@@ -238,7 +238,7 @@ end HilbertSchmidt
 
 section POD
 /-- The POD snapshot operator `z ↦ ∑ j, z j • u j` mapping `EuclideanSpace ℝ (Fin n)` to `X`. -/
-noncomputable def podOperator {n : ℕ} {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+@[expose] noncomputable def podOperator {n : ℕ} {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
     (u : Fin n → X) : EuclideanSpace ℝ (Fin n) →L[ℝ] X :=
   LinearMap.toContinuousLinearMap
     { toFun := fun z ↦ ∑ j : Fin n, z j • u j
@@ -330,7 +330,7 @@ variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteD
   [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
 
 /-- The rank-`r` truncated singular value decomposition of `B : E →L[ℝ] F`. -/
-noncomputable def truncatedSVDCLM (B : E →L[ℝ] F) (r : ℕ) : E →L[ℝ] F :=
+@[expose] noncomputable def truncatedSVDCLM (B : E →L[ℝ] F) (r : ℕ) : E →L[ℝ] F :=
   ∑ i : Fin (Module.finrank ℝ E), if (i : ℕ) < r then B.toLinearMap.singularValues i •
     InnerProductSpace.rankOne ℝ (B.toLinearMap.leftSingularVector i)
       (B.toLinearMap.rightSingularBasis i) else 0
@@ -444,7 +444,7 @@ section PODSpanBasic
 variable {n : ℕ} {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
 
 /-- Finite-dimensional snapshot span `Submodule.span ℝ (Set.range u)` inside `X`. -/
-def podSpan (u : Fin n → X) : Submodule ℝ X := Submodule.span ℝ (Set.range u)
+@[expose] def podSpan (u : Fin n → X) : Submodule ℝ X := Submodule.span ℝ (Set.range u)
 
 theorem podSpan_def (u : Fin n → X) : podSpan u = Submodule.span ℝ (Set.range u) := rfl
 
@@ -457,7 +457,7 @@ private theorem podOperator_mem_podSpan (u : Fin n → X) (z : EuclideanSpace �
   exact Submodule.sum_mem _ fun j _ ↦ Submodule.smul_mem _ _ (Submodule.subset_span ⟨j, rfl⟩)
 
 /-- Corestriction of `podOperator u` onto its finite-dimensional snapshot span `podSpan u`. -/
-noncomputable def podRangeOperator (u : Fin n → X) :
+@[expose] noncomputable def podRangeOperator (u : Fin n → X) :
     EuclideanSpace ℝ (Fin n) →L[ℝ] podSpan u :=
   LinearMap.toContinuousLinearMap
     { toFun := fun z ↦ ⟨podOperator u z, by

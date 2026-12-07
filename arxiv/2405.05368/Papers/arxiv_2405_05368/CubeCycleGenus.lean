@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marietta Galea, John Baptist Gauci, "The
    minimum orientable genus of the repeated Cartesian product of graphs", arXiv:2405.05368,
-   https://arxiv.org/abs/2405.05368v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2405.05368v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Ring
 # Genus of the Cartesian Product of the $2r$-Cube with Cycles
 
 Formalizes Section 3 of Marietta Galea and John Baptist Gauci, *"The minimum orientable genus of
-the repeated Cartesian product of graphs"* (`arXiv:2405.05368v1`, `GaleaGauci-final-arxiv.tex`):
+the repeated Cartesian product of graphs"* (`arXiv:2405.05368v2`, `GaleaGauci-final-arxiv.tex`):
 
 1. **Inductive `2r`-partitioned quadrilateral embedding of $Q_i^{(2r)}$** (`repCubeEvenRot`,
    `repCubeEvenPart`): constructs a quadrilateral rotation system on `repCube i (2 * r)` for all
@@ -55,7 +55,7 @@ the repeated Cartesian product of graphs"* (`arXiv:2405.05368v1`, `GaleaGauci-fi
 * `Papers.arxiv_2405_05368.graphGenus_repCycle_boxProd_completeBipartiteGraph`: genus of
   `repCycle j m □ completeBipartiteGraph (Fin (2 * r)) (Fin (2 * r))`.
 
-## Source correspondence (`arXiv:2405.05368v1`, `GaleaGauci-final-arxiv.tex`)
+## Source correspondence (`arXiv:2405.05368v2`, `GaleaGauci-final-arxiv.tex`)
 
 * Section 3 (L255–273), Lemma `\label{thm:genus2jCubeC2s}`:
   `repCubeEvenRot`, `repCubeEvenPart`, `hasQuadEmbedding_repCube_boxProd_cycleGraph`,

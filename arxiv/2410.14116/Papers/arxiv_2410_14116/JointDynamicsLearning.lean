@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yichen Zhou, Yanglei Song, Serdar Yüksel,
    "Robustness to Model Approximation, Model Learning From Data, and Sample Complexity in
-   Wasserstein Regular MDPs", arXiv:2410.14116 (v1), https://arxiv.org/abs/2410.14116v1. Original
+   Wasserstein Regular MDPs", arXiv:2410.14116 (v6), https://arxiv.org/abs/2410.14116v6. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ import Papers.arxiv_2410_14116.VanishingDiscount
 Formalization of the discounted-cost parametric sample-complexity rate for empirical disturbance
 learning on compact Euclidean state-action spaces, the joint drift-and-noise learning bound for
 projected additive dynamics, and the parametric linear and finite-action nonparametric examples
-from Sections 4.2.2 and 4.3 of `arXiv:2410.14116v1`.
+from Sections 4.2.2 and 4.3 of `arXiv:2410.14116v6`.
 
 ## Main declarations
 
@@ -61,7 +61,7 @@ from Sections 4.2.2 and 4.3 of `arXiv:2410.14116v1`.
 
 ## Source correspondence
 
-Corresponds to `ZSYModelApproximation.tex` (`arXiv:2410.14116v1`),
+Corresponds to `ZSYModelApproximation.tex` (`arXiv:2410.14116v6`),
 under standard Lean axioms:
 - Section 4.2.2 (`\label{cor:mu_n_result}`, L1885–1927): `thrm_empirical_noise_parametric_rate`.
 - Section 4.3 (`\label{cor:model_noise_both_learned}`, L2043–2121):

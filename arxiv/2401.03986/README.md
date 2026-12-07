@@ -1,5 +1,7 @@
 # Probabilistic Derangement Numbers and Polynomials (`arXiv:2401.03986v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record three statement discrepancies encountered while formalizing `main.tex` (`arXiv:2401.03986v1`, submitted 2024-01-08). For each item, the formalization provides both a compiling counterexample on `gammaMeasure 1 1` ($\Gamma(1, 1)$, satisfying all standing probability, moment-generating-function, and independence hypotheses of the paper) and the corresponding sharp amended theorem in `namespace Papers.arxiv_2401_03986`.

@@ -1,5 +1,7 @@
 # On Generating $k$-Factorable Graphic Sequences with Connected (resp. No Connected) $k$-Factors
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Asish Mukhopadhyay, Daniel John, and Lucas Sarweh
 - **Title**: *On generating $k$-factorable graphic sequences with connected (resp. no connected) $k$-factors*
 - **arXiv**: `arXiv:2410.18999v1` (https://arxiv.org/abs/2410.18999)

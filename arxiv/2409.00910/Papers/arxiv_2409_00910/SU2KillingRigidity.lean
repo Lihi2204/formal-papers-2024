@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eric Bahuaud, Sharmila Gunasekaran, Hari K
    Kunduri, Eric Woolgar, "Extreme 5-dimensional black holes with SU(2)-symmetric horizons",
-   arXiv:2409.00910 (v1), https://arxiv.org/abs/2409.00910. Original paper copyright (c) 2024
+   arXiv:2409.00910 (v2), https://arxiv.org/abs/2409.00910. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -39,7 +39,7 @@ $\mathrm{SU}(2)$ and $\mathrm{U}(1)$ isometry subgroups.
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2409.00910v1`):
+In `main.tex` (`arXiv:2409.00910v2`):
 * Section 2.1 and Section 3.2 (`\label{theorem1.2}`, lines
   513–530): Killing rigidity for left-invariant metrics on $\mathrm{SU}(2)$.
 

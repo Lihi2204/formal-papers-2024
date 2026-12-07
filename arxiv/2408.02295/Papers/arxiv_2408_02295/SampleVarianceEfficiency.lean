@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seyeon Kim, Joonhun Lee, Namhoon Cho,
    Sungjun Han, Wooseop Hwang, "Generalized Gaussian Temporal Difference Error for
-   Uncertainty-aware Reinforcement Learning", arXiv:2408.02295 (v1),
+   Uncertainty-aware Reinforcement Learning", arXiv:2408.02295 (v4),
    https://arxiv.org/abs/2408.02295. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Probability.Independence.Integration
 # Sample Variance Fourth-Moment Identity, MSE-Best Shrinkage, and Relative Efficiency
 
 Formalizes Remark 1 (`\label{rem:tail-variance}`), Proposition 1 (`\label{pro:mbbe}`), and
-Appendix C.3 (`\label{apdx:proof:mbbe}`) of `arXiv:2408.02295v1` on canonical upstream carriers
+Appendix C.3 (`\label{apdx:proof:mbbe}`) of `arXiv:2408.02295v4` on canonical upstream carriers
 `ProbabilityTheory.sampleMean`, `ProbabilityTheory.unbiasedSampleVariance`,
 `ProbabilityTheory.integral_unbiasedSampleVariance_eq_variance`, and
 `ProbabilityTheory.meanSquaredError`.
@@ -50,7 +50,7 @@ Appendix C.3 (`\label{apdx:proof:mbbe}`) of `arXiv:2408.02295v1` on canonical up
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2408.02295v1`), Remark 1, Proposition 1, and
+`main.tex` (`arXiv:2408.02295v4`), Remark 1, Proposition 1, and
 Appendix C.3.
 -/
 

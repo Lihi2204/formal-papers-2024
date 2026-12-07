@@ -23,6 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2402.11787"
     source_category: "arxiv"
     arxiv: "2402.11787"
+    arxiv_version: "v3"
     submitted_date: "2025-10-11"
     updated_date: "2025-10-14"
 

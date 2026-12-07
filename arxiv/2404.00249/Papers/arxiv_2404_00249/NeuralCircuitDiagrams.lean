@@ -32,14 +32,17 @@ uniquely construct morphisms into `A ⟶ X` (`homToTensor_ext`, `homToTensorEqui
 element coprojections into `A` (`hom_ext_index_coproj`, `homFromIndexEquiv`).
 
 Broadcasting along an axis `A` is the functorial map `(coyoneda.obj (Opposite.op A)).map f`
-(`broadcast`), iterated as `innerBroadcast` along nested axes and intertwined with product-shape
-broadcasting via currying (`curryTensorEquiv`, `broadcast_prod_comm`). Continuous-wire naturality
-of indexes (`broadcast_comp_index`, `innerBroadcast_comp_index`) uniquely characterizes
-broadcasting (`broadcast_unique_of_index_naturality`) and implies that arbitrary natural
-transformations `α : F ⟶ G` commute with outer broadcasting (`continuousWire_naturality`). In
-particular, tensor axis reindexing morphisms `r : A ⟶ B` correspond via `reindexNatEquiv` to
-`reindexNat r` (`tensorReindex` on `RealTensor`) and satisfy continuous-wire naturality under
-inner broadcasting (`broadcast_reindexNat_naturality`).
+(`broadcast`). Inner broadcasting within Cartesian tuple segments (`innerBroadcast`) applies a
+broadcasted morphism `broadcast B f` to an inner segment of a Cartesian product
+`L × (B ⟶ X) × R` via `tupleSegmentMap`, coinciding under `prodHomEquiv` with `tupleBroadcast`
+on `B ⟶ (L × X × R)`. Segment-wise action on Cartesian axis tuples `L × A × R`
+(`axisSegmentBroadcast`) and nested unary hom-functors (`nestedBroadcast`) are linked via
+`tupleAxisEquiv` and `curryTensorEquiv`. Continuous-wire index naturality uniquely characterizes
+broadcasting (`broadcast_unique_of_index_naturality`, `innerBroadcast_unique_of_index_naturality`,
+`tupleBroadcast_unique_of_index_naturality`) and forces tuple-broadcasted morphisms to commute
+with reindexing transformations `reindexNat r` (`continuousWire_naturality`,
+`continuousWire_innerSegment_naturality`, `continuousWire_axisSegment_naturality`) as well as
+arbitrary natural transformations `α : F ⟶ G` (`continuousWire_natTrans_naturality`).
 
 ## Main declarations
 
@@ -53,44 +56,50 @@ inner broadcasting (`broadcast_reindexNat_naturality`).
   Yoneda correspondence with elements of the index type.
 * `Papers.arxiv_2404_00249.homToTensor_ext`, `Papers.arxiv_2404_00249.homToTensorEquiv`:
   projection universal property constructing and separating morphisms into `A ⟶ X`.
-* `Papers.arxiv_2404_00249.broadcast`, `Papers.arxiv_2404_00249.innerBroadcast`,
-  `Papers.arxiv_2404_00249.curryTensorEquiv`, `Papers.arxiv_2404_00249.broadcast_prod_comm`:
-  axis broadcasting, nested inner broadcasting, and product currying.
+* `Papers.arxiv_2404_00249.broadcast`, `Papers.arxiv_2404_00249.tupleSegmentMap`,
+  `Papers.arxiv_2404_00249.innerBroadcast`, `Papers.arxiv_2404_00249.tupleBroadcast`,
+  `Papers.arxiv_2404_00249.axisSegmentBroadcast`, `Papers.arxiv_2404_00249.nestedBroadcast`:
+  axis broadcasting, Cartesian tuple-segment inner broadcasting, and nested hom broadcasting.
 * `Papers.arxiv_2404_00249.broadcast_comp_index`,
   `Papers.arxiv_2404_00249.innerBroadcast_comp_index`,
+  `Papers.arxiv_2404_00249.tupleBroadcast_comp_index`,
   `Papers.arxiv_2404_00249.broadcast_unique_of_index_naturality`: index naturality along
   continuous wires and uniqueness of broadcasted maps.
 * `Papers.arxiv_2404_00249.reindexNat`, `Papers.arxiv_2404_00249.reindexNatEquiv`,
   `Papers.arxiv_2404_00249.tensorReindex`, `Papers.arxiv_2404_00249.tensorReindex_comp_index`:
   tensor axis reindexing via Yoneda duality.
 * `Papers.arxiv_2404_00249.continuousWire_naturality`,
-  `Papers.arxiv_2404_00249.broadcast_reindexNat_naturality`: continuous-wire naturality theorem
-  for natural transformations and its specialization to tensor reindexing.
+  `Papers.arxiv_2404_00249.continuousWire_innerSegment_naturality`,
+  `Papers.arxiv_2404_00249.continuousWire_axisSegment_naturality`,
+  `Papers.arxiv_2404_00249.continuousWire_natTrans_naturality`: continuous-wire naturality
+  theorems showing index naturality forces commutation with `reindexNat r` and arbitrary `α`.
 * `Papers.arxiv_2404_00249.transposeMap`, `Papers.arxiv_2404_00249.affineStep`,
   `Papers.arxiv_2404_00249.sampleMatrix`, `Papers.arxiv_2404_00249.sampleBatch`: concrete
   non-degenerate matrix transposition and batched affine broadcasting instantiation.
 
 ## Source correspondence
 
-* Section 5.1 ("The Form of Deep Learning Models", Figure `\ref{fig:DL-form}`): `TensorHom`,
-  `RealTensor`, `unsqueezeIso`, `unsqueezeLift`, `unsqueeze_squeeze_roundtrip`.
-* Section 5.2 ("Understanding Expressions with Indexes") and Appendix D
-  (Figures `\ref{fig:indexes1}` and `\ref{fig:indexes2}`): `hom_ext_index_coproj`,
-  `homFromIndexEquiv`, `indexNat`, `indexHomNat`, `indexHomNat_comp_punitIso`, `indexNatEquiv`,
-  `homToTensor_ext`, `homToTensorEquiv`.
-* Section 5.3 ("Broadcasting", Figure `\ref{fig:DL-broadcast}`): `broadcast`, `innerBroadcast`,
-  `curryTensorEquiv`, `broadcast_prod_comm`, `broadcast_comp_index`, `innerBroadcast_comp_index`,
+* Section 5.1 ("The Form of Deep Learning Models", `fig:DL-form`): `TensorHom`, `RealTensor`,
+  `unsqueezeIso`, `unsqueezeLift`, `unsqueeze_squeeze_roundtrip`.
+* Section 5.2 ("Understanding Expressions with Indexes") and Appendix D (`fig:indexes1` and
+  `fig:indexes2`): `hom_ext_index_coproj`, `homFromIndexEquiv`, `indexNat`, `indexHomNat`,
+  `indexHomNat_comp_punitIso`, `indexNatEquiv`, `homToTensor_ext`, `homToTensorEquiv`.
+* Section 5.3 ("Broadcasting", `fig:DL-broadcast`): `broadcast`, `tupleSegmentMap`,
+  `innerBroadcast`, `prodHomEquiv`, `tupleBroadcast`, `tupleAxisEquiv`, `axisSegmentBroadcast`,
+  `nestedBroadcast`, `curryTensorEquiv`, `broadcast_prod_comm`, `broadcast_comp_index`,
+  `innerBroadcast_comp_index`, `tupleBroadcast_comp_index`,
   `broadcast_unique_of_index_naturality`.
-* Section 5.4 ("Natural Transformations", Figures `\ref{fig:DL-nat}` and `\ref{fig:DL-cont}`):
-  `reindexNat`, `reindexNatEquiv`, `tensorReindex`, `tensorReindex_comp_index`,
-  `continuousWire_naturality`, `broadcast_reindexNat_naturality`.
+* Section 5.4 ("Natural Transformations", `fig:DL-nat` and `fig:DL-cont`): `reindexNat`,
+  `reindexNatEquiv`, `tensorReindex`, `tensorReindex_comp_index`, `continuousWire_naturality`,
+  `continuousWire_innerSegment_naturality`, `continuousWire_axisSegment_naturality`,
+  `continuousWire_natTrans_naturality`, `broadcast_reindexNat_naturality`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_00249
 
@@ -450,40 +459,234 @@ theorem broadcast_comp (A : Type u) {X Y Z : Type u} (f : X ⟶ Y) (g : Y ⟶ Z)
   ext t i
   rfl
 
-/-- Inner broadcasting of `f : X ⟶ Y` across an outer axis `B` and an inner axis `A`, defined as
-`broadcast B (broadcast A f)`. -/
-def innerBroadcast (B A : Type u) {X Y : Type u} (f : X ⟶ Y) :
+/-- Applies a morphism `f : X ⟶ Y` within the middle segment of a Cartesian tuple `L × X × R`,
+holding the outer tuple wires `L` and `R` at the identity. -/
+def tupleSegmentMap (L R : Type u) {X Y : Type u} (f : X ⟶ Y) :
+    (L × X × R) ⟶ (L × Y × R) :=
+  ↾fun p ↦ (p.1, f p.2.1, p.2.2)
+
+/-- Unfolds `tupleSegmentMap L R f` to coordinatewise action on the middle tuple segment. -/
+theorem tupleSegmentMap_def (L R : Type u) {X Y : Type u} (f : X ⟶ Y) :
+    tupleSegmentMap L R f = ↾fun p : L × X × R ↦ (p.1, f p.2.1, p.2.2) := by
+  rfl
+
+@[simp, grind =]
+theorem tupleSegmentMap_apply (L R : Type u) {X Y : Type u} (f : X ⟶ Y) (l : L) (x : X) (r : R) :
+    tupleSegmentMap L R f (l, x, r) = (l, f x, r) := by
+  rfl
+
+/-- `tupleSegmentMap` agrees with the Cartesian monoidal tensor `𝟙 L ⊗ₘ f ⊗ₘ 𝟙 R` in `Type u`. -/
+theorem tupleSegmentMap_eq_tensorHom (L R : Type u) {X Y : Type u} (f : X ⟶ Y) :
+    tupleSegmentMap L R f = 𝟙 L ⊗ₘ (f ⊗ₘ 𝟙 R) := by
+  rfl
+
+@[simp, grind =]
+theorem tupleSegmentMap_id (L R X : Type u) :
+    tupleSegmentMap L R (𝟙 X) = 𝟙 (L × X × R) := by
+  ext ⟨l, x, r⟩
+  · rfl
+  · rfl
+  · rfl
+
+@[simp, grind =]
+theorem tupleSegmentMap_comp (L R : Type u) {X Y Z : Type u} (f : X ⟶ Y) (g : Y ⟶ Z) :
+    tupleSegmentMap L R (f ≫ g) = tupleSegmentMap L R f ≫ tupleSegmentMap L R g := by
+  ext ⟨l, x, r⟩
+  · rfl
+  · rfl
+  · rfl
+
+/-- Inner broadcasting of `f : X ⟶ Y` along an axis `B : Type u` within the middle segment of a
+Cartesian tuple `L × (B ⟶ X) × R`. -/
+def innerBroadcast (L B R : Type u) {X Y : Type u} (f : X ⟶ Y) :
+    (L × (B ⟶ X) × R) ⟶ (L × (B ⟶ Y) × R) :=
+  tupleSegmentMap L R (broadcast B f)
+
+/-- Unfolds `innerBroadcast L B R f` to `tupleSegmentMap L R (broadcast B f)`. -/
+theorem innerBroadcast_def (L B R : Type u) {X Y : Type u} (f : X ⟶ Y) :
+    innerBroadcast L B R f = tupleSegmentMap L R (broadcast B f) := by
+  rfl
+
+@[simp, grind =]
+theorem innerBroadcast_apply (L B R : Type u) {X Y : Type u} (f : X ⟶ Y)
+    (l : L) (t : B ⟶ X) (r : R) :
+    innerBroadcast L B R f (l, t, r) = (l, broadcast B f t, r) := by
+  rfl
+
+/-- Coordinatewise evaluation of `innerBroadcast L B R f` on the middle broadcasted segment at
+`k : B`. -/
+theorem innerBroadcast_eval (L B R : Type u) {X Y : Type u} (f : X ⟶ Y)
+    (l : L) (t : B ⟶ X) (r : R) (k : B) :
+    (innerBroadcast L B R f (l, t, r)).2.1 k = f (t k) := by
+  rfl
+
+/-- `innerBroadcast` agrees with the Cartesian monoidal tensor `𝟙 L ⊗ₘ (broadcast B f ⊗ₘ 𝟙 R)` in
+`Type u`. -/
+theorem innerBroadcast_eq_tensorHom (L B R : Type u) {X Y : Type u} (f : X ⟶ Y) :
+    innerBroadcast L B R f = 𝟙 L ⊗ₘ (broadcast B f ⊗ₘ 𝟙 R) := by
+  rfl
+
+/-- Inner broadcasting of the identity morphism yields the identity on `L × (B ⟶ X) × R`. -/
+@[simp, grind =]
+theorem innerBroadcast_id (L B R X : Type u) :
+    innerBroadcast L B R (𝟙 X) = 𝟙 (L × (B ⟶ X) × R) := by
+  ext ⟨l, t, r⟩
+  · rfl
+  · rfl
+  · rfl
+
+/-- Inner broadcasting within a Cartesian tuple segment preserves composition of morphisms in
+`Type u`. -/
+@[simp, grind =]
+theorem innerBroadcast_comp (L B R : Type u) {X Y Z : Type u} (f : X ⟶ Y) (g : Y ⟶ Z) :
+    innerBroadcast L B R (f ≫ g) = innerBroadcast L B R f ≫ innerBroadcast L B R g := by
+  ext ⟨l, t, r⟩
+  · rfl
+  · rfl
+  · rfl
+
+/-- Product-hom equivalence splitting a `B`-indexed tuple tensor `B ⟶ (L × X × R)` into a
+Cartesian tuple of tensors `(B ⟶ L) × (B ⟶ X) × (B ⟶ R)`. -/
+def prodHomEquiv (B L X R : Type u) :
+    (B ⟶ (L × X × R)) ≃ ((B ⟶ L) × (B ⟶ X) × (B ⟶ R)) where
+  toFun t := (↾fun b ↦ (t b).1, ↾fun b ↦ (t b).2.1, ↾fun b ↦ (t b).2.2)
+  invFun p := ↾fun b ↦ (p.1 b, p.2.1 b, p.2.2 b)
+  left_inv t := by
+    ext b
+    · rfl
+    · rfl
+    · rfl
+  right_inv p := by
+    rcases p with ⟨tL, tX, tR⟩
+    rfl
+
+@[simp, grind =]
+theorem prodHomEquiv_apply (B L X R : Type u) (t : B ⟶ (L × X × R)) :
+    prodHomEquiv B L X R t = (↾fun b ↦ (t b).1, ↾fun b ↦ (t b).2.1, ↾fun b ↦ (t b).2.2) := by
+  rfl
+
+@[simp, grind =]
+theorem prodHomEquiv_symm_apply (B L X R : Type u) (p : (B ⟶ L) × (B ⟶ X) × (B ⟶ R)) (b : B) :
+    (prodHomEquiv B L X R).symm p b = (p.1 b, p.2.1 b, p.2.2 b) := by
+  rfl
+
+/-- Broadcasting a tuple-segment morphism `tupleSegmentMap L R f` across an axis `B : Type u`. -/
+def tupleBroadcast (B L R : Type u) {X Y : Type u} (f : X ⟶ Y) :
+    (B ⟶ (L × X × R)) ⟶ (B ⟶ (L × Y × R)) :=
+  broadcast B (tupleSegmentMap L R f)
+
+/-- Unfolds `tupleBroadcast B L R f` to `broadcast B (tupleSegmentMap L R f)`. -/
+theorem tupleBroadcast_def (B L R : Type u) {X Y : Type u} (f : X ⟶ Y) :
+    tupleBroadcast B L R f = broadcast B (tupleSegmentMap L R f) := by
+  rfl
+
+@[simp, grind =]
+theorem tupleBroadcast_apply (B L R : Type u) {X Y : Type u} (f : X ⟶ Y)
+    (t : B ⟶ (L × X × R)) (b : B) :
+    tupleBroadcast B L R f t b = ((t b).1, f (t b).2.1, (t b).2.2) := by
+  rfl
+
+@[simp, grind =]
+theorem tupleBroadcast_id (B L R X : Type u) :
+    tupleBroadcast B L R (𝟙 X) = 𝟙 (B ⟶ (L × X × R)) := by
+  ext t b
+  · rfl
+  · rfl
+  · rfl
+
+@[simp, grind =]
+theorem tupleBroadcast_comp (B L R : Type u) {X Y Z : Type u} (f : X ⟶ Y) (g : Y ⟶ Z) :
+    tupleBroadcast B L R (f ≫ g) = tupleBroadcast B L R f ≫ tupleBroadcast B L R g := by
+  ext t b
+  · rfl
+  · rfl
+  · rfl
+
+/-- Splitting a `B`-indexed tuple via `prodHomEquiv` intertwines `tupleBroadcast B L R f` with
+`innerBroadcast (B ⟶ L) B (B ⟶ R) f`. -/
+theorem tupleBroadcast_comm_innerBroadcast (B L R : Type u) {X Y : Type u} (f : X ⟶ Y)
+    (t : B ⟶ (L × X × R)) :
+    prodHomEquiv B L Y R (tupleBroadcast B L R f t) =
+      innerBroadcast (B ⟶ L) B (B ⟶ R) f (prodHomEquiv B L X R t) := by
+  rfl
+
+/-- Splitting equivalence identifying tensors indexed by a Cartesian axis tuple `L × A × R` with
+outer-indexed families `(L × R) ⟶ (A ⟶ X)` over the inner axis segment `A`. -/
+def tupleAxisEquiv (L A R X : Type u) :
+    ((L × A × R) ⟶ X) ≃ ((L × R) ⟶ (A ⟶ X)) where
+  toFun t := ↾fun lr ↦ ↾fun a ↦ t (lr.1, a, lr.2)
+  invFun t := ↾fun lar ↦ t (lar.1, lar.2.2) lar.2.1
+  left_inv t := by
+    ext ⟨l, a, r⟩
+    rfl
+  right_inv t := by
+    ext ⟨l, r⟩ a
+    rfl
+
+@[simp, grind =]
+theorem tupleAxisEquiv_apply (L A R X : Type u) (t : (L × A × R) ⟶ X) (l : L) (a : A) (r : R) :
+    tupleAxisEquiv L A R X t (l, r) a = t (l, a, r) := by
+  rfl
+
+@[simp, grind =]
+theorem tupleAxisEquiv_symm_apply (L A R X : Type u) (t : (L × R) ⟶ (A ⟶ X))
+    (l : L) (a : A) (r : R) :
+    (tupleAxisEquiv L A R X).symm t (l, a, r) = t (l, r) a := by
+  rfl
+
+/-- Applying a morphism `g : (A₁ ⟶ X) ⟶ (A₂ ⟶ Y)` within the inner axis segment `A₁` of a
+Cartesian axis tuple `L × A₁ × R`. -/
+def axisSegmentBroadcast (L : Type u) {A₁ A₂ : Type u} (R : Type u) {X Y : Type u}
+    (g : (A₁ ⟶ X) ⟶ (A₂ ⟶ Y)) :
+    ((L × A₁ × R) ⟶ X) ⟶ ((L × A₂ × R) ⟶ Y) :=
+  ↾(tupleAxisEquiv L A₁ R X) ≫ broadcast (L × R) g ≫ ↾(tupleAxisEquiv L A₂ R Y).symm
+
+/-- Coordinatewise evaluation of `axisSegmentBroadcast L R g` on a Cartesian axis tuple. -/
+@[simp, grind =]
+theorem axisSegmentBroadcast_apply (L : Type u) {A₁ A₂ : Type u} (R : Type u) {X Y : Type u}
+    (g : (A₁ ⟶ X) ⟶ (A₂ ⟶ Y)) (t : (L × A₁ × R) ⟶ X) (l : L) (a : A₂) (r : R) :
+    axisSegmentBroadcast L R g t (l, a, r) = g (↾fun a' ↦ t (l, a', r)) a := by
+  rfl
+
+/-- Applying `broadcast A f` inside the `A`-segment of `L × A × R` coincides with broadcasting `f`
+over the full Cartesian tuple `L × A × R`. -/
+theorem axisSegmentBroadcast_broadcast (L A R : Type u) {X Y : Type u} (f : X ⟶ Y) :
+    axisSegmentBroadcast L R (broadcast A f) = broadcast (L × A × R) f := by
+  ext t ⟨l, a, r⟩
+  rfl
+
+/-- Nested unary hom-functor broadcasting of `f : X ⟶ Y` across an outer axis `B` and an inner
+axis `A`, defined as `broadcast B (broadcast A f)`. -/
+def nestedBroadcast (B A : Type u) {X Y : Type u} (f : X ⟶ Y) :
     (B ⟶ (A ⟶ X)) ⟶ (B ⟶ (A ⟶ Y)) :=
   broadcast B (broadcast A f)
 
-/-- Unfolds `innerBroadcast B A f` to `broadcast B (broadcast A f)`. -/
-theorem innerBroadcast_def (B A : Type u) {X Y : Type u} (f : X ⟶ Y) :
-    innerBroadcast B A f = broadcast B (broadcast A f) := by
+/-- Unfolds `nestedBroadcast B A f` to `broadcast B (broadcast A f)`. -/
+theorem nestedBroadcast_def (B A : Type u) {X Y : Type u} (f : X ⟶ Y) :
+    nestedBroadcast B A f = broadcast B (broadcast A f) := by
   rfl
 
 @[simp, grind =]
-theorem innerBroadcast_apply (B A : Type u) {X Y : Type u} (f : X ⟶ Y)
+theorem nestedBroadcast_apply (B A : Type u) {X Y : Type u} (f : X ⟶ Y)
     (t : B ⟶ (A ⟶ X)) :
-    innerBroadcast B A f t = t ≫ broadcast A f := by
+    nestedBroadcast B A f t = t ≫ broadcast A f := by
   rfl
 
-/-- Coordinatewise evaluation of `innerBroadcast B A f` at `(j, i)`. -/
-theorem innerBroadcast_eval (B A : Type u) {X Y : Type u} (f : X ⟶ Y)
+/-- Coordinatewise evaluation of `nestedBroadcast B A f` at `(j, i)`. -/
+theorem nestedBroadcast_eval (B A : Type u) {X Y : Type u} (f : X ⟶ Y)
     (t : B ⟶ (A ⟶ X)) (j : B) (i : A) :
-    innerBroadcast B A f t j i = f (t j i) := by
+    nestedBroadcast B A f t j i = f (t j i) := by
   rfl
 
-/-- Inner broadcasting of the identity morphism yields the identity on `B ⟶ (A ⟶ X)`. -/
 @[simp, grind =]
-theorem innerBroadcast_id (B A X : Type u) :
-    innerBroadcast B A (𝟙 X) = 𝟙 (B ⟶ (A ⟶ X)) := by
+theorem nestedBroadcast_id (B A X : Type u) :
+    nestedBroadcast B A (𝟙 X) = 𝟙 (B ⟶ (A ⟶ X)) := by
   ext t j i
   rfl
 
-/-- Inner broadcasting preserves composition of morphisms in `Type u`. -/
 @[simp, grind =]
-theorem innerBroadcast_comp (B A : Type u) {X Y Z : Type u} (f : X ⟶ Y) (g : Y ⟶ Z) :
-    innerBroadcast B A (f ≫ g) = innerBroadcast B A f ≫ innerBroadcast B A g := by
+theorem nestedBroadcast_comp (B A : Type u) {X Y Z : Type u} (f : X ⟶ Y) (g : Y ⟶ Z) :
+    nestedBroadcast B A (f ≫ g) = nestedBroadcast B A f ≫ nestedBroadcast B A g := by
   ext t j i
   rfl
 
@@ -510,25 +713,25 @@ theorem curryTensorEquiv_symm_apply (B A X : Type u) (t : B ⟶ (A ⟶ X)) (p : 
   rfl
 
 /-- Currying intertwines product-axis broadcasting `broadcast (B × A) f` with
-`innerBroadcast B A f`. -/
+`nestedBroadcast B A f`. -/
 theorem broadcast_prod_comm (B A : Type u) {X Y : Type u} (f : X ⟶ Y) (t : (B × A) ⟶ X) :
     curryTensorEquiv B A Y (broadcast (B × A) f t) =
-      innerBroadcast B A f (curryTensorEquiv B A X t) := by
+      nestedBroadcast B A f (curryTensorEquiv B A X t) := by
   ext b a
   rfl
 
-/-- Morphism-level intertwining between `broadcast (B × A) f` and `innerBroadcast B A f` via
+/-- Morphism-level intertwining between `broadcast (B × A) f` and `nestedBroadcast B A f` via
 `curryTensorEquiv`. -/
 theorem broadcast_prod_comm_hom (B A : Type u) {X Y : Type u} (f : X ⟶ Y) :
     broadcast (B × A) f ≫ ↾(curryTensorEquiv B A Y) =
-      ↾(curryTensorEquiv B A X) ≫ innerBroadcast B A f := by
+      ↾(curryTensorEquiv B A X) ≫ nestedBroadcast B A f := by
   ext t b a
   rfl
 
-/-- Uncurrying variant of `broadcast_prod_comm` intertwining `innerBroadcast B A f` with
+/-- Uncurrying variant of `broadcast_prod_comm` intertwining `nestedBroadcast B A f` with
 `broadcast (B × A) f`. -/
 theorem broadcast_prod_comm_symm (B A : Type u) {X Y : Type u} (f : X ⟶ Y) (t : B ⟶ (A ⟶ X)) :
-    (curryTensorEquiv B A Y).symm (innerBroadcast B A f t) =
+    (curryTensorEquiv B A Y).symm (nestedBroadcast B A f t) =
       broadcast (B × A) f ((curryTensorEquiv B A X).symm t) := by
   ext ⟨b, a⟩
   rfl
@@ -537,7 +740,7 @@ theorem broadcast_prod_comm_symm (B A : Type u) {X Y : Type u} (f : X ⟶ Y) (t 
 -/
 theorem broadcast_tensorObj_comm (B A : Type u) {X Y : Type u} (f : X ⟶ Y) (t : (B ⊗ A) ⟶ X) :
     curryTensorEquiv B A Y (broadcast (B ⊗ A) f t) =
-      innerBroadcast B A f (curryTensorEquiv B A X t) :=
+      nestedBroadcast B A f (curryTensorEquiv B A X t) :=
   broadcast_prod_comm B A f t
 
 /-- Continuous-wire index naturality for `broadcast`: evaluating after broadcasting along `A` equals
@@ -551,14 +754,43 @@ theorem broadcast_comp_indexHom (A : Type u) {X Y : Type u} (f : X ⟶ Y) (i : A
     broadcast A f ≫ (indexHomNat i).app Y = (indexHomNat i).app X ≫ unsqueezeLift f :=
   (indexHomNat i).naturality f
 
-/-- Continuous-wire index naturality for `innerBroadcast`: sliding outer index `j : B` and inner
-index `i : A` past `innerBroadcast B A f` recovers post-composition with `f`. -/
-theorem innerBroadcast_comp_index (B A : Type u) {X Y : Type u} (f : X ⟶ Y) (j : B) (i : A) :
-    innerBroadcast B A f ≫ (indexNat j).app (A ⟶ Y) ≫ (indexNat i).app Y =
+/-- Segment index projection testing the middle `B`-indexed wire of a Cartesian tuple
+`L × (B ⟶ X) × R` at `k : B`. -/
+def innerIndexProj (L R : Type u) {B : Type u} (k : B) (X : Type u) :
+    (L × (B ⟶ X) × R) ⟶ (L × X × R) :=
+  tupleSegmentMap L R ((indexNat k).app X)
+
+@[simp, grind =]
+theorem innerIndexProj_apply (L R : Type u) {B : Type u} (k : B) (X : Type u)
+    (l : L) (t : B ⟶ X) (r : R) :
+    innerIndexProj L R k X (l, t, r) = (l, t k, r) := by
+  rfl
+
+/-- Continuous-wire index naturality for `innerBroadcast`: testing the middle tuple segment at
+`k : B` after `innerBroadcast L B R f` equals testing first and applying `tupleSegmentMap L R f`. -/
+theorem innerBroadcast_comp_index (L B R : Type u) {X Y : Type u} (f : X ⟶ Y) (k : B) :
+    innerBroadcast L B R f ≫ innerIndexProj L R k Y =
+      innerIndexProj L R k X ≫ tupleSegmentMap L R f := by
+  ext ⟨l, t, r⟩
+  · rfl
+  · rfl
+  · rfl
+
+/-- Continuous-wire index naturality for `tupleBroadcast`: testing at `k : B` after
+`tupleBroadcast B L R f` equals testing first and applying `tupleSegmentMap L R f`. -/
+theorem tupleBroadcast_comp_index (B L R : Type u) {X Y : Type u} (f : X ⟶ Y) (k : B) :
+    tupleBroadcast B L R f ≫ (indexNat k).app (L × Y × R) =
+      (indexNat k).app (L × X × R) ≫ tupleSegmentMap L R f :=
+  broadcast_comp_index B (tupleSegmentMap L R f) k
+
+/-- Continuous-wire index naturality for `nestedBroadcast`: sliding outer index `j : B` and inner
+index `i : A` past `nestedBroadcast B A f` recovers post-composition with `f`. -/
+theorem nestedBroadcast_comp_index (B A : Type u) {X Y : Type u} (f : X ⟶ Y) (j : B) (i : A) :
+    nestedBroadcast B A f ≫ (indexNat j).app (A ⟶ Y) ≫ (indexNat i).app Y =
       (indexNat j).app (A ⟶ X) ≫ (indexNat i).app X ≫ f := by
-  calc innerBroadcast B A f ≫ (indexNat j).app (A ⟶ Y) ≫ (indexNat i).app Y
+  calc nestedBroadcast B A f ≫ (indexNat j).app (A ⟶ Y) ≫ (indexNat i).app Y
       = (broadcast B (broadcast A f) ≫ (indexNat j).app (A ⟶ Y)) ≫ (indexNat i).app Y := by
-          rw [innerBroadcast_def, Category.assoc]
+          rw [nestedBroadcast_def, Category.assoc]
     _ = ((indexNat j).app (A ⟶ X) ≫ broadcast A f) ≫ (indexNat i).app Y := by
           rw [broadcast_comp_index]
     _ = (indexNat j).app (A ⟶ X) ≫ (broadcast A f ≫ (indexNat i).app Y) := by
@@ -576,20 +808,62 @@ theorem broadcast_unique_of_index_naturality (A : Type u) {X Y : Type u} (f : X 
   intro i
   rw [hm i, broadcast_comp_index]
 
-/-- Uniqueness of `innerBroadcast B A f` as the sole morphism commuting with all pairs of outer
+/-- Uniqueness of `tupleBroadcast B L R f`: it is the sole morphism
+`(B ⟶ (L × X × R)) ⟶ (B ⟶ (L × Y × R))` commuting with all index projections `(indexNat k).app`.
+-/
+theorem tupleBroadcast_unique_of_index_naturality (B L R : Type u) {X Y : Type u} (f : X ⟶ Y)
+    (m : (B ⟶ (L × X × R)) ⟶ (B ⟶ (L × Y × R)))
+    (hm : ∀ k : B,
+      m ≫ (indexNat k).app (L × Y × R) =
+        (indexNat k).app (L × X × R) ≫ tupleSegmentMap L R f) :
+    m = tupleBroadcast B L R f :=
+  broadcast_unique_of_index_naturality B (tupleSegmentMap L R f) m hm
+
+/-- Uniqueness of `innerBroadcast L B R f` when `B` is nonempty: commuting with all segment index
+projections `innerIndexProj L R k` uniquely determines `m` (including the flanking `L` and `R`
+tuple wires). -/
+theorem innerBroadcast_unique_of_index_naturality (L B R : Type u) [Nonempty B]
+    {X Y : Type u} (f : X ⟶ Y)
+    (m : (L × (B ⟶ X) × R) ⟶ (L × (B ⟶ Y) × R))
+    (hm : ∀ k : B,
+      m ≫ innerIndexProj L R k Y = innerIndexProj L R k X ≫ tupleSegmentMap L R f) :
+    m = innerBroadcast L B R f := by
+  refine ConcreteCategory.hom_ext _ _ fun ⟨l, t, r⟩ ↦
+    Prod.ext ?_ (Prod.ext (ConcreteCategory.hom_ext _ _ fun k ↦ ?_) ?_)
+  · exact Nonempty.elim ‹Nonempty B› fun k₀ ↦
+      congr_arg (fun p : L × Y × R ↦ p.1) (congr_arg (fun φ ↦ φ (l, t, r)) (hm k₀))
+  · exact congr_arg (fun p : L × Y × R ↦ p.2.1) (congr_arg (fun φ ↦ φ (l, t, r)) (hm k))
+  · exact Nonempty.elim ‹Nonempty B› fun k₀ ↦
+      congr_arg (fun p : L × Y × R ↦ p.2.2) (congr_arg (fun φ ↦ φ (l, t, r)) (hm k₀))
+
+/-- Uniqueness of `innerBroadcast L B R f` for arbitrary (possibly empty) `B` when `m` preserves
+the outer tuple wires `L` and `R` and satisfies segment index naturality. -/
+theorem innerBroadcast_unique_of_index_naturality_pres (L B R : Type u)
+    {X Y : Type u} (f : X ⟶ Y)
+    (m : (L × (B ⟶ X) × R) ⟶ (L × (B ⟶ Y) × R))
+    (hmL : ∀ l t r, (m (l, t, r)).1 = l)
+    (hmR : ∀ l t r, (m (l, t, r)).2.2 = r)
+    (hm : ∀ k : B,
+      m ≫ innerIndexProj L R k Y = innerIndexProj L R k X ≫ tupleSegmentMap L R f) :
+    m = innerBroadcast L B R f := by
+  refine ConcreteCategory.hom_ext _ _ fun ⟨l, t, r⟩ ↦
+    Prod.ext (hmL l t r) (Prod.ext (ConcreteCategory.hom_ext _ _ fun k ↦ ?_) (hmR l t r))
+  exact congr_arg (fun p : L × Y × R ↦ p.2.1) (congr_arg (fun φ ↦ φ (l, t, r)) (hm k))
+
+/-- Uniqueness of `nestedBroadcast B A f` as the sole morphism commuting with all pairs of outer
 and inner index projections `indexNat j` and `indexNat i`. -/
-theorem innerBroadcast_unique_of_index_naturality (B A : Type u) {X Y : Type u} (f : X ⟶ Y)
+theorem nestedBroadcast_unique_of_index_naturality (B A : Type u) {X Y : Type u} (f : X ⟶ Y)
     (m : (B ⟶ (A ⟶ X)) ⟶ (B ⟶ (A ⟶ Y)))
     (hm : ∀ (j : B) (i : A),
       m ≫ (indexNat j).app (A ⟶ Y) ≫ (indexNat i).app Y =
         (indexNat j).app (A ⟶ X) ≫ (indexNat i).app X ≫ f) :
-    m = innerBroadcast B A f := by
+    m = nestedBroadcast B A f := by
   rw [homToTensor_ext]
   intro j
   rw [homToTensor_ext]
   intro i
   rw [Category.assoc, hm j i]
-  have h := innerBroadcast_comp_index B A f j i
+  have h := nestedBroadcast_comp_index B A f j i
   rwa [← Category.assoc] at h
 
 end Broadcasting
@@ -714,54 +988,195 @@ theorem tensorReindex_comm_broadcast {A₁ A₂ : Type} (r : A₁ ⟶ A₂) (f :
     tensorReindex r ≫ broadcast A₁ f = broadcast A₂ f ≫ tensorReindex r :=
   reindexNat_naturality r f
 
-/-- Continuous-wire naturality theorem: for any functors `F G : Type u ⥤ Type u`, natural
-transformation `α : F ⟶ G`, outer axis `B : Type u`, and morphism `f : X ⟶ Y`, testing against
-every index `indexNat k` (`k : B`) shows that broadcasting `α` commutes with broadcasting `F`/`G`
-images of `f`. -/
-theorem continuousWire_naturality {F G : Type u ⥤ Type u} (α : F ⟶ G) (B : Type u)
-    {X Y : Type u} (f : X ⟶ Y) :
-    broadcast B (α.app X) ≫ broadcast B (G.map f) =
-      broadcast B (F.map f) ≫ broadcast B (α.app Y) := by
+/-- Continuous-wire naturality theorem: index naturality along `B₁` and `B₂` forces any two
+tuple-broadcasted morphisms `m₁` and `m₂` for `tupleSegmentMap L R f` to commute with the
+reindexing transformation `(reindexNat r).app` induced by `r : B₂ ⟶ B₁`. -/
+theorem continuousWire_naturality {B₁ B₂ : Type u} (r : B₂ ⟶ B₁)
+    (L R : Type u) {X Y : Type u} (f : X ⟶ Y)
+    (m₁ : (B₁ ⟶ (L × X × R)) ⟶ (B₁ ⟶ (L × Y × R)))
+    (m₂ : (B₂ ⟶ (L × X × R)) ⟶ (B₂ ⟶ (L × Y × R)))
+    (hm₁ : ∀ k₁ : B₁,
+      m₁ ≫ (indexNat k₁).app (L × Y × R) =
+        (indexNat k₁).app (L × X × R) ≫ tupleSegmentMap L R f)
+    (hm₂ : ∀ k₂ : B₂,
+      m₂ ≫ (indexNat k₂).app (L × Y × R) =
+        (indexNat k₂).app (L × X × R) ≫ tupleSegmentMap L R f) :
+    (reindexNat r).app (L × X × R) ≫ m₂ =
+      m₁ ≫ (reindexNat r).app (L × Y × R) := by
+  rw [homToTensor_ext]
+  intro k₂
+  calc ((reindexNat r).app (L × X × R) ≫ m₂) ≫ (indexNat k₂).app (L × Y × R)
+      = (reindexNat r).app (L × X × R) ≫ (m₂ ≫ (indexNat k₂).app (L × Y × R)) := by
+          rw [Category.assoc]
+    _ = (reindexNat r).app (L × X × R) ≫
+          ((indexNat k₂).app (L × X × R) ≫ tupleSegmentMap L R f) := by
+          rw [hm₂ k₂]
+    _ = ((reindexNat r).app (L × X × R) ≫ (indexNat k₂).app (L × X × R)) ≫
+          tupleSegmentMap L R f := by
+          rw [← Category.assoc]
+    _ = (indexNat (r k₂)).app (L × X × R) ≫ tupleSegmentMap L R f := by
+          rw [reindexNat_comp_index]
+    _ = m₁ ≫ (indexNat (r k₂)).app (L × Y × R) := (hm₁ (r k₂)).symm
+    _ = m₁ ≫ ((reindexNat r).app (L × Y × R) ≫ (indexNat k₂).app (L × Y × R)) := by
+          rw [reindexNat_comp_index]
+    _ = (m₁ ≫ (reindexNat r).app (L × Y × R)) ≫ (indexNat k₂).app (L × Y × R) := by
+          rw [← Category.assoc]
+
+/-- Inner-segment continuous-wire naturality: segment index naturality (`innerIndexProj`) forces
+commutation of Cartesian-tuple inner-broadcasted morphisms `m₁` and `m₂` with reindexing
+`tupleSegmentMap L R ((reindexNat r).app _)` when `B₂` is nonempty. -/
+theorem continuousWire_innerSegment_naturality {B₁ B₂ : Type u} [Nonempty B₂] (r : B₂ ⟶ B₁)
+    (L R : Type u) {X Y : Type u} (f : X ⟶ Y)
+    (m₁ : (L × (B₁ ⟶ X) × R) ⟶ (L × (B₁ ⟶ Y) × R))
+    (m₂ : (L × (B₂ ⟶ X) × R) ⟶ (L × (B₂ ⟶ Y) × R))
+    (hm₁ : ∀ k₁ : B₁,
+      m₁ ≫ innerIndexProj L R k₁ Y = innerIndexProj L R k₁ X ≫ tupleSegmentMap L R f)
+    (hm₂ : ∀ k₂ : B₂,
+      m₂ ≫ innerIndexProj L R k₂ Y = innerIndexProj L R k₂ X ≫ tupleSegmentMap L R f) :
+    tupleSegmentMap L R ((reindexNat r).app X) ≫ m₂ =
+      m₁ ≫ tupleSegmentMap L R ((reindexNat r).app Y) := by
+  refine ConcreteCategory.hom_ext _ _ fun ⟨l, t, r₀⟩ ↦
+    Prod.ext ?_ (Prod.ext (ConcreteCategory.hom_ext _ _ fun k₂ ↦ ?_) ?_)
+  · exact Nonempty.elim ‹Nonempty B₂› fun k₀ ↦ by
+      have h₂ := congr_arg (fun p : L × Y × R ↦ p.1)
+        (congr_arg (fun φ ↦ φ (l, (reindexNat r).app X t, r₀)) (hm₂ k₀))
+      have h₁ := congr_arg (fun p : L × Y × R ↦ p.1)
+        (congr_arg (fun φ ↦ φ (l, t, r₀)) (hm₁ (r k₀)))
+      exact h₂.trans h₁.symm
+  · have h₂ := congr_arg (fun p : L × Y × R ↦ p.2.1)
+      (congr_arg (fun φ ↦ φ (l, (reindexNat r).app X t, r₀)) (hm₂ k₂))
+    have h₁ := congr_arg (fun p : L × Y × R ↦ p.2.1)
+      (congr_arg (fun φ ↦ φ (l, t, r₀)) (hm₁ (r k₂)))
+    exact h₂.trans h₁.symm
+  · exact Nonempty.elim ‹Nonempty B₂› fun k₀ ↦ by
+      have h₂ := congr_arg (fun p : L × Y × R ↦ p.2.2)
+        (congr_arg (fun φ ↦ φ (l, (reindexNat r).app X t, r₀)) (hm₂ k₀))
+      have h₁ := congr_arg (fun p : L × Y × R ↦ p.2.2)
+        (congr_arg (fun φ ↦ φ (l, t, r₀)) (hm₁ (r k₀)))
+      exact h₂.trans h₁.symm
+
+/-- Axis-tuple continuous-wire naturality: index naturality on Cartesian axis tuples `L × A₁ × R`
+and `L × A₂ × R` forces tuple-broadcasted morphisms `m₁` and `m₂` to commute with segment
+reindexing `reindexNat (tupleSegmentMap L R r)` for any `r : A₂ ⟶ A₁`. -/
+theorem continuousWire_axisSegment_naturality (L R : Type u) {A₁ A₂ : Type u} (r : A₂ ⟶ A₁)
+    {X Y : Type u} (f : X ⟶ Y)
+    (m₁ : ((L × A₁ × R) ⟶ X) ⟶ ((L × A₁ × R) ⟶ Y))
+    (m₂ : ((L × A₂ × R) ⟶ X) ⟶ ((L × A₂ × R) ⟶ Y))
+    (hm₁ : ∀ p₁ : L × A₁ × R, m₁ ≫ (indexNat p₁).app Y = (indexNat p₁).app X ≫ f)
+    (hm₂ : ∀ p₂ : L × A₂ × R, m₂ ≫ (indexNat p₂).app Y = (indexNat p₂).app X ≫ f) :
+    (reindexNat (tupleSegmentMap L R r)).app X ≫ m₂ =
+      m₁ ≫ (reindexNat (tupleSegmentMap L R r)).app Y := by
+  rw [homToTensor_ext]
+  intro p₂
+  calc ((reindexNat (tupleSegmentMap L R r)).app X ≫ m₂) ≫ (indexNat p₂).app Y
+      = (reindexNat (tupleSegmentMap L R r)).app X ≫ (m₂ ≫ (indexNat p₂).app Y) := by
+          rw [Category.assoc]
+    _ = (reindexNat (tupleSegmentMap L R r)).app X ≫ ((indexNat p₂).app X ≫ f) := by
+          rw [hm₂ p₂]
+    _ = ((reindexNat (tupleSegmentMap L R r)).app X ≫ (indexNat p₂).app X) ≫ f := by
+          rw [← Category.assoc]
+    _ = (indexNat (tupleSegmentMap L R r p₂)).app X ≫ f := by
+          rw [reindexNat_comp_index]
+    _ = m₁ ≫ (indexNat (tupleSegmentMap L R r p₂)).app Y := (hm₁ _).symm
+    _ = m₁ ≫ ((reindexNat (tupleSegmentMap L R r)).app Y ≫ (indexNat p₂).app Y) := by
+          rw [reindexNat_comp_index]
+    _ = (m₁ ≫ (reindexNat (tupleSegmentMap L R r)).app Y) ≫ (indexNat p₂).app Y := by
+          rw [← Category.assoc]
+
+/-- General natural-transformation continuous-wire naturality: any morphisms `mF`, `mG`, `tX`, `tY`
+satisfying index naturality along `B : Type u` with `F.map f`, `G.map f`, `α.app X`, `α.app Y`
+are forced to commute (`tX ≫ mG = mF ≫ tY`). -/
+theorem continuousWire_natTrans_naturality {F G : Type u ⥤ Type u} (α : F ⟶ G) (B : Type u)
+    {X Y : Type u} (f : X ⟶ Y)
+    (mF : (B ⟶ F.obj X) ⟶ (B ⟶ F.obj Y))
+    (mG : (B ⟶ G.obj X) ⟶ (B ⟶ G.obj Y))
+    (tX : (B ⟶ F.obj X) ⟶ (B ⟶ G.obj X))
+    (tY : (B ⟶ F.obj Y) ⟶ (B ⟶ G.obj Y))
+    (hmF : ∀ k : B, mF ≫ (indexNat k).app (F.obj Y) = (indexNat k).app (F.obj X) ≫ F.map f)
+    (hmG : ∀ k : B, mG ≫ (indexNat k).app (G.obj Y) = (indexNat k).app (G.obj X) ≫ G.map f)
+    (htX : ∀ k : B, tX ≫ (indexNat k).app (G.obj X) = (indexNat k).app (F.obj X) ≫ α.app X)
+    (htY : ∀ k : B, tY ≫ (indexNat k).app (G.obj Y) = (indexNat k).app (F.obj Y) ≫ α.app Y) :
+    tX ≫ mG = mF ≫ tY := by
   rw [homToTensor_ext]
   intro k
-  calc (broadcast B (α.app X) ≫ broadcast B (G.map f)) ≫ (indexNat k).app (G.obj Y)
-      = broadcast B (α.app X) ≫ (broadcast B (G.map f) ≫ (indexNat k).app (G.obj Y)) := by
-          rw [Category.assoc]
-    _ = broadcast B (α.app X) ≫ ((indexNat k).app (G.obj X) ≫ G.map f) := by
-          rw [broadcast_comp_index]
-    _ = (broadcast B (α.app X) ≫ (indexNat k).app (G.obj X)) ≫ G.map f := by
-          rw [← Category.assoc]
-    _ = ((indexNat k).app (F.obj X) ≫ α.app X) ≫ G.map f := by
-          rw [broadcast_comp_index]
-    _ = (indexNat k).app (F.obj X) ≫ (α.app X ≫ G.map f) := by
-          rw [Category.assoc]
-    _ = (indexNat k).app (F.obj X) ≫ (F.map f ≫ α.app Y) := by
-          rw [α.naturality f]
-    _ = ((indexNat k).app (F.obj X) ≫ F.map f) ≫ α.app Y := by
-          rw [← Category.assoc]
-    _ = (broadcast B (F.map f) ≫ (indexNat k).app (F.obj Y)) ≫ α.app Y := by
-          rw [← broadcast_comp_index]
-    _ = broadcast B (F.map f) ≫ ((indexNat k).app (F.obj Y) ≫ α.app Y) := by
-          rw [Category.assoc]
-    _ = broadcast B (F.map f) ≫ (broadcast B (α.app Y) ≫ (indexNat k).app (G.obj Y)) := by
-          rw [← broadcast_comp_index]
-    _ = (broadcast B (F.map f) ≫ broadcast B (α.app Y)) ≫ (indexNat k).app (G.obj Y) := by
-          rw [← Category.assoc]
+  calc (tX ≫ mG) ≫ (indexNat k).app (G.obj Y)
+      = tX ≫ (mG ≫ (indexNat k).app (G.obj Y)) := by rw [Category.assoc]
+    _ = tX ≫ ((indexNat k).app (G.obj X) ≫ G.map f) := by rw [hmG k]
+    _ = (tX ≫ (indexNat k).app (G.obj X)) ≫ G.map f := by rw [← Category.assoc]
+    _ = ((indexNat k).app (F.obj X) ≫ α.app X) ≫ G.map f := by rw [htX k]
+    _ = (indexNat k).app (F.obj X) ≫ (α.app X ≫ G.map f) := by rw [Category.assoc]
+    _ = (indexNat k).app (F.obj X) ≫ (F.map f ≫ α.app Y) := by rw [α.naturality f]
+    _ = ((indexNat k).app (F.obj X) ≫ F.map f) ≫ α.app Y := by rw [← Category.assoc]
+    _ = (mF ≫ (indexNat k).app (F.obj Y)) ≫ α.app Y := by rw [← hmF k]
+    _ = mF ≫ ((indexNat k).app (F.obj Y) ≫ α.app Y) := by rw [Category.assoc]
+    _ = mF ≫ (tY ≫ (indexNat k).app (G.obj Y)) := by rw [← htY k]
+    _ = (mF ≫ tY) ≫ (indexNat k).app (G.obj Y) := by rw [← Category.assoc]
 
-/-- Specialized continuous-wire naturality for `reindexNat r` under inner broadcasting along an
-outer axis `B : Type u`. -/
+/-- Specialization of `continuousWire_naturality` to `tupleBroadcast`. -/
+theorem tupleBroadcast_reindexNat_naturality {B₁ B₂ : Type u} (r : B₂ ⟶ B₁)
+    (L R : Type u) {X Y : Type u} (f : X ⟶ Y) :
+    (reindexNat r).app (L × X × R) ≫ tupleBroadcast B₂ L R f =
+      tupleBroadcast B₁ L R f ≫ (reindexNat r).app (L × Y × R) :=
+  continuousWire_naturality r L R f (tupleBroadcast B₁ L R f) (tupleBroadcast B₂ L R f)
+    (tupleBroadcast_comp_index B₁ L R f) (tupleBroadcast_comp_index B₂ L R f)
+
+/-- Specialization of `continuousWire_innerSegment_naturality` to `innerBroadcast`. -/
+theorem innerBroadcast_reindexNat_naturality {B₁ B₂ : Type u} [Nonempty B₂] (r : B₂ ⟶ B₁)
+    (L R : Type u) {X Y : Type u} (f : X ⟶ Y) :
+    tupleSegmentMap L R ((reindexNat r).app X) ≫ innerBroadcast L B₂ R f =
+      innerBroadcast L B₁ R f ≫ tupleSegmentMap L R ((reindexNat r).app Y) :=
+  continuousWire_innerSegment_naturality r L R f
+    (innerBroadcast L B₁ R f) (innerBroadcast L B₂ R f)
+    (innerBroadcast_comp_index L B₁ R f) (innerBroadcast_comp_index L B₂ R f)
+
+/-- Reindexing an inner axis segment `A₁` along `r : A₂ ⟶ A₁` within a Cartesian axis tuple
+`L × A₁ × R` equals `reindexNat (tupleSegmentMap L R r)`. -/
+theorem axisSegmentBroadcast_reindexNat (L : Type u) {A₁ A₂ : Type u} (R : Type u)
+    (r : A₂ ⟶ A₁) (X : Type u) :
+    axisSegmentBroadcast L R ((reindexNat r).app X) =
+      (reindexNat (tupleSegmentMap L R r)).app X := by
+  ext t ⟨l, a, r'⟩
+  rfl
+
+/-- Specialization of `continuousWire_axisSegment_naturality` to `axisSegmentBroadcast` and
+`broadcast`. -/
+theorem axisSegmentBroadcast_reindexNat_naturality (L R : Type u) {A₁ A₂ : Type u} (r : A₂ ⟶ A₁)
+    {X Y : Type u} (f : X ⟶ Y) :
+    axisSegmentBroadcast L R ((reindexNat r).app X) ≫
+        axisSegmentBroadcast L R (broadcast A₂ f) =
+      axisSegmentBroadcast L R (broadcast A₁ f) ≫
+        axisSegmentBroadcast L R ((reindexNat r).app Y) := by
+  rw [axisSegmentBroadcast_reindexNat, axisSegmentBroadcast_reindexNat,
+    axisSegmentBroadcast_broadcast, axisSegmentBroadcast_broadcast]
+  exact continuousWire_axisSegment_naturality L R r f
+    (broadcast (L × A₁ × R) f) (broadcast (L × A₂ × R) f)
+    (broadcast_comp_index (L × A₁ × R) f) (broadcast_comp_index (L × A₂ × R) f)
+
+/-- Specialization of `continuousWire_natTrans_naturality` to `broadcast B`. -/
+theorem broadcast_natTrans_naturality {F G : Type u ⥤ Type u} (α : F ⟶ G) (B : Type u)
+    {X Y : Type u} (f : X ⟶ Y) :
+    broadcast B (α.app X) ≫ broadcast B (G.map f) =
+      broadcast B (F.map f) ≫ broadcast B (α.app Y) :=
+  continuousWire_natTrans_naturality α B f
+    (broadcast B (F.map f)) (broadcast B (G.map f))
+    (broadcast B (α.app X)) (broadcast B (α.app Y))
+    (broadcast_comp_index B (F.map f)) (broadcast_comp_index B (G.map f))
+    (broadcast_comp_index B (α.app X)) (broadcast_comp_index B (α.app Y))
+
+/-- Specialized continuous-wire naturality for `reindexNat r` under nested unary broadcasting
+along an outer axis `B : Type u`. -/
 theorem broadcast_reindexNat_naturality {A₁ A₂ : Type u} (r : A₁ ⟶ A₂) (B : Type u)
     {X Y : Type u} (f : X ⟶ Y) :
-    broadcast B ((reindexNat r).app X) ≫ innerBroadcast B A₁ f =
-      innerBroadcast B A₂ f ≫ broadcast B ((reindexNat r).app Y) :=
-  continuousWire_naturality (reindexNat r) B f
+    broadcast B ((reindexNat r).app X) ≫ nestedBroadcast B A₁ f =
+      nestedBroadcast B A₂ f ≫ broadcast B ((reindexNat r).app Y) :=
+  broadcast_natTrans_naturality (reindexNat r) B f
 
 /-- Real-tensor specialization of `broadcast_reindexNat_naturality`: batched reindexing commutes
-with inner-broadcasted scalar maps `f : ℝ ⟶ ℝ`. -/
+with nested-broadcasted scalar maps `f : ℝ ⟶ ℝ`. -/
 theorem broadcast_tensorReindex_naturality {A₁ A₂ : Type} (r : A₁ ⟶ A₂) (B : Type)
     (f : ℝ ⟶ ℝ) :
-    broadcast B (tensorReindex r) ≫ innerBroadcast B A₁ f =
-      innerBroadcast B A₂ f ≫ broadcast B (tensorReindex r) :=
+    broadcast B (tensorReindex r) ≫ nestedBroadcast B A₁ f =
+      nestedBroadcast B A₂ f ≫ broadcast B (tensorReindex r) :=
   broadcast_reindexNat_naturality r B f
 
 end ContinuousWireNaturality
@@ -802,6 +1217,15 @@ def sampleMatrix : RealTensor (Fin 3 × Fin 2) :=
 def sampleBatch : Fin 4 ⟶ RealTensor (Fin 3 × Fin 2) :=
   ↾fun b ↦ ↾fun p ↦ (b : ℝ) + (p.1 : ℝ) * 10 + (p.2 : ℝ)
 
+/-- Concrete Cartesian tuple `(l, t, r)` in `Fin 2 × (Fin 4 ⟶ ℝ) × Fin 3` for `innerBroadcast`.
+-/
+def sampleTuple : Fin 2 × (Fin 4 ⟶ ℝ) × Fin 3 :=
+  (1, ↾fun k : Fin 4 ↦ (k : ℝ) + 5, 2)
+
+/-- Concrete `(3 × 2)`-indexed Cartesian tuple `(Fin 3 × Fin 2) ⟶ (Fin 2 × ℝ × Fin 3)`. -/
+def sampleTupleTensor : (Fin 3 × Fin 2) ⟶ (Fin 2 × ℝ × Fin 3) :=
+  ↾fun p ↦ (1, (p.1 : ℝ) * 10 + (p.2 : ℝ) + 1, 2)
+
 /-- Index-pullback law `tensorReindex_comp_index` instantiated on `transposeMap`. -/
 theorem tensorReindex_transposeMap_comp_index (i : Fin 2) (j : Fin 3) :
     tensorReindex transposeMap ≫ (indexNat (i, j)).app ℝ = (indexNat (j, i)).app ℝ :=
@@ -831,26 +1255,71 @@ theorem broadcast_affineStep_transpose_sampleMatrix :
   change 2 * (((2 : ℕ) : ℝ) * 10 + ((1 : ℕ) : ℝ) + 1) + 1 = 45
   norm_cast
 
-/-- `continuousWire_naturality` instantiated on `reindexNat transposeMap`, batch axis `Fin 4`, and
-`affineStep`. -/
-theorem continuousWire_naturality_transposeMap :
-    broadcast (Fin 4) (tensorReindex transposeMap) ≫
-        innerBroadcast (Fin 4) (Fin 2 × Fin 3) affineStep =
-      innerBroadcast (Fin 4) (Fin 3 × Fin 2) affineStep ≫
-        broadcast (Fin 4) (tensorReindex transposeMap) :=
-  continuousWire_naturality (reindexNat transposeMap) (Fin 4) affineStep
+/-- Concrete evaluation of Cartesian tuple-segment `innerBroadcast` on `sampleTuple` at `k = 3`,
+showing the outer tuple wires `(1, 2)` are preserved while the broadcasted middle segment evaluates
+to `17`. -/
+theorem innerBroadcast_affineStep_sampleTuple :
+    (innerBroadcast (Fin 2) (Fin 4) (Fin 3) affineStep sampleTuple).1 = 1 ∧
+      (innerBroadcast (Fin 2) (Fin 4) (Fin 3) affineStep sampleTuple).2.1 3 = (17 : ℝ) ∧
+      (innerBroadcast (Fin 2) (Fin 4) (Fin 3) affineStep sampleTuple).2.2 = 2 := by
+  refine ⟨rfl, ?_, rfl⟩
+  change 2 * (((3 : ℕ) : ℝ) + 5) + 1 = (17 : ℝ)
+  norm_cast
 
-/-- Both sides of `continuousWire_naturality_transposeMap` agree on `sampleBatch` at batch `3` and
+/-- `continuousWire_naturality` instantiated on `reindexNat transposeMap`, Cartesian tuple context
+`Fin 2 × _ × Fin 3`, and `tupleBroadcast` of `affineStep`. -/
+theorem continuousWire_naturality_transposeMap :
+    (reindexNat transposeMap).app (Fin 2 × ℝ × Fin 3) ≫
+        tupleBroadcast (Fin 2 × Fin 3) (Fin 2) (Fin 3) affineStep =
+      tupleBroadcast (Fin 3 × Fin 2) (Fin 2) (Fin 3) affineStep ≫
+        (reindexNat transposeMap).app (Fin 2 × ℝ × Fin 3) :=
+  continuousWire_naturality transposeMap (Fin 2) (Fin 3) affineStep
+    (tupleBroadcast (Fin 3 × Fin 2) (Fin 2) (Fin 3) affineStep)
+    (tupleBroadcast (Fin 2 × Fin 3) (Fin 2) (Fin 3) affineStep)
+    (tupleBroadcast_comp_index (Fin 3 × Fin 2) (Fin 2) (Fin 3) affineStep)
+    (tupleBroadcast_comp_index (Fin 2 × Fin 3) (Fin 2) (Fin 3) affineStep)
+
+/-- Both sides of `continuousWire_naturality_transposeMap` agree on `sampleTupleTensor` at
+coordinate `(1, 2)`, preserving outer tuple coordinates `(1, 2)` and evaluating the middle entry to
+`45`. -/
+theorem continuousWire_naturality_sampleTuple_eval :
+    (indexNat (1, 2)).app (Fin 2 × ℝ × Fin 3)
+        (((reindexNat transposeMap).app (Fin 2 × ℝ × Fin 3) ≫
+          tupleBroadcast (Fin 2 × Fin 3) (Fin 2) (Fin 3) affineStep) sampleTupleTensor) =
+      (indexNat (1, 2)).app (Fin 2 × ℝ × Fin 3)
+        ((tupleBroadcast (Fin 3 × Fin 2) (Fin 2) (Fin 3) affineStep ≫
+          (reindexNat transposeMap).app (Fin 2 × ℝ × Fin 3)) sampleTupleTensor) ∧
+    (indexNat (1, 2)).app (Fin 2 × ℝ × Fin 3)
+        (((reindexNat transposeMap).app (Fin 2 × ℝ × Fin 3) ≫
+          tupleBroadcast (Fin 2 × Fin 3) (Fin 2) (Fin 3) affineStep) sampleTupleTensor) =
+      ((1 : Fin 2), (45 : ℝ), (2 : Fin 3)) := by
+  constructor
+  · have h := congr_arg (fun φ ↦ φ sampleTupleTensor) continuousWire_naturality_transposeMap
+    exact congr_arg ((indexNat (1, 2)).app (Fin 2 × ℝ × Fin 3)) h
+  · change ((1 : Fin 2), 2 * (((2 : ℕ) : ℝ) * 10 + ((1 : ℕ) : ℝ) + 1) + 1, (2 : Fin 3)) =
+      ((1 : Fin 2), (45 : ℝ), (2 : Fin 3))
+    norm_cast
+
+/-- `broadcast_reindexNat_naturality` instantiated on `transposeMap`, batch axis `Fin 4`, and
+`affineStep`. -/
+theorem broadcast_reindexNat_transposeMap :
+    broadcast (Fin 4) (tensorReindex transposeMap) ≫
+        nestedBroadcast (Fin 4) (Fin 2 × Fin 3) affineStep =
+      nestedBroadcast (Fin 4) (Fin 3 × Fin 2) affineStep ≫
+        broadcast (Fin 4) (tensorReindex transposeMap) :=
+  broadcast_reindexNat_naturality transposeMap (Fin 4) affineStep
+
+/-- Both sides of `broadcast_reindexNat_transposeMap` agree on `sampleBatch` at batch `3` and
 coordinate `(1, 2)`, evaluating to `49`. -/
 theorem continuousWire_naturality_sampleBatch_eval :
     (indexNat (1, 2)).app ℝ ((broadcast (Fin 4) (tensorReindex transposeMap) ≫
-        innerBroadcast (Fin 4) (Fin 2 × Fin 3) affineStep) sampleBatch 3) =
-      (indexNat (1, 2)).app ℝ ((innerBroadcast (Fin 4) (Fin 3 × Fin 2) affineStep ≫
+        nestedBroadcast (Fin 4) (Fin 2 × Fin 3) affineStep) sampleBatch 3) =
+      (indexNat (1, 2)).app ℝ ((nestedBroadcast (Fin 4) (Fin 3 × Fin 2) affineStep ≫
         broadcast (Fin 4) (tensorReindex transposeMap)) sampleBatch 3) ∧
     (indexNat (1, 2)).app ℝ ((broadcast (Fin 4) (tensorReindex transposeMap) ≫
-        innerBroadcast (Fin 4) (Fin 2 × Fin 3) affineStep) sampleBatch 3) = (49 : ℝ) := by
+        nestedBroadcast (Fin 4) (Fin 2 × Fin 3) affineStep) sampleBatch 3) = (49 : ℝ) := by
   constructor
-  · have h := ConcreteCategory.congr_hom continuousWire_naturality_transposeMap sampleBatch
+  · have h := ConcreteCategory.congr_hom broadcast_reindexNat_transposeMap sampleBatch
     exact congr_arg ((indexNat (1, 2)).app ℝ) (ConcreteCategory.congr_hom h 3)
   · change 2 * (((3 : ℕ) : ℝ) + ((2 : ℕ) : ℝ) * 10 + ((1 : ℕ) : ℝ)) + 1 = (49 : ℝ)
     norm_cast
@@ -858,7 +1327,7 @@ theorem continuousWire_naturality_sampleBatch_eval :
 /-- `broadcast_prod_comm` instantiated on `sampleMatrix` and `affineStep`. -/
 theorem broadcast_prod_comm_sampleMatrix :
     curryTensorEquiv (Fin 3) (Fin 2) ℝ (broadcast (Fin 3 × Fin 2) affineStep sampleMatrix) =
-      innerBroadcast (Fin 3) (Fin 2) affineStep
+      nestedBroadcast (Fin 3) (Fin 2) affineStep
         (curryTensorEquiv (Fin 3) (Fin 2) ℝ sampleMatrix) :=
   broadcast_prod_comm (Fin 3) (Fin 2) affineStep sampleMatrix
 

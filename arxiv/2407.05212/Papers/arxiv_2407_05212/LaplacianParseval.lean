@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Fritz Gesztesy, Michael M. H. Pang, and Jonathan Stanfill,
 "Logarithmic Refinements of a Power Weighted Hardy--Rellich-Type Inequality",
-arXiv:2407.05212 (v1, 2024-07-06 preprint), https://arxiv.org/abs/2407.05212v1.
+arXiv:2407.05212 (v1, 2024-07-06 preprint), https://arxiv.org/abs/2407.05212v2.
 Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -37,7 +37,7 @@ $\int_{B_n(0; R)} |x|^\gamma |(-\Delta f)(x)|^2\,d^n x$.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2407.05212v1`, Section 2):
+* `main.tex` (`arXiv:2407.05212v2`, Section 2):
   * `(2.9a)`: `Papers.arxiv_2407_05212.integral_mode_second_order_eq`,
     `Papers.arxiv_2407_05212.hasSum_integral_ball_laplacian_sq`.
 

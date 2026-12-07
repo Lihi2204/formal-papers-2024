@@ -19,20 +19,18 @@ public import Mathlib.LinearAlgebra.CrossProduct
 /-!
 # Multiplicative Arithmetic, Trigonometry, and Euclidean 3-Space
 
-Formalizes the multiplicative number system $\mathbb{R}_* = (0, \infty)$ as the canonical
-`PaperLib` carrier `NonNewtonianReal NonNewtonianReal.expGenerator`, its multiplicative
-arithmetic operations $(+_*, -_*, \cdot_*, /_*)$, multiplicative trigonometric functions, and
-multiplicative Euclidean 3-space $\mathbb{E}_*^3 = \mathbb{R}_*^3$ equipped with multiplicative
-inner product, multiplicative norm, multiplicative cross product, and multiplicative unit sphere
-$\mathbb{S}_*^2$.
+Formalizes the multiplicative number system $\mathbb{R}_* = (0, \infty)$ as the subtype
+`RStar := { x : ℝ // 0 < x }`, its multiplicative arithmetic operations $(+_*, -_*, \cdot_*, /_*)$,
+multiplicative trigonometric functions, and multiplicative Euclidean 3-space
+$\mathbb{E}_*^3 = \mathbb{R}_*^3$ equipped with multiplicative inner product, multiplicative norm,
+multiplicative cross product, and multiplicative unit sphere $\mathbb{S}_*^2$.
 
 ## Main declarations
 
-- `Papers.arxiv_2403_11282.RStar`: abbreviation for
-  `NonNewtonianReal NonNewtonianReal.expGenerator` ($\mathbb{R}_* = \{x : \mathbb{R} \mid 0 < x\}$).
+- `Papers.arxiv_2403_11282.RStar`: subtype `{ x : ℝ // 0 < x }` ($\mathbb{R}_*$).
 - `Papers.arxiv_2403_11282.RStar.addStar`, `RStar.mulStar`, `RStar.subStar`, `RStar.divStar`,
   `RStar.negStar`, `RStar.invStar`, `RStar.absStar`, `RStar.powStar`, `RStar.rpowStar`,
-  `RStar.sqrtStar`: multiplicative field and power operations backed by `NonNewtonianReal`.
+  `RStar.sqrtStar`: multiplicative field and power operations on `RStar`.
 - `Papers.arxiv_2403_11282.RStar.sinStar`, `RStar.cosStar`, `RStar.tanStar`, `RStar.cotStar`,
   `RStar.arccosStar`, `RStar.arctanStar`: multiplicative trigonometric and inverse trigonometric
   functions.

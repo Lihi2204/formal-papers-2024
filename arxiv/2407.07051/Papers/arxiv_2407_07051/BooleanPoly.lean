@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Radu Curticapean, Daniel Neuen, "Counting
-   Small Induced Subgraphs: Hardness via Fourier Analysis", arXiv:2407.07051,
+   Small Induced Subgraphs: Hardness via Fourier Analysis", arXiv:2407.07051v3,
    https://arxiv.org/abs/2407.07051. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import Mathlib.Tactic.Ring
 # Boolean Polynomial Representations and Algebraic Degree Bounds
 
 This module formalizes the Boolean-function polynomial theory (Section 2.3) and algebraic degree
-lower bounds (Section 4) of Curticapean and Neuen (`arXiv:2407.07051`), building directly on
+lower bounds (Section 4) of Curticapean and Neuen (`arXiv:2407.07051v3`), building directly on
 `CslibFrontier.Foundations.BooleanAnalysis.*`:
 
 * Multilinear polynomial expansion via `Cslib.BitString.subsetMobius` (`mobiusCoeff`,
@@ -436,7 +436,7 @@ theorem exists_mobiusCoeff_ne_zero_of_restrictFun [CommRing R] [Fintype ι] [Dec
 
 /-! ### Uncertainty Principle (`lem:uncertainty`) and Basis Change (`eq:poly-basis-change`) -/
 
-/-- **Lemma 2.1 (`lem:uncertainty`, Uncertainty Principle)**:
+/-- **Lemma 2.3 (`lem:uncertainty`, Uncertainty Principle)**:
 For every nonzero real Boolean function `f : (ι → Bool) → ℝ`,
 `|supp(f)| · |supp(f̂)| ≥ 2^|ι|`. Directly recalls
 `Cslib.BitString.two_pow_card_le_card_mul_card_fourierCoeff_ne_zero`. -/
@@ -591,7 +591,7 @@ theorem isBoolFunAut_mul {f : (ι → Bool) → R} {σ τ : Equiv.Perm ι} (hσ 
     _ = f (x ∘ σ) := hτ (x ∘ σ)
     _ = f x := hσ x
 
-/-- **Claim 4.5 (`claim:coefficients-equal-in-orbit`)**: For every `S ⊆ ι` and `σ ∈ Aut(f)`,
+/-- **Claim 4.9 (`claim:coefficients-equal-in-orbit`)**: For every `S ⊆ ι` and `σ ∈ Aut(f)`,
 `f↓(S^σ) = f↓(S)`. -/
 theorem mobiusCoeff_map_of_isBoolFunAut [CommRing R] [DecidableEq ι] {f : (ι → Bool) → R}
     {σ : Equiv.Perm ι} (hσ : IsBoolFunAut f σ) (S : Finset ι) :
@@ -633,7 +633,7 @@ theorem mem_autOrbit_iff [Fintype ι] [DecidableEq ι] {f : (ι → Bool) → R}
   classical
   simp [autOrbit]
 
-/-- **Claim 4.6 (`claim:p-divides-orbit-size`)**: If `f` is transitive on `|ι| = p^r` coordinates
+/-- **Claim 4.10 (`claim:p-divides-orbit-size`)**: If `f` is transitive on `|ι| = p^r` coordinates
 (`p` prime) and `∅ ⊂ S ⊂ univ`, then `p ∣ |S^{Aut(f)}|`. -/
 theorem prime_dvd_card_autOrbit [Fintype ι] [DecidableEq ι] {p r : ℕ} (hp : p.Prime)
     (hcard : Fintype.card ι = p ^ r) {f : (ι → Bool) → R} (htrans : IsTransitiveBoolFun f)
@@ -709,7 +709,7 @@ theorem prime_dvd_card_autOrbit [Fintype ι] [DecidableEq ι] {p r : ℕ} (hp : 
     exact hcop.dvd_of_dvd_mul_right this
   exact hndvd hdvd
 
-/-- **Lemma 4.4 (`lem:full-degree-prime-power`)**: Let `p` be prime, `|ι| = p^r`, and
+/-- **Lemma 4.8 (`lem:full-degree-prime-power`)**: Let `p` be prime, `|ι| = p^r`, and
 `f : (ι → Bool) → ZMod p` be transitive with `f(0) ≠ f(1)`. Then `f↓(univ) ≠ 0` and
 `deg_p(f) = |ι|`. -/
 theorem mobiusCoeff_univ_ne_zero_of_transitive_prime_pow [Fintype ι] [DecidableEq ι] {p r : ℕ}
@@ -915,7 +915,7 @@ theorem isFullySymmetricBoolFun_iff_weight [Fintype ι] {f : (ι → Bool) → R
     · intro i _; simp
     · intro j _; simp
 
-/-- **Theorem 4.7 (`thm:deg-fully-symmetric`, von zur Gathen–Roche 1997, Theorem 2.8)**:
+/-- **Theorem 4.16 (`thm:deg-fully-symmetric`, von zur Gathen–Roche 1997, Theorem 2.8)**:
 Every non-constant fully symmetric `{0,1}`-valued Boolean function `f : (ι → Bool) → ℝ` has
 `deg(f) ≥ p - 1` for every prime `p ≤ |ι| + 1`. -/
 theorem totalDegree_ge_prime_sub_one_of_fullySymmetric [Fintype ι]
@@ -1207,7 +1207,7 @@ theorem totalDegree_ge_prime_sub_one_of_fullySymmetric [Fintype ι]
 
 /-! ### Pointwise Product Convolution and Small-Image Relabeling Degree -/
 
-/-- **Pointwise product Möbius convolution** (backing Lemma 5.3,
+/-- **Pointwise product Möbius convolution** (backing Lemma 5.6,
 `lem:alternating-enumerator-intersection`):
 `(f · g)↓(S) = ∑_{T₁, T₂ ⊆ S, T₁ ∪ T₂ = S} f↓(T₁) · g↓(T₂)`. -/
 theorem mobiusCoeff_mul [CommRing R] [Finite ι] [DecidableEq ι] (f g : (ι → Bool) → R)
@@ -1258,7 +1258,7 @@ theorem mobiusCoeff_mul [CommRing R] [Finite ι] [DecidableEq ι] (f g : (ι →
   funext U
   exact (hsum_conv U).symm
 
-/-- **Small-image composition degree bound** (backing Claim 4.13, `claim:look-up-table`):
+/-- **Small-image composition degree bound** (backing Claim 4.27, `claim:look-up-table`):
 For any field `F`, `f : (ι → Bool) → F`, and `τ : F → F`,
 `deg_F(τ ∘ f) ≤ deg_F(f) · (|im(f)| - 1)`. -/
 theorem totalDegree_comp_le_mul_card_image_sub_one {F : Type*} [Field F] [DecidableEq F]

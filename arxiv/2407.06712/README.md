@@ -1,10 +1,12 @@
-# MDP Geometry, Normalization and Reward Balancing Solvers (`arXiv:2407.06712v1`)
+# MDP Geometry, Normalization and Reward Balancing Solvers (`arXiv:2407.06712v4`)
 
-Lean 4 formalization of the mathematical definitions, geometric characterizations, algorithms, convergence theorems, sample-complexity bounds, and algorithmic equivalences in *MDP Geometry, Normalization and Reward Balancing Solvers* (`arXiv:2407.06712v1`).
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical definitions, geometric characterizations, algorithms, convergence theorems, sample-complexity bounds, and algorithmic equivalences in *MDP Geometry, Normalization and Reward Balancing Solvers* (`arXiv:2407.06712v4`).
 
 ## Formalization Notes
 
-The notes below record statement discrepancies identified in the compiled LaTeX source of Arsenii Mustafin, Aleksei Pakharev, Alex Olshevsky, and Ioannis Ch. Paschalidis, *"MDP Geometry, Normalization and Reward Balancing Solvers"* (`arXiv:2407.06712v1`, `main.tex`), together with machine-checked counterexamples on canonical Markov Decision Process carriers in `Papers/arxiv-2407.06712/Errata.lean` and the corresponding amended theorems proved under standard Lean axioms.
+The notes below record statement discrepancies identified in the compiled LaTeX source of Arsenii Mustafin, Aleksei Pakharev, Alex Olshevsky, and Ioannis Ch. Paschalidis, *"MDP Geometry, Normalization and Reward Balancing Solvers"* (`arXiv:2407.06712v4`, `main.tex`), together with machine-checked counterexamples on canonical Markov Decision Process carriers in `Papers/arxiv-2407.06712/Errata.lean` and the corresponding amended theorems proved under standard Lean axioms.
 
 ---
 
@@ -53,14 +55,14 @@ The notes below record statement discrepancies identified in the compiled LaTeX 
 - **Title**: *MDP Geometry, Normalization and Reward Balancing Solvers*
 - **Author(s)**: Arsenii Mustafin, Aleksei Pakharev, Alex Olshevsky, Ioannis Ch. Paschalidis
 - **Copyright**: Copyright © 2025 Arsenii Mustafin, Aleksei Pakharev, Alex Olshevsky, Ioannis Ch. Paschalidis (`Proceedings of the 28th International Conference on Artificial Intelligence and Statistics (AISTATS) 2025, Mai Khao, Thailand. PMLR: Volume 258. Copyright 2025 by the author(s)`, retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2407.06712 (`arXiv:2407.06712v1`); AISTATS 2025 (PMLR Vol. 258) / arXiv `cs.LG`, `math.OC` (2025)
+- **Source**: https://arxiv.org/abs/2407.06712 (`arXiv:2407.06712v4`); AISTATS 2025 (PMLR Vol. 258) / arXiv `cs.LG`, `math.OC` (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Mathematical coverage**: Covers 100% of the mathematical definitions, lemmas, propositions, theorems, corollaries, and algorithmic analyses in Sections 2–4 and Appendices A–C of `arXiv:2407.06712v1` (`main.tex`; Section 5 contains concluding prose only).
+- **Mathematical coverage**: Covers 100% of the mathematical definitions, lemmas, propositions, theorems, corollaries, and algorithmic analyses in Sections 2–4 and Appendices A–C of `arXiv:2407.06712v4` (`main.tex`; Section 5 contains concluding prose only).
 - **Statement repairs**: Three compiled statement discrepancies (an omitted exponent $2$ on $r_{\max}$ in Proposition B.4 of Appendix B.4, an omitted $r_{\max}$ factor in the step-count logarithm and swapped $\tau$ vs. $1 - \tau$ confidence probability in Theorem 4.6, and an omitted minus sign in the Appendix C.3 action-filtering threshold) are documented with machine-checked counterexamples and sharp amended theorems in `## Formalization Notes` and `Papers/arxiv-2407.06712/Errata.lean`.
 - **Empirical boundary**: Appendix D (`main.tex`, lines 1222–1311) reports numerical simulation plots comparing RB-S, Value Iteration, and Q-learning on synthetic Random, Grid World, and Cycle/Ring MDPs and states no mathematical theorems.
 

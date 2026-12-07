@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2412.19503v4`: *A polynomial bosonic form of statistical configuration sums and the odd/even minimal excludant in integer partitions*
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *A polynomial bosonic form of statistical configuration sums and the odd/even minimal excludant in integer partitions*

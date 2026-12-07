@@ -316,8 +316,9 @@ theorem Instance.solutionPoints_finite [DecidableEq K] {D : Finset K} {Γ : Lang
 
 /-- `C.solutionPoints` is empty if and only if `C.solutions` is empty. -/
 theorem Instance.solutionPoints_eq_empty_iff [DecidableEq K] {D : Finset K} {Γ : Language D}
-    (C : Instance Γ) : C.solutionPoints = ∅ ↔ C.solutions = ∅ := by
-  simp [Instance.solutionPoints]
+    (C : Instance Γ) : C.solutionPoints = ∅ ↔ C.solutions = ∅ :=
+  (Set.image_eq_empty (f := fun (φ : Fin C.numVars → D) i ↦ (φ i : K))
+    (s := (C.solutions : Set (Fin C.numVars → D)))).trans Finset.coe_eq_empty
 
 /-- Definition 2.9 (`def:polymorph`, `main.tex:194–196`): an `m`-ary operation
 `f : (Fin m → D) → D` is a polymorphism of (preserves) a relation `R ⊆ D^k`, defined directly via
@@ -685,8 +686,8 @@ theorem Instance.eq_combinatorialIdeal_of_zeroLocus_eq {K : Type*} [Field K] [De
     (hdom : ∀ i : Fin C.numVars, domainPolynomial D i ∈ J)
     (hloc : zeroLocus K J = C.solutionPoints) :
     J = C.combinatorialIdeal := by
+  change J = MvPolynomial.vanishingIdeal K C.solutionPoints
   rw [← vanishingIdeal_zeroLocus_eq_of_domainPoly_mem (fun _ ↦ D) J hdom, hloc]
-  rfl
 
 /-- Weak Nullstellensatz for combinatorial ideals (`main.tex:314–325`): `1 ∈ I_C` if and only if
 `Sol(C) = ∅`. -/
@@ -719,13 +720,13 @@ theorem var_order_lex_and_degLex {n : ℕ} {i j : Fin n} (hij : i < j) :
 dividing `f = x y² - y³` by `G = {x y - 1, y² - 1}` admits both the nonzero remainder `x - y` and
 the zero remainder `0`. -/
 theorem example_nonunique_division :
-    let x : MvPolynomial (Fin 2) ℚ := X 0
-    let y : MvPolynomial (Fin 2) ℚ := X 1
-    let f : MvPolynomial (Fin 2) ℚ := x * y ^ 2 - y ^ 3
-    let G : Set (MvPolynomial (Fin 2) ℚ) := {x * y - 1, y ^ 2 - 1}
-    _root_.MonomialOrder.degLex.IsRemainder f G (x - y) ∧
-      _root_.MonomialOrder.degLex.IsRemainder f G 0 ∧
-      x - y ≠ 0 := by
+    _root_.MonomialOrder.degLex.IsRemainder
+        ((X 0 : MvPolynomial (Fin 2) ℚ) * X 1 ^ 2 - X 1 ^ 3)
+        {(X 0 : MvPolynomial (Fin 2) ℚ) * X 1 - 1, X 1 ^ 2 - 1} (X 0 - X 1) ∧
+      _root_.MonomialOrder.degLex.IsRemainder
+        ((X 0 : MvPolynomial (Fin 2) ℚ) * X 1 ^ 2 - X 1 ^ 3)
+        {(X 0 : MvPolynomial (Fin 2) ℚ) * X 1 - 1, X 1 ^ 2 - 1} 0 ∧
+      (X 0 - X 1 : MvPolynomial (Fin 2) ℚ) ≠ 0 := by
   classical
   let m := _root_.MonomialOrder.degLex (σ := Fin 2)
   let x : MvPolynomial (Fin 2) ℚ := X 0

@@ -1,5 +1,7 @@
 # Investigation of Triangle Counts in Graphs Evolved by Uniform Clustering Attachment
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of N. M. Markovich and M. Vaičiulis, *"Investigation of triangle counts in graphs evolved by uniform clustering attachment"* (`arXiv:2401.11548v1`).
 
 ## Formalization Notes
@@ -26,9 +28,9 @@ All references below are to `arXiv:2401.11548v1` (N. M. Markovich and M. Vaičiu
 ### 3. Proof of Lemma 4 (Eq. (21)): Missing Normalization Factor `1 / P(B_n)` in Conditional Expansion
 
 - **Source statement**: In the proof of Lemma 4, Eq. (21) expands `P(B_{n+k} | B_n)` as a sum of cylinder probabilities without dividing by `P(B_n)`.
-- **Note**: For `n = 1, k = 2` on `quadDiagGraph` (`K₄` minus one edge, `#Ṽ₁ = 4`, `#(Ẽ₁ ∩ E₁) = 5`), `P(B₁) = 5 / 6 ≠ 1`; the unnormalized sum in Eq. (21) evaluates to `103 / 189`, whereas the true conditional probability `P(B₃ | B₁)` equals `63 / 100`.
+- **Note**: For `n = 1, k = 2` on `quadDiagGraph` (`K₄` minus one edge, `#Ṽ₁ = 4`, `#(Ẽ₁ ∩ E₁) = 5`), `P(B₁) = 5 / 6 ≠ 1`; the unnormalized sum in Eq. (21) evaluates to `113 / 180`, whereas the true conditional probability `P(B₃ | B₁)` equals `63 / 100`.
 - **Formalized resolution & witness**:
-  - `ca_lem4_erratum_counterexample` (`TriangleBirthAsymptotics.lean`) verifies `rhsUnnorm = 103 / 189`, `condTrue = 63 / 100`, and `rhsUnnorm ≠ condTrue`.
+  - `ca_lem4_erratum_counterexample` (`TriangleBirthAsymptotics.lean`) verifies `rhsUnnorm = 113 / 180`, `condTrue = 63 / 100`, `P(B₃ | B₁) = condTrue` under `caTrajMeasure quadDiagGraph`, and `rhsUnnorm ≠ condTrue`.
   - The conclusion of Lemma 4 (`P(B_u ∩ B_v) ≤ P(B_u) P(B_v)` for all `1 ≤ u ≠ v`) holds unconditionally and is proved in `ca_lem4_pairwise_neg_corr` via the exact marginal recursion `caIterProb` (`BirthCorrelation.lean`).
 
 ### 4. Proof of Theorem 1 / Corollary 2 (Eq. (26)): Boundary Equality at `#Ṽ₁ = 3`
@@ -68,7 +70,6 @@ All declarations in this formalization are scoped inside `namespace Papers.arxiv
 
 ## Module Structure
 
-- [`Papers/arxiv_2401_11548.lean`](Papers/arxiv_2401_11548/): Root export module re-exporting all seven submodules.
 - [`ClusteringAttachment.lean`](Papers/arxiv_2401_11548/ClusteringAttachment.lean): Clustering attachment functions (`IsValidAttachmentFun`, `IsZeroAtZeroPosOnIoc`, `powerAttachmentFun`, `uniformAttachmentFun`), vertex triangle counts (`vertexTriangleCount`), active vertex and pair sets (`activeVertexFinset`, `caActiveVertices`, `caActiveCompleteEdges`, `caActiveEdges`), one-step attachment evolution (`caAppendStep`), and initial graph witnesses (`triangleInitialGraph`, `quadDiagGraph`, `twoTrianglesGraph`, `connectedTwoTrianglesGraph`).
 - [`TrajectoryMeasure.lean`](Papers/arxiv_2401_11548/TrajectoryMeasure.lean): Successive without-replacement sampling PMF (`successiveSamplePMF`), Markov transition kernel (`caTransitionKernel`), Ionescu–Tulcea trajectory measure (`caTrajMeasure`), and almost-sure feasibility and edge-count invariants.
 - [`StepProbability.lean`](Papers/arxiv_2401_11548/StepProbability.lean): Analytical properties of the conditional birth probability `caStepProb`, harmonic-series lower bound (`sum_caStepProb_gt_log`), series divergence (`not_summable_caStepProb`), and pairwise negatively correlated second Borel–Cantelli lemma (`measureReal_limsup_eq_one_of_pairwise_neg_corr`).

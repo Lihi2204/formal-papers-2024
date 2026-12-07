@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mudit Aggarwal, Manuj Mukherjee, "Improved
-   bounds on the interactive capacity via error pattern analysis", arXiv:2401.15355 (v1),
+   bounds on the interactive capacity via error pattern analysis", arXiv:2401.15355 (v2),
    https://arxiv.org/abs/2401.15355. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ Formalization of the worst-case failure probability limit for Algorithm 1
 $$C_{\mathrm{int}}(\varepsilon) \ge \frac{(1 - \varepsilon)^2}{2(2 - (1 - \varepsilon)^2)}$$
 (`Theorem \ref{th:strong}`), and the main interactive capacity lower bound
 $$C_{\mathrm{int}}(\varepsilon) \ge 0.104\, C_{\mathrm{Sh}}(\varepsilon) = 0.104(1 - \varepsilon)$$
-(`Theorem \ref{th:main}`) from Mudit Aggarwal and Manuj Mukherjee (`arXiv:2401.15355v1`,
+(`Theorem \ref{th:main}`) from Mudit Aggarwal and Manuj Mukherjee (`arXiv:2401.15355v2`,
 Sections 1, 2, 4.2, and 5).
 
 ## Main declarations
@@ -50,7 +50,7 @@ Sections 1, 2, 4.2, and 5).
 
 Corresponds to Sections `\label{sec:intro}`, `\label{sec:results}`, `\label{sec:prelim}`,
 `\label{sec:errorpattern}`, and `\label{sec:repeat}` of Mudit Aggarwal and Manuj Mukherjee,
-*Improved bounds on the interactive capacity via error pattern analysis* (`arXiv:2401.15355v1`):
+*Improved bounds on the interactive capacity via error pattern analysis* (`arXiv:2401.15355v2`):
 
 - Sections `\label{sec:intro}` and `\label{sec:results}`: `interactiveCapacity_ge_main`
   (`Theorem \ref{th:main}`), `interactiveCapacity_ge_strong` (`Theorem \ref{th:strong}`).

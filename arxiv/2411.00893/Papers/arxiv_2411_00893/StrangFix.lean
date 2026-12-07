@@ -21,15 +21,15 @@ standard Lean axioms.
 
 ## Main declarations
 
-* Image formation convolution associativity (`\eqref{eq:ToF measurements}`, `fig:BlkTRI`):
+* Image formation convolution associativity (Eq. (2.2), Figure 3):
   `irfKernel_apply`, `srfSignal_irfKernel_eq`.
-* Fourier decay and Strang–Fix Laplace–Fourier characterization (`\eqref{eq:Strang-Fix conditions}`,
-  `\eqref{eq:decay}`, `\eqref{eq:approxSF}`): `fourierSeriesCoeff_deriv_bound`,
+* Fourier decay and Strang–Fix Laplace–Fourier characterization (Eq. (3.2),
+  Eq. (3.7), Eq. (3.8)): `fourierSeriesCoeff_deriv_bound`,
   `fourierSeriesCoeff_tendsto_zero`, `laplaceTransform_fourier_eq`,
   `laplaceTransform_fourier_eq_and_bound`, `laplaceTransform_fourier_tendsto_zero`,
   `laplace_fourier_literal_bound_counterexample`, `laplace_fourier_literal_bound_false`,
   `satisfiesStrangFixLaplace_one_iff_fourier`.
-* Disproofs and sharp repairs of Lemma 1 (`lemma:moment decomposition`, `\eqref{eq:C formula}`):
+* Disproofs and sharp repairs of Lemma 3.2 (Eq. (3.9)):
   `lemma_moment_decomp_compact_support_false`, `lemma_moment_decomp_wmat_false`,
   `moment_matrix_eq_of_periodic_reprod`, `canonicalMomentMatrix`,
   `canonicalMomentMatrix_mul_eq_one`, `canonicalMomentMatrix_unique_of_eq`,
@@ -44,7 +44,7 @@ standard Lean axioms.
   `laplaceTransform_fourier_eq`, `laplaceTransform_fourier_eq_and_bound`,
   `laplaceTransform_fourier_tendsto_zero`, `laplace_fourier_literal_bound_counterexample`,
   `laplace_fourier_literal_bound_false`, `satisfiesStrangFixLaplace_one_iff_fourier`.
-* Section 3 Lemma 1 (`SBD.tex:372-421`): `lemma_moment_decomp_compact_support_false`,
+* Section 3 Lemma 3.2 (`SBD.tex:372-421`): `lemma_moment_decomp_compact_support_false`,
   `lemma_moment_decomp_wmat_false`, `moment_matrix_eq_of_periodic_reprod`,
   `canonicalMomentMatrix`, `canonicalMomentMatrix_mul_eq_one`,
   `canonicalMomentMatrix_unique_of_eq`, `canonicalMomentMatrix_reproduces`,
@@ -52,7 +52,7 @@ standard Lean axioms.
 
 ## Formalization Notes
 
-* `lemma:moment decomposition` (`SBD.tex:372-421`): compact support on `[0, τ)` fails exponential
+* Lemma 3.2 (`SBD.tex:372-421`): compact support on `[0, τ)` fails exponential
   reproduction (`lemma_moment_decomp_compact_support_false`); literal `(1/N) diag(φ̂)⁻¹ W_M^N`
   fails both the matrix equation and reproduction (`lemma_moment_decomp_wmat_false`); `μ` is
   non-unique for `M < N` (`lemma_moment_decomp_nonunique_of_lt`), with sharp repairs in
@@ -78,7 +78,7 @@ theorem irfKernel_apply (p ψ : ℝ → ℂ) (t : ℝ) :
   rw [irfKernel_def, MeasureTheory.convolution_def]
   simp [ContinuousLinearMap.mul_apply']
 
-/-- Convolution associativity (`\eqref{eq:ToF measurements}`, `fig:BlkTRI`):
+/-- Convolution associativity (Eq. (2.2), Figure 3):
 `srfSignal Γ τs (irfKernel p ψ) t = ∫ t', (∑ k, Γ k * p (t' - τs k)) * ψ (t - t')`. -/
 theorem srfSignal_irfKernel_eq {K : ℕ} (Γ : Fin K → ℂ) (τs : Fin K → ℝ)
     (p ψ : ℝ → ℂ) (t : ℝ)
@@ -122,7 +122,7 @@ private lemma fourierSeriesCoeff_eq_integral {τ : ℝ} (hτ : 0 < τ) (φ : ℝ
   rw [smul_eq_mul, mul_comm, fourier_coe_apply]
   congr 2; push_cast; ring
 
-/-- Fourier coefficient decay bound `\eqref{eq:decay}` via integration by parts on `[0, τ]`. -/
+/-- Fourier coefficient decay bound Eq. (3.7) via integration by parts on `[0, τ]`. -/
 theorem fourierSeriesCoeff_deriv_bound {τ : ℝ} (hτ : 0 < τ) (φ φ' : ℝ → ℂ) (B : ℝ)
     (hderiv : ∀ x ∈ Set.Icc 0 τ, HasDerivAt φ (φ' x) x)
     (hint : IntervalIntegrable φ' volume 0 τ)
@@ -156,7 +156,7 @@ theorem fourierSeriesCoeff_deriv_bound {τ : ℝ} (hτ : 0 < τ) (φ φ' : ℝ �
   rw [hfac]
   gcongr
 
-/-- Asymptotic decay of Fourier coefficients (`\eqref{eq:approxSF}`): for every `ε > 0`, all
+/-- Asymptotic decay of Fourier coefficients (Eq. (3.8)): for every `ε > 0`, all
 modes with `|m| > M` satisfy `‖fourierSeriesCoeff hτ φ m‖ < ε`. -/
 theorem fourierSeriesCoeff_tendsto_zero {τ : ℝ} (hτ : 0 < τ) (φ φ' : ℝ → ℂ) (B : ℝ)
     (hderiv : ∀ x ∈ Set.Icc 0 τ, HasDerivAt φ (φ' x) x)
@@ -251,7 +251,7 @@ theorem laplaceTransform_fourier_tendsto_zero {τ : ℝ} (hτ : 0 < τ) (φ φ' 
   exact (mul_lt_mul_of_pos_left (hlt m hm) hτ).trans_eq (mul_div_cancel₀ ε hτ.ne')
 
 /-- Characterization of the `H = 1` generalized Strang–Fix Laplace condition
-`\eqref{eq:Strang-Fix conditions}` (`SBD.tex:287-291`) in terms of `fourierSeriesCoeff` when `φ`
+Eq. (3.2) (`SBD.tex:287-291`) in terms of `fourierSeriesCoeff` when `φ`
 is supported in `Set.Icc 0 τ`, `τ = N * T`, and `ν m = 2π i m / τ`. -/
 theorem satisfiesStrangFixLaplace_one_iff_fourier {τ : ℝ} (hτ : 0 < τ) {N M : ℕ}
     (hN : 0 < N) {T : ℝ} (hT : 0 < T) (hτ_eq : τ = (N : ℝ) * T)
@@ -290,7 +290,7 @@ theorem satisfiesStrangFixLaplace_one_iff_fourier {τ : ℝ} (hτ : 0 < τ) {N M
     · rw [hshift m l, laplaceTransform_fourier_eq hτ φ hsupp ((m.val : ℤ) + l * (N : ℤ)),
         hzero l hl, mul_zero]
 
-/-! ### 3. Root-of-unity helpers and Lemma 1 disproofs -/
+/-! ### 3. Root-of-unity helpers and Lemma 3.2 disproofs -/
 
 private lemma xi_add (N : ℕ) (a b : ℤ) : xi N (a + b) = xi N a * xi N b := by
   rw [xi_def, xi_def, xi_def, ← Complex.exp_add]; congr 1; push_cast; ring
@@ -720,8 +720,8 @@ private lemma witnessPhi4_spec (hτ : (0 : ℝ) < 4) :
     simp
   exact ⟨hc1, him, hper, hcoeff, hne, halias, hsum⟩
 
-/-- Disproof of the compact-support formulation of Lemma 1 (`lemma:moment decomposition`,
-`SBD.tex:372-377`): no kernel supported in `[0, τ)` satisfies `HasFiniteExpReprod φ T τ ν μ`. -/
+/-- Disproof of the compact-support formulation of Lemma 3.2 (`SBD.tex:372-377`):
+no kernel supported in `[0, τ)` satisfies `HasFiniteExpReprod φ T τ ν μ`. -/
 theorem lemma_moment_decomp_compact_support_false {N M : ℕ} (hN : 0 < N) (hM : 0 < M)
     {T τ : ℝ} (hT : 0 < T) (hτ : τ = (N : ℝ) * T)
     (φ : ℝ → ℂ) (hsupp : ∀ t ∉ Set.Ico 0 τ, φ t = 0)
@@ -743,7 +743,7 @@ theorem lemma_moment_decomp_compact_support_false {N M : ℕ} (hN : 0 < N) (hM :
   rw [hrhs] at heq
   exact Complex.exp_ne_zero _ heq
 
-/-- Disproof of the literal formula `(1 / N) * diag(φ̂)⁻¹ * W_M^N` in `\eqref{eq:C formula}`
+/-- Disproof of the literal formula `(1 / N) * diag(φ̂)⁻¹ * W_M^N` in Eq. (3.9)
 (`SBD.tex:381`): on `N = 4, M = 2, T = 1, τ = 4` and the real-valued `C¹` periodic kernel
 `φ t = 2 + cos(2π t / 4)`, `U_lit` fails both `U_lit * V_4^2 * diag(d) = 4⁻¹ • 1` and
 `HasFiniteExpReprod`. -/
@@ -832,7 +832,7 @@ theorem lemma_moment_decomp_wmat_false :
     norm_num at heq
   exact ⟨hc1, him, hper, hne, halias, hmat_ne, hnot_rep⟩
 
-/-! ### 4. Sharp repairs of Lemma 1 and canonical moment matrix -/
+/-! ### 4. Sharp repairs of Lemma 3.2 and canonical moment matrix -/
 
 private lemma integral_exp_fourier_diff {τ : ℝ} (hτ : 0 < τ) (k : ℤ) :
     ∫ t in (0 : ℝ)..τ,
@@ -862,7 +862,7 @@ private lemma integral_exp_fourier_diff {τ : ℝ} (hτ : 0 < τ) (k : ℤ) :
       Complex.exp_int_mul_two_pi_mul_I]
     simp
 
-/-- Sharp repair A of Lemma 1 (`\eqref{eq:moment relation}`): if `φ` is continuous and `τ`-periodic
+/-- Sharp repair A of Lemma 3.2 (Eq. (3.12)): if `φ` is continuous and `τ`-periodic
 (`τ = N * T`) and `μ` satisfies `HasFiniteExpReprod φ T τ ν μ` for `ν m = 2π i m / N`, then
 `μ * V_N^M * diag(φ̂) = N⁻¹ • 1`. -/
 theorem moment_matrix_eq_of_periodic_reprod {τ : ℝ} (hτ : 0 < τ) {N M : ℕ}
@@ -972,7 +972,7 @@ theorem moment_matrix_eq_of_periodic_reprod {τ : ℝ} (hτ : 0 < τ) {N M : ℕ
 
 /-- Corrected canonical moment matrix
 $\mathbf{U} = \frac{1}{N} \mathrm{diag}(\breve{\varphi})^{-1} (\mathbf{W}_N^M)^{\top}$
-repairing `\eqref{eq:C formula}` (`SBD.tex:381`). -/
+repairing Eq. (3.9) (`SBD.tex:381`). -/
 noncomputable def canonicalMomentMatrix {τ : ℝ} (hτ : 0 < τ) (N M : ℕ) (φ : ℝ → ℂ) :
     Matrix (Fin M) (Fin N) ℂ :=
   ((N : ℂ)⁻¹) •
@@ -1245,7 +1245,7 @@ theorem lemma_moment_decomp_nonunique_of_lt :
             dsimp only [μ₂]; simp only [Matrix.add_apply, Matrix.of_apply]; ring
   exact ⟨witnessPhi4, ν, μ₁, μ₂, hc1, him, hper, hν, hcoeff_ne, halias, hsum, hne, hrep1, hrep2⟩
 
-/-- Non-vacuity witness for the repaired Lemma 1 hypotheses with `M = 2, N = 4, T = 1, τ = 4`
+/-- Non-vacuity witness for the repaired Lemma 3.2 hypotheses with `M = 2, N = 4, T = 1, τ = 4`
 and the real-valued `C¹` periodic kernel `φ t = 2 + cos(2π t / 4)`. -/
 theorem strangFix_lemma1_nonvacuous :
     let hτ : (0 : ℝ) < 4 := by norm_num

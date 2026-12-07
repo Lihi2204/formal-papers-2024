@@ -1,5 +1,7 @@
 # A Combinatorial Proof of Cramer's Rule (`arXiv:2408.10282`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of Doron Zeilberger, *"A combinatorial proof of Cramer's Rule"*, `arXiv:2408.10282` (submitted `2024-08-18`, `main.tex`).
 
 ## Formalization Notes
@@ -11,7 +13,7 @@ None; see `## Formalization Notes`.
 - **Title**: *A combinatorial proof of Cramer's Rule*
 - **Author(s)**: Doron Zeilberger (Department of Mathematics, Rutgers University)
 - **Copyright**: Copyright © 2024 Doron Zeilberger (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2408.10282 (`arXiv:2408.10282`, submitted `2024-08-18`, `main.tex`); arXiv `math.CO` (2024)
+- **Source**: https://arxiv.org/abs/2408.10282 (`arXiv:2408.10282v2`, submitted `2024-08-18`, `main.tex`); arXiv `math.CO` (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2408_10282.lean`, `Papers/arxiv_2408_10282/Defs.lean`, `Papers/arxiv_2408_10282/CramerProof.lean`) and companion documentation (`README.md`) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original author or copyright holder is implied.

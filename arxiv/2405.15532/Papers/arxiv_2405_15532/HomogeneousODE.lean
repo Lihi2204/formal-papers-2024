@@ -572,7 +572,7 @@ private lemma wkpConst_sub_eq {𝒰 : Opens (EuclideanSpace ℝ (Fin 2))}
     with x hx ha hb hab
   rw [hx, Pi.sub_apply, ha, hb, hab]
 
-private lemma exists_wkpConst_nonneg_h2_lt {𝒰 : Opens (EuclideanSpace ℝ (Fin 2))}
+private lemma exists_wkpConst_nonneg_l2_lt {𝒰 : Opens (EuclideanSpace ℝ (Fin 2))}
     (h𝒰 : IsSmoothConnectedDomain (𝒰 : Set (EuclideanSpace ℝ (Fin 2))))
     {m : ℕ} (y₀ eqPt : Fin m → ℝ) {δ : ℝ} (hδ : 0 < δ) (hy₀_nn : ∀ i : Fin m, 0 ≤ y₀ i)
     (hsum : ∑ i : Fin m, |y₀ i - eqPt i| =
@@ -580,7 +580,7 @@ private lemma exists_wkpConst_nonneg_h2_lt {𝒰 : Opens (EuclideanSpace ℝ (Fi
     let ψ₀ : Fin m → Wkp volume 𝒰 2 2 := fun i ↦ wkpConst h𝒰.isBounded 2 (y₀ i)
     (∀ i : Fin m, 0 ≤ᵐ[volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))]
       (Wkp.value 2 (ψ₀ i) : EuclideanSpace ℝ (Fin 2) → ℝ)) ∧
-    h2EquilibriumDist 𝒰 h𝒰.isBounded m ψ₀ eqPt < δ := by
+    l2EquilibriumDist 𝒰 h𝒰.isBounded m (fun i ↦ Wkp.value 2 (ψ₀ i)) eqPt < δ := by
   let _ : IsFiniteMeasure (volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))) :=
     isFiniteMeasure_restrict_of_isBounded h𝒰.isBounded
   let μ := volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))
@@ -589,21 +589,28 @@ private lemma exists_wkpConst_nonneg_h2_lt {𝒰 : Opens (EuclideanSpace ℝ (Fi
   refine ⟨fun i ↦ (wkpConst_value_ae h𝒰.isBounded 2 (y₀ i)).mono fun _ hx ↦ by
       rw [hx]; exact hy₀_nn i, ?_⟩
   have hterm : ∀ i : Fin m,
-      ‖wkpConst h𝒰.isBounded 2 (y₀ i) - wkpConst h𝒰.isBounded 2 (eqPt i)‖ =
+      ‖Wkp.value 2 (wkpConst h𝒰.isBounded 2 (y₀ i)) - Lp.const 2 μ (eqPt i)‖ =
         Real.sqrt (volume.real (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))) * |y₀ i - eqPt i| := fun i ↦ by
-    have hval : Wkp.value 2 (wkpConst h𝒰.isBounded 2 (y₀ i - eqPt i)) =
-        Lp.const 2 μ (y₀ i - eqPt i) :=
-      Lp.ext ((wkpConst_value_ae h𝒰.isBounded 2 _).trans (Lp.coeFn_const 2 μ _).symm)
-    rw [wkpConst_sub_eq, norm_wkpConst_eq, hval, norm_lpConst_two_eq h𝒰 (y₀ i - eqPt i)]
-  have hle : h2EquilibriumDist 𝒰 h𝒰.isBounded m (fun i ↦ wkpConst h𝒰.isBounded 2 (y₀ i)) eqPt ≤
+    have hval : Wkp.value 2 (wkpConst h𝒰.isBounded 2 (y₀ i)) - Lp.const 2 μ (eqPt i) =
+        Lp.const 2 μ (y₀ i - eqPt i) := by
+      refine Lp.ext ?_
+      filter_upwards [Lp.coeFn_sub (Wkp.value 2 (wkpConst h𝒰.isBounded 2 (y₀ i)))
+          (Lp.const 2 μ (eqPt i)), wkpConst_value_ae h𝒰.isBounded 2 (y₀ i),
+        Lp.coeFn_const 2 μ (eqPt i), Lp.coeFn_const 2 μ (y₀ i - eqPt i)]
+        with x hsub hw he hye
+      rw [hsub, Pi.sub_apply, hw, he, hye]; rfl
+    rw [hval, norm_lpConst_two_eq h𝒰 (y₀ i - eqPt i)]
+  have hle : l2EquilibriumDist 𝒰 h𝒰.isBounded m
+        (fun i ↦ Wkp.value 2 (wkpConst h𝒰.isBounded 2 (y₀ i))) eqPt ≤
       Real.sqrt (volume.real (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))) *
         ∑ i : Fin m, |y₀ i - eqPt i| := by
-    rw [h2EquilibriumDist_def,
+    rw [l2EquilibriumDist_def,
       Real.sqrt_le_left (mul_nonneg hsqrt_pos.le (Finset.sum_nonneg fun _ _ ↦ abs_nonneg _)),
       Finset.mul_sum]
     exact (Finset.sum_congr rfl fun i _ ↦ by rw [hterm i]).trans_le
       (Finset.sum_sq_le_sq_sum_of_nonneg fun i _ ↦ mul_nonneg hsqrt_pos.le (abs_nonneg _))
-  calc h2EquilibriumDist 𝒰 h𝒰.isBounded m (fun i ↦ wkpConst h𝒰.isBounded 2 (y₀ i)) eqPt
+  calc l2EquilibriumDist 𝒰 h𝒰.isBounded m
+        (fun i ↦ Wkp.value 2 (wkpConst h𝒰.isBounded 2 (y₀ i))) eqPt
       ≤ Real.sqrt (volume.real (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))) *
           ∑ i : Fin m, |y₀ i - eqPt i| := hle
     _ = δ / 2 := by rw [hsum]; field_simp [hsqrt_pos.ne']
@@ -704,7 +711,7 @@ theorem not_isLyapunovStableL2_of_escape
   obtain ⟨δ, hδ_pos, hδ_spec⟩ := isLyapunovStableL2_iff.mp hstab ε₀ (mul_pos hsqrt hδS)
   let η : ℝ := δ / (2 * Real.sqrt (volume.real (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))))
   have hη_pos : 0 < η := div_pos hδ_pos (by positivity)
-  obtain ⟨hψ₀_nn, hψ₀_dist⟩ := exists_wkpConst_nonneg_h2_lt h𝒰 (y₀ η) eqPt hδ_pos
+  obtain ⟨hψ₀_nn, hψ₀_dist⟩ := exists_wkpConst_nonneg_l2_lt h𝒰 (y₀ η) eqPt hδ_pos
     (hy₀_nn η hη_pos) (hy₀_sum η hη_pos)
   obtain ⟨y, hy0, hy_cont, hF_cont, hy_nn, hy_deriv⟩ := hODE (y₀ η) (hy₀_nn η hη_pos)
   have hl2_lt := hδ_spec _ (fun i t ↦ W1p.const (y t i)) hψ₀_nn hψ₀_dist

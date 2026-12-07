@@ -1,14 +1,16 @@
 # Convergence of the Immersed Interface Method in Linear Elasticity
 
-Lean 4 formalization of Sabia Asghar, Qiyao Peng, Etelvina Javierre, and Fred J. Vermolen, *"Convergence of the Immersed Interface Method in Linear Elasticity"* (`arXiv:2410.10436`, DOI: `10.1007/s44007-026-00211-2`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Sabia Asghar, Qiyao Peng, Etelvina Javierre, and Fred J. Vermolen, *"Convergence of the Immersed Interface Method in Linear Elasticity"* (`arXiv:2410.10436v2`, DOI: `10.1007/s44007-026-00211-2`).
 
 ## Formalization Notes
 
-The notes below record two mathematical discrepancies in the compiled source text `sn-article.tex` (*Convergence of the Immersed Interface Method in Linear Elasticity*, Sabia Asghar, Qiyao Peng, Etelvina Javierre, and Fred J. Vermolen, `arXiv:2410.10436`, DOI: `10.1007/s44007-026-00211-2`) identified during Lean 4 formalization, together with their formal counterexamples and repairs in [`Papers/arxiv_2410_10436/ErrataAndWitnesses.lean`](Papers/arxiv_2410_10436/ErrataAndWitnesses.lean).
+The notes below record two mathematical discrepancies in the compiled source text `sn-article.tex` (*Convergence of the Immersed Interface Method in Linear Elasticity*, Sabia Asghar, Qiyao Peng, Etelvina Javierre, and Fred J. Vermolen, `arXiv:2410.10436v2`, DOI: `10.1007/s44007-026-00211-2`) identified during Lean 4 formalization, together with their formal counterexamples and repairs in [`Papers/arxiv_2410_10436/ErrataAndWitnesses.lean`](Papers/arxiv_2410_10436/ErrataAndWitnesses.lean).
 
-### 1. Factor of 2 in the 3D Kelvin Fundamental Solution (Eq. (10), line 170)
+### 1. Factor of 2 in the 3D Kelvin Fundamental Solution (Eq. (1), line 170)
 
-- **Source location**: Section 2.2, Equation (10) (`sn-article.tex`, line 170).
+- **Source location**: Section 2.2, Equation (1) (`sn-article.tex`, line 170).
 - **Compiled statement**: For $d = 3$, the Green's tensor for $-\nabla \cdot \boldsymbol{\sigma}(\mathbf{u}) = \mathbf{F}\,\delta(\mathbf{x} - \mathbf{x}')$ is written with leading prefactor
   $$\frac{1 + \nu}{16\pi E(1 - \nu)}$$
   in front of $\frac{3 - 4\nu}{\|\mathbf{x} - \mathbf{x}'\|}\mathbf{I}_3 + \frac{(\mathbf{x} - \mathbf{x}') \otimes (\mathbf{x} - \mathbf{x}')}{\|\mathbf{x} - \mathbf{x}'\|^3}$.
@@ -34,8 +36,8 @@ The notes below record two mathematical discrepancies in the compiled source tex
 
 - **Title**: *Convergence of the Immersed Interface Method in Linear Elasticity*
 - **Author(s)**: Sabia Asghar, Qiyao Peng, Etelvina Javierre, Fred J. Vermolen
-- **Copyright**: Copyright © 2026 Sabia Asghar, Qiyao Peng, Etelvina Javierre, Fred J. Vermolen (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.10436 (`arXiv:2410.10436`); DOI: https://doi.org/10.1007/s44007-026-00211-2
+- **Copyright**: Copyright © 2024–2026 Sabia Asghar, Qiyao Peng, Etelvina Javierre, Fred J. Vermolen (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2410.10436 (`arXiv:2410.10436v2`, submitted 2024-10-14, revised 2026-03-12); DOI: https://doi.org/10.1007/s44007-026-00211-2
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -49,7 +51,7 @@ Two minor discrepancies identified in the source text are documented in `## Form
 ## Module Map
 
 - [`Papers/arxiv_2410_10436/`](Papers/arxiv_2410_10436/): Directory containing all formalization modules.
-- [`Papers/arxiv_2410_10436/Defs.lean`](Papers/arxiv_2410_10436/Defs.lean): Linear elasticity definitions (Section 2): Lamé parameters (`lameMu`, `lameLambda`), positivity/ellipticity inequalities for $E > 0$ and $-1 < \nu < 1/2$, linearized strain (`pointwiseStrain`), isotropic Hooke stress (`hookeStressENu`, `hookeStressLame`), Navier–Lamé differential operator (`navierLameOp`), 2D and 3D Kelvin fundamental solutions (`kelvinGreenTensor`), and the literal 3D tensor (`paperGreenTensor`) from Equation (10).
+- [`Papers/arxiv_2410_10436/Defs.lean`](Papers/arxiv_2410_10436/Defs.lean): Linear elasticity definitions (Section 2): Lamé parameters (`lameMu`, `lameLambda`), positivity/ellipticity inequalities for $E > 0$ and $-1 < \nu < 1/2$, linearized strain (`pointwiseStrain`), isotropic Hooke stress (`hookeStressENu`, `hookeStressLame`), Navier–Lamé differential operator (`navierLameOp`), 2D and 3D Kelvin fundamental solutions (`kelvinGreenTensor`), and the literal 3D tensor (`paperGreenTensor`) from Equation (1).
 - [`Papers/arxiv_2410_10436/FreeSpacePotentials.lean`](Papers/arxiv_2410_10436/FreeSpacePotentials.lean): Off-interface smoothness and uniform derivative bounds of `kelvinGreenTensor` and `paperGreenTensor`, continuous and discrete singular potentials `uStar` and `uStarH` (Section 2.2), the off-interface subdomain `omegaDelta` ($\Omega_\delta$), and $C^1$ regularity on $\Gamma^c$.
 - [`Papers/arxiv_2410_10436/PolygonQuadrature.lean`](Papers/arxiv_2410_10436/PolygonQuadrature.lean): 2D closed polygonal curve geometry, 1-dimensional Euclidean Hausdorff measure on segments, and sharp $\mathcal{O}(h^2)$ composite midpoint quadrature (Lemma 2 in 2D).
 - [`Papers/arxiv_2410_10436/TriangleQuadrature.lean`](Papers/arxiv_2410_10436/TriangleQuadrature.lean): 3D triangulated surface geometry, 2-dimensional Euclidean Hausdorff measure on triangles via the area formula, barycentric cancellation, and sharp $\mathcal{O}(h^2)$ composite centroid quadrature (Lemma 2 in 3D).

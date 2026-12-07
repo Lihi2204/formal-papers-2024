@@ -26,7 +26,7 @@ import TauCeti.Probability.RandomMeasure.LaplaceFunctional
 Formalization of the canonical `K`-class arrival model, merged chronological arrival events,
 hindsight optimality via discrete summation by parts, the cone exit stopping time `S > 0`, and the
 multi-class `β`-LT policy definition from Section 3 of Banerjee, Erera, and Toriello
-(`arXiv:2403.11443v1`, `_main.tex` lines 449–476, using the repaired upper threshold index
+(`arXiv:2403.11443v2`, `_main.tex` lines 449–476, using the repaired upper threshold index
 `β_{K - 1}` from `Errata.erratum_line471_repaired`) for `K > 2` customer classes under standard
 Lean axioms.
 
@@ -49,7 +49,7 @@ Lean axioms.
 
 ## Source correspondence
 
-- `_main.tex` (`arXiv:2403.11443v1`, Section 3, lines 449–476).
+- `_main.tex` (`arXiv:2403.11443v2`, Section 3, lines 449–476).
 
 ## Formalization notes
 

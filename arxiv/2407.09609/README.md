@@ -1,5 +1,7 @@
 # Approximation and Composition of Functions in Quantized Tensor Trains via Orthogonal Polynomial Expansions (`arXiv:2407.09609v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `arXiv:2407.09609v3` (*Approximation and composition of functions in quantized tensor trains via orthogonal polynomial expansions*; published in *Linear Algebra and its Applications* 752 (2027) 278–307) by Juan José Rodríguez-Aldavero, Paula García-Molina, Luca Tagliacozzo, and Juan José García-Ripoll.
 
 ## Source & Attribution

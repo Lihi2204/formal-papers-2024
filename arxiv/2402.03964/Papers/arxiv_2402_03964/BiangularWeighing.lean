@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ajeet Kumar, Subhamoy Maitra, Somjit Roy,
-   "Almost Perfect Mutually Unbiased Bases that are Sparse", arXiv:2402.03964 (v1),
-   https://arxiv.org/abs/2402.03964v1. Original paper copyright (c) 2024 the author(s), licensed
+   "Almost Perfect Mutually Unbiased Bases that are Sparse", arXiv:2402.03964 (v2),
+   https://arxiv.org/abs/2402.03964v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,7 +18,7 @@ Formalizes cross-basis Parseval identities, orthogonality-fraction bounds motiva
 Mutually Unbiased Bases, exact bi-angular inner-product counts per basis vector and across full
 APMUB/APRMUB families, rationality of $\beta^2$, exact two-valued overlap sets $\Delta$, and the
 equivalence between Almost Perfect MUBs and Mutually Unbiased Weighing Matrices (MUWMs/MURWMs),
-corresponding to Section 4.1 and Section 4.1.1 of `arXiv:2402.03964v1` under standard Lean axioms.
+corresponding to Section 4.1 and Section 4.1.1 of `arXiv:2402.03964v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ corresponding to Section 4.1 and Section 4.1.1 of `arXiv:2402.03964v1` under sta
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2402.03964v1`):
+- `main.tex` (`arXiv:2402.03964v2`):
   - Section 4.1, Equation (2) (lines 415–425): `sum_norm_sq_complexRowInner_eq_one`,
     `sum_sum_norm_sq_complexRowInner_eq_card`, `nonorthogonality_count_bounds`,
     `orthogonality_fraction_bounds`.

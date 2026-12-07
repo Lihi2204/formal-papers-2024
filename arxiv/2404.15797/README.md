@@ -1,7 +1,9 @@
 # Optimal Experimental Design for Large-Scale Inverse Problems via Multi-PDE-constrained Optimization (`arXiv:2404.15797`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 **Authors**: Andrea Petrocchi, Matthias K. Scharrer, Franz Pichler, and Stefan Volkwein
-**Source**: [`arXiv:2404.15797`](https://arxiv.org/abs/2404.15797) (`main.tex`, 2024-04-24)
+**Source**: [`arXiv:2404.15797v1`](https://arxiv.org/abs/2404.15797) (`main.tex`, 2024-04-24)
 **Entry point**: `Papers.arxiv_2404_15797` ([`Papers/arxiv-2404.15797.lean`](Papers/arxiv_2404_15797/))
 **Dependencies**: `Mathlib`, `TauCeti`, `PaperLib` (`PaperLib.Analysis.Matrix.{LogDet,LoewnerOrder,RayleighBound}`, `PaperLib.NumericalAnalysis.Approximation.Trapezoidal`, `PaperLib.Optimization.Conic.SymmFrobenius`, `PaperLib.Statistics.OptimalDesign.Basic`)
 

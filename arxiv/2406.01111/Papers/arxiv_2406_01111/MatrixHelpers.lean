@@ -20,7 +20,7 @@ and polynomial-versus-exponential decay estimates used throughout Section 3.1 of
 `arXiv:2406.01111v1`.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 

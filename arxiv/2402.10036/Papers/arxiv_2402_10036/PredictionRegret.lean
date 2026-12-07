@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anastasios Tsiamis, Aren Karapetyan,
    Yueshan Li, Efe C. Balta, John Lygeros, "Predictive Linear Online Tracking for Unknown
-   Targets", arXiv:2402.10036 (v1), https://arxiv.org/abs/2402.10036. Original paper copyright
+   Targets", arXiv:2402.10036 (v3), https://arxiv.org/abs/2402.10036. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 import TauCeti.Analysis.Matrix.L2OpNorm
 
 /-!
-# RLS Prediction Regret Guarantees (`arXiv:2402.10036v1`, Section 4 & Appendix D)
+# RLS Prediction Regret Guarantees (`arXiv:2402.10036v3`, Section 4 & Appendix D)
 
 Recursive Least Squares (RLS) dynamic regret guarantees for one-step (Algorithm 3, Appendix D.1)
 and $k$-step ahead (Algorithm 1, Section 4 & Appendix D.2–D.3) autoregressive prediction:
@@ -29,7 +29,7 @@ weighted Frobenius norm and metric projection API, Lemmas D.2–D.5, Theorem D.1
 
 ## Source correspondence
 
-- `arXiv:2402.10036v1`, Section 4 (`sections/regret_analysis.tex`) and Appendix D
+- `arXiv:2402.10036v3`, Section 4 (`sections/regret_analysis.tex`) and Appendix D
   (`sections/appendices/proofs.tex`): `\label{alg:Matrix_RLS}`,
   `\eqref{app_eq:one_learner_bound_k_steps_ahead}`, `\label{thm:ar_prediction_regret}`.
 

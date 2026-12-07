@@ -12,26 +12,29 @@ module
 -/
 
 public import Papers.arxiv_2402_10319.MittagLefflerCalculus
+public import Papers.arxiv_2402_10319.PsiLaplaceComplex
 
 /-!
 # $\psi$-Caputo Blood Alcohol Concentration Model and Analytical Solution
 
 Formalizes Section 3.1 of Wanassi and Torres (`arXiv:2402.10319v1`):
 
-- The $\psi$-Caputo blood alcohol fractional differential system `\eqref{PL}` on both
+- The $\psi$-Caputo blood alcohol fractional differential system Eq. (9) on both
   half-lines (`IsBloodAlcoholSolution`) and compact intervals (`IsBloodAlcoholSolutionOn`).
-- The explicit analytical solution formulas `\eqref{Eq1}` (`stomachAlcohol`) and `\eqref{Eq2}`
+- The explicit analytical solution formulas Eq. (10) (`stomachAlcohol`) and Eq. (11)
   (`bloodAlcohol`), together with their closed-form bivariate Mittag-Leffler representation and
-  the repaired $\psi$-convolution representation of Remark 12 (`\label{rm:ref01}`, repaired
-  `\eqref{eq:B:alternat}`).
+  the repaired $\psi$-convolution representation of Remark 12 (repaired Eq. (12)).
 - Remark 9: conjugation equivalence between the $\psi$-Caputo blood alcohol
   system and the classical Caputo blood alcohol system.
 - Remark 10: contrast between $\psi$-Caputo and $\psi$-Riemann–Liouville
   fractional derivatives of nonzero constants, explaining the pointwise initial conditions
   $A(0) = A_0$ and $B(0) = B_0$.
 - Theorem 11: existence for **all** $\alpha, \beta > 0$ (including the
-  higher-order regime $\alpha, \beta > 1$ used in Table 5), exact $\psi$-Laplace transform
-  formulas, and Lerch uniqueness following the paper's generalized Laplace transform proof.
+  higher-order regime $\alpha, \beta > 1$ used in Table 5), exact real and complex $\psi$-Laplace
+  transform formulas, and Lerch uniqueness under both the full complex-$s$ $AC_\psi^n$
+  $\psi$-exponential-order hypotheses (`theorem_new_uniqueness_of_isPsiAbsContOn`,
+  `theorem_new_uniqueness_le_one_of_isAbsContOn`) and the weaker real-$s$ $C^1$-on-$(0, \infty)$
+  variant (`theorem_new_uniqueness`, `theorem_new_uniqueness_le_one`).
 
 ## Main declarations
 
@@ -43,19 +46,25 @@ Formalizes Section 3.1 of Wanassi and Torres (`arXiv:2402.10319v1`):
 - `Papers.arxiv_2402_10319.psiCaputoDeriv_and_psiRiemannLiouvilleDeriv_const`
 - `Papers.arxiv_2402_10319.theorem_new_existence`,
   `Papers.arxiv_2402_10319.theorem_new_existence_on`
-- `Papers.arxiv_2402_10319.theorem_new_uniqueness`,
+- `Papers.arxiv_2402_10319.theorem_new_psiLaplaceTransform_of_isPsiAbsContOn`,
+  `Papers.arxiv_2402_10319.theorem_new_uniqueness_of_isPsiAbsContOn`,
+  `Papers.arxiv_2402_10319.theorem_new_uniqueness_le_one_of_isAbsContOn`,
+  `Papers.arxiv_2402_10319.theorem_new_uniqueness`,
   `Papers.arxiv_2402_10319.theorem_new_uniqueness_le_one`
 
 ## Source correspondence
 
 * `Wanassi_Torres-accepted.tex` (`arXiv:2402.10319v1`):
-  - System `\eqref{PL}` (L343–349): `IsBloodAlcoholSolution`, `IsBloodAlcoholSolutionOn`.
-  - Remark 9 (`\label{rm9}`, L357–362): `isBloodAlcoholSolution_comp_iff`.
-  - Remark 10 (`\label{rm10}`, L364–376): `psiCaputoDeriv_and_psiRiemannLiouvilleDeriv_const`.
-  - Theorem 11 (`\label{thm:new}`, L378–453): `stomachAlcohol`,
-    `bloodAlcohol`, `theorem_new_existence`, `theorem_new_uniqueness`,
-    `theorem_new_uniqueness_le_one`.
-  - Remark 12 (`\label{rm:ref01}`, repaired `\eqref{eq:B:alternat}`, L447–461):
+  - System Eq. (9) (L343–349): `IsBloodAlcoholSolution`, `IsBloodAlcoholSolutionOn`.
+  - Remark 9 (L357–362): `isBloodAlcoholSolution_comp_iff`.
+  - Remark 10 (L364–376): `psiCaputoDeriv_and_psiRiemannLiouvilleDeriv_const`.
+  - Theorem 11 (L378–453): `stomachAlcohol`,
+    `bloodAlcohol`, `theorem_new_existence`,
+    `theorem_new_psiLaplaceTransform_of_isPsiAbsContOn`,
+    `theorem_new_uniqueness_of_isPsiAbsContOn`,
+    `theorem_new_uniqueness_le_one_of_isAbsContOn`,
+    `theorem_new_uniqueness`, `theorem_new_uniqueness_le_one`.
+  - Remark 12 (repaired Eq. (12), L447–461):
     `bloodAlcohol_eq_psiConvolution`.
 -/
 
@@ -66,12 +75,12 @@ open scoped Topology
 
 namespace Papers.arxiv_2402_10319
 
-/-! ### The $\psi$-Caputo Blood Alcohol System `\eqref{PL}` -/
+/-! ### The $\psi$-Caputo Blood Alcohol System Eq. (9) -/
 
 section SystemDefinitions
 
 /-- Solution predicate for the $\psi$-Caputo blood alcohol fractional differential system
-`\eqref{PL}` on $[0, \infty)$:
+Eq. (9) on $[0, \infty)$:
 $${}^C D_{0^+}^{\alpha, \psi} A(t) = -k_1 A(t), \quad A(0) = A_0,$$
 $${}^C D_{0^+}^{\beta, \psi} B(t) = k_1 A(t) - k_2 B(t), \quad B(0) = B_0.$$ -/
 def IsBloodAlcoholSolution (α β k₁ k₂ A₀ B₀ : ℝ) (ψ A B : ℝ → ℝ) : Prop :=
@@ -86,14 +95,14 @@ lemma isBloodAlcoholSolution_def (α β k₁ k₂ A₀ B₀ : ℝ) (ψ A B : ℝ
         (∀ t > (0 : ℝ), psiCaputoDeriv β 0 ψ B t = k₁ * A t - k₂ * B t)) := by
   rw [IsBloodAlcoholSolution]
 
-@[simp, grind =] theorem isBloodAlcoholSolution_iff {α β k₁ k₂ A₀ B₀ : ℝ} {ψ A B : ℝ → ℝ} :
+@[grind =] theorem isBloodAlcoholSolution_iff {α β k₁ k₂ A₀ B₀ : ℝ} {ψ A B : ℝ → ℝ} :
     IsBloodAlcoholSolution α β k₁ k₂ A₀ B₀ ψ A B ↔
       A 0 = A₀ ∧ B 0 = B₀ ∧
         (∀ t > (0 : ℝ), psiCaputoDeriv α 0 ψ A t = -k₁ * A t) ∧
         (∀ t > (0 : ℝ), psiCaputoDeriv β 0 ψ B t = k₁ * A t - k₂ * B t) := by
   rw [isBloodAlcoholSolution_def]
 
-/-- Compact-interval solution predicate for the $\psi$-Caputo blood alcohol system `\eqref{PL}`
+/-- Compact-interval solution predicate for the $\psi$-Caputo blood alcohol system Eq. (9)
 on $[0, b]$. -/
 def IsBloodAlcoholSolutionOn (b α β k₁ k₂ A₀ B₀ : ℝ) (ψ A B : ℝ → ℝ) : Prop :=
   A 0 = A₀ ∧ B 0 = B₀ ∧
@@ -107,14 +116,14 @@ lemma isBloodAlcoholSolutionOn_def (b α β k₁ k₂ A₀ B₀ : ℝ) (ψ A B :
         (∀ t ∈ Ioo (0 : ℝ) b, psiCaputoDeriv β 0 ψ B t = k₁ * A t - k₂ * B t)) := by
   rw [IsBloodAlcoholSolutionOn]
 
-@[simp, grind =] theorem isBloodAlcoholSolutionOn_iff {b α β k₁ k₂ A₀ B₀ : ℝ} {ψ A B : ℝ → ℝ} :
+@[grind =] theorem isBloodAlcoholSolutionOn_iff {b α β k₁ k₂ A₀ B₀ : ℝ} {ψ A B : ℝ → ℝ} :
     IsBloodAlcoholSolutionOn b α β k₁ k₂ A₀ B₀ ψ A B ↔
       A 0 = A₀ ∧ B 0 = B₀ ∧
         (∀ t ∈ Ioo (0 : ℝ) b, psiCaputoDeriv α 0 ψ A t = -k₁ * A t) ∧
         (∀ t ∈ Ioo (0 : ℝ) b, psiCaputoDeriv β 0 ψ B t = k₁ * A t - k₂ * B t) := by
   rw [isBloodAlcoholSolutionOn_def]
 
-/-- Analytical stomach alcohol concentration `\eqref{Eq1}`:
+/-- Analytical stomach alcohol concentration Eq. (10):
 $$A(t) = A_0 E_\alpha(-k_1 (\psi(t) - \psi(0))^\alpha).$$ -/
 noncomputable def stomachAlcohol (α k₁ A₀ : ℝ) (ψ : ℝ → ℝ) (t : ℝ) : ℝ :=
   A₀ * Real.mittagLefflerOne α (-k₁ * (ψ t - ψ 0) ^ α)
@@ -139,7 +148,7 @@ theorem continuousOn_stomachAlcohol {α : ℝ} (hα : 0 < α) (k₁ A₀ : ℝ) 
   exact continuousOn_const.mul
     ((hψ.continuousOn.sub continuousOn_const).rpow_const fun _ _ ↦ Or.inr hα.le)
 
-/-- Analytical blood alcohol concentration `\eqref{Eq2}`:
+/-- Analytical blood alcohol concentration Eq. (11):
 $$B(t) = B_0 E_\beta(-k_2 (\psi(t) - \psi(0))^\beta) +
   k_1 A_0 \sum_{n=0}^\infty \sum_{m=0}^\infty
     \frac{(-k_2)^n (-k_1)^m}{\Gamma((n+1)\beta) \Gamma(\alpha m + 1)}
@@ -205,8 +214,8 @@ theorem continuousOn_bloodAlcohol {α β : ℝ} (hα : 0 < α) (hβ : 0 < β) (k
   exact (h1.add h2).congr fun t ht ↦
     bloodAlcohol_eq_forcedMittagLefflerKernel hα hβ k₁ k₂ A₀ B₀ hψ ht
 
-/-- **Remark 12 (`\label{rm:ref01}`, repaired `\eqref{eq:B:alternat}`)**: the double-series
-solution `\eqref{Eq2}` equals the two-parameter Mittag-Leffler $\psi$-convolution
+/-- **Remark 12 (repaired Eq. (12))**: the double-series
+solution Eq. (11) equals the two-parameter Mittag-Leffler $\psi$-convolution
 $$B(t) = B_0 E_\beta(-k_2 (\psi(t) - \psi(0))^\beta) +
   k_1 \bigl((\psi(\cdot) - \psi(0))^{\beta - 1}
     E_{\beta, \beta}(-k_2 (\psi(\cdot) - \psi(0))^\beta) *_\psi A\bigr)(t)$$
@@ -239,12 +248,12 @@ end SystemDefinitions
 section Remarks
 
 /-- **Remark 9**: conjugation reduction of the $\psi$-Caputo blood alcohol system
-`\eqref{PL}` to the classical Caputo system ($\psi = \mathrm{id}$). For any `IsPsiScaleOnIci 0 ψ`
+Eq. (9) to the classical Caputo system ($\psi = \mathrm{id}$). For any `IsPsiScaleOnIci 0 ψ`
 scale and functions $\bar{A} \in C^{\lceil\alpha\rceil}((0, \infty))$,
 $\bar{B} \in C^{\lceil\beta\rceil}((0, \infty))$, the pulled-back pair
 $(t \mapsto \bar{A}(\psi(t) - \psi(0)), t \mapsto \bar{B}(\psi(t) - \psi(0)))$ solves the
-$\psi$-Caputo system `\eqref{PL}` if and only if $(\bar{A}, \bar{B})$ solves the classical Caputo
-system `\eqref{PL}` with $\psi = \mathrm{id}$. -/
+$\psi$-Caputo system Eq. (9) if and only if $(\bar{A}, \bar{B})$ solves the classical Caputo
+system Eq. (9) with $\psi = \mathrm{id}$. -/
 theorem isBloodAlcoholSolution_comp_iff {α β k₁ k₂ A₀ B₀ : ℝ} {ψ ABar BBar : ℝ → ℝ}
     (hψ : IsPsiScaleOnIci 0 ψ)
     (hA : ContDiffOn ℝ (Nat.ceil α) ABar (Ioi 0))
@@ -381,8 +390,8 @@ section MainTheorem
 
 /-- **Theorem 11, compact-interval existence**: for **all** $\alpha, \beta > 0$,
 any $b > 0$, any `IsIncreasingC1On 0 b ψ`, and any parameters $k_1, k_2, A_0, B_0 \in \mathbb{R}$,
-the formulas `\eqref{Eq1}` (`stomachAlcohol`) and `\eqref{Eq2}` (`bloodAlcohol`) solve the
-$\psi$-Caputo blood alcohol system `\eqref{PL}` on $[0, b]$. -/
+the formulas Eq. (10) (`stomachAlcohol`) and Eq. (11) (`bloodAlcohol`) solve the
+$\psi$-Caputo blood alcohol system Eq. (9) on $[0, b]$. -/
 theorem theorem_new_existence_on {α β b : ℝ} {ψ : ℝ → ℝ}
     (hα : 0 < α) (hβ : 0 < β) (k₁ k₂ A₀ B₀ : ℝ) (hψ : IsIncreasingC1On 0 b ψ) :
     IsBloodAlcoholSolutionOn b α β k₁ k₂ A₀ B₀ ψ
@@ -411,8 +420,8 @@ theorem theorem_new_existence_on {α β b : ℝ} {ψ : ℝ → ℝ}
 
 /-- **Theorem 11, global existence**: for **all** $\alpha, \beta > 0$,
 any `IsPsiScaleOnIci 0 ψ`, and any parameters $k_1, k_2, A_0, B_0 \in \mathbb{R}$, the formulas
-`\eqref{Eq1}` (`stomachAlcohol`) and `\eqref{Eq2}` (`bloodAlcohol`) solve the $\psi$-Caputo
-blood alcohol system `\eqref{PL}` on $[0, \infty)$. -/
+Eq. (10) (`stomachAlcohol`) and Eq. (11) (`bloodAlcohol`) solve the $\psi$-Caputo
+blood alcohol system Eq. (9) on $[0, \infty)$. -/
 theorem theorem_new_existence {α β : ℝ} {ψ : ℝ → ℝ}
     (hα : 0 < α) (hβ : 0 < β) (k₁ k₂ A₀ B₀ : ℝ) (hψ : IsPsiScaleOnIci 0 ψ) :
     IsBloodAlcoholSolution α β k₁ k₂ A₀ B₀ ψ
@@ -505,13 +514,13 @@ theorem realPsiLaplaceTransform_bloodAlcohol {α β k₁ k₂ A₀ B₀ s : ℝ}
 
 /-- **Theorem 11, Lerch uniqueness via the generalized $\psi$-Laplace
 transform** (faithful to the proof in L399–453): if $(A, B)$ solves the $\psi$-Caputo blood
-alcohol system `\eqref{PL}` for $\alpha, \beta > 0$, satisfies the regularity and $\psi$-Laplace
+alcohol system Eq. (9) for $\alpha, \beta > 0$, satisfies the regularity and $\psi$-Laplace
 integrability hypotheses of Lemma 7 for all $s \ge s_0$ (with $A_\psi^{[k]}$,
 $B_\psi^{[k]}$ continuous on $[0, \infty)$ and $C^1$ on $(0, \infty)$ for $k < \lceil\alpha\rceil$,
 resp. $k < \lceil\beta\rceil$), and has vanishing higher-order initial $\psi$-derivatives
 $A_\psi^{[k]}(0) = 0$ ($1 \le k < \lceil\alpha\rceil$) and $B_\psi^{[k]}(0) = 0$
 ($1 \le k < \lceil\beta\rceil$), then $A$ and $B$ agree on $[0, \infty)$ with `stomachAlcohol`
-`\eqref{Eq1}` and `bloodAlcohol` `\eqref{Eq2}`. -/
+Eq. (10) and `bloodAlcohol` Eq. (11). -/
 theorem theorem_new_uniqueness {α β k₁ k₂ A₀ B₀ s₀ : ℝ} {ψ A B : ℝ → ℝ}
     (hψ : IsPsiScaleOnIci 0 ψ) (hα : 0 < α) (hβ : 0 < β)
     (hsol : IsBloodAlcoholSolution α β k₁ k₂ A₀ B₀ ψ A B)
@@ -671,6 +680,249 @@ theorem theorem_new_uniqueness_le_one {α β k₁ k₂ A₀ B₀ s₀ : ℝ} {ψ
     subst hk0; simpa only [iteratedPsiDeriv_zero] using hB_cd
   · simpa only [hca, iteratedPsiDeriv_one] using hA_int s hs
   · simpa only [hcb, iteratedPsiDeriv_one] using hB_int s hs
+
+/-- **Theorem 11, complex $\psi$-Laplace transform for $AC_\psi^n$ solutions**
+(`Wanassi_Torres-accepted.tex:400-438`, using complex Lemma 7 `psiLaplaceTransform_psiCaputoDeriv`):
+for any solution $(A, B)$ of Eq. (9) with $A \in AC_\psi^{\lceil\alpha\rceil}[0, b]$,
+$B \in AC_\psi^{\lceil\beta\rceil}[0, b]$ ($\forall b > 0$), $\psi$-exponential order $c$ on all
+iterated $\psi$-derivatives, and vanishing higher initial $\psi$-derivatives, its complex
+$\psi$-Laplace transforms at any $s \in \mathbb{C}$ with $\mathrm{Re}(s) > \max(c, 0)$,
+$s^\alpha + k_1 \neq 0$, and $s^\beta + k_2 \neq 0$ match the closed-form rational transforms. -/
+theorem theorem_new_psiLaplaceTransform_of_isPsiAbsContOn {α β k₁ k₂ A₀ B₀ c : ℝ}
+    {ψ A B : ℝ → ℝ} {s : ℂ}
+    (hψ : IsPsiScaleOnIci 0 ψ) (hα : 0 < α) (hβ : 0 < β)
+    (hsol : IsBloodAlcoholSolution α β k₁ k₂ A₀ B₀ ψ A B)
+    (hA_ac : ∀ b > (0 : ℝ), IsPsiAbsContOn (Nat.ceil α) ψ A 0 b)
+    (hB_ac : ∀ b > (0 : ℝ), IsPsiAbsContOn (Nat.ceil β) ψ B 0 b)
+    (hA_exp : ∀ k ≤ Nat.ceil α, IsPsiExpOrder ψ c (iteratedPsiDeriv k ψ A))
+    (hB_exp : ∀ k ≤ Nat.ceil β, IsPsiExpOrder ψ c (iteratedPsiDeriv k ψ B))
+    (hA_init : ∀ k, 1 ≤ k → k < Nat.ceil α → iteratedPsiDeriv k ψ A 0 = 0)
+    (hB_init : ∀ k, 1 ≤ k → k < Nat.ceil β → iteratedPsiDeriv k ψ B 0 = 0)
+    (hs : max c 0 < s.re)
+    (hdenA : s ^ (α : ℂ) + (k₁ : ℂ) ≠ 0) (hdenB : s ^ (β : ℂ) + (k₂ : ℂ) ≠ 0) :
+    PsiLaplaceIntegrableComplex ψ 0 (fun t ↦ (A t : ℂ)) s ∧
+      PsiLaplaceIntegrableComplex ψ 0 (fun t ↦ (B t : ℂ)) s ∧
+      psiLaplaceTransform ψ 0 (fun t ↦ (A t : ℂ)) s =
+        (A₀ : ℂ) * (s ^ ((α : ℂ) - 1) / (s ^ (α : ℂ) + (k₁ : ℂ))) ∧
+      psiLaplaceTransform ψ 0 (fun t ↦ (B t : ℂ)) s =
+        (B₀ : ℂ) * (s ^ ((β : ℂ) - 1) / (s ^ (β : ℂ) + (k₂ : ℂ))) +
+          (k₁ : ℂ) * ((A₀ : ℂ) * (s ^ ((α : ℂ) - 1) / (s ^ (α : ℂ) + (k₁ : ℂ)))) /
+            (s ^ (β : ℂ) + (k₂ : ℂ)) := by
+  obtain ⟨hA0, hB0, hAeq, hBeq⟩ := isBloodAlcoholSolution_iff.mp hsol
+  have hs_pos : 0 < s.re := lt_of_le_of_lt (le_max_right _ _) hs
+  have hs_ne : s ≠ 0 := fun h ↦ by rw [h, Complex.zero_re] at hs_pos; exact lt_irrefl 0 hs_pos
+  have hfltA := psiLaplaceTransform_psiCaputoDeriv hψ hα hs hA_ac hA_exp
+  have hsumA :
+      ∑ k ∈ Finset.range (Nat.ceil α),
+        s ^ (-(k : ℂ) - 1) * ((iteratedPsiDeriv k ψ A 0 : ℝ) : ℂ) =
+      s ^ (-1 : ℂ) * (A₀ : ℂ) := by
+    rw [Finset.sum_eq_single 0]
+    · simp [iteratedPsiDeriv_zero, hA0]
+    · intro k hk hne
+      rw [hA_init k (Nat.one_le_iff_ne_zero.mpr hne) (Finset.mem_range.mp hk)]
+      simp
+    · intro h0; exact absurd (Finset.mem_range.mpr (Nat.ceil_pos.mpr hα)) h0
+  have heqA := hfltA.2.2
+  rw [hsumA] at heqA
+  have hcongrA : EqOn (fun t ↦ ((psiCaputoDeriv α 0 ψ A t : ℝ) : ℂ))
+      (fun t ↦ -(k₁ : ℂ) * (A t : ℂ)) (Ioi 0) := fun t ht ↦ by
+    simp only [hAeq t ht, Complex.ofReal_mul, Complex.ofReal_neg]
+  rw [psiLaplaceTransform_congr hcongrA s, psiLaplaceTransform_const_mul] at heqA
+  have hrpA : s ^ (α : ℂ) * s ^ (-1 : ℂ) = s ^ ((α : ℂ) - 1) := by
+    rw [← Complex.cpow_add _ _ hs_ne, sub_eq_add_neg]
+  have halgA : (s ^ (α : ℂ) + (k₁ : ℂ)) * psiLaplaceTransform ψ 0 (fun t ↦ (A t : ℂ)) s =
+      (A₀ : ℂ) * s ^ ((α : ℂ) - 1) := by
+    rw [mul_sub, ← mul_assoc, hrpA] at heqA
+    linear_combination -heqA
+  have hlapA : psiLaplaceTransform ψ 0 (fun t ↦ (A t : ℂ)) s =
+      (A₀ : ℂ) * (s ^ ((α : ℂ) - 1) / (s ^ (α : ℂ) + (k₁ : ℂ))) := by
+    rw [mul_div_assoc', eq_div_iff hdenA, mul_comm]
+    exact halgA
+  have hfltB := psiLaplaceTransform_psiCaputoDeriv hψ hβ hs hB_ac hB_exp
+  have hsumB :
+      ∑ k ∈ Finset.range (Nat.ceil β),
+        s ^ (-(k : ℂ) - 1) * ((iteratedPsiDeriv k ψ B 0 : ℝ) : ℂ) =
+      s ^ (-1 : ℂ) * (B₀ : ℂ) := by
+    rw [Finset.sum_eq_single 0]
+    · simp [iteratedPsiDeriv_zero, hB0]
+    · intro k hk hne
+      rw [hB_init k (Nat.one_le_iff_ne_zero.mpr hne) (Finset.mem_range.mp hk)]
+      simp
+    · intro h0; exact absurd (Finset.mem_range.mpr (Nat.ceil_pos.mpr hβ)) h0
+  have heqB := hfltB.2.2
+  rw [hsumB] at heqB
+  have hcongrB : EqOn (fun t ↦ ((psiCaputoDeriv β 0 ψ B t : ℝ) : ℂ))
+      (fun t ↦ (k₁ : ℂ) * (A t : ℂ) - (k₂ : ℂ) * (B t : ℂ)) (Ioi 0) := fun t ht ↦ by
+    simp only [hBeq t ht, Complex.ofReal_sub, Complex.ofReal_mul]
+  have hA_int_s : PsiLaplaceIntegrableComplex ψ 0 (fun t ↦ (k₁ : ℂ) * (A t : ℂ)) s := by
+    have hi := psiLaplaceIntegrableComplex_iff.mp hfltA.1
+    rw [psiLaplaceIntegrableComplex_iff]
+    exact IntegrableOn.congr_fun (hi.const_mul (k₁ : ℂ)) (fun t _ ↦ by ring) measurableSet_Ioi
+  have hB_int_s : PsiLaplaceIntegrableComplex ψ 0 (fun t ↦ (k₂ : ℂ) * (B t : ℂ)) s := by
+    have hi := psiLaplaceIntegrableComplex_iff.mp hfltB.1
+    rw [psiLaplaceIntegrableComplex_iff]
+    exact IntegrableOn.congr_fun (hi.const_mul (k₂ : ℂ)) (fun t _ ↦ by ring) measurableSet_Ioi
+  rw [psiLaplaceTransform_congr hcongrB s, psiLaplaceTransform_sub hA_int_s hB_int_s,
+    psiLaplaceTransform_const_mul, psiLaplaceTransform_const_mul, hlapA] at heqB
+  have hrpB : s ^ (β : ℂ) * s ^ (-1 : ℂ) = s ^ ((β : ℂ) - 1) := by
+    rw [← Complex.cpow_add _ _ hs_ne, sub_eq_add_neg]
+  have halgB : (s ^ (β : ℂ) + (k₂ : ℂ)) * psiLaplaceTransform ψ 0 (fun t ↦ (B t : ℂ)) s =
+      (B₀ : ℂ) * s ^ ((β : ℂ) - 1) +
+        (k₁ : ℂ) * ((A₀ : ℂ) * (s ^ ((α : ℂ) - 1) / (s ^ (α : ℂ) + (k₁ : ℂ)))) := by
+    rw [mul_sub, ← mul_assoc (s ^ (β : ℂ)), hrpB] at heqB
+    linear_combination -heqB
+  have hlapB : psiLaplaceTransform ψ 0 (fun t ↦ (B t : ℂ)) s =
+      (B₀ : ℂ) * (s ^ ((β : ℂ) - 1) / (s ^ (β : ℂ) + (k₂ : ℂ))) +
+        (k₁ : ℂ) * ((A₀ : ℂ) * (s ^ ((α : ℂ) - 1) / (s ^ (α : ℂ) + (k₁ : ℂ)))) /
+          (s ^ (β : ℂ) + (k₂ : ℂ)) := by
+    have hdiv : psiLaplaceTransform ψ 0 (fun t ↦ (B t : ℂ)) s =
+        ((B₀ : ℂ) * s ^ ((β : ℂ) - 1) +
+          (k₁ : ℂ) * ((A₀ : ℂ) * (s ^ ((α : ℂ) - 1) / (s ^ (α : ℂ) + (k₁ : ℂ))))) /
+          (s ^ (β : ℂ) + (k₂ : ℂ)) := by
+      rw [eq_div_iff hdenB, mul_comm]
+      exact halgB
+    rw [hdiv]
+    simp only [div_eq_mul_inv]
+    ring
+  exact ⟨hfltA.1, hfltB.1, hlapA, hlapB⟩
+
+private lemma continuousOn_Ici_of_forall_isAbsContOn {a : ℝ} {f : ℝ → ℝ}
+    (hf : ∀ b > a, IsAbsContOn f a b) : ContinuousOn f (Ici a) := by
+  intro t ht
+  have hb : a < t + 1 := by linarith [mem_Ici.mp ht]
+  have hc := (hf (t + 1) hb).continuousOn.continuousWithinAt ⟨mem_Ici.mp ht, by linarith⟩
+  have hnhds : Icc a (t + 1) ∈ 𝓝[Ici a] t := by
+    rw [mem_nhdsWithin]
+    exact ⟨Iio (t + 1), isOpen_Iio, by simp, fun x hx ↦ ⟨hx.2, hx.1.le⟩⟩
+  exact hc.mono_of_mem_nhdsWithin hnhds
+
+/-- **Theorem 11, Lerch uniqueness under full $AC_\psi^n$ and $\psi$-exponential order
+hypotheses**: if $(A, B)$ solves Eq. (9) for $\alpha, \beta > 0$, satisfies
+$A \in AC_\psi^{\lceil\alpha\rceil}[0, b]$ and $B \in AC_\psi^{\lceil\beta\rceil}[0, b]$ for all
+$b > 0$, has $\psi$-exponential order $c$ on all $\psi$-derivatives up to $\lceil\alpha\rceil$
+and $\lceil\beta\rceil$, and has vanishing higher-order initial $\psi$-derivatives, then $A$ and
+$B$ agree on $[0, \infty)$ with `stomachAlcohol` Eq. (10) and `bloodAlcohol` Eq. (11). -/
+theorem theorem_new_uniqueness_of_isPsiAbsContOn {α β k₁ k₂ A₀ B₀ c : ℝ} {ψ A B : ℝ → ℝ}
+    (hψ : IsPsiScaleOnIci 0 ψ) (hα : 0 < α) (hβ : 0 < β)
+    (hsol : IsBloodAlcoholSolution α β k₁ k₂ A₀ B₀ ψ A B)
+    (hA_ac : ∀ b > (0 : ℝ), IsPsiAbsContOn (Nat.ceil α) ψ A 0 b)
+    (hB_ac : ∀ b > (0 : ℝ), IsPsiAbsContOn (Nat.ceil β) ψ B 0 b)
+    (hA_exp : ∀ k ≤ Nat.ceil α, IsPsiExpOrder ψ c (iteratedPsiDeriv k ψ A))
+    (hB_exp : ∀ k ≤ Nat.ceil β, IsPsiExpOrder ψ c (iteratedPsiDeriv k ψ B))
+    (hA_init : ∀ k, 1 ≤ k → k < Nat.ceil α → iteratedPsiDeriv k ψ A 0 = 0)
+    (hB_init : ∀ k, 1 ≤ k → k < Nat.ceil β → iteratedPsiDeriv k ψ B 0 = 0) :
+    EqOn A (stomachAlcohol α k₁ A₀ ψ) (Ici 0) ∧
+      EqOn B (bloodAlcohol α β k₁ k₂ A₀ B₀ ψ) (Ici 0) := by
+  have hA0_cont : ContinuousOn A (Ici 0) := by
+    refine continuousOn_Ici_of_forall_isAbsContOn fun b hb ↦ ?_
+    obtain ⟨m, hm⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ceil_pos.mpr hα).ne'
+    have hfb := hA_ac b hb
+    rw [hm] at hfb
+    simpa only [iteratedPsiDeriv_zero] using hfb.isAbsContOn (Nat.zero_le m)
+  have hB0_cont : ContinuousOn B (Ici 0) := by
+    refine continuousOn_Ici_of_forall_isAbsContOn fun b hb ↦ ?_
+    obtain ⟨m, hm⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ceil_pos.mpr hβ).ne'
+    have hfb := hB_ac b hb
+    rw [hm] at hfb
+    simpa only [iteratedPsiDeriv_zero] using hfb.isAbsContOn (Nat.zero_le m)
+  let s₁ : ℝ := max (max (c + 1) 1) (max ((|k₁| + 1) ^ (1 / α)) ((|k₂| + 1) ^ (1 / β)))
+  have hs₁_gt_c : max c 0 < s₁ := by
+    have h1 : c < c + 1 := by linarith
+    have h2 : max c 0 < max (c + 1) 1 := max_lt_max h1 zero_lt_one
+    exact lt_of_lt_of_le h2 (le_max_left _ _)
+  have hs₁_pos : 0 < s₁ := lt_of_le_of_lt (le_max_right c 0) hs₁_gt_c
+  have hk₁_lt : ∀ s ≥ s₁, |k₁| < s ^ α := fun s hs ↦ by
+    have hbase : (|k₁| + 1) ^ (1 / α) ≤ s :=
+      ((le_max_left _ _).trans (le_max_right _ _)).trans hs
+    have hpow := Real.rpow_le_rpow (Real.rpow_nonneg (by positivity) _) hbase hα.le
+    rw [← Real.rpow_mul (by positivity), one_div_mul_cancel hα.ne', Real.rpow_one] at hpow
+    linarith
+  have hk₂_lt : ∀ s ≥ s₁, |k₂| < s ^ β := fun s hs ↦ by
+    have hbase : (|k₂| + 1) ^ (1 / β) ≤ s :=
+      ((le_max_right _ _).trans (le_max_right _ _)).trans hs
+    have hpow := Real.rpow_le_rpow (Real.rpow_nonneg (by positivity) _) hbase hβ.le
+    rw [← Real.rpow_mul (by positivity), one_div_mul_cancel hβ.ne', Real.rpow_one] at hpow
+    linarith
+  have hcomplex : ∀ s ≥ s₁,
+      PsiLaplaceIntegrable ψ 0 A s ∧ PsiLaplaceIntegrable ψ 0 B s ∧
+      realPsiLaplaceTransform ψ 0 A s =
+        realPsiLaplaceTransform ψ 0 (stomachAlcohol α k₁ A₀ ψ) s ∧
+      realPsiLaplaceTransform ψ 0 B s =
+        realPsiLaplaceTransform ψ 0 (bloodAlcohol α β k₁ k₂ A₀ B₀ ψ) s := fun s hs ↦ by
+    have hs_pos : 0 < s := lt_of_lt_of_le hs₁_pos hs
+    have hs_gt : max c 0 < (s : ℂ).re := by simpa using lt_of_lt_of_le hs₁_gt_c hs
+    have hdenA_real : s ^ α + k₁ ≠ 0 := by
+      have := lt_of_le_of_lt (neg_le_abs k₁) (hk₁_lt s hs)
+      linarith
+    have hdenB_real : s ^ β + k₂ ≠ 0 := by
+      have := lt_of_le_of_lt (neg_le_abs k₂) (hk₂_lt s hs)
+      linarith
+    have hdenA : (s : ℂ) ^ (α : ℂ) + (k₁ : ℂ) ≠ 0 := by
+      rw [← Complex.ofReal_cpow hs_pos.le, ← Complex.ofReal_add]
+      exact Complex.ofReal_ne_zero.mpr hdenA_real
+    have hdenB : (s : ℂ) ^ (β : ℂ) + (k₂ : ℂ) ≠ 0 := by
+      rw [← Complex.ofReal_cpow hs_pos.le, ← Complex.ofReal_add]
+      exact Complex.ofReal_ne_zero.mpr hdenB_real
+    have hc := theorem_new_psiLaplaceTransform_of_isPsiAbsContOn hψ hα hβ hsol hA_ac hB_ac
+      hA_exp hB_exp hA_init hB_init hs_gt hdenA hdenB
+    refine ⟨psiLaplaceIntegrableComplex_ofReal_iff.mp hc.1,
+      psiLaplaceIntegrableComplex_ofReal_iff.mp hc.2.1, ?_, ?_⟩
+    · apply Complex.ofReal_injective
+      rw [← psiLaplaceTransform_ofReal_eq, hc.2.2.1,
+        (realPsiLaplaceTransform_stomachAlcohol hψ hα hs_pos (hk₁_lt s hs)).2]
+      rw [show ((α : ℂ) - 1) = ((α - 1 : ℝ) : ℂ) by push_cast; ring,
+        ← Complex.ofReal_cpow hs_pos.le, ← Complex.ofReal_cpow hs_pos.le]
+      push_cast; ring
+    · apply Complex.ofReal_injective
+      rw [← psiLaplaceTransform_ofReal_eq, hc.2.2.2,
+        (realPsiLaplaceTransform_bloodAlcohol hψ hα hβ hs_pos (hk₁_lt s hs) (hk₂_lt s hs)).2]
+      rw [show ((α : ℂ) - 1) = ((α - 1 : ℝ) : ℂ) by push_cast; ring,
+        show ((β : ℂ) - 1) = ((β - 1 : ℝ) : ℂ) by push_cast; ring]
+      simp only [← Complex.ofReal_cpow hs_pos.le]
+      push_cast; ring
+  have hA_eq : EqOn A (stomachAlcohol α k₁ A₀ ψ) (Ici 0) :=
+    eqOn_of_realPsiLaplaceTransform_eq hψ hA0_cont (continuousOn_stomachAlcohol hα k₁ A₀ hψ)
+      (hcomplex s₁ le_rfl).1
+      (realPsiLaplaceTransform_stomachAlcohol hψ hα hs₁_pos (hk₁_lt s₁ le_rfl)).1
+      fun s hs ↦ (hcomplex s hs).2.2.1
+  have hB_eq : EqOn B (bloodAlcohol α β k₁ k₂ A₀ B₀ ψ) (Ici 0) :=
+    eqOn_of_realPsiLaplaceTransform_eq hψ hB0_cont (continuousOn_bloodAlcohol hα hβ k₁ k₂ A₀ B₀ hψ)
+      (hcomplex s₁ le_rfl).2.1
+      (realPsiLaplaceTransform_bloodAlcohol hψ hα hβ hs₁_pos
+        (hk₁_lt s₁ le_rfl) (hk₂_lt s₁ le_rfl)).1
+      fun s hs ↦ (hcomplex s hs).2.2.2
+  exact ⟨hA_eq, hB_eq⟩
+
+/-- **Theorem 11, Lerch uniqueness for $\alpha, \beta \in (0, 1]$ under $AC[0, b]$ and
+$\psi$-exponential order hypotheses**: when $\alpha, \beta \le 1$, any solution $(A, B)$ with
+$A, B \in AC[0, b]$ ($\forall b > 0$) and $A, \delta_\psi A, B, \delta_\psi B$ of $\psi$-exponential
+order $c$ is uniquely determined by $A(0) = A_0$ and $B(0) = B_0$. -/
+theorem theorem_new_uniqueness_le_one_of_isAbsContOn {α β k₁ k₂ A₀ B₀ c : ℝ} {ψ A B : ℝ → ℝ}
+    (hψ : IsPsiScaleOnIci 0 ψ) (hα0 : 0 < α) (hα1 : α ≤ 1) (hβ0 : 0 < β) (hβ1 : β ≤ 1)
+    (hsol : IsBloodAlcoholSolution α β k₁ k₂ A₀ B₀ ψ A B)
+    (hA_ac : ∀ b > (0 : ℝ), IsAbsContOn A 0 b)
+    (hB_ac : ∀ b > (0 : ℝ), IsAbsContOn B 0 b)
+    (hA_exp : IsPsiExpOrder ψ c A) (hdA_exp : IsPsiExpOrder ψ c (psiDeriv ψ A))
+    (hB_exp : IsPsiExpOrder ψ c B) (hdB_exp : IsPsiExpOrder ψ c (psiDeriv ψ B)) :
+    EqOn A (stomachAlcohol α k₁ A₀ ψ) (Ici 0) ∧
+      EqOn B (bloodAlcohol α β k₁ k₂ A₀ B₀ ψ) (Ici 0) := by
+  have hca : Nat.ceil α = 1 :=
+    le_antisymm (Nat.ceil_le.mpr (by exact_mod_cast hα1)) (Nat.ceil_pos.mpr hα0)
+  have hcb : Nat.ceil β = 1 :=
+    le_antisymm (Nat.ceil_le.mpr (by exact_mod_cast hβ1)) (Nat.ceil_pos.mpr hβ0)
+  refine theorem_new_uniqueness_of_isPsiAbsContOn (c := c) hψ hα0 hβ0 hsol
+    (fun b hb ↦ by rw [hca, isPsiAbsContOn_one_iff]; exact hA_ac b hb)
+    (fun b hb ↦ by rw [hcb, isPsiAbsContOn_one_iff]; exact hB_ac b hb)
+    (fun k hk ↦ ?_) (fun k hk ↦ ?_)
+    (fun k hk1 hk2 ↦ by omega) (fun k hk1 hk2 ↦ by omega)
+  · rw [hca] at hk
+    rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hk with rfl | rfl
+    · simpa only [iteratedPsiDeriv_zero] using hA_exp
+    · simpa only [iteratedPsiDeriv_one] using hdA_exp
+  · rw [hcb] at hk
+    rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hk with rfl | rfl
+    · simpa only [iteratedPsiDeriv_zero] using hB_exp
+    · simpa only [iteratedPsiDeriv_one] using hdB_exp
 
 end MainTheorem
 

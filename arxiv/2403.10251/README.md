@@ -1,5 +1,7 @@
 # Exact Time-Evolving Scattering States in Open Quantum-Dot Systems (`arXiv:2403.10251v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Akinori Nishino and Naomichi Hatano, *"Exact time-evolving scattering states in open quantum-dot systems with an interaction: Discovery of time-evolving resonant states"*, `arXiv:2403.10251v3`.
 
 All formalized definitions, propositions, Schrödinger solution theorems, conservation laws, asymptotic limits, resonance-pole residue theorems, closed-form probability formulas, and counterexamples are proved in Lean 4 under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no external axioms or unproven hypotheses.

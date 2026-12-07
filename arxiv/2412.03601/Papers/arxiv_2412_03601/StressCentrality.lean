@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mikhail Tuzhilin, "Relations between
-   average shortest path length and another centralities in graphs", arXiv:2412.03601 (v1),
+   average shortest path length and another centralities in graphs", arXiv:2412.03601 (v3),
    https://arxiv.org/abs/2412.03601, DOI: https://doi.org/10.31857/S0005231025050072. Public
    domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the stress-centrality relations from Section 3 of Mikhail Tuzhilin,
 *"Relations between average shortest path length and another centralities in graphs"*
-(`arXiv:2412.03601v1`), using the canonical `SimpleGraph.meanDist`,
+(`arXiv:2412.03601v3`), using the canonical `SimpleGraph.meanDist`,
 `SimpleGraph.stressCentrality`, `SimpleGraph.vertexClusteringCoeff`,
 `SimpleGraph.localClusteringCoeff`, `SimpleGraph.pendantCount`, and `SimpleGraph.IsGeodetic`
 APIs under standard Lean axioms.
@@ -49,7 +49,7 @@ APIs under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2412.03601v1`), Section 3:
+Corresponds to `main.tex` (`arXiv:2412.03601v3`), Section 3:
 Theorem 4 (`\label{thm1}`, lines `245–265`), Corollary 4 (lines `267–272`), Theorem 5
 (`\label{thm2}`, lines `277–296`), and Corollary 5 (lines `298–306`).
 -/
@@ -164,7 +164,7 @@ private lemma card_offDiag_univ_cast [Fintype V] :
     push_cast
     ring
 
-/-- **Theorem 4** (`arXiv:2412.03601v1`, Section 3, Theorem 4): for a finite geodetic graph `G`
+/-- **Theorem 4** (`arXiv:2412.03601v3`, Section 3, Theorem 4): for a finite geodetic graph `G`
 on `n ≥ 2` vertices, `G.meanDist = 1 + (∑ i, Str(i)) / (n * (n - 1))`. -/
 theorem isGeodetic_meanDist_eq_one_add_avg_stressCentrality [Fintype V] {G : SimpleGraph V}
     (hcard : 2 ≤ Fintype.card V) (hG : G.IsGeodetic) :
@@ -189,7 +189,7 @@ theorem isGeodetic_meanDist_eq_one_add_avg_stressCentrality [Fintype V] {G : Sim
     rw [Finset.sum_congr rfl hpt, Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul, mul_one]
   rw [meanDist_def, hsum, card_offDiag_univ_cast, add_div, div_self hden_ne]
 
-/-- **Corollary 4** (`arXiv:2412.03601v1`, Section 3, Corollary 4): for any finite connected
+/-- **Corollary 4** (`arXiv:2412.03601v3`, Section 3, Corollary 4): for any finite connected
 simple graph `G`, `G.meanDist ≤ 1 + (∑ i, Str(i)) / (n * (n - 1))`. -/
 theorem connected_meanDist_le_one_add_avg_stressCentrality [Fintype V] {G : SimpleGraph V}
     (hG : G.Connected) :
@@ -479,7 +479,7 @@ private lemma two_le_card_of_connected_of_diam_eq_two [Fintype V] {G : SimpleGra
   have hd0 : G.diam = 0 := by rw [diam, hed]; rfl
   omega
 
-/-- **Theorem 5** (`arXiv:2412.03601v1`, Section 3, Theorem 5): for a finite connected graph `G`
+/-- **Theorem 5** (`arXiv:2412.03601v3`, Section 3, Theorem 5): for a finite connected graph `G`
 on `n ≥ 2` vertices with no pendant vertices,
 `1 - (∑ i, Str(i) / (d_i * (d_i - 1))) / n ≤ C_WS(G)`. -/
 theorem localClusteringCoeff_ge_one_sub_avg_stress_of_no_pendant [Fintype V]
@@ -508,7 +508,7 @@ theorem localClusteringCoeff_ge_one_sub_avg_stress_of_no_pendant [Fintype V]
     _ ≤ (∑ i : V, G.vertexClusteringCoeff i) / (Fintype.card V : ℝ) :=
         div_le_div_of_nonneg_right hsum hn_pos.le
 
-/-- **Theorem 5 equality case** (`arXiv:2412.03601v1`, Section 3, Theorem 5 remark): for a finite
+/-- **Theorem 5 equality case** (`arXiv:2412.03601v3`, Section 3, Theorem 5 remark): for a finite
 connected pendant-free graph `G` with `G.diam = 2`,
 `C_WS(G) = 1 - (∑ i, Str(i) / (d_i * (d_i - 1))) / n`. -/
 theorem localClusteringCoeff_eq_one_sub_avg_stress_of_diam_eq_two [Fintype V]
@@ -529,7 +529,7 @@ theorem localClusteringCoeff_eq_one_sub_avg_stress_of_diam_eq_two [Fintype V]
   rw [localClusteringCoeff_def, Finset.sum_congr rfl fun i _ ↦ hpt i, Finset.sum_sub_distrib,
     Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_one, sub_div, div_self hn_pos.ne']
 
-/-- **Corollary 5** (`arXiv:2412.03601v1`, Section 3, Corollary 5): for any finite connected
+/-- **Corollary 5** (`arXiv:2412.03601v3`, Section 3, Corollary 5): for any finite connected
 simple graph `G` on `n ≥ 2` vertices (using `x / 0 = 0` at pendant vertices),
 `1 - (∑ i, Str(i) / (d_i * (d_i - 1))) / n - pendantCount / n ≤ C_WS(G)`. -/
 theorem localClusteringCoeff_ge_one_sub_avg_stress_sub_pendantRatio [Fintype V]

@@ -35,7 +35,8 @@ refinement, and tree/selection counterexamples for `arXiv:2409.08385v1`:
 - **2-leaf and depth-2 partition trees & dual/defender inhabitations**: `seriesFirstArcTree`,
   `seriesFirstArcTree_isPartitionTree`, `seriesFirstArcTree_eval_eq`, `seriesDepthTwoTree`,
   `seriesDepthTwoTree_isPartitionTree_and_refines`,
-  `seriesFirstArcTree_attackerDualFeasible`, and `seriesFirstArcTree_defenderFeasible`.
+  `seriesFirstArcTree_attackerDualFeasible`, `seriesFirstArcTree_maxFlowAttackerFeasible`, and
+  `seriesFirstArcTree_defenderFeasible`.
 - **Tree-probability & level-selection counterexamples**:
   `exists_unconditional_tree_prob_depth2_counterexample` (`main.tex:728`) and
   `exists_binary_selection_le_one_not_prob_counterexample` (`main.tex:688–689`).
@@ -56,6 +57,7 @@ refinement, and tree/selection counterexamples for `arXiv:2409.08385v1`:
   `Papers.arxiv_2409_08385.seriesDepthTwoTree`,
   `Papers.arxiv_2409_08385.seriesDepthTwoTree_isPartitionTree_and_refines`,
   `Papers.arxiv_2409_08385.seriesFirstArcTree_attackerDualFeasible`,
+  `Papers.arxiv_2409_08385.seriesFirstArcTree_maxFlowAttackerFeasible`,
   `Papers.arxiv_2409_08385.seriesFirstArcTree_defenderFeasible`.
 - `Papers.arxiv_2409_08385.exists_unconditional_tree_prob_depth2_counterexample`,
   `Papers.arxiv_2409_08385.exists_binary_selection_le_one_not_prob_counterexample`.
@@ -63,23 +65,23 @@ refinement, and tree/selection counterexamples for `arXiv:2409.08385v1`:
 ## Source correspondence
 
 - `main.tex` (`arXiv:2409.08385v1`):
-  - Section 6 & 7 (`\label{sec:application}`,
+  - Section 6 & 7 (`main.tex:460–670`,
     `img/tree-attacker-4-3-1.tex`, `img/tree-defender-6-2.tex`, `img/tree-attacker-9-3-2.tex`):
     `singleArcLevelSel`, `seriesProductProb`, `seriesFirstArcTree`, `seriesFirstArcTree_eval_eq`,
     `seriesDepthTwoTree`, `seriesDepthTwoTree_isPartitionTree_and_refines`,
     `seriesFirstArcTree_attackerDualFeasible`.
-  - Section 8.1 (`\label{sec:test-prob}`, `(25)`, `(28)`–`(29)`): `seriesNetworkGame`,
-    `isConcaveEquivalent_seriesNetworkGame`, `seriesNetworkGame_strict_tightening`,
-    `seriesFirstArcTree_defenderFeasible`,
-    `exists_unconditional_tree_prob_depth2_counterexample`, and
-    `exists_binary_selection_le_one_not_prob_counterexample`.
+  - Section 8.1 (`main.tex:675–749`, `(25)` at `main.tex:704–706`, `(28)`–`(29)` at
+    `main.tex:730–748`): `seriesNetworkGame`, `isConcaveEquivalent_seriesNetworkGame`,
+    `seriesNetworkGame_strict_tightening`, `seriesFirstArcTree_maxFlowAttackerFeasible`,
+    `seriesFirstArcTree_defenderFeasible`, `exists_unconditional_tree_prob_depth2_counterexample`,
+    and `exists_binary_selection_le_one_not_prob_counterexample`.
 
 ## Formalization Notes
 
 See `README.md#formalization-notes` for Section 8.1 (`main.tex:688–689, 728`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2409_08385
 
@@ -90,7 +92,7 @@ section SeriesGameInstantiation
 
 /-- Binary level-selection vector choosing level `1` on arc `k₀ : Fin 2` and level `0` on the
 other arc (budget `1`, `L = 1`). -/
-def singleArcLevelSel (k₀ : Fin 2) : Fin 2 → Fin 2 → ℝ :=
+@[expose] def singleArcLevelSel (k₀ : Fin 2) : Fin 2 → Fin 2 → ℝ :=
   fun k ℓ ↦ if (k = k₀ ∧ ℓ = 1) ∨ (k ≠ k₀ ∧ ℓ = 0) then 1 else 0
 
 lemma singleArcLevelSel_def (k₀ : Fin 2) :
@@ -112,7 +114,7 @@ theorem isBinarySelectionFeasible_singleArcLevelSel (k₀ : Fin 2) :
 
 /-- Component probability table `f k ω ℓ ℓ'` for `SeriesPathHom` using `contestStateProb` on
 binary outcomes `{0, 1} ⊆ ℝ`. -/
-noncomputable def seriesCompTable (_ : Fin 2) (ω : ℝ) (ℓ ℓ' : Fin 2) : ℝ :=
+@[expose] noncomputable def seriesCompTable (_ : Fin 2) (ω : ℝ) (ℓ ℓ' : Fin 2) : ℝ :=
   if ω = 1 then contestStateProb 1 (ℓ : ℝ) (ℓ' : ℝ)
   else if ω = 0 then contestStateProb 0 (ℓ : ℝ) (ℓ' : ℝ)
   else 0
@@ -133,7 +135,7 @@ lemma seriesCompTable_def (k : Fin 2) (ω : ℝ) (ℓ ℓ' : Fin 2) :
 
 /-- Decision-dependent product probability distribution on `Fin 2 → ℝ` induced by `binaryLevelProb`
 and `seriesCompTable` (`IsProductDist`). -/
-noncomputable def seriesProductProb (x v : Fin 2 → Fin 2 → ℝ) (ω : Fin 2 → ℝ) : ℝ :=
+@[expose] noncomputable def seriesProductProb (x v : Fin 2 → Fin 2 → ℝ) (ω : Fin 2 → ℝ) : ℝ :=
   ∏ k : Fin 2, binaryLevelProb 1 1 seriesCompTable x v k (ω k)
 
 lemma seriesProductProb_def (x v : Fin 2 → Fin 2 → ℝ) (ω : Fin 2 → ℝ) :
@@ -149,7 +151,7 @@ theorem isProductDist_seriesProductProb :
   fun _ _ _ ↦ rfl
 
 /-- Finite binary support `Fintype.piFinset (fun _ : Fin 2 ↦ ({0, 1} : Finset ℝ))` of `{0, 1}^2`. -/
-noncomputable def binarySquareSupport : Finset (Fin 2 → ℝ) :=
+@[expose] noncomputable def binarySquareSupport : Finset (Fin 2 → ℝ) :=
   Fintype.piFinset fun _ : Fin 2 ↦ ({0, 1} : Finset ℝ)
 
 lemma binarySquareSupport_def :
@@ -179,7 +181,7 @@ probabilities are given by `seriesProductProb` (`IsProductDist` + `binaryLevelPr
 `contestStateProb`), and the operator solves the convex minimization recourse
 `lpRecourse seriesFlowRecourseLP` (`= -maxFlowRecourse`, so defender `sInf` maximizes expected max
 flow while attacker `sSup` minimizes expected max flow). -/
-noncomputable def seriesNetworkGame :
+@[expose] noncomputable def seriesNetworkGame :
     TriLevelGame (Fin 2 → Fin 2 → ℝ) (Fin 2 → Fin 2 → ℝ) (Fin 2 → ℝ) where
   defenderSet := {singleArcLevelSel 0, singleArcLevelSel 1}
   attackerSet := {singleArcLevelSel 0, singleArcLevelSel 1}
@@ -447,7 +449,7 @@ theorem seriesNetworkGame_strict_tightening [DecidableEq (Fin 2 → ℝ)] :
 
 /-- Concrete 2-leaf `PartTree` on `seriesNetworkGame.support` splitting along the first arc
 (`ω 0 = 0` vs. `ω 0 = 1`). -/
-noncomputable def seriesFirstArcTree : PartTree (Fin 2 → ℝ) :=
+@[expose] noncomputable def seriesFirstArcTree : PartTree (Fin 2 → ℝ) :=
   .branch binarySquareSupport
     (.leaf {fun _ ↦ 0, fun j ↦ if j = 1 then 1 else 0})
     (.leaf {fun j ↦ if j = 0 then 1 else 0, fun _ ↦ 1})
@@ -494,7 +496,7 @@ theorem seriesFirstArcTree_eval_eq [DecidableEq (Fin 2 → ℝ)]
 /-- Depth-2 binary `PartTree` on `seriesNetworkGame.support` splitting the root along arc `0` and
 subdividing the `ω 0 = 0` child along arc `1` into two singleton leaves (realizing the 3-leaf
 depth-2 binary refinement tree topology of `img/tree-defender-6-2.tex`). -/
-noncomputable def seriesDepthTwoTree : PartTree (Fin 2 → ℝ) :=
+@[expose] noncomputable def seriesDepthTwoTree : PartTree (Fin 2 → ℝ) :=
   .branch binarySquareSupport
     (.branch {fun _ ↦ 0, fun j ↦ if j = 1 then 1 else 0}
       (.leaf {fun _ ↦ 0})
@@ -900,6 +902,229 @@ theorem seriesFirstArcTree_defenderFeasible :
       exact div_nonneg (Finset.sum_nonneg fun ξ _ ↦ hp_nonneg ξ)
         (Finset.sum_nonneg fun ξ _ ↦ hp_nonneg ξ)
     exact add_nonneg (mul_nonneg hcond0 hL0) (mul_nonneg hcond1 hL1)
+
+/-- Concrete intended-domain inhabitation of `treeMaxFlowAttackerFeasible` on `SeriesPathHom`:
+with `att = singleArcLevelSel 0`, constant potential/cut duals `α = (0, 0, 1)`, `β = (0, 1)`,
+leaf bounds `leafVal ≡ 2`, and root epigraph bound `θ₀ = 2`, `treeMaxFlowAttackerFeasible` holds
+on the lifted 2-leaf partition tree over `SeriesPathHom`. -/
+theorem seriesFirstArcTree_maxFlowAttackerFeasible :
+    let leaf0Set : Finset (Fin 2 → ℝ) := {fun _ ↦ 0, fun j ↦ if j = 1 then 1 else 0}
+    let leaf1Set : Finset (Fin 2 → ℝ) := {fun j ↦ if j = 0 then 1 else 0, fun _ ↦ 1}
+    let liftTree : PartTree ((Σ v w, SeriesPathHom v w) → ℝ) :=
+      .branch (binarySquareSupport.image liftSeriesXi)
+        (.leaf (leaf0Set.image liftSeriesXi))
+        (.leaf (leaf1Set.image liftSeriesXi))
+    let α : Finset ((Σ v w, SeriesPathHom v w) → ℝ) → Fin 3 → ℝ :=
+      fun _ v ↦ if v = 2 then 1 else 0
+    let β : Finset ((Σ v w, SeriesPathHom v w) → ℝ) → Assignment SeriesPathHom ℝ :=
+      fun _ v w _ ↦ if v = 1 ∧ w = 2 then 1 else 0
+    let leafVal : Finset ((Σ v w, SeriesPathHom v w) → ℝ) → ℝ := fun _ ↦ 2
+    treeMaxFlowAttackerFeasible seriesCap 0 2 seriesNetworkGame.attackerSet
+      (fun att ξ ↦ seriesProductProb (singleArcLevelSel 0) att (fun i ↦ ξ (seriesArcEquiv.symm i)))
+      liftTree (singleArcLevelSel 0) 2 leafVal α β := by
+  let pAtt : ((Σ v w, SeriesPathHom v w) → ℝ) → ℝ :=
+    fun ξ ↦ seriesProductProb (singleArcLevelSel 0) (singleArcLevelSel 0)
+      (fun i ↦ ξ (seriesArcEquiv.symm i))
+  let α : Finset ((Σ v w, SeriesPathHom v w) → ℝ) → Fin 3 → ℝ :=
+    fun _ v ↦ if v = 2 then 1 else 0
+  let β : Finset ((Σ v w, SeriesPathHom v w) → ℝ) → Assignment SeriesPathHom ℝ :=
+    fun _ v w _ ↦ if v = 1 ∧ w = 2 then 1 else 0
+  let leaf0 : Finset ((Σ v w, SeriesPathHom v w) → ℝ) :=
+    ({fun _ ↦ 0, fun j ↦ if j = 1 then 1 else 0} : Finset (Fin 2 → ℝ)).image liftSeriesXi
+  let leaf1 : Finset ((Σ v w, SeriesPathHom v w) → ℝ) :=
+    ({fun j ↦ if j = 0 then 1 else 0, fun _ ↦ 1} : Finset (Fin 2 → ℝ)).image liftSeriesXi
+  have hp_nonneg : ∀ ξ, 0 ≤ pAtt ξ := fun ξ ↦ by
+    refine Finset.prod_nonneg fun k _ ↦ ?_
+    change 0 ≤ binaryLevelProb 1 1 seriesCompTable (singleArcLevelSel 0) (singleArcLevelSel 0) k _
+    let ℓ : Fin 2 := if k = 0 then 1 else 0
+    rw [binaryLevelProb_single 1 1 seriesCompTable (singleArcLevelSel 0) (singleArcLevelSel 0) k _
+      ℓ ℓ
+      (fun m ↦ by fin_cases k <;> fin_cases m <;> simp [ℓ, singleArcLevelSel])
+      (fun m ↦ by fin_cases k <;> fin_cases m <;> simp [ℓ, singleArcLevelSel])]
+    dsimp [seriesCompTable]
+    by_cases hξ1 : ξ (seriesArcEquiv.symm k) = 1
+    · rw [ite_eq_left_iff.mpr fun h ↦ absurd hξ1 h]
+      exact contestStateProb_nonneg (Nat.cast_nonneg ℓ.1) (Nat.cast_nonneg ℓ.1) 1
+    · rw [ite_eq_right_iff.mpr fun h ↦ absurd h hξ1]
+      by_cases hξ0 : ξ (seriesArcEquiv.symm k) = 0
+      · rw [ite_eq_left_iff.mpr fun h ↦ absurd hξ0 h]
+        exact contestStateProb_nonneg (Nat.cast_nonneg ℓ.1) (Nat.cast_nonneg ℓ.1) 0
+      · rw [ite_eq_right_iff.mpr fun h ↦ absurd h hξ0]
+  have hcell_le_one : ∀ Δ : Finset ((Σ v w, SeriesPathHom v w) → ℝ),
+      (∀ ξ ∈ Δ, ∀ a, ξ a ≤ 1) → ∀ a, cellMean pAtt Δ a ≤ 1 := by
+    intro Δ hΔ a
+    rcases eq_or_ne (cellProb pAtt Δ) 0 with h0 | hne
+    · rw [cellMean_apply, h0, inv_zero, zero_smul, Pi.zero_apply]
+      norm_num
+    · have hcp_pos : 0 < cellProb pAtt Δ :=
+        lt_of_le_of_ne (Finset.sum_nonneg fun ξ _ ↦ hp_nonneg ξ) (Ne.symm hne)
+      rw [cellMean_apply, Pi.smul_apply, smul_eq_mul, Finset.sum_apply,
+        inv_mul_le_iff₀ hcp_pos, mul_one, cellProb_apply]
+      exact Finset.sum_le_sum fun ξ hξ ↦ mul_le_of_le_one_right (hp_nonneg ξ) (hΔ ξ hξ a)
+  have hL0_le : ∀ ξ ∈ leaf0, ∀ a, ξ a ≤ 1 := by
+    intro ξ hξ a
+    simp only [leaf0, Finset.mem_image, Finset.mem_insert, Finset.mem_singleton] at hξ
+    rcases hξ with ⟨ω, rfl | rfl, rfl⟩
+    · simp [liftSeriesXi_apply]
+    · rcases a with ⟨v, w, e⟩
+      fin_cases v <;> fin_cases w <;> first | exact Empty.elim e | simp [liftSeriesXi_apply]
+  have hL1_le : ∀ ξ ∈ leaf1, ∀ a, ξ a ≤ 1 := by
+    intro ξ hξ a
+    simp only [leaf1, Finset.mem_image, Finset.mem_insert, Finset.mem_singleton] at hξ
+    rcases hξ with ⟨ω, rfl | rfl, rfl⟩
+    · rcases a with ⟨v, w, e⟩
+      fin_cases v <;> fin_cases w <;> first | exact Empty.elim e | simp [liftSeriesXi_apply]
+    · simp [liftSeriesXi_apply]
+  refine ⟨Or.inl rfl, ?_, ?_⟩
+  · intro Δ hΔ
+    simp only [PartTree.leavesList_branch, PartTree.leavesList_leaf, List.mem_append,
+      List.mem_singleton] at hΔ
+    have hMean : ∀ a, cellMean pAtt Δ a ≤ 1 := by
+      rcases hΔ with rfl | rfl
+      · exact hcell_le_one leaf0 hL0_le
+      · exact hcell_le_one leaf1 hL1_le
+    refine ⟨⟨by simp, by simp, fun v w e ↦ ?_, fun v w e ↦ ?_⟩, ?_⟩
+    · dsimp [β]; split_ifs <;> norm_num
+    · have h0 : ∀ u w (e' : SeriesPathHom u w), α Δ u - α Δ w + β Δ e' = 0 := by
+        intro u w e'
+        fin_cases u <;> fin_cases w <;> first | exact Empty.elim e' | (dsimp [α, β]; norm_num)
+      change (0 : ℝ) ≤ α Δ v - α Δ w + β Δ e + (1 - cellMean pAtt Δ ⟨v, w, e⟩)
+      rw [h0 v w e, zero_add]
+      exact sub_nonneg.mpr (hMean _)
+    · rw [sum_seriesPathHom]
+      simp [seriesCap_apply]
+  · rw [PartTree.treeEpiEval_branch, PartTree.treeEpiEval_leaf, PartTree.treeEpiEval_leaf,
+      PartTree.rootCell_leaf, PartTree.rootCell_leaf]
+    have hsub0 : leaf0 ⊆ binarySquareSupport.image liftSeriesXi := by
+      intro ξ hξ
+      simp only [leaf0, Finset.mem_image, Finset.mem_insert, Finset.mem_singleton] at hξ
+      rcases hξ with ⟨ω, rfl | rfl, rfl⟩ <;>
+        exact Finset.mem_image_of_mem _ (by simp [mem_binarySquareSupport])
+    have hsub1 : leaf1 ⊆ binarySquareSupport.image liftSeriesXi := by
+      intro ξ hξ
+      simp only [leaf1, Finset.mem_image, Finset.mem_insert, Finset.mem_singleton] at hξ
+      rcases hξ with ⟨ω, rfl | rfl, rfl⟩ <;>
+        exact Finset.mem_image_of_mem _ (by simp [mem_binarySquareSupport])
+    have hdisj : Disjoint leaf0 leaf1 := by
+      rw [Finset.disjoint_left]
+      intro ξ h0 h1
+      simp only [leaf0, Finset.mem_image, Finset.mem_insert, Finset.mem_singleton] at h0
+      simp only [leaf1, Finset.mem_image, Finset.mem_insert, Finset.mem_singleton] at h1
+      rcases h0 with ⟨ω₀, rfl | rfl, rfl⟩ <;> rcases h1 with ⟨ω₁, rfl | rfl, heq⟩
+      · have := congrFun heq ⟨0, 1, seriesEdge01⟩; simp [liftSeriesXi_zero] at this
+      · have := congrFun heq ⟨0, 1, seriesEdge01⟩; simp [liftSeriesXi_zero] at this
+      · have := congrFun heq ⟨0, 1, seriesEdge01⟩; simp [liftSeriesXi_zero] at this
+      · have := congrFun heq ⟨0, 1, seriesEdge01⟩; simp [liftSeriesXi_zero] at this
+    have hsum_le : cellProb pAtt leaf0 + cellProb pAtt leaf1 ≤
+        cellProb pAtt (binarySquareSupport.image liftSeriesXi) := by
+      rw [cellProb_apply, cellProb_apply, ← Finset.sum_union hdisj, cellProb_apply]
+      exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.union_subset hsub0 hsub1)
+        fun ξ _ _ ↦ hp_nonneg ξ
+    have hroot_nn : 0 ≤ cellProb pAtt (binarySquareSupport.image liftSeriesXi) :=
+      Finset.sum_nonneg fun ξ _ ↦ hp_nonneg ξ
+    have hdiv_le : PartTree.condEdgeProb pAtt (binarySquareSupport.image liftSeriesXi) leaf0 +
+        PartTree.condEdgeProb pAtt (binarySquareSupport.image liftSeriesXi) leaf1 ≤ 1 := by
+      rw [PartTree.condEdgeProb_apply, PartTree.condEdgeProb_apply, ← add_div]
+      exact div_le_one_of_le₀ hsum_le hroot_nn
+    linarith
+
+example [DecidableEq (Fin 2 → ℝ)] :
+    let Φ := (seriesFirstArcTree.toPartition seriesFirstArcTree_isPartitionTree.1).copy
+      seriesFirstArcTree_isPartitionTree.2
+    defenderMasterFeasible seriesFlowRecourseLP seriesNetworkGame Φ {singleArcLevelSel 0}
+      (singleArcLevelSel 0) 0 (fun _ _ _ ↦ 0) ∧
+    attackerPartitionDualFeasible seriesFlowRecourseLP seriesNetworkGame Φ
+      (singleArcLevelSel 0) (fun _ _ ↦ 0) (fun _ j ↦ if j = 0 then 1 else 0) ∧
+    treeDefenderBendersFeasible seriesFlowRecourseLP seriesNetworkGame seriesFirstArcTree
+      {singleArcLevelSel 0} (fun _ _ _ ↦ 0) (fun _ _ j ↦ if j = 0 then 1 else 0)
+      (singleArcLevelSel 0) 0 ∧
+    defMasterFeasible seriesFlowRecourseLP seriesNetworkGame {singleArcLevelSel 0}
+      (singleArcLevelSel 0) 0 (fun ω _ _ ↦ 2 * min (ω 0) (ω 1)) ∧
+    defProductMasterFeasible 1 1 1 seriesCompTable seriesFlowRecourseLP seriesNetworkGame
+      {singleArcLevelSel 0} (singleArcLevelSel 0) 0 (fun ω _ _ ↦ 2 * min (ω 0) (ω 1)) ∧
+    defAttackerFeasible seriesFlowRecourseLP seriesNetworkGame (singleArcLevelSel 0)
+      (fun ω _ ↦ 2 * min (ω 0) (ω 1)) := by
+  let Φ := (seriesFirstArcTree.toPartition seriesFirstArcTree_isPartitionTree.1).copy
+    seriesFirstArcTree_isPartitionTree.2
+  have hp : IsFiniteProbDist seriesNetworkGame.support
+      (seriesNetworkGame.prob (singleArcLevelSel 0) (singleArcLevelSel 0)) :=
+    seriesNetworkGame.isFiniteProbDist _ (Or.inl rfl) _ (Or.inl rfl)
+  have hcell_nn : ∀ Δ ⊆ seriesNetworkGame.support,
+      ∀ j, 0 ≤ cellMean (seriesNetworkGame.prob (singleArcLevelSel 0) (singleArcLevelSel 0)) Δ j :=
+    fun Δ hΔ j ↦ by
+      rcases (cellProb_nonneg hp hΔ).eq_or_lt with h0 | hpos
+      · rw [cellMean_apply, ← h0, inv_zero, zero_smul, Pi.zero_apply]
+      · rw [cellMean_apply, Pi.smul_apply, smul_eq_mul]
+        refine mul_nonneg (inv_nonneg.mpr hpos.le) ?_
+        rw [Finset.sum_apply]
+        exact Finset.sum_nonneg fun ω hω ↦ mul_nonneg (hp.nonneg (hΔ hω))
+          (seriesNetworkGame.support_subset (hΔ hω) j).1
+  have hdual : attackerCellDualFeasible seriesFlowRecourseLP
+      (fun _ ↦ 0) (fun j ↦ if j = 0 then 1 else 0) := by
+    refine ⟨fun j ↦ by fin_cases j <;> norm_num, fun j ↦ ?_⟩
+    fin_cases j <;> simp [Matrix.mulVec]
+  have hprimal_min : ∀ ω ∈ seriesNetworkGame.support,
+      lpPrimalFeasible seriesFlowRecourseLP ω (fun _ ↦ 2 * min (ω 0) (ω 1)) := by
+    intro ω hω
+    have h0 := seriesNetworkGame.support_subset hω 0
+    have h1 := seriesNetworkGame.support_subset hω 1
+    refine ⟨fun j ↦ ⟨by linarith [le_min h0.1 h1.1],
+        by linarith [min_le_left (ω 0) (ω 1), h0.2]⟩, ?_, fun j ↦ ?_⟩
+    · ext ⟨⟩; simp [Matrix.mulVec, dotProduct]
+    · fin_cases j
+      · exact mul_le_mul_of_nonneg_left (min_le_left _ _) (by norm_num)
+      · exact mul_le_mul_of_nonneg_left (min_le_right _ _) (by norm_num)
+  have hleaf_nn : ∀ Δ ∈ seriesFirstArcTree.leavesList,
+      0 ≤ cellMean (seriesNetworkGame.prob (singleArcLevelSel 0) (singleArcLevelSel 0)) Δ 0 :=
+    fun Δ hΔ ↦ hcell_nn Δ (PartTree.subset_rootCell_of_mem_leavesList
+      seriesFirstArcTree_isPartitionTree.1 hΔ) 0
+  refine ⟨⟨Or.inl rfl, le_rfl, fun v hv Δ hΔ ↦ ?_, fun v hv ↦ ?_⟩,
+    ⟨Or.inl rfl, fun _ _ ↦ hdual⟩,
+    ⟨Or.inl rfl, fun _ _ _ _ ↦ hdual, fun v hv ↦ ?_⟩,
+    ⟨Or.inl rfl, fun v _ ω hω ↦ hprimal_min ω hω, fun v hv ↦ ?_⟩,
+    ⟨isBinarySelectionFeasible_singleArcLevelSel 0, Or.inl rfl,
+      fun v _ ω hω ↦ hprimal_min ω hω, fun v hv ↦ ?_⟩,
+    ⟨Or.inl rfl, fun ω hω ↦ hprimal_min ω hω⟩⟩
+  · simp only [Finset.mem_singleton] at hv
+    subst hv
+    refine ⟨fun _ ↦ ⟨le_rfl, by norm_num⟩, by ext ⟨⟩; simp [Matrix.mulVec, dotProduct], fun j ↦ ?_⟩
+    exact mul_nonneg (by norm_num) (hcell_nn Δ (Φ.le hΔ) j)
+  · simp [dotProduct]
+  · simp only [Finset.mem_singleton] at hv
+    subst hv
+    rw [PartTree.treeEpiEval_eq_sum_leaves hp _ seriesFirstArcTree
+      seriesFirstArcTree_isPartitionTree.1 seriesFirstArcTree_isPartitionTree.2]
+    refine Finset.sum_nonpos fun Δ hΔ ↦ mul_nonpos_of_nonneg_of_nonpos
+      (cellProb_nonneg hp (PartTree.subset_rootCell_of_mem_leavesList
+        seriesFirstArcTree_isPartitionTree.1 (List.mem_toFinset.mp hΔ))) ?_
+    rw [bendersLeafCut_apply, dotProduct, dotProduct, Fintype.sum_unique, Fin.sum_univ_two]
+    simp only [seriesFlowRecourseLP_rhs, mul_zero, zero_sub,
+      seriesFlowRecourseLP_rhsUB, Fin.isValue, ↓reduceIte, one_mul, Left.neg_nonpos_iff]
+    have h01 : (1 : Fin 2) ≠ 0 := by decide
+    rw [ite_eq_right_iff.mpr fun h ↦ absurd h h01, zero_mul, add_zero]
+    exact mul_nonneg (by norm_num) (hleaf_nn Δ (List.mem_toFinset.mp hΔ))
+  · simp only [Finset.mem_singleton] at hv
+    subst hv
+    refine Finset.sum_nonpos fun ω hω ↦ mul_nonpos_of_nonneg_of_nonpos (hp.nonneg hω) ?_
+    have h0 := (seriesNetworkGame.support_subset hω 0).1
+    have h1 := (seriesNetworkGame.support_subset hω 1).1
+    rw [dotProduct, Fin.sum_univ_two]
+    simp only [seriesFlowRecourseLP_cost, Fin.isValue, ↓reduceIte]
+    have h01 : (1 : Fin 2) ≠ 0 := by decide
+    rw [ite_eq_right_iff.mpr fun h ↦ absurd h h01, zero_mul, add_zero]
+    linarith [le_min h0 h1]
+  · simp only [Finset.mem_singleton] at hv
+    subst hv
+    refine Finset.sum_nonpos fun ω hω ↦ mul_nonpos_of_nonneg_of_nonpos ?_ ?_
+    · exact (isProductDist_seriesProductProb (singleArcLevelSel 0)
+        (singleArcLevelSel 0) ω) ▸ hp.nonneg hω
+    · have h0 := (seriesNetworkGame.support_subset hω 0).1
+      have h1 := (seriesNetworkGame.support_subset hω 1).1
+      rw [dotProduct, Fin.sum_univ_two]
+      simp only [seriesFlowRecourseLP_cost, Fin.isValue, ↓reduceIte]
+      have h01 : (1 : Fin 2) ≠ 0 := by decide
+      rw [ite_eq_right_iff.mpr fun h ↦ absurd h h01, zero_mul, add_zero]
+      linarith [le_min h0 h1]
 
 end SeriesGameInstantiation
 

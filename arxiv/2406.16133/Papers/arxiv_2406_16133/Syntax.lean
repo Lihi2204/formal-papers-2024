@@ -41,7 +41,7 @@ propositional tautology evaluation, and translation of the $\BOX$-free fragment 
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2406.16133v1`): Section 2 (language
+- `main.tex` (`arXiv:2406.16133v2`): Section 2 (language
   $\mathcal{L}(\forall, \BOX)$ and $\BOX$-free formulas) and Section 3 ($\forall\BOX$-bound/free
   occurrences and $\forall\BOX$-free substitution, lines 128–140). Verified under standard Lean
   axioms.

@@ -30,8 +30,8 @@ import TauCeti.RingTheory.Derivation.FormallyEtale
 /-!
 # Elimination Resultant, Curve Coordinates, and Differential Field Setup
 
-Curve, resultant, and derivation foundations from Section 3.2 (`\label{APW}`, covering
-`\label{Efact}`--`\label{fxyform}` and `main.tex:371-379`) of David A. Cox, *Notes on Three
+Curve, resultant, and derivation foundations from Section 3.2 (covering
+Equations (3.5)–(3.7) and `main.tex:371-379`) of David A. Cox, *Notes on Three
 Formulas of Abel* (`arXiv:2410.03745v1`), formalized under standard Lean axioms.
 
 ## Main declarations

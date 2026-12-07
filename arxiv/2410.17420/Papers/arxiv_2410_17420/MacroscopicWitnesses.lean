@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Martina Conte, Romina Travaglini, "A
    kinetic derivation of spatial distributed models for tumor-immune system interactions",
-   arXiv:2410.17420 (v1), https://arxiv.org/abs/2410.17420, DOI:
+   arXiv:2410.17420 (v3), https://arxiv.org/abs/2410.17420, DOI:
    https://doi.org/10.1016/j.chaos.2025.116969. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,7 +19,7 @@ public import Papers.arxiv_2410_17420.MacroscopicDerivation
 Positive spatially uniform `UnitSphere 2` non-vacuity witnesses for all four macroscopic PDE
 systems (`IsMacroLin1Sol`, `IsMacroCrossSol`, `IsMacroLin2Sol`, `IsMacroNonlinSol`) and the
 `Manuscript.tex:509, 576` (`\bar{d}_{12}` vs. `\bar{d}_{21}`) counterexample for
-`\eqref{NonLin_macro}` in Conte--Travaglini (`arXiv:2410.17420v1`).
+`\eqref{NonLin_macro}` in Conte--Travaglini (`arXiv:2410.17420v3`).
 
 - **Main declarations:** `exists_positive_isMacroLin1Sol`, `exists_positive_isMacroCrossSol`,
   `exists_positive_isMacroLin2Sol`, `exists_positive_isMacroNonlinSol`, and

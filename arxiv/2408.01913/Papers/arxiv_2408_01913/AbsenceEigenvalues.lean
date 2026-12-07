@@ -9,7 +9,7 @@ public import Papers.arxiv_2408_01913.MainGreen
 Proves the headline resonance-exclusion lemma (`Lemma 8.1` / `\ref{0e}`) and the absence of
 eigenvalues for the Aubry dual operator `aubryDualOp v ω φ ε x` (`Theorem 1.5` / `\ref{aps}`) of
 Yunfeng Shi and Li Wen, *Green's function estimates for quasi-periodic operators on `ℤ^d` with
-power-law long-range hopping* (`arXiv:2408.01913v1`, *Advances in Mathematics* 2025, CC0 1.0).
+power-law long-range hopping* (`arXiv:2408.01913v2`, *Advances in Mathematics* 2025, CC0 1.0).
 
 ## Main declarations
 
@@ -23,7 +23,7 @@ power-law long-range hopping* (`arXiv:2408.01913v1`, *Advances in Mathematics* 2
 
 ## Source correspondence
 
-Corresponds to `ShiWen-manuscript.tex` (`arXiv:2408.01913v1`), Section 1.1.3 (`\eqref{md2}`,
+Corresponds to `ShiWen-manuscript.tex` (`arXiv:2408.01913v2`), Section 1.1.3 (`\eqref{md2}`,
 Theorem `\ref{aps}`, lines 328–356) and Section 8 (Lemma `\ref{0e}`, `\eqref{pai}`–`\eqref{poi}`,
 lines 3026–3134).
 

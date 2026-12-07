@@ -24,7 +24,9 @@ sources:
     url: "https://arxiv.org/abs/2411.13526"
     source_category: "arxiv"
     arxiv: "2411.13526"
+    arxiv_version: "v1"
     submitted_date: "2024-11-20"
+    doi: "10.1016/j.jmaa.2024.129192"
 
 classification:
   arxiv:

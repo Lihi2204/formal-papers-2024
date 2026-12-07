@@ -1,5 +1,7 @@
 # Convergence Properties of Dynamic Mode Decomposition for Analytic Interval Maps
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Elliz Akindji, Julia Slipantschuk, Oscar F. Bandtlow, and Wolfram Just**, *Convergence properties of dynamic mode decomposition for analytic interval maps*, `arXiv:2404.08512` (staged preprint dated 10 April 2024; published in *Communications on Pure and Applied Mathematics*, 2025, DOI: [10.1002/cpa.70011](https://doi.org/10.1002/cpa.70011)).
 
 ## Formalization Notes
@@ -42,7 +44,7 @@ The main convergence arguments and theorems of `arXiv:2404.08512` hold in full o
 
 - **Title**: *Convergence properties of dynamic mode decomposition for analytic interval maps*
 - **Authors**: Elliz Akindji, Julia Slipantschuk, Oscar F. Bandtlow, and Wolfram Just
-- **Source**: [https://arxiv.org/abs/2404.08512](https://arxiv.org/abs/2404.08512) (`arXiv:2404.08512`, staged preprint dated 10 April 2024); published in *Communications on Pure and Applied Mathematics* (2025), DOI: [https://doi.org/10.1002/cpa.70011](https://doi.org/10.1002/cpa.70011)
+- **Source**: [https://arxiv.org/abs/2404.08512](https://arxiv.org/abs/2404.08512) (`arXiv:2404.08512v1`, staged preprint dated 10 April 2024); published in *Communications on Pure and Applied Mathematics* (2025), DOI: [https://doi.org/10.1002/cpa.70011](https://doi.org/10.1002/cpa.70011)
 - **Copyright**: Copyright © 2025 Elliz Akindji, Julia Slipantschuk, Oscar F. Bandtlow, and Wolfram Just (retained under the source license)
 - **License**: Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The source work is provided without warranties of any kind, as set forth in Section 5 of CC BY 4.0 ([https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).

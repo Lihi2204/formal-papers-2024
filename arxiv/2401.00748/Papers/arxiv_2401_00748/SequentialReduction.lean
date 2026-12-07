@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vladimir I. Danilov, "Sequential choice
-   functions and stability problems", arXiv:2401.00748 (v1), https://arxiv.org/abs/2401.00748v1.
+   functions and stability problems", arXiv:2401.00748 (v2), https://arxiv.org/abs/2401.00748v2.
    Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -68,7 +68,7 @@ witnessing all main theorems simultaneously on a non-singleton stability lattice
 
 ## Source correspondence
 
-* Section 4 of `arXiv:2401.00748v1` (`sequent-3.tex`, lines 317–330):
+* Section 4 of `arXiv:2401.00748v2` (`sequent-3.tex`, lines 317–330):
   - Proposition 4 (`multiDisaggStableEquiv_le_iff`, `multiDisaggStableOrderIso`,
     `linearizeSequentialWorkers_stableOrderIso`) proved via the explicit Alkan–Fleiner join formula
     in the disaggregated problem (`image_proj_firmJoinContracts`).
@@ -76,7 +76,7 @@ witnessing all main theorems simultaneously on a non-singleton stability lattice
     (`nonempty_stableSystem_of_bipartite_sequential`, `semilatticeSupOfBipartiteSequential`,
     `latticeOfBipartiteSequential`, `boundedOrderOfBipartiteSequential`,
     `linearizeSequentialWorkers_stableOrderIso_map_sup`).
-* Section 5 of `arXiv:2401.00748v1` (`sequent-3.tex`,
+* Section 5 of `arXiv:2401.00748v2` (`sequent-3.tex`,
   lines 334, 336, 403–404):
   - Rural Hospitals invariance when workers are sequential and firms are cardinally monotone
     (`ncard_agentMenu_inl_eq_of_sequential`, `ncard_agentMenu_inr_eq_of_sequential`,

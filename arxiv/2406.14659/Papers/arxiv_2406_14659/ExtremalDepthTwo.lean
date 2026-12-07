@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seewoo Lee, "Algebraic proof of modular
    form inequalities for optimal sphere packings", arXiv:2406.14659,
-   https://arxiv.org/abs/2406.14659v1. Original paper copyright (c) 2026 the author(s), licensed
+   https://arxiv.org/abs/2406.14659v4. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -31,7 +31,7 @@ uniqueness on `\QM_w^2`, Table 1 Eisenstein formulas, and Proposition 4.6 (`w �
   `X10_2_eq_eisenstein`, `X12_2_eq_eisenstein`, `X14_2_eq_eisenstein`, `dx82`, `dx102`, `dx122`,
   `dx142`, `prop_d2extposexceptional`, `prop_d2extposexceptional_normalized`, `X8_2_completelyPos`,
   `X8_2_mem_quasiModularSubmodule`, `X8_2_posQuasiModular`, `isImagAxisPos_X8_2`.
-- Source: §4.3, §6.3, App. B.2, and App. C (depth `2`) of `arXiv:2406.14659v1`.
+- Source: §4.3, §6.3, App. B.2, and App. C (depth `2`) of `arXiv:2406.14659v4`.
 -/
 
 public section

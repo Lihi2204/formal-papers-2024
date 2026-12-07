@@ -29,7 +29,7 @@ import TauCeti.Analysis.Convex.Intrinsic
 
 Formalization of Subsection 3.1 (`ConcNormals.tex`, lines 358–392) and the inscribed-sphere
 extreme-point tangency mechanism from Nasonov–Panina–Siersma, *Concurrent normals problem for
-convex polytopes and Euclidean distance degree* (`arXiv:2406.01773v1`), under standard Lean axioms.
+convex polytopes and Euclidean distance degree* (`arXiv:2406.01773v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ convex polytopes and Euclidean distance degree* (`arXiv:2406.01773v1`), under st
 
 ## Source correspondence
 
-Read against `ConcNormals.tex` (`arXiv:2406.01773v1`),
+Read against `ConcNormals.tex` (`arXiv:2406.01773v2`),
 Subsection 3.1:
 - Lines 360–365: `planar_properFace_isFacet_or_singleton`, `planar_criticalCountOfIndex_zero_eq`,
   `planar_criticalCountOfIndex_one_eq`, `planar_criticalCountOfIndex_zero_eq_one`,

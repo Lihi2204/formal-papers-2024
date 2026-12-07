@@ -1,14 +1,16 @@
-# Formalization of Spodarev (`arXiv:2407.06806`)
+# Formalization of Spodarev (`arXiv:2407.06806v1`)
+
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Evgeny Spodarev, *A Fubini--type limit theorem for the integrated
-hyperuniform infinitely divisible moving averages* (`arXiv:2407.06806`, submitted 2024-07-09;
+hyperuniform infinitely divisible moving averages* (`arXiv:2407.06806v1`, submitted 2024-07-09;
 compiled source `main.tex`).
 
 ## Formalization Notes
 
 This note documents statement discrepancies found while formalizing Evgeny Spodarev,
 *A Fubini--type limit theorem for the integrated hyperuniform infinitely divisible moving averages*
-(`arXiv:2407.06806`, submitted 2024-07-09; compiled source `main.tex`).
+(`arXiv:2407.06806v1`, submitted 2024-07-09; compiled source `main.tex`).
 All counterexamples and amended theorems are proved in Lean 4 without extra axioms (using only
 standard Lean axioms `propext`, `Classical.choice`, `Quot.sound`).
 
@@ -71,8 +73,9 @@ standard Lean axioms `propext`, `Classical.choice`, `Quot.sound`).
     `Papers.arxiv_2407_06806.identDistrib_cornerLimitFieldReal_neg_vec`: the repaired two-endpoint
     limit field satisfies `-cornerLimitFieldReal ν g l =ᵈ cornerLimitFieldReal ν g l` for **every**
     `σ`-finite `ν` and `g ∈ W^{1,1}(ℝ)` (without assuming symmetry of `ν` or `g`), by swapping the
-    two independent coordinates `(θ₁, θ₂) ↦ (θ₂, θ₁)`. (Under the additional hypothesis that `ν` is
-    symmetric, `identDistrib_neg_idMovingAverageReal_zero_reflect` also holds for a single copy.)
+    two independent coordinates `(θ₁, θ₂) ↦ (θ₂, θ₁)`. (For a single copy without symmetry of `ν`,
+    spatial reflection `s ↦ -s` still preserves the distribution when the minus sign is retained on
+    both sides: `Papers.arxiv_2407_06806.identDistrib_neg_idMovingAverageReal_zero_reflect`.)
   - `Papers.arxiv_2407_06806.tendstoInDistribution_samplePathIntegralReal_zero` and
     `Papers.arxiv_2407_06806.tendstoInDistribution_neg_samplePathIntegralReal_zero`: both `S_{T,0}`
     and `-S_{T,0}` converge in distribution to `cornerLimitFieldReal ν g 0` under
@@ -110,14 +113,14 @@ standard Lean axioms `propext`, `Classical.choice`, `Quot.sound`).
 - **Title**: *A Fubini-type limit theorem for the integrated hyperuniform infinitely divisible moving averages*
 - **Author(s)**: Evgeny Spodarev
 - **Copyright**: Copyright © 2024 Evgeny Spodarev (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2407.06806 (`arXiv:2407.06806`); arXiv math.PR (2024)
+- **Source**: https://arxiv.org/abs/2407.06806 (`arXiv:2407.06806v1`); arXiv math.PR (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and this `README.md` (including [Formalization Notes](#formalization-notes)) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-Every declaration in `Papers/arxiv-2407.06806/` and its supporting `PaperLib/` leaves is proved
+Every declaration in `Papers/arxiv_2407_06806/` and its supporting `PaperLib/` leaves is proved
 entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero
 `sorry`s and zero additional axioms.
 
@@ -159,40 +162,45 @@ also formally proved (`nonvacuity_thm_LTMA`, `nonvacuity_thm_LTMAd`).
   formula, Lommel derivative Wronskian, strict positivity of `J_ν^2 + Y_ν^2`, small-argument
   pole asymptotics, Sonin–Pólya large-argument two-sided bounds, and spherical half-integer
   modulus identity for canonical `Real.besselY`.
+- `PaperLib/Analysis/SpecialFunctions/ModifiedBessel/SecondKind.lean`: modified Bessel function
+  `Real.besselK` used in the Student `t_τ` Lévy density evaluation.
+- `PaperLib/Probability/LevyProcess/PoissonIntegral.lean`: compensated Poisson stochastic integral
+  `ProbabilityTheory.poissonIntegral` and its characteristic function / integrability API.
+- `PaperLib/Probability/CentralLimitTheorem/CharFunApproximation.lean`: filter-indexed Lévy
+  continuity and characteristic-function weak-convergence transfer (`TendstoInDistribution`).
 
-### Paper Modules (`Papers/arxiv-2407.06806/`)
+### Paper Modules (`Papers/arxiv_2407_06806/`)
 
-- `Papers/arxiv-2407.06806.lean`: top-level umbrella export importing all 12 modules below.
-- `Papers/arxiv-2407.06806/Defs.lean`: `IsLevyMeasureReal`, control measures, Rajput–Rosiński
+- `Papers/arxiv_2407_06806/Defs.lean`: `IsLevyMeasureReal`, control measures, Rajput–Rosiński
   conditions `(i)`–`(iii)`, moving averages `idMovingAverage` / `idMovingAverageReal`, sample
   integrals, multi-corner limit fields, `IsAntipersistentKernel`, and `IsHyperuniformCovariance`.
-- `Papers/arxiv-2407.06806/PoissonPrelims.lean`: Lévy–Khintchine formula `(eqCharFLambda)`,
+- `Papers/arxiv_2407_06806/PoissonPrelims.lean`: Lévy–Khintchine formula `(eqCharFLambda)`,
   equivalence of `(ii)`–`(iii)` with `IsPoissonIntegrable`, Rosiński characteristic function, and
   jointly measurable modifications `idMovingAverageJoint` and `idMovingAverageRealJoint`.
-- `Papers/arxiv-2407.06806/ShotNoise.lean`: `L^1` sufficiency for `(i)`–`(iii)`, simplified
+- `Papers/arxiv_2407_06806/ShotNoise.lean`: `L^1` sufficiency for `(i)`–`(iii)`, simplified
   characteristic function `(eqCharfX(t))`, shot-noise representation `(eqX(t)SN)`,
   `L^1` integrability, and strict FDD stationarity.
-- `Papers/arxiv-2407.06806/PowerDensityExamples.lean`: Example 1 (`BPTh20`) power-law Lévy
+- `Papers/arxiv_2407_06806/PowerDensityExamples.lean`: Example 1 (`BPTh20`) power-law Lévy
   densities and two-regime kernel envelopes.
-- `Papers/arxiv-2407.06806/InverseGammaExample.lean`: Example (3a) Inverse Gamma `IG(α, β)` Lévy
+- `Papers/arxiv_2407_06806/InverseGammaExample.lean`: Example (3a) Inverse Gamma `IG(α, β)` Lévy
   measure (`1 < α ≤ 2`: finite first moment, infinite variance).
-- `Papers/arxiv-2407.06806/StudentTExample.lean`: Example (3b) Student `t_τ` Lévy measure
+- `Papers/arxiv_2407_06806/StudentTExample.lean`: Example (3b) Student `t_τ` Lévy measure
   (`K_{1/2}` evaluation, Lévy-measure check, large-jump first moment, infinite second moment,
   small-jump first-moment divergence).
-- `Papers/arxiv-2407.06806/ExamplesKernels.lean`: Example Parts (1), (2), and (4): exponential and
+- `Papers/arxiv_2407_06806/ExamplesKernels.lean`: Example Parts (1), (2), and (4): exponential and
   polynomial-exponential `W^{1,1}(ℝ)` kernels, signed two-sided Ornstein–Uhlenbeck splitting,
   `dickmanLevyMeasure` moments, `w11OfLeftTailIntegral`, and reflection symmetry of
   `cornerLimitFieldReal`.
-- `Papers/arxiv-2407.06806/SecondOrder.lean`: `L^2` integrability, mean formulas, covariance
+- `Papers/arxiv_2407_06806/SecondOrder.lean`: `L^2` integrability, mean formulas, covariance
   `(eqCov)`, and sample path/box `L^1` bounds `𝔼|S_{T,l}| ≤ T^d 𝔼|X(0)|`.
-- `Papers/arxiv-2407.06806/Hyperuniformity.lean`: Remark 1 and `d`-dimensional product-kernel
+- `Papers/arxiv_2407_06806/Hyperuniformity.lean`: Remark 1 and `d`-dimensional product-kernel
   antipersistence, centeredness, Fubini self-convolution, and covariance hyperuniformity.
-- `Papers/arxiv-2407.06806/LimitTheorem1D.lean`: arbitrary-process FDD transfer, Poisson-integral
+- `Papers/arxiv_2407_06806/LimitTheorem1D.lean`: arbitrary-process FDD transfer, Poisson-integral
   Fubini identity, amended Theorem 1 (`tendstoInDistribution_samplePathIntegralReal`), Dickman
   corollary, and repaired Example (4) convergence at `m = 1, l_1 = 0`.
-- `Papers/arxiv-2407.06806/LimitTheoremNd.lean`: repaired `d`-dimensional Theorem 2
+- `Papers/arxiv_2407_06806/LimitTheoremNd.lean`: repaired `d`-dimensional Theorem 2
   (`tendstoInDistribution_sampleBoxIntegral`) establishing weak convergence of FDDs to the
   `2^d`-corner independent sum `cornerLimitField`.
-- `Papers/arxiv-2407.06806/ErrataCounterexamples.lean`: standing-hypothesis non-vacuity witnesses
+- `Papers/arxiv_2407_06806/ErrataCounterexamples.lean`: standing-hypothesis non-vacuity witnesses
   (`nonvacuity_thm_LTMA`, `nonvacuity_thm_LTMAd`) and formal counterexamples refuting the literal
   single-term statements in `thm:LTMA`, `Example (4)`, and `thm:LTMAd`.

@@ -1,8 +1,10 @@
-# DNA Codes from $(\text{\textbaro}, \mathfrak{d}, \gamma)$-Constacyclic Codes over $\mathbb{Z}_4 + \omega\mathbb{Z}_4$ (`arXiv:2412.10212v1`)
+# DNA Codes from $(\text{\textbaro}, \mathfrak{d}, \gamma)$-Constacyclic Codes over $\mathbb{Z}_4 + \omega\mathbb{Z}_4$ (`arXiv:2412.10212v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-All definitions, lemmas, propositions, and theorems in Sections 2, 3, and 4 of `arXiv:2412.10212v1` (`main.tex`) hold as stated. In Section 5 (Computational Results), two worked examples contain minor typographical discrepancies in their printed polynomial parameters:
+All definitions, lemmas, propositions, and theorems in Sections 2, 3, and 4 of `arXiv:2412.10212v2` (`main.tex`) hold as stated. In Section 5 (Computational Results), two worked examples contain minor typographical discrepancies in their printed polynomial parameters:
 
 1. **Section 5, Example 3 (`main.tex`, lines 675–678; Table 4, line 709)**:
    - **Printed text**: For $n = 18$, $\alpha = 2$, and $\gamma = 1$, Example 3 considers $\mathfrak{C} = \langle \mathfrak{g}(x) \rangle$ with
@@ -28,15 +30,15 @@ All definitions, lemmas, propositions, and theorems in Sections 2, 3, and 4 of `
 
 - **Title**: *DNA codes from $(\text{\textbaro}, \mathfrak{d}, \gamma)$-constacyclic codes over $\mathbb{Z}_4+\omega\mathbb{Z}_4$*
 - **Authors**: Priyanka Sharma, Ashutosh Singh, and Om Prakash (Department of Mathematics, Indian Institute of Technology Patna, Patna-801106, India)
-- **Source**: https://arxiv.org/abs/2412.10212 (`arXiv:2412.10212v1`, submitted 2024-12-13, updated 2025-02-23; compiled source `main.tex`)
+- **Source**: https://arxiv.org/abs/2412.10212 (`arXiv:2412.10212v2`, submitted 2024-12-13, updated 2025-02-23; compiled source `main.tex`)
 - **Copyright**: Copyright © 2024 Priyanka Sharma, Ashutosh Singh, and Om Prakash, retained under the Creative Commons Attribution 4.0 International license.
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), canonical URL https://creativecommons.org/licenses/by/4.0/, legal code https://creativecommons.org/licenses/by/4.0/legalcode.
 - **Disclaimer of Warranties**: Pursuant to Section 5 of `CC BY 4.0` (https://creativecommons.org/licenses/by/4.0/legalcode), the original work is provided on an "as-is" and "as-available" basis without warranties of any kind.
-- **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv-2412.10212.lean` and `Papers/arxiv-2412.10212/*.lean`, together with `README.md`, are an AI-generated formalization adapted from `arXiv:2412.10212v1` that translates the mathematical definitions, lemmas, propositions, theorems, code constructions, and examples into Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv-2412.10212.lean` and `Papers/arxiv-2412.10212/*.lean`, together with `README.md`, are an AI-generated formalization adapted from `arXiv:2412.10212v2` that translates the mathematical definitions, lemmas, propositions, theorems, code constructions, and examples into Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-This directory provides a `sorry`-free formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of the algebraic theory, reversibility criteria, code constructions, and worked examples of `arXiv:2412.10212v1`, built over `Mathlib`, `TauCeti.Algebra.OreExtension`, and `PaperLib.Algebra.OreExtension.Division`. No external megatheorems or conditional conjecture hypotheses are assumed.
+This directory provides a `sorry`-free formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of the algebraic theory, reversibility criteria, code constructions, and worked examples of `arXiv:2412.10212v2`, built over `Mathlib`, `TauCeti.Algebra.OreExtension`, and `PaperLib.Algebra.OreExtension.Division`. No external megatheorems or conditional conjecture hypotheses are assumed.
 
 Every definition, lemma, proposition, theorem, construction, and worked example in Sections 2–5 of `main.tex` is formalized:
 

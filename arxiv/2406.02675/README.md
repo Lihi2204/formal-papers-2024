@@ -1,18 +1,20 @@
-# On Perturbation Around Closed Exclusion Processes (`arXiv:2406.02675v1`)
+# On Perturbation Around Closed Exclusion Processes (`arXiv:2406.02675v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Masataka Watanabe, *On perturbation around closed exclusion processes*,
-`arXiv:2406.02675v1` (SciPost Phys. 17, 092 (2024)).
+`arXiv:2406.02675v3` (SciPost Phys. 17, 092 (2024)).
 
 ## Formalization Notes
 
-Paper: Masataka Watanabe, *On perturbation around closed exclusion processes*, `arXiv:2406.02675v1`
+Paper: Masataka Watanabe, *On perturbation around closed exclusion processes*, `arXiv:2406.02675v3`
 (SciPost Phys. 17, 092 (2024), DOI: `10.21468/SciPostPhys.17.3.092`).
 
 ### 1. Note
 
 #### Item 1: Boundary factors at $i = 1$ and $N = L$ in the $q = 0$ open ASEP-LK Pochhammer formula (Section 4.2, eq. (4.24))
 
-- **Location in `arXiv:2406.02675v1`**: Section 4.2 (*Phase diagram of the open ASEP-LK*), p. 11,
+- **Location in `arXiv:2406.02675v3`**: Section 4.2 (*Phase diagram of the open ASEP-LK*), p. 11,
   display equation (4.24) (`scipost.tex`, line 1457).
 - **Source statement**: For the open ASEP-LK with adsorption rates
   $(\alpha_1, \dots, \alpha_L) = (\alpha, a, \dots, a, 0)$ and desorption rates
@@ -58,13 +60,13 @@ Paper: Masataka Watanabe, *On perturbation around closed exclusion processes*, `
 
 ### 2. Minor Typographical Conventions Handled in Formalization
 
-- **Section 3, Proof of Theorem 1, eq. (3.21) (`arXiv:2406.02675v1`, p. 6, `scipost.tex` line 888)**:
+- **Section 3, Proof of Theorem 1, eq. (3.21) (`arXiv:2406.02675v3`, p. 6, `scipost.tex` line 888)**:
   In the $i = N + 1$ paragraph following $H\lvert S_{N+1}\rangle\big|_{W_N}$ in equation (3.20),
   the left-hand side of equation (3.21) is printed as $\langle L_N \vert H \vert S_N \rangle = B_{N+1}$
   before being substituted as $\langle L_N \vert H \vert S_{N+1} \rangle = B_{N+1}$ into the
   recursion relation (3.22). This is formalized with the intended index $N + 1$ in
   `Papers.arxiv_2406_02675.stateInner_leftSectorVec_adDesorpGenerator_succ`.
-- **Section 4.1, eq. (4.15) (`arXiv:2406.02675v1`, p. 9, `scipost.tex` line 1336)**:
+- **Section 4.1, eq. (4.15) (`arXiv:2406.02675v3`, p. 9, `scipost.tex` line 1336)**:
   On the right-hand side of $\sum_{N=0}^L (\alpha / \beta)^N \binom{L}{N}_q =
   {}_2\phi_0(q^{-L}, 0; \emptyset; q, (\alpha / \beta) q^L)$, the summation index symbol $N$ is
   printed in place of the lattice length $L$ in $q^{-L}$ and $q^L$. This is formalized with $L$ in
@@ -75,7 +77,7 @@ Paper: Masataka Watanabe, *On perturbation around closed exclusion processes*, `
 - **Title**: *On perturbation around closed exclusion processes*
 - **Author(s)**: Masataka Watanabe
 - **Copyright**: Copyright © 2024 Masataka Watanabe (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2406.02675 (`arXiv:2406.02675v1`); DOI: https://doi.org/10.21468/SciPostPhys.17.3.092; SciPost Phys. 17, 092 (2024)
+- **Source**: https://arxiv.org/abs/2406.02675 (`arXiv:2406.02675v3`); DOI: https://doi.org/10.21468/SciPostPhys.17.3.092; SciPost Phys. 17, 092 (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -84,14 +86,14 @@ Paper: Masataka Watanabe, *On perturbation around closed exclusion processes*, `
 
 All results in this formalization are proved under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`), with zero `sorry`s, zero external `megatheorem` axioms, and zero
-unproved conjecture hypotheses. Every mathematical section of `arXiv:2406.02675v1` (Sections 2, 3,
+unproved conjecture hypotheses. Every mathematical section of `arXiv:2406.02675v3` (Sections 2, 3,
 4.1, 4.2, and Appendix A) is formalized. Figures 1 and 3 are illustrative numerical $L = 100$
 plots, while Figures 2 and 4 are phase-diagram schematics whose phase regions and bulk-density
 limits are proved analytically.
 
 ## Section-to-Module Mapping
 
-| Paper section (`arXiv:2406.02675v1`) | Lean module | Main declarations |
+| Paper section (`arXiv:2406.02675v3`) | Lean module | Main declarations |
 |:--- |:--- |:--- |
 | Section 2.1–2.2: Configurations, state space $V = \bigoplus_{N=0}^L W_N$, particle-number conserving Markov operators $M_0$, adsorption/desorption perturbation $H = \sum_{i=1}^L h_i$, closed ASEP and open ASEP(-LK) operators | `Papers/arxiv_2406_02675/Defs.lean` | `Config`, `configEquivFinset`, `StateSpace`, `basisKet`, `stateInner`, `totalProb`, `siteOccupation`, `sectorFinset`, `projSector`, `sectorSubmodule`, `leftSectorVec`, `IsParticleConservingMarkov`, `IsSectorStationaryFamily`, `siteAdDesorpOp`, `adDesorpGenerator`, `perturbedMarkov`, `sectorAdsorptionRate`, `sectorDesorptionRate`, `sectorWeight`, `leadingStationaryState`, `asepBondOp`, `closedASEPGenerator`, `asepExponent`, `asepUnnormWeight`, `closedASEPStationary`, `openASEPLKAlpha`, `openASEPLKBeta` |
 | Section 2.2 (eqs. (2.6)–(2.9)): Closed ASEP particle-number conservation, Bethe-ansatz stationarity $M_0 \lvert S_N \rangle = 0$, $q$-binomial normalization, and Sato–Nishinari homogeneous Langmuir kinetics formula | `Papers/arxiv_2406_02675/ClosedASEP.lean` | `closedASEPGenerator_isParticleConservingMarkov`, `asepBondOp_closedASEPStationary`, `closedASEPGenerator_closedASEPStationary`, `sum_asepUnnormWeight_eq_qBinom`, `closedASEPStationary_isSectorStationaryFamily`, `closedASEPStationary_isSectorStationaryFamily_of_nonneg`, `closedASEP_sectorWeight_homogeneous`, `closedASEP_leadingStationaryState_homogeneous` |

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daiki Tsuzuki, Kentaro Ohki, "Low-rank
    approximated Kalman filter using Oja's principal component flow for discrete-time linear
-   systems", arXiv:2407.05675, https://arxiv.org/abs/2407.05675v1. Original paper copyright (c)
+   systems", arXiv:2407.05675, https://arxiv.org/abs/2407.05675v2. Original paper copyright (c)
    2024 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -12,21 +12,28 @@ module
 public import Papers.arxiv_2407_05675.OjaSpectralDecomp
 
 import PaperLib.Analysis.Matrix.SingularSubspacePerturbation
+import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+import Mathlib.Analysis.SpecificLimits.Basic
 
 /-!
 # Stability of Principal Oja Equilibria and Instability of Non-Principal Equilibria
 
 This module formalizes Proposition 2 (Section 2.2) of Daiki Tsuzuki and Kentaro Ohki, *Low-rank
 approximated Kalman filter using Oja's principal component flow for discrete-time linear systems*
-(`arXiv:2407.05675v1`), proved under standard Lean axioms.
+(`arXiv:2407.05675v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
-- **Local exponential and asymptotic stability of $\mathcal{U}(A, r)$ (Proposition 2)**:
-  `isSetExpStableOn_ojaPrincipalSet` and `isSetAsymptoticallyStable_ojaPrincipalSet`, establishing
+- **Local exponential, asymptotic, and pointwise stability of $\mathcal{U}(A, r)$ (Proposition 2)**:
+  `isSetExpStableOn_ojaPrincipalSet`, `isSetAsymptoticallyStable_ojaPrincipalSet`,
+  `tendsto_ojaSol_of_near_ojaPrincipalSet`, and `exists_perturbed_ojaSol_tendsto_eq`, establishing
   that under a real spectral gap `ojaSpectralGap A (Fintype.card r)` and $\varepsilon > 0$, the
-  principal equilibrium set $\mathcal{U}(A, r)$ is locally exponentially (and hence asymptotically)
-  stable on the Stiefel manifold $\mathrm{St}(r, n)$.
+  principal equilibrium set $\mathcal{U}(A, r)$ is locally exponentially and asymptotically stable
+  on $\mathrm{St}(r, n)$, every sufficiently close forward Oja orbit converges pointwise to a single
+  equilibrium in $\mathcal{U}(A, r)$, and when $0 < r < n$ every $\bar{U} \in \mathcal{U}(A, r)$
+  admits arbitrarily close non-equilibrium perturbed orbits converging pointwise to $\bar{U}$
+  itself.
 - **Instability of $\mathbb{S}(A, r) \setminus \mathcal{U}(A, r)$ (Proposition 2)**:
   `not_isLyapunovStableOn_of_mem_sdiff_principal` and
   `not_isSetLyapunovStable_ojaEquilibriumSet_sdiff_principal`, establishing that every
@@ -37,8 +44,9 @@ approximated Kalman filter using Oja's principal component flow for discrete-tim
 ## Source correspondence
 
 Corresponds to `SICE24.tex`:
-- Proposition 2 (`prop:Ojaflow_stability`, Section 2.2, lines 154–158):
+- Proposition 2 (`prop:Ojaflow_stability`, Section 2.2, lines 150–158):
   `isSetExpStableOn_ojaPrincipalSet`, `isSetAsymptoticallyStable_ojaPrincipalSet`,
+  `tendsto_ojaSol_of_near_ojaPrincipalSet`, `exists_perturbed_ojaSol_tendsto_eq`,
   `not_isLyapunovStableOn_of_mem_sdiff_principal`,
   `not_isSetLyapunovStable_ojaEquilibriumSet_sdiff_principal`.
 
@@ -172,6 +180,564 @@ theorem isSetAsymptoticallyStable_ojaPrincipalSet {n r : Type*} [Fintype n] [Dec
     ODE.IsSetAsympStableOn (ojaVecField A ε) (Matrix.stiefelMatrixSet n r)
       (ojaPrincipalSet A) :=
   (isSetExpStableOn_ojaPrincipalSet hgap hε).isSetAsympStableOn
+
+private lemma ojaVecField_lip_on_stiefel {n r : Type*} [Fintype n] [DecidableEq n]
+    [Fintype r] [DecidableEq r] (A : Matrix n n ℝ) (ε : ℝ) {U V : Matrix n r ℝ}
+    (hU : U ∈ Matrix.stiefelMatrixSet n r) (hV : V ∈ Matrix.stiefelMatrixSet n r) :
+    ‖ojaVecField A ε U - ojaVecField A ε V‖ ≤
+      (|ε⁻¹| * (‖A‖ * (1 + 3 * (‖(1 : Matrix r r ℝ)‖ + 1) ^ 2))) * dist U V := by
+  let B : ℝ := ‖(1 : Matrix r r ℝ)‖ + 1
+  have hUnorm : ‖U‖ ≤ B := frobenius_norm_le_of_transpose_mul_eq_one (stiefel_transpose_mul hU)
+  have hVnorm : ‖V‖ ≤ B := frobenius_norm_le_of_transpose_mul_eq_one (stiefel_transpose_mul hV)
+  have hB0 : 0 ≤ B := le_trans (norm_nonneg _) hUnorm
+  have hid : (A * U - U * (Uᵀ * A * U)) - (A * V - V * (Vᵀ * A * V)) =
+      A * (U - V) - (U - V) * (Uᵀ * A * U) - V * ((U - V)ᵀ * A * U) -
+        V * (Vᵀ * A * (U - V)) := by
+    simp only [Matrix.mul_sub, Matrix.sub_mul, Matrix.transpose_sub, Matrix.mul_assoc]
+    abel
+  have h1 : ‖A * (U - V)‖ ≤ ‖A‖ * ‖U - V‖ := Matrix.frobenius_norm_mul _ _
+  have h2 : ‖(U - V) * (Uᵀ * A * U)‖ ≤ B ^ 2 * ‖A‖ * ‖U - V‖ := by
+    calc ‖(U - V) * (Uᵀ * A * U)‖
+        ≤ ‖U - V‖ * ‖Uᵀ * A * U‖ := Matrix.frobenius_norm_mul _ _
+      _ ≤ ‖U - V‖ * (‖U‖ * ‖A‖ * ‖U‖) := by
+          gcongr
+          calc ‖Uᵀ * A * U‖ ≤ ‖Uᵀ * A‖ * ‖U‖ := Matrix.frobenius_norm_mul _ _
+            _ ≤ (‖Uᵀ‖ * ‖A‖) * ‖U‖ :=
+                mul_le_mul_of_nonneg_right (Matrix.frobenius_norm_mul _ _) (norm_nonneg _)
+            _ = ‖U‖ * ‖A‖ * ‖U‖ := by rw [Matrix.frobenius_norm_transpose]
+      _ ≤ ‖U - V‖ * (B * ‖A‖ * B) := by gcongr
+      _ = B ^ 2 * ‖A‖ * ‖U - V‖ := by ring
+  have h3 : ‖V * ((U - V)ᵀ * A * U)‖ ≤ B ^ 2 * ‖A‖ * ‖U - V‖ := by
+    calc ‖V * ((U - V)ᵀ * A * U)‖
+        ≤ ‖V‖ * ‖(U - V)ᵀ * A * U‖ := Matrix.frobenius_norm_mul _ _
+      _ ≤ ‖V‖ * (‖(U - V)ᵀ * A‖ * ‖U‖) :=
+          mul_le_mul_of_nonneg_left (Matrix.frobenius_norm_mul _ _) (norm_nonneg _)
+      _ ≤ ‖V‖ * ((‖(U - V)ᵀ‖ * ‖A‖) * ‖U‖) :=
+          mul_le_mul_of_nonneg_left
+            (mul_le_mul_of_nonneg_right (Matrix.frobenius_norm_mul _ _) (norm_nonneg _))
+            (norm_nonneg _)
+      _ = ‖V‖ * ‖U‖ * ‖A‖ * ‖U - V‖ := by
+          rw [Matrix.frobenius_norm_transpose]; ring
+      _ ≤ B * B * ‖A‖ * ‖U - V‖ := by gcongr
+      _ = B ^ 2 * ‖A‖ * ‖U - V‖ := by ring
+  have h4 : ‖V * (Vᵀ * A * (U - V))‖ ≤ B ^ 2 * ‖A‖ * ‖U - V‖ := by
+    calc ‖V * (Vᵀ * A * (U - V))‖
+        ≤ ‖V‖ * ‖Vᵀ * A * (U - V)‖ := Matrix.frobenius_norm_mul _ _
+      _ ≤ ‖V‖ * (‖Vᵀ * A‖ * ‖U - V‖) :=
+          mul_le_mul_of_nonneg_left (Matrix.frobenius_norm_mul _ _) (norm_nonneg _)
+      _ ≤ ‖V‖ * ((‖Vᵀ‖ * ‖A‖) * ‖U - V‖) :=
+          mul_le_mul_of_nonneg_left
+            (mul_le_mul_of_nonneg_right (Matrix.frobenius_norm_mul _ _) (norm_nonneg _))
+            (norm_nonneg _)
+      _ = ‖V‖ * ‖V‖ * ‖A‖ * ‖U - V‖ := by
+          rw [Matrix.frobenius_norm_transpose]; ring
+      _ ≤ B * B * ‖A‖ * ‖U - V‖ := by gcongr
+      _ = B ^ 2 * ‖A‖ * ‖U - V‖ := by ring
+  have hdiff : ‖(A * U - U * (Uᵀ * A * U)) - (A * V - V * (Vᵀ * A * V))‖ ≤
+      ‖A‖ * (1 + 3 * B ^ 2) * ‖U - V‖ := by
+    rw [hid]
+    have hn1 := norm_sub_le
+      (A * (U - V) - (U - V) * (Uᵀ * A * U) - V * ((U - V)ᵀ * A * U))
+      (V * (Vᵀ * A * (U - V)))
+    have hn2 := norm_sub_le
+      (A * (U - V) - (U - V) * (Uᵀ * A * U))
+      (V * ((U - V)ᵀ * A * U))
+    have hn3 := norm_sub_le (A * (U - V)) ((U - V) * (Uᵀ * A * U))
+    linarith
+  rw [ojaVecField_eq_sub, ojaVecField_eq_sub, ← smul_sub, norm_smul, Real.norm_eq_abs, dist_eq_norm]
+  calc |ε⁻¹| * ‖(A * U - U * (Uᵀ * A * U)) - (A * V - V * (Vᵀ * A * V))‖
+      ≤ |ε⁻¹| * (‖A‖ * (1 + 3 * B ^ 2) * ‖U - V‖) := by gcongr
+    _ = (|ε⁻¹| * (‖A‖ * (1 + 3 * B ^ 2))) * ‖U - V‖ := by ring
+
+private lemma exists_mem_ojaPrincipalSet_dist_eq_infDist {n r : Type*} [Fintype n] [DecidableEq n]
+    [Fintype r] [DecidableEq r] {A : Matrix n n ℝ} (hgap : ojaSpectralGap A (Fintype.card r))
+    (M : Matrix n r ℝ) :
+    ∃ V ∈ ojaPrincipalSet A, dist M V = Metric.infDist M (ojaPrincipalSet A) := by
+  have hne := ojaPrincipalSet_nonempty_of_spectralGap (r := r) hgap
+  obtain ⟨V, hV_mem, hV_min⟩ := (isCompact_ojaPrincipalSet (r := r) A).exists_isMinOn hne
+    (continuous_const.dist continuous_id).continuousOn
+  exact ⟨V, hV_mem, le_antisymm
+    ((Metric.le_infDist hne).mpr fun W hW ↦ hV_min hW)
+    (Metric.infDist_le_dist_of_mem hV_mem)⟩
+
+private lemma tendsto_zero_sum_oja {α ι : Type*} {l : Filter α}
+    (s : Finset ι) (F : α → ι → ℝ)
+    (hF : ∀ i ∈ s, Tendsto (fun x ↦ F x i) l (𝓝 0)) :
+    Tendsto (fun x ↦ ∑ i ∈ s, F x i) l (𝓝 0) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simpa using (tendsto_const_nhds : Tendsto (fun _ : α ↦ (0 : ℝ)) l (𝓝 0))
+  | insert a s ha ih =>
+    simp only [Finset.sum_insert ha]
+    simpa using (hF a (Finset.mem_insert_self a s)).add
+      (ih fun i hi ↦ hF i (Finset.mem_insert_of_mem hi))
+
+/-- **Pointwise convergence of Oja orbits near $\mathcal{U}(A, r)$ (Proposition 2 / Section 5)**:
+under `ojaSpectralGap A (Fintype.card r)` and `0 < ε`, every forward Oja trajectory starting
+sufficiently close to `ojaPrincipalSet A` on `Matrix.stiefelMatrixSet n r` converges pointwise as
+`t → +∞` to a single equilibrium `Ubar ∈ ojaPrincipalSet A` (with a linear drift bound
+`dist Ubar U₀ ≤ M * Metric.infDist U₀ (ojaPrincipalSet A)`). -/
+theorem tendsto_ojaSol_of_near_ojaPrincipalSet {n r : Type*} [Fintype n] [DecidableEq n]
+    [Fintype r] [DecidableEq r] {A : Matrix n n ℝ} {ε : ℝ}
+    (hgap : ojaSpectralGap A (Fintype.card r)) (hε : 0 < ε) :
+    ∃ δ > (0 : ℝ), ∃ M : ℝ, 0 < M ∧
+      ∀ U₀ ∈ Matrix.stiefelMatrixSet n r, Metric.infDist U₀ (ojaPrincipalSet A) < δ →
+        ∀ U : ℝ → Matrix n r ℝ, IsOjaSol A ε U₀ U →
+          ∃ Ubar ∈ ojaPrincipalSet A,
+            Tendsto U atTop (𝓝 Ubar) ∧
+            dist Ubar U₀ ≤ M * Metric.infDist U₀ (ojaPrincipalSet A) := by
+  obtain ⟨δ₀, hδ₀, C, hC, c, hc, hexp⟩ := isSetExpStableOn_ojaPrincipalSet (r := r) hgap hε
+  let L : ℝ := |ε⁻¹| * (‖A‖ * (1 + 3 * (‖(1 : Matrix r r ℝ)‖ + 1) ^ 2))
+  have hL : 0 ≤ L := by positivity
+  have hsum_exp : Summable (fun k : ℕ ↦ Real.exp (-c * (k : ℝ))) := by
+    have h1 : Real.exp (-c) < 1 := Real.exp_lt_one_iff.mpr (by linarith)
+    refine (summable_geometric_of_lt_one (Real.exp_pos _).le h1).congr fun k ↦ ?_
+    rw [← Real.exp_nat_mul, mul_comm]
+  let S : ℝ := ∑' k : ℕ, Real.exp (-c * (k : ℝ))
+  have hS : 0 ≤ S := tsum_nonneg fun _ ↦ (Real.exp_pos _).le
+  refine ⟨δ₀, hδ₀, L * C * S + 1, by positivity, ?_⟩
+  intro U₀ hU₀_st hdist₀ U hU_sol
+  have hU_st : ∀ t ≥ 0, U t ∈ Matrix.stiefelMatrixSet n r :=
+    mem_stiefelMatrixSet_of_isOjaSol hU₀_st hU_sol
+  have hU_dom : ODE.IsGlobalForwardODESol (ojaVecField A ε) (Matrix.stiefelMatrixSet n r) U₀ U :=
+    ODE.isGlobalForwardODESol_iff.mpr
+      ⟨((isOjaSol_iff _ _ _ _).mp hU_sol).1, hU_st, ((isOjaSol_iff _ _ _ _).mp hU_sol).2⟩
+  let d₀ : ℝ := Metric.infDist U₀ (ojaPrincipalSet A)
+  have hd₀ : 0 ≤ d₀ := Metric.infDist_nonneg
+  have hderiv_bound : ∀ t ≥ 0, ‖ojaVecField A ε (U t)‖ ≤ (L * C * d₀) * Real.exp (-c * t) := by
+    intro t ht
+    obtain ⟨V, hV_mem, hV_dist⟩ := exists_mem_ojaPrincipalSet_dist_eq_infDist hgap (U t)
+    have hV_zero : ojaVecField A ε V = 0 :=
+      (ojaVecField_eq_zero_iff A hε.ne' V).mpr hV_mem.1.2
+    have hlip := ojaVecField_lip_on_stiefel A ε (hU_st t ht) hV_mem.1.1
+    rw [hV_zero, sub_zero, hV_dist] at hlip
+    have hinf_le := hexp U₀ hU₀_st hdist₀ U hU_dom t ht
+    calc ‖ojaVecField A ε (U t)‖ ≤ L * Metric.infDist (U t) (ojaPrincipalSet A) := hlip
+      _ ≤ L * (C * d₀ * Real.exp (-c * t)) := mul_le_mul_of_nonneg_left hinf_le hL
+      _ = (L * C * d₀) * Real.exp (-c * t) := by ring
+  have hseg_bound : ∀ (k : ℕ) (t : ℝ), (k : ℝ) ≤ t → t ≤ (k : ℝ) + 1 →
+      ‖U t - U (k : ℝ)‖ ≤ (L * C * d₀) * Real.exp (-c * (k : ℝ)) := by
+    intro k t hkt ht1
+    have hderiv_Icc : ∀ s ∈ Set.Icc (k : ℝ) t,
+        HasDerivWithinAt U (ojaVecField A ε (U s)) (Set.Icc (k : ℝ) t) s := fun s hs ↦
+      (((isOjaSol_iff _ _ _ _).mp hU_sol).2 s (le_trans (Nat.cast_nonneg k) hs.1)).mono
+        fun _ hx ↦ le_trans (Nat.cast_nonneg k) hx.1
+    have hnorm_Icc : ∀ s ∈ Set.Icc (k : ℝ) t,
+        ‖ojaVecField A ε (U s)‖ ≤ (L * C * d₀) * Real.exp (-c * (k : ℝ)) := fun s hs ↦ by
+      have hs0 : 0 ≤ s := le_trans (Nat.cast_nonneg k) hs.1
+      have hexp_le : Real.exp (-c * s) ≤ Real.exp (-c * (k : ℝ)) :=
+        Real.exp_le_exp.mpr (by nlinarith [hs.1, hc])
+      exact (hderiv_bound s hs0).trans (mul_le_mul_of_nonneg_left hexp_le (by positivity))
+    have hmvt := (convex_Icc (k : ℝ) t).norm_image_sub_le_of_norm_hasDerivWithin_le hderiv_Icc
+      hnorm_Icc (left_mem_Icc.mpr hkt) (right_mem_Icc.mpr hkt)
+    rw [Real.norm_of_nonneg (sub_nonneg.mpr hkt)] at hmvt
+    calc ‖U t - U (k : ℝ)‖
+        ≤ (L * C * d₀) * Real.exp (-c * (k : ℝ)) * (t - (k : ℝ)) := hmvt
+      _ ≤ (L * C * d₀) * Real.exp (-c * (k : ℝ)) * 1 :=
+          mul_le_mul_of_nonneg_left (by linarith) (by positivity)
+      _ = (L * C * d₀) * Real.exp (-c * (k : ℝ)) := mul_one _
+  have abs_entry_le : ∀ (M : Matrix n r ℝ) (i : n) (j : r), |M i j| ≤ ‖M‖ := by
+    intro M i j
+    have hsq : M i j ^ 2 ≤ ‖M‖ ^ 2 := by
+      rw [frobenius_norm_sq_eq_trace_transpose_mul, Matrix.trace]
+      have hj : (Mᵀ * M) j j ≤ ∑ b : r, (Mᵀ * M) b b :=
+        Finset.single_le_sum (f := fun b : r ↦ (Mᵀ * M) b b) (fun b _ ↦ by
+          rw [Matrix.mul_apply]
+          exact Finset.sum_nonneg fun a _ ↦ by rw [Matrix.transpose_apply]; exact mul_self_nonneg _)
+          (Finset.mem_univ j)
+      have hi : M i j ^ 2 ≤ (Mᵀ * M) j j := by
+        rw [Matrix.mul_apply]
+        exact Finset.single_le_sum (f := fun a : n ↦ Mᵀ j a * M a j)
+          (fun a _ ↦ by rw [Matrix.transpose_apply]; exact mul_self_nonneg _) (Finset.mem_univ i)
+          |>.trans_eq' (by rw [Matrix.transpose_apply, sq])
+      exact hi.trans hj
+    rw [← Real.sqrt_sq_eq_abs, ← Real.sqrt_sq (norm_nonneg M)]
+    exact Real.sqrt_le_sqrt hsq
+  let u : ℕ → Matrix n r ℝ := fun k ↦ U (k : ℝ)
+  have hu_step : ∀ k : ℕ, ‖u (k + 1) - u k‖ ≤ (L * C * d₀) * Real.exp (-c * (k : ℝ)) := fun k ↦ by
+    simpa [u, Nat.cast_add, Nat.cast_one] using
+      hseg_bound k ((k : ℝ) + 1) (by linarith) le_rfl
+  have hu_entry_cauchy : ∀ (i : n) (j : r), CauchySeq (fun k ↦ u k i j) := by
+    intro i j
+    rw [Metric.cauchySeq_iff]
+    intro η hη
+    let g : ℕ → ℝ := fun k ↦ (L * C * d₀) * Real.exp (-c * (k : ℝ))
+    have hg_sum : Summable g := hsum_exp.mul_left (L * C * d₀)
+    obtain ⟨N, hN⟩ := Metric.tendsto_atTop.mp hg_sum.tendsto_sum_tsum_nat η hη
+    refine ⟨N, fun m hm k hk ↦ ?_⟩
+    wlog hkm : k ≤ m generalizing k m
+    · rw [dist_comm]; exact this k hk m hm (le_of_not_ge hkm)
+    have hnorm_le : ‖u m - u k‖ ≤ ∑ s ∈ Finset.Ico k m, g s := by
+      rw [show u m - u k = ∑ s ∈ Finset.Ico k m, (u (s + 1) - u s) by
+        rw [Finset.sum_Ico_eq_sub _ hkm, Finset.sum_range_sub, Finset.sum_range_sub]; abel]
+      exact (norm_sum_le _ _).trans (Finset.sum_le_sum fun s _ ↦ hu_step s)
+    have hdist_le : dist (u m i j) (u k i j) ≤ ‖u m - u k‖ := by
+      simpa [Real.dist_eq, Matrix.sub_apply] using abs_entry_le (u m - u k) i j
+    have hsum_ico : ∑ s ∈ Finset.Ico k m, g s ≤ ∑' s : ℕ, g s - ∑ s ∈ Finset.range N, g s := by
+      have hsub : Finset.Ico k m ⊆ Finset.Ico N m := Finset.Ico_subset_Ico hk le_rfl
+      have h1 : ∑ s ∈ Finset.Ico k m, g s ≤ ∑ s ∈ Finset.Ico N m, g s :=
+        Finset.sum_le_sum_of_subset_of_nonneg hsub fun s _ _ ↦ by dsimp [g]; positivity
+      rw [Finset.sum_Ico_eq_sub _ hm] at h1
+      have h2 := hg_sum.sum_le_tsum (Finset.range m) fun _ _ ↦ by dsimp [g]; positivity
+      linarith
+    have htail_N : ∑' s : ℕ, g s - ∑ s ∈ Finset.range N, g s < η := by
+      have h2 := hg_sum.sum_le_tsum (Finset.range N) fun _ _ ↦ by dsimp [g]; positivity
+      have hdist_tail := hN N le_rfl
+      rw [Real.dist_eq, abs_sub_comm, abs_of_nonneg (sub_nonneg.mpr h2)] at hdist_tail
+      exact hdist_tail
+    exact (hdist_le.trans (hnorm_le.trans hsum_ico)).trans_lt htail_N
+  obtain ⟨Ubar, hUbar_entry⟩ :
+      ∃ Ubar : Matrix n r ℝ, ∀ (i : n) (j : r), Tendsto (fun k ↦ u k i j) atTop (𝓝 (Ubar i j)) :=
+    ⟨Matrix.of fun i j ↦ Classical.choose (cauchySeq_tendsto_of_complete (hu_entry_cauchy i j)),
+     fun i j ↦ Classical.choose_spec (cauchySeq_tendsto_of_complete (hu_entry_cauchy i j))⟩
+  have hU_entry_lim : ∀ (i : n) (j : r), Tendsto (fun t ↦ U t i j) atTop (𝓝 (Ubar i j)) := by
+    intro i j
+    rw [Metric.tendsto_atTop]
+    intro η hη
+    obtain ⟨N₁, hN₁⟩ := Metric.tendsto_atTop.mp (hUbar_entry i j) (η / 2) (half_pos hη)
+    have h_exp0 : Tendsto (fun k : ℕ ↦ (L * C * d₀) * Real.exp (-c * (k : ℝ))) atTop (𝓝 0) :=
+      (hsum_exp.mul_left (L * C * d₀)).tendsto_atTop_zero
+    obtain ⟨N₂, hN₂⟩ := Metric.tendsto_atTop.mp h_exp0 (η / 2) (half_pos hη)
+    refine ⟨((max N₁ N₂ : ℕ) : ℝ), fun t ht ↦ ?_⟩
+    have ht0 : 0 ≤ t := le_trans (Nat.cast_nonneg _) ht
+    let k : ℕ := Nat.floor t
+    have hk_ge : max N₁ N₂ ≤ k := Nat.le_floor ht
+    have hseg := hseg_bound k t (Nat.floor_le ht0) (Nat.lt_floor_add_one t).le
+    have hk_exp : (L * C * d₀) * Real.exp (-c * (k : ℝ)) < η / 2 := by
+      have hdist := hN₂ k ((le_max_right N₁ N₂).trans hk_ge)
+      rwa [Real.dist_eq, sub_zero, abs_of_nonneg (by positivity)] at hdist
+    have h1 : dist (U t i j) (u k i j) < η / 2 := by
+      have hle : dist (U t i j) (u k i j) ≤ ‖U t - u k‖ := by
+        simpa [u, Real.dist_eq, Matrix.sub_apply] using abs_entry_le (U t - u k) i j
+      exact (hle.trans hseg).trans_lt hk_exp
+    have h2 : dist (u k i j) (Ubar i j) < η / 2 := hN₁ k ((le_max_left N₁ N₂).trans hk_ge)
+    exact (dist_triangle (U t i j) (u k i j) (Ubar i j)).trans_lt (by linarith)
+  have hU_lim : Tendsto U atTop (𝓝 Ubar) :=
+    tendsto_pi_nhds.mpr fun i ↦ tendsto_pi_nhds.mpr fun j ↦ hU_entry_lim i j
+  have hU_norm_lim : Tendsto (fun t ↦ ‖U t - Ubar‖) atTop (𝓝 0) := by
+    have hsq : Tendsto (fun t ↦ ∑ j : r, ∑ i : n, (U t i j - Ubar i j) ^ 2) atTop (𝓝 0) :=
+      tendsto_zero_sum_oja Finset.univ (fun t j ↦ ∑ i : n, (U t i j - Ubar i j) ^ 2) fun j _ ↦
+        tendsto_zero_sum_oja Finset.univ (fun t i ↦ (U t i j - Ubar i j) ^ 2) fun i _ ↦ by
+          simpa using ((hU_entry_lim i j).sub (tendsto_const_nhds (x := Ubar i j))).pow 2
+    have heq : (fun t ↦ ‖U t - Ubar‖) =
+        fun t ↦ Real.sqrt (∑ j : r, ∑ i : n, (U t i j - Ubar i j) ^ 2) := by
+      ext t
+      rw [← Real.sqrt_sq (norm_nonneg (U t - Ubar)), frobenius_norm_sq_eq_trace_transpose_mul,
+        Matrix.trace]
+      congr 1
+      refine Finset.sum_congr rfl fun j _ ↦ ?_
+      rw [Matrix.diag_apply, Matrix.mul_apply]
+      refine Finset.sum_congr rfl fun i _ ↦ ?_
+      simp [Matrix.transpose_apply, Matrix.sub_apply, sq]
+    rw [heq]
+    simpa [Function.comp_def] using Real.continuous_sqrt.continuousAt.tendsto.comp hsq
+  have hu_norm_lim : Tendsto (fun k : ℕ ↦ ‖u k - Ubar‖) atTop (𝓝 0) := by
+    have hsq : Tendsto (fun k ↦ ∑ j : r, ∑ i : n, (u k i j - Ubar i j) ^ 2) atTop (𝓝 0) :=
+      tendsto_zero_sum_oja Finset.univ (fun k j ↦ ∑ i : n, (u k i j - Ubar i j) ^ 2) fun j _ ↦
+        tendsto_zero_sum_oja Finset.univ (fun k i ↦ (u k i j - Ubar i j) ^ 2) fun i _ ↦ by
+          simpa using ((hUbar_entry i j).sub (tendsto_const_nhds (x := Ubar i j))).pow 2
+    have heq : (fun k : ℕ ↦ ‖u k - Ubar‖) =
+        fun k : ℕ ↦ Real.sqrt (∑ j : r, ∑ i : n, (u k i j - Ubar i j) ^ 2) := by
+      ext k
+      rw [← Real.sqrt_sq (norm_nonneg (u k - Ubar)), frobenius_norm_sq_eq_trace_transpose_mul,
+        Matrix.trace]
+      congr 1
+      refine Finset.sum_congr rfl fun j _ ↦ ?_
+      rw [Matrix.diag_apply, Matrix.mul_apply]
+      refine Finset.sum_congr rfl fun i _ ↦ ?_
+      simp [Matrix.transpose_apply, Matrix.sub_apply, sq]
+    rw [heq]
+    simpa [Function.comp_def] using Real.continuous_sqrt.continuousAt.tendsto.comp hsq
+  have hinf0 : Tendsto (fun t ↦ Metric.infDist (U t) (ojaPrincipalSet A)) atTop (𝓝 0) := by
+    have hlin : Tendsto (fun t : ℝ ↦ -c * t) atTop atBot :=
+      Tendsto.const_mul_atTop_of_neg (by linarith) tendsto_id
+    have hexp_lim : Tendsto (fun t : ℝ ↦ C * d₀ * Real.exp (-c * t)) atTop (𝓝 0) := by
+      simpa using (tendsto_const_nhds (x := C * d₀)).mul (Real.tendsto_exp_atBot.comp hlin)
+    refine squeeze_zero' (Eventually.of_forall fun _ ↦ Metric.infDist_nonneg) ?_ hexp_lim
+    filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
+    exact hexp U₀ hU₀_st hdist₀ U hU_dom t ht
+  have hinf_lim : Tendsto (fun t ↦ Metric.infDist (U t) (ojaPrincipalSet A)) atTop
+      (𝓝 (Metric.infDist Ubar (ojaPrincipalSet A))) := by
+    rw [tendsto_iff_norm_sub_tendsto_zero]
+    refine squeeze_zero (fun t ↦ norm_nonneg _) (fun t ↦ ?_) hU_norm_lim
+    rw [Real.norm_eq_abs, abs_le]
+    have h1 := Metric.infDist_le_infDist_add_dist (x := U t) (y := Ubar) (s := ojaPrincipalSet A)
+    have h2 := Metric.infDist_le_infDist_add_dist (x := Ubar) (y := U t) (s := ojaPrincipalSet A)
+    rw [dist_comm] at h2
+    rw [dist_eq_norm] at h1 h2
+    exact ⟨by linarith, by linarith⟩
+  have hinf_eq0 : Metric.infDist Ubar (ojaPrincipalSet A) = 0 := tendsto_nhds_unique hinf_lim hinf0
+  have hUbar_mem : Ubar ∈ ojaPrincipalSet A :=
+    ((isCompact_ojaPrincipalSet (r := r) A).isClosed.mem_iff_infDist_zero
+      (ojaPrincipalSet_nonempty_of_spectralGap (r := r) hgap)).mpr hinf_eq0
+  have hnorm_N : ∀ N : ℕ, ‖u N - U₀‖ ≤ (L * C * S + 1) * d₀ := fun N ↦ by
+    have hu0 : u 0 = U₀ := by simpa [u] using ((isOjaSol_iff _ _ _ _).mp hU_sol).1
+    have h1 : ‖u N - U₀‖ ≤ ∑ k ∈ Finset.range N, (L * C * d₀) * Real.exp (-c * (k : ℝ)) := by
+      rw [← hu0, show u N - u 0 = ∑ k ∈ Finset.range N, (u (k + 1) - u k) by
+        rw [Finset.sum_range_sub]]
+      exact (norm_sum_le _ _).trans (Finset.sum_le_sum fun k _ ↦ hu_step k)
+    have h2 : ∑ k ∈ Finset.range N, (L * C * d₀) * Real.exp (-c * (k : ℝ)) ≤
+        (L * C * d₀) * S := by
+      rw [← Finset.mul_sum]
+      exact mul_le_mul_of_nonneg_left
+        (hsum_exp.sum_le_tsum (Finset.range N) fun k _ ↦ (Real.exp_pos _).le) (by positivity)
+    have h3 : (L * C * d₀) * S ≤ (L * C * S + 1) * d₀ := by nlinarith
+    exact h1.trans (h2.trans h3)
+  have hdist_lim : dist Ubar U₀ ≤ (L * C * S + 1) * d₀ := by
+    have hbd : ∀ N : ℕ, dist Ubar U₀ ≤ ‖u N - Ubar‖ + (L * C * S + 1) * d₀ := fun N ↦ by
+      rw [dist_eq_norm, show Ubar - U₀ = -(u N - Ubar) + (u N - U₀) by abel]
+      exact (norm_add_le _ _).trans (by rw [norm_neg]; exact add_le_add le_rfl (hnorm_N N))
+    have htend : Tendsto (fun N : ℕ ↦ ‖u N - Ubar‖ + (L * C * S + 1) * d₀)
+        atTop (𝓝 ((L * C * S + 1) * d₀)) := by
+      simpa using hu_norm_lim.add (tendsto_const_nhds (x := (L * C * S + 1) * d₀))
+    exact ge_of_tendsto htend (Eventually.of_forall hbd)
+  exact ⟨Ubar, hUbar_mem, hU_lim, hdist_lim⟩
+
+/-- **Pointwise convergence of a perturbed orbit to $\bar{U}$ itself (`SICE24.tex:150`)**:
+when `0 < r < n`, `ojaSpectralGap A r`, and `0 < ε`, for every principal equilibrium
+`Ubar ∈ ojaPrincipalSet A` and every `δ > 0`, there exists a non-equilibrium perturbed initial point
+`U₀ ∈ Matrix.stiefelMatrixSet n r \ ojaPrincipalSet A` with `dist U₀ Ubar < δ` whose forward Oja
+solution converges pointwise to `Ubar` itself. -/
+theorem exists_perturbed_ojaSol_tendsto_eq {n r : Type*} [Fintype n] [DecidableEq n]
+    [Fintype r] [DecidableEq r] (hr_pos : 0 < Fintype.card r)
+    (hr_lt : Fintype.card r < Fintype.card n) {A : Matrix n n ℝ} {ε : ℝ}
+    (hgap : ojaSpectralGap A (Fintype.card r)) (hε : 0 < ε)
+    {Ubar : Matrix n r ℝ} (hUbar : Ubar ∈ ojaPrincipalSet A) {δ : ℝ} (hδ : 0 < δ) :
+    ∃ U₀ ∈ Matrix.stiefelMatrixSet n r \ ojaPrincipalSet A, dist U₀ Ubar < δ ∧
+      ∀ U : ℝ → Matrix n r ℝ, IsOjaSol A ε U₀ U → Tendsto U atTop (𝓝 Ubar) := by
+  have : Nonempty r := Fintype.card_pos_iff.mp hr_pos
+  let j₀ : r := Classical.arbitrary r
+  have hrange_ne_top : LinearMap.range Ubar.toEuclideanLin ≠ ⊤ := by
+    intro htop
+    have h1 : Module.finrank ℝ (LinearMap.range Ubar.toEuclideanLin) =
+        Module.finrank ℝ (⊤ : Submodule ℝ (EuclideanSpace ℝ n)) := by rw [htop]
+    rw [finrank_top, finrank_euclideanSpace] at h1
+    have h2 : Module.finrank ℝ (LinearMap.range Ubar.toEuclideanLin) ≤ Fintype.card r := by
+      calc Module.finrank ℝ (LinearMap.range Ubar.toEuclideanLin)
+          ≤ Module.finrank ℝ (EuclideanSpace ℝ r) :=
+            LinearMap.finrank_range_le Ubar.toEuclideanLin
+        _ = Fintype.card r := finrank_euclideanSpace
+    omega
+  have horth_ne_bot : (LinearMap.range Ubar.toEuclideanLin)ᗮ ≠ ⊥ := by
+    intro hbot
+    exact hrange_ne_top (Submodule.orthogonal_eq_bot_iff.mp hbot)
+  obtain ⟨w, hw_mem, hw_ne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot horth_ne_bot
+  let v : n → ℝ := (‖w‖⁻¹ • w).ofLp
+  have hv_norm : v ⬝ᵥ v = 1 := by
+    have hw_pos : 0 < ‖w‖ := norm_pos_iff.mpr hw_ne
+    have hdot : v ⬝ᵥ v = ‖‖w‖⁻¹ • w‖ ^ 2 := by
+      have h := real_inner_self_eq_norm_sq (‖w‖⁻¹ • w)
+      rw [EuclideanSpace.inner_eq_star_dotProduct] at h
+      simpa [v] using h
+    rw [hdot, norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ hw_pos.ne', one_pow]
+  have hv_orth : ∀ j : r, (fun i ↦ Ubar i j) ⬝ᵥ v = 0 := fun j ↦ by
+    have hmem_range : WithLp.toLp 2 (fun i ↦ Ubar i j) ∈ LinearMap.range Ubar.toEuclideanLin :=
+      ⟨WithLp.toLp 2 (Pi.single j 1), by
+        ext i; simp [Matrix.toEuclideanLin, Matrix.toLpLin_apply]⟩
+    have hinner := (Submodule.mem_orthogonal' _ _).mp hw_mem _ hmem_range
+    have hsmul : inner ℝ (WithLp.toLp 2 (fun i ↦ Ubar i j)) (‖w‖⁻¹ • w) = 0 := by
+      rw [inner_smul_right, real_inner_comm, hinner, mul_zero]
+    rw [EuclideanSpace.inner_eq_star_dotProduct] at hsmul
+    simpa [v, dotProduct_comm] using hsmul
+  obtain ⟨δ₀, hδ₀, M, hM, hconv⟩ := tendsto_ojaSol_of_near_ojaPrincipalSet (r := r) hgap hε
+  let θ : ℝ := min (1 / 2) (min (δ / (2 * (M + 2))) (δ₀ / 2))
+  have hθ_pos : 0 < θ := by positivity
+  have hθ_lt1 : θ < 1 := (min_le_left _ _).trans_lt (by norm_num)
+  have hθ_le_δ : (M + 2) * θ < δ := by
+    have h1 : θ ≤ δ / (2 * (M + 2)) := (min_le_right _ _).trans (min_le_left _ _)
+    have hM2 : 0 < M + 2 := by positivity
+    calc (M + 2) * θ ≤ (M + 2) * (δ / (2 * (M + 2))) := by gcongr
+      _ = δ / 2 := by field_simp
+      _ < δ := half_lt_self hδ
+  have hθ_lt_δ₀ : θ < δ₀ :=
+    ((min_le_right _ _).trans (min_le_right _ _)).trans_lt (half_lt_self hδ₀)
+  let U₀ : Matrix n r ℝ := Matrix.of fun i j ↦
+    if j = j₀ then Real.cos θ * Ubar i j₀ + Real.sin θ * v i else Ubar i j
+  have hUbar_st : Ubarᵀ * Ubar = 1 := stiefel_transpose_mul hUbar.1.1
+  have hU₀_gram : U₀ᵀ * U₀ = 1 := by
+    ext a b
+    have hUbar_ab : (fun i ↦ Ubar i a) ⬝ᵥ (fun i ↦ Ubar i b) = (if a = b then 1 else 0) := by
+      simpa [Matrix.mul_apply, dotProduct, Matrix.one_apply] using congrFun (congrFun hUbar_st a) b
+    by_cases ha : a = j₀ <;> by_cases hb : b = j₀
+    · simp only [Matrix.mul_apply, Matrix.transpose_apply, U₀, Matrix.of_apply, ha, hb, ↓reduceIte,
+        Matrix.one_apply]
+      have h1 : ∑ x : n, (Real.cos θ * Ubar x j₀ + Real.sin θ * v x) *
+          (Real.cos θ * Ubar x j₀ + Real.sin θ * v x) =
+          Real.cos θ ^ 2 * ((fun i ↦ Ubar i j₀) ⬝ᵥ (fun i ↦ Ubar i j₀)) +
+            2 * Real.cos θ * Real.sin θ * ((fun i ↦ Ubar i j₀) ⬝ᵥ v) +
+            Real.sin θ ^ 2 * (v ⬝ᵥ v) := by
+        simp only [dotProduct, Finset.mul_sum, ← Finset.sum_add_distrib]
+        refine Finset.sum_congr rfl fun x _ ↦ ?_; ring
+      have hUbar_j₀ : (fun i ↦ Ubar i j₀) ⬝ᵥ (fun i ↦ Ubar i j₀) = 1 := by
+        simpa [Matrix.mul_apply, dotProduct] using congrFun (congrFun hUbar_st j₀) j₀
+      rw [h1, hUbar_j₀, hv_orth j₀, hv_norm]
+      nlinarith [Real.cos_sq_add_sin_sq θ]
+    · simp only [Matrix.mul_apply, Matrix.transpose_apply, U₀, Matrix.of_apply, ha, hb, ↓reduceIte,
+        Matrix.one_apply]
+      have hne : a ≠ b := by rw [ha]; exact Ne.symm hb
+      have hne' : j₀ ≠ b := by rw [← ha]; exact hne
+      have hUbar_j₀b : (fun i ↦ Ubar i j₀) ⬝ᵥ (fun i ↦ Ubar i b) = 0 := by
+        rw [← ha, hUbar_ab]; simp [hne]
+      have h1 : ∑ x : n, (Real.cos θ * Ubar x j₀ + Real.sin θ * v x) * Ubar x b =
+          Real.cos θ * ((fun i ↦ Ubar i j₀) ⬝ᵥ (fun i ↦ Ubar i b)) +
+            Real.sin θ * ((fun i ↦ Ubar i b) ⬝ᵥ v) := by
+        simp only [dotProduct, Finset.mul_sum, ← Finset.sum_add_distrib]
+        refine Finset.sum_congr rfl fun x _ ↦ ?_; ring
+      simp only [hne', ↓reduceIte]
+      rw [h1, hUbar_j₀b, hv_orth b, mul_zero, mul_zero, add_zero]
+    · simp only [Matrix.mul_apply, Matrix.transpose_apply, U₀, Matrix.of_apply, ha, hb, ↓reduceIte,
+        Matrix.one_apply]
+      have hne : a ≠ b := by rw [hb]; exact ha
+      have hUbar_aj₀ : (fun i ↦ Ubar i a) ⬝ᵥ (fun i ↦ Ubar i j₀) = 0 := by
+        rw [← hb, hUbar_ab]; simp [hne]
+      have h1 : ∑ x : n, Ubar x a * (Real.cos θ * Ubar x j₀ + Real.sin θ * v x) =
+          Real.cos θ * ((fun i ↦ Ubar i a) ⬝ᵥ (fun i ↦ Ubar i j₀)) +
+            Real.sin θ * ((fun i ↦ Ubar i a) ⬝ᵥ v) := by
+        simp only [dotProduct, Finset.mul_sum, ← Finset.sum_add_distrib]
+        refine Finset.sum_congr rfl fun x _ ↦ ?_; ring
+      rw [h1, hUbar_aj₀, hv_orth a, mul_zero, mul_zero, add_zero]
+    · simp only [Matrix.mul_apply, Matrix.transpose_apply, U₀, Matrix.of_apply, ha, hb, ↓reduceIte,
+        Matrix.one_apply]
+      simpa [dotProduct] using hUbar_ab
+  have hU₀_st : U₀ ∈ Matrix.stiefelMatrixSet n r :=
+    Matrix.mem_stiefelMatrixSet_iff.mpr ((Matrix.isOrthonormalCols_iff).mpr hU₀_gram)
+  have hU₀_not_mem : U₀ ∉ ojaPrincipalSet A := by
+    intro hmem
+    have hrange := range_eq_of_mem_ojaPrincipalSet hmem hUbar
+    have hcol_mem : (fun i ↦ U₀ i j₀) ∈ LinearMap.range U₀.mulVecLin :=
+      ⟨Pi.single j₀ 1, by ext i; simp [Matrix.mulVec, dotProduct, Pi.single_apply]⟩
+    rw [hrange] at hcol_mem
+    obtain ⟨c, hc⟩ := hcol_mem
+    simp only [Matrix.mulVecLin_apply] at hc
+    have hdot1 : (fun i ↦ U₀ i j₀) ⬝ᵥ v = Real.sin θ := by
+      have h1 : (fun i ↦ U₀ i j₀) ⬝ᵥ v =
+          Real.cos θ * ((fun i ↦ Ubar i j₀) ⬝ᵥ v) + Real.sin θ * (v ⬝ᵥ v) := by
+        simp only [U₀, Matrix.of_apply, ↓reduceIte, dotProduct, Finset.mul_sum,
+          ← Finset.sum_add_distrib]
+        refine Finset.sum_congr rfl fun x _ ↦ ?_; ring
+      rw [h1, hv_orth j₀, hv_norm, mul_zero, zero_add, mul_one]
+    have hdot2 : (Ubar *ᵥ c) ⬝ᵥ v = 0 := by
+      calc (Ubar *ᵥ c) ⬝ᵥ v
+          = ∑ i : n, (∑ j : r, Ubar i j * c j) * v i := rfl
+        _ = ∑ j : r, c j * ((fun i ↦ Ubar i j) ⬝ᵥ v) := by
+            simp only [Finset.sum_mul, Finset.mul_sum, dotProduct]
+            rw [Finset.sum_comm]
+            refine Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun i _ ↦ by ring
+        _ = 0 := by simp [hv_orth]
+    have hsin_zero : Real.sin θ = 0 := by rw [← hdot1, ← hc, hdot2]
+    have hsin_pos : 0 < Real.sin θ :=
+      Real.sin_pos_of_pos_of_lt_pi hθ_pos (hθ_lt1.trans (by linarith [Real.two_le_pi]))
+    linarith
+  have hdist_U₀ : dist U₀ Ubar ≤ θ := by
+    have hsq : ‖U₀ - Ubar‖ ^ 2 = (Real.cos θ - 1) ^ 2 + Real.sin θ ^ 2 := by
+      rw [frobenius_norm_sq_eq_trace_transpose_mul]
+      have hcol : ∀ a : r, ((U₀ - Ubar)ᵀ * (U₀ - Ubar)) a a =
+          if a = j₀ then (Real.cos θ - 1) ^ 2 + Real.sin θ ^ 2 else 0 := fun a ↦ by
+        by_cases ha : a = j₀
+        · simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.sub_apply, U₀,
+            Matrix.of_apply, ha, ↓reduceIte]
+          have hUbar_aa : (fun i ↦ Ubar i j₀) ⬝ᵥ (fun i ↦ Ubar i j₀) = 1 := by
+            have := congrFun (congrFun hUbar_st j₀) j₀
+            simpa [Matrix.mul_apply, dotProduct] using this
+          calc ∑ x : n, ((Real.cos θ * Ubar x j₀ + Real.sin θ * v x) - Ubar x j₀) *
+                  ((Real.cos θ * Ubar x j₀ + Real.sin θ * v x) - Ubar x j₀)
+              = (Real.cos θ - 1) ^ 2 * ((fun i ↦ Ubar i j₀) ⬝ᵥ (fun i ↦ Ubar i j₀)) +
+                  2 * (Real.cos θ - 1) * Real.sin θ * ((fun i ↦ Ubar i j₀) ⬝ᵥ v) +
+                  Real.sin θ ^ 2 * (v ⬝ᵥ v) := by
+                simp only [dotProduct, Finset.mul_sum, ← Finset.sum_add_distrib]
+                refine Finset.sum_congr rfl fun x _ ↦ ?_; ring
+            _ = (Real.cos θ - 1) ^ 2 + Real.sin θ ^ 2 := by
+                rw [hUbar_aa, hv_orth j₀, hv_norm]; ring
+        · simp [U₀, Matrix.mul_apply, ha]
+      rw [Matrix.trace]
+      simp_rw [Matrix.diag_apply, hcol]
+      simp
+    have htrig : (Real.cos θ - 1) ^ 2 + Real.sin θ ^ 2 ≤ θ ^ 2 := by
+      have hid : (Real.cos θ - 1) ^ 2 + Real.sin θ ^ 2 = 4 * Real.sin (θ / 2) ^ 2 := by
+        have hcos : Real.cos θ = 2 * Real.cos (θ / 2) ^ 2 - 1 := by
+          simpa [show 2 * (θ / 2) = θ by ring] using Real.cos_two_mul (θ / 2)
+        nlinarith [Real.cos_sq_add_sin_sq (θ / 2), Real.cos_sq_add_sin_sq θ]
+      have hsin_le : |Real.sin (θ / 2)| ≤ |θ / 2| := Real.abs_sin_le_abs
+      have hsin_sq : Real.sin (θ / 2) ^ 2 ≤ (θ / 2) ^ 2 := by
+        calc Real.sin (θ / 2) ^ 2 = |Real.sin (θ / 2)| ^ 2 := (sq_abs _).symm
+          _ ≤ |θ / 2| ^ 2 := by gcongr
+          _ = (θ / 2) ^ 2 := sq_abs _
+      rw [hid]; linarith
+    rw [dist_eq_norm, ← Real.sqrt_sq (norm_nonneg _), ← Real.sqrt_sq hθ_pos.le]
+    exact Real.sqrt_le_sqrt (hsq ▸ htrig)
+  have hinf_U₀ : Metric.infDist U₀ (ojaPrincipalSet A) < δ₀ :=
+    (Metric.infDist_le_dist_of_mem hUbar).trans_lt (hdist_U₀.trans_lt hθ_lt_δ₀)
+  obtain ⟨U_raw, hU_raw_sol, _, _, _⟩ := existsUnique_globalForward_ojaSol A ε hU₀_st
+  obtain ⟨Ulim, hUlim_mem, hU_raw_lim, hUlim_dist⟩ :=
+    hconv U₀ hU₀_st hinf_U₀ U_raw hU_raw_sol
+  obtain ⟨W, hW_orth, hUlim_eq⟩ := exists_orthogonal_mul_eq_of_mem_ojaPrincipalSet hUbar hUlim_mem
+  let V₀ : Matrix n r ℝ := U₀ * Wᵀ
+  have hWt_orth : Wᵀ ∈ Matrix.orthogonalGroup r ℝ :=
+    (Matrix.mem_orthogonalGroup_iff r ℝ).mpr
+      (by simpa using (Matrix.mem_orthogonalGroup_iff' r ℝ).mp hW_orth)
+  have hV₀_st : V₀ ∈ Matrix.stiefelMatrixSet n r := by
+    rw [Matrix.mem_stiefelMatrixSet_iff, Matrix.isOrthonormalCols_iff, Matrix.transpose_mul,
+      Matrix.mul_assoc, ← Matrix.mul_assoc U₀ᵀ, hU₀_gram, Matrix.one_mul]
+    exact (Matrix.mem_orthogonalGroup_iff' r ℝ).mp hWt_orth
+  have hV₀_not_mem : V₀ ∉ ojaPrincipalSet A := fun hmem ↦ hU₀_not_mem (by
+    have h1 := mul_mem_ojaPrincipalSet hmem hW_orth
+    have hWtW : Wᵀ * W = 1 := (Matrix.mem_orthogonalGroup_iff' r ℝ).mp hW_orth
+    simpa [V₀, Matrix.mul_assoc, hWtW] using h1)
+  have hW_sub_norm : ‖(1 : Matrix r r ℝ) - W‖ ≤ (M + 1) * θ := by
+    have hsq : ‖Ubar * (1 - W)‖ ^ 2 = ‖(1 : Matrix r r ℝ) - W‖ ^ 2 := by
+      rw [frobenius_norm_sq_eq_trace_transpose_mul, frobenius_norm_sq_eq_trace_transpose_mul,
+        Matrix.transpose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc Ubarᵀ, hUbar_st, Matrix.one_mul]
+    have hnorm_eq : ‖(1 : Matrix r r ℝ) - W‖ = ‖Ubar - Ulim‖ := by
+      rw [← Real.sqrt_sq (norm_nonneg _), ← hsq, Real.sqrt_sq (norm_nonneg _),
+        show Ubar * (1 - W) = Ubar - Ulim by rw [Matrix.mul_sub, Matrix.mul_one, hUlim_eq]]
+    rw [hnorm_eq, ← dist_eq_norm]
+    have hd1 : dist Ulim U₀ ≤ M * θ :=
+      hUlim_dist.trans (mul_le_mul_of_nonneg_left
+        ((Metric.infDist_le_dist_of_mem hUbar).trans hdist_U₀) hM.le)
+    calc dist Ubar Ulim ≤ dist Ubar U₀ + dist U₀ Ulim := dist_triangle _ _ _
+      _ = dist U₀ Ubar + dist Ulim U₀ := by rw [dist_comm Ubar U₀, dist_comm U₀ Ulim]
+      _ ≤ θ + M * θ := add_le_add hdist_U₀ hd1
+      _ = (M + 1) * θ := by ring
+  have hdist_V₀ : dist V₀ Ubar < δ := by
+    have hid : V₀ - Ubar = (U₀ - Ubar) * Wᵀ + Ubar * (Wᵀ - 1) := by
+      dsimp [V₀]; simp only [Matrix.sub_mul, Matrix.mul_sub, Matrix.mul_one]; abel
+    have h1 : ‖(U₀ - Ubar) * Wᵀ‖ ≤ θ := by
+      have hsq : ‖(U₀ - Ubar) * Wᵀ‖ ^ 2 = ‖U₀ - Ubar‖ ^ 2 := by
+        rw [frobenius_norm_sq_eq_trace_transpose_mul, frobenius_norm_sq_eq_trace_transpose_mul,
+          Matrix.transpose_mul, Matrix.transpose_transpose, Matrix.mul_assoc W,
+          ← Matrix.mul_assoc (U₀ - Ubar)ᵀ, Matrix.trace_mul_comm W,
+          Matrix.mul_assoc _ Wᵀ W, (Matrix.mem_orthogonalGroup_iff' r ℝ).mp hW_orth, Matrix.mul_one]
+      rw [← Real.sqrt_sq (norm_nonneg _), hsq, Real.sqrt_sq (norm_nonneg _)]
+      simpa [dist_eq_norm] using hdist_U₀
+    have h2 : ‖Ubar * (Wᵀ - 1)‖ ≤ (M + 1) * θ := by
+      have hsq : ‖Ubar * (Wᵀ - 1)‖ ^ 2 = ‖(1 : Matrix r r ℝ) - W‖ ^ 2 := by
+        rw [frobenius_norm_sq_eq_trace_transpose_mul,
+          Matrix.transpose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc Ubarᵀ, hUbar_st,
+          Matrix.one_mul, ← frobenius_norm_sq_eq_trace_transpose_mul,
+          ← Matrix.frobenius_norm_transpose,
+          show (Wᵀ - (1 : Matrix r r ℝ))ᵀ = W - 1 by simp,
+          show W - (1 : Matrix r r ℝ) = -((1 : Matrix r r ℝ) - W) by abel,
+          norm_neg]
+      rw [← Real.sqrt_sq (norm_nonneg _), hsq, Real.sqrt_sq (norm_nonneg _)]
+      exact hW_sub_norm
+    rw [dist_eq_norm, hid]
+    calc ‖(U₀ - Ubar) * Wᵀ + Ubar * (Wᵀ - 1)‖
+        ≤ ‖(U₀ - Ubar) * Wᵀ‖ + ‖Ubar * (Wᵀ - 1)‖ := norm_add_le _ _
+      _ ≤ θ + (M + 1) * θ := add_le_add h1 h2
+      _ = (M + 2) * θ := by ring
+      _ < δ := hθ_le_δ
+  refine ⟨V₀, ⟨hV₀_st, hV₀_not_mem⟩, hdist_V₀, fun V hV_sol ↦ ?_⟩
+  have hV_eq : Set.EqOn V (fun t ↦ U_raw t * Wᵀ) (Set.Ici 0) := by
+    have h_sol' : IsOjaSol A ε V₀ (fun t ↦ U_raw t * Wᵀ) :=
+      hU_raw_sol.mul_orthogonal hWt_orth
+    obtain ⟨_, _, _, _, hU_can_uniq⟩ := existsUnique_globalForward_ojaSol A ε hV₀_st
+    exact fun t ht ↦ (hU_can_uniq V hV_sol ht).trans (hU_can_uniq _ h_sol' ht).symm
+  have h_mul_lim : Tendsto (fun t ↦ U_raw t * Wᵀ) atTop (𝓝 Ubar) := by
+    have hWWt : W * Wᵀ = 1 := (Matrix.mem_orthogonalGroup_iff r ℝ).mp hW_orth
+    simpa [hUlim_eq, Matrix.mul_assoc, hWWt] using
+      tendsto_matrix_mul hU_raw_lim (tendsto_const_nhds (x := Wᵀ))
+  exact h_mul_lim.congr'
+    (by filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht; exact (hV_eq ht).symm)
 
 section SpectralDecomp2
 

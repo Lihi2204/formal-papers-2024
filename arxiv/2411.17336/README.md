@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2411.17336v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of every mathematical model, order parameter,
 frame/time-rescaling reduction, equilibrium characterization, Jacobian derivation, eigenvalue
 spectrum, bifurcation curve, and analytical stability/existence boundary in Anwar, Ghosh, and

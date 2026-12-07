@@ -1,12 +1,14 @@
 # A Flexible Polyhedron Without Self-Intersections in Euclidean 3-Space, All of Whose Dihedral Angles Change During a Flex
 
-Lean 4 formalization of **arXiv:2406.14147v1** by Victor Alexandrov and Evgenii Volokitin.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **arXiv:2406.14147v2** by Victor Alexandrov and Evgenii Volokitin.
 
 ## Formalization Notes
 
 1. **Coplanar edge-vs-triangle-edge determinant in Step 3 on $\mathscr{P}$ (Section 6, Proof of
    Lemma 4, lines 1251--1252, and Section 7, lines 1423--1425 of `alex_volok_eng.tex`,
-   `arXiv:2406.14147v1`)**:
+   `arXiv:2406.14147v2`)**:
    - **Source text**: In the proof of Lemma 4, the authors state that their
      Step 1--5 segment-triangle intersection algorithm *"found no self-intersections of
      $\mathscr{P}$ or 'exceptional' cases requiring additional study"*, and in Section 7
@@ -46,7 +48,7 @@ Lean 4 formalization of **arXiv:2406.14147v1** by Victor Alexandrov and Evgenii 
 - **Title**: *A flexible polyhedron without self-intersections in Euclidean 3-space, all of whose dihedral angles change during a flex*
 - **Author(s)**: Victor Alexandrov, Evgenii Volokitin
 - **Copyright**: Copyright © 2024 Victor Alexandrov, Evgenii Volokitin (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2406.14147 (`arXiv:2406.14147v1`); DOI: https://doi.org/10.1134/S003744662406003X; Sib. Math. J. 65, No. 6, 1076-1101 (2024)
+- **Source**: https://arxiv.org/abs/2406.14147 (`arXiv:2406.14147v2`); DOI: https://doi.org/10.1134/S003744662406003X; Sib. Math. J. 65, No. 6, 1076-1101 (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -104,7 +106,7 @@ axioms or external megatheorems.
     research questions (existence of a *one-parametric* closed embedded flexible polyhedron in
     $\mathbb{R}^3$ all of whose dihedral angles change, and existence of a closed embedded flexible
     polyhedron in $\mathbb{R}^3$ all of whose *diagonals* change); neither is claimed or proved in
-    `arXiv:2406.14147v1`. Also, the parenthetical numerical remark at the end of Section 3
+    `arXiv:2406.14147v2`. Also, the parenthetical numerical remark at the end of Section 3
     (`alex_volok_eng.tex`, lines 390--393, explicitly noted there without proof as *"not needed in
     this article"*) mentioning a $7.5^\circ$ embeddedness angle for $\mathscr{S}$ is not proved
     quantitatively; qualitative open embeddedness along the flex is proved in

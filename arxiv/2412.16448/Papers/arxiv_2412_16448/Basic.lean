@@ -50,14 +50,14 @@ universal TSP on the plane"* (`main.tex`, `arXiv:2412.16448`):
 
 ## Source correspondence
 
-- `main.tex`, Section 1 (lines 68–91) and Section 2 (lines 135–176).
+- `main.tex`, Section 1 (lines 70–93, 111–114) and Section 2 (lines 204–275).
 
 ## Formalization Notes
 
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2412_16448
 
@@ -68,7 +68,7 @@ abbrev UnitSquare :=
   {p : EuclideanSpace ℝ (Fin 2) // p 0 ∈ Set.Icc (0 : ℝ) 1 ∧ p 1 ∈ Set.Icc (0 : ℝ) 1}
 
 /-- Construct a point in `UnitSquare` from coordinates `x, y ∈ [0, 1]`. -/
-noncomputable def mkUnitSquare (x y : ℝ)
+@[expose] noncomputable def mkUnitSquare (x y : ℝ)
     (hx : x ∈ Set.Icc (0 : ℝ) 1) (hy : y ∈ Set.Icc (0 : ℝ) 1) : UnitSquare :=
   ⟨!₂[x, y], by simp [hx, hy]⟩
 
@@ -184,7 +184,7 @@ section MetricTSP
 variable {α : Type*} [MetricSpace α]
 
 /-- Total Euclidean length of the polygonal path visiting a list of points in order. -/
-def pathCost (L : List α) : ℝ :=
+@[expose] def pathCost (L : List α) : ℝ :=
   (L.zipWith dist L.tail).sum
 
 @[simp]
@@ -255,7 +255,7 @@ theorem pathCost_sublist_le {L₁ L₂ : List α} (h : L₁.Sublist L₂) :
             exact add_le_add_right (ih (L₁ := x :: xs) (h''.cons_cons x)) _
 
 /-- Cost of visiting the elements of a finite set `S` in increasing order under `≤`. -/
-def orderCost [LinearOrder α] (S : Finset α) : ℝ :=
+@[expose] def orderCost [LinearOrder α] (S : Finset α) : ℝ :=
   pathCost (S.sort (· ≤ ·))
 
 theorem orderCost_nonneg [LinearOrder α] (S : Finset α) : 0 ≤ orderCost S :=
@@ -280,7 +280,7 @@ theorem orderCost_mono_subset [LinearOrder α] {S₀ S : Finset α} (h : S₀ �
     (Finset.pairwise_sort S (· ≤ ·))
 
 /-- Length of the shortest Hamiltonian path visiting all points of `S`. -/
-noncomputable def tsp (S : Finset α) : ℝ :=
+@[expose] noncomputable def tsp (S : Finset α) : ℝ :=
   sInf {x : ℝ | ∃ σ : Fin S.card ≃ S, x = pathCost (List.ofFn fun i ↦ (σ i : α))}
 
 private theorem tsp_set_nonempty (S : Finset α) :
@@ -498,7 +498,7 @@ theorem orderCost_le_card_mul_tsp [LinearOrder α] (S : Finset α) :
 end MetricTSP
 
 /-- The TSP competitive ratio (order ratio) `OR_≤(n)` of a linear order on `α`. -/
-noncomputable def orderRatio (α : Type*) [MetricSpace α] [LinearOrder α] (n : ℕ) : ℝ :=
+@[expose] noncomputable def orderRatio (α : Type*) [MetricSpace α] [LinearOrder α] (n : ℕ) : ℝ :=
   sSup {r : ℝ | ∃ S : Finset α, S.card ≤ n ∧ r = orderCost S / tsp S}
 
 theorem orderRatio_set_nonempty (α : Type*) [MetricSpace α] [LinearOrder α] (n : ℕ) :
@@ -526,18 +526,18 @@ theorem div_le_orderRatio {α : Type*} [MetricSpace α] [LinearOrder α]
     orderCost S / tsp S ≤ orderRatio α n :=
   le_csSup (orderRatio_set_bddAbove α n) ⟨S, hcard, rfl⟩
 
-/-! ### Conjecture 1 and Erschler–Mitrofanov order-gap property -/
+/-! ### Conjecture 1.1 and Erschler–Mitrofanov order-gap property -/
 
-/-- **Conjecture 1 (Bertsimas–Grigni, 1989)**: for every linear order `≤` on the unit square
+/-- **Conjecture 1.1 (Bertsimas–Grigni, 1989)**: for every linear order `≤` on the unit square
 `[0, 1]^2`, `OR_≤(n) ≳ log n`. -/
-def BertsimasGrigniConjecture : Prop :=
+@[expose] def BertsimasGrigniConjecture : Prop :=
   ∀ le : LinearOrder UnitSquare, ∃ C > (0 : ℝ), ∀ n : ℕ, 2 ≤ n →
     C * Real.log n ≤ @orderRatio UnitSquare inferInstance le n
 
 /-- **Erschler–Mitrofanov order-gap property (2023)**: for a linear order `≤` on the doubling
 metric space `[0, 1]^2`, either `OR_≤(n) = O(log n)` or `OR_≤(n) = Ω(n)` for all `n ≥ 2`.
 Cited from Erschler and Mitrofanov (*Comment. Math. Helv.* **98** (2023), 217–260). -/
-def ErschlerMitrofanovOrderGap (le : LinearOrder UnitSquare) : Prop :=
+@[expose] def ErschlerMitrofanovOrderGap (le : LinearOrder UnitSquare) : Prop :=
   (∃ C > (0 : ℝ), ∀ n : ℕ, 2 ≤ n →
     @orderRatio UnitSquare inferInstance le n ≤ C * Real.log n) ∨
   (∃ c > (0 : ℝ), ∀ n : ℕ, 2 ≤ n →
@@ -555,7 +555,7 @@ structure DyadicSquare (t : ℕ) where
 deriving DecidableEq
 
 /-- Side length `2^(-t)` of a dyadic square at scale `t`. -/
-noncomputable def dyadicSide (t : ℕ) : ℝ :=
+@[expose] noncomputable def dyadicSide (t : ℕ) : ℝ :=
   (2 : ℝ) ^ (-(t : ℤ))
 
 theorem dyadicSide_pos (t : ℕ) : 0 < dyadicSide t := by
@@ -567,16 +567,16 @@ theorem dyadicSide_eq_inv_pow (t : ℕ) : dyadicSide t = 1 / (2 : ℝ) ^ t := by
   rw [zpow_neg, zpow_natCast, one_div]
 
 /-- Membership of a Euclidean point `x ∈ ℝ^2` in the closed dyadic square `Q` at scale `t`. -/
-def memDyadicSquareR {t : ℕ} (Q : DyadicSquare t) (x : EuclideanSpace ℝ (Fin 2)) : Prop :=
+@[expose] def memDyadicSquareR {t : ℕ} (Q : DyadicSquare t) (x : EuclideanSpace ℝ (Fin 2)) : Prop :=
   (Q.a.1 : ℝ) * dyadicSide t ≤ x 0 ∧ x 0 ≤ ((Q.a.1 : ℝ) + 1) * dyadicSide t ∧
   (Q.b.1 : ℝ) * dyadicSide t ≤ x 1 ∧ x 1 ≤ ((Q.b.1 : ℝ) + 1) * dyadicSide t
 
 /-- Membership of a point `p ∈ [0, 1]^2` in the closed dyadic square `Q` at scale `t`. -/
-def memDyadicSquare {t : ℕ} (Q : DyadicSquare t) (p : UnitSquare) : Prop :=
+@[expose] def memDyadicSquare {t : ℕ} (Q : DyadicSquare t) (p : UnitSquare) : Prop :=
   memDyadicSquareR Q p.1
 
 /-- Membership in the `3×` concentric dilation `3Q` of a dyadic square `Q` of side `s = 2^(-t)`. -/
-def memThreeTimesDyadicSquare {t : ℕ} (Q : DyadicSquare t) (p : UnitSquare) : Prop :=
+@[expose] def memThreeTimesDyadicSquare {t : ℕ} (Q : DyadicSquare t) (p : UnitSquare) : Prop :=
   ((Q.a.1 : ℝ) - 1) * dyadicSide t ≤ p.1 0 ∧ p.1 0 ≤ ((Q.a.1 : ℝ) + 2) * dyadicSide t ∧
   ((Q.b.1 : ℝ) - 1) * dyadicSide t ≤ p.1 1 ∧ p.1 1 ≤ ((Q.b.1 : ℝ) + 2) * dyadicSide t
 
@@ -587,27 +587,27 @@ theorem memThreeTimesDyadicSquare_of_mem {t : ℕ} {Q : DyadicSquare t} {p : Uni
   refine ⟨by nlinarith, by nlinarith, by nlinarith, by nlinarith⟩
 
 /-- Angle `2π k / M` associated with index `k : ZMod M`. -/
-noncomputable def gridAngle (M : ℕ) (k : ZMod M) : ℝ :=
+@[expose] noncomputable def gridAngle (M : ℕ) (k : ZMod M) : ℝ :=
   2 * Real.pi * (k.val : ℝ) / (M : ℝ)
 
 /-- Unit tangent vector `(cos θ, sin θ)` for angle `θ`. -/
-noncomputable def unitDir (θ : ℝ) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] noncomputable def unitDir (θ : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   !₂[Real.cos θ, Real.sin θ]
 
 /-- Unit normal vector `(-sin θ, cos θ)` for angle `θ`. -/
-noncomputable def unitNormal (θ : ℝ) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] noncomputable def unitNormal (θ : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   !₂[-Real.sin θ, Real.cos θ]
 
 /-- Signed normal coordinate `⟪x, unitNormal θ⟫` of `x ∈ ℝ^2` relative to angle `θ`. -/
-noncomputable def normalCoord (θ : ℝ) (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
+@[expose] noncomputable def normalCoord (θ : ℝ) (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   -Real.sin θ * x 0 + Real.cos θ * x 1
 
 /-- Signed tangent coordinate `⟪x, unitDir θ⟫` of `x ∈ ℝ^2` relative to angle `θ`. -/
-noncomputable def tangentCoord (θ : ℝ) (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
+@[expose] noncomputable def tangentCoord (θ : ℝ) (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   Real.cos θ * x 0 + Real.sin θ * x 1
 
 /-- A **backtrack** `(p, L, σ, R₁, R₂)` of length `l > 0` and half-width `w > 0` with respect to a
-linear order `le` on `UnitSquare` and `M` allowed slopes (Definition 1, `main.tex` lines 156–163).
+linear order `le` on `UnitSquare` and `M` allowed slopes (Definition, `main.tex` lines 253–260).
 
 Here `L` is the line `{x : normalCoord θ x = offset}` with `θ = gridAngle M angleIdx`,
 `σ` is its `w`-neighborhood `{x : |normalCoord θ x - offset| ≤ w}`, `p` lies within distance
@@ -650,7 +650,7 @@ structure Backtrack (M : ℕ) (le : LinearOrder UnitSquare) (l w : ℝ) where
     @LT.lt UnitSquare le.toLT p q
 
 /-- First Euclidean rectangular region `R₁ ⊂ ℝ^2` of a backtrack. -/
-noncomputable def Backtrack.rect₁R {M : ℕ} {le : LinearOrder UnitSquare} {l w : ℝ}
+@[expose] noncomputable def Backtrack.rect₁R {M : ℕ} {le : LinearOrder UnitSquare} {l w : ℝ}
     (bt : Backtrack M le l w) : Set (EuclideanSpace ℝ (Fin 2)) :=
   let θ := gridAngle M bt.angleIdx
   {x : EuclideanSpace ℝ (Fin 2) |
@@ -658,7 +658,7 @@ noncomputable def Backtrack.rect₁R {M : ℕ} {le : LinearOrder UnitSquare} {l 
     |normalCoord θ x - bt.offset| ≤ w}
 
 /-- Second Euclidean rectangular region `R₂ ⊂ ℝ^2` of a backtrack. -/
-noncomputable def Backtrack.rect₂R {M : ℕ} {le : LinearOrder UnitSquare} {l w : ℝ}
+@[expose] noncomputable def Backtrack.rect₂R {M : ℕ} {le : LinearOrder UnitSquare} {l w : ℝ}
     (bt : Backtrack M le l w) : Set (EuclideanSpace ℝ (Fin 2)) :=
   let θ := gridAngle M bt.angleIdx
   {x : EuclideanSpace ℝ (Fin 2) |
@@ -666,12 +666,12 @@ noncomputable def Backtrack.rect₂R {M : ℕ} {le : LinearOrder UnitSquare} {l 
     |normalCoord θ x - bt.offset| ≤ w}
 
 /-- First rectangular region `R₁ ⊂ [0, 1]^2` of a backtrack. -/
-noncomputable def Backtrack.rect₁ {M : ℕ} {le : LinearOrder UnitSquare} {l w : ℝ}
+@[expose] noncomputable def Backtrack.rect₁ {M : ℕ} {le : LinearOrder UnitSquare} {l w : ℝ}
     (bt : Backtrack M le l w) : Set UnitSquare :=
   {q : UnitSquare | q.1 ∈ bt.rect₁R}
 
 /-- Second rectangular region `R₂ ⊂ [0, 1]^2` of a backtrack. -/
-noncomputable def Backtrack.rect₂ {M : ℕ} {le : LinearOrder UnitSquare} {l w : ℝ}
+@[expose] noncomputable def Backtrack.rect₂ {M : ℕ} {le : LinearOrder UnitSquare} {l w : ℝ}
     (bt : Backtrack M le l w) : Set UnitSquare :=
   {q : UnitSquare | q.1 ∈ bt.rect₂R}
 
@@ -722,7 +722,7 @@ theorem Backtrack.rect₂_nonempty {M : ℕ} {le : LinearOrder UnitSquare} {l w 
 /-- A dyadic square `Q` at scale `t` **contains a backtrack** of unscaled length `l` and width `w`
 when there exists a backtrack of length `2^(-t) l` and width `2^(-t) w` whose base point `p` and
 full Euclidean rectangles `R₁, R₂ ⊂ ℝ^2` all lie in `Q`. -/
-def ContainsBacktrack (M : ℕ) (le : LinearOrder UnitSquare) {t : ℕ}
+@[expose] def ContainsBacktrack (M : ℕ) (le : LinearOrder UnitSquare) {t : ℕ}
     (Q : DyadicSquare t) (l w : ℝ) : Prop :=
   ∃ bt : Backtrack M le (dyadicSide t * l) (dyadicSide t * w),
     memDyadicSquare Q bt.p ∧

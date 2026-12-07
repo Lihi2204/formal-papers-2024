@@ -1,18 +1,20 @@
-# Radii for Sections of Functions Convex in One Direction (`arXiv:2406.13328v1`)
+# Radii for Sections of Functions Convex in One Direction (`arXiv:2406.13328v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Radii for sections of functions convex in one direction*
 - **Author(s)**: Prachi Prajna Dash, Jugal Kishore Prajapat, Naveen Kumari
 - **Copyright**: Copyright © 2024 Prachi Prajna Dash, Jugal Kishore Prajapat, Naveen Kumari (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2406.13328 (`arXiv:2406.13328v1`); arXiv math.CV (2024)
+- **Source**: https://arxiv.org/abs/2406.13328 (`arXiv:2406.13328v2`); arXiv math.CV (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This formalization proves all mathematical results of Dash, Prajapat, and Kumari (`arXiv:2406.13328v1`, compiled source `maing.tex`) in Lean 4 strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s. All objects and statements are built on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers (including `Complex.IsNormalizedAnalytic`, `Complex.taylorCoeffZero`, `Complex.IsSubordinate`, `Complex.IsCaratheodoryOnDisc`, `Complex.IsStarlikeOfOrder`, `Complex.IsConvexAnalytic`, `Complex.IsConvexOfOrder`, `Complex.IsCloseToConvex`, and `PaperLib.Analysis.UnivalentFunctions.Rogosinski`).
+This formalization proves all mathematical results of Dash, Prajapat, and Kumari (`arXiv:2406.13328v2`, compiled source `maing.tex`) in Lean 4 strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s. All objects and statements are built on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers (including `Complex.IsNormalizedAnalytic`, `Complex.taylorCoeffZero`, `Complex.IsSubordinate`, `Complex.IsCaratheodoryOnDisc`, `Complex.IsStarlikeOfOrder`, `Complex.IsConvexAnalytic`, `Complex.IsConvexOfOrder`, `Complex.IsCloseToConvex`, and `PaperLib.Analysis.UnivalentFunctions.Rogosinski`).
 
 Every theorem in Section 2 (`Lemma 2.1`–`Lemma 2.6`) and Section 3 (`Theorem 3.1`–`Theorem 3.6` and `Corollary 3.1`–`Corollary 3.3`) is formalized under its sharp or repaired mathematical hypotheses, with source discrepancies, missing parameter bounds (`α ≤ 2` in Lemmas 2.1, 2.2(c), and 2.4; `α ≤ 1` in Lemma 2.2(d)), `β = 0` vs. `β > 0` unit-disk distinctions for $n = 2, 3$, and formula corrections (such as $\psi_2(\alpha, \beta)$) backed by explicit compiling counterexamples in [Formalization Notes](#formalization-notes).
 
@@ -69,7 +71,7 @@ lake exe axioms --module PaperLib.Analysis.UnivalentFunctions.Rogosinski
 
 ## Formalization Notes
 
-All references below cite the compiled LaTeX source `maing.tex` of `arXiv:2406.13328v1` (Prachi Prajna Dash, Jugal Kishore Prajapat, Naveen Kumari, *"Radii for sections of functions convex in one direction"*). Every discrepancy listed below is paired with a compiling counterexample and a sharp repair in Lean 4 under standard Lean axioms.
+All references below cite the compiled LaTeX source `maing.tex` of `arXiv:2406.13328v2` (Prachi Prajna Dash, Jugal Kishore Prajapat, Naveen Kumari, *"Radii for sections of functions convex in one direction"*). Every discrepancy listed below is paired with a compiling counterexample and a sharp repair in Lean 4 under standard Lean axioms.
 
 ### 1. Universal vs. Existential Quantifiers in the Close-to-Convexity Prose (`maing.tex:61`)
 

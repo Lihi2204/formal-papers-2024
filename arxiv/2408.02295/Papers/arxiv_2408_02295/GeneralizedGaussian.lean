@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seyeon Kim, Joonhun Lee, Namhoon Cho,
    Sungjun Han, Wooseop Hwang, "Generalized Gaussian Temporal Difference Error for
-   Uncertainty-aware Reinforcement Learning", arXiv:2408.02295 (v1),
+   Uncertainty-aware Reinforcement Learning", arXiv:2408.02295 (v4),
    https://arxiv.org/abs/2408.02295. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ identifications with `TauCeti.Probability.laplaceMeasure` at $\beta = 1$ and
 `ProbabilityTheory.gaussianReal` at $\beta = 2$) to define the paper's exact negative
 log-likelihood, closed-form variance and excess kurtosis, fourth central moment, finite-$L^p$
 membership, and symmetric CDF identities from Section 3.1 (`ssec:ggd`), Theorem 1 (`thm:ggd-nll`),
-and Appendix D (`apdx:impl`) of `arXiv:2408.02295v1`.
+and Appendix D (`apdx:impl`) of `arXiv:2408.02295v4`.
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ and Appendix D (`apdx:impl`) of `arXiv:2408.02295v1`.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2408.02295v1`):
+* `main.tex` (`arXiv:2408.02295v4`):
   - Section 3.1 (`\label{ssec:ggd}`): GGD PDF, excess kurtosis $\kappa$, variance $\sigma^2$.
   - Theorem 1 (`\label{thm:ggd-nll}`, normalization & finite NLL part) and Appendix C.1
     (`\label{apdx:proof:ggd-nll}`).

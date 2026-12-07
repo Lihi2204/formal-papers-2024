@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Siki Wang, Helen Wong, "Fast Algorithm for
-   Multiplication on the Skein Algebra of One-hole Torus", arXiv:2405.20159v1,
+   Multiplication on the Skein Algebra of One-hole Torus", arXiv:2405.20159v2,
    https://arxiv.org/abs/2405.20159, DOI: https://doi.org/10.1080/10586458.2025.2483946.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -26,7 +26,7 @@ Chebyshev $T' \leftrightarrow$ power conversions over arbitrary commutative ring
 polynomial-time bidirectional coordinate conversions between $\mathcal{M}_T$ and $\mathcal{M}$
 (proving in particular that $\mathcal{M}$ is an unconditional free $R$-module basis of
 `PuncturedTorusSkein R A`) for Siki Wang and Helen Wong, *Fast Algorithm for Multiplication on the
-Skein Algebra of One-hole Torus* (`arXiv:2405.20159v1`).
+Skein Algebra of One-hole Torus* (`arXiv:2405.20159v2`).
 
 ## Main declarations
 
@@ -346,12 +346,16 @@ theorem Multicurve.intersectionNumber_comm (m m' : Multicurve) :
 @[simp]
 theorem Multicurve.intersectionNumber_empty_left (m : Multicurve) :
     Multicurve.empty.intersectionNumber m = 0 := by
-  simp [Multicurve.intersectionNumber_def, Multicurve.empty]
+  rw [Multicurve.intersectionNumber_def, Multicurve.empty]
+  have h : (HalfPlane.zero.p * m.slope.q - m.slope.p * HalfPlane.zero.q) = 0 := by simp
+  rw [h, Int.natAbs_zero]
 
 @[simp]
 theorem Multicurve.intersectionNumber_peripheral_left (k : ℕ) (m : Multicurve) :
     (Multicurve.peripheral k).intersectionNumber m = 0 := by
-  simp [Multicurve.intersectionNumber_def, Multicurve.peripheral]
+  rw [Multicurve.intersectionNumber_def, Multicurve.peripheral]
+  have h : (HalfPlane.zero.p * m.slope.q - m.slope.p * HalfPlane.zero.q) = 0 := by simp
+  rw [h, Int.natAbs_zero]
 
 @[simp]
 theorem Multicurve.intersectionNumber_ofTorusLink (p q r s : ℤ) :

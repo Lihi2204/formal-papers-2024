@@ -25,9 +25,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 # Radial Boundary Function, Direction Dichotomy, and First-Order Calculus
 
 Formalizes the sets of finite and infinite radial directions `F(x)` and `I(x)`, the extended
-radial function `ρ_c(x, v) ∈ [0, ∞]`, Lemma 1 (`\label{firstderivative}`), Proposition 2
-(`\label{lower_ineq}`), and the corrected implicit-function gradient formula
-`\label{formula_gradient_rho}` from Appendix B of `arXiv:2411.02721` (2026-07-08).
+radial function `ρ_c(x, v) ∈ [0, ∞]`, Lemma 1, Proposition 2, and the corrected implicit-function
+gradient formula (Eq. (16)) from Appendix B of `arXiv:2411.02721` (2026-07-08).
 
 ## Main declarations
 
@@ -40,31 +39,31 @@ radial function `ρ_c(x, v) ∈ [0, ∞]`, Lemma 1 (`\label{firstderivative}`), 
   `Papers.«arxiv-2411.02721».measurable_radialRadius_subtype`,
   `Papers.«arxiv-2411.02721».continuousAt_radialRadius`: interval representation,
   joint measurability on `U × S^{m-1} × C̃`, and joint `(x, v)`-continuity of `ρ_c`.
-* `Papers.«arxiv-2411.02721».inner_gradient_radial_ge_of_finDirSet`: Proposition 2
-  (`\label{lower_ineq}`), strict positivity of `⟨∇_z g(x, z(c) + ρ_c L(c) v), L(c) v⟩`.
+* `Papers.«arxiv-2411.02721».inner_gradient_radial_ge_of_finDirSet`: Proposition 2 (Eq. (14)),
+  strict positivity of `⟨∇_z g(x, z(c) + ρ_c L(c) v), L(c) v⟩`.
 * `Papers.«arxiv-2411.02721».hasStrictFDerivAt_radialRadius_toReal`,
   `Papers.«arxiv-2411.02721».hasGradientAt_radialRadius_toReal`,
   `Papers.«arxiv-2411.02721».contDiffAt_radialRadius_toReal`: `C¹` regularity and corrected
-  gradient formula `\label{formula_gradient_rho}` (with the minus sign restored).
+  gradient formula (Eq. (16), with the minus sign restored).
 
 ## Source correspondence
 
 `Differentiability_Gaussian_Mixture_Models.tex` (`arXiv:2411.02721`,
 2026-07-08), Appendix B:
 
-* `\label{radius_function}`: `finDirSet`, `infDirSet`, `radialRadius`.
-* `\label{firstderivative}` (Lemma 1): `setOf_nonneg_ray_le_zero_eq`,
+* Eq. (13): `finDirSet`, `infDirSet`, `radialRadius`.
+* Lemma 1 (Eqs. (14)–(16)): `setOf_nonneg_ray_le_zero_eq`,
   `radialProb_eq_intervalIntegral_of_finDirSet`, `radialProb_eq_one_of_infDirSet`,
   `measurable_radialRadius_subtype`, `continuousAt_radialRadius`,
   `hasGradientAt_radialRadius_toReal`, `contDiffAt_radialRadius_toReal`.
-* Proposition 2 (`\label{lower_ineq}`): `inner_gradient_radial_ge_of_finDirSet`.
+* Proposition 2 (Appendix B): `inner_gradient_radial_ge_of_finDirSet`.
 
 ## Formalization notes
 
-* `\label{firstderivative}` (`\label{formula_gradient_rho}`): the display formula omits the
-  minus sign (`-∇_x g / ⟨∇_z g, L v⟩`), writes `\mathbb{B}_ε(\bar{x})` instead of `U` in
-  `\eqref{repr_e}`, quantifies over all `c ∈ C` even though `\eqref{assumption1}` holds only
-  `m`-almost everywhere, and writes `\eqref{lower_ineq}` without restricting to `(v, c) ∈ F(x)`.
+* Lemma 1 (Eq. (16)): the display formula omits the
+  minus sign (`-∇_x g / ⟨∇_z g, L v⟩`), writes `B_ε(x̄)` instead of `U` in
+  Eq. (15), quantifies over all `c ∈ C` even though Eq. (8) holds only
+  `m`-almost everywhere, and writes Eq. (14) without restricting to `(v, c) ∈ F(x)`.
 -/
 
 public section
@@ -461,7 +460,7 @@ theorem setOf_nonneg_ray_le_zero_eq_Icc {z : C → EuclideanSpace ℝ (Fin m)}
   rw [ENNReal.ofReal_toReal hlt_top.ne] at hiff
   exact hiff
 
-/-- Representation `\eqref{repr_e}` of `e_c(x, v)` when `(v, c) ∈ F(x)`:
+/-- Representation (Eq. (15)) of `e_c(x, v)` when `(v, c) ∈ F(x)`:
 `e_c(x, v) = ∫ r in 0..ρ_c(x, v).toReal, χ_m(r)`. -/
 theorem radialProb_eq_intervalIntegral_of_finDirSet
     {z : C → EuclideanSpace ℝ (Fin m)} {L : C → Matrix (Fin m) (Fin m) ℝ}
@@ -488,7 +487,7 @@ theorem radialProb_eq_intervalIntegral_of_finDirSet
       exact ⟨hr_pos, hmem.2⟩
   rw [radialProb_apply, hset, intervalIntegral.integral_of_le hr₀]
 
-/-- Representation `\eqref{repr_e}` of `e_c(x, v)` when `(v, c) ∈ I(x)`: `e_c(x, v) = 1`. -/
+/-- Representation (Eq. (15)) of `e_c(x, v)` when `(v, c) ∈ I(x)`: `e_c(x, v) = 1`. -/
 theorem radialProb_eq_one_of_infDirSet [NeZero m]
     {z : C → EuclideanSpace ℝ (Fin m)} {L : C → Matrix (Fin m) (Fin m) ℝ}
     {g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m) → ℝ}
@@ -663,13 +662,13 @@ theorem continuousAt_radialRadius {z : C → EuclideanSpace ℝ (Fin m)}
 
 end LemmaOne
 
-/-! ### 3. Proposition 2 (`\label{lower_ineq}`) and `C¹` Gradient Formula -/
+/-! ### 3. Proposition 2 (Eq. (14)) and `C¹` Gradient Formula -/
 
 section ImplicitCalculus
 
 variable {n m : ℕ} {C : Type*}
 
-/-- **Proposition 2 (`\label{lower_ineq}`)**: When `g(x, z(c)) < 0`, `g(x, ·)` is convex and
+/-- **Proposition 2 (Eq. (14))**: When `g(x, z(c)) < 0`, `g(x, ·)` is convex and
 differentiable at `z(c) + ρ_c(x, v) L(c) v`, and `(v, c) ∈ F(x)`, the directional derivative of `g`
 along `L(c) v` at the radial boundary satisfies
 `⟨∇_z g(x, z(c) + ρ_c(x, v) L(c) v), L(c) v⟩ ≥ - g(x, z(c)) / ρ_c(x, v) > 0`. -/
@@ -722,7 +721,7 @@ theorem inner_gradient_radial_ge_of_finDirSet {z : C → EuclideanSpace ℝ (Fin
   rw [zero_smul, add_zero, sub_zero, hg_zero, zero_sub] at hsl
   exact hsl
 
-/-- **Proposition 2 (Interval-set formulation `\label{lower_ineq}`)**: if
+/-- **Proposition 2 (Interval-set formulation, Eq. (14))**: if
 `{r ≥ 0 : g(x, z(c) + r L(c) v) ≤ 0} = Icc 0 r₀` on `(v, c) ∈ F(x)`, then `r₀ > 0` and
 `⟨∇_z g(x, z(c) + r₀ L(c) v), L(c) v⟩ ≥ - r₀⁻¹ * g(x, z(c)) > 0`. -/
 theorem inner_gradient_ge_of_setOf_nonneg_ray_eq_Icc {z : C → EuclideanSpace ℝ (Fin m)}
@@ -855,7 +854,7 @@ private lemma hasFDerivAt_rayEval (z : C → EuclideanSpace ℝ (Fin m))
   rw [hderiv_eq]
   exact hcomp
 
-/-- **Lemma 1 (`C¹` regularity and gradient formula `\label{formula_gradient_rho}`)**:
+/-- **Lemma 1 (`C¹` regularity and gradient formula, Eq. (16))**:
 When `g` is `C¹` on `ℝ^n × ℝ^m`, convex in `ξ`, `g(x₀, z(c)) < 0`, and `(v, c) ∈ F(x₀)`,
 `x ↦ (ρ_c(x, v)).toReal` is `C¹` at `x₀` (`ContDiffAt ℝ 1`) and satisfies the implicit-function
 gradient formula (with the corrected minus sign):
@@ -977,7 +976,7 @@ theorem hasStrictFDerivAt_and_contDiffAt_radialRadius_toReal
     rw [gradient, hfd_rho.fderiv, map_smul, LinearIsometryEquiv.symm_apply_apply]
   exact ⟨hstrict_rho, hcd_rho, hgrad_rho⟩
 
-/-- Gradient formula `\eqref{formula_gradient_rho}` for `x ↦ (ρ_c(x, v)).toReal` on `F(x₀)`. -/
+/-- Gradient formula (Eq. (16)) for `x ↦ (ρ_c(x, v)).toReal` on `F(x₀)`. -/
 theorem gradient_radialRadius_toReal_eq {z : C → EuclideanSpace ℝ (Fin m)}
     {L : C → Matrix (Fin m) (Fin m) ℝ}
     {g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m) → ℝ}

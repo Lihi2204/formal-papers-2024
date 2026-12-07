@@ -56,14 +56,14 @@ and the open conjectures on maximum preimages and image bounds in Ganesh, Xia, a
   conjectures in `future_directions.tex` with unconditional checks on small lengths.
 
 ## Source correspondence
-- Proposition 2.2 (`\label{Xiaproposition2.2}`, `nutsandbolts.tex:23-25`):
+- Proposition 2.2 (`nutsandbolts.tex:23-25`):
   `exists_unsortable_alphabetSeqs_phiPattern`, `exists_unsortable_alphabetSeqs_phiPatternBTT`,
   `submultisetSeqs_unsortable_phiPattern`.
-- Theorem 5.1 (`\label{multpat}`, `proofs3.tex:5-13`): `phiMultiPattern_aba_or_abab`,
+- Theorem 5.1 (`proofs3.tex:5-13`): `phiMultiPattern_aba_or_abab`,
   `exists_unsortable_alphabetSeqs_phiMultiPattern`,
   `exists_unsortable_alphabetSeqs_phiMultiPatternBTT`, `submultisetSeqs_unsortable_phiMultiPattern`.
-- Theorem 5.2 (`\label{gnrfct}`, `proofs3.tex:19-25`), Example 5.3 (`proofs3.tex:27-29`), and
-  Theorem 5.4 (`\label{rfm}`, `proofs3.tex:33-39`): `isSortedSockSeq_phiAbaBaa_iff`,
+- Theorem 5.2 (`proofs3.tex:19-25`), Example 5.3 (`proofs3.tex:27-29`), and
+  Theorem 5.4 (`proofs3.tex:33-39`): `isSortedSockSeq_phiAbaBaa_iff`,
   `card_sortableAbaBaaSeqs`, `sortableAbaBaaSeqs_two`, `card_sortableAbaBaaBySocks`.
 - Conjectures 6.1–6.3 (`future_directions.tex:5-17`): `MaxPreimagesConsAbaGFConjecture`,
   `MaxPreimagesAbaStaircaseConjecture`, `ImageConsAbaBellBoundConjecture`.
@@ -83,7 +83,7 @@ $[x^3] F(x) = 1 \neq 2 = \mathrm{maxPreimages}(\phi_{\overline{aba}}, 3)$
 (`coeff_three_consAbaGF_ne_maxPreimages`) while $[x^{n+1}] F(x)$ matches (`coeff_consAbaGF_small`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2408_05377
 
@@ -156,12 +156,13 @@ private lemma stdMap_stackSortRun_eq (forbidden : List ℕ → Bool) :
 
 /-- Deterministic subsequence-pattern-avoiding stack-sorting map reading stack patterns from bottom
 to top: pushing `x` onto `stack` is forbidden whenever `(x :: stack).reverse` contains `σ`. -/
-def phiPatternBTT {α β : Type*} [DecidableEq α] [DecidableEq β] (σ : List β) (p : List α) :
-    List α := stackSortRun (fun w ↦ containsSockPatternBool w.reverse σ) p
+@[expose] def phiPatternBTT {α β : Type*} [DecidableEq α] [DecidableEq β]
+    (σ : List β) (p : List α) : List α :=
+  stackSortRun (fun w ↦ containsSockPatternBool w.reverse σ) p
 
 /-- Deterministic multiple-pattern-avoiding stack-sorting map reading stack patterns from bottom to
 top: pushing `x` onto `stack` is forbidden whenever `(x :: stack).reverse` contains some `σ ∈ S`. -/
-def phiMultiPatternBTT {α β : Type*} [DecidableEq α] [DecidableEq β]
+@[expose] def phiMultiPatternBTT {α β : Type*} [DecidableEq α] [DecidableEq β]
     (S : List (List β)) (p : List α) : List α :=
   stackSortRun (fun w ↦ S.any fun σ ↦ containsSockPatternBool w.reverse σ) p
 
@@ -421,7 +422,7 @@ theorem exists_unsortable_alphabetSeqs_phiPatternBTT {β : Type*} [DecidableEq �
     hσ (isAbaPowerPattern_reverse_iff.1 hc)
 
 /-- Computable finite set of standardized sock sequences formed from sub-multisets of `M`. -/
-def submultisetSeqs {α : Type*} [DecidableEq α] (M : Multiset α) : Finset (List ℕ) :=
+@[expose] def submultisetSeqs {α : Type*} [DecidableEq α] (M : Multiset α) : Finset (List ℕ) :=
   M.powerset.toFinset.biUnion multisetSeqs
 
 theorem submultisetSeqs_def {α : Type*} [DecidableEq α] (M : Multiset α) :
@@ -626,8 +627,8 @@ theorem multisetSeqs_counterexample_multi_four_btt :
     · intro σ₁ h1
       simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false] at h1
       rcases h1 with rfl | rfl
-      · exact ⟨[0, 1, 0, 2], List.mem_cons_self, rfl⟩
-      · exact ⟨[0, 1, 2, 0], List.mem_cons_of_mem _ List.mem_cons_self, by decide⟩
+      exacts [⟨[0, 1, 0, 2], List.mem_cons_self, rfl⟩,
+        ⟨[0, 1, 2, 0], List.mem_cons_of_mem _ List.mem_cons_self, by decide⟩]
     · intro σ₂ h2; rcases List.mem_cons.1 h2 with rfl | h2'
       · exact ⟨[0, 1, 0, 2], List.mem_cons_self, rfl⟩
       · rw [List.mem_singleton.1 h2']
@@ -925,12 +926,12 @@ theorem isSortedSockSeq_phiAbaBaa_iff {α : Type*} [DecidableEq α] {p : List α
 
 /-- Finite set of standardized sock sequences (set partitions) of length `n` that are
 $1$-stack-sortable under `stdMap phiAbaBaa`. -/
-def sortableAbaBaaSeqs (n : ℕ) : Finset (List ℕ) :=
+@[expose] def sortableAbaBaaSeqs (n : ℕ) : Finset (List ℕ) :=
   (standardizedSeqs n).filter fun p ↦ IsKStackSortable (stdMap phiAbaBaa) 1 p
 
 /-- Finite set of standardized sock sequences of length `n` with `r` distinct socks that are
 $1$-stack-sortable under `stdMap phiAbaBaa`. -/
-def sortableAbaBaaBySocks (n r : ℕ) : Finset (List ℕ) :=
+@[expose] def sortableAbaBaaBySocks (n r : ℕ) : Finset (List ℕ) :=
   (sortableAbaBaaSeqs n).filter fun p ↦ p.toFinset.card = r
 
 theorem sortableAbaBaaSeqs_def (n : ℕ) : sortableAbaBaaSeqs n =
@@ -958,7 +959,7 @@ theorem sortableAbaBaaSeqs_eq_filter_btt (n : ℕ) :
 
 /-- Canonical standardized lifting operation prepending `0`, shifting `s` by `+ 1`, and appending
 `l` trailing copies of `0`. -/
-def liftZeroSeq (l : ℕ) (s : List ℕ) : List ℕ := 0 :: s.map (· + 1) ++ List.replicate l 0
+@[expose] def liftZeroSeq (l : ℕ) (s : List ℕ) : List ℕ := 0 :: s.map (· + 1) ++ List.replicate l 0
 
 theorem liftZeroSeq_def (l : ℕ) (s : List ℕ) :
     liftZeroSeq l s = 0 :: s.map (· + 1) ++ List.replicate l 0 := rfl
@@ -1353,8 +1354,8 @@ theorem coeff_consAbaGF_small {S F : PowerSeries ℚ}
     linarith
   have hf4 : PowerSeries.coeff 4 F = 2 := by
     have h := hDF 4; rw [PowerSeries.coeff_mul, (antidiagonal_sum_small _).2.2.2.2] at h
-    simp [D, hS0, hs1, hs2, hs3, hs4, hf0, hf1, hf2, hf3, PowerSeries.coeff_one,
-      PowerSeries.coeff_X] at h; linarith
+    simp [D, hS0, hs1, hs2, hs3, hs4, hf0, hf1, hf2, hf3,
+      PowerSeries.coeff_one, PowerSeries.coeff_X] at h; linarith
   rw [stdMap_phiConsAba_eq_fuel]
   have hm1 : maxPreimages (stdRunFuel (fun s ↦ containsConsSockPatternBool s patAba)) 1 = 1 := by
     decide
@@ -1372,16 +1373,12 @@ theorem coeff_three_consAbaGF_ne_maxPreimages {S F : PowerSeries ℚ}
     (hF : (1 - 2 * PowerSeries.X + S) * F = 2 * PowerSeries.X) :
     PowerSeries.coeff 3 F ≠ (maxPreimages (stdMap phiConsAba) 3 : ℚ) := by
   have hc := (coeff_consAbaGF_small hS0 hS2 hF).2.1
-  rw [hc, stdMap_phiConsAba_eq_fuel]
-  have hm2 : maxPreimages (stdRunFuel (fun s ↦ containsConsSockPatternBool s patAba)) 2 = 1 := by
-    decide
-  have hm3 : maxPreimages (stdRunFuel (fun s ↦ containsConsSockPatternBool s patAba)) 3 = 2 := by
-    decide
-  simp [hm2, hm3]
+  rw [hc, stdMap_phiConsAba_eq_fuel]; decide
 
 /-- Canonical staircase standardized sock sequence $a_1^1 a_2^2 \cdots a_n^n$ (`0^1 1^2 ...
 (n-1)^n`) of triangular length `n * (n + 1) / 2`. -/
-def staircaseSeq (n : ℕ) : List ℕ := (List.range n).flatMap fun i ↦ List.replicate (i + 1) i
+@[expose] def staircaseSeq (n : ℕ) : List ℕ :=
+  (List.range n).flatMap fun i ↦ List.replicate (i + 1) i
 
 theorem staircaseSeq_def (n : ℕ) :
     staircaseSeq n = (List.range n).flatMap fun i ↦ List.replicate (i + 1) i := rfl

@@ -14,8 +14,8 @@ module
 public import PaperLib.Optimization.NonlinearProgramming.ExteriorPenalty
 public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Basic
-public import Mathlib.Topology.MetricSpace.ProperSpace
 
+import Mathlib.Topology.MetricSpace.ProperSpace
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
@@ -72,20 +72,19 @@ increasing objective functions and non-decreasing moving-window inequality const
 
 ## Source correspondence
 
-- `\label{eq:constrained_optimization_problem}` (`ecai.tex:104-112`): `windowVec`,
+- Problem `(P)` (Section 1, `ecai.tex:104-112`): `windowVec`,
   `MonotoneTimeProblem`, `MonotoneTimeProblem.boxSet`, `MonotoneTimeProblem.feasibleSet`,
   `MonotoneTimeProblem.IsValid`.
-- `\label{sec:standard_penalty}` (`ecai.tex:138-147`) and `\label{alg:penalty-based-method}`
-  (`ecai.tex:148-160`): `MonotoneTimeProblem.penaltyObj`, `boxProj`,
-  `MonotoneTimeProblem.standardPenaltyStep`, `MonotoneTimeProblem.standardPenaltySeq`,
-  `gdStoppingCriterion`.
-- `\label{alg:pgda}` (`ecai.tex:167-187`) and `\label{def:guardrail}` (`ecai.tex:219-222`):
+- Section 3 (`ecai.tex:138-147`) and Algorithm 1 (`ecai.tex:148-160`):
+  `MonotoneTimeProblem.penaltyObj`, `boxProj`, `MonotoneTimeProblem.standardPenaltyStep`,
+  `MonotoneTimeProblem.standardPenaltySeq`, `gdStoppingCriterion`.
+- Algorithm 2 (`ecai.tex:167-187`) and Definition 1 (`ecai.tex:219-222`):
   `MonotoneTimeProblem.guardrailPenaltyObj`, `MonotoneTimeProblem.guardrailMargin`,
   `MonotoneTimeProblem.guardrailUpdate`, `MonotoneTimeProblem.pgaInnerSeq`,
   `MonotoneTimeProblem.pgaOuterStep`, `MonotoneTimeProblem.pgaOuterSeq`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2405_01984
 
@@ -104,7 +103,7 @@ theorem windowIdx_toNat_lt {T n_w : ℕ} (i : Fin T) (j : Fin (n_w + 1))
 
 /-- Extracts the moving time window `(u_{i - n_w}, ..., u_i) ∈ ℝ^{n_w + 1}` at step `i`,
 evaluating pre-horizon indices `idx < 0` using the historical trajectory `uHist`. -/
-noncomputable def windowVec {T : ℕ} (n_w : ℕ) (uHist : ℤ → ℝ) (u : Fin T → ℝ)
+@[expose] noncomputable def windowVec {T : ℕ} (n_w : ℕ) (uHist : ℤ → ℝ) (u : Fin T → ℝ)
     (i : Fin T) : Fin (n_w + 1) → ℝ :=
   fun j ↦
     if h : 0 ≤ (i : ℤ) - (n_w : ℤ) + (j : ℤ) then
@@ -177,7 +176,7 @@ namespace MonotoneTimeProblem
 variable {T n_w : ℕ} (P : MonotoneTimeProblem T n_w)
 
 /-- Cartesian product feasible region `U = ∏ᵢ Uᵢ ⊆ ℝ^T`. -/
-def boxSet : Set (Fin T → ℝ) :=
+@[expose] def boxSet : Set (Fin T → ℝ) :=
   Set.pi Set.univ P.U
 
 theorem boxSet_def : P.boxSet = Set.pi Set.univ P.U := rfl
@@ -187,20 +186,20 @@ theorem mem_boxSet_iff {u : Fin T → ℝ} : u ∈ P.boxSet ↔ ∀ i : Fin T, u
   simp [boxSet_def]
 
 /-- Evaluates the `i`-th constraint function `fᵢ(uᵢ)` on the moving window at step `i`. -/
-noncomputable def evalConstraint (u : Fin T → ℝ) (i : Fin T) : ℝ :=
+@[expose] noncomputable def evalConstraint (u : Fin T → ℝ) (i : Fin T) : ℝ :=
   P.f i (windowVec n_w P.uHist u i)
 
 theorem evalConstraint_def (u : Fin T → ℝ) (i : Fin T) :
     P.evalConstraint u i = P.f i (windowVec n_w P.uHist u i) := rfl
 
 /-- Total objective function `J(u) = ∑_{i=1}^T Jᵢ(uᵢ)`. -/
-def totalObj (u : Fin T → ℝ) : ℝ :=
+@[expose] def totalObj (u : Fin T → ℝ) : ℝ :=
   ∑ i : Fin T, P.J i (u i)
 
 theorem totalObj_def (u : Fin T → ℝ) : P.totalObj u = ∑ i : Fin T, P.J i (u i) := rfl
 
 /-- Feasibility predicate for problem `(P)`: `u ∈ U` and `fᵢ(uᵢ) ≥ qᵢ` for all `i`. -/
-def IsFeasible (u : Fin T → ℝ) : Prop :=
+@[expose] def IsFeasible (u : Fin T → ℝ) : Prop :=
   u ∈ P.boxSet ∧ ∀ i : Fin T, P.q i ≤ P.evalConstraint u i
 
 theorem isFeasible_def (u : Fin T → ℝ) :
@@ -212,7 +211,7 @@ theorem isFeasible_iff (u : Fin T → ℝ) :
   Iff.rfl
 
 /-- Feasible set `{u ∈ U | ∀ i, fᵢ(uᵢ) ≥ qᵢ}` of problem `(P)`. -/
-def feasibleSet : Set (Fin T → ℝ) :=
+@[expose] def feasibleSet : Set (Fin T → ℝ) :=
   {u | P.IsFeasible u}
 
 theorem feasibleSet_def : P.feasibleSet = {u | P.IsFeasible u} := rfl
@@ -223,7 +222,7 @@ theorem mem_feasibleSet_iff {u : Fin T → ℝ} :
   Iff.rfl
 
 /-- Nonnegative squared constraint violation sum `∑ᵢ max(0, qᵢ - fᵢ(uᵢ))²`. -/
-noncomputable def violationSqSum (u : Fin T → ℝ) : ℝ :=
+@[expose] noncomputable def violationSqSum (u : Fin T → ℝ) : ℝ :=
   ∑ i : Fin T, (max 0 (P.q i - P.evalConstraint u i)) ^ 2
 
 theorem violationSqSum_def (u : Fin T → ℝ) :
@@ -266,7 +265,7 @@ structure IsValid : Prop where
 /-! ### 3. Penalty Objective, Guardrail Objective, and Gradients -/
 
 /-- Quadratic penalty function `Ĵ(u) = ∑ᵢ (Jᵢ(uᵢ) + C (fᵢ(uᵢ) - qᵢ)²)`. -/
-noncomputable def penaltyObj (C : ℝ) (u : Fin T → ℝ) : ℝ :=
+@[expose] noncomputable def penaltyObj (C : ℝ) (u : Fin T → ℝ) : ℝ :=
   ∑ i : Fin T, (P.J i (u i) + C * (P.evalConstraint u i - P.q i) ^ 2)
 
 theorem penaltyObj_def (C : ℝ) (u : Fin T → ℝ) :
@@ -275,7 +274,7 @@ theorem penaltyObj_def (C : ℝ) (u : Fin T → ℝ) :
 
 /-- Guardrail-shifted penalty function `Ĵ'(u) = ∑ᵢ (Jᵢ(uᵢ) + C (fᵢ(uᵢ) - qᵢ - εᵢ)²)`
 obtained by shifting the constraint thresholds to `q'ᵢ = qᵢ + εᵢ`. -/
-noncomputable def guardrailPenaltyObj (C : ℝ) (ε : Fin T → ℝ) (u : Fin T → ℝ) : ℝ :=
+@[expose] noncomputable def guardrailPenaltyObj (C : ℝ) (ε : Fin T → ℝ) (u : Fin T → ℝ) : ℝ :=
   ∑ i : Fin T, (P.J i (u i) + C * (P.evalConstraint u i - P.q i - ε i) ^ 2)
 
 theorem guardrailPenaltyObj_def (C : ℝ) (ε : Fin T → ℝ) (u : Fin T → ℝ) :
@@ -301,7 +300,8 @@ end MonotoneTimeProblem
 
 /-- Coordinate partial derivative `∂g/∂u_k (u)` defined as the Fréchet derivative along
 `Pi.single k 1`. -/
-noncomputable def partialCoord {T : ℕ} (g : (Fin T → ℝ) → ℝ) (u : Fin T → ℝ) (k : Fin T) : ℝ :=
+@[expose] noncomputable def partialCoord {T : ℕ} (g : (Fin T → ℝ) → ℝ) (u : Fin T → ℝ)
+    (k : Fin T) : ℝ :=
   fderiv ℝ g u (Pi.single k 1)
 
 theorem partialCoord_def {T : ℕ} (g : (Fin T → ℝ) → ℝ) (u : Fin T → ℝ) (k : Fin T) :
@@ -313,7 +313,8 @@ namespace MonotoneTimeProblem
 variable {T n_w : ℕ} (P : MonotoneTimeProblem T n_w)
 
 /-- Explicit coordinate gradient `∇Ĵ'(u)` of the guardrail-shifted penalty function. -/
-noncomputable def guardrailPenaltyGrad (C : ℝ) (ε : Fin T → ℝ) (u : Fin T → ℝ) : Fin T → ℝ :=
+@[expose] noncomputable def guardrailPenaltyGrad (C : ℝ) (ε : Fin T → ℝ)
+    (u : Fin T → ℝ) : Fin T → ℝ :=
   fun k ↦
     deriv (P.J k) (u k) +
       2 * C * ∑ i : Fin T,
@@ -327,7 +328,7 @@ theorem guardrailPenaltyGrad_def (C : ℝ) (ε : Fin T → ℝ) (u : Fin T → �
   rfl
 
 /-- Explicit coordinate gradient `∇Ĵ(u)` of the standard penalty function. -/
-noncomputable def penaltyGrad (C : ℝ) (u : Fin T → ℝ) : Fin T → ℝ :=
+@[expose] noncomputable def penaltyGrad (C : ℝ) (u : Fin T → ℝ) : Fin T → ℝ :=
   P.guardrailPenaltyGrad C 0 u
 
 theorem penaltyGrad_def (C : ℝ) (u : Fin T → ℝ) :
@@ -434,7 +435,7 @@ theorem exists_nearest_of_isClosed {S : Set ℝ} (hne : S.Nonempty) (hcl : IsClo
 
 /-- Euclidean nearest-point projection onto a nonempty closed subset `S ⊆ ℝ`
 (returning `x` if `S` is empty or non-closed). -/
-noncomputable def closedRealProj (S : Set ℝ) (x : ℝ) : ℝ := by
+@[expose] noncomputable def closedRealProj (S : Set ℝ) (x : ℝ) : ℝ := by
   classical
   exact if h : S.Nonempty ∧ IsClosed S then
     Classical.choose (exists_nearest_of_isClosed h.1 h.2 x)
@@ -469,7 +470,7 @@ theorem le_closedRealProj_of_le {S : Set ℝ} (hcl : IsClosed S) {uStar x : ℝ}
   linarith
 
 /-- Componentwise Euclidean nearest-point projection `P_U : ℝ^T → ℝ^T` onto `U = ∏ᵢ Uᵢ`. -/
-noncomputable def boxProj {T : ℕ} (U : Fin T → Set ℝ) (v : Fin T → ℝ) : Fin T → ℝ :=
+@[expose] noncomputable def boxProj {T : ℕ} (U : Fin T → Set ℝ) (v : Fin T → ℝ) : Fin T → ℝ :=
   fun i ↦ closedRealProj (U i) (v i)
 
 theorem boxProj_def {T : ℕ} (U : Fin T → Set ℝ) (v : Fin T → ℝ) (i : Fin T) :
@@ -508,7 +509,7 @@ namespace MonotoneTimeProblem
 variable {T n_w : ℕ} (P : MonotoneTimeProblem T n_w)
 
 /-- Projected gradient descent step `P_U(u - α ∇Ĵ'(u))` for guardrail `ε`. -/
-noncomputable def gdStep (C α : ℝ) (ε : Fin T → ℝ) (u : Fin T → ℝ) : Fin T → ℝ :=
+@[expose] noncomputable def gdStep (C α : ℝ) (ε : Fin T → ℝ) (u : Fin T → ℝ) : Fin T → ℝ :=
   boxProj P.U (fun k ↦ u k - α * P.guardrailPenaltyGrad C ε u k)
 
 theorem gdStep_def (C α : ℝ) (ε : Fin T → ℝ) (u : Fin T → ℝ) :
@@ -517,7 +518,7 @@ theorem gdStep_def (C α : ℝ) (ε : Fin T → ℝ) (u : Fin T → ℝ) :
 
 /-- Projected gradient descent step `P_U(u - α ∇Ĵ(u))` of the standard penalty method
 (Algorithm 1, line 5). -/
-noncomputable def standardPenaltyStep (C α : ℝ) (u : Fin T → ℝ) : Fin T → ℝ :=
+@[expose] noncomputable def standardPenaltyStep (C α : ℝ) (u : Fin T → ℝ) : Fin T → ℝ :=
   P.gdStep C α 0 u
 
 theorem standardPenaltyStep_def (C α : ℝ) (u : Fin T → ℝ) :
@@ -525,7 +526,7 @@ theorem standardPenaltyStep_def (C α : ℝ) (u : Fin T → ℝ) :
   rfl
 
 /-- Iterated sequence `u^j` generated by the standard penalty-based method (Algorithm 1). -/
-noncomputable def standardPenaltySeq (C α : ℝ) (u₀ : Fin T → ℝ) (j : ℕ) : Fin T → ℝ :=
+@[expose] noncomputable def standardPenaltySeq (C α : ℝ) (u₀ : Fin T → ℝ) (j : ℕ) : Fin T → ℝ :=
   Nat.rec u₀ (fun _ u ↦ P.standardPenaltyStep C α u) j
 
 @[simp]
@@ -552,7 +553,8 @@ theorem standardPenaltySeq_mem_boxSet
 
 /-- Gradient descent stopping criterion: for `N` consecutive steps ending at `j`, every
 coordinatewise step difference is strictly below `Δ`. -/
-def gdStoppingCriterion {T : ℕ} (N : ℕ) (Δ : ℝ) (seq : ℕ → (Fin T → ℝ)) (j : ℕ) : Prop :=
+@[expose] def gdStoppingCriterion {T : ℕ} (N : ℕ) (Δ : ℝ) (seq : ℕ → (Fin T → ℝ))
+    (j : ℕ) : Prop :=
   N ≤ j ∧ ∀ m < N, ∀ i : Fin T, |seq (j - m) i - seq (j - m - 1) i| < Δ
 
 theorem gdStoppingCriterion_def {T : ℕ} (N : ℕ) (Δ : ℝ) (seq : ℕ → (Fin T → ℝ)) (j : ℕ) :
@@ -561,7 +563,7 @@ theorem gdStoppingCriterion_def {T : ℕ} (N : ℕ) (Δ : ℝ) (seq : ℕ → (F
   rfl
 
 /-- Constraint satisfaction margin `γᵢ = fᵢ(uᵢ) - qᵢ` (Algorithm 2, line 8). -/
-noncomputable def guardrailMargin (u : Fin T → ℝ) (i : Fin T) : ℝ :=
+@[expose] noncomputable def guardrailMargin (u : Fin T → ℝ) (i : Fin T) : ℝ :=
   P.evalConstraint u i - P.q i
 
 theorem guardrailMargin_def (u : Fin T → ℝ) (i : Fin T) :
@@ -570,7 +572,7 @@ theorem guardrailMargin_def (u : Fin T → ℝ) (i : Fin T) :
 
 /-- Outer-loop guardrail update `εᵢ^{k+1} = max(0, εᵢ^k - γᵢ^k / (k + 1))`
 (Algorithm 2, line 9). -/
-noncomputable def guardrailUpdate (k : ℕ) (ε u : Fin T → ℝ) : Fin T → ℝ :=
+@[expose] noncomputable def guardrailUpdate (k : ℕ) (ε u : Fin T → ℝ) : Fin T → ℝ :=
   fun i ↦ max 0 (ε i - (1 / ((k + 1 : ℕ) : ℝ)) * P.guardrailMargin u i)
 
 theorem guardrailUpdate_def (k : ℕ) (ε u : Fin T → ℝ) (i : Fin T) :
@@ -579,7 +581,7 @@ theorem guardrailUpdate_def (k : ℕ) (ε u : Fin T → ℝ) (i : Fin T) :
   rfl
 
 /-- Inner gradient descent sequence `u^{k, j}` of Algorithm 2 for fixed guardrail `ε`. -/
-noncomputable def pgaInnerSeq (C α : ℝ) (ε u₀ : Fin T → ℝ) (j : ℕ) : Fin T → ℝ :=
+@[expose] noncomputable def pgaInnerSeq (C α : ℝ) (ε u₀ : Fin T → ℝ) (j : ℕ) : Fin T → ℝ :=
   Nat.rec u₀ (fun _ u ↦ P.gdStep C α ε u) j
 
 @[simp]
@@ -594,14 +596,14 @@ theorem pgaInnerSeq_succ (C α : ℝ) (ε u₀ : Fin T → ℝ) (j : ℕ) :
 
 /-- Single outer iteration of the Penalty-Based Guardrail Algorithm (Algorithm 2), running
 `innerSteps` inner GD steps and updating the guardrail vector `ε`. -/
-noncomputable def pgaOuterStep (C α : ℝ) (innerSteps : ℕ) (k : ℕ)
+@[expose] noncomputable def pgaOuterStep (C α : ℝ) (innerSteps : ℕ) (k : ℕ)
     (state : (Fin T → ℝ) × (Fin T → ℝ)) : (Fin T → ℝ) × (Fin T → ℝ) :=
   let uEnd := P.pgaInnerSeq C α state.2 state.1 innerSteps
   (uEnd, P.guardrailUpdate k state.2 uEnd)
 
 /-- Outer iteration trajectory `(u^{k, innerSteps}, ε^k)` of the Penalty-Based Guardrail
 Algorithm initialized at `(u₀, 0)` (Algorithm 2, lines 1–10). -/
-noncomputable def pgaOuterSeq (C α : ℝ) (innerSteps : ℕ) (u₀ : Fin T → ℝ) (k : ℕ) :
+@[expose] noncomputable def pgaOuterSeq (C α : ℝ) (innerSteps : ℕ) (u₀ : Fin T → ℝ) (k : ℕ) :
     (Fin T → ℝ) × (Fin T → ℝ) :=
   Nat.rec (u₀, (0 : Fin T → ℝ)) (fun n st ↦ P.pgaOuterStep C α innerSteps n st) k
 

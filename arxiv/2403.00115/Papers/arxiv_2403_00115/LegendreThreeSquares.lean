@@ -37,7 +37,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Legendre's Three-Squares Theorem (Mordell's Proof)
 
-Unconditional proof of Legendre's three-squares theorem (`thm:threesqtheorem` in
+Unconditional proof of Legendre's three-squares theorem (Theorem 2.1 in
 `arXiv:2403.00115`): an integer `n ≥ 0` is a sum of three integer squares if and only if
 `n` is not of the form `4 ^ a * (8 * k + 7)` with `a, k ∈ ℕ`.
 
@@ -934,9 +934,9 @@ private theorem isThreeSoS_of_mod_eight_eq_three {m : ℕ} (hm : m % 8 = 3) :
     simpa [Nat.cast_mul] using hcop2q.mul_dvd h2_dvd' hq_dvd'
   exact isThreeSoS_of_mordell_congruence (by have := hq_prime.pos; omega) hp_pos hmp.symm h2q_dvd
 
-/-! ### Main Theorem (`thm:threesqtheorem`) -/
+/-! ### Main Theorem 2.1 -/
 
-/-- **Legendre's Three-Squares Theorem** (`thm:threesqtheorem`, Legendre 1797 / Gauss 1801 /
+/-- **Legendre's Three-Squares Theorem** (Theorem 2.1, Legendre 1797 / Gauss 1801 /
 Mordell 1958): a natural number `n` is a sum of three integer squares if and only if `n` is not
 of the form `4^a (8k + 7)` with `a, k ∈ ℕ`. -/
 theorem isThreeSoS_nat_iff (n : ℕ) :
@@ -968,7 +968,7 @@ theorem isThreeSoS_nat_iff (n : ℕ) :
           · exact isThreeSoS_of_mod_four_eq_two h2
           · exact isThreeSoS_of_mod_eight_eq_three h3
 
-/-- Integer version of Legendre's Three-Squares Theorem (`thm:threesqtheorem`):
+/-- Integer version of Legendre's Three-Squares Theorem 2.1:
 an integer `N` is a sum of three squares iff `0 ≤ N` and `N` is not of the form `4^a (8k + 7)`. -/
 theorem isThreeSoS_iff (N : ℤ) :
     IsThreeSoS N ↔ 0 ≤ N ∧ ¬ ∃ a k : ℕ, N = (4 ^ a * (8 * k + 7) : ℕ) := by

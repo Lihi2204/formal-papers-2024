@@ -41,7 +41,7 @@ PDEs with Physics-Informed Neural Networks* (`arXiv:2406.11708v1`), under standa
   `Papers.arxiv_2406_11708.pinnForwardLoss`,
   `Papers.arxiv_2406_11708.pinnInverseLoss`:
   tempered fractional advection-diffusion operator, hard-constrained boundary/initial surrogate
-  ansatzes, and PINN loss functionals (Eqs. (1)–(3), (6)–(10), (29)–(32)).
+  ansatzes, and PINN loss functionals (Eqs. (1)–(3), (6)–(12), (33)–(34)).
 * `Papers.arxiv_2406_11708.twoBodyFabricatedSol`,
   `Papers.arxiv_2406_11708.threeBodyFabricatedSol`,
   `Papers.arxiv_2406_11708.timeDependentTwoBodySol`,
@@ -49,7 +49,7 @@ PDEs with Physics-Informed Neural Networks* (`arXiv:2406.11708v1`), under standa
   `Papers.arxiv_2406_11708.twoBodyFabricatedSol_gamma_sphere_expectation`,
   `Papers.arxiv_2406_11708.threeBodyFabricatedSol_gamma_sphere_expectation`,
   `Papers.arxiv_2406_11708.timeDependentTwoBodySol_gamma_sphere_expectation`:
-  high-dimensional two-body and three-body fabricated solutions (Eqs. (27)–(28), (31)), exterior
+  high-dimensional two-body and three-body fabricated solutions (Eqs. (30)–(31), (35)), exterior
   vanishing, interior `C²` regularity, boundedness, Cauchy principal value convergence, and
   `Gamma(2 - α, λ)` spherical expectation representations.
 
@@ -58,15 +58,15 @@ PDEs with Physics-Informed Neural Networks* (`arXiv:2406.11708v1`), under standa
 `0_main_tfPINN.tex` (`arXiv:2406.11708v1`):
 * Eqs. (1)–(3) and Eq. (6) (lines 167–171, 189–193, 213): `temperedFractionalPdeOp`,
   `temperedFractionalPdeOp_untempered`.
-* Section 3.2, Eqs. (7)–(10) and lines 260, 264, 456, 550: `hardBoundaryAnsatz`,
+* Section 3.2, Eqs. (7)–(12) and lines 260, 264, 456, 550: `hardBoundaryAnsatz`,
   `unitBallHardFactor`, `spaceTimeUnitBallAnsatz`, `pinnInitialLoss`, `pinnResidualLoss`,
   `pinnDataLoss`, `pinnForwardLoss`, `pinnInverseLoss`.
-* Sections 5.2–5.4, Eqs. (27)–(28), (31) (lines 485–490, 542): `twoBodyFabricatedSol`,
+* Sections 5.2–5.4, Eqs. (30)–(31), (35) (lines 485–490, 542): `twoBodyFabricatedSol`,
   `threeBodyFabricatedSol`, `timeDependentTwoBodySol`, and their principal value and
   Gamma-sphere expectation theorems.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -75,7 +75,7 @@ namespace Papers.arxiv_2406_11708
 open Filter MeasureTheory Metric ProbabilityTheory Set
 open scoped ENNReal NNReal Real Topology
 
-/-! ### 1. Tempered Fractional PDE Operator and PINN Formulations (Eqs. (1)–(3), (6)–(10)) -/
+/-! ### 1. Tempered Fractional PDE Operator and PINN Formulations (Eqs. (1)–(3), (6)–(12)) -/
 
 section PdeAndPinn
 
@@ -96,8 +96,8 @@ theorem temperedFractionalPdeOp_def (γ lam_t c lam_x α : ℝ) (v : E)
     temperedFractionalPdeOp γ lam_t c lam_x α v u x t =
       temperedCaputoIntegral γ lam_t (u x) t +
         c * temperedFracLaplacian lam_x α (fun y ↦ u y t) x +
-        inner ℝ v (gradient (fun y ↦ u y t) x) :=
-  rfl
+        inner ℝ v (gradient (fun y ↦ u y t) x) := by
+  unfold temperedFractionalPdeOp; rfl
 
 /-- At zero tempering `λ_t = λ_x = 0`, `temperedFractionalPdeOp` reduces to the fractional
 advection-diffusion operator with `MeasureTheory.caputoDeriv` (line 213). -/
@@ -116,8 +116,8 @@ def hardBoundaryAnsatz {F : Type*} (ρ : F → ℝ) (uNN : F → ℝ → ℝ) (x
 
 /-- Definitional expansion of `hardBoundaryAnsatz`. -/
 theorem hardBoundaryAnsatz_def {F : Type*} (ρ : F → ℝ) (uNN : F → ℝ → ℝ) (x : F) (t : ℝ) :
-    hardBoundaryAnsatz ρ uNN x t = ρ x * uNN x t :=
-  rfl
+    hardBoundaryAnsatz ρ uNN x t = ρ x * uNN x t := by
+  unfold hardBoundaryAnsatz; rfl
 
 /-- Whenever `ρ` vanishes on `Ωᶜ`, `hardBoundaryAnsatz ρ uNN` satisfies the exterior Dirichlet
 condition `u(x, t) = 0` for all `x ∈ Ωᶜ` and all `t : ℝ` (Eq. (3)). -/
@@ -133,8 +133,8 @@ def unitBallHardFactor {F : Type*} [NormedAddCommGroup F] (x : F) : ℝ :=
 
 /-- Definitional expansion of `unitBallHardFactor`. -/
 theorem unitBallHardFactor_def {F : Type*} [NormedAddCommGroup F] (x : F) :
-    unitBallHardFactor x = max 0 (1 - ‖x‖ ^ 2) :=
-  rfl
+    unitBallHardFactor x = max 0 (1 - ‖x‖ ^ 2) := by
+  unfold unitBallHardFactor; rfl
 
 /-- On the open unit ball `Metric.ball 0 1`, `unitBallHardFactor x = 1 - ‖x‖²`. -/
 theorem unitBallHardFactor_eq_on_ball {F : Type*} [NormedAddCommGroup F] {x : F}
@@ -190,11 +190,11 @@ def spaceTimeUnitBallAnsatz {F : Type*} [NormedAddCommGroup F]
 /-- Definitional expansion of `spaceTimeUnitBallAnsatz`. -/
 theorem spaceTimeUnitBallAnsatz_def {F : Type*} [NormedAddCommGroup F]
     (uNN : F → ℝ → ℝ) (x : F) (t : ℝ) :
-    spaceTimeUnitBallAnsatz uNN x t = t * unitBallHardFactor x * uNN x t :=
-  rfl
+    spaceTimeUnitBallAnsatz uNN x t = t * unitBallHardFactor x * uNN x t := by
+  unfold spaceTimeUnitBallAnsatz; rfl
 
 /-- `spaceTimeUnitBallAnsatz` satisfies the zero initial condition `u(x, 0) = 0` identically
-(Eq. (30)). -/
+(Eq. (33)). -/
 @[simp]
 theorem spaceTimeUnitBallAnsatz_at_zero {F : Type*} [NormedAddCommGroup F]
     (uNN : F → ℝ → ℝ) (x : F) :
@@ -202,7 +202,7 @@ theorem spaceTimeUnitBallAnsatz_at_zero {F : Type*} [NormedAddCommGroup F]
   simp [spaceTimeUnitBallAnsatz_def]
 
 /-- `spaceTimeUnitBallAnsatz` satisfies the exterior boundary condition `u(x, t) = 0` for all
-`x ∉ Metric.ball 0 1` (Eq. (31)). -/
+`x ∉ Metric.ball 0 1` (Eq. (34)). -/
 theorem spaceTimeUnitBallAnsatz_eq_zero_of_notMem_ball {F : Type*} [NormedAddCommGroup F]
     (uNN : F → ℝ → ℝ) {x : F} (hx : x ∉ Metric.ball (0 : F) 1) (t : ℝ) :
     spaceTimeUnitBallAnsatz uNN x t = 0 := by
@@ -217,8 +217,8 @@ def pinnInitialLoss {F : Type*} {N : ℕ} (pts : Fin N → F)
 /-- Definitional expansion of `pinnInitialLoss`. -/
 theorem pinnInitialLoss_def {F : Type*} {N : ℕ} (pts : Fin N → F)
     (u : F → ℝ → ℝ) (g : F → ℝ) :
-    pinnInitialLoss pts u g = (N : ℝ)⁻¹ * ∑ n : Fin N, (u (pts n) 0 - g (pts n)) ^ 2 :=
-  rfl
+    pinnInitialLoss pts u g = (N : ℝ)⁻¹ * ∑ n : Fin N, (u (pts n) 0 - g (pts n)) ^ 2 := by
+  unfold pinnInitialLoss; rfl
 
 /-- Empirical PDE residual mean-squared loss `L_residual` (Eq. (9), line 245). -/
 def pinnResidualLoss {N : ℕ} (pts : Fin N → E × ℝ)
@@ -232,8 +232,8 @@ theorem pinnResidualLoss_def {N : ℕ} (pts : Fin N → E × ℝ)
     pinnResidualLoss pts γ lam_t c lam_x α v u f =
       (N : ℝ)⁻¹ * ∑ n : Fin N,
         (temperedFractionalPdeOp γ lam_t c lam_x α v u (pts n).1 (pts n).2 -
-          f (pts n).1 (pts n).2) ^ 2 :=
-  rfl
+          f (pts n).1 (pts n).2) ^ 2 := by
+  unfold pinnResidualLoss; rfl
 
 /-- Empirical observation data mean-squared loss `L_data` (Eq. (10), line 251). -/
 def pinnDataLoss {F : Type*} {N : ℕ} (pts : Fin N → F × ℝ) (obs : Fin N → ℝ)
@@ -243,17 +243,26 @@ def pinnDataLoss {F : Type*} {N : ℕ} (pts : Fin N → F × ℝ) (obs : Fin N �
 /-- Definitional expansion of `pinnDataLoss`. -/
 theorem pinnDataLoss_def {F : Type*} {N : ℕ} (pts : Fin N → F × ℝ) (obs : Fin N → ℝ)
     (u : F → ℝ → ℝ) :
-    pinnDataLoss pts obs u = (N : ℝ)⁻¹ * ∑ n : Fin N, (u (pts n).1 (pts n).2 - obs n) ^ 2 :=
-  rfl
+    pinnDataLoss pts obs u = (N : ℝ)⁻¹ * ∑ n : Fin N, (u (pts n).1 (pts n).2 - obs n) ^ 2 := by
+  unfold pinnDataLoss; rfl
 
-/-- Weighted composite PINN loss for the forward problem (line 260). -/
+/-- Weighted composite PINN loss for the forward problem (Eq. (11), line 260). -/
 def pinnForwardLoss {N_init N_res : ℕ}
     (w_init w_res : ℝ) (pts_init : Fin N_init → E) (pts_res : Fin N_res → E × ℝ)
     (γ lam_t c lam_x α : ℝ) (v : E) (u f : E → ℝ → ℝ) (g : E → ℝ) : ℝ :=
   w_init * pinnInitialLoss pts_init u g +
     w_res * pinnResidualLoss pts_res γ lam_t c lam_x α v u f
 
-/-- Weighted composite PINN loss for the inverse problem (line 264). -/
+/-- Definitional expansion of `pinnForwardLoss`. -/
+theorem pinnForwardLoss_def {N_init N_res : ℕ}
+    (w_init w_res : ℝ) (pts_init : Fin N_init → E) (pts_res : Fin N_res → E × ℝ)
+    (γ lam_t c lam_x α : ℝ) (v : E) (u f : E → ℝ → ℝ) (g : E → ℝ) :
+    pinnForwardLoss w_init w_res pts_init pts_res γ lam_t c lam_x α v u f g =
+      w_init * pinnInitialLoss pts_init u g +
+        w_res * pinnResidualLoss pts_res γ lam_t c lam_x α v u f := by
+  unfold pinnForwardLoss; rfl
+
+/-- Weighted composite PINN loss for the inverse problem (Eq. (12), line 264). -/
 def pinnInverseLoss {N_init N_res N_data : ℕ}
     (w_init w_res w_data : ℝ) (pts_init : Fin N_init → E) (pts_res : Fin N_res → E × ℝ)
     (pts_data : Fin N_data → E × ℝ) (obs : Fin N_data → ℝ)
@@ -261,6 +270,17 @@ def pinnInverseLoss {N_init N_res N_data : ℕ}
   w_init * pinnInitialLoss pts_init u g +
     w_res * pinnResidualLoss pts_res γ lam_t c lam_x α v u f +
     w_data * pinnDataLoss pts_data obs u
+
+/-- Definitional expansion of `pinnInverseLoss`. -/
+theorem pinnInverseLoss_def {N_init N_res N_data : ℕ}
+    (w_init w_res w_data : ℝ) (pts_init : Fin N_init → E) (pts_res : Fin N_res → E × ℝ)
+    (pts_data : Fin N_data → E × ℝ) (obs : Fin N_data → ℝ)
+    (γ lam_t c lam_x α : ℝ) (v : E) (u f : E → ℝ → ℝ) (g : E → ℝ) :
+    pinnInverseLoss w_init w_res w_data pts_init pts_res pts_data obs γ lam_t c lam_x α v u f g =
+      w_init * pinnInitialLoss pts_init u g +
+        w_res * pinnResidualLoss pts_res γ lam_t c lam_x α v u f +
+        w_data * pinnDataLoss pts_data obs u := by
+  unfold pinnInverseLoss; rfl
 
 /-- Nonnegativity of `pinnInitialLoss`, `pinnResidualLoss`, and `pinnDataLoss`. -/
 theorem pinnLosses_nonneg {N_init N_res N_data : ℕ}
@@ -298,11 +318,11 @@ theorem pinnInverseLoss_eq_zero_of_exact {N_init N_res N_data : ℕ}
 
 end PdeAndPinn
 
-/-! ### 2. Two-Body and Three-Body High-Dimensional Fabricated Solutions (Eqs. (27)–(28), (31)) -/
+/-! ### 2. Two-Body and Three-Body High-Dimensional Fabricated Solutions (Eqs. (30)–(31), (35)) -/
 
 section FabricatedBenchmarks
 
-/-- High-dimensional two-body interaction fabricated solution (Eq. (27), line 486):
+/-- High-dimensional two-body interaction fabricated solution (Eq. (30), line 486):
 `u_{two-body}(x) = ReLU(1 - ‖x‖²) ∑_{i = 1}^{d - 1}
   c_i sin(x_i + cos(x_{i + 1}) + x_{i + 1} cos(x_i))`. -/
 def twoBodyFabricatedSol {d : ℕ} (c : Fin (d - 1) → ℝ) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
@@ -311,14 +331,34 @@ def twoBodyFabricatedSol {d : ℕ} (c : Fin (d - 1) → ℝ) (x : EuclideanSpace
       c i * Real.sin (x ⟨i.val, by omega⟩ + Real.cos (x ⟨i.val + 1, by omega⟩) +
         x ⟨i.val + 1, by omega⟩ * Real.cos (x ⟨i.val, by omega⟩))
 
-/-- High-dimensional three-body interaction fabricated solution (Eq. (28), line 489):
+/-- Definitional expansion of `twoBodyFabricatedSol`. -/
+theorem twoBodyFabricatedSol_def {d : ℕ} (c : Fin (d - 1) → ℝ)
+    (x : EuclideanSpace ℝ (Fin d)) :
+    twoBodyFabricatedSol c x =
+      unitBallHardFactor x *
+        ∑ i : Fin (d - 1),
+          c i * Real.sin (x ⟨i.val, by omega⟩ + Real.cos (x ⟨i.val + 1, by omega⟩) +
+            x ⟨i.val + 1, by omega⟩ * Real.cos (x ⟨i.val, by omega⟩)) := by
+  unfold twoBodyFabricatedSol; rfl
+
+/-- High-dimensional three-body interaction fabricated solution (Eq. (31), line 489):
 `u_{three-body}(x) = ReLU(1 - ‖x‖²) ∑_{i = 1}^{d - 2} c_i exp(x_i x_{i + 1} x_{i + 2})`. -/
 def threeBodyFabricatedSol {d : ℕ} (c : Fin (d - 2) → ℝ) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   unitBallHardFactor x *
     ∑ i : Fin (d - 2),
       c i * Real.exp (x ⟨i.val, by omega⟩ * x ⟨i.val + 1, by omega⟩ * x ⟨i.val + 2, by omega⟩)
 
-/-- Time-dependent coupled two-body fabricated solution (Eq. (31), line 542):
+/-- Definitional expansion of `threeBodyFabricatedSol`. -/
+theorem threeBodyFabricatedSol_def {d : ℕ} (c : Fin (d - 2) → ℝ)
+    (x : EuclideanSpace ℝ (Fin d)) :
+    threeBodyFabricatedSol c x =
+      unitBallHardFactor x *
+        ∑ i : Fin (d - 2),
+          c i * Real.exp (x ⟨i.val, by omega⟩ *
+            x ⟨i.val + 1, by omega⟩ * x ⟨i.val + 2, by omega⟩) := by
+  unfold threeBodyFabricatedSol; rfl
+
+/-- Time-dependent coupled two-body fabricated solution (Eq. (35), line 542):
 `u_{two-body}(x, t) = ReLU(1 - ‖x‖²) ∑_{i = 1}^{d - 1}
   c_i sin(t (x_i + cos(x_{i + 1}) + x_{i + 1} cos(x_i)))`. -/
 def timeDependentTwoBodySol {d : ℕ} (c : Fin (d - 1) → ℝ)
@@ -327,6 +367,16 @@ def timeDependentTwoBodySol {d : ℕ} (c : Fin (d - 1) → ℝ)
     ∑ i : Fin (d - 1),
       c i * Real.sin (t * (x ⟨i.val, by omega⟩ + Real.cos (x ⟨i.val + 1, by omega⟩) +
         x ⟨i.val + 1, by omega⟩ * Real.cos (x ⟨i.val, by omega⟩)))
+
+/-- Definitional expansion of `timeDependentTwoBodySol`. -/
+theorem timeDependentTwoBodySol_def {d : ℕ} (c : Fin (d - 1) → ℝ)
+    (x : EuclideanSpace ℝ (Fin d)) (t : ℝ) :
+    timeDependentTwoBodySol c x t =
+      unitBallHardFactor x *
+        ∑ i : Fin (d - 1),
+          c i * Real.sin (t * (x ⟨i.val, by omega⟩ + Real.cos (x ⟨i.val + 1, by omega⟩) +
+            x ⟨i.val + 1, by omega⟩ * Real.cos (x ⟨i.val, by omega⟩))) := by
+  unfold timeDependentTwoBodySol; rfl
 
 /-- Exterior vanishing of `twoBodyFabricatedSol` outside `Metric.ball 0 1`. -/
 theorem twoBodyFabricatedSol_eq_zero_of_notMem_ball {d : ℕ} (c : Fin (d - 1) → ℝ)
@@ -340,14 +390,14 @@ theorem threeBodyFabricatedSol_eq_zero_of_notMem_ball {d : ℕ} (c : Fin (d - 2)
     threeBodyFabricatedSol c x = 0 := by
   rw [threeBodyFabricatedSol, unitBallHardFactor_eq_zero_of_notMem_ball hx, zero_mul]
 
-/-- Initial vanishing `timeDependentTwoBodySol c x 0 = 0` (Eq. (30)). -/
+/-- Initial vanishing `timeDependentTwoBodySol c x 0 = 0` (Eq. (33)). -/
 @[simp]
 theorem timeDependentTwoBodySol_at_zero {d : ℕ} (c : Fin (d - 1) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) :
     timeDependentTwoBodySol c x 0 = 0 := by
   simp [timeDependentTwoBodySol]
 
-/-- Exterior vanishing of `timeDependentTwoBodySol` outside `Metric.ball 0 1` (Eq. (31)). -/
+/-- Exterior vanishing of `timeDependentTwoBodySol` outside `Metric.ball 0 1` (Eq. (34)). -/
 theorem timeDependentTwoBodySol_eq_zero_of_notMem_ball {d : ℕ} (c : Fin (d - 1) → ℝ)
     {x : EuclideanSpace ℝ (Fin d)} (hx : x ∉ Metric.ball 0 1) (t : ℝ) :
     timeDependentTwoBodySol c x t = 0 := by
@@ -576,7 +626,7 @@ theorem tendsto_principalValue_twoBodyFabricatedSol {d : ℕ} (c : Fin (d - 1) �
     (continuous_twoBodyFabricatedSol c).aestronglyMeasurable
     (isBounded_range_twoBodyFabricatedSol c) hα0 hα2 hlam
 
-/-- `Gamma(2 - α, λ)` spherical expectation representation (Eq. (17)) for `twoBodyFabricatedSol`
+/-- `Gamma(2 - α, λ)` spherical expectation representation (Eq. (19)) for `twoBodyFabricatedSol`
 at every interior point `x ∈ Metric.ball 0 1` (`1 ≤ d`, `0 < α < 2`, `0 < λ`). -/
 theorem twoBodyFabricatedSol_gamma_sphere_expectation {d : ℕ} [NeZero d]
     (c : Fin (d - 1) → ℝ) {x : EuclideanSpace ℝ (Fin d)} (hx : x ∈ Metric.ball 0 1)
@@ -595,7 +645,7 @@ theorem twoBodyFabricatedSol_gamma_sphere_expectation {d : ℕ} [NeZero d]
     (continuous_twoBodyFabricatedSol c).aestronglyMeasurable
     (isBounded_range_twoBodyFabricatedSol c)
 
-/-- `Gamma(2 - α, λ)` spherical expectation representation (Eq. (17)) for `threeBodyFabricatedSol`
+/-- `Gamma(2 - α, λ)` spherical expectation representation (Eq. (19)) for `threeBodyFabricatedSol`
 at every interior point `x ∈ Metric.ball 0 1` (`1 ≤ d`, `0 < α < 2`, `0 < λ`). -/
 theorem threeBodyFabricatedSol_gamma_sphere_expectation {d : ℕ} [NeZero d]
     (c : Fin (d - 2) → ℝ) {x : EuclideanSpace ℝ (Fin d)} (hx : x ∈ Metric.ball 0 1)
@@ -614,7 +664,7 @@ theorem threeBodyFabricatedSol_gamma_sphere_expectation {d : ℕ} [NeZero d]
     (continuous_threeBodyFabricatedSol c).aestronglyMeasurable
     (isBounded_range_threeBodyFabricatedSol c)
 
-/-- `Gamma(2 - α, λ)` spherical expectation representation (Eq. (17)) for
+/-- `Gamma(2 - α, λ)` spherical expectation representation (Eq. (19)) for
 `timeDependentTwoBodySol` at every interior point `x ∈ Metric.ball 0 1` and time `t : ℝ`. -/
 theorem timeDependentTwoBodySol_gamma_sphere_expectation {d : ℕ} [NeZero d]
     (c : Fin (d - 1) → ℝ) {x : EuclideanSpace ℝ (Fin d)} (hx : x ∈ Metric.ball 0 1) (t : ℝ)

@@ -24,8 +24,8 @@ import TauCeti.MeasureTheory.Integral.Bind
 # Ornstein–Uhlenbeck Markov Transition Kernel, Stationary Uniqueness, and Foster–Lyapunov Drift
 
 This module formalizes the Markov-semigroup and Foster–Lyapunov components of Chapter 3,
-Theorem 3.6 (`\label{thm: OU Process Ergodicity}`) of Vivek Kaushik, *Cyclicity Analysis of the
-Ornstein-Uhlenbeck Process* (`arXiv:2409.12102v1`):
+Theorem 3.6 of Vivek Kaushik, *Cyclicity Analysis of the Ornstein-Uhlenbeck Process*
+(`arXiv:2409.12102v1`):
 
 1. **Finite-horizon Gramian–stationary covariance identity**: for Hurwitz-stable `-B` and any
    `t : ℝ`,
@@ -60,7 +60,7 @@ Ornstein-Uhlenbeck Process* (`arXiv:2409.12102v1`):
 ## Source correspondence
 
 Corresponds to `Chapter3/ch3-ouprocess.tex` (`arXiv:2409.12102v1`,
-§3.2, Theorem 3.6 `\label{thm: OU Process Ergodicity}`, eqs. (3.16)–(3.21)).
+§3.2, Theorem 3.6, eqs. (3.16)–(3.21)).
 
 ## Formalization notes
 
@@ -244,7 +244,7 @@ theorem isOUInvariantMeasure_def {N M : ℕ} (B : Matrix (Fin N) (Fin N) ℝ)
           ∫⁻ x, ouTransitionKernel B S t x s ∂μ = μ s) := rfl
 
 /-- Expanded equivalence for `IsOUInvariantMeasure`. -/
-@[simp, grind =]
+@[grind =]
 theorem isOUInvariantMeasure_iff {N M : ℕ} (B : Matrix (Fin N) (Fin N) ℝ)
     (S : Matrix (Fin N) (Fin M) ℝ) (μ : Measure (EuclideanSpace ℝ (Fin N))) :
     IsOUInvariantMeasure B S μ ↔

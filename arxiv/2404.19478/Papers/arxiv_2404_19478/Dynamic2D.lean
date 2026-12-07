@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dhruv Shah, R. K. Shishir, Manjaree, Shreya
    Pithva, T. Y. Booritth Balaji, Rahul Agarwal Singh, "Non Gaussian statistics in static and
-   dynamic Galton boards", arXiv:2404.19478 (v1), https://arxiv.org/abs/2404.19478. Original
+   dynamic Galton boards", arXiv:2404.19478 (v2), https://arxiv.org/abs/2404.19478. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import TauCeti.Probability.Distributions.Gaussian.Affine
 
 This module formalizes Section 4.4 (trajectory kinematics, perturbative inversion, spatial Brownian
 process, and phase-correlation measure) and Appendix B (`\label{appendix:B}`) of
-`arXiv:2404.19478v1` (*Non-Gaussian statistics in static and dynamic Galton Boards*). The 2D
+`arXiv:2404.19478v2` (*Non-Gaussian statistics in static and dynamic Galton Boards*). The 2D
 cumulant-generating function derivatives, cumulants, disproofs, and elliptical period averages are
 formalized in `Papers.«arxiv-2404.19478».Dynamic2DCumulants`.
 

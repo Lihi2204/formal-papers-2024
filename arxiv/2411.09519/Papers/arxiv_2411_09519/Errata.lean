@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nataliya A. Balabanova, Manh Hong Duong,
    "Adaptive dynamics for individual payoff game-theoretic models of vaccination",
-   arXiv:2411.09519 (v1), https://arxiv.org/abs/2411.09519. Original paper copyright (c) 2024 the
+   arXiv:2411.09519 (v3), https://arxiv.org/abs/2411.09519. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -38,7 +38,7 @@ import Mathlib.Topology.Order.IntermediateValue
 This module formalizes under standard Lean axioms concrete witnesses and counterexamples on
 smooth infection-probability functions satisfying `IsVaccinationProbability` that clarify statement
 discrepancies and implicit regularity or nondegeneracy hypotheses in Balabanova and Duong
-(`arXiv:2411.09519v1`).
+(`arXiv:2411.09519v3`).
 
 ## Main declarations
 

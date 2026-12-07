@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrei D. Polyanin, Nikolay A. Kudryashov,
    "Exact solutions and reductions of nonlinear Schr\"odinger equations with delay",
-   arXiv:2411.19349 (v1), https://arxiv.org/abs/2411.19349v1. Original paper copyright (c) 2024
+   arXiv:2411.19349 (v2), https://arxiv.org/abs/2411.19349v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -51,7 +51,7 @@ and cubic nonlinearities.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2411.19349v1`), Section 4 (`4.1` and `4.2`,
+- `main.tex` (`arXiv:2411.19349v2`), Section 4 (`4.1` and `4.2`,
   items `1°`, `2°`, `3°`, Eqs. `\label{equ01}`–`\label{equ05}`, lines 571–639), and the `a = 0`
   quadrature reduction to Section 3.3 (`\label{eq10}`–`\label{eq12}`).
 

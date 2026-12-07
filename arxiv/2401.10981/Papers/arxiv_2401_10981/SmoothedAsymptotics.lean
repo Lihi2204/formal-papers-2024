@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antonio Padilla, Robert G. C. Smith,
-   "Smoothed asymptotics: from number theory to QFT", arXiv:2401.10981 (v1),
+   "Smoothed asymptotics: from number theory to QFT", arXiv:2401.10981 (v2),
    https://arxiv.org/abs/2401.10981. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,7 +15,6 @@ public import Mathlib.Analysis.Asymptotics.Defs
 public import Mathlib.NumberTheory.Bernoulli
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
 public import Papers.arxiv_2401_10981.Defs
-public import Papers.arxiv_2401_10981.SeriesAndEulerMaclaurin
 
 import Mathlib.Analysis.Asymptotics.Lemmas
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
@@ -33,12 +32,13 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.NumberTheory.LSeries.HurwitzZetaValues
+import Papers.arxiv_2401_10981.SeriesAndEulerMaclaurin
 
 /-!
 # Smoothed Asymptotics and Enhanced Regulators
 
 This module formalizes Section 2 divergence, linearity, zeta functional equation, and odd Bernoulli
-vanishing statements together with Section 2.2 of Padilla and Smith (`arXiv:2401.10981v1`),
+vanishing statements together with Section 2.2 of Padilla and Smith (`arXiv:2401.10981v2`),
 covering sharp step-cutoff truncation, absolute convergence preservation, Grandi's series under
 exponential smoothing, half-line Euler–Maclaurin summation, remainder scaling, smoothed
 monomial/polynomial asymptotics, Ramanujan's cancellation limit, and enhanced regulators.
@@ -60,7 +60,7 @@ monomial/polynomial asymptotics, Ramanujan's cancellation limit, and enhanced re
 - `eulerMaclaurin_monomial_remainder_eq`, `eulerMaclaurin_monomial_remainder_isBigO`:
   remainder rescaling and $\mathcal{O}(1/N)$ bound for $m \ge z + 2$.
 - `smoothed_monomial_asymptotics`, `smoothed_linear_asymptotics`, `smoothed_poly_asymptotics`:
-  smoothed asymptotics `\eqref{EM2}` for monomials, $n$, and polynomials.
+  smoothed asymptotics Eq. (22) for monomials, $n$, and polynomials.
 - `ramanujan_cancellation_tendsto`: cancellation limit
   $\lim_{N \to \infty} (\sum_{n=1}^\infty n^z \eta(n/N) - \int_0^\infty x^z \eta(x/N)\,dx)
   = \mathrm{Re}\,\zeta(-z)$.
@@ -69,9 +69,8 @@ monomial/polynomial asymptotics, Ramanujan's cancellation limit, and enhanced re
 
 ## Source correspondence
 
-- `QFT1PRDv1revised.tex` (`arXiv:2401.10981v1`):
-  Section 2 (lines 154, 162, 177) and Section 2.2 (`\label{SectTaosmoothasymptotics}`,
-  lines 223–285, 319–324).
+- `QFT1PRDv1revised.tex` (`arXiv:2401.10981v2`):
+  Section 2 (lines 154, 162, 177) and Section 2.2 (lines 223–285, 319–324).
 
 ## Formalization Notes
 
@@ -457,7 +456,7 @@ theorem stepCutoff_of_le_one {x : ℝ} (hx : x ≤ 1) : stepCutoff x = 1 := by s
 /-- `stepCutoff x = 0` when `1 < x`. -/
 theorem stepCutoff_of_one_lt {x : ℝ} (hx : 1 < x) : stepCutoff x = 0 := by simp [not_le.mpr hx]
 
-/-- Partial sum identity `\eqref{233}`:
+/-- Partial sum identity line 233:
 $\sum_{n=1}^\infty a_n \theta(n/N) = \sum_{n=1}^N a_n$ for $N \ge 1$. -/
 theorem tsum_mul_stepCutoff_div_eq (a : ℕ → ℝ) {N : ℕ} (hN : 1 ≤ N) :
     ∑' n : ℕ+, a n * stepCutoff ((n : ℝ) / N) = ∑ n ∈ Finset.Icc 1 N, a n := by
@@ -692,7 +691,7 @@ theorem integrableOn_periodicBernoulli_mul_iteratedDeriv {g : ℝ → ℝ} (hg :
   exact mul_le_mul_of_nonneg_right (Asymptotics.abs_periodicBernoulli_le_bernoulliPolyBound m x)
     (abs_nonneg _)
 
-/-- Half-line Euler–Maclaurin summation formula `\eqref{EM}` (equations `(252)` and `(256)` of
+/-- Half-line Euler–Maclaurin summation formula Eq. (20) (equations `(252)` and `(256)` of
 `QFT1PRDv1revised.tex`) for any `IsHalfLineSchwartz g` and `m ≥ 2`:
 $$\sum_{n=1}^\infty g(n) = \int_0^\infty g(x)\,dx - \frac{g(0)}{2}
 - \sum_{k=2}^m \frac{B_k}{k!} g^{(k-1)}(0)
@@ -971,7 +970,7 @@ private lemma smoothed_monomial_bdry_sum (z : ℕ) {η : ℝ → ℝ} (hη : IsR
     have hnz3 : ((z + 1).factorial : ℝ) ≠ 0 := by positivity
     field_simp; ring
 
-/-- Smoothed monomial asymptotics `\eqref{EM2}` (equation `(260)` for $f(n) = n^z$):
+/-- Smoothed monomial asymptotics Eq. (22) (equation `(260)` for $f(n) = n^z$):
 $$\sum_{n=1}^\infty n^z \eta(n/N) =
 C_z[\eta] N^{z+1} + \mathrm{Re}\,\zeta(-z) + \mathcal{O}(1/N).$$ -/
 theorem smoothed_monomial_asymptotics (z : ℕ) {η : ℝ → ℝ} (hη : IsRegulator η) :
@@ -1006,7 +1005,7 @@ theorem smoothed_linear_asymptotics {η : ℝ → ℝ} (hη : IsRegulator η) :
   rw [hz1] at h1
   simpa only [pow_one, Nat.reduceAdd, neg_div, ← sub_eq_add_neg] using h1
 
-/-- Smoothed polynomial asymptotics `\eqref{EM2}` (equation `(260)` of `QFT1PRDv1revised.tex`)
+/-- Smoothed polynomial asymptotics Eq. (22) (equation `(260)` of `QFT1PRDv1revised.tex`)
 for any polynomial $f(n) = \sum_{z=0}^s c_z n^z$:
 $$\sum_{n=1}^\infty f(n) \eta(n/N) =
 \sum_{z=0}^s c_z \left[ C_z[\eta] N^{z+1} + \mathrm{Re}\,\zeta(-z) \right] +

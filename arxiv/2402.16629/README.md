@@ -1,20 +1,22 @@
 # SLIPT in Joint Dimming Multi-LED OWC Systems with Rate Splitting Multiple Access
 
-Formalization in Lean 4 of the mathematical model, optimization theory, Markov decision process (MDP) and Proximal Policy Optimization (PPO) formulation, and indoor room simulation benchmarks from `arXiv:2402.16629v1`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of the mathematical model, optimization theory, Markov decision process (MDP) and Proximal Policy Optimization (PPO) formulation, and indoor room simulation benchmarks from `arXiv:2402.16629v2`.
 
 ## Source & Attribution
 
 - **Title**: *SLIPT in Joint Dimming Multi-LED OWC Systems with Rate Splitting Multiple Access*
 - **Author(s)**: Sepideh Javadi, Sajad Faramarzi, Farshad Zeinali, Hosein Zarini, Mohammad Robat Mili, Panagiotis D. Diamantoulakis, Eduard Jorswieck, George K. Karagiannidis
 - **Copyright**: Copyright © 2024 Sepideh Javadi, Sajad Faramarzi, Farshad Zeinali, Hosein Zarini, Mohammad Robat Mili, Panagiotis D. Diamantoulakis, Eduard Jorswieck, George K. Karagiannidis (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2402.16629 (`arXiv:2402.16629v1`); arXiv cs.IT (2024)
+- **Source**: https://arxiv.org/abs/2402.16629 (`arXiv:2402.16629v2`); arXiv cs.IT (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Source version**: `arXiv:2402.16629v1` (`ICC2024.tex` and Figs. 1–5, corresponding to `Fig0.pdf`–`Fig4.pdf`).
+- **Source version**: `arXiv:2402.16629v2` (`ICC2024.tex` and Figs. 1–5, corresponding to `Fig0.pdf`–`Fig4.pdf`).
 - **Coverage boundary**: All formal definitions, constraints, analytical propositions, complexity reductions, PPO/MDP update equations, and physical room/parameter instantiations across Sections II–IV are formalized and proved. Fig. 1 (`Fig0.pdf`) illustrates the system architecture, and empirical stochastic RL training curves and numerical plot values in Figs. 2–5 (`Fig1.pdf`–`Fig4.pdf`) are simulation experiments in the source paper rather than formal theorems; their underlying analytical properties (monotonicity with respect to QoS and minimum harvested power, RSMA specialization to SDMA and two-user NOMA, and positive-rate / positive-energy-efficiency feasibility at the `8 m × 8 m × 3 m` room and Table I parameters with dimming ratio `2 / 3`) are proved formally.
 
 ## Module Map

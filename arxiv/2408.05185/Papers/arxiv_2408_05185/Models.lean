@@ -71,7 +71,7 @@ under Uncertainty" by Xuan He, Honglin Wen, Yufan Zhang, Yize Chen, and Danny H.
 ## Source correspondence
 
 - `Problem_formulation.tex`: Section 2.1 deterministic UC
-  (Eq. `(1)` `\label{UC}`), Section 2.2 net-demand uncertainty and affine recourse
+  (Eq. `(1)`), Section 2.2 net-demand uncertainty and affine recourse
   (Eqs. `(2)`–`(3)`), Section 2.3 box
   uncertainty and robust UC (Eqs. `(4)`–`(5)`),
   and Section 2.4 chance-constrained UC (Eq. `(6)`).
@@ -96,7 +96,7 @@ under Uncertainty" by Xuan He, Honglin Wen, Yufan Zhang, Yize Chen, and Danny H.
   literal sign.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory
 open scoped BigOperators Matrix NNReal RealInnerProductSpace
@@ -144,12 +144,12 @@ def lineFlow (x l : Fin N → ℝ) (j : Fin M) : ℝ := ∑ i, G.ptdf i j * (x i
 
 /-- Definitional expansion of `PowerGrid.lineFlow`. -/
 theorem lineFlow_def (x l : Fin N → ℝ) (j : Fin M) :
-    G.lineFlow x l j = ∑ i, G.ptdf i j * (x i - l i) := rfl
+    G.lineFlow x l j = ∑ i, G.ptdf i j * (x i - l i) := by rfl
 
 /-- Evaluation formula for `PowerGrid.lineFlow`. -/
 @[simp, grind =]
 theorem lineFlow_apply (x l : Fin N → ℝ) (j : Fin M) :
-    G.lineFlow x l j = ∑ i, G.ptdf i j * (x i - l i) := rfl
+    G.lineFlow x l j = ∑ i, G.ptdf i j * (x i - l i) := by rfl
 
 /-- DC power flow on line `j` as an affine functional of generation `x` for fixed demand `l`. -/
 def lineFlowAffine (l : Fin N → ℝ) (j : Fin M) : (Fin N → ℝ) →ᵃ[ℝ] ℝ where
@@ -169,12 +169,12 @@ def lineFlowAffine (l : Fin N → ℝ) (j : Fin M) : (Fin N → ℝ) →ᵃ[ℝ]
 
 /-- Function-level definitional expansion of `PowerGrid.lineFlowAffine`. -/
 theorem lineFlowAffine_def (l : Fin N → ℝ) (j : Fin M) :
-    (G.lineFlowAffine l j : (Fin N → ℝ) → ℝ) = fun x ↦ G.lineFlow x l j := rfl
+    (G.lineFlowAffine l j : (Fin N → ℝ) → ℝ) = fun x ↦ G.lineFlow x l j := by rfl
 
 /-- Pointwise evaluation formula for `PowerGrid.lineFlowAffine`. -/
 @[simp, grind =]
 theorem lineFlowAffine_apply (l : Fin N → ℝ) (j : Fin M) (x : Fin N → ℝ) :
-    G.lineFlowAffine l j x = G.lineFlow x l j := rfl
+    G.lineFlowAffine l j x = G.lineFlow x l j := by rfl
 
 /-- Affine generation recourse policy `x i - G.participation i * ∑ k, ω k` under net-demand
 forecast error `ω = lHat - l`. -/
@@ -183,12 +183,12 @@ def recourseDispatch (x ω : Fin N → ℝ) (i : Fin N) : ℝ :=
 
 /-- Definitional expansion of `PowerGrid.recourseDispatch`. -/
 theorem recourseDispatch_def (x ω : Fin N → ℝ) (i : Fin N) :
-    G.recourseDispatch x ω i = x i - G.participation i * (∑ k, ω k) := rfl
+    G.recourseDispatch x ω i = x i - G.participation i * (∑ k, ω k) := by rfl
 
 /-- Pointwise evaluation formula for `PowerGrid.recourseDispatch`. -/
 @[simp, grind =]
 theorem recourseDispatch_apply (x ω : Fin N → ℝ) (i : Fin N) :
-    G.recourseDispatch x ω i = x i - G.participation i * (∑ k, ω k) := rfl
+    G.recourseDispatch x ω i = x i - G.participation i * (∑ k, ω k) := by rfl
 
 /-- Under zero forecast error `ω = 0`, affine recourse dispatch coincides with nominal dispatch. -/
 @[simp]
@@ -203,12 +203,12 @@ def literalRecourseDispatch (x ω : Fin N → ℝ) (i : Fin N) : ℝ :=
 
 /-- Definitional expansion of `PowerGrid.literalRecourseDispatch`. -/
 theorem literalRecourseDispatch_def (x ω : Fin N → ℝ) (i : Fin N) :
-    G.literalRecourseDispatch x ω i = x i + G.participation i * (∑ k, ω k) := rfl
+    G.literalRecourseDispatch x ω i = x i + G.participation i * (∑ k, ω k) := by rfl
 
 /-- Pointwise evaluation formula for `PowerGrid.literalRecourseDispatch`. -/
 @[simp, grind =]
 theorem literalRecourseDispatch_apply (x ω : Fin N → ℝ) (i : Fin N) :
-    G.literalRecourseDispatch x ω i = x i + G.participation i * (∑ k, ω k) := rfl
+    G.literalRecourseDispatch x ω i = x i + G.participation i * (∑ k, ω k) := by rfl
 
 /-- When participation factors sum to one, the net power imbalance under `recourseDispatch` at any
 realization `ω` equals the nominal power imbalance `∑ i, x i - ∑ i, lHat i`. -/
@@ -237,11 +237,11 @@ variable {N M T : ℕ} (G : PowerGrid N M)
 def detCost (x : Fin T → Fin N → ℝ) : ℝ := ∑ t, ∑ i, G.cost i * x t i
 
 /-- Definitional expansion of `PowerGrid.detCost`. -/
-theorem detCost_def (x : Fin T → Fin N → ℝ) : G.detCost x = ∑ t, ∑ i, G.cost i * x t i := rfl
+theorem detCost_def (x : Fin T → Fin N → ℝ) : G.detCost x = ∑ t, ∑ i, G.cost i * x t i := by rfl
 
 /-- Evaluation formula for `PowerGrid.detCost`. -/
 @[simp, grind =]
-theorem detCost_apply (x : Fin T → Fin N → ℝ) : G.detCost x = ∑ t, ∑ i, G.cost i * x t i := rfl
+theorem detCost_apply (x : Fin T → Fin N → ℝ) : G.detCost x = ∑ t, ∑ i, G.cost i * x t i := by rfl
 
 /-- Base feasible set for multi-step deterministic UC (excluding transmission line limits). -/
 def detBaseFeasible (lHat : Fin T → Fin N → ℝ) (temporalSet : Set (Fin T → Fin N → ℝ)) :
@@ -254,7 +254,7 @@ def detBaseFeasible (lHat : Fin T → Fin N → ℝ) (temporalSet : Set (Fin T �
 theorem detBaseFeasible_def (lHat : Fin T → Fin N → ℝ) (temporalSet : Set (Fin T → Fin N → ℝ)) :
     G.detBaseFeasible lHat temporalSet = {ux | (∀ t i, ux.1 t i = 0 ∨ ux.1 t i = 1) ∧
       (∀ t i, ux.1 t i * G.genMin i ≤ ux.2 t i ∧ ux.2 t i ≤ ux.1 t i * G.genMax i) ∧
-      (∀ t, ∑ i, ux.2 t i - ∑ i, lHat t i = 0) ∧ ux.2 ∈ temporalSet} := rfl
+      (∀ t, ∑ i, ux.2 t i - ∑ i, lHat t i = 0) ∧ ux.2 ∈ temporalSet} := by rfl
 
 /-- Membership characterization for `PowerGrid.detBaseFeasible`. -/
 @[simp, grind =]
@@ -262,7 +262,7 @@ theorem mem_detBaseFeasible_iff {lHat : Fin T → Fin N → ℝ}
     {temporalSet : Set (Fin T → Fin N → ℝ)} {ux : (Fin T → Fin N → ℝ) × (Fin T → Fin N → ℝ)} :
     ux ∈ G.detBaseFeasible lHat temporalSet ↔ (∀ t i, ux.1 t i = 0 ∨ ux.1 t i = 1) ∧
       (∀ t i, ux.1 t i * G.genMin i ≤ ux.2 t i ∧ ux.2 t i ≤ ux.1 t i * G.genMax i) ∧
-      (∀ t, ∑ i, ux.2 t i - ∑ i, lHat t i = 0) ∧ ux.2 ∈ temporalSet := Iff.rfl
+      (∀ t, ∑ i, ux.2 t i - ∑ i, lHat t i = 0) ∧ ux.2 ∈ temporalSet := by rfl
 
 /-- Reduced feasible set for multi-step deterministic UC enforcing symmetric transmission line
 limits only on the retained line subsets `S t`. -/
@@ -277,7 +277,7 @@ theorem detReducedFeasible_def (lHat : Fin T → Fin N → ℝ) (temporalSet : S
     (S : Fin T → Finset (Fin M)) :
     G.detReducedFeasible lHat temporalSet S = {ux ∈ G.detBaseFeasible lHat temporalSet |
       ∀ t, ∀ j ∈ S t, -G.flowLimit j ≤ G.lineFlow (ux.2 t) (lHat t) j ∧
-        G.lineFlow (ux.2 t) (lHat t) j ≤ G.flowLimit j} := rfl
+        G.lineFlow (ux.2 t) (lHat t) j ≤ G.flowLimit j} := by rfl
 
 /-- Membership characterization for `PowerGrid.detReducedFeasible`. -/
 @[simp, grind =]
@@ -287,7 +287,7 @@ theorem mem_detReducedFeasible_iff {lHat : Fin T → Fin N → ℝ}
     ux ∈ G.detReducedFeasible lHat temporalSet S ↔
       ux ∈ G.detBaseFeasible lHat temporalSet ∧ ∀ t, ∀ j ∈ S t,
         -G.flowLimit j ≤ G.lineFlow (ux.2 t) (lHat t) j ∧
-          G.lineFlow (ux.2 t) (lHat t) j ≤ G.flowLimit j := Iff.rfl
+          G.lineFlow (ux.2 t) (lHat t) j ≤ G.flowLimit j := by rfl
 
 /-- Enlarging the retained line constraint subsets shrinks `PowerGrid.detReducedFeasible`. -/
 theorem detReducedFeasible_antitone (lHat : Fin T → Fin N → ℝ)
@@ -304,7 +304,7 @@ def detFeasible (lHat : Fin T → Fin N → ℝ) (temporalSet : Set (Fin T → F
 /-- Definitional expansion of `PowerGrid.detFeasible`. -/
 theorem detFeasible_def (lHat : Fin T → Fin N → ℝ) (temporalSet : Set (Fin T → Fin N → ℝ)) :
     G.detFeasible lHat temporalSet =
-      G.detReducedFeasible lHat temporalSet (fun _ ↦ Finset.univ) := rfl
+      G.detReducedFeasible lHat temporalSet (fun _ ↦ Finset.univ) := by rfl
 
 /-- Membership characterization for `PowerGrid.detFeasible`. -/
 @[simp, grind =]
@@ -325,7 +325,7 @@ def IsDetOptimal (lHat : Fin T → Fin N → ℝ) (temporalSet : Set (Fin T → 
 theorem IsDetOptimal_def (lHat : Fin T → Fin N → ℝ) (temporalSet : Set (Fin T → Fin N → ℝ))
     (ux : (Fin T → Fin N → ℝ) × (Fin T → Fin N → ℝ)) :
     G.IsDetOptimal lHat temporalSet ux ↔ ux ∈ G.detFeasible lHat temporalSet ∧
-      ∀ ux' ∈ G.detFeasible lHat temporalSet, G.detCost ux.2 ≤ G.detCost ux'.2 := Iff.rfl
+      ∀ ux' ∈ G.detFeasible lHat temporalSet, G.detCost ux.2 ≤ G.detCost ux'.2 := by rfl
 
 /-- Optimal objective value of multi-step deterministic UC. -/
 noncomputable def detOptVal (lHat : Fin T → Fin N → ℝ) (temporalSet : Set (Fin T → Fin N → ℝ)) :
@@ -335,7 +335,7 @@ noncomputable def detOptVal (lHat : Fin T → Fin N → ℝ) (temporalSet : Set 
 /-- Definitional expansion of `PowerGrid.detOptVal`. -/
 theorem detOptVal_def (lHat : Fin T → Fin N → ℝ) (temporalSet : Set (Fin T → Fin N → ℝ)) :
     G.detOptVal lHat temporalSet =
-      sInf ((fun ux ↦ G.detCost ux.2) '' G.detFeasible lHat temporalSet) := rfl
+      sInf ((fun ux ↦ G.detCost ux.2) '' G.detFeasible lHat temporalSet) := by rfl
 
 private lemma interval_cost_lower_bound (c a b y : ℝ) (hy : a ≤ y ∧ y ≤ b) :
     min (c * a) (c * b) ≤ c * y := by
@@ -395,11 +395,13 @@ variable {N M : ℕ} (G : PowerGrid N M)
 def singleStepDetCost (x : Fin N → ℝ) : ℝ := ∑ i, G.cost i * x i
 
 /-- Definitional expansion of `PowerGrid.singleStepDetCost`. -/
-theorem singleStepDetCost_def (x : Fin N → ℝ) : G.singleStepDetCost x = ∑ i, G.cost i * x i := rfl
+theorem singleStepDetCost_def (x : Fin N → ℝ) :
+    G.singleStepDetCost x = ∑ i, G.cost i * x i := by rfl
 
 /-- Evaluation formula for `PowerGrid.singleStepDetCost`. -/
 @[simp, grind =]
-theorem singleStepDetCost_apply (x : Fin N → ℝ) : G.singleStepDetCost x = ∑ i, G.cost i * x i := rfl
+theorem singleStepDetCost_apply (x : Fin N → ℝ) :
+    G.singleStepDetCost x = ∑ i, G.cost i * x i := by rfl
 
 /-- Base feasible set for single-step deterministic UC (excluding transmission line limits). -/
 def singleStepDetBaseFeasible (lHat : Fin N → ℝ) : Set ((Fin N → ℝ) × (Fin N → ℝ)) :=
@@ -411,14 +413,14 @@ def singleStepDetBaseFeasible (lHat : Fin N → ℝ) : Set ((Fin N → ℝ) × (
 theorem singleStepDetBaseFeasible_def (lHat : Fin N → ℝ) :
     G.singleStepDetBaseFeasible lHat = {ux | (∀ i, ux.1 i = 0 ∨ ux.1 i = 1) ∧
       (∀ i, ux.1 i * G.genMin i ≤ ux.2 i ∧ ux.2 i ≤ ux.1 i * G.genMax i) ∧
-      ∑ i, ux.2 i - ∑ i, lHat i = 0} := rfl
+      ∑ i, ux.2 i - ∑ i, lHat i = 0} := by rfl
 
 /-- Membership characterization for `PowerGrid.singleStepDetBaseFeasible`. -/
 @[simp, grind =]
 theorem mem_singleStepDetBaseFeasible_iff {lHat : Fin N → ℝ} {ux : (Fin N → ℝ) × (Fin N → ℝ)} :
     ux ∈ G.singleStepDetBaseFeasible lHat ↔ (∀ i, ux.1 i = 0 ∨ ux.1 i = 1) ∧
       (∀ i, ux.1 i * G.genMin i ≤ ux.2 i ∧ ux.2 i ≤ ux.1 i * G.genMax i) ∧
-      ∑ i, ux.2 i - ∑ i, lHat i = 0 := Iff.rfl
+      ∑ i, ux.2 i - ∑ i, lHat i = 0 := by rfl
 
 /-- Reduced feasible set for single-step deterministic UC enforcing symmetric line limits on `S`. -/
 def singleStepDetReducedFeasible (lHat : Fin N → ℝ) (S : Finset (Fin M)) :
@@ -430,7 +432,7 @@ def singleStepDetReducedFeasible (lHat : Fin N → ℝ) (S : Finset (Fin M)) :
 theorem singleStepDetReducedFeasible_def (lHat : Fin N → ℝ) (S : Finset (Fin M)) :
     G.singleStepDetReducedFeasible lHat S = {ux ∈ G.singleStepDetBaseFeasible lHat |
       ∀ j ∈ S, -G.flowLimit j ≤ G.lineFlow ux.2 lHat j ∧
-        G.lineFlow ux.2 lHat j ≤ G.flowLimit j} := rfl
+        G.lineFlow ux.2 lHat j ≤ G.flowLimit j} := by rfl
 
 /-- Membership characterization for `PowerGrid.singleStepDetReducedFeasible`. -/
 @[simp, grind =]
@@ -438,7 +440,7 @@ theorem mem_singleStepDetReducedFeasible_iff {lHat : Fin N → ℝ} {S : Finset 
     {ux : (Fin N → ℝ) × (Fin N → ℝ)} :
     ux ∈ G.singleStepDetReducedFeasible lHat S ↔ ux ∈ G.singleStepDetBaseFeasible lHat ∧
       ∀ j ∈ S, -G.flowLimit j ≤ G.lineFlow ux.2 lHat j ∧
-        G.lineFlow ux.2 lHat j ≤ G.flowLimit j := Iff.rfl
+        G.lineFlow ux.2 lHat j ≤ G.flowLimit j := by rfl
 
 /-- Enlarging the retained line set shrinks `PowerGrid.singleStepDetReducedFeasible`. -/
 theorem singleStepDetReducedFeasible_antitone (lHat : Fin N → ℝ) :
@@ -451,7 +453,7 @@ def singleStepDetFeasible (lHat : Fin N → ℝ) : Set ((Fin N → ℝ) × (Fin 
 
 /-- Definitional expansion of `PowerGrid.singleStepDetFeasible`. -/
 theorem singleStepDetFeasible_def (lHat : Fin N → ℝ) :
-    G.singleStepDetFeasible lHat = G.singleStepDetReducedFeasible lHat Finset.univ := rfl
+    G.singleStepDetFeasible lHat = G.singleStepDetReducedFeasible lHat Finset.univ := by rfl
 
 /-- Membership characterization for `PowerGrid.singleStepDetFeasible`. -/
 @[simp, grind =]
@@ -469,7 +471,7 @@ def IsSingleStepDetOptimal (lHat : Fin N → ℝ) (ux : (Fin N → ℝ) × (Fin 
 theorem IsSingleStepDetOptimal_def (lHat : Fin N → ℝ) (ux : (Fin N → ℝ) × (Fin N → ℝ)) :
     G.IsSingleStepDetOptimal lHat ux ↔ ux ∈ G.singleStepDetFeasible lHat ∧
       ∀ ux' ∈ G.singleStepDetFeasible lHat,
-        G.singleStepDetCost ux.2 ≤ G.singleStepDetCost ux'.2 := Iff.rfl
+        G.singleStepDetCost ux.2 ≤ G.singleStepDetCost ux'.2 := by rfl
 
 /-- Optimal objective value of single-step deterministic UC. -/
 noncomputable def singleStepDetOptVal (lHat : Fin N → ℝ) : ℝ :=
@@ -478,7 +480,7 @@ noncomputable def singleStepDetOptVal (lHat : Fin N → ℝ) : ℝ :=
 /-- Definitional expansion of `PowerGrid.singleStepDetOptVal`. -/
 theorem singleStepDetOptVal_def (lHat : Fin N → ℝ) :
     G.singleStepDetOptVal lHat =
-      sInf ((fun ux ↦ G.singleStepDetCost ux.2) '' G.singleStepDetFeasible lHat) := rfl
+      sInf ((fun ux ↦ G.singleStepDetCost ux.2) '' G.singleStepDetFeasible lHat) := by rfl
 
 /-- The single-step deterministic UC cost image over `singleStepDetFeasible` is bounded below. -/
 theorem bddBelow_singleStepDetCost_feasible (lHat : Fin N → ℝ) :
@@ -535,13 +537,13 @@ def boxUncertaintySet {N : ℕ} (β₁ β₂ lHat : Fin N → ℝ) : Set (Fin N 
 /-- Definitional expansion of `boxUncertaintySet`. -/
 theorem boxUncertaintySet_def {N : ℕ} (β₁ β₂ lHat : Fin N → ℝ) :
     boxUncertaintySet β₁ β₂ lHat =
-      {ω | ∀ i, β₁ i * lHat i ≤ lHat i - ω i ∧ lHat i - ω i ≤ β₂ i * lHat i} := rfl
+      {ω | ∀ i, β₁ i * lHat i ≤ lHat i - ω i ∧ lHat i - ω i ≤ β₂ i * lHat i} := by rfl
 
 /-- Membership characterization for `boxUncertaintySet`. -/
 @[simp, grind =]
 theorem mem_boxUncertaintySet_iff {N : ℕ} {β₁ β₂ lHat ω : Fin N → ℝ} :
     ω ∈ boxUncertaintySet β₁ β₂ lHat ↔
-      ∀ i, β₁ i * lHat i ≤ lHat i - ω i ∧ lHat i - ω i ≤ β₂ i * lHat i := Iff.rfl
+      ∀ i, β₁ i * lHat i ≤ lHat i - ω i ∧ lHat i - ω i ≤ β₂ i * lHat i := by rfl
 
 /-- Every box uncertainty set `boxUncertaintySet β₁ β₂ lHat` is convex. -/
 theorem convex_boxUncertaintySet {N : ℕ} (β₁ β₂ lHat : Fin N → ℝ) :
@@ -593,7 +595,7 @@ theorem robustBaseFeasible_def (β₁ β₂ lHat : Fin N → ℝ) :
       {ux | (∀ i, ux.1 i = 0 ∨ ux.1 i = 1) ∧ ∀ ω ∈ boxUncertaintySet β₁ β₂ lHat,
         (∀ i, ux.1 i * G.genMin i ≤ G.recourseDispatch ux.2 ω i ∧
           G.recourseDispatch ux.2 ω i ≤ ux.1 i * G.genMax i) ∧
-        ∑ i, G.recourseDispatch ux.2 ω i - ∑ i, (lHat i - ω i) = 0} := rfl
+        ∑ i, G.recourseDispatch ux.2 ω i - ∑ i, (lHat i - ω i) = 0} := by rfl
 
 /-- Membership characterization for `PowerGrid.robustBaseFeasible`. -/
 @[simp, grind =]
@@ -602,7 +604,7 @@ theorem mem_robustBaseFeasible_iff {β₁ β₂ lHat : Fin N → ℝ} {ux : (Fin
       (∀ i, ux.1 i = 0 ∨ ux.1 i = 1) ∧ ∀ ω ∈ boxUncertaintySet β₁ β₂ lHat,
         (∀ i, ux.1 i * G.genMin i ≤ G.recourseDispatch ux.2 ω i ∧
           G.recourseDispatch ux.2 ω i ≤ ux.1 i * G.genMax i) ∧
-        ∑ i, G.recourseDispatch ux.2 ω i - ∑ i, (lHat i - ω i) = 0 := Iff.rfl
+        ∑ i, G.recourseDispatch ux.2 ω i - ∑ i, (lHat i - ω i) = 0 := by rfl
 
 /-- Reduced feasible set for robust UC enforcing worst-case symmetric line flow limits on `S`. -/
 def robustReducedFeasible (β₁ β₂ lHat : Fin N → ℝ) (S : Finset (Fin M)) :
@@ -616,7 +618,7 @@ theorem robustReducedFeasible_def (β₁ β₂ lHat : Fin N → ℝ) (S : Finset
     G.robustReducedFeasible β₁ β₂ lHat S =
       {ux ∈ G.robustBaseFeasible β₁ β₂ lHat | ∀ ω ∈ boxUncertaintySet β₁ β₂ lHat, ∀ j ∈ S,
         -G.flowLimit j ≤ G.lineFlow (G.recourseDispatch ux.2 ω) (lHat - ω) j ∧
-          G.lineFlow (G.recourseDispatch ux.2 ω) (lHat - ω) j ≤ G.flowLimit j} := rfl
+          G.lineFlow (G.recourseDispatch ux.2 ω) (lHat - ω) j ≤ G.flowLimit j} := by rfl
 
 /-- Membership characterization for `PowerGrid.robustReducedFeasible`. -/
 @[simp, grind =]
@@ -625,7 +627,7 @@ theorem mem_robustReducedFeasible_iff {β₁ β₂ lHat : Fin N → ℝ} {S : Fi
     ux ∈ G.robustReducedFeasible β₁ β₂ lHat S ↔
       ux ∈ G.robustBaseFeasible β₁ β₂ lHat ∧ ∀ ω ∈ boxUncertaintySet β₁ β₂ lHat, ∀ j ∈ S,
         -G.flowLimit j ≤ G.lineFlow (G.recourseDispatch ux.2 ω) (lHat - ω) j ∧
-          G.lineFlow (G.recourseDispatch ux.2 ω) (lHat - ω) j ≤ G.flowLimit j := Iff.rfl
+          G.lineFlow (G.recourseDispatch ux.2 ω) (lHat - ω) j ≤ G.flowLimit j := by rfl
 
 /-- Enlarging the retained line set shrinks `PowerGrid.robustReducedFeasible`. -/
 theorem robustReducedFeasible_antitone (β₁ β₂ lHat : Fin N → ℝ) :
@@ -638,7 +640,7 @@ def robustFeasible (β₁ β₂ lHat : Fin N → ℝ) : Set ((Fin N → ℝ) × 
 
 /-- Definitional expansion of `PowerGrid.robustFeasible`. -/
 theorem robustFeasible_def (β₁ β₂ lHat : Fin N → ℝ) :
-    G.robustFeasible β₁ β₂ lHat = G.robustReducedFeasible β₁ β₂ lHat Finset.univ := rfl
+    G.robustFeasible β₁ β₂ lHat = G.robustReducedFeasible β₁ β₂ lHat Finset.univ := by rfl
 
 /-- Membership characterization for `PowerGrid.robustFeasible`. -/
 @[simp, grind =]
@@ -656,7 +658,7 @@ noncomputable def robustWorstCaseCost (β₁ β₂ lHat x : Fin N → ℝ) : ℝ
 /-- Definitional expansion of `PowerGrid.robustWorstCaseCost`. -/
 theorem robustWorstCaseCost_def (β₁ β₂ lHat x : Fin N → ℝ) :
     G.robustWorstCaseCost β₁ β₂ lHat x = sSup ((fun ω ↦ ∑ i, G.cost i * G.recourseDispatch x ω i) ''
-      boxUncertaintySet β₁ β₂ lHat) := rfl
+      boxUncertaintySet β₁ β₂ lHat) := by rfl
 
 /-- Predicate asserting that `ux` minimizes `robustWorstCaseCost` over `robustFeasible`. -/
 def IsRobustOptimal (β₁ β₂ lHat : Fin N → ℝ) (ux : (Fin N → ℝ) × (Fin N → ℝ)) : Prop :=
@@ -667,7 +669,7 @@ def IsRobustOptimal (β₁ β₂ lHat : Fin N → ℝ) (ux : (Fin N → ℝ) × 
 theorem IsRobustOptimal_def (β₁ β₂ lHat : Fin N → ℝ) (ux : (Fin N → ℝ) × (Fin N → ℝ)) :
     G.IsRobustOptimal β₁ β₂ lHat ux ↔ ux ∈ G.robustFeasible β₁ β₂ lHat ∧
       ∀ ux' ∈ G.robustFeasible β₁ β₂ lHat,
-        G.robustWorstCaseCost β₁ β₂ lHat ux.2 ≤ G.robustWorstCaseCost β₁ β₂ lHat ux'.2 := Iff.rfl
+        G.robustWorstCaseCost β₁ β₂ lHat ux.2 ≤ G.robustWorstCaseCost β₁ β₂ lHat ux'.2 := by rfl
 
 /-- Optimal objective value of robust UC. -/
 noncomputable def robustOptVal (β₁ β₂ lHat : Fin N → ℝ) : ℝ :=
@@ -676,7 +678,8 @@ noncomputable def robustOptVal (β₁ β₂ lHat : Fin N → ℝ) : ℝ :=
 /-- Definitional expansion of `PowerGrid.robustOptVal`. -/
 theorem robustOptVal_def (β₁ β₂ lHat : Fin N → ℝ) :
     G.robustOptVal β₁ β₂ lHat =
-      sInf ((fun ux ↦ G.robustWorstCaseCost β₁ β₂ lHat ux.2) '' G.robustFeasible β₁ β₂ lHat) := rfl
+      sInf ((fun ux ↦ G.robustWorstCaseCost β₁ β₂ lHat ux.2) ''
+        G.robustFeasible β₁ β₂ lHat) := by rfl
 
 /-- For any reduced-feasible robust UC schedule `ux`, the recourse dispatch cost image over
 `boxUncertaintySet β₁ β₂ lHat` is bounded above. -/
@@ -754,7 +757,7 @@ def oneEuclideanVec (N : ℕ) : EuclideanSpace ℝ (Fin N) := WithLp.toLp 2 (fun
 
 /-- Coordinate evaluation of `oneEuclideanVec`. -/
 @[simp]
-theorem oneEuclideanVec_apply (N : ℕ) (i : Fin N) : oneEuclideanVec N i = 1 := rfl
+theorem oneEuclideanVec_apply (N : ℕ) (i : Fin N) : oneEuclideanVec N i = 1 := by rfl
 
 namespace PowerGrid
 
@@ -767,12 +770,12 @@ noncomputable def totalMismatchStd (_G : PowerGrid N M) (S : Matrix (Fin N) (Fin
 
 /-- Definitional expansion of `PowerGrid.totalMismatchStd`. -/
 theorem totalMismatchStd_def (G : PowerGrid N M) (S : Matrix (Fin N) (Fin N) ℝ) :
-    G.totalMismatchStd S = ProbabilityTheory.gaussianProjStd S (oneEuclideanVec N) := rfl
+    G.totalMismatchStd S = ProbabilityTheory.gaussianProjStd S (oneEuclideanVec N) := by rfl
 
 /-- Evaluation formula for `PowerGrid.totalMismatchStd`. -/
 @[simp, grind =]
 theorem totalMismatchStd_apply (G : PowerGrid N M) (S : Matrix (Fin N) (Fin N) ℝ) :
-    G.totalMismatchStd S = ProbabilityTheory.gaussianProjStd S (oneEuclideanVec N) := rfl
+    G.totalMismatchStd S = ProbabilityTheory.gaussianProjStd S (oneEuclideanVec N) := by rfl
 
 variable (G : PowerGrid N M)
 
@@ -784,7 +787,7 @@ def ccFlowDir (j : Fin M) : EuclideanSpace ℝ (Fin N) :=
 /-- Coordinate evaluation of `PowerGrid.ccFlowDir`. -/
 @[simp, grind =]
 theorem ccFlowDir_apply (j : Fin M) (i : Fin N) :
-    G.ccFlowDir j i = G.ptdf i j - ∑ m, G.ptdf m j * G.participation m := rfl
+    G.ccFlowDir j i = G.ptdf i j - ∑ m, G.ptdf m j * G.participation m := by rfl
 
 /-- Standard deviation of the realized power flow on line `j` under covariance matrix `S`. -/
 noncomputable def ccFlowStd (S : Matrix (Fin N) (Fin N) ℝ) (j : Fin M) : ℝ :=
@@ -792,12 +795,12 @@ noncomputable def ccFlowStd (S : Matrix (Fin N) (Fin N) ℝ) (j : Fin M) : ℝ :
 
 /-- Definitional expansion of `PowerGrid.ccFlowStd`. -/
 theorem ccFlowStd_def (S : Matrix (Fin N) (Fin N) ℝ) (j : Fin M) :
-    G.ccFlowStd S j = ProbabilityTheory.gaussianProjStd S (G.ccFlowDir j) := rfl
+    G.ccFlowStd S j = ProbabilityTheory.gaussianProjStd S (G.ccFlowDir j) := by rfl
 
 /-- Evaluation formula for `PowerGrid.ccFlowStd`. -/
 @[simp, grind =]
 theorem ccFlowStd_apply (S : Matrix (Fin N) (Fin N) ℝ) (j : Fin M) :
-    G.ccFlowStd S j = ProbabilityTheory.gaussianProjStd S (G.ccFlowDir j) := rfl
+    G.ccFlowStd S j = ProbabilityTheory.gaussianProjStd S (G.ccFlowDir j) := by rfl
 
 /-- Effective deterministic flow bound `G.flowLimit j - G.ccFlowStd S j * Φ⁻¹(1 - εf)` on line `j`
 under Gaussian forecast errors with covariance `S` and violation level `εf`. -/
@@ -808,14 +811,14 @@ noncomputable def ccEffectiveFlowLimit (S : Matrix (Fin N) (Fin N) ℝ) (εf : �
 /-- Definitional expansion of `PowerGrid.ccEffectiveFlowLimit`. -/
 theorem ccEffectiveFlowLimit_def (S : Matrix (Fin N) (Fin N) ℝ) (εf : ℝ) (j : Fin M) :
     G.ccEffectiveFlowLimit S εf j =
-      G.flowLimit j - G.ccFlowStd S j * (ProbabilityTheory.gaussianReal 0 1).quantile (1 - εf) :=
+      G.flowLimit j - G.ccFlowStd S j * (ProbabilityTheory.gaussianReal 0 1).quantile (1 - εf) := by
   rfl
 
 /-- Evaluation formula for `PowerGrid.ccEffectiveFlowLimit`. -/
 @[simp, grind =]
 theorem ccEffectiveFlowLimit_apply (S : Matrix (Fin N) (Fin N) ℝ) (εf : ℝ) (j : Fin M) :
     G.ccEffectiveFlowLimit S εf j =
-      G.flowLimit j - G.ccFlowStd S j * (ProbabilityTheory.gaussianReal 0 1).quantile (1 - εf) :=
+      G.flowLimit j - G.ccFlowStd S j * (ProbabilityTheory.gaussianReal 0 1).quantile (1 - εf) := by
   rfl
 
 /-- Exact Euclidean inner-product decomposition of the affine generation recourse policy. -/
@@ -1026,7 +1029,7 @@ theorem ccBaseFeasible_def {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     G.ccBaseFeasible P ω lHat εx = {ux | (∀ i, ux.1 i = 0 ∨ ux.1 i = 1) ∧
       (∀ i, P.real {ω' | ux.1 i * G.genMin i ≤ G.recourseDispatch ux.2 (ω ω') i} ≥ 1 - εx ∧
         P.real {ω' | G.recourseDispatch ux.2 (ω ω') i ≤ ux.1 i * G.genMax i} ≥ 1 - εx) ∧
-      (∀ ω', ∑ i, G.recourseDispatch ux.2 (ω ω') i - ∑ i, (lHat i - ω ω' i) = 0)} := rfl
+      (∀ ω', ∑ i, G.recourseDispatch ux.2 (ω ω') i - ∑ i, (lHat i - ω ω' i) = 0)} := by rfl
 
 /-- Membership characterization for `PowerGrid.ccBaseFeasible`. -/
 @[simp, grind =]
@@ -1036,7 +1039,7 @@ theorem mem_ccBaseFeasible_iff {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω
     ux ∈ G.ccBaseFeasible P ω lHat εx ↔ (∀ i, ux.1 i = 0 ∨ ux.1 i = 1) ∧
       (∀ i, P.real {ω' | ux.1 i * G.genMin i ≤ G.recourseDispatch ux.2 (ω ω') i} ≥ 1 - εx ∧
         P.real {ω' | G.recourseDispatch ux.2 (ω ω') i ≤ ux.1 i * G.genMax i} ≥ 1 - εx) ∧
-      (∀ ω', ∑ i, G.recourseDispatch ux.2 (ω ω') i - ∑ i, (lHat i - ω ω' i) = 0) := Iff.rfl
+      (∀ ω', ∑ i, G.recourseDispatch ux.2 (ω ω') i - ∑ i, (lHat i - ω ω' i) = 0) := by rfl
 
 /-- Reduced feasible set for chance-constrained UC enforcing line flow chance constraints on `S`. -/
 def ccReducedFeasible {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
@@ -1055,7 +1058,7 @@ theorem ccReducedFeasible_def {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
       P.real {ω' | -G.flowLimit j ≤
         G.lineFlow (G.recourseDispatch ux.2 (ω ω')) (lHat - ω ω') j} ≥ 1 - εf ∧
       P.real {ω' | G.lineFlow (G.recourseDispatch ux.2 (ω ω')) (lHat - ω ω') j ≤
-        G.flowLimit j} ≥ 1 - εf} := rfl
+        G.flowLimit j} ≥ 1 - εf} := by rfl
 
 /-- Definitional membership characterization for `PowerGrid.ccReducedFeasible`. -/
 @[simp, grind =]
@@ -1067,7 +1070,7 @@ theorem mem_ccReducedFeasible_def_iff {Ω : Type*} [MeasurableSpace Ω] {P : Mea
         P.real {ω' | -G.flowLimit j ≤
           G.lineFlow (G.recourseDispatch ux.2 (ω ω')) (lHat - ω ω') j} ≥ 1 - εf ∧
         P.real {ω' | G.lineFlow (G.recourseDispatch ux.2 (ω ω')) (lHat - ω ω') j ≤
-          G.flowLimit j} ≥ 1 - εf := Iff.rfl
+          G.flowLimit j} ≥ 1 - εf := by rfl
 
 /-- Enlarging the retained line set shrinks `PowerGrid.ccReducedFeasible`. -/
 theorem ccReducedFeasible_antitone {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
@@ -1084,7 +1087,7 @@ def ccFeasible {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
 /-- Definitional expansion of `PowerGrid.ccFeasible`. -/
 theorem ccFeasible_def {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (ω : Ω → EuclideanSpace ℝ (Fin N)) (lHat : Fin N → ℝ) (εx εf : ℝ) :
-    G.ccFeasible P ω lHat εx εf = G.ccReducedFeasible P ω lHat εx εf Finset.univ := rfl
+    G.ccFeasible P ω lHat εx εf = G.ccReducedFeasible P ω lHat εx εf Finset.univ := by rfl
 
 /-- Membership characterization for `PowerGrid.ccFeasible`. -/
 @[simp, grind =]
@@ -1105,7 +1108,7 @@ noncomputable def ccExpectedCost {Ω : Type*} [MeasurableSpace Ω] (P : Measure 
 /-- Definitional expansion of `PowerGrid.ccExpectedCost`. -/
 theorem ccExpectedCost_def {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (ω : Ω → EuclideanSpace ℝ (Fin N)) (x : Fin N → ℝ) :
-    G.ccExpectedCost P ω x = ∑ i, ∫ ω', G.cost i * G.recourseDispatch x (ω ω') i ∂P := rfl
+    G.ccExpectedCost P ω x = ∑ i, ∫ ω', G.cost i * G.recourseDispatch x (ω ω') i ∂P := by rfl
 
 /-- Predicate asserting that `ux` minimizes `ccExpectedCost` over `ccFeasible`. -/
 def IsCCOptimal {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
@@ -1120,7 +1123,7 @@ theorem IsCCOptimal_def {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (ux : (Fin N → ℝ) × (Fin N → ℝ)) :
     G.IsCCOptimal P ω lHat εx εf ux ↔ ux ∈ G.ccFeasible P ω lHat εx εf ∧
       ∀ ux' ∈ G.ccFeasible P ω lHat εx εf,
-        G.ccExpectedCost P ω ux.2 ≤ G.ccExpectedCost P ω ux'.2 := Iff.rfl
+        G.ccExpectedCost P ω ux.2 ≤ G.ccExpectedCost P ω ux'.2 := by rfl
 
 /-- Optimal objective value of chance-constrained UC. -/
 noncomputable def ccOptVal {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
@@ -1131,7 +1134,7 @@ noncomputable def ccOptVal {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
 theorem ccOptVal_def {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (ω : Ω → EuclideanSpace ℝ (Fin N)) (lHat : Fin N → ℝ) (εx εf : ℝ) :
     G.ccOptVal P ω lHat εx εf =
-      sInf ((fun ux ↦ G.ccExpectedCost P ω ux.2) '' G.ccFeasible P ω lHat εx εf) := rfl
+      sInf ((fun ux ↦ G.ccExpectedCost P ω ux.2) '' G.ccFeasible P ω lHat εx εf) := by rfl
 
 /-- Under centered Gaussian forecast errors, the expected generation cost equals the nominal
 linear generation cost `∑ i, G.cost i * x i`. -/
@@ -1291,7 +1294,7 @@ section TwoBusBenchmark
 
 /-- Two-bus, one-line benchmark power grid from Figure 1 (`c = [5, 2]`, `xMax = [8, 8]`,
 `fMax = 3`, `α = [1/2, 1/2]`). -/
-noncomputable def twoBusGrid : PowerGrid 2 1 where
+@[expose] noncomputable def twoBusGrid : PowerGrid 2 1 where
   cost := ![5, 2]
   genMin := ![0, 0]
   genMax := ![8, 8]
@@ -1320,13 +1323,13 @@ instance : IsPowerGrid twoBusGrid where
     norm_num [Fin.sum_univ_two]
 
 /-- Nominal forecasted net demand vector `![5, 5]` on the two-bus network. -/
-def twoBusForecast : Fin 2 → ℝ := ![5, 5]
+@[expose] def twoBusForecast : Fin 2 → ℝ := ![5, 5]
 
 /-- Box uncertainty lower scaling vector `![2 / 5, 2 / 5]` yielding lower load bound `2`. -/
-noncomputable def twoBusBetaLo : Fin 2 → ℝ := ![2 / 5, 2 / 5]
+@[expose] noncomputable def twoBusBetaLo : Fin 2 → ℝ := ![2 / 5, 2 / 5]
 
 /-- Box uncertainty upper scaling vector `![8 / 5, 8 / 5]` yielding upper load bound `8`. -/
-noncomputable def twoBusBetaHi : Fin 2 → ℝ := ![8 / 5, 8 / 5]
+@[expose] noncomputable def twoBusBetaHi : Fin 2 → ℝ := ![8 / 5, 8 / 5]
 
 /-- **Deterministic Two-Bus Benchmark Witness**: on `twoBusGrid` with forecasted net demand
 `![5, 5]`, commitment `![1, 1]` and dispatch `![2, 8]` is globally optimal for single-step

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marcin Łoś, Tomasz Służalec, Paweł Maczuga,
    Askold Vilkha, Carlos Uriarte, Maciej Paszyński, "Collocation-based Robust Variational
-   Physics-Informed Neural Networks (CRVPINN)", arXiv:2401.02300 (v1),
+   Physics-Informed Neural Networks (CRVPINN)", arXiv:2401.02300 (v3),
    https://arxiv.org/abs/2401.02300. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Tactic
 # Analytical Model PDE Solutions and Boundary Shifts (Section 3)
 
 This module formalizes the exact analytical PDE verifications and boundary-shift constructions
-from Sections 3.1–3.5 of `arXiv:2401.02300v1`:
+from Sections 3.1–3.5 of `arXiv:2401.02300v3`:
 - Section 3.1 (`sec:PINN2D1`): 2D Poisson/Laplace problem with `sin(2π x₁) sin(2π x₂)` solution;
 - Section 3.2 (`sec:PINN2D2`): 2D Poisson/Laplace problem with exponential-trigonometric
   manufactured solution `-exp(π(x₁ - 2 x₂)) sin(2π x₁) sin(π x₂)`;

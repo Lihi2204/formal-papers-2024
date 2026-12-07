@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maurizio Ceseri, Roberto Natalini, Mario
    Pezzella, "An Integro-Differential Model of Cadmium Yellow Photodegradation",
-   arXiv:2411.06997v2, https://arxiv.org/abs/2411.06997v2, DOI: https://doi.org/10.1137/24m1709704.
+   arXiv:2411.06997v1, https://arxiv.org/abs/2411.06997v1, DOI: https://doi.org/10.1137/24m1709704.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -74,31 +74,29 @@ Mario Pezzella, *An Integro-differential Model of Cadmium Yellow Photodegradatio
 
 ## Source correspondence
 
-- Section 1 (`lines 128–136`) and Table 2 (`\label{tab:Parameters_Base_Case}`, `lines 329–354`):
-  supra-band-gap condition $E_M = h c / \lambda_M > E_{\mathrm{bg}}$ ($E_{\mathrm{bg}} = 2.42$,
+- Section 1 (`lines 128–136`) and Table 2 (`lines 329–354`): supra-band-gap condition
+  $E_M = h c / \lambda_M > E_{\mathrm{bg}}$ ($E_{\mathrm{bg}} = 2.42$,
   $h = 4.13567 \cdot 10^{-15}$, $c = 2.99792 \cdot 10^{17}$, $\lambda_M \approx 512.331$, and
   simulation cutoff $\lambda_M = 512$).
-- Section 2 (`\label{sec:M_Model}`, `lines 143–179`) and Section 3 (`line 226`):
-  `\eqref{eq:PDS_Chem}` (`IsPDSSolution`), Beer–Lambert law (`beerLambertAbsorbance`,
-  `dimIntensity`), Eilers–Peeters (`eilersPeeters`), `\eqref{eq:5}` (`IsDimSolution`,
-  `IsDimSolutionLiteral`).
-- Subsection 2.1 (`\label{subsec:Adim_Model}`, `lines 181–215`): `\eqref{eqref:parametri_ADIM}`,
-  `\eqref{eq:transformations}`–`\eqref{eqref:funzioni_ADIM}`, and
-  `\eqref{eq:Continuous_model:ADIM}`–`\eqref{eq:Adimensional_I}` (`adimIntensity`,
-  `IsContinuousSolution`, `isDimSolution_iff_isContinuousSolution_adimConc`).
+- Section 2 (`lines 143–179`) and Section 3 (`line 226`): Equation (2.2) (`IsPDSSolution`),
+  Beer–Lambert law (`beerLambertAbsorbance`, `dimIntensity`), Eilers–Peeters (`eilersPeeters`),
+  and Equation (2.3) (`IsDimSolution`, `IsDimSolutionLiteral`).
+- Subsection 2.1 (`lines 181–215`): Equation (2.4), Equations (2.5)–(2.6), and Equations
+  (2.7)–(2.8) (`adimIntensity`, `IsContinuousSolution`,
+  `isDimSolution_iff_isContinuousSolution_adimConc`).
 
 ## Formalization notes
 
-- **Dimensional-to-dimensionless Beer–Lambert rescaling (Equation (2.2), line 172, and $\lambda_0$
-  notation in Equation (2.5), lines 197–199)**: Equation (2.2) (`line 172`) inserts $\mu$ inside
+- **Dimensional-to-dimensionless Beer–Lambert rescaling (Equation (2.3), line 172, and $\lambda_0$
+  notation in Equation (2.6), lines 197–199)**: Equation (2.3) (`line 172`) inserts $\mu$ inside
   the dimensional exponential before $\mu = L c^{\mathrm{ref}} \varepsilon_g^{\mathrm{ref}}$ is
-  defined in Equation (2.3) (`line 187`), rescaling literally to $\mu^2$
+  defined in Equation (2.4) (`line 187`), rescaling literally to $\mu^2$
   (`dimIntensityLiteral_eq_adimIntensity`, `isDimSolutionLiteral_iff_isContinuousSolution_adimConc`)
   instead of $\mu$ (`dimIntensity_eq_adimIntensity`,
-  `isDimSolution_iff_isContinuousSolution_adimConc`). Also Equation (2.5)
-  (`lines 197–199`) writes $\lambda_0$ for $\lambda_m$ from Equation (2.4).
+  `isDimSolution_iff_isContinuousSolution_adimConc`). Also Equation (2.6)
+  (`lines 197–199`) writes $\lambda_0$ for $\lambda_m$ from Equation (2.5).
 -/
-@[expose] public section
+public section
 open Set MeasureTheory intervalIntegral
 namespace Papers.arxiv_2411_06997
 noncomputable section
@@ -109,7 +107,7 @@ noncomputable section
 wavelength `wavelength`. -/
 def photonEnergy (h_planck c_light wavelength : ℝ) : ℝ := h_planck * c_light / wavelength
 theorem photonEnergy_def (h_planck c_light wavelength : ℝ) :
-    photonEnergy h_planck c_light wavelength = h_planck * c_light / wavelength := rfl
+    photonEnergy h_planck c_light wavelength = h_planck * c_light / wavelength := by rfl
 
 /-- Photon energy is strictly positive for positive `h_planck`, `c_light`, and `wavelength`. -/
 theorem photonEnergy_pos {h_planck c_light wavelength : ℝ}
@@ -151,7 +149,7 @@ theorem bandGap_lt_photonEnergy_512 : 2.42 < photonEnergy 4.13567e-15 2.99792e17
 
 /-- The Eilers–Peeters rational light response function $F(x) = 2x / (x^2 + 1)$. -/
 def eilersPeeters (x : ℝ) : ℝ := 2 * x / (x ^ 2 + 1)
-theorem eilersPeeters_def (x : ℝ) : eilersPeeters x = 2 * x / (x ^ 2 + 1) := rfl
+theorem eilersPeeters_def (x : ℝ) : eilersPeeters x = 2 * x / (x ^ 2 + 1) := by rfl
 @[simp, grind =] theorem eilersPeeters_zero : eilersPeeters 0 = 0 := by norm_num [eilersPeeters_def]
 @[simp, grind =] theorem eilersPeeters_one : eilersPeeters 1 = 1 := by norm_num [eilersPeeters_def]
 
@@ -276,7 +274,7 @@ theorem strictAntiOn_eilersPeeters_Ici : StrictAntiOn eilersPeeters (Ici 1) := b
 /-- Principal-branch right inverse $F^{-1}(y) = y / (1 + \sqrt{1 - y^2})$ of `eilersPeeters`. -/
 def eilersPeetersInv (y : ℝ) : ℝ := y / (1 + Real.sqrt (1 - y ^ 2))
 theorem eilersPeetersInv_def (y : ℝ) :
-    eilersPeetersInv y = y / (1 + Real.sqrt (1 - y ^ 2)) := rfl
+    eilersPeetersInv y = y / (1 + Real.sqrt (1 - y ^ 2)) := by rfl
 @[simp, grind =] theorem eilersPeetersInv_zero : eilersPeetersInv 0 = 0 := by
   simp [eilersPeetersInv_def]
 @[simp, grind =] theorem eilersPeetersInv_one : eilersPeetersInv 1 = 1 := by
@@ -388,7 +386,7 @@ theorem exists_not_isPDSSolution_nonconserving :
 def beerLambertAbsorbance (ε_c ε_g : ℝ → ℝ) (lam c_val g_val : ℝ) : ℝ :=
   ε_c lam * c_val + ε_g lam * g_val
 theorem beerLambertAbsorbance_def (ε_c ε_g : ℝ → ℝ) (lam c_val g_val : ℝ) :
-    beerLambertAbsorbance ε_c ε_g lam c_val g_val = ε_c lam * c_val + ε_g lam * g_val := rfl
+    beerLambertAbsorbance ε_c ε_g lam c_val g_val = ε_c lam * c_val + ε_g lam * g_val := by rfl
 
 /-- Eliminating $g = c_0 - c$ rewrites local Beer–Lambert absorbance in terms of $c$ and $c_0$. -/
 theorem beerLambertAbsorbance_eq_eliminated {ε_c ε_g : ℝ → ℝ} {lam c_val g_val c₀_val : ℝ}
@@ -419,7 +417,7 @@ def dimIntensity (I_ref : ℝ) (I₀ ε_c ε_g : ℝ → ℝ) (lam m C₀_z : �
   (I₀ lam / I_ref) * Real.exp (-((ε_c lam - ε_g lam) * m + ε_g lam * C₀_z))
 theorem dimIntensity_def (I_ref : ℝ) (I₀ ε_c ε_g : ℝ → ℝ) (lam m C₀_z : ℝ) :
     dimIntensity I_ref I₀ ε_c ε_g lam m C₀_z =
-      (I₀ lam / I_ref) * Real.exp (-((ε_c lam - ε_g lam) * m + ε_g lam * C₀_z)) := rfl
+      (I₀ lam / I_ref) * Real.exp (-((ε_c lam - ε_g lam) * m + ε_g lam * C₀_z)) := by rfl
 
 /-- `dimIntensity` is nonnegative whenever $0 \le I_{\mathrm{ref}}$ and $0 \le I_0(\lambda)$. -/
 theorem dimIntensity_nonneg {I_ref : ℝ} {I₀ ε_c ε_g : ℝ → ℝ} {lam m C₀_z : ℝ}
@@ -436,7 +434,7 @@ def dimIntensityLiteral (μ I_ref : ℝ) (I₀ ε_c ε_g : ℝ → ℝ) (lam m C
   (I₀ lam / I_ref) * Real.exp (-μ * ((ε_c lam - ε_g lam) * m + ε_g lam * C₀_z))
 theorem dimIntensityLiteral_def (μ I_ref : ℝ) (I₀ ε_c ε_g : ℝ → ℝ) (lam m C₀_z : ℝ) :
     dimIntensityLiteral μ I_ref I₀ ε_c ε_g lam m C₀_z =
-      (I₀ lam / I_ref) * Real.exp (-μ * ((ε_c lam - ε_g lam) * m + ε_g lam * C₀_z)) := rfl
+      (I₀ lam / I_ref) * Real.exp (-μ * ((ε_c lam - ε_g lam) * m + ε_g lam * C₀_z)) := by rfl
 @[simp, grind =]
 theorem dimIntensityLiteral_one (I_ref : ℝ) (I₀ ε_c ε_g : ℝ → ℝ) (lam m C₀_z : ℝ) :
     dimIntensityLiteral 1 I_ref I₀ ε_c ε_g lam m C₀_z =
@@ -448,7 +446,8 @@ theorem dimIntensityLiteral_one (I_ref : ℝ) (I₀ ε_c ε_g : ℝ → ℝ) (la
 def adimIntensity (μ : ℝ) (I ε_ν ε_g : ℝ → ℝ) (lam z m : ℝ) : ℝ :=
   I lam * Real.exp (-μ * (ε_ν lam * m + z * ε_g lam))
 theorem adimIntensity_def (μ : ℝ) (I ε_ν ε_g : ℝ → ℝ) (lam z m : ℝ) :
-    adimIntensity μ I ε_ν ε_g lam z m = I lam * Real.exp (-μ * (ε_ν lam * m + z * ε_g lam)) := rfl
+    adimIntensity μ I ε_ν ε_g lam z m =
+      I lam * Real.exp (-μ * (ε_ν lam * m + z * ε_g lam)) := by rfl
 @[simp, grind =] theorem adimIntensity_zero_mu (I ε_ν ε_g : ℝ → ℝ) (lam z m : ℝ) :
     adimIntensity 0 I ε_ν ε_g lam z m = I lam := by simp [adimIntensity_def]
 @[simp, grind =] theorem adimIntensity_zero_depth (μ : ℝ) (I ε_ν ε_g : ℝ → ℝ) (lam : ℝ) :
@@ -465,7 +464,7 @@ theorem adimIntensity_pos {μ : ℝ} {I ε_ν ε_g : ℝ → ℝ} {lam z m : ℝ
 /-- Dimensionless absorptivity ratio $\nu = \varepsilon_c^{\mathrm{ref}} /
 \varepsilon_g^{\mathrm{ref}}$. -/
 def adimNu (ε_c_ref ε_g_ref : ℝ) : ℝ := ε_c_ref / ε_g_ref
-theorem adimNu_def (ε_c_ref ε_g_ref : ℝ) : adimNu ε_c_ref ε_g_ref = ε_c_ref / ε_g_ref := rfl
+theorem adimNu_def (ε_c_ref ε_g_ref : ℝ) : adimNu ε_c_ref ε_g_ref = ε_c_ref / ε_g_ref := by rfl
 
 /-- `adimNu` is strictly positive for positive reference molar absorptivities. -/
 theorem adimNu_pos {ε_c_ref ε_g_ref : ℝ} (hε_c : 0 < ε_c_ref) (hε_g : 0 < ε_g_ref) :
@@ -474,7 +473,7 @@ theorem adimNu_pos {ε_c_ref ε_g_ref : ℝ} (hε_c : 0 < ε_c_ref) (hε_g : 0 <
 /-- Dimensionless optical attenuation number $\mu = L c^{\mathrm{ref}}
 \varepsilon_g^{\mathrm{ref}}$. -/
 def adimMu (L c_ref ε_g_ref : ℝ) : ℝ := L * c_ref * ε_g_ref
-theorem adimMu_def (L c_ref ε_g_ref : ℝ) : adimMu L c_ref ε_g_ref = L * c_ref * ε_g_ref := rfl
+theorem adimMu_def (L c_ref ε_g_ref : ℝ) : adimMu L c_ref ε_g_ref = L * c_ref * ε_g_ref := by rfl
 
 /-- `adimMu` is strictly positive for positive `L`, `c_ref`, and `ε_g_ref`. -/
 theorem adimMu_pos {L c_ref ε_g_ref : ℝ} (hL : 0 < L) (hc : 0 < c_ref) (hε_g : 0 < ε_g_ref) :
@@ -486,7 +485,7 @@ def adimXi (lam_m lam_M w_ref T_max A E_a R_gas temp : ℝ) : ℝ :=
   (lam_M - lam_m) * w_ref * T_max * A * Real.exp (-E_a / (R_gas * temp))
 theorem adimXi_def (lam_m lam_M w_ref T_max A E_a R_gas temp : ℝ) :
     adimXi lam_m lam_M w_ref T_max A E_a R_gas temp =
-      (lam_M - lam_m) * w_ref * T_max * A * Real.exp (-E_a / (R_gas * temp)) := rfl
+      (lam_M - lam_m) * w_ref * T_max * A * Real.exp (-E_a / (R_gas * temp)) := by rfl
 
 /-- `adimXi` is strictly positive when $\lambda_m < \lambda_M$, $w^{\mathrm{ref}} > 0$,
 $T_{\max} > 0$, and $A > 0$. -/
@@ -499,14 +498,14 @@ theorem adimXi_pos {lam_m lam_M w_ref T_max A E_a R_gas temp : ℝ}
 c(\tilde{z} L, \tilde{t} T_{\max}) / c^{\mathrm{ref}}$. -/
 def adimConc (L T_max c_ref : ℝ) (c : ℝ → ℝ → ℝ) (z t : ℝ) : ℝ := c (z * L) (t * T_max) / c_ref
 theorem adimConc_def (L T_max c_ref : ℝ) (c : ℝ → ℝ → ℝ) (z t : ℝ) :
-    adimConc L T_max c_ref c z t = c (z * L) (t * T_max) / c_ref := rfl
+    adimConc L T_max c_ref c z t = c (z * L) (t * T_max) / c_ref := by rfl
 
 /-- Inverse dimensional concentration $c(z, t) = c^{\mathrm{ref}} \tilde{c}(z / L, t / T_{\max})$.
 -/
 def dimConc (L T_max c_ref : ℝ) (c_tilde : ℝ → ℝ → ℝ) (z t : ℝ) : ℝ :=
   c_ref * c_tilde (z / L) (t / T_max)
 theorem dimConc_def (L T_max c_ref : ℝ) (c_tilde : ℝ → ℝ → ℝ) (z t : ℝ) :
-    dimConc L T_max c_ref c_tilde z t = c_ref * c_tilde (z / L) (t / T_max) := rfl
+    dimConc L T_max c_ref c_tilde z t = c_ref * c_tilde (z / L) (t / T_max) := by rfl
 
 /-- `adimConc` is a left inverse to `dimConc` for nonzero `L`, `T_max`, and `c_ref`. -/
 theorem adimConc_dimConc {L T_max c_ref : ℝ} (hL : L ≠ 0) (hT : T_max ≠ 0) (hc_ref : c_ref ≠ 0)
@@ -523,14 +522,14 @@ theorem dimConc_adimConc {L T_max c_ref : ℝ} (hL : L ≠ 0) (hT : T_max ≠ 0)
 /-- Dimensionless humidity profile $\tilde{w}(\tilde{z}) = w(\tilde{z} L) / w^{\mathrm{ref}}$. -/
 def adimWater (L w_ref : ℝ) (w : ℝ → ℝ) (z : ℝ) : ℝ := w (z * L) / w_ref
 theorem adimWater_def (L w_ref : ℝ) (w : ℝ → ℝ) (z : ℝ) :
-    adimWater L w_ref w z = w (z * L) / w_ref := rfl
+    adimWater L w_ref w z = w (z * L) / w_ref := by rfl
 
 /-- Dimensionless surface irradiance $\tilde{I}(\tilde{\lambda}) =
 I_0(\lambda_m + \tilde{\lambda} (\lambda_M - \lambda_m)) / I_{\mathrm{ref}}$. -/
 def adimIrradiance (lam_m lam_M I_ref : ℝ) (I₀ : ℝ → ℝ) (lam : ℝ) : ℝ :=
   I₀ (lam_m + lam * (lam_M - lam_m)) / I_ref
 theorem adimIrradiance_def (lam_m lam_M I_ref : ℝ) (I₀ : ℝ → ℝ) (lam : ℝ) :
-    adimIrradiance lam_m lam_M I_ref I₀ lam = I₀ (lam_m + lam * (lam_M - lam_m)) / I_ref := rfl
+    adimIrradiance lam_m lam_M I_ref I₀ lam = I₀ (lam_m + lam * (lam_M - lam_m)) / I_ref := by rfl
 
 /-- Dimensionless cadmium sulfate absorptivity $\tilde{\varepsilon}_g(\tilde{\lambda}) =
 \varepsilon_g(\lambda_m + \tilde{\lambda} (\lambda_M - \lambda_m)) / \varepsilon_g^{\mathrm{ref}}$.
@@ -539,7 +538,7 @@ def adimAbsorpG (lam_m lam_M ε_g_ref : ℝ) (ε_g : ℝ → ℝ) (lam : ℝ) : 
   ε_g (lam_m + lam * (lam_M - lam_m)) / ε_g_ref
 theorem adimAbsorpG_def (lam_m lam_M ε_g_ref : ℝ) (ε_g : ℝ → ℝ) (lam : ℝ) :
     adimAbsorpG lam_m lam_M ε_g_ref ε_g lam =
-      ε_g (lam_m + lam * (lam_M - lam_m)) / ε_g_ref := rfl
+      ε_g (lam_m + lam * (lam_M - lam_m)) / ε_g_ref := by rfl
 
 /-- Dimensionless cadmium sulfide absorptivity $\tilde{\varepsilon}_c(\tilde{\lambda}) =
 \varepsilon_c(\lambda_m + \tilde{\lambda} (\lambda_M - \lambda_m)) / \varepsilon_c^{\mathrm{ref}}$.
@@ -548,14 +547,14 @@ def adimAbsorpC (lam_m lam_M ε_c_ref : ℝ) (ε_c : ℝ → ℝ) (lam : ℝ) : 
   ε_c (lam_m + lam * (lam_M - lam_m)) / ε_c_ref
 theorem adimAbsorpC_def (lam_m lam_M ε_c_ref : ℝ) (ε_c : ℝ → ℝ) (lam : ℝ) :
     adimAbsorpC lam_m lam_M ε_c_ref ε_c lam =
-      ε_c (lam_m + lam * (lam_M - lam_m)) / ε_c_ref := rfl
+      ε_c (lam_m + lam * (lam_M - lam_m)) / ε_c_ref := by rfl
 
 /-- Dimensionless weighted absorptivity difference $\tilde{\varepsilon}_\nu(\tilde{\lambda}) =
 \nu \tilde{\varepsilon}_c(\tilde{\lambda}) - \tilde{\varepsilon}_g(\tilde{\lambda})$. -/
 def adimAbsorpDiff (ν : ℝ) (ε_c_tilde ε_g_tilde : ℝ → ℝ) (lam : ℝ) : ℝ :=
   ν * ε_c_tilde lam - ε_g_tilde lam
 theorem adimAbsorpDiff_def (ν : ℝ) (ε_c_tilde ε_g_tilde : ℝ → ℝ) (lam : ℝ) :
-    adimAbsorpDiff ν ε_c_tilde ε_g_tilde lam = ν * ε_c_tilde lam - ε_g_tilde lam := rfl
+    adimAbsorpDiff ν ε_c_tilde ε_g_tilde lam = ν * ε_c_tilde lam - ε_g_tilde lam := by rfl
 
 /-- Literal Beer–Lambert rescaling identity: inserting a factor `μ` inside `dimIntensityLiteral`
 produces `μ * adimMu L c_ref ε_g_ref` in `adimIntensity` (in particular yielding

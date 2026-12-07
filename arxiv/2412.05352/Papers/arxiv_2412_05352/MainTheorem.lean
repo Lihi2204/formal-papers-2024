@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuping Gao, Songling Shan, Guanghui Wang,
    "Vertex‐Distinguishing and Sum‐Distinguishing Edge Coloring of Regular Graphs",
-   arXiv:2412.05352v1, https://arxiv.org/abs/2412.05352, DOI: https://doi.org/10.1002/jgt.70049.
+   arXiv:2412.05352v2, https://arxiv.org/abs/2412.05352, DOI: https://doi.org/10.1002/jgt.70049.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Papers.arxiv_2412_05352.RecoloringSD
 # Vertex-Distinguishing and Sum-Distinguishing Edge Coloring of Dense Regular Graphs
 
 This module assembles the unified six-step proof of Theorem 1.2 (`\label{thm}`) of Gao, Shan, and
-Wang (`arXiv:2412.05352v1`) under standard Lean axioms, together with the paper's cited complete-
+Wang (`arXiv:2412.05352v2`) under standard Lean axioms, together with the paper's cited complete-
 graph benchmark (`\label{prop2}`), bipartite chromatic-index interface (`\label{konig}`),
 confirmation of the Burris–Schelp conjecture (`\label{conj1-3}`) on the dense even-order regular
 graphs of Theorem 1.2(i), and an intended-domain non-complete regular graph witness (`G ≠ ⊤`)

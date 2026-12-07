@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhengtang Tan, Shouchuan Zhang,
-   "Classification of quasi-affine Generalized Dynkin Diagrams with Rank $3$ and Rank $2$",
+   "Classification of quasi-affine Generalized Dynkin Diagrams with Rank 3 and Rank 2",
    arXiv:2406.12867 (v1), https://arxiv.org/abs/2406.12867. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -16,26 +16,25 @@ public import Papers.arxiv_2406_12867.Part3_Appendix
 import Mathlib.Tactic.Group
 
 /-!
-# Section 3 & Section 4: Rank-2 Quasi-Affine GDDs and Appendix (`arXiv:2406.12867`)
+# Section 4 & Section 5: Rank-2 Quasi-Affine GDDs and Appendix (`arXiv:2406.12867`)
 
-Completes the formalization of Section 3 (`Quasi-affine Nichols (Lie braided) Algebras with
-Rank $2$`, `main.tex` L166841–167786) and re-exports Section 4 (`Appendix: Omitting one vertex in
-GDDs with rank 3`, `main.tex` L167787–167858, proved in `Part3_Appendix.lean`) of Tan and Zhang
-(`arXiv:2406.12867v1`):
+Completes the formalization of Section 4 (`Quasi-affine Nichols (Lie braided) Algebras with
+Rank 2`) and re-exports Section 5 (`Appendix: Omitting one vertex in GDDs with rank 3`, proved in
+`Part3_Appendix.lean`) of Tan and Zhang (`arXiv:2406.12867v1`):
 
-1. **Sporadic order set `Ω` (`SporadicOrderOmega`, `main.tex` L166879–166881)**: exact realization
+1. **Sporadic order set `Ω` (`SporadicOrderOmega`)**: exact realization
    as the set of order triples of the 30 sporadic Table 1 diagrams over `CyclotomicField 2520 ℚ`.
-2. **Proposition 3.1 (`\label{3.1}`, `main.tex` L166885–166889)**: unconditional literal disproof at
+2. **Proposition 4.1**: unconditional literal disproof at
    `vertexLabel = 1` (`prop_3_1_literal_disproof`), sharp repaired GDD equivalence under
    `D.vertexLabel 0 ≠ 1 ∧ D.vertexLabel 1 ≠ 1`
    (`prop_3_1_isQuasiAffineGDD_iff_not_isArithmeticGDD`), non-vacuity witness
    (`prop_3_1_nonvacuity_witness`), and companion Nichols / braided Lie algebra finiteness
    equivalence (`prop_3_1_nichols_and_lie_iff`).
-3. **Lemma 3.2 (`\label{3.2}`, `main.tex` L166891–166895)**: unconditional disproof without
-   Section 0 standing hypotheses (`lemma_3_2_literal_without_standing_disproof`) and sharp repaired
+3. **Lemma 4.2**: unconditional disproof without
+   Section 1 standing hypotheses (`lemma_3_2_literal_without_standing_disproof`) and sharp repaired
    equivalence (`lemma_3_2_isQuasiAffineGDD_of_two_simpleChain_failures`).
-4. **Theorem 3.3 (`\label{Mainrank2}`, `main.tex` L166898–167776) and Remark (`L167783–167785`)**:
-   - Three unconditional disproofs under standard Lean axioms (`0` megatheorems) for the literal
+4. **Theorem 4.3 and Remark**:
+   - Three unconditional disproofs under standard Lean axioms alone for the literal
      typographical/omission discrepancies in `(i)(3)`, `(i)` (`Ω` collisions with Classical Types 2
      and 7), and `(iii)` (omitted `q₂₂ = -1` chambers):
      `theorem_3_3_i_3_printed_exponent_disproof`,
@@ -66,7 +65,7 @@ private lemma neg_one_ne_one_unit {K : Type*} [Field K] [CharZero K] :
   have hv : (-1 : K) = 1 := by simpa using congrArg Units.val h
   norm_num at hv
 
-/-! ### 1. Exact realization of the sporadic order set `Ω` (`main.tex` L166879–166881) -/
+/-! ### 1. Exact realization of the sporadic order set `Ω` (Section 4) -/
 
 private lemma exists_primRoot_cyclotomicField (n : ℕ) [NeZero n] :
     ∃ ζ : (CyclotomicField n ℚ)ˣ, IsPrimRoot n ζ := by
@@ -76,7 +75,7 @@ private lemma exists_primRoot_cyclotomicField (n : ℕ) [NeZero n] :
   exact ⟨Units.mk0 z (hz.ne_zero (NeZero.ne n)), isPrimRoot_iff.mpr hz⟩
 
 /-- Every Table 1 GDD not in Classical Types 1–7, Row 6, or Row 11 belongs to the sporadic rows
-8–10, 12–17 (`main.tex` L166879–166881), and therefore has `gddOrder2 D ∈ SporadicOrderOmega`. -/
+8–10, 12–17 (Section 4), and therefore has `gddOrder2 D ∈ SporadicOrderOmega`. -/
 theorem mem_sporadicOrderOmega_of_tableA1_not_classical_row6_row11
     {K : Type*} [Field K] [CharZero K] {D : GDD 2 K}
     (htab : IsRankTwoTableA1GDD D) (hncl : ¬ IsClassicalType1To7GDD D)
@@ -89,9 +88,9 @@ theorem mem_sporadicOrderOmega_of_tableA1_not_classical_row6_row11
   · exact absurd (isRow11GDD1_iff.mpr h11) hn11
   · exact ⟨hsp, mem_sporadicOrderOmega_of_isTableA1SporadicRow hsp⟩
 
-/-- Exact set equality realizing `SporadicOrderOmega` (`Ω` in `main.tex` L166879–166881) as the set
+/-- Exact set equality realizing `SporadicOrderOmega` (`Ω` in Section 4) as the set
 of order triples `gddOrder2 D` of the sporadic Table 1 diagrams over `CyclotomicField 2520 ℚ`
-(proved under standard Lean axioms alone, `0` megatheorems). -/
+(proved under standard Lean axioms alone). -/
 theorem sporadicOrderOmega_eq_setOf_isTableA1SporadicRow :
     SporadicOrderOmega =
       { t | ∃ D : GDD 2 (CyclotomicField 2520 ℚ),
@@ -236,10 +235,10 @@ theorem sporadicOrderOmega_eq_setOf_isTableA1SporadicRow :
   · rintro ⟨D, hsp, rfl⟩
     exact mem_sporadicOrderOmega_of_isTableA1SporadicRow hsp
 
-/-! ### 2. Proposition 3.1 (`\label{3.1}`, `main.tex` L166885–166889) -/
+/-! ### 2. Proposition 4.1 (Section 4) -/
 
-/-- **Unconditional Disproof of Literal Proposition 3.1 without `vertexLabel ≠ 1`**
-(`main.tex` L166885–166889, standard Lean axioms, `0` megatheorems): without Section 0's standing
+/-- **Unconditional Disproof of Literal Proposition 4.1 without `vertexLabel ≠ 1`**
+(Section 4, standard Lean axioms alone): without Section 1's standing
 hypothesis `q_{ii} ≠ 1` (`main.tex` L183), the connected rank-2 diagram `[1] —(2)— [2]` over `ℚ`
 is not arithmetic yet is not quasi-affine (omitting vertex `1` leaves `[1]`, which is not
 arithmetic). -/
@@ -259,10 +258,10 @@ theorem prop_3_1_literal_disproof :
     exact sampleQuasiAffineAndArithmetic_fin2.2.2
   exact ⟨fun hall ↦ hnqa ((hall D hconn).mpr hnarith), D, hconn, hnarith, hnqa⟩
 
-/-- **Proposition 3.1 (`\label{3.1}`, `main.tex` L166885–166889, sharp repaired form)**: for a
+/-- **Proposition 4.1 (Section 4, sharp repaired form)**: for a
 connected rank-2 generalized Dynkin diagram `D : GDD 2 K` over any field `K` satisfying the
-Section 0 standing hypothesis `D.vertexLabel 0 ≠ 1` and `D.vertexLabel 1 ≠ 1` (`main.tex` L183),
-`D` is quasi-affine if and only if `D` is not arithmetic (`0` megatheorems). -/
+Section 1 standing hypothesis `D.vertexLabel 0 ≠ 1` and `D.vertexLabel 1 ≠ 1` (`main.tex` L183),
+`D` is quasi-affine if and only if `D` is not arithmetic (standard Lean axioms alone). -/
 theorem prop_3_1_isQuasiAffineGDD_iff_not_isArithmeticGDD {K : Type*} [Field K] {D : GDD 2 K}
     (hconn : D.IsConnected) (hv0 : D.vertexLabel 0 ≠ 1) (hv1 : D.vertexLabel 1 ≠ 1) :
     IsQuasiAffineGDD D ↔ ¬ IsArithmeticGDD D := by
@@ -271,7 +270,8 @@ theorem prop_3_1_isQuasiAffineGDD_iff_not_isArithmeticGDD {K : Type*} [Field K] 
   have hi : i = 0 ∨ i = 1 := by fin_cases i <;> simp
   rcases hi with rfl | rfl <;> assumption
 
-/-- Non-vacuity witness for `prop_3_1_isQuasiAffineGDD_iff_not_isArithmeticGDD` (`0` megatheorems):
+/-- Non-vacuity witness for `prop_3_1_isQuasiAffineGDD_iff_not_isArithmeticGDD` (standard Lean
+axioms alone):
 over `ℚ`, `[2] —(2)— [2]` satisfies all hypotheses and is quasi-affine (not arithmetic), whereas
 `[2] —(1/2)— [2]` satisfies all hypotheses and is arithmetic (not quasi-affine). -/
 theorem prop_3_1_nonvacuity_witness :
@@ -292,8 +292,8 @@ theorem prop_3_1_nonvacuity_witness :
   rw [isQuasiAffineGDD_iff, isQuasiAffine_fin2_iff]
   exact fun h ↦ h.2.1 hs.1
 
-/-- Companion Nichols algebra and braided Lie algebra formulation of **Proposition 3.1**
-(`main.tex` L166885–166889, L168–173): for a connected diagonal braiding `q` on `Fin 2` in
+/-- Companion Nichols algebra and braided Lie algebra formulation of **Proposition 4.1**
+(Section 4; `main.tex` L168–173): for a connected diagonal braiding `q` on `Fin 2` in
 characteristic zero with finite-order entries and `q 0 0 ≠ 1`, `q 1 1 ≠ 1`, `q` is quasi-affine
 iff `NicholsAlgebra (valMatrix q)` is infinite-dimensional, and iff
 `nicholsBraidedLieAlgebra (valMatrix q)` is infinite-dimensional. -/
@@ -319,10 +319,10 @@ theorem prop_3_1_nichols_and_lie_iff {K : Type*} [Field K] [CharZero K]
   rw [hqa_iff, hfin_na, hfin_lie]
   exact ⟨Iff.rfl, Iff.rfl⟩
 
-/-! ### 3. Lemma 3.2 (`\label{3.2}`, `main.tex` L166891–166895) -/
+/-! ### 3. Lemma 4.2 (Section 4) -/
 
-/-- **Unconditional Disproof of Literal Lemma 3.2 without Section 0 Standing Hypotheses**
-(`main.tex` L166891–166895, standard Lean axioms, `0` megatheorems):
+/-- **Unconditional Disproof of Literal Lemma 4.2 without Section 1 Standing Hypotheses**
+(Section 4, standard Lean axioms alone):
 1. `[1] —(2)— [2]` over `ℚ` is connected, satisfies `HasTwoSimpleChainFailures`, and is not among
    the five excluded sporadic diagrams, yet is not quasi-affine (`vertexLabel 0 = 1`);
 2. `[2]   [2]` (`mkGDD2 2 1 2`) over `ℚ` has both vertex labels `≠ 1`, satisfies
@@ -357,7 +357,7 @@ theorem lemma_3_2_literal_without_standing_disproof :
   · rw [isQuasiAffineGDD_iff, mkGDD2_eq, isQuasiAffine_mkFin2_iff]
     exact fun h ↦ h.1 rfl
 
-/-- **Lemma 3.2 (`\label{3.2}`, `main.tex` L166891–166895)**: let `D : GDD 2 K` be a connected
+/-- **Lemma 4.2 (Section 4)**: let `D : GDD 2 K` be a connected
 rank-2 generalized Dynkin diagram over a characteristic-zero field `K` with `D.vertexLabel 0 ≠ 1`,
 `D.vertexLabel 1 ≠ 1`, and `HasTwoSimpleChainFailures D`. Then `D` is quasi-affine if and only if
 `D` is not any of the five sporadic diagrams `GDD 1` of Rows 8, 9, 10, 13, 16. -/
@@ -381,11 +381,11 @@ theorem lemma_3_2_isQuasiAffineGDD_of_two_simpleChain_failures
       · exact hn2 h2
       · exact not_hasTwoSimpleChainFailures_of_isOneFailureSporadicGDD h1 htwo
 
-/-! ### 4. Unconditional `#8` disproofs for Theorem 3.3 (`\label{Mainrank2}`) -/
+/-! ### 4. Unconditional disproofs for Theorem 4.3 (Section 4) -/
 
-/-- Universal cyclotomic order evaluation for Disproof 3.3(a) (`main.tex` L167010` vs. `L166994`
-and `L88026`, standard Lean axioms, `0` megatheorems): for any `q ∈ R_{12}`, `-q^2` gives order
-`(3, 12, 2) ≠ (4, 12, 2)`, whereas `-q^3` (`IsRow8GDD4`) gives `(4, 12, 2)`. -/
+/-- Universal cyclotomic order evaluation for the Theorem 4.3 `(i)(3)` exponent disproof
+(Section 4 vs. `main.tex` L88026, standard Lean axioms alone): for any `q ∈ R_{12}`, `-q^2` gives
+order `(3, 12, 2) ≠ (4, 12, 2)`, whereas `-q^3` (`IsRow8GDD4`) gives `(4, 12, 2)`. -/
 theorem theorem_3_3_i_3_printed_exponent_general {K : Type*} [Field K] [CharZero K] {q : Kˣ}
     (hq : IsPrimRoot 12 q) :
     gddOrder2 (mkGDD2 (-q ^ 2) q (-1)) = (3, 12, 2) ∧
@@ -408,8 +408,8 @@ theorem theorem_3_3_i_3_printed_exponent_general {K : Type*} [Field K] [CharZero
   intro heq
   exact absurd (Prod.mk.inj heq).1 (by decide)
 
-/-- **Disproof 3.3(a) (`main.tex` L167010` vs. `L166994` & `L88026`, standard Lean axioms, `0`
-megatheorems)**: unconditional instantiation over `CyclotomicField 12 ℚ` refuting the `(4, 12, 2)`
+/-- **Disproof for Theorem 4.3 `(i)(3)` (Section 4 vs. `main.tex` L88026, standard Lean axioms
+alone)**: unconditional instantiation over `CyclotomicField 12 ℚ` refuting the `(4, 12, 2)`
 order header for the printed `-q^2` diagram and confirming `(4, 12, 2)` for `-q^3`. -/
 theorem theorem_3_3_i_3_printed_exponent_disproof :
     (¬ ∀ q : (CyclotomicField 12 ℚ)ˣ, IsPrimRoot 12 q →
@@ -422,8 +422,8 @@ theorem theorem_3_3_i_3_printed_exponent_disproof :
   have hg := theorem_3_3_i_3_printed_exponent_general hq
   exact ⟨fun hall ↦ hg.2.1 (hall q hq), q, hq, hg⟩
 
-/-- **Disproof 3.3(b) (`main.tex` L166902–167760`, subcase `(17)` `L167458–167485`, standard Lean
-axioms, `0` megatheorems)**: literal Theorem 3.3 `(i)` assumes no classical arithmetic GDD has
+/-- **Disproof for Theorem 4.3 `(i)` (Section 4, subcase `(17)`, standard Lean axioms alone)**:
+literal Theorem 4.3 `(i)` assumes no classical arithmetic GDD has
 order triple in `SporadicOrderOmega`. Over `CyclotomicField 5 ℚ`, for `ζ ∈ R_5`, the classical
 Type 7 simple chain `D = [ζ] —(ζ⁻¹)— [-1]` is connected, has non-`1` vertex labels, has order
 `gddOrder2 D = (5, 5, 2) ∈ SporadicOrderOmega`, and satisfies `¬ IsRow14GDD1 D`, yet `D` is
@@ -493,8 +493,8 @@ theorem theorem_3_3_i_classical_collision_disproof :
   refine ⟨fun hall ↦ hnqa (hall D hc hv0 hv1 hsym hnrow14),
     D, hc, hv0, hv1, hord, hmem, hnrow14, h7, harith, hnqa⟩
 
-/-- **Disproof 3.3(c) (`main.tex` L167767–167770`, standard Lean axioms, `0` megatheorems)**:
-literal Theorem 3.3 `(iii)` requires `q₂₂ * \widetilde{q}_{12} = 1` at the holding vertex,
+/-- **Disproof for Theorem 4.3 `(iii)` (Section 4, standard Lean axioms alone)**:
+literal Theorem 4.3 `(iii)` requires `q₂₂ * \widetilde{q}_{12} = 1` at the holding vertex,
 forgetting the `q₂₂ = -1` factor of the simple-chain condition `(q₂₂ \widetilde{q}_{12} - 1)
 (q₂₂ + 1) = 0`. Over `ℚ`, `D = [3] —(1/2)— [-1]` is connected, has non-`1` vertex labels, satisfies
 `gddOrder2 D = (⊤, ⊤, 2) ∉ SporadicOrderOmega` and `HasOneSimpleChainFailure D`, and is
@@ -576,7 +576,7 @@ theorem theorem_3_3_iii_literal_omission_disproof :
   exact ⟨fun hall ↦ (hall D hconn hv0 hv1 hnot_om hone hqa).elim hn0 hn1,
     D, hconn, hv0, hv1, hnot_om, hone, hqa, hn0, hn1⟩
 
-/-! ### 5. Classical `Ω`-collisions, Remark, restricted `(iii)`, and repaired Theorem 3.3 -/
+/-! ### 5. Classical `Ω`-collisions, Remark, restricted `(iii)`, and repaired Theorem 4.3 -/
 
 /-- Exact determination of the five `SporadicOrderOmega` triples hit by `IsClassicalType7GDD`:
 `(8, 8, 2)`, `(24, 24, 2)`, `(5, 5, 2)`, `(20, 20, 2)`, and `(14, 14, 2)` (`main.tex` subcases
@@ -793,7 +793,7 @@ theorem hasSymOrder_of_isClassicalType2GDD_of_mem_sporadicOrderOmega
     · exact Or.inr (Or.inl hsym_lift)
     · exact Or.inr (Or.inr hsym_lift)
 
-/-- **Remark (`main.tex` L167783–167785)**: for a connected rank-2 GDD `D : GDD 2 K` in
+/-- **Remark (Section 4, following Theorem 4.3)**: for a connected rank-2 GDD `D : GDD 2 K` in
 characteristic zero with `D.vertexLabel 0 ≠ 1`, `D.vertexLabel 1 ≠ 1`,
 `gddOrder2 D ∉ SporadicOrderOmega`, and `HasOneSimpleChainFailure D`, `D` is quasi-affine if and
 only if `D` is not any of Type 2, Type 4, GDD 1 of Row 6, or GDD 1 of Row 11. -/
@@ -824,8 +824,8 @@ theorem remark_3_3_one_simpleChain_failure_iff {K : Type*} [Field K] [CharZero K
     · exact hnex (Or.inr (Or.inr (Or.inr (isRow11GDD1_iff.mpr h11))))
     · exact hnot_om (mem_sporadicOrderOmega_of_isTableA1SporadicRow hsp)
 
-/-- Explicit parameter exceptions `Cases 1–4` printed in Theorem 3.3 `(iii)`
-(`main.tex` L167767–167770) when `q₂₂ * \widetilde{q}_{12} = 1` and `SimpleChainFailsAt0` holds. -/
+/-- Explicit parameter exceptions `Cases 1–4` printed in Theorem 4.3 `(iii)`
+(Section 4) when `q₂₂ * \widetilde{q}_{12} = 1` and `SimpleChainFailsAt0` holds. -/
 def IsPrintedMainRank2CaseThreeException {K : Type*} [CommRing K]
     (q₁₁ q₁₂ q₂₂ : Kˣ) : Prop :=
   (q₁₁⁻¹ ^ 2 = q₁₂ ∧ (q₁₁ : K) ^ 2 ≠ 1) ∨
@@ -844,7 +844,7 @@ theorem isPrintedMainRank2CaseThreeException_iff {K : Type*} [CommRing K]
   rfl
 
 /-- Within the restricted sub-regime `q₂₂ * \widetilde{q}_{12} = 1` (`SimpleChainFailsAt0`),
-Cases 1–4 of `main.tex` L167767–167770 are exact for `mkGDD2 q₁₁ q₁₂ q₂₂`. -/
+Cases 1–4 of Theorem 4.3 `(iii)` (Section 4) are exact for `mkGDD2 q₁₁ q₁₂ q₂₂`. -/
 theorem theorem_3_3_iii_when_prod_eq_one_iff {K : Type*} [Field K] [CharZero K]
     {q₁₁ q₁₂ q₂₂ : Kˣ}
     (hq₁₁ : q₁₁ ≠ 1) (hq₁₂ : q₁₂ ≠ 1) (hq₂₂ : q₂₂ ≠ 1)
@@ -958,8 +958,8 @@ theorem theorem_3_3_iii_when_prod_eq_one_iff {K : Type*} [Field K] [CharZero K]
       rcases three_lt_elemOrder_iff.mp hord3 with ⟨_, hq3⟩
       exact ⟨q₁₁, q₂₂, isPrimRoot_iff.mp hξ3, hq₂₂, hq3, hq₁₂_eq ▸ IsIso.refl _⟩
 
-/-- Repaired 25-subcase condition `(i')` of **Theorem 3.3** (`\label{Mainrank2}`, `main.tex`
-L166902–167760) for `gddOrder2 D ∈ SporadicOrderOmega`: preserves all 25 `(a, b, c)` order subcases
+/-- Repaired 25-subcase condition `(i')` of **Theorem 4.3** (Section 4)
+for `gddOrder2 D ∈ SporadicOrderOmega`: preserves all 25 `(a, b, c)` order subcases
 with the corrected `-q^3` vertex in `IsRow8GDD4` (`(3)`) and includes the classical collisions with
 `IsClassicalType2GDD` in `(9), (17), (18)` and `IsClassicalType7GDD` in `(12), (16), (17), (19),
 (25)`. -/
@@ -1260,7 +1260,7 @@ theorem isRepairedMainRank2CaseOne_iff {K : Type*} [Field K] [CharZero K] (D : G
       · apply hn_1; (iterate 23 right); exact Or.inr x
       · exact hn_c7 x
 
-/-- **Theorem 3.3 (`\label{Mainrank2}`, `main.tex` L166898–167776` & Remark `L167783–167785`, sharp
+/-- **Theorem 4.3 (Section 4, with Remark, sharp
 repaired classification)**: let `D : GDD 2 K` be a connected rank-2 generalized Dynkin diagram over
 a characteristic-zero field `K` with `D.vertexLabel 0 ≠ 1` and `D.vertexLabel 1 ≠ 1`. Then `D` is
 quasi-affine if and only if `D` belongs to one of the three mutually exclusive classes:
@@ -1314,7 +1314,7 @@ theorem theorem_3_3_mainrank2_repaired {K : Type*} [Field K] [CharZero K] {D : G
       exact ⟨fun _ ↦ Or.inr (Or.inl ⟨hom, htwo⟩), fun _ ↦ hqa⟩
 
 /-- **Main Rank-2 Quasi-Affine Nichols & Braided Lie Algebra Classification**
-(`main.tex` L166898–166901`, `\label{Mainrank2}`): for any diagonal braiding
+(Section 4, Theorem 4.3): for any diagonal braiding
 `q : Matrix (Fin 2) (Fin 2) Kˣ` in characteristic zero, `IsQuasiAffineBraiding q` holds if and only
 if `gddOfBraiding q` is connected with `q 0 0 ≠ 1`, `q 1 1 ≠ 1` and belongs to `(i') ∨ (ii) ∨
 (iii')` of `theorem_3_3_mainrank2_repaired`; moreover, whenever every `q i j` has finite

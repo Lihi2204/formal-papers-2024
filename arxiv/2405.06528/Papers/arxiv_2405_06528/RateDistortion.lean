@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vikrant Malik, Taylan Kargin, Victoria
    Kostina, Babak Hassibi, "A Distributionally Robust Approach to Shannon Limits using the
-   Wasserstein Distance", arXiv:2405.06528 (v1), https://arxiv.org/abs/2405.06528. Original
+   Wasserstein Distance", arXiv:2405.06528 (v2), https://arxiv.org/abs/2405.06528. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.MeasureTheory.OptimalTransport.Disintegration
 # Distributionally Robust Rate-Distortion Theory Under the 2-Wasserstein Ambiguity Set
 
 This module formalizes the rate-distortion theory results from Section II.A, Section III, and
-Appendix A of `arXiv:2405.06528v1` (with exact compiled IEEEtran equation numbers `(1)–(54)`):
+Appendix A of `arXiv:2405.06528v2` (with exact compiled IEEEtran equation numbers `(1)–(54)`):
 
 1. **Sakrison compactness and rate-distortion formulations** (`\eqref{eq:wcrdf}`, Eq. `(3)`,
    `\eqref{eq:RDg}`, `\eqref{eq:gaussian_rdf}`, `\eqref{eq:RDFP0}`):

@@ -1,12 +1,14 @@
-# The Strong Vertex Span of Trees (`arXiv:2412.03266v1`)
+# The Strong Vertex Span of Trees (`arXiv:2412.03266v2`)
 
-Lean 4 formalization of Mateja Grašič, Chris Mouron, and Andrej Taranenko, *"The strong vertex span of trees"* (`arXiv:2412.03266v1`, 2024-12-04).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Mateja Grašič, Chris Mouron, and Andrej Taranenko, *"The strong vertex span of trees"* (`arXiv:2412.03266v2`, 2024-12-04).
 
 All definitions, intermediate lemmas, main characterization theorems, linear-time algorithms, and counterexamples are formalized in `namespace Papers.arxiv_2412_03266` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry` placeholders and zero extra axioms.
 
 ## Formalization Notes
 
-The notes below record a minor omitted boundary hypothesis in Lemma 2.4 of Mateja Grašič, Chris Mouron, and Andrej Taranenko, *"The strong vertex span of trees"* (`arXiv:2412.03266v1`, 2024-12-04).
+The notes below record a minor omitted boundary hypothesis in Lemma 2.4 of Mateja Grašič, Chris Mouron, and Andrej Taranenko, *"The strong vertex span of trees"* (`arXiv:2412.03266v2`, 2024-12-04).
 
 ### 1. Lemma 2.4 (`\label{switch}`, `main.tex:128-135`): Missing Hypothesis $B(j) \ne A(i)$
 
@@ -39,7 +41,7 @@ Theorem 2.6 (`strongVertexSpan_le_triodSize` in `Papers/arxiv_2412_03266/TreeSpa
 - **Title**: *The strong vertex span of trees*
 - **Author(s)**: Mateja Grašič, Chris Mouron, Andrej Taranenko
 - **Copyright**: Copyright © 2024 Mateja Grašič, Chris Mouron, Andrej Taranenko (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2412.03266 (`arXiv:2412.03266v1`); arXiv math.CO (2024)
+- **Source**: https://arxiv.org/abs/2412.03266 (`arXiv:2412.03266v2`); arXiv math.CO (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -55,7 +57,7 @@ Theorem 2.6 (`strongVertexSpan_le_triodSize` in `Papers/arxiv_2412_03266/TreeSpa
 
 ## Paper-to-Lean Correspondence
 
-| Paper reference (`main.tex`, `arXiv:2412.03266v1`) | Lean declaration(s) in `Papers.arxiv_2412_03266` | File |
+| Paper reference (`main.tex`, `arXiv:2412.03266v2`) | Lean declaration(s) in `Papers.arxiv_2412_03266` | File |
 |:--- |:--- |:--- |
 | Sec. 1: Weak & surjective weak homomorphisms, $m_G(f, g) \le \rad(H)$ | `IsWeakHom`, `IsSurjectiveWeakHom`, `pairDistMin_le_toNat_radius` | `Defs.lean` |
 | Definition 1.1: $\sigma_V^\boxtimes(H)$ | `SimpleGraph.strongVertexSpan`, `strongVertexSpan_eq_sSup_pathGraph_weakHom`, `exists_pathGraph_surjectiveWeakHom_eq_strongVertexSpan` | `Defs.lean` |

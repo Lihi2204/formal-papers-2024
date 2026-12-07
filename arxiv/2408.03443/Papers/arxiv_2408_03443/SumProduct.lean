@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel L. Freed, "Combinatorial
-   Nullstellensatz Techniques", arXiv:2408.03443 (v1), https://arxiv.org/abs/2408.03443v1.
+   Nullstellensatz Techniques", arXiv:2408.03443 (v2), https://arxiv.org/abs/2408.03443v2.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.FieldTheory.Finite.Basic
 # Sum-Product Avoidance via Exclusion Polynomials
 
 This module formalizes Section 1.2 ("A Different Approach", lines 226–243) of Daniel L. Freed's
-preprint *Combinatorial Nullstellensatz Techniques* (`arXiv:2408.03443v1`) in Lean with standard
+preprint *Combinatorial Nullstellensatz Techniques* (`arXiv:2408.03443v2`) in Lean with standard
 axioms.
 
 Starting from `f(x, y) = x * y - (x + y)` over an arbitrary field `F`, Alon's Combinatorial
@@ -83,7 +83,7 @@ coefficient `-Nat.choose (p - 1) k` gives restricted sum-product avoidance for s
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2408.03443v1`), Section 1.2
+Corresponds to `main.tex` (`arXiv:2408.03443v2`), Section 1.2
 ("A Different Approach", lines 226–243):
 - Lines 227–228 (`f(x, y) = xy - (x + y)` and two subsets of size `2`):
   `sumProdDiffPoly`, `sumProdDiffPoly_def`, `eval_sumProdDiffPoly`,

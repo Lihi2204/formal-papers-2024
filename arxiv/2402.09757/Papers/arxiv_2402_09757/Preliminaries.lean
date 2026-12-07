@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gobinda Ghosh, Sachin Pathak, "Construction
-   of CCC and ZCCS Through Additive Characters Over Galois Field", arXiv:2402.09757 (v1),
+   of CCC and ZCCS Through Additive Characters Over Galois Field", arXiv:2402.09757 (v3),
    https://arxiv.org/abs/2402.09757. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.FieldTheory.Finite.Trace
 # Preliminaries: Aperiodic Correlation, ZCCS Set-Size Bounds, and Finite-Field Additive Characters
 
 This module formalizes Section 2 (*Preliminary*) of Gobinda Ghosh and Sachin Pathak,
-*Construction of CCC and ZCCS Through Additive Characters Over Galois Field* (`arXiv:2402.09757v1`),
+*Construction of CCC and ZCCS Through Additive Characters Over Galois Field* (`arXiv:2402.09757v3`),
 covering:
 
 1. **Aperiodic correlation and code-set definitions (Definitions 1–3)**:
@@ -55,7 +55,7 @@ covering:
 ## References
 
 * G. Ghosh and S. Pathak, *Construction of CCC and ZCCS Through Additive Characters Over Galois
-  Field*, `arXiv:2402.09757v1` (2024), Section 2.
+  Field*, `arXiv:2402.09757v3` (2024), Section 2.
 -/
 
 @[expose] public section
@@ -96,7 +96,7 @@ theorem accf_def {l : ℕ} (a b : Fin l → ℂ) (τ : ℤ) :
       else 0 := rfl
 
 /-- Bridge identity `accf a b τ = InformationTheory.aperiodicCrossCorr a b (-τ)` linking the paper's
-ACCF sign convention (`arXiv:2402.09757v1`, eq. (1)) with `InformationTheory.aperiodicCrossCorr`. -/
+ACCF sign convention (`arXiv:2402.09757v3`, eq. (1)) with `InformationTheory.aperiodicCrossCorr`. -/
 @[simp, grind =]
 theorem accf_eq_aperiodicCrossCorr_neg {l : ℕ} (a b : Fin l → ℂ) (τ : ℤ) :
     accf a b τ = InformationTheory.aperiodicCrossCorr a b (-τ) := by
@@ -394,8 +394,8 @@ private lemma erratum1CounterexampleZCCS_isZCCS :
     · exact erratum1_lag_one ν₁ ν₂
     · rw [codeSetACCS_neg, erratum1_lag_one ν₂ ν₁, star_zero]
 
-/-- **Erratum 1 Counterexample (`arXiv:2402.09757v1`, Lemma 1, `main.tex:160-166`)**:
-Lemma 1 of `arXiv:2402.09757v1` states that every aperiodic $(s, m, l, z)$-ZCCS satisfies
+/-- **Erratum 1 Counterexample (`arXiv:2402.09757v3`, Lemma 1, `main.tex:160-166`)**:
+Lemma 1 of `arXiv:2402.09757v3` states that every aperiodic $(s, m, l, z)$-ZCCS satisfies
 $s \le m \lfloor l / z \rfloor$ (which holds for periodic ZCCS, whereas for aperiodic ZCCS the
 tight bound of Liu–Guan–Ng–Chen is $s \le m \lfloor (l + z - 1) / z \rfloor$).
 Here `erratum1CounterexampleZCCS` is an explicit unimodular aperiodic $(3, 2, 3, 2)$-ZCCS with

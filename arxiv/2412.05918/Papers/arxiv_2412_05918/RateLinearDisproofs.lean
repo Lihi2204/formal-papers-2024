@@ -22,11 +22,11 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Base
 import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 /-!
-# Linear-Rate and Complexity Counterexamples (`arXiv:2412.05918v1`, Section 6 part 2)
+# Linear-Rate and Complexity Counterexamples (`arXiv:2412.05918v2`, Section 6 part 2)
 
 This module formalizes standard-Lean-axioms disproofs of `\label{theo:dec:x:f}` (ii)–(iii) and
 `\label{theo:dec:x:f2}` (ii)–(iii) from Section 6 and Appendix B of Yuan–Yuan–Sun
-(`arXiv:2412.05918v1`, L669–687, L1906–2049), retaining all Section 1–2 standing and local
+(`arXiv:2412.05918v2`, L669–687, L1906–2049), retaining all Section 1–2 standing and local
 hypotheses (`1 < k`, convex `Ω`, `IsStructuredProblem`, `HasGlobalLipGrad`,
 `IsGloballyRhoEpsBounded`, `0 < β₁`, the Luo–Tseng error bound for all `ς` on the block
 residual, `IsCWSPoint`, `IsCriticalPoint`, and global BCD-g / BCD-l-`k` minimizers).

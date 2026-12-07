@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kosio Beshkov, Gaute T. Einevoll, "A rank
    decomposition for the topological classification of neural representations", arXiv:2404.19710
-   (v1), https://arxiv.org/abs/2404.19710. Original paper copyright (c) 2024 the author(s),
+   (v3), https://arxiv.org/abs/2404.19710. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -14,6 +14,7 @@ public import Mathlib.Analysis.Convex.Contractible
 public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 public import Mathlib.Data.Finset.Sort
 public import Mathlib.Topology.Instances.AddCircle.Real
+public import Papers.arxiv_2404_19710.IntegralHomology
 public import Papers.arxiv_2404_19710.TorusWitnesses
 public import TauCeti.Geometry.Sphere.Circle
 
@@ -24,7 +25,7 @@ This module constructs arbitrary finite grids `torus2Grid p q` of $n \ge 1$ disj
 $S^1 \times \{q_i\}$ and $m \ge 1$ disjoint outer loops $\{p_j\} \times S^1$ inside `torus2`
 $= S^1 \times S^1$, computes their exact singular homology and relative homology rank profile via
 induction on $n$ and Mayer–Vietoris, and exhibits the concrete $(2, 2)$ counterexample to the
-printed Table 3 formula of Beshkov and Einevoll (`arXiv:2404.19710v1`) under standard Lean axioms:
+printed Table 3 formula of Beshkov and Einevoll (`arXiv:2404.19710v3`) under standard Lean axioms:
 
 1. **Circle complements and midpoint deformation retractions**: homeomorphisms between `S¹`
    punctured at $m \ge 1$ distinct points and `Fin m × Set.Ioo (0 : ℝ) 1`, their exact homology
@@ -145,32 +146,15 @@ private theorem interval_convex_mem_Ioo {u v x y : ℝ} (hu : u < x) (hx : x < v
         (1 - (t : ℝ)) * (v - x) + (t : ℝ) * (v - y) := by ring
     constructor <;> linarith
 
-section
-
-universe u
-
-private theorem subspaceHomology_of_subspace_homotopyEquiv {K : Type u} [Field K]
-    {Z₁ Z₂ : TopCat.{u}} {A : Set Z₁} {B : Set Z₂}
-    (e : ContinuousMap.HomotopyEquiv A B) {b₀ b₁ : ℕ}
-    (hB0f : Module.Finite K (subspaceHomology K B 0))
-    (hB0 : Module.finrank K (subspaceHomology K B 0) = b₀)
-    (hB1f : Module.Finite K (subspaceHomology K B 1))
-    (hB1 : Module.finrank K (subspaceHomology K B 1) = b₁)
-    (hBge2 : ∀ k ≥ 2, IsZero (subspaceHomology K B k)) :
-    Module.Finite K (subspaceHomology K A 0) ∧
-      Module.finrank K (subspaceHomology K A 0) = b₀ ∧
-      Module.Finite K (subspaceHomology K A 1) ∧
-      Module.finrank K (subspaceHomology K A 1) = b₁ ∧
-      (∀ k ≥ 2, IsZero (subspaceHomology K A k)) :=
-  subspaceHomology_of_homotopyEquiv e hB0f hB0 hB1f hB1 hBge2
-
-end
-
-private theorem subspaceHomology_of_homeomorph_fin_prod_Ioo {K : Type} [Field K]
-    {Z : TopCat.{0}} {A : Set Z} {d : ℕ} (e : A ≃ₜ Fin d × Set.Ioo (0 : ℝ) 1) :
-    Module.Finite K (subspaceHomology K A 0) ∧
-      Module.finrank K (subspaceHomology K A 0) = d ∧
-      (∀ k ≥ 1, IsZero (subspaceHomology K A k)) := by
+/-- Any subspace `A ⊆ Z` homeomorphic to `Fin d × Set.Ioo (0 : ℝ) 1` has `H₀(A; R)` free of rank
+`d` and `H_k(A; R) = 0` for `k ≥ 1` over any PID `R`. -/
+theorem subspaceHomology_of_homeomorph_fin_prod_Ioo {R : Type} [CommRing R]
+    [IsDomain R] [IsPrincipalIdealRing R] {Z : TopCat.{0}} {A : Set Z} {d : ℕ}
+    (e : A ≃ₜ Fin d × Set.Ioo (0 : ℝ) 1) :
+    Module.Free R (subspaceHomology R A 0) ∧
+      Module.Finite R (subspaceHomology R A 0) ∧
+      Module.finrank R (subspaceHomology R A 0) = d ∧
+      (∀ k ≥ 1, IsZero (subspaceHomology R A k)) := by
   let Y := TopCat.of (Fin d × Set.Ioo (0 : ℝ) 1)
   have : ContractibleSpace (Set.Ioo (0 : ℝ) 1) :=
     (convex_Ioo (0 : ℝ) 1).contractibleSpace ⟨1 / 2, by norm_num⟩
@@ -179,18 +163,19 @@ private theorem subspaceHomology_of_homeomorph_fin_prod_Ioo {K : Type} [Field K]
     have : IsClosed (s : Set (Fin d)) := s.finite_toSet.isClosed
     exact this.preimage continuous_fst
   have hS_hom : ∀ s : Finset (Fin d),
-      Module.Finite K (subspaceHomology K (S s) 0) ∧
-        Module.finrank K (subspaceHomology K (S s) 0) = s.card ∧
-        (∀ k ≥ 1, IsZero (subspaceHomology K (S s) k)) := by
+      Module.Free R (subspaceHomology R (S s) 0) ∧
+        Module.Finite R (subspaceHomology R (S s) 0) ∧
+        Module.finrank R (subspaceHomology R (S s) 0) = s.card ∧
+        (∀ k ≥ 1, IsZero (subspaceHomology R (S s) k)) := by
     intro s
     induction s using Finset.induction_on with
     | empty =>
       have hEmp : IsEmpty (TopCat.of ↥(S ∅)) := ⟨fun ⟨u, hu⟩ ↦ by simp [S] at hu⟩
-      have hz0 := isZero_singularHomology_of_isEmpty (ModuleCat.of K K) hEmp 0
-      have : Subsingleton (subspaceHomology K (S ∅) 0) :=
+      have hz0 := isZero_singularHomology_of_isEmpty (ModuleCat.of R R) hEmp 0
+      have : Subsingleton (subspaceHomology R (S ∅) 0) :=
         ModuleCat.isZero_iff_subsingleton.mp hz0
-      refine ⟨Module.Finite.of_finite, ?_, fun k _ ↦
-        isZero_singularHomology_of_isEmpty (ModuleCat.of K K) hEmp k⟩
+      refine ⟨inferInstance, Module.Finite.of_finite, ?_, fun k _ ↦
+        isZero_singularHomology_of_isEmpty (ModuleCat.of R R) hEmp k⟩
       simp [Module.finrank_zero_of_subsingleton]
     | @insert i s hi ih =>
       have hSu : S (insert i s) = {u : Y | u.1 = i} ∪ S s := by
@@ -209,19 +194,21 @@ private theorem subspaceHomology_of_homeomorph_fin_prod_Ioo {K : Type} [Field K]
           continuous_toFun := continuous_snd.comp continuous_subtype_val
           continuous_invFun := (Continuous.prodMk continuous_const continuous_id).subtype_mk _ }
       have : ContractibleSpace ↥({u : Y | u.1 = i} : Set Y) := eI.contractibleSpace
-      rcases isZero_subspaceHomology_of_contractible K ({u : Y | u.1 = i} : Set Y) with
-        ⟨hI0f, hI0, hIZ, _⟩
-      rcases ih with ⟨hs0f, hs0, hsZ⟩
-      have : Module.Finite K (subspaceHomology K ({u : Y | u.1 = i} : Set Y) 0) := hI0f
-      have : Module.Finite K (subspaceHomology K (S s) 0) := hs0f
-      rcases finrank_subspaceHomology_union_of_isClosed_disjoint K hC_cl (hS_closed s) hDisj 0
-        with ⟨hu0f, hu0⟩
+      rcases subspaceHomology_of_contractible_pid R ({u : Y | u.1 = i} : Set Y) with
+        ⟨hI0fr, hI0f, hI0, hIZ, _⟩
+      rcases ih with ⟨hs0fr, hs0f, hs0, hsZ⟩
+      have : Module.Free R (subspaceHomology R ({u : Y | u.1 = i} : Set Y) 0) := hI0fr
+      have : Module.Finite R (subspaceHomology R ({u : Y | u.1 = i} : Set Y) 0) := hI0f
+      have : Module.Free R (subspaceHomology R (S s) 0) := hs0fr
+      have : Module.Finite R (subspaceHomology R (S s) 0) := hs0f
+      rcases subspaceHomology_union_pid R hC_cl (hS_closed s) hDisj 0 with
+        ⟨hu0fr, hu0f, hu0⟩
       rw [hSu]
-      refine ⟨hu0f, ?_, fun k hk ↦ ?_⟩
+      refine ⟨hu0fr, hu0f, ?_, fun k hk ↦ ?_⟩
       · rw [hu0, hI0, hs0, Finset.card_insert_of_notMem hi]; omega
-      · exact isZero_subspaceHomology_union_of_isClosed_disjoint K hC_cl (hS_closed s) hDisj k
+      · exact isZero_subspaceHomology_union_of_isClosed_disjoint R hC_cl (hS_closed s) hDisj k
           (hIZ k hk) (hsZ k hk)
-  rcases hS_hom Finset.univ with ⟨hu0f, hu0, huZ⟩
+  rcases hS_hom Finset.univ with ⟨hu0fr, hu0f, hu0, huZ⟩
   let eUniv : A ≃ₜ ↥(S Finset.univ) :=
     e.trans
       { toFun := fun y ↦ ⟨y, Finset.mem_univ y.1⟩
@@ -230,12 +217,14 @@ private theorem subspaceHomology_of_homeomorph_fin_prod_Ioo {K : Type} [Field K]
         right_inv := fun _ ↦ Subtype.ext rfl
         continuous_toFun := continuous_id.subtype_mk _
         continuous_invFun := continuous_subtype_val }
-  let iso0 : subspaceHomology K A 0 ≅ subspaceHomology K (S Finset.univ) 0 :=
-    eUniv.toHomotopyEquiv.singularHomologyIso (ModuleCat.of K K) 0
-  have : Module.Finite K (subspaceHomology K (S Finset.univ) 0) := hu0f
-  refine ⟨Module.Finite.equiv iso0.symm.toLinearEquiv, ?_, fun k hk ↦ ?_⟩
+  let iso0 : subspaceHomology R A 0 ≅ subspaceHomology R (S Finset.univ) 0 :=
+    eUniv.toHomotopyEquiv.singularHomologyIso (ModuleCat.of R R) 0
+  have : Module.Free R (subspaceHomology R (S Finset.univ) 0) := hu0fr
+  have : Module.Finite R (subspaceHomology R (S Finset.univ) 0) := hu0f
+  refine ⟨Module.Free.of_equiv iso0.symm.toLinearEquiv,
+    Module.Finite.equiv iso0.symm.toLinearEquiv, ?_, fun k hk ↦ ?_⟩
   · rw [iso0.toLinearEquiv.finrank_eq, hu0, Finset.card_fin]
-  · exact (huZ k hk).of_iso (eUniv.toHomotopyEquiv.singularHomologyIso (ModuleCat.of K K) k)
+  · exact (huZ k hk).of_iso (eUniv.toHomotopyEquiv.singularHomologyIso (ModuleCat.of R R) k)
 
 private structure CutProfile {m : ℕ} (hm : 1 ≤ m) (p : Fin m → TopCat.sphere.{0} 1)
     (hp : Function.Injective p) where
@@ -858,6 +847,14 @@ def torus2Grid {m n : ℕ} (p : Fin m → TopCat.sphere.{0} 1)
     (q : Fin n → TopCat.sphere.{0} 1) : Set torus2 :=
   (⋃ i : Fin n, torus2InnerLoop (q i)) ∪ (⋃ j : Fin m, torus2OuterLoop (p j))
 
+theorem torus2InnerLoop_subset_torus2Grid {m n : ℕ} (p : Fin m → TopCat.sphere.{0} 1)
+    (q : Fin n → TopCat.sphere.{0} 1) (i : Fin n) : torus2InnerLoop (q i) ⊆ torus2Grid p q :=
+  Set.subset_union_of_subset_left (Set.subset_iUnion (fun k ↦ torus2InnerLoop (q k)) i) _
+
+theorem torus2OuterLoop_subset_torus2Grid {m n : ℕ} (p : Fin m → TopCat.sphere.{0} 1)
+    (q : Fin n → TopCat.sphere.{0} 1) (j : Fin m) : torus2OuterLoop (p j) ⊆ torus2Grid p q :=
+  Set.subset_union_of_subset_right (Set.subset_iUnion (fun k ↦ torus2OuterLoop (p k)) j) _
+
 private def torus2PartialGrid {m n : ℕ} (p : Fin m → TopCat.sphere.{0} 1)
     (q : Fin n → TopCat.sphere.{0} 1) (k : ℕ) : Set torus2 :=
   {f | (∃ i : Fin n, i.1 < k ∧ f 1 = q i) ∨ f 0 ∈ Set.range p}
@@ -959,14 +956,17 @@ private theorem pathConnectedSpace_torus2PartialGrid {m n : ℕ} (hm : 1 ≤ m)
       ((hMⱼ.joinedIn midPt ((mem_torus2OuterLoop_iff _ _).mpr rfl) f
         ((mem_torus2OuterLoop_iff _ _).mpr hfj.symm)).mono (hO j))
 
-private theorem torus2PartialGrid_zero_homology (K : Type) [Field K] {m n : ℕ}
+private theorem torus2PartialGrid_zero_homology (R : Type) [CommRing R] [IsDomain R]
+    [IsPrincipalIdealRing R] {m n : ℕ}
     (p : Fin m → TopCat.sphere.{0} 1) (hp : Function.Injective p)
     (q : Fin n → TopCat.sphere.{0} 1) :
-    Module.Finite K (subspaceHomology K (torus2PartialGrid p q 0) 0) ∧
-      Module.finrank K (subspaceHomology K (torus2PartialGrid p q 0) 0) = m ∧
-      Module.Finite K (subspaceHomology K (torus2PartialGrid p q 0) 1) ∧
-      Module.finrank K (subspaceHomology K (torus2PartialGrid p q 0) 1) = m ∧
-      (∀ d ≥ 2, IsZero (subspaceHomology K (torus2PartialGrid p q 0) d)) := by
+    Module.Free R (subspaceHomology R (torus2PartialGrid p q 0) 0) ∧
+      Module.Finite R (subspaceHomology R (torus2PartialGrid p q 0) 0) ∧
+      Module.finrank R (subspaceHomology R (torus2PartialGrid p q 0) 0) = m ∧
+      Module.Free R (subspaceHomology R (torus2PartialGrid p q 0) 1) ∧
+      Module.Finite R (subspaceHomology R (torus2PartialGrid p q 0) 1) ∧
+      Module.finrank R (subspaceHomology R (torus2PartialGrid p q 0) 1) = m ∧
+      (∀ d ≥ 2, IsZero (subspaceHomology R (torus2PartialGrid p q 0) d)) := by
   let S : Finset (Fin m) → Set torus2 := fun s ↦ {f | ∃ j ∈ s, f 0 = p j}
   have hS_closed : ∀ s : Finset (Fin m), IsClosed (S s) := fun s ↦ by
     have heq : S s = ⋃ j : s, torus2OuterLoop (p j.1) := by
@@ -977,21 +977,23 @@ private theorem torus2PartialGrid_zero_homology (K : Type) [Field K] {m n : ℕ}
       exact ⟨j, hj, (mem_torus2OuterLoop_iff _ _).mp hfp⟩
     rw [heq]; exact isClosed_iUnion_of_finite fun j ↦ isClosed_torus2OuterLoop (p j.1)
   have hS_hom : ∀ s : Finset (Fin m),
-      Module.Finite K (subspaceHomology K (S s) 0) ∧
-        Module.finrank K (subspaceHomology K (S s) 0) = s.card ∧
-        Module.Finite K (subspaceHomology K (S s) 1) ∧
-        Module.finrank K (subspaceHomology K (S s) 1) = s.card ∧
-        (∀ d ≥ 2, IsZero (subspaceHomology K (S s) d)) := by
+      Module.Free R (subspaceHomology R (S s) 0) ∧
+        Module.Finite R (subspaceHomology R (S s) 0) ∧
+        Module.finrank R (subspaceHomology R (S s) 0) = s.card ∧
+        Module.Free R (subspaceHomology R (S s) 1) ∧
+        Module.Finite R (subspaceHomology R (S s) 1) ∧
+        Module.finrank R (subspaceHomology R (S s) 1) = s.card ∧
+        (∀ d ≥ 2, IsZero (subspaceHomology R (S s) d)) := by
     intro s
     induction s using Finset.induction_on with
     | empty =>
       have hEmp : IsEmpty (TopCat.of ↥(S ∅)) := ⟨fun ⟨f, hf⟩ ↦ by simp [S] at hf⟩
-      have hz0 := isZero_singularHomology_of_isEmpty (ModuleCat.of K K) hEmp 0
-      have hz1 := isZero_singularHomology_of_isEmpty (ModuleCat.of K K) hEmp 1
-      have : Subsingleton (subspaceHomology K (S ∅) 0) := ModuleCat.isZero_iff_subsingleton.mp hz0
-      have : Subsingleton (subspaceHomology K (S ∅) 1) := ModuleCat.isZero_iff_subsingleton.mp hz1
-      refine ⟨Module.Finite.of_finite, ?_, Module.Finite.of_finite, ?_,
-        fun d _ ↦ isZero_singularHomology_of_isEmpty (ModuleCat.of K K) hEmp d⟩ <;>
+      have hz0 := isZero_singularHomology_of_isEmpty (ModuleCat.of R R) hEmp 0
+      have hz1 := isZero_singularHomology_of_isEmpty (ModuleCat.of R R) hEmp 1
+      have : Subsingleton (subspaceHomology R (S ∅) 0) := ModuleCat.isZero_iff_subsingleton.mp hz0
+      have : Subsingleton (subspaceHomology R (S ∅) 1) := ModuleCat.isZero_iff_subsingleton.mp hz1
+      refine ⟨inferInstance, Module.Finite.of_finite, ?_, inferInstance, Module.Finite.of_finite,
+        ?_, fun d _ ↦ isZero_singularHomology_of_isEmpty (ModuleCat.of R R) hEmp d⟩ <;>
         simp [Module.finrank_zero_of_subsingleton]
     | @insert j s hj ih =>
       have hSu : S (insert j s) = torus2OuterLoop (p j) ∪ S s := by
@@ -1010,21 +1012,27 @@ private theorem torus2PartialGrid_zero_homology (K : Type) [Field K] {m n : ℕ}
         rintro f hfj ⟨j', hj', hfj'⟩
         rw [mem_torus2OuterLoop_iff] at hfj
         exact hj ((hp (hfj.symm.trans hfj')) ▸ hj')
-      rcases torus2OuterLoop_homology K (p j) with ⟨hO0f, hO0, hO1f, hO1, hOge2⟩
-      rcases ih with ⟨hs0f, hs0, hs1f, hs1, hsge2⟩
-      have : Module.Finite K (subspaceHomology K (torus2OuterLoop (p j)) 0) := hO0f
-      have : Module.Finite K (subspaceHomology K (torus2OuterLoop (p j)) 1) := hO1f
-      have : Module.Finite K (subspaceHomology K (S s) 0) := hs0f
-      have : Module.Finite K (subspaceHomology K (S s) 1) := hs1f
-      rcases finrank_subspaceHomology_union_of_isClosed_disjoint K (isClosed_torus2OuterLoop (p j))
-        (hS_closed s) hDisj 0 with ⟨hu0f, hu0⟩
-      rcases finrank_subspaceHomology_union_of_isClosed_disjoint K (isClosed_torus2OuterLoop (p j))
-        (hS_closed s) hDisj 1 with ⟨hu1f, hu1⟩
+      rcases subspaceHomology_of_homeomorph_sphere_pid (torus2OuterLoop (p j))
+          (torus2OuterLoopHomeomorph (p j)) R with
+        ⟨hO0fr, hO0f, hO0, hO1fr, hO1f, hO1, hOge2⟩
+      rcases ih with ⟨hs0fr, hs0f, hs0, hs1fr, hs1f, hs1, hsge2⟩
+      have : Module.Free R (subspaceHomology R (torus2OuterLoop (p j)) 0) := hO0fr
+      have : Module.Finite R (subspaceHomology R (torus2OuterLoop (p j)) 0) := hO0f
+      have : Module.Free R (subspaceHomology R (torus2OuterLoop (p j)) 1) := hO1fr
+      have : Module.Finite R (subspaceHomology R (torus2OuterLoop (p j)) 1) := hO1f
+      have : Module.Free R (subspaceHomology R (S s) 0) := hs0fr
+      have : Module.Finite R (subspaceHomology R (S s) 0) := hs0f
+      have : Module.Free R (subspaceHomology R (S s) 1) := hs1fr
+      have : Module.Finite R (subspaceHomology R (S s) 1) := hs1f
+      rcases subspaceHomology_union_pid R (isClosed_torus2OuterLoop (p j))
+        (hS_closed s) hDisj 0 with ⟨hu0fr, hu0f, hu0⟩
+      rcases subspaceHomology_union_pid R (isClosed_torus2OuterLoop (p j))
+        (hS_closed s) hDisj 1 with ⟨hu1fr, hu1f, hu1⟩
       rw [hSu]
-      refine ⟨hu0f, ?_, hu1f, ?_, fun d hd ↦ ?_⟩
+      refine ⟨hu0fr, hu0f, ?_, hu1fr, hu1f, ?_, fun d hd ↦ ?_⟩
       · rw [hu0, hO0, hs0, Finset.card_insert_of_notMem hj]; omega
       · rw [hu1, hO1, hs1, Finset.card_insert_of_notMem hj]; omega
-      · exact isZero_subspaceHomology_union_of_isClosed_disjoint K (isClosed_torus2OuterLoop (p j))
+      · exact isZero_subspaceHomology_union_of_isClosed_disjoint R (isClosed_torus2OuterLoop (p j))
           (hS_closed s) hDisj d (hOge2 d hd) (hsge2 d hd)
   have hS_univ : S Finset.univ = torus2PartialGrid p q 0 := by
     rw [torus2PartialGrid_zero]; ext f; simp [S]
@@ -1291,22 +1299,27 @@ private noncomputable def gridOpenVHomotopyEquiv {m n : ℕ} {hm : 1 ≤ m}
           · exact absurd a.2 h))
         (fun _ ↦ rfl)⟩ }
 
-private theorem torus2PartialGrid_succ_homology (K : Type) [Field K] {m n : ℕ} (hm : 1 ≤ m)
+private theorem torus2PartialGrid_succ_homology (R : Type) [CommRing R] [IsDomain R]
+    [IsPrincipalIdealRing R] {m n : ℕ} (hm : 1 ≤ m)
     (p : Fin m → TopCat.sphere.{0} 1) (hp : Function.Injective p)
     (q : Fin n → TopCat.sphere.{0} 1) (hq : Function.Injective q)
     {k : ℕ} (hk : k < n) {b₀A b₁A : ℕ}
-    (hA0f : Module.Finite K (subspaceHomology K (torus2PartialGrid p q k) 0))
-    (hA0 : Module.finrank K (subspaceHomology K (torus2PartialGrid p q k) 0) = b₀A)
-    (hA1f : Module.Finite K (subspaceHomology K (torus2PartialGrid p q k) 1))
-    (hA1 : Module.finrank K (subspaceHomology K (torus2PartialGrid p q k) 1) = b₁A)
-    (hAge2 : ∀ d ≥ 2, IsZero (subspaceHomology K (torus2PartialGrid p q k) d))
+    (hA0fr : Module.Free R (subspaceHomology R (torus2PartialGrid p q k) 0))
+    (hA0f : Module.Finite R (subspaceHomology R (torus2PartialGrid p q k) 0))
+    (hA0 : Module.finrank R (subspaceHomology R (torus2PartialGrid p q k) 0) = b₀A)
+    (hA1fr : Module.Free R (subspaceHomology R (torus2PartialGrid p q k) 1))
+    (hA1f : Module.Finite R (subspaceHomology R (torus2PartialGrid p q k) 1))
+    (hA1 : Module.finrank R (subspaceHomology R (torus2PartialGrid p q k) 1) = b₁A)
+    (hAge2 : ∀ d ≥ 2, IsZero (subspaceHomology R (torus2PartialGrid p q k) d))
     (hle : m + b₀A ≤ b₁A + (m + m) + 1) :
-    Module.Finite K (subspaceHomology K (torus2PartialGrid p q (k + 1)) 0) ∧
-      Module.finrank K (subspaceHomology K (torus2PartialGrid p q (k + 1)) 0) = 1 ∧
-      Module.Finite K (subspaceHomology K (torus2PartialGrid p q (k + 1)) 1) ∧
-      Module.finrank K (subspaceHomology K (torus2PartialGrid p q (k + 1)) 1) =
+    Module.Free R (subspaceHomology R (torus2PartialGrid p q (k + 1)) 0) ∧
+      Module.Finite R (subspaceHomology R (torus2PartialGrid p q (k + 1)) 0) ∧
+      Module.finrank R (subspaceHomology R (torus2PartialGrid p q (k + 1)) 0) = 1 ∧
+      Module.Free R (subspaceHomology R (torus2PartialGrid p q (k + 1)) 1) ∧
+      Module.Finite R (subspaceHomology R (torus2PartialGrid p q (k + 1)) 1) ∧
+      Module.finrank R (subspaceHomology R (torus2PartialGrid p q (k + 1)) 1) =
         b₁A + (m + m) + 1 - (m + b₀A) ∧
-      (∀ d ≥ 2, IsZero (subspaceHomology K (torus2PartialGrid p q (k + 1)) d)) := by
+      (∀ d ≥ 2, IsZero (subspaceHomology R (torus2PartialGrid p q (k + 1)) d)) := by
   let A := torus2PartialGrid p q k
   let qk := q ⟨k, hk⟩
   let Y : TopCat.{0} := TopCat.of ↥(torus2PartialGrid p q (k + 1))
@@ -1336,32 +1349,75 @@ private theorem torus2PartialGrid_succ_homology (K : Type) [Field K] {m n : ℕ}
         exact Set.disjoint_left.mp M.mid_disjoint hfp ⟨j, rfl⟩
     · exact Or.inl hyA
   let eU := gridOpenUHomeo p q hq hk
-  rcases subspaceHomology_of_homeomorph_fin_prod_Ioo (K := K) (eU.trans (buildComplHomeo C)) with
-    ⟨h0Uf, h0U, hZ_U⟩
-  have h1Uf : Module.Finite K (subspaceHomology K U 1) := by
-    have : Subsingleton (subspaceHomology K U 1) :=
-      ModuleCat.isZero_iff_subsingleton.mp (hZ_U 1 le_rfl)
-    exact Module.Finite.of_finite
-  have h1U : Module.finrank K (subspaceHomology K U 1) = 0 := by
-    have : Subsingleton (subspaceHomology K U 1) :=
-      ModuleCat.isZero_iff_subsingleton.mp (hZ_U 1 le_rfl)
-    exact Module.finrank_zero_of_subsingleton
-  have hZ_U2 : ∀ d ≥ 2, IsZero (subspaceHomology K U d) := fun d hd ↦ hZ_U d (by omega)
+  rcases subspaceHomology_of_homeomorph_fin_prod_Ioo (R := R) (eU.trans (buildComplHomeo C)) with
+    ⟨h0Ufr, h0Uf, h0U, hZ_U⟩
+  have h1Usub : Subsingleton (subspaceHomology R U 1) :=
+    ModuleCat.isZero_iff_subsingleton.mp (hZ_U 1 le_rfl)
+  have h1Ufr : Module.Free R (subspaceHomology R U 1) := inferInstance
+  have h1Uf : Module.Finite R (subspaceHomology R U 1) := Module.Finite.of_finite
+  have h1U : Module.finrank R (subspaceHomology R U 1) = 0 :=
+    Module.finrank_zero_of_subsingleton
+  have hZ_U2 : ∀ d ≥ 2, IsZero (subspaceHomology R U d) := fun d hd ↦ hZ_U d (by omega)
   have hpr_inj : Function.Injective (Fin.append p M.mid) :=
     finAppend_injective hp M.mid_inj M.mid_disjoint
   let eUV := gridOpenUVHomeo p q hq hk M.mid
-  rcases subspaceHomology_of_homeomorph_fin_prod_Ioo (K := K)
+  rcases subspaceHomology_of_homeomorph_fin_prod_Ioo (R := R)
       (eUV.trans (sphereComplHomeomorph (by omega : 1 ≤ m + m)
         (Fin.append p M.mid) hpr_inj)) with
-    ⟨h0UVf, h0UV, hZ_UV⟩
+    ⟨h0UVfr, h0UVf, h0UV, hZ_UV⟩
   let eV := gridOpenVHomotopyEquiv p q hq hk M Hdata.1 Hdata.2.1 Hdata.2.2.1 Hdata.2.2.2
-  rcases subspaceHomology_of_subspace_homotopyEquiv (K := K) eV hA0f hA0 hA1f hA1 hAge2 with
-    ⟨h0Vf, h0V, h1Vf, h1V, hZ_V⟩
-  rcases singularHomology_mayerVietoris_rank_step K hU_open hV_open hUV
+  rcases subspaceHomology_of_homotopyEquiv_pid (R := R) eV
+      hA0fr hA0f hA0 hA1fr hA1f hA1 hAge2 with
+    ⟨h0Vfr, h0Vf, h0V, h1Vfr, h1Vf, h1V, hZ_V⟩
+  rcases singularHomology_mayerVietoris_rank_step_pid R hU_open hV_open hUV
       (by simpa using hle : m + b₀A ≤ 0 + b₁A + (m + m) + 1)
-      h0UVf h0UV hZ_UV h0Uf h0U h1Uf h1U hZ_U2 h0Vf h0V h1Vf h1V hZ_V with
-    ⟨h0Yf, h0Y, h1Yf, h1Y, hZY⟩
-  exact ⟨h0Yf, h0Y, h1Yf, by simpa using h1Y, hZY⟩
+      h0UVfr h0UVf h0UV hZ_UV h0Ufr h0Uf h0U h1Ufr h1Uf h1U hZ_U2 h0Vfr h0Vf h0V
+      h1Vfr h1Vf h1V hZ_V with
+    ⟨h0Yfr, h0Yf, h0Y, h1Yfr, h1Yf, h1Y, hZY⟩
+  exact ⟨h0Yfr, h0Yf, h0Y, h1Yfr, h1Yf, by simpa using h1Y, hZY⟩
+
+/-- Exact singular homology of a disjoint grid `torus2Grid p q` over any PID `R`:
+$H_0 \cong R$, $H_1 \cong R^{nm + 1}$, and $H_d = 0$ for all $d \ge 2$. -/
+theorem torus2Grid_homology_pid (R : Type) [CommRing R] [IsDomain R] [IsPrincipalIdealRing R]
+    {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n)
+    (p : Fin m → TopCat.sphere.{0} 1) (hp : Function.Injective p)
+    (q : Fin n → TopCat.sphere.{0} 1) (hq : Function.Injective q) :
+    Module.Free R (subspaceHomology R (torus2Grid p q) 0) ∧
+      Module.Finite R (subspaceHomology R (torus2Grid p q) 0) ∧
+      Module.finrank R (subspaceHomology R (torus2Grid p q) 0) = 1 ∧
+      Module.Free R (subspaceHomology R (torus2Grid p q) 1) ∧
+      Module.Finite R (subspaceHomology R (torus2Grid p q) 1) ∧
+      Module.finrank R (subspaceHomology R (torus2Grid p q) 1) = n * m + 1 ∧
+      (∀ d ≥ 2, IsZero (subspaceHomology R (torus2Grid p q) d)) := by
+  have hstep : ∀ k ≤ n,
+      Module.Free R (subspaceHomology R (torus2PartialGrid p q k) 0) ∧
+        Module.Finite R (subspaceHomology R (torus2PartialGrid p q k) 0) ∧
+        Module.finrank R (subspaceHomology R (torus2PartialGrid p q k) 0) =
+          (if k = 0 then m else 1) ∧
+        Module.Free R (subspaceHomology R (torus2PartialGrid p q k) 1) ∧
+        Module.Finite R (subspaceHomology R (torus2PartialGrid p q k) 1) ∧
+        Module.finrank R (subspaceHomology R (torus2PartialGrid p q k) 1) =
+          (if k = 0 then m else k * m + 1) ∧
+        (∀ d ≥ 2, IsZero (subspaceHomology R (torus2PartialGrid p q k) d)) := by
+    intro k hk
+    induction k with
+    | zero => simpa using torus2PartialGrid_zero_homology R p hp q
+    | succ k ih =>
+      rcases ih (Nat.le_of_succ_le hk) with ⟨h0fr, h0f, h0, h1fr, h1f, h1, hge2⟩
+      have hle : m + (if k = 0 then m else 1) ≤
+          (if k = 0 then m else k * m + 1) + (m + m) + 1 := by split_ifs <;> omega
+      rcases torus2PartialGrid_succ_homology R hm p hp q hq hk
+          h0fr h0f h0 h1fr h1f h1 hge2 hle with ⟨hs0fr, hs0f, hs0, hs1fr, hs1f, hs1, hsge2⟩
+      refine ⟨hs0fr, hs0f, by simpa using hs0, hs1fr, hs1f, ?_, hsge2⟩
+      rw [hs1]
+      by_cases hk0 : k = 0
+      · subst hk0; simp; omega
+      · simp only [hk0, ↓reduceIte, Nat.add_eq_zero_iff, one_ne_zero, and_false]
+        have hmul : (k + 1) * m = k * m + m := Nat.add_one_mul k m
+        omega
+  have hn0 : n ≠ 0 := by omega
+  rw [← torus2PartialGrid_eq_grid p q]
+  simpa [hn0] using hstep n le_rfl
 
 /-- Exact singular homology of a disjoint grid `torus2Grid p q` ($n \ge 1$ inner loops and $m \ge 1$
 outer loops on $T^2$): $b_0 = 1$, $b_1 = nm + 1$, and $H_d = 0$ for all $d \ge 2$. -/
@@ -1372,35 +1428,9 @@ theorem torus2Grid_homology (K : Type) [Field K] {m n : ℕ} (hm : 1 ≤ m) (hn 
       Module.finrank K (subspaceHomology K (torus2Grid p q) 0) = 1 ∧
       Module.Finite K (subspaceHomology K (torus2Grid p q) 1) ∧
       Module.finrank K (subspaceHomology K (torus2Grid p q) 1) = n * m + 1 ∧
-      (∀ d ≥ 2, IsZero (subspaceHomology K (torus2Grid p q) d)) := by
-  have hstep : ∀ k ≤ n,
-      Module.Finite K (subspaceHomology K (torus2PartialGrid p q k) 0) ∧
-        Module.finrank K (subspaceHomology K (torus2PartialGrid p q k) 0) =
-          (if k = 0 then m else 1) ∧
-        Module.Finite K (subspaceHomology K (torus2PartialGrid p q k) 1) ∧
-        Module.finrank K (subspaceHomology K (torus2PartialGrid p q k) 1) =
-          (if k = 0 then m else k * m + 1) ∧
-        (∀ d ≥ 2, IsZero (subspaceHomology K (torus2PartialGrid p q k) d)) := by
-    intro k hk
-    induction k with
-    | zero => simpa using torus2PartialGrid_zero_homology K p hp q
-    | succ k ih =>
-      rcases ih (Nat.le_of_succ_le hk) with ⟨h0f, h0, h1f, h1, hge2⟩
-      have hle : m + (if k = 0 then m else 1) ≤
-          (if k = 0 then m else k * m + 1) + (m + m) + 1 := by
-        split_ifs <;> omega
-      rcases torus2PartialGrid_succ_homology K hm p hp q hq hk h0f h0 h1f h1 hge2 hle with
-        ⟨hs0f, hs0, hs1f, hs1, hsge2⟩
-      refine ⟨hs0f, by simpa using hs0, hs1f, ?_, hsge2⟩
-      rw [hs1]
-      by_cases hk0 : k = 0
-      · subst hk0; simp; omega
-      · simp only [hk0, ↓reduceIte, Nat.add_eq_zero_iff, one_ne_zero, and_false]
-        have hmul : (k + 1) * m = k * m + m := Nat.add_one_mul k m
-        omega
-  have hn0 : n ≠ 0 := by omega
-  rw [← torus2PartialGrid_eq_grid p q]
-  simpa [hn0] using hstep n le_rfl
+      (∀ d ≥ 2, IsZero (subspaceHomology K (torus2Grid p q) d)) :=
+  let ⟨_, h0f, h0, _, h1f, h1, hge2⟩ := torus2Grid_homology_pid K hm hn p hp q hq
+  ⟨h0f, h0, h1f, h1, hge2⟩
 
 /-- **Concrete Table 3 disjoint-grid theorem**: for any $n \ge 1$ disjoint inner loops and $m \ge 1$
 disjoint outer loops on $T^2$, `torus2Grid p q` has $b_0 = 1$, $b_1 = nm + 1$, $H_{\ge 2} = 0$,
@@ -1422,11 +1452,9 @@ theorem torus2Grid_relativeHomologyRankProfile (K : Type) [Field K] {m n : ℕ}
         relativeHomologyRankProfile K torus2 (torus2Grid p q) 2) = (0, n * m) := by
   rcases torus2Grid_homology K hm hn p hp q hq with ⟨h0f, h0, h1f, h1, hge2⟩
   have hInSub : torus2InnerLoop (q ⟨0, hn⟩) ⊆ torus2Grid p q :=
-    Set.subset_union_of_subset_left
-      (Set.subset_iUnion (fun i : Fin n ↦ torus2InnerLoop (q i)) ⟨0, hn⟩) _
+    torus2InnerLoop_subset_torus2Grid p q ⟨0, hn⟩
   have hOutSub : torus2OuterLoop (p ⟨0, hm⟩) ⊆ torus2Grid p q :=
-    Set.subset_union_of_subset_right
-      (Set.subset_iUnion (fun j : Fin m ↦ torus2OuterLoop (p j)) ⟨0, hm⟩) _
+    torus2OuterLoop_subset_torus2Grid p q ⟨0, hm⟩
   have hr₁ : subspaceH₁ImageRank K (torus2Grid p q) = 2 :=
     subspaceH₁ImageRank_eq_two_of_inner_outer K (torus2Grid p q) hInSub hOutSub
   have hne : (torus2Grid p q).Nonempty :=
@@ -1444,11 +1472,9 @@ noncomputable def grid2Points : Fin 2 → TopCat.sphere.{0} 1 := ![eastPoint, we
 
 theorem grid2Points_injective : Function.Injective grid2Points := by
   intro i j hij
-  fin_cases i <;> fin_cases j
-  · rfl
-  · exact False.elim (eastPoint_ne_westPoint hij)
-  · exact False.elim (westPoint_ne_eastPoint hij)
-  · rfl
+  fin_cases i <;> fin_cases j <;>
+    first | rfl | exact False.elim (eastPoint_ne_westPoint hij) |
+      exact False.elim (westPoint_ne_eastPoint hij)
 
 /-- **Concrete $(2, 2)$ Table 3 counterexample**: `torus2Grid grid2Points grid2Points` is a genuine
 disjoint grid of $2$ inner loops and $2$ outer loops in $T^2$ realizing $b_0 = 1$, $b_1 = 5$,
@@ -1467,7 +1493,6 @@ theorem torus2Grid_2_2_counterexample (K : Type) [Field K] :
       grid2Points grid2Points_injective grid2Points grid2Points_injective with
     ⟨_, h0, _, h1, _, hr₁, _, hpair⟩
   refine ⟨h0, by simpa using h1, hr₁, by simpa using hpair, ?_⟩
-  rw [hpair]
-  decide
+  rw [hpair]; decide
 
 end Papers.arxiv_2404_19710

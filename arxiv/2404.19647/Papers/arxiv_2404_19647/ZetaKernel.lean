@@ -20,7 +20,7 @@ import Mathlib.NumberTheory.LSeries.Dirichlet
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Brian Conrey, "Character Sums and the
-   Riemann Hypothesis", arXiv:2404.19647, https://arxiv.org/abs/2404.19647. Original paper
+   Riemann Hypothesis", arXiv:2404.19647v1, https://arxiv.org/abs/2404.19647v1. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,12 +29,12 @@ import Mathlib.NumberTheory.LSeries.Dirichlet
 -/
 
 /-!
-# Zeta Functional Factor, Mellin Integrand, and `ellArithmetic` for `arXiv:2404.19647`
+# Zeta Functional Factor, Mellin Integrand, and `ellArithmetic` for `arXiv:2404.19647v1`
 
 Analytic functional-equation factor $X(s)$, removable-singularity Mellin integrand
 $\pi X(1 - s) \zeta(2s + 2) / ((1 - s)\zeta(s + 1))$, and arithmetic Dirichlet coefficients
 $\ell(n)$ for Brian Conrey's paper *"Character Sums and the Riemann Hypothesis"*
-(`arXiv:2404.19647`, compiled lines 1–598):
+(`arXiv:2404.19647v1`, compiled lines 1–598):
 
 - `conreyX`, `conreyX_one_sub`, `riemannZeta_one_sub_eq_conreyX_mul`, `conreyX_three_halves`,
   `conreyX_one_sub_mul_conreyX`, `differentiableAt_conreyX_one_sub`, `analyticAt_conreyX_one_sub`.

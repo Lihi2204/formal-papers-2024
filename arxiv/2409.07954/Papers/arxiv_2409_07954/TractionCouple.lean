@@ -51,7 +51,7 @@ resultant couple on the punctured lens `\Omega_a(c_2, c_1)` and its `a \to 0^+` 
 
 ## Source correspondence
 
-* Section 6.2 (`\label{trac}`, lines 1025–1215 of `main.tex` in `arXiv:2409.07954v1`): circle
+* Section 6.2 (`\label{trac}`, lines 1025–1215 of `main.tex` in `arXiv:2409.07954v2`): circle
   tractions `(6.15)`–`(6.25)` (`\eqref{n}`–`\eqref{line}`), resultant force `(6.26)`–`(6.33)`
   (`\eqref{F2c1}`–`\eqref{resF2}`), moments `(6.34)`–`(6.37)` (`\eqref{pointmom}`–`\eqref{momt}`),
   and Proposition 6.1.
@@ -59,7 +59,7 @@ resultant couple on the punctured lens `\Omega_a(c_2, c_1)` and its `a \to 0^+` 
 ## Formalization Notes
 
 * Limiting couple in `(6.37)` (`\eqref{momt}`, line 1202) and Proposition 6.1 (`\label{totalload}`,
-  lines 1207–1209) of `arXiv:2409.07954v1`: the finite-`a` formula on line 1197
+  lines 1207–1209) of `arXiv:2409.07954v2`: the finite-`a` formula on line 1197
   (`totalCoupleGamma_eq`) simplifies via `\cos(2\theta_A) = a^2 / (2 c_1^2) - 1` to
   `\Gamma_a = 4 (a^2 + k) (\theta_A - \theta_D)` (`totalCoupleGamma_eq_four_add_sq`). Since
   `\cos(2\theta_A) \to \cos \pi = -1` (not `0`) as `a \to 0^+`, `\Gamma_a^{c_1} \to -2 \pi k`,

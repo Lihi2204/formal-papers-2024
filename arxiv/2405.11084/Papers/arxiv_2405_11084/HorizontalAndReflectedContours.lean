@@ -11,12 +11,13 @@ module
 -/
 
 public import Papers.arxiv_2405_11084.ContourSetup
-public import Papers.arxiv_2405_11084.LittlewoodZetaBound
 
 import PaperLib.NumberTheory.ExplicitPrimeAbundancy.ZetaLogDeriv
 import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.Analysis.Real.Pi.Bounds
+import Papers.arxiv_2405_11084.ChiFactorAsymptotics
 import Papers.arxiv_2405_11084.ConditionalZetaBounds
+import Papers.arxiv_2405_11084.LittlewoodZetaBound
 import TauCeti.Analysis.Contour.Curve.Rectangle
 import TauCeti.Analysis.Contour.LogDerivFTC
 import TauCeti.Analysis.Contour.Residue.Basic
@@ -47,16 +48,16 @@ This module formalizes the remaining contour estimates of Section 3.2 of W. D. B
 * `Papers.arxiv_2405_11084.littlewoodShiftExp`
 * `Papers.arxiv_2405_11084.littlewoodShiftExp_pos`
 * `Papers.arxiv_2405_11084.littlewoodShiftExp_spec`
-* `Papers.arxiv_2405_11084.contourI2_bound` (`\eqref{eq:I2result}`)
-* `Papers.arxiv_2405_11084.contourI4_bound` (`\eqref{eq:I4result}`)
-* `Papers.arxiv_2405_11084.contourI3_eq_contourJ_sum_add_error` (`\eqref{eq:I3Js equation}`)
+* `Papers.arxiv_2405_11084.contourI2_bound` (eq. (3.10))
+* `Papers.arxiv_2405_11084.contourI4_bound` (eq. (3.11))
+* `Papers.arxiv_2405_11084.contourI3_eq_contourJ_sum_add_error` (eq. (3.12))
 
 ## Source correspondence
 
 * `shiftzeta_v2.tex` (`arXiv:2405.11084v2`, Section 3.2):
-  - `\eqref{eq:I2result}`: `contourI2_bound`.
-  - `\eqref{eq:I4result}`: `contourI4_bound`.
-  - `\eqref{eq:I3Js equation}`: `contourI3_eq_contourJ_sum_add_error`.
+  - Eq. (3.10): `contourI2_bound`.
+  - Eq. (3.11): `contourI4_bound`.
+  - Eq. (3.12): `contourI3_eq_contourJ_sum_add_error`.
 
 ## Formalization Notes
 
@@ -781,7 +782,7 @@ private lemma contour_horiz_integral_bound (hRH : RiemannHypothesis) (y Theta : 
     (((add_mul _ _ _).symm.trans_le (mul_le_mul_of_nonneg_right hC_le hRHS_nn)).trans_eq'
       (by ring))
 
-/-- Horizontal contour bound `\eqref{eq:I2result}`:
+/-- Horizontal contour bound (eq. (3.10)):
 `‖contourI2 y x T₁ T₂‖ ≤ C * (Tbf * L_scale ^ (-Theta + littlewoodShiftExp hRH + 1))`. -/
 theorem contourI2_bound (hRH : RiemannHypothesis) (y Theta : ℝ) (hy : y ≠ 0)
     (hTheta : 2 ≤ Theta) :
@@ -808,7 +809,7 @@ theorem contourI2_bound (hRH : RiemannHypothesis) (y Theta : ℝ) (hy : y ≠ 0)
   exact (mul_le_mul_of_nonneg_left (hbd T₁ T₂ x T₂ hT₀' hT₁ h12 h21 h12.le le_rfl
     hTbf hll_Theta hll_y hx_lo hx_hi hno0) (by positivity)).trans_eq (by ring)
 
-/-- Horizontal contour bound `\eqref{eq:I4result}`:
+/-- Horizontal contour bound (eq. (3.11)):
 `‖contourI4 y x T₁ T₂‖ ≤ C * (Tbf * L_scale ^ (-Theta + littlewoodShiftExp hRH + 1))`. -/
 theorem contourI4_bound (hRH : RiemannHypothesis) (y Theta : ℝ) (hy : y ≠ 0)
     (hTheta : 2 ≤ Theta) :
@@ -1216,7 +1217,7 @@ private lemma norm_reflectedIntegrand_horiz_le (hRH : RiemannHypothesis) {y Thet
           (Tbf ^ (1 / 2 : ℝ) * L_scale ^ (lam + 1)) := by
         rw [← hT_comb, ← hL_comb]; ring
 
-/-- Reflected left-vertical contour identity `\eqref{eq:I3Js equation}`:
+/-- Reflected left-vertical contour identity (eq. (3.12)):
 `contourI3 y x T₁ T₂ = contourJ1 y x T₁ T₂ + contourJ2 y x T₁ T₂ + contourJ3 y x T₁ T₂ +
   O(Tbf ^ (1 / 2) * L_scale ^ (littlewoodShiftExp hRH + 1))`. -/
 theorem contourI3_eq_contourJ_sum_add_error (hRH : RiemannHypothesis) (y Theta : ℝ)

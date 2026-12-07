@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julia Liebert, Federico Castillo,
    Jean-Philippe Labbé, Tomasz Maciazek, Christian Schilling, "Solving one-body ensemble
-   N-representability problems with spin", arXiv:2412.01805 (v1),
-   https://arxiv.org/abs/2412.01805v1, DOI: https://doi.org/10.22331/q-2025-12-02-1921. Original
+   N-representability problems with spin", arXiv:2412.01805 (v2),
+   https://arxiv.org/abs/2412.01805v2, DOI: https://doi.org/10.22331/q-2025-12-02-1921. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,34 +28,31 @@ import Mathlib.Tactic.Ring
 /-!
 # Generic Spin-Adapted Spectral Polytope Constraints (`r = 3`)
 
-Formalization of Section 4.3, Eqs. (30)–(31), and Appendix A.1 (`r = 3`) of
-Liebert–Castillo–Labbé–Maciazek–Schilling (`arXiv:2412.01805v1`), under standard Lean axioms
-(`propext`, `Classical.choice`, `Quot.sound`):
+Formalization of Section 4.3, Eq. (42), and Appendix A.1 (`r = 3` generating vertices and
+H-representation predicate) of Liebert–Castillo–Labbé–Maciazek–Schilling (`arXiv:2412.01805v2`),
+under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). The H-representation
+equivalence (`Eq. (43)`), hierarchy limit, and strict-refinement witness live in
+`GenericR3HRep.lean`.
 
-1. **Generic `r = 3` V-rep (`Sec. 4.3`, Eq. (30))**:
-   `genericV3_1`–`genericV3_6` and `generatingVertices_generic_three` proving that under
-   `SatisfiesStability N twoS d 3` the generating vertices are `{v⁽¹⁾, …, v⁽⁶⁾}`.
-2. **Generic `r = 3` H-rep equivalence (`Sec. 4.3`, Eq. (31), App. A.1)**:
-   `SatisfiesGenericR3Constraints` and `generic_r3_vrep_iff_hrep` via the 6-cone normal-fan ray
-   decomposition (`f_K + f_J`, `f_{K-1} + f_{K+1} + f_J`, `f_K + f_{J-1} + f_{J+1}`).
-3. **Hierarchy limit and strict refinement (`Sec. 4.3`)**:
-   `satisfiesGenericR3Constraints_zero_last_iff`, `spectralPolytopeVRep_three_zero_last_eq_two`,
-   and `generic_r3_strict_refinement_witness` (`N = d = 6, twoS = 2` at `w = ![1/2, 1/3, 1/6]`).
+1. **Generic `r = 3` V-rep (`Sec. 4.3`, Eq. (42))**:
+   `genericV3_1`, `genericV3_2`, `genericV33`–`genericV36`, and `generatingVertices_generic_three`
+   proving that under `SatisfiesStability N twoS d 3` the generating vertices are `{v⁽¹⁾, …, v⁽⁶⁾}`.
+2. **Generic `r = 3` H-rep predicate (`Sec. 4.3`, Eq. (43), App. A.1)**:
+   `SatisfiesGenericR3Constraints` and prefix-sum identities `sum_r3_ineq2_eq`,
+   `sum_r3_ineq3_eq` (used in `GenericR3HRep.lean` for `generic_r3_vrep_iff_hrep`).
 
 ## Main declarations
 
-* `Papers.arxiv_2412_01805.genericV3_1`–`genericV3_6`,
+* `Papers.arxiv_2412_01805.genericV3_1`, `genericV3_2`, `genericV33`–`genericV36`,
   `Papers.arxiv_2412_01805.generatingVertices_generic_three`.
 * `Papers.arxiv_2412_01805.SatisfiesGenericR3Constraints`,
-  `Papers.arxiv_2412_01805.generic_r3_vrep_iff_hrep`.
-* `Papers.arxiv_2412_01805.satisfiesGenericR3Constraints_zero_last_iff`,
-  `Papers.arxiv_2412_01805.spectralPolytopeVRep_three_zero_last_eq_two`,
-  `Papers.arxiv_2412_01805.generic_r3_strict_refinement_witness`.
+  `Papers.arxiv_2412_01805.sum_r3_ineq2_eq`,
+  `Papers.arxiv_2412_01805.sum_r3_ineq3_eq`.
 
 ## Source correspondence
 
-* `w-spin-v5quantum.tex` (`arXiv:2412.01805v1`), Section 4.3
-  (`\label{sec:r3}`, Eqs. (30)–(31)) and Appendix A.1.
+* `w-spin-v5quantum.tex` (`arXiv:2412.01805v2`), Section 4.3
+  (`w-spin-v5quantum.tex:524`, Eqs. (42)–(43)) and Appendix A.1.
 
 ## Formalization Notes
 
@@ -70,7 +67,7 @@ open Finset Function
 
 section GenericR3
 
-/-- First generating vertex `v⁽¹⁾` for generic `r = 3` (`Eq. (30)`, lineup `(c₀, eB, eA)`). -/
+/-- First generating vertex `v⁽¹⁾` for generic `r = 3` (`Eq. (42)`, lineup `(c₀, eB, eA)`). -/
 def genericV3_1 (N twoS d : ℕ) (w : Fin 3 → ℝ) : Fin d → ℝ := fun i ↦
   if i.1 < (N - twoS) / 2 - 1 then 2
   else if i.1 = (N - twoS) / 2 - 1 then 2 - w 1
@@ -105,7 +102,7 @@ theorem genericV3_1_apply (N twoS d : ℕ) (w : Fin 3 → ℝ) (i : Fin d) :
       else 0 := by
   rw [genericV3_1_def]
 
-/-- Second generating vertex `v⁽²⁾` for generic `r = 3` (`Eq. (30)`, lineup `(c₀, eA, eB)`). -/
+/-- Second generating vertex `v⁽²⁾` for generic `r = 3` (`Eq. (42)`, lineup `(c₀, eA, eB)`). -/
 def genericV3_2 (N twoS d : ℕ) (w : Fin 3 → ℝ) : Fin d → ℝ := fun i ↦
   if i.1 < (N - twoS) / 2 - 1 then 2
   else if i.1 = (N - twoS) / 2 - 1 then 1 + w 0 + w 1
@@ -140,8 +137,8 @@ theorem genericV3_2_apply (N twoS d : ℕ) (w : Fin 3 → ℝ) (i : Fin d) :
       else 0 := by
   rw [genericV3_2_def]
 
-/-- Third generating vertex `v⁽³⁾` for generic `r = 3` (`Eq. (30)`, `(c₀, eB, excB3)`). -/
-def genericV3_3 (N twoS d : ℕ) (w : Fin 3 → ℝ) : Fin d → ℝ := fun i ↦
+/-- Third generating vertex `v⁽³⁾` for generic `r = 3` (`Eq. (42)`, `(c₀, eB, excB3)`). -/
+def genericV33 (N twoS d : ℕ) (w : Fin 3 → ℝ) : Fin d → ℝ := fun i ↦
   if i.1 < (N - twoS) / 2 - 1 then 2
   else if i.1 = (N - twoS) / 2 - 1 then 1 + w 0
   else if i.1 = (N - twoS) / 2 then 1 + w 1
@@ -149,21 +146,21 @@ def genericV3_3 (N twoS d : ℕ) (w : Fin 3 → ℝ) : Fin d → ℝ := fun i �
   else if i.1 < (N + twoS) / 2 then 1
   else 0
 
-/-- Definitional expansion of `genericV3_3`. -/
+/-- Definitional expansion of `genericV33`. -/
 theorem genericV3_3_def (N twoS d : ℕ) (w : Fin 3 → ℝ) :
-    genericV3_3 N twoS d w = fun i ↦
+    genericV33 N twoS d w = fun i ↦
       if i.1 < (N - twoS) / 2 - 1 then 2
       else if i.1 = (N - twoS) / 2 - 1 then 1 + w 0
       else if i.1 = (N - twoS) / 2 then 1 + w 1
       else if i.1 = (N - twoS) / 2 + 1 then 2 - w 0 - w 1
       else if i.1 < (N + twoS) / 2 then 1
       else 0 := by
-  delta genericV3_3; rfl
+  delta genericV33; rfl
 
-/-- Coordinate evaluation of `genericV3_3`. -/
+/-- Coordinate evaluation of `genericV33`. -/
 @[simp, grind =]
 theorem genericV3_3_apply (N twoS d : ℕ) (w : Fin 3 → ℝ) (i : Fin d) :
-    genericV3_3 N twoS d w i =
+    genericV33 N twoS d w i =
       if i.1 < (N - twoS) / 2 - 1 then 2
       else if i.1 = (N - twoS) / 2 - 1 then 1 + w 0
       else if i.1 = (N - twoS) / 2 then 1 + w 1
@@ -172,8 +169,8 @@ theorem genericV3_3_apply (N twoS d : ℕ) (w : Fin 3 → ℝ) (i : Fin d) :
       else 0 := by
   rw [genericV3_3_def]
 
-/-- Fourth generating vertex `v⁽⁴⁾` for generic `r = 3` (`Eq. (30)`, `(c₀, eB, excB4)`). -/
-def genericV3_4 (N twoS d : ℕ) (w : Fin 3 → ℝ) : Fin d → ℝ := fun i ↦
+/-- Fourth generating vertex `v⁽⁴⁾` for generic `r = 3` (`Eq. (42)`, `(c₀, eB, excB4)`). -/
+def genericV34 (N twoS d : ℕ) (w : Fin 3 → ℝ) : Fin d → ℝ := fun i ↦
   if i.1 < (N - twoS) / 2 - 2 then 2
   else if i.1 = (N - twoS) / 2 - 2 then 1 + w 0 + w 1
   else if i.1 = (N - twoS) / 2 - 1 then 2 - w 1
@@ -181,21 +178,21 @@ def genericV3_4 (N twoS d : ℕ) (w : Fin 3 → ℝ) : Fin d → ℝ := fun i �
   else if i.1 < (N + twoS) / 2 then 1
   else 0
 
-/-- Definitional expansion of `genericV3_4`. -/
+/-- Definitional expansion of `genericV34`. -/
 theorem genericV3_4_def (N twoS d : ℕ) (w : Fin 3 → ℝ) :
-    genericV3_4 N twoS d w = fun i ↦
+    genericV34 N twoS d w = fun i ↦
       if i.1 < (N - twoS) / 2 - 2 then 2
       else if i.1 = (N - twoS) / 2 - 2 then 1 + w 0 + w 1
       else if i.1 = (N - twoS) / 2 - 1 then 2 - w 1
       else if i.1 = (N - twoS) / 2 then 2 - w 0
       else if i.1 < (N + twoS) / 2 then 1
       else 0 := by
-  delta genericV3_4; rfl
+  delta genericV34; rfl
 
-/-- Coordinate evaluation of `genericV3_4`. -/
+/-- Coordinate evaluation of `genericV34`. -/
 @[simp, grind =]
 theorem genericV3_4_apply (N twoS d : ℕ) (w : Fin 3 → ℝ) (i : Fin d) :
-    genericV3_4 N twoS d w i =
+    genericV34 N twoS d w i =
       if i.1 < (N - twoS) / 2 - 2 then 2
       else if i.1 = (N - twoS) / 2 - 2 then 1 + w 0 + w 1
       else if i.1 = (N - twoS) / 2 - 1 then 2 - w 1
@@ -204,8 +201,8 @@ theorem genericV3_4_apply (N twoS d : ℕ) (w : Fin 3 → ℝ) (i : Fin d) :
       else 0 := by
   rw [genericV3_4_def]
 
-/-- Fifth generating vertex `v⁽⁵⁾` for generic `r = 3` (`Eq. (30)`, `(c₀, eA, excA2)`). -/
-def genericV3_5 (N twoS d : ℕ) (w : Fin 3 → ℝ) : Fin d → ℝ := fun i ↦
+/-- Fifth generating vertex `v⁽⁵⁾` for generic `r = 3` (`Eq. (42)`, `(c₀, eA, excA2)`). -/
+def genericV35 (N twoS d : ℕ) (w : Fin 3 → ℝ) : Fin d → ℝ := fun i ↦
   if i.1 < (N - twoS) / 2 then 2
   else if i.1 = (N + twoS) / 2 - 1 then w 0
   else if i.1 = (N + twoS) / 2 then w 1
@@ -213,21 +210,21 @@ def genericV3_5 (N twoS d : ℕ) (w : Fin 3 → ℝ) : Fin d → ℝ := fun i �
   else if i.1 < (N + twoS) / 2 - 1 then 1
   else 0
 
-/-- Definitional expansion of `genericV3_5`. -/
+/-- Definitional expansion of `genericV35`. -/
 theorem genericV3_5_def (N twoS d : ℕ) (w : Fin 3 → ℝ) :
-    genericV3_5 N twoS d w = fun i ↦
+    genericV35 N twoS d w = fun i ↦
       if i.1 < (N - twoS) / 2 then 2
       else if i.1 = (N + twoS) / 2 - 1 then w 0
       else if i.1 = (N + twoS) / 2 then w 1
       else if i.1 = (N + twoS) / 2 + 1 then 1 - w 0 - w 1
       else if i.1 < (N + twoS) / 2 - 1 then 1
       else 0 := by
-  delta genericV3_5; rfl
+  delta genericV35; rfl
 
-/-- Coordinate evaluation of `genericV3_5`. -/
+/-- Coordinate evaluation of `genericV35`. -/
 @[simp, grind =]
 theorem genericV3_5_apply (N twoS d : ℕ) (w : Fin 3 → ℝ) (i : Fin d) :
-    genericV3_5 N twoS d w i =
+    genericV35 N twoS d w i =
       if i.1 < (N - twoS) / 2 then 2
       else if i.1 = (N + twoS) / 2 - 1 then w 0
       else if i.1 = (N + twoS) / 2 then w 1
@@ -236,8 +233,8 @@ theorem genericV3_5_apply (N twoS d : ℕ) (w : Fin 3 → ℝ) (i : Fin d) :
       else 0 := by
   rw [genericV3_5_def]
 
-/-- Sixth generating vertex `v⁽⁶⁾` for generic `r = 3` (`Eq. (30)`, `(c₀, eA, excA3)`). -/
-def genericV3_6 (N twoS d : ℕ) (w : Fin 3 → ℝ) : Fin d → ℝ := fun i ↦
+/-- Sixth generating vertex `v⁽⁶⁾` for generic `r = 3` (`Eq. (42)`, `(c₀, eA, excA3)`). -/
+def genericV36 (N twoS d : ℕ) (w : Fin 3 → ℝ) : Fin d → ℝ := fun i ↦
   if i.1 < (N - twoS) / 2 then 2
   else if i.1 = (N + twoS) / 2 - 2 then w 0 + w 1
   else if i.1 = (N + twoS) / 2 - 1 then 1 - w 1
@@ -245,21 +242,21 @@ def genericV3_6 (N twoS d : ℕ) (w : Fin 3 → ℝ) : Fin d → ℝ := fun i �
   else if i.1 < (N + twoS) / 2 - 2 then 1
   else 0
 
-/-- Definitional expansion of `genericV3_6`. -/
+/-- Definitional expansion of `genericV36`. -/
 theorem genericV3_6_def (N twoS d : ℕ) (w : Fin 3 → ℝ) :
-    genericV3_6 N twoS d w = fun i ↦
+    genericV36 N twoS d w = fun i ↦
       if i.1 < (N - twoS) / 2 then 2
       else if i.1 = (N + twoS) / 2 - 2 then w 0 + w 1
       else if i.1 = (N + twoS) / 2 - 1 then 1 - w 1
       else if i.1 = (N + twoS) / 2 then 1 - w 0
       else if i.1 < (N + twoS) / 2 - 2 then 1
       else 0 := by
-  delta genericV3_6; rfl
+  delta genericV36; rfl
 
-/-- Coordinate evaluation of `genericV3_6`. -/
+/-- Coordinate evaluation of `genericV36`. -/
 @[simp, grind =]
 theorem genericV3_6_apply (N twoS d : ℕ) (w : Fin 3 → ℝ) (i : Fin d) :
-    genericV3_6 N twoS d w i =
+    genericV36 N twoS d w i =
       if i.1 < (N - twoS) / 2 then 2
       else if i.1 = (N + twoS) / 2 - 2 then w 0 + w 1
       else if i.1 = (N + twoS) / 2 - 1 then 1 - w 1
@@ -268,7 +265,7 @@ theorem genericV3_6_apply (N twoS d : ℕ) (w : Fin 3 → ℝ) (i : Fin d) :
       else 0 := by
   rw [genericV3_6_def]
 
-/-- Generic `r = 3` spectral polytope hyperplane constraints (`Eq. (31)`): the `r = 1`
+/-- Generic `r = 3` spectral polytope hyperplane constraints (`Eq. (43)`): the `r = 1`
 spin-adapted Pauli constraints, the `r = 2` constraint, and the two new `r = 3` constraints. -/
 def SatisfiesGenericR3Constraints (N twoS d : ℕ) (w : Fin 3 → ℝ) (lam : Fin d → ℝ) : Prop :=
   let x := TauCeti.decSort lam
@@ -310,7 +307,7 @@ theorem satisfiesGenericR2Constraints_of_satisfiesGenericR3Constraints {N twoS d
   rw [satisfiesGenericR2Constraints_def] at h ⊢
   simpa only [Matrix.cons_val_zero] using h.1
 
-/-- Prefix-sum rewriting identity for the first new generic `r = 3` constraint (`Eq. (31)`). -/
+/-- Prefix-sum rewriting identity for the first new generic `r = 3` constraint (`Eq. (43)`). -/
 theorem sum_r3_ineq2_eq {d K J : ℕ} (hK : 1 ≤ K) (hKJ : K + 1 ≤ J) (x : Fin d → ℝ) :
     3 * (∑ i : Fin d with i.1 < K - 1, x i) +
       2 * (∑ i : Fin d with K - 1 ≤ i.1 ∧ i.1 ≤ K, x i) +
@@ -333,7 +330,7 @@ theorem sum_r3_ineq2_eq {d K J : ℕ} (hK : 1 ≤ K) (hKJ : K + 1 ≤ J) (x : Fi
   rw [h2, h1, hmid, ← TauCeti.prefixSum_def]
   ring
 
-/-- Prefix-sum rewriting identity for the second new generic `r = 3` constraint (`Eq. (31)`). -/
+/-- Prefix-sum rewriting identity for the second new generic `r = 3` constraint (`Eq. (43)`). -/
 theorem sum_r3_ineq3_eq {d K J : ℕ} (hKJ : K + 1 ≤ J) (x : Fin d → ℝ) :
     3 * (∑ i : Fin d with i.1 < K, x i) +
       2 * (∑ i : Fin d with K ≤ i.1 ∧ i.1 < J - 1, x i) +
@@ -533,11 +530,11 @@ theorem genericV3_2_eq_lineupVertex {N twoS d : ℕ} (hle : twoS ≤ N) (heven :
             · simp only [not_lt.mpr h1, show ¬(i.1 < k) from by omega, h2, h3, h4, h5,
                 not_lt.mpr h6, ↓reduceIte]; ring
 
-/-- Vertex `genericV3_3` expressed as `lineupVertex w ![c₀, eB, excB3]`. -/
+/-- Vertex `genericV33` expressed as `lineupVertex w ![c₀, eB, excB3]`. -/
 theorem genericV3_3_eq_lineupVertex {N twoS d : ℕ} (hle : twoS ≤ N) (heven : Even (N - twoS))
     (hd : (N + twoS) / 2 + 2 ≤ d) (hK : 2 ≤ (N - twoS) / 2) (htwoS : 2 ≤ twoS)
     {w : Fin 3 → ℝ} (hwsum : w 0 + w 1 + w 2 = 1) :
-    genericV3_3 N twoS d w = lineupVertex w
+    genericV33 N twoS d w = lineupVertex w
       ![mkSpinState (highestWeightConfig N twoS d hle heven (by omega))
           (highestWeightConfig_unpairedCount N twoS d hle heven (by omega)),
         mkSpinState (excB hle heven (by omega) (by omega) (by omega))
@@ -568,11 +565,11 @@ theorem genericV3_3_eq_lineupVertex {N twoS d : ℕ} (hle : twoS ≤ N) (heven :
           · simp only [not_lt.mpr h1, show ¬(i.1 < k) from by omega, h2, h3, h4,
               not_lt.mpr h5, ↓reduceIte]; ring
 
-/-- Vertex `genericV3_4` expressed as `lineupVertex w ![c₀, eB, excB4]`. -/
+/-- Vertex `genericV34` expressed as `lineupVertex w ![c₀, eB, excB4]`. -/
 theorem genericV3_4_eq_lineupVertex {N twoS d : ℕ} (hle : twoS ≤ N) (heven : Even (N - twoS))
     (hd : (N + twoS) / 2 + 2 ≤ d) (hK : 2 ≤ (N - twoS) / 2) (htwoS : 2 ≤ twoS)
     {w : Fin 3 → ℝ} (hwsum : w 0 + w 1 + w 2 = 1) :
-    genericV3_4 N twoS d w = lineupVertex w
+    genericV34 N twoS d w = lineupVertex w
       ![mkSpinState (highestWeightConfig N twoS d hle heven (by omega))
           (highestWeightConfig_unpairedCount N twoS d hle heven (by omega)),
         mkSpinState (excB hle heven (by omega) (by omega) (by omega))
@@ -602,11 +599,11 @@ theorem genericV3_4_eq_lineupVertex {N twoS d : ℕ} (hle : twoS ≤ N) (heven :
           · simp only [not_lt.mpr h1, show ¬(i.1 < k) from by omega, h2, h3, h4,
               not_lt.mpr h5, ↓reduceIte]; ring
 
-/-- Vertex `genericV3_5` expressed as `lineupVertex w ![c₀, eA, excA2]`. -/
+/-- Vertex `genericV35` expressed as `lineupVertex w ![c₀, eA, excA2]`. -/
 theorem genericV3_5_eq_lineupVertex {N twoS d : ℕ} (hle : twoS ≤ N) (heven : Even (N - twoS))
     (hd : (N + twoS) / 2 + 2 ≤ d) (htwoS : 2 ≤ twoS)
     {w : Fin 3 → ℝ} (hwsum : w 0 + w 1 + w 2 = 1) :
-    genericV3_5 N twoS d w = lineupVertex w
+    genericV35 N twoS d w = lineupVertex w
       ![mkSpinState (highestWeightConfig N twoS d hle heven (by omega))
           (highestWeightConfig_unpairedCount N twoS d hle heven (by omega)),
         mkSpinState (excA hle heven (by omega) (by omega))
@@ -638,11 +635,11 @@ theorem genericV3_5_eq_lineupVertex {N twoS d : ℕ} (hle : twoS ≤ N) (heven :
           · simp only [not_lt.mpr h1, h2, h3, h4, not_lt.mpr h5,
               show ¬(i.1 < k + twoS) from by omega, ↓reduceIte]; ring
 
-/-- Vertex `genericV3_6` expressed as `lineupVertex w ![c₀, eA, excA3]`. -/
+/-- Vertex `genericV36` expressed as `lineupVertex w ![c₀, eA, excA3]`. -/
 theorem genericV3_6_eq_lineupVertex {N twoS d : ℕ} (hle : twoS ≤ N) (heven : Even (N - twoS))
     (hd : (N + twoS) / 2 + 2 ≤ d) (htwoS : 2 ≤ twoS)
     {w : Fin 3 → ℝ} (hwsum : w 0 + w 1 + w 2 = 1) :
-    genericV3_6 N twoS d w = lineupVertex w
+    genericV36 N twoS d w = lineupVertex w
       ![mkSpinState (highestWeightConfig N twoS d hle heven (by omega))
           (highestWeightConfig_unpairedCount N twoS d hle heven (by omega)),
         mkSpinState (excA hle heven (by omega) (by omega))
@@ -708,11 +705,11 @@ theorem prefixSum_genericV3_2 {N twoS d : ℕ} (hle : twoS ≤ N) (heven : Even 
     by omega, show ((N - twoS) / 2 - 1 < m ∧ m ≤ (N - twoS) / 2) ↔ m = (N - twoS) / 2 from
     by omega]
 
-/-- Exact prefix-sum formula for `genericV3_3 N twoS d w`. -/
+/-- Exact prefix-sum formula for `genericV33 N twoS d w`. -/
 theorem prefixSum_genericV3_3 {N twoS d : ℕ} (hle : twoS ≤ N) (heven : Even (N - twoS))
     (hd : (N + twoS) / 2 + 2 ≤ d) (hK : 2 ≤ (N - twoS) / 2) (htwoS : 2 ≤ twoS)
     {w : Fin 3 → ℝ} (hwsum : w 0 + w 1 + w 2 = 1) (m : ℕ) :
-    TauCeti.prefixSum m (genericV3_3 N twoS d w) =
+    TauCeti.prefixSum m (genericV33 N twoS d w) =
       ((min m ((N - twoS) / 2) + min m ((N + twoS) / 2) : ℕ) : ℝ) -
         w 1 * (if m = (N - twoS) / 2 then 1 else 0) -
         (1 - w 0 - w 1) * (if m = (N - twoS) / 2 ∨ m = (N - twoS) / 2 + 1 then 1 else 0) := by
@@ -724,11 +721,11 @@ theorem prefixSum_genericV3_3 {N twoS d : ℕ} (hle : twoS ≤ N) (heven : Even 
     by omega, show ((N - twoS) / 2 - 1 < m ∧ m ≤ (N - twoS) / 2 + 1) ↔
       m = (N - twoS) / 2 ∨ m = (N - twoS) / 2 + 1 from by omega]
 
-/-- Exact prefix-sum formula for `genericV3_4 N twoS d w`. -/
+/-- Exact prefix-sum formula for `genericV34 N twoS d w`. -/
 theorem prefixSum_genericV3_4 {N twoS d : ℕ} (hle : twoS ≤ N) (heven : Even (N - twoS))
     (hd : (N + twoS) / 2 + 2 ≤ d) (hK : 2 ≤ (N - twoS) / 2) (htwoS : 2 ≤ twoS)
     {w : Fin 3 → ℝ} (hwsum : w 0 + w 1 + w 2 = 1) (m : ℕ) :
-    TauCeti.prefixSum m (genericV3_4 N twoS d w) =
+    TauCeti.prefixSum m (genericV34 N twoS d w) =
       ((min m ((N - twoS) / 2) + min m ((N + twoS) / 2) : ℕ) : ℝ) -
         w 1 * (if m = (N - twoS) / 2 then 1 else 0) -
         (1 - w 0 - w 1) *
@@ -741,11 +738,11 @@ theorem prefixSum_genericV3_4 {N twoS d : ℕ} (hle : twoS ≤ N) (heven : Even 
     by omega, show ((N - twoS) / 2 - 2 < m ∧ m ≤ (N - twoS) / 2) ↔
       m = (N - twoS) / 2 - 1 ∨ m = (N - twoS) / 2 from by omega]
 
-/-- Exact prefix-sum formula for `genericV3_5 N twoS d w`. -/
+/-- Exact prefix-sum formula for `genericV35 N twoS d w`. -/
 theorem prefixSum_genericV3_5 {N twoS d : ℕ} (hle : twoS ≤ N) (heven : Even (N - twoS))
     (hd : (N + twoS) / 2 + 2 ≤ d) (htwoS : 2 ≤ twoS)
     {w : Fin 3 → ℝ} (hwsum : w 0 + w 1 + w 2 = 1) (m : ℕ) :
-    TauCeti.prefixSum m (genericV3_5 N twoS d w) =
+    TauCeti.prefixSum m (genericV35 N twoS d w) =
       ((min m ((N - twoS) / 2) + min m ((N + twoS) / 2) : ℕ) : ℝ) -
         w 1 * (if m = (N + twoS) / 2 then 1 else 0) -
         (1 - w 0 - w 1) * (if m = (N + twoS) / 2 ∨ m = (N + twoS) / 2 + 1 then 1 else 0) := by
@@ -757,11 +754,11 @@ theorem prefixSum_genericV3_5 {N twoS d : ℕ} (hle : twoS ≤ N) (heven : Even 
     by omega, show ((N + twoS) / 2 - 1 < m ∧ m ≤ (N + twoS) / 2 + 1) ↔
       m = (N + twoS) / 2 ∨ m = (N + twoS) / 2 + 1 from by omega]
 
-/-- Exact prefix-sum formula for `genericV3_6 N twoS d w`. -/
+/-- Exact prefix-sum formula for `genericV36 N twoS d w`. -/
 theorem prefixSum_genericV3_6 {N twoS d : ℕ} (hle : twoS ≤ N) (heven : Even (N - twoS))
     (hd : (N + twoS) / 2 + 2 ≤ d) (htwoS : 2 ≤ twoS)
     {w : Fin 3 → ℝ} (hwsum : w 0 + w 1 + w 2 = 1) (m : ℕ) :
-    TauCeti.prefixSum m (genericV3_6 N twoS d w) =
+    TauCeti.prefixSum m (genericV36 N twoS d w) =
       ((min m ((N - twoS) / 2) + min m ((N + twoS) / 2) : ℕ) : ℝ) -
         w 1 * (if m = (N + twoS) / 2 then 1 else 0) -
         (1 - w 0 - w 1) *
@@ -1159,12 +1156,12 @@ private lemma isValidLineup_r3_six {N twoS d' : ℕ} (hle : twoS ≤ N) (heven :
       first | exact absurd rfl h1 | exact absurd rfl h2 | linarith
 
 /-- Under `SatisfiesStability N twoS d 3` and `w 0 + w 1 + w 2 = 1`, `generatingVertices` for
-`r = 3` consists of the six vertices `{genericV3_1, …, genericV3_6}` (`Eq. (30)`). -/
+`r = 3` consists of the six vertices `{genericV3_1, …, genericV36}` (`Eq. (42)`). -/
 theorem generatingVertices_generic_three {N twoS d : ℕ} (hstab : SatisfiesStability N twoS d 3)
     {w : Fin 3 → ℝ} (hwsum : w 0 + w 1 + w 2 = 1) :
     generatingVertices N twoS d 3 w =
-      {genericV3_1 N twoS d w, genericV3_2 N twoS d w, genericV3_3 N twoS d w,
-        genericV3_4 N twoS d w, genericV3_5 N twoS d w, genericV3_6 N twoS d w} := by
+      {genericV3_1 N twoS d w, genericV3_2 N twoS d w, genericV33 N twoS d w,
+        genericV34 N twoS d w, genericV35 N twoS d w, genericV36 N twoS d w} := by
   obtain ⟨_, hle, heven, hd, hK, htwoS⟩ := (satisfiesStability_def N twoS d 3).mp hstab
   obtain ⟨d', rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : d ≠ 0)
   have hd2 : (N + twoS) / 2 + 2 ≤ d' + 1 := by omega

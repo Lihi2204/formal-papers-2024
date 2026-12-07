@@ -51,7 +51,7 @@ Correcting Burst and Random Erasures*, `extended_v1.tex`
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2405_06621
 
@@ -63,11 +63,11 @@ open scoped Matrix
 section NotationAndBursts
 
 /-- Ceiling division `(n + m - 1) / m` modeling `⌈n / m⌉` on natural numbers. -/
-def ceilDiv (n m : ℕ) : ℕ :=
+@[expose] def ceilDiv (n m : ℕ) : ℕ :=
   (n + m - 1) / m
 
 /-- Explicit unfolding equation for `ceilDiv`. -/
-theorem ceilDiv_def (n m : ℕ) : ceilDiv n m = (n + m - 1) / m := rfl
+theorem ceilDiv_def (n m : ℕ) : ceilDiv n m = (n + m - 1) / m := by rfl
 
 @[simp]
 theorem ceilDiv_zero_left (m : ℕ) : ceilDiv 0 m = 0 := by
@@ -161,7 +161,7 @@ def burstSet (n i₀ b : ℕ) : Set (Fin n) :=
 
 /-- Explicit unfolding equation for `burstSet`. -/
 theorem burstSet_def (n i₀ b : ℕ) :
-    burstSet n i₀ b = {i : Fin n | i₀ ≤ i.1 ∧ i.1 < i₀ + b} := rfl
+    burstSet n i₀ b = {i : Fin n | i₀ ≤ i.1 ∧ i.1 < i₀ + b} := by rfl
 
 @[simp, grind =]
 theorem mem_burstSet_iff {n i₀ b : ℕ} {i : Fin n} :
@@ -216,7 +216,7 @@ def cyclicBurstSet (n i₀ b : ℕ) : Set (Fin n) :=
 
 /-- Explicit unfolding equation for `cyclicBurstSet`. -/
 theorem cyclicBurstSet_def (n i₀ b : ℕ) :
-    cyclicBurstSet n i₀ b = {i : Fin n | ∃ t < b, i.1 = (i₀ + t) % n} := rfl
+    cyclicBurstSet n i₀ b = {i : Fin n | ∃ t < b, i.1 = (i₀ + t) % n} := by rfl
 
 @[simp, grind =]
 theorem mem_cyclicBurstSet_iff {n i₀ b : ℕ} {i : Fin n} :
@@ -263,7 +263,7 @@ def IsTwoBurstPattern (n b₁ b₂ : ℕ) (E : Set (Fin n)) : Prop :=
 /-- Explicit unfolding equation for `IsTwoBurstPattern`. -/
 theorem isTwoBurstPattern_def (n b₁ b₂ : ℕ) (E : Set (Fin n)) :
     IsTwoBurstPattern n b₁ b₂ E =
-      ∃ i₁ i₂ : ℕ, E ⊆ burstSet n i₁ b₁ ∪ burstSet n i₂ b₂ := rfl
+      ∃ i₁ i₂ : ℕ, E ⊆ burstSet n i₁ b₁ ∪ burstSet n i₂ b₂ := by rfl
 
 /-- A linear block code `C` is a `(b₁, b₂)`-code if it recovers from every `(b₁, b₂)` two-burst
 erasure pattern. -/
@@ -275,7 +275,7 @@ def IsTwoBurstRecoverable {F : Type*} [Field F] {n : ℕ} (b₁ b₂ : ℕ)
 theorem isTwoBurstRecoverable_def {F : Type*} [Field F] {n : ℕ} (b₁ b₂ : ℕ)
     (C : TauCeti.LinearCode F (Fin n)) :
     IsTwoBurstRecoverable b₁ b₂ C =
-      ∀ E : Set (Fin n), IsTwoBurstPattern n b₁ b₂ E → IsSubsetRecoverableFromCompl C E := rfl
+      ∀ E : Set (Fin n), IsTwoBurstPattern n b₁ b₂ E → IsSubsetRecoverableFromCompl C E := by rfl
 
 /-- Antitonicity of `IsTwoBurstRecoverable` under subcode inclusion `C' ≤ C`. -/
 theorem IsTwoBurstRecoverable.anti_code {F : Type*} [Field F] {n b₁ b₂ : ℕ}
@@ -303,7 +303,7 @@ def IsCyclicTwoBurstPattern (n b₁ b₂ : ℕ) (E : Set (Fin n)) : Prop :=
 /-- Explicit unfolding equation for `IsCyclicTwoBurstPattern`. -/
 theorem isCyclicTwoBurstPattern_def (n b₁ b₂ : ℕ) (E : Set (Fin n)) :
     IsCyclicTwoBurstPattern n b₁ b₂ E =
-      ∃ i₁ i₂ : ℕ, E ⊆ cyclicBurstSet n i₁ b₁ ∪ cyclicBurstSet n i₂ b₂ := rfl
+      ∃ i₁ i₂ : ℕ, E ⊆ cyclicBurstSet n i₁ b₁ ∪ cyclicBurstSet n i₂ b₂ := by rfl
 
 /-- Cyclic `(b₁, b₂)` two-burst recoverability of a linear block code `C`. -/
 def IsCyclicTwoBurstRecoverable {F : Type*} [Field F] {n : ℕ} (b₁ b₂ : ℕ)
@@ -315,7 +315,7 @@ theorem isCyclicTwoBurstRecoverable_def {F : Type*} [Field F] {n : ℕ} (b₁ b�
     (C : TauCeti.LinearCode F (Fin n)) :
     IsCyclicTwoBurstRecoverable b₁ b₂ C =
       ∀ E : Set (Fin n), IsCyclicTwoBurstPattern n b₁ b₂ E →
-        IsSubsetRecoverableFromCompl C E := rfl
+        IsSubsetRecoverableFromCompl C E := by rfl
 
 /-- Cyclic two-burst recoverability implies ordinary two-burst recoverability. -/
 theorem IsCyclicTwoBurstRecoverable.to_isTwoBurstRecoverable {F : Type*} [Field F]
@@ -336,7 +336,7 @@ def IsOneOrOtherCyclicTwoBurstPattern (n b₁ b₂ : ℕ) (E : Set (Fin n)) : Pr
 theorem isOneOrOtherCyclicTwoBurstPattern_def (n b₁ b₂ : ℕ) (E : Set (Fin n)) :
     IsOneOrOtherCyclicTwoBurstPattern n b₁ b₂ E =
       ((∃ i₁ i₂ : ℕ, E ⊆ cyclicBurstSet n i₁ b₁ ∪ burstSet n i₂ b₂) ∨
-        (∃ i₁ i₂ : ℕ, E ⊆ burstSet n i₁ b₁ ∪ cyclicBurstSet n i₂ b₂)) := rfl
+        (∃ i₁ i₂ : ℕ, E ⊆ burstSet n i₁ b₁ ∪ cyclicBurstSet n i₂ b₂)) := by rfl
 
 /-- Recoverability from all one-or-other cyclic `(b₁, b₂)` two-burst patterns. -/
 def IsOneOrOtherCyclicTwoBurstRecoverable {F : Type*} [Field F] {n : ℕ} (b₁ b₂ : ℕ)
@@ -349,7 +349,7 @@ theorem isOneOrOtherCyclicTwoBurstRecoverable_def {F : Type*} [Field F] {n : ℕ
     (C : TauCeti.LinearCode F (Fin n)) :
     IsOneOrOtherCyclicTwoBurstRecoverable b₁ b₂ C =
       ∀ E : Set (Fin n), IsOneOrOtherCyclicTwoBurstPattern n b₁ b₂ E →
-        IsSubsetRecoverableFromCompl C E := rfl
+        IsSubsetRecoverableFromCompl C E := by rfl
 
 /-- Cyclic two-burst recoverability implies one-or-other cyclic two-burst recoverability. -/
 theorem IsCyclicTwoBurstRecoverable.to_isOneOrOtherCyclicTwoBurstRecoverable {F : Type*} [Field F]
@@ -378,7 +378,7 @@ def IsBurstPlusRandomPattern (n b e : ℕ) (E : Set (Fin n)) : Prop :=
 
 /-- Explicit unfolding equation for `IsBurstPlusRandomPattern`. -/
 theorem isBurstPlusRandomPattern_def (n b e : ℕ) (E : Set (Fin n)) :
-    IsBurstPlusRandomPattern n b e E = ∃ i₀ : ℕ, (E \ burstSet n i₀ b).ncard ≤ e := rfl
+    IsBurstPlusRandomPattern n b e E = ∃ i₀ : ℕ, (E \ burstSet n i₀ b).ncard ≤ e := by rfl
 
 /-- A linear block code `C` is `(b, e)` burst-plus-random recoverable if it recovers from every
 `(b, e)` burst-plus-random erasure pattern. -/
@@ -390,7 +390,8 @@ def IsBurstPlusRandomRecoverable {F : Type*} [Field F] {n : ℕ} (b e : ℕ)
 theorem isBurstPlusRandomRecoverable_def {F : Type*} [Field F] {n : ℕ} (b e : ℕ)
     (C : TauCeti.LinearCode F (Fin n)) :
     IsBurstPlusRandomRecoverable b e C =
-      ∀ E : Set (Fin n), IsBurstPlusRandomPattern n b e E → IsSubsetRecoverableFromCompl C E := rfl
+      ∀ E : Set (Fin n), IsBurstPlusRandomPattern n b e E → IsSubsetRecoverableFromCompl C E := by
+  rfl
 
 /-- A `(b, 1)` two-burst pattern is the same as a `(b, 1)` burst-plus-random pattern. -/
 theorem isTwoBurstPattern_iff_isBurstPlusRandomPattern_one (n b : ℕ) (E : Set (Fin n)) :

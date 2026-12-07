@@ -14,8 +14,9 @@ public import Mathlib.Analysis.Normed.Operator.NormedSpace
 public import Papers.arxiv_2412_01918.ConvexDirichletIso
 public import Papers.arxiv_2412_01918.ConvexDirichletRegularity
 public import Papers.arxiv_2412_01918.DriftDiffusionMap
-public import Papers.arxiv_2412_01918.MonotoneSurjectivity
+public import Papers.arxiv_2412_01918.NarrowConvexSobolev
 
+import Papers.arxiv_2412_01918.MonotoneSurjectivity
 import PaperLib.Analysis.Sobolev.Duality.Riesz
 import Mathlib.Analysis.InnerProductSpace.Dual
 import Mathlib.Analysis.InnerProductSpace.LaxMilgram
@@ -28,14 +29,14 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 /-!
 # Zero-Parameter Solvability on Narrow Convex Domains
 
-This module formalizes Section 3.2 (`Proposition 3.1` `\label{d0}`) of Joseph W. Jerome,
+This module formalizes Section 3.2 (`Proposition 3.1`, eq. `(13)`) of Joseph W. Jerome,
 *Linear Reduction and Homotopy Control for Steady Drift-Diffusion Systems in Narrow Convex
 Domains* (`arXiv:2412.01918v1`), under standard Lean axioms:
 
 * `zeroParamWidthThreshold`, `zeroParamWidthThreshold_pos`, and `sq_zeroParamWidthThreshold`: the
   explicit width threshold
   $d_0 = \sqrt{\frac{4}{\|D\|_{L^\infty} + \|a_u\|_{L^\infty}} \min(d_n/c_n, d_p/c_p)}$
-  (`\label{d0}`).
+  (eq. `(13)`).
 * `dirichletLaplacianCLEOfBounded` and `dirichletLaplacianCLEOfBounded_apply`: the continuous
   linear isomorphism $-\Delta_D : H^1_0(\Omega) \simeqL[ℝ] H^{-1}(\Omega)$ on any bounded open
   subset $\Omega \subset \mathbb{R}^N$ ($N \in \{2, 3\}$).
@@ -55,23 +56,23 @@ open scoped ENNReal InnerProductSpace NNReal Real Topology
 
 namespace Papers.arxiv_2412_01918
 
-/-! ### Section 1: Explicit Width Threshold $d_0$ (`Proposition 3.1`, `\label{d0}`) -/
+/-! ### Section 1: Explicit Width Threshold $d_0$ (`Proposition 3.1`, eq. `(13)`) -/
 
 section ZeroParamThreshold
 
 variable {N : ℕ} {Omega : Opens (EuclideanSpace ℝ (Fin N))}
 
-/-- Explicit width threshold $d_0$ from eq. `(\label{d0})` of `Proposition 3.1`:
+/-- Explicit width threshold $d_0$ from eq. `(13)` of `Proposition 3.1`:
 $$d_0^2 = \frac{4}{\|D\|_{L^\infty} + \|a_u\|_{L^\infty}}
   \min\left(\frac{d_n}{c_n}, \frac{d_p}{c_p}\right)$$
 (with positive fallback $1$ in the degenerate case $\|D\|_{L^\infty} + \|a_u\|_{L^\infty} = 0$
 where the drift-coercivity constraint imposes no upper bound on $d$). -/
 def zeroParamWidthThreshold (P : DriftDiffusionParams N Omega) : ℝ :=
   let denom : ℝ := ‖P.D‖ +
-    (eLpNorm (TauCeti.Wkp.value 2 P.a_u) ∞
+    (eLpNorm (TauCeti.Wkp.value 2 P.au) ∞
       (volume.restrict (Omega : Set (EuclideanSpace ℝ (Fin N))))).toReal
   if denom = 0 then 1
-  else Real.sqrt ((4 / denom) * min (P.d_n / P.c_n) (P.d_p / P.c_p))
+  else Real.sqrt ((4 / denom) * min (P.dn / P.cn) (P.dp / P.cp))
 
 /-- Positivity of `zeroParamWidthThreshold P`. -/
 theorem zeroParamWidthThreshold_pos (P : DriftDiffusionParams N Omega) :
@@ -80,53 +81,56 @@ theorem zeroParamWidthThreshold_pos (P : DriftDiffusionParams N Omega) :
   split_ifs with h0
   · exact zero_lt_one
   · have hden_nn : 0 ≤ ‖P.D‖ +
-        (eLpNorm (TauCeti.Wkp.value 2 P.a_u) ∞
+        (eLpNorm (TauCeti.Wkp.value 2 P.au) ∞
           (volume.restrict (Omega : Set (EuclideanSpace ℝ (Fin N))))).toReal :=
       add_nonneg (norm_nonneg _) ENNReal.toReal_nonneg
     have hden_pos : 0 < ‖P.D‖ +
-        (eLpNorm (TauCeti.Wkp.value 2 P.a_u) ∞
+        (eLpNorm (TauCeti.Wkp.value 2 P.au) ∞
           (volume.restrict (Omega : Set (EuclideanSpace ℝ (Fin N))))).toReal :=
       lt_of_le_of_ne hden_nn (Ne.symm h0)
-    have hr1 : 0 < P.d_n / P.c_n := div_pos P.hd_n P.hc_n
-    have hr2 : 0 < P.d_p / P.c_p := div_pos P.hd_p P.hc_p
-    have hmin : 0 < min (P.d_n / P.c_n) (P.d_p / P.c_p) := lt_min hr1 hr2
+    have hr1 : 0 < P.dn / P.cn := div_pos P.hd_n P.hc_n
+    have hr2 : 0 < P.dp / P.cp := div_pos P.hd_p P.hc_p
+    have hmin : 0 < min (P.dn / P.cn) (P.dp / P.cp) := lt_min hr1 hr2
     exact Real.sqrt_pos.2 (mul_pos (div_pos (by norm_num) hden_pos) hmin)
 
-/-- Exact squared threshold identity (`\label{d0}`) whenever
+/-- Exact squared threshold identity (eq. `(13)`) whenever
 $\|D\|_{L^\infty(\Omega)} + \|a_u\|_{L^\infty(\Omega)} > 0$. -/
 theorem sq_zeroParamWidthThreshold (P : DriftDiffusionParams N Omega)
     (hpos : 0 < ‖P.D‖ +
-      (eLpNorm (TauCeti.Wkp.value 2 P.a_u) ∞
+      (eLpNorm (TauCeti.Wkp.value 2 P.au) ∞
         (volume.restrict (Omega : Set (EuclideanSpace ℝ (Fin N))))).toReal) :
     (zeroParamWidthThreshold P) ^ 2 =
       (4 / (‖P.D‖ +
-        (eLpNorm (TauCeti.Wkp.value 2 P.a_u) ∞
+        (eLpNorm (TauCeti.Wkp.value 2 P.au) ∞
           (volume.restrict (Omega : Set (EuclideanSpace ℝ (Fin N))))).toReal)) *
-        min (P.d_n / P.c_n) (P.d_p / P.c_p) := by
+        min (P.dn / P.cn) (P.dp / P.cp) := by
   dsimp only [zeroParamWidthThreshold]
   split_ifs with h0
   · exact absurd h0 hpos.ne'
-  · have hr1 : 0 < P.d_n / P.c_n := div_pos P.hd_n P.hc_n
-    have hr2 : 0 < P.d_p / P.c_p := div_pos P.hd_p P.hc_p
+  · have hr1 : 0 < P.dn / P.cn := div_pos P.hd_n P.hc_n
+    have hr2 : 0 < P.dp / P.cp := div_pos P.hd_p P.hc_p
     exact Real.sq_sqrt (mul_nonneg (div_nonneg (by norm_num) hpos.le) (le_min hr1.le hr2.le))
 
 /-- Degenerate-case identity `zeroParamWidthThreshold P = 1` when
 $\|D\|_{L^\infty(\Omega)} + \|a_u\|_{L^\infty(\Omega)} = 0$. -/
 theorem zeroParamWidthThreshold_eq_one (P : DriftDiffusionParams N Omega)
     (hzero : ‖P.D‖ +
-      (eLpNorm (TauCeti.Wkp.value 2 P.a_u) ∞
+      (eLpNorm (TauCeti.Wkp.value 2 P.au) ∞
         (volume.restrict (Omega : Set (EuclideanSpace ℝ (Fin N))))).toReal = 0) :
     zeroParamWidthThreshold P = 1 := by
-  dsimp only [zeroParamWidthThreshold]
-  simp [hzero]
+  change (if ‖P.D‖ +
+      (eLpNorm (TauCeti.Wkp.value 2 P.au) ∞
+        (volume.restrict (Omega : Set (EuclideanSpace ℝ (Fin N))))).toReal = 0 then 1
+    else Real.sqrt ((4 / _) * min (P.dn / P.cn) (P.dp / P.cp))) = 1
+  exact ite_eq_left hzero
 
 private lemma coercivity_gap_pos_of_lt_d0 (P : DriftDiffusionParams N Omega)
     {d_diff c d : ℝ} (hd_diff : 0 < d_diff) (hc : 0 < c)
-    (hmin : min (P.d_n / P.c_n) (P.d_p / P.c_p) ≤ d_diff / c)
+    (hmin : min (P.dn / P.cn) (P.dp / P.cp) ≤ d_diff / c)
     (hd_pos : 0 < d) (hd_lt : d < zeroParamWidthThreshold P) :
     0 < d_diff - (c * d ^ 2 / 4) * ‖P.D‖ := by
   set denom : ℝ := ‖P.D‖ +
-    (eLpNorm (TauCeti.Wkp.value 2 P.a_u) ∞
+    (eLpNorm (TauCeti.Wkp.value 2 P.au) ∞
       (volume.restrict (Omega : Set (EuclideanSpace ℝ (Fin N))))).toReal
   have hD_le : ‖P.D‖ ≤ denom := le_add_of_nonneg_right ENNReal.toReal_nonneg
   have hden_nn : 0 ≤ denom := (norm_nonneg _).trans hD_le
@@ -741,62 +745,62 @@ private lemma zeroParam_f2_sum_eq {N : ℕ} (hN : N = 2 ∨ N = 3)
     (ρ₀ : TauCeti.PDE.DirichletW2p.ZeroTraceW2p volume Omega 2)
     (σ τ φ : TauCeti.W1p0 volume Omega 2) :
     (∫ x in (Omega : Set (EuclideanSpace ℝ (Fin N))),
-      ⟪P.d_n • TauCeti.W1p.gradient (σ : TauCeti.W1p volume Omega 2) x +
-          ((-P.c_n) * TauCeti.W1p.value (σ : TauCeti.W1p volume Omega 2) x) •
+      ⟪P.dn • TauCeti.W1p.gradient (σ : TauCeti.W1p volume Omega 2) x +
+          ((-P.cn) * TauCeti.W1p.value (σ : TauCeti.W1p volume Omega 2) x) •
             TauCeti.W1p.gradient (TauCeti.Wkp.firstOrder 1
-              ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.a_u)) x,
+              ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.au)) x,
         TauCeti.W1p.gradient (φ : TauCeti.W1p volume Omega 2) x⟫_ℝ) +
     (∫ x in (Omega : Set (EuclideanSpace ℝ (Fin N))),
-      ⟪P.d_n • TauCeti.W1p.gradient P.a_n x +
-          ((-P.c_n) * TauCeti.W1p.value P.a_n x) •
+      ⟪P.dn • TauCeti.W1p.gradient P.an x +
+          ((-P.cn) * TauCeti.W1p.value P.an x) •
             TauCeti.W1p.gradient (TauCeti.Wkp.firstOrder 1
-              ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.a_u)) x,
+              ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.au)) x,
         TauCeti.W1p.gradient (φ : TauCeti.W1p volume Omega 2) x⟫_ℝ) =
     driftDiffusionF2 hN hbdd hconv P (ρ₀, σ, τ) φ := by
   let μ := volume.restrict (Omega : Set (EuclideanSpace ℝ (Fin N)))
-  let u₀ : TauCeti.Wkp volume Omega 2 2 := (ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.a_u
+  let u₀ : TauCeti.Wkp volume Omega 2 2 := (ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.au
   have : ENNReal.HolderTriple 4 4 2 := holderTriple_four_four_two_Z
   have hint_σ : Integrable (fun x ↦
-      ⟪P.d_n • TauCeti.W1p.gradient (σ : TauCeti.W1p volume Omega 2) x +
-        ((-P.c_n) * TauCeti.W1p.value (σ : TauCeti.W1p volume Omega 2) x) •
+      ⟪P.dn • TauCeti.W1p.gradient (σ : TauCeti.W1p volume Omega 2) x +
+        ((-P.cn) * TauCeti.W1p.value (σ : TauCeti.W1p volume Omega 2) x) •
           TauCeti.W1p.gradient (TauCeti.Wkp.firstOrder 1 u₀) x,
         TauCeti.W1p.gradient (φ : TauCeti.W1p volume Omega 2) x⟫_ℝ) μ :=
     integrable_inner_of_memLp_Z
-      (((Lp.memLp (TauCeti.W1p.gradient (σ : TauCeti.W1p volume Omega 2))).const_smul P.d_n).add
+      (((Lp.memLp (TauCeti.W1p.gradient (σ : TauCeti.W1p volume Omega 2))).const_smul P.dn).add
         (((memLp_value_l4_of_convex hN hbdd hconv
-          (σ : TauCeti.W1p volume Omega 2)).const_mul (-P.c_n)).smul
+          (σ : TauCeti.W1p volume Omega 2)).const_mul (-P.cn)).smul
           (memLp_grad_wkp2_l4 hN hbdd hconv u₀)))
       (Lp.memLp (TauCeti.W1p.gradient (φ : TauCeti.W1p volume Omega 2)))
   have hint_a : Integrable (fun x ↦
-      ⟪P.d_n • TauCeti.W1p.gradient P.a_n x +
-        ((-P.c_n) * TauCeti.W1p.value P.a_n x) •
+      ⟪P.dn • TauCeti.W1p.gradient P.an x +
+        ((-P.cn) * TauCeti.W1p.value P.an x) •
           TauCeti.W1p.gradient (TauCeti.Wkp.firstOrder 1 u₀) x,
         TauCeti.W1p.gradient (φ : TauCeti.W1p volume Omega 2) x⟫_ℝ) μ :=
     integrable_inner_of_memLp_Z
-      (((Lp.memLp (TauCeti.W1p.gradient P.a_n)).const_smul P.d_n).add
-        (((memLp_value_l4_of_convex hN hbdd hconv P.a_n).const_mul (-P.c_n)).smul
+      (((Lp.memLp (TauCeti.W1p.gradient P.an)).const_smul P.dn).add
+        (((memLp_value_l4_of_convex hN hbdd hconv P.an).const_mul (-P.cn)).smul
           (memLp_grad_wkp2_l4 hN hbdd hconv u₀)))
       (Lp.memLp (TauCeti.W1p.gradient (φ : TauCeti.W1p volume Omega 2)))
-  have hadd_g : TauCeti.W1p.gradient ((σ : TauCeti.W1p volume Omega 2) + P.a_n) =
-      TauCeti.W1p.gradient (σ : TauCeti.W1p volume Omega 2) + TauCeti.W1p.gradient P.a_n :=
+  have hadd_g : TauCeti.W1p.gradient ((σ : TauCeti.W1p volume Omega 2) + P.an) =
+      TauCeti.W1p.gradient (σ : TauCeti.W1p volume Omega 2) + TauCeti.W1p.gradient P.an :=
     w1p_gradient_add _ _
-  have hadd_v : TauCeti.W1p.value ((σ : TauCeti.W1p volume Omega 2) + P.a_n) =
-      TauCeti.W1p.value (σ : TauCeti.W1p volume Omega 2) + TauCeti.W1p.value P.a_n :=
+  have hadd_v : TauCeti.W1p.value ((σ : TauCeti.W1p volume Omega 2) + P.an) =
+      TauCeti.W1p.value (σ : TauCeti.W1p volume Omega 2) + TauCeti.W1p.value P.an :=
     w1p_value_add _ _
-  have hg_ae : (TauCeti.W1p.gradient ((σ : TauCeti.W1p volume Omega 2) + P.a_n) :
+  have hg_ae : (TauCeti.W1p.gradient ((σ : TauCeti.W1p volume Omega 2) + P.an) :
         EuclideanSpace ℝ (Fin N) → EuclideanSpace ℝ (Fin N))
       =ᵐ[μ] (TauCeti.W1p.gradient (σ : TauCeti.W1p volume Omega 2) :
         EuclideanSpace ℝ (Fin N) → EuclideanSpace ℝ (Fin N)) +
-        (TauCeti.W1p.gradient P.a_n :
+        (TauCeti.W1p.gradient P.an :
           EuclideanSpace ℝ (Fin N) → EuclideanSpace ℝ (Fin N)) := by
     rw [hadd_g]; exact Lp.coeFn_add _ _
-  have hv_ae : (TauCeti.W1p.value ((σ : TauCeti.W1p volume Omega 2) + P.a_n) :
+  have hv_ae : (TauCeti.W1p.value ((σ : TauCeti.W1p volume Omega 2) + P.an) :
         EuclideanSpace ℝ (Fin N) → ℝ)
       =ᵐ[μ] (TauCeti.W1p.value (σ : TauCeti.W1p volume Omega 2) :
         EuclideanSpace ℝ (Fin N) → ℝ) +
-        (TauCeti.W1p.value P.a_n : EuclideanSpace ℝ (Fin N) → ℝ) := by
+        (TauCeti.W1p.value P.an : EuclideanSpace ℝ (Fin N) → ℝ) := by
     rw [hadd_v]; exact Lp.coeFn_add _ _
-  exact (integral_conv_sub_add_ae_eq P.d_n P.c_n hint_σ hint_a hg_ae hv_ae).trans
+  exact (integral_conv_sub_add_ae_eq P.dn P.cn hint_σ hint_a hg_ae hv_ae).trans
     (driftDiffusionF2_apply hN hbdd hconv P (ρ₀, σ, τ) φ).symm
 
 private lemma zeroParam_f3_sum_eq {N : ℕ} (hN : N = 2 ∨ N = 3)
@@ -807,62 +811,62 @@ private lemma zeroParam_f3_sum_eq {N : ℕ} (hN : N = 2 ∨ N = 3)
     (ρ₀ : TauCeti.PDE.DirichletW2p.ZeroTraceW2p volume Omega 2)
     (σ τ ψ : TauCeti.W1p0 volume Omega 2) :
     (∫ x in (Omega : Set (EuclideanSpace ℝ (Fin N))),
-      ⟪P.d_p • TauCeti.W1p.gradient (τ : TauCeti.W1p volume Omega 2) x +
-          (P.c_p * TauCeti.W1p.value (τ : TauCeti.W1p volume Omega 2) x) •
+      ⟪P.dp • TauCeti.W1p.gradient (τ : TauCeti.W1p volume Omega 2) x +
+          (P.cp * TauCeti.W1p.value (τ : TauCeti.W1p volume Omega 2) x) •
             TauCeti.W1p.gradient (TauCeti.Wkp.firstOrder 1
-              ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.a_u)) x,
+              ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.au)) x,
         TauCeti.W1p.gradient (ψ : TauCeti.W1p volume Omega 2) x⟫_ℝ) +
     (∫ x in (Omega : Set (EuclideanSpace ℝ (Fin N))),
-      ⟪P.d_p • TauCeti.W1p.gradient P.a_p x +
-          (P.c_p * TauCeti.W1p.value P.a_p x) •
+      ⟪P.dp • TauCeti.W1p.gradient P.ap x +
+          (P.cp * TauCeti.W1p.value P.ap x) •
             TauCeti.W1p.gradient (TauCeti.Wkp.firstOrder 1
-              ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.a_u)) x,
+              ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.au)) x,
         TauCeti.W1p.gradient (ψ : TauCeti.W1p volume Omega 2) x⟫_ℝ) =
     driftDiffusionF3 hN hbdd hconv P (ρ₀, σ, τ) ψ := by
   let μ := volume.restrict (Omega : Set (EuclideanSpace ℝ (Fin N)))
-  let u₀ : TauCeti.Wkp volume Omega 2 2 := (ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.a_u
+  let u₀ : TauCeti.Wkp volume Omega 2 2 := (ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.au
   have : ENNReal.HolderTriple 4 4 2 := holderTriple_four_four_two_Z
   have hint_τ : Integrable (fun x ↦
-      ⟪P.d_p • TauCeti.W1p.gradient (τ : TauCeti.W1p volume Omega 2) x +
-        (P.c_p * TauCeti.W1p.value (τ : TauCeti.W1p volume Omega 2) x) •
+      ⟪P.dp • TauCeti.W1p.gradient (τ : TauCeti.W1p volume Omega 2) x +
+        (P.cp * TauCeti.W1p.value (τ : TauCeti.W1p volume Omega 2) x) •
           TauCeti.W1p.gradient (TauCeti.Wkp.firstOrder 1 u₀) x,
         TauCeti.W1p.gradient (ψ : TauCeti.W1p volume Omega 2) x⟫_ℝ) μ :=
     integrable_inner_of_memLp_Z
-      (((Lp.memLp (TauCeti.W1p.gradient (τ : TauCeti.W1p volume Omega 2))).const_smul P.d_p).add
+      (((Lp.memLp (TauCeti.W1p.gradient (τ : TauCeti.W1p volume Omega 2))).const_smul P.dp).add
         (((memLp_value_l4_of_convex hN hbdd hconv
-          (τ : TauCeti.W1p volume Omega 2)).const_mul P.c_p).smul
+          (τ : TauCeti.W1p volume Omega 2)).const_mul P.cp).smul
           (memLp_grad_wkp2_l4 hN hbdd hconv u₀)))
       (Lp.memLp (TauCeti.W1p.gradient (ψ : TauCeti.W1p volume Omega 2)))
   have hint_a : Integrable (fun x ↦
-      ⟪P.d_p • TauCeti.W1p.gradient P.a_p x +
-        (P.c_p * TauCeti.W1p.value P.a_p x) •
+      ⟪P.dp • TauCeti.W1p.gradient P.ap x +
+        (P.cp * TauCeti.W1p.value P.ap x) •
           TauCeti.W1p.gradient (TauCeti.Wkp.firstOrder 1 u₀) x,
         TauCeti.W1p.gradient (ψ : TauCeti.W1p volume Omega 2) x⟫_ℝ) μ :=
     integrable_inner_of_memLp_Z
-      (((Lp.memLp (TauCeti.W1p.gradient P.a_p)).const_smul P.d_p).add
-        (((memLp_value_l4_of_convex hN hbdd hconv P.a_p).const_mul P.c_p).smul
+      (((Lp.memLp (TauCeti.W1p.gradient P.ap)).const_smul P.dp).add
+        (((memLp_value_l4_of_convex hN hbdd hconv P.ap).const_mul P.cp).smul
           (memLp_grad_wkp2_l4 hN hbdd hconv u₀)))
       (Lp.memLp (TauCeti.W1p.gradient (ψ : TauCeti.W1p volume Omega 2)))
-  have hadd_g : TauCeti.W1p.gradient ((τ : TauCeti.W1p volume Omega 2) + P.a_p) =
-      TauCeti.W1p.gradient (τ : TauCeti.W1p volume Omega 2) + TauCeti.W1p.gradient P.a_p :=
+  have hadd_g : TauCeti.W1p.gradient ((τ : TauCeti.W1p volume Omega 2) + P.ap) =
+      TauCeti.W1p.gradient (τ : TauCeti.W1p volume Omega 2) + TauCeti.W1p.gradient P.ap :=
     w1p_gradient_add _ _
-  have hadd_v : TauCeti.W1p.value ((τ : TauCeti.W1p volume Omega 2) + P.a_p) =
-      TauCeti.W1p.value (τ : TauCeti.W1p volume Omega 2) + TauCeti.W1p.value P.a_p :=
+  have hadd_v : TauCeti.W1p.value ((τ : TauCeti.W1p volume Omega 2) + P.ap) =
+      TauCeti.W1p.value (τ : TauCeti.W1p volume Omega 2) + TauCeti.W1p.value P.ap :=
     w1p_value_add _ _
-  have hg_ae : (TauCeti.W1p.gradient ((τ : TauCeti.W1p volume Omega 2) + P.a_p) :
+  have hg_ae : (TauCeti.W1p.gradient ((τ : TauCeti.W1p volume Omega 2) + P.ap) :
         EuclideanSpace ℝ (Fin N) → EuclideanSpace ℝ (Fin N))
       =ᵐ[μ] (TauCeti.W1p.gradient (τ : TauCeti.W1p volume Omega 2) :
         EuclideanSpace ℝ (Fin N) → EuclideanSpace ℝ (Fin N)) +
-        (TauCeti.W1p.gradient P.a_p :
+        (TauCeti.W1p.gradient P.ap :
           EuclideanSpace ℝ (Fin N) → EuclideanSpace ℝ (Fin N)) := by
     rw [hadd_g]; exact Lp.coeFn_add _ _
-  have hv_ae : (TauCeti.W1p.value ((τ : TauCeti.W1p volume Omega 2) + P.a_p) :
+  have hv_ae : (TauCeti.W1p.value ((τ : TauCeti.W1p volume Omega 2) + P.ap) :
         EuclideanSpace ℝ (Fin N) → ℝ)
       =ᵐ[μ] (TauCeti.W1p.value (τ : TauCeti.W1p volume Omega 2) :
         EuclideanSpace ℝ (Fin N) → ℝ) +
-        (TauCeti.W1p.value P.a_p : EuclideanSpace ℝ (Fin N) → ℝ) := by
+        (TauCeti.W1p.value P.ap : EuclideanSpace ℝ (Fin N) → ℝ) := by
     rw [hadd_v]; exact Lp.coeFn_add _ _
-  exact (integral_conv_add_add_ae_eq P.d_p P.c_p hint_τ hint_a hg_ae hv_ae).trans
+  exact (integral_conv_add_add_ae_eq P.dp P.cp hint_τ hint_a hg_ae hv_ae).trans
     (driftDiffusionF3_apply hN hbdd hconv P (ρ₀, σ, τ) ψ).symm
 
 private def convRhsCLM {N : ℕ} (hN : N = 2 ∨ N = 3)
@@ -906,18 +910,18 @@ private lemma zeroParam_rho_unique {N : ℕ} (hN : N = 2 ∨ N = 3)
     (hconv : Convex ℝ (Omega : Set (EuclideanSpace ℝ (Fin N))))
     (P : DriftDiffusionParams N Omega)
     {ρ ρ₀ : TauCeti.PDE.DirichletW2p.ZeroTraceW2p volume Omega 2}
-    (hρ : -wkpLaplacian ((ρ : TauCeti.Wkp volume Omega 2 2) + P.a_u) = P.dopingL2 hbdd)
+    (hρ : -wkpLaplacian ((ρ : TauCeti.Wkp volume Omega 2 2) + P.au) = P.dopingL2 hbdd)
     (hρ₀ : convexDirichletLaplacianCLE hN hne hbdd hconv ρ₀ =
-      P.dopingL2 hbdd + wkpLaplacian P.a_u) :
+      P.dopingL2 hbdd + wkpLaplacian P.au) :
     ρ = ρ₀ := by
   apply (convexDirichletLaplacianCLE hN hne hbdd hconv).injective
   rw [hρ₀, convexDirichletLaplacianCLE_apply]
-  have hadd := wkpLaplacian_add (ρ : TauCeti.Wkp volume Omega 2 2) P.a_u
+  have hadd := wkpLaplacian_add (ρ : TauCeti.Wkp volume Omega 2 2) P.au
   rw [hadd] at hρ
   calc -wkpLaplacian (ρ : TauCeti.Wkp volume Omega 2 2)
-      = -(wkpLaplacian (ρ : TauCeti.Wkp volume Omega 2 2) + wkpLaplacian P.a_u) +
-          wkpLaplacian P.a_u := addGroup_neg_eq_add_neg _ _
-    _ = P.dopingL2 hbdd + wkpLaplacian P.a_u := by rw [hρ]
+      = -(wkpLaplacian (ρ : TauCeti.Wkp volume Omega 2 2) + wkpLaplacian P.au) +
+          wkpLaplacian P.au := addGroup_neg_eq_add_neg _ _
+    _ = P.dopingL2 hbdd + wkpLaplacian P.au := by rw [hρ]
 
 private lemma zeroParam_f2_iff {N : ℕ} (hN : N = 2 ∨ N = 3)
     {Omega : Opens (EuclideanSpace ℝ (Fin N))}
@@ -927,20 +931,20 @@ private lemma zeroParam_f2_iff {N : ℕ} (hN : N = 2 ∨ N = 3)
     (ρ₀ : TauCeti.PDE.DirichletW2p.ZeroTraceW2p volume Omega 2)
     (σ τ : TauCeti.W1p0 volume Omega 2) :
     driftDiffusionF2 hN hbdd hconv P (ρ₀, σ, τ) = 0 ↔
-      convDiffOp hN hbdd hconv P.d_n (-P.c_n)
-          ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.a_u) σ =
-        convRhsCLM hN hbdd hconv P.d_n (-P.c_n) P.a_n
-          ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.a_u) := by
+      convDiffOp hN hbdd hconv P.dn (-P.cn)
+          ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.au) σ =
+        convRhsCLM hN hbdd hconv P.dn (-P.cn) P.an
+          ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.au) := by
   have heval : ∀ φ : TauCeti.W1p0 volume Omega 2,
-      convDiffOp hN hbdd hconv P.d_n (-P.c_n)
-          ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.a_u) σ φ -
-        convRhsCLM hN hbdd hconv P.d_n (-P.c_n) P.a_n
-          ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.a_u) φ =
+      convDiffOp hN hbdd hconv P.dn (-P.cn)
+          ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.au) σ φ -
+        convRhsCLM hN hbdd hconv P.dn (-P.cn) P.an
+          ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.au) φ =
       driftDiffusionF2 hN hbdd hconv P (ρ₀, σ, τ) φ := fun φ ↦ by
-    have hL := convDiffOp_apply hN hbdd hconv P.d_n (-P.c_n)
-      ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.a_u) σ φ
-    have hR := convRhsCLM_apply hN hbdd hconv P.d_n (-P.c_n) P.a_n
-      ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.a_u) φ
+    have hL := convDiffOp_apply hN hbdd hconv P.dn (-P.cn)
+      ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.au) σ φ
+    have hR := convRhsCLM_apply hN hbdd hconv P.dn (-P.cn) P.an
+      ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.au) φ
     have hS := zeroParam_f2_sum_eq hN hbdd hconv P ρ₀ σ τ φ
     linarith
   constructor
@@ -948,17 +952,17 @@ private lemma zeroParam_f2_iff {N : ℕ} (hN : N = 2 ∨ N = 3)
     refine ContinuousLinearMap.ext fun φ ↦ ?_
     have h0 : driftDiffusionF2 hN hbdd hconv P (ρ₀, σ, τ) φ = 0 :=
       (congrArg (fun ℓ ↦ ℓ φ) hF2).trans (by simp)
-    change convDiffOp hN hbdd hconv P.d_n (-P.c_n)
-        ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.a_u) σ φ =
-      convRhsCLM hN hbdd hconv P.d_n (-P.c_n) P.a_n
-        ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.a_u) φ
+    change convDiffOp hN hbdd hconv P.dn (-P.cn)
+        ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.au) σ φ =
+      convRhsCLM hN hbdd hconv P.dn (-P.cn) P.an
+        ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.au) φ
     linarith [heval φ]
   · intro hconv_eq
     refine ContinuousLinearMap.ext fun φ ↦ ?_
-    have h0 : convDiffOp hN hbdd hconv P.d_n (-P.c_n)
-          ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.a_u) σ φ =
-        convRhsCLM hN hbdd hconv P.d_n (-P.c_n) P.a_n
-          ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.a_u) φ :=
+    have h0 : convDiffOp hN hbdd hconv P.dn (-P.cn)
+          ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.au) σ φ =
+        convRhsCLM hN hbdd hconv P.dn (-P.cn) P.an
+          ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.au) φ :=
       congrArg (fun ℓ ↦ ℓ φ) hconv_eq
     change driftDiffusionF2 hN hbdd hconv P (ρ₀, σ, τ) φ = 0
     linarith [heval φ]
@@ -971,20 +975,20 @@ private lemma zeroParam_f3_iff {N : ℕ} (hN : N = 2 ∨ N = 3)
     (ρ₀ : TauCeti.PDE.DirichletW2p.ZeroTraceW2p volume Omega 2)
     (σ τ : TauCeti.W1p0 volume Omega 2) :
     driftDiffusionF3 hN hbdd hconv P (ρ₀, σ, τ) = 0 ↔
-      convDiffOp hN hbdd hconv P.d_p P.c_p
-          ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.a_u) τ =
-        convRhsCLM hN hbdd hconv P.d_p P.c_p P.a_p
-          ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.a_u) := by
+      convDiffOp hN hbdd hconv P.dp P.cp
+          ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.au) τ =
+        convRhsCLM hN hbdd hconv P.dp P.cp P.ap
+          ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.au) := by
   have heval : ∀ ψ : TauCeti.W1p0 volume Omega 2,
-      convDiffOp hN hbdd hconv P.d_p P.c_p
-          ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.a_u) τ ψ -
-        convRhsCLM hN hbdd hconv P.d_p P.c_p P.a_p
-          ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.a_u) ψ =
+      convDiffOp hN hbdd hconv P.dp P.cp
+          ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.au) τ ψ -
+        convRhsCLM hN hbdd hconv P.dp P.cp P.ap
+          ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.au) ψ =
       driftDiffusionF3 hN hbdd hconv P (ρ₀, σ, τ) ψ := fun ψ ↦ by
-    have hL := convDiffOp_apply hN hbdd hconv P.d_p P.c_p
-      ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.a_u) τ ψ
-    have hR := convRhsCLM_apply hN hbdd hconv P.d_p P.c_p P.a_p
-      ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.a_u) ψ
+    have hL := convDiffOp_apply hN hbdd hconv P.dp P.cp
+      ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.au) τ ψ
+    have hR := convRhsCLM_apply hN hbdd hconv P.dp P.cp P.ap
+      ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.au) ψ
     have hS := zeroParam_f3_sum_eq hN hbdd hconv P ρ₀ σ τ ψ
     linarith
   constructor
@@ -992,17 +996,17 @@ private lemma zeroParam_f3_iff {N : ℕ} (hN : N = 2 ∨ N = 3)
     refine ContinuousLinearMap.ext fun ψ ↦ ?_
     have h0 : driftDiffusionF3 hN hbdd hconv P (ρ₀, σ, τ) ψ = 0 :=
       (congrArg (fun ℓ ↦ ℓ ψ) hF3).trans (by simp)
-    change convDiffOp hN hbdd hconv P.d_p P.c_p
-        ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.a_u) τ ψ =
-      convRhsCLM hN hbdd hconv P.d_p P.c_p P.a_p
-        ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.a_u) ψ
+    change convDiffOp hN hbdd hconv P.dp P.cp
+        ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.au) τ ψ =
+      convRhsCLM hN hbdd hconv P.dp P.cp P.ap
+        ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.au) ψ
     linarith [heval ψ]
   · intro hconv_eq
     refine ContinuousLinearMap.ext fun ψ ↦ ?_
-    have h0 : convDiffOp hN hbdd hconv P.d_p P.c_p
-          ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.a_u) τ ψ =
-        convRhsCLM hN hbdd hconv P.d_p P.c_p P.a_p
-          ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.a_u) ψ :=
+    have h0 : convDiffOp hN hbdd hconv P.dp P.cp
+          ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.au) τ ψ =
+        convRhsCLM hN hbdd hconv P.dp P.cp P.ap
+          ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.au) ψ :=
       congrArg (fun ℓ ↦ ℓ ψ) hconv_eq
     change driftDiffusionF3 hN hbdd hconv P (ρ₀, σ, τ) ψ = 0
     linarith [heval ψ]
@@ -1017,7 +1021,7 @@ private lemma zeroParam_f1_eq_zero {N : ℕ}
     (hbdd : Bornology.IsBounded (Omega : Set (EuclideanSpace ℝ (Fin N))))
     (P : DriftDiffusionParams N Omega)
     (h : DriftDiffusionState N Omega)
-    (hlap : -wkpLaplacian ((h.1 : TauCeti.Wkp volume Omega 2 2) + P.a_u) = P.dopingL2 hbdd) :
+    (hlap : -wkpLaplacian ((h.1 : TauCeti.Wkp volume Omega 2 2) + P.au) = P.dopingL2 hbdd) :
     driftDiffusionF1 hbdd P h 0 = 0 := by
   rw [driftDiffusionF1_apply hbdd P h 0, zero_smul, add_zero, sub_eq_zero]
   exact hlap
@@ -1025,7 +1029,7 @@ private lemma zeroParam_f1_eq_zero {N : ℕ}
 /-- Unique existence of the zero-parameter steady state $h_0 = (\rho_0, \sigma_0, \tau_0) \in
 \mathcal{H}$ solving $F(h_0, 0) = 0$ on a nonempty bounded open convex domain
 $\Omega \subset \mathbb{R}^N$ ($N \in \{2, 3\}$) of width $0 < d < d_0$ (`Proposition 3.1`,
-`\label{d0}`). -/
+eq. `(13)`). -/
 theorem existsUnique_zeroParam_solution {N : ℕ} (hN : N = 2 ∨ N = 3)
     {Omega : Opens (EuclideanSpace ℝ (Fin N))}
     (hne : (Omega : Set (EuclideanSpace ℝ (Fin N))).Nonempty)
@@ -1039,54 +1043,54 @@ theorem existsUnique_zeroParam_solution {N : ℕ} (hN : N = 2 ∨ N = 3)
   have hd_pos : 0 < d := (hasDomainWidth_def _ _).1 hwidth |>.1
   let lapIso := convexDirichletLaplacianCLE hN hne hbdd hconv
   let f₁ : Lp ℝ 2 (volume.restrict (Omega : Set (EuclideanSpace ℝ (Fin N)))) :=
-    P.dopingL2 hbdd + wkpLaplacian P.a_u
+    P.dopingL2 hbdd + wkpLaplacian P.au
   let ρ₀ : TauCeti.PDE.DirichletW2p.ZeroTraceW2p volume Omega 2 := lapIso.symm f₁
   have hρ₀_lap : lapIso ρ₀ = f₁ := lapIso.apply_symm_apply f₁
-  have hu₀_lap : wkpLaplacian ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.a_u) =
+  have hu₀_lap : wkpLaplacian ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.au) =
       -P.dopingL2 hbdd := by
     have h1 : -wkpLaplacian (ρ₀ : TauCeti.Wkp volume Omega 2 2) = f₁ := by
       rw [← convexDirichletLaplacianCLE_apply hN hne hbdd hconv ρ₀]
       exact hρ₀_lap
     have h2 : wkpLaplacian (ρ₀ : TauCeti.Wkp volume Omega 2 2) =
-        -(P.dopingL2 hbdd + wkpLaplacian P.a_u) :=
+        -(P.dopingL2 hbdd + wkpLaplacian P.au) :=
       neg_eq_iff_eq_neg.1 h1
     rw [wkpLaplacian_add, h2]
-    exact addGroup_neg_add_cancel (P.dopingL2 hbdd) (wkpLaplacian P.a_u)
-  have hgap_n : 0 < P.d_n - (|-P.c_n| * d ^ 2 / 4) * ‖P.D‖ := by
+    exact addGroup_neg_add_cancel (P.dopingL2 hbdd) (wkpLaplacian P.au)
+  have hgap_n : 0 < P.dn - (|-P.cn| * d ^ 2 / 4) * ‖P.D‖ := by
     rw [abs_neg, abs_of_pos P.hc_n]
     exact coercivity_gap_pos_of_lt_d0 P P.hd_n P.hc_n (min_le_left _ _) hd_pos hd_lt
-  have hgap_p : 0 < P.d_p - (|P.c_p| * d ^ 2 / 4) * ‖P.D‖ := by
+  have hgap_p : 0 < P.dp - (|P.cp| * d ^ 2 / 4) * ‖P.D‖ := by
     rw [abs_of_pos P.hc_p]
     exact coercivity_gap_pos_of_lt_d0 P P.hd_p P.hc_p (min_le_right _ _) hd_pos hd_lt
   let hex_n := existsUnique_convDiff_solution hN hbdd hconv P P.hd_n hwidth hgap_n hu₀_lap
-    (convRhsCLM hN hbdd hconv P.d_n (-P.c_n) P.a_n
-      ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.a_u))
+    (convRhsCLM hN hbdd hconv P.dn (-P.cn) P.an
+      ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.au))
   let σ₀ : TauCeti.W1p0 volume Omega 2 := Classical.choose hex_n
-  have hσ₀_eq : convDiffOp hN hbdd hconv P.d_n (-P.c_n)
-        ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.a_u) σ₀ =
-      convRhsCLM hN hbdd hconv P.d_n (-P.c_n) P.a_n
-        ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.a_u) :=
+  have hσ₀_eq : convDiffOp hN hbdd hconv P.dn (-P.cn)
+        ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.au) σ₀ =
+      convRhsCLM hN hbdd hconv P.dn (-P.cn) P.an
+        ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.au) :=
     (Classical.choose_spec hex_n).1
-  have hσ₀_uniq : ∀ σ, convDiffOp hN hbdd hconv P.d_n (-P.c_n)
-        ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.a_u) σ =
-      convRhsCLM hN hbdd hconv P.d_n (-P.c_n) P.a_n
-        ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.a_u) → σ = σ₀ :=
+  have hσ₀_uniq : ∀ σ, convDiffOp hN hbdd hconv P.dn (-P.cn)
+        ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.au) σ =
+      convRhsCLM hN hbdd hconv P.dn (-P.cn) P.an
+        ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.au) → σ = σ₀ :=
     (Classical.choose_spec hex_n).2
   let hex_p := existsUnique_convDiff_solution hN hbdd hconv P P.hd_p hwidth hgap_p hu₀_lap
-    (convRhsCLM hN hbdd hconv P.d_p P.c_p P.a_p
-      ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.a_u))
+    (convRhsCLM hN hbdd hconv P.dp P.cp P.ap
+      ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.au))
   let τ₀ : TauCeti.W1p0 volume Omega 2 := Classical.choose hex_p
-  have hτ₀_eq : convDiffOp hN hbdd hconv P.d_p P.c_p
-        ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.a_u) τ₀ =
-      convRhsCLM hN hbdd hconv P.d_p P.c_p P.a_p
-        ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.a_u) :=
+  have hτ₀_eq : convDiffOp hN hbdd hconv P.dp P.cp
+        ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.au) τ₀ =
+      convRhsCLM hN hbdd hconv P.dp P.cp P.ap
+        ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.au) :=
     (Classical.choose_spec hex_p).1
-  have hτ₀_uniq : ∀ τ, convDiffOp hN hbdd hconv P.d_p P.c_p
-        ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.a_u) τ =
-      convRhsCLM hN hbdd hconv P.d_p P.c_p P.a_p
-        ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.a_u) → τ = τ₀ :=
+  have hτ₀_uniq : ∀ τ, convDiffOp hN hbdd hconv P.dp P.cp
+        ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.au) τ =
+      convRhsCLM hN hbdd hconv P.dp P.cp P.ap
+        ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.au) → τ = τ₀ :=
     (Classical.choose_spec hex_p).2
-  have hF1_sol : -wkpLaplacian ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.a_u) = P.dopingL2 hbdd := by
+  have hF1_sol : -wkpLaplacian ((ρ₀ : TauCeti.Wkp volume Omega 2 2) + P.au) = P.dopingL2 hbdd := by
     rw [hu₀_lap, neg_neg]
   refine ⟨(ρ₀, σ₀, τ₀), ?_, ?_⟩
   · exact prod3_eq_zero

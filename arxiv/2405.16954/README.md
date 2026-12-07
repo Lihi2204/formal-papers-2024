@@ -1,10 +1,12 @@
 # Convergence of SGD with Momentum in the Nonconvex Setting (`arXiv:2405.16954`)
 
-Formalization in Lean 4 of Junwen Qiu, Bohao Ma, and Andre Milzarek, *"Convergence of SGD with momentum in the nonconvex setting: A time window-based analysis"* (`arXiv:2405.16954v2`, 2024).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of Junwen Qiu, Bohao Ma, and Andre Milzarek, *"Convergence of SGD with momentum in the nonconvex setting: A time window-based analysis"* (`arXiv:2405.16954v3`, 2024).
 
 ## Formalization Notes
 
-All items below refer to the compiled preprint `arXiv:2405.16954v2` (submitted 2024-05-27, revised 2024-12-27).
+All items below refer to the compiled preprint `arXiv:2405.16954v3` (submitted 2024-05-27, revised 2024-12-27).
 
 ### 1. Extrapolated `SGD` (`λ = 0`, `ν > 0`) in Lemmas 3.3, 3.4, and 4.3
 
@@ -49,7 +51,7 @@ In `ErrorEstimate.lean`, `hilbert_bdg_two` proves the `p = 2` vector maximal ine
 - **Title**: *Convergence of SGD with momentum in the nonconvex case: A time window-based analysis*
 - **Author(s)**: Junwen Qiu, Bohao Ma, Andre Milzarek
 - **Copyright**: Copyright © 2024 Junwen Qiu, Bohao Ma, Andre Milzarek (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.16954 (`arXiv:2405.16954v2`); arXiv math.OC (2024)
+- **Source**: https://arxiv.org/abs/2405.16954 (`arXiv:2405.16954v3`); arXiv math.OC (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

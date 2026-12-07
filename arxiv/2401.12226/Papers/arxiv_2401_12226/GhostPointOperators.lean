@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Clarissa Astuto, "High order multiscale
    methods for advection-diffusion equation in highly oscillatory regimes: application to
-   surfactant diffusion and generalization to arbitrary domains", arXiv:2401.12226 (v1),
+   surfactant diffusion and generalization to arbitrary domains", arXiv:2401.12226 (v2),
    https://arxiv.org/abs/2401.12226. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -21,7 +21,7 @@ Robin/Wentzell and homogeneous Dirichlet ghost stencils, coupled active-grid bou
 operators `ghostLaplacianOp`, `dirichletGhostLaplacianOp`, and `ghostAdvectionOp`, the Section 3
 arbitrary-domain level-set geometries (`ellipsoidalLevelSet`, `flowerLevelSet`,
 `cardioidLevelSet`), and non-emptiness of internal, ghost, and inactive node sets on the
-perforated square `[-1, 1]^2 \ ℬ((0, 0), 3 / 10)` under standard Lean axioms (`arXiv:2401.12226v1`).
+perforated square `[-1, 1]^2 \ ℬ((0, 0), 3 / 10)` under standard Lean axioms (`arXiv:2401.12226v2`).
 
 ## Main declarations
 
@@ -36,10 +36,10 @@ perforated square `[-1, 1]^2 \ ℬ((0, 0), 3 / 10)` under standard Lean axioms (
 
 ## Source correspondence
 
-- Section 2.2.1 (`arXiv:2401.12226v1`, lines 421–427, 475–562): `ActiveGridIdx`,
+- Section 2.2.1 (`arXiv:2401.12226v2`, lines 421–427, 475–562): `ActiveGridIdx`,
   `ActiveGridState`, `ActiveGridVelocity`,
   `ghostRobinStencil`, `ghostLaplacianOp`, `ghostAdvectionOp`.
-- Section 3 (`arXiv:2401.12226v1`, lines 1098–1139):
+- Section 3 (`arXiv:2401.12226v2`, lines 1098–1139):
   `dirichletGhostStencil`, `dirichletGhostLaplacianOp`, `ellipsoidalLevelSet`, `flowerLevelSet`,
   `cardioidLevelSet`.
 -/

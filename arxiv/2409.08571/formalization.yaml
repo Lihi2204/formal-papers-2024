@@ -24,6 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2409.08571"
     source_category: "arxiv"
     arxiv: "2409.08571"
+    arxiv_version: "v1"
     submitted_date: "2024-05-11"
     doi: "10.1142/s0219498825502597"
     venue: "Journal of Algebra and Its Applications (Rank #238)"

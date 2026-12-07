@@ -1,5 +1,7 @@
 # *$Proo\varphi$: A ZKP Market Mechanism* (`arXiv:2404.06495`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the ZKP market model, desiderata, core double-auction mechanism $Proo\varphi$, game-theoretic properties (Propositions 1–8), and worked examples (Examples 1–4) from Wenhao Wang, Lulu Zhou, Aviv Yaish, Fan Zhang, Ben Fisch, and Benjamin Livshits, *"$Proo\varphi$: A ZKP Market Mechanism"* (`arXiv:2404.06495`), verified entirely under standard Lean axioms.
 
 ## Source & Attribution

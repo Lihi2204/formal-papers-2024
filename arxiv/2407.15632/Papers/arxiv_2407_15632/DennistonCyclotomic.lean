@@ -10,12 +10,12 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2407_15632.GroupRingPDS
 public import Papers.arxiv_2407_15632.ProjectiveTwoWeight
 public import Papers.arxiv_2407_15632.EllipticQuadric
 public import Papers.arxiv_2407_15632.CyclotomicQuadric
 public import Mathlib.FieldTheory.Finite.GaloisField
 
+import Papers.arxiv_2407_15632.GroupRingPDS
 import Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
@@ -26,24 +26,23 @@ Formalization of Section 3 (`arXiv:2407.15632v1`, lines 277–510) of Jingjun Ba
 Meng Zhao, *Partial Difference Sets with Denniston Parameters in Elementary Abelian $p$-Groups*,
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 - Subspace cyclotomic index set (`orderOf_omega`, `subspaceCyclotomicIndexSet`,
-  `mem_subspace_and_ne_zero_iff_exists_pow`, `card_subspaceCyclotomicIndexSet`, `\label{dimv}`).
-- Hyperplane intersection with shifted elliptic quadric (`\label{QF2}` / Lemma 3.1,
+  `mem_subspace_and_ne_zero_iff_exists_pow`, `card_subspaceCyclotomicIndexSet`, Equation (2)).
+- Hyperplane intersection with shifted elliptic quadric (Lemma 3.1,
   `card_inter_subspaceShift_ellipticCyclotomicUnion`,
   `card_image_subspaceShift_inter_ellipticCyclotomicUnion`).
 - Cyclotomic Denniston set $\mathcal{D}$ (`dennistonCyclotomicSet`,
   `dennistonCyclotomicSet_eq_smul_subfield`, `card_dennistonCyclotomicSet`,
-  `zero_notMem_dennistonCyclotomicSet`, `isNegClosed_dennistonCyclotomicSet`), Main Theorem 3.2
-  (`\label{MT}`), subfield invariance, Corollary 3.3 (`\label{srgexistence}`), and
-  `dennistonCyclotomic_nonvacuous_witness`.
+  `zero_notMem_dennistonCyclotomicSet`, `isNegClosed_dennistonCyclotomicSet`), Main Theorem 3.2,
+  subfield invariance, Corollary 3.3, and `dennistonCyclotomic_nonvacuous_witness`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_15632
 
 open Finset
 
-/-! ### 1. Primitive Element `ω = α ^ (q^m + 1)` and Subspace Index Set `T` (`\label{dimv}`) -/
+/-! ### 1. Primitive Element `ω = α ^ (q^m + 1)` and Subspace Index Set `T` (Equation (2)) -/
 
 section SubspaceIndexSet
 
@@ -172,7 +171,7 @@ private theorem omega_pow_period_mem_subfield {ω : Fˣ} (hω : orderOf ω = Fin
   exact ⟨Units.mk0 c₀ (by rintro rfl; rw [map_zero] at hc₀; exact pow_ne_zero _ ω.ne_zero hc₀.symm),
     hc₀⟩
 
-/-- Equation (`\label{dimv}`): projective exponents
+/-- Equation (2): projective exponents
 `T = {0 ≤ t < (|F| - 1) / (|K| - 1) | ω ^ t ∈ R}`. -/
 noncomputable def subspaceCyclotomicIndexSet (ω : Fˣ) (R : Submodule K F) : Finset ℕ := by
   let _ : DecidablePred (· ∈ R) := Classical.decPred _
@@ -181,7 +180,7 @@ noncomputable def subspaceCyclotomicIndexSet (ω : Fˣ) (R : Submodule K F) : Fi
 /-- Definitional unfolding of `subspaceCyclotomicIndexSet`. -/
 theorem subspaceCyclotomicIndexSet_def (ω : Fˣ) (R : Submodule K F) :
     subspaceCyclotomicIndexSet K F ω R = let _ : DecidablePred (· ∈ R) := Classical.decPred _
-      (range ((Fintype.card F - 1) / (Fintype.card K - 1))).filter fun t ↦ (ω : F) ^ t ∈ R := rfl
+      (range ((Fintype.card F - 1) / (Fintype.card K - 1))).filter fun t ↦ (ω : F) ^ t ∈ R := by rfl
 
 /-- Membership characterization of `subspaceCyclotomicIndexSet`. -/
 @[simp, grind =]
@@ -210,7 +209,7 @@ theorem mem_subspace_and_ne_zero_iff_exists_pow {ω : Fˣ} (hω : orderOf ω = F
     rw [pow_add, Nat.mul_comm l N, pow_mul, ← hc, ← map_pow, mul_comm, ← Algebra.smul_def]
     exact R.smul_mem _ ((mem_subspaceCyclotomicIndexSet K F).mp ht).2
 
-/-- Cardinality formula (`\label{dimv}`): `|T| = (|K| ^ dim_K R - 1) / (|K| - 1)`. -/
+/-- Cardinality formula (Equation (2)): `|T| = (|K| ^ dim_K R - 1) / (|K| - 1)`. -/
 theorem card_subspaceCyclotomicIndexSet {ω : Fˣ} (hω : orderOf ω = Fintype.card F - 1)
     (R : Submodule K F) :
     (subspaceCyclotomicIndexSet K F ω R).card =
@@ -255,7 +254,7 @@ theorem card_subspaceCyclotomicIndexSet {ω : Fˣ} (hω : orderOf ω = Fintype.c
 
 end SubspaceIndexSet
 
-/-! ### 2. Lemma 3.1 (`\label{QF2}`): Subspace Intersection with Shifted Elliptic Quadric -/
+/-! ### 2. Lemma 3.1: Subspace Intersection with Shifted Elliptic Quadric -/
 
 section LemmaQF2
 
@@ -307,7 +306,7 @@ private theorem zpow_alpha_mem_ellipticCyclotomicUnion_iff (hEF : Module.finrank
   simp only [mem_univ, true_and, zpow_ne_zero _ α.ne_zero, ne_eq, not_false_eq_true,
     ellipticTraceNormForm_def, norm_alpha_zpow_eq_omega_zpow hEF hω]
 
-/-- **Lemma 3.1 (`\label{QF2}`)**: `#{t ∈ T | α ^ (t + u) ∈ ellipticCyclotomicUnion K F E α ω}`
+/-- **Lemma 3.1**: `#{t ∈ T | α ^ (t + u) ∈ ellipticCyclotomicUnion K F E α ω}`
 equals `(q ^ dim_K R - 1) / (q - 1)` or `(q ^ (dim_K R - 1) - 1) / (q - 1)`. -/
 theorem card_inter_subspaceShift_ellipticCyclotomicUnion (hEF : Module.finrank F E = 2)
     {α : Eˣ} (hα : orderOf α = Fintype.card E - 1)
@@ -349,7 +348,7 @@ theorem card_inter_subspaceShift_ellipticCyclotomicUnion (hEF : Module.finrank F
   rcases (by omega : Module.finrank K ↥(R ⊓ Hv) = Module.finrank K R ∨
       Module.finrank K ↥(R ⊓ Hv) = Module.finrank K R - 1) with h | h <;> simp [h]
 
-/-- Natural-exponent specialization of **Lemma 3.1 (`\label{QF2}`)** for `0 ≤ u < q^{2m} - 1`. -/
+/-- Natural-exponent specialization of **Lemma 3.1** for `0 ≤ u < q^{2m} - 1`. -/
 theorem card_image_subspaceShift_inter_ellipticCyclotomicUnion (hEF : Module.finrank F E = 2)
     {α : Eˣ} (hα : orderOf α = Fintype.card E - 1)
     {ω : Fˣ} (hω : algebraMap F E (ω : F) = (α : E) ^ (Fintype.card F + 1))
@@ -402,7 +401,7 @@ theorem dennistonCyclotomicSet_def (α : Eˣ) (ω : Fˣ) (R : Submodule K F) :
     dennistonCyclotomicSet K F E α ω R = let N := (Fintype.card F - 1) / (Fintype.card K - 1)
       ((range N).biUnion fun i ↦ cyclotomicClass ω N i ×ˢ
         (subspaceCyclotomicIndexSet K F ω R).biUnion fun t ↦ cyclotomicClass α N (i + t)) ∪
-        ((univ.erase (0 : F)) ×ˢ {(0 : E)}) := rfl
+        ((univ.erase (0 : F)) ×ˢ {(0 : E)}) := by rfl
 
 private theorem cyclotomicClass_omega_eq_image_subfield [DecidableEq K] {ω : Fˣ}
     (hω : orderOf ω = Fintype.card F - 1) (i : ℤ) :
@@ -585,7 +584,7 @@ theorem isNegClosed_dennistonCyclotomicSet [Algebra F E] (hEF : Module.finrank F
 
 end DennistonSet
 
-/-! ### 4. Additive Character Sums and Main Theorem 3.2 (`\label{MT}`) -/
+/-! ### 4. Additive Character Sums and Main Theorem 3.2 -/
 
 section CharacterSumsAndTheorem32
 
@@ -600,7 +599,7 @@ noncomputable def prodMulAddChar (F E : Type*) [Field F] [Finite F] [Field E] [F
 @[simp, grind =]
 theorem prodMulAddChar_apply (F E : Type*) [Field F] [Finite F] [Field E] [Finite E]
     (a : F) (b : E) (p : F × E) :
-    prodMulAddChar F E a b p = mulAddChar F a p.1 * mulAddChar E b p.2 := rfl
+    prodMulAddChar F E a b p = mulAddChar F a p.1 * mulAddChar E b p.2 := by rfl
 
 /-- `prodMulAddChar F E a b` is principal if and only if `a = 0` and `b = 0`. -/
 @[simp]
@@ -638,8 +637,10 @@ private theorem sum_mulAddChar_erase_zero {F : Type*} [Field F] [Fintype F] [Dec
   · subst ha0; simp [card_erase_of_mem (mem_univ (0 : F)),
       Nat.cast_sub (Nat.one_le_iff_ne_zero.mpr Fintype.card_ne_zero)]
   · have htot := AddChar.sum_eq_zero_of_ne_one (AddChar.FiniteField.isPrimitive_stdAddChar F ha0)
-    rw [← add_sum_erase _ _ (mem_univ (0 : F))] at htot; simp only [AddChar.map_zero_eq_one] at htot
-    change 1 + ∑ x ∈ univ.erase 0, mulAddChar F a x = 0 at htot; linear_combination htot
+    rw [← add_sum_erase _ _ (mem_univ (0 : F))] at htot
+    simp only [AddChar.map_zero_eq_one, AddChar.mulShift_apply] at htot
+    simp_rw [← canonicalAddChar_apply, ← mulAddChar_apply] at htot
+    linear_combination htot
 
 private theorem sum_range_evalAddFinset_cyclotomicClass {E : Type*} [Field E] [Fintype E]
     [DecidableEq E] {α : Eˣ} (hα : orderOf α = Fintype.card E - 1) {N : ℕ} (hN0 : 0 < N)
@@ -655,7 +656,8 @@ private theorem sum_range_evalAddFinset_cyclotomicClass {E : Type*} [Field E] [F
   rw [hshift', evalAddFinset_def (mulAddChar E b) (univ.erase 0),
     ← biUnion_cyclotomicClass hα hN0 hNdvd, sum_biUnion fun j₁ hj₁ j₂ hj₂ hne ↦ by
       rw [mem_coe, mem_range] at hj₁ hj₂; exact disjoint_cyclotomicClass hα hN0 hNdvd
-        (by simp [natCast_natMod_dc, Nat.mod_eq_of_lt hj₁, Nat.mod_eq_of_lt hj₂, hne])]; rfl
+        (by simp [natCast_natMod_dc, Nat.mod_eq_of_lt hj₁, Nat.mod_eq_of_lt hj₂, hne])]
+  simp_rw [evalAddFinset_def]
 
 variable (K F E : Type*) [Field K] [Fintype K] [Field F] [Fintype F] [DecidableEq F]
   [Field E] [Fintype E] [DecidableEq E] [Algebra K F] [Algebra F E]
@@ -674,11 +676,12 @@ theorem evalAddFinset_prodMulAddChar_dennistonCyclotomicSet
   dsimp only; rw [dennistonCyclotomicSet, evalAddFinset_def,
     sum_union (disjoint_denniston_left_right K F E α ω R),
     sum_biUnion (pairwiseDisjoint_denniston_outer K F E hEF hα hω R)]; congr 1
-  · refine sum_congr rfl fun i _ ↦ ?_; change evalAddFinset (prodMulAddChar F E a b) _ = _
-    rw [evalAddFinset_prodMulAddChar_product, evalAddFinset_def (mulAddChar E b),
-      sum_biUnion (pairwiseDisjoint_denniston_inner K F E hEF hα ω R i)]; rfl
-  · change evalAddFinset (prodMulAddChar F E a b) _ = _
-    rw [evalAddFinset_prodMulAddChar_product]; simp [evalAddFinset_def]
+  · refine sum_congr rfl fun i _ ↦ ?_
+    rw [← evalAddFinset_def, evalAddFinset_prodMulAddChar_product,
+      evalAddFinset_def (mulAddChar E b),
+      sum_biUnion (pairwiseDisjoint_denniston_inner K F E hEF hα ω R i)]
+    simp_rw [evalAddFinset_def]
+  · rw [← evalAddFinset_def, evalAddFinset_prodMulAddChar_product]; simp [evalAddFinset_def]
 
 /-- **Theorem 3.2, Case (i)** (`a = 0, b ≠ 0`): `(ψ_0 × φ_b)(𝓓) = q ^ m - q ^ r`. -/
 theorem evalAddFinset_prodMulAddChar_dennistonCyclotomicSet_zero_left
@@ -756,6 +759,7 @@ private theorem evalAddFinset_mulAddChar_cyclotomicClass_omega [DecidableEq K] {
         stdAddChar_eq_stdAddChar_trace (K := K), ← canonicalAddChar_def]; congr 1
       rw [zpow_natCast, ← mul_assoc, mul_comm _ (algebraMap K F c), ← Algebra.smul_def,
         LinearMap.map_smul, smul_eq_mul, mul_comm]]
+    rw [← evalAddFinset_def]
     exact sum_mulAddChar_erase_zero (Algebra.trace K F (a * (ω : F) ^ i))
   · exact fun _ _ _ _ h ↦ (algebraMap K F).injective (mul_left_cancel₀ (zpow_ne_zero _ ω.ne_zero) h)
 
@@ -818,12 +822,13 @@ omit [DecidableEq F] in
 private theorem mem_ellipticZeroIndexSet_dc [DecidableEq K] (ω : Fˣ) (i : ℕ) :
     i ∈ ellipticZeroIndexSet K F ω ↔
       i < (Fintype.card F - 1) / (Fintype.card K - 1) ∧ Algebra.trace K F ((ω : F) ^ i) = 0 :=
-  Finset.mem_filter.trans (and_congr_left' Finset.mem_range)
+  mem_ellipticZeroIndexSet K F ω i
 
 omit [DecidableEq F] [Algebra F E] in
 private theorem ellipticCyclotomicUnion_eq_biUnion_dc [DecidableEq K] (α : Eˣ) (ω : Fˣ) :
     ellipticCyclotomicUnion K F E α ω = (ellipticZeroIndexSet K F ω).biUnion fun i ↦
-      cyclotomicClass α ((Fintype.card F - 1) / (Fintype.card K - 1)) i := rfl
+      cyclotomicClass α ((Fintype.card F - 1) / (Fintype.card K - 1)) i :=
+  ellipticCyclotomicUnion_def K F E α ω
 
 /-- **Theorem 3.2, Case (iii)** (`a ≠ 0, b ≠ 0`): for `1 ≤ dim_K R`,
 `(ψ_a × φ_b)(𝓓)` equals either `-q ^ (m + r) + q ^ m - q ^ r` or `q ^ m - q ^ r`. -/
@@ -904,7 +909,8 @@ theorem evalAddFinset_prodMulAddChar_dennistonCyclotomicSet_ne_zero [Algebra K E
         evalAddFinset (mulAddChar E ((α : E) ^ ((t : ℤ) + ((u₀ : ℤ) - (c : ℤ)))))
           (ellipticCyclotomicUnion K F E α ω) := by
     rw [sum_congr rfl hshift_f, sum_comm]; exact sum_congr rfl fun t _ ↦ by
-      rw [ellipticCyclotomicUnion_eq_biUnion_dc, evalAddFinset_def, sum_biUnion hdisj_I]; rfl
+      rw [ellipticCyclotomicUnion_eq_biUnion_dc, evalAddFinset_def, sum_biUnion hdisj_I]
+      simp_rw [evalAddFinset_def]
   let T := subspaceCyclotomicIndexSet K F ω R; let u : ℤ := (u₀ : ℤ) - (c : ℤ)
   let Thit := T.filter fun t : ℕ ↦ (α : E) ^ ((t : ℤ) + u) ∈ ellipticCyclotomicUnion K F E α ω
   let Tmiss := T.filter fun t : ℕ ↦ (α : E) ^ ((t : ℤ) + u) ∉ ellipticCyclotomicUnion K F E α ω
@@ -982,7 +988,7 @@ private theorem denniston_param_z_rels {q m r : ℕ} (hq : 2 ≤ q) (hr1 : 1 ≤
   have hqr_le_qm : q ^ r ≤ q ^ m := Nat.pow_le_pow_right (by omega) (by omega)
   refine ⟨?_, ?_, ?_⟩ <;> (zify [hqm, hqr1, hqr, hqmr, hqr_le_qm]; rw [pow_add]; ring)
 
-/-- **Main Theorem 3.2 (`\label{MT}`, PDS property)**: for `m = [F : K] ≥ 2` and `1 ≤ r < m`,
+/-- **Main Theorem 3.2 (PDS property)**: for `m = [F : K] ≥ 2` and `1 ≤ r < m`,
 `dennistonCyclotomicSet K F E α ω R` is a partial difference set with Denniston parameters in
 `(F × E, +)`. -/
 theorem isPartialDifferenceSet_dennistonCyclotomicSet [Algebra K E] [IsScalarTower K F E]
@@ -1021,7 +1027,7 @@ theorem isPartialDifferenceSet_dennistonCyclotomicSet [Algebra K E] [IsScalarTow
   · linear_combination (evalAddFinset ψ (dennistonCyclotomicSet K F E α ω R) -
       (((q : ℤ) ^ m - (q : ℤ) ^ r : ℤ) : ℂ)) * h2
 
-/-- **Main Theorem 3.2 (`\label{MT}`, regularity)**: `dennistonCyclotomicSet K F E α ω R` is a
+/-- **Main Theorem 3.2 (regularity)**: `dennistonCyclotomicSet K F E α ω R` is a
 regular partial difference set with Denniston parameters in `(F × E, +)`. -/
 theorem isRegularPDS_dennistonCyclotomicSet [Algebra K E] [IsScalarTower K F E]
     (hEF : Module.finrank F E = 2) {α : Eˣ} (hα : orderOf α = Fintype.card E - 1)
@@ -1037,7 +1043,7 @@ theorem isRegularPDS_dennistonCyclotomicSet [Algebra K E] [IsScalarTower K F E]
     zero_notMem_dennistonCyclotomicSet K F E α ω R,
     isNegClosed_dennistonCyclotomicSet K F E hEF hα hω R⟩
 
-/-- **Main Theorem 3.2 (`\label{MT}`, Type II discriminant)**: `dennistonCyclotomicSet K F E α ω R`
+/-- **Main Theorem 3.2 (Type II discriminant)**: `dennistonCyclotomicSet K F E α ω R`
 is a Type II partial difference set (discriminant `q^{2(m+r)}`) in `(F × E, +)`. -/
 theorem isTypeIIPDS_dennistonCyclotomicSet [Algebra K E] [IsScalarTower K F E]
     (hEF : Module.finrank F E = 2) {α : Eˣ} (hα : orderOf α = Fintype.card E - 1)
@@ -1323,7 +1329,7 @@ theorem not_subfield_invariant_dennistonCyclotomicSet (hEF : Module.finrank F E 
 
 end RemarkSubfieldInvariance
 
-/-! ### 6. Corollary 3.3 (`\label{srgexistence}`) and Concrete Non-Vacuity Witness -/
+/-! ### 6. Corollary 3.3 and Concrete Non-Vacuity Witness -/
 
 section CorollarySRGAndWitness
 
@@ -1419,7 +1425,7 @@ private theorem exists_galoisField_denniston_tower {p n m r : ℕ} [Fact p.Prime
     (finrank_span_eq_card (b.linearIndependent.comp _ fun _ _ h ↦ Fin.ext (Fin.mk.inj h))).trans
       (Fintype.card_fin r), hα, hω⟩
 
-/-- **Corollary 3.3 (`\label{srgexistence}`)**: for any prime power `q`, `m ≥ 2`, and `1 ≤ r < m`,
+/-- **Corollary 3.3**: for any prime power `q`, `m ≥ 2`, and `1 ≤ r < m`,
 there exist a finite elementary abelian additive group `G` of order `q ^ (3 * m)` and a regular PDS
 `D : Finset G` whose Cayley graph is strongly regular with Denniston parameters. -/
 theorem exists_isSRGWith_dennistonParams {q m r : ℕ} (hq : IsPrimePow q)
@@ -1487,7 +1493,5 @@ theorem dennistonCyclotomic_nonvacuous_witness :
   exact ⟨instFE, htower0, α, ω, R, hR_dim, htype2.1, htype2, (isRegularPDS_iff_isSRGWith_addCayley
     (zero_notMem_dennistonCyclotomicSet K F E α ω R)
     (isNegClosed_dennistonCyclotomicSet K F E hEF hα hω R)).mp htype2.1⟩
-
 end CorollarySRGAndWitness
-
 end Papers.arxiv_2407_15632

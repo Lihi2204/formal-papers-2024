@@ -29,7 +29,7 @@ Stationary distributions (`\bm{\psi}` and `\bm{\omega}`) of the standard (`𝒬`
 partial-initial-job (`𝒬'`) `M/D/1` departure-time Markov chains, stochastic domination of their
 stationary tails and first moments, exact low-state stationary formulas (`\psi_0, \psi_1, \omega_0,
 \omega_1`), and the excursion overshoot probability density `g` in Banerjee, Erera, and Toriello
-(`arXiv:2403.11443v1`, Section 2.2.2 and Appendix `\ref{queue_appendix}`), under standard Lean
+(`arXiv:2403.11443v2`, Section 2.2.2 and Appendix `\ref{queue_appendix}`), under standard Lean
 axioms.
 
 ## Main declarations
@@ -57,7 +57,7 @@ axioms.
 
 ## Source correspondence
 
-- `_main.tex` (`arXiv:2403.11443v1`):
+- `_main.tex` (`arXiv:2403.11443v2`):
   - Section 2.2.2 (`_main.tex` lines 307–316) and Appendix `\ref{queue_appendix}` (`_main.tex`
     lines 683–725).
 

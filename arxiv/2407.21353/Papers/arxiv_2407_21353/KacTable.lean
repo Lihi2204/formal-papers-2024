@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Takahilo Tanaka, Yu Nakayama, "Infinitely
    many new renormalization group flows between Virasoro minimal models from non-invertible
-   symmetries", arXiv:2407.21353 (v1), https://arxiv.org/abs/2407.21353. Original paper
+   symmetries", arXiv:2407.21353 (v3), https://arxiv.org/abs/2407.21353. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -38,7 +38,7 @@ fundamental domain `Γ`, its bijection with identified primary operators of card
 ## Source correspondence
 
 - `minimalmodelRGflow.tex`
-  (`arXiv:2407.21353v1`):
+  (`arXiv:2407.21353v3`):
   - Eq. (1): `centralCharge`, Eq. `\label{dimension}`: `kacWeight`, `Primary.weight`.
   - Eq. `\label{5}`: `rawFusion`, `su2Channel_eq_sl2Fusion`.
   - Eq. (4) & Fig. `\ref{zu1}`: `FundDomain`, `fundDomainEquivPrimary`, `card_fundDomain`,

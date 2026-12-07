@@ -26,7 +26,7 @@ This module formalizes the subtree constructions $\mathcal{T}_X'$ and $\mathcal{
 a decorated pseudo-rooted tree $\mathcal{T} \in \mathbf{DT}_{\mathrm{pr}}$ and a nonempty subset
 $X \subseteq \mathcal{A} \setminus \mathcal{A}_0$, together with preservation of complementary path
 decorations $Q(\gamma, u)$, $Q^*(\gamma)$, path weights $x_{u, \alpha}$, and cell multiplicities
-$N_v$ under standard Lean axioms, following Cassou-Noguès and Daigle (`arXiv:2409.11559v1`).
+$N_v$ under standard Lean axioms, following Cassou-Noguès and Daigle (`arXiv:2409.11559v3`).
 
 ## Main declarations
 

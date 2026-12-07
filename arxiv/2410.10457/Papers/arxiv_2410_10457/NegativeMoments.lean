@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Minh-Thang Do, Hoang-Long Ngo, Dai Taguchi,
    "Strong solution and approximation of time-dependent radial Dunkl processes with
-   multiplicative noise", arXiv:2410.10457, https://arxiv.org/abs/2410.10457. Original paper
+   multiplicative noise", arXiv:2410.10457 (v1), https://arxiv.org/abs/2410.10457. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,9 +25,9 @@ import TauCeti.Probability.Process.StochasticInterval
 # Pointwise and Product Negative Moments for `arXiv:2410.10457`
 
 Formalization of the first part of Section 2.4 of Do, Ngo, and Taguchi (`arXiv:2410.10457`):
-- `negative_moment_quad_var_bound` (\eqref{negative_2}),
+- `negative_moment_quad_var_bound` (Eq. (22)),
 - `negative_moment_prod_le` (uniform product negative moments via Doléans–Dade & Fatou),
-- `theorem_Thm_negative_pointwise` (\eqref{negative_0}), and
+- `theorem_Thm_negative_pointwise` (Eq. (19)), and
 - `radialDunkl_dom_integral` (integrability and moment bound for the dominating process).
 -/
 
@@ -507,9 +507,9 @@ private lemma radialDunkl_positive_moments {Ω : Type*} [MeasurableSpace Ω]
 
 end PrivateHelpers
 
-/-! ### Section 1: Quadratic-Variation Domination (\eqref{negative_2}) -/
+/-! ### Section 1: Quadratic-Variation Domination (Eq. (22)) -/
 
-/-- Quadratic-variation domination \eqref{negative_2} from the proof of Theorem `Thm_negative`. -/
+/-- Quadratic-variation domination Eq. (22) from the proof of Theorem 2.7 (`Thm_negative`). -/
 theorem negative_moment_quad_var_bound
     {R Rpos : Finset (EuclideanSpace ℝ (Fin d))} {T : ℝ≥0}
     {b : ℝ≥0 → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
@@ -833,9 +833,9 @@ theorem negative_moment_prod_le
     dsimp only; rw [stoppedProcess_eq_of_le (by
       rw [min_eq_left (hN₀ n hn).le]; exact WithTop.coe_le_coe.mpr ht), hω t]
 
-/-! ### Section 3: Pointwise Negative Moments (\eqref{negative_0}) -/
+/-! ### Section 3: Pointwise Negative Moments (Eq. (19)) -/
 
-/-- Pointwise negative-moment bound \eqref{negative_0} (first part of Theorem `Thm_negative`):
+/-- Pointwise negative-moment bound Eq. (19) (first part of Theorem 2.7, `Thm_negative`):
 for any $p > 0$ with $p < p_*$, there exists $C \ge 0$ such that for all $\alpha \in R_+$ and
 $t \in [0, T]$, $\langle \alpha, X(t) \rangle^{-p} \in L^1(P)$ and
 $\mathbb{E}[\langle \alpha, X(t) \rangle^{-p}] \le C$. -/

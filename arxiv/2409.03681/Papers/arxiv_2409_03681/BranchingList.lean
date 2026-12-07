@@ -299,7 +299,8 @@ theorem pickBestList_ofFn (P : EqILPInput) (cur cand : Option (Fin P.numCols →
   cases cand with
   | none => rfl
   | some x =>
-    simp only [Option.map_some, pickBestList, Option.elim_some, isBetterList_ofFn, pickBest_some]
+    simp only [Option.map_some, pickBestList, Option.elim_some, isBetterList_ofFn P,
+      pickBest_some]
     split_ifs <;> rfl
 
 theorem decodeBoxList_eq_ofFn (m B idx : ℕ) :

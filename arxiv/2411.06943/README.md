@@ -1,5 +1,7 @@
 # Asymptotic Stability of Many Numerical Schemes for Phase-Field Modeling
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Pansheng Li and Dongling Wang**, *"Asymptotic Stability of Many Numerical Schemes for Phase-Field Modeling"*, `arXiv:2411.06943v1` (`arXiv:2411.06943`, staged TeX manuscript `V4.tex`; published in *Journal of Scientific Computing*, DOI: https://doi.org/10.1007/s10915-025-03147-x).
 
 ## Source & Attribution

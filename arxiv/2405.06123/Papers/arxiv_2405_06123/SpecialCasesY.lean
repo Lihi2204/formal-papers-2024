@@ -32,7 +32,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 This module formalizes Section 7 Case (I) (classical Korf growth model for `Y(t)`), publicly
 re-exports Case (II) (Mitscherlich growth model from `SpecialCasesYMitscherlich`), and verifies
-all Case (I) rows of Table 4 (`\label{tab:Tabella11}`) in Di Crescenzo and Paraggio
+all Case (I) rows of Table 4 in Di Crescenzo and Paraggio
 (`arXiv:2405.06123v1`) under standard Lean axioms:
 
 1. **Inactivity Rate and Cumulative Intensity (`korfFactor`, `korfCumInact`, `korfInactRate`)**:
@@ -54,8 +54,8 @@ all Case (I) rows of Table 4 (`\label{tab:Tabella11}`) in Di Crescenzo and Parag
 
 ## Source correspondence
 
-* `Paper-MMAS-arXiv.tex`, Section 7 (`\label{Sec:special-cases}`),
-  Cases (I)–(II) and Table 4 (`\label{tab:Tabella11}`, L1142–L1256).
+* `Paper-MMAS-arXiv.tex`, Section 7,
+  Cases (I)–(II) and Table 4 (L1142–L1256).
 
 ## Formalization notes
 

@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2412.11283"
     source_category: "arxiv"
     arxiv: "2412.11283"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     venue: "Special volume on Positive Geometry, Le Matematiche 80 (1) (2025), 365-385"
 
 related_formalizations:

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mithilesh Kumar, "On properties of Schmidt
-   Decomposition", arXiv:2411.05703 (v1), https://arxiv.org/abs/2411.05703. Original paper
+   Decomposition", arXiv:2411.05703 (v2), https://arxiv.org/abs/2411.05703. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ Formalizes **Theorem 3** (`\label{thm:multiUnitary}`), **Observations 1, 2, and 
 three-qubit Schmidt bases and general $n$-qubit partition bounds), canonical spectral purifications,
 **Lemma 1** (`\label{thm:twopure}`), and **Theorem 10** (invariance of multipartite Schmidt
 decomposability across purifications) of Mithilesh Kumar, *"On properties of Schmidt
-Decomposition"*, `arXiv:2411.05703v1`.
+Decomposition"*, `arXiv:2411.05703v2`.
 
 ## Main declarations
 

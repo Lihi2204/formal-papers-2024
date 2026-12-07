@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xinhao Fan, Shreesh P Mysore, "Quantifying
    information stored in synaptic connections rather than in firing activities of neural
-   networks", arXiv:2411.17692 (v1), https://arxiv.org/abs/2411.17692v1. Original paper copyright
+   networks", arXiv:2411.17692 (v2), https://arxiv.org/abs/2411.17692v2. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ Exact moment derivations, Fenton–Wilkinson log-normal moment-matching characte
 leave-one-out conditional-shift mutual-information identities, and closed-form univariate
 surrogate evaluations for a single Hebbian connection `w_{ij}` under standard Lean axioms,
 following `manuscript.tex:125–186` and `manuscript.tex:605–704` of Xinhao Fan and Shreesh P
-Mysore (`arXiv:2411.17692v1`). Also records `errata_prop_1_2_weightM2_display_ne_variance` for
+Mysore (`arXiv:2411.17692v2`). Also records `errata_prop_1_2_weightM2_display_ne_variance` for
 the `M_{2/l}` summation-index discrepancy in `manuscript.tex:699` vs `manuscript.tex:171`.
 -/
 

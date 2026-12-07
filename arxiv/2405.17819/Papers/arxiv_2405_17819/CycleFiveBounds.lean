@@ -38,11 +38,11 @@ Perfection, coloring, blowup, and forbidden-configuration lemmas around an induc
 
 ## Source correspondence
 
-- **Section 3, Lemma `\ref{lem:per}` (lines 332–352)**: `lem_per_L1`, `lem_per_L2`, `lem_per_L3`.
-- **Section 3, Lemma `\ref{W45}` (lines 366–378)**: `lem_W45_five`, `lem_W45_four`, `lem_W45`.
-- **Section 3, Lemma `\ref{F3claim}` (lines 382–397)**: `lem_F3claim_Y_empty`,
+- **Section 3, Lemma 4 (lines 332–352)**: `lem_per_L1`, `lem_per_L2`, `lem_per_L3`.
+- **Section 3, Lemma 5 (lines 366–378)**: `lem_W45_five`, `lem_W45_four`, `lem_W45`.
+- **Section 3, Lemma 6 (lines 382–397)**: `lem_F3claim_Y_empty`,
   `lem_F3claim_isIndepSet_setX`, `lem_F3claim_X_or_B_empty`, `lem_F3claim`.
-- **Section 3, Lemma `\ref{thm:C5-F123-free}` (lines 400–438)**: `claim_C5_F123_ZQ`,
+- **Section 3, Lemma 7 (lines 400–438)**: `claim_C5_F123_ZQ`,
   `claim_C5_F123_XQ`, `claim_C5caseAiXicol`, `cliqueNum_le_three_of_cycleFive_F123_free`.
 
 ## Formalization Notes
@@ -50,7 +50,7 @@ Perfection, coloring, blowup, and forbidden-configuration lemmas around an induc
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2405_17819
 
@@ -312,14 +312,14 @@ theorem lem_per_L3 [Finite V] (hG : IsP2P3GemFree G) (c : cycleGraph 5 ↪g G) (
 
 end LemmaPer
 
-/-! ### 2. Expanded Cycle-Clique Parts `R_i` and Lemma `\ref{W45}` -/
+/-! ### 2. Expanded Cycle-Clique Parts `R_i` and Lemma 5 -/
 
 section LemmaW45
 
 variable {V : Type*} {G : SimpleGraph V}
 
 /-- Expanded cycle-clique part `R_i := Y_i ∪ {v_i}` around an induced `C₅`. -/
-def setR (c : cycleGraph 5 ↪g G) (i : Fin 5) : Set V :=
+@[expose] def setR (c : cycleGraph 5 ↪g G) (i : Fin 5) : Set V :=
   setY c i ∪ {c i}
 
 lemma setR_def (c : cycleGraph 5 ↪g G) (i : Fin 5) :
@@ -1041,7 +1041,7 @@ theorem claim_C5_F123_XQ (hG : IsP2P3GemFree G)
   intro c'; by_contra hne; push Not at hne
   obtain ⟨⟨a, haQ, haX1⟩, ⟨b, hbQ, hbX4⟩⟩ := hne
   have hab_ne : a ≠ b := fun h ↦ Set.disjoint_left.mp
-    (pairwise_disjoint_cycleFivePartSet c' (by decide : CycleFivePart.partX 1 ≠ .partX 4))
+    (pairwise_disjoint_cycleFivePartSet c' (by simp : CycleFivePart.partX 1 ≠ .partX 4))
     haX1 (h ▸ hbX4)
   have hab : G.Adj a b := hQ haQ hbQ hab_ne
   have hQZ := claim_C5_F123_ZQ hG hF1 hF2 hF3 c' hQ hQ4
@@ -1145,7 +1145,7 @@ theorem claim_C5_F123_XQ (hG : IsP2P3GemFree G)
   have hxQ : x ∈ Q := Finset.mem_of_mem_erase (Finset.mem_of_mem_erase hxQ'')
   have hwQ : w ∈ Q := Finset.mem_of_mem_erase (Finset.mem_of_mem_erase hwQ'')
   have hxw_ne : x ≠ w := fun h ↦ Set.disjoint_left.mp
-    (pairwise_disjoint_cycleFivePartSet c' (by decide : CycleFivePart.partX 0 ≠ .partT))
+    (pairwise_disjoint_cycleFivePartSet c' (by simp : CycleFivePart.partX 0 ≠ .partT))
     hxX0 (h ▸ hwT)
   have hax : G.Adj a x := hQ haQ hxQ (Finset.ne_of_mem_erase (Finset.mem_of_mem_erase hxQ'')).symm
   have hbx : G.Adj b x := hQ hbQ hxQ (Finset.ne_of_mem_erase hxQ'').symm
@@ -1372,7 +1372,7 @@ theorem cliqueFree_four_of_cycleFive_F123_free (hG : IsP2P3GemFree G)
   obtain ⟨a, haQ, haX0⟩ := hk0
   obtain ⟨b, hbQ, hbX1⟩ := hk1
   have hab_ne : a ≠ b := fun h ↦ Set.disjoint_left.mp
-    (pairwise_disjoint_cycleFivePartSet c' (by decide : CycleFivePart.partX 0 ≠ .partX 1))
+    (pairwise_disjoint_cycleFivePartSet c' (by simp : CycleFivePart.partX 0 ≠ .partX 1))
     haX0 (h ▸ hbX1)
   have hab : G.Adj a b := hQ haQ hbQ hab_ne
   have hQZ' := claim_C5_F123_ZQ hG hF1 hF2 hF3 c' hQ hQ4

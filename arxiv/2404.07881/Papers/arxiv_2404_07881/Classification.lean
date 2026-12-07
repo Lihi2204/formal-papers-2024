@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chris Jones, Lucas Pesenti, "Fourier
-   Analysis of Iterative Algorithms", arXiv:2404.07881, https://arxiv.org/abs/2404.07881.
+   Analysis of Iterative Algorithms", arXiv:2404.07881v2, https://arxiv.org/abs/2404.07881.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,11 +12,14 @@ module
 
 public import Papers.arxiv_2404_07881.MomentConcentration
 
+import Mathlib.Data.Fintype.CardEmbedding
+import Mathlib.Data.Fintype.Perm
+
 /-!
 # Full Diagram Classification and Joint Moments (`thm:classification`, `all-moments`)
 
 Proves the two main classification theorems from Jones and Pesenti,
-*"Fourier Analysis of Iterative Algorithms"* (`arXiv:2404.07881`, `results-statement.tex`,
+*"Fourier Analysis of Iterative Algorithms"* (`arXiv:2404.07881v2`, `results-statement.tex`,
 `app-classification.tex`):
 
 - `all_diagrams_joint_moments_bound` (`app-classification.tex`, Theorem `all-moments`):
@@ -1056,5 +1059,440 @@ theorem diagram_classification
    rootedForest_eqInf_root_mul_floating,
    oneBranch_unlabeledTree_asymptoticallyIndependent hA⟩
 
-end Papers.arxiv_2404_07881
+private def starBranchConcrete (d : ℕ) : VectorDiagram where
+  numNonRoot := d + 1
+  edges1 := s((0 : Fin (d + 2)), 1) ::ₘ
+    (Finset.univ : Finset (Fin d)).val.map fun m ↦ s((1 : Fin (d + 2)), ⟨m.1 + 2, by omega⟩)
+  edges2 := 0
+  no_isolated_nonroot v hv := by
+    by_cases hv1 : v = 1
+    · exact ⟨s(0, 1), by simp, by simp [hv1]⟩
+    · have h0 : v.1 ≠ 0 := Fin.val_ne_of_ne hv
+      have h1 : v.1 ≠ 1 := fun h ↦ hv1 (Fin.ext (by simp [h]))
+      refine ⟨s(1, v), ?_, by simp⟩
+      simp only [Multiset.mem_add, Multiset.mem_cons, Multiset.mem_map, Finset.mem_val,
+        Finset.mem_univ, true_and, Multiset.notMem_zero, or_false]
+      exact Or.inr ⟨⟨v.1 - 2, by omega⟩, by
+        rw [show (⟨(v.1 - 2) + 2, by omega⟩ : Fin (d + 2)) = v from Fin.ext (by dsimp; omega)]⟩
 
+private lemma starBranchConcrete_isProper (d : ℕ) : (starBranchConcrete d).IsProper := by
+  refine ⟨rfl, ?_, ?_⟩
+  · simp only [starBranchConcrete, Multiset.nodup_cons, Multiset.mem_map, Finset.mem_val,
+      Finset.mem_univ, true_and, not_exists]
+    refine ⟨fun m hm ↦ ?_, Multiset.Nodup.map_on (fun a _ b _ hab ↦ ?_) Finset.univ.nodup⟩
+    · have h0 : (0 : Fin (d + 2)) ∈ s((0 : Fin (d + 2)), 1) := by simp
+      rw [← hm] at h0
+      rcases Sym2.mem_iff.mp h0 with h | h <;> have := congrArg Fin.val h <;> simp at this
+    · have ha : (⟨a.1 + 2, by omega⟩ : Fin (d + 2)) ∈
+          s((1 : Fin (d + 2)), ⟨b.1 + 2, by omega⟩) := by rw [← hab]; simp
+      rcases Sym2.mem_iff.mp ha with h1 | h2
+      · have := congrArg Fin.val h1; simp at this
+      · exact Fin.ext (by have := congrArg Fin.val h2; simp at this; omega)
+  · intro e he
+    dsimp only [starBranchConcrete] at he
+    rcases Multiset.mem_cons.mp he with rfl | he'
+    · exact Sym2.mk_isDiag_iff.not.mpr (Fin.ne_of_val_ne (by simp))
+    · rcases Multiset.mem_map.mp he' with ⟨m, _, rfl⟩
+      exact Sym2.mk_isDiag_iff.not.mpr (Fin.ne_of_val_ne (by simp))
+
+private lemma starBranchConcrete_adj_iff (d : ℕ) (u v : Fin (d + 2)) :
+    (starBranchConcrete d).underlyingGraph.Adj u v ↔
+      (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 0) ∨ (u = 1 ∧ 2 ≤ v.1) ∨ (v = 1 ∧ 2 ≤ u.1) := by
+  simp only [VectorDiagram.underlyingGraph_adj_eq, VectorDiagram.allEdges_eq, starBranchConcrete,
+    add_zero, Multiset.mem_cons, Multiset.mem_map, Finset.mem_val, Finset.mem_univ, true_and]
+  constructor
+  · rintro ⟨_, h | ⟨m, hm⟩⟩
+    · rcases Sym2.eq_iff.mp h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp
+    · rcases Sym2.eq_iff.mp hm with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp
+  · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, hv⟩ | ⟨rfl, hu⟩)
+    · exact ⟨Fin.ne_of_val_ne (by simp), Or.inl rfl⟩
+    · exact ⟨Fin.ne_of_val_ne (by simp), Or.inl Sym2.eq_swap⟩
+    · exact ⟨Fin.ne_of_val_ne (by simp; omega), Or.inr ⟨⟨v.1 - 2, by omega⟩, by
+        rw [show (⟨(v.1 - 2) + 2, by omega⟩ : Fin (d + 2)) = v from Fin.ext (by dsimp; omega)]⟩⟩
+    · exact ⟨Fin.ne_of_val_ne (by simp; omega), Or.inr ⟨⟨u.1 - 2, by omega⟩, by
+        rw [Sym2.eq_swap,
+          show (⟨(u.1 - 2) + 2, by omega⟩ : Fin (d + 2)) = u from Fin.ext (by dsimp; omega)]⟩⟩
+
+private lemma starBranchConcrete_isOneBranchTree (d : ℕ) :
+    (starBranchConcrete d).IsOneBranchTree := by
+  have h0r : ∀ v : Fin (d + 2), (starBranchConcrete d).underlyingGraph.Reachable 0 v := by
+    intro v
+    by_cases hv0 : v = 0
+    · subst hv0; exact SimpleGraph.Reachable.refl 0
+    · by_cases hv1 : v = 1
+      · subst hv1; exact ((starBranchConcrete_adj_iff d 0 1).mpr (Or.inl ⟨rfl, rfl⟩)).reachable
+      · have h0 : v.1 ≠ 0 := Fin.val_ne_of_ne hv0
+        have h1 : v.1 ≠ 1 := fun h ↦ hv1 (Fin.ext (by simp [h]))
+        have hv2 : 2 ≤ v.1 := by omega
+        exact ((starBranchConcrete_adj_iff d 0 1).mpr (Or.inl ⟨rfl, rfl⟩)).reachable.trans
+          ((starBranchConcrete_adj_iff d 1 v).mpr (Or.inr (Or.inr (Or.inl ⟨rfl, hv2⟩)))).reachable
+  refine ⟨⟨starBranchConcrete_isProper d, ⟨⟨fun u v ↦ (h0r u).symm.trans (h0r v)⟩, ?_⟩⟩, ?_⟩
+  · intro v c hc
+    have hnb : ∀ a b : Fin (d + 2),
+        (starBranchConcrete d).underlyingGraph.Adj a b → a ≠ 1 → b = 1 := fun a b hab ha1 ↦ by
+      rcases (starBranchConcrete_adj_iff d a b).mp hab with
+        ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, _⟩ | ⟨rfl, _⟩ <;> first | rfl | exact absurd rfl ha1
+    cases c with
+    | nil => exact absurd hc.three_le_length (by simp)
+    | @cons _ u₁ _ h1 p => cases p with
+      | nil => exact absurd hc.three_le_length (by simp)
+      | @cons _ u₂ _ h2 q => cases q with
+        | nil => exact absurd hc.three_le_length (by simp)
+        | @cons _ u₃ _ h3 r =>
+          have hnodup : (u₁ :: u₂ :: r.support).Nodup := by
+            simpa [SimpleGraph.Walk.support_cons] using hc.support_nodup
+          by_cases hu1 : u₁ = 1
+          · have hu3 : u₃ = 1 := hnb u₂ u₃ h3 (by subst hu1; exact h2.ne.symm)
+            exact (List.nodup_cons.mp hnodup).1
+              (List.mem_cons_of_mem u₂ (by rw [hu1, ← hu3]; exact r.start_mem_support))
+          · have hv1 : v = 1 := hnb u₁ v h1.symm hu1
+            have hu2 : u₂ = 1 := hnb u₁ u₂ h2 hu1
+            exact (List.nodup_cons.mp (List.nodup_cons.mp hnodup).2).1
+              (by rw [hu2, ← hv1]; exact r.end_mem_support)
+  · have hns : (starBranchConcrete d).underlyingGraph.neighborFinset 0 = {1} := by
+      ext v; rw [SimpleGraph.mem_neighborFinset, Finset.mem_singleton]
+      refine Iff.trans (starBranchConcrete_adj_iff d 0 v) ⟨?_, fun h ↦ Or.inl ⟨rfl, h⟩⟩
+      rintro (⟨_, rfl⟩ | ⟨h1, _⟩ | ⟨h1, _⟩ | ⟨rfl, _⟩) <;>
+        first | rfl | exact absurd (congrArg Fin.val h1) (by simp)
+    rw [← SimpleGraph.card_neighborFinset_eq_degree, hns, Finset.card_singleton]
+
+private noncomputable def starOneBranchTree (d : ℕ) : OneBranchTree :=
+  ⟨FourierDiagram.mk (starBranchConcrete d), starBranchConcrete_isOneBranchTree d⟩
+
+private lemma one_sub_mul_le_pow_real {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1) (d : ℕ) :
+    1 - (d : ℝ) * x ≤ (1 - x) ^ d := by
+  induction d with
+  | zero => simp
+  | succ d ih =>
+    have hpoly : 1 - ((d + 1 : ℕ) : ℝ) * x ≤ (1 - (d : ℝ) * x) * (1 - x) := by
+      push_cast; nlinarith [mul_nonneg (Nat.cast_nonneg d) (mul_nonneg hx0 hx0)]
+    simpa [pow_succ] using hpoly.trans (mul_le_mul_of_nonneg_right ih (sub_nonneg.mpr hx1))
+
+private lemma factorial_ge_160_pow4 (d : ℕ) (hd : 11 ≤ d) : 160 * d ^ 4 ≤ d.factorial := by
+  induction d, hd using Nat.le_induction with
+  | base => decide
+  | succ d hd ih =>
+    have hstep : 160 * (d + 1) ^ 4 ≤ (d + 1) * (160 * d ^ 4) := by
+      have : d ≤ d ^ 2 := Nat.le_self_pow (by decide) d
+      have : d ^ 2 ≤ d ^ 3 := Nat.pow_le_pow_right (by omega) (by decide)
+      have : 11 * d ^ 3 ≤ d * d ^ 3 := Nat.mul_le_mul_right _ hd
+      have : (d + 1) ^ 3 ≤ d ^ 4 := by nlinarith [show d * d ^ 3 = d ^ 4 by ring]
+      nlinarith
+    calc 160 * (d + 1) ^ 4 ≤ (d + 1) * (160 * d ^ 4) := hstep
+      _ ≤ (d + 1) * d.factorial := Nat.mul_le_mul_left (d + 1) ih
+      _ = (d + 1).factorial := (Nat.factorial_succ d).symm
+
+private lemma starBranchConcrete_pair_integral_ge
+    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {μ μ₀ : Measure ℝ}
+    {n d : ℕ} [NeZero n] (hd : 11 ≤ d) (hdn : d ^ 4 ≤ n) (hnd : n < (d + 1) ^ 4)
+    {A : Ω → Matrix (Fin n) (Fin n) ℝ} (hA : IsWignerMatrix P μ μ₀ n A) :
+    (5 : ℝ) ≤ ∫ ω, (starBranchConcrete d).evalVector (A ω) 0 *
+      (starBranchConcrete d).evalVector (A ω) 1 ∂P := by
+  have hn_pos : 0 < n := lt_of_lt_of_le (by positivity) hdn
+  have hn_gt1 : 1 < n := lt_of_lt_of_le
+    (lt_of_lt_of_le (by decide : 1 < 11 ^ 4) (Nat.pow_le_pow_left hd 4)) hdn
+  have h1val : (1 : Fin n).1 = 1 := by rw [Fin.val_one', Nat.mod_eq_of_lt hn_gt1]
+  have h01 : (0 : Fin n) ≠ 1 := fun h ↦ by
+    have := congrArg Fin.val h; rw [Fin.val_zero, h1val] at this; exact absurd this (by decide)
+  let α := starBranchConcrete d
+  have hα : α.IsProper := starBranchConcrete_isProper d
+  let Φ₀ : Finset (Fin (d + 2) ↪ Fin n) := Finset.univ.filter (fun φ ↦ φ 0 = 0)
+  let Φ₁ : Finset (Fin (d + 2) ↪ Fin n) := Finset.univ.filter (fun ψ ↦ ψ 0 = 1)
+  have hint_pair : ∀ (φ ψ : Fin (d + 2) ↪ Fin n),
+      Integrable (fun ω ↦ ((α.edges1.map (Sym2.map φ)).map (sym2Entry (A ω))).prod *
+        ((α.edges1.map (Sym2.map ψ)).map (sym2Entry (A ω))).prod) P := fun φ ψ ↦ by
+    simpa only [Multiset.map_add, Multiset.prod_add, Multiset.map_zero, Multiset.prod_zero,
+      mul_one] using wigner_integrable_multiset_prod hn_pos hA
+        (α.edges1.map (Sym2.map φ) + α.edges1.map (Sym2.map ψ)) 0
+  have hsum : (fun ω ↦ α.evalVector (A ω) 0 * α.evalVector (A ω) 1) =
+      fun ω ↦ ∑ φ ∈ Φ₀, ∑ ψ ∈ Φ₁,
+        ((α.edges1.map (Sym2.map φ)).map (sym2Entry (A ω))).prod *
+        ((α.edges1.map (Sym2.map ψ)).map (sym2Entry (A ω))).prod := by
+    funext ω
+    simp only [VectorDiagram.evalVector_eq, α, hα.1, Multiset.map_zero, Multiset.prod_zero,
+      mul_one, Φ₀, Φ₁, Finset.sum_mul_sum]
+    exact Finset.sum_congr rfl fun φ _ ↦ Finset.sum_congr rfl fun ψ _ ↦ congrArg₂ (· * ·)
+      (congrArg Multiset.prod (Multiset.map_map _ _ _).symm)
+      (congrArg Multiset.prod (Multiset.map_map _ _ _).symm)
+  rw [hsum, integral_finsetSum _ (fun φ _ ↦ integrable_finsetSum _ fun ψ _ ↦ hint_pair φ ψ)]
+  have hinner : ∀ φ ∈ Φ₀,
+      ∫ ω, ∑ ψ ∈ Φ₁,
+        ((α.edges1.map (Sym2.map φ)).map (sym2Entry (A ω))).prod *
+        ((α.edges1.map (Sym2.map ψ)).map (sym2Entry (A ω))).prod ∂P =
+      ∑ ψ ∈ Φ₁,
+        if α.edges1.map (Sym2.map φ) = α.edges1.map (Sym2.map ψ) then ((n : ℝ)⁻¹) ^ (d + 1)
+        else 0 := fun φ _ ↦ by
+    rw [integral_finsetSum _ (fun ψ _ ↦ hint_pair φ ψ)]
+    refine Finset.sum_congr rfl fun ψ _ ↦ ?_
+    have hcard : (α.edges1.map (Sym2.map φ)).card = d + 1 := by simp [α, starBranchConcrete]
+    simpa [hcard] using wigner_integral_proper_multiset_mul hn_pos hA
+      ((multiset_nodup_map_iff (Sym2.map.injective φ.injective) _).mpr hα.2.1)
+      ((multiset_nodup_map_iff (Sym2.map.injective ψ.injective) _).mpr hα.2.1)
+      (fun e he ↦ by obtain ⟨e₀, he₀, rfl⟩ := Multiset.mem_map.mp he;
+                      exact (sym2_isDiag_map_iff φ.injective).not.mpr (hα.2.2 e₀ he₀))
+      (fun e he ↦ by obtain ⟨e₀, he₀, rfl⟩ := Multiset.mem_map.mp he;
+                      exact (sym2_isDiag_map_iff ψ.injective).not.mpr (hα.2.2 e₀ he₀))
+  rw [Finset.sum_congr rfl hinner]
+  let idx2 : Fin (d + 2) := ⟨2, by omega⟩
+  let goodPhi : Finset (Fin (d + 2) ↪ Fin n) := Φ₀.filter (fun φ ↦ φ 1 ≠ 1 ∧ φ idx2 = 1)
+  have hge_good : ∑ φ ∈ goodPhi, ∑ ψ ∈ Φ₁,
+      (if α.edges1.map (Sym2.map φ) = α.edges1.map (Sym2.map ψ) then ((n : ℝ)⁻¹) ^ (d + 1)
+       else 0) ≤
+      ∑ φ ∈ Φ₀, ∑ ψ ∈ Φ₁,
+        if α.edges1.map (Sym2.map φ) = α.edges1.map (Sym2.map ψ) then ((n : ℝ)⁻¹) ^ (d + 1)
+        else 0 :=
+    Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _) fun _ _ _ ↦
+      Finset.sum_nonneg fun _ _ ↦ by split_ifs <;> positivity
+  have hperm_bound : ∀ φ ∈ goodPhi,
+      (d.factorial : ℝ) * ((n : ℝ)⁻¹) ^ (d + 1) ≤ ∑ ψ ∈ Φ₁,
+        if α.edges1.map (Sym2.map φ) = α.edges1.map (Sym2.map ψ) then ((n : ℝ)⁻¹) ^ (d + 1)
+        else 0 := by
+    intro φ hφ
+    rcases Finset.mem_filter.mp hφ with ⟨hφ0, hφ1, hφ2⟩
+    have hφ0' : φ 0 = 0 := (Finset.mem_filter.mp hφ0).2
+    let liftPerm : Equiv.Perm (Fin d) → Equiv.Perm (Fin (d + 2)) := fun π ↦
+      { toFun := fun k ↦ if k.1 = 0 then 0 else if k.1 = 1 then 1
+          else ⟨(π ⟨k.1 - 2, by omega⟩).1 + 2, by omega⟩
+        invFun := fun k ↦ if k.1 = 0 then 0 else if k.1 = 1 then 1
+          else ⟨(π.symm ⟨k.1 - 2, by omega⟩).1 + 2, by omega⟩
+        left_inv := fun k ↦ by rcases k with ⟨_ | _ | k, hk⟩ <;> simp
+        right_inv := fun k ↦ by rcases k with ⟨_ | _ | k, hk⟩ <;> simp }
+    let ψOf : Equiv.Perm (Fin d) → (Fin (d + 2) ↪ Fin n) := fun π ↦
+      ((liftPerm π).toEmbedding.trans φ).trans (Equiv.swap (0 : Fin n) 1).toEmbedding
+    have hψOf_mem : ∀ π, ψOf π ∈ Φ₁ := fun π ↦ by
+      simp only [Φ₁, Finset.mem_filter, Finset.mem_univ, true_and, ψOf,
+        Function.Embedding.trans_apply, Equiv.coe_toEmbedding]
+      rw [show liftPerm π 0 = 0 by simp [liftPerm], hφ0', Equiv.swap_apply_left]
+    have hψOf_inj : Function.Injective ψOf := fun π₁ π₂ heq ↦ by
+      ext m
+      have h1 := congrArg (fun (f : Fin (d + 2) ↪ Fin n) ↦ f ⟨m.1 + 2, by omega⟩) heq
+      simp only [ψOf, Function.Embedding.trans_apply, Equiv.coe_toEmbedding] at h1
+      have h3 := congrArg Fin.val (φ.injective ((Equiv.swap (0 : Fin n) 1).injective h1))
+      simpa [liftPerm] using h3
+    have hψOf_match : ∀ π, α.edges1.map (Sym2.map φ) = α.edges1.map (Sym2.map (ψOf π)) := by
+      intro π
+      have hlift_edges : α.edges1.map (Sym2.map (liftPerm π)) = α.edges1 := by
+        simp only [α, starBranchConcrete, Multiset.map_cons, Multiset.map_map]
+        have hl0 : liftPerm π 0 = 0 := by simp [liftPerm]
+        have hl1 : liftPerm π 1 = 1 := by simp [liftPerm]
+        rw [show s((0 : Fin (d + 2)), 1).map (liftPerm π) = s(0, 1) by simp [hl0, hl1]]
+        congr 1
+        let f : Fin d → Sym2 (Fin (d + 2)) := fun m ↦ s(1, ⟨m.1 + 2, by omega⟩)
+        have hf : ((Finset.univ : Finset (Fin d)).val.map (Sym2.map (liftPerm π) ∘ f)) =
+            (Finset.univ : Finset (Fin d)).val.map (f ∘ π) :=
+          Multiset.map_congr rfl fun m _ ↦ by
+            simp [f, hl1, show liftPerm π ⟨m.1 + 2, by omega⟩ = ⟨(π m).1 + 2, by omega⟩ by
+              simp [liftPerm]]
+        have hπ_val : (Finset.univ : Finset (Fin d)).val.map π = Finset.univ.val :=
+          congrArg Finset.val (show (Finset.univ : Finset (Fin d)).map π.toEmbedding =
+            Finset.univ from Finset.ext fun x ↦ by simp)
+        rw [hf, ← Multiset.map_map, hπ_val]
+      let g : Fin (d + 2) → Fin n := fun x ↦ Equiv.swap 0 1 (φ x)
+      let m0 : Fin d := ⟨0, by omega⟩
+      have herr : (Finset.univ : Finset (Fin d)).val =
+          m0 ::ₘ ((Finset.univ : Finset (Fin d)).erase m0).val := by simp
+      have hm₀ : φ ⟨m0.1 + 2, by omega⟩ = 1 := hφ2
+      have hgw : g 1 = φ 1 := Equiv.swap_apply_of_ne_of_ne (by
+        rw [← hφ0']; exact φ.injective.ne (Fin.ne_of_val_ne (by simp))) hφ1
+      have hswap_edges : α.edges1.map (Sym2.map g) = α.edges1.map (Sym2.map φ) := by
+        simp only [α, starBranchConcrete, Multiset.map_cons, Multiset.map_map]
+        conv_lhs => rw [herr]
+        conv_rhs => rw [herr]
+        simp only [Multiset.map_cons, Function.comp_apply, Sym2.map_mk, hφ0', hm₀]
+        rw [show g 0 = 1 from by simp [g, hφ0'], hgw,
+          show g ⟨m0.1 + 2, by omega⟩ = 0 from by simp [g, hm₀]]
+        rw [Multiset.cons_swap s(1, φ 1) s(φ 1, 0), show s(1, φ 1) = s(φ 1, 1) from Sym2.eq_swap,
+          show s(φ 1, 0) = s(0, φ 1) from Sym2.eq_swap]
+        congr 2
+        refine Multiset.map_congr rfl fun m hm ↦ ?_
+        have hm_ne : m ≠ m0 := (Finset.mem_erase.mp (Finset.mem_val.mp hm)).1
+        have hne0 : φ ⟨m.1 + 2, by omega⟩ ≠ 0 := by
+          rw [← hφ0']; exact φ.injective.ne (Fin.ne_of_val_ne (by simp))
+        have hne1 : φ ⟨m.1 + 2, by omega⟩ ≠ 1 := by
+          have : m.1 ≠ 0 := fun h ↦ hm_ne (Fin.ext h)
+          rw [← hm₀]; exact φ.injective.ne (Fin.ne_of_val_ne (by simp [m0]; omega))
+        simp [g, show (Equiv.swap (0 : Fin n) 1) (φ 1) = φ 1 from hgw,
+          Equiv.swap_apply_of_ne_of_ne hne0 hne1]
+      have hcomp_map : α.edges1.map (Sym2.map (ψOf π)) =
+          (α.edges1.map (Sym2.map (liftPerm π))).map (Sym2.map g) :=
+        (Multiset.map_congr rfl fun e _ ↦ by induction e using Sym2.ind; rfl).trans
+          (Multiset.map_map (Sym2.map g) (Sym2.map (liftPerm π)) α.edges1).symm
+      rw [hcomp_map, hlift_edges, hswap_edges]
+    let img := (Finset.univ : Finset (Equiv.Perm (Fin d))).image ψOf
+    have himg_eq : ∑ ψ ∈ img,
+        (if α.edges1.map (Sym2.map φ) = α.edges1.map (Sym2.map ψ) then ((n : ℝ)⁻¹) ^ (d + 1)
+         else 0) = (d.factorial : ℝ) * ((n : ℝ)⁻¹) ^ (d + 1) := by
+      rw [Finset.sum_image (fun π₁ _ π₂ _ h ↦ hψOf_inj h)]
+      rw [Finset.sum_congr rfl fun x _ ↦ show (if α.edges1.map (Sym2.map φ) =
+          α.edges1.map (Sym2.map (ψOf x)) then ((n : ℝ)⁻¹) ^ (d + 1) else 0) =
+          ((n : ℝ)⁻¹) ^ (d + 1) from by rw [hψOf_match x]; simp]
+      rw [Finset.sum_const, Finset.card_univ, Fintype.card_perm, Fintype.card_fin, nsmul_eq_mul]
+    exact himg_eq.symm.le.trans (Finset.sum_le_sum_of_subset_of_nonneg
+      (fun ψ hψ ↦ by rcases Finset.mem_image.mp hψ with ⟨π, _, rfl⟩; exact hψOf_mem π)
+      (fun _ _ _ ↦ by split_ifs <;> positivity))
+  let d' := d - 1
+  let WType := { w : Fin n // w ≠ 0 ∧ w ≠ 1 }
+  let ParamType := Σ (w : WType), Fin d' ↪ { x : Fin n // x ≠ 0 ∧ x ≠ 1 ∧ x ≠ w.1 }
+  have hcard_W : Fintype.card WType = n - 2 := by
+    have hset : (Finset.univ.filter (fun w : Fin n ↦ w ≠ 0 ∧ w ≠ 1)) =
+        (Finset.univ \ {0, 1} : Finset (Fin n)) := by ext w; simp
+    rw [Fintype.card_subtype, hset, Finset.card_sdiff_of_subset (Finset.subset_univ _),
+      Finset.card_univ, Fintype.card_fin, Finset.card_pair h01]
+  have hcard_Param : Fintype.card ParamType = (n - 2) * (n - 3).descFactorial d' := by
+    rw [Fintype.card_sigma]
+    have hEmb : ∀ w : WType,
+        Fintype.card (Fin d' ↪ { x : Fin n // x ≠ 0 ∧ x ≠ 1 ∧ x ≠ w.1 }) =
+          (n - 3).descFactorial d' := fun w ↦ by
+      rw [Fintype.card_embedding_eq, Fintype.card_fin]
+      have hset : (Finset.univ.filter (fun x : Fin n ↦ x ≠ 0 ∧ x ≠ 1 ∧ x ≠ w.1)) =
+          (Finset.univ \ {0, 1, w.1} : Finset (Fin n)) := by ext x; simp
+      have h3 : ({0, 1, w.1} : Finset (Fin n)).card = 3 := by
+        rw [Finset.card_insert_of_notMem, Finset.card_pair w.2.2.symm]
+        simp only [Finset.mem_insert, Finset.mem_singleton, not_or]; exact ⟨h01, w.2.1.symm⟩
+      rw [Fintype.card_subtype, hset, Finset.card_sdiff_of_subset (Finset.subset_univ _),
+        Finset.card_univ, Fintype.card_fin, h3]
+    simp_rw [hEmb, Finset.sum_const, Finset.card_univ, hcard_W, smul_eq_mul]
+  let mkPhi : ParamType → (Fin (d + 2) ↪ Fin n) := fun ⟨w, f⟩ ↦
+    { toFun := fun k ↦ if k.1 = 0 then 0 else if k.1 = 1 then w.1 else if k.1 = 2 then 1
+        else (f ⟨k.1 - 3, by omega⟩).1
+      inj' := fun k₁ k₂ heq ↦ by
+        dsimp only at heq; by_contra hne
+        wlog hlt : k₁.1 < k₂.1 generalizing k₁ k₂
+        · exact this k₂ k₁ heq.symm (Ne.symm hne) (by have := Fin.val_ne_of_ne hne; omega)
+        rcases (by omega : k₁.1 = 0 ∨ k₁.1 = 1 ∨ k₁.1 = 2 ∨ 3 ≤ k₁.1) with h0 | h1 | h2 | h3
+        · rw [ite_eq_left h0, ite_eq_right (by omega)] at heq
+          rcases (by omega : k₂.1 = 1 ∨ k₂.1 = 2 ∨ 3 ≤ k₂.1) with hb1 | hb2 | hb3
+          · exact w.2.1.symm (by rwa [ite_eq_left hb1] at heq)
+          · exact h01 (by rwa [ite_eq_right (by omega), ite_eq_left hb2] at heq)
+          · exact (f _).2.1.symm (by rwa [ite_eq_right (by omega), ite_eq_right (by omega)] at heq)
+        · rw [ite_eq_right (by omega), ite_eq_left h1, ite_eq_right (by omega),
+            ite_eq_right (by omega)] at heq
+          rcases (by omega : k₂.1 = 2 ∨ 3 ≤ k₂.1) with hb2 | hb3
+          · exact w.2.2 (by rwa [ite_eq_left hb2] at heq)
+          · exact (f _).2.2.2.symm (by rwa [ite_eq_right (by omega)] at heq)
+        · exact (f _).2.2.1.symm (by
+            rwa [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left h2,
+              ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)] at heq)
+        · rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
+            ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)] at heq
+          have hv := congrArg Fin.val (f.injective (Subtype.ext heq)); simp at hv; omega }
+  have hmkPhi_inj : Function.Injective mkPhi := fun ⟨w₁, f₁⟩ ⟨w₂, f₂⟩ heq ↦ by
+    have hw : w₁ = w₂ := Subtype.ext (by
+      simpa [mkPhi] using congrArg (fun (φ : Fin (d + 2) ↪ Fin n) ↦ φ 1) heq)
+    subst hw
+    have hf : f₁ = f₂ := by
+      ext j; exact congrArg Fin.val (by
+        simpa [mkPhi, show j.1 + 3 ≠ 0 by omega, show j.1 + 3 ≠ 1 by omega,
+          show j.1 + 3 ≠ 2 by omega] using
+          congrArg (fun (φ : Fin (d + 2) ↪ Fin n) ↦ φ ⟨j.1 + 3, by omega⟩) heq)
+    simp [hf]
+  have hgood_card : (n - 2) * (n - 3).descFactorial d' ≤ goodPhi.card := by
+    rw [← hcard_Param]
+    exact Finset.card_le_card_of_injOn mkPhi
+      (fun ⟨w, f⟩ _ ↦ by simp [goodPhi, Φ₀, mkPhi, idx2, w.2.2]) (fun _ _ _ _ h ↦ hmkPhi_inj h)
+  have hsum_ge : (goodPhi.card : ℝ) * ((d.factorial : ℝ) * ((n : ℝ)⁻¹) ^ (d + 1)) ≤
+      ∑ φ ∈ goodPhi, ∑ ψ ∈ Φ₁,
+        if α.edges1.map (Sym2.map φ) = α.edges1.map (Sym2.map ψ) then ((n : ℝ)⁻¹) ^ (d + 1)
+        else 0 := by
+    rw [← nsmul_eq_mul, ← Finset.sum_const]; exact Finset.sum_le_sum fun φ hφ ↦ hperm_bound φ hφ
+  have hdesc_ge : (n - (d + 1)) ^ d ≤ (n - 2) * (n - 3).descFactorial d' := by
+    have hprod : (n - 2) * (n - 3).descFactorial d' = ∏ k ∈ Finset.range d, (n - 2 - k) := by
+      rw [show d = d' + 1 by omega, Finset.prod_range_succ', Nat.sub_zero,
+        Nat.descFactorial_eq_prod_range, mul_comm]
+      congr 1; exact Finset.prod_congr rfl fun k _ ↦ by omega
+    rw [hprod, show (n - (d + 1)) ^ d = ∏ _ ∈ Finset.range d, (n - (d + 1)) by simp]
+    exact Finset.prod_le_prod fun k hk ↦ by have := Finset.mem_range.mp hk; omega
+  have hbern : (n : ℝ) ^ d / 2 ≤ ((n - (d + 1) : ℕ) : ℝ) ^ d := by
+    have hdn_le : d + 1 ≤ n := by nlinarith
+    have hx1 : ((d + 1 : ℕ) : ℝ) / n ≤ 1 :=
+      (div_le_one (by positivity)).mpr (by exact_mod_cast hdn_le)
+    have h1 := one_sub_mul_le_pow_real (by positivity) hx1 d
+    have h2 : (1 : ℝ) / 2 ≤ 1 - (d : ℝ) * (((d + 1 : ℕ) : ℝ) / n) := by
+      have hmul : (2 : ℝ) * d * ((d + 1 : ℕ) : ℝ) ≤ n := by
+        exact_mod_cast le_trans (by nlinarith) hdn
+      have hdiv : (d : ℝ) * ((d + 1 : ℕ) : ℝ) / n ≤ 1 / 2 :=
+        (div_le_iff₀ (by positivity : (0 : ℝ) < n)).mpr (by linarith)
+      rw [mul_div_assoc']; linarith
+    have hpow := h2.trans h1
+    rw [show 1 - ((d + 1 : ℕ) : ℝ) / n = ((n - (d + 1) : ℕ) : ℝ) / n by
+      rw [Nat.cast_sub hdn_le]; field_simp, div_pow] at hpow
+    calc (n : ℝ) ^ d / 2 = (n : ℝ) ^ d * (1 / 2) := by ring
+      _ ≤ (n : ℝ) ^ d * (((n - (d + 1) : ℕ) : ℝ) ^ d / (n : ℝ) ^ d) :=
+          mul_le_mul_of_nonneg_left hpow (by positivity)
+      _ = ((n - (d + 1) : ℕ) : ℝ) ^ d := by field_simp
+  have hfact_ge : 10 * n ≤ d.factorial := by
+    have h16 : (d + 1) ^ 4 ≤ 16 * d ^ 4 :=
+      (Nat.pow_le_pow_left (by omega : d + 1 ≤ 2 * d) 4).trans_eq (by ring)
+    have := lt_of_lt_of_le hnd h16; have := factorial_ge_160_pow4 d hd; omega
+  have hmain : (5 : ℝ) ≤ (goodPhi.card : ℝ) * ((d.factorial : ℝ) * ((n : ℝ)⁻¹) ^ (d + 1)) := by
+    calc (5 : ℝ) = (((n : ℝ) ^ d / 2) * (10 * (n : ℝ)) / (n : ℝ) ^ (d + 1)) := by
+            rw [pow_succ]; field_simp; ring
+      _ ≤ ((((n - (d + 1) : ℕ) : ℝ) ^ d) * (d.factorial : ℝ) / (n : ℝ) ^ (d + 1)) := by
+            gcongr; exact_mod_cast hfact_ge
+      _ ≤ ((((n - 2) * (n - 3).descFactorial d' : ℕ) : ℝ) * (d.factorial : ℝ) /
+            (n : ℝ) ^ (d + 1)) := by gcongr; exact_mod_cast hdesc_ge
+      _ = (((n - 2) * (n - 3).descFactorial d' : ℕ) : ℝ) *
+            ((d.factorial : ℝ) * ((n : ℝ)⁻¹) ^ (d + 1)) := by rw [inv_pow, div_eq_mul_inv]; ring
+      _ ≤ (goodPhi.card : ℝ) * ((d.factorial : ℝ) * ((n : ℝ)⁻¹) ^ (d + 1)) :=
+            mul_le_mul_of_nonneg_right (by exact_mod_cast hgood_card) (by positivity)
+  exact hmain.trans (hsum_ge.trans hge_good)
+
+/-- **Counterexample to infinite-family asymptotic independence** (`results-statement.tex:200-235`,
+Theorem 4.11 / Definition 4.12): without restricting to finite subsets $S_0 \subseteq \mathcal{S}$
+as in `diagram_classification` part 6, asymptotic independence fails for **every** Wigner sequence
+$A(n)$ already at $q = 2$: the $d$-leaf one-branch star $\sigma_d$ with $d^4 \le n < (d + 1)^4$
+($d \ge 11$) has mean $0$ and pair expectation $\ge 5$. -/
+theorem not_asymptoticallyIndependent_all_oneBranchTrees
+    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {μ μ₀ : Measure ℝ}
+    {A : ∀ n : ℕ, Ω → Matrix (Fin n) (Fin n) ℝ} (hA : IsWignerSequence P μ μ₀ A) :
+    ¬ AsymptoticallyIndependent P (fun n ↦ (OneBranchTree × Fin n) ⊕ UnlabeledTree)
+      (fun n idx ω ↦ match idx with
+        | Sum.inl ⟨σ, i⟩ => σ.1.evalVector (A n ω) i
+        | Sum.inr τ => (n : ℝ) ^ (-(1 / 2 : ℝ)) * τ.1.evalScalar (A n ω)) := by
+  intro hind
+  obtain ⟨ε, hε_tend, hε_bound⟩ := hind 2
+  obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp (hε_tend.eventually (gt_mem_nhds one_pos))
+  let n := max N 14641
+  have hn_pos : 0 < n := by omega
+  have : NeZero n := ⟨hn_pos.ne'⟩
+  let S : Finset ℕ := (Finset.range (n + 1)).filter (fun k ↦ k ^ 4 ≤ n)
+  have h11_mem : 11 ∈ S := by simp only [S, Finset.mem_filter, Finset.mem_range]; omega
+  let d := S.max' ⟨11, h11_mem⟩
+  have hd_ge : 11 ≤ d := Finset.le_max' S 11 h11_mem
+  have hdn : d ^ 4 ≤ n := (Finset.mem_filter.mp (Finset.max'_mem S ⟨11, h11_mem⟩)).2
+  have hnd : n < (d + 1) ^ 4 := by
+    by_contra hle; push Not at hle
+    have hd1 : d + 1 < n + 1 := by
+      have : d + 1 ≤ (d + 1) ^ 4 := Nat.le_self_pow (by decide) (d + 1); omega
+    have := Finset.le_max' S (d + 1) (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hd1, hle⟩); omega
+  let a : (OneBranchTree × Fin n) ⊕ UnlabeledTree := Sum.inl (starOneBranchTree d, (0 : Fin n))
+  let b : (OneBranchTree × Fin n) ⊕ UnlabeledTree := Sum.inl (starOneBranchTree d, (1 : Fin n))
+  have hab : a ≠ b := fun h ↦ absurd (congrArg Fin.val (Prod.ext_iff.mp (Sum.inl.inj h)).2)
+    (by rw [Fin.val_zero, Fin.val_one', Nat.mod_eq_of_lt (by omega)]; omega)
+  let k : ((OneBranchTree × Fin n) ⊕ UnlabeledTree) →₀ ℕ := Finsupp.single a 1 + Finsupp.single b 1
+  have hbound := hε_bound n k (by rw [Finsupp.sum_add_index' (fun _ ↦ rfl) (fun _ _ _ ↦ rfl)]; simp)
+  have hk_supp : k.support = {a, b} := by
+    dsimp only [k]; rw [Finsupp.support_add_eq] <;> simp [hab]
+  have hka : k a = 1 := by simp [k, hab]
+  have hkb : k b = 1 := by simp [k, hab.symm]
+  have hprod_left : (fun ω ↦ k.prod fun idx m ↦
+      (match idx with
+       | Sum.inl ⟨σ, i⟩ => σ.1.evalVector (A n ω) i
+       | Sum.inr τ => (n : ℝ) ^ (-(1 / 2 : ℝ)) * τ.1.evalScalar (A n ω)) ^ m) =
+      fun ω ↦ (starBranchConcrete d).evalVector (A n ω) 0 *
+        (starBranchConcrete d).evalVector (A n ω) 1 := by
+    funext ω; rw [Finsupp.prod, hk_supp, Finset.prod_pair hab, hka, hkb]; simp only [pow_one]; rfl
+  have hprod_right : (k.prod fun idx m ↦ ∫ ω,
+      (match idx with
+       | Sum.inl ⟨σ, i⟩ => σ.1.evalVector (A n ω) i
+       | Sum.inr τ => (n : ℝ) ^ (-(1 / 2 : ℝ)) * τ.1.evalScalar (A n ω)) ^ m ∂P) = 0 := by
+    rw [Finsupp.prod, hk_supp, Finset.prod_pair hab, hka, hkb]; simp only [pow_one]
+    have hmean0 := vectorDiagram_integral_eq_zero hn_pos (hA n) (starBranchConcrete_isProper d)
+      (by simp [starBranchConcrete]) 0
+    change (∫ ω, (starBranchConcrete d).evalVector (A n ω) 0 ∂P) * _ = 0; rw [hmean0, zero_mul]
+  rw [hprod_left, hprod_right, sub_zero] at hbound
+  linarith [starBranchConcrete_pair_integral_ge hd_ge hdn hnd (hA n), hN n (le_max_left N 14641),
+    le_abs_self (∫ ω, (starBranchConcrete d).evalVector (A n ω) 0 *
+      (starBranchConcrete d).evalVector (A n ω) 1 ∂P)]
+
+end Papers.arxiv_2404_07881

@@ -31,7 +31,7 @@ import TauCeti.Probability.Independence.InfinitePi
 
 Lean 4 formalization under standard Lean axioms of Section 5 and Appendix D (absorption lemmas and
 Theorem 4) of Wei Jiang, Sifan Yang, Yibo Wang, and Lijun Zhang, *Adaptive Variance Reduction for
-Stochastic Optimization under Weaker Assumptions* (`arXiv:2406.01959v1`).
+Stochastic Optimization under Weaker Assumptions* (`arXiv:2406.01959v2`).
 
 ## Main declarations
 

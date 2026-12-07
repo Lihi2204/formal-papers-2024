@@ -1,14 +1,16 @@
 # From Learning to Optimize to Learning Optimization Algorithms
 
-Lean 4 formalization of Camille Castera and Peter Ochs, *"From Learning to Optimize to Learning Optimization Algorithms"* (`arXiv:2405.18222v1`; Proceedings of The 28th International Conference on Artificial Intelligence and Statistics, PMLR 258:1792–1800, 2025).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Camille Castera and Peter Ochs, *"From Learning to Optimize to Learning Optimization Algorithms"* (`arXiv:2405.18222v3`; Proceedings of The 28th International Conference on Artificial Intelligence and Statistics, PMLR 258:1792–1800, 2025).
 
 ## Formalization Notes
 
-The notes below record mathematical discrepancies identified during the formalization of Camille Castera and Peter Ochs, *"From Learning to Optimize to Learning Optimization Algorithms"* (`arXiv:2405.18222v1`, compiled LaTeX source `arxiv.tex`).
+The notes below record mathematical discrepancies identified during the formalization of Camille Castera and Peter Ochs, *"From Learning to Optimize to Learning Optimization Algorithms"* (`arXiv:2405.18222v3`, compiled LaTeX source `arxiv.tex`).
 
 ### 1. Critical Step-Size Boundary in the Convergence Theorem
 
-- **Source location**: Section 5.3 (`\label{thm::conv}`, `arxiv.tex` line 583) and Appendix J (`\label{app:proofs}`, `arxiv.tex` lines 965–984), in `arXiv:2405.18222v1`.
+- **Source location**: Section 5.3 (`\label{thm::conv}`, `arxiv.tex` line 583) and Appendix J (`\label{app:proofs}`, `arxiv.tex` lines 965–984), in `arXiv:2405.18222v3`.
 - **Note**:
   Theorem 2 states that if $f$ has $L$-Lipschitz continuous gradient and for all $k \in \mathbb{N}$ the inverse-Hessian approximation $B_k$ is positive definite with eigenvalues bounded between $c > 0$ and $C > 0$, then for any step-size $\gamma \le \frac{2}{CL}$ (with standing assumption $\gamma > 0$ from Section 5.2), $(f(x_k))_{k\in\mathbb{N}}$ converges and $\lim_{k\to+\infty} \|\nabla f(x_k)\| = 0$.
 
@@ -29,14 +31,14 @@ The notes below record mathematical discrepancies identified during the formaliz
 - **Title**: *From Learning to Optimize to Learning Optimization Algorithms*
 - **Author(s)**: Camille Castera, Peter Ochs
 - **Copyright**: Copyright © 2025 Camille Castera, Peter Ochs (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.18222 (`arXiv:2405.18222v1`); Proceedings of The 28th International Conference on Artificial Intelligence and Statistics, PMLR 258:1792-1800, 2025
+- **Source**: https://arxiv.org/abs/2405.18222 (`arXiv:2405.18222v3`); Proceedings of The 28th International Conference on Artificial Intelligence and Statistics, PMLR 258:1792-1800, 2025
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Mathematical scope**: All mathematical definitions, optimization equivariance/invariance principles, neural architecture specifications, variational BFGS derivations, convergence analysis, and relative suboptimality loss properties in the compiled LaTeX source (`arXiv:2405.18222v1`) are formalized.
+- **Mathematical scope**: All mathematical definitions, optimization equivariance/invariance principles, neural architecture specifications, variational BFGS derivations, convergence analysis, and relative suboptimality loss properties in the compiled LaTeX source (`arXiv:2405.18222v3`) are formalized.
 - **Boundary of scope**: Empirical training runs, stochastic mini-batch schedules, wall-clock benchmark measurements, and numerical plots on synthetic and real-world datasets (Section 6 and Appendices K–L) are outside the scope of the Lean formalization, although the training loss `trainLoss`, its transformation invariances, the `log 2` baseline at BFGS initialization, and concrete `Fin 2` witnesses are formalized.
 - **Repaired convergence boundary**: As documented in `## Formalization Notes`, the paper's convergence theorem includes the boundary step size $\gamma = 2 / (C L)$, where objective-value convergence still holds (`loaBfgs_objective_converges_of_le`) but gradient convergence can fail (`not_convergence_at_critical_stepsize`). The repaired convergence theorem `thm_convergence` assumes `0 < γ` and `L = 0 ∨ γ < 2 / (C * L)`.
 

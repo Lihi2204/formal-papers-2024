@@ -1,13 +1,15 @@
-# Formalization of `arXiv:2403.01540v1` (`QHetFed` & `Hier-Local-QSGD`)
+# Formalization of `arXiv:2403.01540v2` (`QHetFed` & `Hier-Local-QSGD`)
 
-Complete Lean 4 formalization of Seyed Mohammad Azimi-Abarghouyi and Viktoria Fodor, *"A Hierarchical Federated Learning Approach for the Internet of Things"*, `arXiv:2403.01540v1`, verified completely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms and zero `sorry`s.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Complete Lean 4 formalization of Seyed Mohammad Azimi-Abarghouyi and Viktoria Fodor, *"A Hierarchical Federated Learning Approach for the Internet of Things"*, `arXiv:2403.01540v2`, verified completely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms and zero `sorry`s.
 
 ## Source & Attribution
 
 - **Title**: *A Hierarchical Federated Learning Approach for the Internet of Things*
 - **Author(s)**: Seyed Mohammad Azimi-Abarghouyi, Viktoria Fodor
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2403.01540 (`arXiv:2403.01540v1`); arXiv cs.LG (2025)
+- **Source**: https://arxiv.org/abs/2403.01540 (`arXiv:2403.01540v2`); arXiv cs.LG (2025)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -16,7 +18,7 @@ Complete Lean 4 formalization of Seyed Mohammad Azimi-Abarghouyi and Viktoria Fo
 
 All mathematical definitions, algorithms, lemmas, theorems, corollaries, analytical remarks, and runtime optimization results in Sections II–IV and the Appendix of `IEEEIoTJournal_QHetFed.tex` are formalized faithfully on canonical `EuclideanSpace ℝ (Fin d)`, `TauCeti.HasLipschitzGrad`, `TauCeti.IsPolyakLojasiewicz`, `ProbabilityTheory.miniBatchAvg`, and `MeasureTheory` product probability spaces (`Measure.pi`, `Measure.prod`, `Measure.infinitePi`), inside `namespace Papers.arxiv_2403_01540`, using only standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
-Because several printed inequalities in `arXiv:2403.01540v1` are mathematically false as stated under their printed constants or unrestricted parameters (see [Formalization Notes](#formalization-notes)), the main convergence, error-comparison, and optimization theorems are proved in their **sharp repaired forms** alongside explicit Lean formalizations of the printed expressions and concrete Lean counterexamples disproving each erroneous printed statement. Section V reports empirical CIFAR-10 CNN training benchmarks (`Figures 2–9`, `Table I`), which fall outside mathematical proof formalization; every analytical model and optimization formula used in Section IV is formalized and proved.
+Because several printed inequalities in `arXiv:2403.01540v2` are mathematically false as stated under their printed constants or unrestricted parameters (see [Formalization Notes](#formalization-notes)), the main convergence, error-comparison, and optimization theorems are proved in their **sharp repaired forms** alongside explicit Lean formalizations of the printed expressions and concrete Lean counterexamples disproving each erroneous printed statement. Section V reports empirical CIFAR-10 CNN training benchmarks (`Figures 2–9`, `Table I`), which fall outside mathematical proof formalization; every analytical model and optimization formula used in Section IV is formalized and proved.
 
 ## Module Map
 
@@ -47,11 +49,11 @@ Because several printed inequalities in `arXiv:2403.01540v1` are mathematically 
 | [`HierLocalRoundVariance`](Papers/arxiv_2403_01540/HierLocalRoundVariance.lean) | One-round squared update bound (`integral_hierLocalRoundAt_sub_sq`) for `Hier-Local-QSGD`. |
 | [`HierLocalConvergence`](Papers/arxiv_2403_01540/HierLocalConvergence.lean) | **Lemma 1** (`hierLocal_oneRound_descent_general`, `hierLocal_oneRound_descent`, `hierLocal_oneRound_pl_descent`, `hierLocal_convergence_sum`, `hierLocal_convergence`, `hierLocal_convergence_of_isMin`, `hierLocal_convergence_randomInit`, `hierLocal_convergence_iter`). |
 | [`QHetFedComparison`](Papers/arxiv_2403_01540/QHetFedComparison.lean) | **Section III** comparison (`qhetFedErrorPrinted`, `hierLocalStepCondPrinted`, `hierLocalErrorPrinted`), four-part decompositions of $\Delta = \bar{e} - e$, sharp positivity in the regime `(3 ≤ τ ∧ 2 ≤ γ) ∨ (2 ≤ τ ∧ 3 ≤ γ)`, and **Remarks 5–7**. |
-| [`QHetFedExamplesAndErrata`](Papers/arxiv_2403_01540/QHetFedExamplesAndErrata.lean) | Joint non-degenerate domain witness (`witness_joint_bounds`) and explicit Lean counterexamples disproving all compiled errata in `arXiv:2403.01540v1`. |
+| [`QHetFedExamplesAndErrata`](Papers/arxiv_2403_01540/QHetFedExamplesAndErrata.lean) | Joint non-degenerate domain witness (`witness_joint_bounds`) and explicit Lean counterexamples disproving all compiled errata in `arXiv:2403.01540v2`. |
 
 ## Formalization Notes
 
-This section records mathematical inaccuracies identified in the compiled LaTeX source of Seyed Mohammad Azimi-Abarghouyi and Viktoria Fodor, *"A Hierarchical Federated Learning Approach for the Internet of Things"*, `arXiv:2403.01540v1` (`IEEEIoTJournal_QHetFed.tex`), together with Lean 4 counterexamples verified under standard Lean axioms in [`QHetFedExamplesAndErrata.lean`](Papers/arxiv_2403_01540/QHetFedExamplesAndErrata.lean) and repaired formalizations in the corresponding modules.
+This section records mathematical inaccuracies identified in the compiled LaTeX source of Seyed Mohammad Azimi-Abarghouyi and Viktoria Fodor, *"A Hierarchical Federated Learning Approach for the Internet of Things"*, `arXiv:2403.01540v2` (`IEEEIoTJournal_QHetFed.tex`), together with Lean 4 counterexamples verified under standard Lean axioms in [`QHetFedExamplesAndErrata.lean`](Papers/arxiv_2403_01540/QHetFedExamplesAndErrata.lean) and repaired formalizations in the corresponding modules.
 
 ### 1. Assumption 4 (Eq. (19)): Boundary Case $\delta = 0$
 

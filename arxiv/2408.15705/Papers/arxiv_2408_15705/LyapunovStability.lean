@@ -21,7 +21,7 @@ import TauCeti.MeasureTheory.Integral.Bochner.CauchySchwarz
 # Constructive Lyapunov Exponential Stabilization (`Theorem th:ExpDec`)
 
 This module formalizes the constructive Lyapunov exponential decay argument for small-data global
-mild solutions of the delayed Hirota–Satsuma system (`arXiv:2408.15705v1`, Section 3.1,
+mild solutions of the delayed Hirota–Satsuma system (`arXiv:2408.15705v2`, Section 3.1,
 Theorem `th:ExpDec`, Remark `re:mu`, `main.tex:178–184`, `540–624`):
 
 1. **Spatial Morawetz nonlinear pairing identity (`hsForcing_morawetz_pairing_eq`)**: applies
@@ -54,14 +54,14 @@ Theorem `th:ExpDec`, Remark `re:mu`, `main.tex:178–184`, `540–624`):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2408.15705v1`):
+* `main.tex` (`arXiv:2408.15705v2`):
   * Section 1.1 & Section 3.1, Theorem `th:ExpDec` (`main.tex:178–184`, `540–611`),
     `\label{eq:lambda}` (`main.tex:181`), `\label{eq:nlT.1}` (`main.tex:591–593`),
     `\label{eq:nlT.2}` (`main.tex:595–601`), Remark `re:mu` (`main.tex:614–624`).
 
 ## Formalization notes
 
-* In `arXiv:2408.15705v1` (`main.tex:179`), the smallness bound is printed `3/16L^{\frac{3}{2}}`
+* In `arXiv:2408.15705v2` (`main.tex:179`), the smallness bound is printed `3/16L^{\frac{3}{2}}`
   without parentheses around the denominator; the mathematical proof (`main.tex:591–608`) uses
   `3 / (16 * (L * Real.sqrt L))`, matching `lyapunovDecayRateBound`.
 * In Remark `re:mu` (`main.tex:617`), dividing by `2 L α^2` assumes `α ≠ 0`, whereas
@@ -816,7 +816,7 @@ theorem exponential_stabilization_lyapunov_of_re_mu
     hr_wp hlam hlam_bd hU₀ ht
 
 include hcond in
-/-- **Theorem `th:ExpDec` (`arXiv:2408.15705v1`, Section 1.1 & Section 3.1, `main.tex:178–184`,
+/-- **Theorem `th:ExpDec` (`arXiv:2408.15705v2`, Section 1.1 & Section 3.1, `main.tex:178–184`,
 `540–611`)**: for any `L > 0`, `h > 0`, and admissible gains `(α, β)` satisfying `IsAdmissibleGain`,
 there exists a radius `0 < r < 3 / (16 * L^(3/2))` and parameter thresholds `μ₁₀ > 0`, `μ₂₀ > 0`
 such that every small-data global mild solution `U` (reproducing the local nonlinear Kato

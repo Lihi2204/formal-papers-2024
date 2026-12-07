@@ -21,18 +21,22 @@ import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Measure.Prod
 
 /-!
-# $\mathcal{Q}^0$ Matrix Assembly, LDG Elimination, and Gauss Quadrature
+# $\mathcal{Q}^{\mathbf{k}}$ and $\mathcal{Q}^0$ Matrix Assembly, LDG Elimination, and Quadrature
 
-Formalization under standard Lean axioms of the $\mathcal{Q}^0$ discrete LDG matrix assembly
-($M_h, S_h, \Lambda_{h,T}, Z_h$), elimination of auxiliary gradient variables `p, q`, 1-point
-Gauss–Legendre quadrature exactness, and quadrature-based $\Lambda_{h,T}$ assembly from
-Section 3.4 of Zheng, Tang, Zhang, and Xiong (`arXiv:2401.15941v1`, 2024-01-29).
+Formalization under standard Lean axioms of the $\mathcal{Q}^0$ and general
+$\mathcal{Q}^{\mathbf{k}}$ ($k = 0, 1, 2$) discrete LDG matrix assembly ($M_h, S_h, \Lambda_{h,T},
+tensor-product Gauss–Legendre quadrature–based $\Lambda_{h,T}$ assembly from Section 3.4 of
+Zheng, Tang, Zhang, and Xiong (`arXiv:2401.15941v1`, 2024-01-29).
 
 ## Main declarations
 
 - Assembled $\mathcal{Q}^0$ matrices:
   `massMatrixQ0`, `stiffnessQ0Periodic1D`, `stiffnessQ0Neumann1D`, `stiffnessQ0Periodic2D`,
   `stiffnessQ0Neumann2D`, `absorptionMatrixQ0`, `atomicMatrixQ0`, `atomicMatrixQ0Scaled`.
+- Assembled general $\mathcal{Q}^{\mathbf{k}}$ (`k₁, k₂ : Fin 3`) matrices and `L²`/quadrature
+  bridges:
+  `massMatrixQk`, `l2InnerQk_eq_dotProduct_massMatrixQk`, `massMatrixQk_q0_apply`,
+  `absorptionMatrixQk`, `sum_gaussQuadCell2D_qk_eq_dotProduct_absorptionMatrixQk`.
 - $\mathcal{Q}^0$ LDG elimination theorems:
   `ldgLPeriodic1D_of_grad_eq_mulVec`, `ldgLNeumann1D_of_grad_eq_mulVec`,
   `ldgLPeriodic2D_of_grad_eq_mulVec`, `ldgLNeumann2D_of_grad_eq_mulVec`.
@@ -43,15 +47,13 @@ Section 3.4 of Zheng, Tang, Zhang, and Xiong (`arXiv:2401.15941v1`, 2024-01-29).
 ## Source correspondence
 
 - `main.tex` (`arXiv:2401.15941v1`, 2024-01-29):
-  - Section 3.4 (, ,
-    , , lines 604–670).
+  - Section 3.4, Eqs. (3.6)–(3.9) (lines 604–670).
 
 ## Formalization Notes
 
-- `\eqref{full_PDE_final_1st}` and `\eqref{full_PDE_immediate}` write $z^3(B - E)$ in the
-  predictor `B`-equation instead of $4 z^3(E - B)$ from `\eqref{RDE_2D}`, while
-  `\eqref{Simplified form_2}` writes $Z_h$ with entries corresponding to $z^3$. Both
-  `atomicMatrixQ0` ($z^3$) and `atomicMatrixQ0Scaled` ($4 z^3$) are formalized.
+- Eq. (3.1b) and Eq. (3.4b) write $z^3(B - E)$ in the predictor `B`-equation instead of
+  $4 z^3(E - B)$ from Eq. (2.1b), while Eq. (3.7b) writes $Z_h$ with entries corresponding to
+  $z^3$. Both `atomicMatrixQ0` ($z^3$) and `atomicMatrixQ0Scaled` ($4 z^3$) are formalized.
 -/
 
 public section
@@ -560,5 +562,202 @@ theorem sum_gaussQuadCell2D_q0_eq_dotProduct_absorptionMatrixQ0 {ι : Type*} [Fi
   ring
 
 end GaussQuadrature
+
+/-! ### General $\mathcal{Q}^{\mathbf{k}}$ Mass and Quadrature-Assembled Reaction Matrices -/
+
+section GeneralQkMatrixAssembly
+
+/-- Assembled diagonal modal mass matrix $M_h^{\mathbf{k}}$ on `ι × (Fin (k₁ + 1) × Fin (k₂ + 1))`
+for the orthogonal $\mathcal{Q}^{(k_1, k_2)}$ basis, with diagonal entry
+`cellNormSq1D hx m * cellNormSq1D hy n`. -/
+noncomputable def massMatrixQk (ι : Type*) [DecidableEq ι] (k₁ k₂ : Fin 3) (hx hy : ℝ) :
+    Matrix (ι × (Fin (k₁.1 + 1) × Fin (k₂.1 + 1)))
+      (ι × (Fin (k₁.1 + 1) × Fin (k₂.1 + 1))) ℝ :=
+  Matrix.diagonal fun cmn ↦
+    cellNormSq1D hx ⟨cmn.2.1.1, by omega⟩ * cellNormSq1D hy ⟨cmn.2.2.1, by omega⟩
+
+/-- Definitional unfolding of `massMatrixQk`. -/
+theorem massMatrixQk_def (ι : Type*) [DecidableEq ι] (k₁ k₂ : Fin 3) (hx hy : ℝ) :
+    massMatrixQk ι k₁ k₂ hx hy = Matrix.diagonal fun cmn ↦
+      cellNormSq1D hx ⟨cmn.2.1.1, by omega⟩ * cellNormSq1D hy ⟨cmn.2.2.1, by omega⟩ := by rfl
+
+@[simp, grind =]
+theorem massMatrixQk_apply (ι : Type*) [DecidableEq ι] (k₁ k₂ : Fin 3) (hx hy : ℝ)
+    (a b : ι × (Fin (k₁.1 + 1) × Fin (k₂.1 + 1))) :
+    massMatrixQk ι k₁ k₂ hx hy a b =
+      if a = b then
+        cellNormSq1D hx ⟨a.2.1.1, by omega⟩ * cellNormSq1D hy ⟨a.2.2.1, by omega⟩
+      else 0 := by
+  simp [massMatrixQk_def, Matrix.diagonal_apply]
+
+/-- On $\mathcal{Q}^0$ (`k₁ = k₂ = 0`), the modal entries of `massMatrixQk` match `massMatrixQ0`
+with `vol = hx * hy`. -/
+theorem massMatrixQk_q0_apply (ι : Type*) [DecidableEq ι] (hx hy : ℝ) (c c' : ι) :
+    massMatrixQk ι 0 0 hx hy (c, (0, 0)) (c', (0, 0)) = massMatrixQ0 ι (hx * hy) c c' := by
+  by_cases hcc' : c = c'
+  · subst hcc'; simp [cellNormSq1D_zero]
+  · simp [hcc']
+
+/-- Exact `L^2(Ω)` matrix-vector assembly identity for general $\mathcal{Q}^{\mathbf{k}}$:
+for `0 < hx, 0 < hy`, `l2InnerQk hx hy u v = (uncurry v) ⬝ᵥ (massMatrixQk *ᵥ uncurry u)`. -/
+theorem l2InnerQk_eq_dotProduct_massMatrixQk {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {k₁ k₂ : Fin 3} {hx hy : ℝ} (hhx : 0 < hx) (hhy : 0 < hy)
+    (u v : ι → QkCellCoeff k₁ k₂) :
+    l2InnerQk hx hy u v =
+      dotProduct (Function.uncurry v)
+        (massMatrixQk ι k₁ k₂ hx hy *ᵥ Function.uncurry u) := by
+  rw [l2InnerQk_eq_sum_coeff hhx hhy, dotProduct, Fintype.sum_prod_type]
+  refine Finset.sum_congr rfl fun c _ ↦ Finset.sum_congr rfl fun mn _ ↦ ?_
+  rw [Matrix.mulVec, dotProduct]
+  have hsingle : ∀ b : ι × (Fin (k₁.1 + 1) × Fin (k₂.1 + 1)),
+      massMatrixQk ι k₁ k₂ hx hy (c, mn) b * Function.uncurry u b =
+      if b = (c, mn) then
+        u c mn *
+          (cellNormSq1D hx ⟨mn.1.1, by omega⟩ * cellNormSq1D hy ⟨mn.2.1, by omega⟩)
+      else 0 := fun b ↦ by
+    rw [massMatrixQk_apply]
+    by_cases hbc : b = (c, mn)
+    · subst hbc
+      rw [ite_eq_left rfl, ite_eq_left rfl]
+      simp only [Function.uncurry_apply_pair]
+      ring
+    · rw [ite_eq_right (fun heq ↦ hbc heq.symm), zero_mul, ite_eq_right hbc]
+  simp_rw [hsingle, Finset.sum_ite_eq', Finset.mem_univ, ite_true,
+    Function.uncurry_apply_pair]
+  ring
+
+/-- Assembled cell-block-diagonal $\mathcal{Q}^{\mathbf{k}}$ absorption matrix $\Lambda_{h,T}$
+obtained via `(k₁ + 1) × (k₂ + 1)` Gauss–Legendre cell quadrature (`gaussQuadCell2D`). -/
+noncomputable def absorptionMatrixQk {ι : Type*} [DecidableEq ι] (k₁ k₂ : Fin 3)
+    (hx hy : ℝ) (σ : ι → ℝ × ℝ → ℝ) :
+    Matrix (ι × (Fin (k₁.1 + 1) × Fin (k₂.1 + 1)))
+      (ι × (Fin (k₁.1 + 1) × Fin (k₂.1 + 1))) ℝ :=
+  fun a b ↦ if a.1 = b.1 then
+    gaussQuadCell2D 0 0 hx hy k₁.1 k₂.1 (fun q ↦
+      σ a.1 q *
+        cellBasis2D 0 0 hx hy ⟨b.2.1.1, by omega⟩ ⟨b.2.2.1, by omega⟩ q *
+        cellBasis2D 0 0 hx hy ⟨a.2.1.1, by omega⟩ ⟨a.2.2.1, by omega⟩ q)
+  else 0
+
+/-- Definitional unfolding of `absorptionMatrixQk`. -/
+theorem absorptionMatrixQk_apply {ι : Type*} [DecidableEq ι] (k₁ k₂ : Fin 3)
+    (hx hy : ℝ) (σ : ι → ℝ × ℝ → ℝ) (a b : ι × (Fin (k₁.1 + 1) × Fin (k₂.1 + 1))) :
+    absorptionMatrixQk k₁ k₂ hx hy σ a b = if a.1 = b.1 then
+      gaussQuadCell2D 0 0 hx hy k₁.1 k₂.1 (fun q ↦
+        σ a.1 q *
+          cellBasis2D 0 0 hx hy ⟨b.2.1.1, by omega⟩ ⟨b.2.2.1, by omega⟩ q *
+          cellBasis2D 0 0 hx hy ⟨a.2.1.1, by omega⟩ ⟨a.2.2.1, by omega⟩ q)
+    else 0 := by rfl
+
+private lemma gaussQuadCell2D_const_mul (x_c y_c hx hy : ℝ) (k₁ k₂ : ℕ) (a : ℝ)
+    (f : ℝ × ℝ → ℝ) :
+    gaussQuadCell2D x_c y_c hx hy k₁ k₂ (fun q ↦ a * f q) =
+      a * gaussQuadCell2D x_c y_c hx hy k₁ k₂ f := by
+  simp only [gaussQuadCell2D_def]
+  have h1 : ∀ g₁ g₂,
+      (2 * (Quadrature.gaussLegendreUnitRule k₁).weights g₁) *
+          (2 * (Quadrature.gaussLegendreUnitRule k₂).weights g₂) *
+          (a * f ((hx / 2) * (2 * Quadrature.gaussLegendreUnitNodes k₁ g₁ - 1) + x_c,
+            (hy / 2) * (2 * Quadrature.gaussLegendreUnitNodes k₂ g₂ - 1) + y_c)) =
+        a * ((2 * (Quadrature.gaussLegendreUnitRule k₁).weights g₁) *
+          (2 * (Quadrature.gaussLegendreUnitRule k₂).weights g₂) *
+          f ((hx / 2) * (2 * Quadrature.gaussLegendreUnitNodes k₁ g₁ - 1) + x_c,
+            (hy / 2) * (2 * Quadrature.gaussLegendreUnitNodes k₂ g₂ - 1) + y_c)) := fun g₁ g₂ ↦ by
+    ring
+  simp_rw [h1, ← Finset.mul_sum]
+  ring
+
+private lemma gaussQuadCell2D_zero (x_c y_c hx hy : ℝ) (k₁ k₂ : ℕ) :
+    gaussQuadCell2D x_c y_c hx hy k₁ k₂ (fun _ ↦ 0) = 0 := by
+  simp [gaussQuadCell2D_def]
+
+private lemma gaussQuadCell2D_add (x_c y_c hx hy : ℝ) (k₁ k₂ : ℕ) (f g : ℝ × ℝ → ℝ) :
+    gaussQuadCell2D x_c y_c hx hy k₁ k₂ (fun q ↦ f q + g q) =
+      gaussQuadCell2D x_c y_c hx hy k₁ k₂ f + gaussQuadCell2D x_c y_c hx hy k₁ k₂ g := by
+  simp only [gaussQuadCell2D_def, mul_add, Finset.sum_add_distrib]
+
+private lemma gaussQuadCell2D_sum {α : Type*} (s : Finset α)
+    (x_c y_c hx hy : ℝ) (k₁ k₂ : ℕ) (f : α → ℝ × ℝ → ℝ) :
+    gaussQuadCell2D x_c y_c hx hy k₁ k₂ (fun q ↦ ∑ i ∈ s, f i q) =
+      ∑ i ∈ s, gaussQuadCell2D x_c y_c hx hy k₁ k₂ (f i) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp [gaussQuadCell2D_zero]
+  | @insert a s ha ih =>
+      simp only [Finset.sum_insert ha]
+      rw [gaussQuadCell2D_add, ih]
+
+/-- Global $\mathcal{Q}^{\mathbf{k}}$ assembly of `(k₁ + 1) × (k₂ + 1)` Gauss quadrature on
+`σ_h E_h μ` equals `(uncurry μ) ⬝ᵥ (absorptionMatrixQk *ᵥ uncurry E)`. -/
+theorem sum_gaussQuadCell2D_qk_eq_dotProduct_absorptionMatrixQk {ι : Type*} [Fintype ι]
+    [DecidableEq ι] (k₁ k₂ : Fin 3) (hx hy : ℝ) (σ : ι → ℝ × ℝ → ℝ)
+    (E μ : ι → QkCellCoeff k₁ k₂) :
+    ∑ c : ι, gaussQuadCell2D 0 0 hx hy k₁.1 k₂.1 (fun q ↦
+        σ c q * evalLocalQk hx hy (E c) q * evalLocalQk hx hy (μ c) q) =
+      dotProduct (Function.uncurry μ)
+        (absorptionMatrixQk k₁ k₂ hx hy σ *ᵥ Function.uncurry E) := by
+  rw [dotProduct, Fintype.sum_prod_type]
+  refine Finset.sum_congr rfl fun c _ ↦ ?_
+  have hlhs : gaussQuadCell2D 0 0 hx hy k₁.1 k₂.1 (fun q ↦
+        σ c q * evalLocalQk hx hy (E c) q * evalLocalQk hx hy (μ c) q) =
+      ∑ mn₁ : Fin (k₁.1 + 1) × Fin (k₂.1 + 1),
+        μ c mn₁ * ∑ mn₂ : Fin (k₁.1 + 1) × Fin (k₂.1 + 1),
+          gaussQuadCell2D 0 0 hx hy k₁.1 k₂.1 (fun q ↦
+            σ c q * cellBasis2D 0 0 hx hy ⟨mn₂.1.1, by omega⟩ ⟨mn₂.2.1, by omega⟩ q *
+              cellBasis2D 0 0 hx hy ⟨mn₁.1.1, by omega⟩ ⟨mn₁.2.1, by omega⟩ q) * E c mn₂ := by
+    have hexp : ∀ q, σ c q * evalLocalQk hx hy (E c) q * evalLocalQk hx hy (μ c) q =
+        ∑ mn₁ : Fin (k₁.1 + 1) × Fin (k₂.1 + 1), μ c mn₁ *
+          ∑ mn₂ : Fin (k₁.1 + 1) × Fin (k₂.1 + 1), E c mn₂ *
+            (σ c q * cellBasis2D 0 0 hx hy ⟨mn₂.1.1, by omega⟩ ⟨mn₂.2.1, by omega⟩ q *
+              cellBasis2D 0 0 hx hy ⟨mn₁.1.1, by omega⟩ ⟨mn₁.2.1, by omega⟩ q) := fun q ↦ by
+      simp only [evalLocalQk_def]
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun mn₁ _ ↦ ?_
+      calc (σ c q * ∑ mn₂, E c mn₂ *
+              cellBasis2D 0 0 hx hy ⟨mn₂.1.1, by omega⟩ ⟨mn₂.2.1, by omega⟩ q) *
+            (μ c mn₁ * cellBasis2D 0 0 hx hy ⟨mn₁.1.1, by omega⟩ ⟨mn₁.2.1, by omega⟩ q)
+          = (μ c mn₁ * cellBasis2D 0 0 hx hy ⟨mn₁.1.1, by omega⟩ ⟨mn₁.2.1, by omega⟩ q) *
+              (σ c q * ∑ mn₂, E c mn₂ *
+                cellBasis2D 0 0 hx hy ⟨mn₂.1.1, by omega⟩ ⟨mn₂.2.1, by omega⟩ q) := by ring
+        _ = μ c mn₁ * ∑ mn₂, E c mn₂ *
+              (σ c q * cellBasis2D 0 0 hx hy ⟨mn₂.1.1, by omega⟩ ⟨mn₂.2.1, by omega⟩ q *
+                cellBasis2D 0 0 hx hy ⟨mn₁.1.1, by omega⟩ ⟨mn₁.2.1, by omega⟩ q) := by
+            rw [mul_assoc (μ c mn₁), Finset.mul_sum]
+            congr 1
+            rw [Finset.mul_sum]
+            refine Finset.sum_congr rfl fun mn₂ _ ↦ by ring
+    simp_rw [hexp, gaussQuadCell2D_sum, gaussQuadCell2D_const_mul]
+    refine Finset.sum_congr rfl fun mn₁ _ ↦ ?_
+    congr 1
+    rw [gaussQuadCell2D_sum]
+    refine Finset.sum_congr rfl fun mn₂ _ ↦ ?_
+    rw [gaussQuadCell2D_const_mul]
+    ring
+  rw [hlhs]
+  refine Finset.sum_congr rfl fun mn₁ _ ↦ ?_
+  rw [Function.uncurry_apply_pair]
+  congr 1
+  conv_rhs => rw [Matrix.mulVec, dotProduct, Fintype.sum_prod_type]
+  have hc : ∀ c' : ι, (∑ mn₂ : Fin (k₁.1 + 1) × Fin (k₂.1 + 1),
+      absorptionMatrixQk k₁ k₂ hx hy σ (c, mn₁) (c', mn₂) *
+        Function.uncurry E (c', mn₂)) =
+      if c' = c then ∑ mn₂ : Fin (k₁.1 + 1) × Fin (k₂.1 + 1),
+        gaussQuadCell2D 0 0 hx hy k₁.1 k₂.1 (fun q ↦
+          σ c q * cellBasis2D 0 0 hx hy ⟨mn₂.1.1, by omega⟩ ⟨mn₂.2.1, by omega⟩ q *
+            cellBasis2D 0 0 hx hy ⟨mn₁.1.1, by omega⟩ ⟨mn₁.2.1, by omega⟩ q) * E c mn₂
+      else 0 := fun c' ↦ by
+    by_cases hcc' : c' = c
+    · subst hcc'
+      rw [ite_eq_left rfl]
+      refine Finset.sum_congr rfl fun mn₂ _ ↦ ?_
+      rw [absorptionMatrixQk_apply, ite_eq_left rfl, Function.uncurry_apply_pair]
+    · have hne : c ≠ c' := fun h ↦ hcc' h.symm
+      rw [ite_eq_right hcc']
+      refine Finset.sum_eq_zero fun mn₂ _ ↦ ?_
+      rw [absorptionMatrixQk_apply, ite_eq_right hne, zero_mul]
+  rw [Finset.sum_congr rfl fun c' _ ↦ hc c']
+  simp only [Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+
+end GeneralQkMatrixAssembly
 
 end Papers.arxiv_2401_15941

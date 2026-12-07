@@ -1,11 +1,13 @@
-# Formalization of *Two Bijections on NBC Subsets* (`arXiv:2408.03719v1`)
+# Formalization of *Two Bijections on NBC Subsets* (`arXiv:2408.03719v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Two Bijections on NBC Subsets*
 - **Author(s)**: Houshan Fu, Baoren Peng, Suijie Wang, Jinxing Yang
 - **Copyright**: Copyright © 2024 Houshan Fu, Baoren Peng, Suijie Wang, Jinxing Yang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2408.03719 (`arXiv:2408.03719v1`); arXiv math.CO (2024)
+- **Source**: https://arxiv.org/abs/2408.03719 (`arXiv:2408.03719v2`); arXiv math.CO (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Formalization Code License**: Apache License 2.0 (`Apache-2.0`, https://www.apache.org/licenses/LICENSE-2.0). The Lean 4 formalization code and documentation in this package are licensed under Apache-2.0, while the underlying source paper remains licensed under CC BY 4.0.
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -13,7 +15,7 @@
 
 ## Scope
 
-This formalization covers all mathematical definitions, propositions, lemmas, theorems, remarks, and worked examples in `main.tex` (`arXiv:2408.03719v1`, submitted 2024-08-07). All declarations are placed inside `namespace Papers.arxiv_2408_03719` and proved without `sorry` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
+This formalization covers all mathematical definitions, propositions, lemmas, theorems, remarks, and worked examples in `main.tex` (`arXiv:2408.03719v2`, submitted 2024-08-07). All declarations are placed inside `namespace Papers.arxiv_2408_03719` and proved without `sorry` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 The formalization builds directly on canonical shared definitions for matroids, flats, broken circuits/NBC subsets, oriented matroids (`Matroid.Orientation`, `OrientedMatroid.SignedMatroid`, `OrientedMatroid.vectorSignedMatroid`), real hyperplane arrangements (`HyperplaneArrangement.AffineHyperplane`, `HyperplaneArrangement.Region`, `HyperplaneArrangement.coneForm`), and the Motzkin/Gordan theorem of the alternative (`Module.Dual.exists_forall_lt_zero_and_le_zero_iff`).
 

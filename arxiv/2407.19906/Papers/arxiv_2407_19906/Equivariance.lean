@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Max Arnott, Dimitri Papaioannou, Kieran
    McDowall, Phalgun Lolur, Bambordé Baldé, "Reverse Map Projections as Equivariant Quantum
-   Embeddings", arXiv:2407.19906 (v1), https://arxiv.org/abs/2407.19906. Original paper
+   Embeddings", arXiv:2407.19906 (v2), https://arxiv.org/abs/2407.19906. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Papers.arxiv_2407_19906.ReverseEmbeddings
 
 This module formalizes Section 5 (and the direct-sum unitary representation constructions from
 Section 2.3) of Max Arnott et al., *Reverse Map Projections as Equivariant Quantum Embeddings*
-(`arXiv:2407.19906v1`):
+(`arXiv:2407.19906v2`):
 
 1. Unitary representations `G →* unitary (H →L[𝕜] H)` on Hilbert spaces, their isometric and
    adjoint properties (`unitaryRep_norm`, `unitaryRep_adjoint`), the trivial representation
@@ -61,7 +61,7 @@ Section 2.3) of Max Arnott et al., *Reverse Map Projections as Equivariant Quant
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2407.19906v1`):
+- `main.tex` (`arXiv:2407.19906v2`):
   - Section 2.3 (`main.tex:161-178`): `unitaryRep_norm`, `unitaryRep_adjoint`,
     `trivialUnitaryRep`, `directSumUnitaryRep`, `snocUnitaryRep`.
   - Definition 5.1 (`main.tex:395-401`): `IsEquivariant`.

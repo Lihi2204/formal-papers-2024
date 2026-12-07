@@ -59,7 +59,7 @@ of functions"* (`arXiv:2412.04625v1`), proved under standard Lean axioms.
 None for this module; see `Papers.arxiv_2412_04625.Problem` for the Remark 1 note.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped Topology NNReal
@@ -97,7 +97,7 @@ def IsLocalMin (xHat : EuclideanSpace ℝ (Fin d)) : Prop :=
 /-- Definitional unfolding of `MSProblem.IsLocalMin`. -/
 theorem isLocalMin_def (xHat : EuclideanSpace ℝ (Fin d)) :
     P.IsLocalMin xHat ↔ xHat ∈ P.baseSet ∧ P.obj xHat < ⊤ ∧
-      ∃ α > 0, ∀ x ∈ P.baseSet ∩ Metric.closedBall xHat α, P.obj xHat ≤ P.obj x := Iff.rfl
+      ∃ α > 0, ∀ x ∈ P.baseSet ∩ Metric.closedBall xHat α, P.obj xHat ≤ P.obj x := by rfl
 
 /-- Real-valued characterization of `P.IsLocalMin xHat` when $n \ge 1$. -/
 theorem isLocalMin_iff [NeZero n] {xHat : EuclideanSpace ℝ (Fin d)} :
@@ -156,6 +156,7 @@ structure FullSubproblemOracle {d n m : ℕ} (P : MSProblem d n m) where
       (H.inf' hH fun i ↦ P.piece i (minimizer H S)) ≤ H.inf' hH fun i ↦ P.piece i x
 
 /-- Underlying `SubproblemOracle` of a `FullSubproblemOracle`. -/
+@[expose]
 def FullSubproblemOracle.toSubproblemOracle {d n m : ℕ} {P : MSProblem d n m}
     (O : FullSubproblemOracle P) : SubproblemOracle P where
   minimizer := O.minimizer
@@ -172,31 +173,36 @@ private lemma univ_cond : m = 0 ∨ (Finset.univ : Finset (Fin m)).Nonempty := b
   · exact Or.inr ⟨⟨0, hm⟩, Finset.mem_univ _⟩
 
 /-- Full-constraint minimizer $x^*(i) := x^*(\{i\}, [m])$ of piece $i \in [n]$. -/
+@[expose]
 def pieceMin (i : Fin n) : EuclideanSpace ℝ (Fin d) := O.minimizer {i} Finset.univ
 
 /-- Definitional unfolding of `SubproblemOracle.pieceMin`. -/
-theorem pieceMin_def (i : Fin n) : O.pieceMin i = O.minimizer {i} Finset.univ := rfl
+theorem pieceMin_def (i : Fin n) : O.pieceMin i = O.minimizer {i} Finset.univ := by rfl
 
 /-- Real optimal value $\nu^{(i)} = f^{(i)}(x^*(i))$ of piece $i$ on $\mathcal{X} \cap
 \mathcal{D}^{([m])}$. -/
+@[expose]
 def pieceOpt (i : Fin n) : ℝ := P.piece i (O.pieceMin i)
 
 /-- Definitional unfolding of `SubproblemOracle.pieceOpt`. -/
-theorem pieceOpt_def (i : Fin n) : O.pieceOpt i = P.piece i (O.pieceMin i) := rfl
+theorem pieceOpt_def (i : Fin n) : O.pieceOpt i = P.piece i (O.pieceMin i) := by rfl
 
 /-- Real optimal value $\nu(\{i\}, S) = f^{(i)}(x^*(\{i\}, S))$ of piece $i$ on
 $\mathcal{X} \cap \mathcal{D}^{(S)}$. -/
+@[expose]
 def singleSubOpt (i : Fin n) (S : Finset (Fin m)) : ℝ := P.piece i (O.minimizer {i} S)
 
 /-- Definitional unfolding of `SubproblemOracle.singleSubOpt`. -/
 theorem singleSubOpt_def (i : Fin n) (S : Finset (Fin m)) :
-    O.singleSubOpt i S = P.piece i (O.minimizer {i} S) := rfl
+    O.singleSubOpt i S = P.piece i (O.minimizer {i} S) := by rfl
 
 /-- Real optimal value $\nu(H, S)$ of $\min_{i \in H} f^{(i)}$ at $x^*(H, S)$ for nonempty $H$. -/
+@[expose]
 noncomputable def subOpt {H : Finset (Fin n)} (hH : H.Nonempty) (S : Finset (Fin m)) : ℝ :=
   H.inf' hH fun i ↦ P.piece i (O.minimizer H S)
 
 /-- Real global optimal value $F^* = \min_{i \in [n]} \nu^{(i)}$ when $n \ge 1$. -/
+@[expose]
 noncomputable def optReal [NeZero n] : ℝ := Finset.univ.inf' Finset.univ_nonempty O.pieceOpt
 
 /-- Feasibility $x^*(i) \in \mathcal{X} \cap \mathcal{D}^{([m])}$. -/
@@ -261,6 +267,7 @@ namespace FullSubproblemOracle
 variable {d n m : ℕ} {P : MSProblem d n m} (O : FullSubproblemOracle P)
 
 /-- Real optimal value $\nu(\{i\}, S)$ for any $S \subseteq [m]$ (including $S = \emptyset$). -/
+@[expose]
 def singleSubOpt (i : Fin n) (S : Finset (Fin m)) : ℝ := P.piece i (O.minimizer {i} S)
 
 /-- Unconditional extended-real bridge `(O.singleSubOpt i S : EReal) = P.oracleVal {i} S` for all
@@ -285,6 +292,7 @@ end FullSubproblemOracle
 
 /-- Convexity and continuity hypothesis on the objective pieces: every piece $f^{(i)}$ is
 continuous and convex on a convex domain $D_i \supseteq \mathcal{X}$. -/
+@[expose]
 def HasConvexContinuousPieces {d n m : ℕ} (P : MSProblem d n m) : Prop :=
   ∀ i : Fin n, ∃ D : Set (EuclideanSpace ℝ (Fin d)),
     P.baseSet ⊆ D ∧ Convex ℝ D ∧ ContinuousOn (P.piece i) D ∧ ConvexOn ℝ D (P.piece i)
@@ -293,14 +301,14 @@ def HasConvexContinuousPieces {d n m : ℕ} (P : MSProblem d n m) : Prop :=
 theorem hasConvexContinuousPieces_def {d n m : ℕ} (P : MSProblem d n m) :
     HasConvexContinuousPieces P ↔ ∀ i : Fin n, ∃ D : Set (EuclideanSpace ℝ (Fin d)),
       P.baseSet ⊆ D ∧ Convex ℝ D ∧ ContinuousOn (P.piece i) D ∧ ConvexOn ℝ D (P.piece i) :=
-  Iff.rfl
+  by rfl
 
 /-- Logical characterization of `HasConvexContinuousPieces`. -/
 @[simp, grind =]
 theorem hasConvexContinuousPieces_iff {d n m : ℕ} {P : MSProblem d n m} :
     HasConvexContinuousPieces P ↔ ∀ i : Fin n, ∃ D : Set (EuclideanSpace ℝ (Fin d)),
       P.baseSet ⊆ D ∧ Convex ℝ D ∧ ContinuousOn (P.piece i) D ∧ ConvexOn ℝ D (P.piece i) :=
-  Iff.rfl
+  by rfl
 
 /-- `HasConvexContinuousPieces P` implies every piece is continuous on `P.baseSet`. -/
 theorem HasConvexContinuousPieces.continuousOn_baseSet {d n m : ℕ} {P : MSProblem d n m}
@@ -440,6 +448,7 @@ theorem SubproblemOracle.isLocalMin_pieceMin_of_forall_activeSet_pieceOpt_ge
 /-- Canonical non-degenerate `MSProblem 1 2 1` instance on $\mathcal{X} = [-2, 2] \subseteq
 \mathbb{R}^1$ with smooth strictly convex pieces $f^{(0)}(x) = (x_0 - 1)^2$ and
 $f^{(1)}(x) = (x_0 + 1)^2$ and affine constraint $c^{(0)}(x) = x_0 - 1/2 \le 0$. -/
+@[expose]
 noncomputable def canonicalWitnessProblem : MSProblem 1 2 1 where
   baseSet := Metric.closedBall 0 2
   piece i x := if i = 0 then (x 0 - 1) ^ 2 else (x 0 + 1) ^ 2
@@ -448,17 +457,18 @@ noncomputable def canonicalWitnessProblem : MSProblem 1 2 1 where
 /-- Base set of `canonicalWitnessProblem`. -/
 @[simp]
 theorem canonicalWitnessProblem_baseSet :
-    canonicalWitnessProblem.baseSet = Metric.closedBall 0 2 := rfl
+    canonicalWitnessProblem.baseSet = Metric.closedBall 0 2 := by rfl
 
 /-- Piece evaluation of `canonicalWitnessProblem`. -/
 @[simp]
 theorem canonicalWitnessProblem_piece (i : Fin 2) (x : EuclideanSpace ℝ (Fin 1)) :
-    canonicalWitnessProblem.piece i x = if i = 0 then (x 0 - 1) ^ 2 else (x 0 + 1) ^ 2 := rfl
+    canonicalWitnessProblem.piece i x = if i = 0 then (x 0 - 1) ^ 2 else (x 0 + 1) ^ 2 := by
+  rfl
 
 /-- Constraint evaluation of `canonicalWitnessProblem`. -/
 @[simp]
 theorem canonicalWitnessProblem_constraint (j : Fin 1) (x : EuclideanSpace ℝ (Fin 1)) :
-    canonicalWitnessProblem.constraint j x = x 0 - (1 / 2 : ℝ) := rfl
+    canonicalWitnessProblem.constraint j x = x 0 - (1 / 2 : ℝ) := by rfl
 
 /-- `canonicalWitnessProblem` satisfies `HasConvexContinuousPieces`, has compact base set, and has
 nonempty full feasible set. -/
@@ -494,6 +504,7 @@ theorem hasConvexContinuousPieces_canonicalWitnessProblem :
 
 /-- Concrete `FullSubproblemOracle` for `canonicalWitnessProblem`, obtained via Weierstrass
 compactness. -/
+@[expose]
 noncomputable def canonicalWitnessFullOracle : FullSubproblemOracle canonicalWitnessProblem :=
   (canonicalWitnessProblem.nonempty_fullSubproblemOracle_of_isCompact
     hasConvexContinuousPieces_canonicalWitnessProblem.2.1
@@ -503,6 +514,7 @@ noncomputable def canonicalWitnessFullOracle : FullSubproblemOracle canonicalWit
       continuous_const).continuousOn)).some
 
 /-- Concrete `SubproblemOracle` for `canonicalWitnessProblem`. -/
+@[expose]
 noncomputable def canonicalWitnessOracle : SubproblemOracle canonicalWitnessProblem :=
   canonicalWitnessFullOracle.toSubproblemOracle
 

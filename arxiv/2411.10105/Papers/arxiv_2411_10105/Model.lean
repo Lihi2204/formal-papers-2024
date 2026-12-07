@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Somnath Roy, Mattia Coccolo, Miguel A. F.
-   Sanjuán, "Parametric Autoresonance with Time-Delayed Control", arXiv:2411.10105 (v1),
-   https://arxiv.org/abs/2411.10105v1. Original paper copyright (c) 2024 the author(s), licensed
+   Sanjuán, "Parametric Autoresonance with Time-Delayed Control", arXiv:2411.10105 (v2),
+   https://arxiv.org/abs/2411.10105v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original

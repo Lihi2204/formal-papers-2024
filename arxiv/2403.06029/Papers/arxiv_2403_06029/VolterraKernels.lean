@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Zuyev, Lihong Feng, Peter Benner,
    "Estimates of the Kolmogorov n-width for nonlinear transformations with application to
-   distributed-parameter control systems", arXiv:2403.06029 (v1),
+   distributed-parameter control systems", arXiv:2403.06029 (v2),
    https://arxiv.org/abs/2403.06029, DOI: https://doi.org/10.1109/LCSYS.2024.3418314. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -29,9 +29,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.LebesgueDifferentiationTh
 
 Formalization of the Volterra series expansion for abstract bilinear control systems
 $\dot{x}(t) = (A + u(t) B) x(t)$, $x(0) = x_0$ on a Banach/Hilbert space $H$, covering
-Section `\ref{sec_bilinear}` (equations `\eqref{bilinear_cs}`, `\eqref{Volterra}`,
-`\eqref{kernels}`, `\eqref{kernel_est}`, `\eqref{int_est}`, and the $L^2$-simplex term bounds)
-of Alexander Zuyev, Lihong Feng, and Peter Benner (`arXiv:2403.06029v1`).
+Section 4.1 (equations (4.1), (4.2), (4.3), (4.6), (4.7), and the $L^2$-simplex term bounds)
+of Alexander Zuyev, Lihong Feng, and Peter Benner (`arXiv:2403.06029v2`).
 
 ## Main declarations
 
@@ -66,19 +65,18 @@ of Alexander Zuyev, Lihong Feng, and Peter Benner (`arXiv:2403.06029v1`).
 
 ## Source correspondence
 
-* `Kolmogorov-width-preprint_1_.tex` (`arXiv:2403.06029v1`,
-  Section `\label{sec_bilinear}`):
-  - `\label{kernels}` (lines 334–339): `volterraKernel`, `volterraKernel_one`,
+* `Kolmogorov-width-preprint_1_.tex` (`arXiv:2403.06029v2`, Section 4):
+  - Eq. (4.3) (lines 334–339): `volterraKernel`, `volterraKernel_one`,
     `volterraKernel_congr`, `volterraKernel_add_right`, `volterraKernel_smul_right`,
     `continuous_volterraKernel`, `continuousOn_volterraKernel_simplex`.
-  - `\label{Volterra}` (lines 324–333): `simplexIntegral`, `volterraTerm`, `volterraTerm_def`,
+  - Eq. (4.2) (lines 324–333): `simplexIntegral`, `volterraTerm`, `volterraTerm_def`,
     `volterraTerm_one`, `volterraTerm_succ_of_integrableOn`, `volterraTerm_succ`,
     `continuousOn_volterraTerm_of_integrableOn`, `continuousOn_volterraTerm`,
     `volterraTerm_congr_ae`, `volterraTerm_one_add`, `volterraTerm_one_smul`,
     `volterraTrajectory`, `volterraTrajectory_def`,
     `volterraTrajectory_eq_realOperator_add_tsum`, `volterraTrajectory_congr_ae`.
-  - `\label{kernel_est}` (lines 405–408): `norm_volterraKernel_le`.
-  - `\label{int_est}` (lines 409–419): `integral_abs_le_sqrt_mul_eLpNorm`,
+  - Eq. (4.6) (lines 405–408): `norm_volterraKernel_le`.
+  - Eq. (4.7) (lines 409–419): `integral_abs_le_sqrt_mul_eLpNorm`,
     `integral_abs_le_sqrt_mul_eLpNorm_top`, `simplexIntegral_prod_eq_of_intervalIntegrable`,
     `simplexIntegral_abs_eq`, `simplexIntegral_abs_le_div_factorial`, `simplexIntegral_abs_le`.
   - Term bounds, unconditional convergence, continuity, and Duhamel mild formulation
@@ -89,7 +87,7 @@ of Alexander Zuyev, Lihong Feng, and Peter Benner (`arXiv:2403.06029v1`).
     `isInhomogeneousMildSolution_volterraTrajectory`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -105,6 +103,7 @@ variable {H : Type*} [NormedAddCommGroup H] [NormedSpace ℝ H]
 /-- The `k`-th Volterra kernel $w_k(t, \sigma_0, \dots, \sigma_{k-1}) =
 e^{(t - \sigma_{k-1}) A} B \cdots B e^{\sigma_0 A} x_0$ for a strongly continuous semigroup
 `S` and bounded linear operator `B`, with base case `w₀ = S.realOperator t x₀`. -/
+@[expose]
 def volterraKernel (S : TauCeti.Semigroups.StronglyContinuousSemigroup H) (B : H →L[ℝ] H)
     (x₀ : H) : ℕ → ℝ → (ℕ → ℝ) → H
   | 0, t, _ => S.realOperator t x₀
@@ -246,6 +245,7 @@ end CompleteKernel
 
 /-- Nested `k`-fold simplex interval integral over $0 \le \sigma_0 \le \cdots \le \sigma_{k-1}
 \le t$. -/
+@[expose]
 def simplexIntegral {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] :
     ℕ → ℝ → ((ℕ → ℝ) → E) → E
   | 0, _, g => g (fun _ ↦ 0)
@@ -278,6 +278,7 @@ theorem simplexIntegral_const_zero {E : Type*} [NormedAddCommGroup E] [NormedSpa
   | succ k ih => simp [ih]
 
 /-- The `k`-th Volterra series term $V_k(t; u)$ (with $V_0(t; u) = S(t) x_0$). -/
+@[expose]
 def volterraTerm (S : TauCeti.Semigroups.StronglyContinuousSemigroup H) (B : H →L[ℝ] H)
     (x₀ : H) (u : ℝ → ℝ) (k : ℕ) (t : ℝ) : H :=
   simplexIntegral k t fun σ ↦ (∏ i ∈ Finset.range k, u (σ i)) • volterraKernel S B x₀ k t σ
@@ -958,6 +959,7 @@ theorem norm_volterraTerm_le_pow {S : TauCeti.Semigroups.StronglyContinuousSemig
     (div_le_self (by positivity) (Nat.one_le_cast.mpr (Nat.factorial_pos k)))
 
 /-- The Volterra series trajectory $x(t) = \sum_{k=0}^\infty V_k(t; u)$. -/
+@[expose]
 def volterraTrajectory (S : TauCeti.Semigroups.StronglyContinuousSemigroup H) (B : H →L[ℝ] H)
     (x₀ : H) (u : ℝ → ℝ) (t : ℝ) : H :=
   ∑' k : ℕ, volterraTerm S B x₀ u k t

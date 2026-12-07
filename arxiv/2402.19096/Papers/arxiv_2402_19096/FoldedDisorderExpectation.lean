@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jonathon Riddell, Curt von Keyserlingk,
    Tomaž Prosen, Bruno Bertini, "Structural Stability Hypothesis of Dual Unitary Quantum Chaos",
-   arXiv:2402.19096 (v1), https://arxiv.org/abs/2402.19096, DOI:
+   arXiv:2402.19096 (v2), https://arxiv.org/abs/2402.19096, DOI:
    https://doi.org/10.1103/PhysRevResearch.6.033226. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -38,7 +38,7 @@ Connects the inhomogeneous chain of disorder-averaged SFF transfer matrices
   to `Measure.pi` / `μ^4` integrals of `tr(B_{n,0}^t)` and `tr(B_{n,\tau}^t)`.
 
 ## Source correspondence
-- `arxiv_draft_1.tex` (`arXiv:2402.19096v1`), Sec. 5
+- `arxiv_draft_1.tex` (`arXiv:2402.19096v2`), Sec. 5
   (`sec:discussion`, Eqs. `eq:appn2`, `eq:expansionterm`, `eq:TtoB`, lines 1198–1438).
 -/
 

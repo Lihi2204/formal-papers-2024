@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hoang Phuc Hau Luu, Hanlin Yu, Bernardo
    Williams, Petrus Mikkola, Marcelo Hartmann, Kai Puolamäki, Arto Klami,
-   "Non-geodesically-convex optimization in the Wasserstein space", arXiv:2406.00502v1,
+   "Non-geodesically-convex optimization in the Wasserstein space", arXiv:2406.00502v3,
    https://arxiv.org/abs/2406.00502. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ import TauCeti.MeasureTheory.OptimalTransport.Existence.Basic
 # Sampling Models: Gaussian Mixtures, Relaxed vMF Potentials, and 2D Joint DC Witness
 
 This module formalizes the difference-of-convex (DC) target potentials for sampling on
-$\mathcal{P}_2(\mathbb{R}^d)$ studied in `arXiv:2406.00502v1` — isotropic Gaussian mixtures and
+$\mathcal{P}_2(\mathbb{R}^d)$ studied in `arXiv:2406.00502v3` — isotropic Gaussian mixtures and
 distance-to-set relaxed von Mises–Fisher (vMF) distributions — together with an intended-domain 2D
 joint non-vacuity witness on $\mathcal{P}_2(\mathbb{R}^2)$ simultaneously satisfying all standing
 structural, smoothness, measurable-selector, Wasserstein Łojasiewicz, and semi Forward-Backward
@@ -60,7 +60,7 @@ Euler hypotheses.
 
 ## Source correspondence
 
-* `arXiv:2406.00502v1` (`plain.tex`, Section 3, Section 4, and Appendix C): `\label{assum_main}`,
+* `arXiv:2406.00502v3` (`plain.tex`, Section 3, Section 4, and Appendix C): `\label{assum_main}`,
   `\label{assump:measurable}`, `\label{assmption:HHessian}`, `\label{assump:lojaciewicz}`,
   `\label{appx:numillustration}`, `\label{eq:distosetprior}`.
 

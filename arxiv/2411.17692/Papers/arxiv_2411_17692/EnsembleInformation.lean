@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xinhao Fan, Shreesh P Mysore, "Quantifying
    information stored in synaptic connections rather than in firing activities of neural
-   networks", arXiv:2411.17692 (v1), https://arxiv.org/abs/2411.17692v1. Original paper copyright
+   networks", arXiv:2411.17692 (v2), https://arxiv.org/abs/2411.17692v2. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import TauCeti.Probability.Distributions.MultivariateLogNormal.Moments
 
 Pairwise and multi-synapse Fenton–Wilkinson moment matching, exact conditional-shift mutual
 information, analytical ensemble mutual-information formulas, context invariance, and bijective
-stimulus invariance under standard Lean axioms (`arXiv:2411.17692v1`, Sections 2.2–2.3, 4.5, 5.2).
+stimulus invariance under standard Lean axioms (`arXiv:2411.17692v2`, Sections 2.2–2.3, 4.5, 5.2).
 
 Source discrepancies: `errata_fwEnsembleCov_not_posSemidef` witnesses non-PSD `fwEnsembleCov`
 (`manuscript.tex:208–236`); `prop_2_1_fwEnsembleCov`, `prop_2_2_fwMutualInfoPair`, and

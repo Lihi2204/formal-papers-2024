@@ -10,11 +10,11 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2404_17250.Defs
 public import Mathlib.NumberTheory.DirichletCharacter.Basic
 public import Mathlib.NumberTheory.LSeries.DirichletContinuation
 public import TauCeti.NumberTheory.ArithmeticDirichletSeries.Perron.Basic
 
+import Papers.arxiv_2404_17250.Defs
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.NumberTheory.LSeries.RiemannZeta
 import PaperLib.NumberTheory.LFunctions.DirichletLogDeriv
@@ -39,7 +39,7 @@ $1$-Line* (`arXiv:2404.17250v1`).
 
 ## Source correspondence
 
-- `PNMLB.tex` (`arXiv:2404.17250v1`), Section 2, equation `\eqref{Perron}` (lines 255–265).
+- `PNMLB.tex` (`arXiv:2404.17250v1`), Section 2, Eq. (2.1) (lines 264–267).
 
 ## Formalization Notes
 

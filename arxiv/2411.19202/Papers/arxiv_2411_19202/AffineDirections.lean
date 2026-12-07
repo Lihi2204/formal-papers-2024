@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 # Affine Plane Directions, Projection Functions, and the Kiss–Somlai Construction
 
 This module formalizes Section 1 (`\section{Introduction}`) of Sam Adriaensen and Zsuzsa Weiner,
-"Points below a parabola in affine planes of prime order" (`arXiv:2411.19202v1`).
+"Points below a parabola in affine planes of prime order" (`arXiv:2411.19202v2`).
 
 ## Main declarations
 

@@ -1,10 +1,12 @@
-# Fertility Numbers of Consecutive $S_3$ Pattern-Avoiding Stack-Sorting Maps (`arXiv:2408.05378v1`)
+# Fertility Numbers of Consecutive $S_3$ Pattern-Avoiding Stack-Sorting Maps (`arXiv:2408.05378v2`)
 
-Lean 4 formalization of Jurgis Kemeklis, *Fertility Numbers of Consecutive $S_3$ Pattern-Avoiding Stack-Sorting maps*, `arXiv:2408.05378v1` (2024).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Jurgis Kemeklis, *Fertility Numbers of Consecutive $S_3$ Pattern-Avoiding Stack-Sorting maps*, `arXiv:2408.05378v2` (2024).
 
 ## Scope
 
-- **Proved results (Sections 1–3)**: Every definition, concrete trace example, figure, summary-table entry, lemma, corollary, and theorem of `arXiv:2408.05378v1` — Lemmas 3.1–3.4, Theorem 3.5, Corollary 3.6, Theorems 3.7–3.10, the four small fertility witnesses ($f \in \{1, 2, 3, 4\}$), and the main theorem (Theorem 1.1) — is proved in `namespace Papers.arxiv_2408_05378` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero external megatheorems. Repaired compiled statement/diagram discrepancies (Figure 3's swapped $k > i$ vs. $k < i$ branch counts and omitted $l < j$ branch, Theorem 3.9's $\tau \in S_n$ / prefix proof note, and Theorem 3.8's illustrative preimage display typo) are documented with compiling counterexamples in `## Formalization Notes`.
+- **Proved results (Sections 1–3)**: Every definition, concrete trace example, figure, summary-table entry, lemma, corollary, and theorem of `arXiv:2408.05378v2` — Lemmas 3.1–3.4, Theorem 3.5, Corollary 3.6, Theorems 3.7–3.10, the four small fertility witnesses ($f \in \{1, 2, 3, 4\}$), and the main theorem (Theorem 1.1) — is proved in `namespace Papers.arxiv_2408_05378` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero external megatheorems. Repaired compiled statement/diagram discrepancies (Figure 3's swapped $k > i$ vs. $k < i$ branch counts and omitted $l < j$ branch, Theorem 3.9's $\tau \in S_n$ / prefix proof note, and Theorem 3.8's illustrative preimage display typo) are documented with compiling counterexamples in `## Formalization Notes`.
 - **Open conjecture (Section 4)**: Conjecture 4.1 (`future_directions.tex:3-5`), asserting that $\{1, \dots, 2^{n-3}\}$ lies in the fertility set of $\mathrm{SC}_\sigma$ on $S_n$ for $\sigma \in \{213, 231\}$ and $n \ge 3$, is an open conjecture defined as a `Prop` predicate `PatternPerm.KemeklisFertilityConjecture` in `PaperLib.Combinatorics.PermutationPattern.ConsecutiveStackSort`. In `Papers.arxiv_2408_05378.MainTheorem`, we prove equivalence with the set-inclusion formulation (`kemeklisFertilityConjecture_iff_subset`), conditional deduction from `(hK : PatternPerm.KemeklisFertilityConjecture)` (`conjecture4_1_interval_subset`), reduction to $\sigma = 213$ via complement symmetry (`kemeklisFertilityConjecture_iff_perm213`), unconditional verification for $n \in \{3, 4, 5\}$ (`conjecture4_1_verified_up_to_five`, `conjecture4_1_ssubset_up_to_five`), and sharpness of the upper endpoint $2^{n-3}$ at $n = 4$ (`conjecture4_1_upper_bound_sharp_fin4`) under standard Lean axioms.
 
 ## Module Map
@@ -87,7 +89,7 @@ $\mathrm{SC}_{213}(52413) = 21345$ matches `fig1_sc213_52413_example`.)*
 - **Title**: *Fertility Numbers of Consecutive $S_3$ Pattern-Avoiding Stack-Sorting maps*
 - **Author(s)**: Jurgis Kemeklis
 - **Copyright**: Copyright © 2024 Jurgis Kemeklis (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2408.05378 (`arXiv:2408.05378v1`); arXiv math.CO (2024)
+- **Source**: https://arxiv.org/abs/2408.05378 (`arXiv:2408.05378v2`); arXiv math.CO (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

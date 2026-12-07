@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Valery V. Ryzhikov,
 "Around Krygin-Atkinson, Shneiberg theorems, the recurrence with zero integrals",
-arXiv:2411.13486 (v1), https://arxiv.org/abs/2411.13486.
+arXiv:2411.13486 (v2), https://arxiv.org/abs/2411.13486.
 Original paper copyright (c) 2024 Valery V. Ryzhikov, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -25,7 +25,7 @@ transformation $P : A \simeq A$ and a positive integrable roof function $r : A \
 without imposing any uniform positive lower bound on $r$, together with the $L^2$ / planar
 Euclidean phase space carrier `SpecialPhaseL2` used in Section 2 of
 Ryzhikov
-(`arXiv:2411.13486v1`).
+(`arXiv:2411.13486v2`).
 
 1. **Two-sided $\mathbb{Z}$-Birkhoff sums and the non-exploding base locus**:
    - `zBirkhoffSum`: two-sided $\mathbb{Z}$-cocycle extending
@@ -105,7 +105,7 @@ Ryzhikov
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2411.13486v1`), Section 2
+Corresponds to `main.tex` (`arXiv:2411.13486v2`), Section 2
 (`lines 91–95`; Russian text `lines 299–303`):
 - Under-graph special flow phase space over a measurable base $A$ (in particular $A \subseteq
   \mathbb{R}$) with roof $r : A \to \mathbb{R}_+$ and gluing $(a, r(a)) \sim (P(a), 0)$:

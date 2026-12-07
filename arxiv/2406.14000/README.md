@@ -1,13 +1,15 @@
 # Ruderman & Efimov (2025): Non-Overshooting Continuous Sliding Mode Control
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory from Michael Ruderman and Denis Efimov,
 *"Non-overshooting continuous in convergence sliding mode control of second-order systems"*
-(`arXiv:2406.14000v1`), verified under standard Lean axioms (`propext`, `Classical.choice`,
+(`arXiv:2406.14000v3`), verified under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
 
 ## Formalization Notes
 
-1. **Remark 6 (Section 3.3, `LAST_version_for_Arxiv.tex` lines 625–631, `arXiv:2406.14000v1`): Quadrant index of the invariant cone**
+1. **Remark 6 (Section 3.3, `LAST_version_for_Arxiv.tex` lines 625–631, `arXiv:2406.14000v3`): Quadrant index of the invariant cone**
    - **Note**: Line 630 states that the closed-loop system (Eq. (3)) *"admits an invariant cone in the second and third quadrants"* (`"in the second and third quadrants"`). However, lines 550–551 explicitly prove that trajectories enter the **second or fourth quadrants** ($\zeta(t) = x_2(t)/x_1(t) < 0$), matching both Figure 1 and the invariant set $\{x \in \mathbb{X} : x_1 x_2 < 0,\; \theta \le z(x) \le 2(D+\gamma)\} \cup \{0\}$. In the third quadrant ($x_1 < 0, x_2 < 0$), trajectories have $\dot x_1 = x_2 < 0$ and $\dot x_2 = \gamma + x_2^2/|x_1| + d(t) \ge \gamma - D > 0$, so $x_2$ increases strictly until crossing into the second quadrant ($x_1 < 0, x_2 > 0$).
    - **Lean counterexample**: `Papers.arxiv_2406_14000.third_quadrant_cone_counterexample` in [`FiniteTimeControl.lean`](Papers/arxiv_2406_14000/FiniteTimeControl.lean) constructs the concrete third-quadrant initial state $x_0 = (-1, -2)$ for $D = 1$, $\gamma = 3$ (satisfying Eq. (5), $\gamma > D^{3/2} + D + \frac{1}{2}$: $1^{3/2} + 1 + 1/2 = 2.5 < 3$), $d \equiv 0$, and $\theta = 2 \in (0, 2(\gamma - D)]$ with $z(x_0) = 4 \in [\theta, 2(D + \gamma)] = [2, 8]$, and proves that the closed-loop solution reaches a time $t > 0$ with $x(t) \neq 0$, $x_1(t) < 0$, $x_2(t) = 0$, and $z(x(t)) = 0 < \theta$, exiting both the third quadrant and the $z \ge \theta$ cone before reaching the origin.
    - **Formalized statement**: `Papers.arxiv_2406_14000.invariantConeQ2Q4_forwardInvariant` and `Papers.arxiv_2406_14000.invariantConeQ2Q4_attractive` in [`FiniteTimeControl.lean`](Papers/arxiv_2406_14000/FiniteTimeControl.lean) formalize the repaired invariant cone `invariantConeQ2Q4 γ D θ` in the **second and fourth quadrants** ($\{x \in \mathbb{X} : x_1 x_2 < 0 \land \theta \le z(x) \le 2(D + \gamma)\} \cup \{0\}$), proving forward invariance for $0 \le D < \gamma$ and $\theta \le 2(\gamma - D)$ and both finite-time and pre-origin attractivity on $[t_2, T_{\mathrm{traj}}(x))$ for $0 < \theta < 2(\gamma - D)$ under Eq. (5) ($\gamma > D^{3/2} + D + \frac{1}{2}$).
@@ -17,7 +19,7 @@ Lean 4 formalization of the mathematical theory from Michael Ruderman and Denis 
 - **Title**: *Non-overshooting continuous in convergence sliding mode control of second-order systems*
 - **Author(s)**: Michael Ruderman, Denis Efimov
 - **Copyright**: Copyright © 2025 Michael Ruderman, Denis Efimov (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2406.14000 (`arXiv:2406.14000v1`); arXiv math.OC (2025)
+- **Source**: https://arxiv.org/abs/2406.14000 (`arXiv:2406.14000v3`); arXiv math.OC (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

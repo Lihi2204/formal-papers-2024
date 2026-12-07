@@ -43,6 +43,8 @@ open scoped NNReal
 
 namespace Papers.arxiv_2412_04824
 
+open scoped resolutionCoeff
+
 universe u
 
 section ResolutionAssembly

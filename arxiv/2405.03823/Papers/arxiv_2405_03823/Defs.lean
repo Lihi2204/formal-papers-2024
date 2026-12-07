@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniele Lotito, Miriam Aquaro, Chiara
    Marullo, "Learning in Associative Networks through Pavlovian Dynamics", arXiv:2405.03823
-   (v1), https://arxiv.org/abs/2405.03823. Original paper copyright (c) 2024 the author(s),
+   (v3), https://arxiv.org/abs/2405.03823. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -22,7 +22,7 @@ public import TauCeti.Analysis.Matrix.Sqrt
 Core mathematical objects and operators for the statistical mechanics, continuous and discrete
 Pavlovian learning dynamics, Hebbian kernels, dreaming prescription, and retrieval observables in
 Lotito–Aquaro–Marullo, *Learning in Associative Networks through Pavlovian Dynamics*
-(`arXiv:2405.03823v1`), built on `ProbabilityTheory.isingSpin`, `isingHamiltonian`,
+(`arXiv:2405.03823v3`), built on `ProbabilityTheory.isingSpin`, `isingHamiltonian`,
 `latticeGibbsMeasure`, `Matrix.frobeniusNormedAddCommGroup`, `CFC.sqrt`, and `Real.tanh`.
 
 ## Main declarations
@@ -47,7 +47,7 @@ Lotito–Aquaro–Marullo, *Learning in Associative Networks through Pavlovian D
   Hebbian kernels and Mattis magnetization.
 
 ## Source correspondence
-In `Arxiv-NEURCOMP-D-24-00105-Source.tex` (`arXiv:2405.03823v1`):
+In `Arxiv-NEURCOMP-D-24-00105-Source.tex` (`arXiv:2405.03823v3`):
 - Sec. 2 (Eqs. (1)–(5), (9)–(10)): Hamiltonian, Rademacher couplings, partition functions, ODEs.
 - Sec. 3 (Eqs. (12), (16)–(17), (24), (32)): discrete updates, Hebbian kernels, fluctuation matrix,
   normalized Frobenius norm.
@@ -56,7 +56,7 @@ In `Arxiv-NEURCOMP-D-24-00105-Source.tex` (`arXiv:2405.03823v1`):
 - Sec. 5 (Eqs. (38)–(42)): multi-family and power-law kernels, Mattis magnetization.
 - App. A and App. B: master-equation kernel and quenched source-augmented partition function.
 
-Localized formula and index discrepancies in `arXiv:2405.03823v1` (lines 316, 503, 669/686, and
+Localized formula and index discrepancies in `arXiv:2405.03823v3` (lines 316, 503, 669/686, and
 775/788/811/817) together with their formal counterexamples and repairs are documented in
 `README.md#formalization-notes` and proved in the downstream modules.
 -/

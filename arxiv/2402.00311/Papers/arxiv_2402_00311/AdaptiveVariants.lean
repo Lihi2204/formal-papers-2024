@@ -46,9 +46,8 @@ Unless prefixed by a root namespace, declarations live in namespace `Papers.arxi
 
 ## Source correspondence
 
-- `Algm_Conv.tex`: Algorithm 2 (`\label{algm:pdhg_sdp_pdb}`, lines 94–116), Algorithm 3
-  (`\label{algm:pdhg_sdp_aa}`, lines 118–140), Algorithm 4 (`\label{algm:pdhg_sdp_line_search}`,
-  lines 142–159), and Theorem 2.2 (`\label{theorem_pdhg4sdp_balancing}`, lines 161–164).
+- `Algm_Conv.tex`: Algorithm 2 (B-PDR, lines 94–116), Algorithm 3
+  (A-LV, lines 118–140), Algorithm 4 (LS, lines 142–159), and Theorem 2.2 (lines 161–164).
 - `Appendix.tex`: Proof of Theorem 2.2 (lines 218–238).
 
 ## Formalization Notes

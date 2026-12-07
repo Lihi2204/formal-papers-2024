@@ -86,10 +86,10 @@ pre-meadows, pre-meadows with absorbent element `abf`, and common meadows:
   `PreMeadow.intModRatRealZeroMulOrderIso`,
   `PreMeadow.unitIndices_intModRatRealSystem_three`,
   `PreMeadow.not_isCommonMeadow_intModRatRealSystem`.
-- Theorem 2.4 (`\label{T:DirectedLattice}`, `lines 267–277`): realized in general by
+- Theorem 2.4 (`lines 267–277`): realized in general by
   `DirectedRingLattice.isCommonMeadow_iff`, `DirectedRingLattice.commonMeadowOfGreatest`, and
   `DirectedRingLattice.zeroMulOrderIso`.
-- Corollary 2.5 (`\label{P:VerticesAreFields}`, `lines 305–307`): realized in general by
+- Corollary 2.5 (`lines 305–307`): realized in general by
   `CommonMeadow.ofIsFieldFiber`, `PreMeadowWithA.isCommonMeadow_of_isField_fiber`,
   `DirectedRingLattice.commonMeadowOfFields`, and `DirectedRingLattice.isCommonMeadow_of_isField`.
 - Example 2.6 (`lines 309–347`, infinite finite-field divisibility common meadow indexed by
@@ -99,7 +99,7 @@ pre-meadows, pre-meadows with absorbent element `abf`, and common meadows:
   `PreMeadow.instCommonMeadowFiniteFieldSystem`, `PreMeadow.isCommonMeadow_finiteFieldSystem`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Polynomial
 
@@ -133,7 +133,7 @@ instance instFintype : Fintype FourElemExample where
 
 /-- Addition on `FourElemExample`, where `{zero, one}` adds like `𝔽₂`, `x` absorbs `{zero, one, x}`,
 and `abf` absorbs all elements. -/
-def add : FourElemExample → FourElemExample → FourElemExample
+@[expose] def add : FourElemExample → FourElemExample → FourElemExample
   | .zero, .zero => .zero
   | .zero, .one => .one
   | .zero, .x => .x
@@ -150,7 +150,7 @@ def add : FourElemExample → FourElemExample → FourElemExample
 
 /-- Multiplication on `FourElemExample`, where `{zero, one}` multiplies like `𝔽₂`, `x` absorbs
 `{zero, one, x}`, and `abf` absorbs all elements. -/
-def mul : FourElemExample → FourElemExample → FourElemExample
+@[expose] def mul : FourElemExample → FourElemExample → FourElemExample
   | .zero, .zero => .zero
   | .zero, .one => .zero
   | .zero, .x => .x
@@ -288,7 +288,7 @@ instance instFintype : Fintype FiveElemMeadow where
   complete a := by cases a <;> decide
 
 /-- Addition Cayley table on `FiveElemMeadow`. -/
-def add : FiveElemMeadow → FiveElemMeadow → FiveElemMeadow
+@[expose] def add : FiveElemMeadow → FiveElemMeadow → FiveElemMeadow
   | .zero, .zero => .zero
   | .zero, .one => .one
   | .zero, .x => .x
@@ -312,7 +312,7 @@ def add : FiveElemMeadow → FiveElemMeadow → FiveElemMeadow
   | .abf, _ => .abf
 
 /-- Multiplication Cayley table on `FiveElemMeadow`. -/
-def mul : FiveElemMeadow → FiveElemMeadow → FiveElemMeadow
+@[expose] def mul : FiveElemMeadow → FiveElemMeadow → FiveElemMeadow
   | .zero, .zero => .zero
   | .zero, .one => .zero
   | .zero, .x => .x
@@ -336,7 +336,7 @@ def mul : FiveElemMeadow → FiveElemMeadow → FiveElemMeadow
   | .abf, _ => .abf
 
 /-- Total inversion on `FiveElemMeadow`: `1⁻¹ = 1`, `y⁻¹ = y`, and `0⁻¹ = x⁻¹ = abf⁻¹ = abf`. -/
-def inv : FiveElemMeadow → FiveElemMeadow
+@[expose] def inv : FiveElemMeadow → FiveElemMeadow
   | .one => .one
   | .y => .y
   | .zero | .x | .abf => .abf
@@ -475,7 +475,7 @@ instance instFintype : Fintype FiveNodeLattice where
   complete a := by cases a <;> decide
 
 /-- Partial order relation on `FiveNodeLattice`: `v4 < v1 < v0` and `v4 < v3 < v2 < v0`. -/
-def le : FiveNodeLattice → FiveNodeLattice → Prop
+@[expose] def le : FiveNodeLattice → FiveNodeLattice → Prop
   | .v4, _ => True
   | _, .v0 => True
   | .v1, .v1 => True
@@ -488,7 +488,7 @@ def le : FiveNodeLattice → FiveNodeLattice → Prop
   | .v3, .v1 | .v3, .v4 => False
 
 /-- Binary join (`⊔`) on `FiveNodeLattice`. -/
-def sup : FiveNodeLattice → FiveNodeLattice → FiveNodeLattice
+@[expose] def sup : FiveNodeLattice → FiveNodeLattice → FiveNodeLattice
   | .v4, b => b
   | a, .v4 => a
   | .v0, _ => .v0
@@ -499,7 +499,7 @@ def sup : FiveNodeLattice → FiveNodeLattice → FiveNodeLattice
   | .v3, .v3 => .v3
 
 /-- Binary meet (`⊓`) on `FiveNodeLattice`. -/
-def inf : FiveNodeLattice → FiveNodeLattice → FiveNodeLattice
+@[expose] def inf : FiveNodeLattice → FiveNodeLattice → FiveNodeLattice
   | .v0, b => b
   | a, .v0 => a
   | .v4, _ => .v4
@@ -569,7 +569,7 @@ theorem v4_le_v0 : FiveNodeLattice.v4 ≤ .v0 := trivial
 end FiveNodeLattice
 
 /-- Unique unital ring homomorphism from any semiring `R` to the one-element ring `PUnit`. -/
-def ringHomPUnit (R : Type*) [Semiring R] : R →+* PUnit.{1} where
+@[expose] def ringHomPUnit (R : Type*) [Semiring R] : R →+* PUnit.{1} where
   toFun _ := PUnit.unit
   map_one' := rfl
   map_mul' _ _ := rfl
@@ -582,7 +582,7 @@ def ringHomPUnit (R : Type*) [Semiring R] : R →+* PUnit.{1} where
 /-- Directed lattice of unital commutative rings over `FiveNodeLattice` assigning `ℤ` to `.v0`,
 `ZMod 2` to `.v1`, `ℚ` to `.v2`, `ℝ` to `.v3`, and `PUnit` to `.v4`, linked by `Int.castRingHom`
 and `Rat.castHom`. -/
-noncomputable def intModRatRealSystem : DirectedRingLattice FiveNodeLattice where
+@[expose] noncomputable def intModRatRealSystem : DirectedRingLattice FiveNodeLattice where
   ring
     | .v0 => ℤ
     | .v1 => ZMod 2
@@ -656,7 +656,7 @@ theorem intModRatRealSystem_hom_v3_v2_comp_v2_v0 :
 
 /-- Order isomorphism identifying the zero-multiple lattice of `intModRatRealSystem.Meadow` with
 `FiveNodeLattice`. -/
-noncomputable def intModRatRealZeroMulOrderIso :
+@[expose] noncomputable def intModRatRealZeroMulOrderIso :
     PreMeadow.ZeroMul intModRatRealSystem.Meadow ≃o FiveNodeLattice :=
   intModRatRealSystem.zeroMulOrderIso
 
@@ -734,19 +734,19 @@ inductive DivisibilityLattice : Type
 namespace DivisibilityLattice
 
 /-- Partial order on `DivisibilityLattice`: `bot` is minimum, and `pos n ≤ pos m ↔ m ∣ n`. -/
-def le : DivisibilityLattice → DivisibilityLattice → Prop
+@[expose] def le : DivisibilityLattice → DivisibilityLattice → Prop
   | .bot, _ => True
   | .pos _, .bot => False
   | .pos n, .pos m => m ∣ n
 
 /-- Binary join (`⊔`) on `DivisibilityLattice`, given on positive nodes by `PNat.gcd`. -/
-def sup : DivisibilityLattice → DivisibilityLattice → DivisibilityLattice
+@[expose] def sup : DivisibilityLattice → DivisibilityLattice → DivisibilityLattice
   | .bot, b => b
   | a, .bot => a
   | .pos m, .pos n => .pos (PNat.gcd m n)
 
 /-- Binary meet (`⊓`) on `DivisibilityLattice`, given on positive nodes by `PNat.lcm`. -/
-def inf : DivisibilityLattice → DivisibilityLattice → DivisibilityLattice
+@[expose] def inf : DivisibilityLattice → DivisibilityLattice → DivisibilityLattice
   | .bot, _ => .bot
   | _, .bot => .bot
   | .pos m, .pos n => .pos (PNat.lcm m n)
@@ -830,7 +830,7 @@ end DivisibilityLattice
 /-- Canonical finite subfield `𝔽_{p^n}` (`n : ℕ+`) inside `AlgebraicClosure (ZMod p)` for a prime
 `p`, defined as the fixed locus `{x | x ^ p ^ (n : ℕ) = x}` of the `n`-fold Frobenius
 endomorphism. -/
-noncomputable def finiteFieldSubfield (p : ℕ) [Fact p.Prime] (n : ℕ+) :
+@[expose] noncomputable def finiteFieldSubfield (p : ℕ) [Fact p.Prime] (n : ℕ+) :
     Subfield (AlgebraicClosure (ZMod p)) :=
   RingHom.eqLocusField
     (iterateFrobenius (AlgebraicClosure (ZMod p)) p (n : ℕ))
@@ -917,7 +917,7 @@ theorem finiteFieldSubfield_mono (p : ℕ) [Fact p.Prime] {m n : ℕ+} (h : m �
 /-- Coherent directed lattice of finite fields `(𝔽_{p^n})_{n ∈ ℕ+}` with bottom singleton ring
 `PUnit` over `DivisibilityLattice`, using `Subfield.inclusion` inside `AlgebraicClosure (ZMod p)`
 so that functoriality holds definitionally. -/
-noncomputable def finiteFieldSystem (p : ℕ) [Fact p.Prime] :
+@[expose] noncomputable def finiteFieldSystem (p : ℕ) [Fact p.Prime] :
     DirectedRingLattice DivisibilityLattice where
   ring
     | .bot => PUnit.{1}

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rajarshi Saha, Naomi Sagan, Varun
    Srivastava, Andrea J. Goldsmith, Mert Pilanci, "Compressing Large Language Models using Low
-   Rank and Low Precision Decomposition", arXiv:2405.18886 (v1),
+   Rank and Low Precision Decomposition", arXiv:2405.18886 (v2),
    https://arxiv.org/abs/2405.18886. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import TauCeti.Analysis.Matrix.Eigenvalues.OperatorNorm
 
 Formalizes Appendix F.1 (`main.tex:2154-2208`) of Rajarshi Saha, Naomi Sagan, Varun Srivastava,
 Andrea J. Goldsmith, and Mert Pilanci, *"Compressing Large Language Models using Low Rank and Low
-Precision Decomposition"* (`arXiv:2405.18886v1`), together with the trace, Frobenius-norm, and Gram
+Precision Decomposition"* (`arXiv:2405.18886v2`), together with the trace, Frobenius-norm, and Gram
 eigenvalue consequences invoked in Appendix C:
 
 1. **Sub-Gaussian matrix spectral norm & bounded-entry remark**
@@ -82,23 +82,23 @@ eigenvalue consequences invoked in Appendix C:
 
 ## Source correspondence
 
-* `arXiv:2405.18886v1`, `main.tex:2154-2170`:
+* `arXiv:2405.18886v2`, `main.tex:2154-2170`:
   `subgaussianNorm_le_div_log_two`, `spectral_norm_subgaussian_matrix_tail`,
   `spectral_norm_subgaussian_matrix_prob_ge`, `exists_const_spectral_norm_subgaussian_matrix`,
   `spectral_norm_bounded_subgaussian_matrix_tail`,
   `spectral_norm_bounded_subgaussian_matrix_prob_ge`.
-* `arXiv:2405.18886v1`, `main.tex:2171-2192`:
+* `arXiv:2405.18886v2`, `main.tex:2171-2192`:
   `posSemidef_unitUpper_ldl_iff`, `diag_unitUpper_ldl_eq`,
   `ldl_diag_le_max_eigenvalue`, `ldl_sup_diag_le_max_eigenvalue`.
-* `arXiv:2405.18886v1`, `main.tex:2194-2202`:
+* `arXiv:2405.18886v2`, `main.tex:2194-2202`:
   `loewner_order_matrix_product`, `trace_mul_posSemidef_le_opNorm_mul_trace`,
   `frobeniusNorm_mul_sq_le_opNorm_sq_mul_frobeniusNorm_sq`.
-* `arXiv:2405.18886v1`, `main.tex:2204-2208`:
+* `arXiv:2405.18886v2`, `main.tex:2204-2208`:
   `singularValues_add_ge_sub_opNorm`, `minSingularValue_add_ge`, `minSingularValue_sub_ge`.
 
 ## Formalization Notes
 
-* In `\label{lem:upper_bound_LDL_decomposition_eigenvalue}` (`arXiv:2405.18886v1`,
+* In `\label{lem:upper_bound_LDL_decomposition_eigenvalue}` (`arXiv:2405.18886v2`,
   `main.tex:2171-2192`), throughout the paper $H = \frac{1}{m} X^\top X$ is positive semidefinite,
   which ensures $D_{ii} \ge 0$ in the exact identity
   $e_j^\top H e_j = D_{jj} + \sum_{i > j} D_{ii} M_{ji}^2$ (written without the $D_{ii}$ factor on

@@ -1,5 +1,7 @@
 # Bicomplex Mittag-Leffler Distribution (`arXiv:2411.13589`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record mathematical domain clarifications required to formalize the compiled results of Dharmendra Kumar Singh and Chinmay Sharma, *Bicomplex Mittag-Leffler Distribution* (`Sintu_1980_23123_12.tex`, `arXiv:2411.13589v1`, compiled lines 1–484) in Lean 4 under standard Lean axioms. All counterexamples below are proved as compiling Lean theorems in `Papers/arxiv_2411_13589/Errata.lean`.

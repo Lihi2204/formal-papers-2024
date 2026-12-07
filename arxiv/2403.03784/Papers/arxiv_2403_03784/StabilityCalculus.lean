@@ -42,7 +42,7 @@ $-\Delta^N_{p(\cdot)} u = g - u$:
 
 ## Source correspondence
 
-* Section 4 stability step (`\label{vvv}`, `main.tex` L1604–1606) of `arXiv:2403.03784v1`.
+* Section 4 stability step (eq. (4.4), `main.tex` L1604–1606) of `arXiv:2403.03784v1`.
 
 ## Formalization notes
 
@@ -66,9 +66,9 @@ lemma isClassicalRegNormalizedPLaplaceSolution_neg {n : ℕ}
     IsClassicalRegNormalizedPLaplaceSolution Ω p (-g) ε (-v) := by
   rw [isClassicalRegNormalizedPLaplaceSolution_iff] at hv ⊢
   refine ⟨hv.1.neg, fun y hy ↦ ?_⟩
-  have hgrad : ∇ (-v) y = -∇ v y := by simp [gradient, fderiv_neg]
+  have hgrad : ∇ (-v) y = -∇ v y := TauCeti.gradient_neg
   have hhess : TauCeti.hessianOperator (-v) y = -TauCeti.hessianOperator v y := by
-    have hfun : ∇ (-v) = -∇ v := funext fun t ↦ by simp [gradient, fderiv_neg]
+    have hfun : ∇ (-v) = -∇ v := funext fun _ ↦ TauCeti.gradient_neg
     rw [← TauCeti.fderiv_gradient, ← TauCeti.fderiv_gradient, hfun, fderiv_neg]
   rw [hgrad, hhess, regNormalizedPLaplaceOp_neg]
   have hpde := hv.2 y hy
@@ -470,7 +470,7 @@ lemma inner_gradient_sub_le_of_hessian_le {n : ℕ}
     (hy₁ : y₁ ∈ closedBall x₀ (r / 2)) (hy₂ : y₂ ∈ closedBall x₀ (r / 2)) :
     ⟪∇ Φ y₂ - ∇ Φ y₁, y₂ - y₁⟫_ℝ ≤ c * ‖y₂ - y₁‖ ^ 2 := by
   have hneg := inner_gradient_sub_ge_of_hessian_ge hr hΦ.neg (c := -c) (fun y hy v ↦ by
-    have hgrad_fun : ∇ (-Φ) = -∇ Φ := funext fun t ↦ by simp [gradient, fderiv_neg]
+    have hgrad_fun : ∇ (-Φ) = -∇ Φ := funext fun _ ↦ TauCeti.gradient_neg
     have hhess_eq : TauCeti.hessianOperator (fun x ↦ -Φ x) y = -TauCeti.hessianOperator Φ y := by
       change TauCeti.hessianOperator (-Φ) y = -TauCeti.hessianOperator Φ y
       rw [← TauCeti.fderiv_gradient, ← TauCeti.fderiv_gradient, hgrad_fun, fderiv_neg]
@@ -478,7 +478,7 @@ lemma inner_gradient_sub_le_of_hessian_le {n : ℕ}
     linarith [hhess y hy v]) hy₁ hy₂
   have hgrad_neg : ∀ y, ∇ (fun x ↦ -Φ x) y = -∇ Φ y := fun y ↦ by
     change ∇ (-Φ) y = -∇ Φ y
-    simp [gradient, fderiv_neg]
+    exact TauCeti.gradient_neg
   rw [hgrad_neg, hgrad_neg] at hneg
   have hsub : -∇ Φ y₂ - -∇ Φ y₁ = -(∇ Φ y₂ - ∇ Φ y₁) := by abel
   rw [hsub, inner_neg_left] at hneg

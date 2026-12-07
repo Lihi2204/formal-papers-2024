@@ -25,7 +25,7 @@ both on an explicit `Fin 3` SPD diagonal system under standard Lean axioms (`pro
 (`theorem1_repaired_from_errata`, `theorem1_repaired_ratio_from_errata`) via Notay's nesting
 conditions $m_0 = 0$ and $m_{k+1} \le m_k + 1$.
 
-## Source correspondence & errata
+## Source correspondence
 
 - `main_parts/preconditioner.tex`:
   - `thm:theorem_1` quantifies over an arbitrary sequence `{m_i}_{i=0,1,...}` without Notay's

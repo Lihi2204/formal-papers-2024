@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antônio H. Ribeiro, Thomas B. Schön, Dave
    Zachariah, Francis Bach, "Efficient Optimization Algorithms for Linear Adversarial Training",
-   arXiv:2410.12677 (v1), https://arxiv.org/abs/2410.12677. Original paper copyright (c) 2025
+   arXiv:2410.12677 (v2), https://arxiv.org/abs/2410.12677. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -32,7 +32,7 @@ import Mathlib.Analysis.InnerProductSpace.ProdL2
 # Classification Reformulation, FGSM Optimality, and Optimization Algorithms
 
 Formalization of Section 3 and Appendix B (Sections B.2 and B.3) of *Efficient Optimization
-Algorithms for Linear Adversarial Training* (`arXiv:2410.12677v1`), covering the smooth
+Algorithms for Linear Adversarial Training* (`arXiv:2410.12677v2`), covering the smooth
 constrained extended formulation for adversarial binary classification, closed-form FGSM
 inner-maximization optimality, and the projected gradient, accelerated projected gradient (FISTA),
 backtracking line search, projected SGD, and projected SAGA algorithms.
@@ -70,7 +70,7 @@ backtracking line search, projected SGD, and projected SAGA algorithms.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2410.12677v1`), Section 3.1
+Corresponds to `main.tex` (`arXiv:2410.12677v2`), Section 3.1
 (`\label{thm:advtrain-classif-closeform}`, `\label{alg:pgd}`), Section 3.3
 (`\label{sec:improvements}`), Section 3.4 (`\label{sec:deep-learning-comparison}`), Appendix B.2
 (`\label{thm:fgsm}`), and Appendix B.3 (`\label{alg:pgd-with-ls}`, `\label{alg:psgd}`,

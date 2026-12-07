@@ -17,7 +17,7 @@ public import Papers.arxiv_2402_06778.ConstrainedProjectedInv
 
 Agent-wise neighborhood equivalence (`isECDQNSequence_iff_agentwise`), Remark 2 unfused
 variant (`IsECDQNUnfusedSequence`), iteration bounds, gradient-tracking mean identities,
-and primal-residual/feasibility recurrences for `arXiv:2402.06778v1`.
+and primal-residual/feasibility recurrences for `arXiv:2402.06778v2`.
 -/
 
 namespace Papers.arxiv_2402_06778

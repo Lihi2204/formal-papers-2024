@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Munther A. Dahleh, Thibaut Horel, M. Umar
    B. Niazi, "Mitigating Information Asymmetry in Two-Stage Contracts with Non-Myopic Agents",
-   arXiv:2406.12648 (v1), https://arxiv.org/abs/2406.12648. Original paper copyright (c) 2024
+   arXiv:2406.12648 (v2), https://arxiv.org/abs/2406.12648. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -59,7 +59,7 @@ an incentive schedule for the second stage without second-stage monitoring.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2406.12648v1`, Section 3.1–3.2):
+- `main.tex` (`arXiv:2406.12648v2`, Section 3.1–3.2):
   Proposition 1, eq. (11), Proposition 2, eq. (12)–(13), and Remark 3.
 
 ## Formalization Notes

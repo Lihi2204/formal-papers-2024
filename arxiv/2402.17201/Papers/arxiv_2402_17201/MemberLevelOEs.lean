@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ahmed S. Alahmed, Guido Cavraro, Andrey
    Bernstein, Lang Tong, "A Decentralized Market Mechanism for Energy Communities under
-   Operating Envelopes", arXiv:2402.17201 (v1), https://arxiv.org/abs/2402.17201v1. Original paper
+   Operating Envelopes", arXiv:2402.17201 (v3), https://arxiv.org/abs/2402.17201v3. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ envelopes `z_i ∈ [z̲_i, z̄_i]`, thresholds `Θ_1(r) ≤ Θ_2(r)`, optimal co
 consumption `d_i^{*,DNEM}`, maximum member surplus `S_i^{*,DNEM}`, and Theorem 2's three-tier
 surplus dominance chain `S_i^{NEM*} ≤ S_i^{*,DNEM} ≤ S_i^{χ*}`, formalizing
 `appendixA/appendixA.tex`, `VoC.tex:65-73`, and
-`appendixB_v2/SurplusLem.tex:1-51` of `arXiv:2402.17201v1`.
+`appendixB_v2/SurplusLem.tex:1-51` of `arXiv:2402.17201v3`.
 
 ## Main declarations
 

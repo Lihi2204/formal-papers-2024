@@ -1,10 +1,12 @@
-# A Pontryagin Perspective on Reinforcement Learning (`arXiv:2405.18100v1`)
+# A Pontryagin Perspective on Reinforcement Learning (`arXiv:2405.18100v3`)
 
-Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`, with no `sorry` or custom axioms) of the mathematical theory in *A Pontryagin Perspective on Reinforcement Learning* (`arXiv:2405.18100v1`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`, with no `sorry` or custom axioms) of the mathematical theory in *A Pontryagin Perspective on Reinforcement Learning* (`arXiv:2405.18100v3`).
 
 ## Formalization Notes
 
-Formalized source: Onno Eberhard, Claire Vernade, and Michael Muehlebach, *A Pontryagin Perspective on Reinforcement Learning*, `arXiv:2405.18100v1` (<https://arxiv.org/abs/2405.18100>).
+Formalized source: Onno Eberhard, Claire Vernade, and Michael Muehlebach, *A Pontryagin Perspective on Reinforcement Learning*, `arXiv:2405.18100v3` (<https://arxiv.org/abs/2405.18100>).
 
 None.
 
@@ -13,14 +15,14 @@ None.
 - **Title**: *A Pontryagin Perspective on Reinforcement Learning*
 - **Author(s)**: Onno Eberhard, Claire Vernade, Michael Muehlebach
 - **Copyright**: Copyright © 2025 Onno Eberhard, Claire Vernade, Michael Muehlebach (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.18100 (`arXiv:2405.18100v1`); arXiv cs.LG (2025)
+- **Source**: https://arxiv.org/abs/2405.18100 (`arXiv:2405.18100v3`); arXiv cs.LG (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This formalization covers all mathematical definitions, structural derivations, and convergence theorems in `main.tex` (`arXiv:2405.18100v1`) under standard Lean axioms:
+This formalization covers all mathematical definitions, structural derivations, and convergence theorems in `main.tex` (`arXiv:2405.18100v3`) under standard Lean axioms:
 
 - **Finite-Horizon Optimal Control & Pontryagin's Principle** (Section 2): forward rollouts $x_{0:T}$, value functions $v_t$, total return $J(u_{0:T-1})$, dynamic programming recursion, exact costates $\lambda_{1:T}$, and the Pontryagin action gradient $\nabla_{u_t} J(u_{0:T-1})$.
 - **State Augmentation & Variational / Backpropagation Derivations** (Section 3.1 `\label{ass:reward}`, Section 3.2 `\label{sec:model-based}`, Appendix A.1 `\label{app:lagrange}`, Appendix A.2 `\label{app:backprop}`): reduction of general running rewards to zero running rewards via state augmentation, trajectory Lagrangian stationarity equivalence, reverse-mode chain-rule derivation of Pontryagin's gradient, and equivalence between model-based planning backpropagation and approximate backward passes along imagined rollouts.

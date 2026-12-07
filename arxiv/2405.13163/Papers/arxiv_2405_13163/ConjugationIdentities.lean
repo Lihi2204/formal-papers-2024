@@ -382,7 +382,8 @@ theorem perrinSpinor_quatConj_sub_cartanConj (n : ℤ) :
 
 /-! ### Theorem 9 (`th-7`) -/
 
-/-- Theorem 9 (a), (c) for Padovan hyperbolic spinors (exact component identities). -/
+/-- Theorem 9 (a), (c) for Padovan hyperbolic spinors (exact component identities, amending
+`+P_{n+5} j` in (a) and `+(P_{n+3} - P_{n+2}) j` in (c)). -/
 theorem padovanSpinor_quatConj_add_mate (n : ℤ) :
     padovanSpinorQuatConjZ R n + mateSpinor (padovanSpinorZ R n) =
       mkSpinor (mkHyp (padovanZ (n + 3) : R) ((padovanZ (n + 2) : R) - padovanZ (n + 3)))
@@ -403,7 +404,8 @@ theorem padovanSpinor_quatConj_sub_mate (n : ℤ) :
   rw [padovanSpinorQuatConjZ_eq, mateSpinor_padovanSpinorZ, mkSpinor_sub, mkHyp_sub, mkHyp_sub]
   exact mkSpinor_ext (mkHyp_ext (by ring) (by ring)) (mkHyp_ext (by ring) (by ring))
 
-/-- Theorem 9 (b), (d) for Perrin hyperbolic spinors (exact component identities). -/
+/-- Theorem 9 (b), (d) for Perrin hyperbolic spinors (exact component identities, amending
+`+R_{n+5} j` in (b) and `+(R_{n+3} - R_{n+2}) j` in (d)). -/
 theorem perrinSpinor_quatConj_add_mate (n : ℤ) :
     perrinSpinorQuatConjZ R n + mateSpinor (perrinSpinorZ R n) =
       mkSpinor (mkHyp (perrinZ (n + 3) : R) ((perrinZ (n + 2) : R) - perrinZ (n + 3)))
@@ -480,7 +482,8 @@ theorem perrinSpinor_conj_sub_cartanConj (n : ℤ) :
 
 /-! ### Theorem 11 (`th-8-2`) -/
 
-/-- Theorem 11 (a), (c) for Padovan hyperbolic spinors. -/
+/-- Theorem 11 (a), (c) for Padovan hyperbolic spinors (amending `-(P_n + P_{n+3}) j` in (a)
+and `P_{n+1} + P_{n+1} j` on `\widetilde{\psi}_n - \check{\psi}_n` in (c)). -/
 theorem padovanSpinor_cartanConj_add_mate (n : ℤ) :
     cartanConjSpinor (padovanSpinorZ R n) + mateSpinor (padovanSpinorZ R n) =
       mkSpinor (mkHyp ((padovanZ (n + 1) : R) - padovanZ (n + 2))
@@ -503,7 +506,8 @@ theorem padovanSpinor_cartanConj_sub_mate (n : ℤ) :
     (mkHyp_ext (by linear_combination -h1) (by linear_combination -h1))
     (mkHyp_ext (by linear_combination h2) (by linear_combination h2))
 
-/-- Theorem 11 (b), (d) for Perrin hyperbolic spinors. -/
+/-- Theorem 11 (b), (d) for Perrin hyperbolic spinors (amending `-(R_n + R_{n+3}) j` in (b)
+and `R_{n+1} + R_{n+1} j` on `\widetilde{\phi}_n - \check{\phi}_n` in (d)). -/
 theorem perrinSpinor_cartanConj_add_mate (n : ℤ) :
     cartanConjSpinor (perrinSpinorZ R n) + mateSpinor (perrinSpinorZ R n) =
       mkSpinor (mkHyp ((perrinZ (n + 1) : R) - perrinZ (n + 2))

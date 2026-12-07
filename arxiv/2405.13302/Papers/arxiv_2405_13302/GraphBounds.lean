@@ -18,7 +18,7 @@ import PaperLib.MeasureTheory.OptimalTransport.DiscreteCoupling
 /-!
 # Ollivier–Ricci Curvature Lower Bounds on Unweighted and Weighted Graphs
 
-Formalization of Appendix A.3 (`\label{section:proof}`, lines 546–588) of Kang and Park
+Formalization of Appendix A.3 (`main.tex`, lines 546–588) of Kang and Park
 (`arXiv:2405.13302v1`), specializing Theorems 1–2
 to locally finite connected simple graphs with unweighted and positive-edge-weighted random walks.
 
@@ -38,17 +38,17 @@ to locally finite connected simple graphs with unweighted and positive-edge-weig
   `Papers.arxiv_2405_13302.weightedGraphCurvatureBound`,
   `Papers.arxiv_2405_13302.wassersteinEDist_weightedNeighborMeasure_le`,
   `Papers.arxiv_2405_13302.weightedGraphCurvatureBound_le_ollivierCurvature`: weighted graph
-  Jost–Liu bounds (`\label{thm:weighted2}`, `main.tex`, lines 566–577).
+  Jost–Liu bounds (Theorem 6, `main.tex`, lines 566–577).
 - `Papers.arxiv_2405_13302.lazyWeightedGraphCurvatureBound_le_ollivierCurvature`: `α`-lazy
-  weighted graph curvature lower bound (`\label{thm:alphaweighted2}`, `main.tex`, lines 581–587).
+  weighted graph curvature lower bound (Theorem 7, `main.tex`, lines 581–587).
 
 ## Source correspondence
 
 - `main.tex`, lines 547–562: `wassersteinEDist_neighborUniformMeasure_le_jostLiu`,
   `jostLiuDegreeCurvatureBound_le_ollivierRicci`.
-- `\label{thm:weighted2}` (`main.tex`, lines 566–577):
+- Theorem 6 (`main.tex`, lines 566–577):
   `wassersteinEDist_weightedNeighborMeasure_le`, `weightedGraphCurvatureBound_le_ollivierCurvature`.
-- `\label{thm:alphaweighted2}` (`main.tex`, lines 581–587):
+- Theorem 7 (`main.tex`, lines 581–587):
   `lazyWeightedGraphCurvatureBound_le_ollivierCurvature`.
 
 ## Formalization Notes
@@ -56,7 +56,7 @@ to locally finite connected simple graphs with unweighted and positive-edge-weig
 None.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory
 open scoped ENNReal NNReal BigOperators
@@ -89,7 +89,7 @@ lemma graphNeighborMeasure_def (x : G.WithGraphDist) :
     graphNeighborMeasure G x =
       (G.degree x.toVert : ℝ≥0∞)⁻¹ •
         ∑ w ∈ G.neighborFinset x.toVert,
-          Measure.dirac (SimpleGraph.WithGraphDist.ofVert (Γ := G) w) :=
+          Measure.dirac (SimpleGraph.WithGraphDist.ofVert (Γ := G) w) := by
   rfl
 
 private lemma measure_finset_sum_apply_graph {α ι : Type*} [MeasurableSpace α]
@@ -142,6 +142,7 @@ theorem isProbabilityMeasure_graphNeighborMeasure {x : G.WithGraphDist}
 theorem isUnitBallSupported_graphNeighborMeasure :
     IsUnitBallSupported (graphNeighborMeasure G) := by
   classical
+  rw [isUnitBallSupported_def]
   intro x z hgt
   rw [graphNeighborMeasure_singleton]
   have hnadj : ¬ G.Adj x.toVert z.toVert := by
@@ -157,6 +158,7 @@ omit [Fact G.Connected] in
 theorem isFinitelySupported_graphNeighborMeasure :
     IsFinitelySupported (graphNeighborMeasure G) := by
   classical
+  rw [isFinitelySupported_def]
   intro x
   refine ⟨(G.neighborFinset x.toVert).image (SimpleGraph.WithGraphDist.ofVert (Γ := G)), ?_⟩
   rw [graphNeighborMeasure_def, smul_apply, smul_eq_mul, measure_finset_sum_apply_graph]
@@ -290,7 +292,7 @@ lemma jostLiuDegreeCurvatureBound_def [DecidableEq V] (u v : V) :
           ((G.neighborFinset u ∩ G.neighborFinset v).card : ℝ) *
             min (G.degree u : ℝ)⁻¹ (G.degree v : ℝ)⁻¹)) +
         ((G.neighborFinset u ∩ G.neighborFinset v).card : ℝ) *
-          min (G.degree u : ℝ)⁻¹ (G.degree v : ℝ)⁻¹ :=
+          min (G.degree u : ℝ)⁻¹ (G.degree v : ℝ)⁻¹ := by
   rfl
 
 /-- **Unweighted Graph Theorem (`main.tex`, lines 547–558, Wasserstein upper bound).**
@@ -332,16 +334,16 @@ theorem wassersteinEDist_neighborUniformMeasure_le_jostLiu [DecidableEq V] {u v 
     · infer_instance
   have hμx : μ x = graphNeighborMeasure G x := by simp [μ, x, hu]
   have hμy : μ y = graphNeighborMeasure G y := by simp [μ, y, hv]
-  have hμ_supp : IsUnitBallSupported μ := fun a b hab ↦ by
+  have hμ_supp : IsUnitBallSupported μ := (isUnitBallSupported_def _).2 fun a b hab ↦ by
     dsimp only [μ]
     split_ifs with ha
-    · exact isUnitBallSupported_graphNeighborMeasure G a b hab
+    · exact (isUnitBallSupported_def _).1 (isUnitBallSupported_graphNeighborMeasure G) a b hab
     · have hne : a ≠ b := fun h ↦ by subst h; simp at hab; linarith
       simp [hne]
-  have hμ_fin : IsFinitelySupported μ := fun a ↦ by
+  have hμ_fin : IsFinitelySupported μ := (isFinitelySupported_def _).2 fun a ↦ by
     dsimp only [μ]
     split_ifs with ha
-    · exact isFinitelySupported_graphNeighborMeasure G a
+    · exact (isFinitelySupported_def _).1 (isFinitelySupported_graphNeighborMeasure G) a
     · exact ⟨{a}, by simp⟩
   have hdxy : dist x y = 1 := by
     change (G.dist u v : ℝ) = 1
@@ -416,7 +418,7 @@ noncomputable def weightedDegree (w : V → V → ℝ) (u : V) : ℝ :=
 omit [Fact G.Connected] in
 /-- Definitional unfolding for `weightedDegree`. -/
 lemma weightedDegree_def (w : V → V → ℝ) (u : V) :
-    weightedDegree G w u = ∑ v ∈ G.neighborFinset u, w u v := rfl
+    weightedDegree G w u = ∑ v ∈ G.neighborFinset u, w u v := by rfl
 
 omit [Fact G.Connected] in
 /-- When `G.Adj u v` and edge weights are positive, `weightedDegree G w u > 0`. -/
@@ -430,7 +432,7 @@ theorem weightedDegree_pos_of_adj {w : V → V → ℝ} (hw : G.IsPosEdgeWeight 
 
 omit [Fact G.Connected] in
 /-- Weighted random-walk local probability measure `μ_x(y) = w_{xy} / d_x`
-(`\label{eq:measure_graphs}`, `main.tex`, lines 141–146) on `G.WithGraphDist`. -/
+(Eq. (3), `main.tex`, lines 141–146) on `G.WithGraphDist`. -/
 noncomputable def weightedNeighborMeasure (w : V → V → ℝ) (x : G.WithGraphDist) :
     Measure G.WithGraphDist :=
   ∑ y ∈ G.neighborFinset x.toVert,
@@ -443,7 +445,7 @@ lemma weightedNeighborMeasure_def (w : V → V → ℝ) (x : G.WithGraphDist) :
     weightedNeighborMeasure G w x =
       ∑ y ∈ G.neighborFinset x.toVert,
         ENNReal.ofReal (w x.toVert y / weightedDegree G w x.toVert) •
-          Measure.dirac (SimpleGraph.WithGraphDist.ofVert (Γ := G) y) :=
+          Measure.dirac (SimpleGraph.WithGraphDist.ofVert (Γ := G) y) := by
   rfl
 
 omit [Fact G.Connected] in
@@ -507,6 +509,7 @@ theorem isProbabilityMeasure_weightedNeighborMeasure {w : V → V → ℝ} (hw :
 theorem isUnitBallSupported_weightedNeighborMeasure (w : V → V → ℝ) :
     IsUnitBallSupported (weightedNeighborMeasure G w) := by
   classical
+  rw [isUnitBallSupported_def]
   intro x z hgt
   rw [weightedNeighborMeasure_singleton]
   have hnadj : ¬ G.Adj x.toVert z.toVert := by
@@ -523,6 +526,7 @@ graph. -/
 theorem isFinitelySupported_weightedNeighborMeasure (w : V → V → ℝ) :
     IsFinitelySupported (weightedNeighborMeasure G w) := by
   classical
+  rw [isFinitelySupported_def]
   intro x
   refine ⟨(G.neighborFinset x.toVert).image (SimpleGraph.WithGraphDist.ofVert (Γ := G)), ?_⟩
   rw [weightedNeighborMeasure_def, measure_finset_sum_apply_graph]
@@ -535,7 +539,7 @@ theorem isFinitelySupported_weightedNeighborMeasure (w : V → V → ℝ) :
     Set.indicator_of_notMem (Set.notMem_compl_iff.2 (Finset.mem_coe.2 hmem)), mul_zero]
 
 omit [Fact G.Connected] in
-/-- Weighted graph Wasserstein upper bound (`\label{thm:weighted2}`, `main.tex`, lines 569–570). -/
+/-- Weighted graph Wasserstein upper bound (Theorem 6, `main.tex`, lines 569–570). -/
 noncomputable def weightedGraphWassersteinBound [DecidableEq V] (w : V → V → ℝ) (x y : V) : ℝ :=
   1 + (posPart (1 - w x y / weightedDegree G w x - w x y / weightedDegree G w y -
         ∑ x₁ ∈ G.neighborFinset x ∩ G.neighborFinset y,
@@ -557,11 +561,11 @@ lemma weightedGraphWassersteinBound_def [DecidableEq V] (w : V → V → ℝ) (x
             ∑ x₁ ∈ G.neighborFinset x ∩ G.neighborFinset y,
               min (w x₁ x / weightedDegree G w x) (w x₁ y / weightedDegree G w y)) -
            ∑ x₁ ∈ G.neighborFinset x ∩ G.neighborFinset y,
-            min (w x₁ x / weightedDegree G w x) (w x₁ y / weightedDegree G w y)) :=
+            min (w x₁ x / weightedDegree G w x) (w x₁ y / weightedDegree G w y)) := by
   rfl
 
 omit [Fact G.Connected] in
-/-- Weighted graph Ollivier–Ricci curvature lower bound (`\label{thm:weighted2}`,
+/-- Weighted graph Ollivier–Ricci curvature lower bound (Theorem 6,
 `main.tex`, lines 574–575). -/
 noncomputable def weightedGraphCurvatureBound [DecidableEq V] (w : V → V → ℝ) (x y : V) : ℝ :=
   1 - weightedGraphWassersteinBound G w x y
@@ -569,7 +573,7 @@ noncomputable def weightedGraphCurvatureBound [DecidableEq V] (w : V → V → �
 omit [Fact G.Connected] in
 /-- Definitional unfolding for `weightedGraphCurvatureBound`. -/
 lemma weightedGraphCurvatureBound_def [DecidableEq V] (w : V → V → ℝ) (x y : V) :
-    weightedGraphCurvatureBound G w x y = 1 - weightedGraphWassersteinBound G w x y := rfl
+    weightedGraphCurvatureBound G w x y = 1 - weightedGraphWassersteinBound G w x y := by rfl
 
 omit [Fact G.Connected] in
 private noncomputable def safeWeightedMeasure (w : V → V → ℝ) (z : G.WithGraphDist) :
@@ -577,7 +581,7 @@ private noncomputable def safeWeightedMeasure (w : V → V → ℝ) (z : G.WithG
   classical
   exact if 0 < G.degree z.toVert then weightedNeighborMeasure G w z else Measure.dirac z
 
-/-- **Theorem (`\label{thm:weighted2}`, Theorem 6 in Jost–Liu 2014, Wasserstein upper bound).**
+/-- **Theorem 6 (Theorem 6 in Jost–Liu 2014, Wasserstein upper bound).**
 For adjacent vertices `x, y` in a locally finite connected graph `G` with positive symmetric edge
 weights `w`, `W₁(μ_x, μ_y).toReal ≤ weightedGraphWassersteinBound G w x y`. -/
 theorem wassersteinEDist_weightedNeighborMeasure_le [DecidableEq V] {w : V → V → ℝ}
@@ -620,16 +624,18 @@ theorem wassersteinEDist_weightedNeighborMeasure_le [DecidableEq V] {w : V → V
     simp [μ, safeWeightedMeasure, x, hu]
   have hμy : μ y = weightedNeighborMeasure G w y := by
     simp [μ, safeWeightedMeasure, y, hv]
-  have hμ_supp : IsUnitBallSupported μ := fun a b hab ↦ by
+  have hμ_supp : IsUnitBallSupported μ := (isUnitBallSupported_def _).2 fun a b hab ↦ by
     dsimp only [μ, safeWeightedMeasure]
     split_ifs with ha
-    · exact isUnitBallSupported_weightedNeighborMeasure G w a b hab
+    · exact (isUnitBallSupported_def _).1
+        (isUnitBallSupported_weightedNeighborMeasure G w) a b hab
     · have hne : a ≠ b := fun h ↦ by subst h; simp at hab; linarith
       simp [hne]
-  have hμ_fin : IsFinitelySupported μ := fun a ↦ by
+  have hμ_fin : IsFinitelySupported μ := (isFinitelySupported_def _).2 fun a ↦ by
     dsimp only [μ, safeWeightedMeasure]
     split_ifs with ha
-    · exact isFinitelySupported_weightedNeighborMeasure G w a
+    · exact (isFinitelySupported_def _).1
+        (isFinitelySupported_weightedNeighborMeasure G w) a
     · exact ⟨{a}, by simp⟩
   have hdxy : dist x y = 1 := by
     change (G.dist u v : ℝ) = 1
@@ -673,7 +679,7 @@ theorem wassersteinEDist_weightedNeighborMeasure_le [DecidableEq V] {w : V → V
   rw [weightedGraphWassersteinBound_def]
   exact hbound
 
-/-- **Theorem (`\label{thm:weighted2}`, Theorem 6 in Jost–Liu 2014, curvature lower bound).**
+/-- **Theorem 6 (Theorem 6 in Jost–Liu 2014, curvature lower bound).**
 For adjacent vertices `u, v` in a locally finite connected graph `G` with positive symmetric edge
 weights `w`, `weightedGraphCurvatureBound G w u v` lower-bounds the Ollivier–Ricci curvature
 of `weightedNeighborMeasure G w`. -/
@@ -690,7 +696,7 @@ theorem weightedGraphCurvatureBound_le_ollivierCurvature [DecidableEq V] {w : V 
   rw [weightedGraphCurvatureBound_def, ollivierCurvature_localKernel_of_dist_eq_one _ hd]
   linarith [wassersteinEDist_weightedNeighborMeasure_le G hw huv]
 
-/-- **Theorem (`\label{thm:alphaweighted2}`, `main.tex`, lines 581–587).**
+/-- **Theorem 7 (`main.tex`, lines 581–587).**
 For `α ∈ [0, 1]` and adjacent vertices `u, v` in a locally finite connected graph `G` with
 positive symmetric edge weights `w`, the `α`-lazy weighted random walk satisfies
 `(1 - α) * weightedGraphCurvatureBound G w u v ≤ κ^α(u, v)`. -/
@@ -718,8 +724,10 @@ theorem lazyWeightedGraphCurvatureBound_le_ollivierCurvature [DecidableEq V] {α
     simp [μ, safeWeightedMeasure, x, hu]
   have hμy : μ y = weightedNeighborMeasure G w y := by
     simp [μ, safeWeightedMeasure, y, hv]
-  obtain ⟨Sx, hSx⟩ := isFinitelySupported_weightedNeighborMeasure G w x
-  obtain ⟨Sy, hSy⟩ := isFinitelySupported_weightedNeighborMeasure G w y
+  obtain ⟨Sx, hSx⟩ :=
+    (isFinitelySupported_def _).1 (isFinitelySupported_weightedNeighborMeasure G w) x
+  obtain ⟨Sy, hSy⟩ :=
+    (isFinitelySupported_def _).1 (isFinitelySupported_weightedNeighborMeasure G w) y
   have hSx' : μ x (Sx : Set G.WithGraphDist)ᶜ = 0 := hμx ▸ hSx
   have hSy' : μ y (Sy : Set G.WithGraphDist)ᶜ = 0 := hμy ▸ hSy
   have hdxy : dist x y = 1 := by

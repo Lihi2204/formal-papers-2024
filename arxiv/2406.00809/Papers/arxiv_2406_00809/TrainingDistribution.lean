@@ -65,7 +65,7 @@ This module formalizes the training data generation scheme of Section 2.2 of Jie
   ("Training Data Generation"):
   - Line 144 (`x ~ N(0, I_n) ↦ b ~ N(0, A Aᵀ)` and `b ~ N(0, I_n) ↦ x ~ N(0, A⁻¹ A⁻ᵀ)`):
     `law_mulVec_isotropic`, `law_inv_toEuclideanLin_isotropic`, `law_inv_solution_isotropic`.
-  - `\label{eqn:arnoldi}` (`A V_m = V_{m+1} Hbar_m`) and `\label{eqn:training.x}`
+  - Eq. (4) (`A V_m = V_{m+1} Hbar_m`) and Eq. (5)
     (`x = V_m Z_m S_m⁻¹ ε`): `arnoldiTrainingSample`, `toEuclideanLin_arnoldiTrainingSample_eq`,
     `IsRectArnoldi.toEuclideanLin_arnoldiTrainingSample_eq`.
   - Lines 155–162 (`x ∈ range(V_m)`, `x ~ N(0, Σ_m^x)`, `Σ_m^x = (V_m Hbar_m⁺)(V_m Hbar_m⁺)ᵀ`,
@@ -80,7 +80,7 @@ This module formalizes the training data generation scheme of Section 2.2 of Jie
 
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix ENNReal
 
@@ -177,14 +177,14 @@ theorem arnoldiTrainingSample_def {I : Type*} {m : ℕ}
     (V_m : Matrix I (Fin m) ℝ) (Z_m : Matrix (Fin m) (Fin m) ℝ) (s : Fin m → ℝ)
     (ε : EuclideanSpace ℝ (Fin m)) :
     arnoldiTrainingSample V_m Z_m s ε =
-      (V_m * Z_m * Matrix.diagonal (fun j ↦ (s j)⁻¹)).toEuclideanLin ε := rfl
+      (V_m * Z_m * Matrix.diagonal (fun j ↦ (s j)⁻¹)).toEuclideanLin ε := by rfl
 
 /-- Coordinate application formula for `arnoldiTrainingSample`. -/
 @[simp, grind =] theorem arnoldiTrainingSample_apply {I : Type*}
     {m : ℕ} (V_m : Matrix I (Fin m) ℝ) (Z_m : Matrix (Fin m) (Fin m) ℝ) (s : Fin m → ℝ)
     (ε : EuclideanSpace ℝ (Fin m)) (i : I) :
     (arnoldiTrainingSample V_m Z_m s ε).ofLp i =
-      ((V_m * Z_m * Matrix.diagonal (fun j ↦ (s j)⁻¹)) *ᵥ ε.ofLp) i := rfl
+      ((V_m * Z_m * Matrix.diagonal (fun j ↦ (s j)⁻¹)) *ᵥ ε.ofLp) i := by rfl
 
 /-- Zero latent vector maps to the zero solution sample. -/
 @[simp, grind =] theorem arnoldiTrainingSample_zero {I : Type*} {m : ℕ}
@@ -226,7 +226,7 @@ noncomputable def arnoldiTrainingXCov {I : Type*} {m : ℕ}
 /-- Definitional expansion of `arnoldiTrainingXCov`. -/
 theorem arnoldiTrainingXCov_def {I : Type*} {m : ℕ} (V_m : Matrix I (Fin m) ℝ)
     (Hbar_m : Matrix (Fin (m + 1)) (Fin m) ℝ) :
-    arnoldiTrainingXCov V_m Hbar_m = (V_m * Hbar_m.pinv) * (V_m * Hbar_m.pinv)ᵀ := rfl
+    arnoldiTrainingXCov V_m Hbar_m = (V_m * Hbar_m.pinv) * (V_m * Hbar_m.pinv)ᵀ := by rfl
 
 /-- `arnoldiTrainingXCov` is symmetric. -/
 theorem arnoldiTrainingXCov_transpose {I : Type*} {m : ℕ} (V_m : Matrix I (Fin m) ℝ)
@@ -271,7 +271,7 @@ def arnoldiTrainingBCov {I : Type*} {m : ℕ}
 /-- Definitional expansion of `arnoldiTrainingBCov`. -/
 theorem arnoldiTrainingBCov_def {I : Type*} {m : ℕ} (V_m1 : Matrix I (Fin (m + 1)) ℝ)
     (W_m : Matrix (Fin (m + 1)) (Fin m) ℝ) :
-    arnoldiTrainingBCov V_m1 W_m = (V_m1 * W_m) * (V_m1 * W_m)ᵀ := rfl
+    arnoldiTrainingBCov V_m1 W_m = (V_m1 * W_m) * (V_m1 * W_m)ᵀ := by rfl
 
 /-- `arnoldiTrainingBCov` is symmetric. -/
 theorem arnoldiTrainingBCov_transpose {I : Type*} {m : ℕ}
@@ -495,7 +495,7 @@ theorem gnpMixtureMeasure_def {m : ℕ} (V_m : Matrix I (Fin m) ℝ)
     (Hbar_m : Matrix (Fin (m + 1)) (Fin m) ℝ) :
     gnpMixtureMeasure V_m Hbar_m =
       (1 / 2 : ℝ≥0∞) • ProbabilityTheory.multivariateGaussian 0 (arnoldiTrainingXCov V_m Hbar_m) +
-        (1 / 2 : ℝ≥0∞) • ProbabilityTheory.multivariateGaussian 0 1 := rfl
+        (1 / 2 : ℝ≥0∞) • ProbabilityTheory.multivariateGaussian 0 1 := by rfl
 
 /-- Evaluation of `gnpMixtureMeasure` on a measurable set. -/
 @[simp, grind =] theorem gnpMixtureMeasure_apply {m : ℕ} (V_m : Matrix I (Fin m) ℝ)

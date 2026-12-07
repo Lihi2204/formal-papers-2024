@@ -40,11 +40,11 @@ forcing `F`, with zero lower-order remainder because `T(t, ξ)` is spatially con
 ## Source correspondence
 
 - `higher-order-pseudos-final.tex` (`arXiv:2405.04927v1`):
-  - `\label{eq-tranformed_systemm}` (lines 715–769): operator-level gauge substitution `U = T V`
+  - Section 3.1, eq. (11) (lines 715–769): operator-level gauge substitution `U = T V`
     relating `D_t V = P V + (D - E) V + T⁻¹ F` and `D_t U = A U + B U + F`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -166,6 +166,43 @@ private theorem hasDerivWithinAt_finSum {X : Type*} [NormedAddCommGroup X] [Norm
     rw [hfn, Finset.sum_insert ha]
     exact (hdg a).add ih
 
+/-- Truncated smooth matrix operator `t ↦ if t ∈ [0, T] then Op(M t) W(t) else 0`. -/
+abbrev cutApplySym0Vec {n m : ℕ} (T : ℝ) (M : Fin m → Fin m → ℝ → Symbol n ℂ ℂ 0)
+    (hM_sc : ∀ a b : Fin m, ∀ t ∈ Icc 0 T, IsSpatialConst (M a b t))
+    (W : Fin m → ℝ → 𝓢'(CoordinateSpace n, ℂ)) (hW : ∀ k t, MemSmoothSobolev (W k t)) :
+    Fin m → ℝ → 𝓢'(CoordinateSpace n, ℂ) := fun i t ↦
+  if ht : t ∈ Icc 0 T then
+    applySym0Vec (fun a b ↦ M a b t) (fun a b ↦ (hM_sc a b t ht).isUniform)
+      (fun j ↦ W j t) (fun j ↦ hW j t) i
+  else 0
+
+/-- Evaluation formula for `cutApplySym0Vec` avoiding cross-file `dsimp` unfolding. -/
+theorem cutApplySym0Vec_apply {n m : ℕ} (T : ℝ) (M : Fin m → Fin m → ℝ → Symbol n ℂ ℂ 0)
+    (hM_sc : ∀ a b : Fin m, ∀ t ∈ Icc 0 T, IsSpatialConst (M a b t))
+    (W : Fin m → ℝ → 𝓢'(CoordinateSpace n, ℂ)) (hW : ∀ k t, MemSmoothSobolev (W k t))
+    (i : Fin m) (t : ℝ) :
+    cutApplySym0Vec T M hM_sc W hW i t =
+      if ht : t ∈ Icc 0 T then
+        applySym0Vec (fun a b ↦ M a b t) (fun a b ↦ (hM_sc a b t ht).isUniform)
+          (fun j ↦ W j t) (fun j ↦ hW j t) i
+      else 0 := rfl
+
+/-- Spatial constancy of `schurMatrixSym lam` on `[0, T]` from `IsHigherOrderHyperbolicOp`. -/
+theorem isSpatialConst_schurMatrixSym_of_hyp {T : ℝ}
+    {A Aprin : ∀ j : Fin m, ℝ → Symbol n ℂ ℂ ((m - j.1 : ℕ) : ℝ)}
+    {Bdiff : Fin m → ℝ → Symbol n ℂ ℂ 0} {lam dlam : ℕ → ℝ → Symbol n ℂ ℂ 1}
+    (hHyp : IsHigherOrderHyperbolicOp T A Aprin Bdiff lam dlam)
+    (a b : Fin m) (t : ℝ) (ht : t ∈ Icc 0 T) : IsSpatialConst (schurMatrixSym lam a b t) :=
+  isSpatialConst_schurMatrixSym (fun r ↦ hHyp.2.2.2.2.2.2.2.2.2.1 r t ht) a b
+
+/-- Uniformity of `schurMatrixSym lam` at `t = 0` from `IsHigherOrderHyperbolicOp`. -/
+theorem isUniform_schurMatrixSym_zero_of_hyp {T : ℝ}
+    {A Aprin : ∀ j : Fin m, ℝ → Symbol n ℂ ℂ ((m - j.1 : ℕ) : ℝ)}
+    {Bdiff : Fin m → ℝ → Symbol n ℂ ℂ 0} {lam dlam : ℕ → ℝ → Symbol n ℂ ℂ 1}
+    (hHyp : IsHigherOrderHyperbolicOp T A Aprin Bdiff lam dlam)
+    (a b : Fin m) : (schurMatrixSym lam a b 0).IsUniform :=
+  (isSpatialConst_schurMatrixSym_of_hyp hHyp a b 0 ⟨le_rfl, hHyp.1.le⟩).isUniform
+
 /-- Forward smooth gauge transformation (`V ↦ U = Op(T) V`): under `IsHigherOrderHyperbolicOp`,
 if `V` is an `H^∞` solution of `(upperTriPrincipalSym lam, transformedLowerSym lam dlam Bdiff)`
 with initial data `V₀` and forcing `companionForceSmooth f`, then `U(t) = Op(T(t)) V(t)`
@@ -182,21 +219,16 @@ theorem isSmoothCompanionSol_of_isSmoothUpperTriangularSol {T : ℝ}
     (hSol : IsSmoothUpperTriangularSol T (upperTriPrincipalSym lam)
       (transformedLowerSym lam dlam Bdiff) V₀ hV₀
       (companionForceSmooth f) (memSmoothSobolev_companionForceSmooth f hf) V) :
-    let hT0 : ∀ a b : Fin m, (schurMatrixSym lam a b 0).IsUniform :=
-      fun a b ↦ (isSpatialConst_schurMatrixSym
-        (fun r ↦ hHyp.2.2.2.2.2.2.2.2.2.1 r 0 ⟨le_rfl, hHyp.1.le⟩) a b).isUniform
-    let U : Fin m → ℝ → 𝓢'(CoordinateSpace n, ℂ) := fun i t ↦
-      if ht : t ∈ Icc 0 T then
-        applySym0Vec (fun a b ↦ schurMatrixSym lam a b t)
-          (fun a b ↦ (isSpatialConst_schurMatrixSym
-            (fun r ↦ hHyp.2.2.2.2.2.2.2.2.2.1 r t ht) a b).isUniform)
-          (fun j ↦ V j t) (fun j ↦ hV j t) i
-      else 0
     IsSmoothUpperTriangularSol T (companionMatrixSym Aprin) (lowerOrderMatrixSym Bdiff)
-      (applySym0Vec (fun a b ↦ schurMatrixSym lam a b 0) hT0 V₀ hV₀)
-      (memSmoothSobolev_applySym0Vec _ hT0 V₀ hV₀)
-      (companionForceSmooth f) (memSmoothSobolev_companionForceSmooth f hf) U := by
-  intro hT0 U
+      (applySym0Vec (fun a b ↦ schurMatrixSym lam a b 0)
+        (isUniform_schurMatrixSym_zero_of_hyp hHyp) V₀ hV₀)
+      (memSmoothSobolev_applySym0Vec _ (isUniform_schurMatrixSym_zero_of_hyp hHyp) V₀ hV₀)
+      (companionForceSmooth f) (memSmoothSobolev_companionForceSmooth f hf)
+      (cutApplySym0Vec T (schurMatrixSym lam)
+        (isSpatialConst_schurMatrixSym_of_hyp hHyp) V hV) := by
+  let hT0 := isUniform_schurMatrixSym_zero_of_hyp hHyp
+  let U := cutApplySym0Vec T (schurMatrixSym lam)
+    (isSpatialConst_schurMatrixSym_of_hyp hHyp) V hV
   rcases hSol with ⟨hV', hV_sol⟩
   have hT_pos : 0 < T := hHyp.1
   have h0_mem : (0 : ℝ) ∈ Icc 0 T := ⟨le_rfl, hT_pos.le⟩
@@ -284,7 +316,7 @@ theorem isSmoothCompanionSol_of_isSmoothUpperTriangularSol {T : ℝ}
         dsimp only
         rw [hMcut_eq a b ht.1, hMcut_eq a b ht₀, hdMcut_eq a b ht₀])
   have hU : ∀ k t, MemSmoothSobolev (U k t) := fun k t ↦ by
-    dsimp only [U]; split_ifs with ht
+    dsimp only [U, cutApplySym0Vec]; split_ifs with ht
     · exact memSmoothSobolev_applySym0Vec _ _ _ _ k
     · exact memSmoothSobolev_zero
   refine ⟨hU, fun s ↦ ?_⟩
@@ -300,7 +332,7 @@ theorem isSmoothCompanionSol_of_isSmoothUpperTriangularSol {T : ℝ}
             ((hV' j t).toBessel (R + (j.1 : ℝ)))) := fun i t ht ↦ by
     apply BesselPotentialSpace.ext
     rw [(hU i t).toDistr_toBessel, toDistr_sum_fin]
-    dsimp only [U]; simp only [ht, ↓reduceDIte, applySym0Vec_def]
+    dsimp only [U, cutApplySym0Vec]; simp only [ht, ↓reduceDIte, applySym0Vec_def]
     refine Finset.sum_congr rfl fun j _ ↦ ?_
     rw [BesselPotentialSpace.toDistr_inclusion]
     have hMU : (schurMatrixSym lam i j t).IsUniform := (hM_sc i j t ht).isUniform

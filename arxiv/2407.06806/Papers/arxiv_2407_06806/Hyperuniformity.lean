@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 /-!
 # Antipersistence, Fubini Hyperuniformity, and Product Kernels
 
-Formalization of Remark 1 (`\label{rem:anipers}`, `main.tex` lines 224–235) and the
+Formalization of Remark 1 (`main.tex` lines 224–235) and the
 $d$-dimensional product-kernel hyperuniformity remark (`main.tex` lines 302–307) for
 `arXiv:2407.06806`:
 
@@ -103,7 +103,7 @@ private lemma integrable_and_integral_self_conv_gen {E : Type*} [AddCommGroup E]
 
 end SelfConvGen
 
-/-! ### 1D Remark 1 (`\label{rem:anipers}`, `main.tex` lines 224–235) -/
+/-! ### 1D Remark 1 (`main.tex` lines 224–235) -/
 
 section Remark1Real
 
@@ -142,7 +142,7 @@ theorem integrable_and_integral_self_conv_real {f : ℝ → ℝ}
       ∫ t : ℝ, (∫ x : ℝ, f (-x) * f (t - x)) = (∫ x : ℝ, f x) ^ 2 :=
   integrable_and_integral_self_conv_gen hf_meas hf1
 
-/-- **1D Fubini hyperuniformity** (`\label{rem:anipers}` item 2): for an antipersistent kernel
+/-- **1D Fubini hyperuniformity** (Remark 1 item 2): for an antipersistent kernel
 `f ∈ L^1(ℝ) ∩ L^2(ℝ)` (`∫ f = 0`) and `ν` with finite first and second absolute moments, the
 covariance `C(t) = 𝔼[X(0) X(t)]` is integrable on `ℝ` with `∫_ℝ C(t) dt = 0`. -/
 theorem hyperuniform_covariance_idMovingAverageReal {ν : Measure ℝ} [SigmaFinite ν]

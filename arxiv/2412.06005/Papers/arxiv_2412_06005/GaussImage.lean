@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 # Gauss Image Measure Properties, Integral Formulas, and Weak Continuity
 
 This module develops the measure-theoretic properties of the Gauss image measure
-$\lambda(K, \cdot)$ for `arXiv:2412.06005v1`:
+$\lambda(K, \cdot)$ for `arXiv:2412.06005v4`:
 
 - Open-set positivity and canonical dual-measure admissibility
   (`toSphere_pos_of_isOpen_nonempty`, `isGaussDualMeasure_toSphere_restrict`).
@@ -34,7 +34,7 @@ $\lambda(K, \cdot)$ for `arXiv:2412.06005v1`:
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2412.06005v1`):
+`main.tex` (`arXiv:2412.06005v4`):
 - Section `\label{sec2}`: `Lemma \ref{L2.1}` (`L266–274`).
 - Section `\label{sec3}`: `\eqref{3.a}` (`L355–358`), `Lemma \ref{L3.1}` / `\eqref{3.1}`
   (`L372–387`), `Lemma \ref{L3.2}` (`L391–401`). In `Lemma \ref{L3.2}`, the integral convergence

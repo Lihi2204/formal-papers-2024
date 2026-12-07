@@ -1,5 +1,7 @@
 # Redundancy Is All You Need (for CSP Sparsification)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Joshua Brakensiek and Venkatesan Guruswami, *Redundancy Is All You Need (for CSP Sparsification)*, `arXiv:2411.03451v2` (`arxiv-v2.tex`).
 
 ## Formalization Notes
@@ -15,8 +17,8 @@ Every item below cites the pinned TeX source `arxiv-v2.tex` (`arXiv:2411.03451v2
 
 ### 2. Polylogarithmic exponent in Theorem 4.18 and downstream corollaries (§4.6; §1, §5, §6)
 
-- **Source location**: `arxiv-v2.tex`, `arXiv:2411.03451v2`, §4.6, Theorem 4.18, propagating to Theorem 1.1, Theorem 1.2, Theorem 1.3, Theorem 1.4, §5 (Theorem 5.4, Theorem 5.5, Lemma 5.15, and Corollary 5.19 with `log^5` → `log^6`), §6 (Theorem 6.1, Theorem 6.3, Theorem 6.5, Theorem 6.7, and the weighted group, Carbonnel, and Mal'tsev corollaries), and the `3LIN*_{ℤ/3ℤ}` and `BCK` sparsification bounds in §7–§8.
-- **Note**: In the proof of Theorem 4.18, setting `λ = 100 log_2^3(4m) / ε_0^2 = 400 log_2^5(4m) / ε^2` makes the overhead term `2 λ NRD(C) log_2^2(4m)` equal `800 NRD(C) log_2^7(4m) / ε^2` rather than `800 NRD(C) log_2^5(4m) / ε^2` as written in the proof. Additionally, summing `800 NRD(C) log_2^k(4m) / ε^2` across `log_2 m` recursive levels requires an extra factor of `log_2(4m)` unless the constant coefficient on the recursion target exceeds the additive step overhead.
+- **Source location**: `arxiv-v2.tex`, `arXiv:2411.03451v2`, §4.6, Theorem 4.18, propagating to Theorem 1.1, Theorem 1.2, Theorem 1.3, Theorem 1.4, §5 (Theorem 5.4, Theorem 5.5, Lemma 5.15, and Corollary 5.19 with `log^5` → `log^6`), §6 (Theorem 6.1, Theorem 6.3, Theorem 6.5, Theorem 6.7, Theorem 6.8, Theorem 6.10, and Theorem 6.12), and the `3LIN*_{ℤ/3ℤ}` and `BCK` sparsification bounds in §7–§8.
+- **Note**: In the proof of Theorem 4.18 (`arxiv-v2.tex`, line 1151), setting `λ = 100 log_2^3(4m) / ε_0^2 = 400 log_2^5(4m) / ε^2` makes the overhead term `2 λ NRD(C) log_2^2(4m)` equal `800 NRD(C) log_2^7(4m) / ε^2` rather than `800 NRD(C) log_2^5(4m) / ε^2` as written in the proof. Additionally, summing `800 NRD(C) log_2^k(4m) / ε^2` across `log_2 m` recursive levels requires an extra factor of `log_2(4m)` unless the constant coefficient on the recursion target exceeds the additive step overhead.
 - **Lean counterexample**: `Papers.arxiv_2411_03451.thmMainCodePrecise_line1094_counterexample` (`Papers/arxiv_2411_03451/CodeSparsifier.lean`), showing strict violation of the substitution inequality for every `m ≥ 1`, `NRD > 0`, and `ε > 0`.
 - **Amended theorems**: Choosing `λ = 200 log_2^4(4m) / ε^2` (`|I| ≤ 400 NRD(C) log_2^6(4m) / ε^2` per level) proves `sprCode_le_precise` (`SPR(C, ε) ≤ 400 NRD(C) log_2^7(4m) / ε^2`), `sprCode_isBigO`, and `sprCSP_bounds` (`Papers/arxiv_2411_03451/CodeSparsifier.lean`), propagating to `(log_2(4n))^7` / `(log n)^8` in `Papers/arxiv_2411_03451/UnweightedCorollaries.lean`, `log_2^7(4m)` in `Papers/arxiv_2411_03451/WeightedChain.lean`, `Papers/arxiv_2411_03451/WeightedSparsifier.lean`, and `Papers/arxiv_2411_03451/WeightedCorollaries.lean`, and `log_2^6(4m)` in `wsprCodeFixed_le_log_ratio` (Corollary 5.19, `Papers/arxiv_2411_03451/WeightedSparsifier.lean`).
 
@@ -70,7 +72,6 @@ Every item below cites the pinned TeX source `arxiv-v2.tex` (`arXiv:2411.03451v2
 
 | Source section | Lean module | Main contents |
 |:--- |:--- |:--- |
-| Root export | `Papers/arxiv_2411_03451.lean` | Public barrel importing all 16 paper modules |
 | §2.1–§2.3, §5, §7 | `Papers/arxiv_2411_03451/Defs.lean` | `nrdCSP`, `sprCSP`, `nrdCode`, `sprCode`, `condNrdCSP`, `wsprCode`, `wsprCSP`, `clCode`, `clCSP`, CSP↔code bridges (Propositions 2.5, 2.9, 5.3, 5.11), and auxiliary code-level separation `exists_code_sprCode_lt_nrdCode` |
 | §2.4, §3 | `Papers/arxiv_2411_03451/SimpleSparsifier.lean` | Bernoulli Chernoff bounds (Theorem 2.11, Lemmas 2.12–2.13), support bound (Lemma 3.3), and warmup sparsifier (Theorem 3.1) |
 | §4.1–§4.2 (prep) | `Papers/arxiv_2411_03451/SawinEntropy.lean` | OR-closure, VC dimension (Proposition 4.3, Lemma 4.4, Corollary 4.5), entropy bound (Proposition 4.6), Bernstein helpers, and Sawin's supporting line |

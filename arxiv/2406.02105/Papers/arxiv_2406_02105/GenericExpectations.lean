@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vignesh Kothapalli, Tom Tirer, "Can Kernel
-   Methods Explain How the Data Affects Neural Collapse?", arXiv:2406.02105 (v1),
+   Methods Explain How the Data Affects Neural Collapse?", arXiv:2406.02105 (v3),
    https://arxiv.org/abs/2406.02105. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.Probability.Distributions.Gaussian.Moments
 # Generic Expectations of Kernel NC1 Metrics and Inverse-Square Moments
 
 This module formalizes Appendix C (`app:general_results_nc1`) of Vignesh Kothapalli and Tom Tirer,
-*"Can Kernel Methods Explain How the Data Affects Neural Collapse?"* (`arXiv:2406.02105v1`),
+*"Can Kernel Methods Explain How the Data Affects Neural Collapse?"* (`arXiv:2406.02105v3`),
 deriving expected values of within-class and between-class kernel traces under a three-case
 two-class kernel moment structure, the second-order ratio expectation expansion with explicit
 remainder bounds, and the Gaussian fourth-moment and inverse-square moment calculations.
@@ -87,7 +87,7 @@ remainder bounds, and the Gaussian fourth-moment and inverse-square moment calcu
 
 ## Formalization Notes
 
-In `arXiv:2406.02105v1`, Appendix C (Lemma C.4 `lemma:exp_1_x`, Eq. (36)) states that for a
+In `arXiv:2406.02105v3`, Appendix C (Lemma C.4 `lemma:exp_1_x`, Eq. (36)) states that for a
 Gaussian random variable $x^{c,i} \sim \mathcal{N}(\mu_c, \sigma_c^2)$ (where $\sigma_c > 0$ under
 Assumption 1), $\mathbb{E}[1 / (x^{c,i})^2] = \frac{1}{\mu_c^2 + \sigma_c^2} +
 \frac{2\sigma_c^4 + 4\sigma_c^2 \mu_c^2}{(\mu_c^2 + \sigma_c^2)^3}$. While the right-hand side is

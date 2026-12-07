@@ -52,14 +52,6 @@ open scoped InnerProductSpace Matrix NNReal ENNReal Real Topology
 
 namespace Papers.arxiv_2408_02935
 
-private lemma integral_le_of_nonneg_of_le {Ω : Type*} {m0 : MeasurableSpace Ω} {μ : Measure Ω}
-    {f g : Ω → ℝ} (hf_nn : ∀ ω, 0 ≤ f ω) (hg : Integrable g μ) (hle : ∀ ω, f ω ≤ g ω) :
-    ∫ ω, f ω ∂μ ≤ ∫ ω, g ω ∂μ := by
-  by_cases hf : Integrable f μ
-  · exact integral_mono hf hg hle
-  · rw [integral_undef hf]
-    exact integral_nonneg fun ω ↦ (hf_nn ω).trans (hle ω)
-
 /-! ### 1. Transformed Process $Y^N_j$, Eq. (3.4), and Stepwise Dissipation -/
 
 /-- The shifted process $Y^N_j := X^N_j - W^N_j \in V_N$ introduced in the proof of Proposition 3.1
@@ -536,6 +528,9 @@ theorem dieg_lyapunov_moment_bound {Ω : Type*} {m0 : MeasurableSpace Ω}
   have hp2 : 2 ≤ p + 1 := by
     have hp1 := (hasPolynomialGrowth_iff.mp hf.polyGrowth).1
     linarith
+  have hX_int : ∀ j, Integrable (fun ω ↦ ‖X j ω‖ ^ 2) μ :=
+    integrable_norm_sq_dieg_iterates hf.continuous_f hf.oneSidedLipschitz
+      hg hbou hτ.le hstep_cond X η hstep hnoise hX0
   have hY_int : ∀ j, Integrable (fun ω ↦ ‖transformedProcess (fun k ↦ X k ω)
       (discreteStochConv τ (fun k ↦ η k ω)) j‖ ^ 2) μ :=
     integrable_norm_sq_transformedProcess hf.continuous_f hf.oneSidedLipschitz
@@ -647,7 +642,7 @@ theorem dieg_lyapunov_moment_bound {Ω : Type*} {m0 : MeasurableSpace Ω}
           (discreteStochConv τ (fun m ↦ η m ω)) j‖ ^ 2 +
           2 * ‖discreteStochConv τ (fun m ↦ η m ω) j‖ ^ 2) μ :=
       ((hY_int j).const_mul 2).add ((hW_int j).const_mul 2)
-    have hX_le := integral_le_of_nonneg_of_le (fun ω ↦ sq_nonneg _) hR_int hX_pt
+    have hX_le := integral_mono (hX_int j) hR_int hX_pt
     rw [integral_add ((hY_int j).const_mul 2) ((hW_int j).const_mul 2),
       integral_const_mul, integral_const_mul] at hX_le
     have hWj := hW_l2_le j
@@ -675,7 +670,7 @@ theorem dieg_lyapunov_moment_bound {Ω : Type*} {m0 : MeasurableSpace Ω}
           (discreteStochConv τ (fun m ↦ η m ω)) (k + 1)‖ ^ 2 +
           (1 + δ⁻¹) * ‖discreteStochConv τ (fun m ↦ η m ω) (k + 1)‖ ^ 2) μ :=
       ((hY_int (k + 1)).const_mul (1 + δ)).add ((hW_int (k + 1)).const_mul (1 + δ⁻¹))
-    have hX_le := integral_le_of_nonneg_of_le (fun ω ↦ sq_nonneg _) hR_int hX_pt
+    have hX_le := integral_mono (hX_int (k + 1)) hR_int hX_pt
     rw [integral_add ((hY_int (k + 1)).const_mul (1 + δ)) ((hW_int (k + 1)).const_mul (1 + δ⁻¹)),
       integral_const_mul, integral_const_mul] at hX_le
     have hcomb : ∫ ω, ‖X (k + 1) ω‖ ^ 2 ∂μ ≤

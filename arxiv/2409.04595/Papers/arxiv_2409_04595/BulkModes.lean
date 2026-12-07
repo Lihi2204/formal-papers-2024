@@ -109,20 +109,20 @@ conjugation $\Xi = \sigma_x K$, non-Majorana character, and valley-flip substitu
 
 ## Source correspondence
 
-* `manuscript.tex` (`\label{sec:Spinor}` and `\label{sec:ZEM}`):
+* `manuscript.tex` (Sections III.A and III.B):
   - Zero-field coupled sublattice ODEs: `Papers.arxiv_2409_04595.solvesValleyDirac_zero_field_iff`.
   - Second-order sublattice-$B$ ODE and $\phi_A$ reconstruction:
     `Papers.arxiv_2409_04595.SolvesValleyDirac.neg_deriv_deriv_one_add_sq`,
     `Papers.arxiv_2409_04595.SolvesValleyDirac.phiA_eq_of_ne_zero`.
   - Hyperbolic representation, boundary system, and spurious $z = 0$ mode
-    (`\label{eq:DiracEquationhbGNRbc}`, lines 319–329):
+    (Eqs. (34)–(36), lines 319–329):
 `Papers.arxiv_2409_04595.existsUnique_exp_of_second_order_ode`,
     `Papers.arxiv_2409_04595.second_order_ode_iff_exists_exp`,
 `Papers.arxiv_2409_04595.exp_neg_half_bc_iff`, `Papers.arxiv_2409_04595.exp_pos_half_bc_sub_c2`,
 `Papers.arxiv_2409_04595.hyperbolic_hardWallBC_iff`,
     `Papers.arxiv_2409_04595.phiB_eq_zero_of_sq_eq`,
     `Papers.arxiv_2409_04595.isValleyDiracMode_eq_zero_of_sq_eq`.
-  - Standing-wave system and bulk spectrum quantization (`\label{eq:DiracEquationbc2}`,
+  - Standing-wave system and bulk spectrum quantization (Eqs. (37)–(38),
     lines 330–335): `Papers.arxiv_2409_04595.standing_wave_bc_iff_sin_eq_zero`,
     `Papers.arxiv_2409_04595.standing_wave_bc_iff_quantized`,
     `Papers.arxiv_2409_04595.exists_nontrivial_isValleyDiracMode_zero_field_iff`,
@@ -143,7 +143,7 @@ conjugation $\Xi = \sigma_x K$, non-Majorana character, and valley-flip substitu
     `Papers.arxiv_2409_04595.solvesValleyDirac_zero_energy_smul_iff`,
     `Papers.arxiv_2409_04595.solvesValleyDirac_zero_energy_iff_exp`.
   - Hard-wall ZEM selection, normalization, and $\kappa_y \to 0$ delocalization
-    (`\label{eq:DiracEuationhbGNRJackiwRebbiExponentialGrowth}`, lines 370–392):
+    (Eqs. (43)–(45), lines 370–392):
 `Papers.arxiv_2409_04595.isValleyDiracMode_zero_energy_iff`,
     `Papers.arxiv_2409_04595.zemNormFactor`, `Papers.arxiv_2409_04595.zemPlus`,
     `Papers.arxiv_2409_04595.div_sinh_mul_pos`, `Papers.arxiv_2409_04595.zemNormFactor_pos`,
@@ -154,7 +154,7 @@ conjugation $\Xi = \sigma_x K$, non-Majorana character, and valley-flip substitu
 `Papers.arxiv_2409_04595.tendsto_zemPlus_zero`,
     `Papers.arxiv_2409_04595.integral_spinorNormSq_delocalizedPlus`.
   - Opposite-sublattice ZEM, charge conjugation $\Xi = \sigma_x K$, non-Majorana property, and
-    valley flip (`\label{eq:DiracEuationhbGNRJackiwRebbiExponentialGrowthNormA}`, lines 393–401):
+    valley flip (Eq. (46), lines 393–401):
     `Papers.arxiv_2409_04595.SatisfiesOppositeHardWallBC`, `Papers.arxiv_2409_04595.zemMinus`,
 `Papers.arxiv_2409_04595.solvesValleyDirac_zemMinus`,
     `Papers.arxiv_2409_04595.satisfiesOppositeHardWallBC_zemMinus`,

@@ -20,7 +20,7 @@ import Mathlib.Topology.MetricSpace.Perfect
 
 This module formalizes the Cantor–Bendixson derived degree machinery and the forward direction of
 Kato–Park (1999, Theorem 2.2) from Section 5 of Alfonso Artigue, Luis Ferrari, and Jorge Groisman,
-*Nonstandard analysis of asymptotic points of expansive systems* (`arXiv:2412.10201`, CC0 1.0):
+*Nonstandard analysis of asymptotic points of expansive systems* (`arXiv:2412.10201v1`, CC0 1.0):
 
 1. **Derived degree and homeomorphism invariance of Cantor–Bendixson derivatives**:
    `derivedDegree` (the least ordinal `α` at which `(Set.univ : Set X)ᵈ[α]` is finite),
@@ -36,13 +36,13 @@ Kato–Park (1999, Theorem 2.2) from Section 5 of Alfonso Artigue, Luis Ferrari,
 
 ## Main declarations
 
-- `Papers.«arxiv-2412.10201».derivedDegree`, `derivedDegree_def`,
+- `Papers.arxiv_2412_10201.derivedDegree`, `derivedDegree_def`,
   `iteratedDerivedSet_derivedDegree_finite`, `derivedDegree_le_of_finite`,
   `infinite_of_lt_derivedDegree`.
-- `Papers.«arxiv-2412.10201».image_derivedSet`, `image_iteratedDerivedSet`,
+- `Papers.arxiv_2412_10201.image_derivedSet`, `image_iteratedDerivedSet`,
   `image_iteratedDerivedSet_univ`, `restrictIteratedDerivedSet`, `restrictIteratedDerivedSet_apply`,
   `restrictIteratedDerivedSet_zpow_val`, `restrictIteratedDerivedSet_factorial_fix`.
-- `Papers.«arxiv-2412.10201».perfectKernel_univ_eq_empty_of_countable`,
+- `Papers.arxiv_2412_10201.perfectKernel_univ_eq_empty_of_countable`,
   `iteratedDerivedSet_derivedDegree_nonempty`, `derivedDegree_eq_succ_of_isTwoSidedExpansive`.
 
 ## Source correspondence
@@ -53,7 +53,7 @@ Corresponds to `main.tex` (`arXiv:2412.10201v1`):
   (Kato–Park 1999, Theorem 2.2 forward implication).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2412_10201
 
@@ -66,7 +66,7 @@ section DerivedDegree
 
 /-- The derived degree `deg(X)` of a topological space `X`: the least ordinal `α` such that
 `(Set.univ : Set X)ᵈ[α]` is finite (defaulting to `0` if no such ordinal exists). -/
-noncomputable def derivedDegree (X : Type*) [TopologicalSpace X] : Ordinal :=
+@[expose] noncomputable def derivedDegree (X : Type*) [TopologicalSpace X] : Ordinal :=
   sInf {α : Ordinal | ((Set.univ : Set X)ᵈ[α]).Finite}
 
 /-- Definitional unfolding of `derivedDegree`. -/
@@ -132,7 +132,7 @@ theorem image_iteratedDerivedSet_univ {X : Type*} [TopologicalSpace X]
 
 /-- Restriction of a self-homeomorphism `f : X ≃ₜ X` to the invariant closed subspace
 `(Set.univ : Set X)ᵈ[α]`. -/
-def restrictIteratedDerivedSet {X : Type*} [TopologicalSpace X]
+@[expose] def restrictIteratedDerivedSet {X : Type*} [TopologicalSpace X]
     (f : X ≃ₜ X) (α : Ordinal) :
     ((Set.univ : Set X)ᵈ[α] : Set X) ≃ₜ ((Set.univ : Set X)ᵈ[α] : Set X) where
   toFun x := ⟨f x.1, by

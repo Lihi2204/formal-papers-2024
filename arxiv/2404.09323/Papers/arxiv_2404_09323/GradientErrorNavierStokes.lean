@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xuejian Li, John R. Singler, Xiaoming He,
    "Incremental data compression for PDE-constrained optimization with a data assimilation
-   application", arXiv:2404.09323, https://arxiv.org/abs/2404.09323. Original paper copyright
+   application", arXiv:2404.09323v3, https://arxiv.org/abs/2404.09323v3. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,11 +16,10 @@ public import Papers.arxiv_2404_09323.NavierStokesSchemes
 /-!
 # Gradient Error Analysis for the Navier–Stokes Data Assimilation Problem
 
-Formalization of the adjoint error identity, spacetime Grönwall stability (`\label{NSe8}`), and
-Theorem `thm2` (`\label{thm2}`, `\label{NavierGraidentBound}`) from Section 4.2.2 (`\label{NGD}`)
-of Xuejian Li, John R. Singler, and Xiaoming He, "Incremental data compression for PDE-constrained
-optimization with a data assimilation application" (`arXiv:2404.09323`), built on
-`Papers.arxiv_2404_09323.NavierStokesSchemes`.
+Formalization of the adjoint error identity, spacetime Grönwall stability (eq. (49)), and
+Theorem 8 (eq. (50)) from Section 4.2.2 of Xuejian Li, John R. Singler, and Xiaoming He,
+"Incremental data compression for PDE-constrained optimization with a data assimilation
+application" (`arXiv:2404.09323v3`), built on `Papers.arxiv_2404_09323.NavierStokesSchemes`.
 
 ## Main declarations
 
@@ -30,17 +29,17 @@ optimization with a data assimilation application" (`arXiv:2404.09323`), built o
 * `Papers.arxiv_2404_09323.NavierStokesPDE.ns_adjoint_error_identity`,
   `ns_adjoint_step_energy_ineq`, `ns_adjoint_error_spacetime_bound`,
   `ns_pde_gradient_error_bound_explicit`, `ns_pde_gradient_error_bound`: discrete adjoint error
-  identity, energy estimate, spacetime stability bound (`\label{NSe8}`), and Theorem `thm2`.
+  identity, energy estimate, spacetime stability bound (eq. (49)), and Theorem 8.
 
 ## Source correspondence
 
-Section 4.2.2 (`\label{NGD}`) of `sn-article.tex`:
-* `\label{NSe}`, `\label{NSt}`, `\label{NSe3}`: `ns_adjoint_error_identity`.
-* `\label{NSe4}`, `\label{NSe5}`, `\label{NSe6}`: `ns_adjoint_step_energy_ineq`.
-* `\label{NSe7}`, `\label{NSe8}`: `ns_adjoint_error_spacetime_bound` (absorbs the factor `2` in
-  `\label{NSe7}` into `nsGradErrorConst`).
-* `\label{thm2}`, `\label{NavierGraidentBound}`: `ns_pde_gradient_error_bound_explicit`,
-  `ns_pde_gradient_error_bound`. Display `\label{NSApp}` prints `u_h^{*j}` for `u_{h,r}^{*j}` and
+Section 4.2.2 of `sn-article.tex`:
+* Eqs. (42), (43), (44): `ns_adjoint_error_identity`.
+* Eqs. (45), (46), (47): `ns_adjoint_step_energy_ineq`.
+* Eqs. (48), (49): `ns_adjoint_error_spacetime_bound` (absorbs the factor `2` in
+  eq. (48) into `nsGradErrorConst`).
+* Theorem 8, eq. (50): `ns_pde_gradient_error_bound_explicit`,
+  `ns_pde_gradient_error_bound`. Display eq. (41) prints `u_h^{*j}` for `u_{h,r}^{*j}` and
   `u_h^{*n} = 0` for `u_{h,r}^{*n} = 0`. See `NavierStokesWitness` for the concrete 2D witness.
 
 ## Formalization notes
@@ -51,7 +50,7 @@ Section 4.2.2 (`\label{NGD}`) of `sn-article.tex`:
   `V_h^{div} ⊂ H¹₀(Ω)`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -296,13 +295,13 @@ private lemma abs_adjoint_step_energy_ineq {E L G : Type*}
 
 end Helpers
 
-/-! ### Adjoint Error Equation, Spacetime Bound (`\label{NSe8}`), and Theorem `thm2` -/
+/-! ### Adjoint Error Equation, Spacetime Bound (eq. (49)), and Theorem 8 -/
 
 section GradientErrorAnalysis
 variable {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d))}
 
 
-/-- Discrete adjoint error identity (`\label{NSe}`, `\label{NSt}`, `\label{NSe3}`): subtracting
+/-- Discrete adjoint error identity (eqs. (42), (43), (44)): subtracting
 the compressed adjoint equation from the exact adjoint equation and testing against `e^j`. -/
 theorem ns_adjoint_error_identity
     {hb : IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d)))} {hd1 : 1 ≤ d} {hd3 : d ≤ 3}
@@ -345,7 +344,7 @@ theorem ns_adjoint_error_identity
     (hStar.2.2 j ej (he_div j)) (hStarR.2.2 j ej (he_div j))
 
 
-/-- Single-step energy inequality (`\label{NSe4}`, `\label{NSe5}`, `\label{NSe6}`) for the
+/-- Single-step energy inequality (eqs. (45), (46), (47)) for the
 adjoint error trajectory `e^j = u_h^{*j} - u_{h,r}^{*j}`. -/
 theorem ns_adjoint_step_energy_ineq
     {hb : IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d)))} {hd1 : 1 ≤ d} {hd3 : d ≤ 3}
@@ -442,14 +441,14 @@ theorem nsMaxTimeStep_pos (hb : IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d))
   inv_pos.mpr (by linarith [half_le_nsHalfAlpha hb hd1 hd3 hν uApprox])
 
 
-/-- Explicit discrete Grönwall exponential growth constant `C₃` (`\label{NSe8}`). -/
+/-- Explicit discrete Grönwall exponential growth constant `C₃` (eq. (49)). -/
 def nsGrowthConst (hb : IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d))))
     (hd1 : 1 ≤ d) (hd3 : d ≤ 3) (ν τ : ℝ) {n : ℕ} (uApprox : Fin n → SobolevH10Vec Ω) : ℝ :=
   let αHalf := nsHalfAlpha hb hd1 hd3 ν uApprox
   (2 * αHalf) / (1 - 2 * τ * αHalf)
 
 
-/-- Positivity of the discrete Grönwall exponential growth constant `C₃` (`\label{NSe8}`). -/
+/-- Positivity of the discrete Grönwall exponential growth constant `C₃` (eq. (49)). -/
 theorem nsGrowthConst_pos (hb : IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d))))
     (hd1 : 1 ≤ d) (hd3 : d ≤ 3) {ν τ : ℝ} (hν : 0 < ν) {n : ℕ}
     (uApprox : Fin n → SobolevH10Vec Ω)
@@ -482,14 +481,14 @@ private lemma grad_sq_add_le_nsMaxAdjointGradSq {n : ℕ}
   · exact absurd ⟨j, Finset.mem_univ j⟩ h
 
 
-/-- Explicit gradient-error prefactor `C₄ ≥ 1` (`\label{NSe6}`, `\label{NSe8}`). -/
+/-- Explicit gradient-error prefactor `C₄ ≥ 1` (eqs. (47), (49)). -/
 def nsGradErrorConst (hb : IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d))))
     (hd1 : 1 ≤ d) (hd3 : d ≤ 3) (ν : ℝ) {n : ℕ}
     (uStar uStarR : Fin (n + 1) → SobolevH10Vec Ω) : ℝ :=
   2 * max ((3 * nsTrilinearConst₁ hb hd1 hd3 ^ 2 / ν) * nsMaxAdjointGradSq uStar uStarR) (1 / 2)
 
 
-/-- Positivity of the gradient-error prefactor `C₄ ≥ 1` (`\label{NSe6}`, `\label{NSe8}`). -/
+/-- Positivity of the gradient-error prefactor `C₄ ≥ 1` (eqs. (47), (49)). -/
 theorem nsGradErrorConst_pos (hb : IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d))))
     (hd1 : 1 ≤ d) (hd3 : d ≤ 3) (ν : ℝ) {n : ℕ}
     (uStar uStarR : Fin (n + 1) → SobolevH10Vec Ω) :
@@ -547,7 +546,7 @@ private lemma abs_explicit_grad_bound {e0Norm sumRest hs C₃ C₄ ε : ℝ}
   exact hsqrt_le.trans (mul_le_mul_of_nonneg_left hHS (Real.sqrt_nonneg _))
 
 
-/-- **Spacetime adjoint stability estimate** (`\label{NSe8}`, Section 4.2.2):
+/-- **Spacetime adjoint stability estimate** (eq. (49), Section 4.2.2):
 when `0 < ν`, `0 < τ`, and `τ < nsMaxTimeStep hb hd1 hd3 ν uApprox`, the discrete
 `L^\infty(L^2) ∩ L^2(H^1)` adjoint error is controlled by the `L^2(0, T; H^1(Ω))` forward
 compression error. -/
@@ -610,7 +609,7 @@ theorem ns_adjoint_error_spacetime_bound
         ((mul_left_comm (Real.exp (C₃ * ((n : ℝ) * τ))) C₄ _).trans (mul_assoc _ _ _).symm)))
 
 
-/-- **Theorem `thm2` (explicit constants)** (`\label{thm2}`, `\label{NavierGraidentBound}`):
+/-- **Theorem 8 (explicit constants)** (eq. (50)):
 given `0 < ν`, `0 < τ < nsMaxTimeStep`, and `H¹`-weighted Hilbert–Schmidt compression error `≤ ε`,
 the discrete gradient error `ξ` satisfies
 `‖ξ‖_{L²(Ω)} ≤ √(nsGradErrorConst * exp (nsGrowthConst * T)) * ε` with `T = n τ`. -/
@@ -659,7 +658,7 @@ theorem ns_pde_gradient_error_bound_explicit
     (ContinuousLinearMap.hilbertSchmidtNorm_nonneg _) hHS hst')
 
 
-/-- **Theorem 8 (existential constants)** (`\label{thm2}`, `\label{NavierGraidentBound}`):
+/-- **Theorem 8 (existential constants)** (eq. (50)):
 for any `0 < ν` and compressed snapshot vectors `uApproxVec`, there exists `τ_max > 0` such that
 for every `0 < τ < τ_max` there is `C₃ > 0` (independent of `uExactVec`, `uStar`, `uStarR`, `u₀`,
 `γ`, `ε`), and for every pair of exact and compressed mixed adjoint trajectories there is `C₄ > 0`

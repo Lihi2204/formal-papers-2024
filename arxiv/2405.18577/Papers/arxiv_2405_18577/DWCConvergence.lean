@@ -42,7 +42,7 @@ singleton dual domains `Y = Z = {0}`:
 
 ## Source correspondence
 
-From `SLDC_arxiv_v3.tex` (`arXiv:2405.18577v3`):
+From `SLDC_arxiv_v3.tex` (`arXiv:2405.18577v4`):
 - Algorithm 2 (`\label{algo:2}`, L472--484): `smagDWCIter` and
   `smagIter_singleton_eq_smagDWCIter`.
 - Detailed Corollary 1 (`\label{cor:1_full}`, L1224--1249): `cor1_full`, `cor1_full_paperLF`.

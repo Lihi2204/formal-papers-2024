@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jonathon Riddell, Curt von Keyserlingk,
    Tomaž Prosen, Bruno Bertini, "Structural Stability Hypothesis of Dual Unitary Quantum Chaos",
-   arXiv:2402.19096 (v1), https://arxiv.org/abs/2402.19096, DOI:
+   arXiv:2402.19096 (v2), https://arxiv.org/abs/2402.19096, DOI:
    https://doi.org/10.1103/PhysRevResearch.6.033226. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Positivity
 # Perturbation Term-Counting Combinatorics and Catalan Series Convergence
 
 Combinatorial enumeration of perturbative symbol monomials and Catalan generating-function
-convergence bounds for `arXiv:2402.19096v1` (*"Structural Stability Hypothesis of Dual Unitary
+convergence bounds for `arXiv:2402.19096v2` (*"Structural Stability Hypothesis of Dual Unitary
 Quantum Chaos"*).
 
 ## Main declarations
@@ -39,7 +39,7 @@ Quantum Chaos"*).
   generating function, and exponentially decaying eigenvalue-perturbation bound (Eqs. 1080–1091).
 
 ## Source correspondence
-- `arxiv_draft_1.tex` (`arXiv:2402.19096v1`), Sec. 4
+- `arxiv_draft_1.tex` (`arXiv:2402.19096v2`), Sec. 4
   (`sec:pertubationtheory`, Eqs. `eq:lambdanboundmod`–`eq:eigenvalueapprox`, lines 1046–1092).
 - Source note (line 1069): the prose states `𝒩_3 = 3`, whereas Eqs. `eq:lambda1`, `eq:Nkalt`,
   and `1071–1075` give `𝒩_3 = 2 = C_2` (`pertTermCount_three`).

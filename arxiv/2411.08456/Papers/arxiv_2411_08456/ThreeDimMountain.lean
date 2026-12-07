@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jean-François Marckert, Ludovic Morin, "The
-   Sylvester question in $\mathbb{R}^d$: convex sets with a flat floor", arXiv:2411.08456 (v1),
+   Sylvester question in $\mathbb{R}^d$: convex sets with a flat floor", arXiv:2411.08456 (v2),
    https://arxiv.org/abs/2411.08456. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -16,7 +16,7 @@ public import Papers.arxiv_2411_08456.ThreeDimMountainMeasures
 # Universal Lower Bound for 3D Mountains (Theorem `theo:dfreghrtu`)
 
 This module completes the formalization of Section 4.1 of Marckert and Morin,
-*The Sylvester question in $\mathbb{R}^d$: convex sets with a flat floor* (`arXiv:2411.08456v1`,
+*The Sylvester question in $\mathbb{R}^d$: convex sets with a flat floor* (`arXiv:2411.08456v2`,
 `arkiv_version.tex:868-951`):
 
 - The colored zone `coloredZone a h` of Figure `calc1`, its weight

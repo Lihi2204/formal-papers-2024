@@ -11,8 +11,8 @@ module
 
 public import Papers.arxiv_2412_16448.Basic
 public import Papers.arxiv_2412_16448.BacktrackCharging
-public import Papers.arxiv_2412_16448.RandomLine
-public import Papers.arxiv_2412_16448.ZigZagRatio
+import Papers.arxiv_2412_16448.RandomLine
+import Papers.arxiv_2412_16448.ZigZagRatio
 import Papers.arxiv_2412_16448.OrderGap
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Real.Pi.Bounds
@@ -20,9 +20,9 @@ import Mathlib.Analysis.Real.Pi.Bounds
 /-!
 # Case A / Case B Dichotomy and Main Universal TSP Lower Bound
 
-Formalization of Section 2 (`main.tex` lines 133–155) and Theorem 1 (`main.tex` lines 99–105) of
-Cosmas Kravaris, *"Lower bounds for the universal TSP on the plane"*
-(`main.tex`, `arXiv:2412.16448`):
+Formalization of Section 2 (`main.tex`, lines 204–275) and Theorem 1.2 (`main.tex`, lines 122–128)
+of Cosmas Kravaris, *"Lower bounds for the universal TSP on the plane"*
+(`main.tex`, `arXiv:2412.16448v2`):
 
 1. `caseA_or_caseB`: unconditional dichotomy for any linear order on `[0, 1]^2` and admissible
    scale/angle parameters `(r, M)`.
@@ -49,16 +49,52 @@ Cosmas Kravaris, *"Lower bounds for the universal TSP on the plane"*
 
 ## Source correspondence
 
-- `main.tex`, Theorem 1 (lines 99–105) and Section 2 (lines 135–154).
+- `main.tex`, Theorem 1.2 (lines 122–128) and Section 2 (lines 204–275).
 
 ## Formalization notes
 
-See `Papers/arxiv_2412_16448/README.md` (`## Formalization Notes`) for the spiral chain index cap
-`K = ⌊M^2 / 50⌋` and path-TSP order-ratio ceiling `OR_≤(n) ≤ n - 1`.
+See `README.md` (`## Formalization Notes`) for the spiral chain index cap `K = ⌊M^2 / 50⌋`,
+path-TSP order-ratio ceiling `OR_≤(n) ≤ n - 1`, and constant adjustments.
 -/
 
-@[expose] public section
+public section
 namespace Papers.arxiv_2412_16448
+
+private theorem sixteen_le_of_M_bound {M r : ℕ} (hM : 180 ^ 2 < M)
+    (hM_bound : (M : ℝ) ≤ (1 / 10 ^ 5 : ℝ) * ((r : ℝ) / Real.log (r : ℝ)) ^ ((1 : ℝ) / 9)) :
+    16 ≤ r := by
+  by_contra hlt
+  have hr15 : r ≤ 15 := by omega
+  have hM_gt : (32400 : ℝ) < (M : ℝ) := by exact_mod_cast hM
+  rcases le_or_gt r 1 with hr1 | hr2
+  · have hlog0 : Real.log (r : ℝ) = 0 := by
+      have : r = 0 ∨ r = 1 := by omega
+      rcases this with rfl | rfl <;> simp
+    have h0 : ((r : ℝ) / Real.log (r : ℝ)) ^ ((1 : ℝ) / 9) = 0 := by
+      rw [hlog0, div_zero, Real.zero_rpow (by norm_num)]
+    linarith
+  · have hexp_half : Real.exp (1 / 2 : ℝ) < 2 := by
+      have hsq : (Real.exp (1 / 2 : ℝ)) ^ 2 < (2 : ℝ) ^ 2 := by
+        rw [← Real.exp_nat_mul]; norm_num
+        exact lt_trans Real.exp_one_lt_d9 (by norm_num)
+      nlinarith [Real.exp_pos (1 / 2 : ℝ)]
+    have hlog2 : (1 / 2 : ℝ) < Real.log 2 := by
+      have h := Real.log_lt_log (Real.exp_pos (1 / 2 : ℝ)) hexp_half
+      rwa [Real.log_exp] at h
+    have hlogr : (1 / 2 : ℝ) < Real.log (r : ℝ) :=
+      hlog2.trans_le (Real.log_le_log (by norm_num) (by exact_mod_cast hr2))
+    have hdiv_le : (r : ℝ) / Real.log (r : ℝ) ≤ 30 := by
+      have hr_real : (r : ℝ) ≤ 15 := by exact_mod_cast hr15
+      rw [div_le_iff₀ (by linarith)]
+      linarith
+    have hrpow_le : ((r : ℝ) / Real.log (r : ℝ)) ^ ((1 : ℝ) / 9) ≤ 30 := by
+      have h1 : ((r : ℝ) / Real.log (r : ℝ)) ^ ((1 : ℝ) / 9) ≤ (30 : ℝ) ^ ((1 : ℝ) / 9) :=
+        Real.rpow_le_rpow (by positivity) hdiv_le (by norm_num)
+      have h2 : (30 : ℝ) ^ ((1 : ℝ) / 9) ≤ (30 : ℝ) ^ (1 : ℝ) :=
+        Real.rpow_le_rpow_of_exponent_le (by norm_num) (by norm_num)
+      rw [Real.rpow_one] at h2
+      exact h1.trans h2
+    linarith
 
 private theorem log_pos_of_sixteen_le {r : ℕ} (hr : 16 ≤ r) : 2 < Real.log (r : ℝ) := by
   have hexp1 : Real.exp 1 < 3 := lt_trans Real.exp_one_lt_d9 (by norm_num)
@@ -70,28 +106,28 @@ private theorem log_pos_of_sixteen_le {r : ℕ} (hr : 16 ≤ r) : 2 < Real.log (
   have hlog := Real.log_lt_log (Real.exp_pos 2) hexp2; rwa [Real.log_exp] at hlog
 
 private theorem caseA_width_lt_length {M r : ℕ} (hM : 180 ^ 2 < M) (hr : 16 ≤ r)
-    (hM_bound : (M : ℝ) ≤ (1 / 10 ^ 12 : ℝ) * ((r : ℝ) / Real.log (r : ℝ)) ^ ((1 : ℝ) / 9)) :
+    (hM_bound : (M : ℝ) ≤ (1 / 10 ^ 5 : ℝ) * ((r : ℝ) / Real.log (r : ℝ)) ^ ((1 : ℝ) / 9)) :
     1000 * Real.sqrt ((M : ℝ) * Real.log (r : ℝ) / (r : ℝ)) < (1 / 100 : ℝ) / (M : ℝ) ^ 4 := by
   have hM_gt : (32400 : ℝ) < (M : ℝ) := by exact_mod_cast hM
   have hlog_gt := log_pos_of_sixteen_le hr; have hM_pos : (0 : ℝ) < (M : ℝ) := by positivity
   have hr_pos : (0 : ℝ) < (r : ℝ) := by positivity
   have hr_div_log_pos : 0 < (r : ℝ) / Real.log (r : ℝ) := by positivity
-  have hM9 : (M : ℝ) ^ 9 ≤ ((1 / 10 ^ 108 : ℝ) * (r : ℝ)) / Real.log (r : ℝ) := by
+  have hM9 : (M : ℝ) ^ 9 ≤ ((1 / 10 ^ 45 : ℝ) * (r : ℝ)) / Real.log (r : ℝ) := by
     have hpow := pow_le_pow_left₀ hM_pos.le hM_bound 9
     rw [mul_pow, ← Real.rpow_natCast (((r : ℝ) / Real.log (r : ℝ)) ^ ((1 : ℝ) / 9)) 9,
       ← Real.rpow_mul hr_div_log_pos.le,
-      show (1 / 10 ^ 12 : ℝ) ^ 9 = 1 / 10 ^ 108 by norm_num] at hpow
+      show (1 / 10 ^ 5 : ℝ) ^ 9 = 1 / 10 ^ 45 by norm_num] at hpow
     norm_num at hpow; rw [← mul_div_assoc] at hpow; norm_num at hpow ⊢; exact hpow
-  have hprod : (M : ℝ) * Real.log (r : ℝ) / (r : ℝ) ≤ ((1 / 10 ^ 54 : ℝ) / (M : ℝ) ^ 4) ^ 2 := by
-    rw [div_le_iff₀ hr_pos, show ((1 / 10 ^ 54 : ℝ) / (M : ℝ) ^ 4) ^ 2 * (r : ℝ) =
-      ((1 / 10 ^ 108 : ℝ) * (r : ℝ)) / (M : ℝ) ^ 8 by ring, le_div_iff₀ (by positivity)]
+  have hprod : (M : ℝ) * Real.log (r : ℝ) / (r : ℝ) ≤ ((1 / 10 ^ 22 : ℝ) / (M : ℝ) ^ 4) ^ 2 := by
+    rw [div_le_iff₀ hr_pos, show ((1 / 10 ^ 22 : ℝ) / (M : ℝ) ^ 4) ^ 2 * (r : ℝ) =
+      ((1 / 10 ^ 44 : ℝ) * (r : ℝ)) / (M : ℝ) ^ 8 by ring, le_div_iff₀ (by positivity)]
     have h1 := (le_div_iff₀ (by positivity : (0 : ℝ) < Real.log (r : ℝ))).mp hM9
     nlinarith [show (M : ℝ) * Real.log (r : ℝ) * (M : ℝ) ^ 8 = (M : ℝ) ^ 9 * Real.log (r : ℝ) by
       ring]
-  have hsqrt : Real.sqrt ((M : ℝ) * Real.log (r : ℝ) / (r : ℝ)) ≤ (1 / 10 ^ 54 : ℝ) / (M : ℝ) ^ 4 :=
+  have hsqrt : Real.sqrt ((M : ℝ) * Real.log (r : ℝ) / (r : ℝ)) ≤ (1 / 10 ^ 22 : ℝ) / (M : ℝ) ^ 4 :=
     (Real.sqrt_le_sqrt hprod).trans (Real.sqrt_sq (by positivity)).le
   exact (mul_le_mul_of_nonneg_left hsqrt (by norm_num)).trans_lt
-    ((div_lt_div_of_pos_right (by norm_num : 1000 * (1 / 10 ^ 54 : ℝ) < 1 / 100)
+    ((div_lt_div_of_pos_right (by norm_num : 1000 * (1 / 10 ^ 22 : ℝ) < 1 / 100)
       (by positivity : (0 : ℝ) < (M : ℝ) ^ 4)).trans_eq' (by ring))
 
 private theorem gridAngle_def (M : ℕ) (k : ZMod M) :
@@ -137,22 +173,23 @@ private theorem nonempty_backtrackChoice_iff (M r : ℕ) (le : LinearOrder UnitS
       rect₁_mem := fun k hk Q ↦ (Classical.choose_spec (hall k hk Q)).2.1,
       rect₂_mem := fun k hk Q ↦ (Classical.choose_spec (hall k hk Q)).2.2 }⟩⟩
 
-/-- **Case A / Case B dichotomy (`main.tex`, lines 145–149)**: for admissible `(r, M)`, either
-Case A (`|S| ≤ 2^(r + 5)`, ratio `≥ 10^(-10) √(r / (M^9 log r))`) or Case B (`2 ≤ |S| ≤ M`,
-ratio `≥ (1 / 20000) max(M^(1/3), √|S|)`) holds. -/
+/-- **Case A / Case B dichotomy (`main.tex`, Proposition 2.1, lines 219–226)**: for admissible
+`(r, M)`, either Case A (`|S| ≤ 2^(r + 5)`, ratio `≥ 10^(-10) √(r / (M^9 log r))`) or Case B
+(`2 ≤ |S|`, `(S.card : ℝ) ≤ 10 * M^(2/3)`, ratio `≥ (1 / 20000) max(M^(1/3), √|S|)`) holds. -/
 theorem caseA_or_caseB (le : LinearOrder UnitSquare) (r M : ℕ)
-    (hM : 180 ^ 2 < M) (hM4 : 4 ∣ M) (hr : 16 ≤ r) (hr_log : (10 ^ 13 : ℝ) ≤ Real.log (r : ℝ))
-    (hM_bound : (M : ℝ) ≤ (1 / 10 ^ 12 : ℝ) * ((r : ℝ) / Real.log (r : ℝ)) ^ ((1 : ℝ) / 9)) :
+    (hM : 180 ^ 2 < M) (hM4 : 4 ∣ M)
+    (hM_bound : (M : ℝ) ≤ (1 / 10 ^ 5 : ℝ) * ((r : ℝ) / Real.log (r : ℝ)) ^ ((1 : ℝ) / 9)) :
     (∃ S : Finset UnitSquare, 2 ≤ S.card ∧ S.card ≤ 2 ^ (r + 5) ∧
       (1 / 10 ^ 10 : ℝ) * Real.sqrt ((r : ℝ) / ((M : ℝ) ^ 9 * Real.log (r : ℝ))) ≤
         @orderCost UnitSquare _ le S / tsp S) ∨
-    (∃ S : Finset UnitSquare, 2 ≤ S.card ∧ S.card ≤ M ∧
+    (∃ S : Finset UnitSquare, 2 ≤ S.card ∧ (S.card : ℝ) ≤ 10 * (M : ℝ) ^ ((2 : ℝ) / 3) ∧
       (1 / 20000 : ℝ) * ((M : ℝ) ^ ((1 : ℝ) / 3)) ≤ @orderCost UnitSquare _ le S / tsp S ∧
       (1 / 20000 : ℝ) * Real.sqrt (S.card : ℝ) ≤ @orderCost UnitSquare _ le S / tsp S) := by
+  have hr : 16 ≤ r := sixteen_le_of_M_bound hM hM_bound
   let l : ℝ := (1 / 100 : ℝ) / (M : ℝ) ^ 4
   let w : ℝ := 1000 * Real.sqrt ((M : ℝ) * Real.log (r : ℝ) / (r : ℝ))
   by_cases hchoice : Nonempty (BacktrackChoice M r le l w)
-  · exact Or.inl (caseA_lower_bound hM hr hr_log hM_bound rfl rfl hchoice)
+  · exact Or.inl (caseA_lower_bound hM hM_bound rfl rfl hchoice)
   · right; rw [nonempty_backtrackChoice_iff] at hchoice; push Not at hchoice
     rcases hchoice with ⟨t, _, Q, hno_bt⟩
     have hw_pos : 0 < w := by
@@ -161,7 +198,7 @@ theorem caseA_or_caseB (le : LinearOrder UnitSquare) (r M : ℕ)
     exact caseB_lower_bound hM hM4 hw_pos
       (caseA_width_lt_length hM hr hM_bound) le_rfl le ⟨t, Q, hno_bt⟩
 
-/-! ### Section 4 & Theorem 1: Padding, frequent lower bound, and main theorem -/
+/-! ### Section 2 & Theorem 1.2: Padding, frequent lower bound, and main theorem -/
 
 private theorem pathCost_append_cons (L₁ : List UnitSquare) (x : UnitSquare)
     (L₂ : List UnitSquare) :
@@ -226,8 +263,8 @@ private theorem pad_finset_preserve_ratio (le : LinearOrder UnitSquare)
 
 private theorem exists_r_threshold (M : ℕ) :
     ∃ r₀ : ℕ, ∀ r ≥ r₀, 16 ≤ r ∧ (10 ^ 13 : ℝ) ≤ Real.log (r : ℝ) ∧
-      (M : ℝ) ≤ (1 / 10 ^ 12 : ℝ) * ((r : ℝ) / Real.log (r : ℝ)) ^ ((1 : ℝ) / 9) := by
-  let B₁ : ℝ := Real.exp ((10 : ℝ) ^ 13); let B₂ : ℝ := (2 * (10 ^ 12 * (M : ℝ)) ^ 9) ^ 2
+      (M : ℝ) ≤ (1 / 10 ^ 5 : ℝ) * ((r : ℝ) / Real.log (r : ℝ)) ^ ((1 : ℝ) / 9) := by
+  let B₁ : ℝ := Real.exp ((10 : ℝ) ^ 13); let B₂ : ℝ := (2 * (10 ^ 5 * (M : ℝ)) ^ 9) ^ 2
   refine ⟨max 16 (max (Nat.ceil B₁) (Nat.ceil B₂)), fun r hr ↦ ?_⟩
   have hrB₁ : B₁ ≤ (r : ℝ) := (Nat.le_ceil B₁).trans
     (by exact_mod_cast le_trans (le_max_left _ _) (le_trans (le_max_right _ _) hr))
@@ -239,16 +276,16 @@ private theorem exists_r_threshold (M : ℕ) :
   have hlog_le_sqrt : Real.log (r : ℝ) ≤ 2 * Real.sqrt (r : ℝ) := by
     have h1 := Real.log_le_sub_one_of_pos (Real.sqrt_pos.mpr hr_pos)
     rw [Real.log_sqrt hr_pos.le] at h1; linarith
-  have hdiv_ge : (10 ^ 12 * (M : ℝ)) ^ 9 ≤ (r : ℝ) / Real.log (r : ℝ) := by
-    have hsqrt_ge : 2 * (10 ^ 12 * (M : ℝ)) ^ 9 ≤ Real.sqrt (r : ℝ) :=
+  have hdiv_ge : (10 ^ 5 * (M : ℝ)) ^ 9 ≤ (r : ℝ) / Real.log (r : ℝ) := by
+    have hsqrt_ge : 2 * (10 ^ 5 * (M : ℝ)) ^ 9 ≤ Real.sqrt (r : ℝ) :=
       (Real.sqrt_sq (by positivity)).symm.trans_le (Real.sqrt_le_sqrt hrB₂)
     have hlog_pos : (0 : ℝ) < Real.log (r : ℝ) := by linarith
     have hmul := mul_le_mul hsqrt_ge hlog_le_sqrt hlog_pos.le (by positivity)
     rw [le_div_iff₀ hlog_pos]; linarith [Real.mul_self_sqrt hr_pos.le]
-  have hrpow : 10 ^ 12 * (M : ℝ) ≤ ((r : ℝ) / Real.log (r : ℝ)) ^ ((1 : ℝ) / 9) := by
+  have hrpow : 10 ^ 5 * (M : ℝ) ≤ ((r : ℝ) / Real.log (r : ℝ)) ^ ((1 : ℝ) / 9) := by
     have h := Real.rpow_le_rpow (by positivity) hdiv_ge (by norm_num : (0 : ℝ) ≤ 1 / 9)
-    have heq : 10 ^ 12 * (M : ℝ) = ((10 ^ 12 * (M : ℝ)) ^ (9 : ℕ) : ℝ) ^ ((1 : ℝ) / 9) := by
-      rw [← Real.rpow_natCast (10 ^ 12 * (M : ℝ)) 9, ← Real.rpow_mul (by positivity)]; norm_num
+    have heq : 10 ^ 5 * (M : ℝ) = ((10 ^ 5 * (M : ℝ)) ^ (9 : ℕ) : ℝ) ^ ((1 : ℝ) / 9) := by
+      rw [← Real.rpow_natCast (10 ^ 5 * (M : ℝ)) 9, ← Real.rpow_mul (by positivity)]; norm_num
     exact heq.trans_le h
   exact ⟨hr16, hlog_ge, by linarith⟩
 
@@ -310,38 +347,53 @@ private theorem sqrt_log_div_log_log_le_of_dyadic {n r : ℕ} (hr : 16 ≤ r)
 
 private theorem asymptotic_dichotomy (le : LinearOrder UnitSquare) :
     (∀ N : ℕ, ∃ n ≥ N, ∃ S : Finset UnitSquare, S.card = n ∧ 2 ≤ n ∧
-      (1 / 120000 : ℝ) * ((n : ℝ) ^ ((1 : ℝ) / 3)) ≤ @orderCost UnitSquare _ le S / tsp S) ∨
+      (1 / 240000 : ℝ) * Real.sqrt (n : ℝ) ≤ @orderCost UnitSquare _ le S / tsp S) ∨
     (∃ (C : ℝ) (N₀ : ℕ), 0 < C ∧ ∀ n ≥ N₀, ∃ S : Finset UnitSquare, S.card = n ∧
       C * Real.sqrt (Real.log (n : ℝ) / Real.log (Real.log (n : ℝ))) * tsp S ≤
         @orderCost UnitSquare _ le S) := by
-  let CaseBFor : ℕ → Prop := fun M ↦ ∃ S : Finset UnitSquare, 2 ≤ S.card ∧ S.card ≤ M ∧
-    (1 / 20000 : ℝ) * ((M : ℝ) ^ ((1 : ℝ) / 3)) ≤ @orderCost UnitSquare _ le S / tsp S ∧
-    (1 / 20000 : ℝ) * Real.sqrt (S.card : ℝ) ≤ @orderCost UnitSquare _ le S / tsp S
+  let CaseBFor : ℕ → Prop := fun M ↦
+    ∃ S : Finset UnitSquare, 2 ≤ S.card ∧ (S.card : ℝ) ≤ 10 * (M : ℝ) ^ ((2 : ℝ) / 3) ∧
+      (1 / 20000 : ℝ) * ((M : ℝ) ^ ((1 : ℝ) / 3)) ≤ @orderCost UnitSquare _ le S / tsp S ∧
+      (1 / 20000 : ℝ) * Real.sqrt (S.card : ℝ) ≤ @orderCost UnitSquare _ le S / tsp S
   by_cases hB_inf : ∀ M₀ : ℕ, ∃ M ≥ M₀, 180 ^ 2 < M ∧ 4 ∣ M ∧ CaseBFor M
   · left; intro N
-    obtain ⟨M, hM_ge, hM, hM4, S₀, hcard2, hcardM, hratioM, _⟩ := hB_inf (max N (180 ^ 2 + 1))
-    have hN_le_M := le_trans (le_max_left _ _) hM_ge; let n := max S₀.card N
+    obtain ⟨M, hM_ge, hM, hM4, S₀, hcard2, hcardM23, hratioM, _⟩ :=
+      hB_inf (max (N ^ 2) (180 ^ 2 + 1))
+    have hN2_le_M : N ^ 2 ≤ M := le_trans (le_max_left _ _) hM_ge
+    let n := max S₀.card N
     obtain ⟨S, hS_card, hord_ge, htsp_le⟩ := pad_finset_preserve_ratio le hcard2 (le_max_left _ _)
     have htsp₀_pos := tsp_pos_of_two_le_card hcard2
     have htsp_pos := tsp_pos_of_two_le_card (by rw [hS_card]; omega)
-    have hn_le_2M : (n : ℝ) ≤ 2 * (M : ℝ) := by exact_mod_cast (show n ≤ 2 * M by dsimp [n]; omega)
-    have hM_cbrt : ((n : ℝ) / 2) ^ ((1 : ℝ) / 3) ≤ (M : ℝ) ^ ((1 : ℝ) / 3) :=
-      Real.rpow_le_rpow (by positivity) (by linarith) (by norm_num)
-    have htwo_cbrt : (1 / 2 : ℝ) ≤ ((1 / 2 : ℝ) ^ ((1 : ℝ) / 3)) := by
-      have h1 := Real.rpow_le_rpow (show (0 : ℝ) ≤ (1 / 2 : ℝ) ^ (3 : ℝ) by norm_num)
-        (by norm_num : ((1 / 2 : ℝ) ^ (3 : ℝ)) ≤ 1 / 2) (by norm_num : (0 : ℝ) ≤ 1 / 3)
-      rw [← Real.rpow_mul (show (0 : ℝ) ≤ 1 / 2 by norm_num) 3 ((1 : ℝ) / 3)] at h1; norm_num at h1
-      exact h1
+    have hM_ge1 : (1 : ℝ) ≤ (M : ℝ) := by exact_mod_cast (by omega : 1 ≤ M)
+    have hN_le_M23 : (N : ℝ) ≤ 10 * (M : ℝ) ^ ((2 : ℝ) / 3) := by
+      have hN2_real : (N : ℝ) ^ 2 ≤ (M : ℝ) := by exact_mod_cast hN2_le_M
+      have hN_le_sqrt : (N : ℝ) ≤ (M : ℝ) ^ ((1 : ℝ) / 2) := by
+        rw [← Real.sqrt_eq_rpow]
+        exact Real.le_sqrt_of_sq_le hN2_real
+      have hhalf_le : (M : ℝ) ^ ((1 : ℝ) / 2) ≤ (M : ℝ) ^ ((2 : ℝ) / 3) :=
+        Real.rpow_le_rpow_of_exponent_le hM_ge1 (by norm_num)
+      linarith [show (0 : ℝ) ≤ (M : ℝ) ^ ((2 : ℝ) / 3) by positivity]
+    have hn_le_M23 : (n : ℝ) ≤ 10 * (M : ℝ) ^ ((2 : ℝ) / 3) := by
+      dsimp [n]
+      by_cases hsn : S₀.card ≤ N
+      · rw [max_eq_right hsn]; exact hN_le_M23
+      · rw [max_eq_left (Nat.le_of_not_le hsn)]; exact hcardM23
+    have hsqrt_n_le : Real.sqrt (n : ℝ) ≤ 4 * (M : ℝ) ^ ((1 : ℝ) / 3) := by
+      refine Real.sqrt_le_iff.mpr ⟨by positivity, ?_⟩
+      have hsq : (4 * (M : ℝ) ^ ((1 : ℝ) / 3)) ^ 2 = 16 * (M : ℝ) ^ ((2 : ℝ) / 3) := by
+        calc (4 * (M : ℝ) ^ ((1 : ℝ) / 3)) ^ 2
+            = 16 * (((M : ℝ) ^ ((1 : ℝ) / 3)) ^ (2 : ℕ)) := by ring
+          _ = 16 * (M : ℝ) ^ ((2 : ℝ) / 3) := by
+              rw [← Real.rpow_natCast ((M : ℝ) ^ ((1 : ℝ) / 3)) 2,
+                ← Real.rpow_mul (by positivity)]
+              norm_num
+      linarith [show (0 : ℝ) ≤ (M : ℝ) ^ ((2 : ℝ) / 3) by positivity]
     have hratio_pad : (1 / 60000 : ℝ) * ((M : ℝ) ^ ((1 : ℝ) / 3)) ≤
         @orderCost UnitSquare _ le S / tsp S := by
       have h1 := (le_div_iff₀ htsp₀_pos).mp hratioM
       rw [le_div_iff₀ htsp_pos]; nlinarith [show (0 : ℝ) ≤ (M : ℝ) ^ ((1 : ℝ) / 3) by positivity]
     refine ⟨n, le_max_right _ _, S, hS_card, by omega, ?_⟩
-    have hmul_rpow : ((1 / 2 : ℝ) ^ ((1 : ℝ) / 3)) * ((n : ℝ) ^ ((1 : ℝ) / 3)) =
-        ((n : ℝ) / 2) ^ ((1 : ℝ) / 3) := by
-      rw [← Real.mul_rpow (by norm_num) (by positivity)]; congr 1; ring
-    rw [← hmul_rpow] at hM_cbrt; have hnn_rpow : (0 : ℝ) ≤ (n : ℝ) ^ ((1 : ℝ) / 3) := by positivity
-    nlinarith [mul_le_mul_of_nonneg_left hM_cbrt (by norm_num : (0 : ℝ) ≤ 1 / 60000)]
+    linarith
   · right; push Not at hB_inf; rcases hB_inf with ⟨M₀, hnoB⟩
     let M := 4 * max M₀ (180 ^ 2 + 1)
     have hM_ge : M₀ ≤ M := (le_max_left M₀ _).trans (Nat.le_mul_of_pos_left _ (by omega))
@@ -357,8 +409,8 @@ private theorem asymptotic_dichotomy (le : LinearOrder UnitSquare) :
       (show 2 ^ (r + 5) = 2 ^ k by congr 1; omega) ▸ Nat.pow_log_le_self 2 (by omega)
     have h2_hi : n < 2 ^ (r + 6) :=
       (show 2 ^ (r + 6) = 2 ^ (k + 1) by congr 1; omega) ▸ Nat.lt_pow_succ_log_self (by norm_num) n
-    obtain ⟨hr16, hr_log, hM_bound⟩ := hr₀ r (by omega)
-    rcases caseA_or_caseB le r M hM hM4 hr16 hr_log hM_bound with
+    obtain ⟨hr16, _, hM_bound⟩ := hr₀ r (by omega)
+    rcases caseA_or_caseB le r M hM hM4 hM_bound with
       ⟨S₀, hcard2, hcard_le, hratio₀⟩ | hB
     · obtain ⟨S, hS_card, hord_ge, htsp_le⟩ :=
         pad_finset_preserve_ratio le hcard2 (le_trans hcard_le h2_lo)
@@ -391,9 +443,9 @@ private theorem asymptotic_dichotomy (le : LinearOrder UnitSquare) :
       exact h2.trans (h3.trans (h1.trans hord_ge))
     · exact absurd hB (hnoB M hM_ge hM hM4)
 
-/-- **Unconditional frequent lower bound (`main.tex`, lines 100 & 138)**: for every linear order
-`le` on `[0, 1]^2`, `∃ C > 0, ∀ N, ∃ n ≥ N, ∃ S, S.card = n ∧ C * √(log n / log log n) * tsp S ≤
-  orderCost S`. -/
+/-- **Unconditional frequent lower bound (`main.tex`, Theorem 1.2 & Section 2, lines 228–232)**:
+for every linear order `le` on `[0, 1]^2`, `∃ C > 0, ∀ N, ∃ n ≥ N, ∃ S, S.card = n ∧
+C * √(log n / log log n) * tsp S ≤ orderCost S`. -/
 theorem exists_frequently_orderRatio_lower_bound (le : LinearOrder UnitSquare) :
     ∃ C > (0 : ℝ), ∀ N : ℕ, ∃ n ≥ N, ∃ S : Finset UnitSquare, S.card = n ∧
       C * Real.sqrt (Real.log (n : ℝ) / Real.log (Real.log (n : ℝ))) * tsp S ≤
@@ -403,34 +455,19 @@ theorem exists_frequently_orderRatio_lower_bound (le : LinearOrder UnitSquare) :
     obtain ⟨n, hn, S, hS_card, hn2, hratio⟩ := hB (max N 16)
     have hn16 := le_trans (le_max_right _ _) hn; have hn_pos : (0 : ℝ) < (n : ℝ) := by positivity
     have htsp_pos := tsp_pos_of_two_le_card (by rw [hS_card]; exact hn2)
-    have hlog_cbrt := log_le_six_rpow_sixth hn16
+    have hlog_le : Real.log (n : ℝ) ≤ (n : ℝ) := by linarith [Real.log_le_sub_one_of_pos hn_pos]
     have hloglog_ge := half_le_log_log_of_sixteen_le hn16
     have hsqrt_le : Real.sqrt (Real.log (n : ℝ) / Real.log (Real.log (n : ℝ))) ≤
-        4 * ((n : ℝ) ^ ((1 : ℝ) / 3)) := by
-      have hdiv : Real.log (n : ℝ) / Real.log (Real.log (n : ℝ)) ≤
-          16 * ((n : ℝ) ^ ((2 : ℝ) / 3)) := by
+        2 * Real.sqrt (n : ℝ) := by
+      have hdiv : Real.log (n : ℝ) / Real.log (Real.log (n : ℝ)) ≤ 4 * (n : ℝ) := by
         rw [div_le_iff₀ (by linarith : (0 : ℝ) < Real.log (Real.log (n : ℝ)))]
-        have hsq : ((n : ℝ) ^ ((1 : ℝ) / 6)) * ((n : ℝ) ^ ((1 : ℝ) / 6)) ≤
-            ((n : ℝ) ^ ((2 : ℝ) / 3)) := by
-          rw [← Real.rpow_add hn_pos]
-          exact Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast (by omega : 1 ≤ n))
-            (by norm_num)
-        have hmul_ll : (16 * ((n : ℝ) ^ ((2 : ℝ) / 3))) * (1 / 2) ≤
-            (16 * ((n : ℝ) ^ ((2 : ℝ) / 3))) * Real.log (Real.log (n : ℝ)) :=
-          mul_le_mul_of_nonneg_left hloglog_ge (by positivity)
-        have hn16_cbrt := Real.one_le_rpow
-          (show (1 : ℝ) ≤ (n : ℝ) by exact_mod_cast (by omega : 1 ≤ n))
-          (show (0 : ℝ) ≤ 1 / 6 by norm_num)
-        nlinarith [show (0 : ℝ) ≤ (n : ℝ) ^ ((1 : ℝ) / 6) by positivity]
+        nlinarith [show (0 : ℝ) ≤ (n : ℝ) by positivity]
       refine (Real.sqrt_le_sqrt hdiv).trans_eq ?_
-      rw [show (16 : ℝ) * (n : ℝ) ^ ((2 : ℝ) / 3) = 4 ^ 2 * ((n : ℝ) ^ ((1 : ℝ) / 3)) ^ (2 : ℕ) by
-            rw [← Real.rpow_natCast ((n : ℝ) ^ ((1 : ℝ) / 3)) 2,
-              ← Real.rpow_mul hn_pos.le]; norm_num,
-          Real.sqrt_mul (by norm_num), Real.sqrt_sq (by norm_num), Real.sqrt_sq (by positivity)]
+      rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_mul (by norm_num), Real.sqrt_sq (by norm_num)]
     have h1 := (le_div_iff₀ htsp_pos).mp hratio
     refine ⟨n, le_trans (le_max_left _ _) hn, S, hS_card, ?_⟩
     have h2 : (1 / 480000 : ℝ) * Real.sqrt (Real.log (n : ℝ) / Real.log (Real.log (n : ℝ))) *
-        tsp S ≤ (1 / 480000 : ℝ) * (4 * ((n : ℝ) ^ ((1 : ℝ) / 3))) * tsp S := by gcongr
+        tsp S ≤ (1 / 480000 : ℝ) * (2 * Real.sqrt (n : ℝ)) * tsp S := by gcongr
     linarith
   · refine ⟨C, hC, fun N ↦ ⟨max N N₀, le_max_left _ _, hA (max N N₀) (le_max_right _ _)⟩⟩
 
@@ -478,7 +515,7 @@ private theorem exists_small_n_bound
         exact ⟨S, hS, (mul_le_mul_of_nonneg_right hle1 (tsp_nonneg S)).trans
           ((one_mul (tsp S)).le.trans hord)⟩
 
-/-- **Theorem 1 (`main.tex`, lines 99–105)**: for every linear order `le` on `[0, 1]^2`,
+/-- **Theorem 1.2 (`main.tex`, lines 122–128)**: for every linear order `le` on `[0, 1]^2`,
 `∃ C > 0, ∀ n, ∃ S, S.card = n ∧ C * √(log n / log log n) * tsp S ≤ orderCost S`,
 proved unconditionally under standard Lean axioms. -/
 theorem main_theorem (le : LinearOrder UnitSquare) :
@@ -488,21 +525,24 @@ theorem main_theorem (le : LinearOrder UnitSquare) :
   rcases asymptotic_dichotomy le with hB | ⟨C₁, N₀, hC₁, hA⟩
   · rcases erschler_mitrofanov_order_gap le with ⟨C₀, hC₀, hlog_ub⟩ | ⟨c₀, hc₀, hlin_lb⟩
     · exfalso
-      obtain ⟨n, hn, S, hS_card, hn2, hratio⟩ := hB (max 16 (Nat.ceil ((720000 * C₀) ^ 6) + 1))
+      obtain ⟨n, hn, S, hS_card, hn2, hratio⟩ := hB (max 16 (Nat.ceil ((1440000 * C₀) ^ 4) + 1))
       have hn16 := le_trans (le_max_left _ _) hn; have hn_pos : (0 : ℝ) < (n : ℝ) := by positivity
       have hlog_cbrt := log_le_six_rpow_sixth hn16
-      have h1 : (720000 * C₀) ^ 6 < (n : ℝ) := by
-        have hnc : ((Nat.ceil ((720000 * C₀) ^ 6) + 1 : ℕ) : ℝ) ≤ (n : ℝ) := by
+      have hn_ge1 : (1 : ℝ) ≤ (n : ℝ) := by exact_mod_cast (by omega : 1 ≤ n)
+      have hrpow_le : (n : ℝ) ^ ((1 : ℝ) / 6) ≤ (n : ℝ) ^ ((1 : ℝ) / 4) :=
+        Real.rpow_le_rpow_of_exponent_le hn_ge1 (by norm_num)
+      have h1 : (1440000 * C₀) ^ 4 < (n : ℝ) := by
+        have hnc : ((Nat.ceil ((1440000 * C₀) ^ 4) + 1 : ℕ) : ℝ) ≤ (n : ℝ) := by
           exact_mod_cast le_trans (le_max_right _ _) hn
-        push_cast at hnc; linarith [Nat.le_ceil ((720000 * C₀) ^ 6)]
-      have hn_big : 720000 * C₀ < (n : ℝ) ^ ((1 : ℝ) / 6) := by
-        have h2 := Real.rpow_lt_rpow (by positivity) h1 (by norm_num : (0 : ℝ) < 1 / 6)
-        rw [← Real.rpow_natCast (720000 * C₀) 6, ← Real.rpow_mul (by positivity)] at h2
+        push_cast at hnc; linarith [Nat.le_ceil ((1440000 * C₀) ^ 4)]
+      have hn_big : 1440000 * C₀ < (n : ℝ) ^ ((1 : ℝ) / 4) := by
+        have h2 := Real.rpow_lt_rpow (by positivity) h1 (by norm_num : (0 : ℝ) < 1 / 4)
+        rw [← Real.rpow_natCast (1440000 * C₀) 4, ← Real.rpow_mul (by positivity)] at h2
         norm_num at h2; exact h2
-      have hsq : ((n : ℝ) ^ ((1 : ℝ) / 6)) * ((n : ℝ) ^ ((1 : ℝ) / 6)) = (n : ℝ) ^ ((1 : ℝ) / 3) :=
-        by rw [← Real.rpow_add hn_pos]; norm_num
-      have hnn6 : (0 : ℝ) < (n : ℝ) ^ ((1 : ℝ) / 6) := by positivity
-      have hC_lt : C₀ * Real.log (n : ℝ) < (1 / 120000 : ℝ) * ((n : ℝ) ^ ((1 : ℝ) / 3)) := by
+      have hsq : ((n : ℝ) ^ ((1 : ℝ) / 4)) * ((n : ℝ) ^ ((1 : ℝ) / 4)) = Real.sqrt (n : ℝ) := by
+        rw [← Real.rpow_add hn_pos, Real.sqrt_eq_rpow]; norm_num
+      have hnn4 : (0 : ℝ) < (n : ℝ) ^ ((1 : ℝ) / 4) := by positivity
+      have hC_lt : C₀ * Real.log (n : ℝ) < (1 / 240000 : ℝ) * Real.sqrt (n : ℝ) := by
         nlinarith
       linarith [@div_le_orderRatio UnitSquare inferInstance le n S (by omega), hlog_ub n hn2]
     · obtain ⟨C, hC, hC_le, hsm⟩ := exists_small_n_bound le 16 (c₀ / 30) (by positivity)
@@ -539,9 +579,10 @@ theorem main_theorem (le : LinearOrder UnitSquare) :
 
 /-! ### Counterexample lemmas for Formalization Notes -/
 
-/-- **Counterexample 1 (`main.tex`, Section 3, Lemma 3.1, lines 230–240)**: at the
+/-- **Counterexample 1 (`main.tex`, Section 3, Lemma 3.1, lines 319–374)**: at the
 literal upper index `i = M^2` (`M > 180^2`), the radial lower bound `(1/4) sec(2π/M)^(M^2)`
-exceeds `1` (hence exceeds `1/2`, the maximum distance from `(1/2, 1/2)` inside `[0, 1]^2`).
+exceeds `1` (hence exceeds the circumradius `√2 / 2`, the maximum distance from `(1/2, 1/2)`
+inside `[0, 1]^2`, as well as the inradius `1/2`).
 Truncating at `K = ⌊M^2 / 50⌋` (`spiralChainLength M`) keeps all chain points in `[0, 1]^2`. -/
 theorem spiral_radius_exceeds_half_at_sq {M : ℕ} (hM : 180 ^ 2 < M) :
     (1 : ℝ) < (1 / 4 : ℝ) * (Real.cos (2 * Real.pi / (M : ℝ))) ^ (-(M ^ 2 : ℤ)) := by
@@ -590,7 +631,7 @@ theorem spiral_radius_exceeds_half_at_sq {M : ℕ} (hM : 180 ^ 2 < M) :
     rw [lt_inv_comm₀ (by norm_num) hpow_pos]; linarith
   linarith
 
-/-- **Counterexample 2 (`main.tex`, Section 2, lines 137 & 152)**: for path TSP (`n - 1`
+/-- **Counterexample 2 (`main.tex`, Sections 1–2, lines 83–88 & 235–240)**: for path TSP (`n - 1`
 edges), every linear order `le` on `UnitSquare` and every `n ≥ 2` satisfies
 `orderRatio UnitSquare n ≤ n - 1 < n`, so the linear branch of the order-gap dichotomy has
 slope `< 1` rather than literal equality `OR_≤(n) = n`. -/

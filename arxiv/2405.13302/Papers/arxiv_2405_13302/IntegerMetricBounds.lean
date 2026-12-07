@@ -33,7 +33,7 @@ of Kang and Park (`arXiv:2405.13302v1`).
 - `Papers.arxiv_2405_13302.wassersteinEDist_le_jostLiuGeneralBound`,
   `Papers.arxiv_2405_13302.jostLiuGeneralBound_le_ollivierCurvature`:
   upper bound on `W₁(μ_x, μ_y)` and lower bound on `κ(x, y)` on integer metric spaces
-  (`\label{thm:general}`, proved via the three-case decomposition in Appendix A.1).
+  (Theorem 1, proved via the three-case decomposition in Appendix A.1).
 - `Papers.arxiv_2405_13302.wassersteinEDist_lazyMeasure_le`,
   `Papers.arxiv_2405_13302.ollivierCurvature_lazyMeasure_ge`:
   Wasserstein upper bound and curvature lower bound for `α`-lazy random walks.
@@ -47,18 +47,18 @@ of Kang and Park (`arXiv:2405.13302v1`).
 
 ## Source correspondence
 
-- `\label{Prop:Kant}` (`main.tex`, lines 162–171):
+- Proposition 1 (`main.tex`, lines 162–171):
   `integral_sub_integral_le_wassersteinEDist_one_toReal`,
   `exists_lipschitzWith_one_integral_sub_eq_wassersteinEDist_one_toReal`,
   `wassersteinEDist_one_toReal_eq_sSup_lipschitz`.
-- `\label{thm:general}` (`main.tex`, lines 191–202, proof lines 405–470):
+- Theorem 1 (`main.tex`, lines 191–202, proof lines 405–470):
   `jostLiuGeneral_three_case_algebra`, `wassersteinEDist_le_jostLiuGeneralBound`,
   `jostLiuGeneralBound_le_ollivierCurvature`.
-- `\label{thm:alphacurv}` (`main.tex`, lines 211–216, proof lines 472–484):
+- Theorem 2 (`main.tex`, lines 211–216, proof lines 472–484):
   `wassersteinEDist_lazyMeasure_le`.
-- `\label{cor:alphakurv}`, `\label{eq:curv}` (`main.tex`, lines 218–224, proof lines 486–503):
+- Corollary 1, Eq. (6) (`main.tex`, lines 218–224, proof lines 486–503):
   `ollivierCurvature_lazyMeasure_ge`.
-- `\label{thm:main}` (`main.tex`, lines 230–242, proof lines 505–523):
+- Theorem 3 (`main.tex`, lines 230–242, proof lines 505–523):
   `wassersteinEDist_le_fastWassersteinBound`, `fastCurvatureBound_le_ollivierCurvature`.
 - Appendix A.2 (`main.tex`, lines 526–544): `wassersteinEDist_le_one_add_two_pos`,
   `neg_two_pos_le_ollivierCurvature`.
@@ -175,7 +175,7 @@ theorem wassersteinEDist_one_ne_top_of_finset {μ ν : Measure X}
   refine ne_top_of_le_ne_top (ENNReal.sum_ne_top.2 fun a _ ↦ ENNReal.sum_ne_top.2 fun b _ ↦ ?_) hle
   exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top (edist_ne_top a.1 b.1)
 
-/-- **Weak Kantorovich–Rubinstein duality (`\label{Prop:Kant}`, upper bound direction).**
+/-- **Weak Kantorovich–Rubinstein duality (Proposition 1, upper bound direction).**
 For any `1`-Lipschitz function `f : X → ℝ` and finitely supported probability measures `μ, ν`,
 `∫ z, f z ∂μ - ∫ z, f z ∂ν ≤ W₁(μ, ν).toReal`. -/
 theorem integral_sub_integral_le_wassersteinEDist_one_toReal {μ ν : Measure X}
@@ -327,7 +327,7 @@ theorem exists_lipschitzWith_one_apply_eq_zero_integral_sub_eq {μ ν : Measure 
     sum_singleton_toReal_eq_one hSx, sum_singleton_toReal_eq_one hSy, one_mul]
   ring
 
-/-- **Proposition 1 (`\label{Prop:Kant}`, Kantorovich Duality).**
+/-- **Proposition 1 (Kantorovich Duality).**
 For finitely supported probability measures `μ, ν` on a discrete metric space,
 `W₁(μ, ν).toReal = sSup { ∫ f dμ - ∫ f dν | f is 1-Lipschitz }`. -/
 theorem wassersteinEDist_one_toReal_eq_sSup_lipschitz {μ ν : Measure X}
@@ -397,7 +397,7 @@ private lemma pair_max_min_identities (a b : ℝ) :
   · simp [min_eq_right h, max_eq_left h, max_eq_right (sub_nonneg.2 h),
       max_eq_left (sub_nonpos.2 h), add_comm b a]
 
-/-- **Theorem 1 (`\label{thm:general}`, Wasserstein upper bound).**
+/-- **Theorem 1 (Wasserstein upper bound).**
 In a metric space `(X, d)` with integer-valued metric equipped with unit-ball-supported,
 finitely supported local probability measures `μ_x`, for any adjacent pair `x, y` (`dist x y = 1`)
 and finite set `C` of common neighbors (`z ∈ C ↔ dist x z = 1 ∧ dist y z = 1`),
@@ -410,8 +410,8 @@ theorem wassersteinEDist_le_jostLiuGeneralBound {X : Type*} [MetricSpace X] [Mea
     (TauCeti.wassersteinEDist 1 (μ x) (μ y)).toReal ≤
       jostLiuGeneralWassersteinBound μ C x y := by
   classical
-  obtain ⟨Sx0, hSx0⟩ := hfin x
-  obtain ⟨Sy0, hSy0⟩ := hfin y
+  obtain ⟨Sx0, hSx0⟩ := (isFinitelySupported_def _).1 hfin x
+  obtain ⟨Sy0, hSy0⟩ := (isFinitelySupported_def _).1 hfin y
   let Sx : Finset X := Sx0 ∪ ({y} ∪ C)
   let Sy : Finset X := Sy0 ∪ ({x} ∪ C)
   have hSx : μ x (Sx : Set X)ᶜ = 0 :=
@@ -479,7 +479,7 @@ theorem wassersteinEDist_le_jostLiuGeneralBound {X : Type*} [MetricSpace X] [Mea
           linarith
         exact mul_le_of_le_one_right ENNReal.toReal_nonneg hfu
     · push Not at hdu
-      simp [hsupp x u hdu]
+      simp [(isUnitBallSupported_def _).1 hsupp x u hdu]
   have hOy_neg : -(∑ v ∈ Oy, (μ y {v}).toReal * f v) ≤
       (∑ v ∈ Oy, (μ y {v}).toReal) * (1 - f y) := by
     rw [← Finset.sum_neg_distrib, Finset.sum_mul]
@@ -494,7 +494,7 @@ theorem wassersteinEDist_le_jostLiuGeneralBound {X : Type*} [MetricSpace X] [Mea
           linarith
         exact mul_le_mul_of_nonneg_left hfv ENNReal.toReal_nonneg
     · push Not at hdv
-      simp [hsupp y v hdv]
+      simp [(isUnitBallSupported_def _).1 hsupp y v hdv]
   have hC_bound : ∑ z ∈ C, ((μ x {z}).toReal - (μ y {z}).toReal) * f z ≤
       ∑ z ∈ C, (max 0 ((μ x {z}).toReal - (μ y {z}).toReal) * min 1 (1 + f y) +
         max 0 ((μ y {z}).toReal - (μ x {z}).toReal) * min 1 (1 - f y)) := by
@@ -625,7 +625,7 @@ theorem wassersteinEDist_le_jostLiuGeneralBound {X : Type*} [MetricSpace X] [Mea
       have hmul : (1 - f y) * B ≤ 0 := mul_nonpos_of_nonneg_of_nonpos ht0 hBneg.le
       linarith
 
-/-- **Theorem 1 (`\label{thm:general}`, Ollivier–Ricci curvature lower bound).**
+/-- **Theorem 1 (Ollivier–Ricci curvature lower bound).**
 Under the hypotheses of `wassersteinEDist_le_jostLiuGeneralBound`,
 `jostLiuGeneralCurvatureBound μ C x y ≤ ollivierCurvature (localKernel μ) x y`. -/
 theorem jostLiuGeneralBound_le_ollivierCurvature {X : Type*} [MetricSpace X] [MeasurableSpace X]
@@ -861,7 +861,7 @@ private lemma isProbabilityMeasure_nonLazyComponent_of_le {α : ℝ}
     linarith
   exact (ENNReal.toReal_eq_one_iff _).1 h1
 
-/-- **Theorem 3 (`\label{thm:main}`, main Wasserstein upper bound).**
+/-- **Theorem 3 (main Wasserstein upper bound).**
 In an integer metric space `(X, d)` equipped with unit-ball-supported, finitely supported local
 probability measures `μ_x`, for any adjacent pair `x, y` (`dist x y = 1`) with
 `μ_x(x) ≤ μ_y(y)` and common neighbors `C` (`z ∈ C ↔ dist x z = 1 ∧ dist y z = 1`),
@@ -874,13 +874,14 @@ theorem wassersteinEDist_le_fastWassersteinBound (hInt : IsIntegerMetric X) (μ 
     (TauCeti.wassersteinEDist 1 (μ x) (μ y)).toReal ≤ fastWassersteinBound μ C x y := by
   classical
   let α := lazinessParam μ x y
-  have hα_eq : α = (μ x {x}).toReal := min_eq_left hlazy
+  have hα_eq : α = (μ x {x}).toReal := by
+    rw [show α = lazinessParam μ x y from rfl, lazinessParam_def, min_eq_left hlazy]
   have hα0 : 0 ≤ α := hα_eq ▸ ENNReal.toReal_nonneg
   have hα_le_x : α ≤ (μ x {x}).toReal := hα_eq.le
   have hα_le_y : α ≤ (μ y {y}).toReal := hα_eq ▸ hlazy
   have hα1 : α ≤ 1 := hα_eq ▸ singleton_toReal_le_one (μ x) x
-  obtain ⟨Sx0, hSx0⟩ := hfin x
-  obtain ⟨Sy0, hSy0⟩ := hfin y
+  obtain ⟨Sx0, hSx0⟩ := (isFinitelySupported_def _).1 hfin x
+  obtain ⟨Sy0, hSy0⟩ := (isFinitelySupported_def _).1 hfin y
   let Sx1 : Finset X := insert x Sx0
   let Sy1 : Finset X := insert y Sy0
   have hSx1 : μ x (Sx1 : Set X)ᶜ = 0 :=
@@ -953,18 +954,18 @@ theorem wassersteinEDist_le_fastWassersteinBound (hInt : IsIntegerMetric X) (μ 
         exact isProbabilityMeasure_nonLazyComponent_of_le hα0 hα_lt_one μ z
           (Finset.mem_insert_self z Sy0) hSy1 hα_le_y
       · infer_instance
-    have hν_supp : IsUnitBallSupported ν := fun z w hzw ↦ by
+    have hν_supp : IsUnitBallSupported ν := (isUnitBallSupported_def _).2 fun z w hzw ↦ by
       dsimp only [ν]
       split_ifs with hzx hzy
       · subst hzx
         have hwz : w ≠ z := by rintro rfl; simp at hzw; linarith
-        simp [nonLazyComponent_singleton, hsupp z w hzw, hwz]
+        simp [nonLazyComponent_singleton, (isUnitBallSupported_def _).1 hsupp z w hzw, hwz]
       · subst hzy
         have hwz : w ≠ z := by rintro rfl; simp at hzw; linarith
-        simp [nonLazyComponent_singleton, hsupp z w hzw, hwz]
+        simp [nonLazyComponent_singleton, (isUnitBallSupported_def _).1 hsupp z w hzw, hwz]
       · have hwz : w ≠ z := by rintro rfl; simp at hzw; linarith
         simp [hwz]
-    have hν_fin : IsFinitelySupported ν := fun z ↦ by
+    have hν_fin : IsFinitelySupported ν := (isFinitelySupported_def _).2 fun z ↦ by
       dsimp only [ν]
       split_ifs with hzx hzy
       · subst hzx
@@ -980,8 +981,8 @@ theorem wassersteinEDist_le_fastWassersteinBound (hInt : IsIntegerMetric X) (μ 
       rw [lazyMeasure_def, hνy, ← lazyMeasure_def]
       exact lazyMeasure_nonLazyComponent_eq_self hα0 hα_lt_one μ y
         (Finset.mem_insert_self y Sy0) hSy1 hα_le_y
-    obtain ⟨Sx, hSx⟩ := hν_fin x
-    obtain ⟨Sy, hSy⟩ := hν_fin y
+    obtain ⟨Sx, hSx⟩ := (isFinitelySupported_def _).1 hν_fin x
+    obtain ⟨Sy, hSy⟩ := (isFinitelySupported_def _).1 hν_fin y
     have h1 := wassersteinEDist_lazyMeasure_le hα0 hα_lt_one.le ν hSx hSy hxy
     rw [hμx_eq, hμy_eq, hνx, hνy] at h1
     have h2 := wassersteinEDist_le_jostLiuGeneralBound hInt ν hν_supp hν_fin hxy hC
@@ -993,7 +994,7 @@ theorem wassersteinEDist_le_fastWassersteinBound (hInt : IsIntegerMetric X) (μ 
     have h1α_nonneg : 0 ≤ 1 - α := sub_nonneg.2 hα_lt_one.le
     nlinarith
 
-/-- **Theorem 3 (`\label{thm:main}`, main Ollivier–Ricci curvature lower bound).**
+/-- **Theorem 3 (main Ollivier–Ricci curvature lower bound).**
 Under the hypotheses of `wassersteinEDist_le_fastWassersteinBound`,
 `fastCurvatureBound μ C x y ≤ ollivierCurvature (localKernel μ) x y`. -/
 theorem fastCurvatureBound_le_ollivierCurvature (hInt : IsIntegerMetric X) (μ : X → Measure X)
@@ -1022,8 +1023,8 @@ theorem wassersteinEDist_le_one_add_two_pos (μ : X → Measure X)
     (TauCeti.wassersteinEDist 1 (μ x) (μ y)).toReal ≤
       1 + 2 * posPart (1 - (μ x {y}).toReal - (μ y {x}).toReal) := by
   classical
-  obtain ⟨Sx0, hSx0⟩ := hfin x
-  obtain ⟨Sy0, hSy0⟩ := hfin y
+  obtain ⟨Sx0, hSx0⟩ := (isFinitelySupported_def _).1 hfin x
+  obtain ⟨Sy0, hSy0⟩ := (isFinitelySupported_def _).1 hfin y
   let Sx : Finset X := insert y Sx0
   let Sy : Finset X := insert x Sy0
   have hSx : μ x (Sx : Set X)ᶜ = 0 :=
@@ -1075,7 +1076,7 @@ theorem wassersteinEDist_le_one_add_two_pos (μ : X → Measure X)
           linarith
         exact mul_le_of_le_one_right ENNReal.toReal_nonneg hfz
       · push Not at hdz
-        simp [hsupp x z hdz]
+        simp [(isUnitBallSupported_def _).1 hsupp x z hdz]
     have hmass : ∑ z ∈ Sx.erase y, (μ x {z}).toReal = 1 - (μ x {y}).toReal := by
       have h := sum_singleton_toReal_eq_one hSx
       rw [← Finset.add_sum_erase Sx _ (Finset.mem_insert_self y Sx0)] at h
@@ -1093,7 +1094,7 @@ theorem wassersteinEDist_le_one_add_two_pos (μ : X → Measure X)
           linarith
         exact mul_le_mul_of_nonneg_left hfz ENNReal.toReal_nonneg
       · push Not at hdz
-        simp [hsupp y z hdz]
+        simp [(isUnitBallSupported_def _).1 hsupp y z hdz]
     have hmass : ∑ z ∈ Sy.erase x, (μ y {z}).toReal = 1 - (μ y {x}).toReal := by
       have h := sum_singleton_toReal_eq_one hSy
       rw [← Finset.add_sum_erase Sy _ (Finset.mem_insert_self x Sy0)] at h

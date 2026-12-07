@@ -1,5 +1,7 @@
 # Sparse Optimization for Estimating the Cross-Power Spectrum in Linear Inverse Models (`arXiv:2411.19225v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Laura Carini, Isabella Furci, and Sara Sommariva, *Sparse optimization for estimating the cross-power spectrum in linear inverse models: from theory to the application in brain connectivity* (`arXiv:2411.19225v1`).
 
 ## Formalization Notes

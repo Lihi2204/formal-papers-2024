@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Attila Joó, "Hindrance from a wasteful
-   partial linkage", arXiv:2410.19583v1, https://arxiv.org/abs/2410.19583. Original paper
+   partial linkage", arXiv:2410.19583v2, https://arxiv.org/abs/2410.19583. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2410_19583.Section3_1End
 
 Formalization under standard Lean axioms of the first half of Section 3.2 ("Elimination of
 unpopular vertices in $\omega$ steps") of Attila Joó,
-*Hindrance from a wasteful partial linkage* (`arXiv:2410.19583v1`). The key induction lemma
+*Hindrance from a wasteful partial linkage* (`arXiv:2410.19583v2`). The key induction lemma
 (`lem: key lemma`) and its corollaries live in `Section3_2End.lean`.
 
 1. **Recursive sequence `iterWeb`**: given a partially linked web `L`, we define
@@ -53,7 +53,7 @@ unpopular vertices in $\omega$ steps") of Attila Joó,
 
 ## Source correspondence
 
-- Section 3.2 (`arXiv:2410.19583v1`): recursive construction (`iterWeb`, `Wn`),
+- Section 3.2 (`arXiv:2410.19583v2`): recursive construction (`iterWeb`, `Wn`),
   `obs: A hat unchanged` (`iterWeb_hatA`), `obs: separates n` (`iterWeb_separates`),
   `lem: remains alternating trail` (`iterWeb_remains_alternatingTrail`), and
   `clm: no lot trail to Un` (`no_lot_trail_to_Un`).
@@ -522,7 +522,7 @@ theorem iterWeb_D_le (L : PartiallyLinkedWeb V) (n : ℕ) : (iterWeb L n).D ≤ 
   iterWeb_D_le_of_le L (Nat.zero_le n)
 
 /-- `inSet (iterWeb L n).P = inSet L.P` for every `n`
-(`arXiv:2410.19583v1`, Section 3.2, `obs: A hat unchanged`). -/
+(`arXiv:2410.19583v2`, Section 3.2, `obs: A hat unchanged`). -/
 @[simp] theorem iterWeb_inSet (L : PartiallyLinkedWeb V) (n : ℕ) :
     inSet (iterWeb L n).P = inSet L.P := by
   induction n with
@@ -530,7 +530,7 @@ theorem iterWeb_D_le (L : PartiallyLinkedWeb V) (n : ℕ) : (iterWeb L n).D ≤ 
   | succ n ih => simpa [iterWeb_succ, stepWeb_inSet] using ih
 
 /-- `(iterWeb L n).hatA = L.hatA` for every `n`
-(`arXiv:2410.19583v1`, Section 3.2, `obs: A hat unchanged`). -/
+(`arXiv:2410.19583v2`, Section 3.2, `obs: A hat unchanged`). -/
 @[simp] theorem iterWeb_hatA (L : PartiallyLinkedWeb V) (n : ℕ) :
     (iterWeb L n).hatA = L.hatA := by
   simp [PartiallyLinkedWeb.hatA_def]
@@ -567,7 +567,7 @@ theorem src_mem_biUnion_B_of_D_not_iterWeb (L : PartiallyLinkedWeb V) (n : ℕ) 
       exact ⟨k, hk.trans (Nat.le_succ n), hku⟩
 
 /-- For every $n < \omega$ and $k \le n$, `(iterWeb L n).B` separates `(iterWeb L k).B` (and in
-particular `L.B`) from `L.A` in `L.D` (`arXiv:2410.19583v1`, Section 3.2, `obs: separates n`). -/
+particular `L.B`) from `L.A` in `L.D` (`arXiv:2410.19583v2`, Section 3.2, `obs: separates n`). -/
 theorem iterWeb_separates (L : PartiallyLinkedWeb V) :
     ∀ n : ℕ, ∀ k ≤ n, IsSeparator L.D L.A (iterWeb L k).B (iterWeb L n).B := by
   intro n
@@ -659,7 +659,7 @@ theorem iterWeb_separates (L : PartiallyLinkedWeb V) :
       exact ⟨v, P.vertSet_prefixUpTo_subset idx hvP0, hvBn1⟩
 
 /-- Preservation of alternating trails across one recursion step
-(`arXiv:2410.19583v1`, Section 3.2, `lem: remains alternating trail`):
+(`arXiv:2410.19583v2`, Section 3.2, `lem: remains alternating trail`):
 1. Every `(iterWeb L n)`-alternating trail `T` with
    `T.vertSet ∩ (Wn L n ∪ strictInNeigh (iterWeb L n).D (iterWeb L n).unpopularSet) ⊆ {T.terVert}`
    is an `(iterWeb L (n + 1))`-alternating trail.
@@ -1026,7 +1026,7 @@ private lemma no_lot_trail_to_Un_aux {M : PartiallyLinkedWeb V} {κ : Cardinal.{
       (hT.2 ▸ T.terVert_mem_vertSet)
   · rwa [← hR.2, hRw]
 
-/-- Single-step contradiction (`arXiv:2410.19583v1`, Section 3.2, `clm: no lot trail to Un`):
+/-- Single-step contradiction (`arXiv:2410.19583v2`, Section 3.2, `clm: no lot trail to Un`):
 if `κ = #↥M.hatA` is regular and `M` has no `κ`-sized disjoint set of augmenting trails, then
 there is no `κ`-sized family `𝒯` of `M`-augmenting trails terminating in `M.unpopularSet` whose
 members are pairwise disjoint except possibly at a common terminal vertex. -/

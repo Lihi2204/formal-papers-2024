@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jonathon Riddell, Curt von Keyserlingk,
    Tomaž Prosen, Bruno Bertini, "Structural Stability Hypothesis of Dual Unitary Quantum Chaos",
-   arXiv:2402.19096 (v1), https://arxiv.org/abs/2402.19096, DOI:
+   arXiv:2402.19096 (v2), https://arxiv.org/abs/2402.19096, DOI:
    https://doi.org/10.1103/PhysRevResearch.6.033226. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -36,7 +36,7 @@ Formalizes:
   of the dual-unitary SFF transfer matrix `T`.
 
 ## Source correspondence
-- `arxiv_draft_1.tex` (`arXiv:2402.19096v1`), Sec. 2
+- `arxiv_draft_1.tex` (`arXiv:2402.19096v2`), Sec. 2
   (`sec:SFF`, Eqs. `eq:SFF`, `eq:CUEform`, `404`, `eq:SFFU`, `eq:SFFTM2`, footnote 2, lines
   388–405, 608–695, 729).
 -/

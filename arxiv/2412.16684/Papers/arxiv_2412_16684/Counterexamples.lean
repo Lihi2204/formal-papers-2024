@@ -47,12 +47,12 @@ constructions on canonical similarity-graph carriers for Section 4 of
 
 ## Source correspondence
 
-Corresponds to `arXiv:2412.16684v1`, Section 4, Theorem 4 (`\label{thm:limitDist}`, pp. 18–19) and
-Lemma 1 (`\label{thm:lemma}`, p. 19), and Supplement S.2.4–S.2.5.
+Corresponds to `arXiv:2412.16684v1`, Section 4, Theorem 4 (pp. 18–19) and
+Lemma 1 (p. 19), and Supplement S.2.4–S.2.5.
 
 ## Formalization Notes
 
-Theorem 4 (`\label{thm:limitDist}`, `arxiv.tex` lines 798–811) in `arXiv:2412.16684v1` states that
+Theorem 4 (Section 4, `arxiv.tex` lines 798–811) in `arXiv:2412.16684v1` states that
 Conditions (1)–(5) suffice for $T_S \xrightarrow{d} \chi^2_{2S}$. When $S \ge 2$, the proof in
 Supplement S.2.4 requires $b_0^{(s)} = O(1 / \sqrt{W_2^{(s,s)}})$ for the whitened Cramér–Wold
 weights, which fails if the view correlation matrices $\mathbf{R}_{w,k}$ or

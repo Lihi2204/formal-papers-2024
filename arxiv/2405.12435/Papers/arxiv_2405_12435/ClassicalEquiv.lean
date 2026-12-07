@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Toufik Mansour, Mark Shattuck, "Avoidance
-   of vincular patterns by Catalan words", arXiv:2405.12435 (v1),
+   of vincular patterns by Catalan words", arXiv:2405.12435 (v2),
    https://arxiv.org/abs/2405.12435. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ This module formalizes the logical equivalences between vincular and classical `
 avoidance on Catalan words, together with the Catalan-word first-return decomposition and direct
 closed-form enumerations for `1-12`, `1-21`, `1-23`, `12-1`, `12-3`, and `12-2`, from Toufik
 Mansour and Mark Shattuck, *"Avoidance of vincular patterns by Catalan words"*
-(`arXiv:2405.12435v1`), proved under standard Lean axioms:
+(`arXiv:2405.12435v2`), proved under standard Lean axioms:
 
 - **Type `(1, 2)` equivalences** (`avoidsVincular12_112_iff_avoidsClassical3`,
   `avoidsVincular12_121_iff_avoidsClassical3`, `avoidsVincular12_123_iff_avoidsClassical3`,

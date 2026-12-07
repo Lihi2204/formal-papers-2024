@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Johnson-Vázquez, Alexander W.
    Hsu, Peng Zheng, Aleksandr Aravkin, "Corrected Correlation Estimates for Meta-Analysis",
-   arXiv:2404.11678 (v1), https://arxiv.org/abs/2404.11678v1. Original paper copyright (c) 2024
+   arXiv:2404.11678 (v2), https://arxiv.org/abs/2404.11678v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ import Mathlib.Topology.Order.IntermediateValue
 /-!
 # Solvability and Equivariant Closed Form of the Hamling Odds-Ratio System
 
-This module formalizes the Hamling odds-ratio (OR) pseudo-count analysis from `arXiv:2404.11678v1`
+This module formalizes the Hamling odds-ratio (OR) pseudo-count analysis from `arXiv:2404.11678v2`
 under standard Lean axioms: system equivalence with `IsHamlingORSolution` on `hamlingORDomain`,
 zero `hamlingRelSqError`, simplified `orPairwiseCorr`, denominator positivity at
 $(10/V_{\min}, 10/V_{\min})$, closed-form existence and uniqueness for equal variances $V_i = v$,
@@ -46,7 +46,7 @@ solvability via implicit continuation along $f_1 = 0$.
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2404.11678v1`):
+From `main.tex` (`arXiv:2404.11678v2`):
 
 * `\label{sec:cor_cov}`, `\label{fig:cov_matrix_OR}`:
   `orPairwiseCorr_of_hamlingORVar`, `orPairwiseCorr_hamlingOR`,

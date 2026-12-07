@@ -31,10 +31,11 @@ import TauCeti.Probability.PointProcess.Poisson.Laplace
 # 1D Poisson Vehicle Exponential Moments and Giry Evaluation Kernel
 
 Formalizes the Giry-measurable evaluation kernel on `egoFinSet`, logarithmic integrability bounds
-for `condSuccessFactor` along line coordinates, 1D Poisson exponential moments for both nonnegative
-complex order (`Re b ≥ 0`) and arbitrary real order (`b : ℝ`, including `b = -1`), and the
-ego-street and single-line vehicle PPP laws (`lineVehicleLaw`, `egoStreet_*_moment`,
-`lineVehicle_*_moment`) used by the PLCP and BLCP moment proofs of `arXiv:2412.00441v1`.
+for `condSuccessFactor` along line coordinates, 1D Poisson exponential moments for nonnegative
+complex order (`Re b ≥ 0`, `0 < p ≤ 1`), arbitrary real order (`b : ℝ`, `0 < p < 1`), and
+arbitrary complex order (`b : ℂ`, `0 < p < 1`), and the ego-street and single-line vehicle PPP laws
+(`lineVehicleLaw`, `egoStreet_*_moment`, `lineVehicle_*_moment`) used by the PLCP and BLCP moment
+proofs of `arXiv:2412.00441v1`.
 
 ## Main declarations
 
@@ -42,10 +43,12 @@ ego-street and single-line vehicle PPP laws (`lineVehicleLaw`, `egoStreet_*_mome
 - `lineVehicleLaw`, `lineVehicleLaw_def`, `ae_mem_egoFinSet_lineVehicleLaw`,
   `lineVehicleLaw_egoFinSet_compl`, `ae_measure_bad_eq_zero`: 1D Poisson vehicle law on `ℝ` and
   a.s. local finiteness lemmas.
-- `poisson_exp_integral_nonneg`, `poisson_1d_complex_moment`, `poisson_1d_real_moment`,
-  `egoStreet_complex_moment`, `egoStreet_real_moment`, `lineVehicle_complex_moment`,
-  `lineVehicle_real_moment`, `lineVehicle_one_sub_exp_le`: exact Laplace/exponential moment
-  identities for 1D Poisson point processes of interferers.
+- `poisson_exp_integral_nonneg`, `poisson_complex_exp_integral`, `poisson_1d_complex_moment`,
+  `poisson_1d_complex_moment_of_lt_one`, `poisson_1d_real_moment`, `egoStreet_complex_moment`,
+  `egoStreet_complex_moment_of_lt_one`, `egoStreet_real_moment`, `lineVehicle_complex_moment`,
+  `lineVehicle_complex_moment_of_lt_one`, `lineVehicle_real_moment`,
+  `lineVehicle_one_sub_exp_le`: exact Laplace/exponential moment identities for 1D Poisson point
+  processes of interferers.
 - `measurable_street_u_good`, `integrableOn_neg_log_condSuccessFactor_blcp`,
   `intervalIntegrable_condSuccessFactor_rpow_sub`, `complex_ofReal_exp_cpow`: measurability and
   integrability helpers for PLCP and BLCP line-vehicle integrals.
@@ -624,6 +627,334 @@ theorem poisson_exp_integral_nonneg
   rw [integral_eq_lintegral_of_nonneg_ae (ae_of_all _ fun ω ↦ (Real.exp_pos _).le) haesm_exp,
     hlin_eq, ENNReal.toReal_ofReal (Real.exp_pos _).le]
 
+/-- Elementary truncation inequality `min (a * u) 1 ≤ max a 1 * min u 1` for `0 ≤ a, u`. -/
+theorem min_mul_le_max_mul_min {a u : ℝ} (ha : 0 ≤ a) (hu : 0 ≤ u) :
+    min (a * u) 1 ≤ max a 1 * min u 1 := by
+  rcases le_or_gt a 1 with ha1 | ha1
+  · exact (min_le_min_right 1 (mul_le_of_le_one_left hu ha1)).trans
+      (le_mul_of_one_le_left (le_min hu zero_le_one) (le_max_right a 1))
+  · have h1 : min (a * u) 1 ≤ a * min u 1 := by
+      rw [mul_min_of_nonneg _ _ ha, mul_one]; exact min_le_min_left (a * u) ha1.le
+    exact h1.trans (mul_le_mul_of_nonneg_right (le_max_left a 1) (le_min hu zero_le_one))
+
+private lemma complex_integral_exp_neg_sum_pi_poissonMeasure {d : ℕ}
+    (r : Fin d → ℝ≥0) (c : Fin d → ℂ) :
+    ∫ y : Fin d → ℕ, Complex.exp (- ∑ i, c i * (y i : ℂ))
+      ∂(Measure.pi fun i ↦ poissonMeasure (r i)) =
+      Complex.exp (∑ i, (r i : ℂ) * (Complex.exp (-c i) - 1)) := by
+  have heq (y : Fin d → ℕ) :
+      Complex.exp (- ∑ i, c i * (y i : ℂ)) = ∏ i, (Complex.exp (-c i)) ^ y i := by
+    rw [← Finset.sum_neg_distrib, Complex.exp_sum]
+    exact Finset.prod_congr rfl fun i _ ↦ by rw [← Complex.exp_nat_mul]; congr 1; ring
+  simp_rw [heq]
+  rw [integral_fintype_prod_eq_prod (fun i (k : ℕ) ↦ (Complex.exp (-c i)) ^ k), Complex.exp_sum]
+  refine Finset.prod_congr rfl fun i _ ↦ ?_
+  rw [integral_poissonMeasure]
+  have h1 := (NormedSpace.expSeries_div_hasSum_exp ((r i : ℂ) * Complex.exp (-c i))).mul_left
+    (Complex.exp (-(r i : ℂ)))
+  have h2 : Complex.exp (-(r i : ℂ)) * NormedSpace.exp ((r i : ℂ) * Complex.exp (-c i)) =
+      Complex.exp ((r i : ℂ) * (Complex.exp (-c i) - 1)) := by
+    rw [← Complex.exp_eq_exp_ℂ, ← Complex.exp_add]; congr 1; ring
+  rw [h2] at h1
+  simpa [RCLike.real_smul_eq_coe_mul] using (h1.congr_fun fun n ↦ by rw [mul_pow]; ring).tsum_eq
+
+private lemma complex_campbell_simpleFunc_eq_local {Ω X : Type*} [MeasurableSpace Ω]
+    [MeasurableSpace X] {P : Measure Ω} {N : Ω → Measure X} {Λ : Measure X}
+    (h : IsPoissonRandomMeasure P N Λ) (Ψ : SimpleFunc X ℂ)
+    (hΨ_fin : ∀ v ∈ Ψ.range.erase 0, Λ (Ψ ⁻¹' {v}) < ∞) :
+    ∫ ω, Complex.exp (- ∫ x, Ψ x ∂N ω) ∂P =
+      Complex.exp (∫ x, (Complex.exp (-Ψ x) - 1) ∂Λ) := by
+  classical
+  have _ := h.isProbabilityMeasure
+  let s : Finset ℂ := Ψ.range.erase 0
+  have hae_fin : ∀ᵐ ω ∂P, ∀ v ∈ s, N ω (Ψ ⁻¹' {v}) < ∞ :=
+    (eventually_all_finset s).mpr fun v hv ↦ h.ae_lt_top (Ψ.measurableSet_fiber v) (hΨ_fin v hv)
+  have hae_int : ∀ᵐ ω ∂P, Integrable (⇑Ψ) (N ω) := by
+    filter_upwards [hae_fin] with ω hω
+    have hdecomp : (⇑Ψ) = fun x ↦ ∑ v ∈ s, (Ψ ⁻¹' {v}).indicator (fun _ ↦ v) x := by
+      ext x; by_cases hx0 : Ψ x = 0
+      · rw [hx0, Finset.sum_eq_zero fun v hv ↦ indicator_of_notMem
+          (fun hm : Ψ x = v ↦ Finset.ne_of_mem_erase hv (hm.symm.trans hx0)) _]
+      · refine ((Finset.sum_eq_single (Ψ x) (fun v _ hne ↦ ?_) (fun hnot ↦ ?_)).trans
+          (indicator_of_mem (s := Ψ ⁻¹' {Ψ x}) rfl _)).symm
+        · exact indicator_of_notMem (fun hm : Ψ x = v ↦ hne hm.symm) _
+        · exact False.elim (hnot (Finset.mem_erase.mpr ⟨hx0, Ψ.mem_range_self x⟩))
+    rw [hdecomp]
+    exact integrable_finsetSum s fun v hv ↦
+      (integrable_indicator_iff (Ψ.measurableSet_fiber v)).mpr (integrableOn_const (hω v hv).ne)
+  let e : Fin s.card ≃ ↥s := s.equivFin.symm
+  let Y : Ω → Fin s.card → ℕ := fun ω j ↦ ⌊(N ω (Ψ ⁻¹' {(e j).1})).toNNReal⌋₊
+  have hdisj : (s : Set ℂ).PairwiseDisjoint (fun v ↦ Ψ ⁻¹' {v}) :=
+    fun _ _ _ _ hne ↦ disjoint_left.mpr fun _ ha hb ↦ hne (ha.symm.trans hb)
+  have hfloor : Measurable fun x : ℝ≥0∞ ↦ ⌊x.toNNReal⌋₊ :=
+    (measurable_to_countable' fun m : ℕ ↦ by
+      convert measurableSet_Ico (a := (m : ℝ≥0)) (b := (m : ℝ≥0) + 1)
+      ext y; simp only [Set.mem_preimage, Set.mem_singleton_iff, Set.mem_Ico]
+      exact Nat.floor_eq_iff zero_le).comp ENNReal.measurable_toNNReal
+  have hpi :
+      HasLaw Y (Measure.pi fun j ↦ poissonMeasure (Λ (Ψ ⁻¹' {(e j).1})).toNNReal) P :=
+    ((h.iIndepFun (fun j ↦ Ψ.measurableSet_fiber _) (fun j ↦ hΨ_fin _ (e j).2)
+      (fun _ _ hne ↦ hdisj (e _).2 (e _).2
+        (Subtype.val_injective.ne (e.injective.ne hne)))).comp
+      (fun _ x ↦ ⌊x.toNNReal⌋₊) (fun _ ↦ hfloor)).hasLaw_pi
+      fun j ↦ h.hasLaw_natFloor (Ψ.measurableSet_fiber _) (hΨ_fin _ (e j).2)
+  have hae_nat : ∀ᵐ ω ∂P, ∀ j, (N ω).real (Ψ ⁻¹' {(e j).1}) = (Y ω j : ℝ) :=
+    ae_all_iff.mpr fun j ↦
+      (h.ae_natCast_natFloor_eq (Ψ.measurableSet_fiber _) (hΨ_fin _ (e j).2)).mono
+        fun _ hω ↦ by rw [measureReal_def, ← hω, ENNReal.toReal_natCast]
+  have hlhs : ∫ ω, Complex.exp (- ∫ x, Ψ x ∂N ω) ∂P =
+      ∫ ω, Complex.exp (- ∑ j : Fin s.card, (e j).1 * (Y ω j : ℂ)) ∂P := by
+    refine integral_congr_ae (hae_int.mp (hae_nat.mono fun ω hωnat hωint ↦ ?_))
+    dsimp only
+    rw [Ψ.integral_eq_sum hωint, ← Finset.sum_subset (Finset.erase_subset 0 Ψ.range)
+      fun v hv hv0 ↦ by
+        have hv_eq : v = 0 := by_contra fun hne ↦ hv0 (Finset.mem_erase.mpr ⟨hne, hv⟩)
+        simp [hv_eq]]
+    congr 2
+    rw [← s.sum_attach, ← Finset.univ_eq_attach, ← Equiv.sum_comp e]
+    exact Finset.sum_congr rfl fun j _ ↦ by
+      rw [Complex.real_smul, hωnat j, mul_comm]; push_cast; rfl
+  rw [hlhs, ← integral_map (f := fun y : Fin s.card → ℕ ↦ Complex.exp (- ∑ j, (e j).1 * (y j : ℂ)))
+    hpi.aemeasurable Measurable.of_discrete.aestronglyMeasurable, hpi.map_eq,
+    complex_integral_exp_neg_sum_pi_poissonMeasure]
+  congr 1
+  have h_pt : (fun x ↦ Complex.exp (-Ψ x) - 1) =
+      fun x ↦ ∑ v ∈ s, (Ψ ⁻¹' {v}).indicator (fun _ ↦ Complex.exp (-v) - 1) x := by
+    ext x; by_cases hx0 : Ψ x = 0
+    · rw [hx0, neg_zero, Complex.exp_zero, sub_self, Finset.sum_eq_zero fun v hv ↦
+        indicator_of_notMem
+          (fun hm : Ψ x = v ↦ Finset.ne_of_mem_erase hv (hm.symm.trans hx0)) _]
+    · refine ((Finset.sum_eq_single (Ψ x) (fun v _ hne ↦ ?_) (fun hnot ↦ ?_)).trans
+        (indicator_of_mem (s := Ψ ⁻¹' {Ψ x}) rfl _)).symm
+      · exact indicator_of_notMem (fun hm : Ψ x = v ↦ hne hm.symm) _
+      · exact False.elim (hnot (Finset.mem_erase.mpr ⟨hx0, Ψ.mem_range_self x⟩))
+  rw [h_pt, integral_finsetSum s fun v hv ↦
+    (integrable_indicator_iff (Ψ.measurableSet_fiber v)).mpr (integrableOn_const (hΨ_fin v hv).ne),
+    ← s.sum_attach, ← Finset.univ_eq_attach, ← Equiv.sum_comp e]
+  exact Finset.sum_congr rfl fun j _ ↦ by
+    rw [integral_indicator_const _ (Ψ.measurableSet_fiber _), Complex.real_smul, measureReal_def]
+    rfl
+
+/-- Domination bound for `exp (-b * t) - 1` when `b.re ≤ 0` and `0 ≤ t`. -/
+theorem norm_cexp_neg_mul_ofReal_sub_one_le {b : ℂ} (hb : b.re ≤ 0) {t : ℝ} (ht0 : 0 ≤ t) :
+    ‖Complex.exp (-b * (t : ℂ)) - 1‖ ≤
+      (Real.exp ((-b.re) * t) - 1) + 2 * max |b.im| 1 * min t 1 := by
+  have hre : 0 ≤ (-b.re) * t := mul_nonneg (neg_nonneg.mpr hb) ht0
+  have hdecomp : Complex.exp (-b * (t : ℂ)) - 1 =
+      (Complex.exp (((-b.re) * t : ℝ) : ℂ) - 1) *
+        Complex.exp (Complex.I * (((-b.im) * t : ℝ) : ℂ)) +
+      (Complex.exp (Complex.I * (((-b.im) * t : ℝ) : ℂ)) - 1) := by
+    have hz : -b * (t : ℂ) = (((-b.re) * t : ℝ) : ℂ) + Complex.I * (((-b.im) * t : ℝ) : ℂ) := by
+      apply Complex.ext <;> simp [mul_comm]
+    rw [hz, Complex.exp_add]; ring
+  have h1 : ‖Complex.exp (((-b.re) * t : ℝ) : ℂ) - 1‖ = Real.exp ((-b.re) * t) - 1 := by
+    rw [← Complex.ofReal_exp, ← Complex.ofReal_one, ← Complex.ofReal_sub, Complex.norm_real,
+      Real.norm_of_nonneg (sub_nonneg.mpr (Real.one_le_exp hre))]
+  have h2 : ‖Complex.exp (Complex.I * (((-b.im) * t : ℝ) : ℂ))‖ = 1 := by
+    rw [mul_comm]; exact Complex.norm_exp_ofReal_mul_I _
+  have h3 : ‖Complex.exp (Complex.I * (((-b.im) * t : ℝ) : ℂ)) - 1‖ ≤
+      2 * min (|b.im| * t) 1 := by
+    have hsub : Complex.exp (Complex.I * (((-b.im) * t : ℝ) : ℂ)) - 1 =
+        -(1 - Complex.exp (-((-Complex.I) * (((-b.im) * t : ℝ) : ℂ)))) := by
+      simp [neg_neg]
+    rw [hsub, norm_neg]
+    have hmin := Complex.norm_one_sub_exp_neg_le_min
+      (z := (-Complex.I) * (((-b.im) * t : ℝ) : ℂ)) (by simp)
+    have hnorm : ‖(-Complex.I) * (((-b.im) * t : ℝ) : ℂ)‖ = |b.im| * t := by
+      rw [norm_mul, norm_neg, Complex.norm_I, one_mul, Complex.norm_real, Real.norm_eq_abs,
+        abs_mul, abs_neg, abs_of_nonneg ht0]
+    have hle2 : min (|b.im| * t) 2 ≤ 2 * min (|b.im| * t) 1 := by
+      rcases le_or_gt (|b.im| * t) 1 with hr | hr
+      · rw [min_eq_left hr, min_eq_left (hr.trans (by norm_num))]
+        linarith [mul_nonneg (abs_nonneg b.im) ht0]
+      · rw [min_eq_right hr.le]
+        exact (min_le_right _ _).trans (by norm_num)
+    rw [hnorm] at hmin; exact hmin.trans hle2
+  have hmin2 := min_mul_le_max_mul_min (abs_nonneg b.im) ht0
+  have hnorm_sum : ‖Complex.exp (-b * (t : ℂ)) - 1‖ ≤
+      ‖Complex.exp (((-b.re) * t : ℝ) : ℂ) - 1‖ *
+        ‖Complex.exp (Complex.I * (((-b.im) * t : ℝ) : ℂ))‖ +
+        ‖Complex.exp (Complex.I * (((-b.im) * t : ℝ) : ℂ)) - 1‖ := by
+    rw [hdecomp]
+    exact (norm_add_le _ _).trans (add_le_add (norm_mul_le _ _) le_rfl)
+  rw [h1, h2, mul_one] at hnorm_sum
+  linarith
+
+/-- Complex Campbell/Laplace identity for `u : X → ℝ` (`u ≥ 0`, `min u 1 ∈ L¹(Λ)`) and arbitrary
+`b : ℂ` assuming `exp ((-b.re) * u) - 1 ∈ L¹(Λ)` (automatically satisfied when `0 ≤ b.re`). -/
+theorem poisson_complex_exp_integral
+    {Ω X : Type*} [MeasurableSpace Ω] [MeasurableSpace X]
+    {P : Measure Ω} {N : Ω → Measure X} {Λ : Measure X}
+    (h : IsPoissonRandomMeasure P N Λ) {u : X → ℝ} (hu : Measurable u)
+    (hu0 : ∀ x, 0 ≤ u x) (hu_min : Integrable (fun x ↦ min (u x) 1) Λ)
+    {b : ℂ} (hexp_int : Integrable (fun x ↦ Real.exp ((-b.re) * u x) - 1) Λ) :
+    Integrable (fun ω ↦ Complex.exp (-b * ((∫ x, u x ∂N ω : ℝ) : ℂ))) P ∧
+      ∫ ω, Complex.exp (-b * ((∫ x, u x ∂N ω : ℝ) : ℂ)) ∂P =
+        Complex.exp (∫ x, (Complex.exp (-b * (u x : ℂ)) - 1) ∂Λ) := by
+  classical
+  have _ : IsProbabilityMeasure P := h.isProbabilityMeasure
+  have hmeas_I : Measurable fun ω ↦ ∫ x, u x ∂N ω :=
+    (hu.stronglyMeasurable.integral_kernel (κ := ⟨N, h.measurable⟩)).measurable
+  have hmeas_exp : Measurable fun ω ↦ Complex.exp (-b * ((∫ x, u x ∂N ω : ℝ) : ℂ)) :=
+    (measurable_const.mul hmeas_I.complex_ofReal).cexp
+  rcases le_or_gt 0 b.re with hb | hb
+  · have hint_P : Integrable (fun ω ↦ Complex.exp (-b * ((∫ x, u x ∂N ω : ℝ) : ℂ))) P := by
+      refine Integrable.of_bound hmeas_exp.aestronglyMeasurable 1 (ae_of_all _ fun ω ↦ ?_)
+      rw [Complex.norm_exp, neg_mul, Complex.neg_re, Complex.re_mul_ofReal, Real.exp_le_one_iff]
+      exact neg_nonpos.mpr (mul_nonneg hb (integral_nonneg hu0))
+    let g : X → ℂ := fun x ↦ b * (u x : ℂ)
+    have hg_meas : Measurable g := measurable_const.mul hu.complex_ofReal
+    have hg_re : ∀ x, 0 ≤ (g x).re := fun x ↦ by
+      simp only [g, Complex.re_mul_ofReal]; exact mul_nonneg hb (hu0 x)
+    have hg_int : Integrable (fun x ↦ min ‖g x‖ 1) Λ := by
+      refine (hu_min.const_mul (max ‖b‖ 1)).mono'
+        (hg_meas.norm.min measurable_const).aestronglyMeasurable (ae_of_all _ fun x ↦ ?_)
+      rw [Real.norm_of_nonneg (le_min (norm_nonneg _) zero_le_one)]
+      simpa [g, Complex.norm_real, Real.norm_of_nonneg (hu0 x)] using
+        min_mul_le_max_mul_min (norm_nonneg b) (hu0 x)
+    have hlap := (h.complex_laplace_eq hg_meas hg_re hg_int).2
+    have hlhs : ∫ ω, Complex.exp (-b * ((∫ x, u x ∂N ω : ℝ) : ℂ)) ∂P =
+        ∫ ω, Complex.exp (- ∫ x, g x ∂N ω) ∂P := by
+      refine integral_congr_ae (ae_of_all _ fun ω ↦ ?_)
+      simp only [g]; rw [integral_const_mul, integral_complex_ofReal, neg_mul]
+    have hrhs : - ∫ x, (1 - Complex.exp (-g x)) ∂Λ =
+        ∫ x, (Complex.exp (-b * (u x : ℂ)) - 1) ∂Λ := by
+      rw [← integral_neg]; congr 1 with x; simp [g]
+    exact ⟨hint_P, hlhs.trans (hlap.trans (by rw [hrhs]))⟩
+  · let U : X → ℝ := fun x ↦ (-b.re) * u x
+    have hU_meas : Measurable U := measurable_const.mul hu
+    have hU0 : ∀ x, 0 ≤ U x := fun x ↦ mul_nonneg (by linarith) (hu0 x)
+    obtain ⟨hU_int_P, _⟩ := poisson_exp_integral_nonneg h hU_meas hU0 hexp_int
+    have hint_P : Integrable (fun ω ↦ Complex.exp (-b * ((∫ x, u x ∂N ω : ℝ) : ℂ))) P := by
+      refine hU_int_P.mono' hmeas_exp.aestronglyMeasurable (ae_of_all _ fun ω ↦ ?_)
+      rw [Complex.norm_exp, neg_mul, Complex.neg_re, Complex.re_mul_ofReal]
+      have hI_eq : ∫ x, U x ∂N ω = (-b.re) * ∫ x, u x ∂N ω := by
+        dsimp only [U]; rw [integral_const_mul]
+      rw [hI_eq, neg_mul]
+    have hu_min_abs : Integrable (fun x ↦ min |u x| 1) Λ :=
+      hu_min.congr (ae_of_all _ fun x ↦ by simp [abs_of_nonneg (hu0 x)])
+    have hae_u : ∀ᵐ ω ∂P, Integrable u (N ω) := h.ae_integrable_of_integrable_min hu hu_min_abs
+    let A : ℕ → Set X := fun n ↦ {x | ((n : ℝ) + 1)⁻¹ ≤ u x}
+    have hA_meas : ∀ n, MeasurableSet (A n) := fun n ↦ measurableSet_le measurable_const hu
+    have hA_fin : ∀ n, Λ (A n) < ∞ := by
+      intro n; have hc_pos : 0 < ((n : ℝ) + 1)⁻¹ := by positivity
+      have hc_le : ((n : ℝ) + 1)⁻¹ ≤ 1 :=
+        inv_le_one_of_one_le₀ (by linarith [Nat.cast_nonneg (α := ℝ) n])
+      have hconst_int : Integrable ((A n).indicator fun _ : X ↦ ((n : ℝ) + 1)⁻¹) Λ := by
+        refine hu_min.mono' (measurable_const.indicator (hA_meas n)).aestronglyMeasurable
+          (ae_of_all _ fun x ↦ ?_)
+        by_cases hx : x ∈ A n
+        · simp only [hx, indicator_of_mem, Real.norm_of_nonneg hc_pos.le]
+          exact le_min hx hc_le
+        · rw [indicator_of_notMem hx, norm_zero]
+          exact le_min (hu0 x) zero_le_one
+      exact ((integrableOn_const_iff).mp
+        ((integrable_indicator_iff (hA_meas n)).mp hconst_int)).resolve_left
+        (by simp [hc_pos.ne'])
+    have hA_mono : Monotone A := fun m n hmn x hx ↦
+      (inv_anti₀ (by positivity : (0 : ℝ) < (m : ℝ) + 1)
+        (by exact_mod_cast Nat.add_le_add_right hmn 1)).trans hx
+    let Φ : ℕ → SimpleFunc X ℝ≥0∞ := fun n ↦
+      SimpleFunc.piecewise (A n) (hA_meas n)
+        (SimpleFunc.eapprox (fun x ↦ ENNReal.ofReal (u x)) n) 0
+    have hΦ_le : ∀ n x, Φ n x ≤ ENNReal.ofReal (u x) := by
+      intro n x; simp only [Φ, SimpleFunc.piecewise_apply]; split_ifs
+      · exact ge_of_tendsto (SimpleFunc.tendsto_eapprox hu.ennreal_ofReal x)
+          ((eventually_ge_atTop n).mono fun m hm ↦ SimpleFunc.monotone_eapprox _ hm x)
+      · exact bot_le
+    let ψ : ℕ → SimpleFunc X ℝ := fun n ↦ (Φ n).map ENNReal.toReal
+    have hψ_bd : ∀ n x, 0 ≤ ψ n x ∧ ψ n x ≤ u x := fun n x ↦
+      ⟨ENNReal.toReal_nonneg, by
+        simpa [ψ, ENNReal.toReal_ofReal (hu0 x)] using
+          ENNReal.toReal_mono ENNReal.ofReal_ne_top (hΦ_le n x)⟩
+    have hψ_supp : ∀ n x, x ∉ A n → ψ n x = 0 := fun n x hx ↦ by simp [ψ, Φ, A, hx]
+    have hψ_tend : ∀ x, Tendsto (fun n ↦ ψ n x) atTop (𝓝 (u x)) := by
+      intro x
+      by_cases hux : u x = 0
+      · have h0 : ∀ n, x ∉ A n := fun n ↦ by simp only [A, mem_ofPred_eq, hux, not_le]; positivity
+        simp [ψ, hψ_supp _ x (h0 _), hux]
+      · have hpos : 0 < u x := lt_of_le_of_ne (hu0 x) (Ne.symm hux)
+        obtain ⟨n₀, hn₀⟩ := exists_nat_gt (u x)⁻¹
+        have hmem0 : x ∈ A n₀ := by
+          simp only [A, mem_ofPred_eq]
+          exact (inv_le_comm₀ (by positivity : (0 : ℝ) < (n₀ : ℝ) + 1) hpos).mpr
+            (hn₀.le.trans (by linarith))
+        have ht0 := (ENNReal.tendsto_toReal (a := ENNReal.ofReal (u x)) ENNReal.ofReal_ne_top).comp
+          (SimpleFunc.tendsto_eapprox hu.ennreal_ofReal x)
+        rw [ENNReal.toReal_ofReal (hu0 x)] at ht0
+        exact ht0.congr' ((eventually_ge_atTop n₀).mono fun n hn ↦ by
+          simp [ψ, Φ, hA_mono hn hmem0])
+    let Ψ : ℕ → SimpleFunc X ℂ := fun n ↦ (ψ n).map (fun r : ℝ ↦ b * (r : ℂ))
+    have hΨ_fin : ∀ n, ∀ v ∈ (Ψ n).range.erase 0, Λ (Ψ n ⁻¹' {v}) < ∞ := by
+      intro n v hv
+      refine (measure_mono (s := Ψ n ⁻¹' {v}) (t := A n) fun (x : X) (hx : Ψ n x = v) ↦ ?_).trans_lt
+        (hA_fin n)
+      by_contra hnot
+      have h0 : Ψ n x = 0 := by simp [Ψ, hψ_supp n x hnot]
+      exact Finset.ne_of_mem_erase hv (hx.symm.trans h0)
+    have hstep : ∀ n, ∫ ω, Complex.exp (- ∫ x, Ψ n x ∂N ω) ∂P =
+        Complex.exp (∫ x, (Complex.exp (- Ψ n x) - 1) ∂Λ) :=
+      fun n ↦ complex_campbell_simpleFunc_eq_local h (Ψ n) (hΨ_fin n)
+    have htend_lhs :
+        Tendsto (fun n ↦ ∫ ω, Complex.exp (- ∫ x, Ψ n x ∂N ω) ∂P) atTop
+          (𝓝 (∫ ω, Complex.exp (-b * ((∫ x, u x ∂N ω : ℝ) : ℂ)) ∂P)) := by
+      refine tendsto_integral_of_dominated_convergence (fun ω ↦ Real.exp (∫ x, U x ∂N ω))
+        (fun n ↦ (((Ψ n).measurable.stronglyMeasurable.integral_kernel
+          (κ := ⟨N, h.measurable⟩)).measurable.neg.cexp).aestronglyMeasurable)
+        hU_int_P ?_ ?_
+      · intro n
+        filter_upwards [hae_u] with ω hω
+        have hψ_int : Integrable (⇑(ψ n)) (N ω) :=
+          hω.mono' (ψ n).measurable.aestronglyMeasurable (ae_of_all _ fun x ↦ by
+            rw [Real.norm_of_nonneg (hψ_bd n x).1]; exact (hψ_bd n x).2)
+        have hΨ_eq : ∫ x, Ψ n x ∂N ω = b * ((∫ x, ψ n x ∂N ω : ℝ) : ℂ) := by
+          simp only [Ψ, SimpleFunc.coe_map, Function.comp_def]
+          rw [integral_const_mul, integral_complex_ofReal]
+        rw [hΨ_eq, Complex.norm_exp, Complex.neg_re, Complex.re_mul_ofReal, Real.exp_le_exp]
+        have hU_eq : ∫ x, U x ∂N ω = (-b.re) * ∫ x, u x ∂N ω := by
+          dsimp only [U]; rw [integral_const_mul]
+        rw [hU_eq, ← neg_mul]
+        exact mul_le_mul_of_nonneg_left (integral_mono hψ_int hω fun x ↦ (hψ_bd n x).2)
+          (by linarith)
+      · filter_upwards [hae_u] with ω hω
+        have hΨ_eq : ∀ n, ∫ x, Ψ n x ∂N ω = b * ((∫ x, ψ n x ∂N ω : ℝ) : ℂ) := fun n ↦ by
+          simp only [Ψ, SimpleFunc.coe_map, Function.comp_def]
+          rw [integral_const_mul, integral_complex_ofReal]
+        simp_rw [hΨ_eq, ← neg_mul]
+        have ht_int : Tendsto (fun n ↦ ∫ x, ψ n x ∂N ω) atTop (𝓝 (∫ x, u x ∂N ω)) :=
+          tendsto_integral_of_dominated_convergence u
+            (fun n ↦ (ψ n).measurable.aestronglyMeasurable) hω
+            (fun n ↦ ae_of_all _ fun x ↦ by
+              rw [Real.norm_of_nonneg (hψ_bd n x).1]; exact (hψ_bd n x).2)
+            (ae_of_all _ hψ_tend)
+        exact Complex.continuous_exp.continuousAt.tendsto.comp
+          (tendsto_const_nhds.mul (Complex.continuous_ofReal.continuousAt.tendsto.comp ht_int))
+    have htend_rhs :
+        Tendsto (fun n ↦ Complex.exp (∫ x, (Complex.exp (- Ψ n x) - 1) ∂Λ)) atTop
+          (𝓝 (Complex.exp (∫ x, (Complex.exp (-b * (u x : ℂ)) - 1) ∂Λ))) := by
+      refine Complex.continuous_exp.continuousAt.tendsto.comp ?_
+      let D : X → ℝ := fun x ↦ (Real.exp (U x) - 1) + 2 * max |b.im| 1 * min (u x) 1
+      have hD_int : Integrable D Λ := hexp_int.add (hu_min.const_mul (2 * max |b.im| 1))
+      refine tendsto_integral_of_dominated_convergence D
+        (fun n ↦ ((Ψ n).measurable.neg.cexp.sub measurable_const).aestronglyMeasurable)
+        hD_int ?_ ?_
+      · intro n; refine ae_of_all _ fun x ↦ ?_
+        simp only [Ψ, SimpleFunc.coe_map, Function.comp_def, ← neg_mul]
+        refine (norm_cexp_neg_mul_ofReal_sub_one_le hb.le (hψ_bd n x).1).trans ?_
+        have h1 : Real.exp ((-b.re) * ψ n x) - 1 ≤ Real.exp ((-b.re) * u x) - 1 :=
+          sub_le_sub_right (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left (hψ_bd n x).2
+            (neg_nonneg.mpr hb.le))) 1
+        have h2 : 2 * max |b.im| 1 * min (ψ n x) 1 ≤ 2 * max |b.im| 1 * min (u x) 1 :=
+          mul_le_mul_of_nonneg_left (min_le_min_right 1 (hψ_bd n x).2) (by positivity)
+        exact add_le_add h1 h2
+      · refine ae_of_all _ fun x ↦ ?_
+        simp only [Ψ, SimpleFunc.coe_map, Function.comp_def, ← neg_mul]
+        exact ((Complex.continuous_exp.continuousAt.tendsto.comp
+          (continuous_const.mul Complex.continuous_ofReal).continuousAt.tendsto).sub
+          tendsto_const_nhds).comp (hψ_tend x)
+    simp_rw [hstep] at htend_lhs
+    exact ⟨hint_P, tendsto_nhds_unique htend_lhs htend_rhs⟩
+
 /-- Complex moment `0 ≤ s.re` for a 1D Poisson random measure of vehicles along `[a, b] ⊆ T`. -/
 theorem poisson_1d_complex_moment
     {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {N : Ω → Measure ℝ} {T : Set ℝ}
@@ -695,21 +1026,36 @@ theorem poisson_1d_complex_moment
     inter_eq_self_of_subset_left hsub, integral_Icc_eq_integral_Ioc,
     ← intervalIntegral.integral_of_le hab, neg_mul]
 
-/-- Arbitrary real moment `s : ℝ` (including `s < 0`) for a 1D Poisson random measure on
+/-- Arbitrary complex moment `s : ℂ` (including `s.re < 0`) for a 1D Poisson random measure on
 `[a, b] ⊆ T` when `0 < p < 1`. -/
-theorem poisson_1d_real_moment
+theorem poisson_1d_complex_moment_of_lt_one
     {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {N : Ω → Measure ℝ} {T : Set ℝ}
     {lamV : ℝ} (hlamV : 0 ≤ lamV)
     (hN : IsPoissonRandomMeasure P N ((ENNReal.ofReal lamV) • (volume.restrict T)))
     {a b : ℝ} (hab : a ≤ b) (hsub : Icc a b ⊆ T)
     {p β_SF' α : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (hβ : 0 ≤ β_SF')
-    {w : ℝ → ℝ} (hw_meas : Measurable w) (hw_nonneg : ∀ v, 0 ≤ w v) (s : ℝ) :
+    {w : ℝ → ℝ} (hw_meas : Measurable w) (hw_nonneg : ∀ v, 0 ≤ w v) (s : ℂ) :
     Integrable (fun ω ↦
-      (Real.exp (∫ v in Icc a b, Real.log (condSuccessFactor p β_SF' α (w v)) ∂N ω)) ^ s) P ∧
-      ∫ ω, (Real.exp (∫ v in Icc a b, Real.log (condSuccessFactor p β_SF' α (w v)) ∂N ω)) ^ s ∂P =
-        Real.exp (- lamV * ∫ v in a..b, (1 - (condSuccessFactor p β_SF' α (w v)) ^ s)) := by
+      ((Real.exp (∫ v in Icc a b, Real.log (condSuccessFactor p β_SF' α (w v)) ∂N ω) :
+        ℝ) : ℂ) ^ s) P ∧
+      ∫ ω, ((Real.exp (∫ v in Icc a b, Real.log (condSuccessFactor p β_SF' α (w v)) ∂N ω) :
+          ℝ) : ℂ) ^ s ∂P =
+        Complex.exp (- (lamV : ℂ) * ∫ v in a..b,
+          (1 - ((condSuccessFactor p β_SF' α (w v) : ℝ) : ℂ) ^ s)) := by
   let Λ : Measure ℝ := (ENNReal.ofReal lamV) • (volume.restrict T)
   have h1p : 0 < 1 - p := sub_pos.mpr hp1
+  let u : ℝ → ℝ := (Icc a b).indicator
+    (fun v ↦ - Real.log (condSuccessFactor p β_SF' α (w v)))
+  have hu_meas : Measurable u := by
+    simp_rw [u, condSuccessFactor_def]
+    exact (Real.measurable_log.comp ((measurable_const.div (measurable_const.add
+      (measurable_const.mul (hw_meas.pow_const (-α))))).add measurable_const)).neg.indicator
+      measurableSet_Icc
+  have hu0 : ∀ v, 0 ≤ u v := fun v ↦ by
+    by_cases hv : v ∈ Icc a b
+    · simp only [u, hv, indicator_of_mem, neg_nonneg]
+      exact log_condSuccessFactor_nonpos hp0 hp1.le hβ (hw_nonneg v)
+    · simp [u, hv]
   have hw_int : IntegrableOn (fun v : ℝ ↦ - Real.log (condSuccessFactor p β_SF' α (w v)))
       (Icc a b) := by
     have hmeas : AEStronglyMeasurable
@@ -727,130 +1073,95 @@ theorem poisson_1d_real_moment
       (log_condSuccessFactor_nonpos (α := α) hp0 hp1.le hβ (hw_nonneg v))
     rw [Real.norm_of_nonneg hneg]
     exact neg_le_neg (Real.log_le_log h1p (sub_le_condSuccessFactor hp0.le hβ (hw_nonneg v)))
-  rcases le_or_gt 0 s with hs | hs
-  · have hc := poisson_1d_complex_moment hlamV hN hab hsub hp0 hp1.le hβ hw_meas hw_nonneg
-      hw_int (s := (s : ℂ)) (by simpa using hs)
-    have hint : Integrable (fun ω ↦
-        (Real.exp (∫ v in Icc a b, Real.log (condSuccessFactor p β_SF' α (w v)) ∂N ω)) ^ s) P := by
-      have _ : IsProbabilityMeasure P := hN.isProbabilityMeasure
-      have hmeas : Measurable fun ω ↦
-          (Real.exp (∫ v in Icc a b, Real.log (condSuccessFactor p β_SF' α (w v)) ∂N ω)) ^ s := by
-        let u : ℝ → ℝ := (Icc a b).indicator
-          (fun v ↦ - Real.log (condSuccessFactor p β_SF' α (w v)))
-        have hu_meas : Measurable u := by
-          simp_rw [u, condSuccessFactor_def]
-          exact (Real.measurable_log.comp ((measurable_const.div (measurable_const.add
-            (measurable_const.mul (hw_meas.pow_const (-α))))).add
-            measurable_const)).neg.indicator measurableSet_Icc
-        have heq_fn : (fun ω ↦
-            (Real.exp (∫ v in Icc a b, Real.log (condSuccessFactor p β_SF' α (w v)) ∂N ω)) ^ s) =
-            fun ω ↦ (Real.exp (- ∫ v, u v ∂N ω)) ^ s := by
-          ext ω; congr 2; rw [← integral_indicator measurableSet_Icc, ← integral_neg]
-          congr 1 with v; by_cases hv : v ∈ Icc a b <;> simp [u, hv]
-        rw [heq_fn]
-        exact (hu_meas.stronglyMeasurable.integral_kernel
-          (κ := ⟨N, hN.measurable⟩)).measurable.neg.exp.pow_const s
-      refine Integrable.of_bound hmeas.aestronglyMeasurable 1 (ae_of_all _ fun ω ↦ ?_)
-      have hexp_le :
-          Real.exp (∫ v in Icc a b, Real.log (condSuccessFactor p β_SF' α (w v)) ∂N ω) ≤ 1 :=
-        Real.exp_le_one_iff.mpr (integral_nonpos_of_ae (ae_of_all _ fun v ↦
-          log_condSuccessFactor_nonpos hp0 hp1.le hβ (hw_nonneg v)))
-      rw [Real.norm_of_nonneg (Real.rpow_nonneg (Real.exp_pos _).le s)]
-      exact Real.rpow_le_one (Real.exp_pos _).le hexp_le hs
-    refine ⟨hint, Complex.ofReal_injective ?_⟩
-    have hlhs : (∫ ω, ((Real.exp (∫ v in Icc a b, Real.log (condSuccessFactor p β_SF' α (w v))
-        ∂N ω) : ℝ) : ℂ) ^ (s : ℂ) ∂P) =
-        ((∫ ω, (Real.exp (∫ v in Icc a b, Real.log (condSuccessFactor p β_SF' α (w v))
-          ∂N ω)) ^ s ∂P : ℝ) : ℂ) := by
-      rw [← integral_complex_ofReal]
-      exact integral_congr_ae (ae_of_all _ fun ω ↦ (Complex.ofReal_cpow (Real.exp_pos _).le s).symm)
-    have hrhs : Complex.exp (- (lamV : ℂ) * ∫ v in a..b,
-        (1 - ((condSuccessFactor p β_SF' α (w v) : ℝ) : ℂ) ^ (s : ℂ))) =
-        ((Real.exp (- lamV * ∫ v in a..b,
-          (1 - (condSuccessFactor p β_SF' α (w v)) ^ s)) : ℝ) : ℂ) := by
-      have hint_eq : (∫ v in a..b, (1 - ((condSuccessFactor p β_SF' α (w v) : ℝ) : ℂ) ^ (s : ℂ))) =
-          ((∫ v in a..b, (1 - (condSuccessFactor p β_SF' α (w v)) ^ s) : ℝ) : ℂ) := by
-        rw [← intervalIntegral.integral_ofReal]
-        refine intervalIntegral.integral_congr fun v _ ↦ ?_
-        rw [← Complex.ofReal_cpow (condSuccessFactor_pos hp0 hp1.le hβ (hw_nonneg v)).le s]
-        push_cast; rfl
-      rw [hint_eq, ← Complex.ofReal_neg, ← Complex.ofReal_mul, Complex.ofReal_exp]
-    exact hlhs.symm.trans (hc.trans hrhs)
-  · let U : ℝ → ℝ := (Icc a b).indicator
-      (fun v ↦ (-s) * (- Real.log (condSuccessFactor p β_SF' α (w v))))
-    have hU_meas : Measurable U := by
-      simp_rw [U, condSuccessFactor_def]
-      exact (measurable_const.mul (Real.measurable_log.comp ((measurable_const.div
-        (measurable_const.add (measurable_const.mul (hw_meas.pow_const (-α))))).add
-        measurable_const)).neg).indicator measurableSet_Icc
-    have hU0 : ∀ v, 0 ≤ U v := fun v ↦ by
-      by_cases hv : v ∈ Icc a b
-      · simp only [U, hv, indicator_of_mem]
-        exact mul_nonneg (by linarith) (neg_nonneg.mpr
-          (log_condSuccessFactor_nonpos hp0 hp1.le hβ (hw_nonneg v)))
-      · simp [U, hv]
-    have hU_int : Integrable (fun v ↦ Real.exp (U v) - 1) Λ := by
-      have hΛ_icc : Λ (Icc a b) < ∞ := by
-        simp only [Λ, smul_apply, Measure.restrict_apply measurableSet_Icc,
-          inter_eq_self_of_subset_left hsub, Real.volume_Icc]
-        exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top ENNReal.ofReal_lt_top
-      refine (((integrable_indicator_iff measurableSet_Icc).mpr
-        (integrableOn_const (C := (1 - p) ^ s - 1) (hs := hΛ_icc.ne))).mono'
-        (hU_meas.exp.sub measurable_const).aestronglyMeasurable (ae_of_all _ fun v ↦ ?_))
-      by_cases hv : v ∈ Icc a b
-      · have hpos := condSuccessFactor_pos (α := α) hp0 hp1.le hβ (hw_nonneg v)
-        have hexp_eq : Real.exp (U v) = (condSuccessFactor p β_SF' α (w v)) ^ s := by
-          simp only [U, hv, indicator_of_mem]; rw [Real.rpow_def_of_pos hpos]; congr 1; ring
-        have hle : (condSuccessFactor p β_SF' α (w v)) ^ s ≤ (1 - p) ^ s :=
-          Real.rpow_le_rpow_of_nonpos h1p (sub_le_condSuccessFactor hp0.le hβ (hw_nonneg v)) hs.le
-        have hge : 1 ≤ (condSuccessFactor p β_SF' α (w v)) ^ s :=
-          Real.one_le_rpow_of_pos_of_le_one_of_nonpos hpos
-            (condSuccessFactor_le_one hp0.le hβ (hw_nonneg v)) hs.le
-        simp only [hv, indicator_of_mem, hexp_eq, Real.norm_of_nonneg (sub_nonneg.mpr hge)]
-        exact sub_le_sub_right hle 1
-      · simp [U, hv]
-    obtain ⟨hint, heq⟩ := poisson_exp_integral_nonneg hN hU_meas hU0 hU_int
-    have hu_meas : Measurable ((Icc a b).indicator
-        (fun v ↦ - Real.log (condSuccessFactor p β_SF' α (w v)))) := by
-      simp_rw [condSuccessFactor_def]
-      exact (Real.measurable_log.comp ((measurable_const.div (measurable_const.add
-        (measurable_const.mul (hw_meas.pow_const (-α))))).add measurable_const)).neg.indicator
-        measurableSet_Icc
-    have hu_int : Integrable ((Icc a b).indicator
-        (fun v ↦ - Real.log (condSuccessFactor p β_SF' α (w v)))) Λ :=
-      (((integrable_indicator_iff measurableSet_Icc).mpr hw_int).mono_measure
-        Measure.restrict_le_self).smul_measure ENNReal.ofReal_ne_top
-    have hae_u := hN.ae_integrable hu_meas hu_int
-    have hpt_ae : (fun ω ↦ Real.exp (∫ v, U v ∂N ω)) =ᵐ[P]
-        fun ω ↦ (Real.exp (∫ v in Icc a b, Real.log (condSuccessFactor p β_SF' α (w v)) ∂N ω)) ^
-          s := by
-      filter_upwards [hae_u] with ω _
-      rw [← Real.exp_mul]; congr 1
-      have hU_eq : U = fun v ↦ (-s) * (Icc a b).indicator
-          (fun v ↦ - Real.log (condSuccessFactor p β_SF' α (w v))) v := by
-        ext v; by_cases hv : v ∈ Icc a b <;> simp [U, hv]
-      have hneg_eq : (∫ v, (Icc a b).indicator
-          (fun v ↦ Real.log (condSuccessFactor p β_SF' α (w v))) v ∂N ω) =
-          - ∫ v, (Icc a b).indicator
-            (fun v ↦ - Real.log (condSuccessFactor p β_SF' α (w v))) v ∂N ω := by
-        rw [← integral_neg]; congr 1 with v; by_cases hv : v ∈ Icc a b <;> simp [hv]
-      rw [hU_eq, integral_const_mul, ← integral_indicator measurableSet_Icc, hneg_eq]; ring
-    refine ⟨hint.congr hpt_ae, ?_⟩
-    rw [← integral_congr_ae hpt_ae, heq]; congr 1
-    have hrhs_eq : (fun v ↦ Real.exp (U v) - 1) =
-        (Icc a b).indicator (fun v ↦ (condSuccessFactor p β_SF' α (w v)) ^ s - 1) := by
-      ext v; by_cases hv : v ∈ Icc a b
-      · have hpos := condSuccessFactor_pos (α := α) hp0 hp1.le hβ (hw_nonneg v)
-        simp only [U, hv, indicator_of_mem]; rw [Real.rpow_def_of_pos hpos]; congr 2; ring
-      · simp [U, hv]
-    have hint_neg : (∫ v in a..b, ((condSuccessFactor p β_SF' α (w v)) ^ s - 1)) =
-        - ∫ v in a..b, (1 - (condSuccessFactor p β_SF' α (w v)) ^ s) := by
-      rw [← intervalIntegral.integral_neg]
-      exact intervalIntegral.integral_congr fun v _ ↦ by ring
-    rw [hrhs_eq, integral_smul_measure, ENNReal.toReal_ofReal hlamV, smul_eq_mul,
-      integral_indicator measurableSet_Icc, Measure.restrict_restrict measurableSet_Icc,
-      inter_eq_self_of_subset_left hsub, integral_Icc_eq_integral_Ioc,
-      ← intervalIntegral.integral_of_le hab, hint_neg]; ring
+  have hu_int : Integrable u Λ :=
+    (((integrable_indicator_iff measurableSet_Icc).mpr hw_int).mono_measure
+      Measure.restrict_le_self).smul_measure ENNReal.ofReal_ne_top
+  have hu_min : Integrable (fun v ↦ min (u v) 1) Λ :=
+    hu_int.mono' (hu_meas.min measurable_const).aestronglyMeasurable (ae_of_all _ fun v ↦ by
+      rw [Real.norm_of_nonneg (le_min (hu0 v) zero_le_one)]; exact min_le_left _ _)
+  have hΛ_icc : Λ (Icc a b) < ∞ := by
+    simp only [Λ, smul_apply, Measure.restrict_apply measurableSet_Icc,
+      inter_eq_self_of_subset_left hsub, Real.volume_Icc]
+    exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top ENNReal.ofReal_lt_top
+  have hexp_int : Integrable (fun v ↦ Real.exp ((-s.re) * u v) - 1) Λ := by
+    let M : ℝ := max ((1 - p) ^ s.re) 1 + 1
+    refine (((integrable_indicator_iff measurableSet_Icc).mpr
+      (integrableOn_const (C := M) (hs := hΛ_icc.ne))).mono'
+      ((measurable_const.mul hu_meas).exp.sub measurable_const).aestronglyMeasurable
+      (ae_of_all _ fun v ↦ ?_))
+    by_cases hv : v ∈ Icc a b
+    · have hpos := condSuccessFactor_pos (α := α) hp0 hp1.le hβ (hw_nonneg v)
+      have hexp_eq : Real.exp ((-s.re) * u v) = (condSuccessFactor p β_SF' α (w v)) ^ s.re := by
+        simp only [u, hv, indicator_of_mem]; rw [Real.rpow_def_of_pos hpos]; congr 1; ring
+      have hpow_le : (condSuccessFactor p β_SF' α (w v)) ^ s.re ≤ max ((1 - p) ^ s.re) 1 := by
+        rcases le_or_gt 0 s.re with hs0 | hs0
+        · exact (Real.rpow_le_one hpos.le (condSuccessFactor_le_one hp0.le hβ (hw_nonneg v))
+            hs0).trans (le_max_right _ _)
+        · exact (Real.rpow_le_rpow_of_nonpos h1p
+            (sub_le_condSuccessFactor hp0.le hβ (hw_nonneg v)) hs0.le).trans (le_max_left _ _)
+      simp only [hv, indicator_of_mem, hexp_eq]
+      refine (norm_sub_le _ _).trans (add_le_add ?_ (by simp))
+      rw [Real.norm_of_nonneg (Real.rpow_nonneg hpos.le _)]
+      exact hpow_le
+    · simp [u, hv]
+  obtain ⟨hint_c, heq_c⟩ := poisson_complex_exp_integral hN hu_meas hu0 hu_min hexp_int
+  have hlhs_eq : (fun ω ↦ Complex.exp (-s * ((∫ v, u v ∂N ω : ℝ) : ℂ))) =
+      fun ω ↦ ((Real.exp (∫ v in Icc a b, Real.log (condSuccessFactor p β_SF' α (w v)) ∂N ω) :
+        ℝ) : ℂ) ^ s := by
+    ext ω
+    rw [complex_ofReal_exp_cpow]; congr 1
+    have hlog_eq : ∫ v in Icc a b, Real.log (condSuccessFactor p β_SF' α (w v)) ∂N ω =
+        - ∫ v, u v ∂N ω := by
+      rw [← integral_indicator measurableSet_Icc, ← integral_neg]
+      congr 1 with v; by_cases hv : v ∈ Icc a b <;> simp [u, hv]
+    rw [hlog_eq, Complex.ofReal_neg]; ring
+  rw [hlhs_eq] at hint_c heq_c
+  refine ⟨hint_c, heq_c.trans ?_⟩
+  congr 1
+  have hrhs_eq : (fun v ↦ Complex.exp (-s * (u v : ℂ)) - 1) =
+      (Icc a b).indicator (fun v ↦ - (1 - ((condSuccessFactor p β_SF' α (w v) : ℝ) : ℂ) ^ s)) := by
+    ext v; by_cases hv : v ∈ Icc a b
+    · simp only [hv, indicator_of_mem, u]
+      rw [complex_ofReal_cpow_eq_exp_neg (condSuccessFactor_pos hp0 hp1.le hβ (hw_nonneg v)) s,
+        ← neg_mul]
+      ring
+    · simp [u, hv]
+  rw [hrhs_eq, integral_smul_measure, ENNReal.toReal_ofReal hlamV, Complex.real_smul,
+    integral_indicator measurableSet_Icc, Measure.restrict_restrict measurableSet_Icc,
+    inter_eq_self_of_subset_left hsub, integral_Icc_eq_integral_Ioc,
+    ← intervalIntegral.integral_of_le hab, intervalIntegral.integral_neg]; ring
+
+/-- Arbitrary real moment `s : ℝ` (including `s < 0`) for a 1D Poisson random measure on
+`[a, b] ⊆ T` when `0 < p < 1`. -/
+theorem poisson_1d_real_moment
+    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {N : Ω → Measure ℝ} {T : Set ℝ}
+    {lamV : ℝ} (hlamV : 0 ≤ lamV)
+    (hN : IsPoissonRandomMeasure P N ((ENNReal.ofReal lamV) • (volume.restrict T)))
+    {a b : ℝ} (hab : a ≤ b) (hsub : Icc a b ⊆ T)
+    {p β_SF' α : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (hβ : 0 ≤ β_SF')
+    {w : ℝ → ℝ} (hw_meas : Measurable w) (hw_nonneg : ∀ v, 0 ≤ w v) (s : ℝ) :
+    Integrable (fun ω ↦
+      (Real.exp (∫ v in Icc a b, Real.log (condSuccessFactor p β_SF' α (w v)) ∂N ω)) ^ s) P ∧
+      ∫ ω, (Real.exp (∫ v in Icc a b, Real.log (condSuccessFactor p β_SF' α (w v)) ∂N ω)) ^ s ∂P =
+        Real.exp (- lamV * ∫ v in a..b, (1 - (condSuccessFactor p β_SF' α (w v)) ^ s)) := by
+  obtain ⟨hint_c, heq_c⟩ :=
+    poisson_1d_complex_moment_of_lt_one hlamV hN hab hsub hp0 hp1 hβ hw_meas hw_nonneg (s : ℂ)
+  have hpt : (fun ω ↦ ((Real.exp (∫ v in Icc a b, Real.log (condSuccessFactor p β_SF' α (w v))
+      ∂N ω) : ℝ) : ℂ) ^ (s : ℂ)) =
+      fun ω ↦ (((Real.exp (∫ v in Icc a b, Real.log (condSuccessFactor p β_SF' α (w v))
+        ∂N ω)) ^ s : ℝ) : ℂ) := by
+    ext ω; exact (Complex.ofReal_cpow (Real.exp_pos _).le s).symm
+  rw [hpt] at hint_c heq_c
+  refine ⟨hint_c.re, Complex.ofReal_injective ?_⟩
+  rw [← integral_complex_ofReal]
+  refine heq_c.trans ?_
+  have hint_eq : (∫ v in a..b, (1 - ((condSuccessFactor p β_SF' α (w v) : ℝ) : ℂ) ^ (s : ℂ))) =
+      ((∫ v in a..b, (1 - (condSuccessFactor p β_SF' α (w v)) ^ s) : ℝ) : ℂ) := by
+    rw [← intervalIntegral.integral_ofReal]
+    refine intervalIntegral.integral_congr fun v _ ↦ ?_
+    rw [← Complex.ofReal_cpow (condSuccessFactor_pos hp0 hp1.le hβ (hw_nonneg v)).le s]
+    push_cast; rfl
+  rw [hint_eq, ← Complex.ofReal_neg, ← Complex.ofReal_mul, Complex.ofReal_exp]
 
 /-- Ego-street complex `b`-th moment (`0 ≤ b.re`) on `[0, R]` for vehicle intensity `lamV`. -/
 theorem egoStreet_complex_moment
@@ -917,6 +1228,39 @@ theorem egoStreet_real_moment
     rw [uIcc_of_le hR.le] at hv; rw [hw_eq v hv]
   rw [hlhs_eq, hrhs_eq]; exact ⟨hint, hmom⟩
 
+/-- Ego-street arbitrary complex `b`-th moment (`b : ℂ`) on `[0, R]` for `0 < p < 1`. -/
+theorem egoStreet_complex_moment_of_lt_one
+    {lamV p β_SF' α R : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (hβ : 0 ≤ β_SF')
+    (hlamV : 0 ≤ lamV) (hR : 0 < R) (b : ℂ) :
+    Integrable (fun ω₁ : Measure ℝ ↦
+      ((Real.exp (∫ v in Icc 0 R, Real.log (condSuccessFactor p β_SF' α v) ∂ω₁) : ℝ) : ℂ) ^ b)
+      (@Measure.poissonLaw ℝ _ ((ENNReal.ofReal lamV) • (volume.restrict (Icc 0 R)))
+        (sigmaFinite_ofReal_smul _ _)) ∧
+      ∫ ω₁ : Measure ℝ,
+        ((Real.exp (∫ v in Icc 0 R, Real.log (condSuccessFactor p β_SF' α v) ∂ω₁) : ℝ) : ℂ) ^ b
+        ∂(@Measure.poissonLaw ℝ _ ((ENNReal.ofReal lamV) • (volume.restrict (Icc 0 R)))
+          (sigmaFinite_ofReal_smul _ _)) =
+        Complex.exp (- (lamV : ℂ) * ∫ v in (0 : ℝ)..R,
+          (1 - ((condSuccessFactor p β_SF' α v : ℝ) : ℂ) ^ b)) := by
+  have := sigmaFinite_ofReal_smul (volume.restrict (Icc 0 R)) lamV
+  let w : ℝ → ℝ := fun v ↦ max v 0
+  have hw_eq : ∀ v ∈ Icc 0 R, w v = v := fun v hv ↦ max_eq_left hv.1
+  obtain ⟨hint, hmom⟩ := poisson_1d_complex_moment_of_lt_one hlamV
+    (isPoissonRandomMeasure_poissonLaw ((ENNReal.ofReal lamV) • (volume.restrict (Icc 0 R))))
+    hR.le (Subset.refl _) hp0 hp1 hβ (measurable_id.max measurable_const)
+    (fun v ↦ le_max_right v 0) b
+  have hlhs_eq : (fun ω₁ : Measure ℝ ↦
+      ((Real.exp (∫ v in Icc 0 R, Real.log (condSuccessFactor p β_SF' α v) ∂ω₁) : ℝ) : ℂ) ^ b) =
+      fun ω₁ : Measure ℝ ↦
+      ((Real.exp (∫ v in Icc 0 R, Real.log (condSuccessFactor p β_SF' α (w v)) ∂ω₁) : ℝ) :
+        ℂ) ^ b := by
+    ext ω₁; congr 3; exact setIntegral_congr_fun measurableSet_Icc fun v hv ↦ by rw [hw_eq v hv]
+  have hrhs_eq : (∫ v in (0 : ℝ)..R, (1 - ((condSuccessFactor p β_SF' α v : ℝ) : ℂ) ^ b)) =
+      ∫ v in (0 : ℝ)..R, (1 - ((condSuccessFactor p β_SF' α (w v) : ℝ) : ℂ) ^ b) := by
+    refine intervalIntegral.integral_congr fun v hv ↦ ?_
+    rw [uIcc_of_le hR.le] at hv; rw [hw_eq v hv]
+  rw [hlhs_eq, hrhs_eq]; exact ⟨hint, hmom⟩
+
 /-! ### Single-Street Vehicle Law and Line-Integral Helpers -/
 
 /-- Law of the 1D Poisson point process of vehicles with intensity `lamV` along a single street. -/
@@ -972,16 +1316,6 @@ theorem ae_measure_bad_eq_zero {X : Type*} [MeasurableSpace X]
   filter_upwards [hae, hzero] with ω h1 h2
   rw [← h1, h2, Nat.cast_zero]
 
-/-- Elementary truncation inequality `min (a * u) 1 ≤ max a 1 * min u 1` for `0 ≤ a, u`. -/
-theorem min_mul_le_max_mul_min {a u : ℝ} (ha : 0 ≤ a) (hu : 0 ≤ u) :
-    min (a * u) 1 ≤ max a 1 * min u 1 := by
-  rcases le_or_gt a 1 with ha1 | ha1
-  · exact (min_le_min_right 1 (mul_le_of_le_one_left hu ha1)).trans
-      (le_mul_of_one_le_left (le_min hu zero_le_one) (le_max_right a 1))
-  · have h1 : min (a * u) 1 ≤ a * min u 1 := by
-      rw [mul_min_of_nonneg _ _ ha, mul_one]; exact min_le_min_left (a * u) ha1.le
-    exact h1.trans (mul_le_mul_of_nonneg_right (le_max_left a 1) (le_min hu zero_le_one))
-
 /-- Elementary bound `1 - exp(-z) ≤ min z 1` for `z ≥ 0`. -/
 theorem one_sub_exp_neg_le_min {z : ℝ} (_hz : 0 ≤ z) :
     1 - Real.exp (-z) ≤ min z 1 :=
@@ -1020,6 +1354,13 @@ theorem measurable_street_u_good
     · rfl
   rw [heq]; exact measurable_giryEval_integral hF_meas
 
+private lemma isPoissonRandomMeasure_lineVehicleLaw (lamV : ℝ) :
+    IsPoissonRandomMeasure (lineVehicleLaw lamV) id
+      ((ENNReal.ofReal lamV) • (volume.restrict univ)) := by
+  have := sigmaFinite_ofReal_smul (volume : Measure ℝ) lamV
+  rw [lineVehicleLaw_def, Measure.restrict_univ]
+  exact isPoissonRandomMeasure_poissonLaw ((ENNReal.ofReal lamV) • (volume : Measure ℝ))
+
 /-- Complex moment (`0 ≤ s.re`) along a single infinite street under `lineVehicleLaw lamV`. -/
 theorem lineVehicle_complex_moment
     {lamV p β_SF' α a b : ℝ} {w : ℝ → ℝ} {s : ℂ}
@@ -1033,12 +1374,27 @@ theorem lineVehicle_complex_moment
       Complex.exp (- (lamV : ℂ) * ∫ v in a..b,
         (1 - ((condSuccessFactor p β_SF' α (w v) : ℝ) : ℂ) ^ s)) := by
   have := sigmaFinite_ofReal_smul (volume : Measure ℝ) lamV
-  have hprm : IsPoissonRandomMeasure (lineVehicleLaw lamV) id
-      ((ENNReal.ofReal lamV) • (volume.restrict univ)) := by
-    rw [lineVehicleLaw_def, Measure.restrict_univ]
-    exact isPoissonRandomMeasure_poissonLaw ((ENNReal.ofReal lamV) • (volume : Measure ℝ))
-  exact poisson_1d_complex_moment hlamV hprm hab (subset_univ _) hp0 hp1 hβ hw_meas hw_nonneg
-    hw_int hs
+  exact poisson_1d_complex_moment hlamV (isPoissonRandomMeasure_lineVehicleLaw lamV) hab
+    (subset_univ _) hp0 hp1 hβ hw_meas hw_nonneg hw_int hs
+
+/-- Arbitrary complex moment (`s : ℂ`) along a single infinite street under `lineVehicleLaw lamV`
+when `0 < p < 1`. -/
+theorem lineVehicle_complex_moment_of_lt_one
+    {lamV p β_SF' α a b : ℝ} {w : ℝ → ℝ}
+    (hp0 : 0 < p) (hp1 : p < 1) (hβ : 0 ≤ β_SF')
+    (hlamV : 0 ≤ lamV) (hab : a ≤ b)
+    (hw_meas : Measurable w) (hw_nonneg : ∀ v, 0 ≤ w v) (s : ℂ) :
+    Integrable (fun η : Measure ℝ ↦
+      ((Real.exp (∫ v in Icc a b, Real.log (condSuccessFactor p β_SF' α (w v)) ∂η) : ℝ) : ℂ) ^ s)
+      (lineVehicleLaw lamV) ∧
+      ∫ η : Measure ℝ,
+        ((Real.exp (∫ v in Icc a b, Real.log (condSuccessFactor p β_SF' α (w v)) ∂η) : ℝ) : ℂ) ^ s
+        ∂(lineVehicleLaw lamV) =
+        Complex.exp (- (lamV : ℂ) * ∫ v in a..b,
+          (1 - ((condSuccessFactor p β_SF' α (w v) : ℝ) : ℂ) ^ s)) := by
+  have := sigmaFinite_ofReal_smul (volume : Measure ℝ) lamV
+  exact poisson_1d_complex_moment_of_lt_one hlamV (isPoissonRandomMeasure_lineVehicleLaw lamV) hab
+    (subset_univ _) hp0 hp1 hβ hw_meas hw_nonneg s
 
 /-- Real moment (`s : ℝ`) along a single infinite street under `lineVehicleLaw lamV`. -/
 theorem lineVehicle_real_moment
@@ -1054,11 +1410,8 @@ theorem lineVehicle_real_moment
         ∂(lineVehicleLaw lamV) =
         Real.exp (- lamV * ∫ v in a..b, (1 - (condSuccessFactor p β_SF' α (w v)) ^ s)) := by
   have := sigmaFinite_ofReal_smul (volume : Measure ℝ) lamV
-  have hprm : IsPoissonRandomMeasure (lineVehicleLaw lamV) id
-      ((ENNReal.ofReal lamV) • (volume.restrict univ)) := by
-    rw [lineVehicleLaw_def, Measure.restrict_univ]
-    exact isPoissonRandomMeasure_poissonLaw ((ENNReal.ofReal lamV) • (volume : Measure ℝ))
-  exact poisson_1d_real_moment hlamV hprm hab (subset_univ _) hp0 hp1 hβ hw_meas hw_nonneg s
+  exact poisson_1d_real_moment hlamV (isPoissonRandomMeasure_lineVehicleLaw lamV) hab
+    (subset_univ _) hp0 hp1 hβ hw_meas hw_nonneg s
 
 /-- Single-street moment defect upper bound `1 - exp(-lamV * ∫ (1 - condSuccessFactor)) ≤
 max lamV 1 * min (b - a) 1`. -/

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Amir Shakouri, Henk J. van Waarde, M. Kanat
    Camlibel, "Chebyshev centers and radii for sets induced by quadratic matrix inequalities",
-   arXiv:2403.05315v2, https://arxiv.org/abs/2403.05315v2, DOI:
+   arXiv:2403.05315v4, https://arxiv.org/abs/2403.05315v4, DOI:
    https://doi.org/10.1007/s00498-025-00424-w. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -11,20 +11,19 @@ module
    original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2403_05315.InnerApproximation
 public import Papers.arxiv_2403_05315.OuterApproximation
 
+import Papers.arxiv_2403_05315.InnerApproximation
 import TauCeti.Analysis.Matrix.L2OpNorm
 
 /-!
 # Set-Membership ARX System Identification, Least Squares, and Prior Knowledge
 
-Formalizes Section 4.1–4.3 (`\label{sec:III}`, lines 760–981) of `arXiv:2403.05315`: MIMO
+Formalizes Section 4.1–4.3 (Section 4, lines 760–981) of `arXiv:2403.05315`: MIMO
 autoregressive models with exogenous input (ARX models), data-consistent system sets `\Sigma`,
-QMI equivalence `\mathcal{Z}_s(N)`, `Proposition 3` (`\label{prop:xu}`), best worst-case
-estimation across all unitarily invariant matrix norms (`\label{subsec:UniEs}`), generalized and
-ordinary least-squares equivalence (`\label{subsec:LS}`), and affine prior knowledge
-(`\label{eq:pk1}`, `\label{eq:HinZ}`).
+QMI equivalence `\mathcal{Z}_s(N)`, `Proposition 14`, best worst-case estimation across all
+unitarily invariant matrix norms (Section 4.1), generalized and ordinary least-squares equivalence
+(Section 4.2), and affine prior knowledge (Equations (59) and (60)).
 
 ## Main declarations
 
@@ -45,19 +44,18 @@ ordinary least-squares equivalence (`\label{subsec:LS}`), and affine prior knowl
 
 ## Source correspondence
 
-Corresponds to `sn-article.tex`, Section 4 (`\label{sec:III}`,
-lines 760–981):
-- `\label{eq:2}`–`\label{eq:10}`, `\label{eq:Sigma->QMI}`: `IsArxTrajectory`, `dataConsistentSet`,
+Corresponds to `sn-article.tex`, Section 4 (lines 760–981):
+- Equations (44)–(51): `IsArxTrajectory`, `dataConsistentSet`,
   `arxQmiMat`, `mem_dataConsistentSet_iff_mem_qmiSet`.
-- `\label{prop:xu}` (`(a)`, `(b)`, `(c)`): `prop_xu_a`, `prop_xu_b`, `prop_xu_c`.
-- Section 4.1 (`\label{subsec:UniEs}`, `\label{eq:chebcent_app}`–`\label{eq:inner_app}`):
+- Proposition 14 (`(a)`, `(b)`, `(c)`): `prop_xu_a`, `prop_xu_b`, `prop_xu_c`.
+- Section 4.1 (Equations (53)–(55)):
   `arxEstCenter`, `arxEstCenter_paramMat_explicit`, `arx_chebyshevRadius`, `arx_seminormInradius`.
-- Section 4.2 (`\label{subsec:LS}`, `\label{eq:GLS}`): `prop_gls`, `prop_ols`.
-- Section 4.3 (`\label{eq:pk1}`, `\label{eq:HinZ}`): `priorKnowledgeSet`, `arxPriorQmiMat`,
+- Section 4.2 (Proposition 15, Equation (56)): `prop_gls`, `prop_ols`.
+- Section 4.3 (Equations (59)–(60)): `priorKnowledgeSet`, `arxPriorQmiMat`,
   `mem_dataConsistentSet_inter_priorKnowledgeSet_iff`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -72,8 +70,9 @@ open Metric TauCeti.UnitarilyInvariantSeminorm Matrix
 
 section ArxModel
 
-/-- MIMO ARX system dynamics (`\label{eq:2}`):
+/-- MIMO ARX system dynamics (Equation (44)):
 `y(t + L) = ∑_{i=0}^{L-1} P_i y(t + i) + ∑_{j=0}^{M} Q_j u(t + j) + w(t)`. -/
+@[expose]
 def IsArxTrajectory (p m L M : ℕ)
     (P : Fin L → Matrix (Fin p) (Fin p) ℝ)
     (Q : Fin (M + 1) → Matrix (Fin p) (Fin m) ℝ)
@@ -81,14 +80,16 @@ def IsArxTrajectory (p m L M : ℕ)
   ∀ t : ℕ, y (t + L) =
     (∑ i : Fin L, P i *ᵥ y (t + i.1)) + (∑ j : Fin (M + 1), Q j *ᵥ u (t + j.1)) + w t
 
-/-- Horizontal concatenation `P_true = [P_0  ⋯  P_{L-1}] ∈ ℝ^{p × (L p)}` (`\label{eq:3}`). -/
+/-- Horizontal concatenation `P_true = [P_0  ⋯  P_{L-1}] ∈ ℝ^{p × (L p)}` (lines 772–777). -/
+@[expose]
 def arxStateParam {p L : ℕ} (P : Fin L → Matrix (Fin p) (Fin p) ℝ) :
     Matrix (Fin p) (Fin (L * p)) ℝ :=
   Matrix.of fun r idx ↦
     let pair := finProdFinEquiv.symm idx
     P pair.1 r pair.2
 
-/-- Horizontal concatenation `Q_true = [Q_0  ⋯  Q_M] ∈ ℝ^{p × ((M + 1) m)}` (`\label{eq:3}`). -/
+/-- Horizontal concatenation `Q_true = [Q_0  ⋯  Q_M] ∈ ℝ^{p × ((M + 1) m)}` (lines 772–777). -/
+@[expose]
 def arxInputParam {p m M : ℕ} (Q : Fin (M + 1) → Matrix (Fin p) (Fin m) ℝ) :
     Matrix (Fin p) (Fin ((M + 1) * m)) ℝ :=
   Matrix.of fun r idx ↦
@@ -96,11 +97,13 @@ def arxInputParam {p m M : ℕ} (Q : Fin (M + 1) → Matrix (Fin p) (Fin m) ℝ)
     Q pair.1 r pair.2
 
 /-- Joint parameter matrix `[P  Q] ∈ ℝ^{p × s}` with `s = L * p + (M + 1) * m`. -/
+@[expose]
 def arxParamMat {p s₁ s₂ : ℕ} (P : Matrix (Fin p) (Fin s₁) ℝ)
     (Q : Matrix (Fin p) (Fin s₂) ℝ) : Matrix (Fin p) (Fin (s₁ + s₂)) ℝ :=
   (fromCols P Q).submatrix id finSumFinEquiv.symm
 
 /-- Linear equivalence splitting `[P  Q]ᵀ ∈ ℝ^{s × p}` into `(P, Q)`. -/
+@[expose]
 def arxParamPairEquiv (p s₁ s₂ : ℕ) :
     (Matrix (Fin p) (Fin s₁) ℝ × Matrix (Fin p) (Fin s₂) ℝ) ≃ₗ[ℝ]
       Matrix (Fin (s₁ + s₂)) (Fin p) ℝ where
@@ -130,10 +133,12 @@ def arxParamPairEquiv (p s₁ s₂ : ℕ) :
       subst hi; simp
 
 /-- Process noise data matrix `W_- = [w(0)  ⋯  w(T - L)] ∈ ℝ^{p × (T - L + 1)}`. -/
+@[expose]
 def arxNoiseMat {p T L : ℕ} (w : ℕ → Fin p → ℝ) : Matrix (Fin p) (Fin (T - L + 1)) ℝ :=
   Matrix.of fun i k ↦ w k.1 i
 
 /-- Output Hankel regressor matrix `Y_- ∈ ℝ^{(L p) × (T - L + 1)}`. -/
+@[expose]
 def arxOutputHankel {p T L : ℕ} (y : ℕ → Fin p → ℝ) :
     Matrix (Fin (L * p)) (Fin (T - L + 1)) ℝ :=
   Matrix.of fun idx k ↦
@@ -141,6 +146,7 @@ def arxOutputHankel {p T L : ℕ} (y : ℕ → Fin p → ℝ) :
     y (k.1 + pair.1.1) pair.2
 
 /-- Input Hankel regressor matrix `U_- ∈ ℝ^{((M + 1) m) × (T - L + 1)}`. -/
+@[expose]
 def arxInputHankel {m T L M : ℕ} (u : ℕ → Fin m → ℝ) :
     Matrix (Fin ((M + 1) * m)) (Fin (T - L + 1)) ℝ :=
   Matrix.of fun idx k ↦
@@ -148,11 +154,13 @@ def arxInputHankel {m T L M : ℕ} (u : ℕ → Fin m → ℝ) :
     u (k.1 + pair.1.1) pair.2
 
 /-- Future output matrix `Y_+ = [y(L)  ⋯  y(T)] ∈ ℝ^{p × (T - L + 1)}`. -/
+@[expose]
 def arxFutureOutput {p T L : ℕ} (y : ℕ → Fin p → ℝ) :
     Matrix (Fin p) (Fin (T - L + 1)) ℝ :=
   Matrix.of fun i k ↦ y (k.1 + L) i
 
 /-- Stacked regressor data matrix `[Y_-; U_-] ∈ ℝ^{(s₁ + s₂) × K}`. -/
+@[expose]
 def arxDataMat {s₁ s₂ K : ℕ} (Ym : Matrix (Fin s₁) (Fin K) ℝ)
     (Um : Matrix (Fin s₂) (Fin K) ℝ) : Matrix (Fin (s₁ + s₂)) (Fin K) ℝ :=
   (fromRows Ym Um).submatrix finSumFinEquiv.symm id
@@ -167,7 +175,7 @@ theorem arxParamMat_mul_arxDataMat {p s₁ s₂ K : ℕ}
   rw [← finSumFinEquiv.sum_comp, Fintype.sum_sum_type]
   simp
 
-/-- Data matrix equation (`\label{eq:7}`): `Y_+ = P_true Y_- + Q_true U_- + W_-` along any ARX
+/-- Data matrix equation (Equation (48)): `Y_+ = P_true Y_- + Q_true U_- + W_-` along any ARX
 trajectory. -/
 theorem arx_trajectory_matrix_eq {p m L M T : ℕ}
     {P : Fin L → Matrix (Fin p) (Fin p) ℝ}
@@ -201,8 +209,9 @@ theorem arx_trajectory_matrix_eq {p m L M T : ℕ}
   rw [hP, hQ]
   exact hk
 
-/-- Set of data-consistent systems (`\label{eq:8}`):
+/-- Set of data-consistent systems (Equation (49)):
 `Σ = {(P, Q) : (Y_+ - P Y_- - Q U_-)ᵀ ∈ 𝓩_K(Φ)}`. -/
+@[expose]
 def dataConsistentSet {p s₁ s₂ K : ℕ}
     (Yp : Matrix (Fin p) (Fin K) ℝ) (Ym : Matrix (Fin s₁) (Fin K) ℝ)
     (Um : Matrix (Fin s₂) (Fin K) ℝ)
@@ -220,7 +229,7 @@ theorem mem_dataConsistentSet_iff {p s₁ s₂ K : ℕ}
     pq ∈ dataConsistentSet Yp Ym Um Φ ↔ (Yp - pq.1 * Ym - pq.2 * Um)ᵀ ∈ qmiSet p K Φ :=
   Iff.rfl
 
-/-- Any true ARX system whose noise sequence satisfies `(W_-)ᵀ ∈ 𝓩_{T-L+1}(Φ)` (`\label{eq:ass1-1}`)
+/-- Any true ARX system whose noise sequence satisfies `(W_-)ᵀ ∈ 𝓩_{T-L+1}(Φ)` (Equation (47))
 belongs to `dataConsistentSet`. -/
 theorem true_mem_dataConsistentSet {p m L M T : ℕ}
     {P : Fin L → Matrix (Fin p) (Fin p) ℝ}
@@ -242,8 +251,9 @@ theorem true_mem_dataConsistentSet {p m L M T : ℕ}
       arxNoiseMat (T := T) (L := L) w := by abel
   rwa [hsub]
 
-/-- Data-induced QMI block matrix `N ∈ ℝ^{(p + s) × (p + s)}` (`\label{eq:10}`):
+/-- Data-induced QMI block matrix `N ∈ ℝ^{(p + s) × (p + s)}` (Equation (51)):
 `N = [I  Y_+; 0  -[Y_-; U_-]] * Φ * [I  Y_+; 0  -[Y_-; U_-]]ᵀ`. -/
+@[expose]
 def arxQmiMat {p s₁ s₂ K : ℕ}
     (Yp : Matrix (Fin p) (Fin K) ℝ) (Ym : Matrix (Fin s₁) (Fin K) ℝ)
     (Um : Matrix (Fin s₂) (Fin K) ℝ)
@@ -251,7 +261,7 @@ def arxQmiMat {p s₁ s₂ K : ℕ}
     Matrix (Fin p ⊕ Fin (s₁ + s₂)) (Fin p ⊕ Fin (s₁ + s₂)) ℝ :=
   fromBlocks 1 Yp 0 (-arxDataMat Ym Um) * Φ * (fromBlocks 1 Yp 0 (-arxDataMat Ym Um))ᵀ
 
-/-- QMI equivalence (`\label{eq:Sigma->QMI}`): `(P, Q) ∈ Σ` iff `[P  Q]ᵀ ∈ 𝓩_s(N)`. -/
+/-- QMI equivalence (Equation (50)): `(P, Q) ∈ Σ` iff `[P  Q]ᵀ ∈ 𝓩_s(N)`. -/
 theorem mem_dataConsistentSet_iff_mem_qmiSet {p s₁ s₂ K : ℕ}
     (Yp : Matrix (Fin p) (Fin K) ℝ) (Ym : Matrix (Fin s₁) (Fin K) ℝ)
     (Um : Matrix (Fin s₂) (Fin K) ℝ)
@@ -336,7 +346,7 @@ lemma congr_mul_mem_piSet {q p p' : ℕ}
   exact mem_piSet_of_nonempty hSymm h22_le hker hne
 
 /-- Under `Φ ∈ PiSet p K` and data consistency (`(dataConsistentSet Yp Ym Um Φ).Nonempty`,
-implied by Assumption 1 `\label{eq:ass1-1}`), the data-induced QMI matrix `arxQmiMat Yp Ym Um Φ`
+implied by Assumption 1, Equation (47)), the data-induced QMI matrix `arxQmiMat Yp Ym Um Φ`
 belongs to `PiSet p (s₁ + s₂)` (line 859). -/
 theorem arxQmiMat_mem_piSet {p s₁ s₂ K : ℕ}
     (Yp : Matrix (Fin p) (Fin K) ℝ) (Ym : Matrix (Fin s₁) (Fin K) ℝ)
@@ -348,7 +358,7 @@ theorem arxQmiMat_mem_piSet {p s₁ s₂ K : ℕ}
   exact congr_mul_mem_piSet Yp (-arxDataMat Ym Um) hΦ
     ⟨(arxParamMat pq.1 pq.2)ᵀ, (mem_dataConsistentSet_iff_mem_qmiSet Yp Ym Um Φ pq).mp hpq⟩
 
-/-- Under Assumption 1 (`\label{eq:ass1-1}`) along a true ARX trajectory, the trajectory-induced
+/-- Under Assumption 1 (Equation (47)) along a true ARX trajectory, the trajectory-induced
 QMI matrix belongs to `PiSet p (L * p + (M + 1) * m)`. -/
 theorem arxQmiMat_mem_piSet_of_trajectory {p m L M T : ℕ}
     {P : Fin L → Matrix (Fin p) (Fin p) ℝ}
@@ -429,7 +439,7 @@ theorem arxQmiMat_mem_piSetStrict_iff {p s₁ s₂ K : ℕ}
   · rw [neg_arxQmiMat_toBlocks₂₂]
     exact (posDef_transpose_mul_mul_iff_rank_eq hΦ.2 (arxDataMat Ym Um)ᵀ).mpr hrk
 
-/-- **Proposition 3(a)** (`\label{prop:xu-a}`): under Assumption 1 (`\label{eq:ass1-1}`) along a
+/-- **Proposition 14(a)**: under Assumption 1 (Equation (47)) along a
 true ARX trajectory, the set of data-consistent systems `Σ` is nonempty. -/
 theorem prop_xu_a {p m L M T : ℕ}
     {P : Fin L → Matrix (Fin p) (Fin p) ℝ}
@@ -444,7 +454,7 @@ theorem prop_xu_a {p m L M T : ℕ}
   ⟨_, true_mem_dataConsistentSet htraj hw⟩
 
 open scoped Matrix.Norms.Elementwise in
-/-- **Proposition 3(b)** (`\label{prop:xu-b}`): for `[NeZero p]`, `Φ ∈ PiSetStrict p K`, and
+/-- **Proposition 14(b)**: for `[NeZero p]`, `Φ ∈ PiSetStrict p K`, and
 `(dataConsistentSet Yp Ym Um Φ).Nonempty`, `dataConsistentSet Yp Ym Um Φ` is bounded if and only if
 `rank [Y_-ᵀ  U_-ᵀ] = s₁ + s₂`. -/
 theorem prop_xu_b {p s₁ s₂ K : ℕ} [NeZero p]
@@ -569,8 +579,9 @@ end ArxModel
 
 section BestWorstCase
 
-/-- Common Chebyshev-center estimator `(\hat{P}, \hat{Q})` (`\label{eq:chebcent_app}`), defined so
+/-- Common Chebyshev-center estimator `(\hat{P}, \hat{Q})` (Equation (53)), defined so
 that `[\hat{P}  \hat{Q}]ᵀ = qmiCenter (arxQmiMat Yp Ym Um Φ)`. -/
+@[expose]
 def arxEstCenter {p s₁ s₂ K : ℕ}
     (Yp : Matrix (Fin p) (Fin K) ℝ) (Ym : Matrix (Fin s₁) (Fin K) ℝ)
     (Um : Matrix (Fin s₂) (Fin K) ℝ)
@@ -606,7 +617,7 @@ theorem arxEstCenter_paramMat_eq_neg_mul_inv {p s₁ s₂ K : ℕ}
   rw [arxEstCenter_paramMat_eq_qmiCenter_transpose, qmiCenter_def, transpose_mul, transpose_neg,
     transpose_nonsing_inv, h22.eq, ← h12, transpose_transpose, Matrix.mul_neg, Matrix.neg_mul]
 
-/-- Explicit data-space formula (`\label{eq:chebcent_app}`):
+/-- Explicit data-space formula (Equation (53)):
 `[\hat{P}  \hat{Q}] = (Φ_{12} + Y_+ Φ_{22}) [Y_-; U_-]ᵀ ([Y_-; U_-] Φ_{22} [Y_-; U_-]ᵀ)^{-1}`. -/
 theorem arxEstCenter_paramMat_explicit {p s₁ s₂ K : ℕ}
     (Yp : Matrix (Fin p) (Fin K) ℝ) (Ym : Matrix (Fin s₁) (Fin K) ℝ)
@@ -638,7 +649,7 @@ theorem arxEstCenter_mem_dataConsistentSet {p s₁ s₂ K : ℕ}
     transpose_transpose]
   exact qmiCenter_mem_qmiSet ((arxQmiMat_mem_piSetStrict_iff Yp Ym Um hΦ hne).mpr hrk)
 
-/-- **Proposition 3(c)** (`\label{prop:xu-c}`): under `[NeZero (s₁ + s₂)]`, `Φ ∈ PiSetStrict p K`,
+/-- **Proposition 14(c)**: under `[NeZero (s₁ + s₂)]`, `Φ ∈ PiSetStrict p K`,
 `(dataConsistentSet Yp Ym Um Φ).Nonempty`, and full column rank `rank [Y_-ᵀ  U_-ᵀ] = s₁ + s₂`,
 `dataConsistentSet Yp Ym Um Φ` is a subsingleton if and only if
 `schurComplement₂₂ (arxQmiMat Yp Ym Um Φ) = 0`. -/
@@ -715,7 +726,7 @@ theorem prop_xu_c {p s₁ s₂ K : ℕ} [NeZero (s₁ + s₂)]
       rw [hZ₁_eq, hZ₂_eq, hsqrt0, Matrix.mul_zero, Matrix.mul_zero]
     exact (arxParamPairEquiv p s₁ s₂).injective hZ_eq
 
-/-- Worst-case optimality of `arxEstCenter` (`\label{subsec:UniEs}`): for any matrix seminorm
+/-- Worst-case optimality of `arxEstCenter` (Section 4.1): for any matrix seminorm
 `N_norm` on `p × s` matrices, `(\hat{P}, \hat{Q})` minimizes the worst-case identification error
 over `Σ`. -/
 theorem arxEstCenter_best_worst_case {p s₁ s₂ K : ℕ}
@@ -774,7 +785,7 @@ theorem arxEstCenter_best_worst_case {p s₁ s₂ K : ℕ}
   exact (((Metric.mem_chebyshevCenters_iff_seminormEccentricity_eq N_tr hcomp).mp hcenter).le).trans
     (Metric.seminormChebyshevRadius_le_seminormEccentricity N_tr _ _)
 
-/-- Worst-case Chebyshev radius formula (`\label{eq:Chebrad_app}`) for `qmiSet p s N` under any
+/-- Worst-case Chebyshev radius formula (Equation (54)) for `qmiSet p s N` under any
 unitarily invariant matrix norm. -/
 theorem arx_chebyshevRadius {p s₁ s₂ K : ℕ}
     (N_norm : TauCeti.UnitarilyInvariantSeminorm ℝ
@@ -793,7 +804,7 @@ theorem arx_chebyshevRadius {p s₁ s₂ K : ℕ}
             (CFC.sqrt (schurComplement₂₂ (arxQmiMat Yp Ym Um Φ)))) :=
   th_1_rad N_norm ((arxQmiMat_mem_piSetStrict_iff Yp Ym Um hΦ hne).mpr hrk)
 
-/-- Largest inner-ball radius formula (`\label{eq:inner_app}`) for `qmiSet p s N` under any
+/-- Largest inner-ball radius formula (Equation (55)) for `qmiSet p s N` under any
 normalized unitarily invariant matrix norm. -/
 theorem arx_seminormInradius {p s₁ s₂ K : ℕ} [NeZero (s₁ + s₂)]
     (N_norm : TauCeti.UnitarilyInvariantSeminorm ℝ
@@ -830,7 +841,7 @@ lemma frobeniusSeminorm_sq_eq_trace {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
   rw [← hsum]
   exact Finset.sum_congr rfl fun k _ ↦ by rw [hD.singularValues_eq k]
 
-/-- **Section 4.2 Proposition** (`\label{eq:GLS}`): when `Φ ∈ PiSetStrict p K`,
+/-- **Proposition 15** (Equation (56)): when `Φ ∈ PiSetStrict p K`,
 `(dataConsistentSet Yp Ym Um Φ).Nonempty`, and `rank [Y_-ᵀ  U_-ᵀ] = s₁ + s₂`, the common
 Chebyshev center `arxEstCenter Yp Ym Um Φ` is the unique minimizer of the weighted Frobenius
 residual `‖(P Y_- + Q U_- - Y_+ - Φ_{12} Φ_{22}^{-1}) (-Φ_{22})^{1/2}‖_F`. -/
@@ -953,7 +964,7 @@ theorem prop_gls {p s₁ s₂ K : ℕ}
     obtain ⟨rfl, rfl⟩ := Prod.mk.inj hpq
     rfl
 
-/-- Ordinary least-squares special case (`\label{subsec:LS}`, line 944): when `Φ_{12} = 0` and
+/-- Ordinary least-squares special case (Section 4.2, line 944): when `Φ_{12} = 0` and
 `Φ_{22} = -I`, `arxEstCenter Yp Ym Um Φ` uniquely minimizes `‖P Y_- + Q U_- - Y_+‖_F`. -/
 theorem prop_ols {p s₁ s₂ K : ℕ}
     (Yp : Matrix (Fin p) (Fin K) ℝ) (Ym : Matrix (Fin s₁) (Fin K) ℝ)
@@ -980,8 +991,9 @@ end LeastSquares
 
 section PriorKnowledge
 
-/-- Affine prior-knowledge parameter set (`\label{eq:pk1}`):
+/-- Affine prior-knowledge parameter set (Equation (59)):
 `Σ_pk = {(P, Q) : [P  Q] = H Ω_2 + Ω_1 for some H ∈ ℝ^{p × h}}`. -/
+@[expose]
 def priorKnowledgeSet {p s₁ s₂ h : ℕ}
     (Ω₂ : Matrix (Fin h) (Fin (s₁ + s₂)) ℝ)
     (Ω₁ : Matrix (Fin p) (Fin (s₁ + s₂)) ℝ) :
@@ -990,13 +1002,14 @@ def priorKnowledgeSet {p s₁ s₂ h : ℕ}
 
 /-- Prior-knowledge reduced QMI block matrix `N_pk ∈ ℝ^{(p + h) × (p + h)}` (eq. at line 970):
 `N_pk = [I  Ω_1; 0  Ω_2] * N * [I  Ω_1; 0  Ω_2]ᵀ`. -/
+@[expose]
 def arxPriorQmiMat {p s h : ℕ}
     (Ω₁ : Matrix (Fin p) (Fin s) ℝ) (Ω₂ : Matrix (Fin h) (Fin s) ℝ)
     (N : Matrix (Fin p ⊕ Fin s) (Fin p ⊕ Fin s) ℝ) :
     Matrix (Fin p ⊕ Fin h) (Fin p ⊕ Fin h) ℝ :=
   fromBlocks 1 Ω₁ 0 Ω₂ * N * (fromBlocks 1 Ω₁ 0 Ω₂)ᵀ
 
-/-- Prior-knowledge QMI equivalence (`\label{eq:HinZ}`): for `[P  Q] = H Ω_2 + Ω_1`,
+/-- Prior-knowledge QMI equivalence (Equation (60)): for `[P  Q] = H Ω_2 + Ω_1`,
 `(P, Q) ∈ Σ ∩ Σ_pk` iff `Hᵀ ∈ 𝓩_h(N_pk)`. -/
 theorem mem_dataConsistentSet_inter_priorKnowledgeSet_iff {p s₁ s₂ h K : ℕ}
     (Yp : Matrix (Fin p) (Fin K) ℝ) (Ym : Matrix (Fin s₁) (Fin K) ℝ)

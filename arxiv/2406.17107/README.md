@@ -1,18 +1,20 @@
 # Formalization of `arXiv:2406.17107`
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Beyond Convexity: Proximal-Perturbed Lagrangian Methods for Efficient Functional Constrained Optimization*
 - **Author(s)**: Sang Bin Moon, Jong Gwang Kim, Ashish Chandra, Christopher Brinton, Abolfazl Hashemi
 - **Copyright**: Copyright © 2025 Sang Bin Moon, Jong Gwang Kim, Ashish Chandra, Christopher Brinton, Abolfazl Hashemi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2406.17107 (`arXiv:2406.17107`)
+- **Source**: https://arxiv.org/abs/2406.17107 (`arXiv:2406.17107v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Case-2 Formalization Status
 
-All well-posed problem definitions, KKT / `ε`-KKT optimality notions, standing assumptions, Lagrangian identities, and the sound ergodic primal stationarity bounds from `arXiv:2406.17107` (`arxiv.tex`, 2025-10-28) are formalized in Lean 4 under standard Lean axioms. However, as detailed in `## Refuted Key Results` and `## Formalization Notes`, the main asymptotic convergence, feasibility, dual feasibility, complementary slackness, KKT convergence, and non-asymptotic convergence-rate / `Õ(1/ε²)` iteration-complexity claims for both PLADA (`alg:plada`) and PPALA (`alg:ppala`) are **false** under the stated standing assumptions (including bounded multipliers and bounded domain). In accordance with our Case-2 formalization policy, those false claims are formally **refuted** by zero-`sorry`, standard-Lean-axioms counterexample theorems under all standing and local paper hypotheses (together with explicit non-vacuity theorems), and no conditional derivations assuming refuted claims are included.
+All well-posed problem definitions, KKT / `ε`-KKT optimality notions, standing assumptions, Lagrangian identities, and the sound ergodic primal stationarity bounds from `arXiv:2406.17107` (`arxiv.tex`, 2025-10-28) are formalized in Lean 4 under standard Lean axioms. However, as detailed in `## Formalization Notes`, the main asymptotic convergence, feasibility, dual feasibility, complementary slackness, KKT convergence, and non-asymptotic convergence-rate / `Õ(1/ε²)` iteration-complexity claims for both PLADA (`alg:plada`) and PPALA (`alg:ppala`) are **false** under the stated standing assumptions (including bounded multipliers and bounded domain). In accordance with our Case-2 formalization policy, those false claims are formally **refuted** by zero-`sorry`, standard-Lean-axioms counterexample theorems under all standing and local paper hypotheses (together with explicit non-vacuity theorems), and no conditional derivations assuming refuted claims are included.
 
 ## Overview & Module Structure
 
@@ -29,40 +31,6 @@ All well-posed problem definitions, KKT / `ε`-KKT optimality notions, standing 
 - [`OscillatorCounterexample.lean`](Papers/arxiv_2406_17107/OscillatorCounterexample.lean): Bounded-multiplier nonconvex 1D oscillator counterexample (`f(x) = -6x²`, `g(x) = (x, -x, (1/10)(x - 1))`, `r = I_{[-1,1]}`) satisfying all standing assumptions jointly (`oscillator_standing_nonvacuous`, with `λ_k ∈ [12, 28] × [12, 28] × [-1, 1]`), plus invariant boxes and phase-crossing analysis.
 - [`OscillatorRefutations.lean`](Papers/arxiv_2406_17107/OscillatorRefutations.lean): Formal refutations of `lem_lagrangian_convergence` (`lem_ppal_decrease_converge` Part (b)), `lem_primal_convergence_plada` Part 2, `lem_stationarity_ppala` Part 2, `lem_feasibility_plada`, `lem_feasibility_ppala`, `lem_complementary_slackness_plada`, `lem_complementary_slackness_ppala`, `thm_KKT_plada`, and `thm_kkt_ppala`.
 - [`OscillatorDualRefutations.lean`](Papers/arxiv_2406_17107/OscillatorDualRefutations.lean): Dual third-coordinate oscillation analysis and formal refutations of `lem_dual_feasibility_plada` and `lem_dual_feasibility_ppala`.
-
-## Refuted Key Results
-
-Under all standing assumptions (`Assumptions 1–6`, including bounded domain and convex-compact multiplier containment, verified by `Papers.arxiv_2406_17107.convexSlowRate_standing_nonvacuous` and `Papers.arxiv_2406_17107.oscillator_standing_nonvacuous`), the following compiled statements from `arxiv.tex` (`arXiv:2406.17107`) are formally refuted:
-
-### Asymptotic convergence & KKT results (refuted on `oscProb`)
-
-- Lemma (`lem_primal_convergence_plada` Part 2, `arxiv.tex:307`): `Papers.arxiv_2406_17107.refute_lem_primal_convergence_plada_part2`
-- Lemma (`lem_feasibility_plada`, `arxiv.tex:325-329`): `Papers.arxiv_2406_17107.refute_lem_feasibility_plada`
-- Lemma (`lem_dual_feasibility_plada`, `arxiv.tex:331-333`): `Papers.arxiv_2406_17107.refute_lem_dual_feasibility_plada`
-- Lemma (`lem_complementary_slackness_plada`, `arxiv.tex:335-337`): `Papers.arxiv_2406_17107.refute_lem_complementary_slackness_plada`
-- Theorem (`thm_KKT_plada`, `arxiv.tex:339-341`): `Papers.arxiv_2406_17107.refute_thm_KKT_plada`
-- Lemma (`lem_stationarity_ppala` Part 2, `arxiv.tex:481`): `Papers.arxiv_2406_17107.refute_lem_stationarity_ppala_part2`
-- Lemma (`lem_feasibility_ppala`, `arxiv.tex:510-517`, both asymptotic feasibility and `O(log(T)/T)` dual residual rate `eq:dual_rate`): `Papers.arxiv_2406_17107.refute_lem_feasibility_ppala`, `Papers.arxiv_2406_17107.refute_lem_feasibility_ppala_rate`, `Papers.arxiv_2406_17107.refute_lem_feasibility_ppala_rate_polylog`
-- Lemma (`lem_dual_feasibility_ppala`, `arxiv.tex:519-521`): `Papers.arxiv_2406_17107.refute_lem_dual_feasibility_ppala`
-- Lemma (`lem_complementary_slackness_ppala`, `arxiv.tex:523-525`): `Papers.arxiv_2406_17107.refute_lem_complementary_slackness_ppala`
-- Theorem (`thm_kkt_ppala`, `arxiv.tex:527-529`): `Papers.arxiv_2406_17107.refute_thm_kkt_ppala`
-- Lemma (`lem_ppal_decrease_converge` Part (b) / `lem_lagrangian_convergence`, `arxiv.tex:1257-1259`): `Papers.arxiv_2406_17107.refute_lem_lagrangian_convergence`
-
-### Non-asymptotic convergence-rate & `Õ(1/ε²)` complexity results (refuted on `slowProb`)
-
-- Lemma (`lem_rate_primal_feasibility_plada`, `arxiv.tex:365-370`): `Papers.arxiv_2406_17107.refute_lem_rate_primal_feasibility_plada_tilde`, `Papers.arxiv_2406_17107.refute_lem_rate_primal_feasibility_plada`
-- Lemma (`lem_rate_complementary_slackness_plada`, `arxiv.tex:372-377`): `Papers.arxiv_2406_17107.refute_lem_rate_complementary_slackness_plada_tilde`, `Papers.arxiv_2406_17107.refute_lem_rate_complementary_slackness_plada`
-- Theorem (`thm_rate_plada`, `arxiv.tex:379-381`): `Papers.arxiv_2406_17107.refute_thm_rate_plada`
-- Lemma (`lem_rate_primal_stationarity_ppala` auxiliary difference `‖bar_ν_T - bar_λ_T‖ = O(1/√T)` step, `arxiv.tex:1540-1543`): `Papers.arxiv_2406_17107.refute_lem_rate_primal_stationarity_ppala_avg_diff`, `Papers.arxiv_2406_17107.refute_lem_rate_primal_stationarity_ppala_avg_diff_polylog`
-- Lemma (`lem_rate_primal_feasibility_ppala`, `arxiv.tex:558-563`): `Papers.arxiv_2406_17107.refute_lem_rate_primal_feasibility_ppala_tilde`, `Papers.arxiv_2406_17107.refute_lem_rate_primal_feasibility_ppala`
-- Lemma (`lem_rate_complementary_slackness_ppala`, `arxiv.tex:565-570`): `Papers.arxiv_2406_17107.refute_lem_rate_complementary_slackness_ppala_tilde`, `Papers.arxiv_2406_17107.refute_lem_rate_complementary_slackness_ppala`
-- Theorem (`thm_rate_ppala`, `arxiv.tex:572-574`): `Papers.arxiv_2406_17107.refute_thm_rate_ppala`
-
-### Nonsmooth subdifferential-calculus intermediate steps in Section 3 / Appendix C (`arxiv.tex:921, 925, 1127`)
-
-- Lemma (`lem_upper_bound_primal_gradient_plada` / `lem_rate_primal_stationarity_plada` subdifferential sum-rule steps, `arxiv.tex:921, 925, 1127`): `Papers.arxiv_2406_17107.refute_plada_subdiff_calc_step1` (on `negAbsProb`), `Papers.arxiv_2406_17107.refute_plada_subdiff_calc_step2` (on `absShiftProb`)
-
-Downstream results not formalized (depend on refuted claims): none beyond the refuted claims listed above (all downstream KKT convergence theorems `thm_KKT_plada`, `thm_kkt_ppala`, `thm_rate_plada`, and `thm_rate_ppala` are themselves explicitly refuted).
 
 ## Formalization Notes
 
@@ -87,3 +55,28 @@ Downstream results not formalized (depend on refuted claims): none beyond the re
    - In Section 4 (`SoundLemmasPPALA.lean`, `SoundLemmasPPALARates.lean`, `SoundLemmasPPALABounds.lean`), `g` is differentiable on `dom(r)` with `L_g`-Lipschitz Jacobian (`HasLipschitzGradG`), matching `arxiv.tex:148-153, 387`.
 
 6. **Numerical experiments**: Section 5 (`Numerical Experiments`, `arxiv.tex:580-750`) and Appendices F–G (`arxiv.tex:1574-1698`) present empirical benchmark plots and setup descriptions (the `.pdf`/`.png` figure files are absent from `arXiv:2406.17107`) with no mathematical theorems.
+
+7. **Complete list of formally refuted statements**: Under all standing assumptions (`Assumptions 1–6`, including bounded domain and convex-compact multiplier containment, verified by `Papers.arxiv_2406_17107.convexSlowRate_standing_nonvacuous` and `Papers.arxiv_2406_17107.oscillator_standing_nonvacuous`), the following compiled statements from `arxiv.tex` (`arXiv:2406.17107`) are formally refuted:
+   - *Asymptotic convergence & KKT results (refuted on `oscProb`)*:
+     - Lemma (`lem_primal_convergence_plada` Part 2, `arxiv.tex:307`): `Papers.arxiv_2406_17107.refute_lem_primal_convergence_plada_part2`
+     - Lemma (`lem_feasibility_plada`, `arxiv.tex:325-329`): `Papers.arxiv_2406_17107.refute_lem_feasibility_plada`
+     - Lemma (`lem_dual_feasibility_plada`, `arxiv.tex:331-333`): `Papers.arxiv_2406_17107.refute_lem_dual_feasibility_plada`
+     - Lemma (`lem_complementary_slackness_plada`, `arxiv.tex:335-337`): `Papers.arxiv_2406_17107.refute_lem_complementary_slackness_plada`
+     - Theorem (`thm_KKT_plada`, `arxiv.tex:339-341`): `Papers.arxiv_2406_17107.refute_thm_KKT_plada`
+     - Lemma (`lem_stationarity_ppala` Part 2, `arxiv.tex:481`): `Papers.arxiv_2406_17107.refute_lem_stationarity_ppala_part2`
+     - Lemma (`lem_feasibility_ppala`, `arxiv.tex:510-517`, both asymptotic feasibility and `O(log(T)/T)` dual residual rate `eq:dual_rate`): `Papers.arxiv_2406_17107.refute_lem_feasibility_ppala`, `Papers.arxiv_2406_17107.refute_lem_feasibility_ppala_rate`, `Papers.arxiv_2406_17107.refute_lem_feasibility_ppala_rate_polylog`
+     - Lemma (`lem_dual_feasibility_ppala`, `arxiv.tex:519-521`): `Papers.arxiv_2406_17107.refute_lem_dual_feasibility_ppala`
+     - Lemma (`lem_complementary_slackness_ppala`, `arxiv.tex:523-525`): `Papers.arxiv_2406_17107.refute_lem_complementary_slackness_ppala`
+     - Theorem (`thm_kkt_ppala`, `arxiv.tex:527-529`): `Papers.arxiv_2406_17107.refute_thm_kkt_ppala`
+     - Lemma (`lem_ppal_decrease_converge` Part (b) / `lem_lagrangian_convergence`, `arxiv.tex:1257-1259`): `Papers.arxiv_2406_17107.refute_lem_lagrangian_convergence`
+   - *Non-asymptotic convergence-rate & `Õ(1/ε²)` complexity results (refuted on `slowProb`)*:
+     - Lemma (`lem_rate_primal_feasibility_plada`, `arxiv.tex:365-370`): `Papers.arxiv_2406_17107.refute_lem_rate_primal_feasibility_plada_tilde`, `Papers.arxiv_2406_17107.refute_lem_rate_primal_feasibility_plada`
+     - Lemma (`lem_rate_complementary_slackness_plada`, `arxiv.tex:372-377`): `Papers.arxiv_2406_17107.refute_lem_rate_complementary_slackness_plada_tilde`, `Papers.arxiv_2406_17107.refute_lem_rate_complementary_slackness_plada`
+     - Theorem (`thm_rate_plada`, `arxiv.tex:379-381`): `Papers.arxiv_2406_17107.refute_thm_rate_plada`
+     - Lemma (`lem_rate_primal_stationarity_ppala` auxiliary difference `‖bar_ν_T - bar_λ_T‖ = O(1/√T)` step, `arxiv.tex:1540-1543`): `Papers.arxiv_2406_17107.refute_lem_rate_primal_stationarity_ppala_avg_diff`, `Papers.arxiv_2406_17107.refute_lem_rate_primal_stationarity_ppala_avg_diff_polylog`
+     - Lemma (`lem_rate_primal_feasibility_ppala`, `arxiv.tex:558-563`): `Papers.arxiv_2406_17107.refute_lem_rate_primal_feasibility_ppala_tilde`, `Papers.arxiv_2406_17107.refute_lem_rate_primal_feasibility_ppala`
+     - Lemma (`lem_rate_complementary_slackness_ppala`, `arxiv.tex:565-570`): `Papers.arxiv_2406_17107.refute_lem_rate_complementary_slackness_ppala_tilde`, `Papers.arxiv_2406_17107.refute_lem_rate_complementary_slackness_ppala`
+     - Theorem (`thm_rate_ppala`, `arxiv.tex:572-574`): `Papers.arxiv_2406_17107.refute_thm_rate_ppala`
+   - *Nonsmooth subdifferential-calculus intermediate steps in Section 3 / Appendix C (`arxiv.tex:921, 925, 1127`)*:
+     - Lemma (`lem_upper_bound_primal_gradient_plada` / `lem_rate_primal_stationarity_plada` subdifferential sum-rule steps, `arxiv.tex:921, 925, 1127`): `Papers.arxiv_2406_17107.refute_plada_subdiff_calc_step1` (on `negAbsProb`), `Papers.arxiv_2406_17107.refute_plada_subdiff_calc_step2` (on `absShiftProb`)
+   - *Downstream results not formalized (depend on refuted claims)*: none beyond the refuted claims listed above (all downstream KKT convergence theorems `thm_KKT_plada`, `thm_kkt_ppala`, `thm_rate_plada`, and `thm_rate_ppala` are themselves explicitly refuted).

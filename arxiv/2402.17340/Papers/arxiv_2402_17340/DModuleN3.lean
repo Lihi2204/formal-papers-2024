@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hiroyuki Ochiai, "A D-module approach to
-   invariant distributions with finitely many orbits", arXiv:2402.17340 (v1),
+   invariant distributions with finitely many orbits", arXiv:2402.17340 (v2),
    https://arxiv.org/abs/2402.17340. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ Formalization of the sections $T_l \in \mathcal{B}_{Y|X}$, the direct-sum isomor
 $\mathcal{D}/\mathcal{I}''_l \simeq \mathcal{M}'_l \oplus \mathcal{M}'_{l+1}$, and the annihilator
 and simplicity theorem for $\mathcal{M}_{1l} = \mathcal{D}/\mathcal{I}_{1l}$ in Section 3.1 of
 Hiroyuki Ochiai, *A D-module approach to invariant distributions with finitely many orbits*
-(`arXiv:2402.17340v1`), under standard Lean axioms:
+(`arXiv:2402.17340v2`), under standard Lean axioms:
 
 - Alternative operator expressions and nonvanishing of
   $T_l = (z_2 \partial_3 + z_4 \partial_5)^l z_2 z_5 \delta(z_3, z_6) \in \mathcal{B}_{Y|X}$.

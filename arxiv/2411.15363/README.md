@@ -1,5 +1,7 @@
 # The Polymatroid Representation of a Greedoid, and Associated Galois Connections (`arXiv:2411.15363`)
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Robert P. Streit** and **Vijay K. Garg**, *The Polymatroid Representation of a Greedoid, and Associated Galois Connections* (`arXiv:2411.15363`).
 
 ## Scope & Verification Summary
@@ -70,7 +72,7 @@ All paper declarations live in `namespace Papers.arxiv_2411_15363`.
 - **Title**: *The Polymatroid Representation of a Greedoid, and Associated Galois Connections*
 - **Author(s)**: Robert P. Streit, Vijay K. Garg
 - **Copyright**: Copyright © 2026 Robert P. Streit, Vijay K. Garg (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2411.15363 (`arXiv:2411.15363`); arXiv math.CO
+- **Source**: https://arxiv.org/abs/2411.15363 (`arXiv:2411.15363v4`); arXiv math.CO
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

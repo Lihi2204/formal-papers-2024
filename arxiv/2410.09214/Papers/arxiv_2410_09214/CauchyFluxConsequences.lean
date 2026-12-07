@@ -16,7 +16,7 @@ import TauCeti.Analysis.Distribution.TestFunction.Approximation
 /-!
 # Consequences of the Main Cauchy Flux Equivalence Theorem
 
-This module formalizes Section 9.2 (`\label{sec:flux_consequences}`, Theorems 9.5 and 9.6,
+This module formalizes Section 9.2 (Theorems 9.5 and 9.6,
 lines 4332–4441) of Gui-Qiang G. Chen, Christopher Irving, and Monica Torres, *Extended
 Divergence-Measure Fields, the Gauss-Green Formula and Cauchy Fluxes* (`arXiv:2410.09214v1`),
 under standard Lean axioms.
@@ -25,14 +25,12 @@ under standard Lean axioms.
 
 - **Theorem 9.5 (`main.tex` lines 4339–4381)**:
   `cauchyFlux_eq_neg_complementCauchyFluxMeasure`.
-- **Theorem 9.6 (`\label{eq:flux_conv_global}`, `\label{eq:flux_conv_local}`, lines 4383–4441)**:
+- **Theorem 9.6 (lines 4383–4441)**:
   `tendsto_cauchyFlux_parallelSet_frontier`, `exists_tendsto_cauchyFluxMeasure_parallelSet`.
 
 ## Formalization notes
 
-- **Theorem 9.5**: The identity $\mathcal{F}_U = -\mathcal{F}_{\overline{U}^{\mathrm{c}}}$
-  requires $|\sigma|(\partial U) = 0$ (`σ.variation (frontier U) = 0`) in addition to
-  $\mu(\partial U) = 0$, matching the interior–exterior normal-trace jump formula of Remark 2.12.
+None.
 -/
 
 public section
@@ -204,7 +202,7 @@ theorem cauchyFlux_eq_neg_complementCauchyFluxMeasure {Ω U : Set (Euc (Fin n))}
   refine ⟨hmeas_eq, fun S hS hSU ↦ ?_⟩
   rw [← cauchyFluxMeasure_apply hℱ hU hS hSU, hmeas_eq, FunLike.coe_neg, Pi.neg_apply]
 
-/-- **Theorem 9.6 (global part, `\label{eq:flux_conv_global}`, `main.tex` lines 4384–4387 and
+/-- **Theorem 9.6 (global part, `main.tex` lines 4384–4387 and
 4398–4399)**: for any Cauchy flux $\mathcal{F}$ and open $U \Subset \Omega$,
 $\lim_{\varepsilon \to 0^+} \mathcal{F}_{U^\varepsilon}(\partial U^\varepsilon) =
 \mathcal{F}_U(\partial U)$. -/
@@ -257,7 +255,7 @@ theorem tendsto_cauchyFlux_parallelSet_frontier {Ω U : Set (Euc (Fin n))} {σ :
   rw [Real.eNorm_eq_ofReal_abs, ENNReal.toReal_ofReal (abs_nonneg _)] at htr
   exact htr.trans_lt hk
 
-/-- **Theorem 9.6 (local weak-* part, `\label{eq:flux_conv_local}`, `main.tex` lines 4388–4441)**:
+/-- **Theorem 9.6 (local weak-* part, `main.tex` lines 4388–4441)**:
 for any Cauchy flux $\mathcal{F}$ and $U \in \mathcal{O}_\mu$, there exists a sequence $t_k \to
 0^+$ such that $U^{t_k} \in \widetilde{\mathcal{O}}_\mu \subseteq \mathcal{O}_\mu$ for every $k$,
 $|\mathcal{F}_{U^{t_k}}|(\mathbb{R}^n)$ is uniformly bounded, and $\mathcal{F}_{U^{t_k}}

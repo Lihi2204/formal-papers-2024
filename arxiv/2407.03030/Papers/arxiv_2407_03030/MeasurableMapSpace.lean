@@ -71,7 +71,7 @@ with pointwise equality, yielding a canonical homeomorphism and compatible-metri
 
 ## Source correspondence
 
-- Source preprint: Yoshito Ishiki, *An isometric extensor of metrics*, `arXiv:2407.03030v1`,
+- Source preprint: Yoshito Ishiki, *An isometric extensor of metrics*, `arXiv:2407.03030v4`,
   Subsection 2.4.3:
   - Proposition 2.13: `measurableMapDist_emb`,
     `measurableMapEDist_lt_top`, and `iSup_edist_measurableMapDist` /

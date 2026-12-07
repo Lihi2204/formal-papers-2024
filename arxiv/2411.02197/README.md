@@ -1,5 +1,7 @@
 # Matroid Products via Submodular Coupling (`arXiv:2411.02197v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of all compiled mathematical results from *Matroid Products via Submodular Coupling* inside `namespace Papers.arxiv_2411_02197`.
 
 **Scope & Axioms**: All 13 modules compile under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external pillar axioms. Every compiled proposition, lemma, theorem, corollary, claim, and formalizable remark from `coupling_aic.tex` (`arXiv:2411.02197v3`) is formalized.

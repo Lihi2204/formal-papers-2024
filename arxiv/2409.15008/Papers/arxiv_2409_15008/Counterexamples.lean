@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marco Miani, Lorenzo Beretta, Søren
    Hauberg, "Sketched Lanczos uncertainty score: a low-memory summary of the Fisher
-   information", arXiv:2409.15008 (v1), https://arxiv.org/abs/2409.15008. Original paper
+   information", arXiv:2409.15008 (v2), https://arxiv.org/abs/2409.15008. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,12 +16,12 @@ public import Papers.arxiv_2409_15008.UncertaintyScore
 import TauCeti.Analysis.Matrix.Frobenius
 
 /-!
-# Shared-Carrier Counterexamples for Statement Notes in `arXiv:2409.15008v1`
+# Shared-Carrier Counterexamples for Statement Notes in `arXiv:2409.15008v2`
 
 Counterexamples on shared paper, `Mathlib`, `TauCeti`, and `PaperLib` carriers accompanying the
 six statement clarifications documented in `Papers/arxiv_2409_15008/README.md` (`## Formalization
 Notes`) for Marco Miani, Lorenzo Beretta, and Søren Hauberg, *"Sketched Lanczos uncertainty score:
-a low-memory summary of the Fisher information"* (`arXiv:2409.15008v1`), proved under standard
+a low-memory summary of the Fisher information"* (`arXiv:2409.15008v2`), proved under standard
 Lean axioms.
 
 ## Main declarations

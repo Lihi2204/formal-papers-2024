@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michele Benzi, Daniele La Pegna, Paolo
    Maria Mariano, "Spectra and pseudospectra in the evaluation of material stability in phase
-   field schemes", arXiv:2410.20570 (v1), https://arxiv.org/abs/2410.20570. Original paper
+   field schemes", arXiv:2410.20570 (v3), https://arxiv.org/abs/2410.20570. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.Analysis.Matrix.L2OpNorm
 /-!
 # Pseudospectra, Departure from Normality, and Structured Perturbations
 
-Formalization of Sections 6 and 8 of Benzi, La Pegna, and Mariano (`arXiv:2410.20570v1`) on
+Formalization of Sections 6 and 8 of Benzi, La Pegna, and Mariano (`arXiv:2410.20570v3`) on
 spectral stability versus amplified wave modes, eigenvector condition numbers, scalar measures of
 departure from normality, complex $\varepsilon$-pseudospectra, scaled symmetric structured
 pseudospectra of $9 \times 9$ evolution matrices, constitutive parameter perturbation splittings,
@@ -60,7 +60,7 @@ and robust stability hierarchies under standard Lean axioms.
 
 ## Source correspondence
 
-- `MB_DLP_PMM.tex` (`arXiv:2410.20570v1`), Sections 6 & 8 (lines 715–881 & 1203–1220):
+- `MB_DLP_PMM.tex` (`arXiv:2410.20570v3`), Sections 6 & 8 (lines 715–881 & 1203–1220):
   - Section 6.1 (lines 717–729): spectral stability, amplified modes, and normal variation.
   - Section 6.2 (lines 730–774, Eqs. `\label{Commutator Departure from normality}`):
     $\kappa_2(V)$, $\mathrm{dep}^c(A)$,

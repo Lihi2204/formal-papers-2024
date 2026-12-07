@@ -25,7 +25,8 @@ sources:
     year: 2024
     url: "https://arxiv.org/abs/2402.07286v1"
     source_category: "arxiv"
-    arxiv: "2402.07286v1"
+    arxiv: "2402.07286"
+    arxiv_version: "v1"
     submitted_date: "2024-02-11"
     doi: "10.32513/asetmj/1932200824026"
     venue: "Advanced Studies: Euro-Tbilisi Mathematical Journal 17(3), 1-24 (2024)"

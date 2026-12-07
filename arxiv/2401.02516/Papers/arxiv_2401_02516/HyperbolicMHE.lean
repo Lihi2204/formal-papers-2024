@@ -41,7 +41,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 Classical global well-posedness (`iasson1`, `iasson2`) for the 1D hyperbolic plant and observer
 PIDEs, exponential $L^2$ convergence and finite-time exactness (`thm:hyperbolicErrConverges`,
 Theorem 2), and the explicit moving-horizon estimator formula (`thm:hyperbolicExplicit`,
-Theorem 3) for `arXiv:2401.02516v1` Section 2.
+Theorem 3) for `arXiv:2401.02516v2` Section 2.
 
 ## Main declarations
 
@@ -58,7 +58,7 @@ Theorem 3) for `arXiv:2401.02516v1` Section 2.
 
 ## Source correspondence
 
-* `IEEE-mov-hor-obs.tex` (`arXiv:2401.02516v1`):
+* `IEEE-mov-hor-obs.tex` (`arXiv:2401.02516v2`):
   * Plant & observer classical well-posedness (L108-120, L141-151, citing \cite{iasson}):
     `existsUnique_isHyperbolicPlantSol`, `existsUnique_isHyperbolicObsSol`.
   * Theorem 2 (`\label{thm:hyperbolicErrConverges}`, L221-260):

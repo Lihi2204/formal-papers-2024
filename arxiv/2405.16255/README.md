@@ -1,23 +1,25 @@
 # GeoAdaLer: Geometric Insights into Adaptive Stochastic Gradient Descent Algorithms
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, geometric formulations, adaptive optimization
 algorithms, deterministic convergence analysis, and online convex optimization regret bounds from
 Chinedu Eleh, Masuzyo Mwanza, Ekene Aguegboh, and Hans-Werner van Wyk,
 *"GeoAdaLer: Geometric Insights into Adaptive Stochastic Gradient Descent Algorithms"*
-(`arXiv:2405.16255v1`). All sound definitions, geometric constructions, upstream lemmas, and sharp
+(`arXiv:2405.16255v2`). All sound definitions, geometric constructions, upstream lemmas, and sharp
 repaired deterministic and online-regret theorems are proved under standard Lean axioms, while three
 literal statements that do not hold under their stated hypotheses as written (Appendix A Lemma 3,
 Section 5.1 Theorem 3 / Appendix A Theorem 5, and unconditioned Section 5.2 Theorem 4 & Corollary 1)
 are formally disproved and the dependent global Banach fixed-point convergence claim
 (`main.tex:436`) is superseded by its sharp local closed-ball convergence repair (see
-[Formalization Notes](#formalization-notes) and [Refuted Key Results](#refuted-key-results)).
+[Formalization Notes](#formalization-notes)).
 
 ## Source & Attribution
 
 - **Title**: *GeoAdaLer: Geometric Insights into Adaptive Stochastic Gradient Descent Algorithms*
 - **Author(s)**: Chinedu Eleh, Masuzyo Mwanza, Ekene Aguegboh, Hans-Werner van Wyk
 - **Copyright**: Copyright © 2025 Chinedu Eleh, Masuzyo Mwanza, Ekene Aguegboh, Hans-Werner van Wyk (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.16255 (`arXiv:2405.16255v1`); arXiv cs.LG (2025)
+- **Source**: https://arxiv.org/abs/2405.16255 (`arXiv:2405.16255v2`); arXiv cs.LG (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -40,19 +42,23 @@ reusing shared optimization and operator-theory infrastructure from
   step-progress monotonicity or `GeoAdaMax`) are formalized in full, while three literal statements
   that do not hold under their stated hypotheses as written—in Appendix A (Lemma 3), Section 5.1 /
   Appendix A (Theorem 3 and Theorem 5), and unconditioned Section 5.2 (Theorem 4 and Corollary 1)—
-  are formally disproved (see [Formalization Notes](#formalization-notes) and
-  [Refuted Key Results](#refuted-key-results) below).
+  are formally disproved (see [Formalization Notes](#formalization-notes) below).
 - **Empirical sections**: Sections 6.1–6.3 and Appendix D describe empirical neural-network training
   experiments on MNIST, CIFAR-10, and Fashion-MNIST and contain no mathematical theorems.
 
 ## Formalization Notes
 
-Three literal statements in `arXiv:2405.16255v1` do not hold under their stated hypotheses as
-written. For each of these statements, we provide concrete counterexamples and formal disproofs
-under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), standing-hypothesis
-non-vacuity witnesses, and sharp repaired theorems capturing the paper's intended arguments:
+Three literal statements in `arXiv:2405.16255v2`—two deterministic global claims and the
+unconditioned online-regret statement of Theorem 4 and Corollary 1 without step-progress
+monotonicity or `GeoAdaMax`—do not hold under their stated hypotheses as written. For each of
+these statements, we provide concrete counterexamples and formal disproofs under standard Lean
+axioms (`propext`, `Classical.choice`, `Quot.sound`) in
+`Papers/arxiv_2405_16255/Deterministic.lean` and
+`Papers/arxiv_2405_16255/StochasticCounterexamples.lean`, standing-hypothesis non-vacuity witnesses,
+and sharp repaired theorems capturing the paper's intended arguments in `Deterministic.lean` and
+`Stochastic.lean`:
 
-1. **Appendix A, Lemma 3 (`main.tex:693–736`, `arXiv:2405.16255v1`) — Conservative Potential Hypothesis for Co-coercivity of the Normalized Gradient Field**:
+1. **Appendix A, Lemma 3 (`main.tex:693–736`, `arXiv:2405.16255v2`) — Conservative Potential Hypothesis for Co-coercivity of the Normalized Gradient Field**:
    - *Mathematical analysis*: The proof on `main.tex:710` defines a scalar potential
      $F(z) := \int_a^z \frac{\nabla f(u)}{\sqrt{\|\nabla f(u)\|^2 + 1}} \, du$ and notes that $F$
      is a well-defined convex potential because the integrand is a conservative monotone vector
@@ -82,7 +88,7 @@ non-vacuity witnesses, and sharp repaired theorems capturing the paper's intende
      on any real Hilbert space `E` whenever `geoGrad f` is $L_G$-Lipschitz and admits a convex
      scalar potential $F : E \to \mathbb{R}$.
 
-2. **Section 5.1, Theorem 3 (`main.tex:426–432`, `arXiv:2405.16255v1`) and Appendix A, Theorem 5 (`main.tex:738–762`, `arXiv:2405.16255v1`) — Sign of the Co-coercive Residual Coefficient and Local Closed-Ball Contraction**:
+2. **Section 5.1, Theorem 3 (`main.tex:426–432`, `arXiv:2405.16255v2`) and Appendix A, Theorem 5 (`main.tex:738–762`, `arXiv:2405.16255v2`) — Sign of the Co-coercive Residual Coefficient and Local Closed-Ball Contraction**:
    - *Mathematical analysis*:
      (a) In Appendix A, Equation (22) (`main.tex:757`) applies co-coercivity to obtain
      $\|T x - T y\|^2 \le \|x - y\|^2 + (\gamma^2 - \frac{2\gamma}{L_G}) \|G(x) - G(y)\|^2$.
@@ -91,9 +97,11 @@ non-vacuity witnesses, and sharp repaired theorems capturing the paper's intende
      Lipschitz bound $\|G(x) - G(y)\|^2 \le L_G^2 \|x - y\|^2$ in Equation (23) (`main.tex:758`)
      reverses the inequality direction.
      (b) Since $\|G(x)\| < 1$ for all $x \in E$, one has $\|Tx - Ty\| \ge \|x - y\| - 2|\gamma|$
-     for every function $f$, so $T$ cannot satisfy $\|Tx - Ty\| \le \alpha \|x - y\|$ globally on a
-     nontrivial space for any $\alpha < 1$
-     (`Papers.arxiv_2405_16255.not_global_contraction_geoFixedPointOp`), and the same obstruction
+     for every function $f$, so $T(x) = x - \gamma \frac{\nabla f(x)}{\sqrt{\|\nabla f(x)\|^2 + 1}}$
+     cannot satisfy $\|Tx - Ty\| \le \alpha \|x - y\|$ globally on all of $\mathbb{R}^n$ or any
+     nontrivial real Hilbert space for any $\alpha < 1$ (including the claimed contraction constant
+     $\alpha = \sqrt{1 + \gamma^2 L_G^2 - 2\gamma L_G^2 / L} < 1$, formalized in
+     `Papers.arxiv_2405_16255.not_global_contraction_geoFixedPointOp`), and the same obstruction
      applies to the lower-semicontinuous / subgradient remark on `main.tex:437`. Obtaining a
      contraction factor $< 1$ requires restricting to a bounded region (such as
      `Metric.closedBall x_star R`) where a local lower growth bound
@@ -110,18 +118,29 @@ non-vacuity witnesses, and sharp repaired theorems capturing the paper's intende
      lower growth (`Papers.arxiv_2405_16255.mul_norm_sub_le_norm_geoGrad_sub_of_strongConvexOn`),
      and 2D standing-hypothesis witness (`Papers.arxiv_2405_16255.nonvacuity_theorem3_deterministic_closedBall_fin2`)
      are proved in `Deterministic.lean`.
+   - *Downstream global convergence claim* (depends on Section 5.1 Theorem 3 / Appendix A Theorem 5;
+     superseded rather than proved globally): global Banach fixed-point contraction convergence of
+     $T^k(x_0)$ across all of $\mathbb{R}^n$ (`main.tex:436`, and its lower-semicontinuous /
+     subgradient remark at `main.tex:437`; disproved by
+     `Papers.arxiv_2405_16255.refute_theorem3_deterministic_fin2` and
+     `Papers.arxiv_2405_16255.refute_theorem3_deterministic_real`) is replaced by the sharp local
+     closed-ball convergence theorems
+     `Papers.arxiv_2405_16255.tendsto_iterate_geoFixedPointOp_closedBall` and
+     `Papers.arxiv_2405_16255.tendsto_geoAdaLerTrajectory_zero_beta_closedBall` under an explicit
+     local lower growth bound on `Metric.closedBall x_star R`.
 
 3. **Section 5.2, Theorem 4 (Equation (11), `main.tex:449–454`), Corollary 1 (`main.tex:464–470`), and Appendix C (`main.tex:865–994`) — Step-Progress Monotonicity, Stepsize Scale $\gamma$, and Telescoping Weight Monotonicity**:
    - *Mathematical analysis*:
      (a) In Appendix C, transitioning from `main.tex:897` to `main.tex:912` replaces the time-varying
      weight $\frac{\sqrt{\|m_t\|^2 + 1}}{2\gamma_t (1 - \beta_t)}$ multiplying
      $\|x_t - x^*\|^2 - \|x_{t+1} - x^*\|^2$ by $\frac{\sqrt{G^2 + 1}}{2\gamma_t (1 - \beta)}$. That
-     step requires either non-expansive step progress $\|x_{t+1} - x^*\| \le \|x_t - x^*\|$ or a
-     monotone non-decreasing denominator $u_t = \max(\|m_t\|^2 + 1, u_{t-1})$ as in `GeoAdaMax`
+     step requires either non-expansive step progress `h_prog` (`‖x_{t+1} - x^*‖ ≤ ‖x_t - x^*‖`)
+     or a monotone non-decreasing denominator $u_t = \max(\|m_t\|^2 + 1, u_{t-1})$ as in `GeoAdaMax`
      (`main.tex:462`). Without it, even at $\gamma = 1, \beta = 0$, the nonlinear normalization
      compresses large positive gradients relative to small negative gradients, causing bounded
-     oscillation with $\Omega(T)$ linear regret (`limsup R(T)/T ≥ 2/5 > 0` on `[0, 2]` and
-     `R(T) ≥ (7/25) T` globally on `ℝ`).
+     oscillation with $\Omega(T)$ linear cumulative regret exceeding `geoRegretBound` and
+     `geoRegretBoundSq` ($\limsup_{T \to \infty} R(T)/T \ge 2/5 > 0$ on `[0, 2]` and
+     $R(T) \ge (7/25) T$ globally on `ℝ`).
      (b) Although Theorem 4 introduces $\gamma_t = \frac{\gamma}{\sqrt{t}}$ on `main.tex:450`,
      Appendix C (`main.tex:974`) specializes to $\gamma_t = \frac{1}{\sqrt{t}}$ ($\gamma = 1$),
      omitting the $1/\gamma$ factor on the telescoping term and $\gamma$ factor on the
@@ -136,68 +155,22 @@ non-vacuity witnesses, and sharp repaired theorems capturing the paper's intende
      line 882 prints $\sqrt{\|g_t\|^2 + 1}$ instead of $\sqrt{\|m_t\|^2 + 1}$; and lines 987–993
      print $G^2 (2T - 1)$ instead of $G^2 (2\sqrt{T} - 1)$ or $G (2\sqrt{T} - 1)$.
    - *Counterexamples and repairs (`Papers.arxiv_2405_16255.StochasticCounterexamples` and `Papers.arxiv_2405_16255.Stochastic`)*:
-     Disproved unconditioned at $\gamma = 1, \beta = 0$ on `[0, 2]` by
-     `Papers.arxiv_2405_16255.refute_theorem4_geoAdaLer_no_prog` and
+     Literal unconditioned `GeoAdaLer` without `h_prog` at $\gamma = 1, \beta = 0$ is disproved on
+     `[0, 2]` by `Papers.arxiv_2405_16255.refute_theorem4_geoAdaLer_no_prog` and
      `Papers.arxiv_2405_16255.refute_corollary1_geoAdaLer_no_prog`, globally on `Set.univ` by
-     `Papers.arxiv_2405_16255.refute_theorem4_unconstrained_no_prog`, and for $\gamma \ne 1$ by
+     `Papers.arxiv_2405_16255.refute_theorem4_unconstrained_no_prog`, and for $\gamma \ne 1$ and
+     Appendix C in `StochasticCounterexamples.lean` by
      `Papers.arxiv_2405_16255.not_onlineRegret_le_geoRegretBound_small_gamma` and
      `Papers.arxiv_2405_16255.not_onlineRegret_le_geoRegretBound_pseudoHuber_small_gamma`. Sharp
-     repaired bounds for `GeoAdaLer` (`betaSchedule` $\beta \lambda^{t-1}$ and `betaSchedulePow`
-     $\beta \lambda^t$), `GeoAdaMax`, `EReal`/`BddBelow` Corollary 1, and moving 2D intended-domain
-     witnesses (`Papers.arxiv_2405_16255.benchmarkIter2D_regret_le`,
+     repaired bounds under `h_prog` for `GeoAdaLer` (`betaSchedule` $\beta \lambda^{t-1}$ and
+     `betaSchedulePow` $\beta \lambda^t$), `GeoAdaMax`, `EReal`/`BddBelow` Corollary 1, and moving
+     2D intended-domain witnesses (`Papers.arxiv_2405_16255.benchmarkIter2D_regret_le`,
      `Papers.arxiv_2405_16255.benchmarkBetaIter2D_regret_le`,
      `Papers.arxiv_2405_16255.benchmarkBetaIter2D_limsup_le_zero`) are proved in `Stochastic.lean`.
 
-## Refuted Key Results
-
-Three literal claims in `arXiv:2405.16255v1`—two deterministic global claims and the unconditioned
-online-regret statement of Theorem 4 and Corollary 1 without step-progress monotonicity or
-`GeoAdaMax`—do not hold under their stated hypotheses as written and are formally disproved under
-standard Lean axioms in `Papers/arxiv_2405_16255/Deterministic.lean` and
-`Papers/arxiv_2405_16255/StochasticCounterexamples.lean` (with sharp repaired theorems in
-`Deterministic.lean` and `Stochastic.lean`):
-
-1. **Appendix A, Lemma 3** (`main.tex:693–736`, `arXiv:2405.16255v1`): Claimed
-   unconditional $L_G$-co-coercivity of `geoGrad f` on $\mathbb{R}^n$ ($n \ge 2$) without assuming a
-   conservative scalar potential for `geoGrad f` is disproved by
-   `Papers.arxiv_2405_16255.refute_lemma3_anisotropicQuadFin2` (and
-   `Papers.arxiv_2405_16255.not_isCocoercive_geoGrad_anisotropic_fin2`) on `anisotropicQuadFin2`
-   in `EuclideanSpace ℝ (Fin 2)`. Standing-hypothesis non-vacuity in dimension 2 is established by
-   `Papers.arxiv_2405_16255.nonvacuity_lemma3_fin2`, alongside sharp repaired theorems in
-   dimension 1 (`Papers.arxiv_2405_16255.isCocoercive_geoGrad_real`) and under a convex scalar
-   potential in any real Hilbert space (`Papers.arxiv_2405_16255.isCocoercive_geoGrad_of_convex_potential`).
-2. **Section 5.1, Theorem 3** (`main.tex:426–432`, `arXiv:2405.16255v1`)
-   and **Appendix A, Theorem 5** (`main.tex:738–762`, `arXiv:2405.16255v1`): Claimed global strict
-   contraction of $T(x) = x - \gamma \frac{\nabla f(x)}{\sqrt{\|\nabla f(x)\|^2 + 1}}$ with
-   contraction constant $\alpha = \sqrt{1 + \gamma^2 L_G^2 - 2\gamma L_G^2 / L} < 1$ on all of
-   $\mathbb{R}^n$ (along with the lower-semicontinuous / subgradient remark at `main.tex:437`) is
-   disproved by `Papers.arxiv_2405_16255.refute_theorem3_deterministic_fin2`
-   (2D), `Papers.arxiv_2405_16255.refute_theorem3_deterministic_real` (1D),
-   `Papers.arxiv_2405_16255.not_global_contraction_geoFixedPointOp` (any nontrivial real Hilbert
-   space), and `Papers.arxiv_2405_16255.not_contraction_geoFixedPointOp_quad_real`. Repaired
-   global non-expansiveness (`Papers.arxiv_2405_16255.norm_geoFixedPointOp_sub_le_of_cocoercive`),
-   local closed-ball strict contraction and Banach convergence
-   (`Papers.arxiv_2405_16255.contractingWith_geoFixedPointOp_closedBall`,
-   `Papers.arxiv_2405_16255.tendsto_iterate_geoFixedPointOp_closedBall`,
-   `Papers.arxiv_2405_16255.tendsto_geoAdaLerTrajectory_zero_beta_closedBall`), and a 2D
-   standing-hypothesis witness (`Papers.arxiv_2405_16255.nonvacuity_theorem3_deterministic_closedBall_fin2`)
-   are proved in `Deterministic.lean`.
-3. **Section 5.2, Theorem 4 & Corollary 1 (literal unconditioned `GeoAdaLer` without `h_prog`)**
-   (Equation (11), `main.tex:449–470`, `arXiv:2405.16255v1`): Without non-expansive
-   step progress `‖x_{t+1} - x^*‖ ≤ ‖x_t - x^*‖`, even at $\gamma = 1$ and $\beta = 0$, literal
-   `GeoAdaLer` incurs $\Omega(T)$ cumulative regret exceeding `geoRegretBound` and `geoRegretBoundSq`
-   with $\limsup_{T \to \infty} R(T)/T \ge 2/5 > 0$, disproved on `[0, 2]` by
-   `Papers.arxiv_2405_16255.refute_theorem4_geoAdaLer_no_prog` and
-   `Papers.arxiv_2405_16255.refute_corollary1_geoAdaLer_no_prog`, and globally on `Set.univ` by
-   `Papers.arxiv_2405_16255.refute_theorem4_unconstrained_no_prog` (in addition to `γ ≠ 1` and
-   Appendix C counterexamples in `StochasticCounterexamples.lean`). Sharp repaired theorems under
-   `h_prog` and for `GeoAdaMax` are proved in `Stochastic.lean`.
-
-- Downstream global convergence claim (depends on refuted Section 5.1 Theorem 3 / Appendix A Theorem 5; superseded rather than proved globally): global Banach fixed-point contraction convergence of $T^k(x_0)$ across all of $\mathbb{R}^n$ (`main.tex:436`, and its lower-semicontinuous / subgradient remark at `main.tex:437`; disproved by `Papers.arxiv_2405_16255.refute_theorem3_deterministic_fin2` and `Papers.arxiv_2405_16255.refute_theorem3_deterministic_real`, and replaced by the sharp local closed-ball convergence theorems `Papers.arxiv_2405_16255.tendsto_iterate_geoFixedPointOp_closedBall` and `Papers.arxiv_2405_16255.tendsto_geoAdaLerTrajectory_zero_beta_closedBall` under an explicit local lower growth bound on `Metric.closedBall x_star R`).
-
 ## Section-to-Module Mapping
 
-| Paper Section (`arXiv:2405.16255v1`) | Lean Module | Key Declarations |
+| Paper Section (`arXiv:2405.16255v2`) | Lean Module | Key Declarations |
 | :--- | :--- | :--- |
 | Section 3.1: Deterministic Optimization, Equations (1)–(2), Theorem 1 (Geohess), & Equation (5) | `Papers/arxiv_2405_16255/Geometry.lean` | `unitDir`, `vanillaGdUpdate`, `vanillaGdStep`, `vanillaGdUpdate_eq_smul_unitDir`, `graphNormalVec`, `horizDescentVec`, `inner_graphNormalVec_tangent_eq_zero`, `inner_graphNormalVec_gradient_tangent_eq_zero`, `geoAngle`, `geoAnnealingFactor`, `normedVec`, `cos_geoAngle`, `cos_geoAngle_gradient`, `cos_geoAngle_hasGradientAt`, `geoUpdate`, `geoUpdate_eq_annealing_smul_unitDir`, `geoUpdate_eq_neg_div_sqrt_smul` |
 | Section 3.2: Properties of GeoAdaLer Annealing Factor (Properties 1–2) | `Papers/arxiv_2405_16255/Geometry.lean` | `geoAnnealingFactor_nonneg`, `geoAnnealingFactor_lt_one`, `tendsto_div_sqrt_sq_add_one_atTop`, `tendsto_geoAnnealingFactor_of_tendsto_norm_atTop`, `tendsto_geoAnnealingFactor_comap_norm_atTop`, `tendsto_geoAnnealingFactor_nhds_zero`, `tendsto_geoAnnealingFactor_of_tendsto_zero` |

@@ -3,12 +3,12 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sabia Asghar, Qiyao Peng, Etelvina
    Javierre, Fred J. Vermolen, "Convergence of the Immersed Interface Method in Linear
-   Elasticity", arXiv:2410.10436, https://arxiv.org/abs/2410.10436, DOI:
-   https://doi.org/10.1007/s44007-026-00211-2. Original paper copyright (c) 2026 the author(s),
-   licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
-   warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
-   mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
-   original authors is implied. See README.md.
+   Elasticity", arXiv:2410.10436v2, https://arxiv.org/abs/2410.10436, DOI:
+   https://doi.org/10.1007/s44007-026-00211-2. Original paper copyright (c) 2024-2026 the
+   author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
+   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
+   endorsement by the original authors is implied. See README.md.
 -/
 
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
@@ -26,8 +26,7 @@ import TauCeti.MeasureTheory.Function.AreaFormula.Integral
 # 1D Hausdorff Segment Integration and 2D Polygonal Midpoint Quadrature
 
 Composite midpoint quadrature on 2D polygonal contours with respect to the $1$-dimensional
-Euclidean Hausdorff measure $\mu_{\mathrm{HE}}^1$ (`sn-article.tex`,
-`\label{lemma:midpoint}`).
+Euclidean Hausdorff measure $\mu_{\mathrm{HE}}^1$ (`sn-article.tex`, Lemma 2).
 
 ## Main declarations
 
@@ -50,8 +49,7 @@ Euclidean Hausdorff measure $\mu_{\mathrm{HE}}^1$ (`sn-article.tex`,
 
 ## Source correspondence
 
-* `sn-article.tex`: `\label{lemma:midpoint}` (2D polygonal curve
-  part, lines 298–306 and 316–354).
+* `sn-article.tex`: Lemma 2 (2D polygonal curve part, lines 298–306 and 316–354).
 
 -/
 

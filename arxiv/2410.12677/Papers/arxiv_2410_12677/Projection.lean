@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antônio H. Ribeiro, Thomas B. Schön, Dave
    Zachariah, Francis Bach, "Efficient Optimization Algorithms for Linear Adversarial Training",
-   arXiv:2410.12677 (v1), https://arxiv.org/abs/2410.12677. Original paper copyright (c) 2025
+   arXiv:2410.12677 (v2), https://arxiv.org/abs/2410.12677. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -42,7 +42,7 @@ $\ell_\infty$-adversarial attacks.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2410.12677v1`), Section 3.2
+Corresponds to `main.tex` (`arXiv:2410.12677v2`), Section 3.2
 (`\label{sec:projection-step}`), Proposition (`\label{thm:proj}`, `\label{eq:piecewise-linear}`),
 and Appendix B.1 (`\label{proof-proj}`).
 

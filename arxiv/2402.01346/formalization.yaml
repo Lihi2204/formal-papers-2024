@@ -22,7 +22,8 @@ sources:
     year: 2024
     url: "https://arxiv.org/abs/2402.01346v2"
     source_category: "arxiv"
-    arxiv: "2402.01346v2"
+    arxiv: "2402.01346"
+    arxiv_version: "v2"
     submitted_date: "2024-02-02"
     updated_date: "2024-04-02"
 

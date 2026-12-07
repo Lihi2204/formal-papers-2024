@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Siva Prasad Chakri Dhanakoti, "Stability of
-   Cantilever-like Structures with Applications to Soft Robot Arms", arXiv:2407.07601 (v1),
+   Cantilever-like Structures with Applications to Soft Robot Arms", arXiv:2407.07601 (v3),
    https://arxiv.org/abs/2407.07601, DOI: https://doi.org/10.1098/rspa.2024.0561. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -29,7 +29,7 @@ Exact `4 × 4` Lagrangian Hessians `(P_L, C_L, Q_L)` and tip boundary Hessian `B
 `decoupledRodEnergy`, the exact second directional derivative
 `hasDerivAt_second_decoupledRodEnergy`, and its projection onto tangent coordinates
 `secondVariation_decoupledRodEnergy_tangentProj` for S. P. C. Dhanakoti, *Stability of
-Cantilever-like Structures with Applications to Soft Robot Arms*, `arXiv:2407.07601v1`
+Cantilever-like Structures with Applications to Soft Robot Arms*, `arXiv:2407.07601v3`
 (*Proc. R. Soc. A* **481**, 20240561, 2025).
 
 ## Main declarations
@@ -42,7 +42,7 @@ Cantilever-like Structures with Applications to Soft Robot Arms*, `arXiv:2407.07
 
 ## Source correspondence
 
-Read against `Arxiv.tex` (`arXiv:2407.07601v1`), Section 3.2
+Read against `Arxiv.tex` (`arXiv:2407.07601v3`), Section 3.2
 (`\label{sec:Elastic_rods_Jacobi_condition}`, lines 470–506).
 
 ## Formalization Notes

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lourens Touwen, Doina Bucur, Remco van der
    Hofstad, Alessandro Garavaglia, Nelly Litvak, "Learning the mechanisms of network growth",
-   arXiv:2404.00793 (v1), https://arxiv.org/abs/2404.00793, DOI:
+   arXiv:2404.00793 (v3), https://arxiv.org/abs/2404.00793, DOI:
    https://doi.org/10.1038/s41598-024-61940-4 10.1038/s41598-024-61940-4. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -24,7 +24,7 @@ import TauCeti.Probability.Distributions.Pareto.Basic
 
 This module formalizes limiting degree/offspring tail asymptotics for continuous-time branching
 processes (CTBPs) without preferential attachment from Touwen, Bucur, van der Hofstad, Garavaglia,
-and Litvak, *Learning the mechanisms of network growth* (`arXiv:2404.00793v1`), proved under
+and Litvak, *Learning the mechanisms of network growth* (`arXiv:2404.00793v3`), proved under
 standard Lean axioms.
 
 General mixed-Poisson tail theorems are proved for arbitrary nonnegative mixing factors `W ~ ν`
@@ -52,7 +52,7 @@ offspring law `ctbpFitnessAgingPMF` (`GrowthClass.Fpl`, `GrowthClass.FplA`, `Gro
 
 ## Source correspondence
 
-From `supplementary.tex` (`arXiv:2404.00793v1`), Section A.5
+From `supplementary.tex` (`arXiv:2404.00793v3`), Section A.5
 (`\label{sup:power-law-proof}`, Proposition A.1 `\label{prop:fitness-only}` and Equation `(A.4)`
 `\label{eq:fitness-only}`):
 

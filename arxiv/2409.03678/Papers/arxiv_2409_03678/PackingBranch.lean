@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jonathan M. Fraser, "On variants of the
-   Furstenberg set problem", arXiv:2409.03678v1, https://arxiv.org/abs/2409.03678v1, DOI:
+   Furstenberg set problem", arXiv:2409.03678v2, https://arxiv.org/abs/2409.03678v2, DOI:
    https://doi.org/10.1090/proc/17521. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,13 +15,13 @@ public import Papers.arxiv_2409_03678.PackingStage
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 
 /-!
-# Coherent Branches and Cantor Intersection Realization (`arXiv:2409.03678v1`, Section 5)
+# Coherent Branches and Cantor Intersection Realization (`arXiv:2409.03678v2`, Section 5)
 
 Constructs iterated ancestor navigation `stageAncestor`, unique stage-line branches `stageBranch`
 for limiting lines `L ∈ limitLines`, limit-point extraction from finite-stage marks into
 `limitSet`, and the coherent compact branch Cantor subset `branchPointSet L ⊆ L ∩ limitSet`
 from Section 5 of Jonathan M. Fraser, *On variants of the Furstenberg set problem*
-(`arXiv:2409.03678v1`).
+(`arXiv:2409.03678v2`).
 
 ## Main declarations
 

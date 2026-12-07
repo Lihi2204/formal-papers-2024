@@ -46,12 +46,10 @@ convection boundedness of THINC schemes) of Xi Deng, Zhen-hua Jiang, Omar K. Mat
    `newThinc_satisfiesConvectionBoundedness` for all $\beta > 0$ and $0 < c \le 0.4$, the exact
    maximum CFL equivalence `newThinc_two_maxCFL_iff` ($c \le 0.4$ at $\beta = 2.0$), and direct
    comparison `newThinc_vs_thinc_beta20_cfl04` at $(\beta = 2.0, c = 0.4)$.
-5. **1D square-wave and 2D Zalesak slotted-disk tests**: initial data `squareWaveInitial`, cell
-   averages across the left discontinuity (`squareWave_leftJump_isolatedDiscontinuity`),
-   divergence-free solid-body rotation field `zalesakVelocity` (`zalesakVelocity_div_free`),
-   slotted-disk initial profile `zalesakSlottedDisk`, and dimensional-split 2D advection
-   `advectionStep2DSplit` with directional boundedness preservation for `newThincRecon 2` vs
-   undershoot for `thincRecon 2` at CFL $0.4$.
+5. **1D square-wave advection**: initial data `squareWaveInitial` and cell averages across the
+   left discontinuity (`squareWave_leftJump_isolatedDiscontinuity`,
+   `squareWave_leftJump_newThinc_vs_thinc`); 2D Zalesak slotted-disk rotation and split-step
+   advection live in `Papers.arxiv_2411_06152.Zalesak`.
 
 ## Main declarations
 
@@ -62,20 +60,15 @@ convection boundedness of THINC schemes) of Xi Deng, Zhen-hua Jiang, Omar K. Mat
   `thincMaxCFL_def`, `thincMaxCFL_eq_one_sub_exp`, `thincMaxCFL_pos`, `thincMaxCFL_lt_one`,
   `thincNVD_le_inv_mul_iff`, `thincMaxCFL_strictAnti`,
   `thinc_satisfiesConvectionBoundedness_iff`, `thincMaxCFL_one_point_one_bounds`,
-  `thincMaxCFL_two_bounds`, `thinc_beta11_cfl04_bounded`, `thinc_beta11_cfl05_overshoot`,
-  `thinc_beta20_cfl02_bounded`, `thinc_beta20_cfl03_overshoot`, `newThincNVD`,
-  `newThincNVD_def`, `newThincRecon`, `newThincRecon_def`, `hasFiniteStencil_newThincRecon`,
-  `isConstantConsistent_newThincRecon`, `newThincRecon_isolatedDiscontinuity`,
-  `newThincNVD_le_one`, `newThincNVD_le_inv_mul`, `self_le_newThincNVD`,
-  `newThinc_satisfiesConvectionBoundedness`, `newThinc_two_maxCFL_iff`,
+  `thincMaxCFL_two_bounds`, `thinc_beta11_cfl04_bounded`, `thincNVD_two_tenth_gt`,
+  `thinc_beta11_cfl05_overshoot`, `thinc_beta20_cfl02_bounded`, `thinc_beta20_cfl03_overshoot`,
+  `thinc_beta20_cfl04_overshoot`, `newThincNVD`, `newThincNVD_def`, `newThincRecon`,
+  `newThincRecon_def`, `hasFiniteStencil_newThincRecon`, `isConstantConsistent_newThincRecon`,
+  `newThincRecon_isolatedDiscontinuity`, `newThincNVD_le_one`, `newThincNVD_le_inv_mul`,
+  `self_le_newThincNVD`, `newThinc_satisfiesConvectionBoundedness`, `newThinc_two_maxCFL_iff`,
   `newThinc_vs_thinc_beta20_cfl04`, `squareWaveInitial`, `squareWaveInitial_def`,
   `squareWaveInitial_mem_Icc`, `cellAverageInt_squareWaveLeft_eq`,
-  `squareWave_leftJump_isolatedDiscontinuity`, `squareWave_leftJump_newThinc_vs_thinc`,
-  `zalesakVelocity`, `zalesakVelocity_def`, `zalesakVelocity_div_free`, `zalesakSlottedDisk`,
-  `zalesakSlottedDisk_def`, `zalesakSlottedDisk_mem_Icc`, `advectionStep2DSplit`,
-  `advectionStep2DSplit_def`, `advectionStep2DSplit_xSweep_bounded`,
-  `advectionStep2DSplit_ySweep_bounded`, `advectionStep2DSplit_newThinc_bounded`,
-  `advectionStep2DSplit_thinc_undershoot`.
+  `squareWave_leftJump_isolatedDiscontinuity`, `squareWave_leftJump_newThinc_vs_thinc`.
 
 ## Source correspondence
 
@@ -87,19 +80,17 @@ and 4:
 - Section 3.1:
   `thincMaxCFL_one_point_one_bounds`, `thincMaxCFL_two_bounds`, `thinc_beta11_cfl04_bounded`,
   `thinc_beta11_cfl05_overshoot`, `thinc_beta20_cfl02_bounded`, `thinc_beta20_cfl03_overshoot`,
-  `squareWaveInitial`, `squareWave_leftJump_isolatedDiscontinuity`.
+  `thinc_beta20_cfl04_overshoot`, `squareWaveInitial`, `squareWave_leftJump_isolatedDiscontinuity`.
 - Section 4: `newThincNVD`,
   `newThincRecon`, `newThinc_satisfiesConvectionBoundedness`, `newThinc_two_maxCFL_iff`,
-  `newThinc_vs_thinc_beta20_cfl04`, `zalesakVelocity`, `zalesakVelocity_div_free`,
-  `zalesakSlottedDisk`, `advectionStep2DSplit`, `advectionStep2DSplit_newThinc_bounded`,
-  `advectionStep2DSplit_thinc_undershoot`.
+  `newThinc_vs_thinc_beta20_cfl04`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_06152
 
@@ -113,7 +104,7 @@ section OriginalTHINC
 discontinuity with steepness parameter `β`:
 $$\tilde{\phi}_{i+1/2} = \frac{\sinh\beta + \cosh\beta - \exp(\beta(-2\tilde{\phi}_i + 1))}
 {2\sinh\beta}.$$ -/
-noncomputable def thincNVD (β t : ℝ) : ℝ :=
+@[expose] noncomputable def thincNVD (β t : ℝ) : ℝ :=
   (Real.sinh β + Real.cosh β - Real.exp (β * (-2 * t + 1))) / (2 * Real.sinh β)
 
 theorem thincNVD_def (β t : ℝ) :
@@ -251,7 +242,7 @@ private lemma nvdRecon_isolatedDiscontinuity {f : ℝ → ℝ} (hf0 : f 0 = 0)
 /-- THINC cell-interface reconstruction operator with steepness parameter `β`: applies the
 hyperbolic-tangent NVD curve across strictly monotone transitions and reverts to the cell average
 otherwise. -/
-noncomputable def thincRecon (β : ℝ) (φ : ℤ → ℝ) (i : ℤ) : ℝ :=
+@[expose] noncomputable def thincRecon (β : ℝ) (φ : ℤ → ℝ) (i : ℤ) : ℝ :=
   if (φ (i - 1) < φ i ∧ φ i < φ (i + 1)) ∨ (φ (i + 1) < φ i ∧ φ i < φ (i - 1)) then
     φ (i - 1) + (φ (i + 1) - φ (i - 1)) * thincNVD β (normalisedCellAvg φ i)
   else φ i
@@ -290,7 +281,7 @@ section SharpCFL
 
 /-- Sharp maximum Courant number $c_{\max}(\beta) = \frac{\sinh\beta}{\beta e^\beta}$ for the
 THINC scheme with steepness parameter `β`. -/
-noncomputable def thincMaxCFL (β : ℝ) : ℝ :=
+@[expose] noncomputable def thincMaxCFL (β : ℝ) : ℝ :=
   Real.sinh β / (β * Real.exp β)
 
 theorem thincMaxCFL_def (β : ℝ) :
@@ -588,7 +579,8 @@ private lemma thincNVD_one_point_one_tenth_gt :
     nlinarith
   linarith
 
-private lemma thincNVD_two_tenth_gt :
+/-- Explicit NVD lower bound `1 / 3 < thincNVD 2 (1 / 10)` at $\beta = 2.0$ and $t = 0.1$. -/
+theorem thincNVD_two_tenth_gt :
     (1 / 3 : ℝ) < thincNVD 2 (1 / 10) := by
   rw [thincNVD_eq_one_sub_exp (by norm_num)]
   have hnum_exp : Real.exp (-2 * (2 : ℝ) * (1 / 10)) < 5000 / 7459 := by
@@ -645,6 +637,16 @@ theorem thinc_beta20_cfl03_overshoot :
     exact thincNVD_two_tenth_gt
   exact ⟨hgt, thinc_overshoot_of_nvd_gt (by norm_num) (by norm_num) hgt⟩
 
+/-- At $\beta = 2.0$ and $c = 0.4$, on `(0, 1/10, 1)`, `thincRecon 2` violates
+`SatisfiesConvectionBoundedness` and produces a strict negative undershoot at cell `0`. -/
+theorem thinc_beta20_cfl04_overshoot :
+    ¬ SatisfiesConvectionBoundedness (isolatedDiscontinuityProfile 0 (1 / 10) 1 0)
+        (advectionSchemeStep (2 / 5) (thincRecon 2)
+          (isolatedDiscontinuityProfile 0 (1 / 10) 1 0)) 0 ∧
+      advectionSchemeStep (2 / 5) (thincRecon 2)
+        (isolatedDiscontinuityProfile 0 (1 / 10) 1 0) 0 < 0 :=
+  thinc_overshoot_of_nvd_gt (by norm_num) (by norm_num) (by linarith [thincNVD_two_tenth_gt])
+
 end ConcreteEvaluations
 
 /-! ### 4. Improved THINC Scheme -/
@@ -656,14 +658,14 @@ $$\tilde{\phi}_{i+1/2} = \min\!\left(
   \frac{\sinh\beta + \cosh\beta - \exp(\beta(-2\tilde{\phi}_i + 1))}{2\sinh\beta},\;
   \frac{5}{2}\tilde{\phi}_i
 \right).$$ -/
-noncomputable def newThincNVD (β t : ℝ) : ℝ :=
+@[expose] noncomputable def newThincNVD (β t : ℝ) : ℝ :=
   min (thincNVD β t) ((5 / 2 : ℝ) * t)
 
 theorem newThincNVD_def (β t : ℝ) :
     newThincNVD β t = min (thincNVD β t) ((5 / 2 : ℝ) * t) := rfl
 
 /-- Improved THINC cell-interface reconstruction operator using `newThincNVD β`. -/
-noncomputable def newThincRecon (β : ℝ) (φ : ℤ → ℝ) (i : ℤ) : ℝ :=
+@[expose] noncomputable def newThincRecon (β : ℝ) (φ : ℤ → ℝ) (i : ℤ) : ℝ :=
   if (φ (i - 1) < φ i ∧ φ i < φ (i + 1)) ∨ (φ (i + 1) < φ i ∧ φ i < φ (i - 1)) then
     φ (i - 1) + (φ (i + 1) - φ (i - 1)) * newThincNVD β (normalisedCellAvg φ i)
   else φ i
@@ -790,13 +792,13 @@ theorem newThinc_vs_thinc_beta20_cfl04 :
 
 end ImprovedTHINC
 
-/-! ### 5. 1D Square-Wave Advection and 2D Zalesak Slotted-Disk Rotation -/
+/-! ### 5. 1D Square-Wave Advection -/
 
 section BenchmarkTests
 
 /-- Initial profile $\phi(x, 0)$ for the 1D square-wave advection benchmark on $[-1, 1]$:
 $1$ on $[-0.4, 0.4]$ and $0$ otherwise. -/
-noncomputable def squareWaveInitial (x : ℝ) : ℝ :=
+@[expose] noncomputable def squareWaveInitial (x : ℝ) : ℝ :=
   if -2 / 5 ≤ x ∧ x ≤ 2 / 5 then 1 else 0
 
 theorem squareWaveInitial_def (x : ℝ) :
@@ -934,158 +936,6 @@ theorem squareWave_leftJump_newThinc_vs_thinc :
   have hle := hnec.1
   rw [(thincRecon_isolatedDiscontinuity (by norm_num) hφ).2.2, havg] at hle
   linarith [thincNVD_two_tenth_gt]
-
-/-- Solid-body rotation velocity field $(u, v) = (-\omega(y - y_0), \omega(x - x_0))$ for the 2D
-Zalesak slotted-disk rotation test. -/
-def zalesakVelocity (ω x₀ y₀ : ℝ) (p : ℝ × ℝ) : ℝ × ℝ :=
-  (-ω * (p.2 - y₀), ω * (p.1 - x₀))
-
-theorem zalesakVelocity_def (ω x₀ y₀ : ℝ) (p : ℝ × ℝ) :
-    zalesakVelocity ω x₀ y₀ p = (-ω * (p.2 - y₀), ω * (p.1 - x₀)) := rfl
-
-/-- Exact divergence-free property $\partial_x u + \partial_y v = 0$ of `zalesakVelocity`. -/
-theorem zalesakVelocity_div_free (ω x₀ y₀ x y : ℝ) :
-    deriv (fun x' ↦ (zalesakVelocity ω x₀ y₀ (x', y)).1) x +
-      deriv (fun y' ↦ (zalesakVelocity ω x₀ y₀ (x, y')).2) y = 0 := by
-  simp [zalesakVelocity_def]
-
-/-- Initial indicator profile of Zalesak's slotted disk centered at `(x₀, y₀)` of radius `R` with
-vertical slot of half-width `slotHalfWidth` extending up to `slotTop`. -/
-noncomputable def zalesakSlottedDisk (x₀ y₀ R slotHalfWidth slotTop : ℝ) (p : ℝ × ℝ) : ℝ :=
-  if (p.1 - x₀) ^ 2 + (p.2 - y₀) ^ 2 ≤ R ^ 2 ∧
-      ¬ (|p.1 - x₀| ≤ slotHalfWidth ∧ p.2 ≤ slotTop) then
-    1
-  else 0
-
-theorem zalesakSlottedDisk_def (x₀ y₀ R slotHalfWidth slotTop : ℝ) (p : ℝ × ℝ) :
-    zalesakSlottedDisk x₀ y₀ R slotHalfWidth slotTop p =
-      if (p.1 - x₀) ^ 2 + (p.2 - y₀) ^ 2 ≤ R ^ 2 ∧
-          ¬ (|p.1 - x₀| ≤ slotHalfWidth ∧ p.2 ≤ slotTop) then
-        1
-      else 0 := rfl
-
-/-- Zalesak's slotted-disk initial indicator takes values in `[0, 1]` everywhere. -/
-theorem zalesakSlottedDisk_mem_Icc (x₀ y₀ R slotHalfWidth slotTop : ℝ) (p : ℝ × ℝ) :
-    zalesakSlottedDisk x₀ y₀ R slotHalfWidth slotTop p ∈ Set.Icc (0 : ℝ) 1 := by
-  rw [zalesakSlottedDisk_def]
-  split_ifs <;> norm_num
-
-/-- Dimensionally split 2D finite-volume advection step (`x`-sweep at Courant number `cx` with
-reconstruction `Rx`, followed by `y`-sweep at Courant number `cy` with reconstruction `Ry`). -/
-def advectionStep2DSplit (cx cy : ℝ) (Rx Ry : (ℤ → ℝ) → ℤ → ℝ)
-    (φ : ℤ × ℤ → ℝ) (p : ℤ × ℤ) : ℝ :=
-  advectionSchemeStep cy Ry (fun j ↦ advectionSchemeStep cx Rx (fun i ↦ φ (i, j)) p.1) p.2
-
-theorem advectionStep2DSplit_def (cx cy : ℝ) (Rx Ry : (ℤ → ℝ) → ℤ → ℝ)
-    (φ : ℤ × ℤ → ℝ) (p : ℤ × ℤ) :
-    advectionStep2DSplit cx cy Rx Ry φ p =
-      advectionSchemeStep cy Ry (fun j ↦ advectionSchemeStep cx Rx (fun i ↦ φ (i, j)) p.1) p.2 :=
-  rfl
-
-/-- Directional `x`-sweep boundedness preservation for `newThincRecon 2` at Courant number
-`cx = 2 / 5`: along any row `j` containing a perfect isolated discontinuity at `i₀`, the `x`-sweep
-satisfies `SatisfiesConvectionBoundedness` and keeps every cell in `[φ (i₀ - 1, j), φ (i₀ + 1, j)]`.
--/
-theorem advectionStep2DSplit_xSweep_bounded {φ : ℤ × ℤ → ℝ} {i₀ j : ℤ}
-    (hφ : IsPerfectIsolatedDiscontinuity (fun i ↦ φ (i, j)) i₀) :
-    SatisfiesConvectionBoundedness (fun i ↦ φ (i, j))
-      (fun i ↦ advectionSchemeStep (2 / 5) (newThincRecon 2) (fun k ↦ φ (k, j)) i) i₀ :=
-  newThinc_satisfiesConvectionBoundedness (by norm_num) (by norm_num) le_rfl hφ
-
-/-- Directional `y`-sweep boundedness preservation for `advectionStep2DSplit` with `Ry =
-newThincRecon 2` at Courant number `cy = 2 / 5`: whenever the intermediate `x`-sweep column `i₀`
-has a perfect isolated discontinuity at `j₀`, the full 2D split update satisfies
-`SatisfiesConvectionBoundedness` along column `i₀`. -/
-theorem advectionStep2DSplit_ySweep_bounded (cx : ℝ) (Rx : (ℤ → ℝ) → ℤ → ℝ)
-    {φ : ℤ × ℤ → ℝ} {i₀ j₀ : ℤ}
-    (hX : IsPerfectIsolatedDiscontinuity
-      (fun j ↦ advectionSchemeStep cx Rx (fun i ↦ φ (i, j)) i₀) j₀) :
-    SatisfiesConvectionBoundedness
-      (fun j ↦ advectionSchemeStep cx Rx (fun i ↦ φ (i, j)) i₀)
-      (fun j ↦ advectionStep2DSplit cx (2 / 5) Rx (newThincRecon 2) φ (i₀, j)) j₀ := by
-  have hEq : (fun j ↦ advectionStep2DSplit cx (2 / 5) Rx (newThincRecon 2) φ (i₀, j)) =
-      advectionSchemeStep (2 / 5) (newThincRecon 2)
-        (fun j ↦ advectionSchemeStep cx Rx (fun i ↦ φ (i, j)) i₀) := rfl
-  rw [hEq]
-  exact newThinc_satisfiesConvectionBoundedness (by norm_num) (by norm_num) le_rfl hX
-
-/-- Full 2D split directional boundedness and global range preservation for `newThincRecon 2` at
-`cx = 2 / 5` and `cy = 2 / 5`: if every row `j` has an isolated discontinuity at `i₀` within
-`[m, M]` and column `i₀` of the `x`-sweep has an isolated discontinuity at `j₀`, then both sweeps
-satisfy `SatisfiesConvectionBoundedness` and every updated cell `(i₀, j)` stays in `[m, M]`. -/
-theorem advectionStep2DSplit_newThinc_bounded {φ : ℤ × ℤ → ℝ} {i₀ j₀ : ℤ} {m M : ℝ}
-    (hx : ∀ j, IsPerfectIsolatedDiscontinuity (fun i ↦ φ (i, j)) i₀)
-    (hbounds : ∀ j, φ (i₀ - 1, j) ∈ Set.Icc m M ∧ φ (i₀ + 1, j) ∈ Set.Icc m M)
-    (hy : IsPerfectIsolatedDiscontinuity
-      (fun j ↦ advectionSchemeStep (2 / 5) (newThincRecon 2) (fun i ↦ φ (i, j)) i₀) j₀) :
-    (∀ j, SatisfiesConvectionBoundedness (fun i ↦ φ (i, j))
-      (fun i ↦ advectionSchemeStep (2 / 5) (newThincRecon 2) (fun k ↦ φ (k, j)) i) i₀) ∧
-      SatisfiesConvectionBoundedness
-        (fun j ↦ advectionSchemeStep (2 / 5) (newThincRecon 2) (fun i ↦ φ (i, j)) i₀)
-        (fun j ↦ advectionStep2DSplit (2 / 5) (2 / 5)
-          (newThincRecon 2) (newThincRecon 2) φ (i₀, j)) j₀ ∧
-      (∀ j, advectionStep2DSplit (2 / 5) (2 / 5)
-        (newThincRecon 2) (newThincRecon 2) φ (i₀, j) ∈ Set.Icc m M) := by
-  have hx_cb : ∀ j, SatisfiesConvectionBoundedness (fun i ↦ φ (i, j))
-      (fun i ↦ advectionSchemeStep (2 / 5) (newThincRecon 2) (fun k ↦ φ (k, j)) i) i₀ :=
-    fun j ↦ advectionStep2DSplit_xSweep_bounded (hx j)
-  have hy_cb := advectionStep2DSplit_ySweep_bounded (2 / 5) (newThincRecon 2) hy
-  refine ⟨hx_cb, hy_cb, fun j ↦ ?_⟩
-  have h_no := hy_cb.no_overshoot_undershoot hy j
-  have h_jm1 := (hx_cb (j₀ - 1)).no_overshoot_undershoot (hx (j₀ - 1)) i₀
-  have h_jp1 := (hx_cb (j₀ + 1)).no_overshoot_undershoot (hx (j₀ + 1)) i₀
-  exact ⟨(hbounds (j₀ - 1)).1.1.trans (h_jm1.1.trans h_no.1),
-    h_no.2.trans (h_jp1.2.trans (hbounds (j₀ + 1)).2.2)⟩
-
-/-- Concrete 2D split comparison at `cx = 2 / 5, cy = 2 / 5` and $\beta = 2.0$ on a 2D isolated
-step profile taking values in `[0, 1]`: `newThincRecon 2` preserves `[0, 1]` everywhere and
-directional convection boundedness on every row, while `thincRecon 2` produces a strict negative
-undershoot at `(0, 0)`. -/
-theorem advectionStep2DSplit_thinc_undershoot :
-    let φ : ℤ × ℤ → ℝ := fun p ↦ isolatedDiscontinuityProfile 0 (1 / 10) 1 0 p.1
-    (∀ p, φ p ∈ Set.Icc (0 : ℝ) 1) ∧
-      (∀ p, advectionStep2DSplit (2 / 5) (2 / 5)
-        (newThincRecon 2) (newThincRecon 2) φ p ∈ Set.Icc (0 : ℝ) 1) ∧
-      advectionStep2DSplit (2 / 5) (2 / 5) (thincRecon 2) (thincRecon 2) φ (0, 0) < 0 := by
-  intro φ
-  have hφ_row : ∀ j, IsPerfectIsolatedDiscontinuity (fun i ↦ φ (i, j)) 0 :=
-    fun _ ↦ isPerfectIsolatedDiscontinuity_isolatedDiscontinuityProfile
-      (by norm_num) (by norm_num) 0
-  refine ⟨fun p ↦ ?_, fun p ↦ ?_, ?_⟩
-  · exact (hφ_row p.2).mem_Icc p.1
-  · have hX_const : ∀ i j,
-        advectionSchemeStep (2 / 5) (newThincRecon 2) (fun k ↦ φ (k, j)) i =
-        advectionSchemeStep (2 / 5) (newThincRecon 2)
-          (isolatedDiscontinuityProfile 0 (1 / 10) 1 0) i := fun _ _ ↦ rfl
-    have hy_step : advectionStep2DSplit (2 / 5) (2 / 5)
-        (newThincRecon 2) (newThincRecon 2) φ p =
-        advectionSchemeStep (2 / 5) (newThincRecon 2)
-          (isolatedDiscontinuityProfile 0 (1 / 10) 1 0) p.1 := by
-      rw [advectionStep2DSplit_def]
-      simp only [hX_const]
-      rw [advectionSchemeStep_def, advectionStep_def,
-        isConstantConsistent_newThincRecon 2 _ p.2,
-        isConstantConsistent_newThincRecon 2 _ (p.2 - 1), sub_self, mul_zero, sub_zero]
-    rw [hy_step]
-    have hcb := advectionStep2DSplit_xSweep_bounded (hφ_row p.2)
-    have hno := hcb.no_overshoot_undershoot (hφ_row p.2) p.1
-    simpa [φ] using hno
-  · have hX_const : ∀ j,
-        advectionSchemeStep (2 / 5) (thincRecon 2) (fun i ↦ φ (i, j)) 0 =
-        advectionSchemeStep (2 / 5) (thincRecon 2)
-          (isolatedDiscontinuityProfile 0 (1 / 10) 1 0) 0 := fun _ ↦ rfl
-    have hy_step : advectionStep2DSplit (2 / 5) (2 / 5) (thincRecon 2) (thincRecon 2) φ (0, 0) =
-        advectionSchemeStep (2 / 5) (thincRecon 2)
-          (isolatedDiscontinuityProfile 0 (1 / 10) 1 0) 0 := by
-      rw [advectionStep2DSplit_def]
-      simp only [hX_const]
-      rw [advectionSchemeStep_def, advectionStep_def,
-        isConstantConsistent_thincRecon 2 _ (0 : ℤ),
-        isConstantConsistent_thincRecon 2 _ ((0 : ℤ) - 1), sub_self, mul_zero, sub_zero]
-    rw [hy_step]
-    have hgt : (1 / (2 / 5 : ℝ)) * (1 / 10) < thincNVD 2 (1 / 10) := by
-      linarith [thincNVD_two_tenth_gt]
-    exact (thinc_overshoot_of_nvd_gt (by norm_num) (by norm_num) hgt).2
 
 end BenchmarkTests
 

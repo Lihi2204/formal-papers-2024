@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: V. Druskin, S. Moskow, and M. Zaslavsky,
    "ROM inversion of monostatic data lifted to full MIMO", arXiv:2407.00822,
-   https://arxiv.org/abs/2407.00822v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2407.00822v3. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,7 +17,7 @@ public import Papers.arxiv_2407_00822.SisoInversion
 
 This module formalizes Section 5 ("Step 3: The MIMO LSL algorithm for completed data"), Section 6
 ("Step 4: loop for iterations"), and Algorithm 1 (`alg:romcompute`) of V. Druskin, S. Moskow, and
-M. Zaslavsky, *ROM inversion of monostatic data lifted to full MIMO* (`arXiv:2407.00822v1`),
+M. Zaslavsky, *ROM inversion of monostatic data lifted to full MIMO* (`arXiv:2407.00822v3`),
 together with a concrete 2D non-vacuity witness on $\Omega = (0, 1)^2 \subset \mathbb{R}^2$, in
 standard Lean axioms.
 

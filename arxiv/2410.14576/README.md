@@ -1,5 +1,7 @@
 # Formalization of *Idempotents of $\mathbb{Z}_n$* (`arXiv:2410.14576`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All line references below refer to the active compiled TeX source
@@ -124,7 +126,7 @@ alongside its amended statement.
 - **Title**: *Idempotents of $\mathbb{Z}_n$*
 - **Author(s)**: Suman Mondal, Dhiren Kumar Basnet
 - **Copyright**: Copyright © 2024 Suman Mondal, Dhiren Kumar Basnet (retained under CC BY 4.0).
-- **Source**: <https://arxiv.org/abs/2410.14576> (`arXiv:2410.14576`, arXiv math.NT, 2024; staged
+- **Source**: <https://arxiv.org/abs/2410.14576> (`arXiv:2410.14576v1`, arXiv math.NT, 2024; staged
   locally in the source archive with publication date 2024-10-18 and no explicit `vN`
   revision suffix in local source metadata).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`)

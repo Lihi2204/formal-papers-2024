@@ -69,7 +69,7 @@ permutations"* (`arXiv:2408.05984`), under standard Lean axioms:
   `example_uword_3_2`, `example_ucycle_3_2`
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2408_05984
 
@@ -117,7 +117,7 @@ abbrev MultiDimPerm (d n : ℕ) : Type := Fin (d - 1) → Equiv.Perm (Fin n)
 
 /-- The identity $d$-dimensional $n$-permutation $I_{d;n}$, whose $d - 1$ rows are all the
 identity permutation on `Fin n`. -/
-def MultiDimPerm.identity (d n : ℕ) : MultiDimPerm d n := fun _ ↦ 1
+@[expose] def MultiDimPerm.identity (d n : ℕ) : MultiDimPerm d n := fun _ ↦ 1
 
 lemma MultiDimPerm.identity_def (d n : ℕ) :
     MultiDimPerm.identity d n = fun _ ↦ 1 := rfl
@@ -172,7 +172,7 @@ abbrev WordMatrix (r m : ℕ) (α : Type*) : Type _ := Fin r → Fin m → α
 
 /-- A word matrix has distinct elements in each row if every row map `M j : Fin m → α` is
 injective. -/
-def WordMatrix.HasDistinctRows {r m : ℕ} {α : Type*} (M : WordMatrix r m α) : Prop :=
+@[expose] def WordMatrix.HasDistinctRows {r m : ℕ} {α : Type*} (M : WordMatrix r m α) : Prop :=
   ∀ j : Fin r, Function.Injective (M j)
 
 lemma WordMatrix.hasDistinctRows_def {r m : ℕ} {α : Type*} (M : WordMatrix r m α) :
@@ -184,7 +184,7 @@ theorem WordMatrix.hasDistinctRows_iff {r m : ℕ} {α : Type*} {M : WordMatrix 
 
 /-- Row-wise reduced form $\mathrm{red}(M)$ of an $r \times m$ word matrix $M$ over a linearly
 ordered alphabet, defined by applying Schensted's standardization `List.stdPerm` to each row. -/
-def WordMatrix.red {r m : ℕ} {α : Type*} [LinearOrder α] (M : WordMatrix r m α) :
+@[expose] def WordMatrix.red {r m : ℕ} {α : Type*} [LinearOrder α] (M : WordMatrix r m α) :
     Fin r → Equiv.Perm (Fin m) :=
   fun j ↦ (finCongr (List.length_ofFn (f := M j))).permCongr (List.ofFn (M j)).stdPerm
 
@@ -279,7 +279,8 @@ section WindowsUniversalCyclesAndLexOrder
 
 /-- Non-cyclic window of `m` consecutive columns starting at column `k` in an $r \times L$ word
 matrix `M`. -/
-def WordMatrix.window {r L : ℕ} {α : Type*} (M : WordMatrix r L α) (k m : ℕ) (hk : k + m ≤ L) :
+@[expose] def WordMatrix.window {r L : ℕ} {α : Type*} (M : WordMatrix r L α) (k m : ℕ)
+    (hk : k + m ≤ L) :
     WordMatrix r m α :=
   fun j i ↦ M j ⟨k + i.1, by omega⟩
 
@@ -294,7 +295,7 @@ theorem WordMatrix.window_apply {r L : ℕ} {α : Type*} (M : WordMatrix r L α)
 
 /-- Cyclic window of `m` consecutive columns starting at column `k` (wrapping modulo `L`) in an
 $r \times L$ word matrix `M` with `0 < L`. -/
-def WordMatrix.cyclicWindow {r L : ℕ} {α : Type*} (M : WordMatrix r L α) (k m : ℕ)
+@[expose] def WordMatrix.cyclicWindow {r L : ℕ} {α : Type*} (M : WordMatrix r L α) (k m : ℕ)
     (hL : 0 < L) :
     WordMatrix r m α :=
   fun j i ↦ M j ⟨(k + i.1) % L, Nat.mod_lt _ hL⟩
@@ -319,36 +320,55 @@ theorem WordMatrix.cyclicWindow_eq_window {r L : ℕ} {α : Type*} (M : WordMatr
   exact Nat.mod_eq_of_lt (by omega)
 
 /-- **Definition 2.1 (Universal word / u-word for $d$-dimensional $n$-permutations)**: a
-$(d - 1) \times L$ matrix $U'_{d;n}$ with distinct elements in each row and length
-$L = (n!)^{d - 1} + n - 1$ such that the non-cyclic windows of $n$ consecutive columns induce a
-bijection from $\{0, \dots, (n!)^{d - 1} - 1\}$ onto `MultiDimPerm d n` under row-wise reduced
-form. -/
-def IsMultiDimPermUniversalWord (d n : ℕ) {L : ℕ} (U : WordMatrix (d - 1) L ℕ) : Prop :=
+$(d - 1) \times L$ matrix $U'_{d;n}$ of length $L = (n!)^{d - 1} + n - 1$ such that every
+non-cyclic window of $n$ consecutive columns has distinct elements in each row and its row-wise
+reduced form induces a bijection from $\{0, \dots, (n!)^{d - 1} - 1\}$ onto
+`MultiDimPerm d n`. -/
+@[expose] def IsMultiDimPermUniversalWord (d n : ℕ) {L : ℕ} (U : WordMatrix (d - 1) L ℕ) :
+    Prop :=
   ∃ hL : L = (n.factorial) ^ (d - 1) + n - 1,
-    U.HasDistinctRows ∧
+    (∀ k : Fin ((n.factorial) ^ (d - 1)),
+      (U.window k.1 n
+        (by
+          have := Nat.one_le_pow (d - 1) n.factorial (Nat.factorial_pos n)
+          omega)).HasDistinctRows) ∧
     Function.Bijective
       (fun k : Fin ((n.factorial) ^ (d - 1)) ↦
         (U.window k.1 n
-          (by have := Nat.one_le_pow (d - 1) n.factorial (Nat.factorial_pos n); omega)).red)
+          (by
+            have := Nat.one_le_pow (d - 1) n.factorial (Nat.factorial_pos n)
+            omega)).red)
 
-@[simp, grind =]
+@[grind =]
 theorem isMultiDimPermUniversalWord_iff {d n L : ℕ} {U : WordMatrix (d - 1) L ℕ} :
     IsMultiDimPermUniversalWord d n U ↔
       ∃ hL : L = (n.factorial) ^ (d - 1) + n - 1,
-        U.HasDistinctRows ∧
+        (∀ k : Fin ((n.factorial) ^ (d - 1)),
+          (U.window k.1 n
+            (by
+              have := Nat.one_le_pow (d - 1) n.factorial (Nat.factorial_pos n)
+              omega)).HasDistinctRows) ∧
         Function.Bijective
           (fun k : Fin ((n.factorial) ^ (d - 1)) ↦
             (U.window k.1 n
-              (by have := Nat.one_le_pow (d - 1) n.factorial (Nat.factorial_pos n); omega)).red) :=
+              (by
+                have := Nat.one_le_pow (d - 1) n.factorial (Nat.factorial_pos n)
+                omega)).red) :=
   .rfl
 
 theorem IsMultiDimPermUniversalWord.length_eq {d n L : ℕ} {U : WordMatrix (d - 1) L ℕ}
     (hU : IsMultiDimPermUniversalWord d n U) :
     L = (n.factorial) ^ (d - 1) + n - 1 := hU.1
 
-theorem IsMultiDimPermUniversalWord.hasDistinctRows {d n L : ℕ} {U : WordMatrix (d - 1) L ℕ}
-    (hU : IsMultiDimPermUniversalWord d n U) :
-    U.HasDistinctRows := hU.2.1
+theorem IsMultiDimPermUniversalWord.hasDistinctRows {d n L : ℕ}
+    {U : WordMatrix (d - 1) L ℕ} (hU : IsMultiDimPermUniversalWord d n U)
+    (k : Fin ((n.factorial) ^ (d - 1))) :
+    (U.window k.1 n
+      (by
+        have := hU.1
+        have := Nat.one_le_pow (d - 1) n.factorial (Nat.factorial_pos n)
+        omega)).HasDistinctRows :=
+  hU.2.1 k
 
 theorem IsMultiDimPermUniversalWord.exists_unique_window {d n L : ℕ} {U : WordMatrix (d - 1) L ℕ}
     (hU : IsMultiDimPermUniversalWord d n U) (P : MultiDimPerm d n) :
@@ -361,21 +381,27 @@ theorem IsMultiDimPermUniversalWord.exists_unique_window {d n L : ℕ} {U : Word
   hU.2.2.existsUnique P
 
 /-- **Definition 2.2 (Universal cycle / u-cycle for $d$-dimensional $n$-permutations)**: a
-$(d - 1) \times L$ matrix $U_{d;n}$ with distinct elements in each row and length
-$L = (n!)^{d - 1}$ such that the cyclic windows of $n$ consecutive columns induce a bijection
-from $\{0, \dots, (n!)^{d - 1} - 1\}$ onto `MultiDimPerm d n` under row-wise reduced form. -/
-def IsMultiDimPermUniversalCycle (d n : ℕ) {L : ℕ} (U : WordMatrix (d - 1) L ℕ) : Prop :=
+$(d - 1) \times L$ matrix $U_{d;n}$ of length $L = (n!)^{d - 1}$ such that every cyclic window
+of $n$ consecutive columns has distinct elements in each row and its row-wise reduced form
+induces a bijection from $\{0, \dots, (n!)^{d - 1} - 1\}$ onto `MultiDimPerm d n`. -/
+@[expose] def IsMultiDimPermUniversalCycle (d n : ℕ) {L : ℕ} (U : WordMatrix (d - 1) L ℕ) :
+    Prop :=
   ∃ hL : L = (n.factorial) ^ (d - 1),
-    U.HasDistinctRows ∧
+    (∀ k : Fin ((n.factorial) ^ (d - 1)),
+      (U.cyclicWindow k.1 n
+        (by have := Nat.factorial_pos n; exact hL ▸ Nat.pow_pos this)).HasDistinctRows) ∧
     Function.Bijective
       (fun k : Fin ((n.factorial) ^ (d - 1)) ↦
-        (U.cyclicWindow k.1 n (by have := Nat.factorial_pos n; exact hL ▸ Nat.pow_pos this)).red)
+        (U.cyclicWindow k.1 n
+          (by have := Nat.factorial_pos n; exact hL ▸ Nat.pow_pos this)).red)
 
-@[simp, grind =]
+@[grind =]
 theorem isMultiDimPermUniversalCycle_iff {d n L : ℕ} {U : WordMatrix (d - 1) L ℕ} :
     IsMultiDimPermUniversalCycle d n U ↔
       ∃ hL : L = (n.factorial) ^ (d - 1),
-        U.HasDistinctRows ∧
+        (∀ k : Fin ((n.factorial) ^ (d - 1)),
+          (U.cyclicWindow k.1 n
+            (by have := Nat.factorial_pos n; exact hL ▸ Nat.pow_pos this)).HasDistinctRows) ∧
         Function.Bijective
           (fun k : Fin ((n.factorial) ^ (d - 1)) ↦
             (U.cyclicWindow k.1 n
@@ -386,9 +412,15 @@ theorem IsMultiDimPermUniversalCycle.length_eq {d n L : ℕ} {U : WordMatrix (d 
     (hU : IsMultiDimPermUniversalCycle d n U) :
     L = (n.factorial) ^ (d - 1) := hU.1
 
-theorem IsMultiDimPermUniversalCycle.hasDistinctRows {d n L : ℕ} {U : WordMatrix (d - 1) L ℕ}
-    (hU : IsMultiDimPermUniversalCycle d n U) :
-    U.HasDistinctRows := hU.2.1
+theorem IsMultiDimPermUniversalCycle.hasDistinctRows {d n L : ℕ}
+    {U : WordMatrix (d - 1) L ℕ} (hU : IsMultiDimPermUniversalCycle d n U)
+    (k : Fin ((n.factorial) ^ (d - 1))) :
+    (U.cyclicWindow k.1 n
+      (by
+        have hL := hU.1
+        have hpos := Nat.factorial_pos n
+        exact hL ▸ Nat.pow_pos hpos)).HasDistinctRows :=
+  hU.2.1 k
 
 theorem IsMultiDimPermUniversalCycle.exists_unique_cyclicWindow {d n L : ℕ}
     {U : WordMatrix (d - 1) L ℕ} (hU : IsMultiDimPermUniversalCycle d n U)
@@ -401,14 +433,13 @@ theorem IsMultiDimPermUniversalCycle.exists_unique_cyclicWindow {d n L : ℕ}
           exact hL ▸ Nat.pow_pos hpos)).red = P :=
   hU.2.2.existsUnique P
 
-/-- If `U` has length $N = (n!)^{d - 1}$ and distinct rows, and every cyclic $n$-window of `U` is
-row-wise strictly order-isomorphic to the corresponding non-cyclic $n$-window of a u-word `U'`,
-then `U` is a u-cycle for $d$-dimensional $n$-permutations. -/
+/-- If `U` has length $N = (n!)^{d - 1}$ and every cyclic $n$-window of `U` is row-wise strictly
+order-isomorphic to the corresponding non-cyclic $n$-window of a u-word `U'`, then `U` is a
+u-cycle for $d$-dimensional $n$-permutations. -/
 theorem IsMultiDimPermUniversalCycle.of_orderIso_uWord {d n L L' : ℕ}
     {U : WordMatrix (d - 1) L ℕ} {U' : WordMatrix (d - 1) L' ℕ}
     (hU' : IsMultiDimPermUniversalWord d n U')
     (hL : L = (n.factorial) ^ (d - 1))
-    (hdist : U.HasDistinctRows)
     (hiso : ∀ (k : Fin ((n.factorial) ^ (d - 1))) (j : Fin (d - 1)) (i₁ i₂ : Fin n),
       U.cyclicWindow k.1 n (by have := Nat.factorial_pos n; exact hL ▸ Nat.pow_pos this) j i₁ <
         U.cyclicWindow k.1 n (by have := Nat.factorial_pos n; exact hL ▸ Nat.pow_pos this) j i₂ ↔
@@ -423,10 +454,39 @@ theorem IsMultiDimPermUniversalCycle.of_orderIso_uWord {d n L L' : ℕ}
             have := Nat.one_le_pow (d - 1) n.factorial (Nat.factorial_pos n)
             omega) j i₂) :
     IsMultiDimPermUniversalCycle d n U := by
+  have hL_pos : 0 < L := by
+    have := Nat.factorial_pos n
+    exact hL ▸ Nat.pow_pos this
+  have hdist : ∀ k : Fin ((n.factorial) ^ (d - 1)),
+      (U.cyclicWindow k.1 n hL_pos).HasDistinctRows := by
+    intro k j i₁ i₂ heq
+    have hnot1 : ¬ U'.window k.1 n
+        (by
+          have := hU'.1
+          have := Nat.one_le_pow (d - 1) n.factorial (Nat.factorial_pos n)
+          omega) j i₁ <
+        U'.window k.1 n
+          (by
+            have := hU'.1
+            have := Nat.one_le_pow (d - 1) n.factorial (Nat.factorial_pos n)
+            omega) j i₂ :=
+      (hiso k j i₁ i₂).not.mp (by rw [heq]; exact lt_irrefl _)
+    have hnot2 : ¬ U'.window k.1 n
+        (by
+          have := hU'.1
+          have := Nat.one_le_pow (d - 1) n.factorial (Nat.factorial_pos n)
+          omega) j i₂ <
+        U'.window k.1 n
+          (by
+            have := hU'.1
+            have := Nat.one_le_pow (d - 1) n.factorial (Nat.factorial_pos n)
+            omega) j i₁ :=
+      (hiso k j i₂ i₁).not.mp (by rw [heq]; exact lt_irrefl _)
+    exact hU'.2.1 k j (le_antisymm (not_lt.mp hnot2) (not_lt.mp hnot1))
   refine ⟨hL, hdist, ?_⟩
   have hfun :
       (fun k : Fin ((n.factorial) ^ (d - 1)) ↦
-        (U.cyclicWindow k.1 n (by have := Nat.factorial_pos n; exact hL ▸ Nat.pow_pos this)).red) =
+        (U.cyclicWindow k.1 n hL_pos).red) =
       (fun k : Fin ((n.factorial) ^ (d - 1)) ↦
         (U'.window k.1 n
           (by
@@ -440,7 +500,7 @@ theorem IsMultiDimPermUniversalCycle.of_orderIso_uWord {d n L L' : ℕ}
 
 /-- **Lexicographic column comparison** (Section 2): for two columns $u, v \in \alpha^r$,
 $u <_{\mathrm{lex}} v$ if at the first coordinate $j$ where $u$ and $v$ differ, $u_j < v_j$. -/
-def colLexLt {r : ℕ} {α : Type*} [LT α] (u v : Fin r → α) : Prop :=
+@[expose] def colLexLt {r : ℕ} {α : Type*} [LT α] (u v : Fin r → α) : Prop :=
   ∃ j : Fin r, (∀ i : Fin r, i < j → u i = v i) ∧ u j < v j
 
 lemma colLexLt_def {r : ℕ} {α : Type*} [LT α] (u v : Fin r → α) :
@@ -546,12 +606,12 @@ section PaperExamples
 
 /-- The $2 \times 5$ universal word $U'_{3,2}$ for $3$-dimensional $2$-permutations from
 Section 2 of the paper. -/
-def exampleUWord32 : WordMatrix 2 5 ℕ :=
+@[expose] def exampleUWord32 : WordMatrix 2 5 ℕ :=
   ![![5, 4, 1, 2, 3], ![5, 1, 4, 2, 3]]
 
 /-- The $2 \times 4$ universal cycle $U_{3,2}$ for $3$-dimensional $2$-permutations from
 Section 2 of the paper. -/
-def exampleUCycle32 : WordMatrix 2 4 ℕ :=
+@[expose] def exampleUCycle32 : WordMatrix 2 4 ℕ :=
   ![![4, 3, 1, 2], ![4, 1, 3, 2]]
 
 private lemma perm_fin2_eq_ite (σ : Equiv.Perm (Fin 2)) :
@@ -578,10 +638,6 @@ private lemma exampleUWord32_hasDistinctRows : exampleUWord32.HasDistinctRows :=
   intro j i₁ i₂ h
   fin_cases j <;> fin_cases i₁ <;> fin_cases i₂ <;> simp_all [exampleUWord32]
 
-private lemma exampleUCycle32_hasDistinctRows : exampleUCycle32.HasDistinctRows := by
-  intro j i₁ i₂ h
-  fin_cases j <;> fin_cases i₁ <;> fin_cases i₂ <;> simp_all [exampleUCycle32]
-
 private lemma exampleUWord32_window_red (k : Fin 4) :
     (exampleUWord32.window k.1 2 (by omega)).red =
       ![if exampleUWord32 0 ⟨k.1, by omega⟩ < exampleUWord32 0 ⟨k.1 + 1, by omega⟩
@@ -595,7 +651,9 @@ private lemma exampleUWord32_window_red (k : Fin 4) :
 /-- Verification of the explicit $3$-dimensional $2$-permutation universal word $U'_{3,2}$ from
 Section 2 of the paper. -/
 theorem example_uword_3_2 : IsMultiDimPermUniversalWord 3 2 exampleUWord32 := by
-  refine ⟨rfl, exampleUWord32_hasDistinctRows, ?_, ?_⟩
+  refine ⟨rfl, fun k j i₁ i₂ h ↦ ?_, ?_, ?_⟩
+  · have hrow := exampleUWord32_hasDistinctRows j h
+    exact Fin.ext (by simpa [Fin.ext_iff] using hrow)
   · intro k₁ k₂ h
     have h0 := congrArg (fun σ : Equiv.Perm (Fin 2) ↦ σ 0) (congrFun h 0)
     have h1 := congrArg (fun σ : Equiv.Perm (Fin 2) ↦ σ 0) (congrFun h 1)
@@ -632,8 +690,7 @@ theorem example_uword_3_2 : IsMultiDimPermUniversalWord 3 2 exampleUWord32 := by
 Section 2 of the paper, deduced from `example_uword_3_2` via order-isomorphism of cyclic $2$-windows
 with the linear $2$-windows of $U'_{3,2}$. -/
 theorem example_ucycle_3_2 : IsMultiDimPermUniversalCycle 3 2 exampleUCycle32 := by
-  refine IsMultiDimPermUniversalCycle.of_orderIso_uWord example_uword_3_2 rfl
-    exampleUCycle32_hasDistinctRows ?_
+  refine IsMultiDimPermUniversalCycle.of_orderIso_uWord example_uword_3_2 rfl ?_
   intro k j i₁ i₂
   fin_cases k <;> fin_cases j <;> fin_cases i₁ <;> fin_cases i₂ <;>
     simp [exampleUCycle32, exampleUWord32]

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ryu Sasaki, "Towards verifications of
-   Krylov complexity", arXiv:2403.06391 (v1), https://arxiv.org/abs/2403.06391v1, DOI:
+   Krylov complexity", arXiv:2403.06391 (v2), https://arxiv.org/abs/2403.06391v2, DOI:
    https://doi.org/10.1093/ptep/ptae073. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,7 +19,7 @@ import TauCeti.Analysis.Normed.Algebra.MatrixExponential
 # Double-Commutator Closure and Exact Heisenberg Operator Solution
 
 Formalizes Section 4 of Ryu Sasaki, *Towards verifications of Krylov
-complexity* (`arXiv:2403.06391v1`): algebraic closure of iterated Liouville commutators under the
+complexity* (`arXiv:2403.06391v2`): algebraic closure of iterated Liouville commutators under the
 double-commutator relation (`\eqref{twocom}`, `\eqref{ABCini}`, `\eqref{Lmcom}`), closed-form
 polynomial formulas (`\eqref{amf}`--`\eqref{cmf}`), spectral functional calculus, the exact
 Heisenberg operator solution (`\eqref{quantsol}`), and the diagonal expectation identity
@@ -40,7 +40,7 @@ Heisenberg operator solution (`\eqref{quantsol}`), and the diagonal expectation 
 ## Source correspondence
 
 - `main.tex` `\label{sec:Heisen}` (`main.tex:554-708`), equations `\eqref{twocom}`--`\eqref{netn}`
-  (`arXiv:2403.06391v1`).
+  (`arXiv:2403.06391v2`).
 
 ## Formalization Notes
 

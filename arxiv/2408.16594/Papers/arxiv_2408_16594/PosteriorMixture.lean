@@ -25,7 +25,7 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 # General and Gaussian Posterior Mixtures
 
 This module formalizes Sections 2.1–2.2, Examples 1–3, Propositions 1–3, and Appendix A.1–A.3
-of Flock, Dong, Uribe, and Zahm (`arXiv:2408.16594v7`) under standard Lean axioms:
+of Flock, Dong, Uribe, and Zahm (`arXiv:2408.16594v1`) under standard Lean axioms:
 
 1. **General posterior mixture (`Section 2.1`, `Appendix A.1`)**: `mixtureDensity`
    (`Definition 1`), `CondIndepDataMixing` (`Assumption 1`), `jointDensity_eq_prod`,

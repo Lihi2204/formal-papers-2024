@@ -1,5 +1,7 @@
 # Barr-coexactness for metric compact Hausdorff spaces (`arxiv-2408.07039`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Marco Abbadini and Dirk Hofmann, *Barr-coexactness for metric
 compact Hausdorff spaces* (`arXiv:2408.07039`, DOI `10.70930/tac/9suljz7r`), proved entirely under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
@@ -47,7 +49,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - **Title**: *Barr-coexactness for metric compact Hausdorff spaces*
 - **Author(s)**: Marco Abbadini, Dirk Hofmann
 - **Copyright**: Copyright © 2025 Marco Abbadini, Dirk Hofmann (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2408.07039 (`arXiv:2408.07039`); DOI: https://doi.org/10.70930/tac/9suljz7r; Theory and Applications of Categories (Rank #203)
+- **Source**: https://arxiv.org/abs/2408.07039 (`arXiv:2408.07039v3`); DOI: https://doi.org/10.70930/tac/9suljz7r; Theory and Applications of Categories (Rank #203)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

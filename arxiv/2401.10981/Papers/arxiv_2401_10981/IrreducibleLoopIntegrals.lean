@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antonio Padilla, Robert G. C. Smith,
-   "Smoothed asymptotics: from number theory to QFT", arXiv:2401.10981 (v1),
+   "Smoothed asymptotics: from number theory to QFT", arXiv:2401.10981 (v2),
    https://arxiv.org/abs/2401.10981. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 /-!
 # Irreducible Loop Integrals and Asymptotic Expansions
 
-This module formalizes Sections 3.1 and 3.1.1 of Padilla and Smith (`arXiv:2401.10981v1`),
+This module formalizes Sections 3.1 and 3.1.1 of Padilla and Smith (`arXiv:2401.10981v2`),
 developing $\eta$-regularized one-fold irreducible loop integrals (ILIs) on 4D Euclidean momentum
 space, Wick rotation and rotational averaging for rank-2 and rank-4 tensor ILIs, partial-fraction
 reductions, 4D spherical reduction, and large-cutoff asymptotics ($\Lambda \to \infty$) for
@@ -48,17 +48,16 @@ axioms.
 - `integral_euclid_mul_mul_radial`, `integral_euclid_mul4_radial`: 4D Euclidean rotational
   averaging identities via coordinate sign-flips, permutations, and $45^\circ$ rotations.
 - `tensorILI2_eq_radial_4d`, `tensorILI4_eq_radial_4d`, `tensorILI2_eq_scalarILI`,
-  `tensorILI4_eq_scalarILI`: rotational reductions (`\eqref{JLIs2}`–`\eqref{JLIs3}`) and
-  partial-fraction decompositions (`\eqref{decomp1}`–`\eqref{decomp2}`).
+  `tensorILI4_eq_scalarILI`: rotational reductions (Eq. (47)–Eq. (48)) and
+  partial-fraction decompositions (Eq. (49)–Eq. (50)).
 - `scalarILI_eq_radial`, `scalarILI_tendsto_of_pos`, `scalarILI_zero_isLittleO`,
   `scalarILI_neg_one_isLittleO`, `scalarILI_neg_add_two`: 4D spherical integral reduction and
-  large-cutoff asymptotic expansions (`\eqref{ascon}`–`\eqref{asn}`).
+  large-cutoff asymptotic expansions (Eq. (52)–Eq. (55)).
 
 ## Source correspondence
 
-- `QFT1PRDv1revised.tex` (`arXiv:2401.10981v1`):
-  Section 3.1 (`\label{sec:eta}`, lines 378–397) and Section 3.1.1 (`\label{sec:ilis}`,
-  lines 399–450, equations `\eqref{ILIs1}`–`\eqref{gammanint}`).
+- `QFT1PRDv1revised.tex` (`arXiv:2401.10981v2`):
+  Section 3.1 (lines 378–397) and Section 3.1.1 (lines 399–450, Eqs. (41)–Eq. (56)).
 
 ## Formalization Notes
 
@@ -774,7 +773,7 @@ theorem wickTensorILI2_eq_ofReal (α : ℤ) {η : ℝ → ℝ} (hη : IsHalfLine
           ((∫ k : EuclideanSpace ℝ (Fin 4), ‖k‖ ^ 2 * F ‖k‖ : ℝ) : ℂ) := by push_cast; ring
     _ = _ := by rw [hwick]; simp only [F, mul_assoc]; push_cast; ring
 
-/-- Rotational reduction `\eqref{JLIs2}` for the rank-2 tensor ILI:
+/-- Rotational reduction Eq. (47) for the rank-2 tensor ILI:
 $J_{-2\alpha}^{\mu\nu}[\eta](M^2) = \frac{1}{4} g^{\mu\nu} \int \frac{d^4 k}{(2\pi)^4}
 \frac{k^2}{(k^2 + M^2)^{3 + \alpha}} \eta(|k|/\Lambda)$. -/
 theorem tensorILI2_eq_radial_4d (α : ℤ) {η : ℝ → ℝ} (hη : IsHalfLineSchwartz η)
@@ -822,7 +821,7 @@ theorem wickTensorILI4_eq_ofReal (α : ℤ) {η : ℝ → ℝ} (hη : IsHalfLine
           ((∫ k : EuclideanSpace ℝ (Fin 4), ‖k‖ ^ 4 * F ‖k‖ : ℝ) : ℂ) := by push_cast; ring
     _ = _ := by rw [hwick]; simp only [F, mul_assoc]; push_cast; ring
 
-/-- Rotational reduction `\eqref{JLIs3}` for the rank-4 tensor ILI:
+/-- Rotational reduction Eq. (48) for the rank-4 tensor ILI:
 $J_{-2\alpha}^{\mu\nu\rho\sigma}[\eta](M^2) = \frac{1}{4!} S^{\mu\nu\rho\sigma}
 \int \frac{d^4 k}{(2\pi)^4} \frac{k^4}{(k^2 + M^2)^{4 + \alpha}} \eta(|k|/\Lambda)$. -/
 theorem tensorILI4_eq_radial_4d (α : ℤ) {η : ℝ → ℝ} (hη : IsHalfLineSchwartz η)
@@ -833,7 +832,7 @@ theorem tensorILI4_eq_radial_4d (α : ℤ) {η : ℝ → ℝ} (hη : IsHalfLineS
           ‖k‖ ^ 4 * (‖k‖ ^ 2 + Msq) ^ (-(4 + α)) * η (‖k‖ / Λ) := by
   rw [tensorILI4_apply, wickTensorILI4_eq_ofReal α hη hΛ hM μ ν ρ σ, Complex.ofReal_re]
 
-/-- Partial-fraction decomposition `\eqref{decomp1}`:
+/-- Partial-fraction decomposition Eq. (49):
 $J_{-2\alpha}^{\mu\nu}[\eta](M^2) = \frac{1}{4} g^{\mu\nu}
 \left[J_{-2\alpha}[\eta](M^2) - M^2 J_{-2(\alpha+1)}[\eta](M^2)\right]$. -/
 theorem tensorILI2_eq_scalarILI (α : ℤ) {η : ℝ → ℝ} (hη : IsHalfLineSchwartz η)
@@ -855,7 +854,7 @@ theorem tensorILI2_eq_scalarILI (α : ℤ) {η : ℝ → ℝ} (hη : IsHalfLineS
     ((integrable_scalarILI_integrand hη hΛ hM (α + 1)).const_mul Msq), integral_const_mul]
   simp only [scalarILI_apply]; ring
 
-/-- Partial-fraction decomposition `\eqref{decomp2}`:
+/-- Partial-fraction decomposition Eq. (50):
 $J_{-2\alpha}^{\mu\nu\rho\sigma}[\eta](M^2) = \frac{1}{4!} S^{\mu\nu\rho\sigma}
 \left[J_{-2\alpha}[\eta](M^2) - 2 M^2 J_{-2(\alpha+1)}[\eta](M^2) +
 M^4 J_{-2(\alpha+2)}[\eta](M^2)\right]$. -/
@@ -918,7 +917,7 @@ private lemma radial_scalar_reduction {h : ℝ → ℝ} (hmeas : Measurable h)
     rw [zpow_neg]; field_simp; ring
   rw [hcomp, ← mul_assoc, hpi]
 
-/-- 4D spherical integral reduction (Eq. 75):
+/-- 4D spherical integral reduction (Eq. (51)):
 $J_{-2\alpha}[\eta](M^2) = \frac{1}{8\pi^2} \int_0^\infty
 \frac{r^3}{(r^2 + M^2)^{2 + \alpha}} \eta\left(\frac{r}{\Lambda}\right)\,dr$. -/
 theorem scalarILI_eq_radial (α : ℤ) {η : ℝ → ℝ} (hη : IsHalfLineSchwartz η)
@@ -1048,7 +1047,7 @@ private lemma integral_Ioi_rpow_denom {α : ℝ} (hα : 0 < α) {M : ℝ} (hM : 
   field_simp [hα.ne', (by linarith : 1 + α ≠ 0), hM.ne',
     (Real.rpow_pos_of_pos hM (2 * α)).ne']; ring
 
-/-- Large-cutoff convergence `\eqref{ascon}` for real exponent `α > 0`. -/
+/-- Large-cutoff convergence Eq. (52) for real exponent `α > 0`. -/
 theorem tendsto_radialILI_atTop_of_pos {α : ℝ} (hα : 0 < α) {η : ℝ → ℝ} (hη : IsRegulator η)
     {M : ℝ} (hM : 0 < M) :
     Tendsto
@@ -1064,7 +1063,7 @@ theorem tendsto_radialILI_atTop_of_pos {α : ℝ} (hα : 0 < α) {η : ℝ → �
   refine hlim.trans_eq ?_
   congr 1; rw [div_mul_div_comm, one_mul]; congr 1; ring
 
-/-- Convergent asymptotic limit `\eqref{ascon}` for $\alpha \ge 1$:
+/-- Convergent asymptotic limit Eq. (52) for $\alpha \ge 1$:
 $J_{-2\alpha}[\eta](M^2) \to
 \frac{1}{16\pi^2 \alpha(1+\alpha) M^{2\alpha}}$ as $\Lambda \to \infty$. -/
 theorem scalarILI_tendsto_of_pos {α : ℤ} (hα : 1 ≤ α) {η : ℝ → ℝ} (hη : IsRegulator η)
@@ -1299,7 +1298,7 @@ private lemma integral_Ioi_pow_mul_div (z : ℕ) (η : ℝ → ℝ) {Λ : ℝ} (
       zpow_neg, inv_zpow, inv_inv, zpow_natCast]
   rw [← heq, mellinMoment_scale z η (inv_pos.mpr hΛ), hpow]
 
-/-- Logarithmically divergent asymptotic expansion `\eqref{as0}` ($\alpha = 0$):
+/-- Logarithmically divergent asymptotic expansion Eq. (53) ($\alpha = 0$):
 $J_0[\eta](M^2) - \frac{1}{8\pi^2}\left(\ln(\Lambda/|M|) + \gamma[\eta] - \frac{1}{2}\right) = o(1)$
 as $\Lambda \to \infty$. -/
 theorem scalarILI_zero_isLittleO {η : ℝ → ℝ} (hη : IsRegulator η) {M : ℝ} (hM : M ≠ 0) :
@@ -1375,7 +1374,7 @@ theorem scalarILI_zero_isLittleO {η : ℝ → ℝ} (hη : IsRegulator η) {M : 
   rw [scalarILI_eq_radial 0 hη.isHalfLineSchwartz hΛ hM2, hsplit_eq, integral_sub hint1 hint2]
   ring
 
-/-- Quadratically divergent asymptotic expansion `\eqref{as2}` ($\alpha = -1$, $J_2$):
+/-- Quadratically divergent asymptotic expansion Eq. (54) ($\alpha = -1$, $J_2$):
 $J_2[\eta](M^2) - \frac{1}{8\pi^2}\left(\Lambda^2 C_1[\eta] -
 M^2(\ln(\Lambda/|M|) + \gamma[\eta])\right) = o(1)$ as $\Lambda \to \infty$. -/
 theorem scalarILI_neg_one_isLittleO {η : ℝ → ℝ} (hη : IsRegulator η) {M : ℝ} (hM : M ≠ 0) :
@@ -1403,7 +1402,7 @@ theorem scalarILI_neg_one_isLittleO {η : ℝ → ℝ} (hη : IsRegulator η) {M
     integral_sub hint1 hint2, integral_const_mul, hmellin]
   ring
 
-/-- Higher power-divergent asymptotic expansion `\eqref{asn}` for $\alpha = -(s + 2)$ (`s : ℕ`):
+/-- Higher power-divergent asymptotic expansion Eq. (55) for $\alpha = -(s + 2)$ (`s : ℕ`):
 for $\Lambda > 0$, $J_{2s+4}[\eta](M^2)$ equals the finite Mellin polynomial
 $\frac{1}{8\pi^2} \sum_{z=0}^s \binom{s}{z} C_{2z+3}[\eta] M^{2(s-z)} \Lambda^{2z+4}$. -/
 theorem scalarILI_neg_add_two (s : ℕ) {η : ℝ → ℝ} (hη : IsHalfLineSchwartz η)

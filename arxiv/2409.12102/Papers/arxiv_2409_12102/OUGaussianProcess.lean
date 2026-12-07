@@ -35,14 +35,14 @@ import TauCeti.Probability.Process.TimeMeasure
 /-!
 # Ornstein–Uhlenbeck Process Gaussianity (Theorem 3.3)
 
-This module formalizes Chapter 3, Section 3.1, Theorem 3.3 (`\label{thm: OU Process is Gaussian}`)
-of Vivek Kaushik, *Cyclicity Analysis of the Ornstein-Uhlenbeck Process* (`arXiv:2409.12102v1`):
+This module formalizes Chapter 3, Section 3.1, Theorem 3.3 of Vivek Kaushik, *Cyclicity Analysis of
+the Ornstein-Uhlenbeck Process* (`arXiv:2409.12102v1`):
 
 1. **Filtered multidimensional Brownian independence (`isIndepPreBrownian_of_filtered`)**:
    proves that any `IsFilteredIndepPreBrownian ℱ W P` family has jointly Gaussian space-time
    evaluations and zero cross-coordinate covariances, hence is an `IsIndepPreBrownian W P`
    family with mutually independent sample paths.
-2. **Theorem 3.3 (`\label{thm: OU Process is Gaussian}`)**:
+2. **Theorem 3.3**:
    decomposes `ouExplicitProcess` into its deterministic initial-condition part `ouDetPart` and
    its stochastic convolution part `ouStochPart`, proves both are Gaussian processes
    (`isGaussianProcess_ouDetPart`, `isGaussianProcess_ouStochPart`), proves their pathwise
@@ -59,8 +59,7 @@ of Vivek Kaushik, *Cyclicity Analysis of the Ornstein-Uhlenbeck Process* (`arXiv
 
 ## Source correspondence
 
-Corresponds to `Chapter3/ch3-ouprocess.tex` (`arXiv:2409.12102v1`,
-§3.1, Theorem 3.3 `\label{thm: OU Process is Gaussian}`).
+Corresponds to `Chapter3/ch3-ouprocess.tex` (`arXiv:2409.12102v1`, §3.1, Theorem 3.3).
 
 ## Formalization notes
 

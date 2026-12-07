@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrea De Domenico, Ali Farjami, Krishna
    Manoorkar, Alessandra Palmigiano, Mattia Panettiere, Xiaolong Wang, "Obligations and
-   permissions, algebraically", arXiv:2403.03148 (v1), https://arxiv.org/abs/2403.03148. Original
+   permissions, algebraically", arXiv:2403.03148 (v2), https://arxiv.org/abs/2403.03148. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Topology.GDelta.MetrizableSpace
 # Precontact, Contact, Proximity, Subordination, and Dual Precontact Algebras
 
 This module formalizes Section 2.3 of *Obligations and permissions, algebraically*
-(`arXiv:2403.03148v1`), working over Mathlib's `BooleanAlgebra`, `DistribLattice`,
+(`arXiv:2403.03148v2`), working over Mathlib's `BooleanAlgebra`, `DistribLattice`,
 `TopologicalSpace`, and `PaperLib`'s `BooleanContactAlgebra.IsContactRelation` and
 `TopologicalSpace.RegularCloseds.contact`.
 
@@ -49,7 +49,7 @@ This module formalizes Section 2.3 of *Obligations and permissions, algebraicall
 
 ## Source correspondence
 
-- `manuscript.tex` (`arXiv:2403.03148v1`), Section 2.3
+- `manuscript.tex` (`arXiv:2403.03148v2`), Section 2.3
   (`ssec:subordination related`): Definitions of precontact, contact, strong proximity,
   subordination, compingent, and dual precontact algebras, Boolean interdefinability, and
   unlabelled Lemma 2.3 (`manuscript.tex` lines 599–618).

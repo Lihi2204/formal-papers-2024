@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lara Du, "$2$-superirreducibility of
-   univariate polynomials over $\mathbb{Q}$ and $\mathbb{Z}$", arXiv:2409.16206 (v7),
+   univariate polynomials over $\mathbb{Q}$ and $\mathbb{Z}$", arXiv:2409.16206 (v2),
    https://arxiv.org/abs/2409.16206. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ import Mathlib.Tactic
 
 This module formalizes Section 5 and Theorem 1.3 / Remark 1.4 of Lara Du's paper
 *$2$-superirreducibility of univariate polynomials over $\mathbb{Q}$ and $\mathbb{Z}$*
-(arXiv:2409.16206v7). All results in this file are proved under standard Lean axioms.
+(arXiv:2409.16206v2). All results in this file are proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -115,12 +115,12 @@ This module formalizes Section 5 and Theorem 1.3 / Remark 1.4 of Lara Du's paper
 
 ## Formalization Notes
 
-* Section 1 (line 334 of arXiv:2409.16206v7) states that $2$-superirreducibility over the
+* Section 1 (line 334 of arXiv:2409.16206v2) states that $2$-superirreducibility over the
   fraction field $F$ implies $2$-superirreducibility over $R$. `intro_fraction_field_counterexample`
   combines `isKSuperirreducible_two_X_pow_four_add_one` and
   `not_isKSuperirreducible_two_X_pow_four_add_one_int` to show this fails for $X^4 + 1$ over
   $\mathbb{Q}$ vs. $\mathbb{Z}$.
-* Theorem 5.1 of arXiv:2409.16206v7 omits the lower bound $N \ge 2$: when
+* Theorem 5.1 of arXiv:2409.16206v2 omits the lower bound $N \ge 2$: when
   $N = 1$, $f(X) = X^2 + X + 1 \in \mathbb{Q}[X]$ has degree $2 = 2 \cdot 1$, nonzero linear
   coefficient, and no higher odd terms, yet is $1$-superirreducible over $\mathbb{Q}$
   (`thm_eventerms_counterexample`). The theorem holds for all $N \ge 2$

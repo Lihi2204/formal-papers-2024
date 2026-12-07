@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Alex Kalbach, Ted Chinburg,
-"LLL Algorithm for Lattice Basis Reduction", arXiv:2410.22196 (v1),
-https://arxiv.org/abs/2410.22196v1. Original paper copyright (c) 2024 the author(s),
+"LLL Algorithm for Lattice Basis Reduction", arXiv:2410.22196 (v2),
+https://arxiv.org/abs/2410.22196v2. Original paper copyright (c) 2024 the author(s),
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4;
@@ -23,7 +23,7 @@ termination and polynomial `O(k⁴)` / `O(k⁵)` stopping-time bounds (both expl
 and `Asymptotics.IsBigO`) for integer and rational lattice bases, the end-to-end shortest-vector
 lower bound on `Papers.arxiv_2410_22196.lllOutput`, and the 12-step certified execution trace for
 the `√2 ≈ 1.414` minimal-polynomial search lattice from Sections 4, 5, and 6.1 of Alex Kalbach and
-Ted Chinburg, *LLL Algorithm for Lattice Basis Reduction* (`arXiv:2410.22196v1`).
+Ted Chinburg, *LLL Algorithm for Lattice Basis Reduction* (`arXiv:2410.22196v2`).
 
 ## Main declarations
 
@@ -63,7 +63,7 @@ Ted Chinburg, *LLL Algorithm for Lattice Basis Reduction* (`arXiv:2410.22196v1`)
 ## Source correspondence
 
 Corresponds to Sections 4, 5, and 6.1 of `main.tex`
-(`arXiv:2410.22196v1`):
+(`arXiv:2410.22196v2`):
 - Section 4, Lemma 4.4 (`main.tex:525-531`): `basisSize_lllTrace_exists_pos_nat`,
   `one_le_basisSize_lllTrace`.
 - Section 4, Lemma 4.6 and logarithmic swap bound along `lllTrace` (`main.tex:542-575`):

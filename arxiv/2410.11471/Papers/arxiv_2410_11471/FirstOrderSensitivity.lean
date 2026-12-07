@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Quentin Badolle, Ankit Gupta, Mustafa
    Khammash, "Unbiased Estimation of Second-Order Parameter Sensitivities for Stochastic
-   Reaction Networks", arXiv:2410.11471, https://arxiv.org/abs/2410.11471, DOI:
+   Reaction Networks", arXiv:2410.11471v1, https://arxiv.org/abs/2410.11471, DOI:
    https://doi.org/10.1137/24m1710097. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,8 +27,8 @@ import Mathlib.MeasureTheory.Integral.Prod
 /-!
 # First-Order BPA Sensitivity Formula and Truncated Semigroup Approximation
 
-First-order parameter sensitivity theory for stochastic reaction networks (`arXiv:2410.11471`,
-`main.tex`, Section 3 and `\label{eq:first_order_bpa}`) under
+First-order parameter sensitivity theory for stochastic reaction networks (`arXiv:2410.11471v1`,
+`main.tex`, Section 2 and Section 3.1.1, Eq. (14)) under
 standard Lean axioms:
 
 1. **Coordinate partial-derivative bridge**: linking `partialDeriv` and `partialDeriv2` to `fderiv`
@@ -39,7 +39,7 @@ standard Lean axioms:
 3. **Truncated first-order semigroup derivatives (`stoppedFirstDeriv`)**: derivative of
    `stoppedExpectedOutput`, trajectory integral identification, joint continuity, uniform moment
    bounds, and uniform $O(B^{-1/2})$ convergence.
-4. **First-order BPA formula (`eq:first_order_bpa`)**: `hasDerivAt_expectedOutput_coord`,
+4. **First-order BPA formula (Section 3.1.1, Eq. (14))**: `hasDerivAt_expectedOutput_coord`,
    `firstOrderSensitivity_eq_integral_firstOrderPathFunctional`,
    `integrable_firstOrderPathFunctional`, `abs_firstOrderSensitivity_le_of_polyGrowth`, and
    `continuousOn_firstOrderSensitivity`.
@@ -582,7 +582,7 @@ theorem stoppedFirstDeriv_of_notMem (net : ReactionNetwork N M d) {B : ℝ} (j :
     (f : (Fin N → ℕ) → ℝ) (t : ℝ≥0) :
     net.stoppedFirstDeriv B j η x₀ f t = 0 := by
   classical
-  rw [stoppedFirstDeriv_def, dite_eq_right hx₀]
+  rw [stoppedFirstDeriv_def net, dite_eq_right hx₀]
 
 theorem hasDerivAt_stoppedExpectedOutput_coord (net : ReactionNetwork N M d) {U : Set (Fin d → ℝ)}
     (hU : IsOpen U) (hnn : ∀ k x, ∀ ξ ∈ U, 0 ≤ net.propensity k x ξ)
@@ -954,7 +954,7 @@ theorem abs_stoppedFirstDeriv_sub_integral_le (net : ReactionNetwork N M d)
     _ ≤ (T : ℝ) * C / Real.sqrt B :=
         div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right ht hC) (Real.sqrt_nonneg B)
 
-/-! ### 4. First-Order BPA Formula (`eq:first_order_bpa`) -/
+/-! ### 4. First-Order BPA Formula (Section 3.1.1, Eq. (14)) -/
 
 private lemma firstOrderPathFunctional_fubini (net : ReactionNetwork N M d) {U : Set (Fin d → ℝ)}
     (hdyn : net.SatisfiesPropensityDynkinOn U)

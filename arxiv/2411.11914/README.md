@@ -1,5 +1,7 @@
 # Stack-Sorting with Dotted-Pattern-Avoiding Stacks (`arXiv:2411.11914v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Hansen Shieh, Michael Yang, and Ashley Yu, *Stack-Sorting with Dotted-Pattern-Avoiding Stacks* (`arXiv:2411.11914v2`), proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
@@ -49,4 +51,3 @@ All entries below refer to the compiled LaTeX source of `arXiv:2411.11914v2` (Ha
 | §4 (`machines.tex`) | Lemma 4.1, Theorem 4.2, Lemma 4.3, Theorem 4.4 | `Papers/arxiv_2411_11914/Machines.lean` | `twoDotOneMachine_eq_one_iff`, `card_twoDotOneMachine_sortable`, `twoDotOneMachine_fixed_iff`, `a007476`, `card_twoDotOneMachine_fixed` |
 | §5 (`highmin.tex`:4–19) | `ord_{s_{1\dot{2}}}(S_n)`, Corollary 5.1 (repaired + counterexamples), Theorem 5.2 | `Papers/arxiv_2411_11914/HighMin.lean` | `orderOfSet_oneDotTwoStackSort_univ`, `orderOfSetZero_oneDotTwoStackSort_univ`, `card_nSubTwo_stackSortable_oneDotTwo`, `card_minimallySorted_oneDotTwoStackSort`, `card_minimallySortedZero_oneDotTwoStackSort`, `card_highlySorted_oneDotTwoStackSort`, `range_iterate_oneDotTwoStackSort_sub_two` |
 | §5–6 (`highmin.tex`:23–91, `future_directions.tex`) | Lemma 5.3, Theorem 5.4, Conjecture 6.1, Conjecture 6.2 | `Papers/arxiv_2411_11914/MachineHighMin.lean` | `isMapTStackSortable_oneDotTwoMachine_div_two`, `range_iterate_oneDotTwoMachine_even`, `range_iterate_oneDotTwoMachine_odd`, `OneDotTwoMachineSortableConjecture`, `TwoDotOneMachineEventuallyFixedConjecture` |
-| Umbrella | Public re-export | `Papers/arxiv_2411_11914.lean` | Re-exports all modules above |

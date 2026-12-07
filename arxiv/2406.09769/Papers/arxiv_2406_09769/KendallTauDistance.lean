@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
    Linjian Ma, Matthew Fishman, Miles Stoudenmire, Edgar Solomonik,
    "Approximate Contraction of Arbitrary Tensor Networks with a Flexible and Efficient Density
-   Matrix Algorithm", arXiv:2406.09769 (v1), https://arxiv.org/abs/2406.09769, DOI
+   Matrix Algorithm", arXiv:2406.09769 (v3), https://arxiv.org/abs/2406.09769, DOI
    10.22331/q-2024-12-27-1580, Quantum 8, 1580 (2024). Original paper copyright (c) 2024 the
    authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -17,7 +17,7 @@ public import Papers.arxiv_2406_09769.Defs
 # Kendall-Tau Distance and Concatenation Decomposition
 
 Formalization under standard Lean axioms of the Kendall-Tau distance and block-concatenation
-identities from `arXiv:2406.09769v1`:
+identities from `arXiv:2406.09769v3`:
 
 1. **`background_swap.tex:4-17` (`defn:ktdist`)**: `ktDist`, `ktDist_eq_orderedInvCard`,
    `two_mul_ktDist_eq_orderedIndicatorSum`, `ktDist_le_adjacentSwapPath_length`, and

@@ -1,5 +1,7 @@
 # High-order Accurate Implicit-Explicit Time-Stepping Schemes for Wave Equations on Overset Grids
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, spatial and temporal discretizations,
 first-step derivations, and von Neumann, GKS normal-mode, and companion-matrix stability theory in
 `arXiv:2404.14592v1`.

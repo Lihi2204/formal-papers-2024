@@ -1,8 +1,10 @@
-# Formalising the Local Compactness of the Adele Ring (`arXiv:2405.19270v1`)
+# Formalising the Local Compactness of the Adele Ring (`arXiv:2405.19270v4`)
+
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-All main theorems, corollaries, and proofs of Salvatore Mercuri, *Formalising the local compactness of the adele ring* (`arXiv:2405.19270v1`), hold unconditionally as stated. We record two minor statement discrepancies in expository definitions and remarks of Sections 2.3 and 4.2.2, together with compiling counterexamples on canonical carriers.
+All main theorems, corollaries, and proofs of Salvatore Mercuri, *Formalising the local compactness of the adele ring* (`arXiv:2405.19270v4`), hold unconditionally as stated. We record two minor statement discrepancies in expository definitions and remarks of Sections 2.3 and 4.2.2, together with compiling counterexamples on canonical carriers.
 
 1. **Abstract completion map hypothesis (`sections/preliminaries.tex`, lines 112–116, Definition 2.10 and Theorem 2.11)**:
    - **Source text**: Definition 2.10 states in prose that $(Y, \iota : X \to Y)$ is an abstract completion of a uniform space $X$ if $Y$ is a complete separated uniform space, $\iota$ has dense image, and $\iota$ is *uniformly continuous*; Theorem 2.11 then states that any two abstract completions of $X$ are isomorphic as uniform spaces.
@@ -19,14 +21,14 @@ All main theorems, corollaries, and proofs of Salvatore Mercuri, *Formalising th
 - **Title**: *Formalising the local compactness of the adele ring*
 - **Author(s)**: Salvatore Mercuri
 - **Copyright**: Copyright © 2025 Salvatore Mercuri (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.19270 (`arXiv:2405.19270v1`); DOI: https://doi.org/10.46298/afm.14840; Annals of Formalized Mathematics, Volume 1 (July 15, 2025) afm:14840
+- **Source**: https://arxiv.org/abs/2405.19270 (`arXiv:2405.19270v4`); DOI: https://doi.org/10.46298/afm.14840; Annals of Formalized Mathematics, Volume 1 (July 15, 2025) afm:14840
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This directory formalizes `arXiv:2405.19270v1` in Lean 4 inside `namespace Papers.arxiv_2405_19270`, exported through `Papers/arxiv_2405_19270.lean`. Every declaration is proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s, zero external megatheorems, and zero unproved conjecture hypotheses (including the residue-field finiteness input for $\mathcal{O}_v / \mathfrak{m}_v$, which is proved here from Mathlib's `Ring.HasFiniteQuotients.finiteQuotient` and `IsDedekindDomain.HeightOneSpectrum.residueFieldEquivAdicCompletionIntegers`).
+This directory formalizes `arXiv:2405.19270v4` in Lean 4 inside `namespace Papers.arxiv_2405_19270`, exported through `Papers/arxiv_2405_19270.lean`. Every declaration is proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s, zero external megatheorems, and zero unproved conjecture hypotheses (including the residue-field finiteness input for $\mathcal{O}_v / \mathfrak{m}_v$, which is proved here from Mathlib's `Ring.HasFiniteQuotients.finiteQuotient` and `IsDedekindDomain.HeightOneSpectrum.residueFieldEquivAdicCompletionIntegers`).
 
 All results are stated on canonical Mathlib carriers: `AbsoluteValue`, `AddValuation`, `Valuation`, `WithAbs`, `AbsoluteValue.Completion`, `NumberField.InfinitePlace`, `NumberField.InfinitePlace.Completion`, `NumberField.InfiniteAdeleRing`, `IsDedekindDomain.HeightOneSpectrum.adicCompletion`, `IsDedekindDomain.HeightOneSpectrum.adicCompletionIntegers`, `IsDedekindDomain.FiniteAdeleRing`, `NumberField.AdeleRing`, and `NumberField.mixedEmbedding.mixedSpace`.
 

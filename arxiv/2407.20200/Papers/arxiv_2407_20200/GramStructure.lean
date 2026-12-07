@@ -36,16 +36,18 @@ This module formalizes Section 4 of Mitchell Tong Harris,
 2. **Nonnegative binary forms as sums of squares**: `binaryForm_nonneg_isHomogeneousSOS` proves
    that every globally nonnegative binary form `q ∈ F(2, 2m)` is a sum of squares of degree-`m`
    binary forms (`output.tex:319`).
-3. **Main Structure Theorem (, `thm_main_gram_structure`)**: if `p = q₁ * q₂`
+3. **Main Structure Theorem (Theorem 1, `thm_main_gram_structure`)**: if `p = q₁ * q₂`
    is a sum of squares where `q₁ ∈ F(2, 2d₁)` is a sum of `(2d₁)`-th powers of real linear forms
    and `q₂ ∈ F(2, 2d₂)`, then there exists a positive semidefinite Gram matrix `Q` of `p`
    (`homGramPoly Q = p`) satisfying `𝒯^{d₂ + 1}(Q) = 0`, so `Q` is supported only on the `d₂ + 1`
-   components `F(2, 2(d₁ + d₂)) ⊕ F(2, 2(d₁ + d₂) - 4) ⊕ ⋯ ⊕ F(2, 2(d₁ - d₂))` (for `d₂ ≤ d₁`).
-4. **Main Harmonic-Support Corollary (,
+   components `F(2, 2(d₁ + d₂)) ⊕ F(2, 2(d₁ + d₂) - 4) ⊕ ⋯ ⊕ F(2, 2(d₁ - d₂))` (truncated at
+   `F(2, 0)` or `F(2, 2)` when `d₂ > d₁`).
+4. **Main Harmonic-Support Corollary (Corollary 1,
    `cor_main_harmonic_support_gram_structure`)**: if `p ∈ ⨁_{j ≤ k} H_{2, 2j} ‖x‖^{2(d - j)}`
    (`k ≤ d`) is a sum of squares, then there exists a positive semidefinite Gram matrix `Q` of `p`
    satisfying `𝒯^{k + 1}(Q) = 0`, so `Q` is supported only on the `k + 1` components
-   `F(2, 2d) ⊕ F(2, 2d - 4) ⊕ ⋯ ⊕ F(2, 2d - 4k)` (for `2k ≤ d`).
+   `F(2, 2d) ⊕ F(2, 2d - 4) ⊕ ⋯ ⊕ F(2, 2d - 4k)` (truncated at `F(2, 0)` or `F(2, 2)` when
+   `2k > d`).
 
 ## Main declarations
 
@@ -56,27 +58,27 @@ This module formalizes Section 4 of Mitchell Tong Harris,
 
 ## Source correspondence
 
-Corresponds to `output.tex`,
-Section :
-- Theorem 1: `thm_main_gram_structure`.
-- Corollary 1: `cor_main_harmonic_support_gram_structure`.
-- Worked Example 1 and the `k = 2` sharpness counterexample
+Corresponds to `output.tex`, Section 4:
+- Theorem 1 (`output.tex:238-241`): `thm_main_gram_structure`.
+- Corollary 1 (`output.tex:244-247`): `cor_main_harmonic_support_gram_structure`.
+- Worked Example 2 and the `k = 2` / `d₂ = 2` sharpness counterexamples
   are formalized in `Papers.arxiv_2407_20200.Examples`.
 
 ## Formalization Notes
 
-In `output.tex:238-246` ( and ), the number of `SL(2)`
+In `output.tex:238-246` (Theorem 1 and Corollary 1), the number of `SL(2)`
 irreducible components is stated as `⌈d₂/2⌉ + 1` (resp. `⌈k/2⌉ + 1`) down to
 `F(2, 2d₁ - (2d₂ mod 4))` (resp. `F(2, 2d - 2k - (2k mod 4))`), whereas Lemma 3
-(, `output.tex:298-302`) proves `𝒯^{d₂ + 1}(G[q₁] \tot M) = 0`, which gives
+(`output.tex:298-302`) proves `𝒯^{d₂ + 1}(G[q₁] \tot M) = 0`, which gives
 `d₂ + 1` (resp. `k + 1`) components down to `F(2, 2(d₁ - d₂))` (resp. `F(2, 2d - 4k)`).
-Furthermore,  assumes `q₁` is a sum of powers of linear forms while the proof
+Furthermore, Theorem 1 assumes `q₁` is a sum of powers of linear forms while the proof
 (`output.tex:319-323`) reverses the labels `q₁` and `q₂`. Both statements are formalized in their
-sharp form and the `k = 2` counterexample is proved in
-`Papers.arxiv_2407_20200.Examples.erratum_counterexample_k_two`.
+sharp form and the `k = 2` / `d₂ = 2` counterexamples are proved in
+`Papers.arxiv_2407_20200.Examples.erratum_counterexample_k_two` and
+`Papers.arxiv_2407_20200.Examples.erratum_counterexample_thm1`.
 -/
 
-@[expose] public section
+public section
 
 open MvPolynomial Matrix Filter
 open scoped BigOperators Topology
@@ -222,7 +224,7 @@ theorem normSq_pow_isSumEvenPowers (m : ℕ) :
     IsSumEvenPowers 2 m (normSq (Fin 2) ℝ ^ m) := by
   cases m with
   | zero =>
-    refine ⟨1, fun _ ↦ ![1, 0], ?_⟩
+    refine ⟨1, fun _ ↦ 1, fun _ ↦ ![1, 0], fun _ ↦ zero_le_one, ?_⟩
     simp
   | succ m' =>
     set m : ℕ := m' + 1
@@ -241,8 +243,8 @@ theorem normSq_pow_isSumEvenPowers (m : ℕ) :
     let c : Fin N → Fin 2 → ℝ := fun j ↦
       ![scale * Real.cos (2 * Real.pi * (j.1 : ℝ) / (N : ℝ)),
         scale * Real.sin (2 * Real.pi * (j.1 : ℝ) / (N : ℝ))]
-    refine ⟨N, c, MvPolynomial.funext_iff.mpr fun x ↦ ?_⟩
-    simp only [map_sum, map_pow, map_mul, eval_C, eval_X, Fin.sum_univ_two, c,
+    refine ⟨N, fun _ ↦ 1, c, fun _ ↦ zero_le_one, MvPolynomial.funext_iff.mpr fun x ↦ ?_⟩
+    simp only [map_sum, map_pow, map_mul, eval_C, eval_X, one_mul, Fin.sum_univ_two, c,
       Matrix.cons_val_zero, Matrix.cons_val_one, normSq_finTwo_eq, map_add]
     have hlin (j : Fin N) :
         (scale * Real.cos (2 * Real.pi * (j.1 : ℝ) / (N : ℝ)) * x 0 +
@@ -793,18 +795,19 @@ private lemma nonneg_right_factor_of_isSumSq {q₁ q₂ : MvPolynomial (Fin 2) �
 private lemma IsSumEvenPowers.nonneg {n d : ℕ} {p : MvPolynomial (Fin n) ℝ}
     (hp : IsSumEvenPowers n d p) (x : Fin n → ℝ) :
     0 ≤ eval x p := by
-  obtain ⟨_, c, rfl⟩ := hp
-  simp only [map_sum, map_pow]
-  refine Finset.sum_nonneg fun k _ ↦ ?_
+  obtain ⟨_, w, c, hw, rfl⟩ := hp
+  simp only [map_sum, map_mul, map_pow, eval_C]
+  refine Finset.sum_nonneg fun k _ ↦ mul_nonneg (hw k) ?_
   rw [two_mul, pow_add, ← sq]
   exact sq_nonneg _
 
-/-- **Main Structure Theorem (, `output.tex:238-241`)**: let `p = q₁ * q₂` be a
+/-- **Main Structure Theorem (Theorem 1, `output.tex:238-241`)**: let `p = q₁ * q₂` be a
 sum of squares where `q₁ ∈ F(2, 2d₁)` is a sum of `(2d₁)`-th powers of real linear forms and
 `q₂ ∈ F(2, 2d₂)`. Then there exists a positive semidefinite Gram matrix `Q` of `p`
 (`homGramPoly Q = p`) satisfying `𝒯_{d₁ + d₂}^{d₂ + 1}(Q) = 0`, so `Q` is supported only on the
 `d₂ + 1` irreducible `SL(2)` components
-`F(2, 2(d₁ + d₂)) ⊕ F(2, 2(d₁ + d₂) - 4) ⊕ ⋯ ⊕ F(2, 2(d₁ - d₂))` (for `d₂ ≤ d₁`). -/
+`F(2, 2(d₁ + d₂)) ⊕ F(2, 2(d₁ + d₂) - 4) ⊕ ⋯ ⊕ F(2, 2(d₁ - d₂))` (truncated at `F(2, 0)` or
+`F(2, 2)` when `d₂ > d₁`). -/
 theorem thm_main_gram_structure {d₁ d₂ : ℕ} {q₁ q₂ : MvPolynomial (Fin 2) ℝ}
     (hq₁ : IsSumEvenPowers 2 d₁ q₁) (hq₂ : q₂.IsHomogeneous (2 * d₂))
     (hsq : IsSumSq (q₁ * q₂)) :
@@ -867,11 +870,12 @@ private lemma mem_iSup_harmonicComponentSpace_factor {d k : ℕ} (hk : k ≤ d)
       ring
   exact hle hp
 
-/-- **Main Harmonic-Support Corollary (, `output.tex:244-247`)**: suppose
+/-- **Main Harmonic-Support Corollary (Corollary 1, `output.tex:244-247`)**: suppose
 `p ∈ H_{2, 0} ‖x‖^{2d} ⊕ H_{2, 2} ‖x‖^{2d - 2} ⊕ ⋯ ⊕ H_{2, 2k} ‖x‖^{2(d - k)} ⊆ F(2, 2d)`
 (`k ≤ d`) is a sum of squares. Then there exists a positive semidefinite Gram matrix `Q` of `p`
 (`homGramPoly Q = p`) satisfying `𝒯_d^{k + 1}(Q) = 0`, so `Q` is supported only on the `k + 1`
-components `F(2, 2d) ⊕ F(2, 2d - 4) ⊕ ⋯ ⊕ F(2, 2d - 4k)` (for `2k ≤ d`). -/
+components `F(2, 2d) ⊕ F(2, 2d - 4) ⊕ ⋯ ⊕ F(2, 2d - 4k)` (truncated at `F(2, 0)` or `F(2, 2)`
+when `2k > d`). -/
 theorem cor_main_harmonic_support_gram_structure {d k : ℕ} (hk : k ≤ d)
     {p : MvPolynomial (Fin 2) ℝ}
     (hp : p ∈ ⨆ j ≤ k, harmonicComponentSpace 2 d j)

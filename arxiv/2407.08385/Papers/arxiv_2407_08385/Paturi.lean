@@ -9,8 +9,8 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2407_08385.Defs
 public import Papers.arxiv_2407_08385.DualityAndErrorReduction
+import Papers.arxiv_2407_08385.Defs
 import CslibFrontier.Foundations.BooleanAnalysis.Symmetrization
 import CslibFrontier.Foundations.LinearAlgebra.Matrix.Farkas
 import Mathlib.Analysis.Real.Pi.Bounds

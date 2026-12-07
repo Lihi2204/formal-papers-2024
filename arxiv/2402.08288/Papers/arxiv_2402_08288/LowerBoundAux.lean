@@ -37,10 +37,10 @@ import TauCeti.Probability.Distributions.Gaussian.Multivariate
 Coordinate-padding embeddings, lifted multivariate Gaussian laws, rank-2 covariance perturbations,
 Gilbert–Varshamov binary packing codes, two-hypothesis operator-norm Bretagnolle–Huber
 reductions, and linear-pushforward covariance identities supporting
-`Papers.«arxiv-2402.08288».LowerBoundMinimax`.
+`Papers.arxiv_2402_08288.LowerBoundMinimax`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory InformationTheory Matrix Set TauCeti TauCeti.Probability
 open scoped RealInnerProductSpace BigOperators ENNReal NNReal
@@ -50,6 +50,7 @@ namespace Papers.arxiv_2402_08288
 /-! ### 1. Coordinate Embedding and Lifted Gaussian Measures -/
 
 /-- Rectangular `d × m` zero-padding embedding matrix for `m ≤ d`. -/
+@[expose]
 noncomputable def embedMatrix {m d : ℕ} (hm : m ≤ d) : Matrix (Fin d) (Fin m) ℝ :=
   (1 : Matrix (Fin d) (Fin d) ℝ).submatrix id (Fin.castLE hm)
 
@@ -217,6 +218,7 @@ lemma posSemidef_sub_embedMatrix_mul_transpose {m d : ℕ} (hm : m ≤ d)
   linarith
 
 /-- Centered multivariate Gaussian on `ℝ^m` lifted to `ℝ^d` via `embedMatrix hm` (`m ≤ d`). -/
+@[expose]
 noncomputable def liftedGaussianMeasure {m d : ℕ} (hm : m ≤ d)
     (A : Matrix (Fin m) (Fin m) ℝ) : Measure (EuclideanSpace ℝ (Fin d)) :=
   (multivariateGaussian 0 A).map (embedMatrix hm).toEuclideanLin
@@ -322,6 +324,7 @@ theorem two_hypotheses_opNorm_bretagnolleHuber_le {d N : ℕ}
 
 /-- Rank-2 perturbation `I_{k+1} + α (e₀ wᵀ + w e₀ᵀ)` on `ℝ^{k+1}` used for high-dimensional
 minimax covariance packing. -/
+@[expose]
 noncomputable def rank2PerturbMatrix {k : ℕ} (α : ℝ) (w : EuclideanSpace ℝ (Fin k)) :
     Matrix (Fin (k + 1)) (Fin (k + 1)) ℝ :=
   1 + α • Matrix.of fun i j : Fin (k + 1) ↦
@@ -761,6 +764,11 @@ noncomputable def eigenOrthMatrix {d : ℕ} {S : Matrix (Fin d) (Fin d) ℝ}
     (hS : S.PosSemidef) : Matrix (Fin d) (Fin d) ℝ :=
   fun i j ↦ (eigenBasisSorted hS j).ofLp i
 
+lemma eigenOrthMatrix_apply {d : ℕ} {S : Matrix (Fin d) (Fin d) ℝ}
+    (hS : S.PosSemidef) (i j : Fin d) :
+    eigenOrthMatrix hS i j = (eigenBasisSorted hS j).ofLp i := by
+  unfold eigenOrthMatrix; rfl
+
 lemma eigenOrthMatrix_transpose_mul_self {d : ℕ} {S : Matrix (Fin d) (Fin d) ℝ}
     (hS : S.PosSemidef) :
     (eigenOrthMatrix hS)ᵀ * eigenOrthMatrix hS = 1 := by
@@ -817,6 +825,7 @@ lemma eigenOrthMatrix_conj_eq {d : ℕ} {S : Matrix (Fin d) (Fin d) ℝ}
     eigenOrthMatrix_mulVec_single hS j, eigenBasisSorted_apply hS j]
 
 /-- Coordinate embedding matrix sending `j : Fin m` to `offset + j : Fin d`. -/
+@[expose]
 def offsetEmbedMatrix {d m : ℕ} (offset : ℕ) (_hm : offset + m ≤ d) :
     Matrix (Fin d) (Fin m) ℝ :=
   fun i j ↦ if i.1 = offset + j.1 then 1 else 0

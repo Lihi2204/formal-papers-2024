@@ -21,7 +21,7 @@ import Mathlib.Tactic.FinCases
 # Subexponential Maximum Independent Sets, Induced-Matching-Free Graphs, and Brandt's Theorem
 
 Formalizes Section 3.2 of Xinbu Cheng and Zixiang Xu,
-*Bollobás–Erdős–Tuza conjecture for graphs with no induced $K_{s,t}$* (`arXiv:2405.18264v1`):
+*Bollobás–Erdős–Tuza conjecture for graphs with no induced $K_{s,t}$* (`arXiv:2405.18264v2`):
 1. **Graphs with $2^{o(n)}$ maximum independent sets**
 (`hittingNum_lt_of_maxIndepCount_le_two_rpow`,
    `isLittleO_hittingNum_of_isLittleO_logb_maxIndepCount`,
@@ -46,7 +46,7 @@ Formalizes Section 3.2 of Xinbu Cheng and Zixiang Xu,
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2405.18264v1`): Sec. 1 (Conjecture 1), Sec. 3.2 (Theorem 3.3,
+- `main.tex` (`arXiv:2405.18264v2`): Sec. 1 (Conjecture 1), Sec. 3.2 (Theorem 3.3,
   Farber–Hujter–Tuza $M_t$-free bound, Conjecture 2, and Brandt's theorem).
 -/
 

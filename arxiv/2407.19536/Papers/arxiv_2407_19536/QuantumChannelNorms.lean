@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: L. L. Salcedo, "Reduction of unitary
-   operators, quantum graphs and quantum channels", arXiv:2407.19536 (v1),
-   https://arxiv.org/abs/2407.19536v1, DOI: https://doi.org/10.1088/1751-8121/ada2c8. Original
+   operators, quantum graphs and quantum channels", arXiv:2407.19536 (v2),
+   https://arxiv.org/abs/2407.19536v2, DOI: https://doi.org/10.1088/1751-8121/ada2c8. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -47,7 +47,7 @@ composition lemma for quantum channels in Section 4.2 of the paper, using standa
 * `paper.v2.tex` Section 4.2 (`sec:2.b` quantum channels setup, lines 2073-2336):
   Definition 5 (`df:4`, lines 2073-2086), superoperator notation (lines 2093-2100),
   phase-covariance obstruction `(4.11)` (lines 2104-2120), Definition 6 (`df:6`,
-  lines 2290-2309), and Lemma 4 (`lm:4`, lines 2311-2335), `arXiv:2407.19536v1`.
+  lines 2290-2309), and Lemma 4 (`lm:4`, lines 2311-2335), `arXiv:2407.19536v2`.
 
 ## Formalization Notes
 

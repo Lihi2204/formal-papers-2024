@@ -18,8 +18,8 @@ import PaperLib.Probability.HypoellipticDiffusion.TimeIntegralBounds
 # Picard Limit Process and Strong Existence of Multidimensional Itô SDE Solutions
 
 This module defines the pointwise Picard limit process `sdePicardLimit` and proves that, under
-joint measurability, linear growth (`HasSDELinearGrowth`, eq. (2.11)), repaired joint
-drift-diffusion Lipschitz regularity (`HasSDELipschitz`, eq. (2.12)), and square-integrable
+joint measurability, linear growth (`HasSDELinearGrowth`, eq. (2.22)), repaired joint
+drift-diffusion Lipschitz regularity (`HasSDELipschitz`, eq. (2.23)), and square-integrable
 initial data $X_0 \in L^2(\mathcal{F}_0, P)$, `sdePicardLimit` solves the multidimensional Itô
 SDE $dX_t = b(t, X_t)\,dt + \sigma(t, X_t)\,dW_t$.
 
@@ -31,8 +31,7 @@ SDE $dX_t = b(t, X_t)\,dt + \sigma(t, X_t)\,dW_t$.
 
 ## Source correspondence
 
-Corresponds to `Chapter2/ch2-preliminaries.tex`
-(`arXiv:2409.12102v1`, §2.4, Theorem 2.5, `\label{thm: SDE Solution Existence and Uniqueness}`).
+Corresponds to `Chapter2/ch2-preliminaries.tex` (`arXiv:2409.12102v1`, §2.4, Theorem 2.5).
 -/
 
 public section
@@ -429,7 +428,7 @@ theorem isSDESolution_sdePicardLimit
     (hL2_lim t le_rfl i).1 hrhs_lp hlim1 hlim2
 
 /-- Strong existence for an $N$-dimensional Itô SDE under joint measurability, linear growth
-(eq. (2.11)), repaired joint Lipschitz regularity (eq. (2.12)), and
+(eq. (2.22)), repaired joint Lipschitz regularity (eq. (2.23)), and
 $X_0 \in L^2(\mathcal{F}_0, P)$. -/
 theorem sde_solution_exists
     (hW_cont : ∀ m, ∀ᵐ ω ∂P, Continuous (fun t ↦ W m t ω))

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Berk Bozkurt, Aditya Mahajan, Ashutosh
    Nayyar, Yi Ouyang, "Model approximation in MDPs with unbounded per-step cost",
-   arXiv:2402.08813, https://arxiv.org/abs/2402.08813. Original paper copyright (c) 2024 the
+   arXiv:2402.08813v1, https://arxiv.org/abs/2402.08813v1. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -53,15 +53,15 @@ additive-noise Wasserstein identity.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2402.08813`, Sections 5.1–5.2
+Corresponds to `main.tex` (`arXiv:2402.08813v1`, Sections 5.1–5.2
 and 5.4):
-* `Definition \ref{def:IPM}` and `eq:IPM_main` (`main.tex:1029-1048`): `ipmDist`, `minkowskiRel`,
+* `Definition 11` and `eq:IPM_main` (`main.tex:1029-1048`): `ipmDist`, `minkowskiRel`,
   `eq_IPM_main_of_ne_top`, `eq_IPM_main_of_const_vanish`.
 * `Total variation`, `Wasserstein`, `Weighted total variation` (`main.tex:1051-1057`):
   `ipmSetTV`, `minkowskiRel_ipmSetTV`, `ipmDist_ipmSetTV_eq_etvDist`, `ipmSetWas`,
   `minkowskiRel_ipmSetWas`, `ipmDist_ipmSetWas_le_wassersteinEDist`, `ipmSetWeightedTV`,
   `minkowskiRel_ipmSetWeightedTV`, `ipmDist_ipmSetWeightedTV_eq_weightedTVDist`.
-* `Definition \ref{def:model_distance}` (`main.tex:1064-1091`): `modelCostDistPair`,
+* `Definition 13` (`main.tex:1064-1091`): `modelCostDistPair`,
   `modelKernelDistPair`, `modelCostDistMax`, `modelKernelDistMax`.
 * `Additive noise Wasserstein formula` (`main.tex:1244-1253`): `addNoiseKernel`,
   `wassersteinEDist_addNoiseKernel_dirac`.

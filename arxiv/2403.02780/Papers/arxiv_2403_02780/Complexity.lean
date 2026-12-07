@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Keiyu Nosaka, Yamato Suetake, Yuichi
    Takano, Akiko Yoshise, "Data Collaboration Analysis with Orthonormal Basis Selection and
-   Alignment", arXiv:2403.02780 (v1), https://arxiv.org/abs/2403.02780, DOI:
+   Alignment", arXiv:2403.02780 (v9), https://arxiv.org/abs/2403.02780, DOI:
    https://doi.org/10.1016/j.compeleceng.2026.111192. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the floating-point operation (FLOP) counts, peak memory footprints, and
 asymptotic complexity comparisons for Imakura-DC, Kawakami-DC, and Orthonormal Data Collaboration
-(ODC) from `arXiv:2403.02780v1` (`main.tex:829-962`, `1024-1143`, `1386-1443`, `1451-1470`).
+(ODC) from `arXiv:2403.02780v9` (`main.tex:829-962`, `1024-1143`, `1386-1443`, `1451-1470`).
 
 ## Main declarations
 

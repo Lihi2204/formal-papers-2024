@@ -30,7 +30,7 @@ Anil Damle, Silke Glas, Alex Townsend, and Annan Yu, *"How to reveal the rank of
 None for the declarations in this module.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -60,6 +60,7 @@ structure IsGECPPivot {m n k : ℕ} {A : Matrix (Fin m) (Fin n) ℝ} (F : Partia
     ∀ (a : Fin (m - r)) (b : Fin (n - r)), |Fr.schur a b| ≤ |Fr.schur i0 j0|
 
 /-- Prefix `PartialLU A r` extracted from `IsGECPPivot F` for `hr : r ≤ k`. -/
+@[expose]
 def IsGECPPivot.prefixLU {m n k : ℕ} {A : Matrix (Fin m) (Fin n) ℝ} {F : PartialLU A k}
     (hG : IsGECPPivot F) {r : ℕ} (hr : r ≤ k) : PartialLU A r :=
   ⟨hr.trans F.hk_m, hr.trans F.hk_n, F.rowPerm, F.colPerm, hG.hprefix r hr⟩

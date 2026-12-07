@@ -19,11 +19,11 @@ public import TauCeti.Geometry.Manifold.Riemannian.Geodesic.Exponential
 import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
-# Shared Definitions and Notation for `arXiv:2408.07072v3`
+# Shared Definitions and Notation for `arXiv:2408.07072v1`
 
 Defines the paper-specific objects, distance functionals, ambient geometric sets, vectorization
 isometry, and analytic lower/upper bound functions from `Bounds on the geodesic distances on the
-Stiefel manifold for a family of Riemannian metrics` (`arXiv:2408.07072v3`), on top of the
+Stiefel manifold for a family of Riemannian metrics` (`arXiv:2408.07072v1`), on top of the
 canonical `TauCeti.stiefel` and `Stiefel.betaDist` carriers.
 
 ## Main declarations
@@ -42,7 +42,7 @@ canonical `TauCeti.stiefel` and `Stiefel.betaDist` carriers.
 
 ## Source correspondence
 
-* `Bounds_on_Stiefel_SM_PA_NM_V3.tex` (`arXiv:2408.07072v3`):
+* `Bounds_on_Stiefel_SM_PA_NM_V3.tex` (`arXiv:2408.07072v1`):
   Sections 2, 4, 5 (`\label{eq:m_hat_beta}`, `\label{thm:upperboundonthelowerbound}`),
   Section 6 (`\label{eq:bigsphere}`, `\label{eq:littlesphere}`, `\label{eq:planeofcap}`,
   `\label{eq:M_hat_E}`, `\label{eq:hole}`), and Section 7 (`\label{eq:M_hat_beta}`).

@@ -1,5 +1,7 @@
 # On Inhomogeneous Poissonian Pair Correlations (`arXiv:2404.16542`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All four main theorems (Theorems 1–4) of Manuel Hauke and Agamemnon Zafeiropoulos, *"On inhomogeneous Poissonian pair correlations"* (`arXiv:2404.16542v1`, `main.tex`) are true as stated and proved in Lean 4 in this formalization. The items below record intermediate calculation steps, parameter conditions, and construction details in `main.tex` that require refinement during formalization, accompanied by verified Lean 4 counterexamples in `Papers/arxiv_2404_16542/ErrataCounterexamples.lean`.

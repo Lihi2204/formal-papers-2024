@@ -168,16 +168,16 @@ private lemma setIntegral_rect2_gradient {φ : Euc (Fin 2) → ℝ} (hφ : ContD
   simp_rw [hline1, hline2]
 
 /-- **Two-dimensional ($n = 2$, $m = 1$, $N = 1$) stationary Burgers shock counterexample for
-Definition 12.3 and Theorem 12.4** (`main.tex` lines 5106–5132, `\label{12E-4}`, `\label{def:12-2}`,
-`\label{def:12-3}`):
+Definition 12.3 and Theorem 12.4** (`main.tex` lines 5106–5132
+):
 on $\Omega = (-2, 2)^2 \subset \mathbb{R}^2$, for inviscid Burgers $u_t + (u^2/2)_x = 0$ (`f 0 v =
 v^2/2`), the stationary shock $u(t, x) = 1$ ($x < 0$), $-1$ ($x \ge 0$) and quadratic convex
 entropy pair $(\eta(v), q(v)) = (v^2/2, v^3/3)$ satisfy:
 1. $u$ is a genuine `IsEntropySolution` of $u_t + (u^2/2)_x = 0$ on $\Omega$ for **all** $C^2$
    convex entropy pairs on $\mathbb{R}$;
-2. $(\eta, q)$ is a strictly convex entropy pair on $\mathbb{R}$, $G_\eta :=
+2. $(\eta, q)$ is a strictly convex entropy pair on $\mathbb{R}$, $G_\eta:=
    \mathrm{entropySpaceTimeField}\,\Omega\,\eta\,q\,u \in \mathcal{DM}^{\mathrm{ext}}(\Omega)$, and
-   $\sigma_\eta := -\mathrm{div}\,G_\eta$ has positive dissipation $\sigma_\eta(U) = 4 / 3 > 0$ on
+   $\sigma_\eta:= -\mathrm{div}\,G_\eta$ has positive dissipation $\sigma_\eta(U) = 4 / 3 > 0$ on
    $U = (-1, 1)^2 \Subset \Omega$ with $U \in \mathcal{O}_{|G_\eta|}$;
 3. Under literal Eq. (12.16)'s minus sign, $\mathcal{F}_{\mathrm{lit}, U}^\eta(\partial U) = -4 / 3
    \neq \sigma_\eta(U)$ (refuting Theorem 12.4 under literal Eq. 12.16), whereas repaired

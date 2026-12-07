@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ziluo Zhang, Shurui Yuan, Shigeyuki Komura,
-   "Field Theory of Active Brownian Particles with Dry Friction", arXiv:2406.03817 (v1),
+   "Field Theory of Active Brownian Particles with Dry Friction", arXiv:2406.03817 (v2),
    https://arxiv.org/abs/2406.03817, DOI: https://doi.org/10.1088/1367-2630/ad748e. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -29,9 +29,9 @@ import TauCeti.Analysis.SpecialFunctions.Hermite.Orthogonality
 /-!
 # One-Dimensional Diffusion with Dry Friction
 
-Formalizes Section 3 (`sec:1d_diffusion`, Eqs. 11–30) and Appendix A.1 (`app:observables_pure`,
-Eqs. 56–58) of Ziluo Zhang, Shurui Yuan, and Shigeyuki Komura, *Field Theory of Active Brownian
-Particles with Dry Friction* (`arXiv:2406.03817v1`).
+Formalizes Section 3 (`sec:1d_diffusion`, Eqs. 10–44) and Appendix A.1 (`app:observables_pure`,
+Eqs. 77–79) of Ziluo Zhang, Shurui Yuan, and Shigeyuki Komura, *Field Theory of Active Brownian
+Particles with Dry Friction* (`arXiv:2406.03817v2`).
 
 ## Main declarations
 
@@ -86,7 +86,7 @@ Particles with Dry Friction* (`arXiv:2406.03817v1`).
   $\Lambda^{4,0} = \frac{1}{6}\sqrt{2/\pi}\,\mu/\Omega^2$ yields $+\frac{\beta^2}{24}\cdots$.
   `effDiffusion1DTrunc4_eq_repaired` establishes the exact identity, and
   `source_eq58_counterexample` exhibits the discrepancy at $\beta = 1, D = 1$
-  ($545/3366 \ne 673/3366$).
+  ($577/3366 \ne 641/3366$).
 -/
 
 public section
@@ -295,8 +295,8 @@ private theorem factorial_choose_identity (a b k : ℕ) (hka : k ≤ a) (hkb : k
   field_simp [hk, hak, hbk]
 
 /-- Closed-form Hermite-zero formula for the 1D dry-friction vertex $\Lambda^{m,n}$
-(`eq:1d_action_p`, Eq. 16) for all $m, n \in \mathbb{N}$ and $\Omega > 0$ (restricting the
-Hermite-zero summand to $2k \le n + m$, where $n + 1 + m - 2k \ge 1$). -/
+(`main.tex:772`, Eq. 23, expanding `eq:1d_action_p`) for all $m, n \in \mathbb{N}$ and $\Omega > 0$
+(restricting the Hermite-zero summand to $2k \le n + m$, where $n + 1 + m - 2k \ge 1$). -/
 theorem frictionVertex1D_eq_hermite_zero (μ : ℝ) {Ω : ℝ} (hΩ : 0 < Ω) (m n : ℕ) :
     frictionVertex1D μ Ω m n =
       (μ / Ω ^ 2) * (2 / (Real.sqrt (2 * Real.pi) * (m.factorial : ℝ))) *
@@ -607,7 +607,7 @@ theorem frictionVertex1D_four_four (μ : ℝ) {Ω : ℝ} (hΩ : 0 < Ω) :
 
 /-! ### 3. Dyson Propagator Recurrence and Stationary Recurrence -/
 
-/-- Perturbative propagator order $E_j(n, m, \omega)$ (`eq:one_d_recurrence_time`, Eqs. 19–20):
+/-- Perturbative propagator order $E_j(n, m, \omega)$ (`eq:one_d_recurrence_time`, Eqs. 29–30):
 $E_0(n, m, \omega) = \Omega \delta_{n,m} G(n,\omega)$ and
 $E_{j+1}(n, m, \omega) = \Omega G(n,\omega) \sum_{q=0}^\infty \Lambda^{n,q} E_j(q, m, \omega)$. -/
 noncomputable def propagatorOrder1D (μ Ω γ r : ℝ) : ℕ → ℕ → ℕ → ℂ → ℂ
@@ -629,7 +629,7 @@ theorem propagatorOrder1D_succ (μ Ω γ r : ℝ) (j n m : ℕ) (ω : ℂ) :
   simp [propagatorOrder1D]
 
 /-- First-order propagator $E_1(n, m, \omega) = \Omega^2 G(n,\omega) \Lambda^{n,m} G(m,\omega)$
-(Eq. 19b). -/
+(Eq. 29b). -/
 theorem propagatorOrder1D_one (μ Ω γ r : ℝ) (n m : ℕ) (ω : ℂ) :
     propagatorOrder1D μ Ω γ r 1 n m ω =
       (Ω : ℂ) ^ 2 * barePropagator1D γ r n ω *
@@ -686,7 +686,7 @@ theorem propagatorOrder1D_parity (μ : ℝ) {Ω : ℝ} (hΩ : 0 < Ω) (γ r : �
       rw [hfn, tsum_zero]
     rw [hsum, mul_zero]
 
-/-- Stationary perturbative amplitude $E_j(n)$ (`eq:one_d_recurs`, Eq. 24):
+/-- Stationary perturbative amplitude $E_j(n)$ (`eq:one_d_recurs`, Eqs. 35a–35c):
 $E_0(n) = \Omega \delta_{n,0}$, $E_1(n) = \Lambda^{n,0} \Omega^2 / (n\gamma)$, and
 $E_{j+2}(n) = \sum_{q=1}^\infty (\Lambda^{n,q} \Omega / (n\gamma)) E_{j+1}(q)$. -/
 noncomputable def stationaryOrder1D (μ Ω γ : ℝ) : ℕ → ℕ → ℝ
@@ -727,7 +727,7 @@ noncomputable def stationaryOrder1DTrunc2 (μ Ω γ : ℝ) : ℕ → ℕ → ℝ
 /-! ### 4. Dimensionless Parameter $\beta$, Geometric Series, and Fourth-Order Observables -/
 
 /-- Dimensionless 1D dry-friction parameter $\beta = \sqrt{2/\pi}\,\mu/(\Omega\gamma)$
-(`eq:1d_dimensionless_para`, Eq. 26). -/
+(`eq:1d_dimensionless_para`, Eq. 39). -/
 noncomputable def beta1D (μ Ω γ : ℝ) : ℝ :=
   Real.sqrt (2 / Real.pi) * (μ / (Ω * γ))
 
@@ -858,7 +858,7 @@ theorem tsum_stationaryOrder1DTrunc2_two (μ : ℝ) {Ω γ : ℝ} (hΩ : 0 < Ω)
       -Ω * beta1D μ Ω γ / (2 + beta1D μ Ω γ) :=
   (hasSum_stationaryOrder1DTrunc2_two μ hΩ hγ hβ).tsum_eq
 
-/-- Time-independent prefactor identity (`eq:1d_corr_time_indepen`, Eq. 27):
+/-- Time-independent prefactor identity (`eq:1d_corr_time_indepen`, Eq. 40):
 $2\langle\phi_2\tilde{\phi}_0\rangle_{\le 2} + \langle\phi_0\tilde{\phi}_0\rangle =
 2(-\Omega\beta/(2+\beta)) + \Omega = \Omega(1 - \beta/(1 + \beta/2))$. -/
 theorem stationaryTimeIndepFactor1DTrunc2 (Ω β : ℝ) (hβ : 2 + β ≠ 0) :
@@ -883,10 +883,28 @@ noncomputable def stationaryPhi20Trunc4 (μ Ω γ : ℝ) : ℝ :=
   Ω * a20 * (1 / (1 - a22)) * (1 + (loop24 / (1 - loop24)) * (1 / (1 - a44))) +
     Ω * (a24 * a40) * (1 / (1 - a22)) * (1 / (1 - loop24)) * (1 / (1 - a44))
 
+theorem stationaryPhi20Trunc4_def (μ Ω γ : ℝ) :
+    stationaryPhi20Trunc4 μ Ω γ =
+      let a20 := frictionVertex1D μ Ω 2 0 * Ω / (2 * γ)
+      let a22 := frictionVertex1D μ Ω 2 2 * Ω / (2 * γ)
+      let a24 := frictionVertex1D μ Ω 2 4 * Ω / (2 * γ)
+      let a42 := frictionVertex1D μ Ω 4 2 * Ω / (4 * γ)
+      let a44 := frictionVertex1D μ Ω 4 4 * Ω / (4 * γ)
+      let a40 := frictionVertex1D μ Ω 4 0 * Ω / (4 * γ)
+      let loop24 := a24 * a42
+      Ω * a20 * (1 / (1 - a22)) * (1 + (loop24 / (1 - loop24)) * (1 / (1 - a44))) +
+        Ω * (a24 * a40) * (1 / (1 - a22)) * (1 / (1 - loop24)) * (1 / (1 - a44)) := by
+  rfl
+
 /-- Fourth-order effective diffusion expression obtained from `stationaryPhi20Trunc4`
 (`eq:higher_order_effeD`, `main.tex:1292`). -/
 noncomputable def effDiffusion1DTrunc4 (D μ Ω γ : ℝ) : ℝ :=
   (D / (1 + beta1D μ Ω γ)) * (1 + (2 / Ω) * stationaryPhi20Trunc4 μ Ω γ)
+
+theorem effDiffusion1DTrunc4_def (D μ Ω γ : ℝ) :
+    effDiffusion1DTrunc4 D μ Ω γ =
+      (D / (1 + beta1D μ Ω γ)) * (1 + (2 / Ω) * stationaryPhi20Trunc4 μ Ω γ) := by
+  simp [effDiffusion1DTrunc4]
 
 /-- Exact evaluation of the 1D fourth-order effective diffusion coefficient in terms of $D$ and
 $\beta = \beta_{1\mathrm{D}}(\mu, \Omega, \gamma)$ (repairing the sign of the $\beta^2/24$ term in
@@ -940,8 +958,8 @@ theorem effDiffusion1DTrunc4_eq_repaired (D μ : ℝ) {Ω γ : ℝ} (hΩ : 0 < �
       ring
 
 /-- Discrepancy witness for `main.tex:1292` (`eq:higher_order_effeD`): at $\beta = 1, D = 1$,
-the printed formula in `main.tex:1292` (with $-\beta^2/24$) evaluates to $545/3366$, whereas the
-exact fourth-order formula from `eq:20_higher_order_3` evaluates to $673/3366$. -/
+the printed formula in `main.tex:1292` (with $-\beta^2/24$) evaluates to $577/3366$, whereas the
+exact fourth-order formula from `eq:20_higher_order_3` evaluates to $641/3366$. -/
 theorem source_eq58_counterexample :
     let β : ℝ := 1
     let D : ℝ := 1

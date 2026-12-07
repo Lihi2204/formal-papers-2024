@@ -42,7 +42,7 @@ verifies joint non-vacuity on a non-degenerate two-area, four-bus benchmark grid
 ## Source correspondence
 
 - `arxiv_ver.tex`: Section 4.2 area screening MPLP
-  (`\label{Scr: area}` Eq. `(20)` and `\label{UC:MPP_de_LP}` Eq. `(21)`), together with tie-line
+  (Eq. `(20)` and Eq. `(21)`), together with tie-line
   scheduling parameterization (lines 399–403) and Figure 5 (`uc_de.jpg`).
 
 ## Formalization Notes
@@ -51,7 +51,7 @@ verifies joint non-vacuity on a non-degenerate two-area, four-bus benchmark grid
   explicit inter-area tie lines omitted in Eqs. `(18)`–`(20)`.
 -/
 
-@[expose] public section
+public section
 
 open Matrix Set
 open scoped BigOperators
@@ -118,7 +118,7 @@ private lemma sum_nodalOutflowCoeff_mul (g : Fin numAreas) (i : Fin (numBuses g)
     (δg : Fin (numBuses g) → ℝ) :
     (∑ k : Fin (numBuses g), G.nodalOutflowCoeff g i k * δg k) = G.intraNodalOutflow g δg i := by
   simp only [nodalOutflowCoeff, Finset.sum_mul]
-  rw [Finset.sum_comm]
+  rw [Finset.sum_comm, intraNodalOutflow_apply]
   refine Finset.sum_congr rfl fun e _ ↦ ?_
   have hfac :
       (∑ k : Fin (numBuses g),
@@ -305,7 +305,7 @@ def areaScreeningSet (g : Fin numAreas) (e : Fin (numIntraLines g))
       G.intraLineFlow g uxδ.2.2 e' ≤ G.intraFlowLimit g e')}
 
 /-- Membership characterization for `MultiAreaPowerGrid.areaScreeningSet`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_areaScreeningSet_iff (g : Fin numAreas) (e : Fin (numIntraLines g))
     (lEffg : Fin (numBuses g) → ℝ)
     (uxδ : (Fin (numBuses g) → ℝ) × (Fin (numBuses g) → ℝ) × (Fin (numBuses g) → ℝ)) :
@@ -323,11 +323,27 @@ noncomputable def areaScreeningMinFlow (g : Fin numAreas) (e : Fin (numIntraLine
   sInf ((fun uxδ : (Fin (numBuses g) → ℝ) × (Fin (numBuses g) → ℝ) × (Fin (numBuses g) → ℝ) ↦
     G.intraLineFlow g uxδ.2.2 e) '' G.areaScreeningSet g e lEffg)
 
+/-- Definitional expansion of `MultiAreaPowerGrid.areaScreeningMinFlow`. -/
+theorem areaScreeningMinFlow_def (g : Fin numAreas) (e : Fin (numIntraLines g))
+    (lEffg : Fin (numBuses g) → ℝ) :
+    G.areaScreeningMinFlow g e lEffg =
+      sInf ((fun uxδ : (Fin (numBuses g) → ℝ) × (Fin (numBuses g) → ℝ) ×
+          (Fin (numBuses g) → ℝ) ↦
+        G.intraLineFlow g uxδ.2.2 e) '' G.areaScreeningSet g e lEffg) := by rfl
+
 /-- Maximum screened intra-area line flow `L^{g,*}_{max,e}(lEffg)` in Area `g`. -/
 noncomputable def areaScreeningMaxFlow (g : Fin numAreas) (e : Fin (numIntraLines g))
     (lEffg : Fin (numBuses g) → ℝ) : ℝ :=
   sSup ((fun uxδ : (Fin (numBuses g) → ℝ) × (Fin (numBuses g) → ℝ) × (Fin (numBuses g) → ℝ) ↦
     G.intraLineFlow g uxδ.2.2 e) '' G.areaScreeningSet g e lEffg)
+
+/-- Definitional expansion of `MultiAreaPowerGrid.areaScreeningMaxFlow`. -/
+theorem areaScreeningMaxFlow_def (g : Fin numAreas) (e : Fin (numIntraLines g))
+    (lEffg : Fin (numBuses g) → ℝ) :
+    G.areaScreeningMaxFlow g e lEffg =
+      sSup ((fun uxδ : (Fin (numBuses g) → ℝ) × (Fin (numBuses g) → ℝ) ×
+          (Fin (numBuses g) → ℝ) ↦
+        G.intraLineFlow g uxδ.2.2 e) '' G.areaScreeningSet g e lEffg) := by rfl
 
 private lemma abs_unit_mul_le_max_area {u x gMin gMax : ℝ} (hu0 : 0 ≤ u) (hu1 : u ≤ 1)
     (hmin : u * gMin ≤ x) (hmax : x ≤ u * gMax) :
@@ -353,6 +369,7 @@ theorem exists_mplpOptSet_nonempty_areaScreening (g : Fin numAreas) (e : Fin (nu
       (G.areaScreeningMplpB g e) (areaScreeningMplpF g) lEffg).Nonempty := by
   refine Optimization.exists_mplpOptSet_nonempty_of_feasible_bddBelow ?_ ?_
   · obtain ⟨uxδ, huxδ⟩ := hfeas
+    rw [G.mem_areaScreeningSet_iff] at huxδ
     exact ⟨col3Pack uxδ.1 uxδ.2.1 uxδ.2.2,
       (G.mem_mplpFeasible_areaScreening_iff g e lEffg _).mpr (by simpa using huxδ)⟩
   · let i₀ : Fin (numBuses g) := G.fromBus g e
@@ -484,7 +501,7 @@ def tieScheduleAffine {n : ℕ} (lHatg : Fin n → ℝ) :
 /-- Evaluation formula for `tieScheduleAffine`. -/
 @[simp]
 theorem tieScheduleAffine_apply {n : ℕ} (lHatg sg : Fin n → ℝ) :
-    tieScheduleAffine lHatg sg = lHatg - sg := rfl
+    tieScheduleAffine lHatg sg = lHatg - sg := by rfl
 
 private lemma continuous_tieScheduleAffine {n : ℕ} (lHatg : Fin n → ℝ) :
     Continuous (tieScheduleAffine lHatg) := by
@@ -882,7 +899,8 @@ theorem twoAreaWitness :
     rw [hlim, twoAreaGrid_intraLineFlow1] at hviol
     rcases hviol with hlow | hhigh <;> linarith [hs0_lo, hs0_hi]
   have hinv := twoAreaGrid.multiArea_screening_invariance twoAreaForecast ΘTie S
-    ⟨_, hfeas⟩ hTie (fun _ ↦ Subset.rfl)
+    ⟨_, twoAreaGrid.mem_wholeScreeningBoxFeasible_of_mem_wholeFeasible hfeas⟩
+    hTie (fun _ ↦ Subset.rfl)
   exact ⟨inferInstance, hfeas,
     fun g ↦ twoAreaGrid.wholeRealIntraActiveSet_subset_wholeScreened twoAreaForecast g,
     fun g ↦ twoAreaGrid.wholeScreenedIntraActiveSet_subset_areaScreened twoAreaForecast g
@@ -1069,6 +1087,84 @@ theorem twoArea_screening_mplp_witness :
     exact hleast.csInf_eq
   exact ⟨inferInstance, hΘ, hne, hfeas, ⟨hpwa.1.1, hpwa.2.1, hpwa.1.2.2.2, hpwa.2.2.2.2⟩,
     hmax1, hmin1, hmin0⟩
+
+/-- **Fractional LP-Relaxation `hne` Discharge Witness (Lemma 4)**: demonstrates direct external
+discharge of the relaxed-screening nonemptiness hypothesis `hne` of
+`MultiAreaPowerGrid.multiArea_screening_invariance` from a strictly fractional commitment
+`u = 1/2` (outside `wholeFeasible`) using `MultiAreaPowerGrid.wholeIntraLineFlowAffine_apply`. -/
+theorem twoArea_fractional_hne_witness :
+    let lHat : ∀ _g : Fin 2, Fin 2 → ℝ := twoAreaBusVec ![2, 2] ![2, 2]
+    let uFrac : ∀ _g : Fin 2, Fin 2 → ℝ := twoAreaBusVec ![1 / 2, 1 / 2] ![1 / 2, 1 / 2]
+    let xFrac : ∀ _g : Fin 2, Fin 2 → ℝ := twoAreaBusVec ![2, 2] ![2, 2]
+    let δFrac : ∀ _g : Fin 2, Fin 2 → ℝ := twoAreaBusVec ![0, 0] ![0, 0]
+    let ΘTie : Fin 2 → Set (Fin 2 → ℝ) := fun g ↦
+      if g = 0 then {s | -2 ≤ s 1 ∧ s 1 ≤ 2 ∧ s 0 = 0}
+      else {s | -2 ≤ s 0 ∧ s 0 ≤ 2 ∧ s 1 = 0}
+    let S : Fin 2 → Finset (Fin 1) :=
+      fun g ↦ twoAreaGrid.areaScreenedActiveSet g (lHat g) (ΘTie g)
+    (uFrac, xFrac, δFrac) ∈ Optimization.symmBoxFeasible (twoAreaGrid.wholeScreeningDomain lHat)
+        twoAreaGrid.wholeIntraLineFlowAffine (fun p ↦ twoAreaGrid.intraFlowLimit p.1 p.2)
+        Finset.univ ∧
+      (uFrac, xFrac, δFrac) ∉ twoAreaGrid.wholeFeasible lHat ∧
+      twoAreaGrid.wholeReducedFeasible lHat S = twoAreaGrid.wholeFeasible lHat ∧
+      sInf ((fun uxδ ↦ twoAreaGrid.wholeCost uxδ.2.1) ''
+        twoAreaGrid.wholeReducedFeasible lHat S) = twoAreaGrid.wholeOptVal lHat := by
+  intro lHat uFrac xFrac δFrac ΘTie S
+  have hbox : (uFrac, xFrac, δFrac) ∈
+      Optimization.symmBoxFeasible (twoAreaGrid.wholeScreeningDomain lHat)
+        twoAreaGrid.wholeIntraLineFlowAffine (fun p ↦ twoAreaGrid.intraFlowLimit p.1 p.2)
+        Finset.univ := by
+    rw [Optimization.mem_symmBoxFeasible_iff, MultiAreaPowerGrid.mem_wholeScreeningDomain_iff]
+    refine ⟨⟨fun g i ↦ ?_, fun g i ↦ ?_, fun g i ↦ ?_, rfl, fun e ↦ ?_⟩, fun p _ ↦ ?_⟩
+    · fin_cases g <;> fin_cases i <;> dsimp <;>
+        simp [uFrac, twoAreaBusVec] <;> norm_num
+    · fin_cases g <;> fin_cases i <;> dsimp <;>
+        simp [uFrac, xFrac, twoAreaBusVec, twoAreaGrid] <;> norm_num
+    · fin_cases g <;> fin_cases i <;> dsimp
+      · rw [(twoAreaGrid_intraNodalOutflow0 (δFrac 0)).1, (twoAreaGrid_tieNodalOutflow0 δFrac).1]
+        norm_num [δFrac, xFrac, lHat, twoAreaBusVec, twoAreaGrid_tieLineFlow]
+      · rw [(twoAreaGrid_intraNodalOutflow0 (δFrac 0)).2, (twoAreaGrid_tieNodalOutflow0 δFrac).2,
+          show δFrac = twoAreaBusVec ![0, 0] ![0, 0] from rfl, twoAreaGrid_tieLineFlow]
+        norm_num [xFrac, lHat, twoAreaBusVec]
+      · rw [(twoAreaGrid_intraNodalOutflow1 (δFrac 1)).1, (twoAreaGrid_tieNodalOutflow1 δFrac).1,
+          show δFrac = twoAreaBusVec ![0, 0] ![0, 0] from rfl, twoAreaGrid_tieLineFlow]
+        norm_num [xFrac, lHat, twoAreaBusVec]
+      · rw [(twoAreaGrid_intraNodalOutflow1 (δFrac 1)).2, (twoAreaGrid_tieNodalOutflow1 δFrac).2]
+        norm_num [δFrac, xFrac, lHat, twoAreaBusVec, twoAreaGrid_tieLineFlow]
+    · fin_cases e
+      dsimp
+      rw [show δFrac = twoAreaBusVec ![0, 0] ![0, 0] from rfl, twoAreaGrid_tieLineFlow]
+      norm_num [twoAreaGrid]
+    · rw [MultiAreaPowerGrid.wholeIntraLineFlowAffine_apply]
+      rcases p with ⟨g, e⟩
+      fin_cases g <;> fin_cases e <;> dsimp
+      · rw [twoAreaGrid_intraLineFlow0]
+        norm_num [δFrac, twoAreaGrid, twoAreaBusVec, twoAreaLineVec]
+      · rw [twoAreaGrid_intraLineFlow1]
+        norm_num [δFrac, twoAreaGrid, twoAreaBusVec, twoAreaLineVec]
+  have hnot_int : (uFrac, xFrac, δFrac) ∉ twoAreaGrid.wholeFeasible lHat := by
+    rw [MultiAreaPowerGrid.mem_wholeFeasible_iff, MultiAreaPowerGrid.mem_wholeBaseFeasible_iff]
+    intro h
+    have h00 := h.1.1 0 0
+    simp only [uFrac, twoAreaBusVec, Matrix.cons_val_zero] at h00
+    norm_num at h00
+  have hTie : ∀ g, ∀ uxδ ∈ twoAreaGrid.wholeScreeningDomain lHat,
+      twoAreaGrid.tieNodalOutflow uxδ.2.2 g ∈ ΘTie g := by
+    intro g uxδ hdom
+    rw [MultiAreaPowerGrid.mem_wholeScreeningDomain_iff] at hdom
+    have htie0 : -2 ≤ twoAreaGrid.tieLineFlow uxδ.2.2 0 ∧
+        twoAreaGrid.tieLineFlow uxδ.2.2 0 ≤ 2 := by
+      simpa [twoAreaGrid] using hdom.2.2.2.2 0
+    fin_cases g
+    · obtain ⟨h0, h1⟩ := twoAreaGrid_tieNodalOutflow0 uxδ.2.2
+      exact ⟨by change -2 ≤ twoAreaGrid.tieNodalOutflow uxδ.2.2 0 1; linarith,
+        by change twoAreaGrid.tieNodalOutflow uxδ.2.2 0 1 ≤ 2; linarith, h0⟩
+    · obtain ⟨h0, h1⟩ := twoAreaGrid_tieNodalOutflow1 uxδ.2.2
+      exact ⟨by change -2 ≤ twoAreaGrid.tieNodalOutflow uxδ.2.2 1 0; linarith,
+        by change twoAreaGrid.tieNodalOutflow uxδ.2.2 1 0 ≤ 2; linarith, h1⟩
+  have hinv := twoAreaGrid.multiArea_screening_invariance lHat ΘTie S ⟨_, hbox⟩ hTie
+    (fun _ ↦ Subset.rfl)
+  exact ⟨hbox, hnot_int, hinv.1, hinv.2⟩
 
 end TwoAreaWitness
 

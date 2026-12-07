@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sayar Karmakar, Moumanti Podder, Souvik
    Roy, Soumyarup Sadhukhan, "Percolation games on rooted, edge-weighted random trees",
-   arXiv:2406.00831, https://arxiv.org/abs/2406.00831v1. Original paper copyright (c) 2024 the
+   arXiv:2406.00831, https://arxiv.org/abs/2406.00831v2. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -13,14 +13,14 @@ module
 public import Papers.arxiv_2406_00831.KappaThreeSpecial2
 
 /-!
-# Counterexample to the Printed Derivative Bound in `Theorem~\ref{thm:kappa=3_special}`(2)
+# Counterexample to the Printed Derivative Bound in Theorem 4.6(2)
 
 This module constructs a genuine probability measure
 $\chi = 0.001\,\delta_{64} + 0.999\,\delta_{512 \times 10^9}$ on $\mathbb{N}$ and edge-weight
 parameters $p_1 = 3 / 1024000000000$, $p_{-1} = 1 - p_1$, $p_0 = 0$ demonstrating that the printed
 derivative inequality
 $$p_{-1}(1 - p_{-1}) G'[1 - (1 - p_{-1})G(p_{-1})] G'[p_{-1}\{1 - G(p_{-1})\}] < 1$$
-in `Theorem~\ref{thm:kappa=3_special}` part `(2)` (`\eqref{Lipschitz_cond}`) of `arXiv:2406.00831v1`
+in Theorem 4.6 part `(2)` (Eq. (6.89)) of `arXiv:2406.00831v2`
 holds while both $b^{[2]} \circ a^{[2]}$ and $b \circ a^{[2]} \circ b$ admit multiple fixed points
 in $[0, 1]$ and $d_{i,j} > 0$ for every $(i, j) \in \{1, 2\}^2$.
 
@@ -30,8 +30,8 @@ in $[0, 1]$ and $d_{i,j} > 0$ for every $(i, j) \in \{1, 2\}^2$.
 
 ## Source correspondence
 
-- `arXiv:2406.00831v1` §4 (`Theorem~\ref{thm:kappa=3_special}` part 2) and §6.7.4
-  (`\eqref{Lipschitz_cond}`).
+- `arXiv:2406.00831v2` §4 (Theorem 4.6 part 2) and §6.7.4
+  (Eq. (6.89)).
 
 ## Formalization Notes
 
@@ -429,7 +429,7 @@ private lemma counterexample_F_gt_three_tenths :
   linarith
 
 /-- **Genuine-carrier counterexample to the printed sufficient condition in
-`Theorem~\ref{thm:kappa=3_special}` part `(2)`**: there exist a probability measure $\chi$ on
+Theorem 4.6 part `(2)`**: there exist a probability measure $\chi$ on
 $\mathbb{N}$ (with $\chi(\{0\}) = 0 < 1$, strictly increasing differentiable PGF $G$ on $[0, 1]$)
 and $p_{-1}, p_1 > 0$ with $p_{-1} + p_1 = 1$ ($p_0 = 0$) such that
 $$p_{-1}(1 - p_{-1}) G'[1 - (1 - p_{-1})G(p_{-1})] G'[p_{-1}\{1 - G(p_{-1})\}] < 1,$$

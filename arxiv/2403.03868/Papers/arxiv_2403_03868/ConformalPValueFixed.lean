@@ -16,11 +16,11 @@ public import Papers.arxiv_2403_03868.ReferenceSet
 # JOMI for Conformal P-Values with a Fixed Threshold
 
 Formalization of the fixed-threshold conformal p-value selection rule (`implementation.tex:221`),
-Appendix E.3 **Lemma 3** (`\label{lem:fixed_pval}`, `appendix.tex:2583-2608`), and the
-specialized two-regime reference-set and prediction-set reductions instantiated from Section 4.2
-Proposition 4 / Algorithm 2 (`implementation.tex:264-336`) in Jin and Ren, *Confidence on the
-Focal: Conformal Prediction with Selection-Conditional Coverage* (`arXiv:2403.03868v3`), under
-standard Lean axioms:
+Appendix E.3 **Lemma 3** (`appendix.tex:2583-2608`), and the specialized two-regime
+reference-set and prediction-set reductions instantiated from Section 4.2 Proposition 4 /
+Algorithm 2 (`implementation.tex:264-336`) in Jin and Ren, *Confidence on the Focal: Conformal
+Prediction with Selection-Conditional Coverage* (`arXiv:2403.03868v3`), under standard Lean
+axioms:
 
 1. **Shared conformal p-value score pool `\mathcal{T}`**:
    - Selection score evaluation `pvalScore` (`\widehat{S}_k = S(X_k, c_k)`) and joint finite score
@@ -31,8 +31,8 @@ standard Lean axioms:
    - Fixed-threshold selection rule `fixedPValSelection`
      (`\widehat{\mathcal{S}}_{\mathrm{fixed}} = \{j \in [m] : p_j \le q\}`) and its
      calibration-permutation invariance `isCalibPermInvariant_fixedPValSelection`.
-   - Stopping time `fixedPValStopTime` (`T`) and **Lemma 3** (`\label{lem:fixed_pval}`,
-     `fixedPValSelection_eq_tilde`, `appendix.tex:2583-2608`), paired with a counterexample
+   - Stopping time `fixedPValStopTime` (`T`) and **Lemma 3** (`fixedPValSelection_eq_tilde`,
+     `appendix.tex:2583-2608`), paired with a counterexample
      `exists_fixedPValSelection_ne_ge_threshold` to the reversed inequality printed in
      `appendix.tex:2588`.
    - Swapped stopping time `fixedSwapStopTime` (`T^{\mathrm{swap}(i,j)}(y)`) and swapped selection
@@ -67,8 +67,8 @@ standard Lean axioms:
 
 - `implementation.tex:189, 200-224`: `pvalScore`, `pvalScorePool`, `fixedPValSelection`,
   `isCalibPermInvariant_fixedPValSelection`.
-- **Lemma 3** (`\label{lem:fixed_pval}`, `appendix.tex:2583-2608`): `fixedPValStopTime`,
-  `fixedPValSelection_eq_tilde`, `exists_fixedPValSelection_ne_ge_threshold`.
+- **Lemma 3** (`appendix.tex:2583-2608`): `fixedPValStopTime`, `fixedPValSelection_eq_tilde`,
+  `exists_fixedPValSelection_ne_ge_threshold`.
 - Fixed-threshold specialization of Section 4.2 Proposition 4 and Algorithm 2
   (`implementation.tex:264-336`): `fixedSwapStopTime`, `fixedPValThreshold`, `fixedPValRefSet`,
   `refSet_fixedPValSelection_eq`, `fixedPValPredictionSet`,
@@ -76,11 +76,11 @@ standard Lean axioms:
 
 ## Formalization note
 
-In **Lemma 3** (`\label{lem:fixed_pval}`, `appendix.tex:2587-2588`), the display defining the
-stopping time `T` prints `\ge q(n+1)` instead of `\le q(n+1)`, whereas the proof at
-`appendix.tex:2597, 2604` uses `\le q(n+1)`. We formalize `T` with `\le q(n+1)` in
-`fixedPValStopTime`, prove `fixedPValSelection_eq_tilde`, and provide
-`exists_fixedPValSelection_ne_ge_threshold`; see `Papers/arxiv_2403_03868/README.md`.
+In **Lemma 3** (`appendix.tex:2587-2588`), the display defining the stopping time `T` prints
+`\ge q(n+1)` instead of `\le q(n+1)`, whereas the proof at `appendix.tex:2597, 2604` uses
+`\le q(n+1)`. We formalize `T` with `\le q(n+1)` in `fixedPValStopTime`, prove
+`fixedPValSelection_eq_tilde`, and provide `exists_fixedPValSelection_ne_ge_threshold`; see
+`README.md`.
 -/
 
 public section
@@ -223,7 +223,7 @@ theorem isCalibPermInvariant_fixedPValSelection (S : 𝒳 → ℝ → ℝ) (q : 
 
 /-- Extended-real stopping time `T = \inf \{t \in \mathcal{T} :
 1 + \sum_{i \in [n]} \mathbf{1}\{\widehat{S}_i \ge t, Y_i \le c_i\} \le q(n + 1)\}`
-associated with fixed-threshold p-value selection (`\label{lem:fixed_pval}`,
+associated with fixed-threshold p-value selection (**Lemma 3**,
 `appendix.tex:2587-2588, 2597, 2604`). -/
 noncomputable def fixedPValStopTime (S : 𝒳 → ℝ → ℝ) (q : ℝ)
     (dc : Fin n → (𝒳 × ℝ) × ℝ) (dt : Fin m → 𝒳 × ℝ) : WithTop ℝ :=
@@ -252,7 +252,7 @@ private lemma card_calibNull_le_of_le (S : 𝒳 → ℝ → ℝ) (dc : Fin n →
     simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi ⊢
     exact ⟨ht.trans hi.1, hi.2⟩
 
-/-- Stopping-time reformulation of fixed-threshold p-value selection (`\label{lem:fixed_pval}`,
+/-- Stopping-time reformulation of fixed-threshold p-value selection (**Lemma 3**,
 `appendix.tex:2583-2608`): `\widehat{\mathcal{S}}_{\mathrm{fixed}}` coincides with
 `\{j \in [m] : \widehat{S}_{n+j} \ge T\}`. -/
 theorem fixedPValSelection_eq_tilde (S : 𝒳 → ℝ → ℝ) (q : ℝ)
@@ -280,8 +280,8 @@ theorem mem_fixedPValSelection_iff_stopTime_le (S : 𝒳 → ℝ → ℝ) (q : �
   rw [fixedPValSelection_eq_tilde]
   simp
 
-/-- Counterexample to the literal `\ge q(n + 1)` inequality printed in `appendix.tex:2588` of
-`\label{lem:fixed_pval}`: for `n = 1`, `m = 1`, `q = 1 / 4 \in (0, 1)`, and an antitone score
+/-- Counterexample to the literal `\ge q(n + 1)` inequality printed in **Lemma 3**
+(`appendix.tex:2588`): for `n = 1`, `m = 1`, `q = 1 / 4 \in (0, 1)`, and an antitone score
 function `S`, `fixedPValSelection S q dc dt = ∅` (since `p_0 = 1 > 1 / 4`), whereas replacing
 `\le q(n + 1)` by `\ge q(n + 1)` in the stopping time yields `{0} ≠ ∅`. -/
 theorem exists_fixedPValSelection_ne_ge_threshold :
@@ -412,7 +412,7 @@ section ReferenceSetReduction
 
 variable {𝒳 : Type*} {n m : ℕ}
 
-/-- Candidate stopping-time threshold `T_j^{\mathrm{fixed}}(k, \ell)` (`\label{eq:fixed_pval_T}`,
+/-- Candidate stopping-time threshold `T_j^{\mathrm{fixed}}(k, \ell)` (**Proposition 4**,
 `implementation.tex:281-288`). -/
 noncomputable def fixedPValThreshold (S : 𝒳 → ℝ → ℝ) (q : ℝ)
     (dc : Fin n → (𝒳 × ℝ) × ℝ) (dt : Fin m → 𝒳 × ℝ)
@@ -436,7 +436,7 @@ theorem fixedPValThreshold_def (S : 𝒳 → ℝ → ℝ) (q : ℝ)
           q * ((n : ℝ) + 1)) := by rfl
 
 /-- Closed-form two-regime reference set `\widehat{\mathcal{R}}_{n+j}^{\mathrm{fixed}, k}`
-(`\label{eq:fixed_pval_ref}`, `implementation.tex:274-279`). -/
+(**Proposition 4**, `implementation.tex:274-279`). -/
 noncomputable def fixedPValRefSet (S : 𝒳 → ℝ → ℝ) (q : ℝ) (𝔖 : Set (Finset (Fin m)))
     (dc : Fin n → (𝒳 × ℝ) × ℝ) (dt : Fin m → 𝒳 × ℝ) (j : Fin m) (k : ℕ) :
     Finset (Fin n) :=
@@ -509,8 +509,8 @@ private lemma finiteThresholdInf_eq_of_min_le_coe {calT : Finset ℝ} {P Q : ℝ
     exact le_antisymm
       ((finiteThresholdInf_le_coe_of_mem ht₀ ((hPQ t₀ ht₀x).mpr hQt₀)).trans_eq heq) hle
 
-/-- First stopping-time identity for `y \le c_{n+j}` (`\label{lemma:fixed_smally}`,
-`appendix.tex:1039-1076`): when `Y_i \le c_i` and
+/-- First stopping-time identity for `y \le c_{n+j}` (`appendix.tex:1039-1076`): when
+`Y_i \le c_i` and
 `\min(T_j^{\mathrm{fixed}}(1, 0), T^{\mathrm{swap}(i,j)}(y)) \le \widehat{S}_i`, the swapped
 stopping time equals `T_j^{\mathrm{fixed}}(1, 0)`. -/
 theorem fixedSwapStopTime_eq_one_zero_of_le (S : 𝒳 → ℝ → ℝ) (q : ℝ)
@@ -527,9 +527,8 @@ theorem fixedSwapStopTime_eq_one_zero_of_le (S : 𝒳 → ℝ → ℝ) (q : ℝ)
     zero_add, one_mul]
   constructor <;> intro h <;> linarith
 
-/-- Second stopping-time identity for `y \le c_{n+j}` (`\label{lemma:fixed_smally}`,
-`appendix.tex:1080-1120`): when `c_i < Y_i`, the swapped stopping time equals
-`T_j^{\mathrm{fixed}}(1, 1)`. -/
+/-- Second stopping-time identity for `y \le c_{n+j}` (`appendix.tex:1080-1120`): when
+`c_i < Y_i`, the swapped stopping time equals `T_j^{\mathrm{fixed}}(1, 1)`. -/
 theorem fixedSwapStopTime_eq_one_one_of_gt (S : 𝒳 → ℝ → ℝ) (q : ℝ)
     (dc : Fin n → (𝒳 × ℝ) × ℝ) (dt : Fin m → 𝒳 × ℝ)
     (i : Fin n) (j : Fin m) {y : ℝ} (hy : y ≤ (dt j).2)
@@ -543,8 +542,8 @@ theorem fixedSwapStopTime_eq_one_one_of_gt (S : 𝒳 → ℝ → ℝ) (q : ℝ)
     fun h ↦ not_le_of_gt hi h.2
   simp [hnpi, hy]
 
-/-- First stopping-time identity for `c_{n+j} < y` (`\label{lemma:fixed_bigy}`,
-`appendix.tex:1170-1240`): when `Y_i \le c_i` and
+/-- First stopping-time identity for `c_{n+j} < y` (`appendix.tex:1170-1240`): when
+`Y_i \le c_i` and
 `\min(T_j^{\mathrm{fixed}}(0, 0), T^{\mathrm{swap}(i,j)}(y)) \le \widehat{S}_i`, the swapped
 stopping time equals `T_j^{\mathrm{fixed}}(0, 0)`. -/
 theorem fixedSwapStopTime_eq_zero_zero_of_le (S : 𝒳 → ℝ → ℝ) (q : ℝ)
@@ -562,9 +561,8 @@ theorem fixedSwapStopTime_eq_zero_zero_of_le (S : 𝒳 → ℝ → ℝ) (q : ℝ
     zero_mul, add_zero]
   constructor <;> intro h <;> linarith
 
-/-- Second stopping-time identity for `c_{n+j} < y` (`\label{lemma:fixed_bigy}`,
-`appendix.tex:1250-1420`): when `c_i < Y_i`, the swapped stopping time equals
-`T_j^{\mathrm{fixed}}(0, 1)`. -/
+/-- Second stopping-time identity for `c_{n+j} < y` (`appendix.tex:1250-1420`): when
+`c_i < Y_i`, the swapped stopping time equals `T_j^{\mathrm{fixed}}(0, 1)`. -/
 theorem fixedSwapStopTime_eq_zero_one_of_gt (S : 𝒳 → ℝ → ℝ) (q : ℝ)
     (dc : Fin n → (𝒳 × ℝ) × ℝ) (dt : Fin m → 𝒳 × ℝ)
     (i : Fin n) (j : Fin m) {y : ℝ} (hy : (dt j).2 < y)
@@ -613,7 +611,7 @@ private lemma refSet_fixedPValSelection_eq_of_stopTime_cases (S : 𝒳 → ℝ �
       fun h ↦ h.elim (fun ⟨hle', _⟩ ↦ False.elim (hni hle')) fun ⟨_, hth, hS⟩ ↦ ⟨hth, hS⟩⟩
 
 /-- Reference-set simplification for fixed-threshold p-value selection when `c_{n+j} < y`
-(`\label{prop:general_conf_pval}`, `implementation.tex:274`, `appendix.tex:1165-1420`):
+(**Proposition 4**, `implementation.tex:274`, `appendix.tex:1165-1420`):
 `\widehat{\mathcal{R}}_{n+j}(y) = \widehat{\mathcal{R}}_{n+j}^{\mathrm{fixed}, 0}`. -/
 theorem refSet_fixedPValSelection_of_gt (S : 𝒳 → ℝ → ℝ) (q : ℝ) (𝔖 : Set (Finset (Fin m)))
     (dc : Fin n → (𝒳 × ℝ) × ℝ) (dt : Fin m → 𝒳 × ℝ) (j : Fin m) {y : ℝ}
@@ -624,7 +622,7 @@ theorem refSet_fixedPValSelection_of_gt (S : 𝒳 → ℝ → ℝ) (q : ℝ) (�
     (fun i hi ↦ fixedSwapStopTime_eq_zero_one_of_gt S q dc dt i j hy hi)
 
 /-- Reference-set simplification for fixed-threshold p-value selection when `y \le c_{n+j}`
-(`\label{prop:general_conf_pval}`, `implementation.tex:275`, `appendix.tex:1035-1160`):
+(**Proposition 4**, `implementation.tex:275`, `appendix.tex:1035-1160`):
 `\widehat{\mathcal{R}}_{n+j}(y) = \widehat{\mathcal{R}}_{n+j}^{\mathrm{fixed}, 1}`. -/
 theorem refSet_fixedPValSelection_of_le (S : 𝒳 → ℝ → ℝ) (q : ℝ) (𝔖 : Set (Finset (Fin m)))
     (dc : Fin n → (𝒳 × ℝ) × ℝ) (dt : Fin m → 𝒳 × ℝ) (j : Fin m) {y : ℝ}
@@ -635,7 +633,7 @@ theorem refSet_fixedPValSelection_of_le (S : 𝒳 → ℝ → ℝ) (q : ℝ) (�
     (fun i hi ↦ fixedSwapStopTime_eq_one_one_of_gt S q dc dt i j hy hi)
 
 /-- Combined two-regime reference-set reduction for fixed-threshold conformal p-value selection
-(`\label{prop:general_conf_pval}`, `implementation.tex:264-290`): for every `y \in \mathbb{R}`,
+(**Proposition 4**, `implementation.tex:264-290`): for every `y \in \mathbb{R}`,
 `\widehat{\mathcal{R}}_{n+j}(y)` equals `\widehat{\mathcal{R}}_{n+j}^{\mathrm{fixed}, 0}` when
 `c_{n+j} < y` and `\widehat{\mathcal{R}}_{n+j}^{\mathrm{fixed}, 1}` when `y \le c_{n+j}`. -/
 theorem refSet_fixedPValSelection_eq (S : 𝒳 → ℝ → ℝ) (q : ℝ) (𝔖 : Set (Finset (Fin m)))
@@ -655,7 +653,7 @@ theorem refSet_fixedPValSelection_eq (S : 𝒳 → ℝ → ℝ) (q : ℝ) (𝔖 
   · exact refSet_fixedPValSelection_of_le S q 𝔖 dc dt j (le_of_not_gt hy)
 
 /-- Closed-form two-regime JOMI prediction set for fixed-threshold conformal p-value selection
-(`\label{alg:pval_fix}`, `implementation.tex:312-336`). -/
+(**Algorithm 2**, `implementation.tex:312-336`). -/
 def fixedPValPredictionSet (V S : 𝒳 → ℝ → ℝ) (q : ℝ) (𝔖 : Set (Finset (Fin m)))
     (dc : Fin n → (𝒳 × ℝ) × ℝ) (dt : Fin m → 𝒳 × ℝ) (α : ℝ) (j : Fin m) : Set ℝ :=
   {y : ℝ | (dt j).2 < y ∧
@@ -695,7 +693,7 @@ theorem mem_fixedPValPredictionSet_iff (V S : 𝒳 → ℝ → ℝ) (q : ℝ)
 
 /-- Exact agreement between `jomiPredictionSet` (with nonconformity score `V` lifted to
 `(X_k, c_k) \in \mathcal{X} \times \mathbb{R}`) and the closed-form two-regime prediction set
-`fixedPValPredictionSet` (`\label{alg:pval_fix}`, `implementation.tex:312-336`). -/
+`fixedPValPredictionSet` (**Algorithm 2**, `implementation.tex:312-336`). -/
 theorem jomiPredictionSet_fixedPValSelection_eq (V S : 𝒳 → ℝ → ℝ) (q : ℝ)
     (𝔖 : Set (Finset (Fin m))) (dc : Fin n → (𝒳 × ℝ) × ℝ) (dt : Fin m → 𝒳 × ℝ)
     (α : ℝ) (j : Fin m) :

@@ -22,7 +22,7 @@ import Mathlib.Topology.Algebra.Order.LiminfLimsup
 
 Formalizes Section 3 (`\label{sec:bounds}`, `\label{thm:BB}`) of Karthik Duraisamy, "Finite
 Sample Analysis and Bounds of Generalization Error of Gradient Descent in In-Context Linear
-Regression" (`arXiv:2405.02462v1`): exact second moments and variances of the noiseless
+Regression" (`arXiv:2405.02462v2`): exact second moments and variances of the noiseless
 multi-output and scalar systematic loss and the noisy scalar (`m = 1`) pointwise test loss,
 Chebyshev concentration inequalities, Theorem 3.1 (`\label{thm:BB}`), and the large-`n` and
 iterated `n → ∞`, `N → ∞` asymptotics of the noiseless bound factor. All results are proved
@@ -49,7 +49,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-* `arXiv:2405.02462v1` (`ex_article.tex`):
+* `arXiv:2405.02462v2` (`ex_article.tex`):
   * Theorem 3.1 (`\label{thm:BB}`, lines 162–173), noiseless bound and large-`n` asymptotics
     (lines 176–186), and proof of Section 3 (lines 201–326).
 

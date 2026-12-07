@@ -5,7 +5,7 @@ Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Xiaoyuan Zhang, Liang Zhao,
 Yingying Yu, Xi Lin, Yifan Chen, Han Zhao, and Qingfu Zhang, "LibMOON: A
 Gradient-based MultiObjective OptimizatioN Library in PyTorch",
-arXiv:2409.02969 (v1), https://arxiv.org/abs/2409.02969. Original paper
+arXiv:2409.02969 (v3), https://arxiv.org/abs/2409.02969. Original paper
 copyright (c) 2024 the author(s), licensed under Creative Commons Attribution
 4.0 International (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see Section 5 of
@@ -24,7 +24,7 @@ public import Mathlib.Topology.MetricSpace.Basic
 
 This module formalizes the first five set-level evaluation metrics from Section 3.1 ("Supported
 metrics", lines 214–216) and Appendix A.3 ("Metrics", Group 1 items 1–5,
-Equations 12–13, and Table 9 `\label{tab:metrics}`, lines 742–768) of `arXiv:2409.02969v1`
+Equations 12–13, and Table 9 `\label{tab:metrics}`, lines 742–768) of `arXiv:2409.02969v3`
 (*LibMOON: A Gradient-based MultiObjective OptimizatioN Library in PyTorch*):
 
 1. **Hypervolume (`hvMetric`, lines 748–751)**: paper-aligned set identity `dominatedRegion_id_eq`

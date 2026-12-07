@@ -44,7 +44,7 @@ perturbation constant.
 
 ## Source correspondence
 
-Corresponds to `ShiWen-manuscript.tex` (`arXiv:2408.01913v1`), Section 1 (`\eqref{model}`,
+Corresponds to `ShiWen-manuscript.tex` (`arXiv:2408.01913v2`), Section 1 (`\eqref{model}`,
 `\eqref{wphi}`), Section 3 (Lemma `\label{pa}`), Section 4 (`\eqref{T}`), Section 4.1
 (Lemma `\label{dt}`), and the resolvent / Poisson identities (`\eqref{poi}`) used in Sections 4–5.
 

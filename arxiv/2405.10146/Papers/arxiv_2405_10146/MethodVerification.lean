@@ -22,13 +22,13 @@ import PaperLib.Analysis.Matrix.SqrtLipschitz
 Formalization of the update-map regularity proofs and matrix square-root $L^p$ Lipschitz lemma in
 Section 1.1 and Appendix A of Arne Bouillon, Toon Ingelaere, and Giovanni Samaey,
 *Single-ensemble multilevel Monte Carlo for discrete ensemble Kalman methods*
-(`arXiv:2405.10146v1`, `ms.tex`), proved under standard Lean axioms:
+(`arXiv:2405.10146v2`, `ms.tex`), proved under standard Lean axioms:
 
 1. **Ensemble Kalman filter (EnKF)**: `enkfGain`, `enkfFilterForm`, `enkfUpdate`, equivalence
    between the filtering form and update form, continuity and $L^{\ge 2}$ closure of `enkfGain`, and
    `isUpdateLipschitz_enkfUpdate`.
 2. **Deterministic ensemble Kalman filter (DEnKF)**: `denkfFilterForm`, `denkfUpdate`, equivalence
-   between `\label{ex:intro:ipm:denkf}` and `\label{lmm:apdx-proofs:denkf}`, and
+   between Example 2 (`ms.tex:87`) and Lemma 9 (`ms.tex:567`), and
    `isUpdateLipschitz_denkfUpdate`.
 3. **Ensemble Kalman inversion (EKI) and enlarged-space identification**: `ekiGain`, `ekiUpdate`,
    continuity and $L^{\ge 2}$ closure of `ekiGain`, `isUpdateLipschitz_ekiUpdate`, `ekiEnlargedH`,
@@ -62,16 +62,16 @@ Section 1.1 and Appendix A of Arne Bouillon, Toon Ingelaere, and Giovanni Samaey
 ## Source correspondence
 
 Anchored to `ms.tex`, Section 1.1 and Appendix A:
-* `\label{ex:intro:ipm:enkf}`, `\label{lmm:apdx-proofs:enkf}` (`ms.tex`, lines 83, 549–563):
+* Example 1 (`ms.tex:80`), Lemma 8 (`ms.tex:548`, lines 83, 549–563):
   `enkfGain`, `enkfFilterForm`, `enkfUpdate`, `enkfUpdate_eq_enkfFilterForm`,
   `isUpdateLipschitz_enkfUpdate`.
-* `\label{ex:intro:ipm:denkf}`, `\label{lmm:apdx-proofs:denkf}` (`ms.tex`, lines 90, 567–576):
+* Example 2 (`ms.tex:87`), Lemma 9 (`ms.tex:567`, lines 90, 567–576):
   `denkfFilterForm`, `denkfUpdate`, `denkfUpdate_eq_denkfFilterForm`,
   `isUpdateLipschitz_denkfUpdate`.
-* `\label{ex:intro:ipm:eki}`, `\label{lmm:apdx-proofs:enkf}` (`ms.tex`, lines 109, 563–564):
+* Example 3 (`ms.tex:106`), Lemma 8 (`ms.tex:548`, lines 109, 563–564):
   `ekiGain`, `ekiUpdate`, `isUpdateLipschitz_ekiUpdate`, `ekiEnlargedH`,
   `enkfUpdate_enlarged_fst_eq_ekiUpdate`.
-* `\label{lmm:apdx-proofs:ipm:sqrtm}` (`ms.tex`, lines 578–580):
+* Lemma 10 (`ms.tex:579`, lines 578–580):
   `continuousOn_cfcSqrt_posSemidef`, `continuous_cfcSqrt_posSemidefPart`,
   `memLpGeTwo_cfcSqrt_posSemidef`, `rvLpNorm_cfcSqrt_sub_le_sqrt_two_div`.
 
@@ -316,7 +316,7 @@ theorem enkfGain_eq_of_posSemidef {d dy : ℕ} (H : Matrix (Fin dy) (Fin d) ℝ)
         (H * (θ : Matrix (Fin d) (Fin d) ℝ) * Hᵀ + Γ)⁻¹ := by
   rw [enkfGain_def, kalmanGainOp_eq_of_posSemidef H Γ hθ]
 
-/-- EnKF filtering form (`\label{ex:intro:ipm:enkf}`, `ms.tex:83`):
+/-- EnKF filtering form (Example 1, `ms.tex:80,83`):
 $(I - K H) g + K (y_{n+1} + \sqrt{\Gamma} \xi)$. -/
 def enkfFilterForm {d dy : ℕ} (H : Matrix (Fin dy) (Fin d) ℝ) (Γ : Matrix (Fin dy) (Fin dy) ℝ)
     (y : ℕ → EuclideanSpace ℝ (Fin dy)) (n : ℕ) (g : EuclideanSpace ℝ (Fin d))
@@ -345,7 +345,7 @@ theorem enkfFilterForm_apply {d dy : ℕ} (H : Matrix (Fin dy) (Fin d) ℝ)
   unfold enkfFilterForm; rfl
 
 /-- EnKF particle update map $\Psi_n^g(u, \theta, \xi) = g + K(y_{n+1} - H g + \sqrt{\Gamma}\xi)$
-(`\label{lmm:apdx-proofs:enkf}`, `ms.tex:552`). -/
+(Lemma 8, `ms.tex:548,552`). -/
 def enkfUpdate {d dy : ℕ} (H : Matrix (Fin dy) (Fin d) ℝ) (Γ : Matrix (Fin dy) (Fin dy) ℝ)
     (y : ℕ → EuclideanSpace ℝ (Fin dy)) (n : ℕ) (_u g : EuclideanSpace ℝ (Fin d))
     (θ : selfAdjoint (Matrix (Fin d) (Fin d) ℝ)) (ξ : EuclideanSpace ℝ (Fin dy)) :
@@ -372,7 +372,7 @@ theorem enkfUpdate_apply {d dy : ℕ} (H : Matrix (Fin dy) (Fin d) ℝ) (Γ : Ma
   unfold enkfUpdate; rfl
 
 /-- Equivalence of the innovation update `enkfUpdate` (`ms.tex:552`) and the filtering formula
-`enkfFilterForm` (`\label{ex:intro:ipm:enkf}`, `ms.tex:83`). -/
+`enkfFilterForm` (Example 1, `ms.tex:80,83`). -/
 theorem enkfUpdate_eq_enkfFilterForm {d dy : ℕ} (H : Matrix (Fin dy) (Fin d) ℝ)
     (Γ : Matrix (Fin dy) (Fin dy) ℝ) (y : ℕ → EuclideanSpace ℝ (Fin dy)) (n : ℕ)
     (u g : EuclideanSpace ℝ (Fin d)) (θ : selfAdjoint (Matrix (Fin d) (Fin d) ℝ))
@@ -586,7 +586,7 @@ end EnKF
 
 section DEnKF
 
-/-- DEnKF filtering form (`\label{ex:intro:ipm:denkf}`, `ms.tex:90`):
+/-- DEnKF filtering form (Example 2, `ms.tex:87,90`):
 $(I - K H) g + K (y_{n+1} + \tfrac{1}{2} H (g - \theta^{(1)}))$. -/
 def denkfFilterForm {d dy : ℕ} (H : Matrix (Fin dy) (Fin d) ℝ) (Γ : Matrix (Fin dy) (Fin dy) ℝ)
     (y : ℕ → EuclideanSpace ℝ (Fin dy)) (n : ℕ) (g : EuclideanSpace ℝ (Fin d))
@@ -616,7 +616,7 @@ theorem denkfFilterForm_apply {d dy : ℕ} (H : Matrix (Fin dy) (Fin d) ℝ)
 
 /-- DEnKF particle update map
 $\Psi_n^g(u, \theta, \xi) = g + K(y_{n+1} - \tfrac{1}{2} H(g + \theta^{(1)}))$
-(`\label{lmm:apdx-proofs:denkf}`, `ms.tex:571`). -/
+(Lemma 9, `ms.tex:567,571`). -/
 def denkfUpdate {d dy dξ : ℕ} (H : Matrix (Fin dy) (Fin d) ℝ) (Γ : Matrix (Fin dy) (Fin dy) ℝ)
     (y : ℕ → EuclideanSpace ℝ (Fin dy)) (n : ℕ) (_u g : EuclideanSpace ℝ (Fin d))
     (θ : EuclideanSpace ℝ (Fin d) × selfAdjoint (Matrix (Fin d) (Fin d) ℝ))
@@ -646,7 +646,7 @@ theorem denkfUpdate_apply {d dy dξ : ℕ} (H : Matrix (Fin dy) (Fin d) ℝ)
   unfold denkfUpdate; rfl
 
 /-- Equivalence of `denkfUpdate` (`ms.tex:571`) and `denkfFilterForm`
-(`\label{ex:intro:ipm:denkf}`, `ms.tex:90`). -/
+(Example 2, `ms.tex:87,90`). -/
 theorem denkfUpdate_eq_denkfFilterForm {d dy dξ : ℕ} (H : Matrix (Fin dy) (Fin d) ℝ)
     (Γ : Matrix (Fin dy) (Fin dy) ℝ) (y : ℕ → EuclideanSpace ℝ (Fin dy)) (n : ℕ)
     (u g : EuclideanSpace ℝ (Fin d))
@@ -835,7 +835,7 @@ end DEnKF
 section EKI
 
 /-- EKI gain matrix $\tau \theta^{(2)} (\tau I^+(\theta^{(1)}) + \Gamma)^{-1}$
-(`\label{ex:intro:ipm:eki}`, `ms.tex:109`). -/
+(Example 3, `ms.tex:106,109`). -/
 def ekiGain {du dg : ℕ} (τ : ℝ) (Γ : Matrix (Fin dg) (Fin dg) ℝ)
     (θ : selfAdjoint (Matrix (Fin dg) (Fin dg) ℝ) × Matrix (Fin du) (Fin dg) ℝ) :
     Matrix (Fin du) (Fin dg) ℝ :=
@@ -866,7 +866,7 @@ theorem ekiGain_eq_of_posSemidef {du dg : ℕ} (τ : ℝ) (Γ : Matrix (Fin dg) 
     ekiGain τ Γ θ = τ • θ.2 * (τ • (θ.1 : Matrix (Fin dg) (Fin dg) ℝ) + Γ)⁻¹ := by
   rw [ekiGain_def, Matrix.IsHermitian.posSemidefPart_eq_self_of_posSemidef hθ]
 
-/-- Non-adaptive EKI particle update map (`\label{ex:intro:ipm:eki}`, `ms.tex:109`):
+/-- Non-adaptive EKI particle update map (Example 3, `ms.tex:106,109`):
 $u + \tau_n \theta^{(2)} (\tau_n I^+(\theta^{(1)}) + \Gamma)^{-1}
 (y - g + \sqrt{\tau_n^{-1}\Gamma}\xi)$. -/
 def ekiUpdate {du dg : ℕ} (τ : ℕ → ℝ) (Γ : Matrix (Fin dg) (Fin dg) ℝ)
@@ -1237,11 +1237,11 @@ private lemma posSemidef_lowerRight_of_enlarged {du dg : ℕ}
     exact Finset.sum_congr rfl fun j _ ↦ by rw [hθ_gg i j]
   rwa [heq]
 
-/-- **Enlarged-space identification of non-adaptive EKI with EnKF (`\label{lmm:apdx-proofs:enkf}`,
-`ms.tex:563`)**: for positive semidefinite block covariance `θ_enl` with upper-right block `θ_ug`
-and lower-right block `θ_gg`, and `τ n > 0`, the first `du` coordinates of the enlarged-space
-EnKF update with observation matrix `ekiEnlargedH du dg = [0, I_{dg}]` and scaled noise covariance
-`(τ n)⁻¹ • Γ` agree identically with `ekiUpdate τ Γ y n u g (θ_gg, θ_ug) ξ`. -/
+/-- **Enlarged-space identification of non-adaptive EKI with EnKF (Lemma 8,
+`ms.tex:548,563`)**: for positive semidefinite block covariance `θ_enl` with upper-right block
+`θ_ug` and lower-right block `θ_gg`, and `τ n > 0`, the first `du` coordinates of the
+enlarged-space EnKF update with observation matrix `ekiEnlargedH du dg = [0, I_{dg}]` and scaled
+noise covariance `(τ n)⁻¹ • Γ` agree identically with `ekiUpdate τ Γ y n u g (θ_gg, θ_ug) ξ`. -/
 theorem enkfUpdate_enlarged_fst_eq_ekiUpdate {du dg : ℕ} (τ : ℕ → ℝ)
     (Γ : Matrix (Fin dg) (Fin dg) ℝ) (y : EuclideanSpace ℝ (Fin dg)) (n : ℕ)
     (u_enl : EuclideanSpace ℝ (Fin (du + dg))) (u : EuclideanSpace ℝ (Fin du))
@@ -1441,7 +1441,7 @@ private lemma inv_sqrt_le_sqrt_two_div {μ : ℝ} :
         gcongr; exact Real.one_le_sqrt.mpr (by norm_num)
     _ = Real.sqrt (2 / μ) := by rw [Real.sqrt_div (by positivity), div_eq_mul_inv]
 
-/-- **Lemma 10 (`\label{lmm:apdx-proofs:ipm:sqrtm}`, `ms.tex:578–580`)**: for
+/-- **Lemma 10 (`ms.tex:578–580`)**: for
 `M₁, M₂ ∈ L^{\ge 2}(P')` with `μ > 0`, `∀ ω', (M₁ ω' - μ • 1).PosSemidef`, and
 `∀ ω', (M₂ ω').PosSemidef`, `‖√M₁ - √M₂‖_p ≤ √(2 / μ) * ‖M₁ - M₂‖_p` for all `p ≥ 2`. -/
 theorem rvLpNorm_cfcSqrt_sub_le_sqrt_two_div {Ω' : Type*} [MeasurableSpace Ω']

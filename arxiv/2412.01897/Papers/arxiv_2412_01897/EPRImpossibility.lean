@@ -37,10 +37,10 @@ Lean axioms:
   counterexample on `positionWeyl` showing why `sin (θ' - θ) ≠ 0` (excluding antiparallel
   `θ' = θ + π`) is necessary in `main.tex:182` (`counterexample_antiparallel_angles`).
 * **Theorem 2 (`thm:epr`, `main.tex:138-141, 184-227`)**: explicit WLOG phase-shift reduction to
-  `x = p = 0`, product-operator eigenvalue identity `\eqref{star}`, orthogonal-direction CCR
-  braiding implication `\eqref{condtheta}`, product-basis `HasSum` expansion `\eqref{starp}`,
-  countable-`K_A` projection step, and the main EPR impossibility theorems for both `θ : ℝ` and
-  `θ ∈ Set.Icc 0 (2 * Real.pi)` (as well as the symmetric `W_B` version).
+  `x = p = 0`, product-operator eigenvalue identity Eq. (2) (`main.tex:186`), orthogonal-direction
+  CCR braiding implication Eq. (3) (`main.tex:195`), product-basis `HasSum` expansion Eq. (4)
+  (`main.tex:206`), countable-`K_A` projection step, and the main EPR impossibility theorems for
+  both `θ : ℝ` and `θ ∈ Set.Icc 0 (2 * Real.pi)` (as well as the symmetric `W_B` version).
 * **Intended-domain non-vacuity and sharpness (`main.tex:66, 123, 138`)**: concrete bipartite
   Halvorson instantiation, local `Q_A, P_B` joint unit eigenstate on
   `positionWeyl ⊗ momentumWeyl`, and rotated non-bipartite realization of simultaneous `x_1 + x_2`

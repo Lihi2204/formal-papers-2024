@@ -20,7 +20,7 @@ import TauCeti.GroupTheory.Perm.Basic
 /-!
 # Multiweb Split-Web Trace and Blowup Matching Sum (Eqs. (10)–(11))
 
-Formalizes Section II.A (`\label{sec:webs_and_traces}`, lines 268–338, Eqs. (10)–(11)) of
+Formalizes Section II.A (lines 268–338, Eqs. (10)–(11)) of
 Sri Tata, *Rank-$N$ Dimer Models on Surfaces* (`arXiv:2408.12066v1`):
 
 1. **Rank-`N` split web (`Multiweb.splitWeb`)**: splitting each edge `e` of multiplicity `m.mult e`
@@ -199,11 +199,13 @@ noncomputable def Multiweb.splitWeb (m : Multiweb Γ N) (cil : Ciliation Γ) (hN
 
 theorem Multiweb.splitWeb_blackDegree (m : Multiweb Γ N) (cil : Ciliation Γ) (hN : 0 < N)
     (b : (m.splitWeb cil hN).B) : (m.splitWeb cil hN).blackDegree b = N := by
-  rw [BipartiteRibbonGraph.blackDegree_def]; exact card_splitFiber m Γ.blackEnd b (m.sum_black b)
+  rw [BipartiteRibbonGraph.blackDegree_def (m.splitWeb cil hN) b]
+  exact card_splitFiber m Γ.blackEnd b (m.sum_black b)
 
 theorem Multiweb.splitWeb_whiteDegree (m : Multiweb Γ N) (cil : Ciliation Γ) (hN : 0 < N)
     (w : (m.splitWeb cil hN).W) : (m.splitWeb cil hN).whiteDegree w = N := by
-  rw [BipartiteRibbonGraph.whiteDegree_def]; exact card_splitFiber m Γ.whiteEnd w (m.sum_white w)
+  rw [BipartiteRibbonGraph.whiteDegree_def (m.splitWeb cil hN) w]
+  exact card_splitFiber m Γ.whiteEnd w (m.sum_white w)
 
 /-- Induced ciliation on `m.splitWeb cil hN`. -/
 noncomputable def Multiweb.splitCiliation (m : Multiweb Γ N) (cil : Ciliation Γ) (hN : 0 < N) :
@@ -670,7 +672,7 @@ theorem splitWebTrace_eq_factorialProd_mul_blowupMultiwebTrace {R : Type v} [Com
 theorem multiwebTrace_eq_blowupMultiwebTrace {K : Type v} [Field K] [CharZero K]
     (m : Multiweb Γ N) (hN : 0 < N) (cil : Ciliation Γ) (Φ : GraphConnection Γ N K) :
     multiwebTrace m hN cil Φ = blowupMultiwebTrace m cil Φ := by
-  rw [multiwebTrace_def, splitWebTrace_eq_factorialProd_mul_blowupMultiwebTrace,
+  rw [multiwebTrace_def m hN cil Φ, splitWebTrace_eq_factorialProd_mul_blowupMultiwebTrace,
     mul_div_cancel_left₀ _ (Nat.cast_ne_zero.mpr m.factorialProd_pos.ne')]
 
 end MultiwebSplitTrace

@@ -1,10 +1,12 @@
 # First and Second-Order Cucker–Smale Models with Non-Universal Interaction, Time Delay, and Communication Failures
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`) of:
 
 - **Title**: *First and second-order Cucker-Smale models with non-universal interaction, time delay and communication failures*
 - **Authors**: Chiara Cicolani, Elisa Continelli, Cristina Pignotti
-- **Source**: `arXiv:2407.06647` (2024-07-09; `main.tex`, also published as DOI `10.1007/s10884-025-10452-4`)
+- **Source**: `arXiv:2407.06647v1` (2024-07-09; `main.tex`, also published as DOI `10.1007/s10884-025-10452-4`)
 
 ## Formalization Notes
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yichen Zhou, Yanglei Song, Serdar Yüksel,
    "Robustness to Model Approximation, Model Learning From Data, and Sample Complexity in
-   Wasserstein Regular MDPs", arXiv:2410.14116 (v1), https://arxiv.org/abs/2410.14116v1. Original
+   Wasserstein Regular MDPs", arXiv:2410.14116 (v6), https://arxiv.org/abs/2410.14116v6. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -74,7 +74,7 @@ together with the three-term empirical residual discrepancy decomposition.
 
 ## Source correspondence
 
-Corresponds to `ZSYModelApproximation.tex` (`arXiv:2410.14116v1`),
+Corresponds to `ZSYModelApproximation.tex` (`arXiv:2410.14116v6`),
 under standard Lean axioms: Section 4.1 (`\label{drivingnoiseapprox}`, Lemmas 4.1 & 4.2), Section
 4.2.2 parametric disturbance remark (lines 1998–2034), and Section 4.3 projected additive dynamics
 and empirical residual discrepancy bound (lines 2043–2073, 2093–2119).

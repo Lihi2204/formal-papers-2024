@@ -1,12 +1,14 @@
-# Regularized Unconstrained Weakly Submodular Maximization (`arXiv:2408.04620v1`)
+# Regularized Unconstrained Weakly Submodular Maximization (`arXiv:2408.04620v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 (`v4.36.0`) formalization of Yanhui Zhu, Samik Basu, and A. Pavan,
-*Regularized Unconstrained Weakly Submodular Maximization* (`arXiv:2408.04620v1`).
+*Regularized Unconstrained Weakly Submodular Maximization* (`arXiv:2408.04620v2`).
 
 ## Scope Summary
 
 All sound definitions, algorithmic models, query-complexity bounds, and positive results of
-`arXiv:2408.04620v1` are proved strictly under standard Lean axioms (`propext`, `Classical.choice`,
+`arXiv:2408.04620v2` are proved strictly under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`), with zero `sorry`s and zero custom axioms:
 
 - **Proved in full generality (`γ ∈ (0, 1]`)**: Definitions 1–3 (`def:sub`, `def:weak-sub`,
@@ -34,68 +36,39 @@ All sound definitions, algorithmic models, query-complexity bounds, and positive
 - **Title**: *Regularized Unconstrained Weakly Submodular Maximization*
 - **Author(s)**: Yanhui Zhu, Samik Basu, A. Pavan
 - **Copyright**: Copyright © 2024 Yanhui Zhu, Samik Basu, A. Pavan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2408.04620v1 (`arXiv:2408.04620v1`, staged TMLR-style preprint TeX); related CIKM 2024 proceedings DOI: https://doi.org/10.1145/3627673.3679651 (listed on arXiv; not present in the staged preprint TeX)
+- **Source**: https://arxiv.org/abs/2408.04620v2 (`arXiv:2408.04620v2`, staged TMLR-style preprint TeX); related CIKM 2024 proceedings DOI: https://doi.org/10.1145/3627673.3679651 (listed on arXiv; not present in the staged preprint TeX)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
-## Refuted Key Results
-
-All refutations below are proved strictly under standard Lean axioms (`propext`,
-`Classical.choice`, `Quot.sound`), satisfy all standing and local hypotheses of `arXiv:2408.04620v1`
-(jointly witnessed by `Papers.arxiv_2408_04620.ce6_standing_hypotheses_witness`), include an
-explicit execution-existence witness via `upAlg_isUPExecution`, and hold universally across every
-tie-breaking execution `IsUPExecution` of Algorithm 1:
-
-- **Theorem 1 (`th:unconstrained`, `main.tex:825-830`, `arXiv:2408.04620v1`)**: disproved by
-  `Papers.arxiv_2408_04620.not_theorem_unconstrained` (6-element instance with exact
-  submodularity ratio `γ = 1/2`, `ε = 1/10`, `f(OPT) = 35000`, `c(OPT) = 241`; every execution of
-  Algorithm 1 outputs `{0}` with profit `9910 < 11224.55 < γ(1 - ε) f(OPT) - c(OPT) - A / (γ(1 - ε))`).
-- **Theorem 10 (`th:unconstrained-approx`, `main.tex:1172-1180`, `arXiv:2408.04620v1`)**: disproved
-  for strict noise `δ = 1/10 > 0` (with tight `|f(S) - g(S)| = δ` everywhere) by
-  `Papers.arxiv_2408_04620.not_theorem_unconstrained_approx`, and for `δ = 0` by
-  `Papers.arxiv_2408_04620.not_theorem_unconstrained_approx_zero`.
-- **Lemma 2 (`lem:marginal-gain`, `main.tex:886-892`, `arXiv:2408.04620v1`)**: disproved for weakly
-  submodular `f` (`γ = 1/2`) by `Papers.arxiv_2408_04620.not_lemma_marginal_gain`, and disproved
-  in its literal form even for monotone submodular `f` (`γ = 1`, `ε = 9/10`) by
-  `Papers.arxiv_2408_04620.not_lemma_marginal_gain_submodular`.
-- **Lemma 3 (`lem:f-Si`, `main.tex:913-921`, `arXiv:2408.04620v1`)**: disproved (with the intended
-  product index `c(v_s)`) for weakly submodular `f` (`γ = 1/2`) by
-  `Papers.arxiv_2408_04620.not_lemma_f_Si`.
-- **Lemma 8 (`lem:unconstrained-h_St`, `main.tex:1107-1115`, `arXiv:2408.04620v1`)**: disproved under
-  Case 2.2 (`t = 2`) for weakly submodular `f` (`γ = 1/2`) by
-  `Papers.arxiv_2408_04620.not_lemma_unconstrained_h_St`.
-- **Corollary 7 (`col:lower-opt`, `main.tex:1075-1082`, `arXiv:2408.04620v1`)** (unrestricted literal
-  statement without the proof's line-1086 case-split hypothesis): disproved even for a modular
-  function (`γ = 1`, `ε = 1/10`) by `Papers.arxiv_2408_04620.not_corollary_lower_opt_unrestricted`.
-
-Downstream results not formalized (depend on refuted `lem:marginal-gain`, `lem:f-Si`, and
-`th:unconstrained` for weakly submodular `UP`): the weakly submodular `UP` specializations of
-Claim 4 (`claim:single-cost`, `main.tex:1001-1004`), Lemma 6 (`lem:h-upper-bound`,
-`main.tex:1024-1032`), and Corollary 7 (`col:lower-opt`, `main.tex:1075-1082`). Their underlying
-abstract algebraic inequalities are proved in `CaseAnalysis.lean` and instantiate cleanly for
-Modified ROI (`ModifiedROI.lean`) and for submodular `UP` (`SubmodularUP.lean`).
-
 ## Formalization Notes
 
-1. **Lazy priority-queue keys and line-7 pruning under weak submodularity (`main.tex:769-795, 825-830, 886-921, 1107-1115, 1172-1180`, `arXiv:2408.04620v1`)**:
+All counterexamples below are proved strictly under standard Lean axioms (`propext`,
+`Classical.choice`, `Quot.sound`).
+
+1. **Lazy priority-queue keys and line-7 pruning under weak submodularity (`main.tex:769-795, 825-830, 886-921, 1107-1115, 1172-1180`, `arXiv:2408.04620v2`)**:
    Algorithm 1 (`alg:up`) maintains stale upper-bound keys in a priority queue and permanently
    discards elements whose recorded key drops to `≤ γ` at line 7. The proof of Lemma 2
    (`main.tex:899`) and Case 1 (`main.tex:941, 947`) implicitly uses diminishing returns
    (`f(u | S_ℓ) ≤ f(u | S_u)`), which holds for submodular functions (`γ = 1`) but can fail when
-   `γ < 1`. In the 6-element instance of `Counterexamples.lean` (`γ = 1/2`, `ε = 1/10`, whose
-   standing hypotheses and execution existence are jointly witnessed by
-   `Papers.arxiv_2408_04620.ce6_standing_hypotheses_witness`), selecting element `0` temporarily
-   lowers the marginal gains of elements `2, 3 ∈ OPT` to `0`, causing line 7 to permanently
-   discard them; later adding element `1` restores `f` only at huge cost `35000`, so every
-   execution returns `{0}` with profit `9910`, far below the claimed bounds of Theorem 1
-   (`Papers.arxiv_2408_04620.not_theorem_unconstrained`), Theorem 10
-   (`Papers.arxiv_2408_04620.not_theorem_unconstrained_approx` and
-   `Papers.arxiv_2408_04620.not_theorem_unconstrained_approx_zero`), Lemma 2
-   (`Papers.arxiv_2408_04620.not_lemma_marginal_gain`), Lemma 3
-   (`Papers.arxiv_2408_04620.not_lemma_f_Si`), and Lemma 8
-   (`Papers.arxiv_2408_04620.not_lemma_unconstrained_h_St`).
-2. **Line-18 eviction in literal Lemma 2 even for submodular `f` (`main.tex:790, 886-892`, `arXiv:2408.04620v1`)**:
+   `γ < 1`. In the 6-element instance of `Counterexamples.lean` (exact submodularity ratio
+   `γ = 1/2`, `ε = 1/10`, `f(OPT) = 35000`, `c(OPT) = 241`), all standing and local hypotheses of
+   `arXiv:2408.04620v2` are jointly witnessed by
+   `Papers.arxiv_2408_04620.ce6_standing_hypotheses_witness`, with an explicit execution-existence
+   witness via `upAlg_isUPExecution`. Selecting element `0` temporarily lowers the marginal gains
+   of elements `2, 3 ∈ OPT` to `0`, causing line 7 to permanently discard them; later adding
+   element `1` restores `f` only at huge cost `35000`, so every tie-breaking execution
+   `IsUPExecution` of Algorithm 1 outputs `{0}` with profit
+   `9910 < 11224.55 < γ(1 - ε) f(OPT) - c(OPT) - A / (γ(1 - ε))`. This yields counterexamples to:
+   - **Theorem 1** (`th:unconstrained`, `main.tex:825-830`): `Papers.arxiv_2408_04620.not_theorem_unconstrained`.
+   - **Theorem 10** (`th:unconstrained-approx`, `main.tex:1172-1180`): disproved for strict noise
+     `δ = 1/10 > 0` (with tight `|f(S) - g(S)| = δ` everywhere) by
+     `Papers.arxiv_2408_04620.not_theorem_unconstrained_approx`, and for `δ = 0` by
+     `Papers.arxiv_2408_04620.not_theorem_unconstrained_approx_zero`.
+   - **Lemma 2** (`lem:marginal-gain`, `main.tex:886-892`): `Papers.arxiv_2408_04620.not_lemma_marginal_gain`.
+   - **Lemma 3** (`lem:f-Si`, `main.tex:913-921`, with the intended product index `c(v_s)`): `Papers.arxiv_2408_04620.not_lemma_f_Si`.
+   - **Lemma 8** (`lem:unconstrained-h_St`, `main.tex:1107-1115`, under Case 2.2, `t = 2`): `Papers.arxiv_2408_04620.not_lemma_unconstrained_h_St`.
+2. **Line-18 eviction in literal Lemma 2 even for submodular `f` (`main.tex:790, 886-892`, `arXiv:2408.04620v2`)**:
    In Algorithm 1, elements whose evaluation counter `u(v)` exceeds `(log (n / (γ * ε))) / ε` are
    permanently evicted from the priority queue before the algorithm terminates. On the 4-element
    weighted-coverage submodular instance (`γ = 1`, `ε = 9/10`) in `CounterexamplesSubmodular.lean`,
@@ -107,15 +80,22 @@ Modified ROI (`ModifiedROI.lean`) and for submodular `UP` (`SubmodularUP.lean`).
    recovering the exact stated bounds of both Theorem 1 (`theorem_unconstrained_submodular`) and
    Theorem 10 (`theorem_unconstrained_approx_submodular`) for all monotone normalized submodular
    functions (`γ = 1`).
-3. **Omitted case-split hypothesis in Corollary 7 (`main.tex:1075-1102`, `arXiv:2408.04620v1`)**:
+3. **Omitted case-split hypothesis in Corollary 7 (`main.tex:1075-1102`, `arXiv:2408.04620v2`)**:
    The statement of Corollary 7 (`col:lower-opt`) asserts `f(OPT) - f(S_j) ≥ c(OPT) / (γ(1 - ε))`
    for all `j ∈ [1, t - 1]` under Case 2.2 alone, whereas its proof (`main.tex:1086-1090`) assumes
-   that `S_j` has not already met the target profit bound. The 3-element modular counterexample in
-   `CounterexamplesSubmodular.lean`
+   that `S_j` has not already met the target profit bound. The 3-element modular counterexample
+   (`γ = 1`, `ε = 1/10`) in `CounterexamplesSubmodular.lean`
    (`Papers.arxiv_2408_04620.not_corollary_lower_opt_unrestricted`) shows that the line-1086
    hypothesis is necessary; `CaseAnalysis.lean` (`lower_opt_of_h_upper_bound`) formalizes the
    repaired statement (also covering `j = 0`, needed when `t = 1` in Case 2.2).
-4. **Minor notation notes in `main.tex`**:
+4. **Downstream results not formalized**:
+   The weakly submodular `UP` specializations of Claim 4 (`claim:single-cost`, `main.tex:1001-1004`),
+   Lemma 6 (`lem:h-upper-bound`, `main.tex:1024-1032`), and Corollary 7 (`col:lower-opt`,
+   `main.tex:1075-1082`) depend on `lem:marginal-gain`, `lem:f-Si`, and `th:unconstrained` for
+   weakly submodular `UP` and are omitted. Their underlying abstract algebraic inequalities are
+   proved in `CaseAnalysis.lean` and instantiate cleanly for Modified ROI (`ModifiedROI.lean`) and
+   for submodular `UP` (`SubmodularUP.lean`).
+5. **Minor notation notes in `main.tex`**:
    - In Lemma 3 (`main.tex:919`), the product writes `c(v_i)` instead of `c(v_s)`; both
      `CaseAnalysis.lean` (`product_recurrence_bound`) and `Counterexamples.lean` (`not_lemma_f_Si`)
      use the intended index `c(v_s)`.

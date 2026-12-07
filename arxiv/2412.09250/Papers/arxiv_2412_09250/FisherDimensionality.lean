@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abdessalam Ed-dib, Zhanibek Datbayev, Amine
    Mohamed Aboussalah, "GeLoRA: Geometric Adaptive Ranks For Efficient LoRA Fine-tuning",
-   arXiv:2412.09250 (v1), https://arxiv.org/abs/2412.09250v1. Original paper copyright (c) 2024
+   arXiv:2412.09250 (v3), https://arxiv.org/abs/2412.09250v3. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ Figure 1's quadratic loss landscape and free-parameter geometry, Definition 3.1 
 dimensionality, and Theorem 3.1 on the thresholded intrinsic dimension lower bound) and Appendix
 B.2.1 (the Cramér–Rao small-eigenvalue inverse-variance lower bound) of *GeLoRA: Geometric Adaptive
 Ranks For Efficient LoRA Fine-tuning* by Abdessalam Ed-dib, Zhanibek Datbayev, and Amine Mohamed
-Aboussalah (`arXiv:2412.09250v1`).
+Aboussalah (`arXiv:2412.09250v3`).
 
 Given a symmetric positive semidefinite Fisher Information Matrix $\mathcal{I}(\phi)$ at a
 parameter point $\phi$, the **local dimensionality** $d(\phi)$ is the rank of $\mathcal{I}(\phi)$,
@@ -60,7 +60,7 @@ $\widehat{\mathrm{idim}}_\epsilon(\phi) \le d(\phi)$.
 
 ## Source correspondence
 
-* Formalized version: `arXiv:2412.09250v1` (`template.tex`).
+* Formalized version: `arXiv:2412.09250v3` (`template.tex`).
 * Autoregressive language-modeling objective (`Project/Approach/theoretical_formulation.tex`,
   lines 3–6): `autoregressiveLogLikelihood`, `autoregressiveLogLikelihood_eq_sum_log_prod`,
   `autoregressiveLogLikelihood_nonpos`, `autoregressiveLogLikelihood_eq_zero_iff`.

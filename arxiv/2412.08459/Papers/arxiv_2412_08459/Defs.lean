@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Stjepan Salatovic, Sebastian Krumscheid,
    Florian Wittemann, Luise Kärger, "Reliable Uncertainty Quantification for Fiber Orientation
    in Composite Molding Processes using Multilevel Polynomial Surrogates", arXiv:2412.08459
-   (v1), https://arxiv.org/abs/2412.08459. Original paper copyright (c) 2025 the author(s),
+   (v3), https://arxiv.org/abs/2412.08459. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -27,7 +27,7 @@ public import TauCeti.Probability.Quantile
 Physical process models, fiber orientation tensors, fourth-order closures, analytical
 matrix-exponential operators, forward Euler discretizations, multilevel polynomial surrogates,
 statistical risk functionals, geometry-augmented slice statistics, and partial-evaluation
-operators formalized from `arXiv:2412.08459v1` under standard Lean axioms.
+operators formalized from `arXiv:2412.08459v3` under standard Lean axioms.
 
 ## Main declarations
 
@@ -56,11 +56,11 @@ operators formalized from `arXiv:2412.08459v1` under standard Lean axioms.
 ## Source correspondence
 
 * `sec:fluid_dynamics`, `eq:hp`, `eq:visc`, `eq:zero_visc`, `eq:velocity_grad`
-  (`arXiv:2412.08459v1` Sec. 2.1-2.2, 4): `oddModeIndex`, `channelWaveNumber`,
+  (`arXiv:2412.08459v3` Sec. 2.1-2.2, 4): `oddModeIndex`, `channelWaveNumber`,
   `hagenPoiseuilleTerm`, `hagenPoiseuilleVelocity`, `hagenPoiseuilleTrunc`,
   `channelVelocityGradient`, `zeroShearViscosity`, `crossWlfViscosity`, `particleShapeFactor`.
 * `sec:fiber_orientation`, `eq:S_+`, `eq:jeffery`, `eq:fte`, `eq:ard`, `eq:iard_diff_tensor`,
-  `apx:analytical_sols`, `eq:fa` (`arXiv:2412.08459v1` Sec. 2.3, 4, App. A):
+  `apx:analytical_sols`, `eq:fa` (`arXiv:2412.08459v3` Sec. 2.3, 4, App. A):
   `IsOrientationTensor`, `isotropicTensor`, `rateOfDeformation`, `vorticityTensor`, `shearRate`,
   `doubleContract`, `quadraticClosure`, `linearClosure`, `hybridClosure`, `jefferyRHS`, `fteRHS`,
   `ardRHS`, `iardDiffusionTensor`, `fin3ProdEquivFin9`, `vecCol`, `matCol`, `kron9`, `traceVec9`,
@@ -69,7 +69,7 @@ operators formalized from `arXiv:2412.08459v1` under standard Lean axioms.
   `fractionalAnisotropy`, `forwardEulerTrajectory`, `eulerApproxResponse`.
 * `sec:ml_l2`, `eq:surrogate`, `eq:tensor_product`, `eq:l2_norm`, `eq:semi_norm`, `eq:ml_lsq`,
   `sec:comp_stats`, `sec:ml_l2_error`, `sec:global_surrogates`, `apx:partial_eval`, `eq:ratios`
-  (`arXiv:2412.08459v1` Sec. 3, App. B-D): `monomialEval`, `polySurrogateEval`,
+  (`arXiv:2412.08459v3` Sec. 3, App. B-D): `monomialEval`, `polySurrogateEval`,
   `tensorProductIndexSet`, `l2Norm`, `weightedDiscreteSeminormSq`, `multilevelSurrogate`,
   `orthoSurrogateEval`, `stdDev`, `rvCdf`, `cdfSupDist`, `rvQuantile`, `paramMean`,
   `paramStdDev`, `paramCdf`, `paramQuantile`, `unitCubeMeasure`, `tensorLegendreBasis`,

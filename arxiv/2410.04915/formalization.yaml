@@ -25,7 +25,7 @@ sources:
     url: "https://arxiv.org/abs/2410.04915"
     source_category: "arxiv"
     arxiv: "2410.04915"
-    arxiv_version: "v2"
+    arxiv_version: "v3"
     submitted_date: "2025-08-05"
     doi: "10.1016/j.cma.2024.117671"
     venue: "Computer Methods in Applied Mechanics and Engineering, 436, 117671 (2025) (Rank #180)"

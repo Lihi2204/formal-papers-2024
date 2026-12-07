@@ -1,10 +1,12 @@
 # Answers to Questions of Grünbaum and Loewner (`arXiv:2404.15188`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of:
 
 - **Title**: *Answers to questions of Grünbaum and Loewner*
 - **Authors**: Sergii Myroshnychenko, Kateryna Tatarko, and Vladyslav Yaskin
-- **Source**: `arXiv:2404.15188v1` ([https://arxiv.org/abs/2404.15188](https://arxiv.org/abs/2404.15188)), published in *Advances in Mathematics* (2025-02-01), DOI [`10.1016/j.aim.2024.110081`](https://doi.org/10.1016/j.aim.2024.110081)
+- **Source**: `arXiv:2404.15188v2` ([https://arxiv.org/abs/2404.15188](https://arxiv.org/abs/2404.15188)), published in *Advances in Mathematics* (2025-02-01), DOI [`10.1016/j.aim.2024.110081`](https://doi.org/10.1016/j.aim.2024.110081)
 - **Primary TeX source**: `main.tex`
 - **Root module**: [`Papers/arxiv_2404_15188.lean`](Papers/arxiv_2404_15188/) (`Papers.arxiv_2404_15188`)
 
@@ -13,7 +15,7 @@ Lean 4 formalization of:
 - **Title**: *Answers to questions of Grünbaum and Loewner*
 - **Author(s)**: S. Myroshnychenko, K. Tatarko, V. Yaskin
 - **Copyright**: Copyright © 2024 S. Myroshnychenko, K. Tatarko, V. Yaskin (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2404.15188 (`arXiv:2404.15188v1`); DOI: https://doi.org/10.1016/j.aim.2024.110081; Advances in Mathematics
+- **Source**: https://arxiv.org/abs/2404.15188 (`arXiv:2404.15188v2`); DOI: https://doi.org/10.1016/j.aim.2024.110081; Advances in Mathematics
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -22,20 +24,20 @@ Lean 4 formalization of:
 
 ## Scope
 
-Every compiled mathematical definition, construction, lemma, and theorem across Sections 1–4 of `main.tex` (`arXiv:2404.15188v1`: Problems 1–2, Lemmas 4–5, Theorem 3, and Remark 2) is formalized in `namespace Papers.arxiv_2404_15188` with zero `sorry`s, proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with no additional axioms.
+Every compiled mathematical definition, construction, lemma, and theorem across Sections 1–4 of `main.tex` (`arXiv:2404.15188v2`: Problems 1–2, Lemmas 4–5, Theorem 3, and Remark 2) is formalized in `namespace Papers.arxiv_2404_15188` with zero `sorry`s, proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with no additional axioms.
 
 Remarks 1 and 3 in Section 4 (`main.tex:360-362`, `main.tex:371-377`) are prose comments on open problems ($\mu(3) = \mu(4) = 1$ and centroid projection bounds). Two minor literal statement discrepancies found in `main.tex` (Eq. (5) at `main.tex:156-158` and the strict inequality at `main.tex:217`) are documented with machine-checked counterexamples and sharp repairs under [Formalization Notes](#formalization-notes).
 
 ## Formalization Notes
 
-All definitions, lemmas, and theorems in `arXiv:2404.15188v1` (`main.tex`) are formalized faithfully, with the following two minor literal statement notes verified under standard Lean axioms:
+All definitions, lemmas, and theorems in `arXiv:2404.15188v2` (`main.tex`) are formalized faithfully, with the following two minor literal statement notes verified under standard Lean axioms:
 
-1. **Spherical Parseval identity with dual homogeneity degrees (`main.tex:156-158`, `arXiv:2404.15188v1`)**:
+1. **Spherical Parseval identity with dual homogeneity degrees (`main.tex:156-158`, `arXiv:2404.15188v2`)**:
    - In Section 2 (Eq. (5)), for smooth even functions $f$ and $g$ on $\mathbb{R}^n \setminus \{0\}$ homogeneous of degrees $-k$ and $-n + k$ ($0 < k < n$), respectively, the compiled display writes $\int_{S^{n-1}} \widehat{f}(\xi) g(\xi)\, d\xi = \int_{S^{n-1}} f(\xi) \widehat{g}(\xi)\, d\xi$.
    - Since $\widehat{f}$ and $g$ both have degree $-n + k$, the dual-degree Parseval identity places both transforms on the same side with a $(2\pi)^n$ factor, while the self-adjoint identity holds when $f$ and $g$ share the same homogeneity degree $-k$. For $n = 5$, $k = 1$, $f(x) = \|x\|^{-1}$, and $g(x) = \|x\|^{-4}$, the literal left-hand integral equals $16\pi^2 |S^4|$ while the right-hand integral equals $2\pi^3 |S^4|$ ([`Papers.arxiv_2404_15188.spherical_parseval_literal_counterexample_fin_five`](Papers/arxiv_2404_15188/SphericalParseval.lean)).
    - The exact dual-degree identity is proved in [`Papers.arxiv_2404_15188.spherical_parseval_dual_deg`](Papers/arxiv_2404_15188/SphericalParseval.lean), and the equal-degree self-adjoint identity used in Section 4 (`main.tex:269` and `main.tex:335`, with $k = 1$) is proved in [`Papers.arxiv_2404_15188.spherical_parseval_same_deg`](Papers/arxiv_2404_15188/SphericalParseval.lean).
 
-2. **Strict vs. non-strict inequality for the auxiliary body $M_a$ (`main.tex:217`, `arXiv:2404.15188v1`)**:
+2. **Strict vs. non-strict inequality for the auxiliary body $M_a$ (`main.tex:217`, `arXiv:2404.15188v2`)**:
    - In Section 4 (`main.tex:217`), to show $\|x\|_M^{-1} > 0$ on $\mathbb{R}^n \setminus \{0\}$, the text writes $|x|^{-1} > (x_1^2 + \cdots + x_{n-1}^2 + x_n^2 / a^2)^{-1/2}$ for small $a > 0$ and all $x \in \mathbb{R}^n \setminus \{0\}$.
    - On the punctured hyperplane $\{x \in \mathbb{R}^n \setminus \{0\} : x_n = 0\}$, equality holds for every $a > 0$; [`Papers.arxiv_2404_15188.bodyM_line217_literal_counterexample`](Papers/arxiv_2404_15188/IntersectionBodyFourier.lean) witnesses this on $x_0 = e_0 \neq 0$ for every $n \ge 2$ and $a > 0$.
    - The sharp non-strict bound $\|x\| \le \|\mathrm{axisScaleMap}\, x\|$ for $0 < a \le 1$ is proved in [`Papers.arxiv_2404_15188.norm_le_norm_axisScaleMap`](Papers/arxiv_2404_15188/BodyM.lean), which together with $2a^{n-2} \le 1/4$ ($n \ge 5$, $0 < a \le 1/2$) gives $\|x\|_M^{-1} \ge \frac{3}{4}\|x\|^{-1} > 0$ ([`Papers.arxiv_2404_15188.bodyMInvGauge_ge_three_fourths`](Papers/arxiv_2404_15188/BodyM.lean)).

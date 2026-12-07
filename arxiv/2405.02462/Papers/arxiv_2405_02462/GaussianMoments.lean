@@ -50,7 +50,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-* `arXiv:2405.02462v1` (`ex_article.tex`):
+* `arXiv:2405.02462v2` (`ex_article.tex`):
   * Appendix moment catalog (`\label{sec:identities}`, Identities 1, 4, 5, 19).
 -/
 

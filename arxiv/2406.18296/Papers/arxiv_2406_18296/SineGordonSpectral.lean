@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Katarzyna Sławińska, "Kink-kink solutions
-   in BPS impurity models", arXiv:2406.18296 (v1), https://arxiv.org/abs/2406.18296. Original
+   in BPS impurity models", arXiv:2406.18296 (v2), https://arxiv.org/abs/2406.18296. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -37,7 +37,7 @@ import Mathlib.Topology.Order.Basic
 # Linearized Spectral Theory of the Sine-Gordon BPS-Impurity Model
 
 Formalization of the spectral half of Section 3.1 (`main.tex:162-203`, `278`, plus Erratum 2) of
-Katarzyna Sławińska, *"Kink-kink solutions in BPS impurity models"* (`arXiv:2406.18296v1`),
+Katarzyna Sławińska, *"Kink-kink solutions in BPS impurity models"* (`arXiv:2406.18296v2`),
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 1. Effective Schrödinger potential `sgEffectivePotential`, regularized smooth potential
    `sgEffectivePotentialReg`, identification with `bpsLinearPotential` along `sgSolution`,

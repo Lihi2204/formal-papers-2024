@@ -10,7 +10,7 @@ import TauCeti.Analysis.InnerProductSpace.Parseval
 
 Formalizes Section 6 (`Theorem 1.3` / `\ref{adl}`) of Yunfeng Shi and Li Wen, *Green's function
 estimates for quasi-periodic operators on `ℤ^d` with power-law long-range hopping*
-(`arXiv:2408.01913v1`, *Advances in Mathematics* 2025, CC0 1.0).
+(`arXiv:2408.01913v2`, *Advances in Mathematics* 2025, CC0 1.0).
 
 ## Main declarations
 
@@ -25,7 +25,7 @@ estimates for quasi-periodic operators on `ℤ^d` with power-law long-range hopp
 
 ## Source correspondence
 
-Corresponds to `ShiWen-manuscript.tex` (`arXiv:2408.01913v1`), Section 1.1 (`Theorem \ref{adl}`,
+Corresponds to `ShiWen-manuscript.tex` (`arXiv:2408.01913v2`), Section 1.1 (`Theorem \ref{adl}`,
 `\eqref{TA}`, lines 285–300) and Section 6 (`\eqref{dyn}`–`\eqref{dynb}`, lines 2814–2890).
 
 ## Formalization notes

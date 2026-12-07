@@ -1,5 +1,7 @@
 # Distributionally Robust Stochastic Optimal Control (`arXiv:2406.05648`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The items below record mathematical discrepancies found in the compiled text of Alexander Shapiro and Yan Li, *"Distributionally robust stochastic optimal control"* (`arXiv:2406.05648`, `DR-SOC-Rev.tex`), together with formalized counterexamples under all standing assumptions and verified repairs under standard Lean axioms.

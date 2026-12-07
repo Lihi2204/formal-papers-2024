@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jorge M. Ramirez, Elaine Wong, Caio Alves,
    Sarah Chehade, Ryan Bennink, "Expressiveness of Commutative Quantum Circuits: A Probabilistic
-   Approach", arXiv:2404.19727, https://arxiv.org/abs/2404.19727, DOI:
+   Approach", arXiv:2404.19727v2, https://arxiv.org/abs/2404.19727, DOI:
    https://doi.org/10.1109/TQE.2024.3488518. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -91,6 +91,10 @@ theorem plusState_basisWeight (n : ℕ) (x : QubitBasis n) :
 (Equation `def_Ojm` of `arXiv:2404.19727`). -/
 noncomputable def singleQubitOp {n : ℕ} (Q : Finset (Fin n)) (m : Fin n) : Matrix Bool Bool ℂ :=
   if m ∈ Q then Cslib.Quantum.pauliZ else 1
+
+/-- Matrix characterization of `singleQubitOp`. -/
+theorem singleQubitOp_eq {n : ℕ} (Q : Finset (Fin n)) (m : Fin n) :
+    singleQubitOp Q m = if m ∈ Q then Cslib.Quantum.pauliZ else 1 := by rfl
 
 /-- Multi-qubit Pauli-`Z` tensor-product Hamiltonian `H_Q = ⨂_{m=1}^n O_m` acting on qubit subset
 `Q ⊆ Fin n` (Equation `def_HPauli` of `arXiv:2404.19727`), built from `Cslib.Quantum.pauliZ`. -/
@@ -305,8 +309,13 @@ noncomputable def toCommCircuit (P : PauliZCircuit n N) : CommCircuit n N where
 
 /-- Eigenvalue formula for `P.toCommCircuit`. -/
 theorem toCommCircuit_eigval (P : PauliZCircuit n N) (x : QubitBasis n) (j : Fin N) :
-    P.toCommCircuit.eigval x j = ∏ m ∈ P.qubits j, if x m then (-1 : ℤ) else 1 := by
-  rfl
+    P.toCommCircuit.eigval x j = ∏ m ∈ P.qubits j, if x m then (-1 : ℤ) else 1 := by rfl
+
+/-- Record characterization of `P.toCommCircuit`. -/
+theorem toCommCircuit_eq (P : PauliZCircuit n N) :
+    P.toCommCircuit =
+      ⟨fun x j ↦ ∏ m ∈ P.qubits j, if x m then (-1 : ℤ) else 1,
+        plusState n, plusState_norm n⟩ := by rfl
 
 /-- Every basis state has uniform probability weight `2^{-n}` in `P.toCommCircuit`. -/
 theorem toCommCircuit_basisWeight (P : PauliZCircuit n N) (x : QubitBasis n) :
@@ -329,8 +338,7 @@ def archMatrix (P : PauliZCircuit n N) : Matrix (Fin n) (Fin N) (ZMod 2) :=
 
 /-- Entrywise formula for `archMatrix`. -/
 theorem archMatrix_apply (P : PauliZCircuit n N) (m : Fin n) (j : Fin N) :
-    P.archMatrix m j = if m ∈ P.qubits j then 1 else 0 := by
-  rfl
+    P.archMatrix m j = if m ∈ P.qubits j then 1 else 0 := by rfl
 
 /-- The `2^n × N` integer eigenvalue matrix `K` with `K_{x, j} = k_x^(j) ∈ {-1, 1}`. -/
 noncomputable def eigvalMatrix (P : PauliZCircuit n N) : Matrix (QubitBasis n) (Fin N) ℤ :=
@@ -338,12 +346,15 @@ noncomputable def eigvalMatrix (P : PauliZCircuit n N) : Matrix (QubitBasis n) (
 
 /-- Entrywise formula for `eigvalMatrix`. -/
 theorem eigvalMatrix_apply (P : PauliZCircuit n N) (x : QubitBasis n) (j : Fin N) :
-    P.eigvalMatrix x j = ∏ m ∈ P.qubits j, if x m then (-1 : ℤ) else 1 := by
-  rfl
+    P.eigvalMatrix x j = ∏ m ∈ P.qubits j, if x m then (-1 : ℤ) else 1 := by rfl
 
 /-- The Hadamard column index `y_j ∈ QubitBasis n` corresponding to the qubit subset `Q_j`. -/
 def colIndex (P : PauliZCircuit n N) (j : Fin N) : QubitBasis n :=
   fun m ↦ decide (m ∈ P.qubits j)
+
+/-- Entrywise formula for `P.colIndex`. -/
+theorem colIndex_apply (P : PauliZCircuit n N) (j : Fin N) (m : Fin n) :
+    P.colIndex j m = decide (m ∈ P.qubits j) := by rfl
 
 /-- Distinct rotations map to distinct non-zero Hadamard column indices. -/
 theorem colIndex_injective (P : PauliZCircuit n N) : Function.Injective P.colIndex := by
@@ -502,8 +513,7 @@ noncomputable def rowSpaceRank (P : PauliZCircuit n N) : ℕ :=
 
 /-- Dimension characterization `P.rowSpaceRank = finrank (ZMod 2) P.rowSpace`. -/
 theorem rowSpaceRank_eq_finrank (P : PauliZCircuit n N) :
-    P.rowSpaceRank = Module.finrank (ZMod 2) P.rowSpace := by
-  rfl
+    P.rowSpaceRank = Module.finrank (ZMod 2) P.rowSpace := by rfl
 
 /-- The row space `row_{ℤ₂}(A)` is the full space `(ZMod 2)^N` iff `rank_{ℤ₂}(A) = N`. -/
 theorem rowSpace_eq_top_iff (P : PauliZCircuit n N) :
@@ -542,7 +552,8 @@ noncomputable def omega (P : PauliZCircuit n N) : Finset (Fin N → ℤ) := by
 theorem mem_omega_iff (P : PauliZCircuit n N) (k : Fin N → ℤ) :
     k ∈ P.omega ↔ ∃ v ∈ P.rowSpace, zmod2ToPmOne v = k := by
   classical
-  simp [omega]
+  change k ∈ (Finset.univ.filter fun v : Fin N → ZMod 2 ↦ v ∈ P.rowSpace).image zmod2ToPmOne ↔ _
+  simp
 
 /-- Cardinality `#(Ω) = 2^r` where `r = rank_{ℤ₂}(A)` (Theorem 3 of `arXiv:2404.19727`). -/
 theorem card_omega (P : PauliZCircuit n N) : P.omega.card = 2 ^ P.rowSpaceRank := by

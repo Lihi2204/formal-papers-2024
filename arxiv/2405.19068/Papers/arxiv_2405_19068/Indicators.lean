@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shikhamoni Nath, Arpan Chandra Mazumder,
    Dhiren Kumar Basnet, "Primitive normal pairs with prescribed traces over finite fields",
-   arXiv:2405.19068 (v1), https://arxiv.org/abs/2405.19068. Original paper copyright (c) 2024 the
+   arXiv:2405.19068 (v4), https://arxiv.org/abs/2405.19068. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ import TauCeti.FieldTheory.FunctionField.Place.RatFunc.Basic
 
 This module proves the basic equivalences, canonical character representation, and characteristic
 indicator formulas from Sections 1–2 of *Primitive normal pairs with prescribed traces over finite
-fields* (`arXiv:2405.19068v1`):
+fields* (`arXiv:2405.19068v4`):
 
 1. **Primitive Normal Basis Theorem and basic equivalences**:
    `primitiveNormalBasis`, `InRqm.denom_natDegree_pos`, `InRqm.ne_zero`, `InRqm.num_ne_zero`,
@@ -64,7 +64,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2405.19068v1`):
+* `main.tex` (`arXiv:2405.19068v4`):
   * Section 1 Primitive Normal Basis Theorem (`main.tex:85-86`): `primitiveNormalBasis`.
   * Section 1 denominator degree remark (`main.tex:104`): `InRqm.denom_natDegree_pos`,
     `InRqm.ne_zero`, `InRqm.num_ne_zero`.

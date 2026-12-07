@@ -1,5 +1,7 @@
 # Comparative Study on Higher Order Compact RBF-FD Formulas with Gaussian and Multiquadric Radial Functions (`arXiv:2412.10036v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 * **Authors**: Manoj Kumar Yadav, Chirala Satyanarayana, A. Sreedhar
 * **Title**: *Comparative study on higher order compact RBF-FD formulas with Gaussian and Multiquadric radial functions*
 * **Source**: `arXiv:2412.10036v1` (`main.tex`, CC BY 4.0)

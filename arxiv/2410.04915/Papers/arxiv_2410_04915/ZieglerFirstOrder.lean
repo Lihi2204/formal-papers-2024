@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Milan Jirasek, Martin Horak, Emma La Malfa
    Ribolla, Chiara Bonvissuto, "Shear-flexible geometrically exact beam element based on finite
-   differences", arXiv:2410.04915 (v2), https://arxiv.org/abs/2410.04915v2, DOI:
+   differences", arXiv:2410.04915 (v3), https://arxiv.org/abs/2410.04915v3, DOI:
    https://doi.org/10.1016/j.cma.2024.117671. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -27,7 +27,7 @@ Analytical integration of the Ziegler differential equilibrium equations, implic
 solvability and uniqueness in `(-π/2, π/2)`, first-order Ziegler ODE equivalence, and
 intended-domain large-rotation circular bending verification under standard Lean axioms for Milan
 Jirásek, Martin Horák, Emma La Malfa Ribolla, and Chiara Bonvissuto, *Shear-flexible geometrically
-exact beam element based on finite differences* (`arXiv:2410.04915v2`, Section 2.3 and Appendix
+exact beam element based on finite differences* (`arXiv:2410.04915v3`, Section 2.3 and Appendix
 A.2.3: `\label{ee36z}`–`\label{ee41z}`, `\label{ee103}`–`\label{ee105}`,
 `\label{171}`–`\label{172}`, `\label{ee110}`–`\label{ee111}`).
 
@@ -47,7 +47,7 @@ A.2.3: `\label{ee36z}`–`\label{ee41z}`, `\label{ee103}`–`\label{ee105}`,
 
 ## Formalization Notes
 
-* **Appendix A.2.3, line 2793 (`arXiv:2410.04915v2`)**: In display `\label{eq92}`,
+* **Appendix A.2.3, line 2793 (`arXiv:2410.04915v3`)**: In display `\label{eq92}`,
   the axial-stretch factor is printed as `1 - (P_1 cos(φ - χ) + P_2 sin(φ - χ)) / EA` with
   `+ P_2 sin(φ - χ)`. Substituting `\label{ee36z}`–`\label{ee37z}` into lines 2783–2784 and
   `\label{ee103}`–`\label{ee104}` yields `1 - (P_1 cos(φ - χ) - P_2 sin(φ - χ)) / EA` with
@@ -209,7 +209,7 @@ theorem zieglerShearResidual_eq_force_form :
   rw [zieglerShearResidual_def, zieglerIntNormal_def, zieglerIntTrueShear_def]
   simp only [add_zero]; ring
 
-/-- Literal printed right-hand side in `\label{eq92}` (line 2793 of `arXiv:2410.04915v2`), with
+/-- Literal printed right-hand side in `\label{eq92}` (line 2793 of `arXiv:2410.04915v3`), with
 `+ P_2 sin(φ - χ)` in the first numerator. -/
 def zieglerShearResidualPrintedEq92 : ℝ :=
   S.shear * χ + (1 - (P1 * cos (φ - χ) + P2 * sin (φ - χ)) / S.axial) *

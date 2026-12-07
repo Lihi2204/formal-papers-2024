@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Martin Gugat, "New Lyapunov functions for
-   systems with source terms", arXiv:2410.00671, https://arxiv.org/abs/2410.00671. Original
+   systems with source terms", arXiv:2410.00671v1, https://arxiv.org/abs/2410.00671. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical

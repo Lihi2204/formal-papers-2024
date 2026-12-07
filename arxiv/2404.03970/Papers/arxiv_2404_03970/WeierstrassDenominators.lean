@@ -76,7 +76,7 @@ elliptic curve analogue of the Ankeny-Artin-Chowla conjecture* (`arXiv:2404.0397
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_03970
 
@@ -87,15 +87,15 @@ open WeierstrassCurve WeierstrassCurve.Affine WeierstrassCurve.Affine.Point
 section Curves
 
 /-- The short Weierstrass curve `Y ^ 2 = X ^ 3 + B` over `ℚ`. -/
-def shortWeierstrassCurve (B : ℚ) : WeierstrassCurve ℚ :=
+@[expose] def shortWeierstrassCurve (B : ℚ) : WeierstrassCurve ℚ :=
   ⟨0, 0, 0, 0, B⟩
 
 /-- Walsh's first elliptic curve family `E_{m,2} : Y ^ 2 = X ^ 3 - 432 * m ^ 2` over `ℚ`. -/
-def walshCurve2 (m : ℚ) : WeierstrassCurve ℚ :=
+@[expose] def walshCurve2 (m : ℚ) : WeierstrassCurve ℚ :=
   shortWeierstrassCurve (-432 * m ^ 2)
 
 /-- Walsh's second elliptic curve family `E_{m,4} : Y ^ 2 = X ^ 3 - 432 * m ^ 4` over `ℚ`. -/
-def walshCurve4 (m : ℚ) : WeierstrassCurve ℚ :=
+@[expose] def walshCurve4 (m : ℚ) : WeierstrassCurve ℚ :=
   shortWeierstrassCurve (-432 * m ^ 4)
 
 /-- Definitional unfolding lemma for `walshCurve2`. -/
@@ -177,6 +177,24 @@ def pointNumX {B : ℚ} (Q : (shortWeierstrassCurve B).toAffine.Point) : ℤ :=
 /-- The canonical numerator `v = Q.yCoord.num` of the `Y`-coordinate of `Q`. -/
 def pointNumY {B : ℚ} (Q : (shortWeierstrassCurve B).toAffine.Point) : ℤ :=
   Q.yCoord.num
+
+/-- Defining equation for `pointDenom`. -/
+theorem pointDenom_def {B : ℚ} (Q : (shortWeierstrassCurve B).toAffine.Point) :
+    pointDenom Q = if Q = 0 then 0 else Q.yCoord.den / Q.xCoord.den := by
+  unfold pointDenom
+  rfl
+
+/-- Defining equation for `pointNumX`. -/
+theorem pointNumX_def {B : ℚ} (Q : (shortWeierstrassCurve B).toAffine.Point) :
+    pointNumX Q = Q.xCoord.num := by
+  unfold pointNumX
+  rfl
+
+/-- Defining equation for `pointNumY`. -/
+theorem pointNumY_def {B : ℚ} (Q : (shortWeierstrassCurve B).toAffine.Point) :
+    pointNumY Q = Q.yCoord.num := by
+  unfold pointNumY
+  rfl
 
 @[simp]
 theorem pointDenom_zero (B : ℚ) :
@@ -468,7 +486,7 @@ theorem padicValRat_yCoord_nonneg_of_xCoord_nonneg {B : ℤ} {p : ℕ} (hp : p.P
 
 /-- The kernel of reduction `E₁(ℚ, p)` at a prime `p`: points `Q` that are either `0` or satisfy
 `padicValRat p Q.xCoord < 0` (equivalently `p ∣ pointDenom Q`). -/
-def inKernelOfReduction (B : ℤ) (p : ℕ)
+@[expose] def inKernelOfReduction (B : ℤ) (p : ℕ)
     (Q : (shortWeierstrassCurve (B : ℚ)).toAffine.Point) : Prop :=
   Q = 0 ∨ padicValRat p Q.xCoord < 0
 

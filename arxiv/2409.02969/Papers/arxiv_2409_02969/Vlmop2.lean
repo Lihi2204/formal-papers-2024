@@ -5,7 +5,7 @@ Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Xiaoyuan Zhang, Liang Zhao,
 Yingying Yu, Xi Lin, Yifan Chen, Han Zhao, and Qingfu Zhang, "LibMOON: A
 Gradient-based MultiObjective OptimizatioN Library in PyTorch",
-arXiv:2409.02969 (v1), https://arxiv.org/abs/2409.02969. Original paper
+arXiv:2409.02969 (v3), https://arxiv.org/abs/2409.02969. Original paper
 copyright (c) 2024 the author(s), licensed under Creative Commons Attribution
 4.0 International (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see Section 5 of
@@ -24,7 +24,7 @@ import Mathlib.Analysis.SpecialFunctions.Exp
 
 This module formalizes the VLMOP2 synthetic multiobjective benchmark problem and the theoretical
 analysis of finite Pareto solvers and Pareto set learning from Sections 4.1 and 4.2
-(`\label{sec:results}`, lines 397–495) of `arXiv:2409.02969v1` (*LibMOON: A Gradient-based
+(`\label{sec:results}`, lines 397–495) of `arXiv:2409.02969v3` (*LibMOON: A Gradient-based
 MultiObjective OptimizatioN Library in PyTorch*):
 
 - **VLMOP2 objective functions and diagonal parameterization (`vlmop2F1`, `vlmop2F2`, `vlmop2Obj`,

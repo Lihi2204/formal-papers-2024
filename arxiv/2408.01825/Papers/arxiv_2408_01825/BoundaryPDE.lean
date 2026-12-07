@@ -41,8 +41,8 @@ components* (`arXiv:2408.01825`):
   (`satisfiesBoundaryDirSystem_imp_boundaryPde`);
 * The exact boundary density `boundarySideDensity`, its identification with
   the damped one-dimensional telegraph kernel `Real.telegraphKernel` at velocity `c / 2` and
-  intensity `λ p`, verification that it solves `\label{gpde}`, the general Bessel-combination
-  integral `\label{boundarygensolint}`, unique coefficient determination `A = λ p / (4 c)` and
+  intensity `λ p`, verification that it solves Eq. (27), the general Bessel-combination
+  integral Eq. (35), unique coefficient determination `A = λ p / (4 c)` and
   `B = 1 / (4 c)`, and total interior edge mass `(1 / 2) e^{-λ t (1 - p)} - (1 / 2) e^{-λ t}`;
 * The boundary characteristic function `boundaryChfFormula`, verification
   that it solves the second-order ODE with its initial data at `t = 0`,
@@ -76,12 +76,12 @@ components* (`arXiv:2408.01825`):
 ## Source correspondence
 
 * `MarchioneOrsingher_-_Arxiv.tex` (`arXiv:2408.01825`, Section 3):
-  - Eq. `\label{gsystem}`: `SatisfiesBoundaryDirSystem`.
-  - Eq. `\label{gpde}`: `boundaryPdeOp`, `satisfiesBoundaryDirSystem_imp_boundaryPde`.
-  - Eqs. `\label{thm:gsol}`, `\label{boundarygensolint}`:
+  - Eq. (26): `SatisfiesBoundaryDirSystem`.
+  - Eq. (27): `boundaryPdeOp`, `satisfiesBoundaryDirSystem_imp_boundaryPde`.
+  - Theorem 5, Eqs. (28), (35):
     `boundarySideDensity`, `boundarySideDensityGen`, `integral_boundarySideDensity_gen`,
     `boundarySideDensity_unique_coeffs`, `integral_boundarySideDensity`.
-  - Eqs. `\label{boundarychf}`, `\label{boundarychfode}`:
+  - Theorem 6, Eqs. (36), (37):
     `boundaryChfFormula`, `boundaryChfFormula_eq_div`, `boundaryChfFormula_solves_ode`.
 
 ## Formalization Notes
@@ -89,7 +89,7 @@ components* (`arXiv:2408.01825`):
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -107,7 +107,7 @@ def partialEta (u : ℝ × ℝ → ℝ) (q : ℝ × ℝ) : ℝ :=
 
 /-- Definitional unfolding of `partialEta`. -/
 theorem partialEta_def (u : ℝ × ℝ → ℝ) (q : ℝ × ℝ) :
-    partialEta u q = deriv (fun η ↦ u (η, q.2)) q.1 := rfl
+    partialEta u q = deriv (fun η ↦ u (η, q.2)) q.1 := by rfl
 
 /-- Partial derivative with respect to time `t` of a scalar field `(η, t) ↦ u (η, t)`. -/
 def partialTime2D (u : ℝ × ℝ → ℝ) (q : ℝ × ℝ) : ℝ :=
@@ -115,7 +115,7 @@ def partialTime2D (u : ℝ × ℝ → ℝ) (q : ℝ × ℝ) : ℝ :=
 
 /-- Definitional unfolding of `partialTime2D`. -/
 theorem partialTime2D_def (u : ℝ × ℝ → ℝ) (q : ℝ × ℝ) :
-    partialTime2D u q = deriv (fun t ↦ u (q.1, t)) q.2 := rfl
+    partialTime2D u q = deriv (fun t ↦ u (q.1, t)) q.2 := by rfl
 
 private lemma partialEta_eq_partialFst : partialEta = _root_.partialFst := rfl
 
@@ -129,6 +129,15 @@ def SatisfiesBoundaryDirSystem (lam p c : ℝ) (U : Set (ℝ × ℝ))
     partialTime2D g0 q = -c * partialEta g0 q + lam * p * g1 q - lam * g0 q ∧
     partialTime2D g1 q = c * partialEta g1 q + lam * p * g0 q - lam * g1 q
 
+/-- Definitional unfolding of `SatisfiesBoundaryDirSystem`. -/
+theorem satisfiesBoundaryDirSystem_def (lam p c : ℝ) (U : Set (ℝ × ℝ))
+    (g0 g1 : ℝ × ℝ → ℝ) :
+    SatisfiesBoundaryDirSystem lam p c U g0 g1 ↔
+      ∀ q ∈ U,
+        partialTime2D g0 q = -c * partialEta g0 q + lam * p * g1 q - lam * g0 q ∧
+        partialTime2D g1 q = c * partialEta g1 q + lam * p * g0 q - lam * g1 q := by
+  exact Iff.rfl
+
 /-- Second-order boundary PDE operator:
 `∂²g/∂t² + 2 λ ∂g/∂t - c² ∂²g/∂η² + λ² (1 - p²) g`. -/
 def boundaryPdeOp (lam p c : ℝ) (g : ℝ × ℝ → ℝ) (q : ℝ × ℝ) : ℝ :=
@@ -139,7 +148,7 @@ def boundaryPdeOp (lam p c : ℝ) (g : ℝ × ℝ → ℝ) (q : ℝ × ℝ) : �
 theorem boundaryPdeOp_def (lam p c : ℝ) (g : ℝ × ℝ → ℝ) (q : ℝ × ℝ) :
     boundaryPdeOp lam p c g q =
       partialTime2D (partialTime2D g) q + 2 * lam * partialTime2D g q -
-        c ^ 2 * partialEta (partialEta g) q + lam ^ 2 * (1 - p ^ 2) * g q := rfl
+        c ^ 2 * partialEta (partialEta g) q + lam ^ 2 * (1 - p ^ 2) * g q := by rfl
 
 /-- Elimination from the first-order directional boundary system to the
 second-order hyperbolic boundary PDE for `g = g_0 + g_1`. -/
@@ -237,7 +246,8 @@ theorem boundarySideDensity_def (lam p c η t : ℝ) :
     boundarySideDensity lam p c η t =
       (Real.exp (-lam * t) / (4 * c)) *
         (lam * p * Real.besselI 0 (lam * p / c * Real.sqrt ((c * t) ^ 2 - η ^ 2)) +
-          deriv (fun τ ↦ Real.besselI 0 (lam * p / c * Real.sqrt ((c * τ) ^ 2 - η ^ 2))) t) := rfl
+          deriv (fun τ ↦ Real.besselI 0 (lam * p / c * Real.sqrt ((c * τ) ^ 2 - η ^ 2))) t) := by
+  rfl
 
 private lemma sqrt_half_cone {c t η : ℝ} (hc : 0 < c) (ht : 0 < t) (hη : |η| < c * t) :
     Real.sqrt (((c / 2) * t) ^ 2 - (η / 2) ^ 2) = Real.sqrt ((c * t) ^ 2 - η ^ 2) / 2 := by
@@ -476,9 +486,9 @@ theorem boundarySideDensityGen_def (lam p c A B η t : ℝ) :
       Real.exp (-lam * t) *
         (A * Real.besselI 0 (lam * p / c * Real.sqrt ((c * t) ^ 2 - η ^ 2)) +
           B * deriv (fun τ ↦ Real.besselI 0 (lam * p / c * Real.sqrt ((c * τ) ^ 2 - η ^ 2))) t) :=
-  rfl
+  by rfl
 
-/-- Total edge integral `\label{boundarygensolint}` of the general Bessel solution
+/-- Total edge integral Eq. (35) of the general Bessel solution
 `boundarySideDensityGen` over `η ∈ (-c t, c t)` for `0 < lam`, `0 < p`, `0 < c`, `0 < t`. -/
 theorem integral_boundarySideDensity_gen {lam p c : ℝ}
     (hlam : 0 < lam) (hp : 0 < p) (hc : 0 < c) {t : ℝ} (ht : 0 < t) (A B : ℝ) :
@@ -549,7 +559,7 @@ theorem integral_boundarySideDensity_gen {lam p c : ℝ}
   ring
 
 /-- Uniqueness of the coefficients `A = λ p / (4 c)` and `B = 1 / (4 c)` obtained by matching
-the general integral `\label{boundarygensolint}` against the total interior edge probability
+the general integral Eq. (35) against the total interior edge probability
 `(1 / 2) e^{-λ t (1 - p)} - (1 / 2) e^{-λ t}` for all `t > 0`. -/
 theorem boundarySideDensity_unique_coeffs {lam p c A B : ℝ}
     (hlam : 0 < lam) (hp : 0 < p) (hc : 0 < c)
@@ -673,7 +683,7 @@ theorem integral_boundarySideDensity {lam p c : ℝ}
 /-! ### 3. Boundary characteristic function ODE and
 formula -/
 
-/-- Explicit boundary characteristic function `\label{boundarychf}` on the top-right edge
+/-- Explicit boundary characteristic function (Theorem 6, Eq. (36)) on the top-right edge
 `X(t) + Y(t) = c t` (including the two vertex atoms at `(c t, 0)` and `(0, c t)`). -/
 def boundaryChfFormula (lam p c alpha t : ℝ) : ℂ :=
   (1 / 2 : ℂ) * Complex.exp (-(lam : ℂ) * t) *
@@ -685,10 +695,10 @@ theorem boundaryChfFormula_def (lam p c alpha t : ℝ) :
     boundaryChfFormula lam p c alpha t =
       (1 / 2 : ℂ) * Complex.exp (-(lam : ℂ) * t) *
         telegraphChfFactor ((lam : ℂ) * p)
-          (Complex.sqrt (((lam : ℂ) * p) ^ 2 - ((alpha : ℂ) * c) ^ 2)) t := rfl
+          (Complex.sqrt (((lam : ℂ) * p) ^ 2 - ((alpha : ℂ) * c) ^ 2)) t := by rfl
 
 /-- When `λ² p² - α² c² ≠ 0`, `boundaryChfFormula` matches the literal square-root quotient
-expression `\label{boundarychf}` of Theorem 4. -/
+expression Eq. (36) of Theorem 6. -/
 theorem boundaryChfFormula_eq_div {lam p c alpha : ℝ}
     (hR : ((lam : ℂ) * p) ^ 2 - ((alpha : ℂ) * c) ^ 2 ≠ 0) (t : ℝ) :
     boundaryChfFormula lam p c alpha t =

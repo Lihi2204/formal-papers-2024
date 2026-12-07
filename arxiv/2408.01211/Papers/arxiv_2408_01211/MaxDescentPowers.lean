@@ -43,7 +43,7 @@ whose $k$-th power $\pi^k$ attains maximum descent count $n - 1$ (equivalently, 
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2408.01211v1`, lines 109–125):
+- `main.tex` (`arXiv:2408.01211v2`, lines 109–125):
   - Maximum descent equivalence (line 109): `descentCount_eq_pred_iff_eq_revPerm`.
   - Sets `sameValDivisors` and $S_k(n)$ (line 110): `sameValDivisors`, `revPowerConfigs`.
   - Theorem (lines 112–116): `card_pow_eq_revPerm`, `card_pow_eq_revPerm_nat`,

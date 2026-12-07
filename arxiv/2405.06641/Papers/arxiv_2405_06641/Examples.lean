@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Srivathsa Acharya, P. Vijay Kumar, and
 Viveck R. Cadambe, "On Existence of Latency Optimal Uncoded Storage Schemes in Geo-Distributed
-Data Storage Systems", arXiv:2405.06641 (v1), https://arxiv.org/abs/2405.06641v1. Original paper
+Data Storage Systems", arXiv:2405.06641 (v2), https://arxiv.org/abs/2405.06641v2. Original paper
 copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -26,7 +26,7 @@ import TauCeti.InformationTheory.Coding.Elementary.Basic
 Formalization of the two concrete 4-node 3-file storage networks (Examples 1 and 2 from Sections I
 and III, Table I, and Figures 1–4) of Srivathsa Acharya, P. Vijay Kumar, and Viveck R. Cadambe,
 *On Existence of Latency Optimal Uncoded Storage Schemes in Geo-Distributed Data Storage Systems*
-(`arXiv:2405.06641v1`), under standard Lean axioms.
+(`arXiv:2405.06641v2`), under standard Lean axioms.
 
 ## Main declarations
 

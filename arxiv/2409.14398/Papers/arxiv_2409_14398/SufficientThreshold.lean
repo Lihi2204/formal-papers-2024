@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sahar Diskin, Anna Geisler, "Minimum degree
-   k and k-connectedness usually arrive together", arXiv:2409.14398v1 (2024),
+   k and k-connectedness usually arrive together", arXiv:2409.14398v2 (2024),
    https://arxiv.org/abs/2409.14398, DOI: https://doi.org/10.1016/j.disc.2025.114453. Original
    paper copyright (c) 2024 the author(s) (published version 2025), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see

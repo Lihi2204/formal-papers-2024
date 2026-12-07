@@ -27,7 +27,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 
 This module formalizes Section 2 (`\label{S:eigenvalues}`, Lemma `\ref{L:finite}` and
 Theorem `\ref{T:finite}`) of Ransford and Tsedenbayar's paper on the real and imaginary parts of
-powers of the Volterra operator (`arXiv:2402.09287v4`).
+powers of the Volterra operator (`arXiv:2402.09287v1`).
 
 ## Main declarations
 
@@ -54,7 +54,7 @@ powers of the Volterra operator (`arXiv:2402.09287v4`).
 
 ## Source correspondence
 
-- `paper_v4.tex` (`arXiv:2402.09287v4`), Section 2
+- `paper_v4.tex` (`arXiv:2402.09287v1`), Section 2
   (`\label{S:eigenvalues}`):
   - Theorem `\ref{T:finite}` (lines 137–140)
   - Lemma `\ref{L:finite}` (lines 145–209)

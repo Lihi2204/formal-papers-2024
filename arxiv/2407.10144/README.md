@@ -1,10 +1,12 @@
 # Formalization of `arXiv:2407.10144v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Fernando Genis Mendoza, Pablo R. Baldivieso-Monasterios, Dario Bauso,
 and George Konstantopoulos, *"A Coalitional Game for Demand-Side Management in a Low-Voltage
 Resistive Micro-Grid with Multiple Electricity Retailers"* (`arXiv:2407.10144v1`, submitted
 2024-07-14), including a formal refutation of `Theorem 5` under standard Lean axioms (see
-`## Refuted Key Results` and `## Formalization Notes`).
+`## Formalization Notes`).
 
 ## Source & Attribution
 
@@ -43,32 +45,24 @@ and theorems in Sections I–V of `root.tex` (`arXiv:2407.10144v1`):
   `p4fig:CostNetworks`) containing no theorem statements, while the analytical `Example 1` network
   (`p4fig:examplegraph`) is fully verified.
 
-## Refuted Key Results
-
-- **Theorem 5** (`root.tex:435-440`, `arXiv:2407.10144v1`): Claims that the multiple-retailer
-  cooperative game `(N, v)` is balanced, citing Theorem 1 of Rosen (1965). Formally refuted under
-  standard Lean axioms by `Papers.arxiv_2407_10144.theorem5_not_isBalanced_of_pos_savings`
-  (general refutation whenever `2 ≤ |R|` and at least one coalition has positive savings, proving
-  both `¬ IsBalanced` and `core = ∅`),
-  `Papers.arxiv_2407_10144.theorem5_isBalanced_iff_forall_zero` (characterizing balancedness for
-  `2 ≤ |R|` as `∀ X, ν X = 0`), and
-  `Papers.arxiv_2407_10144.theorem5_counterexample_witness` (concrete 5-player joint witness). See
-  `## Formalization Notes` below. Every downstream result (`Theorem 6` and `D_{hp}`-stability)
-  explicitly bypasses `ν(N) = 0` at `root.tex:458` and is formalized unconditionally; zero
-  downstream results depend on `Theorem 5`.
-
 ## Formalization Notes
 
 1. **Theorem 5 (`root.tex:435-440`, `arXiv:2407.10144v1`) — Formal refutation**:
-   Rosen's theorem (1965) establishes Nash equilibrium existence for continuous-strategy concave
-   games rather than Bondareva–Shapley balancedness for transferable-utility cooperative games. By
-   Eq. (3) and Assumption 2, any coalition containing two or more retailers receives worth `0`.
-   Whenever `2 ≤ |R|`, the grand coalition satisfies `ν(N) = 0`, whereas the partition
-   `{S_r}_{r ∈ R}` yields balanced weights summing to `∑_{r ∈ R} ν(S_r) > 0` whenever any
-   single-retailer coalition has strictly positive savings, so the game is unbalanced with empty
-   core. Formalized in `Papers.arxiv_2407_10144.theorem5_not_isBalanced_of_pos_savings`,
-   `Papers.arxiv_2407_10144.theorem5_isBalanced_iff_forall_zero`, and
-   `Papers.arxiv_2407_10144.theorem5_counterexample_witness`.
+   Claims that the multiple-retailer cooperative game `(N, v)` is balanced, citing Theorem 1 of
+   Rosen (1965). Rosen's theorem (1965) establishes Nash equilibrium existence for
+   continuous-strategy concave games rather than Bondareva–Shapley balancedness for
+   transferable-utility cooperative games. By Eq. (3) and Assumption 2, any coalition containing
+   two or more retailers receives worth `0`. Whenever `2 ≤ |R|`, the grand coalition satisfies
+   `ν(N) = 0`, whereas the partition `{S_r}_{r ∈ R}` yields balanced weights summing to
+   `∑_{r ∈ R} ν(S_r) > 0` whenever any single-retailer coalition has strictly positive savings, so
+   the game is unbalanced with empty core. Formally refuted under standard Lean axioms in
+   `Papers.arxiv_2407_10144.theorem5_not_isBalanced_of_pos_savings` (general refutation whenever
+   `2 ≤ |R|` and at least one coalition has positive savings, proving both `¬ IsBalanced` and
+   `core = ∅`), `Papers.arxiv_2407_10144.theorem5_isBalanced_iff_forall_zero` (characterizing
+   balancedness for `2 ≤ |R|` as `∀ X, ν X = 0`), and
+   `Papers.arxiv_2407_10144.theorem5_counterexample_witness` (concrete 5-player joint witness).
+   Every downstream result (`Theorem 6` and `D_{hp}`-stability) explicitly bypasses `ν(N) = 0` at
+   `root.tex:458` and is formalized unconditionally; zero downstream results depend on `Theorem 5`.
 2. **Assumption 2 (`p4ass:coalcond`, `root.tex:169-175`, `arXiv:2407.10144v1`) — Index
    repair**: Since `r ∈ S_r` by Definition 1 (`p4def:coal`, `root.tex:158`), literal Part 1
    (`S_r ∩ (R \ {s}) = ∅` for `s ∈ R \ {r}`) fails for `2 ≤ |R|`, and literal Part 2

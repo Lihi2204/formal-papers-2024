@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jon Harrison, Clare Pruss, "Circulant
-   graphs as an example of discrete quantum unique ergodicity", arXiv:2411.09028 (v1),
+   graphs as an example of discrete quantum unique ergodicity", arXiv:2411.09028 (v2),
    https://arxiv.org/abs/2411.09028. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Data.Nat.Prime.Basic
 This module proves the uniform non-equidistribution witness theorem
 `exists_non_dque_witness_at_prime` needed to cover varying generator pairs `(a₁ n, a₂ n)` in
 Theorem 2 of Harrison and Pruss
-(`arXiv:2411.09028v1`), even when infinitely many primes `n ∈ 𝒜` satisfy `n ∣ a₁(n)^2 + a₂(n)^2`
+(`arXiv:2411.09028v2`), even when infinitely many primes `n ∈ 𝒜` satisfy `n ∣ a₁(n)^2 + a₂(n)^2`
 (multiplicity-`4` eigenspaces).
 
 For any prime `n ≥ 7`, any regular `4`-regular circulant generator pair `![a₁, a₂]`, and any real
@@ -37,7 +37,7 @@ orthonormal adjacency eigenbasis `B` of `C_n(a₁, a₂)`:
 
 ## Source correspondence
 
-- `LMPdraft1.tex` (`arXiv:2411.09028v1`):
+- `LMPdraft1.tex` (`arXiv:2411.09028v2`):
   - Section 1 (`\label{thm: circulant graph no real DQUE}`, lines 185-191): supporting uniform
     non-DQUE witness theorem `exists_non_dque_witness_at_prime` used when `a₁, a₂` vary with `n`.
 

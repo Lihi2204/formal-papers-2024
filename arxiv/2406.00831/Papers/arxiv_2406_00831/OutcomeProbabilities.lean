@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sayar Karmakar, Moumanti Podder, Souvik
    Roy, Soumyarup Sadhukhan, "Percolation games on rooted, edge-weighted random trees",
-   arXiv:2406.00831, https://arxiv.org/abs/2406.00831v1. Original paper copyright (c) 2024 the
+   arXiv:2406.00831, https://arxiv.org/abs/2406.00831v2. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,11 +20,11 @@ import Mathlib.Topology.UniformSpace.UniformConvergence
 # Outcome Probabilities, Monotone Convergence, and Offspring PGF Properties
 
 This module defines the root outcome probabilities $w_{i,j}$, $\ell_{i,j}$, $d_{i,j}$
-(`\eqref{win_probab_defn}`) and their finite-horizon approximations $w_{i,j}^{(n)}$,
+(Eq. (6.1)) and their finite-horizon approximations $w_{i,j}^{(n)}$,
 $\ell_{i,j}^{(n)}$, $d_{i,j}^{(n)}$, establishes partition identities, boundary values,
-monotone capital/horizon bounds, convergence `\eqref{eq:limits}` as $n \to \infty$, and
+monotone capital/horizon bounds, convergence Eq. (6.3) as $n \to \infty$, and
 analytic/order properties of the offspring probability generating function $G$ on $[0, 1]$
-(`\eqref{pgf}`).
+(Eq. (3.2)).
 
 ## Main declarations
 
@@ -34,16 +34,16 @@ analytic/order properties of the offspring probability generating function $G$ o
   `Papers.arxiv_2406_00831.drawFinProb`
 - `Papers.arxiv_2406_00831.tendsto_winFinProb_winProb`,
   `Papers.arxiv_2406_00831.tendsto_lossFinProb_lossProb`,
-  `Papers.arxiv_2406_00831.tendsto_drawFinProb_drawProb`: convergence `\eqref{eq:limits}`.
+  `Papers.arxiv_2406_00831.tendsto_drawFinProb_drawProb`: convergence Eq. (6.3).
 - `Papers.arxiv_2406_00831.monotoneOn_pgf_Icc`,
   `Papers.arxiv_2406_00831.continuousOn_pgf_Icc`, `Papers.arxiv_2406_00831.mapsTo_pgf_Icc`,
   `Papers.arxiv_2406_00831.strictMonoOn_pgf_Icc_iff`: properties of `pgf id χ` on $[0, 1]$.
 
 ## Source correspondence
 
-- `arXiv:2406.00831v1` §3.2 (`\eqref{pgf}`): `monotoneOn_pgf_Icc`, `continuousOn_pgf_Icc`,
+- `arXiv:2406.00831v2` §3.2 (Eq. (3.2)): `monotoneOn_pgf_Icc`, `continuousOn_pgf_Icc`,
   `strictMonoOn_pgf_Icc_iff`.
-- `arXiv:2406.00831v1` §6.1 (`\eqref{win_probab_defn}`, `\eqref{eq:limits}`): `winProb`,
+- `arXiv:2406.00831v2` §6.1 (Eq. (6.1), Eq. (6.3)): `winProb`,
   `lossProb`, `drawProb`, `winFinProb`, `lossFinProb`, `drawFinProb`,
   `tendsto_winFinProb_winProb`, `tendsto_lossFinProb_lossProb`.
 
@@ -52,7 +52,7 @@ analytic/order properties of the offspring probability generating function $G$ o
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -93,32 +93,32 @@ def drawFinProb (χ : Measure ℕ) (pm1 p0 p1 : ℝ) (κ n i j : ℕ) : ℝ :=
 /-- Definitional unfolding of `winProb`. -/
 theorem winProb_def (χ : Measure ℕ) (pm1 p0 p1 : ℝ) (κ i j : ℕ) :
     winProb χ pm1 p0 p1 κ i j =
-      (gwEdgeWeightedMeasure χ pm1 p0 p1).real {t : GameTree | [] ∈ winSet t κ i j} := rfl
+      (gwEdgeWeightedMeasure χ pm1 p0 p1).real {t : GameTree | [] ∈ winSet t κ i j} := by rfl
 
 /-- Definitional unfolding of `lossProb`. -/
 theorem lossProb_def (χ : Measure ℕ) (pm1 p0 p1 : ℝ) (κ i j : ℕ) :
     lossProb χ pm1 p0 p1 κ i j =
-      (gwEdgeWeightedMeasure χ pm1 p0 p1).real {t : GameTree | [] ∈ lossSet t κ i j} := rfl
+      (gwEdgeWeightedMeasure χ pm1 p0 p1).real {t : GameTree | [] ∈ lossSet t κ i j} := by rfl
 
 /-- Definitional unfolding of `drawProb`. -/
 theorem drawProb_def (χ : Measure ℕ) (pm1 p0 p1 : ℝ) (κ i j : ℕ) :
     drawProb χ pm1 p0 p1 κ i j =
-      (gwEdgeWeightedMeasure χ pm1 p0 p1).real {t : GameTree | [] ∈ drawSet t κ i j} := rfl
+      (gwEdgeWeightedMeasure χ pm1 p0 p1).real {t : GameTree | [] ∈ drawSet t κ i j} := by rfl
 
 /-- Definitional unfolding of `winFinProb`. -/
 theorem winFinProb_def (χ : Measure ℕ) (pm1 p0 p1 : ℝ) (κ n i j : ℕ) :
     winFinProb χ pm1 p0 p1 κ n i j =
-      (gwEdgeWeightedMeasure χ pm1 p0 p1).real {t : GameTree | [] ∈ winFinSet t κ n i j} := rfl
+      (gwEdgeWeightedMeasure χ pm1 p0 p1).real {t : GameTree | [] ∈ winFinSet t κ n i j} := by rfl
 
 /-- Definitional unfolding of `lossFinProb`. -/
 theorem lossFinProb_def (χ : Measure ℕ) (pm1 p0 p1 : ℝ) (κ n i j : ℕ) :
     lossFinProb χ pm1 p0 p1 κ n i j =
-      (gwEdgeWeightedMeasure χ pm1 p0 p1).real {t : GameTree | [] ∈ lossFinSet t κ n i j} := rfl
+      (gwEdgeWeightedMeasure χ pm1 p0 p1).real {t : GameTree | [] ∈ lossFinSet t κ n i j} := by rfl
 
 /-- Definitional unfolding of `drawFinProb`. -/
 theorem drawFinProb_def (χ : Measure ℕ) (pm1 p0 p1 : ℝ) (κ n i j : ℕ) :
     drawFinProb χ pm1 p0 p1 κ n i j =
-      (gwEdgeWeightedMeasure χ pm1 p0 p1).real {t : GameTree | [] ∈ drawFinSet t κ n i j} := rfl
+      (gwEdgeWeightedMeasure χ pm1 p0 p1).real {t : GameTree | [] ∈ drawFinSet t κ n i j} := by rfl
 
 section Nonnegativity
 
@@ -337,7 +337,7 @@ theorem drawProb_le_drawFinProb (κ n i j : ℕ) :
   linarith [winFinProb_le_winProb χ hpm1 hp0 hp1 hsum κ n i j,
     lossFinProb_le_lossProb χ hpm1 hp0 hp1 hsum κ n i j]
 
-/-- Monotone convergence `\eqref{eq:limits}` for `winFinProb` → `winProb`. -/
+/-- Monotone convergence Eq. (6.3) for `winFinProb` → `winProb`. -/
 theorem tendsto_winFinProb_winProb (κ i j : ℕ) :
     Tendsto (fun n ↦ winFinProb χ pm1 p0 p1 κ n i j) atTop
       (𝓝 (winProb χ pm1 p0 p1 κ i j)) := by
@@ -352,7 +352,7 @@ theorem tendsto_winFinProb_winProb (κ i j : ℕ) :
     ext t; simp [s, winSet_eq_iUnion_winFinSet]
   simpa [P, s, heq, winFinProb_def, winProb_def, Measure.real] using htend
 
-/-- Monotone convergence `\eqref{eq:limits}` for `lossFinProb` → `lossProb`. -/
+/-- Monotone convergence Eq. (6.3) for `lossFinProb` → `lossProb`. -/
 theorem tendsto_lossFinProb_lossProb (κ i j : ℕ) :
     Tendsto (fun n ↦ lossFinProb χ pm1 p0 p1 κ n i j) atTop
       (𝓝 (lossProb χ pm1 p0 p1 κ i j)) := by

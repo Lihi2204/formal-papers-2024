@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andersen Ang, Waqas Bin Hamed, Hans De
-   Sterck, "Sum-of-norms regularized Nonnegative Matrix Factorization", arXiv:2407.00706 (v1),
-   https://arxiv.org/abs/2407.00706v1. Original paper copyright (c) 2025 the author(s), licensed
+   Sterck, "Sum-of-norms regularized Nonnegative Matrix Factorization", arXiv:2407.00706 (v2),
+   https://arxiv.org/abs/2407.00706v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -49,7 +49,7 @@ All results are proved under standard Lean axioms.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2407.00706v1`):
+- `main.tex` (`arXiv:2407.00706v2`):
   - Section 4.1 ("Proximal average"), Eq. (8): `moreauEnv`, `proxOp`,
     `coe_moreauEnv_eq_iInf`, `moreauEnv_eq_sInf`, `eq_proxOp_iff`.
   - Section 4.1, Eq. `(#)`, Algorithm 2, and sandwich bound: `moreauEnv_proximalAverage`,

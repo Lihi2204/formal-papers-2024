@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Atish Agarwala, Jeffrey Pennington, "High
    dimensional analysis reveals conservative sharpening and a stochastic edge of stability",
-   arXiv:2404.19261 (v1), https://arxiv.org/abs/2404.19261. Original paper copyright (c) 2024
+   arXiv:2404.19261 (v2), https://arxiv.org/abs/2404.19261. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -27,7 +27,7 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 Formalizes the spectral prerequisites and core results on the noise kernel norm
 $\mathcal{K} = \max\lambda[(\mathbf{I} - \mathbf{A})^{-1}\mathbf{B}]$ from Section 2.4,
 Appendix A.3 (Lemmas A.2–A.4 and the PSD spectral core of Theorem 2.1), and Appendix A.4 of
-Agarwala–Pennington (`arXiv:2404.19261v1`), proved under standard Lean axioms.
+Agarwala–Pennington (`arXiv:2404.19261v2`), proved under standard Lean axioms.
 
 ## Main declarations
 

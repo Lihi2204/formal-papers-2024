@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Victor Peña, Michael Jauch, "Properties of
    the generalized inverse Gaussian with applications to Monte Carlo simulation and distribution
-   function evaluation", arXiv:2401.00749 (v1), https://arxiv.org/abs/2401.00749. Original paper
+   function evaluation", arXiv:2401.00749 (v3), https://arxiv.org/abs/2401.00749. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ This module formalizes the truncated inverse-gamma distribution
 $\mathrm{TInvGamma}(\alpha, \beta, L, U)$ on $(L, U)$ (extending to $\alpha \le 0$, including
 $\alpha = 0$) and the left-truncated exponential distribution $\mathrm{TExp}(\lambda, L, \infty)$ on
 $(L, \infty)$ used in Appendix B.3 (Section 4 in the authors' appendix roadmap) of Peña and Jauch
-(`arXiv:2401.00749v1`), working under standard Lean axioms.
+(`arXiv:2401.00749v3`), working under standard Lean axioms.
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ $(L, \infty)$ used in Appendix B.3 (Section 4 in the authors' appendix roadmap) 
 
 ## Source correspondence
 
-* `output.tex` (`arXiv:2401.00749v1`), Appendix B.3 (Section 4 in the authors' appendix roadmap,
+* `output.tex` (`arXiv:2401.00749v3`), Appendix B.3 (Section 4 in the authors' appendix roadmap,
   lines 826--880).
 -/
 

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gaoyang Pang, Wanchun Liu, Dusit Niyato,
    Daniel Quevedo, Branka Vucetic, Yonghui Li, "Wireless Human-Machine Collaboration in Industry
-   5.0", arXiv:2410.14153 (v1), https://arxiv.org/abs/2410.14153. Original paper copyright (c)
+   5.0", arXiv:2410.14153 (v2), https://arxiv.org/abs/2410.14153. Original paper copyright (c)
    2024 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -40,12 +40,10 @@ criteria, special cases (error-free and human-only), and machine-only Propositio
 
 ## Source correspondence
 
-* `Human_Machine_Collaboration.tex` (`arXiv:2410.14153v1`), Section III-B.1: Theorem 1
-  (`\label{threm:stability}`, lines 427--434), error-free specialization
-  (`\label{eq:Error-Free}`, lines 486--490), human-only specialization
-  (`\label{SpecialCaseHumanOnly}`, lines 492--496), Proposition 1
-  (`\label{prop:MachineStability}`, lines 500--507), Appendix A, and
-  Appendix C.
+* `Human_Machine_Collaboration.tex` (`arXiv:2410.14153v2`), Section III-B.1: Theorem 1
+  (Eq. (22), lines 427--434), error-free specialization (Eq. (25), lines 486--490), human-only
+  specialization (Eq. (26), lines 492--496), Proposition 1 (Eq. (27), lines 500--507), Appendix A,
+  and Appendix C.
 
 ## Formalization Notes
 
@@ -435,7 +433,7 @@ variable {Ωp : Type*} [MeasurableSpace Ωp] {P : Measure Ωp} [IsProbabilityMea
   {ls : ℕ} {V : EuclideanSpace ℝ (Fin ls) → ℝ} {x : ℕ → Ωp → EuclideanSpace ℝ (Fin ls)}
   {humanClosed machineClosed : ℕ → Ωp → Bool} {k L : ℕ → Ωp → ℕ} {αHM αM αH α : ℝ}
 
-/-- Theorem 1 (`\label{threm:stability}`, eq. 21): `Λ * ∑' l, Ω ^ (l - 1) * z l < 1` suffices. -/
+/-- Theorem 1 (eq. 22): `Λ * ∑' l, Ω ^ (l - 1) * z l < 1` suffices. -/
 theorem whmc_stochastic_stability {pBarM : ℝ} {z : ℕ → ℝ}
     (hB : IsLyapunovGainBound P V x humanClosed machineClosed αHM αM αH α)
     (hpM : pBarM ∈ Set.Icc 0 1) (hm_indep : iIndepFun machineClosed P)
@@ -614,7 +612,7 @@ theorem tsum_pow_mul_closedLoopIntervalProb_errorFree {S : Type*} [Fintype S]
     hasSum_ite_eq (lag s + 2) (αM ^ (lag s + 1) * v s)
   rw [hfun]; exact ⟨htot.summable, htot.tsum_eq⟩
 
-/-- Evaluation and equivalence of the machine-only stability criterion (eq. 26). -/
+/-- Evaluation and equivalence of the machine-only stability criterion (eq. 27). -/
 theorem machine_only_criterion_iff {αM α pBarM : ℝ} (hα : 0 < α) (hp0 : 0 ≤ pBarM)
     (hαp : α * pBarM < 1) :
     (αM / α) * (∑' l : ℕ, α ^ l * openHumanCountProb pBarM l) =
@@ -637,7 +635,7 @@ variable {Ωp : Type*} [MeasurableSpace Ωp] {P : Measure Ωp} [IsProbabilityMea
   {ls : ℕ} {V : EuclideanSpace ℝ (Fin ls) → ℝ} {x : ℕ → Ωp → EuclideanSpace ℝ (Fin ls)}
   {humanClosed machineClosed : ℕ → Ωp → Bool} {k L : ℕ → Ωp → ℕ} {αHM αM αH α : ℝ}
 
-/-- Special case 1 (`\label{eq:Error-Free}`, eq. 24): under error-free channels (`pBarM = 0`,
+/-- Special case 1 (eq. 25): under error-free channels (`pBarM = 0`,
 `pBarH = 0`, `Θ 1 = Θ N = 0`), `αHM * ∑ s, αM ^ (lag s + 1) * v s < 1` implies stability. -/
 theorem error_free_stochastic_stability {S : Type*} [Fintype S] {N : ℕ} {Θ : ℕ → ℝ}
     {M : Matrix S S ℝ} {v : S → ℝ} {lag : S → ℕ} (hN : 1 ≤ N) (hΘ1 : Θ 1 = 0) (hΘN : Θ N = 0)
@@ -662,7 +660,7 @@ theorem error_free_stochastic_stability {S : Type*} [Fintype S] {N : ℕ} {Θ : 
     hV_indep (by simpa [machineStepFactor_zero] using hz_exp)
     (by simpa [humanStepFactor_zero, machineStepFactor_zero, htsum] using hstab)
 
-/-- Special case 2 (eq. 25, `pBarM = 1`): `αH * ∑' l, α ^ (l - 1) * z l < 1` gives stability. -/
+/-- Special case 2 (eq. 26, `pBarM = 1`): `αH * ∑' l, α ^ (l - 1) * z l < 1` gives stability. -/
 theorem human_only_stochastic_stability {z : ℕ → ℝ}
     (hB : IsLyapunovGainBound P V x humanClosed machineClosed αHM αM αH α)
     (hm_indep : iIndepFun machineClosed P) (hm_meas : ∀ s, AEMeasurable (machineClosed s) P)
@@ -683,7 +681,7 @@ theorem human_only_stochastic_stability {z : ℕ → ℝ}
     (by simpa [machineStepFactor_one] using hz_mean)
     (by simpa [humanStepFactor_one, machineStepFactor_one] using hstab)
 
-/-- Paper's literal human-only condition (`\label{SpecialCaseHumanOnly}`, eq. 25) when `1 ≤ α`. -/
+/-- Paper's literal human-only condition (eq. 26) when `1 ≤ α`. -/
 theorem human_only_stochastic_stability_of_one_le {z : ℕ → ℝ}
     (hB : IsLyapunovGainBound P V x humanClosed machineClosed αHM αM αH α)
     (hm_indep : iIndepFun machineClosed P) (hm_meas : ∀ s, AEMeasurable (machineClosed s) P)
@@ -704,7 +702,7 @@ theorem human_only_stochastic_stability_of_one_le {z : ℕ → ℝ}
     (by simpa [machineStepFactor_one] using hz_mean)
     (by simpa [humanStepFactor_one, machineStepFactor_one, mul_comm] using hstab)
 
-/-- Proposition 1 (`\label{prop:MachineStability}`, eq. 26): with open human loop (`pBarM < 1`,
+/-- Proposition 1 (eq. 27): with open human loop (`pBarM < 1`,
 `α * pBarM < 1`), `(αM / α) * ∑' l, α ^ l * openHumanCountProb pBarM l < 1` implies stability. -/
 theorem machine_only_stochastic_stability {pBarM : ℝ}
     (hB : IsLyapunovGainBound P V x humanClosed machineClosed αHM αM αH α)

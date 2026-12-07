@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrea De Domenico, Ali Farjami, Krishna
    Manoorkar, Alessandra Palmigiano, Mattia Panettiere, Xiaolong Wang, "Obligations and
-   permissions, algebraically", arXiv:2403.03148 (v1), https://arxiv.org/abs/2403.03148. Original
+   permissions, algebraically", arXiv:2403.03148 (v2), https://arxiv.org/abs/2403.03148. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2403_03148.RelationalAlgebras
 # Proto-Subordination, Proto-Precontact, and Dual Proto-Precontact Algebras
 
 This module formalizes Sections 3.1–3.4 of *Obligations and permissions, algebraically*
-(`arXiv:2403.03148v1`), covering the full hierarchies of proto-subordination algebras,
+(`arXiv:2403.03148v2`), covering the full hierarchies of proto-subordination algebras,
 proto-precontact algebras, and dual proto-precontact algebras, Lemmas 3.1–3.3, I/O models
 `(\mathbb{S}, h)`, compatible negative and dual negative precontacts `\mathcal{C}_\prec` and
 `\mathcal{D}_\prec`, Proposition 3.4, Corollary 3.5 (with repaired involutive/De Morgan
@@ -50,7 +50,7 @@ hypotheses), and internal coherence of algebraic normative models.
 
 ## Source correspondence
 
-- `manuscript.tex` (`arXiv:2403.03148v1`), Sections 3.1–3.4:
+- `manuscript.tex` (`arXiv:2403.03148v2`), Sections 3.1–3.4:
   Definition 3.1 (`def: subordination algebra`), Lemmas 3.1–3.3, Definition 3.2
   (`def:compatible P`), Proposition 3.4 (`prop: projection negative and dual negative`), and
   unlabelled Corollary 3.5 (`manuscript.tex` lines 1219–1228).

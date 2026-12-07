@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Tyler Bell, Avinash Mudireddy, Ivan
    Johnson-Eversoll, Soura Dasgupta, Raghu Mudumbai, "Slaves to the Law of Large Numbers: An
    Asymptotic Equipartition Property for Perplexity in Generative Language Models",
-   arXiv:2405.13798 (v1), https://arxiv.org/abs/2405.13798. Original paper copyright (c) 2025
+   arXiv:2405.13798 (v4), https://arxiv.org/abs/2405.13798. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,11 +22,11 @@ import TauCeti.MeasureTheory.Measure.TotalVariation.Basic
 import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 /-!
-# Scope-Boundary and Errata Counterexamples (`arXiv:2405.13798v1`)
+# Scope-Boundary and Errata Counterexamples (`arXiv:2405.13798v4`)
 
 Concrete `SequentialModel` counterexamples establishing the exact scope boundaries noted in
 *Slaves to the Law of Large Numbers: An Asymptotic Equipartition Property for Perplexity in
-Generative Language Models* (`arXiv:2405.13798v1`) together with counterexamples to the two
+Generative Language Models* (`arXiv:2405.13798v4`) together with counterexamples to the two
 compiled-source discrepancies in `typical_sets.tex`, verified under
 standard Lean axioms:
 
@@ -356,7 +356,7 @@ private lemma cheby_tail_gt :
   refine lt_of_lt_of_le ?_ (measure_mono hsub)
   rw [hmeas_E]; exact (ENNReal.ofReal_lt_ofReal_iff (by norm_num)).2 (by norm_num)
 
-/-- **Scope boundary (`theory.tex:147`)**: the Chebyshev tail bound `\label{eq:cheby}` genuinely
+/-- **Scope boundary (`theory.tex:147`)**: the Chebyshev tail bound (Equation (17)) genuinely
 requires the auxiliary independent model `M.auxIndependent s` and fails for general dependent
 models `M`. There exists a two-step dependent `SequentialModel (Fin 5)` whose tail at $\alpha = 2$
 strictly exceeds $1/4$, while every `M.auxIndependent s` still satisfies the $1/4$ bound. -/

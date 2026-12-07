@@ -41,7 +41,7 @@ gem)-free graphs* (`arXiv:2405.17819`,
 - **Section 1, lines 96–108**: `cliqueBlowup`, `InClassC`, `InClassC.isP2P3GemFree`,
   `colorable_cliqueBlowup_cycleFive`, `InClassC.chromaticNumber_le`.
 - **Section 1, lines 131–134 & 161–165**: `optChiBound`, `InClassCAt`.
-- **Section 3, Lemma `\ref{W45}`**: `isPerfect_cliqueBlowup_pathFour`,
+- **Section 3, Lemma 5**: `isPerfect_cliqueBlowup_pathFour`,
   `InClassC.chromaticNumber_le`.
 
 ## Formalization Notes
@@ -49,7 +49,7 @@ gem)-free graphs* (`arXiv:2405.17819`,
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2405_17819
 
@@ -61,7 +61,7 @@ section CliqueBlowupAndClassC
 
 /-- The clique blowup `B⟨K_{t_0}, …, K_{t_{n-1}}⟩` obtained by substituting a complete graph
 `⊤ : SimpleGraph (Fin (t i))` at each vertex `i : Fin n` of `B`. -/
-def cliqueBlowup {n : ℕ} (B : SimpleGraph (Fin n)) (t : Fin n → ℕ) :
+@[expose] def cliqueBlowup {n : ℕ} (B : SimpleGraph (Fin n)) (t : Fin n → ℕ) :
     SimpleGraph (Σ i : Fin n, Fin (t i)) :=
   B.subst (fun i ↦ (⊤ : SimpleGraph (Fin (t i))))
 
@@ -287,7 +287,7 @@ theorem isPerfect_cliqueBlowup_pathFour (t : Fin 4 → ℕ) :
 
 /-- The class `\mathcal{C}` of graphs isomorphic to
 `ℓ K₁ + C₅⟨K_{t₀}, K_{t₁}, K_{t₂}, K_{t₃}, K_{t₄}⟩` with `tᵢ ≥ 1` for all `i : Fin 5`. -/
-def InClassC {V : Type*} (G : SimpleGraph V) : Prop :=
+@[expose] def InClassC {V : Type*} (G : SimpleGraph V) : Prop :=
   ∃ (ℓ : ℕ) (t : Fin 5 → ℕ), (∀ i, 1 ≤ t i) ∧
     Nonempty (G ≃g ((⊥ : SimpleGraph (Fin ℓ)) ⊕g cliqueBlowup (cycleGraph 5) t))
 
@@ -984,7 +984,7 @@ theorem InClassC.chromaticNumber_le {V : Type*} {G : SimpleGraph V}
 /-- The optimal `\chi`-binding function `\phi : \mathbb{N} \to \mathbb{N}`:
 `\phi(0) = 0`, `\phi(1) = 1`, `\phi(2) = 4`, `\phi(3) = 6`, `\phi(x) = \lceil(5x-1)/4\rceil`
 for `x ≥ 4`. -/
-def optChiBound : ℕ → ℕ
+@[expose] def optChiBound : ℕ → ℕ
   | 0 => 0
   | 1 => 1
   | 2 => 4
@@ -1027,7 +1027,7 @@ lemma add_one_lt_optChiBound_of_six_le {x : ℕ} (hx : 6 ≤ x) :
 
 /-- The extremal subclass `\mathcal{C}_t` of graphs `G ∈ \mathcal{C}` with `ω(G) = t` and
 `χ(G) = ⌈(5t - 1)/4⌉`. -/
-def InClassCAt (t : ℕ) {V : Type*} (G : SimpleGraph V) : Prop :=
+@[expose] def InClassCAt (t : ℕ) {V : Type*} (G : SimpleGraph V) : Prop :=
   InClassC G ∧ G.cliqueNum = t ∧ G.chromaticNumber = (⌈((5 : ℚ) * t - 1) / 4⌉₊ : ℕ∞)
 
 lemma inClassCAt_def (t : ℕ) {V : Type*} (G : SimpleGraph V) :
@@ -1043,7 +1043,7 @@ theorem inClassCAt_iff (t : ℕ) {V : Type*} (G : SimpleGraph V) :
 /-- A function `f : \mathbb{N} \to \mathbb{N}` is a **\chi-binding function** for a graph class `P`
 if `f 1 = 1`, `x ≤ f x` for all `x ≥ 1`, and every finite nonempty graph `G` in `P` satisfies
 `χ(G) ≤ f(ω(G))`. -/
-def IsChiBindingFunction (P : ∀ {V : Type}, SimpleGraph V → Prop)
+@[expose] def IsChiBindingFunction (P : ∀ {V : Type}, SimpleGraph V → Prop)
     (f : ℕ → ℕ) : Prop :=
   f 1 = 1 ∧ (∀ x, 1 ≤ x → x ≤ f x) ∧
     ∀ (V : Type) [Finite V] [Nonempty V] (G : SimpleGraph V),
@@ -1059,7 +1059,7 @@ lemma isChiBindingFunction_def (P : ∀ {V : Type}, SimpleGraph V → Prop)
 /-- `f : \mathbb{N} \to \mathbb{N}` is the **smallest \chi-binding function** for `P` if it is a
 `\chi`-binding function for `P` and pointwise minimal on `x ≥ 1` among all `\chi`-binding
 functions for `P`. -/
-def IsSmallestChiBindingFunction (P : ∀ {V : Type}, SimpleGraph V → Prop)
+@[expose] def IsSmallestChiBindingFunction (P : ∀ {V : Type}, SimpleGraph V → Prop)
     (f : ℕ → ℕ) : Prop :=
   IsChiBindingFunction P f ∧
     ∀ x, 1 ≤ x → ∀ g : ℕ → ℕ, IsChiBindingFunction P g → f x ≤ g x

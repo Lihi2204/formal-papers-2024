@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joshua Brakensiek, Venkatesan Guruswami,
-   "Redundancy Is All You Need (for CSP Sparsification)", arXiv:2411.03451 (v1),
+   "Redundancy Is All You Need (for CSP Sparsification)", arXiv:2411.03451 (v2),
    https://arxiv.org/abs/2411.03451. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 # Minimax Duality and Iterative Sparse-Code Removal (§4.4)
 
 Formalization of §4.4 (`subsec:minimax`: `HasThetaCover`, minimax duality `prop:cover-sparse`,
-and iterative sparse-code removal `lem:sparse-removal`) of `arXiv:2411.03451v1` (*Redundancy Is All
+and iterative sparse-code removal `lem:sparse-removal`) of `arXiv:2411.03451v2` (*Redundancy Is All
 You Need (for CSP Sparsification)* by Joshua Brakensiek and Venkatesan Guruswami), proved under
 standard Lean axioms.
 
@@ -31,13 +31,13 @@ standard Lean axioms.
 
 - `HasThetaCover`: a code `C ⊆ {0, 1}^ι` admits a `θ`-cover `Q : PMF ι` with `E_{i ~ Q}[c_i] ≥ θ⁻¹`
   for every `c ∈ C`.
-- `exists_hasThetaCover_or_isThetaSparse` (§4.4, Proposition 4.11 / `prop:cover-sparse`): minimax
+- `exists_hasThetaCover_or_isThetaSparse` (§4.4, Proposition 4.14 / `prop:cover-sparse`): minimax
   dichotomy between `HasThetaCover C θ` and existence of a `θ`-sparse distribution supported on `C`.
-- `exists_subset_card_le_exp_hasThetaCover` (§4.4, Lemma 4.12 / `lem:sparse-removal`): removing at
+- `exists_subset_card_le_exp_hasThetaCover` (§4.4, Lemma 4.15 / `lem:sparse-removal`): removing at
   most `2^{H(C, θ)}` codewords leaves a code with a `θ`-cover.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_03451
 
@@ -49,13 +49,13 @@ private lemma sum_pmf_toReal_one {α : Type*} [Fintype α] (D : PMF α) :
   have hsum : ∑ a : α, D a = 1 := by rw [← D.tsum_coe, tsum_fintype]
   rw [← ENNReal.toReal_sum (fun a _ ↦ D.apply_ne_top a), hsum, ENNReal.toReal_one]
 
-/-! ### Section 1: `θ`-Covers and Minimax Dichotomy (§4.4, Proposition 4.11) -/
+/-! ### Section 1: `θ`-Covers and Minimax Dichotomy (§4.4, Proposition 4.14) -/
 
 section MinimaxDuality
 
 /-- A Boolean code `C : Finset (ι → Bool)` has a `θ`-cover if there exists `Q : PMF ι` such that
 `∑_{i} c_i * Q(i) ≥ θ⁻¹` for all `c ∈ C` (§4.4). -/
-def HasThetaCover {ι : Type*} [Fintype ι] (C : Finset (ι → Bool)) (θ : ℝ) : Prop :=
+@[expose] def HasThetaCover {ι : Type*} [Fintype ι] (C : Finset (ι → Bool)) (θ : ℝ) : Prop :=
   ∃ Q : PMF ι, ∀ c ∈ C, θ⁻¹ ≤ ∑ i : ι, if c i then (Q i).toReal else 0
 
 theorem hasThetaCover_def {ι : Type*} [Fintype ι] (C : Finset (ι → Bool)) (θ : ℝ) :
@@ -70,7 +70,7 @@ theorem hasThetaCover_mono {ι : Type*} [Fintype ι] {C₁ C₂ : Finset (ι →
     {θ : ℝ} (hcov : HasThetaCover C₂ θ) : HasThetaCover C₁ θ :=
   let ⟨Q, hQ⟩ := hcov; ⟨Q, fun c hc ↦ hQ c (hsub hc)⟩
 
-/-- Proposition 4.11 (`prop:cover-sparse`): for every code `C` on a nonempty finite coordinate set
+/-- Proposition 4.14 (`prop:cover-sparse`): for every code `C` on a nonempty finite coordinate set
 and every `θ : ℝ`, either `C` has a `θ`-cover or there exists a `θ`-sparse distribution `P`
 supported on `C`. -/
 theorem exists_hasThetaCover_or_isThetaSparse {ι : Type*} [Fintype ι] [Nonempty ι] [DecidableEq ι]
@@ -146,7 +146,7 @@ theorem exists_hasThetaCover_or_isThetaSparse {ι : Type*} [Fintype ι] [Nonempt
 
 end MinimaxDuality
 
-/-! ### Section 2: Iterative Sparse-Code Removal (§4.4, Lemma 4.12) -/
+/-! ### Section 2: Iterative Sparse-Code Removal (§4.4, Lemma 4.15) -/
 
 section SparseRemoval
 
@@ -350,7 +350,7 @@ private lemma sparse_removal_step_aux {ι : Type*} [Fintype ι] [Nonempty ι] [D
         have hlt_card : #(C \ argmaxFinset C ν') < #(C \ S) := card_lt_card hssub
         exact ih ν' hν'_supp hν'_sp (by omega)
 
-/-- Lemma 4.12 (`lem:sparse-removal`): for any code `C : Finset (ι → Bool)` on a nonempty finite
+/-- Lemma 4.15 (`lem:sparse-removal`): for any code `C : Finset (ι → Bool)` on a nonempty finite
 coordinate set and any `θ ≥ 1`, there exists `S ⊆ C` with `|S| ≤ 2^{H(C, θ)}` such that `C \ S`
 has a `θ`-cover. -/
 theorem exists_subset_card_le_exp_hasThetaCover {ι : Type*} [Fintype ι] [Nonempty ι]

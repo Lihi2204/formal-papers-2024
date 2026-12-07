@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ravi Dwivedi, Vivek Sahai, "On the discrete
-   analogues of Appell function $F_4$", arXiv:2402.18931, https://arxiv.org/abs/2402.18931v1.
+   analogues of Appell function $F_4$", arXiv:2402.18931, https://arxiv.org/abs/2402.18931v2.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,24 +19,25 @@ Differential Contiguous and Recursion Relations
 Formal `MvPowerSeries (Fin 2) ℂ` simple differential relations, all 28 pairwise first- and
 second-order differential recursion relations, bivariate Euler-operator bridges, and literal-formula
 counterexamples for $\mathcal{F}_4^{(1)}$ and $\mathcal{F}_4^{(2)}$ from Sections 5 and 6.2 of
-Dwivedi and Sahai (`arXiv:2402.18931v1`). Analytic terminating counterparts live in
+Dwivedi and Sahai (`arXiv:2402.18931v2`). Analytic terminating counterparts live in
 `AnalyticDifferential`.
 
 ## Main declarations
 
-* `Hypergeometric.eulerShiftOp`, `Hypergeometric.eulerShiftOp_def`,
-  `Hypergeometric.eulerShiftOp_apply`, `Hypergeometric.coeff_eulerShiftOp`,
-  `Hypergeometric.eulerShiftOp_zero_zero`, `Hypergeometric.eulerShiftOp_comm`.
-* `Hypergeometric.bivSeriesEval`, `Hypergeometric.bivSeriesEval_def`,
-  `Hypergeometric.bivSeriesEval_zero`, `Hypergeometric.bivSeriesEval_smul`,
-  `Hypergeometric.bivSeriesEval_sub`, `Hypergeometric.bivEulerOp`,
-  `Hypergeometric.bivEulerOp_def`, `Hypergeometric.bivEulerOp_zero_zero`,
-  `Hypergeometric.bivEulerOp_bivSeriesEval`, `Hypergeometric.bivEulerOp_eq_of_eulerShiftOp_eq`,
-  `Hypergeometric.bivEulerOp_pair_sub_eq_zero_of_eulerShiftOp`,
-  `Hypergeometric.discreteAppellF4₁_eq_bivSeriesEval_of_support`,
-  `Hypergeometric.discreteAppellF4₁_eq_bivSeriesEval_of_t_natCast`,
-  `Hypergeometric.discreteAppellF4₂_eq_bivSeriesEval_of_support`,
-  `Hypergeometric.discreteAppellF4₂_eq_bivSeriesEval_of_t_natCast`.
+* `Papers.arxiv_2402_18931.eulerShiftOp`, `Papers.arxiv_2402_18931.eulerShiftOp_def`,
+  `Papers.arxiv_2402_18931.eulerShiftOp_apply`, `Papers.arxiv_2402_18931.coeff_eulerShiftOp`,
+  `Papers.arxiv_2402_18931.eulerShiftOp_zero_zero`, `Papers.arxiv_2402_18931.eulerShiftOp_comm`.
+* `Papers.arxiv_2402_18931.bivSeriesEval`, `Papers.arxiv_2402_18931.bivSeriesEval_def`,
+  `Papers.arxiv_2402_18931.bivSeriesEval_zero`, `Papers.arxiv_2402_18931.bivSeriesEval_smul`,
+  `Papers.arxiv_2402_18931.bivSeriesEval_sub`, `Papers.arxiv_2402_18931.bivEulerOp`,
+  `Papers.arxiv_2402_18931.bivEulerOp_def`, `Papers.arxiv_2402_18931.bivEulerOp_zero_zero`,
+  `Papers.arxiv_2402_18931.bivEulerOp_bivSeriesEval`,
+  `Papers.arxiv_2402_18931.bivEulerOp_eq_of_eulerShiftOp_eq`,
+  `Papers.arxiv_2402_18931.bivEulerOp_pair_sub_eq_zero_of_eulerShiftOp`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₁_eq_bivSeriesEval_of_support`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₁_eq_bivSeriesEval_of_t_natCast`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₂_eq_bivSeriesEval_of_support`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₂_eq_bivSeriesEval_of_t_natCast`.
 * Formal relations for `discreteAppellF4₁Series` (`discreteAppellF4₁Series_a_add_one` through
   `discreteAppellF4₁Series_c₂_add_one` and all 28 pairwise recursions) and literal-formula
   counterexamples (`discreteAppellF4₁Series_a_sub_c₂_add_literal_ne`,
@@ -50,7 +51,7 @@ Dwivedi and Sahai (`arXiv:2402.18931v1`). Analytic terminating counterparts live
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2402.18931v1`, `namespace Hypergeometric`):
+* `main.tex` (`arXiv:2402.18931v2`, `namespace Papers.arxiv_2402_18931`):
   - Section 5 (`lines 539–546`): 8 simple differential relations for `discreteAppellF4₁Series`.
   - Section 5 (`lines 550–577`): 28 pairwise differential recursion relations for
     `discreteAppellF4₁Series` (including the omitted `(a - 1, c₂ - 1)` pair).
@@ -60,7 +61,7 @@ Dwivedi and Sahai (`arXiv:2402.18931v1`). Analytic terminating counterparts live
 
 ## Formalization Notes
 
-* Section 5 (`line 559`) and Section 6.2 (`line 800`) of `arXiv:2402.18931v1` duplicate the
+* Section 5 (`line 559`) and Section 6.2 (`line 800`) of `arXiv:2402.18931v2` duplicate the
   `(a + 1, c₂ - 1)` relation (lines 556 and 797) and omit the `(a - 1, c₂ - 1)` pair; both
   missing pairs are proved as `discreteAppellF4₁Series_a_sub_c₂_sub` and
   `discreteAppellF4₂Series_a_sub_c₂_sub`.
@@ -76,11 +77,13 @@ Dwivedi and Sahai (`arXiv:2402.18931v1`). Analytic terminating counterparts live
   literally by the corresponding `*_literal_ne` counterexamples.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
-namespace Hypergeometric
+namespace Papers.arxiv_2402_18931
+
+open Hypergeometric
 
 open Complex Finset
 
@@ -88,23 +91,23 @@ open Complex Finset
 
 /-- Affine bivariate formal Euler operator
 `α • coordEulerOp 0 + β • coordEulerOp 1 + c • id` on `MvPowerSeries (Fin 2) ℂ`. -/
-def eulerShiftOp (α β c : ℂ) :
+@[expose] def eulerShiftOp (α β c : ℂ) :
     MvPowerSeries (Fin 2) ℂ →ₗ[ℂ] MvPowerSeries (Fin 2) ℂ :=
   α • MvPowerSeries.coordEulerOp 0 + β • MvPowerSeries.coordEulerOp 1 + c • LinearMap.id
 
-/-- Definitional expansion of `Hypergeometric.eulerShiftOp`. -/
+/-- Definitional expansion of `Papers.arxiv_2402_18931.eulerShiftOp`. -/
 theorem eulerShiftOp_def (α β c : ℂ) :
     eulerShiftOp α β c =
       α • MvPowerSeries.coordEulerOp 0 + β • MvPowerSeries.coordEulerOp 1 + c • LinearMap.id :=
   rfl
 
-/-- Application formula for `Hypergeometric.eulerShiftOp`. -/
+/-- Application formula for `Papers.arxiv_2402_18931.eulerShiftOp`. -/
 theorem eulerShiftOp_apply (α β c : ℂ) (f : MvPowerSeries (Fin 2) ℂ) :
     eulerShiftOp α β c f =
       α • MvPowerSeries.coordEulerOp 0 f + β • MvPowerSeries.coordEulerOp 1 f + c • f :=
   rfl
 
-/-- Coefficient extraction for `Hypergeometric.eulerShiftOp`. -/
+/-- Coefficient extraction for `Papers.arxiv_2402_18931.eulerShiftOp`. -/
 @[simp, grind =]
 theorem coeff_eulerShiftOp (α β c : ℂ) (f : MvPowerSeries (Fin 2) ℂ) (nu : Fin 2 →₀ ℕ) :
     MvPowerSeries.coeff nu (eulerShiftOp α β c f) =
@@ -114,14 +117,15 @@ theorem coeff_eulerShiftOp (α β c : ℂ) (f : MvPowerSeries (Fin 2) ℂ) (nu :
     smul_eq_mul]
   ring
 
-/-- `Hypergeometric.eulerShiftOp 0 0 c` reduces to scalar multiplication by `c`. -/
+/-- `Papers.arxiv_2402_18931.eulerShiftOp 0 0 c` reduces to scalar multiplication by `c`. -/
 @[simp, grind =]
 theorem eulerShiftOp_zero_zero (c : ℂ) (f : MvPowerSeries (Fin 2) ℂ) :
     eulerShiftOp 0 0 c f = c • f := by
   rw [eulerShiftOp_apply]
   simp
 
-/-- Any two `Hypergeometric.eulerShiftOp` operators commute on `MvPowerSeries (Fin 2) ℂ`. -/
+/-- Any two `Papers.arxiv_2402_18931.eulerShiftOp` operators commute on `MvPowerSeries (Fin 2) ℂ`.
+-/
 theorem eulerShiftOp_comm (α₁ β₁ c₁ α₂ β₂ c₂ : ℂ) (f : MvPowerSeries (Fin 2) ℂ) :
     eulerShiftOp α₁ β₁ c₁ (eulerShiftOp α₂ β₂ c₂ f) =
       eulerShiftOp α₂ β₂ c₂ (eulerShiftOp α₁ β₁ c₁ f) := by
@@ -184,45 +188,45 @@ private lemma add_ne_zero_of_sub_one_add_ne_zero {c : ℂ}
 
 /-- Finite rectangular polynomial evaluation of a bivariate formal power series in
 `MvPowerSeries (Fin 2) ℂ`. -/
-def bivSeriesEval (M N : ℕ) (S : MvPowerSeries (Fin 2) ℂ) (x y : ℂ) : ℂ :=
+@[expose] def bivSeriesEval (M N : ℕ) (S : MvPowerSeries (Fin 2) ℂ) (x y : ℂ) : ℂ :=
   ∑ m ∈ range M, ∑ n ∈ range N,
     MvPowerSeries.coeff (Finsupp.single 0 m + Finsupp.single 1 n) S * x ^ m * y ^ n
 
-/-- Definitional expansion of `Hypergeometric.bivSeriesEval`. -/
+/-- Definitional expansion of `Papers.arxiv_2402_18931.bivSeriesEval`. -/
 theorem bivSeriesEval_def (M N : ℕ) (S : MvPowerSeries (Fin 2) ℂ) (x y : ℂ) :
     bivSeriesEval M N S x y = ∑ m ∈ range M, ∑ n ∈ range N,
       MvPowerSeries.coeff (Finsupp.single 0 m + Finsupp.single 1 n) S * x ^ m * y ^ n :=
   rfl
 
-/-- `Hypergeometric.bivSeriesEval` vanishes on the zero power series. -/
+/-- `Papers.arxiv_2402_18931.bivSeriesEval` vanishes on the zero power series. -/
 @[simp, grind =]
 theorem bivSeriesEval_zero (M N : ℕ) (x y : ℂ) : bivSeriesEval M N 0 x y = 0 := by
   simp [bivSeriesEval_def]
 
-/-- Scalar multiplication compatibility of `Hypergeometric.bivSeriesEval`. -/
+/-- Scalar multiplication compatibility of `Papers.arxiv_2402_18931.bivSeriesEval`. -/
 @[simp, grind =]
 theorem bivSeriesEval_smul (M N : ℕ) (c : ℂ) (S : MvPowerSeries (Fin 2) ℂ) (x y : ℂ) :
     bivSeriesEval M N (c • S) x y = c * bivSeriesEval M N S x y := by
   simp only [bivSeriesEval_def, map_smul, smul_eq_mul, mul_sum]
   refine sum_congr rfl fun _ _ ↦ sum_congr rfl fun _ _ ↦ by ring
 
-/-- Subtraction compatibility of `Hypergeometric.bivSeriesEval`. -/
+/-- Subtraction compatibility of `Papers.arxiv_2402_18931.bivSeriesEval`. -/
 @[simp, grind =]
 theorem bivSeriesEval_sub (M N : ℕ) (S₁ S₂ : MvPowerSeries (Fin 2) ℂ) (x y : ℂ) :
     bivSeriesEval M N (S₁ - S₂) x y = bivSeriesEval M N S₁ x y - bivSeriesEval M N S₂ x y := by
   simp only [bivSeriesEval_def, map_sub, sub_mul, sum_sub_distrib]
 
 /-- Analytic bivariate Euler shift operator `α * (x ∂/∂x) + β * (y ∂/∂y) + c` on `ℂ → ℂ → ℂ`. -/
-def bivEulerOp (α β c : ℂ) (f : ℂ → ℂ → ℂ) (x y : ℂ) : ℂ :=
+@[expose] def bivEulerOp (α β c : ℂ) (f : ℂ → ℂ → ℂ) (x y : ℂ) : ℂ :=
   α * (x * deriv (fun u ↦ f u y) x) + β * (y * deriv (fun v ↦ f x v) y) + c * f x y
 
-/-- Definitional expansion of `Hypergeometric.bivEulerOp`. -/
+/-- Definitional expansion of `Papers.arxiv_2402_18931.bivEulerOp`. -/
 theorem bivEulerOp_def (α β c : ℂ) (f : ℂ → ℂ → ℂ) (x y : ℂ) :
     bivEulerOp α β c f x y =
       α * (x * deriv (fun u ↦ f u y) x) + β * (y * deriv (fun v ↦ f x v) y) + c * f x y :=
   rfl
 
-/-- `Hypergeometric.bivEulerOp 0 0 c` reduces to pointwise multiplication by `c`. -/
+/-- `Papers.arxiv_2402_18931.bivEulerOp 0 0 c` reduces to pointwise multiplication by `c`. -/
 @[simp, grind =]
 theorem bivEulerOp_zero_zero (c : ℂ) (f : ℂ → ℂ → ℂ) (x y : ℂ) :
     bivEulerOp 0 0 c f x y = c * f x y := by
@@ -236,8 +240,9 @@ private lemma single_pair_eval_one (m n : ℕ) :
     ((Finsupp.single 0 m + Finsupp.single 1 n : Fin 2 →₀ ℕ) 1) = n := by
   simp
 
-/-- Compatibility of `Hypergeometric.bivEulerOp` with `Hypergeometric.eulerShiftOp` on finite
-bivariate polynomial evaluations `Hypergeometric.bivSeriesEval`. -/
+/-- Compatibility of `Papers.arxiv_2402_18931.bivEulerOp` with
+`Papers.arxiv_2402_18931.eulerShiftOp` on finite
+bivariate polynomial evaluations `Papers.arxiv_2402_18931.bivSeriesEval`. -/
 theorem bivEulerOp_bivSeriesEval (M N : ℕ) (α β c : ℂ)
     (S : MvPowerSeries (Fin 2) ℂ) (x y : ℂ) :
     bivEulerOp α β c (bivSeriesEval M N S) x y =
@@ -1051,4 +1056,4 @@ theorem discreteAppellF4₂Series_c₁_sub_c₂_add_literal_ne :
   norm_num at hc
 
 
-end Hypergeometric
+end Papers.arxiv_2402_18931

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Jan van den Heuvel and Xinyi Xu, "Multi-Colouring of Kneser Graphs: Notes on Stahl's Conjecture",
-arXiv:2407.05730 (v1), https://arxiv.org/abs/2407.05730v1. Original paper copyright (c) 2024 the
+arXiv:2407.05730 (v2), https://arxiv.org/abs/2407.05730v2. Original paper copyright (c) 2024 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 This module formalizes the Kneser homomorphism equivalences, lower-bound comparisons,
 small-remainder exactness results, ground-set splitting bounds, and symmetric multi-colorability
 classification from Jan van den Heuvel and Xinyi Xu, *Multi-Colouring of Kneser Graphs: Notes on
-Stahl's Conjecture* (`arXiv:2407.05730v1`), under standard Lean axioms:
+Stahl's Conjecture* (`arXiv:2407.05730v2`), under standard Lean axioms:
 
 1. **Multi-colorability implication equivalences and ordinary coloring contrast**: equivalence
    between universal `(n, k) → (n', k')` multi-colorability preservation (across finite graphs and
@@ -126,7 +126,7 @@ Stahl's Conjecture* (`arXiv:2407.05730v1`), under standard Lean axioms:
     `Papers.arxiv_2407_05730.forall_multiColorable_iff_iff`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Finset
 open SimpleGraph

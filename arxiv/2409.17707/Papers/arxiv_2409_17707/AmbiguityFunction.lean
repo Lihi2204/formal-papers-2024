@@ -11,6 +11,8 @@ module
    authors is implied. See README.md.
 -/
 
+import Mathlib.Algebra.Polynomial.Roots
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 public import PaperLib.LinearAlgebra.Matrix.Spark
 public import Mathlib.Analysis.Complex.Exponential
 public import Mathlib.Analysis.Complex.RealDeriv
@@ -54,6 +56,7 @@ II.B, and IV.A of Zhi Gu, Zhengchun Zhou, Pingzhi Fan, Avik Ranjan Adhikary, and
   $\widetilde{AF}_{\mathbf{a},\mathbf{b}}(\tau, f)$ and $\widetilde{AF}_{\mathbf{a}}(\tau, f)$ for
   integer delay $\tau \in \mathbb{Z}$ and continuous Doppler shift $f \in \mathbb{R}$.
 * `Papers.arxiv_2409_17707.sum_paaf_norm_sq`, `IsUnimodular.sum_paaf_norm_sq`,
+  `integral_opaaf_norm_sq`, `IsUnimodular.integral_opaaf_norm_sq`,
   `sum_integral_opaaf_norm_sq`, `IsUnimodular.sum_integral_opaaf_norm_sq`: discrete and continuous
   constant-volume identities $\sum_{\tau=0}^{N-1}\sum_{f=0}^{N-1} |AF_{\mathbf{a}}(\tau, f)|^2 =
   N^3$ and $\sum_{\tau=0}^{N-1} \int_0^N |\widetilde{AF}_{\mathbf{a}}(\tau, f)|^2\,\mathrm{d}f =
@@ -64,9 +67,11 @@ II.B, and IV.A of Zhi Gu, Zhengchun Zhou, Pingzhi Fan, Avik Ranjan Adhikary, and
   the corrected magnitude identity $|\widetilde{AF}_{\mathbf{a}}(0, f)| =
   |\sin(f\pi)/\sin(f\pi/N)|$, and a counterexample to the unguarded signed ratio at $N = 2$,
   $f = 3/2$.
-* `Papers.arxiv_2409_17707.delayZone`, `islOAF`, `IsOZAZ`, `IsOLAZ`, `IsOZAZ.isZCZ`:
+* `Papers.arxiv_2409_17707.delayZone`, `islOAF`, `IsOZAZ`, `IsOLAZ`, `IsOZAZ.isZCZ`,
+  `IsUnimodular.not_isOZAZ`, `IsUnimodular.islOAF_pos`:
   oversampled ISL functional $\mathrm{ISL}_{\widetilde{AF}}(\mathbf{a}; Z \times F_r)$,
-  oversampled zero/low ambiguity zone predicates, and implication to ZCZ for $F_r > 0$.
+  oversampled zero/low ambiguity zone predicates, implication to ZCZ for $F_r > 0$, and
+  unimodular impossibility of nontrivial O-ZAZ ($Z \ge 1, F_r > 0$).
 
 ## Source correspondence
 
@@ -101,7 +106,7 @@ II.B, and IV.A of Zhi Gu, Zhengchun Zhou, Pingzhi Fan, Avik Ranjan Adhikary, and
 All proofs in this module are complete and verified under standard Lean axioms.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2409_17707
 
@@ -111,16 +116,16 @@ open scoped BigOperators Matrix
 
 /-- The modular reduction $\lfloor n \rfloor_N = n \bmod N$ of an integer index $n \in \mathbb{Z}$
 into $\mathrm{Fin}\,N$ for a positive sequence length $N$. -/
-def cyclicIdx (N : ℕ) [NeZero N] (n : ℤ) : Fin N :=
+@[expose] def cyclicIdx (N : ℕ) [NeZero N] (n : ℤ) : Fin N :=
   ⟨(n : ZMod N).val, by exact ZMod.val_lt (n : ZMod N)⟩
 
 /-- Definitional unfolding of `cyclicIdx`. -/
 theorem cyclicIdx_def (N : ℕ) [NeZero N] (n : ℤ) :
-    cyclicIdx N n = ⟨(n : ZMod N).val, ZMod.val_lt (n : ZMod N)⟩ := rfl
+    cyclicIdx N n = ⟨(n : ZMod N).val, ZMod.val_lt (n : ZMod N)⟩ := by rfl
 
 /-- The underlying natural number of `cyclicIdx N n` is `(n : ZMod N).val`. -/
 theorem val_cyclicIdx (N : ℕ) [NeZero N] (n : ℤ) :
-    (cyclicIdx N n : ℕ) = (n : ZMod N).val := rfl
+    (cyclicIdx N n : ℕ) = (n : ZMod N).val := by rfl
 
 /-- Casting `cyclicIdx N n` to `ZMod N` recovers `(n : ZMod N)`. -/
 @[simp]
@@ -212,12 +217,12 @@ def cyclicShiftEquiv (N : ℕ) [NeZero N] (τ : ℤ) : Fin N ≃ Fin N where
 /-- Evaluation of `cyclicShiftEquiv` on an index $k \in \mathrm{Fin}\,N$. -/
 @[simp, grind =]
 theorem cyclicShiftEquiv_apply (N : ℕ) [NeZero N] (τ : ℤ) (k : Fin N) :
-    cyclicShiftEquiv N τ k = cyclicIdx N ((k : ℤ) + τ) := rfl
+    cyclicShiftEquiv N τ k = cyclicIdx N ((k : ℤ) + τ) := by rfl
 
 /-- Evaluation of `(cyclicShiftEquiv N τ).symm` on an index $k \in \mathrm{Fin}\,N$. -/
 @[simp, grind =]
 theorem cyclicShiftEquiv_symm_apply (N : ℕ) [NeZero N] (τ : ℤ) (k : Fin N) :
-    (cyclicShiftEquiv N τ).symm k = cyclicIdx N ((k : ℤ) - τ) := rfl
+    (cyclicShiftEquiv N τ).symm k = cyclicIdx N ((k : ℤ) - τ) := by rfl
 
 /-- Right cyclic shift operator $S^\tau(\mathbf{a})$ on a length-$N$ complex sequence, defined by
 $[S^\tau(\mathbf{a})]_k = a[\lfloor k - \tau \rfloor_N]$. -/
@@ -226,12 +231,12 @@ def cyclicShift {N : ℕ} [NeZero N] (τ : ℤ) (a : Fin N → ℂ) : Fin N → 
 
 /-- Definitional unfolding of `cyclicShift`. -/
 theorem cyclicShift_def {N : ℕ} [NeZero N] (τ : ℤ) (a : Fin N → ℂ) :
-    cyclicShift τ a = fun k : Fin N ↦ a (cyclicIdx N ((k : ℤ) - τ)) := rfl
+    cyclicShift τ a = fun k : Fin N ↦ a (cyclicIdx N ((k : ℤ) - τ)) := by rfl
 
 /-- Componentwise evaluation of `cyclicShift`. -/
 @[simp, grind =]
 theorem cyclicShift_apply {N : ℕ} [NeZero N] (τ : ℤ) (a : Fin N → ℂ) (k : Fin N) :
-    cyclicShift τ a k = a (cyclicIdx N ((k : ℤ) - τ)) := rfl
+    cyclicShift τ a k = a (cyclicIdx N ((k : ℤ) - τ)) := by rfl
 
 /-- Left cyclic shift operator $S^{-\tau}(\mathbf{a})$ on a length-$N$ complex sequence, defined by
 $[S^{-\tau}(\mathbf{a})]_k = a[\lfloor k + \tau \rfloor_N]$. -/
@@ -240,12 +245,12 @@ def cyclicLeftShift {N : ℕ} [NeZero N] (τ : ℤ) (a : Fin N → ℂ) : Fin N 
 
 /-- Definitional unfolding of `cyclicLeftShift`. -/
 theorem cyclicLeftShift_def {N : ℕ} [NeZero N] (τ : ℤ) (a : Fin N → ℂ) :
-    cyclicLeftShift τ a = fun k : Fin N ↦ a (cyclicIdx N ((k : ℤ) + τ)) := rfl
+    cyclicLeftShift τ a = fun k : Fin N ↦ a (cyclicIdx N ((k : ℤ) + τ)) := by rfl
 
 /-- Componentwise evaluation of `cyclicLeftShift`. -/
 @[simp, grind =]
 theorem cyclicLeftShift_apply {N : ℕ} [NeZero N] (τ : ℤ) (a : Fin N → ℂ) (k : Fin N) :
-    cyclicLeftShift τ a k = a (cyclicIdx N ((k : ℤ) + τ)) := rfl
+    cyclicLeftShift τ a k = a (cyclicIdx N ((k : ℤ) + τ)) := by rfl
 
 /-- The left cyclic shift by $\tau$ coincides with the right cyclic shift by $-\tau$. -/
 theorem cyclicLeftShift_eq_cyclicShift_neg {N : ℕ} [NeZero N] (τ : ℤ) (a : Fin N → ℂ) :
@@ -285,7 +290,7 @@ noncomputable def zetaPow (N : ℕ) (x : ℝ) : ℂ :=
 
 /-- Definitional unfolding of `zetaPow`. -/
 theorem zetaPow_def (N : ℕ) (x : ℝ) :
-    zetaPow N x = Complex.exp (2 * Real.pi * Complex.I * (x / (N : ℝ))) := rfl
+    zetaPow N x = Complex.exp (2 * Real.pi * Complex.I * (x / (N : ℝ))) := by rfl
 
 /-- At $x = 0$, $\zeta_N^0 = 1$. -/
 @[simp]
@@ -406,7 +411,7 @@ noncomputable def fourierMatrix (N : ℕ) : Matrix (Fin N) (Fin N) ℂ :=
 
 /-- Definitional unfolding of `fourierMatrix` in terms of `Matrix.dftMatrix`. -/
 theorem fourierMatrix_def (N : ℕ) :
-    fourierMatrix N = Matrix.dftMatrix N := rfl
+    fourierMatrix N = Matrix.dftMatrix N := by rfl
 
 /-- Entrywise evaluation of `fourierMatrix`. -/
 @[simp, grind =]
@@ -432,12 +437,12 @@ def hadamardVec {N : ℕ} (a b : Fin N → ℂ) : Fin N → ℂ := fun k ↦ a k
 
 /-- Definitional unfolding of `hadamardVec`. -/
 theorem hadamardVec_def {N : ℕ} (a b : Fin N → ℂ) :
-    hadamardVec a b = fun k : Fin N ↦ a k * b k := rfl
+    hadamardVec a b = fun k : Fin N ↦ a k * b k := by rfl
 
 /-- Componentwise evaluation of `hadamardVec`. -/
 @[simp, grind =]
 theorem hadamardVec_apply {N : ℕ} (a b : Fin N → ℂ) (k : Fin N) :
-    hadamardVec a b k = a k * b k := rfl
+    hadamardVec a b k = a k * b k := by rfl
 
 /-- Elementwise division $\mathbf{a} \oslash \mathbf{b}$ of two length-$N$ sequences, defined by
 $[\mathbf{a} \oslash \mathbf{b}]_k = a[k] / b[k]$. -/
@@ -445,12 +450,12 @@ noncomputable def elemDivVec {N : ℕ} (a b : Fin N → ℂ) : Fin N → ℂ := 
 
 /-- Definitional unfolding of `elemDivVec`. -/
 theorem elemDivVec_def {N : ℕ} (a b : Fin N → ℂ) :
-    elemDivVec a b = fun k : Fin N ↦ a k / b k := rfl
+    elemDivVec a b = fun k : Fin N ↦ a k / b k := by rfl
 
 /-- Componentwise evaluation of `elemDivVec`. -/
 @[simp, grind =]
 theorem elemDivVec_apply {N : ℕ} (a b : Fin N → ℂ) (k : Fin N) :
-    elemDivVec a b k = a k / b k := rfl
+    elemDivVec a b k = a k / b k := by rfl
 
 /-- Arithmetic mean $\mathrm{mean}(\mathbf{a}) = (\sum_{k=0}^{N-1} a[k]) / N$ of a length-$N$
 complex sequence. -/
@@ -459,14 +464,14 @@ noncomputable def seqMean {N : ℕ} (a : Fin N → ℂ) : ℂ :=
 
 /-- Definitional unfolding of `seqMean`. -/
 theorem seqMean_def {N : ℕ} (a : Fin N → ℂ) :
-    seqMean a = (∑ k : Fin N, a k) / (N : ℂ) := rfl
+    seqMean a = (∑ k : Fin N, a k) / (N : ℂ) := by rfl
 
 /-- Principal phase $\varphi(z) = \mathrm{arg}(z) \in (-\pi, \pi]$ of a complex number
 $z \in \mathbb{C}$. -/
 noncomputable def complexPhase (z : ℂ) : ℝ := Complex.arg z
 
 /-- Definitional unfolding of `complexPhase`. -/
-theorem complexPhase_def (z : ℂ) : complexPhase z = Complex.arg z := rfl
+theorem complexPhase_def (z : ℂ) : complexPhase z = Complex.arg z := by rfl
 
 /-- Unit-modulus phase factor $\exp(i\,\varphi(z)) = \exp(i\,\mathrm{arg}(z))$ of a complex number
 $z \in \mathbb{C}$. -/
@@ -475,7 +480,7 @@ noncomputable def unitPhase (z : ℂ) : ℂ :=
 
 /-- Definitional unfolding of `unitPhase`. -/
 theorem unitPhase_def (z : ℂ) :
-    unitPhase z = Complex.exp (Complex.I * (Complex.arg z : ℂ)) := rfl
+    unitPhase z = Complex.exp (Complex.I * (Complex.arg z : ℂ)) := by rfl
 
 /-- The unit phase factor $\exp(i\,\varphi(z))$ always has modulus $1$. -/
 @[simp]
@@ -491,7 +496,7 @@ def seqInner {N : ℕ} (a b : Fin N → ℂ) : ℂ :=
 
 /-- Definitional unfolding of `seqInner`. -/
 theorem seqInner_def {N : ℕ} (a b : Fin N → ℂ) :
-    seqInner a b = ∑ k : Fin N, a k * star (b k) := rfl
+    seqInner a b = ∑ k : Fin N, a k * star (b k) := by rfl
 
 /-- The energy $\|\mathbf{a}\|_2^2 = \sum_{k=0}^{N-1} |a[k]|^2$ of a length-$N$ complex sequence. -/
 noncomputable def seqEnergy {N : ℕ} (a : Fin N → ℂ) : ℝ :=
@@ -499,7 +504,7 @@ noncomputable def seqEnergy {N : ℕ} (a : Fin N → ℂ) : ℝ :=
 
 /-- Definitional unfolding of `seqEnergy`. -/
 theorem seqEnergy_def {N : ℕ} (a : Fin N → ℂ) :
-    seqEnergy a = ∑ k : Fin N, ‖a k‖ ^ 2 := rfl
+    seqEnergy a = ∑ k : Fin N, ‖a k‖ ^ 2 := by rfl
 
 /-- Sequence energy is always nonnegative. -/
 theorem seqEnergy_nonneg {N : ℕ} (a : Fin N → ℂ) : 0 ≤ seqEnergy a :=
@@ -526,7 +531,7 @@ def IsUnimodular {N : ℕ} (a : Fin N → ℂ) : Prop :=
 
 /-- Definitional unfolding of `IsUnimodular`. -/
 theorem isUnimodular_def {N : ℕ} (a : Fin N → ℂ) :
-    IsUnimodular a = (∀ k : Fin N, ‖a k‖ = 1) := rfl
+    IsUnimodular a = (∀ k : Fin N, ‖a k‖ = 1) := by rfl
 
 /-- Characterization of `IsUnimodular` by pointwise unit norm. -/
 @[simp, grind =]
@@ -559,12 +564,12 @@ noncomputable def dopplerVec (N : ℕ) (f : ℝ) : Fin N → ℂ :=
 
 /-- Definitional unfolding of `dopplerVec`. -/
 theorem dopplerVec_def (N : ℕ) (f : ℝ) :
-    dopplerVec N f = fun k : Fin N ↦ zetaPow N (f * (k : ℝ)) := rfl
+    dopplerVec N f = fun k : Fin N ↦ zetaPow N (f * (k : ℝ)) := by rfl
 
 /-- Componentwise evaluation of `dopplerVec`. -/
 @[simp, grind =]
 theorem dopplerVec_apply (N : ℕ) (f : ℝ) (k : Fin N) :
-    dopplerVec N f k = zetaPow N (f * (k : ℝ)) := rfl
+    dopplerVec N f k = zetaPow N (f * (k : ℝ)) := by rfl
 
 /-- Every Doppler steering vector $\mathbf{f}$ is unimodular. -/
 theorem isUnimodular_dopplerVec (N : ℕ) (f : ℝ) :
@@ -584,7 +589,7 @@ def pccf {N : ℕ} [NeZero N] (a b : Fin N → ℂ) (τ : ℤ) : ℂ :=
 
 /-- Definitional unfolding of `pccf`. -/
 theorem pccf_def {N : ℕ} [NeZero N] (a b : Fin N → ℂ) (τ : ℤ) :
-    pccf a b τ = ∑ k : Fin N, a k * star (b (cyclicIdx N ((k : ℤ) + τ))) := rfl
+    pccf a b τ = ∑ k : Fin N, a k * star (b (cyclicIdx N ((k : ℤ) + τ))) := by rfl
 
 /-- Periodic auto-correlation function (PACF)
 $\phi_{\mathbf{a}}(\tau) = \phi_{\mathbf{a},\mathbf{a}}(\tau)$
@@ -592,12 +597,12 @@ of a length-$N$ sequence at integer delay shift $\tau \in \mathbb{Z}$. -/
 def pacf {N : ℕ} [NeZero N] (a : Fin N → ℂ) (τ : ℤ) : ℂ := pccf a a τ
 
 /-- Definitional unfolding of `pacf`. -/
-theorem pacf_def {N : ℕ} [NeZero N] (a : Fin N → ℂ) (τ : ℤ) : pacf a τ = pccf a a τ := rfl
+theorem pacf_def {N : ℕ} [NeZero N] (a : Fin N → ℂ) (τ : ℤ) : pacf a τ = pccf a a τ := by rfl
 
 /-- Inner-product representation $\phi_{\mathbf{a},\mathbf{b}}(\tau) =
 \langle \mathbf{a}, S^{-\tau}(\mathbf{b}) \rangle$ of the periodic cross-correlation function. -/
 theorem pccf_eq_seqInner {N : ℕ} [NeZero N] (a b : Fin N → ℂ) (τ : ℤ) :
-    pccf a b τ = seqInner a (cyclicLeftShift τ b) := rfl
+    pccf a b τ = seqInner a (cyclicLeftShift τ b) := by rfl
 
 /-- At zero delay $\tau = 0$, the periodic auto-correlation $\phi_{\mathbf{a}}(0)$ equals the
 sequence energy $\|\mathbf{a}\|_2^2$. -/
@@ -642,7 +647,7 @@ noncomputable def pcaf {N : ℕ} [NeZero N] (a b : Fin N → ℂ) (τ f : ℤ) :
 /-- Definitional unfolding of `pcaf`. -/
 theorem pcaf_def {N : ℕ} [NeZero N] (a b : Fin N → ℂ) (τ f : ℤ) :
     pcaf a b τ f =
-      ∑ k : Fin N, a k * star (b (cyclicIdx N ((k : ℤ) + τ))) * zetaPow N ((f : ℝ) * (k : ℝ)) :=
+      ∑ k : Fin N, a k * star (b (cyclicIdx N ((k : ℤ) + τ))) * zetaPow N ((f : ℝ) * (k : ℝ)) := by
   rfl
 
 /-- Periodic auto-ambiguity function (PAAF)
@@ -651,7 +656,8 @@ at integer delay shift $\tau \in \mathbb{Z}$ and integer Doppler shift $f \in \m
 noncomputable def paaf {N : ℕ} [NeZero N] (a : Fin N → ℂ) (τ f : ℤ) : ℂ := pcaf a a τ f
 
 /-- Definitional unfolding of `paaf`. -/
-theorem paaf_def {N : ℕ} [NeZero N] (a : Fin N → ℂ) (τ f : ℤ) : paaf a τ f = pcaf a a τ f := rfl
+theorem paaf_def {N : ℕ} [NeZero N] (a : Fin N → ℂ) (τ f : ℤ) : paaf a τ f = pcaf a a τ f := by
+  rfl
 
 /-- Inner-product representation $AF_{\mathbf{a},\mathbf{b}}(\tau, f) =
 \langle \mathbf{a} \odot \mathbf{f}, S^{-\tau}(\mathbf{b}) \rangle$ of the periodic
@@ -676,7 +682,7 @@ noncomputable def islCorr {N : ℕ} [NeZero N] (a : Fin N → ℂ) (Z : ℕ) : �
 
 /-- Definitional unfolding of `islCorr`. -/
 theorem islCorr_def {N : ℕ} [NeZero N] (a : Fin N → ℂ) (Z : ℕ) :
-    islCorr a Z = 2 * ∑ τ ∈ Finset.Icc (1 : ℤ) (Z : ℤ), ‖pacf a τ‖ ^ 2 := rfl
+    islCorr a Z = 2 * ∑ τ ∈ Finset.Icc (1 : ℤ) (Z : ℤ), ‖pacf a τ‖ ^ 2 := by rfl
 
 /-- The integrated sidelobe level of the discrete ambiguity function
 $\mathrm{ISL}_{AF}(\mathbf{a}; Z \times F_r) =
@@ -690,7 +696,7 @@ noncomputable def islAF {N : ℕ} [NeZero N] (a : Fin N → ℂ) (Z F_r : ℕ) :
 theorem islAF_def {N : ℕ} [NeZero N] (a : Fin N → ℂ) (Z F_r : ℕ) :
     islAF a Z F_r =
       2 * ∑ τ ∈ Finset.Icc (1 : ℤ) (Z : ℤ),
-        ∑ f ∈ Finset.Icc (-(F_r : ℤ)) (F_r : ℤ), ‖paaf a τ f‖ ^ 2 := rfl
+        ∑ f ∈ Finset.Icc (-(F_r : ℤ)) (F_r : ℤ), ‖paaf a τ f‖ ^ 2 := by rfl
 
 /-- A sequence $\mathbf{a}$ is a zero correlation zone (ZCZ) sequence of width $Z$ if
 $\mathrm{ISL}_\phi(\mathbf{a}; Z) = 0$. -/
@@ -790,7 +796,7 @@ noncomputable def opcaf {N : ℕ} [NeZero N] (a b : Fin N → ℂ) (τ : ℤ) (f
 /-- Definitional unfolding of `opcaf`. -/
 theorem opcaf_def {N : ℕ} [NeZero N] (a b : Fin N → ℂ) (τ : ℤ) (f : ℝ) :
     opcaf a b τ f =
-      ∑ k : Fin N, a k * star (b (cyclicIdx N ((k : ℤ) + τ))) * zetaPow N (f * (k : ℝ)) := rfl
+      ∑ k : Fin N, a k * star (b (cyclicIdx N ((k : ℤ) + τ))) * zetaPow N (f * (k : ℝ)) := by rfl
 
 /-- Oversampled periodic auto-ambiguity function (O-PAAF)
 $\widetilde{AF}_{\mathbf{a}}(\tau, f) = \widetilde{AF}_{\mathbf{a},\mathbf{a}}(\tau, f)$
@@ -799,7 +805,7 @@ noncomputable def opaaf {N : ℕ} [NeZero N] (a : Fin N → ℂ) (τ : ℤ) (f :
 
 /-- Definitional unfolding of `opaaf`. -/
 theorem opaaf_def {N : ℕ} [NeZero N] (a : Fin N → ℂ) (τ : ℤ) (f : ℝ) :
-    opaaf a τ f = opcaf a a τ f := rfl
+    opaaf a τ f = opcaf a a τ f := by rfl
 
 /-- Inner-product representation $\widetilde{AF}_{\mathbf{a},\mathbf{b}}(\tau, f) =
 \langle \mathbf{a} \odot \mathbf{f}(f), S^{-\tau}(\mathbf{b}) \rangle$ of the oversampled periodic
@@ -814,14 +820,14 @@ $\widetilde{AF}_{\mathbf{a},\mathbf{b}}(\tau, f)$ to an integer Doppler shift $f
 recovers the traditional PCAF $AF_{\mathbf{a},\mathbf{b}}(\tau, f)$. -/
 @[simp]
 theorem opcaf_intCast {N : ℕ} [NeZero N] (a b : Fin N → ℂ) (τ f : ℤ) :
-    opcaf a b τ (f : ℝ) = pcaf a b τ f := rfl
+    opcaf a b τ (f : ℝ) = pcaf a b τ f := by rfl
 
 /-- Restricting the oversampled auto-ambiguity function $\widetilde{AF}_{\mathbf{a}}(\tau, f)$ to
 an integer Doppler shift $f \in \mathbb{Z}$ recovers the traditional PAAF
 $AF_{\mathbf{a}}(\tau, f)$. -/
 @[simp]
 theorem opaaf_intCast {N : ℕ} [NeZero N] (a : Fin N → ℂ) (τ f : ℤ) :
-    opaaf a τ (f : ℝ) = paaf a τ f := rfl
+    opaaf a τ (f : ℝ) = paaf a τ f := by rfl
 
 /-- At zero Doppler shift $f = 0$, the oversampled auto-ambiguity function reduces to the periodic
 auto-correlation function $\phi_{\mathbf{a}}(\tau)$. -/
@@ -1004,69 +1010,66 @@ theorem integral_zetaPow_sub (N : ℕ) [NeZero N] (k j : Fin N) :
     have hexp0 : Complex.exp (c * ((0 : ℝ) : ℂ)) = 1 := by simp
     rw [hexpN, hexp0, sub_self]
 
+/-- Single-delay continuous Doppler energy identity for the oversampled periodic auto-ambiguity
+function:
+$\int_0^N |\widetilde{AF}_{\mathbf{a}}(\tau, f)|^2\,\mathrm{d}f =
+N \sum_{k=0}^{N-1} |a[k]|^2 |a[\lfloor k + \tau \rfloor_N]|^2$. -/
+theorem integral_opaaf_norm_sq {N : ℕ} [NeZero N] (a : Fin N → ℂ) (τ : ℤ) :
+    (∫ f in (0 : ℝ)..(N : ℝ), ‖opaaf a τ f‖ ^ 2) =
+      (N : ℝ) * ∑ k : Fin N, ‖a k‖ ^ 2 * ‖a (cyclicIdx N ((k : ℤ) + τ))‖ ^ 2 := by
+  apply Complex.ofReal_injective
+  rw [← intervalIntegral.integral_ofReal]
+  simp_rw [norm_sq_opaaf_eq_double_sum]
+  rw [intervalIntegral.integral_finsetSum fun k _ ↦
+      (by unfold zetaPow; fun_prop : Continuous _).intervalIntegrable _ _]
+  have hinner :
+      ∀ k : Fin N,
+        (∫ f in (0 : ℝ)..(N : ℝ), ∑ j : Fin N,
+          (a k * star (a (cyclicIdx N ((k : ℤ) + τ))) *
+            (star (a j) * a (cyclicIdx N ((j : ℤ) + τ)))) *
+              zetaPow N (f * ((k : ℝ) - (j : ℝ)))) =
+          ((N : ℝ) : ℂ) * (((‖a k‖ ^ 2 : ℝ) : ℂ) *
+            ((‖a (cyclicIdx N ((k : ℤ) + τ))‖ ^ 2 : ℝ) : ℂ)) := fun k ↦ by
+    rw [intervalIntegral.integral_finsetSum]
+    · have hterm : ∀ j : Fin N,
+          (∫ f in (0 : ℝ)..(N : ℝ), (a k * star (a (cyclicIdx N ((k : ℤ) + τ))) *
+            (star (a j) * a (cyclicIdx N ((j : ℤ) + τ)))) *
+              zetaPow N (f * ((k : ℝ) - (j : ℝ)))) =
+            (a k * star (a (cyclicIdx N ((k : ℤ) + τ))) *
+              (star (a j) * a (cyclicIdx N ((j : ℤ) + τ)))) *
+                if k = j then (N : ℂ) else 0 := fun j ↦ by
+        rw [intervalIntegral.integral_const_mul, integral_zetaPow_sub]
+      simp_rw [hterm]
+      simp only [mul_ite, mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
+      have hk := mul_star_self_eq_norm_sq (a k)
+      have hs := mul_star_self_eq_norm_sq (a (cyclicIdx N ((k : ℤ) + τ)))
+      calc a k * star (a (cyclicIdx N ((k : ℤ) + τ))) *
+            (star (a k) * a (cyclicIdx N ((k : ℤ) + τ))) * (N : ℂ)
+          = (N : ℂ) * ((a k * star (a k)) *
+              (a (cyclicIdx N ((k : ℤ) + τ)) * star (a (cyclicIdx N ((k : ℤ) + τ))))) := by ring
+        _ = ((N : ℝ) : ℂ) * (((‖a k‖ ^ 2 : ℝ) : ℂ) *
+              ((‖a (cyclicIdx N ((k : ℤ) + τ))‖ ^ 2 : ℝ) : ℂ)) := by rw [hk, hs]; push_cast; ring
+    · intro j _
+      exact ((continuous_zetaPow_mul N ((k : ℝ) - (j : ℝ))).const_mul _).intervalIntegrable _ _
+  simp_rw [hinner, ← Finset.mul_sum]; push_cast; rfl
+
+/-- For any unimodular length-$N$ sequence and integer delay $\tau \in \mathbb{Z}$,
+$\int_0^N |\widetilde{AF}_{\mathbf{a}}(\tau, f)|^2\,\mathrm{d}f = N^2$. -/
+theorem IsUnimodular.integral_opaaf_norm_sq {N : ℕ} [NeZero N] {a : Fin N → ℂ}
+    (ha : IsUnimodular a) (τ : ℤ) :
+    (∫ f in (0 : ℝ)..(N : ℝ), ‖opaaf a τ f‖ ^ 2) = (N : ℝ) ^ 2 := by
+  rw [Papers.arxiv_2409_17707.integral_opaaf_norm_sq]
+  simp_rw [(isUnimodular_iff a).mp ha, one_pow, mul_one, Finset.sum_const, Finset.card_univ,
+    Fintype.card_fin, nsmul_eq_mul, mul_one]
+  ring
+
 /-- Continuous constant-volume identity for the oversampled periodic auto-ambiguity function:
 $\sum_{\tau=0}^{N-1} \int_0^N |\widetilde{AF}_{\mathbf{a}}(\tau, f)|^2\,\mathrm{d}f =
 N \|\mathbf{a}\|_2^4$. -/
 theorem sum_integral_opaaf_norm_sq {N : ℕ} [NeZero N] (a : Fin N → ℂ) :
     (∑ τ : Fin N, ∫ f in (0 : ℝ)..(N : ℝ), ‖opaaf a τ f‖ ^ 2) =
       (N : ℝ) * seqEnergy a ^ 2 := by
-  have hdelay :
-      ∀ τ : Fin N,
-        (∫ f in (0 : ℝ)..(N : ℝ), ‖opaaf a (τ : ℤ) f‖ ^ 2) =
-          (N : ℝ) * ∑ k : Fin N, ‖a k‖ ^ 2 * ‖a (cyclicIdx N ((k : ℤ) + (τ : ℤ)))‖ ^ 2 := by
-    intro τ
-    apply Complex.ofReal_injective
-    have hint_cast :
-        (((∫ f in (0 : ℝ)..(N : ℝ), ‖opaaf a (τ : ℤ) f‖ ^ 2 : ℝ) : ℂ)) =
-          ∫ f in (0 : ℝ)..(N : ℝ), ((‖opaaf a (τ : ℤ) f‖ ^ 2 : ℝ) : ℂ) :=
-      (intervalIntegral.integral_ofReal).symm
-    rw [hint_cast]
-    simp_rw [norm_sq_opaaf_eq_double_sum]
-    rw [intervalIntegral.integral_finsetSum]
-    · have hinner :
-          ∀ k : Fin N,
-            (∫ f in (0 : ℝ)..(N : ℝ),
-              ∑ j : Fin N,
-                (a k * star (a (cyclicIdx N ((k : ℤ) + (τ : ℤ)))) *
-                  (star (a j) * a (cyclicIdx N ((j : ℤ) + (τ : ℤ))))) *
-                    zetaPow N (f * ((k : ℝ) - (j : ℝ)))) =
-              ((N : ℝ) : ℂ) *
-                (((‖a k‖ ^ 2 : ℝ) : ℂ) *
-                  ((‖a (cyclicIdx N ((k : ℤ) + (τ : ℤ)))‖ ^ 2 : ℝ) : ℂ)) := by
-        intro k
-        rw [intervalIntegral.integral_finsetSum]
-        · have hterm :
-              ∀ j : Fin N,
-                (∫ f in (0 : ℝ)..(N : ℝ),
-                  (a k * star (a (cyclicIdx N ((k : ℤ) + (τ : ℤ)))) *
-                    (star (a j) * a (cyclicIdx N ((j : ℤ) + (τ : ℤ))))) *
-                      zetaPow N (f * ((k : ℝ) - (j : ℝ)))) =
-                  (a k * star (a (cyclicIdx N ((k : ℤ) + (τ : ℤ)))) *
-                    (star (a j) * a (cyclicIdx N ((j : ℤ) + (τ : ℤ))))) *
-                      if k = j then (N : ℂ) else 0 := by
-            intro j
-            rw [intervalIntegral.integral_const_mul, integral_zetaPow_sub]
-          simp_rw [hterm]
-          simp only [mul_ite, mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
-          have hnorm_k := mul_star_self_eq_norm_sq (a k)
-          have hnorm_shift := mul_star_self_eq_norm_sq (a (cyclicIdx N ((k : ℤ) + (τ : ℤ))))
-          calc
-            a k * star (a (cyclicIdx N ((k : ℤ) + (τ : ℤ)))) *
-                (star (a k) * a (cyclicIdx N ((k : ℤ) + (τ : ℤ)))) * (N : ℂ) =
-                (N : ℂ) * ((a k * star (a k)) *
-                  (a (cyclicIdx N ((k : ℤ) + (τ : ℤ))) *
-                    star (a (cyclicIdx N ((k : ℤ) + (τ : ℤ)))))) := by ring
-            _ = ((N : ℝ) : ℂ) *
-                  (((‖a k‖ ^ 2 : ℝ) : ℂ) *
-                    ((‖a (cyclicIdx N ((k : ℤ) + (τ : ℤ)))‖ ^ 2 : ℝ) : ℂ)) := by
-                rw [hnorm_k, hnorm_shift]; push_cast; ring
-        · intro j _
-          exact ((continuous_zetaPow_mul N ((k : ℝ) - (j : ℝ))).const_mul _).intervalIntegrable _ _
-      simp_rw [hinner, ← Finset.mul_sum]
-      push_cast; rfl
-    · intro k _
-      exact (by unfold zetaPow; fun_prop : Continuous _).intervalIntegrable _ _
-  simp_rw [hdelay]
+  simp_rw [integral_opaaf_norm_sq]
   rw [← Finset.mul_sum, sum_delay_shifted_norm_sq]
 
 /-- For a unimodular sequence $\mathbf{a}$ of length $N$, the oversampled periodic auto-ambiguity
@@ -1264,7 +1267,7 @@ noncomputable def islOAF {N : ℕ} [NeZero N] (a : Fin N → ℂ) (Z : ℕ) (F_r
 
 /-- Definitional unfolding of `islOAF`. -/
 theorem islOAF_def {N : ℕ} [NeZero N] (a : Fin N → ℂ) (Z : ℕ) (F_r : ℝ) :
-    islOAF a Z F_r = ∑ τ ∈ delayZone Z, ∫ f in (-F_r)..F_r, ‖opaaf a τ f‖ ^ 2 := rfl
+    islOAF a Z F_r = ∑ τ ∈ delayZone Z, ∫ f in (-F_r)..F_r, ‖opaaf a τ f‖ ^ 2 := by rfl
 
 /-- A sequence $\mathbf{a}$ is an oversampled zero ambiguity zone (O-ZAZ) sequence of size
 $Z \times F_r$ if $\mathrm{ISL}_{\widetilde{AF}}(\mathbf{a}; Z \times F_r) = 0$. -/
@@ -1325,50 +1328,129 @@ theorem IsOZAZ.isOLAZ {N : ℕ} [NeZero N] {a : Fin N → ℂ} {Z : ℕ} {F_r : 
     (h : IsOZAZ a Z F_r) {ε : ℝ} (hε : 0 < ε) : IsOLAZ a Z F_r ε := by
   unfold IsOLAZ; rwa [h]
 
+/-- If $\int_{-F_r}^{F_r} |\widetilde{AF}_{\mathbf{a}}(\tau, x)|^2\,\mathrm{d}x = 0$, then
+$\widetilde{AF}_{\mathbf{a}}(\tau, f) = 0$ on $(-F_r, F_r)$. -/
+private theorem opaaf_eq_zero_of_integral_eq_zero {N : ℕ} [NeZero N] {a : Fin N → ℂ} {τ : ℤ}
+    {F_r : ℝ} (hint0 : (∫ x in (-F_r)..F_r, ‖opaaf a τ x‖ ^ 2) = 0)
+    {f : ℝ} (hf : f ∈ Set.Ioo (-F_r) F_r) : opaaf a τ f = 0 := by
+  by_contra hne
+  rcases Metric.continuous_iff.mp ((continuous_opaaf a τ).norm.pow 2)
+    f (‖opaaf a τ f‖ ^ 2 / 2) (by positivity) with ⟨δ, hδ, hball⟩
+  set m : ℝ := min (f - (-F_r)) (F_r - f)
+  set ε : ℝ := min (δ / 2) m
+  have hm : 0 < m := lt_min (by linarith [hf.1]) (by linarith [hf.2])
+  have hε : 0 < ε := lt_min (by linarith) hm
+  have hlo : (∫ _ in (f - ε)..(f + ε), ‖opaaf a τ f‖ ^ 2 / 2) ≤
+      ∫ x in (f - ε)..(f + ε), ‖opaaf a τ x‖ ^ 2 :=
+    intervalIntegral.integral_mono_on (by linarith) intervalIntegrable_const
+      (intervalIntegrable_norm_opaaf_sq a τ (f - ε) (f + ε)) fun x hx ↦ by
+      have hlt := hball x (by rw [Real.dist_eq, abs_lt]; constructor <;>
+        linarith [hx.1, hx.2, min_le_left (δ / 2) m])
+      dsimp only [Pi.pow_apply] at hlt
+      rw [Real.dist_eq, abs_lt] at hlt; linarith
+  have hsub : (∫ x in (f - ε)..(f + ε), ‖opaaf a τ x‖ ^ 2) ≤
+      ∫ x in (-F_r)..F_r, ‖opaaf a τ x‖ ^ 2 :=
+    intervalIntegral.integral_mono_interval
+      (by linarith [min_le_right (δ / 2) m, min_le_left (f - (-F_r)) (F_r - f)])
+      (by linarith)
+      (by linarith [min_le_right (δ / 2) m, min_le_right (f - (-F_r)) (F_r - f)])
+      (Filter.Eventually.of_forall fun _ ↦ sq_nonneg _)
+      (intervalIntegrable_norm_opaaf_sq a τ (-F_r) F_r)
+  rw [intervalIntegral.integral_const, smul_eq_mul] at hlo
+  have hpos : 0 < ((f + ε) - (f - ε)) * (‖opaaf a τ f‖ ^ 2 / 2) :=
+    mul_pos (by linarith) (by positivity)
+  linarith [hlo, hsub, hint0, hpos]
+
 /-- Every O-ZAZ sequence of size $Z \times F_r$ with $F_r > 0$ is automatically a ZCZ sequence of
 width $Z$ (formalizing the Appendix I implication from oversampled ISL to $\mathrm{CR}_1$). -/
 theorem IsOZAZ.isZCZ {N : ℕ} [NeZero N] {a : Fin N → ℂ} {Z : ℕ} {F_r : ℝ}
     (hF : 0 < F_r) (h : IsOZAZ a Z F_r) : IsZCZ a Z := by
   rw [isZCZ_iff_forall_pacf_eq_zero]
-  rw [isOZAZ_iff, islOAF_def,
-    Finset.sum_eq_zero_iff_of_nonneg (fun τ _ ↦
-      intervalIntegral.integral_nonneg (by linarith) fun _ _ ↦ sq_nonneg _)] at h
+  rw [isOZAZ_iff, islOAF_def, Finset.sum_eq_zero_iff_of_nonneg fun τ _ ↦
+    intervalIntegral.integral_nonneg (by linarith) fun _ _ ↦ sq_nonneg _] at h
   intro τ hτ
-  have hτ_mem : τ ∈ delayZone Z := by
-    rw [Finset.mem_Icc] at hτ
-    rw [mem_delayZone_iff]
-    omega
-  have hint0 : (∫ f in (-F_r)..F_r, ‖opaaf a τ f‖ ^ 2) = 0 := h τ hτ_mem
+  rw [Finset.mem_Icc] at hτ
   rw [← opaaf_zero_right]
-  by_contra hne
-  have hpos0 : 0 < ‖opaaf a τ 0‖ ^ 2 := sq_pos_of_pos (norm_pos_iff.mpr hne)
-  have hcont : Continuous (fun f : ℝ ↦ ‖opaaf a τ f‖ ^ 2) := (continuous_opaaf a τ).norm.pow 2
-  rcases Metric.continuous_iff.mp hcont 0 (‖opaaf a τ 0‖ ^ 2 / 2) (by linarith) with ⟨δ, hδ, hball⟩
-  set ε : ℝ := min (δ / 2) F_r
-  have hε_pos : 0 < ε := lt_min (by linarith) hF
-  have hε_le_F : ε ≤ F_r := min_le_right _ _
-  have hε_lt_δ : ε < δ := (min_le_left _ _).trans_lt (by linarith)
-  have hlow : ∀ f ∈ Set.Icc (-ε) ε, ‖opaaf a τ 0‖ ^ 2 / 2 ≤ ‖opaaf a τ f‖ ^ 2 := by
-    intro f hf
-    rw [Set.mem_Icc] at hf
-    have hdist : dist f 0 < δ := by
-      rw [Real.dist_eq, sub_zero, abs_lt]
-      constructor <;> linarith
-    have hlt := hball f hdist
-    rw [Real.dist_eq, abs_lt] at hlt
-    linarith
-  have hint_const :
-      (∫ _ in (-ε)..ε, ‖opaaf a τ 0‖ ^ 2 / 2) ≤ ∫ f in (-ε)..ε, ‖opaaf a τ f‖ ^ 2 :=
-    intervalIntegral.integral_mono_on (by linarith) intervalIntegrable_const
-      (intervalIntegrable_norm_opaaf_sq a τ (-ε) ε) hlow
-  have hint_sub :
-      (∫ f in (-ε)..ε, ‖opaaf a τ f‖ ^ 2) ≤ ∫ f in (-F_r)..F_r, ‖opaaf a τ f‖ ^ 2 :=
-    intervalIntegral.integral_mono_interval (by linarith) (by linarith) (by linarith)
-      (Filter.Eventually.of_forall fun f ↦ sq_nonneg _)
-      (intervalIntegrable_norm_opaaf_sq a τ (-F_r) F_r)
-  rw [intervalIntegral.integral_const, smul_eq_mul] at hint_const
-  have hstrict : 0 < (ε - -ε) * (‖opaaf a τ 0‖ ^ 2 / 2) := mul_pos (by linarith) (by positivity)
-  linarith [hint_const, hint_sub, hint0, hstrict]
+  exact opaaf_eq_zero_of_integral_eq_zero
+    (h τ (mem_delayZone_iff.mpr ⟨by omega, by omega, by omega⟩)) ⟨by linarith, hF⟩
+
+/-- For any nontrivial delay zone $Z \ge 1$ and positive Doppler bandwidth $F_r > 0$, no unimodular
+length-$N$ sequence can be an O-ZAZ sequence of size $Z \times F_r$. -/
+theorem IsUnimodular.not_isOZAZ {N Z : ℕ} [NeZero N] {a : Fin N → ℂ}
+    (ha : IsUnimodular a) (hZ : 1 ≤ Z) {F_r : ℝ} (hF : 0 < F_r) :
+    ¬ IsOZAZ a Z F_r := by
+  intro h
+  rw [isOZAZ_iff, islOAF_def, Finset.sum_eq_zero_iff_of_nonneg fun τ _ ↦
+    intervalIntegral.integral_nonneg (by linarith) fun _ _ ↦ sq_nonneg _] at h
+  have hint0 := h 1 (mem_delayZone_iff.mpr ⟨one_ne_zero, by omega, by omega⟩)
+  have hN : (0 : ℝ) < N := Nat.cast_pos.mpr (NeZero.pos N)
+  let c : Fin N → ℂ := fun k ↦ a k * star (a (cyclicIdx N ((k : ℤ) + 1)))
+  let P : Polynomial ℂ := ∑ k : Fin N, Polynomial.C (c k) * Polynomial.X ^ (k : ℕ)
+  have hP0 : P ≠ 0 := fun hP ↦ by
+    have hcoeff : ∀ s : Finset (Fin N),
+        (∑ k ∈ s, Polynomial.C (c k) * Polynomial.X ^ (k : ℕ)).coeff 0 =
+          ∑ k ∈ s, (Polynomial.C (c k) * Polynomial.X ^ (k : ℕ)).coeff 0 := fun s ↦ by
+      induction s using Finset.induction with
+      | empty => simp | insert _ _ ha ih => rw [Finset.sum_insert ha, Polynomial.coeff_add, ih,
+          Finset.sum_insert ha]
+    have hc0 : P.coeff 0 = c ⟨0, NeZero.pos N⟩ := by
+      dsimp only [P]; rw [hcoeff Finset.univ]; simp only [Polynomial.coeff_C_mul_X_pow]
+      refine (Finset.sum_eq_single (0 : Fin N) (fun k _ hk ↦ ?_)
+        (fun h0 ↦ (h0 (Finset.mem_univ _)).elim)).trans (by simp)
+      split_ifs with h0
+      · exact (hk (Fin.ext h0.symm)).elim
+      · rfl
+    have hnorm : ‖c ⟨0, NeZero.pos N⟩‖ = 1 := by simp [c, (isUnimodular_iff a).mp ha]
+    rw [hP, Polynomial.coeff_zero] at hc0; rw [← hc0, norm_zero] at hnorm; exact zero_ne_one hnorm
+  have hdeg : P.natDegree < N :=
+    lt_of_le_of_lt (Polynomial.natDegree_sum_le_of_forall_le _ _ fun k _ ↦
+      (Polynomial.natDegree_C_mul_X_pow_le (c k) k).trans (Nat.le_pred_of_lt k.isLt))
+      (Nat.sub_lt (NeZero.pos N) Nat.one_pos)
+  let δ : ℝ := min (F_r / 2) (1 / 2)
+  have hδ : 0 < δ := lt_min (by linarith) (by norm_num)
+  let r : Fin N → ℂ := fun j ↦ zetaPow N (((j : ℝ) / (N : ℝ)) * δ)
+  have hr_inj : Function.Injective r := fun i j hij ↦ by
+    have hθ : ∀ k : Fin N, 2 * Real.pi * (((k : ℝ) / N * δ) / N) ∈ Set.Icc 0 Real.pi := fun k ↦ by
+      have hkN : (k : ℝ) / N ≤ 1 := (div_le_one hN).mpr (Nat.cast_le.mpr k.isLt.le)
+      have h1N : (1 : ℝ) ≤ N := Nat.one_le_cast.mpr (NeZero.pos N)
+      have hfrac : (k : ℝ) / N * δ / N ≤ 1 / 2 := by
+        rw [div_le_iff₀ hN]; nlinarith [min_le_right (F_r / 2) (1 / 2)]
+      exact ⟨by positivity, by nlinarith [Real.pi_pos]⟩
+    have hre : ∀ k : Fin N,
+        (r k).re = Real.cos (2 * Real.pi * (((k : ℝ) / N * δ) / N)) := fun k ↦ by
+      have hrk : r k =
+          Complex.exp (((2 * Real.pi * (((k : ℝ) / N * δ) / N) : ℝ) : ℂ) * Complex.I) := by
+        dsimp only [r, zetaPow]; congr 1; push_cast; ring
+      rw [hrk, Complex.exp_ofReal_mul_I_re]
+    have heq := Real.strictAntiOn_cos.injOn (hθ i) (hθ j) (by rw [← hre i, ← hre j, hij])
+    exact Fin.ext (Nat.cast_injective (by
+      field_simp [Real.pi_ne_zero, hδ.ne', hN.ne'] at heq; exact heq))
+  have hsub : Finset.univ.image r ⊆ P.roots.toFinset := fun z hz ↦ by
+    rcases Finset.mem_image.mp hz with ⟨j, _, rfl⟩
+    refine Multiset.mem_toFinset.mpr ((Polynomial.mem_roots hP0).mpr ?_)
+    have hjN : (j : ℝ) / N < 1 := (div_lt_one hN).mpr (Nat.cast_lt.mpr j.isLt)
+    have hmem : ((j : ℝ) / N * δ) ∈ Set.Ioo (-F_r) F_r :=
+      ⟨by linarith [show 0 ≤ (j : ℝ) / N * δ by positivity],
+        by nlinarith [min_le_left (F_r / 2) (1 / 2)]⟩
+    have hev : ∀ s : Finset (Fin N),
+        (∑ k ∈ s, Polynomial.C (c k) * Polynomial.X ^ (k : ℕ)).eval (r j) =
+          ∑ k ∈ s, (Polynomial.C (c k) * Polynomial.X ^ (k : ℕ)).eval (r j) := fun s ↦ by
+      induction s using Finset.induction with
+      | empty => simp | insert _ _ ha ih => rw [Finset.sum_insert ha, Polynomial.eval_add, ih,
+          Finset.sum_insert ha]
+    dsimp only [P]; rw [Polynomial.IsRoot, hev Finset.univ]
+    simpa [r, zetaPow_mul_natCast, opaaf_def, opcaf_def, c] using
+      opaaf_eq_zero_of_integral_eq_zero hint0 hmem
+  have hcard := (Finset.card_le_card hsub).trans
+    ((Multiset.toFinset_card_le _).trans (Polynomial.card_roots' P))
+  rw [Finset.card_image_of_injective _ hr_inj, Finset.card_univ, Fintype.card_fin] at hcard; omega
+
+/-- For any unimodular length-$N$ sequence, $Z \ge 1$, and $F_r > 0$, the oversampled ISL
+$\mathrm{ISL}_{\widetilde{AF}}(\mathbf{a}; Z \times F_r)$ is strictly positive. -/
+theorem IsUnimodular.islOAF_pos {N Z : ℕ} [NeZero N] {a : Fin N → ℂ}
+    (ha : IsUnimodular a) (hZ : 1 ≤ Z) {F_r : ℝ} (hF : 0 < F_r) :
+    0 < islOAF a Z F_r :=
+  lt_of_le_of_ne (islOAF_nonneg a Z (le_of_lt hF)) (Ne.symm (ha.not_isOZAZ hZ hF))
 
 /-- Non-degenerate joint witness for `IsUnimodular`, `IsOLAZ`, and `IsLAZ`: the non-constant
 length-$2$ unimodular sequence $\mathbf{a} = [1, i]^\mathrm{T}$ satisfies `IsOLAZ a 1 (1/4) 5`
@@ -1378,58 +1460,37 @@ theorem isOLAZ_nondegenerate_witness :
     IsUnimodular a ∧ IsOLAZ a 1 (1 / 4 : ℝ) 5 ∧ IsLAZ a 1 1 25 := by
   dsimp only
   set a : Fin 2 → ℂ := ![1, Complex.I]
-  have ha : IsUnimodular a := by
-    rw [isUnimodular_iff]
-    intro k
-    fin_cases k <;> simp [a]
-  have hbound : ∀ (τ : ℤ) (f : ℝ), ‖opaaf a τ f‖ ≤ 2 := by
-    intro τ f
+  have ha : IsUnimodular a := by rw [isUnimodular_iff]; intro k; fin_cases k <;> simp [a]
+  have hbound : ∀ (τ : ℤ) (f : ℝ), ‖opaaf a τ f‖ ≤ 2 := fun τ f ↦ by
     rw [opaaf_def, opcaf_def]
     refine (norm_sum_le _ _).trans ?_
     have hterm : ∀ k : Fin 2, ‖a k * star (a (cyclicIdx 2 ((k : ℤ) + τ))) *
-        zetaPow 2 (f * (k : ℝ))‖ = 1 := by
-      intro k
+        zetaPow 2 (f * (k : ℝ))‖ = 1 := fun k ↦ by
       rw [norm_mul, norm_mul, norm_star, (isUnimodular_iff a).mp ha k,
         (isUnimodular_iff a).mp ha _, norm_zetaPow, mul_one, mul_one]
     simp_rw [hterm, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one]
     norm_num
   have h_olaz : IsOLAZ a 1 (1 / 4 : ℝ) 5 := by
     rw [isOLAZ_iff, islOAF_def]
-    have hzone : delayZone 1 = {(-1 : ℤ), (1 : ℤ)} := by
-      ext τ; simp [mem_delayZone_iff]; omega
-    have hint_le : ∀ τ : ℤ, (∫ f in (-(1 / 4 : ℝ))..(1 / 4 : ℝ), ‖opaaf a τ f‖ ^ 2) ≤ 2 := by
-      intro τ
-      have h1 :
-          (∫ f in (-(1 / 4 : ℝ))..(1 / 4 : ℝ), ‖opaaf a τ f‖ ^ 2) ≤
-            ∫ _ in (-(1 / 4 : ℝ))..(1 / 4 : ℝ), (4 : ℝ) := by
-        refine intervalIntegral.integral_mono_on (by norm_num)
-          (intervalIntegrable_norm_opaaf_sq a τ (-(1 / 4)) (1 / 4)) intervalIntegrable_const ?_
-        intro f _
-        nlinarith [norm_nonneg (opaaf a τ f), hbound τ f]
-      rw [intervalIntegral.integral_const, smul_eq_mul] at h1
-      linarith
-    rw [hzone, Finset.sum_pair (by decide : (-1 : ℤ) ≠ 1)]
-    linarith [hint_le (-1), hint_le 1]
+    have hzone : delayZone 1 = {(-1 : ℤ), (1 : ℤ)} := by ext τ; simp [mem_delayZone_iff]; omega
+    have hint_le : ∀ τ : ℤ, (∫ f in (-(1 / 4 : ℝ))..(1 / 4 : ℝ), ‖opaaf a τ f‖ ^ 2) ≤ 2 :=
+      fun τ ↦ by
+        have h1 := intervalIntegral.integral_mono_on (a := -(1 / 4 : ℝ)) (b := (1 / 4 : ℝ))
+          (by norm_num) (intervalIntegrable_norm_opaaf_sq a τ _ _)
+          (intervalIntegrable_const (c := (4 : ℝ)))
+          fun f _ ↦ by nlinarith [norm_nonneg (opaaf a τ f), hbound τ f]
+        rw [intervalIntegral.integral_const, smul_eq_mul] at h1; linarith
+    rw [hzone, Finset.sum_pair (by decide : (-1 : ℤ) ≠ 1)]; linarith [hint_le (-1), hint_le 1]
   have h_laz : IsLAZ a 1 1 25 := by
     rw [isLAZ_iff, islAF_def]
     simp only [Nat.cast_one]
     have hIcc1 : Finset.Icc (1 : ℤ) 1 = {1} := by decide
     have hIcc_f : Finset.Icc (-1 : ℤ) 1 = {-1, 0, 1} := by decide
-    rw [hIcc1, Finset.sum_singleton, hIcc_f]
-    have h0 : ‖paaf a 1 (-1 : ℤ)‖ ^ 2 ≤ 4 := by
-      rw [← opaaf_intCast]
-      have hb := hbound 1 ((-1 : ℤ) : ℝ)
-      nlinarith [norm_nonneg (opaaf a 1 ((-1 : ℤ) : ℝ)), hb]
-    have h1 : ‖paaf a 1 (0 : ℤ)‖ ^ 2 ≤ 4 := by
-      rw [← opaaf_intCast]
-      have hb := hbound 1 ((0 : ℤ) : ℝ)
-      nlinarith [norm_nonneg (opaaf a 1 ((0 : ℤ) : ℝ)), hb]
-    have h2 : ‖paaf a 1 (1 : ℤ)‖ ^ 2 ≤ 4 := by
-      rw [← opaaf_intCast]
-      have hb := hbound 1 ((1 : ℤ) : ℝ)
-      nlinarith [norm_nonneg (opaaf a 1 ((1 : ℤ) : ℝ)), hb]
-    rw [Finset.sum_insert (by decide), Finset.sum_insert (by decide), Finset.sum_singleton]
-    linarith
+    have hpaaf : ∀ f : ℤ, ‖paaf a 1 f‖ ^ 2 ≤ 4 := fun f ↦ by
+      rw [← opaaf_intCast]; nlinarith [norm_nonneg (opaaf a 1 (f : ℝ)), hbound 1 (f : ℝ)]
+    rw [hIcc1, Finset.sum_singleton, hIcc_f, Finset.sum_insert (by decide),
+      Finset.sum_insert (by decide), Finset.sum_singleton]
+    linarith [hpaaf (-1), hpaaf 0, hpaaf 1]
   exact ⟨ha, h_olaz, h_laz⟩
 
 end Papers.arxiv_2409_17707

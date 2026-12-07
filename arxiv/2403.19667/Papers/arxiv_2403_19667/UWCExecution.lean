@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michiel de Bondt, "The Camel-Banana
-   Problem", arXiv:2403.19667 (v1), https://arxiv.org/abs/2403.19667v1. Original paper copyright
+   Problem", arXiv:2403.19667 (v2), https://arxiv.org/abs/2403.19667v2. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Ring
 
 Formalizes the concrete physical executions (`StrictValidExec` and `ValidExec`) implementing the
 Ultra Wise Camel (UWC) strategy and the `N = 7` first-two-steps interchange from Michiel de
-Bondt's *The Camel-Banana Problem* (`arXiv:2403.19667v1`, compiled source `cbt.tex` lines 45–110
+Bondt's *The Camel-Banana Problem* (`arXiv:2403.19667v2`, compiled source `cbt.tex` lines 45–110
 and 690–692).
 
 ## Main declarations

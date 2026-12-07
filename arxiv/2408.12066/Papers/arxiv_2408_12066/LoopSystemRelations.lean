@@ -24,9 +24,8 @@ import TauCeti.GroupTheory.Perm.Basic
 # Face Boundary Parity Identity for `invQuadForm`
 
 Formalizes the combinatorial face-boundary parity law for the loop-system quadratic form
-`invQuadForm` in Section II.B (`\label{sec:geometric_setup}`, lines 366–405, Eq. (16), Fig.
-`\ref{fig:vectorFieldKasteleyn}`) of Sri Tata, *Rank-$N$ Dimer Models on Surfaces*
-(`arXiv:2408.12066v1`):
+`invQuadForm` in Section II.B (lines 366–405, Eq. (17), Fig. 3) of Sri Tata,
+*Rank-$N$ Dimer Models on Surfaces* (`arXiv:2408.12066v1`):
 
 1. **General ciliation face-boundary law (`invQuadForm_faceBoundaryCycle`)**: for any face
    `f : Γ.Face` of combinatorial degree `2k_f` (`k_f = (faceOrbitEdges Γ f).card`) and any
@@ -45,9 +44,7 @@ Formalizes the combinatorial face-boundary parity law for the loop-system quadra
 
 ## Source correspondence
 
-- `main.tex`, `arXiv:2408.12066v1`, Section II.B
-  (`\label{sec:geometric_setup}`, lines 366–405, Eq. (16)) and
-  Fig. `\ref{fig:vectorFieldKasteleyn}`.
+- `main.tex`, `arXiv:2408.12066v1`, Section II.B (lines 366–405, Eq. (17)) and Fig. 3.
 -/
 
 public section
@@ -841,7 +838,7 @@ private lemma orderedInversionForm_indicator {cil : Ciliation Γ} {nB nW k : ℕ
 
 /-- Face-boundary quadratic form identity under an arbitrary ciliation `cil`: `invQuadForm cil
 (faceBoundaryCycle Γ f)` plus the ciliation-pointer indicators around `f` equals `k_f + 1 (mod 2)`
-where `2k_f = faceDegree Γ f` (Fig. `\ref{fig:vectorFieldKasteleyn}`, middle). -/
+where `2k_f = faceDegree Γ f` (Fig. 3, middle). -/
 theorem invQuadForm_faceBoundaryCycle (Γ : BipartiteRibbonGraph.{u}) (cil : Ciliation Γ)
     (f : Γ.Face) :
     invQuadForm cil (faceBoundaryCycle Γ f) +
@@ -1056,7 +1053,7 @@ theorem invQuadForm_faceBoundaryCycle (Γ : BipartiteRibbonGraph.{u}) (cil : Cil
 
 /-- Under the positive ciliation `R.ciliation` of any reference dimer cover `R`, `invQuadForm
 R.ciliation (faceBoundaryCycle Γ f)` equals `(k_f + 1 : ZMod 2)` where `2k_f = faceDegree Γ f`
-(Eq. (16), `main.tex:396–402`). -/
+(Eq. (17), `main.tex:396–402`). -/
 theorem invQuadForm_ciliation_faceBoundary (Γ : BipartiteRibbonGraph.{u}) (R : DimerCover Γ)
     (f : Γ.Face) :
     invQuadForm R.ciliation (faceBoundaryCycle Γ f) =

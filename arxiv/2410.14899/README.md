@@ -1,17 +1,19 @@
-# Out-of-distribution Robust Optimization (`arXiv:2410.14899v1`)
+# Out-of-distribution Robust Optimization (`arXiv:2410.14899v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical theory in *"Out-of-distribution Robust Optimization"* by
-Zhongze Cai, Hansheng Jiang, and Xiaocheng Li (`arXiv:2410.14899v1`, `math.OC`, 2025).
+Zhongze Cai, Hansheng Jiang, and Xiaocheng Li (`arXiv:2410.14899v3`, `math.OC`, 2025).
 
 ## Formalization Notes
 
 This section records a closed-form constant discrepancy encountered while formalizing
 *"Out-of-distribution Robust Optimization"* by Zhongze Cai, Hansheng Jiang, and Xiaocheng Li
-(`arXiv:2410.14899v1`, `main.tex`).
+(`arXiv:2410.14899v3`, `main.tex`).
 
 ### Missing $\sqrt{2}$ Euclidean Projection Factor in Worst-Case Ball Conservative Probabilities
 
-- **Source locations (`arXiv:2410.14899v1`)**:
+- **Source locations (`arXiv:2410.14899v3`)**:
   - Section 4, unnumbered display following Eq. (14) (`main.tex:536-539`).
   - Appendix C, covariate-shift worst-case conservative probability display (`main.tex:842-845`).
   - Appendix C, label-shift worst-case conservative probability display (`main.tex:849-852`).
@@ -76,7 +78,7 @@ This section records a closed-form constant discrepancy encountered while formal
 - **Title**: *Out-of-distribution Robust Optimization*
 - **Author(s)**: Zhongze Cai, Hansheng Jiang, Xiaocheng Li
 - **Copyright**: Copyright © 2025 Zhongze Cai, Hansheng Jiang, Xiaocheng Li (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.14899 (`arXiv:2410.14899`, formalized version `arXiv:2410.14899v1`); arXiv math.OC (2025)
+- **Source**: https://arxiv.org/abs/2410.14899 (`arXiv:2410.14899`, formalized version `arXiv:2410.14899v3`); arXiv math.OC (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -137,7 +139,7 @@ in Lean 4 under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.s
 
 ## Source-to-Lean Correspondence
 
-| Source item (`main.tex`, `arXiv:2410.14899v1`) | Lean 4 declaration(s) in `Papers.arxiv_2410_14899` | Notes |
+| Source item (`main.tex`, `arXiv:2410.14899v3`) | Lean 4 declaration(s) in `Papers.arxiv_2410_14899` | Notes |
 | :--- | :--- | :--- |
 | Standard LP, Eq. (1) (`main.tex:161-165`) | `stdLPFeasibleSet`, `stdLPVal` | Feasible polytope $\{x \ge 0 : A x = b\}$ and infimum value |
 | Conditional expectation LP, Eq. (2) (`main.tex:174-178`) | `condMeanCost`, `condExpLPVal` | Risk-neutral contextual LP under conditional kernel $P_{c\mid z}$ |

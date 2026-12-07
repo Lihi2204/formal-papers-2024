@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hans Harder, Feliks Nüske, Friedrich M.
    Philipp, Manuel Schaller, Karl Worthmann, Sebastian Peitz, "Group-Convolutional Extended
-   Dynamic Mode Decomposition", arXiv:2411.00905v2, https://arxiv.org/abs/2411.00905, DOI:
+   Dynamic Mode Decomposition", arXiv:2411.00905v3, https://arxiv.org/abs/2411.00905, DOI:
    https://doi.org/10.1016/j.physd.2025.134725. Original paper copyright (c) 2024-2025 the authors,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,7 +23,7 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 
 Formalization of Section 2.3 (`\label{sec:convolutions-and-fourier-transform}`) of Harder, Nüske,
 Philipp, Schaller, Worthmann, and Peitz, *Group-Convolutional Extended Dynamic Mode Decomposition*
-(`arXiv:2411.00905v2`):
+(`arXiv:2411.00905v3`):
 
 - finite-dimensional complex matrix representations `ρ : G →* Matrix (Fin d) (Fin d) ℂ`, matrix
   equivalence, irreducibility, complete families `CompleteIrrepFamily G` satisfying
@@ -62,7 +62,7 @@ Philipp, Schaller, Worthmann, and Peitz, *Group-Convolutional Extended Dynamic M
 
 ## Source correspondence
 
-- `convolutional_edmd.tex` (`arXiv:2411.00905v2`):
+- `convolutional_edmd.tex` (`arXiv:2411.00905v3`):
   - `\label{sec:convolutions-and-fourier-transform}` & `\label{ex:cyclic-group-representation}`:
     `toLinRep`, `AreEquivMatrixRep`, `areEquivMatrixRep_iff_nonempty_equiv`,
     `CompleteIrrepFamily`, `CompleteIrrepFamily.equivConjClasses`,

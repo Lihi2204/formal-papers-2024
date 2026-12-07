@@ -34,8 +34,9 @@ Chern-sector decoupling engine, and Theorem 1 (`thm:tbg-2`) for spinless, valley
   block-splitting equivalence `Fin (2 * m) ≃ Fin m ⊕ Fin m` and unitary block-diagonal membership.
 - `Papers.arxiv_2403_19890.block_diag_const_isHFGroundState_iff`: ground-state characterization
   for translation-invariant 1-RDMs with constant diagonal block.
-- `Papers.arxiv_2403_19890.tbg_translation_invariant_and_chern_comm`: shared chiral TBG-2
-  translation-invariance and Chern-sector decoupling theorem.
+- `Papers.arxiv_2403_19890.tbg_translation_invariant_and_chern_comm`,
+  `Papers.arxiv_2403_19890.tbg_translation_invariant_and_chern_comm_of_nontrivial`:
+  shared chiral TBG-2 translation-invariance and Chern-sector decoupling theorems.
 - `Papers.arxiv_2403_19890.tbg2_spinless_ground_states`: Theorem 1 (`thm:tbg-2`).
 
 ## Source correspondence
@@ -373,6 +374,59 @@ section TBGSharedEngine
 
 variable {M d nkx nky : ℕ} [NeZero nkx] [NeZero nky]
 
+private lemma tbg_block_eq_zero_of_ne_ne_neg
+    (Z : TBG2ZeroMode) (C : ContinuousBlochSystem M nkx nky d) (sign : Fin (2 * M) → Bool)
+    (hpair : ∀ (k : KGrid nkx nky) (r : Torus2), C.pairProduct k k r = Matrix.diagonal fun m ↦
+      if sign m then sqNormC(tbgBlochGrid Z nkx nky k r)
+      else sqNormC(tbgBlochGrid Z nkx nky k (-r)))
+    {V : CoulombPotential C.toFlatBandSystem}
+    {P : Matrix (ModeIndex M nkx nky) (ModeIndex M nkx nky) ℂ}
+    (hP : IsHFGroundState C.toFlatBandSystem V P)
+    {k k' : KGrid nkx nky} (h1 : k ≠ k') (h2 : k ≠ -k') :
+    block P k k' = 0 := by
+  have hreal (r : Torus2) :
+      block P k k' * C.pairProduct k' k' r - C.pairProduct k k r * block P k k' = 0 :=
+    (C.comm_pairProduct_iff_comm_formFactorRecip k k' (block P k k')).mp
+      (comm_formFactor_recip_of_isHFGroundState C.toFlatBandSystem V hP k k') r
+  have hentry (r : Torus2) (m n : Fin (2 * M)) :
+      block P k k' m n *
+        ((if sign n then sqNormC(tbgBlochGrid Z nkx nky k' r)
+          else sqNormC(tbgBlochGrid Z nkx nky k' (-r))) -
+         (if sign m then sqNormC(tbgBlochGrid Z nkx nky k r)
+          else sqNormC(tbgBlochGrid Z nkx nky k (-r)))) = 0 := by
+    have h0 := congrFun (congrFun (hreal r) m) n
+    rw [hpair k' r, hpair k r, Matrix.sub_apply, Matrix.mul_diagonal, Matrix.diagonal_mul,
+      Matrix.zero_apply] at h0
+    linear_combination h0
+  have hsq_zero_iff (q : KGrid nkx nky) (r : Torus2) :
+      sqNormC(tbgBlochGrid Z nkx nky q r) = 0 ↔ r = gridZeroPoint nkx nky q := by
+    rw [Complex.ofReal_eq_zero, sq_eq_zero_iff, norm_eq_zero, tbgBlochGrid_zero_iff]
+  have hsq_neg_zero_iff (q : KGrid nkx nky) (r : Torus2) :
+      sqNormC(tbgBlochGrid Z nkx nky q (-r)) = 0 ↔ r = -gridZeroPoint nkx nky q := by
+    rw [hsq_zero_iff, neg_eq_iff_eq_neg]
+  ext m n
+  let r_m : Torus2 := if sign m then gridZeroPoint nkx nky k else -gridZeroPoint nkx nky k
+  have hkill : (if sign m then sqNormC(tbgBlochGrid Z nkx nky k r_m)
+      else sqNormC(tbgBlochGrid Z nkx nky k (-r_m))) = 0 := by
+    cases hm : sign m
+    · simp only [Bool.false_eq_true, ↓reduceIte, r_m, hm, neg_neg, hsq_zero_iff]
+    · simp only [↓reduceIte, r_m, hm, hsq_zero_iff]
+  have hnz : (if sign n then sqNormC(tbgBlochGrid Z nkx nky k' r_m)
+      else sqNormC(tbgBlochGrid Z nkx nky k' (-r_m))) ≠ 0 := by
+    cases hm : sign m <;> cases hn : sign n
+    · simp only [Bool.false_eq_true, ↓reduceIte, r_m, hm, neg_neg, ne_eq, hsq_zero_iff]
+      exact fun h ↦ h1 (gridZeroPoint_injective nkx nky h)
+    · simp only [Bool.false_eq_true, ↓reduceIte, r_m, hm, ne_eq, hsq_zero_iff]
+      rw [← gridZeroPoint_neg nkx nky k]
+      exact fun h ↦ h2 (neg_injective (by simpa using gridZeroPoint_injective nkx nky h))
+    · simp only [Bool.false_eq_true, ↓reduceIte, r_m, hm, ne_eq, hsq_neg_zero_iff]
+      rw [← gridZeroPoint_neg nkx nky k']
+      exact fun h ↦ h2 (gridZeroPoint_injective nkx nky h)
+    · simp only [↓reduceIte, r_m, hm, ne_eq, hsq_zero_iff]
+      exact fun h ↦ h1 (gridZeroPoint_injective nkx nky h)
+  have hmul := hentry r_m m n; rw [hkill, sub_zero] at hmul
+  exact (mul_eq_zero.mp hmul).resolve_right hnz
+
 /-- Shared chiral TBG-2 translation-invariance and Chern-sector decoupling theorem: for any
 continuous Bloch system whose diagonal pair product `ρ_{k, k}(r)` is diagonal with entries
 `‖u_k(r)‖²` on `sign = true` and `‖u_k(-r)‖²` on `sign = false`, every half-filled Hartree-Fock
@@ -411,30 +465,6 @@ theorem tbg_translation_invariant_and_chern_comm
   have hsq_neg_zero_iff (k : KGrid nkx nky) (r : Torus2) :
       sqNormC(tbgBlochGrid Z nkx nky k (-r)) = 0 ↔ r = -gridZeroPoint nkx nky k := by
     rw [hsq_zero_iff, neg_eq_iff_eq_neg]
-  have hoff_not_neg (k k' : KGrid nkx nky) (h1 : k ≠ k') (h2 : k ≠ -k') :
-      block P k k' = 0 := by
-    ext m n
-    let r_m : Torus2 := if sign m then gridZeroPoint nkx nky k else -gridZeroPoint nkx nky k
-    have hkill : (if sign m then sqNormC(tbgBlochGrid Z nkx nky k r_m)
-        else sqNormC(tbgBlochGrid Z nkx nky k (-r_m))) = 0 := by
-      cases hm : sign m
-      · simp only [Bool.false_eq_true, ↓reduceIte, r_m, hm, neg_neg, hsq_zero_iff]
-      · simp only [↓reduceIte, r_m, hm, hsq_zero_iff]
-    have hnz : (if sign n then sqNormC(tbgBlochGrid Z nkx nky k' r_m)
-        else sqNormC(tbgBlochGrid Z nkx nky k' (-r_m))) ≠ 0 := by
-      cases hm : sign m <;> cases hn : sign n
-      · simp only [Bool.false_eq_true, ↓reduceIte, r_m, hm, neg_neg, ne_eq, hsq_zero_iff]
-        exact fun h ↦ h1 (gridZeroPoint_injective nkx nky h)
-      · simp only [Bool.false_eq_true, ↓reduceIte, r_m, hm, ne_eq, hsq_zero_iff]
-        rw [← gridZeroPoint_neg nkx nky k]
-        exact fun h ↦ h2 (neg_injective (by simpa using gridZeroPoint_injective nkx nky h))
-      · simp only [Bool.false_eq_true, ↓reduceIte, r_m, hm, ne_eq, hsq_neg_zero_iff]
-        rw [← gridZeroPoint_neg nkx nky k']
-        exact fun h ↦ h2 (gridZeroPoint_injective nkx nky h)
-      · simp only [↓reduceIte, r_m, hm, ne_eq, hsq_zero_iff]
-        exact fun h ↦ h1 (gridZeroPoint_injective nkx nky h)
-    have hmul := hentry k k' r_m m n; rw [hkill, sub_zero] at hmul
-    exact (mul_eq_zero.mp hmul).resolve_right hnz
   obtain ⟨k₀, hk₀⟩ := hk0
   have htrans : IsTranslationInvariant P := by
     rw [isTranslationInvariant_iff]
@@ -447,8 +477,9 @@ theorem tbg_translation_invariant_and_chern_comm
           calc k₀ + k₀ = (-k' + k₀) + (k' + k₀) := by abel
             _ = 0 := add_eq_zero_iff_eq_neg.mpr h
         exact hk₀ (add_eq_zero_iff_eq_neg.mp h2k)
-      exact (block_eq_zero_iff_shift hP hGrid (-k') k' k₀).mp (hoff_not_neg _ _ h1 h2)
-    · exact hoff_not_neg k k' hne hneg
+      exact (block_eq_zero_iff_shift hP hGrid (-k') k' k₀).mp
+        (tbg_block_eq_zero_of_ne_ne_neg Z C sign hpair hP h1 h2)
+    · exact tbg_block_eq_zero_of_ne_ne_neg Z C sign hpair hP hne hneg
   refine ⟨htrans, k₀, fun m n hmn ↦ ?_⟩
   let r_m : Torus2 := if sign m then gridZeroPoint nkx nky k₀ else -gridZeroPoint nkx nky k₀
   have hkill : (if sign m then sqNormC(tbgBlochGrid Z nkx nky k₀ r_m)
@@ -470,6 +501,75 @@ theorem tbg_translation_invariant_and_chern_comm
   have hmul := hentry k₀ k₀ r_m m n; rw [hkill, sub_zero] at hmul
   exact (mul_eq_zero.mp hmul).resolve_right hnz
 
+/-- Shared chiral TBG-2 translation-invariance and Chern-sector decoupling theorem under the sharp
+grid non-degeneracy condition `1 < nkx * nky` (`¬(nkx = 1 ∧ nky = 1)`): handles both grids with
+`∃ k₀, k₀ ≠ -k₀` (via `tbg_translation_invariant_and_chern_comm`) and `2`-torsion grids (`2 × 1`,
+`1 × 2`, `2 × 2`) where every `k = -k` (via `tbgSpinlessBloch_formFactor_offdiag_kill`). -/
+theorem tbg_translation_invariant_and_chern_comm_of_nontrivial
+    (Z : TBG2ZeroMode) (C : ContinuousBlochSystem M nkx nky d) (sign : Fin (2 * M) → Bool)
+    (hpair : ∀ (k : KGrid nkx nky) (r : Torus2), C.pairProduct k k r = Matrix.diagonal fun m ↦
+      if sign m then sqNormC(tbgBlochGrid Z nkx nky k r)
+      else sqNormC(tbgBlochGrid Z nkx nky k (-r)))
+    (hff : ∀ (k : KGrid nkx nky) (q' : ℤ × ℤ),
+      C.toFlatBandSystem.formFactorGrid k q' = Matrix.diagonal fun m ↦
+        if sign m then (tbgSpinlessBloch Z nkx nky).toFlatBandSystem.formFactorGrid k q' 0 0
+        else (tbgSpinlessBloch Z nkx nky).toFlatBandSystem.formFactorGrid k q' 1 1)
+    {V : CoulombPotential C.toFlatBandSystem}
+    {P : Matrix (ModeIndex M nkx nky) (ModeIndex M nkx nky) ℂ}
+    (hP : IsHFGroundState C.toFlatBandSystem V P)
+    (hGrid : C.toFlatBandSystem.GridAssumption)
+    (hnt : 1 < nkx * nky) :
+    IsTranslationInvariant P ∧
+      ∃ kstar : KGrid nkx nky, ∀ m n : Fin (2 * M),
+        sign m ≠ sign n → block P kstar kstar m n = 0 := by
+  by_cases hk0 : ∃ k₀ : KGrid nkx nky, k₀ ≠ -k₀
+  · exact tbg_translation_invariant_and_chern_comm Z C sign hpair hP hGrid hk0
+  · push Not at hk0
+    have htrans : IsTranslationInvariant P := by
+      rw [isTranslationInvariant_iff]
+      intro k k' hne
+      have hne_neg : k ≠ -k' := by simpa [← hk0 k'] using hne
+      exact tbg_block_eq_zero_of_ne_ne_neg Z C sign hpair hP hne hne_neg
+    have ⟨k₁, hk₁⟩ : ∃ k₁ : KGrid nkx nky, k₁ ≠ 0 := by
+      have hx_or_hy : 1 < nkx ∨ 1 < nky := by
+        by_contra h
+        push Not at h
+        have hmul : nkx * nky ≤ 1 * 1 := Nat.mul_le_mul h.1 h.2
+        omega
+      rcases hx_or_hy with hx | hy
+      · refine ⟨((1 : ZMod nkx), 0), fun h ↦ ?_⟩
+        have h1 : (1 : ZMod nkx) = 0 := congrArg Prod.fst h
+        have hdvd := (ZMod.natCast_eq_zero_iff 1 nkx).mp (by simpa using h1)
+        exact absurd (Nat.le_of_dvd Nat.one_pos hdvd) (by omega)
+      · refine ⟨(0, (1 : ZMod nky)), fun h ↦ ?_⟩
+        have h1 : (1 : ZMod nky) = 0 := congrArg Prod.snd h
+        have hdvd := (ZMod.natCast_eq_zero_iff 1 nky).mp (by simpa using h1)
+        exact absurd (Nat.le_of_dvd Nat.one_pos hdvd) (by omega)
+    obtain ⟨hH, _, _, _, hcomm⟩ :=
+      (isHFGroundState_iff_trace_and_comm C.toFlatBandSystem V P).mp hP
+    have htf : ∀ m n : Fin (2 * M), sign m = true → sign n = false → block P 0 0 m n = 0 := by
+      intro m n hm hn
+      refine (tbgSpinlessBloch_formFactor_offdiag_kill Z nkx nky hk₁ (α := block P 0 0 m n)
+        (β := block P k₁ k₁ m n) fun G ↦ ?_).1
+      let q' : ℤ × ℤ := liftKGrid nkx nky k₁ + recipLift nkx nky G
+      have hto : toKGrid nkx nky q' = k₁ := by
+        simp [q', map_add, toKGrid_liftKGrid, toKGrid_recipLift]
+      have hblk := sub_eq_zero.mp
+        ((comm_shiftedFormFactor_iff_block C.toFlatBandSystem P q').mp (hcomm q') 0 0)
+      rw [zero_add, hto, hff 0 q'] at hblk
+      have hij := congrFun (congrFun hblk m) n
+      simpa [Matrix.mul_diagonal, Matrix.diagonal_mul, hm, hn] using hij
+    refine ⟨htrans, 0, fun m n hmn ↦ ?_⟩
+    cases hm : sign m <;> cases hn : sign n
+    · exact absurd (hm.trans hn.symm) hmn
+    · have hnm := htf n m hn hm
+      rw [block_apply] at hnm ⊢
+      have heq := congrFun (congrFun hH.eq ⟨m, 0⟩) ⟨n, 0⟩
+      rw [Matrix.conjTranspose_apply] at heq
+      rw [← heq, hnm, star_zero]
+    · exact htf m n hm hn
+    · exact absurd (hm.trans hn.symm) hmn
+
 end TBGSharedEngine
 
 section SpinlessTBG2
@@ -477,14 +577,14 @@ section SpinlessTBG2
 variable {nkx nky : ℕ} [NeZero nkx] [NeZero nky]
 
 /-- Classification of spinless, valleyless chiral TBG-2 Hartree-Fock ground states at half-filling:
-under the grid connectivity assumption and the non-degenerate grid condition
-`∃ k₀ : KGrid nkx nky, k₀ ≠ -k₀` (equivalently `3 ≤ max nkx nky`), the Hartree-Fock ground states
-are precisely the two translation-invariant ferromagnetic Slater determinants with constant diagonal
-block `diag(1, 0)` or `diag(0, 1)`. -/
+under the grid connectivity assumption and the sharp non-degenerate grid condition `1 < nkx * nky`
+(`¬(nkx = 1 ∧ nky = 1)`), the Hartree-Fock ground states are precisely the two
+translation-invariant ferromagnetic Slater determinants with constant diagonal block `diag(1, 0)` or
+`diag(0, 1)`. -/
 theorem tbg2_spinless_ground_states (Z : TBG2ZeroMode)
     (V : CoulombPotential (tbgSpinlessBloch Z nkx nky).toFlatBandSystem)
     (hGrid : (tbgSpinlessBloch Z nkx nky).toFlatBandSystem.GridAssumption)
-    (hk0 : ∃ k₀ : KGrid nkx nky, k₀ ≠ -k₀)
+    (hnt : 1 < nkx * nky)
     (P : Matrix (ModeIndex 1 nkx nky) (ModeIndex 1 nkx nky) ℂ) :
     IsHFGroundState (tbgSpinlessBloch Z nkx nky).toFlatBandSystem V P ↔
       IsTranslationInvariant P ∧
@@ -499,11 +599,17 @@ theorem tbg2_spinless_ground_states (Z : TBG2ZeroMode)
       S.formFactorGrid k' q' 0 1 = 0 ∧ S.formFactorGrid k' q' 1 0 = 0 :=
     ⟨tbgSpinlessBloch_formFactor_diag Z nkx nky k' q' 0 1 (by decide),
      tbgSpinlessBloch_formFactor_diag Z nkx nky k' q' 1 0 (by decide)⟩
+  have hff (k' : KGrid nkx nky) (q' : ℤ × ℤ) :
+      S.formFactorGrid k' q' = Matrix.diagonal fun m ↦
+        if (![true, false] : Fin 2 → Bool) m then S.formFactorGrid k' q' 0 0
+        else S.formFactorGrid k' q' 1 1 := by
+    have ⟨h01, h10⟩ := hff_diag k' q'
+    ext m n; fin_cases m <;> fin_cases n <;> simp [h01, h10]
   constructor
   · intro hP
     obtain ⟨htrans, kstar, hchern⟩ :=
-      tbg_translation_invariant_and_chern_comm Z (tbgSpinlessBloch Z nkx nky)
-        ![true, false] hpair hP hGrid hk0
+      tbg_translation_invariant_and_chern_comm_of_nontrivial Z (tbgSpinlessBloch Z nkx nky)
+        ![true, false] hpair hff hP hGrid hnt
     have h01_off : block P kstar kstar 0 1 = 0 := hchern 0 1 (by decide)
     have h10_off : block P kstar kstar 1 0 = 0 := hchern 1 0 (by decide)
     have hcomm_star (k' : KGrid nkx nky) (q' : ℤ × ℤ) :

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Edith J. Zhang, James Scott, Qiang Du, Mason A. Porter,
-"Ginzburg--Landau Functionals in the Large-Graph Limit", arXiv:2408.00422 (v8),
+"Ginzburg--Landau Functionals in the Large-Graph Limit", arXiv:2408.00422 (v2),
 https://arxiv.org/abs/2408.00422. Original paper copyright (c) 2025 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -29,7 +29,7 @@ import Mathlib.Topology.Instances.EReal.Lemmas
 
 This module provides explicit, non-degenerate counterexamples on canonical carriers witnessing the
 discrepancies in Sections 6 and 7 of Zhang--Scott--Du--Porter (*Ginzburg--Landau Functionals in
-the Large-Graph Limit*, `arXiv:2408.00422v8`), complementing the Section 3 and Section 5
+the Large-Graph Limit*, `arXiv:2408.00422v2`), complementing the Section 3 and Section 5
 counterexamples already established in `CutNorm.lean` and `Limit1.lean`:
 
 1. **Section 6.1.2**: Sylvester--Hadamard signed kernels

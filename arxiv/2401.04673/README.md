@@ -1,7 +1,9 @@
-# Formalization of `arXiv:2401.04673v1`: *Algebraic curves as a source of separable multi-Hamiltonian systems*
+# Formalization of `arXiv:2401.04673v2`: *Algebraic curves as a source of separable multi-Hamiltonian systems*
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Maciej Błaszak and Krzysztof Marciniak, *Algebraic curves as a source of
-separable multi-Hamiltonian systems*, `arXiv:2401.04673v1` (DOI `10.46298/ocnmp.12861`,
+separable multi-Hamiltonian systems*, `arXiv:2401.04673v2` (DOI `10.46298/ocnmp.12861`,
 *Open Communications in Nonlinear Mathematical Physics*, Proceedings of OCNMP-2024, Bad Ems).
 
 ## Source & Attribution
@@ -9,7 +11,7 @@ separable multi-Hamiltonian systems*, `arXiv:2401.04673v1` (DOI `10.46298/ocnmp.
 - **Title**: *Algebraic curves as a source of separable multi-Hamiltonian systems*
 - **Author(s)**: Maciej Błaszak, Krzysztof Marciniak
 - **Copyright**: Copyright © 2024 The author(s). Distributed under a Creative Commons Attribution 4.0 International License.
-- **Source**: https://arxiv.org/abs/2401.04673 (`arXiv:2401.04673v1`); DOI: https://doi.org/10.46298/ocnmp.12861; *Open Communications in Nonlinear Mathematical Physics*, Proceedings: OCNMP Conference, Bad Ems (Germany), 23–29 June 2024 (March 5, 2024), `ocnmp:12861`
+- **Source**: https://arxiv.org/abs/2401.04673 (`arXiv:2401.04673v2`); DOI: https://doi.org/10.46298/ocnmp.12861; *Open Communications in Nonlinear Mathematical Physics*, Proceedings: OCNMP Conference, Bad Ems (Germany), 23–29 June 2024 (March 5, 2024), `ocnmp:12861`
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -54,7 +56,7 @@ accompanied by compiling counterexamples and verified sharp repairs in
 
 ## Formalization Notes
 
-During formalization of `main.tex` (`arXiv:2401.04673v1`), five
+During formalization of `main.tex` (`arXiv:2401.04673v2`), five
 substantive formula discrepancies were identified in compiled displays. Each discrepancy is
 accompanied by an explicit counterexample theorem under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`) in [`ErrataCounterexamples.lean`](Papers/arxiv_2401_04673/ErrataCounterexamples.lean)
@@ -62,7 +64,7 @@ together with the verified sharp repair used to prove all downstream results.
 
 ### 1. Inverse Miura parameter index in eq. (81) (`main.tex:1305`)
 
-- **Printed statement (`arXiv:2401.04673v1`, `main.tex:1305`)**: Inverting the forward Miura
+- **Printed statement (`arXiv:2401.04673v2`, `main.tex:1305`)**: Inverting the forward Miura
   parameter relation in eq. (80) (`main.tex:1291-1295`), the fourth line of eq. (81) prints
   $h_i^{(k)} = \bar{c}_{n - i + 1}^{(k)}$ for $i = n_k - s + 1, \ldots, n_k$.
 - **Analysis and repair**: Under the standing multi-block hypotheses ($m \ge 2$,
@@ -82,7 +84,7 @@ together with the verified sharp repair used to prove all downstream results.
 
 ### 2. Potential sign convention between eqs. (32)/(63) and eqs. (33)/(34) (`main.tex:671,706,716,1041`)
 
-- **Printed statements (`arXiv:2401.04673v1`)**: Equation (32) (`main.tex:671`) writes
+- **Printed statements (`arXiv:2401.04673v2`)**: Equation (32) (`main.tex:671`) writes
   $h_k = \frac{1}{2}\bm{\mu} A_k G_f \bm{\mu}^T + V_k^{(\sigma)}$ (and eq. (63) at
   `main.tex:1041` likewise writes $+ V_k^{(\sigma)}$), whereas eq. (33) (`main.tex:706`) defines
   $V_k = (-1)^{k+1} \sum_{i=1}^n \frac{\partial s_k}{\partial \lambda_i}
@@ -106,7 +108,7 @@ together with the verified sharp repair used to prove all downstream results.
 
 ### 3. Right-hand side exponent in eq. (91) of Example 14 (`main.tex:1530-1531`)
 
-- **Printed statement (`arXiv:2401.04673v1`, `main.tex:1528-1531`)**: In Example 14,
+- **Printed statement (`arXiv:2401.04673v2`, `main.tex:1528-1531`)**: In Example 14,
   the $s = 2$ Miura-transformed curve in eq. (91) prints
   $\widetilde{h}_1 \widetilde{\lambda} + \widetilde{h}_2 + \widetilde{c}_2 \widetilde{\lambda}^{-1}
   + \widetilde{c}_1 \widetilde{\lambda}^{-2} = \frac{1}{2}\widetilde{\lambda}^3 \widetilde{\mu}^2
@@ -124,7 +126,7 @@ together with the verified sharp repair used to prove all downstream results.
 
 ### 4. Coefficient in the fourth component of $X_2$ in Example 14 (`main.tex:1653-1654`)
 
-- **Printed statement (`arXiv:2401.04673v1`, `main.tex:1650-1655`)**: In Example 14,
+- **Printed statement (`arXiv:2401.04673v2`, `main.tex:1650-1655`)**: In Example 14,
   the fourth component of $X_2$ prints $-\frac{1}{8} x_2^3$.
 - **Analysis and repair**: From $h_2 = \frac{1}{2} x_2 y_1 y_2 - \frac{1}{2} x_1 y_2^2 +
   \frac{1}{4} x_1^2 x_2^2 + \frac{1}{16} x_2^4 - \frac{1}{4} c_2 x_1 x_2^2 - \frac{1}{4} c_1 x_2^2$
@@ -141,7 +143,7 @@ together with the verified sharp repair used to prove all downstream results.
 
 ### 5. Two expression discrepancies in $X_1$ and $X_2$ in Example 15 (`main.tex:1797-1803`)
 
-- **Printed statements (`arXiv:2401.04673v1`, `main.tex:1797-1803`)**: In Example 15:
+- **Printed statements (`arXiv:2401.04673v2`, `main.tex:1797-1803`)**: In Example 15:
   (1) the third component of $X_1$ (`main.tex:1797-1799`) omits the term $-c_2 / x_1^2$; and
   (2) the second component of $X_2$ (`main.tex:1802`) prints
   $-\bigl(x_1 + \frac{x_2^2}{4 x_1^2}\bigr) y_2 + \frac{1}{2} x_2 y_1$.
@@ -165,7 +167,7 @@ together with the verified sharp repair used to prove all downstream results.
 ### Minor Notation and Prose Clarifications
 
 In addition to the five substantive discrepancies above, `main.tex`
-(`arXiv:2401.04673v1`) contains several purely notational or label slips in display text that the
+(`arXiv:2401.04673v2`) contains several purely notational or label slips in display text that the
 formalization resolves directly to the intended formulas:
 
 - **Eq. (18) (`main.tex:505,511`) and eq. (39) (`main.tex:793-795`)**: the second

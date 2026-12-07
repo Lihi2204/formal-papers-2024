@@ -1,5 +1,7 @@
 # Using GXWeb for Theorem Proving and Mathematical Modelling (`arXiv:2401.13701v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of the mathematical constructions, symbolic formulas, and geometric theorems in Philip Todd and Danny Aley, *Using GXWeb for Theorem Proving and Mathematical Modelling* (`arXiv:2401.13701v1`; EPTCS 398, 2024, pp. 38–42; DOI: `10.4204/EPTCS.398.7`).
 
 ## Formalization Notes

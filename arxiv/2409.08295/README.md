@@ -1,18 +1,20 @@
-# Higher-Order Definition of Causality by Optimally Conditioned Transfer Entropy (`arXiv:2409.08295v1`)
+# Higher-Order Definition of Causality by Optimally Conditioned Transfer Entropy (`arXiv:2409.08295v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Higher order definition of causality by optimally conditioned transfer entropy*
 - **Author(s)**: Jakub Kořenek, Pavel Sanda, Jaroslav Hlinka
 - **Copyright**: Copyright © 2025 Jakub Kořenek, Pavel Sanda, Jaroslav Hlinka (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2409.08295 (`arXiv:2409.08295v1`); DOI: https://doi.org/10.1103/PhysRevE.111.L042302; Phys. Rev. E 111, L042302 (2025)
+- **Source**: https://arxiv.org/abs/2409.08295 (`arXiv:2409.08295v2`); DOI: https://doi.org/10.1103/PhysRevE.111.L042302; Phys. Rev. E 111, L042302 (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Mathematical Scope
 
-This formalization translates into Lean 4 (`v4.36.0`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), all mathematical definitions, structural propositions, and analytical examples in Kořenek, Sanda, and Hlinka (`arXiv:2409.08295v1`, `Phys. Rev. E` 111, L042302, 2025):
+This formalization translates into Lean 4 (`v4.36.0`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), all mathematical definitions, structural propositions, and analytical examples in Kořenek, Sanda, and Hlinka (`arXiv:2409.08295v2`, `Phys. Rev. E` 111, L042302, 2025):
 
 - **Optimally Conditioned Transfer Entropy (OCTE) & Directed Causal Hypergraphs** (`main.tex` lines 106, 124–134, 188–201):
   Given candidate source variables $\mathbf{X} = \{X_1, \ldots, X_n\}$ and target $Y$ on a probability space, a subset $\mathbf{X}_I \subseteq \mathbf{X}$ has an unaccountable causal effect on $Y$ iff $I(\mathbf{X}_I; Y \mid \mathbf{X}_S) > 0$ for every conditioning subset $S \subseteq \{1, \ldots, n\} \setminus I$, equivalently iff

@@ -16,12 +16,12 @@ import Mathlib.Data.Finset.Card
 import Mathlib.Tactic.FinCases
 
 /-!
-# Algorithm 3 and Theorem `\label{minus6strong}` (`(K₃ ∨ E₆)^{-6}` Containment)
+# Algorithm 3 and Theorem 6 (`(K₃ ∨ E₆)^{-6}` Containment)
 
-Formalization of Algorithm 3, Claims 12–17, Theorem `\label{minus6strong}`, and Corollary
-`\label{minus6cor2}` from Rachel Galindo and Jessica McDonald, *"On graphs with chromatic number
-and maximum degree both equal to nine"* (`arXiv:2408.12693`, Section 1 and Section 4),
-proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+Formalization of Algorithm 3, Claims 12–17, Theorem 6, and Corollary 8 from Rachel Galindo and
+Jessica McDonald, *"On graphs with chromatic number and maximum degree both equal to nine"*
+(`arXiv:2408.12693`, Section 1 and Section 4), proved under standard Lean axioms (`propext`,
+`Classical.choice`, `Quot.sound`).
 
 ## Main declarations
 
@@ -35,10 +35,10 @@ proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
   (Case 1).
 - `Papers.arxiv_2408_12693.algo3_case2`: extraction of `(K₃ ∨ E₆)^{-6}` (or `(K₃ ∨ E₆)^{-4}`
   in the clique-target subcase) from stopping conditions `(1a)` and `(2)` (Case 2, Claims 12–17).
-- `Papers.arxiv_2408_12693.theorem_minus6strong`: Theorem `\label{minus6strong}`, showing that
+- `Papers.arxiv_2408_12693.theorem_minus6strong`: Theorem 6, showing that
   every finite `9`-vertex-critical graph with `Δ(G) = 9` forbidding `F, R₁, R₃, R₁₀` contains
   `(K₃ ∨ E₆)^{-6}` as a subgraph.
-- `Papers.arxiv_2408_12693.theorem_minus6cor2`: Corollary `\label{minus6cor2}`, showing that
+- `Papers.arxiv_2408_12693.theorem_minus6cor2`: Corollary 8, showing that
   every finite `9`-vertex-critical graph with `Δ(G) = 9` forbidding `F, Q` contains
   `(K₃ ∨ E₆)^{-6}` as a subgraph.
 
@@ -48,16 +48,15 @@ Corresponds to `main.tex` (L182–195 and L555–728, Section 4):
 - Algorithm 3: `IsAlgo3Trace`, `Algo3Stops`, `exists_algo3_termination`.
 - Case 1 (stopping condition `(1b)`): `algo3_not_stop_1b`.
 - Case 2 (stopping conditions `(1a)` and `(2)`):
-  - Claim `\label{thm 3 case 2 adjacencies 1}`: `algo3_m_never_moves` (`m` never moves and
-    `a ~ m`).
-  - Claim (unnamed, `a` in `Z`-set gives `(K₃ ∨ E₆)^{-4}`): `algo3_case2_dir_two`.
-  - Claim `\label{thm 3 subcase 1 adjacency 1}`: `algo3_a_adj_vi` (`a ~ v_i`).
-  - Claim `\label{x is in X}`: `algo3_dir_last_zero` (`v_i` started in `X` before moving).
-  - Claim `\label{a swaps with vi}`: `algo3_a_swaps_with_vi` (`a` swapped with `v_i` into `X`).
-  - Claim `\label{thm 3 subcase 1 adjacencies 2}`: `algo3_vi_adj_u1` (`v_i ~ u₁`).
+  - Claim 12: `algo3_m_never_moves` (`m` never moves and `a ~ m`).
+  - Claim 13 (unnamed, `a` in `Z`-set gives `(K₃ ∨ E₆)^{-4}`): `algo3_case2_dir_two`.
+  - Claim 14: `algo3_a_adj_vi` (`a ~ v_i`).
+  - Claim 15: `algo3_dir_last_zero` (`v_i` started in `X` before moving).
+  - Claim 16: `algo3_a_swaps_with_vi` (`a` swapped with `v_i` into `X`).
+  - Claim 17: `algo3_vi_adj_u1` (`v_i ~ u₁`).
   - Final `(K₃ ∨ E₆)^{-6}` assembly: `algo3_case2_dir_zero`, `algo3_case2`.
-- Theorem `\label{minus6strong}`: `theorem_minus6strong`.
-- Corollary `\label{minus6cor2}`: `theorem_minus6cor2`.
+- Theorem 6: `theorem_minus6strong`.
+- Corollary 8: `theorem_minus6cor2`.
 
 ## Formalization notes
 
@@ -66,7 +65,7 @@ None.
 
 namespace Papers.arxiv_2408_12693
 
-@[expose] public section
+public section
 
 open scoped Finset
 
@@ -151,7 +150,7 @@ private lemma swapCliqueParts_swap233 (P : Partition233 G) (hopt : P.IsOptimal)
         swapCliqueParts_part]
 
 /-- Swap the two clique parts `1` (`Y`) and `2` (`Z`) uniformly along an entire `SwapTrace`. -/
-noncomputable def SwapTrace.swapCliques (T : SwapTrace hG) : SwapTrace hG where
+@[expose] noncomputable def SwapTrace.swapCliques (T : SwapTrace hG) : SwapTrace hG where
   len := T.len
   partAt k := swapCliqueParts (T.partAt k)
   properAt k hk := (swapCliqueParts_isProper (T.partAt k)).mpr (T.properAt k hk)
@@ -182,7 +181,7 @@ noncomputable def SwapTrace.swapCliques (T : SwapTrace hG) : SwapTrace hG where
 @[simp] theorem SwapTrace.swapCliques_targetAt (T : SwapTrace hG) (s : ℕ) :
     T.swapCliques.targetAt s = T.targetAt s := rfl
 @[simp] theorem SwapTrace.swapCliques_movedAt_iff (T : SwapTrace hG) (k : ℕ) (u : V) :
-    T.swapCliques.MovedAt k u ↔ T.MovedAt k u := Iff.rfl
+    T.swapCliques.MovedAt k u ↔ T.MovedAt k u := by rfl
 
 end TraceHelpers
 
@@ -240,7 +239,7 @@ def Algo3StepSucc (T : SwapTrace hG) (s : ℕ) : Prop :=
         G.Adj (T.targetAt s) z ∧ G.IsLowVertex z))
 
 /-- Predicate asserting that `T` is a valid partial execution trace of Algorithm 3. -/
-def IsAlgo3Trace (T : SwapTrace hG) : Prop :=
+@[expose] def IsAlgo3Trace (T : SwapTrace hG) : Prop :=
   Algo3StepZero T ∧ ∀ s, 0 < s → s < T.len → Algo3StepSucc T s
 
 /-- Definitional expansion of `IsAlgo3Trace`. -/
@@ -250,7 +249,7 @@ theorem isAlgo3Trace_def (T : SwapTrace hG) :
 /-- Logical characterization of `IsAlgo3Trace`. -/
 @[grind =]
 theorem isAlgo3Trace_iff (T : SwapTrace hG) :
-    IsAlgo3Trace T ↔ Algo3StepZero T ∧ ∀ s, 0 < s → s < T.len → Algo3StepSucc T s := Iff.rfl
+    IsAlgo3Trace T ↔ Algo3StepZero T ∧ ∀ s, 0 < s → s < T.len → Algo3StepSucc T s := by rfl
 
 /-- Termination condition of Algorithm 3 at the final partition `(T.partAt T.len)` (`T.len > 0`):
 - Stopping `(1a)`: `T.dirAt (T.len - 1) ∈ {1, 2}` and the opposite clique part contains a moved
@@ -259,7 +258,7 @@ theorem isAlgo3Trace_iff (T : SwapTrace hG) :
   neighbor of `(T.partAt T.len).special`, and `part 0` contains a moved low neighbor.
 - Stopping `(2)`: `T.dirAt (T.len - 1) = 0` and `part 1 ∪ part 2` contains a moved low neighbor.
 -/
-def Algo3Stops (T : SwapTrace hG) : Prop :=
+@[expose] def Algo3Stops (T : SwapTrace hG) : Prop :=
   0 < T.len ∧
   (((T.dirAt (T.len - 1) = 1 ∨ T.dirAt (T.len - 1) = 2) ∧
     let other := swapIdx (T.dirAt (T.len - 1))
@@ -1421,7 +1420,7 @@ theorem algo3_case2 {T : SwapTrace hG} (hT : IsAlgo3Trace T) (hlen : 0 < T.len)
 
 end Case2
 
-/-! ### 5. Main Theorems: `\label{minus6strong}` and `\label{minus6cor2}` -/
+/-! ### 5. Main Theorems: Theorem 6 and Corollary 8 -/
 
 section MainTheorems
 

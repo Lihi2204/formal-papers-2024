@@ -15,10 +15,10 @@ public import PaperLib.Probability.Moments.SecondMomentMatrix
 public import Mathlib.Probability.Distributions.Gaussian.Multivariate
 public import Mathlib.Probability.HasLaw
 public import Papers.arxiv_2405_10146.LpTools
-public import TauCeti.Probability.Moments.Covariance
 
 import Mathlib.Probability.Distributions.Gaussian.Fernique
 import TauCeti.Analysis.Matrix.L2OpNorm
+import TauCeti.Probability.Moments.Covariance
 
 /-!
 # Sample Mean and (Cross-)Covariance Statistics and Gaussian $L^{\ge 2}$ Moments
@@ -26,13 +26,12 @@ import TauCeti.Analysis.Matrix.L2OpNorm
 Formalization of the concrete statistical parameters and sample estimators used in Appendix A of
 Arne Bouillon, Toon Ingelaere, and Giovanni Samaey,
 *Single-ensemble multilevel Monte Carlo for discrete ensemble Kalman methods*
-(`arXiv:2405.10146v1`, `ms.tex`):
+(`arXiv:2405.10146v2`, `ms.tex`):
 
 1. **Gaussian $L^{\ge 2}$ membership**: any random vector with law `multivariateGaussian m S` or
    `stdGaussian E` belongs to `MemLpGeTwo` via Fernique's theorem.
 2. **Population and sample mean (`meanVec`, `sampleMeanVec`)**: definition, linearity, $L^{\ge 2}$
-   closure, and all four concrete bounds matching Assumption 3
-   in `\label{lmm:apdx-proofs:theta:E}`.
+   closure, and all four concrete bounds matching Assumption 3 in Lemma 6 (`ms.tex:527`).
 3. **Population and sample (cross-)covariance (`ProbabilityTheory.crossCovMatrix`, `sampleCrossCov`,
    `sampleCov`)**: bridges to `TauCeti.covMatrix`, symmetry and positive semidefiniteness,
    operator-norm and Lipschitz bounds, algebraic centering decomposition for $J \ge 2$, and all
@@ -58,15 +57,15 @@ Arne Bouillon, Toon Ingelaere, and Giovanni Samaey,
 ## Source correspondence
 
 Anchored to `ms.tex`, Appendix A:
-* `\label{lmm:apdx-proofs:theta:E}` (and `\label{ass:frame:def:theta}`(i)--(iv) for sample means):
+* Lemma 6 (`ms.tex:527`) and Assumption 3(i)--(iv) (`ms.tex:239`) for sample means:
   `rvLpNorm_sampleMeanVec_sub_le`, `rvLpNorm_sampleMeanVec_sub_sub_meanVec_le`,
   `rvLpNorm_sampleMeanVec_sub_meanVec_le`, `norm_meanVec_le`, `rvLpNorm_sampleMeanVec_le`.
-* Unnamed covariance lemma in Appendix A (`\label{ass:frame:def:theta}`(i)--(iv) for sample
-  (cross-)covariances): `rvLpNorm_sampleCrossCov_sub_le`,
+* Lemma 7 (`ms.tex:533`) and Assumption 3(i)--(iv) (`ms.tex:239`) for sample
+  (cross-)covariances: `rvLpNorm_sampleCrossCov_sub_le`,
   `rvLpNorm_sampleCrossCov_sub_sub_crossCovMatrix_le`,
   `rvLpNorm_sampleCrossCov_sub_crossCovMatrix_le`, `norm_crossCovMatrix_le`,
   `rvLpNorm_sampleCrossCov_le`.
-* `\label{rem:apdx-proofs:ipm:cov}` (PSD of population and single-level sample covariances):
+* Remark 5 (`ms.tex:540`, PSD of population and single-level sample covariances):
   `posSemidef_crossCovMatrix_self`, `posSemidef_sampleCov`.
 
 ## Formalization Notes
@@ -74,7 +73,7 @@ Anchored to `ms.tex`, Appendix A:
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -122,7 +121,8 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {d : ℕ}
 
 /-- Population mean $\mathbb{E}[u] = \int_\Omega u(\omega)\,\mathrm{d}P(\omega)$ of a
 `EuclideanSpace ℝ (Fin d)`-valued random vector. -/
-def meanVec (P : Measure Ω) (u : Ω → EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
+@[expose] def meanVec (P : Measure Ω) (u : Ω → EuclideanSpace ℝ (Fin d)) :
+    EuclideanSpace ℝ (Fin d) :=
   ∫ ω, u ω ∂P
 
 /-- Definitional expansion of `meanVec`. -/
@@ -180,7 +180,7 @@ variable {Ω : Type*} {J d : ℕ}
 
 /-- Sample mean $E(\bm u)(\omega) = J^{-1} \sum_{j=1}^J u_j(\omega)$ of an ensemble of
 `EuclideanSpace ℝ (Fin d)`-valued random vectors. -/
-def sampleMeanVec {J d : ℕ} (u : Fin J → Ω → EuclideanSpace ℝ (Fin d)) (ω : Ω) :
+@[expose] def sampleMeanVec {J d : ℕ} (u : Fin J → Ω → EuclideanSpace ℝ (Fin d)) (ω : Ω) :
     EuclideanSpace ℝ (Fin d) :=
   (J : ℝ)⁻¹ • ∑ j : Fin J, u j ω
 
@@ -691,7 +691,7 @@ variable {Ω : Type*} {J m n : ℕ}
 /-- Unbiased sample cross-covariance matrix
 $C(\bm u, \bm v)(\omega) = (J - 1)^{-1} \sum_{j=1}^J (u_j(\omega) - E(\bm u)(\omega))
 (v_j(\omega) - E(\bm v)(\omega))^{\mathsf{T}}$ (vanishing for $J \le 1$). -/
-def sampleCrossCov {J m n : ℕ} (u : Fin J → Ω → EuclideanSpace ℝ (Fin m))
+@[expose] def sampleCrossCov {J m n : ℕ} (u : Fin J → Ω → EuclideanSpace ℝ (Fin m))
     (v : Fin J → Ω → EuclideanSpace ℝ (Fin n)) (ω : Ω) : Matrix (Fin m) (Fin n) ℝ :=
   ((J : ℝ) - 1)⁻¹ • ∑ j : Fin J,
     Matrix.of fun a b ↦ (u j ω a - sampleMeanVec u ω a) * (v j ω b - sampleMeanVec v ω b)

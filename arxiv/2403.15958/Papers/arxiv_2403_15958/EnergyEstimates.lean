@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohamed Camil Belhadjoudja, Miroslav
    Krstic, Emmanuel Witrant, "Convection-Enabled Boundary Control of a 2D Channel Flow",
-   arXiv:2403.15958 (v1), https://arxiv.org/abs/2403.15958. Original paper copyright (c) 2024
+   arXiv:2403.15958 (v2), https://arxiv.org/abs/2403.15958. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ This module formalizes Section III.B.1 (diffusion contribution
 Section III.B.2 (pressure contribution `\eqref{pressure_add1}`–`\eqref{important3}`), and
 Section III.B.3 (nonlinear and Poiseuille-transport convection contributions
 `\eqref{eq8}`–`\eqref{important7}`) of Mohamed Camil Belhadjoudja, Miroslav Krstic, and Emmanuel
-Witrant, *"Convection-Enabled Boundary Control of a 2D Channel Flow"* (`arXiv:2403.15958v1`),
+Witrant, *"Convection-Enabled Boundary Control of a 2D Channel Flow"* (`arXiv:2403.15958v2`),
 under standard Lean axioms. All estimates hold on the compact channel domain
 $[0, L_x] \times [0, L_y]$ with $L_x > 0$, $L_y > 0$ for any interval-integrable spatial boundary
 profile $F$ (including the discontinuous piecewise-constant profile of Example 1).

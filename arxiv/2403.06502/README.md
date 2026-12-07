@@ -1,8 +1,10 @@
-# Scalable Distributed Optimization of Multi-Dimensional Functions Despite Byzantine Adversaries (`arXiv:2403.06502v1`)
+# Scalable Distributed Optimization of Multi-Dimensional Functions Despite Byzantine Adversaries (`arXiv:2403.06502v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-While formalizing Kananart Kuwaranancharoen, Lei Xin, and Shreyas Sundaram, *Scalable Distributed Optimization of Multi-Dimensional Functions Despite Byzantine Adversaries* (`arXiv:2403.06502v1`), three compiled mathematical statements were found to require minor side conditions or scoping clarifications under the paper's standing assumptions. Each discrepancy is accompanied below by a compiling genuine-carrier counterexample and a sharp verified repair.
+While formalizing Kananart Kuwaranancharoen, Lei Xin, and Shreyas Sundaram, *Scalable Distributed Optimization of Multi-Dimensional Functions Despite Byzantine Adversaries* (`arXiv:2403.06502v2`), three compiled mathematical statements were found to require minor side conditions or scoping clarifications under the paper's standing assumptions. Each discrepancy is accompanied below by a compiling genuine-carrier counterexample and a sharp verified repair.
 
 ### 1. Strict Inequality in Auxiliary Point Convergence (`prop: aux convergence`, `contents/sec-result.tex:59-67`)
 
@@ -33,14 +35,14 @@ While formalizing Kananart Kuwaranancharoen, Lei Xin, and Shreyas Sundaram, *Sca
 - **Title**: *Scalable Distributed Optimization of Multi-Dimensional Functions Despite Byzantine Adversaries*
 - **Author(s)**: Kananart Kuwaranancharoen, Lei Xin, Shreyas Sundaram
 - **Copyright**: Copyright © 2024 Kananart Kuwaranancharoen, Lei Xin, Shreyas Sundaram (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2403.06502 (`arXiv:2403.06502v1`); DOI: https://doi.org/10.1109/TSIPN.2024.3379844; IEEE Transactions on Signal and Information Processing over Networks, vol. 10, pp. 360-375, 2024
+- **Source**: https://arxiv.org/abs/2403.06502 (`arXiv:2403.06502v2`); DOI: https://doi.org/10.1109/TSIPN.2024.3379844; IEEE Transactions on Signal and Information Processing over Networks, vol. 10, pp. 360-375, 2024
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Verification Scope
 
-This directory formalizes Kananart Kuwaranancharoen, Lei Xin, and Shreyas Sundaram, *Scalable Distributed Optimization of Multi-Dimensional Functions Despite Byzantine Adversaries* (`arXiv:2403.06502v1`), inside `namespace Papers.arxiv_2403_06502` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms, zero `sorry`s, and zero external megatheorems.
+This directory formalizes Kananart Kuwaranancharoen, Lei Xin, and Shreyas Sundaram, *Scalable Distributed Optimization of Multi-Dimensional Functions Despite Byzantine Adversaries* (`arXiv:2403.06502v2`), inside `namespace Papers.arxiv_2403_06502` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms, zero `sorry`s, and zero external megatheorems.
 
 All mathematical definitions, algorithms, assumptions, lemmas, propositions, theorems, the worked eight-agent planar example (Section 3.2), the analytic convergence-ball condition-number and univariate calculations (Section 5.4), and genuine-carrier counterexamples and repairs for three source statement discrepancies (`## Formalization Notes`) are verified in Lean 4. (Section 6 reports empirical numerical simulations on synthetic quadratics and the UCI banknote authentication dataset rather than mathematical theorems.)
 

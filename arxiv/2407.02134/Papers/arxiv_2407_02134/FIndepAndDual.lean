@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Leon Lang, Clélia de Mulatier, Rick Quax,
-   Patrick Forré, "Abstract Markov Random Fields", arXiv:2407.02134 (v1),
-   https://arxiv.org/abs/2407.02134v1, DOI: https://doi.org/10.46298/compositionality-8-1.
+   Patrick Forré, "Abstract Markov Random Fields", arXiv:2407.02134 (v3),
+   https://arxiv.org/abs/2407.02134v3, DOI: https://doi.org/10.46298/compositionality-8-1.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ Formalization of Sections 4.2 and 4.3 (`def:F_independence`, `pro:F-separoid`,
 `pro:weird_conditioning_trick`, `def:conditional_mutual_independence_F`,
 `pro:weird_mutual_conditioning_trick`, `pro:pairwise_independence_characterization`,
 `def:(dual)_total_correlation`, `thm:charac_using_dual`) of Leon Lang, Clélia de Mulatier,
-Rick Quax, and Patrick Forré, *Abstract Markov Random Fields* (`arXiv:2407.02134v1`,
+Rick Quax, and Patrick Forré, *Abstract Markov Random Fields* (`arXiv:2407.02134v3`,
 DOI `10.46298/compositionality-8-1`).
 
 ## Main declarations
@@ -52,7 +52,7 @@ DOI `10.46298/compositionality-8-1`).
 
 ## Source correspondence
 
-From `markov_random_fields.tex` (`arXiv:2407.02134v1`):
+From `markov_random_fields.tex` (`arXiv:2407.02134v3`):
 - `def:F_independence` (L753–761): `fIndep`, `fIndep_def`, `fIndep_iff`, `fIndep_eq_add_sub`.
 - `pro:F-separoid` (L1315–1369): `isSeparoid_fIndep`.
 - `pro:weird_conditioning_trick` (L1373–1385): `fIndep.mul_cond`.

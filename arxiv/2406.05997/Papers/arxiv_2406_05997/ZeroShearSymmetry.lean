@@ -10,12 +10,12 @@ module
 -/
 
 public import Papers.arxiv_2406_05997.GoldenweizerCompatibility
-public import Papers.arxiv_2406_05997.SymmetryTheory
 
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.Deriv.Prod
+import Papers.arxiv_2406_05997.SymmetryTheory
 
 /-!
 # Zero-Shear Zero-Twist Symmetries and Theorem 7.1
@@ -1002,50 +1002,54 @@ end Theorem71
 
 section InfiniteStrainFamily
 
-/-- Existence of infinitely many distinct $C^2$ zero-shear zero-twist compatible strain quadruples
-$(\varepsilon_1, \varepsilon_2, k_1, k_2)$ (restricted to `U`) for the fundamental-form data
-$(A_1, A_2, \kappa_1, \kappa_2)$ on `U`. -/
+/-- Existence of an infinite `ℝ`-linearly independent family of $C^2$ zero-shear zero-twist
+compatible strain quadruples $(\varepsilon_1, \varepsilon_2, k_1, k_2)$ (restricted to `U`) for the
+fundamental-form data $(A_1, A_2, \kappa_1, \kappa_2)$ on `U`. -/
 def HasInfinitelyManyZeroShearCompatibleStrainsOn
     (A₁ A₂ κ₁ κ₂ : ℝ² → ℝ) (U : Set ℝ²) : Prop :=
-  Set.Infinite {q : U → ℝ × ℝ × ℝ × ℝ |
-    ∃ ε₁ ε₂ k₁ k₂ : ℝ² → ℝ,
-      ContDiffOn ℝ 2 ε₁ U ∧ ContDiffOn ℝ 2 ε₂ U ∧ ContDiffOn ℝ 2 k₁ U ∧ ContDiffOn ℝ 2 k₂ U ∧
-      IsGoldenweizerStrainsOn A₁ A₂ κ₁ κ₂ ε₁ ε₂ 0 k₁ k₂ 0 U ∧
-      ∀ x : U, q x = (ε₁ x.1, ε₂ x.1, k₁ x.1, k₂ x.1)}
+  ∃ ε₁ ε₂ k₁ k₂ : ℕ → ℝ² → ℝ,
+    (∀ n, ContDiffOn ℝ 2 (ε₁ n) U ∧ ContDiffOn ℝ 2 (ε₂ n) U ∧
+      ContDiffOn ℝ 2 (k₁ n) U ∧ ContDiffOn ℝ 2 (k₂ n) U ∧
+      IsGoldenweizerStrainsOn A₁ A₂ κ₁ κ₂ (ε₁ n) (ε₂ n) 0 (k₁ n) (k₂ n) 0 U) ∧
+    LinearIndependent ℝ (fun n (x : U) ↦ (ε₁ n x.1, ε₂ n x.1, k₁ n x.1, k₂ n x.1))
 
 theorem hasInfinitelyManyZeroShearCompatibleStrainsOn_def (A₁ A₂ κ₁ κ₂ : ℝ² → ℝ) (U : Set ℝ²) :
     HasInfinitelyManyZeroShearCompatibleStrainsOn A₁ A₂ κ₁ κ₂ U ↔
-      Set.Infinite {q : U → ℝ × ℝ × ℝ × ℝ |
-        ∃ ε₁ ε₂ k₁ k₂ : ℝ² → ℝ,
-          ContDiffOn ℝ 2 ε₁ U ∧ ContDiffOn ℝ 2 ε₂ U ∧ ContDiffOn ℝ 2 k₁ U ∧ ContDiffOn ℝ 2 k₂ U ∧
-          IsGoldenweizerStrainsOn A₁ A₂ κ₁ κ₂ ε₁ ε₂ 0 k₁ k₂ 0 U ∧
-          ∀ x : U, q x = (ε₁ x.1, ε₂ x.1, k₁ x.1, k₂ x.1)} := by rfl
+      ∃ ε₁ ε₂ k₁ k₂ : ℕ → ℝ² → ℝ,
+        (∀ n, ContDiffOn ℝ 2 (ε₁ n) U ∧ ContDiffOn ℝ 2 (ε₂ n) U ∧
+          ContDiffOn ℝ 2 (k₁ n) U ∧ ContDiffOn ℝ 2 (k₂ n) U ∧
+          IsGoldenweizerStrainsOn A₁ A₂ κ₁ κ₂ (ε₁ n) (ε₂ n) 0 (k₁ n) (k₂ n) 0 U) ∧
+        LinearIndependent ℝ (fun n (x : U) ↦ (ε₁ n x.1, ε₂ n x.1, k₁ n x.1, k₂ n x.1)) := by rfl
 
 @[simp, grind =] theorem hasInfinitelyManyZeroShearCompatibleStrainsOn_iff
     (A₁ A₂ κ₁ κ₂ : ℝ² → ℝ) (U : Set ℝ²) :
     HasInfinitelyManyZeroShearCompatibleStrainsOn A₁ A₂ κ₁ κ₂ U ↔
-      Set.Infinite {q : U → ℝ × ℝ × ℝ × ℝ |
-        ∃ ε₁ ε₂ k₁ k₂ : ℝ² → ℝ,
-          ContDiffOn ℝ 2 ε₁ U ∧ ContDiffOn ℝ 2 ε₂ U ∧ ContDiffOn ℝ 2 k₁ U ∧ ContDiffOn ℝ 2 k₂ U ∧
-          IsGoldenweizerStrainsOn A₁ A₂ κ₁ κ₂ ε₁ ε₂ 0 k₁ k₂ 0 U ∧
-          ∀ x : U, q x = (ε₁ x.1, ε₂ x.1, k₁ x.1, k₂ x.1)} := by rfl
+      ∃ ε₁ ε₂ k₁ k₂ : ℕ → ℝ² → ℝ,
+        (∀ n, ContDiffOn ℝ 2 (ε₁ n) U ∧ ContDiffOn ℝ 2 (ε₂ n) U ∧
+          ContDiffOn ℝ 2 (k₁ n) U ∧ ContDiffOn ℝ 2 (k₂ n) U ∧
+          IsGoldenweizerStrainsOn A₁ A₂ κ₁ κ₂ (ε₁ n) (ε₂ n) 0 (k₁ n) (k₂ n) 0 U) ∧
+        LinearIndependent ℝ (fun n (x : U) ↦ (ε₁ n x.1, ε₂ n x.1, k₁ n x.1, k₂ n x.1)) := by rfl
 
 /-- Criterion for `HasInfinitelyManyZeroShearCompatibleStrainsOn` from an infinite family of $C^2$
-compatible zero-shear zero-twist strains whose first component $\varepsilon_1$ separates indices at
-a basepoint $x_0 \in U$. -/
+compatible zero-shear zero-twist strains whose first component $\varepsilon_1$ is `ℝ`-linearly
+independent on `U`. -/
 theorem hasInfinitelyManyZeroShearCompatibleStrainsOn_of_family {ι : Type*} [Infinite ι]
     {A₁ A₂ κ₁ κ₂ : ℝ² → ℝ} {U : Set ℝ²} (ε₁ ε₂ k₁ k₂ : ι → ℝ² → ℝ)
     (hε₁ : ∀ i, ContDiffOn ℝ 2 (ε₁ i) U) (hε₂ : ∀ i, ContDiffOn ℝ 2 (ε₂ i) U)
     (hk₁ : ∀ i, ContDiffOn ℝ 2 (k₁ i) U) (hk₂ : ∀ i, ContDiffOn ℝ 2 (k₂ i) U)
     (hcompat : ∀ i, IsGoldenweizerStrainsOn A₁ A₂ κ₁ κ₂ (ε₁ i) (ε₂ i) 0 (k₁ i) (k₂ i) 0 U)
-    {x₀ : ℝ²} (hx₀ : x₀ ∈ U) (hinj : Function.Injective fun i ↦ ε₁ i x₀) :
+    (hli : LinearIndependent ℝ (fun i (x : U) ↦ ε₁ i x.1)) :
     HasInfinitelyManyZeroShearCompatibleStrainsOn A₁ A₂ κ₁ κ₂ U := by
-  let restrict : ι → U → ℝ × ℝ × ℝ × ℝ := fun i x ↦ (ε₁ i x.1, ε₂ i x.1, k₁ i x.1, k₂ i x.1)
-  have hrinj : Function.Injective restrict := fun i j hij ↦
-    hinj (congrArg Prod.fst (congr_fun hij ⟨x₀, hx₀⟩))
-  refine (Set.infinite_range_of_injective hrinj).mono ?_
-  rintro _ ⟨i, rfl⟩
-  exact ⟨ε₁ i, ε₂ i, k₁ i, k₂ i, hε₁ i, hε₂ i, hk₁ i, hk₂ i, hcompat i, fun _ ↦ rfl⟩
+  let e : ℕ ↪ ι := Infinite.natEmbedding ι
+  refine ⟨fun n ↦ ε₁ (e n), fun n ↦ ε₂ (e n), fun n ↦ k₁ (e n), fun n ↦ k₂ (e n),
+    fun n ↦ ⟨hε₁ (e n), hε₂ (e n), hk₁ (e n), hk₂ (e n), hcompat (e n)⟩, ?_⟩
+  rw [linearIndependent_iff']
+  intro s c hc
+  refine (linearIndependent_iff'.mp (hli.comp e e.injective)) s c ?_
+  ext x
+  have hx := congrArg Prod.fst (congr_fun hc x)
+  simpa only [Finset.sum_apply, Pi.smul_apply, Prod.smul_mk, smul_eq_mul, Prod.fst_sum,
+    Pi.zero_apply, Prod.fst_zero, Function.comp_apply] using hx
 
 /-- Congruence of `IsGoldenweizerStrainsOn` (with $\omega = \tau = 0$) when two sets of
 fundamental-form data and strains agree pointwise on an open set `U`. -/

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John C. Duchi, Saminul Haque, "An
-   information-theoretic lower bound in time-uniform estimation", arXiv:2402.08794 (v1),
+   information-theoretic lower bound in time-uniform estimation", arXiv:2402.08794 (v2),
    https://arxiv.org/abs/2402.08794. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,10 +25,10 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Papers.arxiv_2402_08794.Attainability
 
 /-!
-# Counterexamples for GLM, Semiparametric, and Boundary Errata in `arXiv:2402.08794v1`
+# Counterexamples for GLM, Semiparametric, and Boundary Errata in `arXiv:2402.08794v2`
 
 This module constructs self-contained, genuine-carrier Lean 4 counterexamples demonstrating the
-remaining three mathematical discrepancies between literal statements in `arXiv:2402.08794v1`
+remaining three mathematical discrepancies between literal statements in `arXiv:2402.08794v2`
 and their sharp repaired counterparts:
 
 1. **Conditional variance typo in `sections/glm-example.tex:43-58`**: `A''(θ | x)` equals
@@ -36,7 +36,7 @@ and their sharp repaired counterparts:
 2. **QMD without quadratic KL expansion in `sections/semiparametric-example.tex:19`**: a curve
    differentiable in quadratic mean at `P` can fail `P ≪ P_h` and satisfy `klDiv P P_h = ∞` for
    all nonzero `h` near `0` (`qmd_without_kl_quadratic_expansion`).
-3. **Domain boundary at `n = 1` in `prop:upper-bound` (`sections/attainability.tex:44-77`)**:
+3. **Domain boundary at `n = 1` in Proposition 5 (`sections/attainability.tex:44-77`)**:
    `log_2(1) = 0` places `log(log_2 1)` outside `(0, ∞)` (`attainability_n_one_boundary`).
 
 ## Main declarations
@@ -49,7 +49,7 @@ and their sharp repaired counterparts:
 
 ## Source correspondence
 
-- `arXiv:2402.08794v1`:
+- `arXiv:2402.08794v2`:
   - `sections/glm-example.tex:43-58`: `glm_conditional_variance_typo`.
   - `sections/semiparametric-example.tex:19`: `qmd_without_kl_quadratic_expansion`.
   - `sections/attainability.tex:44-77`:
@@ -422,6 +422,9 @@ section Erratum5QMDWithoutKL
 noncomputable def uniformUnitInterval : Measure ℝ :=
   Measure.restrict volume (Set.Ioc (0 : ℝ) 1)
 
+lemma uniformUnitInterval_def :
+    uniformUnitInterval = Measure.restrict volume (Set.Ioc (0 : ℝ) 1) := by rfl
+
 instance instIsProbabilityMeasure_uniformUnitInterval :
     IsProbabilityMeasure uniformUnitInterval where
   measure_univ := by simp [uniformUnitInterval, Real.volume_Ioc]
@@ -430,6 +433,11 @@ instance instIsProbabilityMeasure_uniformUnitInterval :
 noncomputable def truncatedUniformPath (h : ℝ) : Measure ℝ :=
   if h = 0 ∨ 1 ≤ |h| then uniformUnitInterval
   else ENNReal.ofReal ((1 - h ^ 4)⁻¹) • Measure.restrict volume (Set.Ioc (h ^ 4) 1)
+
+lemma truncatedUniformPath_def (h : ℝ) :
+    truncatedUniformPath h =
+      if h = 0 ∨ 1 ≤ |h| then uniformUnitInterval
+      else ENNReal.ofReal ((1 - h ^ 4)⁻¹) • Measure.restrict volume (Set.Ioc (h ^ 4) 1) := by rfl
 
 /-- **Erratum 5 (`sections/semiparametric-example.tex:19`)**:
 Differentiability in quadratic mean (`HasDQMScoreAt P_path P g`) does NOT imply the Kullback–Leibler

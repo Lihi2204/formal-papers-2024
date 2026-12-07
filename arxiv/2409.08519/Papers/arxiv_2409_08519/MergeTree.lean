@@ -15,7 +15,8 @@ public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Finset.Lattice.Fold
 public import Mathlib.Data.Matrix.Basic
 public import Mathlib.Topology.Connected.Basic
-public import TauCeti.Topology.Order.Sublevel
+public import Mathlib.Topology.UniformSpace.Real
+import TauCeti.Topology.Order.Sublevel
 import Mathlib.Topology.Order.IntermediateValue
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -1053,8 +1054,7 @@ def inducedMatrix (T : LabeledMergeTree n) : Matrix (Fin n) (Fin n) ℝ :=
 theorem inducedMatrix_apply (T : LabeledMergeTree n) (i j : Fin n) :
     T.inducedMatrix i j =
       T.tree.labelAt (LabeledTree.lcp (T.label i) (T.label j))
-        (LabeledTree.isValidPos_lcp (T.label_valid i)) := by
-  rfl
+        (LabeledTree.isValidPos_lcp (T.label_valid i)) := by rfl
 
 /-- The induced matrix `M` is symmetric (`M_{ij} = M_{ji}`). -/
 theorem inducedMatrix_symm (T : LabeledMergeTree n) (i j : Fin n) :

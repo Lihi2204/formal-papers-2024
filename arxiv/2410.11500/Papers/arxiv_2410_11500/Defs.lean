@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lan V. Truong, "On Generalization Error
    Bounds for Transformers" ("On Generalisation Error Bounds for Transformers"),
-   arXiv:2410.11500 (IT2026_Transformerv6.tex; metadata v1),
+   arXiv:2410.11500v2 (IT2026_Transformerv6.tex),
    https://arxiv.org/abs/2410.11500. Original paper copyright (c) 2026 Lan V. Truong,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ public import PaperLib.Probability.EmpiricalProcess.MaureyCovering
 # Definitions for Generalization Error Bounds of Single-Layer Low-Rank Transformers
 
 Core definitions and structural properties for the formalization of Lan V. Truong,
-*"On Generalization Error Bounds for Transformers"* (`arXiv:2410.11500v1`,
+*"On Generalization Error Bounds for Transformers"* (`arXiv:2410.11500v2`,
 `IT2026_Transformerv6.tex`), under standard Lean axioms:
 
 1. **Vector and matrix norms**: Euclidean vector norm `vecL2Norm`, $\ell_1$ vector norm
@@ -41,27 +41,27 @@ Core definitions and structural properties for the formalization of Lan V. Truon
 
 ## Main declarations
 
-- `Papers.«arxiv-2410.11500».vecL2Norm`, `Papers.«arxiv-2410.11500».vecL1Norm`,
-  `Papers.«arxiv-2410.11500».l2OpNorm`, `Papers.«arxiv-2410.11500».colL2L1Norm`,
-  `Papers.«arxiv-2410.11500».rowL1LInfNorm`.
-- `Papers.«arxiv-2410.11500».empSupCoveringNumber`,
-  `Papers.«arxiv-2410.11500».worstCaseEmpSupCoveringNumber`,
-  `Papers.«arxiv-2410.11500».worstCaseEmpSupL1CoveringNumber`,
-  `Papers.«arxiv-2410.11500».empVecL2CoveringNumber`,
-  `Papers.«arxiv-2410.11500».literalMaxMinCoveringNumber`.
-- `Papers.«arxiv-2410.11500».linearMapOfMatrix`,
-  `Papers.«arxiv-2410.11500».subspaceOpMatrixClass`,
-  `Papers.«arxiv-2410.11500».subspaceOpLinearClass`,
-  `Papers.«arxiv-2410.11500».subspaceL21MatrixClass`,
-  `Papers.«arxiv-2410.11500».subspaceL21LinearClass`,
-  `Papers.«arxiv-2410.11500».rankOpMatrixClass`,
-  `Papers.«arxiv-2410.11500».rankOpLinearClass`,
-  `Papers.«arxiv-2410.11500».rankL21MatrixClass`,
-  `Papers.«arxiv-2410.11500».rankL21LinearClass`.
-- `Papers.«arxiv-2410.11500».clsRepresentation`,
-  `Papers.«arxiv-2410.11500».clsScalarOutput`,
-  `Papers.«arxiv-2410.11500».singleHeadTransformerClass`,
-  `Papers.«arxiv-2410.11500».paperEmpiricalRademacher`.
+- `Papers.arxiv_2410_11500.vecL2Norm`, `Papers.arxiv_2410_11500.vecL1Norm`,
+  `Papers.arxiv_2410_11500.l2OpNorm`, `Papers.arxiv_2410_11500.colL2L1Norm`,
+  `Papers.arxiv_2410_11500.rowL1LInfNorm`.
+- `Papers.arxiv_2410_11500.empSupCoveringNumber`,
+  `Papers.arxiv_2410_11500.worstCaseEmpSupCoveringNumber`,
+  `Papers.arxiv_2410_11500.worstCaseEmpSupL1CoveringNumber`,
+  `Papers.arxiv_2410_11500.empVecL2CoveringNumber`,
+  `Papers.arxiv_2410_11500.literalMaxMinCoveringNumber`.
+- `Papers.arxiv_2410_11500.linearMapOfMatrix`,
+  `Papers.arxiv_2410_11500.subspaceOpMatrixClass`,
+  `Papers.arxiv_2410_11500.subspaceOpLinearClass`,
+  `Papers.arxiv_2410_11500.subspaceL21MatrixClass`,
+  `Papers.arxiv_2410_11500.subspaceL21LinearClass`,
+  `Papers.arxiv_2410_11500.rankOpMatrixClass`,
+  `Papers.arxiv_2410_11500.rankOpLinearClass`,
+  `Papers.arxiv_2410_11500.rankL21MatrixClass`,
+  `Papers.arxiv_2410_11500.rankL21LinearClass`.
+- `Papers.arxiv_2410_11500.clsRepresentation`,
+  `Papers.arxiv_2410_11500.clsScalarOutput`,
+  `Papers.arxiv_2410_11500.singleHeadTransformerClass`,
+  `Papers.arxiv_2410_11500.paperEmpiricalRademacher`.
 
 ## Source correspondence
 
@@ -81,8 +81,8 @@ Core definitions and structural properties for the formalization of Lan V. Truon
 
 ## Formalization Notes
 
-See `Papers/arxiv-2410.11500/README.md` (`## Formalization Notes`) for compiled-source
-discrepancies documented with counterexamples and sharp repaired statements.
+See `README.md` (`## Formalization Notes`) for compiled-source discrepancies documented with
+counterexamples and sharp repaired statements.
 -/
 
 public section

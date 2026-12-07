@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ivan Titov, "Variants of Solovay
-   reducibility", arXiv:2410.15563, https://arxiv.org/abs/2410.15563v1. Original paper copyright
+   reducibility", arXiv:2410.15563, https://arxiv.org/abs/2410.15563v3. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Data.List.Sort
 # Main Construction Step 2: Chain Tuples `P(q, n)`, Function `f(q, n)`, and Claim 2
 
 Formalizes Step 2 of Section 3 and Claim 2 of Ivan Titov, *Variants of
-Solovay reducibility* (`arXiv:2410.15563v1`) under standard Lean axioms:
+Solovay reducibility* (`arXiv:2410.15563v3`) under standard Lean axioms:
 
 - **Stage chains & `P(r, n)`**: `IsValidChainAtStage`, `isValidChainAtStage_union`,
   `stageIdxCandidates`, `stageChainCandidates`, `isValidChainAtStage_iff_stageChainCandidates`,
@@ -49,7 +49,7 @@ Solovay reducibility* (`arXiv:2410.15563v1`) under standard Lean axioms:
 
 ## Source correspondence
 
-- `Artikel.tex` (`arXiv:2410.15563v1`, Section 3, L630--686):
+- `Artikel.tex` (`arXiv:2410.15563v3`, Section 3, L630--686):
   - Stage chains (`(24)`--`(25)`, `\eqref{eq:P(q,n)-from-0-to-k}`--`\eqref{eq:P(q,n)-k}`):
     `IsValidChainAtStage`, `chainP`, `partrec_chainP`.
   - Step-2 function $f(r, n)$ and domains $D_\beta, D_b$: `step2F`, `partrec_step2F`,
@@ -65,7 +65,7 @@ Solovay reducibility* (`arXiv:2410.15563v1`) under standard Lean axioms:
 
 ## Formalization Notes
 
-- In `arXiv:2410.15563v1`, Claim 2 `\eqref{eq:L-first-argument}` (`(31)`, `Artikel.tex` L681)
+- In `arXiv:2410.15563v3`, Claim 2 `\eqref{eq:L-first-argument}` (`(31)`, `Artikel.tex` L681)
   writes strict inequality $f(q, n) - f(p, n) < d(q - p)$, which can attain equality when
   $0 \le p < q < 2^{-n}$ and $P(p, n) = P(q, n) = (0)$; `counterexample_step2F_strict_first_arg`
   witnesses equality for $\alpha = 1/2 \in (0, 1)$, $\beta \in (0, 1/2)$, and

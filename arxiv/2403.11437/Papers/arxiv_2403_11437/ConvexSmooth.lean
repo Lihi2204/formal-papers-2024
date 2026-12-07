@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Chenyi Li, Ziyu Wang, Wanyi He, Yuxuan Wu, Shengyang Xu, and Zaiwen Wen, "Formalization of
 Complexity Analysis of the First-order Algorithms for Convex Optimization", arXiv:2403.11437,
-https://arxiv.org/abs/2403.11437v1. Original paper copyright (c) 2024 the authors, licensed under
+https://arxiv.org/abs/2403.11437v3. Original paper copyright (c) 2024 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -22,7 +22,7 @@ import TauCeti.Analysis.Convex.Strong
 First-order variational characterizations of differentiable convex functions, `m`-strongly convex
 functions (`UniformConvexOn` / `StrongConvexOn`), and `l`-Lipschitz smooth functions on real normed
 spaces and arbitrary real Hilbert spaces (without finite-dimensionality or `ProperSpace`
-restrictions), adapting Sections 5 and 6 of Li, Wang, He, Wu, Xu, and Wen (arXiv:2403.11437v1).
+restrictions), adapting Sections 5 and 6 of Li, Wang, He, Wu, Xu, and Wen (arXiv:2403.11437v3).
 
 ## Main declarations
 
@@ -58,7 +58,7 @@ restrictions), adapting Sections 5 and 6 of Li, Wang, He, Wu, Xu, and Wen (arXiv
 
 ## Source correspondence
 
-From `sn-article.tex` (arXiv:2403.11437v1):
+From `sn-article.tex` (arXiv:2403.11437v3):
 
 * Section 5.1 (`\label{sec: Properties of Convex Functions}`, Theorem 2):
   `Papers.arxiv_2403_11437.convex_first_order_condition_fderiv_iff`,

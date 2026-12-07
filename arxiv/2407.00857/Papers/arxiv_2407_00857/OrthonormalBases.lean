@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Najib Khachiaa, "$K-$frames for Super
-   Hilbert Spaces", arXiv:2407.00857, https://arxiv.org/abs/2407.00857v1. Original paper copyright
+   Hilbert Spaces", arXiv:2407.00857, https://arxiv.org/abs/2407.00857v2. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -56,7 +56,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-From Section 2.4 of `main.tex` (`arXiv:2407.00857v1`):
+From Section 2.4 of `main.tex` (`arXiv:2407.00857v2`):
 
 * Proposition 2.22 (lines 609–614): `not_orthonormal_directSumSeq`.
 * Proposition 2.23 (, lines 617–656):
@@ -88,7 +88,7 @@ From Section 2.4 of `main.tex` (`arXiv:2407.00857v1`):
 
 ## Formalization Notes
 
-* In Proposition 2.26 (, lines 694–709 of `arXiv:2407.00857v1`), condition (i)
+* In Proposition 2.26 (, lines 694–709 of `arXiv:2407.00857v2`), condition (i)
   (`{K^* x_n ⊕ L^* y_n}` is a `(K^* ⊕ L^*)`-orthonormal basis) holds unconditionally for all
   bounded operators `K, L` and every `(K ⊕ L)`-orthonormal basis `{x_n ⊕ y_n}`
   (`IsKOrthonormalBasis.directSumSeq_adjoint`), inheriting the oversight in Proposition 1.19.

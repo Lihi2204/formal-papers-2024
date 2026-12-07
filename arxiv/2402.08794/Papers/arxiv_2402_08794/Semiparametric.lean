@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John C. Duchi, Saminul Haque, "An
-   information-theoretic lower bound in time-uniform estimation", arXiv:2402.08794 (v1),
+   information-theoretic lower bound in time-uniform estimation", arXiv:2402.08794 (v2),
    https://arxiv.org/abs/2402.08794. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Topology.MetricSpace.Basic
 /-!
 # Semiparametric Lower Bounds, Parametric Models, and M-Estimators
 
-This module formalizes Section 4.3 of `arXiv:2402.08794v1`.
+This module formalizes Section 3.3 of `arXiv:2402.08794v2`.
 
 ## Main declarations
 
@@ -29,20 +29,20 @@ This module formalizes Section 4.3 of `arXiv:2402.08794v1`.
   bounds along a one-dimensional QMD submodel (`sections/semiparametric-example.tex:96-156`).
 - `Papers.arxiv_2402_08794.semiparametric_lower_bound_of_submodel`,
   `Papers.arxiv_2402_08794.mem_semiparametricTangentSpace_of_approx`,
-  `Papers.arxiv_2402_08794.semiparametric_lower_bound`: Proposition
-  `\label{prop:semiparam-lb}` (`sections/semiparametric-example.tex:86-95`) via submodel realization
+  `Papers.arxiv_2402_08794.semiparametric_lower_bound`: Proposition 4
+  (`sections/semiparametric-example.tex:86-95`) via submodel realization
   and $L^2(P)$-closure approximation in `MeasureTheory.semiparametricTangentSpace`.
 - `Papers.arxiv_2402_08794.paramInfluence`,
   `Papers.arxiv_2402_08794.parametric_model_influence`,
-  `Papers.arxiv_2402_08794.parametric_model_lower_bound`: Example
-  `\label{example:parametric-models}` (`sections/semiparametric-example.tex:38-55, 166-186`).
+  `Papers.arxiv_2402_08794.parametric_model_lower_bound`: Example 5
+  (`sections/semiparametric-example.tex:38-55, 166-186`).
 - `Papers.arxiv_2402_08794.mEstimatorAsympCov`, `Papers.arxiv_2402_08794.m_estimator_influence`,
-  `Papers.arxiv_2402_08794.m_estimator_lower_bound`: Example
-  `\label{example:risk-minimizers}` (`sections/semiparametric-example.tex:58-81, 187-202`).
+  `Papers.arxiv_2402_08794.m_estimator_lower_bound`: Example 6
+  (`sections/semiparametric-example.tex:58-81, 187-202`).
 
 ## Source correspondence
 
-- `arXiv:2402.08794v1`:
+- `arXiv:2402.08794v2`:
   - `sections/semiparametric-example.tex`:
     `qmd_submodel_lower_bound`, `qmd_submodel_lower_bound_quarter`,
     `semiparametric_lower_bound_of_submodel`, `semiparametric_lower_bound`.
@@ -717,7 +717,7 @@ theorem mem_semiparametricTangentSpace_of_approx {𝒳 : Type*} [MeasurableSpace
   rw [dist_comm, dist_eq_norm]
   exact hdist
 
-/-- **Proposition (`\label{prop:semiparam-lb}`, `sections/semiparametric-example.tex:86-95`)**:
+/-- **Proposition 4 (`sections/semiparametric-example.tex:86-95`)**:
 for a functional `θ : Measure 𝒳 → ℝ` with influence function `θ_dot : Lp ℝ 2 P`
 (`0 < ∫ x, (θ_dot x) ^ 2 ∂P`) approximated in `Lp ℝ 2 P` by QMD submodel scores in `model`
 satisfying the local quadratic KL bound and local linear functional expansion with slope
@@ -835,7 +835,8 @@ section ParametricModels
 
 /-- Coordinate score operator `(Fin d → ℝ) →L[ℝ] Lp ℝ 2 μ` induced by a score operator on
 `EuclideanSpace ℝ (Fin d)`. -/
-@[expose] noncomputable def paramCoordScoreOp {𝒳 : Type*} [MeasurableSpace 𝒳] {d : ℕ}
+@[expose]
+noncomputable def paramCoordScoreOp {𝒳 : Type*} [MeasurableSpace 𝒳] {d : ℕ}
     {μ : Measure 𝒳} (S : EuclideanSpace ℝ (Fin d) →L[ℝ] Lp ℝ 2 μ) :
     (Fin d → ℝ) →L[ℝ] Lp ℝ 2 μ :=
   S.comp ((EuclideanSpace.equiv (Fin d) ℝ).symm : (Fin d → ℝ) →L[ℝ] EuclideanSpace ℝ (Fin d))
@@ -853,8 +854,9 @@ theorem paramCoordScoreOp_apply {𝒳 : Type*} [MeasurableSpace 𝒳] {d : ℕ} 
     paramCoordScoreOp S w = S ((EuclideanSpace.equiv (Fin d) ℝ).symm w) := rfl
 
 /-- Influence function `∇φ(β)^T I_β⁻¹ ℓ̇_β` of a smooth parametric functional `φ(β)`
-(`\label{example:parametric-models}`, `sections/semiparametric-example.tex:53`). -/
-@[expose] noncomputable def paramInfluence {𝒳 : Type*} [MeasurableSpace 𝒳] {d : ℕ}
+(`Example 5`, `sections/semiparametric-example.tex:53`). -/
+@[expose]
+noncomputable def paramInfluence {𝒳 : Type*} [MeasurableSpace 𝒳] {d : ℕ}
     {P : EuclideanSpace ℝ (Fin d) → Measure 𝒳} {β : EuclideanSpace ℝ (Fin d)}
     (S : EuclideanSpace ℝ (Fin d) →L[ℝ] Lp ℝ 2 (P β)) (grad_φ : Fin d → ℝ) :
     Lp ℝ 2 (P β) :=
@@ -923,7 +925,7 @@ theorem integral_paramInfluence_sq {𝒳 : Type*} [MeasurableSpace 𝒳] {d : �
   rw [← paramInfluence_eq_score_apply] at h1
   exact h1
 
-/-- **Example (`\label{example:parametric-models}`, `sections/semiparametric-example.tex:38-55`)**:
+/-- **Example 5 (`sections/semiparametric-example.tex:38-55`)**:
 for a parametric family `P : EuclideanSpace ℝ (Fin d) → Measure 𝒳` with linear score operator `S`
 at `β`, positive-definite Fisher information `I_β`, and differentiable `φ` at `β` with gradient
 `grad_φ`, `paramInfluence S grad_φ` lies in `semiparametricTangentSpace (Set.range P) (P β)` and
@@ -1084,8 +1086,9 @@ end ParametricModels
 section MEstimators
 
 /-- Asymptotic sandwich covariance `Σ_P = H⁻¹ Cov(∇ℓ(θ(P), X)) H⁻¹` for an M-estimator
-(`\label{example:risk-minimizers}`, `sections/semiparametric-example.tex:190-191`). -/
-@[expose] noncomputable def mEstimatorAsympCov {𝒳 : Type*} [MeasurableSpace 𝒳] {d : ℕ}
+(`Example 6`, `sections/semiparametric-example.tex:190-191`). -/
+@[expose]
+noncomputable def mEstimatorAsympCov {𝒳 : Type*} [MeasurableSpace 𝒳] {d : ℕ}
     {P : Measure 𝒳} (H : Matrix (Fin d) (Fin d) ℝ) (g_ℓ : Fin d → Lp ℝ 2 P) :
     Matrix (Fin d) (Fin d) ℝ :=
   H⁻¹ * (Matrix.of fun i j : Fin d ↦ ⟪g_ℓ i, g_ℓ j⟫_ℝ) * H⁻¹
@@ -1232,7 +1235,7 @@ private lemma hasPathwiseDerivativeAt_comp_fderiv {𝒳 : Type*} [MeasurableSpac
   simp only [smul_eq_mul, map_smul]
   ring
 
-/-- **Example (`\label{example:risk-minimizers}`, `sections/semiparametric-example.tex:58-81`)**:
+/-- **Example 6 (`sections/semiparametric-example.tex:58-81`)**:
 for an M-estimator `θ : Measure 𝒳 → EuclideanSpace ℝ (Fin d)` with pathwise derivative
 `gradientOperator P (semiparametricTangentSpace model P) θ_dot` and differentiable `φ` at `θ P`
 with gradient `grad_φ`, the scalar functional `fun Q ↦ φ (θ Q)` has influence function

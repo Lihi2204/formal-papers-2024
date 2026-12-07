@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alessandro Monteverdi, Elizabeth
    Winstanley, "Some addition theorems for spin-weighted spherical harmonics", arXiv:2410.23201
-   (v1), https://arxiv.org/abs/2410.23201v1. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2410.23201v2. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -28,7 +28,7 @@ import Mathlib.RingTheory.Polynomial.ShiftedLegendre
 Formalizes integer and half-integer spin quantum numbers `SpinHalfInt`, the Wigner small-$d$
 matrices `wignerSmallD`, the Wigner $D$-matrices `wignerDConj`, and the spin-weighted spherical
 harmonics `swsh` (${}_s Y_\ell^m(\theta, \phi)$) following Definition 1 of Monteverdi and
-Winstanley (`arXiv:2410.23201v1`), together with the Rodrigues derivative representation on
+Winstanley (`arXiv:2410.23201v2`), together with the Rodrigues derivative representation on
 $(0, \pi)$, the coincidence evaluation ${}_s Y_\ell^m(0, 0)$, and the spin-0 bridge to
 `SphericalHarmonic.sphericalHarmonic`.
 
@@ -44,7 +44,7 @@ $(0, \pi)$, the coincidence evaluation ${}_s Y_\ell^m(0, 0)$, and the spin-0 bri
 
 ## Source correspondence
 
-* `swsh.tex` (`arXiv:2410.23201v1`, Section III):
+* `swsh.tex` (`arXiv:2410.23201v2`, Section III):
   - `\label{def:swsh}` (Definition 1, eqs. `(3.1)`–`(3.3)`): `SpinHalfInt`, `wignerSmallD`,
     `wignerSmallDRodrigues`, `wignerSmallD_eq_rodrigues`, `wignerDConj`, `swsh`.
   - Remark after `\label{def:swsh}`: `negOnePow_re_eq_zero_of_isHalfInt`.

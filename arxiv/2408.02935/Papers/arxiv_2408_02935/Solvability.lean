@@ -2,9 +2,9 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhihui Liu, "Numerical Ergodicity of
-   Stochastic Allen--Cahn Equation driven by Multiplicative White Noise", arXiv:2408.02935,
-   https://arxiv.org/abs/2408.02935, DOI: https://doi.org/10.4208/cmr.2024-0042. Original paper
-   copyright (c) 2025 the author(s), licensed under CC BY 4.0
+   Stochastic Allen--Cahn Equation driven by Multiplicative White Noise", arXiv:2408.02935v2,
+   https://arxiv.org/abs/2408.02935v2, DOI: https://doi.org/10.4208/cmr.2024-0042. Original paper
+   copyright (c) 2024-2025 Zhihui Liu, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -26,40 +26,39 @@ import Mathlib.Probability.Kernel.Composition.IntegralCompProd
 import TauCeti.MeasureTheory.Integral.Bind
 
 /-!
-# Solvability of the DIEG Scheme and Markov Chain Preliminaries (`arXiv:2408.02935`)
+# Solvability of the DIEG Scheme and Markov Chain Preliminaries (`arXiv:2408.02935v2`)
 
-Formalizes Section 2.2 (Lemma 2.3 `\label{open-dieg}`, eqs. (DIEG), (2.13) `\label{full+}`,
-(2.14) `\label{full-sum}`, (2.16) `\label{hatF+}`, (2.17) `\label{hatF-}`, and (2.18)
-`\label{ball inclusion}`) and Section 2.3 (eqs. (2.19) `\label{markov}` and (2.20)
-`\label{df-erg}`) of Zhihui Liu, *"Numerical Ergodicity of Stochastic Allen--Cahn Equation driven
-by Multiplicative White Noise"* (`arXiv:2408.02935`):
+Formalizes Section 2.2 (Lemma 2.1, eqs. (DIEG), (2.14), (2.15), (2.17), (2.18), and (2.19)) and
+Section 2.3 (eqs. (2.20) and (2.21)) of Zhihui Liu, *"Numerical Ergodicity of Stochastic Allen--Cahn
+Equation driven by Multiplicative White Noise"* (`arXiv:2408.02935v2`):
 
 1. **Strong monotonicity, bijectivity, and open-mapping property of $\hat F$** (Section 2.2,
-   Lemma 2.3 `\label{open-dieg}`):
+   Lemma 2.1):
    - Exact inner product expansion `inner_sub_implicitDriftOp_eq` and strong monotonicity estimate
      `inner_sub_implicitDriftOp_ge` with modulus $C_0 = 1 + \tau(\lambda_1 - K_1) =
      1 - (K_1 - \lambda_1)\tau$.
-   - Lower Lipschitz bound `norm_sub_implicitDriftOp_ge` (eq. (2.17) `\label{hatF-}`).
+   - Lower Lipschitz bound `norm_sub_implicitDriftOp_ge` (eq. (2.18)).
    - Injectivity `injective_implicitDriftOp`, Minty surjectivity `surjective_implicitDriftOp`,
-     and bijectivity `bijective_implicitDriftOp` whenever $(K_1 - \lambda_1)\tau < 1$.
+     and bijectivity `bijective_implicitDriftOp` whenever $(K_1 - \lambda_1)\tau < 1$ (under the
+     necessary continuity guard `Continuous f`).
    - Ball inclusions `ball_subset_image_implicitDriftOp` and
-     `ball_subset_image_div_implicitDriftOp` (eq. (2.18) `\label{ball inclusion}`), open-mapping
+     `ball_subset_image_div_implicitDriftOp` (eq. (2.19)), open-mapping
      theorem `isOpenMap_implicitDriftOp`, and homeomorphism packaging `implicitDriftHomeomorph`.
    - Equivalence of the one-step (DIEG) scheme with $\hat F(X^N_{j+1}) = X^N_j + \eta_j$
-     (eq. (2.16) `\label{hatF+}`), unique pathwise solvability `existsUnique_dieg_step`,
-     equivalence with the one-step mild form `dieg_step_iff_mild_step` (eq. (2.13)
-     `\label{full+}`), and the $j$-step iterated mild sum `dieg_iterated_mild_sum` (eq. (2.14)
-     `\label{full-sum}`).
+     (eq. (2.17)), unique pathwise solvability `existsUnique_dieg_step`, counterexample
+     `lemma2_1_counterexample_discontinuous_drift` showing continuity of $f$ is indispensable,
+     equivalence with the one-step mild form `dieg_step_iff_mild_step` (eq. (2.14)), and the
+     $j$-step iterated mild sum `dieg_iterated_mild_sum` (eq. (2.15)).
 2. **DIEG Markov transition kernel, semigroup, invariant measures, and ergodicity** (Section 2.3):
    - One-step explicit Gaussian distribution `diegStepGaussian` with mean $x$ and covariance
      $\tau [\mathcal{P}_N G(x)][\mathcal{P}_N G(x)]^\top$, and its positive definiteness
      `posDef_smul_galerkinDiffusionCov` under Assumption 2.2.
-   - DIEG Markov transition kernel `diegTransitionKernel` (eq. (2.19) `\label{markov}`), its
+   - DIEG Markov transition kernel `diegTransitionKernel` (eq. (2.20)), its
      `IsMarkovKernel` instance, and the image representation
-     `diegTransitionKernel_apply_measurableSet` (eq. (3.5) `\label{pxa+}`).
+     `diegTransitionKernel_apply_measurableSet` (eq. (3.5)).
    - $n$-step Markov semigroup `diegMarkovSemigroup`, path-law expectation representation via
      `TauCeti.Probability.markovChainLaw`, invariant probability measure characterizations,
-     Cesàro $L^2(\mu)$ ergodic limit `HasCesaroL2ErgodicLimit` (eq. (2.20) `\label{df-erg}`),
+     Cesàro $L^2(\mu)$ ergodic limit `HasCesaroL2ErgodicLimit` (eq. (2.21)),
      `IsErgodicInvariantMeasure`, and `IsUniquelyErgodicKernel` (proving that a unique invariant
      probability measure is automatically ergodic).
 -/
@@ -71,7 +70,7 @@ open scoped ENNReal InnerProductSpace Matrix NNReal Real Topology
 
 namespace Papers.arxiv_2408_02935
 
-/-! ### 1. Section 2.2 — Lemma 2.3: Bijectivity and Openness of $\hat F$ -/
+/-! ### 1. Section 2.2 — Lemma 2.1: Bijectivity and Openness of $\hat F$ -/
 
 /-- Difference expansion for the implicit drift operator $\hat F$:
 $\hat F(x) - \hat F(y) = (x - y) - \tau \Delta_N(x - y) -
@@ -96,7 +95,7 @@ theorem inner_sub_implicitDriftOp_eq (f : ℝ → ℝ) (τ : ℝ) {N : ℕ} (x y
     sobolevDualPairing_apply, real_inner_comm (projNemytskiiDrift f x - projNemytskiiDrift f y)]
   ring
 
-/-- Strong monotonicity of $\hat F$ on $V_N$ (Lemma 2.3 `\label{open-dieg}`, lines 340–345):
+/-- Strong monotonicity of $\hat F$ on $V_N$ (Lemma 2.1, lines 340–345):
 under the one-sided Lipschitz condition (2.5) and $\tau \ge 0$,
 $\langle \hat F(x) - \hat F(y), x - y \rangle \ge (1 + \tau(\lambda_1 - K_1)) \|x - y\|^2$. -/
 theorem inner_sub_implicitDriftOp_ge {f : ℝ → ℝ} (hf : Continuous f) {K₁ : ℝ}
@@ -120,7 +119,7 @@ theorem inner_right_sub_implicitDriftOp_ge {f : ℝ → ℝ} (hf : Continuous f)
   rw [real_inner_comm]
   exact inner_sub_implicitDriftOp_ge hf hmon hτ x y
 
-/-- Lower Lipschitz estimate (2.17) (`\label{hatF-}`, Lemma 2.3 lines 350–356):
+/-- Lower Lipschitz estimate (2.18) (Lemma 2.1 lines 350–356):
 $\|\hat F(x) - \hat F(y)\| \ge (1 + \tau(\lambda_1 - K_1)) \|x - y\|$ for all $x, y \in V_N$. -/
 theorem norm_sub_implicitDriftOp_ge {f : ℝ → ℝ} (hf : Continuous f) {K₁ : ℝ}
     (hmon : HasOneSidedLipschitz f K₁) {τ : ℝ} (hτ : 0 ≤ τ) {N : ℕ}
@@ -152,8 +151,8 @@ theorem injective_implicitDriftOp {f : ℝ → ℝ} (hf : Continuous f) {K₁ : 
   have h0 : ‖x - y‖ ≤ 0 := nonpos_of_mul_nonpos_right hle hstep
   exact sub_eq_zero.mp (norm_le_zero_iff.mp h0)
 
-/-- Surjectivity of $\hat F : V_N \to V_N$ under $(K_1 - \lambda_1)\tau < 1$ (Lemma 2.3
-`\label{open-dieg}`, line 346), proved via Minty's theorem on the continuous monotone operator
+/-- Surjectivity of $\hat F : V_N \to V_N$ under $(K_1 - \lambda_1)\tau < 1$ (Lemma 2.1,
+line 346), proved via Minty's theorem on the continuous monotone operator
 $B(x) = C_0^{-1} \hat F(x) - x$ where $C_0 = 1 + \tau(\lambda_1 - K_1) > 0$. -/
 theorem surjective_implicitDriftOp {f : ℝ → ℝ} (hf : Continuous f) {K₁ : ℝ}
     (hmon : HasOneSidedLipschitz f K₁) {τ : ℝ} (hτ : 0 ≤ τ)
@@ -187,9 +186,9 @@ theorem surjective_implicitDriftOp {f : ℝ → ℝ} (hf : Continuous f) {K₁ :
   have h3 := congrArg (c • ·) h1
   simpa [smul_inv_smul₀ hc.ne'] using h3
 
-/-- **Lemma 2.3 (Part 1: Bijectivity of $\hat F$)** (`\label{open-dieg}`, lines 331–346):
-under the one-sided Lipschitz condition (2.5) with
-$(K_1 - \lambda_1)\tau < 1$ (equivalently $1 + \tau(\lambda_1 - K_1) > 0$) and $\tau \ge 0$,
+/-- **Lemma 2.1 (Part 1: Bijectivity of $\hat F$)** (lines 331–346):
+under the one-sided Lipschitz condition (2.5), continuity of $f$,
+$(K_1 - \lambda_1)\tau < 1$ (equivalently $1 + \tau(\lambda_1 - K_1) > 0$), and $\tau \ge 0$,
 the implicit operator $\hat F : V_N \to V_N$ is bijective. -/
 theorem bijective_implicitDriftOp {f : ℝ → ℝ} (hf : Continuous f) {K₁ : ℝ}
     (hmon : HasOneSidedLipschitz f K₁) {τ : ℝ} (hτ : 0 ≤ τ)
@@ -198,8 +197,8 @@ theorem bijective_implicitDriftOp {f : ℝ → ℝ} (hf : Continuous f) {K₁ : 
   ⟨injective_implicitDriftOp hf hmon hτ hstep N,
     surjective_implicitDriftOp hf hmon hτ hstep N⟩
 
-/-- Multiplicative form of the open ball inclusion (2.18) (`\label{ball inclusion}`,
-lines 358–360): for every $x \in V_N$ and $r \in \mathbb{R}$,
+/-- Multiplicative form of the open ball inclusion (2.19) (lines 358–360): for every $x \in V_N$
+and $r \in \mathbb{R}$,
 $B(\hat F(x), (1 + \tau(\lambda_1 - K_1)) r) \subseteq \hat F(B(x, r))$. -/
 theorem ball_subset_image_implicitDriftOp {f : ℝ → ℝ} (hf : Continuous f) {K₁ : ℝ}
     (hmon : HasOneSidedLipschitz f K₁) {τ : ℝ} (hτ : 0 ≤ τ)
@@ -213,7 +212,7 @@ theorem ball_subset_image_implicitDriftOp {f : ℝ → ℝ} (hf : Continuous f) 
   have hle := norm_sub_implicitDriftOp_ge hf hmon hτ x' x
   exact lt_of_mul_lt_mul_left (hle.trans_lt hy) hstep.le
 
-/-- Quotient form of the open ball inclusion (2.18) (`\label{ball inclusion}`, lines 358–360):
+/-- Quotient form of the open ball inclusion (2.19) (lines 358–360):
 $B(\hat F(x), r) \subseteq \hat F(B(x, r / C_0))$ where $C_0 = 1 + \tau(\lambda_1 - K_1) > 0$. -/
 theorem ball_subset_image_div_implicitDriftOp {f : ℝ → ℝ} (hf : Continuous f) {K₁ : ℝ}
     (hmon : HasOneSidedLipschitz f K₁) {τ : ℝ} (hτ : 0 ≤ τ)
@@ -225,9 +224,9 @@ theorem ball_subset_image_div_implicitDriftOp {f : ℝ → ℝ} (hf : Continuous
   conv_lhs => rw [hr]
   exact ball_subset_image_implicitDriftOp hf hmon hτ hstep x (r / (1 + τ * (lambdaOne - K₁)))
 
-/-- **Lemma 2.3 (Part 2: Open-mapping property of $\hat F$)** (`\label{open-dieg}`,
-lines 333, 348–364): under condition (2.5) with $(K_1 - \lambda_1)\tau < 1$
-and $\tau \ge 0$, $\hat F : V_N \to V_N$ is an open map. -/
+/-- **Lemma 2.1 (Part 2: Open-mapping property of $\hat F$)** (lines 333, 348–364): under condition
+(2.5), continuity of $f$, $(K_1 - \lambda_1)\tau < 1$, and $\tau \ge 0$, $\hat F : V_N \to V_N$ is
+an open map. -/
 theorem isOpenMap_implicitDriftOp {f : ℝ → ℝ} (hf : Continuous f) {K₁ : ℝ}
     (hmon : HasOneSidedLipschitz f K₁) {τ : ℝ} (hτ : 0 ≤ τ)
     (hstep : 0 < 1 + τ * (lambdaOne - K₁)) (N : ℕ) :
@@ -240,8 +239,7 @@ theorem isOpenMap_implicitDriftOp {f : ℝ → ℝ} (hf : Continuous f) {K₁ : 
   exact (ball_subset_image_implicitDriftOp hf hmon hτ hstep x r).trans (Set.image_mono hball)
 
 /-- The implicit drift operator $\hat F : V_N \to V_N$ packaged as a homeomorphism
-`GalerkinSpace N ≃ₜ GalerkinSpace N` under $(K_1 - \lambda_1)\tau < 1$ (Lemma 2.3
-`\label{open-dieg}`). -/
+`GalerkinSpace N ≃ₜ GalerkinSpace N` under $(K_1 - \lambda_1)\tau < 1$ (Lemma 2.1). -/
 noncomputable def implicitDriftHomeomorph {f : ℝ → ℝ} (hf : Continuous f) {K₁ : ℝ}
     (hmon : HasOneSidedLipschitz f K₁) {τ : ℝ} (hτ : 0 ≤ τ)
     (hstep : 0 < 1 + τ * (lambdaOne - K₁)) (N : ℕ) :
@@ -318,10 +316,10 @@ theorem lipschitzWith_implicitDriftHomeomorph_symm {f : ℝ → ℝ} (hf : Conti
   rw [Real.coe_toNNReal _ (inv_nonneg.mpr hstep.le), dist_eq_norm, dist_eq_norm]
   exact norm_sub_implicitDriftHomeomorph_symm_le hf hmon hτ hstep y₁ y₂
 
-/-! ### 2. Pathwise Solvability of (DIEG), Mild Form (2.13), and Iterated Sum (2.14) -/
+/-! ### 2. Pathwise Solvability of (DIEG), Mild Form (2.14), and Iterated Sum (2.15) -/
 
-/-- Equivalence between the one-step (DIEG) equation (`\label{die-g}`, line 298) and the implicit
-operator equation $\hat F(X^N_{j+1}) = X^N_j + \eta_j$ (2.16). -/
+/-- Equivalence between the one-step (DIEG) equation (line 298) and the implicit
+operator equation $\hat F(X^N_{j+1}) = X^N_j + \eta_j$ (2.17). -/
 theorem dieg_step_iff_implicitDriftOp_eq (f : ℝ → ℝ) (τ : ℝ) {N : ℕ}
     (x y η : GalerkinSpace N) :
     y = x + τ • galerkinLaplacian y + τ • projNemytskiiDrift f y + η ↔
@@ -344,10 +342,9 @@ theorem existsUnique_implicitDriftOp_eq {f : ℝ → ℝ} (hf : Continuous f) {K
     ∃! y : GalerkinSpace N, implicitDriftOp f τ y = z :=
   (bijective_implicitDriftOp hf hmon hτ hstep N).existsUnique z
 
-/-- **Unique pathwise solvability of the (DIEG) scheme** (Lemma 2.3 `\label{open-dieg}`,
-line 332): for every current state $x = X^N_j \in V_N$ and noise increment
-$\eta = \mathcal{P}_N G(X^N_j) \delta_j W \in V_N$, there exists a unique next state
-$y = X^N_{j+1} \in V_N$ solving
+/-- **Unique pathwise solvability of the (DIEG) scheme** (Lemma 2.1, line 332): for every current
+state $x = X^N_j \in V_N$ and noise increment $\eta = \mathcal{P}_N G(X^N_j) \delta_j W \in V_N$,
+there exists a unique next state $y = X^N_{j+1} \in V_N$ solving
 $y = x + \tau \Delta_N y + \tau \mathcal{P}_N F(y) + \eta$. -/
 theorem existsUnique_dieg_step {f : ℝ → ℝ} (hf : Continuous f) {K₁ : ℝ}
     (hmon : HasOneSidedLipschitz f K₁) {τ : ℝ} (hτ : 0 ≤ τ)
@@ -357,8 +354,167 @@ theorem existsUnique_dieg_step {f : ℝ → ℝ} (hf : Continuous f) {K₁ : ℝ
   simp_rw [dieg_step_iff_implicitDriftOp_eq]
   exact existsUnique_implicitDriftOp_eq hf hmon hτ hstep (x + η)
 
-/-- Equivalence of the implicit step $\hat F(y) = x + \xi$ (2.16) with the
-one-step mild resolvent formulation (2.13) (`\label{full+}`, lines 306–312):
+/-- Counterexample showing that continuity of $f$ is strictly necessary in Lemma 2.1
+(`24.12.2.tex:331-334`) and Assumption 2.1 (`24.12.2.tex:232-241`): the bounded monotone drift
+$f(\xi) = -\mathrm{sgn}(\xi)$ satisfies the one-sided Lipschitz condition (2.5) with
+$K_1 = 0$, the coercivity condition (2.6) with $K_2 = K_3 = 0$, the polynomial growth condition
+(2.7) with $K_4 = 0, K_5 = 1, q = 1$, and $(K_1 - \lambda_1)\tau < 1$ for $\tau = 1 / 2$, yet for
+$N = 1$ the implicit operator $\hat F$ is neither surjective nor an open map, and the DIEG step
+equation has no solution for small nonzero right-hand sides. -/
+theorem lemma2_1_counterexample_discontinuous_drift :
+    ∃ f : ℝ → ℝ,
+      HasOneSidedLipschitz f 0 ∧
+      HasDriftCoercivity f 0 0 ∧
+      HasPolynomialGrowth f 0 1 1 ∧
+      (0 : ℝ) < (1 / 2 : ℝ) ∧
+      0 < 1 + (1 / 2 : ℝ) * (lambdaOne - 0) ∧
+      ¬ Function.Surjective (implicitDriftOp f (1 / 2 : ℝ) (N := 1)) ∧
+      ¬ IsOpenMap (implicitDriftOp f (1 / 2 : ℝ) (N := 1)) ∧
+      ∃ z : GalerkinSpace 1, ¬ ∃ y : GalerkinSpace 1,
+        y = 0 + (1 / 2 : ℝ) • galerkinLaplacian y +
+          (1 / 2 : ℝ) • projNemytskiiDrift f y + z := by
+  let f : ℝ → ℝ := fun ξ ↦ if 0 < ξ then -1 else if ξ < 0 then 1 else 0
+  have hmon : HasOneSidedLipschitz f 0 := by
+    rw [hasOneSidedLipschitz_iff]
+    intro ξ η
+    simp only [f, zero_mul]
+    split_ifs <;> nlinarith
+  have hcoe : HasDriftCoercivity f 0 0 := by
+    rw [hasDriftCoercivity_iff]
+    intro ξ
+    simp only [f, zero_mul, zero_add]
+    split_ifs <;> nlinarith
+  have hgro : HasPolynomialGrowth f 0 1 1 := by
+    rw [hasPolynomialGrowth_iff]
+    refine ⟨le_rfl, fun ξ ↦ ?_⟩
+    simp only [f, zero_mul, zero_add]
+    split_ifs <;> norm_num
+  have hτ : (0 : ℝ) < (1 / 2 : ℝ) := by norm_num
+  have hstep : 0 < 1 + (1 / 2 : ℝ) * (lambdaOne - 0) := by linarith [lambdaOne_pos]
+  let I₀ : ℝ := ∫ ξ in (0 : ℝ)..1, dirichletEigenfun 0 ξ
+  have hI₀_pos : 0 < I₀ := by
+    refine intervalIntegral.integral_pos zero_lt_one
+      (continuous_dirichletEigenfun 0).continuousOn (fun ξ hξ ↦ ?_) ⟨1 / 2, ?_, ?_⟩
+    · rw [dirichletEigenfun_def]
+      simp only [Nat.cast_zero, zero_add, one_mul]
+      refine mul_nonneg (Real.sqrt_nonneg _) (Real.sin_nonneg_of_nonneg_of_le_pi ?_ ?_)
+      · nlinarith [Real.pi_pos, hξ.1]
+      · nlinarith [Real.pi_pos, hξ.2]
+    · constructor <;> norm_num
+    · rw [dirichletEigenfun_def]
+      have harg : ((0 : ℕ) + 1 : ℝ) * Real.pi * (1 / 2) = Real.pi / 2 := by ring
+      rw [harg, Real.sin_pi_div_two, mul_one]
+      positivity
+  have h_eigen_pos : ∀ ξ ∈ Set.Ioo (0 : ℝ) 1, 0 < dirichletEigenfun 0 ξ := by
+    intro ξ hξ
+    rw [dirichletEigenfun_def]
+    simp only [Nat.cast_zero, zero_add, one_mul]
+    refine mul_pos (by positivity) (Real.sin_pos_of_pos_of_lt_pi ?_ ?_)
+    · nlinarith [Real.pi_pos, hξ.1]
+    · nlinarith [Real.pi_pos, hξ.2]
+  have h_gap : ∀ y : GalerkinSpace 1,
+      implicitDriftOp f (1 / 2 : ℝ) y 0 = 0 ∨
+      (1 / 2 : ℝ) * I₀ < |implicitDriftOp f (1 / 2 : ℝ) y 0| := by
+    intro y
+    have hgal : ∀ ξ, galerkinFun y ξ = y 0 * dirichletEigenfun 0 ξ := fun ξ ↦ by
+      simp [galerkinFun_def]
+    rcases lt_trichotomy (y 0) 0 with hy_neg | hy_zero | hy_pos
+    · right
+      have hproj : projNemytskiiDrift f y 0 = I₀ := by
+        rw [projNemytskiiDrift_apply]
+        refine intervalIntegral.integral_congr fun ξ hξ ↦ ?_
+        rw [Set.uIcc_of_le zero_le_one] at hξ
+        dsimp only
+        rw [hgal ξ]
+        rcases eq_or_lt_of_le hξ.1 with rfl | hξ0
+        · simp [f]
+        rcases eq_or_lt_of_le hξ.2 with rfl | hξ1
+        · simp [f]
+        have he := h_eigen_pos ξ ⟨hξ0, hξ1⟩
+        have hprod : y 0 * dirichletEigenfun 0 ξ < 0 := mul_neg_of_neg_of_pos hy_neg he
+        simp [f, hprod.not_gt, hprod]
+      simp only [implicitDriftOp_apply, hproj, Fin.val_zero, dirichletEigenvalue_zero]
+      have hval : (1 + (1 / 2 : ℝ) * lambdaOne) * y 0 - (1 / 2 : ℝ) * I₀ <
+          -((1 / 2 : ℝ) * I₀) := by
+        nlinarith [lambdaOne_pos]
+      have hneg : (1 + (1 / 2 : ℝ) * lambdaOne) * y 0 - (1 / 2 : ℝ) * I₀ < 0 := by linarith
+      rw [abs_of_neg hneg]
+      linarith
+    · left
+      simp only [implicitDriftOp_apply, hy_zero, mul_zero, zero_sub, projNemytskiiDrift_apply,
+        Fin.val_zero]
+      have hzero_int : ∫ ξ in (0 : ℝ)..1,
+          f (galerkinFun y ξ) * dirichletEigenfun 0 ξ = 0 := by
+        have hcongr : EqOn (fun ξ ↦ f (galerkinFun y ξ) * dirichletEigenfun 0 ξ) (fun _ ↦ 0)
+            (Set.uIcc 0 1) := fun ξ _ ↦ by
+          dsimp only
+          rw [hgal ξ, hy_zero, zero_mul]
+          simp [f]
+        rw [intervalIntegral.integral_congr hcongr, intervalIntegral.integral_zero]
+      rw [hzero_int, mul_zero, neg_zero]
+    · right
+      have hproj : projNemytskiiDrift f y 0 = -I₀ := by
+        rw [projNemytskiiDrift_apply, ← intervalIntegral.integral_neg]
+        refine intervalIntegral.integral_congr fun ξ hξ ↦ ?_
+        rw [Set.uIcc_of_le zero_le_one] at hξ
+        dsimp only
+        rw [hgal ξ]
+        rcases eq_or_lt_of_le hξ.1 with rfl | hξ0
+        · simp [f]
+        rcases eq_or_lt_of_le hξ.2 with rfl | hξ1
+        · simp [f]
+        have he := h_eigen_pos ξ ⟨hξ0, hξ1⟩
+        have hprod : 0 < y 0 * dirichletEigenfun 0 ξ := mul_pos hy_pos he
+        simp [f, hprod]
+      simp only [implicitDriftOp_apply, hproj, Fin.val_zero, dirichletEigenvalue_zero]
+      have hval : (1 / 2 : ℝ) * I₀ <
+          (1 + (1 / 2 : ℝ) * lambdaOne) * y 0 - (1 / 2 : ℝ) * (-I₀) := by
+        nlinarith [lambdaOne_pos]
+      have hpos : 0 < (1 + (1 / 2 : ℝ) * lambdaOne) * y 0 - (1 / 2 : ℝ) * (-I₀) := by linarith
+      rw [abs_of_pos hpos]
+      exact hval
+  have h_not_mem : ∀ c : ℝ, 0 < c → c ≤ (1 / 2 : ℝ) * I₀ →
+      (WithLp.toLp 2 (fun _ : Fin 1 ↦ c) : GalerkinSpace 1) ∉
+        Set.range (implicitDriftOp f (1 / 2 : ℝ) (N := 1)) := by
+    intro c hc0 hc_le ⟨y, hy⟩
+    have hy0 := congrArg (fun v : GalerkinSpace 1 ↦ v 0) hy
+    change implicitDriftOp f (1 / 2 : ℝ) y 0 = c at hy0
+    rcases h_gap y with h0 | hgt
+    · linarith
+    · rw [hy0, abs_of_pos hc0] at hgt
+      linarith
+  let z : GalerkinSpace 1 := WithLp.toLp 2 fun _ : Fin 1 ↦ (1 / 4 : ℝ) * I₀
+  have hz_not : z ∉ Set.range (implicitDriftOp f (1 / 2 : ℝ) (N := 1)) :=
+    h_not_mem ((1 / 4 : ℝ) * I₀) (by linarith) (by linarith)
+  refine ⟨f, hmon, hcoe, hgro, hτ, hstep, ?_, ?_, z, ?_⟩
+  · intro hsurj
+    exact hz_not (hsurj z)
+  · intro hopen
+    have h0_mem : (0 : GalerkinSpace 1) ∈ implicitDriftOp f (1 / 2 : ℝ) (N := 1) '' Set.univ := by
+      refine ⟨0, Set.mem_univ _, ?_⟩
+      ext k
+      rw [Fin.eq_zero k, implicitDriftOp_apply, projNemytskiiDrift_apply]
+      simp [galerkinFun_zero, f]
+    obtain ⟨r, hr, hball⟩ := Metric.isOpen_iff.mp (hopen Set.univ isOpen_univ) 0 h0_mem
+    let c : ℝ := min (r / 2) ((1 / 4 : ℝ) * I₀)
+    have hc_pos : 0 < c := lt_min (by linarith) (by linarith)
+    have hc_lt_r : c < r := lt_of_le_of_lt (min_le_left _ _) (by linarith)
+    have hc_le_I : c ≤ (1 / 2 : ℝ) * I₀ := (min_le_right _ _).trans (by linarith)
+    let w : GalerkinSpace 1 := WithLp.toLp 2 fun _ : Fin 1 ↦ c
+    have hw_ball : w ∈ Metric.ball (0 : GalerkinSpace 1) r := by
+      rw [Metric.mem_ball, dist_zero_right]
+      have hnorm : ‖w‖ = c := by
+        rw [EuclideanSpace.norm_eq]
+        simp [w, Real.sqrt_sq hc_pos.le]
+      rwa [hnorm]
+    obtain ⟨y, -, hy⟩ := hball hw_ball
+    exact h_not_mem c hc_pos hc_le_I ⟨y, hy⟩
+  · rintro ⟨y, hy⟩
+    rw [dieg_step_iff_implicitDriftOp_eq, zero_add] at hy
+    exact hz_not ⟨y, hy⟩
+
+/-- Equivalence of the implicit step $\hat F(y) = x + \xi$ (2.17) with the
+one-step mild resolvent formulation (2.14) (lines 306–312):
 $y = S_{N,\tau} x + \tau S_{N,\tau} \mathcal{P}_N F(y) + S_{N,\tau} \xi$. -/
 theorem dieg_step_iff_mild_step (f : ℝ → ℝ) {τ : ℝ} (hτ : 0 ≤ τ) {N : ℕ}
     (x y ξ : GalerkinSpace N) :
@@ -399,8 +555,8 @@ private theorem diegSemigroup_sum {ι : Type*} (τ : ℝ) {N : ℕ} (s : Finset 
   | @insert a s ha ih =>
     rw [Finset.sum_insert ha, diegSemigroup_add, ih, Finset.sum_insert ha]
 
-/-- **Iterated mild sum representation of (DIEG)** (2.14) (`\label{full-sum}`, lines 314–319):
-if $(X_m)_{m \in \mathbb{N}}$ satisfies the one-step mild DIEG recursion (2.13)
+/-- **Iterated mild sum representation of (DIEG)** (2.15) (lines 314–319):
+if $(X_m)_{m \in \mathbb{N}}$ satisfies the one-step mild DIEG recursion (2.14)
 with noise increments $(\xi_m)_{m \in \mathbb{N}}$, then for every $j \in \mathbb{N}$,
 $$X_j = S_{N,\tau}^j X_0 + \tau \sum_{k=0}^{j-1} S_{N,\tau}^{j-k} \mathcal{P}_N F(X_{k+1}) +
 \sum_{k=0}^{j-1} S_{N,\tau}^{j-k} \xi_k.$$ -/
@@ -452,14 +608,14 @@ theorem posSemidef_smul_galerkinDiffusionCov {g : ℝ → ℝ} (hg : Continuous 
 
 /-- Positive definiteness of the scaled Galerkin diffusion covariance matrix
 $\tau [\mathcal{P}_N G(x)][\mathcal{P}_N G(x)]^\top$ for $\tau > 0$ under Assumption 2.2
-(`\label{ap-g}`, Proposition 3.3 lines 570–581). -/
+(Proposition 3.2 lines 570–581). -/
 theorem posDef_smul_galerkinDiffusionCov {g : ℝ → ℝ} {K₆ : ℝ} (hg : DiffusionAssumption g K₆)
     {τ : ℝ} (hτ : 0 < τ) {N : ℕ} (x : GalerkinSpace N) :
     (τ • galerkinDiffusionCov g x).PosDef :=
   (posDef_galerkinDiffusionCov hg x).smul hτ
 
 /-- The Gaussian distribution $\mathcal{N}(x, \tau [\mathcal{P}_N G(x)][\mathcal{P}_N G(x)]^\top)$
-on $V_N$ of the explicit right-hand side $x + \mathcal{P}_N G(x) \delta_0 W$ in (2.16) and (3.5). -/
+on $V_N$ of the explicit right-hand side $x + \mathcal{P}_N G(x) \delta_0 W$ in (2.17) and (3.5). -/
 noncomputable def diegStepGaussian (g : ℝ → ℝ) (τ : ℝ) {N : ℕ} (x : GalerkinSpace N) :
     Measure (GalerkinSpace N) :=
   ProbabilityTheory.multivariateGaussian x (τ • galerkinDiffusionCov g x)
@@ -468,7 +624,7 @@ theorem diegStepGaussian_def (g : ℝ → ℝ) (τ : ℝ) {N : ℕ} (x : Galerki
     diegStepGaussian g τ x =
       ProbabilityTheory.multivariateGaussian x (τ • galerkinDiffusionCov g x) := by rfl
 
-instance instIsProbabilityMeasureDiegStepGaussian (g : ℝ → ℝ) (τ : ℝ) {N : ℕ}
+scoped instance instIsProbabilityMeasureDiegStepGaussian (g : ℝ → ℝ) (τ : ℝ) {N : ℕ}
     (x : GalerkinSpace N) :
     IsProbabilityMeasure (diegStepGaussian g τ x) := by
   rw [diegStepGaussian_def]
@@ -482,7 +638,7 @@ theorem measurable_diegStepGaussian {g : ℝ → ℝ} (hg : Continuous g) (τ : 
   exact ProbabilityTheory.measurable_multivariateGaussian.comp hpair
 
 /-- The Markov transition kernel $P : V_N \times \mathcal{B}(V_N) \to [0, 1]$ of the DIEG Markov
-chain $\{X_n^N : n \in \mathbb{N}\}$ defined in (2.19):
+chain $\{X_n^N : n \in \mathbb{N}\}$ defined in (2.20):
 $P(x, A) = \mathbb{P}(X_{n+1}^N \in A \mid X_n^N = x)$, obtained by pushing forward the Gaussian
 law `diegStepGaussian g τ x` of $x + \mathcal{P}_N G(x)\delta_n W$ along $\hat F^{-1}$. -/
 noncomputable def diegTransitionKernel {f : ℝ → ℝ} (hf : Continuous f) (g : ℝ → ℝ)
@@ -503,7 +659,7 @@ theorem diegTransitionKernel_apply {f : ℝ → ℝ} (hf : Continuous f) (g : �
     diegTransitionKernel hf g hg hmon hτ hstep N x =
       (diegStepGaussian g τ x).map (implicitDriftHomeomorph hf hmon hτ hstep N).symm := by rfl
 
-instance instIsMarkovKernelDiegTransitionKernel {f : ℝ → ℝ} (hf : Continuous f) (g : ℝ → ℝ)
+scoped instance instIsMarkovKernelDiegTransitionKernel {f : ℝ → ℝ} (hf : Continuous f) (g : ℝ → ℝ)
     (hg : Continuous g) {K₁ : ℝ} (hmon : HasOneSidedLipschitz f K₁) {τ : ℝ} (hτ : 0 ≤ τ)
     (hstep : 0 < 1 + τ * (lambdaOne - K₁)) (N : ℕ) :
     IsMarkovKernel (diegTransitionKernel hf g hg hmon hτ hstep N) :=
@@ -513,7 +669,7 @@ instance instIsMarkovKernelDiegTransitionKernel {f : ℝ → ℝ} (hf : Continuo
         MeasurableSet.univ,
       Set.preimage_univ, measure_univ]⟩⟩
 
-/-- Transition probability formula (3.5) (`\label{pxa+}`, Proposition 3.3 lines 562–566):
+/-- Transition probability formula (3.5) (Proposition 3.2 lines 562–566):
 for any measurable set $A \in \mathcal{B}(V_N)$,
 $P(x, A) = \mu_{x, \tau [\mathcal{P}_N G(x)][\mathcal{P}_N G(x)]^\top}(\hat F(A))$. -/
 theorem diegTransitionKernel_apply_measurableSet {f : ℝ → ℝ} (hf : Continuous f) (g : ℝ → ℝ)
@@ -643,8 +799,7 @@ structure IsInvariantProbMeasure {α : Type*} [MeasurableSpace α]
   invariant : κ.Invariant μ
 
 /-- The $m$-step Cesàro average $\frac{1}{m} \sum_{n=0}^{m-1} (P_n \varphi)(x)$ of an observable
-$\varphi : \alpha \to \mathbb{R}$ under a transition kernel $\kappa$ (eq. (2.20)
-`\label{df-erg}`). -/
+$\varphi : \alpha \to \mathbb{R}$ under a transition kernel $\kappa$ (eq. (2.21)). -/
 noncomputable def kernelCesaroAvg {α : Type*} [MeasurableSpace α]
     (κ : Kernel α α) (m : ℕ) (φ : α → ℝ) (x : α) : ℝ :=
   (m : ℝ)⁻¹ * ∑ n ∈ Finset.range m, ∫ y, φ y ∂((κ ^ n) x)
@@ -654,7 +809,7 @@ theorem kernelCesaroAvg_def {α : Type*} [MeasurableSpace α]
     kernelCesaroAvg κ m φ x =
       (m : ℝ)⁻¹ * ∑ n ∈ Finset.range m, ∫ y, φ y ∂((κ ^ n) x) := by rfl
 
-/-- Equation (2.20): the Cesàro time averages
+/-- Equation (2.21): the Cesàro time averages
 $\frac{1}{m} \sum_{n=0}^{m-1} P_n \varphi$ converge to $\mu(\varphi) = \int \varphi\,\mathrm{d}\mu$
 in $L^2(\mu)$ as $m \to \infty$ for every $\varphi \in L^2(\mu)$. -/
 def HasCesaroL2ErgodicLimit {α : Type*} [MeasurableSpace α]
@@ -722,7 +877,7 @@ theorem IsUniquelyErgodicKernel.isErgodicInvariantMeasure {α : Type*} [Measurab
       exact ENNReal.inv_mul_cancel hμA hA_top
     exact heval.symm.trans hνA
 
-/-! ### 4. Ergodicity and Cesàro $L^2(\mu)$ Convergence (eq. (2.20) `\label{df-erg}`) -/
+/-! ### 4. Ergodicity and Cesàro $L^2(\mu)$ Convergence (eq. (2.21)) -/
 
 private lemma ae_of_ae_invariant_pow {α : Type*} [MeasurableSpace α]
     {κ : Kernel α α} {μ : Measure α} (hinv : κ.Invariant μ) (n : ℕ)
@@ -1088,8 +1243,8 @@ private lemma eq_const_ae_of_eqLocus_kernelMarkovOp {α : Type*} [MeasurableSpac
     exact measure_mono_null hsub hunion0
   exact ae_iff.mpr h_null
 
-/-- **Ergodicity implies $L^2(\mu)$ Cesàro convergence** (Section 2.3, eq. (2.20)
-`\label{df-erg}`): if $\mu$ is an ergodic invariant probability measure for a Markov transition
+/-- **Ergodicity implies $L^2(\mu)$ Cesàro convergence** (Section 2.3, eq. (2.21)):
+if $\mu$ is an ergodic invariant probability measure for a Markov transition
 kernel $\kappa$, then for every $\varphi \in L^2(\mu)$, the Cesàro time averages
 $\frac{1}{m}\sum_{n=0}^{m-1} P_n\varphi$ converge to $\int \varphi\,\mathrm{d}\mu$ in $L^2(\mu)$
 as $m \to \infty$. -/
@@ -1201,8 +1356,7 @@ theorem IsErgodicInvariantMeasure.hasCesaroL2ErgodicLimit {α : Type*} [Measurab
     (kernelCesaroAvg κ m φ x - mφ) ^ 2
   rw [hx, sq]
 
-/-- **Unique ergodicity implies $L^2(\mu)$ Cesàro convergence** (Section 2.3, eq. (2.20)
-`\label{df-erg}`). -/
+/-- **Unique ergodicity implies $L^2(\mu)$ Cesàro convergence** (Section 2.3, eq. (2.21)). -/
 theorem IsUniquelyErgodicKernel.hasCesaroL2ErgodicLimit {α : Type*} [MeasurableSpace α]
     {κ : Kernel α α} [IsMarkovKernel κ] (huniq : IsUniquelyErgodicKernel κ)
     {μ : Measure α} (hμ : IsInvariantProbMeasure κ μ) :
@@ -1210,7 +1364,7 @@ theorem IsUniquelyErgodicKernel.hasCesaroL2ErgodicLimit {α : Type*} [Measurable
   (huniq.isErgodicInvariantMeasure hμ).hasCesaroL2ErgodicLimit
 
 /-- Equivalence between `IsErgodicInvariantMeasure` and the $L^2(\mu)$ Cesàro ergodic limit
-definition (eq. (2.20) `\label{df-erg}`) for any invariant probability measure $\mu$ of a Markov
+definition (eq. (2.21)) for any invariant probability measure $\mu$ of a Markov
 kernel $\kappa$. -/
 theorem isErgodicInvariantMeasure_iff_hasCesaroL2ErgodicLimit {α : Type*} [MeasurableSpace α]
     {κ : Kernel α α} [IsMarkovKernel κ] {μ : Measure α}

@@ -17,8 +17,8 @@ import TauCeti.MeasureTheory.VectorMeasure.Uniqueness
 # Local Recovery on Almost All Cubes and Countable Good Cube Collections
 
 This module formalizes Section 9.1, Equation (9.5) and Lemmas 9.2 and 9.3
-(`\label{eq:flux_hyperplane_equality}`, `\label{lem:local_cube_recovery}`, and
-`\label{lem:good_cube_collection}`, lines 3820–3939) of Gui-Qiang G. Chen, Christopher Irving, and
+(and
+lines 3820–3939) of Gui-Qiang G. Chen, Christopher Irving, and
 Monica Torres, *Extended Divergence-Measure Fields, the Gauss-Green Formula and Cauchy Fluxes*
 (`arXiv:2410.09214v1`), under standard Lean axioms.
 
@@ -28,12 +28,12 @@ Monica Torres, *Extended Divergence-Measure Fields, the Gauss-Green Formula and 
   `domScale`, `variation_constructedFluxField_le_domScale`,
   `isCauchyFlux_normalTrace_constructedFluxField`,
   `existsUnique_hasNormalTraceMeasure_constructedFluxField`, `exteriorNormalTraceMeasure`.
-- **Equation (9.5) (`\label{eq:flux_hyperplane_equality}`, lines 3838–3843)**:
+- **Equation (9.5) (lines 3838–3843)**:
   `ae_extendedCauchyFluxMeasure_eq_of_constructedFluxCoordMeasure_eq`,
   `ae_extendedCauchyFluxMeasure_constructedFluxField_eq`.
-- **Lemma 9.2 (`\label{lem:local_cube_recovery}`, `\label{eq:cube_localrecovery}`, lines
+- **Lemma 9.2 (lines
   3822–3863)**: `ae_translate_local_cube_recovery`.
-- **Lemma 9.3 (`\label{lem:good_cube_collection}`, items (i)–(vi), lines 3870–3939)**:
+- **Lemma 9.3 (items (i)–(vi), lines 3870–3939)**:
   `IsGoodCubeShift`, `ae_isGoodCubeShift`, `exists_isGoodCubeShift`, `goodCubeCollection`,
   `countable_goodCubeCollection`, `isGoodCubeShift_cube_props`, `inter_mem_goodCubeCollection`,
   `open_eq_biUnion_goodCubeCollection`, `exists_good_cube_collection`.
@@ -322,7 +322,7 @@ theorem ae_extendedCauchyFluxMeasure_eq_of_constructedFluxCoordMeasure_eq {Ω : 
   rwa [hyperplaneFluxSliceMeasure_def, hyperplaneFluxSliceMeasure_def,
     ite_eq_right htK1, ite_eq_right htK2] at hτ_eq
 
-/-- **Equation (9.5) (`\label{eq:flux_hyperplane_equality}`, `main.tex` lines 3838–3843)**:
+/-- **Equation (9.5) (`main.tex` lines 3838–3843)**:
 for a.e. $t \in \mathbb{R}$, the hyperplane slice measure of `normalTraceCauchyFlux` of the
 constructed field $\mathbf{F}$ coincides with $\mathcal{F}_{H_{j,+}^t}$. -/
 theorem ae_extendedCauchyFluxMeasure_constructedFluxField_eq {Ω : Set (Euc (Fin n))} {σ : SignM n}
@@ -357,7 +357,7 @@ theorem ae_extendedCauchyFluxMeasure_constructedFluxField_eq {Ω : Set (Euc (Fin
     rw [h1, ← h2, coordSignedMeasure_constructedFluxField]
   exact ae_extendedCauchyFluxMeasure_eq_of_constructedFluxCoordMeasure_eq hℱ_F hℱ j hcoord_same
 
-/-- **Lemma 9.2 (`\label{lem:local_cube_recovery}`, `\label{eq:cube_localrecovery}`, `main.tex`
+/-- **Lemma 9.2 (`main.tex`
 lines 3822–3863)**: for any cube $Q(a,b)$ and $\mathcal{L}^n$-a.e. $x \in \mathbb{R}^n$, if
 $Q_x = x + Q(a,b) \Subset \Omega$, then
 $\mathcal{F}_{Q_x} = (\mathbf{F} \cdot \nu)_{\partial Q_x} =
@@ -536,8 +536,8 @@ theorem exists_isGoodCubeShift {Ω : Set (Euc (Fin n))} {σ : SignM n} {μ : Mea
     ∃ x₀ : Euc (Fin n), IsGoodCubeShift Ω σ μ ℱ x₀ :=
   (ae_isGoodCubeShift hℱ).exists
 
-/-- **Good cube collection $\mathcal{Q}_\Omega(x_0)$** (`\label{lem:good_cube_collection}`,
-Equation (9.10), `main.tex` lines 3932–3935): all compactly contained shifted rational open cubes
+/-- **Good cube collection $\mathcal{Q}_\Omega(x_0)$** (Equation (9.10), `main.tex` lines
+3932–3935): all compactly contained shifted rational open cubes
 $x_0 + Q(q_1, q_2) \Subset \Omega$ with $q_{1,i} < q_{2,i}$. -/
 def goodCubeCollection (Ω : Set (Euc (Fin n))) (x₀ : Euc (Fin n)) : Set (Set (Euc (Fin n))) :=
   {Q | ∃ (q₁ q₂ : Fin n → ℚ), (∀ i : Fin n, q₁ i < q₂ i) ∧
@@ -734,7 +734,7 @@ theorem open_eq_biUnion_goodCubeCollection {Ω U : Set (Euc (Fin n))} (x₀ : Eu
     subset_biUnion_of_mem (u := fun Q ↦ Q)
       (show Q ∈ {Q ∈ goodCubeCollection Ω x₀ | Q ⊆ U} from ⟨hQ.1, subset_closure.trans hQ.2⟩)
 
-/-- **Lemma 9.3 (`\label{lem:good_cube_collection}`, `main.tex` lines 3870–3939)**: existence of a
+/-- **Lemma 9.3 (`main.tex` lines 3870–3939)**: existence of a
 countable collection $\mathcal{Q}_\Omega$ of cubes satisfying properties (i)–(vi). -/
 theorem exists_good_cube_collection {Ω : Set (Euc (Fin n))} {σ : SignM n}
     {μ : Measure (Euc (Fin n))} {ℱ : Set (Euc (Fin n)) → Set (Euc (Fin n)) → ℝ}

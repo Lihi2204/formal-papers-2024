@@ -12,35 +12,35 @@ module
 -/
 
 public import Papers.arxiv_2407_10005.IndependentDataLaw
-public import Papers.arxiv_2407_10005.GaussianMoments
 
+import Papers.arxiv_2407_10005.GaussianMoments
 import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
 # Closed-Form Population Risk for Independent Gaussian Linear Data
 
-Derives the signal/noise decomposition `\eqref{loss expanded}` and the whitened exact trace
-formula `\eqref{loss}` for `pgdRisk` under independent Gaussian linear data
+Derives the signal/noise decomposition Eq. (33) and the whitened exact trace
+formula Eq. (34) for `pgdRisk` under independent Gaussian linear data
 `IsIndependentLinearData`.
 
 ## Main declarations
 
 * `Papers.arxiv_2407_10005.pgdRisk_independent_expanded`:
-  expansion `\eqref{loss expanded}` into signal, demonstration-noise, and query-noise terms.
+  expansion Eq. (33) into signal, demonstration-noise, and query-noise terms.
 * `Papers.arxiv_2407_10005.pgdRisk_independent_eq`:
-  exact trace formula `\eqref{loss}` via covariance whitening.
+  exact trace formula Eq. (34) via covariance whitening.
 
 ## Source correspondence
 
-* `sec/main.tex`: `\eqref{data ind}`, lines 8–12.
-* `app/proof_iid.tex`: `\eqref{loss expanded}`, `\eqref{loss}`.
+* `sec/main.tex`: Eq. (7), lines 8–12.
+* `app/proof_iid.tex`: Eq. (33), Eq. (34).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -49,7 +49,7 @@ open scoped Matrix MatrixOrder NNReal RealInnerProductSpace
 
 namespace Papers.arxiv_2407_10005
 
-/-! ### Whitening and exact population risk expansion (`\eqref{loss expanded}`, `\eqref{loss}`) -/
+/-! ### Whitening and exact population risk expansion (Eq. (33), Eq. (34)) -/
 
 section LossExpansion
 
@@ -708,7 +708,7 @@ private lemma integral_noise_sq_stdDataLaw {Sx : Matrix (Fin d) (Fin d) ℝ}
     have heq : g = fun q : (Fin n → EuclideanSpace ℝ (Fin d)) × EuclideanSpace ℝ (Fin d) ×
         (Fin (n + 1) → ℝ) ↦
         (∑ a : Fin d, q.2.1.ofLp a * ∑ l : Fin n,
-          (∑ b : Fin d, W_bar a b * (q.1 l).ofLp b) * q.2.2 l.castSucc) ^ 2 := rfl
+          (∑ b : Fin d, W_bar a b * (q.1 l).ofLp b) * q.2.2 l.castSucc) ^ 2 := by rfl
     rw [heq]
     refine (Finset.measurable_sum Finset.univ fun a _ ↦ ?_).pow_const 2
     refine ((EuclideanSpace.proj a).continuous.measurable.comp

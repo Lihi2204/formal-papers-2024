@@ -1,14 +1,16 @@
 # Erroneous Proofs of the Wildness of Some Automorphisms of Free Metabelian Lie Algebras
 
-Lean 4 formalization of Ualbai Umirbaev, *"Erroneous proofs of the wildness of some automorphisms of free metabelian Lie algebras"* (`arXiv:2401.07182v1`, submitted `2024-01-13`, `main.tex` compiled lines 1–672 prior to `\end{document}`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Ualbai Umirbaev, *"Erroneous proofs of the wildness of some automorphisms of free metabelian Lie algebras"* (`arXiv:2401.07182v2`, submitted `2024-01-13`, `main.tex` compiled lines 1–672 prior to `\end{document}`).
 
 ## Formalization Notes
 
-Formalization target: `main.tex` (lines 1–672 before `\end{document}`; `arXiv:2401.07182v1`, `2024-01-13`).
+Formalization target: `main.tex` (lines 1–672 before `\end{document}`; `arXiv:2401.07182v2`, `2024-01-13`).
 
 ### 1. Statement Discrepancies in the Compiled Source
 
-#### 1.1 Unqualified application of `[BD93-2]` at `main.tex:455` in rank `4`, characteristic `3` (`arXiv:2401.07182v1`)
+#### 1.1 Unqualified application of `[BD93-2]` at `main.tex:455` in rank `4`, characteristic `3` (`arXiv:2401.07182v2`)
 
 - **Source text (`main.tex:455-460`)**: For any field $K$ and rank $n \ge 4$, the paper cites Bryant and Drensky `[BD93-2]` (*Canad. J. Math.* 45 (1993), 1135–1154, proved over fields of characteristic $0$) to assert the existence of a tame automorphism $\overline{\phi} \in \mathrm{TAut}(M_n) \cap \mathrm{IAut}_3(M_n)$ satisfying $\overline{\phi}^{-1}\psi \in \mathrm{IAut}_4(M_n)$, where $\psi = (x_1 + [[x_1, [x_2, x_3]], x_4], x_2, \ldots, x_n)$.
 - **Note**: The existence of such a tame approximation $\overline{\phi}$ holds unconditionally for $n \ge 5$ over arbitrary commutative rings (including characteristic $3$) and for $n = 4$ whenever $3$ is invertible ($\mathrm{char}\,K \neq 3$), but **fails** when $n = 4$ and $\mathrm{char}\,K = 3$.
@@ -18,14 +20,14 @@ Formalization target: `main.tex` (lines 1–672 before `\end{document}`; `arXiv:
   - `Papers.arxiv_2401_07182.exists_tame_approx_ozkurtEkiciPsi` (`Section3.lean`): states the sharp combined theorem under `(hchar : 5 ≤ n ∨ ¬ CharP K 3)`.
   - `Papers.arxiv_2401_07182.not_exists_tame_approx_ozkurtEkiciPsi_fin_four_char_three` (`Section3Obstruction.lean`): constructs a mod-`3` cubic divergence invariant (`prefixInv` / `modThreeInvI123`) vanishing on all tame automorphisms in `TAut(M₄) ∩ IAut₃(M₄)` over any `[Field K] [CharP K 3]`, while evaluating to `-2 ≠ 0` on `ψ`. Consequently, `[OE, Theorem 4.1]` is still refuted by `exists_ozkurtEkici_trace_counterexample` under `5 ≤ n ∨ ¬ CharP K 3`.
 
-#### 1.2 Factor-count notation in (4) (`main.tex:375`) and generator indexing (`arXiv:2401.07182v1`)
+#### 1.2 Factor-count notation in (4) (`main.tex:375`) and generator indexing (`arXiv:2401.07182v2`)
 
 - **Source text (`main.tex:375`)**: The display equation `(E + Φ₁ Ψ₁) … (E + Φ_n Ψ_n) = E - Y ∂(z)` reuses the algebra rank symbol `n` for the number of rank-`1` factors in a general product.
 - **Formalization note**: `tame_expAd_implies_prod_vecMulVec_eq` (`Section2.lean`) quantifies over an arbitrary finite `List` of conjugate shear factors rather than tying factor count to the rank `n`. Throughout all modules, the $n$ free generators are $0$-indexed on `Fin n` (`0, …, n - 1` in place of `x₁, …, xₙ`).
 
 ### 2. External Literature Arguments Analyzed in the Source Paper
 
-For clarity, a central aim of `arXiv:2401.07182v1` is to analyze gaps in external published arguments rather than endorse them; these external claims are formalized faithfully as objects of analysis and counterexample:
+For clarity, a central aim of `arXiv:2401.07182v2` is to analyze gaps in external published arguments rather than endorse them; these external claims are formalized faithfully as objects of analysis and counterexample:
 - `[BN, Theorem 2]` (`main.tex:268-270`, Remark 1): `jacobianGL` is injective (`lemma1_jacobian_injective`) but not surjective onto `GL_n(U(Y_n))` (`remark1_jacobianGL_not_surjective`, `remark1_jacobianGL_not_surjective_of_two_ne_zero`), since every image satisfies `(J(φ) - 1) *ᵥ X = 0` (`jacobianGL_sub_one_mulVec_X`).
 - `[BN, Theorem 4]` (`main.tex:370-419`, Theorem 1): the reduced equation (8) (`main.tex:415`) retains `λ₂₁ Ψ₁`, shown nonzero on concrete rank-`3` conjugate shears in `bn_triangular_step_counterexample` (`Section2.lean`).
 - `[OE, Theorem 4.1]` (`main.tex:428-482`): refuted under `5 ≤ n ∨ ¬ CharP K 3` by `exists_ozkurtEkici_trace_counterexample` (`Section3.lean`).
@@ -35,7 +37,7 @@ For clarity, a central aim of `arXiv:2401.07182v1` is to analyze gaps in externa
 - **Title**: *Erroneous proofs of the wildness of some automorphisms of free metabelian Lie algebras*
 - **Author(s)**: Ualbai Umirbaev
 - **Copyright**: Copyright © 2024 Ualbai Umirbaev (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2401.07182 (`arXiv:2401.07182v1`); arXiv math.RA (2024)
+- **Source**: https://arxiv.org/abs/2401.07182 (`arXiv:2401.07182v2`); arXiv math.RA (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

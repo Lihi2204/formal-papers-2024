@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Ananth Balashankar, Ziteng Sun, Jonathan
    Berant, Jacob Eisenstein, Michael Collins, Adrian Hutter, Jong Lee, Chirag Nagpal, Flavien
    Prost, Aradhana Sinha, Ananda Theertha Suresh, Ahmad Beirami, "InfAlign: Inference-aware
-   language model alignment", arXiv:2412.19792 (v1), https://arxiv.org/abs/2412.19792. Original
+   language model alignment", arXiv:2412.19792 (v5), https://arxiv.org/abs/2412.19792. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,11 +20,11 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.MeasureTheory.Measure.WithDensity
 
 /-!
-# Calibrated Inference-Time Procedures and Model-Agnostic CTRL Guarantees (`arXiv:2412.19792v1`)
+# Calibrated Inference-Time Procedures and Model-Agnostic CTRL Guarantees (`arXiv:2412.19792v5`)
 
 Formalizes Section 4.2 and Appendix B.7 (`thm:calibrated_procedure` and
 `thm:calibrated_procedure_extended`, `ctrl_new.tex:137-152`, `app_proof.tex:140-196`) of
-Balashankar et al., *InfAlign: Inference-aware language model alignment* (`arXiv:2412.19792v1`):
+Balashankar et al., *InfAlign: Inference-aware language model alignment* (`arXiv:2412.19792v5`):
 
 ## Main definitions
 

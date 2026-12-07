@@ -1,5 +1,7 @@
 # Formalization of *Three Applications of Coverings to Difference Patterns*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Thomas Karam, *Three Applications of Coverings to Difference Patterns*
 (`arXiv:2408.06812v1`, 2024; SIAM Journal on Discrete Mathematics, DOI `10.1137/24m1720111`).
 

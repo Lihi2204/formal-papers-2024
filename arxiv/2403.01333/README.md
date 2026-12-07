@@ -1,5 +1,7 @@
 # Quantifying Maximum Actuator Degradation for a Given $\mathcal{H}_2/\mathcal{H}_\infty$ Performance with Full-State Feedback Control
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains the Lean 4 formalization of **arXiv:2403.01333v1**:
 
 - **Title**: *Quantifying Maximum Actuator Degradation for a Given $\mathcal{H}_2/\mathcal{H}_\infty$ Performance with Full-State Feedback Control*

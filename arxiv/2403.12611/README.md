@@ -1,6 +1,8 @@
-# Formalization of Plonka & Riebe (`arXiv:2403.12611v1`)
+# Formalization of Plonka & Riebe (`arXiv:2403.12611v2`)
 
-Standalone Lean 4 formalization of Gerlind Plonka and Yannick Riebe, *"MOCCA: A Fast Algorithm for Parallel MRI Reconstruction Using Model Based Coil Calibration"* (`arXiv:2403.12611v1`, submitted 2024-03-19). Every compiled mathematical definition, algorithm, lemma, proposition, theorem, corollary, and remark in Sections 2–4 of `Parallel-MRItrig_new.tex` is formalized strictly inside `namespace Papers.arxiv_2403_12611` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`). Section 5 reports empirical MRI reconstruction experiments and figures rather than mathematical theorems. Minor statement discrepancies in Sections 3.3.2, 3.4, and 4.3 are repaired and paired with formal counterexamples in [Formalization Notes](#formalization-notes).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Standalone Lean 4 formalization of Gerlind Plonka and Yannick Riebe, *"MOCCA: A Fast Algorithm for Parallel MRI Reconstruction Using Model Based Coil Calibration"* (`arXiv:2403.12611v2`, submitted 2024-03-19). Every compiled mathematical definition, algorithm, lemma, proposition, theorem, corollary, and remark in Sections 2–4 of `Parallel-MRItrig_new.tex` is formalized strictly inside `namespace Papers.arxiv_2403_12611` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`). Section 5 reports empirical MRI reconstruction experiments and figures rather than mathematical theorems. Minor statement discrepancies in Sections 3.3.2, 3.4, and 4.3 are repaired and paired with formal counterexamples in [Formalization Notes](#formalization-notes).
 
 ## Source & Attribution
 
@@ -65,11 +67,11 @@ lake exe axioms --module 'Papers.arxiv_2403_12611'
 
 ## Formalization Notes
 
-This note records minor statement and indexing discrepancies in Gerlind Plonka and Yannick Riebe, *"MOCCA: A Fast Algorithm for Parallel MRI Reconstruction Using Model Based Coil Calibration"* (`arXiv:2403.12611v1`, submitted 2024-03-19, `Parallel-MRItrig_new.tex`), together with their repairs and verified counterexamples proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This note records minor statement and indexing discrepancies in Gerlind Plonka and Yannick Riebe, *"MOCCA: A Fast Algorithm for Parallel MRI Reconstruction Using Model Based Coil Calibration"* (`arXiv:2403.12611v2`, submitted 2024-03-19, `Parallel-MRItrig_new.tex`), together with their repairs and verified counterexamples proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 1. Block Decoupling and Block Count for Every-Fourth-Column Subsampling
 
-- **Source location**: Sections 3.3.2 and 4.3 (`Parallel-MRItrig_new.tex:663-665`, `678-690`, `954-993`, `arXiv:2403.12611v1`).
+- **Source location**: Sections 3.3.2 and 4.3 (`Parallel-MRItrig_new.tex:663-665`, `678-690`, `954-993`, `arXiv:2403.12611v2`).
 - **Discrepancy**:
   1. Line 664 writes $\Lambda_{\mathcal P} = \{-\frac{N}{2}, \ldots, \frac{N}{2}-1\} \times \{-\frac{N}{2}, -\frac{N}{2}+4, \ldots, \frac{N}{2}-4\} \cup \Lambda_{L+M-1}$ and states that the normal system (13) falls apart into decoupled $4 \times 4$ systems; Section 4.3 (lines 954–976) introduces the same $\Lambda_{\mathcal P}$ containing $\Lambda_{L+M-1}$ while factoring $\mathrm{diag}(\mathrm{vec}(\mathcal P_1)) = \mathbf{P}_1 \otimes \mathbf{I}_N$ using only the pure periodic subgrid $\Lambda_{\mathcal P_1}$. Including the ACS square $\Lambda_{L+M-1}$ generally introduces nonzero entries coupling distinct $4 \times 4$ blocks.
   2. Line 664 prints the number of $4 \times 4$ blocks as $\frac{N}{4}$ instead of $\frac{N^2}{4}$ (the correct count $\frac{N^2}{4}$ appears later at lines 722 and 983 and matches the doubly-nested loop over $k \in \Lambda_N$ and $\ell \in \Lambda_{N/4}$ in Algorithm 3.6, lines 678–688).
@@ -79,7 +81,7 @@ This note records minor statement and indexing discrepancies in Gerlind Plonka a
 
 ### 2. Subset Direction and ACS Coupling in Remark 3.7 Item 1
 
-- **Source location**: Section 3.3.2, Remark 3.7 item 1 (`Parallel-MRItrig_new.tex:697`, `arXiv:2403.12611v1`).
+- **Source location**: Section 3.3.2, Remark 3.7 item 1 (`Parallel-MRItrig_new.tex:697`, `arXiv:2403.12611v2`).
 - **Discrepancy**: Line 697 prints $\Lambda_{\mathcal P} \subset \{-\frac{N}{2}, -\frac{N}{2}+2, \ldots, \frac{N}{2}-2\}^2 \cup \Lambda_{M+L-1}$ with reversed inclusion symbol (`\subset` rather than `\supset`, which is stated with the right direction in Corollary 4.1 at line 1048). Under literal `\subset`, subsets that contain the ACS region $\Lambda_{M+L-1}$ (such as $\Lambda_{M+L-1}$ itself) can fail unregularized invertibility even with full-rank coset blocks, and when $\Lambda_{\mathcal P} = 2\Lambda_{N/2} \cup \Lambda_{M+L-1}$ includes the ACS region outside $2\Lambda_{N/2}$, off-block couplings appear just as in Item 1.
 - **Lean counterexample & repair**:
   - `Papers.arxiv_2403_12611.exists_twoGrid_union_acs_not_blockDiagonal` verifies on $N = 8, M = 3, L = 3, N_c = 4$ with normalized trigonometric coils (`coilSumSq sTil n = 1`) whose $4 \times 4$ coset blocks are invertible at both $\beta = 0$ and $\beta = 1$, and with `kSpaceData`-generated data, that $\Lambda_5 \subset 2\Lambda_4 \cup \Lambda_5 \subsetneq \Lambda_8$ satisfies the ACS requirement yet `senseNormalMatrix Λ_5 sTil` is not invertible and `alg4TwoGridSolve` fails at $\beta = 1$, while on $2\Lambda_4 \cup \Lambda_5$ the off-block entry between $(0,0)$ and $(0,1)$ is strictly nonzero whereas `senseNormalMatrix (twoGridSubgrid 8) sTil p q = 0` and `alg4TwoGridSolve` (which is nonzero and solves `twoGridSubgrid 8`) fails to solve the $\beta = 1$ union system.
@@ -87,7 +89,7 @@ This note records minor statement and indexing discrepancies in Gerlind Plonka a
 
 ### 3. Denominator Norm and Boundary Index Filter in Nonlinear Local Smoothing
 
-- **Source location**: Section 3.4 (`Parallel-MRItrig_new.tex:730-735`, `arXiv:2403.12611v1`).
+- **Source location**: Section 3.4 (`Parallel-MRItrig_new.tex:730-735`, `arXiv:2403.12611v2`).
 - **Discrepancy**: The displayed formulas for $m_{\mathbf n}^s$ and $\tau_{\mathbf n}$ write $\|\mathbf n - \mathbf r\|^2$ in the denominator instead of the offset distance $\|\mathbf r\|^2 = \|\mathbf n - (\mathbf n - \mathbf r)\|^2$ between pixel $\mathbf n$ and neighbor $\mathbf n - \mathbf r$, and write the summation index as $\mathbf r \in (\Lambda_1 \setminus \{\mathbf 0\}) \cap \Lambda_N$ (where $\Lambda_1$ stands for $\{-1, 0, 1\}^2 = \Lambda_3$) instead of filtering by $\mathbf n - \mathbf r \in \Lambda_N$ as needed at image boundaries. Under the literal expressions, $\|\mathbf n - \mathbf r\|^2$ vanishes when $\mathbf n = \mathbf r$ (for instance at $\mathbf n = \mathbf r = (1, 0)$ whenever $N \ge 4$), and $\mathbf n - \mathbf r$ exits $\Lambda_N$ at boundary pixels.
 - **Lean counterexample & repair**:
   - `Papers.arxiv_2403_12611.smoothing_printed_denom_zero_and_out_of_bounds` verifies both literal obstructions for every $N \ge 4$ together with positivity $0 < \tau_{\mathbf n}$ (`Papers.arxiv_2403_12611.smoothingTau_pos`) for every $N \ge 2$ under the repaired operator (`Papers.arxiv_2403_12611.smoothingNeighbors`, `Papers.arxiv_2403_12611.nonlinearLocalSmoothing`), which sums over nonzero offsets $\mathbf r \in \Lambda_3 \setminus \{\mathbf 0\}$ satisfying $\mathbf n - \mathbf r \in \Lambda_N$ with denominator $\|\mathbf r\|^2$.

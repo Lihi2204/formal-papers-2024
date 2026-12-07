@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Unique Subedi, Ambuj Tewari, "Controlling
    Statistical, Discretization, and Truncation Errors in Learning Fourier Linear Operators",
-   arXiv:2408.09004 (v1), https://arxiv.org/abs/2408.09004v1. Original paper copyright (c) 2024
+   arXiv:2408.09004 (v2), https://arxiv.org/abs/2408.09004v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ import TauCeti.Analysis.Fourier.Monomial
 Excess risk decomposition of Appendix D (`main.tex:835-883`), Theorem 1 (`\label{thm:rates}`,
 `main.tex:399-403`), $\sqrt{n}$-risk consistency (`main.tex:405`), joint intended-domain
 non-vacuity at $d = 3, s = 2$ (`main.tex:404`), and an unconditional counterexample to the unscaled
-prefactor in Theorem 2 (`\label{thm:lowerbounds}`, `main.tex:423-426`) of `arXiv:2408.09004v1`.
+prefactor in Theorem 2 (`\label{thm:lowerbounds}`, `main.tex:423-426`) of `arXiv:2408.09004v2`.
 
 ## Main declarations
 
@@ -49,16 +49,16 @@ prefactor in Theorem 2 (`\label{thm:lowerbounds}`, `main.tex:423-426`) of `arXiv
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2408.09004v1`), Section 3.3 (`main.tex:399-427`)
+* `main.tex` (`arXiv:2408.09004v2`), Section 3.3 (`main.tex:399-427`)
   and Appendix D (`main.tex:835-883`).
 
 ## Formalization Notes
 
-1. In `arXiv:2408.09004v1`, Appendix D.2 (`main.tex:972-1007`), retaining $(2\pi)^{2s}$ from the
+1. In `arXiv:2408.09004v2`, Appendix D.2 (`main.tex:972-1007`), retaining $(2\pi)^{2s}$ from the
    Sobolev norm and applying Minkowski on `modesLe d K` (`DiscretizationError.lean`) establishes the
    discretization bound for all $d \ge 1$ (including $d = 1$, where $\pi \sqrt{3^{d - 2}} \le
    \sqrt{\pi^d}$ in `main.tex:1007` reverses since $\pi > 3$), so Theorem 1 holds as stated.
-2. In `arXiv:2408.09004v1`, Theorem 2 (`\label{thm:lowerbounds}`, `main.tex:423-426`), the
+2. In `arXiv:2408.09004v2`, Theorem 2 (`\label{thm:lowerbounds}`, `main.tex:423-426`), the
    prefactor $\frac{B^2}{3(s + 1)}$ omits $(2\pi)^{2s}$ from $\|\psi_m\|_{\mathcal{H}^s}^2$. At
    $d = 1, s = 1, C = 1, K = 2, N = 10^5, n = 10^8$, `counterexample_theorem2_unscaled_d1_s1` and
    `not_exists_unscaled_theorem2_d1_s1` prove that for every probability measure $\mu$ on

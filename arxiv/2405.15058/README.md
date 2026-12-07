@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2405.15058`: Remoteness of Graphs with Given Size and Connectivity Constraints
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalizes all compiled mathematical definitions, lemmas, propositions, theorems, corollaries, examples, and remarks of Peter Dankelmann, Sonwabile Mafunda, and Sufiyan Mallu (*"Remoteness of graphs with given size and connectivity constraints"*, `arXiv:2405.15058v1`, *Discrete Mathematics*, 2025) in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

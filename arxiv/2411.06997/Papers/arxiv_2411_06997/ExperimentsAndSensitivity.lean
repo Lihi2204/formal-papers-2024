@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maurizio Ceseri, Roberto Natalini, Mario
    Pezzella, "An Integro-Differential Model of Cadmium Yellow Photodegradation",
-   arXiv:2411.06997v2, https://arxiv.org/abs/2411.06997v2, DOI: https://doi.org/10.1137/24m1709704.
+   arXiv:2411.06997v1, https://arxiv.org/abs/2411.06997v1, DOI: https://doi.org/10.1137/24m1709704.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -42,46 +42,53 @@ Pezzella, *An Integro-differential Model of Cadmium Yellow Photodegradation*
   `expOrderOfConvergence_rpow_mul`, `tendsto_expOrderOfConvergence`.
 - **Section 4**: `absorpFromReflectance`, `bctAbsorpG`,
   `bctAbsorpG_bctNu`, `adimAbsorpDiff_bctAbsorpG`,
+  `adimAbsorpG_of_proportional_dim`, `adimAbsorpDiff_of_proportional_dim`,
+  `adimAbsorpDiff_self`, `adimAbsorpDiff_bctNu_self`,
+  `adimAbsorpDiff_bctNu_bctAbsorpG`,
   `bctNu_eq`, `bctMu_bounds`, `bctXi_nm_bounds`,
   `bctXi_cm_bounds`, `bctWaterProfile`, `separationFront`,
   `isLeast_separationFront`, `separationFront_zero_time`,
   `separationFront_mono_threshold`, `separationFront_monoOn_time`,
   `logSeparationFit`, `deriv_logSeparationFit`,
   `deriv_deriv_logSeparationFit_neg`, `IsVIESolution.mono_absorpG`,
-  `apt_nu_table_checks`, `discreteCumulativeConc`,
+  `apt_nu_table_checks`, `apt_nu_table_printed_checks`,
+  `discreteCumulativeConc`,
   `discreteCumulativeConc_pcSol_pos`,
   `discreteCumulativeConc_pcSol_antitone`, `continuousCumulativeConc`,
   `IsVIESolution.continuousCumulativeConc_pos`,
   `IsVIESolution.continuousCumulativeConc_antitoneOn`,
   `wptBarrierWater`, `wptBarrierWater_pcSol_eq_one_of_gt`,
   `wptBarrierWater_pcSol_eq_bct`, `wptBarrierWater_barrierConc_vie`,
-  `wptConstWater`, `wptConstWater_conc_le_bct`.
+  `wptConstWater`, `wptConstWater_conc_le_bct`,
+  `wptConstWater_conc_le_bct_of_rate_bound`,
+  `wptConstWater_conc_le_bct_nu_quarter_witness`.
 - **Section 5**: `discreteOverallConc`, `discreteRelOverallConc`,
   `continuousOverallConc`, `continuousRelOverallConc`,
   `oatStep`, `oatFiniteDiffPlus`, `oatFiniteDiffMinus`,
   `continuousRelOverallConc_antitoneOn_xi`,
   `continuousRelOverallConc_monotoneOn_mu`,
   `continuousRelOverallConc_monotoneOn_nu`,
-  `continuousRelOverallConc_oat_witness`, and OAT finite-difference sign theorems.
+  `continuousRelOverallConc_oat_witness`,
+  `adimAbsorpDiff_optical_depth_nonneg`,
+  `IsVIESolution.zero_mu_le_of_adimAbsorpDiff`,
+  `continuousRelOverallConc_zero_mu_le`,
+  `continuousRelOverallConc_oat_bct_xi_witness`, and OAT finite-difference sign theorems.
 
 ## Source correspondence
 
-- Subsection 3.1 (`lines 263–278`): `\eqref{eq:toy_problem_convergence}`, `\eqref{eq:Error}`, and
-  `\eqref{eq:solo_predictor}` (Table 1 `\label{tab:Exp_Convergence}`).
-- Section 4 (`\label{sec:Simulations}`, `lines 309–596`): Test 1 (`\label{defn: BCT}`,
-  `\eqref{eq:e_c Values}`, `\eqref{eq:acqua_livello}`, Table 2 `\label{tab:Parameters_Base_Case}`
-  with $\mathrm{nm}$-to-$\mathrm{cm}$ wavelength conversion verified in `bctXi_nm_bounds` and
-  `bctXi_cm_bounds`, `\eqref{eq:Separation_Front}`, Table 3 `\label{tab:Parameters_Log_Sig}`,
-  `lines 405–413`), Test 2 (`\label{defn: APT}`, Table 4 `\label{tab:Parameters_APT}`,
-  `apt_nu_table_checks`), Test 3 (`\label{defn: UVT}`, `\eqref{eq:C(t)}`), and Test 4
-  (`\label{defn: WPT}`).
-- Section 5 (`\label{sec:Sensitivity}`, `lines 598–668`): `\eqref{eq:Rel_overall_CdS}`, Table 5
-  `\label{tab:Sesitivity}`, and OAT finite-difference quotients (`oatFiniteDiffPlus`,
-  `oatFiniteDiffMinus` with signed decrement denominator) and monotonicity (`lines 618–626`).
+- Subsection 3.1 (`lines 263–278`): Equations (3.11), (3.12), and (3.13) (Table 1).
+- Section 4 (`lines 309–596`): Test 1 (BCT, Equations (4.14) and (4.15), Table 2 with
+  $\mathrm{nm}$-to-$\mathrm{cm}$ wavelength conversion verified in `bctXi_nm_bounds` and
+  `bctXi_cm_bounds`, Equation (4.16), Table 3, `lines 405–413`), Test 2 (APT, Table 4,
+  `apt_nu_table_checks` and `apt_nu_table_printed_checks`), Test 3 (UVT, Equation (4.17)),
+  and Test 4 (WPT).
+- Section 5 (`lines 598–668`): Equation (5.18), Table 5, and OAT finite-difference quotients
+  (`oatFiniteDiffPlus`, `oatFiniteDiffMinus` with signed decrement denominator) and monotonicity
+  (`lines 618–626`).
 
 -/
 
-@[expose] public section
+public section
 
 open Set MeasureTheory Filter intervalIntegral
 open scoped BigOperators Topology
@@ -93,7 +100,7 @@ noncomputable section
 
 /-- Toy humidity profile $w(z) = 1 - z$ on $\mathbb{R}$. -/
 def toyWater (z : ℝ) : ℝ := 1 - z
-theorem toyWater_def (z : ℝ) : toyWater z = 1 - z := rfl
+theorem toyWater_def (z : ℝ) : toyWater z = 1 - z := by rfl
 @[simp, grind =] theorem toyWater_zero : toyWater 0 = 1 := by simp [toyWater_def]
 @[simp, grind =] theorem toyWater_one : toyWater 1 = 0 := by simp [toyWater_def]
 theorem toyWater_nonneg {z : ℝ} (hz : z ≤ 1) : 0 ≤ toyWater z := by rw [toyWater_def]; linarith
@@ -101,7 +108,7 @@ theorem contDiff_toyWater {n : WithTop ℕ∞} : ContDiff ℝ n toyWater := cont
 
 /-- Toy irradiance profile $I(\lambda) = e^\lambda - 1$ on $\mathbb{R}$. -/
 def toyIrradiance (lam : ℝ) : ℝ := Real.exp lam - 1
-theorem toyIrradiance_def (lam : ℝ) : toyIrradiance lam = Real.exp lam - 1 := rfl
+theorem toyIrradiance_def (lam : ℝ) : toyIrradiance lam = Real.exp lam - 1 := by rfl
 @[simp, grind =] theorem toyIrradiance_zero : toyIrradiance 0 = 0 := by simp [toyIrradiance_def]
 theorem toyIrradiance_nonneg {lam : ℝ} (hlam : 0 ≤ lam) : 0 ≤ toyIrradiance lam := by
   rw [toyIrradiance_def, sub_nonneg]; exact Real.one_le_exp hlam
@@ -110,7 +117,7 @@ theorem contDiff_toyIrradiance {n : WithTop ℕ∞} : ContDiff ℝ n toyIrradian
 
 /-- Toy weighted absorptivity difference $(\lambda - 9/10) / (6/5 - \lambda)$. -/
 def toyAbsorpDiff (lam : ℝ) : ℝ := (lam - 9 / 10) / (6 / 5 - lam)
-theorem toyAbsorpDiff_def (lam : ℝ) : toyAbsorpDiff lam = (lam - 9 / 10) / (6 / 5 - lam) := rfl
+theorem toyAbsorpDiff_def (lam : ℝ) : toyAbsorpDiff lam = (lam - 9 / 10) / (6 / 5 - lam) := by rfl
 theorem contDiffOn_toyAbsorpDiff {n : WithTop ℕ∞} : ContDiffOn ℝ n toyAbsorpDiff (Icc 0 1) :=
   (contDiff_id.sub contDiff_const).contDiffOn.div (contDiff_const.sub contDiff_id).contDiffOn
     fun _ hlam ↦ by linarith [hlam.2]
@@ -118,7 +125,7 @@ theorem contDiffOn_toyAbsorpDiff {n : WithTop ℕ∞} : ContDiffOn ℝ n toyAbso
 /-- Toy sulfate absorptivity $1 - \lambda + 2 \lambda^2 - \frac{4}{5} \lambda^3$. -/
 def toyAbsorpG (lam : ℝ) : ℝ := 1 - lam + 2 * lam ^ 2 - (4 / 5) * lam ^ 3
 theorem toyAbsorpG_def (lam : ℝ) :
-    toyAbsorpG lam = 1 - lam + 2 * lam ^ 2 - (4 / 5) * lam ^ 3 := rfl
+    toyAbsorpG lam = 1 - lam + 2 * lam ^ 2 - (4 / 5) * lam ^ 3 := by rfl
 theorem toyAbsorpG_pos {lam : ℝ} (hlam : lam ∈ Icc 0 1) : 0 < toyAbsorpG lam := by
   rw [toyAbsorpG_def]
   nlinarith [sq_nonneg (lam - 5 / 12), mul_nonneg (sq_nonneg lam) (sub_nonneg.mpr hlam.2)]
@@ -187,7 +194,7 @@ def meanSpaceTimeError (N_z N_t : ℕ) (u U : ℕ → ℕ → ℝ) : ℝ :=
     ∑ j ∈ Finset.range (N_z + 1), ∑ n ∈ Finset.range (N_t + 1), |u n j - U n j|
 theorem meanSpaceTimeError_def (N_z N_t : ℕ) (u U : ℕ → ℕ → ℝ) :
     meanSpaceTimeError N_z N_t u U = meshStep N_z * meshStep N_t *
-      ∑ j ∈ Finset.range (N_z + 1), ∑ n ∈ Finset.range (N_t + 1), |u n j - U n j| := rfl
+      ∑ j ∈ Finset.range (N_z + 1), ∑ n ∈ Finset.range (N_t + 1), |u n j - U n j| := by rfl
 @[simp, grind =] theorem meanSpaceTimeError_self (N_z N_t : ℕ) (u : ℕ → ℕ → ℝ) :
     meanSpaceTimeError N_z N_t u u = 0 := by simp [meanSpaceTimeError_def]
 @[simp, grind =] theorem meanSpaceTimeError_zero_left (N_t : ℕ) (u U : ℕ → ℕ → ℝ) :
@@ -259,7 +266,7 @@ theorem meanSpaceTimeError_le_four_mul {N_z N_t : ℕ} {u U : ℕ → ℕ → �
 /-- Experimental order of convergence $\rho_c = \log_2(E_{\mathrm{coarse}} / E_{\mathrm{fine}})$. -/
 def expOrderOfConvergence (E_coarse E_fine : ℝ) : ℝ := Real.logb 2 (E_coarse / E_fine)
 theorem expOrderOfConvergence_def (E_coarse E_fine : ℝ) :
-    expOrderOfConvergence E_coarse E_fine = Real.logb 2 (E_coarse / E_fine) := rfl
+    expOrderOfConvergence E_coarse E_fine = Real.logb 2 (E_coarse / E_fine) := by rfl
 @[simp, grind =] theorem expOrderOfConvergence_self (E : ℝ) : expOrderOfConvergence E E = 0 := by
   by_cases hE : E = 0 <;> simp [expOrderOfConvergence_def, hE]
 /-- Exact algebraic EOC law $\log_2((2^p E) / E) = p$ for $E > 0$. -/
@@ -308,7 +315,7 @@ def absorpFromReflectance (c_ref L_c ε_c_ref : ℝ) (R : ℝ → ℝ) (lam : �
   -(Real.log (R lam) / (c_ref * L_c)) * (1 / ε_c_ref)
 theorem absorpFromReflectance_def (c_ref L_c ε_c_ref : ℝ) (R : ℝ → ℝ) (lam : ℝ) :
     absorpFromReflectance c_ref L_c ε_c_ref R lam =
-      -(Real.log (R lam) / (c_ref * L_c)) * (1 / ε_c_ref) := rfl
+      -(Real.log (R lam) / (c_ref * L_c)) * (1 / ε_c_ref) := by rfl
 theorem absorpFromReflectance_eq_zero_of_eq_one (c_ref L_c ε_c_ref : ℝ) {R : ℝ → ℝ} {lam : ℝ}
     (hR : R lam = 1) : absorpFromReflectance c_ref L_c ε_c_ref R lam = 0 := by
   simp [absorpFromReflectance_def, hR]
@@ -342,7 +349,7 @@ theorem absorpFromReflectance_strictAntiOn {c_ref L_c ε_c_ref : ℝ}
 /-- Proportional sulfate absorptivity $\varepsilon_g(\lambda) = \nu^{-1} \varepsilon_c(\lambda)$. -/
 def bctAbsorpG (ν : ℝ) (ε_c : ℝ → ℝ) (lam : ℝ) : ℝ := ν⁻¹ * ε_c lam
 theorem bctAbsorpG_def (ν : ℝ) (ε_c : ℝ → ℝ) (lam : ℝ) :
-    bctAbsorpG ν ε_c lam = ν⁻¹ * ε_c lam := rfl
+    bctAbsorpG ν ε_c lam = ν⁻¹ * ε_c lam := by rfl
 theorem bctAbsorpG_nonneg {ν : ℝ} {ε_c : ℝ → ℝ} {lam : ℝ} (hν : 0 ≤ ν) (hε : 0 ≤ ε_c lam) :
     0 ≤ bctAbsorpG ν ε_c lam := mul_nonneg (inv_nonneg.mpr hν) hε
 /-- At $\nu = 1/4$, proportional sulfate absorptivity is $\varepsilon_g = 4 \varepsilon_c$. -/
@@ -355,6 +362,48 @@ theorem bctAbsorpG_anti_nu {ν₁ ν₂ : ℝ} {ε_c : ℝ → ℝ} {lam : ℝ}
     (hν₂ : 0 < ν₂) (hν : ν₂ ≤ ν₁) (hε : 0 ≤ ε_c lam) :
     bctAbsorpG ν₁ ε_c lam ≤ bctAbsorpG ν₂ ε_c lam :=
   mul_le_mul_of_nonneg_right ((inv_le_inv₀ (hν₂.trans_le hν) hν₂).mpr hν) hε
+
+/-- Under dimensional proportionality $\varepsilon_g^{\mathrm{dim}}(\lambda) = \nu^{-1}
+\varepsilon_c^{\mathrm{dim}}(\lambda)$ with $\nu = \varepsilon_c^{\mathrm{ref}} /
+\varepsilon_g^{\mathrm{ref}}$, the normalized dimensionless sulfate absorptivity equals
+`adimAbsorpC`. -/
+theorem adimAbsorpG_of_proportional_dim {lam_m lam_M ε_c_ref ε_g_ref : ℝ}
+    (hεc : ε_c_ref ≠ 0) (hεg : ε_g_ref ≠ 0) (ε_c_dim : ℝ → ℝ) (lam : ℝ) :
+    adimAbsorpG lam_m lam_M ε_g_ref
+        (fun x ↦ (adimNu ε_c_ref ε_g_ref)⁻¹ * ε_c_dim x) lam =
+      adimAbsorpC lam_m lam_M ε_c_ref ε_c_dim lam := by
+  rw [adimAbsorpG_def, adimAbsorpC_def, adimNu_def]
+  field_simp [hεc, hεg]
+
+/-- Under dimensional proportionality $\varepsilon_g^{\mathrm{dim}} = \nu^{-1}
+\varepsilon_c^{\mathrm{dim}}$ and reference scaling $\varepsilon_g^{\mathrm{ref}} = \nu^{-1}
+\varepsilon_c^{\mathrm{ref}}$, `adimAbsorpDiff` evaluates to $(\nu - 1) \tilde{\varepsilon}_c$
+(compare `adimAbsorpDiff_bctAbsorpG`, which substitutes the literal tilde-dropped Section 4
+relation $\varepsilon_g = \nu^{-1} \varepsilon_c$ into dimensionless `adimAbsorpDiff`). -/
+theorem adimAbsorpDiff_of_proportional_dim {lam_m lam_M ε_c_ref ε_g_ref : ℝ}
+    (hεc : ε_c_ref ≠ 0) (hεg : ε_g_ref ≠ 0) (ε_c_dim : ℝ → ℝ) (lam : ℝ) :
+    adimAbsorpDiff (adimNu ε_c_ref ε_g_ref) (adimAbsorpC lam_m lam_M ε_c_ref ε_c_dim)
+        (adimAbsorpG lam_m lam_M ε_g_ref
+          (fun x ↦ (adimNu ε_c_ref ε_g_ref)⁻¹ * ε_c_dim x)) lam =
+      (adimNu ε_c_ref ε_g_ref - 1) * adimAbsorpC lam_m lam_M ε_c_ref ε_c_dim lam := by
+  rw [adimAbsorpDiff_def, adimAbsorpG_of_proportional_dim hεc hεg]; ring
+
+/-- Under equal normalized absorptivities $\tilde{\varepsilon}_g = \tilde{\varepsilon}_c$,
+`adimAbsorpDiff` simplifies to $(\nu - 1) \tilde{\varepsilon}_c$. -/
+theorem adimAbsorpDiff_self (ν : ℝ) (ε_c : ℝ → ℝ) (lam : ℝ) :
+    adimAbsorpDiff ν ε_c ε_c lam = (ν - 1) * ε_c lam := by
+  rw [adimAbsorpDiff_def]; ring
+
+/-- At $\nu = 1/4$, equal normalized absorptivities give $\varepsilon_\nu = -\frac{3}{4}
+\tilde{\varepsilon}_c$, whereas literal `bctAbsorpG` gives $-\frac{15}{4} \tilde{\varepsilon}_c$.
+-/
+theorem adimAbsorpDiff_bctNu_self (ε_c : ℝ → ℝ) (lam : ℝ) :
+    adimAbsorpDiff (1 / 4) ε_c ε_c lam = -(3 / 4) * ε_c lam := by
+  rw [adimAbsorpDiff_self]; norm_num
+
+theorem adimAbsorpDiff_bctNu_bctAbsorpG (ε_c : ℝ → ℝ) (lam : ℝ) :
+    adimAbsorpDiff (1 / 4) ε_c (bctAbsorpG (1 / 4) ε_c) lam = -(15 / 4) * ε_c lam := by
+  rw [adimAbsorpDiff_bctAbsorpG]; norm_num
 
 /-- BCT ratio $\nu = \varepsilon_c^{\mathrm{ref}} / \varepsilon_g^{\mathrm{ref}} = 0.25$. -/
 theorem bctNu_eq : adimNu 1.64e5 6.56e5 = 0.25 := by rw [adimNu_def]; norm_num
@@ -386,7 +435,7 @@ theorem bctXi_cm_bounds :
 /-- Depth-dependent humidity profile $w(z) = (1 - w_b / w^{\mathrm{ref}})(1 - z)$. -/
 def bctWaterProfile (w_b w_ref z : ℝ) : ℝ := (1 - w_b / w_ref) * (1 - z)
 theorem bctWaterProfile_def (w_b w_ref z : ℝ) :
-    bctWaterProfile w_b w_ref z = (1 - w_b / w_ref) * (1 - z) := rfl
+    bctWaterProfile w_b w_ref z = (1 - w_b / w_ref) * (1 - z) := by rfl
 @[simp, grind =] theorem bctWaterProfile_zero (w_b w_ref : ℝ) :
     bctWaterProfile w_b w_ref 0 = 1 - w_b / w_ref := by simp [bctWaterProfile_def]
 @[simp, grind =] theorem bctWaterProfile_one (w_b w_ref : ℝ) :
@@ -411,7 +460,7 @@ theorem bct_conc_at_one_eq_one {ξ μ w_b w_ref : ℝ} {I ε_ν ε_g : ℝ → �
 /-- Separation front $\Sigma_\psi(t) = \inf \{z \in [0, 1] \mid c(z, t) \ge \psi\}$. -/
 def separationFront (c : ℝ → ℝ → ℝ) (ψ t : ℝ) : ℝ := sInf {z ∈ Icc (0 : ℝ) 1 | ψ ≤ c z t}
 theorem separationFront_def (c : ℝ → ℝ → ℝ) (ψ t : ℝ) :
-    separationFront c ψ t = sInf {z ∈ Icc (0 : ℝ) 1 | ψ ≤ c z t} := rfl
+    separationFront c ψ t = sInf {z ∈ Icc (0 : ℝ) 1 | ψ ≤ c z t} := by rfl
 /-- When $z \mapsto c(z, t)$ is continuous on $[0, 1]$ and $\psi \le c(1, t)$, the separation front
 attains the minimum of $\{z \in [0, 1] \mid \psi \le c(z, t)\}$. -/
 theorem isLeast_separationFront {c : ℝ → ℝ → ℝ} {ψ t : ℝ}
@@ -496,7 +545,7 @@ theorem separationFront_exp_witness_pos :
 
 /-- Logarithmic separation front regression $S_\psi(t) = a + b \log t$. -/
 def logSeparationFit (a b t : ℝ) : ℝ := a + b * Real.log t
-theorem logSeparationFit_def (a b t : ℝ) : logSeparationFit a b t = a + b * Real.log t := rfl
+theorem logSeparationFit_def (a b t : ℝ) : logSeparationFit a b t = a + b * Real.log t := by rfl
 @[simp, grind =] theorem logSeparationFit_one (a b : ℝ) : logSeparationFit a b 1 = a := by
   simp [logSeparationFit_def]
 theorem hasDerivAt_logSeparationFit (a b : ℝ) {t : ℝ} (ht : t ≠ 0) :
@@ -536,17 +585,28 @@ theorem IsVIESolution.mono_absorpG {ξ μ : ℝ} {w I ε_ν ε_g₁ ε_g₂ : �
     (fun ζ hζ ↦ mul_nonneg hξ (hw_nn ζ hζ)) (fun _ _ ↦ le_rfl)
     hμ le_rfl hν_nn (fun _ _ ↦ le_rfl) hg₁_nn hg_le hc₁ hz ht
 /-- Exact proportionality ratios $\nu \in \{1, 1/2, 1/4, 1/8, 1/16\}$ for
-$\varepsilon_c^{\mathrm{ref}} = 1.64 \cdot 10^5$. -/
+$\varepsilon_c^{\mathrm{ref}} = 1.64 \cdot 10^5$, using the exact unrounded multiples
+$\varepsilon_g^{\mathrm{ref}} = 1.312 \cdot 10^6$ and $2.624 \cdot 10^6$ for $\nu = 1/8, 1/16$.
+Table 4 (`Ceseri_Natalini_Pezzella_Preprint.tex:454-465`) prints the 3-significant-digit rounded
+entries $1.32 \cdot 10^6$ and $2.64 \cdot 10^6$, whose exact ratios `41 / 330` and `41 / 660` are
+recorded in `apt_nu_table_printed_checks`. -/
 theorem apt_nu_table_checks :
     adimNu 1.64e5 1.64e5 = 1 ∧ adimNu 1.64e5 3.28e5 = 1 / 2 ∧
       adimNu 1.64e5 6.56e5 = 1 / 4 ∧ adimNu 1.64e5 1.312e6 = 1 / 8 ∧
       adimNu 1.64e5 2.624e6 = 1 / 16 := by simp only [adimNu_def]; norm_num
+/-- Rational ratios `adimNu` for the printed Table 4 entries `1.32e6` and `2.64e6`
+(`Ceseri_Natalini_Pezzella_Preprint.tex:454-465`), which differ slightly from `1 / 8` and `1 / 16`
+due to 3-significant-digit rounding. -/
+theorem apt_nu_table_printed_checks :
+    adimNu 1.64e5 1.32e6 = 41 / 330 ∧ adimNu 1.64e5 2.64e6 = 41 / 660 ∧
+      adimNu 1.64e5 1.32e6 ≠ 1 / 8 ∧ adimNu 1.64e5 2.64e6 ≠ 1 / 16 := by
+  simp only [adimNu_def]; norm_num
 
 /-- Discrete cumulative $CdS$ concentration $C_L^n = \Delta z \sum_{j=0}^{N_z} u_n^j$. -/
 def discreteCumulativeConc (N_z : ℕ) (u : ℕ → ℕ → ℝ) (n : ℕ) : ℝ :=
   meshStep N_z * ∑ j ∈ Finset.range (N_z + 1), u n j
 theorem discreteCumulativeConc_def (N_z : ℕ) (u : ℕ → ℕ → ℝ) (n : ℕ) :
-    discreteCumulativeConc N_z u n = meshStep N_z * ∑ j ∈ Finset.range (N_z + 1), u n j := rfl
+    discreteCumulativeConc N_z u n = meshStep N_z * ∑ j ∈ Finset.range (N_z + 1), u n j := by rfl
 @[simp, grind =] theorem discreteCumulativeConc_zero_steps (u : ℕ → ℕ → ℝ) (n : ℕ) :
     discreteCumulativeConc 0 u n = 0 := by simp [discreteCumulativeConc_def]
 theorem discreteCumulativeConc_pos {N_z : ℕ} (hNz : 0 < N_z) {u : ℕ → ℕ → ℝ} {n : ℕ}
@@ -574,7 +634,7 @@ theorem discreteCumulativeConc_pcSol_antitone {ξ μ : ℝ} {w I ε_ν ε_g : �
 /-- Continuous cumulative $CdS$ concentration $C(t) = \int_0^L c(\zeta, t)\,d\zeta$. -/
 def continuousCumulativeConc (L : ℝ) (c : ℝ → ℝ → ℝ) (t : ℝ) : ℝ := ∫ ζ in (0 : ℝ)..L, c ζ t
 theorem continuousCumulativeConc_def (L : ℝ) (c : ℝ → ℝ → ℝ) (t : ℝ) :
-    continuousCumulativeConc L c t = ∫ ζ in (0 : ℝ)..L, c ζ t := rfl
+    continuousCumulativeConc L c t = ∫ ζ in (0 : ℝ)..L, c ζ t := by rfl
 @[simp, grind =] theorem continuousCumulativeConc_zero (c : ℝ → ℝ → ℝ) (t : ℝ) :
     continuousCumulativeConc 0 c t = 0 := by simp [continuousCumulativeConc_def]
 theorem continuousCumulativeConc_pos {L : ℝ} (hL : 0 < L) {c : ℝ → ℝ → ℝ} {t : ℝ}
@@ -614,7 +674,7 @@ def wptBarrierWater (L_s w_b w_ref z : ℝ) : ℝ :=
   if z ∈ Icc 0 L_s then (1 - w_b / w_ref) * (1 - z) else 0
 theorem wptBarrierWater_def (L_s w_b w_ref z : ℝ) :
     wptBarrierWater L_s w_b w_ref z =
-      if z ∈ Icc 0 L_s then (1 - w_b / w_ref) * (1 - z) else 0 := rfl
+      if z ∈ Icc 0 L_s then (1 - w_b / w_ref) * (1 - z) else 0 := by rfl
 @[simp, grind =] theorem wptBarrierWater_of_mem {L_s w_b w_ref z : ℝ} (hz : z ∈ Icc 0 L_s) :
     wptBarrierWater L_s w_b w_ref z = bctWaterProfile w_b w_ref z := by
   simp [wptBarrierWater_def, bctWaterProfile_def, hz]
@@ -652,7 +712,7 @@ theorem wptBarrierWater_barrierConc_vie {L_s ξ μ w_b w_ref : ℝ} {I ε_ν ε_
 
 /-- Uniform constant humidity profile $w_c(z) = 1 - w_b / w^{\mathrm{ref}}$. -/
 def wptConstWater (w_b w_ref _z : ℝ) : ℝ := 1 - w_b / w_ref
-theorem wptConstWater_def (w_b w_ref z : ℝ) : wptConstWater w_b w_ref z = 1 - w_b / w_ref := rfl
+theorem wptConstWater_def (w_b w_ref z : ℝ) : wptConstWater w_b w_ref z = 1 - w_b / w_ref := by rfl
 theorem bctWaterProfile_le_wptConstWater {w_b w_ref z : ℝ} (hw_ref : 0 < w_ref) (hwb : w_b ≤ w_ref)
     (hz : z ∈ Icc 0 1) :
     0 ≤ bctWaterProfile w_b w_ref z ∧ bctWaterProfile w_b w_ref z ≤ wptConstWater w_b w_ref z :=
@@ -672,6 +732,199 @@ theorem wptConstWater_conc_le_bct {ξ μ w_b w_ref : ℝ} {I ε_ν ε_g : ℝ �
     (fun _ hζ ↦ (bctWaterProfile_le_wptConstWater hw_ref hwb hζ).1)
     (fun _ hζ ↦ (bctWaterProfile_le_wptConstWater hw_ref hwb hζ).2) hν_nn hg_nn hc_const hz ht
 
+private lemma continuousOn_vieRate_slice {ξ μ : ℝ} {w I ε_ν ε_g : ℝ → ℝ} {c : ℝ → ℝ → ℝ}
+    (hc : IsVIESolution ξ μ w I ε_ν ε_g c)
+    (hI : ContinuousOn I (Icc 0 1)) (hν : ContinuousOn ε_ν (Icc 0 1))
+    (hg : ContinuousOn ε_g (Icc 0 1)) {z : ℝ} (hz : z ∈ Icc 0 1) :
+    ContinuousOn (fun τ ↦ wavelengthRate μ I ε_ν ε_g z (∫ ζ in (0 : ℝ)..z, c ζ τ))
+      (Icc 0 1) := by
+  let clamp : ℝ → ℝ := fun x ↦ max 0 (min 1 x)
+  have hclamp : Continuous clamp := continuous_const.max (continuous_const.min continuous_id)
+  have hc_ext : Continuous (fun p : ℝ × ℝ ↦ c (clamp p.2) (clamp p.1)) :=
+    hc.continuousOn.comp_continuous
+      ((hclamp.comp continuous_snd).prodMk (hclamp.comp continuous_fst))
+      fun _ ↦ ⟨⟨le_max_left _ _, max_le zero_le_one (min_le_left _ _)⟩,
+        ⟨le_max_left _ _, max_le zero_le_one (min_le_left _ _)⟩⟩
+  have hM_cont : Continuous (fun τ : ℝ ↦ ∫ ζ in (0 : ℝ)..z, c (clamp ζ) (clamp τ)) :=
+    contDiff_zero.mp ((contDiff_zero.mpr hc_ext).parametric_intervalIntegral :
+      ContDiff ℝ (0 : ℕ∞) (fun τ : ℝ ↦ ∫ ζ in (0 : ℝ)..z, c (clamp ζ) (clamp τ)))
+  refine ((continuous_wavelengthRate μ hI hν hg).comp
+    ((continuous_const (y := z)).prodMk hM_cont)).continuousOn.congr fun τ hτ ↦ ?_
+  dsimp only [Function.comp_apply, Function.uncurry]; congr 1
+  refine intervalIntegral.integral_congr fun ζ hζ ↦ ?_
+  rw [uIcc_of_le hz.1] at hζ
+  simp only [clamp, min_eq_right (hζ.2.trans hz.2), max_eq_right hζ.1,
+    min_eq_right hτ.2, max_eq_right hτ.1]
+
+/-- Non-quasimonotone constant-water WPT dominance (`c_const ≤ c_bct`) without requiring
+$0 \le \varepsilon_\nu$ (covering BCT $\nu = 1/4$ where $\varepsilon_\nu < 0$): holds whenever the
+uniform Lipschitz rate bound $L_m = 2 M_I e^{\mu (M_\nu + M_g)} \mu M_\nu$ is dominated by a
+lower bound `r_min` on `wavelengthRate z m` over $0 \le z \le 1$ and $0 \le m \le z$. -/
+theorem wptConstWater_conc_le_bct_of_rate_bound {ξ μ w_b w_ref M_I M_ν M_g r_min : ℝ}
+    {I ε_ν ε_g : ℝ → ℝ} {c_bct c_const : ℝ → ℝ → ℝ}
+    (hξ : 0 ≤ ξ) (hμ : 0 ≤ μ) (hw_ref : 0 < w_ref) (hwb : w_b ≤ w_ref)
+    (hI : ContinuousOn I (Icc 0 1)) (hν : ContinuousOn ε_ν (Icc 0 1))
+    (hg : ContinuousOn ε_g (Icc 0 1)) (hI_nn : ∀ l ∈ Icc 0 1, 0 ≤ I l)
+    (hI_b : ∀ l ∈ Icc 0 1, |I l| ≤ M_I) (hν_b : ∀ l ∈ Icc 0 1, |ε_ν l| ≤ M_ν)
+    (hg_b : ∀ l ∈ Icc 0 1, |ε_g l| ≤ M_g)
+    (hr_min : ∀ z ∈ Icc 0 1, ∀ m ∈ Icc 0 z, r_min ≤ wavelengthRate μ I ε_ν ε_g z m)
+    (hgap : 2 * M_I * Real.exp (μ * (M_ν + M_g)) * μ * M_ν ≤ r_min)
+    (hc_bct : IsVIESolution ξ μ (bctWaterProfile w_b w_ref) I ε_ν ε_g c_bct)
+    (hc_const : IsVIESolution ξ μ (wptConstWater w_b w_ref) I ε_ν ε_g c_const)
+    {z t : ℝ} (hz : z ∈ Icc 0 1) (ht : t ∈ Icc 0 1) : c_const z t ≤ c_bct z t := by
+  let R_bct : ℝ → ℝ := fun τ ↦ wavelengthRate μ I ε_ν ε_g z (∫ ζ in (0 : ℝ)..z, c_bct ζ τ)
+  let R_con : ℝ → ℝ := fun τ ↦ wavelengthRate μ I ε_ν ε_g z (∫ ζ in (0 : ℝ)..z, c_const ζ τ)
+  have hint_bct : IntervalIntegrable R_bct volume 0 t :=
+    ((continuousOn_vieRate_slice hc_bct hI hν hg hz).mono
+      (Icc_subset_Icc_right ht.2)).intervalIntegrable_of_Icc ht.1
+  have hint_con : IntervalIntegrable R_con volume 0 t :=
+    ((continuousOn_vieRate_slice hc_const hI hν hg hz).mono
+      (Icc_subset_Icc_right ht.2)).intervalIntegrable_of_Icc ht.1
+  have hM_I : 0 ≤ M_I := (abs_nonneg _).trans (hI_b 0 ⟨le_rfl, zero_le_one⟩)
+  have hM_ν : 0 ≤ M_ν := (abs_nonneg _).trans (hν_b 0 ⟨le_rfl, zero_le_one⟩)
+  have hM_g : 0 ≤ M_g := (abs_nonneg _).trans (hg_b 0 ⟨le_rfl, zero_le_one⟩)
+  have hcoeff : 0 ≤ 1 - w_b / w_ref := sub_nonneg.mpr ((div_le_one hw_ref).mpr hwb)
+  have hpt : ∀ τ ∈ Icc 0 t,
+      bctWaterProfile w_b w_ref z * R_bct τ ≤ wptConstWater w_b w_ref z * R_con τ := by
+    intro τ hτ
+    have hτ1 : τ ∈ Icc 0 1 := ⟨hτ.1, hτ.2.trans ht.2⟩
+    have hc_bct_sub : ContinuousOn (fun ζ ↦ c_bct ζ τ) (Icc 0 z) :=
+      (hc_bct.continuousOn.comp (continuousOn_id.prodMk continuousOn_const)
+        fun ζ hζ ↦ ⟨⟨hζ.1, hζ.2.trans hz.2⟩, hτ1⟩)
+    have hc_con_sub : ContinuousOn (fun ζ ↦ c_const ζ τ) (Icc 0 z) :=
+      (hc_const.continuousOn.comp (continuousOn_id.prodMk continuousOn_const)
+        fun ζ hζ ↦ ⟨⟨hζ.1, hζ.2.trans hz.2⟩, hτ1⟩)
+    have hm_bct_mem : (∫ ζ in (0 : ℝ)..z, c_bct ζ τ) ∈ Icc 0 1 := by
+      refine ⟨intervalIntegral.integral_nonneg hz.1 fun ζ hζ ↦
+        (hc_bct.pos ⟨hζ.1, hζ.2.trans hz.2⟩ hτ1).le, ?_⟩
+      calc ∫ ζ in (0 : ℝ)..z, c_bct ζ τ
+          ≤ ∫ _ in (0 : ℝ)..z, (1 : ℝ) :=
+            intervalIntegral.integral_mono_on hz.1 (hc_bct_sub.intervalIntegrable_of_Icc hz.1)
+              intervalIntegrable_const fun ζ hζ ↦ hc_bct.le_one ⟨hζ.1, hζ.2.trans hz.2⟩ hτ1
+                (mul_nonneg hξ (bctWaterProfile_nonneg hw_ref hwb (hζ.2.trans hz.2))) hI_nn
+        _ = z := by simp
+        _ ≤ 1 := hz.2
+    have hm_con_mem : (∫ ζ in (0 : ℝ)..z, c_const ζ τ) ∈ Icc 0 z := by
+      refine ⟨intervalIntegral.integral_nonneg hz.1 fun ζ hζ ↦
+        (hc_const.pos ⟨hζ.1, hζ.2.trans hz.2⟩ hτ1).le, ?_⟩
+      calc ∫ ζ in (0 : ℝ)..z, c_const ζ τ
+          ≤ ∫ _ in (0 : ℝ)..z, (1 : ℝ) :=
+            intervalIntegral.integral_mono_on hz.1 (hc_con_sub.intervalIntegrable_of_Icc hz.1)
+              intervalIntegrable_const fun ζ hζ ↦ hc_const.le_one ⟨hζ.1, hζ.2.trans hz.2⟩ hτ1
+                (mul_nonneg hξ hcoeff) hI_nn
+        _ = z := by simp
+    have hm_diff :
+        |(∫ ζ in (0 : ℝ)..z, c_bct ζ τ) - (∫ ζ in (0 : ℝ)..z, c_const ζ τ)| ≤ z := by
+      rw [← intervalIntegral.integral_sub (hc_bct_sub.intervalIntegrable_of_Icc hz.1)
+        (hc_con_sub.intervalIntegrable_of_Icc hz.1)]
+      have hsub1 : ∀ ζ ∈ uIoc (0 : ℝ) z, ‖c_bct ζ τ - c_const ζ τ‖ ≤ (1 : ℝ) := by
+        intro ζ hζ
+        rw [uIoc_of_le hz.1] at hζ
+        have hζ1 : ζ ∈ Icc 0 1 := ⟨hζ.1.le, hζ.2.trans hz.2⟩
+        have hb1 := hc_bct.mem_Ioc hζ1 hτ1
+          (mul_nonneg hξ (bctWaterProfile_nonneg hw_ref hwb hζ1.2)) hI_nn
+        have hc1 := hc_const.mem_Ioc hζ1 hτ1 (mul_nonneg hξ hcoeff) hI_nn
+        rw [Real.norm_eq_abs, abs_le]; constructor <;> linarith [hb1.1, hb1.2, hc1.1, hc1.2]
+      simpa [abs_of_nonneg hz.1] using intervalIntegral.norm_integral_le_of_norm_le_const hsub1
+    have hrate_diff := abs_wavelengthRate_sub_le_of_bounds (μ := μ) (M_I := M_I) (M_ν := M_ν)
+      (M_g := M_g) (Z := 1) (R := 1) hI hν hg hI_b hν_b hg_b
+      (by rw [abs_of_nonneg hz.1]; exact hz.2)
+      (by rw [abs_of_nonneg hm_bct_mem.1]; exact hm_bct_mem.2)
+      (by rw [abs_of_nonneg hm_con_mem.1]; exact hm_con_mem.2.trans hz.2)
+    have hLm_bound : R_bct τ - R_con τ ≤
+        2 * M_I * Real.exp (μ * (M_ν + M_g)) * μ * M_ν * z := by
+      have h1 : R_bct τ - R_con τ ≤ |R_bct τ - R_con τ| := le_abs_self _
+      have h2 := hrate_diff.trans (mul_le_mul_of_nonneg_left hm_diff (by positivity))
+      simpa only [abs_of_nonneg hμ, one_mul, mul_one] using h1.trans h2
+    have hr_con : r_min ≤ R_con τ := hr_min z hz _ hm_con_mem
+    have hL_le : (1 - z) * (R_bct τ - R_con τ) ≤ r_min * z := by
+      have hprod : (1 - z) * (R_bct τ - R_con τ) ≤
+          1 * (2 * M_I * Real.exp (μ * (M_ν + M_g)) * μ * M_ν * z) := by
+        by_cases hsign : 0 ≤ R_bct τ - R_con τ
+        · exact mul_le_mul (by linarith [hz.1]) hLm_bound hsign zero_le_one
+        · push Not at hsign
+          exact (mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.mpr hz.2) hsign.le).trans
+            (mul_nonneg zero_le_one (mul_nonneg (by positivity) hz.1))
+      exact hprod.trans (by simpa only [one_mul] using mul_le_mul_of_nonneg_right hgap hz.1)
+    rw [bctWaterProfile_def, wptConstWater_def]
+    have key : (1 - w_b / w_ref) * (1 - z) * R_bct τ ≤ (1 - w_b / w_ref) * R_con τ ↔
+        0 ≤ (1 - w_b / w_ref) * (z * R_con τ - (1 - z) * (R_bct τ - R_con τ)) := by
+      constructor <;> intro h <;> linarith
+    rw [key]
+    exact mul_nonneg hcoeff (by nlinarith [hz.1, hr_con, hL_le])
+  have hint_le : ∫ τ in (0 : ℝ)..t, bctWaterProfile w_b w_ref z * R_bct τ ≤
+      ∫ τ in (0 : ℝ)..t, wptConstWater w_b w_ref z * R_con τ :=
+    intervalIntegral.integral_mono_on ht.1 (hint_bct.const_mul _) (hint_con.const_mul _) hpt
+  rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul] at hint_le
+  rw [hc_const.eq_exp hz ht, hc_bct.eq_exp hz ht, Real.exp_le_exp]
+  change -ξ * wptConstWater w_b w_ref z * ∫ τ in (0 : ℝ)..t, R_con τ ≤
+    -ξ * bctWaterProfile w_b w_ref z * ∫ τ in (0 : ℝ)..t, R_bct τ
+  have := mul_le_mul_of_nonneg_left hint_le hξ
+  linarith
+
+/-- Active non-vacuity witness for `wptConstWater_conc_le_bct_of_rate_bound` at BCT $\nu = 1/4$
+with `bctAbsorpG` (where `adimAbsorpDiff (1/4) _ _ = -15/4 < 0`). -/
+theorem wptConstWater_conc_le_bct_nu_quarter_witness :
+    let I : ℝ → ℝ := fun _ ↦ 1
+    let ε_c : ℝ → ℝ := fun _ ↦ 1
+    let ε_g : ℝ → ℝ := bctAbsorpG (1 / 4) ε_c
+    let ε_ν : ℝ → ℝ := adimAbsorpDiff (1 / 4) ε_c ε_g
+    (∀ l ∈ Icc (0 : ℝ) 1, ε_ν l < 0) ∧
+      ∀ z ∈ Icc (0 : ℝ) 1, ∀ t ∈ Icc (0 : ℝ) 1,
+        continuousSol 1 (1 / 32) (wptConstWater 0 1) I ε_ν ε_g z t ≤
+          continuousSol 1 (1 / 32) (bctWaterProfile 0 1) I ε_ν ε_g z t := by
+  intro I ε_c ε_g ε_ν
+  have hε_ν_eq : ∀ l : ℝ, ε_ν l = -(15 / 4) := fun l ↦ by
+    dsimp only [ε_ν, ε_g, ε_c]; rw [adimAbsorpDiff_bctNu_bctAbsorpG]; ring
+  have hε_g_eq : ∀ l : ℝ, ε_g l = 4 := fun l ↦ by
+    dsimp only [ε_g, ε_c]; rw [bctAbsorpG_bctNu]; ring
+  have hεg_cont : ContinuousOn ε_g (Icc 0 1) :=
+    (continuousOn_const (c := (4 : ℝ))).congr fun l _ ↦ hε_g_eq l
+  have hεν_cont : ContinuousOn ε_ν (Icc 0 1) :=
+    (continuousOn_const (c := -(15 / 4 : ℝ))).congr fun l _ ↦ hε_ν_eq l
+  refine ⟨fun l _ ↦ by rw [hε_ν_eq]; norm_num, fun z hz t ht ↦ ?_⟩
+  have hr_min : ∀ ζ ∈ Icc (0 : ℝ) 1, ∀ m ∈ Icc (0 : ℝ) ζ,
+      (24 / 25 : ℝ) ≤ wavelengthRate (1 / 32) I ε_ν ε_g ζ m := by
+    intro ζ hζ m hm
+    have hadim_ge : (3 / 4 : ℝ) ≤ adimIntensity (1 / 32) I ε_ν ε_g 0 ζ m := by
+      rw [adimIntensity_def, hε_ν_eq, hε_g_eq]; dsimp only [I]; rw [one_mul]
+      have hexp_arg : -(1 / 4 : ℝ) ≤ -(1 / 32) * (-(15 / 4) * m + ζ * 4) := by
+        nlinarith [hm.1, hm.2, hζ.1, hζ.2]
+      have hlin : (3 / 4 : ℝ) ≤ Real.exp (-(1 / 4 : ℝ)) := by
+        linarith [Real.add_one_le_exp (-(1 / 4 : ℝ))]
+      exact hlin.trans (Real.exp_le_exp.mpr hexp_arg)
+    have hadim_le : adimIntensity (1 / 32) I ε_ν ε_g 0 ζ m ≤ 1 := by
+      rw [adimIntensity_def, hε_ν_eq, hε_g_eq]; dsimp only [I]; rw [one_mul, Real.exp_le_one_iff]
+      nlinarith [hm.1, hm.2, hζ.1, hζ.2]
+    have hmono := monotoneOn_eilersPeeters_Icc ⟨by norm_num, by norm_num⟩ ⟨by linarith, hadim_le⟩
+      hadim_ge
+    have h34 : eilersPeeters (3 / 4) = 24 / 25 := by rw [eilersPeeters_def]; norm_num
+    rw [wavelengthRate_def]
+    have hconst : ∀ l : ℝ, eilersPeeters (adimIntensity (1 / 32) I ε_ν ε_g l ζ m) =
+        eilersPeeters (adimIntensity (1 / 32) I ε_ν ε_g 0 ζ m) := fun l ↦ by
+      simp only [adimIntensity_def, hε_ν_eq, hε_g_eq, I]
+    simp_rw [hconst]; simp only [intervalIntegral.integral_const, sub_zero, one_smul]; linarith
+  have hexp_lt : Real.exp ((1 / 32 : ℝ) * ((15 / 4) + 4)) < 2 := by
+    have hlt : (1 / 32 : ℝ) * ((15 / 4) + 4) < 1 / 4 := by norm_num
+    have he1 : Real.exp (1 / 4 : ℝ) < 2 := by
+      have hlo : (3 / 4 : ℝ) ≤ Real.exp (-(1 / 4 : ℝ)) := by
+        linarith [Real.add_one_le_exp (-(1 / 4 : ℝ))]
+      rw [← inv_inv (Real.exp (1 / 4 : ℝ)), ← Real.exp_neg]
+      rw [inv_lt_iff_one_lt_mul₀ (Real.exp_pos _)]; linarith
+    exact (Real.exp_lt_exp.mpr hlt).trans he1
+  have hgap : 2 * (1 : ℝ) * Real.exp ((1 / 32 : ℝ) * ((15 / 4) + 4)) * (1 / 32) * (15 / 4) ≤
+      24 / 25 := by
+    nlinarith [Real.exp_pos ((1 / 32 : ℝ) * ((15 / 4) + 4))]
+  exact wptConstWater_conc_le_bct_of_rate_bound (M_I := 1) (M_ν := 15 / 4) (M_g := 4)
+    (r_min := 24 / 25) zero_le_one (by norm_num) zero_lt_one zero_le_one continuousOn_const
+    hεν_cont hεg_cont (fun _ _ ↦ zero_le_one)
+    (fun _ _ ↦ by norm_num) (fun l _ ↦ by rw [hε_ν_eq]; norm_num)
+    (fun l _ ↦ by rw [hε_g_eq]; norm_num) hr_min hgap
+    (isVIESolution_continuousSol (contDiff_bctWaterProfile (n := ⊤)).continuous.continuousOn
+      continuousOn_const hεν_cont hεg_cont)
+    (isVIESolution_continuousSol continuousOn_const continuousOn_const
+      hεν_cont hεg_cont) hz ht
+
 /-! ### 4. Relative Overall Concentration and OAT Sensitivity Analysis -/
 
 /-- Discrete space-time overall $CdS$ concentration on $[0, 1]^2$. -/
@@ -679,7 +932,7 @@ def discreteOverallConc (N_z N_t : ℕ) (u : ℕ → ℕ → ℝ) : ℝ :=
   meshStep N_t * meshStep N_z * ∑ n ∈ Finset.range (N_t + 1), ∑ j ∈ Finset.range (N_z + 1), u n j
 theorem discreteOverallConc_def (N_z N_t : ℕ) (u : ℕ → ℕ → ℝ) :
     discreteOverallConc N_z N_t u = meshStep N_t * meshStep N_z *
-      ∑ n ∈ Finset.range (N_t + 1), ∑ j ∈ Finset.range (N_z + 1), u n j := rfl
+      ∑ n ∈ Finset.range (N_t + 1), ∑ j ∈ Finset.range (N_z + 1), u n j := by rfl
 @[simp, grind =] theorem discreteOverallConc_zero_space (N_t : ℕ) (u : ℕ → ℕ → ℝ) :
     discreteOverallConc 0 N_t u = 0 := by simp [discreteOverallConc_def]
 @[simp, grind =] theorem discreteOverallConc_zero_time (N_z : ℕ) (u : ℕ → ℕ → ℝ) :
@@ -706,7 +959,7 @@ theorem discreteRelOverallConc_def (w I ε_c ε_g : ℝ → ℝ) (N_z N_t N_lam 
     discreteRelOverallConc w I ε_c ε_g N_z N_t N_lam ν₀ μ₀ ξ₀ ν μ ξ =
       discreteOverallConc N_z N_t (pcSol ξ μ w I (adimAbsorpDiff ν ε_c ε_g) ε_g N_z N_t N_lam) /
         discreteOverallConc N_z N_t
-          (pcSol ξ₀ μ₀ w I (adimAbsorpDiff ν₀ ε_c ε_g) ε_g N_z N_t N_lam) := rfl
+          (pcSol ξ₀ μ₀ w I (adimAbsorpDiff ν₀ ε_c ε_g) ε_g N_z N_t N_lam) := by rfl
 @[simp, grind =] theorem discreteRelOverallConc_base (w I ε_c ε_g : ℝ → ℝ) {N_z N_t : ℕ}
     (hNz : 0 < N_z) (hNt : 0 < N_t) (N_lam : ℕ) (ν₀ μ₀ ξ₀ : ℝ) :
     discreteRelOverallConc w I ε_c ε_g N_z N_t N_lam ν₀ μ₀ ξ₀ ν₀ μ₀ ξ₀ = 1 :=
@@ -721,7 +974,7 @@ theorem discreteRelOverallConc_pos (w I ε_c ε_g : ℝ → ℝ) {N_z N_t : ℕ}
 /-- Continuous space-time overall $CdS$ concentration $\int_0^1 \int_0^1 c(z, t)\,dz\,dt$. -/
 def continuousOverallConc (c : ℝ → ℝ → ℝ) : ℝ := ∫ t in (0 : ℝ)..1, ∫ z in (0 : ℝ)..1, c z t
 theorem continuousOverallConc_def (c : ℝ → ℝ → ℝ) :
-    continuousOverallConc c = ∫ t in (0 : ℝ)..1, ∫ z in (0 : ℝ)..1, c z t := rfl
+    continuousOverallConc c = ∫ t in (0 : ℝ)..1, ∫ z in (0 : ℝ)..1, c z t := by rfl
 private lemma continuousOn_spatialIntegral {c : ℝ → ℝ → ℝ}
     (hc : ContinuousOn (Function.uncurry c) (Icc 0 1 ×ˢ Icc 0 1)) :
     ContinuousOn (fun t ↦ ∫ z in (0 : ℝ)..1, c z t) (Icc 0 1) := by
@@ -766,12 +1019,14 @@ theorem continuousOverallConc_mono {c₁ c₂ : ℝ → ℝ → ℝ}
           fun _ hz ↦ ⟨hz, ht⟩).intervalIntegrable_of_Icc zero_le_one) fun z hz ↦ hle z hz t ht
 private lemma continuousOn_adimAbsorpDiff (ν : ℝ) {ε_c ε_g : ℝ → ℝ}
     (hεc : ContinuousOn ε_c (Icc 0 1)) (hεg : ContinuousOn ε_g (Icc 0 1)) :
-    ContinuousOn (adimAbsorpDiff ν ε_c ε_g) (Icc 0 1) :=
-  ((continuousOn_const.mul hεc).sub hεg).congr fun l _ ↦ (adimAbsorpDiff_def ν ε_c ε_g l).symm
+    ContinuousOn (adimAbsorpDiff ν ε_c ε_g) (Icc 0 1) := by
+  simp_rw [funext (adimAbsorpDiff_def ν ε_c ε_g)]
+  exact (continuousOn_const.mul hεc).sub hεg
 private lemma adimAbsorpDiff_mono_nu {ε_c ε_g : ℝ → ℝ} {ν₁ ν₂ : ℝ} (hν : ν₁ ≤ ν₂)
     (hc : ∀ l ∈ Icc 0 1, 0 ≤ ε_c l) {l : ℝ} (hl : l ∈ Icc 0 1) :
-    adimAbsorpDiff ν₁ ε_c ε_g l ≤ adimAbsorpDiff ν₂ ε_c ε_g l :=
-  sub_le_sub_right (mul_le_mul_of_nonneg_right hν (hc l hl)) _
+    adimAbsorpDiff ν₁ ε_c ε_g l ≤ adimAbsorpDiff ν₂ ε_c ε_g l := by
+  rw [adimAbsorpDiff_def, adimAbsorpDiff_def]
+  exact sub_le_sub_right (mul_le_mul_of_nonneg_right hν (hc l hl)) _
 private lemma isVIE_adim {w I ε_c ε_g : ℝ → ℝ} (hw : ContinuousOn w (Icc 0 1))
     (hI : ContinuousOn I (Icc 0 1)) (hεc : ContinuousOn ε_c (Icc 0 1))
     (hεg : ContinuousOn ε_g (Icc 0 1)) (ν μ ξ : ℝ) :
@@ -791,11 +1046,11 @@ def continuousRelOverallConc (w I ε_c ε_g : ℝ → ℝ) (ν₀ μ₀ ξ₀ ν
 theorem continuousRelOverallConc_def (w I ε_c ε_g : ℝ → ℝ) (ν₀ μ₀ ξ₀ ν μ ξ : ℝ) :
     continuousRelOverallConc w I ε_c ε_g ν₀ μ₀ ξ₀ ν μ ξ =
       continuousOverallConc (continuousSol ξ μ w I (adimAbsorpDiff ν ε_c ε_g) ε_g) /
-        continuousOverallConc (continuousSol ξ₀ μ₀ w I (adimAbsorpDiff ν₀ ε_c ε_g) ε_g) := rfl
+        continuousOverallConc (continuousSol ξ₀ μ₀ w I (adimAbsorpDiff ν₀ ε_c ε_g) ε_g) := by rfl
 
 /-- One-factor-At-a-Time (OAT) perturbation step $\delta_\theta^k = \frac{k \theta_0}{100}$. -/
 def oatStep (θ₀ : ℝ) (k : ℕ) : ℝ := (k : ℝ) * θ₀ / 100
-theorem oatStep_def (θ₀ : ℝ) (k : ℕ) : oatStep θ₀ k = (k : ℝ) * θ₀ / 100 := rfl
+theorem oatStep_def (θ₀ : ℝ) (k : ℕ) : oatStep θ₀ k = (k : ℝ) * θ₀ / 100 := by rfl
 @[simp, grind =] theorem oatStep_zero (θ₀ : ℝ) : oatStep θ₀ 0 = 0 := by simp [oatStep_def]
 theorem oatStep_succ_sub (θ₀ : ℝ) (k : ℕ) : oatStep θ₀ (k + 1) - oatStep θ₀ k = θ₀ / 100 := by
   rw [oatStep_def, oatStep_def, Nat.cast_add, Nat.cast_one]; ring
@@ -813,7 +1068,7 @@ def oatFiniteDiffPlus (F : ℝ → ℝ) (θ₀ : ℝ) (k : ℕ) : ℝ :=
     ((θ₀ + oatStep θ₀ (k + 1)) - (θ₀ + oatStep θ₀ k))
 theorem oatFiniteDiffPlus_def (F : ℝ → ℝ) (θ₀ : ℝ) (k : ℕ) :
     oatFiniteDiffPlus F θ₀ k = (F (θ₀ + oatStep θ₀ (k + 1)) - F (θ₀ + oatStep θ₀ k)) /
-      ((θ₀ + oatStep θ₀ (k + 1)) - (θ₀ + oatStep θ₀ k)) := rfl
+      ((θ₀ + oatStep θ₀ (k + 1)) - (θ₀ + oatStep θ₀ k)) := by rfl
 theorem oatFiniteDiffPlus_eq (F : ℝ → ℝ) (θ₀ : ℝ) (k : ℕ) :
     oatFiniteDiffPlus F θ₀ k =
       (F (θ₀ + oatStep θ₀ (k + 1)) - F (θ₀ + oatStep θ₀ k)) / (θ₀ / 100) := by
@@ -826,7 +1081,7 @@ def oatFiniteDiffMinus (F : ℝ → ℝ) (θ₀ : ℝ) (k : ℕ) : ℝ :=
     ((θ₀ - oatStep θ₀ (k + 1)) - (θ₀ - oatStep θ₀ k))
 theorem oatFiniteDiffMinus_def (F : ℝ → ℝ) (θ₀ : ℝ) (k : ℕ) :
     oatFiniteDiffMinus F θ₀ k = (F (θ₀ - oatStep θ₀ (k + 1)) - F (θ₀ - oatStep θ₀ k)) /
-      ((θ₀ - oatStep θ₀ (k + 1)) - (θ₀ - oatStep θ₀ k)) := rfl
+      ((θ₀ - oatStep θ₀ (k + 1)) - (θ₀ - oatStep θ₀ k)) := by rfl
 theorem oatFiniteDiffMinus_eq (F : ℝ → ℝ) (θ₀ : ℝ) (k : ℕ) :
     oatFiniteDiffMinus F θ₀ k =
       (F (θ₀ - oatStep θ₀ k) - F (θ₀ - oatStep θ₀ (k + 1))) / (θ₀ / 100) := by
@@ -877,8 +1132,9 @@ private lemma continuousRelOverallConc_le_of_sol_le {ν₀ μ₀ ξ₀ ν₁ μ�
         continuousSol ξ₂ μ₂ w I (adimAbsorpDiff ν₂ ε_c ε_g) ε_g z t) :
     continuousRelOverallConc w I ε_c ε_g ν₀ μ₀ ξ₀ ν₁ μ₁ ξ₁ ≤
       continuousRelOverallConc w I ε_c ε_g ν₀ μ₀ ξ₀ ν₂ μ₂ ξ₂ :=
-  div_le_div_of_nonneg_right (continuousOverallConc_mono (isVIE_adim hw hI hεc hεg ν₁ μ₁ ξ₁).1
-    (isVIE_adim hw hI hεc hεg ν₂ μ₂ ξ₂).1 hle)
+  div_le_div_of_nonneg_right
+    (continuousOverallConc_mono (isVIE_adim hw hI hεc hεg ν₁ μ₁ ξ₁).continuousOn
+      (isVIE_adim hw hI hεc hεg ν₂ μ₂ ξ₂).continuousOn hle)
     (isVIE_adim hw hI hεc hεg ν₀ μ₀ ξ₀).continuousOverallConc_pos.le
 
 section Monotonicity
@@ -994,6 +1250,142 @@ theorem continuousRelOverallConc_oat_witness :
     continuousRelOverallConc_oatFiniteDiffPlus_xi_nonpos continuousOn_const continuousOn_const
       continuousOn_const continuousOn_const (fun _ _ ↦ zero_le_one) (fun _ _ ↦ zero_le_one)
       zero_lt_one 0⟩
+
+/-- For all $\nu \ge 0$ and nonnegative absorptivities $\varepsilon_c, \varepsilon_g \ge 0$, the
+physical optical depth $\varepsilon_\nu(\lambda) m + z \varepsilon_g(\lambda) =
+\nu \varepsilon_c(\lambda) m + (z - m) \varepsilon_g(\lambda)$ is nonnegative whenever
+$0 \le m \le z$, even when $\varepsilon_\nu(\lambda) < 0$ (such as BCT $\nu = 1/4$). -/
+theorem adimAbsorpDiff_optical_depth_nonneg {ν : ℝ} {ε_c ε_g : ℝ → ℝ} {l z m : ℝ}
+    (hν : 0 ≤ ν) (hc : 0 ≤ ε_c l) (hg : 0 ≤ ε_g l) (hm : 0 ≤ m) (hmz : m ≤ z) :
+    0 ≤ adimAbsorpDiff ν ε_c ε_g l * m + z * ε_g l := by
+  rw [adimAbsorpDiff_def]
+  nlinarith [mul_nonneg (mul_nonneg hν hc) hm, mul_nonneg (sub_nonneg.mpr hmz) hg]
+
+/-- Zero-attenuation comparison valid for **all** $\nu \ge 0$ (including the BCT ratio $\nu = 1/4$
+where `adimAbsorpDiff < 0`): whenever $I \in [0, 1]$ and $0 \le \xi, \mu, w, \varepsilon_c,
+\varepsilon_g$, optical attenuation $\mu \ge 0$ preserves at least as much $CdS$ as $\mu = 0$. -/
+theorem IsVIESolution.zero_mu_le_of_adimAbsorpDiff {ξ μ ν : ℝ} {w I ε_c ε_g : ℝ → ℝ}
+    {c₀ c : ℝ → ℝ → ℝ} (hξ : 0 ≤ ξ) (hμ : 0 ≤ μ) (hν : 0 ≤ ν)
+    (hI : ContinuousOn I (Icc 0 1)) (hεc : ContinuousOn ε_c (Icc 0 1))
+    (hεg : ContinuousOn ε_g (Icc 0 1)) (hI_mem : ∀ l ∈ Icc 0 1, I l ∈ Icc 0 1)
+    (hw_nn : ∀ z ∈ Icc 0 1, 0 ≤ w z) (hc_nn : ∀ l ∈ Icc 0 1, 0 ≤ ε_c l)
+    (hg_nn : ∀ l ∈ Icc 0 1, 0 ≤ ε_g l)
+    (hc₀ : IsVIESolution ξ 0 w I (adimAbsorpDiff ν ε_c ε_g) ε_g c₀)
+    (hc : IsVIESolution ξ μ w I (adimAbsorpDiff ν ε_c ε_g) ε_g c)
+    {z t : ℝ} (hz : z ∈ Icc 0 1) (ht : t ∈ Icc 0 1) : c₀ z t ≤ c z t := by
+  have hI_nn : ∀ l ∈ Icc 0 1, 0 ≤ I l := fun l hl ↦ (hI_mem l hl).1
+  let R : ℝ → ℝ := fun τ ↦
+    wavelengthRate μ I (adimAbsorpDiff ν ε_c ε_g) ε_g z (∫ ζ in (0 : ℝ)..z, c ζ τ)
+  let R₀ : ℝ → ℝ := fun τ ↦
+    wavelengthRate 0 I (adimAbsorpDiff ν ε_c ε_g) ε_g z (∫ ζ in (0 : ℝ)..z, c₀ ζ τ)
+  have hint : IntervalIntegrable R volume 0 t :=
+    ((continuousOn_vieRate_slice hc hI (continuousOn_adimAbsorpDiff ν hεc hεg) hεg hz).mono
+      (Icc_subset_Icc_right ht.2)).intervalIntegrable_of_Icc ht.1
+  have hint₀ : IntervalIntegrable R₀ volume 0 t :=
+    ((continuousOn_vieRate_slice hc₀ hI (continuousOn_adimAbsorpDiff ν hεc hεg) hεg hz).mono
+      (Icc_subset_Icc_right ht.2)).intervalIntegrable_of_Icc ht.1
+  have hR_le : ∀ τ ∈ Icc 0 t, R τ ≤ R₀ τ := by
+    intro τ hτ
+    have hτ1 : τ ∈ Icc 0 1 := ⟨hτ.1, hτ.2.trans ht.2⟩
+    have hc_sub : ContinuousOn (fun ζ ↦ c ζ τ) (Icc 0 z) :=
+      hc.continuousOn.comp (continuousOn_id.prodMk continuousOn_const)
+        fun ζ hζ ↦ ⟨⟨hζ.1, hζ.2.trans hz.2⟩, hτ1⟩
+    have hm_nn : 0 ≤ ∫ ζ in (0 : ℝ)..z, c ζ τ :=
+      intervalIntegral.integral_nonneg hz.1 fun ζ hζ ↦
+        (hc.pos ⟨hζ.1, hζ.2.trans hz.2⟩ hτ1).le
+    have hm_le : ∫ ζ in (0 : ℝ)..z, c ζ τ ≤ z := by
+      calc ∫ ζ in (0 : ℝ)..z, c ζ τ
+          ≤ ∫ _ in (0 : ℝ)..z, (1 : ℝ) :=
+            intervalIntegral.integral_mono_on hz.1 (hc_sub.intervalIntegrable_of_Icc hz.1)
+              intervalIntegrable_const fun ζ hζ ↦ hc.le_one ⟨hζ.1, hζ.2.trans hz.2⟩ hτ1
+                (mul_nonneg hξ (hw_nn _ ⟨hζ.1, hζ.2.trans hz.2⟩)) hI_nn
+        _ = z := by simp
+    have hcont_l : ContinuousOn (fun l ↦ eilersPeeters (adimIntensity μ I
+        (adimAbsorpDiff ν ε_c ε_g) ε_g l z (∫ ζ in (0 : ℝ)..z, c ζ τ))) (Icc 0 1) := by
+      simp_rw [adimIntensity_def]
+      exact continuous_eilersPeeters.comp_continuousOn
+        (hI.mul (Real.continuous_exp.comp_continuousOn
+          (continuousOn_const.mul (((continuousOn_adimAbsorpDiff ν hεc hεg).mul
+            continuousOn_const).add (continuousOn_const.mul hεg)))))
+    dsimp only [R, R₀]; rw [wavelengthRate_zero_mu, wavelengthRate_def]
+    refine intervalIntegral.integral_mono_on zero_le_one
+      (hcont_l.intervalIntegrable_of_Icc zero_le_one)
+      ((continuous_eilersPeeters.comp_continuousOn hI).intervalIntegrable_of_Icc zero_le_one)
+      fun l hl ↦ monotoneOn_eilersPeeters_Icc ?_ (hI_mem l hl) ?_
+    · refine ⟨adimIntensity_nonneg (hI_nn l hl), ?_⟩
+      rw [adimIntensity_def]
+      calc I l * Real.exp (-μ * (adimAbsorpDiff ν ε_c ε_g l * (∫ ζ in (0 : ℝ)..z, c ζ τ) +
+            z * ε_g l))
+          ≤ I l * 1 := mul_le_mul_of_nonneg_left (Real.exp_le_one_iff.mpr (by
+            have hopt := adimAbsorpDiff_optical_depth_nonneg hν (hc_nn l hl) (hg_nn l hl)
+              hm_nn hm_le
+            nlinarith)) (hI_nn l hl)
+        _ = I l := mul_one _
+        _ ≤ 1 := (hI_mem l hl).2
+    · rw [adimIntensity_def]
+      calc I l * Real.exp (-μ * (adimAbsorpDiff ν ε_c ε_g l * (∫ ζ in (0 : ℝ)..z, c ζ τ) +
+            z * ε_g l))
+          ≤ I l * 1 := mul_le_mul_of_nonneg_left (Real.exp_le_one_iff.mpr (by
+            have hopt := adimAbsorpDiff_optical_depth_nonneg hν (hc_nn l hl) (hg_nn l hl)
+              hm_nn hm_le
+            nlinarith)) (hI_nn l hl)
+        _ = I l := mul_one _
+  have hint_le : ∫ τ in (0 : ℝ)..t, R τ ≤ ∫ τ in (0 : ℝ)..t, R₀ τ :=
+    intervalIntegral.integral_mono_on ht.1 hint hint₀ hR_le
+  rw [hc₀.eq_exp hz ht, hc.eq_exp hz ht, Real.exp_le_exp]
+  change -ξ * w z * ∫ τ in (0 : ℝ)..t, R₀ τ ≤ -ξ * w z * ∫ τ in (0 : ℝ)..t, R τ
+  have hξw : 0 ≤ ξ * w z := mul_nonneg hξ (hw_nn z hz)
+  nlinarith
+
+/-- For all $\nu \ge 0$ (including BCT $\nu = 1/4$) and $I \in [0, 1]$ with $0 \le \xi, \mu, w,
+\varepsilon_c, \varepsilon_g$, `continuousRelOverallConc` at $\mu = 0$ bounds the attenuated
+relative overall concentration from below. -/
+theorem continuousRelOverallConc_zero_mu_le {w I ε_c ε_g : ℝ → ℝ}
+    (hw : ContinuousOn w (Icc 0 1)) (hI : ContinuousOn I (Icc 0 1))
+    (hεc : ContinuousOn ε_c (Icc 0 1)) (hεg : ContinuousOn ε_g (Icc 0 1))
+    (hw_nn : ∀ z ∈ Icc 0 1, 0 ≤ w z) (hI_mem : ∀ l ∈ Icc 0 1, I l ∈ Icc 0 1)
+    (hc_nn : ∀ l ∈ Icc 0 1, 0 ≤ ε_c l) (hg_nn : ∀ l ∈ Icc 0 1, 0 ≤ ε_g l)
+    {ν₀ μ₀ ξ₀ ν μ ξ : ℝ} (hν : 0 ≤ ν) (hμ : 0 ≤ μ) (hξ : 0 ≤ ξ) :
+    continuousRelOverallConc w I ε_c ε_g ν₀ μ₀ ξ₀ ν 0 ξ ≤
+      continuousRelOverallConc w I ε_c ε_g ν₀ μ₀ ξ₀ ν μ ξ :=
+  continuousRelOverallConc_le_of_sol_le hw hI hεc hεg fun _ hz _ ht ↦
+    (isVIE_adim hw hI hεc hεg ν 0 ξ).zero_mu_le_of_adimAbsorpDiff hξ hμ hν hI hεc hεg
+      hI_mem hw_nn hc_nn hg_nn (isVIE_adim hw hI hεc hεg ν μ ξ) hz ht
+
+/-- Active BCT ($\nu_0 = 1/4$, $\mu_0 = 153$, $\xi_0 = 3700$) non-vacuity witness in the
+non-quasimonotone regime `adimAbsorpDiff < 0`, instantiating unconditional $\xi$-OAT antitonicity
+and the zero-attenuation $\mu = 0 \le \mu$ bound. -/
+theorem continuousRelOverallConc_oat_bct_xi_witness :
+    let w : ℝ → ℝ := bctWaterProfile 5.77e-7 1.22e-6
+    let I : ℝ → ℝ := fun _ ↦ 1
+    let ε_c : ℝ → ℝ := fun _ ↦ 1
+    let ε_g : ℝ → ℝ := bctAbsorpG (1 / 4) ε_c
+    (∀ l ∈ Icc (0 : ℝ) 1, adimAbsorpDiff (1 / 4) ε_c ε_g l < 0) ∧
+      oatFiniteDiffPlus
+        (fun ξ ↦ continuousRelOverallConc w I ε_c ε_g (1 / 4) 153 3700 (1 / 4) 153 ξ) 3700 0 ≤ 0 ∧
+      oatFiniteDiffMinus
+        (fun ξ ↦ continuousRelOverallConc w I ε_c ε_g (1 / 4) 153 3700 (1 / 4) 153 ξ) 3700 0 ≤ 0 ∧
+      continuousRelOverallConc w I ε_c ε_g (1 / 4) 153 3700 (1 / 4) 0 3700 ≤
+        continuousRelOverallConc w I ε_c ε_g (1 / 4) 153 3700 (1 / 4) 153 3700 := by
+  intro w I ε_c ε_g
+  have hw_cont : ContinuousOn w (Icc 0 1) :=
+    (contDiff_bctWaterProfile (n := ⊤)).continuous.continuousOn
+  have hw_nn : ∀ z ∈ Icc (0 : ℝ) 1, 0 ≤ w z := fun z hz ↦
+    bctWaterProfile_nonneg (by norm_num) (by norm_num) hz.2
+  have hεg_cont : ContinuousOn ε_g (Icc 0 1) :=
+    (continuousOn_const (c := (4 : ℝ))).congr fun l _ ↦ by
+      dsimp only [ε_g, ε_c]; rw [bctAbsorpG_bctNu]; ring
+  refine ⟨fun l _ ↦ by dsimp only [ε_g, ε_c]; rw [adimAbsorpDiff_bctNu_bctAbsorpG]; norm_num,
+    continuousRelOverallConc_oatFiniteDiffPlus_xi_nonpos hw_cont continuousOn_const
+      continuousOn_const hεg_cont hw_nn (fun _ _ ↦ zero_le_one) (ν₀ := 1 / 4) (μ₀ := 153)
+      (by norm_num) 0,
+    continuousRelOverallConc_oatFiniteDiffMinus_xi_nonpos hw_cont continuousOn_const
+      continuousOn_const hεg_cont hw_nn (fun _ _ ↦ zero_le_one) (ν₀ := 1 / 4) (μ₀ := 153)
+      (k := 0) (by norm_num) (by norm_num),
+    continuousRelOverallConc_zero_mu_le hw_cont continuousOn_const continuousOn_const
+      hεg_cont hw_nn (fun _ _ ↦ ⟨zero_le_one, le_rfl⟩) (fun _ _ ↦ zero_le_one)
+      (fun l _ ↦ by dsimp only [ε_g, ε_c]; rw [bctAbsorpG_bctNu]; norm_num)
+      (by norm_num) (by norm_num) (by norm_num)⟩
 
 end
 end Papers.arxiv_2411_06997

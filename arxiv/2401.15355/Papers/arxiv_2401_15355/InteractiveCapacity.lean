@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mudit Aggarwal, Manuj Mukherjee, "Improved
-   bounds on the interactive capacity via error pattern analysis", arXiv:2401.15355 (v1),
+   bounds on the interactive capacity via error pattern analysis", arXiv:2401.15355 (v2),
    https://arxiv.org/abs/2401.15355. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ worst-case error probability `simFailureProb`, embedding of Algorithm 1 (`Simula
 into `NonAdaptiveSimulation`, achievable interactive coding rates (`Definition \ref{def:rate}`),
 interactive capacity $C_{\mathrm{int}}(\varepsilon)$, and Shannon capacity
 $C_{\mathrm{Sh}}(\varepsilon) = 1 - \varepsilon$ from Aggarwal and Mukherjee
-(`arXiv:2401.15355v1`, Sections 2 and 3). The repetition channel reduction and main capacity
+(`arXiv:2401.15355v2`, Sections 2 and 3). The repetition channel reduction and main capacity
 bounds appear in `Papers.«arxiv-2401.15355».RepetitionReduction` and
 `Papers.«arxiv-2401.15355».CapacityBounds`.
 
@@ -61,7 +61,7 @@ bounds appear in `Papers.«arxiv-2401.15355».RepetitionReduction` and
 
 Corresponds to Sections `\label{sec:prelim}` and `\label{sec:alg}` of Mudit Aggarwal and Manuj
 Mukherjee, *Improved bounds on the interactive capacity via error pattern analysis*
-(`arXiv:2401.15355v1`):
+(`arXiv:2401.15355v2`):
 
 - Section `\label{sec:prelim}`: `NonAdaptiveSimulation`, `NonAdaptiveSimulation.aliceObs`,
   `NonAdaptiveSimulation.bobObs`, `NonAdaptiveSimulation.outputA`,

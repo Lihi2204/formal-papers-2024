@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Claude-Alain Faure, "Elementary real
-   analysis without compactness argument", arXiv:2410.19376 (v1),
-   https://arxiv.org/abs/2410.19376v1. Original paper copyright (c) 2024 the author(s), licensed
+   analysis without compactness argument", arXiv:2410.19376 (v2),
+   https://arxiv.org/abs/2410.19376v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,12 +18,12 @@ public import Mathlib.Topology.UniformSpace.UniformConvergence
 import Mathlib.Topology.MetricSpace.Pseudo.Defs
 
 /-!
-# Cousin, Dini, Heine–Borel, Bolzano–Weierstrass, and Cantor (`arXiv:2410.19376v1`)
+# Cousin, Dini, Heine–Borel, Bolzano–Weierstrass, and Cantor (`arXiv:2410.19376v2`)
 
 This module formalizes the definitions of gauges, tagged partitions, and `δ`-fine partitions,
 together with Cousin's theorem, Dini's theorem, the Heine–Borel theorem, the
 Bolzano–Weierstrass theorem, and Cantor's intersection theorem from Claude-Alain Faure,
-*Elementary real analysis without compactness argument* (`arXiv:2410.19376v1`), proved directly
+*Elementary real analysis without compactness argument* (`arXiv:2410.19376v2`), proved directly
 via the First and Second key-lemmas.
 
 ## Main declarations
@@ -67,7 +67,7 @@ public section
 
 namespace Papers.arxiv_2410_19376
 
-/-- **Definition (1)** (`arXiv:2410.19376v1`, lines 322–323). A *gauge* on the interval `[a, b]`
+/-- **Definition (1)** (`arXiv:2410.19376v2`, lines 322–323). A *gauge* on the interval `[a, b]`
 is a strictly positive function `δ` on `[a, b]`. -/
 def IsGaugeOn (δ : ℝ → ℝ) (a b : ℝ) : Prop :=
   ∀ x ∈ Set.Icc a b, 0 < δ x
@@ -77,7 +77,7 @@ theorem isGaugeOn_iff (δ : ℝ → ℝ) (a b : ℝ) :
     IsGaugeOn δ a b ↔ ∀ x ∈ Set.Icc a b, 0 < δ x :=
   Iff.rfl
 
-/-- **Definition (2)** (`arXiv:2410.19376v1`, lines 325–326). A *tagged partition* of `[a, b]`
+/-- **Definition (2)** (`arXiv:2410.19376v2`, lines 325–326). A *tagged partition* of `[a, b]`
 consists of strictly increasing partition points `a = a₀ < a₁ < ⋯ < aₙ = b` together with tags
 `xᵢ ∈ [aᵢ₋₁, aᵢ]` for `i = 1, …, n`. -/
 @[ext]
@@ -97,7 +97,7 @@ structure TaggedPartition (a b : ℝ) where
   /-- Each tag belongs to its corresponding closed subinterval. -/
   tag_mem : ∀ i : Fin n, tags i ∈ Set.Icc (pts i.castSucc) (pts i.succ)
 
-/-- **Definition (3)** (`arXiv:2410.19376v1`, lines 328–330). A tagged partition `P` of `[a, b]`
+/-- **Definition (3)** (`arXiv:2410.19376v2`, lines 328–330). A tagged partition `P` of `[a, b]`
 is *`δ`-fine* if `[aᵢ₋₁, aᵢ] ⊆ [xᵢ - δ(xᵢ), xᵢ + δ(xᵢ)]` for every subinterval `i`. -/
 def TaggedPartition.IsDeltaFine {a b : ℝ} (P : TaggedPartition a b) (δ : ℝ → ℝ) : Prop :=
   ∀ i : Fin P.n,
@@ -139,7 +139,7 @@ private def appendTags {a s t : ℝ} (P₁ : TaggedPartition a s) (P₂ : Tagged
   else P₂.tags ⟨i.val - P₁.n, by omega⟩
 
 /-- Concatenation `P₁ ∪ P₂` of a tagged partition `P₁` of `[a, s]` and a tagged partition `P₂`
-of `[s, t]` into a tagged partition of `[a, t]` (`arXiv:2410.19376v1`, line 350). -/
+of `[s, t]` into a tagged partition of `[a, t]` (`arXiv:2410.19376v2`, line 350). -/
 def TaggedPartition.append {a s t : ℝ} (P₁ : TaggedPartition a s) (P₂ : TaggedPartition s t) :
     TaggedPartition a t where
   n := P₁.n + P₂.n
@@ -265,7 +265,7 @@ private lemma TaggedPartition.single_isDeltaFine {x s t : ℝ} (hxs : x < s) (ht
     exact ⟨le_trans hx_left hy.1, le_trans hy.2 hs_right⟩
   · exact (Nat.not_lt_zero _ (Nat.lt_of_succ_lt_succ hi)).elim
 
-/-- **Cousin's theorem** (`arXiv:2410.19376v1`, lines 338–357). For every gauge `δ` on `[a, b]`
+/-- **Cousin's theorem** (`arXiv:2410.19376v2`, lines 338–357). For every gauge `δ` on `[a, b]`
 (`a < b`), there exists a `δ`-fine tagged partition of `[a, b]`. -/
 theorem cousin_theorem {a b : ℝ} (hab : a < b) {δ : ℝ → ℝ} (hδ : IsGaugeOn δ a b) :
     ∃ P : TaggedPartition a b, P.IsDeltaFine δ := by
@@ -294,7 +294,7 @@ theorem cousin_theorem {a b : ℝ} (hab : a < b) {δ : ℝ → ℝ} (hδ : IsGau
   rcases (Set.Icc_eq_Icc_iff hab.le).mp huv with ⟨rfl, rfl⟩
   exact ⟨P, hP⟩
 
-/-- **Dini's theorem** (`arXiv:2410.19376v1`, lines 369–394). Let `(fₙ)` be a decreasing sequence
+/-- **Dini's theorem** (`arXiv:2410.19376v2`, lines 369–394). Let `(fₙ)` be a decreasing sequence
 of upper semicontinuous functions on a closed subset `C ⊆ [a, b]` converging pointwise to `0`
 on `C`. Then `(fₙ)` converges uniformly to `0` on `C`. -/
 theorem dini_theorem {a b : ℝ} {C : Set ℝ} (hC_sub : C ⊆ Set.Icc a b)
@@ -346,7 +346,7 @@ theorem dini_theorem {a b : ℝ} {C : Set ℝ} (hC_sub : C ⊆ Set.Icc a b)
     rw [Pi.zero_apply, Real.dist_eq, zero_sub, abs_neg, abs_of_nonneg h0]
     exact hlt
 
-/-- **Heine–Borel theorem** (`arXiv:2410.19376v1`, lines 400–420). Every open cover `𝒪` of a
+/-- **Heine–Borel theorem** (`arXiv:2410.19376v2`, lines 400–420). Every open cover `𝒪` of a
 closed subset `C ⊆ [a, b]` admits a finite subcover. -/
 theorem heine_borel_theorem {a b : ℝ} {C : Set ℝ} (hC_sub : C ⊆ Set.Icc a b)
     (hC_closed : IsClosed C) {𝒪 : Set (Set ℝ)}
@@ -391,7 +391,7 @@ theorem heine_borel_theorem {a b : ℝ} {C : Set ℝ} (hC_sub : C ⊆ Set.Icc a 
     obtain ⟨ℱ, hℱ_sub, hℱ_cov⟩ := h_all
     refine ⟨ℱ, hℱ_sub, fun x hxC ↦ hℱ_cov ⟨hC_sub hxC, hxC⟩⟩
 
-/-- **Bolzano–Weierstrass theorem** (`arXiv:2410.19376v1`, lines 426–443). Every subset
+/-- **Bolzano–Weierstrass theorem** (`arXiv:2410.19376v2`, lines 426–443). Every subset
 `F ⊆ [a, b]` with no accumulation point in `[a, b]` is finite. -/
 theorem bolzano_weierstrass_theorem {a b : ℝ} {F : Set ℝ} (hF_sub : F ⊆ Set.Icc a b)
     (hF_no_acc : ∀ s ∈ Set.Icc a b, ¬AccPt s (Filter.principal F)) :
@@ -425,7 +425,7 @@ theorem bolzano_weierstrass_theorem {a b : ℝ} {F : Set ℝ} (hF_sub : F ⊆ Se
     have heq : Set.Icc a b ∩ F = F := Set.inter_eq_right.mpr hF_sub
     rwa [← heq]
 
-/-- **Cantor's intersection theorem** (`arXiv:2410.19376v1`, lines 449–468). Let `(Cₙ)` be a
+/-- **Cantor's intersection theorem** (`arXiv:2410.19376v2`, lines 449–468). Let `(Cₙ)` be a
 decreasing sequence of closed subsets of `[a, b]` whose intersection `⋂ n, Cₙ` is empty. Then
 there exists `n : ℕ` with `Cₙ = ∅`. -/
 theorem cantor_intersection_theorem {a b : ℝ} {C : ℕ → Set ℝ}

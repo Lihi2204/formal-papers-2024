@@ -13,7 +13,7 @@ public import PaperLib.LinearAlgebra.Matrix.RestrictedInvertibility
 public import PaperLib.Statistics.HighDimensional.WeightedSparsity
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Data.Matrix.Mul
-public import Papers.arxiv_2404_03761.Combinatorics
+import Papers.arxiv_2404_03761.Combinatorics
 
 /-!
 # Deterministic Weighted Compressed Sensing in Hilbert Spaces
@@ -74,28 +74,28 @@ Adcock, Brugiapaglia, Dexter, and Moraga (`arXiv:2404.03761v1`, Sections 6 and 8
 ## Source correspondence
 
 Corresponds to `arXiv:2404.03761v1`:
-- `\label{rem:lifting}`: `hilbert_lift_lower_of_support`,
+- Remark 6.1: `hilbert_lift_lower_of_support`,
   `hilbert_lift_upper_of_support`, `hilbert_lift_iff_scalar`.
-- `\label{basis-practical-soln}`, `\label{min-equiv}`: `Matrix.gramMatrix`,
+- Remark 6.7, Eq. (6.15): `Matrix.gramMatrix`,
   `expandInBasis`, `hilbertL2Norm_sq_matActHilbert_sub_expandInBasis`,
   `hilbertWeightedL1Norm_expandInBasis_of_orthonormal`.
-- `\label{fdef1}`: `weightedSqrtLassoObj`, `IsGammaMinimizer`,
+- Eq. (6.13): `weightedSqrtLassoObj`, `IsGammaMinimizer`,
   `weightedSqrtLasso_l1_recovery`, `weightedSqrtLasso_l2_recovery`.
-- `\label{acc-rec-map}`: `sampling_discretization_necessity`.
+- Remark 6.2 / Eq. (6.10): `sampling_discretization_necessity`.
 - Section 8.3, Step (iv): `hilbertL2Norm_matActHilbert_sub_le_l2`,
   `hasHilbertWeightedRNSP_of_perturb`.
 
 ## Formalization notes
 
-In `arXiv:2404.03761v1`, Section 6.2 (Remark on necessity of sampling discretizations, after
-`\label{acc-rec-map}`), the displayed lower bound on the $\varepsilon$-Lipschitz constant is
+In `arXiv:2404.03761v1`, Section 6.2 (Remark 6.2 / Eq. (6.10)), the displayed lower bound on
+the $\varepsilon$-Lipschitz constant is
 printed as $L_\varepsilon \ge (1 - \delta)\sqrt{\alpha}$ instead of
 $L_\varepsilon \ge (1 - \delta)/\sqrt{\alpha}$. The corrected bound $(1 - \delta)/\sqrt{\alpha}$
 is proved here (`sampling_discretization_necessity`), while the explicit counterexample on
 `C(UnitCubeInf, ℝ)` with `δ > 0` lives in `OrthogonalPoly.lean`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_03761
 
@@ -107,7 +107,7 @@ variable {ι J V : Type*} [Fintype J] [NormedAddCommGroup V] [NormedSpace ℝ V]
 
 /-- Action of a real scalar matrix `A : Matrix ι J ℝ` on a `V`-valued vector `z : J → V`,
 defined componentwise by $(A z)_i = \sum_{j \in J} A_{ij} z_j$. -/
-def matActHilbert (A : Matrix ι J ℝ) (z : J → V) (i : ι) : V := ∑ j, A i j • z j
+@[expose] def matActHilbert (A : Matrix ι J ℝ) (z : J → V) (i : ι) : V := ∑ j, A i j • z j
 
 @[simp] lemma matActHilbert_zero (A : Matrix ι J ℝ) : matActHilbert A (0 : J → V) = 0 := by
   ext i; simp [matActHilbert]
@@ -154,7 +154,7 @@ section HilbertNorms
 variable {J V : Type*} [Fintype J] [NormedAddCommGroup V]
 
 /-- Hilbert $\ell^2$-norm $\|z\|_{2;V} = \sqrt{\sum_{j \in J} \|z_j\|_V^2}$ of `z : J → V`. -/
-noncomputable def hilbertL2Norm (z : J → V) : ℝ := Real.sqrt (∑ j, ‖z j‖ ^ 2)
+@[expose] noncomputable def hilbertL2Norm (z : J → V) : ℝ := Real.sqrt (∑ j, ‖z j‖ ^ 2)
 
 lemma hilbertL2Norm_nonneg (z : J → V) : 0 ≤ hilbertL2Norm z := Real.sqrt_nonneg _
 
@@ -238,7 +238,7 @@ lemma hilbertL2Norm_matActHilbert_single {ι : Type*} [Fintype ι] [DecidableEq 
   rw [h, Real.sqrt_mul (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _), Real.sqrt_sq (norm_nonneg v)]
 
 /-- Weighted $\ell^1$-norm $\|z\|_{1,w;V} = \sum_{j \in J} w_j \|z_j\|_V$ of `z : J → V`. -/
-noncomputable def hilbertWeightedL1Norm (w : J → ℝ) (z : J → V) : ℝ := ∑ j, w j * ‖z j‖
+@[expose] noncomputable def hilbertWeightedL1Norm (w : J → ℝ) (z : J → V) : ℝ := ∑ j, w j * ‖z j‖
 
 lemma hilbertWeightedL1Norm_nonneg {w : J → ℝ} (hw : ∀ j, 0 ≤ w j) (z : J → V) :
     0 ≤ hilbertWeightedL1Norm w z :=
@@ -354,7 +354,7 @@ theorem hilbert_lift_iff_scalar [Fintype ι] [Nontrivial V]
 
 /-- Expansion of a coefficient matrix `Z : Matrix J (Fin K) ℝ` in a basis family `φ : Fin K → V`,
 producing the `V`-valued vector $z_j = \sum_{k=1}^K Z_{jk} \varphi_k$. -/
-def expandInBasis {K : ℕ} (φ : Fin K → V) (Z : Matrix J (Fin K) ℝ) (j : J) : V :=
+@[expose] def expandInBasis {K : ℕ} (φ : Fin K → V) (Z : Matrix J (Fin K) ℝ) (j : J) : V :=
   ∑ k, Z j k • φ k
 
 omit [Fintype J] in
@@ -464,7 +464,7 @@ private lemma isWeightedRestrictedIsometry_hilbertL2Norm_upper {V : Type*} [Norm
 /-- Hilbert-valued weighted robust Null Space Property (w-rNSP) of order `k` with parameters
 `(ρ, τ)`: for every subset `S` with $|S|_w \le k$ and every `v : J → V`,
 $\|v_S\|_{2;V} \le (\rho / \sqrt{k}) \|v_{S^c}\|_{1,w;V} + \tau \|A v\|_{2;V}$. -/
-def HasHilbertWeightedRNSP [DecidableEq J] (w : J → ℝ) (k ρ τ : ℝ) (A : Matrix ι J ℝ)
+@[expose] def HasHilbertWeightedRNSP [DecidableEq J] (w : J → ℝ) (k ρ τ : ℝ) (A : Matrix ι J ℝ)
     (V : Type*) [NormedAddCommGroup V] [InnerProductSpace ℝ V] : Prop :=
   ∀ S : Finset J, Matrix.weightedSupportCard w S ≤ k → ∀ v : J → V,
     Real.sqrt (∑ j ∈ S, ‖v j‖ ^ 2) ≤
@@ -1043,12 +1043,13 @@ variable {ι J V : Type*} [Fintype ι] [Fintype J] [NormedAddCommGroup V] [Inner
 
 /-- Hilbert-valued weighted square-root LASSO objective
 $\mathcal{G}(z) = \lambda \|z\|_{1,w;V} + \|A z - f\|_{2;V}$. -/
-noncomputable def weightedSqrtLassoObj (w : J → ℝ) (lam : ℝ) (A : Matrix ι J ℝ)
+@[expose] noncomputable def weightedSqrtLassoObj (w : J → ℝ) (lam : ℝ) (A : Matrix ι J ℝ)
     (f : ι → V) (z : J → V) : ℝ :=
   lam * hilbertWeightedL1Norm w z + hilbertL2Norm (matActHilbert A z - f)
 
 /-- A vector `cHat : J → V` is a `γ`-minimizer of `G` over a subspace `V_h` if every entry lies
 in `V_h` and `G cHat ≤ G z + γ` for every `z` with entries in `V_h`. -/
+@[expose]
 def IsGammaMinimizer (V_h : Submodule ℝ V) (G : (J → V) → ℝ) (γ : ℝ) (cHat : J → V) : Prop :=
   (∀ j, cHat j ∈ V_h) ∧ ∀ z : J → V, (∀ j, z j ∈ V_h) → G cHat ≤ G z + γ
 

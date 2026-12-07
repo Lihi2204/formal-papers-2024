@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jonathon Riddell, Curt von Keyserlingk,
    Tomaž Prosen, Bruno Bertini, "Structural Stability Hypothesis of Dual Unitary Quantum Chaos",
-   arXiv:2402.19096 (v1), https://arxiv.org/abs/2402.19096, DOI:
+   arXiv:2402.19096 (v2), https://arxiv.org/abs/2402.19096, DOI:
    https://doi.org/10.1103/PhysRevResearch.6.033226. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -23,7 +23,7 @@ Develops the multi-wire tensor-reindexing calculus (`kronReindex`), single-wire 
 lifting operators (`lift1`, `lift2`, `liftTail`), wire-fixing predicates (`FixesWire`), disjoint
 gate-layer products (`adjGateList`), and layer factorization/contraction bounds for
 `foldedLayerV0`, `foldedLayerW0`, `foldedLayerVTau`, and `foldedLayerWTau` in
-`arXiv:2402.19096v1` under standard Lean axioms.
+`arXiv:2402.19096v2` under standard Lean axioms.
 
 ## Main declarations
 - `kronReindex`, `split1Equiv`, `split2Equiv`, `eq_of_sum_le_of_sum_eq`: reindexed Kronecker
@@ -36,7 +36,7 @@ gate-layer products (`adjGateList`), and layer factorization/contraction bounds 
   `foldedLayerW_extract_aux`).
 
 ## Source correspondence
-- `arxiv_draft_1.tex` (`arXiv:2402.19096v1`), Sec. 5
+- `arxiv_draft_1.tex` (`arXiv:2402.19096v2`), Sec. 5
   (`sec:discussion`, Eqs. 1332, 1424) and Appendix B (`app:proofBtau`, lines 1626–1699).
 -/
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lorenzo Fiaschi, Marco Cococcioni,
    "Informed deep hierarchical classification: a non-standard analysis inspired approach",
-   arXiv:2409.16956 (v1), https://arxiv.org/abs/2409.16956v1. Original paper copyright (c) 2024
+   arXiv:2409.16956 (v2), https://arxiv.org/abs/2409.16956v2. Original paper copyright (c) 2024
    Lorenzo Fiaschi, Marco Cococcioni ("IEEE is credited as copyright holder of the present
    version of the manuscript"), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -32,7 +32,7 @@ import Mathlib.Topology.Algebra.Module.FiniteDimension
 This module formalizes the arbitrary-depth `L`-layer shared-network propagation theory of
 Section 4.3 and Supplementary Section 1
 (`supplementary.tex:45–153`) of Fiaschi and Cococcioni, *"Informed deep hierarchical
-classification: a non-standard analysis inspired approach"* (`arXiv:2409.16956v1`), under standard
+classification: a non-standard analysis inspired approach"* (`arXiv:2409.16956v2`), under standard
 Lean axioms:
 
 1. **Arbitrary-depth `L`-layer LH-DNN forward pass, backpropagation, and joint multi-layer
@@ -62,7 +62,7 @@ coordinatewise ReLU differentiability, callback-free scaled-orthogonal active-Re
 
 ## Source correspondence
 
-Anchored to `{main,supplementary}.tex` (`arXiv:2409.16956v1`):
+Anchored to `{main,supplementary}.tex` (`arXiv:2409.16956v2`):
 `\label{prop:deep}`, and `supplementary.tex`
 lines 45–153.
 

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ajeet Kumar, Subhamoy Maitra, Somjit Roy,
-   "Almost Perfect Mutually Unbiased Bases that are Sparse", arXiv:2402.03964 (v1),
-   https://arxiv.org/abs/2402.03964v1. Original paper copyright (c) 2024 the author(s), licensed
+   "Almost Perfect Mutually Unbiased Bases that are Sparse", arXiv:2402.03964 (v2),
+   https://arxiv.org/abs/2402.03964v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ import Mathlib.NumberTheory.LegendreSymbol.QuadraticChar.Basic
 /-!
 # Truncated MOLS Designs, Sparse APMUBs, and Unconditional Paley Type II APRMUBs
 
-Formalizes Section 5.1 of `arXiv:2402.03964v1` under standard Lean axioms: truncated MOLS RBDs on
+Formalizes Section 5.1 of `arXiv:2402.03964v2` under standard Lean axioms: truncated MOLS RBDs on
 $d = (s - e)s$ points with $N(s) + 1$ classes, sparse APMUBs/APRMUBs and $e = 0$ MUBs, the
 $P_0 = \bar{P}_0 \setminus S$ basis and three-valued $\Delta$, prime-power specializations with
 count $q = N(q) + 1$, and Paley Type II real Hadamard matrices yielding unconditional APRMUBs.
@@ -40,7 +40,7 @@ count $q = N(q) + 1$, and Paley Type II real Hadamard matrices yielding uncondit
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2402.03964v1`), Sections 5.1 & 6:
+- `main.tex` (`arXiv:2402.03964v2`), Sections 5.1 & 6:
   - Construction 3 (, L696–711), Lemma 7 (, L715–721), &
     $s = 5, e = 3$ example (L547–690): `truncatedMolsRBDFin`, `isUniformRBD_truncatedMolsRBDFin`,
     `truncatedRBDOfMOLS_eq_puncture_rbdOfMOLS`, `truncatedExample_classes_eq`.
@@ -561,7 +561,7 @@ private lemma crossInnerMagnitudes_comp_equiv {ι κ n : Type*} [Fintype n] (e :
   exact ⟨fun ⟨l, m, hlm, i, j, hx⟩ ↦ ⟨e l, e m, e.injective.ne hlm, i, j, hx⟩,
     fun ⟨l, m, hlm, i, j, hx⟩ ↦
       ⟨e.symm l, e.symm m, e.symm.injective.ne hlm, i, j, by simpa using hx⟩⟩
--- Note: `arXiv:2402.03964v1` (lines 761–764) writes `q + 1`, whereas `maxMOLS q + 1 = q`
+-- Note: `arXiv:2402.03964v2` (lines 761–764) writes `q + 1`, whereas `maxMOLS q + 1 = q`
 -- (matching lines 131, 757, 770, and 778; see `UniformRBDRefutation.lean` and
 -- `README.md#formalization-notes`).
 /-- For prime power `q` and `0 < e ≤ (3/2) √((q - e) q)`, there exist `q` APMUBs on

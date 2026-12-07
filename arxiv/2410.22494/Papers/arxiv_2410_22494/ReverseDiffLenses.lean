@@ -48,7 +48,7 @@ Dialectica category (`CategoryTheory.Dial`).
 * `Papers.«arxiv-2410.22494».discrete_revTangToLens_proj_isIso`,
   `Papers.«arxiv-2410.22494».finHilb_revTangToLens_not_isIso_proj`,
   `Papers.«arxiv-2410.22494».finHilb_revTangToLens_not_isIso_backMap_zero`,
-  `Papers.«arxiv-2410.22494».finHilb_revTangToLens_iso_revDiffToELens`: non-vacuity and
+  `Papers.«arxiv-2410.22494».finHilbRevTangToLensIsoRevDiffToELens`: non-vacuity and
   coherence witnesses for Proposition 3.8 on `ReverseTangentCategory.discrete` and
   `PaperLib.CategoryTheory.FinHilbCat`.
 -/
@@ -1020,7 +1020,7 @@ private theorem finHilb_revTangToLens_nat_hR {A B : FinHilbCat} (f : A ⟶ B) :
 /-- **Coherence witness for Proposition 3.8**: On `CategoryTheory.FinHilbCat` (which is both a
 reverse tangent category and a Cartesian reverse derivative category), the reverse-tangent lens
 functor `revTangToLens FinHilbD` is naturally isomorphic to `revDiffToELens ⋙ ELens.toLens`. -/
-def finHilb_revTangToLens_iso_revDiffToELens :
+def finHilbRevTangToLensIsoRevDiffToELens :
     revTangToLens (L := FinHilbCat) FinHilbD ≅ revDiffToELens ⋙ ELens.toLens :=
   NatIso.ofComponents finHilb_revTangToLens_iso_app fun {A B} f => by
     refine Lens.Hom.ext (finHilb_revTangToLens_nat_hbase f) ?_

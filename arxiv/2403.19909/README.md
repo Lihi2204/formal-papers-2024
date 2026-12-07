@@ -1,20 +1,22 @@
 # Multivalued Wess-Zumino-Novikov Functional and Chiral Anomaly in Hydrodynamics
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Multivalued Wess-Zumino-Novikov Functional and Chiral Anomaly in Hydrodynamics*
 - **Author(s)**: P. B. Wiegmann
 - **Copyright**: Copyright © 2024 P. B. Wiegmann (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2403.19909 (`arXiv:2403.19909v1`); arXiv hep-th (2024)
+- **Source**: https://arxiv.org/abs/2403.19909 (`arXiv:2403.19909v4`); arXiv hep-th (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Mathematical Scope
 
-This directory provides a Lean 4 formalization of every compiled mathematical definition, construction, identity, variational derivation, equation of motion, and appendix comparison in `arXiv:2403.19909v1` (`main.tex`), organized inside `namespace Papers.arxiv_2403_19909`. All declarations compile with zero `sorry`s under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This directory provides a Lean 4 formalization of every compiled mathematical definition, construction, identity, variational derivation, equation of motion, and appendix comparison in `arXiv:2403.19909v4` (`main.tex`), organized inside `namespace Papers.arxiv_2403_19909`. All declarations compile with zero `sorry`s under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
-Where printed equations in `arXiv:2403.19909v1` contain sign, numerical-factor, index-notation, or nonzero-field discrepancies under the paper's `(-, +, +, +)` Lorentz metric and standard exterior-calculus / antisymmetrization conventions, both explicit counterexamples to the literal printed expressions and repaired theorems establishing the corrected identities are proved and documented in [Formalization Notes](#formalization-notes). In Appendix D (`main.tex:845`), Vilenkin's low-temperature Fermi-gas formula Eq. (52) is proved to agree with the rotating equilibrium spin current Eq. (54) up to the explicit $O(T^4)$ remainder $\frac{\pi^4 T^4}{18\mu^2}\bm{\omega}$ (`vilenkin_fermi_gas_comparison`), reflecting the paper's low-temperature approximation.
+Where printed equations in `arXiv:2403.19909v4` contain sign, numerical-factor, index-notation, or nonzero-field discrepancies under the paper's `(-, +, +, +)` Lorentz metric and standard exterior-calculus / antisymmetrization conventions, both explicit counterexamples to the literal printed expressions and repaired theorems establishing the corrected identities are proved and documented in [Formalization Notes](#formalization-notes). In Appendix D (`main.tex:845`), Vilenkin's low-temperature Fermi-gas formula Eq. (52) is proved to agree with the rotating equilibrium spin current Eq. (54) up to the explicit $O(T^4)$ remainder $\frac{\pi^4 T^4}{18\mu^2}\bm{\omega}$ (`vilenkin_fermi_gas_comparison`), reflecting the paper's low-temperature approximation.
 
 ## Module Structure
 
@@ -40,7 +42,7 @@ Where printed equations in `arXiv:2403.19909v1` contain sign, numerical-factor, 
 
 ## Formalization Notes
 
-All entries below record verified sign, numerical-factor, index-notation, and nonzero-field discrepancies between the literal formulas printed in `main.tex` (`arXiv:2403.19909v1`) and the exact identities established in Lean 4 under the paper's `(-, +, +, +)` Minkowski metric ($\eta = \mathrm{diag}(-1, 1, 1, 1)$) and standard exterior-calculus and antisymmetrization conventions. Every counterexample theorem below compiles with zero `sorry`s under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `namespace Papers.arxiv_2403_19909`.
+All entries below record verified sign, numerical-factor, index-notation, and nonzero-field discrepancies between the literal formulas printed in `main.tex` (`arXiv:2403.19909v4`) and the exact identities established in Lean 4 under the paper's `(-, +, +, +)` Minkowski metric ($\eta = \mathrm{diag}(-1, 1, 1, 1)$) and standard exterior-calculus and antisymmetrization conventions. Every counterexample theorem below compiles with zero `sorry`s under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `namespace Papers.arxiv_2403_19909`.
 
 ---
 

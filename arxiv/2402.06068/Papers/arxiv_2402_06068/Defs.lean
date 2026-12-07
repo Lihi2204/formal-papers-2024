@@ -43,8 +43,7 @@ $K_2^3\overline{K_2^3}$.
 ## Source correspondence
 
 Corresponds to `prisma_polinimial-dmtcs.tex` (`arXiv:2402.06068v1`,
-Section  and Figures ,
-, ).
+Section 2 and Figures 1, 2, and 3).
 
 ## Formalization Notes
 
@@ -53,11 +52,15 @@ whereas Figure 1 (`Grafos_Hs.eps`) and line 450 establish that `R_{3,2}` has a s
 role 3 (while `R_{3,4}` has self-loops at roles 2 and 3). We follow Figure 1 consistently.
 -/
 
-@[expose] public section
+public section
+
+namespace Papers.arxiv_2402_06068
+
+open SimpleGraph
 
 /-- An undirected graph on vertex type `V` that may contain self-loops, encoded as a symmetric
 adjacency relation `Adj : V → V → Prop`. -/
-def LoopedGraph (V : Type*) : Type _ :=
+@[expose] def LoopedGraph (V : Type*) : Type _ :=
   { Adj : V → V → Prop // Std.Symm Adj }
 
 namespace LoopedGraph
@@ -65,7 +68,7 @@ namespace LoopedGraph
 variable {V W : Type*}
 
 /-- Adjacency relation of a looped graph. -/
-def Adj (R : LoopedGraph V) : V → V → Prop := R.1
+@[expose] def Adj (R : LoopedGraph V) : V → V → Prop := R.1
 
 /-- Symmetry of adjacency in a looped graph. -/
 theorem adj_symm (R : LoopedGraph V) {u v : V} (h : R.Adj u v) : R.Adj v u := R.2.symm _ _ h
@@ -85,7 +88,7 @@ theorem Iso.map_adj_iff {R₁ : LoopedGraph V} {R₂ : LoopedGraph W} (f : R₁.
     R₂.Adj (f u) (f v) ↔ R₁.Adj u v := f.map_rel_iff
 
 /-- The underlying loopless simple graph obtained by discarding self-loops. -/
-def toSimpleGraph (R : LoopedGraph V) : SimpleGraph V where
+@[expose] def toSimpleGraph (R : LoopedGraph V) : SimpleGraph V where
   Adj u v := R.Adj u v ∧ u ≠ v
   symm := ⟨fun _ _ h ↦ ⟨R.adj_symm h.1, h.2.symm⟩⟩
   loopless := ⟨fun _ h ↦ h.2 rfl⟩
@@ -95,7 +98,7 @@ theorem toSimpleGraph_adj (R : LoopedGraph V) (u v : V) :
     R.toSimpleGraph.Adj u v ↔ R.Adj u v ∧ u ≠ v := Iff.rfl
 
 /-- The set of vertices carrying a self-loop in `R`. -/
-def loopSet (R : LoopedGraph V) : Set V := {w | R.Adj w w}
+@[expose] def loopSet (R : LoopedGraph V) : Set V := {w | R.Adj w w}
 
 /-- Membership in `R.loopSet` is equivalent to a self-loop `R.Adj w w`. -/
 @[simp]
@@ -104,20 +107,20 @@ theorem mem_loopSet {R : LoopedGraph V} {w : V} : w ∈ R.loopSet ↔ R.Adj w w 
 end LoopedGraph
 
 /-- Adjoins self-loops at vertices in `S` to a simple graph `G`. -/
-def SimpleGraph.withLoops {V : Type*} (G : SimpleGraph V) (S : Set V) : LoopedGraph V :=
+@[expose] def withLoops {V : Type*} (G : SimpleGraph V) (S : Set V) : LoopedGraph V :=
   ⟨fun u v ↦ (u = v ∧ u ∈ S) ∨ G.Adj u v, ⟨by
     intro u v h
     rcases h with ⟨rfl, hu⟩ | huv
     · exact Or.inl ⟨rfl, hu⟩
     · exact Or.inr (G.adj_symm huv)⟩⟩
 
-/-- Adjacency characterization for `G.withLoops S`. -/
-theorem SimpleGraph.withLoops_adj {V : Type*} {G : SimpleGraph V} {S : Set V} {u v : V} :
-    (G.withLoops S).Adj u v ↔ (u = v ∧ u ∈ S) ∨ G.Adj u v := Iff.rfl
+/-- Adjacency characterization for `withLoops G S`. -/
+theorem withLoops_adj {V : Type*} {G : SimpleGraph V} {S : Set V} {u v : V} :
+    (withLoops G S).Adj u v ↔ (u = v ∧ u ∈ S) ∨ G.Adj u v := Iff.rfl
 
 /-- Reconstructing a looped graph from its underlying simple graph and loop set. -/
 theorem LoopedGraph.toSimpleGraph_withLoops_loopSet {V : Type*} (R : LoopedGraph V) :
-    R.toSimpleGraph.withLoops R.loopSet = R := by
+    withLoops R.toSimpleGraph R.loopSet = R := by
   apply Subtype.ext
   funext u v
   apply propext
@@ -130,10 +133,6 @@ theorem LoopedGraph.toSimpleGraph_withLoops_loopSet {V : Type*} (R : LoopedGraph
     · exact Or.inl ⟨h, h ▸ huv⟩
     · exact Or.inr ⟨huv, h⟩
 
-namespace Papers.arxiv_2402_06068
-
-open SimpleGraph
-
 /-! ### 1. Complementary Prisms -/
 
 section ComplementaryPrism
@@ -142,7 +141,7 @@ variable {V W : Type*}
 
 /-- The complementary prism `G\overline{G}` of a simple graph `G : SimpleGraph V` on `V ⊕ V`,
 combining `G` on `.inl` vertices, `Gᶜ` on `.inr` vertices, and the matching `{inl v, inr v}`. -/
-def complementaryPrism (G : SimpleGraph V) : SimpleGraph (V ⊕ V) where
+@[expose] def complementaryPrism (G : SimpleGraph V) : SimpleGraph (V ⊕ V) where
   Adj
     | .inl u, .inl v => G.Adj u v
     | .inr u, .inr v => Gᶜ.Adj u v
@@ -200,7 +199,7 @@ theorem complementaryPrism_neighborSet_inr (G : SimpleGraph V) (v : V) :
   · simp [SimpleGraph.mem_neighborSet]
 
 /-- Canonical graph isomorphism between `Gᶜ\overline{Gᶜ}` and `G\overline{G}` swapping sides. -/
-def complementaryPrismComplIso (G : SimpleGraph V) :
+@[expose] def complementaryPrismComplIso (G : SimpleGraph V) :
     complementaryPrism Gᶜ ≃g complementaryPrism G where
   toEquiv := Equiv.sumComm V V
   map_rel_iff' {x y} := by
@@ -215,7 +214,7 @@ theorem complementaryPrismComplIso_apply_inr (G : SimpleGraph V) (v : V) :
     complementaryPrismComplIso G (.inr v) = .inl v := rfl
 
 /-- Graph isomorphism on `G` lifts functorially to an isomorphism of complementary prisms. -/
-def complementaryPrismIsoOfIso {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H) :
+@[expose] def complementaryPrismIsoOfIso {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H) :
     complementaryPrism G ≃g complementaryPrism H where
   toEquiv := e.toEquiv.sumCongr e.toEquiv
   map_rel_iff' {x y} := by
@@ -260,7 +259,7 @@ section RoleAssignment
 variable {U V W : Type*}
 
 /-- The closed-with-loops neighborhood `{w | R.Adj r w}` of a vertex `r` in a looped graph `R`. -/
-def loopedNeighborSet (R : LoopedGraph W) (r : W) : Set W := {w | R.Adj r w}
+@[expose] def loopedNeighborSet (R : LoopedGraph W) (r : W) : Set W := {w | R.Adj r w}
 
 theorem loopedNeighborSet_def (R : LoopedGraph W) (r : W) :
     loopedNeighborSet R r = {w | R.Adj r w} := rfl
@@ -271,7 +270,7 @@ theorem mem_loopedNeighborSet_iff {R : LoopedGraph W} {r w : W} :
 
 /-- An `R`-role assignment of a simple graph `G` onto a looped graph `R` is a surjective map
 `p : V → W` such that `p '' G.neighborSet v = loopedNeighborSet R (p v)` for every vertex `v`. -/
-def IsRoleAssignment (G : SimpleGraph V) (R : LoopedGraph W) (p : V → W) : Prop :=
+@[expose] def IsRoleAssignment (G : SimpleGraph V) (R : LoopedGraph W) (p : V → W) : Prop :=
   Function.Surjective p ∧ ∀ v : V, p '' G.neighborSet v = loopedNeighborSet R (p v)
 
 theorem isRoleAssignment_def (G : SimpleGraph V) (R : LoopedGraph W) (p : V → W) :
@@ -305,7 +304,7 @@ theorem isRoleAssignment_iff_forall {G : SimpleGraph V} {R : LoopedGraph W} {p :
 
 /-- A simple graph `G` has an `R`-role assignment if there exists `p : V → W` satisfying
 `IsRoleAssignment G R p`. -/
-def HasRoleAssignment (G : SimpleGraph V) (R : LoopedGraph W) : Prop :=
+@[expose] def HasRoleAssignment (G : SimpleGraph V) (R : LoopedGraph W) : Prop :=
   ∃ p : V → W, IsRoleAssignment G R p
 
 theorem hasRoleAssignment_def (G : SimpleGraph V) (R : LoopedGraph W) :
@@ -317,7 +316,7 @@ theorem hasRoleAssignment_iff {G : SimpleGraph V} {R : LoopedGraph W} :
 
 /-- A simple graph `G` has an `r`-role assignment if it admits an `R`-role assignment for some
 role graph `R : LoopedGraph (Fin r)`. -/
-def HasKRoleAssignment (G : SimpleGraph V) (r : ℕ) : Prop :=
+@[expose] def HasKRoleAssignment (G : SimpleGraph V) (r : ℕ) : Prop :=
   ∃ R : LoopedGraph (Fin r), HasRoleAssignment G R
 
 theorem hasKRoleAssignment_def (G : SimpleGraph V) (r : ℕ) :
@@ -427,34 +426,34 @@ abbrev pathThreeGraph : SimpleGraph (Fin 3) := SimpleGraph.starGraph 1
 abbrev triangleThreeGraph : SimpleGraph (Fin 3) := ⊤
 
 /-- `R_{3,1}`: path `0 - 1 - 2` with no self-loops. -/
-def roleGraph3₁ : LoopedGraph (Fin 3) := pathThreeGraph.withLoops ∅
+def roleGraph3₁ : LoopedGraph (Fin 3) := withLoops pathThreeGraph ∅
 
 /-- `R_{3,2}`: path `0 - 1 - 2` with a self-loop at `2` (role 3). -/
-def roleGraph3₂ : LoopedGraph (Fin 3) := pathThreeGraph.withLoops {2}
+def roleGraph3₂ : LoopedGraph (Fin 3) := withLoops pathThreeGraph {2}
 
 /-- `R_{3,3}`: path `0 - 1 - 2` with a self-loop at `1` (role 2). -/
-def roleGraph3₃ : LoopedGraph (Fin 3) := pathThreeGraph.withLoops {1}
+def roleGraph3₃ : LoopedGraph (Fin 3) := withLoops pathThreeGraph {1}
 
 /-- `R_{3,4}`: path `0 - 1 - 2` with self-loops at `1` and `2` (roles 2 and 3). -/
-def roleGraph3₄ : LoopedGraph (Fin 3) := pathThreeGraph.withLoops {1, 2}
+def roleGraph3₄ : LoopedGraph (Fin 3) := withLoops pathThreeGraph {1, 2}
 
 /-- `R_{3,5}`: path `0 - 1 - 2` with self-loops at `0` and `2` (roles 1 and 3). -/
-def roleGraph3₅ : LoopedGraph (Fin 3) := pathThreeGraph.withLoops {0, 2}
+def roleGraph3₅ : LoopedGraph (Fin 3) := withLoops pathThreeGraph {0, 2}
 
 /-- `R_{3,6}`: path `0 - 1 - 2` with self-loops at `0`, `1`, and `2`. -/
-def roleGraph3₆ : LoopedGraph (Fin 3) := pathThreeGraph.withLoops Set.univ
+def roleGraph3₆ : LoopedGraph (Fin 3) := withLoops pathThreeGraph Set.univ
 
 /-- `R_{3,7}`: triangle `0 - 1 - 2 - 0` with no self-loops. -/
-def roleGraph3₇ : LoopedGraph (Fin 3) := triangleThreeGraph.withLoops ∅
+def roleGraph3₇ : LoopedGraph (Fin 3) := withLoops triangleThreeGraph ∅
 
 /-- `R_{3,8}`: triangle `0 - 1 - 2 - 0` with a self-loop at `1` (role 2). -/
-def roleGraph3₈ : LoopedGraph (Fin 3) := triangleThreeGraph.withLoops {1}
+def roleGraph3₈ : LoopedGraph (Fin 3) := withLoops triangleThreeGraph {1}
 
 /-- `R_{3,9}`: triangle `0 - 1 - 2 - 0` with self-loops at `1` and `2` (roles 2 and 3). -/
-def roleGraph3₉ : LoopedGraph (Fin 3) := triangleThreeGraph.withLoops {1, 2}
+def roleGraph3₉ : LoopedGraph (Fin 3) := withLoops triangleThreeGraph {1, 2}
 
 /-- `R_{3,10}`: triangle `0 - 1 - 2 - 0` with self-loops at `0`, `1`, and `2`. -/
-def roleGraph3₁₀ : LoopedGraph (Fin 3) := triangleThreeGraph.withLoops Set.univ
+def roleGraph3₁₀ : LoopedGraph (Fin 3) := withLoops triangleThreeGraph Set.univ
 
 lemma roleGraph3₁_adj (x y : Fin 3) :
     roleGraph3₁.Adj x y ↔ x ≠ y ∧ (x = 1 ∨ y = 1) := by
@@ -540,12 +539,12 @@ theorem connected_roleGraph_fin_three_iso (R : LoopedGraph (Fin 3))
     Nonempty (R.Iso roleGraph3₉) ∨ Nonempty (R.Iso roleGraph3₁₀) := by
   classical
   let G := R.toSimpleGraph
-  have hR_eq : R = G.withLoops R.loopSet := R.toSimpleGraph_withLoops_loopSet.symm
+  have hR_eq : R = withLoops G R.loopSet := R.toSimpleGraph_withLoops_loopSet.symm
   let liftIso {H : SimpleGraph (Fin 3)} {S : Set (Fin 3)}
-      (e : G ≃g H) (he : e '' R.loopSet = S) : R.Iso (H.withLoops S) :=
+      (e : G ≃g H) (he : e '' R.loopSet = S) : R.Iso (withLoops H S) :=
     { toEquiv := e.toEquiv
       map_rel_iff' := fun {u v} ↦ by
-        rw [hR_eq, SimpleGraph.withLoops_adj, SimpleGraph.withLoops_adj]
+        rw [hR_eq, withLoops_adj, withLoops_adj]
         have hmem : e u ∈ S ↔ u ∈ R.loopSet := by
           rw [← he]; exact e.injective.mem_set_image
         simp [e.injective.eq_iff, hmem, e.map_adj_iff] }
@@ -763,7 +762,7 @@ section Witnesses
 
 /-- Disjoint union of `t` copies of `K₂` (`completeGraph (Fin 2)`), represented on `Fin t × Fin 2`.
 -/
-def copiesK2 (t : ℕ) : SimpleGraph (Fin t × Fin 2) where
+@[expose] def copiesK2 (t : ℕ) : SimpleGraph (Fin t × Fin 2) where
   Adj x y := x.1 = y.1 ∧ x.2 ≠ y.2
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, h.2.symm⟩⟩
   loopless := ⟨fun _ h ↦ h.2 rfl⟩

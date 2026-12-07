@@ -44,7 +44,7 @@ Formalizes Section 2 (`sec:Lower_Bound`, `main.tex:280-416`) of Abdalla & Mendel
   two-regime lower bound on the direction-independent error term `S`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2402_08288
 
@@ -530,11 +530,13 @@ theorem minimax_covariance_whitened {d N : ℕ} (hN : 1 ≤ N) (hdN : d ≤ N)
 
 /-- Absolute constant `c₁(γ) = max 1 (max 0 γ)` in the first branch of
 `prop_lowerbound_strongterm` (`main.tex:339`). -/
+@[expose]
 def strongTermConst (γ : ℝ) : ℝ := max 1 (max 0 γ)
 
 /-- Index multiplier `κ₀(γ) = ((strongTermConst γ + max 0 γ) / louniciKappa)^2 + 1` in the second
 branch of `prop_lowerbound_strongterm` (`main.tex:339,400,412`), correcting the missing
 square in `main.tex:400,412`. -/
+@[expose]
 noncomputable def strongTermIdxConst (γ : ℝ) : ℝ :=
   ((strongTermConst γ + max 0 γ) / louniciKappa) ^ 2 + 1
 

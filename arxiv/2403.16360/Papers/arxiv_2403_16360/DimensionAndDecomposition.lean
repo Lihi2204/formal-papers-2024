@@ -37,7 +37,8 @@ and Roller compactifications, irreducibility, the canonical Caprace–Sageev fac
   - §2.3 (`305`): `productSplittingEquiv`, `productSplittingCubeProdEquiv`,
     `productSplittingRollerEquiv`, `productSplittingEquiv_of_halfspacePartition`,
     `productSplittingRollerEquiv_of_halfspacePartition`.
-  - §2.3 & §5 (`305-309`, `415`): `IsIrreducibleCubeSet`, `NonTransverseRel`, `IrredComponent`,
+  - §2.3 & unnumbered 4th section *Proof of the Main Theorem* (`305-309`, `411, 415`):
+    `IsIrreducibleCubeSet`, `NonTransverseRel`, `IrredComponent`,
     `componentCoords`, `irredFactor`, `finite_irredComponent_of_hasDimAtMost`,
     `isIrreducibleCubeSet_irredFactor`, `caprace_sageev_vertexEquiv`,
     `caprace_sageev_rollerEquiv`, `caprace_sageev_equivariant`,

@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "Papers/arxiv_2410_22147"
-  description: "Formalization in Lean 4 (`v4.36.0-rc2`, module system) of Sections 1–4 of Katrin Halbig, Timm Oertel, and Dieter Weninger, *\"Exact Decomposition Branching exploiting Lattice Structures\"* (`arXiv:2410.22147v1`, October 2024)."
+  description: "Formalization in Lean 4 (`v4.36.0`, module system) of Sections 1–4 of Katrin Halbig, Timm Oertel, and Dieter Weninger, *\"Exact Decomposition Branching exploiting Lattice Structures\"* (`arXiv:2410.22147v1`, October 2024)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -38,9 +38,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

@@ -1,5 +1,7 @@
 # Power Allocation for Compute-and-Forward over Fading Channels (`arXiv:2411.09866v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, optimization problems, active-set and KKT
 characterizations, ordering criteria, algorithms, and continuous-fading results of
 *Power Allocation for Compute-and-Forward over Fading Channels* (`arXiv:2411.09866v1`), verified

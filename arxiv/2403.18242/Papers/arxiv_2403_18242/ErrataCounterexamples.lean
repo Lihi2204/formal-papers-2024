@@ -14,11 +14,12 @@ module
 public import Papers.arxiv_2403_18242.BackgroundFieldExpansion
 public import Papers.arxiv_2403_18242.ChernSimonsBoundary
 public import Papers.arxiv_2403_18242.ChernSimonsDeformations
-public import Papers.arxiv_2403_18242.ClassicalLorentz
 public import Papers.arxiv_2403_18242.Defs
 public import Papers.arxiv_2403_18242.FeynmanDimReg
-public import Papers.arxiv_2403_18242.StressTensorAndSelfDuality
+public import Papers.arxiv_2403_18242.PerturbativeTTn
 
+import Papers.arxiv_2403_18242.ClassicalLorentz
+import Papers.arxiv_2403_18242.StressTensorAndSelfDuality
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.NumberTheory.Harmonic.EulerMascheroni
@@ -30,35 +31,38 @@ import Mathlib.Tactic
 Genuine-carrier counterexamples under all standing assumptions of
 *Flows in the Space of Interacting Chiral Boson Theories* (`arXiv:2403.18242v3`), paired with the
 repaired statements proved across the main modules and documented under `## Formalization Notes`
-in `Papers/arxiv-2403.18242/README.md`. All proofs use only standard Lean axioms.
+in `README.md`. All proofs use only standard Lean axioms.
 
 ## Main declarations
 
-- `Papers.«arxiv-2403.18242».erratum_rootTT_flow_sign_modMax`,
-  `Papers.«arxiv-2403.18242».erratum_rootTT_flow_sign_general`:
+- `Papers.arxiv_2403_18242.erratum_rootTT_flow_sign_modMax`,
+  `Papers.arxiv_2403_18242.erratum_rootTT_flow_sign_general`:
   disproof of the minus sign in $\partial_\gamma V = -\mathcal{R}$ for the closed-form solution
   with $+\sinh(\gamma)\sqrt{S^2 - P^2}$.
-- `Papers.«arxiv-2403.18242».erratum_cs_eucl_vielbein_norm`:
+- `Papers.arxiv_2403_18242.erratum_cs_eucl_vielbein_norm`:
   disproof of the flat-space reduction of the printed $1/(4 D)$ factor in the Euclidean
   vielbein-coupled Chern-Simons invariants.
-- `Papers.«arxiv-2403.18242».erratum_background_Q2_and_P_tensor`:
+- `Papers.arxiv_2403_18242.erratum_background_Q2_and_P_tensor`:
   disproof of the printed $(4, -8, 16)$ formula for $\mathcal{Q}_2$ and negated
   $P_{\mu\nu}^{ij}$ against the exact second variation of the Modified Scalar Lagrangian.
-- `Papers.«arxiv-2403.18242».erratum_I2_pole_coeff_and_trace`,
-  `Papers.«arxiv-2403.18242».erratum_gamma_neg_one_constant_term`:
+- `Papers.arxiv_2403_18242.erratum_I2_pole_coeff_and_trace`,
+  `Papers.arxiv_2403_18242.erratum_gamma_neg_one_constant_term`:
   disproof of the printed $+4$ pole coefficient in $\mathcal{I}_2^{\mu\nu\rho\tau}$ (and its
   non-vanishing $D = 2$ trace) as well as the $-\gamma_{\mathrm{EM}} + 1$ constant term in
   $\Gamma(-1 - \varepsilon)$.
-- `Papers.«arxiv-2403.18242».erratum_n_vertex_shift_sign`,
-  `Papers.«arxiv-2403.18242».erratum_Lm2_denom_signs`:
+- `Papers.arxiv_2403_18242.erratum_n_vertex_shift_sign`,
+  `Papers.arxiv_2403_18242.erratum_Lm2_denom_signs`:
   disproof of the sign error in the $n$-vertex shift vector $f^\mu(x, q, a)$ and the printed
   Feynman denominator algebra for $L_{m, 2}$.
-- `Papers.«arxiv-2403.18242».erratum_twistOp_transpose_sign`:
+- `Papers.arxiv_2403_18242.erratum_twistOp_transpose_sign`:
   disproof of the unsigned transpose/bar-swap relation in `v3.tex:1371`, backing the minus sign
   in `twistOp_transpose_bar_swap`.
-- `Papers.«arxiv-2403.18242».erratum_vertex_value_factor_and_index`:
+- `Papers.arxiv_2403_18242.erratum_vertex_value_factor_and_index`:
   disproof of the extraneous factor of $2$ (`v3.tex:2274`) and swapped flavor indices
   (`v3.tex:2275`, `2282`) on the symmetric background tensor `bgTensorPCorr`.
+- `Papers.arxiv_2403_18242.erratum_general_TTf_trace_dependence`:
+  disproof of the omitted $\partial_z f(0, x)$ trace contribution in `v3.tex:2831,2846` when
+  $f(z, x)$ depends nontrivially on $z = T^\alpha{}_\alpha$.
 -/
 
 public section
@@ -230,7 +234,7 @@ theorem erratum_I2_pole_coeff_and_trace :
       4 * (g μ ρ * q ν * q τ + g ν τ * q μ * q ρ)
     x ^ 2 - x ≠ x * (1 - x) ∧
     qSq = 1 ∧
-    Tendsto (fun ε : ℂ ↦ ε * I2_dimReg (2 + 2 * ε) g q qSq 0 0 0 0) (𝓝[≠] 0)
+    Tendsto (fun ε : ℂ ↦ ε * I2DimReg (2 + 2 * ε) g q qSq 0 0 0 0) (𝓝[≠] 0)
       (𝓝 ((-Complex.I / (24 * (4 * (Real.pi : ℂ)))) * trueTensor 0 0 0 0)) ∧
     trueTensor 0 0 0 0 = 3 ∧
     printedTensor 0 0 0 0 = 19 ∧
@@ -268,17 +272,20 @@ theorem erratum_gamma_neg_one_constant_term :
 $\sum q_i = 0$), and $a = 0$: the true shifted momentum `shiftVecCorr` equals $1/2$, whereas the
 printed formula with $+\sum_i\sum_{j \le i} x_i q_j$ evaluates to $3/2 \neq 1/2$. -/
 theorem erratum_n_vertex_shift_sign :
-    let x : Fin 2 → ℂ := ![1 / 2, 1 / 2]
-    let q : Fin 2 → Fin 1 → ℂ := ![fun _ ↦ 1, fun _ ↦ -1]
-    (∑ i : Fin 2, x i) = 1 ∧
-    (∑ i : Fin 2, q i 0) = 0 ∧
-    shiftVecCorr (0 : Fin 1) x q (0 : Fin (2 * 2)) = 1 / 2 ∧
-    (∑ i : Fin 2, ∑ j : Fin 2, if j ≤ i then x i * q j 0 else 0) +
-      (∑ j : Fin 2, if j.val ≤ (0 : Fin (2 * 2)).val / 2 then q j 0 else 0) = 3 / 2 ∧
-    shiftVecCorr (0 : Fin 1) x q (0 : Fin (2 * 2)) ≠
-      (∑ i : Fin 2, ∑ j : Fin 2, if j ≤ i then x i * q j 0 else 0) +
-        (∑ j : Fin 2, if j.val ≤ (0 : Fin (2 * 2)).val / 2 then q j 0 else 0) := by
-  dsimp only
+    (∑ i : Fin 2, (![1 / 2, 1 / 2] : Fin 2 → ℂ) i) = 1 ∧
+    (∑ i : Fin 2, (![fun _ ↦ 1, fun _ ↦ -1] : Fin 2 → Fin 1 → ℂ) i 0) = 0 ∧
+    shiftVecCorr (0 : Fin 1) ![1 / 2, 1 / 2] ![fun _ ↦ 1, fun _ ↦ -1] (0 : Fin (2 * 2)) = 1 / 2 ∧
+    (∑ i : Fin 2, ∑ j : Fin 2,
+      if j ≤ i then (![1 / 2, 1 / 2] : Fin 2 → ℂ) i *
+        (![fun _ ↦ 1, fun _ ↦ -1] : Fin 2 → Fin 1 → ℂ) j 0 else 0) +
+      (∑ j : Fin 2, if j.val ≤ (0 : Fin (2 * 2)).val / 2 then
+        (![fun _ ↦ 1, fun _ ↦ -1] : Fin 2 → Fin 1 → ℂ) j 0 else 0) = 3 / 2 ∧
+    shiftVecCorr (0 : Fin 1) ![1 / 2, 1 / 2] ![fun _ ↦ 1, fun _ ↦ -1] (0 : Fin (2 * 2)) ≠
+      (∑ i : Fin 2, ∑ j : Fin 2,
+        if j ≤ i then (![1 / 2, 1 / 2] : Fin 2 → ℂ) i *
+          (![fun _ ↦ 1, fun _ ↦ -1] : Fin 2 → Fin 1 → ℂ) j 0 else 0) +
+        (∑ j : Fin 2, if j.val ≤ (0 : Fin (2 * 2)).val / 2 then
+          (![fun _ ↦ 1, fun _ ↦ -1] : Fin 2 → Fin 1 → ℂ) j 0 else 0) := by
   rw [shiftVecCorr_def]
   simp [Fin.sum_univ_two]
   norm_num
@@ -404,5 +411,51 @@ theorem erratum_vertex_value_factor_and_index :
     intro heq
     have hmul : (4 / 5 : ℂ) * Complex.I * (Real.sinh 1 : ℂ) = 0 := by linear_combination -heq
     exact mul_ne_zero (mul_ne_zero (by norm_num : (4 / 5 : ℂ) ≠ 0) Complex.I_ne_zero) hsh_ne hmul
+
+/-! ### 8. Trace Dependence in General $f(\tensor{T}{^\alpha_\alpha}, T^{\alpha\beta}
+T_{\alpha\beta})$ Flow -/
+
+/-- Smooth $N = 1$ witness ($f(z, x) = z + x$, $\dot{\varphi} = 1, \varphi' = 0$, so $y = -1$,
+$x = 1/2 > 0$) showing that for a general function $f(z, x)$ depending nontrivially on
+$z = T^\alpha{}_\alpha$, the exact first-order coefficient is $f_1|_{\text{flat}} = -1$, whereas
+the $z$-independent formula $4 x y (\partial_x f)^2$ (`v3.tex:2831,2846`) evaluates to $-2 \neq -1$.
+-/
+theorem erratum_general_TTf_trace_dependence :
+    let φt : EuclideanSpace ℝ (Fin 1) := (WithLp.equiv 2 (Fin 1 → ℝ)).symm ![1]
+    let φx : EuclideanSpace ℝ (Fin 1) := (WithLp.equiv 2 (Fin 1 → ℝ)).symm ![0]
+    let f : ℝ → ℝ → ℝ := fun z x ↦ z + x
+    let y := nonChiralS φt φx
+    let x := ‖φt - φx‖ ^ 2 * ‖φt + φx‖ ^ 2 / 2
+    x = 1 / 2 ∧
+    y = -1 ∧
+    deriv (fun g ↦ opTTf f
+      (vielbeinMixedT (generalTTfActionTrunc 1 f g φt φx) flatVielbeinLor) 1) 0 = -1 ∧
+    4 * x * y * deriv (fun u ↦ f 0 u) x ^ 2 = -2 ∧
+    deriv (fun g ↦ opTTf f
+      (vielbeinMixedT (generalTTfActionTrunc 1 f g φt φx) flatVielbeinLor) 1) 0 ≠
+      4 * x * y * deriv (fun u ↦ f 0 u) x ^ 2 := by
+  intro φt φx f y x
+  have hφt : ‖φt‖ ^ 2 = 1 := by
+    rw [EuclideanSpace.norm_sq_eq]; simp [φt]
+  have hφx : ‖φx‖ ^ 2 = 0 := by
+    rw [EuclideanSpace.norm_sq_eq]; simp [φx]
+  have hsub : ‖φt - φx‖ ^ 2 = 1 := by
+    rw [EuclideanSpace.norm_sq_eq]; simp [φt, φx]
+  have hadd : ‖φt + φx‖ ^ 2 = 1 := by
+    rw [EuclideanSpace.norm_sq_eq]; simp [φt, φx]
+  have hx : x = 1 / 2 := by simp [x, hsub, hadd]
+  have hy : y = -1 := by simp [y, nonChiralS_def, hφt, hφx]
+  have hf : DifferentiableAt ℝ (Function.uncurry f) (0, x) := by
+    change DifferentiableAt ℝ (fun p : ℝ × ℝ ↦ p.1 + p.2) (0, x); fun_prop
+  have hdz : deriv (fun z ↦ f z x) 0 = 1 := by simp [f]
+  have hdx : deriv (fun u ↦ f 0 u) x = 1 := by simp [f]
+  have ⟨_, h1⟩ := generalTTf_order0_order1_flat f φt φx hf
+  have h1val : deriv (fun g ↦ opTTf f
+      (vielbeinMixedT (generalTTfActionTrunc 1 f g φt φx) flatVielbeinLor) 1) 0 = -1 := by
+    rw [h1, hdz, hdx]; simp only [f, hsub, hadd, nonChiralS_def, hφt, hφx]; norm_num
+  have hpr : 4 * x * y * deriv (fun u ↦ f 0 u) x ^ 2 = -2 := by
+    rw [hdx, hx, hy]; norm_num
+  refine ⟨hx, hy, h1val, hpr, ?_⟩
+  rw [h1val, hpr]; norm_num
 
 end Papers.arxiv_2403_18242

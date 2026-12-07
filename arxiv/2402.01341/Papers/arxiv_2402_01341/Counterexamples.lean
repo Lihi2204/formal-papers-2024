@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francisco N. F. Q. Simoes, Mehdi Dastani,
    Thijs van Ommen, "Fundamental Properties of Causal Entropy and Information Gain",
-   arXiv:2402.01341 (v1), https://arxiv.org/abs/2402.01341. Original paper copyright (c) 2024
+   arXiv:2402.01341 (v2), https://arxiv.org/abs/2402.01341. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -16,7 +16,7 @@ public import Papers.arxiv_2402_01341.Examples
 # Domain Applications, Causal-Graph Interpretations, and Independence-Bound Erratum Witness
 
 Formalizes the remaining worked examples, causal-graph interpretations, and independence-bound
-counterexample from `arXiv:2402.01341v1`:
+counterexample from `arXiv:2402.01341v2`:
 - `ex:contrast-agent` and `fig:causal-graphs-examples` ((a) MRI contrast agent collider
   `X → Z ← Y` and (b) blood pressure / age / stroke DAG `Z → X → Y, Z → Y`), computing
   `condCausalInfoGain` and `postIntMutualInfo` and verifying `¬ HasTotalCausalEffect X Z` on `(b)`.
@@ -38,7 +38,7 @@ counterexample from `arXiv:2402.01341v1`:
 - `Papers.arxiv_2402_01341.indBoundErratum_equality_and_not_indep`
 
 ## Source correspondence
-`clear24_article.tex` (`arXiv:2402.01341v1`):
+`clear24_article.tex` (`arXiv:2402.01341v2`):
 - `ex:contrast-agent` & `fig:causal-graphs-examples` (L641, L653, L702): `contrastAgentSCM`,
   `contrastAgent_postIntMutualInfo_eq_one`, `contrastAgent_condCausalInfoGain_eq_one`,
   `bloodPressureSCM`, `bloodPressure_no_effect_on_age`, `bloodPressure_causalInfoGain_age_eq_zero`,

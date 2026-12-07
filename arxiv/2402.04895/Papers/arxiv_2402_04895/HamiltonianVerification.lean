@@ -18,17 +18,17 @@ import Mathlib.Analysis.MeanInequalities
 # Reduced Hamiltonian Maximization and Verification Theorem (`Section 4.2`)
 
 This module formalizes the reduced Hamiltonian and Verification Theorem of Section 4.2
-(`\label{sec:main-results}`) and Appendix B of Hanxiao Wang and Chao Zhou, *Dynamic Coalition
+(Section 4) and Appendix B of Hanxiao Wang and Chao Zhou, *Dynamic Coalition
 Portfolio Selection with Recursive Utility* (`arXiv:2402.04895v1`):
 
-1. **Reduced recursive utility generator and Hamiltonian (`\label{Hamiltonian-RW}`)**:
+1. **Reduced recursive utility generator and Hamiltonian (eq. (5.6))**:
    `reducedGenerator`, `reducedHamiltonian`, and the identity
    `reducedHamiltonian_eq_neg_sum_valueOdeRhs` relating $\mathbf{H}$ to the sum of single-strategy
    value-ODE right-hand sides (`Appendix B`, line 1417).
-2. **Global concavity maximization (`\label{Hamiltonian-condition}`, `\label{Hamiltonian-RW}`)**:
+2. **Global concavity maximization (eq. (4.4), eq. (5.6))**:
    `reducedHamiltonian_le_at_equilibrium` proving via weighted AM–GM / Bernoulli concavity that
    $(\bar\pi, \bar c)$ globally maximizes $\mathbf{H}$ over nonnegative controls.
-3. **Verification Theorem (`Theorem 4.4`, `\label{thm:VT}`) and Existence Corollary
+3. **Verification Theorem (`Theorem 4.4`) and Existence Corollary
    (`Corollary 4.6`)**:
    `verification_theorem` combining the $O(\varepsilon^2)$ spike expansion
    (`spike_valueOde_quadratic_expansion`) with `reducedHamiltonian_le_at_equilibrium` to establish
@@ -47,13 +47,13 @@ Portfolio Selection with Recursive Utility* (`arXiv:2402.04895v1`):
 
 * `ES-SP-arxiv.tex` (`arXiv:2402.04895v1`, Section 4.2 and
   Appendix B):
-  * `\label{Hamiltonian-RW}`, `\label{Hamiltonian-condition}`, `Section 5.3` line 1028:
+  * eq. (5.6), eq. (4.4), `Section 5.3` line 1028:
     `reducedGenerator`, `reducedHamiltonian`, `reducedHamiltonian_le_at_equilibrium`.
-  * `Theorem 4.4` (`\label{thm:VT}`), Appendix B: `verification_theorem`.
+  * `Theorem 4.4`, Appendix B: `verification_theorem`.
   * `Corollary 4.6` (lines 851–854): `exists_epics_of_assumptionA1`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -64,14 +64,15 @@ namespace Papers.arxiv_2402_04895
 
 /-- Reduced recursive utility generator `\tilde g_i(q, y) = α⁻¹ y^{1 - α / (1 - γ)}
 (q^α - ρ_i y^{α / (1 - γ)})` (`Section 5.3`, line 1028). -/
-def reducedGenerator {N : ℕ} (pref : CoalitionParams N) (i : Fin N) (q y : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def reducedGenerator {N : ℕ} (pref : CoalitionParams N)
+    (i : Fin N) (q y : ℝ) : ℝ :=
   pref.alpha⁻¹ * y ^ (1 - pref.alpha / (1 - pref.gamma)) *
     (q ^ pref.alpha - pref.rho i * y ^ (pref.alpha / (1 - pref.gamma)))
 
-/-- Reduced equilibrium Hamiltonian `\mathbf{H}(t, θ, v, π, c)` (`\label{Hamiltonian-RW}`,
+/-- Reduced equilibrium Hamiltonian `\mathbf{H}(t, θ, v, π, c)` (eq. (5.6),
 line 1019) with `v = N⁻¹ ∑_j y_j`. -/
-def reducedHamiltonian {N : ℕ} (mkt : MarketParams) (pref : CoalitionParams N)
-    (y pi c : Fin N → ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def reducedHamiltonian {N : ℕ} (mkt : MarketParams)
+    (pref : CoalitionParams N) (y pi c : Fin N → ℝ) : ℝ :=
   let v : ℝ := (1 / (N : ℝ)) * ∑ j : Fin N, y j
   v * (mkt.nu + (mkt.mu - mkt.nu) * ∑ j : Fin N, pi j - ∑ j : Fin N, c j) -
     (1 / 2) * pref.gamma * v * (mkt.sigma * ∑ j : Fin N, pi j) ^ 2 +
@@ -138,8 +139,8 @@ theorem reducedHamiltonian_eq_neg_sum_valueOdeRhs {N : ℕ} (hN : 0 < N) (mkt : 
   dsimp only
   ring
 
-/-- **Global concavity maximization of the reduced Hamiltonian (`\label{Hamiltonian-condition}`,
-`\label{Hamiltonian-RW}`)**: for every positive `y`, any nonnegative `(π, c)` satisfies
+/-- **Global concavity maximization of the reduced Hamiltonian (eq. (4.4),
+eq. (5.6))**: for every positive `y`, any nonnegative `(π, c)` satisfies
 `reducedHamiltonian mkt pref y π c ≤ reducedHamiltonian mkt pref y πBar cBar` whenever
 `∑_j πBar_j = (μ - ν) / (γ σ^2)` and `cBar_i = equilibriumConsPolicy pref y i`. -/
 theorem reducedHamiltonian_le_at_equilibrium {N : ℕ} (hN : 0 < N) (mkt : MarketParams)
@@ -257,8 +258,8 @@ theorem reducedHamiltonian_le_at_equilibrium {N : ℕ} (hN : 0 < N) (mkt : Marke
   dsimp only [v, S, SBar] at hquad hsum_cons ⊢
   linarith
 
-/-- **Verification Theorem (`Theorem 4.4`, `\label{thm:VT}`)**: suppose the equilibrium ODE
-`\label{M-HJB}` admits a positive solution `θ` on `[0, T]` (`IsEquilibriumOdeSol mkt pref 0 θ`),
+/-- **Verification Theorem (`Theorem 4.4`)**: suppose the equilibrium ODE
+eq. (4.11) admits a positive solution `θ` on `[0, T]` (`IsEquilibriumOdeSol mkt pref 0 θ`),
 and let `(π̄, c̄)` be any associated equilibrium strategy (`IsEquilibriumStrategy mkt pref θ π̄ c̄`,
 for instance `(equilibriumPi, equilibriumC mkt pref θ)`). Then `(π̄, c̄)` is an Equilibrium Pareto
 Investment-Consumption Strategy (`IsEPICS`) of the coalition for every initial wealth `x₀ > 0`. -/
@@ -405,6 +406,11 @@ theorem verification_theorem {N : ℕ} (hN : 0 < N) {Ω : Type*} {mΩ : Measurab
             volume (t : ℝ) ((t : ℝ) + ε) :=
           heq_cont.intervalIntegrable_of_Icc (by linarith)
         obtain ⟨Kd, Kc, hKd0, hKc0, hbnd_coeff⟩ := exists_bound_valueOdeCoeffs mkt pref hπc j
+        have hbnd_ae : ∀ᵐ r : ℝ, r ∈ Icc (0 : ℝ) (mkt.T : ℝ) →
+            |valueOdeDrift mkt pref π c j r.toNNReal| ≤ Kd ∧
+            0 ≤ valueOdeConsCoeff pref c j r.toNNReal ∧
+            valueOdeConsCoeff pref c j r.toNNReal ≤ Kc :=
+          (ae_restrict_iff' measurableSet_Icc).mp hbnd_coeff
         let q : ℝ := valueOdeExponent pref
         let θj : ℝ → ℝ := fun r ↦ θ r j
         have hθj_cont : ContinuousOn θj (Icc (t : ℝ) ((t : ℝ) + ε)) :=
@@ -428,10 +434,12 @@ theorem verification_theorem {N : ℕ} (hN : 0 < N) {Ω : Type*} {mΩ : Measurab
               ((hθj_cont.mono hsub_uIoc).aestronglyMeasurable measurableSet_uIoc)).add
               (hb_meas.aestronglyMeasurable.mul
                 ((hθj_pow_cont.mono hsub_uIoc).aestronglyMeasurable measurableSet_uIoc))).neg)
-            ((ae_restrict_mem measurableSet_uIoc).mono fun r hr ↦ ?_)
+            ?_
+          filter_upwards [ae_restrict_mem measurableSet_uIoc, ae_restrict_of_ae hbnd_ae]
+            with r hr hr_bnd_imp
           rw [uIoc_of_le (by linarith)] at hr
           have hrI : r ∈ Icc (t : ℝ) ((t : ℝ) + ε) := ⟨hr.1.le, hr.2⟩
-          have hrT : r.toNNReal ≤ mkt.T := Real.toNNReal_le_iff_le_coe.mpr (hr.2.trans htεT)
+          have hr_bnd := hr_bnd_imp ⟨t.coe_nonneg.trans hr.1.le, hr.2.trans htεT⟩
           have hθpos : 0 < θj r := hδm0.trans_le (hymin hrI)
           have hpow_le : (θj r) ^ q ≤ max ((max Mθ 0) ^ q) ((θj ym) ^ q) := by
             by_cases hq0 : 0 ≤ q
@@ -441,7 +449,6 @@ theorem verification_theorem {N : ℕ} (hN : 0 < N) {Ω : Type*} {mΩ : Measurab
               exact (Real.rpow_le_rpow hθpos.le hleM hq0).trans (le_max_left _ _)
             · push Not at hq0
               exact (Real.rpow_le_rpow_of_nonpos hδm0 (hymin hrI) hq0.le).trans (le_max_right _ _)
-          dsimp only
           rw [valueOdeRhs_def, Real.norm_eq_abs, abs_neg]
           calc |valueOdeDrift mkt pref π c j r.toNNReal * θj r +
                 valueOdeConsCoeff pref c j r.toNNReal * (θj r) ^ q|
@@ -451,15 +458,15 @@ theorem verification_theorem {N : ℕ} (hN : 0 < N) {Ω : Type*} {mΩ : Measurab
                       |valueOdeConsCoeff pref c j r.toNNReal * (θj r) ^ q| := abs_add_le _ _
                   _ = _ := by
                       rw [abs_mul, abs_mul, abs_of_pos hθpos,
-                        abs_of_nonneg (hbnd_coeff r.toNNReal hrT).2.1,
+                        abs_of_nonneg hr_bnd.2.1,
                         abs_of_nonneg (Real.rpow_nonneg hθpos.le _)]
             _ ≤ Kd * max Mθ 0 + Kc * max ((max Mθ 0) ^ q) ((θj ym) ^ q) :=
                 add_le_add
-                  (mul_le_mul (hbnd_coeff r.toNNReal hrT).1
+                  (mul_le_mul hr_bnd.1
                     ((le_abs_self _).trans
                       ((Real.norm_eq_abs _).symm ▸ (hMθ r hrI).trans (le_max_left Mθ 0)))
                     hθpos.le hKd0)
-                  (mul_le_mul (hbnd_coeff r.toNNReal hrT).2.2 hpow_le
+                  (mul_le_mul hr_bnd.2.2 hpow_le
                     (Real.rpow_nonneg hθpos.le _) hKc0)
         exact heq_int.sub hval_int
       have hsum_ivl : (∑ i : Fin N, ∫ r in (t : ℝ)..((t : ℝ) + ε),
@@ -557,8 +564,8 @@ theorem verification_theorem {N : ℕ} (hN : 0 < N) {Ω : Type*} {mΩ : Measurab
 
 /-- **Existence of Equilibrium Pareto Strategy (`Corollary 4.6`, lines 851–854)**: under
 assumption `(A1)` (`SatisfiesAssumptionA1`), there exists a unique positive solution `θ` of the
-equilibrium ODE `\label{M-HJB}`, and the explicit feedback strategy `(equilibriumPi,
-equilibriumC mkt pref θ)` given by `\label{U}` and `\label{C}` is an Equilibrium Pareto
+equilibrium ODE eq. (4.11), and the explicit feedback strategy `(equilibriumPi,
+equilibriumC mkt pref θ)` given by eq. (4.9) and eq. (4.10) is an Equilibrium Pareto
 Investment-Consumption Strategy (`IsEPICS`) of the coalition. -/
 theorem exists_epics_of_assumptionA1 {N : ℕ} (hN : 0 < N) {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℝ≥0 mΩ} {W : ℝ≥0 → Ω → ℝ} {P : Measure Ω}

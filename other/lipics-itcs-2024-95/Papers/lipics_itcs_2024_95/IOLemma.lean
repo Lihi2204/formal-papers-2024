@@ -232,8 +232,7 @@ noncomputable def ioToEverywhere (g : PolyCircuitGenerator) {c : ℕ}
 @[simp] theorem ioToEverywhere_outLen (g : PolyCircuitGenerator) {c : ℕ}
     (hc : ∀ n, g.outLen n = n + c) (nSeq : ℕ → ℕ) (hnSeq : StrictMono nSeq) (n : ℕ) :
     (ioToEverywhere g hc nSeq hnSeq).outLen n = n + c := by
-  unfold ioToEverywhere
-  rfl
+  cases g; unfold ioToEverywhere; rfl
 
 theorem ioToEverywhere_eval_lt (g : PolyCircuitGenerator) {c : ℕ}
     (hc : ∀ n, g.outLen n = n + c) (nSeq : ℕ → ℕ) (hnSeq : StrictMono nSeq)
@@ -241,6 +240,7 @@ theorem ioToEverywhere_eval_lt (g : PolyCircuitGenerator) {c : ℕ}
     (ioToEverywhere g hc nSeq hnSeq).eval n x =
       Fin.append x (fun _ : Fin c => false) ∘
         Fin.cast (ioToEverywhere_outLen g hc nSeq hnSeq n) := by
+  cases g
   conv_lhs => unfold ioToEverywhere; dsimp only; unfold ioToEverywhereEval
   split_ifs
   rfl
@@ -258,6 +258,7 @@ theorem ioToEverywhere_eval_between (g : PolyCircuitGenerator) {c : ℕ}
     have := hnSeq.monotone (Nat.zero_le i)
     omega
   have hi : ioBlockIndex nSeq hnSeq n = i := ioBlockIndex_eq_of_between hnSeq h1 h2
+  cases g
   conv_lhs => unfold ioToEverywhere; dsimp only; unfold ioToEverywhereEval
   split_ifs
   dsimp only

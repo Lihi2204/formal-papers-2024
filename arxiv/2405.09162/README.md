@@ -1,6 +1,8 @@
 # `arxiv-2405.09162` — Complete and Terminating Tableau Calculus for Undirected Graph
 
-Lean 4 formalization of Yuki Nishimura and Tsubasa Takagi, *Complete and Terminating Tableau Calculus for Undirected Graph* (`arXiv:2405.09162v1`, 2024-05-15; later updated on arXiv on 2024-11-25).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Yuki Nishimura and Tsubasa Takagi, *Complete and Terminating Tableau Calculus for Undirected Graph* (`arXiv:2405.09162v3`, 2024-05-15; later updated on arXiv on 2024-11-25).
 
 All definitions, lemmas, theorems, corollaries, figures, and worked examples of the compiled manuscript (`main.tex`) are proved with zero `sorry`s under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2405_09162`.
 
@@ -26,9 +28,9 @@ This formalization covers:
 
 ## Formalization Notes
 
-### Premise Form of $[\square_{\mathit{sym}}]$ (Section 3.1, `main.tex:328–332`, `arXiv:2405.09162v1`)
+### Premise Form of $[\square_{\mathit{sym}}]$ (Section 3.1, `main.tex:328–332`, `arXiv:2405.09162v3`)
 
-In Section 3.1 (`main.tex:328–332`, `arXiv:2405.09162v1`), the symmetry rule $[\square_{\mathit{sym}}]$ is displayed with premise $@_i \square \varphi$ and conclusion $@_j \varphi$:
+In Section 3.1 (`main.tex:328–332`, `arXiv:2405.09162v3`), the symmetry rule $[\square_{\mathit{sym}}]$ is displayed with premise $@_i \square \varphi$ and conclusion $@_j \varphi$:
 \[
   \frac{@_i \square \varphi \quad @_j \diamondsuit i}{@_j \varphi} \; [\square_{\mathit{sym}}],
 \]
@@ -65,7 +67,7 @@ In the proof of the Model Existence Lemma (Lemma `lemmodelexistIB`, Section 3.3,
 - **Title**: *Complete and Terminating Tableau Calculus for Undirected Graph*
 - **Author(s)**: Yuki Nishimura, Tsubasa Takagi
 - **Copyright**: Copyright © 2024 Yuki Nishimura, Tsubasa Takagi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.09162 (`arXiv:2405.09162v1`); arXiv math.LO (2024)
+- **Source**: https://arxiv.org/abs/2405.09162 (`arXiv:2405.09162v3`); arXiv math.LO (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

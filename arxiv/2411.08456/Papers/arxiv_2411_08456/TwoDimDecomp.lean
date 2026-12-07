@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jean-François Marckert, Ludovic Morin, "The
-   Sylvester question in $\mathbb{R}^d$: convex sets with a flat floor", arXiv:2411.08456 (v1),
+   Sylvester question in $\mathbb{R}^d$: convex sets with a flat floor", arXiv:2411.08456 (v2),
    https://arxiv.org/abs/2411.08456. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -18,7 +18,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Integral
 # General 2D Decomposition Formula (Theorem `theo:peigne`)
 
 This module proves Theorem 3.1 (`theo:peigne`, `arkiv_version.tex:682–713`) of Marckert and Morin,
-*The Sylvester question in $\mathbb{R}^d$: convex sets with a flat floor* (`arXiv:2411.08456v1`):
+*The Sylvester question in $\mathbb{R}^d$: convex sets with a flat floor* (`arXiv:2411.08456v2`):
 
 - `counterexample_theo_peigne_zero`: records the boundary discrepancy at `n = 0`, where
   `Q2D G 0 = 1` whereas the empty sum `∑ m ∈ Finset.range 0, ...` vanishes.

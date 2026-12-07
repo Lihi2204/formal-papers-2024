@@ -35,7 +35,7 @@ Karthik Sridharan and Seung Won Wilson Yoo, *"Online Learning with Unknown Const
 
 ## Source correspondence
 
-- `sec_appendix.tex` (`\label{lem:ap:sumofwidths}` l.152); `sec_main_results.tex`.
+- `sec_appendix.tex` (Lemma B.3, l. 152); `sec_main_results.tex`.
 -/
 
 public section
@@ -254,44 +254,23 @@ private lemma optimalKappa_le_of_bound {A X Y : Type*} [MeasurableSpace A]
         (∫ a, ℓ a x y ∂M t q (pessimisticSet A_set (F_seq t) x) (F_seq t) x) - (∫ a, ℓ a x y ∂q) ≤
           C * ∫ a, classWidth (F_seq t) (a, x)
             ∂M t q (pessimisticSet A_set (F_seq t) x) (F_seq t) x) :
-    optimalKappa A_set ℓ T F_seq M ≤ C ∧
-      BddAbove {r : ℝ | r = 0 ∨ ∃ t < T, ∃ x : X, ∃ q : Measure A,
-        IsSupportedProbMeasure q (optimisticSet A_set (F_seq t) x) ∧ ∃ y : Y, r =
-          ((∫ a, ℓ a x y ∂M t q (pessimisticSet A_set (F_seq t) x) (F_seq t) x) -
-            (∫ a, ℓ a x y ∂q)) /
-            ∫ a, classWidth (F_seq t) (a, x)
-              ∂M t q (pessimisticSet A_set (F_seq t) x) (F_seq t) x} := by
-  have hmem : ∀ r ∈ {r : ℝ | r = 0 ∨ ∃ t < T, ∃ x : X, ∃ q : Measure A,
-      IsSupportedProbMeasure q (optimisticSet A_set (F_seq t) x) ∧ ∃ y : Y, r =
-        ((∫ a, ℓ a x y ∂M t q (pessimisticSet A_set (F_seq t) x) (F_seq t) x) -
-          (∫ a, ℓ a x y ∂q)) /
-          ∫ a, classWidth (F_seq t) (a, x)
-            ∂M t q (pessimisticSet A_set (F_seq t) x) (F_seq t) x}, r ≤ C := by
-    rintro r (rfl | ⟨t, ht, x, q, hq, y, rfl⟩); · exact hC
-    rcases eq_or_lt_of_le (integral_nonneg fun _ ↦ classWidth_nonneg _ _ : 0 ≤
-        ∫ a, classWidth (F_seq t) (a, x)
-          ∂M t q (pessimisticSet A_set (F_seq t) x) (F_seq t) x) with h0 | hpos
-    · rw [← h0, div_zero]; exact hC
-    · exact (div_le_iff₀ hpos).mpr (h t ht x q hq y)
-  exact ⟨by rw [optimalKappa_def, optimalKappaOn_def]; exact Real.sSup_le hmem hC, ⟨C, hmem⟩⟩
+    optimalKappa A_set ℓ T F_seq M ≤ ENNReal.ofReal C := by
+  rw [optimalKappa_def]
+  exact optimalKappaOn_le hC h
 
 private lemma le_optimalKappa_of_witness {A X Y : Type*} [MeasurableSpace A]
     {A_set : Set A} {ℓ : A → X → Y → ℝ} {T : ℕ} {F_seq : ℕ → Set (A × X → ℝ)}
     {M : ℕ → Measure A → Set A → Set (A × X → ℝ) → X → Measure A} {t : ℕ} (ht : t < T) (x : X)
     {q : Measure A} (hq : IsSupportedProbMeasure q (optimisticSet A_set (F_seq t) x)) (y : Y)
-    {r : ℝ} (hb : BddAbove {v : ℝ | v = 0 ∨ ∃ s < T, ∃ x' : X, ∃ q' : Measure A,
-      IsSupportedProbMeasure q' (optimisticSet A_set (F_seq s) x') ∧ ∃ y' : Y, v =
-        ((∫ a, ℓ a x' y' ∂M s q' (pessimisticSet A_set (F_seq s) x') (F_seq s) x') -
-          (∫ a, ℓ a x' y' ∂q')) /
-          ∫ a, classWidth (F_seq s) (a, x')
-            ∂M s q' (pessimisticSet A_set (F_seq s) x') (F_seq s) x'})
-    (hr : r ≤ ((∫ a, ℓ a x y ∂M t q (pessimisticSet A_set (F_seq t) x) (F_seq t) x) -
-        (∫ a, ℓ a x y ∂q)) /
-        ∫ a, classWidth (F_seq t) (a, x)
-          ∂M t q (pessimisticSet A_set (F_seq t) x) (F_seq t) x) :
-    r ≤ optimalKappa A_set ℓ T F_seq M := by
+    {r : ℝ}
+    (hr : ENNReal.ofReal r ≤ ENNReal.ofReal
+        ((∫ a, ℓ a x y ∂M t q (pessimisticSet A_set (F_seq t) x) (F_seq t) x) -
+          (∫ a, ℓ a x y ∂q)) /
+        ENNReal.ofReal (∫ a, classWidth (F_seq t) (a, x)
+          ∂M t q (pessimisticSet A_set (F_seq t) x) (F_seq t) x)) :
+    ENNReal.ofReal r ≤ optimalKappa A_set ℓ T F_seq M := by
   rw [optimalKappa_def, optimalKappaOn_def]
-  exact hr.trans (le_csSup hb (Or.inr ⟨t, ht, x, q, hq, y, rfl⟩))
+  exact hr.trans (le_sSup ⟨t, ht, x, q, hq, y, rfl⟩)
 
 /-! ### E1: Zero-`regOR` Failure of Threshold Width, Regret, and Long-Term Violation Bounds -/
 
@@ -406,7 +385,7 @@ theorem counterexample_sumOfWidths_and_mainTheorem_zero_regOR :
           (∫ b, ℓ b (x 0 ω) y' ∂(pTilde 0 ω))) = {1} by ext; simp [p, pTilde, ℓ],
         csSup_singleton, show ∫ b, classWidth F (b, x 0 ω) ∂(p 0 ω) = 1 by
           dsimp [p]; rw [integral_dirac]; exact hw0]; linarith
-  obtain ⟨hle1, hbdd1⟩ := optimalKappa_le_of_bound (A_set := A_set) (ℓ := ℓ) (T := 1)
+  have hle1 := optimalKappa_le_of_bound (A_set := A_set) (ℓ := ℓ) (T := 1)
     (F_seq := fun t ↦ versionSpace (initialSafeClass F A₀) (a · ()) (x · ()) (zHat · ()) 0 t)
     (M := fun _ _ _ _ _ ↦ Measure.dirac 0) zero_le_one fun t ht ⟨⟩ q hq ⟨⟩ ↦ by
       rw [Nat.lt_one_iff.mp ht, versionSpace_zero _ _ _ _ le_rfl, hF₀_eq]
@@ -415,14 +394,15 @@ theorem counterexample_sumOfWidths_and_mainTheorem_zero_regOR :
       simp only [integral_dirac, hw0, one_mul, ℓ, ↓reduceIte]; linarith
   have hkappa : optimalKappa A_set ℓ 1
       (fun t ↦ versionSpace (initialSafeClass F A₀) (a · ()) (x · ()) (zHat · ()) 0 t)
-      (fun _ _ _P_t _ _ ↦ Measure.dirac 0) = 1 := le_antisymm hle1 (le_optimalKappa_of_witness
-    zero_lt_one () (by
-      rw [versionSpace_zero _ _ _ _ le_rfl, hF₀_eq]
-      exact isSupportedProbMeasure_dirac (mem_optimisticSet_of_exists_le_zero (L := -1)
-        (Set.mem_univ 1) (fun g hg ↦ (hF_bdd g (hF₀_eq.symm ▸ hg) (1, ())).1)
-        ⟨fStar, Or.inl rfl, by simp [fStar, f₀]⟩)) () hbdd1 (by
-      rw [versionSpace_zero _ _ _ _ le_rfl, hF₀_eq, integral_dirac, integral_dirac,
-        integral_dirac, hw0]; simp [ℓ]))
+      (fun _ _ _P_t _ _ ↦ Measure.dirac 0) = 1 :=
+    le_antisymm (hle1.trans_eq ENNReal.ofReal_one)
+      (ENNReal.ofReal_one ▸ le_optimalKappa_of_witness zero_lt_one () (by
+        rw [versionSpace_zero _ _ _ _ le_rfl, hF₀_eq]
+        exact isSupportedProbMeasure_dirac (mem_optimisticSet_of_exists_le_zero (L := -1)
+          (Set.mem_univ 1) (fun g hg ↦ (hF_bdd g (hF₀_eq.symm ▸ hg) (1, ())).1)
+          ⟨fStar, Or.inl rfl, by simp [fStar, f₀]⟩)) () (by
+        rw [versionSpace_zero _ _ _ _ le_rfl, hF₀_eq, integral_dirac, integral_dirac,
+          integral_dirac, hw0]; simp [ℓ]))
   have helu0 := eluderComplexityBound_zero_regOR_eq_zero (initialSafeClass F A₀) 1
   have helu0' := eluderComplexityBound_zero_regOR_eq_zero (initialSafeClass F' A₀) 1
   refine ⟨⟨hδ_pos, Real.exp_lt_one_iff.mpr (by norm_num)⟩, ⟨0, rfl⟩, Set.subset_univ _,
@@ -837,11 +817,10 @@ private lemma fin1_linear_litKappa_core {b zVal : ℝ} {T : ℕ} {δ : ℝ} (hb 
       dsimp [pTilde]; rw [hvs_eq ht ω, hP_eq, linearScalingMapping_def, Measure.map_dirac,
         scalingFactor_closedBall_unitVec hb.le hb1 he₀],
       by rw [hvs_eq ht ω, hP_eq, mem_closedBall_zero_iff, norm_smul_unit he₀ hb.le]⟩,
-    le_antisymm (by
+    le_antisymm (ENNReal.ofReal_zero ▸ show literalPessimisticKappa _ _ _ _ _ ≤ ENNReal.ofReal 0 by
       rw [literalPessimisticKappa_def]; refine optimalKappaOn_le le_rfl fun t ht _ q hq _ ↦ ?_
       dsimp [Fs, M] at hq ⊢; rw [hvs_eq ht (), hP_eq] at hq ⊢
-      rw [linearScalingMapping_eq_self_of_supp hq, sub_self, zero_div])
-      (literalPessimisticKappa_nonneg _ _ _ _ _),
+      rw [linearScalingMapping_eq_self_of_supp hq, sub_self, zero_mul]) zero_le,
     fun ⟨⟩ ↦ by
       rw [constrainedRegret_def, cumLoss_def, hbest_fn fStar hfStar_mem (fun _ ↦ hfStar_e0),
         sub_zero, Finset.sum_congr rfl (g := fun _ ↦ (1 - b) / 2) fun _ _ ↦ by
@@ -895,9 +874,9 @@ theorem counterexample_literalPessimisticKappa_fails :
       (∀ t < 1, ∀ ω, p t ω = Measure.dirac (a t ω) ∧ a t ω ∈ pessimisticSet X_act
         (versionSpace (initialSafeClass F A₀) (a · ω) (x · ω) (zHat · ω) 1 t) (x t ω)) ∧
       literalPessimisticKappa X_act ℓ 1 F_seq M_map = 0 ∧
-      (1 / 4 : ℝ) ≤ optimalKappa X_act ℓ 1 F_seq M_map ∧
+      ENNReal.ofReal (1 / 4) ≤ optimalKappa X_act ℓ 1 F_seq M_map ∧
       ∀ ω,
-        literalPessimisticKappa X_act ℓ 1 F_seq M_map *
+        (literalPessimisticKappa X_act ℓ 1 F_seq M_map).toReal *
             eluderComplexityBound (initialSafeClass F A₀) 1 1 + 0 +
             Real.sqrt (2 * (1 : ℝ) * Real.log (1 / δ)) <
           constrainedRegret X_act ℓ fStar 1 (a · ω) (x · ω) (y · ω) := by
@@ -926,28 +905,19 @@ theorem counterexample_literalPessimisticKappa_fails :
         (mem_unitLinearConstraintClass_iff.mpr ⟨e₀, he₀.le, fun _ ↦ rfl⟩)
         (mem_unitLinearConstraintClass_iff.mpr ⟨-e₀, by simp [he₀], fun _ ↦ rfl⟩)
       rw [inner_neg_left, inner_smul_unit_self he₀] at hsub; linarith
-  have hopt_ge : (1 / 4 : ℝ) ≤ optimalKappa X_act ℓ 1 F_seq M_map := by
-    have hbdd := (optimalKappa_le_of_bound (A_set := X_act) (ℓ := ℓ) (T := 1) (F_seq := F_seq)
-      (M := M_map) zero_le_one fun t ht x' q hq y' ↦ by
-        obtain rfl : t = 0 := Nat.lt_one_iff.mp ht; obtain rfl : x' = () := rfl
-        obtain rfl : y' = () := rfl; rw [hF0] at hq ⊢; dsimp [M_map]
-        exact (linear_loss_diff_le_mul_width (d := 1) (b := 1 / 2) (D_ℓ := 1 / 2)
-          (D_a := 1) (X_act := X_act) () (by norm_num) (by norm_num) zero_le_one
-          Metric.isClosed_closedBall (convex_closedBall 0 1)
-          (Metric.mem_closedBall_self zero_le_one) hX_bdd
-          (fun a' ha' a'' ha'' ↦ hℓ_lip a' ha' a'' ha'' ()) Set.Subset.rfl hq).trans_eq
-          (by norm_num)).2
+  have hopt_ge : ENNReal.ofReal (1 / 4) ≤ optimalKappa X_act ℓ 1 F_seq M_map := by
     refine le_optimalKappa_of_witness zero_lt_one () (by
       rw [hF0]; exact isSupportedProbMeasure_dirac (mem_optimisticSet_of_exists_le_zero
         (L := -(3 / 2 : ℝ)) he₀_X (fun g hg ↦ (abs_le.mp (hF_bdd g (hF₀_eq.symm ▸ hg) e₀
           he₀_X)).1) ⟨fStar, hF₀_eq ▸ hfStar_mem, by
             dsimp [fStar]; rw [inner_neg_left, real_inner_self_eq_norm_sq, he₀]; norm_num⟩))
-      () hbdd ?_
+      () ?_
     dsimp [M_map]; rw [hF0, closedBall_pessimistic_unitLinear_fin1 (by norm_num) (by norm_num),
       linearScalingMapping_def, Measure.map_dirac, scalingFactor_closedBall_unitVec
         (by norm_num) (by norm_num) he₀, integral_dirac, integral_dirac, integral_dirac,
-      hw_a0, div_one]
-    simp only [ℓ, inner_smul_unit_self he₀, real_inner_self_eq_norm_sq, he₀]; norm_num
+      hw_a0, ENNReal.ofReal_one, div_one]
+    simp only [ℓ, inner_smul_unit_self he₀, real_inner_self_eq_norm_sq, he₀]
+    exact ENNReal.ofReal_le_ofReal (by norm_num)
   have hsqrt_lt : Real.sqrt (2 * (1 : ℝ) * Real.log (1 / δ)) < 1 / 4 :=
     (Real.sqrt_lt' (by norm_num)).mpr (by
       rw [show 2 * (1 : ℝ) * Real.log (1 / δ) = 1 / 20 by
@@ -957,7 +927,8 @@ theorem counterexample_literalPessimisticKappa_fails :
     ⟨0, Metric.mem_closedBall_self (by norm_num)⟩,
     fun v hv ↦ mem_closedBall_zero_iff.mpr ((mem_closedBall_zero_iff.mp hv).trans (by norm_num)),
     hfStar_mem, hF₀_eq, hF_bdd, hℓ_bdd, hℓ_lip, hOR, hOL, hp_dirac, hlit0, hopt_ge, fun ω ↦ by
-      rw [hreg_val ω, hlit0, zero_mul, zero_add, zero_add]; norm_num at hsqrt_lt ⊢; exact hsqrt_lt⟩
+      rw [hreg_val ω, hlit0, ENNReal.toReal_zero, zero_mul, zero_add, zero_add]
+      norm_num at hsqrt_lt ⊢; exact hsqrt_lt⟩
 
 /-- **Counterexample E3 (positive-confidence-budget companion)**: with `b = 1 / 100`, `T = 625`,
 `δ = 1 / 4` (`0 < 1 - 3 * δ = 1 / 4`), and `regOR = 1`, `versionSpace` stays equal to `F₀` for
@@ -1000,7 +971,7 @@ theorem counterexample_literalPessimisticKappa_fails_posProb :
       literalPessimisticKappa X_act ℓ 625 F_seq M_map = 0 ∧
       P.real {ω |
         constrainedRegret X_act ℓ fStar 625 (a · ω) (x · ω) (y · ω) ≤
-          literalPessimisticKappa X_act ℓ 625 F_seq M_map *
+          (literalPessimisticKappa X_act ℓ 625 F_seq M_map).toReal *
             eluderComplexityBound (initialSafeClass F A₀) 1 625 + 0 +
             Real.sqrt (2 * (625 : ℝ) * Real.log (1 / δ))} < 1 - 3 * δ := by
   intro X_act A₀ F e₀ fStar ℓ P a x y zHat pTilde p δ M_map F_seq
@@ -1014,11 +985,11 @@ theorem counterexample_literalPessimisticKappa_fails_posProb :
   refine ⟨⟨by norm_num [δ], by norm_num [δ]⟩, by norm_num [δ], hfStar_mem, hOR, hOL, hp_dirac,
     hlit0, ?_⟩
   rw [show {ω | constrainedRegret X_act ℓ fStar 625 (a · ω) (x · ω) (y · ω) ≤
-      literalPessimisticKappa X_act ℓ 625 F_seq M_map *
+      (literalPessimisticKappa X_act ℓ 625 F_seq M_map).toReal *
         eluderComplexityBound (initialSafeClass F A₀) 1 625 + 0 +
         Real.sqrt (2 * (625 : ℝ) * Real.log (1 / δ))} = ∅ by
     ext ω; simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
-    intro hle; rw [hreg_val ω, hlit0, zero_mul, zero_add, zero_add] at hle
+    intro hle; rw [hreg_val ω, hlit0, ENNReal.toReal_zero, zero_mul, zero_add, zero_add] at hle
     norm_num at hle hsqrt_lt; linarith, measureReal_empty]; norm_num [δ]
 
 /-! ### E4: Failure of Realized Long-Term Regret Bound Without Azuma Concentration -/

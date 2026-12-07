@@ -1,5 +1,7 @@
 # LightPHE: Partially Homomorphic Encryption Schemes (`arXiv:2408.05219`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, decryption correctness proofs, homomorphic
 properties (additive, multiplicative, XOR, scalar multiplication, and ciphertext regeneration),
 and negative non-homomorphism results for all ten partially homomorphic encryption (PHE) schemes
@@ -12,7 +14,7 @@ Evaluations* (`arXiv:2408.05219`).
 - **Title**: *LightPHE: Integrating Partially Homomorphic Encryption into Python with Extensive Cloud Environment Evaluations*
 - **Author(s)**: Sefik Ilkin Serengil, Alper Ozpinar
 - **Copyright**: Copyright © 2024 Sefik Ilkin Serengil, Alper Ozpinar (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2408.05219 (`arXiv:2408.05219`); DOI: https://doi.org/10.3390/sym18050832
+- **Source**: https://arxiv.org/abs/2408.05219 (`arXiv:2408.05219v1`); DOI: https://doi.org/10.3390/sym18050832
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

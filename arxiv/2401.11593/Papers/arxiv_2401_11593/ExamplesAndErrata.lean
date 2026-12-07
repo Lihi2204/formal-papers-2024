@@ -7,18 +7,20 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Z. Mazgouri, A. El Ayoubi, "On the
    stability of second order parametric ordinary differential equations and applications",
-   arXiv:2401.11593, https://arxiv.org/abs/2401.11593. Original paper copyright (c) 2024 the
+   arXiv:2401.11593v1, https://arxiv.org/abs/2401.11593. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2401_11593.Applications
+public import Papers.arxiv_2401_11593.MainStability
 
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Matrix.Normed
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Papers.arxiv_2401_11593.Applications
+import TauCeti.MeasureTheory.Function.AbsolutelyContinuous.Basic
 
 /-!
 # Numerical Experiment Benchmark and Source Discrepancy Counterexamples
@@ -27,18 +29,18 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
    Formalizes the concrete $2 \times 2$ parametric linear control matrices `A`, `C`, `A_λ`, `B_λ`,
    `D_λ` and initial conditions `(x₀, v₀)` from Section 5 of Z. Mazgouri and A. El Ayoubi,
    *On the stability of second order parametric ordinary differential equations and applications*
-   (`arXiv:2401.11593`, lines 621–716), verifying that hypotheses `(H₁)–(H₄)` of Theorem 4.3
+   (`arXiv:2401.11593v1`, lines 621–716), verifying that hypotheses `(H₁)–(H₄)` of Theorem 4.3
    (`linearControl_observability_lipschitz_stability`) and Theorem 3.1
    (`secondOrder_parametric_lipschitz_stability`) are jointly satisfied on a non-degenerate
    system.
 2. **Compiling Lean Counterexamples for `README.md#formalization-notes`**:
    - `counterexample_main_th_unrepaired`: proves that the un-repaired exponential rate `2 + L T`
-     in Theorem 3.1 (`\label{main-th}`, `\eqref{estip}`, lines 295–298) fails on the scalar
-     linear ODE `ẍ_λ = 10 ẋ_λ` with `L = 10, T = 1` at `t = 1`.
+     in Theorem 3.1 (Eq. (3.1), lines 295–298) fails on the scalar linear ODE `ẍ_λ = 10 ẋ_λ`
+     with `L = 10, T = 1` at `t = 1`.
    - `counterexample_appcont_unrepaired`: proves that the un-repaired coefficient
      `c₃ = β + 4 ‖C‖ L' (1 - L') / (2 + L T)² * exp((2 + L T) T / 2)` in Theorem 4.3
-     (`\label{appcont}`, `\eqref{z-lambda}`, line 587) is strictly negative for `L' = 3 > 1`
-     and fails on a concrete $2 \times 2$ linear control system.
+     (Eq. (4.7), line 587) is strictly negative for `L' = 3 > 1` and fails on a concrete
+     $2 \times 2$ linear control system.
 
 ## Main declarations
 
@@ -51,22 +53,22 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 ## Source correspondence
 
-* `ME-Stability_of_ODE.tex` (`arXiv:2401.11593`):
+* `ME-Stability_of_ODE.tex` (`arXiv:2401.11593v1`):
   - Section 5 (lines 621–716): `section5MatrixA`, `section5MatrixC`,
     `section5MatrixAParam`, `section5MatrixBDParam`, `section5_parametric_matrices_lipschitz`.
-  - Section 3, Theorem 3.1 (`\label{main-th}`, `\eqref{estip}`, lines 283–300):
+  - Section 3, Theorem 3.1 / Eq. (3.1) (lines 283–300):
     `counterexample_main_th_unrepaired`.
-  - Section 4.3, Theorem 4.3 (`\label{appcont}`, `\eqref{z-lambda}`, lines 579–588):
+  - Section 4.3, Theorem 4.3 / Eq. (4.7) (lines 579–588):
     `counterexample_appcont_unrepaired`.
 
 ## Formalization Notes
 
 * Formalizes compiling counterexamples for the two algebraic slips in `ME-Stability_of_ODE.tex`
-  (`arXiv:2401.11593`): `2 + L T` vs `L (2 + T)` in `\eqref{estip}` and `(1 - L')` in `c₃` of
-  `\eqref{z-lambda}`.
+  (`arXiv:2401.11593v1`): `2 + L T` vs `L (2 + T)` in Eq. (3.1) and `(1 - L')` in `c₃` of
+  Eq. (4.7).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped InnerProductSpace NNReal Topology
@@ -79,7 +81,7 @@ section Section5Benchmark
 
 /-- Reference state matrix `A = [[0, -3], [1, -4]]` from Section 5 (`ME-Stability_of_ODE.tex`,
 lines 625–628). -/
-def section5MatrixA : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] def section5MatrixA : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j : Fin 2 ↦
     match i.1, j.1 with
     | 0, 0 => 0
@@ -89,12 +91,12 @@ def section5MatrixA : Matrix (Fin 2) (Fin 2) ℝ :=
 
 /-- Observability matrix `C = [[1, 1], [1, 1]]` from Section 5 (`ME-Stability_of_ODE.tex`,
 lines 629–632). -/
-def section5MatrixC : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] def section5MatrixC : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun _ _ : Fin 2 ↦ 1
 
 /-- Perturbed state matrix `A_λ = [[λ, -3], [1, -4 + λ]]` from Section 5 (`ME-Stability_of_ODE.tex`,
 lines 655–658). -/
-def section5MatrixAParam (lam : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] def section5MatrixAParam (lam : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j : Fin 2 ↦
     match i.1, j.1 with
     | 0, 0 => lam
@@ -104,7 +106,7 @@ def section5MatrixAParam (lam : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
 
 /-- Perturbed control/feedthrough matrix `B_λ = D_λ = [[λ, 0], [0, λ]]` from Section 5
 (`ME-Stability_of_ODE.tex`, lines 658–661). -/
-def section5MatrixBDParam (lam : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] def section5MatrixBDParam (lam : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j : Fin 2 ↦ if i = j then lam else 0
 
 /-- At `λ̄ = 0`, `section5MatrixAParam 0 = section5MatrixA`. -/
@@ -264,11 +266,11 @@ theorem intendedDomain_joint_nonvacuity_witness :
     dsimp only [u]
     rw [norm_smul, hx₀_norm, mul_one, Real.norm_eq_abs, abs_le]
     constructor <;> nlinarith [ht.1, ht.2]
-  · refine ⟨(LipschitzWith.const x₀).lipschitzOnWith.absolutelyContinuousOnInterval,
-      (LipschitzWith.const (0 : H)).lipschitzOnWith.absolutelyContinuousOnInterval,
-      rfl, rfl, Eventually.of_forall fun t ↦ hasDerivAt_const t x₀,
-      Eventually.of_forall fun t ↦ ?_⟩
-    dsimp only
+  · refine isSecondOrderSol_iff.mpr
+      ⟨(LipschitzWith.const x₀).lipschitzOnWith.absolutelyContinuousOnInterval,
+        (LipschitzWith.const (0 : H)).lipschitzOnWith.absolutelyContinuousOnInterval,
+        rfl, rfl, Eventually.of_forall fun t ↦ hasDerivAt_const t x₀,
+        Eventually.of_forall fun t ↦ ?_⟩
     have hrhs : A_op 0 (x t) + (1 : ℝ) • v t + B_op 0 (u t) = 0 := by
       dsimp only [A_op, B_op, x, v, u]
       simp only [zero_apply, smul_zero, add_zero, mul_zero, zero_smul]
@@ -297,7 +299,7 @@ theorem intendedDomain_joint_nonvacuity_witness :
         rw [heq, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 4)]
         linarith [abs_nonneg (a - b)]
       exact hlip.lipschitzOnWith.absolutelyContinuousOnInterval
-    refine ⟨hx_ac, hv_ac, by simp [x_lam], by simp [v_lam, v₀],
+    refine isSecondOrderSol_iff.mpr ⟨hx_ac, hv_ac, by simp [x_lam], by simp [v_lam, v₀],
       Eventually.of_forall fun t ↦ ?_, Eventually.of_forall fun t ↦ ?_⟩
     · have hd : HasDerivAt (fun s : ℝ ↦ 1 + (1 / 8 : ℝ) * s ^ 2) ((1 / 4 : ℝ) * t) t := by
         have h := (((hasDerivAt_id t).pow 2).const_mul (1 / 8 : ℝ)).const_add (1 : ℝ)
@@ -305,8 +307,7 @@ theorem intendedDomain_joint_nonvacuity_witness :
         simp only [id_eq, Nat.cast_ofNat, Nat.reduceSub, pow_one, mul_one]
         ring
       exact hd.smul_const x₀
-    · dsimp only
-      have hd : HasDerivAt (fun s : ℝ ↦ (1 / 4 : ℝ) * s) (1 / 4 : ℝ) t := by
+    · have hd : HasDerivAt (fun s : ℝ ↦ (1 / 4 : ℝ) * s) (1 / 4 : ℝ) t := by
         simpa using (hasDerivAt_id t).const_mul (1 / 4 : ℝ)
       have hrhs : A_op (1 / 4) (x_lam t) + (1 : ℝ) • v_lam t + B_op (1 / 4) (u t) =
           (1 / 4 : ℝ) • x₀ := by
@@ -339,28 +340,34 @@ end Section5Benchmark
 section ErrataCounterexamples
 
 /-- **Counterexample to the un-repaired exponential rate `2 + L T` in Theorem 3.1
-(`\label{main-th}`, `\eqref{estip}`, `ME-Stability_of_ODE.tex`, lines 295–298)**.
-For the scalar linear ODE `ẍ_λ = 10 ẋ_λ` (`L = 10, T = 1`) with `x₀ = x₀_λ = 0`, `v₀ = 0`,
-`v₀_λ = 1`, and `λ = λ̄ = 0`, the exact solutions `x(t) = 0` and
-`x_λ(t) = (1 / 10) (exp(10 t) - 1)` satisfy all hypotheses of Theorem 3.1 on `[0, 1]`, yet at
-`t = 1` the true error `(1 / 10) (exp 10 - 1)` strictly exceeds the paper's stated bound
-`(2 / (2 + 10 * 1)) (exp((2 + 10 * 1) * 1 / 2) - 1) * 1 = (1 / 6) (exp 6 - 1)`. -/
+(Eq. (3.1), `ME-Stability_of_ODE.tex`, lines 295–298)**.
+For the scalar linear ODE `ẍ_λ = 10 ẋ_λ` (`L = 10, L' = 1, T = 1`) with `x₀(λ) = 0`,
+`v₀(λ) = λ`, `λ̄ = 0`, and `λ = 1` (so `v₀(λ̄) = 0`, `v₀(λ) = 1`), the exact solutions `x(t) = 0`
+and `x_λ(t) = (1 / 10) (exp(10 t) - 1)` satisfy all hypotheses of Theorem 3.1 on `[0, 1]`, yet
+at `t = 1` (and hence on a subset of `[0, 1]` of positive Lebesgue measure) the true error
+`(1 / 10) (exp 10 - 1)` strictly exceeds the paper's stated bound
+`(1 / 6) (exp 6 - 1) + (1 / 36) (exp 6 - 2)`. -/
 theorem counterexample_main_th_unrepaired :
     let f : ℝ → ℝ → ℝ → ℝ → ℝ := fun _ _ _ y ↦ 10 * y
+    let v₀ : ℝ → ℝ := fun lam ↦ lam
     let x : ℝ → ℝ := fun _ ↦ 0
     let v : ℝ → ℝ := fun _ ↦ 0
     let x_lam : ℝ → ℝ := fun t ↦ (1 / 10 : ℝ) * (Real.exp (10 * t) - 1)
     let v_lam : ℝ → ℝ := fun t ↦ Real.exp (10 * t)
-    IsParametricSecondOrderRegular f univ 1 0 0 60000 10 1 ∧
-    IsSecondOrderSol (f 0) 1 0 0 x v ∧
-    IsSecondOrderSol (f 0) 1 0 1 x_lam v_lam ∧
-    (∀ t ∈ Icc (0 : ℝ) 1, x t ∈ Metric.ball 0 60000 ∧ v t ∈ Metric.ball 0 60000) ∧
-    (∀ t ∈ Icc (0 : ℝ) 1, x_lam t ∈ Metric.ball 0 60000 ∧ v_lam t ∈ Metric.ball 0 60000) ∧
-    (1 + 10 * (2 / (2 + 10 * 1)) ^ 2 * (Real.exp ((2 + 10 * 1) * 1 / 2) - 1 - 1)) * ‖(0 : ℝ) - 0‖ +
-      (2 / (2 + 10 * 1)) * (Real.exp ((2 + 10 * 1) * 1 / 2) - 1) * ‖(1 : ℝ) - 0‖ +
-      1 * (2 / (2 + 10 * 1)) ^ 2 * (Real.exp ((2 + 10 * 1) * 1 / 2) - 1 - 1) * ‖(0 : ℝ) - 0‖ <
-      ‖x_lam 1 - x 1‖ := by
-  intro f x v x_lam v_lam
+    let rhs : ℝ → ℝ := fun t ↦
+      (1 + 10 * (2 / (2 + 10 * 1)) ^ 2 * (Real.exp ((2 + 10 * 1) * t / 2) - 1 - t)) *
+          ‖(0 : ℝ) - 0‖ +
+        (2 / (2 + 10 * 1)) * (Real.exp ((2 + 10 * 1) * t / 2) - 1) * ‖v₀ 1 - v₀ 0‖ +
+        1 * (2 / (2 + 10 * 1)) ^ 2 * (Real.exp ((2 + 10 * 1) * t / 2) - 1 - t) *
+          ‖(1 : ℝ) - 0‖
+    IsParametricSecondOrderRegular f univ 1 0 (v₀ 0) 60000 10 1 ∧
+    IsSecondOrderSol (f 0) 1 0 (v₀ 0) x v ∧
+    IsSecondOrderSol (f 1) 1 0 (v₀ 1) x_lam v_lam ∧
+    (∀ t ∈ Icc (0 : ℝ) 1, x t ∈ Metric.ball 0 60000 ∧ v t ∈ Metric.ball (v₀ 0) 60000) ∧
+    (∀ t ∈ Icc (0 : ℝ) 1, x_lam t ∈ Metric.ball 0 60000 ∧ v_lam t ∈ Metric.ball (v₀ 0) 60000) ∧
+    rhs 1 < ‖x_lam 1 - x 1‖ ∧
+    ¬ (∀ᵐ t ∂volume.restrict (Icc (0 : ℝ) 1), ‖x_lam t - x t‖ ≤ rhs t) := by
+  intro f v₀ x v x_lam v_lam rhs
   have hexp10_lt : Real.exp 10 < 60000 := by
     have h1 : Real.exp 1 < 3 := lt_trans Real.exp_one_lt_d9 (by norm_num)
     have h2 : Real.exp 10 = (Real.exp 1) ^ 10 := by
@@ -370,29 +377,46 @@ theorem counterexample_main_th_unrepaired :
       _ = 59049 := by norm_num
       _ < 60000 := by norm_num
   have hexp1_gt : (2 : ℝ) < Real.exp 1 := lt_trans (by norm_num) Real.exp_one_gt_d9
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-  · refine ⟨fun _ _ ↦ (continuous_const.mul (continuous_snd.comp continuous_snd)).continuousOn,
-      fun _ _ _ _ x₁ _ x₂ _ y _ y' _ ↦ ?_,
-      fun _ _ _ _ _ _ _ _ _ ↦ ?_⟩
+  have hstrict1 : rhs 1 < ‖x_lam 1 - x 1‖ := by
+    simp only [rhs, v₀, sub_self, norm_zero, mul_zero, zero_add, sub_zero, norm_one,
+      mul_one, x_lam, x, Real.norm_eq_abs]
+    have hnn : 0 ≤ (1 / 10 : ℝ) * (Real.exp 10 - 1) := by
+      have := Real.one_le_exp (by norm_num : (0 : ℝ) ≤ 10)
+      linarith
+    rw [abs_of_nonneg hnn]
+    have harg1 : (2 + 10) / 2 = (6 : ℝ) := by norm_num
+    rw [harg1]
+    have hexp10_eq : Real.exp 10 = Real.exp 6 * (Real.exp 1) ^ 4 := by
+      rw [← Real.exp_nat_mul, ← Real.exp_add]; congr 1; norm_num
+    have hexp4_gt : (16 : ℝ) < (Real.exp 1) ^ 4 := by
+      calc (16 : ℝ) = 2 ^ 4 := by norm_num
+        _ < (Real.exp 1) ^ 4 := by gcongr
+    have hexp6_ge : 1 ≤ Real.exp 6 := Real.one_le_exp (by norm_num)
+    nlinarith
+  refine ⟨?_, ?_, ?_, ?_, ?_, hstrict1, ?_⟩
+  · refine isParametricSecondOrderRegular_iff.mpr
+      ⟨fun _ _ ↦ (continuous_const.mul (continuous_snd.comp continuous_snd)).continuousOn,
+        fun _ _ _ _ x₁ _ x₂ _ y _ y' _ ↦ ?_, fun _ _ _ _ _ _ _ _ _ ↦ ?_⟩
     · simp only [f, Real.norm_eq_abs]
       have heq : 10 * y - 10 * y' = 10 * (y - y') := by ring
       rw [heq, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 10)]
       linarith [abs_nonneg (x₁ - x₂)]
     · simp [f]
-  · refine ⟨(LipschitzWith.const (0 : ℝ)).lipschitzOnWith.absolutelyContinuousOnInterval,
-      (LipschitzWith.const (0 : ℝ)).lipschitzOnWith.absolutelyContinuousOnInterval,
-      rfl, rfl, Eventually.of_forall fun t ↦ hasDerivAt_const t (0 : ℝ),
-      Eventually.of_forall fun t ↦ by simpa [f, x, v] using hasDerivAt_const t (0 : ℝ)⟩
+  · refine isSecondOrderSol_iff.mpr
+      ⟨(LipschitzWith.const (0 : ℝ)).lipschitzOnWith.absolutelyContinuousOnInterval,
+        (LipschitzWith.const (0 : ℝ)).lipschitzOnWith.absolutelyContinuousOnInterval,
+        rfl, rfl, Eventually.of_forall fun t ↦ hasDerivAt_const t (0 : ℝ),
+        Eventually.of_forall fun t ↦ by simpa [f, x, v] using hasDerivAt_const t (0 : ℝ)⟩
   · have hx_cont : Continuous x_lam := by dsimp only [x_lam]; fun_prop
     have hv_cont : Continuous v_lam := by dsimp only [v_lam]; fun_prop
-    have hfv_cont : Continuous (fun s ↦ f 0 s (x_lam s) (v_lam s)) := by
+    have hfv_cont : Continuous (fun s ↦ f 1 s (x_lam s) (v_lam s)) := by
       dsimp only [f, v_lam]; fun_prop
     have hx_der : ∀ t : ℝ, HasDerivAt x_lam (v_lam t) t := by
       intro t
       have h := ((((hasDerivAt_id t).const_mul (10 : ℝ)).exp).sub_const (1 : ℝ)).const_mul
         (1 / 10 : ℝ)
       exact h.congr_deriv (by simp [v_lam]; ring)
-    have hv_der : ∀ t : ℝ, HasDerivAt v_lam (f 0 t (x_lam t) (v_lam t)) t := by
+    have hv_der : ∀ t : ℝ, HasDerivAt v_lam (f 1 t (x_lam t) (v_lam t)) t := by
       intro t
       have h := ((hasDerivAt_id t).const_mul (10 : ℝ)).exp
       exact h.congr_deriv (by simp [f, v_lam]; ring)
@@ -412,12 +436,12 @@ theorem counterexample_main_th_unrepaired :
         hv_cont.continuousOn (fun s _ ↦ hv_der s)
         (hfv_cont.continuousOn.intervalIntegrable_of_Icc ht.1)
       linarith
-    exact ⟨hx_ac, hv_ac, by simp [x_lam], by simp [v_lam],
+    exact isSecondOrderSol_iff.mpr ⟨hx_ac, hv_ac, by simp [x_lam], by simp [v_lam, v₀],
       Eventually.of_forall hx_der, Eventually.of_forall hv_der⟩
   · intro t _
-    simp [x, v, Metric.mem_ball]
+    simp [x, v, v₀, Metric.mem_ball]
   · intro t ht
-    simp only [Metric.mem_ball, Real.dist_eq, sub_zero, x_lam, v_lam]
+    simp only [Metric.mem_ball, Real.dist_eq, sub_zero, x_lam, v_lam, v₀]
     have h1 : |(1 / 10 : ℝ) * (Real.exp (10 * t) - 1)| < 60000 := by
       have hnn : 0 ≤ (1 / 10 : ℝ) * (Real.exp (10 * t) - 1) := by
         have := Real.one_le_exp (by linarith [ht.1] : 0 ≤ 10 * t)
@@ -430,27 +454,41 @@ theorem counterexample_main_th_unrepaired :
       have hle : Real.exp (10 * t) ≤ Real.exp 10 := Real.exp_le_exp.mpr (by linarith [ht.2])
       linarith
     exact ⟨h1, h2⟩
-  · simp only [sub_self, norm_zero, mul_zero, add_zero, zero_add, sub_zero, norm_one,
-      mul_one, x_lam, x, Real.norm_eq_abs]
-    have hnn : 0 ≤ (1 / 10 : ℝ) * (Real.exp 10 - 1) := by
-      have := Real.one_le_exp (by norm_num : (0 : ℝ) ≤ 10)
-      linarith
-    rw [abs_of_nonneg hnn]
-    have harg1 : (2 + 10) / 2 = (6 : ℝ) := by norm_num
-    rw [harg1]
-    have hexp10_eq : Real.exp 10 = Real.exp 6 * (Real.exp 1) ^ 4 := by
-      rw [← Real.exp_nat_mul, ← Real.exp_add]; congr 1; norm_num
-    have hexp4_gt : (16 : ℝ) < (Real.exp 1) ^ 4 := by
-      calc (16 : ℝ) = 2 ^ 4 := by norm_num
-        _ < (Real.exp 1) ^ 4 := by gcongr
-    have hexp6_pos : 0 < Real.exp 6 := Real.exp_pos 6
-    nlinarith
+  · intro h_ae
+    let g : ℝ → ℝ := fun t ↦ ‖x_lam t - x t‖ - rhs t
+    have hg_cont : Continuous g := by
+      dsimp only [g, x_lam, x, rhs]
+      fun_prop
+    have hg_ev : ∀ᶠ t in 𝓝 (1 : ℝ), 0 < g t :=
+      (hg_cont.tendsto 1).eventually (Ioi_mem_nhds (sub_pos.mpr hstrict1))
+    obtain ⟨δ, hδ, hδ_ball⟩ := Metric.nhds_basis_ball.eventually_iff.mp hg_ev
+    let a : ℝ := max 0 (1 - δ / 2)
+    have ha0 : 0 ≤ a := le_max_left 0 _
+    have ha1 : a < 1 := max_lt zero_lt_one (by linarith)
+    have hfail : ∀ t ∈ Ioo a 1, ¬ (‖x_lam t - x t‖ ≤ rhs t) := by
+      intro t ht
+      have ht_ball : t ∈ Metric.ball (1 : ℝ) δ := by
+        rw [Metric.mem_ball, Real.dist_eq, abs_lt]
+        have ha_ge : 1 - δ / 2 ≤ a := le_max_right _ _
+        constructor <;> linarith [ht.1, ht.2]
+      exact not_le.mpr (sub_pos.mp (hδ_ball ht_ball))
+    have hpos_meas : (volume.restrict (Icc (0 : ℝ) 1)) (Ioo a 1) ≠ 0 := by
+      rw [Measure.restrict_apply measurableSet_Ioo,
+        inter_eq_left.mpr (Ioo_subset_Icc_self.trans (Icc_subset_Icc_left ha0)),
+        Real.volume_Ioo]
+      simpa using ha1
+    have hzero_meas : (volume.restrict (Icc (0 : ℝ) 1)) (Ioo a 1) = 0 :=
+      measure_mono_null (fun t ht ↦ hfail t ht) (ae_iff.mp h_ae)
+    exact hpos_meas hzero_meas
 
 /-- **Counterexample to the un-repaired coefficient `c₃` in Theorem 4.3
-(`\label{appcont}`, `\eqref{z-lambda}`, `ME-Stability_of_ODE.tex`, line 587)**.
-With `T = 1`, `γ = 0`, `r = 1`, `α = 1`, `β = 1`, `A_λ = 0`, `B_λ = 0`, `C = I₂`, `D_λ = λ I₂`,
-`u(t) = (1, 0)ᵀ`, `x₀ = x₀_λ = (1, 0)ᵀ`, `v₀ = v₀_λ = 0`, `λ̄ = 0`, and `λ = 1 / 4`, we have
-`L = 1` and `L' = r + ‖x₀‖ + β = 3 > 1`. The paper's printed formula gives
+(Eq. (4.7), `ME-Stability_of_ODE.tex`, line 587)**.
+With `T = 1`, `γ = 0`, `r = 1`, `α = 1`, `β = 1`, `A_λ = λ I₂` (standing perturbation
+`A + (λ - λ̄) I₂` with `A = 0, λ̄ = 0`), `B_λ = 0`, `C = I₂`, `D_λ = λ I₂`, `u(t) = (1, 0)ᵀ`,
+`x₀ = x₀_λ = (1, 0)ᵀ`, `v₀ = v₀_λ = 0`, `λ̄ = 0`, and `λ = 1 / 4`, we have `L = 1` and
+`L' = r + ‖x₀‖ + β = 3 > 1`. The perturbed state
+`x_λ(t) = ((exp(t / 2) + exp(-t / 2)) / 2) x₀` stays in `B(x₀, 1) × B(v₀, 1)` on `[0, 1]`,
+while the paper's printed formula gives
 `c₃ = 1 + 4 * 1 * 3 * (1 - 3) / (2 + 1 * 1)² * exp(3 / 2) = 1 - (8 / 3) exp(3 / 2) < 0`,
 contradicting `0 < 1 / 4 = ‖z(0) - z_λ(0)‖ ≤ ‖z - z_λ‖_∞`. -/
 theorem counterexample_appcont_unrepaired :
@@ -458,14 +496,16 @@ theorem counterexample_appcont_unrepaired :
     let x₀ : H := WithLp.toLp 2 (fun i : Fin 2 ↦ if i = 0 then (1 : ℝ) else 0)
     let v₀ : H := 0
     let u : ℝ → H := fun _ ↦ x₀
-    let A_op : ℝ → H →L[ℝ] H := fun _ ↦ 0
+    let A_op : ℝ → H →L[ℝ] H := fun lam ↦ lam • ContinuousLinearMap.id ℝ H
     let B_op : ℝ → H →L[ℝ] H := fun _ ↦ 0
     let C_op : H →L[ℝ] H := ContinuousLinearMap.id ℝ H
     let D_op : ℝ → H →L[ℝ] H := fun lam ↦ lam • ContinuousLinearMap.id ℝ H
     let x : ℝ → H := fun _ ↦ x₀
     let v : ℝ → H := fun _ ↦ 0
+    let x_lam : ℝ → H := fun t ↦ ((Real.exp (t / 2) + Real.exp (-t / 2)) / 2) • x₀
+    let v_lam : ℝ → H := fun t ↦ ((Real.exp (t / 2) - Real.exp (-t / 2)) / 4) • x₀
     let z : ℝ → H := fun t ↦ C_op (x t + v t) + D_op 0 (u t)
-    let z_lam : ℝ → H := fun t ↦ C_op (x t + v t) + D_op (1 / 4) (u t)
+    let z_lam : ℝ → H := fun t ↦ C_op (x_lam t + v_lam t) + D_op (1 / 4) (u t)
     let L := max (1 : ℝ) 0
     let L' := (1 : ℝ) + ‖x₀‖ + 1
     let c₁ := ‖C_op‖ * ((2 + L * 1 - 2 * L) / (2 + L * 1) +
@@ -474,21 +514,63 @@ theorem counterexample_appcont_unrepaired :
     let c₃_paper := 1 + (4 * ‖C_op‖ * L' * (1 - L')) / (2 + L * 1) ^ 2 *
       Real.exp ((2 + L * 1) * 1 / 2)
     (∀ l l' : ℝ, ‖A_op l - A_op l'‖ ≤ ‖l - l'‖) ∧
-    (∀ t ∈ Icc (0 : ℝ) 1, x t ∈ Metric.ball x₀ 1 ∧ v t ∈ Metric.ball v₀ 1) ∧
-    (∀ l : ℝ, ‖A_op l‖ ≤ 1) ∧
+    (∀ t ∈ Icc (0 : ℝ) 1, x t ∈ Metric.ball x₀ 1 ∧ v t ∈ Metric.ball v₀ 1 ∧
+      x_lam t ∈ Metric.ball x₀ 1 ∧ v_lam t ∈ Metric.ball v₀ 1) ∧
+    (∀ l ∈ Metric.ball (0 : ℝ) 1, ‖A_op l‖ ≤ 1) ∧
     (∀ l l' : ℝ, ‖B_op l - B_op l'‖ ≤ 1 * ‖l - l'‖ ∧ ‖D_op l - D_op l'‖ ≤ 1 * ‖l - l'‖) ∧
     (∀ t ∈ Icc (0 : ℝ) 1, ‖u t‖ ≤ 1) ∧
     IsSecondOrderSol (fun t y w ↦ A_op 0 y + (0 : ℝ) • w + B_op 0 (u t)) 1 x₀ v₀ x v ∧
-    IsSecondOrderSol (fun t y w ↦ A_op (1 / 4) y + (0 : ℝ) • w + B_op (1 / 4) (u t)) 1 x₀ v₀ x v ∧
+    IsSecondOrderSol
+      (fun t y w ↦ A_op (1 / 4) y + (0 : ℝ) • w + B_op (1 / 4) (u t)) 1 x₀ v₀ x_lam v_lam ∧
     c₁ * ‖x₀ - x₀‖ + c₂ * ‖v₀ - v₀‖ + c₃_paper * ‖(1 / 4 : ℝ) - 0‖ < ‖z 0 - z_lam 0‖ := by
-  intro H x₀ v₀ u A_op B_op C_op D_op x v z z_lam L L' c₁ c₂ c₃_paper
+  intro H x₀ v₀ u A_op B_op C_op D_op x v x_lam v_lam z z_lam L L' c₁ c₂ c₃_paper
   have hx₀_norm : ‖x₀‖ = 1 := by
     rw [EuclideanSpace.norm_eq]
     simp [x₀]
   have hC_norm : ‖C_op‖ = 1 := ContinuousLinearMap.norm_id
-  refine ⟨by simp [A_op], ?_, by simp [A_op], ?_, ?_, ?_, ?_, ?_⟩
-  · intro t _
-    simp [x, v, v₀, Metric.mem_ball]
+  have hA_diff : ∀ l l' : ℝ, A_op l - A_op l' = (l - l') • ContinuousLinearMap.id ℝ H := by
+    intro l l'
+    refine ContinuousLinearMap.ext fun y ↦ ?_
+    dsimp only [A_op, sub_apply, smul_apply]
+    rw [← sub_smul]
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro l l'
+    rw [hA_diff l l', norm_smul, hC_norm, mul_one]
+  · intro t ht
+    have hexp_half_lt : Real.exp (1 / 2 : ℝ) < 2 := by
+      have hsq : Real.exp (1 / 2 : ℝ) ^ 2 < 2 ^ 2 := by
+        rw [← Real.exp_nat_mul]
+        have h1 : Real.exp 1 < 3 := lt_trans Real.exp_one_lt_d9 (by norm_num)
+        norm_num
+        linarith
+      nlinarith [Real.exp_pos (1 / 2 : ℝ)]
+    have hexp_pos_le : Real.exp (t / 2) ≤ Real.exp (1 / 2 : ℝ) :=
+      Real.exp_le_exp.mpr (by linarith [ht.2])
+    have hexp_pos_ge : 1 ≤ Real.exp (t / 2) := Real.one_le_exp (by linarith [ht.1])
+    have hexp_neg_pos : 0 < Real.exp (-t / 2) := Real.exp_pos _
+    have hexp_neg_le : Real.exp (-t / 2) ≤ 1 := Real.exp_le_one_iff.mpr (by linarith [ht.1])
+    have hsum_ge : 2 ≤ Real.exp (t / 2) + Real.exp (-t / 2) := by
+      have hmul : Real.exp (t / 2) * Real.exp (-t / 2) = 1 := by
+        rw [← Real.exp_add, show t / 2 + -t / 2 = 0 by ring, Real.exp_zero]
+      nlinarith [sq_nonneg (Real.exp (t / 2) - 1)]
+    have hx_ball : x_lam t ∈ Metric.ball x₀ 1 := by
+      simp only [Metric.mem_ball, dist_eq_norm, x_lam]
+      have heq : ((Real.exp (t / 2) + Real.exp (-t / 2)) / 2) • x₀ - x₀ =
+          ((Real.exp (t / 2) + Real.exp (-t / 2)) / 2 - 1) • x₀ := by
+        rw [sub_smul, one_smul]
+      rw [heq, norm_smul, hx₀_norm, mul_one, Real.norm_eq_abs, abs_of_nonneg (by linarith)]
+      linarith
+    have hv_ball : v_lam t ∈ Metric.ball v₀ 1 := by
+      simp only [Metric.mem_ball, dist_eq_norm, v_lam, v₀, sub_zero, norm_smul, hx₀_norm, mul_one,
+        Real.norm_eq_abs]
+      rw [abs_of_nonneg (by linarith)]
+      linarith
+    refine ⟨by simp [x], by simp [v, v₀], hx_ball, hv_ball⟩
+  · intro l hl
+    have hl' : |l| < 1 := by simpa [Metric.mem_ball, Real.dist_eq] using hl
+    calc ‖A_op l‖ = ‖l‖ * ‖ContinuousLinearMap.id ℝ H‖ := norm_smul _ _
+      _ = |l| := by rw [hC_norm, mul_one, Real.norm_eq_abs]
+      _ ≤ 1 := hl'.le
   · intro l l'
     refine ⟨by simp [B_op], ?_⟩
     have hdiff : D_op l - D_op l' = (l - l') • ContinuousLinearMap.id ℝ H := by
@@ -497,17 +579,73 @@ theorem counterexample_appcont_unrepaired :
       rw [← sub_smul]
     rw [hdiff, one_mul, norm_smul, hC_norm, mul_one]
   · intro t _; simp [u, hx₀_norm]
-  · refine ⟨(LipschitzWith.const x₀).lipschitzOnWith.absolutelyContinuousOnInterval,
-      (LipschitzWith.const (0 : H)).lipschitzOnWith.absolutelyContinuousOnInterval,
-      rfl, rfl, Eventually.of_forall fun t ↦ hasDerivAt_const t x₀,
-      Eventually.of_forall fun t ↦ by simpa [A_op, B_op] using hasDerivAt_const t (0 : H)⟩
-  · refine ⟨(LipschitzWith.const x₀).lipschitzOnWith.absolutelyContinuousOnInterval,
-      (LipschitzWith.const (0 : H)).lipschitzOnWith.absolutelyContinuousOnInterval,
-      rfl, rfl, Eventually.of_forall fun t ↦ hasDerivAt_const t x₀,
-      Eventually.of_forall fun t ↦ by simpa [A_op, B_op] using hasDerivAt_const t (0 : H)⟩
+  · refine isSecondOrderSol_iff.mpr
+      ⟨(LipschitzWith.const x₀).lipschitzOnWith.absolutelyContinuousOnInterval,
+        (LipschitzWith.const (0 : H)).lipschitzOnWith.absolutelyContinuousOnInterval,
+        rfl, rfl, Eventually.of_forall fun t ↦ hasDerivAt_const t x₀,
+        Eventually.of_forall fun t ↦ by simpa [A_op, B_op] using hasDerivAt_const t (0 : H)⟩
+  · have hx_cont : Continuous x_lam := by dsimp only [x_lam]; fun_prop
+    have hv_cont : Continuous v_lam := by dsimp only [v_lam]; fun_prop
+    have hfv_cont : Continuous (fun s ↦ A_op (1 / 4) (x_lam s) + (0 : ℝ) • v_lam s +
+        B_op (1 / 4) (u s)) := by
+      dsimp only [A_op, B_op, x_lam, v_lam, u]
+      fun_prop
+    have hx_der : ∀ t : ℝ, HasDerivAt x_lam (v_lam t) t := by
+      intro t
+      have h1 : HasDerivAt (fun s : ℝ ↦ Real.exp (s / 2)) ((1 / 2 : ℝ) * Real.exp (t / 2)) t := by
+        have h := ((hasDerivAt_id t).div_const (2 : ℝ)).exp
+        exact h.congr_deriv (by simp only [id_eq]; ring)
+      have h2 : HasDerivAt (fun s : ℝ ↦ Real.exp (-s / 2))
+          (-(1 / 2 : ℝ) * Real.exp (-t / 2)) t := by
+        have h := (((hasDerivAt_id t).neg).div_const (2 : ℝ)).exp
+        exact h.congr_deriv (by simp only [Pi.neg_apply, id_eq]; ring)
+      have hsc : HasDerivAt (fun s : ℝ ↦ (Real.exp (s / 2) + Real.exp (-s / 2)) / 2)
+          ((Real.exp (t / 2) - Real.exp (-t / 2)) / 4) t :=
+        ((h1.add h2).div_const 2).congr_deriv (by ring)
+      exact hsc.smul_const x₀
+    have hv_der : ∀ t : ℝ, HasDerivAt v_lam
+        (A_op (1 / 4) (x_lam t) + (0 : ℝ) • v_lam t + B_op (1 / 4) (u t)) t := by
+      intro t
+      have h1 : HasDerivAt (fun s : ℝ ↦ Real.exp (s / 2)) ((1 / 2 : ℝ) * Real.exp (t / 2)) t := by
+        have h := ((hasDerivAt_id t).div_const (2 : ℝ)).exp
+        exact h.congr_deriv (by simp only [id_eq]; ring)
+      have h2 : HasDerivAt (fun s : ℝ ↦ Real.exp (-s / 2))
+          (-(1 / 2 : ℝ) * Real.exp (-t / 2)) t := by
+        have h := (((hasDerivAt_id t).neg).div_const (2 : ℝ)).exp
+        exact h.congr_deriv (by simp only [Pi.neg_apply, id_eq]; ring)
+      have hsc : HasDerivAt (fun s : ℝ ↦ (Real.exp (s / 2) - Real.exp (-s / 2)) / 4)
+          ((1 / 4 : ℝ) * ((Real.exp (t / 2) + Real.exp (-t / 2)) / 2)) t :=
+        ((h1.sub h2).div_const 4).congr_deriv (by ring)
+      have hrhs : A_op (1 / 4) (x_lam t) + (0 : ℝ) • v_lam t + B_op (1 / 4) (u t) =
+          ((1 / 4 : ℝ) * ((Real.exp (t / 2) + Real.exp (-t / 2)) / 2)) • x₀ := by
+        dsimp only [A_op, B_op, x_lam]
+        simp only [zero_smul, add_zero, zero_apply, smul_apply,
+          ContinuousLinearMap.id_apply, smul_smul]
+      rw [hrhs]
+      exact hsc.smul_const x₀
+    have hx_ac : AbsolutelyContinuousOnInterval x_lam 0 1 := by
+      refine ((ODE.absolutelyContinuousOnInterval_and_ae_hasDerivAt_iff_eq_add_intervalIntegral
+        zero_le_one hv_cont.continuousOn.integrableOn_Icc).mpr ?_).1
+      intro t ht
+      have h := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le ht.1
+        hx_cont.continuousOn (fun s _ ↦ hx_der s)
+        (hv_cont.continuousOn.intervalIntegrable_of_Icc ht.1)
+      rw [h]; abel
+    have hv_ac : AbsolutelyContinuousOnInterval v_lam 0 1 := by
+      refine ((ODE.absolutelyContinuousOnInterval_and_ae_hasDerivAt_iff_eq_add_intervalIntegral
+        zero_le_one hfv_cont.continuousOn.integrableOn_Icc).mpr ?_).1
+      intro t ht
+      have h := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le ht.1
+        hv_cont.continuousOn (fun s _ ↦ hv_der s)
+        (hfv_cont.continuousOn.intervalIntegrable_of_Icc ht.1)
+      rw [h]; abel
+    refine isSecondOrderSol_iff.mpr ⟨hx_ac, hv_ac, ?_, ?_,
+      Eventually.of_forall hx_der, Eventually.of_forall hv_der⟩
+    · simp [x_lam]
+    · simp [v_lam, v₀]
   · have hz_diff : ‖z 0 - z_lam 0‖ = 1 / 4 := by
       have heq : z 0 - z_lam 0 = (-(1 / 4 : ℝ)) • x₀ := by
-        ext i; simp [z, z_lam, C_op, D_op, x, v, u]
+        ext i; simp [z, z_lam, C_op, D_op, x, v, x_lam, v_lam, u]
       rw [heq, norm_smul, hx₀_norm, mul_one, Real.norm_eq_abs]
       norm_num
     rw [hz_diff]

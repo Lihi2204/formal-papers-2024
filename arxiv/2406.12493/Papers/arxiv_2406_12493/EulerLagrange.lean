@@ -51,11 +51,11 @@ Formalization of Section 2 and Section 2.1 of Barbet, MacLaurin, and Silverstein
 
 - `Large-Deviations-Calcium-Channels-Final--3.tex`
   (`arXiv:2406.12493v1`):
-  - Section 2 (`\label{eq: restated rate function}`–`\label{eq: EL summary 2}`): `fullLagrangian`,
+  - Section 2 (Eqs. (35)–(66)): `fullLagrangian`,
     `actionFunctional`, `augmentedLagrangian`, `augmentedActionFunctional`,
     `firstVariation_vanishes_of_eulerLagrange`, `FullEulerLagrangeSystem`,
     `eulerLagrange_secondOrder_flux`.
-  - Section 2.1 (`\label{eq: contracted rate function}`–`\label{eq: reduced EL 4}`): `fluxFiber`,
+  - Section 2.1 (Eqs. (70)–(81)): `fluxFiber`,
     `contractedLagrangianENN`, `contractedLagrangian`, `convexOn_contractedLagrangian`,
     `ReducedEulerLagrangeSystem`.
 
@@ -67,7 +67,7 @@ Formalization of Section 2 and Section 2.1 of Barbet, MacLaurin, and Silverstein
   the consistent plus sign.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -85,6 +85,7 @@ variable {M d m : ℕ} (sys : PdmpSystem M d m)
 /-- The uncontracted large-deviation Lagrangian
 $L(q, x, u) = \sum_{\alpha \in \mathscr{R}} \ell(q_\alpha / \lambda_\alpha(x, u))
 \lambda_\alpha(x, u)$. -/
+@[expose]
 def fullLagrangian (q : Fin M → ℝ) (x : Fin d → ℝ) (u : Fin m → ℝ) : ℝ :=
   ∑ α : Fin M, reactionCost (sys.rate α x u) (q α)
 
@@ -341,7 +342,7 @@ theorem firstVariation_vanishes_of_eulerLagrange {T : ℝ}
   rw [hsum1, hsum2, add_zero]
 
 /-- Full Euler-Lagrange ODE and boundary-value system for $(z, x, u, \eta)$ on $[0, T]$
-(Equations (24)–(30) of Section 2, with the corrected positive coupling sign on the $\eta$
+(Equations (61)–(66) of Section 2, with the corrected positive coupling sign on the $\eta$
 term). -/
 structure FullEulerLagrangeSystem (T : ℝ)
     (z zdot zddot : ℝ → Fin M → ℝ) (x : ℝ → Fin d → ℝ)
@@ -437,11 +438,12 @@ theorem eulerLagrange_secondOrder_flux {t : ℝ}
 /-- The affine fiber $\Xi(\dot{x}) = \{ q \in \mathbb{R}_{\ge 0}^M :
 \sum_{\alpha \in \mathscr{R}} \xi_\alpha^p q_\alpha = \dot{x}^p \}$ of nonnegative reaction
 flux rates compatible with concentration velocity $\dot{x}$. -/
+@[expose]
 def fluxFiber (xdot : Fin d → ℝ) : Set (Fin M → ℝ) :=
   { q : Fin M → ℝ | (∀ α, 0 ≤ q α) ∧ ∀ p : Fin d, ∑ α : Fin M, q α * sys.stoich α p = xdot p }
 
 /-- Membership characterization of `fluxFiber`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_fluxFiber_iff {xdot : Fin d → ℝ} {q : Fin M → ℝ} :
     q ∈ fluxFiber sys xdot ↔
       (∀ α, 0 ≤ q α) ∧ ∀ p : Fin d, ∑ α : Fin M, q α * sys.stoich α p = xdot p :=
@@ -460,12 +462,14 @@ theorem combo_mem_fluxFiber {xdot₁ xdot₂ : Fin d → ℝ} {q₁ q₂ : Fin M
 
 /-- Extended-real contracted Lagrangian $\hat{L}(\dot{x}, x, u) =
 \inf \{ L(q, x, u) : q \in \Xi(\dot{x}) \}$, equal to `⊤` when $\Xi(\dot{x}) = \emptyset$. -/
+@[expose]
 def contractedLagrangianENN (xdot : Fin d → ℝ) (x : Fin d → ℝ) (u : Fin m → ℝ) : ℝ≥0∞ :=
   ⨅ (q : Fin M → ℝ) (_ : q ∈ fluxFiber sys xdot),
     ENNReal.ofReal (fullLagrangian sys q x u)
 
 /-- Real-valued contracted Lagrangian $\hat{L}(\dot{x}, x, u) =
 \inf \{ L(q, x, u) : q \in \Xi(\dot{x}) \}$. -/
+@[expose]
 def contractedLagrangian (xdot : Fin d → ℝ) (x : Fin d → ℝ) (u : Fin m → ℝ) : ℝ :=
   sInf ((fun q ↦ fullLagrangian sys q x u) '' fluxFiber sys xdot)
 
@@ -538,7 +542,7 @@ theorem convexOn_contractedLagrangian (x : Fin d → ℝ) (u : Fin m → ℝ) :
     linarith
 
 /-- Reduced Euler-Lagrange ODE and boundary-value system for $(x, u, \eta)$ on $[0, T]$
-(Equations (37)–(41) of Section 2.1). -/
+(Equations (78)–(81) of Section 2.1). -/
 structure ReducedEulerLagrangeSystem (T : ℝ)
     (x xdot xddot : ℝ → Fin d → ℝ) (u udot η etadot : ℝ → Fin m → ℝ)
     (dLhat_dx dLhat_dxdot d_dt_dLhat_dxdot : ℝ → Fin d → ℝ)

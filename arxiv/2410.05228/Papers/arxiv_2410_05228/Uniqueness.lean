@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Bruno Galvan, "Cournot's principle for measure-theoretic probability", arXiv:2410.05228v2
+Bruno Galvan, "Cournot's principle for measure-theoretic probability", arXiv:2410.05228v4
 (submitted 2024-10-07, revised 2025-01-27), https://arxiv.org/abs/2410.05228v2. Original paper
 copyright (c) 2024 Bruno Galvan, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -20,7 +20,7 @@ import TauCeti.Probability.Moments.Pi
 Weak law of large numbers for empirical relative frequencies, uniqueness of probability measures
 governing a practically certain family of events, lower bounds on typicality thresholds and
 single-trial non-uniqueness, and intended-domain non-vacuity and boundary situations for Bruno
-Galvan's *Cournot's principle for measure-theoretic probability* (`arXiv:2410.05228v2`).
+Galvan's *Cournot's principle for measure-theoretic probability* (`arXiv:2410.05228v4`).
 
 ## Main declarations
 

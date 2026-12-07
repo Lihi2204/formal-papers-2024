@@ -774,7 +774,8 @@ theorem det_replace_origin {d : ℕ} (M : Matrix (Fin d) (Fin d) ℚ) (α : Fin 
 /-- `initSimplexStep` appends exactly one vertex to `verts`. -/
 theorem initSimplexStep_length (P : IntLPIneq) (verts : List (List ℚ)) :
     (initSimplexStep P verts).length = verts.length + 1 := by
-  unfold initSimplexStep; simp
+  rw [show initSimplexStep P verts = verts ++ [_] from rfl,
+    List.length_append, List.length_singleton]
 
 /-- `initSimplexStep` preserves the uniform `VertsBounded P` entry bound invariant. -/
 theorem initSimplexStep_preserves_bounded (P : IntLPIneq) {verts : List (List ℚ)}

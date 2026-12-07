@@ -53,7 +53,7 @@ with $r \in [0, 1]$ and $t \in [0, \pi]$:
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2408.02453v1`, Section 4, lines 285–406):
+In `main.tex` (`arXiv:2408.02453v3`, Section 4, lines 285–406):
 * Power-mean reduction for $s \ge p$ and `\label{svod1}` (lines 290–298):
   `rieszPolarSmall`, `rieszPolarSmall_le_self_exp`, `rieszPolarSmall_two`.
 * Angular monotonicity, stationary-point analysis, and $r = 1$ edge for $1 < p \le 2$

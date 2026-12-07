@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thomas Hillen, Maria R. D’Orsogna, Jacob C.
    Mantooth, Alan E. Lindsay, "Mean First Passage Times for Transport Equations",
-   arXiv:2404.00400v2, https://arxiv.org/abs/2404.00400v2, DOI: https://doi.org/10.1137/24m1647667.
+   arXiv:2404.00400v3, https://arxiv.org/abs/2404.00400v3, DOI: https://doi.org/10.1137/24m1647667.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -66,20 +66,19 @@ Formalizes Section 6.1 through Section 6.1.1 of Hillen–D'Orsogna–Mantooth–
 
 ## Source correspondence
 
-- `main.tex`: `\label{anisotropicMFPT3}`, `\label{eqn:MainFD}`,
-  `\label{eq:DiffVonMises}`, `\label{radialD}`, `\label{eqn:DiffTensor}`, `\label{radialD2}`,
-  `\label{eqn:MFPT_radial}`, `\label{disk1}`, `\label{disk2}`, and `\label{solutionlong}`.
+- `main.tex`: Eq. (60), Eq. (81), Eq. (62), Eq. (64) (Eqs. (64a)–(64b)), Eq. (65), Eq. (66),
+  Eq. (67), and Eq. (69).
 
 ## Formalization notes
 
-1. In `\eqref{disk2}` (`main.tex` line 1224), `T_α(r) = -r² / (4 D) + H₁ + H₂ r^(2 α / (1 + α))`
+1. In Eq. (67) (`main.tex` line 1224), `T_α(r) = -r² / (4 D) + H₁ + H₂ r^(2 α / (1 + α))`
    degenerates at `α = 0` and omits the `H₂ log r` mode (`isRadialMFPTSolOn_isotropic_iff`).
-2. Preceding `\eqref{solutionlong}` (`main.tex` line 1236), prose states "all derivatives at `r = 0`
+2. Preceding Eq. (69) (`main.tex` line 1236), prose states "all derivatives at `r = 0`
    be zero", whereas `T_α'(0) = 0` and `T_α''(0) = -1 / (2 D) ≠ 0`
    (`diskExitMFPT_iteratedDeriv_two_zero_ne_zero`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -91,7 +90,7 @@ open scoped ContDiff RealInnerProductSpace
 /-! ### 1. Anisotropy Indicator and Polar / von Mises Diffusion Tensors -/
 section AnisotropyIndicator
 /-- Modified Bessel anisotropy ratio `I_2(k) / I_0(k)`. -/
-def besselAnisotropy (k : ℝ) : ℝ := Real.besselI 2 k / Real.besselI 0 k
+@[expose] def besselAnisotropy (k : ℝ) : ℝ := Real.besselI 2 k / Real.besselI 0 k
 
 theorem besselAnisotropy_def (k : ℝ) :
     besselAnisotropy k = Real.besselI 2 k / Real.besselI 0 k := rfl
@@ -141,7 +140,7 @@ theorem tendsto_besselAnisotropy_atTop : Tendsto besselAnisotropy atTop (𝓝 1)
     filter_upwards [eventually_ge_atTop (0 : ℝ)] with k hk
     exact (besselAnisotropy_eq_mul_besselIRatio hk).symm)
 /-- Signed anisotropy indicator `α = ±I_2(k) / I_0(k)` (`true` radial, `false` circular). -/
-def polarAnisotropy (isRadial : Bool) (k : ℝ) : ℝ :=
+@[expose] def polarAnisotropy (isRadial : Bool) (k : ℝ) : ℝ :=
   if isRadial then besselAnisotropy k else -besselAnisotropy k
 
 theorem polarAnisotropy_def (isRadial : Bool) (k : ℝ) :
@@ -175,7 +174,7 @@ end AnisotropyIndicator
 
 section PolarTensors
 /-- Radial unit vector `x̂ = ‖x‖⁻¹ • x` in `ℝ²`, totalized to `0` at `x = 0`. -/
-def radialUnit (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) := ‖x‖⁻¹ • x
+@[expose] def radialUnit (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) := ‖x‖⁻¹ • x
 
 theorem radialUnit_def (x : EuclideanSpace ℝ (Fin 2)) : radialUnit x = ‖x‖⁻¹ • x := rfl
 
@@ -193,6 +192,7 @@ theorem radialUnit_smul_polarUnitVec {r : ℝ} (hr : 0 < r) (φ : ℝ) :
     smul_smul, inv_mul_cancel₀ hr.ne', one_smul]
 
 /-- Orthogonal tangent unit vector `x̂⊥ = ‖x‖⁻¹ • (-x₁, x₀)` in `ℝ²`, totalized to `0` at `0`. -/
+@[expose]
 def tangentUnit (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) := ‖x‖⁻¹ • !₂[-x 1, x 0]
 
 theorem tangentUnit_def (x : EuclideanSpace ℝ (Fin 2)) :
@@ -225,7 +225,7 @@ theorem tangentUnit_smul_polarUnitVec {r : ℝ} (hr : 0 < r) (φ : ℝ) :
   ext i; fin_cases i <;> simp [polarUnitVec_apply, polarTanVec_apply] <;> field_simp [hr.ne']
 
 /-- Rank-one outer product matrix `(v vᵀ)_{i j} = v_i v_j`. -/
-def vecOuterProd (v : EuclideanSpace ℝ (Fin 2)) : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] def vecOuterProd (v : EuclideanSpace ℝ (Fin 2)) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ v i * v j
 
 theorem vecOuterProd_def (v : EuclideanSpace ℝ (Fin 2)) :
@@ -274,7 +274,7 @@ theorem vecOuterProd_radialUnit_add_tangentUnit {x : EuclideanSpace ℝ (Fin 2)}
       _ = 1 := by rw [hnorm, div_self (pow_ne_zero 2 hnx)]
 
 /-- Bimodal von Mises diffusion tensor `(σ² / (2 μ)) ((1 - a) I₂ + 2 a γ γᵀ)`. -/
-def vonMisesDiffTensor (σ μ : ℝ) (γ : EuclideanSpace ℝ (Fin 2)) (a : ℝ) :
+@[expose] def vonMisesDiffTensor (σ μ : ℝ) (γ : EuclideanSpace ℝ (Fin 2)) (a : ℝ) :
     Matrix (Fin 2) (Fin 2) ℝ :=
   (σ ^ 2 / (2 * μ)) • ((1 - a) • (1 : Matrix (Fin 2) (Fin 2) ℝ) + (2 * a) • vecOuterProd γ)
 
@@ -297,7 +297,7 @@ theorem isSymm_vonMisesDiffTensor (σ μ : ℝ) (γ : EuclideanSpace ℝ (Fin 2)
 
 /-- Piecewise polar diffusion tensor `𝔻(x)`: `(σ² / μ) (((1 - α(x))/2) I₂ + α(x) x̂ x̂ᵀ)` away
 from `0` and `(σ² / (2 μ)) I₂` at `0`. -/
-def polarDiffTensor (σ μ : ℝ) (α : EuclideanSpace ℝ (Fin 2) → ℝ)
+@[expose] def polarDiffTensor (σ μ : ℝ) (α : EuclideanSpace ℝ (Fin 2) → ℝ)
     (x : EuclideanSpace ℝ (Fin 2)) : Matrix (Fin 2) (Fin 2) ℝ :=
   if x = 0 then (σ ^ 2 / (2 * μ)) • (1 : Matrix (Fin 2) (Fin 2) ℝ)
   else (σ ^ 2 / μ) • (((1 - α x) / 2) • (1 : Matrix (Fin 2) (Fin 2) ℝ) +
@@ -417,7 +417,7 @@ end PolarTensors
 /-! ### 2. Anisotropic MFPT PDE and Polar Radial Reduction -/
 section PDEAndRadialReduction
 /-- Coordinate Hessian matrix `H(T)(x)_{i j} = D²T(x)(eᵢ, eⱼ)` on `EuclideanSpace ℝ (Fin 2)`. -/
-def hessianMatrix (T : EuclideanSpace ℝ (Fin 2) → ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
+@[expose] def hessianMatrix (T : EuclideanSpace ℝ (Fin 2) → ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦
     fderiv ℝ (fderiv ℝ T) x (EuclideanSpace.single i 1) (EuclideanSpace.single j 1)
@@ -449,7 +449,7 @@ theorem trace_hessianMatrix_eq_laplacian (T : EuclideanSpace ℝ (Fin 2) → ℝ
     Matrix.cons_val_zero, Matrix.cons_val_one, EuclideanSpace.basisFun_apply]
 
 /-- Second-order anisotropic MFPT differential operator `𝔻(x) : ∇ ⊗ ∇ T(x)`. -/
-def anisotropicMFPTOp (D : EuclideanSpace ℝ (Fin 2) → Matrix (Fin 2) (Fin 2) ℝ)
+@[expose] def anisotropicMFPTOp (D : EuclideanSpace ℝ (Fin 2) → Matrix (Fin 2) (Fin 2) ℝ)
     (T : EuclideanSpace ℝ (Fin 2) → ℝ) (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   ∑ i : Fin 2, ∑ j : Fin 2, D x i j * hessianMatrix T x i j
 
@@ -498,7 +498,7 @@ theorem anisotropicMFPTOp_eq_expanded {D : EuclideanSpace ℝ (Fin 2) → Matrix
   rw [anisotropicMFPTOp_def, Fin.sum_univ_two, Fin.sum_univ_two, Fin.sum_univ_two, h10, hH]; ring
 
 /-- Solution predicate for the anisotropic MFPT PDE `𝔻(x) : ∇ ⊗ ∇ T(x) = -1` on `Ω`. -/
-def IsAnisotropicMFPTSolOn (D : EuclideanSpace ℝ (Fin 2) → Matrix (Fin 2) (Fin 2) ℝ)
+@[expose] def IsAnisotropicMFPTSolOn (D : EuclideanSpace ℝ (Fin 2) → Matrix (Fin 2) (Fin 2) ℝ)
     (Ω : Set (EuclideanSpace ℝ (Fin 2))) (T : EuclideanSpace ℝ (Fin 2) → ℝ) : Prop :=
   (∀ x ∈ Ω, ContDiffAt ℝ 2 T x) ∧ ∀ x ∈ Ω, anisotropicMFPTOp D T x = -1
 
@@ -644,7 +644,7 @@ theorem laplacian_comp_norm_of_ne_zero {x : EuclideanSpace ℝ (Fin 2)} (hx : x 
   linear_combination (iteratedDeriv 2 u ‖x‖ - deriv u ‖x‖ / ‖x‖) * hsq
 
 /-- Radial MFPT differential operator `((1 + α(r)) / (2 r)) (r u'(r))' - (α(r) / r) u'(r)`. -/
-def radialMFPTOp (α u : ℝ → ℝ) (r : ℝ) : ℝ :=
+@[expose] def radialMFPTOp (α u : ℝ → ℝ) (r : ℝ) : ℝ :=
   (1 + α r) / (2 * r) * deriv (fun s ↦ s * deriv u s) r - α r / r * deriv u r
 
 theorem radialMFPTOp_def (α u : ℝ → ℝ) (r : ℝ) :
@@ -707,7 +707,7 @@ theorem radialMFPTOp_const (α : ℝ → ℝ) (c r : ℝ) :
     radialMFPTOp α (fun _ ↦ c) r = 0 := by simp [radialMFPTOp_apply]
 
 /-- Solution predicate for the radial MFPT ODE on `J ⊆ ℝ`. -/
-def IsRadialMFPTSolOn (α : ℝ → ℝ) (D : ℝ) (J : Set ℝ) (u : ℝ → ℝ) : Prop :=
+@[expose] def IsRadialMFPTSolOn (α : ℝ → ℝ) (D : ℝ) (J : Set ℝ) (u : ℝ → ℝ) : Prop :=
   (∀ r ∈ J, ContDiffAt ℝ 2 u r) ∧ ∀ r ∈ J, radialMFPTOp α u r = -(1 / (2 * D))
 
 theorem isRadialMFPTSolOn_def (α : ℝ → ℝ) (D : ℝ) (J : Set ℝ) (u : ℝ → ℝ) :
@@ -777,7 +777,7 @@ end PDEAndRadialReduction
 /-! ### 3. General Integrating-Factor Solution and Uniform-`α` Classification -/
 section GeneralSolutions
 /-- Integrating-factor weight `exp (-∫_{r₀}^η (1 - α(s)) / (s (1 + α(s))) ds)`. -/
-def radialIntegrand (α : ℝ → ℝ) (r₀ η : ℝ) : ℝ :=
+@[expose] def radialIntegrand (α : ℝ → ℝ) (r₀ η : ℝ) : ℝ :=
   Real.exp (-∫ s in r₀..η, (1 - α s) / (s * (1 + α s)))
 
 theorem radialIntegrand_def (α : ℝ → ℝ) (r₀ η : ℝ) :
@@ -792,7 +792,7 @@ theorem radialIntegrand_pos (α : ℝ → ℝ) (r₀ η : ℝ) :
     0 < radialIntegrand α r₀ η := Real.exp_pos _
 
 /-- Integrating-factor homogeneous primitive `∫_{r₀}^r radialIntegrand α r₀ η dη`. -/
-def radialGenPrimitive (α : ℝ → ℝ) (r₀ r : ℝ) : ℝ := ∫ η in r₀..r, radialIntegrand α r₀ η
+@[expose] def radialGenPrimitive (α : ℝ → ℝ) (r₀ r : ℝ) : ℝ := ∫ η in r₀..r, radialIntegrand α r₀ η
 
 theorem radialGenPrimitive_def (α : ℝ → ℝ) (r₀ r : ℝ) :
     radialGenPrimitive α r₀ r = ∫ η in r₀..r, radialIntegrand α r₀ η := rfl
@@ -1093,7 +1093,7 @@ end GeneralSolutions
 /-! ### 4. Exit from a Disk, Origin PDE Validity, Uniqueness, and Precision Witnesses -/
 section DiskExit
 /-- Disk exit MFPT `T(r) = (R₀² - r²) / (4 D)`, independent of uniform `α ∈ (-1, 1)`. -/
-def diskExitMFPT (D R₀ r : ℝ) : ℝ := (R₀ ^ 2 - r ^ 2) / (4 * D)
+@[expose] def diskExitMFPT (D R₀ r : ℝ) : ℝ := (R₀ ^ 2 - r ^ 2) / (4 * D)
 
 theorem diskExitMFPT_def (D R₀ r : ℝ) : diskExitMFPT D R₀ r = (R₀ ^ 2 - r ^ 2) / (4 * D) := rfl
 

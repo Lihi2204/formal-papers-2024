@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: P.K. Ratnakumar, Joachim Toft, Jasson
    Vindas, "Non-isometric translation and modulation invariant Hilbert spaces",
-   arXiv:2407.08435, https://arxiv.org/abs/2407.08435v1, DOI:
+   arXiv:2407.08435, https://arxiv.org/abs/2407.08435v3, DOI:
    https://doi.org/10.1016/j.jmaa.2025.129530. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -27,7 +27,7 @@ import TauCeti.Analysis.SpecialFunctions.Exp.Deriv
 This module formalizes the foundational time-frequency analysis operators, Feichtinger's
 algebra `S₀(ℝᵈ) = M^{1,1}(ℝᵈ)`, and Lemma 1.1 from P. K.
 Ratnakumar, J. Toft, and J. Vindas, *Non-isometric translation and modulation invariant
-Hilbert spaces* (`arXiv:2407.08435v1`, Section 0–1 and Section 3).
+Hilbert spaces* (`arXiv:2407.08435v3`, Section 0–1 and Section 3).
 
 All results are proven under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)
 on canonical `Mathlib` and `TauCeti` carriers:

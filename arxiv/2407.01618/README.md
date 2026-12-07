@@ -1,5 +1,7 @@
 # Simple proof that there is no sign problem in Path Integral Monte Carlo simulations of fermions in one dimension
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Siu A. Chin, *"Simple proof that there is no sign problem in Path Integral Monte Carlo simulations of fermions in one dimension"* (`arXiv:2407.01618v1`).
 
 ## Source & Attribution

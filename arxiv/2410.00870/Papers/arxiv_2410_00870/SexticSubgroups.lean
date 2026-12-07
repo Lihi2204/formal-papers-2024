@@ -34,7 +34,7 @@ by the three coordinate invariants `HasEqualParity6`, `HasInvariantSum6`, and `H
 
 ## Source correspondence
 
-Corresponds to `dodecics-v2.tex` (`arXiv:2410.00870v2`),
+Corresponds to `dodecics-v2.tex` (`arXiv:2410.00870v3`),
 Section `\label{prelim}`, Proposition `\label{g6}`, lines 117–126.
 
 ## Formalization Notes

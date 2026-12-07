@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yu-Shin Huang, Peter Just, Hanyun Yin,
    Krishna Narayanan, Ruihong Huang, Chao Tian, "OD-Stega: LLM-Based Relatively Secure
-   Steganography via Optimized Distributions", arXiv:2410.04328 (v1),
-   https://arxiv.org/abs/2410.04328v1. Original paper copyright (c) 2026 the author(s), licensed
+   Steganography via Optimized Distributions", arXiv:2410.04328 (v2),
+   https://arxiv.org/abs/2410.04328v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 Sorted-support closed-form water-filling thresholds, repaired Karush–Kuhn–Tucker dual certificates,
 and explicit finite-vocabulary counterexamples for the Appendix E boundary overshoot and dual
 multiplier mismatch in *OD-Stega: LLM-Based Relatively Secure Steganography via Optimized
-Distributions* (`arXiv:2410.04328v1`).
+Distributions* (`arXiv:2410.04328v2`).
 
 ## Main declarations
 
@@ -36,7 +36,7 @@ Distributions* (`arXiv:2410.04328v1`).
 
 ## Source correspondence
 
-In `ARR2025May_July.tex` (`arXiv:2410.04328v1`): Appendix E (`\label{pf:TV_solution}`, lines
+In `ARR2025May_July.tex` (`arXiv:2410.04328v2`): Appendix E (`\label{pf:TV_solution}`, lines
 639–848),
 establishing the sorted-index piecewise closed form and KKT dual optimality, and Appendix P
 (`More Graphs`, line 1059), showing strict suboptimality of
@@ -44,7 +44,7 @@ temperature scaling under a fixed total-variation constraint.
 
 ## Formalization Notes
 
-1. **Appendix E boundary branch overshoot** (`ARR2025May_July.tex`, `arXiv:2410.04328v1`,
+1. **Appendix E boundary branch overshoot** (`ARR2025May_July.tex`, `arXiv:2410.04328v2`,
    Appendix E `\label{pf:TV_solution}`, sorted case brackets at lines 669, 678, 749, and 800, and
    low-tail `Dual variables` display at lines 764–783): the piecewise interval for $K_L$ (and
    symmetrically $K_H$) omits the upper cap $\delta / 2 < \mathrm{halfTvMaxBudget}(P^i)$ at the
@@ -53,7 +53,7 @@ temperature scaling under a fixed total-variation constraint.
    $(3/10, 7/20, 7/20)$ with negative low-tail dual multiplier at lines 764–783
    (`erratum_tv_boundary_branch_overshoot`).
 2. **Appendix E dual multiplier mismatch and slack formula** (`ARR2025May_July.tex`,
-   `arXiv:2410.04328v1`, Appendix E `\label{eq:lagrangianTV}` at lines 692–697, $S_L$
+   `arXiv:2410.04328v2`, Appendix E `\label{eq:lagrangianTV}` at lines 692–697, $S_L$
    `Dual variables` at lines 764–783, $S_H$ `Primal Variables` at lines 806–811, and $S_H$
    `Dual Variables` at lines 815–834): the single global $\ell^1$ budget constraint
    $\sum_j b_j \le \delta$ requires a single shared multiplier

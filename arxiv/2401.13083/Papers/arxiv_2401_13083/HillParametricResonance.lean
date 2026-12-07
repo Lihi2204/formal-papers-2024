@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Leia Barrowes, Fred C. Adams, Anthony M.
    Bloch, John T. Giblin,, Scott Watson, "Generalized Models for Inflationary Preheating:
-   Oscillations and Symmetries", arXiv:2401.13083 (v1), https://arxiv.org/abs/2401.13083, DOI:
+   Oscillations and Symmetries", arXiv:2401.13083 (v3), https://arxiv.org/abs/2401.13083, DOI:
    https://doi.org/10.1103/PhysRevD.110.123511. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,7 +26,7 @@ import TauCeti.LinearAlgebra.Matrix.Trace.FinTwo
 /-!
 # Hill's Equation Reduction, Transfer Matrix Symmetry, and Floquet Growth Rate
 
-Formalizes Sections 3.2 and 4 of Barrowes–Adams–Bloch–Giblin–Watson (`arXiv:2401.13083v1`):
+Formalizes Sections 3.2 and 4 of Barrowes–Adams–Bloch–Giblin–Watson (`arXiv:2401.13083v3`):
 rescaling of the trilinear reheating mode equation to Hill's equation
 (`isReheatingModeSol_iff_isHillSol`), expanding quartic parameter trajectories
 (`quarticExpandingA_eq_of_ne_zero`, `strictMono_quarticExpandingQ`) and oscillation count

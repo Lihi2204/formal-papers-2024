@@ -1,5 +1,16 @@
 module
 
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Arash Khojaste, Geoffrey Pritchard, and
+   Golbon Zakeri, "Quantile Fourier regressions for decision making under uncertainty",
+   arXiv:2409.10455 (v1), https://arxiv.org/abs/2409.10455. Original paper copyright (c) 2024
+   Arash Khojaste, Geoffrey Pritchard, and Golbon Zakeri, licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (Section 5,
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical models,
+   statements, and proofs formalized in Lean 4 (Apache-2.0); no endorsement by the original
+   authors is implied. See README.md.
+-/
+
 public import Mathlib.Analysis.Convex.Function
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Basic.Real.Basic
@@ -13,20 +24,20 @@ import Mathlib.Tactic.Ring
 /-!
 # Koenker Quantile Regression Check Loss and Linear Programming Reduction
 
-Self-contained definitions and properties of Koenker's check loss `Statistics.checkLoss`,
-linear-basis expansions `Statistics.basisLinearComb`, empirical quantile loss
-`Statistics.empiricalQuantileLoss`, and the Koenker–Bassett linear programming reformulation
-(`Statistics.IsQuantileLPFeasible`, `Statistics.quantileLPObj`) used by `Papers.arxiv_2409_10455`.
+Self-contained definitions and properties of Koenker's check loss `checkLoss`,
+linear-basis expansions `basisLinearComb`, empirical quantile loss `empiricalQuantileLoss`,
+and the Koenker–Bassett linear programming reformulation (`IsQuantileLPFeasible`,
+`quantileLPObj`) used by `Papers.arxiv_2409_10455`.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 
-namespace Statistics
+namespace Papers.arxiv_2409_10455
 
 /-- Koenker's asymmetric check (pinball) loss `f_p(x) = max(p x, (p - 1) x)`. -/
-def checkLoss (p x : ℝ) : ℝ :=
+@[expose] def checkLoss (p x : ℝ) : ℝ :=
   max (p * x) ((p - 1) * x)
 
 theorem checkLoss_def (p x : ℝ) : checkLoss p x = max (p * x) ((p - 1) * x) := rfl
@@ -84,7 +95,7 @@ theorem continuous_checkLoss (p : ℝ) : Continuous (checkLoss p) := by
   exact (continuous_const.mul continuous_id).max (continuous_const.mul continuous_id)
 
 /-- Finite linear combination of basis functions `b : ι → ℝ → ℝ` with coefficients `β : ι → ℝ`. -/
-def basisLinearComb {ι : Type*} [Fintype ι] (b : ι → ℝ → ℝ) (β : ι → ℝ) (t : ℝ) : ℝ :=
+@[expose] def basisLinearComb {ι : Type*} [Fintype ι] (b : ι → ℝ → ℝ) (β : ι → ℝ) (t : ℝ) : ℝ :=
   ∑ j : ι, β j * b j t
 
 theorem basisLinearComb_def {ι : Type*} [Fintype ι] (b : ι → ℝ → ℝ) (β : ι → ℝ) (t : ℝ) :
@@ -99,7 +110,7 @@ theorem basisLinearComb_smul {ι : Type*} [Fintype ι] (b : ι → ℝ → ℝ) 
   simp only [basisLinearComb_def, Pi.smul_apply, smul_eq_mul, mul_assoc, ← Finset.mul_sum]
 
 /-- Empirical quantile regression loss over a finite sample `(t, x)` with basis `b`. -/
-def empiricalQuantileLoss {ι κ : Type*} [Fintype ι] [Fintype κ] (p : ℝ)
+@[expose] def empiricalQuantileLoss {ι κ : Type*} [Fintype ι] [Fintype κ] (p : ℝ)
     (b : ι → ℝ → ℝ) (t x : κ → ℝ) (β : ι → ℝ) : ℝ :=
   ∑ k : κ, checkLoss p (x k - basisLinearComb b β (t k))
 
@@ -203,13 +214,13 @@ def quantileNegSlack {ι κ : Type*} [Fintype ι] (b : ι → ℝ → ℝ) (t x 
   max (basisLinearComb b β (t k) - x k) 0
 
 /-- Feasibility predicate for the Koenker–Bassett quantile regression linear program. -/
-def IsQuantileLPFeasible {ι κ : Type*} [Fintype ι] (b : ι → ℝ → ℝ) (t x : κ → ℝ)
+@[expose] def IsQuantileLPFeasible {ι κ : Type*} [Fintype ι] (b : ι → ℝ → ℝ) (t x : κ → ℝ)
     (β : ι → ℝ) (uPos uNeg : κ → ℝ) : Prop :=
   (∀ k, 0 ≤ uPos k) ∧ (∀ k, 0 ≤ uNeg k) ∧
     ∀ k, uPos k - uNeg k = x k - basisLinearComb b β (t k)
 
 /-- Linear objective `∑_k (p uPos_k + (1 - p) uNeg_k)` of the Koenker–Bassett LP. -/
-def quantileLPObj {κ : Type*} [Fintype κ] (p : ℝ) (uPos uNeg : κ → ℝ) : ℝ :=
+@[expose] def quantileLPObj {κ : Type*} [Fintype κ] (p : ℝ) (uPos uNeg : κ → ℝ) : ℝ :=
   ∑ k : κ, (p * uPos k + (1 - p) * uNeg k)
 
 private theorem isQuantileLPFeasible_canonical {ι κ : Type*} [Fintype ι]
@@ -334,4 +345,4 @@ theorem sInf_image_quantileLPObj_feasible_eq {ι κ : Type*} [Fintype ι] [Finty
     exact (sInf_range_empiricalQuantileLoss_le hp b t x q.1).trans
       (empiricalQuantileLoss_le_quantileLPObj p hq)
 
-end Statistics
+end Papers.arxiv_2409_10455

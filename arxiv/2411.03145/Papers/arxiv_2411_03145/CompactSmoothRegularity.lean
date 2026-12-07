@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Philipp J. di Dio, "Absolutely Continuous
    Representing Measures of Moment Sequences with an Emphasis on the Regularity of the
-   Densities", arXiv:2411.03145v1, https://arxiv.org/abs/2411.03145. Original paper copyright (c)
+   Densities", arXiv:2411.03145v2, https://arxiv.org/abs/2411.03145. Original paper copyright (c)
    2024 Philipp J. di Dio, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode, Sec. 5).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -38,7 +38,7 @@ import TauCeti.MeasureTheory.VectorMeasure.WithDensity
 
 This module formalizes the univariate higher-regularity results of Section 3 (`lines 660–726`) of
 Philipp J. di Dio, *"Absolutely Continuous Representing Measures of Moment Sequences with an
-Emphasis on the Regularity of the Densities"* (`arXiv:2411.03145v1`), proved under standard Lean
+Emphasis on the Regularity of the Densities"* (`arXiv:2411.03145v2`), proved under standard Lean
 axioms. Theorem 3.7 on `[-1/2, 1/2]^n` appears in
 `Papers.arxiv_2411_03145.CompactCenteredCube`.
 
@@ -64,7 +64,7 @@ axioms. Theorem 3.7 on `[-1/2, 1/2]^n` appears in
 
 ## Formalization notes
 
-* **Corollary 3.6 (`\label{cor:CrAbsCont}`, lines 679–711, `arXiv:2411.03145v1`)**: Condition (i)
+* **Corollary 3.6 (`\label{cor:CrAbsCont}`, lines 679–711, `arXiv:2411.03145v2`)**: Condition (i)
   omits vanishing at `x ≥ 1` (equivalently `f(x) = 0` for `x ≥ 1`), permitting the ramp
   `f(x) = max 0 (min x 1)` whose global 2nd distributional derivative is `δ_0 - δ_1` and whose
   2nd moment derivative `((∂^2 s)_{i+2}) = i + 1` is unbounded in `L¹` Bernstein variation

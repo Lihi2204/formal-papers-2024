@@ -1,18 +1,20 @@
-# Formalization of *On the mod $k$ chromatic index of graphs* (`arXiv:2403.03614v2`)
+# Formalization of *On the mod $k$ chromatic index of graphs* (`arXiv:2403.03614v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *On the mod $k$ chromatic index of graphs*
 - **Author(s)**: Oothan Nweit, Daqing Yang
 - **Copyright**: Copyright © 2024 Oothan Nweit, Daqing Yang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2403.03614 (`arXiv:2403.03614v2` / `arXiv:2403.03614`, `mkkk-11-07-dmtcs-episciences.tex`); DOI: https://doi.org/10.46298/dmtcs.13187; *Discrete Mathematics & Theoretical Computer Science*, vol. 26:3, Graph Theory (November 10, 2024) dmtcs:13187
+- **Source**: https://arxiv.org/abs/2403.03614 (`arXiv:2403.03614v3` / `arXiv:2403.03614`, `mkkk-11-07-dmtcs-episciences.tex`); DOI: https://doi.org/10.46298/dmtcs.13187; *Discrete Mathematics & Theoretical Computer Science*, vol. 26:3, Graph Theory (November 10, 2024) dmtcs:13187
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Conditional Hypotheses
 
-All definitions, lemmas, theorems, Section 2's Remark bound $\chi'_k(G) \le 171k - 87$, and the Botler–Colucci–Kohayakawa conjecture predicate in `mkkk-11-07-dmtcs-episciences.tex` (`arXiv:2403.03614v2`) are formalized in Lean 4 on canonical `SimpleGraph` and `Digraph` carriers:
+All definitions, lemmas, theorems, Section 2's Remark bound $\chi'_k(G) \le 171k - 87$, and the Botler–Colucci–Kohayakawa conjecture predicate in `mkkk-11-07-dmtcs-episciences.tex` (`arXiv:2403.03614v3`) are formalized in Lean 4 on canonical `SimpleGraph` and `Digraph` carriers:
 
 - **Formalized components**:
   - Mod-$k$ edge colorings, $\chi'_k(G)$, closure and splitting properties, exact evaluations ($K_2, K_3, K_{1,k}, K_{1,k+1}$), subgraph non-monotonicity, and the `SimpleGraph.BotlerColucciKohayakawaConjecture` `Prop` predicate (`PaperLib/Combinatorics/EdgeColoring/ModColoring.lean`).

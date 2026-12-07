@@ -1,5 +1,7 @@
 # The Tempered Finite Element Method (`arXiv:2411.17564v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of *The Tempered Finite Element Method* by Antoine Quiriny, Václav Kučera,
 Jonathan Lambrechts, Nicolas Moës, and Jean-François Remacle (`arXiv:2411.17564v2`), under
 **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).

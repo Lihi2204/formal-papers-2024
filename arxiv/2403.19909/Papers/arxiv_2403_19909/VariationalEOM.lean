@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: P. B. Wiegmann, "Multivalued
-   Wess-Zumino-Novikov Functional and Chiral Anomaly in Hydrodynamics", arXiv:2403.19909 (v1),
+   Wess-Zumino-Novikov Functional and Chiral Anomaly in Hydrodynamics", arXiv:2403.19909 (v4),
    https://arxiv.org/abs/2403.19909. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# End-to-End WZN Variational Principle and Global Non-Vacuity (`arXiv:2403.19909v1`)
+# End-to-End WZN Variational Principle and Global Non-Vacuity (`arXiv:2403.19909v4`)
 
 Under standard Lean axioms, this module formalizes the end-to-end variational derivation of the
 charged Wess–Zumino–Novikov hydrodynamic equations of motion (`main.tex:669, 684–717`, `\la{G}`,

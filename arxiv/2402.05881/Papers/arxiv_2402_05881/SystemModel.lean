@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matteo Nerini, Golsa Ghiaasi, Bruno
    Clerckx, "Localized and Distributed Beyond Diagonal Reconfigurable Intelligent Surfaces with
-   Lossy Interconnections: Modeling and Optimization", arXiv:2402.05881 (v1),
-   https://arxiv.org/abs/2402.05881v1. Original paper copyright (c) 2024 the author(s), licensed
+   Lossy Interconnections: Modeling and Optimization", arXiv:2402.05881 (v2),
+   https://arxiv.org/abs/2402.05881v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -27,7 +27,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 This module formalizes the MIMO and SISO system models for localized and distributed Beyond
 Diagonal Reconfigurable Intelligent Surfaces (BD-RIS) from Section II and
 the deterministic achievable received signal power bounds and LoS scaling laws from Section III
-of Nerini, Ghiaasi, and Clerckx (`arXiv:2402.05881v1`).
+of Nerini, Ghiaasi, and Clerckx (`arXiv:2402.05881v2`).
 
 ## Main declarations
 
@@ -55,7 +55,7 @@ of Nerini, Ghiaasi, and Clerckx (`arXiv:2402.05881v1`).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2402.05881v1`):
+- `main.tex` (`arXiv:2402.05881v2`):
   - Section II (`\label{sec:system}`, `\eqref{eq:H}`, `\eqref{eq:z}`, `\eqref{eq:PR}`):
     `mimoChannel`, `localizedChannelR`, `localizedChannelT`, `distributedChannelR`,
     `distributedChannelT`, `receivedSignalPower`.

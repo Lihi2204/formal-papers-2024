@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Nordström, Arnaud. G. Malan, "An Energy
-   Stable Nonlinear Incompressible Multi-Phase Flow Formulation", arXiv:2406.19525,
+   Stable Nonlinear Incompressible Multi-Phase Flow Formulation", arXiv:2406.19525v2,
    https://arxiv.org/abs/2406.19525, DOI: https://doi.org/10.1016/j.jcp.2024.113685. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 # Skew-Symmetric Square-Root-Density Reformulation of Two-Phase VOF Flow
 
 Formalization of Section 2 of Jan Nordström and Arnaud G. Malan, *An Energy Stable Nonlinear
-Incompressible Multi-Phase Flow Formulation* (`arXiv:2406.19525`), under standard Lean axioms
+Incompressible Multi-Phase Flow Formulation* (`arXiv:2406.19525v2`), under standard Lean axioms
 on `EuclideanSpace ℝ (Fin 2)`.
 
 ## Main declarations
@@ -46,15 +46,14 @@ on `EuclideanSpace ℝ (Fin 2)`.
 
 ## Source correspondence
 
-- `VOF.v15.tex`, Section 2 (`\label{sec:CF}`, lines 159–217):
-  `\label{eq:ge0_a}`, `\label{Rem1}`.
+- `VOF.v21_clean.tex`, Section 2 (lines 162–217): Eqs. (2.1)–(2.4) and Remark 2.1.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 namespace Papers.arxiv_2406_19525
 open ContinuousLinearMap Filter PaperLib.Analysis.PDE Set TopologicalSpace
 open scoped Matrix Topology
@@ -99,7 +98,7 @@ end CoordHelpers
 section MixtureProperties
 /-- Volume-averaged mixture density `ρ = α ρ_l + (1 - α) ρ_g`. -/
 def mixtureDensity (ρL ρG α : ℝ) : ℝ := α * ρL + (1 - α) * ρG
-theorem mixtureDensity_def (ρL ρG α : ℝ) : mixtureDensity ρL ρG α = α * ρL + (1 - α) * ρG := rfl
+theorem mixtureDensity_def (ρL ρG α : ℝ) : mixtureDensity ρL ρG α = α * ρL + (1 - α) * ρG := by rfl
 /-- Affine form `ρ_g + (ρ_l - ρ_g) α` of `mixtureDensity`. -/
 theorem mixtureDensity_eq_add_mul_sub (ρL ρG α : ℝ) :
     mixtureDensity ρL ρG α = ρG + (ρL - ρG) * α := by rw [mixtureDensity_def]; ring
@@ -112,7 +111,8 @@ theorem mixtureDensity_eq_add_mul_sub (ρL ρG α : ℝ) :
 
 /-- Volume-averaged mixture dynamic viscosity `μ = α μ_l + (1 - α) μ_g`. -/
 def mixtureViscosity (μL μG α : ℝ) : ℝ := α * μL + (1 - α) * μG
-theorem mixtureViscosity_def (μL μG α : ℝ) : mixtureViscosity μL μG α = α * μL + (1 - α) * μG := rfl
+theorem mixtureViscosity_def (μL μG α : ℝ) : mixtureViscosity μL μG α = α * μL + (1 - α) * μG :=
+  by rfl
 /-- Affine form `μ_g + (μ_l - μ_g) α` of `mixtureViscosity`. -/
 theorem mixtureViscosity_eq_add_mul_sub (μL μG α : ℝ) :
     mixtureViscosity μL μG α = μG + (μL - μG) * α := mixtureDensity_eq_add_mul_sub μL μG α
@@ -126,7 +126,7 @@ theorem mixtureViscosity_eq_add_mul_sub (μL μG α : ℝ) :
 /-- Inverse recovery `α = (ρ - ρ_g) / (ρ_l - ρ_g)` of liquid volume fraction from density `ρ`. -/
 noncomputable def volumeFractionOfDensity (ρL ρG ρ : ℝ) : ℝ := (ρ - ρG) / (ρL - ρG)
 theorem volumeFractionOfDensity_def (ρL ρG ρ : ℝ) :
-    volumeFractionOfDensity ρL ρG ρ = (ρ - ρG) / (ρL - ρG) := rfl
+    volumeFractionOfDensity ρL ρG ρ = (ρ - ρG) / (ρL - ρG) := by rfl
 @[simp, grind =] theorem volumeFractionOfDensity_gas (ρL ρG : ℝ) :
     volumeFractionOfDensity ρL ρG ρG = 0 := by rw [volumeFractionOfDensity_def, sub_self, zero_div]
 /-- At pure liquid density `ρ = ρL` with `ρL ≠ ρG`, `volumeFractionOfDensity` recovers `1`. -/
@@ -218,9 +218,9 @@ variable (x : E₂)
 noncomputable def viscousStress : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ μ x * (partialDeriv j (fun y ↦ u y i) x + partialDeriv i (fun y ↦ u y j) x)
 theorem viscousStress_def : viscousStress μ u x = Matrix.of fun i j ↦
-    μ x * (partialDeriv j (fun y ↦ u y i) x + partialDeriv i (fun y ↦ u y j) x) := rfl
+    μ x * (partialDeriv j (fun y ↦ u y i) x + partialDeriv i (fun y ↦ u y j) x) := by rfl
 @[simp, grind =] theorem viscousStress_apply (i j : Fin 2) : viscousStress μ u x i j =
-    μ x * (partialDeriv j (fun y ↦ u y i) x + partialDeriv i (fun y ↦ u y j) x) := rfl
+    μ x * (partialDeriv j (fun y ↦ u y i) x + partialDeriv i (fun y ↦ u y j) x) := by rfl
 /-- The viscous stress tensor `τ*(x)` is symmetric at every point `x`. -/
 theorem isSymm_viscousStress : (viscousStress μ u x).IsSymm := by
   ext i j; simp only [Matrix.transpose_apply, viscousStress_apply, add_comm]
@@ -233,7 +233,7 @@ theorem viscousStress_eq_two_smul_symmGrad : viscousStress μ u x = (2 * μ x) �
 noncomputable def totalStress : Matrix (Fin 2) (Fin 2) ℝ :=
   viscousStress μ u x - p x • (1 : Matrix (Fin 2) (Fin 2) ℝ)
 theorem totalStress_def :
-    totalStress μ p u x = viscousStress μ u x - p x • (1 : Matrix (Fin 2) (Fin 2) ℝ) := rfl
+    totalStress μ p u x = viscousStress μ u x - p x • (1 : Matrix (Fin 2) (Fin 2) ℝ) := by rfl
 @[simp, grind =] theorem totalStress_apply (i j : Fin 2) :
     totalStress μ p u x i j = viscousStress μ u x i j - if i = j then p x else 0 := by
   rw [totalStress_def, Matrix.sub_apply, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul,
@@ -247,12 +247,12 @@ theorem isSymm_totalStress : (totalStress μ p u x).IsSymm :=
 noncomputable def fluxTensorS : Matrix (Fin 3) (Fin 2) ℝ :=
   Matrix.of ![totalStress μ p u x 0, totalStress μ p u x 1, fun j ↦ -u x j]
 theorem fluxTensorS_def : fluxTensorS μ p u x =
-    Matrix.of ![totalStress μ p u x 0, totalStress μ p u x 1, fun j ↦ -u x j] := rfl
+    Matrix.of ![totalStress μ p u x 0, totalStress μ p u x 1, fun j ↦ -u x j] := by rfl
 @[simp, grind =] theorem fluxTensorS_zero (j : Fin 2) :
-    fluxTensorS μ p u x 0 j = totalStress μ p u x 0 j := rfl
+    fluxTensorS μ p u x 0 j = totalStress μ p u x 0 j := by rfl
 @[simp, grind =] theorem fluxTensorS_one (j : Fin 2) :
-    fluxTensorS μ p u x 1 j = totalStress μ p u x 1 j := rfl
-@[simp, grind =] theorem fluxTensorS_two (j : Fin 2) : fluxTensorS μ p u x 2 j = -u x j := rfl
+    fluxTensorS μ p u x 1 j = totalStress μ p u x 1 j := by rfl
+@[simp, grind =] theorem fluxTensorS_two (j : Fin 2) : fluxTensorS μ p u x 2 j = -u x j := by rfl
 /-- Row `i.castSucc` (`i : Fin 2`) of `fluxTensorS` equals row `i` of `totalStress`. -/
 theorem fluxTensorS_castSucc (i j : Fin 2) :
     fluxTensorS μ p u x i.castSucc j = totalStress μ p u x i j := by fin_cases i <;> rfl
@@ -261,13 +261,14 @@ end AtPoint
 noncomputable def fluxVecS (j : Fin 2) (x : E₂) : Fin 4 → ℝ :=
   ![0, totalStress μ p u x 0 j, totalStress μ p u x 1 j, -u x j]
 theorem fluxVecS_def (j : Fin 2) (x : E₂) :
-    fluxVecS μ p u j x = ![0, totalStress μ p u x 0 j, totalStress μ p u x 1 j, -u x j] := rfl
-@[simp, grind =] theorem fluxVecS_zero (j : Fin 2) (x : E₂) : fluxVecS μ p u j x 0 = 0 := rfl
+    fluxVecS μ p u j x = ![0, totalStress μ p u x 0 j, totalStress μ p u x 1 j, -u x j] := by rfl
+@[simp, grind =] theorem fluxVecS_zero (j : Fin 2) (x : E₂) : fluxVecS μ p u j x 0 = 0 := by rfl
 @[simp, grind =] theorem fluxVecS_one (j : Fin 2) (x : E₂) :
-    fluxVecS μ p u j x 1 = totalStress μ p u x 0 j := rfl
+    fluxVecS μ p u j x 1 = totalStress μ p u x 0 j := by rfl
 @[simp, grind =] theorem fluxVecS_two (j : Fin 2) (x : E₂) :
-    fluxVecS μ p u j x 2 = totalStress μ p u x 1 j := rfl
-@[simp, grind =] theorem fluxVecS_three (j : Fin 2) (x : E₂) : fluxVecS μ p u j x 3 = -u x j := rfl
+    fluxVecS μ p u j x 2 = totalStress μ p u x 1 j := by rfl
+@[simp, grind =] theorem fluxVecS_three (j : Fin 2) (x : E₂) : fluxVecS μ p u j x 3 = -u x j :=
+  by rfl
 /-- Components `1, 2, 3` of `fluxVecS` match column `j` of `fluxTensorS`. -/
 theorem fluxVecS_succ (j : Fin 2) (x : E₂) (a : Fin 3) :
     fluxVecS μ p u j x a.succ = fluxTensorS μ p u x a j := by fin_cases a <;> rfl
@@ -279,22 +280,22 @@ section TransformedVariablesAndMatrices
 noncomputable def transformedState (ρ : ℝ) (u : E₂) (p : ℝ) : Fin 4 → ℝ :=
   ![Real.sqrt ρ, Real.sqrt ρ * u 0, Real.sqrt ρ * u 1, p]
 theorem transformedState_def (ρ : ℝ) (u : E₂) (p : ℝ) :
-    transformedState ρ u p = ![Real.sqrt ρ, Real.sqrt ρ * u 0, Real.sqrt ρ * u 1, p] := rfl
+    transformedState ρ u p = ![Real.sqrt ρ, Real.sqrt ρ * u 0, Real.sqrt ρ * u 1, p] := by rfl
 @[simp, grind =] theorem transformedState_zero (ρ : ℝ) (u : E₂) (p : ℝ) :
-    transformedState ρ u p 0 = Real.sqrt ρ := rfl
+    transformedState ρ u p 0 = Real.sqrt ρ := by rfl
 @[simp, grind =] theorem transformedState_one (ρ : ℝ) (u : E₂) (p : ℝ) :
-    transformedState ρ u p 1 = Real.sqrt ρ * u 0 := rfl
+    transformedState ρ u p 1 = Real.sqrt ρ * u 0 := by rfl
 @[simp, grind =] theorem transformedState_two (ρ : ℝ) (u : E₂) (p : ℝ) :
-    transformedState ρ u p 2 = Real.sqrt ρ * u 1 := rfl
+    transformedState ρ u p 2 = Real.sqrt ρ * u 1 := by rfl
 @[simp, grind =] theorem transformedState_three (ρ : ℝ) (u : E₂) (p : ℝ) :
-    transformedState ρ u p 3 = p := rfl
+    transformedState ρ u p 3 = p := by rfl
 /-- Momentum components `1` and `2` of `transformedState ρ u p` equal `√ρ * u i`. -/
 theorem transformedState_castSucc_succ (ρ : ℝ) (u : E₂) (p : ℝ) (i : Fin 2) :
     transformedState ρ u p i.castSucc.succ = Real.sqrt ρ * u i := by fin_cases i <;> rfl
 
 /-- Density `ρ = ϕ_0²` recovered from a state vector `Φ : Fin 4 → ℝ`. -/
 def densityOfState (Φ : Fin 4 → ℝ) : ℝ := Φ 0 ^ 2
-theorem densityOfState_def (Φ : Fin 4 → ℝ) : densityOfState Φ = Φ 0 ^ 2 := rfl
+theorem densityOfState_def (Φ : Fin 4 → ℝ) : densityOfState Φ = Φ 0 ^ 2 := by rfl
 /-- `densityOfState Φ` is always nonnegative. -/
 theorem densityOfState_nonneg (Φ : Fin 4 → ℝ) : 0 ≤ densityOfState Φ := sq_nonneg (Φ 0)
 /-- `densityOfState Φ` is strictly positive whenever `Φ 0 ≠ 0`. -/
@@ -304,18 +305,18 @@ theorem densityOfState_pos {Φ : Fin 4 → ℝ} (h : Φ 0 ≠ 0) : 0 < densityOf
 /-- Velocity `u = (ϕ_1 / ϕ_0, ϕ_2 / ϕ_0)` recovered from a state vector `Φ`. -/
 noncomputable def velocityOfState (Φ : Fin 4 → ℝ) : E₂ := WithLp.toLp 2 ![Φ 1 / Φ 0, Φ 2 / Φ 0]
 theorem velocityOfState_def (Φ : Fin 4 → ℝ) :
-    velocityOfState Φ = WithLp.toLp 2 ![Φ 1 / Φ 0, Φ 2 / Φ 0] := rfl
+    velocityOfState Φ = WithLp.toLp 2 ![Φ 1 / Φ 0, Φ 2 / Φ 0] := by rfl
 @[simp, grind =] theorem velocityOfState_zero (Φ : Fin 4 → ℝ) : velocityOfState Φ 0 = Φ 1 / Φ 0 :=
-  rfl
+  by rfl
 @[simp, grind =] theorem velocityOfState_one (Φ : Fin 4 → ℝ) : velocityOfState Φ 1 = Φ 2 / Φ 0 :=
-  rfl
+  by rfl
 /-- Component `i : Fin 2` of `velocityOfState Φ` equals `Φ (i.castSucc.succ) / Φ 0`. -/
 theorem velocityOfState_apply (Φ : Fin 4 → ℝ) (i : Fin 2) :
     velocityOfState Φ i = Φ i.castSucc.succ / Φ 0 := by fin_cases i <;> rfl
 
 /-- Pressure `p = ϕ_3` recovered from a state vector `Φ`. -/
 def pressureOfState (Φ : Fin 4 → ℝ) : ℝ := Φ 3
-theorem pressureOfState_def (Φ : Fin 4 → ℝ) : pressureOfState Φ = Φ 3 := rfl
+theorem pressureOfState_def (Φ : Fin 4 → ℝ) : pressureOfState Φ = Φ 3 := by rfl
 /-- Round-trip recovery of `ρ` from `transformedState ρ u p` for `0 ≤ ρ`. -/
 @[simp, grind =] theorem densityOfState_transformedState {ρ : ℝ} (hρ : 0 ≤ ρ) (u : E₂) (p : ℝ) :
     densityOfState (transformedState ρ u p) = ρ := by
@@ -326,7 +327,7 @@ theorem pressureOfState_def (Φ : Fin 4 → ℝ) : pressureOfState Φ = Φ 3 := 
   ext i; fin_cases i <;> simp [(Real.sqrt_pos.mpr hρ).ne']
 /-- Round-trip recovery of `p` from `transformedState ρ u p`. -/
 @[simp, grind =] theorem pressureOfState_transformedState (ρ : ℝ) (u : E₂) (p : ℝ) :
-    pressureOfState (transformedState ρ u p) = p := rfl
+    pressureOfState (transformedState ρ u p) = p := by rfl
 /-- Round-trip recovery of `Φ` when `0 < Φ 0`. -/
 @[simp, grind =] theorem transformedState_ofState {Φ : Fin 4 → ℝ} (hΦ : 0 < Φ 0) :
     transformedState (densityOfState Φ) (velocityOfState Φ) (pressureOfState Φ) = Φ := by
@@ -335,16 +336,17 @@ theorem pressureOfState_def (Φ : Fin 4 → ℝ) : pressureOfState Φ = Φ 3 := 
 
 /-- Singular temporal mass matrix `Ĩ = diag(1, 1, 1, 0)`. -/
 def tildeIMatrix : Matrix (Fin 4) (Fin 4) ℝ := Matrix.diagonal ![1, 1, 1, 0]
-theorem tildeIMatrix_def : tildeIMatrix = Matrix.diagonal ![1, 1, 1, 0] := rfl
+theorem tildeIMatrix_def : tildeIMatrix = Matrix.diagonal ![1, 1, 1, 0] := by rfl
 /-- Diagonal advection matrix `Ã_j(u) = diag(u_j, u_j, u_j, 0)`. -/
 def tildeAMatrix (u : E₂) (j : Fin 2) : Matrix (Fin 4) (Fin 4) ℝ :=
   Matrix.diagonal ![u j, u j, u j, 0]
 theorem tildeAMatrix_def (u : E₂) (j : Fin 2) :
-    tildeAMatrix u j = Matrix.diagonal ![u j, u j, u j, 0] := rfl
+    tildeAMatrix u j = Matrix.diagonal ![u j, u j, u j, 0] := by rfl
 /-- Diagonal right-hand-side scaling matrix `B̃(ϕ_0) = diag(0, 1 / ϕ_0, 1 / ϕ_0, 1)`. -/
 noncomputable def tildeBMatrix (φ₀ : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
   Matrix.diagonal ![0, 1 / φ₀, 1 / φ₀, 1]
-theorem tildeBMatrix_def (φ₀ : ℝ) : tildeBMatrix φ₀ = Matrix.diagonal ![0, 1 / φ₀, 1 / φ₀, 1] := rfl
+theorem tildeBMatrix_def (φ₀ : ℝ) : tildeBMatrix φ₀ = Matrix.diagonal ![0, 1 / φ₀, 1 / φ₀, 1] :=
+  by rfl
 /-- `tildeIMatrix` is symmetric. -/
 theorem isSymm_tildeIMatrix : tildeIMatrix.IsSymm := Matrix.isSymm_diagonal _
 @[simp] theorem tildeIMatrix_transpose : tildeIMatrixᵀ = tildeIMatrix := isSymm_tildeIMatrix.eq
@@ -400,7 +402,7 @@ def IsClassicalVOFAt (ρL ρG μL μG : ℝ) (α : E₂ → ℝ → ℝ) (u : E�
       (∑ j : Fin 2, partialDeriv j (fun y ↦ totalStress (fun z ↦ mixtureViscosity μL μG (α z t))
         (fun z ↦ p z t) (fun z ↦ u z t) y i j) x) / mixtureDensity ρL ρG (α x t)) ∧
     spatialDiv (fun y ↦ u y t) x = 0
-@[simp, grind =] theorem isClassicalVOFAt_iff (ρL ρG μL μG : ℝ) (α : E₂ → ℝ → ℝ) (u : E₂ → ℝ → E₂)
+@[grind =] theorem isClassicalVOFAt_iff (ρL ρG μL μG : ℝ) (α : E₂ → ℝ → ℝ) (u : E₂ → ℝ → E₂)
     (p : E₂ → ℝ → ℝ) (x : E₂) (t : ℝ) :
     IsClassicalVOFAt ρL ρG μL μG α u p x t ↔
       deriv (fun s ↦ α x s) t + ∑ j : Fin 2, u x t j * partialDeriv j (fun y ↦ α y t) x = 0 ∧
@@ -409,16 +411,16 @@ def IsClassicalVOFAt (ρL ρG μL μG : ℝ) (α : E₂ → ℝ → ℝ) (u : E�
           (∑ j : Fin 2, partialDeriv j
             (fun y ↦ totalStress (fun z ↦ mixtureViscosity μL μG (α z t))
               (fun z ↦ p z t) (fun z ↦ u z t) y i j) x) / mixtureDensity ρL ρG (α x t)) ∧
-        spatialDiv (fun y ↦ u y t) x = 0 := Iff.rfl
+        spatialDiv (fun y ↦ u y t) x = 0 := by exact Iff.rfl
 
 /-- Domain-level classical one-fluid VOF solution predicate on `Ω × Tset`. -/
 def IsClassicalVOFSolutionOn (ρL ρG μL μG : ℝ) (α : E₂ → ℝ → ℝ) (u : E₂ → ℝ → E₂)
     (p : E₂ → ℝ → ℝ) (Ω : Set E₂) (Tset : Set ℝ) : Prop :=
   ∀ x ∈ Ω, ∀ t ∈ Tset, IsClassicalVOFAt ρL ρG μL μG α u p x t
-@[simp, grind =] theorem isClassicalVOFSolutionOn_iff (ρL ρG μL μG : ℝ) (α : E₂ → ℝ → ℝ)
+@[grind =] theorem isClassicalVOFSolutionOn_iff (ρL ρG μL μG : ℝ) (α : E₂ → ℝ → ℝ)
     (u : E₂ → ℝ → E₂) (p : E₂ → ℝ → ℝ) (Ω : Set E₂) (Tset : Set ℝ) :
     IsClassicalVOFSolutionOn ρL ρG μL μG α u p Ω Tset ↔
-      ∀ x ∈ Ω, ∀ t ∈ Tset, IsClassicalVOFAt ρL ρG μL μG α u p x t := Iff.rfl
+      ∀ x ∈ Ω, ∀ t ∈ Tset, IsClassicalVOFAt ρL ρG μL μG α u p x t := by exact Iff.rfl
 /-- Pointwise density-form VOF equations at `(x, t)`:
 `∂_t ρ + u_j ∂_j ρ = 0`, `∂_t u_i + u_j ∂_j u_i = ∂_j S_{ij} / ρ`, and `0 = ∂_j S_{3j}`. -/
 def IsDensityVOFAt (ρ μ : E₂ → ℝ → ℝ) (u : E₂ → ℝ → E₂) (p : E₂ → ℝ → ℝ) (x : E₂) (t : ℝ) : Prop :=
@@ -429,7 +431,7 @@ def IsDensityVOFAt (ρ μ : E₂ → ℝ → ℝ) (u : E₂ → ℝ → E₂) (p
         (fun z ↦ u z t) y i.castSucc j) x) / ρ x t) ∧
     0 = ∑ j : Fin 2, partialDeriv j
       (fun y ↦ fluxTensorS (fun z ↦ μ z t) (fun z ↦ p z t) (fun z ↦ u z t) y 2 j) x
-@[simp, grind =] theorem isDensityVOFAt_iff (ρ μ : E₂ → ℝ → ℝ) (u : E₂ → ℝ → E₂) (p : E₂ → ℝ → ℝ)
+@[grind =] theorem isDensityVOFAt_iff (ρ μ : E₂ → ℝ → ℝ) (u : E₂ → ℝ → E₂) (p : E₂ → ℝ → ℝ)
     (x : E₂) (t : ℝ) : IsDensityVOFAt ρ μ u p x t ↔
       deriv (fun s ↦ ρ x s) t + ∑ j : Fin 2, u x t j * partialDeriv j (fun y ↦ ρ y t) x = 0 ∧
         (∀ i : Fin 2, deriv (fun s ↦ u x s i) t +
@@ -437,14 +439,15 @@ def IsDensityVOFAt (ρ μ : E₂ → ℝ → ℝ) (u : E₂ → ℝ → E₂) (p
           (∑ j : Fin 2, partialDeriv j (fun y ↦ fluxTensorS (fun z ↦ μ z t) (fun z ↦ p z t)
             (fun z ↦ u z t) y i.castSucc j) x) / ρ x t) ∧
         0 = ∑ j : Fin 2, partialDeriv j
-          (fun y ↦ fluxTensorS (fun z ↦ μ z t) (fun z ↦ p z t) (fun z ↦ u z t) y 2 j) x := Iff.rfl
+          (fun y ↦ fluxTensorS (fun z ↦ μ z t) (fun z ↦ p z t) (fun z ↦ u z t) y 2 j) x :=
+  by exact Iff.rfl
 /-- Domain-level density-form VOF solution predicate on `Ω × Tset`. -/
 def IsDensityVOFSolutionOn (ρ μ : E₂ → ℝ → ℝ) (u : E₂ → ℝ → E₂) (p : E₂ → ℝ → ℝ)
     (Ω : Set E₂) (Tset : Set ℝ) : Prop := ∀ x ∈ Ω, ∀ t ∈ Tset, IsDensityVOFAt ρ μ u p x t
-@[simp, grind =] theorem isDensityVOFSolutionOn_iff (ρ μ : E₂ → ℝ → ℝ) (u : E₂ → ℝ → E₂)
+@[grind =] theorem isDensityVOFSolutionOn_iff (ρ μ : E₂ → ℝ → ℝ) (u : E₂ → ℝ → E₂)
     (p : E₂ → ℝ → ℝ) (Ω : Set E₂) (Tset : Set ℝ) :
     IsDensityVOFSolutionOn ρ μ u p Ω Tset ↔
-      ∀ x ∈ Ω, ∀ t ∈ Tset, IsDensityVOFAt ρ μ u p x t := Iff.rfl
+      ∀ x ∈ Ω, ∀ t ∈ Tset, IsDensityVOFAt ρ μ u p x t := by exact Iff.rfl
 /-- Pointwise square-root-density VOF equations at `(x, t)` in `Φ = [ϕ_0, ϕ_1, ϕ_2, ϕ_3]ᵀ`. -/
 def IsSqrtDensityVOFAt (μ : E₂ → ℝ → ℝ) (Φ : E₂ → ℝ → Fin 4 → ℝ) (x : E₂) (t : ℝ) : Prop :=
   deriv (fun s ↦ Φ x s 0) t +
@@ -456,7 +459,7 @@ def IsSqrtDensityVOFAt (μ : E₂ → ℝ → ℝ) (Φ : E₂ → ℝ → Fin 4 
         Φ x t 0) ∧
     0 = ∑ j : Fin 2, partialDeriv j (fun y ↦ fluxTensorS (fun z ↦ μ z t)
       (fun z ↦ pressureOfState (Φ z t)) (fun z ↦ velocityOfState (Φ z t)) y 2 j) x
-@[simp, grind =] theorem isSqrtDensityVOFAt_iff (μ : E₂ → ℝ → ℝ) (Φ : E₂ → ℝ → Fin 4 → ℝ)
+@[grind =] theorem isSqrtDensityVOFAt_iff (μ : E₂ → ℝ → ℝ) (Φ : E₂ → ℝ → Fin 4 → ℝ)
     (x : E₂) (t : ℝ) : IsSqrtDensityVOFAt μ Φ x t ↔
       deriv (fun s ↦ Φ x s 0) t +
           ∑ j : Fin 2, velocityOfState (Φ x t) j * partialDeriv j (fun y ↦ Φ y t 0) x = 0 ∧
@@ -467,14 +470,15 @@ def IsSqrtDensityVOFAt (μ : E₂ → ℝ → ℝ) (Φ : E₂ → ℝ → Fin 4 
             (fun z ↦ pressureOfState (Φ z t)) (fun z ↦ velocityOfState (Φ z t)) y i.castSucc j) x) /
             Φ x t 0) ∧
         0 = ∑ j : Fin 2, partialDeriv j (fun y ↦ fluxTensorS (fun z ↦ μ z t)
-          (fun z ↦ pressureOfState (Φ z t)) (fun z ↦ velocityOfState (Φ z t)) y 2 j) x := Iff.rfl
+          (fun z ↦ pressureOfState (Φ z t)) (fun z ↦ velocityOfState (Φ z t)) y 2 j) x :=
+  by exact Iff.rfl
 /-- Domain-level square-root-density VOF solution predicate on `Ω × Tset`. -/
 def IsSqrtDensityVOFSolutionOn (μ : E₂ → ℝ → ℝ) (Φ : E₂ → ℝ → Fin 4 → ℝ)
     (Ω : Set E₂) (Tset : Set ℝ) : Prop := ∀ x ∈ Ω, ∀ t ∈ Tset, IsSqrtDensityVOFAt μ Φ x t
-@[simp, grind =] theorem isSqrtDensityVOFSolutionOn_iff (μ : E₂ → ℝ → ℝ) (Φ : E₂ → ℝ → Fin 4 → ℝ)
+@[grind =] theorem isSqrtDensityVOFSolutionOn_iff (μ : E₂ → ℝ → ℝ) (Φ : E₂ → ℝ → Fin 4 → ℝ)
     (Ω : Set E₂) (Tset : Set ℝ) :
     IsSqrtDensityVOFSolutionOn μ Φ Ω Tset ↔
-      ∀ x ∈ Ω, ∀ t ∈ Tset, IsSqrtDensityVOFAt μ Φ x t := Iff.rfl
+      ∀ x ∈ Ω, ∀ t ∈ Tset, IsSqrtDensityVOFAt μ Φ x t := by exact Iff.rfl
 /-- Pointwise skew-symmetric matrix-vector VOF system at `(x, t)`:
 `Ĩ ∂_t Φ + (1 / 2) ∑_j [∂_j (Ã_j Φ) + Ã_j ∂_j Φ] = B̃ ∂_j S_j`. -/
 def IsSkewSymmetricVOFAt (μ : E₂ → ℝ → ℝ) (Φ : E₂ → ℝ → Fin 4 → ℝ) (x : E₂) (t : ℝ) : Prop :=
@@ -494,14 +498,14 @@ def IsSkewSymmetricVOFAt (μ : E₂ → ℝ → ℝ) (Φ : E₂ → ℝ → Fin 
               (fun a ↦ partialDeriv j (fun y ↦ Φ y t a) x)) =
         tildeBMatrix (Φ x t 0) *ᵥ ∑ j : Fin 2, (fun a ↦ partialDeriv j
           (fun y ↦ fluxVecS (fun z ↦ μ z t) (fun z ↦ pressureOfState (Φ z t))
-            (fun z ↦ velocityOfState (Φ z t)) j y a) x) := Iff.rfl
+            (fun z ↦ velocityOfState (Φ z t)) j y a) x) := by exact Iff.rfl
 /-- Domain-level skew-symmetric matrix-vector VOF solution predicate on `Ω × Tset`. -/
 def IsSkewSymmetricVOFSolutionOn (μ : E₂ → ℝ → ℝ) (Φ : E₂ → ℝ → Fin 4 → ℝ)
     (Ω : Set E₂) (Tset : Set ℝ) : Prop := ∀ x ∈ Ω, ∀ t ∈ Tset, IsSkewSymmetricVOFAt μ Φ x t
-@[simp, grind =] theorem isSkewSymmetricVOFSolutionOn_iff (μ : E₂ → ℝ → ℝ) (Φ : E₂ → ℝ → Fin 4 → ℝ)
+@[grind =] theorem isSkewSymmetricVOFSolutionOn_iff (μ : E₂ → ℝ → ℝ) (Φ : E₂ → ℝ → Fin 4 → ℝ)
     (Ω : Set E₂) (Tset : Set ℝ) :
     IsSkewSymmetricVOFSolutionOn μ Φ Ω Tset ↔
-      ∀ x ∈ Ω, ∀ t ∈ Tset, IsSkewSymmetricVOFAt μ Φ x t := Iff.rfl
+      ∀ x ∈ Ω, ∀ t ∈ Tset, IsSkewSymmetricVOFAt μ Φ x t := by exact Iff.rfl
 
 private lemma zero_eq_sum_fluxTensorS_two_iff (μ p : E₂ → ℝ) (u : E₂ → E₂) (x : E₂) :
     (0 = ∑ j : Fin 2, partialDeriv j (fun y ↦ fluxTensorS μ p u y 2 j) x) ↔ spatialDiv u x = 0 := by
@@ -789,16 +793,16 @@ private lemma differentiableAt_vec2 {f₀ f₁ : E₂ → ℝ} {x : E₂}
 /-- Planar stagnation-point straining velocity field `u(x) = (c + a x_0, -a x_1)`. -/
 def stagnationVel (c a : ℝ) (x : E₂) : E₂ := WithLp.toLp 2 ![c + a * x 0, -a * x 1]
 theorem stagnationVel_def (c a : ℝ) (x : E₂) :
-    stagnationVel c a x = WithLp.toLp 2 ![c + a * x 0, -a * x 1] := rfl
+    stagnationVel c a x = WithLp.toLp 2 ![c + a * x 0, -a * x 1] := by rfl
 @[simp, grind =] theorem stagnationVel_zero (c a : ℝ) (x : E₂) :
-    stagnationVel c a x 0 = c + a * x 0 := rfl
+    stagnationVel c a x 0 = c + a * x 0 := by rfl
 @[simp, grind =] theorem stagnationVel_one (c a : ℝ) (x : E₂) :
-    stagnationVel c a x 1 = -a * x 1 := rfl
+    stagnationVel c a x 1 = -a * x 1 := by rfl
 /-- Bernoulli stagnation pressure field `p(x) = p_0 - (ρ_0 / 2) ((c + a x_0)² + (a x_1)²)`. -/
 noncomputable def stagnationPressure (p₀ ρ₀ c a : ℝ) (x : E₂) : ℝ :=
   p₀ - (ρ₀ / 2) * ((c + a * x 0) ^ 2 + (a * x 1) ^ 2)
 theorem stagnationPressure_def (p₀ ρ₀ c a : ℝ) (x : E₂) :
-    stagnationPressure p₀ ρ₀ c a x = p₀ - (ρ₀ / 2) * ((c + a * x 0) ^ 2 + (a * x 1) ^ 2) := rfl
+    stagnationPressure p₀ ρ₀ c a x = p₀ - (ρ₀ / 2) * ((c + a * x 0) ^ 2 + (a * x 1) ^ 2) := by rfl
 private lemma partialDeriv_stagnationVel_zero (c a : ℝ) (j : Fin 2) (x : E₂) :
     partialDeriv j (fun y ↦ stagnationVel c a y 0) x = if j = 0 then a else 0 :=
   partialDeriv_comp_coord 0 j (hasDerivAt_linear c a (x 0))
@@ -883,14 +887,14 @@ theorem isSkewSymmetricVOFSolutionOn_stagnation {ρL ρG α₀ : ℝ} (μL μG p
 /-- Planar Poiseuille parabolic channel velocity field `u(x) = (0, κ x_0 (1 - x_0))`. -/
 def poiseuilleVel (κ : ℝ) (x : E₂) : E₂ := WithLp.toLp 2 ![0, κ * x 0 * (1 - x 0)]
 theorem poiseuilleVel_def (κ : ℝ) (x : E₂) :
-    poiseuilleVel κ x = WithLp.toLp 2 ![0, κ * x 0 * (1 - x 0)] := rfl
-@[simp, grind =] theorem poiseuilleVel_zero (κ : ℝ) (x : E₂) : poiseuilleVel κ x 0 = 0 := rfl
+    poiseuilleVel κ x = WithLp.toLp 2 ![0, κ * x 0 * (1 - x 0)] := by rfl
+@[simp, grind =] theorem poiseuilleVel_zero (κ : ℝ) (x : E₂) : poiseuilleVel κ x 0 = 0 := by rfl
 @[simp, grind =] theorem poiseuilleVel_one (κ : ℝ) (x : E₂) :
-    poiseuilleVel κ x 1 = κ * x 0 * (1 - x 0) := rfl
+    poiseuilleVel κ x 1 = κ * x 0 * (1 - x 0) := by rfl
 /-- Linear Poiseuille channel pressure profile `p(x) = -2 μ_0 κ x_1`. -/
 def poiseuillePressure (μ₀ κ : ℝ) (x : E₂) : ℝ := -2 * μ₀ * κ * x 1
 theorem poiseuillePressure_def (μ₀ κ : ℝ) (x : E₂) :
-    poiseuillePressure μ₀ κ x = -2 * μ₀ * κ * x 1 := rfl
+    poiseuillePressure μ₀ κ x = -2 * μ₀ * κ * x 1 := by rfl
 private lemma partialDeriv_poiseuilleVel_one (κ : ℝ) (j : Fin 2) (x : E₂) :
     partialDeriv j (fun y ↦ poiseuilleVel κ y 1) x = if j = 0 then κ * (1 - 2 * x 0) else 0 := by
   have h2 : HasDerivAt (fun r : ℝ ↦ 1 - r) (-1) (x 0) := by
@@ -961,7 +965,7 @@ theorem isSkewSymmetricVOFSolutionOn_poiseuille {ρL ρG α₀ : ℝ} (μL μG �
 
 /-- Spatially varying two-phase stratified liquid volume-fraction profile `(1 + sin(x_1)) / 2`. -/
 noncomputable def stratifiedAlpha (x : E₂) : ℝ := (1 + Real.sin (x 1)) / 2
-theorem stratifiedAlpha_def (x : E₂) : stratifiedAlpha x = (1 + Real.sin (x 1)) / 2 := rfl
+theorem stratifiedAlpha_def (x : E₂) : stratifiedAlpha x = (1 + Real.sin (x 1)) / 2 := by rfl
 /-- `stratifiedAlpha x` lies in `[0, 1]` at every `x ∈ ℝ²`. -/
 theorem stratifiedAlpha_mem_Icc (x : E₂) : stratifiedAlpha x ∈ Icc (0 : ℝ) 1 := by
   rw [stratifiedAlpha_def, mem_Icc]

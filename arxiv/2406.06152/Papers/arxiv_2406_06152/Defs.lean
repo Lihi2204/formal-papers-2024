@@ -14,8 +14,8 @@ public import Mathlib.Analysis.Convex.Hull
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Data.Finset.Max
 public import Mathlib.Data.Int.Interval
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
 /-!
 # Preliminaries and $M^\natural$-Convex Sets (`arXiv:2406.06152`, Sections 2.1 & 2.3)
@@ -407,11 +407,11 @@ lemma hexagonFinset_def (b : HexagonBounds) :
 @[simp] lemma coe_hexagonFinset (b : HexagonBounds) :
     (hexagonFinset b : Set (ℤ × ℤ)) = hexagonSet b := by
   ext x
-  simp
+  rw [Finset.mem_coe, mem_hexagonFinset_iff (b := b), mem_hexagonSet_iff (b := b)]
 
 theorem finite_hexagonSet (b : HexagonBounds) : (hexagonSet b).Finite := by
-  rw [← coe_hexagonFinset]
-  exact Finset.finite_toSet _
+  rw [← coe_hexagonFinset b]
+  exact Finset.finite_toSet (hexagonFinset b)
 
 /-- Every set of the form `hexagonSet b` is $M^\natural$-convex (backward direction of
 Proposition 2.1). -/
@@ -882,11 +882,11 @@ lemma HexagonBounds.typeIndex_def (b : HexagonBounds) :
 
 @[simp] lemma HexagonBounds.lenLH_sub_lenUH (b : HexagonBounds) :
     b.lenLH - b.lenUH = (b.typeIndex : ℝ) := by
-  simp [lenLH, lenUH, typeIndex]
+  simp only [lenLH, lenUH, typeIndex_def b, Int.cast_sub]
 
 @[simp] lemma HexagonBounds.lenLV_sub_lenRV (b : HexagonBounds) :
     b.lenLV - b.lenRV = (b.typeIndex : ℝ) := by
-  simp only [lenLV, lenRV, typeIndex, Int.cast_sub]
+  simp only [lenLV, lenRV, typeIndex_def b, Int.cast_sub]
   ring
 
 /-- The Otsuka–Shioura edge-length difference identity (Section 2.3, line 234):
@@ -922,23 +922,24 @@ def HexagonBounds.IsNonnegType (b : HexagonBounds) : Prop :=
 
 @[simp] lemma HexagonBounds.isPositiveType_iff (b : HexagonBounds) :
     b.IsPositiveType ↔ 0 < b.typeIndex := by
-  simp [IsPositiveType]
+  rw [IsPositiveType, lenLH_sub_lenUH b, Int.cast_pos]
 
 @[simp] lemma HexagonBounds.isNegativeType_iff (b : HexagonBounds) :
     b.IsNegativeType ↔ b.typeIndex < 0 := by
-  simp [IsNegativeType]
+  rw [IsNegativeType, lenLH_sub_lenUH b, Int.cast_lt_zero]
 
 @[simp] lemma HexagonBounds.isZeroType_iff (b : HexagonBounds) :
     b.IsZeroType ↔ b.typeIndex = 0 := by
-  simp [IsZeroType]
+  rw [IsZeroType, lenLH_sub_lenUH b, Int.cast_eq_zero]
 
 @[simp] lemma HexagonBounds.isNonnegType_iff (b : HexagonBounds) :
     b.IsNonnegType ↔ 0 ≤ b.typeIndex := by
-  simp [IsNonnegType]
+  rw [IsNonnegType, lenLH_sub_lenUH b]
+  exact_mod_cast Iff.rfl
 
 lemma HexagonBounds.isNonnegType_iff_positive_or_zero (b : HexagonBounds) :
     b.IsNonnegType ↔ b.IsPositiveType ∨ b.IsZeroType := by
-  simp only [isNonnegType_iff, isPositiveType_iff, isZeroType_iff]
+  simp only [isNonnegType_iff b, isPositiveType_iff b, isZeroType_iff b]
   omega
 
 /-- Edge lengths and type index of a nonempty finite set $S \subseteq \mathbb{Z}^2$ via its tight

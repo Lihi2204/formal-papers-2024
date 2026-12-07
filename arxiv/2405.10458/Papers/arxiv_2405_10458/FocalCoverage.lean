@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jonathan P Williams, Yang Liu, "Decision
-   theory via model-free generalized fiducial inference", arXiv:2405.10458,
-   https://arxiv.org/abs/2405.10458. Original paper copyright (c) 2024 the author(s), licensed
+   theory via model-free generalized fiducial inference", arXiv:2405.10458v1,
+   https://arxiv.org/abs/2405.10458v1. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -15,10 +15,10 @@ public import Papers.arxiv_2405_10458.Nonconformity
 /-!
 # Focal Sets, Prediction-Set Coverage, and Generalized Fiducial Transducers
 
-Formalization of the MFGF random focal sets `\eqref{imprecise_gf}`, discrete uniform auxiliary
-measure `\eqref{eq:focal_pt_prob}`, prediction sets `\Omega_n(k)` with finite-sample `(1 - \alpha)`
-frequentist coverage, and the generalized fiducial transducer contour function
-(`\label{def:gf_transducer}`) in Section 2 of
+Formalization of the MFGF random focal sets (Eq. (2), `manuscript_mfgf_risk.tex:127-129`), discrete
+uniform auxiliary measure (Eq. (3), `manuscript_mfgf_risk.tex:131-133`), prediction sets
+`\Omega_n(k)` with finite-sample `(1 - \alpha)` frequentist coverage, and the generalized fiducial
+transducer contour function (Definition 1, `manuscript_mfgf_risk.tex:146-148`) in Section 2 of
 `manuscript_mfgf_risk.tex`.
 
 ## Main declarations
@@ -28,29 +28,29 @@ frequentist coverage, and the generalized fiducial transducer contour function
 - `mfgfFocalSet`, `mfgfFocalSet_eq_setOf_isMinOn_abs_rank`, `pairwiseDisjoint_mfgfFocalSet`,
   `biUnion_mfgfFocalSet_Icc`, `measurableSet_mfgfFocalSet`,
   `measureReal_mfgfFocalSet_eq_of_isExchangeable`: random focal sets
-  `A_n(v) := {y | mfgfCandidateRank Ψ yObs y = v}` (`\eqref{imprecise_gf}`), argmin
-  characterization, disjoint partition of `𝒴`, measurability, and `1 / (n + 1)` frequentist
-  coverage probability.
+  `A_n(v) := {y | mfgfCandidateRank Ψ yObs y = v}` (Eq. (2), `manuscript_mfgf_risk.tex:127-129`),
+  argmin characterization, disjoint partition of `𝒴`, measurability, and `1 / (n + 1)`
+  frequentist coverage probability.
 - `mfgfPredictionSet`, `mfgfThreshold`, `measureReal_mem_mfgfPredictionSet_eq`,
   `measureReal_mem_mfgfPredictionSet_ge`: prediction sets `\Omega_n(k) := ⋃ v ∈ Icc 1 k, A_n(v)`
   and finite-sample `(1 - \alpha)` frequentist coverage at `k = ⌈(1 - α)(n + 1)⌉`.
 - `mfgfAuxMeasure`, `gfTransducer`, `gfTransducer_eq_of_rank`, `gfTransducer_mem_Icc`,
   `mem_mfgfPredictionSet_iff_gfTransducer`: discrete uniform auxiliary GF distribution `\mu`
-  (`\eqref{eq:focal_pt_prob}`) and the GF transducer contour function
-  `f_n(y) := \mu{v | y ∈ \Omega_n(v)}` (`\label{def:gf_transducer}`), its closed-form rank
-  formula, and its upper-level set characterization of `\Omega_n(k)`.
+  (Eq. (3), `manuscript_mfgf_risk.tex:131-133`) and the GF transducer contour function
+  `f_n(y) := \mu{v | y ∈ \Omega_n(v)}` (Definition 1, `manuscript_mfgf_risk.tex:146-148`), its
+  closed-form rank formula, and its upper-level set characterization of `\Omega_n(k)`.
 
 ## Source correspondence
 
-- `manuscript_mfgf_risk.tex` (arXiv:2405.10458):
-  - `\eqref{imprecise_gf}`, `\eqref{eq:focal_pt_prob}`: `mfgfFocalSet`,
+- `manuscript_mfgf_risk.tex` (arXiv:2405.10458v1):
+  - Eq. (2) (`L127-129`), Eq. (3) (`L131-133`): `mfgfFocalSet`,
     `mfgfFocalSet_eq_setOf_isMinOn_abs_rank`, `mfgfAuxMeasure_real_singleton`.
-  - Section 2 prediction coverage & `\label{def:gf_transducer}`: `mfgfPredictionSet`,
+  - Section 2 prediction coverage & Definition 1 (`L146-148`): `mfgfPredictionSet`,
     `measureReal_mem_mfgfPredictionSet_eq`, `measureReal_mem_mfgfPredictionSet_ge`, `gfTransducer`,
     `gfTransducer_eq_of_rank`, `mem_mfgfPredictionSet_iff_gfTransducer`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2405_10458
 
@@ -61,7 +61,7 @@ section FocalSetsAndCoverage
 
 /-- Append a candidate future value `y : 𝒴` at the final coordinate `Fin.last n` of an
 observed sample `yObs : Fin n → 𝒴`. -/
-def mfgfAugment {n : ℕ} {𝒴 : Type*} (yObs : Fin n → 𝒴) (y : 𝒴) : Fin (n + 1) → 𝒴 :=
+@[expose] def mfgfAugment {n : ℕ} {𝒴 : Type*} (yObs : Fin n → 𝒴) (y : 𝒴) : Fin (n + 1) → 𝒴 :=
   Fin.snoc yObs y
 
 /-- Definitional unfolding of `mfgfAugment`. -/
@@ -99,7 +99,7 @@ lemma init_mfgfAugment {n : ℕ} {𝒴 : Type*} (yObs : Fin n → 𝒴) (y : �
 
 /-- Rank of a candidate `y : 𝒴` relative to observed data `yObs : Fin n → 𝒴` and nonconformity
 measure `Ψ`, i.e. `rank[t_{n+1}(y)]`. -/
-noncomputable def mfgfCandidateRank {n : ℕ} {𝒴 : Type*} (Ψ : (Fin n → 𝒴) → 𝒴 → ℝ)
+@[expose] noncomputable def mfgfCandidateRank {n : ℕ} {𝒴 : Type*} (Ψ : (Fin n → 𝒴) → 𝒴 → ℝ)
     (yObs : Fin n → 𝒴) (y : 𝒴) : ℕ :=
   mfgfRank (leaveOneOutScore Ψ (mfgfAugment yObs y)) (Fin.last n)
 
@@ -124,9 +124,9 @@ lemma mfgfCandidateRank_init_last {n : ℕ} {𝒴 : Type*} (Ψ : (Fin n → 𝒴
       mfgfRank (leaveOneOutScore Ψ z) (Fin.last n) := by
   rw [mfgfCandidateRank_def, mfgfAugment_def, Fin.snoc_init_self]
 
-/-- **Random focal sets (`\eqref{imprecise_gf}`).** For `v : ℕ`,
+/-- **Random focal sets (Eq. (2), `manuscript_mfgf_risk.tex:127-129`).** For `v : ℕ`,
 `A_n(v) := {y : 𝒴 | rank[t_{n+1}(y)] = v}`. -/
-def mfgfFocalSet {n : ℕ} {𝒴 : Type*} (Ψ : (Fin n → 𝒴) → 𝒴 → ℝ) (yObs : Fin n → 𝒴)
+@[expose] def mfgfFocalSet {n : ℕ} {𝒴 : Type*} (Ψ : (Fin n → 𝒴) → 𝒴 → ℝ) (yObs : Fin n → 𝒴)
     (v : ℕ) : Set 𝒴 :=
   {y : 𝒴 | mfgfCandidateRank Ψ yObs y = v}
 
@@ -141,8 +141,8 @@ lemma mem_mfgfFocalSet_iff {n : ℕ} {𝒴 : Type*} {Ψ : (Fin n → 𝒴) → �
     {yObs : Fin n → 𝒴} {v : ℕ} {y : 𝒴} :
     y ∈ mfgfFocalSet Ψ yObs v ↔ mfgfCandidateRank Ψ yObs y = v := Iff.rfl
 
-/-- Argmin characterization of `mfgfFocalSet` (`\eqref{imprecise_gf}`): whenever `v` is attained by
-some `y₀ ∈ 𝒴`, `A_n(v)` coincides with the set of minimizers of
+/-- Argmin characterization of `mfgfFocalSet` (Eq. (2), `manuscript_mfgf_risk.tex:127-129`):
+whenever `v` is attained by some `y₀ ∈ 𝒴`, `A_n(v)` coincides with the set of minimizers of
 `y ↦ |(mfgfCandidateRank Ψ yObs y : ℤ) - v|`. -/
 theorem mfgfFocalSet_eq_setOf_isMinOn_abs_rank {n : ℕ} {𝒴 : Type*}
     (Ψ : (Fin n → 𝒴) → 𝒴 → ℝ) (yObs : Fin n → 𝒴) {v : ℕ}
@@ -217,7 +217,7 @@ theorem measureReal_mfgfFocalSet_eq_of_isExchangeable {n : ℕ} {𝒴 : Type*} [
 
 /-- Prediction set `\Omega_n(k) := ⋃_{1 ≤ v ≤ k} A_n(v)` formed by taking the union of the
 first `k` focal sets. -/
-def mfgfPredictionSet {n : ℕ} {𝒴 : Type*} (Ψ : (Fin n → 𝒴) → 𝒴 → ℝ)
+@[expose] def mfgfPredictionSet {n : ℕ} {𝒴 : Type*} (Ψ : (Fin n → 𝒴) → 𝒴 → ℝ)
     (yObs : Fin n → 𝒴) (k : ℕ) : Set 𝒴 :=
   ⋃ v ∈ Finset.Icc 1 k, mfgfFocalSet Ψ yObs v
 
@@ -254,7 +254,7 @@ lemma mfgfPredictionSet_mono {n : ℕ} {𝒴 : Type*} (Ψ : (Fin n → 𝒴) →
   mem_mfgfPredictionSet_iff.mpr ((mem_mfgfPredictionSet_iff.mp hy).trans hk)
 
 /-- Smallest integer `k` satisfying `k ≥ (1 - α)(n + 1)` for `α ≥ 0`. -/
-noncomputable def mfgfThreshold (n : ℕ) (α : ℝ) : ℕ :=
+@[expose] noncomputable def mfgfThreshold (n : ℕ) (α : ℝ) : ℕ :=
   Nat.ceil ((1 - α) * ((n : ℝ) + 1))
 
 /-- Definitional unfolding of `mfgfThreshold`. -/
@@ -336,7 +336,7 @@ section GFDistributionAndTransducer
 
 /-- Discrete uniform auxiliary measure on `Fin (n + 1)` (modeling `V^* ~ Uniform{1, ..., n + 1}`
 by `Fin (n + 1)` shifted by `+ 1`, so `v.val + 1 ∈ {1, ..., n + 1}`). -/
-noncomputable def mfgfAuxMeasure (n : ℕ) : Measure (Fin (n + 1)) :=
+@[expose] noncomputable def mfgfAuxMeasure (n : ℕ) : Measure (Fin (n + 1)) :=
   (((n : ℝ≥0∞) + 1)⁻¹) • Measure.count
 
 /-- Definitional unfolding of `mfgfAuxMeasure`. -/
@@ -374,10 +374,10 @@ lemma mfgfAuxMeasure_real_eq_card_div (n : ℕ) (S : Finset (Fin (n + 1))) :
   simp only [mfgfAuxMeasure_real_singleton, Finset.sum_const, nsmul_eq_mul]
   ring
 
-/-- **GF transducer contour function (`\label{def:gf_transducer}`).**
+/-- **GF transducer contour function (Definition 1, `manuscript_mfgf_risk.tex:146-148`).**
 `f_n(y) := \mu{\Omega_n(V^\star) \ni y}`, where `V^\star` ranges uniformly over `{1, ..., n + 1}`
 (parameterized as `v.val + 1` for `v : Fin (n + 1)`). -/
-noncomputable def gfTransducer {n : ℕ} {𝒴 : Type*} (Ψ : (Fin n → 𝒴) → 𝒴 → ℝ)
+@[expose] noncomputable def gfTransducer {n : ℕ} {𝒴 : Type*} (Ψ : (Fin n → 𝒴) → 𝒴 → ℝ)
     (yObs : Fin n → 𝒴) (y : 𝒴) : ℝ :=
   (mfgfAuxMeasure n).real {v : Fin (n + 1) | y ∈ mfgfPredictionSet Ψ yObs (v.val + 1)}
 

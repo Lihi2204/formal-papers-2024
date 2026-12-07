@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Bilal Ahmad Rather,
 "A note on the eigenvalues of zero divisor graphs associated with commutative rings",
-arXiv:2401.02554 (v1), https://arxiv.org/abs/2401.02554.
+arXiv:2401.02554 (v2), https://arxiv.org/abs/2401.02554.
 Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -21,7 +21,7 @@ This module formalizes under standard Lean axioms the truncated polynomial quoti
 `ModXPowFour p := (ZMod p)[X] ⧸ Ideal.span {X ^ 4}` and the structural combinatorics of its
 Anderson–Livingston zero-divisor graph `SimpleGraph.zeroDivisorGraph (ModXPowFour p)` for prime `p`,
 following Section 2 of Bilal Ahmad Rather, *"A note on the eigenvalues of zero divisor graphs
-associated with commutative rings"*, arXiv:2401.02554v1:
+associated with commutative rings"*, arXiv:2401.02554v2:
 
 1. **Coordinate linear equivalence and finite quotient arithmetic**: the `(ZMod p)`-linear
    equivalence `modXPowFourEquiv` identifying `(ZMod p)[X] ⧸ ⟨X ^ 4⟩` with `Fin 4 → ZMod p`,
@@ -67,7 +67,7 @@ All declarations in this module live in `namespace Papers.arxiv_2401_02554`:
 ## Source correspondence
 
 `Note_on_Adjacency_spectra_of_zero_divisor_graphs_April_2023.tex`
-(arXiv:2401.02554v1):
+(arXiv:2401.02554v2):
 * `\label{section 2}` (lines 75–99 & 548): `ModXPowFour`, `modXPowFourEquiv`,
   `mem_nonZeroZeroDivisors_modXPowFour_iff`, `card_nonZeroZeroDivisors_modXPowFour`,
   `zeroDivisorPartA`, `zeroDivisorPartB`, `zeroDivisorPartC`, `card_zeroDivisorPartA`,
@@ -86,7 +86,7 @@ All declarations in this module live in `namespace Papers.arxiv_2401_02554`:
 
 ## Formalization Notes
 
-* Display-set notation in Section 2 (arXiv:2401.02554v1, lines 81–82): the displayed set-builder
+* Display-set notation in Section 2 (arXiv:2401.02554v2, lines 81–82): the displayed set-builder
   expressions write `B = {lx^3 + lx^2 | ...}` and constrain `m` rather than `k` in `C`, whereas
   the counts `|B| = p(p - 1)` and `|C| = p(p^2 - p)` (line 84), product checks (lines 86–98), and
   `p = 3` list (lines 103–108) use independent coefficients with nonzero `x^2` coefficient in `B`

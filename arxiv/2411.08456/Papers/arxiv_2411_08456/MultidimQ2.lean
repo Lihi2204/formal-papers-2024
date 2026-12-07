@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jean-François Marckert, Ludovic Morin, "The
-   Sylvester question in $\mathbb{R}^d$: convex sets with a flat floor", arXiv:2411.08456 (v1),
+   Sylvester question in $\mathbb{R}^d$: convex sets with a flat floor", arXiv:2411.08456 (v2),
    https://arxiv.org/abs/2411.08456. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -19,7 +19,7 @@ public import Mathlib.Topology.Order.IntermediateValue
 # Multidimensional Optimization of `Q_K(2)` (Theorems 1.5 and 1.7)
 
 This module completes the formalization of Sections 1 and 2 of Marckert and Morin,
-*The Sylvester question in $\mathbb{R}^d$: convex sets with a flat floor* (`arXiv:2411.08456v1`):
+*The Sylvester question in $\mathbb{R}^d$: convex sets with a flat floor* (`arXiv:2411.08456v2`):
 
 - Brunn–Minkowski concavity of `s ↦ (layerVol hd K s) ^ (1 / (d - 1))` on `[0, maxHeight hd K]`
   and exact `layerVol` / `belowVol` formulas for unit mountains (`lemma_zgthehgzfed`).

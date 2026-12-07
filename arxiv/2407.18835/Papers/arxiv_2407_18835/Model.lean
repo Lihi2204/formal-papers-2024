@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Max Welz, Patrick Mair, Andreas Alfons,
-   "Robust Estimation of Polychoric Correlation", arXiv:2407.18835 (v1),
+   "Robust Estimation of Polychoric Correlation", arXiv:2407.18835 (v5),
    https://arxiv.org/abs/2407.18835, DOI: https://doi.org/10.1017/psy.2025.10066. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -34,7 +34,7 @@ misspecification (`latentDistCorr`), and population Fisher consistency.
 
 ## Source correspondence
 
-Formalizes `robpolycor.tex` (`arXiv:2407.18835v1`) under standard
+Formalizes `robpolycor.tex` (`arXiv:2407.18835v5`) under standard
 Lean axioms: Section 3.1 (`\label{sec:polycor}`, `(eq:polycormodel)` lines 254–275,
 `(eq:latentnormality)` lines 278–300, `(eq:pxy)` lines 301–315, line 316 / Footnote 1),
 Section 3.2 (`(eq:MLE)` lines 329–336, `(eq:BTheta)` lines 339–345, `(eq:twostep)` lines 349–353),

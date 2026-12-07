@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eduard Emelyanov, Nazife Erkursun-Ozcan,
    Svetlana Gorokhova, "Collective order boundedness of sets of operators between ordered vector
-   spaces", arXiv:2410.17030 (v1), https://arxiv.org/abs/2410.17030v1. Original paper copyright
+   spaces", arXiv:2410.17030 (v4), https://arxiv.org/abs/2410.17030v4. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Topology.Algebra.Module.Basic
 This module formalizes the foundational notions of order convergence, relative uniform
 (`ru`-)convergence, collective order and `ru`-convergence to zero, Archimedean ordered real
 vector spaces, and collectively qualified sets of linear operators between ordered vector spaces
-and ordered normed spaces from `arXiv:2410.17030v1`. All results are proved under standard Lean
+and ordered normed spaces from `arXiv:2410.17030v4`. All results are proved under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
@@ -54,12 +54,12 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source correspondence
 
-- `Section 1` (`arXiv:2410.17030v1`, lines 76–120): `IsDownwardNetToZero`, `OrderConverges`,
+- `Section 1` (`arXiv:2410.17030v4`, lines 76–120): `IsDownwardNetToZero`, `OrderConverges`,
   `RuConverges`, `CollOrderConvergesZero`, `CollRuConvergesZero`,
   `orderConverges_iff_collOrderConvergesZero_punit`, `ruConverges_iff_collRuConvergesZero_punit`,
   `CollOrderConvergesZero.eventually_mem_sub_cone`, `CollRuConvergesZero.eventually_mem_sub_cone`,
   `IsArchimedeanOrderedSpace`.
-- `Definition 1.1` (`arXiv:2410.17030v1`, lines 121–151): `IsCollOrderBounded`,
+- `Definition 1.1` (`arXiv:2410.17030v4`, lines 121–151): `IsCollOrderBounded`,
   `IsCollOrderContinuous`, `IsCollRuContinuous`, `IsCollAlmostOrderBounded`,
   `IsCollOrderToNormBounded`.
 

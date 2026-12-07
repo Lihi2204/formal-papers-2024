@@ -31,18 +31,19 @@ import TauCeti.Topology.Algebra.ContinuousMonoidHom.QuotientKerEquiv
 /-!
 # Theorem 1.1, Open FC-Centre Reduction, and Commutator Probability
 
-Completes the formalization of Garge and Sharma (`arXiv:2410.12282`):
+Completes the formalization of Garge and Sharma (`arXiv:2410.12282v1`):
 1. **Theorem 1.1** (`frobenius_formula_connected_compact_lie`,
-   `exists_frobenius_formula_connected_compact_lie`): for any connected compact finite-dimensional
-   real Lie group `G` of dimension `d` and rank `r`, the normalized Frobenius character sum over
-   `irrepTorusBall hT e n` converges to `commutatorProb G g`, verified in both abelian (`Circle`)
-   and nonabelian (`SU(2)`) concrete witnesses
-   (`exists_frobenius_formula_connected_compact_lie_circle`, `frobenius_formula_su2`).
+   `frobenius_formula_connected_compact_lie_l1`, `exists_frobenius_formula_connected_compact_lie`,
+   `exists_frobenius_formula_connected_compact_lie_l1`): for any connected compact
+   finite-dimensional real Lie group `G` of dimension `d` and rank `r`, the normalized Frobenius
+   character sum over `irrepTorusBall hT e n` (`ℓ^∞`) and `irrepTorusL1Ball hT e n` (`ℓ¹`)
+   converges to `commutatorProb G g`, verified in both abelian (`Circle`) and nonabelian (`SU(2)`)
+   concrete witnesses (`exists_frobenius_formula_connected_compact_lie_circle`,
+   `exists_frobenius_formula_connected_compact_lie_l1_circle`, `frobenius_formula_su2`).
 2. **Section 5 off-FC vanishing and open subgroups** (`commutatorProb_eq_zero_of_not_mem_fcCenter`,
    `finiteIndex_of_isOpen`, `haarProb_subgroup_eq_inv_index_of_isOpen`).
-3. **Section 5 Lemma 5.1 (`\label{LOFC1}`) repaired + counterexamples**
-   (`commutatorSlice_eq_smul_centralizer`, `haarProb_commutatorSlice_eq_of_nonempty`,
-   `haarProb_commutatorSlice_le`,
+3. **Section 5 Lemma 5.1 repaired + counterexamples** (`commutatorSlice_eq_smul_centralizer`,
+   `haarProb_commutatorSlice_eq_of_nonempty`, `haarProb_commutatorSlice_le`,
    `exists_mem_fcCenter_commutatorSlice_measure_lt_centralizer_perm_three`,
    `exists_mem_fcCenter_commutatorSlice_measure_lt_centralizer_circle_prod_perm_three`).
 4. **Section 5 Theorem 5.2 and Hofmann–Russo criterion** (`commutatorProb_eq_inter_fcCenter`,
@@ -50,42 +51,48 @@ Completes the formalization of Garge and Sharma (`arXiv:2410.12282`):
    `isOpen_fcCenter_of_pos_commutingProb`, `pos_commutingProb_of_isOpen_fcCenter`,
    `pos_commutingProb_iff_isOpen_fcCenter`, `exists_open_fcCenter_frobenius_formula`).
 5. **Section 6 Theorem 6.1** (`commutatorProb_connected_compact_lie_eq`,
-   `commutingProb_connected_compact_lie_eq`).
+   `commutingProb_connected_compact_lie_eq`, `commutatorProb_connected_compact_lie_eq_l1`,
+   `commutingProb_connected_compact_lie_eq_l1`).
 6. **Section 4 proof counterexample** (`exists_fc_structure_irrepBall_card_ne_mul`): explicit
    non-split central extension `(CompactTorus 1 × QuaternionGroup 2) ⧸ N₀` showing
    `|Irr(H)_0| ≠ |N| * |Irr(G)_0|`.
 
 ## Main declarations
 
-* `Papers.«arxiv-2410.12282».frobenius_formula_connected_compact_lie`,
-  `Papers.«arxiv-2410.12282».exists_frobenius_formula_connected_compact_lie`,
-  `Papers.«arxiv-2410.12282».frobenius_formula_su2`.
-* `Papers.«arxiv-2410.12282».commutatorProb_eq_zero_of_not_mem_fcCenter`.
-* `Papers.«arxiv-2410.12282».commutatorSlice_eq_smul_centralizer`,
-  `Papers.«arxiv-2410.12282».haarProb_commutatorSlice_eq_of_nonempty`,
-  `Papers.«arxiv-2410.12282».haarProb_commutatorSlice_le`.
-* `Papers.«arxiv-2410.12282».commutatorProb_eq_inter_fcCenter`,
-  `Papers.«arxiv-2410.12282».commutatorProb_eq_commutatorProb_fcCenter_div_index_sq`,
-  `Papers.«arxiv-2410.12282».pos_commutingProb_iff_isOpen_fcCenter`.
-* `Papers.«arxiv-2410.12282».commutatorProb_connected_compact_lie_eq`.
-* `Papers.«arxiv-2410.12282».exists_fc_structure_irrepBall_card_ne_mul`.
+* `Papers.arxiv_2410_12282.frobenius_formula_connected_compact_lie`,
+  `Papers.arxiv_2410_12282.frobenius_formula_connected_compact_lie_l1`,
+  `Papers.arxiv_2410_12282.exists_frobenius_formula_connected_compact_lie`,
+  `Papers.arxiv_2410_12282.exists_frobenius_formula_connected_compact_lie_l1`,
+  `Papers.arxiv_2410_12282.frobenius_formula_su2`.
+* `Papers.arxiv_2410_12282.commutatorProb_eq_zero_of_not_mem_fcCenter`.
+* `Papers.arxiv_2410_12282.commutatorSlice_eq_smul_centralizer`,
+  `Papers.arxiv_2410_12282.haarProb_commutatorSlice_eq_of_nonempty`,
+  `Papers.arxiv_2410_12282.haarProb_commutatorSlice_le`.
+* `Papers.arxiv_2410_12282.commutatorProb_eq_inter_fcCenter`,
+  `Papers.arxiv_2410_12282.commutatorProb_eq_commutatorProb_fcCenter_div_index_sq`,
+  `Papers.arxiv_2410_12282.pos_commutingProb_iff_isOpen_fcCenter`.
+* `Papers.arxiv_2410_12282.commutatorProb_connected_compact_lie_eq`,
+  `Papers.arxiv_2410_12282.commutatorProb_connected_compact_lie_eq_l1`.
+* `Papers.arxiv_2410_12282.exists_fc_structure_irrepBall_card_ne_mul`.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2410.12282`):
+* `main.tex` (`arXiv:2410.12282v1`):
   * Section 1, Theorem 1.1 (`lines 108–114`) and Section 3 (`lines 339–361`):
-    `frobenius_formula_connected_compact_lie`, `exists_frobenius_formula_connected_compact_lie`,
-    `exists_frobenius_formula_connected_compact_lie_circle`, `frobenius_formula_su2`.
+    `frobenius_formula_connected_compact_lie`, `frobenius_formula_connected_compact_lie_l1`,
+    `exists_frobenius_formula_connected_compact_lie`,
+    `exists_frobenius_formula_connected_compact_lie_l1`, `frobenius_formula_su2`.
   * Section 4, Theorem 1.2 proof (`lines 463–464`): `exists_fc_structure_irrepBall_card_ne_mul`.
   * Section 5 (`lines 473–478`): `finiteIndex_of_isOpen`, `pos_commutingProb_iff_isOpen_fcCenter`,
     `pos_commutingProb_iff_isOpen_fcCenter_lie`, `commutatorProb_eq_zero_of_not_mem_fcCenter`.
-  * Section 5, Lemma 5.1 (`lines 484–500`, `\label{LOFC1}`): `commutatorSlice_eq_smul_centralizer`,
+  * Section 5, Lemma 5.1 (`lines 484–500`): `commutatorSlice_eq_smul_centralizer`,
     `haarProb_commutatorSlice_eq_of_nonempty`, `haarProb_commutatorSlice_le`.
   * Section 5, Theorem 5.2 (`lines 507–527`): `commutatorProb_eq_inter_fcCenter`,
     `commutatorProb_eq_commutatorProb_fcCenter_div_index_sq`,
     `exists_open_fcCenter_frobenius_formula`.
   * Section 6, Theorem 6.1 (`lines 568–574`): `commutatorProb_connected_compact_lie_eq`,
-    `commutingProb_connected_compact_lie_eq`.
+    `commutingProb_connected_compact_lie_eq`, `commutatorProb_connected_compact_lie_eq_l1`,
+    `commutingProb_connected_compact_lie_eq_l1`.
 
 -/
 
@@ -216,6 +223,124 @@ theorem exists_frobenius_formula_connected_compact_lie_circle :
           atTop (𝓝 (commutatorProb Circle g : ℂ)) :=
   exists_frobenius_formula_connected_compact_lie isFiniteDimRealLieGroup_circle
 
+/-- **Theorem 1.1 (`arXiv:2410.12282`, Sections 1 and 3) for `ℓ¹` weight-sum balls:** for a
+connected compact finite-dimensional smooth real Lie group `G` of dimension `d`, maximal torus
+`T ≤ G`, and torus coordinates `e : T ≃ₜ* CompactTorus r`, the normalized Frobenius character sum
+over `irrepTorusL1Ball hT e n` converges to `commutatorProb G g` for every `g : G`. -/
+theorem frobenius_formula_connected_compact_lie_l1 {d : ℕ} {G : Type*} [Group G]
+    [TopologicalSpace G] [IsTopologicalGroup G] [ChartedSpace (EuclideanSpace ℝ (Fin d)) G]
+    [CompactSpace G] [ConnectedSpace G] [LieGroup (𝓡 d) ∞ G] [MeasurableSpace G] [BorelSpace G]
+    {T : Subgroup G} {r : ℕ} (hT : TauCeti.Lie.IsMaximalTorus T)
+    (e : T ≃ₜ* CompactTorus r) (g : G) :
+    Tendsto (fun n ↦
+      (1 / ((irrepTorusL1Ball (d := d) hT e n).card : ℂ) ^ (d - r + 1)) *
+        frobeniusCharSum (irrepTorusL1Ball (d := d) hT e n) g)
+      atTop (𝓝 (commutatorProb G g : ℂ)) := by
+  by_cases hnonab : Subgroup.center G ≠ ⊤
+  · have hlie : IsFiniteDimRealLieGroup G :=
+      ⟨(𝓡 d).t2Space_of_lieGroup ∞, d, ‹_›, show HasSmoothRealLieStructure d G ‹_› from ‹_›⟩
+    rw [commutatorProb_eq_zero_of_nonabelian_lie hlie hnonab g, Complex.ofReal_zero]
+    exact tendsto_frobeniusCharSum_connected_nonabelian_lie_l1 hnonab hT e g
+  · rw [not_ne_iff] at hnonab
+    have hcomm : ∀ x y : G, x * y = y * x := fun x y ↦
+      Subgroup.mem_center_iff.mp (hnonab ▸ Subgroup.mem_top y) x
+    have _ : IsMulCommutative G := ⟨⟨hcomm⟩⟩
+    have hT_top : T = ⊤ := hT.eq_of_le TauCeti.Lie.isTorus_top le_top
+    let eG : G ≃ₜ* CompactTorus r :=
+      { toFun := fun x ↦ e ⟨x, hT_top ▸ Subgroup.mem_top x⟩
+        invFun := fun s ↦ (e.symm s : G)
+        left_inv := fun x ↦ congrArg Subtype.val (e.left_inv ⟨x, hT_top ▸ Subgroup.mem_top x⟩)
+        right_inv := fun s ↦ (congrArg e (Subtype.ext rfl)).trans (e.apply_symm_apply s)
+        map_mul' := fun x y ↦ map_mul e ⟨x, hT_top ▸ Subgroup.mem_top x⟩
+          ⟨y, hT_top ▸ Subgroup.mem_top y⟩
+        continuous_toFun := e.continuous.comp (continuous_id.subtype_mk _)
+        continuous_invFun := continuous_subtype_val.comp e.symm.continuous }
+    have he : ∀ t : T, e t = eG (t : G) := fun _ ↦ rfl
+    have _ : T2Space G := (𝓡 d).t2Space_of_lieGroup ∞
+    have hint := ContMDiffMul.isInteriorPoint (I := 𝓡 d) (n := ∞) (by simp) (1 : G)
+    let _ : FiniteDimensional ℝ (LeftInvariantDerivation (𝓡 d) G) :=
+      finiteDimensional_leftInvariantDerivation hint
+    have hr_eq : r = d := by
+      rw [eq_finrank_of_continuousMulEquiv_compactTorus (d := d) hT.isTorus e, hT_top,
+        TauCeti.Lie.lieSubalgebraOfSubgroup_top]
+      change Module.finrank ℝ (⊤ : Submodule ℝ (LeftInvariantDerivation (𝓡 d) G)) = d
+      rw [finrank_top]
+      simpa only [finrank_euclideanSpace_fin] using
+        finrank_leftInvariantDerivation_eq_modelVectorSpace (I := 𝓡 d) (G := G) hint
+    have hrew : (fun n : ℕ ↦
+        (1 / ((irrepTorusL1Ball (d := d) hT e n).card : ℂ) ^ (d - r + 1)) *
+          frobeniusCharSum (irrepTorusL1Ball (d := d) hT e n) g) =
+        fun n ↦ (1 / ((torusIrrepL1Ball r n).card : ℂ)) *
+          frobeniusCharSum (torusIrrepL1Ball r n) (eG g) := by
+      ext n
+      rw [irrepTorusL1Ball_eq_torusIrrepL1BallOn_of_top (d := d) hT e he n,
+        card_torusIrrepL1BallOn, frobeniusCharSum_torusIrrepL1BallOn]
+      have h1 : d - r + 1 = 1 := by omega
+      rw [h1, pow_one]
+    rw [hrew]
+    by_cases hg1 : g = 1
+    · subst hg1
+      have huniv : commutatorFiber G 1 = Set.univ := by
+        ext ⟨x, y⟩
+        simp only [mem_commutatorFiber_iff, Set.mem_univ, iff_true,
+          commutatorElement_eq_one_iff_mul_comm]
+        exact hcomm x y
+      rw [commutatorProb_def, huniv, probReal_univ, Complex.ofReal_one, map_one]
+      exact tendsto_frobeniusCharSum_compactTorus_one_l1 r
+    · have hempty : commutatorFiber G g = ∅ := by
+        ext ⟨x, y⟩
+        simp only [mem_commutatorFiber_iff, Set.mem_empty_iff_false, iff_false]
+        rw [commutatorElement_eq_one_iff_mul_comm.mpr (hcomm x y)]
+        exact Ne.symm hg1
+      rw [commutatorProb_def, hempty, measureReal_empty, Complex.ofReal_zero]
+      exact tendsto_frobeniusCharSum_compactTorus_ne_one_l1 r
+        (fun h ↦ hg1 (eG.injective (h.trans (map_one eG).symm)))
+
+/-- Existential formulation of **Theorem 1.1** for `ℓ¹` weight-sum balls on an intrinsic connected
+compact `IsFiniteDimRealLieGroup`. -/
+theorem exists_frobenius_formula_connected_compact_lie_l1 {G : Type*} [Group G]
+    [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [ConnectedSpace G]
+    [MeasurableSpace G] [BorelSpace G] (hlie : IsFiniteDimRealLieGroup G) :
+    ∃ (d : ℕ) (cs : ChartedSpace (EuclideanSpace ℝ (Fin d)) G)
+      (hL : HasSmoothRealLieStructure d G cs)
+      (T : Subgroup G) (r : ℕ) (hT : TauCeti.Lie.IsMaximalTorus T)
+      (e : T ≃ₜ* CompactTorus r),
+      let _ := cs
+      let _ : LieGroup (𝓡 d) ∞ G := hL
+      ∀ g : G,
+        Tendsto (fun n ↦
+          (1 / ((irrepTorusL1Ball (d := d) hT e n).card : ℂ) ^ (d - r + 1)) *
+            frobeniusCharSum (irrepTorusL1Ball (d := d) hT e n) g)
+          atTop (𝓝 (commutatorProb G g : ℂ)) := by
+  obtain ⟨ht2, d, cs, hL⟩ := hlie
+  let _ := cs
+  have _ := ht2
+  have _ : LieGroup (𝓡 d) ∞ G := hL
+  obtain ⟨T, hT⟩ := TauCeti.Lie.exists_isMaximalTorus (I := 𝓡 d) (G := G)
+  obtain ⟨e₀⟩ := hT.isTorus.nonempty_continuousMulEquiv_pi_circle (I := 𝓡 d)
+  let _ : FiniteDimensional ℝ (LeftInvariantDerivation (𝓡 d) G) :=
+    finiteDimensional_leftInvariantDerivation
+      (ContMDiffMul.isInteriorPoint (I := 𝓡 d) (n := ∞) (by simp) (1 : G))
+  let r := Module.finrank ℝ (TauCeti.Lie.lieSubalgebraOfSubgroup (I := 𝓡 d) T)
+  let e : T ≃ₜ* CompactTorus r := e₀.trans (piCircleEquivCompactTorus r)
+  exact ⟨d, cs, hL, T, r, hT, e, fun g ↦
+    frobenius_formula_connected_compact_lie_l1 hT e g⟩
+
+/-- Intended-domain abelian witness: `Circle` satisfies the `ℓ¹` Theorem 1.1. -/
+theorem exists_frobenius_formula_connected_compact_lie_l1_circle :
+    ∃ (d : ℕ) (cs : ChartedSpace (EuclideanSpace ℝ (Fin d)) Circle)
+      (hL : HasSmoothRealLieStructure d Circle cs)
+      (T : Subgroup Circle) (r : ℕ) (hT : TauCeti.Lie.IsMaximalTorus T)
+      (e : T ≃ₜ* CompactTorus r),
+      let _ := cs
+      let _ : LieGroup (𝓡 d) ∞ Circle := hL
+      ∀ g : Circle,
+        Tendsto (fun n ↦
+          (1 / ((irrepTorusL1Ball (d := d) hT e n).card : ℂ) ^ (d - r + 1)) *
+            frobeniusCharSum (irrepTorusL1Ball (d := d) hT e n) g)
+          atTop (𝓝 (commutatorProb Circle g : ℂ)) :=
+  exists_frobenius_formula_connected_compact_lie_l1 isFiniteDimRealLieGroup_circle
+
 /-- Nonabelian concrete specialization of Theorem 1.1 (`arXiv:2410.12282`, Section 3, lines
 283–285) on `SU(2)` (`d = 3`, `r = 1`, exponent `3`). -/
 theorem frobenius_formula_su2 (g : SU2) :
@@ -334,7 +459,7 @@ end OffFCVanishingAndOpenSubgroups
 
 section Lemma51Repaired
 
-/-- **Section 5, Lemma 5.1 repaired (`arXiv:2410.12282`, `\label{LOFC1}`, lines 484–500):**
+/-- **Section 5, Lemma 5.1 repaired (`arXiv:2410.12282`, lines 484–500):**
 whenever the commutator slice `commutatorSlice G g x = {y | ⁅x, y⁆ = g}` is inhabited by `y₀`, it
 equals the left coset `y₀ • Z_G(x)`. -/
 theorem commutatorSlice_eq_smul_centralizer {G : Type*} [Group G] {g x y₀ : G}
@@ -930,6 +1055,39 @@ theorem commutingProb_connected_compact_lie_eq {d : ℕ} {G : Type*} [Group G] [
           frobeniusCharSum (irrepTorusBall (d := d) hT e n) 1)
         atTop (𝓝 (commutingProb G : ℂ)) := by
   simpa only [commutingProb_def] using commutatorProb_connected_compact_lie_eq hT e 1
+
+/-- **Theorem 6.1 (`arXiv:2410.12282`, Section 6, lines 568–574) for `ℓ¹` weight-sum balls:**
+for a connected compact finite-dimensional smooth real Lie group `G` of dimension `d`, maximal
+torus `T ≤ G`, and `e : T ≃ₜ* CompactTorus r`, the commutator probability `Pr_G(g)` equals the
+product Haar measure of `α⁻¹(g)` and the normalized Frobenius character limit over
+`irrepTorusL1Ball hT e n`. -/
+theorem commutatorProb_connected_compact_lie_eq_l1 {d : ℕ} {G : Type*} [Group G]
+    [TopologicalSpace G] [IsTopologicalGroup G] [ChartedSpace (EuclideanSpace ℝ (Fin d)) G]
+    [CompactSpace G] [ConnectedSpace G] [LieGroup (𝓡 d) ∞ G] [MeasurableSpace G] [BorelSpace G]
+    {T : Subgroup G} {r : ℕ} (hT : TauCeti.Lie.IsMaximalTorus T)
+    (e : T ≃ₜ* CompactTorus r) (g : G) :
+    (commutatorProb G g : ℂ) =
+        (((haarProb G).prod (haarProb G)).real (commutatorFiber G g) : ℂ) ∧
+      Tendsto (fun n ↦
+        (1 / ((irrepTorusL1Ball (d := d) hT e n).card : ℂ) ^ (d - r + 1)) *
+          frobeniusCharSum (irrepTorusL1Ball (d := d) hT e n) g)
+        atTop (𝓝 (commutatorProb G g : ℂ)) :=
+  ⟨congrArg Complex.ofReal (commutatorProb_def G g),
+    frobenius_formula_connected_compact_lie_l1 hT e g⟩
+
+/-- Specialization of the `ℓ¹` **Theorem 6.1** to commuting probability (`g = 1`). -/
+theorem commutingProb_connected_compact_lie_eq_l1 {d : ℕ} {G : Type*} [Group G]
+    [TopologicalSpace G] [IsTopologicalGroup G] [ChartedSpace (EuclideanSpace ℝ (Fin d)) G]
+    [CompactSpace G] [ConnectedSpace G] [LieGroup (𝓡 d) ∞ G] [MeasurableSpace G] [BorelSpace G]
+    {T : Subgroup G} {r : ℕ} (hT : TauCeti.Lie.IsMaximalTorus T)
+    (e : T ≃ₜ* CompactTorus r) :
+    (commutingProb G : ℂ) =
+        (((haarProb G).prod (haarProb G)).real (commutatorFiber G 1) : ℂ) ∧
+      Tendsto (fun n ↦
+        (1 / ((irrepTorusL1Ball (d := d) hT e n).card : ℂ) ^ (d - r + 1)) *
+          frobeniusCharSum (irrepTorusL1Ball (d := d) hT e n) 1)
+        atTop (𝓝 (commutingProb G : ℂ)) := by
+  simpa only [commutingProb_def] using commutatorProb_connected_compact_lie_eq_l1 hT e 1
 
 end Theorem61
 

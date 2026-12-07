@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benedetta Bertoli, Benjamin D. Goddard,
    Grigorios A. Pavliotis, "Stability of stationary states for mean field models with
-   multichromatic interaction potentials", arXiv:2406.04884 (v1),
-   https://arxiv.org/abs/2406.04884v1. Original paper copyright (c) 2025 the author(s), licensed
+   multichromatic interaction potentials", arXiv:2406.04884 (v3),
+   https://arxiv.org/abs/2406.04884v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ import Papers.arxiv_2406_04884.TrigIntegrals
 # H-Stable Interaction Potentials
 
 Formalization of the `H`-stable potential result from Section 2.1 of Bertoli–Goddard–Pavliotis
-(`arXiv:2406.04884v1`, line 210): for cosine-polynomial interaction potentials
+(`arXiv:2406.04884v3`, line 210): for cosine-polynomial interaction potentials
 `W(x) = ∑_{k=1}^n a_k cos(k x)` with non-negative Fourier coefficients (`a_k ≥ 0`) and zero
 confining potential (`V = 0`), the McKean–Vlasov free energy functional is convex, the uniform
 distribution `ρ₀ = 1 / (2π)` is its global minimizer, and `ρ₀` is the unique stationary state of
@@ -36,7 +36,7 @@ the Kirkwood–Monroe equation.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2406.04884v1`): Section 2.1 (line 210).
+- `main.tex` (`arXiv:2406.04884v3`): Section 2.1 (line 210).
 -/
 
 @[expose] public section

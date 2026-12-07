@@ -1,5 +1,7 @@
 # Formalization of *A Novel Quantum Algorithm for Efficient Attractor Search in Gene Regulatory Networks* (`arXiv:2408.08814`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This package formalizes the mathematical framework, quantum circuit construction, exact amplitude-suppression theorems, optimality bounds, and iterative attractor-search guarantees of Rossini, Weidner, Ankerhold, and Kestler (`arXiv:2408.08814`) in Lean 4 (`v4.36.0`). All theorems are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ This package formalizes the mathematical framework, quantum circuit construction
 - **Title**: *A Novel Quantum Algorithm for Efficient Attractor Search in Gene Regulatory Networks*
 - **Author(s)**: Mirko Rossini, Felix M. Weidner, Joachim Ankerhold, Hans A. Kestler
 - **Copyright**: Copyright © 2024 Mirko Rossini, Felix M. Weidner, Joachim Ankerhold, Hans A. Kestler (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2408.08814 (`arXiv:2408.08814`)
+- **Source**: https://arxiv.org/abs/2408.08814 (`arXiv:2408.08814v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -43,4 +45,3 @@ All statements below target the compiled source `main.tex` (`arXiv:2408.08814`) 
 | `Papers/arxiv_2408_08814/QuantumCircuit.lean` | `regEmb`, `initBasis`, `trajectoryBasis`, `embedZeroAncillas`, `finalRegEvent`, `hadamardCircuit`, `hadamardCircuit0`, `hadamardCircuit_eval_allZero`, `hadamard_conj_negPhaseShiftZero_eq_diffusionOp`, `timeEvolution`, `timeEvolution_ket_initBasis`, `backpropagatedOracle`, `backpropagatedOracle_ket_initBasis`, `suppressionOp`, `suppressionOp_pow_embedZeroAncillas` | `main.tex:136-161` |
 | `Papers/arxiv_2408_08814/AttractorSearch.lean` | `runOneState`, `measureProb_runOneState_attractor`, `measureProb_runOneState_allAttractorStates`, `preparedState`, `preparedState_exact`, `searchRunState`, `measureProb_searchRunState_discovered_eq_zero`, `measureProb_searchRunState_nonAttractor_eq_zero`, `measureProb_searchRunState_undiscovered_attractor`, `measureProb_searchRunState_undiscovered_eq_one`, `IsValidSearchTrace`, `discoveredAfter_of_valid`, `all_attractors_discovered_of_valid_length_eq`, `exists_valid_search_trace_exact_runs`, `discoveredAfter_ne_attractors_of_lt`, `exampleBN3_joint_witness`, `exampleBN5_two_regimes_witness` | `main.tex:41, 70, 78, 92-96, 111, 173, 178` |
 | `Papers/arxiv_2408_08814/SourceNotes.lean` | `literalSteps_eq_one_of_pos_le`, `literalSteps_fails_giacomantonio_large_basin`, `literalPhase_fails_suppression_half`, `proseNegPhaseShiftZero_ne_negPhaseShiftZero`, `proseDiffusion_fails_suppression_quarter` | `main.tex:111, 155-159, 163-170` |
-| `Papers/arxiv_2408_08814.lean` | Package entry point re-exporting all five submodules | — |

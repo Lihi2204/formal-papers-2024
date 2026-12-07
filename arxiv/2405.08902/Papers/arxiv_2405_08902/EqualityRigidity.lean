@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: David Kalaj, "Minimization of Dirichlet
    energy of j−degree mappings between annuli", arXiv:2405.08902,
-   https://arxiv.org/abs/2405.08902v1, DOI: https://doi.org/10.1016/j.na.2024.113671. Original
+   https://arxiv.org/abs/2405.08902v2, DOI: https://doi.org/10.1016/j.na.2024.113671. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.MeasureTheory.Measure.AbsolutelyContinuous
 
 This module formalizes Section 4.3 (`\subsection{The equality part}`) of David Kalaj,
 *Minimization of Dirichlet energy of $j$-degree mappings between annuli*
-(`arXiv:2405.08902v1`), establishing unconditional $W^{1,2}$ rotational uniqueness over
+(`arXiv:2405.08902v2`), establishing unconditional $W^{1,2}$ rotational uniqueness over
 $\mathcal{H}_j(\mathbb{A}, \mathbb{B})$ without assuming classical continuity or $C^1$ regularity
 on the minimizer $h$:
 
@@ -55,12 +55,12 @@ on the minimizer $h$:
 
 ## Source correspondence
 
-Corresponds to `arXiv:2405.08902v1` (`DegreeJEnergy.tex`), Section 4.3 (lines 455–460) and the
+Corresponds to `arXiv:2405.08902v2` (`DegreeJEnergy.tex`), Section 4.3 (lines 455–460) and the
 uniqueness clauses of Theorem 1.1 (`\label{theoj}`, lines 196–202).
 
 ## Formalization Notes
 
-* Section 4.3, `\label{beta1}` (`arXiv:2405.08902v1`, line 457): writes
+* Section 4.3, `\label{beta1}` (`arXiv:2405.08902v2`, line 457): writes
   $\beta G(t) \phi'(\tau) / r = G'(t)$ with $r$ instead of the radial variable $t = |z|$, and
   writes $\sqrt{G(t)^2 + c_1} / (j G(t))$ omitting $j^2$ inside the radical (disproved in
   `Papers.arxiv_2405_08902.not_nonelasticBeta_eq_paper_beta1`). Both are corrected here using

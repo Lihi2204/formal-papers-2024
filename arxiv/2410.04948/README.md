@@ -1,5 +1,7 @@
 # A lonely weak tile (`arXiv:2410.04948`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *A lonely weak tile* by Gergely Kiss, Itay Londner, Máté Matolcsi, and
 Gábor Somlai (`arXiv:2410.04948`, submitted 2024-10-07).
 
@@ -75,7 +77,7 @@ All declarations live in `namespace Papers.arxiv_2410_04948` and are re-exported
 - **Title**: *A lonely weak tile*
 - **Author(s)**: Gergely Kiss, Itay Londner, Máté Matolcsi, Gábor Somlai
 - **Copyright**: Copyright © 2024 Gergely Kiss, Itay Londner, Máté Matolcsi, Gábor Somlai (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.04948v1 (`arXiv:2410.04948v1`); arXiv math.CO (2024)
+- **Source**: https://arxiv.org/abs/2410.04948v2 (`arXiv:2410.04948v2`); arXiv math.CO (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

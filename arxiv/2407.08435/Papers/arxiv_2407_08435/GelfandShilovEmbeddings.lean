@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: P.K. Ratnakumar, Joachim Toft, Jasson
    Vindas, "Non-isometric translation and modulation invariant Hilbert spaces",
-   arXiv:2407.08435, https://arxiv.org/abs/2407.08435v1, DOI:
+   arXiv:2407.08435, https://arxiv.org/abs/2407.08435v3, DOI:
    https://doi.org/10.1016/j.jmaa.2025.129530. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,7 +23,7 @@ import TauCeti.Analysis.SpecialFunctions.Hermite.Function.Ladder
 Formalization of the Gel'fand–Shilov space $\Sigma_1(\mathbf{R}^d)$, its dual
 $\Sigma_1'(\mathbf{R}^d)$, the coordinate-derivative bound `\eqref{Eq:Sigma1Coord}`, and the
 continuous embedding chain `\eqref{Eq:TopVecSpacEmb}` from P. K. Ratnakumar, J. Toft, and J.
-Vindas, *Non-isometric translation and modulation invariant Hilbert spaces* (`arXiv:2407.08435v1`,
+Vindas, *Non-isometric translation and modulation invariant Hilbert spaces* (`arXiv:2407.08435v3`,
 Section 2), under standard Lean axioms.
 
 ## Main declarations

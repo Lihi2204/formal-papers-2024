@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: P.K. Ratnakumar, Joachim Toft, Jasson
    Vindas, "Non-isometric translation and modulation invariant Hilbert spaces",
-   arXiv:2407.08435, https://arxiv.org/abs/2407.08435v1, DOI:
+   arXiv:2407.08435, https://arxiv.org/abs/2407.08435v3, DOI:
    https://doi.org/10.1016/j.jmaa.2025.129530. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ This module formalizes the Hilbert-space time-frequency shift cocycle identities
 continuity of translation and modulation, and weak continuity and Pettis strong measurability
 needed for Lemma 1.3 in P. K. Ratnakumar, J. Toft, and
 J. Vindas, *Non-isometric translation and modulation invariant Hilbert spaces*
-(`arXiv:2407.08435v1`, Section 1), under standard Lean axioms (`propext`, `Classical.choice`,
+(`arXiv:2407.08435v3`, Section 1), under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
 
 ## Main declarations

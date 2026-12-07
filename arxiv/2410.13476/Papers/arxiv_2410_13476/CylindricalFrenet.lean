@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: C. L. Dinkova, R. P. Encheva, A. A. Ali,
-   "Focal Curves of Closed Toroidal Curves", arXiv:2410.13476 (v1),
+   "Focal Curves of Closed Toroidal Curves", arXiv:2410.13476 (v2),
    https://arxiv.org/abs/2410.13476. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.Geometry.Euclidean.Angle.Unoriented.CrossProduct
 # Frenet–Serret Invariants and Moving Frame of Cylindrical Curves
 
 This module formalizes Sections 3 and 4 (Theorem 3.1 and Theorem 4.1) of Dinkova, Encheva, and
-Ali (`arXiv:2410.13476v1`), expressing the Frenet curvature $\varkappa_\gamma$, Frenet torsion
+Ali (`arXiv:2410.13476v2`), expressing the Frenet curvature $\varkappa_\gamma$, Frenet torsion
 $\tau_\gamma$, and Frenet–Serret frame $(T_\gamma, N_\gamma, B_\gamma)$ of a cylindrical space
 curve $\gamma(t) = \alpha(t) + f(t)\vec{e}_3$ in terms of the base plane curve $\alpha$, its
 signed curvature $K$, its speed $\dot{s} = \|\dot{\alpha}\|$, and the height function $f$. It

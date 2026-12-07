@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: L. L. Salcedo, "Reduction of unitary
-   operators, quantum graphs and quantum channels", arXiv:2407.19536 (v1),
-   https://arxiv.org/abs/2407.19536v1, DOI: https://doi.org/10.1088/1751-8121/ada2c8. Original
+   operators, quantum graphs and quantum channels", arXiv:2407.19536 (v2),
+   https://arxiv.org/abs/2407.19536v2, DOI: https://doi.org/10.1088/1751-8121/ada2c8. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -50,7 +50,7 @@ of the paper using standard Lean axioms:
 
 * `paper.v2.tex` Section 4.2 (`sec:2.b`), lines 2416-2521 and 2637-2703: Theorem 6 (`th:7`),
   Example 2 (`ex:2`), positive invariant subspace `V̂`, divergence argument, Lemma 5 (`lm:5`),
-  and Corollary 2 (`cor:2`), `arXiv:2407.19536v1`.
+  and Corollary 2 (`cor:2`), `arXiv:2407.19536v2`.
 
 ## Formalization Notes
 

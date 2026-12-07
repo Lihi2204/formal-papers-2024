@@ -26,7 +26,7 @@ import TauCeti.Analysis.Convex.OpenSimplex
 
 Formalization of the tetrahedral average-normals bounds and maximal-average characterization in
 Section 6 (`\label{SecAverage}`, lines 923–936) of Nasonov–Panina–Siersma, *Concurrent normals
-problem for convex polytopes and Euclidean distance degree* (`arXiv:2406.01773v1`), under
+problem for convex polytopes and Euclidean distance degree* (`arXiv:2406.01773v2`), under
 standard Lean axioms.
 
 ## Main declarations
@@ -44,7 +44,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-Read against `ConcNormals.tex` (`arXiv:2406.01773v1`):
+Read against `ConcNormals.tex` (`arXiv:2406.01773v2`):
 - Section 6 (`\label{SecAverage}`, lines 923–936): `averageNormalCount_tetrahedron_mem_Ioc`,
   `averageNormalCount_tetrahedron_eq_fourteen_iff`.
 

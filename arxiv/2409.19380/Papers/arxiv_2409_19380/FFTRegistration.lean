@@ -29,7 +29,8 @@ algorithm (`Procedure 3`) for closed curves discretized on uniform `(L + 1)`-nod
    `procedure3FirstIter`, `procedure3Step`, `procedure3Loop`, `procedure3`)**: replacing the
    `O(N^2)` sequential Kabsch–Umeyama sweep of `Procedure 2` by the `O(N log N)` `KU2` routine
    `kabschUmeyamaFFT`, refining the top `itop` shift-rotation couples `(m_i, R_i)` via
-   `solveDPDiffeom`, and iterating with stopping tolerance `tol` and iteration cap `iten`.
+   general-grid multiresolution `adapt-DP` (`adaptDPGen`, default `lstrp = 30`), and iterating
+   with stopping tolerance `tol` and iteration cap `iten`.
 3. **Structural invariants, `Procedure 2` equivalence, zero-energy recovery, and 3D witness**:
    iteration bounds `1 ≤ out.iters ≤ iten + 1`, monotonic best energy, `SO(d)` and `d = 1`
    rotation guarantees, closed-curve endpoint periodicity of `β₁Reg`, `q₁Reg`, and `q₂Reg`,
@@ -229,15 +230,16 @@ structure Procedure3Output (d L : ℕ) where
   q₂Reg : Fin (L + 1) → EuclideanSpace ℝ (Fin d)
 
 /-- Dynamic-programming refinement of a shift-rotation couple `(m, R)` on the uniform `(L + 1)`-node
-closed-curve partition. -/
+closed-curve partition using general-grid multiresolution `adapt-DP` (`adaptDPGen`) with strip
+half-width `lstrp` (default `30`). -/
 @[expose] noncomputable def procedure3RefineCouple {d L : ℕ} [NeZero L]
     (ω : ℕ) (q₁ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d))
-    (c : Fin L × Matrix (Fin d) (Fin d) ℝ) : Procedure3State d L :=
+    (c : Fin L × Matrix (Fin d) (Fin d) ℝ) (lstrp : ℕ := 30) : Procedure3State d L :=
   let P := uniformUnitPartition (Nat.succ_le_succ (NeZero.one_le : 1 ≤ L))
   let q₂Interp := cubicSplineInterp P q₂
   let q₁Reg : Fin (L + 1) → EuclideanSpace ℝ (Fin d) :=
     fun l ↦ Matrix.toEuclideanLin c.2 (shiftedClosedNodes q₁ c.1 l)
-  let γ := solveDPDiffeom P P ω q₁Reg q₂Interp
+  let γ := adaptDPGen P P q₁Reg q₂Interp ω lstrp
   let q₂Reg : Fin (L + 1) → EuclideanSpace ℝ (Fin d) :=
     fun l ↦ Real.sqrt (P.discreteDeriv γ l) • q₂Interp (γ l)
   { shiftIdx := c.1
@@ -250,12 +252,12 @@ closed-curve partition. -/
 /-- Definitional unfolding of `procedure3RefineCouple`. -/
 theorem procedure3RefineCouple_def {d L : ℕ} [NeZero L]
     (ω : ℕ) (q₁ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d))
-    (c : Fin L × Matrix (Fin d) (Fin d) ℝ) :
-    procedure3RefineCouple ω q₁ q₂ c =
+    (c : Fin L × Matrix (Fin d) (Fin d) ℝ) (lstrp : ℕ := 30) :
+    procedure3RefineCouple ω q₁ q₂ c lstrp =
       let P := uniformUnitPartition (Nat.succ_le_succ (NeZero.one_le : 1 ≤ L))
       let q₂Interp := cubicSplineInterp P q₂
       let q₁Reg := fun l ↦ Matrix.toEuclideanLin c.2 (shiftedClosedNodes q₁ c.1 l)
-      let γ := solveDPDiffeom P P ω q₁Reg q₂Interp
+      let γ := adaptDPGen P P q₁Reg q₂Interp ω lstrp
       { shiftIdx := c.1
         rot := c.2
         γ := γ
@@ -267,74 +269,90 @@ theorem procedure3RefineCouple_def {d L : ℕ} [NeZero L]
 and refines all selected couples, falling back to `(K_idx.min' hK, 1)` only if `itop = 0`. -/
 @[expose] noncomputable def procedure3FirstIter {d L : ℕ} [NeZero L]
     (K_idx : Finset (Fin L)) (hK : K_idx.Nonempty) (itop ω : ℕ)
-    (q₁ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d)) : Procedure3State d L :=
+    (q₁ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d)) (lstrp : ℕ := 30) : Procedure3State d L :=
   match kabschUmeyamaFFT K_idx itop q₂ q₁ with
-  | [] => procedure3RefineCouple ω q₁ q₂ (K_idx.min' hK, 1)
+  | [] => procedure3RefineCouple ω q₁ q₂ (K_idx.min' hK, 1) lstrp
   | c₀ :: cs =>
     selectMinBy Procedure3State.energy
-      (procedure3RefineCouple ω q₁ q₂ c₀)
-      (cs.map (procedure3RefineCouple ω q₁ q₂))
+      (procedure3RefineCouple ω q₁ q₂ c₀ lstrp)
+      (cs.map fun c ↦ procedure3RefineCouple ω q₁ q₂ c lstrp)
 
 /-- Definitional unfolding of `procedure3FirstIter`. -/
 theorem procedure3FirstIter_def {d L : ℕ} [NeZero L]
     (K_idx : Finset (Fin L)) (hK : K_idx.Nonempty) (itop ω : ℕ)
-    (q₁ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d)) :
-    procedure3FirstIter K_idx hK itop ω q₁ q₂ =
+    (q₁ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d)) (lstrp : ℕ := 30) :
+    procedure3FirstIter K_idx hK itop ω q₁ q₂ lstrp =
       match kabschUmeyamaFFT K_idx itop q₂ q₁ with
-      | [] => procedure3RefineCouple ω q₁ q₂ (K_idx.min' hK, 1)
+      | [] => procedure3RefineCouple ω q₁ q₂ (K_idx.min' hK, 1) lstrp
       | c₀ :: cs =>
         selectMinBy Procedure3State.energy
-          (procedure3RefineCouple ω q₁ q₂ c₀)
-          (cs.map (procedure3RefineCouple ω q₁ q₂)) := rfl
+          (procedure3RefineCouple ω q₁ q₂ c₀ lstrp)
+          (cs.map fun c ↦ procedure3RefineCouple ω q₁ q₂ c lstrp) := rfl
 
 /-- Subsequent iteration step of `procedure3`: runs `kabschUmeyamaFFT K_idx itop st.q₂Reg q₁`,
 refines each returned couple via dynamic programming, and updates the best state `st`. -/
 @[expose] noncomputable def procedure3Step {d L : ℕ} [NeZero L]
     (K_idx : Finset (Fin L)) (itop ω : ℕ)
     (q₁ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d))
-    (st : Procedure3State d L) : Procedure3State d L :=
+    (st : Procedure3State d L) (lstrp : ℕ := 30) : Procedure3State d L :=
   let couples := kabschUmeyamaFFT K_idx itop st.q₂Reg q₁
-  selectMinBy Procedure3State.energy st (couples.map (procedure3RefineCouple ω q₁ q₂))
+  selectMinBy Procedure3State.energy st
+    (couples.map fun c ↦ procedure3RefineCouple ω q₁ q₂ c lstrp)
 
 /-- Definitional unfolding of `procedure3Step`. -/
 theorem procedure3Step_def {d L : ℕ} [NeZero L]
     (K_idx : Finset (Fin L)) (itop ω : ℕ)
     (q₁ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d))
-    (st : Procedure3State d L) :
-    procedure3Step K_idx itop ω q₁ q₂ st =
+    (st : Procedure3State d L) (lstrp : ℕ := 30) :
+    procedure3Step K_idx itop ω q₁ q₂ st lstrp =
       selectMinBy Procedure3State.energy st
-        ((kabschUmeyamaFFT K_idx itop st.q₂Reg q₁).map (procedure3RefineCouple ω q₁ q₂)) := rfl
+        ((kabschUmeyamaFFT K_idx itop st.q₂Reg q₁).map
+          fun c ↦ procedure3RefineCouple ω q₁ q₂ c lstrp) := rfl
 
 /-- Tail-recursive repeat-until loop (`iter ≥ 2`) for `procedure3`, terminating as soon as
 `|st'.energy - st.energy| < tol` or `iten < iter`. -/
 noncomputable def procedure3Loop {d L : ℕ} [NeZero L]
     (K_idx : Finset (Fin L)) (itop ω iten : ℕ) (tol : ℝ)
     (q₁ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d))
-    (iter : ℕ) (st : Procedure3State d L) : Procedure3State d L × ℕ :=
-  let st' := procedure3Step K_idx itop ω q₁ q₂ st
+    (iter : ℕ) (st : Procedure3State d L) (lstrp : ℕ := 30) : Procedure3State d L × ℕ :=
+  let st' := procedure3Step K_idx itop ω q₁ q₂ st lstrp
   if |st'.energy - st.energy| < tol ∨ iten < iter then
     (st', iter)
   else
-    procedure3Loop K_idx itop ω iten tol q₁ q₂ (iter + 1) st'
+    procedure3Loop K_idx itop ω iten tol q₁ q₂ (iter + 1) st' lstrp
 termination_by (iten + 1) - iter
 decreasing_by
   have : ¬ iten < iter := fun h ↦ ‹¬ (_ ∨ iten < iter)› (Or.inr h)
   omega
 
+/-- Unfolding equation for `procedure3Loop`. -/
+theorem procedure3Loop_def {d L : ℕ} [NeZero L]
+    (K_idx : Finset (Fin L)) (itop ω iten : ℕ) (tol : ℝ)
+    (q₁ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d))
+    (iter : ℕ) (st : Procedure3State d L) (lstrp : ℕ := 30) :
+    procedure3Loop K_idx itop ω iten tol q₁ q₂ iter st lstrp =
+      let st' := procedure3Step K_idx itop ω q₁ q₂ st lstrp
+      if |st'.energy - st.energy| < tol ∨ iten < iter then
+        (st', iter)
+      else
+        procedure3Loop K_idx itop ω iten tol q₁ q₂ (iter + 1) st' lstrp := by
+  rw [procedure3Loop]
+
 /-- FFT-accelerated iterative closed-curve elastic registration on the uniform `(L + 1)`-node
-partition with iteration cap `iten` (default `10`) and stopping tolerance `tol` (default
-`10^{-6}`). -/
+partition with iteration cap `iten` (default `10`), stopping tolerance `tol` (default `10^{-6}`),
+and adapting-strip half-width `lstrp` (default `30`). -/
 @[expose] noncomputable def procedure3 {d L : ℕ} [NeZero L]
     (K_idx : Finset (Fin L)) (hK : K_idx.Nonempty)
     (itop ω : ℕ) (iten : ℕ := 10) (tol : ℝ := (10 : ℝ) ^ (-6 : ℤ))
-    (β₁ q₁ β₂ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d)) : Procedure3Output d L :=
+    (β₁ q₁ β₂ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d))
+    (lstrp : ℕ := 30) : Procedure3Output d L :=
   let P := uniformUnitPartition (Nat.succ_le_succ (NeZero.one_le : 1 ≤ L))
-  let st₁ := procedure3FirstIter K_idx hK itop ω q₁ q₂
+  let st₁ := procedure3FirstIter K_idx hK itop ω q₁ q₂ lstrp
   let final : Procedure3State d L × ℕ :=
     if |st₁.energy - procInitialEnergy| < tol ∨ iten < 1 then
       (st₁, 1)
     else
-      procedure3Loop K_idx itop ω iten tol q₁ q₂ 2 st₁
+      procedure3Loop K_idx itop ω iten tol q₁ q₂ 2 st₁ lstrp
   let best := final.1
   { shiftIdx := best.shiftIdx
     t₀ := P.pts ⟨best.shiftIdx.1, Nat.lt_succ_of_lt best.shiftIdx.2⟩
@@ -351,15 +369,16 @@ partition with iteration cap `iten` (default `10`) and stopping tolerance `tol` 
 theorem procedure3_def {d L : ℕ} [NeZero L]
     (K_idx : Finset (Fin L)) (hK : K_idx.Nonempty)
     (itop ω iten : ℕ) (tol : ℝ)
-    (β₁ q₁ β₂ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d)) :
-    procedure3 K_idx hK itop ω iten tol β₁ q₁ β₂ q₂ =
+    (β₁ q₁ β₂ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d))
+    (lstrp : ℕ := 30) :
+    procedure3 K_idx hK itop ω iten tol β₁ q₁ β₂ q₂ lstrp =
       let P := uniformUnitPartition (Nat.succ_le_succ (NeZero.one_le : 1 ≤ L))
-      let st₁ := procedure3FirstIter K_idx hK itop ω q₁ q₂
+      let st₁ := procedure3FirstIter K_idx hK itop ω q₁ q₂ lstrp
       let final :=
         if |st₁.energy - procInitialEnergy| < tol ∨ iten < 1 then
           (st₁, 1)
         else
-          procedure3Loop K_idx itop ω iten tol q₁ q₂ 2 st₁
+          procedure3Loop K_idx itop ω iten tol q₁ q₂ 2 st₁ lstrp
       { shiftIdx := final.1.shiftIdx
         t₀ := P.pts ⟨final.1.shiftIdx.1, Nat.lt_succ_of_lt final.1.shiftIdx.2⟩
         rot := final.1.rot
@@ -379,30 +398,30 @@ energy. -/
 theorem procedure3Step_energy_le {d L : ℕ} [NeZero L]
     (K_idx : Finset (Fin L)) (itop ω : ℕ)
     (q₁ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d))
-    (st : Procedure3State d L) :
-    (procedure3Step K_idx itop ω q₁ q₂ st).energy ≤ st.energy :=
+    (st : Procedure3State d L) (lstrp : ℕ := 30) :
+    (procedure3Step K_idx itop ω q₁ q₂ st lstrp).energy ≤ st.energy :=
   selectMinBy_le_init Procedure3State.energy st _
 
 private def IsValidProc3State {d L : ℕ} [NeZero L]
     (K_idx : Finset (Fin L)) (ω : ℕ)
     (q₁ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d))
-    (st : Procedure3State d L) : Prop :=
+    (lstrp : ℕ) (st : Procedure3State d L) : Prop :=
   ∃ c : Fin L × Matrix (Fin d) (Fin d) ℝ,
     c.1 ∈ K_idx ∧ c.2 ∈ Matrix.specialOrthogonalGroup (Fin d) ℝ ∧
-      st = procedure3RefineCouple ω q₁ q₂ c
+      st = procedure3RefineCouple ω q₁ q₂ c lstrp
 
 private lemma isValidProc3State_firstIter {d L : ℕ} [NeZero L]
     (K_idx : Finset (Fin L)) (hK : K_idx.Nonempty) (itop ω : ℕ)
-    (q₁ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d)) :
-    IsValidProc3State K_idx ω q₁ q₂ (procedure3FirstIter K_idx hK itop ω q₁ q₂) := by
-  rw [procedure3FirstIter_def]
+    (q₁ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d)) (lstrp : ℕ) :
+    IsValidProc3State K_idx ω q₁ q₂ lstrp (procedure3FirstIter K_idx hK itop ω q₁ q₂ lstrp) := by
+  rw [procedure3FirstIter_def K_idx hK itop ω q₁ q₂ lstrp]
   split
   · exact ⟨(K_idx.min' hK, 1), Finset.min'_mem K_idx hK, OneMemClass.one_mem _, rfl⟩
   · next c₀ cs hscr =>
     have hmem := selectMinBy_mem Procedure3State.energy
-      (procedure3RefineCouple ω q₁ q₂ c₀)
-      (cs.map (procedure3RefineCouple ω q₁ q₂))
-    rw [← List.map_cons] at hmem
+      (procedure3RefineCouple ω q₁ q₂ c₀ lstrp)
+      (cs.map fun c ↦ procedure3RefineCouple ω q₁ q₂ c lstrp)
+    rw [← List.map_cons (f := fun c ↦ procedure3RefineCouple ω q₁ q₂ c lstrp)] at hmem
     rcases List.mem_map.mp hmem with ⟨c, hc_list, heq⟩
     have hc_fft : c ∈ kabschUmeyamaFFT K_idx itop q₂ q₁ := hscr ▸ hc_list
     rcases mem_kabschUmeyamaFFT hc_fft with ⟨hcK, -, hcSO⟩
@@ -410,12 +429,13 @@ private lemma isValidProc3State_firstIter {d L : ℕ} [NeZero L]
 
 private lemma isValidProc3State_step {d L : ℕ} [NeZero L]
     (K_idx : Finset (Fin L)) (itop ω : ℕ)
-    (q₁ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d))
-    {st : Procedure3State d L} (hst : IsValidProc3State K_idx ω q₁ q₂ st) :
-    IsValidProc3State K_idx ω q₁ q₂ (procedure3Step K_idx itop ω q₁ q₂ st) := by
-  rw [procedure3Step_def]
+    (q₁ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d)) (lstrp : ℕ)
+    {st : Procedure3State d L} (hst : IsValidProc3State K_idx ω q₁ q₂ lstrp st) :
+    IsValidProc3State K_idx ω q₁ q₂ lstrp (procedure3Step K_idx itop ω q₁ q₂ st lstrp) := by
+  rw [procedure3Step_def K_idx itop ω q₁ q₂ st lstrp]
   have hmem := selectMinBy_mem Procedure3State.energy st
-    ((kabschUmeyamaFFT K_idx itop st.q₂Reg q₁).map (procedure3RefineCouple ω q₁ q₂))
+    ((kabschUmeyamaFFT K_idx itop st.q₂Reg q₁).map
+      fun c ↦ procedure3RefineCouple ω q₁ q₂ c lstrp)
   rcases List.mem_cons.mp hmem with heq | hmap
   · rwa [heq]
   · rcases List.mem_map.mp hmap with ⟨c, hc_fft, heq⟩
@@ -424,21 +444,21 @@ private lemma isValidProc3State_step {d L : ℕ} [NeZero L]
 
 private lemma procedure3Loop_props {d L : ℕ} [NeZero L]
     (K_idx : Finset (Fin L)) (itop ω iten : ℕ) (tol : ℝ)
-    (q₁ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d)) :
+    (q₁ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d)) (lstrp : ℕ) :
     ∀ (iter : ℕ) (st : Procedure3State d L),
       iter ≤ iten + 1 →
-      IsValidProc3State K_idx ω q₁ q₂ st →
-      let res := procedure3Loop K_idx itop ω iten tol q₁ q₂ iter st
+      IsValidProc3State K_idx ω q₁ q₂ lstrp st →
+      let res := procedure3Loop K_idx itop ω iten tol q₁ q₂ iter st lstrp
       iter ≤ res.2 ∧ res.2 ≤ iten + 1 ∧ res.1.energy ≤ st.energy ∧
-        IsValidProc3State K_idx ω q₁ q₂ res.1 := by
+        IsValidProc3State K_idx ω q₁ q₂ lstrp res.1 := by
   intro iter st hiter hst
   suffices haux : ∀ (fuel iter : ℕ) (st : Procedure3State d L),
       (iten + 1) - iter ≤ fuel →
       iter ≤ iten + 1 →
-      IsValidProc3State K_idx ω q₁ q₂ st →
-      let res := procedure3Loop K_idx itop ω iten tol q₁ q₂ iter st
+      IsValidProc3State K_idx ω q₁ q₂ lstrp st →
+      let res := procedure3Loop K_idx itop ω iten tol q₁ q₂ iter st lstrp
       iter ≤ res.2 ∧ res.2 ≤ iten + 1 ∧ res.1.energy ≤ st.energy ∧
-        IsValidProc3State K_idx ω q₁ q₂ res.1 from
+        IsValidProc3State K_idx ω q₁ q₂ lstrp res.1 from
     haux ((iten + 1) - iter) iter st le_rfl hiter hst
   intro fuel
   induction fuel with
@@ -447,8 +467,8 @@ private lemma procedure3Loop_props {d L : ℕ} [NeZero L]
     dsimp only
     rw [procedure3Loop]
     split_ifs with hstop
-    · exact ⟨le_rfl, hiter, procedure3Step_energy_le K_idx itop ω q₁ q₂ st,
-        isValidProc3State_step K_idx itop ω q₁ q₂ hst⟩
+    · exact ⟨le_rfl, hiter, procedure3Step_energy_le K_idx itop ω q₁ q₂ st lstrp,
+        isValidProc3State_step K_idx itop ω q₁ q₂ lstrp hst⟩
     · have hnot : ¬ iten < iter := fun h ↦ hstop (Or.inr h)
       omega
   | succ fuel ih =>
@@ -456,33 +476,35 @@ private lemma procedure3Loop_props {d L : ℕ} [NeZero L]
     dsimp only
     rw [procedure3Loop]
     split_ifs with hstop
-    · exact ⟨le_rfl, hiter, procedure3Step_energy_le K_idx itop ω q₁ q₂ st,
-        isValidProc3State_step K_idx itop ω q₁ q₂ hst⟩
+    · exact ⟨le_rfl, hiter, procedure3Step_energy_le K_idx itop ω q₁ q₂ st lstrp,
+        isValidProc3State_step K_idx itop ω q₁ q₂ lstrp hst⟩
     · have hnot : ¬ iten < iter := fun h ↦ hstop (Or.inr h)
       have hnext : iter + 1 ≤ iten + 1 := by omega
       have hfuel' : (iten + 1) - (iter + 1) ≤ fuel := by omega
-      have hst' : IsValidProc3State K_idx ω q₁ q₂ (procedure3Step K_idx itop ω q₁ q₂ st) :=
-        isValidProc3State_step K_idx itop ω q₁ q₂ hst
-      rcases ih (iter + 1) (procedure3Step K_idx itop ω q₁ q₂ st) hfuel' hnext hst' with
+      have hst' : IsValidProc3State K_idx ω q₁ q₂ lstrp
+          (procedure3Step K_idx itop ω q₁ q₂ st lstrp) :=
+        isValidProc3State_step K_idx itop ω q₁ q₂ lstrp hst
+      rcases ih (iter + 1) (procedure3Step K_idx itop ω q₁ q₂ st lstrp) hfuel' hnext hst' with
         ⟨hlo, hhi, hE, hval⟩
-      exact ⟨by omega, hhi, hE.trans (procedure3Step_energy_le K_idx itop ω q₁ q₂ st), hval⟩
+      exact ⟨by omega, hhi,
+        hE.trans (procedure3Step_energy_le K_idx itop ω q₁ q₂ st lstrp), hval⟩
 
 private lemma procedure3_valid_and_bounds {d L : ℕ} [NeZero L]
     (K_idx : Finset (Fin L)) (hK : K_idx.Nonempty)
     (itop ω iten : ℕ) (tol : ℝ)
-    (β₁ q₁ β₂ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d)) :
-    let out := procedure3 K_idx hK itop ω iten tol β₁ q₁ β₂ q₂
-    let st₁ := procedure3FirstIter K_idx hK itop ω q₁ q₂
+    (β₁ q₁ β₂ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d)) (lstrp : ℕ) :
+    let out := procedure3 K_idx hK itop ω iten tol β₁ q₁ β₂ q₂ lstrp
+    let st₁ := procedure3FirstIter K_idx hK itop ω q₁ q₂ lstrp
     1 ≤ out.iters ∧ out.iters ≤ iten + 1 ∧ out.energy ≤ st₁.energy ∧
       ∃ c : Fin L × Matrix (Fin d) (Fin d) ℝ,
         c.1 ∈ K_idx ∧ c.2 ∈ Matrix.specialOrthogonalGroup (Fin d) ℝ ∧
         out.shiftIdx = c.1 ∧ out.rot = c.2 ∧
-        out.γ = (procedure3RefineCouple ω q₁ q₂ c).γ ∧
-        out.energy = (procedure3RefineCouple ω q₁ q₂ c).energy ∧
-        out.q₁Reg = (procedure3RefineCouple ω q₁ q₂ c).q₁Reg ∧
-        out.q₂Reg = (procedure3RefineCouple ω q₁ q₂ c).q₂Reg := by
+        out.γ = (procedure3RefineCouple ω q₁ q₂ c lstrp).γ ∧
+        out.energy = (procedure3RefineCouple ω q₁ q₂ c lstrp).energy ∧
+        out.q₁Reg = (procedure3RefineCouple ω q₁ q₂ c lstrp).q₁Reg ∧
+        out.q₂Reg = (procedure3RefineCouple ω q₁ q₂ c lstrp).q₂Reg := by
   intro out st₁
-  have hst₁ := isValidProc3State_firstIter K_idx hK itop ω q₁ q₂
+  have hst₁ := isValidProc3State_firstIter K_idx hK itop ω q₁ q₂ lstrp
   dsimp only [out, st₁, procedure3]
   split_ifs with hstop
   · rcases hst₁ with ⟨c, hcK, hcSO, hceq⟩
@@ -491,8 +513,8 @@ private lemma procedure3_valid_and_bounds {d L : ℕ} [NeZero L]
     exact ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
   · have hnot : ¬ iten < 1 := fun h ↦ hstop (Or.inr h)
     have h2 : 2 ≤ iten + 1 := by omega
-    rcases procedure3Loop_props K_idx itop ω iten tol q₁ q₂ 2
-        (procedure3FirstIter K_idx hK itop ω q₁ q₂) h2 hst₁ with
+    rcases procedure3Loop_props K_idx itop ω iten tol q₁ q₂ lstrp 2
+        (procedure3FirstIter K_idx hK itop ω q₁ q₂ lstrp) h2 hst₁ with
       ⟨hlo, hhi, hE, c, hcK, hcSO, hceq⟩
     refine ⟨by omega, hhi, hE, c, hcK, hcSO, ?_⟩
     rw [hceq]
@@ -502,28 +524,28 @@ private lemma procedure3_valid_and_bounds {d L : ℕ} [NeZero L]
 theorem procedure3_iters_bounds {d L : ℕ} [NeZero L]
     (K_idx : Finset (Fin L)) (hK : K_idx.Nonempty)
     (itop ω iten : ℕ) (tol : ℝ)
-    (β₁ q₁ β₂ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d)) :
-    let out := procedure3 K_idx hK itop ω iten tol β₁ q₁ β₂ q₂
+    (β₁ q₁ β₂ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d)) (lstrp : ℕ := 30) :
+    let out := procedure3 K_idx hK itop ω iten tol β₁ q₁ β₂ q₂ lstrp
     1 ≤ out.iters ∧ out.iters ≤ iten + 1 := by
-  rcases procedure3_valid_and_bounds K_idx hK itop ω iten tol β₁ q₁ β₂ q₂ with ⟨h1, h2, -⟩
+  rcases procedure3_valid_and_bounds K_idx hK itop ω iten tol β₁ q₁ β₂ q₂ lstrp with ⟨h1, h2, -⟩
   exact ⟨h1, h2⟩
 
 /-- Final energy of `procedure3` is at most the best energy obtained in iteration `1`. -/
 theorem procedure3_energy_le_firstIter {d L : ℕ} [NeZero L]
     (K_idx : Finset (Fin L)) (hK : K_idx.Nonempty)
     (itop ω iten : ℕ) (tol : ℝ)
-    (β₁ q₁ β₂ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d)) :
-    (procedure3 K_idx hK itop ω iten tol β₁ q₁ β₂ q₂).energy ≤
-      (procedure3FirstIter K_idx hK itop ω q₁ q₂).energy :=
-  (procedure3_valid_and_bounds K_idx hK itop ω iten tol β₁ q₁ β₂ q₂).2.2.1
+    (β₁ q₁ β₂ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d)) (lstrp : ℕ := 30) :
+    (procedure3 K_idx hK itop ω iten tol β₁ q₁ β₂ q₂ lstrp).energy ≤
+      (procedure3FirstIter K_idx hK itop ω q₁ q₂ lstrp).energy :=
+  (procedure3_valid_and_bounds K_idx hK itop ω iten tol β₁ q₁ β₂ q₂ lstrp).2.2.1
 
 /-- Selected shift index `(procedure3 ...).shiftIdx` belongs to `K_idx`. -/
 theorem procedure3_shiftIdx_mem {d L : ℕ} [NeZero L]
     (K_idx : Finset (Fin L)) (hK : K_idx.Nonempty)
     (itop ω iten : ℕ) (tol : ℝ)
-    (β₁ q₁ β₂ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d)) :
-    (procedure3 K_idx hK itop ω iten tol β₁ q₁ β₂ q₂).shiftIdx ∈ K_idx := by
-  rcases (procedure3_valid_and_bounds K_idx hK itop ω iten tol β₁ q₁ β₂ q₂).2.2.2 with
+    (β₁ q₁ β₂ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d)) (lstrp : ℕ := 30) :
+    (procedure3 K_idx hK itop ω iten tol β₁ q₁ β₂ q₂ lstrp).shiftIdx ∈ K_idx := by
+  rcases (procedure3_valid_and_bounds K_idx hK itop ω iten tol β₁ q₁ β₂ q₂ lstrp).2.2.2 with
     ⟨_, hcK, -, hidx, -⟩
   rwa [hidx]
 
@@ -531,8 +553,8 @@ theorem procedure3_shiftIdx_mem {d L : ℕ} [NeZero L]
 theorem procedure3_t₀_eq {d L : ℕ} [NeZero L] (hN : 2 ≤ L + 1)
     (K_idx : Finset (Fin L)) (hK : K_idx.Nonempty)
     (itop ω iten : ℕ) (tol : ℝ)
-    (β₁ q₁ β₂ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d)) :
-    let out := procedure3 K_idx hK itop ω iten tol β₁ q₁ β₂ q₂
+    (β₁ q₁ β₂ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d)) (lstrp : ℕ := 30) :
+    let out := procedure3 K_idx hK itop ω iten tol β₁ q₁ β₂ q₂ lstrp
     out.t₀ = (uniformUnitPartition hN).pts ⟨out.shiftIdx.1, Nat.lt_succ_of_lt out.shiftIdx.2⟩ :=
   rfl
 
@@ -540,10 +562,10 @@ theorem procedure3_t₀_eq {d L : ℕ} [NeZero L] (hN : 2 ≤ L + 1)
 theorem procedure3_rot_mem_so {d L : ℕ} [NeZero L]
     (K_idx : Finset (Fin L)) (hK : K_idx.Nonempty)
     (itop ω iten : ℕ) (tol : ℝ)
-    (β₁ q₁ β₂ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d)) :
-    (procedure3 K_idx hK itop ω iten tol β₁ q₁ β₂ q₂).rot ∈
+    (β₁ q₁ β₂ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d)) (lstrp : ℕ := 30) :
+    (procedure3 K_idx hK itop ω iten tol β₁ q₁ β₂ q₂ lstrp).rot ∈
       Matrix.specialOrthogonalGroup (Fin d) ℝ := by
-  rcases (procedure3_valid_and_bounds K_idx hK itop ω iten tol β₁ q₁ β₂ q₂).2.2.2 with
+  rcases (procedure3_valid_and_bounds K_idx hK itop ω iten tol β₁ q₁ β₂ q₂ lstrp).2.2.2 with
     ⟨_, -, hcSO, -, hrot, -⟩
   rwa [hrot]
 
@@ -552,73 +574,77 @@ theorem procedure3_rot_mem_so {d L : ℕ} [NeZero L]
 theorem procedure3_rot_fin_one {L : ℕ} [NeZero L]
     (K_idx : Finset (Fin L)) (hK : K_idx.Nonempty)
     (itop ω iten : ℕ) (tol : ℝ)
-    (β₁ q₁ β₂ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin 1)) :
-    (procedure3 K_idx hK itop ω iten tol β₁ q₁ β₂ q₂).rot = 1 :=
+    (β₁ q₁ β₂ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin 1)) (lstrp : ℕ := 30) :
+    (procedure3 K_idx hK itop ω iten tol β₁ q₁ β₂ q₂ lstrp).rot = 1 :=
   (specialOrthogonalGroup_fin_one_eq_singleton_one _).mp
-    (procedure3_rot_mem_so K_idx hK itop ω iten tol β₁ q₁ β₂ q₂)
+    (procedure3_rot_mem_so K_idx hK itop ω iten tol β₁ q₁ β₂ q₂ lstrp)
 
 /-- Initial boundary value `(procedure3 ...).γ 0 = 0`. -/
 @[simp, grind =]
 theorem procedure3_γ_zero {d L : ℕ} [NeZero L]
     (K_idx : Finset (Fin L)) (hK : K_idx.Nonempty)
     (itop ω iten : ℕ) (tol : ℝ)
-    (β₁ q₁ β₂ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d)) :
-    (procedure3 K_idx hK itop ω iten tol β₁ q₁ β₂ q₂).γ 0 = 0 := by
-  rcases (procedure3_valid_and_bounds K_idx hK itop ω iten tol β₁ q₁ β₂ q₂).2.2.2 with
+    (β₁ q₁ β₂ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d)) (lstrp : ℕ := 30) :
+    (procedure3 K_idx hK itop ω iten tol β₁ q₁ β₂ q₂ lstrp).γ 0 = 0 := by
+  rcases (procedure3_valid_and_bounds K_idx hK itop ω iten tol β₁ q₁ β₂ q₂ lstrp).2.2.2 with
     ⟨_, -, -, -, -, hγ, -⟩
   rw [hγ]
-  exact solveDPDiffeom_zero _ _ ω _ _
+  exact adaptDPGen_zero _ _ _ _ ω lstrp
 
 /-- Terminal boundary value `(procedure3 ...).γ ⟨L, _⟩ = 1`. -/
 @[simp, grind =]
 theorem procedure3_γ_last {d L : ℕ} [NeZero L]
     (K_idx : Finset (Fin L)) (hK : K_idx.Nonempty)
     (itop ω iten : ℕ) (tol : ℝ)
-    (β₁ q₁ β₂ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d)) :
-    (procedure3 K_idx hK itop ω iten tol β₁ q₁ β₂ q₂).γ ⟨L, Nat.lt_succ_self L⟩ = 1 := by
-  rcases (procedure3_valid_and_bounds K_idx hK itop ω iten tol β₁ q₁ β₂ q₂).2.2.2 with
+    (β₁ q₁ β₂ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d)) (lstrp : ℕ := 30) :
+    (procedure3 K_idx hK itop ω iten tol β₁ q₁ β₂ q₂ lstrp).γ
+      ⟨L, Nat.lt_succ_self L⟩ = 1 := by
+  rcases (procedure3_valid_and_bounds K_idx hK itop ω iten tol β₁ q₁ β₂ q₂ lstrp).2.2.2 with
     ⟨_, -, -, -, -, hγ, -⟩
   rw [hγ]
-  exact solveDPDiffeom_last _ _ ω _ _
+  exact adaptDPGen_last _ _ _ _ ω lstrp
 
 /-- Strict monotonicity of `(procedure3 ...).γ`. -/
 theorem procedure3_γ_strictMono {d L : ℕ} [NeZero L]
     (K_idx : Finset (Fin L)) (hK : K_idx.Nonempty)
     (itop ω iten : ℕ) (tol : ℝ)
-    (β₁ q₁ β₂ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d)) :
-    StrictMono (procedure3 K_idx hK itop ω iten tol β₁ q₁ β₂ q₂).γ := by
-  rcases (procedure3_valid_and_bounds K_idx hK itop ω iten tol β₁ q₁ β₂ q₂).2.2.2 with
+    (β₁ q₁ β₂ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d)) (lstrp : ℕ := 30) :
+    StrictMono (procedure3 K_idx hK itop ω iten tol β₁ q₁ β₂ q₂ lstrp).γ := by
+  rcases (procedure3_valid_and_bounds K_idx hK itop ω iten tol β₁ q₁ β₂ q₂ lstrp).2.2.2 with
     ⟨_, -, -, -, -, hγ, -⟩
   rw [hγ]
-  exact solveDPDiffeom_strictMono _ _ ω _ _
+  exact adaptDPGen_strictMono _ _ _ _ ω lstrp
 
 /-- Range containment `(procedure3 ...).γ m ∈ [0, 1]`. -/
 theorem procedure3_γ_mem_Icc {d L : ℕ} [NeZero L]
     (K_idx : Finset (Fin L)) (hK : K_idx.Nonempty)
     (itop ω iten : ℕ) (tol : ℝ)
-    (β₁ q₁ β₂ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d)) (m : Fin (L + 1)) :
-    (procedure3 K_idx hK itop ω iten tol β₁ q₁ β₂ q₂).γ m ∈ Icc (0 : ℝ) 1 := by
-  rcases (procedure3_valid_and_bounds K_idx hK itop ω iten tol β₁ q₁ β₂ q₂).2.2.2 with
+    (β₁ q₁ β₂ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d)) (m : Fin (L + 1))
+    (lstrp : ℕ := 30) :
+    (procedure3 K_idx hK itop ω iten tol β₁ q₁ β₂ q₂ lstrp).γ m ∈ Icc (0 : ℝ) 1 := by
+  rcases (procedure3_valid_and_bounds K_idx hK itop ω iten tol β₁ q₁ β₂ q₂ lstrp).2.2.2 with
     ⟨_, -, -, -, -, hγ, -⟩
   rw [hγ]
-  exact solveDPDiffeom_mem_Icc _ _ ω _ _ m
+  exact adaptDPGen_mem_Icc _ _ _ _ ω lstrp m
 
 /-- Registered first curve formula `(procedure3 ...).β₁Reg l = R (shiftedClosedNodes β₁ m l)`. -/
 theorem procedure3_β₁Reg {d L : ℕ} [NeZero L]
     (K_idx : Finset (Fin L)) (hK : K_idx.Nonempty)
     (itop ω iten : ℕ) (tol : ℝ)
-    (β₁ q₁ β₂ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d)) (l : Fin (L + 1)) :
-    let out := procedure3 K_idx hK itop ω iten tol β₁ q₁ β₂ q₂
+    (β₁ q₁ β₂ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d)) (l : Fin (L + 1))
+    (lstrp : ℕ := 30) :
+    let out := procedure3 K_idx hK itop ω iten tol β₁ q₁ β₂ q₂ lstrp
     out.β₁Reg l = Matrix.toEuclideanLin out.rot (shiftedClosedNodes β₁ out.shiftIdx l) := rfl
 
 /-- Registered first SRVF formula `(procedure3 ...).q₁Reg l = R (shiftedClosedNodes q₁ m l)`. -/
 theorem procedure3_q₁Reg {d L : ℕ} [NeZero L]
     (K_idx : Finset (Fin L)) (hK : K_idx.Nonempty)
     (itop ω iten : ℕ) (tol : ℝ)
-    (β₁ q₁ β₂ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d)) (l : Fin (L + 1)) :
-    let out := procedure3 K_idx hK itop ω iten tol β₁ q₁ β₂ q₂
+    (β₁ q₁ β₂ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d)) (l : Fin (L + 1))
+    (lstrp : ℕ := 30) :
+    let out := procedure3 K_idx hK itop ω iten tol β₁ q₁ β₂ q₂ lstrp
     out.q₁Reg l = Matrix.toEuclideanLin out.rot (shiftedClosedNodes q₁ out.shiftIdx l) := by
-  rcases (procedure3_valid_and_bounds K_idx hK itop ω iten tol β₁ q₁ β₂ q₂).2.2.2 with
+  rcases (procedure3_valid_and_bounds K_idx hK itop ω iten tol β₁ q₁ β₂ q₂ lstrp).2.2.2 with
     ⟨_, -, -, hidx, hrot, -, -, hq₁, -⟩
   dsimp only
   rw [hq₁, hidx, hrot]
@@ -628,8 +654,9 @@ theorem procedure3_q₁Reg {d L : ℕ} [NeZero L]
 theorem procedure3_β₂Reg {d L : ℕ} [NeZero L] (hN : 2 ≤ L + 1)
     (K_idx : Finset (Fin L)) (hK : K_idx.Nonempty)
     (itop ω iten : ℕ) (tol : ℝ)
-    (β₁ q₁ β₂ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d)) (l : Fin (L + 1)) :
-    let out := procedure3 K_idx hK itop ω iten tol β₁ q₁ β₂ q₂
+    (β₁ q₁ β₂ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d)) (l : Fin (L + 1))
+    (lstrp : ℕ := 30) :
+    let out := procedure3 K_idx hK itop ω iten tol β₁ q₁ β₂ q₂ lstrp
     out.β₂Reg l = cubicSplineInterp (uniformUnitPartition hN) β₂ (out.γ l) := rfl
 
 /-- Registered second SRVF formula
@@ -637,11 +664,12 @@ theorem procedure3_β₂Reg {d L : ℕ} [NeZero L] (hN : 2 ≤ L + 1)
 theorem procedure3_q₂Reg {d L : ℕ} [NeZero L] (hN : 2 ≤ L + 1)
     (K_idx : Finset (Fin L)) (hK : K_idx.Nonempty)
     (itop ω iten : ℕ) (tol : ℝ)
-    (β₁ q₁ β₂ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d)) (l : Fin (L + 1)) :
+    (β₁ q₁ β₂ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d)) (l : Fin (L + 1))
+    (lstrp : ℕ := 30) :
     let P := uniformUnitPartition hN
-    let out := procedure3 K_idx hK itop ω iten tol β₁ q₁ β₂ q₂
+    let out := procedure3 K_idx hK itop ω iten tol β₁ q₁ β₂ q₂ lstrp
     out.q₂Reg l = Real.sqrt (P.discreteDeriv out.γ l) • cubicSplineInterp P q₂ (out.γ l) := by
-  rcases (procedure3_valid_and_bounds K_idx hK itop ω iten tol β₁ q₁ β₂ q₂).2.2.2 with
+  rcases (procedure3_valid_and_bounds K_idx hK itop ω iten tol β₁ q₁ β₂ q₂ lstrp).2.2.2 with
     ⟨_, -, -, -, -, hγ, -, -, hq₂⟩
   dsimp only
   rw [hq₂, hγ]
@@ -652,13 +680,13 @@ residual identity. -/
 theorem procedure3_energy_eq {d L : ℕ} [NeZero L]
     (K_idx : Finset (Fin L)) (hK : K_idx.Nonempty)
     (itop ω iten : ℕ) (tol : ℝ)
-    (β₁ q₁ β₂ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d)) :
-    let out := procedure3 K_idx hK itop ω iten tol β₁ q₁ β₂ q₂
+    (β₁ q₁ β₂ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d)) (lstrp : ℕ := 30) :
+    let out := procedure3 K_idx hK itop ω iten tol β₁ q₁ β₂ q₂ lstrp
     out.energy = discrClosedMismatchEnergy q₁ q₂ out.shiftIdx out.rot out.γ ∧
       out.energy = (1 / (L : ℝ)) * ∑ l : Fin L,
         ‖out.q₁Reg ⟨l.1, Nat.lt_succ_of_lt l.2⟩ -
           out.q₂Reg ⟨l.1, Nat.lt_succ_of_lt l.2⟩‖ ^ 2 := by
-  rcases (procedure3_valid_and_bounds K_idx hK itop ω iten tol β₁ q₁ β₂ q₂).2.2.2 with
+  rcases (procedure3_valid_and_bounds K_idx hK itop ω iten tol β₁ q₁ β₂ q₂ lstrp).2.2.2 with
     ⟨_, -, -, hidx, hrot, hγ, hE, hq₁, hq₂⟩
   dsimp only
   rw [hidx, hrot, hγ, hE, hq₁, hq₂]
@@ -668,9 +696,9 @@ theorem procedure3_energy_eq {d L : ℕ} [NeZero L]
 theorem procedure3_energy_nonneg {d L : ℕ} [NeZero L]
     (K_idx : Finset (Fin L)) (hK : K_idx.Nonempty)
     (itop ω iten : ℕ) (tol : ℝ)
-    (β₁ q₁ β₂ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d)) :
-    0 ≤ (procedure3 K_idx hK itop ω iten tol β₁ q₁ β₂ q₂).energy := by
-  rw [(procedure3_energy_eq K_idx hK itop ω iten tol β₁ q₁ β₂ q₂).1]
+    (β₁ q₁ β₂ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d)) (lstrp : ℕ := 30) :
+    0 ≤ (procedure3 K_idx hK itop ω iten tol β₁ q₁ β₂ q₂ lstrp).energy := by
+  rw [(procedure3_energy_eq K_idx hK itop ω iten tol β₁ q₁ β₂ q₂ lstrp).1]
   exact discrClosedMismatchEnergy_nonneg _ _ _ _ _
 
 /-- Closed-curve endpoint equality `out.β₁Reg ⟨L, _⟩ = out.β₁Reg ⟨0, _⟩` of the registered first
@@ -678,22 +706,26 @@ curve in `procedure3`. -/
 theorem procedure3_β₁Reg_closed {d L : ℕ} [NeZero L]
     (K_idx : Finset (Fin L)) (hK : K_idx.Nonempty)
     (itop ω iten : ℕ) (tol : ℝ)
-    (β₁ q₁ β₂ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d)) :
-    let out := procedure3 K_idx hK itop ω iten tol β₁ q₁ β₂ q₂
+    (β₁ q₁ β₂ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d)) (lstrp : ℕ := 30) :
+    let out := procedure3 K_idx hK itop ω iten tol β₁ q₁ β₂ q₂ lstrp
     out.β₁Reg ⟨L, Nat.lt_succ_self L⟩ = out.β₁Reg ⟨0, Nat.zero_lt_succ L⟩ := by
   dsimp only
-  rw [procedure3_β₁Reg, procedure3_β₁Reg, shiftedClosedNodes_closed_endpoints]
+  rw [procedure3_β₁Reg K_idx hK itop ω iten tol β₁ q₁ β₂ q₂ _ lstrp,
+    procedure3_β₁Reg K_idx hK itop ω iten tol β₁ q₁ β₂ q₂ _ lstrp,
+    shiftedClosedNodes_closed_endpoints]
 
 /-- Closed-curve endpoint equality `out.q₁Reg ⟨L, _⟩ = out.q₁Reg ⟨0, _⟩` of the registered first
 SRVF in `procedure3`. -/
 theorem procedure3_q₁Reg_closed {d L : ℕ} [NeZero L]
     (K_idx : Finset (Fin L)) (hK : K_idx.Nonempty)
     (itop ω iten : ℕ) (tol : ℝ)
-    (β₁ q₁ β₂ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d)) :
-    let out := procedure3 K_idx hK itop ω iten tol β₁ q₁ β₂ q₂
+    (β₁ q₁ β₂ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d)) (lstrp : ℕ := 30) :
+    let out := procedure3 K_idx hK itop ω iten tol β₁ q₁ β₂ q₂ lstrp
     out.q₁Reg ⟨L, Nat.lt_succ_self L⟩ = out.q₁Reg ⟨0, Nat.zero_lt_succ L⟩ := by
   dsimp only
-  rw [procedure3_q₁Reg, procedure3_q₁Reg, shiftedClosedNodes_closed_endpoints]
+  rw [procedure3_q₁Reg K_idx hK itop ω iten tol β₁ q₁ β₂ q₂ _ lstrp,
+    procedure3_q₁Reg K_idx hK itop ω iten tol β₁ q₁ β₂ q₂ _ lstrp,
+    shiftedClosedNodes_closed_endpoints]
 
 /-- Periodic terminal-derivative wrap-around `γ̇_L = γ̇_0` preserves closed-curve endpoint equality
 `q₂Reg ⟨L, _⟩ = q₂Reg ⟨0, _⟩` whenever `q₂ ⟨L, _⟩ = q₂ ⟨0, _⟩`. -/
@@ -702,19 +734,19 @@ theorem procedure3_q₂Reg_closed {d L : ℕ} [NeZero L]
     (itop ω iten : ℕ) (tol : ℝ)
     (β₁ q₁ β₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d))
     {q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d)}
-    (hq₂ : q₂ ⟨L, Nat.lt_succ_self L⟩ = q₂ ⟨0, Nat.zero_lt_succ L⟩) :
-    let out := procedure3 K_idx hK itop ω iten tol β₁ q₁ β₂ q₂
+    (hq₂ : q₂ ⟨L, Nat.lt_succ_self L⟩ = q₂ ⟨0, Nat.zero_lt_succ L⟩) (lstrp : ℕ := 30) :
+    let out := procedure3 K_idx hK itop ω iten tol β₁ q₁ β₂ q₂ lstrp
     out.q₂Reg ⟨L, Nat.lt_succ_self L⟩ = out.q₂Reg ⟨0, Nat.zero_lt_succ L⟩ := by
   let P := uniformUnitPartition (Nat.succ_le_succ (NeZero.one_le : 1 ≤ L))
-  rcases (procedure3_valid_and_bounds K_idx hK itop ω iten tol β₁ q₁ β₂ q₂).2.2.2 with
+  rcases (procedure3_valid_and_bounds K_idx hK itop ω iten tol β₁ q₁ β₂ q₂ lstrp).2.2.2 with
     ⟨c, -, -, -, -, _, -, -, hq₂Reg⟩
   dsimp only
   rw [hq₂Reg]
-  let γ := (procedure3RefineCouple ω q₁ q₂ c).γ
+  let γ := (procedure3RefineCouple ω q₁ q₂ c lstrp).γ
   have hγ0 : γ ⟨0, Nat.zero_lt_succ L⟩ = P.pts ⟨0, Nat.zero_lt_succ L⟩ :=
-    (solveDPDiffeom_zero P P ω _ _).trans P.pts_zero.symm
+    (adaptDPGen_zero P P _ _ ω lstrp).trans P.pts_zero.symm
   have hγL : γ ⟨L, Nat.lt_succ_self L⟩ = P.pts ⟨L, Nat.lt_succ_self L⟩ :=
-    (solveDPDiffeom_last P P ω _ _).trans P.pts_last.symm
+    (adaptDPGen_last P P _ _ ω lstrp).trans P.pts_last.symm
   have hderiv : P.discreteDeriv γ ⟨L, Nat.lt_succ_self L⟩ =
       P.discreteDeriv γ ⟨0, Nat.zero_lt_succ L⟩ := P.discreteDeriv_last γ
   change Real.sqrt (P.discreteDeriv γ ⟨L, Nat.lt_succ_self L⟩) •
@@ -801,11 +833,12 @@ theorem procedure3_energy_eq_zero_of_exact {d L : ℕ} [NeZero L]
     {q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d)}
     (hq₂ : q₂ ⟨L, Nat.lt_succ_self L⟩ = q₂ ⟨0, Nat.zero_lt_succ L⟩)
     (hexact : ∃ m₀ ∈ K_idx, ∃ R₀ ∈ Matrix.specialOrthogonalGroup (Fin d) ℝ,
-      ∀ l : Fin (L + 1), Matrix.toEuclideanLin R₀ (shiftedClosedNodes q₁ m₀ l) = q₂ l) :
-    (procedure3 K_idx hK itop ω iten tol β₁ q₁ β₂ q₂).energy = 0 := by
+      ∀ l : Fin (L + 1), Matrix.toEuclideanLin R₀ (shiftedClosedNodes q₁ m₀ l) = q₂ l)
+    (lstrp : ℕ := 30) :
+    (procedure3 K_idx hK itop ω iten tol β₁ q₁ β₂ q₂ lstrp).energy = 0 := by
   rcases hexact with ⟨m₀, hm₀, R₀, hR₀, hall⟩
-  refine le_antisymm ?_ (procedure3_energy_nonneg K_idx hK itop ω iten tol β₁ q₁ β₂ q₂)
-  refine (procedure3_energy_le_firstIter K_idx hK itop ω iten tol β₁ q₁ β₂ q₂).trans ?_
+  refine le_antisymm ?_ (procedure3_energy_nonneg K_idx hK itop ω iten tol β₁ q₁ β₂ q₂ lstrp)
+  refine (procedure3_energy_le_firstIter K_idx hK itop ω iten tol β₁ q₁ β₂ q₂ lstrp).trans ?_
   have hne := kabschUmeyamaFFT_ne_nil hK hitop q₂ q₁
   obtain ⟨_, _, hhead_min⟩ :=
     kabschUmeyamaFFT_head_minimizes_discrShiftedRotEnergy hK hitop hq₂ q₁
@@ -813,9 +846,9 @@ theorem procedure3_energy_eq_zero_of_exact {d L : ℕ} [NeZero L]
   have hhead_eq : (kabschUmeyamaFFT K_idx itop q₂ q₁).head hne = c₀ := by
     simp only [hfft_eq, List.head_cons]
   rw [hhead_eq] at hhead_min
-  have hfirst_le : (procedure3FirstIter K_idx hK itop ω q₁ q₂).energy ≤
-      (procedure3RefineCouple ω q₁ q₂ c₀).energy := by
-    rw [procedure3FirstIter_def, hfft_eq]
+  have hfirst_le : (procedure3FirstIter K_idx hK itop ω q₁ q₂ lstrp).energy ≤
+      (procedure3RefineCouple ω q₁ q₂ c₀ lstrp).energy := by
+    rw [procedure3FirstIter_def K_idx hK itop ω q₁ q₂ lstrp, hfft_eq]
     exact selectMinBy_le_init Procedure3State.energy _ _
   refine hfirst_le.trans ?_
   have hsh0 : discrShiftedRotEnergy q₂ q₁ m₀ R₀ = 0 := by
@@ -846,9 +879,10 @@ theorem procedure3_energy_eq_zero_of_exact {d L : ℕ} [NeZero L]
       Matrix.toEuclideanLin c₀.2 (shiftedClosedNodes q₁ c₀.1 l) =
         cubicSplineInterp P q₂ (P.pts l) := fun l ↦ by
     rw [hall_c0 l, cubicSplineInterp_pts]
-  have hγ : (procedure3RefineCouple ω q₁ q₂ c₀).γ = P.pts :=
-    solveDPDiffeom_self P hω hself
-  change discrClosedMismatchEnergy q₁ q₂ c₀.1 c₀.2 (procedure3RefineCouple ω q₁ q₂ c₀).γ ≤ 0
+  have hγ : (procedure3RefineCouple ω q₁ q₂ c₀ lstrp).γ = P.pts :=
+    adaptDPGen_self P hω hself lstrp
+  change discrClosedMismatchEnergy q₁ q₂ c₀.1 c₀.2
+    (procedure3RefineCouple ω q₁ q₂ c₀ lstrp).γ ≤ 0
   rw [hγ, discrClosedMismatchEnergy_def]
   suffices h0 : (∑ l : Fin L,
       ‖Matrix.toEuclideanLin c₀.2 (shiftedClosedNodes q₁ c₀.1 ⟨l.1, Nat.lt_succ_of_lt l.2⟩) -

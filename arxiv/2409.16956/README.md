@@ -1,7 +1,9 @@
 # Informed Deep Hierarchical Classification: A Non-Standard Analysis Inspired Approach
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Lorenzo Fiaschi and Marco Cococcioni, *"Informed deep hierarchical
-classification: a non-standard analysis inspired approach"* (`arXiv:2409.16956v1`, 2024), proved
+classification: a non-standard analysis inspired approach"* (`arXiv:2409.16956v2`, 2024), proved
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms,
 zero `sorry`, zero external megatheorems, and zero unproved conjecture hypotheses.
 
@@ -10,7 +12,7 @@ zero `sorry`, zero external megatheorems, and zero unproved conjecture hypothese
 - **Title**: *Informed deep hierarchical classification: a non-standard analysis inspired approach*
 - **Author(s)**: Lorenzo Fiaschi, Marco Cococcioni
 - **Copyright**: Copyright © 2024 Lorenzo Fiaschi, Marco Cococcioni ("IEEE is credited as copyright holder of the present version of the manuscript.", retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2409.16956 (`arXiv:2409.16956v1`); arXiv cs.AI (2024)
+- **Source**: https://arxiv.org/abs/2409.16956 (`arXiv:2409.16956v2`); arXiv cs.AI (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -21,7 +23,7 @@ zero `sorry`, zero external megatheorems, and zero unproved conjecture hypothese
   display examples, remarks, and architectural constructions in Section 1 (`⟨T, S, F⟩` tree
   hierarchies), Section 2 (`main.tex:115-218`), Sections 4.1-4.3 (`main.tex:281-802`), Section 5.1
   Figure 11 advantage skip-connection topology (`main.tex:882-891`), and Supplementary Section 1
-  (`supplementary.tex:45-153`). Where a compiled statement in `arXiv:2409.16956v1` admits a
+  (`supplementary.tex:45-153`). Where a compiled statement in `arXiv:2409.16956v2` admits a
   mathematical counterexample under the paper's standing hypotheses, both a concrete counterexample
   on the shared paper carriers and the sharp repaired theorem are formalized and documented under
   `## Formalization Notes` below.
@@ -137,7 +139,7 @@ zero `sorry`, zero external megatheorems, and zero unproved conjecture hypothese
 
 Every item below records a mathematical discrepancy in a compiled statement of
 `main.tex` or `supplementary.tex`
-(`arXiv:2409.16956v1`) under the paper's standing hypotheses, backed by both a compiled public
+(`arXiv:2409.16956v2`) under the paper's standing hypotheses, backed by both a compiled public
 counterexample theorem on the shared paper carriers and a proved repaired theorem inside
 `namespace Papers.arxiv_2409_16956`.
 

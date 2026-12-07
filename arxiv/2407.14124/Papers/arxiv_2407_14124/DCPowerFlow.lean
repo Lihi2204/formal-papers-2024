@@ -58,13 +58,13 @@ concrete multi-bus benchmark networks under standard Lean axioms.
 ## Source correspondence
 
 Formalizes Section III and Subsection III-B.1 of Matias Vistnes, Vijay Venu Vadlamudi, and Oddbjørn
-Gjerde, `arXiv:2407.14124v1`: pre-contingency DC power flow and PTDFs (Eqs. (3a)--(4b)),
-post-contingency DC power flow and Methods II/IV (Eqs. (5a)--(6), (8), and III-B.2), and
+Gjerde, `arXiv:2407.14124v1`: pre-contingency DC power flow and PTDFs (Eqs. (7)--(10)),
+post-contingency DC power flow and Methods II/IV (Eqs. (11)--(14) and III-B.2), and
 single-outage radial system separation (III-B.2, p. 3, and III-C, p. 4).
 
 ## Formalization Notes
 
-- In `arXiv:2407.14124v1`, Eq. (8) writes $\bm{\varphi}^k[m,:] = \bm{H}^k \setminus
+- In `arXiv:2407.14124v1`, Eq. (14) writes $\bm{\varphi}^k[m,:] = \bm{H}^k \setminus
   (\bm{\Phi}^k[m,:] \cdot \bm{\Psi}^k)$. Since $\bm{\Phi}^k$ has size $B \times (N - 1)$ while
   $\bm{\Psi}^k$ has size $B \times B$, right-multiplying the $(N - 1)$-row $\bm{\Phi}^k[m,:]$ by
   $\bm{\Psi}^k$ is only dimensionally compatible when $B = N - 1$. Using the product order
@@ -74,7 +74,7 @@ single-outage radial system separation (III-B.2, p. 3, and III-C, p. 4).
   (`PowerGrid.method4PTDFRow_eq_contReducedPTDFMatrix_row`).
 -/
 
-@[expose] public section
+public section
 
 open Matrix
 
@@ -87,7 +87,7 @@ section GraphHelpers
 variable {V E : Type*}
 
 /-- Undirected simple graph on `V` whose edges are distinct vertices joined by an active branch. -/
-def activeGraphFor (fromNode toNode : E → V) (active : E → Prop) : SimpleGraph V where
+@[expose] def activeGraphFor (fromNode toNode : E → V) (active : E → Prop) : SimpleGraph V where
   Adj u v := u ≠ v ∧ ∃ l : E, active l ∧
     ((fromNode l = u ∧ toNode l = v) ∨ (fromNode l = v ∧ toNode l = u))
   symm := by
@@ -253,7 +253,7 @@ theorem reactance_ne_zero (G : PowerGrid V E) (l : E) : G.reactance l ≠ 0 :=
   (G.reactance_pos l).ne'
 
 /-- Branch susceptance $b_l = x_l^{-1}$ of branch $l$. -/
-noncomputable def susceptance (G : PowerGrid V E) (l : E) : ℝ := (G.reactance l)⁻¹
+@[expose] noncomputable def susceptance (G : PowerGrid V E) (l : E) : ℝ := (G.reactance l)⁻¹
 theorem susceptance_def (G : PowerGrid V E) : G.susceptance = fun l ↦ (G.reactance l)⁻¹ := rfl
 @[simp, grind =] theorem susceptance_apply (G : PowerGrid V E) (l : E) :
     G.susceptance l = (G.reactance l)⁻¹ := rfl
@@ -286,7 +286,7 @@ variable {V E : Type*}
 
 /-- Full branch--bus connectivity matrix $\bm{\Phi}_{\mathrm{full}} \in \mathbb{R}^{E \times V}$,
 with `+1` at `fromNode l`, `-1` at `toNode l` when `fromNode l ≠ toNode l`, and `0` elsewhere. -/
-def fullConnectivityMatrix [DecidableEq V] (G : PowerGrid V E) : Matrix E V ℝ :=
+@[expose] def fullConnectivityMatrix [DecidableEq V] (G : PowerGrid V E) : Matrix E V ℝ :=
   -(ElectricalNetwork.directedIncidenceMatrix G.fromNode G.toNode)ᵀ
 theorem fullConnectivityMatrix_def [DecidableEq V] (G : PowerGrid V E) :
     G.fullConnectivityMatrix =
@@ -300,26 +300,27 @@ theorem fullConnectivityMatrix_def [DecidableEq V] (G : PowerGrid V E) :
 /-- At the sending-end bus of a non-loop branch, `fullConnectivityMatrix` equals `1`. -/
 theorem fullConnectivityMatrix_apply_fromNode [DecidableEq V] (G : PowerGrid V E) {l : E}
     (hne : G.fromNode l ≠ G.toNode l) : G.fullConnectivityMatrix l (G.fromNode l) = 1 := by
-  simp [hne]
+  rw [G.fullConnectivityMatrix_apply]; simp [hne]
 
 /-- At the receiving-end bus of a non-loop branch, `fullConnectivityMatrix` equals `-1`. -/
 theorem fullConnectivityMatrix_apply_toNode [DecidableEq V] (G : PowerGrid V E) {l : E}
     (hne : G.fromNode l ≠ G.toNode l) : G.fullConnectivityMatrix l (G.toNode l) = -1 := by
-  simp [hne.symm]
+  rw [G.fullConnectivityMatrix_apply]; simp [hne.symm]
 
 /-- Outside the endpoints of branch `l`, `fullConnectivityMatrix` vanishes. -/
 theorem fullConnectivityMatrix_apply_of_ne [DecidableEq V] (G : PowerGrid V E) {l : E} {n : V}
     (hfrom : n ≠ G.fromNode l) (hto : n ≠ G.toNode l) : G.fullConnectivityMatrix l n = 0 := by
-  simp [hfrom, hto]
+  rw [G.fullConnectivityMatrix_apply]; simp [hfrom, hto]
 
 /-- Multiplying `fullConnectivityMatrix` by full bus angles computes branch angle differences. -/
 theorem fullConnectivityMatrix_mulVec_apply [Fintype V] [DecidableEq V] (G : PowerGrid V E)
     (θ : V → ℝ) (l : E) :
     (G.fullConnectivityMatrix *ᵥ θ) l = θ (G.fromNode l) - θ (G.toNode l) := by
-  rw [fullConnectivityMatrix_def, Matrix.neg_mulVec, Pi.neg_apply,
+  rw [G.fullConnectivityMatrix_def, Matrix.neg_mulVec, Pi.neg_apply,
     ElectricalNetwork.directedIncidenceMatrix_transpose_mulVec_apply, neg_sub]
 
 /-- Reference-reduced branch--bus connectivity matrix $\bm{\Phi}$ on non-reference buses. -/
+@[expose]
 def connectivityMatrix [DecidableEq V] (G : PowerGrid V E) : Matrix E {v : V // v ≠ G.refBus} ℝ :=
   G.fullConnectivityMatrix.submatrix id Subtype.val
 theorem connectivityMatrix_def [DecidableEq V] (G : PowerGrid V E) :
@@ -328,6 +329,7 @@ theorem connectivityMatrix_def [DecidableEq V] (G : PowerGrid V E) :
     (u : {v : V // v ≠ G.refBus}) : G.connectivityMatrix l u = G.fullConnectivityMatrix l u.1 := rfl
 
 /-- Diagonal branch susceptance matrix $\bm{\Psi} = \mathrm{diag}(b)$. -/
+@[expose]
 noncomputable def diagSusceptanceMatrix [DecidableEq E] (G : PowerGrid V E) : Matrix E E ℝ :=
   Matrix.diagonal G.susceptance
 theorem diagSusceptanceMatrix_def [DecidableEq E] (G : PowerGrid V E) :
@@ -340,7 +342,7 @@ variable [Fintype E] [DecidableEq V] [DecidableEq E]
 
 /-- Full branch susceptance matrix $\bm{\Psi} \bm{\Phi}_{\mathrm{full}} \in \mathbb{R}^{E \times V}$
 mapping full bus angles to directed DC branch flows. -/
-noncomputable def lineSusceptance (G : PowerGrid V E) : Matrix E V ℝ :=
+@[expose] noncomputable def lineSusceptance (G : PowerGrid V E) : Matrix E V ℝ :=
   ElectricalNetwork.lineSusceptanceMatrix G.fromNode G.toNode G.susceptance
 theorem lineSusceptance_def (G : PowerGrid V E) :
     G.lineSusceptance =
@@ -354,7 +356,7 @@ theorem lineSusceptance_def (G : PowerGrid V E) :
 -/
 theorem lineSusceptance_eq_mul (G : PowerGrid V E) :
     G.lineSusceptance = G.diagSusceptanceMatrix * G.fullConnectivityMatrix := by
-  rw [lineSusceptance_def, ElectricalNetwork.lineSusceptanceMatrix_def, diagSusceptanceMatrix_def,
+  rw [G.lineSusceptance_def, ElectricalNetwork.lineSusceptanceMatrix_def, diagSusceptanceMatrix_def,
     fullConnectivityMatrix_def]
 
 /-- Restricting `lineSusceptance` to non-reference columns gives
@@ -362,7 +364,7 @@ theorem lineSusceptance_eq_mul (G : PowerGrid V E) :
 theorem lineSusceptance_submatrix_eq (G : PowerGrid V E) :
     G.lineSusceptance.submatrix id Subtype.val =
       G.diagSusceptanceMatrix * G.connectivityMatrix := by
-  ext l u; simp [lineSusceptance_eq_mul, Matrix.mul_apply]
+  ext l u; simp [G.lineSusceptance_eq_mul, Matrix.mul_apply]
 
 /-- Directed DC power flow on branch `l` induced by full bus voltage angles `θ`. -/
 theorem lineSusceptance_mulVec_apply [Fintype V] (G : PowerGrid V E) (θ : V → ℝ) (l : E) :
@@ -371,7 +373,7 @@ theorem lineSusceptance_mulVec_apply [Fintype V] (G : PowerGrid V E) (θ : V →
   exact ElectricalNetwork.lineSusceptanceMatrix_mulVec_apply G.fromNode G.toNode G.susceptance θ l
 
 /-- Full bus susceptance Laplacian $\bm{B}_{\mathrm{bus}} \in \mathbb{R}^{V \times V}$. -/
-noncomputable def fullSusceptanceMatrix (G : PowerGrid V E) : Matrix V V ℝ :=
+@[expose] noncomputable def fullSusceptanceMatrix (G : PowerGrid V E) : Matrix V V ℝ :=
   ElectricalNetwork.busSusceptanceMatrix G.fromNode G.toNode G.susceptance
 theorem fullSusceptanceMatrix_def (G : PowerGrid V E) :
     G.fullSusceptanceMatrix =
@@ -382,7 +384,7 @@ G.fullConnectivityMatrix`. -/
 theorem fullSusceptanceMatrix_eq_connectivity_mul (G : PowerGrid V E) :
     G.fullSusceptanceMatrix =
       G.fullConnectivityMatrixᵀ * G.diagSusceptanceMatrix * G.fullConnectivityMatrix := by
-  rw [fullSusceptanceMatrix_def, ElectricalNetwork.busSusceptanceMatrix_eq_incidence_mul,
+  rw [G.fullSusceptanceMatrix_def, ElectricalNetwork.busSusceptanceMatrix_eq_incidence_mul,
     fullConnectivityMatrix_def, diagSusceptanceMatrix_def, Matrix.transpose_neg,
     Matrix.transpose_transpose, Matrix.neg_mul, Matrix.mul_neg, Matrix.neg_mul, neg_neg]
 
@@ -398,7 +400,7 @@ theorem isSymm_fullSusceptanceMatrix (G : PowerGrid V E) : G.fullSusceptanceMatr
   ElectricalNetwork.isSymm_busSusceptanceMatrix G.fromNode G.toNode G.susceptance
 
 /-- Reference-reduced bus susceptance matrix $\bm{H}$ on non-reference buses. -/
-noncomputable def susceptanceMatrix (G : PowerGrid V E) :
+@[expose] noncomputable def susceptanceMatrix (G : PowerGrid V E) :
     Matrix {v : V // v ≠ G.refBus} {v : V // v ≠ G.refBus} ℝ :=
   ElectricalNetwork.slackReducedMatrix G.fullSusceptanceMatrix G.refBus
 theorem susceptanceMatrix_def (G : PowerGrid V E) :
@@ -413,7 +415,7 @@ theorem susceptanceMatrix_eq_connectivity_mul (G : PowerGrid V E) :
     G.susceptanceMatrix =
       G.connectivityMatrixᵀ * G.diagSusceptanceMatrix * G.connectivityMatrix := by
   ext u w
-  rw [susceptanceMatrix_apply, fullSusceptanceMatrix_apply, Matrix.mul_assoc, Matrix.mul_apply]
+  rw [G.susceptanceMatrix_apply, fullSusceptanceMatrix_apply, Matrix.mul_assoc, Matrix.mul_apply]
   refine Finset.sum_congr rfl fun l _ ↦ ?_
   rw [Matrix.transpose_apply, connectivityMatrix_apply, diagSusceptanceMatrix_def,
     Matrix.diagonal_mul]; rfl
@@ -425,7 +427,7 @@ theorem isSymm_susceptanceMatrix (G : PowerGrid V E) : G.susceptanceMatrix.IsSym
 variable [Fintype V]
 
 /-- Inverse reduced susceptance matrix $\bm{X} = \bm{H}^{-1}$ on non-reference buses. -/
-noncomputable def invSusceptanceMatrix (G : PowerGrid V E) :
+@[expose] noncomputable def invSusceptanceMatrix (G : PowerGrid V E) :
     Matrix {v : V // v ≠ G.refBus} {v : V // v ≠ G.refBus} ℝ := G.susceptanceMatrix⁻¹
 theorem invSusceptanceMatrix_def (G : PowerGrid V E) :
     G.invSusceptanceMatrix = G.susceptanceMatrix⁻¹ := rfl
@@ -437,7 +439,7 @@ theorem isSymm_invSusceptanceMatrix (G : PowerGrid V E) : G.invSusceptanceMatrix
   G.isSymm_susceptanceMatrix.inv
 
 /-- Zero-padded lift of $\bm{X} = \bm{H}^{-1}$ to all buses $V \times V$. -/
-noncomputable def liftedInvSusceptanceMatrix (G : PowerGrid V E) : Matrix V V ℝ :=
+@[expose] noncomputable def liftedInvSusceptanceMatrix (G : PowerGrid V E) : Matrix V V ℝ :=
   ElectricalNetwork.slackLiftMatrix G.refBus G.invSusceptanceMatrix
 theorem liftedInvSusceptanceMatrix_def (G : PowerGrid V E) :
     G.liftedInvSusceptanceMatrix =
@@ -450,11 +452,13 @@ theorem liftedInvSusceptanceMatrix_def (G : PowerGrid V E) :
 
 /-- Every entry in the reference-bus row of `liftedInvSusceptanceMatrix` vanishes. -/
 theorem liftedInvSusceptanceMatrix_refBus_left (G : PowerGrid V E) (j : V) :
-    G.liftedInvSusceptanceMatrix G.refBus j = 0 := by simp
+    G.liftedInvSusceptanceMatrix G.refBus j = 0 := by
+  rw [G.liftedInvSusceptanceMatrix_apply]; simp
 
 /-- Every entry in the reference-bus column of `liftedInvSusceptanceMatrix` vanishes. -/
 theorem liftedInvSusceptanceMatrix_refBus_right (G : PowerGrid V E) (i : V) :
-    G.liftedInvSusceptanceMatrix i G.refBus = 0 := by simp
+    G.liftedInvSusceptanceMatrix i G.refBus = 0 := by
+  rw [G.liftedInvSusceptanceMatrix_apply]; simp
 
 /-- Symmetry of the zero-padded lifted inverse susceptance matrix. -/
 theorem isSymm_liftedInvSusceptanceMatrix (G : PowerGrid V E) :
@@ -464,6 +468,7 @@ theorem isSymm_liftedInvSusceptanceMatrix (G : PowerGrid V E) :
 
 /-- Reference-reduced PTDF matrix $\bm{\varphi} = \bm{\Psi} \bm{\Phi} \bm{X}$ on non-reference
 buses. -/
+@[expose]
 noncomputable def reducedPTDFMatrix (G : PowerGrid V E) : Matrix E {v : V // v ≠ G.refBus} ℝ :=
   G.diagSusceptanceMatrix * G.connectivityMatrix * G.invSusceptanceMatrix
 theorem reducedPTDFMatrix_def (G : PowerGrid V E) :
@@ -474,7 +479,7 @@ theorem reducedPTDFMatrix_def (G : PowerGrid V E) :
       (G.diagSusceptanceMatrix * G.connectivityMatrix * G.invSusceptanceMatrix) l u := rfl
 
 /-- Full-bus slack-reduced Power Transfer Distribution Factor matrix on $E \times V$. -/
-noncomputable def ptdfMatrix (G : PowerGrid V E) : Matrix E V ℝ :=
+@[expose] noncomputable def ptdfMatrix (G : PowerGrid V E) : Matrix E V ℝ :=
   ElectricalNetwork.slackReducedPTDF G.fromNode G.toNode G.susceptance G.refBus
 theorem ptdfMatrix_def (G : PowerGrid V E) :
     G.ptdfMatrix =
@@ -483,7 +488,7 @@ theorem ptdfMatrix_def (G : PowerGrid V E) :
 /-- Matrix factorization `G.ptdfMatrix = G.lineSusceptance * G.liftedInvSusceptanceMatrix`. -/
 theorem ptdfMatrix_eq_mul (G : PowerGrid V E) :
     G.ptdfMatrix = G.lineSusceptance * G.liftedInvSusceptanceMatrix := by
-  rw [ptdfMatrix_def, ElectricalNetwork.slackReducedPTDF_def, lineSusceptance_def,
+  rw [G.ptdfMatrix_def, ElectricalNetwork.slackReducedPTDF_def, lineSusceptance_def,
     liftedInvSusceptanceMatrix_def, invSusceptanceMatrix_def, susceptanceMatrix_def,
     fullSusceptanceMatrix_def]
 @[simp, grind =] theorem ptdfMatrix_apply (G : PowerGrid V E) (l : E) (n : V) :
@@ -492,7 +497,7 @@ theorem ptdfMatrix_eq_mul (G : PowerGrid V E) :
 
 /-- The reference-bus column of `ptdfMatrix` vanishes identically. -/
 theorem ptdfMatrix_col_refBus (G : PowerGrid V E) (l : E) : G.ptdfMatrix l G.refBus = 0 := by
-  rw [ptdfMatrix_def, ElectricalNetwork.slackReducedPTDF_col_slack]
+  rw [G.ptdfMatrix_def, ElectricalNetwork.slackReducedPTDF_col_slack]
 
 /-- Restricting `ptdfMatrix` to non-reference bus columns yields `reducedPTDFMatrix`. -/
 theorem ptdfMatrix_submatrix_eq_reducedPTDFMatrix (G : PowerGrid V E) :
@@ -535,7 +540,7 @@ theorem diagSusceptanceMatrix_mulVec_invSusceptanceMatrix (G : PowerGrid V E)
     (P_red : {v : V // v ≠ G.refBus} → ℝ) :
     G.diagSusceptanceMatrix *ᵥ (G.connectivityMatrix *ᵥ (G.invSusceptanceMatrix *ᵥ P_red)) =
       G.reducedPTDFMatrix *ᵥ P_red := by
-  rw [reducedPTDFMatrix_def, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
+  rw [G.reducedPTDFMatrix_def, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
 
 /-- If $\bm{H}$ is nonsingular and $\bm{H} \bm{\theta} = \bm{P}$, then
 $\bm{\Psi} \bm{\Phi} \bm{\theta} = \bm{\varphi} \bm{P}$. -/
@@ -556,7 +561,7 @@ theorem dcPowerFlow_reduced_flows_of_eq {G : PowerGrid V E}
 theorem liftedInvSusceptanceMatrix_mulVec_of_ne (G : PowerGrid V E) (P : V → ℝ) {v : V}
     (hv : v ≠ G.refBus) : (G.liftedInvSusceptanceMatrix *ᵥ P) v =
       (G.invSusceptanceMatrix *ᵥ fun u : {w : V // w ≠ G.refBus} ↦ P u.1) ⟨v, hv⟩ := by
-  rw [liftedInvSusceptanceMatrix_def, ElectricalNetwork.slackLiftMatrix_mulVec_of_ne _ _ _ hv]
+  rw [G.liftedInvSusceptanceMatrix_def, ElectricalNetwork.slackLiftMatrix_mulVec_of_ne _ _ _ hv]
 
 /-- For balanced full-bus injections `∑ n, P n = 0` under nonsingular `G.susceptanceMatrix`,
 `G.liftedInvSusceptanceMatrix *ᵥ P` solves the full nodal power balance on all buses. -/
@@ -568,7 +573,7 @@ theorem fullSusceptanceMatrix_mulVec_liftedInv_eq {G : PowerGrid V E}
 /-- Branch flows induced by `G.liftedInvSusceptanceMatrix *ᵥ P` equal `G.ptdfMatrix *ᵥ P`. -/
 theorem lineSusceptance_mulVec_liftedInv_eq_ptdfMatrix (G : PowerGrid V E) (P : V → ℝ) :
     G.lineSusceptance *ᵥ (G.liftedInvSusceptanceMatrix *ᵥ P) = G.ptdfMatrix *ᵥ P := by
-  rw [ptdfMatrix_eq_mul, Matrix.mulVec_mulVec]
+  rw [G.ptdfMatrix_eq_mul, Matrix.mulVec_mulVec]
 
 end PreContingencyMatrices
 
@@ -579,7 +584,7 @@ section Connectivity
 variable {V E : Type*}
 
 /-- Undirected simple graph of all branches of `G` connecting distinct buses. -/
-def activeGraph (G : PowerGrid V E) : SimpleGraph V :=
+@[expose] def activeGraph (G : PowerGrid V E) : SimpleGraph V :=
   activeGraphFor G.fromNode G.toNode (fun _ ↦ True)
 theorem activeGraph_def (G : PowerGrid V E) :
     G.activeGraph = activeGraphFor G.fromNode G.toNode (fun _ ↦ True) := rfl
@@ -590,10 +595,11 @@ theorem activeGraph_def (G : PowerGrid V E) :
   simp [activeGraph_def]
 
 /-- Reference-bus connectivity: every bus in `V` is reachable from `G.refBus` in `G.activeGraph`. -/
+@[expose]
 def IsRefConnected (G : PowerGrid V E) : Prop := ∀ v : V, G.activeGraph.Reachable G.refBus v
 theorem IsRefConnected_def (G : PowerGrid V E) :
     G.IsRefConnected = ∀ v : V, G.activeGraph.Reachable G.refBus v := rfl
-@[simp, grind =] theorem isRefConnected_iff (G : PowerGrid V E) :
+@[grind =] theorem isRefConnected_iff (G : PowerGrid V E) :
     G.IsRefConnected ↔ ∀ v : V, G.activeGraph.Reachable G.refBus v := Iff.rfl
 
 private lemma activeGraph_eq_pos_susceptance (G : PowerGrid V E) :
@@ -638,7 +644,7 @@ theorem isUnit_susceptanceMatrix_iff_isRefConnected (G : PowerGrid V E) :
 /-- Exact equivalence between `IsUnit G.susceptanceMatrix.det` and reference-bus connectivity. -/
 theorem isUnit_det_susceptanceMatrix_iff_isRefConnected (G : PowerGrid V E) :
     IsUnit G.susceptanceMatrix.det ↔ G.IsRefConnected := by
-  rw [← Matrix.isUnit_iff_isUnit_det, isUnit_susceptanceMatrix_iff_isRefConnected]
+  rw [← Matrix.isUnit_iff_isUnit_det, G.isUnit_susceptanceMatrix_iff_isRefConnected]
 
 omit [Fintype V] in
 /-- Exact equivalence between positive definiteness of $\bm{H}$ and reference-bus connectivity. -/
@@ -657,7 +663,7 @@ section Contingency
 variable {V E : Type*}
 
 /-- Post-contingency branch susceptance profile under single outage of branch `l`. -/
-noncomputable def contSusceptance [DecidableEq E] (G : PowerGrid V E) (l : E) : E → ℝ :=
+@[expose] noncomputable def contSusceptance [DecidableEq E] (G : PowerGrid V E) (l : E) : E → ℝ :=
   Function.update G.susceptance l 0
 theorem contSusceptance_def [DecidableEq E] (G : PowerGrid V E) (l : E) :
     G.contSusceptance l = Function.update G.susceptance l 0 := rfl
@@ -680,7 +686,7 @@ theorem contSusceptance_pos_iff [DecidableEq E] (G : PowerGrid V E) (l m : E) :
   · simp [h, G.reactance_pos m]
 
 /-- Post-contingency diagonal branch susceptance matrix $\bm{\Psi}^k$. -/
-noncomputable def contDiagSusceptanceMatrix [DecidableEq E] (G : PowerGrid V E) (l : E) :
+@[expose] noncomputable def contDiagSusceptanceMatrix [DecidableEq E] (G : PowerGrid V E) (l : E) :
     Matrix E E ℝ := Matrix.diagonal (G.contSusceptance l)
 theorem contDiagSusceptanceMatrix_def [DecidableEq E] (G : PowerGrid V E) (l : E) :
     G.contDiagSusceptanceMatrix l = Matrix.diagonal (G.contSusceptance l) := rfl
@@ -690,7 +696,7 @@ theorem contDiagSusceptanceMatrix_def [DecidableEq E] (G : PowerGrid V E) (l : E
   Matrix.diagonal_apply (G.contSusceptance l) m₁ m₂
 
 /-- Post-contingency reduced connectivity matrix $\bm{\Phi}^k$ with row `l` zeroed out. -/
-def contConnectivityMatrix [DecidableEq V] [DecidableEq E] (G : PowerGrid V E) (l : E) :
+@[expose] def contConnectivityMatrix [DecidableEq V] [DecidableEq E] (G : PowerGrid V E) (l : E) :
     Matrix E {v : V // v ≠ G.refBus} ℝ :=
   Matrix.of fun m u ↦ if m = l then 0 else G.connectivityMatrix m u
 theorem contConnectivityMatrix_def [DecidableEq V] [DecidableEq E] (G : PowerGrid V E) (l : E) :
@@ -701,7 +707,7 @@ theorem contConnectivityMatrix_def [DecidableEq V] [DecidableEq E] (G : PowerGri
     G.contConnectivityMatrix l m u = if m = l then 0 else G.connectivityMatrix m u := rfl
 
 /-- Reduced branch incidence vector $\bm{v}_l = (\bm{\Phi}[l,:])^\mathsf{T}$ of branch `l`. -/
-def branchIncidenceVec [DecidableEq V] (G : PowerGrid V E) (l : E) :
+@[expose] def branchIncidenceVec [DecidableEq V] (G : PowerGrid V E) (l : E) :
     {v : V // v ≠ G.refBus} → ℝ := fun u ↦ G.connectivityMatrix l u
 theorem branchIncidenceVec_def [DecidableEq V] (G : PowerGrid V E) (l : E) :
     G.branchIncidenceVec l = fun u ↦ G.connectivityMatrix l u := rfl
@@ -709,7 +715,7 @@ theorem branchIncidenceVec_def [DecidableEq V] (G : PowerGrid V E) (l : E) :
     (u : {v : V // v ≠ G.refBus}) : G.branchIncidenceVec l u = G.connectivityMatrix l u := rfl
 
 /-- Post-contingency undirected simple graph of remaining active branches `m ≠ l`. -/
-def contActiveGraph (G : PowerGrid V E) (l : E) : SimpleGraph V :=
+@[expose] def contActiveGraph (G : PowerGrid V E) (l : E) : SimpleGraph V :=
   activeGraphFor G.fromNode G.toNode (· ≠ l)
 theorem contActiveGraph_def (G : PowerGrid V E) (l : E) :
     G.contActiveGraph l = activeGraphFor G.fromNode G.toNode (· ≠ l) := rfl
@@ -723,7 +729,7 @@ theorem contActiveGraph_le_activeGraph (G : PowerGrid V E) (l : E) :
     G.contActiveGraph l ≤ G.activeGraph := fun _ _ ⟨hne, m, _, hdir⟩ ↦ ⟨hne, m, trivial, hdir⟩
 
 /-- Post-contingency reachability of bus `v` from `G.refBus` after outaging branch `l`. -/
-def IsPostRefReachable (G : PowerGrid V E) (l : E) (v : V) : Prop :=
+@[expose] def IsPostRefReachable (G : PowerGrid V E) (l : E) (v : V) : Prop :=
   (G.contActiveGraph l).Reachable G.refBus v
 theorem IsPostRefReachable_def (G : PowerGrid V E) (l : E) (v : V) :
     G.IsPostRefReachable l v = (G.contActiveGraph l).Reachable G.refBus v := rfl
@@ -734,10 +740,11 @@ theorem isPostRefReachable_refBus (G : PowerGrid V E) (l : E) :
     G.IsPostRefReachable l G.refBus := SimpleGraph.Reachable.refl G.refBus
 
 /-- Post-contingency reference-bus connectivity after outaging branch `l`. -/
+@[expose]
 def IsPostRefConnected (G : PowerGrid V E) (l : E) : Prop := ∀ v : V, G.IsPostRefReachable l v
 theorem IsPostRefConnected_def (G : PowerGrid V E) (l : E) :
     G.IsPostRefConnected l = ∀ v : V, G.IsPostRefReachable l v := rfl
-@[simp, grind =] theorem isPostRefConnected_iff (G : PowerGrid V E) (l : E) :
+@[grind =] theorem isPostRefConnected_iff (G : PowerGrid V E) (l : E) :
     G.IsPostRefConnected l ↔ ∀ v : V, G.IsPostRefReachable l v := Iff.rfl
 
 /-- Post-contingency connectivity after a branch outage implies pre-contingency connectivity. -/
@@ -758,12 +765,12 @@ theorem contDiagSusceptanceMatrix_mul_contConnectivityMatrix_eq (G : PowerGrid V
     G.contDiagSusceptanceMatrix l * G.contConnectivityMatrix l =
       G.contDiagSusceptanceMatrix l * G.connectivityMatrix := by
   ext m u
-  rw [contDiagSusceptanceMatrix_def, Matrix.diagonal_mul, Matrix.diagonal_mul,
+  rw [G.contDiagSusceptanceMatrix_def, Matrix.diagonal_mul, Matrix.diagonal_mul,
     contConnectivityMatrix_apply, contSusceptance_apply]
   split_ifs <;> simp
 
 /-- Post-contingency full branch susceptance matrix on $E \times V$. -/
-noncomputable def contLineSusceptance (G : PowerGrid V E) (l : E) : Matrix E V ℝ :=
+@[expose] noncomputable def contLineSusceptance (G : PowerGrid V E) (l : E) : Matrix E V ℝ :=
   ElectricalNetwork.lineSusceptanceMatrix G.fromNode G.toNode (G.contSusceptance l)
 theorem contLineSusceptance_def (G : PowerGrid V E) (l : E) :
     G.contLineSusceptance l =
@@ -787,7 +794,7 @@ theorem contLineSusceptance_submatrix_eq_mul_connectivityMatrix (G : PowerGrid V
     (G.contLineSusceptance l).submatrix id Subtype.val =
       G.contDiagSusceptanceMatrix l * G.connectivityMatrix := by
   ext m u
-  rw [submatrix_apply, id_eq, contLineSusceptance_apply, contDiagSusceptanceMatrix_def,
+  rw [submatrix_apply, id_eq, G.contLineSusceptance_apply, contDiagSusceptanceMatrix_def,
     Matrix.diagonal_mul, connectivityMatrix_apply]
 
 /-- Restricting `contLineSusceptance l` to non-reference bus columns equals
@@ -795,11 +802,11 @@ theorem contLineSusceptance_submatrix_eq_mul_connectivityMatrix (G : PowerGrid V
 theorem contLineSusceptance_submatrix_eq_mul_contConnectivityMatrix (G : PowerGrid V E) (l : E) :
     (G.contLineSusceptance l).submatrix id Subtype.val =
       G.contDiagSusceptanceMatrix l * G.contConnectivityMatrix l := by
-  rw [contLineSusceptance_submatrix_eq_mul_connectivityMatrix,
+  rw [G.contLineSusceptance_submatrix_eq_mul_connectivityMatrix,
     contDiagSusceptanceMatrix_mul_contConnectivityMatrix_eq]
 
 /-- Post-contingency full bus susceptance Laplacian on $V \times V$ under outage of branch `l`. -/
-noncomputable def contFullSusceptanceMatrix (G : PowerGrid V E) (l : E) : Matrix V V ℝ :=
+@[expose] noncomputable def contFullSusceptanceMatrix (G : PowerGrid V E) (l : E) : Matrix V V ℝ :=
   ElectricalNetwork.busSusceptanceMatrix G.fromNode G.toNode (G.contSusceptance l)
 theorem contFullSusceptanceMatrix_def (G : PowerGrid V E) (l : E) :
     G.contFullSusceptanceMatrix l =
@@ -810,7 +817,7 @@ G.contDiagSusceptanceMatrix l * G.fullConnectivityMatrix`. -/
 theorem contFullSusceptanceMatrix_eq_connectivity_mul (G : PowerGrid V E) (l : E) :
     G.contFullSusceptanceMatrix l =
       G.fullConnectivityMatrixᵀ * G.contDiagSusceptanceMatrix l * G.fullConnectivityMatrix := by
-  rw [contFullSusceptanceMatrix_def, ElectricalNetwork.busSusceptanceMatrix_eq_incidence_mul,
+  rw [G.contFullSusceptanceMatrix_def, ElectricalNetwork.busSusceptanceMatrix_eq_incidence_mul,
     fullConnectivityMatrix_def, contDiagSusceptanceMatrix_def, Matrix.transpose_neg,
     Matrix.transpose_transpose, Matrix.neg_mul, Matrix.mul_neg, Matrix.neg_mul, neg_neg]
 @[simp, grind =] theorem contFullSusceptanceMatrix_apply (G : PowerGrid V E) (l : E) (n v : V) :
@@ -827,7 +834,7 @@ theorem isSymm_contFullSusceptanceMatrix (G : PowerGrid V E) (l : E) :
   ElectricalNetwork.isSymm_busSusceptanceMatrix G.fromNode G.toNode (G.contSusceptance l)
 
 /-- Post-contingency reference-reduced bus susceptance matrix $\bm{H}^k$. -/
-noncomputable def contSusceptanceMatrix (G : PowerGrid V E) (l : E) :
+@[expose] noncomputable def contSusceptanceMatrix (G : PowerGrid V E) (l : E) :
     Matrix {v : V // v ≠ G.refBus} {v : V // v ≠ G.refBus} ℝ :=
   ElectricalNetwork.slackReducedMatrix (G.contFullSusceptanceMatrix l) G.refBus
 theorem contSusceptanceMatrix_def (G : PowerGrid V E) (l : E) :
@@ -925,7 +932,7 @@ theorem isUnit_contSusceptanceMatrix_iff_isPostRefConnected (G : PowerGrid V E) 
 connectivity. -/
 theorem isUnit_det_contSusceptanceMatrix_iff_isPostRefConnected (G : PowerGrid V E) (l : E) :
     IsUnit (G.contSusceptanceMatrix l).det ↔ G.IsPostRefConnected l := by
-  rw [← Matrix.isUnit_iff_isUnit_det, isUnit_contSusceptanceMatrix_iff_isPostRefConnected]
+  rw [← Matrix.isUnit_iff_isUnit_det, G.isUnit_contSusceptanceMatrix_iff_isPostRefConnected]
 
 omit [Fintype V] in
 /-- Exact equivalence between positive definiteness of $\bm{H}^k$ and post-contingency
@@ -938,7 +945,7 @@ theorem posDef_contSusceptanceMatrix_iff_isPostRefConnected [Finite V] (G : Powe
 
 /-- Post-contingency reduced PTDF matrix $\bm{\varphi}^k = \bm{\Psi}^k \bm{\Phi}^k (\bm{H}^k)^{-1}$.
 -/
-noncomputable def contReducedPTDFMatrix (G : PowerGrid V E) (l : E) :
+@[expose] noncomputable def contReducedPTDFMatrix (G : PowerGrid V E) (l : E) :
     Matrix E {v : V // v ≠ G.refBus} ℝ :=
   G.contDiagSusceptanceMatrix l * G.contConnectivityMatrix l * (G.contSusceptanceMatrix l)⁻¹
 theorem contReducedPTDFMatrix_def (G : PowerGrid V E) (l : E) : G.contReducedPTDFMatrix l =
@@ -950,7 +957,7 @@ theorem contReducedPTDFMatrix_def (G : PowerGrid V E) (l : E) : G.contReducedPTD
         (G.contSusceptanceMatrix l)⁻¹) m u := rfl
 
 /-- Post-contingency full-bus slack-reduced PTDF matrix on $E \times V$. -/
-noncomputable def contPTDFMatrix (G : PowerGrid V E) (l : E) : Matrix E V ℝ :=
+@[expose] noncomputable def contPTDFMatrix (G : PowerGrid V E) (l : E) : Matrix E V ℝ :=
   ElectricalNetwork.slackReducedPTDF G.fromNode G.toNode (G.contSusceptance l) G.refBus
 theorem contPTDFMatrix_def (G : PowerGrid V E) (l : E) : G.contPTDFMatrix l =
     ElectricalNetwork.slackReducedPTDF G.fromNode G.toNode (G.contSusceptance l) G.refBus := rfl
@@ -963,7 +970,7 @@ theorem contPTDFMatrix_def (G : PowerGrid V E) (l : E) : G.contPTDFMatrix l =
 /-- The reference-bus column of `contPTDFMatrix l` vanishes identically. -/
 theorem contPTDFMatrix_col_refBus (G : PowerGrid V E) (l m : E) :
     G.contPTDFMatrix l m G.refBus = 0 := by
-  rw [contPTDFMatrix_def, ElectricalNetwork.slackReducedPTDF_col_slack]
+  rw [G.contPTDFMatrix_def, ElectricalNetwork.slackReducedPTDF_col_slack]
 
 /-- Restricting `contPTDFMatrix l` to non-reference bus columns yields `contReducedPTDFMatrix l`. -/
 theorem contPTDFMatrix_submatrix_eq_contReducedPTDFMatrix (G : PowerGrid V E) (l : E) :
@@ -978,7 +985,7 @@ theorem contPTDFMatrix_submatrix_eq_contReducedPTDFMatrix (G : PowerGrid V E) (l
 
 /-- Direct linear-solve post-contingency reduced angles $\bm{\theta}^k = (\bm{H}^k)^{-1} \bm{P}^k$
 (Method II). -/
-noncomputable def method2Angles (G : PowerGrid V E) (l : E)
+@[expose] noncomputable def method2Angles (G : PowerGrid V E) (l : E)
     (P_red : {v : V // v ≠ G.refBus} → ℝ) : {v : V // v ≠ G.refBus} → ℝ :=
   (G.contSusceptanceMatrix l)⁻¹ *ᵥ P_red
 theorem method2Angles_def (G : PowerGrid V E) (l : E) (P_red : {v : V // v ≠ G.refBus} → ℝ) :
@@ -1001,7 +1008,7 @@ theorem contSusceptanceMatrix_mulVec_eq_iff_method2Angles {G : PowerGrid V E} {l
 
 /-- Direct linear-solve post-contingency branch flows
 $\bm{F}^k = \bm{\Psi}^k \bm{\Phi}^k \bm{\theta}^k$ (Method II). -/
-noncomputable def method2Flows (G : PowerGrid V E) (l : E)
+@[expose] noncomputable def method2Flows (G : PowerGrid V E) (l : E)
     (P_red : {v : V // v ≠ G.refBus} → ℝ) : E → ℝ :=
   G.contDiagSusceptanceMatrix l *ᵥ (G.contConnectivityMatrix l *ᵥ G.method2Angles l P_red)
 theorem method2Flows_def (G : PowerGrid V E) (l : E) (P_red : {v : V // v ≠ G.refBus} → ℝ) :
@@ -1015,11 +1022,12 @@ theorem method2Flows_def (G : PowerGrid V E) (l : E) (P_red : {v : V // v ≠ G.
 /-- Branch flow on the outaged branch `l` itself vanishes in `method2Flows`. -/
 theorem method2Flows_self (G : PowerGrid V E) (l : E) (P_red : {v : V // v ≠ G.refBus} → ℝ) :
     G.method2Flows l P_red l = 0 := by
-  rw [method2Flows_def, contDiagSusceptanceMatrix_def, Matrix.mulVec_diagonal,
+  rw [G.method2Flows_def, contDiagSusceptanceMatrix_def, Matrix.mulVec_diagonal,
     contSusceptance_apply]; simp
 
 /-- Direct linear-solve computation of row `m` of the post-contingency reduced PTDF matrix
 (Method IV), solving $\bm{H}^k \bm{z} = (\bm{\Psi}^k \bm{\Phi}^k)[m,:]^\mathsf{T}$. -/
+@[expose]
 noncomputable def method4PTDFRow (G : PowerGrid V E) (l m : E) : {v : V // v ≠ G.refBus} → ℝ :=
   (G.contSusceptanceMatrix l)⁻¹ *ᵥ (G.contSusceptance l m • G.contConnectivityMatrix l m)
 theorem method4PTDFRow_def (G : PowerGrid V E) (l m : E) : G.method4PTDFRow l m =
@@ -1045,7 +1053,7 @@ theorem method4PTDFRow_eq_contReducedPTDFMatrix_row (G : PowerGrid V E) (l m : E
 theorem method2Flows_eq_contReducedPTDFMatrix_mulVec (G : PowerGrid V E) (l : E)
     (P_red : {v : V // v ≠ G.refBus} → ℝ) :
     G.method2Flows l P_red = G.contReducedPTDFMatrix l *ᵥ P_red := by
-  rw [method2Flows_def, method2Angles_def, contReducedPTDFMatrix_def, Matrix.mulVec_mulVec,
+  rw [G.method2Flows_def, method2Angles_def, contReducedPTDFMatrix_def, Matrix.mulVec_mulVec,
     Matrix.mulVec_mulVec]
 
 /-- Full-bus post-contingency PTDF flows agree with `method2Flows` on non-reference injections. -/
@@ -1312,7 +1320,7 @@ end PowerGrid
 section Benchmarks
 
 /-- Canonical two-bus single-branch transmission network (`0 → 1`, reactance `1`, `refBus = 0`). -/
-def twoBusGrid : PowerGrid (Fin 2) (Fin 1) where
+@[expose] def twoBusGrid : PowerGrid (Fin 2) (Fin 1) where
   fromNode := fun _ ↦ 0
   toNode := fun _ ↦ 1
   reactance := fun _ ↦ 1
@@ -1340,7 +1348,7 @@ theorem twoBusGrid_not_isPostRefConnected : ¬ twoBusGrid.IsPostRefConnected 0 :
 
 /-- Parametric three-bus meshed triangle grid with positive branch reactances `x₀, x₁, x₂` on
 branches `0 : 1 → 0`, `1 : 2 → 0`, and `2 : 1 → 2` (`refBus = 0`). -/
-def triangleGrid (x₀ x₁ x₂ : ℝ) (hx₀ : 0 < x₀) (hx₁ : 0 < x₁) (hx₂ : 0 < x₂) :
+@[expose] def triangleGrid (x₀ x₁ x₂ : ℝ) (hx₀ : 0 < x₀) (hx₁ : 0 < x₁) (hx₂ : 0 < x₂) :
     PowerGrid (Fin 3) (Fin 3) where
   fromNode := ![1, 2, 1]
   toNode := ![0, 0, 2]
@@ -1392,7 +1400,7 @@ theorem triangleGrid_isRefConnected (x₀ x₁ x₂ : ℝ) (hx₀ : 0 < x₀) (h
 
 /-- Four-bus meshed-plus-radial benchmark network (`refBus = 0`) with loop branches `0, 1, 2` and
 radial spur `3 : 2 → 3`. -/
-noncomputable def fourBusLoopRadialGrid : PowerGrid (Fin 4) (Fin 4) where
+@[expose] noncomputable def fourBusLoopRadialGrid : PowerGrid (Fin 4) (Fin 4) where
   fromNode := ![1, 2, 1, 2]
   toNode := ![0, 0, 2, 3]
   reactance := ![1, 1, 1 / 2, 1]

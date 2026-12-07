@@ -1,5 +1,7 @@
 # A Quantum "Lifting Theorem" for Constructions of Pseudorandom Generators from Random Oracles (`arXiv:2401.14319`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 A `sorry`-free Lean 4 formalization of Jonathan Katz and Benjamin Sela, *"A Quantum 'Lifting Theorem' for Constructions of Pseudorandom Generators from Random Oracles"* (`arXiv:2401.14319`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 Both headline lifting theorems — Theorem 8 for deterministic classical-query PRGs (`Adv_{B,G}^{PRG} ≥ ε / 2`) and the Section 4.3 lifting theorem for `δ`-deterministic quantum-query PRGs (`Adv_{B,G}^{PRG} ≥ ε / 2 - δ`) — are proved in full with their exact stated advantage bounds, together with all supporting quantum preliminaries, transcript-finding lemmas, and classical simulation of pseudo-deterministic quantum oracle algorithms. Four localized technical discrepancies in intermediate lemmas/pseudocode of the source preprint are documented with compiling counterexample theorems and sharp repairs in [Formalization Notes](#formalization-notes).

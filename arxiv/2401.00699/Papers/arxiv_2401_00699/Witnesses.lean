@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Euijun Song, "Quantum walk on simplicial
-   complexes for simplicial community detection", arXiv:2401.00699 (v1),
-   https://arxiv.org/abs/2401.00699v1, DOI: https://doi.org/10.1007/s11128-024-04415-9. Original
+   complexes for simplicial community detection", arXiv:2401.00699 (v3),
+   https://arxiv.org/abs/2401.00699v3, DOI: https://doi.org/10.1007/s11128-024-04415-9. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Tactic
 
 Concrete finite simplicial complexes witnessing non-vacuity and sanity properties for the Hodge
 Laplacian, simplicial modularity, up/down community duality, and Fourier quantum walk
-formalizations of Euijun Song (arXiv:2401.00699v1), under standard Lean axioms:
+formalizations of Euijun Song (arXiv:2401.00699v3), under standard Lean axioms:
 
 * `pathThreeComplex` (`P_3` on `Fin 3`): non-degenerate eigenbasis `(Φ, θ)` (`0`, `π`) and
   transition probabilities `1`, `0`, `1 / 2`.

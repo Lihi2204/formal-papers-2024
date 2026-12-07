@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tom de Jong, Martín Hötzel Escardó,
-   "Continuous and algebraic domains in univalent foundations", arXiv:2407.06956,
+   "Continuous and algebraic domains in univalent foundations", arXiv:2407.06956v5,
    https://arxiv.org/abs/2407.06956, DOI: https://doi.org/10.1016/j.jpaa.2025.108072. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -19,63 +19,62 @@ public import Papers.arxiv_2407_06956.Bilimits
 
 Formalization of single step functions via subsingleton suprema, sup-complete posets and dcpos,
 directification of families via finite list joins, and the construction of small compact bases for
-exponential dcpos `E^D` from Sections 9.2.1–9.2.2 (`\label{sec:exponentials-with-small-bases}`,
-lines 4228–4419) of Tom de Jong and Martín Hötzel Escardó,
+exponential dcpos `E^D` from Section 9.2 (lines 4228–4419) of Tom de Jong and Martín Hötzel Escardó,
 *Continuous and algebraic domains in univalent foundations*
-(`submission.tex`, `arXiv:2407.06956`).
+(`submission.tex`, `arXiv:2407.06956v5`).
 
 ## Main declarations
 
 - **Single step functions** (Sec. 9.2.1, ll. 4258–4337): `singleStepFun`, `singleStepFun_isSup`,
   `singleStepFun_irrel`, `singleStepFun_le_iff`, `singleStepFun_of_le`, `singleStepFun_self`,
   `singleStepFun_of_not_le`, `singleStepFun_scottContinuous`, `singleStepHom`
-  (`\label{single-step-function-continuous-if-compact}`), `singleStepHom_le_iff`
-  (`\label{above-single-step-function}`), `singleStepHom_isCompact`
-  (`\label{single-step-function-is-compact}`).
+  (Lemma 9.6), `singleStepHom_le_iff`
+  (Lemma 9.7), `singleStepHom_isCompact`
+  (Lemma 9.8).
 - **Sup-completeness and finite joins** (Sec. 9.2.2, ll. 4341–4400): `SupComplete`,
   `SupComplete.isProp`, `IsSupComplete`, `isSupComplete_iff_nonempty`,
   `SupComplete.toPointedDCPO`, `FiniteJoins`, `SupComplete.toFiniteJoins`,
-  `dcpoExp_supComplete`, `omegaDCPO_supComplete`, `powersetDCPO_supComplete`,
+  `dcpoExpSupComplete`, `omegaDCPOSupComplete`, `powersetDCPOSupComplete`,
   `SupComplete.ofIso`, `liftingNat_not_isSupComplete` (Sec. 10, l. 4597).
 - **Supremum of single step functions and directification** (Sec. 9.2.2, ll. 4347–4394):
-  `expStepMap`, `isSup_singleStepHoms_below` (`\label{sup-of-single-step-functions}`),
-  `directification` (`\label{directification}`), `directification_singleton`,
+  `expStepMap`, `isSup_singleStepHoms_below` (Lemma 9.9),
+  `directification` (Definition 9.10), `directification_singleton`,
   `directification_append`, `directification_isDirected`, `directification_isSupremum_iff`,
-  `directification_isCompact` (`\label{directification-is-compact}`).
+  `directification_isCompact` (Lemma 9.11).
 - **Small compact bases on exponentials** (Sec. 9.2.2, ll. 4396–4418):
-  `expDirectifiedBasisMap`, `dcpoExp_smallCompactBasis`, `dcpoExp_hasSmallCompactBasis`
-  (`\label{exponential-has-small-compact-basis}`), and non-vacuity benchmark
+  `expDirectifiedBasisMap`, `dcpoExpSmallCompactBasis`, `dcpoExp_hasSmallCompactBasis`
+  (Theorem 9.12), and non-vacuity benchmark
   `powersetNatExpLiftingNat_benchmark`.
 
 ## Source correspondence
 
 - Section 9.2.1 (`Single step functions`, ll. 4241–4338):
   - Single step function `\ssf{d}{e}` (ll. 4258–4274) -> `singleStepFun`.
-  - `\label{single-step-function-continuous-if-compact}` (ll. 4277–4303) ->
+  - Lemma 9.6 (ll. 4277–4303) ->
     `singleStepFun_scottContinuous`, `singleStepHom`.
-  - `\label{above-single-step-function}` (ll. 4305–4317) -> `singleStepHom_le_iff`.
-  - `\label{single-step-function-is-compact}` (ll. 4319–4337) -> `singleStepHom_isCompact`.
+  - Lemma 9.7 (ll. 4305–4317) -> `singleStepHom_le_iff`.
+  - Lemma 9.8 (ll. 4319–4337) -> `singleStepHom_isCompact`.
 - Section 9.2.2 (`Exponentials with small compact bases`, ll. 4339–4419):
-  - `\label{sup-of-single-step-functions}` (ll. 4347–4374) -> `expStepMap`,
+  - Lemma 9.9 (ll. 4347–4374) -> `expStepMap`,
     `isSup_singleStepHoms_below`.
-  - `\label{directification}` (ll. 4376–4384) -> `FiniteJoins`, `directification`,
+  - Definition 9.10 (ll. 4376–4384) -> `FiniteJoins`, `directification`,
     `directification_isDirected`, `directification_isSupremum_iff`.
-  - `\label{directification-is-compact}` (ll. 4386–4394) -> `directification_isCompact`.
-  - `\label{exponential-has-small-compact-basis}` (ll. 4402–4418) -> `expDirectifiedBasisMap`,
-    `dcpoExp_smallCompactBasis`, `dcpoExp_hasSmallCompactBasis`.
+  - Lemma 9.11 (ll. 4386–4394) -> `directification_isCompact`.
+  - Theorem 9.12 (ll. 4402–4418) -> `expDirectifiedBasisMap`,
+    `dcpoExpSmallCompactBasis`, `dcpoExp_hasSmallCompactBasis`.
 - Section 10 (`Concluding remarks`, l. 4597): `\lifting_{U_0}(\Nat)` is not a `U_0`-sup-lattice ->
   `liftingNat_not_isSupComplete`.
 
 ## Formalization notes
 
 None. (At l. 4342 the introductory sentence writes `\beta_E : B_E \to D` as a typographical slip
-for `\beta_E : B_E \to E`, which is used immediately in `\label{sup-of-single-step-functions}` at
+for `\beta_E : B_E \to E`, which is used immediately in Lemma 9.9 at
 ll. 4350 and 4362–4363.)
 -/
 
 namespace Papers.arxiv_2407_06956
 
-@[expose] public section
+public section
 
 universe v u t u' t'
 
@@ -84,17 +83,18 @@ universe v u t u' t'
 /-- Definition (Sec. 9.2.1, ll. 4258–4274): the *single step function* `(d ⇒ e) : D → E` for a
 locally small `v`-dcpo `D` and pointed `v`-dcpo `E` maps `x : D` to the supremum in `E` of the
 constant-`e` family indexed by the `v`-small subsingleton `(hlD d x).1 ≃ D.LeWitness d x`. -/
+@[expose]
 noncomputable def singleStepFun {D : DCPO.{v, u, t}} (hlD : LocalSmall.{v, u, t} D)
     (E : PointedDCPO.{v, u', t'}) (d : D.carrier) (e : E.toDCPO.carrier)
     (x : D.carrier) : E.toDCPO.carrier :=
-  (pointed_dcpo_prop_sup E
+  (pointedDcpoPropSup E
     (isProp_equiv_left (hlD d x).2 (D.toPoset.leWitness_isProp d x)) (fun _ ↦ e)).1
 
 /-- Supremum specification of `singleStepFun` over the `Type v` subsingleton `(hlD d x).1`. -/
 theorem singleStepFun_isSup_small {D : DCPO.{v, u, t}} (hlD : LocalSmall.{v, u, t} D)
     (E : PointedDCPO.{v, u', t'}) (d : D.carrier) (e : E.toDCPO.carrier) (x : D.carrier) :
     IsSupremum E.toDCPO.toPoset (fun _ : (hlD d x).1 ↦ e) (singleStepFun hlD E d e x) :=
-  (pointed_dcpo_prop_sup E
+  (pointedDcpoPropSup E
     (isProp_equiv_left (hlD d x).2 (D.toPoset.leWitness_isProp d x)) (fun _ ↦ e)).2.down
 
 /-- Supremum specification of `singleStepFun` directly over `D.LeWitness d x`. -/
@@ -147,7 +147,7 @@ theorem singleStepFun_of_not_le {D : DCPO.{v, u, t}} (hlD : LocalSmall.{v, u, t}
     ((singleStepFun_le_iff hlD E d e x E.bot).mpr fun hdx ↦ False.elim (hndx hdx))
     (E.bot_le _)
 
-/-- Lemma `\label{single-step-function-continuous-if-compact}` (Sec. 9.2.1, ll. 4277–4303):
+/-- Lemma 9.6 (Sec. 9.2.1, ll. 4277–4303):
 if `d : D` is compact, then `singleStepFun hlD E d e` is Scott continuous for every `e : E`. -/
 theorem singleStepFun_scottContinuous {D : DCPO.{v, u, t}} (hlD : LocalSmall.{v, u, t} D)
     (E : PointedDCPO.{v, u', t'}) {d : D.carrier} (hd : IsCompact D d)
@@ -160,19 +160,20 @@ theorem singleStepFun_scottContinuous {D : DCPO.{v, u, t}} (hlD : LocalSmall.{v,
   exact (singleStepFun_le_iff hlD E d e (α i) y).mp (hy i) hdi
 
 /-- Bundled Scott continuous single step function `(d ⇒ e) : E^D` for compact `d : D`
-(`\label{single-step-function-continuous-if-compact}`). -/
+(Lemma 9.6). -/
+@[expose]
 noncomputable def singleStepHom {D : DCPO.{v, u, t}} (hlD : LocalSmall.{v, u, t} D)
     (E : PointedDCPO.{v, u', t'}) (d : D.carrier) (hd : IsCompact D d)
     (e : E.toDCPO.carrier) : ScottContinuousHom D E.toDCPO where
   toFun := singleStepFun hlD E d e
-  continuous' := PLift.up (singleStepFun_scottContinuous hlD E hd e)
+  continuous' := ULift.up (PLift.up (singleStepFun_scottContinuous hlD E hd e))
 
 @[simp] theorem singleStepHom_apply {D : DCPO.{v, u, t}} (hlD : LocalSmall.{v, u, t} D)
     (E : PointedDCPO.{v, u', t'}) (d : D.carrier) (hd : IsCompact D d)
     (e : E.toDCPO.carrier) (x : D.carrier) :
     (singleStepHom hlD E d hd e).toFun x = singleStepFun hlD E d e x := rfl
 
-/-- Lemma `\label{above-single-step-function}` (Sec. 9.2.1, ll. 4305–4317):
+/-- Lemma 9.7 (Sec. 9.2.1, ll. 4305–4317):
 a Scott continuous function `f : D → E` is above `(d ⇒ e)` (for compact `d`) iff `e ≤ f(d)`. -/
 theorem singleStepHom_le_iff {D : DCPO.{v, u, t}} (hlD : LocalSmall.{v, u, t} D)
     (E : PointedDCPO.{v, u', t'}) {d : D.carrier} (hd : IsCompact D d)
@@ -187,7 +188,7 @@ theorem singleStepHom_le_iff {D : DCPO.{v, u, t}} (hlD : LocalSmall.{v, u, t} D)
     rw [singleStepHom_apply, singleStepFun_le_iff]
     exact fun hdx ↦ E.toDCPO.le_trans hef (f.monotone hdx)
 
-/-- Lemma `\label{single-step-function-is-compact}` (Sec. 9.2.1, ll. 4319–4337):
+/-- Lemma 9.8 (Sec. 9.2.1, ll. 4319–4337):
 if `d : D` and `e : E` are compact, then `(d ⇒ e)` is compact in `dcpoExp D E.toDCPO`. -/
 theorem singleStepHom_isCompact {D : DCPO.{v, u, t}} (hlD : LocalSmall.{v, u, t} D)
     (E : PointedDCPO.{v, u', t'}) {d : D.carrier} (hd : IsCompact D d)
@@ -212,6 +213,7 @@ structure SupComplete (P : Poset.{u, t}) : Type (max (v + 1) u) where
   isSupAllSup : ∀ (I : Type v) (α : I → P.carrier), PLift (IsSupremum P α (allSup I α))
 
 /-- Supremum `⊔ α` of an arbitrary `Type v`-family in a `v`-sup-complete poset. -/
+@[expose]
 def SupComplete.sup {P : Poset.{u, t}} (S : SupComplete.{v, u, t} P) {I : Type v}
     (α : I → P.carrier) : P.carrier :=
   S.allSup I α
@@ -242,9 +244,10 @@ theorem SupComplete.ext {P : Poset.{u, t}} {S₁ S₂ : SupComplete.{v, u, t} P}
 
 /-- `SupComplete.{v, u, t} P` is a proposition (`IsProp`). -/
 theorem SupComplete.isProp (P : Poset.{u, t}) : IsProp (SupComplete.{v, u, t} P) :=
-  fun _ _ ↦ SupComplete.ext
+  fun _ _ ↦ SupComplete.ext (P := P)
 
 /-- `Prop`-valued predicate asserting that `P` admits suprema for all `Type v`-indexed families. -/
+@[expose]
 def IsSupComplete (P : Poset.{u, t}) : Prop :=
   ∀ {I : Type v} (α : I → P.carrier), ∃ x : P.carrier, IsSupremum P α x
 
@@ -259,6 +262,7 @@ theorem isSupComplete_iff_nonempty (P : Poset.{u, t}) :
     exact ⟨S.sup α, S.isSup_sup α⟩
 
 /-- Extract `SupComplete` from `IsSupComplete`. -/
+@[expose]
 noncomputable def SupComplete.ofIsSupComplete {P : Poset.{u, t}}
     (h : IsSupComplete.{v, u, t} P) : SupComplete.{v, u, t} P :=
   Classical.choice ((isSupComplete_iff_nonempty P).mp h)
@@ -269,6 +273,7 @@ theorem SupComplete.isSupComplete {P : Poset.{u, t}} (S : SupComplete.{v, u, t} 
   fun α ↦ ⟨S.sup α, S.isSup_sup α⟩
 
 /-- Least element `⊥ := ⊔ (ZeroU.{v} → P)` of a `v`-sup-complete poset. -/
+@[expose]
 def SupComplete.bot {P : Poset.{u, t}} (S : SupComplete.{v, u, t} P) : P.carrier :=
   S.sup (fun z : ZeroU.{v} ↦ PEmpty.elim z)
 
@@ -278,6 +283,7 @@ theorem SupComplete.bot_le {P : Poset.{u, t}} (S : SupComplete.{v, u, t} P) (x :
 
 /-- Equip a `v`-dcpo `E` whose underlying poset is `v`-sup-complete with its canonical
 `PointedDCPO` structure, preserving `toDCPO = E` definitionally. -/
+@[expose]
 def SupComplete.toPointedDCPO {E : DCPO.{v, u, t}} (S : SupComplete.{v, u, t} E.toPoset) :
     PointedDCPO.{v, u, t} where
   toDCPO := E
@@ -333,6 +339,7 @@ theorem FiniteJoins.join_le_iff {P : Poset.{u, t}} (J : FiniteJoins P)
   P.le_antisymm (J.join_le (J.bot_le x) (P.le_refl x)) (J.le_join_right J.bot x)
 
 /-- Every `v`-sup-complete poset admits finite joins via `ZeroU.{v}` and `TwoU.{v}`. -/
+@[expose]
 def SupComplete.toFiniteJoins {P : Poset.{u, t}} (S : SupComplete.{v, u, t} P) : FiniteJoins P where
   bot := S.bot
   botLe' x := PLift.up (S.bot_le x)
@@ -349,39 +356,43 @@ def SupComplete.toFiniteJoins {P : Poset.{u, t}} (S : SupComplete.{v, u, t} P) :
 
 /-- Pointwise `v`-sup-completeness of `dcpoExp D E` when `E` is `v`-sup-complete
 (Sec. 9.2.2, ll. 4399–4400). -/
-def dcpoExp_supComplete (D : DCPO.{v, u, t}) {E : DCPO.{v, u', t'}}
+@[expose]
+def dcpoExpSupComplete (D : DCPO.{v, u, t}) {E : DCPO.{v, u', t'}}
     (hE : SupComplete.{v, u', t'} E.toPoset) :
-    SupComplete.{v, max 1 u u', max u t'} (dcpoExp D E).toPoset where
+    SupComplete.{v, max (v + 1) u t u' t', max u t'} (dcpoExp D E).toPoset where
   allSup _ α :=
     { toFun := fun x ↦ hE.sup (fun i ↦ (α i).toFun x)
-      continuous' := PLift.up (fun β hβ ↦
+      continuous' := ULift.up (PLift.up (fun β hβ ↦
         ⟨fun j ↦ hE.sup_le fun i ↦
             E.le_trans ((α i).monotone (D.le_sup β hβ j))
               (hE.le_sup (fun k ↦ (α k).toFun (D.sup β hβ)) i),
          fun y hy ↦ hE.sup_le fun i ↦
             ((α i).continuous β hβ).2 y fun j ↦
-              E.le_trans (hE.le_sup (fun k ↦ (α k).toFun (β j)) i) (hy j)⟩) }
+              E.le_trans (hE.le_sup (fun k ↦ (α k).toFun (β j)) i) (hy j)⟩)) }
   isSupAllSup _ α := PLift.up
     (dcpoExp_isSup_of_coord α _ fun x ↦ hE.isSup_sup (fun i ↦ (α i).toFun x))
 
 @[simp] theorem dcpoExp_supComplete_apply (D : DCPO.{v, u, t}) {E : DCPO.{v, u', t'}}
     (hE : SupComplete.{v, u', t'} E.toPoset) {I : Type v}
     (α : I → ScottContinuousHom D E) (x : D.carrier) :
-    ((dcpoExp_supComplete D hE).sup α).toFun x = hE.sup (fun i ↦ (α i).toFun x) := rfl
+    ((dcpoExpSupComplete D hE).sup α).toFun x = hE.sup (fun i ↦ (α i).toFun x) := rfl
 
-/-- `omegaDCPO.{v}` is `v`-sup-complete (`\label{Omega-as-pointed-dcpo}`). -/
-noncomputable def omegaDCPO_supComplete :
+/-- `omegaDCPO.{v}` is `v`-sup-complete (Example 3.11). -/
+@[expose]
+noncomputable def omegaDCPOSupComplete :
     SupComplete.{v, v + 1, v} omegaDCPO.{v}.toDCPO.toPoset where
   allSup _ α := Omega.exists α
   isSupAllSup _ α := PLift.up (omegaDCPO_hasAllSups α)
 
-/-- `powersetDCPO.{v, u} X` is `v`-sup-complete (`\label{powersets-as-pointed-dcpos}`). -/
-noncomputable def powersetDCPO_supComplete (X : Type u) :
+/-- `powersetDCPO.{v, u} X` is `v`-sup-complete (Example 3.12). -/
+@[expose]
+noncomputable def powersetDCPOSupComplete (X : Type u) :
     SupComplete.{v, max u (v + 1), max u v} (powersetDCPO.{v, u} X).toDCPO.toPoset where
   allSup _ α := Powerset.iUnion α
   isSupAllSup _ α := PLift.up (powersetDCPO_hasAllSups α)
 
 /-- Transfer `SupComplete` across a `DCPOIso`. -/
+@[expose]
 def SupComplete.ofIso {D : DCPO.{v, u, t}} {E : DCPO.{v, u', t'}}
     (φ : DCPOIso D E) (hE : SupComplete.{v, u', t'} E.toPoset) :
     SupComplete.{v, u, t} D.toPoset where
@@ -398,7 +409,7 @@ def SupComplete.ofIso {D : DCPO.{v, u, t}} {E : DCPO.{v, u', t'}}
 /-- Concluding Remarks (Sec. 10, l. 4597): `liftingDCPO.{0, 0} Nat` is *not* `U_0`-sup-complete
 (no upper bound exists for `η(0)` and `η(1)`). -/
 theorem liftingNat_not_isSupComplete :
-    ¬ IsSupComplete.{0, 1, 0} (liftingDCPO.{0, 0} Nat).toDCPO.toPoset := by
+    ¬ IsSupComplete.{0, 1, 1} (liftingDCPO.{0, 0} Nat).toDCPO.toPoset := by
   classical
   intro hSup
   let fam : Bool → Lifting.{0, 0} Nat := fun b ↦
@@ -421,6 +432,7 @@ theorem liftingNat_not_isSupComplete :
 
 /-- The single-step-function map `σ : κ_D.idx × κ_E.idx → E^D` sending `(b, c)` to
 `(κ_D b ⇒ κ_E c)` (Sec. 9.2.2, ll. 4396–4397). -/
+@[expose]
 noncomputable def expStepMap {D : DCPO.{v, u, t}} {E : DCPO.{v, u', t'}}
     (κ_D : SmallCompactBasis D) (κ_E : SmallCompactBasis E)
     (hE : SupComplete.{v, u', t'} E.toPoset)
@@ -444,7 +456,7 @@ theorem expStepMap_isCompact {D : DCPO.{v, u, t}} {E : DCPO.{v, u', t'}}
   singleStepHom_isCompact κ_D.toLocalSmall hE.toPointedDCPO
     (κ_D.isCompact bc.1) (κ_E.isCompact bc.2)
 
-/-- Lemma `\label{sup-of-single-step-functions}` (Sec. 9.2.2, ll. 4347–4374):
+/-- Lemma 9.9 (Sec. 9.2.2, ll. 4347–4374):
 if `E` is `v`-sup-complete and `κ_D, κ_E` are small compact bases for `D, E`, then every Scott
 continuous map `f : D → E` is the supremum of the single step functions `(κ_D b ⇒ κ_E c)` below
 `f`. -/
@@ -462,9 +474,10 @@ theorem isSup_singleStepHoms_below {D : DCPO.{v, u, t}} {E : DCPO.{v, u', t'}}
     (expStepMap_le_iff κ_D κ_E hE (b, c) f).mpr hc
   exact (expStepMap_le_iff κ_D κ_E hE (b, c) g).mp (hg ⟨(b, c), PLift.up hstep_f⟩)
 
-/-- Definition `\label{directification}` (Sec. 9.2.2, ll. 4376–4384):
+/-- Definition 9.10 (Sec. 9.2.2, ll. 4376–4384):
 in a poset `P` with finite joins `J`, the *directification* `ᾱ : List I → P` of a family
 `α : I → P` maps each finite list to the join of its elements. -/
+@[expose]
 def directification {P : Poset.{u, t}} (J : FiniteJoins P) {I : Type*}
     (α : I → P.carrier) : List I → P.carrier
   | [] => J.bot
@@ -523,14 +536,14 @@ theorem directification_append {P : Poset.{u, t}} (J : FiniteJoins P) {I : Type*
   have hb₂ := J.isBinaryJoin (directification J α l₁) (directification J α l₂)
   exact P.le_antisymm (hb₁.2.2 _ hb₂.1 hb₂.2.1) (hb₂.2.2 _ hb₁.1 hb₁.2.1)
 
-/-- `directification J α` is always a directed family (`\label{directification}`, ll. 4381–4383). -/
+/-- `directification J α` is always a directed family (Definition 9.10, ll. 4381–4383). -/
 theorem directification_isDirected {P : Poset.{u, t}} (J : FiniteJoins P) {I : Type*}
     (α : I → P.carrier) : IsDirected P (directification J α) := by
   refine (isDirected_iff P).mpr ⟨⟨[]⟩, fun l₁ l₂ ↦ ⟨l₁ ++ l₂, ?_, ?_⟩⟩
   · exact (directification_append_isBinaryJoin J α l₁ l₂).1
   · exact (directification_append_isBinaryJoin J α l₁ l₂).2.1
 
-/-- `directification J α` has the exact same suprema as `α` (`\label{directification}`, l. 4381). -/
+/-- `directification J α` has the exact same suprema as `α` (Definition 9.10, l. 4381). -/
 theorem directification_isSupremum_iff {P : Poset.{u, t}} (J : FiniteJoins P) {I : Type*}
     (α : I → P.carrier) (x : P.carrier) :
     IsSupremum P (directification J α) x ↔ IsSupremum P α x := by
@@ -557,7 +570,7 @@ theorem directification_isCompact_of_pointed {D : PointedDCPO.{v, u, t}}
   | cons i l ih =>
     exact binaryJoin_isCompact (hc i) ih (J.isBinaryJoin (α i) (directification J α l))
 
-/-- Lemma `\label{directification-is-compact}` (Sec. 9.2.2, ll. 4386–4394):
+/-- Lemma 9.11 (Sec. 9.2.2, ll. 4386–4394):
 if each element of `α : I → D` into a `v`-sup-complete dcpo `D` is compact, then every element
 of its directification is compact. -/
 theorem directification_isCompact {D : DCPO.{v, u, t}} (hD : SupComplete.{v, u, t} D.toPoset)
@@ -567,27 +580,29 @@ theorem directification_isCompact {D : DCPO.{v, u, t}} (hD : SupComplete.{v, u, 
 
 /-- Directified basis map `β : List (κ_D.idx × κ_E.idx) → E^D` for the exponential `dcpoExp D E`
 (Sec. 9.2.2, l. 4398). -/
+@[expose]
 noncomputable def expDirectifiedBasisMap {D : DCPO.{v, u, t}} {E : DCPO.{v, u', t'}}
     (κ_D : SmallCompactBasis D) (κ_E : SmallCompactBasis E)
     (hE : SupComplete.{v, u', t'} E.toPoset) :
     List (κ_D.idx × κ_E.idx) → (dcpoExp D E).carrier :=
-  directification (dcpoExp_supComplete D hE).toFiniteJoins (expStepMap κ_D κ_E hE)
+  directification (dcpoExpSupComplete D hE).toFiniteJoins (expStepMap κ_D κ_E hE)
 
-/-- Theorem `\label{exponential-has-small-compact-basis}` (Sec. 9.2.2, ll. 4402–4418):
+/-- Theorem 9.12 (Sec. 9.2.2, ll. 4402–4418):
 if `D` and `E` have specified small compact bases `κ_D` and `κ_E` and `E` is `v`-sup-complete,
 then `expDirectifiedBasisMap κ_D κ_E hE` forms a `SmallCompactBasis` for `dcpoExp D E`. -/
-noncomputable def dcpoExp_smallCompactBasis {D : DCPO.{v, u, t}} {E : DCPO.{v, u', t'}}
+@[expose]
+noncomputable def dcpoExpSmallCompactBasis {D : DCPO.{v, u, t}} {E : DCPO.{v, u', t'}}
     (κ_D : SmallCompactBasis D) (κ_E : SmallCompactBasis E)
     (hE : SupComplete.{v, u', t'} E.toPoset) :
     SmallCompactBasis (dcpoExp D E) :=
-  let J := (dcpoExp_supComplete D hE).toFiniteJoins
+  let J := (dcpoExpSupComplete D hE).toFiniteJoins
   let σ := expStepMap κ_D κ_E hE
   let β := expDirectifiedBasisMap κ_D κ_E hE
-  let hlExp : LocalSmall (dcpoExp D E) := κ_D.toSmallBasis.dcpoExp_locallySmall κ_E.toLocalSmall
+  let hlExp : LocalSmall (dcpoExp D E) := κ_D.toSmallBasis.dcpoExpLocallySmall κ_E.toLocalSmall
   { idx := List (κ_D.idx × κ_E.idx)
     toFun := β
     compact' := fun l ↦ PLift.up
-      (directification_isCompact (dcpoExp_supComplete D hE) σ
+      (directification_isCompact (dcpoExpSupComplete D hE) σ
         (expStepMap_isCompact κ_D κ_E hE) l)
     directed' := fun f ↦ PLift.up (by
       refine (isDirected_iff (dcpoExp D E).toPoset).mpr
@@ -606,14 +621,14 @@ noncomputable def dcpoExp_smallCompactBasis {D : DCPO.{v, u, t}} {E : DCPO.{v, u
 @[simp] theorem dcpoExp_smallCompactBasis_idx {D : DCPO.{v, u, t}} {E : DCPO.{v, u', t'}}
     (κ_D : SmallCompactBasis D) (κ_E : SmallCompactBasis E)
     (hE : SupComplete.{v, u', t'} E.toPoset) :
-    (dcpoExp_smallCompactBasis κ_D κ_E hE).idx = List (κ_D.idx × κ_E.idx) := rfl
+    (dcpoExpSmallCompactBasis κ_D κ_E hE).idx = List (κ_D.idx × κ_E.idx) := rfl
 
 @[simp] theorem dcpoExp_smallCompactBasis_toFun {D : DCPO.{v, u, t}} {E : DCPO.{v, u', t'}}
     (κ_D : SmallCompactBasis D) (κ_E : SmallCompactBasis E)
     (hE : SupComplete.{v, u', t'} E.toPoset) :
-    (dcpoExp_smallCompactBasis κ_D κ_E hE).toFun = expDirectifiedBasisMap κ_D κ_E hE := rfl
+    (dcpoExpSmallCompactBasis κ_D κ_E hE).toFun = expDirectifiedBasisMap κ_D κ_E hE := rfl
 
-/-- Unspecified (`Prop`-valued) form of Theorem `\label{exponential-has-small-compact-basis}`:
+/-- Unspecified (`Prop`-valued) form of Theorem 9.12:
 if `D` and `E` have unspecified small compact bases and `E` is `v`-sup-complete, then `dcpoExp D E`
 has an unspecified small compact basis (and in particular is algebraic). -/
 theorem dcpoExp_hasSmallCompactBasis {D : DCPO.{v, u, t}} {E : DCPO.{v, u', t'}}
@@ -622,23 +637,23 @@ theorem dcpoExp_hasSmallCompactBasis {D : DCPO.{v, u, t}} {E : DCPO.{v, u', t'}}
     HasSmallCompactBasis (dcpoExp D E) := by
   rcases (hasSmallCompactBasis_iff_nonempty D).mp hD with ⟨κ_D⟩
   rcases (hasSmallCompactBasis_iff_nonempty E).mp hE with ⟨κ_E⟩
-  exact (dcpoExp_smallCompactBasis κ_D κ_E (SupComplete.ofIsSupComplete hSup)).hasSmallCompactBasis
+  exact (dcpoExpSmallCompactBasis κ_D κ_E (SupComplete.ofIsSupComplete hSup)).hasSmallCompactBasis
 
 /-! ### Concrete intended-domain non-vacuity benchmark -/
 
 /-- Non-vacuity benchmark on the exponential from `liftingDCPO.{0, 0} Nat` to
 `powersetDCPO.{0, 0} Nat` (domain `ℒ_{U_0}(ℕ)` is *not* `U_0`-sup-complete by
 `liftingNat_not_isSupComplete`, while codomain `𝒫_{U_0}(ℕ)` is `U_0`-sup-complete):
-`dcpoExp_smallCompactBasis` equips the exponential with a small compact basis containing distinct
+`dcpoExpSmallCompactBasis` equips the exponential with a small compact basis containing distinct
 non-trivial compact single-step functions. -/
 theorem powersetNatExpLiftingNat_benchmark :
     let D := (liftingDCPO.{0, 0} Nat).toDCPO
     let E := (powersetDCPO.{0, 0} Nat).toDCPO
-    let κ := dcpoExp_smallCompactBasis
-      (liftingDCPO_smallCompactBasis.{0} Nat)
-      (powersetDCPO_smallCompactBasis.{0} Nat)
-      (powersetDCPO_supComplete.{0, 0} Nat)
-    ¬ IsSupComplete.{0, 1, 0} D.toPoset ∧
+    let κ := dcpoExpSmallCompactBasis
+      (liftingDCPOSmallCompactBasis.{0} Nat)
+      (powersetDCPOSmallCompactBasis.{0} Nat)
+      (powersetDCPOSupComplete.{0, 0} Nat)
+    ¬ IsSupComplete.{0, 1, 1} D.toPoset ∧
     IsAlgebraic (dcpoExp D E) ∧
     ∃ (l₁ l₂ : κ.idx),
       κ.toFun l₁ ≠ κ.toFun l₂ ∧
@@ -646,10 +661,10 @@ theorem powersetNatExpLiftingNat_benchmark :
       IsCompact (dcpoExp D E) (κ.toFun l₂) := by
   let D := (liftingDCPO.{0, 0} Nat).toDCPO
   let E := (powersetDCPO.{0, 0} Nat).toDCPO
-  let κD := liftingDCPO_smallCompactBasis.{0} Nat
-  let κE := powersetDCPO_smallCompactBasis.{0} Nat
-  let hE := powersetDCPO_supComplete.{0, 0} Nat
-  let κ := dcpoExp_smallCompactBasis κD κE hE
+  let κD := liftingDCPOSmallCompactBasis.{0} Nat
+  let κE := powersetDCPOSmallCompactBasis.{0} Nat
+  let hE := powersetDCPOSupComplete.{0, 0} Nat
+  let κ := dcpoExpSmallCompactBasis κD κE hE
   let bc₁ : κD.idx × κE.idx := (Sum.inr (0 : Nat), [(0 : Nat)])
   let bc₂ : κD.idx × κE.idx := (Sum.inr (0 : Nat), [(1 : Nat)])
   let l₁ : κ.idx := [bc₁]
@@ -662,13 +677,13 @@ theorem powersetNatExpLiftingNat_benchmark :
     congrArg (fun f ↦ f.toFun (Lifting.eta (0 : Nat))) heq
   have h1 : (κ.toFun l₁).toFun (Lifting.eta (0 : Nat)) = listToPowerset.{0, 0} [(0 : Nat)] := by
     have hsing : κ.toFun l₁ = expStepMap κD κE hE bc₁ :=
-      directification_singleton (dcpoExp_supComplete D hE).toFiniteJoins (expStepMap κD κE hE) bc₁
+      directification_singleton (dcpoExpSupComplete D hE).toFiniteJoins (expStepMap κD κE hE) bc₁
     rw [hsing]
     exact singleStepFun_self κD.toLocalSmall hE.toPointedDCPO (Lifting.eta (0 : Nat))
       (listToPowerset.{0, 0} [(0 : Nat)])
   have h2 : (κ.toFun l₂).toFun (Lifting.eta (0 : Nat)) = listToPowerset.{0, 0} [(1 : Nat)] := by
     have hsing : κ.toFun l₂ = expStepMap κD κE hE bc₂ :=
-      directification_singleton (dcpoExp_supComplete D hE).toFiniteJoins (expStepMap κD κE hE) bc₂
+      directification_singleton (dcpoExpSupComplete D hE).toFiniteJoins (expStepMap κD κE hE) bc₂
     rw [hsing]
     exact singleStepFun_self κD.toLocalSmall hE.toPointedDCPO (Lifting.eta (0 : Nat))
       (listToPowerset.{0, 0} [(1 : Nat)])

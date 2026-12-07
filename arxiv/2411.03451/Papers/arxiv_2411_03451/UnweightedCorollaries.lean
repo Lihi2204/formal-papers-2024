@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joshua Brakensiek, Venkatesan Guruswami,
-   "Redundancy Is All You Need (for CSP Sparsification)", arXiv:2411.03451 (v1),
+   "Redundancy Is All You Need (for CSP Sparsification)", arXiv:2411.03451 (v2),
    https://arxiv.org/abs/2411.03451. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -23,33 +23,33 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Unweighted Sparsification Applications (§5, §6.4 / Theorem 1.3, §7.1)
+# Unweighted Sparsification Applications (§6, §7.4 / Theorem 1.4, §8.1)
 
 Formalization of the unweighted sparsification corollaries of `thm:main-code` and `thm:main` in
-`arXiv:2411.03451v1` (*Redundancy Is All You Need (for CSP Sparsification)* by Joshua Brakensiek
+`arXiv:2411.03451v2` (*Redundancy Is All You Need (for CSP Sparsification)* by Joshua Brakensiek
 and Venkatesan Guruswami), proved under standard Lean axioms.
 
 ## Main declarations
 
-- `sprCode_groupSupportCode_bound`, `exists_isGroupCodeSparsifier_bound` (§5.1,
-  `thm:group-sparsifier`): non-Abelian group code sparsifiers of size
+- `sprCode_groupSupportCode_bound`, `exists_isGroupCodeSparsifier_bound` (§6.1,
+  `thm:group-sparsifier` / Theorem 6.1): non-Abelian group code sparsifiers of size
   `≤ 400 * log_2 |H| * log_2^7(4m) / ε^2`.
-- `hasTwoCubeCopy_compl_iff_card_univ_one`, `sprCSP_dichotomy_carbonnel` (§5.2, Theorem 5.4):
+- `hasTwoCubeCopy_compl_iff_card_univ_one`, `sprCSP_dichotomy_carbonnel` (§6.2, Theorem 6.3):
   maximum-size sparsification dichotomy `Ω(n^r)` vs
   `O(n^{r - 2^{1 - r}} * (r log_2(4n))^7 / ε^2)` uniformly in `ε ∈ (0, 1)`.
-- `sprCSP_maltsev_bound`, `sprCSP_maltsev_isBigO` (§5.3, `thm:maltsev-spr`): Mal'tsev predicate
-  complement sparsification `O_D(n (r log_2(4n))^7 / ε^2)` uniformly in `ε ∈ (0, 1)`.
+- `sprCSP_maltsev_bound`, `sprCSP_maltsev_isBigO` (§6.3, `thm:maltsev-spr` / Theorem 6.5): Mal'tsev
+  predicate complement sparsification `O_D(n (r log_2(4n))^7 / ε^2)` uniformly in `ε ∈ (0, 1)`.
 - `sprCSP_compl_minor_bound`, `sprCSP_compl_proj_surjective_isBigO`,
   `sprCSP_compl_proj_bijective_bound`, `sprCSP_compl_domainRestrict_bound`,
-  `sprCSP_union_bound` (§5.4, Theorem 5.7): gadget reductions for unweighted CSP sparsification.
-- `sprCSP_threeLinStar_compl_zmod_three_bounds` (§1 & §6.4, `thm:3linG-intro` sparsification
-  part): non-integral sparsification exponent bounds `Ω(n^{1.5})` and
+  `sprCSP_union_bound` (§6.4, Theorem 6.7): gadget reductions for unweighted CSP sparsification.
+- `sprCSP_threeLinStar_compl_zmod_three_bounds` (§1 & §7.4, `thm:3linG-intro` / Theorem 1.4
+  sparsification part): non-integral sparsification exponent bounds `Ω(n^{1.5})` and
   `O(n^{1.6} (log n)^8 / ε^2)` uniformly in `ε ∈ (0, 1)` for `overline{3LIN*_{Z/3Z}}`.
-- `sprCSP_bckPredicate_compl_isBigO` (§7.1 corollary): `O(n^{1.5} (log n)^8 / ε^2)` sparsification
+- `sprCSP_bckPredicate_compl_isBigO` (§8.1 corollary): `O(n^{1.5} (log n)^8 / ε^2)` sparsification
   uniformly in `ε ∈ (0, 1)` for `overline{BCK}`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_03451
 
@@ -58,8 +58,8 @@ open scoped BigOperators
 
 section GroupSparsifier
 
-/-- Explicit sparsifiability bound for non-Abelian group codes (`thm:group-sparsifier`, §5.1):
-for any finite group `G`, subgroup `H ≤ G^ι`, and `ε ∈ (0, 1)`,
+/-- Explicit sparsifiability bound for non-Abelian group codes (`thm:group-sparsifier` / Theorem
+6.1, §6.1): for any finite group `G`, subgroup `H ≤ G^ι`, and `ε ∈ (0, 1)`,
 `SPR(C_H, ε) ≤ 400 * log_2 |H| * log_2^7(4 * |ι|) / ε^2`. -/
 theorem sprCode_groupSupportCode_bound {G ι : Type*} [Group G] [Fintype G] [Fintype ι]
     (H : Subgroup (ι → G)) [Fintype H] {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1) :
@@ -77,8 +77,8 @@ theorem sprCode_groupSupportCode_bound {G ι : Type*} [Group G] [Fintype G] [Fin
   refine hcode.trans (div_le_div_of_nonneg_right ?_ (sq_nonneg ε))
   exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hnrd (by norm_num)) hlog_nn
 
-/-- Explicit `ε`-sparsifier existence for any finite group code `H ≤ G^ι` (`thm:group-sparsifier`,
-§5.1). -/
+/-- Explicit `ε`-sparsifier existence for any finite group code `H ≤ G^ι` (`thm:group-sparsifier` /
+Theorem 6.1, §6.1). -/
 theorem exists_isGroupCodeSparsifier_bound {G ι : Type*} [Group G] [Finite G] [Fintype ι]
     (H : Subgroup (ι → G)) [Fintype H] {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1) :
     ∃ w : ι → ℝ, IsGroupCodeSparsifier H ε w ∧
@@ -129,7 +129,7 @@ private lemma log_le_inv_alpha_rpow {x α : ℝ} (hx : 1 ≤ x) (hα : 0 < α) :
   calc Real.log x = α⁻¹ * (α * Real.log x) := by field_simp [hα.ne']
     _ ≤ α⁻¹ * x ^ α := mul_le_mul_of_nonneg_left h1 (inv_nonneg.mpr hα.le)
 
-/-- Carbonnel maximum-size dichotomy for unweighted CSP sparsification (Theorem 5.4, §5.2):
+/-- Carbonnel maximum-size dichotomy for unweighted CSP sparsification (Theorem 6.3, §6.2):
 for `r ≥ 1`, for every `ε ∈ (0, 1)`, `SPR(R, n, ε) = Ω(n^r)` iff `HasTwoCubeCopy Rᶜ`
 (equivalently `R` intersects some `2`-subcube in a single tuple); otherwise
 `SPR(R, n, ε) = O(n^{r - 2^{1 - r}} * (log_2(4n))^7 / ε^2)` uniformly over `ε ∈ (0, 1)`. -/
@@ -286,8 +286,8 @@ end CarbonnelSparsifier
 
 section MaltsevAndGadgets
 
-/-- Mal'tsev sparsification (`thm:maltsev-spr`, §5.3): for every Mal'tsev predicate `R ⊆ D^r`
-on a finite domain `D` (`1 ≤ r`, `1 ≤ n`, `ε ∈ (0, 1)`),
+/-- Mal'tsev sparsification (`thm:maltsev-spr` / Theorem 6.5, §6.3): for every Mal'tsev predicate
+`R ⊆ D^r` on a finite domain `D` (`1 ≤ r`, `1 ≤ n`, `ε ∈ (0, 1)`),
 `SPR(Rᶜ, n, ε) ≤ 400 * (|D| * (|D| - 1) * n + 1) * (r * log_2(4n))^7 / ε^2`. -/
 theorem sprCSP_maltsev_bound {r n : ℕ} {D : Type*} [Fintype D] {φ : D → D → D → D}
     {R : Set (Fin r → D)} (hR : IsMaltsevPred φ R) (hr : 1 ≤ r) (hn : 1 ≤ n)
@@ -305,8 +305,8 @@ theorem sprCSP_maltsev_bound {r n : ℕ} {D : Type*} [Fintype D] {φ : D → D �
   refine hspr.trans (div_le_div_of_nonneg_right ?_ (sq_nonneg ε))
   exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hnrd (by norm_num)) hlog_nn
 
-/-- Asymptotic Mal'tsev sparsification (`thm:maltsev-spr`, §5.3), uniform over `ε ∈ (0, 1)`:
-`SPR(Rᶜ, n, ε) = O_D(n * (r log_2(4n))^7 / ε^2)`. -/
+/-- Asymptotic Mal'tsev sparsification (`thm:maltsev-spr` / Theorem 6.5, §6.3), uniform over
+`ε ∈ (0, 1)`: `SPR(Rᶜ, n, ε) = O_D(n * (r log_2(4n))^7 / ε^2)`. -/
 theorem sprCSP_maltsev_isBigO {r : ℕ} {D : Type*} [Finite D] {φ : D → D → D → D}
     {R : Set (Fin r → D)} (hR : IsMaltsevPred φ R) (hr : 1 ≤ r) :
     (fun p : ℕ × ℝ ↦ (sprCSP Rᶜ p.1 p.2 : ℝ))
@@ -334,8 +334,8 @@ theorem sprCSP_maltsev_isBigO {r : ℕ} {D : Type*} [Finite D] {φ : D → D →
     _ = 400 * ((Fintype.card D * (Fintype.card D - 1) + 1 : ℕ) : ℝ) *
           ((n : ℝ) * ((r : ℝ) * Real.logb 2 (4 * (n : ℝ))) ^ 7 / ε ^ 2) := by ring
 
-/-- Gadget reduction for unweighted CSP sparsification (contravariant minor, Theorem 5.7 item 1):
-for `R = {b : Fin s → D | b ∘ τ ∈ P}`,
+/-- Gadget reduction for unweighted CSP sparsification (contravariant minor, Theorem 6.7 item 1,
+§6.4): for `R = {b : Fin s → D | b ∘ τ ∈ P}`,
 `SPR(Rᶜ, n, ε) ≤ 400 * SPR(Pᶜ, n, ε) * (s log_2(4n))^7 / ε^2`. -/
 theorem sprCSP_compl_minor_bound {r s n : ℕ} {D : Type*} [Finite D] (P : Set (Fin r → D))
     (τ : Fin r → Fin s) (hs : 1 ≤ s) (hn : 1 ≤ n) {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1) :
@@ -352,8 +352,8 @@ theorem sprCSP_compl_minor_bound {r s n : ℕ} {D : Type*} [Finite D] (P : Set (
   refine hspr.trans (div_le_div_of_nonneg_right ?_ (sq_nonneg ε))
   exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hnrd (by norm_num)) hlog_nn
 
-/-- Gadget reduction for unweighted CSP sparsification (bijective projection, Theorem 5.7 item 1):
-for bijective `π : Fin s → Fin r`,
+/-- Gadget reduction for unweighted CSP sparsification (bijective projection, Theorem 6.7 item 1,
+§6.4): for bijective `π : Fin s → Fin r`,
 `SPR(Rᶜ, n, ε) ≤ 400 * SPR(Pᶜ, n, ε) * (s log_2(4n))^7 / ε^2`. -/
 theorem sprCSP_compl_proj_bijective_bound {r s n : ℕ} {D : Type*} [Finite D]
     (P : Set (Fin r → D)) {π : Fin s → Fin r} (hπ : Function.Bijective π)
@@ -372,8 +372,8 @@ theorem sprCSP_compl_proj_bijective_bound {r s n : ℕ} {D : Type*} [Finite D]
   exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hnrd (by norm_num)) hlog_nn
 
 /-- Gadget reduction for unweighted CSP sparsification (surjective direct-image projection,
-Theorem 5.7 item 1, repaired for surjective maps), uniform over `ε ∈ (0, 1)`: for `P ≠ Set.univ`
-and `π : Fin s → Fin r` surjective,
+Theorem 6.7 item 1, §6.4, repaired for surjective maps), uniform over `ε ∈ (0, 1)`: for
+`P ≠ Set.univ` and `π : Fin s → Fin r` surjective,
 `SPR(Rᶜ, n, ε) = O(SPR(Pᶜ, n, ε) * (s log_2(4n))^7 / ε^2)`. -/
 theorem sprCSP_compl_proj_surjective_isBigO {r s : ℕ} {D : Type*} [Finite D]
     {P : Set (Fin r → D)} (hnu : P ≠ Set.univ) {π : Fin s → Fin r} (hπ : Function.Surjective π)
@@ -410,8 +410,8 @@ theorem sprCSP_compl_proj_surjective_isBigO {r s : ℕ} {D : Type*} [Finite D]
     _ = 400 * max C 0 *
           ((sprCSP Pᶜ n ε : ℝ) * ((s : ℝ) * Real.logb 2 (4 * (n : ℝ))) ^ 7 / ε ^ 2) := by ring
 
-/-- Gadget reduction for unweighted CSP sparsification (domain restriction, Theorem 5.7 item 2):
-for `R = {a : Fin r → E | (fun i ↦ f i (a i)) ∈ P}` with `1 ≤ r ≤ n`,
+/-- Gadget reduction for unweighted CSP sparsification (domain restriction, Theorem 6.7 item 2,
+§6.4): for `R = {a : Fin r → E | (fun i ↦ f i (a i)) ∈ P}` with `1 ≤ r ≤ n`,
 `SPR(Rᶜ, n, ε) ≤ 400 * (2 * r^2)^r * SPR(Pᶜ, n, ε) * (r log_2(4n))^7 / ε^2`. -/
 theorem sprCSP_compl_domainRestrict_bound {r n : ℕ} {D E : Type*} [Finite E]
     (P : Set (Fin r → D)) (f : Fin r → E → D) (hr : 1 ≤ r) (hn : r ≤ n)
@@ -437,7 +437,7 @@ theorem sprCSP_compl_domainRestrict_bound {r n : ℕ} {D E : Type*} [Finite E]
     _ = 400 * ((2 * r ^ 2) ^ r : ℕ) * (sprCSP Pᶜ n ε : ℝ) *
           ((r : ℝ) * Real.logb 2 (4 * (n : ℝ))) ^ 7 := by ring
 
-/-- Gadget reduction for unweighted CSP sparsification (disjunction, Theorem 5.7 item 3):
+/-- Gadget reduction for unweighted CSP sparsification (disjunction, Theorem 6.7 item 3, §6.4):
 `SPR(P ∪ Q, n, ε) ≤ 400 * (SPR(P, n, ε) + SPR(Q, n, ε)) * (r log_2(4n))^7 / ε^2`. -/
 theorem sprCSP_union_bound {r n : ℕ} {D : Type*} [Finite D] (P Q : Set (Fin r → D))
     (hr : 1 ≤ r) (hn : 1 ≤ n) {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1) :
@@ -474,7 +474,7 @@ private lemma logb_four_mul_le_three_div_log_two_mul_log {n : ℕ} (hn : 2 ≤ n
   calc Real.log (4 * (n : ℝ)) ≤ 3 * Real.log (n : ℝ) := h4
     _ = (3 / Real.log 2) * Real.log (n : ℝ) * Real.log 2 := by field_simp [hlog2_pos.ne']
 
-/-- Theorem 1.3 (`thm:3linG-intro`, sparsification part, §1 & §6.4), uniform over `ε ∈ (0, 1)`:
+/-- Theorem 1.4 (`thm:3linG-intro`, sparsification part, §1 & §7.4), uniform over `ε ∈ (0, 1)`:
 `SPR((3LIN*_{Z/3Z})ᶜ, n, ε) = Ω(n^{1.5})` and
 `SPR((3LIN*_{Z/3Z})ᶜ, n, ε) = O(n^{1.6} (log n)^8 / ε^2)`. -/
 theorem sprCSP_threeLinStar_compl_zmod_three_bounds :
@@ -527,7 +527,7 @@ theorem sprCSP_threeLinStar_compl_zmod_three_bounds :
       _ = (400 * (3 : ℝ) ^ 7 * (3 / Real.log 2) ^ 7 * max C 0) *
             ((n : ℝ) ^ (8 / 5 : ℝ) * (Real.log (n : ℝ)) ^ 8 / ε ^ 2) := by ring
 
-/-- Sparsification corollary for `BCK` (§7.1), uniform over `ε ∈ (0, 1)`:
+/-- Sparsification corollary for `BCK` (§8.1), uniform over `ε ∈ (0, 1)`:
 `SPR(BCKᶜ, n, ε) = O(n^{1.5} (log n)^8 / ε^2)`. -/
 theorem sprCSP_bckPredicate_compl_isBigO :
     (fun p : ℕ × ℝ ↦ (sprCSP bckPredicateᶜ p.1 p.2 : ℝ))

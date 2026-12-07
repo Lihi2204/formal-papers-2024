@@ -1,6 +1,8 @@
 # Polynomial Freiman–Ruzsa, Reed–Muller Codes and Shannon Capacity
 
-Complete Lean 4 formalization of Emmanuel Abbe, Colin Sandon, Vladyslav Shashkov, and Maryna Viazovska, *Polynomial Freiman-Ruzsa, Reed-Muller codes and Shannon capacity* (`arXiv:2411.13493v1`), proving that binary Reed–Muller codes achieve Shannon capacity in the weak sense on binary symmetric channels via entropic Polynomial Freiman–Ruzsa polarization.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Complete Lean 4 formalization of Emmanuel Abbe, Colin Sandon, Vladyslav Shashkov, and Maryna Viazovska, *Polynomial Freiman-Ruzsa, Reed-Muller codes and Shannon capacity* (`arXiv:2411.13493v2`), proving that binary Reed–Muller codes achieve Shannon capacity in the weak sense on binary symmetric channels via entropic Polynomial Freiman–Ruzsa polarization.
 
 ## Overview & Proof Architecture
 
@@ -28,12 +30,12 @@ All theorems are proved from first principles under standard Lean axioms (`prope
 
 ## Scope & Mathematical Notes
 
-- Every compiled definition, lemma, proposition, theorem, and corollary from `main-2.tex` (`arXiv:2411.13493v1`) is formalized under standard Lean axioms, with four formalization notes repaired and paired with formal counterexamples in `## Formalization Notes` and `ErrataCounterexamples.lean`.
+- Every compiled definition, lemma, proposition, theorem, and corollary from `main-2.tex` (`arXiv:2411.13493v2`) is formalized under standard Lean axioms, with four formalization notes repaired and paired with formal counterexamples in `## Formalization Notes` and `ErrataCounterexamples.lean`.
 - Section 7 discusses the open directional entropic PFR conjecture (`Additive.EntropicDirectionalPFRConjecture`); the unconditional $c_1 \ge 11$ case and orthogonal-complement entropy identity are proved unconditionally, while the open conjecture for general $c_1 > 0$ is defined as a `Prop` in `PaperLib/Combinatorics/Additive/EntropicDirectionalPFR.lean`.
 
 ## Formalization Notes
 
-This note records formalization notes identified in the compiled LaTeX source (`main-2.tex`, `arXiv:2411.13493v1`) of Emmanuel Abbe, Colin Sandon, Vladyslav Shashkov, and Maryna Viazovska, *Polynomial Freiman-Ruzsa, Reed-Muller codes and Shannon capacity*, together with formal counterexamples in `Papers/arxiv_2411_13493/ErrataCounterexamples.lean` and the amended theorems in the formalization.
+This note records formalization notes identified in the compiled LaTeX source (`main-2.tex`, `arXiv:2411.13493v2`) of Emmanuel Abbe, Colin Sandon, Vladyslav Shashkov, and Maryna Viazovska, *Polynomial Freiman-Ruzsa, Reed-Muller codes and Shannon capacity*, together with formal counterexamples in `Papers/arxiv_2411_13493/ErrataCounterexamples.lean` and the amended theorems in the formalization.
 
 ### 1. Binomial Index in Theorem 3.1(1) (`main-2.tex:323`)
 
@@ -73,9 +75,9 @@ This note records formalization notes identified in the compiled LaTeX source (`
 
 - **Title**: Polynomial Freiman-Ruzsa, Reed-Muller codes and Shannon capacity
 - **Authors**: Emmanuel Abbe, Colin Sandon, Vladyslav Shashkov, Maryna Viazovska
-- **Source & Version**: `arXiv:2411.13493v1` (<https://arxiv.org/abs/2411.13493>), compiled from `main-2.tex`.
+- **Source & Version**: `arXiv:2411.13493v2` (<https://arxiv.org/abs/2411.13493>), compiled from `main-2.tex`.
 - **Copyright**: Copyright © 2026 Emmanuel Abbe, Colin Sandon, Vladyslav Shashkov, Maryna Viazovska.
 - **License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`, <https://creativecommons.org/licenses/by/4.0/>; legal code: <https://creativecommons.org/licenses/by/4.0/legalcode>).
 - **Warranty Disclaimer**: As provided under CC BY 4.0 (§5), the original work and this adapted formalization are provided "as-is" without warranties or representations of any kind.
-- **Adaptation Notice**: This Lean 4 formalization and accompanying documentation constitute an AI-generated adaptation translated from `arXiv:2411.13493v1`, with formal proofs verified in Lean 4 and mathematical corrections recorded in `## Formalization Notes`.
+- **Adaptation Notice**: This Lean 4 formalization and accompanying documentation constitute an AI-generated adaptation translated from `arXiv:2411.13493v2`, with formal proofs verified in Lean 4 and mathematical corrections recorded in `## Formalization Notes`.
 - **Non-Endorsement**: The original authors neither endorse nor sponsor this formalization.

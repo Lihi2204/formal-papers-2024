@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 # Combinatorial Tubing Specializations: Rainbow (Ladders) and Chain (Corollas)
 
 Formalizes the combinatorial tree-tubing derivations of the rainbow approximation (Section 3.1.1)
-and the chain approximation (Section 3.1.2) of `arXiv:2408.15883v1` (`resurgent_tubings.tex`)
+and the chain approximation (Section 3.1.2) of `arXiv:2408.15883v3` (`resurgent_tubings.tex`)
 under standard Lean axioms:
 
 1. **Shared grafting decomposition for compatible labelings**: `approxOuterTubeRootZero`,
@@ -43,7 +43,7 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-- `resurgent_tubings.tex` (`arXiv:2408.15883v1`):
+- `resurgent_tubings.tex` (`arXiv:2408.15883v3`):
   - Section 3.1.1 (lines 574–587): `isLadder_graftAtSlot_iff`, `rainbowTubingGamma`,
     `rainbowTubingOuter`, `isRainbowSolution_rainbowTubing`,
     `rainbowTubingGamma_eq_rainbowAnomalousDim`, `card_planeBinaryTubing_isLadder_eq_catalan`.

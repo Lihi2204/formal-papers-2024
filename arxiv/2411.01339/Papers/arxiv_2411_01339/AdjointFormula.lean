@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pham Viet Hai, Waleed Noor, Osmar Reis
    Severiano, "Cyclicity of composition operators on the Paley-Wiener spaces", arXiv:2411.01339,
-   https://arxiv.org/abs/2411.01339v1, DOI: https://doi.org/10.5802/crmath.765. Original paper
+   https://arxiv.org/abs/2411.01339v4, DOI: https://doi.org/10.5802/crmath.765. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 /-!
 # Fourier Intertwining and Adjoint Formula for Composition Operators
 
-This module formalizes Section 2.3 of `arXiv:2411.01339v1`, showing that every bounded composition
+This module formalizes Section 2.3 of `arXiv:2411.01339v4`, showing that every bounded composition
 operator $C_\phi$ ($\phi(z) = a z + b$, $a \in \mathbb{R}$, $0 < |a| \le 1$, $b \in \mathbb{C}$) on
 the Paley–Wiener space $B^2_\sigma$ is unitarily equivalent via the angular-frequency Fourier
 isometry $\mathfrak{F}$ (`MeasureTheory.PaleyWienerSpace.paleyWienerFourier`) to an explicit
@@ -46,7 +46,7 @@ $(\widehat{C}_\phi^\dagger F)(t) = \overline{e^{i b t}} F(a t)$, proved under st
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2411.01339v1`), Section 2.3 and
+Corresponds to `main.tex` (`arXiv:2411.01339v4`), Section 2.3 and
 Section 3:
 - Proposition 2.1 (`\label{adjoint formula}`, `main.tex:271–301`, including `\eqref{eqc3}` at
   `main.tex:283–285`): `fourierCompOp`, `fourierCompOpAdjoint`,

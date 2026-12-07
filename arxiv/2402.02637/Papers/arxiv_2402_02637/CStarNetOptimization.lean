@@ -49,7 +49,7 @@ commutative $C^*$-algebras $C(\mathcal{Z}, \mathbb{R})$, under standard Lean axi
    distributional convexification ($K = N$).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2402_02637
 
@@ -74,6 +74,7 @@ theorem card_netParamIndex (d : ℕ → ℕ) (L : ℕ) :
 
 /-- Continuous weight matrix at layer `j` with entries in `C(NetParamIndex d L → W, ℝ)`, defined
 on each coordinate by `w^j_{i,k}(z) = α (Sum.inl ⟨j, i, k⟩) (z (Sum.inl ⟨j, i, k⟩))`. -/
+@[expose]
 def coordWeight {d : ℕ → ℕ} {L : ℕ} {W : Type*} [TopologicalSpace W]
     (α : NetParamIndex d L → C(W, ℝ)) (j : Fin L) :
     Matrix (Fin (d (j.1 + 1))) (Fin (d j.1)) C(NetParamIndex d L → W, ℝ) :=
@@ -88,6 +89,7 @@ theorem coordWeight_apply {d : ℕ → ℕ} {L : ℕ} {W : Type*} [TopologicalSp
 
 /-- Continuous bias vector at layer `j` with entries in `C(NetParamIndex d L → W, ℝ)`, defined
 on each coordinate by `b^j_i(z) = α (Sum.inr ⟨j, i⟩) (z (Sum.inr ⟨j, i⟩))`. -/
+@[expose]
 def coordBias {d : ℕ → ℕ} {L : ℕ} {W : Type*} [TopologicalSpace W]
     (α : NetParamIndex d L → C(W, ℝ)) (j : Fin L) :
     Fin (d (j.1 + 1)) → C(NetParamIndex d L → W, ℝ) :=
@@ -102,6 +104,7 @@ theorem coordBias_apply {d : ℕ → ℕ} {L : ℕ} {W : Type*} [TopologicalSpac
 
 /-- Forward evaluation of a standard real-valued `L`-layer feedforward neural network with layer
 widths `d`, weight matrices `Wmat`, bias vectors `bias`, and layer activations `σHat`. -/
+@[expose]
 def evalFeedforwardNet (d : ℕ → ℕ) : (L : ℕ) →
     (∀ j : Fin L, Matrix (Fin (d (j.1 + 1))) (Fin (d j.1)) ℝ) →
     (∀ j : Fin L, Fin (d (j.1 + 1)) → ℝ) →
@@ -155,6 +158,7 @@ def evalRealCStarNet (d : ℕ → ℕ) {Z : Type*} [TopologicalSpace Z] : (L : �
 /-- Realized scalar-valued network `f_z : (Fin (d 0) → ℝ) → (Fin (d L) → ℝ)` obtained by
 evaluating the coordinate weight matrices `coordWeight α` and bias vectors `coordBias α`
 at `z : NetParamIndex d L → W`. -/
+@[expose]
 def realizedNetAt {d : ℕ → ℕ} {L : ℕ} {W : Type*} [TopologicalSpace W]
     (α : NetParamIndex d L → C(W, ℝ))
     (σHat : ∀ j : Fin L, (Fin (d (j.1 + 1)) → ℝ) → (Fin (d (j.1 + 1)) → ℝ))
@@ -368,7 +372,8 @@ theorem probMeasureMix_coe {Z : Type*} [MeasurableSpace Z]
     ((probMeasureMix P Q t ht0 ht1 : MeasureTheory.ProbabilityMeasure Z) :
       MeasureTheory.Measure Z) =
       ENNReal.ofReal t • (P : MeasureTheory.Measure Z) +
-        ENNReal.ofReal (1 - t) • (Q : MeasureTheory.Measure Z) :=
+        ENNReal.ofReal (1 - t) • (Q : MeasureTheory.Measure Z) := by
+  unfold probMeasureMix
   rfl
 
 private theorem integrable_eval_of_bound {d₀ d_L : ℕ} {Z : Type*} [MeasurableSpace Z]
@@ -436,52 +441,173 @@ theorem avgCStarNet_dirac {d₀ d_L : ℕ} {Z : Type*}
     avgCStarNet f (diracProbMeasure z) xHat = f z xHat := by
   simp [avgCStarNet, diracProbMeasure, MeasureTheory.integral_dirac]
 
-/-- Concrete witness that the set of Dirac realizations `{avgCStarNet f (diracProbMeasure z) | z}`
-is not convex in `(Fin 1 → ℝ) → (Fin 1 → ℝ)`: for `L = 1`, `d = fun _ ↦ 1`, `W = Ω = {0, 1}`,
-and identity activation, both `0` and `id` lie in the Dirac realization set, whereas their
-midpoint `(1 / 2 : ℝ) • 0 + (1 / 2 : ℝ) • id` is not realized by any single point `z`. -/
+/-- Concrete interval-domain witness (Section 5.2.2 & Remark A.3) that the set of Dirac
+realizations `{avgCStarNet f (diracProbMeasure z) | z}` is not convex in
+`(Fin 1 → ℝ) → (Fin 1 → ℝ)`: for `L = 1`, `d = fun _ ↦ 1`, the compact interval
+`W = Ω = [-1, 1]`, `α = id`, and ReLU activation `σ(u) = max u 0`, both `x ↦ max (x 0) 0` and
+`x ↦ max (-x 0) 0` lie in the Dirac realization set, whereas their midpoint `x ↦ |x 0| / 2` is not
+realized by any single parameter `z`. -/
 theorem not_convex_diracRealizedSet :
     let d : ℕ → ℕ := fun _ ↦ 1
-    let W := ({0, 1} : Set ℝ)
+    let W := Set.Icc (-1 : ℝ) 1
     let α : NetParamIndex d 1 → C(W, ℝ) := fun _ ↦ ⟨Subtype.val, continuous_subtype_val⟩
-    let σHat : ∀ j : Fin 1, (Fin (d (j.1 + 1)) → ℝ) → (Fin (d (j.1 + 1)) → ℝ) := fun _ ↦ id
+    let σHat : ∀ j : Fin 1, (Fin (d (j.1 + 1)) → ℝ) → (Fin (d (j.1 + 1)) → ℝ) :=
+      fun _ u i ↦ max (u i) 0
     let f := realizedNetAt α σHat
     ¬ Convex ℝ
         (Set.range (fun z : NetParamIndex d 1 → W ↦ avgCStarNet f (diracProbMeasure z))) := by
   intro d W α σHat f hConv
-  let z0 : NetParamIndex d 1 → W := fun _ ↦ ⟨0, by simp [W]⟩
-  let z1 : NetParamIndex d 1 → W := fun idx ↦
+  let zPos : NetParamIndex d 1 → W := fun idx ↦
     match idx with
-    | Sum.inl _ => ⟨1, by simp [W]⟩
-    | Sum.inr _ => ⟨0, by simp [W]⟩
-  have hz0 : avgCStarNet f (diracProbMeasure z0) = 0 := by
+    | Sum.inl _ => ⟨1, by norm_num [W]⟩
+    | Sum.inr _ => ⟨0, by norm_num [W]⟩
+  let zNeg : NetParamIndex d 1 → W := fun idx ↦
+    match idx with
+    | Sum.inl _ => ⟨-1, by norm_num [W]⟩
+    | Sum.inr _ => ⟨0, by norm_num [W]⟩
+  have hzPos : avgCStarNet f (diracProbMeasure zPos) = fun xHat _ ↦ max (xHat 0) 0 := by
     funext xHat i
     fin_cases i
     rw [avgCStarNet_dirac]
     dsimp [f, realizedNetAt, α, σHat, d]
-    simp [Matrix.mulVec, dotProduct, z0]
-  have hz1 : avgCStarNet f (diracProbMeasure z1) = id := by
+    simp [Matrix.mulVec, dotProduct, zPos]
+  have hzNeg : avgCStarNet f (diracProbMeasure zNeg) = fun xHat _ ↦ max (-(xHat 0)) 0 := by
     funext xHat i
     fin_cases i
     rw [avgCStarNet_dirac]
     dsimp [f, realizedNetAt, α, σHat, d]
-    simp [Matrix.mulVec, dotProduct, z1]
-  have hmid := hConv ⟨z0, hz0⟩ ⟨z1, hz1⟩ (a := (1 / 2 : ℝ)) (b := (1 / 2 : ℝ))
+    simp [Matrix.mulVec, dotProduct, zNeg]
+  have hmid := hConv ⟨zPos, hzPos⟩ ⟨zNeg, hzNeg⟩ (a := (1 / 2 : ℝ)) (b := (1 / 2 : ℝ))
     (by norm_num) (by norm_num) (by norm_num)
   obtain ⟨z, hz⟩ := hmid
   dsimp only at hz
-  have hval := congrFun (congrFun hz (fun _ ↦ (1 : ℝ))) 0
-  rw [avgCStarNet_dirac] at hval
-  dsimp only [f, realizedNetAt, α, σHat, d] at hval
-  rw [evalFeedforwardNet_succ, evalFeedforwardNet_zero] at hval
-  simp only [coordWeight_apply, coordBias_apply, id_eq, Matrix.mulVec, dotProduct,
-    Finset.univ_unique, Fin.default_eq_zero, Fin.isValue, Finset.sum_singleton,
-    Pi.add_apply, Pi.smul_apply, Pi.zero_apply, smul_eq_mul, mul_zero, zero_add,
-    mul_one] at hval
-  have hwCases := (z (Sum.inl ⟨0, 0, 0⟩)).2
-  have hbCases := (z (Sum.inr ⟨0, 0⟩)).2
-  simp only [W, Set.mem_insert_iff, Set.mem_singleton_iff] at hwCases hbCases
-  rcases hwCases with hw | hw <;> rcases hbCases with hb | hb <;> norm_num [hw, hb] at hval
+  have eval_z : ∀ x : ℝ,
+      max (((z (Sum.inl ⟨0, 0, 0⟩) : ℝ) * x) + (z (Sum.inr ⟨0, 0⟩) : ℝ)) 0 =
+        (1 / 2 : ℝ) * max x 0 + (1 / 2 : ℝ) * max (-x) 0 := by
+    intro x
+    have hval := congrFun (congrFun hz (fun _ ↦ x)) 0
+    rw [avgCStarNet_dirac] at hval
+    dsimp only [f, realizedNetAt, α, σHat, d] at hval
+    rw [evalFeedforwardNet_succ, evalFeedforwardNet_zero] at hval
+    simpa [coordWeight_apply, coordBias_apply, Matrix.mulVec, dotProduct,
+      Finset.univ_unique, Fin.default_eq_zero, Fin.isValue, Finset.sum_singleton,
+      Pi.add_apply, Pi.smul_apply, smul_eq_mul] using hval
+  have h1 := eval_z 1
+  have hm1 := eval_z (-1)
+  have h0 := eval_z 0
+  norm_num at h1 hm1 h0
+  have hw1 : (z (Sum.inl ⟨0, 0, 0⟩) : ℝ) + (z (Sum.inr ⟨0, 0⟩) : ℝ) = 1 / 2 := by
+    rcases max_choice ((z (Sum.inl ⟨0, 0, 0⟩) : ℝ) + (z (Sum.inr ⟨0, 0⟩) : ℝ)) 0 with h | h
+    · linarith
+    · linarith
+  have hwm1 : -(z (Sum.inl ⟨0, 0, 0⟩) : ℝ) + (z (Sum.inr ⟨0, 0⟩) : ℝ) = 1 / 2 := by
+    rcases max_choice (-(z (Sum.inl ⟨0, 0, 0⟩) : ℝ) + (z (Sum.inr ⟨0, 0⟩) : ℝ)) 0 with h | h
+    · linarith
+    · linarith
+  linarith
+
+/-- Depth-2 linear bottleneck witness over the compact interval `W = Ω = [-1, 1]`: with widths
+`d = [2, 1, 2]` and identity activations, the rank-1 projections `(x₀, x₁) ↦ (x₀, 0)` and
+`(x₀, x₁) ↦ (0, x₁)` lie in the Dirac realization set, whereas their rank-2 midpoint
+`(x₀, x₁) ↦ (x₀ / 2, x₁ / 2)` cannot be realized by any single point `z`. -/
+theorem not_convex_diracRealizedSet_linear_twoLayer :
+    let d : ℕ → ℕ := fun n ↦ match n with | 0 => 2 | 1 => 1 | _ => 2
+    let W := Set.Icc (-1 : ℝ) 1
+    let α : NetParamIndex d 2 → C(W, ℝ) := fun _ ↦ ⟨Subtype.val, continuous_subtype_val⟩
+    let σHat : ∀ j : Fin 2, (Fin (d (j.1 + 1)) → ℝ) → (Fin (d (j.1 + 1)) → ℝ) := fun _ ↦ id
+    let f := realizedNetAt α σHat
+    ¬ Convex ℝ
+        (Set.range (fun z : NetParamIndex d 2 → W ↦ avgCStarNet f (diracProbMeasure z))) := by
+  intro d W α σHat f hConv
+  classical
+  let z1 : NetParamIndex d 2 → W := fun idx ↦
+    if idx = Sum.inl ⟨0, 0, 0⟩ ∨ idx = Sum.inl ⟨1, 0, 0⟩ then ⟨1, by norm_num [W]⟩
+    else ⟨0, by norm_num [W]⟩
+  let z2 : NetParamIndex d 2 → W := fun idx ↦
+    if idx = Sum.inl ⟨0, 0, 1⟩ ∨ idx = Sum.inl ⟨1, 1, 0⟩ then ⟨1, by norm_num [W]⟩
+    else ⟨0, by norm_num [W]⟩
+  have sum_d0 : ∀ g : Fin (d 0) → ℝ, (∑ k : Fin (d 0), g k) = g 0 + g 1 :=
+    fun g ↦ Fin.sum_univ_two g
+  have sum_d1 : ∀ g : Fin (d 1) → ℝ, (∑ k : Fin (d 1), g k) = g 0 :=
+    fun g ↦ Fin.sum_univ_one g
+  have hz1 : avgCStarNet f (diracProbMeasure z1) = fun xHat ↦ ![xHat 0, 0] := by
+    funext xHat i
+    rw [avgCStarNet_dirac]
+    dsimp [f, realizedNetAt, α, σHat]
+    simp only [Matrix.mulVec, dotProduct, Pi.add_apply, Matrix.of_apply, sum_d1, sum_d0, z1]
+    fin_cases i <;> norm_num
+  have hz2 : avgCStarNet f (diracProbMeasure z2) = fun xHat ↦ ![0, xHat 1] := by
+    funext xHat i
+    rw [avgCStarNet_dirac]
+    dsimp [f, realizedNetAt, α, σHat]
+    simp only [Matrix.mulVec, dotProduct, Pi.add_apply, Matrix.of_apply, sum_d1, sum_d0, z2]
+    fin_cases i <;> norm_num
+  have hmid := hConv ⟨z1, hz1⟩ ⟨z2, hz2⟩ (a := (1 / 2 : ℝ)) (b := (1 / 2 : ℝ))
+    (by norm_num) (by norm_num) (by norm_num)
+  obtain ⟨z, hz⟩ := hmid
+  dsimp only at hz
+  have eval_z : ∀ (xHat : Fin 2 → ℝ) (i : Fin 2),
+      realizedNetAt α σHat z xHat i =
+        ((1 / 2 : ℝ) • (fun xHat : Fin 2 → ℝ ↦ ![xHat 0, 0]) +
+          (1 / 2 : ℝ) • (fun xHat : Fin 2 → ℝ ↦ ![0, xHat 1])) xHat i := fun xHat i ↦ by
+    have hval := congrFun (congrFun hz xHat) i
+    rwa [avgCStarNet_dirac] at hval
+  let u0 : ℝ := (z (Sum.inl ⟨0, 0, 0⟩) : ℝ)
+  let u1 : ℝ := (z (Sum.inl ⟨0, 0, 1⟩) : ℝ)
+  let v0 : ℝ := (z (Sum.inl ⟨1, 0, 0⟩) : ℝ)
+  let v1 : ℝ := (z (Sum.inl ⟨1, 1, 0⟩) : ℝ)
+  have hdiff : ∀ (xHat : Fin 2 → ℝ) (i : Fin 2),
+      realizedNetAt α σHat z xHat i - realizedNetAt α σHat z 0 i =
+        (match i with | 0 => v0 | 1 => v1) * (u0 * xHat 0 + u1 * xHat 1) := by
+    intro xHat i
+    dsimp [realizedNetAt, α, σHat]
+    simp only [Matrix.mulVec, dotProduct, Pi.add_apply, Matrix.of_apply, sum_d1, sum_d0,
+      Pi.zero_apply, mul_zero, add_zero, zero_add]
+    fin_cases i
+    · change _ = v0 * (u0 * xHat 0 + u1 * xHat 1)
+      dsimp [u0, u1, v0]
+      ring
+    · change _ = v1 * (u0 * xHat 0 + u1 * xHat 1)
+      dsimp [u0, u1, v1]
+      ring
+  have h10_0 := hdiff ![1, 0] 0
+  have h10_1 := hdiff ![1, 0] 1
+  have h01_0 := hdiff ![0, 1] 0
+  have h01_1 := hdiff ![0, 1] 1
+  rw [eval_z ![1, 0] 0, eval_z 0 0] at h10_0
+  rw [eval_z ![1, 0] 1, eval_z 0 1] at h10_1
+  rw [eval_z ![0, 1] 0, eval_z 0 0] at h01_0
+  rw [eval_z ![0, 1] 1, eval_z 0 1] at h01_1
+  simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply, Matrix.cons_val_zero,
+    Matrix.cons_val_one, Matrix.cons_val_fin_one] at h10_0 h10_1 h01_0 h01_1
+  norm_num at h10_0 h10_1 h01_0 h01_1
+  rcases h10_1 with h | h <;> rcases h01_0 with h' | h' <;> simp [h, h'] at h10_0 h01_1
+
+/-- Remark A.3 (operator-level non-convexity): on any measurable space `Z` with at least two
+distinct measurable points, the set `{A_{δ_z} | z ∈ Z}` of Dirac averaging operators acting on
+measurable `Z`-families `Z → (Fin 1 → ℝ) → (Fin 1 → ℝ)` is not convex. -/
+theorem not_convex_diracAvgOperator_range {Z : Type*} [MeasurableSpace Z]
+    [MeasurableSingletonClass Z] [Nontrivial Z] :
+    ¬ Convex ℝ (Set.range (fun (z : Z) (f : {f : Z → (Fin 1 → ℝ) → (Fin 1 → ℝ) //
+        ∀ xHat, Measurable (fun w ↦ f w xHat)}) ↦
+      avgCStarNet f.1 (diracProbMeasure z))) := by
+  intro hConv
+  obtain ⟨z₁, z₂, hne⟩ := exists_pair_ne Z
+  have hmid := hConv ⟨z₁, rfl⟩ ⟨z₂, rfl⟩ (a := (1 / 2 : ℝ)) (b := (1 / 2 : ℝ))
+    (by norm_num) (by norm_num) (by norm_num)
+  obtain ⟨z, hz⟩ := hmid
+  classical
+  let f₀ : {f : Z → (Fin 1 → ℝ) → (Fin 1 → ℝ) // ∀ xHat, Measurable (fun w ↦ f w xHat)} :=
+    ⟨fun w _ _ ↦ if w = z₁ then (1 : ℝ) else 0, fun _ ↦ measurable_pi_iff.mpr fun _ ↦
+      Measurable.ite (MeasurableSet.singleton z₁) measurable_const measurable_const⟩
+  have h1 := congrFun (congrFun (congrFun hz f₀) 0) 0
+  simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, avgCStarNet_dirac, f₀] at h1
+  by_cases hzz₁ : z = z₁
+  · subst hzz₁
+    simp only [↓reduceIte, hne.symm] at h1
+    norm_num at h1
+  · simp only [hzz₁, ↓reduceIte, hne.symm] at h1
+    norm_num at h1
 
 /-! ### Weight-Tying Interpolation Between Fixed Scalar Weights and Full Convexification -/
 

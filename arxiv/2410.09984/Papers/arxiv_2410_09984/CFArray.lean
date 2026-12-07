@@ -2,7 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Itzhaki, "Asymptotically Optimal
-   Representation of Palindromic Structure", arXiv:2410.09984, https://arxiv.org/abs/2410.09984.
+   Representation of Palindromic Structure", arXiv:2410.09984v3,
+   https://arxiv.org/abs/2410.09984v3.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +28,7 @@ import Mathlib.Tactic.Zify
 
 This module formalizes the Close-Free Array (`CF-Array`) data structure from Section 5 of
 Michael Itzhaki, *"Asymptotically Optimal Representation of Palindromic Structure"*
-(`arXiv:2410.09984`, `main.tex:467-534`, Algorithms 2–3, `alg:fit` and `alg:find`).
+(`arXiv:2410.09984v3`, `main.tex:467-534`, Algorithms 2–3, `alg:fit` and `alg:find`).
 
 A `CFArray` stores any `n`-element array `A : ℕ → ℕ` satisfying the close-free separation
 condition `CFSeparated (2 ^ shift) n A` (`∀ i ≠ j < n, min (A i) (A j) ≤ 2 ^ shift * |i - j|`)
@@ -139,14 +140,16 @@ theorem CFSeparated.mono {C₁ C₂ n : ℕ} {A : ℕ → ℕ} (hC : C₁ ≤ C�
   fun i j hi hj hne ↦ (h i j hi hj hne).trans (Nat.mul_le_mul_right _ hC)
 
 /-- **Counterexample to the literal difference wording at `main.tex:471`**:
-the constant array `A i = 2^(K + 1)` of length `n = 2^(K + 1)` satisfies
-`|A[i] - A[j]| = 0 ≤ |i - j|` for all `i < j < n`, yet `∑_{i < n} log₂(A[i]) = (K + 1) * n > K * n`,
-contradicting the `O(n)` bit-sum bound at `main.tex:477` for every constant `K`. -/
+the constant array `A i = 2^(K + 1)` of length `n = 2^(K + 1)` satisfies `0 < n`,
+`∀ i < n, A i ≤ n`, and `|A[i] - A[j]| = 0 ≤ |i - j|` for all `i < j < n`, yet
+`∑_{i < n} log₂(A[i]) = (K + 1) * n > K * n`, contradicting the `O(n)` bit-sum bound at
+`main.tex:477` for every constant `K`. -/
 theorem cf_diff_constraint_counterexample (K : ℕ) :
     ∃ n : ℕ, ∃ A : ℕ → ℕ,
+      0 < n ∧ (∀ i < n, A i ≤ n) ∧
       (∀ i j, i < j → j < n → Nat.dist (A i) (A j) ≤ Nat.dist i j) ∧
       K * n < ∑ i ∈ Finset.range n, Nat.log 2 (A i) := by
-  refine ⟨2 ^ (K + 1), fun _ ↦ 2 ^ (K + 1), ?_, ?_⟩
+  refine ⟨2 ^ (K + 1), fun _ ↦ 2 ^ (K + 1), Nat.pow_pos Nat.two_pos, fun _ _ ↦ le_rfl, ?_, ?_⟩
   · intro i j _ _
     simp only [Nat.dist_self, Nat.zero_le]
   · rw [Finset.sum_const_nat (fun _ _ ↦ rfl), Finset.card_range, Nat.log_pow Nat.one_lt_two]
@@ -414,6 +417,12 @@ def CFArray.HasValidShape (cf : CFArray) : Prop :=
     (∀ k (hk : k < cf.levels.size), (cf.levels[k]).size = cfSlots cf.len k) ∧
     (∀ k j, (cf.getEntry k j).val < 2 ^ (k + cf.shift + 1))
 
+theorem CFArray.hasValidShape_iff (cf : CFArray) :
+    cf.HasValidShape ↔
+      cf.levels.size = cf.maxLevel + 1 ∧
+        (∀ k (hk : k < cf.levels.size), (cf.levels[k]).size = cfSlots cf.len k) ∧
+        (∀ k j, (cf.getEntry k j).val < 2 ^ (k + cf.shift + 1)) := by rfl
+
 private theorem CFArray.hasValidShape_init (n shift maxVal : ℕ) :
     (CFArray.init n shift maxVal).HasValidShape := by
   refine ⟨by simp only [CFArray.init, Array.size_ofFn], fun k hk ↦ ?_, fun k j ↦ ?_⟩
@@ -584,10 +593,14 @@ def CFArray.find (cf : CFArray) (i : ℕ) : ℕ :=
 def CFArray.findSteps (cf : CFArray) (i : ℕ) : ℕ :=
   (CFArray.findAux (cf.maxLevel + 2) 0 i cf).2
 
-/-- Exact bit-space size of a `CFArray`: each level `k ∈ 0..maxLevel` stores `cfSlots len k`
-entries of width `k + shift + 2` bits (`k + shift + 1` payload bits + `1` valid bit). -/
+/-- Exact bit-space size of a `CFArray`: `O(1)` scalar headers (`len`, `shift`, `maxLevel`),
+`O((log n)^2)` level-table pointers (`cf.maxLevel + 1` pointers of `Nat.clog 2 (cf.len + 2)`
+bits), plus each level `k ∈ 0..maxLevel` storing `cfSlots len k` entries of width
+`k + shift + 2` bits (`k + shift + 1` payload bits + `1` valid bit). -/
 def CFArray.bitSize (cf : CFArray) : ℕ :=
-  ∑ k ∈ Finset.range (cf.maxLevel + 1), cfSlots cf.len k * (k + cf.shift + 2)
+  (cf.maxLevel + 2) * Nat.clog 2 (cf.len + 2) +
+    Nat.clog 2 (cf.shift + 2) + Nat.clog 2 (cf.maxLevel + 2) +
+    ∑ k ∈ Finset.range (cf.maxLevel + 1), cfSlots cf.len k * (k + cf.shift + 2)
 
 private theorem cf_slot_ne_of_separated {shift n : ℕ} {A : ℕ → ℕ}
     (hsep : CFSeparated (2 ^ shift) n A) {i₁ i₂ k : ℕ}
@@ -949,21 +962,44 @@ theorem CFArray.totalFitSteps_le {n shift maxVal : ℕ} {A : ℕ → ℕ}
     _ ≤ (2 * 2 ^ shift * n + Nat.log 2 (maxVal + 1)) + 2 * n := Nat.add_le_add_right hlogsum (2 * n)
     _ = (2 * 2 ^ shift + 2) * n + Nat.log 2 (maxVal + 1) := by ring
 
+private theorem clog_le_self (m : ℕ) : Nat.clog 2 m ≤ m :=
+  (Nat.clog_le_iff_le_pow Nat.one_lt_two).mpr Nat.lt_two_pow_self.le
+
+private theorem clog_add_two_le (m : ℕ) : Nat.clog 2 (m + 2) ≤ Nat.log 2 m + 2 := by
+  rw [Nat.clog_le_iff_le_pow Nat.one_lt_two]
+  have hlt := Nat.lt_pow_succ_log_self Nat.one_lt_two m
+  have hpow : 2 ≤ 2 ^ (Nat.log 2 m + 1) := by
+    rw [Nat.pow_succ]
+    have := Nat.one_le_two_pow (n := Nat.log 2 m)
+    omega
+  rw [Nat.pow_succ]
+  omega
+
 /-- **Exact bit-space bound for `CFArray`** (`main.tex:480`):
-`bitSize ≤ (2 * shift + 6) * n + (maxLevel + shift + 2) ^ 2`. -/
+`bitSize ≤ (2 * shift + 11) * n + 2 * (maxLevel + shift + 3) ^ 2 + 4`. -/
 theorem CFArray.bitSize_le {n shift maxVal : ℕ} {A : ℕ → ℕ}
     (hsep : CFSeparated (2 ^ shift) n A) (hbound : ∀ i < n, A i ≤ maxVal) :
     (CFArray.build n shift maxVal A).bitSize ≤
-      (2 * shift + 6) * n + (cfTargetLevel shift maxVal + shift + 2) ^ 2 := by
+      (2 * shift + 11) * n + 2 * (cfTargetLevel shift maxVal + shift + 3) ^ 2 + 4 := by
   have hspec := CFArray.buildLoop_spec hsep hbound le_rfl
   set L := cfTargetLevel shift maxVal
   have hlen : (CFArray.build n shift maxVal A).len = n := hspec.1
   have hsh : (CFArray.build n shift maxVal A).shift = shift := hspec.2.1
   have hml : (CFArray.build n shift maxVal A).maxLevel = L := hspec.2.2.1
   rw [CFArray.bitSize, hlen, hsh, hml]
+  have hcl_sh : Nat.clog 2 (shift + 2) ≤ shift + 2 := clog_add_two_le shift |>.trans (by
+    have := Nat.log_le_self 2 shift; omega)
+  have hcl_L : Nat.clog 2 (L + 2) ≤ L + 2 := clog_add_two_le L |>.trans (by
+    have := Nat.log_le_self 2 L; omega)
   by_cases hn : n = 0
   · subst hn
-    simp only [cfSlots, ↓reduceIte, Nat.zero_mul, Finset.sum_const_zero, Nat.zero_le]
+    simp only [cfSlots, ↓reduceIte, Nat.zero_mul, Finset.sum_const_zero, Nat.add_zero]
+    have hcl_2 : Nat.clog 2 (0 + 2) = 1 := by decide
+    rw [hcl_2, Nat.mul_one]
+    have hsq : 2 * L + shift + 6 ≤ 2 * (L + shift + 3) ^ 2 + 4 := by
+      have hle : L + shift + 3 ≤ (L + shift + 3) ^ 2 := Nat.le_self_pow (by decide) _
+      omega
+    omega
   · simp only [cfSlots, hn, ↓reduceIte]
     have hsplit : ∑ k ∈ Finset.range (L + 1), ((n - 1) / 2 ^ k + 1) * (k + shift + 2) =
         ∑ k ∈ Finset.range (L + 1), ((n - 1) / 2 ^ k) * k +
@@ -989,6 +1025,23 @@ theorem CFArray.bitSize_le {n shift maxVal : ℕ} {A : ℕ → ℕ}
       have : 2 * (n - 1) + (shift + 2) * (2 * (n - 1)) = (2 * shift + 6) * (n - 1) := by ring
       rw [this]
       exact Nat.mul_le_mul_left _ (Nat.sub_le n 1)
+    have hcl_n : (L + 2) * Nat.clog 2 (n + 2) ≤ (L + 2) ^ 2 + (Nat.clog 2 (n + 2)) ^ 2 := by
+      by_cases h : L + 2 ≤ Nat.clog 2 (n + 2)
+      · have hm := Nat.mul_le_mul_right (Nat.clog 2 (n + 2)) h
+        rw [← sq] at hm
+        omega
+      · have hm := Nat.mul_le_mul_left (L + 2) (Nat.le_of_not_ge h)
+        rw [← sq] at hm
+        omega
+    have hcl_n_sq : (Nat.clog 2 (n + 2)) ^ 2 ≤ 5 * n + 4 := by
+      have hle : Nat.clog 2 (n + 2) ≤ Nat.log 2 n + 2 := clog_add_two_le n
+      exact (Nat.pow_le_pow_left hle 2).trans (log_add_two_sq_le n)
+    have hsq_sum : (L + 2) ^ 2 + (L + shift + 2) ^ 2 + (shift + 2) + (L + 2) ≤
+        2 * (L + shift + 3) ^ 2 := by
+      have hle1 : (L + 2) ^ 2 ≤ (L + shift + 3) ^ 2 := Nat.pow_le_pow_left (by omega) 2
+      have hle2 : (L + shift + 2) ^ 2 + 2 * (L + shift + 2) + 1 = (L + shift + 3) ^ 2 := by ring
+      omega
+    have hdist : (2 * shift + 6) * n + 5 * n = (2 * shift + 11) * n := by ring
     omega
 
 /-- **Linear `O(n)` bit-space bound for `CFArray`** (`main.tex:467`) whenever `maxVal ≤ 2 * n`. -/
@@ -996,29 +1049,89 @@ theorem CFArray.bitSize_linear_le {n shift maxVal : ℕ} {A : ℕ → ℕ}
     (hsep : CFSeparated (2 ^ shift) n A) (hbound : ∀ i < n, A i ≤ maxVal)
     (hmax : maxVal ≤ 2 * n) :
     (CFArray.build n shift maxVal A).bitSize ≤
-      (2 * shift + 26) * n + 2 * shift ^ 2 + 8 := by
-  have h1 := CFArray.bitSize_le hsep hbound
+      (2 * shift + 46) * n + 3 * shift ^ 2 + 18 := by
   have hL : cfTargetLevel shift maxVal ≤ Nat.log 2 (2 * n) := by
     have hmono := cfTargetLevel_mono (shift := shift) hmax
     have hle : cfTargetLevel shift (2 * n) ≤ Nat.log 2 (2 * n) := by
       simp only [cfTargetLevel]
       split_ifs <;> omega
     exact hmono.trans hle
-  have hsq : (cfTargetLevel shift maxVal + shift + 2) ^ 2 ≤
-      2 * (Nat.log 2 (2 * n) + 2) ^ 2 + 2 * shift ^ 2 := by
-    have hle1 : (cfTargetLevel shift maxVal + shift + 2) ^ 2 ≤
-        ((Nat.log 2 (2 * n) + 2) + shift) ^ 2 :=
-      Nat.pow_le_pow_left (by omega) 2
-    have hcs : ∀ a b : ℕ, (a + b) ^ 2 ≤ 2 * a ^ 2 + 2 * b ^ 2 := by
-      intro a b
-      have : (a + b) ^ 2 + (if a ≤ b then b - a else a - b) ^ 2 = 2 * a ^ 2 + 2 * b ^ 2 := by
-        split_ifs with h
-        · zify [h]; ring
-        · push Not at h; zify [le_of_lt h]; ring
-      omega
-    exact hle1.trans (hcs _ _)
-  have hlog2 := log_add_two_sq_le (2 * n)
-  have hdist : (2 * shift + 6) * n + 20 * n = (2 * shift + 26) * n := by ring
-  omega
+  have hspec := CFArray.buildLoop_spec hsep hbound le_rfl
+  set L := cfTargetLevel shift maxVal
+  have hlen : (CFArray.build n shift maxVal A).len = n := hspec.1
+  have hsh : (CFArray.build n shift maxVal A).shift = shift := hspec.2.1
+  have hml : (CFArray.build n shift maxVal A).maxLevel = L := hspec.2.2.1
+  rw [CFArray.bitSize, hlen, hsh, hml]
+  have hcl_sh : Nat.clog 2 (shift + 2) ≤ shift ^ 2 + 2 := by
+    have h0 : Nat.clog 2 (shift + 2) ≤ shift + 2 := (clog_add_two_le shift).trans (by
+      have := Nat.log_le_self 2 shift; omega)
+    have h1 : shift ≤ shift ^ 2 := Nat.le_self_pow (by decide) shift
+    omega
+  by_cases hn : n = 0
+  · subst hn
+    simp only [cfSlots, ↓reduceIte, Nat.zero_mul, Finset.sum_const_zero, Nat.add_zero]
+    have hmax0 : maxVal = 0 := by omega
+    have hL0 : L = 0 := by
+      simp only [L, hmax0, cfTargetLevel]
+      have hpow2 : 0 < 2 ^ (shift + 1) := Nat.pow_pos Nat.two_pos
+      simp only [hpow2, ↓reduceIte]
+    rw [hL0]
+    have hcl_2 : Nat.clog 2 (0 + 2) = 1 := by decide
+    rw [hcl_2]
+    omega
+  · simp only [cfSlots, hn, ↓reduceIte]
+    have hsplit : ∑ k ∈ Finset.range (L + 1), ((n - 1) / 2 ^ k + 1) * (k + shift + 2) =
+        ∑ k ∈ Finset.range (L + 1), ((n - 1) / 2 ^ k) * k +
+        (shift + 2) * (∑ k ∈ Finset.range (L + 1), (n - 1) / 2 ^ k) +
+        ∑ k ∈ Finset.range (L + 1), (k + shift + 2) := by
+      rw [Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun k _ ↦ by ring
+    rw [hsplit]
+    have h1 := sum_div_two_pow_mul_le (n - 1) (L + 1)
+    have h2 := sum_div_two_pow_le (n - 1) (L + 1)
+    have h3 : ∑ k ∈ Finset.range (L + 1), (k + shift + 2) ≤ (L + shift + 2) ^ 2 := by
+      calc
+        ∑ k ∈ Finset.range (L + 1), (k + shift + 2)
+          ≤ ∑ _k ∈ Finset.range (L + 1), (L + shift + 2) :=
+            Finset.sum_le_sum fun k hk ↦ by have := Finset.mem_range.mp hk; omega
+        _ = (L + 1) * (L + shift + 2) := by
+            rw [Finset.sum_const_nat (fun _ _ ↦ rfl), Finset.card_range]
+        _ ≤ (L + shift + 2) * (L + shift + 2) := Nat.mul_le_mul_right _ (by omega)
+        _ = (L + shift + 2) ^ 2 := by ring
+    have h2' : (shift + 2) * (∑ k ∈ Finset.range (L + 1), (n - 1) / 2 ^ k) ≤
+        (shift + 2) * (2 * (n - 1)) := Nat.mul_le_mul_left _ h2
+    have hlin : 2 * (n - 1) + (shift + 2) * (2 * (n - 1)) ≤ (2 * shift + 6) * n := by
+      have : 2 * (n - 1) + (shift + 2) * (2 * (n - 1)) = (2 * shift + 6) * (n - 1) := by ring
+      rw [this]
+      exact Nat.mul_le_mul_left _ (Nat.sub_le n 1)
+    have hlog2n : (Nat.log 2 (2 * n) + 2) ^ 2 ≤ 10 * n + 4 := by
+      have := log_add_two_sq_le (2 * n); omega
+    have hsq_L : (L + shift + 2) ^ 2 ≤ 2 * (Nat.log 2 (2 * n) + 2) ^ 2 + 2 * shift ^ 2 := by
+      have hle1 : (L + shift + 2) ^ 2 ≤ ((Nat.log 2 (2 * n) + 2) + shift) ^ 2 :=
+        Nat.pow_le_pow_left (by omega) 2
+      have hcs : ∀ a b : ℕ, (a + b) ^ 2 ≤ 2 * a ^ 2 + 2 * b ^ 2 := by
+        intro a b
+        have : (a + b) ^ 2 + (if a ≤ b then b - a else a - b) ^ 2 = 2 * a ^ 2 + 2 * b ^ 2 := by
+          split_ifs with h
+          · zify [h]; ring
+          · push Not at h; zify [le_of_lt h]; ring
+        omega
+      exact hle1.trans (hcs _ _)
+    have hcl_n : Nat.clog 2 (n + 2) ≤ Nat.log 2 (2 * n) + 2 :=
+      (clog_add_two_le n).trans (by
+        have := Nat.log_mono_right (b := 2) (by omega : n ≤ 2 * n); omega)
+    have hcl_L_le : Nat.clog 2 (L + 2) ≤ Nat.log 2 (2 * n) + 2 :=
+      (clog_add_two_le L).trans (by
+        have := Nat.log_le_self 2 L; omega)
+    have hcl_n_mul : (L + 2) * Nat.clog 2 (n + 2) ≤ (Nat.log 2 (2 * n) + 2) ^ 2 := by
+      have hL2 : L + 2 ≤ Nat.log 2 (2 * n) + 2 := by omega
+      have hsq' : (Nat.log 2 (2 * n) + 2) ^ 2 = (Nat.log 2 (2 * n) + 2) * (Nat.log 2 (2 * n) + 2) :=
+        by ring
+      rw [hsq']
+      exact Nat.mul_le_mul hL2 hcl_n
+    have hcl_L_sq : Nat.clog 2 (L + 2) ≤ (Nat.log 2 (2 * n) + 2) ^ 2 :=
+      hcl_L_le.trans (Nat.le_self_pow (by decide) _)
+    have hdist : (2 * shift + 6) * n + 40 * n = (2 * shift + 46) * n := by ring
+    omega
 
 end Papers.arxiv_2410_09984

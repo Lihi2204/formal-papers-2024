@@ -18,7 +18,7 @@ public import Papers.arxiv_2410_23358.SimplyLacedStarEnum
 
 This module provides graph-theoretic walk, cycle, degree, and unbranched arm-tracing
 infrastructure for simply-laced trees and star-shaped fission graphs in §4 of Philip Boalch,
-*Counting the fission trees and nonabelian Hodge graphs* (`arXiv:2410.23358v1`).
+*Counting the fission trees and nonabelian Hodge graphs* (`arXiv:2410.23358v3`).
 -/
 
 @[expose] public section

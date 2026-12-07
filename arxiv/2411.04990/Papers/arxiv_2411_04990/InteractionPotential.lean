@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikita Karagodin, Yury Polyanskiy, Philippe
-   Rigollet, "Clustering in Causal Attention Masking", arXiv:2411.04990 (v1),
+   Rigollet, "Clustering in Causal Attention Masking", arXiv:2411.04990 (v2),
    https://arxiv.org/abs/2411.04990. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ Analytic properties of the 2D causal-attention interaction potential
 $h(x) = e^{\beta(\cos x - 1)} \sin x$ (`interactionH`) and its derivative $g(x) = h'(x)$
 (`interactionG`), quantitative comparisons between Rényi separation scales and cluster radii, and
 the elementary unit-sphere inner-product lemma of Karagodin, Polyanskiy, and Rigollet
-(`arXiv:2411.04990v1`).
+(`arXiv:2411.04990v2`).
 
 ## Main declarations
 
@@ -57,7 +57,7 @@ the elementary unit-sphere inner-product lemma of Karagodin, Polyanskiy, and Rig
 
 ## Source correspondence
 
-Corresponds to `main_arxiv.tex` (`arXiv:2411.04990v1`):
+Corresponds to `main_arxiv.tex` (`arXiv:2411.04990v2`):
 - Appendix A.2, Lemma 4 (lines 888–975): interaction potential properties.
 - Appendix A.2, Lemma 5 (lines 1018–1070) and Section 5.2,
   Remark 2 (lines 781–794): explicit parameter regime bounds.

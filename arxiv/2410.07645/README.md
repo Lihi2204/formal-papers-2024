@@ -1,18 +1,20 @@
 # Formalization of *Square commutative groups* (`arXiv:2410.07645`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Square commutative groups*
 - **Author(s)**: Weicai Wu, Mingxuan Yang, Yangbo Zhou, Chao Rong
 - **Copyright**: Copyright © 2024 Weicai Wu, Mingxuan Yang, Yangbo Zhou, Chao Rong (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.07645 (`arXiv:2410.07645v1`, dated 2024-10-10); arXiv math.GR (2024)
+- **Source**: https://arxiv.org/abs/2410.07645 (`arXiv:2410.07645v2`, dated 2024-10-10); arXiv math.GR (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Verification Summary
 
-This project formalizes all mathematical definitions, examples, lemmas, propositions, theorems, and corollaries in Sections 1–5 of `main.tex` (`arXiv:2410.07645v1`, dated 2024-10-10) **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero external megatheorems and zero open-conjecture axioms.
+This project formalizes all mathematical definitions, examples, lemmas, propositions, theorems, and corollaries in Sections 1–5 of `main.tex` (`arXiv:2410.07645v2`, dated 2024-10-10) **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero external megatheorems and zero open-conjecture axioms.
 
 Every compiled claim in the paper is proved in full; where literal statements in `main.tex` overlook edge cases or compatibility hypotheses (Example 4.7, Proposition 5.3, Corollary 5.5(i)–(iii), and the Section 2 involutive-$D_8$ remark), the formalization proves explicit counterexamples to the unguarded statements alongside sharp repaired equivalences and classifications (detailed in `## Formalization Notes` below).
 
@@ -55,9 +57,9 @@ Every compiled claim in the paper is proved in full; where literal statements in
 
 ## Formalization Notes
 
-The following six statement clarifications record edge cases and compatibility conditions identified while formalizing `main.tex` (`arXiv:2410.07645v1`). In each case, the formalization proves explicit counterexamples to the unguarded literal statement alongside the sharp repaired characterization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+The following six statement clarifications record edge cases and compatibility conditions identified while formalizing `main.tex` (`arXiv:2410.07645v2`). In each case, the formalization proves explicit counterexamples to the unguarded literal statement alongside the sharp repaired characterization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
-### 1. Example 4.7 (`main.tex:407-408`, `arXiv:2410.07645v1`)
+### 1. Example 4.7 (`main.tex:407-408`, `arXiv:2410.07645v2`)
 
 - **Source statement**: For $D_{2n} = \langle a, b \mid a^n = b^2 = 1, aba = b \rangle$ with $n = 2k$ and $k \in \mathbb{N}$ (where `main.tex:137` defines $\mathbb{N} := \{x \in \mathbb{Z} \mid x > 0\}$), the text states $Z_{D_{2n}} = \{e, a^k\}$, $\widehat{D_{2n}} \cong D_{2k}$, "$D_{2k}$ is a non-abelian group except for the case $k = 2$", and "If $D_{2n}$ is a square commutative group, then $n = 4$".
 - **Clarification**: The case $k = 1$ ($n = 2$, i.e., `DihedralGroup 2` $\simeq V_4$ of order $4$) lies in $\mathbb{N}$ and is abelian:
@@ -70,7 +72,7 @@ The following six statement clarifications record edge cases and compatibility c
   - Sharp repairs for $k \ge 2$: `Papers.arxiv_2410_07645.dihedral_two_mul_center_eq`, `Papers.arxiv_2410_07645.dihedral_two_mul_centerTwoTorsion_eq`, `Papers.arxiv_2410_07645.dihedral_two_mul_centralTwoQuotient_mulEquiv`, `Papers.arxiv_2410_07645.isMulCommutative_dihedral_two_mul_half_iff`, and `Papers.arxiv_2410_07645.isSquareCommutative_dihedral_two_mul_iff_of_two_le`.
   - Sharp classification for all $k \ge 1$: `Papers.arxiv_2410_07645.isSquareCommutative_dihedral_two_mul_iff` ($k = 1 \vee k = 2$).
 
-### 2. Proposition 5.3 (`main.tex:464-466`, `arXiv:2410.07645v1`)
+### 2. Proposition 5.3 (`main.tex:464-466`, `arXiv:2410.07645v2`)
 
 - **Source statement**: Under the standing Section 5 convention $p, q \in \mathbb{Z}^*$ (`main.tex:416`), Proposition 5.3 states that "$BS(p,q)$ is a square commutative group if and only if $p = q = 1$."
 - **Clarification**: For $p = q = -1 \in \mathbb{Z}^*$, the relation $a^{-1} b = b a^{-1}$ is equivalent to $a b = b a$, so $\mathrm{BS}(-1, -1) \simeq \mathbb{Z} \times \mathbb{Z}$ is abelian and therefore square commutative.
@@ -79,7 +81,7 @@ The following six statement clarifications record edge cases and compatibility c
   - Sharp repaired classifications for $p, q \in \mathbb{Z}^*$: `Papers.arxiv_2410_07645.isSquareCommutative_bs_swap_iff` and `Papers.arxiv_2410_07645.isSquareCommutative_bs_iff` (`(p = 1 ∧ q = 1) ∨ (p = -1 ∧ q = -1)`).
   - Positive-parameter specializations ($p, q > 0$): `Papers.arxiv_2410_07645.isSquareCommutative_bs_swap_iff_of_pos` and `Papers.arxiv_2410_07645.isSquareCommutative_bs_iff_of_pos`.
 
-### 3. Corollary 5.5(i) (`main.tex:551`, `arXiv:2410.07645v1`)
+### 3. Corollary 5.5(i) (`main.tex:551`, `arXiv:2410.07645v2`)
 
 - **Source statement**: For $G = \langle a, b \mid a^n = e, ab = ba^j \rangle$ with $2 \le n$, $j \in \mathbb{N}$ ($\mathbb{N} = \mathbb{Z}_{>0}$, `main.tex:137`), and $j < n$, Corollary 5.5(i) claims that "$G$ is a square commutative group if and only if $j$ is odd and $n = 2(j - 1)$."
 - **Clarification**: Without requiring $j \ge 2$ and $\gcd(n, j) = 1$, the generator $a$ need not have order $n$:
@@ -89,7 +91,7 @@ The following six statement clarifications record edge cases and compatibility c
   - Counterexamples and literal disproofs: `Papers.arxiv_2410_07645.isSquareCommutative_cor1_9_i_one`, `Papers.arxiv_2410_07645.isSquareCommutative_cor1_9_i_six_three`, `Papers.arxiv_2410_07645.isSquareCommutative_cor1_9_i_four_two`, `Papers.arxiv_2410_07645.not_cor1_9_i_literal`, and `Papers.arxiv_2410_07645.not_cor1_9_i_literal_two_le`.
   - Sharp repair for $2 \le j < n$ and $\gcd(n, j) = 1$: `Papers.arxiv_2410_07645.orderOf_cor1_9_i_of_coprime` ($\mathrm{ord}(a) = n$) and `Papers.arxiv_2410_07645.isSquareCommutative_cor1_9_i_iff_of_coprime`.
 
-### 4. Corollary 5.5(ii) (`main.tex:553-554`, `arXiv:2410.07645v1`)
+### 4. Corollary 5.5(ii) (`main.tex:553-554`, `arXiv:2410.07645v2`)
 
 - **Source statement**: For $G = \langle a, b \mid a^n = b^m = e, ab = ba^j \rangle$ with $2 \le n, m$, $j \in \mathbb{N}$, and $j < n$, Corollary 5.5(ii) asserts $G = \{b^i a^k \mid 0 \le i < m, 0 \le k < n\}$, $|G| = mn$, "$G$ is a square commutative group, so that $n = 2(j - 1)$, and if $j = n - 1$, then $n = 4$", and "Further, if $m = 2$, then $G$ is a dihedral group, $|G| = 2n$".
 - **Clarification**:
@@ -102,7 +104,7 @@ The following six statement clarifications record edge cases and compatibility c
   - Counterexamples and literal disproofs: `Papers.arxiv_2410_07645.cor1_9_ii_5_2_2MulEquiv`, `Papers.arxiv_2410_07645.natCard_cor1_9_ii_5_2_2`, `Papers.arxiv_2410_07645.isSquareCommutative_cor1_9_ii_5_2_2`, `Papers.arxiv_2410_07645.cor1_9_ii_4_3_3MulEquiv`, `Papers.arxiv_2410_07645.natCard_cor1_9_ii_4_3_3`, `Papers.arxiv_2410_07645.isSquareCommutative_cor1_9_ii_6_3_5`, `Papers.arxiv_2410_07645.not_cor1_9_ii_card_literal`, `Papers.arxiv_2410_07645.not_cor1_9_ii_sqComm_literal`, `Papers.arxiv_2410_07645.not_cor1_9_ii_j_eq_n_sub_one_literal`, and `Papers.arxiv_2410_07645.not_mulEquiv_dihedral_cor1_9_ii_8_2_5`.
   - Sharp repairs under $n \mid j^m - 1$: `Papers.arxiv_2410_07645.cor1_9_iiMulEquiv`, `Papers.arxiv_2410_07645.natCard_cor1_9_ii`, `Papers.arxiv_2410_07645.cor1_9_ii_eq_b_pow_mul_a_pow`, `Papers.arxiv_2410_07645.orderOf_cor1_9_ii`, `Papers.arxiv_2410_07645.isSquareCommutative_cor1_9_ii_iff`, `Papers.arxiv_2410_07645.cor1_9_ii_eq_four_of_j_eq_sub_one`, `Papers.arxiv_2410_07645.cor1_9_iiDihedralMulEquiv`, `Papers.arxiv_2410_07645.isSquareCommutative_cor1_9_ii_dihedral_iff`, `Papers.arxiv_2410_07645.isSquareCommutative_cor1_9_ii_dihedral_iff_of_three_le`, and `Papers.arxiv_2410_07645.cor1_9_iiD8MulEquiv_universalD8`.
 
-### 5. Corollary 5.5(iii) (`main.tex:556`, `arXiv:2410.07645v1`)
+### 5. Corollary 5.5(iii) (`main.tex:556`, `arXiv:2410.07645v2`)
 
 - **Source statement**: Under $a^p b = b a^q$, $b^2 = e$, $|p|, |q| \ge 2$ (`main.tex:416`, $G = \langle a, b \rangle$), Corollary 5.5(iii) states that "$G$ is the square commutative group if and only if $a, b$ satisfy the relation $(ab)^2 = (ba)^2$, $p = q = \pm 2$."
 - **Clarification**: The sufficiency direction ($(ab)^2 = (ba)^2$ and $p = q = \pm 2$) holds (`Papers.arxiv_2410_07645.isSquareCommutative_of_sq_comm_of_sq_eq_one`), because $a^{\pm 2} b = b a^{\pm 2}$ and $b^2 = 1$ imply $a^2 b = b a^2$ and $a b^2 = b^2 a$. However, the necessity direction fails:
@@ -114,7 +116,7 @@ The following six statement clarifications record edge cases and compatibility c
   - Witnesses and literal disproofs: `Papers.arxiv_2410_07645.dihedralFour_cor1_9_iii_witness`, `Papers.arxiv_2410_07645.intProdZMod2_cor1_9_iii_witness`, `Papers.arxiv_2410_07645.zmod3ProdZMod2_cor1_9_iii_witness`, `Papers.arxiv_2410_07645.not_cor1_9_iii_literal`, `Papers.arxiv_2410_07645.not_cor1_9_iii_literal_nonabelian`, and `Papers.arxiv_2410_07645.not_cor1_9_iii_literal_infinite_order`.
   - Sharp repair: `Papers.arxiv_2410_07645.isSquareCommutative_iff_of_zpow_rel_of_b_sq_eq_one` and `Papers.arxiv_2410_07645.eq_of_isSquareCommutative_of_not_isOfFinOrder` (together with `Papers.arxiv_2410_07645.not_isSquareCommutative_univA2B_B2Group` showing $(ab)^2 = (ba)^2$ cannot be omitted).
 
-### 6. Section 2 Involutive-$D_8$ Remark (`main.tex:214-215`, `arXiv:2410.07645v1`)
+### 6. Section 2 Involutive-$D_8$ Remark (`main.tex:214-215`, `arXiv:2410.07645v2`)
 
 - **Source remark**: At `main.tex:214-215`, the text writes that if $a, b$ satisfy $a^2 = b^2 = e$ and $(ab)^2 = (ba)^2$, then $Z_G = \{e, (ab)^2\}$ and $G \cong D_8$, "which is the only square commutative group in the dihedral group".
 - **Lean formalization (`TwoGen.lean`)**:

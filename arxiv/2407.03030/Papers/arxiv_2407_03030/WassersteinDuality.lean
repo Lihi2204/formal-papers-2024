@@ -56,7 +56,7 @@ class `ℭ` of compatible metrics:
 
 ## Source correspondence
 
-- Source preprint: Yoshito Ishiki, *An isometric extensor of metrics*, `arXiv:2407.03030v1`.
+- Source preprint: Yoshito Ishiki, *An isometric extensor of metrics*, `arXiv:2407.03030v4`.
 - Subsection 2.4.2:
   `wasserstein1EDist_eq_iSup_lipschitz`, `wasserstein1Dist_eq_sSup_lipschitz`,
   `wasserstein1Dist_convexComb_le`, `wasserstein1Dist_convexComb_dirac`,

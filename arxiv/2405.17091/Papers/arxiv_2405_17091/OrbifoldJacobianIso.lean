@@ -20,7 +20,7 @@ import Mathlib.Tactic.FinCases
 /-!
 # Explicit Isomorphism $\mathrm{Jac}(\bar{f}) \simeq_k \mathrm{Jac}(f, G)$
 
-This module formalizes Proposition `\label{HHJ}` (`main.tex`, lines 1050--1096) of Anton Rarovskii,
+This module formalizes Proposition 34 (`main.tex`, lines 1050--1096) of Anton Rarovskii,
 *Non-invertible quasihomogeneous singularities and their Landau-Ginzburg orbifolds*
 (`arXiv:2405.17091v2`, updated 2025-07-18), under standard Lean axioms, constructing the inverse
 linear map, proving two-sided invertibility, bundling the $k$-algebra isomorphism, and specializing
@@ -32,7 +32,7 @@ to glued loop-with-branches potentials.
   `orbifoldJacobianIso_X_right`, `orbifoldJacobianIso_xiG_sq`: the $k$-algebra isomorphism
   $\mathrm{Jac}(\bar{f}) \simeq_k \mathrm{Jac}(f, G)$ together with its explicit evaluation on the
   coordinate generators and $\xi_g^2 = [x_{i_1}]^2$.
-- `preGlued_z2_symm_and_disj`, `gluedPoly_orbifoldJacobianIso`, `example_glued_orbifoldJacobianIso`:
+- `preGlued_z2_symm_and_disj`, `gluedPolyOrbifoldJacobianIso`, `example_glued_orbifoldJacobianIso`:
   specialization to the glued loop-with-branches potential `(preGluedPoly, gluedPoly)` and a
   four-variable non-trivial $\mathbb{C}$-singularity witness.
 
@@ -803,7 +803,7 @@ private lemma orbifoldJacobianIso_leftInverse {i₀ i₁ : Fin n} (hi : i₀ < i
   conv_rhs => rw [P.as_sum, map_sum]
   exact Finset.sum_congr rfl fun d _ ↦ hmon (d i₁) d (P.coeff d) rfl
 
-/-- **Proposition `\label{HHJ}`** (`main.tex`, lines 1050--1096): explicit $k$-algebra isomorphism
+/-- **Proposition 34** (`main.tex`, lines 1050--1096): explicit $k$-algebra isomorphism
 $\psi : \mathrm{Jac}(\bar{f}) \simeq_k \mathrm{Jac}(f, G)$ between the Milnor algebra of the
 glued potential $\bar{f}$ and the $G$-invariant orbifold Jacobian algebra of $(f, G)$. -/
 noncomputable def orbifoldJacobianIso {i₀ i₁ : Fin n} (hi : i₀ < i₁)
@@ -977,13 +977,13 @@ private noncomputable def orbifoldJacobianInvCongr {k : Type*} [Field k] [CharZe
     OrbifoldJacobianInv hi f₁ hs₁ hd₁ ≃ₐ[k] OrbifoldJacobianInv hi f₂ hs₂ hd₂ := by
   subst h; exact AlgEquiv.refl
 
-/-- **Proposition `\label{HHJ}` for glued potentials**: for any choice map $\kappa_0$ on
+/-- **Proposition 34 for glued potentials**: for any choice map $\kappa_0$ on
 `Fin n`, leaf $t \in \mathrm{leaves}\,\kappa_0$, valid exponents $a_0$, and even-$t$-exponent
 remainder $f_{\mathrm{add}, 0}$, there is a canonical $\mathbb{C}$-algebra isomorphism
 $\mathrm{Jac}(\bar{f}) \simeq_{\mathbb{C}} \mathrm{Jac}(f, G)$ between the Milnor algebra of
 `gluedPoly κ₀ a₀ t fAdd₀` and the $\mathbb{Z}/2\mathbb{Z}$-invariant orbifold Jacobian algebra
 of `preGluedPoly κ₀ a₀ t fAdd₀`. -/
-noncomputable def gluedPoly_orbifoldJacobianIso {n : ℕ} {κ₀ : Fin n → Fin n} {t : Fin n}
+noncomputable def gluedPolyOrbifoldJacobianIso {n : ℕ} {κ₀ : Fin n → Fin n} {t : Fin n}
     (ht : t ∈ leaves κ₀) (a₀ : Fin n → ℕ) {fAdd₀ : MvPolynomial (Fin n) ℂ}
     (hAdd_even : ∀ d ∈ fAdd₀.support, Even (d t)) :
     let hpair := preGlued_z2_symm_and_disj ht a₀ hAdd_even
@@ -1015,7 +1015,7 @@ noncomputable def gluedPoly_orbifoldJacobianIso {n : ℕ} {κ₀ : Fin n → Fin
     rw [← hfBar_eq]
   exact hL.trans (baseIso.trans (orbifoldJacobianInvCongr (Fin.castSucc_lt_last t) hpre_eq _ _ _ _))
 
-/-- Non-vacuous four-variable $\mathbb{C}$ witness for Proposition `\label{HHJ}` on the
+/-- Non-vacuous four-variable $\mathbb{C}$ witness for Proposition 34 on the
 Example L865 potentials $f = x_0^3 + x_1^4 x_0 + x_2^8 x_0 + x_1^4 x_2^4 + x_3^2$ and
 $\bar{f} = x_0^3 + x_1^2 x_0 + x_2^8 x_0 + x_1^2 x_2^4 + x_3^2 x_1$: both Milnor/orbifold algebras
 are non-trivial and isomorphic as $\mathbb{C}$-algebras. -/
@@ -1078,7 +1078,7 @@ theorem example_glued_orbifoldJacobianIso :
       rw [← hc, map_sum]
       exact Finset.sum_eq_zero fun i _ ↦ by rw [map_mul, hpd0 i, mul_zero]
     simp at hev0
-  exact ⟨hnontriv, _, _, ⟨gluedPoly_orbifoldJacobianIso ht a₀ hAdd_even⟩⟩
+  exact ⟨hnontriv, _, _, ⟨gluedPolyOrbifoldJacobianIso ht a₀ hAdd_even⟩⟩
 
 end GluedSpecialization
 

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ronald Katende, "Decentralized Neural
-   Networks for Robust and Scalable Eigenvalue Computation", arXiv:2409.06746 (v1),
+   Networks for Robust and Scalable Eigenvalue Computation", arXiv:2409.06746 (v2),
    https://arxiv.org/abs/2409.06746. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,12 +13,12 @@ public import Papers.arxiv_2409_06746.NeuralNetTraining
 public import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
 
 /-!
-# Computational Complexity and Centralized Comparison (`arXiv:2409.06746v1`, §4.3 & §4.5)
+# Computational Complexity and Centralized Comparison (`arXiv:2409.06746v2`, §4.3 & §4.5)
 
 This module formalizes Theorem 3 (Per-Iteration Complexity) from Section 4.3 and the comparison
 with centralized eigenvalue computation from Section 4.5 of Ronald Katende,
 *"Decentralized Neural Networks for Robust and Scalable Eigenvalue Computation"*
-(`arXiv:2409.06746v1`).
+(`arXiv:2409.06746v2`).
 
 All complexity metrics are grounded directly in `NeuralNetwork.ANN` arithmetic operations (`FLOPs`
 across layers of `NeuralNetwork.ANNChain`) and formalized using `Mathlib` `Asymptotics.IsBigO` and
@@ -34,8 +34,10 @@ across layers of `NeuralNetwork.ANNChain`) and formalized using `Mathlib` `Asymp
     flattened $b \times b$ principal submatrix input of dimension $b^2$.
   - `neighborBroadcastScalars`, `neighborExchangeOps`: per-iteration scalar communication volume
     per agent ($1$ scalar value per tracked eigenvalue).
-  - `thm3_per_iteration_complexity`: `Asymptotics.IsBigO` verification that
-    (1) each agent's local `twoLayerEigenANN` evaluation cost on an $n_i \times n_i$ submatrix is
+  - `thm3_per_iteration_complexity`, `thm3_per_iteration_complexity_general_ann`:
+    `Asymptotics.IsBigO` verification that
+    (1) each agent's local `twoLayerEigenANN` evaluation cost (and more generally any
+    fixed-architecture `NeuralNetwork.ANN` of arbitrary depth) on an $n_i \times n_i$ submatrix is
     $O(n_i^2)$ (`=O[atTop] (fun b : ℕ ↦ (b : ℝ) ^ 2)`), both for fixed output count and for full
     $n_i$-eigenvalue output; and
     (2) each agent exchanges $O(1)$ (`=O[atTop] (fun _ : ℕ ↦ (1 : ℝ))`) scalar values per
@@ -50,7 +52,7 @@ across layers of `NeuralNetwork.ANNChain`) and formalized using `Mathlib` `Asymp
 ## Source correspondence
 
 Corresponds to `Distributed_NN_Eigen_Paper.tex`
-(`arXiv:2409.06746v1`):
+(`arXiv:2409.06746v2`):
 - §4.3 (`lines 297–315`, Theorem 3): `annFlops`, `neighborBroadcastScalars`,
   `thm3_per_iteration_complexity`.
 - §4.5 (`lines 375–382`, Comparison with Centralized Methods): `centralizedEigenFlops`,
@@ -232,6 +234,56 @@ theorem thm3_per_iteration_complexity (d_hid d_out degBound : ℕ)
   · intro V _ G _ hdeg i
     rw [neighborExchangeOps_eq, mul_one]
     exact hdeg i
+
+/-- Exact FLOP count of a single-layer `NeuralNetwork.ANN` with input dimension `b * b` and output
+dimension `d_out`. -/
+theorem annFlops_single_sq (b d_out : ℕ) (L : NeuralNetwork.AffineLayer (b * b) d_out) :
+    annFlops (NeuralNetwork.ANN.mk (b * b) d_out (.single L)) =
+      d_out * (2 * b ^ 2 + 1) := by
+  simp [sq]
+
+/-- Exact FLOP count of any multi-layer `NeuralNetwork.ANN` with input dimension `b * b`, first
+hidden width `d₁`, and arbitrary fixed tail chain `tail : NeuralNetwork.ANNChain d₁ d_out`. -/
+theorem annFlops_cons_sq (b d₁ d_out : ℕ) (L : NeuralNetwork.AffineLayer (b * b) d₁)
+    (tail : NeuralNetwork.ANNChain d₁ d_out) :
+    annFlops (NeuralNetwork.ANN.mk (b * b) d_out (.cons L tail)) =
+      d₁ * (2 * b ^ 2 + 2) + annChainFlops tail := by
+  simp [sq]
+
+/-- **Theorem 3 (General Fixed-Architecture `NeuralNetwork.ANN` Per-Iteration Complexity,
+§4.3 lines 299–314)**:
+For ANY fixed feedforward neural-network architecture `NeuralNetwork.ANN` acting on flattened
+$b \times b$ local submatrices (either a single affine layer `.single (L₀ b)` or an arbitrary-depth
+chain `.cons (L₁ b) tail` with fixed hidden layers and tail `tail`), the exact arithmetic FLOP
+count `annFlops` scales as $O(b^2)$ (`=O[atTop] fun b ↦ (b : ℝ) ^ 2`). -/
+theorem thm3_per_iteration_complexity_general_ann (d₁ d_out : ℕ)
+    (L₀ : ∀ b : ℕ, NeuralNetwork.AffineLayer (b * b) d_out)
+    (L₁ : ∀ b : ℕ, NeuralNetwork.AffineLayer (b * b) d₁)
+    (tail : NeuralNetwork.ANNChain d₁ d_out) :
+    ((fun b : ℕ ↦ (annFlops (NeuralNetwork.ANN.mk (b * b) d_out (.single (L₀ b))) : ℝ))
+      =O[atTop] fun b : ℕ ↦ (b : ℝ) ^ 2) ∧
+    ((fun b : ℕ ↦ (annFlops (NeuralNetwork.ANN.mk (b * b) d_out (.cons (L₁ b) tail)) : ℝ))
+      =O[atTop] fun b : ℕ ↦ (b : ℝ) ^ 2) := by
+  refine ⟨?_, ?_⟩
+  · refine isBigO_nat_sq_of_le (3 * (d_out : ℝ)) fun b hb ↦ ?_
+    rw [annFlops_single_sq]
+    have hb_ge : (1 : ℝ) ≤ (b : ℝ) := by exact_mod_cast hb
+    have hsq : (1 : ℝ) ≤ (b : ℝ) ^ 2 := by nlinarith
+    have hm : (d_out : ℝ) ≤ (d_out : ℝ) * (b : ℝ) ^ 2 := by
+      simpa using mul_le_mul_of_nonneg_left hsq (Nat.cast_nonneg d_out)
+    push_cast
+    linarith
+  · refine isBigO_nat_sq_of_le (2 * (d₁ : ℝ) + (2 * (d₁ : ℝ) + (annChainFlops tail : ℝ)))
+      fun b hb ↦ ?_
+    rw [annFlops_cons_sq]
+    have hb_ge : (1 : ℝ) ≤ (b : ℝ) := by exact_mod_cast hb
+    have hsq : (1 : ℝ) ≤ (b : ℝ) ^ 2 := by nlinarith
+    have hc : (0 : ℝ) ≤ 2 * (d₁ : ℝ) + (annChainFlops tail : ℝ) := by positivity
+    have hm : 2 * (d₁ : ℝ) + (annChainFlops tail : ℝ) ≤
+        (2 * (d₁ : ℝ) + (annChainFlops tail : ℝ)) * (b : ℝ) ^ 2 := by
+      simpa using mul_le_mul_of_nonneg_left hsq hc
+    push_cast
+    linarith
 
 end Theorem3Complexity
 

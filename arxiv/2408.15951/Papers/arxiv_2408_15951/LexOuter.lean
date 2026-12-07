@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pakanun Dokyeesun, Sandi Klavžar, Dorota
    Kuziak, Jing Tian, "General position problems in strong and lexicographic products of
-   graphs", arXiv:2408.15951, https://arxiv.org/abs/2408.15951, DOI:
+   graphs", arXiv:2408.15951v1, https://arxiv.org/abs/2408.15951v1, DOI:
    https://doi.org/10.1007/s40314-025-03547-7. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,15 +19,15 @@ import Papers.arxiv_2408_15951.LexStrongResolving
 # Total and Outer General Position Numbers of Lexicographic Products
 
 This module formalizes the total and outer general position formulas for lexicographic graph
-products (`arXiv:2408.15951`, Section 5 intro & Section 5.1):
+products (`arXiv:2408.15951v1`, Section 5 intro & Section 5.1):
 
-- **Simplicial vertices and `totalGeneralPositionNumber`** (`lem:simplicial-lex`, Corollary):
+- **Simplicial vertices and `totalGeneralPositionNumber`** (Lemma 5.1, Corollary 5.2):
   exact characterization of `(G.lexProd H).simplicialVerts` and
   `(G.lexProd H).totalGeneralPositionNumber`.
-- **Exact outer general position formulas** (`thm:gpo-lex-H*`, `thm:gpo-lex-H-complete`,
-  `thm:gpo-lex-G-complete`, `thm:gpo-lex-SRS`): complete determination of
-  `(G.lexProd H).outerGeneralPositionNumber` across true-twin-free bases, complete right factors,
-  complete left factors, and general non-complete bases via `strongResolvingTFGraph`.
+- **Exact outer general position formulas** (Theorems 5.5, 5.6, 5.7, and 5.8): complete
+  determination of `(G.lexProd H).outerGeneralPositionNumber` across true-twin-free bases, complete
+  right factors, complete left factors, and general non-complete bases via
+  `strongResolvingTFGraph`.
 -/
 
 public section

@@ -4,7 +4,7 @@ module
    Vineeth S. Varma, Samson Lasaulce, Irinel-Constantin Morărescu, "Analysis of a continuous
    opinion and discrete action dynamics model coupled with an external dynamics" (compiled title:
    "Analysis of a continuous opinion and discrete action dynamics model coupled with an external
-   observation dynamics"), arXiv:2403.09473v1, https://arxiv.org/abs/2403.09473, DOI:
+   observation dynamics"), arXiv:2403.09473v3, https://arxiv.org/abs/2403.09473, DOI:
    https://doi.org/10.23919/ECC64448.2024.10591291. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -22,7 +22,7 @@ import Mathlib.Topology.Order.MonotoneConvergence
 
 Equilibrium fixed-point invariance, Lyapunov stability, basin and full-neighborhood convergence,
 and boundary instability counterexamples for Proposition 6 (`main_arxiv.tex`, Section 4,
-lines 372–405) of `arXiv:2403.09473v1`, plus the time-`k` Proposition 4 / Remark 1 counterexample
+lines 372–405) of `arXiv:2403.09473v3`, plus the time-`k` Proposition 4 / Remark 1 counterexample
 when an unsynchronized trajectory hits `θ(k) = 0`, under standard Lean axioms.
 
 ## Main declarations
@@ -47,7 +47,7 @@ when an unsynchronized trajectory hits `θ(k) = 0`, under standard Lean axioms.
 
 ## Source correspondence
 
-- `main_arxiv.tex` (`arXiv:2403.09473v1`), Section 4:
+- `main_arxiv.tex` (`arXiv:2403.09473v3`), Section 4:
   - Proposition 4 and Remark 1 at arbitrary time `k` (`θ_i(k) ≠ 0`):
     `Dynamics.isFullySynchronized_coupledOpinion_succ_of_ne_zero`,
     `Dynamics.coupledEffectiveField_eq_of_isFullySynchronized_of_ne_zero`.

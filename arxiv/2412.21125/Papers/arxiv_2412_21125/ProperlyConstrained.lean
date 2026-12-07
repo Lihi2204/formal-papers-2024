@@ -26,7 +26,7 @@ import TauCeti.Analysis.Convex.Intrinsic
 This module formalizes Section 4, the foundational dual e-class properties from Section 5,
 and the matching-set theory of Section 7 (together with their Appendix A proofs) from
 Eugenio Clerico, *Optimal e-value testing for properly constrained hypotheses*
-(`arXiv:2412.21125v2`), under standard Lean axioms:
+(`arXiv:2412.21125v3`), under standard Lean axioms:
 
 - Finite and countable strictly positive convex combinations inside constrained hypotheses
   (`finset_convex_comb_mem_constraint`, `countable_convex_comb_mem_constraint`).

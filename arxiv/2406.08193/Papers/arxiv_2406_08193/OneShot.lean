@@ -17,8 +17,8 @@ public import Papers.arxiv_2406_08193.OneShotCovering
 /-!
 # One-Shot Performance: Theorem 2 Empirical Risk and Generalization Guarantees
 
-This module completes Section III (`\label{th:one-shot}`, lines 198–228) and Section V
-(`\label{pr:one-shot}`, lines 354–358) of `arXiv:2406.08193v1`, combining the VQ covering bounds
+This module completes Section III (Theorem 2, lines 198–228) and Section V
+(Proof of Theorem 2, lines 354–358) of `arXiv:2406.08193v1`, combining the VQ covering bounds
 from `OneShotCovering` with finite-codebook sub-Gaussian concentration to prove Theorem 2:
 
 * **Theorem 2 Part i**: `empiricalRisk_decodeModel_vqEncoder_le` and
@@ -40,11 +40,11 @@ from `OneShotCovering` with finite-codebook sub-Gaussian concentration to prove 
 
 ## Source correspondence
 
-* `main.tex`, Section III Theorem 2 (`\label{th:one-shot}`,
-  lines 198–228, Eqs. (8)–(9)) and Section V (`\label{pr:one-shot}`, lines 354–358).
+* `main.tex`, Section III Theorem 2 (lines 198–228, Eqs. (8)–(9)) and Section V
+  (Proof of Theorem 2, lines 354–358).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -72,7 +72,7 @@ theorem empiricalRisk_decodeModel_vqEncoder_le {n N : ℕ} [NeZero N] {ℓ : Z �
   set k := vqEncoder w c; set w_e := W_eps w c k
   have h1 := empiricalRisk_decodeModel_le hL hL_nn s w c k w_e
   have h_gain_le : precisionGain w c k w_e ≤ ε :=
-    (precisionGain_le_norm w c k w_e).trans ((hW_eps w c k).1.trans hdist)
+    (precisionGain_le_norm w c k w_e).trans ((isValidPrecision_iff.mp hW_eps w c k).1.trans hdist)
   have h_sub_nn : 0 ≤ ε - precisionGain w c k w_e := sub_nonneg.mpr h_gain_le
   have h2 : L * (‖w - c k‖ - precisionGain w c k w_e) ≤ L * (ε - precisionGain w c k w_e) :=
     mul_le_mul_of_nonneg_left (sub_le_sub_right hdist _) hL_nn
@@ -162,7 +162,8 @@ theorem hoeffding_genError_sampleMeasure (μ : Measure Z) [IsProbabilityMeasure 
     ext; push_cast; rw [sub_sub_cancel, norm_one]; norm_num
   have hsubG_one : HasSubgaussianMGF g (1 / 4 : ℝ≥0) μ := by
     rw [← hlen]; exact hasSubgaussianMGF_of_mem_Icc_of_integral_eq_zero hg_meas.aemeasurable
-      (ae_of_all μ fun z ↦ ⟨by linarith [(hℓ z w).2], by linarith [(hℓ z w).1]⟩) hg_int
+      (ae_of_all μ fun z ↦ ⟨by linarith [(isUnitBoundedLoss_iff.mp hℓ z w).2],
+        by linarith [(isUnitBoundedLoss_iff.mp hℓ z w).1]⟩) hg_int
   have hsubG_coord : ∀ i ∈ (Finset.univ : Finset (Fin n)),
       HasSubgaussianMGF (fun s : Fin n → Z ↦ g (s i)) (1 / 4 : ℝ≥0) (sampleMeasure μ n) := by
     intro i _; rw [sampleMeasure_def]
@@ -192,9 +193,13 @@ private theorem measurable_genError (μ : Measure Z) [IsProbabilityMeasure μ] {
     rw [lipschitzWith_iff_dist_le_mul]; intro w w'
     simpa [Real.dist_eq, dist_eq_norm, Real.coe_toNNReal L hL_nn] using
       hL.abs_populationRisk_sub_le (hint w) (hint w')
+  have hgen_eq : (fun p : (Fin n → Z) × W ↦ genError μ ℓ p.1 p.2) =
+      fun p ↦ populationRisk μ ℓ p.2 - (n : ℝ)⁻¹ * ∑ i : Fin n, ℓ (p.1 i) p.2 := by
+    ext p; rw [genError_def, empiricalRisk_def]
+  rw [hgen_eq]
   refine (hlip.continuous.measurable.comp measurable_snd).sub ?_
-  simp_rw [empiricalRisk_def]; exact Measurable.const_mul (Finset.measurable_sum Finset.univ fun i
-    _ ↦ hℓ_meas.comp (((measurable_pi_apply i).comp measurable_fst).prodMk measurable_snd)) _
+  exact Measurable.const_mul (Finset.measurable_sum Finset.univ fun i _ ↦
+    hℓ_meas.comp (((measurable_pi_apply i).comp measurable_fst).prodMk measurable_snd)) _
 
 /-- Finite-codebook union bound over $i \in [N]$ integrated over the independent codebook
 $\mathbf{U} \sim Q^{\otimes N}$. -/
@@ -218,9 +223,10 @@ theorem prob_exists_codeword_genError_gt_le (μ : Measure Z) [IsProbabilityMeasu
   set B : Fin N → Set (((Fin n → Z) × W) × (Fin N → W)) :=
     fun i ↦ {p | t ≤ genError μ ℓ p.1.1 (p.2 i)}
   have hB_meas : ∀ i : Fin N, MeasurableSet (B i) := fun i ↦
-    ((measurable_genError μ hℓ hL hL_nn hℓ_meas).comp
-      ((measurable_fst.comp measurable_fst).prodMk ((measurable_pi_apply i).comp measurable_snd)))
-      measurableSet_Ici
+    measurableSet_le measurable_const
+      ((measurable_genError μ hℓ hL hL_nn hℓ_meas).comp
+        (f := fun p : ((Fin n → Z) × W) × (Fin N → W) ↦ (p.1.1, p.2 i))
+        ((measurable_fst.comp measurable_fst).prodMk ((measurable_pi_apply i).comp measurable_snd)))
   have h_sub : {p : ((Fin n → Z) × W) × (Fin N → W) | ∃ i : Fin N, t < genError μ ℓ p.1.1 (p.2 i)} ⊆
       ⋃ i ∈ (Finset.univ : Finset (Fin N)), B i :=
     fun _ ⟨i, hi⟩ ↦ mem_iUnion₂.mpr ⟨i, Finset.mem_univ i, hi.le⟩
@@ -230,8 +236,8 @@ theorem prob_exists_codeword_genError_gt_le (μ : Measure Z) [IsProbabilityMeasu
         (jointSampleModelMeasure μ n P_W_S) ((fun q : (Fin n → Z) × W ↦ (q, c)) ⁻¹' B i) ≤
           ENNReal.ofReal (Real.exp (-2 * (n : ℝ) * t ^ 2)) := fun c ↦ by
       have hm_s : MeasurableSet {s : Fin n → Z | t ≤ genError μ ℓ s (c i)} :=
-        ((measurable_genError μ hℓ hL hL_nn hℓ_meas).comp
-          (measurable_id.prodMk measurable_const)) measurableSet_Ici
+        measurableSet_le measurable_const ((measurable_genError μ hℓ hL hL_nn hℓ_meas).comp
+          (measurable_id.prodMk measurable_const))
       have h_fst : (jointSampleModelMeasure μ n P_W_S)
           ((fun q : (Fin n → Z) × W ↦ (q, c)) ⁻¹' B i) =
           (sampleMeasure μ n) {s : Fin n → Z | t ≤ genError μ ℓ s (c i)} := by
@@ -282,9 +288,12 @@ theorem thm2_part_ii_genError (μ : Measure Z) [IsProbabilityMeasure μ] {n : �
   have hE₁ : MeasurableSet E₁ := measurableSet_joint_vqFailureSet n N ε
   have hE₂ : MeasurableSet E₂ := by
     rw [show E₂ = ⋃ i : Fin N, {p | t < genError μ ℓ p.1.1 (p.2 i)} by ext p; simp [E₂]]
-    exact MeasurableSet.iUnion fun i ↦ ((measurable_genError μ hℓ hL hL_nn hℓ_meas).comp
-      ((measurable_fst.comp measurable_fst).prodMk ((measurable_pi_apply i).comp measurable_snd)))
-      measurableSet_Ioi
+    exact MeasurableSet.iUnion fun i ↦
+      measurableSet_lt measurable_const
+        ((measurable_genError μ hℓ hL hL_nn hℓ_meas).comp
+          (f := fun p : ((Fin n → Z) × W) × (Fin N → W) ↦ (p.1.1, p.2 i))
+          ((measurable_fst.comp measurable_fst).prodMk
+            ((measurable_pi_apply i).comp measurable_snd)))
   have h_sub : (E₁ ∪ E₂)ᶜ ⊆ {p : ((Fin n → Z) × W) × (Fin N → W) | genError μ ℓ p.1.1
         (decodeModel p.2 (vqEncoder p.1.2 p.2) (W_eps p.1.2 p.2 (vqEncoder p.1.2 p.2))) ≤
       t + 2 * L * ε} := fun p hp ↦ by
@@ -299,7 +308,8 @@ theorem thm2_part_ii_genError (μ : Measure Z) [IsProbabilityMeasure μ] {n : �
     have h_diff := (abs_le.mp (abs_genError_decodeModel_sub_le hL hL_nn p.1.1 p.2 k w_e
       (hint (decodeModel p.2 k w_e)) (hint (p.2 k)))).2
     have h_mul : 2 * L * ‖w_e‖ ≤ 2 * L * ε :=
-      mul_le_mul_of_nonneg_left ((hW_eps p.1.2 p.2 k).1.trans hp₁) (by positivity)
+      mul_le_mul_of_nonneg_left ((isValidPrecision_iff.mp hW_eps p.1.2 p.2 k).1.trans hp₁)
+        (by positivity)
     linarith [hp₂ k]
   have h1 := jointSampleModel_prob_vqEncoder_gt_le μ n P_W_S Q N ε hadm
   have h2 := prob_exists_codeword_genError_gt_le μ hn P_W_S Q N hℓ hL hL_nn hℓ_meas hδ₀ hδ₁
@@ -311,7 +321,7 @@ theorem thm2_part_ii_genError (μ : Measure Z) [IsProbabilityMeasure μ] {n : �
     _ = M.real (E₁ ∪ E₂)ᶜ := (probReal_compl_eq_one_sub (hE₁.union hE₂)).symm
     _ ≤ _ := measureReal_mono h_sub (measure_ne_top M _)
 
-/-- **Combined Theorem 2 (`\label{th:one-shot}`, `main.tex`, lines 198–225)**. -/
+/-- **Combined Theorem 2 (`main.tex`, lines 198–225)**. -/
 theorem theorem_one_shot (μ : Measure Z) [IsProbabilityMeasure μ] {n : ℕ} (hn : 1 ≤ n)
     (P_W_S : Kernel (Fin n → Z) W) [IsMarkovKernel P_W_S] (Q : Measure W) [IsProbabilityMeasure Q]
     (N : ℕ) [NeZero N] {ℓ : Z → W → ℝ} {L : ℝ} (hℓ : IsUnitBoundedLoss ℓ)

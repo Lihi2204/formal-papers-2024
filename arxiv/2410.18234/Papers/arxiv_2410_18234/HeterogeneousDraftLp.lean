@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ashish Khisti, M. Reza Ebrahimi, Hassan
    Dbouk, Arash Behboodi, Roland Memisevic, Christos Louizos, "Multi-Draft Speculative Sampling:
-   Canonical Decomposition and Theoretical Limits", arXiv:2410.18234 (v1),
+   Canonical Decomposition and Theoretical Limits", arXiv:2410.18234 (v2),
    https://arxiv.org/abs/2410.18234. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,9 +19,9 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
 
 /-!
-# Heterogeneous Two-Draft Linear Program and Truncated LP (`arXiv:2410.18234v1`)
+# Heterogeneous Two-Draft Linear Program and Truncated LP (`arXiv:2410.18234v2`)
 
-This module formalizes Appendix I of `arXiv:2410.18234v1`, extending two-draft importance-weighted
+This module formalizes Appendix I of `arXiv:2410.18234v2`, extending two-draft importance-weighted
 speculative sampling and the truncated linear-programming approximation to independent heterogeneous
 draft distributions `X_1 ∼ p_1` and `X_2 ∼ p_2` on `Fin n`.
 

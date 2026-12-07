@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikita Karagodin, Yury Polyanskiy, Philippe
-   Rigollet, "Clustering in Causal Attention Masking", arXiv:2411.04990 (v1),
+   Rigollet, "Clustering in Causal Attention Masking", arXiv:2411.04990 (v2),
    https://arxiv.org/abs/2411.04990. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import TauCeti.Analysis.Normed.Operator.Exponential
 # Linear Flow Representation, Spherical Distance, and Complexification API
 
 Foundational linear-algebraic and geometric infrastructure for single-token causal self-attention
-dynamics (`arXiv:2411.04990v1`, Section 3):
+dynamics (`arXiv:2411.04990v2`, Section 3):
 - First-token specialization (`causalAttentionZ_zero`, `causalAttentionField_zero`,
   `hasDerivAt_zero_of_isCausalAttentionSolution`).
 - Intrinsic spherical geodesic distance `sphereSubspaceDist` and chordal comparison bounds.

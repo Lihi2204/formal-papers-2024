@@ -32,7 +32,7 @@ Alex Townsend, and Annan Yu, *"How to reveal the rank of a matrix?"* (`arXiv:240
 None for the declarations in this module.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

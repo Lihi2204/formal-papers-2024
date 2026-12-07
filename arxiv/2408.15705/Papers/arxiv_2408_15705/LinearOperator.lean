@@ -32,7 +32,7 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 This module formalizes the unbounded linear semigroup generator $A : D(A) \subset H \to H$, its
 formal adjoint $A^* : D(A^*) \subset H \to H$, and their semigroup-generation properties in the
 weighted Hilbert state space $H = [L^2(0, L)]^2 \times L^2(0, 1)$ for the boundary-delayed
-Hirota–Satsuma system (`arXiv:2408.15705v1`, Section 2.1):
+Hirota–Satsuma system (`arXiv:2408.15705v2`, Section 2.1):
 
 1. **Primal generator $A$ (`\label{eq:A}`)**: `hsGeneratorDomain L α β h`, unique Sobolev lift
    accessors `hsLiftU`, `hsLiftV`, `hsLiftZ`, and the unbounded linear operator
@@ -77,7 +77,7 @@ Hirota–Satsuma system (`arXiv:2408.15705v1`, Section 2.1):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2408.15705v1`):
+* `main.tex` (`arXiv:2408.15705v2`):
   * `\label{eq:A}` (Section 2.1): `Papers.«arxiv-2408.15705».hsGeneratorDomain` and
     `Papers.«arxiv-2408.15705».hsGenerator`.
   * `\label{eq:Aadj}` (Section 2.1): `Papers.«arxiv-2408.15705».hsAdjointDomain` and
@@ -93,7 +93,7 @@ Hirota–Satsuma system (`arXiv:2408.15705v1`, Section 2.1):
 
 ## Source notes
 
-* In Section 2.1 of `arXiv:2408.15705v1`, expanding $(\alpha \omega_x(L) + \beta \theta(0))^2$ in
+* In Section 2.1 of `arXiv:2408.15705v2`, expanding $(\alpha \omega_x(L) + \beta \theta(0))^2$ in
   $2\langle A^*(\eta, \omega, \theta), (\eta, \omega, \theta)\rangle_H$ yields off-diagonal entries
   $2\alpha\beta$ in $\tilde{\Phi}_{\alpha,\beta}$ rather than $\alpha\beta$.
   `Papers.«arxiv-2408.15705».inner_hsAdjointGenerator_self_eq` and

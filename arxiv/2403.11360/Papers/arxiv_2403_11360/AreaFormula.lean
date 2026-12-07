@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ádám Sagmeister, "On the area of ordinary
-   hyperbolic reduced polygons", arXiv:2403.11360 (v1), https://arxiv.org/abs/2403.11360v1.
+   hyperbolic reduced polygons", arXiv:2403.11360 (v2), https://arxiv.org/abs/2403.11360v2.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import PaperLib.Geometry.Hyperbolic.LambertTrigonometry
 # Area Formula for Ordinary Hyperbolic Reduced Polygons
 
 Formalizes Section 4 (Theorem 4.1) of Ádám Sagmeister, *On the area of ordinary hyperbolic
-reduced polygons* (`arXiv:2403.11360v1`), expressing the hyperbolic area of an ordinary reduced
+reduced polygons* (`arXiv:2403.11360v2`), expressing the hyperbolic area of an ordinary reduced
 `n`-gon `R` of thickness `w` in terms of the butterfly angles `φ_i` and the area-angle function
 `F_w(φ_i) = f_w(g_w(φ_i))`:
 1. Hyperbolic trigonometric and inverse-function identities for `g_w`, `f_w`, and `F_w`.

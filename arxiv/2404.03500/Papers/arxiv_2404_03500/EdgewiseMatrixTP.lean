@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lili Mu, Volkmar Welker, "Total positivity
-   and two inequalities by Athanasiadis and Tzanaki", arXiv:2404.03500 (arXiv:2404.03500v1),
+   and two inequalities by Athanasiadis and Tzanaki", arXiv:2404.03500 (arXiv:2404.03500v2),
    https://arxiv.org/abs/2404.03500. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ Formalization under standard Lean axioms of the combinatorial `h`-vector transfo
 with divided differences and Boehm's multi-step knot-insertion transition theorem, supporting
 Theorem 2.5 (`\label{thm:edge}`, Mao–Wang `[MW22]` and Diaconis–Fulman `[DF09]`, `main.tex`
 lines 365–376) from Lili Mu and Volkmar Welker, *Total positivity and two inequalities by
-Athanasiadis and Tzanaki* (`arXiv:2404.03500v1`):
+Athanasiadis and Tzanaki* (`arXiv:2404.03500v2`):
 
 1. **Edgewise `h`-vector transformation matrix**: `edgewiseHMatrix R r d` of size
    `(d + 1) × (d + 1)` has `(i, j)` entry equal to the `X^(r * i - j)` coefficient of
@@ -57,7 +57,7 @@ Athanasiadis and Tzanaki* (`arXiv:2404.03500v1`):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2404.03500v1`), lines 365–376, Theorem 2.5
+* `main.tex` (`arXiv:2404.03500v2`), lines 365–376, Theorem 2.5
   (`\label{thm:edge}`, Mao–Wang `[MW22]` and Diaconis–Fulman `[DF09]`).
 
 -/

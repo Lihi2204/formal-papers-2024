@@ -1,8 +1,10 @@
 # Small Hurewicz and Menger Sets Which Have Large Continuous Images
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Piotr Szewczak, Tomasz Weiss, and Lyubomyr Zdomskyy,
 *"Small Hurewicz and Menger sets which have large continuous images"*,
-*Annals of Pure and Applied Logic* (`arXiv:2406.12609`, DOI:
+*Annals of Pure and Applied Logic* (`arXiv:2406.12609v2`, DOI:
 `https://doi.org/10.1016/j.apal.2026.103746`).
 
 All definitions, auxiliary lemmas, transfinite constructions, characterizations, and corollaries of

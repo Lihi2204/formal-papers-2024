@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhengtang Tan, Shouchuan Zhang,
-   "Classification of quasi-affine Generalized Dynkin Diagrams with Rank $3$ and Rank $2$",
+   "Classification of quasi-affine Generalized Dynkin Diagrams with Rank 3 and Rank 2",
    arXiv:2406.12867 (v1), https://arxiv.org/abs/2406.12867. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -12,12 +12,12 @@ module
 public import Papers.arxiv_2406_12867.Defs
 
 /-!
-# Section 0 Preliminaries and Shared API Lemmas for `arXiv:2406.12867`
+# Section 1 Preliminaries and Shared API Lemmas for `arXiv:2406.12867`
 
 Proves all formalizable preliminary statements, worked examples, and foundational equivalences in
-Section 0 (`Introduction and Preliminaries`, `main.tex` L54–190) of Tan and Zhang
+Section 1 (`Introduction and Preliminaries`, `main.tex` L54–190) of Tan and Zhang
 (`arXiv:2406.12867v1`), together with multiplicative-order, simple-chain, and quasi-affine API
-lemmas consumed by downstream shards `p1` (Section 1), `p2` (Section 2), and `p3` (Sections 3–4).
+lemmas used throughout Sections 2–5.
 -/
 
 public section
@@ -144,7 +144,7 @@ theorem elemOrder_neg_one {K : Type*} [Field K] [CharZero K] :
   rw [elemOrder_def, mulOrderENat_units_eq_two_iff]
   simp
 
-/-! ### 2. Simple chains `C_{n, q, S}` and Section 0 worked examples (`main.tex` L77–163) -/
+/-! ### 2. Simple chains `C_{n, q, S}` and Section 1 worked examples (`main.tex` L77–163) -/
 
 /-- Whenever `q ≠ 1`, `simpleChainC n q S` (`n ≥ 2`) is a simple chain (`main.tex` L93–95). -/
 theorem isSimpleChainGDD_simpleChainC {K : Type*} [CommRing K] {n : ℕ}
@@ -218,7 +218,7 @@ theorem simpleChainC_edgeLabel_eq_q_iff {K : Type*} [CommRing K] {n : ℕ} {q : 
   rw [simpleChainC_eq, simpleChainGDD_edgeLabel_succ q S h]
   by_cases hj : j ∈ S <;> simp [hj, hne]
 
-/-- **Section 0 Worked Example 1 (`j = 0`, `S = ∅`, `main.tex` L98–124)**: every vertex of
+/-- **Section 1 Worked Example 1 (`j = 0`, `S = ∅`, `main.tex` L98–124)**: every vertex of
 `C_{n, q, ∅}` carries `q` and every consecutive edge carries `q⁻¹`. -/
 @[simp]
 theorem simpleChainC_empty_vertexLabel {K : Type*} [CommRing K] {n : ℕ} (q : Kˣ) (k : Fin n) :
@@ -234,7 +234,7 @@ theorem simpleChainC_empty_edgeLabel_succ {K : Type*} [CommRing K] {n : ℕ} (q 
   rw [simpleChainC_eq]
   simp [simpleChainGDD_edgeLabel_succ q ∅ h]
 
-/-- **Section 0 Worked Example 2 (`j = n`, `S = Finset.univ`, `main.tex` L128–154)**: in
+/-- **Section 1 Worked Example 2 (`j = n`, `S = Finset.univ`, `main.tex` L128–154)**: in
 `C_{n, q, {1, …, n}}`, vertices `0, …, n - 2` carry `q⁻¹`, vertex `n - 1` carries `-1`, and every
 consecutive edge carries `q`. -/
 theorem simpleChainC_univ_vertexLabel_of_lt {K : Type*} [CommRing K] {n : ℕ} (q : Kˣ)
@@ -255,7 +255,7 @@ theorem simpleChainC_univ_edgeLabel_succ {K : Type*} [CommRing K] {n : ℕ} (q :
   rw [simpleChainC_eq]
   simp [simpleChainGDD_edgeLabel_succ q Finset.univ h]
 
-/-- **Section 0 Rank-1 Convention (`n = 1`, `main.tex` L161–162)**: `C_{1, q, S}` has sole vertex
+/-- **Section 1 Rank-1 Convention (`n = 1`, `main.tex` L161–162)**: `C_{1, q, S}` has sole vertex
 label `-1` when `0 ∈ S` and `q` when `0 ∉ S`. -/
 theorem simpleChainC_one_eq_mkGDD1 {K : Type*} [CommRing K] (q : Kˣ) (S : Finset (Fin 1)) :
     simpleChainC 1 q S = mkGDD1 (if (0 : Fin 1) ∈ S then -1 else q) := by
@@ -269,7 +269,7 @@ theorem simpleChainC_one_eq_mkGDD1 {K : Type*} [CommRing K] (q : Kˣ) (S : Finse
     subst hi; subst hj
     simp
 
-/-! ### 3. Explicit rank-2 simple-chain failure criteria for Section 3 (`Lemma 3.2`, `Mainrank2`) -/
+/-! ### 3. Explicit rank-2 simple-chain failure criteria for Section 4 (Lemma 4.2, Theorem 4.3) -/
 
 @[simp]
 theorem simpleChainFailsAt0_mkGDD2_iff {K : Type*} [Field K] (d₀ e₀₁ d₁ : Kˣ) :
@@ -301,7 +301,7 @@ theorem simpleChainFailsAt1_mkGDD2_iff {K : Type*} [Field K] (d₀ e₀₁ d₁ 
     · intro h heq; apply h; rw [heq]; simp
     · intro h heq; apply h; exact Units.ext (by simpa using eq_neg_of_add_eq_zero_left heq)
 
-/-! ### 4. Section 0 foundational equivalences (`main.tex` L57–58, L164–173) -/
+/-! ### 4. Section 1 foundational equivalences (`main.tex` L57–58, L164–173) -/
 
 /-- **Wu–Zhang–Zhang equivalence (`main.tex` L57–58, `[WZZ15b]`)**: for a connected diagonal
 braiding `q` of rank `n ≥ 2` over a field `K` of characteristic zero whose entries have finite
@@ -370,14 +370,14 @@ theorem quasiAffineBraiding_infinite_and_proper_sub_finite {K : Type*} [Field K]
     fun f hnsurj ↦ ⟨IsQuasiAffine.finite_nicholsAlgebra_submatrix hqa rfl hord f hnsurj,
       IsQuasiAffine.finite_nicholsBraidedLieAlgebra_submatrix hqa rfl hord f hnsurj⟩⟩
 
-/-- Rank-2 quasi-affine GDD characterization via Heckenberger's Table 1 (`p3` spine). -/
+/-- Rank-2 quasi-affine GDD characterization via Heckenberger's Table 1 (Section 4). -/
 theorem isQuasiAffineGDD_rank2_iff {K : Type*} [Field K] [CharZero K] (D : GDD 2 K) :
     IsQuasiAffineGDD D ↔
       D.IsConnected ∧ ¬ IsRankTwoTableA1GDD D ∧ D.vertexLabel 0 ≠ 1 ∧ D.vertexLabel 1 ≠ 1 := by
   rw [isQuasiAffineGDD_iff, isRankTwoTableA1GDD_iff]
   exact isQuasiAffine_fin2_iff_not_isHeckenbergerRankTwoGDD D
 
-/-- Rank-3 quasi-affine GDD characterization via Heckenberger's Table 2 (`p2` spine). -/
+/-- Rank-3 quasi-affine GDD characterization via Heckenberger's Table 2 (Section 3). -/
 theorem isQuasiAffineGDD_rank3_iff {K : Type*} [Field K] [CharZero K] (D : GDD 3 K) :
     IsQuasiAffineGDD D ↔
       D.IsConnected ∧ ¬ IsRankThreeTableA2GDD D ∧
@@ -385,7 +385,7 @@ theorem isQuasiAffineGDD_rank3_iff {K : Type*} [Field K] [CharZero K] (D : GDD 3
   simp only [isQuasiAffineGDD_iff, isRankThreeTableA2GDD_iff, isArithmeticGDD_iff]
   exact isQuasiAffine_fin3_iff_not_isHeckenbergerRankThreeGDD D
 
-/-- Unconditional Section 0 non-vacuity witness (proved under standard Lean axioms alone): over
+/-- Unconditional Section 1 non-vacuity witness (proved under standard Lean axioms alone): over
 `ℚ`, `C_{2, 2, ∅}` (`[2] —(1/2)— [2]`) is a connected arithmetic simple chain, while `[2] —(2)— [2]`
 is a connected quasi-affine rank-2 GDD failing both simple-chain endpoint conditions. -/
 theorem section0_nonvacuity_witness :

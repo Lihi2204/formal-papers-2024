@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hesam Nikpey, Saswati Sarkar, Shirin Saeedi
-   Bidokhti, "Group Testing with General Correlation Using Hypergraphs", arXiv:2412.17751 (v1),
+   Bidokhti, "Group Testing with General Correlation Using Hypergraphs", arXiv:2412.17751 (v2),
    https://arxiv.org/abs/2412.17751. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 Formalizes Sections 6.1–6.3 (`main.tex:748-900`) of Hesam Nikpey, Saswati Sarkar, and Shirin
 Saeedi Bidokhti, *"Group Testing with General Correlation Using Hypergraphs"*
-(`arXiv:2412.17751v1`):
+(`arXiv:2412.17751v2`):
 
 1. **Section 6.1 (`sec:looseent`, `main.tex:758-843`)**:
    - Example `app:examplehighprob` (`highProbEdges`, `highProbPrior`) and Claim `AppendixB`
@@ -50,7 +50,7 @@ Saeedi Bidokhti, *"Group Testing with General Correlation Using Hypergraphs"*
 
 ## Minor Source Notes (`main.tex:814`)
 
-In the footnote at `main.tex:814` (`arXiv:2412.17751v1`), for the uniform distribution over the
+In the footnote at `main.tex:814` (`arXiv:2412.17751v2`), for the uniform distribution over the
 $d + 1$ edges of size $d$ inside a $(d + 1)$-set $S$, the text writes $w(V \setminus \{v\}) = 1/d$
 and $1/d < c < 0.5$. Since there are $d + 1$ edges in $S$ and $v$ is omitted from exactly one of
 them, the exact weight is $w(V \setminus \{v\}) = 1/(d + 1)$, giving the sharp threshold condition

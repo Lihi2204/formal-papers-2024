@@ -23,20 +23,21 @@ import TauCeti.MeasureTheory.Function.L2Space
 This module formalizes Part A of Section 5 (Theorem 3) of `arXiv:2405.15532v1` under standard Lean
 axioms: whenever `basicReproductionNumber r < 1` on a smooth bounded planar domain `𝒰 ⊂ ℝ²`,
 the drug-free equilibrium `E_f = (Λ / η₁, 0, 0, 0)` is Lyapunov stable and locally asymptotically
-stable in `(L²(𝒰))⁴` with respect to non-negative `(H²(𝒰))⁴` initial perturbations.
+stable in `(L²(𝒰))⁴` with respect to `(L²(𝒰))⁴` perturbations of non-negative `(H²(𝒰))⁴` initial
+data.
 
 ## Main declarations
 
-- `Papers.«arxiv-2405.15532».isLyapunovStableL2_drugFree_of_lt_one`: subcritical `(L²(𝒰))⁴`
+- `Papers.arxiv_2405_15532.isLyapunovStableL2_drugFree_of_lt_one`: subcritical `(L²(𝒰))⁴`
   Lyapunov stability of `drugFreeEquilibrium r` when `basicReproductionNumber r < 1`.
-- `Papers.«arxiv-2405.15532».isLocallyAsymptoticallyStableL2_drugFree_of_lt_one`: subcritical
+- `Papers.arxiv_2405_15532.isLocallyAsymptoticallyStableL2_drugFree_of_lt_one`: subcritical
   `(L²(𝒰))⁴` local asymptotic stability of `drugFreeEquilibrium r` when
   `basicReproductionNumber r < 1`.
 
 ## Source correspondence
 
-- `paper.tex` (`arXiv:2405.15532v1`): Section 5 (`\label{S5}`,
-  Theorem 3, drug-free equilibrium `E_f` when `R₀ < 1`).
+- `paper.tex` (`arXiv:2405.15532v1`): Section 5 (Theorem 3, drug-free equilibrium `E_f` when
+  `R₀ < 1`).
 
 ## Formalization notes
 
@@ -52,109 +53,467 @@ open scoped ENNReal InnerProductSpace Interval NNReal Topology
 
 /-! ### Part A: Subcritical Stability of `E_f` (`R₀ < 1`) -/
 
-private lemma drugFree_u1_exp_decay
+private lemma df_w1p_val_sub_const_ae {𝒰 : Opens (EuclideanSpace ℝ (Fin 2))}
+    [IsFiniteMeasure (volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2))))]
+    (w : W1p volume 𝒰 2) (c : ℝ) :
+    (W1p.value (w - W1p.const c) : EuclideanSpace ℝ (Fin 2) → ℝ)
+      =ᵐ[volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))]
+      fun x ↦ W1p.value w x - c := by
+  filter_upwards [W1p.value_sub_ae w (W1p.const c),
+    Lp.coeFn_const 2 (volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))) c] with x hx hc
+  rw [hx, Pi.sub_apply, W1p.value_const, hc, Function.const_apply]
+
+private noncomputable def dfSWeight (r : EpidemicRates) : ℝ :=
+  r.η₁ * ((r.η₂ + r.σ + r.γ₁) * (1 - basicReproductionNumber r)) /
+    (r.β * (r.Λ / r.η₁)) ^ 2
+
+private noncomputable def dfAlphaC (r : EpidemicRates) : ℝ :=
+  (r.η₂ + r.σ + r.γ₁) * (1 - basicReproductionNumber r)
+
+private noncomputable def dfAlphaDiss (r : EpidemicRates) : ℝ :=
+  min (dfSWeight r * r.η₁) (dfAlphaC r)
+
+private noncomputable def dfCMin (r : EpidemicRates) : ℝ := min (dfSWeight r) 1
+private noncomputable def dfCMax (r : EpidemicRates) : ℝ := max (dfSWeight r) 1
+
+private noncomputable def dfGammaDiss (r : EpidemicRates) : ℝ :=
+  min (dfAlphaDiss r) (2 * r.d * dfCMin r)
+
+private noncomputable def dfTrapB (r : EpidemicRates) (C_tri : ℝ) : ℝ :=
+  dfCMin r * (dfGammaDiss r / (2 * (2 * r.β * C_tri + 1))) ^ 2
+
+private noncomputable def dfKDiss (r : EpidemicRates) : ℝ :=
+  dfGammaDiss r / (2 * dfCMax r)
+
+private noncomputable def dfLyapunovV {𝒰 : Opens (EuclideanSpace ℝ (Fin 2))}
+    [IsFiniteMeasure (volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2))))]
+    (r : EpidemicRates) (u : Fin 4 → ℝ → W1p volume 𝒰 2) (t : ℝ) : ℝ :=
+  dfSWeight r * ‖W1p.value (u 0 t - W1p.const (r.Λ / r.η₁))‖ ^ 2 + ‖W1p.value (u 1 t)‖ ^ 2
+
+private lemma df_constants_pos (r : EpidemicRates) (hR0 : basicReproductionNumber r < 1) :
+    0 < dfSWeight r ∧ 0 < dfAlphaC r ∧ 0 < dfAlphaDiss r ∧
+      0 < dfCMin r ∧ 0 < dfCMax r ∧ 0 < dfGammaDiss r := by
+  have ha : 0 < r.η₂ + r.σ + r.γ₁ := by linarith [r.η₂_pos, r.σ_pos, r.γ₁_pos]
+  have h1R0 : 0 < 1 - basicReproductionNumber r := sub_pos.mpr hR0
+  have hS : 0 < dfSWeight r := by
+    dsimp only [dfSWeight]
+    have hη₁ := r.η₁_pos; have hβ := r.β_pos; have hΛ := r.Λ_pos
+    positivity
+  have hαC : 0 < dfAlphaC r := mul_pos ha h1R0
+  have hαd : 0 < dfAlphaDiss r := lt_min (mul_pos hS r.η₁_pos) hαC
+  have hcmin : 0 < dfCMin r := lt_min hS zero_lt_one
+  have hcmax : 0 < dfCMax r := lt_of_lt_of_le zero_lt_one (le_max_right _ _)
+  have hγ : 0 < dfGammaDiss r := lt_min hαd (by positivity [r.d_pos])
+  exact ⟨hS, hαC, hαd, hcmin, hcmax, hγ⟩
+
+private lemma df_pointwise_reaction_ineq (r : EpidemicRates) (hR0 : basicReproductionNumber r < 1)
+    (y : Fin 4 → ℝ) (hy1 : 0 ≤ y 1) :
+    let s := y 0 - r.Λ / r.η₁
+    let c := y 1
+    2 * dfSWeight r * s * schrReaction r y 0 + 2 * c * schrReaction r y 1 ≤
+      -dfAlphaDiss r * (s ^ 2 + c ^ 2) + 2 * r.β * s * c * c := by
+  intro s c
+  have hS := (df_constants_pos r hR0).1
+  have hη₁ := r.η₁_pos; have hβ := r.β_pos; have hΛ := r.Λ_pos
+  have ha : 0 < r.η₂ + r.σ + r.γ₁ := by linarith [r.η₂_pos, r.σ_pos, r.γ₁_pos]
+  let bS : ℝ := r.β * (r.Λ / r.η₁)
+  have halphaC_eq : r.η₂ + r.σ + r.γ₁ - bS = dfAlphaC r := by
+    rw [dfAlphaC, basicReproductionNumber_def]; dsimp only [bS]
+    field_simp [hη₁.ne', ha.ne']
+  have hweight_sq : dfSWeight r * bS ^ 2 = r.η₁ * dfAlphaC r := by
+    rw [dfSWeight, dfAlphaC]; dsimp only [bS]
+    have hbS_ne : (r.β * (r.Λ / r.η₁)) ^ 2 ≠ 0 := pow_ne_zero 2 (by positivity)
+    field_simp [hbS_ne]
+  have hid : 2 * dfSWeight r * s * schrReaction r y 0 + 2 * c * schrReaction r y 1 =
+      -(dfSWeight r * r.η₁) * s ^ 2 - dfAlphaC r * c ^ 2 -
+        dfSWeight r * r.η₁ * (s + (bS / r.η₁) * c) ^ 2 -
+        2 * dfSWeight r * r.β * s ^ 2 * c + 2 * r.β * s * c * c := by
+    have hs_eq : y 0 = r.Λ / r.η₁ + s := by dsimp only [s]; ring
+    have hc_eq : y 1 = c := rfl
+    rw [schrReaction_zero, schrReaction_one, hs_eq, hc_eq]
+    have hstep1 : r.Λ - r.β * (r.Λ / r.η₁ + s) * c - r.η₁ * (r.Λ / r.η₁ + s) =
+        -r.η₁ * s - bS * c - r.β * s * c := by
+      dsimp only [bS]; field_simp [hη₁.ne']; ring
+    have hstep2 : r.β * (r.Λ / r.η₁ + s) * c - (r.η₂ + r.σ + r.γ₁) * c =
+        -dfAlphaC r * c + r.β * s * c := by
+      rw [← halphaC_eq]; dsimp only [bS]; ring
+    rw [hstep1, hstep2]
+    have hquad : dfSWeight r * r.η₁ * (s + (bS / r.η₁) * c) ^ 2 =
+        dfSWeight r * r.η₁ * s ^ 2 + 2 * dfSWeight r * bS * s * c +
+          r.η₁⁻¹ * (dfSWeight r * bS ^ 2) * c ^ 2 := by
+      field_simp [hη₁.ne']; ring
+    have hcancel_eta : r.η₁⁻¹ * (r.η₁ * dfAlphaC r) = dfAlphaC r := by
+      field_simp [hη₁.ne']
+    rw [hquad, hweight_sq, hcancel_eta]
+    ring
+  have hsq1 : 0 ≤ dfSWeight r * r.η₁ * (s + (bS / r.η₁) * c) ^ 2 := by positivity
+  have hcub_nn : 0 ≤ 2 * dfSWeight r * r.β * s ^ 2 * c := by
+    exact mul_nonneg (by positivity) hy1
+  have hmin1 : dfAlphaDiss r ≤ dfSWeight r * r.η₁ := min_le_left _ _
+  have hmin2 : dfAlphaDiss r ≤ dfAlphaC r := min_le_right _ _
+  nlinarith [sq_nonneg s, sq_nonneg c]
+
+private lemma df_reactForm_pointwise_le
+    {𝒰 : Opens (EuclideanSpace ℝ (Fin 2))}
+    [IsFiniteMeasure (volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2))))]
+    (r : EpidemicRates) (hR0 : basicReproductionNumber r < 1)
+    {C_tri : ℝ} (hC_tri : 0 < C_tri)
+    (hTri : ∀ (u : SpatialL2 𝒰) (v w : W1p volume 𝒰 2),
+      Integrable (fun x ↦ |u x * W1p.value v x * W1p.value w x|)
+        (volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))) ∧
+      (∫ x in (𝒰 : Set (EuclideanSpace ℝ (Fin 2))),
+        |u x * W1p.value v x * W1p.value w x|) ≤ C_tri * ‖u‖ * ‖v‖ * ‖w‖)
+    (u_val : Fin 4 → W1p volume 𝒰 2) (hf0 hf1 : SpatialL2 𝒰)
+    (hnn1 : 0 ≤ᵐ[volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))]
+      (W1p.value (u_val 1) : EuclideanSpace ℝ (Fin 2) → ℝ))
+    (hF0 : (hf0 : EuclideanSpace ℝ (Fin 2) → ℝ)
+      =ᵐ[volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))]
+      fun x ↦ schrReaction r (fun j ↦ W1p.value (u_val j) x) 0)
+    (hF1 : (hf1 : EuclideanSpace ℝ (Fin 2) → ℝ)
+      =ᵐ[volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))]
+      fun x ↦ schrReaction r (fun j ↦ W1p.value (u_val j) x) 1)
+    (hV_le : dfCMin r * (‖W1p.value (u_val 0 - W1p.const (r.Λ / r.η₁))‖ ^ 2 +
+      ‖W1p.value (u_val 1)‖ ^ 2) ≤ dfTrapB r C_tri) :
+    let w0 := u_val 0 - W1p.const (r.Λ / r.η₁)
+    let w1 := u_val 1
+    2 * dfSWeight r * ⟪hf0, W1p.value w0⟫_ℝ + 2 * ⟪hf1, W1p.value w1⟫_ℝ ≤
+      -dfAlphaDiss r * (‖W1p.value w0‖ ^ 2 + ‖W1p.value w1‖ ^ 2) +
+        (dfGammaDiss r / 2) * (‖W1p.value w0‖ ^ 2 + ‖W1p.value w1‖ ^ 2 +
+          (‖W1p.gradient w0‖ ^ 2 + ‖W1p.gradient w1‖ ^ 2)) := by
+  intro w0 w1
+  let μ := volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))
+  obtain ⟨hS, _, _, hcmin, _, hγ⟩ := df_constants_pos r hR0
+  have hinner : ∀ (f v : SpatialL2 𝒰), ⟪f, v⟫_ℝ = ∫ x in ↑𝒰, f x * v x := fun f v ↦
+    (L2.inner_def f v).trans (integral_congr_ae (.of_forall fun x ↦ by
+      simp [RCLike.inner_apply, mul_comm]))
+  have hint : ∀ (f v : SpatialL2 𝒰), Integrable (fun x ↦ f x * v x) μ :=
+    fun f v ↦ (Lp.memLp f).integrable_mul (Lp.memLp v)
+  have hsum_eq : 2 * dfSWeight r * ⟪hf0, W1p.value w0⟫_ℝ + 2 * ⟪hf1, W1p.value w1⟫_ℝ =
+      ∫ x in ↑𝒰, (2 * dfSWeight r * W1p.value w0 x * schrReaction r
+          (fun j ↦ W1p.value (u_val j) x) 0 +
+        2 * W1p.value w1 x * schrReaction r (fun j ↦ W1p.value (u_val j) x) 1) := by
+    have hi0 := ((hint hf0 (W1p.value w0)).const_mul (2 * dfSWeight r))
+    have hi1 := ((hint hf1 (W1p.value w1)).const_mul 2)
+    have hsplit : ∫ x in ↑𝒰, (2 * dfSWeight r * (hf0 x * W1p.value w0 x) +
+        2 * (hf1 x * W1p.value w1 x)) =
+        2 * dfSWeight r * ⟪hf0, W1p.value w0⟫_ℝ + 2 * ⟪hf1, W1p.value w1⟫_ℝ := by
+      rw [integral_add hi0 hi1, integral_const_mul, integral_const_mul]
+      dsimp only [μ]; rw [hinner, hinner]
+    rw [← hsplit]
+    exact integral_congr_ae ((hF0.and hF1).mono fun x ⟨hx0, hx1⟩ ↦ by
+      dsimp only at hx0 hx1 ⊢; rw [hx0, hx1]; ring)
+  have hnl_ae :
+      (fun x ↦ 2 * dfSWeight r * W1p.value w0 x * schrReaction r
+          (fun j ↦ W1p.value (u_val j) x) 0 +
+        2 * W1p.value w1 x * schrReaction r (fun j ↦ W1p.value (u_val j) x) 1) ≤ᵐ[μ]
+      fun x ↦ -dfAlphaDiss r * (W1p.value w0 x ^ 2 + W1p.value w1 x ^ 2) +
+        2 * r.β * (W1p.value w0 x * W1p.value w1 x * W1p.value w1 x) := by
+    filter_upwards [df_w1p_val_sub_const_ae (u_val 0) (r.Λ / r.η₁), hnn1] with x hw0x hx1
+    have hpt := df_pointwise_reaction_ineq r hR0 (fun j ↦ W1p.value (u_val j) x) hx1
+    dsimp only at hpt
+    rw [← hw0x] at hpt
+    exact hpt.trans_eq (by ring)
+  obtain ⟨habs_int, htri_bd⟩ := hTri (W1p.value w0) w1 w1
+  have hβ := r.β_pos
+  have hprod_int : Integrable
+      (fun x ↦ W1p.value w0 x * W1p.value w1 x * W1p.value w1 x) μ :=
+    (habs_int.mono' (((Lp.memLp (W1p.value w0)).aestronglyMeasurable.mul
+      (Lp.memLp (W1p.value w1)).aestronglyMeasurable).mul
+      (Lp.memLp (W1p.value w1)).aestronglyMeasurable)
+      (.of_forall fun x ↦ by
+        simp only [Pi.mul_apply, Real.norm_eq_abs, le_refl])).congr
+      (.of_forall fun x ↦ by simp only [Pi.mul_apply])
+  have hcub_int : Integrable
+      (fun x ↦ 2 * r.β * (W1p.value w0 x * W1p.value w1 x * W1p.value w1 x)) μ :=
+    hprod_int.const_mul (2 * r.β)
+  have hquad_int : Integrable
+      (fun x ↦ -dfAlphaDiss r * (W1p.value w0 x ^ 2 + W1p.value w1 x ^ 2)) μ :=
+    (((Lp.memLp (W1p.value w0)).integrable_sq).add
+      ((Lp.memLp (W1p.value w1)).integrable_sq)).const_mul _
+  have hreact_int : Integrable
+      (fun x ↦ 2 * dfSWeight r * W1p.value w0 x * schrReaction r
+          (fun j ↦ W1p.value (u_val j) x) 0 +
+        2 * W1p.value w1 x * schrReaction r (fun j ↦ W1p.value (u_val j) x) 1) μ := by
+    have hf0_i := (hint hf0 (W1p.value w0)).const_mul (2 * dfSWeight r)
+    have hf1_i := (hint hf1 (W1p.value w1)).const_mul 2
+    exact (hf0_i.add hf1_i).congr ((hF0.and hF1).mono fun x ⟨hx0, hx1⟩ ↦ by
+      dsimp only [Pi.add_apply] at hx0 hx1 ⊢; rw [hx0, hx1]; ring)
+  have hint_le : 2 * dfSWeight r * ⟪hf0, W1p.value w0⟫_ℝ + 2 * ⟪hf1, W1p.value w1⟫_ℝ ≤
+      -dfAlphaDiss r * (‖W1p.value w0‖ ^ 2 + ‖W1p.value w1‖ ^ 2) +
+        2 * r.β * C_tri * ‖W1p.value w0‖ * ‖w1‖ ^ 2 := by
+    rw [hsum_eq]
+    refine (integral_mono_ae hreact_int (hquad_int.add hcub_int) hnl_ae).trans ?_
+    simp_rw [Pi.add_apply]
+    rw [integral_add hquad_int hcub_int, integral_const_mul,
+      integral_add ((Lp.memLp _).integrable_sq) ((Lp.memLp _).integrable_sq),
+      W1p.integral_value_sq_eq_norm_value_sq, W1p.integral_value_sq_eq_norm_value_sq]
+    have hcub_step : ∫ x in ↑𝒰, 2 * r.β * (W1p.value w0 x * W1p.value w1 x * W1p.value w1 x) ≤
+        2 * r.β * C_tri * ‖W1p.value w0‖ * ‖w1‖ ^ 2 := by
+      rw [integral_const_mul]
+      calc 2 * r.β * ∫ x in ↑𝒰, W1p.value w0 x * W1p.value w1 x * W1p.value w1 x
+          ≤ 2 * r.β * ∫ x in ↑𝒰, |W1p.value w0 x * W1p.value w1 x * W1p.value w1 x| :=
+            mul_le_mul_of_nonneg_left
+              (integral_mono hprod_int habs_int fun _ ↦ le_abs_self _)
+              (by positivity)
+        _ ≤ 2 * r.β * (C_tri * ‖W1p.value w0‖ * ‖w1‖ * ‖w1‖) :=
+            mul_le_mul_of_nonneg_left htri_bd (by positivity)
+        _ = 2 * r.β * C_tri * ‖W1p.value w0‖ * ‖w1‖ ^ 2 := by ring
+    linarith
+  have hnorm0_sq : ‖W1p.value w0‖ ^ 2 ≤ dfTrapB r C_tri / dfCMin r := by
+    have hdiv := (le_div_iff₀' hcmin).mpr hV_le
+    exact (le_add_of_nonneg_right (sq_nonneg _)).trans hdiv
+  have hnorm0_le : ‖W1p.value w0‖ ≤ dfGammaDiss r / (2 * (2 * r.β * C_tri + 1)) := by
+    have hsq_eq : dfTrapB r C_tri / dfCMin r =
+        (dfGammaDiss r / (2 * (2 * r.β * C_tri + 1))) ^ 2 := by
+      rw [dfTrapB]; field_simp [hcmin.ne']
+    rw [hsq_eq] at hnorm0_sq
+    rw [← Real.sqrt_sq (norm_nonneg _)]
+    exact (Real.sqrt_le_sqrt hnorm0_sq).trans_eq (Real.sqrt_sq (by positivity))
+  have hsmall : 2 * r.β * C_tri * ‖W1p.value w0‖ ≤ dfGammaDiss r / 2 := by
+    have hmul := mul_le_mul_of_nonneg_left hnorm0_le (by positivity : 0 ≤ 2 * r.β * C_tri)
+    have hle1 : (2 * r.β * C_tri) / (2 * r.β * C_tri + 1) ≤ 1 :=
+      (div_le_one (by positivity)).mpr (by linarith)
+    calc 2 * r.β * C_tri * ‖W1p.value w0‖
+        ≤ 2 * r.β * C_tri * (dfGammaDiss r / (2 * (2 * r.β * C_tri + 1))) := hmul
+      _ = ((2 * r.β * C_tri) / (2 * r.β * C_tri + 1)) * (dfGammaDiss r / 2) := by
+        field_simp [(by positivity : 2 * r.β * C_tri + 1 ≠ 0)]
+      _ ≤ 1 * (dfGammaDiss r / 2) :=
+        mul_le_mul_of_nonneg_right hle1 (div_nonneg hγ.le zero_le_two)
+      _ = dfGammaDiss r / 2 := one_mul _
+  have hcub_le : 2 * r.β * C_tri * ‖W1p.value w0‖ * ‖w1‖ ^ 2 ≤
+      (dfGammaDiss r / 2) * (‖W1p.value w0‖ ^ 2 + ‖W1p.value w1‖ ^ 2 +
+        (‖W1p.gradient w0‖ ^ 2 + ‖W1p.gradient w1‖ ^ 2)) := by
+    have h1 : ‖w1‖ ^ 2 ≤ ‖w0‖ ^ 2 + ‖w1‖ ^ 2 := le_add_of_nonneg_left (sq_nonneg _)
+    have hH1 : ‖w0‖ ^ 2 + ‖w1‖ ^ 2 = ‖W1p.value w0‖ ^ 2 + ‖W1p.value w1‖ ^ 2 +
+        (‖W1p.gradient w0‖ ^ 2 + ‖W1p.gradient w1‖ ^ 2) := by
+      rw [W1p.norm_sq_eq_norm_value_sq_add_norm_gradient_sq,
+        W1p.norm_sq_eq_norm_value_sq_add_norm_gradient_sq]; ring
+    rw [← hH1]
+    exact (mul_le_mul_of_nonneg_left h1 (by positivity)).trans
+      (mul_le_mul_of_nonneg_right hsmall (by positivity))
+  linarith
+
+private lemma df_energy_dissipation
     {𝒰 : Opens (EuclideanSpace ℝ (Fin 2))}
     (h𝒰 : IsSmoothBoundedDomain (𝒰 : Set (EuclideanSpace ℝ (Fin 2))))
-    {r : EpidemicRates} (_hR0 : basicReproductionNumber r < 1)
+    [IsFiniteMeasure (volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2))))]
+    (r : EpidemicRates) (hR0 : basicReproductionNumber r < 1)
+    {C_tri : ℝ} (hC_tri : 0 < C_tri)
+    (hTri : ∀ (u : SpatialL2 𝒰) (v w : W1p volume 𝒰 2),
+      Integrable (fun x ↦ |u x * W1p.value v x * W1p.value w x|)
+        (volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))) ∧
+      (∫ x in (𝒰 : Set (EuclideanSpace ℝ (Fin 2))),
+        |u x * W1p.value v x * W1p.value w x|) ≤ C_tri * ‖u‖ * ‖v‖ * ‖w‖)
     {ψ₀ : Fin 4 → Wkp volume 𝒰 2 2} {u : Fin 4 → ℝ → W1p volume 𝒰 2}
     (hu : IsGlobalStrongReactionDiffusionSolution 𝒰 4 r.d (schrReaction r)
       (fun i ↦ Wkp.firstOrder 1 (ψ₀ i)) u)
-    (hinv_nn : ∀ t : ℝ, 0 ≤ t → ∀ i : Fin 4,
+    (hnn : ∀ t : ℝ, 0 ≤ t → ∀ i : Fin 4,
       0 ≤ᵐ[volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))]
-        (W1p.value (u i t) : EuclideanSpace ℝ (Fin 2) → ℝ))
-    {δ_S : ℝ}
-    (hu0_le : ∀ t : ℝ, 0 ≤ t →
-      (W1p.value (u 0 t) : EuclideanSpace ℝ (Fin 2) → ℝ)
-        ≤ᵐ[volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))] fun _ ↦ r.Λ / r.η₁ + δ_S) :
-    let κ := (r.η₂ + r.σ + r.γ₁) * (1 - basicReproductionNumber r) / 2
-    let δ_S' := (r.η₂ + r.σ + r.γ₁) * (1 - basicReproductionNumber r) / (2 * r.β)
-    δ_S = δ_S' →
-      ∀ t : ℝ, 0 ≤ t →
-        ‖W1p.value (u 1 t)‖ ≤ Real.exp (-κ * t) * ‖W1p.value (Wkp.firstOrder 1 (ψ₀ 1))‖ := by
-  intro κ δ_S' hδ_eq t ht
-  subst hδ_eq
-  let b : ℝ := t + 1
-  have hb : 0 < b := by linarith
-  obtain ⟨_, _, _, _, hs⟩ := isGlobalStrongReactionDiffusionSolution_iff.mp hu b hb
-  obtain ⟨h_f, _, _, hsol, hF, _⟩ :=
-    exists_linear_of_isStrongReactionDiffusionSolution h𝒰 hb r.d_pos hs
-  have hv_sol := isLinearNeumannParabolicSolution_exp_mul hb.le κ (hsol 1)
-  have hen := linearNeumannParabolic_l2_energy_identity hb.le hv_sol ⟨ht, by linarith⟩
-  have hv_val : ∀ s, W1p.value (Real.exp (κ * s) • u 1 s) =
-      Real.exp (κ * s) • W1p.value (u 1 s) := fun s ↦ by
-    rw [← W1p.valueL_apply, map_smul, W1p.valueL_apply]
-  let H : ℝ → SpatialL2 𝒰 :=
-    fun s ↦ Real.exp (κ * s) • (r.d⁻¹ • h_f 1 s + (r.d⁻¹ * κ) • W1p.value (u 1 s))
-  have hH_ae : ∀ᵐ s ∂volume.restrict (Ioo 0 b),
-      ⟪H s, W1p.value (Real.exp (κ * s) • u 1 s)⟫_ℝ ≤ 0 := by
-    filter_upwards [hF 1, ae_restrict_mem measurableSet_Ioo] with s hs_F hs_oo
-    rw [hv_val s, L2.inner_def]
-    refine integral_nonpos_of_ae ?_
-    have hsub_zero : r.β * (r.Λ / r.η₁ + δ_S') - (r.η₂ + r.σ + r.γ₁) + κ = 0 := by
-      dsimp only [δ_S', κ]; rw [basicReproductionNumber_def]
-      have hη₁ : r.η₁ ≠ 0 := r.η₁_pos.ne'; have hβ : r.β ≠ 0 := r.β_pos.ne'
-      have ha0 : r.η₂ + r.σ + r.γ₁ ≠ 0 := by linarith [r.η₂_pos, r.σ_pos, r.γ₁_pos]
-      field_simp; ring
-    filter_upwards [hs_F, hu0_le s hs_oo.1.le, hinv_nn s hs_oo.1.le 1,
-      Lp.coeFn_smul (Real.exp (κ * s)) (r.d⁻¹ • h_f 1 s + (r.d⁻¹ * κ) • W1p.value (u 1 s)),
-      Lp.coeFn_add (r.d⁻¹ • h_f 1 s) ((r.d⁻¹ * κ) • W1p.value (u 1 s)),
-      Lp.coeFn_smul r.d⁻¹ (h_f 1 s),
-      Lp.coeFn_smul (r.d⁻¹ * κ) (W1p.value (u 1 s)),
-      Lp.coeFn_smul (Real.exp (κ * s)) (W1p.value (u 1 s))]
-      with x hx hu0x hu1x hs1 ha hsA hsB hs2
-    rw [RCLike.inner_apply, conj_trivial, hs1, hs2, Pi.smul_apply, Pi.smul_apply, ha,
-      Pi.add_apply, hsA, hsB, Pi.smul_apply, Pi.smul_apply, hx, schrReaction_one,
-      smul_eq_mul, smul_eq_mul, smul_eq_mul, smul_eq_mul]
-    have hfac : r.d⁻¹ * (r.β * W1p.value (u 0 s) x * W1p.value (u 1 s) x -
-          (r.η₂ + r.σ + r.γ₁) * W1p.value (u 1 s) x) +
-        r.d⁻¹ * κ * W1p.value (u 1 s) x =
-        r.d⁻¹ * (r.β * W1p.value (u 0 s) x - (r.η₂ + r.σ + r.γ₁) + κ) * W1p.value (u 1 s) x := by
-      ring
-    rw [hfac]
-    have hcoeff : 0 ≤ -(r.β * W1p.value (u 0 s) x - (r.η₂ + r.σ + r.γ₁) + κ) := by
-      have := mul_le_mul_of_nonneg_left hu0x r.β_pos.le; linarith
-    have hL : Real.exp (κ * s) * (r.d⁻¹ * (r.β * W1p.value (u 0 s) x - (r.η₂ + r.σ + r.γ₁) + κ) *
-        W1p.value (u 1 s) x) ≤ 0 := by
-      have hneg : r.d⁻¹ * (r.β * W1p.value (u 0 s) x - (r.η₂ + r.σ + r.γ₁) + κ) *
-          W1p.value (u 1 s) x =
-          -(r.d⁻¹ * (-(r.β * W1p.value (u 0 s) x - (r.η₂ + r.σ + r.γ₁) + κ)) *
-            W1p.value (u 1 s) x) := by ring
-      rw [hneg]
-      exact mul_nonpos_of_nonneg_of_nonpos (Real.exp_pos _).le
-        (neg_nonpos.mpr (mul_nonneg (mul_nonneg (inv_pos.mpr r.d_pos).le hcoeff) hu1x))
-    exact mul_nonpos_of_nonneg_of_nonpos (mul_nonneg (Real.exp_pos _).le hu1x) hL
-  have hint_le : ∫ s in (0 : ℝ)..t, ⟪H s, W1p.value (Real.exp (κ * s) • u 1 s)⟫_ℝ ≤ 0 := by
-    rw [intervalIntegral.integral_of_le ht, integral_Ioc_eq_integral_Ioo]
-    exact integral_nonpos_of_ae (ae_restrict_of_ae_restrict_of_subset (Ioo_subset_Ioo_right
-      (by linarith)) hH_ae)
-  have hgrad_nn : 0 ≤ ∫ s in (0 : ℝ)..t, ‖W1p.gradient (Real.exp (κ * s) • u 1 s)‖ ^ 2 :=
-    intervalIntegral.integral_nonneg ht fun s _ ↦ sq_nonneg _
-  change (r.d⁻¹ / 2) * ‖W1p.value (Real.exp (κ * t) • u 1 t)‖ ^ 2 +
-      ∫ s in (0 : ℝ)..t, ‖W1p.gradient (Real.exp (κ * s) • u 1 s)‖ ^ 2 =
-    (r.d⁻¹ / 2) * ‖W1p.value (Wkp.firstOrder 1 (ψ₀ 1))‖ ^ 2 +
-      ∫ s in (0 : ℝ)..t, ⟪H s, W1p.value (Real.exp (κ * s) • u 1 s)⟫_ℝ at hen
-  have hsq : ‖W1p.value (Real.exp (κ * t) • u 1 t)‖ ^ 2 ≤
-      ‖W1p.value (Wkp.firstOrder 1 (ψ₀ 1))‖ ^ 2 := by
-    have hd_pos := r.d_pos
-    have hm := mul_le_mul_of_nonneg_left (by linarith :
-      (r.d⁻¹ / 2) * ‖W1p.value (Real.exp (κ * t) • u 1 t)‖ ^ 2 ≤
-        (r.d⁻¹ / 2) * ‖W1p.value (Wkp.firstOrder 1 (ψ₀ 1))‖ ^ 2) (by positivity : 0 ≤ 2 * r.d)
-    have hd0 : r.d ≠ 0 := hd_pos.ne'
-    calc ‖W1p.value (Real.exp (κ * t) • u 1 t)‖ ^ 2
-        = (2 * r.d) * ((r.d⁻¹ / 2) * ‖W1p.value (Real.exp (κ * t) • u 1 t)‖ ^ 2) := by
-          field_simp
-      _ ≤ (2 * r.d) * ((r.d⁻¹ / 2) * ‖W1p.value (Wkp.firstOrder 1 (ψ₀ 1))‖ ^ 2) := hm
-      _ = ‖W1p.value (Wkp.firstOrder 1 (ψ₀ 1))‖ ^ 2 := by field_simp
-  have hnorm : Real.exp (κ * t) * ‖W1p.value (u 1 t)‖ ≤
-      ‖W1p.value (Wkp.firstOrder 1 (ψ₀ 1))‖ := by
-    have h1 : ‖W1p.value (Real.exp (κ * t) • u 1 t)‖ =
-        Real.exp (κ * t) * ‖W1p.value (u 1 t)‖ := by
-      rw [hv_val t, norm_smul, Real.norm_of_nonneg (Real.exp_pos _).le]
-    rw [← h1, ← Real.sqrt_sq (norm_nonneg (W1p.value (Real.exp (κ * t) • u 1 t)))]
-    exact (Real.sqrt_le_sqrt hsq).trans_eq (Real.sqrt_sq (norm_nonneg _))
-  have hmul := mul_le_mul_of_nonneg_left hnorm (Real.exp_pos (-κ * t)).le
-  rwa [← mul_assoc, ← Real.exp_add, show -κ * t + κ * t = 0 by ring, Real.exp_zero, one_mul]
-    at hmul
+        (W1p.value (u i t) : EuclideanSpace ℝ (Fin 2) → ℝ)) :
+    (∀ t : ℝ, 0 ≤ t →
+      dfCMin r * (‖W1p.value (u 0 t - W1p.const (r.Λ / r.η₁))‖ ^ 2 +
+        ‖W1p.value (u 1 t)‖ ^ 2) ≤ dfLyapunovV r u t ∧
+      dfLyapunovV r u t ≤ dfCMax r *
+        (‖W1p.value (u 0 t - W1p.const (r.Λ / r.η₁))‖ ^ 2 + ‖W1p.value (u 1 t)‖ ^ 2)) ∧
+    ContinuousOn (dfLyapunovV r u) (Ici 0) ∧
+    (∀ T : ℝ, 0 < T → (∀ τ ∈ Icc 0 T, dfLyapunovV r u τ ≤ dfTrapB r C_tri) →
+      ∀ s t, 0 ≤ s → s ≤ t → t ≤ T →
+        dfLyapunovV r u t - dfLyapunovV r u s ≤ -(dfKDiss r) * ∫ τ in s..t, dfLyapunovV r u τ) := by
+  obtain ⟨hS, _, _, hcmin, hcmax, hγ⟩ := df_constants_pos r hR0
+  have hk_diss : 0 < dfKDiss r := div_pos hγ (by positivity)
+  let w : Fin 4 → ℝ → W1p volume 𝒰 2 := fun i t ↦ u i t - W1p.const (drugFreeEquilibrium r i)
+  have hw0_eq : ∀ t : ℝ, w 0 t = u 0 t - W1p.const (r.Λ / r.η₁) := fun t ↦ by
+    dsimp only [w]; rw [drugFreeEquilibrium_zero]
+  have hw1_eq : ∀ t : ℝ, w 1 t = u 1 t := fun t ↦ by
+    dsimp only [w]; rw [drugFreeEquilibrium_one, w1p_const_zero_eq, sub_zero]
+  have hcmin0 : dfCMin r ≤ dfSWeight r := min_le_left _ _
+  have hcmin1 : dfCMin r ≤ 1 := min_le_right _ _
+  have hcmax0 : dfSWeight r ≤ dfCMax r := le_max_left _ _
+  have hcmax1 : 1 ≤ dfCMax r := le_max_right _ _
+  have hV_bounds : ∀ t : ℝ, 0 ≤ t →
+      dfCMin r * (‖W1p.value (w 0 t)‖ ^ 2 + ‖W1p.value (w 1 t)‖ ^ 2) ≤ dfLyapunovV r u t ∧
+      dfLyapunovV r u t ≤ dfCMax r * (‖W1p.value (w 0 t)‖ ^ 2 + ‖W1p.value (w 1 t)‖ ^ 2) :=
+    fun t _ ↦ by
+      rw [dfLyapunovV, ← hw0_eq t, ← hw1_eq t]
+      exact ⟨by nlinarith [hcmin0, hcmin1,
+          sq_nonneg ‖W1p.value (w 0 t)‖, sq_nonneg ‖W1p.value (w 1 t)‖],
+        by nlinarith [hcmax0, hcmax1,
+          sq_nonneg ‖W1p.value (w 0 t)‖, sq_nonneg ‖W1p.value (w 1 t)‖]⟩
+  have hV_cont : ContinuousOn (dfLyapunovV r u) (Ici 0) := by
+    refine continuousOn_iff_continuous_domRestrict.mpr
+      (continuous_iff_continuousAt.mpr fun ⟨t₀, ht₀⟩ ↦ ?_)
+    let b : ℝ := t₀ + 1
+    have hb : 0 < b := by linarith [mem_Ici.mp ht₀]
+    obtain ⟨_, _, _, _, hs⟩ := isGlobalStrongReactionDiffusionSolution_iff.mp hu b hb
+    obtain ⟨_, _, _, hsol, _, _⟩ :=
+      exists_linear_of_isStrongReactionDiffusionSolution h𝒰 hb r.d_pos hs
+    have hc_val : ∀ i : Fin 4, ContinuousOn (fun t ↦ W1p.value (w i t)) (Icc 0 b) := fun i ↦
+      ((W1p.valueL (mu := volume) (Omega := 𝒰) (p := 2)).continuous.comp_continuousOn
+        ((isLinearNeumannParabolicSolution_iff.mp (hsol i)).1.sub continuousOn_const)).congr
+          fun s _ ↦ (W1p.valueL_apply (w i s)).symm
+    have hc_V : ContinuousOn (dfLyapunovV r u) (Icc 0 b) := by
+      have h01 : ContinuousOn (fun t ↦ dfSWeight r * ‖W1p.value (w 0 t)‖ ^ 2 +
+          ‖W1p.value (w 1 t)‖ ^ 2) (Icc 0 b) :=
+        (continuousOn_const.mul ((hc_val 0).norm.pow 2)).add ((hc_val 1).norm.pow 2)
+      exact h01.congr fun t _ ↦ by rw [dfLyapunovV, ← hw0_eq t, ← hw1_eq t]
+    have hnhds : Icc (0 : ℝ) b ∈ 𝓝[Ici 0] t₀ := by
+      filter_upwards [nhdsWithin_le_nhds (Iio_mem_nhds (lt_add_one t₀)),
+        self_mem_nhdsWithin] with y hy1 hy2
+      exact ⟨mem_Ici.mp hy2, hy1.le⟩
+    exact (continuousWithinAt_iff_continuousAt_domRestrict _ ht₀).mp
+      ((hc_V.continuousWithinAt ⟨mem_Ici.mp ht₀, by linarith⟩).mono_of_mem_nhdsWithin hnhds)
+  refine ⟨fun t ht ↦ by simpa only [hw0_eq t, hw1_eq t] using hV_bounds t ht, hV_cont, ?_⟩
+  intro T _ hV_le s t hs hst _
+  rcases eq_or_lt_of_le hst with rfl | hst_lt
+  · simp
+  let T_rem : ℝ := t - s
+  have hT_rem : 0 < T_rem := sub_pos.mpr hst_lt
+  obtain ⟨h_f, _, hh_mem, hsol_shift, hF_ae⟩ :=
+    exists_linear_shift_sub_const_of_isGlobalStrong h𝒰 r.d_pos (schrReaction r) hu hs hT_rem
+      (drugFreeEquilibrium r)
+  have hs_add : s + T_rem = t := by dsimp only [T_rem]; ring
+  have hw_cont : ∀ i : Fin 4, ContinuousOn (fun τ ↦ w i (s + τ)) (Icc 0 T_rem) := fun i ↦
+    (isLinearNeumannParabolicSolution_iff.mp (hsol_shift i)).1
+  have hw_val_cont : ∀ i : Fin 4,
+      ContinuousOn (fun τ ↦ W1p.value (w i (s + τ))) (Icc 0 T_rem) := fun i ↦
+    ((W1p.valueL (mu := volume) (Omega := 𝒰) (p := 2)).continuous.comp_continuousOn
+      (hw_cont i)).congr fun τ _ ↦ (W1p.valueL_apply (w i (s + τ))).symm
+  have hw_grad_cont : ∀ i : Fin 4,
+      ContinuousOn (fun τ ↦ W1p.gradient (w i (s + τ))) (Icc 0 T_rem) := fun i ↦
+    ((W1p.gradientL (mu := volume) (Omega := 𝒰) (p := 2)).continuous.comp_continuousOn
+      (hw_cont i)).congr fun τ _ ↦ (W1p.gradientL_apply (w i (s + τ))).symm
+  have hgi : ∀ i : Fin 4, IntervalIntegrable
+      (fun τ ↦ ‖W1p.gradient (w i (s + τ))‖ ^ 2) volume 0 T_rem := fun i ↦
+    ((hw_grad_cont i).norm.pow 2).intervalIntegrable_of_Icc hT_rem.le
+  have hfi : ∀ i : Fin 4, IntervalIntegrable
+      (fun τ ↦ ⟪h_f i τ, W1p.value (w i (s + τ))⟫_ℝ) volume 0 T_rem := fun i ↦
+    (intervalIntegrable_iff_integrableOn_Ioo_of_le hT_rem.le).mpr
+      ((hh_mem i).integrable_inner ((hw_val_cont i).memLp_restrict_of_subset_isCompact
+        isCompact_Icc measurableSet_Ioo Ioo_subset_Icc_self 2))
+  let gradForm : ℝ → ℝ := fun τ ↦
+    dfSWeight r * ‖W1p.gradient (w 0 (s + τ))‖ ^ 2 + ‖W1p.gradient (w 1 (s + τ))‖ ^ 2
+  let reactForm : ℝ → ℝ := fun τ ↦
+    2 * dfSWeight r * ⟪h_f 0 τ, W1p.value (w 0 (s + τ))⟫_ℝ +
+      2 * ⟪h_f 1 τ, W1p.value (w 1 (s + τ))⟫_ℝ
+  have hgradForm_int : IntervalIntegrable gradForm volume 0 T_rem :=
+    ((hgi 0).const_mul _).add (hgi 1)
+  have hreactForm_int : IntervalIntegrable reactForm volume 0 T_rem :=
+    ((hfi 0).const_mul _).add ((hfi 1).const_mul _)
+  have hV_eq_diff : dfLyapunovV r u t - dfLyapunovV r u s =
+      -2 * r.d * (∫ τ in (0 : ℝ)..T_rem, gradForm τ) + ∫ τ in (0 : ℝ)..T_rem, reactForm τ := by
+    have hdiag : ∀ i : Fin 4, ‖W1p.value (w i t)‖ ^ 2 +
+          2 * r.d * ∫ τ in (0 : ℝ)..T_rem, ‖W1p.gradient (w i (s + τ))‖ ^ 2 =
+        ‖W1p.value (w i s)‖ ^ 2 +
+          2 * ∫ τ in (0 : ℝ)..T_rem, ⟪h_f i τ, W1p.value (w i (s + τ))⟫_ℝ := fun i ↦ by
+      have hi := linearNeumannParabolic_polarized_energy_eq hT_rem.le r.d_pos
+        (hsol_shift i) (hsol_shift i) ⟨hT_rem.le, le_rfl⟩
+      simp only [hs_add, real_inner_self_eq_norm_sq] at hi
+      have hsum : ∫ τ in (0 : ℝ)..T_rem, (⟪h_f i τ, W1p.value (w i (s + τ))⟫_ℝ +
+            ⟪h_f i τ, W1p.value (w i (s + τ))⟫_ℝ) =
+          2 * ∫ τ in (0 : ℝ)..T_rem, ⟪h_f i τ, W1p.value (w i (s + τ))⟫_ℝ := by
+        rw [← intervalIntegral.integral_const_mul]
+        exact intervalIntegral.integral_congr fun τ _ ↦ by ring
+      rwa [hsum] at hi
+    have hg_split : ∫ τ in (0 : ℝ)..T_rem, gradForm τ =
+        dfSWeight r * (∫ τ in (0 : ℝ)..T_rem, ‖W1p.gradient (w 0 (s + τ))‖ ^ 2) +
+          ∫ τ in (0 : ℝ)..T_rem, ‖W1p.gradient (w 1 (s + τ))‖ ^ 2 := by
+      rw [intervalIntegral.integral_add ((hgi 0).const_mul _) (hgi 1),
+        intervalIntegral.integral_const_mul]
+    have hr_split : ∫ τ in (0 : ℝ)..T_rem, reactForm τ =
+        2 * dfSWeight r * (∫ τ in (0 : ℝ)..T_rem, ⟪h_f 0 τ, W1p.value (w 0 (s + τ))⟫_ℝ) +
+          2 * ∫ τ in (0 : ℝ)..T_rem, ⟪h_f 1 τ, W1p.value (w 1 (s + τ))⟫_ℝ := by
+      rw [intervalIntegral.integral_add ((hfi 0).const_mul _) ((hfi 1).const_mul _),
+        intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul]
+    rw [hg_split, hr_split, dfLyapunovV, dfLyapunovV, ← hw0_eq t, ← hw1_eq t,
+      ← hw0_eq s, ← hw1_eq s]
+    linear_combination dfSWeight r * hdiag 0 + hdiag 1
+  let H1sq : ℝ → ℝ := fun τ ↦ ‖W1p.gradient (w 0 (s + τ))‖ ^ 2 + ‖W1p.gradient (w 1 (s + τ))‖ ^ 2
+  let L2sq : ℝ → ℝ := fun τ ↦ ‖W1p.value (w 0 (s + τ))‖ ^ 2 + ‖W1p.value (w 1 (s + τ))‖ ^ 2
+  have hH1sq_int : IntervalIntegrable H1sq volume 0 T_rem := (hgi 0).add (hgi 1)
+  have hL2sq_int : IntervalIntegrable L2sq volume 0 T_rem :=
+    (((hw_val_cont 0).norm.pow 2).add ((hw_val_cont 1).norm.pow 2)).intervalIntegrable_of_Icc
+      hT_rem.le
+  have hgrad_bd : dfCMin r * ∫ τ in (0 : ℝ)..T_rem, H1sq τ ≤
+      ∫ τ in (0 : ℝ)..T_rem, gradForm τ := by
+    rw [← intervalIntegral.integral_const_mul]
+    exact intervalIntegral.integral_mono_on hT_rem.le (hH1sq_int.const_mul _) hgradForm_int
+      fun τ _ ↦ by
+        dsimp only [H1sq, gradForm]
+        nlinarith [hcmin0, hcmin1,
+          sq_nonneg ‖W1p.gradient (w 0 (s + τ))‖, sq_nonneg ‖W1p.gradient (w 1 (s + τ))‖]
+  have hreact_int_le : ∫ τ in (0 : ℝ)..T_rem, reactForm τ ≤
+      (-dfAlphaDiss r + dfGammaDiss r / 2) * (∫ τ in (0 : ℝ)..T_rem, L2sq τ) +
+        (dfGammaDiss r / 2) * ∫ τ in (0 : ℝ)..T_rem, H1sq τ := by
+    have hreact_ae : ∀ᵐ τ ∂volume.restrict (Ioo 0 T_rem), reactForm τ ≤
+        (-dfAlphaDiss r + dfGammaDiss r / 2) * L2sq τ + (dfGammaDiss r / 2) * H1sq τ := by
+      filter_upwards [hF_ae 0, hF_ae 1, ae_restrict_mem measurableSet_Ioo] with τ hF0 hF1 hτ_oo
+      have hτ_st : s + τ ∈ Icc 0 T := ⟨by linarith [hτ_oo.1], by linarith [hτ_oo.2]⟩
+      have hV_τ : dfCMin r * (‖W1p.value (u 0 (s + τ) - W1p.const (r.Λ / r.η₁))‖ ^ 2 +
+          ‖W1p.value (u 1 (s + τ))‖ ^ 2) ≤ dfTrapB r C_tri := by
+        rw [← hw0_eq (s + τ), ← hw1_eq (s + τ)]
+        exact (hV_bounds (s + τ) hτ_st.1).1.trans (hV_le (s + τ) hτ_st)
+      have hpt := df_reactForm_pointwise_le r hR0 hC_tri hTri (fun j ↦ u j (s + τ)) (h_f 0 τ)
+        (h_f 1 τ) (hnn (s + τ) hτ_st.1 1) hF0 hF1 hV_τ
+      dsimp only [reactForm, L2sq, H1sq]
+      rw [hw0_eq (s + τ), hw1_eq (s + τ)]
+      linarith [hpt]
+    have hle : ∫ τ in (0 : ℝ)..T_rem, reactForm τ ≤ ∫ τ in (0 : ℝ)..T_rem,
+        ((-dfAlphaDiss r + dfGammaDiss r / 2) * L2sq τ + (dfGammaDiss r / 2) * H1sq τ) := by
+      rw [intervalIntegral.integral_of_le hT_rem.le, intervalIntegral.integral_of_le hT_rem.le,
+        integral_Ioc_eq_integral_Ioo, integral_Ioc_eq_integral_Ioo]
+      exact integral_mono_ae
+        ((intervalIntegrable_iff_integrableOn_Ioo_of_le hT_rem.le).mp hreactForm_int)
+        ((intervalIntegrable_iff_integrableOn_Ioo_of_le hT_rem.le).mp
+          ((hL2sq_int.const_mul _).add (hH1sq_int.const_mul _))) hreact_ae
+    rwa [intervalIntegral.integral_add (hL2sq_int.const_mul _) (hH1sq_int.const_mul _),
+      intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul] at hle
+  have hcomb_diss : dfLyapunovV r u t - dfLyapunovV r u s ≤
+      -(dfGammaDiss r / 2) * ∫ τ in (0 : ℝ)..T_rem, L2sq τ := by
+    have hd := r.d_pos
+    have hg1 : -2 * r.d * (∫ τ in (0 : ℝ)..T_rem, gradForm τ) ≤
+        -2 * r.d * dfCMin r * ∫ τ in (0 : ℝ)..T_rem, H1sq τ := by
+      have hm := mul_le_mul_of_nonneg_left hgrad_bd (by positivity : 0 ≤ 2 * r.d); linarith
+    have hH1_term : (-2 * r.d * dfCMin r + dfGammaDiss r / 2) *
+        ∫ τ in (0 : ℝ)..T_rem, H1sq τ ≤ 0 :=
+      mul_nonpos_of_nonpos_of_nonneg
+        (by linarith [show dfGammaDiss r ≤ 2 * r.d * dfCMin r from min_le_right _ _])
+        (intervalIntegral.integral_nonneg hT_rem.le fun τ _ ↦ by dsimp only [H1sq]; positivity)
+    have hL2_term : (-dfAlphaDiss r + dfGammaDiss r / 2) * ∫ τ in (0 : ℝ)..T_rem, L2sq τ ≤
+        -(dfGammaDiss r / 2) * ∫ τ in (0 : ℝ)..T_rem, L2sq τ :=
+      mul_le_mul_of_nonneg_right
+        (by linarith [show dfGammaDiss r ≤ dfAlphaDiss r from min_le_left _ _])
+        (intervalIntegral.integral_nonneg hT_rem.le fun τ _ ↦ by dsimp only [L2sq]; positivity)
+    linarith [hV_eq_diff, hg1, hreact_int_le, hH1_term, hL2_term]
+  have hV_int_le : ∫ τ in s..t, dfLyapunovV r u τ ≤
+      dfCMax r * ∫ τ in (0 : ℝ)..T_rem, L2sq τ := by
+    have hshift : ∫ τ in s..t, dfLyapunovV r u τ =
+        ∫ τ in (0 : ℝ)..T_rem, dfLyapunovV r u (s + τ) := by
+      have := intervalIntegral.integral_comp_add_left (dfLyapunovV r u) s (a := 0) (b := T_rem)
+      simpa only [add_zero, hs_add] using this.symm
+    rw [hshift, ← intervalIntegral.integral_const_mul]
+    have hV_shift_int : IntervalIntegrable (fun τ ↦ dfLyapunovV r u (s + τ)) volume 0 T_rem :=
+      (hV_cont.comp (continuous_const.add continuous_id).continuousOn fun τ hτ ↦
+        mem_Ici.mpr (by change 0 ≤ s + τ; linarith [hτ.1])).intervalIntegrable_of_Icc hT_rem.le
+    exact intervalIntegral.integral_mono_on hT_rem.le hV_shift_int (hL2sq_int.const_mul _)
+      fun τ hτ ↦ (hV_bounds (s + τ) (by linarith [hτ.1])).2
+  have hm := mul_le_mul_of_nonneg_left hV_int_le hk_diss.le
+  have hkc : dfKDiss r * dfCMax r = dfGammaDiss r / 2 := by
+    rw [dfKDiss]; field_simp [hcmax.ne']
+  rw [← mul_assoc, hkc] at hm; linarith
+
+private lemma df_damped_bound {α M δ : ℝ} (hδ : 0 ≤ δ) {w₀_norm wt_norm : ℝ}
+    (hw₀_nn : 0 ≤ w₀_norm) (hw₀ : w₀_norm < δ)
+    (hbd : wt_norm ^ 2 ≤ w₀_norm ^ 2 + α⁻¹ ^ 2 * (M * δ) ^ 2) (hwnn : 0 ≤ wt_norm) :
+    wt_norm ≤ Real.sqrt (1 + α⁻¹ ^ 2 * M ^ 2) * δ := by
+  have h2 : w₀_norm ^ 2 + α⁻¹ ^ 2 * (M * δ) ^ 2 ≤
+      (Real.sqrt (1 + α⁻¹ ^ 2 * M ^ 2) * δ) ^ 2 := by
+    calc w₀_norm ^ 2 + α⁻¹ ^ 2 * (M * δ) ^ 2
+        ≤ δ ^ 2 + α⁻¹ ^ 2 * (M * δ) ^ 2 := add_le_add_left (pow_le_pow_left₀ hw₀_nn hw₀.le 2) _
+      _ = (1 + α⁻¹ ^ 2 * M ^ 2) * δ ^ 2 := by ring
+      _ = (Real.sqrt (1 + α⁻¹ ^ 2 * M ^ 2) * δ) ^ 2 := by rw [mul_pow, Real.sq_sqrt (by positivity)]
+  rw [← Real.sqrt_sq hwnn]
+  exact (Real.sqrt_le_sqrt (hbd.trans h2)).trans_eq
+    (Real.sqrt_sq (mul_nonneg (Real.sqrt_nonneg _) hδ))
 
 private lemma drugFree_l2_bound_and_tendsto
     {𝒰 : Opens (EuclideanSpace ℝ (Fin 2))}
@@ -165,7 +524,8 @@ private lemma drugFree_l2_bound_and_tendsto
         ∀ (ψ₀ : Fin 4 → Wkp volume 𝒰 2 2) (u : Fin 4 → ℝ → W1p volume 𝒰 2),
           (∀ i, 0 ≤ᵐ[volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))]
             (Wkp.value 2 (ψ₀ i) : EuclideanSpace ℝ (Fin 2) → ℝ)) →
-          h2EquilibriumDist 𝒰 h𝒰.isBounded 4 ψ₀ (drugFreeEquilibrium r) < δ →
+          l2EquilibriumDist 𝒰 h𝒰.isBounded 4 (fun i ↦ Wkp.value 2 (ψ₀ i))
+            (drugFreeEquilibrium r) < δ →
           IsGlobalStrongReactionDiffusionSolution 𝒰 4 r.d (schrReaction r)
             (fun i ↦ Wkp.firstOrder 1 (ψ₀ i)) u →
           (∀ t : ℝ, 0 ≤ t →
@@ -175,290 +535,165 @@ private lemma drugFree_l2_bound_and_tendsto
             (fun i ↦ W1p.value (u i t)) (drugFreeEquilibrium r)) atTop (𝓝 0) := by
   let _ : IsFiniteMeasure (volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))) :=
     isFiniteMeasure_restrict_of_isBounded h𝒰.isBounded
-  let μ := volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))
-  obtain ⟨C_H2, hCH2_pos, hSob⟩ := exists_ae_abs_le_of_wkp_two_dim2 h𝒰
-  have ha_pos : 0 < r.η₂ + r.σ + r.γ₁ := by linarith [r.η₂_pos, r.σ_pos, r.γ₁_pos]
-  have h1R0 : 0 < 1 - basicReproductionNumber r := sub_pos.mpr hR0
-  let δ_S : ℝ := (r.η₂ + r.σ + r.γ₁) * (1 - basicReproductionNumber r) / (2 * r.β)
-  let κ : ℝ := (r.η₂ + r.σ + r.γ₁) * (1 - basicReproductionNumber r) / 2
-  have hδS_pos : 0 < δ_S := div_pos (mul_pos ha_pos h1R0) (mul_pos two_pos r.β_pos)
-  have hκ_pos : 0 < κ := half_pos (mul_pos ha_pos h1R0)
-  let K_unif : ℝ := r.Λ / schrMinDeathRate r + 4 * C_H2
-  have hK_pos : 0 < K_unif := by
-    have := div_pos r.Λ_pos (schrMinDeathRate_pos r); positivity
-  let C₀ : ℝ := Real.sqrt (1 + r.η₁⁻¹ ^ 2 * (r.β * K_unif) ^ 2)
-  let C₂ : ℝ := Real.sqrt (1 + (r.η₃ + r.γ₂)⁻¹ ^ 2 * r.σ ^ 2)
-  let C₃ : ℝ := Real.sqrt (1 + r.η₄⁻¹ ^ 2 * (r.γ₁ + r.γ₂ * C₂) ^ 2)
-  let C_unif : ℝ := Real.sqrt (C₀ ^ 2 + 1 + C₂ ^ 2 + C₃ ^ 2)
-  let δ₀ : ℝ := min 1 (δ_S / C_H2)
-  refine ⟨δ₀, C_unif, lt_min zero_lt_one (div_pos hδS_pos hCH2_pos),
+  obtain ⟨C_tri, hC_tri, hTri⟩ := exists_trilinear_l2_w1p_dim2 h𝒰
+  obtain ⟨_, _, _, hcmin, hcmax, hγ⟩ := df_constants_pos r hR0
+  have hk_diss : 0 < dfKDiss r := div_pos hγ (by positivity)
+  let C_sc : ℝ := Real.sqrt (2 * dfCMax r / dfCMin r)
+  have hC_sc_pos : 0 < C_sc := Real.sqrt_pos.mpr (by positivity)
+  let C₂ : ℝ := Real.sqrt (1 + (r.η₃ + r.γ₂)⁻¹ ^ 2 * (r.σ * C_sc) ^ 2)
+  let C₃ : ℝ := Real.sqrt (1 + r.η₄⁻¹ ^ 2 * (r.γ₁ * C_sc + r.γ₂ * C₂) ^ 2)
+  let C_unif : ℝ := Real.sqrt (C_sc ^ 2 + C₂ ^ 2 + C₃ ^ 2)
+  let δ₀ : ℝ := Real.sqrt (dfTrapB r C_tri / (2 * dfCMax r))
+  have htrap_pos : 0 < dfTrapB r C_tri :=
+    mul_pos hcmin (pow_pos (div_pos hγ (by have hβ := r.β_pos; positivity)) 2)
+  refine ⟨δ₀, C_unif, Real.sqrt_pos.mpr (div_pos htrap_pos (by positivity)),
     Real.sqrt_pos.mpr (by positivity), fun {δ} hδ_pos hδ_le ψ₀ u hψ₀ hdist hu ↦ ?_⟩
-  have hδ_le1 : δ ≤ 1 := hδ_le.trans (min_le_left _ _)
-  have hCH2_δ : C_H2 * δ ≤ δ_S := by
-    have h1 := hδ_le.trans (min_le_right _ _)
-    rwa [le_div_iff₀' hCH2_pos] at h1
-  obtain ⟨_, hl2_init, hlinf_init⟩ :=
-    initial_linfty_and_l2_of_h2EquilibriumDist_lt h𝒰 hCH2_pos hSob hdist
-  have hΛ_le : r.Λ / r.η₁ ≤ r.Λ / schrMinDeathRate r :=
-    div_le_div_of_nonneg_left r.Λ_pos.le (schrMinDeathRate_pos r)
-      (by rw [schrMinDeathRate_def]; exact (min_le_left _ _).trans (min_le_left _ _))
-  have hsum₀ : (fun x ↦ ∑ i : Fin 4, (Wkp.value 2 (ψ₀ i) : EuclideanSpace ℝ (Fin 2) → ℝ) x)
-      ≤ᵐ[μ] fun _ ↦ r.Λ / schrMinDeathRate r + 4 * C_H2 := by
-    filter_upwards [ae_all_iff.mpr hlinf_init] with x hx
-    have hbd : ∀ i : Fin 4, Wkp.value 2 (ψ₀ i) x ≤ drugFreeEquilibrium r i + C_H2 * δ :=
-      fun i ↦ by linarith [(abs_le.mp (hx i)).2]
-    rw [Fin.sum_univ_four]
-    have h0 := hbd 0; have h1 := hbd 1; have h2 := hbd 2; have h3 := hbd 3
-    simp only [drugFreeEquilibrium_zero, drugFreeEquilibrium_one, drugFreeEquilibrium_two,
-      drugFreeEquilibrium_three, zero_add] at h0 h1 h2 h3
-    have hc4 : 4 * C_H2 * δ ≤ 4 * C_H2 :=
-      (mul_le_mul_of_nonneg_left hδ_le1 (by positivity : 0 ≤ 4 * C_H2)).trans_eq (mul_one _)
-    linarith
-  have hinv := nonneg_and_sum_le_of_isGlobalStrongSCHRSolution r h𝒰
-    (by positivity : 0 ≤ 4 * C_H2) hψ₀ hsum₀ (isGlobalStrongSCHRSolution_iff.mpr hu)
-  have hbds_unif : ∀ t : ℝ, 0 ≤ t → ∀ j : Fin 4, ∀ᵐ x ∂μ,
-      0 ≤ W1p.value (u j t) x ∧ W1p.value (u j t) x ≤ K_unif := fun t ht j ↦ by
-    filter_upwards [ae_all_iff.mpr (hinv t ht).1, (hinv t ht).2] with x hnnx hsumx
-    refine ⟨hnnx j, ?_⟩
-    have h1 := Finset.single_le_sum (fun k _ ↦ hnnx k) (Finset.mem_univ j)
-    have he : 4 * C_H2 * Real.exp (-schrMinDeathRate r * t) ≤ 4 * C_H2 := by
-      have he1 : Real.exp (-schrMinDeathRate r * t) ≤ 1 :=
-        Real.exp_le_one_iff.mpr (by nlinarith [(schrMinDeathRate_pos r).le])
-      simpa using mul_le_mul_of_nonneg_left he1 (by positivity : 0 ≤ 4 * C_H2)
-    dsimp only [K_unif]; linarith
-  have hu0_le : ∀ t : ℝ, 0 ≤ t →
-      (W1p.value (u 0 t) : EuclideanSpace ℝ (Fin 2) → ℝ) ≤ᵐ[μ] fun _ ↦ r.Λ / r.η₁ + δ_S := by
-    intro t ht
-    let b : ℝ := t + 1
-    have hb : 0 < b := by linarith
-    obtain ⟨_, _, _, _, hs⟩ := isGlobalStrongReactionDiffusionSolution_iff.mp hu b hb
-    obtain ⟨h_f, _, _, hsol, hF, _⟩ :=
-      exists_linear_of_isStrongReactionDiffusionSolution h𝒰 hb r.d_pos hs
-    have hinit0 : (W1p.value (Wkp.firstOrder 1 (ψ₀ 0)) : EuclideanSpace ℝ (Fin 2) → ℝ) ≤ᵐ[μ]
-        fun _ ↦ r.Λ / r.η₁ + C_H2 * δ := by
-      rw [Wkp.value_firstOrder 1]
-      filter_upwards [hlinf_init 0] with x hx
-      rw [drugFreeEquilibrium_zero] at hx; linarith [(abs_le.mp hx).2]
-    have hforce0 : ∀ᵐ s ∂volume.restrict (Ioo 0 b),
-        (h_f 0 s : EuclideanSpace ℝ (Fin 2) → ℝ) ≤ᵐ[μ]
-          fun x ↦ r.Λ - r.η₁ * W1p.value (u 0 s) x := by
-      filter_upwards [hF 0, ae_restrict_mem measurableSet_Ioo] with s hs_F hs_oo
-      filter_upwards [hs_F, (hinv s hs_oo.1.le).1 0, (hinv s hs_oo.1.le).1 1] with x hx h0 h1
-      rw [hx, schrReaction_zero]
-      linarith [mul_nonneg (mul_nonneg r.β_pos.le h0) h1]
-    have hcmp := ae_le_const_add_exp_of_linear_reaction h𝒰.isBounded hb.le r.d_pos r.η₁_pos
-      (hsol 0) hinit0 hforce0 ⟨ht, by linarith⟩
-    filter_upwards [hcmp] with x hx
-    have he : C_H2 * δ * Real.exp (-r.η₁ * t) ≤ C_H2 * δ := by
-      have he1 : Real.exp (-r.η₁ * t) ≤ 1 := Real.exp_le_one_iff.mpr (by nlinarith [r.η₁_pos.le])
-      simpa using mul_le_mul_of_nonneg_left he1 (mul_nonneg hCH2_pos.le hδ_pos.le)
-    linarith
-  have hu1_le := drugFree_u1_exp_decay h𝒰 hR0 hu (fun t ht ↦ (hinv t ht).1) hu0_le rfl
-  have hw1_init : ‖W1p.value (Wkp.firstOrder 1 (ψ₀ 1))‖ < δ := by
-    have h := hl2_init 1
-    rwa [drugFreeEquilibrium_one, w1p_const_zero_eq, sub_zero] at h
-  have hu1_unif : ∀ t : ℝ, 0 ≤ t → ‖W1p.value (u 1 t)‖ ≤ δ := fun t ht ↦ by
-    have he : Real.exp (-κ * t) ≤ 1 := Real.exp_le_one_iff.mpr (by nlinarith [hκ_pos.le])
-    exact (hu1_le t ht).trans
-      (((mul_le_mul_of_nonneg_right he (norm_nonneg _)).trans_eq (one_mul _)).trans hw1_init.le)
-  have hu1_tendsto : Tendsto (fun t ↦ ‖W1p.value (u 1 t)‖) atTop (𝓝 0) := by
-    have hexp0 : Tendsto (fun t ↦ Real.exp (-κ * t) * ‖W1p.value (Wkp.firstOrder 1 (ψ₀ 1))‖)
-        atTop (𝓝 0) := by
-      simpa only [Function.comp_def, id_eq, zero_mul] using (Real.tendsto_exp_atBot.comp
-        (Filter.tendsto_id.const_mul_atTop_of_neg (neg_neg_of_pos hκ_pos))).mul_const _
-    exact tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hexp0
-      (Eventually.of_forall fun _ ↦ norm_nonneg _)
-      (eventually_ge_atTop 0 |>.mono fun t ht ↦ hu1_le t ht)
+  have hl2_init := initial_l2_of_l2EquilibriumDist_lt h𝒰 hdist
+  obtain ⟨_, _, hM_inv⟩ := exists_sum_bound_of_isGlobalStrongSCHRSolution r h𝒰 hψ₀
+    (isGlobalStrongSCHRSolution_iff.mpr hu)
+  have hnn : ∀ t : ℝ, 0 ≤ t → ∀ i : Fin 4,
+      0 ≤ᵐ[volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))]
+        (W1p.value (u i t) : EuclideanSpace ℝ (Fin 2) → ℝ) := fun t ht ↦ (hM_inv t ht).1
+  obtain ⟨hV_bounds, hV_cont, hdiss_below⟩ :=
+    df_energy_dissipation h𝒰 r hR0 hC_tri hTri hu hnn
   let w : Fin 4 → ℝ → W1p volume 𝒰 2 := fun i t ↦ u i t - W1p.const (drugFreeEquilibrium r i)
   let w0 : Fin 4 → W1p volume 𝒰 2 :=
     fun i ↦ Wkp.firstOrder 1 (ψ₀ i) - W1p.const (drugFreeEquilibrium r i)
-  have hw0_norm : ∀ i, ‖W1p.value (w0 i)‖ ≤ δ := fun i ↦ (hl2_init i).le
-  have hg0_mem_pt : ∀ t : ℝ,
-      MemLp (fun x ↦ -(r.β * (min (max (W1p.value (u 0 t) x) 0) K_unif) *
-        W1p.value (u 1 t) x)) 2 μ := fun t ↦ by
-    have hmeas_cl : AEStronglyMeasurable
-        (fun x ↦ min (max (W1p.value (u 0 t) x) 0) K_unif) μ :=
-      ((Lp.aestronglyMeasurable (W1p.value (u 0 t))).sup aestronglyMeasurable_const).inf
-        aestronglyMeasurable_const
-    have hmeas : AEStronglyMeasurable
-        (fun x ↦ -(r.β * (min (max (W1p.value (u 0 t) x) 0) K_unif) *
-          W1p.value (u 1 t) x)) μ :=
-      ((hmeas_cl.const_mul r.β).mul (Lp.aestronglyMeasurable (W1p.value (u 1 t)))).neg
-    refine ((Lp.memLp (W1p.value (u 1 t))).const_mul (r.β * K_unif)).mono hmeas ?_
-    filter_upwards with x
-    have hcl_nn : 0 ≤ min (max (W1p.value (u 0 t) x) 0) K_unif :=
-      le_min (le_max_right _ _) hK_pos.le
-    have hcl_le : min (max (W1p.value (u 0 t) x) 0) K_unif ≤ K_unif := min_le_right _ _
-    simp only [Real.norm_eq_abs, abs_neg, abs_mul, abs_of_pos r.β_pos, abs_of_nonneg hcl_nn,
-      abs_of_nonneg hK_pos.le]
-    exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hcl_le r.β_pos.le) (abs_nonneg _)
-  let g₀ : ℝ → SpatialL2 𝒰 := fun t ↦ (hg0_mem_pt t).toLp _
-  have hg₀_bd : ∀ t : ℝ, 0 ≤ t → ‖g₀ t‖ ≤ r.β * K_unif * ‖W1p.value (u 1 t)‖ := fun t _ ↦ by
-    calc ‖(hg0_mem_pt t).toLp _‖
-        ≤ ‖(r.β * K_unif) • W1p.value (u 1 t)‖ := by
-          refine Lp.norm_le_norm_of_ae_le ?_
-          filter_upwards [(hg0_mem_pt t).coeFn_toLp,
-            Lp.coeFn_smul (r.β * K_unif) (W1p.value (u 1 t))] with x hx1 hx2
-          have hcl_nn : 0 ≤ min (max (W1p.value (u 0 t) x) 0) K_unif :=
-            le_min (le_max_right _ _) hK_pos.le
-          have hcl_le : min (max (W1p.value (u 0 t) x) 0) K_unif ≤ K_unif := min_le_right _ _
-          rw [hx1, hx2, Pi.smul_apply, smul_eq_mul, Real.norm_eq_abs, Real.norm_eq_abs, abs_neg,
-            abs_mul, abs_mul, abs_of_pos r.β_pos, abs_of_nonneg hcl_nn, abs_mul,
-            abs_of_nonneg (mul_nonneg r.β_pos.le hK_pos.le)]
-          exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hcl_le r.β_pos.le)
-            (abs_nonneg _)
-      _ = r.β * K_unif * ‖W1p.value (u 1 t)‖ := by
-          rw [norm_smul, Real.norm_of_nonneg (mul_nonneg r.β_pos.le hK_pos.le)]
-  have hg₀_unif : ∀ t : ℝ, 0 ≤ t → ‖g₀ t‖ ≤ r.β * K_unif * δ := fun t ht ↦
-    (hg₀_bd t ht).trans (mul_le_mul_of_nonneg_left (hu1_unif t ht)
-      (mul_nonneg r.β_pos.le hK_pos.le))
-  have hg₀_tendsto : Tendsto (fun t ↦ ‖g₀ t‖) atTop (𝓝 0) :=
+  have hw0_eq : ∀ t : ℝ, w 0 t = u 0 t - W1p.const (r.Λ / r.η₁) := fun t ↦ by
+    dsimp only [w]; rw [drugFreeEquilibrium_zero]
+  have hw1_eq : ∀ t : ℝ, w 1 t = u 1 t := fun t ↦ by
+    dsimp only [w]; rw [drugFreeEquilibrium_one, w1p_const_zero_eq, sub_zero]
+  have hu0_init : ∀ i : Fin 4, u i 0 = Wkp.firstOrder 1 (ψ₀ i) := fun i ↦ by
+    obtain ⟨_, _, _, _, hs⟩ := isGlobalStrongReactionDiffusionSolution_iff.mp hu 1 zero_lt_one
+    exact ((isStrongReactionDiffusionSolution_iff.mp hs).1 i).2
+  have hw0_norm : ∀ i, ‖W1p.value (w0 i)‖ < δ := fun i ↦ hl2_init i
+  have hV0_le : dfLyapunovV r u 0 < 2 * dfCMax r * δ ^ 2 := by
+    have hsq : ∀ i : Fin 4, ‖W1p.value (w i 0)‖ ^ 2 < δ ^ 2 := fun i ↦ by
+      have hw_eq0 : w i 0 = w0 i := by dsimp only [w, w0]; rw [hu0_init i]
+      rw [hw_eq0]
+      exact pow_lt_pow_left₀ (hw0_norm i) (norm_nonneg _) two_ne_zero
+    calc dfLyapunovV r u 0
+        ≤ dfCMax r * (‖W1p.value (w 0 0)‖ ^ 2 + ‖W1p.value (w 1 0)‖ ^ 2) := by
+          rw [hw0_eq 0, hw1_eq 0]; exact (hV_bounds 0 le_rfl).2
+      _ < dfCMax r * (δ ^ 2 + δ ^ 2) := mul_lt_mul_of_pos_left (add_lt_add (hsq 0) (hsq 1)) hcmax
+      _ = 2 * dfCMax r * δ ^ 2 := by ring
+  have hV0_lt_B : dfLyapunovV r u 0 < dfTrapB r C_tri := by
+    have hδ_sq : δ ^ 2 ≤ dfTrapB r C_tri / (2 * dfCMax r) := by
+      have h1 := pow_le_pow_left₀ hδ_pos.le hδ_le 2
+      rwa [Real.sq_sqrt (div_pos htrap_pos (by positivity)).le] at h1
+    linarith [(le_div_iff₀' (by positivity : 0 < 2 * dfCMax r)).mp hδ_sq]
+  obtain ⟨_, hV_le_V0, hV_tend⟩ := forall_lt_of_dissipative_below hk_diss hV0_lt_B
+    (fun t ht ↦ le_trans (mul_nonneg hcmin.le (by positivity)) (hV_bounds t ht).1)
+    hV_cont hdiss_below
+  have hsc_unif : ∀ t : ℝ, 0 ≤ t →
+      ‖W1p.value (w 0 t)‖ ^ 2 + ‖W1p.value (w 1 t)‖ ^ 2 ≤ C_sc ^ 2 * δ ^ 2 := fun t ht ↦ by
+    have hCsc_sq : C_sc ^ 2 = 2 * dfCMax r / dfCMin r := Real.sq_sqrt (by positivity)
+    rw [hw0_eq t, hw1_eq t]
+    have hdiv := (le_div_iff₀' hcmin).mpr
+      ((hV_bounds t ht).1.trans ((hV_le_V0 t ht).trans hV0_le.le))
+    exact hdiv.trans_eq (by rw [hCsc_sq]; ring)
+  have hu1_unif : ∀ t : ℝ, 0 ≤ t → ‖W1p.value (w 1 t)‖ ≤ C_sc * δ := fun t ht ↦ by
+    rw [← Real.sqrt_sq (norm_nonneg _), ← Real.sqrt_sq (mul_nonneg hC_sc_pos.le hδ_pos.le)]
+    exact Real.sqrt_le_sqrt (by linarith [hsc_unif t ht, sq_nonneg ‖W1p.value (w 0 t)‖])
+  have hsc_sq_tend : Tendsto (fun t ↦ ‖W1p.value (w 0 t)‖ ^ 2 + ‖W1p.value (w 1 t)‖ ^ 2)
+      atTop (𝓝 0) :=
     tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
-      (by simpa using hu1_tendsto.const_mul (r.β * K_unif))
-      (Eventually.of_forall fun _ ↦ norm_nonneg _)
-      (eventually_ge_atTop 0 |>.mono fun t ht ↦ hg₀_bd t ht)
-  have hsol₀_pair : ∀ b : ℝ, 0 < b → MemLp g₀ 2 (volume.restrict (Ioo 0 b)) ∧
-      ∃ w' : ℝ → SpatialL2 𝒰, IsLinearNeumannParabolicSolution 𝒰 b r.d⁻¹ (w0 0)
-        (fun s ↦ r.d⁻¹ • (-(r.η₁ • W1p.value (w 0 s)) + g₀ s)) (w 0) w' := fun b hb ↦ by
-    refine damped_component_sol_of_isGlobalStrong h𝒰 r.d_pos hu 0 (drugFreeEquilibrium r 0) r.η₁
-      g₀ hb ?_
-    filter_upwards [ae_restrict_mem measurableSet_Ioo] with s hs_oo
-    filter_upwards [(hg0_mem_pt s).coeFn_toLp, hbds_unif s hs_oo.1.le 0] with x hg hx0
-    have hmax : max (W1p.value (u 0 s) x) 0 = W1p.value (u 0 s) x := max_eq_left hx0.1
-    have hcl : min (max (W1p.value (u 0 s) x) 0) K_unif = W1p.value (u 0 s) x := by
-      rw [hmax]; exact min_eq_left hx0.2
-    rw [hg, hcl, schrReaction_zero, drugFreeEquilibrium_zero]
-    have hη₁ : r.η₁ ≠ 0 := r.η₁_pos.ne'; field_simp; ring
-  obtain ⟨hw0_bd, hw0_tend⟩ := damped_parabolic_uniform_bound_and_tendsto r.d_pos r.η₁_pos
-    (mul_nonneg (mul_nonneg r.β_pos.le hK_pos.le) hδ_pos.le) (fun b hb ↦ (hsol₀_pair b hb).2)
-    (fun b hb ↦ (hsol₀_pair b hb).1) hg₀_unif hg₀_tendsto
-  let g₂ : ℝ → SpatialL2 𝒰 := fun s ↦ r.σ • W1p.value (u 1 s)
-  have hg₂_bd : ∀ s : ℝ, 0 ≤ s → ‖g₂ s‖ ≤ r.σ * δ := fun s hs ↦ by
-    dsimp only [g₂]; rw [norm_smul, Real.norm_of_nonneg r.σ_pos.le]
+      (by simpa only [mul_zero] using hV_tend.const_mul (dfCMin r)⁻¹)
+      (.of_forall fun _ ↦ by positivity)
+      (eventually_ge_atTop 0 |>.mono fun t ht ↦ by
+        have h1 := (hV_bounds t ht).1
+        rw [← hw0_eq t, ← hw1_eq t] at h1
+        rwa [← le_div_iff₀' hcmin, div_eq_inv_mul] at h1)
+  have hu1_tend : Tendsto (fun t ↦ ‖W1p.value (w 1 t)‖) atTop (𝓝 0) := by
+    have hsq1 : Tendsto (fun t ↦ ‖W1p.value (w 1 t)‖ ^ 2) atTop (𝓝 0) :=
+      tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hsc_sq_tend
+        (.of_forall fun _ ↦ sq_nonneg _) (.of_forall fun _ ↦ le_add_of_nonneg_left (sq_nonneg _))
+    simpa only [Function.comp_def, Real.sqrt_zero] using
+      ((Real.continuous_sqrt.tendsto 0).comp hsq1).congr fun _ ↦ Real.sqrt_sq (norm_nonneg _)
+  let g₂ : ℝ → SpatialL2 𝒰 := fun s ↦ r.σ • W1p.value (w 1 s)
+  have hg₂_bd : ∀ s : ℝ, 0 ≤ s → ‖g₂ s‖ ≤ r.σ * C_sc * δ := fun s hs ↦ by
+    rw [show ‖g₂ s‖ = r.σ * ‖W1p.value (w 1 s)‖ by
+      rw [norm_smul, Real.norm_of_nonneg r.σ_pos.le], mul_assoc]
     exact mul_le_mul_of_nonneg_left (hu1_unif s hs) r.σ_pos.le
   have hg₂_tend : Tendsto (fun t ↦ ‖g₂ t‖) atTop (𝓝 0) := by
-    have heq : (fun t ↦ ‖g₂ t‖) = fun t ↦ r.σ * ‖W1p.value (u 1 t)‖ := funext fun t ↦ by
-      dsimp only [g₂]; rw [norm_smul, Real.norm_of_nonneg r.σ_pos.le]
-    rw [heq]; simpa using hu1_tendsto.const_mul r.σ
+    simpa only [g₂, norm_smul, Real.norm_of_nonneg r.σ_pos.le, mul_zero] using
+      hu1_tend.const_mul r.σ
+  have h32_pos : 0 < r.η₃ + r.γ₂ := by linarith [r.η₃_pos, r.γ₂_pos]
   have hsol₂_pair : ∀ b : ℝ, 0 < b → MemLp g₂ 2 (volume.restrict (Ioo 0 b)) ∧
       ∃ w' : ℝ → SpatialL2 𝒰, IsLinearNeumannParabolicSolution 𝒰 b r.d⁻¹ (w0 2)
         (fun s ↦ r.d⁻¹ • (-((r.η₃ + r.γ₂) • W1p.value (w 2 s)) + g₂ s)) (w 2) w' :=
-    fun b hb ↦ by
-    refine damped_component_sol_of_isGlobalStrong h𝒰 r.d_pos hu 2 (drugFreeEquilibrium r 2)
-      (r.η₃ + r.γ₂) g₂ hb ?_
-    filter_upwards with s
-    filter_upwards [Lp.coeFn_smul r.σ (W1p.value (u 1 s))] with x hsm
-    change (g₂ s : EuclideanSpace ℝ (Fin 2) → ℝ) x = _ at hsm
-    rw [hsm, Pi.smul_apply, smul_eq_mul, schrReaction_two, drugFreeEquilibrium_two]; ring
-  obtain ⟨hw2_bd, hw2_tend⟩ := damped_parabolic_uniform_bound_and_tendsto r.d_pos
-    (by linarith [r.η₃_pos, r.γ₂_pos]) (mul_nonneg r.σ_pos.le hδ_pos.le)
+    fun b hb ↦ damped_component_sol_of_isGlobalStrong h𝒰 r.d_pos hu 2 (drugFreeEquilibrium r 2)
+      (r.η₃ + r.γ₂) g₂ hb (by
+        filter_upwards with s
+        have hw1 : w 1 s = u 1 s := by
+          dsimp only [w]; rw [drugFreeEquilibrium_one, w1p_const_zero_eq, sub_zero]
+        filter_upwards [Lp.coeFn_smul r.σ (W1p.value (w 1 s))] with x hsm
+        change (g₂ s : EuclideanSpace ℝ (Fin 2) → ℝ) x = _ at hsm
+        rw [hsm, Pi.smul_apply, smul_eq_mul, hw1, schrReaction_two, drugFreeEquilibrium_two]
+        ring)
+  obtain ⟨hw2_bd, hw2_tend⟩ := damped_parabolic_uniform_bound_and_tendsto r.d_pos h32_pos
+    (mul_nonneg (mul_nonneg r.σ_pos.le hC_sc_pos.le) hδ_pos.le)
     (fun b hb ↦ (hsol₂_pair b hb).2) (fun b hb ↦ (hsol₂_pair b hb).1) hg₂_bd hg₂_tend
-  have hu2_unif : ∀ t : ℝ, 0 ≤ t → ‖W1p.value (w 2 t)‖ ≤ C₂ * δ := fun t ht ↦ by
-    have h1 := hw2_bd t ht
-    have hw2_sq : ‖W1p.value (w0 2)‖ ^ 2 ≤ δ ^ 2 := pow_le_pow_left₀ (norm_nonneg _) (hw0_norm 2) 2
-    have hC2_sq : C₂ ^ 2 = 1 + (r.η₃ + r.γ₂)⁻¹ ^ 2 * r.σ ^ 2 := Real.sq_sqrt (by positivity)
-    have h2 : ‖W1p.value (w0 2)‖ ^ 2 + (r.η₃ + r.γ₂)⁻¹ ^ 2 * (r.σ * δ) ^ 2 ≤ (C₂ * δ) ^ 2 := by
-      calc ‖W1p.value (w0 2)‖ ^ 2 + (r.η₃ + r.γ₂)⁻¹ ^ 2 * (r.σ * δ) ^ 2
-          ≤ δ ^ 2 + (r.η₃ + r.γ₂)⁻¹ ^ 2 * (r.σ * δ) ^ 2 := add_le_add_left hw2_sq _
-        _ = (1 + (r.η₃ + r.γ₂)⁻¹ ^ 2 * r.σ ^ 2) * δ ^ 2 := by ring
-        _ = (C₂ * δ) ^ 2 := by rw [← hC2_sq]; ring
-    rw [← Real.sqrt_sq (norm_nonneg (W1p.value (w 2 t)))]
-    exact (Real.sqrt_le_sqrt (h1.trans h2)).trans_eq
-      (Real.sqrt_sq (mul_nonneg (Real.sqrt_nonneg _) hδ_pos.le))
-  let g₃ : ℝ → SpatialL2 𝒰 := fun s ↦ r.γ₁ • W1p.value (u 1 s) + r.γ₂ • W1p.value (w 2 s)
-  have hg₃_bd : ∀ s : ℝ, 0 ≤ s → ‖g₃ s‖ ≤ (r.γ₁ + r.γ₂ * C₂) * δ := fun s hs ↦ by
-    dsimp only [g₃]
-    calc ‖r.γ₁ • W1p.value (u 1 s) + r.γ₂ • W1p.value (w 2 s)‖
-        ≤ ‖r.γ₁ • W1p.value (u 1 s)‖ + ‖r.γ₂ • W1p.value (w 2 s)‖ := norm_add_le _ _
-      _ = r.γ₁ * ‖W1p.value (u 1 s)‖ + r.γ₂ * ‖W1p.value (w 2 s)‖ := by
-          rw [norm_smul, norm_smul, Real.norm_of_nonneg r.γ₁_pos.le,
-            Real.norm_of_nonneg r.γ₂_pos.le]
-      _ ≤ r.γ₁ * δ + r.γ₂ * (C₂ * δ) :=
-          add_le_add (mul_le_mul_of_nonneg_left (hu1_unif s hs) r.γ₁_pos.le)
-            (mul_le_mul_of_nonneg_left (hu2_unif s hs) r.γ₂_pos.le)
-      _ = (r.γ₁ + r.γ₂ * C₂) * δ := by ring
+  have hu2_unif : ∀ t : ℝ, 0 ≤ t → ‖W1p.value (w 2 t)‖ ≤ C₂ * δ := fun t ht ↦
+    df_damped_bound hδ_pos.le (norm_nonneg _) (hw0_norm 2) (hw2_bd t ht) (norm_nonneg _)
+  let g₃ : ℝ → SpatialL2 𝒰 := fun s ↦ r.γ₁ • W1p.value (w 1 s) + r.γ₂ • W1p.value (w 2 s)
+  have hg₃_bd : ∀ s : ℝ, 0 ≤ s → ‖g₃ s‖ ≤ (r.γ₁ * C_sc + r.γ₂ * C₂) * δ := fun s hs ↦
+    (norm_add_le _ _).trans (by
+      rw [norm_smul, norm_smul, Real.norm_of_nonneg r.γ₁_pos.le, Real.norm_of_nonneg r.γ₂_pos.le]
+      nlinarith [hu1_unif s hs, hu2_unif s hs, r.γ₁_pos.le, r.γ₂_pos.le])
   have hg₃_tend : Tendsto (fun t ↦ ‖g₃ t‖) atTop (𝓝 0) :=
     tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
-      (by simpa using (hu1_tendsto.const_mul r.γ₁).add (hw2_tend.const_mul r.γ₂))
-      (Eventually.of_forall fun _ ↦ norm_nonneg _)
-      (Eventually.of_forall fun t ↦ (norm_add_le _ _).trans_eq (by
+      (by simpa using (hu1_tend.const_mul r.γ₁).add (hw2_tend.const_mul r.γ₂))
+      (.of_forall fun _ ↦ norm_nonneg _) (.of_forall fun t ↦ (norm_add_le _ _).trans_eq (by
         rw [norm_smul, norm_smul, Real.norm_of_nonneg r.γ₁_pos.le,
           Real.norm_of_nonneg r.γ₂_pos.le]))
   have hsol₃_pair : ∀ b : ℝ, 0 < b → MemLp g₃ 2 (volume.restrict (Ioo 0 b)) ∧
       ∃ w' : ℝ → SpatialL2 𝒰, IsLinearNeumannParabolicSolution 𝒰 b r.d⁻¹ (w0 3)
-        (fun s ↦ r.d⁻¹ • (-(r.η₄ • W1p.value (w 3 s)) + g₃ s)) (w 3) w' := fun b hb ↦ by
-    refine damped_component_sol_of_isGlobalStrong h𝒰 r.d_pos hu 3 (drugFreeEquilibrium r 3) r.η₄
-      g₃ hb ?_
-    filter_upwards with s
-    have hw2 : w 2 s = u 2 s := by
-      dsimp only [w]; rw [drugFreeEquilibrium_two, w1p_const_zero_eq, sub_zero]
-    filter_upwards [Lp.coeFn_add (r.γ₁ • W1p.value (u 1 s)) (r.γ₂ • W1p.value (w 2 s)),
-      Lp.coeFn_smul r.γ₁ (W1p.value (u 1 s)), Lp.coeFn_smul r.γ₂ (W1p.value (w 2 s))]
-      with x ha3 hsm1 hsm2
-    change (g₃ s : EuclideanSpace ℝ (Fin 2) → ℝ) x = _ at ha3
-    rw [ha3, Pi.add_apply, hsm1, hsm2, Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul,
-      hw2, schrReaction_three, drugFreeEquilibrium_three]
-    ring
-  have hC2_nn : 0 ≤ r.γ₁ + r.γ₂ * C₂ := by
-    have hγ1 := r.γ₁_pos.le
-    have hγ2 := r.γ₂_pos.le
-    have hC2' : 0 ≤ C₂ := Real.sqrt_nonneg _
+        (fun s ↦ r.d⁻¹ • (-(r.η₄ • W1p.value (w 3 s)) + g₃ s)) (w 3) w' := fun b hb ↦
+    damped_component_sol_of_isGlobalStrong h𝒰 r.d_pos hu 3 (drugFreeEquilibrium r 3) r.η₄ g₃ hb (by
+      filter_upwards with s
+      have hw1 : w 1 s = u 1 s := by
+        dsimp only [w]; rw [drugFreeEquilibrium_one, w1p_const_zero_eq, sub_zero]
+      have hw2 : w 2 s = u 2 s := by
+        dsimp only [w]; rw [drugFreeEquilibrium_two, w1p_const_zero_eq, sub_zero]
+      filter_upwards [Lp.coeFn_add (r.γ₁ • W1p.value (w 1 s)) (r.γ₂ • W1p.value (w 2 s)),
+        Lp.coeFn_smul r.γ₁ (W1p.value (w 1 s)), Lp.coeFn_smul r.γ₂ (W1p.value (w 2 s))]
+        with x ha3 hsm1 hsm2
+      change (g₃ s : EuclideanSpace ℝ (Fin 2) → ℝ) x = _ at ha3
+      rw [ha3, Pi.add_apply, hsm1, hsm2, Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul,
+        hw1, hw2, schrReaction_three, drugFreeEquilibrium_three]
+      ring)
+  have hC3_nn : 0 ≤ r.γ₁ * C_sc + r.γ₂ * C₂ := by
+    have hγ₁ := r.γ₁_pos.le; have hγ₂ := r.γ₂_pos.le; have hC2' : 0 ≤ C₂ := Real.sqrt_nonneg _
     positivity
   obtain ⟨hw3_bd, hw3_tend⟩ := damped_parabolic_uniform_bound_and_tendsto r.d_pos r.η₄_pos
-    (mul_nonneg hC2_nn hδ_pos.le)
+    (mul_nonneg hC3_nn hδ_pos.le)
     (fun b hb ↦ (hsol₃_pair b hb).2) (fun b hb ↦ (hsol₃_pair b hb).1) hg₃_bd hg₃_tend
   have hdist_eq : ∀ t : ℝ,
       l2EquilibriumDist 𝒰 h𝒰.isBounded 4 (fun i ↦ W1p.value (u i t)) (drugFreeEquilibrium r) =
         Real.sqrt (∑ i : Fin 4, ‖W1p.value (w i t)‖ ^ 2) := fun t ↦ by
-    rw [l2EquilibriumDist_def]
-    congr 1; refine Finset.sum_congr rfl fun i _ ↦ ?_
-    dsimp only [w]
-    rw [w1p_value_sub_const_eq]
+    rw [l2EquilibriumDist_def]; congr 1; refine Finset.sum_congr rfl fun i _ ↦ ?_
+    dsimp only [w]; rw [w1p_value_sub_const_eq]
   refine ⟨fun t ht ↦ ?_, ?_⟩
   · rw [hdist_eq t, Fin.sum_univ_four]
-    have h0 : ‖W1p.value (w 0 t)‖ ^ 2 ≤ C₀ ^ 2 * δ ^ 2 := by
-      have hC0_sq : C₀ ^ 2 = 1 + r.η₁⁻¹ ^ 2 * (r.β * K_unif) ^ 2 := Real.sq_sqrt (by positivity)
-      have hw0_sq : ‖W1p.value (w0 0)‖ ^ 2 ≤ δ ^ 2 :=
-        pow_le_pow_left₀ (norm_nonneg _) (hw0_norm 0) 2
-      have hbd := hw0_bd t ht
-      calc ‖W1p.value (w 0 t)‖ ^ 2
-          ≤ δ ^ 2 + r.η₁⁻¹ ^ 2 * (r.β * K_unif * δ) ^ 2 := by linarith
-        _ = (1 + r.η₁⁻¹ ^ 2 * (r.β * K_unif) ^ 2) * δ ^ 2 := by ring
-        _ = C₀ ^ 2 * δ ^ 2 := by rw [hC0_sq]
-    have h1 : ‖W1p.value (w 1 t)‖ ^ 2 ≤ 1 * δ ^ 2 := by
-      have hw1 : w 1 t = u 1 t := by
-        dsimp only [w]; rw [drugFreeEquilibrium_one, w1p_const_zero_eq, sub_zero]
-      rw [hw1, one_mul]; exact pow_le_pow_left₀ (norm_nonneg _) (hu1_unif t ht) 2
-    have h2 : ‖W1p.value (w 2 t)‖ ^ 2 ≤ C₂ ^ 2 * δ ^ 2 := by
-      have := pow_le_pow_left₀ (norm_nonneg _) (hu2_unif t ht) 2
-      linarith [show (C₂ * δ) ^ 2 = C₂ ^ 2 * δ ^ 2 by ring]
-    have h3 : ‖W1p.value (w 3 t)‖ ^ 2 ≤ C₃ ^ 2 * δ ^ 2 := by
-      have hC3_sq : C₃ ^ 2 = 1 + r.η₄⁻¹ ^ 2 * (r.γ₁ + r.γ₂ * C₂) ^ 2 := Real.sq_sqrt (by positivity)
-      have hw3_sq : ‖W1p.value (w0 3)‖ ^ 2 ≤ δ ^ 2 :=
-        pow_le_pow_left₀ (norm_nonneg _) (hw0_norm 3) 2
-      have hbd := hw3_bd t ht
-      calc ‖W1p.value (w 3 t)‖ ^ 2
-          ≤ δ ^ 2 + r.η₄⁻¹ ^ 2 * ((r.γ₁ + r.γ₂ * C₂) * δ) ^ 2 := by linarith
-        _ = (1 + r.η₄⁻¹ ^ 2 * (r.γ₁ + r.γ₂ * C₂) ^ 2) * δ ^ 2 := by ring
-        _ = C₃ ^ 2 * δ ^ 2 := by rw [hC3_sq]
-    have hCunif_sq : C_unif ^ 2 = C₀ ^ 2 + 1 + C₂ ^ 2 + C₃ ^ 2 := Real.sq_sqrt (by positivity)
+    have h01 := hsc_unif t ht
+    have h2 : ‖W1p.value (w 2 t)‖ ^ 2 ≤ C₂ ^ 2 * δ ^ 2 :=
+      (pow_le_pow_left₀ (norm_nonneg _) (hu2_unif t ht) 2).trans_eq (by ring)
+    have h3 : ‖W1p.value (w 3 t)‖ ^ 2 ≤ C₃ ^ 2 * δ ^ 2 :=
+      (pow_le_pow_left₀ (norm_nonneg _) (df_damped_bound hδ_pos.le (norm_nonneg _)
+        (hw0_norm 3) (hw3_bd t ht) (norm_nonneg _)) 2).trans_eq (by ring)
+    have hCunif_sq : C_unif ^ 2 = C_sc ^ 2 + C₂ ^ 2 + C₃ ^ 2 := Real.sq_sqrt (by positivity)
     have hsum_le : ‖W1p.value (w 0 t)‖ ^ 2 + ‖W1p.value (w 1 t)‖ ^ 2 +
         ‖W1p.value (w 2 t)‖ ^ 2 + ‖W1p.value (w 3 t)‖ ^ 2 ≤ (C_unif * δ) ^ 2 := by
-      calc _ ≤ C₀ ^ 2 * δ ^ 2 + 1 * δ ^ 2 + C₂ ^ 2 * δ ^ 2 + C₃ ^ 2 * δ ^ 2 := by linarith
-        _ = (C₀ ^ 2 + 1 + C₂ ^ 2 + C₃ ^ 2) * δ ^ 2 := by ring
+      calc _ ≤ (C_sc ^ 2 + C₂ ^ 2 + C₃ ^ 2) * δ ^ 2 := by linarith
         _ = (C_unif * δ) ^ 2 := by rw [← hCunif_sq]; ring
     exact (Real.sqrt_le_sqrt hsum_le).trans_eq
       (Real.sqrt_sq (mul_nonneg (Real.sqrt_nonneg _) hδ_pos.le))
   · simp_rw [hdist_eq, Fin.sum_univ_four]
-    have hw1_tend : Tendsto (fun t ↦ ‖W1p.value (w 1 t)‖) atTop (𝓝 0) := by
-      have heq : (fun t ↦ ‖W1p.value (w 1 t)‖) = fun t ↦ ‖W1p.value (u 1 t)‖ := funext fun t ↦ by
-        dsimp only [w]; rw [drugFreeEquilibrium_one, w1p_const_zero_eq, sub_zero]
-      rwa [heq]
     have hsum_tend : Tendsto (fun t ↦ ‖W1p.value (w 0 t)‖ ^ 2 + ‖W1p.value (w 1 t)‖ ^ 2 +
         ‖W1p.value (w 2 t)‖ ^ 2 + ‖W1p.value (w 3 t)‖ ^ 2) atTop (𝓝 0) := by
-      have hz : ((0 : ℝ) ^ 2 + 0 ^ 2 + 0 ^ 2 + 0 ^ 2 : ℝ) = 0 := by norm_num
-      rw [← hz]
-      exact (((hw0_tend.pow 2).add (hw1_tend.pow 2)).add (hw2_tend.pow 2)).add (hw3_tend.pow 2)
+      rw [← show ((0 : ℝ) + 0 ^ 2 + 0 ^ 2 : ℝ) = 0 by norm_num]
+      simpa only [add_assoc] using (hsc_sq_tend.add (hw2_tend.pow 2)).add (hw3_tend.pow 2)
     simpa only [Function.comp_def, Real.sqrt_zero] using
       (Real.continuous_sqrt.tendsto 0).comp hsum_tend
 

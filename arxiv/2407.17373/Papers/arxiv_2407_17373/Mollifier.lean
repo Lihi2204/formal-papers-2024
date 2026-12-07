@@ -56,7 +56,7 @@ underlying the positive-mass propagation estimate in consensus-based min-max opt
   `mollifierGen1D_ge_neg_mul`, `mollifierGen_sum_ge_neg_mul`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped BigOperators ContDiff Topology
@@ -70,7 +70,7 @@ section Mollifier1D
 /-- One-dimensional smooth bump factor
 `u ↦ exp (1 - r ^ 2 / (r ^ 2 - (u - a) ^ 2))` for `|u - a| < r` and `0` otherwise,
 written via `expNegInvGlue` so that smoothness across `|u - a| = r` is automatic. -/
-noncomputable def mollifier1D (r a u : ℝ) : ℝ :=
+@[expose] noncomputable def mollifier1D (r a u : ℝ) : ℝ :=
   Real.exp 1 * expNegInvGlue ((r ^ 2 - (u - a) ^ 2) / r ^ 2)
 
 lemma mollifier1D_def (r a u : ℝ) :
@@ -281,7 +281,7 @@ section MollifierFull
 
 /-- The $2d$-dimensional tensor-product smooth mollifier centered at `(xStar, yBar)` with
 $\ell^\infty$-radius `r`. -/
-noncomputable def mollifier {d : ℕ} (r : ℝ) (xStar yBar : EuclideanSpace ℝ (Fin d))
+@[expose] noncomputable def mollifier {d : ℕ} (r : ℝ) (xStar yBar : EuclideanSpace ℝ (Fin d))
     (x y : EuclideanSpace ℝ (Fin d)) : ℝ :=
   (∏ k : Fin d, mollifier1D r (xStar k) (x k)) * (∏ k : Fin d, mollifier1D r (yBar k) (y k))
 
@@ -392,7 +392,7 @@ section GeneratorBound
 
 /-- One-dimensional drift-diffusion generator applied to `mollifier1D r a`:
 `-lam * (u - m) * φ'(u) + (sig ^ 2 / 2) * (u - m) ^ 2 * φ''(u)`. -/
-noncomputable def mollifierGen1D (lam sig r a u m : ℝ) : ℝ :=
+@[expose] noncomputable def mollifierGen1D (lam sig r a u m : ℝ) : ℝ :=
   -lam * (u - m) * deriv (mollifier1D r a) u +
     (sig ^ 2 / 2) * (u - m) ^ 2 * deriv (deriv (mollifier1D r a)) u
 
@@ -411,7 +411,7 @@ lemma mollifierGen1D_apply (lam sig r a u m : ℝ) :
 
 /-- One-dimensional exponential decay rate constant matching `max (q₁ + q₂) q₃` in the
 three-region decomposition of the generator applied to `mollifier1D`. -/
-noncomputable def mollifierDecayRate1D (lam sig r c M : ℝ) : ℝ :=
+@[expose] noncomputable def mollifierDecayRate1D (lam sig r c M : ℝ) : ℝ :=
   max
     (2 * lam * (Real.sqrt c * r + M) * Real.sqrt c / ((1 - c) ^ 2 * r) +
       2 * sig ^ 2 * (c * r ^ 2 + M ^ 2) * (2 * c + 1) / ((1 - c) ^ 4 * r ^ 2))
@@ -436,7 +436,7 @@ lemma mollifierDecayRate1D_apply (lam sig r c M : ℝ) :
 
 /-- Total $2d$-dimensional decay rate constant `ϑ` obtained by summing the `x`- and `y`-coordinate
 one-dimensional decay rates at threshold parameter `c = 3 / 4`. -/
-noncomputable def mollifierDecayRate (d : ℕ) (lam sig r yStarNorm cBar2 B : ℝ) : ℝ :=
+@[expose] noncomputable def mollifierDecayRate (d : ℕ) (lam sig r yStarNorm cBar2 B : ℝ) : ℝ :=
   (d : ℝ) * (mollifierDecayRate1D lam sig r (3 / 4) B +
     mollifierDecayRate1D lam sig r (3 / 4) (B + yStarNorm + cBar2))
 

@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bojan Banjac, Branko Malesevic, Milos
    Micovic, Bojana Mihailovic, Milica Savatovic, "The best possible constants approach for
-   Wilker-Cusa-Huygens inequalities via stratification", arXiv:2404.05733 (v1),
-   https://arxiv.org/abs/2404.05733v1, DOI: https://doi.org/10.2298/AADM240308012B. Original paper
+   Wilker-Cusa-Huygens inequalities via stratification", arXiv:2404.05733 (v2),
+   https://arxiv.org/abs/2404.05733v2, DOI: https://doi.org/10.2298/AADM240308012B. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,10 +33,10 @@ import Mathlib.Topology.Order.IntermediateValue
 import Papers.arxiv_2404_05733.Errata
 
 /-!
-# Improvement of Mortici's Theorem 5 (`arXiv:2404.05733v1`, Statement 5 / Proposition 5)
+# Improvement of Mortici's Theorem 5 (`arXiv:2404.05733v2`, Statement 5 / Proposition 5)
 
 This module formalizes the improvement of Mortici's Theorem 5 from Section 3 of Banjac,
-Malešević, Mićović, Mihailović, and Savatović (`arXiv:2404.05733v1`), proved entirely under
+Malešević, Mićović, Mihailović, and Savatović (`arXiv:2404.05733v2`), proved entirely under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Best-possible constants and boundary limits (`A5`, `B5`, `phi5_b`)**: Definitions, strict
@@ -72,7 +72,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 ## Source correspondence
 
-* `arXiv.TeX` (`arXiv:2404.05733v1`):
+* `arXiv.TeX` (`arXiv:2404.05733v2`):
   * Theorem 5 (lines 154–159): `theorem5_mortici`
   * Lemma 10 (lines 2014–2025): `lemma10_phi5_decreasinglyStratified`
   * Statement 5 (lines 2027–2134) & remark (line 2301): `A5`, `B5`, `statement5_i`,

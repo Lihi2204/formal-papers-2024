@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: O. V. Kaptsov, "Representation of Linear
-   Waves in Inhomogeneous Media", arXiv:2410.13197 (v1), https://arxiv.org/abs/2410.13197v1.
+   Waves in Inhomogeneous Media", arXiv:2410.13197 (v2), https://arxiv.org/abs/2410.13197v2.
    Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -37,7 +37,7 @@ import TauCeti.Analysis.SpecialFunctions.Hyperbolic
 Formalization of the one-dimensional coordinate reduction and examples in Section 4 (`main.tex`
 lines 330–367) together with the spherical and cylindrical reductions and radial Euclidean
 acoustic wave bridges in Section 5 (`main.tex` lines 471–486) of O. V. Kaptsov, *Representation of
-Linear Waves in Inhomogeneous Media* (`arXiv:2410.13197v1`).
+Linear Waves in Inhomogeneous Media* (`arXiv:2410.13197v2`).
 
 ## Main declarations
 
@@ -83,7 +83,7 @@ Linear Waves in Inhomogeneous Media* (`arXiv:2410.13197v1`).
 ## Source correspondence
 
 * `main.tex`, Section 4 lines 330–367 and Section 5 lines 471–486
-  (`arXiv:2410.13197v1`).
+  (`arXiv:2410.13197v2`).
 
 ## Formalization Notes
 

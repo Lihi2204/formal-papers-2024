@@ -28,12 +28,12 @@ and non-vacuous joint-hypothesis benchmarks for univariate Poisson regression su
 
 From `ManuskriptPoisson.tex`:
 
-- Section 3, Example 3.1 (`\label{example:Exp}`, lines 399–550): `expDensity`,
+- Section 3, Example 3.1 (lines 399–550): `expDensity`,
   `isCovariateDensity_expDensity`, `hasFiniteTiltMoment_expDensity`, `covariateCdf_expDensity`,
   `covariateQuantile_expDensity`, `expTailMoment`, `integral_Ioi_expDensity_eq_expTailMoment`,
   `designMoment_exp_twoInterval`, `designMoment_exp_oneInterval`,
   `isLocallyDOptimalSubsampling_exp_scale`.
-- Section 3, Example 3.2 (`\label{example:Unif}`, lines 552–675): `unifDensity`,
+- Section 3, Example 3.2 (lines 552–675): `unifDensity`,
   `isCovariateDensity_unifDensity`, `hasFiniteTiltMoment_unifDensity`, `covariateCdf_unifDensity`,
   `covariateQuantile_unifDensity`, `unifAntiderivMoment`,
   `integral_Icc_unifDensity_eq_unifAntiderivMoment`, `designMoment_unif_twoInterval`,

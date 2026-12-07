@@ -17,7 +17,7 @@ import Mathlib.Analysis.Complex.Polynomial.Basic
 /-!
 # Cubic Root Separation Bound (`\label{cubicSeparationProp}`)
 
-Formalization of Proposition 3.2 in `arXiv:2410.01126v1` (Knapp and Yip, *Upper Bounds on
+Formalization of Proposition 3.2 in `arXiv:2410.01126v2` (Knapp and Yip, *Upper Bounds on
 Polynomial Root Separation*): if `f(x) ∈ ℝ[x]` is monic and separable of degree `3` with a single
 real root (signature `(1, 1)`), then `sep(f) ≤ √(3 * M(f))`, and `X^3 - 1` achieves equality.
 
@@ -30,7 +30,7 @@ real root (signature `(1, 1)`), then `sep(f) ≤ √(3 * M(f))`, and `X^3 - 1` a
 ## Source correspondence
 
 * `upper_bounds_on_polynomial_root_separation.tex`
-  (`arXiv:2410.01126v1`):
+  (`arXiv:2410.01126v2`):
   - Proposition 3.2 (`\label{cubicSeparationProp}`, lines 233-235, proof lines 321-351):
     `cubicSeparation_of_sig_one_one`, `cubicSeparation_of_one_real_root`,
     `cubicSeparation_optimal_witness`.

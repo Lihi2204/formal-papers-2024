@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ryu Sasaki, "Towards verifications of
-   Krylov complexity", arXiv:2403.06391 (v1), https://arxiv.org/abs/2403.06391v1, DOI:
+   Krylov complexity", arXiv:2403.06391 (v2), https://arxiv.org/abs/2403.06391v2, DOI:
    https://doi.org/10.1093/ptep/ptae073. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ public import TauCeti.Analysis.OperatorIdeal.Family.TraceClass
 # General Wightman Inner Product and Exact Moment Formula for Unbounded Systems
 
 Formalizes Section 6 (`\label{sec:mumother}`, `main.tex:1261-1624`) of Ryu Sasaki, *Towards
-verifications of Krylov complexity* (`arXiv:2403.06391v1`):
+verifications of Krylov complexity* (`arXiv:2403.06391v2`):
 
 1. Bounded-operator Wightman inner product (`\eqref{binn}`), conjugate and adjoint symmetry
    (`\eqref{bnorm}`), Liouville flip and `V† = ±V` vanishing (`\eqref{symmglip}`), plus the

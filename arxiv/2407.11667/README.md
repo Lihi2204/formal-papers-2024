@@ -1,5 +1,7 @@
 # Limit Theorems for Walks and Triangles on Erdős–Rényi Random Graphs with Large Interaction Radius
 
+> This formalization is of v7 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `arXiv:2407.11667` (`LTWT-06-26.tex`,
 2026-06-04 revision) in `namespace Papers.arxiv_2407_11667` under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`).
@@ -9,7 +11,7 @@ Lean 4 formalization of `arXiv:2407.11667` (`LTWT-06-26.tex`,
 - **Title**: *Limit theorems for walks and triangles on Erdős–Rényi random graphs with large interaction radius*
 - **Author(s)**: O. Khorunzhiy
 - **Copyright**: Copyright © 2026 O. Khorunzhiy (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2407.11667 (`arXiv:2407.11667`, `LTWT-06-26.tex` revision of 2026-06-04); arXiv math.PR (2026)
+- **Source**: https://arxiv.org/abs/2407.11667 (`arXiv:2407.11667v7`, `LTWT-06-26.tex` revision of 2026-06-04); arXiv math.PR (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

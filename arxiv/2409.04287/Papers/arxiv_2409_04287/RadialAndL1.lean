@@ -54,7 +54,7 @@ concentration estimates on $\mathbb{R}^n$ under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2409.04287v1`), Section 3.4:
+Corresponds to `main.tex` (`arXiv:2409.04287v2`), Section 3.4:
 Lemma 2.7 (`lemma2.7`), Lemma 2.8 (`L^1.Lemma`), and the radial polynomial-exponential scaling and
 positivity steps (`Re4.1.4`), formalized under standard Lean axioms.
 

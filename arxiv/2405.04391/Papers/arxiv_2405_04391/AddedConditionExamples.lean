@@ -22,7 +22,7 @@ This module formalizes the opening examples of Section 2 (`lines 196–210`) of 
 1. **Coordinate-block projection sums and Boolean-cube helpers**: `blockProjSum` sums coordinate
    projections `LinearMap.proj j` over `[a, b)`, accompanied by `card_filter_Ico_fin`,
    `sum_filter_Ico_eq`, `card_boolCube_alphabet`, and `cubeDensity_boolCube_forall_mem_zero`.
-2. **Example 1 (`\label{Example 1}`, `line 201`)**: The pairwise coordinate-sum family
+2. **Example 2.1 (`line 201`)**: The pairwise coordinate-sum family
    `example1Forms` (`x₀ + xᵢ` for `1 ≤ i < k`) and the augmented family `example1Augmented`
    (`{x₀} ∪ {x₀ + xᵢ}`) are `1`-separated (hence linearly independent over `ZMod p`), yet fail
    probabilistic independence on `{0, 1} ^ n`; moreover, fixing `x₀` restricts every `x₀ + xᵢ` to
@@ -67,7 +67,7 @@ This module formalizes the opening examples of Section 2 (`lines 196–210`) of 
 
 ## Source correspondence
 
-* Section 2, Example 1 (`\label{Example 1}`, `line 201`) ↔ `example1Forms`, `example1Augmented`,
+* Section 2, Example 2.1 (`line 201`) ↔ `example1Forms`, `example1Augmented`,
   `isSeparated_one_example1Forms`, `isSeparated_one_example1Augmented`,
   `example1_cubeDensity_not_indep`, `example1_augmented_mem_pair`,
   `example1_augmented_cubeDensity_not_indep`.

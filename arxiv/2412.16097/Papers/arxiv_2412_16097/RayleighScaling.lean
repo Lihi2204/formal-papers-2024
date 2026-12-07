@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matteo Nerini, Bruno Clerckx,
-   "Dual-Polarized Beyond Diagonal RIS", arXiv:2412.16097 (v1),
+   "Dual-Polarized Beyond Diagonal RIS", arXiv:2412.16097 (v2),
    https://arxiv.org/abs/2412.16097. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ $\bar{P}_R^{\mathrm{Fully}}$ for single-connected (D-RIS) and fully-connected be
 $\tilde{\mathbf{h}}_R, \tilde{\mathbf{h}}_T \sim \mathcal{CN}(\mathbf{0}, \mathbf{I}_N)$ across
 uni-polarized, co-polarized, and cross-polarized configurations, together with the asymptotic BD-RIS
 gain $G = \lim_{N \to \infty} \bar{P}_R^{\mathrm{Fully}} / \bar{P}_R^{\mathrm{Single}}$ from Nerini
-and Clerckx, *Dual-Polarized Beyond Diagonal RIS* (`arXiv:2412.16097v1`), under standard Lean
+and Clerckx, *Dual-Polarized Beyond Diagonal RIS* (`arXiv:2412.16097v2`), under standard Lean
 axioms.
 
 ## Main declarations

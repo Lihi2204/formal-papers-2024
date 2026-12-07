@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Nozomi Nakatsuyama, Masatomo Takahashi, "Bertrand types of regular curves and Bertrand framed
-curves in the Euclidean 3-space", arXiv:2403.19138 (v1), https://arxiv.org/abs/2403.19138v1.
+curves in the Euclidean 3-space", arXiv:2403.19138 (v2), https://arxiv.org/abs/2403.19138v2.
 Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 Formalization of the Bertrand curve portion of Section 2.2 of Nakatsuyama and Takahashi,
 *Bertrand types of regular curves and Bertrand framed curves in the Euclidean 3-space*
-(`arXiv:2403.19138v1`), characterizing Bertrand mates among non-degenerate unit-speed space curves
+(`arXiv:2403.19138v2`), characterizing Bertrand mates among non-degenerate unit-speed space curves
 on nontrivial intervals $I \subseteq \mathbb{R}$ without assuming nonvanishing torsion, and
 computing the curvature and torsion of Bertrand mates under standard Lean axioms.
 
@@ -39,7 +39,7 @@ computing the curvature and torsion of Bertrand mates under standard Lean axioms
 
 ## Source correspondence
 
-Corresponds to `main.tex`, Section 2.2 (`arXiv:2403.19138v1`):
+Corresponds to `main.tex`, Section 2.2 (`arXiv:2403.19138v2`):
 - `\label{regular-Bertrand}`: `AreBertrandMatesOn`, `IsBertrandCurveOn` (in `Defs.lean`).
 - `\label{regular-Bertrand-equivalent}`: `regular_bertrand_equivalent`,
   `bertrand_iff_linear_relation_of_torsion_ne_zero`, `isBertrandCurveOn_of_torsion_eq_zero`.

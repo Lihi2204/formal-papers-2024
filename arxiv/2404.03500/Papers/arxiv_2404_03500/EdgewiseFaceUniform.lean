@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lili Mu, Volkmar Welker, "Total positivity
-   and two inequalities by Athanasiadis and Tzanaki", arXiv:2404.03500 (arXiv:2404.03500v1),
+   and two inequalities by Athanasiadis and Tzanaki", arXiv:2404.03500 (arXiv:2404.03500v2),
    https://arxiv.org/abs/2404.03500. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ Formalization under standard Lean axioms of Theorem 2.5 (`\label{thm:edge}`, Mao
 and the `TP_2` case of Diaconis–Fulman `[DF09]`, `main.tex` lines 365–376) together with the
 genuine geometric `FaceUniformTriangulation` realization of the `r`-th edgewise subdivision
 (`1 ≤ r`) from Lili Mu and Volkmar Welker, *Total positivity and two inequalities by Athanasiadis
-and Tzanaki* (`arXiv:2404.03500v1`):
+and Tzanaki* (`arXiv:2404.03500v2`):
 
 1. **Total nonnegativity (`TP` and `TP_2`) of `edgewiseHMatrix`** (`\label{thm:edge}`):
    applying `exists_isTotallyNonnegRect_of_strictMono_subset` to the coarse knot grid `r ℤ` inside
@@ -55,7 +55,7 @@ and Tzanaki* (`arXiv:2404.03500v1`):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2404.03500v1`), lines 365–376, Theorem 2.5
+* `main.tex` (`arXiv:2404.03500v2`), lines 365–376, Theorem 2.5
   (`\label{thm:edge}`, Mao–Wang `[MW22]` and Diaconis–Fulman `[DF09]`).
 
 -/

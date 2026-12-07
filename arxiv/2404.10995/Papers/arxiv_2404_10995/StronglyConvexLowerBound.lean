@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Qiang Li, Michal Yemini, Hoi-To Wai,
 "Clipped SGD Algorithms for Performative Prediction: Tight Bounds for Clipping Bias and Remedies",
-arXiv:2404.10995 (v1), https://arxiv.org/abs/2404.10995. Original paper copyright (c) 2024 the
+arXiv:2404.10995 (v2), https://arxiv.org/abs/2404.10995. Original paper copyright (c) 2024 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -21,7 +21,7 @@ import TauCeti.MeasureTheory.OptimalTransport.Wasserstein.Pushforward
 Formalizes Theorem 4 (`\label{thm:lb}`, `main_arxiv.tex` lines 365–372) and Appendix C
 (`\label{app:lb}`, lines 1000–1077) of *Clipped SGD Algorithms for Performative Prediction: Tight
 Bounds for Clipping Bias and Remedies* (Qiang Li, Michal Yemini, and Hoi-To Wai,
-`arXiv:2404.10995v1`), establishing:
+`arXiv:2404.10995v2`), establishing:
 
 1. **Impossibility under literal uncoupled A3 (`not_exists_pcsgd_lower_bound_of_uncoupled_A3`)**:
    under A1 (`IsExpectedStronglyConvex`) and literal uncoupled A3 (`HasBoundedLossGrad`), every
@@ -58,7 +58,7 @@ Bounds for Clipping Bias and Remedies* (Qiang Li, Michal Yemini, and Hoi-To Wai,
 
 ## Formalization Notes
 
-- **Uncoupled vs. decision-coupled A3 in Theorem 4 (`arXiv:2404.10995v1`,
+- **Uncoupled vs. decision-coupled A3 in Theorem 4 (`arXiv:2404.10995v2`,
   lines 365–372; `\label{app:lb}`, lines 1000–1077)**: Appendix C constructs a quadratic loss
   `ℓ(θ; z) = (μ / 2) * (θ + (L / μ) * z) ^ 2` with Bernoulli-shifted distribution
   `Z = (G / L) * Z_tilde - β * θ`, where `‖∇_θ ℓ(θ; Z)‖ ≤ G` holds on the support of `D(θ)`

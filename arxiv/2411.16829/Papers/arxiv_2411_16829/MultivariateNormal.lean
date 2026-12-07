@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Charita Dellaporta, Patrick O'Hara,
    Theodoros Damoulas, "Decision Making under the Exponential Family: Distributionally Robust
-   Optimisation with Bayesian Ambiguity Sets", arXiv:2411.16829 (v1),
+   Optimisation with Bayesian Ambiguity Sets", arXiv:2411.16829 (v2),
    https://arxiv.org/abs/2411.16829. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ import TauCeti.Probability.Distributions.Wishart.Congruence
 # Multivariate Normal Ambiguity Sets, Corollary A.4, and Student-$t$ Posterior Predictive
 
 This module completes the Multivariate Normal / Normal-Inverse-Wishart (NIW) specialization of
-`arXiv:2411.16829v1` (Appendix A.3, Corollary A.4, `dro_bas.tex` lines 1193–1401) under standard
+`arXiv:2411.16829v2` (Appendix A.3, Corollary A.4, `dro_bas.tex` lines 1193–1401) under standard
 Lean axioms:
 
 1. **Likelihood Kernel**: `mvnNatParamClamp`, `mvnLikelihoodKernel`, and its Markov-kernel

@@ -52,9 +52,9 @@ proved under standard Lean axioms.
 
 ## Source correspondence
 
-* `arXiv:2405.06123v1`, Section 5, Eqs. `\label{PDEsG-const}`, `\label{z1-caso1}`,
-  `\label{G-cost}`, `\label{p_0kinf}`, `\label{probPAcost}`, `\label{limite-PAj}`, and
-  Example `\label{fig:Figure9}`.
+* `arXiv:2405.06123v1`, Section 5, Eqs. (22), (23),
+  Eq. (25), Eq. (26), Eq. (27), Eq. (28), and
+  Example 5.1.
 -/
 
 public section
@@ -66,7 +66,7 @@ open Filter Topology
 /-! ### 1. Characteristic Polynomial and Roots -/
 
 /-- Characteristic polynomial `P(z₁) = z₁ (λ + μ) - z₂ μ - z₁² λ` of the constant-intensity
-PGF transport equation (`\label{PDEsG-const}`). -/
+PGF transport equation (Eq. (22)). -/
 def charPoly (lam mu z₂ z₁ : ℝ) : ℝ :=
   z₁ * (lam + mu) - z₂ * mu - z₁ ^ 2 * lam
 
@@ -272,7 +272,7 @@ theorem charRoot2_one {lam mu : ℝ} (hlam : 0 < lam) :
 
 /-! ### 2. Closed-Form Single-Spreader Characteristic PGF -/
 
-/-- Closed-form single-spreader PGF expression for `λ ≠ μ` (`\label{G-cost}`). -/
+/-- Closed-form single-spreader PGF expression for `λ ≠ μ` (Eq. (25)). -/
 noncomputable def constUnitPGFNeq (lam mu z₁ z₂ t : ℝ) : ℝ :=
   (charRoot2 lam mu z₂ * (z₁ - charRoot1 lam mu z₂) -
       charRoot1 lam mu z₂ * (z₁ - charRoot2 lam mu z₂) *
@@ -299,7 +299,7 @@ theorem constUnitPGFNeq_apply (lam mu z₁ z₂ t : ℝ) :
           (z₁ - charRoot2 lam mu z₂) *
             Real.exp (lam * t * (charRoot2 lam mu z₂ - charRoot1 lam mu z₂))) := by rfl
 
-/-- Closed-form single-spreader PGF expression for `λ = μ` and `z₂ < 1` (`\label{G-cost}`). -/
+/-- Closed-form single-spreader PGF expression for `λ = μ` and `z₂ < 1` (Eq. (25)). -/
 noncomputable def constUnitPGFEq (mu z₁ z₂ t : ℝ) : ℝ :=
   let s := Real.sqrt (1 - z₂)
   let E := Real.exp (2 * mu * t * s)
@@ -317,7 +317,7 @@ theorem constUnitPGFEq_apply (mu z₁ z₂ t : ℝ) :
       let E := Real.exp (2 * mu * t * s)
       (z₁ * (E * (1 - s) - 1 - s) + z₂ * (1 - E)) / (1 - z₁ - E * (1 - z₁ + s) - s) := by rfl
 
-/-- Closed-form single-spreader characteristic PGF `G̃(z₁, z₂, t)` (`\label{G-cost}`), extended
+/-- Closed-form single-spreader characteristic PGF `G̃(z₁, z₂, t)` (Eq. (25)), extended
 continuously to the removable `0 / 0` boundary `z₂ = 1` in the equal-rate case `λ = μ`. -/
 noncomputable def constUnitPGF (lam mu z₁ z₂ t : ℝ) : ℝ :=
   if lam ≠ mu then
@@ -333,12 +333,12 @@ theorem constUnitPGF_def :
       else if z₂ = 1 then (z₁ + mu * t * (1 - z₁)) / (1 + mu * t * (1 - z₁))
       else constUnitPGFEq mu z₁ z₂ t := by rfl
 
-/-- Evaluation of `constUnitPGF` for unequal rates `λ ≠ μ` (`\label{G-cost}`). -/
+/-- Evaluation of `constUnitPGF` for unequal rates `λ ≠ μ` (Eq. (25)). -/
 theorem constUnitPGF_of_ne {lam mu z₁ z₂ t : ℝ} (hne : lam ≠ mu) :
     constUnitPGF lam mu z₁ z₂ t = constUnitPGFNeq lam mu z₁ z₂ t := by
   simp [constUnitPGF, hne]
 
-/-- Evaluation of `constUnitPGF` for equal rates `λ = μ` and `z₂ < 1` (`\label{G-cost}`). -/
+/-- Evaluation of `constUnitPGF` for equal rates `λ = μ` and `z₂ < 1` (Eq. (25)). -/
 theorem constUnitPGF_of_eq_of_lt_one {mu z₁ z₂ t : ℝ} (hz₂ : z₂ < 1) :
     constUnitPGF mu mu z₁ z₂ t = constUnitPGFEq mu z₁ z₂ t := by
   simp [constUnitPGF, hz₂.ne]
@@ -509,7 +509,7 @@ private lemma constUnitPGF_eq_pgf_div {lam mu z₁ z₂ t : ℝ} (hlam : 0 < lam
     rw [h1, h2, mul_div_mul_left _ _ two_ne_zero]
 
 /-- Left-hand continuity of `constUnitPGF` as `z₂ → 1⁻` in the equal-rate case `λ = μ`,
-justifying the boundary limit in `\label{Pa}` and `\label{probPAcost}`. -/
+justifying the boundary limit in Eq. (9) and Eq. (27). -/
 theorem tendsto_constUnitPGF_z2_one {mu z₁ t : ℝ} (hmu : 0 ≤ mu) (hz₁ : z₁ ≤ 1) (ht : 0 ≤ t) :
     Tendsto (fun z₂ ↦ constUnitPGF mu mu z₁ z₂ t) (𝓝[<] 1) (𝓝 (constUnitPGF mu mu z₁ 1 t)) := by
   by_cases hmu0 : mu = 0
@@ -557,7 +557,7 @@ theorem tendsto_constUnitPGF_z2_one {mu z₁ t : ℝ} (hmu : 0 ≤ mu) (hz₁ : 
     exact (constUnitPGF_eq_pgf_div hmup hmup hz₁ (le_of_lt hz₂) ht).symm
 
 /-- Continuity / L'Hôpital limit of `constUnitPGF` as `λ → μ` (`λ ≠ μ`), proving the transition
-between the two branches of `\label{z1-caso1}` and `\label{G-cost}`. -/
+between the two branches of Eq. (23) and Eq. (25). -/
 theorem tendsto_constUnitPGF_lam_eq_mu {mu z₁ z₂ t : ℝ} (hmu : 0 < mu) (hz₁ : z₁ ≤ 1)
     (hz₂ : z₂ ∈ Set.Icc (-1 : ℝ) 1) (ht : 0 ≤ t) :
     Tendsto (fun lam ↦ constUnitPGF lam mu z₁ z₂ t) (𝓝[≠] mu)
@@ -610,7 +610,7 @@ theorem constUnitPGF_zero_time {lam mu z₁ z₂ : ℝ} (hlam : 0 < lam) (hmu : 
   rw [constUnitPGF_eq_pgf_div hlam hmu hz₁ hz₂.2 le_rfl]
   simp [pgfNum, pgfDen]
 
-/-- Normalization `G̃(1, 1, t) = 1` at `(z₁, z₂) = (1, 1)` (`\label{G-cost}`). -/
+/-- Normalization `G̃(1, 1, t) = 1` at `(z₁, z₂) = (1, 1)` (Eq. (25)). -/
 @[simp]
 theorem constUnitPGF_one_one {lam mu : ℝ} (hlam : 0 < lam) (hmu : 0 < mu) (t : ℝ) :
     constUnitPGF lam mu 1 1 t = 1 := by
@@ -634,7 +634,7 @@ theorem constUnitPGF_one_one {lam mu : ℝ} (hlam : 0 < lam) (hmu : 0 < mu) (t :
     simp
 
 /-- Evaluation of `constUnitPGF` at `(z₁, z₂) = (0, 1)`, matching the single-spreader absorption
-probability formula in `\label{probPAcost}`. -/
+probability formula in Eq. (27). -/
 theorem constUnitPGF_zero_one {lam mu : ℝ} (hlam : 0 < lam) (t : ℝ) :
     constUnitPGF lam mu 0 1 t =
       if lam ≠ mu then
@@ -733,7 +733,7 @@ theorem continuousOn_constUnitPGF {lam mu t : ℝ} (hlam : 0 < lam) (hmu : 0 < m
     exact constUnitPGF_eq_pgf_div hlam hmu hp.1.2 hp.2.2 ht
 
 /-- Forward time derivative of `constUnitPGF`: `∂_t G̃(z₁, z₂, t) = -P(G̃(z₁, z₂, t))` along
-`\label{PDEsG-const}`. -/
+Eq. (22). -/
 theorem hasDerivAt_constUnitPGF_time {lam mu z₁ z₂ t : ℝ} (hlam : 0 < lam) (hmu : 0 < mu)
     (hz₁ : z₁ ∈ Set.Ioo (-1 : ℝ) 1) (hz₂ : z₂ ∈ Set.Ioo (-1 : ℝ) 1) (ht : 0 ≤ t) :
     HasDerivAt (fun τ ↦ constUnitPGF lam mu z₁ z₂ τ)
@@ -811,7 +811,7 @@ theorem constUnitPGF_backward_mem_Ioo {lam mu z₁ z₂ t s : ℝ} (hlam : 0 < l
   constUnitPGF_mem_Ioo hlam hmu hz₁ hz₂ (sub_nonneg.mpr hs.2)
 
 /-- Partial derivative of `constUnitPGF` with respect to `z₂` at `(z₁, z₂) = (0, 0)`, yielding the
-absorption probability `p_{0, 1}(t) = μ (1 - e^{-(λ + μ) t}) / (λ + μ)` (`\label{fig:Figure9}`). -/
+absorption probability `p_{0, 1}(t) = μ (1 - e^{-(λ + μ) t}) / (λ + μ)` (Example 5.1). -/
 theorem hasDerivAt_constUnitPGF_zero_z2 {lam mu t : ℝ} (hlam : 0 < lam) (hmu : 0 < mu) :
     HasDerivAt (fun z₂ ↦ constUnitPGF lam mu 0 z₂ t)
       (mu * (1 - Real.exp (-(lam + mu) * t)) / (lam + mu)) 0 := by
@@ -1004,7 +1004,7 @@ theorem tendsto_constUnitPGF_zero_atTop_one {lam mu z₂ : ℝ} (hlam : 0 < lam)
       field_simp
 
 /-- Large-time convergence `G_j(0, z₂, t) = G̃(0, z₂, t)^j → ξ₁(z₂)^j` as `t → +∞` for `z₂ ≤ 1`
-(including `z₂ ∈ [0, 1]` and the absorption limit `z₂ = 1` in `\label{limite-PAj}`). -/
+(including `z₂ ∈ [0, 1]` and the absorption limit `z₂ = 1` in Eq. (28)). -/
 theorem tendsto_constUnitPGF_zero_atTop {lam mu z₂ : ℝ} (hlam : 0 < lam) (hmu : 0 < mu)
     (hz₂ : z₂ ≤ 1) (j : ℕ) :
     Tendsto (fun t ↦ (constUnitPGF lam mu 0 z₂ t) ^ j) atTop (𝓝 ((charRoot1 lam mu z₂) ^ j)) :=

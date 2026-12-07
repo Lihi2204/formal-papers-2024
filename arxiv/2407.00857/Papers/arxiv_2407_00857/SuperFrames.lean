@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Najib Khachiaa, "$K-$frames for Super
-   Hilbert Spaces", arXiv:2407.00857, https://arxiv.org/abs/2407.00857v1. Original paper copyright
+   Hilbert Spaces", arXiv:2407.00857, https://arxiv.org/abs/2407.00857v2. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -63,7 +63,7 @@ direct-sum frames.
 
 ## Source correspondence
 
-From Section 2.1 of `main.tex` (`arXiv:2407.00857v1`):
+From Section 2.1 of `main.tex` (`arXiv:2407.00857v2`):
 
 * Proposition 2.1 (, lines 191–212): `projFstOp`, `projSndOp`,
   `isIdempotentElem_projFstOp`, `isSelfAdjoint_projFstOp`, `range_projFstOp`,

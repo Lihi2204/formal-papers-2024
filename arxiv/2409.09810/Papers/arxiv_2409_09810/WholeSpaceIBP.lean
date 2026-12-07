@@ -48,7 +48,7 @@ hypothesis.
 
 ## Source correspondence
 
-* `arXiv:2409.09810v2` (`final.tex`), Appendix B.1 (`\label{eq:PoisEqn}`, `\label{eq:Pf_ctr1}`,
+* `arXiv:2409.09810v3` (`final.tex`), Appendix B.1 (`\label{eq:PoisEqn}`, `\label{eq:Pf_ctr1}`,
   lines 968–988) and Appendix B.1.1 (`\label{lem:PoisGrad}`, lines 1034–1053): Stein–Poisson
   operator `L u = Δ u - ⟪∇ V, ∇ u⟫_ℝ`, whole-space integration by parts against smooth and
   non-smooth coercive Boltzmann densities, and uniqueness of bounded-gradient Stein–Poisson

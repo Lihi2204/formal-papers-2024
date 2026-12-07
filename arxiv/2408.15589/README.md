@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2408.15589v3` in Lean 4
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Marco Aymone's paper on the positivity of weighted partial sums
 $\sum_{n \le x} f(n) n^{-\sigma}$ of a Rademacher random multiplicative function in the regime
 $\sigma \to 1/2^+$ (`arXiv:2408.15589v3`, `sign_changes_III_revision.tex`). All definitions,
@@ -18,7 +20,7 @@ intermediate lemmas, and main results are formalized and verified under standard
 
 ## Scope & Overview
 
-- **Root module**: `Papers/arxiv_2408_15589.lean` (namespace `Papers.arxiv_2408_15589`).
+- **Namespace & modules**: `Papers.arxiv_2408_15589` across `Papers/arxiv_2408_15589/*.lean` (entry point: `Papers/arxiv_2408_15589/MainTheorem.lean`; no umbrella module).
 - **Scope**: Formalizes the full mathematical argument of `sign_changes_III_revision.tex`
   (`arXiv:2408.15589v3`), including the definition and infinite-product realization of Rademacher
   random multiplicative functions, Billingsley's maximal inequality, the Bonami--Halász $L^m$
@@ -33,7 +35,8 @@ intermediate lemmas, and main results are formalized and verified under standard
     so Lemmas 2.1, 2.2, 4.1, and 4.2 represent the infinite sums via ordered partial-sum limits
     (`Filter.Tendsto`). The general-weight Lemma 2.1 (`lemma_maximal_inequality`,
     `lemma_maximal_inequality_of_three_le`) takes an explicit `Summable` guard for the
-    right-hand series (discharged unconditionally for $a(n) = n^{-\sigma}$ in
+    right-hand series (discharged unconditionally for $a(n) = n^{-\sigma}$ with $\sigma > 1/2$
+    in `lemma_maximal_inequality_rpow`, `lemma_maximal_inequality_rpow_of_three_le`, and
     `lemma_maximal_inequality_rpow_of_three_le_tendsto`).
   - For Billingsley's maximal inequality (Section 2.2.1, where the paper takes
     $\beta = \alpha \ge 1$ and $m \ge 4$), `billingsleyConst_le_rpow` proves the exponential
@@ -102,13 +105,16 @@ Theorem 1.1 and Corollary 1.1 hold verbatim.
   $-\frac{1}{2}\log((\sigma - 1/2)^{-1}) + O(1)$, and the probability lower bound is stated with
   an asymptotic $(1 + o(1))$ factor in the exponent. To give exact non-asymptotic bounds that
   absorb both the deterministic drift and the $(1 + o(1))$ factor without weakening the main
-  results, the formalization uses explicit constant and exponent adjustments.
+  results, the formalization proves the exact non-asymptotic Lemma 4.2 bound directly and also
+  proves an auxiliary $\delta/2$ threshold variant for the Theorem 1.1 combination.
 - **Formalized statements**: `Papers.arxiv_2408_15589.lemma_euler_product_probability`
-  (`Papers/arxiv_2408_15589/EulerProduct.lean`) proves the non-asymptotic lower bound
-  $1 - 2\exp\bigl(-\frac{1}{2\theta}\frac{(\log x)^{2-2\theta}}{(\log\log x)^{1+2\delta}}\bigr)$
+  (`Papers/arxiv_2408_15589/EulerProduct.lean`) proves the verbatim non-asymptotic lower bound
+  $1 - \exp\bigl(-\frac{1}{2\theta}\frac{(\log x)^{2-2\theta}}{(\log\log x)^{1+2\delta}}\bigr)$
   for the event $\sum_{n=1}^\infty f(n) n^{-\sigma} \ge \exp\bigl(-2\frac{(\log x)^{1-\theta}}{(\log\log x)^{\delta}}\bigr)$,
-  and `Papers.arxiv_2408_15589.lemma_euler_product_probability_half_delta` proves the companion
-  bound with denominator $(\log\log x)^{\delta/2}$, allowing
+  while `Papers.arxiv_2408_15589.lemma_euler_product_probability_half_delta` proves the companion
+  lower bound $1 - \exp\bigl(-\frac{1}{2\theta}\frac{(\log x)^{2-2\theta}}{(\log\log x)^{1+2\delta}}\bigr)$
+  for the tighter event $\sum_{n=1}^\infty f(n) n^{-\sigma} \ge \exp\bigl(-\frac{1}{2}\frac{(\log x)^{1-\theta}}{(\log\log x)^{\delta/2}}\bigr)$
+  (via `euler_product_probability_half_delta_compl`), allowing
   `Papers.arxiv_2408_15589.theorem_principal` (Theorem 1.1) and
   `Papers.arxiv_2408_15589.corollary_principal` (Corollary 1.1) to hold with verbatim constants.
 
@@ -118,8 +124,7 @@ Theorem 1.1 and Corollary 1.1 hold verbatim.
 |:--- |:--- |:--- |
 | `Papers/arxiv_2408_15589/Defs.lean` | §1.1, §2.1 | `IsRademacherRMF`, `partialSum`, `tailSum`, `dirichletSeries`, `primeDirichletSeries`, `criticalScale`, `canonicalRademacherMeasure`, `isRademacherRMF_canonical` |
 | `Papers/arxiv_2408_15589/MaximalMoment.lean` | §2.2, §2.2.1, §2.3 | `billingsleyTheta`, `billingsleyConst`, `billingsleyConst_le_rpow`, `billingsley_maximal_inequality`, `two_point_hypercontractive`, `bonami_halasz_moment_inequality` |
-| `Papers/arxiv_2408_15589/TailHoeffding.lean` | §2.4 (Lemma 2.1), §2.5 (Lemma 2.2) | `rademacher_menshov_ae_tendsto`, `lemma_maximal_inequality`, `lemma_maximal_inequality_rpow_of_three_le_tendsto`, `prime_rpow_two_mul_tsum_le`, `primeDirichletSeries_ae_tendsto`, `lemma_hoeffding`, `lemma_hoeffding_neg`, `lemma_hoeffding_abs_tendsto` |
+| `Papers/arxiv_2408_15589/TailHoeffding.lean` | §2.4 (Lemma 2.1), §2.5 (Lemma 2.2) | `rademacher_menshov_ae_tendsto`, `lemma_maximal_inequality`, `lemma_maximal_inequality_rpow`, `lemma_maximal_inequality_rpow_of_three_le_tendsto`, `prime_rpow_two_mul_tsum_le`, `primeDirichletSeries_ae_tendsto`, `lemma_hoeffding`, `lemma_hoeffding_neg`, `lemma_hoeffding_abs_tendsto` |
 | `Papers/arxiv_2408_15589/ExplicitNumberTheory.lean` | §3 (Lemmas 3.1–3.2) | `chebyshev_theta_le`, `wirsing_squarefree_omega_bound`, `mertens_prime_reciprocal_bound`, `lemma_explicite_estimate_partial_sum`, `lemma_explicite_estimate_partial_sum_counterexample_two`, `lemma_evaluacao_da_serie` |
 | `Papers/arxiv_2408_15589/EulerProduct.lean` | §4 (Lemma 4.2) | `euler_product_ae_lower_bound`, `lemma_euler_product_probability_half_delta`, `lemma_euler_product_probability` |
 | `Papers/arxiv_2408_15589/MainTheorem.lean` | §4 (Lemma 4.1), §1.1 (Theorem 1.1, Corollary 1.1) | `billingsleyConst_unbounded`, `lemma_estimate_for_the_sup`, `theorem_principal`, `corollary_principal`, `canonical_theorem_principal_nonvacuous` |
-| `Papers/arxiv_2408_15589.lean` | Root export | Re-exports all modules above |

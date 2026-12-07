@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Timo Eckhardt, David J. Pym,
-   "Base-extension Semantics for Modal Logic", arXiv:2401.13597 (v1),
+   "Base-extension Semantics for Modal Logic", arXiv:2401.13597 (v2),
    https://arxiv.org/abs/2401.13597. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ Formalization of relational frame-correspondence conditions (`K`, `T`, `4`, `5`)
 modal logics (`K`, `KT`, `K4`, `S4`, `K5`, `S5`), Kripke validity and model transport along
 bijections, classical and modal Hilbert proof systems, minimal and classical natural deduction
 calculi, and the equivalence between classical Hilbert and classical natural deduction provability
-from Section 3 and Section 5 of `arXiv:2401.13597v1`.
+from Section 3 and Section 5 of `arXiv:2401.13597v2`.
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ from Section 3 and Section 5 of `arXiv:2401.13597v1`.
 
 ## Source correspondence
 
-Corresponds to `modalPTS.tex` (`arXiv:2401.13597v1`):
+Corresponds to `modalPTS.tex` (`arXiv:2401.13597v2`):
 
 - Section 3 (`\label{sec:Kripke}`, lines 304–395):
   - Table 1 (`\label{BRA}`, lines 304–324) and Definition 7 (lines 326–328): `TableAxiom`,

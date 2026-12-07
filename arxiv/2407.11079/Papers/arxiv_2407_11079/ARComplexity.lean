@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mingjie Shao, Wei-Kun Chen, Cheng-Yang Yu,
    Ya-Feng Liu, Wing-Kin Ma, "One-Bit MIMO Detection: From Global Maximum-Likelihood Detector to
-   Amplitude Retrieval Approach", arXiv:2407.11079 (v1), https://arxiv.org/abs/2407.11079.
+   Amplitude Retrieval Approach", arXiv:2407.11079 (v2), https://arxiv.org/abs/2407.11079.
    Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -24,7 +24,7 @@ import PaperLib.Computability.Complexity.PolynomialTime.Composition
 This module formalizes Section IV-A's complexity theorem and the Section IV-B specialization to the
 amplitude retrieval (AR) objective of Mingjie Shao, Wei-Kun Chen, Cheng-Yang Yu, Ya-Feng Liu, and
 Wing-Kin Ma, *"One-Bit MIMO Detection: From Global Maximum-Likelihood Detector to Amplitude
-Retrieval Approach"* (`arXiv:2407.11079v1`), under standard Lean axioms:
+Retrieval Approach"* (`arXiv:2407.11079v2`), under standard Lean axioms:
 
 * Discrete finite-precision AR decision language `oneBitARDecisionLanguage` together with its exact
   equivalences to the reduced AR problem, the latent-amplitude $\ell_1$ formulation, and the MILP
@@ -64,7 +64,7 @@ Retrieval Approach"* (`arXiv:2407.11079v1`), under standard Lean axioms:
 
 ## Source correspondence
 
-`arXiv:2407.11079v1` (`maindraftarxiv.tex`):
+`arXiv:2407.11079v2` (`maindraftarxiv.tex`):
 
 * Section IV-A (`\label{eq:l1_min}`, lines 917–1051): finite-precision AR decision problem,
   equivalence across

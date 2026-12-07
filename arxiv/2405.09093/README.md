@@ -1,5 +1,7 @@
 # Line graphs and Nordhaus-Gaddum-type bounds for self-loop graphs
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of the paper *"Line graphs and Nordhaus-Gaddum-type bounds for self-loop graphs"* by Saieed Akbari, Irena M. Jovanović, and Johnny Lim (`arXiv:2405.09093v1`, submitted 2024-05-15).
 
 ## Formalization Notes

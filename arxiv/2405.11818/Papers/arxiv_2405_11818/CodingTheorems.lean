@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiakun Liu, H. Vincent Poor, Iickho Song,
    Wenyi Zhang, "A Rate-Distortion Analysis for Composite Sources Under Subsource-Dependent
-   Fidelity Criteria", arXiv:2405.11818 (v1), https://arxiv.org/abs/2405.11818. Original paper
+   Fidelity Criteria", arXiv:2405.11818 (v2), https://arxiv.org/abs/2405.11818. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,13 +18,13 @@ import Mathlib.Analysis.SpecialFunctions.Log.Base
 import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 /-!
-# CTC, Label-Based, and Combined Per-Class Coding Theorems (`arXiv:2405.11818v1`)
+# CTC, Label-Based, and Combined Per-Class Coding Theorems (`arXiv:2405.11818v2`)
 
 Operational direct and converse coding theorems for classify-then-compress (CTC) codes
 (Theorem 2), label-based codes (Theorem 3), and the per-class code-combination construction
 (Section III-C) from Sections III-A, III-C, IV-B, and Appendix E of Jiakun Liu, H. Vincent Poor,
 Iickho Song, and Wenyi Zhang, *"A Rate-Distortion Analysis for Composite Sources Under
-Subsource-Dependent Fidelity Criteria"* (`arXiv:2405.11818v1`).
+Subsource-Dependent Fidelity Criteria"* (`arXiv:2405.11818v2`).
 
 ## Main declarations
 

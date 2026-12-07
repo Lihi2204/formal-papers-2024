@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Neelkamal Bhuyan, Debankur Mukherjee, Adam
-   Wierman, "Optimal Decentralized Smoothed Online Convex Optimization", arXiv:2411.08355 (v1),
+   Wierman, "Optimal Decentralized Smoothed Online Convex Optimization", arXiv:2411.08355 (v2),
    https://arxiv.org/abs/2411.08355. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,14 +19,16 @@ import Mathlib.Analysis.SpecificLimits.Basic
 # Uniform-in-Horizon MPC Perturbation Decay and Suboptimality of LPC (Corollary 3.7)
 
 This module formalizes the discrete maximum principle and uniform-in-horizon perturbation-decay
-bound for full-component Model Predictive Control `MPC(k)`, together with Corollary 3.7 of
-`[lin2022decentralized]` as cited in Section `\ref{sec:lpc_comparison}` of:
+bound for full-component Model Predictive Control `MPC(k)`, and Corollary 3.7 of Lin et al.
+(2022) as cited in Section 4 of:
 
 * Neelkamal Bhuyan, Debankur Mukherjee, and Adam Wierman, *Optimal Decentralized Smoothed Online
-  Convex Optimization*, arXiv:2411.08355v1.
+  Convex Optimization*, arXiv:2411.08355v2.
 
 ## Main declarations
 
+* `norm_mpcWindow_min_sub_opt_step`, `sq_contraction_add_le`: single-step discrete maximum
+  principle bound for `mpcWindowObj` minimizers and quadratic contraction inequality.
 * `mpcCrCoeff`, `mpcCrCoeff_def`, `mpcCrCoeff_nonneg`, `mpcCrCoeff_pos`: prefactor in the
   uniform-in-`T` `MPC(k)` competitive-ratio upper bound.
 * `mpc_uniform_cr_le`: uniform-in-`T` competitive-ratio upper bound
@@ -40,14 +42,19 @@ bound for full-component Model Predictive Control `MPC(k)`, together with Coroll
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2411.08355v1`):
+From `main.tex` (`arXiv:2411.08355v2`):
 
-* Section `\ref{sec:lpc_comparison}` (`main.tex:300, 308-310`, Corollary `\ref{corr:lpc_sub_opt}`):
+* Section 4 (`main.tex:300, 308-310`, Corollary 4.1):
   `mpc_uniform_cr_le`, `corr_lpc_sub_opt`.
 
 ## Formalization Notes
 
-None.
+* `corr_lpc_sub_opt` formalizes the literal fixed-graph asymptotic comparison quoted in
+  Corollary 4.1 (`main.tex:308-310`, stationary graph `G` fixed), choosing
+  `R₀` large enough so `r ≥ N` collapses `LPC(k, r)` to `MPC(k)` via
+  `isLpcSeq_iff_isMpcSeq_of_le`. Genuine `N`-independent exponential spatial decay in `r` for the
+  strict sub-diameter regime `r < diam(G)` is proved separately in
+  `Papers.arxiv_2411_08355.LpcSpatialDecay`.
 -/
 
 public section
@@ -241,7 +248,9 @@ private lemma discrete_max_principle {m : ℕ} (hm : 1 ≤ m) {μ dPrev s : ℝ}
   have hB1 : B 1 = u 1 + v 1 := rfl
   linarith
 
-private lemma norm_sub_opt_step_of_mpc {T N d rDim : ℕ} {E : Type*} [Fintype E]
+/-- Single-step discrete maximum principle bound for the initial step of an `MPC(k)` window
+minimizer `yStar` relative to the offline optimum `xOpt`. -/
+theorem norm_mpcWindow_min_sub_opt_step {T N d rDim : ℕ} {E : Type*} [Fintype E]
     {f : Fin T → Fin N → EuclideanSpace ℝ (Fin d) → ℝ} {μ Lf β : ℝ}
     (hμ : 0 < μ) (hf_sc : ∀ t i, StrongConvexOn Set.univ μ (f t i))
     (hf_sm : ∀ t i, TauCeti.HasLipschitzGrad Lf (f t i) (gradient (f t i))) (hβ : 0 ≤ β)
@@ -251,12 +260,11 @@ private lemma norm_sub_opt_step_of_mpc {T N d rDim : ℕ} {E : Type*} [Fintype E
     (hxOpt : IsMinOn (totalCost f (fun _ ↦ A) (fun _ ↦ src) (fun _ ↦ tgt) β x0) Set.univ xOpt)
     {k : ℕ} (hk : 1 ≤ k) (t : Fin T)
     {yStar : Fin (min k (T - t.val)) → Fin N → EuclideanSpace ℝ (Fin d)}
-    (hyMin : IsMinOn (mpcWindowObj f A src tgt β t k (prevAction x x0 t)) Set.univ yStar)
-    (hxt : x t = yStar ⟨0, lt_min hk (Nat.sub_pos_of_lt t.isLt)⟩) :
+    (hyMin : IsMinOn (mpcWindowObj f A src tgt β t k (prevAction x x0 t)) Set.univ yStar) :
     let s : ℝ := if htk : t.val + k < T then
       ‖WithLp.toLp 2 (xOpt ⟨t.val + k, htk⟩) - WithLp.toLp 2 (xOpt ⟨t.val + k - 1, by omega⟩)‖
       else 0
-    ‖WithLp.toLp 2 (x t) - WithLp.toLp 2 (xOpt t)‖ ≤
+    ‖WithLp.toLp 2 (yStar ⟨0, lt_min hk (Nat.sub_pos_of_lt t.isLt)⟩) - WithLp.toLp 2 (xOpt t)‖ ≤
       (1 / (1 + μ)) * ‖WithLp.toLp 2 (prevAction x x0 t) -
           WithLp.toLp 2 (prevAction xOpt x0 t)‖ +
         (1 + robdQ μ) * (robdQ μ) ^ k * s := by
@@ -464,11 +472,12 @@ private lemma norm_sub_opt_step_of_mpc {T N d rDim : ℕ} {E : Type*} [Fintype E
     · simp only [s, htk, ↓reduceDIte]; exact norm_nonneg _
     · simp [s, htk]
   have hdmp := discrete_max_principle hm hμ (norm_nonneg _) hs_nn dSeq hd0 hint hbdr
-  have hd1_eq : dSeq 1 = ‖WithLp.toLp 2 (x t) - WithLp.toLp 2 (xOpt t)‖ := by
+  have hd1_eq :
+      dSeq 1 = ‖WithLp.toLp 2 (yStar ⟨0, lt_min hk (Nat.sub_pos_of_lt t.isLt)⟩) -
+        WithLp.toLp 2 (xOpt t)‖ := by
     dsimp only [dSeq, δ]
     simp only [one_ne_zero, ↓reduceIte, Nat.sub_self, show 0 < m from by omega, ↓reduceDIte,
       add_zero]
-    rw [hxt]
   rw [hd1_eq] at hdmp
   by_cases htk : t.val + k < T
   · have hm_eq : m = k := min_eq_left (by omega)
@@ -476,7 +485,31 @@ private lemma norm_sub_opt_step_of_mpc {T N d rDim : ℕ} {E : Type*} [Fintype E
   · have hs0 : s = 0 := by simp [s, htk]
     simpa only [hs0, mul_zero] using hdmp
 
-private lemma sq_contraction_add_le {γ a b : ℝ} (hγ0 : 0 ≤ γ) (hγ1 : γ < 1) :
+private lemma norm_sub_opt_step_of_mpc {T N d rDim : ℕ} {E : Type*} [Fintype E]
+    {f : Fin T → Fin N → EuclideanSpace ℝ (Fin d) → ℝ} {μ Lf β : ℝ}
+    (hμ : 0 < μ) (hf_sc : ∀ t i, StrongConvexOn Set.univ μ (f t i))
+    (hf_sm : ∀ t i, TauCeti.HasLipschitzGrad Lf (f t i) (gradient (f t i))) (hβ : 0 ≤ β)
+    (A : E → Matrix (Fin rDim) (Fin d) ℝ) (src tgt : E → Fin N)
+    (x0 : Fin N → EuclideanSpace ℝ (Fin d))
+    {xOpt x : Fin T → Fin N → EuclideanSpace ℝ (Fin d)}
+    (hxOpt : IsMinOn (totalCost f (fun _ ↦ A) (fun _ ↦ src) (fun _ ↦ tgt) β x0) Set.univ xOpt)
+    {k : ℕ} (hk : 1 ≤ k) (t : Fin T)
+    {yStar : Fin (min k (T - t.val)) → Fin N → EuclideanSpace ℝ (Fin d)}
+    (hyMin : IsMinOn (mpcWindowObj f A src tgt β t k (prevAction x x0 t)) Set.univ yStar)
+    (hxt : x t = yStar ⟨0, lt_min hk (Nat.sub_pos_of_lt t.isLt)⟩) :
+    let s : ℝ := if htk : t.val + k < T then
+      ‖WithLp.toLp 2 (xOpt ⟨t.val + k, htk⟩) - WithLp.toLp 2 (xOpt ⟨t.val + k - 1, by omega⟩)‖
+      else 0
+    ‖WithLp.toLp 2 (x t) - WithLp.toLp 2 (xOpt t)‖ ≤
+      (1 / (1 + μ)) * ‖WithLp.toLp 2 (prevAction x x0 t) -
+          WithLp.toLp 2 (prevAction xOpt x0 t)‖ +
+        (1 + robdQ μ) * (robdQ μ) ^ k * s := by
+  rw [hxt]
+  exact norm_mpcWindow_min_sub_opt_step hμ hf_sc hf_sm hβ A src tgt x0 hxOpt hk t hyMin
+
+/-- Cauchy-Schwarz / Young-type quadratic inequality preserving contraction under additive error:
+`(γ * a + b) ^ 2 ≤ γ * a ^ 2 + b ^ 2 / (1 - γ)` for `0 ≤ γ < 1`. -/
+theorem sq_contraction_add_le {γ a b : ℝ} (hγ0 : 0 ≤ γ) (hγ1 : γ < 1) :
     (γ * a + b) ^ 2 ≤ γ * a ^ 2 + b ^ 2 / (1 - γ) := by
   have h1γ : 0 < 1 - γ := sub_pos.2 hγ1
   have hdiff : γ * a ^ 2 + b ^ 2 / (1 - γ) - (γ * a + b) ^ 2 =
@@ -683,7 +716,7 @@ theorem mpc_uniform_cr_le {T N d rDim : ℕ} [NeZero N] {E : Type*} [Fintype E]
   rw [← hopt_eq] at hfin
   linarith
 
-/-- Corollary 3.7 from `\cite{lin2022decentralized}`: on any connected graph `G` with
+/-- Corollary 3.7 from Lin et al. (2022) (cited as Corollary 4.1): on any connected graph `G` with
 `2 ≤ G.maxDegree` (`Δ = G.maxDegree`), full-rank dissimilarity matrices `IsDissimilarityMatrix m l`,
 and `μ`-strongly convex `Lf`-smooth hitting costs (`0 < μ ≤ Lf`, `0 ≤ β`), there exist uniform
 thresholds `K₀, R₀ ≥ 1` (independent of `alg`, horizon `T`, `f`, and `x`) such that for every

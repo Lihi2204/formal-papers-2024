@@ -12,7 +12,6 @@ module
 
 public import PaperLib.Optimization.FirstOrder.Smoothness
 public import PaperLib.Optimization.FirstOrder.SilverStepsize
-public import PaperLib.Probability.StochasticApproximation.StepSize
 public import Papers.arxiv_2411_11747.Adam
 public import Papers.arxiv_2411_11747.GaussianDifferentiation
 public import Papers.arxiv_2411_11747.GaussianMoments
@@ -20,14 +19,15 @@ public import Papers.arxiv_2411_11747.SmoothingProperties
 public import Papers.arxiv_2411_11747.StochasticGradientDescent
 
 import PaperLib.Probability.StochasticApproximation.RobbinsSiegmund
+import PaperLib.Probability.StochasticApproximation.StepSize
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Analysis.SpecificLimits.Basic
 
 /-!
 # Convergence Analysis of Anisotropic Gaussian Smoothing Adam (AGS-Adam)
 
-Non-asymptotic finite-horizon convergence rate (Theorem C.1), almost-sure `o(1 / ∑ η_t)` rate
-(Theorem C.2), Lemma 21 trajectory limit criterion, almost-sure and `L^2` stationary-point
+Non-asymptotic finite-horizon convergence rate (Theorem D.2), almost-sure `o(1 / ∑ η_t)` rate
+(Theorem D.3), Lemma 21 trajectory limit criterion, almost-sure and `L^2` stationary-point
 convergence (Theorem 5.1), `gradSq`-bound direct formulations, and a non-quadratic 2D
 intended-domain non-vacuity witness for Anisotropic Gaussian Smoothing Adam (AGS-Adam).
 
@@ -54,16 +54,17 @@ intended-domain non-vacuity witness for Anisotropic Gaussian Smoothing Adam (AGS
 
 From `main.tex` (`arXiv:2411.11747v1`), Section 5 and Appendix D:
 
-* `\label{thm:adam_theorem4}`: `agsadam_weighted_sum_le`, `agsadam_rate`.
-* `\label{thm:adam_theorem9}`: `agsadam_almost_sure_rate`, `agsadam_almost_sure_rate_of_gradSq_le`.
-* `\label{thm:agsadam}`: `tendsto_zero_of_summable_mul_sq_of_abs_sub_le`, `agsadam_convergence`,
-  `agsadam_convergence_of_gradSq_le`, `agsadam_convergence_of_norm_sub_le`,
-  `agsadam_convergence_of_finAvg_smooth`, `agsadam_witness`.
+* Theorem D.2 (`main.tex:1854`): `agsadam_weighted_sum_le`, `agsadam_rate`.
+* Theorem D.3 (`main.tex:2152`): `agsadam_almost_sure_rate`,
+  `agsadam_almost_sure_rate_of_gradSq_le`.
+* Theorem 5.1 (`main.tex:574`): `tendsto_zero_of_summable_mul_sq_of_abs_sub_le`,
+  `agsadam_convergence`, `agsadam_convergence_of_gradSq_le`,
+  `agsadam_convergence_of_norm_sub_le`, `agsadam_convergence_of_finAvg_smooth`, `agsadam_witness`.
 
 ## Formalization Notes
 
-* In `\label{thm:adam_theorem4}`, `C_1` is printed with `- ∑_{t=1}^T B(Σ_t, Σ_{t-1})` instead of
-  `+ ∑_{t=1}^T B(Σ_t, Σ_{t-1})` (refuted by `agsadam_c1_sign_counterexample` in
+* In Theorem D.2 (`main.tex:1854-1877`), `C_1` is printed with `- ∑_{t=1}^T B(Σ_t, Σ_{t-1})` instead
+  of `+ ∑_{t=1}^T B(Σ_t, Σ_{t-1})` (refuted by `agsadam_c1_sign_counterexample` in
   `ErrataCounterexamples.lean`), and `C_3` replaces the `M * M_tilde * β / √eps` term from the
   proof with `M^2 * L * M_tilde / eps` (and writes `C_0^2 / C_0^2` in place of `C̃_0^2 / C_0^2`).
   Here `C_1` carries `+ ∑ B` and `C_3` carries `2 * M^2 * L + M * √eps * M_tilde` in the

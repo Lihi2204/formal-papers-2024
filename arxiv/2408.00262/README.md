@@ -1,11 +1,13 @@
-# Semantical Analysis of Intuitionistic Modal Logics between CK and IK (`arXiv:2408.00262v1`)
+# Semantical Analysis of Intuitionistic Modal Logics between CK and IK (`arXiv:2408.00262v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Jim de Groot, Ian Shillito, and Ranald Clouston, *Semantical Analysis of
-Intuitionistic Modal Logics between CK and IK* (`arXiv:2408.00262v1`).
+Intuitionistic Modal Logics between CK and IK* (`arXiv:2408.00262v3`).
 
 ## Formalization Notes
 
-**Paper**: Jim de Groot, Ian Shillito, Ranald Clouston, *Semantical Analysis of Intuitionistic Modal Logics between CK and IK*, `arXiv:2408.00262v1` (`LICS2025-revision.tex`).
+**Paper**: Jim de Groot, Ian Shillito, Ranald Clouston, *Semantical Analysis of Intuitionistic Modal Logics between CK and IK*, `arXiv:2408.00262v3` (`LICS2025-revision.tex`).
 
 None.
 
@@ -14,7 +16,7 @@ None.
 - **Title**: *Semantical Analysis of Intuitionistic Modal Logics between CK and IK*
 - **Author(s)**: Jim de Groot, Ian Shillito, Ranald Clouston
 - **Copyright**: Copyright © 2025 Jim de Groot, Ian Shillito, Ranald Clouston (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2408.00262 (`arXiv:2408.00262v1`); arXiv cs.LO (2025)
+- **Source**: https://arxiv.org/abs/2408.00262 (`arXiv:2408.00262v3`); arXiv cs.LO (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -22,7 +24,7 @@ None.
 ## Scope
 
 All definitions, lemmas, propositions, theorems, corollaries, finite countermodel constructions,
-and open-question predicates of `arXiv:2408.00262v1` (`LICS2025-revision.tex`) are formalized
+and open-question predicates of `arXiv:2408.00262v3` (`LICS2025-revision.tex`) are formalized
 inside `namespace Papers.arxiv_2408_00262` under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`), with no additional axioms or conditional conjecture hypotheses
 assumed on any proved theorem.

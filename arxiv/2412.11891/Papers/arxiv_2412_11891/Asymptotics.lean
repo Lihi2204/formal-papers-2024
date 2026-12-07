@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dongxiao Zhao, Hussein Aluie, "Calculating
-   Spectra by Sequential High-Pass Filtering", arXiv:2412.11891 (v1),
-   https://arxiv.org/abs/2412.11891v1. Original paper copyright (c) 2024 the author(s), licensed
+   Spectra by Sequential High-Pass Filtering", arXiv:2412.11891 (v2),
+   https://arxiv.org/abs/2412.11891v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -29,7 +29,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 # Asymptotic Scaling of the High-Pass Filtering Spectrum
 
 Formalization of Section 3.3 eqs. (19)–(20) and Appendix A eqs. (26)–(28) of Zhao and Aluie
-(arXiv:2412.11891v1): high-pass transfer
+(arXiv:2412.11891v2): high-pass transfer
 function $|1 - \widehat{G}(s)|^2$, continuous spectral representation
 $\frac{d}{dk_\ell}\mathcal{E}'(k_\ell) = -\overline{E}'(k_\ell)$, periodic torus Fourier
 multiplier $(1 - \widehat{G}(2\pi m / k_\ell))\,\hat{u}(m)$, wavenumber split

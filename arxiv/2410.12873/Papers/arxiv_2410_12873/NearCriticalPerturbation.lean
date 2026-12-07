@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eugene Kogan, "The exact travelling wave
-   solutions of a KPP equation", arXiv:2410.12873 (v1), https://arxiv.org/abs/2410.12873, DOI:
+   solutions of a KPP equation", arXiv:2410.12873 (v8), https://arxiv.org/abs/2410.12873, DOI:
    https://doi.org/10.3390/sym1010000. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,40 +29,54 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Near-Critical-Speed Perturbation Expansion (`n = 1`)
 
-Formalizes Appendix D (`\label{2}`, `\ref{p6}`–`\ref{p8}`) of Eugene Kogan, "The exact travelling
-wave solutions of a KPP equation" (`arXiv:2410.12873v1`):
+Formalizes Appendix D (Eqs. (71)–(76)) of Eugene Kogan, "The exact travelling
+wave solutions of a KPP equation" (`arXiv:2410.12873v8`):
 
 * The exact `O(δc)` linearization of `p p_u + (c₀ + δc) p = u (u - 1) (u + a)` around
-  `p₀(u) = (1 / √2) u (u - 1)` (`\ref{p6}`), together with a counterexample exhibiting the
-  missing factors of `√2` in `\ref{pp6}`.
-* Exact solution of `\ref{pp6}` on `(0, 1)` via the integrating factor
-  `Q(u) = log ((1 - u)^{c₀ + 1} / u^{c₀ - 1})` (`\ref{q}`, `\ref{p77}`, `\ref{p8}`).
-* Boundary asymptotics of `p₁(u)` as `u → 1⁻` (for `c₀ > 0`) and as `u → 0⁺` in both regimes
-  `c₀ > 2` and `0 < c₀ < 2`.
+  `p₀(u) = (1 / √2) u (u - 1)` (`Eq. (71)`), together with a counterexample exhibiting the
+  missing factors of `√2` in `Eq. (72)`.
+* Exact integrating-factor solution and boundary asymptotics both for the unamended `Eq. (72)`
+  (`nearCriticalSol`, threshold `c₀ = 2`) and for the repaired `O(δc)` ODE
+  `u (u - 1) p₁' + (2 u - 1 + √2 c₀) p₁ + √2 u (u - 1) = 0` (`nearCriticalSolCorr`, shifted
+  threshold `√2 c₀ = 2`, i.e., `c₀ = √2`, corresponding to `a = 1 / 2`).
+* Direct `O(δc^2)` Abel residual verification (`nearCriticalSolCorr_abel_residual`) connecting
+  `nearCriticalSolCorr` back to `nearCritical_linearization_identity`.
 
 ## Main declarations
 
 * `Papers.arxiv_2410_12873.nearCritical_linearization_identity`: exact `O(δc)` expansion around
   `p₀(u) = (1 / √2) u (u - 1)`.
 * `Papers.arxiv_2410_12873.nearCritical_paper_ode_counterexample`: counterexample to the paper's
-  omission of `√2` in `\ref{pp6}`.
+  omission of `√2` in `Eq. (72)`.
 * `Papers.arxiv_2410_12873.nearCriticalIntegrand`,
-  `Papers.arxiv_2410_12873.nearCriticalGeneral`, `Papers.arxiv_2410_12873.nearCriticalSol`:
-  integrating-factor weight and solutions `\ref{p77}`, `\ref{p8}`.
-* `Papers.arxiv_2410_12873.hasDerivAt_nearCriticalSol`: verification that `nearCriticalSol` solves
-  `\ref{pp6}` on `(0, 1)`.
+  `Papers.arxiv_2410_12873.nearCriticalGeneral`, `Papers.arxiv_2410_12873.nearCriticalSol`,
+  `Papers.arxiv_2410_12873.nearCriticalGeneralCorr`,
+  `Papers.arxiv_2410_12873.nearCriticalSolCorr`: integrating-factor weight and solutions for
+  unamended `Eq. (72)` and the repaired `√2`-corrected `O(δc)` ODE.
+* `Papers.arxiv_2410_12873.hasDerivAt_nearCriticalSol`,
+  `Papers.arxiv_2410_12873.hasDerivAt_nearCriticalSolCorr`,
+  `Papers.arxiv_2410_12873.nearCriticalSolCorr_abel_residual`: ODE and `O(δc^2)` Abel-residual
+  verifications on `(0, 1)`.
 * `Papers.arxiv_2410_12873.tendsto_nearCriticalSol_div_one_sub`,
   `Papers.arxiv_2410_12873.tendsto_nearCriticalSol_div_self_of_two_lt`,
-  `Papers.arxiv_2410_12873.tendsto_nearCriticalSol_div_rpow_of_lt_two`: boundary asymptotics at
-  `u → 1⁻` and `u → 0⁺`.
+  `Papers.arxiv_2410_12873.tendsto_nearCriticalSol_div_rpow_of_lt_two`,
+  `Papers.arxiv_2410_12873.tendsto_nearCriticalSolCorr_div_one_sub`,
+  `Papers.arxiv_2410_12873.tendsto_nearCriticalSolCorr_div_self_of_sqrt_two_lt`,
+  `Papers.arxiv_2410_12873.tendsto_nearCriticalSolCorr_div_rpow_of_lt_sqrt_two`: boundary
+  asymptotics at `u → 1⁻` and `u → 0⁺` for both the unamended (`c₀ = 2`) and repaired
+  (`√2 c₀ = 2`) thresholds.
 
 ## Source correspondence
 
-* Appendix D (`\label{2}`, `\ref{p6}`–`\ref{p8}`, lines 590–640):
+* Appendix D (Eqs. (71)–(76), lines 590–640):
   `nearCritical_linearization_identity`, `nearCritical_paper_ode_counterexample`,
   `nearCriticalIntegrand`, `nearCriticalGeneral`, `nearCriticalSol`, `hasDerivAt_nearCriticalSol`,
   `tendsto_nearCriticalSol_div_one_sub`, `tendsto_nearCriticalSol_div_self_of_two_lt`,
-  `tendsto_nearCriticalSol_div_rpow_of_lt_two`.
+  `tendsto_nearCriticalSol_div_rpow_of_lt_two`, `nearCriticalGeneralCorr`,
+  `nearCriticalSolCorr`, `hasDerivAt_nearCriticalSolCorr`, `nearCriticalSolCorr_abel_residual`,
+  `tendsto_nearCriticalSolCorr_div_one_sub`,
+  `tendsto_nearCriticalSolCorr_div_self_of_sqrt_two_lt`,
+  `tendsto_nearCriticalSolCorr_div_rpow_of_lt_sqrt_two`.
 -/
 
 open Filter MeasureTheory Set
@@ -73,7 +87,7 @@ namespace Papers.arxiv_2410_12873
 public section
 
 /-- Exact `O(δc)` linearization identity for `n = 1` around `p₀(u) = (1 / √2) u (u - 1)`
-(`\ref{p6}`): substituting `p(u) = p₀(u) + (δc / √2) p₁(u)` into
+(`Eq. (71)`): substituting `p(u) = p₀(u) + (δc / √2) p₁(u)` into
 `p(u) p'(u) + (c₀ + δc) p(u) - u (u - 1) (u + a)` produces the exact linear operator
 `(δc / 2) * (u (u - 1) p₁'(u) + (2 u - 1 + √2 c₀) p₁(u) + √2 u (u - 1))`. -/
 theorem nearCritical_linearization_identity (a c₀ δc u p₁_val p₁_deriv : ℝ) :
@@ -136,7 +150,7 @@ theorem nearCritical_linearization_identity (a c₀ δc u p₁_val p₁_deriv : 
   rw [hL, hR]
   ring
 
-/-- Counterexample showing that `\ref{pp6}` (`u (u - 1) p₁' + (2 u - 1 + c₀) p₁ + u (u - 1) = 0`)
+/-- Counterexample showing that `Eq. (72)` (`u (u - 1) p₁' + (2 u - 1 + c₀) p₁ + u (u - 1) = 0`)
 differs by a factor of `√2` from the exact `O(δc)` coefficient
 `u (u - 1) p₁' + (2 u - 1 + √2 c₀) p₁ + √2 u (u - 1) = 0` when `a = 1`, `c₀ = 1 / √2 + √2`,
 `u = 1 / 2`, `p₁(1/2) = 1`, `p₁'(1/2) = 0`. -/
@@ -175,8 +189,8 @@ theorem nearCritical_paper_ode_counterexample :
   rw [hL, hR] at hmul
   nlinarith [hs2]
 
-/-- Integrating factor weight `(1 - v)^{c₀ + 1} / v^{c₀ - 1}` appearing in `\ref{p77}` and
-`\ref{p8}`. -/
+/-- Integrating factor weight `(1 - v)^{c₀ + 1} / v^{c₀ - 1}` appearing in the paper's
+unamended `Eq. (75)` and `Eq. (76)` (with parameter `c₀` in place of `√2 c₀`). -/
 noncomputable def nearCriticalIntegrand (c₀ v : ℝ) : ℝ :=
   (1 - v) ^ (c₀ + 1) / v ^ (c₀ - 1)
 
@@ -186,8 +200,9 @@ theorem nearCriticalIntegrand_apply (c₀ v : ℝ) :
   unfold nearCriticalIntegrand
   rfl
 
-/-- General solution `\ref{p77}` of `\ref{pp6}` on `(0, 1)` with integration constant `C` and
-reference point `1 / 2`. -/
+/-- General solution `Eq. (75)` of the unamended `Eq. (72)` on `(0, 1)` with integration
+constant `C` and reference point `1 / 2` (see `nearCriticalGeneralCorr` for the `√2`-corrected
+`O(δc)` ODE). -/
 noncomputable def nearCriticalGeneral (c₀ C u : ℝ) : ℝ :=
   (u ^ (c₀ - 1) / (1 - u) ^ (c₀ + 1)) * (C - ∫ v in (1 / 2 : ℝ)..u, nearCriticalIntegrand c₀ v)
 
@@ -199,8 +214,10 @@ theorem nearCriticalGeneral_apply (c₀ C u : ℝ) :
   unfold nearCriticalGeneral
   rfl
 
-/-- Particular boundary-value solution `\ref{p8}` of `\ref{pp6}` on `(0, 1)` satisfying
-`p₁(1) = 0`: `p₁(u) = (u^{c₀ - 1} / (1 - u)^{c₀ + 1}) ∫_u^1 ((1 - v)^{c₀ + 1} / v^{c₀ - 1}) dv`. -/
+/-- Particular boundary-value solution `Eq. (76)` of the unamended `Eq. (72)` on `(0, 1)`
+satisfying `p₁(1) = 0`:
+`p₁(u) = (u^{c₀ - 1} / (1 - u)^{c₀ + 1}) ∫_u^1 ((1 - v)^{c₀ + 1} / v^{c₀ - 1}) dv`
+(see `nearCriticalSolCorr` for the `√2`-corrected `O(δc)` solution). -/
 noncomputable def nearCriticalSol (c₀ u : ℝ) : ℝ :=
   (u ^ (c₀ - 1) / (1 - u) ^ (c₀ + 1)) * ∫ v in u..1, nearCriticalIntegrand c₀ v
 
@@ -289,7 +306,8 @@ private lemma hasDerivAt_nearCritical_tail {c₀ u : ℝ} (hc₀ : 0 < c₀) (hu
     (hint_x1.mono_set hxb) (hint_x1.mono_set hb1_sub)).symm
 
 /-- For every `c₀ > 0` and `u ∈ (0, 1)`, `nearCriticalSol c₀` is differentiable at `u` and
-satisfies `\ref{pp6}`: `u (u - 1) p₁'(u) + (2 u - 1 + c₀) p₁(u) + u (u - 1) = 0`. -/
+satisfies the unamended `Eq. (72)`: `u (u - 1) p₁'(u) + (2 u - 1 + c₀) p₁(u) + u (u - 1) = 0`
+(see `hasDerivAt_nearCriticalSolCorr` for the `√2`-corrected `O(δc)` ODE). -/
 theorem hasDerivAt_nearCriticalSol {c₀ : ℝ} (hc₀ : 0 < c₀) {u : ℝ} (hu0 : 0 < u) (hu1 : u < 1) :
     DifferentiableAt ℝ (nearCriticalSol c₀) u ∧
       u * (u - 1) * deriv (nearCriticalSol c₀) u +
@@ -316,8 +334,9 @@ theorem hasDerivAt_nearCriticalSol {c₀ : ℝ} (hc₀ : 0 < c₀) {u : ℝ} (hu
   field_simp [hp1, hp2, ne_of_gt h1u]
   ring
 
-/-- Boundary asymptotic at `u → 1⁻` (`\ref{p8}`, line 632): for `c₀ > 0`,
-`p₁(u) / (1 - u) → 1 / (c₀ + 2)` as `u → 1⁻` (so `p₁(u) ∼ -(1 / (c₀ + 2)) (u - 1)`). -/
+/-- Boundary asymptotic at `u → 1⁻` for the unamended `Eq. (76)` (line 632): for `c₀ > 0`,
+`p₁(u) / (1 - u) → 1 / (c₀ + 2)` as `u → 1⁻` (see `tendsto_nearCriticalSolCorr_div_one_sub`
+for the `√2`-corrected limit `√2 / (√2 c₀ + 2)`). -/
 theorem tendsto_nearCriticalSol_div_one_sub {c₀ : ℝ} (hc₀ : 0 < c₀) :
     Tendsto (fun u ↦ nearCriticalSol c₀ u / (1 - u)) (𝓝[<] 1) (𝓝 (1 / (c₀ + 2))) := by
   have hc2 : 0 < c₀ + 2 := by linarith
@@ -419,8 +438,9 @@ theorem tendsto_nearCriticalSol_div_one_sub {c₀ : ℝ} (hc₀ : 0 < c₀) :
   have hp : (1 - u) ^ (c₀ + 1) ≠ 0 := ne_of_gt (Real.rpow_pos_of_pos h1u _)
   field_simp [hp, ne_of_gt h1u]
 
-/-- Boundary asymptotic at `u → 0⁺` for `c₀ > 2` (`\ref{p8}`, lines 632–634):
-`p₁(u) / u → 1 / (c₀ - 2)` as `u → 0⁺` (linear behavior `p₁(u) ∼ u / (c₀ - 2)`). -/
+/-- Boundary asymptotic at `u → 0⁺` for the unamended `Eq. (76)` (lines 632–634) when `c₀ > 2`:
+`p₁(u) / u → 1 / (c₀ - 2)` as `u → 0⁺` (see
+`tendsto_nearCriticalSolCorr_div_self_of_sqrt_two_lt` for the shifted threshold `√2 c₀ > 2`). -/
 theorem tendsto_nearCriticalSol_div_self_of_two_lt {c₀ : ℝ} (hc₀ : 2 < c₀) :
     Tendsto (fun u ↦ nearCriticalSol c₀ u / u) (𝓝[>] 0) (𝓝 (1 / (c₀ - 2))) := by
   have hc0_pos : 0 < c₀ := by linarith
@@ -618,9 +638,10 @@ theorem tendsto_nearCriticalSol_div_self_of_two_lt {c₀ : ℝ} (hc₀ : 2 < c�
       ((1 - u) ^ (c₀ + 1))⁻¹ * u ^ (c₀ - 2) * (C_tail - δ ^ (2 - c₀) / (c₀ - 2)))
     (1 / (c₀ - 2))]
 
-/-- Boundary asymptotic at `u → 0⁺` for `0 < c₀ < 2` (`\ref{p8}`, line 635):
-when `0 < c₀ < 2`, the integral `I(c₀) = ∫_0^1 (1 - v)^{c₀ + 1} / v^{c₀ - 1} dv` is finite and
-strictly positive, and `p₁(u) / u^{c₀ - 1} → I(c₀)` as `u → 0⁺` (`p₁(u) ∼ I(c₀) u^{c₀ - 1}`). -/
+/-- Boundary asymptotic at `u → 0⁺` for the unamended `Eq. (76)` (line 635) when `0 < c₀ < 2`:
+the integral `I(c₀) = ∫_0^1 (1 - v)^{c₀ + 1} / v^{c₀ - 1} dv` is finite and strictly positive,
+and `p₁(u) / u^{c₀ - 1} → I(c₀)` as `u → 0⁺` (see
+`tendsto_nearCriticalSolCorr_div_rpow_of_lt_sqrt_two` for the shifted threshold `√2 c₀ < 2`). -/
 theorem tendsto_nearCriticalSol_div_rpow_of_lt_two {c₀ : ℝ} (hc₀0 : 0 < c₀) (hc₀2 : c₀ < 2) :
     ∃ I > 0, Tendsto (fun u ↦ nearCriticalSol c₀ u / u ^ (c₀ - 1)) (𝓝[>] 0) (𝓝 I) := by
   have h1c : -1 < 1 - c₀ := by linarith
@@ -723,6 +744,147 @@ theorem tendsto_nearCriticalSol_div_rpow_of_lt_two {c₀ : ℝ} (hc₀0 : 0 < c�
   rw [nearCriticalSol_apply]
   have hp : u ^ (c₀ - 1) ≠ 0 := ne_of_gt (Real.rpow_pos_of_pos hu.1 _)
   field_simp [hp]
+
+/-! ### Repaired `O(δc)` solution and shifted `√2 c₀ = 2` threshold -/
+
+/-- General solution on `(0, 1)` of the repaired `O(δc)` ODE
+`u (u - 1) p₁' + (2 u - 1 + √2 c₀) p₁ + √2 u (u - 1) = 0` (restoring the `√2` factors omitted
+in `Eq. (72)`): `√2 * nearCriticalGeneral (√2 * c₀) (C / √2) u`. -/
+noncomputable def nearCriticalGeneralCorr (c₀ C u : ℝ) : ℝ :=
+  Real.sqrt 2 * nearCriticalGeneral (Real.sqrt 2 * c₀) (C / Real.sqrt 2) u
+
+@[simp]
+theorem nearCriticalGeneralCorr_apply (c₀ C u : ℝ) :
+    nearCriticalGeneralCorr c₀ C u =
+      Real.sqrt 2 * nearCriticalGeneral (Real.sqrt 2 * c₀) (C / Real.sqrt 2) u := by
+  unfold nearCriticalGeneralCorr
+  rfl
+
+/-- Particular boundary-value solution on `(0, 1)` satisfying `p₁(1) = 0` for the repaired
+`O(δc)` ODE `u (u - 1) p₁' + (2 u - 1 + √2 c₀) p₁ + √2 u (u - 1) = 0`:
+`nearCriticalSolCorr c₀ u = √2 * nearCriticalSol (√2 * c₀) u`. -/
+noncomputable def nearCriticalSolCorr (c₀ u : ℝ) : ℝ :=
+  Real.sqrt 2 * nearCriticalSol (Real.sqrt 2 * c₀) u
+
+@[simp]
+theorem nearCriticalSolCorr_apply (c₀ u : ℝ) :
+    nearCriticalSolCorr c₀ u = Real.sqrt 2 * nearCriticalSol (Real.sqrt 2 * c₀) u := by
+  unfold nearCriticalSolCorr
+  rfl
+
+/-- For every `c₀ > 0` and `u ∈ (0, 1)`, `nearCriticalSolCorr c₀` is differentiable at `u` and
+solves the exact `O(δc)` linearized ODE
+`u (u - 1) p₁'(u) + (2 u - 1 + √2 c₀) p₁(u) + √2 u (u - 1) = 0`. -/
+theorem hasDerivAt_nearCriticalSolCorr {c₀ : ℝ} (hc₀ : 0 < c₀) {u : ℝ}
+    (hu0 : 0 < u) (hu1 : u < 1) :
+    DifferentiableAt ℝ (nearCriticalSolCorr c₀) u ∧
+      u * (u - 1) * deriv (nearCriticalSolCorr c₀) u +
+        (2 * u - 1 + Real.sqrt 2 * c₀) * nearCriticalSolCorr c₀ u +
+        Real.sqrt 2 * u * (u - 1) = 0 := by
+  have hsqrt2 : 0 < Real.sqrt 2 := Real.sqrt_pos.mpr (by norm_num)
+  have hc₀' : 0 < Real.sqrt 2 * c₀ := mul_pos hsqrt2 hc₀
+  obtain ⟨hdiff, hode⟩ := hasDerivAt_nearCriticalSol hc₀' hu0 hu1
+  have hfun : nearCriticalSolCorr c₀ = fun x ↦ Real.sqrt 2 * nearCriticalSol (Real.sqrt 2 * c₀) x :=
+    rfl
+  refine ⟨?_, ?_⟩
+  · rw [hfun]
+    exact hdiff.const_mul (Real.sqrt 2)
+  · have hderiv : deriv (nearCriticalSolCorr c₀) u =
+        Real.sqrt 2 * deriv (nearCriticalSol (Real.sqrt 2 * c₀)) u := by
+      rw [hfun]
+      exact (hdiff.hasDerivAt.const_mul (Real.sqrt 2)).deriv
+    rw [hderiv, nearCriticalSolCorr_apply]
+    linear_combination Real.sqrt 2 * hode
+
+/-- Direct `O(δc^2)` Abel residual for `p(u) = p₀(u) + (δc / √2) * nearCriticalSolCorr c₀ u`
+when `c₀ = 1 / √2 + a √2 > 0` and `u ∈ (0, 1)`: both the `O(1)` and `O(δc)` terms in
+`p(u) p'(u) + (c₀ + δc) p(u) - u (u - 1) (u + a)` vanish identically. -/
+theorem nearCriticalSolCorr_abel_residual {a δc u : ℝ}
+    (hc₀ : 0 < 1 / Real.sqrt 2 + a * Real.sqrt 2) (hu0 : 0 < u) (hu1 : u < 1) :
+    let c₀ := 1 / Real.sqrt 2 + a * Real.sqrt 2
+    let p₀ := (1 / Real.sqrt 2) * u * (u - 1)
+    let p₀' := (1 / Real.sqrt 2) * (2 * u - 1)
+    let p₁_val := nearCriticalSolCorr c₀ u
+    let p₁_deriv := deriv (nearCriticalSolCorr c₀) u
+    let p := p₀ + (δc / Real.sqrt 2) * p₁_val
+    let p' := p₀' + (δc / Real.sqrt 2) * p₁_deriv
+    p * p' + (c₀ + δc) * p - u * (u - 1) * (u + a) =
+      (δc ^ 2 / 2) * (p₁_val * p₁_deriv + Real.sqrt 2 * p₁_val) := by
+  dsimp only
+  set c₀ := 1 / Real.sqrt 2 + a * Real.sqrt 2
+  have hid := nearCritical_linearization_identity a c₀ δc u
+    (nearCriticalSolCorr c₀ u) (deriv (nearCriticalSolCorr c₀) u)
+  dsimp only at hid
+  rw [hid]
+  have hs2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  have hs_ne : Real.sqrt 2 ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr (by norm_num))
+  have h0 : ((1 / Real.sqrt 2) * u * (u - 1)) * ((1 / Real.sqrt 2) * (2 * u - 1)) +
+      c₀ * ((1 / Real.sqrt 2) * u * (u - 1)) - u * (u - 1) * (u + a) = 0 := by
+    dsimp [c₀]
+    calc ((1 / Real.sqrt 2) * u * (u - 1)) * ((1 / Real.sqrt 2) * (2 * u - 1)) +
+          (1 / Real.sqrt 2 + a * Real.sqrt 2) * ((1 / Real.sqrt 2) * u * (u - 1)) -
+          u * (u - 1) * (u + a)
+        = (1 / Real.sqrt 2 ^ 2) * (u * (u - 1) * (2 * u)) +
+            (Real.sqrt 2 / Real.sqrt 2) * (a * u * (u - 1)) - u * (u - 1) * (u + a) := by ring
+      _ = (1 / 2) * (u * (u - 1) * (2 * u)) + 1 * (a * u * (u - 1)) -
+            u * (u - 1) * (u + a) := by rw [hs2, div_self hs_ne]
+      _ = 0 := by ring
+  obtain ⟨_, h1⟩ := hasDerivAt_nearCriticalSolCorr hc₀ hu0 hu1
+  rw [h0, h1]
+  ring
+
+/-- Boundary asymptotic at `u → 1⁻` for the repaired `O(δc)` solution: for `c₀ > 0`,
+`nearCriticalSolCorr c₀ u / (1 - u) → √2 / (√2 c₀ + 2)` as `u → 1⁻`. -/
+theorem tendsto_nearCriticalSolCorr_div_one_sub {c₀ : ℝ} (hc₀ : 0 < c₀) :
+    Tendsto (fun u ↦ nearCriticalSolCorr c₀ u / (1 - u)) (𝓝[<] 1)
+      (𝓝 (Real.sqrt 2 / (Real.sqrt 2 * c₀ + 2))) := by
+  have hc₀' : 0 < Real.sqrt 2 * c₀ := mul_pos (Real.sqrt_pos.mpr (by norm_num)) hc₀
+  have hlim := (tendsto_nearCriticalSol_div_one_sub hc₀').const_mul (Real.sqrt 2)
+  rw [show Real.sqrt 2 * (1 / (Real.sqrt 2 * c₀ + 2)) =
+    Real.sqrt 2 / (Real.sqrt 2 * c₀ + 2) by ring] at hlim
+  refine hlim.congr' ?_
+  filter_upwards with u
+  rw [nearCriticalSolCorr_apply]
+  ring
+
+/-- Boundary asymptotic at `u → 0⁺` for the repaired `O(δc)` solution above the shifted
+threshold `c₀ > √2` (i.e., `√2 c₀ > 2`, corresponding to `a > 1 / 2` when `c₀ = 1 / √2 + a √2`):
+`nearCriticalSolCorr c₀ u / u → √2 / (√2 c₀ - 2)` as `u → 0⁺`. -/
+theorem tendsto_nearCriticalSolCorr_div_self_of_sqrt_two_lt {c₀ : ℝ} (hc₀ : Real.sqrt 2 < c₀) :
+    Tendsto (fun u ↦ nearCriticalSolCorr c₀ u / u) (𝓝[>] 0)
+      (𝓝 (Real.sqrt 2 / (Real.sqrt 2 * c₀ - 2))) := by
+  have hs2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  have hc₀' : 2 < Real.sqrt 2 * c₀ := by
+    have hmul := mul_lt_mul_of_pos_left hc₀ (Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 2))
+    nlinarith [hs2]
+  have hlim := (tendsto_nearCriticalSol_div_self_of_two_lt hc₀').const_mul (Real.sqrt 2)
+  rw [show Real.sqrt 2 * (1 / (Real.sqrt 2 * c₀ - 2)) =
+    Real.sqrt 2 / (Real.sqrt 2 * c₀ - 2) by ring] at hlim
+  refine hlim.congr' ?_
+  filter_upwards with u
+  rw [nearCriticalSolCorr_apply]
+  ring
+
+/-- Boundary asymptotic at `u → 0⁺` for the repaired `O(δc)` solution below the shifted
+threshold `0 < c₀ < √2` (i.e., `0 < √2 c₀ < 2`, corresponding to `0 ≤ a < 1 / 2` when
+`c₀ = 1 / √2 + a √2`):
+`∃ I > 0, Tendsto (fun u ↦ nearCriticalSolCorr c₀ u / u ^ (√2 c₀ - 1)) (𝓝[>] 0) (𝓝 I)`. -/
+theorem tendsto_nearCriticalSolCorr_div_rpow_of_lt_sqrt_two {c₀ : ℝ}
+    (hc₀0 : 0 < c₀) (hc₀2 : c₀ < Real.sqrt 2) :
+    ∃ I > 0, Tendsto (fun u ↦ nearCriticalSolCorr c₀ u / u ^ (Real.sqrt 2 * c₀ - 1))
+      (𝓝[>] 0) (𝓝 I) := by
+  have hsqrt2 : 0 < Real.sqrt 2 := Real.sqrt_pos.mpr (by norm_num)
+  have hs2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  have hc₀0' : 0 < Real.sqrt 2 * c₀ := mul_pos hsqrt2 hc₀0
+  have hc₀2' : Real.sqrt 2 * c₀ < 2 := by
+    have hmul := mul_lt_mul_of_pos_left hc₀2 hsqrt2
+    nlinarith [hs2]
+  obtain ⟨I₀, hI₀, hlim⟩ := tendsto_nearCriticalSol_div_rpow_of_lt_two hc₀0' hc₀2'
+  refine ⟨Real.sqrt 2 * I₀, mul_pos hsqrt2 hI₀, ?_⟩
+  refine (hlim.const_mul (Real.sqrt 2)).congr' ?_
+  filter_upwards with u
+  rw [nearCriticalSolCorr_apply]
+  ring
 
 end
 

@@ -1,17 +1,19 @@
 # A Recipe for Learning Variably Scaled Kernels via Discontinuous Neural Networks
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Gianluca Audone, Francesco Della Santa, Emma Perracchione, Sandra Pieraccini
 - **Publication**: *Journal of Computational and Applied Mathematics*, Volume 469 (2025), 116653 (`DOI: 10.1016/j.cam.2025.116653`)
-- **arXiv version**: `arXiv:2407.10651v2` (https://arxiv.org/abs/2407.10651v2)
+- **arXiv version**: `arXiv:2407.10651v3` (https://arxiv.org/abs/2407.10651v3)
 - **Umbrella module**: `Papers.arxiv_2407_10651` (`Papers/arxiv_2407_10651.lean`)
 
 ## Formalization Notes
 
-The notes below record mathematical discrepancies encountered while formalizing G. Audone, F. Della Santa, E. Perracchione, and S. Pieraccini, *A Recipe for Learning Variably Scaled Kernels via Discontinuous Neural Networks* (`arXiv:2407.10651v2`).
+The notes below record mathematical discrepancies encountered while formalizing G. Audone, F. Della Santa, E. Perracchione, and S. Pieraccini, *A Recipe for Learning Variably Scaled Kernels via Discontinuous Neural Networks* (`arXiv:2407.10651v3`).
 
 ### 1. Missing Square Root in the Proof of Corollary 3.1
 
-- **Source location**: `arXiv:2407.10651v2`, Section 3.1, proof of Corollary 3.1.
+- **Source location**: `arXiv:2407.10651v3`, Section 3.1, proof of Corollary 3.1.
 - **Note**: To bound the first term $|(f - P_{\bar{f}}^{\bar{f}})(\boldsymbol{x})|$ of Proposition 3.1 (Eq. (7)), the proof applies Cauchy–Schwarz and the triangle inequality in the native space $N_\kappa^{\bar{f}}$ to obtain
   $$|(f - P_{\bar{f}}^{\bar{f}})(\boldsymbol{x})| \le \left(\|f\|_{N_\kappa^{\bar{f}}} + \|P_{\bar{f}}^{\bar{f}}\|_{N_\kappa^{\bar{f}}}\right)\|\kappa_{\bar{f}}(\cdot, \boldsymbol{x})\|_{N_\kappa^{\bar{f}}},$$
   and then asserts in the final step that
@@ -35,14 +37,14 @@ The notes below record mathematical discrepancies encountered while formalizing 
 - **Title**: *A Recipe for Learning Variably Scaled Kernels via Discontinuous Neural Networks*
 - **Author(s)**: Gianluca Audone, Francesco Della Santa, Emma Perracchione, Sandra Pieraccini
 - **Copyright**: Copyright © 2025 Gianluca Audone, Francesco Della Santa, Emma Perracchione, Sandra Pieraccini (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2407.10651v2 (`arXiv:2407.10651v2`); DOI: https://doi.org/10.1016/j.cam.2025.116653; Journal of Computational and Applied Mathematics, Volume 469, 2025, 116653
+- **Source**: https://arxiv.org/abs/2407.10651v3 (`arXiv:2407.10651v3`); DOI: https://doi.org/10.1016/j.cam.2025.116653; Journal of Computational and Applied Mathematics, Volume 469, 2025, 116653
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope and Foundations
 
-This directory formalizes the mathematical theory, neural-network architectures, radial kernels, training-loss optimality properties, and benchmark functions of `arXiv:2407.10651v2` in **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no custom axioms and no `sorry` placeholders:
+This directory formalizes the mathematical theory, neural-network architectures, radial kernels, training-loss optimality properties, and benchmark functions of `arXiv:2407.10651v3` in **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no custom axioms and no `sorry` placeholders:
 
 - **Formalized deductive content (Sections 2, 3, 4.1, and Appendix A)**:
   - Symmetric reproducing kernels, native spaces (reproducing kernel Hilbert spaces), radial basis functions, scattered-data collocation, nodal forms, and generalized functional interpolation via Riesz representers (Section 2, Eqs. (1)–(2)).

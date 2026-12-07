@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Atish Agarwala, Jeffrey Pennington, "High
    dimensional analysis reveals conservative sharpening and a stochastic edge of stability",
-   arXiv:2404.19261 (v1), https://arxiv.org/abs/2404.19261. Original paper copyright (c) 2024
+   arXiv:2404.19261 (v2), https://arxiv.org/abs/2404.19261. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -28,7 +28,7 @@ import TauCeti.Analysis.Matrix.L2OpNorm
 
 Formalizes Sections 2.2–2.4 and Appendices A.3–A.4 of Atish Agarwala and Jeffrey Pennington,
 *High dimensional analysis reveals conservative sharpening and a stochastic edge of stability*
-(`arXiv:2404.19261v1`), proved under standard Lean axioms.
+(`arXiv:2404.19261v2`), proved under standard Lean axioms.
 
 ## Main results
 
@@ -561,7 +561,7 @@ theorem normalizedDiagVec_rotatedSecondMoment_zero_basis {D P B : ℕ} (η : ℝ
   · subst hα; simp
   · simp [hα]
 
-/-- Theorem 2.1 (`\label{thm:s_eos}`, `sgd_eos.tex:533-542, 1493-1548`, general PSD form):
+/-- Theorem 2.1 (`sgd_eos.tex:533-542, 1493-1548`, general PSD form):
 when $\tilde{\mathbf{p}}_t$ satisfies Eq. (8) with PSD matrices $\mathbf{A}, \mathbf{B}$,
 $\lim_{t\to\infty}\mathbb{E}[\mathbf{z}_t\mathbf{z}_t^\top] = \mathbf{0}$ for all $\mathbf{z}_0$
 if and only if $\|\mathbf{A}\|_{\mathrm{op}} < 1$ and $\mathcal{K}(\mathbf{A}, \mathbf{B}) < 1$;

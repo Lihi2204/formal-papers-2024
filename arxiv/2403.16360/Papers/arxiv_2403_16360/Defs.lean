@@ -54,7 +54,7 @@ and `MedianAlgebra` carriers.
 
 ## Formalization notes
 
-None in the definitions (the Case-2 counterexamples to Main Theorem Part 1 and Tits' Alternative are
+None in the definitions (the counterexamples refuting Main Theorem Part 1 and Tits' Alternative are
 formalized in downstream modules).
 -/
 

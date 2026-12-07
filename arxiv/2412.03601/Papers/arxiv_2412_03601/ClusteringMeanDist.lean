@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mikhail Tuzhilin, "Relations between
-   average shortest path length and another centralities in graphs", arXiv:2412.03601 (v1),
+   average shortest path length and another centralities in graphs", arXiv:2412.03601 (v3),
    https://arxiv.org/abs/2412.03601, DOI: https://doi.org/10.31857/S0005231025050072. Public
    domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Theorem 6 (`\label{thm6}`) and its strictness remark from Section 3 of
 Mikhail Tuzhilin, *"Relations between average shortest path length and another centralities in
-graphs"* (`arXiv:2412.03601v1`), provides the corrected pendant-vertex formulation when
+graphs"* (`arXiv:2412.03601v3`), provides the corrected pendant-vertex formulation when
 non-pendant vertices are averaged over `nonPendantVertices G`, evaluates star graphs `starGraph`,
 and constructs counterexamples documenting two mathematical discrepancies in the compiled source.
 
@@ -52,7 +52,7 @@ and constructs counterexamples documenting two mathematical discrepancies in the
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2412.03601v1`), Section 2
+Corresponds to `main.tex` (`arXiv:2412.03601v3`), Section 2
 (geodetic remark, line `104`) and Section 3 (Theorem 6 `\label{thm6}`, strictness remark, and
 star-graph discussion, lines `309–333`). See `README.md#formalization-notes` for discussion of
 the pendant-vertex normalization, strictness remark, and geodetic even-cycle remark.
@@ -176,7 +176,7 @@ private lemma scaled_invDeg_sum_eq [Fintype V] {G : SimpleGraph V} (hcard : 2 �
   refine congrArg (· / d) (Finset.sum_congr rfl fun i _ ↦ ?_)
   ring
 
-/-- **Theorem 6** (`arXiv:2412.03601v1`, Section 3, Theorem 6, pendant-free case): if `G` is
+/-- **Theorem 6** (`arXiv:2412.03601v3`, Section 3, Theorem 6, pendant-free case): if `G` is
 finite geodetic on `n ≥ 2` vertices with no pendant vertices and `d_i ≤ d_j → Str(i) ≤ Str(j)`,
 then `1 - C_WS(G) ≤ (1 / n) * ∑ i, (L(G) - 1) * (n - 1) / (d_i * (d_i - 1))`. -/
 theorem one_sub_localClusteringCoeff_le_of_no_pendant [Fintype V] {G : SimpleGraph V}
@@ -207,7 +207,7 @@ theorem one_sub_localClusteringCoeff_le_of_no_pendant [Fintype V] {G : SimpleGra
   rw [scaled_invDeg_sum_eq hcard hG Finset.univ rfl (Fintype.card V : ℝ)] at hdiv
   linarith
 
-/-- **Strict Theorem 6** (`arXiv:2412.03601v1`, Section 3, line 323): under the hypotheses of
+/-- **Strict Theorem 6** (`arXiv:2412.03601v3`, Section 3, line 323): under the hypotheses of
 `one_sub_localClusteringCoeff_le_of_no_pendant`, if `∃ i j, d_i < d_j ∧ Str(i) < Str(j)`, then
 the inequality in Theorem 6 is strict. -/
 theorem one_sub_localClusteringCoeff_lt_of_no_pendant [Fintype V] {G : SimpleGraph V}

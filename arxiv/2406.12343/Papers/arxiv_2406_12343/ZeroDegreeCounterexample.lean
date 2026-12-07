@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gobinda Rakshit, Shashank K. Shukla, Akshay
    S. Rane, "A note on improvement by iteration for the approximate solutions of second kind
-   Fredholm integral equations with Green's kernels", arXiv:2406.12343v1,
+   Fredholm integral equations with Green's kernels", arXiv:2406.12343v2,
    https://arxiv.org/abs/2406.12343, DOI: https://doi.org/10.1007/s41478-025-00882-0. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 # Counterexample to Proposition 3 at `r = 0` for `C^1` Inputs
 
 Proposition 3 (`\label{p3}`, `GR-AR-SS_F.tex`, line 696) of Rakshit, Shukla, and Rane
-(`arXiv:2406.12343v1`) asserts that for all $r \ge 0$, if $x \in C^{2r+1}([0, 1])$, then
+(`arXiv:2406.12343v2`) asserts that for all $r \ge 0$, if $x \in C^{2r+1}([0, 1])$, then
 $$\lVert K (I - P_n) K (I - P_n) x \rVert_\infty =
   \begin{cases} O(h^{2r+3}) & r \ge 1, \\ O(h^4) & r = 0. \end{cases}$$
 At $r = 0$, the literal hypothesis $x \in C^{2r+1}([0, 1]) = C^1([0, 1])$ is insufficient: its
@@ -54,7 +54,7 @@ $$\bigl\lVert K_{\mathrm{Dir}} (I - P_{n, 0}) K_{\mathrm{Dir}} (I - P_{n, 0}) x 
 
 ## Source correspondence
 
-* `GR-AR-SS_F.tex` (`arXiv:2406.12343v1`), Section 3 (`\label{p3}`,
+* `GR-AR-SS_F.tex` (`arXiv:2406.12343v2`), Section 3 (`\label{p3}`,
   line 696 vs. line 753).
 
 ## Formalization Notes

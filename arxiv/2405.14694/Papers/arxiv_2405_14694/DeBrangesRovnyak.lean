@@ -12,9 +12,12 @@ module
 
 public import PaperLib.Analysis.Complex.HardySpace.CanonicalFactorization
 public import PaperLib.Analysis.PositiveOperator.Basic
+public import Mathlib.Analysis.Convex.Extreme
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import TauCeti.Analysis.Fourier.Hardy.Multiplier
 public import TauCeti.Analysis.Fourier.Hardy.ReproducingKernel
+
+import PaperLib.Analysis.DeBrangesRovnyak.ExtremeSymbol
 
 /-!
 # de Branges–Rovnyak Spaces $\mathcal{H}(b)$ and Pythagorean Mates
@@ -558,13 +561,17 @@ theorem isPythagoreanMate_def (b a : TauCeti.hardyMultiplierAlgebra) :
           ‖(a : MeasureTheory.Lp ℂ ∞ (AddCircle.haarAddCircle (T := 1))) t‖ ^ 2 +
             ‖(b : MeasureTheory.Lp ℂ ∞ (AddCircle.haarAddCircle (T := 1))) t‖ ^ 2 = 1) := rfl
 
-/-- A symbol `b ∈ H^∞(𝕋)` is *non-extreme* if it admits a Pythagorean mate `a ∈ H^∞(𝕋)`. -/
+/-- A symbol `b ∈ H^∞(𝕋)` is *non-extreme* in the closed unit ball of `H^∞(𝕋)` if `‖b‖ ≤ 1` and
+`b` is not an extreme point of `Metric.closedBall (0 : TauCeti.hardyMultiplierAlgebra) 1`. -/
 @[expose] def IsNonExtremeSymbol (b : TauCeti.hardyMultiplierAlgebra) : Prop :=
-  ∃ a : TauCeti.hardyMultiplierAlgebra, IsPythagoreanMate b a
+  b ∈ Metric.closedBall (0 : TauCeti.hardyMultiplierAlgebra) 1 ∧
+    b ∉ Set.extremePoints ℝ (Metric.closedBall (0 : TauCeti.hardyMultiplierAlgebra) 1)
 
 /-- Definitional unfolding of `IsNonExtremeSymbol`. -/
 theorem isNonExtremeSymbol_def (b : TauCeti.hardyMultiplierAlgebra) :
-    IsNonExtremeSymbol b = ∃ a : TauCeti.hardyMultiplierAlgebra, IsPythagoreanMate b a := rfl
+    IsNonExtremeSymbol b =
+      (b ∈ Metric.closedBall (0 : TauCeti.hardyMultiplierAlgebra) 1 ∧
+        b ∉ Set.extremePoints ℝ (Metric.closedBall (0 : TauCeti.hardyMultiplierAlgebra) 1)) := rfl
 
 private lemma star_mul_add_star_mul_eq_one {b a : HInfty} (ha : IsPythagoreanMate b a) :
     star (a : LinfT) * (a : LinfT) + star (b : LinfT) * (b : LinfT) = 1 := by
@@ -809,26 +816,6 @@ theorem pythagoreanMate_unique {b a₁ a₂ : TauCeti.hardyMultiplierAlgebra}
   apply Subtype.ext; apply TauCeti.eq_of_eqOn_diskFunction_toeplitz a₁.property a₂.property
   intro w _; exact congrArg (fun g : H2 ↦ g.diskFunction w) hf12
 
-/-- Existence and uniqueness of the Pythagorean mate of a non-extreme symbol `b`. -/
-theorem existsUnique_pythagoreanMate {b : TauCeti.hardyMultiplierAlgebra}
-    (hne : IsNonExtremeSymbol b) :
-    ∃! a : TauCeti.hardyMultiplierAlgebra, IsPythagoreanMate b a := by
-  obtain ⟨a, ha⟩ := hne; exact ⟨a, ha, fun a' ha' ↦ pythagoreanMate_unique ha' ha⟩
-
-/-- The unique Pythagorean mate `a` of a non-extreme symbol `b`. -/
-def pythagoreanMate (b : TauCeti.hardyMultiplierAlgebra)
-    (hne : IsNonExtremeSymbol b) : TauCeti.hardyMultiplierAlgebra := Classical.choose hne
-
-/-- The Pythagorean mate `pythagoreanMate b hne` satisfies `IsPythagoreanMate b`. -/
-theorem pythagoreanMate_spec (b : TauCeti.hardyMultiplierAlgebra)
-    (hne : IsNonExtremeSymbol b) : IsPythagoreanMate b (pythagoreanMate b hne) :=
-  Classical.choose_spec hne
-
-/-- Any Pythagorean mate of `b` equals `pythagoreanMate b hne`. -/
-theorem eq_pythagoreanMate {b a : TauCeti.hardyMultiplierAlgebra}
-    (ha : IsPythagoreanMate b a) : a = pythagoreanMate b (Exists.intro a ha) :=
-  pythagoreanMate_unique ha (pythagoreanMate_spec b (Exists.intro a ha))
-
 /-- For a Pythagorean pair `(b, a)`, `T_{\overline{b}} T_b + T_{\overline{a}} T_a = I`. -/
 theorem adjoint_toeplitz_comp_self_add {b a : TauCeti.hardyMultiplierAlgebra}
     (ha : IsPythagoreanMate b a) :
@@ -851,6 +838,187 @@ theorem adjoint_toeplitz_comp_self_add {b a : TauCeti.hardyMultiplierAlgebra}
     mul_op_comp_mul_op, mul_op_comp_mul_op, ← inner_add_right, ← add_apply,
     ← Lp.multiplicationOperator_add, add_comm (star (b : LinfT) * (b : LinfT)),
     star_mul_add_star_mul_eq_one ha, mul_op_one]
+
+private lemma hInftyBoundaryEquiv_image_closedBall :
+    (Complex.hInftyBoundaryEquiv.toLinearEquiv.restrictScalars ℝ) ''
+        Metric.closedBall (0 : Complex.HInftyBanachAlg (Metric.ball (0 : ℂ) 1)) 1 =
+      Metric.closedBall (0 : TauCeti.hardyMultiplierAlgebra) 1 := by
+  ext b
+  constructor
+  · rintro ⟨B, hB, rfl⟩
+    rw [Metric.mem_closedBall, dist_zero_right] at hB ⊢
+    change ‖(Complex.hInftyBoundaryEquiv B : LinfT)‖ ≤ 1
+    rwa [Complex.norm_hInftyBoundaryEquiv]
+  · intro hb
+    refine ⟨Complex.hInftyBoundaryEquiv.symm b, ?_, Complex.hInftyBoundaryEquiv.apply_symm_apply b⟩
+    rw [Metric.mem_closedBall, dist_zero_right] at hb ⊢
+    rw [← Complex.norm_hInftyBoundaryEquiv (Complex.hInftyBoundaryEquiv.symm b),
+      Complex.hInftyBoundaryEquiv.apply_symm_apply]
+    exact hb
+
+private lemma mem_extremePoints_hInftyBoundaryEquiv_iff
+    (B : Complex.HInftyBanachAlg (Metric.ball (0 : ℂ) 1)) :
+    Complex.hInftyBoundaryEquiv B ∈
+        Set.extremePoints ℝ (Metric.closedBall (0 : TauCeti.hardyMultiplierAlgebra) 1) ↔
+      B ∈ Set.extremePoints ℝ
+        (Metric.closedBall (0 : Complex.HInftyBanachAlg (Metric.ball (0 : ℂ) 1)) 1) := by
+  let L := Complex.hInftyBoundaryEquiv.toLinearEquiv.restrictScalars ℝ
+  rw [← hInftyBoundaryEquiv_image_closedBall, ← image_extremePoints L]
+  exact L.injective.mem_set_image
+
+/-- **de Leeuw–Rudin / Szegő characterization of non-extremality**: a symbol `b ∈ H^∞(𝕋)` is
+non-extreme in the closed unit ball of `H^∞(𝕋)` if and only if it admits an outer Pythagorean
+mate `a ∈ H^∞(𝕋)`. -/
+theorem isNonExtremeSymbol_iff_exists_isPythagoreanMate
+    (b : TauCeti.hardyMultiplierAlgebra) :
+    IsNonExtremeSymbol b ↔ ∃ a : TauCeti.hardyMultiplierAlgebra, IsPythagoreanMate b a := by
+  let B := Complex.hInftyBoundaryEquiv.symm b
+  have hb_eq : b = Complex.hInftyBoundaryEquiv B :=
+    (Complex.hInftyBoundaryEquiv.apply_symm_apply b).symm
+  have hvol : (volume : Measure UnitAddCircle) = μT := by
+    simp [μT, AddCircle.volume_eq_smul_haarAddCircle]
+  have hB_mem_iff :
+      B ∈ Metric.closedBall (0 : Complex.HInftyBanachAlg (Metric.ball (0 : ℂ) 1)) 1 ↔
+        b ∈ Metric.closedBall (0 : TauCeti.hardyMultiplierAlgebra) 1 := by
+    rw [Metric.mem_closedBall, dist_zero_right, Metric.mem_closedBall, dist_zero_right]
+    have hnorm : ‖b‖ = ‖B‖ := by
+      rw [hb_eq]
+      exact Complex.norm_hInftyBoundaryEquiv B
+    rw [hnorm]
+  have hB_ext_iff :
+      B ∈ Set.extremePoints ℝ
+          (Metric.closedBall (0 : Complex.HInftyBanachAlg (Metric.ball (0 : ℂ) 1)) 1) ↔
+        b ∈ Set.extremePoints ℝ (Metric.closedBall (0 : TauCeti.hardyMultiplierAlgebra) 1) := by
+    rw [hb_eq]
+    exact (mem_extremePoints_hInftyBoundaryEquiv_iff B).symm
+  constructor
+  · rintro ⟨hb_mem, hb_non⟩
+    have hB_mem : B ∈ Metric.closedBall (0 : Complex.HInftyBanachAlg (Metric.ball (0 : ℂ) 1)) 1 :=
+      hB_mem_iff.mpr hb_mem
+    have hB_non : B ∉ Set.extremePoints ℝ
+        (Metric.closedBall (0 : Complex.HInftyBanachAlg (Metric.ball (0 : ℂ) 1)) 1) :=
+      fun h ↦ hb_non (hB_ext_iff.mp h)
+    obtain ⟨A, hAB, -⟩ := Complex.existsUnique_isPythagoreanPair hB_mem hB_non
+    rw [Complex.isPythagoreanPair_iff] at hAB
+    refine ⟨Complex.hInftyBoundaryEquiv A, ?_, ?_, ?_, ?_⟩
+    · exact Complex.isOuterHardy_toeplitz_hInftyBoundaryEquiv_zero_of_isOuterElement hAB.2.2.1
+    · rw [symbolDiskFun_def, Complex.diskFunction_toeplitz_hInftyBoundaryEquiv_zero A
+        (Metric.mem_ball_self zero_lt_one)]
+      exact hAB.2.2.2.1
+    · rw [symbolDiskFun_def, Complex.diskFunction_toeplitz_hInftyBoundaryEquiv_zero A
+        (Metric.mem_ball_self zero_lt_one)]
+      exact hAB.2.2.2.2.1
+    · rw [hb_eq]
+      have haeA := Complex.ae_hInftyBoundaryEquiv A
+      have haeB := Complex.ae_hInftyBoundaryEquiv B
+      have hae_pair := hAB.2.2.2.2.2
+      rw [hvol] at hae_pair
+      filter_upwards [haeA, haeB, hae_pair] with t htA htB ht
+      rw [htA, htB]
+      exact ht
+  · rintro ⟨a, ha⟩
+    have hae_le : ∀ᵐ t ∂μT, ‖(b : LinfT) t‖ ≤ 1 := by
+      filter_upwards [ha.2.2.2] with t ht
+      have hsq : ‖(b : LinfT) t‖ ^ 2 ≤ 1 := by
+        nlinarith [sq_nonneg ‖(a : LinfT) t‖]
+      nlinarith [norm_nonneg ((b : LinfT) t)]
+    have hb_norm : ‖(b : LinfT)‖ ≤ 1 := by
+      have hle := Lp.norm_le_of_ae_bound zero_le_one hae_le
+      rwa [ENNReal.toReal_top, inv_zero, Real.rpow_zero, one_mul] at hle
+    have hb_mem : b ∈ Metric.closedBall (0 : TauCeti.hardyMultiplierAlgebra) 1 := by
+      rwa [Metric.mem_closedBall, dist_zero_right]
+    have hB_mem : B ∈ Metric.closedBall (0 : Complex.HInftyBanachAlg (Metric.ball (0 : ℂ) 1)) 1 :=
+      hB_mem_iff.mpr hb_mem
+    have ha0_ne : symbolDiskFun a 0 ≠ 0 := fun h0 ↦ by
+      have hre := ha.2.1
+      rw [h0, Complex.zero_re] at hre
+      linarith
+    have ha0_sq_pos : 0 < ‖symbolDiskFun a 0‖ ^ 2 := sq_pos_of_pos (norm_pos_iff.mpr ha0_ne)
+    let K : ℝ := (‖symbolDiskFun a 0‖ ^ 2)⁻¹
+    have hK : 0 ≤ K := inv_nonneg.mpr ha0_sq_pos.le
+    have hbd : ∀ u : TauCeti.HardySpace,
+        ‖u.diskFunction 0‖ ^ 2 ≤
+          K * (‖u‖ ^ 2 - ‖DeBrangesRovnyak.analyticToeplitz B u‖ ^ 2) := by
+      intro u
+      have hnorm_sum : ‖u‖ ^ 2 =
+          ‖TauCeti.toeplitz (b : _) u‖ ^ 2 + ‖TauCeti.toeplitz (a : _) u‖ ^ 2 := by
+        have hid := congrArg (fun T : H2 →L[ℂ] H2 ↦ RCLike.re ⟪u, T u⟫_ℂ)
+          (adjoint_toeplitz_comp_self_add ha)
+        simp only [add_apply, ContinuousLinearMap.comp_apply,
+          ContinuousLinearMap.id_apply, inner_add_right,
+          ContinuousLinearMap.adjoint_inner_right, map_add] at hid
+        rw [inner_self_eq_norm_sq, inner_self_eq_norm_sq, inner_self_eq_norm_sq] at hid
+        exact hid.symm
+      have hB_eq_b : DeBrangesRovnyak.analyticToeplitz B u = TauCeti.toeplitz (b : _) u := by
+        rw [DeBrangesRovnyak.analyticToeplitz_def, ← hb_eq]
+      have hdiff : ‖u‖ ^ 2 - ‖DeBrangesRovnyak.analyticToeplitz B u‖ ^ 2 =
+          ‖TauCeti.toeplitz (a : _) u‖ ^ 2 := by
+        rw [hB_eq_b]
+        linarith
+      have hval0 : (TauCeti.toeplitz (a : _) u).diskFunction 0 =
+          symbolDiskFun a 0 * u.diskFunction 0 := by
+        rw [TauCeti.diskFunction_toeplitz_apply a.property u (by norm_num), symbolDiskFun_def]
+      have hle_tau : ‖(TauCeti.toeplitz (a : _) u).diskFunction 0‖ ≤
+          ‖TauCeti.toeplitz (a : _) u‖ := by
+        simpa using (TauCeti.toeplitz (a : _) u).norm_diskFunction_le (by norm_num : ‖(0 : ℂ)‖ < 1)
+      have hsq_tau : ‖symbolDiskFun a 0‖ ^ 2 * ‖u.diskFunction 0‖ ^ 2 ≤
+          ‖TauCeti.toeplitz (a : _) u‖ ^ 2 := by
+        calc ‖symbolDiskFun a 0‖ ^ 2 * ‖u.diskFunction 0‖ ^ 2
+            = ‖(TauCeti.toeplitz (a : _) u).diskFunction 0‖ ^ 2 := by
+              rw [hval0, norm_mul, mul_pow]
+          _ ≤ ‖TauCeti.toeplitz (a : _) u‖ ^ 2 :=
+              pow_le_pow_left₀ (norm_nonneg _) hle_tau 2
+      rw [hdiff]
+      dsimp only [K]
+      rw [inv_mul_eq_div, le_div_iff₀' ha0_sq_pos]
+      exact hsq_tau
+    have hB_non : B ∉ Set.extremePoints ℝ
+        (Metric.closedBall (0 : Complex.HInftyBanachAlg (Metric.ball (0 : ℂ) 1)) 1) :=
+      Complex.not_mem_extremePoints_of_eval_le_defect hB_mem (Metric.mem_ball_self zero_lt_one)
+        hK hbd
+    exact ⟨hb_mem, fun h ↦ hB_non (hB_ext_iff.mpr h)⟩
+
+/-- The zero symbol `0 ∈ H^∞(𝕋)` is non-extreme (with Pythagorean mate `1`). -/
+theorem isNonExtremeSymbol_zero : IsNonExtremeSymbol (0 : TauCeti.hardyMultiplierAlgebra) := by
+  have h1 : TauCeti.toeplitz ((1 : TauCeti.hardyMultiplierAlgebra) : _) (TauCeti.hardyBasis 0) =
+      TauCeti.hardyBasis 0 := by
+    rw [Subalgebra.coe_one, ← map_one (algebraMap ℂ LinfT), TauCeti.toeplitz_algebraMap 1,
+      smul_apply, one_smul, ContinuousLinearMap.id_apply]
+  have hval : symbolDiskFun (1 : TauCeti.hardyMultiplierAlgebra) 0 = 1 := by
+    rw [symbolDiskFun_def, h1, TauCeti.HardySpace.diskFunction_hardyBasis, pow_zero]
+  refine (isNonExtremeSymbol_iff_exists_isPythagoreanMate 0).mpr ⟨1, ?_, ?_, ?_, ?_⟩
+  · rw [h1]
+    exact TauCeti.isOuterHardy_hardyBasis_zero
+  · rw [hval]; simp
+  · rw [hval]; simp
+  · have hone : ((1 : HInfty) : LinfT) =ᵐ[μT] 1 := Lp.coeFn_one
+    have hzero : ((0 : HInfty) : LinfT) =ᵐ[μT] 0 := Lp.coeFn_zero ℂ ∞ μT
+    filter_upwards [hone, hzero] with t h1t h0t
+    rw [h1t, h0t]
+    simp
+
+/-- Existence and uniqueness of the Pythagorean mate of a non-extreme symbol `b`. -/
+theorem existsUnique_pythagoreanMate {b : TauCeti.hardyMultiplierAlgebra}
+    (hne : IsNonExtremeSymbol b) :
+    ∃! a : TauCeti.hardyMultiplierAlgebra, IsPythagoreanMate b a := by
+  obtain ⟨a, ha⟩ := (isNonExtremeSymbol_iff_exists_isPythagoreanMate b).mp hne
+  exact ⟨a, ha, fun a' ha' ↦ pythagoreanMate_unique ha' ha⟩
+
+/-- The unique Pythagorean mate `a` of a non-extreme symbol `b`. -/
+def pythagoreanMate (b : TauCeti.hardyMultiplierAlgebra)
+    (hne : IsNonExtremeSymbol b) : TauCeti.hardyMultiplierAlgebra :=
+  Classical.choose ((isNonExtremeSymbol_iff_exists_isPythagoreanMate b).mp hne)
+
+/-- The Pythagorean mate `pythagoreanMate b hne` satisfies `IsPythagoreanMate b`. -/
+theorem pythagoreanMate_spec (b : TauCeti.hardyMultiplierAlgebra)
+    (hne : IsNonExtremeSymbol b) : IsPythagoreanMate b (pythagoreanMate b hne) :=
+  Classical.choose_spec ((isNonExtremeSymbol_iff_exists_isPythagoreanMate b).mp hne)
+
+/-- Any Pythagorean mate of `b` equals `pythagoreanMate b hne`. -/
+theorem eq_pythagoreanMate {b a : TauCeti.hardyMultiplierAlgebra}
+    {hne : IsNonExtremeSymbol b} (ha : IsPythagoreanMate b a) :
+    a = pythagoreanMate b hne :=
+  pythagoreanMate_unique ha (pythagoreanMate_spec b hne)
 
 /-- If `a e_0` is outer, then `T_{\overline{a}} = (T_a)^\dagger` is injective on `H^2`. -/
 theorem adjoint_toeplitz_injective_of_isOuterHardy {a : TauCeti.hardyMultiplierAlgebra}

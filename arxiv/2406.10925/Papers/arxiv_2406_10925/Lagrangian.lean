@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chung-Ru Lee, "Determination of the
    Hamiltonian from the Equations of Motion with Illustration from Examples", arXiv:2406.10925
-   (v1), https://arxiv.org/abs/2406.10925. Public domain dedication under CC0 1.0
+   (v2), https://arxiv.org/abs/2406.10925. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -34,7 +34,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 # Lagrangian Construction from Non-Canonical Symplectic Structures (Section 5)
 
 Formalization of Section 5 (`main.tex` lines 518–549) of Chung-Ru Lee, *Determination of the
-Hamiltonian from the Equations of Motion with Illustration from Examples* (`arXiv:2406.10925v1`)
+Hamiltonian from the Equations of Motion with Illustration from Examples* (`arXiv:2406.10925v2`)
 under standard Lean axioms:
 
 - **Semi-canonical symplectic form and potential 1-form**: `semiCanonicalOmega`,

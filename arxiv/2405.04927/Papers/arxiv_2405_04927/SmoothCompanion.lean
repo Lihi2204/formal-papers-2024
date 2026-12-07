@@ -41,11 +41,11 @@ first-order companion system (`IsSmoothUpperTriangularSol` for
 ## Source correspondence
 
 - `higher-order-pseudos-final.tex` (`arXiv:2405.04927v1`):
-  - Section 2, eq. `(384)` (`\label{system_HE}`), and Section 3, eq. `(680)` (`\label{eq-mHS}`):
+  - Section 2, eq. (4) (lines 384–390), and Section 3, eq. (10) (lines 680–685):
     `u_k = D_t^{k-1} ⟨D_x⟩^{m - k} u` glued across all Sobolev orders `s ∈ ℝ`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -88,7 +88,7 @@ def shiftSmooth (r : ℝ) (v : 𝓢'(CoordinateSpace n, ℂ)) (hv : MemSmoothSob
   (japaneseBracketCLM r r (hv.toBessel r)).toDistr
 
 theorem shiftSmooth_def (r : ℝ) (v : 𝓢'(CoordinateSpace n, ℂ)) (hv : MemSmoothSobolev v) :
-    shiftSmooth r v hv = (japaneseBracketCLM r r (hv.toBessel r)).toDistr :=
+    shiftSmooth r v hv = (japaneseBracketCLM r r (hv.toBessel r)).toDistr := by
   rfl
 
 theorem memSmoothSobolev_shiftSmooth (r : ℝ) (v : 𝓢'(CoordinateSpace n, ℂ))
@@ -134,7 +134,7 @@ def companionInitSmooth (g : Fin m → 𝓢'(CoordinateSpace n, ℂ))
 
 theorem companionInitSmooth_def (g : Fin m → 𝓢'(CoordinateSpace n, ℂ))
     (hg : ∀ k, MemSmoothSobolev (g k)) (k : Fin m) :
-    companionInitSmooth g hg k = shiftSmooth ((m : ℝ) - 1 - (k.1 : ℝ)) (g k) (hg k) :=
+    companionInitSmooth g hg k = shiftSmooth ((m : ℝ) - 1 - (k.1 : ℝ)) (g k) (hg k) := by
   rfl
 
 theorem memSmoothSobolev_companionInitSmooth (g : Fin m → 𝓢'(CoordinateSpace n, ℂ))
@@ -149,7 +149,7 @@ def companionForceSmooth (f : ℝ → 𝓢'(CoordinateSpace n, ℂ)) (k : Fin m)
   if k.1 + 1 < m then 0 else f t
 
 theorem companionForceSmooth_def (f : ℝ → 𝓢'(CoordinateSpace n, ℂ)) (k : Fin m) (t : ℝ) :
-    companionForceSmooth f k t = if k.1 + 1 < m then 0 else f t :=
+    companionForceSmooth f k t = if k.1 + 1 < m then 0 else f t := by
   rfl
 
 theorem memSmoothSobolev_companionForceSmooth (f : ℝ → 𝓢'(CoordinateSpace n, ℂ))
@@ -349,26 +349,30 @@ theorem isHigherOrderSmoothSol_iff_exists_smoothCompanionSol {T : ℝ}
     fun j _ ht ↦ (hHyp.2.2.2.2.2.2.1 j).isUniform ht
   have hU₀_eq : ∀ (s : ℝ) (k : Fin m),
       (memSmoothSobolev_companionInitSmooth g hg k).toBessel (s + (k.1 : ℝ)) =
-        BesselPotentialSpace.inclusion
-          (by linarith : s + (k.1 : ℝ) ≤ s + (m : ℝ) - 1 - ((m : ℝ) - 1 - (k.1 : ℝ)))
-          (japaneseBracketCLM (s + (m : ℝ) - 1) ((m : ℝ) - 1 - (k.1 : ℝ))
-            ((hg k).toBessel (s + (m : ℝ) - 1))) := fun s k ↦ by
+        companionInitSobolev s (fun j ↦ (hg j).toBessel (s + (m : ℝ) - 1)) k := fun s k ↦ by
     apply BesselPotentialSpace.ext
-    rw [MemSmoothSobolev.toDistr_toBessel, BesselPotentialSpace.toDistr_inclusion]
+    rw [MemSmoothSobolev.toDistr_toBessel]
+    change companionInitSmooth g hg k =
+      (BesselPotentialSpace.inclusion
+        (by linarith : s + (k.1 : ℝ) ≤ s + (m : ℝ) - 1 - ((m : ℝ) - 1 - (k.1 : ℝ)))
+        (japaneseBracketCLM (s + (m : ℝ) - 1) ((m : ℝ) - 1 - (k.1 : ℝ))
+          ((hg k).toBessel (s + (m : ℝ) - 1)))).toDistr
+    rw [BesselPotentialSpace.toDistr_inclusion]
     have htb := congrArg BesselPotentialSpace.toDistr
       (toBessel_shiftSmooth (s + (k.1 : ℝ)) ((m : ℝ) - 1 - (k.1 : ℝ)) (g k) (hg k))
     simp only [MemSmoothSobolev.toDistr_toBessel, BesselPotentialSpace.toDistr_inclusion] at htb
-    change companionInitSmooth g hg k = _
     rw [companionInitSmooth_def, htb]
     exact toDistr_japaneseBracketCLM_congr_input (by ring) _ _ _ (by simp)
   have hF_eq : ∀ (s : ℝ) (k : Fin m) (t : ℝ),
       (memSmoothSobolev_companionForceSmooth f hf k t).toBessel (s + (k.1 : ℝ)) =
-        if hk : k.1 + 1 < m then 0
+        companionForceSobolev s (fun τ ↦ (hf τ).toBessel (s + (m : ℝ) - 1)) k t := fun s k t ↦ by
+    apply BesselPotentialSpace.ext
+    change ((memSmoothSobolev_companionForceSmooth f hf k t).toBessel (s + (k.1 : ℝ))).toDistr =
+      (if hk : k.1 + 1 < m then 0
         else BesselPotentialSpace.inclusion (by
             have hlast : k.1 + 1 = m := by have := k.isLt; omega
             have hcast : (k.1 : ℝ) + 1 = (m : ℝ) := by exact_mod_cast hlast
-            linarith) ((hf t).toBessel (s + (m : ℝ) - 1)) := fun s k t ↦ by
-    apply BesselPotentialSpace.ext
+            linarith) ((hf t).toBessel (s + (m : ℝ) - 1))).toDistr
     by_cases hk : k.1 + 1 < m <;> simp [companionForceSmooth_def, hk]
   constructor
   · rintro ⟨hu, hSol⟩

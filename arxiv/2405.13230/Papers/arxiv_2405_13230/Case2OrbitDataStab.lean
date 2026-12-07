@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dean Crnković, Maarten De Boeck, Francesco
    Pavese, Andrea Švob, "q-Analogs of divisible design graphs and Deza graphs",
-   arXiv:2405.13230, https://arxiv.org/abs/2405.13230v3, DOI:
+   arXiv:2405.13230, https://arxiv.org/abs/2405.13230v1, DOI:
    https://doi.org/10.1016/j.jcta.2025.106047. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:

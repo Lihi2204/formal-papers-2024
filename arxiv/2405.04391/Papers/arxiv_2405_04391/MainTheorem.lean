@@ -43,25 +43,25 @@ axioms:
 ## Main declarations
 
 * `Papers.arxiv_2405_04391.main_result`, `Papers.arxiv_2405_04391.main_result_atTop`:
-  Theorem `\ref{Main result}` (`lines 137–141`, `307–312`).
+  Theorem 1.4 (`lines 137–141`, `307–312`).
 * `Papers.arxiv_2405_04391.corollary_main_result`,
   `Papers.arxiv_2405_04391.corollary_main_result_atTop`:
-  Corollary `\ref{Corollary of main result}` (`lines 148–153`).
+  Corollary 1.5 (`lines 148–153`).
 * `Papers.arxiv_2405_04391.isDensityReducing_of_bounded_ball_card`: qualitative Section 4.2
   (`line 368`) sufficiency criterion for `IsDensityReducing`.
 * `Papers.arxiv_2405_04391.main_result_witness_zmod_five`: non-degenerate witness on `ZMod 5`.
 
 ## Source correspondence
 
-* Section 1.2, Theorem `\ref{Main result}` (`lines 137–141`) and Section 3.3 (`lines 307–312`) ↔
+* Section 1.2, Theorem 1.4 (`lines 137–141`) and Section 3.3 (`lines 307–312`) ↔
   `main_result`, `main_result_atTop`.
-* Section 1.2, Corollary `\ref{Corollary of main result}` (`lines 148–153`) ↔
+* Section 1.2, Corollary 1.5 (`lines 148–153`) ↔
   `corollary_main_result`, `corollary_main_result_atTop`.
 * Section 4.2 (`line 368`) ↔ `isDensityReducing_of_bounded_ball_card`.
 
 ## Formalization Notes
 
-* In Theorem `\ref{Main result}` (`lines 137–141` of `arXiv:2405.04391v1`), the pairwise support
+* In Theorem 1.4 (`lines 137–141` of `arXiv:2405.04391v1`), the pairwise support
   distance hypothesis is stated using the unshifted threshold `L(S, E_t)`, which is repaired here
   to the translation-invariant threshold `Finset.transSumsetThreshold S (E t)` (`L*(S, E_t)`),
   matching `Papers/arxiv_2405_04391/SunflowerBalls.lean`.
@@ -82,7 +82,7 @@ namespace Papers.arxiv_2405_04391
 open LinearMap
 open scoped BigOperators
 
-/-! ### Main Theorem (`\ref{Main result}`) and Corollary (`\ref{Corollary of main result}`) -/
+/-! ### Main Theorem (Theorem 1.4) and Corollary (Corollary 1.5) -/
 
 section MainTheorem
 

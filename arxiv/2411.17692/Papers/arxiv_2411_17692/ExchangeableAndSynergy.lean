@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xinhao Fan, Shreesh P Mysore, "Quantifying
    information stored in synaptic connections rather than in firing activities of neural
-   networks", arXiv:2411.17692 (v1), https://arxiv.org/abs/2411.17692v1. Original paper copyright
+   networks", arXiv:2411.17692 (v2), https://arxiv.org/abs/2411.17692v2. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 Simulation covariance spectra (Sets 1–3), single-synapse MI positivity and monotonicity in `N`,
 disjoint additivity, shared-neuron synergy, and non-vacuity under standard Lean axioms
-(`arXiv:2411.17692v1`, Sections 3.1–3.3, 4.1–4.3, and 5.1, `manuscript.tex` lines 371–509 and
+(`arXiv:2411.17692v2`, Sections 3.1–3.3, 4.1–4.3, and 5.1, `manuscript.tex` lines 371–509 and
 553–601). Source discrepancies: None. -/
 
 @[expose] public section

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Clotilde Djuikem, Julien Arino,
-   "Transmission of multiple pathogens across species", arXiv:2405.20264 (v1),
+   "Transmission of multiple pathogens across species", arXiv:2405.20264 (v2),
    https://arxiv.org/abs/2405.20264, DOI: https://doi.org/10.1007/s11538-025-01469-3.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,7 +20,7 @@ import PaperLib.LinearAlgebra.Matrix.SmallGain
 import Mathlib.Tactic.Positivity
 
 /-!
-# Repaired Theorem 3 and MBPA Threshold Analysis (`arXiv:2405.20264v1`, Section 2.5 & Appendix C)
+# Repaired Theorem 3 and MBPA Threshold Analysis (`arXiv:2405.20264v2`, Section 2.5 & Appendix C)
 
 This module formalizes the multitype branching process approximation (MBPA) fixed-point and
 threshold theory (`main.tex:451-508, 1629-1682`) under standard Lean axioms

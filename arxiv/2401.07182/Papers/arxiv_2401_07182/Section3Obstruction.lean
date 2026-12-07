@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ualbai Umirbaev, "Erroneous proofs of the
-   wildness of some automorphisms of free metabelian Lie algebras", arXiv:2401.07182 (v1),
+   wildness of some automorphisms of free metabelian Lie algebras", arXiv:2401.07182 (v2),
    https://arxiv.org/abs/2401.07182. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.RingTheory.MvPolynomial.Homogeneous
 # Section 3 (Part II): Rank-`4` Characteristic-`3` Obstruction
 
 This module establishes the rank-`4` characteristic-`3` obstruction for the Özkurt–Ekici
-automorphism `ψ` (`main.tex` line 455, `arXiv:2401.07182v1`): over
+automorphism `ψ` (`main.tex` line 455, `arXiv:2401.07182v2`): over
 any field `K` of characteristic `3`, no tame automorphism `φ̄ ∈ TAut(M₄)` satisfies
 `φ̄⁻¹ * ψ ∈ IAut₄(M₄)`.
 
@@ -34,7 +34,7 @@ any field `K` of characteristic `3`, no tame automorphism `φ̄ ∈ TAut(M₄)` 
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2401.07182v1`), lines 424–460.
+* `main.tex` (`arXiv:2401.07182v2`), lines 424–460.
 
 ## Formalization Notes
 

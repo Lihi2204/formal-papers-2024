@@ -919,7 +919,7 @@ lemma exists_cti_iff_not_postfixpoint {bv : Finset V} (L : BoundedLang Sig V bv)
 theorem symbolicAbstraction_init_le_lfp {bv : Finset V} (L : BoundedLang Sig V bv)
     (T : TransitionSystem.{u, v, w, s} Sig V) :
     OrderDual.toDual (Set.univ : Set L.Form) ≤ (L.bestAbstractTrans T).lfp :=
-  Set.subset_univ _
+  Set.subset_univ (OrderDual.ofDual (L.bestAbstractTrans T).lfp)
 
 /-- Soundness and strict progress of one symbolic abstraction CTI update (`main.tex:1015-1017`):
 updating `F` to `F ⊔ α({s'}) = F ∩ α({s'})` preserves `F ⊑_A lfp T^♯` and strictly weakens `F`. -/

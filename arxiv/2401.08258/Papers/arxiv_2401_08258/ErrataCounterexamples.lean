@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Petar Popovski, "Time, Simultaneity, and
-   Causality in Wireless Networks with Sensing and Communications", arXiv:2401.08258 (v1),
+   Causality in Wireless Networks with Sensing and Communications", arXiv:2401.08258 (v2),
    https://arxiv.org/abs/2401.08258. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 
 This module provides explicit Lean 4 counterexamples on genuine continuous and discrete carriers
 for five mathematical discrepancies in Petar Popovski, *"Time, Simultaneity, and Causality in
-Wireless Networks with Sensing and Communications"* (`arXiv:2401.08258v1`), together with their
+Wireless Networks with Sensing and Communications"* (`arXiv:2401.08258v2`), together with their
 repaired statements and joint non-vacuity witnesses on a continuous product probability space with
 independent exponential transmission times and a uniform Temporal Window of Integration (TWI)
 offset, under standard Lean axioms.
@@ -80,7 +80,7 @@ offset, under standard Lean axioms.
 
 ## Formalization notes
 
-All five source discrepancies in `arXiv:2401.08258v1` are disproved on genuine carriers satisfying
+All five source discrepancies in `arXiv:2401.08258v2` are disproved on genuine carriers satisfying
 all standing assumptions of the paper and paired with their repaired statements.
 -/
 

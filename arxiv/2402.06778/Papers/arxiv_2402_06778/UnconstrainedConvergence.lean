@@ -20,7 +20,7 @@ Proves vanishing mean gradient and mean step (`tendsto_mean_grad_zero`,
 Corollary 1), asymptotic agent consensus and limit-point optimality
 (`tendsto_disagreement_zero`, `dqn_limit_point_isMinOn`, Theorem 1), and objective-value
 convergence (`tendsto_aggAvgObj_mean_eq_min`, `tendsto_jointObj_eq_sum_min`, Theorem 2)
-for `arXiv:2402.06778v1`, under standard Lean axioms.
+for `arXiv:2402.06778v2`, under standard Lean axioms.
 -/
 
 namespace Papers.arxiv_2402_06778

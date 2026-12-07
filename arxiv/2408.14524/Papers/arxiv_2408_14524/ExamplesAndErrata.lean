@@ -15,10 +15,10 @@ import Papers.arxiv_2408_14524.DiscriminantFormula
 import TauCeti.NumberTheory.NumberField.Index.Discriminant
 
 /-!
-# Worked Examples and Intended-Domain Counterexamples (`arXiv:2408.14524v1`)
+# Worked Examples and Intended-Domain Counterexamples (`arXiv:2408.14524v2`)
 
 This module formalizes all four examples in Section 4 of Chatterjee and Kumar
-(`arXiv:2408.14524v1`, lines 500–514) as well as concrete number-field counterexamples on
+(`arXiv:2408.14524v2`, lines 500–514) as well as concrete number-field counterexamples on
 `AdjoinRoot` extensions satisfying every standing assumption of the paper ($n > 4$, $abc \neq 0$,
 $n^2 = a k$, $\gcd(a, k) = 1$) for Errata 2, 3, and 4 (Erratum 1 is verified in
 `DiscriminantFormula`):
@@ -70,7 +70,7 @@ $n^2 = a k$, $\gcd(a, k) = 1$) for Errata 2, 3, and 4 (Erratum 1 is verified in
 
 * Provides compiling number-field witnesses refuting the unedited statements of Lemma 2.5 /
   Theorem 1.2(3), Proposition 1.4, and Theorem 1.2(6)(I)(i)–(iii) on genuine `AdjoinRoot`
-  extensions satisfying all standing assumptions of `arXiv:2408.14524v1`.
+  extensions satisfying all standing assumptions of `arXiv:2408.14524v2`.
 -/
 
 public section
@@ -521,7 +521,7 @@ theorem irr_quad_7_1_2_11 : Irreducible (quadrinomial 7 1 2 11) := by
       zmod2_poly_eq_of_sub (R := X ^ 7 + X ^ 8 + X ^ 13 + X ^ 14) ?_⟩
     ring
 
-/-! ### 2. Worked Examples (Section 4 of `arXiv:2408.14524v1`) -/
+/-! ### 2. Worked Examples (Section 4 of `arXiv:2408.14524v2`) -/
 
 private lemma injective_fin2_of_ne {α : Type*} (f : Fin 2 → α) (h : f 0 ≠ f 1) :
     Function.Injective f := by

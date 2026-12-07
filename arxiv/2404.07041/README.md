@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2404.07041` — *A note on spectral theory of integral-functional Volterra operators*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Formalization notes and statement discrepancies identified in Denis Sidorov, *A note on spectral
@@ -169,7 +171,7 @@ theorem.
 
 - **Title**: *A note on spectral theory of integral-functional Volterra operators*
 - **Author**: Denis Sidorov
-- **Source**: [https://arxiv.org/abs/2404.07041](https://arxiv.org/abs/2404.07041) (`arXiv:2404.07041`, arXiv `math.DS`, publication date `2024-04-10`, staged source `templateArxiv.tex`)
+- **Source**: [https://arxiv.org/abs/2404.07041](https://arxiv.org/abs/2404.07041) (`arXiv:2404.07041v1`, arXiv `math.DS`, publication date `2024-04-10`, staged source `templateArxiv.tex`)
 - **Copyright**: Copyright © 2024 Denis Sidorov (retained under the Creative Commons Attribution 4.0 International license; the source preprint acknowledges support from the Ministry of Science and Higher Education of Russian Federation within project FZZS-2024-0003).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — canonical URL [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/), legal code [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Disclaimer of Warranties**: The source material and adapted formalization are provided without warranties of any kind (see Section 5 of the CC BY 4.0 Legal Code at [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).

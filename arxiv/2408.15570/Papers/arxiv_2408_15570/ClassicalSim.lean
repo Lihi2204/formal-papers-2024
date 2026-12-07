@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daiki Suruga, "Direct sum theorems beyond
-   query complexity", arXiv:2408.15570, https://arxiv.org/abs/2408.15570, DOI:
+   query complexity", arXiv:2408.15570v1, https://arxiv.org/abs/2408.15570, DOI:
    https://doi.org/10.1109/ISIT63088.2025.11195428. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -91,7 +91,7 @@ theorem sum_coordCost [TopologicalSpace Θ] [Fintype Y] (N : ClassicalOracle Θ 
   | leaf _ => simp [coordCost]
   | query q next ih =>
     simp only [coordCost, sum_add_distrib, sum_ite_eq, mem_univ, ↓reduceIte,
-      OracleTree.expectedCost_query]
+      OracleTree.expectedCost_query (N.prod n) θ q next]
     congr 1
     rw [sum_comm]
     refine sum_congr rfl fun y _ ↦ ?_
@@ -408,34 +408,55 @@ theorem expectedCost_repeatN [CompactSpace Θ] [SecondCountableTopology Θ]
     (π : ClassicalAlg.{w} X Y Out) (N : ClassicalOracle Θ X Y) :
     ∀ {n : ℕ} (μ : Fin n → ProbabilityMeasure Θ),
       (π.repeatN n).expectedCost (N.prod n) (piProb μ) =
-        ∑ i : Fin n, π.expectedCost N (μ i)
-  | 0, _ => by simp [repeatN, const, expectedCost, OracleTree.expectedCost]
-  | n + 1, μ => by
-    rw [repeatN, expectedCost_seqFirst, expectedCost_repeatN, Fin.sum_univ_succ]
+        ∑ i : Fin n, π.expectedCost N (μ i) := by
+  intro n
+  induction n with
+  | zero =>
+    intro μ
+    rw [repeatN, ClassicalAlg.expectedCost_const Fin.elim0 (N.prod 0) (piProb μ)]
+    simp
+  | succ n ih =>
+    intro μ
+    rw [repeatN, expectedCost_seqFirst π (π.repeatN n) N, ih, Fin.sum_univ_succ]
 
 theorem varianceCost_repeatN [CompactSpace Θ] [SecondCountableTopology Θ]
     [MeasurableSpace Θ] [BorelSpace Θ]
     (π : ClassicalAlg.{w} X Y Out) (N : ClassicalOracle Θ X Y) :
     ∀ {n : ℕ} (μ : Fin n → ProbabilityMeasure Θ),
       (π.repeatN n).varianceCost (N.prod n) (piProb μ) =
-        ∑ i : Fin n, π.varianceCost N (μ i)
-  | 0, _ => by
-    simp [repeatN, const, ofTree, varianceCost, expectedSqCost, expectedCost,
-      expectedSqCostAt, expectedCostAt, OracleTree.depth]
-  | n + 1, μ => by
-    rw [repeatN, varianceCost_seqFirst, varianceCost_repeatN, Fin.sum_univ_succ]
+        ∑ i : Fin n, π.varianceCost N (μ i) := by
+  intro n
+  induction n with
+  | zero =>
+    intro μ
+    have hsq : ∀ θ,
+        (const.{w} (X := Fin 0 × X) (Y := Y) (Fin.elim0 : Fin 0 → Out)).expectedSqCostAt
+          (N.prod 0) θ = 0 :=
+      fun θ ↦ by
+        rw [ClassicalAlg.expectedSqCostAt_eq_sum, ClassicalAlg.const_eq_ofTree,
+          ClassicalAlg.bound_ofTree, OracleTree.depth_leaf]
+        simp
+    rw [repeatN, ClassicalAlg.varianceCost_eq_sub, ClassicalAlg.expectedCost_const,
+      ClassicalAlg.expectedSqCost_eq_integral]
+    simp [hsq]
+  | succ n ih =>
+    intro μ
+    rw [repeatN, varianceCost_seqFirst π (π.repeatN n) N, ih, Fin.sum_univ_succ]
 
 omit [Fintype X] in
 theorem errorProbAt_repeatN_coord [Finite X] (π : ClassicalAlg.{w} X Y Out)
     (N : ClassicalOracle Θ X Y)
     (F : Θ → Set Out) :
     ∀ {n : ℕ} (i : Fin n) (θ : Fin n → Θ),
-      (π.repeatN n).errorProbAt (N.prod n) (coordTarget F i) θ = π.errorProbAt N F (θ i)
-  | 0, i, _ => Fin.elim0 i
-  | n + 1, i, θ => by
-    rw [repeatN, errorProbAt_seqFirst_coord]
+      (π.repeatN n).errorProbAt (N.prod n) (coordTarget F i) θ = π.errorProbAt N F (θ i) := by
+  intro n
+  induction n with
+  | zero => intro i _; exact Fin.elim0 i
+  | succ n ih =>
+    intro i θ
+    rw [repeatN, errorProbAt_seqFirst_coord π (π.repeatN n) N F]
     refine Fin.cases rfl (fun j ↦ ?_) i
-    exact errorProbAt_repeatN_coord π N F j (fun l ↦ θ l.succ)
+    exact ih j (fun l ↦ θ l.succ)
 
 omit [Fintype X] in
 theorem distErrorProb_repeatN_coord [Finite X] [MeasurableSpace Θ] [BorelSpace Θ]

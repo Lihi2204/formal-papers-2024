@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Donghoon Kim, Tomotaka Kuwahara, Keiji
-   Saito, "Thermal Area Law in Long-Range Interacting Systems", arXiv:2404.04172 (v1),
+   Saito, "Thermal Area Law in Long-Range Interacting Systems", arXiv:2404.04172 (v3),
    https://arxiv.org/abs/2404.04172, DOI: https://doi.org/10.1103/PhysRevLett.134.020402.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -16,12 +16,12 @@ public import Papers.arxiv_2404_04172.AreaLaw
 import PaperLib.InformationTheory.QuantumEntropy.StrongSubadditivity
 
 /-!
-# Thermofield Double State and Entanglement-Entropy Mutual-Information Bound (`TFDEE`, L558–565)
+# Thermofield Double State and Entanglement-Entropy Mutual-Information Bound (`TFDEE`, L519–530)
 
 This module formalizes the thermofield double (TFD) state vector `|TFD⟩`, its pure density matrix
 `|TFD⟩⟨TFD|` on the doubled Hilbert space, marginal reductions to `ρ_β` and `ρ_βᵀ`, and the
 bipartite mutual-information upper bounds $\mathcal{I}_{\rho_\beta}(A : B) \le \mathcal{E}$ and
-$\mathcal{I}_{\rho_\beta}(A : B) \le 2 \mathcal{E}$ (`TFDEE`, `Thermal_area_main.tex:558–565`)
+$\mathcal{I}_{\rho_\beta}(A : B) \le 2 \mathcal{E}$ (`TFDEE`, `Thermal_area_main.tex:519–530`)
 via weak monotonicity (`PaperLib.InformationTheory.QuantumEntropy.StrongSubadditivity`), using
 only standard Lean axioms.
 
@@ -38,8 +38,8 @@ only standard Lean axioms.
 
 ## Source correspondence
 
-`Thermal_area_main.tex`:
-- Thermofield double state and mutual-information bound (`TFDEE`, lines 558–565):
+`Thermal_area_main.tex` (`v3`):
+- Thermofield double state and mutual-information bound (`TFDEE`, lines 519–530):
   `tfdVec`, `tfdState`, `tfdBipartiteState`, `tfdEntanglementEntropy`,
   `bipartiteMutualInfo_le_two_mul_tfdEntanglementEntropy`.
 
@@ -63,7 +63,7 @@ private def tfdEquiv {L S : Type*} [DecidableEq L] {Λ A B : Finset L}
   (Equiv.prodProdProdComm (A → S) (A → S) (B → S) (B → S)).trans
     ((bipartiteEquiv hAB hUnion).symm.prodCongr (bipartiteEquiv hAB hUnion).symm)
 
-/-- Thermofield double state vector `|TFD⟩` in `(Λ → S) × (Λ → S) → ℂ` (`L558`), with
+/-- Thermofield double state vector `|TFD⟩` in `(Λ → S) × (Λ → S) → ℂ` (`L521–524`), with
 amplitudes `(√ρ_β)_{σ, τ}` where `ρ_β = gibbsDensity H β⁻¹`. -/
 def tfdVec {L S : Type*} [DecidableEq L] [Fintype S] [DecidableEq S] {Λ : Finset L}
     (H : Matrix (Λ → S) (Λ → S) ℂ) (β : ℝ) : (Λ → S) × (Λ → S) → ℂ :=
@@ -92,7 +92,7 @@ def tfdBipartiteState {L S : Type*} [DecidableEq L] [Fintype S] [DecidableEq S]
   (tfdState H β).submatrix (tfdEquiv hAB hUnion) (tfdEquiv hAB hUnion)
 
 /-- Entanglement entropy $\mathcal{E} = S(\sigma_{A_L, A_R})$ of the TFD state across the
-bipartition `(A_L, A_R) | (B_L, B_R)` (`TFDEE`, `Thermal_area_main.tex:560–562`). -/
+bipartition `(A_L, A_R) | (B_L, B_R)` (`TFDEE`, `Thermal_area_main.tex:526–528`). -/
 def tfdEntanglementEntropy {L S : Type*} [DecidableEq L] [Fintype S] [DecidableEq S]
     {Λ A B : Finset L} (hAB : Disjoint A B) (hUnion : A ∪ B = Λ)
     (H : Matrix (Λ → S) (Λ → S) ℂ) (β : ℝ) : ℝ :=

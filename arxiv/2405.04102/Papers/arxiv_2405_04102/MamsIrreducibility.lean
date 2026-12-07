@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Isaac Grosof, Yige Hong, Mor
    Harchol-Balter, "Analysis of Markovian Arrivals and Service with Applications to Intermittent
-   Overload", arXiv:2405.04102 (v1), https://arxiv.org/abs/2405.04102. Original paper copyright
+   Overload", arXiv:2405.04102 (v4), https://arxiv.org/abs/2405.04102. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2405_04102.Defs
 
 This module establishes the pure-jump structural properties of the 3D MAMS process
 $(Q(t), Y_A(t), Y_C(t))$ on $\mathbb{N} \times A \times C$ and the exponential stationary moment
-criterion from Appendix C of `arXiv:2405.04102v1`:
+criterion from Appendix C of `arXiv:2405.04102v4`:
 
 1. **Bounded jump rates and local finiteness** (`MamsQueue.uniformRateBound`,
    `MamsQueue.isBoundedJumpKernel_jumpKernel`, `MamsQueue.finite_jumpKernel_out`,
@@ -46,7 +46,7 @@ All declarations in this module hold under standard Lean axioms.
 
 ## Source correspondence
 
-* `arXiv:2405.04102v1`, Appendix C (`appendix_lemmas.tex:224-255`):
+* `arXiv:2405.04102v4`, Appendix C (`appendix_lemmas.tex:224-255`):
   - Lemma 4.1 (`appendix_lemmas.tex:224-230`, uniform transition-rate bound):
     `MamsQueue.uniformRateBound`, `MamsQueue.isBoundedJumpKernel_jumpKernel`.
   - 3D irreducibility and local finiteness on $\mathbb{N} \times A \times C$:
@@ -57,7 +57,7 @@ All declarations in this module hold under standard Lean axioms.
 
 ## Formalization Notes
 
-* In `arXiv:2405.04102v1`, Lemma C.1 (`appendix_lemmas.tex:243-254`, restating Theorem 2.3 of
+* In `arXiv:2405.04102v4`, Lemma C.1 (`appendix_lemmas.tex:243-254`, restating Theorem 2.3 of
   B. Hajek, *Adv. in Appl. Probab.* 14 (1982), 502–525), the bounded-jump display
   (`appendix_lemmas.tex:251`) states
   the one-sided upward jump bound $V(q', j_A, j_C) - V(q, i_A, i_C) \le d$ rather than the

@@ -56,7 +56,7 @@ axioms:
   `exists_unique_greedyTerminatesAt`, `errata_termination_occCountJ_fin2_fin2`
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2408_05984
 
@@ -65,28 +65,28 @@ open Finset
 section Reindexing
 
 /-- Reindex the columns of an $r \times m$ word matrix along a length equality `h : m = m'`. -/
-def reindexCols {r m m' : ℕ} (h : m = m') (M : WordMatrix r m ℕ) : WordMatrix r m' ℕ :=
+@[expose] def reindexCols {r m m' : ℕ} (h : m = m') (M : WordMatrix r m ℕ) : WordMatrix r m' ℕ :=
   fun j i ↦ M j (i.cast h.symm)
 
 lemma reindexCols_def {r m m' : ℕ} (h : m = m') (M : WordMatrix r m ℕ) :
-    reindexCols h M = fun j i ↦ M j (i.cast h.symm) := rfl
+    reindexCols h M = fun j i ↦ M j (i.cast h.symm) := by rfl
 
 @[simp, grind =]
 theorem reindexCols_apply {r m m' : ℕ} (h : m = m') (M : WordMatrix r m ℕ)
     (j : Fin r) (i : Fin m') :
-    reindexCols h M j i = M j (i.cast h.symm) := rfl
+    reindexCols h M j i = M j (i.cast h.symm) := by rfl
 
 /-- Reindex the entries and indices of a $d$-dimensional $m$-permutation along `h : m = m'`. -/
 def reindexPerm {d m m' : ℕ} (h : m = m') (P : MultiDimPerm d m) : MultiDimPerm d m' :=
   fun j ↦ (finCongr h).permCongr (P j)
 
 lemma reindexPerm_def {d m m' : ℕ} (h : m = m') (P : MultiDimPerm d m) :
-    reindexPerm h P = fun j ↦ (finCongr h).permCongr (P j) := rfl
+    reindexPerm h P = fun j ↦ (finCongr h).permCongr (P j) := by rfl
 
 @[simp, grind =]
 theorem reindexPerm_apply {d m m' : ℕ} (h : m = m') (P : MultiDimPerm d m)
     (j : Fin (d - 1)) (i : Fin m') :
-    reindexPerm h P j i = (P j (i.cast h.symm)).cast h := rfl
+    reindexPerm h P j i = (P j (i.cast h.symm)).cast h := by rfl
 
 @[simp]
 theorem reindexPerm_symm_apply {d m m' : ℕ} (h : m = m') (P : MultiDimPerm d m) :
@@ -133,21 +133,21 @@ section GreedyAlgorithmDefinitions
 
 /-- Initial $(d - 1) \times (0 + (n - 1))$ word matrix $U'_{d;n,0} := I_{d;n-1}$ of the greedy
 algorithm. -/
-def greedyInit (d n : ℕ) : WordMatrix (d - 1) (0 + (n - 1)) ℕ :=
+@[expose] def greedyInit (d n : ℕ) : WordMatrix (d - 1) (0 + (n - 1)) ℕ :=
   reindexCols (Nat.zero_add (n - 1)).symm (MultiDimPerm.identity d (n - 1)).toWordMatrix
 
 lemma greedyInit_def (d n : ℕ) :
     greedyInit d n =
-      reindexCols (Nat.zero_add (n - 1)).symm (MultiDimPerm.identity d (n - 1)).toWordMatrix :=
+      reindexCols (Nat.zero_add (n - 1)).symm (MultiDimPerm.identity d (n - 1)).toWordMatrix := by
   rfl
 
-theorem greedyInit_hasDistinctRows (d n : ℕ) : (greedyInit d n).HasDistinctRows :=
-  reindexCols_hasDistinctRows _ (MultiDimPerm.identity d (n - 1)).hasDistinctRows_toWordMatrix
+theorem greedyInit_hasDistinctRows (d n : ℕ) : (greedyInit d n).HasDistinctRows := by
+  exact reindexCols_hasDistinctRows _ (MultiDimPerm.identity d (n - 1)).hasDistinctRows_toWordMatrix
 
 /-- Single greedy step attempting to extend a $(d - 1) \times (k + (n - 1))$ matrix `M` by the
 lexicographically first extension of its $(n - 1)$-column suffix whose reduced form does not yet
 appear among the $k$ length-$n$ reduced windows of `M`. Returns `none` at termination. -/
-noncomputable def greedyStepOpt (d n : ℕ) (hn : 2 ≤ n) (k : ℕ)
+@[expose] noncomputable def greedyStepOpt (d n : ℕ) (hn : 2 ≤ n) (k : ℕ)
     (M : WordMatrix (d - 1) (k + (n - 1)) ℕ) :
     Option (WordMatrix (d - 1) (k + 1 + (n - 1)) ℕ) :=
   let suffix : WordMatrix (d - 1) (n - 1) ℕ := M.window k (n - 1) (by omega)
@@ -163,7 +163,7 @@ noncomputable def greedyStepOpt (d n : ℕ) (hn : 2 ≤ n) (k : ℕ)
     none
 
 /-- Combined `(active, matrix)` state of the greedy algorithm at step `k`. -/
-noncomputable def greedyState (d n : ℕ) (hn : 2 ≤ n) :
+@[expose] noncomputable def greedyState (d n : ℕ) (hn : 2 ≤ n) :
     (k : ℕ) → Bool × WordMatrix (d - 1) (k + (n - 1)) ℕ
   | 0 => (true, greedyInit d n)
   | k + 1 =>
@@ -177,23 +177,23 @@ noncomputable def greedyState (d n : ℕ) (hn : 2 ≤ n) :
 
 /-- Boolean flag indicating whether the greedy algorithm has reached step `k` without
 terminating earlier. -/
-noncomputable def greedyActive (d n : ℕ) (hn : 2 ≤ n) (k : ℕ) : Bool :=
+@[expose] noncomputable def greedyActive (d n : ℕ) (hn : 2 ≤ n) (k : ℕ) : Bool :=
   (greedyState d n hn k).1
 
 /-- Matrix $U'_{d;n,k}$ maintained by the greedy algorithm at step `k`. -/
-noncomputable def greedyMat (d n : ℕ) (hn : 2 ≤ n) (k : ℕ) :
+@[expose] noncomputable def greedyMat (d n : ℕ) (hn : 2 ≤ n) (k : ℕ) :
     WordMatrix (d - 1) (k + (n - 1)) ℕ :=
   (greedyState d n hn k).2
 
 /-- Predicate asserting that the greedy algorithm reaches step `k` and terminates at step `k`. -/
-def greedyTerminatesAt (d n : ℕ) (hn : 2 ≤ n) (k : ℕ) : Prop :=
+@[expose] def greedyTerminatesAt (d n : ℕ) (hn : 2 ≤ n) (k : ℕ) : Prop :=
   greedyActive d n hn k = true ∧ greedyStepOpt d n hn k (greedyMat d n hn k) = none
 
 @[simp]
-theorem greedyActive_zero (d n : ℕ) (hn : 2 ≤ n) : greedyActive d n hn 0 = true := rfl
+theorem greedyActive_zero (d n : ℕ) (hn : 2 ≤ n) : greedyActive d n hn 0 = true := by rfl
 
 @[simp]
-theorem greedyMat_zero (d n : ℕ) (hn : 2 ≤ n) : greedyMat d n hn 0 = greedyInit d n := rfl
+theorem greedyMat_zero (d n : ℕ) (hn : 2 ≤ n) : greedyMat d n hn 0 = greedyInit d n := by rfl
 
 private lemma greedyState_succ (d n : ℕ) (hn : 2 ≤ n) (k : ℕ) :
     greedyState d n hn (k + 1) =
@@ -257,19 +257,19 @@ private lemma greedyActive_succ_false_of_step_none {d n : ℕ} {hn : 2 ≤ n} {k
 
 /-- The $k$-th length-$n$ reduced window $\sigma_k := \mathrm{red}(\Pi_k \cdots \Pi_{k+n-1})$
 ($1 \le k$). -/
-noncomputable def sigma (d n : ℕ) (hn : 2 ≤ n) (k : ℕ) (hk : 1 ≤ k) : MultiDimPerm d n :=
+@[expose] noncomputable def sigma (d n : ℕ) (hn : 2 ≤ n) (k : ℕ) (hk : 1 ≤ k) : MultiDimPerm d n :=
   ((greedyMat d n hn k).window (k - 1) n (by omega)).red
 
 lemma sigma_def (d n : ℕ) (hn : 2 ≤ n) (k : ℕ) (hk : 1 ≤ k) :
-    sigma d n hn k hk = ((greedyMat d n hn k).window (k - 1) n (by omega)).red := rfl
+    sigma d n hn k hk = ((greedyMat d n hn k).window (k - 1) n (by omega)).red := by rfl
 
 /-- The $(n - 1)$-column suffix reduced form
 $\sigma'_k := \mathrm{red}(\Pi_{k+1} \cdots \Pi_{k+n-1})$ ($0 \le k$). -/
-noncomputable def sigmaPrime (d n : ℕ) (hn : 2 ≤ n) (k : ℕ) : MultiDimPerm d (n - 1) :=
+@[expose] noncomputable def sigmaPrime (d n : ℕ) (hn : 2 ≤ n) (k : ℕ) : MultiDimPerm d (n - 1) :=
   ((greedyMat d n hn k).window k (n - 1) (by omega)).red
 
 lemma sigmaPrime_def (d n : ℕ) (hn : 2 ≤ n) (k : ℕ) :
-    sigmaPrime d n hn k = ((greedyMat d n hn k).window k (n - 1) (by omega)).red := rfl
+    sigmaPrime d n hn k = ((greedyMat d n hn k).window k (n - 1) (by omega)).red := by rfl
 
 /-- The occurrence count $J_k := |\{0 \le j \le k : \sigma'_j = \sigma'_k\}|$. -/
 noncomputable def occCountJ (d n : ℕ) (hn : 2 ≤ n) (k : ℕ) : ℕ :=
@@ -277,7 +277,7 @@ noncomputable def occCountJ (d n : ℕ) (hn : 2 ≤ n) (k : ℕ) : ℕ :=
 
 lemma occCountJ_def (d n : ℕ) (hn : 2 ≤ n) (k : ℕ) :
     occCountJ d n hn k =
-      #{j ∈ Finset.range (k + 1) | sigmaPrime d n hn j = sigmaPrime d n hn k} := rfl
+      #{j ∈ Finset.range (k + 1) | sigmaPrime d n hn j = sigmaPrime d n hn k} := by rfl
 
 end GreedyAlgorithmDefinitions
 

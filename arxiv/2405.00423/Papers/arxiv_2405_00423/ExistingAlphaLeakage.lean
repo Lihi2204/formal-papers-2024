@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ni Ding, Mohammad Amin Zarrabian, Parastoo
    Sadeghi, "$\alpha$-leakage by R\'{e}nyi Divergence and Sibson Mutual Information",
-   arXiv:2405.00423 (v1), https://arxiv.org/abs/2405.00423. Original paper copyright (c) 2024
+   arXiv:2405.00423 (v8), https://arxiv.org/abs/2405.00423. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import Mathlib.Topology.Order.IntermediateValue
 
 This module formalizes Parts 1–3 of the Markov-constrained Section IV-A claims of Ni Ding,
 Mohammad Amin Zarrabian, and Parastoo Sadeghi, *$\alpha$-leakage by Rényi Divergence and Sibson
-Mutual Information* (`arXiv:2405.00423v1`), under standard Lean axioms (`propext`,
+Mutual Information* (`arXiv:2405.00423v8`), under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`) (with Parts 4–5—concrete `Bool` distributions, counterexamples
 and unboundedness refutations for `ITW2024.tex:390,392`, and joint intended-domain non-vacuity
 witnesses—moved to `Papers.arxiv_2405_00423.MarkovCounterexamples`):

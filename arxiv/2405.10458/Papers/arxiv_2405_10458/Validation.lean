@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jonathan P Williams, Yang Liu, "Decision
-   theory via model-free generalized fiducial inference", arXiv:2405.10458,
+   theory via model-free generalized fiducial inference", arXiv:2405.10458v1,
    https://arxiv.org/abs/2405.10458. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,6 +12,7 @@ module
 
 public import Papers.arxiv_2405_10458.Consistency
 
+import PaperLib.Probability.EmpiricalProcess.Generalization
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
@@ -21,9 +22,9 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 Concrete instantiation of the Dempster–Hill MFGF decision-theoretic framework on the Section 4
 numerical illustration setting (`[-3, 3]`, squared-error loss
 `\ell(\vartheta, y) = (y - \vartheta)^2`), centered continuous laws, joint non-vacuity verification
-of the main consistency theorems, and a compiling counterexample on `[0, 1]` showing why
-`\label{thm:consistency_uniform}` requires the uniform convergence witness function `g` to be
-evaluated at `\varepsilon / 3` rather than `\varepsilon`.
+of the main consistency theorems (Theorems 3.1 and 3.2), and a compiling counterexample on `[0, 1]`
+showing why Theorem 3.2 (`manuscript_mfgf_risk.tex:284-289`) requires the uniform convergence
+witness function `g` to be evaluated at `\varepsilon / 3` rather than `\varepsilon`.
 
 ## Main declarations
 
@@ -34,9 +35,10 @@ evaluated at `\varepsilon / 3` rather than `\varepsilon`.
 - `uniformIntervalMeasure`, `isProbabilityMeasure_uniformIntervalMeasure`,
   `instNullSingletonClassUniformIntervalMeasure`: continuous uniform probability measure on
   `[a, b]` (`a < b`).
-- `section4_pointwise_consistency_witness`: active non-vacuous instantiation of
-  `measureReal_abs_dhUpperRisk_sub_trueRisk_gt_le` on the Section 4 domain `[-3, 3]` with
-  `\ell(\vartheta, y) = (y - \vartheta)^2`.
+- `section4_pointwise_consistency_witness`, `section4_uniform_convergence_witness`,
+  `section4_uniform_consistency_witness`: active non-vacuous instantiations of Theorem 3.1,
+  Definition 2 (`HasUniformConvergenceProperty`), and Theorem 3.2 on the Section 4 domain
+  `[-3, 3]` with `\ell(\vartheta, y) = (y - \vartheta)^2`.
 - `not_uniform_consistency_at_unadjusted_epsilon`: explicit counterexample on `[0, 1]` with an
   atomless continuous probability measure and valid UCP witness `g` demonstrating that the
   unadjusted sample-size threshold `n \ge \max\{g(\varepsilon, \alpha), 3M / \varepsilon - 1\}`
@@ -45,14 +47,15 @@ evaluated at `\varepsilon / 3` rather than `\varepsilon`.
 
 ## Source correspondence
 
-- `manuscript_mfgf_risk.tex` (arXiv:2405.10458):
+- `manuscript_mfgf_risk.tex` (`arXiv:2405.10458v1`):
   - Section 4 (Numerical illustration): `sqLoss`, `convexOn_sqLoss`, `trueRisk_sqLoss_eq`,
-    `isMinOn_trueRisk_sqLoss_zero`, `section4_pointwise_consistency_witness`.
-  - Section 3.1 (Theorem 3.2 `thm:consistency_uniform` threshold witness):
-    `not_uniform_consistency_at_unadjusted_epsilon`.
+    `isMinOn_trueRisk_sqLoss_zero`, `section4_pointwise_consistency_witness`,
+    `section4_uniform_convergence_witness`, `section4_uniform_consistency_witness`.
+  - Section 3.1 (Theorem 3.2 `thm:consistency_uniform` threshold witness,
+    `manuscript_mfgf_risk.tex:284-289`): `not_uniform_consistency_at_unadjusted_epsilon`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2405_10458
 
@@ -62,7 +65,7 @@ section UniformIntervalMeasure
 
 /-- Continuous uniform probability measure on `[a, b]` for `a < b`, constructed as
 `ENNReal.ofReal (b - a)⁻¹ • volume.restrict (Icc a b)`. -/
-noncomputable def uniformIntervalMeasure (a b : ℝ) : Measure ℝ :=
+@[expose] noncomputable def uniformIntervalMeasure (a b : ℝ) : Measure ℝ :=
   ENNReal.ofReal (b - a)⁻¹ • volume.restrict (Icc a b)
 
 /-- Definitional unfolding of `uniformIntervalMeasure`. -/
@@ -108,7 +111,7 @@ end UniformIntervalMeasure
 section Section4SquaredError
 
 /-- **Squared-error loss (Section 4).** `\ell(\vartheta, y) := (y - \vartheta)^2`. -/
-def sqLoss (ϑ y : ℝ) : ℝ := (y - ϑ) ^ 2
+@[expose] def sqLoss (ϑ y : ℝ) : ℝ := (y - ϑ) ^ 2
 
 /-- Definitional unfolding of `sqLoss`. -/
 lemma sqLoss_def (ϑ y : ℝ) : sqLoss ϑ y = (y - ϑ) ^ 2 := rfl
@@ -204,6 +207,225 @@ theorem section4_pointwise_consistency_witness :
     hbdd_a hbdd_b ⟨0, by norm_num⟩ (by norm_num : (0 : ℝ) < 1)
     (by norm_num; linarith)
 
+private lemma section4_ucp_bound :
+    let P : Measure ℝ := uniformIntervalMeasure (-3) 3
+    let ℓ : Icc (-3 : ℝ) 3 → ℝ → ℝ := fun ϑ y ↦ sqLoss (ϑ : ℝ) y
+    let g : ℝ → ℝ → ℝ := fun ε' α' ↦ 2592 * Real.log (5 / α') / ε' ^ 2 + 1
+    ∀ (m : ℕ) (ε' α' : ℝ), 0 < m → 0 < ε' → 0 < α' → g ε' α' ≤ (m : ℝ) →
+      (Measure.pi fun _ : Fin m ↦ P).real
+        {y : Fin m → ℝ |
+          ε' < ⨆ ϑ : Icc (-3 : ℝ) 3, |empiricalRisk ℓ y ϑ - trueRisk P ℓ ϑ|} < α' := by
+  intro P ℓ g m ε' α' hm hε' hα' hgm
+  have : IsProbabilityMeasure P := isProbabilityMeasure_uniformIntervalMeasure (by norm_num)
+  let Pm : Measure (Fin m → ℝ) := Measure.pi fun _ : Fin m ↦ P
+  by_cases hα5 : 5 ≤ α'
+  · calc Pm.real {y : Fin m → ℝ |
+          ε' < ⨆ ϑ : Icc (-3 : ℝ) 3, |empiricalRisk ℓ y ϑ - trueRisk P ℓ ϑ|}
+        ≤ Pm.real Set.univ := measureReal_mono (Set.subset_univ _)
+      _ = 1 := probReal_univ
+      _ < α' := by linarith
+  · have hα_lt : α' < 5 := lt_of_not_ge hα5
+    have : Nonempty (Icc (-3 : ℝ) 3) := ⟨⟨0, by norm_num⟩⟩
+    have hP_supp := ae_mem_Icc_uniformIntervalMeasure (-3) 3
+    have h_id_int : Integrable (fun z : ℝ ↦ z) P :=
+      Integrable.of_mem_Icc (-3) 3 aemeasurable_id hP_supp
+    have h_sq_int : Integrable (fun z : ℝ ↦ z ^ 2) P :=
+      Integrable.of_mem_Icc 0 9 (measurable_id.pow_const 2).aemeasurable
+        (hP_supp.mono fun z hz ↦ ⟨sq_nonneg z, by nlinarith [hz.1, hz.2]⟩)
+    have hdiff_le : ∀ (y : Fin m → ℝ) (ϑ : Icc (-3 : ℝ) 3),
+        |empiricalRisk ℓ y ϑ - trueRisk P ℓ ϑ| ≤
+          |empiricalExpectation y (fun z : ℝ ↦ z ^ 2) - ∫ z, z ^ 2 ∂P| +
+            6 * |empiricalExpectation y id - ∫ z, id z ∂P| := by
+      intro y ϑ
+      have htrue_eq : trueRisk P ℓ ϑ =
+          (∫ z, z ^ 2 ∂P) - 2 * (ϑ : ℝ) * (∫ z, z ∂P) + (ϑ : ℝ) ^ 2 := by
+        have hexp : ∀ z : ℝ, ℓ ϑ z = z ^ 2 + (-2 * (ϑ : ℝ)) * z + (ϑ : ℝ) ^ 2 := fun z ↦ by
+          dsimp [ℓ]; rw [sqLoss_def]; ring
+        rw [trueRisk_def]
+        simp_rw [hexp]
+        have h1 : ∀ z : ℝ, z ^ 2 + (-2 * (ϑ : ℝ)) * z + (ϑ : ℝ) ^ 2 =
+            ((fun x : ℝ ↦ x ^ 2) + fun x : ℝ ↦ (-2 * (ϑ : ℝ)) * x) z +
+              (fun _ : ℝ ↦ (ϑ : ℝ) ^ 2) z := fun _ ↦ rfl
+        simp_rw [h1]
+        have hstep := integral_add h_sq_int (h_id_int.const_mul (-2 * (ϑ : ℝ)))
+        rw [integral_add (h_sq_int.add (h_id_int.const_mul (-2 * (ϑ : ℝ))))
+          (integrable_const ((ϑ : ℝ) ^ 2))]
+        simp only [Pi.add_apply]
+        rw [hstep, integral_const_mul, integral_const, probReal_univ, smul_eq_mul]
+        ring
+      have hemp_eq : empiricalRisk ℓ y ϑ =
+          empiricalExpectation y (fun z : ℝ ↦ z ^ 2) -
+            2 * (ϑ : ℝ) * empiricalExpectation y id + (ϑ : ℝ) ^ 2 := by
+        have hm_ne : (m : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hm.ne'
+        have hexp : ∀ i : Fin m, ℓ ϑ (y i) =
+            (y i) ^ 2 - 2 * (ϑ : ℝ) * (y i) + (ϑ : ℝ) ^ 2 := fun i ↦ by
+          dsimp [ℓ]; rw [sqLoss_def]; ring
+        rw [empiricalRisk_def, empiricalExpectation_def, empiricalExpectation_def,
+          Fintype.card_fin]
+        simp_rw [hexp, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum,
+          Finset.sum_const, Finset.card_fin, nsmul_eq_mul]
+        rw [mul_add, mul_sub, mul_left_comm (m : ℝ)⁻¹ (2 * (ϑ : ℝ)),
+          ← mul_assoc (m : ℝ)⁻¹ (m : ℝ), inv_mul_cancel₀ hm_ne, one_mul]
+        rfl
+      have hsplit : empiricalRisk ℓ y ϑ - trueRisk P ℓ ϑ =
+          (empiricalExpectation y (fun z : ℝ ↦ z ^ 2) - ∫ z, z ^ 2 ∂P) -
+            2 * (ϑ : ℝ) * (empiricalExpectation y id - ∫ z, id z ∂P) := by
+        rw [hemp_eq, htrue_eq]
+        change empiricalExpectation y (fun z : ℝ ↦ z ^ 2) -
+            2 * (ϑ : ℝ) * empiricalExpectation y id + (ϑ : ℝ) ^ 2 -
+            ((∫ z, z ^ 2 ∂P) - 2 * (ϑ : ℝ) * (∫ z, z ∂P) + (ϑ : ℝ) ^ 2) =
+          (empiricalExpectation y (fun z : ℝ ↦ z ^ 2) - ∫ z, z ^ 2 ∂P) -
+            2 * (ϑ : ℝ) * (empiricalExpectation y id - ∫ z, z ∂P)
+        ring
+      have hϑ_abs : |(ϑ : ℝ)| ≤ 3 := abs_le.mpr ⟨ϑ.2.1, ϑ.2.2⟩
+      have h2ϑ : |2 * (ϑ : ℝ)| ≤ 6 := by
+        rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+        linarith
+      calc |empiricalRisk ℓ y ϑ - trueRisk P ℓ ϑ|
+          = |(empiricalExpectation y (fun z : ℝ ↦ z ^ 2) - ∫ z, z ^ 2 ∂P) -
+              2 * (ϑ : ℝ) * (empiricalExpectation y id - ∫ z, id z ∂P)| := by rw [hsplit]
+        _ ≤ |empiricalExpectation y (fun z : ℝ ↦ z ^ 2) - ∫ z, z ^ 2 ∂P| +
+              |2 * (ϑ : ℝ) * (empiricalExpectation y id - ∫ z, id z ∂P)| := abs_sub _ _
+        _ = |empiricalExpectation y (fun z : ℝ ↦ z ^ 2) - ∫ z, z ^ 2 ∂P| +
+              |2 * (ϑ : ℝ)| * |empiricalExpectation y id - ∫ z, id z ∂P| := by rw [abs_mul]
+        _ ≤ |empiricalExpectation y (fun z : ℝ ↦ z ^ 2) - ∫ z, z ^ 2 ∂P| +
+              6 * |empiricalExpectation y id - ∫ z, id z ∂P| := by
+            gcongr
+    have hsub :
+        {y : Fin m → ℝ |
+          ε' < ⨆ ϑ : Icc (-3 : ℝ) 3, |empiricalRisk ℓ y ϑ - trueRisk P ℓ ϑ|} ⊆
+          {y : Fin m → ℝ |
+            ε' / 2 ≤ |empiricalExpectation y (fun z : ℝ ↦ z ^ 2) - ∫ z, z ^ 2 ∂P|} ∪
+            {y : Fin m → ℝ | ε' / 12 ≤ |empiricalExpectation y id - ∫ z, id z ∂P|} := by
+      intro y hy
+      by_contra hnot
+      simp only [Set.mem_union, Set.mem_ofPred_eq, not_or, not_le] at hnot
+      have hsup :
+          (⨆ ϑ : Icc (-3 : ℝ) 3, |empiricalRisk ℓ y ϑ - trueRisk P ℓ ϑ|) ≤
+            |empiricalExpectation y (fun z : ℝ ↦ z ^ 2) - ∫ z, z ^ 2 ∂P| +
+              6 * |empiricalExpectation y id - ∫ z, id z ∂P| :=
+        ciSup_le fun ϑ ↦ hdiff_le y ϑ
+      have hgt : ε' < ⨆ ϑ : Icc (-3 : ℝ) 3, |empiricalRisk ℓ y ϑ - trueRisk P ℓ ϑ| := hy
+      linarith [hnot.1, hnot.2]
+    have hsq_supp : ∀ᵐ z ∂P, (fun x : ℝ ↦ x ^ 2) z ∈ Icc (0 : ℝ) 9 :=
+      hP_supp.mono fun z hz ↦ ⟨sq_nonneg z, by nlinarith [hz.1, hz.2]⟩
+    have hhoef_sq := measureReal_abs_empiricalExpectation_sub_integral_ge_le_hoeffding
+      (P := P) hm (measurable_id.pow_const 2) (by norm_num : (0 : ℝ) < 9) hsq_supp
+      (by positivity : 0 ≤ ε' / 2)
+    have hhoef_id := measureReal_abs_empiricalExpectation_sub_integral_ge_le_hoeffding
+      (P := P) hm measurable_id (by norm_num : (-3 : ℝ) < 3) hP_supp
+      (by positivity : 0 ≤ ε' / 12)
+    have hrate_sq : -2 * (m : ℝ) * (ε' / 2) ^ 2 / (9 - 0) ^ 2 ≤ -(m : ℝ) * ε' ^ 2 / 2592 := by
+      have hm_pos : (0 : ℝ) ≤ (m : ℝ) := Nat.cast_nonneg m
+      have hnonneg : 0 ≤ (m : ℝ) * ε' ^ 2 := by positivity
+      linarith
+    have hrate_id :
+        -2 * (m : ℝ) * (ε' / 12) ^ 2 / (3 - -3) ^ 2 = -(m : ℝ) * ε' ^ 2 / 2592 := by
+      ring
+    have hg_val : g ε' α' = 2592 * Real.log (5 / α') / ε' ^ 2 + 1 := rfl
+    rw [hg_val] at hgm
+    have hlog_lt : Real.log (5 / α') < (m : ℝ) * ε' ^ 2 / 2592 := by
+      have h1 : 2592 * Real.log (5 / α') / ε' ^ 2 < (m : ℝ) := by linarith
+      have hden : 0 < ε' ^ 2 := by positivity
+      have h2 : 2592 * Real.log (5 / α') < (m : ℝ) * ε' ^ 2 := (div_lt_iff₀ hden).mp h1
+      linarith
+    have hexp_lt : 4 * Real.exp (-(m : ℝ) * ε' ^ 2 / 2592) < α' := by
+      have hneg_lt : -(m : ℝ) * ε' ^ 2 / 2592 < -Real.log (5 / α') := by linarith
+      have hexp1 : Real.exp (-(m : ℝ) * ε' ^ 2 / 2592) < Real.exp (-Real.log (5 / α')) :=
+        Real.exp_lt_exp.mpr hneg_lt
+      rw [Real.exp_neg, Real.exp_log (by positivity)] at hexp1
+      have h5 : (5 / α')⁻¹ = α' / 5 := by field_simp
+      rw [h5] at hexp1
+      linarith
+    calc Pm.real {y : Fin m → ℝ |
+            ε' < ⨆ ϑ : Icc (-3 : ℝ) 3, |empiricalRisk ℓ y ϑ - trueRisk P ℓ ϑ|}
+        ≤ Pm.real ({y : Fin m → ℝ |
+              ε' / 2 ≤ |empiricalExpectation y (fun z : ℝ ↦ z ^ 2) - ∫ z, z ^ 2 ∂P|} ∪
+              {y : Fin m → ℝ | ε' / 12 ≤ |empiricalExpectation y id - ∫ z, id z ∂P|}) :=
+            measureReal_mono hsub
+      _ ≤ Pm.real {y : Fin m → ℝ |
+              ε' / 2 ≤ |empiricalExpectation y (fun z : ℝ ↦ z ^ 2) - ∫ z, z ^ 2 ∂P|} +
+            Pm.real {y : Fin m → ℝ | ε' / 12 ≤ |empiricalExpectation y id - ∫ z, id z ∂P|} :=
+            measureReal_union_le _ _
+      _ ≤ 2 * Real.exp (-2 * (m : ℝ) * (ε' / 2) ^ 2 / (9 - 0) ^ 2) +
+            2 * Real.exp (-2 * (m : ℝ) * (ε' / 12) ^ 2 / (3 - -3) ^ 2) :=
+            add_le_add hhoef_sq hhoef_id
+      _ ≤ 2 * Real.exp (-(m : ℝ) * ε' ^ 2 / 2592) +
+            2 * Real.exp (-(m : ℝ) * ε' ^ 2 / 2592) := by
+            refine add_le_add ?_ ?_
+            · exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hrate_sq) (by norm_num)
+            · exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hrate_id.le) (by norm_num)
+      _ = 4 * Real.exp (-(m : ℝ) * ε' ^ 2 / 2592) := by ring
+      _ < α' := hexp_lt
+
+/-- **Joint non-vacuity witness for `HasUniformConvergenceProperty` (Definition 2).**
+On `[-3, 3]` with `Θ = Icc (-3 : ℝ) 3`, squared-error loss `\ell(\vartheta, y) = (y - \vartheta)^2`,
+and `P = uniformIntervalMeasure (-3) 3`, `HasUniformConvergenceProperty P ℓ` holds
+unconditionally. -/
+theorem section4_uniform_convergence_witness :
+    HasUniformConvergenceProperty (uniformIntervalMeasure (-3) 3)
+      (fun (ϑ : Icc (-3 : ℝ) 3) (y : ℝ) ↦ sqLoss (ϑ : ℝ) y) :=
+  ⟨fun ε' α' ↦ 2592 * Real.log (5 / α') / ε' ^ 2 + 1, section4_ucp_bound⟩
+
+/-- **Joint non-vacuity witness for Theorem 3.2 (`dhUpperRisk` and `mfgfCredalUpperRisk`).**
+On `[a, b] = [-3, 3]`, `Θ = Icc (-3 : ℝ) 3`, loss `\ell(\vartheta, y) = (y - \vartheta)^2`, and
+the continuous uniform distribution `P = uniformIntervalMeasure (-3) 3`, all hypotheses of Theorem
+3.2 hold simultaneously for `n = 210000`, `\varepsilon = 1`, and `\alpha = 1 / 2`. -/
+theorem section4_uniform_consistency_witness :
+    let P : Measure ℝ := uniformIntervalMeasure (-3) 3
+    have : IsProbabilityMeasure P := isProbabilityMeasure_uniformIntervalMeasure (by norm_num)
+    let ℓ : Icc (-3 : ℝ) 3 → ℝ → ℝ := fun ϑ y ↦ sqLoss (ϑ : ℝ) y
+    (Measure.pi fun _ : Fin 210000 ↦ P).real
+        {y : Fin 210000 → ℝ |
+          (1 : ℝ) < ⨆ ϑ : Icc (-3 : ℝ) 3, |dhUpperRisk (-3) 3 ℓ y ϑ - trueRisk P ℓ ϑ|} <
+        (1 / 2 : ℝ) ∧
+      (Measure.pi fun _ : Fin 210000 ↦ P).real
+        {y : Fin 210000 → ℝ | ∃ hy : ∀ i, y i ∈ Icc (-3 : ℝ) 3,
+          (1 : ℝ) < ⨆ ϑ : Icc (-3 : ℝ) 3,
+            |mfgfCredalUpperRisk (dhNonconformityIcc 210000)
+              (fun θ (z : Icc (-3 : ℝ) 3) ↦ ℓ θ (z : ℝ)) (fun i ↦ ⟨y i, hy i⟩) ϑ -
+              trueRisk P ℓ ϑ|} < (1 / 2 : ℝ) := by
+  let P : Measure ℝ := uniformIntervalMeasure (-3) 3
+  have : IsProbabilityMeasure P := isProbabilityMeasure_uniformIntervalMeasure (by norm_num)
+  have : Nonempty (Icc (-3 : ℝ) 3) := ⟨⟨0, by norm_num⟩⟩
+  let ℓ : Icc (-3 : ℝ) 3 → ℝ → ℝ := fun ϑ y ↦ sqLoss (ϑ : ℝ) y
+  let g : ℝ → ℝ → ℝ := fun ε' α' ↦ 2592 * Real.log (5 / α') / ε' ^ 2 + 1
+  have hbdd_a : BddAbove (Set.range fun ϑ : Icc (-3 : ℝ) 3 ↦ ℓ ϑ (-3)) :=
+    ⟨36, by rintro _ ⟨ϑ, rfl⟩; dsimp [ℓ, sqLoss]; nlinarith [ϑ.2.1, ϑ.2.2]⟩
+  have hbdd_b : BddAbove (Set.range fun ϑ : Icc (-3 : ℝ) 3 ↦ ℓ ϑ 3) :=
+    ⟨36, by rintro _ ⟨ϑ, rfl⟩; dsimp [ℓ, sqLoss]; nlinarith [ϑ.2.1, ϑ.2.2]⟩
+  have hM_le : boundarySupConst (-3) 3 ℓ ≤ 72 := by
+    rw [boundarySupConst_def]
+    have ha : (⨆ ϑ : Icc (-3 : ℝ) 3, ℓ ϑ (-3)) ≤ 36 :=
+      ciSup_le fun ϑ ↦ by dsimp [ℓ, sqLoss]; nlinarith [ϑ.2.1, ϑ.2.2]
+    have hb : (⨆ ϑ : Icc (-3 : ℝ) 3, ℓ ϑ 3) ≤ 36 :=
+      ciSup_le fun ϑ ↦ by dsimp [ℓ, sqLoss]; nlinarith [ϑ.2.1, ϑ.2.2]
+    linarith
+  have hlog10 : Real.log (5 / (1 / 2 : ℝ)) ≤ 9 := by
+    have h1 := Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 5 / (1 / 2 : ℝ))
+    linarith
+  have hn_ge :
+      max (g ((1 : ℝ) / 3) (1 / 2 : ℝ)) (3 * boundarySupConst (-3) 3 ℓ / (1 : ℝ) - 1) ≤
+        ((210000 : ℕ) : ℝ) := by
+    refine max_le ?_ (by norm_num; linarith)
+    dsimp [g]
+    norm_num at hlog10 ⊢
+    linarith
+  exact ⟨measureReal_iSup_abs_dhUpperRisk_sub_trueRisk_gt_lt (ℓ := ℓ)
+      (by norm_num : 0 < 210000) (by norm_num : (-3 : ℝ) ≤ 3)
+      (ae_mem_Icc_uniformIntervalMeasure (-3) 3)
+      (fun ϑ ↦ convexOn_sqLoss (-3) 3 (ϑ : ℝ))
+      (fun ϑ z _ ↦ sqLoss_nonneg (ϑ : ℝ) z)
+      (fun ϑ ↦ (measurable_id.sub measurable_const).pow_const 2)
+      hbdd_a hbdd_b section4_ucp_bound (by norm_num) (by norm_num) hn_ge,
+    measureReal_iSup_abs_mfgfCredalUpperRisk_sub_trueRisk_gt_lt (ℓ := ℓ)
+      (by norm_num : 0 < 210000) (by norm_num : (-3 : ℝ) < 3)
+      (ae_mem_Icc_uniformIntervalMeasure (-3) 3)
+      (fun ϑ ↦ convexOn_sqLoss (-3) 3 (ϑ : ℝ))
+      (fun ϑ z _ ↦ sqLoss_nonneg (ϑ : ℝ) z)
+      (fun ϑ ↦ (measurable_id.sub measurable_const).pow_const 2)
+      hbdd_a hbdd_b section4_ucp_bound (by norm_num) (by norm_num) hn_ge⟩
+
 end Section4SquaredError
 
 section UniformConsistencyErratumWitness
@@ -219,7 +441,7 @@ private lemma integral_id_uniformIntervalMeasure_zero_fifth :
   norm_num
 
 /-- **Counterexample to the unadjusted `g(\varepsilon, \alpha)` threshold in
-`\label{thm:consistency_uniform}`.**
+Theorem 3.2 (`manuscript_mfgf_risk.tex:284-289`).**
 On `[a, b] = [0, 1]` with `Θ = Unit`, convex nonnegative loss `\ell((), y) = y`, and the
 atomless continuous probability distribution `P₀ = uniformIntervalMeasure 0 (1 / 5)` supported on
 `[0, 1]`, there exists a valid uniform convergence witness function `g`

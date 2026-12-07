@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: L. M. Farrell, D. Eaton, P. Chitnelawong,
    K. Bencheikh, B. P. van Zyl, "Preserving the Hermiticity of the One-Body Density Matrix for a
-   Non-Interacting Fermi Gas", arXiv:2402.02206v1, https://arxiv.org/abs/2402.02206, DOI:
+   Non-Interacting Fermi Gas", arXiv:2402.02206v3, https://arxiv.org/abs/2402.02206, DOI:
    https://doi.org/10.1088/1751-8121/ad74be. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ import TauCeti.Analysis.Calculus.Gradient
 
 Formalizes the non-symmetric Cartesian $(\mathbf{r}, \mathbf{r}')$ derivations in Section 2
 (`section_KODM.tex:1-49, 94-99`) and Appendix A.1 (`section_AppendixA.tex:1-53`) of
-`arXiv:2402.02206v1` across arbitrary spatial dimensions $d \in \mathbb{N}$ under standard Lean
+`arXiv:2402.02206v3` across arbitrary spatial dimensions $d \in \mathbb{N}$ under standard Lean
 axioms:
 
 1. **Right-half-plane congruence**: `HasCausalInvLaplace.congr_re_pos` and

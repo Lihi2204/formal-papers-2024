@@ -1,5 +1,7 @@
 # Lower Bounds for Negative Moments of Dirichlet $L$-Functions to a Fixed Modulus
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Peng Gao, *"Lower bounds for negative moments of Dirichlet $L$-functions to a fixed modulus"* (`arXiv:2412.02080v1`, 2024).
 
 ## Source & Attribution

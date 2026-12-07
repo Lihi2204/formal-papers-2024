@@ -46,7 +46,7 @@ topological and discrete-to-continuous bridges:
 
 ## Source correspondence
 
-Corresponds to `6v_perm4.tex` (`arXiv:2408.14446v1`):
+Corresponds to `6v_perm4.tex` (`arXiv:2408.14446v2`):
 * `\label{Proposition_Height_to_Permuton}` and `\label{Section_asymptotic_regime}`–
   `\label{Definition_non_degenerate}`: `HeightFun`, `HeightFun.homeomorphPermuton`,
   `permHeightFun`, `restrictedHeightSet`.

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pham Viet Hai, Waleed Noor, Osmar Reis
    Severiano, "Cyclicity of composition operators on the Paley-Wiener spaces", arXiv:2411.01339,
-   https://arxiv.org/abs/2411.01339v1, DOI: https://doi.org/10.5802/crmath.765. Original paper
+   https://arxiv.org/abs/2411.01339v4, DOI: https://doi.org/10.5802/crmath.765. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -47,7 +47,7 @@ Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2411.01339v1`), Section 1,
+Corresponds to `main.tex` (`arXiv:2411.01339v4`), Section 1,
 Section 2.2, and Section 2.3:
 - Equations `\eqref{b1}` (`main.tex:132–138`) and `\eqref{symbol}` (`main.tex:246–251`):
   `HasBoundedCompOp`, `PreservesPaleyWiener`, `preservesPaleyWiener_iff_hasBoundedCompOp`,
@@ -60,7 +60,7 @@ Section 2.2, and Section 2.3:
 
 ## Formalization Notes
 
-None in the results of `arXiv:2411.01339v1` formalized in this module (the refutation in
+None in the results of `arXiv:2411.01339v4` formalized in this module (the refutation in
 `main.tex:302–306` addresses a claim in Chacón–Chacón–Giménez, 2007, p. 2209, and is formalized
 directly in Section 3 below).
 -/

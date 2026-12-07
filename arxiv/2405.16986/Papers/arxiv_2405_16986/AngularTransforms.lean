@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Emir Baysazan, Tolga Birkandan, Ismail
-   Eyuphan Unver, "Analysis of scalar fields with series convolution", arXiv:2405.16986 (v1),
+   Eyuphan Unver, "Analysis of scalar fields with series convolution", arXiv:2405.16986 (v2),
    https://arxiv.org/abs/2405.16986, DOI: https://doi.org/10.1140/epjc/s10052-024-13312-5.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -36,7 +36,7 @@ Formalization of the angular coordinate transformations, $2\pi$-periodicity (`L7
 Poincaré rank-1 irregular singularity structure (`L112`, `L308`), $\alpha = 0$ five-term recurrence
 reduction (`L139`), convergence-radius refutations and sharpness (`L147`, `L356`), and
 global separated Klein–Gordon solutions (`L88–95`, `L312`) of Baysazan, Birkandan, and Ünver
-(`arXiv:2405.16986v1`) under standard Lean axioms.
+(`arXiv:2405.16986v2`) under standard Lean axioms.
 -/
 
 public section

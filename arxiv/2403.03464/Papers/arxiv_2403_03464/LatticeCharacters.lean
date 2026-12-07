@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Peter Bouwknegt, Shane Chern, Bolin Han,
-   "q-Identities for parafermion theories", arXiv:2403.03464 (v1),
+   "q-Identities for parafermion theories", arXiv:2403.03464 (v2),
    https://arxiv.org/abs/2403.03464. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Papers.arxiv_2403_03464.QSeriesPrereqs
 This module formalizes the twist-inserted $A_2/\sqrt{2}$ lattice orbifold characters and the
 second theorem of Section 4.2 (`\eqref{eq:chi-gamma-0-T}`, `\eqref{eq:chi-gamma-1-T}`, and
 `\eqref{eq:A3Tunshf}`--`\eqref{eq:A3Torb}`) of Bouwknegt, Chern, and Han,
-*"q-Identities for parafermion theories"* (`arXiv:2403.03464v1`), under standard Lean axioms.
+*"q-Identities for parafermion theories"* (`arXiv:2403.03464v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -69,7 +69,7 @@ second theorem of Section 4.2 (`\eqref{eq:chi-gamma-0-T}`, `\eqref{eq:chi-gamma-
 
 ## Formalization notes
 
-* Section 4.2 (`arXiv:2403.03464v1`, `\eqref{eq:A3Tunshf}`): the printed statement
+* Section 4.2 (`arXiv:2403.03464v2`, `\eqref{eq:A3Tunshf}`): the printed statement
   $\chi_{\gamma_0}^T = b^{2000}_{2000} + b^{2000}_{0020} - b^{2000}_{0101}$ omits a factor of $2$
   on the final term, whereas the paper's own proof establishes the equivalent eta-quotient
   identity with $-2 q E(q^4)^2 E(q^{12})^2 / (E(q^2)^3 E(q^6))$, which equals

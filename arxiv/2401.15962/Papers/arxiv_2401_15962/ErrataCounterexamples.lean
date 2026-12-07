@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pedro Areias, Charles dos Santos, Rui Melicio,
    and Nuno Silvestre, "An implicit staggered algorithm for CPFEM-based analysis of aluminum",
-   arXiv:2401.15962 (v1), https://arxiv.org/abs/2401.15962. Original paper copyright (c) 2024 the
+   arXiv:2401.15962 (v2), https://arxiv.org/abs/2401.15962. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -23,7 +23,7 @@ import all Papers.arxiv_2401_15962.CrystalPlasticity
 This module formalizes sharp repaired theorems and concrete pure-aluminum counterexamples for the
 two confirmed mathematical statement discrepancies in Section 3 of Pedro Areias, Charles dos Santos,
 Rui Melicio, and Nuno Silvestre, *An implicit staggered algorithm for CPFEM-based analysis of
-aluminum*, `arXiv:2401.15962v1`:
+aluminum*, `arXiv:2401.15962v2`:
 
 1. **Multi-slip trial shear stress sign statement** (`main_preprint.tex`, Section 3, line 412,
    below Eq. `eq:taua`): the text states that the trial resolved shear stress
@@ -101,14 +101,14 @@ aluminum*, `arXiv:2401.15962v1`:
 
 ## Formalization Notes
 
-* Section 3, line 412 (`arXiv:2401.15962v1`) states $\tau_\alpha^\star \Delta\gamma_{s+1}^\alpha
+* Section 3, line 412 (`arXiv:2401.15962v2`) states $\tau_\alpha^\star \Delta\gamma_{s+1}^\alpha
   \ge 0$ without summation on $\alpha$; in multi-slip FCC aluminum ($m = 12$) this inequality holds
   after summing over $\alpha$ (`sum_trialShearStress_mul_slipIncrement_nonneg`) and for $m = 1$
   (`singleSlip_trialShearStress_mul_slipIncrement_nonneg`), whereas individual slip systems can
   satisfy $\tau_\alpha^\star \Delta\gamma_{s+1}^\alpha < 0$ due to elastic cross-coupling
   (`counterexample_trialShearStress_mul_slipIncrement_neg`,
   `exists_coupled_aluminum_trialShearStress_mul_slipIncrement_neg`).
-* Section 3, Eq. `eq:oned` (line 544 of `arXiv:2401.15962v1`) omits the minus sign inside
+* Section 3, Eq. `eq:oned` (line 544 of `arXiv:2401.15962v2`) omits the minus sign inside
   $[m/n]_{\log}(-2E)$; see `printed_error1DPade22_exceeds_half_at_quarter` and
   `printed_vs_repaired_error1DPade22_at_quarter`.
 -/

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pakanun Dokyeesun, Sandi Klavžar, Dorota
    Kuziak, Jing Tian, "General position problems in strong and lexicographic products of
-   graphs", arXiv:2408.15951, https://arxiv.org/abs/2408.15951, DOI:
+   graphs", arXiv:2408.15951v1, https://arxiv.org/abs/2408.15951v1, DOI:
    https://doi.org/10.1007/s40314-025-03547-7. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -18,7 +18,7 @@ public import PaperLib.Combinatorics.SimpleGraph.LexProduct
 public import PaperLib.Combinatorics.StructuralDecomposition.Twin
 
 /-!
-# Shared Definitions and Graph Calculus for `arxiv-2408.15951`
+# Shared Definitions and Graph Calculus for `arXiv:2408.15951v1`
 
 Core paper-local graph constructions and reusable clique/metric/twin glue for formalizing
 Dokyeesun, Klavžar, Kuziak, and Tian (2024), *"General position problems in strong and

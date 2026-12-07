@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ilgam Latypov, Yuriy Dorn,
    "$\gamma$-Competitiveness: An Approach to Multi-Objective Optimization with High Computation
-   Costs in Lipschitz Functions", arXiv:2410.03023, https://arxiv.org/abs/2410.03023v1, DOI:
+   Costs in Lipschitz Functions", arXiv:2410.03023, https://arxiv.org/abs/2410.03023v2, DOI:
    https://doi.org/10.1007/s43069-024-00411-y. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -31,7 +31,7 @@ import TauCeti.Analysis.Matrix.Eigenvalues.Basic
 
 Formalization of Section 5.2.2 ("$\lambda_2$ value") of Latypov and Dorn,
 *$\gamma$-Competitiveness: An Approach to Multi-Objective Optimization with High Computation Costs
-in Lipschitz Functions* (`arXiv:2410.03023v1`).
+in Lipschitz Functions* (`arXiv:2410.03023v2`).
 
 For an undirected finite simple graph $G = (V, E)$ with edge bandwidths
 $b : \mathrm{Sym}^2(V) \to \mathbb{R}$, the weighted adjacency matrix $W(b)$ has entries

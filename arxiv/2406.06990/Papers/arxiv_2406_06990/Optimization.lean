@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Amin Zarrabian, Parastoo Sadeghi,
-   "Privacy-Utility Tradeoff Based on $\alpha$-lift", arXiv:2406.06990 (v1),
+   "Privacy-Utility Tradeoff Based on $\alpha$-lift", arXiv:2406.06990 (v2),
    https://arxiv.org/abs/2406.06990. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 # $\alpha$-Lift Optimization Geometry, Extreme-Point Dichotomy, and Optimal Attainment
 
 Formalizes Section 3 (Equations (20)–(22), lines 306–330) of Zarrabian and Sadeghi
-(*Privacy-Utility Tradeoff Based on $\alpha$-lift*, `arXiv:2406.06990v1`):
+(*Privacy-Utility Tradeoff Based on $\alpha$-lift*, `arXiv:2406.06990v2`):
 
 1. **Feasible and extremal posterior sets (`V2.tex`, line 319)**: `alphaLiftFeasibleSet`
    ($\mathcal{F}_\alpha^\varepsilon$), `alphaLiftBoundarySet` ($\ell_\alpha(P_{S|X}\mathbf{V} \Vert

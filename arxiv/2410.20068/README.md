@@ -1,9 +1,11 @@
-# Understanding the Effect of GCN Convolutions in Regression Tasks (`arXiv:2410.20068v1`)
+# Understanding the Effect of GCN Convolutions in Regression Tasks (`arXiv:2410.20068v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical definitions, risk bounds, weighted walk analysis, and
 topology-dependent variance decay theorems from Juntong Chen, Johannes Schmidt-Hieber, Claire
 Donnat, and Olga Klopp, *"Understanding the Effect of GCN Convolutions in Regression Tasks"*
-(`arXiv:2410.20068v1`).
+(`arXiv:2410.20068v2`).
 
 ## Formalization Notes
 
@@ -47,7 +49,7 @@ Donnat, and Olga Klopp, *"Understanding the Effect of GCN Convolutions in Regres
 - **Title**: *Understanding the Effect of GCN Convolutions in Regression Tasks*
 - **Author(s)**: Juntong Chen, Johannes Schmidt-Hieber, Claire Donnat, Olga Klopp
 - **Copyright**: Copyright © 2025 Juntong Chen, Johannes Schmidt-Hieber, Claire Donnat, Olga Klopp (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.20068 (`arXiv:2410.20068v1`); arXiv cs.LG (2025)
+- **Source**: https://arxiv.org/abs/2410.20068 (`arXiv:2410.20068v2`); arXiv cs.LG (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -57,7 +59,7 @@ Donnat, and Olga Klopp, *"Understanding the Effect of GCN Convolutions in Regres
 - **Axioms**: Every theorem in this formalization is proved unconditionally under standard Lean
   axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - **Formalized mathematical content**: All definitions, assumptions, intermediate derivations, and
-  numbered propositions and theorems from Sections 1–4 and Appendices A–D of `arXiv:2410.20068v1`
+  numbered propositions and theorems from Sections 1–4 and Appendices A–D of `arXiv:2410.20068v2`
   are formalized:
   - Graph matrices ($A$, $\tilde{A} = A + I_n$, $D$, $\tilde{D} = D + I_n$), GraphSAGE operator
     $S = \tilde{D}^{-1}\tilde{A}$, GCN operator $T = \tilde{D}^{-1/2}\tilde{A}\tilde{D}^{-1/2}$,

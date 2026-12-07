@@ -1,5 +1,7 @@
 # Finding an Isomorphism between the Riordan Group and a Subgroup of the Double Riordan Group
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All definitions, lemmas, theorems, and corollaries in Sections 1 and 2 of `arXiv:2410.10709v1` are formalized without substantive mathematical divergence. Two minor implicit conventions are made explicit in the Lean statements:

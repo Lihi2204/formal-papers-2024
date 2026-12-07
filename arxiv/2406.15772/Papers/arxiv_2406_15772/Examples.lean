@@ -17,7 +17,7 @@ public import Papers.arxiv_2406_15772.Union
 
 This module formalizes the real-line bounded interval, separated interval-union, punctured-line
 subspace, and countable interval-union examples from Section 3 of Badra and Singh, *Center and
-radius of a subset of metric space* (`arXiv:2406.15772v1`), proved under standard Lean axioms.
+radius of a subset of metric space* (`arXiv:2406.15772v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -41,7 +41,7 @@ radius of a subset of metric space* (`arXiv:2406.15772v1`), proved under standar
 
 ## Source correspondence
 
-- `arXiv:2406.15772v1`, Section 3 and Section 6
+- `arXiv:2406.15772v2`, Section 3 and Section 6
   (line 849).
 
 ## Formalization Notes

@@ -39,8 +39,8 @@ approximating `-L' / L` near `Re s = 1`.
 
 ## Source correspondence
 
-- `PNMLB.tex` (`arXiv:2404.17250v1`),
-  equation `\eqref{meas bad setq}`: exceptional character cardinality bound at polylogarithmic
+- `PNMLB.tex` (`arXiv:2404.17250v1`), Section 5,
+  Eq. (5.2): exceptional character cardinality bound at polylogarithmic
   truncation height `T = Y + 2 = (log q) ^ (20 / ε) + 2`.
 
 ## Formalization Notes

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Max Arnott, Dimitri Papaioannou, Kieran
    McDowall, Phalgun Lolur, Bambordé Baldé, "Reverse Map Projections as Equivariant Quantum
-   Embeddings", arXiv:2407.19906 (v1), https://arxiv.org/abs/2407.19906. Original paper
+   Embeddings", arXiv:2407.19906 (v2), https://arxiv.org/abs/2407.19906. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2407_19906.MapProjections
 # Reverse Map Projection Embeddings $E_\alpha$ and Complex Quantum State Encodings
 
 This module formalizes Section 4 of Max Arnott et al., *Reverse Map Projections as Equivariant
-Quantum Embeddings* (`arXiv:2407.19906v1`):
+Quantum Embeddings* (`arXiv:2407.19906v2`):
 
 1. The family $(E_\alpha)_{\alpha \in [-\infty, 1)}$ of reverse map projections
    $E_\alpha : \mathbb{R}^n \to \mathbb{R}^{n+1}$ (`reverseMapProj`), extending
@@ -60,7 +60,7 @@ Quantum Embeddings* (`arXiv:2407.19906v1`):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2407.19906v1`):
+- `main.tex` (`arXiv:2407.19906v2`):
   - Definition 4.1 (`main.tex:352-356`): `projScaleFactor`, `reverseMapProj`.
   - Lemma 4.2 (`main.tex:360-368`): `reverseMapProj_lastCoord_real`,
     `reverseMapProj_lastCoord_negInfty`, `reverseMapProj_lastCoord_eq_of_norm_eq`.

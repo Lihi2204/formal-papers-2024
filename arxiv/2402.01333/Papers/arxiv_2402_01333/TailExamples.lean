@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Siva Athreya, Frank den Hollander, Adrian
-   Röllin, "The Moran model with random resampling rates", arXiv:2402.01333 (v1),
+   Röllin, "The Moran model with random resampling rates", arXiv:2402.01333 (v2),
    https://arxiv.org/abs/2402.01333, DOI: https://doi.org/10.1214/25-aap2159. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -25,8 +25,8 @@ import Mathlib.Probability.ProbabilityMassFunction.Constructions
 
 This module formalizes Corollary 2.2(a), the sharp Corollary 2.2(b) together with its
 squared-exponent form, a genuine-carrier counterexample to the un-squared inequality in
-`arXiv:2402.01333v1` eq. `(2.25)`, and Examples 2.3(I) and 2.3(II) from Section 2.3 of
-*The Moran model with random resampling rates* (`arXiv:2402.01333v1`) under standard Lean axioms.
+`arXiv:2402.01333v2` eq. `(2.25)`, and Examples 2.3(I) and 2.3(II) from Section 2.3 of
+*The Moran model with random resampling rates* (`arXiv:2402.01333v2`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -63,7 +63,7 @@ squared-exponent form, a genuine-carrier counterexample to the un-squared inequa
 
 ## Formalization notes
 
-In `arXiv:2402.01333v1`, `\label{momcond}` part (b) (`\label{parass2}`, line 651) states
+In `arXiv:2402.01333v2`, `\label{momcond}` part (b) (`\label{parass2}`, line 651) states
 `1 / (χ - 1) + 1 / β < 1 - 3 / α`, omitting the factor of `2` from squaring `Z_N` in eq. `(2.26)`
 and eq. `(2.29)` (line 675). Theorem `exists_counterexample_corollary_2_2_b_unsquared` constructs an
 explicit `(μ, r)` (`χ = 9`, `α = 7 / 2`, `β = 100`) satisfying all standing hypotheses and
@@ -790,7 +790,7 @@ theorem assumptionOne_geometric {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) :
 
 end Examples
 
-/-! ### 3. Counterexample to the un-squared exponent in `arXiv:2402.01333v1` eq. (2.25) -/
+/-! ### 3. Counterexample to the un-squared exponent in `arXiv:2402.01333v2` eq. (2.25) -/
 
 section Counterexample
 
@@ -1044,7 +1044,7 @@ private lemma measure_activeSupport_inter_lt_half_le (μ : PMF ℕ) {r : ℕ →
   rw [← ENNReal.ofReal_div_of_pos ht_pos]; congr 1; field_simp [hpos_c.ne']; ring
 
 /-- Genuine-carrier counterexample to the un-squared inequality `1 / (χ - 1) + 1 / β < 1 - 3 / α`
-in `arXiv:2402.01333v1` Corollary 2.2(b): there exist `μ : PMF ℕ`, positive injective `r : ℕ → ℝ`,
+in `arXiv:2402.01333v2` Corollary 2.2(b): there exist `μ : PMF ℕ`, positive injective `r : ℕ → ℝ`,
 and `α = 7 / 2`, `β = 100`, `χ = 9` satisfying all standing hypotheses of `AssumptionOne`,
 `ConditionI`, `ConditionIII`, and `1 / (χ - 1) + 1 / β < 1 - 3 / α`, while `AssumptionOne μ r`
 fails. -/

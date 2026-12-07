@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sayar Karmakar, Moumanti Podder, Souvik
    Roy, Soumyarup Sadhukhan, "Percolation games on rooted, edge-weighted random trees",
-   arXiv:2406.00831, https://arxiv.org/abs/2406.00831v1. Original paper copyright (c) 2024 the
+   arXiv:2406.00831, https://arxiv.org/abs/2406.00831v2. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -15,8 +15,8 @@ public import Papers.arxiv_2406_00831.KappaTwoExamples
 /-!
 # Boundary Reductions for $\kappa = 3$ with $p_{-1} = 0$ or $p_1 = 0$
 
-This module formalizes the reduction corollaries following `Theorem~\ref{thm:kappa=2}` in
-`arXiv:2406.00831v1` (§4): when $\kappa = 3$ and $p_{-1} = 0$, the game at $(2, 2)$ reduces to
+This module formalizes the reduction corollaries following Theorem 4.4 in
+`arXiv:2406.00831v2` (§4): when $\kappa = 3$ and $p_{-1} = 0$, the game at $(2, 2)$ reduces to
 the $\kappa = 2$ game at $(1, 1)$, yielding explicit conditions under which $d_{i,j} > 0$ for all
 $i, j \in \{1, 2\}$ across Binomial, Poisson, Negative Binomial, and two-point $\{0, d\}$
 offspring distributions (together with the symmetric $p_1 = 0$ reduction at $(1, 1)$).
@@ -32,15 +32,15 @@ offspring distributions (together with the symmetric $p_1 = 0$ reduction at $(1,
 
 ## Source correspondence
 
-- `arXiv:2406.00831v1` §4 (`p_{-1} = 0` corollaries and `p_1 = 0` remark after
-  `Theorem~\ref{thm:kappa=2}`).
+- `arXiv:2406.00831v2` §4 (`p_{-1} = 0` corollaries and `p_1 = 0` remark after
+  Theorem 4.4).
 
 ## Formalization Notes
 
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -138,7 +138,7 @@ private lemma kappa3_p1_zero_fin_eq (χ : Measure ℕ) [IsProbabilityMeasure χ]
       simp
     exact ⟨hw, hl⟩
 
-/-- Symmetric boundary reduction remarked in `arXiv:2406.00831v1` §4: when $\kappa = 3$ and
+/-- Symmetric boundary reduction remarked in `arXiv:2406.00831v2` §4: when $\kappa = 3$ and
 $p_1 = 0$, the draw probability $d_{1,1}$ coincides with $d_{1,1}$ for $\kappa = 2$. -/
 theorem kappa3_p1_zero_drawProb_11_eq (χ : Measure ℕ) [IsProbabilityMeasure χ] {pm1 p0 : ℝ}
     (hpm1 : 0 ≤ pm1) (hp0 : 0 ≤ p0) (hsum : pm1 + p0 = 1) :
@@ -228,7 +228,7 @@ private lemma kappa3_pm1_zero_propagate_pos (χ : Measure ℕ) [IsProbabilityMea
 
 end BoundaryReductions
 
-/-! ### 2. `κ = 3, p_{-1} = 0` positivity corollaries after `Theorem~\ref{thm:kappa=2}` -/
+/-! ### 2. `κ = 3, p_{-1} = 0` positivity corollaries after Theorem 4.4 -/
 
 section KappaThreePm1ZeroCorollaries
 

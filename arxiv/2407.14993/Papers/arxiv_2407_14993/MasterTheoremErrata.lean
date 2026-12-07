@@ -19,7 +19,7 @@ import Mathlib.Probability.Moments.Variance
 
 Formalizes under standard Lean axioms a genuine-carrier counterexample refuting the printed
 sample-size / noise condition `a_n ≥ max 2 ((12 * γ * Cnoise / (dq * Cpack ^ (γ / dq))) ^ 4)` in
-Theorem B.6(ii) (`\label{thm:lower:master:sup}`, `sec_app_master.tex`, lines 214–222 and 341).
+Theorem B.6(ii) (`sec_app_master.tex`, lines 214–222 and 341).
 
 ## Main declaration
 
@@ -32,7 +32,7 @@ Theorem B.6(ii) (`\label{thm:lower:master:sup}`, `sec_app_master.tex`, lines 214
 
 ## Source correspondence
 
-- Theorem B.6(ii) (`\label{thm:lower:master:sup}`, `sec_app_master.tex`, lines 214–222, 337–341)
+- Theorem B.6(ii) (`sec_app_master.tex`, lines 214–222, 337–341)
   — refuted under the printed `ha_max` by `not_master_sup_of_printed_conds`.
 -/
 

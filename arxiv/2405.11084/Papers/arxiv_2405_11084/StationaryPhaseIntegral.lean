@@ -38,7 +38,7 @@ Gonek (1984, Lemmas 2 and 3): the uniform stationary-phase asymptotic estimate f
 
 All references are to `arXiv:2405.11084v2`:
 
-* `\label{lem:gonekLem8}`: `gonek_stationary_phase_integral`.
+* Lemma 2.8: `gonek_stationary_phase_integral`.
 
 ## Formalization Notes
 
@@ -46,7 +46,7 @@ None.
 -/
 
 
-@[expose] public section
+public section
 
 open Complex Real Filter Set Topology MeasureTheory intervalIntegral
 open scoped Real

@@ -10,7 +10,11 @@ module
    authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2402_15479.FixedPoints
 public import Papers.arxiv_2402_15479.NullclinePartition
+
+import Papers.arxiv_2402_15479.DiagDynamics
+import Papers.arxiv_2402_15479.LimitPoints
 
 /-!
 # Basin Classification for $W$ and Convergence of $F$ in $\ell^1_+$
@@ -23,7 +27,7 @@ axioms (continuing from `Papers.arxiv_2402_15479.NullclinePartition`):
 - Basin classification across parameter regions (`theorem5_part1_A10`, `theorem5_part2_A12`,
   `regionA14_basin_structure`, `theorem5_part3_A14_p2`, `theorem5_part4_A14_repel_to_sym`,
   `theorem5_part4_A14_symFixedPt1`, `theorem5_part5_multi`, `theorem5_part5_A22_A32`; Theorem 5
-  `\label{ta}` with sharp boundary and South-East orientation repairs; see
+  with sharp boundary and South-East orientation repairs; see
   `Papers.arxiv_2402_15479.ErrataCounterexamples`).
 - Coordinate-swap symmetry and $\omega$-limit localization (`remark3_swap_symmetry`,
   `remark3_omegaLimitSet_subset`; Remark 3).
@@ -37,7 +41,7 @@ namespace Papers.arxiv_2402_15479
 
 open Filter Topology Set Function PaperLib
 
-/-! ### Regional Basin Classification (Theorem 5 `\label{ta}`, Remark 3, Theorem 6) -/
+/-! ### Regional Basin Classification (Theorem 5, Remark 3, Theorem 6) -/
 
 section BasinClassificationAndTheorem6
 
@@ -352,7 +356,7 @@ private lemma not_tendsto_diag_of_sq_le {θ L x₁ : ℝ} (hθ : 0 < θ) (hL : 0
         dsimp only [Function.comp_apply]; rw [Nat.add_comm]; exact ht_ge k
     linarith [ht_pos N]
 
-/-- Theorem 5(1) (`\label{ta}`, line 1512): for $(\theta, L) \in A_{1,0}$ ($\theta > 0, L > 0$),
+/-- Theorem 5(1) (line 1512): for $(\theta, L) \in A_{1,0}$ ($\theta > 0, L > 0$),
 every initial point $v^{(0)} \in \mathbb{R}^2_+$ converges under $W$ to the unique symmetric
 fixed point $p_1^* = \mathrm{symFixedPt1}\,\theta\,L$. -/
 theorem theorem5_part1_A10 {θ L : ℝ} (hθ : 0 < θ) (hL : 0 < L)
@@ -388,7 +392,7 @@ private lemma continuousAt_opWSym_of_r2Nonneg {θ L : ℝ} (hθ : 0 < θ) {z : �
     (continuousAt_const.mul
     (((continuousAt_const.add continuous_snd.continuousAt).div hden hden_pos.ne').pow 2))
 
-/-- Theorem 5(2) (`\label{ta}`, line 1513, with the sharp boundary hypothesis
+/-- Theorem 5(2) (line 1513, with the sharp boundary hypothesis
 $L \ne 4(\theta - 1)$; see `erratum_theorem5_A12_boundary_counterexample`): for
 $(\theta, L) \in A_{1,2}$ with $L \ne 4(\theta - 1)$, every initial point $v^{(0)} \in M_-$
 converges under $W$ to $p_2 = \mathrm{asymFixedPt2}\,\theta\,L$. -/
@@ -1120,7 +1124,7 @@ theorem regionA14_basin_structure {θ L : ℝ} (hp : (θ, L) ∈ regionA14) :
     rw [mem_repelSEAbove_iff] at hz ⊢
     exact ⟨hz.1, southEastLE_trans hp2_le_p4 hz.2.1, hz.2.2⟩
 
-/-- Theorem 5(3) (`\label{ta}`, lines 1514–1515, repaired by excluding $R^>(p_4)$, which converges
+/-- Theorem 5(3) (lines 1514–1515, repaired by excluding $R^>(p_4)$, which converges
 to the symmetric fixed point in $M_0$; see `erratum_theorem5_A14_counterexamples`): for
 $(\theta, L) \in A_{1,4}$, every
 $v^{(0)} \in B^<(p_2) \cup B^>(p_2) \cup R^<(p_4)$ (note $B^<(p_4) = B^<(p_2)$ and
@@ -1222,7 +1226,7 @@ theorem theorem5_part3_A14_p2 {θ L : ℝ} (hp : (θ, L) ∈ regionA14) {v₀ : 
         southEastLE_antisymm hv_le4 (southEastLE_trans hq_le_w hstep)
       exact hne_v (hw_eq.trans hv_eq.symm)
 
-/-- Theorem 5(4), repaired (`\label{ta}`, lines 1516–1517; see
+/-- Theorem 5(4), repaired (lines 1516–1517; see
 `erratum_theorem5_A14_counterexamples`): in region $A_{1,4}$, the saddle $p_4$ has empty upper
 basin $B^>(p_4) = \emptyset$, its lower basin $B^<(p_4) = B^<(p_2)$ converges to $p_2$,
 $R^<(p_2) = \emptyset$, and every initial point in $R^>(p_2)$ (including all $v^{(0)} \in R^>(p_4)$)
@@ -1316,20 +1320,22 @@ theorem theorem5_part4_A14_symFixedPt1 {θ L : ℝ} (hp : (θ, L) ∈ regionA14)
   · exfalso; rw [asymFixedPt3_def] at hp1_eq_diag; dsimp only at hp1_eq_diag; linarith
   · exfalso; rw [asymFixedPt4_def] at hp1_eq_diag; dsimp only at hp1_eq_diag; linarith
 
-/-- Theorem 5(5) (`\label{ta}`, lines 1518–1519): for $(\theta, L)$ in any multi-symmetric
-region $\bigcup_{i \in \{2, 3\},\, j \in \{2, 4\}} A_{i,j}$, if $p \in \mathrm{Fix}(W) \cap M_-$
-and $v^{(0)} \in B^<(p) \cup B^>(p)$ admits no other fixed point $q \in \mathrm{Fix}(W) \cap M_-$
-between $v^{(0)}$ and $p$ in the South-East order, then $\lim_{n \to \infty} W^n(v^{(0)}) = p$. -/
+/-- Theorem 5(5) (lines 1518–1519): for $(\theta, L)$ in any multi-symmetric
+region $\bigcup_{i \in \{2, 3\},\, j \in \{2, 4\}} A_{i,j}$, if $p \in \mathrm{Fix}(W) \cap
+(M_- \cup M_0)$ and $v^{(0)} \in B^<(p) \cup B^>(p)$ admits no other fixed point $q \in
+\mathrm{Fix}(W) \cap (M_- \cup M_0)$ between $v^{(0)}$ and $p$ in the South-East order,
+then $\lim_{n \to \infty} W^n(v^{(0)}) = p$. -/
 theorem theorem5_part5_multi {θ L : ℝ} (hθ : 0 < θ) (hL : 0 < L)
     (_hp_reg : (θ, L) ∈ regionA22 ∪ regionA32 ∪ regionA24 ∪ regionA34)
-    {p v₀ : ℝ × ℝ} (hp : p ∈ MNeg) (hfix : IsFixedPt (opWSym θ L) p)
+    {p v₀ : ℝ × ℝ} (hp : p ∈ MNeg ∪ MZero) (hfix : IsFixedPt (opWSym θ L) p)
     (hv₀ : v₀ ∈ basinSEBelow (opWSym θ L) p ∪ basinSEAbove (opWSym θ L) p)
-    (hno_between : ∀ q ∈ MNeg, IsFixedPt (opWSym θ L) q →
+    (hno_between : ∀ q ∈ MNeg ∪ MZero, IsFixedPt (opWSym θ L) q →
       ((Dynamics.SouthEastLE v₀ q ∧ Dynamics.SouthEastLE q p) ∨
        (Dynamics.SouthEastLE p q ∧ Dynamics.SouthEastLE q v₀)) → q = p) :
     Tendsto (fun n : ℕ ↦ (opWSym θ L)^[n] v₀) atTop (nhds p) := by
+  have hp_pos : p ∈ R2Pos := hp.elim (fun h ↦ h.1) (fun h ↦ h.1)
   have hp_nn : p ∈ R2Nonneg := by
-    have h := (mem_r2Pos_iff _).mp hp.1
+    have h := (mem_r2Pos_iff _).mp hp_pos
     exact (mem_r2Nonneg_iff _).mpr ⟨h.1.le, h.2.le⟩
   have hcomp := lemma8_isCompetitiveOn hθ hL
   have hmaps := mapsTo_opWSym_R2Pos hθ hL
@@ -1343,14 +1349,16 @@ theorem theorem5_part5_multi {θ L : ℝ} (hθ : 0 < θ) (hL : 0 < L)
         | zero => exact hw_le
         | succ n ih =>
           rw [Function.iterate_succ_apply']
-          simpa only [hfix.eq] using hcomp (hmaps.iterate (n + 1) hv_mneg.1) hp.1 ih
+          simpa only [hfix.eq] using hcomp (hmaps.iterate (n + 1) hv_mneg.1) hp_pos ih
     obtain ⟨q, hq_pos, hq_fix, hq_tend, hiter_le_q, hq_le_p⟩ :=
       tendsto_of_southEast_increasing hθ hL hv_mneg.1 hp_nn hstep hub
-    have hq_mneg : q ∈ MNeg := by
-      have hp_lt := hp.2
+    have hq_mem : q ∈ MNeg ∪ MZero := by
+      have hp_le : p.1 ≤ p.2 := hp.elim (fun h ↦ h.2.le) (fun h ↦ h.2.le)
       have hqp := Dynamics.southEastLE_iff.mp hq_le_p
-      exact (mem_mNeg_iff _).mpr ⟨hq_pos, by linarith⟩
-    have hq_eq := hno_between q hq_mneg hq_fix
+      rcases lt_or_eq_of_le (show q.1 ≤ q.2 by linarith) with hlt | heq
+      · exact Or.inl ((mem_mNeg_iff _).mpr ⟨hq_pos, hlt⟩)
+      · exact Or.inr ((mem_mZero_iff _).mpr ⟨hq_pos, heq⟩)
+    have hq_eq := hno_between q hq_mem hq_fix
       (Or.inl ⟨by simpa using hiter_le_q 0, hq_le_p⟩)
     rwa [hq_eq] at hq_tend
   · obtain ⟨hv_mneg, hw_ge, hstep, _⟩ := (mem_basinSEAbove_iff _ _ _).mp hv_b2
@@ -1362,14 +1370,14 @@ theorem theorem5_part5_multi {θ L : ℝ} (hθ : 0 < θ) (hL : 0 < L)
         | zero => exact hw_ge
         | succ n ih =>
           rw [Function.iterate_succ_apply']
-          simpa only [hfix.eq] using hcomp hp.1 (hmaps.iterate (n + 1) hv_mneg.1) ih
+          simpa only [hfix.eq] using hcomp hp_pos (hmaps.iterate (n + 1) hv_mneg.1) ih
     obtain ⟨q, hq_pos, hq_fix, hq_tend, hq_le_iter, hp_le_q⟩ :=
       tendsto_of_southEast_decreasing hθ hL hv_mneg.1 hp_nn hstep hlb
     have hq_mneg : q ∈ MNeg := by
       have hv_lt := hv_mneg.2
       have h0 := Dynamics.southEastLE_iff.mp (by simpa using hq_le_iter 0)
       exact (mem_mNeg_iff _).mpr ⟨hq_pos, by linarith⟩
-    have hq_eq := hno_between q hq_mneg hq_fix
+    have hq_eq := hno_between q (Or.inl hq_mneg) hq_fix
       (Or.inr ⟨hp_le_q, by simpa using hq_le_iter 0⟩)
     rwa [hq_eq] at hq_tend
 
@@ -1407,15 +1415,21 @@ theorem theorem5_part5_A22_A32 {θ L : ℝ} (hθ : 0 < θ) (hL : 0 < L)
     (mem_mNeg_iff _).mpr ⟨(mem_r2Pos_iff _).mpr
       ⟨ht2, by rw [asymFixedPt2_def]; dsimp only; linarith⟩,
       by rw [asymFixedPt2_def]; dsimp only; linarith⟩
-  refine theorem5_part5_multi hθ hL (Or.inl (Or.inl hp)) hp2_mneg hp2_fix hv₀
-    fun q hq_mneg hq_fix _ ↦ ?_
-  rcases isFixedPt_of_sq_le_cases hθ hL hL_ge_sq (fun _ ↦ by linarith) hq_mneg.1 hq_fix with
+  have hv₀_mneg : v₀ ∈ MNeg := hv₀.elim
+    (fun h ↦ ((mem_basinSEBelow_iff _ _ _).mp h).1)
+    (fun h ↦ ((mem_basinSEAbove_iff _ _ _).mp h).1)
+  refine theorem5_part5_multi hθ hL (Or.inl (Or.inl hp)) (Or.inl hp2_mneg) hp2_fix hv₀
+    fun q hq_mem hq_fix hbet ↦ ?_
+  have hq_pos : q ∈ R2Pos := hq_mem.elim (fun h ↦ h.1) (fun h ↦ h.1)
+  rcases isFixedPt_of_sq_le_cases hθ hL hL_ge_sq (fun _ ↦ by linarith) hq_pos hq_fix with
       ⟨x₁, _, rfl⟩ | rfl | rfl
-  · exact False.elim (lt_irrefl _ hq_mneg.2)
+  · rcases hbet with ⟨_, hqp⟩ | ⟨_, hqv⟩
+    · have h1 := Dynamics.southEastLE_iff.mp hqp; rw [asymFixedPt2_def] at h1; linarith
+    · have h1 := Dynamics.southEastLE_iff.mp hqv; linarith [hv₀_mneg.2]
   · exfalso
-    have hlt := hq_mneg.2
-    rw [asymFixedPt1_def] at hlt; dsimp only at hlt
-    linarith
+    rcases hq_mem with hq_mneg | hq_mzero
+    · have hlt := hq_mneg.2; rw [asymFixedPt1_def] at hlt; linarith
+    · have hlt := hq_mzero.2; rw [asymFixedPt1_def] at hlt; linarith
   · rfl
 
 /-- Remark 3(1) (`main.tex`, line 1526): coordinate reflection `(x, y) ↦ (y, x)` conjugates

@@ -1,13 +1,15 @@
-# Quaternary Legendre Pairs II (`arXiv:2408.16318v1`)
+# Quaternary Legendre Pairs II (`arXiv:2408.16318v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Ilias S. Kotsireas, Christoph Koutschan, and Arne Winterhof,
-*Quaternary Legendre pairs II* (`arXiv:2408.16318v1`, formalized from `arXiv:2408.16318v1`;
+*Quaternary Legendre pairs II* (`arXiv:2408.16318v2`, formalized from `arXiv:2408.16318v2`;
 *Discrete Mathematics*, 2025, DOI `10.1016/j.disc.2025.114501`).
 
 ## Formalization Notes
 
 The notes below record mathematical discrepancies identified in the compiled LaTeX source
-(`main.tex`, `arXiv:2408.16318v1`) of Ilias S. Kotsireas,
+(`main.tex`, `arXiv:2408.16318v2`) of Ilias S. Kotsireas,
 Christoph Koutschan, and Arne Winterhof, *Quaternary Legendre pairs II*, under the paper's standing
 assumptions, together with compiling Lean 4 counterexamples and adjusted formulations.
 
@@ -15,7 +17,7 @@ assumptions, together with compiling Lean 4 counterexamples and adjusted formula
 
 ### 1. Exponent Sign in the Wiener–Khinchin PSD Formula (Section 2.1, `main.tex:133`)
 
-- **Compiled statement (`arXiv:2408.16318v1`, `main.tex:131-133`)**:
+- **Compiled statement (`arXiv:2408.16318v2`, `main.tex:131-133`)**:
   With $\xi_\ell = e^{2\pi i / \ell}$, $\mathrm{DFT}(A, s) = \sum_{j=0}^{\ell-1} a_j \xi_\ell^{js}$,
   and $\mathrm{PAF}(A, s) = \sum_{j=0}^{\ell-1} a_j \overline{a_{j+s}}$, line 133 states
   $$\mathrm{PSD}(A, s) = |\mathrm{DFT}(A, s)|^2 = \sum_{j=0}^{\ell-1} \mathrm{PAF}(A, j)\,\xi_\ell^{js}.$$
@@ -44,7 +46,7 @@ assumptions, together with compiling Lean 4 counterexamples and adjusted formula
 
 ### 2. Missing $\gcd(3, d) = 1$ Condition in the $3\ell/d$ Cyclotomic Norm Identities (Section 4, `main.tex:407, 409` and Theorem 7 `\label{prodcond}`, `main.tex:425-429`)
 
-- **Compiled statement (`arXiv:2408.16318v1`, `main.tex:407-410, 415-430`)**:
+- **Compiled statement (`arXiv:2408.16318v2`, `main.tex:407-410, 415-430`)**:
   Let $d > 1$ divide $\ell$ and $n = \mathrm{lcm}(4, d)$. Line 407 asserts for $s \in \{1, 3\}$ that
   $$N\biggl(\mathrm{DFT}\biggl(A, s\frac{\ell}{d}\biggr)\biggr) = \prod_{\substack{j=0 \\ \gcd(4j+s, n)=1}}^{n/4-1} \mathrm{PSD}\biggl(A, (4j+s \bmod d)\frac{\ell}{d}\biggr);$$
   line 409 asserts $N(\mathrm{DFT}(A, \ell/d)) = N(\mathrm{DFT}(A, 3\ell/d))$ for $d \not\equiv 0 \pmod{4}$;
@@ -85,7 +87,7 @@ assumptions, together with compiling Lean 4 counterexamples and adjusted formula
 
 ### 3. Separating Comma in `\PSD(B,12),\PSD(B,28)` for $\ell = 32$ (Section 5.3, `main.tex:652`)
 
-- **Compiled statement (`arXiv:2408.16318v1`, `main.tex:647-662`)**:
+- **Compiled statement (`arXiv:2408.16318v2`, `main.tex:647-662`)**:
   In the list of quantities for $\ell = 32$ asserted to be integers that are sums of two squares,
   line 651 prints $\mathrm{PSD}(A, 12)\,\mathrm{PSD}(A, 28)$ while line 652 prints
   $$\mathrm{PSD}(B, 12),\ \mathrm{PSD}(B, 28)$$
@@ -111,7 +113,7 @@ assumptions, together with compiling Lean 4 counterexamples and adjusted formula
 - **Title**: *Quaternary Legendre pairs II*
 - **Author(s)**: Ilias S. Kotsireas, Christoph Koutschan, Arne Winterhof
 - **Copyright**: Copyright © 2025 Ilias S. Kotsireas, Christoph Koutschan, Arne Winterhof (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2408.16318 (`arXiv:2408.16318v1`, formalized version `arXiv:2408.16318v1`); DOI: https://doi.org/10.1016/j.disc.2025.114501; Discrete Mathematics (Rank #107)
+- **Source**: https://arxiv.org/abs/2408.16318 (`arXiv:2408.16318v2`, formalized version `arXiv:2408.16318v2`); DOI: https://doi.org/10.1016/j.disc.2025.114501; Discrete Mathematics (Rank #107)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -120,7 +122,7 @@ assumptions, together with compiling Lean 4 counterexamples and adjusted formula
 
 - **Mathematical completeness**: All mathematical definitions, lemmas, propositions, theorems,
   examples, and explicit sequence constructions in `main.tex`
-  (`arXiv:2408.16318v1`) are formalized:
+  (`arXiv:2408.16318v2`) are formalized:
   - Section 2.1 (balance normalization, DFT/PSD-test, Wiener–Khinchin identity) and Section 3
     (even/odd and mod-`4` subsequence sums, modulo-`8` and modulo-`16` congruences, Examples 4 and 5,
     and Proposition 1 — proved both under the paper's standing balance normalization
@@ -140,7 +142,7 @@ assumptions, together with compiling Lean 4 counterexamples and adjusted formula
     search count for $\ell = 28$ and the 65-hour partial search counts for $\ell = 30, 32, 34$) are
     computational run reports rather than mathematical statements; all mathematical filtering
     conditions and all constructed Legendre pairs are proved in Lean.
-- **Source discrepancies**: Three mathematical discrepancies in `arXiv:2408.16318v1` (`main.tex`
+- **Source discrepancies**: Three mathematical discrepancies in `arXiv:2408.16318v2` (`main.tex`
   lines 133, 407/409/425–429, and 652) are documented in `## Formalization Notes` with compiling
   counterexamples and adjusted formulations.
 

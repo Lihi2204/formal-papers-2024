@@ -1,5 +1,7 @@
 # Generalized Nash Equilibrium Problems with Quasi-Linear Constraints (`arXiv:2405.03926v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Jiyoung Choi, Jiawang Nie, Xindong Tang, and Suhan Zhong's paper
 *"Generalized Nash equilibrium problems with quasi-linear constraints"* (`arXiv:2405.03926v3`,
 2024). All formalized definitions, lemmas, propositions, theorems, corollaries, analytical

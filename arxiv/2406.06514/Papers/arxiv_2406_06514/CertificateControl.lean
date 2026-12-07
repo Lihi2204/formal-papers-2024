@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kimia Kazemian, Yahya Sattar, Sarah Dean,
-   "Random Features Approximation for Control-Affine Systems", arXiv:2406.06514 (v1),
-   https://arxiv.org/abs/2406.06514v1. Original paper copyright (c) 2024 the author(s), licensed
+   "Random Features Approximation for Control-Affine Systems", arXiv:2406.06514 (v2),
+   https://arxiv.org/abs/2406.06514v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -25,7 +25,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 Formalization of Section 4, Appendix D,
 and Appendices E.3–E.4 of
-`arXiv:2406.06514v1` (*Random Features Approximation for Control-Affine Systems*,
+`arXiv:2406.06514v2` (*Random Features Approximation for Control-Affine Systems*,
 Kazemian–Sattar–Dean, L4DC 2024) under standard Lean axioms:
 
 1. **Exact, certainty-equivalent, and slack-relaxed CCF-QP strong convexity, closed convexity,
@@ -86,7 +86,7 @@ Kazemian–Sattar–Dean, L4DC 2024) under standard Lean axioms:
 
 ## Source correspondence
 
-* `root.tex` (`arXiv:2406.06514v1`), Section 4 (`eq:CCF-QP`),
+* `root.tex` (`arXiv:2406.06514v2`), Section 4 (`eq:CCF-QP`),
   Appendix D (`BLR-CCF-SOCP`, `RF-CCF-SOCP`), and Appendices E.3–E.4.
 
 ## Formalization notes

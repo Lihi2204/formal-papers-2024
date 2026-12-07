@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michela Mancini, John A. Christian, "On the
-   Intersection of Two Conics", arXiv:2403.08953, https://arxiv.org/abs/2403.08953v1. Original
+   Intersection of Two Conics", arXiv:2403.08953, https://arxiv.org/abs/2403.08953v2. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -38,7 +38,7 @@ Formalization of Appendix B ("Solution to a quartic equation") of Mancini and Ch
 ## Source correspondence & errata
 
 Corresponds to `template.tex`, Appendix B
-(`\label{app:quarticsolution}`, lines 748--773), for `arXiv:2403.08953v1`:
+(`\label{app:quarticsolution}`, lines 748--773), for `arXiv:2403.08953v2`:
 1. **$q = 0, s \neq 0$ (lines 759--764)**: When $s + \sqrt{s^2 - 4 q^3} = 0$ (e.g., $q = 0$,
    $s < 0$), line 759 gives $\Delta_0 = 0$, rotation preserves $0$, and `q / Δ₀` divides by $0$
    (`erratum_appendixB_neg_s_zero_q`). Repair: pick the nonzero sign in $(s \pm \sqrt{s^2-4q^3})/2$.

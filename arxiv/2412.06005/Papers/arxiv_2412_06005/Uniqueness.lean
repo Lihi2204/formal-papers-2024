@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 /-!
 # Uniqueness for the Gauss Image Problem of Restricted $C$-Pseudo-Cones
 
-Formalizes Section `\label{sec6}` (`Theorem \ref{T6.1}`) of `arXiv:2412.06005v1`: if $\lambda$ is
+Formalizes Section `\label{sec6}` (`Theorem \ref{T6.1}`) of `arXiv:2412.06005v4`: if $\lambda$ is
 an admissible Gauss dual measure that is strictly positive on nonempty open subsets of
 $\Omega_{C^\circ}$ and $K, L$ are restricted $C$-pseudo-cones with $\lambda(K, \cdot) =
 \lambda(L, \cdot)$, then $K$ is a positive dilate of $L$.
@@ -40,7 +40,7 @@ $\Omega_{C^\circ}$ and $K, L$ are restricted $C$-pseudo-cones with $\lambda(K, \
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2412.06005v1`):
+`main.tex` (`arXiv:2412.06005v4`):
 - Section `\label{sec6}`: `Theorem \ref{T6.1}`, `\eqref{6.1}`, and `\eqref{6.5}` (`L598–639`).
 -/
 

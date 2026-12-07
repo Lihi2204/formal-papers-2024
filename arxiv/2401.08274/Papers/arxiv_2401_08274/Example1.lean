@@ -14,7 +14,7 @@ public import PaperLib.Combinatorics.DifferenceFamily.Defs
 public import PaperLib.Combinatorics.DifferenceFamily.Development
 public import PaperLib.Combinatorics.DifferenceFamily.Mirroring
 public import Papers.arxiv_2401_08274.Defs
-public import Papers.arxiv_2401_08274.Section2
+import Papers.arxiv_2401_08274.Section2
 public import Papers.arxiv_2401_08274.SkewCentroidInvariant
 
 /-!
@@ -59,7 +59,7 @@ reflects the author's external computer search (`main.tex` lines 21, 30, 39).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2401_08274
 
@@ -142,6 +142,7 @@ theorem ex1Mirroring_develops_steiner (idx : Fin 6) (mask : Fin 8) :
   exact ⟨h.1, h.2.1, h.2.2.1⟩
 
 /-- Precomputed `listFamilySkewCentroidSig 121 [2]` row for base family `0` across all `8` masks. -/
+@[expose]
 def ex1Row0 : List (List (List ℕ)) :=
   [ [[4], [4], [5], [8], [8], [8], [8], [9], [9], [10], [11], [12]],
     [[4], [5], [6], [6], [6], [8], [8], [9], [9], [10], [11], [12]],
@@ -153,6 +154,7 @@ def ex1Row0 : List (List (List ℕ)) :=
     [[4], [4], [5], [6], [7], [8], [8], [8], [8], [8], [9], [10]] ]
 
 /-- Precomputed `listFamilySkewCentroidSig 121 [2]` row for base family `1` across all `8` masks. -/
+@[expose]
 def ex1Row1 : List (List (List ℕ)) :=
   [ [[2], [5], [6], [6], [7], [7], [8], [8], [9], [11], [12], [14]],
     [[3], [3], [4], [5], [6], [7], [7], [8], [8], [8], [11], [12]],
@@ -164,6 +166,7 @@ def ex1Row1 : List (List (List ℕ)) :=
     [[3], [4], [5], [5], [6], [7], [8], [8], [8], [9], [11], [14]] ]
 
 /-- Precomputed `listFamilySkewCentroidSig 121 [2]` row for base family `2` across all `8` masks. -/
+@[expose]
 def ex1Row2 : List (List (List ℕ)) :=
   [ [[5], [5], [6], [6], [7], [8], [8], [8], [9], [9], [10], [10]],
     [[2], [4], [5], [6], [6], [6], [8], [8], [9], [9], [9], [10]],
@@ -175,6 +178,7 @@ def ex1Row2 : List (List (List ℕ)) :=
     [[2], [4], [5], [5], [6], [6], [7], [8], [8], [9], [10], [10]] ]
 
 /-- Precomputed `listFamilySkewCentroidSig 121 [2]` row for base family `3` across all `8` masks. -/
+@[expose]
 def ex1Row3 : List (List (List ℕ)) :=
   [ [[3], [4], [4], [4], [6], [6], [7], [8], [8], [9], [9], [10]],
     [[3], [3], [4], [6], [6], [7], [7], [8], [8], [8], [9], [10]],
@@ -186,6 +190,7 @@ def ex1Row3 : List (List (List ℕ)) :=
     [[3], [4], [4], [4], [6], [7], [7], [8], [8], [8], [9], [11]] ]
 
 /-- Precomputed `listFamilySkewCentroidSig 121 [2]` row for base family `4` across all `8` masks. -/
+@[expose]
 def ex1Row4 : List (List (List ℕ)) :=
   [ [[4], [5], [6], [7], [7], [8], [8], [9], [9], [10], [10], [14]],
     [[4], [4], [5], [5], [6], [6], [7], [7], [8], [10], [10], [14]],
@@ -197,6 +202,7 @@ def ex1Row4 : List (List (List ℕ)) :=
     [[3], [4], [4], [5], [6], [7], [8], [9], [9], [9], [10], [13]] ]
 
 /-- Precomputed `listFamilySkewCentroidSig 121 [2]` row for base family `5` across all `8` masks. -/
+@[expose]
 def ex1Row5 : List (List (List ℕ)) :=
   [ [[4], [5], [5], [5], [6], [7], [8], [8], [8], [9], [12], [12]],
     [[3], [4], [5], [5], [6], [8], [8], [9], [9], [9], [10], [12]],
@@ -209,6 +215,7 @@ def ex1Row5 : List (List (List ℕ)) :=
 
 /-- Precomputed `listFamilySkewCentroidSig 121 [2]` signatures for the `6 × 8 = 48` mirrored
 `(121, 6, 1)` difference families (`ex1ExpectedSigs[idx][mask]`). -/
+@[expose]
 def ex1ExpectedSigs : List (List (List (List ℕ))) :=
   [ex1Row0, ex1Row1, ex1Row2, ex1Row3, ex1Row4, ex1Row5]
 

@@ -1,8 +1,10 @@
-# Characterization of Weakly Porous Sets via Dyadic Coverings (`arXiv:2407.03675v1`)
+# Characterization of Weakly Porous Sets via Dyadic Coverings (`arXiv:2407.03675v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-This formalization covers all definitions, propositions, lemmas, theorems, remarks, and corollaries of `arXiv:2407.03675v1`. Here we record four mathematical statement discrepancies identified while formalizing Andrei V. Vasin's preprint *"On characterization of weakly porous sets via dyadic coverings"* (`main.tex`, `arXiv:2407.03675v1`), together with explicit Lean 4 counterexamples on genuine subsets of $\mathbb{R}^1$ and $\mathbb{R}^5$ and the sharp amended statements proved in the formalization.
+This formalization covers all definitions, propositions, lemmas, theorems, remarks, and corollaries of `arXiv:2407.03675v2`. Here we record four mathematical statement discrepancies identified while formalizing Andrei V. Vasin's preprint *"On characterization of weakly porous sets via dyadic coverings"* (`main.tex`, `arXiv:2407.03675v2`), together with explicit Lean 4 counterexamples on genuine subsets of $\mathbb{R}^1$ and $\mathbb{R}^5$ and the sharp amended statements proved in the formalization.
 
 *(Standing nonemptiness $E \neq \emptyset$ from Definitions 1 and 2 of `main.tex` and standard totalized-arithmetic guards in Lean—such as restricting real-valued `sInf` away from $\overline{E}$ or working with `essInf` when $\mathrm{dist}(x, E) = 0$ on a null set—are treated quietly in the formalization rather than listed as paper discrepancies.)*
 
@@ -10,7 +12,7 @@ This formalization covers all definitions, propositions, lemmas, theorems, remar
 
 ### 1. Omitted $R \cap E \neq \emptyset$ hypothesis in Proposition 2, Theorem 6(i), and Theorem 7(i)
 
-- **Source location (`arXiv:2407.03675v1`)**: `main.tex`, Proposition 2 (eqs. (5) and (6), lines 185–196), Theorem 6(i) (lines 263–271), and Theorem 7(i) (lines 295–302).
+- **Source location (`arXiv:2407.03675v2`)**: `main.tex`, Proposition 2 (eqs. (5) and (6), lines 185–196), Theorem 6(i) (lines 263–271), and Theorem 7(i) (lines 295–302).
 - **Note**: In Definition 1 (`main.tex`, lines 156–158), the maximal free dyadic family is
   $$\mathcal{F}(R, E) = \{Q' \in \mathcal{D}(R) : Q' \neq R,\ Q' \cap E = \emptyset,\ \pi Q' \cap E \neq \emptyset\}.$$
   When a cube $R \subset \mathbb{R}^d$ is disjoint from $E$ ($R \cap E = \emptyset$), every dyadic subcube satisfies $\pi Q' \cap E = \emptyset$, so $\mathcal{F}(R, E) = \emptyset$ and the largest free dyadic subcube is $M(R) = R$. Consequently, the partition $\sum_{Q' \in \mathcal{F}(R, E)} |Q'| = |R|$ used in the proof of Proposition 2 (`main.tex`, line 397) and the parent-distance bound $\mathrm{dist}(x, E) \le 2\sqrt{d}\,\ell(Q')$ (`main.tex`, lines 391–392) do not apply when $R \cap E = \emptyset$. For any fixed nonempty porous set such as $E = \{0\} \subset \mathbb{R}^1$, translating $R$ sufficiently far from $0$ makes $\mathrm{dist}(x, E)$ arbitrarily large while keeping $\sum_{Q' \in \mathcal{F}(R, E)} |Q'|\log_2(1/\ell(Q')) = 0$:
@@ -24,7 +26,7 @@ This formalization covers all definitions, propositions, lemmas, theorems, remar
 
 ### 2. Omitted finite-entropy hypothesis in eq. (5) of Proposition 2
 
-- **Source location (`arXiv:2407.03675v1`)**: `main.tex`, eq. (5) of Proposition 2 (lines 185–190).
+- **Source location (`arXiv:2407.03675v2`)**: `main.tex`, eq. (5) of Proposition 2 (lines 185–190).
 - **Note**: Although the paragraph preceding Proposition 2 (`main.tex`, lines 182–184) mentions sets of finite entropy and claims that boundedness follows from Proposition 2 for general null-closure sets, eq. (5) of Proposition 2 omits a finite-entropy / local-integrability assumption. Even when $E \subset \mathbb{R}^1$ is closed, countable (hence $|\overline{E}| = 0$), and satisfies $R \cap E \neq \emptyset$, both the discrete entropy sum $\sum_{Q' \in \mathcal{F}(R, E)} |Q'|\log_2(1/\ell(Q'))$ and the integral $\int_R \log_2(1/\mathrm{dist}(x, E))\,dx$ can diverge to $+\infty$, leaving the real-valued difference in eq. (5) undefined unless extended arithmetic or finite entropy is assumed.
 - **Lean counterexample**: [`ErrataCounterexamples.lean`](Papers/arxiv_2407_03675/ErrataCounterexamples.lean) constructs the closed countable null set `infiniteEntropySet` $= \{0\} \cup \{1/\log(n+4) : n \in \mathbb{N}\}$ inside `Cube.unit 1` (`[0, 1)`) and proves `infiniteEntropy_real_collapse`: the integrand fails `IntegrableOn` (`not_integrableOn_logb_infDist_infiniteEntropySet`), the series fails `Summable` (`not_summable_maximalFree_infiniteEntropySet`), and both extended `ℝ≥0∞` quantities equal `⊤` (`lintegral_ofReal_logb_infDist_infiniteEntropySet`, `tsum_ennreal_maximalFree_infiniteEntropySet`).
 - **Amended formal statements**: In [`SummationAndEntropy.lean`](Papers/arxiv_2407_03675/SummationAndEntropy.lean), the two-sided comparison is proved unconditionally in `ℝ≥0∞` (`entropy_sum_dist_ennreal_le`, `dist_entropy_sum_ennreal_le`), yielding the equivalence `summable_maximalFree_entropy_iff_integrableOn` (`Summable ↔ IntegrableOn`) and the real-valued inequality `entropy_sum_dist_abs_lt` under an explicit `IntegrableOn` hypothesis.
@@ -33,7 +35,7 @@ This formalization covers all definitions, propositions, lemmas, theorems, remar
 
 ### 3. Omitted $|\overline{E}| = 0$ assumption in the (i) converses of Theorem 6 and Theorem 7
 
-- **Source location (`arXiv:2407.03675v1`)**: `main.tex`, Theorem 6 (lines 263–271) and Theorem 7 (lines 295–302).
+- **Source location (`arXiv:2407.03675v2`)**: `main.tex`, Theorem 6 (lines 263–271) and Theorem 7 (lines 295–302).
 - **Note**: In both Theorem 6 and Theorem 7, conditions (ii) and (iii) already force $|\overline{E}| = 0$ (since summability of $\sum_{Q \in \mathcal{D}(R, E)} |Q| < \infty$ implies $|\overline{E} \cap R| = 0$ on every cube $R$; `volume_closure_eq_zero_of_forall_summable_dyadicHit` in [`MainTheorems.lean`](Papers/arxiv_2407_03675/MainTheorems.lean)). By contrast, condition (i) only sums over $E$-free cubes $Q' \in \mathcal{F}(R, E)$, so Proposition 1 (`p_id`)—which assumes $|\overline{E}| = 0$—cannot be invoked in the converse `(i) ⇒ weak porosity / porosity` without first knowing $|\overline{E}| = 0$. For a closed nowhere-dense fat Cantor set $E \subset \mathbb{R}^1$ with $|E| = 1/2 > 0$, the Dyn'kin and weak-porosity dyadic inequalities in (i) hold for every cube $R$ meeting $E$ (with $C = 497$), even though $E$ is neither weakly porous (by Property W3) nor uniformly porous.
 - **Lean counterexample**: [`ErrataCounterexamplesSVC.lean`](Papers/arxiv_2407_03675/ErrataCounterexamplesSVC.lean) constructs the closed nowhere-dense Smith–Volterra–Cantor fat Cantor set `svcSet` $\subset [0, 1] \subset \mathbb{R}^1$ (`isClosed_svcSet`, `isNowhereDense_svcSet`, `volume_svcSet_eq : volume svcSet = ENNReal.ofReal (1 / 2)`), proves `not_isUniformlyPorous_svcSet` and `not_weaklyPorous_dyadic_svcSet` (giving `not_isWeaklyPorous_svcSet` in [`WeakPorosity.lean`](Papers/arxiv_2407_03675/WeakPorosity.lean)), and proves that `svcSet` satisfies both `dynkin_ineq_svcSet` and `weakPorosity_dyadic_ineq_svcSet` (with `summable_maximalFree_svcSet`) on every cube $R$ meeting `svcSet`.
 - **Amended formal statements**: Explicit `volume (closure E) = 0` hypothesis in `WeakPorosityCondI` ([`MainTheorems.lean`](Papers/arxiv_2407_03675/MainTheorems.lean)) and `PorousCondI` ([`PorosityCarleson.lean`](Papers/arxiv_2407_03675/PorosityCarleson.lean)).
@@ -42,7 +44,7 @@ This formalization covers all definitions, propositions, lemmas, theorems, remar
 
 ### 4. Omitted $\mathrm{dist}(x, E) \le 1$ and finite-entropy hypotheses in Remark 1 (and natural vs. binary $\log$)
 
-- **Source location (`arXiv:2407.03675v1`)**: `main.tex`, Remark 1 (lines 174–178) and Remark 2 (lines 179–181).
+- **Source location (`arXiv:2407.03675v2`)**: `main.tex`, Remark 1 (lines 174–178) and Remark 2 (lines 179–181).
 - **Note**: Remark 1 asserts that for any cube $R$ with $\ell(R) < 1$ and any closed set $E$ with $|E| = 0$,
   $$\int_0^1 \frac{\mu(\lambda)}{\lambda}\,d\lambda = \int_R \log \frac{1}{\mathrm{dist}(x, E)}\,dx,$$
   where $\mu(\lambda) = |\{x \in R : \mathrm{dist}(x, E) < \lambda\}|$. Because $\int_{\mathrm{dist}(x, E)}^1 \frac{d\lambda}{\lambda} = \ln^+ \frac{1}{\mathrm{dist}(x, E)}$, the identity omits three hypotheses (and uses natural logarithm $\ln$, whereas Remark 2 immediately afterwards adopts $\log = \log_2$ throughout the remainder of the paper):
@@ -57,16 +59,16 @@ This formalization covers all definitions, propositions, lemmas, theorems, remar
 - **Title**: *Characterization of weakly porous sets via dyadic coverings* (compiled manuscript title in `main.tex`: *On characterization of weakly porous sets via dyadic coverings*)
 - **Author(s)**: Andrei Vasin (Andrei V. Vasin in `main.tex`)
 - **Copyright**: Copyright © 2024 Andrei Vasin (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2407.03675 (`arXiv:2407.03675v1`); arXiv math.FA (2024)
+- **Source**: https://arxiv.org/abs/2407.03675 (`arXiv:2407.03675v2`); arXiv math.FA (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This formalization covers all definitions, propositions, lemmas, theorems, remarks, and corollaries of Andrei Vasin's preprint `main.tex` (`arXiv:2407.03675v1`), formalized for subsets $E \subseteq \mathbb{R}^d$ (`EuclideanSpace ℝ (Fin d)` with $d \ge 1$) equipped with Euclidean distance and $d$-dimensional Lebesgue measure.
+This formalization covers all definitions, propositions, lemmas, theorems, remarks, and corollaries of Andrei Vasin's preprint `main.tex` (`arXiv:2407.03675v2`), formalized for subsets $E \subseteq \mathbb{R}^d$ (`EuclideanSpace ℝ (Fin d)` with $d \ge 1$) equipped with Euclidean distance and $d$-dimensional Lebesgue measure.
 
-All results are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no custom axioms, no open-conjecture assumptions, and no unformalized sections. Where minor hypotheses omitted in `arXiv:2407.03675v1` are required for validity ($R \cap E \neq \emptyset$, $\mathrm{dist}(\cdot, E) \le 1$ on $R$ in Remark 1, finite entropy over $R$, and $|\overline{E}| = 0$ in the condition-(i) converses), both the amended statements and explicit formal counterexamples are included (see `## Formalization Notes`).
+All results are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no custom axioms, no open-conjecture assumptions, and no unformalized sections. Where minor hypotheses omitted in `arXiv:2407.03675v2` are required for validity ($R \cap E \neq \emptyset$, $\mathrm{dist}(\cdot, E) \le 1$ on $R$ in Remark 1, finite entropy over $R$, and $|\overline{E}| = 0$ in the condition-(i) converses), both the amended statements and explicit formal counterexamples are included (see `## Formalization Notes`).
 
 ## Section-to-Module Map
 

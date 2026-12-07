@@ -59,8 +59,7 @@ Capacities* (`arXiv:2409.08403`), proved under standard Lean axioms:
 ## Source correspondence
 
 Corresponds to `ArXiV.tex`:
-- Section 5 (`\label{sra}`, lines 388–408): `\eqref{mod:mvp-part-expand}`,
-  `\eqref{mod:epi}`–`\eqref{eqn:leaf-cap}`.
+- Section 5 (lines 388–408): `Eq. (20)`, `Eqs. (21)–(21e)`.
 - Section 5.1 (lines 410–420): leaf gap `D^\lambda(\mathbf{x})` and leaf selection rule.
 - Section 5.2 (lines 421–427): component selection rule and child-gap objective.
 
@@ -79,7 +78,7 @@ can select a component whose resulting bound gap is strictly larger
 `README.md#formalization-notes`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2409_08403
 
@@ -88,7 +87,7 @@ namespace Papers.arxiv_2409_08403
 section PathProductExpansion
 
 /-- Sequence of `(splitComp, branchOutcome)` pairs along the root-to-leaf path of `l`. -/
-def leafPathSteps {n K : ℕ} :
+@[expose] def leafPathSteps {n K : ℕ} :
     {T : Optimization.SupportPartitionTree n K} → Optimization.SupportLeaf T →
       List (Fin n × Fin (K + 1))
   | .leaf, .here => []
@@ -112,7 +111,7 @@ lemma leafPathSteps_def {n K : ℕ} {T : Optimization.SupportPartitionTree n K}
 
 /-- Expanded root-to-leaf path probability obtained by multiplying the conditional arc
 probabilities along the path to leaf `l`. -/
-def leafPathProb {n K L : ℕ} (f : Fin n → Fin (K + 1) → Fin (L + 1) → ℝ)
+@[expose] def leafPathProb {n K L : ℕ} (f : Fin n → Fin (K + 1) → Fin (L + 1) → ℝ)
     (x : Fin n → Fin (L + 1) → ℝ) (T : Optimization.SupportPartitionTree n K)
     (l : Optimization.SupportLeaf T) : ℝ :=
   ((leafPathSteps l).map fun step ↦ discreteMarginalProb f x step.1 step.2).prod
@@ -157,7 +156,7 @@ theorem leafPathProb_eq_treeNodeProb {n K L : ℕ} (f : Fin n → Fin (K + 1) �
 
 /-- Expanded partition-tree master objective substituting the root-to-leaf arc product
 `leafPathProb f x T l` for leaf probabilities. -/
-def expandedMasterObj {n K L : ℕ} (cost : (Fin n → Fin (L + 1) → ℝ) → ℝ)
+@[expose] def expandedMasterObj {n K L : ℕ} (cost : (Fin n → Fin (L + 1) → ℝ) → ℝ)
     (f : Fin n → Fin (K + 1) → Fin (L + 1) → ℝ) (Θ : (Fin n → ℝ) → ℝ)
     (T : Optimization.SupportPartitionTree n K) (x : Fin n → Fin (L + 1) → ℝ) : ℝ :=
   cost x + ∑ l : Optimization.SupportLeaf T,
@@ -187,7 +186,7 @@ theorem expandedMasterObj_eq_treeMasterObj {n K L : ℕ}
   exact congrArg (cost x + ·) (Finset.sum_congr rfl fun l _ ↦ by rw [leafPathProb_eq_leafProb])
 
 /-- Infimal value of the path-expanded master problem over feasible first-stage decisions `X`. -/
-noncomputable def expandedMasterInf {n K L : ℕ} (X : Set (Fin n → Fin (L + 1) → ℝ))
+@[expose] noncomputable def expandedMasterInf {n K L : ℕ} (X : Set (Fin n → Fin (L + 1) → ℝ))
     (cost : (Fin n → Fin (L + 1) → ℝ) → ℝ) (f : Fin n → Fin (K + 1) → Fin (L + 1) → ℝ)
     (Θ : (Fin n → ℝ) → ℝ) (T : Optimization.SupportPartitionTree n K) : ℝ :=
   sInf (expandedMasterObj cost f Θ T '' X)
@@ -224,7 +223,7 @@ section EpigraphReformulation
 `x ∈ X`, node epigraph variables `θ : SupportNode T → ℝ` satisfy the recursive conditional
 expectation inequalities above leaf second-stage costs `P.q ⬝ᵥ y l`, and each leaf vector `y l`
 is recourse-feasible at `Optimization.leafCondExp (discreteMarginalProb f x) T l`. -/
-def IsEpiRecourseFeasible {m n n₂ K L : ℕ} (X : Set (Fin n → Fin (L + 1) → ℝ))
+@[expose] def IsEpiRecourseFeasible {m n n₂ K L : ℕ} (X : Set (Fin n → Fin (L + 1) → ℝ))
     (f : Fin n → Fin (K + 1) → Fin (L + 1) → ℝ) (P : RecourseLP m n n₂)
     (T : Optimization.SupportPartitionTree n K) (x : Fin n → Fin (L + 1) → ℝ)
     (θ : Optimization.SupportNode T → ℝ) (y : Optimization.SupportLeaf T → Fin n₂ → ℝ) : Prop :=
@@ -279,7 +278,7 @@ theorem IsEpiRecourseFeasible.leafFeasible {m n n₂ K L : ℕ}
     P.IsFeasible (Optimization.leafCondExp (discreteMarginalProb f x) T l) (y l) := h.2.2 l
 
 /-- Optimal value of the dynamic tree-epigraph lower-bound problem on partition tree `T`. -/
-noncomputable def epiMasterLowerBound {m n n₂ K L : ℕ} (X : Set (Fin n → Fin (L + 1) → ℝ))
+@[expose] noncomputable def epiMasterLowerBound {m n n₂ K L : ℕ} (X : Set (Fin n → Fin (L + 1) → ℝ))
     (cost : (Fin n → Fin (L + 1) → ℝ) → ℝ) (f : Fin n → Fin (K + 1) → Fin (L + 1) → ℝ)
     (P : RecourseLP m n n₂) (T : Optimization.SupportPartitionTree n K) : ℝ :=
   sInf {v : ℝ | ∃ x θ y, IsEpiRecourseFeasible X f P T x θ y ∧
@@ -321,6 +320,7 @@ theorem epiMasterLowerBound_eq_treeMasterLowerBound_of_probWeights {m n n₂ K L
     (f : Fin n → Fin (K + 1) → Fin (L + 1) → ℝ) (P : RecourseLP m n n₂)
     (T : Optimization.SupportPartitionTree n K)
     (hm : ∀ x ∈ X, ∀ i, Optimization.IsProbWeights (discreteMarginalProb f x i))
+    (hBdd : BddBelow ((fun x ↦ cost x + treeLowerBound f P.recourseVal T x) '' X))
     (hP : ∀ ξ ∈ Optimization.supportBox n K, ∃ y₀, P.IsFeasible ξ y₀)
     (hD : ∃ α β, P.IsDualFeasible α β) :
     epiMasterLowerBound X cost f P T = treeMasterLowerBound X cost f P.recourseVal T := by
@@ -353,12 +353,10 @@ theorem epiMasterLowerBound_eq_treeMasterLowerBound_of_probWeights {m n n₂ K L
   rcases Set.eq_empty_or_nonempty X with rfl | hXne
   · simp [A, B, isEpiRecourseFeasible_iff]
   · have hBne : B.Nonempty := hXne.image _
-    by_cases hBbdd : BddBelow B
-    · have hAbdd : BddBelow A := let ⟨δ, hδ⟩ := hBbdd; ⟨δ, fun v hv ↦
-        let ⟨_, hb, hbv⟩ := hAB v hv; (hδ hb).trans hbv⟩
-      refine le_antisymm (csInf_le_csInf hAbdd hBne hBA) (le_csInf (hBne.mono hBA) fun v hv ↦ ?_)
-      obtain ⟨b, hb, hbv⟩ := hAB v hv; exact (csInf_le hBbdd hb).trans hbv
-    · rw [Real.sInf_of_not_bddBelow (fun h ↦ hBbdd (h.mono hBA)), Real.sInf_of_not_bddBelow hBbdd]
+    have hAbdd : BddBelow A := let ⟨δ, hδ⟩ := hBdd; ⟨δ, fun v hv ↦
+      let ⟨_, hb, hbv⟩ := hAB v hv; (hδ hb).trans hbv⟩
+    refine le_antisymm (csInf_le_csInf hAbdd hBne hBA) (le_csInf (hBne.mono hBA) fun v hv ↦ ?_)
+    obtain ⟨b, hb, hbv⟩ := hAB v hv; exact (csInf_le hBdd hb).trans hbv
 
 /-- Exact equivalence `epiMasterLowerBound = treeMasterLowerBound` over any one-hot binary
 feasible set `X`. -/
@@ -371,7 +369,8 @@ theorem epiMasterLowerBound_eq_treeMasterLowerBound {m n n₂ K L : ℕ}
     (hD : ∃ α β, P.IsDualFeasible α β) :
     epiMasterLowerBound X cost f P T = treeMasterLowerBound X cost f P.recourseVal T :=
   epiMasterLowerBound_eq_treeMasterLowerBound_of_probWeights X cost f P T
-    (fun x hx ↦ isProbWeights_discreteMarginalProb hf (hX x hx)) hP hD
+    (fun x hx ↦ isProbWeights_discreteMarginalProb hf (hX x hx))
+    (bddBelow_image_of_subset_isOneHotBinary hX _) hP hD
 
 /-- Monotonicity of the dynamic epigraph lower bound under super-tree refinement. -/
 theorem epiMasterLowerBound_mono_refine {m n n₂ K L : ℕ}
@@ -409,7 +408,7 @@ end EpigraphReformulation
 section LeafSelection
 
 /-- Probability-weighted bound difference `D^\lambda(x)` at leaf `l` of partition tree `T`. -/
-def leafGap {n K L : ℕ} (f : Fin n → Fin (K + 1) → Fin (L + 1) → ℝ)
+@[expose] def leafGap {n K L : ℕ} (f : Fin n → Fin (K + 1) → Fin (L + 1) → ℝ)
     (Θ Θtilde : (Fin n → ℝ) → ℝ) (T : Optimization.SupportPartitionTree n K)
     (x : Fin n → Fin (L + 1) → ℝ) (l : Optimization.SupportLeaf T) : ℝ :=
   Optimization.leafProb (discreteMarginalProb f x) T l *
@@ -509,7 +508,7 @@ theorem exists_unfixed_of_leafGap_pos {n K L : ℕ}
   exact not_all_fixed_of_leafGap_pos hPos hGrid (Finset.eq_univ_iff_forall.mpr hAll)
 
 /-- Leaf-selection rule picking a leaf `lStar` maximizing `leafGap f Θ Θtilde T x`. -/
-noncomputable def selectMaxGapLeaf {n K L : ℕ}
+@[expose] noncomputable def selectMaxGapLeaf {n K L : ℕ}
     (f : Fin n → Fin (K + 1) → Fin (L + 1) → ℝ) (Θ Θtilde : (Fin n → ℝ) → ℝ)
     (T : Optimization.SupportPartitionTree n K) (x : Fin n → Fin (L + 1) → ℝ) :
     Optimization.SupportLeaf T :=
@@ -532,7 +531,7 @@ section ComponentSelection
 
 /-- Marginal-weighted child gap objective `∑ κ, p_i(κ) D^{\Lambda(\lambda,i,\kappa)}(x)` used in
 the component selection rule. -/
-def expectedChildGap {n K L : ℕ} (f : Fin n → Fin (K + 1) → Fin (L + 1) → ℝ)
+@[expose] def expectedChildGap {n K L : ℕ} (f : Fin n → Fin (K + 1) → Fin (L + 1) → ℝ)
     (Θ Θtilde : (Fin n → ℝ) → ℝ) (T : Optimization.SupportPartitionTree n K)
     (l : Optimization.SupportLeaf T) (i : Fin n) (x : Fin n → Fin (L + 1) → ℝ) : ℝ :=
   ∑ κ : Fin (K + 1), discreteMarginalProb f x i κ *
@@ -553,7 +552,7 @@ lemma expectedChildGap_def {n K L : ℕ} (f : Fin n → Fin (K + 1) → Fin (L +
 
 /-- Sum of child leaf gaps `∑ κ, D^{\Lambda(\lambda,i,\kappa)}(x)` created by splitting leaf
 `l` along coordinate `i`. -/
-def refinedChildGapSum {n K L : ℕ} (f : Fin n → Fin (K + 1) → Fin (L + 1) → ℝ)
+@[expose] def refinedChildGapSum {n K L : ℕ} (f : Fin n → Fin (K + 1) → Fin (L + 1) → ℝ)
     (Θ Θtilde : (Fin n → ℝ) → ℝ) (T : Optimization.SupportPartitionTree n K)
     (l : Optimization.SupportLeaf T) (i : Fin n) (x : Fin n → Fin (L + 1) → ℝ) : ℝ :=
   ∑ κ : Fin (K + 1),
@@ -668,7 +667,7 @@ theorem sum_leafGap_refineLeaf_le {n K L : ℕ}
   rw [sum_leafGap_refineLeaf_eq]; linarith [refinedChildGapSum_le_leafGap hm hi hΘ hΘtilde]
 
 /-- Component-selection rule choosing an unfixed coordinate minimizing `expectedChildGap`. -/
-noncomputable def selectMinExpectedGapCoord {n K L : ℕ}
+@[expose] noncomputable def selectMinExpectedGapCoord {n K L : ℕ}
     (f : Fin n → Fin (K + 1) → Fin (L + 1) → ℝ) (Θ Θtilde : (Fin n → ℝ) → ℝ)
     (T : Optimization.SupportPartitionTree n K) (l : Optimization.SupportLeaf T)
     (x : Fin n → Fin (L + 1) → ℝ) (hUnf : ∃ i : Fin n, i ∉ l.fixedCoords) :
@@ -694,7 +693,7 @@ theorem selectMinExpectedGapCoord_spec {n K L : ℕ}
 
 /-- Component-selection rule choosing an unfixed coordinate minimizing the total post-refinement
 child gap sum `refinedChildGapSum`. -/
-noncomputable def selectMinRefinedGapCoord {n K L : ℕ}
+@[expose] noncomputable def selectMinRefinedGapCoord {n K L : ℕ}
     (f : Fin n → Fin (K + 1) → Fin (L + 1) → ℝ) (Θ Θtilde : (Fin n → ℝ) → ℝ)
     (T : Optimization.SupportPartitionTree n K) (l : Optimization.SupportLeaf T)
     (x : Fin n → Fin (L + 1) → ℝ) (hUnf : ∃ i : Fin n, i ∉ l.fixedCoords) :

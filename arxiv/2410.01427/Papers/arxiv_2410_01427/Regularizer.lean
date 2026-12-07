@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ryan Martin, "Regularized e-processes:
-   Anytime valid inference with knowledge-based efficiency gains", arXiv:2410.01427 (v2),
+   Anytime valid inference with knowledge-based efficiency gains", arXiv:2410.01427 (v4),
    https://arxiv.org/abs/2410.01427, DOI: https://doi.org/10.3150/25-bej1939. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,7 +22,7 @@ import TauCeti.Probability.Process.StoppedValue
 
 Composite e-processes by countable fiber infimum along `f : Ω → Θ`, extended-real prior
 regularizers (`ρ : Θ → ℝ≥0∞`), stopped regularized e-processes, and possibilistic contour
-calibration (`arXiv:2410.01427v2`).
+calibration (`arXiv:2410.01427v4`).
 
 ## Main declarations
 
@@ -41,7 +41,7 @@ calibration (`arXiv:2410.01427v2`).
 
 ## Source correspondence
 
-Reference: `imeval.tex` (`arXiv:2410.01427v2`):
+Reference: `imeval.tex` (`arXiv:2410.01427v4`):
 - `\label{SS:eprocess}`, `\eqref{eq:eval.bound}`, `\eqref{eq:ville}`: `fiberInfEProcess`,
   `isEProcess_fiberInfEProcess`, `iSup_integral_stoppedValue_indicator_le_one`,
   `iSup_measureReal_stoppedValue_indicator_ge_inv_le`.

@@ -11,6 +11,7 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2408_02491.DysonMetrics
 public import Papers.arxiv_2408_02491.TwoLevelModel
 public import PaperLib.Analysis.Real.CardanoCubic
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
@@ -24,7 +25,7 @@ Formalization of Section 4 of Miloslav Znojil,
 space*, `arXiv:2408.02491v1`, covering the general $\rho \in \mathbb{N}$ unfolding family
 $\Theta_\rho(t) = \Theta_0(t) H(t)^\rho$, the exceptional-point rescaling limit of Figure
 `zacal5x`, and the explicit eigenvalue regimes for $\rho = 1, 2, 3, 4$ (Sections 4.1–4.4,
-including Cardano formula `\label{tydve}` for $t_2$ and the quintic threshold $t_4$).
+including Cardano formula Eq. `tydve` for $t_2$ and the quintic threshold $t_4$).
 
 ## Main declarations
 
@@ -685,10 +686,13 @@ theorem twoLevelRealCharpoly_three_roots_pos_iff (t : ℝ) :
       0 < 8 + 6 * t ^ 2 - Real.sqrt (64 + 32 * t ^ 2 + 84 * t ^ 4 - 12 * t ^ 6 + t ^ 8)) ↔
       0 < |t| ∧ |t| < 2 := by
   have htr : 0 < 2 * twoLevelB 3 t := by rw [twoLevelB_three]; positivity
+  have hdisc : 0 ≤ (2 * twoLevelB 3 t) ^ 2 - 4 * (t ^ 2 * (4 - t ^ 2) ^ 3) := by
+    rw [twoLevelRealCharpoly_three_disc]; linarith [twoLevel_three_disc_pos t]
   have hup : 0 < 8 + 6 * t ^ 2 +
       Real.sqrt (64 + 32 * t ^ 2 + 84 * t ^ 4 - 12 * t ^ 6 + t ^ 8) := by
     linarith [sq_nonneg t, Real.sqrt_nonneg (64 + 32 * t ^ 2 + 84 * t ^ 4 - 12 * t ^ 6 + t ^ 8)]
-  rw [and_iff_right hup, twoLevel_three_lower_root_eq, quad_lower_root_pos_iff htr, ← sq_abs t]
+  rw [and_iff_right hup, twoLevel_three_lower_root_eq,
+    quad_lower_root_pos_iff htr hdisc, ← sq_abs t]
   constructor
   · intro hpos
     have h4 : 0 < 4 - |t| ^ 2 := by
@@ -704,6 +708,8 @@ theorem twoLevelRealCharpoly_three_indefinite_of_two_lt_abs {t : ℝ} (ht : 2 < 
     8 + 6 * t ^ 2 - Real.sqrt (64 + 32 * t ^ 2 + 84 * t ^ 4 - 12 * t ^ 6 + t ^ 8) < 0 ∧
       0 < 8 + 6 * t ^ 2 + Real.sqrt (64 + 32 * t ^ 2 + 84 * t ^ 4 - 12 * t ^ 6 + t ^ 8) := by
   have htr : 0 < 2 * twoLevelB 3 t := by rw [twoLevelB_three]; positivity
+  have hdisc : 0 ≤ (2 * twoLevelB 3 t) ^ 2 - 4 * (t ^ 2 * (4 - t ^ 2) ^ 3) := by
+    rw [twoLevelRealCharpoly_three_disc]; linarith [twoLevel_three_disc_pos t]
   have hdet_neg : t ^ 2 * (4 - t ^ 2) ^ 3 < 0 := by
     rw [← sq_abs t]
     have h4 : 4 - |t| ^ 2 < 0 := by nlinarith [abs_nonneg t]
@@ -711,7 +717,7 @@ theorem twoLevelRealCharpoly_three_indefinite_of_two_lt_abs {t : ℝ} (ht : 2 < 
   have hnn : 0 ≤ Real.sqrt (64 + 32 * t ^ 2 + 84 * t ^ 4 - 12 * t ^ 6 + t ^ 8) :=
     Real.sqrt_nonneg _
   refine ⟨?_, by linarith [sq_nonneg t]⟩
-  rw [twoLevel_three_lower_root_eq]; exact (quad_lower_root_neg_iff htr).mpr hdet_neg
+  rw [twoLevel_three_lower_root_eq]; exact (quad_lower_root_neg_iff htr hdisc).mpr hdet_neg
 
 end CaseRho3
 

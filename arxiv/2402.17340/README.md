@@ -1,13 +1,15 @@
-# Formalization of `arXiv:2402.17340v1`
+# Formalization of `arXiv:2402.17340v2`
 
-Lean 4 formalization of Hiroyuki Ochiai, *A D-module approach to invariant distributions with finitely many orbits* (`arXiv:2402.17340v1`, 2024-02-27), compiled from `main.tex`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Hiroyuki Ochiai, *A D-module approach to invariant distributions with finitely many orbits* (`arXiv:2402.17340v2`, 2024-02-27), compiled from `main.tex`.
 
 ## Source & Attribution
 
 - **Title**: *A D-module approach to invariant distributions with finitely many orbits*
 - **Author(s)**: Hiroyuki Ochiai
 - **Copyright**: Copyright © 2024 Hiroyuki Ochiai (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2402.17340 (`arXiv:2402.17340`, specifically `arXiv:2402.17340v1`); arXiv math.RT (2024)
+- **Source**: https://arxiv.org/abs/2402.17340 (`arXiv:2402.17340`, specifically `arXiv:2402.17340v2`); arXiv math.RT (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -51,11 +53,11 @@ Reusable paper-independent real-form infrastructure (`Submodule.IsRealForm`, `Li
 
 ## Formalization Notes
 
-All file references and line numbers below refer to `main.tex` (`arXiv:2402.17340v1`, 2024-02-27).
+All file references and line numbers below refer to `main.tex` (`arXiv:2402.17340v2`, 2024-02-27).
 
 ### 1. Statement Discrepancy: Character $\chi_l(E_{66})$, Restricted Character $\chi$, and $\mathcal{I}_3$ for $n = 3$
 
-- **Source location**: `main.tex`, Section 3.1, lines 751, 758, 774, 780, and 790–801 (`arXiv:2402.17340v1`).
+- **Source location**: `main.tex`, Section 3.1, lines 751, 758, 774, 780, and 790–801 (`arXiv:2402.17340v2`).
 - **Printed statements**:
   1. Line 751 defines the character $\chi_l : \mathfrak{h}_1 \to \mathbb{C}$ by $\chi_l(E_{1j}) = \chi_l(E_{i6}) = \chi_l(E_{42} + E_{53}) = 0$ (where $2 \le i \le 6$ from line 742), setting $\chi_l(E_{66}) = 0$.
   2. Line 758 claims $(\rho - \chi_l)(\mathfrak{h}_1) \subset \mathcal{I}_{1l}$.

@@ -27,7 +27,7 @@ under standard Lean axioms.
 - `PureClassCore`, `PureClassNFTranslation`, `PureClassNFTranslation.proves`: derivation
   translation across sequent calculi sharing the classical core.
 - `cutFreeToProves`, `contract_pair_ant`, `contract_pair_suc`, `contract_triple_ant`,
-  `contract_triple_suc`, `iff_elim_left`, `iff_elim_right`, `cut_binary`: structural cut and
+  `contract_triple_suc`, `iffElimLeft`, `iffElimRight`, `cut_binary`: structural cut and
   contraction admissibility helpers.
 - `PermParamClosed`, `permParamClosed_of_nf`, `exists_permParam_deriv`,
   `permParam_provesWithin`: height-preserving bijective parameter permutation admissibility.
@@ -42,7 +42,7 @@ under standard Lean axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2412_01414
 
@@ -62,6 +62,7 @@ structure PureClassCore (spec : CalcSpec P ar) : Prop where
   hasRefPrime : spec.hasRefPrime = false := by rfl
   hasRefN : spec.hasRefN = false := by rfl
   has1LL : spec.has1LL = false := by rfl
+  has2LLRestricted : spec.has2LLRestricted = false := by rfl
   hasExt : spec.hasExt = false := by rfl
   hasAV : spec.hasAV = false := by rfl
   hasExtAV : spec.hasExtAV = false := by rfl
@@ -95,12 +96,12 @@ structure PureClassNFTranslation (spec₁ spec₂ : CalcSpec P ar) : Prop where
       memAtom memPred hmem (.param b) t' ::ₘ Γ, Δ⟩ →
     Proves spec₂ ⟨.eq t t' ::ₘ Γ, Δ⟩
   onNFAbsL : ∀ {memPred hmem}, spec₁.nfSetData = some ⟨memPred, hmem⟩ →
-    spec₁.hasNFAbs = true → ∀ x t, LocallyClosedTerm t → ∀ {φ}, spec₁.isStratified φ →
+    spec₁.hasNFAbs = true → ∀ x t, LocallyClosedTerm t → ∀ {φ}, φ ∈ spec₁.isStratified →
     ∀ {Γ Δ : Multiset (TFOFormula P ar)},
     Proves spec₂ ⟨instBVarFormula x t φ ::ₘ Γ, Δ⟩ →
     Proves spec₂ ⟨memAtom memPred hmem t (.tfo x φ) ::ₘ Γ, Δ⟩
   onNFAbsR : ∀ {memPred hmem}, spec₁.nfSetData = some ⟨memPred, hmem⟩ →
-    spec₁.hasNFAbs = true → ∀ x t, LocallyClosedTerm t → ∀ {φ}, spec₁.isStratified φ →
+    spec₁.hasNFAbs = true → ∀ x t, LocallyClosedTerm t → ∀ {φ}, φ ∈ spec₁.isStratified →
     ∀ {Γ Δ : Multiset (TFOFormula P ar)},
     Proves spec₂ ⟨Γ, instBVarFormula x t φ ::ₘ Δ⟩ →
     Proves spec₂ ⟨Γ, memAtom memPred hmem t (.tfo x φ) ::ₘ Δ⟩
@@ -112,7 +113,7 @@ structure PureClassNFTranslation (spec₁ spec₂ : CalcSpec P ar) : Prop where
     Proves spec₂ ⟨Γ, Δ⟩
   onNFTennantR : ∀ {memPred hmem}, spec₁.nfSetData = some ⟨memPred, hmem⟩ →
     spec₁.hasNFTennant = true → ∀ x a t, LocallyClosedTerm t →
-    ∀ {φ}, LocallyClosedTerm (.tfo x φ) → spec₁.isStratified φ →
+    ∀ {φ}, LocallyClosedTerm (.tfo x φ) → φ ∈ spec₁.isStratified →
     ∀ {Γ Δ : Multiset (TFOFormula P ar)},
     a ∉ paramsMultiset Γ ∪ paramsMultiset Δ ∪ paramsFormula φ ∪ paramsTerm t →
     Proves spec₂ ⟨instBVarFormula x (.param a) φ ::ₘ Γ,
@@ -122,14 +123,14 @@ structure PureClassNFTranslation (spec₁ spec₂ : CalcSpec P ar) : Prop where
     Proves spec₂ ⟨Γ, .eq t (.tfo x φ) ::ₘ Δ⟩
   onNFTennantL1 : ∀ {memPred hmem}, spec₁.nfSetData = some ⟨memPred, hmem⟩ →
     spec₁.hasNFTennant = true → ∀ x b t, LocallyClosedTerm t →
-    ∀ {φ}, LocallyClosedTerm (.tfo x φ) → spec₁.isStratified φ →
+    ∀ {φ}, LocallyClosedTerm (.tfo x φ) → φ ∈ spec₁.isStratified →
     ∀ {Γ Δ : Multiset (TFOFormula P ar)},
     Proves spec₂ ⟨Γ, instBVarFormula x (.param b) φ ::ₘ Δ⟩ →
     Proves spec₂ ⟨memAtom memPred hmem (.param b) t ::ₘ Γ, Δ⟩ →
     Proves spec₂ ⟨.eq t (.tfo x φ) ::ₘ Γ, Δ⟩
   onNFTennantL2 : ∀ {memPred hmem}, spec₁.nfSetData = some ⟨memPred, hmem⟩ →
     spec₁.hasNFTennant = true → ∀ x b t, LocallyClosedTerm t →
-    ∀ {φ}, LocallyClosedTerm (.tfo x φ) → spec₁.isStratified φ →
+    ∀ {φ}, LocallyClosedTerm (.tfo x φ) → φ ∈ spec₁.isStratified →
     ∀ {Γ Δ : Multiset (TFOFormula P ar)},
     Proves spec₂ ⟨Γ, memAtom memPred hmem (.param b) t ::ₘ Δ⟩ →
     Proves spec₂ ⟨instBVarFormula x (.param b) φ ::ₘ Γ, Δ⟩ →
@@ -183,10 +184,10 @@ theorem PureClassNFTranslation.proves {spec₁ spec₂ : CalcSpec P ar}
   | twoLL h2 x t₁ t₂ ht₁ ht₂ ha _ _ ih₁ ih₂ =>
     rcases ih₁, ih₂ with ⟨⟨d₁⟩, ⟨d₂⟩⟩; exact ⟨.twoLL (tr.has2LL_imp h2) x t₁ t₂ ht₁ ht₂ ha d₁ d₂⟩
   | allLF h | allRF h | exLF h | exRF h | strict h | refPrime h | refN h
-  | oneLL h | ext h | av h | extAV h | witnessParam h =>
+  | twoLLRestricted h | oneLL h | ext h | av h | extAV h | witnessParam h =>
     simp [tr.core₁.freeLogic, tr.core₁.strictPred, tr.core₁.hasRefPrime, tr.core₁.hasRefN,
-      tr.core₁.has1LL, tr.core₁.hasExt, tr.core₁.hasAV, tr.core₁.hasExtAV,
-      tr.core₁.hasWitnessParam] at h
+      tr.core₁.has2LLRestricted, tr.core₁.has1LL, tr.core₁.hasExt, tr.core₁.hasAV,
+      tr.core₁.hasExtAV, tr.core₁.hasWitnessParam] at h
   | tennantFreeR h | tennantFreeE1 h | tennantFreeE2 h | tennantFreeE3 h
   | tennantFreeL1 h | tennantFreeL2 h | tennantFreeL3 h =>
     rw [tr.core₁.freeTennant] at h; cases h
@@ -261,6 +262,9 @@ def derivOfWithoutCut {spec : CalcSpec P ar} :
   | _, .refN hr t ht d => .refN (spec := spec) hr t ht (derivOfWithoutCut d)
   | _, .twoLL h2 x t₁ t₂ ht₁ ht₂ ha d₁ d₂ =>
     .twoLL (spec := spec) h2 x t₁ t₂ ht₁ ht₂ ha (derivOfWithoutCut d₁) (derivOfWithoutCut d₂)
+  | _, .twoLLRestricted h2 x t₁ t₂ ht₁ ht₂ hr d₁ d₂ =>
+    .twoLLRestricted (spec := spec) h2 x t₁ t₂ ht₁ ht₂ hr
+      (derivOfWithoutCut d₁) (derivOfWithoutCut d₂)
   | _, .oneLL h1 x t₁ t₂ ht₁ ht₂ hc d =>
     .oneLL (spec := spec) h1 x t₁ t₂ ht₁ ht₂ hc (derivOfWithoutCut d)
   | _, .ext he x a htφ htψ hf d₁ d₂ =>
@@ -378,7 +382,7 @@ theorem contract_triple_suc {spec : CalcSpec P ar} (Θ : Multiset (TFOFormula P 
   simpa only [zero_add] using h3
 
 /-- Forward elimination of a proven biconditional `⇒ φ ↔ ψ` to `φ ⇒ ψ`. -/
-def iff_elim_left {spec : CalcSpec P ar} (hcut : spec.allowCut = true)
+def iffElimLeft {spec : CalcSpec P ar} (hcut : spec.allowCut = true)
     {φ ψ : TFOFormula P ar} (d : TFODeriv spec ⟨0, {.iff φ ψ}⟩) :
     TFODeriv spec ⟨{φ}, {ψ}⟩ := by
   have hax : TFODeriv spec ⟨{.iff φ ψ, φ}, {ψ}⟩ :=
@@ -386,7 +390,7 @@ def iff_elim_left {spec : CalcSpec P ar} (hcut : spec.allowCut = true)
   simpa using TFODeriv.cut hcut d hax
 
 /-- Backward elimination of a proven biconditional `⇒ φ ↔ ψ` to `ψ ⇒ φ`. -/
-def iff_elim_right {spec : CalcSpec P ar} (hcut : spec.allowCut = true)
+def iffElimRight {spec : CalcSpec P ar} (hcut : spec.allowCut = true)
     {φ ψ : TFOFormula P ar} (d : TFODeriv spec ⟨0, {.iff φ ψ}⟩) :
     TFODeriv spec ⟨{ψ}, {φ}⟩ := by
   have hax : TFODeriv spec ⟨{.iff φ ψ, ψ}, {φ}⟩ :=
@@ -423,13 +427,13 @@ structure PermParamClosed (spec : CalcSpec P ar) : Prop where
       s ∈ spec.extraAxioms → permParamSequent σ s ∈ spec.extraAxioms
   isStratified_perm :
     ∀ {σ : Equiv.Perm ℕ} {φ : TFOFormula P ar},
-      spec.isStratified φ → spec.isStratified (permParamFormula σ φ)
+      φ ∈ spec.isStratified → permParamFormula σ φ ∈ spec.isStratified
 
 /-- Automatic `PermParamClosed` instance for NF calculi without extra axioms whose stratification
 predicate is `IsStratified memPred hmem`. -/
 theorem permParamClosed_of_nf {spec : CalcSpec P ar} {memPred : P} {hmem : ar memPred = 2}
     (hcore : PureClassCore spec) (hex : spec.extraAxioms = ∅)
-    (hstrat : spec.isStratified = IsStratified memPred hmem) :
+    (hstrat : spec.isStratified = Set.ofPred (IsStratified memPred hmem)) :
     PermParamClosed spec where
   core := hcore
   extraAxioms_perm := fun h ↦ by simp [hex] at h
@@ -604,10 +608,11 @@ theorem exists_permParam_deriv {spec : CalcSpec P ar} (hclosed : PermParamClosed
       (by simp only [permParamSequent_mk, permParamMultiset_cons, permParamFormula]), ?_⟩
     rw [height_castSeqNF]; change _ + 1 = _ + 1; dsimp only [hc]; rw [height_castSeqNF, h]
   | allLF h | allRF h | exLF h | exRF h | strict h | refPrime h | refN h
-  | oneLL h | ext h | av h | extAV h | witnessParam h =>
+  | twoLLRestricted h | oneLL h | ext h | av h | extAV h | witnessParam h =>
     simp [hclosed.core.freeLogic, hclosed.core.strictPred, hclosed.core.hasRefPrime,
-      hclosed.core.hasRefN, hclosed.core.has1LL, hclosed.core.hasExt, hclosed.core.hasAV,
-      hclosed.core.hasExtAV, hclosed.core.hasWitnessParam] at h
+      hclosed.core.hasRefN, hclosed.core.has2LLRestricted, hclosed.core.has1LL,
+      hclosed.core.hasExt, hclosed.core.hasAV, hclosed.core.hasExtAV,
+      hclosed.core.hasWitnessParam] at h
   | tennantFreeR h | tennantFreeE1 h | tennantFreeE2 h | tennantFreeE3 h
   | tennantFreeL1 h | tennantFreeL2 h | tennantFreeL3 h =>
     rw [hclosed.core.freeTennant] at h; cases h

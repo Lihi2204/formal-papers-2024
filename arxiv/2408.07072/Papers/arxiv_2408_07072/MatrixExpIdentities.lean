@@ -28,7 +28,7 @@ import TauCeti.Geometry.Lie.Exponential.Matrix.SpecialOrthogonal
 
 Concrete matrix constructions, closed-form matrix exponentials, and Frobenius norm/inner-product
 identities for the Stiefel geodesic distance attainment families and appendix computations in
-`arXiv:2408.07072v3`: rectangular identities and column concatenations (`rectId`, `appendCols`,
+`arXiv:2408.07072v1`: rectangular identities and column concatenations (`rectId`, `appendCols`,
 `horizontalConcat`), planar/block-diagonal/symplectic rotations (`rotBlock2`, `skewBlock2`,
 `blockRotG`, `blockSkewA`, `symplecticRotK`, `symplecticSkewJ`), column-flip maps (`flipFirstCols`,
 `flipColsSet`), explicit $3 \times 3$ and $4 \times 4$ Euclidean exponentials (`breveA`, `breveB`,
@@ -49,7 +49,7 @@ identities for the Stiefel geodesic distance attainment families and appendix co
 
 ## Source correspondence
 
-* `Bounds_on_Stiefel_SM_PA_NM_V3.tex` (`arXiv:2408.07072v3`):
+* `Bounds_on_Stiefel_SM_PA_NM_V3.tex` (`arXiv:2408.07072v1`):
   Section 1 (`I_{n \times p}`), `\label{eq:G_theta}`, `\label{eq:Atheta}`,
   `\label{thm:lowerboundreached}`, `\label{thm:lowerboundreachedEuclideanetal}`,
   `\label{thm:upperboundonthelowerbound}`, `\label{eq:hole}`, `\label{eq:h_kdefinition}`,

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hongyu Li, Shanpu Shen, Yumeng Zhang, Bruno
    Clerckx, "Channel Estimation and Beamforming for Beyond Diagonal Reconfigurable Intelligent
-   Surfaces", arXiv:2403.18087 (v1), https://arxiv.org/abs/2403.18087v1. Original paper copyright
+   Surfaces", arXiv:2403.18087 (v2), https://arxiv.org/abs/2403.18087v2. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ Formalizes the block-periodic pilot/BD-RIS decoupling, two-stage Kronecker desig
 circular-shift base matrix construction (Theorem 1), explicit DFT and Hadamard instantiations
 achieving the minimum LS estimation MSE, multi-user scaling (FDMA/CDM and TDD), and
 hybrid/multi-sector BD-RIS channel estimation from Section III-B2, Section III-D, Section III-E,
-Appendix B, and Appendix C of Li, Shen, Zhang, and Clerckx (`arXiv:2403.18087v1`).
+Appendix B, and Appendix C of Li, Shen, Zhang, and Clerckx (`arXiv:2403.18087v2`).
 
 ## Main declarations
 * `Papers.arxiv_2403_18087.blockPeriodicTilePattern` and

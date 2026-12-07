@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tim Tsz-Kit Lau, Weijian Li, Chenwei Xu,
    Han Liu, Mladen Kolar, "Communication-Efficient Adaptive Batch Size Strategies for
-   Distributed Local Gradient Methods", arXiv:2406.13936 (v1), https://arxiv.org/abs/2406.13936v1.
+   Distributed Local Gradient Methods", arXiv:2406.13936 (v2), https://arxiv.org/abs/2406.13936v2.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,13 +19,13 @@ import Mathlib.Analysis.Calculus.FDeriv.Add
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 
 /-!
-# Problem Formulation and Local SGD Dynamics (`arXiv:2406.13936v1`)
+# Problem Formulation and Local SGD Dynamics (`arXiv:2406.13936v2`)
 
 This module formalizes the distributed empirical optimization problem formulation, minibatch
 gradient estimators, synchronized minibatch SGD, single-index and round-indexed Local SGD dynamics,
 and virtual averaged consensus iterates from Section 3 and Appendix B of Tim Tsz-Kit Lau,
 Weijian Li, Chenwei Xu, Han Liu, and Mladen Kolar, *Communication-Efficient Adaptive Batch Size
-Strategies for Distributed Local Gradient Methods* (`arXiv:2406.13936v1`).
+Strategies for Distributed Local Gradient Methods* (`arXiv:2406.13936v2`).
 
 ## Main declarations
 

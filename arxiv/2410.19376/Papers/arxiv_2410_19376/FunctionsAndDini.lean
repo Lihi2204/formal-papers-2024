@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Claude-Alain Faure, "Elementary real
-   analysis without compactness argument", arXiv:2410.19376 (v1),
-   https://arxiv.org/abs/2410.19376v1. Original paper copyright (c) 2024 the author(s), licensed
+   analysis without compactness argument", arXiv:2410.19376 (v2),
+   https://arxiv.org/abs/2410.19376v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,11 +19,11 @@ public import Mathlib.Topology.UniformSpace.UniformConvergence
 import Mathlib.Topology.MetricSpace.Pseudo.Defs
 
 /-!
-# Theorems 1–4, Dini Derivative Corollaries, and Heine's Theorem (`arXiv:2410.19376v1`)
+# Theorems 1–4, Dini Derivative Corollaries, and Heine's Theorem (`arXiv:2410.19376v2`)
 
 This module formalizes Theorems 1–4, Corollaries 1–2 (monotonicity from Dini derivatives),
 and Heine's uniform continuity theorem from Claude-Alain Faure, *Elementary real analysis
-without compactness argument* (`arXiv:2410.19376v1`), proved directly via the First and Second
+without compactness argument* (`arXiv:2410.19376v2`), proved directly via the First and Second
 key-lemmas without compactness arguments.
 
 ## Main declarations
@@ -65,7 +65,7 @@ public section
 
 namespace Papers.arxiv_2410_19376
 
-/-- **Theorem 1** (`arXiv:2410.19376v1`, lines 132–147). If `f : ℝ → ℝ` is locally bounded on
+/-- **Theorem 1** (`arXiv:2410.19376v2`, lines 132–147). If `f : ℝ → ℝ` is locally bounded on
 `[a, b]` (`a ≤ b`), then `f` is bounded on `[a, b]`. -/
 theorem theorem_1 {a b : ℝ} (hab : a ≤ b) {f : ℝ → ℝ}
     (hf : ∀ s ∈ Set.Icc a b, ∃ δ > 0,
@@ -80,7 +80,7 @@ theorem theorem_1 {a b : ℝ} (hab : a ≤ b) {f : ℝ → ℝ}
     · exact Or.inr ⟨le_of_lt (lt_trans hrs hsx), hx.2⟩
   exact (h1.union h2).subset (Set.image_union f _ _ ▸ Set.image_mono hsub)
 
-/-- **Theorem 2** (`arXiv:2410.19376v1`, lines 153–170). Any zero-free continuous function
+/-- **Theorem 2** (`arXiv:2410.19376v2`, lines 153–170). Any zero-free continuous function
 `f` on `[a, b]` (`a ≤ b`) has constant sign on `[a, b]`. -/
 theorem theorem_2 {a b : ℝ} (hab : a ≤ b) {f : ℝ → ℝ}
     (hf : ContinuousOn f (Set.Icc a b)) (hne : ∀ x ∈ Set.Icc a b, f x ≠ 0) :
@@ -119,7 +119,7 @@ theorem theorem_2 {a b : ℝ} (hab : a ≤ b) {f : ℝ → ℝ}
       rw [Metric.mem_ball, Real.dist_eq, abs_lt]
       exact ⟨by linarith [hx.2.1], by linarith [hx.2.2]⟩
 
-/-- **Theorem 3** (`arXiv:2410.19376v1`, lines 176–200). Any upper semicontinuous function `f`
+/-- **Theorem 3** (`arXiv:2410.19376v2`, lines 176–200). Any upper semicontinuous function `f`
 defined on a nonempty closed subset `C ⊆ [a, b]` attains a maximum on `C`. -/
 theorem theorem_3 {a b : ℝ} {C : Set ℝ} (hC_sub : C ⊆ Set.Icc a b)
     (hC_closed : IsClosed C) (hC_ne : C.Nonempty) {f : ℝ → ℝ}
@@ -160,7 +160,7 @@ theorem theorem_3 {a b : ℝ} {C : Set ℝ} (hC_sub : C ⊆ Set.Icc a b)
   have hy_mem : y ∈ Set.Icc a b ∩ C := ⟨hC_sub hyC, hyC⟩
   exact lt_irrefl (f y) (hy y hy_mem)
 
-/-- **Theorem 4** (`arXiv:2410.19376v1`, lines 206–233). Let `f : ℝ → ℝ` satisfy:
+/-- **Theorem 4** (`arXiv:2410.19376v2`, lines 206–233). Let `f : ℝ → ℝ` satisfy:
 1. for every `s ∈ (c, d]`, there exists `r ∈ [c, s)` such that `f x < f s` for all `x ∈ [r, s)`;
 2. for all `s ∈ [c, d)` and `t ∈ (s, d]`, there exists `x ∈ (s, t]` with `f s < f x`.
 
@@ -195,12 +195,12 @@ theorem theorem_4 {c d : ℝ} {f : ℝ → ℝ}
   rwa [csInf_Icc (le_of_lt hab), csSup_Icc (le_of_lt hab)] at h_ab
 
 /-- Lower left Dini derivative `\underline{D}_- f(s) = \sup_{r < s} \inf_{r ≤ x < s}
-\frac{f(s) - f(x)}{s - x}` in `EReal` (`arXiv:2410.19376v1`, line 251). -/
+\frac{f(s) - f(x)}{s - x}` in `EReal` (`arXiv:2410.19376v2`, line 251). -/
 @[expose] noncomputable def lowerLeftDiniDeriv (f : ℝ → ℝ) (s : ℝ) : EReal :=
   ⨆ (r : ℝ) (_ : r < s), ⨅ (x ∈ Set.Ico r s), (((f s - f x) / (s - x) : ℝ) : EReal)
 
 /-- Upper right Dini derivative `\overline{D}_+ f(s) = \inf_{s < t} \sup_{s < x ≤ t}
-\frac{f(x) - f(s)}{x - s}` in `EReal` (`arXiv:2410.19376v1`, line 255). -/
+\frac{f(x) - f(s)}{x - s}` in `EReal` (`arXiv:2410.19376v2`, line 255). -/
 @[expose] noncomputable def upperRightDiniDeriv (f : ℝ → ℝ) (s : ℝ) : EReal :=
   ⨅ (t : ℝ) (_ : s < t), ⨆ (x ∈ Set.Ioc s t), (((f x - f s) / (x - s) : ℝ) : EReal)
 
@@ -243,7 +243,7 @@ private lemma exists_lt_of_gt_upperRightDiniDeriv {f : ℝ → ℝ} {s t μ : �
   obtain ⟨hx_mem, hx_gt⟩ := hx
   exact ⟨x, hx_mem, EReal.coe_lt_coe_iff.mp hx_gt⟩
 
-/-- **Corollary 1** (`arXiv:2410.19376v1`, lines 240–257). If `f : ℝ → ℝ` satisfies
+/-- **Corollary 1** (`arXiv:2410.19376v2`, lines 240–257). If `f : ℝ → ℝ` satisfies
 `\underline{D}_- f(s) > 0` for all `s ∈ (c, d]` and `\overline{D}_+ f(s) > 0` for all
 `s ∈ [c, d)`, then `f` is strictly increasing on `[c, d]`. -/
 theorem corollary_1 {c d : ℝ} {f : ℝ → ℝ}
@@ -265,7 +265,7 @@ theorem corollary_1 {c d : ℝ} {f : ℝ → ℝ}
     have hdiff : 0 < f x - f s := (div_pos_iff_of_pos_right hxs).mp hq
     exact sub_pos.mp hdiff
 
-/-- **Corollary 2** (`arXiv:2410.19376v1`, lines 263–278). If `f : ℝ → ℝ` satisfies
+/-- **Corollary 2** (`arXiv:2410.19376v2`, lines 263–278). If `f : ℝ → ℝ` satisfies
 `\underline{D}_- f(s) ≥ 0` for all `s ∈ (c, d]` and `\overline{D}_+ f(s) ≥ 0` for all
 `s ∈ [c, d)`, then `f` is increasing (`MonotoneOn`) on `[c, d]`. -/
 theorem corollary_2 {c d : ℝ} {f : ℝ → ℝ}
@@ -324,7 +324,7 @@ theorem corollary_2 {c d : ℝ} {f : ℝ → ℝ}
       rw [sub_self, mul_zero, sub_zero, div_mul_cancel₀ _ hba, sub_sub_cancel]
     exact lt_irrefl (g a) (hgab_eq ▸ hgab)
 
-/-- **Heine's theorem** (`arXiv:2410.19376v1`, lines 284–308). Every continuous function `f` on a
+/-- **Heine's theorem** (`arXiv:2410.19376v2`, lines 284–308). Every continuous function `f` on a
 closed subset `C ⊆ [a, b]` is uniformly continuous on `C`. -/
 theorem heine_theorem {a b : ℝ} {C : Set ℝ} (hC_sub : C ⊆ Set.Icc a b)
     (hC_closed : IsClosed C) {f : ℝ → ℝ} (hf : ContinuousOn f C) :

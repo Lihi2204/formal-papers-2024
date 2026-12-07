@@ -73,7 +73,7 @@ discount stability foundations from Section 2 of Guo–Jiang–Zhang (`arXiv:241
 
 -/
 
-@[expose] public section
+public section
 
 open Filter
 open scoped Topology Matrix MatrixOrder
@@ -95,7 +95,7 @@ private lemma posDef_quad_eq_zero_iff {m : Type*} [Fintype m] {S : Matrix m m �
   have hSv : S *ᵥ v = 0 := hS.posSemidef.dotProduct_mulVec_zero_iff.mp (by simpa using h)
   exact hS.mulVec_injective (by simpa using hSv)
 
-private lemma posSemidef_transpose_mul_mul {n m : Type*} [Finite n] [Fintype m] (M : Matrix m n ℝ)
+private lemma posSemidef_transpose_mul_mul {n m : Type*} [Fintype m] (M : Matrix m n ℝ)
     {S : Matrix m m ℝ} (hS : S.PosSemidef) : (Mᵀ * S * M).PosSemidef := by
   rw [← Matrix.conjTranspose_eq_transpose_of_trivial]
   exact hS.conjTranspose_mul_mul_same M
@@ -192,7 +192,7 @@ variable {n m : Type*} [Fintype n] [DecidableEq n]
 /-- A feedback gain matrix `L : Matrix m n ℝ` is **discount-admissible** for `(A, B)` and
 discount factor `r : ℝ` if the discounted closed-loop transition matrix `√r • (A + B * L)` is
 Schur stable. -/
-def IsDiscountAdmissibleGain [Fintype m] (A : Matrix n n ℝ) (B : Matrix n m ℝ) (r : ℝ)
+@[expose] def IsDiscountAdmissibleGain [Fintype m] (A : Matrix n n ℝ) (B : Matrix n m ℝ) (r : ℝ)
     (L : Matrix m n ℝ) : Prop :=
   (√r • (A + B * L)).IsSchurStable
 
@@ -210,7 +210,7 @@ lemma isDiscountAdmissibleGain_iff [Fintype m] {A : Matrix n n ℝ} {B : Matrix 
 
 /-- A feedback gain matrix `L : Matrix m n ℝ` is **admissible** (mean-square stabilizing) for
 `(A, B)` if `A + B * L` is Schur stable. -/
-def IsAdmissibleGain [Fintype m] (A : Matrix n n ℝ) (B : Matrix n m ℝ)
+@[expose] def IsAdmissibleGain [Fintype m] (A : Matrix n n ℝ) (B : Matrix n m ℝ)
     (L : Matrix m n ℝ) : Prop :=
   (A + B * L).IsSchurStable
 
@@ -263,7 +263,7 @@ variable {n m : Type*} [Fintype n] [Fintype m] [DecidableEq m]
 /-- The **discounted discrete-time Riccati operator**
 $\mathcal{T}_{A, B, Q, R, r}(P) = Q + r A^\top P A -
 r^2 A^\top P B (R + r B^\top P B)^{-1} B^\top P A$. -/
-noncomputable def discountedRiccatiStep (A : Matrix n n ℝ) (B : Matrix n m ℝ)
+@[expose] noncomputable def discountedRiccatiStep (A : Matrix n n ℝ) (B : Matrix n m ℝ)
     (Q : Matrix n n ℝ) (R : Matrix m m ℝ) (r : ℝ) (P : Matrix n n ℝ) : Matrix n n ℝ :=
   Q + r • (Aᵀ * P * A) - r ^ 2 • (Aᵀ * P * B * (R + r • (Bᵀ * P * B))⁻¹ * (Bᵀ * P * A))
 
@@ -286,7 +286,7 @@ lemma discountedRiccatiStep_apply (A : Matrix n n ℝ) (B : Matrix n m ℝ)
 
 /-- The **discounted optimal feedback gain**
 $L(A, B, R, r, P) = -r (R + r B^\top P B)^{-1} B^\top P A$ associated with `P`. -/
-noncomputable def discountedGain (A : Matrix n n ℝ) (B : Matrix n m ℝ)
+@[expose] noncomputable def discountedGain (A : Matrix n n ℝ) (B : Matrix n m ℝ)
     (R : Matrix m m ℝ) (r : ℝ) (P : Matrix n n ℝ) : Matrix m n ℝ :=
   -(r • ((R + r • (Bᵀ * P * B))⁻¹ * (Bᵀ * P * A)))
 
@@ -307,7 +307,7 @@ lemma discountedGain_apply (A : Matrix n n ℝ) (B : Matrix n m ℝ)
 /-- A matrix `P : Matrix n n ℝ` is a **stabilizing discounted DARE solution** for
 `(A, B, Q, R, r)` if `P.PosSemidef`, `discountedRiccatiStep A B Q R r P = P`, and
 `discountedGain A B R r P` is discount-admissible. -/
-def IsStabilizingDiscountedDARE [DecidableEq n] (A : Matrix n n ℝ) (B : Matrix n m ℝ)
+@[expose] def IsStabilizingDiscountedDARE [DecidableEq n] (A : Matrix n n ℝ) (B : Matrix n m ℝ)
     (Q : Matrix n n ℝ) (R : Matrix m m ℝ) (r : ℝ) (P : Matrix n n ℝ) : Prop :=
   P.PosSemidef ∧
     discountedRiccatiStep A B Q R r P = P ∧
@@ -434,7 +434,7 @@ variable {n m : Type*} [Fintype n] [Fintype m] [DecidableEq m]
 
 /-- The canonical discounted DARE matrix `P*`, defined as the Loewner limit of zero-initialized
 value iteration for `(√r • A, √r • B, Q, R)`. -/
-noncomputable def discountedPStar (A : Matrix n n ℝ) (B : Matrix n m ℝ)
+@[expose] noncomputable def discountedPStar (A : Matrix n n ℝ) (B : Matrix n m ℝ)
     (Q : Matrix n n ℝ) (R : Matrix m m ℝ) (r : ℝ) : Matrix n n ℝ :=
   Matrix.loewnerLim (Matrix.riccatiIter (√r • A) (√r • B) Q R 0)
 
@@ -455,7 +455,7 @@ lemma discountedPStar_apply (A : Matrix n n ℝ) (B : Matrix n m ℝ)
 
 /-- The discounted optimal feedback gain
 `L* = discountedGain A B R r (discountedPStar A B Q R r)`. -/
-noncomputable def discountedLStar (A : Matrix n n ℝ) (B : Matrix n m ℝ)
+@[expose] noncomputable def discountedLStar (A : Matrix n n ℝ) (B : Matrix n m ℝ)
     (Q : Matrix n n ℝ) (R : Matrix m m ℝ) (r : ℝ) : Matrix m n ℝ :=
   discountedGain A B R r (discountedPStar A B Q R r)
 
@@ -474,7 +474,7 @@ lemma discountedLStar_apply (A : Matrix n n ℝ) (B : Matrix n m ℝ)
 
 /-- The quadratic parameter matrix `H*` of the optimal Q-function in block form
 `[Q + r Aᵀ P* A, r Aᵀ P* B; r Bᵀ P* A, R + r Bᵀ P* B]`. -/
-noncomputable def discountedHStar (A : Matrix n n ℝ) (B : Matrix n m ℝ)
+@[expose] noncomputable def discountedHStar (A : Matrix n n ℝ) (B : Matrix n m ℝ)
     (Q : Matrix n n ℝ) (R : Matrix m m ℝ) (r : ℝ) : Matrix (n ⊕ m) (n ⊕ m) ℝ :=
   let Pstar := discountedPStar A B Q R r
   Matrix.fromBlocks (Q + r • (Aᵀ * Pstar * A)) (r • (Aᵀ * Pstar * B))
@@ -705,7 +705,7 @@ variable {n m : Type*} [Fintype n] [DecidableEq n] [Fintype m]
 
 /-- The infinite-horizon discounted SLQ cost functional evaluated via the closed-loop Stein
 series: `J(L, M₀) = tr((Q + Lᵀ R L) S_x)` where `S_x = steinSeries (√r (A + B L))ᵀ M₀`. -/
-noncomputable def slqCostStein (A : Matrix n n ℝ) (B : Matrix n m ℝ) (r : ℝ)
+@[expose] noncomputable def slqCostStein (A : Matrix n n ℝ) (B : Matrix n m ℝ) (r : ℝ)
     (M₀ Q : Matrix n n ℝ) (R : Matrix m m ℝ) (L : Matrix m n ℝ) : ℝ :=
   ((Q + Lᵀ * R * L) * Matrix.steinSeries (√r • (A + B * L))ᵀ M₀).trace
 

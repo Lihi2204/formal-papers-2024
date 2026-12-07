@@ -27,7 +27,7 @@ import TauCeti.LinearAlgebra.Matrix.Rank
 # Lattice Gale Zonotopes and Arithmetic Matroid Duality
 
 Formalization of Section 5 (*Lattice Gale zonotopes*) of Eleon Bach, Matthias Beck, and Sophie
-Rehberg, *Acyclotopes and Tocyclotopes* (`arXiv:2409.15227v1`, lines 440–446 and 873–1075) under
+Rehberg, *Acyclotopes and Tocyclotopes* (`arXiv:2409.15227v2`, lines 440–446 and 873–1075) under
 standard Lean axioms:
 
 - **Lattice Gale duals**: `IsLatticeGaleDual`, `exists_latticeGaleDual`,
@@ -49,7 +49,7 @@ standard Lean axioms:
 
 ## Formalization Notes
 
-In Section 5, Remark (`arXiv:2409.15227v1`, lines 913–915), the source states that applying the
+In Section 5, Remark (`arXiv:2409.15227v2`, lines 913–915), the source states that applying the
 lattice Gale dual construction twice to any full-rank integer matrix $\mathbf{A}$ yields a matrix
 unimodularly equivalent to $\mathbf{A}$. In fact, `double_latticeGaleDual_factor` shows
 $\mathbf{A} = \mathbf{B}\mathbf{E}^T$ with $\lvert\det \mathbf{B}\rvert = g(\mathbf{A})$, so
@@ -1362,7 +1362,7 @@ private lemma rank_eq_of_submatrix_det_ne_zero {n m : ℕ} (A : Matrix (Fin n) (
     _ = ((A.map (Int.cast : ℤ → ℝ)).submatrix id e).rank := (Matrix.rank_of_det_ne_zero hdetR).symm
     _ ≤ (A.map (Int.cast : ℤ → ℝ)).rank := Matrix.rank_submatrix_le _ id _
 
-/-- **Counterexample to unguarded double lattice Gale duality** (`arXiv:2409.15227v1`, Remark,
+/-- **Counterexample to unguarded double lattice Gale duality** (`arXiv:2409.15227v2`, Remark,
 lines 913–915): $A = \begin{pmatrix} 2 & 0 \end{pmatrix}$ has successive lattice Gale duals
 $D = (0, 1)^T$ and $E = (1, 0)^T$, yet $E^T$ is not unimodularly equivalent to $A$. -/
 theorem double_latticeGaleDual_counterexample :

@@ -45,7 +45,7 @@ $[0, 1] \times [0, 1]$.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2409.04287v1`), two-variable
+Corresponds to `main.tex` (`arXiv:2409.04287v2`), two-variable
 Leibniz and Taylor steps in Sections 3.2 and 3.4.
 
 ## Formalization Notes

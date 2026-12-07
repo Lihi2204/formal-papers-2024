@@ -32,8 +32,8 @@ in `README.md#formalization-notes`.
   APD active cell, `h_{2,i'j'} ≥ h_{2,ij}` for all `(i, j) ∈ {1, ..., N_a}^2` (lines 774–789).
 - `Papers.arxiv_2406_18598.timeAvgPhotocurrent`, `timeAvgNoiseVar`,
   `timeAvgPhotocurrent_eq`, `timeAvgNoiseVar_eq`, and `noiseless_tracking_argmax`:
-  time-averaged photocurrent decomposition (`\eqref{g2}`), noise variance (`\eqref{g3}`), and
-  noiseless argmax tracking rule (`\eqref{g1}`).
+  time-averaged photocurrent decomposition (Eq. (48)), noise variance (Eq. (49)), and
+  noiseless argmax tracking rule (Eq. (50)).
 - `Papers.arxiv_2406_18598.erratum_n4_counterexample`, `erratum_k3_counterexample`,
   `erratum_k1_counterexample`, `erratum_k7_counterexample`, and `erratum_d5_counterexample`:
   concrete counterexamples for the five typographical discrepancies in
@@ -42,7 +42,7 @@ in `README.md#formalization-notes`.
 ## Source correspondence
 
 - `CubeSat_data_detection.tex` (`arXiv:2406.18598v1`), Section III.D: Proposition (lines 774–789),
-  `\eqref{x1}`, `\eqref{x2}`, `\eqref{g2}`, `\eqref{g3}`, and `\eqref{g1}`.
+  Eqs. (46), (47), (48), (49), and (50).
 -/
 
 namespace Papers.arxiv_2406_18598
@@ -219,7 +219,7 @@ theorem timeAvgPhotocurrent_def {L : ℕ} (r : Fin L → ℝ) :
   unfold timeAvgPhotocurrent; rfl
 
 /-- Variance `σ_{s,ij}^2 = m h_1 h_{2,ij} σ_s^2 / L^2 + σ_0^2 / L` of the time-averaged noise
-`n_{ij}^s` (`\eqref{g3}`). -/
+`n_{ij}^s` (Eq. (49)). -/
 noncomputable def timeAvgNoiseVar (L : ℕ) (σ_s_sq σ_0_sq h_1 h_2_ij m : ℝ) : ℝ :=
   m * h_1 * h_2_ij * σ_s_sq / (L : ℝ) ^ 2 + σ_0_sq / (L : ℝ)
 
@@ -229,7 +229,7 @@ theorem timeAvgNoiseVar_def (L : ℕ) (σ_s_sq σ_0_sq h_1 h_2_ij m : ℝ) :
   unfold timeAvgNoiseVar; rfl
 
 /-- Signal-plus-noise decomposition `r_{ij}^s = (m μ h_1 h_{2,ij}) / L + n_{ij}^s`
-(`\eqref{g2}`). -/
+(Eq. (48)). -/
 theorem timeAvgPhotocurrent_eq {L : ℕ} (hL : L ≠ 0) (h_1 h_2_ij μ : ℝ) (s n : Fin L → ℝ) :
     timeAvgPhotocurrent (fun k ↦ receivedPhotocurrent (apdGain h_1 h_2_ij) μ (s k) (n k)) =
       (∑ k : Fin L, s k) * μ * h_1 * h_2_ij / (L : ℝ) + timeAvgPhotocurrent n := by
@@ -238,7 +238,7 @@ theorem timeAvgPhotocurrent_eq {L : ℕ} (hL : L ≠ 0) (h_1 h_2_ij μ : ℝ) (s
   simp only [receivedPhotocurrent_def, apdGain_def, Finset.sum_add_distrib, ← Finset.mul_sum]
   field_simp [hL_pos]
 
-/-- Exact variance identity for the time-averaged noise `n_{ij}^s` (`\eqref{g3}`). -/
+/-- Exact variance identity for the time-averaged noise `n_{ij}^s` (Eq. (49)). -/
 theorem timeAvgNoiseVar_eq {L : ℕ} (hL : L ≠ 0) (σ_s_sq σ_0_sq h_1 h_2_ij : ℝ)
     (s : Fin L → ℝ) :
     (1 / (L : ℝ)) ^ 2 *
@@ -251,7 +251,7 @@ theorem timeAvgNoiseVar_eq {L : ℕ} (hL : L ≠ 0) (σ_s_sq σ_0_sq h_1 h_2_ij 
   field_simp [hL_pos]
 
 /-- In the noiseless large-`L` regime `r_{ij}^s ≈ m μ h_1 h_{2,ij} / L`, the true beam-center
-APD `(i', j')` achieves the global maximum of `r_{ij}^s` over `{1, ..., N_a}^2` (`\eqref{g1}`). -/
+APD `(i', j')` achieves the global maximum of `r_{ij}^s` over `{1, ..., N_a}^2` (Eq. (50)). -/
 theorem noiseless_tracking_argmax {N_a L i' j' i j : ℕ}
     {w_a w_f σ_I f_c θ_x θ_y h_1 μ m : ℝ}
     (hL : 0 < L) (hm : 0 < m) (hμ : 0 < μ) (hh1 : 0 < h_1)
@@ -272,7 +272,7 @@ theorem noiseless_tracking_argmax {N_a L i' j' i j : ℕ}
 
 /-! ### Source Discrepancy Counterexample Witnesses -/
 
-/-- Counterexample to the verbatim `\eqref{n4}`/`\eqref{x2}` vertical `Q`-argument `- f_c θ_x`:
+/-- Counterexample to the verbatim Eqs. (17)/(47) vertical `Q`-argument `- f_c θ_x`:
 for a `2 × 2` array (`N_a = 2, w_a = 2, w_f = 0, σ_I = 1, f_c = 1`) with beam center
 `(θ_x, θ_y) = (1/2, -1/4)` strictly inside cell `(2, 1)`, the verbatim expression assigns
 strictly smaller coupling to `(2, 1)` than to `(2, 2)`. -/
@@ -353,7 +353,7 @@ theorem erratum_n4_counterexample :
       exact mul_lt_mul_of_pos_left (by linarith) hscale
     exact mul_lt_mul_of_pos_left (by linarith) hx_pos
 
-/-- Counterexample to the verbatim `\eqref{k3}` variance denominator (`N_a = 1, σ_0^2 = 4,
+/-- Counterexample to the verbatim Eq. (27) variance denominator (`N_a = 1, σ_0^2 = 4,
 σ_s^2 = 0, μ = 2, h = 1`): omitting the square root yields `Q(1/4)` instead of `Q(1/2)`. -/
 theorem erratum_k3_counterexample :
     gaussianQ
@@ -375,7 +375,7 @@ theorem erratum_k3_counterexample :
   rw [hsqrt4]
   exact (strictAnti_gaussianQ (by norm_num : (1 / 4 : ℝ) < 2⁻¹)).ne'
 
-/-- Counterexample to unweighted clearing in `\eqref{k1}` (`N_a = 2, μ = 1, σ_s^2 = 0, σ_0^2 = 1`)
+/-- Counterexample to unweighted clearing in Eq. (25) (`N_a = 2, μ = 1, σ_s^2 = 0, σ_0^2 = 1`)
 with heterogeneous gains `h_{0,0} = 1, h_{0,1} = 2, h_{1,0} = 1, h_{1,1} = 1` and noise
 `n_{0,0} = 2, n_{0,1} = -4, n_{1,0} = 0, n_{1,1} = 0`: `idealCondErr10NoQuad > 0` holds whereas
 `idealCondErr10Linear < 0` fails. -/
@@ -393,7 +393,7 @@ theorem erratum_k1_counterexample :
   simp only [Fin.sum_univ_two, Fin.isValue]
   norm_num
 
-/-- Counterexample to the verbatim `\eqref{k7}` EGC threshold (`N_a = 1, μ = 1, σ_s^2 = 1,
+/-- Counterexample to the verbatim Eq. (40) EGC threshold (`N_a = 1, μ = 1, σ_s^2 = 1,
 σ_0 = 1, h_t = 1`): the derivative of `egcCondBer` at `egcThresholdPaper` is nonzero. -/
 theorem erratum_k7_counterexample :
     deriv (egcCondBer 1 1 1 1 1) (egcThresholdPaper 1 1 1 1 1) ≠ 0 := by
@@ -415,7 +415,7 @@ theorem erratum_k7_counterexample :
   rw [Real.sq_sqrt (by linarith), Real.sq_sqrt (by linarith)] at hsq
   linarith
 
-/-- Counterexample to the verbatim `\eqref{d5}` concentrated GLRT objective (`N_a = 2, L = 2,
+/-- Counterexample to the verbatim Eq. (45) concentrated GLRT objective (`N_a = 2, L = 2,
 μ = 1, σ_s^2 = 1, σ_0^2 = 1`): the unsummed `N_a^2` noise term disagrees with the exact
 concentrated objective. -/
 theorem erratum_d5_counterexample :

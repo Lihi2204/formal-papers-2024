@@ -1,5 +1,7 @@
 # Stochastic identities for random isotropic fields (`arXiv:2409.04131v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of A. S. Il'yn, A. V. Kopyev, V. A. Sirota, and K. P. Zybin, *Stochastic
 identities for random isotropic fields* (`arXiv:2409.04131v2`, *Phys. Rev. Fluids* **10**,
 L022602). All theorems are proved unconditionally under standard Lean axioms (`propext`,

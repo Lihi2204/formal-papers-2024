@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Heinz-Jürgen Schmidt, "Species of structure
-   and physical dimensions", arXiv:2404.19305 (v1), https://arxiv.org/abs/2404.19305v1. Original
+   and physical dimensions", arXiv:2404.19305 (v3), https://arxiv.org/abs/2404.19305v3. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -48,14 +48,14 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-* `SSPDRevision.tex` (`arXiv:2404.19305v1`), Appendix B, Section `sec:ACP` (lines 1887–2015):
+* `SSPDRevision.tex` (`arXiv:2404.19305v3`), Appendix B, Section `sec:ACP` (lines 1887–2015):
   positive-range axioms `ax1`–`ax7`, intrinsic order and shortening rule `shortrule`, equivalence
   relation `defsim`, quotient space `defR`, algebraic and order operations `defplusR`, `defmultR`,
   and `deforder`, canonical embedding `defembed`, and embedding theorem `P1`.
 
 ## Formalization Notes
 
-* In `SSPDRevision.tex` (`arXiv:2404.19305v1`, line 1909), right distributivity of
+* In `SSPDRevision.tex` (`arXiv:2404.19305v3`, line 1909), right distributivity of
   scalar addition is printed as `(\lambda + \mu) \cdot p = \lambda \cdot p + \mu \cdot q` with a
   free variable `q` on the right-hand side, whereas lines 1932 and 2004 apply the intended form
   `(\lambda + \mu) \cdot p = \lambda \cdot p + \mu \cdot p`. The literal equation fails on

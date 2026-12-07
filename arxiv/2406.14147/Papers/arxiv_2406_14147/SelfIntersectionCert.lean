@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Victor Alexandrov, Evgenii Volokitin, "A
    flexible polyhedron without self-intersections in Euclidean 3-space, all of whose dihedral
-   angles change during a flex", arXiv:2406.14147 (v1), https://arxiv.org/abs/2406.14147v1, DOI:
+   angles change during a flex", arXiv:2406.14147 (v2), https://arxiv.org/abs/2406.14147v2, DOI:
    https://doi.org/10.1134/S003744662406003X. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (Section 5, https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -18,7 +18,7 @@ public import Papers.arxiv_2406_14147.SelfIntersection
 Certified integer interval arithmetic on scale-$1000$ coordinate boxes and $D_4$-orbit-reduced
 verification of non-self-intersection, sphere homeomorphism, facewise affine independence,
 non-coplanar edge dihedrals, open stability, and statement-discrepancy witnesses for $\mathscr{M}$
-and $\mathscr{P}$ from `arXiv:2406.14147v1`, proved under standard Lean axioms.
+and $\mathscr{P}$ from `arXiv:2406.14147v2`, proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -35,7 +35,7 @@ and $\mathscr{P}$ from `arXiv:2406.14147v1`, proved under standard Lean axioms.
 
 ## Source correspondence
 
-- Formalized version: `arXiv:2406.14147v1`.
+- Formalized version: `arXiv:2406.14147v2`.
 - `alex_volok_eng.tex`:
   - Lemma 3: `modSteffen_no_exceptional_cases`,
     `hasNoSelfIntersections_modSteffen`, `nonempty_homeomorph_sphere_modSteffen`.
@@ -46,7 +46,7 @@ and $\mathscr{P}$ from `arXiv:2406.14147v1`, proved under standard Lean axioms.
 
 ## Formalization Notes
 
-- In `arXiv:2406.14147v1`, the proofs of Lemma 4 and the nearby
+- In `arXiv:2406.14147v2`, the proofs of Lemma 4 and the nearby
   self-intersection stability remark in Section 7 state that none of the
   determinants `(3)` and `(4)` vanish when the Section 5 algorithm is applied to $\mathscr{P}$.
   However, for the face $T_2 C_2 A_2$ (`{1, 4, 5}`) and the edge $T'_2 C'_2$ (`{9, 10}`),

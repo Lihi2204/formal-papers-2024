@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: James Yang, Trevor Hastie, "A Fast
    Coordinate Descent Method for High-Dimensional Non-Negative Least Squares using a Unified
-   Sparse Regression Framework", arXiv:2410.03014 (v1), https://arxiv.org/abs/2410.03014.
+   Sparse Regression Framework", arXiv:2410.03014 (v2), https://arxiv.org/abs/2410.03014.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,11 +19,11 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Data.EReal.Operations
 
 /-!
-# Definitions for Unified Sparse Polyhedral Regression (arXiv:2410.03014v1)
+# Definitions for Unified Sparse Polyhedral Regression (arXiv:2410.03014v2)
 
 Canonical definitions and `@[simp]`/`_def` APIs for James Yang and Trevor Hastie, *A Fast
 Coordinate Descent Method for High-Dimensional Non-Negative Least Squares using a Unified Sparse
-Regression Framework* (`arXiv:2410.03014v1`), stated on `Matrix`, `Set`, `Finset`, `EReal`, and
+Regression Framework* (`arXiv:2410.03014v2`), stated on `Matrix`, `Set`, `Finset`, `EReal`, and
 `WithLp 2`:
 
 - **Polyhedra, binding constraints, dimension, and hulls**: `polyhedronSet`, `BindsConstraint`,

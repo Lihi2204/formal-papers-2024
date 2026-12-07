@@ -14,18 +14,18 @@ public import Papers.arxiv_2410_22102.DualDiscriminatorPoly
 import Mathlib.Algebra.MvPolynomial.Variables
 
 /-!
-# Dual Discriminator: Main Gröbner Basis Theorems (Theorems 1.3 and 4.7)
+# Dual Discriminator: Main Gröbner Basis Theorems (Theorems 1.3 and 4.6)
 
 This module proves that Algorithm 3 (`dualDiscGB`) outputs a `degLex` Gröbner basis of the
 combinatorial ideal `C.combinatorialIdeal` (`dualDiscGB_isGroebnerBasis`), establishing Theorem 1.3
-(`thm_main_dualdisc`, `main.tex:125–128`) and Theorem 4.7 (`thm_majority_maintheorem`,
-`main.tex:1058–1061`).
+(`thm_main_dualdisc`, `main.tex:120–123`) and Theorem 4.6 (`thm_majority_maintheorem`,
+`main.tex:1089–1092`).
 
 ## Main results
 
 * `Papers.arxiv_2410_22102.dualDiscGB_isGroebnerBasis`: algebraic correctness of Algorithm 3.
-* `Papers.arxiv_2410_22102.thm_main_dualdisc`: Theorem 1.3 (`thm:main-dualdisc`).
-* `Papers.arxiv_2410_22102.thm_majority_maintheorem`: Theorem 4.7 (`thm:majority-maintheorem`).
+* `Papers.arxiv_2410_22102.thm_main_dualdisc`: Theorem 1.3 (`thm:main_dualdisc`).
+* `Papers.arxiv_2410_22102.thm_majority_maintheorem`: Theorem 4.6 (`thm:majority_maintheorem`).
 -/
 
 public section
@@ -689,7 +689,8 @@ theorem dualDiscGB_isGroebnerBasis {D : Finset ℚ} {Γ : Language D}
           → P = 0) ∧ _root_.MonomialOrder.degLex.IsGroebnerBasis
         (((cpcClassRawGB D n net xi).map (rawToMvPoly n)).toFinset : Set _) (cpcClassIdeal C Xi) :=
     by rintro _ rfl hne xi hxi; exact cpcClassRawGB_spec hΓ C hne hxi
-  have hpc_ex := stabilizePC_exact hΓ C (Or.inr hno_emp); dsimp only [] at hpc_ex
+  have hpc_ex := stabilizePC_exact hΓ C (Or.inr hno_emp)
+  rw [show pcNet D C = stabilizePC D.card (langProjTable Γ) (instanceToRaw Γ C) from rfl] at hpc_ex
   generalize hnet_def : stabilizePC D.card (langProjTable Γ) (instanceToRaw Γ C) = net at hpc_ex
   obtain ⟨_, hemp_pc, hnemp_pc⟩ := hpc_ex
   cases hne_b : netHasEmptyDom n m net with
@@ -1428,18 +1429,17 @@ instance `C : Instance Γ` of `CSP(Γ)`, computes in time polynomial in the numb
 `n = C.numVars` (and in `ComputableInPolyTime`) a `degLex` Gröbner basis of the combinatorial
 ideal `C.combinatorialIdeal` whose polynomials all have total degree at most `|D|!`. -/
 theorem thm_main_dualdisc {D : Finset ℚ} (Γ : Language D) (hΓ : Γ.IsDualDiscriminatorClosed) :
-    let compute : Instance Γ → List RawPoly := fun C ↦
-      dualDiscRawGB D (langProjTable Γ) (instanceToRaw Γ C)
-    ComputableInPolyTime compute (encInstance Γ) (encList encRawPoly) ∧
+    ComputableInPolyTime (fun C ↦ dualDiscRawGB D (langProjTable Γ) (instanceToRaw Γ C))
+      (encInstance Γ) (encList encRawPoly) ∧
     (∃ C_Γ k_Γ : ℕ,
-      ComputableInTimeAndSpace compute (encInstance Γ) (encList encRawPoly)
+      ComputableInTimeAndSpace (fun C ↦ dualDiscRawGB D (langProjTable Γ) (instanceToRaw Γ C))
+        (encInstance Γ) (encList encRawPoly)
         (fun C ↦ C_Γ * (C.numVars + 1) ^ k_Γ)
         (fun C ↦ C_Γ * (C.numVars + 1) ^ k_Γ)) ∧
     (∀ C : Instance Γ,
-      let G : Finset (MvPolynomial (Fin C.numVars) ℚ) :=
-        ((compute C).map (rawToMvPoly C.numVars)).toFinset
-      _root_.MonomialOrder.degLex.IsGroebnerBasis (G : Set _) C.combinatorialIdeal ∧
-      (∀ g ∈ G, g.totalDegree ≤ D.card.factorial)) := by
+      _root_.MonomialOrder.degLex.IsGroebnerBasis
+        (dualDiscGB Γ C : Set (MvPolynomial (Fin C.numVars) ℚ)) C.combinatorialIdeal ∧
+      (∀ g ∈ dualDiscGB Γ C, g.totalDegree ≤ D.card.factorial)) := by
   obtain ⟨tFn, sFn, ht_pb, hs_pb, hts⟩ := (polytime_dualDiscRawGB Γ).2
   obtain ⟨c₁t, k₁t, htle⟩ := Cslib.polynomiallyBounded_iff_le.1 ht_pb
   obtain ⟨c₁s, k₁s, hsle⟩ := Cslib.polynomiallyBounded_iff_le.1 hs_pb
@@ -1468,7 +1468,7 @@ theorem thm_main_dualdisc {D : Finset ℚ} (Γ : Language D) (hΓ : Γ.IsDualDis
   obtain ⟨hGB, hdeg⟩ := dualDiscGB_isGroebnerBasis hΓ C
   exact ⟨hGB, fun g hg ↦ (hdeg g hg).2.2⟩
 
-/-- **Theorem 4.7** (`thm:majority_maintheorem`, `main.tex:1089–1092`):
+/-- **Theorem 4.6** (`thm:majority_maintheorem`, `main.tex:1089–1092`):
 Let `Γ : Language D` be a constraint language over a finite domain `D : Finset ℚ` closed under the
 dual discriminator polymorphism. A `degLex` Gröbner basis for the combinatorial ideal `I_C` of any
 instance `C` of `CSP(Γ)` can be calculated in polynomial time. -/

@@ -11,6 +11,7 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2408_02491.DysonMetrics
 public import Papers.arxiv_2408_02491.TwoLevelUnfoldings
 public import Papers.arxiv_2408_02491.FourLevelModel
 public import Mathlib.Analysis.Calculus.Deriv.Basic
@@ -279,7 +280,7 @@ theorem twoLevelRealCharpoly_pos_roots_of_abs_lt_two {ρ : ℕ} (hρ : 1 ≤ ρ)
     have hr1 : 0 < (2 * twoLevelB ρ t + Real.sqrt ((2 * twoLevelB ρ t) ^ 2 -
         4 * (t ^ 2 * (4 - t ^ 2) ^ ρ))) / 2 := by
       linarith [Real.sqrt_nonneg ((2 * twoLevelB ρ t) ^ 2 - 4 * (t ^ 2 * (4 - t ^ 2) ^ ρ))]
-    exact ⟨_, _, hr1, (quad_lower_root_pos_iff htr).mpr hdet,
+    exact ⟨_, _, hr1, (quad_lower_root_pos_iff htr hdisc).mpr hdet,
       by rw [twoLevelRealCharpoly_def]; exact quad_factor_of_disc_nonneg hdisc⟩
 
 /-- For every odd exponent $\rho = 2k + 1$ and every $t \in \mathbb{R}$, the discriminant of
@@ -348,7 +349,7 @@ theorem twoLevelRealCharpoly_odd_indefinite_of_two_lt_abs (k : ℕ) {t : ℝ} (h
       4 * (t ^ 2 * (4 - t ^ 2) ^ (2 * k + 1)))) / 2 := by
     linarith [Real.sqrt_nonneg ((2 * twoLevelB (2 * k + 1) t) ^ 2 -
       4 * (t ^ 2 * (4 - t ^ 2) ^ (2 * k + 1)))]
-  exact ⟨_, _, (quad_lower_root_neg_iff htr).mpr hdet_neg, hr₂,
+  exact ⟨_, _, (quad_lower_root_neg_iff htr hdisc).mpr hdet_neg, hr₂,
     by rw [twoLevelRealCharpoly_def, quad_factor_of_disc_nonneg hdisc, mul_comm]⟩
 
 /-- Vanishing first derivative at $t = 0$ of the rescaled two-level metric trace

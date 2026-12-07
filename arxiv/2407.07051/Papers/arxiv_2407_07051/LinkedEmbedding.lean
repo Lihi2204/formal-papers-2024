@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Radu Curticapean, Daniel Neuen, "Counting
-   Small Induced Subgraphs: Hardness via Fourier Analysis", arXiv:2407.07051,
+   Small Induced Subgraphs: Hardness via Fourier Analysis", arXiv:2407.07051v3,
    https://arxiv.org/abs/2407.07051. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 # Linked-Subgraph `3SAT-3` Embedding: Stage-2 Builder, Correctness, and Runtime
 
 This module completes the `3SAT-3` to `DecColSub(H)` linked-subgraph reduction used in
-Theorem 1.3 (`fact:density-makes-hard` / `fact:density-makes-hard-decision`):
+Theorem 1.1 (`fact:density-makes-hard`) and Theorem A.6 (`fact:density-makes-hard-decision`):
 * `pow2Unary` and `computableInO_pow2Unary`: unary exponential bridge `D ↦ 2 ^ D` in time
   `O((D + 1)^3 * 2^D)`.
 * `buildFromUnary` and `computableInPolyTime_buildFromUnary`: single universal-degree
@@ -502,7 +502,9 @@ private theorem of_mem_zipIdx {α : Type*} {l : List α} {p : α × ℕ} (h : p 
 theorem embedGraph_nodup_vertices {k t : ℕ} {H : SimpleGraph (Fin k)} [DecidableRel H.Adj]
     (r : LinkedRouter k t H) (φ : CNF ℕ) :
     ((embedGraph r φ).coloredVertices.map Prod.fst).Nodup := by
-  dsimp only [embedGraph, buildFromUnary]
+  let prep := prepEmbed k t (encEdgesOfFin H) r.termL r.termR r.tbl φ
+  change (((buildFromUnary (prep.1, pow2Unary prep.2)).coloredVertices).map Prod.fst).Nodup
+  dsimp only [buildFromUnary]
   rw [List.map_map]
   have : ((Prod.fst : ℕ × ℕ → ℕ) ∘ fun v : (ℕ × ℕ) × ℕ => (v.2, v.1.1)) = Prod.snd := rfl
   rw [this, List.nodup_iff_injective_getElem]

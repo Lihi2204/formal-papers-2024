@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gianluca Audone, Francesco Della Santa,
    Emma Perracchione, Sandra Pieraccini, "A Recipe for Learning Variably Scaled Kernels via
-   Discontinuous Neural Networks", arXiv:2407.10651v2, https://arxiv.org/abs/2407.10651v2, DOI:
+   Discontinuous Neural Networks", arXiv:2407.10651v3, https://arxiv.org/abs/2407.10651v3, DOI:
    https://doi.org/10.1016/j.cam.2025.116653. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ This module synthesizes the end-to-end Variably Scaled Kernel (VSK) approximatio
 their benchmark instantiations on $[0, 1]^2 \subset \mathbb{R}^2$ from Flowchart 1, Subsection 3.2
 (Remark 3.2), Subsection 3.3, and Section 4.1 (Table 1) of G. Audone, F. Della Santa,
 E. Perracchione, and S. Pieraccini, *A Recipe for Learning Variably Scaled Kernels via
-Discontinuous Neural Networks* (`arXiv:2407.10651v2`):
+Discontinuous Neural Networks* (`arXiv:2407.10651v3`):
 
 1. **End-to-End $\delta$NN-VSK Recipe (`VariablyScaledKernel`)**:
    the post-training $\delta$NN-VSK interpolant `deltaNNVskInterpolant` built from a learned
@@ -100,7 +100,7 @@ Discontinuous Neural Networks* (`arXiv:2407.10651v2`):
 
 ## Source correspondence
 
-Corresponds to `arXiv:2407.10651v2` (declarations live in
+Corresponds to `arXiv:2407.10651v3` (declarations live in
 `Papers.arxiv_2407_10651.VariablyScaledKernel`):
 - Flowchart 1 and Section 3.2 (Remark 3.2):
   `deltaNNVskInterpolant`, `appendixADeltaNNVskInterpolant`, `deltaNNVskInterpolant_grid_eq`,

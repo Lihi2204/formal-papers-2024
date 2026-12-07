@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikola B. Kovachki, Samuel Lanthaler,
-   Hrushikesh Mhaskar, "Data Complexity Estimates for Operator Learning", arXiv:2405.15992 (v1),
+   Hrushikesh Mhaskar, "Data Complexity Estimates for Operator Learning", arXiv:2405.15992 (v2),
    https://arxiv.org/abs/2405.15992. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import Papers.arxiv_2405_15992.FNOParamFlattening
 import Mathlib.Data.Set.Card.Arithmetic
 
 /-!
-# FNO Model Classes, Approximation Spaces, Covering Bounds, and Erratum 5 for `arXiv:2405.15992v1`
+# FNO Model Classes, Approximation Spaces, Covering Bounds, and Erratum 5 for `arXiv:2405.15992v2`
 
 This module formalizes Section 3.0.1–3.0.3 and Appendix E.1–E.3 of Kovachki, Lanthaler, and
 Mhaskar (`paper.tex`, lines 455–599, 656–704, 730–750, 1708–1810, and 2178–2193):
@@ -63,7 +63,7 @@ Mhaskar (`paper.tex`, lines 455–599, 656–704, 730–750, 1708–1810, and 21
 
 ## Source correspondence
 
-* `paper.tex` (`arXiv:2405.15992v1`):
+* `paper.tex` (`arXiv:2405.15992v2`):
   - Section 3.0.2 (lines 539–580): `eq:sigman`, `eq:Agamma-def`, `eq:Bgamma`,
     $\mathcal{U}(\mathcal{A}^\gamma_0)$.
   - Section 3.0.3 (lines 656–704, 730–750): $\Sigma_m'$, eq. (3.7), `rem:compact` (Remark 3.7),

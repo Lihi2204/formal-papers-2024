@@ -24,12 +24,12 @@ import TauCeti.Probability.Distributions.Gaussian.Moments
 
 Formalizes Section 2 (`\label{sec:exgenerr}`) and Appendix 6.1 Identities 2, 6, 7, and 16
 (`\label{sec:identities}`) of Karthik Duraisamy, "Finite Sample Analysis and Bounds of
-Generalization Error of Gradient Descent in In-Context Linear Regression" (`arXiv:2405.02462v1`).
+Generalization Error of Gradient Descent in In-Context Linear Regression" (`arXiv:2405.02462v2`).
 All results are proved under standard Lean axioms.
 
 ## Source correspondence
 
-* `arXiv:2405.02462v1` (`ex_article.tex`):
+* `arXiv:2405.02462v2` (`ex_article.tex`):
   * Theorem 2.1 (`\label{thm:EE}`, lines 64–94), Equation (2.1) (`\label{eq:ExpectedLoss}`,
     lines 98–101), and optimal step sizes (lines 138–144).
   * Appendix 6.1 Identities 2, 6, 7, and 16 (`\label{sec:identities}`, lines 562, 572, 574, 603).

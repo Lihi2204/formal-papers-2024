@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luke S. Baker, Andre Luiz P. de Lima,
    Anatoly Zlotnik, Jr-Shin Li, and Michael J. Martin, "Convergence of Iterative Quadratic
-   Programming for Robust Fixed-Endpoint Transfer of Bilinear Systems", arXiv:2403.18131 (v1),
+   Programming for Robust Fixed-Endpoint Transfer of Bilinear Systems", arXiv:2403.18131 (v2),
    https://arxiv.org/abs/2403.18131. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -16,58 +16,58 @@ public import PaperLib.Analysis.ODE.Wronskian
 # Bilinear Ensemble Dynamical Systems and Propagator Flows
 
 This module formalizes the finite-dimensional bilinear control system and the two-parameter
-continuous bilinear ensemble dynamical system from Section II-A (`\label{sec:bilinear_system}`)
-of Luke S. Baker, Andre Luiz P. de Lima, Anatoly Zlotnik, Jr-Shin Li, and Michael J. Martin,
-*"Convergence of Iterative Quadratic Programming for Robust Fixed-Endpoint Transfer of Bilinear
-Systems"* (`arXiv:2403.18131v1`), in Lean with standard Lean axioms.
+continuous bilinear ensemble dynamical system from Section II-A of Luke S. Baker, Andre Luiz P.
+de Lima, Anatoly Zlotnik, Jr-Shin Li, and Michael J. Martin, *"Convergence of Iterative Quadratic
+Programming for Robust Fixed-Endpoint Transfer of Bilinear Systems"* (`arXiv:2403.18131v2`), in
+Lean with standard Lean axioms.
 
 ## Main declarations
 
 * **Instantaneous generators**:
-  - `Papers.«arxiv-2403.18131».OptimalControl.bilinearGen`,
-    `Papers.«arxiv-2403.18131».OptimalControl.bilinearGen_def`,
-    `Papers.«arxiv-2403.18131».OptimalControl.bilinearGen_apply`,
-    `Papers.«arxiv-2403.18131».OptimalControl.bilinearGen_zero`,
-    `Papers.«arxiv-2403.18131».OptimalControl.bilinearGen_mulVec`,
-    `Papers.«arxiv-2403.18131».OptimalControl.transpose_bilinearGen`.
-  - `Papers.«arxiv-2403.18131».OptimalControl.bilinearEnsembleGen`,
-    `Papers.«arxiv-2403.18131».OptimalControl.bilinearEnsembleGen_def`,
-    `Papers.«arxiv-2403.18131».OptimalControl.bilinearEnsembleGen_apply`,
-    `Papers.«arxiv-2403.18131».OptimalControl.bilinearEnsembleGen_zero_control`,
-    `Papers.«arxiv-2403.18131».OptimalControl.bilinearEnsembleGen_of_apply_eq_zero`,
-    `Papers.«arxiv-2403.18131».OptimalControl.bilinearEnsembleGen_one_one`,
-    `Papers.«arxiv-2403.18131».OptimalControl.transpose_bilinearEnsembleGen`.
+  - `Papers.arxiv_2403_18131.OptimalControl.bilinearGen`,
+    `Papers.arxiv_2403_18131.OptimalControl.bilinearGen_def`,
+    `Papers.arxiv_2403_18131.OptimalControl.bilinearGen_apply`,
+    `Papers.arxiv_2403_18131.OptimalControl.bilinearGen_zero`,
+    `Papers.arxiv_2403_18131.OptimalControl.bilinearGen_mulVec`,
+    `Papers.arxiv_2403_18131.OptimalControl.transpose_bilinearGen`.
+  - `Papers.arxiv_2403_18131.OptimalControl.bilinearEnsembleGen`,
+    `Papers.arxiv_2403_18131.OptimalControl.bilinearEnsembleGen_def`,
+    `Papers.arxiv_2403_18131.OptimalControl.bilinearEnsembleGen_apply`,
+    `Papers.arxiv_2403_18131.OptimalControl.bilinearEnsembleGen_zero_control`,
+    `Papers.arxiv_2403_18131.OptimalControl.bilinearEnsembleGen_of_apply_eq_zero`,
+    `Papers.arxiv_2403_18131.OptimalControl.bilinearEnsembleGen_one_one`,
+    `Papers.arxiv_2403_18131.OptimalControl.transpose_bilinearEnsembleGen`.
 * **Trajectory predicates and propagator flows**:
-  - `Papers.«arxiv-2403.18131».OptimalControl.IsBilinearTrajectory`,
-    `Papers.«arxiv-2403.18131».OptimalControl.isBilinearTrajectory_of_hasDerivAt`,
-    `Papers.«arxiv-2403.18131».OptimalControl.continuousOn_of_isBilinearTrajectory`,
-    `Papers.«arxiv-2403.18131».OptimalControl.bilinearFlow`,
-    `Papers.«arxiv-2403.18131».OptimalControl.hasDerivAt_bilinearFlow`,
-    `Papers.«arxiv-2403.18131».OptimalControl.eq_bilinearFlow_of_hasDerivAt`,
-    `Papers.«arxiv-2403.18131».OptimalControl.eq_bilinearFlow_of_isBilinearTrajectory`,
-    `Papers.«arxiv-2403.18131».OptimalControl.existsUnique_bilinearTrajectory`.
-  - `Papers.«arxiv-2403.18131».OptimalControl.IsBilinearEnsembleTrajectory`,
-    `Papers.«arxiv-2403.18131».OptimalControl.isBilinearEnsembleTrajectory_of_hasDerivAt`,
-    `Papers.«arxiv-2403.18131».OptimalControl.continuousOn_of_isBilinearEnsembleTrajectory`,
-    `Papers.«arxiv-2403.18131».OptimalControl.bilinearEnsembleFlow`,
-    `Papers.«arxiv-2403.18131».OptimalControl.hasDerivAt_bilinearEnsembleFlow`,
-    `Papers.«arxiv-2403.18131».OptimalControl.eq_bilinearEnsembleFlow_of_hasDerivAt`,
+  - `Papers.arxiv_2403_18131.OptimalControl.IsBilinearTrajectory`,
+    `Papers.arxiv_2403_18131.OptimalControl.isBilinearTrajectory_of_hasDerivAt`,
+    `Papers.arxiv_2403_18131.OptimalControl.continuousOn_of_isBilinearTrajectory`,
+    `Papers.arxiv_2403_18131.OptimalControl.bilinearFlow`,
+    `Papers.arxiv_2403_18131.OptimalControl.hasDerivAt_bilinearFlow`,
+    `Papers.arxiv_2403_18131.OptimalControl.eq_bilinearFlow_of_hasDerivAt`,
+    `Papers.arxiv_2403_18131.OptimalControl.eq_bilinearFlow_of_isBilinearTrajectory`,
+    `Papers.arxiv_2403_18131.OptimalControl.existsUnique_bilinearTrajectory`.
+  - `Papers.arxiv_2403_18131.OptimalControl.IsBilinearEnsembleTrajectory`,
+    `Papers.arxiv_2403_18131.OptimalControl.isBilinearEnsembleTrajectory_of_hasDerivAt`,
+    `Papers.arxiv_2403_18131.OptimalControl.continuousOn_of_isBilinearEnsembleTrajectory`,
+    `Papers.arxiv_2403_18131.OptimalControl.bilinearEnsembleFlow`,
+    `Papers.arxiv_2403_18131.OptimalControl.hasDerivAt_bilinearEnsembleFlow`,
+    `Papers.arxiv_2403_18131.OptimalControl.eq_bilinearEnsembleFlow_of_hasDerivAt`,
     `OptimalControl.eq_bilinearEnsembleFlow_of_isBilinearEnsembleTrajectory`,
-    `Papers.«arxiv-2403.18131».OptimalControl.existsUnique_bilinearEnsembleTrajectory`.
+    `Papers.arxiv_2403_18131.OptimalControl.existsUnique_bilinearEnsembleTrajectory`.
 * **Invariance and conservation laws**:
-  - `Papers.«arxiv-2403.18131».OptimalControl.isBilinearEnsembleTrajectory_const_of_mulVec_eq_zero`,
-    `Papers.«arxiv-2403.18131».OptimalControl.bilinearEnsemble_eq_const_of_mulVec_eq_zero`.
-  - `Papers.«arxiv-2403.18131».OptimalControl.norm_toLp_bilinearTrajectory_eq_init`,
-    `Papers.«arxiv-2403.18131».OptimalControl.norm_toLp_bilinearEnsemble_eq_init`.
+  - `Papers.arxiv_2403_18131.OptimalControl.isBilinearEnsembleTrajectory_const_of_mulVec_eq_zero`,
+    `Papers.arxiv_2403_18131.OptimalControl.bilinearEnsemble_eq_const_of_mulVec_eq_zero`.
+  - `Papers.arxiv_2403_18131.OptimalControl.norm_toLp_bilinearTrajectory_eq_init`,
+    `Papers.arxiv_2403_18131.OptimalControl.norm_toLp_bilinearEnsemble_eq_init`.
 
 ## Source correspondence
 
 Coverage of Section II-A of `main.tex`:
-- `\label{sec:bilinear_system}`, `\label{eq:bilinear_ensemble}` (two-parameter bilinear ensemble
-  system): `bilinearEnsembleGen`, `IsBilinearEnsembleTrajectory`, `bilinearEnsembleFlow`,
+- Section II-A, Eq. (1) (two-parameter bilinear ensemble system): `bilinearEnsembleGen`,
+  `IsBilinearEnsembleTrajectory`, `bilinearEnsembleFlow`,
   `existsUnique_bilinearEnsembleTrajectory`, `bilinearEnsemble_eq_const_of_mulVec_eq_zero`,
   `norm_toLp_bilinearEnsemble_eq_init`.
-- `\label{eq:bilinear_ODE}` (finite-dimensional bilinear differential equation): `bilinearGen`,
+- Eq. (13) (finite-dimensional bilinear differential equation): `bilinearGen`,
   `IsBilinearTrajectory`, `bilinearFlow`, `existsUnique_bilinearTrajectory`,
   `norm_toLp_bilinearTrajectory_eq_init`.
 

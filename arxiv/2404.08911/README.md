@@ -1,5 +1,7 @@
 # Link Patterns and Elliptic Hecke Algebra (`arXiv:2404.08911v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Andrzej Weber, *Link patterns and elliptic Hecke algebra*
 (`arXiv:2404.08911v2`, *Journal of the London Mathematical Society*, 2026, DOI `10.1112/jlms.70648`).
 

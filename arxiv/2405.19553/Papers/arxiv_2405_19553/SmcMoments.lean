@@ -34,7 +34,7 @@ comparison lemma (`mse_etaN_le_centered`, `Lemma \ref{l:2.2}`).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2405.19553v1`), Lemma `l:2.2`
+- `main.tex` (`arXiv:2405.19553v2`), Lemma `l:2.2`
   (`\cite[Lemma 2.2]{schweizer}`, line 1014).
 
 ## Formalization notes

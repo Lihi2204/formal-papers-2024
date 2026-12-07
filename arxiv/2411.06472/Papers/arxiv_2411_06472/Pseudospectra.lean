@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Saori Morimoto, Makoto Katori, Tomoyuki
    Shirai, "Generalized Eigenspaces and Pseudospectra of Nonnormal and Defective Matrix-Valued
-   Dynamical Systems", arXiv:2411.06472 (v1), https://arxiv.org/abs/2411.06472. Original paper
+   Dynamical Systems", arXiv:2411.06472 (v3), https://arxiv.org/abs/2411.06472. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ import Mathlib.Topology.Algebra.Order.Field
 /-!
 # Time-Dependent Pseudospectra, Exact $b = 0$ Bridge, Boundary Times, and Witnesses
 
-Formalization of Sections 3.3 and 4.1 of `arXiv:2411.06472v1` (`MKS_KIAS_2024_e3a_submit.tex`),
+Formalization of Sections 3.3 and 4.1 of `arXiv:2411.06472v3` (`MKS_KIAS_2024_e3a_submit.tex`),
 including spectral and pseudospectral characterizations, sharp and paper-exponent pseudospectral
 inclusion bounds with exact infimal constants, monotonicity and limiting behavior of the
 pseudospectral exponent, exact identification of the general Jordan eigenbasis and condition
@@ -66,7 +66,7 @@ under standard Lean axioms.
   `counterexample_terminal_non_diagonalizable`: joint non-vacuity witnesses and genuine-carrier
   counterexamples for Sec. 1(ii)/(iv), Remark 3.5, Proposition 3.6, and Theorem 3.8.
 
-## Source correspondence (`arXiv:2411.06472v1`, `MKS_KIAS_2024_e3a_submit.tex`)
+## Source correspondence (`arXiv:2411.06472v3`, `MKS_KIAS_2024_e3a_submit.tex`)
 
 - Definition 3.7 (`thm:PS`, `eq:PS1`) & Definition 4.1 (`thm:PS2`):
   `spectrum_dynMat_eq`, `mem_pseudospectrum_dynMat_iff_resolvent`,

@@ -36,7 +36,7 @@ import TauCeti.MeasureTheory.Integral.RpowLaplace
 
 This module develops the analytic API for `hurwitzZetaPos`, `hurwitzZetaReg`,
 `stieltjesConst`, `laurentCoeffAtOne`, `gammaMulZeta`, `gammaZetaLogDeriv`, and
-`invGammaDerivAtOne` defined in `Papers.arxiv-2403.07123.Defs`:
+`invGammaDerivAtOne` defined in `Papers.arxiv_2403_07123.Defs`:
 
 - Shift recurrences, holomorphicity on $\mathbb{C} \setminus \{1\}$ and $\mathbb{C}$,
   Dirichlet series, non-positive integer values via Bernoulli polynomials, and multiplication
@@ -53,7 +53,7 @@ This module develops the analytic API for `hurwitzZetaPos`, `hurwitzZetaReg`,
 
 - Laurent expansions of $\zeta(s, a)$ and $\psi(s)\zeta(s)$: L173–175, L895–907.
 - Multiplication laws and residues/Laurent coefficients of $\zeta_{A(k)}$ via
-  $\gamma(0, a) = -\psi(a)$ and $\Gamma(s)\zeta(s)$: Proposition `prop-raabe` (L340),
+  $\gamma(0, a) = -\psi(a)$ and $\Gamma(s)\zeta(s)$: Proposition 1.1 (L340),
   L778–801, L819–834, L869–932, L984–1135.
 -/
 

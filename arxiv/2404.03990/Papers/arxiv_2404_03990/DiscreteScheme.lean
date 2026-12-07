@@ -40,13 +40,13 @@ Cahn-Hilliard Equation* (`arXiv:2404.03990`), under standard Lean axioms.
 
 ## Source correspondence
 
-- Section 3.3, `\label{Eq:CL_Scheme}` and `\label{Eq:Mobility_Split}` (lines 304--316):
+- Section 3.3, Eqs. (16)--(17) (`nonlocal_CHv2.tex:304-316`):
   `posPart`, `negPart`, `splitMobility`, `discreteChemPot`, `velX`, `velY`, `upwindFlux`,
   `fluxX`, `fluxY`, `fluxDiv`, `IsSchemeStep`, `IsSchemeTrajectory`.
 - Section 3.4, Theorem 3.1 (lines 323--355): `IsSchemeStep.sum_eq`, `IsSchemeStep.abs_le_one`,
   `IsSchemeStep.mass_and_bound_preservation`, `IsSchemeTrajectory.sum_eq`,
   `IsSchemeTrajectory.abs_le_one`.
-- Section 3.4, `\label{Eq:Discrete_FreeEnergy}` and `\label{Eq:PseudoEnergy}` (lines 360, 365):
+- Section 3.4, Eqs. (18)--(19) (`nonlocal_CHv2.tex:360,365`):
   `discreteFreeEnergy`, `pseudoEnergy`.
 
 ## Formalization Notes

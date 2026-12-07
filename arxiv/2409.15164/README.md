@@ -1,5 +1,7 @@
 # Reliable and Secure Communications Through Compact Ultra-Massive Antenna Arrays
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `arXiv:2409.15164v1` (*Reliable and Secure Communications Through Compact
 Ultra-Massive Antenna Arrays* by José David Vega-Sánchez, Henry Ramiro Carvajal Mora, Nathaly
 Verónica Orozco Garzón, and F. J. López-Martínez).

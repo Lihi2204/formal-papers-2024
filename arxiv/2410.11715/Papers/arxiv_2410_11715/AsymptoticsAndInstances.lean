@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian Rose, "Gaussian upper heat kernel
    bounds and Faber-Krahn inequalities on graphs", arXiv:2410.11715,
-   https://arxiv.org/abs/2410.11715v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2410.11715v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 This module complements `MainResults` by formalizing the remarks, asymptotics, finite-diameter
 counterexample, and concrete intended-domain realization for Section 1.2 of Christian Rose,
-*Gaussian upper heat kernel bounds and Faber-Krahn inequalities on graphs* (`arXiv:2410.11715v1`),
+*Gaussian upper heat kernel bounds and Faber-Krahn inequalities on graphs* (`arXiv:2410.11715v2`),
 under standard Lean axioms.
 
 Specifically, we prove:
@@ -66,7 +66,7 @@ Specifically, we prove:
   `Papers.arxiv_2410_11715.faberKrahnFrom_int_counting`,
   `Papers.arxiv_2410_11715.joint_mainTheorems_inhabited_int`.
 
-## Source correspondence & errata (`arXiv:2410.11715v1`, `main.tex:445–547`)
+## Source correspondence & errata (`arXiv:2410.11715v2`, `main.tex:445–547`)
 
 - Remarks on correction-term stabilization and polynomial degree growth (`main.tex:455–500`).
 - **Errata**: `exists_counterexample_counting_general_converse_fin2` witnesses the missing

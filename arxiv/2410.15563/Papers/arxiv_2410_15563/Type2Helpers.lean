@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ivan Titov, "Variants of Solovay
-   reducibility", arXiv:2410.15563, https://arxiv.org/abs/2410.15563v1. Original paper copyright
+   reducibility", arXiv:2410.15563, https://arxiv.org/abs/2410.15563v3. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.Computability.SingleOracle.Primrec
 This helper module provides shared Type-2 oracle code compilers and fuel-bounded rational
 approximation helpers used across `Monotonization.lean`, `RealTranslation.lean`,
 `RandomnessClosure.lean`, and Section 3 for Ivan Titov's paper *Variants of Solovay reducibility*
-(`arXiv:2410.15563v1`) under standard Lean axioms:
+(`arXiv:2410.15563v3`) under standard Lean axioms:
 
 - **Universal option-step oracle compiler**: `exists_code_of_computable_option_universal`.
 - **Fuel-bounded Type-2 prefix evaluation**: `exists_evaln_of_type2ComputesOn`,
@@ -42,7 +42,7 @@ approximation helpers used across `Monotonization.lean`, `RealTranslation.lean`,
 ## Source correspondence
 
 - Supporting computational machinery for `Artikel.tex`
-  (`arXiv:2410.15563v1`, Sections 1.4, 2, and 3).
+  (`arXiv:2410.15563v3`, Sections 1.4, 2, and 3).
 
 ## Formalization Notes
 

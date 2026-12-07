@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abdessalam Ed-dib, Zhanibek Datbayev, Amine
    Mohamed Aboussalah, "GeLoRA: Geometric Adaptive Ranks For Efficient LoRA Fine-tuning",
-   arXiv:2412.09250 (v1), https://arxiv.org/abs/2412.09250v1. Original paper copyright (c) 2024
+   arXiv:2412.09250 (v3), https://arxiv.org/abs/2412.09250v3. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ This module formalizes Section 3.2 (Theorem 3.2, Corollary 3.2.1, and Conjecture
 Appendix B.2.2–B.2.3 & B.3 (`Project/Approach/theoretical_formulation.tex`, lines 141–168;
 `Project/Appendix/pseudo_code_proofs.tex`, lines 84–168) of *GeLoRA: Geometric Adaptive Ranks For
 Efficient LoRA Fine-tuning* by Abdessalam Ed-dib, Zhanibek Datbayev, and Amine Mohamed Aboussalah
-(`arXiv:2412.09250v1`).
+(`arXiv:2412.09250v3`).
 
 We define the pointwise Fréchet-derivative rank (`jacobianRank`) and the hidden-state supremum rank
 of a transformer block (`transformerBlockRank`). Using countable Lindelöf chart coverings of
@@ -73,7 +73,7 @@ bounds), and a concrete residual-parameter linear block witness achieving equali
 
 ## Source correspondence
 
-* Formalized version: `arXiv:2412.09250v1` (`template.tex`).
+* Formalized version: `arXiv:2412.09250v3` (`template.tex`).
 * Theorem 3.2 (`\label{rank_theorem}`, `Project/Approach/theoretical_formulation.tex`, line 141;
   proved in `Project/Appendix/pseudo_code_proofs.tex`, line 84): `jacobianRank`,
   `jacobianRank_comp_le_left`, `transformerBlockRank`, `rank_bound_transformer_block`,

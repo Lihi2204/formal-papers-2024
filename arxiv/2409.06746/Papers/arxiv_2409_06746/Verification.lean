@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ronald Katende, "Decentralized Neural
-   Networks for Robust and Scalable Eigenvalue Computation", arXiv:2409.06746 (v1),
+   Networks for Robust and Scalable Eigenvalue Computation", arXiv:2409.06746 (v2),
    https://arxiv.org/abs/2409.06746. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,7 +13,7 @@ public import Papers.arxiv_2409_06746.Complexity
 public import Papers.arxiv_2409_06746.Robustness
 
 /-!
-# Concrete 10-Agent System Verification & Joint Non-Vacuity (`arXiv:2409.06746v1`, §§5–6)
+# Concrete 10-Agent System Verification & Joint Non-Vacuity (`arXiv:2409.06746v2`, §§5–6)
 
 This module instantiates every component of the distributed neural eigenvalue estimation
 framework on a concrete, non-diagonal 10-agent system and establishes joint intended-domain
@@ -39,7 +39,7 @@ non-vacuity (`tenAgent_system_joint_nonvacuity`).
 ## Source correspondence
 
 Corresponds to `Distributed_NN_Eigen_Paper.tex`
-(`arXiv:2409.06746v1`):
+(`arXiv:2409.06746v2`):
 - §§5–6 (`lines 383–410`): concrete 10-agent network, spectral convergence, complexity dominance,
   and Bernoulli link-failure robustness.
 -/
@@ -49,7 +49,7 @@ public section
 namespace Papers.arxiv_2409_06746
 
 open Matrix SimpleGraph Filter MeasureTheory ProbabilityTheory
-open scoped BigOperators Matrix Topology
+open scoped BigOperators Matrix Topology Papers.arxiv_2409_06746
 
 /-! ### 1. Non-Diagonal 20×20 SPD Matrix & 10-Agent Row Partition -/
 

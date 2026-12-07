@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2412.06505v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Emeric Bouin, Jérôme Coville, and Xi Zhang, *Acceleration or finite speed
 propagation in integro-differential equations with logarithmic Allee effect* (`arXiv:2412.06505v1`).
 

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian Rose, "Gaussian upper heat kernel
    bounds and Faber-Krahn inequalities on graphs", arXiv:2410.11715,
-   https://arxiv.org/abs/2410.11715v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2410.11715v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 
 This module formalizes the global characterization theorems of Section 1.2 and their concluding
 proofs in Section 7 of Christian Rose, *Gaussian upper heat kernel bounds and Faber-Krahn
-inequalities on graphs* (`arXiv:2410.11715v1`), under standard Lean axioms. Large-scale
+inequalities on graphs* (`arXiv:2410.11715v2`), under standard Lean axioms. Large-scale
 asymptotics, polynomial degree growth bounds, the $K_2$ finite-diameter counterexample, and the
 joint $\mathbb{Z}$ realization live in `AsymptoticsAndInstances`.
 
@@ -61,7 +61,7 @@ joint $\mathbb{Z}$ realization live in `AsymptoticsAndInstances`.
   `Papers.arxiv_2410_11715.gaussian_regularity_doubling_implies_faberKrahnFrom_general`,
   `Papers.arxiv_2410_11715.gaussian_regularity_doubling_implies_faberKrahnFrom_counting`.
 
-## Source correspondence & errata (`arXiv:2410.11715v1`, `main.tex:313–548`, `2865–2880`)
+## Source correspondence & errata (`arXiv:2410.11715v2`, `main.tex:313–548`, `2865–2880`)
 
 - Theorems 1.1, 1.2, and 1.3, Remark (`main.tex:331–332`), and the concluding global proofs
   (`main.tex:2865–2880`). Note that `main.tex:339–381` is wrapped in `\eat{...}` with

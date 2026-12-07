@@ -40,9 +40,9 @@ Mihai, and Özgür, *"Rectifying submanifolds of Riemannian manifolds with anti-
 
 - Example 4.3 (lines 372–386): `cliffordTorusImmersion`,
   `cliffordTorus_tangential_eq_zero_and_umbilic`.
-- Example 4.5 (`\label{tang-dev}`, lines 396–402): `tangentDevelopableMap`,
+- Example 4.5 (lines 396–402): `tangentDevelopableMap`,
   `tangentDevelopable_normal_eq_zero_and_det_zero`.
-- Example 4.6 (`\label{anti-cone}`, lines 404–410): `quadraticConeMap`,
+- Example 4.6 (lines 404–410): `quadraticConeMap`,
   `quadraticCone_normal_eq_zero_and_det_zero`.
 
 ## Formalization Notes

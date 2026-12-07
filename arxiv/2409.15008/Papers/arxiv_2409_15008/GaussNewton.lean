@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marco Miani, Lorenzo Beretta, Søren
    Hauberg, "Sketched Lanczos uncertainty score: a low-memory summary of the Fisher
-   information", arXiv:2409.15008 (v1), https://arxiv.org/abs/2409.15008. Original paper
+   information", arXiv:2409.15008 (v2), https://arxiv.org/abs/2409.15008. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import TauCeti.Analysis.OperatorIdeal.ApproximationNumber.Attainment
 
 Formalization of Section 2.0, Section 2.1, and Appendix B of Marco Miani, Lorenzo Beretta, and
 Søren Hauberg, *"Sketched Lanczos uncertainty score: a low-memory summary of the Fisher
-information"* (`arXiv:2409.15008v1`), under standard Lean axioms.
+information"* (`arXiv:2409.15008v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -63,7 +63,7 @@ information"* (`arXiv:2409.15008v1`), under standard Lean axioms.
 
 ## Formalization notes
 
-- `sections/02background.tex:40` (`arXiv:2409.15008v1`): the inline formula writes
+- `sections/02background.tex:40` (`arXiv:2409.15008v2`): the inline formula writes
   $f^L_\theta(x) = f_\theta(x) + J_{\theta^*}(x)(\theta^* - \theta)$ with $f_\theta(x)$ in place
   of $f_{\theta^*}(x)$ (whereas `sections/04related_work.tex:16` writes
   $f_{\theta^*}(x) + J_{\theta^*}(x)(\theta - \theta^*)$). Both sign conventions anchored at

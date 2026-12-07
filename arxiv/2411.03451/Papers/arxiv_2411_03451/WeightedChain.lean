@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joshua Brakensiek, Venkatesan Guruswami,
-   "Redundancy Is All You Need (for CSP Sparsification)", arXiv:2411.03451 (v1),
+   "Redundancy Is All You Need (for CSP Sparsification)", arXiv:2411.03451 (v2),
    https://arxiv.org/abs/2411.03451. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -20,28 +20,30 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Chain-Length Lower Bound and Bounded-Ratio Weighted Sparsification (§8.3)
+# Chain-Length Lower Bound and Bounded-Ratio Weighted Sparsification (§5.1 & §5.3)
 
-Formalization of the chain-code example (`example:chain`), the chain-length lower bound
-(`lem:wspr-cl-lb`), and the bounded-ratio weighted code sparsification lemma (`lem:rep-wspr`) from
-§8.3 of `arXiv:2411.03451v1` (*Redundancy Is All You Need (for CSP Sparsification)* by Joshua
-Brakensiek and Venkatesan Guruswami), proved under standard Lean axioms.
+Formalization of the chain-code example (`example:chain` / Example 5.8), the chain-length lower
+bound (`lem:wspr-cl-lb` / Lemma 5.9), and the bounded-ratio weighted code sparsification lemma
+(`lem:rep-wspr` / Lemma 5.15) from §5.1 and §5.3 of `arXiv:2411.03451v2` (*Redundancy Is All You
+Need (for CSP Sparsification)* by Joshua Brakensiek and Venkatesan Guruswami), proved under standard
+Lean axioms.
 
 ## Main declarations
 
-- `chainExampleCode`, `example_chain_code`, `example_chain_code_half_counterexample` (§8.3,
-  `example:chain`): chain code of length `m` with `CL(C) = m`, `NRD(C) = 1`, exact
+- `chainExampleCode`, `example_chain_code`, `example_chain_code_half_counterexample` (§5.1,
+  `example:chain` / Example 5.8): chain code of length `m` with `CL(C) = m`, `NRD(C) = 1`, exact
   `wSPRFixed(C, i ↦ 2^(i+1), ε) = m` for `0 < ε < 1 / 3`, and a counterexample at `m = 3`,
   `ε = 9 / 20 < 1 / 2` admitting a 2-sparse `(w, ε)`-sparsifier.
-- `clCode_le_wsprCode` (§8.3, `lem:wspr-cl-lb`): `CL(C) ≤ wSPR(C, ε)` for all `C` and `ε ∈ (0, 1)`.
+- `clCode_le_wsprCode` (§5.1, `lem:wspr-cl-lb` / Lemma 5.9): `CL(C) ≤ wSPR(C, ε)` for all `C` and
+  `ε ∈ (0, 1)`.
 - `isWeightedCodeSparsifier_zero_outside`: zeroing weights outside `codeSupp C` preserves weighted
   `(w₀, ε)`-sparsifiers without increasing support size.
-- `exists_wspr_zero_outside_of_ratio`, `wsprCodeFixed_le_of_bounded_ratio` (§8.3, `lem:rep-wspr`):
-  bounded-ratio weighted sparsification
+- `exists_wspr_zero_outside_of_ratio`, `wsprCodeFixed_le_of_bounded_ratio` (§5.3, `lem:rep-wspr` /
+  Lemma 5.15): bounded-ratio weighted sparsification
   `wSPRFixed(C, w₀, ε) ≤ 125_000_000 * NRD(C) * log_2^7(4m) / ε^2` when `max w₀ / min w₀ ≤ m^3`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_03451
 
@@ -57,11 +59,12 @@ private lemma two_le_logb_four_mul_of_pos {m : ℕ} (hm : 1 ≤ m) :
   conv_lhs => rw [h4]
   exact Real.logb_le_logb_of_le (by norm_num : (1 : ℝ) < 2) (by norm_num) (by linarith)
 
-/-! ### Section 1: Example Chain Code and Chain-Length Lower Bound (§8.3) -/
+/-! ### Section 1: Example Chain Code and Chain-Length Lower Bound (§5.1) -/
 
 section ChainExampleAndLowerBound
 
-/-- Prefix chain code `{1^k 0^{m-k} : 1 ≤ k ≤ m} ⊆ {0, 1}^m` (`example:chain`, §8.3). -/
+/-- Prefix chain code `{1^k 0^{m-k} : 1 ≤ k ≤ m} ⊆ {0, 1}^m` (`example:chain` / Example 5.8,
+§5.1). -/
 def chainExampleCode (m : ℕ) : Finset (Fin m → Bool) :=
   Finset.univ.image fun k : Fin m ↦ fun j : Fin m ↦ decide (j.1 ≤ k.1)
 
@@ -108,9 +111,9 @@ private lemma chainExampleCode_nrdCode {m : ℕ} (hm : 1 ≤ m) :
     refine ⟨fun j ↦ decide (j.1 ≤ 0), mem_chainExampleCode.mpr ⟨⟨0, hm⟩, rfl⟩, fun j hj ↦ ?_⟩
     rw [mem_singleton.mp hj]; simp
 
-/-- Prefix chain code example (`example:chain`, §8.3): `C = {1^k 0^{m-k} : 1 ≤ k ≤ m}` has
-`CL(C) = m`, `NRD(C) = 1`, and for `w₀(i) = 2^(i+1)` and `0 < ε < 1 / 3` satisfies
-`wSPRFixed(C, w₀, ε) = m` (so `wSPR(C, ε) = m`). -/
+/-- Prefix chain code example (`example:chain` / Example 5.8, §5.1):
+`C = {1^k 0^{m-k} : 1 ≤ k ≤ m}` has `CL(C) = m`, `NRD(C) = 1`, and for `w₀(i) = 2^(i+1)` and
+`0 < ε < 1 / 3` satisfies `wSPRFixed(C, w₀, ε) = m` (so `wSPR(C, ε) = m`). -/
 theorem example_chain_code {m : ℕ} (hm : 1 ≤ m) {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1 / 3) :
     clCode (chainExampleCode m) = m ∧ nrdCode (chainExampleCode m) = 1 ∧
       wsprCodeFixed (chainExampleCode m) (fun i : Fin m ↦ (2 : ℝ) ^ (i.1 + 1)) ε = m := by
@@ -196,9 +199,9 @@ theorem example_chain_code {m : ℕ} (hm : 1 ≤ m) {ε : ℝ} (hε0 : 0 < ε) (
         nlinarith
     simp [weightSuppCard_def, filter_true_of_mem fun i _ ↦ hall_nz i]
 
-/-- Counterexample to the `ε < 1 / 2` step for `w₀(i) = 2^i` in `example:chain` (§8.3,
-line 1658): for `m = 3` and `ε = 9 / 20 < 1 / 2`, the weight function `![2, 6, 0]` is a
-`(w₀, ε)`-sparsifier of support size `2 < 3`. -/
+/-- Counterexample to the `ε < 1 / 2` step for `w₀(i) = 2^i` in `example:chain` / Example 5.8 (§5.1,
+`arxiv-v2.tex` line 1238): for `m = 3` and `ε = 9 / 20 < 1 / 2`, the weight function `![2, 6, 0]`
+is a `(w₀, ε)`-sparsifier of support size `2 < 3`. -/
 theorem example_chain_code_half_counterexample :
     (9 / 20 : ℝ) < 1 / 2 ∧
       wsprCodeFixed (chainExampleCode 3) (fun i : Fin 3 ↦ (2 : ℝ) ^ (i.1 + 1)) (9 / 20) ≤ 2 := by
@@ -226,7 +229,7 @@ private lemma geom_sum_le_inv_sub {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) (n : �
   have : 0 ≤ r ^ n := pow_nonneg hr0 n
   linarith
 
-/-- Weighted code sparsity is bounded below by chain length (`lem:wspr-cl-lb`, §8.3):
+/-- Weighted code sparsity is bounded below by chain length (`lem:wspr-cl-lb` / Lemma 5.9, §5.1):
 for every Boolean code `C : Finset (ι → Bool)` and `ε ∈ (0, 1)`, `CL(C) ≤ wSPR(C, ε)`. -/
 theorem clCode_le_wsprCode {ι : Type*} [Fintype ι] (C : Finset (ι → Bool))
     {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1) : clCode C ≤ wsprCode C ε := by
@@ -452,7 +455,7 @@ theorem clCode_le_wsprCode {ι : Type*} [Fintype ι] (C : Finset (ι → Bool))
 
 end ChainExampleAndLowerBound
 
-/-! ### Section 2: Zeroing Outside Code Support and Bounded-Ratio Weighted Lemma (§8.3) -/
+/-! ### Section 2: Zeroing Outside Code Support and Bounded-Ratio Weighted Lemma (§5.3) -/
 
 section BoundedRatioWeighted
 
@@ -481,8 +484,8 @@ theorem isWeightedCodeSparsifier_zero_outside {ι : Type*} [Fintype ι]
     · exact hi
     · exact absurd rfl hi
 
-/-- Bounded-ratio weighted sparsification (`lem:rep-wspr`, §8.3) with zero weights outside
-`codeSupp C`: if `|ι| ≤ M` and `w_min ≤ w₀ i ≤ M^3 * w_min` everywhere, then `C` has a
+/-- Bounded-ratio weighted sparsification (`lem:rep-wspr` / Lemma 5.15, §5.3) with zero weights
+outside `codeSupp C`: if `|ι| ≤ M` and `w_min ≤ w₀ i ≤ M^3 * w_min` everywhere, then `C` has a
 `(w₀, ε)`-sparsifier supported in `codeSupp C` of support size
 `≤ 125_000_000 * NRD(C) * log_2^7(4M) / ε^2`. -/
 theorem exists_wspr_zero_outside_of_ratio {ι : Type*} [Fintype ι] (M : ℕ)
@@ -689,7 +692,7 @@ theorem exists_wspr_zero_outside_of_ratio {ι : Type*} [Fintype ι] (M : ℕ)
             gcongr
         _ = 125000000 * (nrdCode C : ℝ) * (Real.logb 2 (4 * (M : ℝ))) ^ 7 / ε ^ 2 := by ring
 
-/-- Weighted sparsifiability under bounded weight ratio (`lem:rep-wspr`, §8.3): if
+/-- Weighted sparsifiability under bounded weight ratio (`lem:rep-wspr` / Lemma 5.15, §5.3): if
 `max w₀ / min w₀ ≤ m^3`, then `wSPRFixed(C, w₀, ε) ≤ 125_000_000 * NRD(C) * log_2^7(4m) / ε^2`. -/
 theorem wsprCodeFixed_le_of_bounded_ratio {ι : Type*} [Fintype ι] (C : Finset (ι → Bool))
     {w₀ : ι → ℝ} {w_min : ℝ} (hwmin_pos : 0 < w_min) (hw_lo : ∀ i, w_min ≤ w₀ i)

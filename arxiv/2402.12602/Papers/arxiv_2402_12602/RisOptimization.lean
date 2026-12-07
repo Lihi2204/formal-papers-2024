@@ -18,7 +18,7 @@ public import TauCeti.Analysis.Matrix.L2OpNorm
 /-!
 # SISO Optimization and Circuit Complexity of D-RIS and BD-RIS SIMs
 
-This module formalizes Section V and Section VI of Nerini and Clerckx (`arXiv:2402.12602v1`),
+This module formalizes Section V and Section VI of Nerini and Clerckx (`arXiv:2402.12602v2`),
 analyzing SISO channel gain optimization, upper bounds, exact achievability, circuit
 complexity, and Rayleigh-Sommerfeld diffraction channel entries for stacked intelligent
 metasurfaces (SIMs) implemented with diagonal RIS (D-RIS) and beyond diagonal RIS (BD-RIS).

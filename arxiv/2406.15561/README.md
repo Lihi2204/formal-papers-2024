@@ -1,13 +1,15 @@
-# Current Fluctuations of a Self-Interacting Diffusion on a Ring (`arXiv:2406.15561v1`)
+# Current Fluctuations of a Self-Interacting Diffusion on a Ring (`arXiv:2406.15561v4`)
 
-Lean 4 formalization of Francesco Coghi, *Current fluctuations of a self-interacting diffusion on a ring*, `arXiv:2406.15561v1` (*J. Phys. A: Math. Theor.* 58 015002, 2025; `SIDRing_JPAResub.tex`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms and zero `sorry`s.
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Francesco Coghi, *Current fluctuations of a self-interacting diffusion on a ring*, `arXiv:2406.15561v4` (*J. Phys. A: Math. Theor.* 58 015002, 2025; `SIDRing_JPAResub.tex`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms and zero `sorry`s.
 
 ## Source & Attribution
 
 - **Title**: *Current fluctuations of a self-interacting diffusion on a ring*
 - **Author(s)**: Francesco Coghi
 - **Copyright**: Copyright © 2024 Francesco Coghi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2406.15561 (`arXiv:2406.15561v1`); DOI: https://doi.org/10.1088/1751-8121/ad9788; J. Phys. A: Math. Theor. 58 015002 (2025)
+- **Source**: https://arxiv.org/abs/2406.15561 (`arXiv:2406.15561v4`); DOI: https://doi.org/10.1088/1751-8121/ad9788; J. Phys. A: Math. Theor. 58 015002 (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -58,7 +60,7 @@ All declarations in `Papers/arxiv_2406_15561/` live inside `namespace Papers.arx
 
 ## Formalization Notes
 
-The items below record minor typographical sign, numerical-factor, boundary, and integration-limit discrepancies observed during formalization of Francesco Coghi, *Current fluctuations of a self-interacting diffusion on a ring*, `arXiv:2406.15561v1` (`SIDRing_JPAResub.tex`). Every item is locally repairable: all standing and local hypotheses admit non-vacuous counterexamples proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), and all downstream theorems are proved in full against the repaired definitions and statements.
+The items below record minor typographical sign, numerical-factor, boundary, and integration-limit discrepancies observed during formalization of Francesco Coghi, *Current fluctuations of a self-interacting diffusion on a ring*, `arXiv:2406.15561v4` (`SIDRing_JPAResub.tex`). Every item is locally repairable: all standing and local hypotheses admit non-vacuous counterexamples proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), and all downstream theorems are proved in full against the repaired definitions and statements.
 
 ---
 
@@ -88,103 +90,103 @@ The items below record minor typographical sign, numerical-factor, boundary, and
 
 ### Detailed Notes
 
-### 1. Stationary probability current sign (Eq. (13), `SIDRing_JPAResub.tex:215`, `arXiv:2406.15561v1`)
+### 1. Stationary probability current sign (Eq. (13), `SIDRing_JPAResub.tex:215`, `arXiv:2406.15561v4`)
 - **Literal source**: $J_{\rho_{\mathrm{inv}}} = \frac{c(\alpha_1^2 + \alpha_2^2)\sin\phi}{\pi}$.
 - **Discrepancy**: Integrating $J_\rho = F_\rho(\theta)\rho(\theta) - \frac{D}{2}\rho'(\theta)$ over $[0,2\pi)$ for a $2\pi$-periodic $C^1$ density eliminates the derivative term and yields $-\frac{c(\alpha_1^2 + \alpha_2^2)\sin\phi}{\pi}$ (since $F_\rho(\theta) = -2c\int_0^{2\pi}\sin(\theta' - \theta + \phi)\rho(\theta')\,d\theta'$). Because the paper immediately sets $J_{\rho_{\mathrm{inv}}} = 0$ at `:224`, the resulting classification ($\sin\phi = 0$ or $\alpha_1 = \alpha_2 = 0$) is unchanged.
 - **Disproof**: `Papers.arxiv_2406_15561.erratum_statFokkerPlanckCurrent_sign` (witness: `c = 1`, `D = 1`, `φ = π/2`, `ρ(θ) = (2 + cos θ) / (4π)`).
 - **Repair**: `Papers.arxiv_2406_15561.integral_ringFPCurrent_eq`.
 
-### 2. Logarithmic-derivative sign at zero current (Eq. (16), `SIDRing_JPAResub.tex:229`, `arXiv:2406.15561v1`)
+### 2. Logarithmic-derivative sign at zero current (Eq. (16), `SIDRing_JPAResub.tex:229`, `arXiv:2406.15561v4`)
 - **Literal source**: $\frac{D}{2}\frac{d\ln\rho_{\mathrm{inv}}(\theta)}{d\theta} = -F_{\rho_{\mathrm{inv}}}(\theta)$.
 - **Discrepancy**: Setting $J_{\rho_{\mathrm{inv}}} = F_{\rho_{\mathrm{inv}}}\rho_{\mathrm{inv}} - \frac{D}{2}\rho_{\mathrm{inv}}' = 0$ gives $\frac{D}{2}(\ln\rho_{\mathrm{inv}})' = +F_{\rho_{\mathrm{inv}}}(\theta)$.
 - **Disproof**: `Papers.arxiv_2406_15561.erratum_logDeriv_sign` (witness: self-consistent localized Gibbs density `gibbsDensity 1 1 π r 0` at `θ = π/2`).
 - **Repair**: `Papers.arxiv_2406_15561.logDeriv_eq_drift_of_current_zero`.
 
-### 3. Integral exponent sign in Gibbs density and non-autonomous flow (Eqs. (17), (19), `SIDRing_JPAResub.tex:235, 252`, `arXiv:2406.15561v1`)
+### 3. Integral exponent sign in Gibbs density and non-autonomous flow (Eqs. (17), (19), `SIDRing_JPAResub.tex:235, 252`, `arXiv:2406.15561v4`)
 - **Literal source**: $\rho_{\mathrm{inv}}(\theta) = \mathcal{Z}^{-1} e^{-\frac{2}{D}\int_0^\theta F_{\rho_{\mathrm{inv}}}(\theta')\,d\theta'}$.
 - **Discrepancy**: Propagating Item 2 flips the sign in the exponential integral; integrating $\frac{D}{2}(\ln\rho_{\mathrm{inv}})' = +F_{\rho_{\mathrm{inv}}}$ yields $\mathcal{Z}^{-1} e^{+\frac{2}{D}\int_0^\theta F_{\rho_{\mathrm{inv}}}(\theta')\,d\theta'}$.
 - **Disproof**: `Papers.arxiv_2406_15561.erratum_integralExponent_sign` (comparing `ρ(π)/ρ(0)` for `gibbsDensity 1 1 π r 0`).
 - **Repair**: `Papers.arxiv_2406_15561.gibbsDensity_eq_exp_pos_integral`, `Papers.arxiv_2406_15561.nonautonomous_equilibrium_iff`.
 
-### 4. Sine-moment sign inside Gibbs exponent (Eqs. (17)–(18), `SIDRing_JPAResub.tex:236, 245`, `arXiv:2406.15561v1`)
+### 4. Sine-moment sign inside Gibbs exponent (Eqs. (17)–(18), `SIDRing_JPAResub.tex:236, 245`, `arXiv:2406.15561v4`)
 - **Literal source**: $\rho_{\mathrm{inv}}(\theta) = \mathcal{Z}^{-1} e^{-\frac{4c}{D}(\cos(\theta-\phi)\alpha_1 - \sin(\theta-\phi)\alpha_2)}$ (`paperGibbsDensity`).
 - **Discrepancy**: Because $F_{\rho_{\mathrm{inv}}}(\theta) = 2c(\sin(\theta-\phi)\alpha_1 - \cos(\theta-\phi)\alpha_2)$, integrating $+\frac{2}{D}F_{\rho_{\mathrm{inv}}}$ gives $-\frac{4c}{D}(\cos(\theta-\phi)\alpha_1 + \sin(\theta-\phi)\alpha_2)$ (`gibbsDensity`, matching the $\phi=\pi$ form later written in `:592` and `:613`). Whenever $\alpha_2 \neq 0$, `paperGibbsDensity` is neither stationary nor self-consistent.
 - **Disproofs**: `Papers.arxiv_2406_15561.erratum_paperGibbsDensity_not_stationary` and `Papers.arxiv_2406_15561.paperGibbsDensity_not_selfConsistent_pi` (witness: `gibbsDensity 1 1 π 0 r` with `0 < r`).
 - **Repair**: `Papers.arxiv_2406_15561.gibbsDensity`, `Papers.arxiv_2406_15561.gibbsDensity_solves_fokkerPlanck`, `Papers.arxiv_2406_15561.stationary_classification`.
 
-### 5. Linear-stability boundary inequality and Fourier notation (Appendix B, `SIDRing_JPAResub.tex:1019` vs. Eq. (20) `:263`, `arXiv:2406.15561v1`)
+### 5. Linear-stability boundary inequality and Fourier notation (Appendix B, `SIDRing_JPAResub.tex:1019` vs. Eq. (20) `:263`, `arXiv:2406.15561v4`)
 - **Literal source**: $\operatorname{Re}(\lambda) < 0 \iff \frac{c}{D}\cos\phi \ge -\frac{1}{2}$ (`:1019`).
 - **Discrepancy**: $\operatorname{Re}(-c e^{-i\phi} - D/2) = -c\cos\phi - D/2$, so strict `< 0` corresponds to `(c/D) cos φ > -1/2` while non-strict `≤ 0` corresponds to `(c/D) cos φ ≥ -1/2` (`:263`). At `c/D = 1/2, φ = π`, `Re(λ) = 0`. In addition, footnote `:998` prints `a_k = a_{-k}` instead of complex conjugation `a_{-k} = \overline{a_k}` for real `\eta^\perp`, and `:1001, 1014` write `\sum_{k \ge 2}` rather than summing over all `|k| ≥ 2`.
 - **Disproof**: `Papers.arxiv_2406_15561.linearStability_boundary_counterexample` (witness: `c = 1/2`, `D = 1`, `φ = π`).
 - **Repairs**: `Papers.arxiv_2406_15561.linearStability_strict_iff`, `Papers.arxiv_2406_15561.linearStability_nonstrict_iff`, `Papers.arxiv_2406_15561.linearStability_phi_pi_iff`; higher-mode theorems `linearizedFPOp_fourierSeries`, `linearizedFP_fourierSeries_solves_pde`, and `linearizedFP_higherModes_decay` sum over `ℤ` avoiding modes `0, ±1`.
 
-### 6. Localization extremum equation (Eq. (21), `SIDRing_JPAResub.tex:289`, `arXiv:2406.15561v1`)
+### 6. Localization extremum equation (Eq. (21), `SIDRing_JPAResub.tex:289`, `arXiv:2406.15561v4`)
 - **Literal source**: $\alpha_1 \tan(\theta_{\max} - \phi) = -\alpha_2$.
 - **Discrepancy**: Propagating Item 4 flips the sign of `\alpha_2`; differentiating `gibbsDensity` gives `\alpha_1 \tan(\theta - \phi) = \alpha_2`.
 - **Disproof**: `Papers.arxiv_2406_15561.erratum_localization_tan_sign`.
 - **Repair**: `Papers.arxiv_2406_15561.gibbsDensity_deriv_eq_zero_tan_iff`, `Papers.arxiv_2406_15561.gibbsDensity_max_at_angle`.
 
-### 7. Polar reduction angle (Eqs. (22)–(23), `SIDRing_JPAResub.tex:294, 296`, `arXiv:2406.15561v1`)
+### 7. Polar reduction angle (Eqs. (22)–(23), `SIDRing_JPAResub.tex:294, 296`, `arXiv:2406.15561v4`)
 - **Literal source**: Exponent `\cos(\psi - \phi + \theta)` inside polar integrals.
 - **Discrepancy**: Propagating Item 4 reverses `\psi` to `-\psi`, yielding `\alpha_2 = -r \sin \psi` whenever `r \sin \psi ≠ 0`. With `gibbsDensity`, the cosine identity gives `\cos(\theta - \phi - \psi)` and consistent `\alpha_1 = r \cos \psi, \alpha_2 = r \sin \psi` for all `\psi`.
 - **Disproof**: `Papers.arxiv_2406_15561.erratum_polar_sin_sign`.
 - **Repairs**: `Papers.arxiv_2406_15561.alpha1_gibbsDensity_polar`, `Papers.arxiv_2406_15561.alpha2_gibbsDensity_polar`, `Papers.arxiv_2406_15561.polar_selfConsistency_iff`.
 
-### 8. Onsager–Machlup divergence prefactor (Eq. (50), `SIDRing_JPAResub.tex:515`, `arXiv:2406.15561v1`)
+### 8. Onsager–Machlup divergence prefactor (Eq. (50), `SIDRing_JPAResub.tex:515`, `arXiv:2406.15561v4`)
 - **Literal source**: $\frac{1}{2}\big[(\dot{X}_s - F)^\top D^{-1}(\dot{X}_s - F) + \frac{1}{2}\nabla \cdot F\big]$.
 - **Discrepancy**: Distributing the outer `1/2` gives `(1/4) \nabla \cdot F` instead of the Itô Onsager–Machlup divergence coefficient `1/2` (which `:520` itself uses on the very next line).
 - **Disproof**: `Papers.arxiv_2406_15561.erratum_omAction_div_coeff` (witness: `T = 1`, `D = 1`, `F(x) = \sin x_0`, `\varphi = 0`).
 - **Repair**: `Papers.arxiv_2406_15561.omActionC1_eq_integral`.
 
-### 9. Radon–Nikodym drift-energy sign (Eq. (51), `SIDRing_JPAResub.tex:520`, `arXiv:2406.15561v1`)
+### 9. Radon–Nikodym drift-energy sign (Eq. (51), `SIDRing_JPAResub.tex:520`, `arXiv:2406.15561v4`)
 - **Literal source**: $-\frac{t}{2}\int \rho_t [\nabla \cdot (F_{\rho_t} - \tilde{F}_\rho) - (F_{\rho_t} - \tilde{F}_\rho)\cdot D^{-1}(F_{\rho_t} + \tilde{F}_\rho)]\,dx$.
 - **Discrepancy**: Expanding $-\frac{1}{2} F^\top D^{-1} F + \frac{1}{2} \tilde{F}^\top D^{-1} \tilde{F}$ gives $-\frac{1}{2}(F - \tilde{F})^\top D^{-1}(F + \tilde{F})$, so the sign inside `[...]` is `+ (F - \tilde{F})\cdot D^{-1}(F + \tilde{F})`.
 - **Disproof**: `Papers.arxiv_2406_15561.erratum_radonNikodym_sign_520` (witness: `D = 1`, `F = 1`, `\tilde{F} = 0`, `\rho = (2\pi)^{-1}`, `v = 0`).
 - **Repairs**: `Papers.arxiv_2406_15561.radonNikodym_algebraic_step_520`, `Papers.arxiv_2406_15561.radonNikodym_current_step_520`.
 
-### 10. Current-rewritten Radon–Nikodym sign (Eq. (52), `SIDRing_JPAResub.tex:528`, `arXiv:2406.15561v1`)
+### 10. Current-rewritten Radon–Nikodym sign (Eq. (52), `SIDRing_JPAResub.tex:528`, `arXiv:2406.15561v4`)
 - **Literal source**: Writes $-\big(\frac{j - J}{\rho}\big)\cdot D^{-1}\big(\frac{j - J}{\rho} - 2\tilde{F}_\rho\big)$ inside `[...]`.
 - **Discrepancy**: Propagating Item 9 reverses the sign of the quadratic drift-current cross term; with the `+` sign inside `[...]`, the terms collapse pointwise to `- level25Integrand` modulo a divergence boundary term.
 - **Disproof**: `Papers.arxiv_2406_15561.erratum_radonNikodym_sign_528` (witness: `D = 1`, `F = 1`, `\tilde{F} = 0`, `\rho = (2\pi)^{-1}`, `j = 0`).
 - **Repairs**: `Papers.arxiv_2406_15561.radonNikodym_current_step_528`, `Papers.arxiv_2406_15561.radonNikodym_pointwise_collapse`, `Papers.arxiv_2406_15561.radonNikodym_periodic_ibp_1d`.
 
-### 11. Omitted `2c` factor in asymptotic drift display (`SIDRing_JPAResub.tex:615`, `arXiv:2406.15561v1`)
+### 11. Omitted `2c` factor in asymptotic drift display (`SIDRing_JPAResub.tex:615`, `arXiv:2406.15561v4`)
 - **Literal source**: $F_{\rho_{\mathrm{inv}}}(\theta) = -\alpha_1 \sin\theta + \alpha_2 \cos\theta$.
 - **Discrepancy**: Omits the prefactor `2c` from Eq. (11) (`:203`) and its derivative `F'_{\rho_{\mathrm{inv}}}` on the next line (`:616`).
 - **Disproof**: `Papers.arxiv_2406_15561.erratum_asymptDrift_missing_two_c` (witness: `c = 1`, `D = 1`, `gibbsDensity 1 1 π r 0` at `θ = π/2`).
 - **Repair**: `Papers.arxiv_2406_15561.effectiveDrift_gibbs_pi`.
 
-### 12. Omitted factor of `2` in linearized Euler–Lagrange equation (Eq. (61), `SIDRing_JPAResub.tex:607`, `arXiv:2406.15561v1`)
+### 12. Omitted factor of `2` in linearized Euler–Lagrange equation (Eq. (61), `SIDRing_JPAResub.tex:607`, `arXiv:2406.15561v4`)
 - **Literal source**: $\frac{2\rho_{\mathrm{inv}}\tilde{\rho} F_{\rho_{\mathrm{inv}}}^2 + \rho_{\mathrm{inv}}^2 F_{\rho_{\mathrm{inv}}} F_{\tilde{\rho}}}{D^2}$.
 - **Discrepancy**: Expanding $(F_{\rho_0} + \omega F_{\rho_1})^2$ yields `2 F_{\rho_0} F_{\rho_1}` at first order in `\omega`, requiring a factor `2` in front of `\rho_{\mathrm{inv}}^2 F_{\rho_{\mathrm{inv}}} F_{\tilde{\rho}} / D^2`.
 - **Disproof**: `Papers.arxiv_2406_15561.erratum_firstOrderEL_factor_two` (witness: `c = 1`, `D = 1`, `k = 0`, `ρ₀ = gibbsDensity 1 1 π r 0`, Goldstone mode `ρ₁ = ρ₀'` at `θ = π/4`).
 - **Repair**: `Papers.arxiv_2406_15561.hasDerivAt_eulerLagrangeResidual_zero`.
 
-### 13. Factor `2c/D` vs. `4c/D` in perturbation source `g(\theta)` (Eq. (78), `SIDRing_JPAResub.tex:651`, `arXiv:2406.15561v1`)
+### 13. Factor `2c/D` vs. `4c/D` in perturbation source `g(\theta)` (Eq. (78), `SIDRing_JPAResub.tex:651`, `arXiv:2406.15561v4`)
 - **Literal source**: Writes `\frac{2c}{D}(\alpha_2\cos\theta - \alpha_1\sin\theta)(\bar{\alpha}_2\cos\theta - \bar{\alpha}_1\sin\theta)` in the first bracket of `g(\theta)` (`pertG`).
 - **Discrepancy**: Propagating Item 12 leaves `\frac{2c}{D}` instead of `\frac{4c}{D}` (`pertGExact`). With `pertGExact`, the perturbation ODE factors through the first-order action residual and vanishes identically on the rotational Goldstone mode `\rho_1 = \rho_0'`, whereas `pertG` does not. For the uniform state (`\alpha_1 = \alpha_2 = 0`), the difference vanishes identically so `\tilde{\rho} = 0` in `:711` is unaffected.
 - **Disproof**: `Papers.arxiv_2406_15561.erratum_pertG_factor_two` (witness: Goldstone mode `ρ₁ = ρ₀'` at `θ = π/4`).
 - **Repairs**: `Papers.arxiv_2406_15561.pertGExact`, `Papers.arxiv_2406_15561.pertEqExact_eq_neg_two_mul_actionResidual1`, `Papers.arxiv_2406_15561.goldstone_solves_pertEqExact`.
 
-### 14. Fixed `0..2π` limits in variation-of-parameters particular solution (Eq. (82), `SIDRing_JPAResub.tex:677`, `arXiv:2406.15561v1`)
+### 14. Fixed `0..2π` limits in variation-of-parameters particular solution (Eq. (82), `SIDRing_JPAResub.tex:677`, `arXiv:2406.15561v4`)
 - **Literal source**: $\tilde{\rho}^{\mathrm{P}}(\theta) = y_1(\theta)\int_0^{2\pi} g(\theta)\,d\theta - y_0(\theta)\int_0^{2\pi} \frac{y_1(\theta) g(\theta)}{y_0(\theta)}\,d\theta$.
 - **Discrepancy**: Fixed `0..2π` limits make both integrals constants in `\theta`, giving a linear combination of the homogeneous basis `{y₀, y₁}` rather than a particular solution of the forced ODE (subsequently written with variable limits `0..θ` in `:686`).
 - **Disproof**: `Papers.arxiv_2406_15561.erratum_particularRho1_limits` (witness: `c = 1`, `D = 1`, `g = sin`, `θ = π/2`).
 - **Repairs**: `Papers.arxiv_2406_15561.pertSolution`, `Papers.arxiv_2406_15561.pertSolution_solves_ode`, `Papers.arxiv_2406_15561.pertSolution_solves_pertOp`.
 
-### 15. Spurious `\exp(-4c \alpha_1 / D)` factor in `c_1` (Eq. (84), `SIDRing_JPAResub.tex:692`, `arXiv:2406.15561v1`)
+### 15. Spurious `\exp(-4c \alpha_1 / D)` factor in `c_1` (Eq. (84), `SIDRing_JPAResub.tex:692`, `arXiv:2406.15561v4`)
 - **Literal source**: $c_1 = \mathcal{Z} e^{-\frac{4c}{D}\alpha_1}\Big(\frac{\bar{G}(2\pi) - \bar{G}(0)}{\int_0^{2\pi} \rho_{\mathrm{inv}}^{-1}(\theta)\,d\theta}\Big) - G(2\pi)$.
 - **Discrepancy**: Directly imposing `\tilde{\rho}(2\pi) = \tilde{\rho}(0)` in Eq. (83) (`:686`) divides out `\rho_{\mathrm{inv}}(2\pi) = \rho_{\mathrm{inv}}(0)`, producing `c1Exact` without `\exp(-4c \alpha_1 / D)` (already absorbed into `\tilde{c}_0`). In the uniform case `\alpha_1 = 0`, the factor equals `1`, leaving `pertSolution_uniform` unchanged.
 - **Disproof**: `Papers.arxiv_2406_15561.erratum_c1Constant_factor` (witness: `gibbsDensity 1 1 π r 0` with `0 < r`, `g = sin`).
 - **Repairs**: `Papers.arxiv_2406_15561.c1Exact`, `Papers.arxiv_2406_15561.pertSolution_periodic_bc_iff`.
 
-### 16. Factor of `2` in mean-field XY spin gradient (Eq. (118), `SIDRing_JPAResub.tex:1038`, `arXiv:2406.15561v1`)
+### 16. Factor of `2` in mean-field XY spin gradient (Eq. (118), `SIDRing_JPAResub.tex:1038`, `arXiv:2406.15561v4`)
 - **Literal source**: $-\frac{\partial H_N}{\partial \theta_t^{i,N}} = \frac{2c}{N}\sum_{j\in V} \frac{d}{d\theta_t^{i,N}}\cos(\theta_t^{j,N} - \theta_t^{i,N})$ for $H_N = -\frac{B}{N}\sum_{i,j\in \mathcal{G}} \cos(\theta^{j,N} - \theta^{i,N} + \phi)$ with `B = -2c, φ = π`.
 - **Discrepancy**: Because the Hamiltonian sums over all ordered pairs `(i, j)`, spin `i` enters both `(i, j)` and `(j, i)`, contributing twice (`4c / N` rather than `2c / N`) to `-\partial H_N / \partial \theta^i`. (Note that the `2c` drift in Dean's equation `:1055` aligns with normalizing the symmetric double sum by `B = -c` or halving unordered pairs; `deanMeanField_eq_ringFPOperator` bridges Dean's `2c` drift directly to `ringFPOperator`.)
 - **Disproof**: `Papers.arxiv_2406_15561.erratum_xyGradient_factor_two` (witness: `N = 2`, `c = 1`, `θ = ![0, π/2]`, `i = 0`).
 - **Repairs**: `Papers.arxiv_2406_15561.hasDerivAt_xyHamiltonian`, `Papers.arxiv_2406_15561.neg_deriv_xyHamiltonian_eq`.
 
-### 17. Lagrange-multiplier normalization integrand (Eq. (57), `SIDRing_JPAResub.tex:574–576`, `arXiv:2406.15561v1`)
+### 17. Lagrange-multiplier normalization integrand (Eq. (57), `SIDRing_JPAResub.tex:574–576`, `arXiv:2406.15561v4`)
 - **Literal source**: $\mathcal{L}[\rho,\rho'] = \frac{D}{2} \int_0^{2\pi} \left[ \rho \left( \frac{\rho'}{2\rho} - \frac{F_\rho}{D} \right)^2 + \rho^{-1} \frac{\omega^2}{4\pi^2 D^2} + k(\rho - 1) \right] d\theta$ with $\frac{\partial \mathcal{L}}{\partial k} = \int_0^{2\pi} \rho\,d\theta - 1$.
 - **Discrepancy**: Placing $k(\rho(\theta) - 1)$ inside the $[0, 2\pi]$ integral yields $\frac{\partial \mathcal{L}}{\partial k} = \frac{D}{2}\left(\int_0^{2\pi} \rho(\theta)\,d\theta - 2\pi\right)$ rather than enforcing unit mass $\int_0^{2\pi} \rho(\theta)\,d\theta = 1$. Replacing the integrand term by $k\left(\rho(\theta) - (2\pi)^{-1}\right)$ (`lagrangian25Repaired`) restores $\frac{\partial \mathcal{L}_{\mathrm{rep}}}{\partial k} = \frac{D}{2}\left(\int_0^{2\pi} \rho(\theta)\,d\theta - 1\right)$ while leaving all $\rho$-variations unchanged.
 - **Disproof**: `Papers.arxiv_2406_15561.erratum_lagrangian25_k_constraint` (witness: `c = 1`, `D = 2`, `φ = π`, `ω = 0`, `k = 0`, uniform density `ρ(θ) = (2π)⁻¹`).

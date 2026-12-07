@@ -76,9 +76,9 @@ three-dimensional circular helices in `EuclideanSpace ℝ (Fin 3)` under standar
 ## Source correspondence
 
 * `paperesdistd.tex` (arXiv:2409.19380v1):
-  - Section 1, lines 98–116 (`\ref{F:curves0}`): two views of identical-shape 3D circular helices
+  - Section 1, lines 98–116 (Figure 1): two views of identical-shape 3D circular helices
     with positive `z`-axis and positive `x`-axis of rotation and zero elastic shape distance.
-  - Section 6, lines 1514–1620 (`\ref{F:curves}`, `\ref{F:gammas}`, `\ref{F:f123best}`):
+  - Section 6, lines 1514–1620 (Figures 3, 4, and 5):
     parametrization of radius-`1` circular helices (`T > 0`), open-curve property, unit-length
     rescaling, cyclic optimal rotation matrix `((0, 0, 1), (1, 0, 0), (0, 1, 0))`, zero distance
     for `(6π, 6π)` (including `451`-point common partitions), and strictly positive distances for
@@ -589,7 +589,8 @@ theorem discrMismatchEnergy₂_unitHelix_same_eq_zero {N : ℕ} (P : UnitPartiti
     discrMismatchEnergy₂ P (srvf (unitHelixZ T))
       (cubicSplineInterp P (fun l ↦ srvf (unitHelixX T) (P.pts l)))
       0 helixCyclicRot P.pts = 0 := by
-  simp [discrMismatchEnergy₂_def]
+  rw [discrMismatchEnergy₂_def P]
+  simp
 
 /-- On any partition `P : UnitPartition N` and valid grid set `R` containing the diagonal
 (`1 ≤ ω`), the dynamic-programming optimizer `optDiffeom` recovers the identity partition nodes

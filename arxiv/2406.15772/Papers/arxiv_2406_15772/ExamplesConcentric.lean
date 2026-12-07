@@ -17,7 +17,7 @@ public import Papers.arxiv_2406_15772.ExamplesEuclidean
 
 This module formalizes the planar ambient-non-closedness, subspace-radius, diameter-versus-radius,
 and concentricity examples from Sections 3 and 6 of Badra and Singh, *Center and radius of a
-subset of metric space* (`arXiv:2406.15772v1`), proved under standard Lean axioms.
+subset of metric space* (`arXiv:2406.15772v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -37,9 +37,9 @@ subset of metric space* (`arXiv:2406.15772v1`), proved under standard Lean axiom
 
 ## Source correspondence
 
-- `arXiv:2406.15772v1`, Section 3 (line 263 ambient non-closedness of center and line 305 subspace
+- `arXiv:2406.15772v2`, Section 3 (line 263 ambient non-closedness of center and line 305 subspace
   radius comparison).
-- `arXiv:2406.15772v1`, Section 6 (line 935 diameter vs. radius example, `\label{3.21}` concentric
+- `arXiv:2406.15772v2`, Section 6 (line 935 diameter vs. radius example, `\label{3.21}` concentric
   circle and punctured disc, and line 961 incomparable concentric subsets of equal radius).
 
 ## Formalization Notes

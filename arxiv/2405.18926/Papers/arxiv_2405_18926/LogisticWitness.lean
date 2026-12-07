@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Slavomír Hanzely, Farshed Abdukhakimov,
    Martin Takáč, "Newton Method Revisited: Global Convergence Rates up to $\mathcal
    {O}\left(k^{-3} \right)$ for Stepsize Schedules and Linesearch Procedures", arXiv:2405.18926
-   (v1), https://arxiv.org/abs/2405.18926. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2405.18926. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -25,7 +25,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 # Joint Non-Vacuity on Regularized Binary Logistic Regression
 
 End-to-end instantiation of all main convergence theorems from
-`UN.tex` (`arXiv:2405.18926v1`) on the concrete non-quadratic 2D
+`UN.tex` (`arXiv:2405.18926v2`) on the concrete non-quadratic 2D
 $\ell_2$-regularized binary logistic regression objective `sampleLogisticObj` (`μ = 10⁻³`,
 initialized at `x₀ = 10 • allOnes 2`, lines 720–726):
 
@@ -47,7 +47,7 @@ initialized at `x₀ = 10 • allOnes 2`, lines 720–726):
 
 ## Source correspondence
 
-- `UN.tex` (`arXiv:2405.18926v1`):
+- `UN.tex` (`arXiv:2405.18926v2`):
   - Section 7 (`\label{eq:logistic}`, lines 720–726) jointly instantiating Theorems 3–8 and 10,
     Corollaries 1–2, and Definitions 2–3.
 

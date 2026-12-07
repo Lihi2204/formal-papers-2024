@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gleb Smirnov,
-   "Detecting adversarial attacks on random samples", arXiv:2408.06166 (v1),
+   "Detecting adversarial attacks on random samples", arXiv:2408.06166 (v2),
    https://arxiv.org/abs/2408.06166. Original paper copyright (c) 2024 Gleb Smirnov,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -17,7 +17,7 @@ import TauCeti.Probability.Distributions.Gaussian.Moments
 # Non-Adaptive Hypercube Perturbations and Chebyshev Concentration Comparison
 
 This module formalizes the non-adaptive signal-in-Gaussian-noise comparison in Section 1 of Gleb
-Smirnov, *Detecting adversarial attacks on random samples* (`arXiv:2408.06166v1`).
+Smirnov, *Detecting adversarial attacks on random samples* (`arXiv:2408.06166v2`).
 
 When the adversary must choose a hypercube perturbation `θ ∈ {-a, a}^n` before observing the
 standard Gaussian sample `X = (X₁, …, Xₙ)`, the coordinates `(Xᵢ + θᵢ)²` are independent and
@@ -45,7 +45,7 @@ for data-dependent adaptive adversaries).
 
 ## Source correspondence
 
-Corresponds to Section 1 (`\label{intro}`, lines 315–334) of `arXiv:2408.06166v1`.
+Corresponds to Section 1 (`\label{intro}`, lines 315–334) of `arXiv:2408.06166v2`.
 -/
 
 @[expose] public section

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Florian J. Hindenlang, Gabriel G. Plunk,
    Omar Maj, "Computing MHD equilibria of stellarators with a flexible coordinate frame",
-   arXiv:2410.17595 (v1), https://arxiv.org/abs/2410.17595v1. Original paper copyright (c) 2024
+   arXiv:2410.17595 (v3), https://arxiv.org/abs/2410.17595v3. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,7 +26,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 # Frame Constructions for Flexible Coordinate Frames ($G$-Frames)
 
 Formalization of Sections 3.2, 3.3, 4.1, and 4.2 of Hindenlang, Plunk, and Maj
-(`arXiv:2410.17595v1`): rigid in-plane frame rotation and Jacobian invariants
+(`arXiv:2410.17595v3`): rigid in-plane frame rotation and Jacobian invariants
 (`rotatedFrameMatrix`, `rotatedFrameN`, `rotatedFrameB`, `rotatedGFrame`,
 `rotatedFrenet_jacobian_coeffs_sq_sum`), signed Frenet untwisting for `N2-12` (`n212Gamma`,
 `rotatedFrame_n212_limits_match_of_flip`), discrete midpoint grid exclusion criteria

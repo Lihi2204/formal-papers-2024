@@ -54,7 +54,7 @@ hyperexpansivity forms to $\Delta_T$.
     `IsCompletelyHyperexpansive.isKHyperexpansive`, `IsTwoIsometry.isTwoHyperexpansive`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -68,7 +68,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 
 /-- A bounded linear operator `T` on a complex Hilbert space is *cyclic* if there exists `f : H`
 whose orbit `{T^n f : n ≥ 0}` spans a dense subspace of `H`. -/
-def IsCyclicOperator (T : H →L[ℂ] H) : Prop :=
+@[expose] def IsCyclicOperator (T : H →L[ℂ] H) : Prop :=
   ∃ f : H, (Submodule.span ℂ (Set.range fun n : ℕ ↦ (T ^ n) f)).topologicalClosure = ⊤
 
 /-- Definitional unfolding of `IsCyclicOperator`. -/
@@ -79,7 +79,7 @@ theorem isCyclicOperator_def (T : H →L[ℂ] H) :
 
 /-- A bounded linear operator `T` on a complex Hilbert space is *analytic* if
 `⋂_{n ≥ 0} T^n H = {0}`. -/
-def IsAnalyticOperator (T : H →L[ℂ] H) : Prop :=
+@[expose] def IsAnalyticOperator (T : H →L[ℂ] H) : Prop :=
   ∀ x : H, (∀ n : ℕ, x ∈ LinearMap.range ((T ^ n).toLinearMap)) → x = 0
 
 /-- Definitional unfolding of `IsAnalyticOperator`. -/
@@ -120,7 +120,7 @@ private lemma eq_zero_of_isSelfAdjoint_of_inner_eq_zero {A : H →L[ℂ] H} (hA 
   exact Complex.ext (by simpa using h x) (by simpa using im_inner_eq_zero_of_isSelfAdjoint hA x)
 
 /-- The defect operator `Δ_T = T^* T - I` of a bounded linear operator `T` on a Hilbert space. -/
-def defectOperator (T : H →L[ℂ] H) : H →L[ℂ] H :=
+@[expose] def defectOperator (T : H →L[ℂ] H) : H →L[ℂ] H :=
   ContinuousLinearMap.adjoint T ∘L T - ContinuousLinearMap.id ℂ H
 
 /-- Definitional unfolding of `defectOperator`. -/
@@ -159,7 +159,7 @@ theorem inner_defectOperator (T : H →L[ℂ] H) (x y : H) :
     ContinuousLinearMap.id_apply, inner_sub_right, ContinuousLinearMap.adjoint_inner_right]
 
 /-- A bounded linear operator `T` is a *`2`-isometry* if `I - 2 T^* T + T^{*2} T^2 = 0`. -/
-def IsTwoIsometry (T : H →L[ℂ] H) : Prop :=
+@[expose] def IsTwoIsometry (T : H →L[ℂ] H) : Prop :=
   ContinuousLinearMap.id ℂ H - (2 : ℂ) • (ContinuousLinearMap.adjoint T ∘L T) +
     (ContinuousLinearMap.adjoint (T ^ 2) ∘L (T ^ 2)) = 0
 
@@ -197,7 +197,7 @@ theorem isTwoIsometry_iff_defectOperator (T : H →L[ℂ] H) :
     abel_nf
 
 /-- The `n`-th hyperexpansivity operator `∑_{i=0}^n (-1)^i \binom{n}{i} T^{*i} T^i`. -/
-def hyperexpansiveForm (n : ℕ) (T : H →L[ℂ] H) : H →L[ℂ] H :=
+@[expose] def hyperexpansiveForm (n : ℕ) (T : H →L[ℂ] H) : H →L[ℂ] H :=
   ∑ i ∈ Finset.range (n + 1),
     ((-1 : ℂ) ^ i * (Nat.choose n i : ℂ)) • (ContinuousLinearMap.adjoint (T ^ i) ∘L (T ^ i))
 
@@ -298,7 +298,7 @@ theorem isTwoIsometry_iff_norm_sq (T : H →L[ℂ] H) :
 
 /-- A bounded linear operator `T` is *`k`-hyperexpansive* if
 `∑_{i=0}^n (-1)^i \binom{n}{i} T^{*i} T^i ≤ 0` for all `1 ≤ n ≤ k`. -/
-def IsKHyperexpansive (k : ℕ) (T : H →L[ℂ] H) : Prop :=
+@[expose] def IsKHyperexpansive (k : ℕ) (T : H →L[ℂ] H) : Prop :=
   ∀ n : ℕ, 1 ≤ n → n ≤ k → ∀ x : H, RCLike.re ⟪x, hyperexpansiveForm n T x⟫_ℂ ≤ 0
 
 /-- Definitional unfolding of `IsKHyperexpansive`. -/
@@ -309,7 +309,7 @@ theorem isKHyperexpansive_def (k : ℕ) (T : H →L[ℂ] H) :
 
 /-- A bounded linear operator `T` is *completely hyperexpansive* if
 `∑_{i=0}^n (-1)^i \binom{n}{i} T^{*i} T^i ≤ 0` for all `n ≥ 1`. -/
-def IsCompletelyHyperexpansive (T : H →L[ℂ] H) : Prop :=
+@[expose] def IsCompletelyHyperexpansive (T : H →L[ℂ] H) : Prop :=
   ∀ n : ℕ, 1 ≤ n → ∀ x : H, RCLike.re ⟪x, hyperexpansiveForm n T x⟫_ℂ ≤ 0
 
 /-- Definitional unfolding of `IsCompletelyHyperexpansive`. -/

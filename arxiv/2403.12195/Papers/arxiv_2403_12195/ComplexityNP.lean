@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thomas Garrison, Marijn J. H. Heule,
-   Bernardo Subercaseaux, "PackIt! Gamified Rectangle Packing", arXiv:2403.12195 (v1),
-   https://arxiv.org/abs/2403.12195v1. Original paper copyright (c) 2024 the author(s), licensed
+   Bernardo Subercaseaux, "PackIt! Gamified Rectangle Packing", arXiv:2403.12195 (v2),
+   https://arxiv.org/abs/2403.12195v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# NP Membership and Polynomial-Time Reduction for Solitaire PackIt! (`arXiv:2403.12195v1`)
+# NP Membership and Polynomial-Time Reduction for Solitaire PackIt! (`arXiv:2403.12195v2`)
 
 Formalizes Section 6 (`complexity.tex:1-252`) under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`): unconditional $\mathrm{NP}$ membership

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Georgios Bakirtzis, Michail Savvas, Ruihan
    Zhao, Sandeep Chinchali, Ufuk Topcu, "Reduce, Reuse, Recycle: Categories for Compositional
-   Reinforcement Learning", arXiv:2408.13376 (v1), https://arxiv.org/abs/2408.13376, DOI:
+   Reinforcement Learning", arXiv:2408.13376 (v3), https://arxiv.org/abs/2408.13376, DOI:
    https://doi.org/10.3233/faia240797. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -19,7 +19,7 @@ public import Mathlib.Topology.MetricSpace.Contracting
 
 Formalizes action fibers $\psi^{-1}(s)$, stationary policies, finite-state discounted Bellman
 operators and value functions on `MDP` ($0 \le \gamma < 1$), greedy policies, maximizing
-actions, and full-subprocess invariance (Section 4.1 of `arXiv:2408.13376v1`), under standard
+actions, and full-subprocess invariance (Section 4.1 of `arXiv:2408.13376v3`), under standard
 Lean axioms.
 
 ## Main declarations

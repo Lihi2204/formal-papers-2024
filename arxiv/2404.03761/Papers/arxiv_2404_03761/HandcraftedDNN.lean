@@ -27,10 +27,9 @@ standard Lean axioms.
 
 ## Source correspondence
 `adcock-smooth-high-dim-arXiv.tex` (`arXiv:2404.03761v1`):
-* Section 6.5 (`\label{rem:postprocess-sparse}`): `topSupport`, `hilbertL2Norm_sub_topSupport_le`,
+* Section 6.6 (Remark 6.9): `topSupport`, `hilbertL2Norm_sub_topSupport_le`,
   `hilbertL2Norm_pruneVec_topSupport_sub_le`.
-* Sections 8.1–8.3 (`\label{f-app-dnn}`, `\label{thm:main-res-dnn}`, `\label{trainingprob1}`,
-  `\label{ss:pract-exist-steps}`, `\label{zZrelation}`): `vecTanhIdANN`, `extractOutputWeights`,
+* Sections 8.1–8.3 (Eqs. (8.1), (8.2), (8.4), Theorem 8.1): `vecTanhIdANN`, `extractOutputWeights`,
   `handcraftedFeatureDNN`, `handcraftedDNNClass`, `dnnApproxFunc`, `dnnSamplingMatrix`,
   `dnnRegularizer`, `exists_norm_equiv_dnnRegularizer`, `dnnTrainingObj`, `IsDNNGammaMinimizer`,
   `dnnTrainingObj_handcrafted_eq_weightedSqrtLassoObj`,

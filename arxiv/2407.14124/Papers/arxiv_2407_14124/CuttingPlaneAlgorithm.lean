@@ -15,6 +15,7 @@ public import Papers.arxiv_2407_14124.RadialSeparation
 public import Papers.arxiv_2407_14124.SCOPFAnalysis
 public import Papers.arxiv_2407_14124.SCOPFFormulation
 
+import PaperLib.Optimization.Benders.Basic
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -58,11 +59,11 @@ equality to the direct C-SCOPF formulation, and an end-to-end execution witness 
 
 ## Source correspondence
 
-Formalizes Contribution 1a (p. 2) and Subsection III-C (`\label{ssec:algorithm}`, p. 4) of Matias
-Vistnes, Vijay Venu Vadlamudi, and Oddbjørn Gjerde, `arXiv:2407.14124v1`.
+Formalizes Contribution 1a (p. 2) and Subsection III-C (p. 4) of Matias Vistnes, Vijay Venu
+Vadlamudi, and Oddbjørn Gjerde, `arXiv:2407.14124v1`.
 -/
 
-@[expose] public section
+public section
 
 open Matrix
 
@@ -96,7 +97,7 @@ instance : EmptyCollection (ActiveCutSet E K) := ⟨⟨∅, ∅, ∅⟩⟩
 
 /-- Complete active cut set containing all pre-contingency, short-term, and long-term branch
 thermal limits. -/
-def full [Fintype E] [Fintype K] : ActiveCutSet E K :=
+@[expose] def full [Fintype E] [Fintype K] : ActiveCutSet E K :=
   ⟨Finset.univ, Finset.univ, Finset.univ⟩
 theorem full_def [Fintype E] [Fintype K] :
     (full : ActiveCutSet E K) = ⟨Finset.univ, Finset.univ, Finset.univ⟩ := rfl
@@ -118,7 +119,7 @@ instance : PartialOrder (ActiveCutSet E K) where
 
 instance : HasSSubset (ActiveCutSet E K) := ⟨(· < ·)⟩
 
-@[simp, grind =] theorem le_iff (A₁ A₂ : ActiveCutSet E K) :
+@[grind =] theorem le_iff (A₁ A₂ : ActiveCutSet E K) :
     A₁ ≤ A₂ ↔
       A₁.baseBranches ⊆ A₂.baseBranches ∧ A₁.shortCuts ⊆ A₂.shortCuts ∧
         A₁.longCuts ⊆ A₂.longCuts := Iff.rfl
@@ -131,7 +132,7 @@ theorem le_full [Fintype E] [Fintype K] (A : ActiveCutSet E K) : A ≤ full :=
   ⟨Finset.subset_univ _, Finset.subset_univ _, Finset.subset_univ _⟩
 
 /-- Total number of active thermal-limit cuts in `A`. -/
-def card (A : ActiveCutSet E K) : ℕ :=
+@[expose] def card (A : ActiveCutSet E K) : ℕ :=
   A.baseBranches.card + A.shortCuts.card + A.longCuts.card
 theorem card_def (A : ActiveCutSet E K) :
     A.card = A.baseBranches.card + A.shortCuts.card + A.longCuts.card := rfl
@@ -205,7 +206,7 @@ variable {V E Gen Dem K : Type*}
 enforces pre-contingency power balance, generator and demand bounds, load-shedding caps,
 ramping limits, post-contingency island-zeroing on disconnected non-reference buses, and ONLY the
 branch thermal limits recorded in `A.baseBranches`, `A.shortCuts`, and `A.longCuts`. -/
-def IsMasterFeasible [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem] [DecidableEq V]
+@[expose] def IsMasterFeasible [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem] [DecidableEq V]
     [DecidableEq E] (P : CSCOPFParams V E Gen Dem K) (A : ActiveCutSet E K)
     (s : CSCOPFSchedule Gen Dem K) : Prop :=
   IsPowerBalanced P.demand s.genBase s.shedBase ∧
@@ -270,7 +271,7 @@ theorem IsMasterFeasible_def [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem]
         (∀ km ∈ A.longCuts, -P.branchLimitLong km.1 km.2 ≤ longBranchFlows P s km.1 km.2 ∧
           longBranchFlows P s km.1 km.2 ≤ P.branchLimitLong km.1 km.2)) := rfl
 
-@[simp, grind =] theorem isMasterFeasible_iff [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem]
+@[grind =] theorem isMasterFeasible_iff [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem]
     [DecidableEq V] [DecidableEq E] (P : CSCOPFParams V E Gen Dem K) (A : ActiveCutSet E K)
     (s : CSCOPFSchedule Gen Dem K) :
     IsMasterFeasible P A s ↔
@@ -370,6 +371,7 @@ theorem baseCost_and_recourse_nonneg_of_isMasterFeasible [Fintype V] [Fintype E]
   exact ⟨hb, hr, by rw [eocObjective_apply]; linarith⟩
 
 /-- Optimal objective value of the relaxed master problem for active cut set `A`. -/
+@[expose]
 noncomputable def masterOptVal [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem] [Fintype K]
     [DecidableEq V] [DecidableEq E] (P : CSCOPFParams V E Gen Dem K)
     (A : ActiveCutSet E K) : ℝ :=
@@ -629,7 +631,7 @@ variable {V E Gen Dem K : Type*}
 that separates the network from `P.grid.refBus`, corrective load shedding and generation
 redispatch enforce zero net active power injection on every disconnected non-reference bus in
 both the short-term and long-term post-contingency states. -/
-def IsSeparationHandled [Fintype Gen] [Fintype Dem] [DecidableEq V]
+@[expose] def IsSeparationHandled [Fintype Gen] [Fintype Dem] [DecidableEq V]
     (P : CSCOPFParams V E Gen Dem K) (s : CSCOPFSchedule Gen Dem K) : Prop :=
   ∀ k : K, ¬ P.grid.IsPostRefConnected (P.outageBranch k) →
     (∀ v : V, ¬ P.grid.IsPostRefReachable (P.outageBranch k) v →
@@ -646,7 +648,7 @@ theorem IsSeparationHandled_def [Fintype Gen] [Fintype Dem] [DecidableEq V]
         (∀ v : V, ¬ P.grid.IsPostRefReachable (P.outageBranch k) v →
           longNodalInjection P s k v = 0)) := rfl
 
-@[simp, grind =] theorem isSeparationHandled_iff [Fintype Gen] [Fintype Dem] [DecidableEq V]
+@[grind =] theorem isSeparationHandled_iff [Fintype Gen] [Fintype Dem] [DecidableEq V]
     (P : CSCOPFParams V E Gen Dem K) (s : CSCOPFSchedule Gen Dem K) :
     IsSeparationHandled P s ↔
       ∀ k : K, ¬ P.grid.IsPostRefConnected (P.outageBranch k) →
@@ -686,7 +688,7 @@ theorem IsSeparationHandled.longNodalInjection_eq_zero_of_not_reachable [Fintype
 /-- Contingency-screening short-term post-contingency branch flows: evaluates Method I
 (`P.grid.method1Flows`) on non-separating contingencies and radial-island Sherman–Morrison rows
 (`P.grid.islandedPTDFRow`) on separating contingencies. -/
-noncomputable def screenedShortFlows [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem]
+@[expose] noncomputable def screenedShortFlows [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem]
     [DecidableEq V] [DecidableEq E] (P : CSCOPFParams V E Gen Dem K)
     (s : CSCOPFSchedule Gen Dem K) (k : K) : E → ℝ :=
   let P_inj := shortNodalInjection P s k
@@ -756,7 +758,7 @@ theorem screenedShortFlows_eq_shortBranchFlows [Fintype V] [Fintype E] [Fintype 
 
 /-- Maximum short-term post-contingency branch thermal overload (clamped at `0` when no branch is
 overloaded) for contingency `k` evaluated via `screenedShortFlows`. -/
-noncomputable def shortTermMaxOverload [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem]
+@[expose] noncomputable def shortTermMaxOverload [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem]
     [DecidableEq V] [DecidableEq E] (P : CSCOPFParams V E Gen Dem K)
     (s : CSCOPFSchedule Gen Dem K) (k : K) : ℝ :=
   Finset.univ.fold max 0 fun m : E ↦
@@ -821,7 +823,7 @@ theorem shortTermMaxOverload_eq_zero_iff [Fintype V] [Fintype E] [Fintype Gen] [
 
 /-- Monotone contingency ranking predicate stating that `order : List K` sorts contingencies in
 non-increasing order of `shortTermMaxOverload P s` (from highest overload to lowest). -/
-def isSortedByShortOverload [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem]
+@[expose] def isSortedByShortOverload [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem]
     [DecidableEq V] [DecidableEq E] (P : CSCOPFParams V E Gen Dem K)
     (s : CSCOPFSchedule Gen Dem K) (order : List K) : Prop :=
   order.Pairwise fun k₁ k₂ ↦ shortTermMaxOverload P s k₂ ≤ shortTermMaxOverload P s k₁
@@ -913,7 +915,7 @@ variable {V E Gen Dem K : Type*}
 branch `m`: uses `P.grid.method3PTDFRow (P.outageBranch k) m` (zero-padded at `P.grid.refBus`)
 on non-separating contingencies, and `P.grid.islandedPTDFRow (P.outageBranch k) m` on separating
 contingencies. -/
-noncomputable def method3CutRow [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
+@[expose] noncomputable def method3CutRow [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
     (P : CSCOPFParams V E Gen Dem K) (k : K) (m : E) : V → ℝ :=
   @ite _ (P.grid.IsPostRefConnected (P.outageBranch k)) (Classical.propDecidable _)
     (fun v ↦ if hv : v ≠ P.grid.refBus then
@@ -975,6 +977,7 @@ theorem method3CutRow_dotProduct_eq_postBranchFlows [Fintype V] [Fintype E] [Dec
       hconn hpost hbal hcut m).2
 
 /-- Pre-contingency branch `l` violates its thermal limit under schedule `s`. -/
+@[expose]
 def isBaseBranchViolated [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem] [DecidableEq V]
     [DecidableEq E] (P : CSCOPFParams V E Gen Dem K) (s : CSCOPFSchedule Gen Dem K)
     (l : E) : Prop :=
@@ -993,7 +996,7 @@ theorem isBaseBranchViolated_def [Fintype V] [Fintype E] [Fintype Gen] [Fintype 
         baseBranchFlows P s l ≤ P.branchLimitBase l) := Iff.rfl
 
 /-- Short-term post-contingency pair `(k, m)` violates its thermal limit under schedule `s`. -/
-def isShortCutViolated [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem] [DecidableEq V]
+@[expose] def isShortCutViolated [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem] [DecidableEq V]
     [DecidableEq E] (P : CSCOPFParams V E Gen Dem K) (s : CSCOPFSchedule Gen Dem K)
     (km : K × E) : Prop :=
   ¬ (-P.branchLimitShort km.1 km.2 ≤ shortBranchFlows P s km.1 km.2 ∧
@@ -1012,7 +1015,7 @@ theorem isShortCutViolated_def [Fintype V] [Fintype E] [Fintype Gen] [Fintype De
         shortBranchFlows P s km.1 km.2 ≤ P.branchLimitShort km.1 km.2) := Iff.rfl
 
 /-- Long-term post-contingency pair `(k, m)` violates its thermal limit under schedule `s`. -/
-def isLongCutViolated [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem] [DecidableEq V]
+@[expose] def isLongCutViolated [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem] [DecidableEq V]
     [DecidableEq E] (P : CSCOPFParams V E Gen Dem K) (s : CSCOPFSchedule Gen Dem K)
     (km : K × E) : Prop :=
   ¬ (-P.branchLimitLong km.1 km.2 ≤ longBranchFlows P s km.1 km.2 ∧
@@ -1056,7 +1059,7 @@ schedule `s` to updated cut set `A'`:
 - if `s` has no violated pre- or post-contingency branch thermal limits (`IsCSCOPFFeasible P s`),
   then `A' = A` (termination);
 - otherwise (`¬ IsCSCOPFFeasible P s`), `A ⊂ A'` by inserting violated branch thermal limit(s). -/
-def IsValidCuttingPlaneStep [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem]
+@[expose] def IsValidCuttingPlaneStep [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem]
     [DecidableEq V] [DecidableEq E] (P : CSCOPFParams V E Gen Dem K)
     (A : ActiveCutSet E K) (s : CSCOPFSchedule Gen Dem K) (A' : ActiveCutSet E K) : Prop :=
   IsMasterFeasible P A s ∧
@@ -1079,7 +1082,7 @@ theorem IsValidCuttingPlaneStep_def [Fintype V] [Fintype E] [Fintype Gen] [Finty
             (∀ km ∈ A'.shortCuts, km ∉ A.shortCuts → isShortCutViolated P s km) ∧
             (∀ km ∈ A'.longCuts, km ∉ A.longCuts → isLongCutViolated P s km))) := rfl
 
-@[simp, grind =] theorem isValidCuttingPlaneStep_iff [Fintype V] [Fintype E] [Fintype Gen]
+@[grind =] theorem isValidCuttingPlaneStep_iff [Fintype V] [Fintype E] [Fintype Gen]
     [Fintype Dem] [DecidableEq V] [DecidableEq E] (P : CSCOPFParams V E Gen Dem K)
     (A : ActiveCutSet E K) (s : CSCOPFSchedule Gen Dem K) (A' : ActiveCutSet E K) :
     IsValidCuttingPlaneStep P A s A' ↔
@@ -1111,6 +1114,7 @@ theorem IsValidCuttingPlaneStep.ssubset_and_card_lt_of_not_feasible [Fintype V] 
 
 /-- Canonical batch cut-generation update inserting all violated pre-contingency, short-term,
 and long-term branch thermal cuts into `A`. -/
+@[expose]
 noncomputable def cuttingPlaneNextCutSet [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem]
     [Fintype K] [DecidableEq V] [DecidableEq E] (P : CSCOPFParams V E Gen Dem K)
     (A : ActiveCutSet E K) (s : CSCOPFSchedule Gen Dem K) : ActiveCutSet E K := by

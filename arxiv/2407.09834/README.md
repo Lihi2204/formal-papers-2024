@@ -1,5 +1,7 @@
 # Formalization of *Analysis of time-harmonic electromagnetic problems with elliptic material coefficients*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical framework and results of Patrick Ciarlet Jr. and Axel Modave (`arXiv:2407.09834`). All formalized declarations are proved in Lean with standard axioms (`propext`, `Classical.choice`, `Quot.sound`) via the umbrella module `Papers.arxiv_2407_09834`.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of the mathematical framework and results of Patrick Ciarle
 - **Title**: *Analysis of time-harmonic electromagnetic problems with elliptic material coefficients*
 - **Author(s)**: Patrick Ciarlet, Axel Modave
 - **Copyright**: Copyright © 2024 Patrick Ciarlet, Axel Modave (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2407.09834 (`arXiv:2407.09834`); arXiv math.AP (2024)
+- **Source**: https://arxiv.org/abs/2407.09834 (`arXiv:2407.09834v1`); arXiv math.AP (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

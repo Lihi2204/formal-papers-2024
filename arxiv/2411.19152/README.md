@@ -1,18 +1,20 @@
 # Universal Approximation of Continuous Functions with Minimal Quantum Circuits (`arXiv:2411.19152`)
 
-Lean 4 (`v4.36.0`) formalization of **Adrián Pérez-Salinas, Mahtab Yaghubi Rad, Alice Barthe, and Vedran Dunjko**, *"Universal approximation of continuous functions with minimal quantum circuits"* (`arXiv:2411.19152v1`, 2024 preprint; subsequently published in *Physical Review A*, 2025, DOI `10.1103/t49h-jmty`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
-All 19 compiled definitions, lemmas, theorems, and corollaries of `main.tex` (`arXiv:2411.19152v1`) are formalized inside `namespace Papers.arxiv_2411_19152` and proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with compiling counterexamples and sharp repairs for every literal frequency/domain/measure convention discrepancy noted in `## Formalization Notes`.
+Lean 4 (`v4.36.0`) formalization of **Adrián Pérez-Salinas, Mahtab Yaghubi Rad, Alice Barthe, and Vedran Dunjko**, *"Universal approximation of continuous functions with minimal quantum circuits"* (`arXiv:2411.19152v3`, 2024 preprint; subsequently published in *Physical Review A*, 2025, DOI `10.1103/t49h-jmty`).
+
+All 19 compiled definitions, lemmas, theorems, and corollaries of `main.tex` (`arXiv:2411.19152v3`) are formalized inside `namespace Papers.arxiv_2411_19152` and proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with compiling counterexamples and sharp repairs for every literal frequency/domain/measure convention discrepancy noted in `## Formalization Notes`.
 
 ## Source & Attribution
 
 - **Title**: *Universal approximation of continuous functions with minimal quantum circuits*
 - **Author(s)**: Adrián Pérez-Salinas, Mahtab Yaghubi Rad, Alice Barthe, Vedran Dunjko
 - **Copyright**: Copyright © 2024 Adrián Pérez-Salinas, Mahtab Yaghubi Rad, Alice Barthe, Vedran Dunjko (2024 arXiv preprint retained under CC BY 4.0; journal version published in *Physical Review A*, 2025).
-- **Source**: https://arxiv.org/abs/2411.19152v1 (`arXiv:2411.19152v1`, 2024 preprint); published in *Physical Review A* (2025), DOI: https://doi.org/10.1103/t49h-jmty
+- **Source**: https://arxiv.org/abs/2411.19152v3 (`arXiv:2411.19152v3`, 2024 preprint); published in *Physical Review A* (2025), DOI: https://doi.org/10.1103/t49h-jmty
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the 2024 arXiv source preprint (`arXiv:2411.19152v1`). No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the 2024 arXiv source preprint (`arXiv:2411.19152v3`). No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Architecture & Upstream Reuse
 
@@ -38,7 +40,7 @@ Canonical upstream declarations reused directly include `TauCeti.pauli` (`TauCet
 
 ## Main Results
 
-Every declaration below lives in `namespace Papers.arxiv_2411_19152`. In the compiled `main.tex` (`arXiv:2411.19152v1`), appendix environments continue the main-text counters sequentially (Theorems 3–11, Lemmas 1–2, Corollary 2, Definition 4), whereas Table 1 and the commented-out supplemental preamble refer to them with `A`-prefixed labels (Theorems A1–A9, Lemmas A1–A2, Corollary A1, Definition A1); both numberings are listed below.
+Every declaration below lives in `namespace Papers.arxiv_2411_19152`. In the compiled `main.tex` (`arXiv:2411.19152v3`), appendix environments continue the main-text counters sequentially (Theorems 3–11, Lemmas 1–2, Corollary 2, Definition 4), whereas Table 1 and the commented-out supplemental preamble refer to them with `A`-prefixed labels (Theorems A1–A9, Lemmas A1–A2, Corollary A1, Definition A1); both numberings are listed below.
 
 | Paper item (`main.tex` / Table 1) | Lean declaration(s) | Status |
 | :--- | :--- | :--- |
@@ -64,22 +66,22 @@ Every declaration below lives in `namespace Papers.arxiv_2411_19152`. In the com
 
 ## Formalization Notes
 
-Six literal statements in `arXiv:2411.19152v1` exhibit small convention or edge-case discrepancies (index range, measure sign, factor-of-2 encoding frequency, or `m = 1` periodicity). In each case we formalize both a compiling counterexample theorem to the literal statement (strictly under standard Lean axioms) and the sharp mathematical repair(s) used by the paper's proofs:
+Six literal statements in `arXiv:2411.19152v3` exhibit small convention or edge-case discrepancies (index range, measure sign, factor-of-2 encoding frequency, or `m = 1` periodicity). In each case we formalize both a compiling counterexample theorem to the literal statement (strictly under standard Lean axioms) and the sharp mathematical repair(s) used by the paper's proofs:
 
-1. **Fourier index range in Theorem 3 / Theorem A1 (`th.fourier`, `main.tex:494-503`, `arXiv:2411.19152v1`)**:
+1. **Fourier index range in Theorem 3 / Theorem A1 (`th.fourier`, `main.tex:494-503`, `arXiv:2411.19152v3`)**:
    The display writes `n_i ∈ [0, L]` (nonnegative integers `ℕ^m`), whereas functions with negative Fourier modes such as `x ↦ e^{-2π i x_0}` are orthogonal to all nonnegative harmonics on `[0, 1]^m` and therefore have `L²`-distance at least `1` from every nonnegative-frequency sum (`Papers.arxiv_2411_19152.not_universal_fourier_nat`). Allowing symmetric integer frequencies `n ∈ [-L, L]^m` recovers full `L²`-universality both with explicit Fourier coefficients `cubeFourierCoeff f` (`Papers.arxiv_2411_19152.fourier_universal_L2_coeff`) and in the existential `IsUniversalL2` formulation (`Papers.arxiv_2411_19152.fourier_universal_L2`).
 
-2. **Complex measures and weights in Cybenko's UAT — Theorem 4 / Theorem A2 (`th.uat`, `main.tex:515-525`, `arXiv:2411.19152v1`)**:
+2. **Complex measures and weights in Cybenko's UAT — Theorem 4 / Theorem A2 (`th.uat`, `main.tex:515-525`, `arXiv:2411.19152v3`)**:
    The statement specifies Borel measures `μ` (which in standard measure theory defaults to nonnegative Borel measures rather than signed or complex measures) in the discriminatory condition and real outer weights `α_n ∈ ℝ` for arbitrary complex targets `f : [0, 1]^m → ℂ`. Both literal restrictions admit obstructions: (i) any constant nonzero function is discriminatory against nonnegative Borel measures yet spans only constant functions (`Papers.arxiv_2411_19152.not_universal_uat_pos_measures`), and (ii) real weights with a real-valued activation yield purely real approximants with distance `1` from the constant `i` (`Papers.arxiv_2411_19152.not_universal_uat_real_weights_real_activation`). Using finite complex Radon measures (via `TauCeti.RealRMK`) and complex outer weights yields full complex universality (`Papers.arxiv_2411_19152.uat_universal_complex`), and for `σ(t) = e^{it}` real outer weights already suffice because phases `φ_n ∈ ℝ` supply arbitrary signs/rotations (`Papers.arxiv_2411_19152.uat_exp_universal_real_weights`).
 
-3. **Factor-of-2 encoding frequency in Theorem 5 / Theorem A3 (`th.dru_fixed`, `eq.dru_fixed`, `main.tex:537-545`, `arXiv:2411.19152v1`)**:
+3. **Factor-of-2 encoding frequency in Theorem 5 / Theorem A3 (`th.dru_fixed`, `eq.dru_fixed`, `main.tex:537-545`, `arXiv:2411.19152v3`)**:
    Because `e^{i (2π x) σ_z} = diag(e^{2π i x}, e^{-2π i x})` has period `1 / 2` up to sign `(-1)` on `x ↦ x + 1 / 2`, every literal circuit with `α = 2π` satisfies `U(x + 1 / 2) = (-1)^L U(x)` and has `L²([0, 1])`-distance at least `1 / 2` from the smooth unit-bounded target `f(x) = (1 + e^{2π i x}) / 2` (`Papers.arxiv_2411_19152.not_universal_univariateFixed_twoPi`). Both natural sharp repairs hold unconditionally: setting `α = π` gives `L²([0, 1])`-universality (`Papers.arxiv_2411_19152.universal_univariateFixed_pi`), and keeping `α = 2π` gives `L²([0, 1/2])`-universality (`Papers.arxiv_2411_19152.universal_univariateFixed_twoPi_halfInterval`).
 
-4. **Factor-of-2 encoding frequency in Lemma 1 / Lemma A1 (`le.one_gate`, `main.tex:630-636`) and Corollary 2 / Corollary A1 (`cor.errors`, `main.tex:719-724`, `arXiv:2411.19152v1`)**:
+4. **Factor-of-2 encoding frequency in Lemma 1 / Lemma A1 (`le.one_gate`, `main.tex:630-636`) and Corollary 2 / Corollary A1 (`cor.errors`, `main.tex:719-724`, `arXiv:2411.19152v3`)**:
    In `eq.R_gate` (`main.tex:626`), the encoding gate `e^{i π x σ_z}` satisfies `e^{i π σ_z} = -I`, forcing every length-`N` block to satisfy `R(1) = (-1)^N R(0)` and preventing approximation of `e^{i (π / 2) x σ_z}` on `[0, 1]` to Frobenius error `< 1` (`Papers.arxiv_2411_19152.not_approx_oneGate_literal`). Note that the paper's own proof of Corollary 2 / Corollary A1 (`main.tex:729-733`) expands on period `2` with harmonics `e^{i n π x}`, corresponding to `α = π / 2`. We prove uniform approximation for every `0 < α < π` on `[0, 1]` (`Papers.arxiv_2411_19152.approx_oneGate_general`, specialized at `α = π / 2` in `Papers.arxiv_2411_19152.approx_oneGate_halfPi`), literal `α = π` approximation on `[0, 1/2]` (`Papers.arxiv_2411_19152.approx_oneGate_literal_halfInterval`), and the quantitative gate-count bound `∃ C > 0, N ≤ C (|w| + ε⁻² log(2 + ε⁻¹))` (`Papers.arxiv_2411_19152.cor_errors_gate_count`).
 
-5. **Factor-of-2 encoding frequency in Lemma 2 / Lemma A2 (`le.distances`, `main.tex:801-806`) and Theorem 1 / Theorem 10 (Theorem A8) (`th.multivariate_fixed`, `main.tex:315-321` & `833-839`, `arXiv:2411.19152v1`)**:
+5. **Factor-of-2 encoding frequency in Lemma 2 / Lemma A2 (`le.distances`, `main.tex:801-806`) and Theorem 1 / Theorem 10 (Theorem A8) (`th.multivariate_fixed`, `main.tex:315-321` & `833-839`, `arXiv:2411.19152v3`)**:
    Inheriting the `e^{i π x_k σ_z}` gate from `def.dru_multi_fixed` (`main.tex:308`), every literal circuit satisfies `U(e_k) = (-1)^{LN} U(0)` at basis corners `e_k`, preventing uniform output approximation of the depth-1 tunable circuit `e^{i (π / 2) x_0 σ_z}` to error `< √2 / 2` (`Papers.arxiv_2411_19152.not_approx_tunable_by_literal_fixed`) and of `f(x) = x_0` on `[0, 1]^m` to error `< 1 / 2` (`Papers.arxiv_2411_19152.not_universal_multiFixed_literal`). Both sharp repairs hold unconditionally: setting `α = π / 2` yields full universality on `[0, 1]^m` (`Papers.arxiv_2411_19152.approx_tunable_by_multiFixed_halfPi`, `Papers.arxiv_2411_19152.universal_multiFixed_halfPi`), and keeping literal `α = π` yields full universality on `[0, 1/2]^m` (`Papers.arxiv_2411_19152.approx_tunable_by_multiFixed_literal_halfCube`, `Papers.arxiv_2411_19152.universal_multiFixed_literal_halfCube`).
 
-6. **Edge case `m = 1` in Theorem 11 / Theorem A9 (`th.multidimension2`, `main.tex:1017-1023`, `arXiv:2411.19152v1`)**:
+6. **Edge case `m = 1` in Theorem 11 / Theorem A9 (`th.multidimension2`, `main.tex:1017-1023`, `arXiv:2411.19152v3`)**:
    At `m = 1`, the condensed encoding gate `V'_1(x) = diag(e^{i π x_0}, e^{-i π x_0}) = e^{i π x_0 σ_z}` satisfies `V'_1(1) = -I`, so every depth-`L` circuit satisfies `h(1) = (-1)^L h(0)` and cannot approximate `f(x) = x_0` on `[0, 1]` to error `< 1 / 2` (`Papers.arxiv_2411_19152.not_universal_condensed_one`). For every `m ≥ 2`, full `m`-cycle coordinate isolation and exact pair phase cancellation at effective frequency `α_m = π (m + 1) / (2 m) ∈ (0, π)` bypass the `α = π` periodicity obstruction and establish literal universality on `[0, 1]^m` with exact `m (m + 1) / 2 = O(m²)` depth overhead (`Papers.arxiv_2411_19152.condensedMultiQubit_embeds_multiFixed`, `Papers.arxiv_2411_19152.universal_multidimension2`, `Papers.arxiv_2411_19152.universal_multidimension2_qubits`).

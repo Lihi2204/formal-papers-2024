@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. A. Kon'kov, A. E. Shishkov, "On global
-   solutions of quasilinear second-order elliptic inequalities", arXiv:2401.07095 (v1),
+   solutions of quasilinear second-order elliptic inequalities", arXiv:2401.07095 (v4),
    https://arxiv.org/abs/2401.07095. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.Analysis.Calculus.BumpFunction.Convolution
 
 Under standard Lean axioms, this module formalizes the foundational definitions and basic
 properties from Section 1 (together with the sublevel truncation notation from Section 3) of
-Kon'kov–Shishkov (`arXiv:2401.07095v1`):
+Kon'kov–Shishkov (`arXiv:2401.07095v4`):
 
 1. **Global supersolutions and the `p`-Laplace operator**: `pLaplaceOp` (`ξ ↦ ‖ξ‖^(p - 2) ξ`)
    with Carathéodory `p`-ellipticity; `IsGlobalSupersol` for nonnegative weak solutions of
@@ -62,7 +62,7 @@ Kon'kov–Shishkov (`arXiv:2401.07095v1`):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2401.07095v1`) Section 1 (`\label{1.1g}`,
+* `main.tex` (`arXiv:2401.07095v4`) Section 1 (`\label{1.1g}`,
   `\label{1.1p}`, `\label{1.2}`, `\label{1.3}`, `\label{1.4}`) and Section 3 (`\label{C3.1}`,
   `\label{PT2.1}`).
 -/

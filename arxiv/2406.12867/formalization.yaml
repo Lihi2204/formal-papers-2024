@@ -3,13 +3,13 @@ version: "v0.4"
 
 project:
   name: "arxiv-2406.12867"
-  description: "Lean 4 formalization of \"Classification of quasi-affine Generalized Dynkin Diagrams with Rank $3$ and Rank $2$\" (arXiv:2406.12867)."
+  description: "Lean 4 formalization of \"Classification of quasi-affine Generalized Dynkin Diagrams with Rank 3 and Rank 2\" (arXiv:2406.12867)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
 
 sources:
-  - title: "Classification of quasi-affine Generalized Dynkin Diagrams with Rank $3$ and Rank $2$"
+  - title: "Classification of quasi-affine Generalized Dynkin Diagrams with Rank 3 and Rank 2"
     authors:
       - "Zhengtang Tan"
       - "Shouchuan Zhang"
@@ -24,8 +24,8 @@ sources:
     source_category: "arxiv"
     arxiv: "2406.12867"
     arxiv_version: "v1"
-    submitted_date: "2024-04-09"
-    updated_date: "2024-04-09"
+    submitted_date: "2024-04-10"
+    updated_date: "2024-04-10"
     venue: "arXiv math.QA (2024)"
 
 classification:

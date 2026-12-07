@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Evgeni Grishin, "Irregular Fixation: I.
-   Fixed points and librating orbits of the Brown Hamiltonian", arXiv:2407.05122 (v1),
+   Fixed points and librating orbits of the Brown Hamiltonian", arXiv:2407.05122 (v3),
    https://arxiv.org/abs/2407.05122, DOI: https://doi.org/10.1093/mnras/stae1833. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,7 +21,7 @@ Formalizes the exact equilibrium eccentricity `e_fix` and mutual inclination `co
 `ω₁ = π / 2` for the combined quadrupole and Brown Hamiltonians, the hierarchical limit
 `ε_SA = 0`, uniqueness of the interior fixed point, and the prograde/retrograde symmetry
 breaking from Sections 2.2 and 2.3 of Evgeni Grishin, *Irregular Fixation: I. Fixed points and
-librating orbits of the Brown Hamiltonian* (`arXiv:2407.05122v1`).
+librating orbits of the Brown Hamiltonian* (`arXiv:2407.05122v3`).
 
 ## Main declarations
 

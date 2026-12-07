@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zoltán Kovács, "A note on Erd\H{o}s's
-   mysterious remark", arXiv:2412.05190 (v1), https://arxiv.org/abs/2412.05190v1. Original paper
+   mysterious remark", arXiv:2412.05190 (v2), https://arxiv.org/abs/2412.05190v2. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Ring
 # Classification of Five-Point Normalized Planar Isosceles Sets
 
 Formalization of the main five-point classification theorem in Section 3 and Subsection 3.1 of
-Zoltán Kovács, *A note on Erdős's mysterious remark* (`arXiv:2412.05190v1`, lines 59--178):
+Zoltán Kovács, *A note on Erdős's mysterious remark* (`arXiv:2412.05190v2`, lines 59--178):
 every five-point planar isosceles point set containing `(-1, 0)` and `(1, 0)` is either one of
 the five normalized `\dice{5}` configurations (`diceFiveConfigs i`) or a five-point subset of one
 of the six normalized regular-pentagon-with-center configurations (`pentagonCenterConfigs j`).

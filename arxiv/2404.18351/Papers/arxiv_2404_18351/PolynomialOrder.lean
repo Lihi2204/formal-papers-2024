@@ -30,6 +30,8 @@ public import Mathlib.RingTheory.Ideal.Maps
 public import Mathlib.RingTheory.Localization.Basic
 public import Papers.arxiv_2404_18351.WeakZorn
 
+import PaperLib.Meta.Linter.ForbidAxioms
+
 /-!
 # Polynomial Rings with Partially Ordered Variables
 
@@ -40,19 +42,19 @@ Axiom of Choice"* (`arXiv:2404.18351v3`):
   Section 3 **Observations (i) and (ii)** (`dominatedIdeal`, `isDominatedBy_linear_comb`,
   `not_isDominatedBy_add_right`, and prime-domination `isDominatedBy_mul_iff`).
 - **Definition 9** (`main.tex:134`): `IsSmallPoly` and `IsBigPoly`.
-- **Lemma 10** (, `main.tex:138`): multiplicativity of the set of big
+- **Lemma 10** (`main.tex:138`): multiplicativity of the set of big
   polynomials (`bigSubmonoid`).
 - **Definitions 11 & 12** (`main.tex:143–145`): `IsSmallIdeal` and `IsMaximalSmallIdeal`.
-- **Lemma 13** (, `main.tex:147–149`): `(i)` pulling back a maximal ideal of
+- **Lemma 13** (`main.tex:147–149`): `(i)` pulling back a maximal ideal of
   `Localization S` to an ideal maximal among ideals disjoint from `S`, and `(ii)` primality of
   any such maximal ideal (`isPrime_of_maximal_disjoint_mem_zf`, `isPrime_of_maximal_disjoint_zf`,
   `lem_loc_zf`), proved choice-freely in ZF with `0` `Classical.choice` in the membership form.
-- **Lemma 14** (, `main.tex:155`): existence (under explicit `0 ∉ S` and
+- **Lemma 14** (`main.tex:155`): existence (under explicit `0 ∉ S` and
   `[Nonempty X]`) and witness construction of a maximal small ideal in `MvPolynomial X R`
   (`localizationMaximalToMaximalSmallIdeal`, `exists_isMaximalSmallIdeal`).
-- **Lemma 15** (, `main.tex:159`): upward-compatible subsets `Y ⊆ X`
+- **Lemma 15** (`main.tex:159`): upward-compatible subsets `Y ⊆ X`
   generate small ideals.
-- **Proposition 16** (, `main.tex:163–168, 173`): for any maximal small ideal
+- **Proposition 16** (`main.tex:163–168, 173`): for any maximal small ideal
   `P` and `Y = P ∩ X`, `(i)` `P = (Y)` (proved via `P ⊔ (m)` being small and Lemma 13(ii)
   primality), `(ii)` `Y` is compatible, and `(iii)` `Y` is maximal compatible (`prop_main`).
 - **Remark 17** (`main.tex:182–184`): converse of Proposition 16(iii) and canonical bijection
@@ -60,16 +62,16 @@ Axiom of Choice"* (`arXiv:2404.18351v3`):
   small ideals of `MvPolynomial X R`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_18351
 
 universe u v
 
-/-! ### Lemma 13 (,
-  `main.tex:147–153`): Localization (`0` `Classical.choice` in `_mem_zf`) -/
+/-! ### Lemma 13 (`main.tex:147–153`): Localization (`0` `Classical.choice` in `_mem_zf`) -/
 
 /-- If `Localization S` has a maximal ideal, then `0 ∉ S` (`0` `Classical.choice`). -/
+@[constructive_zf]
 theorem zero_notMem_of_localization_hasMaximalIdeal {A : Type u} [CommRing A]
     {S : Submonoid A} (hM : ∃ M : Ideal (Localization S), M.IsMaximal) :
     (0 : A) ∉ S := by
@@ -85,6 +87,7 @@ theorem zero_notMem_of_localization_hasMaximalIdeal {A : Type u} [CommRing A]
 
 /-- Explicit `Ideal (Localization S)` consisting of fractions `Localization.mk i s` with `i ∈ I`
 (`0` `Classical.choice`). -/
+@[expose, constructive_zf]
 def localizationFractionIdeal {A : Type u} [CommRing A] (S : Submonoid A) (I : Ideal A) :
     Ideal (Localization S) where
   carrier := { z : Localization S | ∃ i ∈ I, ∃ s : S, z = Localization.mk i s }
@@ -102,10 +105,17 @@ def localizationFractionIdeal {A : Type u} [CommRing A] (S : Submonoid A) (I : I
     exact ⟨p.1 * i, I.mul_mem_left p.1 hi, p.2 * s,
       Localization.mk_mul p.1 i p.2 s⟩
 
+@[constructive_zf]
+theorem mem_localizationFractionIdeal_iff {A : Type u} [CommRing A]
+    (S : Submonoid A) (I : Ideal A) (z : Localization S) :
+    z ∈ localizationFractionIdeal S I ↔ ∃ i ∈ I, ∃ s : S, z = Localization.mk i s :=
+  Iff.rfl
+
 /-- Choice-free (`[propext, Quot.sound]`, `0` `Classical.choice`) formulation of **Lemma 13(i)**
 (`main.tex:147–148, 151`), avoiding `SetLike.coe` / `BooleanAlgebra (Set A)` complementation:
 for any maximal ideal `M` of `Localization S`, `P = Ideal.comap (algebraMap A _) M` satisfies
 `∀ s ∈ S, s ∉ P` and is maximal among ideals `I` satisfying `∀ s ∈ S, s ∉ I`. -/
+@[constructive_zf]
 theorem comap_localization_maximal_disjoint_mem_zf {A : Type u} [CommRing A]
     (hem : ∀ P : Prop, P ∨ ¬ P) {S : Submonoid A}
     (M : Ideal (Localization S)) (hM : M.IsMaximal) :
@@ -210,7 +220,7 @@ theorem comap_localization_maximal_disjoint_zf {A : Type u} [CommRing A]
     have hJtop : J = ⊤ := hM.1.2 J hJlt
     exact False.elim (h1_not_J (hJtop ▸ Submodule.mem_top))
 
-/-- **Lemma 13(i)** (, `main.tex:147–148`, `Set.Disjoint` form):
+/-- **Lemma 13(i)** (`main.tex:147–148`, `Set.Disjoint` form):
 If `Localization S` has a maximal ideal, then the set of ideals of `A` disjoint from `S` contains
 a maximal element with respect to inclusion. -/
 theorem exists_maximal_disjoint_ideal_of_localization_maximal_zf {A : Type u} [CommRing A]
@@ -223,7 +233,7 @@ theorem exists_maximal_disjoint_ideal_of_localization_maximal_zf {A : Type u} [C
   exact ⟨Ideal.comap (algebraMap A (Localization S)) M,
     comap_localization_maximal_disjoint_zf hem M hM⟩
 
-/-- Conditional-signature corollary of **Lemma 13(i)** (, `main.tex:147–148`,
+/-- Conditional-signature corollary of **Lemma 13(i)** (`main.tex:147–148`,
 `Set.Disjoint` form): retains an explicit `(0 : A) ∉ S` guard matching the hypothesis signature of
 Theorem 1 (`main.tex:86`) and Lemma 14 (`main.tex:155`) in `arXiv:2404.18351v3`. -/
 theorem exists_maximal_disjoint_ideal_of_cond_localization_maximal_zf {A : Type u} [CommRing A]
@@ -236,6 +246,7 @@ theorem exists_maximal_disjoint_ideal_of_cond_localization_maximal_zf {A : Type 
 
 /-- Explicit ideal `(I, c) = { i + c * r | i ∈ I, r : A }` (`0` `Classical.choice`, avoiding
 `Submodule.sup` / `CompleteLattice`). -/
+@[constructive_zf]
 private def adjoinIdeal {A : Type u} [CommRing A] (I : Ideal A) (c : A) : Ideal A where
   carrier := { x : A | ∃ i ∈ I, ∃ r : A, x = i + c * r }
   add_mem' := by
@@ -249,9 +260,10 @@ private def adjoinIdeal {A : Type u} [CommRing A] (I : Ideal A) (c : A) : Ideal 
     change t * (i + c * r) = t * i + c * (t * r)
     rw [mul_add, ← mul_assoc t c r, mul_comm t c, mul_assoc c t r]
 
-/-- **Lemma 13(ii) (, `main.tex:149, 153`)**, choice-free ZF formulation
+/-- **Lemma 13(ii)** (`main.tex:149, 153`), choice-free ZF formulation
 (`[propext, Quot.sound]`, `0` `Classical.choice`): any ideal `I` maximal among ideals disjoint
 from a multiplicative subset `S` (written `∀ s ∈ I, s ∈ S → False`) is prime (`I.IsPrime`). -/
+@[constructive_zf]
 theorem isPrime_of_maximal_disjoint_mem_zf {A : Type u} [CommRing A]
     (hem : ∀ P : Prop, P ∨ ¬ P) {S : Submonoid A} {I : Ideal A}
     (hdisj : ∀ s : A, s ∈ I → s ∈ S → False)
@@ -292,7 +304,7 @@ theorem isPrime_of_maximal_disjoint_mem_zf {A : Type u} [CommRing A]
             (I.mul_mem_right _ hab)
         exact False.elim (hdisj _ hstI (S.mul_mem hsS htS))
 
-/-- **Lemma 13(ii) (, `main.tex:149, 153`)**, ZF `Set.Disjoint` form:
+/-- **Lemma 13(ii)** (`main.tex:149, 153`), ZF `Set.Disjoint` form:
 any ideal `I` maximal among ideals disjoint from `S` is prime (proved directly from
 `isPrime_of_maximal_disjoint_mem_zf`). -/
 theorem isPrime_of_maximal_disjoint_zf {A : Type u} [CommRing A]
@@ -304,7 +316,7 @@ theorem isPrime_of_maximal_disjoint_zf {A : Type u} [CommRing A]
     (fun _ hsI hsS => Set.disjoint_left.mp hdisj hsI hsS)
     (fun J hJdisj => hmax J (Set.disjoint_left.mpr fun _ hsJ hsS => hJdisj _ hsJ hsS))
 
-/-- **Full Lemma 13 (, `main.tex:147–149, 151–153`)**, ZF `Set.Disjoint` form:
+/-- **Full Lemma 13** (`main.tex:147–149, 151–153`), ZF `Set.Disjoint` form:
 if `Localization S` has a maximal ideal, then there exists an ideal `P` of `A` disjoint from `S`,
 maximal among ideals disjoint from `S`, and prime. -/
 theorem lem_loc_zf {A : Type u} [CommRing A]
@@ -330,7 +342,7 @@ private theorem coeff_add_eq [CommSemiring R] (f g : MvPolynomial X R) (m : X �
 /-- **Definition 8** (`main.tex:128`): A polynomial `f : MvPolynomial X R` is *dominated by `x`*
 (written `f ≤ x` in the paper) if every monomial `m ∈ f.support` contains a variable
 `y ∈ m.support` (`0 < m y`) satisfying `y ≤ x`. -/
-def IsDominatedBy [CommSemiring R] [LE X] (f : MvPolynomial X R) (x : X) : Prop :=
+@[expose] def IsDominatedBy [CommSemiring R] [LE X] (f : MvPolynomial X R) (x : X) : Prop :=
   ∀ ⦃m : X →₀ ℕ⦄, m ∈ f.support → ∃ y ∈ m.support, y ≤ x
 
 theorem isDominatedBy_def [CommSemiring R] [LE X] (f : MvPolynomial X R) (x : X) :
@@ -509,7 +521,7 @@ theorem filterMonomials_add_not [CommSemiring R] (P : (X →₀ ℕ) → Prop)
   · simp [hPm]
   · simp [hPm]
 
-/-- Core step of **Lemma 10 (, `main.tex:140`)**: Over a domain `R`, if
+/-- Core step of **Lemma 10** (`main.tex:140`): Over a domain `R`, if
 `f ≰ x` and `g ≰ x`, then `f * g ≰ x` (splitting `f = f₁ + f₂` and `g = g₁ + g₂` into dominated
 and non-dominated monomials and using `NoZeroDivisors (MvPolynomial X R)` on `f₂ * g₂ ≠ 0`). -/
 theorem not_isDominatedBy_mul [CommRing R] [IsDomain R] [LE X]
@@ -593,17 +605,25 @@ theorem isDominatedBy_pow_iff [CommRing R] [IsDomain R] [LE X]
       | succ n =>
           rw [pow_succ, isDominatedBy_mul_iff, ih (Nat.succ_pos n), or_self]
 
-/-! ### Definition 9 & Lemma 10 (, `main.tex:134–141`): Small & Big Polys -/
+/-! ### Definition 9 & Lemma 10 (`main.tex:134–141`): Small & Big Polys -/
 
 /-- **Definition 9** (`main.tex:134`): A polynomial `f ∈ R[X]` is *small* if `f ≤ x` for some
 `x ∈ X`. -/
-def IsSmallPoly [CommSemiring R] [LE X] (f : MvPolynomial X R) : Prop :=
+@[expose] def IsSmallPoly [CommSemiring R] [LE X] (f : MvPolynomial X R) : Prop :=
   ∃ x : X, IsDominatedBy f x
+
+theorem isSmallPoly_def [CommSemiring R] [LE X] (f : MvPolynomial X R) :
+    IsSmallPoly f ↔ ∃ x : X, IsDominatedBy f x :=
+  Iff.rfl
 
 /-- **Definition 9** (`main.tex:134`): A polynomial `f ∈ R[X]` is *big* if no `x ∈ X` dominates
 `f` (`¬ IsSmallPoly f`). -/
-def IsBigPoly [CommSemiring R] [LE X] (f : MvPolynomial X R) : Prop :=
+@[expose] def IsBigPoly [CommSemiring R] [LE X] (f : MvPolynomial X R) : Prop :=
   ¬ IsSmallPoly f
+
+theorem isBigPoly_def [CommSemiring R] [LE X] (f : MvPolynomial X R) :
+    IsBigPoly f ↔ ¬ IsSmallPoly f :=
+  Iff.rfl
 
 @[simp]
 theorem isBigPoly_iff_forall_not [CommSemiring R] [LE X] (f : MvPolynomial X R) :
@@ -683,7 +703,7 @@ theorem IsSmallIdeal.nonempty_vars [CommSemiring R] [LE X] {I : Ideal (MvPolynom
 
 /-- **Definition 12** (`main.tex:145`): A *maximal small ideal* is a small ideal `P ◁ R[X]` not
 properly contained in any other small ideal. -/
-def IsMaximalSmallIdeal [CommSemiring R] [LE X] (P : Ideal (MvPolynomial X R)) : Prop :=
+@[expose] def IsMaximalSmallIdeal [CommSemiring R] [LE X] (P : Ideal (MvPolynomial X R)) : Prop :=
   IsSmallIdeal P ∧ ∀ ⦃J : Ideal (MvPolynomial X R)⦄, IsSmallIdeal J → P ≤ J → J = P
 
 theorem isMaximalSmallIdeal_iff_not_lt [CommSemiring R] [LE X] (P : Ideal (MvPolynomial X R)) :
@@ -711,7 +731,8 @@ theorem isPrime_of_isMaximalSmallIdeal [CommRing R] [IsDomain R] [LE X]
 /-- **Lemma 14 Witness Construction** (`main.tex:155–157`):
 Pulls back an explicit maximal ideal `M` of `Localization (bigSubmonoid R X)` directly to a
 maximal small ideal `P = Ideal.comap (algebraMap _ _) M` of `MvPolynomial X R`. -/
-noncomputable def localizationMaximalToMaximalSmallIdeal [CommRing R] [IsDomain R] [LE X]
+@[expose] noncomputable def localizationMaximalToMaximalSmallIdeal
+    [CommRing R] [IsDomain R] [LE X]
     (M : Ideal (Localization (bigSubmonoid R X))) (hM : M.IsMaximal) :
     { P : Ideal (MvPolynomial X R) // IsMaximalSmallIdeal P } := by
   refine ⟨Ideal.comap (algebraMap (MvPolynomial X R) (Localization (bigSubmonoid R X))) M, ?_⟩
@@ -775,8 +796,7 @@ theorem isSmallIdeal_span_of_isUpwardCompatible [CommRing R] [Preorder X]
   rcases hY F hFY with ⟨x, hx⟩
   exact ⟨x, hdom x hx⟩
 
-/-! ### Proposition 16 (,
-  `main.tex:163–180`) & Remark 17 (`main.tex:182–184`) -/
+/-! ### Proposition 16 (`main.tex:163–180`) & Remark 17 (`main.tex:182–184`) -/
 
 /-- Variable intersection `Y = P ∩ X` (`main.tex:163`): the set of variables `x : X` whose
 corresponding generator `MvPolynomial.X x` lies in `P`. -/
@@ -790,7 +810,7 @@ theorem mem_variableSet_iff [CommSemiring R] (P : Ideal (MvPolynomial X R)) (x :
 
 /-- **Proposition 16(iii) Predicate** (`main.tex:166`): `Y ⊆ X` is *maximal compatible* if `Y` is
 upward compatible and no upward-compatible `Y' ⊆ X` strictly contains `Y`. -/
-def IsMaximalCompatible [LE X] (Y : Set X) : Prop :=
+@[expose] def IsMaximalCompatible [LE X] (Y : Set X) : Prop :=
   IsUpwardCompatible Y ∧ ∀ ⦃Y' : Set X⦄, IsUpwardCompatible Y' → Y ⊆ Y' → Y' = Y
 
 /-- Every polynomial in `Ideal.span (MvPolynomial.X '' Y)` has at least one variable from `Y` in
@@ -1103,13 +1123,32 @@ theorem isMaximalSmallIdeal_span_of_isMaximalCompatible
       by_cases hzx : z = x
       · exact hzx ▸ hxu
       · exact hu_erase (Finset.mem_erase.mpr ⟨hzx, hzF⟩)
+  have hex_all : ∀ S : Finset X,
+      (∀ x ∈ S, ∃ Fx : Finset X, { z : X | z ∈ Fx.val } ⊆ Y ∧
+        ¬ ∃ u : X, x ≤ u ∧ IsPosetUpperBound { z : X | z ∈ Fx.val } u) →
+      ∃ F_all : Finset X, { z : X | z ∈ F_all.val } ⊆ Y ∧
+        ∀ x ∈ S, ¬ ∃ u : X, x ≤ u ∧ IsPosetUpperBound { z : X | z ∈ F_all.val } u := by
+    intro S
+    classical
+    induction S using Finset.induction with
+    | empty =>
+        intro _
+        exact ⟨∅, fun _ hz => False.elim (Multiset.notMem_zero _ hz),
+          fun _ hx => False.elim (Finset.notMem_empty _ hx)⟩
+    | @insert a S ha ih =>
+        intro hS
+        rcases hS a (Finset.mem_insert_self a S) with ⟨Fa, hFaY, hFa_no⟩
+        rcases ih (fun x hx => hS x (Finset.mem_insert_of_mem hx)) with ⟨FS, hFSY, hFS_no⟩
+        refine ⟨Fa ∪ FS, fun z hz => ?_, fun x hx => ?_⟩
+        · rcases Finset.mem_union.mp hz with hza | hzS
+          · exact hFaY hza
+          · exact hFSY hzS
+        · rintro ⟨u, hxu, hu_ub⟩
+          rcases Finset.mem_insert.mp hx with rfl | hxS
+          · exact hFa_no ⟨u, hxu, fun z hz => hu_ub (Finset.mem_union_left FS hz)⟩
+          · exact hFS_no x hxS ⟨u, hxu, fun z hz => hu_ub (Finset.mem_union_right Fa hz)⟩
+  rcases hex_all m.support hex_fin with ⟨F_all, hF_all_Y, hF_all_no_ub⟩
   classical
-  choose Fx hFxY hFx_no_ub using fun (x : { x : X // x ∈ m.support }) => hex_fin x.1 x.2
-  let F_all : Finset X := m.support.attach.biUnion Fx
-  have hF_all_Y : { z : X | z ∈ F_all.val } ⊆ Y := by
-    intro z hz
-    rcases Finset.mem_biUnion.mp hz with ⟨x, _, hzx⟩
-    exact hFxY x hzx
   let sumY : MvPolynomial X R := ∑ y ∈ F_all, MvPolynomial.X y
   have hsumY_IY : sumY ∈ IY :=
     Submodule.sum_mem _ fun y hy => Ideal.subset_span ⟨y, hF_all_Y hy, rfl⟩
@@ -1132,9 +1171,7 @@ theorem isMaximalSmallIdeal_span_of_isMaximalCompatible
       MvPolynomial.notMem_support_iff.mp hm_not_sumY, add_zero]
     exact MvPolynomial.mem_support_iff.mp hm_out
   rcases hu_dom hm_in_h with ⟨x, hxm, hxu⟩
-  refine hFx_no_ub ⟨x, hxm⟩ ⟨u, hxu, fun y hyFx => ?_⟩
-  have hyF_all : y ∈ F_all :=
-    Finset.mem_biUnion.mpr ⟨⟨x, hxm⟩, Finset.mem_attach _ _, hyFx⟩
+  refine hF_all_no_ub x hxm ⟨u, hxu, fun y hyF_all => ?_⟩
   have hy_not_out : Finsupp.single y 1 ∉ f_out.support := by
     intro hyout
     rw [MvPolynomial.mem_support_iff, coeff_filterMonomials] at hyout
@@ -1163,7 +1200,7 @@ theorem isMaximalSmallIdeal_span_of_isMaximalCompatible
 /-- **Remark 17 Bijection** (`main.tex:184`):
 Canonical equivalence between maximal compatible subsets of `X` and maximal small ideals of
 `MvPolynomial X R`, valid for all variable types `X` and domains `R`. -/
-noncomputable def maximalCompatibleEquivMaximalSmallIdeal (R : Type v) (X : Type u)
+@[expose] noncomputable def maximalCompatibleEquivMaximalSmallIdeal (R : Type v) (X : Type u)
     [CommRing R] [IsDomain R] [Preorder X] :
     { Y : Set X // IsMaximalCompatible Y } ≃
       { P : Ideal (MvPolynomial X R) // IsMaximalSmallIdeal P } where
@@ -1172,6 +1209,20 @@ noncomputable def maximalCompatibleEquivMaximalSmallIdeal (R : Type v) (X : Type
   invFun P := ⟨variableSet P.1, isMaximalCompatible_variableSet_of_isMaximalSmallIdeal P.2⟩
   left_inv Y := Subtype.ext (variableSet_span_X_image Y.1)
   right_inv P := Subtype.ext (eq_span_variableSet_of_isMaximalSmallIdeal P.2).symm
+
+@[simp]
+theorem maximalCompatibleEquivMaximalSmallIdeal_apply (R : Type v) (X : Type u)
+    [CommRing R] [IsDomain R] [Preorder X]
+    (Y : { Y : Set X // IsMaximalCompatible Y }) :
+    (maximalCompatibleEquivMaximalSmallIdeal R X Y).1 = Ideal.span (MvPolynomial.X '' Y.1) :=
+  rfl
+
+@[simp]
+theorem maximalCompatibleEquivMaximalSmallIdeal_symm_apply (R : Type v) (X : Type u)
+    [CommRing R] [IsDomain R] [Preorder X]
+    (P : { P : Ideal (MvPolynomial X R) // IsMaximalSmallIdeal P }) :
+    ((maximalCompatibleEquivMaximalSmallIdeal R X).symm P).1 = variableSet P.1 :=
+  rfl
 
 end PolynomialDomination
 

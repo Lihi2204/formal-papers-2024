@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francisco J. Perez-Reche, "Impact of
    heterogeneity on infection probability: Insights from single-hit dose-response models",
-   arXiv:2404.00822 (v1), https://arxiv.org/abs/2404.00822. Original paper copyright (c) 2025
+   arXiv:2404.00822 (v2), https://arxiv.org/abs/2404.00822. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -29,7 +29,7 @@ import TauCeti.Probability.Distributions.Gamma.Basic
 
 This module formalizes Sections 5.1–5.4 (`sec:Birth-Death_Particular` and moment/regime/Beta
 analyses) of Francisco J. Perez-Reche, *Impact of heterogeneity on infection probability:
-Insights from single-hit dose-response models* (`arXiv:2404.00822v1`), proved entirely under
+Insights from single-hit dose-response models* (`arXiv:2404.00822v2`), proved entirely under
 standard Lean axioms.
 
 ## Main declarations
@@ -78,11 +78,11 @@ standard Lean axioms.
 
 ## Source correspondence
 
-* Section 5 (`\label{sec:Birth-Death_Particular}`), Eqs. `eq:xh_f_particular`,
+* Section 5 (`sec:Birth-Death_Particular`), Eqs. `eq:xh_f_particular`,
   `eq:rho_xi_particular`, `eq:rhox_ExpGamma`, `eq:s_vs_statskappa`, `eq:theta_vs_statskappa`,
   `eq:Ex_LogPower`, and `eq:Varx_LogPower`, Regimes (i)–(iv), Figure 3
-  (`\label{fig_rhox_4regimes}`), and Figure 7 (`\label{fig_mux_vx_vs_mulambda_vlambda}`) of
-  `arXiv:2404.00822v1`.
+  (`fig_rhox_4regimes`), and Figure 7 (`fig_mux_vx_vs_mulambda_vlambda`) of
+  `arXiv:2404.00822v2`.
 -/
 
 public section

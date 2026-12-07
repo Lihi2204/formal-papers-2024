@@ -16,7 +16,7 @@ public import Papers.arxiv_2402_06778.UnconstrainedCumBounds
 # Cumulative `ℓ₂` Gradient and Disagreement Summability for Unconstrained DQN
 
 Proves `mean_grad_sq_summable_of_dqn` via coupled `(X, V)` linear cumulative bounds and
-quadratic descent telescoping for `arXiv:2402.06778v1` (Lemma 1).
+quadratic descent telescoping for `arXiv:2402.06778v2` (Lemma 1).
 -/
 
 namespace Papers.arxiv_2402_06778
@@ -150,7 +150,7 @@ private lemma quad_root_bound {a b c x : ℝ} (ha : a < 0) (hc : 0 ≤ c)
   linarith only [hprod, h_id, hU_zero, hquad]
 
 /-- **Cumulative `ℓ₂` gradient and disagreement summability** (`eq:obj_value_error_step_a`–
-`eq:R_bound_lim` in `arXiv:2402.06778v1` §A, under the explicit stability threshold
+`eq:R_bound_lim` in `arXiv:2402.06778v2` §A, under the explicit stability threshold
 `dqnStepBound`). -/
 theorem mean_grad_sq_summable_of_dqn {ι κ : Type*} [Fintype ι] [Nonempty ι] [DecidableEq ι]
     [Fintype κ] [DecidableEq κ] {W : Matrix ι ι ℝ} (hW : IsConsensusMixing W)

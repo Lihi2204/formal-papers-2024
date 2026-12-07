@@ -18,7 +18,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 # SMAG Telescoping Core, Parameter Bounds, and Product-Measure Expectations
 
 Core convergence infrastructure for Algorithm 1 in Hu--Qi--Lu--Yang
-(`arXiv:2405.18577v3`, `SLDC_arxiv_v3.tex`):
+(`arXiv:2405.18577v4`, `SLDC_arxiv_v3.tex`):
 
 1. **Product-measure expectations and `L^2` helpers**:
    `isFiniteMeasure_unifFinMeasure`, `aemeasurable_prod_fin`, `integrable_prod_unifFinMeasure`,
@@ -43,7 +43,7 @@ Core convergence infrastructure for Algorithm 1 in Hu--Qi--Lu--Yang
 
 ## Source correspondence
 
-From `SLDC_arxiv_v3.tex` (`arXiv:2405.18577v3`):
+From `SLDC_arxiv_v3.tex` (`arXiv:2405.18577v4`):
 - Inequality `\label{ineq:grad_error}` (L556--560, L1042--1047): `ineq_grad_error`.
 - Theorem 1 step-size selection and telescoping analysis (`\label{thm:1_full}`, L997--1199):
   `dmax_telescoping_core` and parameter definitions.

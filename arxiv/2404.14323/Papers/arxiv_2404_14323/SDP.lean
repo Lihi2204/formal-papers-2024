@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhiping Liu, Chengkai Zhu, Hua-Lei Yin, Xin
    Wang, "Quantum Coherence and Distinguishability as Complementary Resources: A
-   Resource-Theoretic Perspective from Wave-Particle Duality", arXiv:2404.14323 (v1),
+   Resource-Theoretic Perspective from Wave-Particle Duality", arXiv:2404.14323 (v4),
    https://arxiv.org/abs/2404.14323, DOI: https://doi.org/10.1103/PhysRevA.111.062215. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -47,7 +47,7 @@ characterization, and tensor-product multiplicativity for the robustness of cohe
 
 ## Source correspondence
 
-- `Main.tex` (`arXiv:2404.14323v1`), Appendix B
+- `Main.tex` (`arXiv:2404.14323v4`), Appendix B
   (`\label{appendix: QRT_coherence}`, Definition 2, lines 637–664).
 
 ## Formalization Notes

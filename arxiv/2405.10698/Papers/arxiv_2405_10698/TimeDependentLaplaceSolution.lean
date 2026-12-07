@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Connor Roberts, Emir Sezik, Eloise Lardet,
-   "Ratchet-mediated resetting: Current, efficiency, and exact solution", arXiv:2405.10698 (v1),
+   "Ratchet-mediated resetting: Current, efficiency, and exact solution", arXiv:2405.10698 (v2),
    https://arxiv.org/abs/2405.10698, DOI: https://doi.org/10.1088/1751-8121/ad62c9. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,7 +20,7 @@ import Mathlib.Analysis.Calculus.LocalExtr.Basic
 # Full Laplace-Space BVP Solution: Matrix Invertibility and Unit-Forcing Minimum Principle
 
 This module begins the Appendix B (`App:Sec:DensitySolutions`, `main.tex` lines 734–765)
-boundary-value closure for `arXiv:2405.10698v1`:
+boundary-value closure for `arXiv:2405.10698v2`:
 1. Non-singularity of the $4 \times 4$ boundary-condition matrix $\mathsf{M}(s)$ for all $s \ge 0$
    via a Sturm–Liouville weighted energy identity (`laplaceMatrix_det_ne_zero`).
 2. Unit-forcing solution `laplaceUnitCoeffs` and origin jump $\Phi_0(s) = \text{laplaceUnitJump}$,

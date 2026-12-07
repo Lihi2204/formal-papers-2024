@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Radu Curticapean, Daniel Neuen, "Counting
-   Small Induced Subgraphs: Hardness via Fourier Analysis", arXiv:2407.07051,
+   Small Induced Subgraphs: Hardness via Fourier Analysis", arXiv:2407.07051v3,
    https://arxiv.org/abs/2407.07051. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,10 +29,10 @@ import TauCeti.Computability.Partrec.List
 import TauCeti.Computability.Primrec.Bitwise
 
 /-!
-# Vertex-Cover Algorithm for `#ParIndSub(Φ)` (Theorem 3.8 and Section 5.1 Corollary)
+# Vertex-Cover Algorithm for `#ParIndSub(Φ)` (Theorem 3.9 and Corollary 5.5)
 
-This module completes the proof of Theorem 3.8 (`thm:algorithm-alternating-enumerator-vc`) and
-its Section 5.1 corollary for the all-even property:
+This module completes the proof of Theorem 3.9 (`thm:algorithm-alternating-enumerator-vc`) and
+Corollary 5.5 for the all-even property:
 
 * `activePatterns_vc_le`: every pattern in `activePatterns Φ k` has vertex count `≤ k`, nodup
   vertex cover `C` of size `≤ maxActiveVertexCoverNum Φ k`, and entries `< m`.
@@ -40,11 +40,11 @@ its Section 5.1 corollary for the all-even property:
   `evalIndSubVC Φ k G = (Φ.slice k).indSubCount G.induced`.
 * `isComputable_activePatterns`: for every computable rational graph invariant `Φ`,
   `activePatterns Φ` is multi-tape Turing computable (`IsComputable`).
-* `algorithm_alternating_enumerator_vc`: **Theorem 3.8
+* `algorithm_alternating_enumerator_vc`: **Theorem 3.9
   (`thm:algorithm-alternating-enumerator-vc`)**: native multi-tape Turing machine complexity
   `O(f k · (n + 1)^{t k} · (|encGraph G| + 1)^d)` time and `O(f k · (|encGraph G| + 1)^d)` space
   plus exact vertex-cover operation count `≤ f k · (n + 1)^{t k + 1}` for computable `f : ℕ → ℕ`.
-* `algorithm_allEven`: **Section 5.1 Corollary**: specialization to `Φ_even` with `t k ≤ ⌊k / 2⌋`.
+* `algorithm_allEven`: **Corollary 5.5**: specialization to `Φ_even` with `t k ≤ ⌊k / 2⌋`.
 -/
 
 public section
@@ -1351,7 +1351,7 @@ private theorem foldl_vcStepFn_eq_indSubCount (Φ : GraphInvariant ℚ) (k : ℕ
     funext acc pat; unfold vcStepFn; ring
   rw [hfn]
 
-/-- **Theorem 3.8 (`thm:algorithm-alternating-enumerator-vc`)**:
+/-- **Theorem 3.9 (`thm:algorithm-alternating-enumerator-vc`)**:
 Let `Φ : GraphInvariant ℚ` be a computable graph invariant and `t(k) = maxActiveVertexCoverNum Φ k`
 be the maximum vertex cover number of a `k`-vertex graph `H` with `Φ↓(H) ≠ 0`. Then there exist a
 universal polynomial-overhead degree `d : ℕ` and a computable function `f : ℕ → ℕ`
@@ -1421,7 +1421,7 @@ theorem algorithm_alternating_enumerator_vc {Φ : GraphInvariant ℚ}
       exact vcOuter_space_mono hdStep_pos hE_le p)).of_enc_eq fun p =>
     congrArg encRat (foldl_vcStepFn_eq_indSubCount Φ p.1 p.2).symm
 
-/-- **Section 5.1 Corollary (`algorithm_allEven`)**:
+/-- **Corollary 5.5 (`algorithm_allEven`)**:
 The parameterized problem `#ParIndSub(Φ_even)` can be solved in time `f(k) · n^{⌊k/2⌋ + 1}`
 (and on a native multi-tape Turing machine in time
 `O(f(k) · (n + 1)^{⌊k/2⌋} · (|encGraph G| + 1)^d)`) for a computable function `f : ℕ → ℕ`. -/

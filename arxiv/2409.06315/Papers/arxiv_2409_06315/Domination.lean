@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Montserrat Casals‐Ruiz, Ilya Kazachkov,
    Mallika Roy, "Presentation of kernels of rational characters of right‐angled Artin groups",
-   arXiv:2409.06315, https://arxiv.org/abs/2409.06315, DOI: https://doi.org/10.1112/blms.70090.
+   arXiv:2409.06315v1, https://arxiv.org/abs/2409.06315, DOI: https://doi.org/10.1112/blms.70090.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import PaperLib.Topology.SurfaceMappingClass.WalkHomotopy
 public import TauCeti.AlgebraicTopology.SimplicialComplex.LinkStar
 
 /-!
-# Meier–Meinert–VanWyk Acyclic Domination and the $C_4$ Edge-Domination Erratum
+# Meier–Meinert–VanWyk Acyclic Domination and the $C_4$ Edge-Domination Discrepancy
 
 This module formalizes Meier–Meinert–VanWyk $(-1)$-, $0$-, and $1$-acyclic-domination on
 `PreAbstractSimplicialComplex`, proves their exact graph-theoretic characterizations on Whitney
@@ -35,7 +35,7 @@ to the simplified gloss of $1$-acyclic-domination. All declarations live in
   `isZeroAcyclicDominating_of_isOneAcyclicDominating`, and their `_def`/`_iff` APIs and basic
   closure properties.
 - Flag-complex characterizations and graph domination:
-  `supportedCliqueComplex_vertices`, `supportedCliqueComplex_inf`,
+  `supportedCliqueComplex_vertices`, `cliqueComplex_vertices`, `supportedCliqueComplex_inf`,
   `link_singleton_supportedCliqueComplex`, `link_singleton_cliqueComplex`,
   `isNegOneAcyclic_supportedCliqueComplex_iff`, `isZeroAcyclic_supportedCliqueComplex_iff`,
   `IsZeroDominating`, `IsOneDominating`, `IsEdgeDominating`,
@@ -505,7 +505,7 @@ theorem isRelSimplyConnected_of_isTree {T : SimpleGraph V} (hT : T.IsTree)
 
 end GraphDomination
 
-/-! ### 3. The $C_4$ $(1, 1, 1, 0)$ Counterexample (Erratum 1) -/
+/-! ### 3. The $C_4$ $(1, 1, 1, 0)$ Counterexample (Discrepancy 1) -/
 
 section CycleFourErratum
 

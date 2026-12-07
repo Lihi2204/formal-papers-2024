@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Walaa Asakly and Noor Kezil,
-   "Counting symmetric and non-symmetric peaks in a set partition", arXiv:2401.01687 (v1),
+   "Counting symmetric and non-symmetric peaks in a set partition", arXiv:2401.01687 (v3),
    https://arxiv.org/abs/2401.01687. Original paper copyright (c) 2024 Walaa Asakly and
    Noor Kezil, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (Section 5 of CC BY 4.0,
@@ -19,7 +19,7 @@ import Mathlib.Tactic.Ring
 # Shared-Carrier Counterexamples to Higher-Order $q$-Generating Series Claims
 
 Proves `0-sorry` standard-Lean-axioms disproofs on the shared package carriers showing where the
-bivariate generating-function formulas in `arXiv:2401.01687v1` diverge at order $(q - 1)^2$ while
+bivariate generating-function formulas in `arXiv:2401.01687v3` diverge at order $(q - 1)^2$ while
 agreeing identically at $q = 1$ and in $\frac{\partial}{\partial q}\big|_{q = 1}$:
 
 1. **Theorem 1 (`\label{Th1}`, `main.tex`, lines 98–106)**: at $k = 2, n = 5$,

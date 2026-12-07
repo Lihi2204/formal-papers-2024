@@ -41,7 +41,7 @@ Operators"* (`arXiv:2412.01414`), under standard Lean axioms.
   showing eigenvariable freshness `a ∉ params(Γ) ∪ params(Δ)` in `(⇒:)` is essential.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2412_01414
 
@@ -70,6 +70,7 @@ theorem not_atLeastTwoComplex_mainTex_case3 (b x : ℕ) (φ : TFOFormula P ar) :
 
 /-- Equality-and-membership fragment of `(E)`-only `GTNF'` (`GTNFPrimeE` without Tennant
 abstraction rules `(⇒:)` and `(:⇒)`). -/
+@[expose]
 def GTNFPrimeEWithoutAbs (memPred : P) (hmem : ar memPred = 2) : CalcSpec P ar :=
   { GTNFPrimeE memPred hmem with hasNFTennant := false }
 
@@ -368,7 +369,8 @@ private theorem asymEqEval_sound {memPred : P} {hmem : ar memPred = 2}
         · exact hΓ ψ h') with ⟨ψ, hψ, hv⟩
       exact ⟨ψ, hψ, hv⟩
   | allLF h | allRF h | exLF h | exRF h | strict h | refPrime h | refN h | twoLL h
-  | oneLL h | ext h | av h | extAV h | witnessParam h | tennantFreeR h | tennantFreeE1 h
+  | twoLLRestricted h | oneLL h | ext h | av h | extAV h | witnessParam h | tennantFreeR h
+  | tennantFreeE1 h
   | tennantFreeE2 h | tennantFreeE3 h | tennantFreeL1 h | tennantFreeL2 h | tennantFreeL3 h
   | tennantClassR h | tennantClassL1 h | tennantClassL2 h | threeLLPrime h
   | trRule h => cases h
@@ -608,9 +610,9 @@ theorem nfRightWithoutEigenFresh_derives_param_collapse (memPred : P) (hmem : ar
   let sb : TFOTerm P ar := .tfo 0 (.eq (.bvar 0) (.param b))
   have hsa : LocallyClosedTerm sa := hlct_p a
   have hsb : LocallyClosedTerm sb := hlct_p b
-  rcases cutFreeToProves ⟨gtnf_symm_eq_cutFree (memPred := memPred) (hmem := hmem)
+  rcases cutFreeToProves ⟨gtnfSymmEqCutFree (memPred := memPred) (hmem := hmem)
     univTerm sb huniv_lc hsb⟩ with ⟨dsym_b⟩
-  rcases cutFreeToProves ⟨gtnf_trans_eq_cutFree (memPred := memPred) (hmem := hmem)
+  rcases cutFreeToProves ⟨gtnfTransEqCutFree (memPred := memPred) (hmem := hmem)
     sb univTerm sa hsb huniv_lc hsa⟩ with ⟨dtrans_ba⟩
   have hsb_univ := by simpa using NFRightWithoutEigenFresh.cut (hsingle_univ b) (.base dsym_b)
   have hsb_sa := by

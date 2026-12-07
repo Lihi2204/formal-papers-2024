@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Viktor Mirjanić and Challenger Mishra, "Symbolic Approximations to Ricci-flat Metrics Via Extrinsic
-Symmetries of Calabi-Yau Hypersurfaces", arXiv:2412.19778 (v1), https://arxiv.org/abs/2412.19778.
+Symmetries of Calabi-Yau Hypersurfaces", arXiv:2412.19778 (v2), https://arxiv.org/abs/2412.19778.
 Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -23,9 +23,9 @@ import Mathlib.RingTheory.RootsOfUnity.Complex
 # Fermat Calabi–Yau Hypersurfaces, Symmetry Graphs, and Rotational Factorization
 
 Formalization of Sections 2–3 of Viktor Mirjanić and Challenger Mishra, *"Symbolic Approximations
-to Ricci-flat Metrics Via Extrinsic Symmetries of Calabi-Yau Hypersurfaces"* (`arXiv:2412.19778v1`):
+to Ricci-flat Metrics Via Extrinsic Symmetries of Calabi-Yau Hypersurfaces"* (`arXiv:2412.19778v2`):
 
-## Source correspondence (`arXiv:2412.19778v1`)
+## Source correspondence (`arXiv:2412.19778v2`)
 
 1. **Calabi–Yau hypersurface families** (`body.tex` §2.2, §4.2–4.3, §6): `fermatPoly`,
    `fermatAffinePoly`, `fermatHypersurface`, nonemptiness of the Fermat torus, K3, quintic, and
@@ -37,7 +37,7 @@ to Ricci-flat Metrics Via Extrinsic Symmetries of Calabi-Yau Hypersurfaces"* (`a
    `k3SymmetryGraph` (`fig:k3_graph_sym`), `tianYauSymmetryGraph` (`fig:tian_graph_sym`),
    `spectralMatrix`, `projSpectralMatrix`, `projPowerSum` (including `not_projPowerSum_zero_eq_n`),
    and `modNetFeatures`.
-3. **Rotational symmetry factorization** (`body.tex` §3, Proposition 3.1, `\label{prop:f_rot_sym}`):
+3. **Rotational symmetry factorization** (`body.tex` §3, Proposition 3.1):
    counterexamples `not_exists_factor_pow_of_pow_eq_one_zero`,
    `not_exists_factor_pow_of_pow_eq_one_two`, and `not_exists_factor_pow_of_pow_eq_one_four`, and
    the sharp characterization `exists_factor_pow_iff_of_isPrimitiveRoot` for primitive `n`-th
@@ -51,7 +51,7 @@ to Ricci-flat Metrics Via Extrinsic Symmetries of Calabi-Yau Hypersurfaces"* (`a
    repaired in `exists_factor_pow_iff_of_isPrimitiveRoot`).
 2. Line `body.tex:190` prints `s₀ = n` instead of `s₀ = n + 1` in homogeneous coordinates
    `Z₀, …, Zₙ` (verified in `projPowerSum_zero` and `not_projPowerSum_zero_eq_n`).
-3. The Dwork gradient formula (`body.tex:477-479`, `\label{sec:phi_dwork}`) prints `Z_j^2` inside
+3. The Dwork gradient formula (`body.tex:477-479`, Section 4.3) prints `Z_j^2` inside
    the product and omits squaring each modulus (refuted by `not_dworkPoly_gradNormSq_paper_formula`,
    repaired in `dworkPoly_gradNormSq`).
 -/

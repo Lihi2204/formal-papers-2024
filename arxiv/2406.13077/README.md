@@ -1,5 +1,7 @@
 # `arxiv-2406.13077`: An Extension of Gauss's Arithmetic-Geometric Mean (AGM) to Three Variables Iteration Scheme
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of Kiyoshi Sogo, *An extension of Gauss's arithmetic-geometric mean (AGM) to three variables iteration scheme* (`arXiv:2406.13077v1`, main.tex).
 
 ## Source & Attribution

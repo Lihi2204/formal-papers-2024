@@ -20,7 +20,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 
 This module formalizes Section 2.3,
 Sections 9.2–9.3, and Appendix C of Yuan–Yuan–Sun
-(`arXiv:2412.05918v1`).
+(`arXiv:2412.05918v2`).
 
 ## Main declarations
 
@@ -53,10 +53,10 @@ Sections 9.2–9.3, and Appendix C of Yuan–Yuan–Sun
 
 ## Notes
 
-* Appendix C (`\label{lemma:pmbounded}`, `arXiv:2412.05918v1`, L2084–2089): the stated quadratic
+* Appendix C (`\label{lemma:pmbounded}`, `arXiv:2412.05918v2`, L2084–2089): the stated quadratic
   upper bound fails for both `+1` and `-1` signs as well as their `max` (`not_lemma_pmbounded_plus`,
   `not_lemma_pmbounded_minus`, `not_lemma_pmbounded_max`).
-* Section 9.2 (`\label{theo:extreme:bin}`, `arXiv:2412.05918v1`, L1050–1052): under binary
+* Section 9.2 (`\label{theo:extreme:bin}`, `arXiv:2412.05918v2`, L1050–1052): under binary
   feasibility (`IsBinaryFeasible n c`), strict off-diagonal negative curvature
   `barQ_ii + barQ_jj - 2 barQ_ij < 0` for `i ≠ j` implies `|xddot_r| = 1` for all `r`
   (`theo_extreme_bin`, `theo_extreme_bin_literal`), and the strict inequality is sharp:

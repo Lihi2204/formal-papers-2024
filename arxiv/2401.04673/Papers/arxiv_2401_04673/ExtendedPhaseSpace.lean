@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maciej Blaszak, Krzysztof Marciniak,
-   "Algebraic curves as a source of separable multi-Hamiltonian systems", arXiv:2401.04673 (v1),
+   "Algebraic curves as a source of separable multi-Hamiltonian systems", arXiv:2401.04673 (v2),
    https://arxiv.org/abs/2401.04673, DOI: https://doi.org/10.46298/ocnmp.12861. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 Under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), this module formalizes
 the $(2n + m\alpha)$-dimensional extended phase space
 $\mathcal{M} \subset \mathbb{R}^{2n + \alpha m}$ and canonical rank-$2n$ degenerate Poisson
-tensor $\pi_0$ from Section 5 of Błaszak–Marciniak (`arXiv:2401.04673v1`), with
+tensor $\pi_0$ from Section 5 of Błaszak–Marciniak (`arXiv:2401.04673v2`), with
 Casimir invariants $c_j^{(k)}$.
 
 ## Main declarations

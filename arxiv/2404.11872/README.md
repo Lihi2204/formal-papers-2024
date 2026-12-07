@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2404.11872`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *On length-preserving and area-preserving inverse curvature flow of planar curves with singularities* by Yunlong Yang, Yanwen Zhao, Jianbo Fang, and Yanlong Zhang (`arXiv:2404.11872`, DOI `10.1016/j.jde.2025.113517`).
 
 ## Scope

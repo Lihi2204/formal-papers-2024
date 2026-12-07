@@ -1,5 +1,7 @@
 # Application of Quantum Graph Theory to Metamaterial Design: Negative Refraction of Acoustic Waveguide Modes
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of T. M. Lawrie, T. A. Starkey, G. Tanner, D. B. Moore, P. Savage, and G. J. Chaplain, *"Application of Quantum Graph Theory to Metamaterial Design: Negative Refraction of Acoustic Waveguide Modes"* (`arXiv:2409.07133v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

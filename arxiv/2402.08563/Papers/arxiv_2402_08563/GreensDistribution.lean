@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Amartya Mukherjee, Melissa M. Stadt, Lena
    Podina, Mohammad Kohandel, Jun Liu, "Denoising Diffusion Restoration Tackles Forward and
-   Inverse Problems for the Laplace Operator", arXiv:2402.08563 (v1),
-   https://arxiv.org/abs/2402.08563v1. Original paper copyright (c) 2024 the author(s), licensed
+   Inverse Problems for the Laplace Operator", arXiv:2402.08563 (v2),
+   https://arxiv.org/abs/2402.08563v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -26,7 +26,7 @@ import Mathlib.Probability.Independence.InfinitePi
 
 This module formalizes Section 2.3.1 (`thm:greens_distribution`, `thm:dst_u_var`, `eq:dst_u_var`,
 `colt2024-sample.tex:149–177`) and Appendices B–C (`colt2024-sample.tex:496–576`) of
-`arXiv:2402.08563v1` under standard Lean axioms:
+`arXiv:2402.08563v2` under standard Lean axioms:
 
 * **Theorem 2 (`thm:greens_distribution`)**: Formalizes the free-space Newtonian conditional law
   `greensPointwiseConditionalLaw` ($\mathcal{N}(u_0(x,y), \sigma_f^2 K(x,y))$), proves explicit

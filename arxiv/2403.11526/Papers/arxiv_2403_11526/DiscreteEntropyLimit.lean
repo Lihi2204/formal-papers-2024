@@ -35,25 +35,25 @@ import Mathlib.MeasureTheory.Integral.Prod
 This module establishes the macroscopic PDE framework and Step 1 compactness of Section 4 of
 Ancona, Bentaibi, and Rossi (`arXiv:2403.11526v1`):
 
-* **Macroscopic LWR PDE theory** (Definitions 4.1--4.2, Theorems 4.3--4.4, Lemma 4.5):
+* **Macroscopic LWR PDE theory** (Definitions 4.1--4.2, Theorems 4.1--4.2, Lemma 4.3):
   `IsLWRWeakSolution`, `IsLWREntropySolution`, `lipschitzOnWith_lwrFlux`,
   `genuinelyNonlinearOn_lwrFlux`, `isLWREntropySolution_unique_ae`,
   `exists_unique_isLWREntropySolution` (proved under standard Lean axioms with zero megatheorems),
   `isLWREntropySolution_of_weak_and_interiorEntropy`, and `lInf_le_sqrt_l1_of_lipschitz`.
-* **Step 1 of Theorem 1.2** (`exists_subsubseq_l1_eulerianDensity_limit`): subsequence Cauchy
+* **Step 1 of Theorem 1.1** (`exists_subsubseq_l1_eulerianDensity_limit`): subsequence Cauchy
   compactness of the Eulerian discrete densities $\rho^{E,N}$ in $L^1([0, T] \times \mathbb{R})$
   for every $T \ge 0$ (and hence in $L^1_{\mathrm{loc}}([0, +\infty) \times \mathbb{R})$) under
   either `(H1)` (uniformly bounded initial discrete total variation) or `(H2)` (`IsVelocityV2`).
 * **Space-time test bounds and cellwise Eulerian integral decomposition**
   (`spacetimeTest_c2_bounds`, `integral_zero_norm_eulerianDensity_mul`) used in Step 2 of
-  Theorem 1.2 (`MicroMacroLimit.lean`).
+  Theorem 1.1 (`MicroMacroLimit.lean`).
 
 ## Source correspondence (`arXiv:2403.11526v1`)
 
 * Definitions 4.1 and 4.2.
-* Theorems 4.3 and 4.4.
-* Lemma 4.5.
-* Step 1 (`\label{convwassrho}`--`\label{eq:eq:rho-deltaT-est3}`) of Theorem 1.2.
+* Theorems 4.1 and 4.2.
+* Lemma 4.3.
+* Step 1 (`main.tex:1784--1990`, Eqs. (4.4)--(4.13)) of Theorem 1.1.
 
 ## Formalization Notes
 
@@ -69,7 +69,7 @@ namespace Papers.arxiv_2403_11526
 open MeasureTheory ProbabilityTheory Set Filter Function
 open scoped ContDiff NNReal ENNReal Topology
 
-/-! ### Section 1: LWR Weak and Kružkov Entropy Solutions (Definitions 4.1--4.2, Theorems 4.3--4.4)
+/-! ### Section 1: LWR Weak and Kružkov Entropy Solutions (Definitions 4.1--4.2, Theorems 4.1--4.2)
 -/
 
 /-- Distributional weak solution on $(0, +\infty) \times \mathbb{R}$ of the macroscopic LWR Cauchy
@@ -129,7 +129,7 @@ theorem genuinelyNonlinearOn_lwrFlux {v : ℝ → ℝ} {L : ℝ≥0}
   ScalarConservation.GenuinelyNonlinearOn.of_strictConcaveOn (strictConcaveOn_lwrFlux hv1 hv2)
 
 /-- Almost-everywhere uniqueness on $(0, +\infty) \times \mathbb{R}$ of $[0, 1]$-valued LWR Kružkov
-entropy solutions sharing $\bar{\rho} \in L^\infty(\mathbb{R}; [0, 1])$ (Theorem 4.3 uniqueness,
+entropy solutions sharing $\bar{\rho} \in L^\infty(\mathbb{R}; [0, 1])$ (Theorem 4.1 uniqueness,
 proved under standard Lean axioms). -/
 theorem isLWREntropySolution_unique_ae {v : ℝ → ℝ} {L : ℝ≥0} (hv : IsVelocityV1 v L)
     {barRho : ℝ → ℝ} (hbar_lp : MemLp barRho ∞ volume)
@@ -153,7 +153,7 @@ theorem isLWREntropySolution_unique_ae {v : ℝ → ℝ} {L : ℝ≥0} (hv : IsV
   exact ScalarConservation.boundaryEntropy_uniqueness_ae hfExt_lip hbar_lp h1 h2
 
 /-- **Existence and uniqueness of $[0, 1]$-valued LWR Kružkov entropy solutions**
-(Theorem 4.3, proved under standard Lean axioms with zero megatheorems). -/
+(Theorem 4.1, proved under standard Lean axioms with zero megatheorems). -/
 theorem exists_unique_isLWREntropySolution {v : ℝ → ℝ} {L : ℝ≥0} (hv : IsVelocityV1 v L)
     {barRho : ℝ → ℝ} (hbar_lp : MemLp barRho ∞ volume)
     (hbar_mem : ∀ᵐ x ∂volume, barRho x ∈ Icc (0 : ℝ) 1) :
@@ -247,7 +247,7 @@ theorem exists_unique_isLWREntropySolution {v : ℝ → ℝ} {L : ℝ≥0} (hv :
   exact isLWREntropySolution_unique_ae hv hbar_lp hbar_mem hρ₂_mem hρ_ae hρ₂ hρ_lwr
 
 /-- **Chen--Rascle--Panov strong-trace and uniqueness criterion for the LWR model**
-(Theorem 4.4): under `IsVelocityV1` and
+(Theorem 4.2): under `IsVelocityV1` and
 `IsVelocityV2`, any $[0, 1]$-valued weak solution satisfying the interior Kružkov entropy
 inequalities on $(0, +\infty) \times \mathbb{R}$ is the unique global LWR Kružkov entropy
 solution. -/
@@ -265,7 +265,7 @@ theorem isLWREntropySolution_of_weak_and_interiorEntropy {v : ℝ → ℝ} {L : 
     (lipschitzOnWith_lwrFlux hv1) (genuinelyNonlinearOn_lwrFlux hv1 hv2) hbar_lp hbar_mem
     hρ_mem hρ_weak hρ_ent
 
-/-- Lemma 4.5: for any $1$-Lipschitz function
+/-- Lemma 4.3: for any $1$-Lipschitz function
 $f \in L^1(\mathbb{R}) \cap L^\infty(\mathbb{R})$,
 $\|f\|_{L^\infty(\mathbb{R})} \le \sqrt{\|f\|_{L^1(\mathbb{R})}}$. -/
 theorem lInf_le_sqrt_l1_of_lipschitz {f : ℝ → ℝ} (hf : LipschitzWith 1 f)
@@ -555,7 +555,7 @@ private lemma integrableOn_bdd_rect {T a b C : ℝ} {f : ℝ × ℝ → ℝ}
   · rw [indicator_of_mem hpK]; exact hbd p hpK
   · rw [indicator_of_notMem hpK, hout p hp fun hm2 ↦ hpK ⟨hp.1, hm2⟩, norm_zero]
 
-/-- Step 1 of Theorem 1.2: along any subsequence extracted by Proposition 3.7, under either `(H1)`
+/-- Step 1 of Theorem 1.1: along any subsequence extracted by Proposition 3.8, under either `(H1)`
 (uniformly bounded initial discrete total variation) or `(H2)` (`IsVelocityV2`), the Eulerian
 discrete densities form a Cauchy sequence in $L^1([0, T] \times \mathbb{R})$ for every $T \ge 0$,
 and hence converge in $L^1([0, T] \times \mathbb{R})$ (and in $L^1_{\mathrm{loc}}([0, +\infty)

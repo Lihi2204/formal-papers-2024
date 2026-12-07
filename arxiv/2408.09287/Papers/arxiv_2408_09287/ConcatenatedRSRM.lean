@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Amir Tasbihi, Frank R. Kschischang, "On
-   Binary Shadow Codes", arXiv:2408.09287 (v1), https://arxiv.org/abs/2408.09287. Original paper
+   Binary Shadow Codes", arXiv:2408.09287 (v3), https://arxiv.org/abs/2408.09287. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Mathlib.RingTheory.PowerBasis
 # RS–RM Concatenation: Construction, Theorem 5, and Corollary 2
 
 This module formalizes Section 5 of Amir Tasbihi and Frank R. Kschischang,
-*"On Binary Shadow Codes"* (`arXiv:2408.09287v1`).
+*"On Binary Shadow Codes"* (`arXiv:2408.09287v3`).
 
 ## Main declarations
 
@@ -45,7 +45,7 @@ This module formalizes Section 5 of Amir Tasbihi and Frank R. Kschischang,
 
 ## Source correspondence
 - Section 5 (`main.tex` lines 475–573, Figure 2 `rsrmv2.pdf`), Theorem 5 (`thm:rmrs`),
-  Corollary 2, Eqs. (21)–(23), `arXiv:2408.09287v1`.
+  Corollary 2, Eqs. (21)–(23), `arXiv:2408.09287v3`.
 
 ## Formalization Notes
 None.

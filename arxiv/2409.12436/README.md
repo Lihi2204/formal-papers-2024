@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2409.12436`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical models, formulations, Benders decomposition cuts,
 statistical gap-estimation results, and structural insights in *Approximate Resolution of
 Stochastic Choice-based Discrete Planning*.
@@ -22,7 +24,7 @@ standing assumption of the paper.
 
 ### 1. Proposition 3: Critical-Item Equality Condition
 
-- **Source location**: Section 3.2.2, Proposition 3 (`\label{prop:frac1}`, lines 508–516) and
+- **Source location**: Section 3.2.2, Proposition 3 (lines 508–516) and
   Appendix A.1.3 (lines 1685–1708) of `arXiv:2409.12436`.
 - **Published statement**: Options are sorted in descending reward order
   $r_{i\pi_0} > r_{i\pi_1} > \cdots > r_{i\pi_{|\mathcal{J}|-1}}$, and the critical item $j_i^*$
@@ -54,7 +56,7 @@ standing assumption of the paper.
 
 ### 2. Proposition 4, Eq. `(33)` / `(A.17)`: Un-transposed Index in Cut Coefficient
 
-- **Source location**: Section 3.2.2, Proposition 4 (`\label{prop:frac2}`, Eq. `(33)`, lines 542–546) and Appendix A.1.4, Eq. `(A.17)` (lines 1720–1722) of
+- **Source location**: Section 3.2.2, Proposition 4 (Eq. `(33)`, lines 542–546) and Appendix A.1.4, Eq. `(A.17)` (lines 1720–1722) of
   `arXiv:2409.12436`.
 - **Published statement**: In expanding Eq. `(A.16)`,
   $$\bar{\lambda}'_i + \sum_{j \in \mathcal{J}} \bar{\nu}'_{ij} x_j + \sum_{j \in \mathcal{J}} \sum_{k \in \mathcal{J}} \bar{\mu}'_{ijk} (1 - \delta_{ijk} x_k),$$
@@ -71,7 +73,7 @@ standing assumption of the paper.
   `Papers.arxiv_2409_12436.prop4_index_swap_invalid_cut_counterexample`
   (`Papers/arxiv_2409_12436/Errata.lean`).
   With `u = (0, 1, 2)`, `r = (0, 10, 1)`, and `xbar = (1, 4/5, 3/5) ∈ caopRelaxSpace 2`, the
-  capacities are `β = (0, 2/5, 3/5)`, so `k* = 1` (`some 1`) satisfies exact prefix-sum equality
+  capacities are `β = (1/5, 2/5, 3/5)`, so `k* = 1` (`some 1`) satisfies exact prefix-sum equality
   `2/5 + 3/5 = 1`, `λ' = 1`, `η = (0, 9, 0)`, and there is no tie at `some 0` (`2/5 ≠ 4/5`).
   The literal cut Eq. `(33)` (`prop4LiteralCut`) simplifies to `10 - 9 x_{some 0}`, which
   evaluates to `1 < 10 = spOptVal u r x*` at the optimal integer assortment
@@ -87,7 +89,7 @@ standing assumption of the paper.
 
 ### 3. Proposition 4, Eqs. `(31)`–`(32)` & `(A.14)`: Double-Counting at Ties
 
-- **Source location**: Section 3.2.2, Proposition 4 (`\label{prop:frac2}`, Eqs. `(31)`–`(32)`,
+- **Source location**: Section 3.2.2, Proposition 4 (Eqs. `(31)`–`(32)`,
   lines 530–540) and Appendix A.1.4, Eq. `(A.14)` (line 1718) of `arXiv:2409.12436`.
 - **Published statement**:
   $$\bar{\nu}'_{ij} = \bar{\eta}_{ij} \cdot \mathbb{I}\{\bar{\beta}_{ij} = \bar{x}_j\}, \qquad
@@ -119,7 +121,7 @@ standing assumption of the paper.
 
 ### 4. Proposition 4: Relaxation vs. Equivalence with Cut `(30)`
 
-- **Source location**: Section 3.2.2, Proposition 4 (`\label{prop:frac2}`, lines 542–545) and
+- **Source location**: Section 3.2.2, Proposition 4 (lines 542–545) and
   Appendix A.1.4 (Eqs. `(A.13)`–`(A.17)`, lines 1716–1723) of `arXiv:2409.12436`.
 - **Published statement**: "Then Cut `(30)` is equivalent to [Cut `(33)`]", with Eqs. `(A.13)`–`(A.17)` written as a chain of equalities from
   $\bar{\lambda}'_i + \sum_j \bar{\eta}_{ij} \bar{\beta}_{ij}$ to the linear cut in $\bs{x}$.
@@ -155,7 +157,7 @@ standing assumption of the paper.
 - **Title**: *Approximate Resolution of Stochastic Choice-based Discrete Planning*
 - **Author(s)**: Jiajie Zhang, Yun Hui Lin, Gerardo Berbeglia
 - **Copyright**: Copyright © 2024 Jiajie Zhang, Yun Hui Lin, Gerardo Berbeglia (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2409.12436 (`arXiv:2409.12436`); arXiv math.OC (2024)
+- **Source**: https://arxiv.org/abs/2409.12436 (`arXiv:2409.12436v1`); arXiv math.OC (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -177,16 +179,15 @@ standing assumption of the paper.
 
 ## Module Map
 
-All declarations live in `namespace Papers.arxiv_2409_12436` and are exported via
-`Papers/arxiv_2409_12436.lean`.
+All declarations live in `namespace Papers.arxiv_2409_12436` across the eight modules below:
 
 | Module | Paper Sections & Results | Key Declarations |
 |:--- |:--- |:--- |
 | `Defs.lean` | Sec. 2.1 (`[DPP]`, Eqs. `(1)`–`(4)`) | `polyhedralBinarySet`, `polyhedralRelaxSet`, `offerSet`, `IsUtilityMaximizer`, `IsUniqueUtilityMaximizer`, `chosenOption`, `choiceIndicator`, `scenarioRevenue`, `integrable_scenarioRevenue`, `dppObjective`, `dppOptVal`, `exists_dppOptVal_attained`, `dppObjective_eq_integral_unique` |
 | `Applications.lean` | Sec. 2.2–2.5 (`[CAOP]`, `[FLoP]`, `[MSMFLP]`, Eqs. `(5)`–`(10)`) | `caopDecisionSpace`, `caopOptVal_eq_dppOptVal`, `flopDecisionSpace`, `flopReward_lt_iff_flopUtility_gt`, `flopOptVal_eq_dppOptVal`, `msmflpDecisionSpace`, `huffUtility`, `msmflpReward`, `msmflpReward_mono`, `msmflpOptVal_eq_dppOptVal` |
 | `Formulation.lean` | Sec. 3.1 (`[ADPP]` MILP, Eqs. `(11)`–`(15f)`) | `IsADPPFeasible`, `adppObj`, `adppOptVal`, `adppObj_eq_saaIndexedObjective`, `isADPPFeasible_unique_y_of_injOn`, `adppOptVal_eq_saaMax_of_injOn`, `exists_binary_adpp_attaining_max_reward`, `exists_adppOptVal_attained` |
-| `BendersInteger.lean` | Sec. 3.2, 3.2.1 & App. A.1.1 (`[MP]`, `[SP_i]`, `[DSP_i]`, Prop. 1 `\label{prop:dsp}`, Cut `(21)`) | `IsSPFeasible`, `spOptVal`, `IsMPFeasible`, `mpOptVal_eq_adppOptVal`, `IsDSPFeasible`, `dspObj`, `dspOptVal`, `spObj_le_dspObj`, `prop1Lam`, `prop1Mu`, `prop1Nu`, `prop1_dsp_optimal`, `integerBendersCut`, `integerBendersCut_valid_and_tight`, `isBendersCut_integerBendersCut` |
-| `BendersFractional.lean` | Sec. 3.2.2 & App. A.1.2–A.1.4 (`[nSP_i]`, `[nDSP_i]`, Prop. 2 `\label{prop:newCAC}`, repaired Prop. 3 `\label{prop:frac1}`, Cut `(30)`, repaired Prop. 4 `\label{prop:frac2}`) | `rankParam`, `nspBeta`, `IsNSPFeasible`, `nspOptVal_eq_neg_boxMinCost`, `prop2_isNSPFeasible_iff_isSPFeasible`, `prop2_nspOptVal_eq_spOptVal`, `IsNDSPFeasible`, `IsCriticalIndex`, `existsUnique_isCriticalIndex`, `prop3_ndsp_optimal`, `prop3_strong_duality`, `betaBendersCut`, `fractionalBendersCut`, `prop4_fractionalBendersCut_valid_and_tight`, `isBendersCut_fractionalBendersCut` |
+| `BendersInteger.lean` | Sec. 3.2, 3.2.1 & App. A.1.1 (`[MP]`, `[SP_i]`, `[DSP_i]`, Prop. 1, Cut `(21)`) | `IsSPFeasible`, `spOptVal`, `IsMPFeasible`, `mpOptVal_eq_adppOptVal`, `IsDSPFeasible`, `dspObj`, `dspOptVal`, `spObj_le_dspObj`, `prop1Lam`, `prop1Mu`, `prop1Nu`, `prop1_dsp_optimal`, `integerBendersCut`, `integerBendersCut_valid_and_tight`, `isBendersCut_integerBendersCut` |
+| `BendersFractional.lean` | Sec. 3.2.2 & App. A.1.2–A.1.4 (`[nSP_i]`, `[nDSP_i]`, Prop. 2, repaired Prop. 3, Cut `(30)`, repaired Prop. 4) | `rankParam`, `nspBeta`, `IsNSPFeasible`, `nspOptVal_eq_neg_boxMinCost`, `prop2_isNSPFeasible_iff_isSPFeasible`, `prop2_nspOptVal_eq_spOptVal`, `IsNDSPFeasible`, `IsCriticalIndex`, `existsUnique_isCriticalIndex`, `prop3_ndsp_optimal`, `prop3_strong_duality`, `betaBendersCut`, `fractionalBendersCut`, `prop4_fractionalBendersCut_valid_and_tight`, `isBendersCut_fractionalBendersCut` |
 | `HeuristicAndInsight.lean` | Sec. 3.2.3 (greedy rounding), Sec. 3.2.4 (stabilization, Eqs. `(34)`–`(35)`), Sec. 6 (cooperative scenarios & `[SAFLP]`, Eqs. `(48)`–`(51b)`) | `caopGreedyRound_mem_caopDecisionSpace`, `flopGreedyRound_mem_flopDecisionSpace`, `msmflpGreedyRound_mem_msmflpDecisionSpace`, `stabilizeIterate_mem_polyhedralRelaxSet`, `updateStabilizer_mem_convexHull`, `stage1_stopping_criterion_bound`, `IsCooperativeScenario`, `cooperativeScenarios`, `isCooperativeScenario_iff_spOptVal_eq_saflpSpOptVal`, `reducedADPPOptVal_eq_adppOptVal`, `msmflp_cooperativeScenarios_eq_univ`, `msmflp_adppOptVal_eq_saflpOptVal` |
 | `GapEstimation.lean` | Sec. 4 (SAA convergence, bias, monotonicity, gap estimators, Eqs. `(36)`–`(43)`) | `saaEmpObj`, `saaMaxVal_eq_neg_saaOptimalValue`, `kleywegt_saaOptSet_subset_exp_bound`, `tendsto_prob_saaOptSet_subset`, `dppOptVal_le_integral_saaMaxVal`, `repMean`, `integral_repMean_eq`, `integral_saaMaxVal_succ_le_of_iid`, `repMeanVar`, `integral_repMeanVar_eq_variance_div`, `exactLowerBound_le_dppOptVal`, `validationMean`, `bestValidationVal`, `relOptGap`, `relOptGapUpper`, `integral_relOptGap_nonneg_of_indep` |
 | `Errata.lean` | Sec. 3.2.2 & App. A.1.3–A.1.4 counterexamples | `prop3_equality_condition_counterexample`, `prop4_index_swap_invalid_cut_counterexample`, `prop4_tie_double_counting_counterexample`, `prop4_non_equivalence_counterexample` |

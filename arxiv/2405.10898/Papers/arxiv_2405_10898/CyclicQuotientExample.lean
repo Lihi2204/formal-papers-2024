@@ -14,7 +14,8 @@ public import Mathlib.Algebra.MonoidAlgebra.Basic
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.RingTheory.MvPowerSeries.Basic
 public import Mathlib.RingTheory.PowerSeries.Inverse
-public import Papers.arxiv_2405_10898.LimitFiltration
+public import Papers.arxiv_2405_10898.CyclicQuotientSemigroup
+public import Papers.arxiv_2405_10898.PoincareSeries
 
 import Mathlib.RingTheory.Ideal.Span
 import Mathlib.Tactic.FinCases
@@ -24,34 +25,33 @@ import Mathlib.Tactic.Ring
 /-!
 # Cyclic Quotient Singularity $X_{5, 2}$: Toric Filtration and Topological Poincaré Series
 
-This module formalizes Section 4, Example 4.1 (`\label{ex:1}`) of Némethi and Veys on the
+This module formalizes Section 4, Example 1.1 of Némethi and Veys on the
 $2$-dimensional cyclic quotient singularity $X_{5, 2} = \mathrm{Spec}(\mathbb{C}[\mathcal{S}])$
-with reduced Weil divisor $(S, o)$ defined by $y = z = w = 0$.
+with reduced Weil divisor $(S, o)$ defined by $y = z = w = 0$ (building on the semigroup, Weil
+divisor ideal, and toric weight setup in `CyclicQuotientSemigroup.lean`).
 
 ## Main declarations
 
-* `Papers.«arxiv-2405.10898».cyclicQuotientSemigroup`: the affine semigroup
-  $\mathcal{S} = \sigma^\vee \cap \mathbb{Z}^2 = \{(a, b) \in \mathbb{N}^2 \mid 2b \le 5a\}$
-  of integral lattice points in $\sigma^\vee = \mathbb{R}_{\ge 0}\langle (1, 0), (2, 5)\rangle$,
-  its four minimal generators `genX = (1, 0)`, `genY = (1, 1)`, `genZ = (1, 2)`,
-  `genW = (2, 5)` (`cyclicQuotientSemigroup_eq_closure`), the horizontal-slice normal form
-  `cyclicQuotientNormalFormEquiv`, and the three syzygy relations in $\mathbb{C}[\mathcal{S}]$:
-  $xz = y^2$ (`monX_mul_monZ`), $xw = yz^2$ (`monX_mul_monW`), and $yw = z^3$ (`monY_mul_monW`).
-* `Papers.«arxiv-2405.10898».dualConeRayLeft`, `Papers.«arxiv-2405.10898».rayE1_0`,
-  `Papers.«arxiv-2405.10898».rayE2_0`, `Papers.«arxiv-2405.10898».rayStrictS`,
-  `Papers.«arxiv-2405.10898».rayE1`, `Papers.«arxiv-2405.10898».toricWeight`: the dual fan rays
-  of the minimal embedded resolution $\widetilde{X}_0$ and the step-$m$ blowup $\widetilde{X}_m$,
-  together with the divisorial weight $\mathrm{val}_{E_{1, m}}(t^a s^b) = a + m b$ taking values
-  $1, 1 + m, 1 + 2m, 2 + 5m$ on $x, y, z, w$.
 * `Papers.«arxiv-2405.10898».cyclicQuotientFiltration`,
+  `Papers.«arxiv-2405.10898».cyclicQuotientGradedPieceEquiv`,
+  `Papers.«arxiv-2405.10898».gradedPieceDim_cyclicQuotientFiltration`,
   `Papers.«arxiv-2405.10898».poincareSeriesCyclicQuotient`,
   `Papers.«arxiv-2405.10898».mul_poincareSeriesCyclicQuotient`,
   `Papers.«arxiv-2405.10898».poincareSeriesCyclicQuotient_coeff_eq_inv_one_sub_X`: the filtration
-  $\mathcal{F}_{I, m}(\ell)$ spanned by monomials of weight $\ge \ell$, its horizontal-slice
-  generating function identity
+  $\mathcal{F}_{I, m}(\ell)$ spanned by monomials of weight $\ge \ell$, the explicit
+  $\mathbb{C}$-linear isomorphism identifying graded pieces with `weightFiber m ℓ → ℂ`,
+  `poincareSeriesCyclicQuotient` defined from `gradedPieceDim ℂ (cyclicQuotientFiltrationUnit m)`,
+  its horizontal-slice generating function identity
   $$(1 - t)(1 - t^{2 + 5m}) P_{\mathcal{F}_{I, m}}(t) =
     1 + t^{1 + m} + t^{1 + 2m} + t^{2 + 3m} + t^{2 + 4m},$$
   and coefficientwise stabilization to $(1 - t)^{-1}$.
+* `Papers.«arxiv-2405.10898».cyclicQuotientFiltrationGBar`,
+  `Papers.«arxiv-2405.10898».cyclicQuotientFiltrationG`,
+  `Papers.«arxiv-2405.10898».poincareSeriesCyclicQuotientLimit`,
+  `Papers.«arxiv-2405.10898».poincareSeriesCyclicQuotientLimit_eq_inv_one_sub_X`,
+  `Papers.«arxiv-2405.10898».poincareSeriesCyclicQuotient_coeff_eq_limit`: the intrinsic and
+  lifted limit filtrations on $\mathbb{C}[\mathcal{S}]/(y, z, w) \simeq_{\mathbb{C}} \mathbb{C}[x]$
+  and equality $P_{\overline{\mathcal{G}_I}}(t) = (1 - t)^{-1}$.
 * `Papers.«arxiv-2405.10898».topologicalSeriesFractional`,
   `Papers.«arxiv-2405.10898».mul_topologicalSeriesFractional`,
   `Papers.«arxiv-2405.10898».integralExponentSubseries`,
@@ -64,345 +64,29 @@ with reduced Weil divisor $(S, o)$ defined by $y = z = w = 0$.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2405.10898`, Section `\label{s:ex}`,
-  Example 4.1 `\label{ex:1}`):
-  * Semigroup $\mathcal{S}$, generators, and syzygies: `cyclicQuotientSemigroup`, `genX`, `genY`,
-    `genZ`, `genW`, `cyclicQuotientSemigroup_eq_closure`, `monX_mul_monZ`, `monX_mul_monW`,
-    `monY_mul_monW`.
-  * Dual fan rays and divisorial weight: `dualConeRayLeft`, `rayE1_0`, `rayE2_0`, `rayStrictS`,
-    `rayE1`, `toricWeight`.
-  * Filtration $\mathcal{F}_{I, m}$ and $1$-variable Poincaré series: `cyclicQuotientFiltration`,
+* `main.tex` (`arXiv:2405.10898`, Section 4, Example 1.1):
+  * Filtration $\mathcal{F}_{I, m}$, graded pieces, and $1$-variable Poincaré series:
+    `cyclicQuotientFiltration`, `cyclicQuotientGradedPieceEquiv`,
     `poincareSeriesCyclicQuotient`, `mul_poincareSeriesCyclicQuotient`,
     `poincareSeriesCyclicQuotient_coeff_eq_inv_one_sub_X`.
+  * Limit filtration $\overline{\mathcal{G}_I}$ and $(1 - t)^{-1}$:
+    `cyclicQuotientFiltrationGBar`, `cyclicQuotientFiltrationG`,
+    `poincareSeriesCyclicQuotientLimit_eq_inv_one_sub_X`,
+    `poincareSeriesCyclicQuotient_coeff_eq_limit`.
   * Two-variable topological Poincaré series $Z_o(t, s)$: `topologicalSeriesFractional`,
     `mul_topologicalSeriesFractional`, `integralExponentSubseries`, `specializeSEqOne`,
     `specializeSEqOne_topologicalSeriesIntegral`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2405_10898
-
-/-! ### 4.1.1 Semigroup $\mathcal{S} = \sigma^\vee \cap \mathbb{Z}^2$ and Algebra -/
-
-/-- The affine semigroup $\mathcal{S} = \sigma^\vee \cap \mathbb{Z}^2$ of integral lattice points in
-the cone $\sigma^\vee = \mathbb{R}_{\ge 0}\langle (1, 0), (2, 5)\rangle$, characterized by
-$2b \le 5a$ in $\mathbb{N} \times \mathbb{N}$ (`arXiv:2405.10898`, Example 4.1). -/
-def cyclicQuotientSemigroup : AddSubmonoid (ℕ × ℕ) where
-  carrier := {p : ℕ × ℕ | 2 * p.2 ≤ 5 * p.1}
-  zero_mem' := by decide
-  add_mem' {p q} hp hq := by
-    change 2 * (p.2 + q.2) ≤ 5 * (p.1 + q.1)
-    change 2 * p.2 ≤ 5 * p.1 at hp
-    change 2 * q.2 ≤ 5 * q.1 at hq
-    omega
-
-instance instDecidableMemCyclicQuotientSemigroup (p : ℕ × ℕ) :
-    Decidable (p ∈ cyclicQuotientSemigroup) :=
-  inferInstanceAs (Decidable (2 * p.2 ≤ 5 * p.1))
-
-@[simp]
-theorem mem_cyclicQuotientSemigroup (p : ℕ × ℕ) :
-    p ∈ cyclicQuotientSemigroup ↔ 2 * p.2 ≤ 5 * p.1 :=
-  Iff.rfl
-
-/-- Characterization of `(a, b) ∈ cyclicQuotientSemigroup` as membership in the rational cone
-generated by `(1, 0)` and `(2, 5)`. -/
-theorem mem_cyclicQuotientSemigroup_iff_cone (a b : ℕ) :
-    (a, b) ∈ cyclicQuotientSemigroup ↔
-      ∃ (u v : ℚ), 0 ≤ u ∧ 0 ≤ v ∧ (a : ℚ) = u * 1 + v * 2 ∧ (b : ℚ) = u * 0 + v * 5 := by
-  rw [mem_cyclicQuotientSemigroup]
-  constructor
-  · intro hab
-    refine ⟨((5 * a - 2 * b : ℕ) : ℚ) / 5, (b : ℚ) / 5, ?_, ?_, ?_, ?_⟩
-    · positivity
-    · positivity
-    · have habQ : (2 * b : ℚ) ≤ 5 * a := by exact_mod_cast hab
-      rw [Nat.cast_sub hab]
-      push_cast
-      linarith
-    · ring
-  · rintro ⟨u, v, hu, hv, ha, hb⟩
-    have h1 : (2 * b : ℚ) ≤ 5 * a := by linarith
-    exact_mod_cast h1
-
-/-- Generator $x = (1, 0) \in \mathcal{S}$. -/
-def genX : cyclicQuotientSemigroup := ⟨(1, 0), by decide⟩
-
-/-- Generator $y = (1, 1) \in \mathcal{S}$. -/
-def genY : cyclicQuotientSemigroup := ⟨(1, 1), by decide⟩
-
-/-- Generator $z = (1, 2) \in \mathcal{S}$. -/
-def genZ : cyclicQuotientSemigroup := ⟨(1, 2), by decide⟩
-
-/-- Generator $w = (2, 5) \in \mathcal{S}$. -/
-def genW : cyclicQuotientSemigroup := ⟨(2, 5), by decide⟩
-
-/-- Minimal lattice points on the first five horizontal lines $b = 0, 1, 2, 3, 4$ of
-$\sigma^\vee$: $(0, 0), (1, 1), (1, 2), (2, 3), (2, 4)$. -/
-def sliceBasePoint : Fin 5 → cyclicQuotientSemigroup
-  | ⟨0, _⟩ => ⟨(0, 0), by decide⟩
-  | ⟨1, _⟩ => ⟨(1, 1), by decide⟩
-  | ⟨2, _⟩ => ⟨(1, 2), by decide⟩
-  | ⟨3, _⟩ => ⟨(2, 3), by decide⟩
-  | ⟨4, _⟩ => ⟨(2, 4), by decide⟩
-
-@[simp]
-theorem sliceBasePoint_zero : sliceBasePoint 0 = 0 := rfl
-
-@[simp]
-theorem sliceBasePoint_one : sliceBasePoint 1 = genY := rfl
-
-@[simp]
-theorem sliceBasePoint_two : sliceBasePoint 2 = genZ := rfl
-
-theorem sliceBasePoint_three : sliceBasePoint 3 = genY + genZ := by
-  ext <;> rfl
-
-theorem sliceBasePoint_four : sliceBasePoint 4 = 2 • genZ := by
-  ext <;> rfl
-
-private lemma sliceBasePoint_fst_le (r : Fin 5) :
-    5 * (sliceBasePoint r).1.1 ≤ 2 * r.1 + 4 := by
-  rcases r with ⟨_ | _ | _ | _ | _ | k, hk⟩
-  · dsimp only [sliceBasePoint]; omega
-  · dsimp only [sliceBasePoint]; omega
-  · dsimp only [sliceBasePoint]; omega
-  · dsimp only [sliceBasePoint]; omega
-  · dsimp only [sliceBasePoint]; omega
-  · omega
-
-private lemma sliceBasePoint_snd (r : Fin 5) :
-    (sliceBasePoint r).1.2 = r.1 := by
-  rcases r with ⟨_ | _ | _ | _ | _ | k, hk⟩
-  · rfl
-  · rfl
-  · rfl
-  · rfl
-  · rfl
-  · omega
-
-theorem sliceBasePoint_mem_closure (r : Fin 5) :
-    sliceBasePoint r ∈ AddSubmonoid.closure ({genX, genY, genZ, genW} :
-      Set cyclicQuotientSemigroup) := by
-  rcases r with ⟨_ | _ | _ | _ | _ | k, hk⟩
-  · exact zero_mem _
-  · exact AddSubmonoid.subset_closure (Set.mem_insert_of_mem _ (Set.mem_insert _ _))
-  · exact AddSubmonoid.subset_closure
-      (Set.mem_insert_of_mem _ (Set.mem_insert_of_mem _ (Set.mem_insert _ _)))
-  · exact add_mem
-      (AddSubmonoid.subset_closure (Set.mem_insert_of_mem _ (Set.mem_insert _ _)))
-      (AddSubmonoid.subset_closure
-        (Set.mem_insert_of_mem _ (Set.mem_insert_of_mem _ (Set.mem_insert _ _))))
-  · exact nsmul_mem (AddSubmonoid.subset_closure
-      (Set.mem_insert_of_mem _ (Set.mem_insert_of_mem _ (Set.mem_insert _ _)))) 2
-  · omega
-
-/-- Horizontal-slice normal form bijection $\mathcal{S} \simeq \mathbb{N} \times \mathrm{Fin}\, 5
-\times \mathbb{N}$, writing every lattice point in $\sigma^\vee$ uniquely as
-$k \cdot (1, 0) + p_r + q \cdot (2, 5)$ with $r \in \{0, 1, 2, 3, 4\}$. -/
-def cyclicQuotientNormalFormEquiv : cyclicQuotientSemigroup ≃ ℕ × Fin 5 × ℕ where
-  toFun s :=
-    let r : Fin 5 := ⟨s.1.2 % 5, Nat.mod_lt s.1.2 (by decide)⟩
-    let q : ℕ := s.1.2 / 5
-    (s.1.1 - (sliceBasePoint r).1.1 - 2 * q, r, q)
-  invFun t := t.1 • genX + sliceBasePoint t.2.1 + t.2.2 • genW
-  left_inv s := by
-    rcases s with ⟨⟨a, b⟩, hab⟩
-    change 2 * b ≤ 5 * a at hab
-    have hrem : b % 5 < 5 := Nat.mod_lt b (by decide)
-    have hrb := sliceBasePoint_fst_le ⟨b % 5, hrem⟩
-    dsimp only at hrb
-    have hbase : (sliceBasePoint ⟨b % 5, hrem⟩).1.1 + 2 * (b / 5) ≤ a := by omega
-    have hr2 : (sliceBasePoint ⟨b % 5, hrem⟩).1.2 = b % 5 :=
-      sliceBasePoint_snd ⟨b % 5, hrem⟩
-    ext
-    · change (a - (sliceBasePoint ⟨b % 5, hrem⟩).1.1 - 2 * (b / 5)) * 1 +
-        (sliceBasePoint ⟨b % 5, hrem⟩).1.1 + (b / 5) * 2 = a
-      omega
-    · change (a - (sliceBasePoint ⟨b % 5, hrem⟩).1.1 - 2 * (b / 5)) * 0 +
-        (sliceBasePoint ⟨b % 5, hrem⟩).1.2 + (b / 5) * 5 = b
-      rw [hr2]
-      omega
-  right_inv := by
-    rintro ⟨k, r, q⟩
-    have hr2 : (sliceBasePoint r).1.2 = r.1 := sliceBasePoint_snd r
-    have hsum2 : (k • genX + sliceBasePoint r + q • genW).1.2 = r.1 + 5 * q := by
-      change k * 0 + (sliceBasePoint r).1.2 + q * 5 = r.1 + 5 * q
-      rw [hr2]
-      ring
-    have hmod : (r.1 + 5 * q) % 5 = r.1 := by
-      rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt r.2]
-    have hdiv : (r.1 + 5 * q) / 5 = q := by
-      rw [Nat.add_mul_div_left _ _ (by decide : 0 < 5), Nat.div_eq_of_lt r.2, zero_add]
-    have hr_eq : (⟨(k • genX + sliceBasePoint r + q • genW).1.2 % 5,
-        Nat.mod_lt _ (by decide)⟩ : Fin 5) = r := by
-      ext
-      dsimp only
-      rw [hsum2, hmod]
-    ext
-    · dsimp only
-      rw [hr_eq]
-      change k * 1 + (sliceBasePoint r).1.1 + q * 2 - (sliceBasePoint r).1.1 -
-        2 * ((k • genX + sliceBasePoint r + q • genW).1.2 / 5) = k
-      rw [hsum2, hdiv]
-      omega
-    · exact congrArg Fin.val hr_eq
-    · dsimp only
-      rw [hsum2, hdiv]
-
-/-- Every element of `cyclicQuotientSemigroup` lies in the submonoid generated by
-`{genX, genY, genZ, genW}`. -/
-theorem mem_closure_generators (s : cyclicQuotientSemigroup) :
-    s ∈ AddSubmonoid.closure ({genX, genY, genZ, genW} : Set cyclicQuotientSemigroup) := by
-  rw [← cyclicQuotientNormalFormEquiv.symm_apply_apply s]
-  rcases cyclicQuotientNormalFormEquiv s with ⟨k, r, q⟩
-  change k • genX + sliceBasePoint r + q • genW ∈ _
-  refine add_mem (add_mem (nsmul_mem (AddSubmonoid.subset_closure (by simp)) k)
-    (sliceBasePoint_mem_closure r)) (nsmul_mem (AddSubmonoid.subset_closure (by simp)) q)
-
-/-- The four lattice points $(1, 0), (1, 1), (1, 2), (2, 5)$ generate $\mathcal{S}$
-(`arXiv:2405.10898`, Example 4.1). -/
-theorem cyclicQuotientSemigroup_eq_closure :
-    (⊤ : AddSubmonoid cyclicQuotientSemigroup) =
-      AddSubmonoid.closure ({genX, genY, genZ, genW} : Set cyclicQuotientSemigroup) :=
-  le_antisymm (fun s _ ↦ mem_closure_generators s) le_top
-
-/-- Generator monomial $x = t^{(1, 0)}$ in $\mathbb{C}[\mathcal{S}]$. -/
-noncomputable def monX : AddMonoidAlgebra ℂ cyclicQuotientSemigroup :=
-  AddMonoidAlgebra.single genX 1
-
-/-- Generator monomial $y = t^{(1, 1)}$ in $\mathbb{C}[\mathcal{S}]$. -/
-noncomputable def monY : AddMonoidAlgebra ℂ cyclicQuotientSemigroup :=
-  AddMonoidAlgebra.single genY 1
-
-/-- Generator monomial $z = t^{(1, 2)}$ in $\mathbb{C}[\mathcal{S}]$. -/
-noncomputable def monZ : AddMonoidAlgebra ℂ cyclicQuotientSemigroup :=
-  AddMonoidAlgebra.single genZ 1
-
-/-- Generator monomial $w = t^{(2, 5)}$ in $\mathbb{C}[\mathcal{S}]$. -/
-noncomputable def monW : AddMonoidAlgebra ℂ cyclicQuotientSemigroup :=
-  AddMonoidAlgebra.single genW 1
-
-/-- First syzygy relation $x z = y^2$ in $\mathbb{C}[\mathcal{S}]$
-(`arXiv:2405.10898`, Example 4.1). -/
-theorem monX_mul_monZ : monX * monZ = monY ^ 2 := by
-  rw [monX, monZ, monY, sq, AddMonoidAlgebra.single_mul_single,
-    AddMonoidAlgebra.single_mul_single, one_mul]
-  congr 1
-
-/-- Second syzygy relation $x w = y z^2$ in $\mathbb{C}[\mathcal{S}]$
-(`arXiv:2405.10898`, Example 4.1). -/
-theorem monX_mul_monW : monX * monW = monY * monZ ^ 2 := by
-  rw [monX, monW, monY, monZ, sq, AddMonoidAlgebra.single_mul_single,
-    AddMonoidAlgebra.single_mul_single, AddMonoidAlgebra.single_mul_single, one_mul, one_mul]
-  congr 1
-
-/-- Third syzygy relation $y w = z^3$ in $\mathbb{C}[\mathcal{S}]$
-(`arXiv:2405.10898`, Example 4.1). -/
-theorem monY_mul_monW : monY * monW = monZ ^ 3 := by
-  rw [monY, monW, monZ, pow_succ, sq, AddMonoidAlgebra.single_mul_single,
-    AddMonoidAlgebra.single_mul_single, AddMonoidAlgebra.single_mul_single, one_mul, one_mul]
-  congr 1
-
-/-- The ideal $(y, z, w) \subset \mathbb{C}[\mathcal{S}]$ cutting out the smooth Weil divisor
-$(S, o) \subset (X_{5, 2}, o)$ (`arXiv:2405.10898`, Example 4.1). -/
-noncomputable def weilDivisorSIdeal : Ideal (AddMonoidAlgebra ℂ cyclicQuotientSemigroup) :=
-  Ideal.span {monY, monZ, monW}
-
-/-! ### 4.1.2 Dual Fan Rays of $\widetilde{X}_0$ and $\widetilde{X}_m$ and Divisorial Weight -/
-
-/-- Left boundary ray $(5, -2)$ of the dual cone
-$\sigma = \mathbb{R}_{\ge 0}\langle (5, -2), (0, 1)\rangle$. -/
-def dualConeRayLeft : ℤ × ℤ := (5, -2)
-
-/-- Ray $(1, 0)$ of the exceptional divisor $E_1 = E_{1, 0}$ (self-intersection $-3$) in
-$\widetilde{X}_0$. -/
-def rayE1_0 : ℤ × ℤ := (1, 0)
-
-/-- Ray $(3, -1)$ of the exceptional divisor $E_2 = E_{2, 0}$ (self-intersection $-2$) in
-$\widetilde{X}_0$. -/
-def rayE2_0 : ℤ × ℤ := (3, -1)
-
-/-- Ray $(0, 1)$ of the strict transform $\widetilde{S}$ of $S$. -/
-def rayStrictS : ℤ × ℤ := (0, 1)
-
-/-- Ray $(1, m)$ of the exceptional curve $E_{1, m}$ in the $m$-step blowup $\widetilde{X}_m$
-(`arXiv:2405.10898`, Example 4.1). -/
-def rayE1 (m : ℕ) : ℤ × ℤ := (1, (m : ℤ))
-
-@[simp]
-theorem rayE1_zero : rayE1 0 = rayE1_0 := rfl
-
-@[simp]
-theorem rayE1_one : rayE1 1 = (1, 1) := rfl
-
-theorem rayE1_succ (m : ℕ) : rayE1 (m + 1) = rayE1 m + rayStrictS := by
-  ext <;> simp [rayE1, rayStrictS]
-
-/-- Toric self-intersection relation $2 v_{E_{2, 0}} = v_{\mathrm{left}} + v_{E_{1, 0}}$ encoding
-$E_2^2 = -2$ on $\widetilde{X}_0$. -/
-theorem rayE2_selfIntersection : 2 • rayE2_0 = dualConeRayLeft + rayE1_0 := by
-  decide
-
-/-- Toric self-intersection relation $3 v_{E_{1, 0}} = v_{E_{2, 0}} + v_{\widetilde{S}}$ encoding
-$E_1^2 = -3$ on $\widetilde{X}_0$. -/
-theorem rayE1_selfIntersection : 3 • rayE1_0 = rayE2_0 + rayStrictS := by
-  decide
-
-/-- Unimodularity of the $2$-dimensional cone $\langle (1, m), (0, 1)\rangle$, reflecting the
-transversal intersection $E_{1, m} \cap \widetilde{S} = \{C_1\}$ in $\widetilde{X}_m$. -/
-theorem rayE1_strictS_unimodular (m : ℕ) :
-    (rayE1 m).1 * rayStrictS.2 - (rayE1 m).2 * rayStrictS.1 = 1 := by
-  simp [rayE1, rayStrictS]
-
-/-- Divisorial weight $\mathrm{val}_{E_{1, m}}(t^{(a, b)}) = \langle (1, m), (a, b)\rangle = a + mb$
-on lattice points $(a, b) \in \mathcal{S}$ (`arXiv:2405.10898`, Example 4.1). -/
-def toricWeight (m : ℕ) (p : ℕ × ℕ) : ℕ :=
-  p.1 + m * p.2
-
-@[simp]
-theorem toricWeight_zero (m : ℕ) : toricWeight m (0, 0) = 0 := by
-  simp [toricWeight]
-
-@[simp]
-theorem toricWeight_add (m : ℕ) (p q : ℕ × ℕ) :
-    toricWeight m (p + q) = toricWeight m p + toricWeight m q := by
-  simp only [toricWeight, Prod.fst_add, Prod.snd_add]
-  ring
-
-theorem toricWeight_nsmul (m k : ℕ) (p : ℕ × ℕ) :
-    toricWeight m (k • p) = k * toricWeight m p := by
-  simp only [toricWeight, Prod.smul_fst, Prod.smul_snd, smul_eq_mul]
-  ring
-
-theorem toricWeight_eq_inner (m : ℕ) (p : ℕ × ℕ) :
-    (toricWeight m p : ℤ) = (rayE1 m).1 * p.1 + (rayE1 m).2 * p.2 := by
-  simp [toricWeight, rayE1]
-
-@[simp]
-theorem toricWeight_genX (m : ℕ) : toricWeight m genX.1 = 1 := by
-  simp [toricWeight, genX]
-
-@[simp]
-theorem toricWeight_genY (m : ℕ) : toricWeight m genY.1 = 1 + m := by
-  simp [toricWeight, genY]
-
-@[simp]
-theorem toricWeight_genZ (m : ℕ) : toricWeight m genZ.1 = 1 + 2 * m := by
-  simp only [toricWeight, genZ]
-  ring
-
-@[simp]
-theorem toricWeight_genW (m : ℕ) : toricWeight m genW.1 = 2 + 5 * m := by
-  simp only [toricWeight, genW]
-  ring
 
 /-! ### 4.1.3 Filtration $\mathcal{F}_{I, m}(\ell)$, Horizontal Slices, and Poincaré Series -/
 
 /-- The filtration ideal $\mathcal{F}_{I, m}(\ell) \subset \mathbb{C}[\mathcal{S}]$ spanned by
 monomials $t^s$ ($s \in \mathcal{S}$) of divisorial weight $\mathrm{val}_{E_{1, m}}(t^s) \ge \ell$
-(`arXiv:2405.10898`, Example 4.1). -/
+(`arXiv:2405.10898`, Example 1.1). -/
 noncomputable def cyclicQuotientFiltration (m ℓ : ℕ) :
     Ideal (AddMonoidAlgebra ℂ cyclicQuotientSemigroup) where
   carrier := {f | ∀ s : cyclicQuotientSemigroup, f.coeff s ≠ 0 → ℓ ≤ toricWeight m s.1}
@@ -483,28 +167,9 @@ theorem cyclicQuotientFiltration_mono_step {m₁ m₂ : ℕ} (hm : m₁ ≤ m₂
   intro f hf s hs
   have h1 := hf s hs
   have h2 : toricWeight m₁ s.1 ≤ toricWeight m₂ s.1 := by
-    simp only [toricWeight]
+    rw [toricWeight_def, toricWeight_def]
     exact Nat.add_le_add_left (Nat.mul_le_mul_right s.1.2 hm) s.1.1
   exact le_trans h1 h2
-
-/-- Base weights $0, 1 + m, 1 + 2m, 2 + 3m, 2 + 4m$ of the first five horizontal lines
-$(0, 0), (1, 1), (1, 2), (2, 3), (2, 4)$ in $\sigma^\vee$. -/
-def sliceWeight (m : ℕ) : Fin 5 → ℕ
-  | ⟨0, _⟩ => 0
-  | ⟨1, _⟩ => 1 + m
-  | ⟨2, _⟩ => 1 + 2 * m
-  | ⟨3, _⟩ => 2 + 3 * m
-  | ⟨4, _⟩ => 2 + 4 * m
-
-theorem toricWeight_sliceBasePoint (m : ℕ) (r : Fin 5) :
-    toricWeight m (sliceBasePoint r).1 = sliceWeight m r := by
-  rcases r with ⟨_ | _ | _ | _ | _ | k, hk⟩
-  · rfl
-  · dsimp only [sliceBasePoint, sliceWeight, toricWeight]; ring
-  · dsimp only [sliceBasePoint, sliceWeight, toricWeight]; ring
-  · dsimp only [sliceBasePoint, sliceWeight, toricWeight]; ring
-  · dsimp only [sliceBasePoint, sliceWeight, toricWeight]; ring
-  · omega
 
 theorem toricWeight_normalForm (m k : ℕ) (r : Fin 5) (q : ℕ) :
     toricWeight m (cyclicQuotientNormalFormEquiv.symm (k, r, q)).1 =
@@ -522,7 +187,7 @@ def weightBox (ℓ : ℕ) : Finset (ℕ × ℕ) :=
 private lemma mem_weightBox_of_toricWeight_eq {m ℓ : ℕ} {s : cyclicQuotientSemigroup}
     (hw : toricWeight m s.1 = ℓ) : s.1 ∈ weightBox ℓ := by
   have ha : s.1.1 ≤ ℓ := by
-    simp only [toricWeight] at hw
+    rw [toricWeight_def] at hw
     omega
   have hb2 : 2 * s.1.2 ≤ 5 * ℓ := by
     have hcone : 2 * s.1.2 ≤ 5 * s.1.1 := s.2
@@ -545,16 +210,232 @@ counting monomials in $\mathcal{S}$ of weight $\ell$. -/
 def weightCount (m ℓ : ℕ) : ℕ :=
   (weightFiber m ℓ).card
 
+/-- `Unit`-indexed view of `cyclicQuotientFiltration m` for `gradedPieceDim` and
+`poincareSeries`. -/
+noncomputable abbrev cyclicQuotientFiltrationUnit (m : ℕ) :
+    (Unit → ℕ) → Ideal (AddMonoidAlgebra ℂ cyclicQuotientSemigroup) :=
+  fun γ ↦ cyclicQuotientFiltration m (γ ())
+
+/-- $\mathbb{C}$-submodule view of $\mathcal{F}_{I, m}(\ell)$. -/
+noncomputable abbrev cyclicQuotientFiltrationSubmodule (m ℓ : ℕ) :
+    Submodule ℂ (AddMonoidAlgebra ℂ cyclicQuotientSemigroup) :=
+  (cyclicQuotientFiltration m ℓ).restrictScalars ℂ
+
+/-- Graded quotient $\mathcal{F}_{I, m}(\ell) / \mathcal{F}_{I, m}(\ell + 1)$ over $\mathbb{C}$. -/
+abbrev CyclicQuotientGradedPiece (m ℓ : ℕ) : Type :=
+  (cyclicQuotientFiltrationSubmodule m ℓ) ⧸
+    ((cyclicQuotientFiltrationSubmodule m (ℓ + 1)).comap
+      (cyclicQuotientFiltrationSubmodule m ℓ).subtype)
+
+/-- $\mathbb{C}$-linear isomorphism $\mathcal{F}_{I, m}(\ell) / \mathcal{F}_{I, m}(\ell + 1)
+\simeq_{\mathbb{C}} (\mathrm{weightFiber}\,m\,\ell \to \mathbb{C})$. -/
+noncomputable def cyclicQuotientGradedPieceEquiv (m ℓ : ℕ) :
+    CyclicQuotientGradedPiece m ℓ ≃ₗ[ℂ] (weightFiber m ℓ → ℂ) :=
+  let ψ : cyclicQuotientFiltrationSubmodule m ℓ →ₗ[ℂ] (weightFiber m ℓ → ℂ) :=
+    { toFun := fun f s ↦ f.1.coeff s.1
+      map_add' := fun _ _ ↦ rfl
+      map_smul' := fun _ _ ↦ rfl }
+  have hker : LinearMap.ker ψ =
+      (cyclicQuotientFiltrationSubmodule m (ℓ + 1)).comap
+        (cyclicQuotientFiltrationSubmodule m ℓ).subtype := by
+    ext ⟨f, hf⟩
+    simp only [LinearMap.mem_ker, Submodule.mem_comap, Submodule.coe_subtype, funext_iff, ψ,
+      Pi.zero_apply]
+    refine ⟨fun h s hs ↦ ?_, fun h s ↦ ?_⟩
+    · have hge := hf s hs
+      have hne : toricWeight m s.1 ≠ ℓ := fun heq ↦
+        hs (h ⟨s, (mem_weightFiber_iff m ℓ s).mpr heq⟩)
+      omega
+    · by_contra hc
+      have hw := h s hc
+      have heq := (mem_weightFiber_iff m ℓ s.1).mp s.2
+      omega
+  have hsurj : Function.Surjective ψ := fun c ↦ by
+    let g := ∑ s : weightFiber m ℓ, c s • AddMonoidAlgebra.single s.1 (1 : ℂ)
+    have hg : g ∈ cyclicQuotientFiltrationSubmodule m ℓ := Submodule.sum_mem _ fun s _ ↦
+      Submodule.smul_mem _ _ ((single_mem_cyclicQuotientFiltration_iff m ℓ s.1 one_ne_zero).mpr
+        (le_of_eq ((mem_weightFiber_iff m ℓ s.1).mp s.2).symm))
+    refine ⟨⟨g, hg⟩, funext fun s₀ ↦ ?_⟩
+    have hsum : ∀ (t : Finset (weightFiber m ℓ))
+        (h : weightFiber m ℓ → AddMonoidAlgebra ℂ cyclicQuotientSemigroup),
+        (∑ s ∈ t, h s).coeff s₀.1 = ∑ s ∈ t, (h s).coeff s₀.1 := by
+      intro t h
+      induction t using Finset.cons_induction with
+      | empty => simp
+      | cons a s ha ih =>
+        rw [Finset.sum_cons, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, ih, Finset.sum_cons]
+    have hval : ψ ⟨g, hg⟩ s₀ = g.coeff s₀.1 := rfl
+    rw [hval, hsum, Finset.sum_eq_single s₀]
+    · simp [AddMonoidAlgebra.coeff_single]
+    · intro s _ hne
+      have hne' : s.1 ≠ s₀.1 := fun h ↦ hne (Subtype.ext h)
+      simp [AddMonoidAlgebra.coeff_single, hne']
+    · intro h; exact absurd (Finset.mem_univ _) h
+  (Submodule.quotEquivOfEq _ _ hker).symm.trans (LinearMap.quotKerEquivOfSurjective ψ hsurj)
+
+theorem finrank_cyclicQuotientGradedPiece (m ℓ : ℕ) :
+    Module.finrank ℂ (CyclicQuotientGradedPiece m ℓ) = weightCount m ℓ := by
+  rw [(cyclicQuotientGradedPieceEquiv m ℓ).finrank_eq, Module.finrank_pi, Fintype.card_coe,
+    weightCount]
+
+theorem gradedPieceDim_cyclicQuotientFiltration_of_neg (m : ℕ) {ℓ : ℤ} (hℓ : ℓ < 0) :
+    gradedPieceDim ℂ (cyclicQuotientFiltrationUnit m) (fun _ ↦ ℓ) = 0 := by
+  refine gradedPieceDim_eq_zero_of_posPart_eq ℂ (cyclicQuotientFiltrationUnit m) ?_
+  ext _
+  rw [posPart_apply, posPart_apply]
+  omega
+
+theorem gradedPieceDim_cyclicQuotientFiltration (m ℓ : ℕ) :
+    gradedPieceDim ℂ (cyclicQuotientFiltrationUnit m) (fun _ ↦ (ℓ : ℤ)) = weightCount m ℓ := by
+  change Module.finrank ℂ ((cyclicQuotientFiltrationSubmodule m ((ℓ : ℤ).toNat)) ⧸
+    ((cyclicQuotientFiltrationSubmodule m (((ℓ : ℤ) + 1).toNat)).comap
+      (cyclicQuotientFiltrationSubmodule m ((ℓ : ℤ).toNat)).subtype)) = weightCount m ℓ
+  rw [Int.toNat_natCast, show ((ℓ : ℤ) + 1).toNat = ℓ + 1 by omega]
+  exact finrank_cyclicQuotientGradedPiece m ℓ
+
 /-- The Poincaré series $P_{\mathcal{F}_{I, m}}(t) = \sum_{\ell \ge 0}
 \dim_{\mathbb{C}}(\mathcal{F}_{I, m}(\ell) / \mathcal{F}_{I, m}(\ell + 1)) t^\ell$ in
-`PowerSeries ℚ` (`arXiv:2405.10898`, Example 4.1). -/
+`PowerSeries ℚ` (`arXiv:2405.10898`, Example 1.1). -/
 noncomputable def poincareSeriesCyclicQuotient (m : ℕ) : PowerSeries ℚ :=
-  PowerSeries.mk fun ℓ ↦ (weightCount m ℓ : ℚ)
+  PowerSeries.mk fun ℓ ↦
+    (gradedPieceDim ℂ (cyclicQuotientFiltrationUnit m) (fun _ ↦ (ℓ : ℤ)) : ℚ)
 
 @[simp]
 theorem coeff_poincareSeriesCyclicQuotient (m ℓ : ℕ) :
-    PowerSeries.coeff ℓ (poincareSeriesCyclicQuotient m) = (weightCount m ℓ : ℚ) :=
-  PowerSeries.coeff_mk ℓ _
+    PowerSeries.coeff ℓ (poincareSeriesCyclicQuotient m) = (weightCount m ℓ : ℚ) := by
+  rw [poincareSeriesCyclicQuotient, PowerSeries.coeff_mk, gradedPieceDim_cyclicQuotientFiltration]
+
+/-- Compatibility with the general `poincareSeries` from `PoincareSeries.lean` ($|I| = 1$). -/
+theorem coeff_poincareSeries_cyclicQuotientFiltration (m ℓ : ℕ) :
+    ((MvPowerSeries.coeff (Finsupp.single () ℓ)
+      (poincareSeries ℂ (cyclicQuotientFiltrationUnit m)) : ℤ) : ℚ) =
+      PowerSeries.coeff ℓ (poincareSeriesCyclicQuotient m) := by
+  rw [poincareSeries_unit_coeff, gradedPieceDim_cyclicQuotientFiltration,
+    coeff_poincareSeriesCyclicQuotient]
+  norm_cast
+
+/-- Intrinsic filtration $\overline{\mathcal{G}_I}(\ell) = (x^\ell)$ on
+$\mathcal{O}_{S, o} = \mathbb{C}[\mathcal{S}] / (y, z, w)$ (`arXiv:2405.10898`, Example 1.1). -/
+noncomputable def cyclicQuotientFiltrationGBar (ℓ : ℕ) :
+    Ideal (AddMonoidAlgebra ℂ cyclicQuotientSemigroup ⧸ weilDivisorSIdeal) :=
+  Ideal.span {(Ideal.Quotient.mk weilDivisorSIdeal monX) ^ ℓ}
+
+/-- Lifted filtration $\mathcal{G}_I(\ell)$ on $\mathbb{C}[\mathcal{S}]$. -/
+noncomputable def cyclicQuotientFiltrationG (ℓ : ℕ) :
+    Ideal (AddMonoidAlgebra ℂ cyclicQuotientSemigroup) :=
+  (cyclicQuotientFiltrationGBar ℓ).comap (Ideal.Quotient.mk weilDivisorSIdeal)
+
+theorem mem_cyclicQuotientFiltrationG_iff (ℓ : ℕ)
+    (f : AddMonoidAlgebra ℂ cyclicQuotientSemigroup) :
+    f ∈ cyclicQuotientFiltrationG ℓ ↔ ∀ k < ℓ, f.coeff (k • genX) = 0 := by
+  rw [cyclicQuotientFiltrationG, Ideal.mem_comap, cyclicQuotientFiltrationGBar,
+    Ideal.mem_span_singleton]
+  have hdvd : (Ideal.Quotient.mk weilDivisorSIdeal monX) ^ ℓ ∣
+      Ideal.Quotient.mk weilDivisorSIdeal f ↔
+      Polynomial.X ^ ℓ ∣ cyclicQuotientProjPoly f := by
+    rw [← cyclicQuotientQuotientEquivPoly_mk, ← cyclicQuotientQuotientEquivPoly_mk_monX]
+    constructor
+    · rintro ⟨q, hq⟩
+      refine ⟨cyclicQuotientQuotientEquivPoly q, ?_⟩
+      rw [← map_pow, ← map_mul, hq]
+    · rintro ⟨q, hq⟩
+      refine ⟨cyclicQuotientQuotientEquivPoly.symm q, ?_⟩
+      apply cyclicQuotientQuotientEquivPoly.injective
+      rw [map_mul, map_pow, cyclicQuotientQuotientEquivPoly.apply_symm_apply, hq]
+  rw [hdvd, Polynomial.X_pow_dvd_iff]
+  simp only [coeff_cyclicQuotientProjPoly]
+
+theorem cyclicQuotientFiltration_le_G (m ℓ : ℕ) :
+    cyclicQuotientFiltration m ℓ ≤ cyclicQuotientFiltrationG ℓ := by
+  intro f hf
+  rw [mem_cyclicQuotientFiltrationG_iff]
+  intro k hk
+  by_contra hc
+  have h := hf (k • genX) hc
+  change ℓ ≤ toricWeight m (k • genX.1) at h
+  rw [toricWeight_nsmul, toricWeight_genX, mul_one] at h
+  omega
+
+theorem cyclicQuotientFiltration_eq_G {m ℓ : ℕ} (hm : ℓ ≤ m) :
+    cyclicQuotientFiltration m ℓ = cyclicQuotientFiltrationG ℓ := by
+  refine le_antisymm (cyclicQuotientFiltration_le_G m ℓ) fun f hf s hs ↦ ?_
+  rw [mem_cyclicQuotientFiltrationG_iff] at hf
+  by_cases hs2 : s.1.2 = 0
+  · have hseq : s = s.1.1 • genX := by ext <;> simp [genX_fst, genX_snd, hs2]
+    have hge : ℓ ≤ s.1.1 := by by_contra hlt; exact hs (hseq ▸ hf s.1.1 (by omega))
+    rw [toricWeight_def, hs2, mul_zero, add_zero]
+    exact hge
+  · have h1 : 1 ≤ s.1.2 := Nat.pos_of_ne_zero hs2
+    calc ℓ ≤ m := hm
+      _ ≤ m * s.1.2 := Nat.le_mul_of_pos_right m h1
+      _ ≤ s.1.1 + m * s.1.2 := Nat.le_add_left _ _
+
+theorem gradedPieceDim_cyclicQuotientFiltrationGBar (ℓ : ℕ) :
+    gradedPieceDim ℂ (fun γ : Unit → ℕ ↦ cyclicQuotientFiltrationGBar (γ ()))
+      (fun _ ↦ (ℓ : ℤ)) = 1 := by
+  change Module.finrank ℂ
+    (((cyclicQuotientFiltrationGBar ℓ).restrictScalars ℂ) ⧸
+      (((cyclicQuotientFiltrationGBar (ℓ + 1)).restrictScalars ℂ).comap
+        ((cyclicQuotientFiltrationGBar ℓ).restrictScalars ℂ).subtype)) = 1
+  let e : (((cyclicQuotientFiltrationGBar ℓ).restrictScalars ℂ) ⧸
+      (((cyclicQuotientFiltrationGBar (ℓ + 1)).restrictScalars ℂ).comap
+        ((cyclicQuotientFiltrationGBar ℓ).restrictScalars ℂ).subtype)) ≃ₗ[ℂ] ℂ :=
+    let φ : ((cyclicQuotientFiltrationGBar ℓ).restrictScalars ℂ) →ₗ[ℂ] ℂ :=
+      { toFun := fun x ↦ (cyclicQuotientQuotientEquivPoly x.1).coeff ℓ
+        map_add' := fun x y ↦ by simp [map_add]
+        map_smul' := fun c x ↦ by simp [map_smul] }
+    have hker : LinearMap.ker φ =
+        ((cyclicQuotientFiltrationGBar (ℓ + 1)).restrictScalars ℂ).comap
+          ((cyclicQuotientFiltrationGBar ℓ).restrictScalars ℂ).subtype := by
+      ext ⟨x, hx⟩
+      obtain ⟨f, rfl⟩ := Ideal.Quotient.mk_surjective x
+      have hfG : f ∈ cyclicQuotientFiltrationG ℓ := hx
+      rw [mem_cyclicQuotientFiltrationG_iff] at hfG
+      simp only [LinearMap.mem_ker, Submodule.mem_comap, Submodule.coe_subtype,
+        Submodule.restrictScalars_mem, φ, LinearMap.coe_mk, AddHom.coe_mk,
+        cyclicQuotientQuotientEquivPoly_mk, coeff_cyclicQuotientProjPoly]
+      change f.coeff (ℓ • genX) = 0 ↔ f ∈ cyclicQuotientFiltrationG (ℓ + 1)
+      rw [mem_cyclicQuotientFiltrationG_iff]
+      refine ⟨fun h0 k hk ↦ ?_, fun h ↦ h ℓ (Nat.lt_succ_self ℓ)⟩
+      rcases Nat.lt_succ_iff_lt_or_eq.mp hk with h | rfl
+      · exact hfG k h
+      · exact h0
+    have hsurj : Function.Surjective φ := fun c ↦ by
+      refine ⟨⟨Ideal.Quotient.mk weilDivisorSIdeal (AddMonoidAlgebra.single (ℓ • genX) c), ?_⟩,
+        ?_⟩
+      · change AddMonoidAlgebra.single (ℓ • genX) c ∈ cyclicQuotientFiltrationG ℓ
+        rw [mem_cyclicQuotientFiltrationG_iff]
+        intro k hk
+        simp only [AddMonoidAlgebra.coeff_single, Finsupp.single_apply]
+        exact ite_eq_right_iff.mpr fun h ↦ by
+          have := congrArg (fun s : cyclicQuotientSemigroup ↦ s.1.1) h
+          simp [genX_fst] at this; omega
+      · simp [φ, coeff_cyclicQuotientProjPoly]
+    (Submodule.quotEquivOfEq _ _ hker).symm.trans (LinearMap.quotKerEquivOfSurjective φ hsurj)
+  rw [e.finrank_eq, Module.finrank_self]
+
+/-- Limit Poincaré series $P_{\overline{\mathcal{G}_I}}(t) = (1 - t)^{-1}$ of $(S, o)$
+(`arXiv:2405.10898`, Example 1.1, line 879). -/
+noncomputable def poincareSeriesCyclicQuotientLimit : PowerSeries ℚ :=
+  PowerSeries.mk fun ℓ ↦
+    (gradedPieceDim ℂ (fun γ : Unit → ℕ ↦ cyclicQuotientFiltrationGBar (γ ()))
+      (fun _ ↦ (ℓ : ℤ)) : ℚ)
+
+theorem poincareSeriesCyclicQuotientLimit_eq_inv_one_sub_X :
+    poincareSeriesCyclicQuotientLimit = (1 - PowerSeries.X)⁻¹ := by
+  symm
+  rw [PowerSeries.inv_eq_iff_mul_eq_one]
+  · ext n
+    have hpow1 : (PowerSeries.X : PowerSeries ℚ) = PowerSeries.X ^ 1 := (pow_one _).symm
+    rw [mul_comm, sub_mul, one_mul, map_sub, hpow1, PowerSeries.coeff_X_pow_mul',
+      poincareSeriesCyclicQuotientLimit, PowerSeries.coeff_mk,
+      gradedPieceDim_cyclicQuotientFiltrationGBar, PowerSeries.coeff_one]
+    by_cases hn0 : n = 0
+    · subst hn0; simp
+    · have hge1 : 1 ≤ n := Nat.one_le_iff_ne_zero.mpr hn0
+      simp [hn0, hge1, PowerSeries.coeff_mk, gradedPieceDim_cyclicQuotientFiltrationGBar]
+  · simp
+
 
 /-- Helper geometric series $\sum_{q \ge 0} t^{d q}$ in `PowerSeries ℚ` for $d \ge 1$. -/
 private noncomputable def strideGeomSeries (d : ℕ) : PowerSeries ℚ :=
@@ -671,7 +552,7 @@ private lemma weightCount_eq_sum_slices (m ℓ : ℕ) :
   split_ifs <;> simp
 
 /-- **Exact rational generating-function identity for $P_{\mathcal{F}_{I, m}}(t)$**
-(`arXiv:2405.10898`, Example 4.1):
+(`arXiv:2405.10898`, Example 1.1):
 $$(1 - t)(1 - t^{2 + 5m}) P_{\mathcal{F}_{I, m}}(t) =
   1 + t^{1 + m} + t^{1 + 2m} + t^{2 + 3m} + t^{2 + 4m}.$$ -/
 theorem mul_poincareSeriesCyclicQuotient (m : ℕ) :
@@ -694,8 +575,8 @@ theorem mul_poincareSeriesCyclicQuotient (m : ℕ) :
       intro j
       simp only [N, map_add, PowerSeries.coeff_one, PowerSeries.coeff_X_pow]
       rw [Fin.sum_univ_five]
-      dsimp only [sliceWeight, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk]
-      abel
+      simp only [sliceWeight_zero, sliceWeight_one, sliceWeight_two, sliceWeight_three,
+        sliceWeight_four]
     calc
       ∑ r : Fin 5, ∑ a ∈ Finset.range (ℓ + 1),
           (if sliceWeight m r + a ≤ ℓ ∧ 2 + 5 * m ∣ a then (1 : ℚ) else 0)
@@ -751,7 +632,7 @@ theorem mul_poincareSeriesCyclicQuotient (m : ℕ) :
 
 /-- **Coefficientwise stabilization of $P_{\mathcal{F}_{I, m}}(t)$**: for every
 $\ell \in \mathbb{N}$ and every $m \ge \ell + 1$, the $\ell$-th coefficient of
-$P_{\mathcal{F}_{I, m}}(t)$ equals $1$ (`arXiv:2405.10898`, Example 4.1). -/
+$P_{\mathcal{F}_{I, m}}(t)$ equals $1$ (`arXiv:2405.10898`, Example 1.1). -/
 theorem poincareSeriesCyclicQuotient_coeff_eventually_one (ℓ m : ℕ) (hm : ℓ + 1 ≤ m) :
     PowerSeries.coeff ℓ (poincareSeriesCyclicQuotient m) = 1 := by
   rw [coeff_poincareSeriesCyclicQuotient]
@@ -765,11 +646,11 @@ theorem poincareSeriesCyclicQuotient_coeff_eventually_one (ℓ m : ℕ) (hm : �
       have hb0 : s.1.2 = 0 := by
         by_contra hb
         have hb1 : 1 ≤ s.1.2 := Nat.one_le_iff_ne_zero.mpr hb
-        simp only [toricWeight] at hw
+        rw [toricWeight_def] at hw
         have hmul : m ≤ m * s.1.2 := Nat.le_mul_of_pos_right m hb1
         omega
       have ha : s.1.1 = ℓ := by
-        simp only [toricWeight, hb0, mul_zero, add_zero] at hw
+        rw [toricWeight_def, hb0, mul_zero, add_zero] at hw
         exact hw
       ext
       · change s.1.1 = ℓ * 1
@@ -800,6 +681,12 @@ theorem poincareSeriesCyclicQuotient_coeff_eq_inv_one_sub_X (ℓ m : ℕ) (hm : 
     · simp
   rw [hinv, PowerSeries.coeff_mk]
 
+theorem poincareSeriesCyclicQuotient_coeff_eq_limit (ℓ m : ℕ) (hm : ℓ + 1 ≤ m) :
+    PowerSeries.coeff ℓ (poincareSeriesCyclicQuotient m) =
+      PowerSeries.coeff ℓ poincareSeriesCyclicQuotientLimit := by
+  rw [poincareSeriesCyclicQuotientLimit_eq_inv_one_sub_X]
+  exact poincareSeriesCyclicQuotient_coeff_eq_inv_one_sub_X ℓ m hm
+
 /-! ### 4.1.4 Two-Variable Topological Poincaré Series $Z_o(t, s)$ -/
 
 /-- Support predicate for the fractional-exponent expansion
@@ -826,7 +713,7 @@ theorem isTopologicalExponent_unique {m : ℕ} {e : Fin 2 →₀ ℕ} {p₁ q₁
 
 /-- The two-variable topological Poincaré series $Z_o(t, s)$ in fractional variables
 $u = t^{1/5}$ (`MvPowerSeries.X 0`) and $v = s^{1/5}$ (`MvPowerSeries.X 1`)
-(`arXiv:2405.10898`, Example 4.1). -/
+(`arXiv:2405.10898`, Example 1.1). -/
 noncomputable def topologicalSeriesFractional (m : ℕ) : MvPowerSeries (Fin 2) ℚ :=
   fun e ↦ by classical exact if isTopologicalExponent m e then 1 else 0
 
@@ -866,7 +753,7 @@ private lemma expFactor2_one : expFactor2 1 = 3 := by
   simp [expFactor2]
 
 /-- **Rational expansion of the two-variable topological Poincaré series $Z_o(t, s)$**
-in $u = t^{1/5}, v = s^{1/5}$ (`arXiv:2405.10898`, Example 4.1):
+in $u = t^{1/5}, v = s^{1/5}$ (`arXiv:2405.10898`, Example 1.1):
 $$(1 - u^{2 + 5m} v)(1 - u v^3) Z_o = 1.$$ -/
 theorem mul_topologicalSeriesFractional (m : ℕ) :
     (1 - (MvPowerSeries.X 0 : MvPowerSeries (Fin 2) ℚ) ^ (2 + 5 * m) * MvPowerSeries.X 1) *
@@ -1010,7 +897,7 @@ theorem mul_topologicalSeriesFractional (m : ℕ) :
       · simp [hQ, hle]
 
 /-- Cleared-denominator polynomial identity corresponding to the second line of the displayed
-formula for $Z_o(t, s)$ (`arXiv:2405.10898`, Example 4.1):
+formula for $Z_o(t, s)$ (`arXiv:2405.10898`, Example 1.1):
 $$(1 - (u^{2+5m} v)^5)(1 - (u v^3)^5) Z_o =
   \Big(\sum_{i=0}^4 (u^{2+5m} v)^i\Big)\Big(\sum_{j=0}^4 (u v^3)^j\Big).$$ -/
 theorem mul_topologicalSeriesFractional_cleared (m : ℕ) :
@@ -1048,7 +935,7 @@ theorem mul_topologicalSeriesFractional_cleared (m : ℕ) :
           rw [mul_topologicalSeriesFractional]
     _ = (∑ i ∈ Finset.range 5, α ^ i) * (∑ j ∈ Finset.range 5, β ^ j) := one_mul _
 
-/-- Step 1 of the topological-to-analytic specialization (`arXiv:2405.10898`, Example 4.1):
+/-- Step 1 of the topological-to-analytic specialization (`arXiv:2405.10898`, Example 1.1):
 extracting the subseries $Z(t, s)$ of monomials $t^{A/5} s^{B/5}$ with integral exponents
 ($5 \mid A$ and $5 \mid B$), written in integral variables $t = u^5$ and $s = v^5$. -/
 noncomputable def integralExponentSubseries (Z : MvPowerSeries (Fin 2) ℚ) :
@@ -1086,7 +973,7 @@ theorem isTopologicalExponent_five_mul_iff (m ℓ j : ℕ) :
     have ha5 : 5 * a = 2 * p + q := Nat.mul_div_cancel' hdiv5
     have hcone : 2 * p ≤ 5 * a := by omega
     refine ⟨⟨(a, p), hcone⟩, ?_, ?_⟩
-    · simp only [toricWeight]
+    · rw [toricWeight_def]
       have ha5Z : 5 * (a : ℤ) = 2 * p + q := by exact_mod_cast ha5
       have hwZ : (a : ℤ) + m * p = ℓ := by linarith
       exact_mod_cast hwZ
@@ -1094,7 +981,7 @@ theorem isTopologicalExponent_five_mul_iff (m ℓ j : ℕ) :
       omega
   · rintro ⟨⟨⟨a, b⟩, hcone⟩, hw, hj⟩
     change 2 * b ≤ 5 * a at hcone
-    simp only [toricWeight] at hw
+    rw [toricWeight_def] at hw
     dsimp only at hj
     have hwZ : (a : ℤ) + m * b = ℓ := by exact_mod_cast hw
     refine ⟨b, 5 * a - 2 * b, ?_, ?_⟩
@@ -1119,18 +1006,18 @@ theorem topologicalSeriesIntegral_coeff_eq_zero_of_lt (m ℓ j : ℕ) (hj : 3 * 
   intro hex
   obtain ⟨⟨⟨a, b⟩, hcone⟩, hw, hj_eq⟩ := (isTopologicalExponent_five_mul_iff m ℓ j).mp hex
   change 2 * b ≤ 5 * a at hcone
-  simp only [toricWeight] at hw
-  dsimp only at hj_eq
+  rw [toricWeight_def] at hw
+  dsimp only at hw hj_eq
   omega
 
-/-- Step 2 of the topological-to-analytic specialization (`arXiv:2405.10898`, Example 4.1):
+/-- Step 2 of the topological-to-analytic specialization (`arXiv:2405.10898`, Example 1.1):
 substituting $s = 1$ into a two-variable series supported on $j \le 3\ell$. -/
 noncomputable def specializeSEqOne (Z : MvPowerSeries (Fin 2) ℚ) : PowerSeries ℚ :=
   PowerSeries.mk fun ℓ ↦
     ∑ j ∈ Finset.range (3 * ℓ + 1),
       MvPowerSeries.coeff (Finsupp.single 0 ℓ + Finsupp.single 1 j) Z
 
-/-- **Recovery of $P_{\mathcal{F}_{I, m}}(t)$ from $Z_o(t, s)$** (`arXiv:2405.10898`, Example 4.1):
+/-- **Recovery of $P_{\mathcal{F}_{I, m}}(t)$ from $Z_o(t, s)$** (`arXiv:2405.10898`, Example 1.1):
 extracting the integral-exponent subseries $Z(t, s)$ of $Z_o(t, s)$ and specializing $s = 1$
 yields $P_{\mathcal{F}_{I, m}}(t)$. -/
 theorem specializeSEqOne_topologicalSeriesIntegral (m : ℕ) :
@@ -1185,7 +1072,7 @@ theorem specializeSEqOne_topologicalSeriesIntegral (m : ℕ) :
   · intro s hs
     rw [mem_weightFiber_iff] at hs
     have hj_bound : 3 * s.1.1 - s.1.2 < 3 * ℓ + 1 := by
-      simp only [toricWeight] at hs
+      rw [toricWeight_def] at hs
       omega
     refine ⟨3 * s.1.1 - s.1.2, Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hj_bound, ?_⟩, ?_⟩
     · exact (isTopologicalExponent_five_mul_iff m ℓ (3 * s.1.1 - s.1.2)).mpr ⟨s, hs, rfl⟩
@@ -1199,7 +1086,7 @@ theorem specializeSEqOne_topologicalSeriesIntegral (m : ℕ) :
       have hs'j : 3 * s'.1.1 - s'.1.2 = j := (Classical.choose_spec hex).2
       have hcone : 2 * s.1.2 ≤ 5 * s.1.1 := s.2
       have hcone' : 2 * s'.1.2 ≤ 5 * s'.1.1 := s'.2
-      simp only [toricWeight] at hs hs'w
+      rw [toricWeight_def] at hs hs'w
       have hwZ : (s.1.1 : ℤ) + m * s.1.2 = (s'.1.1 : ℤ) + m * s'.1.2 := by
         exact_mod_cast hs.trans hs'w.symm
       have hjZ : 3 * (s.1.1 : ℤ) - s.1.2 = 3 * (s'.1.1 : ℤ) - s'.1.2 := by omega
@@ -1219,22 +1106,26 @@ private lemma one_le_weightCount (m n : ℕ) : 1 ≤ weightCount m n := by
     rw [toricWeight_nsmul, toricWeight_genX, mul_one]
   exact Finset.one_le_card.mpr ⟨n • genX, hmem⟩
 
-/-- **Counterexample to omitting $t^\ell$ in Definition 3.1** (`arXiv:2405.10898`,
+/-- **Counterexample to omitting $t^\ell$ in Definition 1.1** (`arXiv:2405.10898`,
 `main.tex`, lines 826 and 828): on the cyclic quotient singularity
-$X_{5, 2} = \mathrm{Spec}(\mathbb{C}[\mathcal{S}])$ of Example 4.1, for every blowup stage
+$X_{5, 2} = \mathrm{Spec}(\mathbb{C}[\mathcal{S}])$ of Example 1.1, for every blowup stage
 $m \in \mathbb{N}$ and every degree $\ell \in \mathbb{N}$,
-$\dim_{\mathbb{C}}(\mathcal{F}_{I, m}(\ell) / \mathcal{F}_{I, m}(\ell + 1)) \ge 1$, so the
-unweighted sum $\sum_{\ell \in \mathbb{Z}} \dim_{\mathbb{C}}(\mathcal{F}_{I, m}(\ell) /
+$\dim_{\mathbb{C}}(\mathcal{F}_{I, m}(\ell) / \mathcal{F}_{I, m}(\ell + 1)) \ge 1$ (and $0$ for
+$\ell < 0$), so the unweighted sum
+$\sum_{\ell \in \mathbb{Z}} \dim_{\mathbb{C}}(\mathcal{F}_{I, m}(\ell) /
 \mathcal{F}_{I, m}(\ell + 1))$ without the monomial factor $t^\ell$ fails to be summable. -/
 theorem unweighted_poincare_sum_not_summable_cyclicQuotient (m : ℕ) :
-    ¬ Summable (fun ℓ : ℤ ↦ (weightCount m ℓ.toNat : ℝ)) := by
+    ¬ Summable (fun ℓ : ℤ ↦
+      (gradedPieceDim ℂ (cyclicQuotientFiltrationUnit m) (fun _ ↦ ℓ) : ℝ)) := by
   intro hsum
-  have hnat : Summable (fun n : ℕ ↦ (weightCount m (n : ℤ).toNat : ℝ)) :=
+  have hnat : Summable (fun n : ℕ ↦
+      (gradedPieceDim ℂ (cyclicQuotientFiltrationUnit m) (fun _ ↦ (n : ℤ)) : ℝ)) :=
     hsum.comp_injective Nat.cast_injective
   have htend := hnat.tendsto_atTop_zero
-  have hge1 : ∀ n : ℕ, (1 : ℝ) ≤ (weightCount m (n : ℤ).toNat : ℝ) := by
+  have hge1 : ∀ n : ℕ, (1 : ℝ) ≤
+      (gradedPieceDim ℂ (cyclicQuotientFiltrationUnit m) (fun _ ↦ (n : ℤ)) : ℝ) := by
     intro n
-    rw [Int.toNat_natCast]
+    rw [gradedPieceDim_cyclicQuotientFiltration]
     exact Nat.one_le_cast.mpr (one_le_weightCount m n)
   have hlim_ge : (1 : ℝ) ≤ 0 :=
     le_of_tendsto_of_tendsto tendsto_const_nhds htend (Filter.Eventually.of_forall hge1)

@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Slavomír Hanzely, Farshed Abdukhakimov,
    Martin Takáč, "Newton Method Revisited: Global Convergence Rates up to $\mathcal
    {O}\left(k^{-3} \right)$ for Stepsize Schedules and Linesearch Procedures", arXiv:2405.18926
-   (v1), https://arxiv.org/abs/2405.18926. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2405.18926. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -25,7 +25,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 Third-order directional derivative vector `thirdDerivVec`, local-norm `p`-th order Hölder
 smoothness (`p : ℕ`, `ν ∈ [0, 1]`), and restricted real-exponent smoothness (`q = p + ν ∈ [2, 4]`
 with `p ∈ {2, 3}`) on `EuclideanSpace ℝ (Fin d)`
-(`UN.tex`, `arXiv:2405.18926v1`).
+(`UN.tex`, `arXiv:2405.18926v2`).
 
 ## Main declarations
 
@@ -50,7 +50,7 @@ with `p ∈ {2, 3}`) on `EuclideanSpace ℝ (Fin d)`
 
 ## Source correspondence
 
-- `UN.tex` (`arXiv:2405.18926v1`):
+- `UN.tex` (`arXiv:2405.18926v2`):
   - Section 3.1 (Definition 1 `\label{def:holder}`, lines 307–313): `IsLocalHessianHolder`,
     `IsLocalThirdDerivHolder`, `IsLocalHolderSmooth`, `IsLocalHolderSmoothQ`.
 -/

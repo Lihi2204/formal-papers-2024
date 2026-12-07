@@ -24,9 +24,9 @@ examples of Section 4 (`lines 821–956` of `arXiv:2411.08796v1`):
   `levyOUTransitionDensity`, discounted Green kernel density `levyOUGreenDensity`, and Fourier
   transform `levyOUGreenFourier` (`lines 821–826`, `848`, `865–869`).
 * `Papers.«arxiv-2411.08796».GreenFourier.FourierODE`: first-order frequency ODE
-  `levyOUGreenFourier_ode` (`\eqref{eq:ecuacion}`), homogeneous integrating factor
+  `levyOUGreenFourier_ode` (`Eq. (23)`), homogeneous integrating factor
   `levyOUHomogeneousFactor`, explicit quadrature formula `levyOUGreenFourier_eq_explicit_integral`
-  (`\eqref{eq:Ggorro}`), and zero-frequency limit `tendsto_explicit_levyOUGreenFourier_zero`
+  (`Eq. (24)`), and zero-frequency limit `tendsto_explicit_levyOUGreenFourier_zero`
   (`lines 850–906`).
 * `Papers.«arxiv-2411.08796».GreenFourier.Examples`: closed-form `Complex.erf` evaluations
   `exampleJumpOUGreenFourierFormula` (`\alpha = \gamma = \lambda = 1`, `lines 909–916`) and
@@ -36,12 +36,11 @@ examples of Section 4 (`lines 821–956` of `arXiv:2411.08796v1`):
 
 ## Source correspondence
 
-* `crocce_mordecki_OSP_jumps.tex` (`arXiv:2411.08796v1`,
-  `\label{section:application}`, `lines 821–956`).
+* `crocce_mordecki_OSP_jumps.tex` (`arXiv:2411.08796v1`, Section 4, `lines 821–956`).
 
 ## Formalization notes
 
-* Section 4, lines 851–905 (`\eqref{eq:ecuacion}` and `\eqref{eq:Ggorro}`, `arXiv:2411.08796v1`):
+* Section 4, lines 851–905 (`Eq. (23)` and `Eq. (24)`, `arXiv:2411.08796v1`):
   the diffusion terms specialize the general volatility parameter $\sigma$ of line 754 to
   $\sigma = 1$; both the general-$\sigma$ and $\sigma = 1$ formulas are formalized.
 -/

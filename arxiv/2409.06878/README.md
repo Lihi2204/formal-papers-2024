@@ -1,16 +1,23 @@
 # Formalization of `arXiv:2409.06878`
 
+> This formalization is of v6 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ronald Orozco López's paper *Deformed homogeneous polynomials and the deformed $q$-exponential operator* (journal/arXiv metadata title: *Deformed Homogeneous Polynomials and the Generalized $q$-Exponential Operator*), `arXiv:2409.06878`, published in *Communications in Mathematics* **34** (2026), no. 2, 7 (`https://doi.org/10.46298/cm.16723`).
 
 All definitions, intermediate lemmas, propositions, theorems, corollaries, disproofs, and adjusted formulations across Sections 1–6.6 (`cimart.tex:46-1921`) are formalized in `namespace Papers.arxiv_2409_06878` and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-Several sign, parameter, hypergeometric-index, and missing-hypothesis discrepancies in `cimart.tex` are disproved under standard Lean axioms (`*_cimart_false` / `not_tendsto_*`) and paired with proved, sharp amended theorems across all downstream sections; see `## Formalization Notes` for the full itemized catalog.
+### Implicit Analytic Convergence and Non-Vanishing Domains
 
-Catalog of mathematical, sign, index, and hypothesis discrepancies observed in Ronald Orozco López, *Deformed homogeneous polynomials and the deformed $q$-exponential operator* (`arXiv:2409.06878`, *Communications in Mathematics* **34** (2026), no. 2, 7; DOI `10.46298/cm.16723`; source `cimart.tex`).
+Where `cimart.tex` manipulates infinite $q$-series, infinite products, and the deformed $q$-exponential operator formally without repeating convergence or non-vanishing side conditions in individual statements, the Lean formalization exposes the sharp analytic hypotheses required to avoid Lean totalization artifacts (`tsum = 0` on non-summable series and `x / 0 = 0`):
 
-Every discrepancy below is repairable: each has a verified counterexample theorem under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) paired with a proved, sharp amended theorem (and all dependent downstream claims are formalized using the amended statements).
+- **Base and parameter convergence domains**: `‖q‖ < 1` (carrying forward the global convention of `cimart.tex:54, 244`), `‖u‖ < 1 ∨ (‖u‖ ≤ 1 ∧ ‖z‖ < 1)` for deformed $q$-exponential and ${}_2\Phi_1$/${}_2\mathrm{F}_1$ convergence (`BasicIdentities.lean`, `QDifferentialOps.lean`, `DeformedHypergeom.lean`, `DeformedPoly.lean`, `QExpOperator.lean`, `GenFuncsBinomial.lean`, `HeineTransform.lean`, `MehlerAndSrivastava.lean`, `PhiTransformations.lean`, `RogersFormulas.lean`), `‖u‖ ≤ 1` for joint $\mathbb{N} \times \mathbb{N}$ absolute summability in `deformedQExpOp_mul_deformedQExp` (`theo_opeE_prod_exp`), `deformedQExpOp_qPochhammerInf_mul` (`coro4`), `mehler_deformedHomogPoly` (`theo_mehler`), `srivastavaAgarwal_deformedHomogPoly` (`coro8`), `theo_rogers`, and `coro24`, and `< 1` norm bounds on $(a; q)_\infty^{-1}$ / $q$-binomial arguments (`‖z‖ < 1`, `‖x * t‖ < 1`, `‖a * x‖ < 1`, `‖t * z * x‖ < 1`, etc.). Note also three minor domain slips in `cimart.tex`: `cimart.tex:1165` (`theo_repre_DHP` / `deformedBasicHypergeomPoly_two_one`) writes `|b| < 1` instead of `‖x * b‖ < 1` and growth control on `(u, y * b)`; `cimart.tex:1291` (`theo_heine` / `heine_deformed_two_one`) writes `0 < |b| < 1` instead of `b ≠ 0`, `‖a‖ < 1`, `‖z‖ < 1`, `‖x * b‖ < 1`, and growth control on `(u, y * b)`; and `cimart.tex:1405` (`mehler_rogersSzego`) repeats `|t y w|` in place of `|t y z|` (`mehler_rogersSzego` includes all four bounds).
+- **Non-vanishing denominators**: explicit guards `q ≠ 0`, `b ≠ 0`, `(q; q)_k ≠ 0`, and `∀ k : ℕ, c * q ^ k ≠ 1` (and `∀ k : ℕ, c + k ≠ 0` in `DeformedHypergeom.lean`) ensure all finite and infinite $q$-Pochhammer denominators remain nonzero. In `cimart.tex:67` (`eqn_iden1`), the stated restriction $a q^n \ne q^{-k}$ ($k = 1, 2, 3, \dots$) omits $k = 0$ ($a q^n \ne 1$); `qPochhammer_eq_qPochhammerInf_div` and `qPochhammer_eq_qPochhammerInf_div_of_forall` guard $(a q^n; q)_\infty \ne 0$ (via $a q^{n + k} \ne 1$ for all $k \in \mathbb{N}$). Finite-sum polynomial identities in `Defs.lean` and `DeformedPoly.lean` remain unguarded by `‖q‖ < 1` and hold over general commutative semirings/fields.
+
+### Itemized Discrepancies, Counterexamples, and Repairs
+
+Several sign, parameter, hypergeometric-index, and missing-hypothesis discrepancies in `cimart.tex` are disproved under standard Lean axioms (`*_cimart_false` / `not_tendsto_*`) and paired with proved, sharp amended theorems across all downstream sections (all dependent downstream claims are formalized using the amended statements):
 
 ### Section 1 (`BasicIdentities.lean`)
 
@@ -214,7 +221,7 @@ Every discrepancy below is repairable: each has a verified counterexample theore
 - **Title**: *Deformed Homogeneous Polynomials and the Generalized $q$-Exponential Operator* (TeX title: *Deformed homogeneous polynomials and the deformed $q$-exponential operator*)
 - **Author(s)**: Ronald Orozco López
 - **Copyright**: Copyright © 2026 Ronald Orozco López (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2409.06878 (`arXiv:2409.06878`); DOI: https://doi.org/10.46298/cm.16723; Communications in Mathematics, Volume 34 (2026), Issue 2 (Special issue: Latin American mathematics) (February 10, 2026) cm:16723
+- **Source**: https://arxiv.org/abs/2409.06878 (`arXiv:2409.06878v6`); DOI: https://doi.org/10.46298/cm.16723; Communications in Mathematics, Volume 34 (2026), Issue 2 (Special issue: Latin American mathematics) (February 10, 2026) cm:16723
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source paper. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -238,7 +245,6 @@ All statements are built directly on canonical shared carriers without duplicati
 
 ## Module Map
 
-- `Papers/arxiv_2409_06878.lean` — Root export module importing all 11 leaf modules below.
 - `Papers/arxiv_2409_06878/Defs.lean` (`cimart.tex:410-439, 626-650, 1061-1114`) — Deformed homogeneous polynomials (`deformedHomogPoly₂`, `deformedHomogPoly`), specializations (`rogersSzegoUnivar`, `cauchyPoly`, `homogStieltjesWigert`, `extonPoly`), polynomial-weighted basic hypergeometric series (`deformedBasicHypergeomPoly`, `rogersSzegoHypergeom`, `cauchyHypergeom`, `stieltjesWigertHypergeom`, `extonHypergeom`), deformed $q$-exponential operators (`deformedQExpOp`, `chenOp`, `saadOp`, `extonOp`, `rogersRamanujanOp`), bridges to canonical carriers, and non-degeneracy witnesses.
 - `Papers/arxiv_2409_06878/BasicIdentities.lean` (`cimart.tex:46-199`, Section 1) — $q$-shifted factorial identities (`eqn_iden1`–`eqn_iden4`), triangular-number and Gaussian $q$-binomial recurrences (`eqn_pascal`), $q^{-n}$-reversal formula, disproof and repair of the $q$-binomial theorem (`eqn_qbin_the`), classical $q$-exponential reductions, and the $\mathrm{R}_n(x, y; u \mid q)$ generating function.
 - `Papers/arxiv_2409_06878/QDifferentialOps.lean` (`cimart.tex:201-239`, Section 2) — Chen–Liu $q$-differential operator $D_q$ (`eqn_qdiff`), iterated $q$-Leibniz rule (`eqn_leibniz`), iterated derivatives of $\mathrm{e}_q(a x, u)$ and $\mathrm{e}_q(a x, u)\mathrm{e}_q(b x, v)$ (`eqn_kder_basic`, `eqn_lei_prod_exp`), disproof and $(-1)^n$-repair of `eqn_iden6`, and `eqn_iden7`–`eqn_iden8`.

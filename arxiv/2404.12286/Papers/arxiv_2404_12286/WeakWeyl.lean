@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fumio Hiroshima, Noriaki Teranishi,
-   "Conjugate Operators of 1D-harmonic Oscillator", arXiv:2404.12286 (v1),
+   "Conjugate Operators of 1D-harmonic Oscillator", arXiv:2404.12286 (v3),
    https://arxiv.org/abs/2404.12286. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Complex
 # Weak Weyl Relations, Time Evolutions, and Periodicity (Section 7)
 
 Formalization of Section 7 (*Weak Weyl relations for `N`*) of Fumio Hiroshima and
-Noriaki Teranishi, *Conjugate Operators of 1D-harmonic Oscillator* (`arXiv:2404.12286v1`),
+Noriaki Teranishi, *Conjugate Operators of 1D-harmonic Oscillator* (`arXiv:2404.12286v3`),
 together with the shared definitions `opT` (`T_{ω, m}`) and `leftShiftEigenvector` used in
 Section 6.
 
@@ -42,7 +42,7 @@ Section 6.
 
 ## Source correspondence
 
-Corresponds to `CAOT2.tex` (`arXiv:2404.12286v1`):
+Corresponds to `CAOT2.tex` (`arXiv:2404.12286v3`):
 Section 7 (lines 2160–2277) and the `T_{ω, m}` definition in Section 6 (line 1969).
 -/
 

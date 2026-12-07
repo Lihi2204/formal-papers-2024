@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Liuquan Yao, Zhichao Liu, Yuan Li, Huazi
    Zhang, Jun Wang, Guiying Yan, Zhiming Ma, "New Partial Orders of Polar Codes for BMSC",
-   arXiv:2404.06736 (v1), https://arxiv.org/abs/2404.06736. Original paper copyright (c) 2024
+   arXiv:2404.06736 (v2), https://arxiv.org/abs/2404.06736. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -16,7 +16,7 @@ public import Papers.arxiv_2404_06736.ZOrder
 # Bit-Error Partial Order $\preceq_P$, Path Extension Rules, and Count-Based Criteria
 
 Formalizes Sections 3.1–3.2 and Appendix E of
-`paper-PO-ieee-letters.tex` (`arXiv:2404.06736v1`) under
+`paper-PO-ieee-letters.tex` (`arXiv:2404.06736v2`) under
 standard Lean axioms:
 
 * Block bounds on $T(W^{1^m 0^n})$ and $T(W^{0^m 1^n})$ (`eq_twiceErrorProb_block_bounds`,

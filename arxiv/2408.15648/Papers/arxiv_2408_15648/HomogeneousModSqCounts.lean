@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Khoa D. Nguyen, Anwesh Ray, "Counting
    rational maps on $\mathbb{P}^1$ with prescribed local conditions", arXiv:2408.15648 (v5,
-   arXiv:2408.15648v5), https://arxiv.org/abs/2408.15648,
+   arXiv:2408.15648v3), https://arxiv.org/abs/2408.15648,
    DOI: https://doi.org/10.1007/s40993-026-00703-8. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -34,7 +34,7 @@ projective mod-`p^2` nonvanishing count formula for homogeneous integer polynomi
 
 ## Source correspondence
 
-* `arXiv:2408.15648v5`, Section 5 (`v5_Submitted.tex:1041-1062`):
+* `arXiv:2408.15648v3`, Section 5 (`v5_Submitted.tex:1041-1062`):
   well-definedness of `R(P) = 0 mod p^i` on `ℙ^m(ℤ/p^nℤ)` and cardinality of `S̄_p`.
 
 ## Formalization Notes

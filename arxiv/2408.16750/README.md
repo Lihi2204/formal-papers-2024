@@ -1,18 +1,20 @@
 # Entanglement of Disjoint Intervals in Dual-Unitary Circuits: Exact Results
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Entanglement of Disjoint Intervals in Dual-Unitary Circuits: Exact Results*
 - **Author(s)**: Alessandro Foligno, Bruno Bertini
 - **Copyright**: Copyright © 2025 Alessandro Foligno, Bruno Bertini (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2408.16750 (`arXiv:2408.16750v1`); DOI: https://doi.org/10.22331/q-2025-03-26-1678; Quantum 9, 1678 (2025)
+- **Source**: https://arxiv.org/abs/2408.16750 (`arXiv:2408.16750v3`); DOI: https://doi.org/10.22331/q-2025-03-26-1678; Quantum 9, 1678 (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (including `## Formalization Notes`) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Module Architecture
 
-This package formalizes all definitions, lemmas, propositions, theorems, and appendix derivations in `double_intervals_quantum_template.tex` (`arXiv:2408.16750v1`):
+This package formalizes all definitions, lemmas, propositions, theorems, and appendix derivations in `double_intervals_quantum_template.tex` (`arXiv:2408.16750v3`):
 
 1. **Supporting `PaperLib/` General Theory**:
    - `PaperLib/InformationTheory/QuantumChannel/UnitalEntropy.lean`: Kraus quantum channels, completely positive trace-preserving (CPTP) maps, unitality, monotonicity of von Neumann entropy under unital quantum channels (`Matrix.vonNeumannEntropy_le_krausChannel`), block-dephasing channels (`Matrix.blockDephase`), and mutual information nonnegativity.
@@ -36,7 +38,7 @@ This package formalizes all definitions, lemmas, propositions, theorems, and app
 
 ## Formalization Notes
 
-Three minor source discrepancies in `double_intervals_quantum_template.tex` (`arXiv:2408.16750v1`, DOI: `10.22331/q-2025-03-26-1678`) are minor and repairable; each is accompanied in this formalization by an explicit counterexample theorem under standard Lean axioms, a sharp repaired formulation, and complete proofs of all downstream results:
+Three minor source discrepancies in `double_intervals_quantum_template.tex` (`arXiv:2408.16750v3`, DOI: `10.22331/q-2025-03-26-1678`) are minor and repairable; each is accompanied in this formalization by an explicit counterexample theorem under standard Lean axioms, a sharp repaired formulation, and complete proofs of all downstream results:
 
 1. **Note 1 — Fixed-basis inequality $\mathcal{S}_{\leftarrow} \neq \mathcal{S}_{\rightarrow}$ for qubits ($d = 2$) (Section 2 "Setting", line 169; Section 3.1 "Generic Dual-Unitary Circuits", line 359)**:
    After defining $\mathcal{S}_{\leftarrow} = \{S \cdot U^{[u],\leftarrow} \cdot (\mathds{1}_d \otimes v) : v, u^{(1)}, \dots, u^{(d)} \in U(d)\}$ (Eq. (4)) and $\mathcal{S}_{\rightarrow} = S \cdot \mathcal{S}_{\leftarrow} \cdot S$, the text writes that for $d=2$ both $\mathcal{S}_{\leftarrow}$ and $\mathcal{S}_{\rightarrow}$ coincide with the set of all dual-unitary gates (line 169), and invokes $\mathcal{S}_{\leftarrow} = \mathcal{S}_{\rightarrow}$ (line 359) to deduce two-sided correlation decay. In a fixed computational basis, every $U_{\leftarrow}(v, u) \in \mathcal{S}_{\leftarrow}$ satisfies $\bra{0,0}U_{\leftarrow}\ket{0,0}\bra{0,1}U_{\leftarrow}\ket{1,1} = \bra{0,0}U_{\leftarrow}\ket{0,1}\bra{0,1}U_{\leftarrow}\ket{1,0}$, whereas $U_{\mathrm{ex}} = (H \otimes \mathbf{1}_2) \cdot S \cdot \mathrm{CZ} \in \mathcal{S}_{\rightarrow}$ (`counterexampleQubitDU_mem_rightDUFamily`) violates this relation (`counterexampleQubitDU_notMem_leftDUFamily`, `leftDUFamily_two_ne_rightDUFamily_two` in `TransferSpectrum.lean`). Diagonalizing $(u^{(0)})^{-1} u^{(1)} = V \operatorname{diag}(z_0, z_1) V^{-1}$ shows instead that $S \cdot U_{\leftarrow}(p) \cdot S = (W \otimes \mathbf{1}_2) \cdot U_{\leftarrow}(p')$ with $W = u^{(0)} V \in U(2)$ (`exists_qubit_reflection_leftDUGate_decomp`), conjugating $T^{\mathrm{R}}_z$ by $(W \otimes W^*)^{\otimes z}$ (which fixes $\ket{\circ}^{\otimes z}$) to $T^{\mathrm{L}}_z(p'')$ and proving simultaneous almost-sure left and right spectral gaps (`ae_qubit_left_and_right_spectralGap` in `QubitTransferGap.lean`) and two-sided mixing (`ae_qubit_ergodic_mixing` in `GenericSpectrum.lean`).

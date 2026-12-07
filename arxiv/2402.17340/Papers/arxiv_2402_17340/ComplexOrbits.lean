@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hiroyuki Ochiai, "A D-module approach to
-   invariant distributions with finitely many orbits", arXiv:2402.17340 (v1),
+   invariant distributions with finitely many orbits", arXiv:2402.17340 (v2),
    https://arxiv.org/abs/2402.17340. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.LinearAlgebra.Matrix.Block
 
 Formalization of Section 2.3.1 (and the complex part of the Remark in Section 2.3.2) of Hiroyuki
 Ochiai, *A D-module approach to invariant distributions with finitely many orbits*
-(`arXiv:2402.17340v1`), under standard Lean axioms:
+(`arXiv:2402.17340v2`), under standard Lean axioms:
 
 - Algebraic subgroups $H_3 \le H_2 \le H_1 \le \mathrm{GL}(4, \mathbb{C})$, the involution
   $c \in \mathrm{GL}(4, \mathbb{C})$, and upper-triangular conjugates

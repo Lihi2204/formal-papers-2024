@@ -39,10 +39,10 @@ bound on lower-order derivatives (`arXiv:2407.14993v1`).
 
 ## Source correspondence
 
-* Definition A.6 (`\label{def:app:Kernel}`, `sec_app_kernel.tex`) — `IsNonnegKernel`,
+* Definition A.6 (`sec_app_kernel.tex`) — `IsNonnegKernel`,
   `IsSymmetricKernel`, `IsMonotoneKernel`.
-* Example A.7 (`\label{def:StandardKernel}`, `sec_app_kernel.tex`) — `stdKernel`.
-* Lemma A.8 (`\label{lmm:bumpandpulse}`, `sec_app_kernel.tex`) — `bumpKernel`, `bumpProto`,
+* Example A.7 (`sec_app_kernel.tex`) — `stdKernel`.
+* Lemma A.8 (`sec_app_kernel.tex`) — `bumpKernel`, `bumpProto`,
   `pulseKernel`, `pulseProto`, `rmaxScale`, `scaledShift_mem_holderClassScalar_of_le_rmaxScale`.
 
 ## Formalization Notes

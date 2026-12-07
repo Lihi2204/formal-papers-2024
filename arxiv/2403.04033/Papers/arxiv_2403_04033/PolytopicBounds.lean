@@ -37,11 +37,8 @@ standard Lean axioms.
 ## Source correspondence
 
 - `sec_examples.tex`: linear eluder complexity and shifted VAW oracle (`sec_examples.tex:42–55`).
-- `sec_extensions.tex`: Section 6.1, Lemma 6.1, Corollary 6.2
-  (`\label{cor:ex:linearalgorithmbound}`,
-  lines 2–17).
-- `sec_appendix.tex`: Lemma D.1 (`\label{lem:ap:scalingpoly}`, lines 619–645) and proof of Lemma
-  6.1 (lines 646–676).
+- `sec_extensions.tex`: Section 6.1, Lemma 6.1, Corollary 6.2 (lines 2–17).
+- `sec_appendix.tex`: Lemma D.1 (lines 619–645) and proof of Lemma 6.1 (lines 646–676).
 -/
 
 public section
@@ -393,7 +390,8 @@ theorem zero_mem_pessimisticSet_linear {d : ℕ} {b : ℝ}
     obtain ⟨w, _, hfw⟩ := mem_unitLinearConstraintClass_iff.mp (hG hf)
     rw [hfw (0, ()), inner_zero_right]; linarith⟩
 
-private lemma measureReal_inter_fintype_ge {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
+/-- Finite-intersection probability lower bound via union bound. -/
+theorem measureReal_inter_fintype_ge {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
     [IsProbabilityMeasure P] {m : ℕ} (hm : 1 ≤ m) {E : Fin m → Set Ω} {δ : ℝ}
     (hmeas : ∀ i, MeasurableSet (E i)) (hprob : ∀ i, 1 - δ / (m : ℝ) ≤ P.real (E i)) :
     1 - δ ≤ P.real (⋂ i : Fin m, E i) := by
@@ -407,7 +405,8 @@ private lemma measureReal_inter_fintype_ge {Ω : Type*} {mΩ : MeasurableSpace �
   have hc := probReal_compl_eq_one_sub (μ := P) (MeasurableSet.iInter hmeas)
   rw [Set.compl_iInter E] at hc; linarith
 
-private lemma measureReal_inter₃_ge {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
+/-- Triple-intersection probability lower bound. -/
+theorem measureReal_inter₃_ge {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
     [IsProbabilityMeasure P] {E₁ E₂ E₃ : Set Ω} {δ₁ δ₂ δ₃ : ℝ} (hE₁ : MeasurableSet E₁)
     (hE₃ : MeasurableSet E₃) (h₁ : 1 - δ₁ ≤ P.real E₁) (h₂ : 1 - δ₂ ≤ P.real E₂)
     (h₃ : 1 - δ₃ ≤ P.real E₃) : 1 - δ₁ - δ₂ - δ₃ ≤ P.real (E₁ ∩ E₂ ∩ E₃) := by
@@ -421,7 +420,9 @@ private lemma measureReal_inter₃_ge {Ω : Type*} {mΩ : MeasurableSpace Ω} {P
   rw [show E₂ ∩ (E₁ ∩ E₃) = E₁ ∩ E₂ ∩ E₃ by ext ω; simp only [Set.mem_inter_iff]; tauto] at hs
   linarith
 
-private lemma azuma_sum_sub_condExp_le {Ω : Type*} {mΩ : MeasurableSpace Ω}
+/-- Azuma–Hoeffding concentration for sums of bounded differences around conditional
+expectations. -/
+theorem azuma_sum_sub_condExp_le {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ mΩ}
     {Z M : ℕ → Ω → ℝ} {T : ℕ} {a_lo b_hi δ : ℝ} (hab : a_lo ≤ b_hi) (hδ : δ ∈ Set.Ioo 0 1)
     (hZ_meas : ∀ t < T, StronglyMeasurable[ℱ (t + 1)] (Z t))
@@ -567,7 +568,7 @@ theorem linearVawVersionSpace_def {d : ℕ} (T : ℕ) (lam D_a B_y b δ : ℝ)
 /-- Played action distribution at round `t` for `m` parallel linear constraints, applying
 `linearScalingMapping` onto `polytopicPessimisticSet` to the constructive OGD oracle over
 `polytopicOptimisticSet`. -/
-noncomputable def polytopicScaledOracleDist {Ω : Type*} {d m : ℕ} (T : ℕ)
+noncomputable def polytopicScaledOracleDist {Ω : Type*} {d m : ℕ} (_hm : 1 ≤ m) (T : ℕ)
     (lam D_a D_ℓ B_y b δ : ℝ) (X_act : Set (EuclideanSpace ℝ (Fin d)))
     (a g : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (zVec : Fin m → ℕ → Ω → ℝ)
     (a_init : EuclideanSpace ℝ (Fin d)) (t : ℕ) (ω : Ω) :
@@ -575,22 +576,24 @@ noncomputable def polytopicScaledOracleDist {Ω : Type*} {d m : ℕ} (T : ℕ)
   let F_seq : Ω → ℕ → Fin m → Set (EuclideanSpace ℝ (Fin d) × Unit → ℝ) := fun ω' s i ↦
     if s < T then linearVawVersionSpace T lam D_a B_y b (δ / m) (a · ω') (zVec i · ω') s
     else unitLinearConstraintClass d b
-  linearScalingMapping (linearConstructiveOracleDist (fun s ω' ↦ ⋂ i : Fin m,
-    optimisticSet X_act (F_seq ω' s i) ()) g (ogdStepSize D_a D_ℓ T) a_init t ω)
-    (⋂ i : Fin m, pessimisticSet X_act (F_seq ω t i) ())
+  linearScalingMapping (linearConstructiveOracleDist (fun s ω' ↦
+    X_act ∩ ⋂ i : Fin m, optimisticSet X_act (F_seq ω' s i) ()) g (ogdStepSize D_a D_ℓ T)
+    a_init t ω)
+    (X_act ∩ ⋂ i : Fin m, pessimisticSet X_act (F_seq ω t i) ())
 
 /-- Definitional expansion of `polytopicScaledOracleDist`. -/
-theorem polytopicScaledOracleDist_def {Ω : Type*} {d m : ℕ} (T : ℕ)
+theorem polytopicScaledOracleDist_def {Ω : Type*} {d m : ℕ} (_hm : 1 ≤ m) (T : ℕ)
     (lam D_a D_ℓ B_y b δ : ℝ) (X_act : Set (EuclideanSpace ℝ (Fin d)))
     (a g : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (zVec : Fin m → ℕ → Ω → ℝ)
     (a_init : EuclideanSpace ℝ (Fin d)) (t : ℕ) (ω : Ω) :
-    polytopicScaledOracleDist T lam D_a D_ℓ B_y b δ X_act a g zVec a_init t ω =
+    polytopicScaledOracleDist _hm T lam D_a D_ℓ B_y b δ X_act a g zVec a_init t ω =
       let F_seq : Ω → ℕ → Fin m → Set (EuclideanSpace ℝ (Fin d) × Unit → ℝ) := fun ω' s i ↦
         if s < T then linearVawVersionSpace T lam D_a B_y b (δ / m) (a · ω') (zVec i · ω') s
         else unitLinearConstraintClass d b
-      linearScalingMapping (linearConstructiveOracleDist (fun s ω' ↦ ⋂ i : Fin m,
-        optimisticSet X_act (F_seq ω' s i) ()) g (ogdStepSize D_a D_ℓ T) a_init t ω)
-        (⋂ i : Fin m, pessimisticSet X_act (F_seq ω t i) ()) := by rfl
+      linearScalingMapping (linearConstructiveOracleDist (fun s ω' ↦
+        X_act ∩ ⋂ i : Fin m, optimisticSet X_act (F_seq ω' s i) ()) g (ogdStepSize D_a D_ℓ T)
+        a_init t ω)
+        (X_act ∩ ⋂ i : Fin m, pessimisticSet X_act (F_seq ω t i) ()) := by rfl
 
 /-- Played action distribution at round `t` for a single linear constraint, applying
 `linearScalingMapping` onto `pessimisticSet` to the constructive OGD oracle over
@@ -696,45 +699,43 @@ theorem abs_le_of_mem_unitLinearConstraintClass {d : ℕ} {b D_a : ℝ} (hb : 0 
 
 /-! ### Section 6.1 & Appendix D: Multiple Polytopic Linear Constraints -/
 
-/-- Joint pessimistic set `P_t = ⋂ i : Fin m, pessimisticSet X_act (F_t i) ()` for `m` parallel
-linear constraints (`sec_extensions.tex:7`). -/
+/-- Joint pessimistic set `P_t = X_act ∩ ⋂ i : Fin m, pessimisticSet X_act (F_t i) ()` for `m`
+parallel linear constraints (`sec_extensions.tex:7`). -/
 def polytopicPessimisticSet {d m : ℕ} (X_act : Set (EuclideanSpace ℝ (Fin d)))
     (F_t : Fin m → Set (EuclideanSpace ℝ (Fin d) × Unit → ℝ)) :
     Set (EuclideanSpace ℝ (Fin d)) :=
-  ⋂ i : Fin m, pessimisticSet X_act (F_t i) ()
+  X_act ∩ ⋂ i : Fin m, pessimisticSet X_act (F_t i) ()
 
 /-- Membership characterization for `polytopicPessimisticSet`. -/
 @[simp] theorem mem_polytopicPessimisticSet_iff {d m : ℕ} {X_act : Set (EuclideanSpace ℝ (Fin d))}
     {F_t : Fin m → Set (EuclideanSpace ℝ (Fin d) × Unit → ℝ)} {a : EuclideanSpace ℝ (Fin d)} :
-    a ∈ polytopicPessimisticSet X_act F_t ↔ ∀ i : Fin m, a ∈ pessimisticSet X_act (F_t i) () := by
+    a ∈ polytopicPessimisticSet X_act F_t ↔
+      a ∈ X_act ∧ ∀ i : Fin m, a ∈ pessimisticSet X_act (F_t i) () := by
   simp [polytopicPessimisticSet]
 
-/-- Joint optimistic set `O_t = ⋂ i : Fin m, optimisticSet X_act (F_t i) ()` for `m` parallel
-linear constraints (`sec_extensions.tex:7`). -/
+/-- Joint optimistic set `O_t = X_act ∩ ⋂ i : Fin m, optimisticSet X_act (F_t i) ()` for `m`
+parallel linear constraints (`sec_extensions.tex:7`). -/
 noncomputable def polytopicOptimisticSet {d m : ℕ} (X_act : Set (EuclideanSpace ℝ (Fin d)))
     (F_t : Fin m → Set (EuclideanSpace ℝ (Fin d) × Unit → ℝ)) :
     Set (EuclideanSpace ℝ (Fin d)) :=
-  ⋂ i : Fin m, optimisticSet X_act (F_t i) ()
+  X_act ∩ ⋂ i : Fin m, optimisticSet X_act (F_t i) ()
 
 /-- Membership characterization for `polytopicOptimisticSet`. -/
 @[simp] theorem mem_polytopicOptimisticSet_iff {d m : ℕ} {X_act : Set (EuclideanSpace ℝ (Fin d))}
     {F_t : Fin m → Set (EuclideanSpace ℝ (Fin d) × Unit → ℝ)} {a : EuclideanSpace ℝ (Fin d)} :
-    a ∈ polytopicOptimisticSet X_act F_t ↔ ∀ i : Fin m, a ∈ optimisticSet X_act (F_t i) () := by
+    a ∈ polytopicOptimisticSet X_act F_t ↔
+      a ∈ X_act ∧ ∀ i : Fin m, a ∈ optimisticSet X_act (F_t i) () := by
   simp [polytopicOptimisticSet]
 
-/-- When `1 ≤ m`, `polytopicPessimisticSet` is contained in `X_act`. -/
-theorem polytopicPessimisticSet_subset {d m : ℕ} (hm : 1 ≤ m)
-    (X_act : Set (EuclideanSpace ℝ (Fin d)))
+/-- `polytopicPessimisticSet` is always contained in `X_act`. -/
+theorem polytopicPessimisticSet_subset {d m : ℕ} (X_act : Set (EuclideanSpace ℝ (Fin d)))
     (F_t : Fin m → Set (EuclideanSpace ℝ (Fin d) × Unit → ℝ)) :
-    polytopicPessimisticSet X_act F_t ⊆ X_act := fun _ ha ↦
-  pessimisticSet_subset X_act (F_t ⟨0, hm⟩) () ((mem_polytopicPessimisticSet_iff.mp ha) ⟨0, hm⟩)
+    polytopicPessimisticSet X_act F_t ⊆ X_act := Set.inter_subset_left
 
-/-- When `1 ≤ m`, `polytopicOptimisticSet` is contained in `X_act`. -/
-theorem polytopicOptimisticSet_subset {d m : ℕ} (hm : 1 ≤ m)
-    (X_act : Set (EuclideanSpace ℝ (Fin d)))
+/-- `polytopicOptimisticSet` is always contained in `X_act`. -/
+theorem polytopicOptimisticSet_subset {d m : ℕ} (X_act : Set (EuclideanSpace ℝ (Fin d)))
     (F_t : Fin m → Set (EuclideanSpace ℝ (Fin d) × Unit → ℝ)) :
-    polytopicOptimisticSet X_act F_t ⊆ X_act := fun _ ha ↦
-  optimisticSet_subset X_act (F_t ⟨0, hm⟩) () ((mem_polytopicOptimisticSet_iff.mp ha) ⟨0, hm⟩)
+    polytopicOptimisticSet X_act F_t ⊆ X_act := Set.inter_subset_left
 
 /-- Polytopic maximum width `Δ_{F_t}(a) := max_{i ∈ [m]} classWidth (F_t i) (a, ())`
 (`sec_extensions.tex:7`). -/
@@ -806,11 +807,11 @@ theorem le_scalingFactor_polytopicPessimisticSet {d m : ℕ} (hm : 1 ≤ m) {b :
   have hα_Icc : α ∈ Set.Icc (0 : ℝ) 1 :=
     ⟨div_nonneg hb.le hden.le, (div_le_one hden).mpr (by linarith)⟩
   have hαX : α • aTilde ∈ X_act := by
-    simpa using hconv h0 (polytopicOptimisticSet_subset hm X_act F_t ha)
+    simpa using hconv h0 (polytopicOptimisticSet_subset X_act F_t ha)
       (sub_nonneg.mpr hα_Icc.2) hα_Icc.1 (by ring)
-  refine le_scalingFactor_of_mem hα_Icc (mem_polytopicPessimisticSet_iff.mpr fun i ↦
-    mem_pessimisticSet_iff.mpr ⟨hαX, fun f hf ↦ ?_⟩)
-  have hf_le := eval_le_classWidth_of_mem_optimisticSet ((mem_polytopicOptimisticSet_iff.mp ha) i)
+  refine le_scalingFactor_of_mem hα_Icc (mem_polytopicPessimisticSet_iff.mpr ⟨hαX, fun i ↦
+    mem_pessimisticSet_iff.mpr ⟨hαX, fun f hf ↦ ?_⟩⟩)
+  have hf_le := eval_le_classWidth_of_mem_optimisticSet ((mem_polytopicOptimisticSet_iff.mp ha).2 i)
     hf (B := ‖aTilde‖ + |b|) fun g hg ↦ by
       obtain ⟨w, hw, hgw⟩ := mem_unitLinearConstraintClass_iff.mp (hF i hg); rw [hgw (aTilde, ())]
       linarith [abs_real_inner_le_norm w aTilde,
@@ -838,20 +839,20 @@ theorem polytopicStepTradeoff_def {d m : ℕ} {Y : Type*} (hm : 1 ≤ m)
       sSup (Set.range fun y : Y ↦ (∫ a, ℓ a () y ∂p) - (∫ a, ℓ a () y ∂pTilde)) -
         κ * (∫ a, polytopicWidth hm F_t a ∂p) := by rfl
 
-/-- Optimal polytopic tradeoff ratio `κ*` over distributions supported on
+/-- Optimal polytopic tradeoff ratio `κ*` in `ℝ≥0∞` over distributions supported on
 `polytopicOptimisticSet` (`sec_extensions.tex:9`, `sec_appendix.tex:665`). -/
 noncomputable def polytopicOptimalKappa {d m : ℕ} {Y : Type*} (hm : 1 ≤ m)
     (X_act : Set (EuclideanSpace ℝ (Fin d)))
     (ℓ : EuclideanSpace ℝ (Fin d) → Unit → Y → ℝ) (T : ℕ)
     (F_seq : ℕ → Fin m → Set (EuclideanSpace ℝ (Fin d) × Unit → ℝ))
     (M : Measure (EuclideanSpace ℝ (Fin d)) → Set (EuclideanSpace ℝ (Fin d)) →
-      Measure (EuclideanSpace ℝ (Fin d))) : ℝ :=
-  sSup {r : ℝ | r = 0 ∨ ∃ t < T, ∃ pTilde : Measure (EuclideanSpace ℝ (Fin d)),
+      Measure (EuclideanSpace ℝ (Fin d))) : ℝ≥0∞ :=
+  sSup {r : ℝ≥0∞ | ∃ t < T, ∃ pTilde : Measure (EuclideanSpace ℝ (Fin d)),
     IsSupportedProbMeasure pTilde (polytopicOptimisticSet X_act (F_seq t)) ∧
     ∃ y : Y, r =
-      ((∫ a, ℓ a () y ∂(M pTilde (polytopicPessimisticSet X_act (F_seq t)))) -
+      ENNReal.ofReal ((∫ a, ℓ a () y ∂(M pTilde (polytopicPessimisticSet X_act (F_seq t)))) -
         (∫ a, ℓ a () y ∂pTilde)) /
-      (∫ a, polytopicWidth hm (F_seq t) a
+      ENNReal.ofReal (∫ a, polytopicWidth hm (F_seq t) a
         ∂(M pTilde (polytopicPessimisticSet X_act (F_seq t))))}
 
 /-- Definitional expansion of `polytopicOptimalKappa`. -/
@@ -862,12 +863,12 @@ theorem polytopicOptimalKappa_def {d m : ℕ} {Y : Type*} (hm : 1 ≤ m)
     (M : Measure (EuclideanSpace ℝ (Fin d)) → Set (EuclideanSpace ℝ (Fin d)) →
       Measure (EuclideanSpace ℝ (Fin d))) :
     polytopicOptimalKappa hm X_act ℓ T F_seq M =
-      sSup {r : ℝ | r = 0 ∨ ∃ t < T, ∃ pTilde : Measure (EuclideanSpace ℝ (Fin d)),
+      sSup {r : ℝ≥0∞ | ∃ t < T, ∃ pTilde : Measure (EuclideanSpace ℝ (Fin d)),
         IsSupportedProbMeasure pTilde (polytopicOptimisticSet X_act (F_seq t)) ∧
         ∃ y : Y, r =
-          ((∫ a, ℓ a () y ∂(M pTilde (polytopicPessimisticSet X_act (F_seq t)))) -
+          ENNReal.ofReal ((∫ a, ℓ a () y ∂(M pTilde (polytopicPessimisticSet X_act (F_seq t)))) -
             (∫ a, ℓ a () y ∂pTilde)) /
-          (∫ a, polytopicWidth hm (F_seq t) a
+          ENNReal.ofReal (∫ a, polytopicWidth hm (F_seq t) a
             ∂(M pTilde (polytopicPessimisticSet X_act (F_seq t))))} := by rfl
 
 private lemma classWidth_lipschitz_of_subset_unitLinear {d : ℕ} {b : ℝ}
@@ -937,19 +938,20 @@ theorem isClosed_polytopicPessimisticSet {d m : ℕ} {b : ℝ}
     {F_t : Fin m → Set (EuclideanSpace ℝ (Fin d) × Unit → ℝ)}
     (hX : IsClosed X_act) (hF : ∀ i, F_t i ⊆ unitLinearConstraintClass d b) :
     IsClosed (polytopicPessimisticSet X_act F_t) :=
-  isClosed_iInter fun i ↦ isClosed_pessimisticSet_linear hX (hF i)
+  hX.inter (isClosed_iInter fun i ↦ isClosed_pessimisticSet_linear hX (hF i))
 
-private lemma isCompact_polytopicOptimisticSet {d m : ℕ} (hm : 1 ≤ m) {b D_a : ℝ}
+private lemma isCompact_polytopicOptimisticSet {d m : ℕ} {b D_a : ℝ}
     {X_act : Set (EuclideanSpace ℝ (Fin d))}
     {F_t : Fin m → Set (EuclideanSpace ℝ (Fin d) × Unit → ℝ)}
     (hX_closed : IsClosed X_act) (hX_bdd : ∀ a ∈ X_act, ‖a‖ ≤ D_a)
     (hF : ∀ i, F_t i ⊆ unitLinearConstraintClass d b) :
     IsCompact (polytopicOptimisticSet X_act F_t) :=
   (isCompact_closedBall 0 D_a).of_isClosed_subset
-    (isClosed_iInter fun i ↦ (isCompact_optimisticSet_linear hX_closed hX_bdd (hF i)).isClosed)
+    (hX_closed.inter (isClosed_iInter fun i ↦
+      (isCompact_optimisticSet_linear hX_closed hX_bdd (hF i)).isClosed))
     fun a ha ↦ by
       rw [Metric.mem_closedBall, dist_zero_right]
-      exact hX_bdd a (polytopicOptimisticSet_subset hm X_act F_t ha)
+      exact hX_bdd a (polytopicOptimisticSet_subset X_act F_t ha)
 
 /-- **Lemma 6.1 (`lem:ex:multilinearrelaxation`, per-round expectation bound)**: under
 Assumption 5.2 and `F_t i ⊆ unitLinearConstraintClass d b` for all `i : Fin m`, the expected
@@ -974,10 +976,10 @@ theorem polytopic_loss_diff_le_mul_width {d m : ℕ} {Y : Type*} (hm : 1 ≤ m) 
   let φ : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) := fun a ↦ scalingFactor P_t a • a
   have hP_closed : IsClosed P_t := isClosed_polytopicPessimisticSet hX_closed hF
   have h0_P : (0 : EuclideanSpace ℝ (Fin d)) ∈ P_t :=
-    mem_polytopicPessimisticSet_iff.mpr fun i ↦ zero_mem_pessimisticSet_linear hb.le h0 (hF i)
+    mem_polytopicPessimisticSet_iff.mpr ⟨h0, fun i ↦ zero_mem_pessimisticSet_linear hb.le h0 (hF i)⟩
   have hφ_meas : Measurable φ := measurable_scalingFactor_smul hP_closed
   have hp_X := (isSupportedProbMeasure_linearScalingMapping hp h0_P hP_closed).mono
-    (polytopicPessimisticSet_subset hm X_act F_t)
+    (polytopicPessimisticSet_subset X_act F_t)
   have hℓ_cont : ContinuousOn (fun a ↦ ℓ a () y) X_act := by
     rw [Metric.continuousOn_iff]; intro a ha ε hε
     refine ⟨ε / (D_ℓ + 1), div_pos hε (by linarith), fun a' ha' hdist ↦ ?_⟩
@@ -1000,7 +1002,7 @@ theorem polytopic_loss_diff_le_mul_width {d m : ℕ} {Y : Type*} (hm : 1 ≤ m) 
       fun f hf ↦ abs_le_of_mem_unitLinearConstraintClass hb hX_bdd f (hF i hf) a ha
   have hInt_ℓ_p := integrable_on_supported hX_closed hp_X hℓ_cont hℓ_bdd
   have hInt_ℓ_q := integrable_on_supported hX_closed
-    (hp.mono (polytopicOptimisticSet_subset hm X_act F_t)) hℓ_cont hℓ_bdd
+    (hp.mono (polytopicOptimisticSet_subset X_act F_t)) hℓ_cont hℓ_bdd
   have hInt_W_p := integrable_on_supported hX_closed hp_X hW_cont hW_bdd
   have hInt_ℓ_p' : Integrable (fun a ↦ ℓ a () y) (Measure.map φ pTilde) := by
     rw [← linearScalingMapping_def]; exact hInt_ℓ_p
@@ -1015,8 +1017,8 @@ theorem polytopic_loss_diff_le_mul_width {d m : ℕ} {Y : Type*} (hm : 1 ≤ m) 
     ← integral_sub hInt_ℓ_c hInt_ℓ_q, ← integral_const_mul]
   refine integral_mono_ae (hInt_ℓ_c.sub hInt_ℓ_q) (hInt_W_c.const_mul _) ?_
   filter_upwards [ae_mem_of_isSupportedProbMeasure hp] with aTilde haO
-  have haX := polytopicOptimisticSet_subset hm X_act F_t haO
-  have hφX := polytopicPessimisticSet_subset hm X_act F_t
+  have haX := polytopicOptimisticSet_subset X_act F_t haO
+  have hφX := polytopicPessimisticSet_subset X_act F_t
     (scalingFactor_smul_mem h0_P hP_closed aTilde)
   set γ := scalingFactor P_t aTilde; have hγ_Icc := scalingFactor_mem_Icc P_t aTilde
   set Δ := polytopicWidth hm F_t aTilde; have hΔ0 := polytopicWidth_nonneg hm F_t aTilde
@@ -1046,20 +1048,23 @@ theorem polytopic_optimalKappa_le {d m : ℕ} {Y : Type*} (hm : 1 ≤ m) {b D_�
     (hX_bdd : ∀ a ∈ X_act, ‖a‖ ≤ D_a)
     (hℓ_lip : ∀ a ∈ X_act, ∀ a' ∈ X_act, ∀ y : Y, |ℓ a () y - ℓ a' () y| ≤ D_ℓ * ‖a - a'‖)
     (hF : ∀ t < T, ∀ i, F_seq t i ⊆ unitLinearConstraintClass d b) :
-    polytopicOptimalKappa hm X_act ℓ T F_seq linearScalingMapping ≤ D_ℓ * D_a / b := by
-  rw [polytopicOptimalKappa_def]; refine Real.sSup_le ?_ (by positivity)
-  rintro _ (rfl | ⟨t, ht, pTilde, hp, y, rfl⟩)
-  · positivity
-  · set den := ∫ a, polytopicWidth hm (F_seq t) a
-      ∂(linearScalingMapping pTilde (polytopicPessimisticSet X_act (F_seq t)))
-    rcases eq_or_lt_of_le (integral_nonneg (f := polytopicWidth hm (F_seq t))
-        (μ := linearScalingMapping pTilde (polytopicPessimisticSet X_act (F_seq t)))
-        fun a ↦ polytopicWidth_nonneg hm (F_seq t) a) with
-      hden_eq | hden_pos
-    · have hden_eq' : den = 0 := hden_eq.symm
-      rw [hden_eq', div_zero]; positivity
-    · exact (div_le_iff₀ hden_pos).mpr (polytopic_loss_diff_le_mul_width hm y hb hD_ℓ hD_a
-        hX_closed hconv h0 hX_bdd (fun a ha a' ha' ↦ hℓ_lip a ha a' ha' y) (hF t ht) hp)
+    polytopicOptimalKappa hm X_act ℓ T F_seq linearScalingMapping ≤
+      ENNReal.ofReal (D_ℓ * D_a / b) := by
+  rw [polytopicOptimalKappa_def]; refine sSup_le ?_
+  rintro r ⟨t, ht, pTilde, hp, y, rfl⟩
+  set p := linearScalingMapping pTilde (polytopicPessimisticSet X_act (F_seq t))
+  have hmul := polytopic_loss_diff_le_mul_width hm y hb hD_ℓ hD_a hX_closed hconv h0 hX_bdd
+    (fun a ha a' ha' ↦ hℓ_lip a ha a' ha' y) (hF t ht) hp
+  set num := (∫ a, ℓ a () y ∂p) - (∫ a, ℓ a () y ∂pTilde)
+  set den := ∫ a, polytopicWidth hm (F_seq t) a ∂p
+  have hden0 : 0 ≤ den := integral_nonneg fun a ↦ polytopicWidth_nonneg hm (F_seq t) a
+  rcases eq_or_lt_of_le hden0 with hden_eq | hden_pos
+  · have hnum0 : num ≤ 0 := by rwa [← hden_eq, mul_zero] at hmul
+    rw [ENNReal.ofReal_eq_zero.mpr hnum0, ENNReal.zero_div]
+    exact zero_le
+  · exact ENNReal.div_le_of_le_mul <| by
+      rw [← ENNReal.ofReal_mul (by positivity)]
+      exact ENNReal.ofReal_le_ofReal hmul
 
 /-- **Lemma 6.1 (`lem:ex:multilinearrelaxation`, `polytopicStepTradeoff ≤ 0` for
 `κ ≥ D_ℓ * D_a / b`)**. -/
@@ -1119,12 +1124,12 @@ theorem cor_polytopic_algorithm_bound {Ω : Type*} {mΩ : MeasurableSpace Ω}
       linearVawVersionSpace T lam D_a B_y b (δ / m) (a · ω) (zVec i · ω) t) (a t ω)))
     (hcond_ℓ : ∀ t < T, P[fun ω ↦ @inner ℝ _ _ (g t ω) (a t ω) | ℱ t] =ᵐ[P] fun ω ↦
       ∫ a', @inner ℝ _ _ (g t ω) a'
-        ∂(polytopicScaledOracleDist T lam D_a D_ℓ B_y b δ X_act a g zVec a_init t ω))
+        ∂(polytopicScaledOracleDist hm T lam D_a D_ℓ B_y b δ X_act a g zVec a_init t ω))
     (hcond_W : ∀ t < T, P[fun ω ↦ polytopicWidth hm (fun i ↦
         linearVawVersionSpace T lam D_a B_y b (δ / m) (a · ω) (zVec i · ω) t) (a t ω) | ℱ t] =ᵐ[P]
       fun ω ↦ ∫ a', polytopicWidth hm (fun i ↦
         linearVawVersionSpace T lam D_a B_y b (δ / m) (a · ω) (zVec i · ω) t) a'
-        ∂(polytopicScaledOracleDist T lam D_a D_ℓ B_y b δ X_act a g zVec a_init t ω))
+        ∂(polytopicScaledOracleDist hm T lam D_a D_ℓ B_y b δ X_act a g zVec a_init t ω))
     (ha_pess : ∀ t < T, ∀ ω, a t ω ∈ polytopicPessimisticSet X_act
       (fun i ↦ linearVawVersionSpace T lam D_a B_y b (δ / m) (a · ω) (zVec i · ω) t)) :
     let regOR_m := linearVawRegOR d T lam D_a B_y b (δ / m)
@@ -1173,7 +1178,7 @@ theorem cor_polytopic_algorithm_bound {Ω : Type*} {mΩ : MeasurableSpace Ω}
     simpa [show (fun ω ↦ polytopicWidth hm (F_seq ω t) (a t ω)) = _ from
       funext fun ω ↦ by rw [hF_lt t ht ω]] using hW_meas t ht
   have ha_X : ∀ t < T, ∀ ω, a t ω ∈ X_act :=
-    fun t ht ω ↦ polytopicPessimisticSet_subset hm X_act (F_seq ω t) (ha_pess_F t ht ω)
+    fun t ht ω ↦ polytopicPessimisticSet_subset X_act (F_seq ω t) (ha_pess_F t ht ω)
   have hF_bdd_on := abs_le_of_mem_unitLinearConstraintClass hb hX_bdd
   let E_OR : Fin m → Set Ω := fun i ↦ {ω | ∑ t ∈ Finset.range T,
     (linearVawZHat lam B_y b (a · ω) (zVec i · ω) t - fStar i (a t ω, ())) ^ 2 ≤ regOR_m}
@@ -1191,10 +1196,10 @@ theorem cor_polytopic_algorithm_bound {Ω : Type*} {mΩ : MeasurableSpace Ω}
       (fun t ω ↦ O_seq t ω) (fun _ _ ↦ ()) g pTilde (2 * D_ℓ * D_a * Real.sqrt T) :=
     satisfiesOnlineLearningOracle_linearConstructiveOracle_sharp P T hδ.1.le O_seq
       (fun _ _ ↦ ()) g a_init hDa hDℓ
-      (fun t _ ω ↦ isCompact_polytopicOptimisticSet hm hX_closed hX_bdd (hF_unit ω t))
-      (fun t _ ω a' ha' ↦ hX_bdd a' (polytopicOptimisticSet_subset hm X_act (F_seq ω t) ha'))
+      (fun t _ ω ↦ isCompact_polytopicOptimisticSet hX_closed hX_bdd (hF_unit ω t))
+      (fun t _ ω a' ha' ↦ hX_bdd a' (polytopicOptimisticSet_subset X_act (F_seq ω t) ha'))
       hg_bdd (fun ω ↦ ⟨0, Set.mem_iInter₂.mpr fun t _ ↦ mem_polytopicOptimisticSet_iff.mpr
-        fun i ↦ zero_mem_optimisticSet_linear hb.le h0 (hF_unit ω t i)⟩)
+        ⟨h0, fun i ↦ zero_mem_optimisticSet_linear hb.le h0 (hF_unit ω t i)⟩⟩)
   let Z : ℕ → Ω → ℝ :=
     fun t ω ↦ @inner ℝ _ _ (g t ω) (a t ω) - κ_bar * polytopicWidth hm (F_seq ω t) (a t ω)
   let M : ℕ → Ω → ℝ := fun t ω ↦ (∫ a', @inner ℝ _ _ (g t ω) a' ∂(p t ω)) -
@@ -1254,7 +1259,7 @@ theorem cor_polytopic_algorithm_bound {Ω : Type*} {mΩ : MeasurableSpace Ω}
       (Set.mem_iInter.mp hω_OR i) t ht.le
   have hsafe : ∀ i : Fin m, ∀ t < T, IsSafeAction (fStar i) (a t ω) () := fun i t ht ↦
     isSafeAction_iff.mpr (mem_safeSet_iff.mp (pessimisticSet_subset_safeSet (A_set := X_act)
-      (hf_mem i t ht) () ((mem_polytopicPessimisticSet_iff.mp (ha_pess_F t ht ω)) i))).2
+      (hf_mem i t ht) () ((mem_polytopicPessimisticSet_iff.mp (ha_pess_F t ht ω)).2 i))).2
   let S_safe : Set (EuclideanSpace ℝ (Fin d)) :=
     {a' ∈ X_act | ∀ i : Fin m, @inner ℝ _ _ (wStar i) a' - b ≤ 0}
   have hS_ne : S_safe.Nonempty := hA₀_ne.mono fun a' ha' ↦ ⟨hA₀_sub ha', fun i ↦ by
@@ -1266,7 +1271,7 @@ theorem cor_polytopic_algorithm_bound {Ω : Type*} {mΩ : MeasurableSpace Ω}
         S_safe) := by
     refine csInf_le_csInf ⟨(T : ℝ) * -(D_ℓ * D_a), ?_⟩ (hS_ne.image _) ?_
     · rintro _ ⟨a', ha', rfl⟩
-      have ha'X := polytopicOptimisticSet_subset hm X_act (F_seq ω 0)
+      have ha'X := polytopicOptimisticSet_subset X_act (F_seq ω 0)
         (Set.mem_iInter₂.mp ha' 0 (Finset.mem_range.mpr hT))
       calc
         (T : ℝ) * -(D_ℓ * D_a)
@@ -1282,10 +1287,10 @@ theorem cor_polytopic_algorithm_bound {Ω : Type*} {mΩ : MeasurableSpace Ω}
         fun a' ↦ ∑ t ∈ Finset.range T, linearLoss d Unit a' () (g t ω) from
         funext fun a' ↦ fixedActionLoss_def _ _ _ _ _]
       refine Set.image_mono fun a' ⟨haX, hasafe⟩ ↦ Set.mem_iInter₂.mpr fun t ht ↦
-        mem_polytopicOptimisticSet_iff.mpr fun i ↦ safeSet_subset_optimisticSet (L := -B_f)
+        mem_polytopicOptimisticSet_iff.mpr ⟨haX, fun i ↦ safeSet_subset_optimisticSet (L := -B_f)
           (hf_mem i t (Finset.mem_range.mp ht))
           (fun a'' ha'' f hf ↦ (abs_le.mp (hF_bdd_on f (hF_unit ω t i hf) a'' ha'')).1)
-          (mem_safeSet_iff.mpr ⟨haX, hasafe i⟩)
+          (mem_safeSet_iff.mpr ⟨haX, hasafe i⟩)⟩
   have hstep_sum :
       ∑ t ∈ Finset.range T, ((∫ a', linearLoss d Unit a' () (g t ω) ∂(p t ω)) -
           (∫ a', linearLoss d Unit a' () (g t ω) ∂(pTilde t ω))) ≤

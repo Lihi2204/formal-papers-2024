@@ -1,22 +1,24 @@
-# On Gauge Transformations in Twistless-Torsional Newton--Cartan Geometry (`arXiv:2402.05105v1`)
+# On Gauge Transformations in Twistless-Torsional Newton--Cartan Geometry (`arXiv:2402.05105v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 This directory contains a complete Lean 4 formalization of Arian L. von Blanckenburg and
 Philip K. Schwartz, *"On gauge transformations in twistless-torsional Newton--Cartan geometry"*
-(`arXiv:2402.05105v1`, published in *Classical and Quantum Gravity* **42**, 225021 (2025)).
+(`arXiv:2402.05105v3`, published in *Classical and Quantum Gravity* **42**, 225021 (2025)).
 
 All theorems, definitions, constructions, and counterexamples are proved unconditionally under
 **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-Two mathematical discrepancies were identified in Section 3.2 of `arXiv:2402.05105v1` (a missing
+Two mathematical discrepancies were identified in Section 3.2 of `arXiv:2402.05105v3` (a missing
 square in the denominator of Eq. (3.10) and an incomplete case split at spatial stationary points
 of the integrating factor $f$); see `## Formalization Notes` for details, compiling
 counterexamples, and repairs.
 
 This note documents mathematical discrepancies identified during the Lean 4 formalization of
 Arian L. von Blanckenburg and Philip K. Schwartz, *"On gauge transformations in twistless-torsional
-Newton--Cartan geometry"*, `arXiv:2402.05105v1` (compiled source:
+Newton--Cartan geometry"*, `arXiv:2402.05105v3` (compiled source:
 `Gauge_trafo_Newton--Cartan.tex`).
 
 ### 1. Missing square in the denominator of Eq. (3.10)
@@ -74,7 +76,7 @@ Newton--Cartan geometry"*, `arXiv:2402.05105v1` (compiled source:
 - **Title**: *On gauge transformations in twistless-torsional Newton--Cartan geometry*
 - **Author(s)**: Arian L. von Blanckenburg, Philip K. Schwartz
 - **Copyright**: Copyright © 2025 Arian L. von Blanckenburg, Philip K. Schwartz (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2402.05105 (`arXiv:2402.05105v1`); DOI: https://doi.org/10.1088/1361-6382/ae1801; Classical and Quantum Gravity 42, 225021 (2025)
+- **Source**: https://arxiv.org/abs/2402.05105 (`arXiv:2402.05105v3`); DOI: https://doi.org/10.1088/1361-6382/ae1801; Classical and Quantum Gravity 42, 225021 (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -82,7 +84,7 @@ Newton--Cartan geometry"*, `arXiv:2402.05105v1` (compiled source:
 ## Scope & Main Results
 
 Every compiled mathematical definition, proposition, theorem, and corollary in
-`Gauge_trafo_Newton--Cartan.tex` (`arXiv:2402.05105v1`) is
+`Gauge_trafo_Newton--Cartan.tex` (`arXiv:2402.05105v3`) is
 formalized inside `namespace Papers.arxiv_2402_05105` and re-exported by
 `Papers/arxiv_2402_05105.lean`:
 

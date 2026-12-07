@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Akshay Kumar, Jarvis Haupt, "Early
    Directional Convergence in Deep Homogeneous Neural Networks for Small Initializations",
-   arXiv:2403.08121 (v1), https://arxiv.org/abs/2403.08121. Original paper copyright (c) 2025
+   arXiv:2403.08121 (v3), https://arxiv.org/abs/2403.08121. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ Common variational helpers and the two-layer (`L = 2`, `m = 0`) necessity reduct
 for a non-zero rank-one Clarke KKT point of `ffNCF (leakyReLU α)`, the input row direction
 satisfies the reduced NCF Clarke KKT subgradient inclusion even on sample kink hyperplanes,
 supporting Theorem 3 of Akshay Kumar and Jarvis Haupt, *"Early Directional Convergence in Deep
-Homogeneous Neural Networks for Small Initializations"*, `arXiv:2403.08121v1` (2025).
+Homogeneous Neural Networks for Small Initializations"*, `arXiv:2403.08121v3` (2025).
 
 ## Main declarations
 

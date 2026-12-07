@@ -12,9 +12,10 @@ module
 -/
 
 public import Papers.arxiv_2407_19946.LazySampling
-public import Papers.arxiv_2407_19946.PoissonProcesses
-public import Papers.arxiv_2407_19946.PoissonTail
+public import Mathlib.Probability.Distributions.Poisson.Basic
 public import Mathlib.Probability.ProductMeasure
+import Papers.arxiv_2407_19946.PoissonProcesses
+import Papers.arxiv_2407_19946.PoissonTail
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Probability.Independence.InfinitePi
 import Mathlib.Tactic.FieldSimp

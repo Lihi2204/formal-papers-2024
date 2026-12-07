@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Martin Havel, Zbyněk Křivka, Alexander
    Meduna, "How to Demonstrate Metalinearness and Regularity by Tree-Restricted General
-   Grammars", arXiv:2409.06972, https://arxiv.org/abs/2409.06972, DOI:
+   Grammars", arXiv:2409.06972v1, https://arxiv.org/abs/2409.06972, DOI:
    https://doi.org/10.4204/EPTCS.407.7. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ import Mathlib.Data.Finset.Image
 
 This module proves that every general (type-0) grammar can be converted to Kuroda normal form
 (KNF) preserving noncontractingness (as propagating KNF) and context-freeness (as context-free
-KNF), and deduces Lemma 1 of `arXiv:2409.06972`.
+KNF), and deduces Lemma 1 of `arXiv:2409.06972v1`.
 
 ## Main results
 

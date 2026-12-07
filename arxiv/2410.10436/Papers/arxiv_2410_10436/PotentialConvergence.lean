@@ -3,12 +3,12 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sabia Asghar, Qiyao Peng, Etelvina
    Javierre, Fred J. Vermolen, "Convergence of the Immersed Interface Method in Linear
-   Elasticity", arXiv:2410.10436, https://arxiv.org/abs/2410.10436, DOI:
-   https://doi.org/10.1007/s44007-026-00211-2. Original paper copyright (c) 2026 the author(s),
-   licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
-   warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
-   mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
-   original authors is implied. See README.md.
+   Elasticity", arXiv:2410.10436v2, https://arxiv.org/abs/2410.10436, DOI:
+   https://doi.org/10.1007/s44007-026-00211-2. Original paper copyright (c) 2024-2026 the
+   author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
+   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
+   endorsement by the original authors is implied. See README.md.
 -/
 
 public import Papers.arxiv_2410_10436.FreeSpacePotentials
@@ -22,9 +22,9 @@ import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 
 Uniform pointwise and $C^1$ convergence of `uStarH` to `uStar` on compact sets separated from
 $\Gamma$, off-interface $L^\infty(\Omega_\delta)$ and $L^2(\Omega_\delta)$ bounds
-(Proposition 1, `\label{corr1}`), off-interface $L^2(S)$ and $L^2(\tilde{\Gamma})$ bounds
-(Proposition 2, `\label{corr2}`), and second-order ($r = 2$) specializations to 2D polygonal
-midpoint and 3D triangulated centroid quadrature (`sn-article.tex`).
+(Proposition 1), off-interface $L^2(S)$ and $L^2(\tilde{\Gamma})$ bounds (Proposition 2), and
+second-order ($r = 2$) specializations to 2D polygonal midpoint and 3D triangulated centroid
+quadrature (`sn-article.tex`).
 
 ## Main declarations
 
@@ -33,7 +33,7 @@ midpoint and 3D triangulated centroid quadrature (`sn-article.tex`).
   `exists_const_norm_uStarH_sub_uStar_le_paperGreenTensor`,
   `exists_const_norm_fderiv_uStarH_sub_uStar_le_kelvinGreenTensor`,
   `exists_const_norm_fderiv_uStarH_sub_uStar_le_paperGreenTensor`.
-* Proposition 1 (`\label{corr1}`) & Proposition 2 (`\label{corr2}`):
+* Proposition 1 & Proposition 2:
   `proposition1_uStar_pointwise_and_L2_kelvinGreenTensor`,
   `proposition1_uStar_pointwise_and_L2_paperGreenTensor`,
   `proposition2_uStar_L2_surface_and_curve_kelvinGreenTensor`,
@@ -51,7 +51,7 @@ midpoint and 3D triangulated centroid quadrature (`sn-article.tex`).
 ## Formalization notes
 
 None (see `Papers/arxiv_2410_10436/Defs.lean` and `README.md#formalization-notes` for the 3D
-Kelvin prefactor discrepancy in `\label{10}`).
+Kelvin prefactor discrepancy in Section 2.2, Eq. (1)).
 -/
 
 public section
@@ -435,7 +435,7 @@ private lemma proposition2_uStar_L2_surface_and_curve_kernel.{u} {d : ℕ}
             (hpt_Γt hq)
       _ = C_tilde * h ^ r := by dsimp [C_tilde]; ring
 
-/-- **Proposition 1 (`\label{corr1}`)** for `kelvinGreenTensor`: uniform pointwise and
+/-- **Proposition 1** for `kelvinGreenTensor`: uniform pointwise and
 $L^2(\Omega_\delta)$ error bounds on $\Omega_\delta$ ($\delta > 0$). -/
 theorem proposition1_uStar_pointwise_and_L2_kelvinGreenTensor
     {d : ℕ} (E ν : ℝ) {Ω Γ U : Set (EuclideanSpace ℝ (Fin d))}
@@ -459,7 +459,7 @@ theorem proposition1_uStar_pointwise_and_L2_kelvinGreenTensor
       (disjoint_omegaDelta_of_nonneg Ω Γ hδ.le))
     (contDiffOn_uStar_kelvinGreenTensor E ν hΓ_cpt hQn (disjoint_omegaDelta_of_nonneg Ω Γ hδ.le))
 
-/-- **Proposition 1 (`\label{corr1}`)** for `paperGreenTensor`: uniform pointwise and
+/-- **Proposition 1** for `paperGreenTensor`: uniform pointwise and
 $L^2(\Omega_\delta)$ error bounds on $\Omega_\delta$ ($\delta > 0$). -/
 theorem proposition1_uStar_pointwise_and_L2_paperGreenTensor
     {d : ℕ} (E ν : ℝ) {Ω Γ U : Set (EuclideanSpace ℝ (Fin d))}
@@ -483,7 +483,7 @@ theorem proposition1_uStar_pointwise_and_L2_paperGreenTensor
       (disjoint_omegaDelta_of_nonneg Ω Γ hδ.le))
     (contDiffOn_uStar_paperGreenTensor E ν hΓ_cpt hQn (disjoint_omegaDelta_of_nonneg Ω Γ hδ.le))
 
-/-- **Proposition 2 (`\label{corr2}`)** for `kelvinGreenTensor`: off-interface $L^2(S)$ and
+/-- **Proposition 2** for `kelvinGreenTensor`: off-interface $L^2(S)$ and
 $L^2(\tilde{\Gamma})$ error bounds on compact $S, \tilde{\Gamma}$ disjoint from $\Gamma$. -/
 theorem proposition2_uStar_L2_surface_and_curve_kelvinGreenTensor
     {d : ℕ} (E ν : ℝ) {Γ U S Γ_tilde : Set (EuclideanSpace ℝ (Fin d))}
@@ -508,7 +508,7 @@ theorem proposition2_uStar_L2_surface_and_curve_kelvinGreenTensor
     (fun hnode ↦ contDiffOn_uStarH_kelvinGreenTensor E ν _ _ _ hnode hΓt_disj)
     (contDiffOn_uStar_kelvinGreenTensor E ν hΓ_cpt hQn hΓt_disj)
 
-/-- **Proposition 2 (`\label{corr2}`)** for `paperGreenTensor`: off-interface $L^2(S)$ and
+/-- **Proposition 2** for `paperGreenTensor`: off-interface $L^2(S)$ and
 $L^2(\tilde{\Gamma})$ error bounds on compact $S, \tilde{\Gamma}$ disjoint from $\Gamma$. -/
 theorem proposition2_uStar_L2_surface_and_curve_paperGreenTensor
     {d : ℕ} (E ν : ℝ) {Γ U S Γ_tilde : Set (EuclideanSpace ℝ (Fin d))}

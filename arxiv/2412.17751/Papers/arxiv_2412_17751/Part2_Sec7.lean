@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hesam Nikpey, Saswati Sarkar, Shirin Saeedi
-   Bidokhti, "Group Testing with General Correlation Using Hypergraphs", arXiv:2412.17751 (v1),
+   Bidokhti, "Group Testing with General Correlation Using Hypergraphs", arXiv:2412.17751 (v2),
    https://arxiv.org/abs/2412.17751. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 Formalizes Section 7 (`sec:nonadapt`, `main.tex:1023-1216`) and Appendix C (`app:proof7`,
 `main.tex:1464-1508`) of Hesam Nikpey, Saswati Sarkar, and Shirin Saeedi Bidokhti,
-*"Group Testing with General Correlation Using Hypergraphs"* (`arXiv:2412.17751v1`):
+*"Group Testing with General Correlation Using Hypergraphs"* (`arXiv:2412.17751v2`):
 
 1. **Claim 7.2 (`main.tex:1188-1211`)**: non-adaptive lower bound on `nestedPrior n hn`
    (`claim_sec7_nested_nonAdaptive_error_ge`, `claim_sec7_nested_nonAdaptive_lower_bound`,

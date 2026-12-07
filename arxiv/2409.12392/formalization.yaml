@@ -23,10 +23,10 @@ sources:
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2024
-    url: "https://arxiv.org/abs/2409.12392v1"
+    url: "https://arxiv.org/abs/2409.12392v3"
     source_category: "arxiv"
     arxiv: "2409.12392"
-    arxiv_version: "v1"
+    arxiv_version: "v3"
     doi: "10.1007/s11432-025-4848-2"
     venue: "Sci China Inf Sci, 2026, 69: 199203"
 

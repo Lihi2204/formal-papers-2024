@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Victor Gonzalez Avella, Jakub Czartowski,
    Dardo Goyeneche, Karol Życzkowski, "Cyclic measurements and simplified quantum state
-   tomography", arXiv:2404.18847 (v1), https://arxiv.org/abs/2404.18847, DOI:
+   tomography", arXiv:2404.18847 (v4), https://arxiv.org/abs/2404.18847, DOI:
    https://doi.org/10.22331/q-2025-06-04-1763. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 This module formalizes the structural decoherence theorems, general degree bound $t \le 3$,
 qubit $2 \to 3$ cyclic design upgrade, and open conjectures from Section 3.1 and Appendices A and D
 of Gonzalez Avella, Czartowski, Goyeneche, and Życzkowski, *"Cyclic measurements and simplified
-quantum state tomography"* (`arXiv:2404.18847v1`):
+quantum state tomography"* (`arXiv:2404.18847v4`):
 
 1. **Decoherence necessity and no-go criterion** (Observation 11, Corollary 12, Theorem 13):
    `IsComplexProjectiveDesign.isSimplexDesign_decohereEnsemble`,
@@ -59,7 +59,7 @@ In `Papers.arxiv_2404_18847`:
 
 ## Source correspondence
 
-Corresponds to `Paper.tex` (`arXiv:2404.18847v1`), Section 3.1
+Corresponds to `Paper.tex` (`arXiv:2404.18847v4`), Section 3.1
 (Observation 11, Corollary 12, Theorems 13–15, Conjectures 16, 17, 21), Appendix A, and
 Appendix D (`\label{app:rank_M_matrix}`, Conjecture 28).
 
@@ -198,7 +198,7 @@ private lemma card_fiber_tuple {d m : ℕ} (κ : Fin d → ℕ)
         exact eq_of_heq ((finCast_heq _ _).trans (by rw [h1])) }
   rw [← Fintype.card_subtype, Fintype.card_congr heq, Fintype.card_fin]
 
-/-- **Observation 11** (`obs:nec_cond` of `arXiv:2404.18847v1`): decohering a complex projective
+/-- **Observation 11** (`obs:nec_cond` of `arXiv:2404.18847v4`): decohering a complex projective
 $t$-design in any orthonormal basis $B$ yields a simplex $t$-design in $\Delta_d$. -/
 theorem IsComplexProjectiveDesign.isSimplexDesign_decohereEnsemble
     {d t : ℕ} {ι : Type*} {s : Finset ι} {ψ : ι → EuclideanSpace ℂ (Fin d)}
@@ -281,7 +281,7 @@ theorem IsComplexProjectiveDesign.isSimplexDesign_decohereEnsemble
   field_simp
   exact hchoose_facR.symm
 
-/-- **Corollary 12** (`cor:nogoCPdes` of `arXiv:2404.18847v1`): if decohering an ensemble in some
+/-- **Corollary 12** (`cor:nogoCPdes` of `arXiv:2404.18847v4`): if decohering an ensemble in some
 orthonormal basis fails to form a simplex $t$-design, then the ensemble is not a complex projective
 $t$-design. -/
 theorem not_isComplexProjectiveDesign_of_not_isSimplexDesign_decohere
@@ -334,7 +334,7 @@ private lemma unitary_diag_pow {d : ℕ} {V : Matrix (Fin d) (Fin d) ℂ}
           rw [Matrix.diagonal_mul_diagonal]
           simp_rw [← pow_succ]
 
-/-- **Theorem 13** (`Section 3.1` of `arXiv:2404.18847v1`): if $U = V \Lambda V^\dagger$ generates a
+/-- **Theorem 13** (`Section 3.1` of `arXiv:2404.18847v4`): if $U = V \Lambda V^\dagger$ generates a
 cyclic $t$-design, then decohering the columns of $V^\dagger$ in the computational basis yields a
 $d$-point simplex $t$-design in $\Delta_d$. -/
 theorem IsCyclicDesign.isSimplexDesign_eigenbasis_decohere
@@ -515,7 +515,7 @@ theorem exists_unitary_diagonal_of_mem_unitaryGroup {d : ℕ}
       _ = (Q * B) * Matrix.diagonal lam * (Q * B)ᴴ := by
           rw [Matrix.conjTranspose_mul]; simp only [Matrix.mul_assoc]
 
-/-- **Theorem 15** (`thm:deg_less_4` of `arXiv:2404.18847v1`): for every dimension $d \ge 2$,
+/-- **Theorem 15** (`thm:deg_less_4` of `arXiv:2404.18847v4`): for every dimension $d \ge 2$,
 every $k \in \mathbb{N}$, and every $t > 3$, no unitary matrix $U \in \mathcal{U}(d)$ generates a
 cyclic $t$-design. -/
 theorem not_isCyclicDesign_of_gt_three {d k t : ℕ} (hd : 2 ≤ d) (ht : 3 < t)
@@ -632,7 +632,7 @@ private lemma two_by_two_bistochastic_frame_sum
   linarith [show ∀ z : ℂ, ‖z‖ ^ 6 = (‖z‖ ^ 2) ^ 3 from fun z ↦ by ring,
     show ∀ z : ℂ, ‖z‖ ^ 4 = (‖z‖ ^ 2) ^ 2 from fun z ↦ by ring]
 
-/-- **Theorem 14 (frame potential identity)** (`2d_3-design` of `arXiv:2404.18847v1`): for any
+/-- **Theorem 14 (frame potential identity)** (`2d_3-design` of `arXiv:2404.18847v4`): for any
 single-qubit unitary $U \in \mathcal{U}(2)$ and any $k \in \mathbb{N}$,
 $F_3 = \frac{3}{2} F_2 - \frac{1}{4}$. -/
 theorem framePotential_three_eq_of_unitary_two {U : Matrix (Fin 2) (Fin 2) ℂ}
@@ -654,7 +654,7 @@ theorem framePotential_three_eq_of_unitary_two {U : Matrix (Fin 2) (Fin 2) ℂ}
   have hk1 : ((k : ℝ) + 1) ≠ 0 := by positivity
   field_simp; ring
 
-/-- **Theorem 14 (first part)** (`2d_3-design` of `arXiv:2404.18847v1`): every cyclic $2$-design in
+/-- **Theorem 14 (first part)** (`2d_3-design` of `arXiv:2404.18847v4`): every cyclic $2$-design in
 dimension $d = 2$ is automatically a cyclic $3$-design. -/
 theorem isCyclicDesign_three_of_two_dim_two {k : ℕ} {U : Matrix (Fin 2) (Fin 2) ℂ}
     (hU : IsCyclicDesign 2 k 2 U) : IsCyclicDesign 2 k 3 U := by
@@ -663,14 +663,14 @@ theorem isCyclicDesign_three_of_two_dim_two {k : ℕ} {U : Matrix (Fin 2) (Fin 2
   rw [framePotential_three_eq_of_unitary_two hU.1 k, hU.2, welchBound_def, welchBound_def]
   norm_num
 
-/-- **Theorem 14 (second part)** (`2d_3-design` of `arXiv:2404.18847v1`): cyclic $4$-designs do not
+/-- **Theorem 14 (second part)** (`2d_3-design` of `arXiv:2404.18847v4`): cyclic $4$-designs do not
 exist in dimension $d = 2$. -/
 theorem not_isCyclicDesign_four_dim_two (k : ℕ) (U : Matrix (Fin 2) (Fin 2) ℂ) :
     ¬ IsCyclicDesign 2 k 4 U :=
   not_isCyclicDesign_of_gt_three (by omega : 2 ≤ 2) (by omega : 3 < 4) U
 
 /-- The Bloch-cone eigenbasis matrix $V(\theta)$ from Appendix A of
-`arXiv:2404.18847v1`, with columns $(\cos(\theta/2), \sin(\theta/2))^T$ and
+`arXiv:2404.18847v4`, with columns $(\cos(\theta/2), \sin(\theta/2))^T$ and
 $(\sin(\theta/2), -\cos(\theta/2))^T$. -/
 noncomputable def qubitConeBasis (θ : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.of fun i j : Fin 2 ↦
@@ -985,7 +985,7 @@ end QubitCyclicUpgrade
 
 section OpenConjectures
 
-/-- **Conjecture 16** (`Section 3.1` of `arXiv:2404.18847v1`): for every $d \ge 3$, there is no
+/-- **Conjecture 16** (`Section 3.1` of `arXiv:2404.18847v4`): for every $d \ge 3$, there is no
 $d$-point simplex $3$-design in $\Delta_d$. -/
 def NoSimplexThreeDesignConjecture : Prop :=
   ∀ d : ℕ, 3 ≤ d → ∀ {ι : Type} (s : Finset ι) (p : ι → Fin d → ℝ),
@@ -1005,7 +1005,7 @@ lemma noSimplexThreeDesignConjecture_def :
         s.card = d → ¬ IsSimplexDesign d 3 s p := by
   exact Iff.rfl
 
-/-- **Conjecture 17** (`\label{always_2-design}` of `arXiv:2404.18847v1`): for every $d \ge 3$,
+/-- **Conjecture 17** (`\label{always_2-design}` of `arXiv:2404.18847v4`): for every $d \ge 3$,
 every cyclic $t$-design has degree $t \le 2$. -/
 def CyclicDesignDegreeLeTwoConjecture : Prop :=
   ∀ d k t : ℕ, 3 ≤ d → ∀ U : Matrix (Fin d) (Fin d) ℂ, IsCyclicDesign d k t U → t ≤ 2
@@ -1023,7 +1023,7 @@ lemma cyclicDesignDegreeLeTwoConjecture_def :
       ∀ d k t : ℕ, 3 ≤ d → ∀ U : Matrix (Fin d) (Fin d) ℂ, IsCyclicDesign d k t U → t ≤ 2 := by
   exact Iff.rfl
 
-/-- **Conjecture 21** (`\label{conj:all_dim}` of `arXiv:2404.18847v1`): cyclic $2$-designs exist
+/-- **Conjecture 21** (`\label{conj:all_dim}` of `arXiv:2404.18847v4`): cyclic $2$-designs exist
 in every dimension $d \ge 2$. -/
 def CyclicTwoDesignAllDimConjecture : Prop :=
   ∀ d : ℕ, 2 ≤ d → ∃ (k : ℕ) (U : Matrix (Fin d) (Fin d) ℂ), IsCyclicDesign d k 2 U
@@ -1041,7 +1041,7 @@ lemma cyclicTwoDesignAllDimConjecture_def :
       ∀ d : ℕ, 2 ≤ d → ∃ (k : ℕ) (U : Matrix (Fin d) (Fin d) ℂ), IsCyclicDesign d k 2 U := by
   exact Iff.rfl
 
-/-- **Conjecture 28** (`Appendix D` of `arXiv:2404.18847v1`): for every $d \ge 1$ and every even
+/-- **Conjecture 28** (`Appendix D` of `arXiv:2404.18847v4`): for every $d \ge 1$ and every even
 $t$, any simplex $t$-design in $\Delta_d$ has cardinality at least $\binom{d + t/2 - 1}{t/2}$. -/
 def SimplexDesignCardLowerBoundConjecture : Prop :=
   ∀ d t : ℕ, 1 ≤ d → Even t → ∀ {ι : Type} (s : Finset ι) (p : ι → Fin d → ℝ),
@@ -1062,7 +1062,7 @@ lemma simplexDesignCardLowerBoundConjecture_def :
   exact Iff.rfl
 
 /-- **Implication between Conjecture 16 and Conjecture 17** (`Section 3.1` of
-`arXiv:2404.18847v1`): nonexistence of $d$-point simplex $3$-designs for $d \ge 3$ implies that
+`arXiv:2404.18847v4`): nonexistence of $d$-point simplex $3$-designs for $d \ge 3$ implies that
 every cyclic $t$-design in dimension $d \ge 3$ has $t \le 2$. -/
 theorem noSimplexThreeDesignConjecture_implies_cyclic_deg_le_two
     (hconj : NoSimplexThreeDesignConjecture) : CyclicDesignDegreeLeTwoConjecture := by

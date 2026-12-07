@@ -20,7 +20,7 @@ import Mathlib.Tactic.Linarith
 Defines `truncLabel` and `WFTruncState`, proves initialization (`wfTruncState_init`), compressed
 trie prefix-uniqueness (`child_of_strict_prefix`), and the upward Weiner hard-link scan
 specification (`walkUpHardLink_spec`) for Theorem `\label{t:compute_rand}` in Section 2 of
-Shay Golan and Arseny M. Shur, *Expected Density of Random Minimizers* (`arXiv:2410.16968v1`,
+Shay Golan and Arseny M. Shur, *Expected Density of Random Minimizers* (`arXiv:2410.16968v2`,
 `CC BY 4.0`), under standard Lean axioms.
 
 ## Main declarations
@@ -36,7 +36,7 @@ Shay Golan and Arseny M. Shur, *Expected Density of Random Minimizers* (`arXiv:2
 
 Corresponds to the truncated suffix-tree invariant and upward hard-link search in the proof of
 Theorem `\label{t:compute_rand}` (Section 2, lines 199–235) of
-`arxiv.tex` (`arXiv:2410.16968v1`).
+`arxiv.tex` (`arXiv:2410.16968v2`).
 
 ## Formalization Notes
 

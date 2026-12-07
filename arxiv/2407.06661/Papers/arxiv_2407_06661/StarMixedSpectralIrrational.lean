@@ -24,7 +24,7 @@ import TauCeti.Analysis.Normed.Lp.Basic
 # Mixed Dirichlet--Neumann Spectral Representation on Irrational-Length Star Networks
 
 Formalization of Section 6.2 (`\label{weird_neumann}`, `\eqref{eqeq}`, Remark L1321) of
-Ammari--Bonnetier--Duca (`arXiv:2407.06661v1`) under standard Lean axioms for
+Ammari--Bonnetier--Duca (`arXiv:2407.06661v2`) under standard Lean axioms for
 `starMixedStdOperator` with `(NdPos NnPos NdNeg NnNeg : ℕ)`, `NdPos + NnPos + NdNeg + NnNeg = N`,
 `1 ≤ NdPos + NdNeg`, `0 < L j`, `L i / L j ∉ ℚ` (`i ≠ j`), and `kMinus < 0`.
 
@@ -43,7 +43,7 @@ Ammari--Bonnetier--Duca (`arXiv:2407.06661v1`) under standard Lean axioms for
 ## Source correspondence & errata
 
 * Section 6.2 (`\label{weird_neumann}`, `\eqref{eqeq}`, Remark L1321).
-* Errata in `arXiv:2407.06661v1` Section 6.2: (1) `\eqref{eqeq}` omits `λ < 0` and `λ = 0`;
+* Errata in `arXiv:2407.06661v2` Section 6.2: (1) `\eqref{eqeq}` omits `λ < 0` and `λ = 0`;
   (2) L1307--1318 omits `L_1`, `L_j` in `sin`/`cos`/`sinh`/`cosh` and includes extra `x` in
   `sinh`/`cosh` denominators.
 -/

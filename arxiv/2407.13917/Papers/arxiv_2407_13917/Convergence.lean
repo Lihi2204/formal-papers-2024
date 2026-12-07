@@ -51,14 +51,20 @@ All definitions and proofs are carried out under standard Lean axioms.
 - **Positivity invariants and repaired step-difference identities (Lemma 3.4)**:
   `Papers.arxiv_2407_13917.multiSinkhornSeq_pos_of_feasible`,
   `Papers.arxiv_2407_13917.multiSinkhornHalfSeq_pos_of_feasible`,
+  `Papers.arxiv_2407_13917.sum_col_multiSinkhornSeq_of_feasible`,
+  `Papers.arxiv_2407_13917.multiSinkhornSeq_le_one_of_feasible`,
   `Papers.arxiv_2407_13917.matrixKLDiv_multiSinkhornSeq_nonneg_of_pos`,
   `Papers.arxiv_2407_13917.matrixKLDiv_multiSinkhornSeq_nonneg_of_same_support`,
+  `Papers.arxiv_2407_13917.matrixKLDiv_multiSinkhornSeq_nonneg_of_feasible`,
   `Papers.arxiv_2407_13917.matrixKLDiv_sub_halfSeq`,
   `Papers.arxiv_2407_13917.matrixKLDiv_sub_halfSeq_of_same_support`,
+  `Papers.arxiv_2407_13917.matrixKLDiv_sub_halfSeq_of_feasible`,
   `Papers.arxiv_2407_13917.matrixKLDiv_halfSeq_sub_succ`,
   `Papers.arxiv_2407_13917.matrixKLDiv_telescoping_with_switch`,
   `Papers.arxiv_2407_13917.matrixKLDiv_telescoping_of_const_U`,
-  `Papers.arxiv_2407_13917.matrixKLDiv_halfSeq_sub_succ_of_const_U`.
+  `Papers.arxiv_2407_13917.matrixKLDiv_halfSeq_sub_succ_of_const_U`,
+  `Papers.arxiv_2407_13917.unweightedKLDiv`,
+  `Papers.arxiv_2407_13917.unweightedKLDiv_telescoping_le_of_binary`.
 
 ## Source correspondence
 
@@ -67,17 +73,20 @@ All definitions and proofs are carried out under standard Lean axioms.
     `vecKLDiv_le_log_one_add_sq_div`, `vecKLDiv_le_log_one_add_two_div`,
     `matrixKLDiv_initPlan_le`, `matrixKLDiv_initPlan_le_of_pos`.
   - Section 3.2 & Appendix B, Lemma 3.4, Eqs. (31)–(34):
-    `matrixKLDiv_sub_halfSeq`, `matrixKLDiv_halfSeq_sub_succ`,
-    `matrixKLDiv_telescoping_with_switch`, `matrixKLDiv_halfSeq_sub_succ_of_const_U`.
+    `matrixKLDiv_sub_halfSeq`, `matrixKLDiv_sub_halfSeq_of_feasible`,
+    `matrixKLDiv_halfSeq_sub_succ`, `matrixKLDiv_telescoping_with_switch`,
+    `matrixKLDiv_halfSeq_sub_succ_of_const_U`.
   - Section 3.2, Corollary 3.5:
     `marginalL1Error_sq_le_two_mul_totalMass_mul_vecKLDiv`,
     `marginalL1Error_sq_le_two_mul_vecKLDiv`.
+  - Appendix C, Section C.1 (line 859, `u_{η,j} = 0` zero-skipping & binary weights):
+    `sum_col_multiSinkhornSeq_of_feasible`, `unweightedKLDiv_telescoping_le_of_binary`.
 
 ## Formalization Notes
 
-- **Section 3.2, Lemma 3.4 (`\label{lemma:kl_diff}`, lines 330–336) and Appendix B (Eq. 32,
-  line 801)**: The column-step identity is stated with $\eta' = ((t + 1) \bmod k) + 1$ in the
-  second matrix divergence term,
+- **Section 3.2, Lemma 3.4 (`example_paper.tex:330–336`) and Appendix B (Eq. 32,
+  `example_paper.tex:801`)**: The column-step identity is stated with
+  $\eta' = ((t + 1) \bmod k) + 1$ in the second matrix divergence term,
   $D(\mathbf{Z}, \mathbf{\Gamma}^{\prime(t)}, \eta) - D(\mathbf{Z}, \mathbf{\Gamma}^{(t+1)}, \eta')
   = D_{\mathrm{KL}}(\pi_{\mathbf{u}_\eta} \,\|\, \pi_{\mathbf{u}_\eta^{(t)}})$,
   and telescoped across $t$ without switching terms (Appendix B, Eq. 34). When
@@ -89,14 +98,15 @@ All definitions and proofs are carried out under standard Lean axioms.
   the left-hand side is $-\frac{1}{3}\log 2$ while the right-hand side is $0$). Here
   `matrixKLDiv_halfSeq_sub_succ` states the identity with $\eta$ on both terms,
   `matrixKLDiv_telescoping_with_switch` records the exact switching terms, and
-  `multiSinkhorn_kl_convergence_of_scaled` / `multiSinkhorn_L1_convergence_of_scaled` establish
-  convergence for scale-invariant marginal sets where the switching terms vanish.
-- **Section 3.2 & Appendix B (Lemma 3.4, Eq. 31, and Theorem 3.2)**: When $\mathbf{u}_\eta$ is
-  allowed to have zero entries ($u_{\eta, j} = 0$) that vary with $\eta$, column normalization is
-  skipped on zero-weight columns, so $\sum_i \Gamma_{i,j}^{(t)}$ need not equal $1$; consequently
-  $D(\mathbf{Z}, \mathbf{\Gamma}^{(t)}, \eta)$ can be negative and $\sum_i v_{\eta, i}^{(t)}$ need
-  not equal $h_\eta$ in Eq. (31) unless $\mathbf{u}_\eta > 0$ entrywise or all $\mathbf{u}_\eta$
-  share the same support.
+  `ConvergenceRates.lean` establishes convergence both for scale-invariant marginal sets (where
+  switching terms vanish) and for binary column weights $u_{\eta, j} \in \{0, c\}$ via
+  `unweightedKLDiv_telescoping_le_of_binary`.
+- **Section 3.2 & Appendix C.1 (`example_paper.tex:859`)**: Because both `singleRowStep` and
+  `singleColStep` leave columns with $u_{\eta, j} = 0$ unchanged, every iterate
+  $\mathbf{\Gamma}^{(t)}$ unconditionally preserves $\mathbf{\Gamma}^{(t)} \in [0, 1]^{m \times n}$,
+  column-stochasticity $\sum_i \Gamma_{i,j}^{(t)} = 1$, and
+  $D(\mathbf{Z}, \mathbf{\Gamma}^{(t)}, \eta) \ge 0$ for all nonnegative feasible inputs
+  (`sum_col_multiSinkhornSeq_of_feasible`, `matrixKLDiv_multiSinkhornSeq_nonneg_of_feasible`).
 -/
 
 public section
@@ -524,7 +534,151 @@ private lemma singleRowStep_pos_of_nonneg_col {m n : ℕ} {v : Fin m → ℝ} {u
     lt_of_lt_of_le (mul_pos (hΓ i j₀) hj₀)
       (Finset.single_le_sum (fun j' _ ↦ mul_nonneg (hΓ i j').le (hu j')) (Finset.mem_univ j₀))
   rw [singleRowStep_apply]
-  exact div_pos (mul_pos (hΓ i j) (hv i)) hden
+  split_ifs with huj
+  · exact hΓ i j
+  · exact div_pos (mul_pos (hΓ i j) (hv i)) hden
+
+private lemma multiSinkhornSeq_invariants_of_feasible {m n k : ℕ} [NeZero k]
+    {S : Matrix (Fin m) (Fin n) ℝ} {U : Fin k → Fin n → ℝ}
+    {V : Fin k → Fin m → ℝ} {Z : Matrix (Fin m) (Fin n) ℝ}
+    (hS : ∀ i j, 0 ≤ S i j) (hS_col : ∀ j, ∃ i, 0 < S i j)
+    (hU : ∀ η j, 0 ≤ U η j) (hV : ∀ η i, 0 ≤ V η i)
+    (hZ : IsFeasiblePlan U V Z) (hsupp : ∀ i j, 0 < Z i j → 0 < S i j) (t : ℕ) :
+    (∀ i j, 0 ≤ multiSinkhornSeq S U V t i j) ∧
+      (∀ j, ∑ i, multiSinkhornSeq S U V t i j = 1) ∧
+      (∀ i j, 0 < Z i j → 0 < multiSinkhornSeq S U V t i j) := by
+  induction t with
+  | zero =>
+    rw [multiSinkhornSeq_zero]
+    refine ⟨fun i j ↦ initPlan_nonneg hS i j, fun j ↦ ?_, fun i j hZij ↦ ?_⟩
+    · obtain ⟨i₀, hi₀⟩ := hS_col j
+      exact sum_col_initPlan (lt_of_lt_of_le hi₀
+        (Finset.single_le_sum (fun i _ ↦ hS i j) (Finset.mem_univ i₀))).ne'
+    · exact initPlan_pos_of_pos hS (hsupp i j hZij)
+  | succ t ih =>
+    obtain ⟨hΓ_nn, hΓ_col, hΓ_pos⟩ := ih
+    let η : Fin k := cyclicIdx k t
+    let Γ : Matrix (Fin m) (Fin n) ℝ := multiSinkhornSeq S U V t
+    let Γ' : Matrix (Fin m) (Fin n) ℝ := multiSinkhornHalfSeq S U V t
+    have hΓ'_nn : ∀ i j, 0 ≤ Γ' i j := fun i j ↦ by
+      rw [show Γ' = singleRowStep (V η) (U η) Γ from multiSinkhornHalfSeq_eq S U V t]
+      exact singleRowStep_nonneg hΓ_nn (hV η) (hU η) i j
+    have hΓ'_pos : ∀ i j, 0 < Z i j → 0 < Γ' i j := by
+      intro i j hZij
+      rw [show Γ' = singleRowStep (V η) (U η) Γ from multiSinkhornHalfSeq_eq S U V t,
+        singleRowStep_apply]
+      split_ifs with huj
+      · exact hΓ_pos i j hZij
+      · have hu_pos : 0 < U η j := lt_of_le_of_ne (hU η j) (Ne.symm huj)
+        have hv_i : 0 < V η i := by
+          rw [← feasible_rowMarginal hZ η i]
+          exact lt_of_lt_of_le (mul_pos hZij hu_pos)
+            (Finset.single_le_sum (fun j' _ ↦ mul_nonneg (feasible_nonneg hZ i j') (hU η j'))
+              (Finset.mem_univ j))
+        have hden : 0 < ∑ j', Γ i j' * U η j' :=
+          lt_of_lt_of_le (mul_pos (hΓ_pos i j hZij) hu_pos)
+            (Finset.single_le_sum (fun j' _ ↦ mul_nonneg (hΓ_nn i j') (hU η j'))
+              (Finset.mem_univ j))
+        exact div_pos (mul_pos (hΓ_pos i j hZij) hv_i) hden
+    rw [multiSinkhornSeq_succ_eq_half]
+    refine ⟨fun i j ↦ singleColStep_nonneg hΓ'_nn (hU η) i j, fun j ↦ ?_, fun i j hZij ↦ ?_⟩
+    · by_cases huj : U η j = 0
+      · have hcol_eq : ∀ i, singleColStep (U η) Γ' i j = Γ i j := fun i ↦ by
+          rw [singleColStep_apply_of_zero _ _ _ huj,
+            show Γ' = singleRowStep (V η) (U η) Γ from multiSinkhornHalfSeq_eq S U V t,
+            singleRowStep_apply_of_zero _ _ _ _ huj]
+        exact (Finset.sum_congr rfl fun i _ ↦ hcol_eq i).trans (hΓ_col j)
+      · have hu_pos : 0 < U η j := lt_of_le_of_ne (hU η j) (Ne.symm huj)
+        have hex_i : ∃ i₀, 0 < Z i₀ j := by
+          by_contra h
+          push Not at h
+          have hsum0 : ∑ i', Z i' j = 0 :=
+            Finset.sum_eq_zero fun i' _ ↦ le_antisymm (h i') (feasible_nonneg hZ i' j)
+          linarith [feasible_colSum hZ j]
+        obtain ⟨i₀, hi₀⟩ := hex_i
+        have hden : ∑ i', Γ' i' j * U η j ≠ 0 :=
+          (lt_of_lt_of_le (mul_pos (hΓ'_pos i₀ j hi₀) hu_pos)
+            (Finset.single_le_sum (fun i' _ ↦ mul_nonneg (hΓ'_nn i' j) hu_pos.le)
+              (Finset.mem_univ i₀))).ne'
+        exact sum_col_singleColStep huj hden
+    · by_cases huj : U η j = 0
+      · rw [singleColStep_apply_of_zero _ _ _ huj]
+        exact hΓ'_pos i j hZij
+      · have hu_pos : 0 < U η j := lt_of_le_of_ne (hU η j) (Ne.symm huj)
+        have hden : 0 < ∑ i', Γ' i' j * U η j :=
+          lt_of_lt_of_le (mul_pos (hΓ'_pos i j hZij) hu_pos)
+            (Finset.single_le_sum (fun i' _ ↦ mul_nonneg (hΓ'_nn i' j) hu_pos.le)
+              (Finset.mem_univ i))
+        rw [singleColStep_apply_of_ne_zero _ _ _ huj]
+        exact div_pos (mul_pos (hΓ'_pos i j hZij) hu_pos) hden
+
+/-- Every full-step iterate `multiSinkhornSeq S U V t` is unconditionally column-stochastic
+(`∑ i, Γ^{(t)}_{i,j} = 1`) for all nonnegative feasible inputs (`S, U, V ≥ 0`), even when
+zero column weights `U η j = 0` vary across `η`. -/
+theorem sum_col_multiSinkhornSeq_of_feasible {m n k : ℕ} [NeZero k]
+    {S : Matrix (Fin m) (Fin n) ℝ} {U : Fin k → Fin n → ℝ}
+    {V : Fin k → Fin m → ℝ} {Z : Matrix (Fin m) (Fin n) ℝ}
+    (hS : ∀ i j, 0 ≤ S i j) (hS_col : ∀ j, ∃ i, 0 < S i j)
+    (hU : ∀ η j, 0 ≤ U η j) (hV : ∀ η i, 0 ≤ V η i)
+    (hZ : IsFeasiblePlan U V Z) (hsupp : ∀ i j, 0 < Z i j → 0 < S i j)
+    (t : ℕ) (j : Fin n) :
+    ∑ i, multiSinkhornSeq S U V t i j = 1 :=
+  (multiSinkhornSeq_invariants_of_feasible hS hS_col hU hV hZ hsupp t).2.1 j
+
+/-- Every entry of `multiSinkhornSeq S U V t` lies in `[0, 1]` for all nonnegative feasible
+inputs (`S, U, V ≥ 0`). -/
+theorem multiSinkhornSeq_le_one_of_feasible {m n k : ℕ} [NeZero k]
+    {S : Matrix (Fin m) (Fin n) ℝ} {U : Fin k → Fin n → ℝ}
+    {V : Fin k → Fin m → ℝ} {Z : Matrix (Fin m) (Fin n) ℝ}
+    (hS : ∀ i j, 0 ≤ S i j) (hS_col : ∀ j, ∃ i, 0 < S i j)
+    (hU : ∀ η j, 0 ≤ U η j) (hV : ∀ η i, 0 ≤ V η i)
+    (hZ : IsFeasiblePlan U V Z) (hsupp : ∀ i j, 0 < Z i j → 0 < S i j)
+    (t : ℕ) (i : Fin m) (j : Fin n) :
+    multiSinkhornSeq S U V t i j ≤ 1 := by
+  have hnn := multiSinkhornSeq_nonneg hS hU hV t
+  have hcol := sum_col_multiSinkhornSeq_of_feasible hS hS_col hU hV hZ hsupp t j
+  calc multiSinkhornSeq S U V t i j
+      ≤ ∑ i', multiSinkhornSeq S U V t i' j :=
+        Finset.single_le_sum (fun i' _ ↦ hnn i' j) (Finset.mem_univ i)
+    _ = 1 := hcol
+
+/-- Every half-step iterate `multiSinkhornHalfSeq S U V t` preserves positivity on the support of
+any feasible plan `Z` supported in `S`. -/
+theorem multiSinkhornHalfSeq_pos_of_supp {m n k : ℕ} [NeZero k]
+    {S : Matrix (Fin m) (Fin n) ℝ} {U : Fin k → Fin n → ℝ}
+    {V : Fin k → Fin m → ℝ} {Z : Matrix (Fin m) (Fin n) ℝ}
+    (hS : ∀ i j, 0 ≤ S i j) (hS_col : ∀ j, ∃ i, 0 < S i j)
+    (hU : ∀ η j, 0 ≤ U η j) (hV : ∀ η i, 0 ≤ V η i)
+    (hZ : IsFeasiblePlan U V Z) (hsupp : ∀ i j, 0 < Z i j → 0 < S i j)
+    (t : ℕ) {i : Fin m} {j : Fin n} (hZij : 0 < Z i j) :
+    0 < multiSinkhornHalfSeq S U V t i j := by
+  obtain ⟨hΓ_nn, _, hΓ_pos⟩ := multiSinkhornSeq_invariants_of_feasible hS hS_col hU hV hZ hsupp t
+  rw [multiSinkhornHalfSeq_eq, singleRowStep_apply]
+  split_ifs with huj
+  · exact hΓ_pos i j hZij
+  · have hu_pos : 0 < U (cyclicIdx k t) j := lt_of_le_of_ne (hU _ j) (Ne.symm huj)
+    have hv_i : 0 < V (cyclicIdx k t) i := by
+      rw [← feasible_rowMarginal hZ (cyclicIdx k t) i]
+      exact lt_of_lt_of_le (mul_pos hZij hu_pos)
+        (Finset.single_le_sum (fun j' _ ↦ mul_nonneg (feasible_nonneg hZ i j') (hU _ j'))
+          (Finset.mem_univ j))
+    have hden : 0 < ∑ j', multiSinkhornSeq S U V t i j' * U (cyclicIdx k t) j' :=
+      lt_of_lt_of_le (mul_pos (hΓ_pos i j hZij) hu_pos)
+        (Finset.single_le_sum (fun j' _ ↦ mul_nonneg (hΓ_nn i j') (hU _ j'))
+          (Finset.mem_univ j))
+    exact div_pos (mul_pos (hΓ_pos i j hZij) hv_i) hden
+
+/-- Every full-step iterate `multiSinkhornSeq S U V t` preserves positivity on the support of any
+feasible plan `Z` supported in `S`. -/
+theorem multiSinkhornSeq_pos_of_supp {m n k : ℕ} [NeZero k]
+    {S : Matrix (Fin m) (Fin n) ℝ} {U : Fin k → Fin n → ℝ}
+    {V : Fin k → Fin m → ℝ} {Z : Matrix (Fin m) (Fin n) ℝ}
+    (hS : ∀ i j, 0 ≤ S i j) (hS_col : ∀ j, ∃ i, 0 < S i j)
+    (hU : ∀ η j, 0 ≤ U η j) (hV : ∀ η i, 0 ≤ V η i)
+    (hZ : IsFeasiblePlan U V Z) (hsupp : ∀ i j, 0 < Z i j → 0 < S i j)
+    (t : ℕ) {i : Fin m} {j : Fin n} (hZij : 0 < Z i j) :
+    0 < multiSinkhornSeq S U V t i j :=
+  (multiSinkhornSeq_invariants_of_feasible hS hS_col hU hV hZ hsupp t).2.2 i j hZij
 
 /-- Every full-step iterate `multiSinkhornSeq S U V t` is entrywise strictly positive when `S` and
 `V` are strictly positive, `U` is nonnegative, and a feasible plan `Z` exists. -/
@@ -563,44 +717,37 @@ theorem multiSinkhornHalfSeq_pos_of_feasible {m n k : ℕ} [NeZero m] [NeZero k]
   exact singleRowStep_pos_of_nonneg_col
     (multiSinkhornSeq_pos_of_feasible hS hU hV hZ t) (hV _) (hU _) (hU_pos _) i j
 
-private lemma sum_col_multiSinkhornSeq_of_same_support {m n k : ℕ} [NeZero m] [NeZero k]
+/-- Nonnegativity of `matrixKLDiv Z (multiSinkhornSeq S U V t) (U η)` for all nonnegative feasible
+inputs (`S, U, V ≥ 0`) with support-compatible `Z`. -/
+theorem matrixKLDiv_multiSinkhornSeq_nonneg_of_feasible {m n k : ℕ} [NeZero k]
     {S : Matrix (Fin m) (Fin n) ℝ} {U : Fin k → Fin n → ℝ}
     {V : Fin k → Fin m → ℝ} {Z : Matrix (Fin m) (Fin n) ℝ}
-    (hS : ∀ i j, 0 < S i j) (hU : ∀ η j, 0 ≤ U η j)
-    (hV : ∀ η i, 0 < V η i) (hZ : IsFeasiblePlan U V Z)
-    (hU_supp : ∀ η₁ η₂ j, U η₁ j = 0 ↔ U η₂ j = 0)
-    (t : ℕ) (η : Fin k) {j : Fin n} (huj : U η j ≠ 0) :
-    ∑ i, multiSinkhornSeq S U V t i j = 1 := by
-  cases t with
-  | zero =>
-    rw [multiSinkhornSeq_zero]
-    let i₀ : Fin m := ⟨0, NeZero.pos m⟩
-    exact sum_col_initPlan (lt_of_lt_of_le (hS i₀ j)
-      (Finset.single_le_sum (fun i _ ↦ (hS i j).le) (Finset.mem_univ i₀))).ne'
-  | succ t =>
-    rw [multiSinkhornSeq_succ_eq_half]
-    have huj' : U (cyclicIdx k t) j ≠ 0 := fun h0 ↦ huj ((hU_supp _ _ j).mpr h0)
-    have hpos := multiSinkhornHalfSeq_pos_of_feasible hS hU hV hZ t
-    let i₀ : Fin m := ⟨0, NeZero.pos m⟩
-    have hu_pos : 0 < U (cyclicIdx k t) j := lt_of_le_of_ne (hU _ j) (Ne.symm huj')
-    have hden : ∑ i, multiSinkhornHalfSeq S U V t i j * U (cyclicIdx k t) j ≠ 0 :=
-      (lt_of_lt_of_le (mul_pos (hpos i₀ j) hu_pos)
-        (Finset.single_le_sum (fun i _ ↦ mul_nonneg (hpos i j).le (hU _ j))
-          (Finset.mem_univ i₀))).ne'
-    exact sum_col_singleColStep huj' hden
+    (hS : ∀ i j, 0 ≤ S i j) (hS_col : ∀ j, ∃ i, 0 < S i j)
+    (hU : ∀ η j, 0 ≤ U η j) (hV : ∀ η i, 0 ≤ V η i)
+    (hZ : IsFeasiblePlan U V Z) (hsupp : ∀ i j, 0 < Z i j → 0 < S i j)
+    (t : ℕ) (η : Fin k) :
+    0 ≤ matrixKLDiv Z (multiSinkhornSeq S U V t) (U η) := by
+  obtain ⟨hΓ_nn, hΓ_col, hΓ_pos⟩ :=
+    multiSinkhornSeq_invariants_of_feasible hS hS_col hU hV hZ hsupp t
+  rw [matrixKLDiv_eq_sum_normProb_vecKLDiv]
+  refine Finset.sum_nonneg fun j _ ↦ ?_
+  refine mul_nonneg (normProb_nonneg (hU η) j) ?_
+  refine vecKLDiv_nonneg_of_supp (fun i ↦ feasible_nonneg hZ i j) (fun i ↦ hΓ_nn i j)
+    (fun i hZij ↦ hΓ_pos i j hZij) ?_
+  rw [totalMass_apply, totalMass_apply, feasible_colSum hZ j, hΓ_col j]
 
 /-- Nonnegativity of `matrixKLDiv Z (multiSinkhornSeq S U V t) (U η)` when `U` is entrywise
 strictly positive. -/
-theorem matrixKLDiv_multiSinkhornSeq_nonneg_of_pos {m n k : ℕ} [NeZero m] [NeZero n] [NeZero k]
+theorem matrixKLDiv_multiSinkhornSeq_nonneg_of_pos {m n k : ℕ} [NeZero m] [NeZero k]
     {S : Matrix (Fin m) (Fin n) ℝ} {U : Fin k → Fin n → ℝ}
     {V : Fin k → Fin m → ℝ} {Z : Matrix (Fin m) (Fin n) ℝ}
     (hS : ∀ i j, 0 < S i j) (hU : ∀ η j, 0 < U η j)
     (hV : ∀ η i, 0 < V η i) (hZ : IsFeasiblePlan U V Z)
     (t : ℕ) (η : Fin k) :
     0 ≤ matrixKLDiv Z (multiSinkhornSeq S U V t) (U η) :=
-  matrixKLDiv_nonneg (feasible_nonneg hZ) (multiSinkhornSeq_pos hS hU hV t)
-    (fun j ↦ (hU η j).le)
-    (fun j ↦ (feasible_colSum hZ j).trans (sum_col_multiSinkhornSeq hS hU hV t j).symm)
+  matrixKLDiv_multiSinkhornSeq_nonneg_of_feasible (fun i j ↦ (hS i j).le)
+    (fun j ↦ ⟨⟨0, NeZero.pos m⟩, hS _ j⟩) (fun η' j ↦ (hU η' j).le) (fun η' i ↦ (hV η' i).le)
+    hZ (fun i j _ ↦ hS i j) t η
 
 /-- Nonnegativity of `matrixKLDiv Z (multiSinkhornSeq S U V t) (U η)` when `U` is nonnegative and
 all marginal vectors `U η` share the same support. -/
@@ -610,18 +757,12 @@ theorem matrixKLDiv_multiSinkhornSeq_nonneg_of_same_support {m n k : ℕ}
     {V : Fin k → Fin m → ℝ} {Z : Matrix (Fin m) (Fin n) ℝ}
     (hS : ∀ i j, 0 < S i j) (hU : ∀ η j, 0 ≤ U η j)
     (hV : ∀ η i, 0 < V η i) (hZ : IsFeasiblePlan U V Z)
-    (hU_supp : ∀ η₁ η₂ j, U η₁ j = 0 ↔ U η₂ j = 0)
+    (_hU_supp : ∀ η₁ η₂ j, U η₁ j = 0 ↔ U η₂ j = 0)
     (t : ℕ) (η : Fin k) :
-    0 ≤ matrixKLDiv Z (multiSinkhornSeq S U V t) (U η) := by
-  rw [matrixKLDiv_eq_sum_normProb_vecKLDiv]
-  refine Finset.sum_nonneg fun j _ ↦ ?_
-  by_cases huj : U η j = 0
-  · simp [normProb_apply, huj]
-  · refine mul_nonneg (normProb_nonneg (hU η) j) ?_
-    refine vecKLDiv_nonneg (fun i ↦ feasible_nonneg hZ i j)
-      (fun i ↦ multiSinkhornSeq_pos_of_feasible hS hU hV hZ t i j) ?_
-    rw [totalMass_apply, totalMass_apply, feasible_colSum hZ j,
-      sum_col_multiSinkhornSeq_of_same_support hS hU hV hZ hU_supp t η huj]
+    0 ≤ matrixKLDiv Z (multiSinkhornSeq S U V t) (U η) :=
+  matrixKLDiv_multiSinkhornSeq_nonneg_of_feasible (fun i j ↦ (hS i j).le)
+    (fun j ↦ ⟨⟨0, NeZero.pos m⟩, hS _ j⟩) hU (fun η' i ↦ (hV η' i).le)
+    hZ (fun i j _ ↦ hS i j) t η
 
 private lemma matrixKLDiv_sub_halfSeq_of_colSum {m n k : ℕ} [NeZero m] [NeZero k]
     {S : Matrix (Fin m) (Fin n) ℝ} {U : Fin k → Fin n → ℝ}
@@ -661,16 +802,19 @@ private lemma matrixKLDiv_sub_halfSeq_of_colSum {m n k : ℕ} [NeZero m] [NeZero
         Z i j * U η j * Real.log (V η i / vHat i) := fun i j ↦ by
     rcases (feasible_nonneg hZ i j).eq_or_lt with hZ0 | hZpos
     · simp [← hZ0]
-    · have hlog : Real.log (Z i j / Γ i j) - Real.log (Z i j / Γ' i j) =
-          Real.log (V η i / vHat i) := by
-        rw [← Real.log_div (div_pos hZpos (hΓ_pos i j)).ne' (div_pos hZpos (hΓ'_pos i j)).ne']
-        congr 1
-        have hΓ'_eq : Γ' i j = Γ i j * V η i / vHat i := by
-          dsimp only [Γ', η, vHat, Γ]
-          rw [multiSinkhornHalfSeq_eq, singleRowStep_apply, achievedRowMarginal_apply]
-        rw [hΓ'_eq]
-        field_simp [hZpos.ne', (hΓ_pos i j).ne', (hvHat_pos i).ne']
-      rw [← mul_sub, hlog]
+    · by_cases huj : U η j = 0
+      · simp [huj]
+      · have hlog : Real.log (Z i j / Γ i j) - Real.log (Z i j / Γ' i j) =
+            Real.log (V η i / vHat i) := by
+          rw [← Real.log_div (div_pos hZpos (hΓ_pos i j)).ne' (div_pos hZpos (hΓ'_pos i j)).ne']
+          congr 1
+          have hΓ'_eq : Γ' i j = Γ i j * V η i / vHat i := by
+            dsimp only [Γ', η, vHat, Γ]
+            rw [multiSinkhornHalfSeq_eq, singleRowStep_apply_of_ne_zero _ _ _ _ huj,
+              achievedRowMarginal_apply]
+          rw [hΓ'_eq]
+          field_simp [hZpos.ne', (hΓ_pos i j).ne', (hvHat_pos i).ne']
+        rw [← mul_sub, hlog]
   dsimp only [Γ, Γ', vHat, η] at hterm hvHat_mass hV_pos ⊢
   rw [matrixKLDiv_apply, matrixKLDiv_apply, ← mul_sub, ← Finset.sum_sub_distrib]
   have hsum_ij :
@@ -691,8 +835,24 @@ private lemma matrixKLDiv_sub_halfSeq_of_colSum {m n k : ℕ} [NeZero m] [NeZero
     div_div_div_cancel_right₀ hV_pos.ne' _ _]
   ring
 
+/-- Row-step KL decrease identity for arbitrary nonnegative `U` (without requiring common column
+support across `η`). -/
+theorem matrixKLDiv_sub_halfSeq_of_feasible {m n k : ℕ} [NeZero m] [NeZero k]
+    {S : Matrix (Fin m) (Fin n) ℝ} {U : Fin k → Fin n → ℝ}
+    {V : Fin k → Fin m → ℝ} {Z : Matrix (Fin m) (Fin n) ℝ}
+    (hS : ∀ i j, 0 < S i j) (hU : ∀ η j, 0 ≤ U η j)
+    (hV : ∀ η i, 0 < V η i) (hZ : IsFeasiblePlan U V Z) (t : ℕ) :
+    matrixKLDiv Z (multiSinkhornSeq S U V t) (U (cyclicIdx k t)) -
+        matrixKLDiv Z (multiSinkhornHalfSeq S U V t) (U (cyclicIdx k t)) =
+      vecKLDiv (normProb (V (cyclicIdx k t)))
+        (normProb (achievedRowMarginal (U (cyclicIdx k t)) (multiSinkhornSeq S U V t))) :=
+  matrixKLDiv_sub_halfSeq_of_colSum hS hU hV hZ t fun j _ ↦
+    sum_col_multiSinkhornSeq_of_feasible (fun i j' ↦ (hS i j').le)
+      (fun j' ↦ ⟨⟨0, NeZero.pos m⟩, hS _ j'⟩) hU (fun η' i ↦ (hV η' i).le) hZ
+      (fun i j' _ ↦ hS i j') t j
+
 /-- Row-step KL decrease identity for strictly positive column weights `U`. -/
-theorem matrixKLDiv_sub_halfSeq {m n k : ℕ} [NeZero m] [NeZero n] [NeZero k]
+theorem matrixKLDiv_sub_halfSeq {m n k : ℕ} [NeZero m] [NeZero k]
     {S : Matrix (Fin m) (Fin n) ℝ} {U : Fin k → Fin n → ℝ}
     {V : Fin k → Fin m → ℝ} {Z : Matrix (Fin m) (Fin n) ℝ}
     (hS : ∀ i j, 0 < S i j) (hU : ∀ η j, 0 < U η j)
@@ -702,8 +862,7 @@ theorem matrixKLDiv_sub_halfSeq {m n k : ℕ} [NeZero m] [NeZero n] [NeZero k]
         matrixKLDiv Z (multiSinkhornHalfSeq S U V t) (U (cyclicIdx k t)) =
       vecKLDiv (normProb (V (cyclicIdx k t)))
         (normProb (achievedRowMarginal (U (cyclicIdx k t)) (multiSinkhornSeq S U V t))) :=
-  matrixKLDiv_sub_halfSeq_of_colSum hS (fun η j ↦ (hU η j).le) hV hZ t
-    (fun j _ ↦ sum_col_multiSinkhornSeq hS hU hV t j)
+  matrixKLDiv_sub_halfSeq_of_feasible hS (fun η j ↦ (hU η j).le) hV hZ t
 
 /-- Row-step KL decrease identity for nonnegative `U` with common support across all marginal
 sets. -/
@@ -712,14 +871,13 @@ theorem matrixKLDiv_sub_halfSeq_of_same_support {m n k : ℕ} [NeZero m] [NeZero
     {V : Fin k → Fin m → ℝ} {Z : Matrix (Fin m) (Fin n) ℝ}
     (hS : ∀ i j, 0 < S i j) (hU : ∀ η j, 0 ≤ U η j)
     (hV : ∀ η i, 0 < V η i) (hZ : IsFeasiblePlan U V Z)
-    (hU_supp : ∀ η₁ η₂ j, U η₁ j = 0 ↔ U η₂ j = 0)
+    (_hU_supp : ∀ η₁ η₂ j, U η₁ j = 0 ↔ U η₂ j = 0)
     (t : ℕ) :
     matrixKLDiv Z (multiSinkhornSeq S U V t) (U (cyclicIdx k t)) -
         matrixKLDiv Z (multiSinkhornHalfSeq S U V t) (U (cyclicIdx k t)) =
       vecKLDiv (normProb (V (cyclicIdx k t)))
         (normProb (achievedRowMarginal (U (cyclicIdx k t)) (multiSinkhornSeq S U V t))) :=
-  matrixKLDiv_sub_halfSeq_of_colSum hS hU hV hZ t
-    (fun _ huj ↦ sum_col_multiSinkhornSeq_of_same_support hS hU hV hZ hU_supp t _ huj)
+  matrixKLDiv_sub_halfSeq_of_feasible hS hU hV hZ t
 
 /-- Column-step KL decrease identity with the active marginal index `η = cyclicIdx k t` on both
 matrix divergence terms. -/
@@ -822,7 +980,7 @@ private lemma sum_range_sub_left (f : ℕ → ℝ) (T : ℕ) :
 
 /-- Exact finite-sum telescoping identity for multi-set Sinkhorn with explicit marginal-switching
 terms across `t ∈ Finset.range T`. -/
-theorem matrixKLDiv_telescoping_with_switch {m n k : ℕ} [NeZero m] [NeZero n] [NeZero k]
+theorem matrixKLDiv_telescoping_with_switch {m n k : ℕ} [NeZero m] [NeZero k]
     {S : Matrix (Fin m) (Fin n) ℝ} {U : Fin k → Fin n → ℝ}
     {V : Fin k → Fin m → ℝ} {Z : Matrix (Fin m) (Fin n) ℝ}
     (hS : ∀ i j, 0 < S i j) (hU : ∀ η j, 0 < U η j)
@@ -909,5 +1067,353 @@ theorem matrixKLDiv_halfSeq_sub_succ_of_const_U {m n k : ℕ} [NeZero m] [NeZero
   exact matrixKLDiv_halfSeq_sub_succ hS hU hV hZ t
 
 end PositivityAndLemma34
+
+/-! ### Unweighted Matrix KL Telescoping for Binary Column Weights -/
+
+section BinaryUnweightedKL
+
+/-- Unweighted columnwise matrix KL divergence `∑ i, ∑ j, Z i j * log (Z i j / Γ i j)`. -/
+def unweightedKLDiv {m n : ℕ} (Z Γ : Matrix (Fin m) (Fin n) ℝ) : ℝ :=
+  ∑ i, ∑ j, Z i j * Real.log (Z i j / Γ i j)
+
+/-- Definitional unfolding of `unweightedKLDiv`. -/
+theorem unweightedKLDiv_def {m n : ℕ} (Z Γ : Matrix (Fin m) (Fin n) ℝ) :
+    unweightedKLDiv Z Γ = ∑ i, ∑ j, Z i j * Real.log (Z i j / Γ i j) := (rfl)
+
+/-- Nonnegativity of `unweightedKLDiv Z (multiSinkhornSeq S U V t)` for all nonnegative feasible
+inputs with support-compatible `Z`. -/
+theorem unweightedKLDiv_multiSinkhornSeq_nonneg {m n k : ℕ} [NeZero k]
+    {S : Matrix (Fin m) (Fin n) ℝ} {U : Fin k → Fin n → ℝ}
+    {V : Fin k → Fin m → ℝ} {Z : Matrix (Fin m) (Fin n) ℝ}
+    (hS : ∀ i j, 0 ≤ S i j) (hS_col : ∀ j, ∃ i, 0 < S i j)
+    (hU : ∀ η j, 0 ≤ U η j) (hV : ∀ η i, 0 ≤ V η i)
+    (hZ : IsFeasiblePlan U V Z) (hsupp : ∀ i j, 0 < Z i j → 0 < S i j) (t : ℕ) :
+    0 ≤ unweightedKLDiv Z (multiSinkhornSeq S U V t) := by
+  obtain ⟨hΓ_nn, hΓ_col, hΓ_pos⟩ :=
+    multiSinkhornSeq_invariants_of_feasible hS hS_col hU hV hZ hsupp t
+  rw [unweightedKLDiv_def, Finset.sum_comm]
+  simp_rw [← vecKLDiv_apply]
+  refine Finset.sum_nonneg fun j _ ↦ ?_
+  refine vecKLDiv_nonneg_of_supp (fun i ↦ feasible_nonneg hZ i j) (fun i ↦ hΓ_nn i j)
+    (fun i hZij ↦ hΓ_pos i j hZij) ?_
+  rw [totalMass_apply, totalMass_apply, feasible_colSum hZ j, hΓ_col j]
+
+/-- Initial unweighted matrix KL divergence upper bound: for any feasible plan `Z` supported within
+`S`, `unweightedKLDiv Z (initPlan S) ≤ n * log (1 + 2 * maxColSupport S / scoreRatio S)`. -/
+theorem unweightedKLDiv_initPlan_le {m n k : ℕ} [NeZero m] [NeZero n]
+    {S : Matrix (Fin m) (Fin n) ℝ} {U : Fin k → Fin n → ℝ}
+    {V : Fin k → Fin m → ℝ} {Z : Matrix (Fin m) (Fin n) ℝ}
+    (hS : ∀ i j, 0 ≤ S i j) (hS_col : ∀ j, ∃ i, 0 < S i j)
+    (hZ : IsFeasiblePlan U V Z) (hsupp : ∀ i j, 0 < Z i j → 0 < S i j) :
+    unweightedKLDiv Z (initPlan S) ≤
+      (n : ℝ) * Real.log (1 + 2 * (maxColSupport S : ℝ) / scoreRatio S) := by
+  have hex : ∃ i j, 0 < S i j := by
+    obtain ⟨i₀, hi₀⟩ := hS_col ⟨0, NeZero.pos n⟩
+    exact ⟨i₀, ⟨0, NeZero.pos n⟩, hi₀⟩
+  have hα_pos : 0 < scoreRatio S := scoreRatio_pos hex
+  have hΔ_pos : (0 : ℝ) < (maxColSupport S : ℝ) := by
+    exact_mod_cast lt_of_lt_of_le Nat.zero_lt_one (one_le_maxColSupport hS_col)
+  let qMin : ℝ := scoreRatio S / (maxColSupport S : ℝ)
+  have hqMin_pos : 0 < qMin := div_pos hα_pos hΔ_pos
+  have hcol_kl : ∀ j : Fin n,
+      vecKLDiv (fun i ↦ Z i j) (fun i ↦ initPlan S i j) ≤
+        Real.log (1 + 2 * (maxColSupport S : ℝ) / scoreRatio S) := fun j ↦ by
+    have hcol_ne : ∑ i, S i j ≠ 0 := by
+      obtain ⟨i₀, hi₀⟩ := hS_col j
+      exact (lt_of_lt_of_le hi₀
+        (Finset.single_le_sum (fun i _ ↦ hS i j) (Finset.mem_univ i₀))).ne'
+    have hlog_eq : Real.log (1 + 2 / qMin) =
+        Real.log (1 + 2 * (maxColSupport S : ℝ) / scoreRatio S) := by
+      dsimp only [qMin]
+      rw [div_div_eq_mul_div]
+    rw [← hlog_eq]
+    refine vecKLDiv_le_log_one_add_two_div
+      (fun i ↦ feasible_nonneg hZ i j)
+      (by rw [totalMass_apply]; exact feasible_colSum hZ j)
+      (fun i ↦ initPlan_nonneg hS i j)
+      (by rw [totalMass_apply]; exact sum_col_initPlan hcol_ne)
+      (fun i hZij ↦ initPlan_pos_of_pos hS (hsupp i j hZij))
+      hqMin_pos
+      (fun i hinit ↦ scoreRatio_div_maxColSupport_le_initPlan hS
+        ((initPlan_pos_iff hS i j).mp hinit))
+  rw [unweightedKLDiv_def, Finset.sum_comm]
+  simp_rw [← vecKLDiv_apply]
+  calc ∑ j : Fin n, vecKLDiv (fun i ↦ Z i j) (fun i ↦ initPlan S i j)
+      ≤ ∑ _j : Fin n, Real.log (1 + 2 * (maxColSupport S : ℝ) / scoreRatio S) :=
+        Finset.sum_le_sum fun j _ ↦ hcol_kl j
+    _ = (n : ℝ) * Real.log (1 + 2 * (maxColSupport S : ℝ) / scoreRatio S) := by simp
+
+private lemma unweightedKLDiv_step_le_of_binary {m n k : ℕ} [NeZero k]
+    {S : Matrix (Fin m) (Fin n) ℝ} {U : Fin k → Fin n → ℝ}
+    {V : Fin k → Fin m → ℝ} {Z : Matrix (Fin m) (Fin n) ℝ} {c : ℝ}
+    (hS : ∀ i j, 0 ≤ S i j) (hS_col : ∀ j, ∃ i, 0 < S i j)
+    (hU : ∀ η j, 0 ≤ U η j) (hV : ∀ η i, 0 ≤ V η i)
+    (hZ : IsFeasiblePlan U V Z) (hsupp : ∀ i j, 0 < Z i j → 0 < S i j)
+    (hc : 0 < c) (hbin : ∀ η j, U η j = 0 ∨ U η j = c) (t : ℕ) :
+    vecKLDiv (normProb (V (cyclicIdx k t)))
+        (normProb (achievedRowMarginal (U (cyclicIdx k t)) (multiSinkhornSeq S U V t))) +
+      vecKLDiv (normProb (U (cyclicIdx k t)))
+        (normProb (achievedColMarginal (U (cyclicIdx k t)) (multiSinkhornHalfSeq S U V t))) ≤
+      unweightedKLDiv Z (multiSinkhornSeq S U V t) -
+        unweightedKLDiv Z (multiSinkhornSeq S U V (t + 1)) := by
+  let η : Fin k := cyclicIdx k t
+  let Γ : Matrix (Fin m) (Fin n) ℝ := multiSinkhornSeq S U V t
+  let Γ' : Matrix (Fin m) (Fin n) ℝ := multiSinkhornHalfSeq S U V t
+  let Γ1 : Matrix (Fin m) (Fin n) ℝ := multiSinkhornSeq S U V (t + 1)
+  let vHat : Fin m → ℝ := achievedRowMarginal (U η) Γ
+  let uHat : Fin n → ℝ := achievedColMarginal (U η) Γ'
+  obtain ⟨hΓ_nn, hΓ_col, hΓ_pos⟩ :=
+    multiSinkhornSeq_invariants_of_feasible hS hS_col hU hV hZ hsupp t
+  obtain ⟨_, _, hΓ1_pos⟩ :=
+    multiSinkhornSeq_invariants_of_feasible hS hS_col hU hV hZ hsupp (t + 1)
+  have hΓ'_nn : ∀ i j, 0 ≤ Γ' i j := fun i j ↦ by
+    rw [show Γ' = singleRowStep (V η) (U η) Γ from multiSinkhornHalfSeq_eq S U V t]
+    exact singleRowStep_nonneg hΓ_nn (hV η) (hU η) i j
+  have hΓ'_pos : ∀ i j, 0 < Z i j → 0 < Γ' i j := fun i j hZij ↦
+    multiSinkhornHalfSeq_pos_of_supp hS hS_col hU hV hZ hsupp t hZij
+  rcases (totalMass_nonneg (hV η)).eq_or_lt with hV0_eq | hV_pos
+  · have hV0 : totalMass (V η) = 0 := hV0_eq.symm
+    have hU0 : totalMass (U η) = 0 := (feasible_balanced hZ η).symm.trans hV0
+    have hV_eq : V η = 0 := funext fun i ↦
+      (Finset.sum_eq_zero_iff_of_nonneg fun i' _ ↦ hV η i').mp
+        (by rwa [← totalMass_apply]) i (Finset.mem_univ i)
+    have hU_eq : U η = 0 := funext fun j ↦
+      (Finset.sum_eq_zero_iff_of_nonneg fun j' _ ↦ hU η j').mp
+        (by rwa [← totalMass_apply]) j (Finset.mem_univ j)
+    have hΓ1_eq : Γ1 = Γ := by
+      ext i j
+      rw [show Γ1 = singleColStep (U η) Γ' from multiSinkhornSeq_succ_eq_half S U V t,
+        singleColStep_apply_of_zero _ _ _ (by simp [hU_eq]),
+        show Γ' = singleRowStep (V η) (U η) Γ from multiSinkhornHalfSeq_eq S U V t,
+        singleRowStep_apply_of_zero _ _ _ _ (by simp [hU_eq])]
+    simp only [η] at hV_eq hU_eq hΓ1_eq
+    have hkl1 : vecKLDiv (normProb (V (cyclicIdx k t))) (normProb vHat) = 0 := by
+      simp [vHat, η, hV_eq, vecKLDiv_apply]
+    have hkl2 : vecKLDiv (normProb (U (cyclicIdx k t))) (normProb uHat) = 0 := by
+      simp [uHat, η, hU_eq, vecKLDiv_apply]
+    dsimp only [Γ, Γ1] at hΓ1_eq
+    rw [hkl1, hkl2, hΓ1_eq, sub_self, add_zero]
+  · have hU_pos : 0 < totalMass (U η) := by rwa [← feasible_balanced hZ η]
+    obtain ⟨j₀, hj₀⟩ := exists_pos_of_totalMass_pos (hU η) hU_pos
+    have hj₀_eq : U η j₀ = c := (hbin η j₀).resolve_left hj₀.ne'
+    have hc_le_U : c ≤ totalMass (U η) := by
+      rw [← hj₀_eq, totalMass_apply]
+      exact Finset.single_le_sum (fun j _ ↦ hU η j) (Finset.mem_univ j₀)
+    have hc_le_V : 1 ≤ totalMass (U η) / c := (one_le_div hc).mpr hc_le_U
+    have hscale_ge : 1 ≤ totalMass (V η) / c := by rwa [feasible_balanced hZ η]
+    have hvHat_mass : totalMass vHat = totalMass (V η) := by
+      rw [feasible_balanced hZ η, totalMass_apply, totalMass_apply]
+      simp_rw [vHat, achievedRowMarginal_apply]
+      rw [Finset.sum_comm]
+      refine Finset.sum_congr rfl fun j _ ↦ ?_
+      rw [← Finset.sum_mul, hΓ_col j, one_mul]
+    have hvHat_pos_of_V : ∀ i, 0 < V η i → 0 < vHat i := fun i hvi ↦ by
+      have hex : ∃ j, 0 < Z i j ∧ 0 < U η j := by
+        by_contra h
+        push Not at h
+        have hsum0 : ∑ j, Z i j * U η j = 0 := Finset.sum_eq_zero fun j _ ↦ by
+          rcases (feasible_nonneg hZ i j).eq_or_lt with h0 | hpos
+          · simp [← h0]
+          · simp [le_antisymm (h j hpos) (hU η j)]
+        linarith [feasible_rowMarginal hZ η i]
+      obtain ⟨j, hZij, huj⟩ := hex
+      rw [show vHat i = ∑ j', Γ i j' * U η j' from achievedRowMarginal_apply (U η) Γ i]
+      exact lt_of_lt_of_le (mul_pos (hΓ_pos i j hZij) huj)
+        (Finset.single_le_sum (fun j' _ ↦ mul_nonneg (hΓ_nn i j') (hU η j')) (Finset.mem_univ j))
+    have hrow_eq : unweightedKLDiv Z Γ - unweightedKLDiv Z Γ' =
+        (totalMass (V η) / c) * vecKLDiv (normProb (V η)) (normProb vHat) := by
+      have hterm : ∀ i j,
+          Z i j * Real.log (Z i j / Γ i j) - Z i j * Real.log (Z i j / Γ' i j) =
+            (Z i j * U η j / c) * Real.log (V η i / vHat i) := fun i j ↦ by
+        rcases (feasible_nonneg hZ i j).eq_or_lt with hZ0 | hZpos
+        · simp [← hZ0]
+        · by_cases huj : U η j = 0
+          · have hΓ'_eq : Γ' i j = Γ i j := by
+              rw [show Γ' = singleRowStep (V η) (U η) Γ from multiSinkhornHalfSeq_eq S U V t,
+                singleRowStep_apply_of_zero _ _ _ _ huj]
+            simp [huj, hΓ'_eq]
+          · have hu_eq : U η j = c := (hbin η j).resolve_left huj
+            have hu_pos : 0 < U η j := by rw [hu_eq]; exact hc
+            have hvi : 0 < V η i := by
+              rw [← feasible_rowMarginal hZ η i]
+              exact lt_of_lt_of_le (mul_pos hZpos hu_pos)
+                (Finset.single_le_sum (fun j' _ ↦ mul_nonneg (feasible_nonneg hZ i j') (hU η j'))
+                  (Finset.mem_univ j))
+            have hvHati : 0 < vHat i := hvHat_pos_of_V i hvi
+            have hlog : Real.log (Z i j / Γ i j) - Real.log (Z i j / Γ' i j) =
+                Real.log (V η i / vHat i) := by
+              rw [← Real.log_div (div_pos hZpos (hΓ_pos i j hZpos)).ne'
+                (div_pos hZpos (hΓ'_pos i j hZpos)).ne']
+              congr 1
+              have hΓ'_eq : Γ' i j = Γ i j * V η i / vHat i := by
+                rw [show Γ' = singleRowStep (V η) (U η) Γ from multiSinkhornHalfSeq_eq S U V t,
+                  singleRowStep_apply_of_ne_zero _ _ _ _ huj,
+                  show vHat i = ∑ j', Γ i j' * U η j' from achievedRowMarginal_apply (U η) Γ i]
+              dsimp only [Γ', Γ, vHat, η] at hΓ'_eq ⊢
+              rw [hΓ'_eq]
+              field_simp [hZpos.ne', (hΓ_pos i j hZpos).ne', hvHati.ne']
+            rw [← mul_sub, hlog, hu_eq, mul_div_cancel_right₀ _ hc.ne']
+      rw [unweightedKLDiv_def, unweightedKLDiv_def, ← Finset.sum_sub_distrib]
+      have hsum : ∑ i, (∑ j, Z i j * Real.log (Z i j / Γ i j) -
+            ∑ j, Z i j * Real.log (Z i j / Γ' i j)) =
+          ∑ i, (V η i / c) * Real.log (V η i / vHat i) := by
+        refine Finset.sum_congr rfl fun i _ ↦ ?_
+        rw [← Finset.sum_sub_distrib]
+        calc ∑ j, (Z i j * Real.log (Z i j / Γ i j) - Z i j * Real.log (Z i j / Γ' i j))
+            = ∑ j, (Z i j * U η j / c) * Real.log (V η i / vHat i) :=
+              Finset.sum_congr rfl fun j _ ↦ hterm i j
+          _ = (∑ j, Z i j * U η j / c) * Real.log (V η i / vHat i) :=
+              (Finset.sum_mul _ _ _).symm
+          _ = (V η i / c) * Real.log (V η i / vHat i) := by
+              rw [← Finset.sum_div, feasible_rowMarginal hZ η i]
+      dsimp only [Γ, Γ'] at hsum ⊢
+      rw [hsum, vecKLDiv_apply, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun i _ ↦ ?_
+      rw [normProb_apply, normProb_apply, hvHat_mass,
+        div_div_div_cancel_right₀ hV_pos.ne' _ _]
+      field_simp [hc.ne', hV_pos.ne']
+    have hrow_nn : 0 ≤ vecKLDiv (normProb (V η)) (normProb vHat) :=
+      vecKLDiv_nonneg_of_supp (normProb_nonneg (hV η))
+        (normProb_nonneg (achievedRowMarginal_nonneg hΓ_nn (hU η)))
+        (fun i hi ↦ by
+          rw [normProb_apply] at hi ⊢
+          have hvi : 0 < V η i := (div_pos_iff_of_pos_right hV_pos).mp hi
+          rw [hvHat_mass]
+          exact div_pos (hvHat_pos_of_V i hvi) hV_pos)
+        ((totalMass_normProb_eq_one hV_pos.ne').trans
+          (totalMass_normProb_eq_one (hvHat_mass ▸ hV_pos).ne').symm)
+    have hrow_le : vecKLDiv (normProb (V η)) (normProb vHat) ≤
+        unweightedKLDiv Z Γ - unweightedKLDiv Z Γ' := by
+      rw [hrow_eq]
+      exact le_mul_of_one_le_left hrow_nn hscale_ge
+    have huHat_mass : totalMass uHat = totalMass (U η) := by
+      rw [← feasible_balanced hZ η, totalMass_apply, totalMass_apply]
+      simp_rw [uHat, achievedColMarginal_apply]
+      rw [Finset.sum_comm]
+      refine Finset.sum_congr rfl fun i _ ↦ ?_
+      have hv_nn : 0 ≤ vHat i := achievedRowMarginal_nonneg hΓ_nn (hU η) i
+      rcases hv_nn.eq_or_lt with hv0 | hvpos
+      · have hv_zero : vHat i = 0 := hv0.symm
+        have hvHat_sum0 : ∑ j, Γ i j * U η j = 0 := by
+          simpa [vHat, achievedRowMarginal_apply] using hv_zero
+        have hΓu_zero : ∀ j, Γ i j * U η j = 0 := fun j ↦
+          (Finset.sum_eq_zero_iff_of_nonneg fun j' _ ↦
+            mul_nonneg (hΓ_nn i j') (hU η j')).mp hvHat_sum0 j (Finset.mem_univ j)
+        have hZu_zero : ∀ j, Z i j * U η j = 0 := fun j ↦ by
+          rcases (feasible_nonneg hZ i j).eq_or_lt with h0 | hZpos
+          · simp [← h0]
+          · have hΓpos := hΓ_pos i j hZpos
+            have huj0 : U η j = 0 := (mul_eq_zero.mp (hΓu_zero j)).resolve_left hΓpos.ne'
+            simp [huj0]
+        have hV_zero : V η i = 0 := by
+          rw [← feasible_rowMarginal hZ η i]
+          exact Finset.sum_eq_zero fun j _ ↦ hZu_zero j
+        have hΓ'u_zero : ∑ j, Γ' i j * U η j = 0 := by
+          refine Finset.sum_eq_zero fun j _ ↦ ?_
+          by_cases huj : U η j = 0
+          · simp [huj]
+          · have hΓ0 : Γ i j = 0 := (mul_eq_zero.mp (hΓu_zero j)).resolve_right huj
+            rw [show Γ' = singleRowStep (V η) (U η) Γ from multiSinkhornHalfSeq_eq S U V t,
+              singleRowStep_apply_of_ne_zero _ _ _ _ huj, hΓ0]
+            simp
+        rw [hΓ'u_zero, hV_zero]
+      · have hden_ne : achievedRowMarginal (U η) Γ i ≠ 0 := hvpos.ne'
+        simpa [Γ', η, achievedRowMarginal_apply, multiSinkhornHalfSeq_eq] using
+          achievedRowMarginal_singleRowStep (v := V η) (u := U η) (Γ := Γ) hden_ne
+    have huHat_pos_of_U : ∀ j, 0 < U η j → 0 < uHat j := fun j huj ↦ by
+      have hex_i : ∃ i₀, 0 < Z i₀ j := by
+        by_contra h
+        push Not at h
+        have hsum0 : ∑ i', Z i' j = 0 :=
+          Finset.sum_eq_zero fun i' _ ↦ le_antisymm (h i') (feasible_nonneg hZ i' j)
+        linarith [feasible_colSum hZ j]
+      obtain ⟨i₀, hi₀⟩ := hex_i
+      rw [show uHat j = ∑ i', Γ' i' j * U η j from achievedColMarginal_apply (U η) Γ' j]
+      exact lt_of_lt_of_le (mul_pos (hΓ'_pos i₀ j hi₀) huj)
+        (Finset.single_le_sum (fun i' _ ↦ mul_nonneg (hΓ'_nn i' j) (hU η j)) (Finset.mem_univ i₀))
+    have hcol_eq : unweightedKLDiv Z Γ' - unweightedKLDiv Z Γ1 =
+        (totalMass (U η) / c) * vecKLDiv (normProb (U η)) (normProb uHat) := by
+      rw [unweightedKLDiv_def, unweightedKLDiv_def, ← Finset.sum_sub_distrib]
+      simp_rw [← Finset.sum_sub_distrib]
+      rw [Finset.sum_comm]
+      have hswap :
+          ∑ j, ∑ i, (Z i j * Real.log (Z i j / Γ' i j) - Z i j * Real.log (Z i j / Γ1 i j)) =
+          ∑ j, (U η j / c) * Real.log (U η j / uHat j) := by
+        refine Finset.sum_congr rfl fun j _ ↦ ?_
+        by_cases huj : U η j = 0
+        · have hΓ1_eq : ∀ i, Γ1 i j = Γ' i j := fun i ↦ by
+            rw [show Γ1 = singleColStep (U η) Γ' from multiSinkhornSeq_succ_eq_half S U V t,
+              singleColStep_apply_of_zero _ _ _ huj]
+          simp [huj, hΓ1_eq]
+        · have hu_eq : U η j = c := (hbin η j).resolve_left huj
+          have hu_pos : 0 < U η j := by rw [hu_eq]; exact hc
+          have huHatj : 0 < uHat j := huHat_pos_of_U j hu_pos
+          have hterm : ∀ i,
+              Z i j * Real.log (Z i j / Γ' i j) - Z i j * Real.log (Z i j / Γ1 i j) =
+                Z i j * Real.log (U η j / uHat j) := fun i ↦ by
+            rcases (feasible_nonneg hZ i j).eq_or_lt with hZ0 | hZpos
+            · simp [← hZ0]
+            · have hlog : Real.log (Z i j / Γ' i j) - Real.log (Z i j / Γ1 i j) =
+                  Real.log (U η j / uHat j) := by
+                rw [← Real.log_div (div_pos hZpos (hΓ'_pos i j hZpos)).ne'
+                  (div_pos hZpos (hΓ1_pos i j hZpos)).ne']
+                congr 1
+                have hΓ1_eq : Γ1 i j = Γ' i j * U η j / uHat j := by
+                  rw [show Γ1 = singleColStep (U η) Γ' from multiSinkhornSeq_succ_eq_half S U V t,
+                    singleColStep_apply_of_ne_zero _ _ _ huj,
+                    show uHat j = ∑ i', Γ' i' j * U η j from achievedColMarginal_apply (U η) Γ' j]
+                have hΓ'_ne : Γ' i j ≠ 0 := (hΓ'_pos i j hZpos).ne'
+                have huHat_ne : uHat j ≠ 0 := huHatj.ne'
+                dsimp only [Γ1, Γ', uHat, η] at hΓ1_eq hΓ'_ne huHat_ne ⊢
+                rw [hΓ1_eq]
+                field_simp [hZpos.ne', hΓ'_ne, huHat_ne]
+              rw [← mul_sub, hlog]
+          rw [Finset.sum_congr rfl fun i _ ↦ hterm i, ← Finset.sum_mul, feasible_colSum hZ j,
+            one_mul, hu_eq, div_self hc.ne', one_mul]
+      dsimp only [Γ', Γ1] at hswap ⊢
+      rw [hswap, vecKLDiv_apply, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun j _ ↦ ?_
+      rw [normProb_apply, normProb_apply, huHat_mass,
+        div_div_div_cancel_right₀ hU_pos.ne' _ _]
+      field_simp [hc.ne', hU_pos.ne']
+    have hcol_nn : 0 ≤ vecKLDiv (normProb (U η)) (normProb uHat) :=
+      vecKLDiv_nonneg_of_supp (normProb_nonneg (hU η))
+        (normProb_nonneg (achievedColMarginal_nonneg hΓ'_nn (hU η)))
+        (fun j hj ↦ by
+          rw [normProb_apply] at hj ⊢
+          have huj : 0 < U η j := (div_pos_iff_of_pos_right hU_pos).mp hj
+          rw [huHat_mass]
+          exact div_pos (huHat_pos_of_U j huj) hU_pos)
+        ((totalMass_normProb_eq_one hU_pos.ne').trans
+          (totalMass_normProb_eq_one (huHat_mass ▸ hU_pos).ne').symm)
+    have hcol_le : vecKLDiv (normProb (U η)) (normProb uHat) ≤
+        unweightedKLDiv Z Γ' - unweightedKLDiv Z Γ1 := by
+      rw [hcol_eq]
+      exact le_mul_of_one_le_left hcol_nn hc_le_V
+    linarith
+
+/-- Telescoping KL inequality for binary column weights `U η j ∈ {0, c}` (`0 < c`): the sum of
+active row and column normalized KL divergences over `t ∈ Finset.range T` is bounded above by
+`unweightedKLDiv Z (initPlan S) - unweightedKLDiv Z (multiSinkhornSeq S U V T)`. -/
+theorem unweightedKLDiv_telescoping_le_of_binary {m n k : ℕ} [NeZero k]
+    {S : Matrix (Fin m) (Fin n) ℝ} {U : Fin k → Fin n → ℝ}
+    {V : Fin k → Fin m → ℝ} {Z : Matrix (Fin m) (Fin n) ℝ} {c : ℝ}
+    (hS : ∀ i j, 0 ≤ S i j) (hS_col : ∀ j, ∃ i, 0 < S i j)
+    (hU : ∀ η j, 0 ≤ U η j) (hV : ∀ η i, 0 ≤ V η i)
+    (hZ : IsFeasiblePlan U V Z) (hsupp : ∀ i j, 0 < Z i j → 0 < S i j)
+    (hc : 0 < c) (hbin : ∀ η j, U η j = 0 ∨ U η j = c) (T : ℕ) :
+    ∑ t ∈ Finset.range T,
+        (vecKLDiv (normProb (V (cyclicIdx k t)))
+            (normProb (achievedRowMarginal (U (cyclicIdx k t)) (multiSinkhornSeq S U V t))) +
+          vecKLDiv (normProb (U (cyclicIdx k t)))
+            (normProb (achievedColMarginal (U (cyclicIdx k t))
+              (multiSinkhornHalfSeq S U V t)))) ≤
+      unweightedKLDiv Z (initPlan S) - unweightedKLDiv Z (multiSinkhornSeq S U V T) := by
+  have hsum := Finset.sum_le_sum fun t (_ : t ∈ Finset.range T) ↦
+    unweightedKLDiv_step_le_of_binary hS hS_col hU hV hZ hsupp hc hbin t
+  rwa [sum_range_sub_left (fun t ↦ unweightedKLDiv Z (multiSinkhornSeq S U V t)) T,
+    multiSinkhornSeq_zero] at hsum
+
+end BinaryUnweightedKL
 
 end Papers.arxiv_2407_13917

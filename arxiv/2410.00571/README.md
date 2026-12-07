@@ -1,5 +1,7 @@
 # Distribution of a Unified $(k_1, k_2, \ldots, k_m)$-run (`arXiv:2410.00571v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete Lean 4 formalization of all sections, definitions, lemmas,
 theorems, corollaries, limit transitions, waiting-time distributions, recurrence relations, and the
 DNA frequent-pattern application of `arXiv:2410.00571v1`.

@@ -3,12 +3,12 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marc Basquens, Antonio Lasanta, Emanuel
    Mompó, Valle Varo, Eduardo J. S. Villaseñor, "Spacetime symmetries and geometric diffusion",
-   arXiv:2403.12270 (v1), https://arxiv.org/abs/2403.12270, DOI:
+   arXiv:2403.12270 (v2), https://arxiv.org/abs/2403.12270, DOI:
    https://doi.org/10.1088/1751-8121/ad5a57. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
-   original authors is implied. See Papers/arxiv-2403.12270/README.md and
+   original authors is implied. See README.md and
    README.md#formalization-notes.
 -/
 
@@ -24,7 +24,7 @@ import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Coordinate.Fra
 /-!
 # Cauchy Hypersurface Flux Conservation & Hyperbolic Green-Flux Regularity on `DeSitterSpace n`
 
-1. **Genuine Cauchy hypersurface particle-flux conservation (`\label{J_conserved}`)**:
+1. **Genuine Cauchy hypersurface particle-flux conservation (Eq. (21))**:
    `spacetimeDivergence_deSitterMetric_eq`, `cauchy_particle_flux_conserved`, and
    `cauchy_particle_flux_conserved_comovingPatch` on `DeSitterSpace n`.
 2. **Hyperbolic radial flux identity & `L¹` Green-flux bounds**:
@@ -43,7 +43,7 @@ open scoped BigOperators ContDiff ENNReal Manifold Matrix Papers.arxiv_2403_1227
 
 namespace Papers.arxiv_2403_12270
 
-/-! ### 1. Genuine Cauchy Hypersurface Flux Conservation (`\label{J_conserved}`) -/
+/-! ### 1. Genuine Cauchy Hypersurface Flux Conservation (Eq. (21)) -/
 
 section CauchyFluxConservation
 
@@ -271,7 +271,7 @@ theorem spacetimeDivergence_deSitterMetric_eq (n : ℕ) (H : ℝ)
   dsimp only [X_raw]
   ring
 
-/-- **Genuine Cauchy Hypersurface Particle-Flux Conservation (`\label{J_conserved}`,
+/-- **Genuine Cauchy Hypersurface Particle-Flux Conservation (Eq. (21),
 `main.tex:767, 796`) on `DeSitterSpace n` (Minkowski / flat-FLRW / de Sitter)**:
 For any Fokker–Planck solution `f` whose particle current `𝒥` is `C¹` with `L¹(ℝ^n)` spatial
 components and spatial derivatives on each slice `Σ_t`, `div_particleCurrent_eq_zero`
@@ -291,9 +291,8 @@ theorem cauchy_particle_flux_conserved
     (hfp : SatisfiesMassShellFokkerPlanck
       (hg := deSitterIsLorentzianMetric n H) (τ_or := deSitterTimeOrientation n H)
       (o := deSitterOrientation n) (deSitterMetric n H) m σ f)
-    {C_dom : DeSitterSpace n → ℝ} {c_exp : DeSitterSpace n → ℝ}
-    {k_deg : DeSitterSpace n → ℕ} {U_dom : DeSitterSpace n → Set (DeSitterSpace n)}
-    (hU_dom : ∀ x, U_dom x ∈ 𝓝 x) (hc_exp : ∀ x, 0 < c_exp x)
+    {C_dom p_dom : DeSitterSpace n → ℝ} {U_dom : DeSitterSpace n → Set (DeSitterSpace n)}
+    (hU_dom : ∀ x, U_dom x ∈ 𝓝 x) (hp_dom : ∀ x, (n : ℝ) + 1 < p_dom x)
     (hΦ_c1 : ∀ x, ∀ y ∈ U_dom x, ∀ v : MassShellFiber (deSitterTimeOrientation n H) m y,
       ContDiffAt ℝ 1 (chartTrivializedScalar (I := 𝓘(ℝ, DeSitterSpace n)) x f)
         (extChartAt 𝓘(ℝ, DeSitterSpace n) x y,
@@ -304,8 +303,7 @@ theorem cauchy_particle_flux_conserved
           (extChartAt 𝓘(ℝ, DeSitterSpace n) x y,
             (trivializationAt (DeSitterSpace n)
               (TangentSpace 𝓘(ℝ, DeSitterSpace n)) x ⟨y, v.1⟩).2)‖ ≤
-        C_dom x * (-deSitterMetric n H y (deSitterTimeOrientation n H y) v.1) ^ (k_deg x) *
-          Real.exp (-(c_exp x) * (-deSitterMetric n H y (deSitterTimeOrientation n H y) v.1)))
+        C_dom x * (-deSitterMetric n H y (deSitterTimeOrientation n H y) v.1) ^ (-p_dom x))
     (hf_c2 : ∀ x, ContDiff ℝ 2 (fun z : DeSitterSpace n ↦ f ⟨x, z⟩))
     (hW_int : ∀ x (i : Fin n), Integrable (massShellLaplacianFlux m
       (fun w' ↦ f ⟨x, (massShellCoordHomeomorph (deSitterIsLorentzianMetric n H)
@@ -351,7 +349,7 @@ theorem cauchy_particle_flux_conserved
         spacetimeDivergence (deSitterMetric n H) J x = 0 :=
     fun x ↦ div_particleCurrent_eq_zero hm ⟨deSitterRestrictedFrame n H x⟩
       (isOrthochronousFrame_deSitterFrameEquiv n H x) f hf_int hfp
-      (hU_dom x) (hc_exp x) (hΦ_c1 x) (hΦ_dom x) (hf_c2 x) (hW_int x) (hdW_int x)
+      (hU_dom x) (hp_dom x) (hΦ_c1 x) (hΦ_dom x) (hf_c2 x) (hW_int x) (hdW_int x)
   have hpair_normal : ∀ x : DeSitterSpace n,
       deSitterMetric n H x (J x) (deSitterCauchyNormal n x) = tangentToModel (J x) 0 := by
     intro x
@@ -371,7 +369,7 @@ theorem cauchy_particle_flux_conserved
       cauchyParticleFlux (deSitterMetric n H)
           (hg := deSitterIsLorentzianMetric n H) (τ_or := deSitterTimeOrientation n H)
           hm f hf_int (deSitterCauchyMeasure n H t) (deSitterCauchyNormal n) =
-        m⁻¹ * ∫ y : Fin n → ℝ,
+        ∫ y : Fin n → ℝ,
           Real.exp ((n : ℝ) * H * t) * tangentToModel (J (prependCoord t y)) 0 ∂volume := by
     intro t
     have hmeas_g : AEStronglyMeasurable
@@ -385,10 +383,8 @@ theorem cauchy_particle_flux_conserved
       MeasureTheory.integral_map (measurable_prependCoord_const t).aemeasurable hmeas_g,
       MeasureTheory.integral_smul_measure, ENNReal.toReal_ofReal (Real.exp_pos _).le, smul_eq_mul,
       ← integral_const_mul]
-    congr 1
     exact integral_congr_ae (Filter.Eventually.of_forall fun y ↦ by dsimp only; rw [hpair_normal])
   rw [hflux_eq t₂, hflux_eq t₁]
-  congr 1
   let F_t : ℝ → (Fin n → ℝ) → ℝ :=
     fun t y ↦ Real.exp ((n : ℝ) * H * t) * tangentToModel (J (prependCoord t y)) 0
   let F'_t : ℝ → (Fin n → ℝ) → ℝ := fun t y ↦ deriv (fun s ↦ F_t s y) t
@@ -576,7 +572,7 @@ theorem cauchy_particle_flux_conserved
   exact is_const_of_deriv_eq_zero (fun t ↦ (hI_deriv_zero t).differentiableAt)
     (fun t ↦ (hI_deriv_zero t).deriv) t₂ t₁
 
-/-- **Comoving-patch Cauchy particle-flux conservation (`\label{J_conserved}`, cf. `main.tex:946`)**
+/-- **Comoving-patch Cauchy particle-flux conservation (Eq. (21), cf. `main.tex:946`)**
 on any finite-measure spatial patch `Q ⊆ ℝ^n` for spatially homogeneous / spatially current-free
 (`𝒥^{1+i} = 0`) Fokker–Planck solutions on `DeSitterSpace n`. -/
 theorem cauchy_particle_flux_conserved_comovingPatch
@@ -593,9 +589,8 @@ theorem cauchy_particle_flux_conserved_comovingPatch
     (hfp : SatisfiesMassShellFokkerPlanck
       (hg := deSitterIsLorentzianMetric n H) (τ_or := deSitterTimeOrientation n H)
       (o := deSitterOrientation n) (deSitterMetric n H) m σ f)
-    {C_dom : DeSitterSpace n → ℝ} {c_exp : DeSitterSpace n → ℝ}
-    {k_deg : DeSitterSpace n → ℕ} {U_dom : DeSitterSpace n → Set (DeSitterSpace n)}
-    (hU_dom : ∀ x, U_dom x ∈ 𝓝 x) (hc_exp : ∀ x, 0 < c_exp x)
+    {C_dom p_dom : DeSitterSpace n → ℝ} {U_dom : DeSitterSpace n → Set (DeSitterSpace n)}
+    (hU_dom : ∀ x, U_dom x ∈ 𝓝 x) (hp_dom : ∀ x, (n : ℝ) + 1 < p_dom x)
     (hΦ_c1 : ∀ x, ∀ y ∈ U_dom x, ∀ v : MassShellFiber (deSitterTimeOrientation n H) m y,
       ContDiffAt ℝ 1 (chartTrivializedScalar (I := 𝓘(ℝ, DeSitterSpace n)) x f)
         (extChartAt 𝓘(ℝ, DeSitterSpace n) x y,
@@ -606,8 +601,7 @@ theorem cauchy_particle_flux_conserved_comovingPatch
           (extChartAt 𝓘(ℝ, DeSitterSpace n) x y,
             (trivializationAt (DeSitterSpace n)
               (TangentSpace 𝓘(ℝ, DeSitterSpace n)) x ⟨y, v.1⟩).2)‖ ≤
-        C_dom x * (-deSitterMetric n H y (deSitterTimeOrientation n H y) v.1) ^ (k_deg x) *
-          Real.exp (-(c_exp x) * (-deSitterMetric n H y (deSitterTimeOrientation n H y) v.1)))
+        C_dom x * (-deSitterMetric n H y (deSitterTimeOrientation n H y) v.1) ^ (-p_dom x))
     (hf_c2 : ∀ x, ContDiff ℝ 2 (fun z : DeSitterSpace n ↦ f ⟨x, z⟩))
     (hW_int : ∀ x (i : Fin n), Integrable (massShellLaplacianFlux m
       (fun w' ↦ f ⟨x, (massShellCoordHomeomorph (deSitterIsLorentzianMetric n H)
@@ -659,8 +653,8 @@ theorem cauchy_particle_flux_conserved_comovingPatch
       cauchyParticleFlux (deSitterMetric n H)
           (hg := deSitterIsLorentzianMetric n H) (τ_or := deSitterTimeOrientation n H)
           hm f hf_int (deSitterPatchCauchyMeasure n H Q t) (deSitterCauchyNormal n) =
-        m⁻¹ * (volume.real Q *
-          (Real.exp ((n : ℝ) * H * t) * tangentToModel (J (prependCoord t 0)) 0)) := by
+        volume.real Q *
+          (Real.exp ((n : ℝ) * H * t) * tangentToModel (J (prependCoord t 0)) 0) := by
     intro t
     have hmeas_g : AEStronglyMeasurable
         (fun x : DeSitterSpace n ↦ deSitterMetric n H x (J x) (deSitterCauchyNormal n x))
@@ -686,14 +680,14 @@ theorem cauchy_particle_flux_conserved_comovingPatch
     rw [hconst_on]
     ring
   rw [hflux_patch t₂, hflux_patch t₁]
-  congr 2
+  congr 1
   let φ : ℝ → ℝ := fun t ↦ Real.exp ((n : ℝ) * H * t) * tangentToModel (J (prependCoord t 0)) 0
   have hφ_hd : ∀ t : ℝ, HasDerivAt φ 0 t := by
     intro t
     let x := prependCoord t (0 : Fin n → ℝ)
     have hdiv := div_particleCurrent_eq_zero hm ⟨deSitterRestrictedFrame n H x⟩
       (isOrthochronousFrame_deSitterFrameEquiv n H x) f hf_int hfp
-      (hU_dom x) (hc_exp x) (hΦ_c1 x) (hΦ_dom x) (hf_c2 x) (hW_int x) (hdW_int x)
+      (hU_dom x) (hp_dom x) (hΦ_c1 x) (hΦ_dom x) (hf_c2 x) (hW_int x) (hdW_int x)
     have hcoord := spacetimeDivergence_deSitterMetric_eq n H hdiv.1
     rw [hdiv.2] at hcoord
     have hsp0 : (∑ i : Fin n,

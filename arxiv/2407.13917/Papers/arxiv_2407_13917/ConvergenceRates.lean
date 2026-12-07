@@ -12,8 +12,6 @@ module
 -/
 
 public import Papers.arxiv_2407_13917.Defs
-public import Papers.arxiv_2407_13917.LinSATLayer
-public import Papers.arxiv_2407_13917.Convergence
 
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
@@ -23,15 +21,17 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2407_13917.Convergence
+import Papers.arxiv_2407_13917.LinSATLayer
 
 /-!
 # LinSATNet: Iteration Complexity Bounds for Single-Set and Multi-Set Sinkhorn
 
 This module formalizes the KL-divergence and $L_1$ marginal-error iteration complexity bounds for
-single-set Sinkhorn (Theorem 3.1), scale-invariant multi-set Sinkhorn (repaired Theorem 3.2 and
-Corollary 3.5), and entropic-regularized Sinkhorn (Appendix C.3, Eq. 38) from Wang, Zhang, Guo,
-Chen, Yang, and Yan, *"LinSATNet: The Positive Linear Satisfiability Neural Networks"*
-(`arXiv:2407.13917v1`).
+single-set Sinkhorn (Theorem 3.1), multi-set Sinkhorn for scale-invariant and binary-weighted
+marginals (repaired Theorem 3.2 and Corollary 3.5), and entropic-regularized Sinkhorn
+(Appendix C.3, Eq. 38) from Wang, Zhang, Guo, Chen, Yang, and Yan, *"LinSATNet: The Positive
+Linear Satisfiability Neural Networks"* (`arXiv:2407.13917v1`).
 
 All definitions and proofs are carried out under standard Lean axioms.
 
@@ -47,10 +47,17 @@ All definitions and proofs are carried out under standard Lean axioms.
   `Papers.arxiv_2407_13917.multiSinkhornSeq_eq_single_of_scaled`,
   `Papers.arxiv_2407_13917.multiSinkhornHalfSeq_eq_single_of_scaled`,
   `Papers.arxiv_2407_13917.multiSinkhorn_kl_convergence_of_scaled`,
-  `Papers.arxiv_2407_13917.multiSinkhorn_L1_convergence_of_scaled`.
+  `Papers.arxiv_2407_13917.multiSinkhorn_kl_convergence_forall_of_scaled`,
+  `Papers.arxiv_2407_13917.multiSinkhorn_L1_convergence_of_scaled`,
+  `Papers.arxiv_2407_13917.multiSinkhorn_L1_convergence_forall_of_scaled`.
+- **Multi-set binary-weight convergence rates (`U η j ∈ {0, c}`)**:
+  `Papers.arxiv_2407_13917.multiSinkhorn_kl_convergence_of_binary`,
+  `Papers.arxiv_2407_13917.multiSinkhorn_L1_convergence_of_binary`,
+  `Papers.arxiv_2407_13917.multiSinkhorn_entropic_L1_convergence_of_binary`.
 - **Entropic-regularized Sinkhorn $L_1$ convergence rates (Appendix C.3, Eq. 38)**:
   `Papers.arxiv_2407_13917.singleSinkhorn_entropic_L1_convergence`,
-  `Papers.arxiv_2407_13917.multiSinkhorn_entropic_L1_convergence_of_scaled`.
+  `Papers.arxiv_2407_13917.multiSinkhorn_entropic_L1_convergence_of_scaled`,
+  `Papers.arxiv_2407_13917.multiSinkhorn_entropic_L1_convergence_forall_of_scaled`.
 
 ## Source correspondence
 
@@ -60,20 +67,29 @@ All definitions and proofs are carried out under standard Lean axioms.
     `singleSinkhorn_L1_convergence_of_pos`.
   - Section 3.2, Theorem 3.2 & Corollary 3.5: `multiSinkhornSeq_eq_single_of_scaled`,
     `multiSinkhornHalfSeq_eq_single_of_scaled`, `multiSinkhorn_kl_convergence_of_scaled`,
-    `multiSinkhorn_L1_convergence_of_scaled`.
+    `multiSinkhorn_kl_convergence_forall_of_scaled`, `multiSinkhorn_L1_convergence_of_scaled`,
+    `multiSinkhorn_L1_convergence_forall_of_scaled`, `multiSinkhorn_kl_convergence_of_binary`,
+    `multiSinkhorn_L1_convergence_of_binary`.
   - Appendix C, Section C.3, Eq. (38): `singleSinkhorn_entropic_L1_convergence`,
-    `multiSinkhorn_entropic_L1_convergence_of_scaled`.
+    `multiSinkhorn_entropic_L1_convergence_of_scaled`,
+    `multiSinkhorn_entropic_L1_convergence_forall_of_scaled`,
+    `multiSinkhorn_entropic_L1_convergence_of_binary`.
 
 ## Formalization Notes
 
 - **Section 3.2, Theorem 3.2, Corollary 3.5, and Appendix C, Eq. (38) ($k \ge 2$)**: Multi-set
-  Sinkhorn
-  convergence fails in general for $k \ge 2$ without structural conditions eliminating the
-  marginal-switching terms (see `Papers/arxiv_2407_13917/Counterexamples.lean` and
-  `README.md#formalization-notes`). Here `multiSinkhorn_kl_convergence_of_scaled`,
+  Sinkhorn convergence fails in general for $k \ge 2$ without structural conditions eliminating
+  or controlling the marginal-switching terms (see `Papers/arxiv_2407_13917/Counterexamples.lean`
+  and `README.md#formalization-notes`). Here `multiSinkhorn_kl_convergence_of_scaled`,
   `multiSinkhorn_L1_convergence_of_scaled`, and `multiSinkhorn_entropic_L1_convergence_of_scaled`
+  (with their simultaneous `*_forall_of_scaled` variants over all $\eta \in \mathrm{Fin}\,k$)
   prove the exact iteration bounds when all marginal pairs $(\mathbf{u}_\eta, \mathbf{v}_\eta)$
-  are positive scalar multiples of a common pair $(\mathbf{u}_0, \mathbf{v}_0)$.
+  are positive scalar multiples of a common pair $(\mathbf{u}_0, \mathbf{v}_0)$, assuming only
+  nonnegativity $\mathbf{U}, \mathbf{V} \ge 0$. In addition,
+  `multiSinkhorn_kl_convergence_of_binary`, `multiSinkhorn_L1_convergence_of_binary`, and
+  `multiSinkhorn_entropic_L1_convergence_of_binary` establish active KL and $L_1$ convergence
+  without scale-invariance whenever $u_{\eta, j} \in \{0, c\}$ is binary ($c > 0$), using the
+  unweighted KL Lyapunov function `unweightedKLDiv`.
 -/
 
 public section
@@ -151,7 +167,7 @@ private lemma singleSinkhorn_inv {m n : ℕ}
         lt_of_lt_of_le (mul_pos (hΓ_pos i j hZij huj) huj)
           (Finset.single_le_sum (fun j' _ ↦ mul_nonneg (hΓ_nn i j') (hu j'))
             (Finset.mem_univ j))
-      rw [singleSinkhornHalfSeq_eq, singleRowStep_apply]
+      rw [singleSinkhornHalfSeq_eq, singleRowStep_apply_of_ne_zero _ _ _ _ huj.ne']
       exact div_pos (mul_pos (hΓ_pos i j hZij huj) hv_i) hden
     have hcol_den : ∀ j, u j ≠ 0 → ∑ i', singleSinkhornHalfSeq S v u t i' j * u j ≠ 0 := by
       intro j huj
@@ -192,7 +208,7 @@ private lemma singleSinkhorn_halfSeq_pos_of_supp {m n : ℕ}
   have hden : 0 < ∑ j', singleSinkhornSeq S v u t i j' * u j' :=
     lt_of_lt_of_le (mul_pos (hΓ_pos i j hZij huj) huj)
       (Finset.single_le_sum (fun j' _ ↦ mul_nonneg (hΓ_nn i j') (hu j')) (Finset.mem_univ j))
-  rw [singleSinkhornHalfSeq_eq, singleRowStep_apply]
+  rw [singleSinkhornHalfSeq_eq, singleRowStep_apply_of_ne_zero _ _ _ _ huj.ne']
   exact div_pos (mul_pos (hΓ_pos i j hZij huj) hv_i) hden
 
 private lemma singleSinkhorn_vHat_pos_of_pos {m n : ℕ}
@@ -276,7 +292,12 @@ private lemma singleSinkhorn_uHat_mass {m n : ℕ}
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   rcases (hv i).eq_or_lt with hvi0 | hvi_pos
-  · simp [← hvi0, singleSinkhornHalfSeq_eq, singleRowStep_apply]
+  · have hsum_zero : ∑ j, singleSinkhornHalfSeq S v u t i j * u j = 0 :=
+      Finset.sum_eq_zero fun j _ ↦ by
+        by_cases huj : u j = 0
+        · simp [huj]
+        · simp [singleSinkhornHalfSeq_eq, huj, ← hvi0]
+    rw [hsum_zero, ← hvi0]
   · have hvHat := singleSinkhorn_vHat_pos_of_pos hS hS_col hv hu hZ hsupp t hvi_pos
     simpa [singleSinkhornHalfSeq_eq, achievedRowMarginal_apply] using
       achievedRowMarginal_singleRowStep (v := v) (u := u) (Γ := singleSinkhornSeq S v u t)
@@ -347,7 +368,8 @@ private lemma singleSinkhorn_telescoping {m n : ℕ}
                 congr 1
                 have hΓ'_eq : Γ' i j = Γ i j * v i / vHat i := by
                   dsimp only [Γ', vHat, Γ]
-                  rw [singleSinkhornHalfSeq_eq, singleRowStep_apply, achievedRowMarginal_apply]
+                  rw [singleSinkhornHalfSeq_eq, singleRowStep_apply_of_ne_zero _ _ _ _ hupos.ne',
+                    achievedRowMarginal_apply]
                 rw [hΓ'_eq]
                 field_simp [hZpos.ne', (hΓ_pos i j hZpos hupos).ne', hvHati.ne']
               rw [← mul_sub, hlog]
@@ -680,13 +702,15 @@ private lemma singleRowStep_smul {m n : ℕ} {c : ℝ} (hc : 0 < c)
     (v : Fin m → ℝ) (u : Fin n → ℝ) (Γ : Matrix (Fin m) (Fin n) ℝ) :
     singleRowStep (c • v) (c • u) Γ = singleRowStep v u Γ := by
   ext i j
-  simp only [singleRowStep_apply, Pi.smul_apply, smul_eq_mul]
-  have hsum : ∑ j', Γ i j' * (c * u j') = c * ∑ j', Γ i j' * u j' := by
-    rw [Finset.mul_sum]
-    exact Finset.sum_congr rfl fun j' _ ↦ by ring
-  rw [hsum]
-  have hnum : Γ i j * (c * v i) = c * (Γ i j * v i) := by ring
-  rw [hnum, mul_div_mul_left _ _ hc.ne']
+  simp only [singleRowStep_apply, Pi.smul_apply, smul_eq_mul, mul_eq_zero, hc.ne', false_or]
+  split_ifs with huj
+  · rfl
+  · have hsum : ∑ j', Γ i j' * (c * u j') = c * ∑ j', Γ i j' * u j' := by
+      rw [Finset.mul_sum]
+      exact Finset.sum_congr rfl fun j' _ ↦ by ring
+    rw [hsum]
+    have hnum : Γ i j * (c * v i) = c * (Γ i j * v i) := by ring
+    rw [hnum, mul_div_mul_left _ _ hc.ne']
 
 private lemma singleColStep_smul {m n : ℕ} {c : ℝ} (hc : 0 < c)
     (u : Fin n → ℝ) (Γ' : Matrix (Fin m) (Fin n) ℝ) :
@@ -757,9 +781,9 @@ private lemma marginalL1Error_smul {r : ℕ} {c : ℝ} (hc : 0 < c) (a b : Fin r
 private lemma scaled_base_props {m n k : ℕ} [NeZero k]
     {U : Fin k → Fin n → ℝ} {V : Fin k → Fin m → ℝ}
     {u₀ : Fin n → ℝ} {v₀ : Fin m → ℝ} {Z : Matrix (Fin m) (Fin n) ℝ}
-    (hU : ∀ η j, 0 ≤ U η j) (hV : ∀ η i, 0 < V η i) (hZ : IsFeasiblePlan U V Z)
+    (hU : ∀ η j, 0 ≤ U η j) (hV : ∀ η i, 0 ≤ V η i) (hZ : IsFeasiblePlan U V Z)
     (hscale : ∀ η, ∃ c : ℝ, 0 < c ∧ U η = c • u₀ ∧ V η = c • v₀) :
-    (∀ j, 0 ≤ u₀ j) ∧ (∀ i, 0 < v₀ i) ∧
+    (∀ j, 0 ≤ u₀ j) ∧ (∀ i, 0 ≤ v₀ i) ∧
       IsFeasiblePlan (fun _ : Fin 1 ↦ u₀) (fun _ : Fin 1 ↦ v₀) Z := by
   let η₀ : Fin k := ⟨0, NeZero.pos k⟩
   obtain ⟨c₀, hc₀, hU₀, hV₀⟩ := hscale η₀
@@ -767,10 +791,10 @@ private lemma scaled_base_props {m n k : ℕ} [NeZero k]
     have h0 := hU η₀ j
     rw [hU₀, Pi.smul_apply, smul_eq_mul] at h0
     exact nonneg_of_mul_nonneg_right h0 hc₀
-  have hv₀ : ∀ i, 0 < v₀ i := fun i ↦ by
+  have hv₀ : ∀ i, 0 ≤ v₀ i := fun i ↦ by
     have h0 := hV η₀ i
     rw [hV₀, Pi.smul_apply, smul_eq_mul] at h0
-    exact pos_of_mul_pos_right h0 hc₀.le
+    exact nonneg_of_mul_nonneg_right h0 hc₀
   have hZ₀ : IsFeasiblePlan (fun _ : Fin 1 ↦ u₀) (fun _ : Fin 1 ↦ v₀) Z := by
     rw [isFeasiblePlan_iff]
     refine ⟨feasible_nonneg hZ, feasible_colSum hZ, fun _ i ↦ ?_⟩
@@ -792,7 +816,7 @@ theorem multiSinkhorn_kl_convergence_of_scaled {m n k : ℕ} [NeZero m] [NeZero 
     {S : Matrix (Fin m) (Fin n) ℝ} {U : Fin k → Fin n → ℝ} {V : Fin k → Fin m → ℝ}
     {u₀ : Fin n → ℝ} {v₀ : Fin m → ℝ} {Z : Matrix (Fin m) (Fin n) ℝ}
     (hS : ∀ i j, 0 ≤ S i j) (hS_col : ∀ j, ∃ i, 0 < S i j)
-    (hU : ∀ η j, 0 ≤ U η j) (hV : ∀ η i, 0 < V η i)
+    (hU : ∀ η j, 0 ≤ U η j) (hV : ∀ η i, 0 ≤ V η i)
     (hZ : IsFeasiblePlan U V Z) (hsupp : ∀ i j, 0 < Z i j → 0 < S i j)
     (hscale : ∀ η, ∃ c : ℝ, 0 < c ∧ U η = c • u₀ ∧ V η = c • v₀)
     {δ : ℝ} (hδ : 0 < δ) :
@@ -804,13 +828,125 @@ theorem multiSinkhorn_kl_convergence_of_scaled {m n k : ℕ} [NeZero m] [NeZero 
             (multiSinkhornHalfSeq S U V t))) ≤ δ := by
   obtain ⟨hu₀, hv₀, hZ₀⟩ := scaled_base_props hU hV hZ hscale
   obtain ⟨t, ht, hrow, hcol⟩ :=
-    singleSinkhorn_kl_convergence hS hS_col (fun i ↦ (hv₀ i).le) hu₀ hZ₀ hsupp hδ
+    singleSinkhorn_kl_convergence hS hS_col hv₀ hu₀ hZ₀ hsupp hδ
   obtain ⟨c, hc, hUη, hVη⟩ := hscale (cyclicIdx k t)
   refine ⟨t, ht, ?_, ?_⟩
   · rwa [multiSinkhornSeq_eq_single_of_scaled hscale t, hUη, hVη,
       achievedRowMarginal_smul, normProb_smul hc, normProb_smul hc]
   · rwa [multiSinkhornHalfSeq_eq_single_of_scaled hscale t, hUη,
       achievedColMarginal_smul, normProb_smul hc, normProb_smul hc]
+
+/-- Simultaneous multi-set Sinkhorn KL convergence rate for scale-invariant marginal sets
+`U η = c_η • u₀`, `V η = c_η • v₀` (`c_η > 0`): within
+`T = ⌊log(1 + 2 * Δ / α) / δ⌋ + 1` steps, there exists `t < T` at which every marginal set `η`
+simultaneously has both normalized KL divergences at most `δ`. -/
+theorem multiSinkhorn_kl_convergence_forall_of_scaled {m n k : ℕ} [NeZero m] [NeZero n] [NeZero k]
+    {S : Matrix (Fin m) (Fin n) ℝ} {U : Fin k → Fin n → ℝ} {V : Fin k → Fin m → ℝ}
+    {u₀ : Fin n → ℝ} {v₀ : Fin m → ℝ} {Z : Matrix (Fin m) (Fin n) ℝ}
+    (hS : ∀ i j, 0 ≤ S i j) (hS_col : ∀ j, ∃ i, 0 < S i j)
+    (hU : ∀ η j, 0 ≤ U η j) (hV : ∀ η i, 0 ≤ V η i)
+    (hZ : IsFeasiblePlan U V Z) (hsupp : ∀ i j, 0 < Z i j → 0 < S i j)
+    (hscale : ∀ η, ∃ c : ℝ, 0 < c ∧ U η = c • u₀ ∧ V η = c • v₀)
+    {δ : ℝ} (hδ : 0 < δ) :
+    ∃ t < Nat.floor (Real.log (1 + 2 * (maxColSupport S : ℝ) / scoreRatio S) / δ) + 1,
+      ∀ η : Fin k,
+        vecKLDiv (normProb (V η))
+            (normProb (achievedRowMarginal (U η) (multiSinkhornSeq S U V t))) ≤ δ ∧
+          vecKLDiv (normProb (U η))
+            (normProb (achievedColMarginal (U η) (multiSinkhornHalfSeq S U V t))) ≤ δ := by
+  obtain ⟨hu₀, hv₀, hZ₀⟩ := scaled_base_props hU hV hZ hscale
+  obtain ⟨t, ht, hrow, hcol⟩ :=
+    singleSinkhorn_kl_convergence hS hS_col hv₀ hu₀ hZ₀ hsupp hδ
+  refine ⟨t, ht, fun η ↦ ?_⟩
+  obtain ⟨c, hc, hUη, hVη⟩ := hscale η
+  refine ⟨?_, ?_⟩
+  · rwa [multiSinkhornSeq_eq_single_of_scaled hscale t, hUη, hVη,
+      achievedRowMarginal_smul, normProb_smul hc, normProb_smul hc]
+  · rwa [multiSinkhornHalfSeq_eq_single_of_scaled hscale t, hUη,
+      achievedColMarginal_smul, normProb_smul hc, normProb_smul hc]
+
+/-- Simultaneous multi-set Sinkhorn $L_1$ convergence rate for scale-invariant marginal sets
+`U η = c_η • u₀`, `V η = c_η • v₀` (`c_η > 0`) with `totalMass (V η) ≤ hMax`: within
+`T = ⌊2 * hMax^2 * log(1 + 2 * Δ / α) / ε^2⌋ + 1` steps, there exists `t < T` at which every
+marginal set `η` simultaneously has row and column $L_1$ errors at most `ε`. -/
+theorem multiSinkhorn_L1_convergence_forall_of_scaled {m n k : ℕ} [NeZero m] [NeZero n] [NeZero k]
+    {S : Matrix (Fin m) (Fin n) ℝ} {U : Fin k → Fin n → ℝ} {V : Fin k → Fin m → ℝ}
+    {u₀ : Fin n → ℝ} {v₀ : Fin m → ℝ} {Z : Matrix (Fin m) (Fin n) ℝ}
+    (hS : ∀ i j, 0 ≤ S i j) (hS_col : ∀ j, ∃ i, 0 < S i j)
+    (hU : ∀ η j, 0 ≤ U η j) (hV : ∀ η i, 0 ≤ V η i)
+    (hZ : IsFeasiblePlan U V Z) (hsupp : ∀ i j, 0 < Z i j → 0 < S i j)
+    (hscale : ∀ η, ∃ c : ℝ, 0 < c ∧ U η = c • u₀ ∧ V η = c • v₀)
+    {hMax : ℝ} (hhMax_pos : 0 < hMax) (hhMax : ∀ η, totalMass (V η) ≤ hMax)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∃ t < Nat.floor
+        (2 * hMax ^ 2 *
+          Real.log (1 + 2 * (maxColSupport S : ℝ) / scoreRatio S) / ε ^ 2) + 1,
+      ∀ η : Fin k,
+        marginalL1Error (V η) (achievedRowMarginal (U η) (multiSinkhornSeq S U V t)) ≤ ε ∧
+          marginalL1Error (U η)
+            (achievedColMarginal (U η) (multiSinkhornHalfSeq S U V t)) ≤ ε := by
+  obtain ⟨hu₀, hv₀, hZ₀⟩ := scaled_base_props hU hV hZ hscale
+  let h₀ : ℝ := totalMass u₀
+  have hh₀_nonneg : 0 ≤ h₀ := totalMass_nonneg hu₀
+  rcases eq_or_lt_of_le hh₀_nonneg with hh₀_zero | hh₀_pos
+  · have hbal := feasible_balanced hZ₀ 0
+    have hv₀_zero : totalMass v₀ = 0 := hbal.trans hh₀_zero.symm
+    have hzm := singleSinkhorn_zero_mass (S := S) hv₀ hu₀ hv₀_zero hbal
+    have harg_nonneg : 0 ≤ 2 * hMax ^ 2 *
+        Real.log (1 + 2 * (maxColSupport S : ℝ) / scoreRatio S) / ε ^ 2 := by
+      have hex : ∃ i j, 0 < S i j := ⟨(hS_col ⟨0, NeZero.pos n⟩).choose, ⟨0, NeZero.pos n⟩,
+        (hS_col ⟨0, NeZero.pos n⟩).choose_spec⟩
+      have hα_pos : 0 < scoreRatio S := scoreRatio_pos hex
+      have hΔ_nonneg : (0 : ℝ) ≤ maxColSupport S := Nat.cast_nonneg _
+      have hlog_nonneg : 0 ≤ Real.log (1 + 2 * (maxColSupport S : ℝ) / scoreRatio S) :=
+        Real.log_nonneg (by linarith [div_nonneg (mul_nonneg zero_le_two hΔ_nonneg) hα_pos.le])
+      positivity
+    refine ⟨0, Nat.succ_pos _, fun η ↦ ?_⟩
+    obtain ⟨c, hc, hUη, hVη⟩ := hscale η
+    refine ⟨?_, ?_⟩
+    · rw [multiSinkhornSeq_eq_single_of_scaled hscale 0, hUη, hVη,
+        achievedRowMarginal_smul, marginalL1Error_smul hc, ← singleRowL1Error_apply, hzm.2.2.1,
+        mul_zero]
+      exact hε.le
+    · rw [multiSinkhornHalfSeq_eq_single_of_scaled hscale 0, hUη,
+        achievedColMarginal_smul, marginalL1Error_smul hc, ← singleColL1Error_apply, hzm.2.2.2,
+        mul_zero]
+      exact hε.le
+  · let ε₀ : ℝ := ε * h₀ / hMax
+    have hε₀ : 0 < ε₀ := div_pos (mul_pos hε hh₀_pos) hhMax_pos
+    obtain ⟨t, ht, hrow, hcol⟩ :=
+      singleSinkhorn_L1_convergence hS hS_col hv₀ hu₀ hZ₀ hsupp hε₀
+    have hT_eq :
+        Nat.floor (2 * (totalMass u₀) ^ 2 *
+            Real.log (1 + 2 * (maxColSupport S : ℝ) / scoreRatio S) / ε₀ ^ 2) + 1 =
+          Nat.floor (2 * hMax ^ 2 *
+            Real.log (1 + 2 * (maxColSupport S : ℝ) / scoreRatio S) / ε ^ 2) + 1 := by
+      congr 2
+      dsimp only [ε₀, h₀]
+      field_simp [hh₀_pos.ne', hhMax_pos.ne', hε.ne']
+      exact mul_div_cancel_left₀ _ hh₀_pos.ne'
+    rw [hT_eq] at ht
+    refine ⟨t, ht, fun η ↦ ?_⟩
+    obtain ⟨c, hc, hUη, hVη⟩ := hscale η
+    have hc_le : c ≤ hMax / h₀ := by
+      rw [le_div_iff₀ hh₀_pos]
+      have hmass_c : c * h₀ = totalMass (V η) := by
+        rw [feasible_balanced hZ η, hUη, totalMass_apply]
+        simp only [Pi.smul_apply, smul_eq_mul, ← Finset.mul_sum, ← totalMass_apply, h₀]
+      linarith [hhMax η]
+    have hbound : c * ε₀ ≤ ε := by
+      calc c * ε₀ ≤ (hMax / h₀) * ε₀ :=
+            mul_le_mul_of_nonneg_right hc_le hε₀.le
+        _ = ε := by
+            dsimp only [ε₀]
+            field_simp [hh₀_pos.ne', hhMax_pos.ne']
+    refine ⟨?_, ?_⟩
+    · rw [multiSinkhornSeq_eq_single_of_scaled hscale t, hUη, hVη,
+        achievedRowMarginal_smul, marginalL1Error_smul hc, ← singleRowL1Error_apply]
+      exact (mul_le_mul_of_nonneg_left hrow hc.le).trans hbound
+    · rw [multiSinkhornHalfSeq_eq_single_of_scaled hscale t, hUη,
+        achievedColMarginal_smul, marginalL1Error_smul hc, ← singleColL1Error_apply]
+      exact (mul_le_mul_of_nonneg_left hcol hc.le).trans hbound
 
 /-- Multi-set Sinkhorn $L_1$ convergence rate for scale-invariant marginal sets
 `U η = c_η • u₀`, `V η = c_η • v₀` (`c_η > 0`) with `totalMass (V η) ≤ hMax`: within
@@ -821,7 +957,7 @@ theorem multiSinkhorn_L1_convergence_of_scaled {m n k : ℕ} [NeZero m] [NeZero 
     {S : Matrix (Fin m) (Fin n) ℝ} {U : Fin k → Fin n → ℝ} {V : Fin k → Fin m → ℝ}
     {u₀ : Fin n → ℝ} {v₀ : Fin m → ℝ} {Z : Matrix (Fin m) (Fin n) ℝ}
     (hS : ∀ i j, 0 ≤ S i j) (hS_col : ∀ j, ∃ i, 0 < S i j)
-    (hU : ∀ η j, 0 ≤ U η j) (hV : ∀ η i, 0 < V η i)
+    (hU : ∀ η j, 0 ≤ U η j) (hV : ∀ η i, 0 ≤ V η i)
     (hZ : IsFeasiblePlan U V Z) (hsupp : ∀ i j, 0 < Z i j → 0 < S i j)
     (hscale : ∀ η, ∃ c : ℝ, 0 < c ∧ U η = c • u₀ ∧ V η = c • v₀)
     {hMax : ℝ} (hhMax_pos : 0 < hMax) (hhMax : ∀ η, totalMass (V η) ≤ hMax)
@@ -830,47 +966,10 @@ theorem multiSinkhorn_L1_convergence_of_scaled {m n k : ℕ} [NeZero m] [NeZero 
         (2 * hMax ^ 2 *
           Real.log (1 + 2 * (maxColSupport S : ℝ) / scoreRatio S) / ε ^ 2) + 1,
       multiRowL1Error S U V t ≤ ε ∧ multiColL1Error S U V t ≤ ε := by
-  obtain ⟨hu₀, hv₀, hZ₀⟩ := scaled_base_props hU hV hZ hscale
-  let h₀ : ℝ := totalMass u₀
-  have hh₀_pos : 0 < h₀ := by
-    have hbal := feasible_balanced hZ₀ 0
-    dsimp only [h₀]
-    rw [← hbal]
-    exact totalMass_pos hv₀
-  let ε₀ : ℝ := ε * h₀ / hMax
-  have hε₀ : 0 < ε₀ := div_pos (mul_pos hε hh₀_pos) hhMax_pos
-  obtain ⟨t, ht, hrow, hcol⟩ :=
-    singleSinkhorn_L1_convergence hS hS_col (fun i ↦ (hv₀ i).le) hu₀ hZ₀ hsupp hε₀
-  have hT_eq :
-      Nat.floor (2 * (totalMass u₀) ^ 2 *
-          Real.log (1 + 2 * (maxColSupport S : ℝ) / scoreRatio S) / ε₀ ^ 2) + 1 =
-        Nat.floor (2 * hMax ^ 2 *
-          Real.log (1 + 2 * (maxColSupport S : ℝ) / scoreRatio S) / ε ^ 2) + 1 := by
-    congr 2
-    dsimp only [ε₀, h₀]
-    field_simp [hh₀_pos.ne', hhMax_pos.ne', hε.ne']
-    exact mul_div_cancel_left₀ _ hh₀_pos.ne'
-  rw [hT_eq] at ht
-  obtain ⟨c, hc, hUη, hVη⟩ := hscale (cyclicIdx k t)
-  have hc_le : c ≤ hMax / h₀ := by
-    rw [le_div_iff₀ hh₀_pos]
-    have hmass_c : c * h₀ = totalMass (V (cyclicIdx k t)) := by
-      rw [feasible_balanced hZ (cyclicIdx k t), hUη, totalMass_apply]
-      simp only [Pi.smul_apply, smul_eq_mul, ← Finset.mul_sum, ← totalMass_apply, h₀]
-    linarith [hhMax (cyclicIdx k t)]
-  have hbound : c * ε₀ ≤ ε := by
-    calc c * ε₀ ≤ (hMax / h₀) * ε₀ :=
-          mul_le_mul_of_nonneg_right hc_le hε₀.le
-      _ = ε := by
-          dsimp only [ε₀]
-          field_simp [hh₀_pos.ne', hhMax_pos.ne']
-  refine ⟨t, ht, ?_, ?_⟩
-  · rw [multiRowL1Error_apply, multiSinkhornSeq_eq_single_of_scaled hscale t, hUη, hVη,
-      achievedRowMarginal_smul, marginalL1Error_smul hc, ← singleRowL1Error_apply]
-    exact (mul_le_mul_of_nonneg_left hrow hc.le).trans hbound
-  · rw [multiColL1Error_apply, multiSinkhornHalfSeq_eq_single_of_scaled hscale t, hUη,
-      achievedColMarginal_smul, marginalL1Error_smul hc, ← singleColL1Error_apply]
-    exact (mul_le_mul_of_nonneg_left hcol hc.le).trans hbound
+  obtain ⟨t, ht, hall⟩ :=
+    multiSinkhorn_L1_convergence_forall_of_scaled hS hS_col hU hV hZ hsupp hscale hhMax_pos hhMax hε
+  refine ⟨t, ht, ?_⟩
+  simpa [multiRowL1Error_apply, multiColL1Error_apply] using hall (cyclicIdx k t)
 
 private lemma log_one_add_two_mul_maxColSupport_div_scoreRatio_le {m n : ℕ} [NeZero m] [NeZero n]
     {W S : Matrix (Fin m) (Fin n) ℝ} {τ wMin wMax : ℝ}
@@ -957,6 +1056,47 @@ theorem singleSinkhorn_entropic_L1_convergence {m n : ℕ} [NeZero m] [NeZero n]
       (mul_le_mul_of_nonneg_left hlog_le (by positivity)) (sq_nonneg ε)
   exact ⟨t, lt_of_lt_of_le ht hT_le, hrow, hcol⟩
 
+/-- Simultaneous entropic-regularized multi-set Sinkhorn $L_1$ convergence rate for
+scale-invariant marginal sets `U η = c_η • u₀`, `V η = c_η • v₀` (`c_η > 0`) with
+`totalMass (V η) ≤ hMax`: within
+`T = ⌊2 * hMax^2 * (log(1 + 2 * m) + (wMax - wMin) / τ) / ε^2⌋ + 1` steps, there exists `t < T`
+at which every marginal set `η` simultaneously has row and column $L_1$ errors at most `ε`. -/
+theorem multiSinkhorn_entropic_L1_convergence_forall_of_scaled {m n k : ℕ}
+    [NeZero m] [NeZero n] [NeZero k]
+    {W S : Matrix (Fin m) (Fin n) ℝ} {U : Fin k → Fin n → ℝ} {V : Fin k → Fin m → ℝ}
+    {u₀ : Fin n → ℝ} {v₀ : Fin m → ℝ} {Z : Matrix (Fin m) (Fin n) ℝ}
+    {τ wMin wMax hMax ε : ℝ}
+    (hτ : 0 < τ) (hW : ∀ i j, wMin ≤ W i j ∧ W i j ≤ wMax)
+    (hS : S = W.map fun w ↦ Real.exp (w / τ))
+    (hU : ∀ η j, 0 ≤ U η j) (hV : ∀ η i, 0 ≤ V η i)
+    (hZ : IsFeasiblePlan U V Z)
+    (hscale : ∀ η, ∃ c : ℝ, 0 < c ∧ U η = c • u₀ ∧ V η = c • v₀)
+    (hhMax_pos : 0 < hMax) (hhMax : ∀ η, totalMass (V η) ≤ hMax)
+    (hε : 0 < ε) :
+    ∃ t < Nat.floor
+        (2 * hMax ^ 2 *
+          (Real.log (1 + 2 * (m : ℝ)) + (wMax - wMin) / τ) / ε ^ 2) + 1,
+      ∀ η : Fin k,
+        marginalL1Error (V η) (achievedRowMarginal (U η) (multiSinkhornSeq S U V t)) ≤ ε ∧
+          marginalL1Error (U η)
+            (achievedColMarginal (U η) (multiSinkhornHalfSeq S U V t)) ≤ ε := by
+  have hS_pos : ∀ i j, 0 < S i j := fun i j ↦ by
+    rw [hS, Matrix.map_apply]
+    exact Real.exp_pos _
+  have hlog_le := log_one_add_two_mul_maxColSupport_div_scoreRatio_le hτ hW hS
+  obtain ⟨t, ht, hall⟩ := multiSinkhorn_L1_convergence_forall_of_scaled
+    (fun i j ↦ (hS_pos i j).le) (fun j ↦ ⟨⟨0, NeZero.pos m⟩, hS_pos _ j⟩)
+    hU hV hZ (fun i j _ ↦ hS_pos i j) hscale hhMax_pos hhMax hε
+  have hT_le :
+      Nat.floor (2 * hMax ^ 2 *
+          Real.log (1 + 2 * (maxColSupport S : ℝ) / scoreRatio S) / ε ^ 2) + 1 ≤
+        Nat.floor (2 * hMax ^ 2 *
+          (Real.log (1 + 2 * (m : ℝ)) + (wMax - wMin) / τ) / ε ^ 2) + 1 := by
+    refine Nat.add_le_add_right (Nat.floor_mono ?_) 1
+    exact div_le_div_of_nonneg_right
+      (mul_le_mul_of_nonneg_left hlog_le (by positivity)) (sq_nonneg ε)
+  exact ⟨t, lt_of_lt_of_le ht hT_le, hall⟩
+
 /-- Entropic-regularized multi-set Sinkhorn $L_1$ convergence rate for scale-invariant marginal
 sets `U η = c_η • u₀`, `V η = c_η • v₀` (`c_η > 0`) with `totalMass (V η) ≤ hMax`: within
 `T = ⌊2 * hMax^2 * (log(1 + 2 * m) + (wMax - wMin) / τ) / ε^2⌋ + 1` steps (and hence within
@@ -968,7 +1108,7 @@ theorem multiSinkhorn_entropic_L1_convergence_of_scaled {m n k : ℕ} [NeZero m]
     {τ wMin wMax hMax ε : ℝ}
     (hτ : 0 < τ) (hW : ∀ i j, wMin ≤ W i j ∧ W i j ≤ wMax)
     (hS : S = W.map fun w ↦ Real.exp (w / τ))
-    (hU : ∀ η j, 0 ≤ U η j) (hV : ∀ η i, 0 < V η i)
+    (hU : ∀ η j, 0 ≤ U η j) (hV : ∀ η i, 0 ≤ V η i)
     (hZ : IsFeasiblePlan U V Z)
     (hscale : ∀ η, ∃ c : ℝ, 0 < c ∧ U η = c • u₀ ∧ V η = c • v₀)
     (hhMax_pos : 0 < hMax) (hhMax : ∀ η, totalMass (V η) ≤ hMax)
@@ -977,21 +1117,347 @@ theorem multiSinkhorn_entropic_L1_convergence_of_scaled {m n k : ℕ} [NeZero m]
         (2 * hMax ^ 2 *
           (Real.log (1 + 2 * (m : ℝ)) + (wMax - wMin) / τ) / ε ^ 2) + 1,
       multiRowL1Error S U V t ≤ ε ∧ multiColL1Error S U V t ≤ ε := by
+  obtain ⟨t, ht, hall⟩ :=
+    multiSinkhorn_entropic_L1_convergence_forall_of_scaled
+      hτ hW hS hU hV hZ hscale hhMax_pos hhMax hε
+  refine ⟨t, ht, ?_⟩
+  simpa [multiRowL1Error_apply, multiColL1Error_apply] using hall (cyclicIdx k t)
+
+/-! ### Binary-Weight Multi-Set Sinkhorn Convergence Rates -/
+
+section BinaryWeightMultiSet
+
+private lemma multiSinkhorn_vHat_mass_of_feasible {m n k : ℕ} [NeZero k]
+    {S : Matrix (Fin m) (Fin n) ℝ} {U : Fin k → Fin n → ℝ}
+    {V : Fin k → Fin m → ℝ} {Z : Matrix (Fin m) (Fin n) ℝ}
+    (hS : ∀ i j, 0 ≤ S i j) (hS_col : ∀ j, ∃ i, 0 < S i j)
+    (hU : ∀ η j, 0 ≤ U η j) (hV : ∀ η i, 0 ≤ V η i)
+    (hZ : IsFeasiblePlan U V Z) (hsupp : ∀ i j, 0 < Z i j → 0 < S i j)
+    (t : ℕ) (η : Fin k) :
+    totalMass (achievedRowMarginal (U η) (multiSinkhornSeq S U V t)) = totalMass (V η) := by
+  have hcol := sum_col_multiSinkhornSeq_of_feasible hS hS_col hU hV hZ hsupp t
+  rw [feasible_balanced hZ η, totalMass_apply, totalMass_apply]
+  simp_rw [achievedRowMarginal_apply]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  rw [← Finset.sum_mul, hcol j, one_mul]
+
+private lemma multiSinkhorn_uHat_mass_of_feasible {m n k : ℕ} [NeZero k]
+    {S : Matrix (Fin m) (Fin n) ℝ} {U : Fin k → Fin n → ℝ}
+    {V : Fin k → Fin m → ℝ} {Z : Matrix (Fin m) (Fin n) ℝ}
+    (hS : ∀ i j, 0 ≤ S i j) (hS_col : ∀ j, ∃ i, 0 < S i j)
+    (hU : ∀ η j, 0 ≤ U η j) (hV : ∀ η i, 0 ≤ V η i)
+    (hZ : IsFeasiblePlan U V Z) (hsupp : ∀ i j, 0 < Z i j → 0 < S i j)
+    (t : ℕ) :
+    totalMass (achievedColMarginal (U (cyclicIdx k t)) (multiSinkhornHalfSeq S U V t)) =
+      totalMass (U (cyclicIdx k t)) := by
+  let η : Fin k := cyclicIdx k t
+  let Γ : Matrix (Fin m) (Fin n) ℝ := multiSinkhornSeq S U V t
+  let Γ' : Matrix (Fin m) (Fin n) ℝ := multiSinkhornHalfSeq S U V t
+  have hΓ_nn := multiSinkhornSeq_nonneg hS hU hV t
+  rw [← feasible_balanced hZ η, totalMass_apply, totalMass_apply]
+  simp_rw [achievedColMarginal_apply]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  have hden_nn : 0 ≤ ∑ j, Γ i j * U η j :=
+    Finset.sum_nonneg fun j _ ↦ mul_nonneg (hΓ_nn i j) (hU η j)
+  rcases hden_nn.eq_or_lt with h0 | hpos
+  · have hΓu_zero : ∀ j, Γ i j * U η j = 0 := fun j ↦
+      (Finset.sum_eq_zero_iff_of_nonneg fun j' _ ↦
+        mul_nonneg (hΓ_nn i j') (hU η j')).mp h0.symm j (Finset.mem_univ j)
+    have hZu_zero : ∀ j, Z i j * U η j = 0 := fun j ↦ by
+      rcases (feasible_nonneg hZ i j).eq_or_lt with hZ0 | hZpos
+      · simp [← hZ0]
+      · have hΓpos := multiSinkhornSeq_pos_of_supp hS hS_col hU hV hZ hsupp t hZpos
+        simp [(mul_eq_zero.mp (hΓu_zero j)).resolve_left hΓpos.ne']
+    have hV_zero : V η i = 0 := by
+      rw [← feasible_rowMarginal hZ η i]
+      exact Finset.sum_eq_zero fun j _ ↦ hZu_zero j
+    have hΓ'u_zero : ∑ j, Γ' i j * U η j = 0 := by
+      refine Finset.sum_eq_zero fun j _ ↦ ?_
+      by_cases huj : U η j = 0
+      · simp [huj]
+      · have hΓ0 : Γ i j = 0 := (mul_eq_zero.mp (hΓu_zero j)).resolve_right huj
+        rw [show Γ' = singleRowStep (V η) (U η) Γ from multiSinkhornHalfSeq_eq S U V t,
+          singleRowStep_apply_of_ne_zero _ _ _ _ huj, hΓ0]
+        simp
+    rw [hΓ'u_zero, hV_zero]
+  · have hden_ne : achievedRowMarginal (U η) Γ i ≠ 0 := by
+      rw [achievedRowMarginal_apply]; exact hpos.ne'
+    simpa [Γ', η, Γ, achievedRowMarginal_apply, multiSinkhornHalfSeq_eq] using
+      achievedRowMarginal_singleRowStep (v := V η) (u := U η) (Γ := Γ) hden_ne
+
+private lemma multiSinkhorn_vHat_pos_of_pos {m n k : ℕ} [NeZero k]
+    {S : Matrix (Fin m) (Fin n) ℝ} {U : Fin k → Fin n → ℝ}
+    {V : Fin k → Fin m → ℝ} {Z : Matrix (Fin m) (Fin n) ℝ}
+    (hS : ∀ i j, 0 ≤ S i j) (hS_col : ∀ j, ∃ i, 0 < S i j)
+    (hU : ∀ η j, 0 ≤ U η j) (hV : ∀ η i, 0 ≤ V η i)
+    (hZ : IsFeasiblePlan U V Z) (hsupp : ∀ i j, 0 < Z i j → 0 < S i j)
+    (t : ℕ) (η : Fin k) {i : Fin m} (hvi : 0 < V η i) :
+    0 < achievedRowMarginal (U η) (multiSinkhornSeq S U V t) i := by
+  have hex : ∃ j, 0 < Z i j ∧ 0 < U η j := by
+    by_contra h
+    push Not at h
+    have hsum0 : ∑ j, Z i j * U η j = 0 := Finset.sum_eq_zero fun j _ ↦ by
+      rcases (feasible_nonneg hZ i j).eq_or_lt with h0 | hpos
+      · simp [← h0]
+      · simp [le_antisymm (h j hpos) (hU η j)]
+    linarith [feasible_rowMarginal hZ η i]
+  obtain ⟨j, hZij, huj⟩ := hex
+  have hΓ_nn := multiSinkhornSeq_nonneg hS hU hV t
+  have hΓ_pos := multiSinkhornSeq_pos_of_supp hS hS_col hU hV hZ hsupp t hZij
+  rw [achievedRowMarginal_apply]
+  exact lt_of_lt_of_le (mul_pos hΓ_pos huj)
+    (Finset.single_le_sum (fun j' _ ↦ mul_nonneg (hΓ_nn i j') (hU η j')) (Finset.mem_univ j))
+
+private lemma multiSinkhorn_uHat_pos_of_pos {m n k : ℕ} [NeZero k]
+    {S : Matrix (Fin m) (Fin n) ℝ} {U : Fin k → Fin n → ℝ}
+    {V : Fin k → Fin m → ℝ} {Z : Matrix (Fin m) (Fin n) ℝ}
+    (hS : ∀ i j, 0 ≤ S i j) (hS_col : ∀ j, ∃ i, 0 < S i j)
+    (hU : ∀ η j, 0 ≤ U η j) (hV : ∀ η i, 0 ≤ V η i)
+    (hZ : IsFeasiblePlan U V Z) (hsupp : ∀ i j, 0 < Z i j → 0 < S i j)
+    (t : ℕ) {j : Fin n} (huj : 0 < U (cyclicIdx k t) j) :
+    0 < achievedColMarginal (U (cyclicIdx k t)) (multiSinkhornHalfSeq S U V t) j := by
+  have hex : ∃ i₀, 0 < Z i₀ j := by
+    by_contra h
+    push Not at h
+    have hsum0 : ∑ i, Z i j = 0 :=
+      Finset.sum_eq_zero fun i _ ↦ le_antisymm (h i) (feasible_nonneg hZ i j)
+    linarith [feasible_colSum hZ j]
+  obtain ⟨i₀, hZ0⟩ := hex
+  have hΓ'_nn := multiSinkhornHalfSeq_nonneg hS hU hV t
+  have hΓ'0 := multiSinkhornHalfSeq_pos_of_supp hS hS_col hU hV hZ hsupp t hZ0
+  rw [achievedColMarginal_apply]
+  exact lt_of_lt_of_le (mul_pos hΓ'0 huj)
+    (Finset.single_le_sum (fun i _ ↦ mul_nonneg (hΓ'_nn i j) (hU _ j)) (Finset.mem_univ i₀))
+
+private lemma multiSinkhorn_active_kl_nonneg {m n k : ℕ} [NeZero k]
+    {S : Matrix (Fin m) (Fin n) ℝ} {U : Fin k → Fin n → ℝ}
+    {V : Fin k → Fin m → ℝ} {Z : Matrix (Fin m) (Fin n) ℝ}
+    (hS : ∀ i j, 0 ≤ S i j) (hS_col : ∀ j, ∃ i, 0 < S i j)
+    (hU : ∀ η j, 0 ≤ U η j) (hV : ∀ η i, 0 ≤ V η i)
+    (hZ : IsFeasiblePlan U V Z) (hsupp : ∀ i j, 0 < Z i j → 0 < S i j) (t : ℕ) :
+    0 ≤ vecKLDiv (normProb (V (cyclicIdx k t)))
+        (normProb (achievedRowMarginal (U (cyclicIdx k t)) (multiSinkhornSeq S U V t))) ∧
+      0 ≤ vecKLDiv (normProb (U (cyclicIdx k t)))
+        (normProb (achievedColMarginal (U (cyclicIdx k t)) (multiSinkhornHalfSeq S U V t))) := by
+  let η : Fin k := cyclicIdx k t
+  rcases (totalMass_nonneg (hV η)).eq_or_lt with hV0_eq | hV_pos
+  · have hV0 : totalMass (V η) = 0 := hV0_eq.symm
+    have hU0 : totalMass (U η) = 0 := (feasible_balanced hZ η).symm.trans hV0
+    have hV_eq : V η = 0 := funext fun i ↦
+      (Finset.sum_eq_zero_iff_of_nonneg fun i' _ ↦ hV η i').mp
+        (by rwa [← totalMass_apply]) i (Finset.mem_univ i)
+    have hU_eq : U η = 0 := funext fun j ↦
+      (Finset.sum_eq_zero_iff_of_nonneg fun j' _ ↦ hU η j').mp
+        (by rwa [← totalMass_apply]) j (Finset.mem_univ j)
+    exact ⟨by simp [η, hV_eq, vecKLDiv_apply], by simp [η, hU_eq, vecKLDiv_apply]⟩
+  · have hU_pos : 0 < totalMass (U η) := by rwa [← feasible_balanced hZ η]
+    have hvHat_mass := multiSinkhorn_vHat_mass_of_feasible hS hS_col hU hV hZ hsupp t η
+    have huHat_mass := multiSinkhorn_uHat_mass_of_feasible hS hS_col hU hV hZ hsupp t
+    have hΓ_nn := multiSinkhornSeq_nonneg hS hU hV t
+    have hΓ'_nn := multiSinkhornHalfSeq_nonneg hS hU hV t
+    refine ⟨?_, ?_⟩
+    · refine vecKLDiv_nonneg_of_supp (normProb_nonneg (hV η))
+        (normProb_nonneg (achievedRowMarginal_nonneg hΓ_nn (hU η))) (fun i hi ↦ ?_)
+        ((totalMass_normProb_eq_one hV_pos.ne').trans
+          (totalMass_normProb_eq_one (hvHat_mass ▸ hV_pos).ne').symm)
+      rw [normProb_apply] at hi ⊢
+      have hvi : 0 < V η i := (div_pos_iff_of_pos_right hV_pos).mp hi
+      rw [hvHat_mass]
+      exact div_pos (multiSinkhorn_vHat_pos_of_pos hS hS_col hU hV hZ hsupp t η hvi) hV_pos
+    · refine vecKLDiv_nonneg_of_supp (normProb_nonneg (hU η))
+        (normProb_nonneg (achievedColMarginal_nonneg hΓ'_nn (hU η))) (fun j hj ↦ ?_)
+        ((totalMass_normProb_eq_one hU_pos.ne').trans
+          (totalMass_normProb_eq_one (huHat_mass ▸ hU_pos).ne').symm)
+      rw [normProb_apply] at hj ⊢
+      have huj : 0 < U η j := (div_pos_iff_of_pos_right hU_pos).mp hj
+      rw [huHat_mass]
+      exact div_pos (multiSinkhorn_uHat_pos_of_pos hS hS_col hU hV hZ hsupp t huj) hU_pos
+
+/-- Multi-set Sinkhorn KL convergence rate for binary column weights `U η j ∈ {0, c}` (`0 < c`)
+without scale-invariance: within `T = ⌊n * log(1 + 2 * Δ / α) / δ⌋ + 1` steps, there exists
+`t < T` with both active normalized KL divergences at most `δ`. -/
+theorem multiSinkhorn_kl_convergence_of_binary {m n k : ℕ} [NeZero m] [NeZero n] [NeZero k]
+    {S : Matrix (Fin m) (Fin n) ℝ} {U : Fin k → Fin n → ℝ} {V : Fin k → Fin m → ℝ}
+    {Z : Matrix (Fin m) (Fin n) ℝ} {c : ℝ}
+    (hS : ∀ i j, 0 ≤ S i j) (hS_col : ∀ j, ∃ i, 0 < S i j)
+    (hU : ∀ η j, 0 ≤ U η j) (hV : ∀ η i, 0 ≤ V η i)
+    (hZ : IsFeasiblePlan U V Z) (hsupp : ∀ i j, 0 < Z i j → 0 < S i j)
+    (hc : 0 < c) (hbin : ∀ η j, U η j = 0 ∨ U η j = c)
+    {δ : ℝ} (hδ : 0 < δ) :
+    ∃ t < Nat.floor
+        ((n : ℝ) * Real.log (1 + 2 * (maxColSupport S : ℝ) / scoreRatio S) / δ) + 1,
+      vecKLDiv (normProb (V (cyclicIdx k t)))
+          (normProb (achievedRowMarginal (U (cyclicIdx k t)) (multiSinkhornSeq S U V t))) ≤ δ ∧
+        vecKLDiv (normProb (U (cyclicIdx k t)))
+          (normProb (achievedColMarginal (U (cyclicIdx k t))
+            (multiSinkhornHalfSeq S U V t))) ≤ δ := by
+  let B : ℝ := (n : ℝ) * Real.log (1 + 2 * (maxColSupport S : ℝ) / scoreRatio S)
+  let T : ℕ := Nat.floor (B / δ) + 1
+  have htele := unweightedKLDiv_telescoping_le_of_binary hS hS_col hU hV hZ hsupp hc hbin T
+  have hinit := unweightedKLDiv_initPlan_le hS hS_col hZ hsupp
+  have hnonneg_T := unweightedKLDiv_multiSinkhornSeq_nonneg hS hS_col hU hV hZ hsupp T
+  have hsum_le :
+      ∑ t ∈ Finset.range T,
+        (vecKLDiv (normProb (V (cyclicIdx k t)))
+            (normProb (achievedRowMarginal (U (cyclicIdx k t)) (multiSinkhornSeq S U V t))) +
+          vecKLDiv (normProb (U (cyclicIdx k t)))
+            (normProb (achievedColMarginal (U (cyclicIdx k t))
+              (multiSinkhornHalfSeq S U V t)))) ≤ B := by
+    linarith
+  have hB_lt : B < (T : ℝ) * δ :=
+    (div_lt_iff₀ hδ).mp (by exact_mod_cast Nat.lt_floor_add_one (B / δ))
+  by_contra hcontra
+  push Not at hcontra
+  have hterm_ge : ∀ t ∈ Finset.range T,
+      δ ≤ vecKLDiv (normProb (V (cyclicIdx k t)))
+          (normProb (achievedRowMarginal (U (cyclicIdx k t)) (multiSinkhornSeq S U V t))) +
+        vecKLDiv (normProb (U (cyclicIdx k t)))
+          (normProb (achievedColMarginal (U (cyclicIdx k t))
+            (multiSinkhornHalfSeq S U V t))) := by
+    intro t ht
+    have ht_lt : t < T := Finset.mem_range.mp ht
+    obtain ⟨hrow_kl, hcol_kl⟩ := multiSinkhorn_active_kl_nonneg hS hS_col hU hV hZ hsupp t
+    by_cases hrow_le :
+        vecKLDiv (normProb (V (cyclicIdx k t)))
+          (normProb (achievedRowMarginal (U (cyclicIdx k t)) (multiSinkhornSeq S U V t))) ≤ δ
+    · have hcol_gt := hcontra t ht_lt hrow_le
+      linarith
+    · push Not at hrow_le
+      linarith
+  have hsum_ge : (T : ℝ) * δ ≤
+      ∑ t ∈ Finset.range T,
+        (vecKLDiv (normProb (V (cyclicIdx k t)))
+            (normProb (achievedRowMarginal (U (cyclicIdx k t)) (multiSinkhornSeq S U V t))) +
+          vecKLDiv (normProb (U (cyclicIdx k t)))
+            (normProb (achievedColMarginal (U (cyclicIdx k t))
+              (multiSinkhornHalfSeq S U V t)))) := by
+    calc (T : ℝ) * δ = ∑ _t ∈ Finset.range T, δ := by simp
+      _ ≤ _ := Finset.sum_le_sum hterm_ge
+  linarith
+
+/-- Multi-set Sinkhorn $L_1$ convergence rate for binary column weights `U η j ∈ {0, c}` (`0 < c`)
+with `totalMass (V η) ≤ hMax`: within
+`T = ⌊2 * hMax^2 * n * log(1 + 2 * Δ / α) / ε^2⌋ + 1` steps, there exists `t < T` with both
+`multiRowL1Error S U V t ≤ ε` and `multiColL1Error S U V t ≤ ε`. -/
+theorem multiSinkhorn_L1_convergence_of_binary {m n k : ℕ} [NeZero m] [NeZero n] [NeZero k]
+    {S : Matrix (Fin m) (Fin n) ℝ} {U : Fin k → Fin n → ℝ} {V : Fin k → Fin m → ℝ}
+    {Z : Matrix (Fin m) (Fin n) ℝ} {c hMax ε : ℝ}
+    (hS : ∀ i j, 0 ≤ S i j) (hS_col : ∀ j, ∃ i, 0 < S i j)
+    (hU : ∀ η j, 0 ≤ U η j) (hV : ∀ η i, 0 ≤ V η i)
+    (hZ : IsFeasiblePlan U V Z) (hsupp : ∀ i j, 0 < Z i j → 0 < S i j)
+    (hc : 0 < c) (hbin : ∀ η j, U η j = 0 ∨ U η j = c)
+    (hhMax_pos : 0 < hMax) (hhMax : ∀ η, totalMass (V η) ≤ hMax)
+    (hε : 0 < ε) :
+    ∃ t < Nat.floor
+        (2 * hMax ^ 2 * (n : ℝ) *
+          Real.log (1 + 2 * (maxColSupport S : ℝ) / scoreRatio S) / ε ^ 2) + 1,
+      multiRowL1Error S U V t ≤ ε ∧ multiColL1Error S U V t ≤ ε := by
+  let δ : ℝ := ε ^ 2 / (2 * hMax ^ 2)
+  have hδ : 0 < δ := div_pos (sq_pos_of_pos hε) (by positivity)
+  obtain ⟨t, ht, hrow_kl, hcol_kl⟩ :=
+    multiSinkhorn_kl_convergence_of_binary hS hS_col hU hV hZ hsupp hc hbin hδ
+  have hT_eq :
+      Nat.floor ((n : ℝ) * Real.log (1 + 2 * (maxColSupport S : ℝ) / scoreRatio S) / δ) + 1 =
+        Nat.floor (2 * hMax ^ 2 * (n : ℝ) *
+          Real.log (1 + 2 * (maxColSupport S : ℝ) / scoreRatio S) / ε ^ 2) + 1 := by
+    congr 2
+    dsimp only [δ]
+    field_simp [hhMax_pos.ne', hε.ne']
+  rw [hT_eq] at ht
+  let η : Fin k := cyclicIdx k t
+  rcases (totalMass_nonneg (hV η)).eq_or_lt with hV0_eq | hV_pos
+  · have hV0 : totalMass (V η) = 0 := hV0_eq.symm
+    have hU0 : totalMass (U η) = 0 := (feasible_balanced hZ η).symm.trans hV0
+    have hV_eq : V η = 0 := funext fun i ↦
+      (Finset.sum_eq_zero_iff_of_nonneg fun i' _ ↦ hV η i').mp
+        (by rwa [← totalMass_apply]) i (Finset.mem_univ i)
+    have hU_eq : U η = 0 := funext fun j ↦
+      (Finset.sum_eq_zero_iff_of_nonneg fun j' _ ↦ hU η j').mp
+        (by rwa [← totalMass_apply]) j (Finset.mem_univ j)
+    have hvHat0 : achievedRowMarginal (U η) (multiSinkhornSeq S U V t) = 0 := by
+      ext i
+      simp [achievedRowMarginal_apply, hU_eq]
+    have huHat0 : achievedColMarginal (U η) (multiSinkhornHalfSeq S U V t) = 0 := by
+      ext j
+      simp [achievedColMarginal_apply, hU_eq]
+    refine ⟨t, ht, ?_, ?_⟩
+    · rw [multiRowL1Error_apply]
+      change marginalL1Error (V η) (achievedRowMarginal (U η) (multiSinkhornSeq S U V t)) ≤ ε
+      rw [hvHat0, hV_eq, marginalL1Error_self]
+      exact hε.le
+    · rw [multiColL1Error_apply]
+      change marginalL1Error (U η) (achievedColMarginal (U η) (multiSinkhornHalfSeq S U V t)) ≤ ε
+      rw [huHat0, hU_eq, marginalL1Error_self]
+      exact hε.le
+  · let h : ℝ := totalMass (V η)
+    have hh_pos : 0 < h := hV_pos
+    have hU_mass : totalMass (U η) = h := (feasible_balanced hZ η).symm
+    have hU_pos : 0 < totalMass (U η) := by rwa [hU_mass]
+    have hδ_le : δ ≤ ε ^ 2 / (2 * h ^ 2) := by
+      refine div_le_div_of_nonneg_left (sq_nonneg ε) (by positivity) ?_
+      nlinarith [hhMax η, hh_pos]
+    have hvHat_mass := multiSinkhorn_vHat_mass_of_feasible hS hS_col hU hV hZ hsupp t η
+    have huHat_mass := multiSinkhorn_uHat_mass_of_feasible hS hS_col hU hV hZ hsupp t
+    have hΓ_nn := multiSinkhornSeq_nonneg hS hU hV t
+    have hΓ'_nn := multiSinkhornHalfSeq_nonneg hS hU hV t
+    refine ⟨t, ht, ?_, ?_⟩
+    · rw [multiRowL1Error_apply]
+      exact L1_le_of_normProb_kl_le hh_pos hε (hV η) rfl
+        (achievedRowMarginal_nonneg hΓ_nn (hU η)) hvHat_mass
+        (fun i hi ↦ by
+          rw [normProb_apply] at hi ⊢
+          have hvi : 0 < V η i := (div_pos_iff_of_pos_right hh_pos).mp hi
+          rw [hvHat_mass]
+          exact div_pos (multiSinkhorn_vHat_pos_of_pos hS hS_col hU hV hZ hsupp t η hvi) hh_pos)
+        (hrow_kl.trans hδ_le)
+    · rw [multiColL1Error_apply]
+      exact L1_le_of_normProb_kl_le hh_pos hε (hU η) hU_mass
+        (achievedColMarginal_nonneg hΓ'_nn (hU η)) (huHat_mass.trans hU_mass)
+        (fun j hj ↦ by
+          rw [normProb_apply] at hj ⊢
+          have huj : 0 < U η j := (div_pos_iff_of_pos_right hU_pos).mp hj
+          rw [huHat_mass, hU_mass]
+          exact div_pos (multiSinkhorn_uHat_pos_of_pos hS hS_col hU hV hZ hsupp t huj) hh_pos)
+        (hcol_kl.trans hδ_le)
+
+/-- Entropic-regularized multi-set Sinkhorn $L_1$ convergence rate for binary column weights
+`U η j ∈ {0, c}` (`0 < c`) with `totalMass (V η) ≤ hMax`: within
+`T = ⌊2 * hMax^2 * n * (log(1 + 2 * m) + (wMax - wMin) / τ) / ε^2⌋ + 1` steps, there exists
+`t < T` with both `multiRowL1Error S U V t ≤ ε` and `multiColL1Error S U V t ≤ ε`. -/
+theorem multiSinkhorn_entropic_L1_convergence_of_binary {m n k : ℕ}
+    [NeZero m] [NeZero n] [NeZero k]
+    {W S : Matrix (Fin m) (Fin n) ℝ} {U : Fin k → Fin n → ℝ} {V : Fin k → Fin m → ℝ}
+    {Z : Matrix (Fin m) (Fin n) ℝ} {τ wMin wMax c hMax ε : ℝ}
+    (hτ : 0 < τ) (hW : ∀ i j, wMin ≤ W i j ∧ W i j ≤ wMax)
+    (hS : S = W.map fun w ↦ Real.exp (w / τ))
+    (hU : ∀ η j, 0 ≤ U η j) (hV : ∀ η i, 0 ≤ V η i)
+    (hZ : IsFeasiblePlan U V Z)
+    (hc : 0 < c) (hbin : ∀ η j, U η j = 0 ∨ U η j = c)
+    (hhMax_pos : 0 < hMax) (hhMax : ∀ η, totalMass (V η) ≤ hMax)
+    (hε : 0 < ε) :
+    ∃ t < Nat.floor
+        (2 * hMax ^ 2 * (n : ℝ) *
+          (Real.log (1 + 2 * (m : ℝ)) + (wMax - wMin) / τ) / ε ^ 2) + 1,
+      multiRowL1Error S U V t ≤ ε ∧ multiColL1Error S U V t ≤ ε := by
   have hS_pos : ∀ i j, 0 < S i j := fun i j ↦ by
     rw [hS, Matrix.map_apply]
     exact Real.exp_pos _
   have hlog_le := log_one_add_two_mul_maxColSupport_div_scoreRatio_le hτ hW hS
-  obtain ⟨t, ht, hrow, hcol⟩ := multiSinkhorn_L1_convergence_of_scaled
+  obtain ⟨t, ht, hrow, hcol⟩ := multiSinkhorn_L1_convergence_of_binary
     (fun i j ↦ (hS_pos i j).le) (fun j ↦ ⟨⟨0, NeZero.pos m⟩, hS_pos _ j⟩)
-    hU hV hZ (fun i j _ ↦ hS_pos i j) hscale hhMax_pos hhMax hε
+    hU hV hZ (fun i j _ ↦ hS_pos i j) hc hbin hhMax_pos hhMax hε
   have hT_le :
-      Nat.floor (2 * hMax ^ 2 *
+      Nat.floor (2 * hMax ^ 2 * (n : ℝ) *
           Real.log (1 + 2 * (maxColSupport S : ℝ) / scoreRatio S) / ε ^ 2) + 1 ≤
-        Nat.floor (2 * hMax ^ 2 *
+        Nat.floor (2 * hMax ^ 2 * (n : ℝ) *
           (Real.log (1 + 2 * (m : ℝ)) + (wMax - wMin) / τ) / ε ^ 2) + 1 := by
     refine Nat.add_le_add_right (Nat.floor_mono ?_) 1
     exact div_le_div_of_nonneg_right
       (mul_le_mul_of_nonneg_left hlog_le (by positivity)) (sq_nonneg ε)
   exact ⟨t, lt_of_lt_of_le ht hT_le, hrow, hcol⟩
+
+end BinaryWeightMultiSet
 
 end Papers.arxiv_2407_13917

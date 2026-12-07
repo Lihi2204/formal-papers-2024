@@ -57,7 +57,7 @@ $f \in L^p(\mathrm{AddCircle}\ T)$:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2408.02453v1`):
+* `main.tex` (`arXiv:2408.02453v3`):
   * Section 3, Proof of the First Part of Theorem 1.1 (lines 258–262):
     `integrable_rieszMinorantSmall_proj`, `integral_rieszMinorantSmall_proj_nonneg`.
   * Section 3, Proof of the Second Part of Theorem 1.1 (lines 277–279):

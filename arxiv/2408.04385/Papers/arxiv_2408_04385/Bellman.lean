@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Simon Dima, Simon Fischer, Jobst Heitzig,
    Joss Oliver, "Non-maximizing policies that fulfill multi-criterion aspirations in
-   expectation", arXiv:2408.04385 (v1), https://arxiv.org/abs/2408.04385, DOI:
+   expectation", arXiv:2408.04385 (v2), https://arxiv.org/abs/2408.04385, DOI:
    https://doi.org/10.1007/978-3-031-73903-3_8. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ backwards-induction uniqueness, set-valued discrete expectations $\mathbb{E}_{x 
 aspiration fulfillment, and reference simplices $\mathcal{V}^{\mathcal{R}}(s)$ and
 $\mathcal{Q}^{\mathcal{R}}(s, a)$, formalizing Section 2 (lines 161–194) and the set-expectation
 and reference-simplex foundations of Section 3 (lines 197–200, 218–219, 285–300) of Dima,
-Fischer, Heitzig, and Oliver (`arXiv:2408.04385v1`) under standard Lean axioms.
+Fischer, Heitzig, and Oliver (`arXiv:2408.04385v2`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ Fischer, Heitzig, and Oliver (`arXiv:2408.04385v1`) under standard Lean axioms.
 
 ## Source correspondence
 
-`MAIN.tex` (`arXiv:2408.04385v1`):
+`MAIN.tex` (`arXiv:2408.04385v2`):
 - Total $\tau(h)$ (Section 2, `MAIN.tex:161–165`, Eq. 1): `TrajectoryFrom`,
   `TrajectoryFrom.total`, `trajPMF`.
 - Value functions & Bellman equations (Section 2, `MAIN.tex:166–185`, Eqs. 2–3): `stateVal`,

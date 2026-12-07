@@ -1,12 +1,14 @@
 # Best Constants in Reverse Riesz-Type Inequalities for Analytic and Co-Analytic Projections (`arXiv:2408.02453`)
 
-Lean 4 formalization of `arXiv:2408.02453v1` inside `namespace Papers.arxiv_2408_02453`, proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2408.02453v3` inside `namespace Papers.arxiv_2408_02453`, proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-Source: Petar Melentijević, *"Best constants in reverse Riesz-type inequalities for analytic and co-analytic projections"*, `arXiv:2408.02453v1` (`main.tex`), *Journal of Mathematical Analysis and Applications* (2025), DOI: `10.1016/j.jmaa.2025.129336`.
+Source: Petar Melentijević, *"Best constants in reverse Riesz-type inequalities for analytic and co-analytic projections"*, `arXiv:2408.02453v3` (`main.tex`), *Journal of Mathematical Analysis and Applications* (2025), DOI: `10.1016/j.jmaa.2025.129336`.
 
-All main results of the paper (Theorem 1.1, Parts 1–3, and the sharpness of all constants) hold as stated. During formalization we recorded two typographical discrepancies in intermediate formulas of `arXiv:2408.02453v1`, verified each with a compiling counterexample on genuine carriers under the paper's standing assumptions, and formalized the intended mathematical statements.
+All main results of the paper (Theorem 1.1, Parts 1–3, and the sharpness of all constants) hold as stated. During formalization we recorded two typographical discrepancies in intermediate formulas of `arXiv:2408.02453v3`, verified each with a compiling counterexample on genuine carriers under the paper's standing assumptions, and formalized the intended mathematical statements.
 
 ---
 
@@ -35,14 +37,14 @@ All main results of the paper (Theorem 1.1, Parts 1–3, and the sharpness of al
 - **Title**: *Best constants in reverse Riesz-type inequalities for analytic and co-analytic projections*
 - **Author(s)**: Petar Melentijević
 - **Copyright**: Copyright © 2025 Petar Melentijević (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2408.02453 (`arXiv:2408.02453`, formalized version `arXiv:2408.02453v1`); DOI: https://doi.org/10.1016/j.jmaa.2025.129336; *Journal of Mathematical Analysis and Applications* (2025)
+- **Source**: https://arxiv.org/abs/2408.02453 (`arXiv:2408.02453`, formalized version `arXiv:2408.02453v3`); DOI: https://doi.org/10.1016/j.jmaa.2025.129336; *Journal of Mathematical Analysis and Applications* (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-Every compiled definition, intermediate lemma, test-function lower bound, plurisubharmonic minorant argument, and main theorem of `arXiv:2408.02453v1` is formalized on Mathlib's periodic circle `AddCircle T` (`[Fact (0 < T)]`, normalized Haar probability measure `haarAddCircle`) and complex Lebesgue spaces `Lp ℂ (ENNReal.ofReal p) haarAddCircle`:
+Every compiled definition, intermediate lemma, test-function lower bound, plurisubharmonic minorant argument, and main theorem of `arXiv:2408.02453v3` is formalized on Mathlib's periodic circle `AddCircle T` (`[Fact (0 < T)]`, normalized Haar probability measure `haarAddCircle`) and complex Lebesgue spaces `Lp ℂ (ENNReal.ofReal p) haarAddCircle`:
 
 - **Main results (`Theorem 1.1` and exact optimal constants `B_{p,s}`)**:
   1. For $1 < p \le 2$ and $s \ge p$:
@@ -54,7 +56,7 @@ Every compiled definition, intermediate lemma, test-function lower bound, pluris
   3. For $0 < s \le 1$ and $1 < p < \infty$:
      $$\|f\|_{L^p} \le \left\|\bigl(|P_+ f|^s + |P_- f|^s\bigr)^{1/s}\right\|_{L^p}, \qquad B_{p,s} = 1$$
      (`norm_le_rieszProjPairNorm_of_mem_Ioc`, `bestReverseRieszConst_eq_one`).
-- **Source discrepancies**: Two typographical discrepancies in intermediate formulas of `arXiv:2408.02453v1` ($2\pi - t$ vs. $2\pi - |t|$ in Lemma 3.2, and $\cos^{-2}\frac{\pi}{2p}$ vs. $\sin^{-2}\frac{\pi}{2p}$ in Section 2 Cases 1 and 3) are documented in `## Formalization Notes` together with compiling counterexamples (`not_forall_lemma32_literal`, `not_forall_section2_case3_literal`) and adjusted formulations.
+- **Source discrepancies**: Two typographical discrepancies in intermediate formulas of `arXiv:2408.02453v3` ($2\pi - t$ vs. $2\pi - |t|$ in Lemma 3.2, and $\cos^{-2}\frac{\pi}{2p}$ vs. $\sin^{-2}\frac{\pi}{2p}$ in Section 2 Cases 1 and 3) are documented in `## Formalization Notes` together with compiling counterexamples (`not_forall_lemma32_literal`, `not_forall_section2_case3_literal`) and adjusted formulations.
 
 ## Module Map
 

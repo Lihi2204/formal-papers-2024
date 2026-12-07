@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ronald Katende, "Decentralized Neural
-   Networks for Robust and Scalable Eigenvalue Computation", arXiv:2409.06746 (v1),
+   Networks for Robust and Scalable Eigenvalue Computation", arXiv:2409.06746 (v2),
    https://arxiv.org/abs/2409.06746. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,13 +15,13 @@ public import PaperLib.NumericalAnalysis.NeuralNetwork.Backpropagation
 import Mathlib.Analysis.Calculus.FDeriv.Prod
 
 /-!
-# Neural Network Submatrix Loss and Gradient Descent Training (`arXiv:2409.06746v1`, §§2.2.1, 3.1)
+# Neural Network Submatrix Loss and Gradient Descent Training (`arXiv:2409.06746v2`, §§2.2.1, 3.1)
 
 This module formalizes the neural network training loss, exact Fréchet derivative gradient,
 gradient-descent parameter update, and parameterized `NeuralNetwork.ANN` instantiation on
 partitioned principal submatrices from Sections 2.2.1 and 3.1 of Ronald Katende,
 *"Decentralized Neural Networks for Robust and Scalable Eigenvalue Computation"*
-(`arXiv:2409.06746v1`).
+(`arXiv:2409.06746v2`).
 
 All neural network architectures and losses reuse canonical `PaperLib` carriers:
 - `NeuralNetwork.AffineLayer`, `NeuralNetwork.ANNChain`, `NeuralNetwork.ANN`, `ANN.realize`,
@@ -57,7 +57,7 @@ All neural network architectures and losses reuse canonical `PaperLib` carriers:
 ## Source correspondence
 
 Corresponds to `Distributed_NN_Eigen_Paper.tex`
-(`arXiv:2409.06746v1`):
+(`arXiv:2409.06746v2`):
 - §2.2.1 & §3.1 (`lines 84–103, 136–144`): `submatrixEigenLoss`, `lossGradient`,
   `gradDescentStep`, `gradDescentIterate`, `twoLayerEigenANN`, `submatrixANNPred`.
 -/
@@ -428,8 +428,7 @@ theorem submatrixANNPred_def (Φ : NeuralNetwork.ANN) (a : ℝ → ℝ) {V n : T
     [Fintype V] [Fintype n] (P : RowPartition V n) (A : Matrix n n ℝ) (i : V)
     (hin : Φ.inDim = P.blockSize i * P.blockSize i) (hout : Φ.outDim = P.blockSize i) :
     submatrixANNPred Φ a P A i hin hout =
-      Φ.realizeAt a hin hout (P.flattenPrincipalSubmatrix A i) := by
-  rfl
+      Φ.realizeAt a hin hout (P.flattenPrincipalSubmatrix A i) := by rfl
 
 /-- Parameter differentiability of `θ ↦ (twoLayerEigenANN d_in d_hid d_out θ).realizeAt` for
 any differentiable hidden activation `a : ℝ → ℝ` (including `Real.softplus`). -/

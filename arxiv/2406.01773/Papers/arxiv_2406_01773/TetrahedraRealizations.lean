@@ -18,7 +18,7 @@ public import Papers.arxiv_2406_01773.TetrahedraLowerBound
 
 Formalization of the realization results of Section 3.2 (`ConcNormals.tex`, lines 455–488, 498,
 503–504, and 572–590) of Nasonov–Panina–Siersma, *Concurrent normals problem for convex
-polytopes and Euclidean distance degree* (`arXiv:2406.01773v1`), under standard Lean axioms:
+polytopes and Euclidean distance degree* (`arXiv:2406.01773v2`), under standard Lean axioms:
 
 - Theorem `\label{Thm4normalstetrahedron}`(2): `exists_tetrahedron_normalCount_eq_four`
   (explicit 3-simplex and interior point with `normalCount P y = 4`).
@@ -39,7 +39,7 @@ polytopes and Euclidean distance degree* (`arXiv:2406.01773v1`), under standard 
 
 ## Source correspondence
 
-Read against `ConcNormals.tex` (`arXiv:2406.01773v1`):
+Read against `ConcNormals.tex` (`arXiv:2406.01773v2`):
 - Lines 498 and 572–590 (`\label{Thm4normalstetrahedron}`(2)):
   `exists_tetrahedron_normalCount_eq_four`.
 - Lines 503–504 (Remark): `exists_polytope_normalCount_eq_two`.

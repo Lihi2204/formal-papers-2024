@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ran Ben-Basat, Yaniv Ben-Itzhak, Michael
    Mitzenmacher, Shay Vargaftik, "Optimal and Near-Optimal Adaptive Vector Quantization",
-   arXiv:2402.03158 (v1), https://arxiv.org/abs/2402.03158v1. Original paper copyright (c) 2025
+   arXiv:2402.03158 (v2), https://arxiv.org/abs/2402.03158v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ with nonnegative weights `0 ≤ W i`, weighted subset optimality (`Q ⊆ coordSe
 weighted prefix arrays (`α_j`, `β_j`, `γ_j`), the repaired constant-time formula and quadrangle
 inequality for `C_w[k, j]`, exact weighted dynamic programming, Weighted QUIVER via SMAWK
 (`24 * d * (s - 2)` queries), and unit-weight specialization to unweighted QUIVER, from
-`neurips_2024.tex` (`arXiv:2402.03158v1`), under standard Lean
+`neurips_2024.tex` (`arXiv:2402.03158v2`), under standard Lean
 axioms.
 
 ## Main declarations
@@ -47,7 +47,7 @@ axioms.
 
 ## Source correspondence
 
-Corresponds to `neurips_2024.tex` (`arXiv:2402.03158v1`), §8
+Corresponds to `neurips_2024.tex` (`arXiv:2402.03158v2`), §8
 (lines 1169–1172) and Appendix K (`\label{app:weighted}`, lines 1865–1898), where empirical
 coordinate weights satisfy the standing nonnegativity convention `0 ≤ W i`; the uncompiled
 `\ifalse ... \fi` draft at lines 1899–1943 is excluded.

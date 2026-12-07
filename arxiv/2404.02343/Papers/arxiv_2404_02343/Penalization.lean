@@ -11,11 +11,14 @@ module
    authors is implied. See README.md.
 -/
 
+public import Mathlib.Analysis.Matrix.Normed
+public import Mathlib.Probability.Distributions.Gaussian.Real
 public import PaperLib.Analysis.Approximation.BarronRidge
 public import PaperLib.Optimization.NonlinearProgramming.ExteriorPenalty
 public import Papers.arxiv_2404_02343.Market
 public import TauCeti.Geometry.Neuromanifold.MLP.Basic
 
+import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.MeasureTheory.Measure.TightNormed
 import Mathlib.Tactic.FinCases
 import Mathlib.Topology.Algebra.Monoid
@@ -25,24 +28,44 @@ import Mathlib.Topology.MetricSpace.ProperSpace.Real
 # Neural-Network Penalization Scheme and Universal-Approximation Convergence
 
 Formalizes neural-network hypothesis spaces, exterior-penalized superhedging objectives,
-unconditional one-dimensional ReLU universal-approximation convergence, and joint width and
-penalty-parameter convergence for model-free multi-asset option bounds under standard Lean axioms.
+unconditional one-dimensional ReLU universal-approximation convergence, compactly parameterized
+exterior-penalty convergence (including Table 1's 4-hidden-layer width-64 ReLU MLP), joint
+`(m, γ) → (+∞, +∞)` product-filter convergence under quadratic penalization with `L²(θ)`-dominated
+consistent measures, and a divergence counterexample for fixed-`γ` linear ReLU penalization under
+standard Lean axioms.
 
 ## Main declarations
 
 * `approxSuperhedgingStrategies`, `approxSuperhedgingPrice`, `penalizedStrategyCost`, and
   `penalizedSuperhedgingPrice` (with `EReal` counterparts); `clampedMlpBCF`,
-  `boundedMlpHypothesisClass`, `experimentReLuMlpSpec`, and `reluHypothesisClass`.
+  `boundedMlpHypothesisClass`, `experimentReLuMlpSpec`, `reluHypothesisClass`,
+  `compactParamApproxPrice`, `compactParamPenalizedPrice`, `ExperimentMlpStrategyParams`, and
+  `realizeExperimentMlpStrategy`.
 * `tendsto_approxSuperhedgingPrice_of_dense`, `tendsto_approxSuperhedgingPrice_reluHypothesisClass`,
   `integral_penalty_eq_zero_iff_mem_superhedgingStrategies`,
   `penalizedStrategyCost_scale_eq_penalizedObj`, `tendsto_compactReLuPenalizedPrice_atTop_penalty`,
-  `tendsto_compactReLuApproxPrice_atTop`, and `exists_schedule_tendsto_compactReLuPenalizedPrice`.
+  `tendsto_compactReLuApproxPrice_atTop`, `exists_schedule_tendsto_compactReLuPenalizedPrice`,
+  `tendsto_compactParamPenalizedPrice_atTop_penalty`, and
+  `tendsto_compactExperimentMlpPenalizedPrice_atTop_penalty`.
+* `tendsto_penalizedSuperhedgingPrice_prod_atTop`, `bddBelow_penalizedStrategyCost_sq`,
+  `tendsto_penalizedSuperhedgingPrice_sq_prod_atTop`,
+  `compactReLuPenalizedPrice_unbounded_below_linear_fixed_gamma`, and
+  `tendsto_compactReLuPenalizedPrice_atBot_of_fixed_gamma`.
 
-## Source correspondence and errata
+## Source correspondence
 
-Formalizes Section 4 (`\label{sec:numerical-scheme}`, `\Phi^m(f)`, `\Phi^m_{\theta,\gamma}(f)`,
-`\Phi^m_{\theta,\gamma}(f) \to \Phi(f)`) and Table 1 (`\cref{tab:hyper}`) in Section 5 of
-`main.tex` (`arXiv:2404.02343v1`). Source discrepancies: None.
+Formalizes Section 4 (lines 817–852, `\Phi^m(f)`, `\Phi^m_{\theta,\gamma}(f)`,
+`\Phi^m_{\theta,\gamma}(f) \to \Phi(f)`) and Table 1 (lines 864–882) in Section 5 of
+`main.tex` (`arXiv:2404.02343v1`).
+
+## Formalization Notes
+
+For fixed `γ > 0`, the linear ReLU penalized problem over `reluParamCube` diverges to `-∞` as
+`m → ∞` (see `tendsto_compactReLuPenalizedPrice_atBot_of_fixed_gamma`), so unconstrained product
+convergence `(m, γ) → (+∞, +∞)` requires either a coupled schedule `(m, γ_m)`, compact parameter
+balls at fixed width (`tendsto_compactParamPenalizedPrice_atTop_penalty`), or a superlinear
+penalty such as `γ * (max r 0)^2` with `L²(θ)`-approximated dual measures
+(`tendsto_penalizedSuperhedgingPrice_sq_prod_atTop`).
 -/
 
 public section
@@ -752,5 +775,723 @@ theorem exists_schedule_tendsto_compactReLuPenalizedPrice (hd : 0 < d)
   exact (dist_triangle _ (compactReLuApproxPrice ν m φ p f) _).trans_lt
     (by linarith [hK m ((le_max_right _ _).trans hm) (idx m) (hidx_ge_K m), hM₁ m hm1])
 end PenaltyAndCompactReLU
+
+section CompactParamPenalization
+
+variable {d : ℕ} {ι P : Type*} [Fintype ι]
+
+/-- Restricted superhedging value over a parameterized subset `S : Set P` via `realize`. -/
+def compactParamApproxPrice (ν : Fin d → Measure ℝ) (S : Set P)
+    (realize : P → (Fin d → (ℝ →ᵇ ℝ)) × (ι → ℝ)) (φ : ι → (Fin d → ℝ) →ᵇ ℝ) (p : ι → ℝ)
+    (f : (Fin d → ℝ) →ᵇ ℝ) : ℝ :=
+  sInf ((fun z ↦ strategyCost ν p (realize z).1 (realize z).2) ''
+    {z ∈ S | realize z ∈ superhedgingStrategies φ f})
+
+/-- Definitional equation for `compactParamApproxPrice`. -/
+theorem compactParamApproxPrice_def (ν : Fin d → Measure ℝ) (S : Set P)
+    (realize : P → (Fin d → (ℝ →ᵇ ℝ)) × (ι → ℝ)) (φ : ι → (Fin d → ℝ) →ᵇ ℝ) (p : ι → ℝ)
+    (f : (Fin d → ℝ) →ᵇ ℝ) : compactParamApproxPrice ν S realize φ p f =
+      sInf ((fun z ↦ strategyCost ν p (realize z).1 (realize z).2) ''
+        {z ∈ S | realize z ∈ superhedgingStrategies φ f}) := by rfl
+
+/-- Exterior-penalized superhedging value over a parameterized subset `S : Set P` with penalty
+`γ * β₁`. -/
+def compactParamPenalizedPrice (ν : Fin d → Measure ℝ) (θ : Measure (Fin d → ℝ)) (β₁ : ℝ → ℝ)
+    (γ : ℝ) (S : Set P) (realize : P → (Fin d → (ℝ →ᵇ ℝ)) × (ι → ℝ))
+    (φ : ι → (Fin d → ℝ) →ᵇ ℝ) (p : ι → ℝ) (f : (Fin d → ℝ) →ᵇ ℝ) : ℝ :=
+  sInf ((fun z ↦ penalizedStrategyCost ν θ (fun r ↦ γ * β₁ r) φ p f
+    (realize z).1 (realize z).2) '' S)
+
+/-- Definitional equation for `compactParamPenalizedPrice`. -/
+theorem compactParamPenalizedPrice_def (ν : Fin d → Measure ℝ) (θ : Measure (Fin d → ℝ))
+    (β₁ : ℝ → ℝ) (γ : ℝ) (S : Set P) (realize : P → (Fin d → (ℝ →ᵇ ℝ)) × (ι → ℝ))
+    (φ : ι → (Fin d → ℝ) →ᵇ ℝ) (p : ι → ℝ) (f : (Fin d → ℝ) →ᵇ ℝ) :
+    compactParamPenalizedPrice ν θ β₁ γ S realize φ p f =
+      sInf ((fun z ↦ penalizedStrategyCost ν θ (fun r ↦ γ * β₁ r) φ p f
+        (realize z).1 (realize z).2) '' S) := by rfl
+
+private lemma continuousOn_sum_finset {X κ : Type*} [TopologicalSpace X] {S : Set X}
+    (s : Finset κ) {g : κ → X → ℝ} (hg : ∀ i ∈ s, ContinuousOn (g i) S) :
+    ContinuousOn (fun x ↦ ∑ i ∈ s, g i x) S := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp [continuousOn_const]
+  | insert a s ha ih =>
+    simp only [Finset.sum_insert ha]
+    exact (hg a (Finset.mem_insert_self a s)).add (ih fun b hb ↦ hg b (Finset.mem_insert_of_mem hb))
+
+private lemma continuousOn_compactParamObj [TopologicalSpace P] [FirstCountableTopology P]
+    (ν : Fin d → Measure ℝ) [∀ j, IsProbabilityMeasure (ν j)] {S : Set P}
+    {realize : P → (Fin d → (ℝ →ᵇ ℝ)) × (ι → ℝ)} (p : ι → ℝ)
+    (hcont₁ : ∀ j t, ContinuousOn (fun z ↦ (realize z).1 j t) S)
+    (hcont₂ : ∀ i, ContinuousOn (fun z ↦ (realize z).2 i) S)
+    (hbd : ∃ M : ℝ, ∀ z ∈ S, ∀ j t, |(realize z).1 j t| ≤ M) :
+    ContinuousOn (fun z ↦ strategyCost ν p (realize z).1 (realize z).2) S := by
+  obtain ⟨M, hM⟩ := hbd
+  simp_rw [strategyCost_def]
+  have hterm : ∀ j : Fin d, ContinuousOn (fun z ↦ ∫ t, (realize z).1 j t ∂(ν j)) S := fun j ↦
+    MeasureTheory.continuousOn_of_dominated
+      (fun z _ ↦ ((realize z).1 j).continuous.aestronglyMeasurable)
+      (fun z hz ↦ Eventually.of_forall fun t ↦ (Real.norm_eq_abs _).trans_le (hM z hz j t))
+      (integrable_const M) (Eventually.of_forall fun t ↦ hcont₁ j t)
+  exact (continuousOn_sum_finset Finset.univ fun j _ ↦ hterm j).add
+    (continuousOn_sum_finset Finset.univ fun i _ ↦ (hcont₂ i).mul continuousOn_const)
+
+private lemma continuousOn_compactParamPen [TopologicalSpace P] [FirstCountableTopology P]
+    (θ : Measure (Fin d → ℝ)) [IsFiniteMeasure θ] {β₁ : ℝ → ℝ} (hβ_cont : Continuous β₁)
+    {S : Set P} (hS : IsCompact S) (hSne : S.Nonempty)
+    {realize : P → (Fin d → (ℝ →ᵇ ℝ)) × (ι → ℝ)}
+    (φ : ι → (Fin d → ℝ) →ᵇ ℝ) (f : (Fin d → ℝ) →ᵇ ℝ)
+    (hcont₁ : ∀ j t, ContinuousOn (fun z ↦ (realize z).1 j t) S)
+    (hcont₂ : ∀ i, ContinuousOn (fun z ↦ (realize z).2 i) S)
+    (hbd : ∃ M : ℝ, ∀ z ∈ S, ∀ j t, |(realize z).1 j t| ≤ M) :
+    ContinuousOn
+      (fun z ↦ ∫ x, β₁ (f x - strategyPayoff φ (realize z).1 (realize z).2 x) ∂θ) S := by
+  obtain ⟨M, hM⟩ := hbd
+  have hM2 : ∀ i : ι, ∃ B : ℝ, ∀ z ∈ S, |(realize z).2 i| ≤ B := fun i ↦ by
+    obtain ⟨z_max, _, hmax⟩ := hS.exists_isMaxOn hSne (hcont₂ i).abs
+    exact ⟨|(realize z_max).2 i|, fun z hz ↦ hmax hz⟩
+  choose M2 hM2 using hM2
+  let R₀ : ℝ := ‖f‖ + (d : ℝ) * max M 0 + ∑ i : ι, M2 i * ‖φ i‖
+  obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn
+    (hβ_cont.continuousOn : ContinuousOn β₁ (Set.Icc (-R₀) R₀))
+  refine MeasureTheory.continuousOn_of_dominated
+    (fun z _ ↦ (hβ_cont.comp (f.continuous.sub
+      (strategyPayoff φ (realize z).1 (realize z).2).continuous)).aestronglyMeasurable)
+    (fun z hz ↦ Eventually.of_forall fun x ↦ ?_) (integrable_const C)
+    (Eventually.of_forall fun x ↦ ?_)
+  · have h1 : |∑ j : Fin d, (realize z).1 j (x j)| ≤ (d : ℝ) * max M 0 :=
+      (Finset.abs_sum_le_sum_abs _ _).trans <|
+        (Finset.sum_le_sum fun j _ ↦ (hM z hz j (x j)).trans (le_max_left M 0)).trans_eq <| by
+          rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+    have h2 : |∑ i : ι, (realize z).2 i * φ i x| ≤ ∑ i : ι, M2 i * ‖φ i‖ :=
+      (Finset.abs_sum_le_sum_abs _ _).trans <| Finset.sum_le_sum fun i _ ↦ by
+        rw [abs_mul]
+        exact mul_le_mul (hM2 i z hz) (abs_le.mpr ⟨(φ i).neg_norm_le_apply x,
+          (φ i).apply_le_norm x⟩) (abs_nonneg _) ((abs_nonneg _).trans (hM2 i z hz))
+    have h3 := abs_sub (f x) (strategyPayoff φ (realize z).1 (realize z).2 x)
+    have h4 := abs_add_le (∑ j : Fin d, (realize z).1 j (x j)) (∑ i : ι, (realize z).2 i * φ i x)
+    rw [strategyPayoff_apply] at h3
+    have hf := abs_le.mpr ⟨f.neg_norm_le_apply x, f.apply_le_norm x⟩
+    have habs : |f x - strategyPayoff φ (realize z).1 (realize z).2 x| ≤ R₀ := by
+      dsimp [R₀]; rw [strategyPayoff_apply]; linarith
+    exact hC _ (abs_le.mp habs)
+  · simp_rw [strategyPayoff_apply]
+    exact hβ_cont.comp_continuousOn (continuousOn_const.sub <|
+      (continuousOn_sum_finset Finset.univ fun j _ ↦ hcont₁ j (x j)).add
+        (continuousOn_sum_finset Finset.univ fun i _ ↦ (hcont₂ i).mul continuousOn_const))
+
+/-- General exterior-penalty convergence on a compact parameter set `S : Set P` with continuous
+pointwise realization and uniform boundedness on `S`. -/
+theorem tendsto_compactParamPenalizedPrice_atTop_penalty [TopologicalSpace P] [T2Space P]
+    [FirstCountableTopology P] (ν : Fin d → Measure ℝ) [∀ j, IsProbabilityMeasure (ν j)]
+    (θ : Measure (Fin d → ℝ)) [IsFiniteMeasure θ] [θ.IsOpenPosMeasure] {β₁ : ℝ → ℝ}
+    (hβ_cont : Continuous β₁) (hβ_nonneg : ∀ r, 0 ≤ β₁ r) (hβ_zero : ∀ r, β₁ r = 0 ↔ r ≤ 0)
+    {S : Set P} (hS : IsCompact S) (realize : P → (Fin d → (ℝ →ᵇ ℝ)) × (ι → ℝ))
+    (hreal_cont₁ : ∀ j t, ContinuousOn (fun z ↦ (realize z).1 j t) S)
+    (hreal_cont₂ : ∀ i, ContinuousOn (fun z ↦ (realize z).2 i) S)
+    (hreal_bd : ∃ M : ℝ, ∀ z ∈ S, ∀ j t, |(realize z).1 j t| ≤ M)
+    (φ : ι → (Fin d → ℝ) →ᵇ ℝ) (p : ι → ℝ) (f : (Fin d → ℝ) →ᵇ ℝ)
+    (hfeas : ∃ z₀ ∈ S, realize z₀ ∈ superhedgingStrategies φ f) {γ : ℕ → ℝ}
+    (hγ_mono : StrictMono γ) (hγ_pos : ∀ k, 0 < γ k) (hγ_top : Tendsto γ atTop atTop) :
+    Tendsto (fun k ↦ compactParamPenalizedPrice ν θ β₁ (γ k) S realize φ p f) atTop
+      (𝓝 (compactParamApproxPrice ν S realize φ p f)) := by
+  obtain ⟨z₀, hz₀_mem, hz₀_feas⟩ := hfeas
+  have hSne : S.Nonempty := ⟨z₀, hz₀_mem⟩
+  let obj : P → ℝ := fun z ↦ strategyCost ν p (realize z).1 (realize z).2
+  let pen : P → ℝ := fun z ↦ ∫ x, β₁ (f x - strategyPayoff φ (realize z).1 (realize z).2 x) ∂θ
+  have hobj_cont : ContinuousOn obj S :=
+    continuousOn_compactParamObj ν p hreal_cont₁ hreal_cont₂ hreal_bd
+  have hpen_cont : ContinuousOn pen S :=
+    continuousOn_compactParamPen θ hβ_cont hS hSne φ f hreal_cont₁ hreal_cont₂ hreal_bd
+  have hFne : (Optimization.penaltyFeasibleSet S pen).Nonempty :=
+    ⟨z₀, hz₀_mem, (integral_penalty_eq_zero_iff_mem_superhedgingStrategies θ hβ_cont hβ_nonneg
+      hβ_zero φ f _ _).mpr hz₀_feas⟩
+  obtain ⟨z_bar, hzbar_mem, hzbar_min⟩ :=
+    Optimization.exists_isMinOn_penaltyFeasibleSet_of_isCompact hS hFne hobj_cont hpen_cont
+  have hfeq : Optimization.penaltyFeasibleSet S pen =
+      {z ∈ S | realize z ∈ superhedgingStrategies φ f} := by
+    ext z
+    simp only [Optimization.mem_penaltyFeasibleSet_iff, Set.mem_ofPred_eq, pen,
+      integral_penalty_eq_zero_iff_mem_superhedgingStrategies θ hβ_cont hβ_nonneg hβ_zero φ f]
+  have happrox_eq : compactParamApproxPrice ν S realize φ p f = obj z_bar := by
+    rw [compactParamApproxPrice_def, ← hfeq]; exact sInf_image_eq_of_isMinOn hzbar_mem hzbar_min
+  choose z hz_mem hz_min using fun k : ℕ ↦
+    Optimization.exists_isMinOn_penalizedObj_of_isCompact (γ k) hS hSne hobj_cont hpen_cont
+  have hpen_eq : ∀ k, compactParamPenalizedPrice ν θ β₁ (γ k) S realize φ p f =
+      Optimization.penalizedObj obj pen (γ k) (z k) := fun k ↦ by
+    rw [compactParamPenalizedPrice_def]
+    simp_rw [penalizedStrategyCost_scale_eq_penalizedObj ν θ β₁ (γ k) φ p f]
+    exact sInf_image_eq_of_isMinOn (hz_mem k) (hz_min k)
+  simp_rw [hpen_eq, happrox_eq]
+  exact (Optimization.tendsto_obj_and_penalizedObj_of_strictMono_tendsto_atTop hS hS.isClosed
+    hobj_cont hpen_cont (fun _ _ ↦ integral_nonneg fun _ ↦ hβ_nonneg _) hz_mem hγ_mono hγ_pos
+    hγ_top hz_min hzbar_mem hzbar_min).2
+
+section ExperimentMlp
+
+open scoped Matrix.Norms.Elementwise
+
+/-- Parameter tuple for Table 1's 4-hidden-layer width-64 ReLU MLP strategies across `d` assets
+together with static multi-asset option weights `b : ι → ℝ`. -/
+abbrev ExperimentMlpStrategyParams (d : ℕ) (ι : Type*) : Type _ :=
+  (Fin d → experimentReLuMlpSpec.Parameters) × (ι → ℝ)
+
+/-- Realizes `z : ExperimentMlpStrategyParams d ι` as a semi-static strategy with clamped
+`experimentReLuMlpSpec` legs bounded in `[-B, B]`. -/
+def realizeExperimentMlpStrategy {d : ℕ} {ι : Type*} (B : ℝ) (hB : 0 ≤ B)
+    (z : ExperimentMlpStrategyParams d ι) : (Fin d → (ℝ →ᵇ ℝ)) × (ι → ℝ) :=
+  (fun j ↦ clampedMlpBCF experimentReLuMlpSpec rfl rfl continuous_experimentReLuMlpSpec_activation
+    B hB (z.1 j), z.2)
+
+private lemma realizeExperimentMlpStrategy_apply {d : ℕ} {ι : Type*} (B : ℝ) (hB : 0 ≤ B)
+    (z : ExperimentMlpStrategyParams d ι) (j : Fin d) (t : ℝ) :
+    (realizeExperimentMlpStrategy B hB z).1 j t = max (-B) (min B
+      (experimentReLuMlpSpec.realize (z.1 j) (fun _ ↦ t) ⟨0, by decide⟩)) := by
+  rfl
+
+private lemma continuous_sum_finset {X κ : Type*} [TopologicalSpace X] (s : Finset κ)
+    {g : κ → X → ℝ} (hg : ∀ i ∈ s, Continuous (g i)) : Continuous (fun x ↦ ∑ i ∈ s, g i x) :=
+  continuousOn_univ.mp (continuousOn_sum_finset s fun i hi ↦ (hg i hi).continuousOn)
+
+private lemma continuous_mlpEvalPrefix_params {L : ℕ} (spec : TauCeti.Neuromanifold.MLPSpec ℝ L)
+    (hcont : ∀ j, Continuous (spec.activation j)) (x : Fin (spec.width 0) → ℝ)
+    (i : Fin (L + 1)) : Continuous (fun params : spec.Parameters ↦ spec.evalPrefix params x i) := by
+  induction i using Fin.induction with
+  | zero => simp only [TauCeti.Neuromanifold.MLPSpec.evalPrefix_zero]; exact continuous_const
+  | succ i ih =>
+    simp only [TauCeti.Neuromanifold.MLPSpec.evalPrefix_succ]
+    refine continuous_pi fun j ↦ ?_
+    have hact : Continuous (spec.layerActivation i) := by
+      by_cases hi : i.val + 1 < L
+      · rw [spec.layerActivation_of_lt i hi]; exact hcont ⟨i.val, by omega⟩
+      · rw [spec.layerActivation_of_val_add_one_eq i (by omega)]; exact continuous_id
+    have hpi : Continuous (fun p : spec.Parameters ↦ p i) := continuous_apply i
+    refine hact.comp (Continuous.add ?_ ((continuous_apply j).comp (continuous_snd.comp hpi)))
+    simp_rw [Matrix.mulVec_eq_sum, Finset.sum_apply, Pi.smul_apply, Matrix.transpose_apply,
+      MulOpposite.smul_eq_mul_unop, MulOpposite.unop_op]
+    refine continuous_sum_finset Finset.univ fun k _ ↦
+      Continuous.mul ?_ ((continuous_apply k).comp ih)
+    have hmat : Continuous (fun A : Matrix (Fin (spec.width i.succ))
+        (Fin (spec.width i.castSucc)) ℝ ↦ A j k) :=
+      continuous_iff_continuousAt.mpr fun A ↦ Metric.continuousAt_iff.mpr fun ε hε ↦
+        ⟨ε, hε, fun {B} hB ↦ by
+          rw [Real.dist_eq]
+          exact (Matrix.norm_apply_le_norm (B - A)).trans_lt (by simpa [dist_eq_norm] using hB)⟩
+    exact hmat.comp (continuous_fst.comp hpi)
+
+private lemma isometry_experimentMlp_to_pi :
+    Isometry (Equiv.refl _ : ExperimentMlpStrategyParams d ι →
+      (Fin d → (i : Fin 5) → (Fin (experimentReLuMlpSpec.width i.succ) →
+        Fin (experimentReLuMlpSpec.width i.castSucc) → ℝ) ×
+        (Fin (experimentReLuMlpSpec.width i.succ) → ℝ)) × (ι → ℝ)) := by
+  refine isometry_iff_dist_eq.mpr fun z₁ z₂ ↦ ?_
+  rw [dist_eq_norm, dist_eq_norm, Prod.norm_def, Prod.norm_def]; congr 1
+
+private lemma isCompact_closedBall_experimentMlp (R : ℝ) :
+    IsCompact (Metric.closedBall (0 : ExperimentMlpStrategyParams d ι) R) := by
+  let P0 := (Fin d → (i : Fin 5) → (Fin (experimentReLuMlpSpec.width i.succ) →
+      Fin (experimentReLuMlpSpec.width i.castSucc) → ℝ) ×
+      (Fin (experimentReLuMlpSpec.width i.succ) → ℝ)) × (ι → ℝ)
+  let e : ExperimentMlpStrategyParams d ι ≃ P0 := Equiv.refl _
+  have he_iso : Isometry (e : ExperimentMlpStrategyParams d ι → P0) :=
+    isometry_experimentMlp_to_pi
+  have hpre : Metric.closedBall (0 : ExperimentMlpStrategyParams d ι) R =
+      e ⁻¹' Metric.closedBall (0 : P0) R := by
+    ext z; simp only [Set.mem_preimage, Metric.mem_closedBall]; rw [← he_iso.dist_eq]; rfl
+  rw [hpre]; exact he_iso.isClosedEmbedding.isCompact_preimage (isCompact_closedBall (0 : P0) R)
+
+/-- Instantiation of `tendsto_compactParamPenalizedPrice_atTop_penalty` to Table 1's 4-hidden-layer
+width-64 ReLU MLP (`experimentReLuMlpSpec`) on the compact parameter ball
+`Metric.closedBall 0 R`. -/
+theorem tendsto_compactExperimentMlpPenalizedPrice_atTop_penalty (hd : 0 < d)
+    (ν : Fin d → Measure ℝ) [∀ j, IsProbabilityMeasure (ν j)] (θ : Measure (Fin d → ℝ))
+    [IsFiniteMeasure θ] [θ.IsOpenPosMeasure] {β₁ : ℝ → ℝ} (hβ_cont : Continuous β₁)
+    (hβ_nonneg : ∀ r, 0 ≤ β₁ r) (hβ_zero : ∀ r, β₁ r = 0 ↔ r ≤ 0)
+    (φ : ι → (Fin d → ℝ) →ᵇ ℝ) (p : ι → ℝ) (f : (Fin d → ℝ) →ᵇ ℝ)
+    {R : ℝ} (hR : ‖f‖ ≤ R) {B : ℕ} (hB : Nat.ceil ‖f‖ ≤ B) {γ : ℕ → ℝ}
+    (hγ_mono : StrictMono γ) (hγ_pos : ∀ k, 0 < γ k) (hγ_top : Tendsto γ atTop atTop) :
+    Tendsto (fun k ↦ compactParamPenalizedPrice ν θ β₁ (γ k)
+      (Metric.closedBall (0 : ExperimentMlpStrategyParams d ι) R)
+      (realizeExperimentMlpStrategy (B : ℝ) (Nat.cast_nonneg B)) φ p f) atTop
+      (𝓝 (compactParamApproxPrice ν
+        (Metric.closedBall (0 : ExperimentMlpStrategyParams d ι) R)
+        (realizeExperimentMlpStrategy (B : ℝ) (Nat.cast_nonneg B)) φ p f)) := by
+  classical
+  have : FirstCountableTopology (ExperimentMlpStrategyParams d ι) :=
+    (isometry_experimentMlp_to_pi (d := d)
+      (ι := ι)).isClosedEmbedding.isEmbedding.firstCountableTopology
+  let S : Set (ExperimentMlpStrategyParams d ι) := Metric.closedBall 0 R
+  let realize := realizeExperimentMlpStrategy (d := d) (ι := ι) (B : ℝ) (Nat.cast_nonneg B)
+  have hcont₁ : ∀ j t, ContinuousOn (fun z ↦ (realize z).1 j t) S := fun j t ↦ by
+    refine Continuous.continuousOn ?_
+    simp_rw [realize, realizeExperimentMlpStrategy_apply, TauCeti.Neuromanifold.MLPSpec.realize_def]
+    have hcomp1 : Continuous (fun z : ExperimentMlpStrategyParams d ι ↦ z.1 j) :=
+      (continuous_apply j).comp continuous_fst
+    have hcomp2 : Continuous (fun z : ExperimentMlpStrategyParams d ι ↦
+        experimentReLuMlpSpec.evalPrefix (z.1 j) (fun _ ↦ t) (Fin.last 5) ⟨0, by decide⟩) :=
+      (continuous_apply (⟨0, by decide⟩ : Fin (experimentReLuMlpSpec.width (Fin.last 5)))).comp <|
+        (continuous_mlpEvalPrefix_params experimentReLuMlpSpec
+          continuous_experimentReLuMlpSpec_activation (fun _ ↦ t) (Fin.last 5)).comp hcomp1
+    exact continuous_const.max (continuous_const.min hcomp2)
+  have hcont₂ : ∀ i, ContinuousOn (fun z : ExperimentMlpStrategyParams d ι ↦ (realize z).2 i) S :=
+    fun i ↦ ((continuous_apply i).comp continuous_snd).continuousOn
+  have hbd : ∃ M : ℝ, ∀ z ∈ S, ∀ j t, |(realize z).1 j t| ≤ M := ⟨(B : ℝ), fun z _ j t ↦ by
+    simp only [realize, realizeExperimentMlpStrategy_apply]
+    have hB0 : (0 : ℝ) ≤ B := Nat.cast_nonneg B
+    exact abs_le.mpr ⟨le_max_left _ _, max_le (by linarith) (min_le_left _ _)⟩⟩
+  let z₀ : ExperimentMlpStrategyParams d ι :=
+    (fun j i ↦ if j = ⟨0, hd⟩ ∧ i = Fin.last 4 then (0, fun _ ↦ ‖f‖) else 0, 0)
+  have hz₀_mem : z₀ ∈ S := by
+    have hR0 : 0 ≤ R := (norm_nonneg f).trans hR
+    rw [Metric.mem_closedBall, dist_zero_right, norm_prod_le_iff]
+    refine ⟨(pi_norm_le_iff_of_nonneg hR0).mpr fun j ↦ (pi_norm_le_iff_of_nonneg hR0).mpr
+      fun i ↦ ?_, by simpa [z₀] using hR0⟩
+    dsimp [z₀]; split_ifs
+    · exact norm_prod_le_iff.mpr ⟨by simpa [norm_zero] using hR0,
+        (pi_norm_le_iff_of_nonneg hR0).mpr fun _ ↦
+          by simpa [Real.norm_eq_abs, abs_of_nonneg (norm_nonneg f)] using hR⟩
+    · simpa [norm_zero] using hR0
+  have hfeas : realize z₀ ∈ superhedgingStrategies φ f := by
+    have hfm : ‖f‖ ≤ (B : ℝ) := (Nat.le_ceil ‖f‖).trans (Nat.cast_le.mpr hB)
+    have hfn : 0 ≤ ‖f‖ := norm_nonneg f
+    have hB0 : (0 : ℝ) ≤ B := Nat.cast_nonneg B
+    have heval : ∀ j t, (realize z₀).1 j t = if j = ⟨0, hd⟩ then ‖f‖ else 0 := fun j t ↦ by
+      simp only [realize, realizeExperimentMlpStrategy_apply,
+        TauCeti.Neuromanifold.MLPSpec.realize_succ]
+      have hw0 : (z₀.1 j (Fin.last 4)).1 = 0 := by dsimp [z₀]; split_ifs <;> rfl
+      have hb0 : (z₀.1 j (Fin.last 4)).2 ⟨0, by decide⟩ = if j = ⟨0, hd⟩ then ‖f‖ else 0 := by
+        by_cases hj : j = ⟨0, hd⟩ <;> simp [z₀, hj]
+      simp only [Pi.add_apply, hw0, Matrix.zero_mulVec, Pi.zero_apply, zero_add, hb0]
+      split_ifs <;> simp [hfm, hB0, show -(B : ℝ) ≤ ‖f‖ by linarith]
+    intro x; change f x ≤ strategyPayoff φ (realize z₀).1 0 x
+    simp only [strategyPayoff_apply, Pi.zero_apply, zero_mul, Finset.sum_const_zero, add_zero]
+    simp_rw [heval]; simp [f.apply_le_norm x]
+  exact tendsto_compactParamPenalizedPrice_atTop_penalty ν θ hβ_cont hβ_nonneg hβ_zero
+    (isCompact_closedBall_experimentMlp R) realize hcont₁ hcont₂ hbd φ p f ⟨z₀, hz₀_mem, hfeas⟩
+    hγ_mono hγ_pos hγ_top
+
+end ExperimentMlp
+
+end CompactParamPenalization
+
+section JointProductConvergence
+
+variable {d : ℕ} {ι : Type*} [Fintype ι]
+
+private lemma approxSuperhedgingStrategies_nonempty_of_dense (hd : 0 < d)
+    (H : ℕ → Set (ℝ →ᵇ ℝ)) (hmono : ∀ m, H m ⊆ H (m + 1))
+    (hconst : ∀ m (g : ℝ →ᵇ ℝ) (c : ℝ), g ∈ H m → g + BoundedContinuousFunction.const ℝ c ∈ H m)
+    (hdense : Dense (⋃ m, H m)) (φ : ι → (Fin d → ℝ) →ᵇ ℝ) (f : (Fin d → ℝ) →ᵇ ℝ) :
+    ∃ M₀ : ℕ, ∀ m ≥ M₀, (approxSuperhedgingStrategies (H m) φ f).Nonempty := by
+  obtain ⟨g₀, hg₀⟩ : (⋃ m, H m).Nonempty := by
+    by_contra hne; rw [Set.not_nonempty_iff_eq_empty] at hne
+    have hcl := hdense.closure_eq; rw [hne, closure_empty] at hcl; exact Set.empty_ne_univ hcl
+  obtain ⟨m₀, hm₀⟩ := Set.mem_iUnion.mp hg₀
+  refine ⟨m₀, fun m hm ↦ ⟨(fun _ ↦ g₀ + BoundedContinuousFunction.const ℝ (‖f‖ + ‖g₀‖), 0),
+    fun x ↦ ?_, fun _ ↦ hconst m g₀ (‖f‖ + ‖g₀‖) (monotone_nat_of_le_succ hmono hm hm₀)⟩⟩
+  simp only [strategyPayoff_apply, Pi.zero_apply, zero_mul, Finset.sum_const_zero, add_zero,
+    FunLike.coe_add, Pi.add_apply, BoundedContinuousFunction.const_apply]
+  have hterm : ∀ j : Fin d, ‖f‖ ≤ g₀ (x j) + (‖f‖ + ‖g₀‖) := fun j ↦
+    by linarith [g₀.neg_norm_le_apply (x j)]
+  exact (f.apply_le_norm x).trans ((hterm ⟨0, hd⟩).trans
+    (Finset.single_le_sum (fun j _ ↦ (norm_nonneg f).trans (hterm j)) (Finset.mem_univ _)))
+
+/-- Abstract product-filter convergence `(m, γ) → (+∞, +∞)` for monotone constant-shift-invariant
+dense hypothesis classes `H m`, sandwiched between the unrestricted penalized problem and
+`approxSuperhedgingPrice ν (H m) φ p₀ f`. -/
+theorem tendsto_penalizedSuperhedgingPrice_prod_atTop (hd : 0 < d)
+    {ν : Fin d → Measure ℝ} [∀ j, IsProbabilityMeasure (ν j)] (θ : Measure (Fin d → ℝ))
+    (β : ℝ → ℝ → ℝ) (hβ_zero : ∀ γ r, r ≤ 0 → β γ r = 0) (H : ℕ → Set (ℝ →ᵇ ℝ))
+    (hmono : ∀ m, H m ⊆ H (m + 1))
+    (hconst : ∀ m (g : ℝ →ᵇ ℝ) (c : ℝ), g ∈ H m → g + BoundedContinuousFunction.const ℝ c ∈ H m)
+    (hdense : Dense (⋃ m, H m)) {φ : ι → (Fin d → ℝ) →ᵇ ℝ} {p₀ : ι → ℝ}
+    (hNA : ¬ ExistsUniformStrongArbitrage ν φ p₀) (f : (Fin d → ℝ) →ᵇ ℝ)
+    (hbdd : ∀ᶠ γ in atTop, BddBelow ((fun sb : (Fin d → (ℝ →ᵇ ℝ)) × (ι → ℝ) ↦
+      penalizedStrategyCost ν θ (β γ) φ p₀ f sb.1 sb.2) '' Set.univ))
+    (htend_univ : Tendsto (fun γ ↦ penalizedSuperhedgingPrice ν θ (β γ) Set.univ φ p₀ f)
+      atTop (𝓝 (superhedgingPrice ν φ p₀ f))) :
+    Tendsto (fun q : ℕ × ℝ ↦ penalizedSuperhedgingPrice ν θ (β q.2) (H q.1) φ p₀ f)
+      (atTop ×ˢ atTop) (𝓝 (superhedgingPrice ν φ p₀ f)) := by
+  obtain ⟨M₀, hM₀⟩ := approxSuperhedgingStrategies_nonempty_of_dense hd H hmono hconst hdense φ f
+  have huniv_eq : {sb : (Fin d → (ℝ →ᵇ ℝ)) × (ι → ℝ) | ∀ j, sb.1 j ∈ Set.univ} = Set.univ := by
+    simp only [Set.mem_univ, implies_true, Set.ofPred_true]
+  have hlow : ∀ᶠ q : ℕ × ℝ in atTop ×ˢ atTop,
+      penalizedSuperhedgingPrice ν θ (β q.2) Set.univ φ p₀ f ≤
+        penalizedSuperhedgingPrice ν θ (β q.2) (H q.1) φ p₀ f := by
+    filter_upwards [tendsto_fst.eventually (eventually_ge_atTop M₀),
+      tendsto_snd.eventually hbdd] with q hm hbq
+    obtain ⟨sb₀, _, hsb₀⟩ := hM₀ q.1 hm
+    rw [penalizedSuperhedgingPrice_def, penalizedSuperhedgingPrice_def]
+    exact csInf_le_csInf (huniv_eq ▸ hbq) ⟨_, sb₀, hsb₀, rfl⟩
+      (Set.image_mono fun _ _ ↦ fun _ ↦ Set.mem_univ _)
+  have hhigh : ∀ᶠ q : ℕ × ℝ in atTop ×ˢ atTop,
+      penalizedSuperhedgingPrice ν θ (β q.2) (H q.1) φ p₀ f ≤
+        approxSuperhedgingPrice ν (H q.1) φ p₀ f := by
+    filter_upwards [tendsto_fst.eventually (eventually_ge_atTop M₀),
+      tendsto_snd.eventually hbdd] with q hm hbq
+    exact penalizedSuperhedgingPrice_le_approxSuperhedgingPrice ν θ (β q.2) (hβ_zero q.2)
+      (H q.1) φ p₀ f (hM₀ q.1 hm) (hbq.mono (Set.image_mono fun _ _ ↦ Set.mem_univ _))
+  exact tendsto_of_tendsto_of_tendsto_of_le_of_le' (htend_univ.comp tendsto_snd)
+    ((tendsto_approxSuperhedgingPrice_of_dense hd H hmono hconst hdense hNA f).comp tendsto_fst)
+    hlow hhigh
+
+private lemma integral_withDensity_ofReal_nonneg_bcf {α : Type*} [MeasurableSpace α]
+    [TopologicalSpace α] [OpensMeasurableSpace α] (θ : Measure α)
+    {w : α → ℝ} (hw_nonneg : ∀ x, 0 ≤ w x) (hw_int : Integrable w θ)
+    (hfin : IsFiniteMeasure (θ.withDensity (fun x ↦ ENNReal.ofReal (w x))))
+    (h : α →ᵇ ℝ) (hh : ∀ x, 0 ≤ h x) :
+    ∫ x, h x ∂(θ.withDensity (fun x ↦ ENNReal.ofReal (w x))) = ∫ x, w x * h x ∂θ := by
+  let μ := θ.withDensity (fun x ↦ ENNReal.ofReal (w x))
+  have hint_prod : Integrable (fun x ↦ w x * h x) θ := by
+    simpa [mul_comm] using hw_int.bdd_mul h.continuous.aestronglyMeasurable
+      (Eventually.of_forall fun x ↦ (Real.norm_eq_abs _).trans_le
+        (abs_le.mpr ⟨h.neg_norm_le_apply x, h.apply_le_norm x⟩))
+  have hlhs : ENNReal.ofReal (∫ x, h x ∂μ) = ∫⁻ x, ENNReal.ofReal (h x) ∂μ :=
+    ofReal_integral_eq_lintegral_ofReal (h.integrable μ) (Eventually.of_forall hh)
+  have hrhs : ENNReal.ofReal (∫ x, w x * h x ∂θ) = ∫⁻ x, ENNReal.ofReal (w x * h x) ∂θ :=
+    ofReal_integral_eq_lintegral_ofReal hint_prod
+      (Eventually.of_forall fun x ↦ mul_nonneg (hw_nonneg x) (hh x))
+  have hlin : ∫⁻ x, ENNReal.ofReal (h x) ∂μ = ∫⁻ x, ENNReal.ofReal (w x * h x) ∂θ := by
+    rw [lintegral_withDensity_eq_lintegral_mul₀ hw_int.aemeasurable.ennreal_ofReal
+      h.continuous.measurable.ennreal_ofReal.aemeasurable]
+    exact lintegral_congr fun x ↦ by simp [Pi.mul_apply, ENNReal.ofReal_mul (hw_nonneg x)]
+  have h1 := congrArg ENNReal.toReal (hlhs.trans (hlin.trans hrhs.symm))
+  rwa [ENNReal.toReal_ofReal (integral_nonneg hh),
+    ENNReal.toReal_ofReal (integral_nonneg fun x ↦ mul_nonneg (hw_nonneg x) (hh x))] at h1
+
+private lemma integral_withDensity_ofReal_bcf {α : Type*} [MeasurableSpace α]
+    [TopologicalSpace α] [OpensMeasurableSpace α] (θ : Measure α)
+    {w : α → ℝ} (hw_nonneg : ∀ x, 0 ≤ w x) (hw_int : Integrable w θ)
+    (hfin : IsFiniteMeasure (θ.withDensity (fun x ↦ ENNReal.ofReal (w x)))) (g : α →ᵇ ℝ) :
+    ∫ x, g x ∂(θ.withDensity (fun x ↦ ENNReal.ofReal (w x))) = ∫ x, w x * g x ∂θ := by
+  let μ := θ.withDensity (fun x ↦ ENNReal.ofReal (w x))
+  let c : α →ᵇ ℝ := BoundedContinuousFunction.const α ‖g‖
+  have h1 := integral_withDensity_ofReal_nonneg_bcf θ hw_nonneg hw_int hfin (g + c) fun x ↦ by
+    change 0 ≤ g x + ‖g‖; linarith [g.neg_norm_le_apply x]
+  have h2 := integral_withDensity_ofReal_nonneg_bcf θ hw_nonneg hw_int hfin c fun _ ↦ norm_nonneg g
+  have hint_prod : Integrable (fun x ↦ w x * g x) θ := by
+    simpa [mul_comm] using hw_int.bdd_mul g.continuous.aestronglyMeasurable
+      (Eventually.of_forall fun x ↦ (Real.norm_eq_abs _).trans_le
+        (abs_le.mpr ⟨g.neg_norm_le_apply x, g.apply_le_norm x⟩))
+  have hlhs := integral_add (g.integrable μ) (c.integrable μ)
+  have hrhs : ∫ x, w x * (g + c) x ∂θ = (∫ x, w x * g x ∂θ) + ∫ x, w x * c x ∂θ := by
+    simp_rw [FunLike.coe_add, Pi.add_apply, mul_add]
+    exact integral_add hint_prod (hw_int.mul_const _)
+  change ∫ x, (g + c) x ∂μ = _ at hlhs; linarith
+
+private lemma integral_strategyPayoff_eq_strategyCost (ν : Fin d → Measure ℝ)
+    {φ : ι → (Fin d → ℝ) →ᵇ ℝ} {p₀ : ι → ℝ} {μ : Measure (Fin d → ℝ)}
+    (hμ : μ ∈ consistentMeasures ν φ p₀) (ψ : Fin d → (ℝ →ᵇ ℝ)) (b : ι → ℝ) :
+    ∫ x, strategyPayoff φ ψ b x ∂μ = strategyCost ν p₀ ψ b := by
+  have : IsProbabilityMeasure μ := hμ.1
+  let f₁ : (Fin d → ℝ) →ᵇ ℝ :=
+    ∑ j : Fin d, (ψ j).compContinuous ⟨Function.eval j, continuous_apply j⟩
+  let f₂ : (Fin d → ℝ) →ᵇ ℝ := ∑ i : ι, b i • φ i
+  rw [strategyPayoff_def]
+  change ∫ x, (f₁ + f₂) x ∂μ = strategyCost ν p₀ ψ b
+  rw [show ∫ x, (f₁ + f₂) x ∂μ = (∫ x, f₁ x ∂μ) + ∫ x, f₂ x ∂μ from by
+    simpa only [add_apply] using integral_add (f₁.integrable μ) (f₂.integrable μ)]
+  have hf₁ : ∫ x, f₁ x ∂μ = ∑ j : Fin d, ∫ y, ψ j y ∂(ν j) := by
+    simp_rw [show ∀ x, f₁ x = ∑ j : Fin d,
+      ((ψ j).compContinuous ⟨Function.eval j, continuous_apply j⟩) x from fun x ↦ by simp [f₁]]
+    rw [integral_finsetSum Finset.univ fun j _ ↦
+      ((ψ j).compContinuous ⟨Function.eval j, continuous_apply j⟩).integrable μ]
+    exact Finset.sum_congr rfl fun j _ ↦ by
+      rw [← hμ.2.1 j]; exact (integral_map (measurable_pi_apply j).aemeasurable
+        (ψ j).continuous.aestronglyMeasurable).symm
+  have hf₂ : ∫ x, f₂ x ∂μ = ∑ i : ι, b i * p₀ i := by
+    simp_rw [show ∀ x, f₂ x = ∑ i : ι, (b i • φ i) x from fun x ↦ by simp [f₂]]
+    rw [integral_finsetSum Finset.univ fun i _ ↦ (b i • φ i).integrable μ]
+    exact Finset.sum_congr rfl fun i _ ↦ by
+      simp only [smul_apply, smul_eq_mul, integral_const_mul, hμ.2.2 i]
+  rw [hf₁, hf₂, strategyCost_def]
+
+private lemma integral_le_penalizedStrategyCost_sq (ν : Fin d → Measure ℝ)
+    (θ : Measure (Fin d → ℝ)) [IsFiniteMeasure θ] {φ : ι → (Fin d → ℝ) →ᵇ ℝ} {p₀ : ι → ℝ}
+    (f : (Fin d → ℝ) →ᵇ ℝ) {μ : Measure (Fin d → ℝ)} (hμ : μ ∈ consistentMeasures ν φ p₀)
+    {w : (Fin d → ℝ) → ℝ} (hw0 : ∀ x, 0 ≤ w x) (hw2 : MemLp w 2 θ)
+    (hμ_eq : μ = θ.withDensity (fun x ↦ ENNReal.ofReal (w x))) {γ : ℝ} (hγ : 0 < γ)
+    (ψ : Fin d → (ℝ →ᵇ ℝ)) (b : ι → ℝ) :
+    ∫ x, f x ∂μ - (∫ x, w x ^ 2 ∂θ) / (4 * γ) ≤
+      penalizedStrategyCost ν θ (fun r ↦ γ * (max r 0) ^ 2) φ p₀ f ψ b := by
+  have : IsProbabilityMeasure μ := hμ.1
+  have hw1 : Integrable w θ := memLp_one_iff_integrable.mp (hw2.mono_exponent (by norm_num))
+  have hfin : IsFiniteMeasure (θ.withDensity (fun x ↦ ENNReal.ofReal (w x))) :=
+    hμ_eq ▸ inferInstance
+  let pay := strategyPayoff φ ψ b
+  have hdiff_int : ∫ x, f x ∂μ - strategyCost ν p₀ ψ b = ∫ x, w x * (f x - pay x) ∂θ := by
+    rw [← integral_strategyPayoff_eq_strategyCost ν hμ ψ b,
+      ← integral_sub (f.integrable μ) (pay.integrable μ)]
+    simpa [pay, hμ_eq] using integral_withDensity_ofReal_bcf θ hw0 hw1 hfin (f - pay)
+  have hpt : ∀ x, w x * (f x - pay x) ≤
+      w x ^ 2 / (4 * γ) + γ * (max (f x - pay x) 0) ^ 2 := fun x ↦ by
+    have h1 : w x * (f x - pay x) ≤ w x * max (f x - pay x) 0 :=
+      mul_le_mul_of_nonneg_left (le_max_left _ 0) (hw0 x)
+    have hsq : 0 ≤ (w x - 2 * γ * max (f x - pay x) 0) ^ 2 := sq_nonneg _
+    have hmul : 4 * γ * (w x * max (f x - pay x) 0) ≤
+        4 * γ * (w x ^ 2 / (4 * γ) + γ * (max (f x - pay x) 0) ^ 2) := by
+      have : 4 * γ * (w x ^ 2 / (4 * γ) + γ * (max (f x - pay x) 0) ^ 2) =
+          w x ^ 2 + 4 * γ ^ 2 * (max (f x - pay x) 0) ^ 2 := by field_simp [hγ.ne']
+      linarith [show 4 * γ * (w x * max (f x - pay x) 0) ≤
+        w x ^ 2 + 4 * γ ^ 2 * (max (f x - pay x) 0) ^ 2 by nlinarith]
+    exact h1.trans (le_of_mul_le_mul_left hmul (by positivity))
+  have hintL : Integrable (fun x ↦ w x * (f x - pay x)) θ := by
+    simpa [mul_comm] using hw1.bdd_mul (f - pay).continuous.aestronglyMeasurable
+      (Eventually.of_forall fun x ↦ (Real.norm_eq_abs _).trans_le
+        (abs_le.mpr ⟨(f - pay).neg_norm_le_apply x, (f - pay).apply_le_norm x⟩))
+  have hintR1 : Integrable (fun x ↦ w x ^ 2 / (4 * γ)) θ := hw2.integrable_sq.div_const (4 * γ)
+  have hintR2 : Integrable (fun x ↦ γ * (max (f x - pay x) 0) ^ 2) θ := by
+    simpa [sub_apply] using integrable_comp_bcf θ
+      (continuous_const.mul ((continuous_id.max continuous_const).pow 2)) (f - pay)
+  have hint_le := integral_mono hintL (hintR1.add hintR2) hpt
+  change _ ≤ ∫ x, (w x ^ 2 / (4 * γ) + γ * (max (f x - pay x) 0) ^ 2) ∂θ at hint_le
+  rw [integral_add hintR1 hintR2, integral_div] at hint_le; rw [penalizedStrategyCost_def]
+  change _ ≤ strategyCost ν p₀ ψ b + ∫ x, γ * (max (f x - pay x) 0) ^ 2 ∂θ; linarith
+
+/-- Uniform lower boundedness of the quadratic-penalized strategy cost over any hypothesis set
+`S_H : Set (ℝ →ᵇ ℝ)` and any `γ > 0`, given at least one consistent measure with `L²(θ)`
+density. -/
+theorem bddBelow_penalizedStrategyCost_sq (ν : Fin d → Measure ℝ) (θ : Measure (Fin d → ℝ))
+    [IsFiniteMeasure θ] (S_H : Set (ℝ →ᵇ ℝ)) (φ : ι → (Fin d → ℝ) →ᵇ ℝ) (p₀ : ι → ℝ)
+    (f : (Fin d → ℝ) →ᵇ ℝ) {γ : ℝ} (hγ : 0 < γ)
+    (hmem : ∃ μ ∈ consistentMeasures ν φ p₀, ∃ w : (Fin d → ℝ) → ℝ,
+      (∀ x, 0 ≤ w x) ∧ MemLp w 2 θ ∧ μ = θ.withDensity (fun x ↦ ENNReal.ofReal (w x))) :
+    BddBelow ((fun sb : (Fin d → (ℝ →ᵇ ℝ)) × (ι → ℝ) ↦
+      penalizedStrategyCost ν θ (fun r ↦ γ * (max r 0) ^ 2) φ p₀ f sb.1 sb.2) ''
+        {sb | ∀ j, sb.1 j ∈ S_H}) := by
+  obtain ⟨μ, hμ, w, hw0, hw2, hμ_eq⟩ := hmem
+  refine ⟨∫ x, f x ∂μ - (∫ x, w x ^ 2 ∂θ) / (4 * γ), ?_⟩
+  rintro _ ⟨⟨ψ, b⟩, _, rfl⟩
+  exact integral_le_penalizedStrategyCost_sq ν θ f hμ hw0 hw2 hμ_eq hγ ψ b
+
+/-- **Eckstein–Kupper (2021) Joint Product-Filter Convergence**: for the quadratic shortfall penalty
+`β γ r = γ * (max r 0) ^ 2`, under increasing dense constant-shift-invariant hypothesis classes
+`H m`, absence of uniform strong arbitrage, and approximation of `superhedgingPrice ν φ p₀ f` from
+below by consistent measures with `L²(θ)` densities, `penalizedSuperhedgingPrice` converges along
+`atTop ×ˢ atTop` to `superhedgingPrice ν φ p₀ f`. -/
+theorem tendsto_penalizedSuperhedgingPrice_sq_prod_atTop (hd : 0 < d)
+    {ν : Fin d → Measure ℝ} [∀ j, IsProbabilityMeasure (ν j)] (θ : Measure (Fin d → ℝ))
+    [IsFiniteMeasure θ] (H : ℕ → Set (ℝ →ᵇ ℝ)) (hmono : ∀ m, H m ⊆ H (m + 1))
+    (hconst : ∀ m (g : ℝ →ᵇ ℝ) (c : ℝ), g ∈ H m → g + BoundedContinuousFunction.const ℝ c ∈ H m)
+    (hdense : Dense (⋃ m, H m)) {φ : ι → (Fin d → ℝ) →ᵇ ℝ} {p₀ : ι → ℝ}
+    (hNA : ¬ ExistsUniformStrongArbitrage ν φ p₀) (f : (Fin d → ℝ) →ᵇ ℝ)
+    (happrox : ∀ ε > 0, ∃ μ ∈ consistentMeasures ν φ p₀,
+      (∃ w : (Fin d → ℝ) → ℝ, (∀ x, 0 ≤ w x) ∧ MemLp w 2 θ ∧
+        μ = θ.withDensity (fun x ↦ ENNReal.ofReal (w x))) ∧
+      superhedgingPrice ν φ p₀ f - ε < ∫ x, f x ∂μ) :
+    Tendsto (fun q : ℕ × ℝ ↦ penalizedSuperhedgingPrice ν θ (fun r ↦ q.2 * (max r 0) ^ 2)
+      (H q.1) φ p₀ f) (atTop ×ˢ atTop) (𝓝 (superhedgingPrice ν φ p₀ f)) := by
+  obtain ⟨μ₀, hμ₀, ⟨w₀, hw₀0, hw₀2, hμ₀_eq⟩, _⟩ := happrox 1 zero_lt_one
+  have hβ_zero : ∀ γ r : ℝ, r ≤ 0 → γ * (max r 0) ^ 2 = 0 := fun γ r hr ↦ by
+    simp [max_eq_right hr]
+  have hbdd : ∀ᶠ γ in atTop, BddBelow ((fun sb : (Fin d → (ℝ →ᵇ ℝ)) × (ι → ℝ) ↦
+      penalizedStrategyCost ν θ (fun r ↦ γ * (max r 0) ^ 2) φ p₀ f sb.1 sb.2) '' Set.univ) := by
+    filter_upwards [eventually_gt_atTop (0 : ℝ)] with γ hγ
+    simpa using bddBelow_penalizedStrategyCost_sq ν θ Set.univ φ p₀ f hγ
+      ⟨μ₀, hμ₀, w₀, hw₀0, hw₀2, hμ₀_eq⟩
+  have htend_univ : Tendsto (fun γ ↦ penalizedSuperhedgingPrice ν θ
+      (fun r ↦ γ * (max r 0) ^ 2) Set.univ φ p₀ f) atTop (𝓝 (superhedgingPrice ν φ p₀ f)) := by
+    rw [Metric.tendsto_atTop]; intro ε hε
+    obtain ⟨μ, hμ, ⟨w, hw0, hw2, hμ_eq⟩, hlt⟩ := happrox (ε / 2) (half_pos hε)
+    set C : ℝ := ∫ x, w x ^ 2 ∂θ
+    have hC0 : 0 ≤ C := integral_nonneg fun _ ↦ sq_nonneg _
+    refine ⟨max 1 (C / (2 * ε) + 1), fun γ hγ ↦ ?_⟩
+    have hγ0 : 0 < γ := lt_of_lt_of_le zero_lt_one ((le_max_left _ _).trans hγ)
+    have hγC : C / (2 * ε) < γ := lt_of_lt_of_le (by linarith) ((le_max_right _ _).trans hγ)
+    have hdiv : C / (4 * γ) < ε / 2 := (div_lt_iff₀ (by positivity)).mpr
+      (by linarith [(div_lt_iff₀ (by positivity)).mp hγC])
+    have hbdd_γ := bddBelow_penalizedStrategyCost_sq ν θ Set.univ φ p₀ f hγ0
+      ⟨μ, hμ, w, hw0, hw2, hμ_eq⟩
+    have hlow : superhedgingPrice ν φ p₀ f - ε <
+        penalizedSuperhedgingPrice ν θ (fun r ↦ γ * (max r 0) ^ 2) Set.univ φ p₀ f := by
+      have hlb : ∫ x, f x ∂μ - C / (4 * γ) ≤
+          penalizedSuperhedgingPrice ν θ (fun r ↦ γ * (max r 0) ^ 2) Set.univ φ p₀ f := by
+        rw [penalizedSuperhedgingPrice_def]
+        refine le_csInf ⟨_, ⟨(0, 0), fun _ ↦ Set.mem_univ _, rfl⟩⟩ ?_
+        rintro _ ⟨⟨ψ, b⟩, _, rfl⟩
+        exact integral_le_penalizedStrategyCost_sq ν θ f hμ hw0 hw2 hμ_eq hγ0 ψ b
+      linarith
+    have hhigh : penalizedSuperhedgingPrice ν θ (fun r ↦ γ * (max r 0) ^ 2) Set.univ φ p₀ f ≤
+        superhedgingPrice ν φ p₀ f := by
+      obtain ⟨sb, hsb⟩ := superhedgingStrategies_nonempty hd φ f
+      have hle := penalizedSuperhedgingPrice_le_approxSuperhedgingPrice ν θ
+        (fun r ↦ γ * (max r 0) ^ 2) (hβ_zero γ) Set.univ φ p₀ f ⟨sb, hsb, fun _ ↦ Set.mem_univ _⟩
+        hbdd_γ
+      have happ_eq : approxSuperhedgingPrice ν Set.univ φ p₀ f = superhedgingPrice ν φ p₀ f := by
+        rw [approxSuperhedgingPrice_def, superhedgingPrice_def]; congr 2; ext x; simp
+      rwa [happ_eq] at hle
+    rw [Real.dist_eq, abs_lt]; exact ⟨by linarith, by linarith⟩
+  exact tendsto_penalizedSuperhedgingPrice_prod_atTop hd θ (fun γ r ↦ γ * (max r 0) ^ 2)
+    hβ_zero H hmono hconst hdense hNA f hbdd htend_univ
+
+end JointProductConvergence
+
+section FixedGammaDivergence
+
+private lemma hat_spike_reluNet1D {m : ℕ} (hm : 6 ≤ m) (t : ℝ) :
+    let c : Fin m → ℝ := fun i ↦
+      if i.val < 2 then -(m : ℝ) / 2
+      else if i.val < 4 then (m : ℝ)
+      else if i.val < 6 then -(m : ℝ) / 2 else 0
+    let w : Fin m → ℝ := fun i ↦ if i.val < 6 then (m : ℝ) else 0
+    let b : Fin m → ℝ := fun i ↦ if i.val < 2 then 1 else if i.val < 4 then 0 else -1
+    Real.reluNet1D c w b 0 t = -(m : ℝ) * max 0 (1 - (m : ℝ) * |t|) := by
+  intro c w b
+  have hm0 : (0 : ℝ) ≤ m := Nat.cast_nonneg m
+  rw [Real.reluNet1D_def, zero_add]
+  have hsub : ∑ i : Fin m, c i * Real.relu (w i * t + b i) = ∑ i : Fin 6,
+      c (Fin.castLE hm i) * Real.relu (w (Fin.castLE hm i) * t + b (Fin.castLE hm i)) := by
+    rw [← Finset.sum_subset (Finset.subset_univ
+      ((Finset.univ : Finset (Fin 6)).map (Fin.castLEEmb hm))), Finset.sum_map]
+    · rfl
+    · intro i _ hi
+      have hi6 : ¬ i.val < 6 := fun hlt ↦
+        hi (Finset.mem_map.mpr ⟨⟨i.val, hlt⟩, Finset.mem_univ _, Fin.ext rfl⟩)
+      have hci : c i = 0 := by
+        dsimp [c]
+        rw [ite_eq_right_iff.mpr fun h ↦ absurd (lt_trans h (by decide)) hi6,
+          ite_eq_right_iff.mpr fun h ↦ absurd (lt_trans h (by decide)) hi6,
+          ite_eq_right_iff.mpr fun h ↦ absurd h hi6]
+      simp [hci]
+  rw [hsub, Fin.sum_univ_six]; dsimp [c, w, b]
+  by_cases ht : 0 ≤ t
+  · rw [abs_of_nonneg ht]; have hmt := mul_nonneg hm0 ht
+    simp only [Real.relu_def, max_def]; split_ifs <;> nlinarith
+  · rw [abs_of_neg (not_le.mp ht)]; have hmt := mul_nonpos_of_nonneg_of_nonpos hm0 (not_le.mp ht).le
+    simp only [Real.relu_def, max_def]; split_ifs <;> nlinarith
+
+/-- For `d = 1`, `ν = fun _ ↦ Measure.dirac 0`, `θ = (gaussianReal 0 1).map (fun t _ ↦ t)`,
+and `f = 0`, for any fixed `γ > 0`, `compactReLuPenalizedPrice ν θ γ m Empty.elim Empty.elim 0`
+is bounded above by `-(m : ℝ) / 2` for all sufficiently large `m`. -/
+theorem compactReLuPenalizedPrice_unbounded_below_linear_fixed_gamma {γ : ℝ} (hγ : 0 < γ) :
+    ∃ M : ℕ, ∀ m ≥ M,
+      compactReLuPenalizedPrice (fun _ : Fin 1 ↦ Measure.dirac 0)
+        ((ProbabilityTheory.gaussianReal 0 1).map (fun t (_ : Fin 1) ↦ t)) γ m
+        (Empty.elim : Empty → (Fin 1 → ℝ) →ᵇ ℝ) Empty.elim 0 ≤ -(m : ℝ) / 2 := by
+  let ν : Fin 1 → Measure ℝ := fun _ ↦ Measure.dirac 0
+  let θ : Measure (Fin 1 → ℝ) := (ProbabilityTheory.gaussianReal 0 1).map (fun t (_ : Fin 1) ↦ t)
+  have hθ_prob : IsProbabilityMeasure θ :=
+    (Measure.isProbabilityMeasure_map_iff
+      (Measurable.of_eval fun _ ↦ measurable_id).aemeasurable).mpr inferInstance
+  refine ⟨max 6 (Nat.ceil (4 * γ)), fun m hm ↦ ?_⟩
+  have hm6 : 6 ≤ m := (le_max_left _ _).trans hm
+  have hm_pos : (0 : ℝ) < m := by exact_mod_cast lt_of_lt_of_le (by norm_num : 0 < 6) hm6
+  have h4γ : 4 * γ ≤ (m : ℝ) :=
+    (Nat.le_ceil _).trans (Nat.cast_le.mpr ((le_max_right _ _).trans hm))
+  let c : Fin m → ℝ := fun i ↦
+    if i.val < 2 then -(m : ℝ) / 2
+    else if i.val < 4 then (m : ℝ) else if i.val < 6 then -(m : ℝ) / 2 else 0
+  let w : Fin m → ℝ := fun i ↦ if i.val < 6 then (m : ℝ) else 0
+  let b : Fin m → ℝ := fun i ↦ if i.val < 2 then 1 else if i.val < 4 then 0 else -1
+  let W : Fin 3 → Fin m → ℝ := ![c, w, b]
+  have hW0 : W 0 = c := rfl; have hW1 : W 1 = w := rfl; have hW2 : W 2 = b := rfl
+  let z : ReLuStrategyParams 1 m Empty := (fun _ ↦ (W, 0), 0)
+  have hz_mem : z ∈ reluParamCube 1 m Empty := by
+    rw [reluParamCube, mem_closedBall_zero_iff]; dsimp [z]
+    refine max_le ((pi_norm_le_iff_of_nonneg hm_pos.le).mpr fun _ ↦ max_le
+      ((pi_norm_le_iff_of_nonneg hm_pos.le).mpr fun r ↦ ?_) (by simp [hm_pos.le]))
+      (by simp [hm_pos.le])
+    fin_cases r <;> refine (pi_norm_le_iff_of_nonneg hm_pos.le).mpr fun i ↦ ?_
+    · dsimp; rw [hW0]; dsimp [c]; split_ifs <;> exact abs_le.mpr ⟨by linarith, by linarith⟩
+    · dsimp; rw [hW1]; dsimp [w]; split_ifs <;> exact abs_le.mpr ⟨by linarith, by linarith⟩
+    · dsimp; rw [hW2]; dsimp [b]
+      have hm1 : (1 : ℝ) ≤ m := by exact_mod_cast le_trans (by decide : 1 ≤ 6) hm6
+      split_ifs <;> exact abs_le.mpr ⟨by linarith, by linarith⟩
+  have hval : ∀ t, (realizeReLuStrategy z).1 0 t = -(m : ℝ) * max 0 (1 - (m : ℝ) * |t|) := by
+    intro t; dsimp only [realizeReLuStrategy, z]
+    rw [clampedReLuNetBCF_apply, hW0, hW1, hW2, hat_spike_reluNet1D hm6 t]
+    have h01 : max 0 (1 - (m : ℝ) * |t|) ≤ 1 :=
+      max_le zero_le_one (sub_le_self 1 (mul_nonneg hm_pos.le (abs_nonneg t)))
+    have h00 : 0 ≤ max 0 (1 - (m : ℝ) * |t|) := le_max_left _ _
+    rw [min_eq_right (by nlinarith), max_eq_right (by nlinarith)]
+  have hcost : strategyCost ν Empty.elim (realizeReLuStrategy z).1 (realizeReLuStrategy z).2 =
+      -(m : ℝ) := by
+    simp only [strategyCost_def, Fin.sum_univ_one, Finset.univ_eq_empty, Finset.sum_empty, add_zero,
+      ν, integral_dirac, hval 0, abs_zero, mul_zero, sub_zero, max_eq_right zero_le_one, mul_one]
+  have hpen_le : ∫ x, γ * Real.relu ((0 : (Fin 1 → ℝ) →ᵇ ℝ) x -
+      strategyPayoff (Empty.elim : Empty → (Fin 1 → ℝ) →ᵇ ℝ) (realizeReLuStrategy z).1
+        (realizeReLuStrategy z).2 x) ∂θ ≤ 2 * γ := by
+    simp_rw [show ∀ x : Fin 1 → ℝ, (0 : (Fin 1 → ℝ) →ᵇ ℝ) x -
+        strategyPayoff (Empty.elim : Empty → (Fin 1 → ℝ) →ᵇ ℝ) (realizeReLuStrategy z).1
+          (realizeReLuStrategy z).2 x = (m : ℝ) * max 0 (1 - (m : ℝ) * |x 0|) from
+      fun x ↦ by simp [strategyPayoff_apply, hval (x 0)], integral_const_mul]
+    rw [show ∫ x : Fin 1 → ℝ, Real.relu ((m : ℝ) * max 0 (1 - (m : ℝ) * |x 0|)) ∂θ =
+        ∫ t : ℝ, Real.relu ((m : ℝ) * max 0 (1 - (m : ℝ) * |t|))
+          ∂ProbabilityTheory.gaussianReal 0 1 from
+      integral_map (Measurable.of_eval fun _ ↦ measurable_id).aemeasurable
+        (by fun_prop : Continuous fun x : Fin 1 → ℝ ↦
+          Real.relu ((m : ℝ) * max 0 (1 - (m : ℝ) * |x 0|))).aestronglyMeasurable]
+    let g_real : ℝ → ℝ := fun t ↦ Real.relu ((m : ℝ) * max 0 (1 - (m : ℝ) * |t|))
+    let I : Set ℝ := Set.Icc (-(m : ℝ)⁻¹) (m : ℝ)⁻¹
+    have hg_bound : ∀ t, g_real t ≤ Set.indicator I (fun _ ↦ (m : ℝ)) t := fun t ↦ by
+      dsimp [g_real, I]; by_cases ht : t ∈ Set.Icc (-(m : ℝ)⁻¹) (m : ℝ)⁻¹
+      · rw [Set.indicator_of_mem ht, Real.relu_def,
+          max_eq_right (mul_nonneg hm_pos.le (le_max_left _ _))]
+        have h01 : max 0 (1 - (m : ℝ) * |t|) ≤ 1 :=
+          max_le zero_le_one (sub_le_self 1 (mul_nonneg hm_pos.le (abs_nonneg t)))
+        nlinarith
+      · rw [Set.indicator_of_notMem ht]; rw [Set.mem_Icc, not_and_or, not_le, not_le] at ht
+        have h1 : (m : ℝ)⁻¹ < |t| := ht.elim
+          (fun ht1 ↦ lt_of_lt_of_le (by linarith) (neg_le_abs t))
+          (fun ht2 ↦ lt_of_lt_of_le ht2 (le_abs_self t))
+        have hgt := (mul_inv_cancel₀ hm_pos.ne').symm.trans_lt (mul_lt_mul_of_pos_left h1 hm_pos)
+        simp [max_eq_left (by linarith : 1 - (m : ℝ) * |t| ≤ 0)]
+    have hg_int : Integrable g_real (ProbabilityTheory.gaussianReal 0 1) :=
+      Integrable.of_bound (by fun_prop : Continuous g_real).aestronglyMeasurable (m : ℝ) <|
+        Eventually.of_forall fun t ↦ by
+          rw [Real.norm_eq_abs, abs_of_nonneg (Real.relu_nonneg _)]
+          exact (hg_bound t).trans (by rw [Set.indicator_apply]; split_ifs <;> linarith)
+    have hint_le := integral_mono hg_int
+      ((integrable_const (m : ℝ)).indicator measurableSet_Icc) hg_bound
+    rw [integral_indicator measurableSet_Icc, setIntegral_const, smul_eq_mul] at hint_le
+    have hmeas_I : (ProbabilityTheory.gaussianReal 0 1).real I ≤ 2 * (m : ℝ)⁻¹ := by
+      rw [Measure.real_def, ProbabilityTheory.gaussianReal_apply_eq_integral 0 one_ne_zero I]
+      have hset_le : ∫ t in I, ProbabilityTheory.gaussianPDFReal 0 1 t ≤ ∫ _ in I, (1 : ℝ) := by
+        refine setIntegral_mono_on (ProbabilityTheory.integrable_gaussianPDFReal 0 1).integrableOn
+          (integrableOn_const (hs := measure_Icc_lt_top.ne)) measurableSet_Icc fun t _ ↦ ?_
+        rw [ProbabilityTheory.gaussianPDFReal_def]
+        have hinv : (√(2 * Real.pi * ((1 : NNReal) : ℝ)))⁻¹ ≤ 1 := inv_le_one_of_one_le₀
+          (Real.one_le_sqrt.mpr (by have := Real.pi_gt_three; norm_num at *; linarith))
+        have hexp : Real.exp (-(t - 0) ^ 2 / (2 * ((1 : NNReal) : ℝ))) ≤ 1 :=
+          Real.exp_le_one_iff.mpr (div_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (sq_nonneg _))
+            (by positivity))
+        exact (mul_le_mul hinv hexp (Real.exp_nonneg _) zero_le_one).trans_eq (one_mul 1)
+      have hone : ∫ _ in I, (1 : ℝ) = 2 * (m : ℝ)⁻¹ := by
+        rw [setIntegral_const, smul_eq_mul, mul_one,
+          Real.volume_real_Icc_of_le (by linarith [inv_pos.mpr hm_pos])]; ring
+      exact (ENNReal.toReal_ofReal (setIntegral_nonneg measurableSet_Icc fun t _ ↦
+        ProbabilityTheory.gaussianPDFReal_nonneg 0 1 t)).trans_le (hset_le.trans_eq hone)
+    have hm_inv : (ProbabilityTheory.gaussianReal 0 1).real I * (m : ℝ) ≤ 2 :=
+      (mul_le_mul_of_nonneg_right hmeas_I hm_pos.le).trans_eq (by field_simp [hm_pos.ne'])
+    nlinarith [hint_le, hm_inv]
+  have hbdd_m : BddBelow ((fun z' ↦ penalizedStrategyCost ν θ (fun r ↦ γ * Real.relu r)
+      (Empty.elim : Empty → (Fin 1 → ℝ) →ᵇ ℝ) Empty.elim 0
+      (realizeReLuStrategy z').1 (realizeReLuStrategy z').2) '' reluParamCube 1 m Empty) := by
+    refine ((isCompact_closedBall (0 : ReLuStrategyParams 1 m Empty) (m : ℝ)).image_of_continuousOn
+      ?_).bddBelow
+    simp_rw [penalizedStrategyCost_scale_eq_penalizedObj ν θ Real.relu γ Empty.elim Empty.elim 0]
+    exact (continuous_objParam ν Empty.elim).continuousOn.add
+      (continuousOn_const.mul (continuousOn_penParam θ Empty.elim 0))
+  have hcsInf : compactReLuPenalizedPrice ν θ γ m Empty.elim Empty.elim 0 ≤
+      penalizedStrategyCost ν θ (fun r ↦ γ * Real.relu r) Empty.elim Empty.elim 0
+        (realizeReLuStrategy z).1 (realizeReLuStrategy z).2 := csInf_le hbdd_m ⟨z, hz_mem, rfl⟩
+  rw [penalizedStrategyCost_def, hcost] at hcsInf; linarith
+
+/-- For any fixed `γ > 0`, `compactReLuPenalizedPrice` with the linear ReLU penalty diverges to
+`-∞` as `m → ∞` in the 1-asset Dirac-at-zero market with standard Gaussian reference `θ`. -/
+theorem tendsto_compactReLuPenalizedPrice_atBot_of_fixed_gamma {γ : ℝ} (hγ : 0 < γ) :
+    Tendsto (fun m ↦ compactReLuPenalizedPrice (fun _ : Fin 1 ↦ Measure.dirac 0)
+      ((ProbabilityTheory.gaussianReal 0 1).map (fun t (_ : Fin 1) ↦ t)) γ m
+      (Empty.elim : Empty → (Fin 1 → ℝ) →ᵇ ℝ) Empty.elim 0) atTop atBot := by
+  obtain ⟨M, hM⟩ := compactReLuPenalizedPrice_unbounded_below_linear_fixed_gamma hγ
+  have hneg : Tendsto (fun m : ℕ ↦ -(m : ℝ) / 2) atTop atBot := by
+    have hhalf : Tendsto (fun m : ℕ ↦ (m : ℝ) / 2) atTop atTop :=
+      tendsto_natCast_atTop_atTop.atTop_div_const (by norm_num : (0 : ℝ) < 2)
+    simpa [Function.comp_def, neg_div] using tendsto_neg_atTop_atBot.comp hhalf
+  refine tendsto_atBot_mono' _ ?_ hneg
+  filter_upwards [eventually_ge_atTop M] with m hm; exact hM m hm
+
+end FixedGammaDivergence
 end Papers.arxiv_2404_02343
 end

@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Sarah K. Schaumann, Abhishake Kundu, Juan
    C. Pina-Pardo, Matthias Winkenbach, Ricardo A. Gatica, Stephan M. Wagner, Timothy I. Matis,
    "The flying sidekick traveling salesman problem with multiple drops: A simple and effective
-   heuristic approach", arXiv:2403.18091 (v1), https://arxiv.org/abs/2403.18091. Original paper
+   heuristic approach", arXiv:2403.18091 (v4), https://arxiv.org/abs/2403.18091. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Mathlib.Analysis.Asymptotics.Defs
 # TSP Tour Neighborhood Operators (`1-p`, `2-p`, and `2-opt`)
 
 Formalization of the three quadratic local search neighborhood operators used by the Multi-Drop
-Shortest Path Problem-Based Heuristic (MD-SPP-H) of Schaumann et al. (`arXiv:2403.18091v1`) to
+Shortest Path Problem-Based Heuristic (MD-SPP-H) of Schaumann et al. (`arXiv:2403.18091v4`) to
 explore the customer tour space `Equiv.Perm (Fin n)`: one-point relocate (`1-p`), two-point swap
 (`2-p`), and 2-opt segment reversal (`2-opt`).
 

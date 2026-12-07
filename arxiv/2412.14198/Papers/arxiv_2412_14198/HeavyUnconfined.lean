@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ernestine Großmann, Kenneth Langedal,
    Christian Schulz, "Accelerating Reductions Using Graph Neural Networks and a New Concurrent
-   Local Search for the Maximum Weight Independent Set Problem", arXiv:2412.14198 (v1),
-   https://arxiv.org/abs/2412.14198v1. Original paper copyright (c) 2025 the author(s), licensed
+   Local Search for the Maximum Weight Independent Set Problem", arXiv:2412.14198 (v2),
+   https://arxiv.org/abs/2412.14198v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -14,10 +14,10 @@ module
 public import Papers.arxiv_2412_14198.Defs
 
 /-!
-# Heavy Set, Critical Set, and Extended Unconfined Reductions (`arXiv:2412.14198v1`)
+# Heavy Set, Critical Set, and Extended Unconfined Reductions (`arXiv:2412.14198v2`)
 
 Formalization of heavy-set, critical-weight independent-set, and extended unconfined data
-reduction rules for MWIS from Section 4 of Großmann, Langedal, and Schulz (`arXiv:2412.14198v1`)
+reduction rules for MWIS from Section 4 of Großmann, Langedal, and Schulz (`arXiv:2412.14198v2`)
 on canonical `SimpleGraph` carriers under standard Lean axioms.
 
 ## Main declarations

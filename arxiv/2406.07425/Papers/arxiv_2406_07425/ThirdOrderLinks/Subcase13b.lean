@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marianna Euler, Norbert Euler, "On
    2nd-order fully-nonlinear equations with links to 3rd-order fully-nonlinear equations",
-   arXiv:2406.07425 (v1), https://arxiv.org/abs/2406.07425v1, DOI:
+   arXiv:2406.07425 (v2), https://arxiv.org/abs/2406.07425v2, DOI:
    https://doi.org/10.46298/ocnmp.13765. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 /-!
 # Section 3, Subcase 1.3b: Logarithmic Potentialisation, Erratum Repair, and Recursion Operator
 
-This module formalizes Subcase 1.3b of Section 3 of `arXiv:2406.07425v1` under standard Lean axioms,
+This module formalizes Subcase 1.3b of Section 3 of `arXiv:2406.07425v2` under standard Lean axioms,
 including the repair and formal disproof of the printed exponent typo in `main.tex` lines 916, 920:
 
 - `subcase13bThirdOrderRHS` (eq. (3.19)) and `subcase13bSecondOrderRHS` ($V_t = -1/V_{xx}$,
@@ -51,7 +51,7 @@ including the repair and formal disproof of the printed exponent typo in `main.t
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2406.07425v1`), Section 3, lines 908–952
+- `main.tex` (`arXiv:2406.07425v2`), Section 3, lines 908–952
   (`\label{vt-3rd-case13-add1}`, eqs. (3.19)–(3.24d)).
 
 ## Formalization Notes

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Toufik Mansour, Mark Shattuck, "Avoidance
-   of vincular patterns by Catalan words", arXiv:2405.12435 (v1),
+   of vincular patterns by Catalan words", arXiv:2405.12435 (v2),
    https://arxiv.org/abs/2405.12435. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2405_12435.DirectCases
 
 This module formalizes the combinatorial arrays, recurrences, exponential growth bounds, and
 first-level decomposition for `11-2`-avoiding Catalan words in Toufik Mansour and Mark Shattuck,
-*"Avoidance of vincular patterns by Catalan words"* (`arXiv:2405.12435v1`), proved under standard
+*"Avoidance of vincular patterns by Catalan words"* (`arXiv:2405.12435v2`), proved under standard
 Lean axioms:
 
 - **Characterization of `11-2`-avoidance** (`avoidsVincular21_112_iff`,

@@ -48,14 +48,14 @@ following Kang and Park (`arXiv:2405.13302v1`).
 
 ## Source correspondence
 
-- `\label{section:intmetrics}` (`main.tex`, lines 108–115):
+- Section 2.2 (`main.tex`, lines 108–115):
   `IsIntegerMetric` and canonical examples (`WithGraphMetric`, `IntLattice`, `Hamming`).
-- `\label{eq:orc}` (`main.tex`, lines 132–138): `localKernel` and
+- Definition 1 / Eq. (2) (`main.tex`, lines 132–138): `localKernel` and
   `ollivierCurvature_localKernel_eq` via `ProbabilityTheory.ollivierCurvature`.
-- `\label{thm:general}` (`main.tex`, lines 191–202): `jostLiuGeneralWassersteinBound`,
+- Theorem 1 (`main.tex`, lines 191–202): `jostLiuGeneralWassersteinBound`,
   `jostLiuGeneralCurvatureBound`.
-- `\label{thm:alphacurv}` (`main.tex`, lines 208–216): `lazyMeasure`.
-- `\label{thm:main}` (`main.tex`, lines 230–242): `lazinessParam`, `nonLazyComponent`,
+- Theorem 2 (`main.tex`, lines 208–216): `lazyMeasure`.
+- Theorem 3 (`main.tex`, lines 230–242): `lazinessParam`, `nonLazyComponent`,
   `fastWassersteinBound`, `fastCurvatureBound`.
 
 ## Formalization Notes
@@ -64,7 +64,7 @@ None in this module; see `README.md#formalization-notes` for the sum-range discr
 in Algorithm 1.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Set
 open scoped ENNReal NNReal BigOperators
@@ -209,7 +209,7 @@ def localKernel {X : Type*} [MeasurableSpace X] [DiscreteMeasurableSpace X]
 /-- Application of `localKernel μ` at `x` returns `μ x`. -/
 @[simp, grind =]
 theorem localKernel_apply {X : Type*} [MeasurableSpace X] [DiscreteMeasurableSpace X]
-    (μ : X → Measure X) (x : X) : localKernel μ x = μ x :=
+    (μ : X → Measure X) (x : X) : localKernel μ x = μ x := by
   rfl
 
 /-- When each `μ x` is a probability measure, `localKernel μ` is a Markov kernel. -/
@@ -233,11 +233,11 @@ theorem ollivierCurvature_localKernel_of_dist_eq_one {X : Type*} [MetricSpace X]
       1 - (TauCeti.wassersteinEDist 1 (μ x) (μ y)).toReal := by
   rw [ollivierCurvature_localKernel_eq, hxy, div_one]
 
-/-- Positive part `(r)_+ = max r 0` as used in `\label{thm:general}` and `\label{thm:main}`. -/
+/-- Positive part `(r)_+ = max r 0` as used in Theorem 1 and Theorem 3. -/
 def posPart (r : ℝ) : ℝ := max r 0
 
 /-- Definitional unfolding for `posPart`. -/
-lemma posPart_def (r : ℝ) : posPart r = max r 0 := rfl
+lemma posPart_def (r : ℝ) : posPart r = max r 0 := by rfl
 
 /-- `posPart r` is always nonnegative. -/
 @[simp]
@@ -275,7 +275,7 @@ lemma jostLiuGeneralWassersteinBound_def {X : Type*} [MeasurableSpace X]
           ∑ z ∈ C, max (μ x {z}).toReal (μ y {z}).toReal) +
         posPart (1 - (μ x {y}).toReal - (μ y {x}).toReal -
           ∑ z ∈ C, min (μ x {z}).toReal (μ y {z}).toReal) -
-        ∑ z ∈ C, min (μ x {z}).toReal (μ y {z}).toReal) :=
+        ∑ z ∈ C, min (μ x {z}).toReal (μ y {z}).toReal) := by
   rfl
 
 /-- Closed-form lower bound on `κ(x, y)` from Theorem 1 over a finite set
@@ -304,7 +304,7 @@ noncomputable def lazyMeasure {X : Type*} [MeasurableSpace X]
 /-- Definitional equation for `lazyMeasure`. -/
 lemma lazyMeasure_def {X : Type*} [MeasurableSpace X]
     (α : ℝ) (μ : X → Measure X) (x : X) :
-    lazyMeasure α μ x = ENNReal.ofReal α • Measure.dirac x + ENNReal.ofReal (1 - α) • μ x :=
+    lazyMeasure α μ x = ENNReal.ofReal α • Measure.dirac x + ENNReal.ofReal (1 - α) • μ x := by
   rfl
 
 /-- Evaluation of `lazyMeasure α μ x` on a singleton `{z}`. -/
@@ -333,7 +333,7 @@ noncomputable def lazinessParam {X : Type*} [MeasurableSpace X]
 /-- Definitional equation for `lazinessParam`. -/
 lemma lazinessParam_def {X : Type*} [MeasurableSpace X]
     (μ : X → Measure X) (x y : X) :
-    lazinessParam μ x y = min (μ x {x}).toReal (μ y {y}).toReal :=
+    lazinessParam μ x y = min (μ x {x}).toReal (μ y {y}).toReal := by
   rfl
 
 /-- Renormalized residual measure `ν_x = (1 - α)⁻¹ (μ_x - α δ_x)` after removing laziness `α`. -/
@@ -349,7 +349,7 @@ lemma nonLazyComponent_def {X : Type*} [MeasurableSpace X]
     nonLazyComponent α μ x =
       Measure.sum fun z : X ↦
         (ENNReal.ofReal ((1 - α)⁻¹) * (μ x {z} - ENNReal.ofReal α * Measure.dirac x {z})) •
-          Measure.dirac z :=
+          Measure.dirac z := by
   rfl
 
 /-- Evaluation of `nonLazyComponent α μ x` on a singleton `{z}`. -/
@@ -378,7 +378,7 @@ lemma fastWassersteinBound_def {X : Type*} [MeasurableSpace X]
     fastWassersteinBound μ C x y =
       lazinessParam μ x y +
         (1 - lazinessParam μ x y) *
-          jostLiuGeneralWassersteinBound (nonLazyComponent (lazinessParam μ x y) μ) C x y :=
+          jostLiuGeneralWassersteinBound (nonLazyComponent (lazinessParam μ x y) μ) C x y := by
   rfl
 
 /-- Fast `O(n)` lower bound on `κ(x, y)` from Theorem 3. -/
@@ -393,7 +393,7 @@ lemma fastCurvatureBound_def {X : Type*} [MeasurableSpace X]
     (μ : X → Measure X) (C : Finset X) (x y : X) :
     fastCurvatureBound μ C x y =
       (1 - lazinessParam μ x y) *
-        jostLiuGeneralCurvatureBound (nonLazyComponent (lazinessParam μ x y) μ) C x y :=
+        jostLiuGeneralCurvatureBound (nonLazyComponent (lazinessParam μ x y) μ) C x y := by
   rfl
 
 /-- Relation `fastCurvatureBound = 1 - fastWassersteinBound`. -/

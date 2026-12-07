@@ -1,5 +1,7 @@
 # Tight MIP Formulations for Optimal Operation and Investment of Storage Including Reserves (`arXiv:2411.17484v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of the polyhedral convex-hull theorems, multi-period
 tightening results, and analytical examples from Maaike B. Elgersma, Germán Morales-España,
 Karen I. Aardal, Niina Helistö, Juha Kiviluoma, and Mathijs M. de Weerdt, *Tight MIP Formulations

@@ -44,7 +44,7 @@ system.
 ## Source correspondence
 
 Corresponds to `multicomponent_smoluchowski_through_pde.tex`
-(`arXiv:2401.12844v1`), Section 3.4 (`\label{sec:proof_of_corollaries}`).
+(`arXiv:2401.12844v1`), Section 3.4 (proofs of Corollaries 2.4–2.6).
 -/
 
 public section

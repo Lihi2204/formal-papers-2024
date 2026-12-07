@@ -1,5 +1,7 @@
 # Rank-$N$ Dimer Models on Surfaces (`arXiv:2408.12066v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Sri Tata, *Rank-$N$ Dimer Models on Surfaces* (`arXiv:2408.12066v1`), verified entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero additional axioms.
 
 ## Source & Attribution
@@ -16,14 +18,17 @@ Lean 4 formalization of Sri Tata, *Rank-$N$ Dimer Models on Surfaces* (`arXiv:24
 
 - **Axioms**: Every declaration across all 24 paper modules in `Papers.arxiv_2408_12066` and the supporting `PaperLib` modules compiles under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) only.
 - **Coverage**: All compiled mathematical definitions, constructions, lemmas, propositions, theorems, and corollaries of `arXiv:2408.12066v1` (Sections II–IV and Appendices A–B) are formalized, together with non-vacuity checks on `TauCeti.BipartiteRibbonGraph.torusDessin` (genus `1`) and `cycleRibbonGraph 2` (genus `0`).
-- **Source discrepancy**: Eq. (6) in `main.tex:222` states the edge linear action without transposition; using the literal non-transposed action violates Eqs. (11) and (15) on `SL_3(ℤ)` connections, as proved by an explicit counterexample in `TransposeCounterexample.lean`. The formalization uses the transposed edge action `(Φ e)ᵀ.mulVecLin` in `WebTrace.lean`; see [Formalization Notes](#formalization-notes).
+- **Source discrepancies & formulation notes**:
+  1. Eq. (6) (`main.tex:222`) states the edge linear action without transposition, which violates Eqs. (11) and (15) on `SL_3(ℤ)` connections (`TransposeCounterexample.lean`); `WebTrace.lean` uses `(Φ e)ᵀ.mulVecLin`.
+  2. Eq. (15) (`main.tex:345`) is written in the `GL_N` section (`main.tex:203, 266`) without restricting backward edges to `SL_N`; `LoopMonodromy.lean` proves the exact general `GL_N` identity carrying `∏ r, det(Φ (L.backwardEdge r))` (`blowupMultiwebTrace_loopMultiweb`), specializes to Eq. (15) under `hSL` (`blowupMultiwebTrace_loopMultiweb_slN`), and gives an explicit `GL_2(ℚ)` counterexample when `hSL` is dropped.
+  3. Surface embeddings and tangent vector fields are modeled combinatorially via `BipartiteRibbonGraph`, cellular mod-2 homology `SurfaceHomologyZ2`, and 1D `Circle`-valued cycle vector fields `sec22CycleVectorField`, with explicit standard domain guards (`Γ.IsConnected`, `0 < N`, `[Field K] [CharZero K]`). See [Formalization Notes](#formalization-notes).
 
 ## Canonical Shared Infrastructure
 
 The formalization reuses upstream canonical carriers and two general-purpose `PaperLib` library modules:
 
 - **`TauCeti.Combinatorics.RibbonGraph.{Basic,EulerCharacteristic,Genus,Examples}`**: finite bipartite ribbon graphs (`TauCeti.BipartiteRibbonGraph`), face permutations, Euler characteristic, genus, and `torusDessin`.
-- **`PaperLib.Geometry.PoincareHopf.SpinStructure`**: 2D relative winding (`PoincareHopf.relativeWinding`), singularity crossings, loop reversal/smoothing, discrete spin quadratic refinements (`SpinStructure.QuadraticRefinement`), `H^1` torsor structure, `spinPairingMatrix` orthogonality/inverse, `arfInvariant`, and `±1` theorem.
+- **`PaperLib.Geometry.Manifold.PoincareHopf.SpinStructure`**: 2D relative winding (`PoincareHopf.relativeWinding`), singularity crossings, loop reversal/smoothing, discrete spin quadratic refinements (`SpinStructure.QuadraticRefinement`), `H^1` torsor structure, `spinPairingMatrix` orthogonality/inverse, `arfInvariant`, and `±1` theorem.
 - **`PaperLib.LinearAlgebra.ExteriorAlgebra.Berezin`**: paired Grassmann generators, Berezin integration (`ExteriorAlgebra.berezinPairInt`), blowup-chain and alternating-cycle sign lemmas, and Berezin determinant identities.
 
 ## Module Map (`Papers.arxiv_2408_12066`)
@@ -32,7 +37,7 @@ The formalization reuses upstream canonical carriers and two general-purpose `Pa
 2. `Papers/arxiv_2408_12066/Blowup.lean` — `Multiweb`, `BlowupMatching`, `toMultiweb`, edge/vertex inversion permutations (`sigmaEdgePerm`, `sigmaBlackPerm`, `sigmaWhitePerm`), `blowupSign`, and reference lift `DimerCover.liftBlowup`.
 3. `Papers/arxiv_2408_12066/WebTrace.lean` — vertex antisymmetric tensors (`ketBlack`, `braWhite`), `edgeTensorAction` (`(Φ e)ᵀ.mulVecLin`), `webTrace` (Eqs. (5)–(9)), click signs `(-1)^(N + 1)`, disjoint union multiplicativity, and `GL_N`/`SL_N` gauge transformation laws.
 4. `Papers/arxiv_2408_12066/MultiwebSplit.lean` — edge-splitting web `Multiweb.splitWeb`, `blowupMultiwebTrace`, `splitWebTrace`, `multiwebTrace`, and equivalence of Eq. (10) and Eq. (11) (`splitWebTrace_eq_factorialProd_mul_blowupMultiwebTrace`, `multiwebTrace_eq_blowupMultiwebTrace`).
-5. `Papers/arxiv_2408_12066/LoopMonodromy.lean` — spanning simple loop multiweb `BipartiteLoop.loopMultiweb`, exterior-power monodromy trace identity `blowupMultiwebTrace_loopMultiweb_slN` and `multiwebTrace_loopMultiweb_slN` (Eq. (15)), and `cycleRibbonGraph`.
+5. `Papers/arxiv_2408_12066/LoopMonodromy.lean` — spanning simple loop multiweb `BipartiteLoop.loopMultiweb`, general `GL_N` exterior-power monodromy identity `blowupMultiwebTrace_loopMultiweb`, `SL_N` specialization `blowupMultiwebTrace_loopMultiweb_slN` / `multiwebTrace_loopMultiweb_slN` (Eq. (15)), `cycleRibbonGraph`, and non-`SL_N` backward-edge counterexample `blowupMultiwebTrace_loopMultiweb_ne_unit_mul_trace_of_non_slN`.
 6. `Papers/arxiv_2408_12066/TransposeCounterexample.lean` — literal Eq. (6) (`main.tex:222`) operator `edgeTensorActionLiteralEq3` (retaining legacy `Eq3` identifier suffix), explicit `SL_3(ℤ)` connection `sl3CounterexampleConnection` on `cycleRibbonGraph 3`, and disproof `splitWebTraceLiteralEq3_ne_unit_mul_factorialProd_mul_trace`.
 7. `Papers/arxiv_2408_12066/SurfaceHomology.lean` — cellular mod-2 chain complex (`chainBoundary1`, `chainBoundary2`), `SurfaceHomologyZ2`, dimension `2g` (`finrank_surfaceHomologyZ2`), and nondegenerate `surfaceIntersectionForm`.
 8. `Papers/arxiv_2408_12066/ChordPairing.lean` — combinatorial chord-pairing loop system (`chordLoopQuad`, `permLoopQuad`) and `Fin 4` adjacent-swap base case.
@@ -59,7 +64,7 @@ The formalization reuses upstream canonical carriers and two general-purpose `Pa
 | :--- | :--- |
 | Sec. II.A, Eqs. (5)–(9) (`webTrace`, clicks, disjoint union, `SL_N` invariance) | `webTrace`, `webTrace_clickBlack`, `webTrace_clickWhite`, `webTrace_disjointUnion`, `webTrace_gaugeConnection_slN` (`WebTrace`) |
 | Sec. II.A, Eqs. (10)–(13) (multiweb trace, blowup matching sum) | `splitWebTrace_eq_factorialProd_mul_blowupMultiwebTrace`, `multiwebTrace_eq_blowupMultiwebTrace`, `BlowupMatching.blowupSign_eq_neg_one_pow` (`MultiwebSplit`, `Blowup`) |
-| Sec. II.A, Eq. (15) (`tr(loop_k, Φ) = ± tr(⋀^k mon(loop))`) | `blowupMultiwebTrace_loopMultiweb_slN`, `multiwebTrace_loopMultiweb_slN` (`LoopMonodromy`) |
+| Sec. II.A, Eq. (15) (`tr(loop_k, Φ) = ± tr(⋀^k mon(loop))`) | `blowupMultiwebTrace_loopMultiweb`, `blowupMultiwebTrace_loopMultiweb_slN`, `multiwebTrace_loopMultiweb_slN`, `blowupMultiwebTrace_loopMultiweb_ne_unit_mul_trace_of_non_slN` (`LoopMonodromy`) |
 | Sec. II.B, Eq. (17) (Kasteleyn face condition & spin correspondence) | `invQuadForm_ciliation_faceBoundary`, `kasteleynQuadRefinement`, `exists_kasteleynSigning_ref_one`, `kasteleynQuadRefinement_eq_iff_gauge` (`LoopSystemRelations`, `SurfaceSpin`), `face_even_singularity_index_of_kasteleyn` (`CycleWinding`) |
 | Sec. III Theorem 1 (Rank-1 Kasteleyn on surfaces) | `det_kasteleynMatrix_eq_spin_sum` (`RankOneDimers`) |
 | Sec. III Lemma 2 (`lem:grassmann_equals_winding`) | `AlternatingCycle.relativeWinding` (`CycleWinding`), `prod_alternatingCycle_grassmann_kasteleyn`, `alternatingCycle_grassmann_coeff_eq_loopSpinSign`, `prod_alternatingCycle_grassmann_eq_loopSpinSign`, `dimerPairGrassmann_eq_quadRefinement` (`RankOneDimers`) |
@@ -75,7 +80,7 @@ The formalization reuses upstream canonical carriers and two general-purpose `Pa
 
 ## Formalization Notes
 
-This section documents mathematical discrepancies identified while formalizing Sri Tata, *Rank-$N$ Dimer Models on Surfaces* (`arXiv:2408.12066v1`), against `main.tex`.
+This section documents mathematical discrepancies, exact hypothesis refinements, and modeling choices identified while formalizing Sri Tata, *Rank-$N$ Dimer Models on Surfaces* (`arXiv:2408.12066v1`), against `main.tex`.
 
 ### 1. Transpose Convention in Edge Connection Action (Eq. (6), `main.tex:222`)
 
@@ -86,3 +91,21 @@ This section documents mathematical discrepancies identified while formalizing S
 - **Discrepancy**: In Eq. (11) (`main.tex:307`), each blowup matching edge `(b^{(i)}, w^{(j)})` contributes `(\phi_{b,w})_{i,j}` (row index `i` at the black vertex and column index `j` at the white vertex), and in Eq. (15) (`main.tex:345`), the loop-$k$ multiweb trace matches `tr(⋀^k mon(loop))` with `mon(L) = ϕ_{b_1,w_1} ϕ_{w_1,b_2} ⋯` (Eq. (14)). Under the literal non-transposed action of Eq. (6), contracting `⟨w|` against `ϕ_e |b⟩` reverses row and column indices to `(ϕ_{b,w})_{j,i}`, turning every edge connection matrix into its transpose `(ϕ_{b,w})ᵀ` and changing `tr(⋀^k mon(loop))` whenever the edge matrices do not commute (`tr(Aᵀ Bᵀ Cᵀ) ≠ tr(A B C)` in general).
 - **Lean counterexample**: In `Papers/arxiv_2408_12066/TransposeCounterexample.lean`, `edgeTensorActionLiteralEq3`, `webTraceLiteralEq3`, and `splitWebTraceLiteralEq3` (retaining legacy `Eq3` identifier suffixes) implement the literal non-transposed action of Eq. (6). On the connected 6-cycle `cycleRibbonGraph 3` (`N = 3, k = 1`) equipped with the explicit `SL_3(ℤ)` connection `sl3CounterexampleConnection` (`sl3CounterexampleConnection_det`), theorem `splitWebTraceLiteralEq3_ne_unit_mul_factorialProd_mul_trace` proves that `splitWebTraceLiteralEq3` evaluates to `±24` (reflecting `tr(Aᵀ Bᵀ Cᵀ) = 3`), whereas `(m₀.factorialProd) * tr(⋀^1 mon(loop)) = ±32` (reflecting `tr(A B C) = 4`), so no sign `u : ℤˣ` reconciles literal Eq. (6) with Eq. (11) and Eq. (15).
 - **Formalization resolution**: In `Papers/arxiv_2408_12066/WebTrace.lean`, `edgeTensorAction` applies `(Φ e)ᵀ.mulVecLin`, corresponding to `\phi_e(|i, e⟩) = ∑_j (\phi_e)_{i,j} |j, e⟩` (equivalently `⟨j, e | ϕ_e | i, e⟩ = (\phi_e)_{i,j}`), under which `multiwebTrace_eq_blowupMultiwebTrace` (Eq. (10) = Eq. (11)) and `multiwebTrace_loopMultiweb_slN` (Eq. (15)) hold verbatim.
+
+### 2. Backward-Edge Determinant Factor in Loop Monodromy (Eq. (15), `main.tex:345`)
+
+- **Compiled source location**: `main.tex`, lines 203, 266, and 339–347 (Section II.A, Eq. (15)).
+- **Source statement**: Section II.A defines connections with values in `GL_N` (`main.tex:203, 266`) and states in Eq. (15) (`main.tex:345`) that for a simple loop multiweb `loop_k` with multiplicity `k` on forward edges `b_r → w_r` and `N - k` on backward edges `w_r → b_{r+1}`,
+  $$\tr(\mathrm{loop}_k, \Phi) = \pm \tr\left(\Lambda^k \mathrm{mon}(\mathrm{loop})\right),$$
+  without explicitly restricting the backward-edge connection matrices to `SL_N`.
+- **Discrepancy**: In the blowup expansion, each backward edge `e = L.backwardEdge r` carries an `(N - k) × (N - k)` minor of `Φ_e`, which by Jacobi's complementary-minor identity equals `± det(Φ_e)` times the complementary `k × k` minor of `Φ_e⁻¹`. Consequently, the exact identity for arbitrary `GL_N` connections is
+  $$\tr(\mathrm{loop}_k, \Phi) = \pm \left(\prod_{r} \det(\Phi_{\text{backward}, r})\right) \tr\left(\Lambda^k \mathrm{mon}(\mathrm{loop})\right).$$
+  Whenever `∏_r det(Φ (L.backwardEdge r)) ≠ ±1`, literal Eq. (15) fails in magnitude.
+- **Lean counterexample**: In `Papers/arxiv_2408_12066/LoopMonodromy.lean`, `nonSL2BackwardConnection` assigns `I_2` to the forward edge and `2 • I_2` (`det = 4`) to the backward edge of `cycleRibbonGraph 1` (`N = 2, k = 1`). Theorems `blowupMultiwebTrace_loopMultiweb_ne_unit_mul_trace_of_non_slN` and `multiwebTrace_loopMultiweb_ne_unit_mul_trace_of_non_slN` prove that the loop-`1` multiweb trace equals `±4` whereas `tr(⋀^1 mon(loop)) = tr((1/2) I_2) = 1`, so no sign `u : ℤˣ` makes Eq. (15) hold without the backward-edge `SL_N` hypothesis.
+- **Formalization resolution**: `LoopMonodromy.lean` proves the exact general `GL_N` identity `blowupMultiwebTrace_loopMultiweb` carrying `∏ r, (Φ (L.backwardEdge r)).1.det`, and specializes to Eq. (15) in `blowupMultiwebTrace_loopMultiweb_slN` and `multiwebTrace_loopMultiweb_slN` under the explicit hypothesis `hSL : ∀ r, (Φ (L.backwardEdge r)).1.det = 1`.
+
+### 3. Combinatorial-Topological Surface Formulation and Explicit Domain Guards
+
+- **Combinatorial ribbon graphs and cellular mod-2 homology (`SurfaceHomology.lean`, `SurfaceSpin.lean`)**: Smooth surface embeddings of finite bipartite graphs (`main.tex:201, 366`) are modeled combinatorially via `TauCeti.BipartiteRibbonGraph` with counterclockwise face-boundary permutation `facePerm = (rotW * rotB)⁻¹` matching Eq. (17) (`main.tex:396–402`), cellular mod-2 homology `SurfaceHomologyZ2` (`finrank = 2g` for connected `Γ`), and nondegenerate `surfaceIntersectionForm`.
+- **Cycle-wise `Circle`-valued vector fields (`CycleWinding.lean`, `PaperLib.Geometry.Manifold.PoincareHopf.SpinStructure`)**: Instead of constructing global smooth tangent vector fields with isolated singularities on a smooth 2-manifold (`main.tex:366–404, 498–524, 839–860, 1124–1170`), the piecewise-linear angle twist induced by Kasteleyn signs `ε` along each alternating cycle (`AlternatingCycle`, `BlowupAlternatingCycle`) and face boundary is realized as an explicit continuous nowhere-vanishing `Circle`-valued vector field `sec22CycleVectorField` relative to `cycleTangent` (`z ↦ i * z`). Its topological relative winding `PoincareHopf.relativeWinding` preserves the exact winding numbers, face singularity parity (`face_even_singularity_index_of_kasteleyn`), loop spin signs, crossing-resolution laws (Lemmas 8–10), quadratic refinement correspondence (Theorem 11), pairing-matrix inverse (Lemma 12), and Arf invariant `±1` (Lemma 13) without circularity.
+- **Explicit standard domain hypotheses (`LoopMonodromy.lean`, `RankOneDimers.lean`, `RankNDimers.lean`)**: Hypotheses left implicit in the paper's prose are stated explicitly on the Lean declarations: `Γ.IsConnected` (for `finrank_surfaceHomologyZ2 = 2g`, `card_surfaceSpinStructure = 2^(2g)`, and Arf/partition-function identities), `0 < N` (for non-empty rank-`N` blowup index sets), `[Field K] [CharZero K]` (for `multiwebTrace` factorial normalization `1 / ∏ e, m_e!` in Eq. (10), `main.tex:270`), and `[Invertible (2 : S)]` (for `1 / 2^g` in Corollary 4, `main.tex:721–734`), while ring-level formulations (`blowupMultiwebTrace`, `totalPartitionFunc`, `det_twistedKasteleynMatrix_eq_spin_sum`) hold over any commutative ring `S`.

@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Alex Kalbach, Ted Chinburg,
-"LLL Algorithm for Lattice Basis Reduction", arXiv:2410.22196 (v1),
-https://arxiv.org/abs/2410.22196v1. Original paper copyright (c) 2024 the author(s),
+"LLL Algorithm for Lattice Basis Reduction", arXiv:2410.22196 (v2),
+https://arxiv.org/abs/2410.22196v2. Original paper copyright (c) 2024 the author(s),
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4;
@@ -17,7 +17,7 @@ Formalization of the basis determinant `D(B) = √(det(Bᵀ B))`, its Gram–Sch
 for square and rectangular bases, the prefix-determinant size function `S(B)`, Gram–Schmidt norm
 bounds and adjacent-swap norm monotonicity, and equivariance of Gram–Schmidt orthogonalization,
 LLL reduction predicates, `D(B)`, and `S(B)` under positive scalar multiplication from Section 4 of
-Alex Kalbach and Ted Chinburg, *LLL Algorithm for Lattice Basis Reduction* (`arXiv:2410.22196v1`).
+Alex Kalbach and Ted Chinburg, *LLL Algorithm for Lattice Basis Reduction* (`arXiv:2410.22196v2`).
 
 ## Main declarations
 
@@ -50,7 +50,7 @@ Alex Kalbach and Ted Chinburg, *LLL Algorithm for Lattice Basis Reduction* (`arX
 
 ## Source correspondence
 
-Corresponds to Section 4 of `main.tex` (`arXiv:2410.22196v1`):
+Corresponds to Section 4 of `main.tex` (`arXiv:2410.22196v2`):
 - Definition 4.1 (`main.tex:399-404`): `Papers.arxiv_2410_22196.basisMatrix`,
   `Papers.arxiv_2410_22196.basisDet`, `Papers.arxiv_2410_22196.basisDet_nonneg`,
   `Papers.arxiv_2410_22196.det_transpose_mul_basisMatrix_nonneg`.

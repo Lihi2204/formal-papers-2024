@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhengtang Tan, Shouchuan Zhang,
-   "Classification of quasi-affine Generalized Dynkin Diagrams with Rank $3$ and Rank $2$",
+   "Classification of quasi-affine Generalized Dynkin Diagrams with Rank 3 and Rank 2",
    arXiv:2406.12867 (v1), https://arxiv.org/abs/2406.12867. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -14,13 +14,13 @@ public import Papers.arxiv_2406_12867.Part3_Rank2SporadicAndClassical
 import Mathlib.Tactic.Group
 
 /-!
-# Section 4 Appendix: Omitting One Vertex in Rank-3 GDDs (`arXiv:2406.12867`)
+# Section 5 Appendix: Omitting One Vertex in Rank-3 GDDs (`arXiv:2406.12867`)
 
-Formalizes all 23 vertex-omission entries (42 individual sub-diagram classifications across linear
-chains and 3-cycles) in Section 4 (`Appendix: Omitting one vertex in GDDs with rank 3`, `main.tex`
-L167787–167858) of Tan and Zhang (`arXiv:2406.12867v1`) for the chambers of Rows 7, 9, 13, 15, 16,
-17, and 18 of Heckenberger's Table 2. Every theorem is proved unconditionally under standard Lean
-axioms alone (`0` megatheorems).
+Formalizes all 26 vertex-omission theorems (22 linear chains and 4 three-cycles, covering 48
+individual sub-diagram classifications) in Section 5 (`Appendix: Omitting one vertex in GDDs with
+rank 3`, `main.tex` L167787–167858) of Tan and Zhang (`arXiv:2406.12867v1`) for the chambers of
+Rows 7, 9, 13, 15, 16, 17, and 18 of Heckenberger's Table 2. Every theorem is proved unconditionally
+under standard Lean axioms alone (`0` megatheorems).
 -/
 
 public section

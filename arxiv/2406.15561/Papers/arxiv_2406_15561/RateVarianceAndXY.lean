@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francesco Coghi, "Current fluctuations of a
-   self-interacting diffusion on a ring", arXiv:2406.15561 (v1),
-   https://arxiv.org/abs/2406.15561v1, DOI: https://doi.org/10.1088/1751-8121/ad9788. Original
+   self-interacting diffusion on a ring", arXiv:2406.15561 (v4),
+   https://arxiv.org/abs/2406.15561v4, DOI: https://doi.org/10.1088/1751-8121/ad9788. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -44,7 +44,7 @@ import Papers.arxiv_2406_15561.VariationalEulerLagrange
 # Small-Current Rate Expansion, Asymptotic Variance, Mean-Field XY Model, and Monte Carlo
 
 Formalization of §3.2.5 (`:706–735`), §4.1–§4.2 (`:741–821`), Appendix C (`:1023–1064`), and
-Appendix D (`:1066–1089`) of `arXiv:2406.15561v1`, under standard Lean axioms.
+Appendix D (`:1066–1089`) of `arXiv:2406.15561v4`, under standard Lean axioms.
 
 ## Main declarations
 
@@ -74,7 +74,7 @@ Appendix D (`:1066–1089`) of `arXiv:2406.15561v1`, under standard Lean axioms.
 
 ## Source correspondence & errata
 
-* `SIDRing_JPAResub.tex` (`arXiv:2406.15561v1`):
+* `SIDRing_JPAResub.tex` (`arXiv:2406.15561v4`):
   §3.2.5 Eqs. (85)–(89) (`:706–735`), §4.1–§4.2 Eqs. (90)–(94) (`:741–821`),
   Appendix C Eqs. (117)–(122) (`:1023–1064`), Appendix D Eqs. (123)–(125) (`:1066–1089`).
 * Erratum at Eq. (118) (`:1038`): `-dH_N / dθ_i` of the symmetric double sum

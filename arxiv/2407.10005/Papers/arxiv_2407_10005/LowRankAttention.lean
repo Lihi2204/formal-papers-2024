@@ -46,12 +46,12 @@ noiseless spectral risk formulas, and a two-dimensional witness under standard L
   specializations, and non-degenerate two-dimensional witness.
 
 ## Source correspondence (`arXiv:2407.10005v1`)
-* `sec/main.tex` (lines 104–130): `\label{sec:low rank}`, Lemma 5
-  (`\label{low rank attn}`, `\eqref{formula low rank}`: `low_rank_attn`, `low_rank_attn_psd`),
+* `sec/main.tex` (lines 104–130): Section 3.2, Lemma 3
+  (Eq. (13): `low_rank_attn`, `low_rank_attn_psd`),
   `trace_eq_sum_eigenvalues₀`, and noiseless risk (`optPgdRisk_independent_noiseless_spectral`).
 * `app/proof_low_rank.tex` (lines 68–99): whitened covariances
   (`posSemidef_whitenedTaskCov`, `posDef_whitenedTaskCov`, `posSemidef_subspace`), subspace risk
-  (`pgdRisk_subspace_eq`), `\eqref{ebst eq}` (`lowRankSubspaceOptMatrix`,
+  (`pgdRisk_subspace_eq`), Eq. (51) (`lowRankSubspaceOptMatrix`,
   `pgdRisk_subspace_min_eq`), and top-`r` attainment (`isHermitian_half_add_transpose`,
   `topEigenvectorMatrix`, `lowRankOptWeight`).
 
@@ -178,7 +178,7 @@ theorem exists_lowRankAttPred_eq_pgdPred {W : Matrix (Fin d) (Fin d) ℝ} (hW : 
   let Wk : Matrix (Fin (d + 1)) (Fin r) ℝ := Matrix.of (Fin.snoc (fun k : Fin d ↦ Rᵀ k) 0)
   have h1 : attWkOfPgd (d := d) = 1 := rfl
   have h2 : attWqOfPgd W =
-      Matrix.of (Fin.snoc (fun k : Fin d ↦ Fin.snoc (α := fun _ ↦ ℝ) (W k) 0) 0) := rfl
+      Matrix.of (Fin.snoc (fun k : Fin d ↦ Fin.snoc (α := fun _ ↦ ℝ) (W k) 0) 0) := by rfl
   have hker_eq : Wq * Wkᵀ = attWqOfPgd W * (attWkOfPgd (d := d))ᵀ := by
     rw [h1, Matrix.transpose_one, Matrix.mul_one, h2, hLR]; ext a b
     refine Fin.lastCases ?_ (fun _ ↦ ?_) a <;> refine Fin.lastCases ?_ (fun _ ↦ ?_) b <;>

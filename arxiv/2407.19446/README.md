@@ -1,20 +1,22 @@
 # Leave-One-Out Analysis for Nonconvex Robust Matrix Completion with General Thresholding Functions
 
-Lean 4 formalization of Tianming Wang and Ke Wei, *"Leave-One-Out Analysis for Nonconvex Robust Matrix Completion with General Thresholding Functions"* (`arXiv:2407.19446v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Tianming Wang and Ke Wei, *"Leave-One-Out Analysis for Nonconvex Robust Matrix Completion with General Thresholding Functions"* (`arXiv:2407.19446v2`).
 
 ## Source & Attribution
 
 - **Title**: *Leave-One-Out Analysis for Nonconvex Robust Matrix Completion with General Thresholding Functions*
 - **Author(s)**: Tianming Wang, Ke Wei
 - **Copyright**: Copyright © 2025 Tianming Wang, Ke Wei (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2407.19446 (`arXiv:2407.19446v1`); arXiv cs.IT (2025)
+- **Source**: https://arxiv.org/abs/2407.19446 (`arXiv:2407.19446v2`); arXiv cs.IT (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All compiled mathematical definitions, assumptions, lemmas, theorems, and remarks in `main.tex` (`arXiv:2407.19446v1`) are formalized and proved with no `sorry`s. All paper-specific declarations live inside `namespace Papers.arxiv_2407_19446` and are exported through `Papers/arxiv_2407_19446.lean`.
+All compiled mathematical definitions, assumptions, lemmas, theorems, and remarks in `main.tex` (`arXiv:2407.19446v2`) are formalized and proved with no `sorry`s. All paper-specific declarations live inside `namespace Papers.arxiv_2407_19446` and are exported through `Papers/arxiv_2407_19446.lean`.
 
 Section 2.2 (`Numerical Experiments`, Figures 1–2) reports empirical phase-transition plots, and Section 6 (`Conclusion`) is prose summary; neither contains formal mathematical claims.
 

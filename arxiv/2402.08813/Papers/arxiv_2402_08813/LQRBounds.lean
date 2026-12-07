@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Berk Bozkurt, Aditya Mahajan, Ashutosh
    Nayyar, Yi Ouyang, "Model approximation in MDPs with unbounded per-step cost",
-   arXiv:2402.08813, https://arxiv.org/abs/2402.08813. Original paper copyright (c) 2024 the
+   arXiv:2402.08813v1, https://arxiv.org/abs/2402.08813v1. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Basic
 /-!
 # LQR Policy Stability, Strictness Counterexample, Approximation Bounds, and Model Instability
 
-This module formalizes the LQR model-approximation results of Section 4.4–4.5 and Appendix D:
+This module formalizes the LQR model-approximation results of Section 4.4–4.5 and Appendix H:
 linear feedback policy stability (`lqrLinearPolicy_isPolicyStable`), the strict-inequality
 boundary counterexample on `ass:LQ` (`UnstrictAssmLQ`, `erratum1L`,
 `not_unstrictAssmLQ_implies_assmStability`), the repaired strict assumption `AssmLQ` and `lem_LQ`,
@@ -53,7 +53,7 @@ certainty-equivalence corollary, a nontrivial 2D joint inhabitation witness
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2402.08813`):
+Corresponds to `main.tex` (`arXiv:2402.08813v1`):
 * `main.tex:881-923` (`ass:LQ`, `lem:LQ`): `lqrLinearPolicy_isPolicyStable`, `lqrBSigma`,
   `lqrBSigmaOp`, `lqrKappa`, `UnstrictAssmLQ`, `AssmLQ`, `lem_LQ`.
 * `main.tex:926-984`, `1742-1844` (`prop:LQR`, `append:lqr`, certainty equivalence remark):
@@ -383,7 +383,7 @@ theorem AssmLQ.muStar_isPolicyStable {ns na : ℕ} {L Lhat : LQRModel ns na} {�
     hLQ.γ_mul_κ_lt_one ((le_max_left _ _).trans (le_max_left _ _))
     (((le_max_right _ _).trans (le_max_right _ _)).trans (le_max_right _ _))
 
-/-- `Lemma \ref{lem:LQ}` (`main.tex:902-923`, repaired): strict `AssmLQ` implies both
+/-- `Lemma 7` (`main.tex:902-923`, repaired): strict `AssmLQ` implies both
 `AssmStability` and `AssmN1` with constant `κ = lqrKappa L Lhat ℓ P Phat`. -/
 theorem lem_LQ {ns na : ℕ} {L Lhat : LQRModel ns na} {ℓ : ℝ} {hℓ : 0 < ℓ}
     {hDP : AssmDPSolvable (lqrMDP L) (lqrMDP Lhat) (lqrWeight ℓ)}
@@ -754,12 +754,13 @@ theorem not_unstrictAssmLQ_implies_assmStability_lqrKappa :
         UnstrictAssmLQ L Lhat ℓ hℓ hDP P Phat →
         AssmStability (lqrMDP L) (lqrMDP Lhat) (lqrKappa L Lhat ℓ P Phat) (lqrWeight ℓ) hDP) := by
   intro hall
+  let _ := erratum1_assmDPSolvable.origDP
   exact not_assmStability_erratum1 (lqrKappa erratum1L erratum1L 1 1 1)
     (hall erratum1L erratum1L 1 one_pos erratum1_assmDPSolvable 1 1 unstrictAssmLQ_erratum1)
 
 end NoiseAndErratum1
 
-/-! ### 3. `Proposition \ref{prop:LQR}` (`eq:LQ-bound`, `eq:LQ-bound-simple`, Certainty Equiv.) -/
+/-! ### 3. `Proposition 1` (`eq:LQ-bound`, `eq:LQ-bound-simple`, Certainty Equiv.) -/
 
 section PropLQR
 
@@ -776,7 +777,7 @@ theorem lqrDStar_def {ns na : ℕ} (L : LQRModel ns na) (Phat : Matrix (Fin ns) 
       (L.Q + L.γ • L.Aᵀ * Phat * L.A -
         L.γ ^ 2 • L.Aᵀ * Phat * L.B * (L.R + L.γ • L.Bᵀ * Phat * L.B)⁻¹ *
           (L.Bᵀ * Phat * L.A)) - Phat :=
-  (rfl)
+  by rfl
 
 /-- `lqrDStar L Phat = Matrix.riccatiStep (√L.γ • L.A) (√L.γ • L.B) L.Q L.R Phat - Phat`. -/
 theorem lqrDStar_eq_riccatiStep_sub {ns na : ℕ} (L : LQRModel ns na)
@@ -1018,7 +1019,7 @@ private lemma lqr_bellmanOptMismatchERealAlpha_le {ns na : ℕ} {L Lhat : LQRMod
   exact (ENNReal.toReal_mono ENNReal.ofReal_ne_top hle_enn).trans_eq
     (ENNReal.toReal_ofReal (le_max_of_le_right (abs_nonneg _)))
 
-/-- `Proposition \ref{prop:LQR}` (`eq:LQ-bound`, `main.tex:926-939`): for any `α₂ : ℝ`, under
+/-- `Proposition 1` (`eq:LQ-bound`, `main.tex:926-939`): for any `α₂ : ℝ`, under
 `AssmDPSolvable` and `AssmLQ`,
 `‖V^{\hat π^\star} - V^\star‖_w ≤ (1 / (1 - γ κ)) (max (ρ(D^\star) / ℓ) |d_Σ + α₂| +
 max (ρ(D^{\hat π^\star}) / ℓ) |d_Σ + α₂|)`. -/

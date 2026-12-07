@@ -68,7 +68,7 @@ In `namespace Papers.arxiv_2407_07379`:
   whereas line 157 and line 270 (`ν = -1`) use `- ν √(u₃² - u₁² - u₂²)` so that normal
   maximizers yield `+ √(u₃² - u₁² - u₂²)` (`pontryagin1_pos_nu_sign_witness`).
 * Subsection 2.2, line 240: the displayed vertical ODE omits `1 / 2` on the horizontal drift terms,
-  whereas `\eqref{eq:sys}` (line 139) and `z(t) = (t + \sin t) / 2` (line 257) include `1 / 2`
+  whereas Eq. (6) (line 139) and `z(t) = (t + \sin t) / 2` (line 257) include `1 / 2`
   (`hasDerivAt_abnTraj1`).
 * Subsection 2.2, line 250: the polar-angle substitution writes `h₃ = 1` in `θ = h₃ t + θ₀`, whereas
   maximization in Region 2 requires `h₃ < 0` (`h₃ = -1`, `θ(t) = θ₀ - t`), matching the integrated
@@ -80,7 +80,7 @@ In `namespace Papers.arxiv_2407_07379`:
   (`normMax1_discrepancy_witness`, `hamiltonian1_normCovec1`).
 -/
 
-@[expose] public section
+public section
 noncomputable section
 namespace Papers.arxiv_2407_07379
 open Filter MeasureTheory Set Topology Heisenberg
@@ -129,12 +129,13 @@ Hamiltonians `(h₁, h₂, h₃) = (a - c y / 2, b + c x / 2, c)`. -/
 def leftInvHam1 (q p : ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ :=
   (p.1 - p.2.2 * q.2.1 / 2, p.2.1 + p.2.2 * q.1 / 2, p.2.2)
 lemma leftInvHam1_def (q p : ℝ × ℝ × ℝ) :
-    leftInvHam1 q p = (p.1 - p.2.2 * q.2.1 / 2, p.2.1 + p.2.2 * q.1 / 2, p.2.2) := rfl
+    leftInvHam1 q p = (p.1 - p.2.2 * q.2.1 / 2, p.2.1 + p.2.2 * q.1 / 2, p.2.2) := by rfl
 @[simp, grind =] lemma leftInvHam1_fst (q p : ℝ × ℝ × ℝ) :
-    (leftInvHam1 q p).1 = p.1 - p.2.2 * q.2.1 / 2 := rfl
+    (leftInvHam1 q p).1 = p.1 - p.2.2 * q.2.1 / 2 := by rfl
 @[simp, grind =] lemma leftInvHam1_snd_fst (q p : ℝ × ℝ × ℝ) :
-    (leftInvHam1 q p).2.1 = p.2.1 + p.2.2 * q.1 / 2 := rfl
-@[simp, grind =] lemma leftInvHam1_snd_snd (q p : ℝ × ℝ × ℝ) : (leftInvHam1 q p).2.2 = p.2.2 := rfl
+    (leftInvHam1 q p).2.1 = p.2.1 + p.2.2 * q.1 / 2 := by rfl
+@[simp, grind =] lemma leftInvHam1_snd_snd (q p : ℝ × ℝ × ℝ) : (leftInvHam1 q p).2.2 = p.2.2 := by
+  rfl
 /-- Linear isomorphism at fixed state `q` between canonical covectors `p` and left-invariant
 Hamiltonians `h`. -/
 def leftInvHam1Equiv (q : ℝ × ℝ × ℝ) : (ℝ × ℝ × ℝ) ≃ₗ[ℝ] (ℝ × ℝ × ℝ) where
@@ -144,17 +145,18 @@ def leftInvHam1Equiv (q : ℝ × ℝ × ℝ) : (ℝ × ℝ × ℝ) ≃ₗ[ℝ] (
   map_smul' _ _ := by ext <;> simp [leftInvHam1_def] <;> ring
   left_inv _ := by ext <;> simp [leftInvHam1_def]
   right_inv _ := by ext <;> simp [leftInvHam1_def]
-lemma leftInvHam1Equiv_def (q p : ℝ × ℝ × ℝ) : leftInvHam1Equiv q p = leftInvHam1 q p := rfl
+lemma leftInvHam1Equiv_def (q p : ℝ × ℝ × ℝ) : leftInvHam1Equiv q p = leftInvHam1 q p := by rfl
 lemma leftInvHam1Equiv_symm_def (q h : ℝ × ℝ × ℝ) :
-    (leftInvHam1Equiv q).symm h = (h.1 + h.2.2 * q.2.1 / 2, h.2.1 - h.2.2 * q.1 / 2, h.2.2) := rfl
+    (leftInvHam1Equiv q).symm h = (h.1 + h.2.2 * q.2.1 / 2, h.2.1 - h.2.2 * q.1 / 2, h.2.2) := by
+  rfl
 @[simp, grind =] lemma leftInvHam1Equiv_apply (q p : ℝ × ℝ × ℝ) :
-    leftInvHam1Equiv q p = leftInvHam1 q p := rfl
+    leftInvHam1Equiv q p = leftInvHam1 q p := by rfl
 @[simp, grind =] lemma leftInvHam1Equiv_symm_fst (q h : ℝ × ℝ × ℝ) :
-    ((leftInvHam1Equiv q).symm h).1 = h.1 + h.2.2 * q.2.1 / 2 := rfl
+    ((leftInvHam1Equiv q).symm h).1 = h.1 + h.2.2 * q.2.1 / 2 := by rfl
 @[simp, grind =] lemma leftInvHam1Equiv_symm_snd_fst (q h : ℝ × ℝ × ℝ) :
-    ((leftInvHam1Equiv q).symm h).2.1 = h.2.1 - h.2.2 * q.1 / 2 := rfl
+    ((leftInvHam1Equiv q).symm h).2.1 = h.2.1 - h.2.2 * q.1 / 2 := by rfl
 @[simp, grind =] lemma leftInvHam1Equiv_symm_snd_snd (q h : ℝ × ℝ × ℝ) :
-    ((leftInvHam1Equiv q).symm h).2.2 = h.2.2 := rfl
+    ((leftInvHam1Equiv q).symm h).2.2 = h.2.2 := by rfl
 /-- Pairing identity `h₁ = ⟨p, X₁(q)⟩`. -/
 theorem leftInvHam1_fst_eq_pair_vecX (q p : ℝ × ℝ × ℝ) :
     (leftInvHam1 q p).1 = p.1 * (vecX q).1 + p.2.1 * (vecX q).2.1 + p.2.2 * (vecX q).2.2 := by
@@ -179,18 +181,18 @@ def pontryagin1 (ν : ℝ) (h u : ℝ × ℝ × ℝ) : ℝ :=
   u.1 * h.1 + u.2.1 * h.2.1 + u.2.2 * h.2.2 - ν * √(u.2.2 ^ 2 - u.1 ^ 2 - u.2.1 ^ 2)
 lemma pontryagin1_def (ν : ℝ) (h u : ℝ × ℝ × ℝ) :
     pontryagin1 ν h u =
-      u.1 * h.1 + u.2.1 * h.2.1 + u.2.2 * h.2.2 - ν * √(u.2.2 ^ 2 - u.1 ^ 2 - u.2.1 ^ 2) := rfl
+      u.1 * h.1 + u.2.1 * h.2.1 + u.2.2 * h.2.2 - ν * √(u.2.2 ^ 2 - u.1 ^ 2 - u.2.1 ^ 2) := by rfl
 /-- Abnormal Pontryagin function `h_u⁰ = u₁ h₁ + u₂ h₂ + u₃ h₃` (`ν = 0`). -/
 def pontryagin1Abn (h u : ℝ × ℝ × ℝ) : ℝ := u.1 * h.1 + u.2.1 * h.2.1 + u.2.2 * h.2.2
 lemma pontryagin1Abn_def (h u : ℝ × ℝ × ℝ) :
-    pontryagin1Abn h u = u.1 * h.1 + u.2.1 * h.2.1 + u.2.2 * h.2.2 := rfl
+    pontryagin1Abn h u = u.1 * h.1 + u.2.1 * h.2.1 + u.2.2 * h.2.2 := by rfl
 @[simp, grind =] theorem pontryagin1_zero (h u : ℝ × ℝ × ℝ) :
     pontryagin1 0 h u = pontryagin1Abn h u := by simp [pontryagin1_def, pontryagin1Abn_def]
 @[simp, grind =] lemma pontryagin1Abn_zero_right (h : ℝ × ℝ × ℝ) : pontryagin1Abn h 0 = 0 := by
   simp [pontryagin1Abn_def]
 /-- Normal Pontryagin function `h_u⁻¹ = u₁ h₁ + u₂ h₂ + u₃ h₃ + √(u₃² - u₁² - u₂²)` (`ν = -1`). -/
 def pontryagin1Norm (h u : ℝ × ℝ × ℝ) : ℝ := pontryagin1 (-1) h u
-lemma pontryagin1Norm_def (h u : ℝ × ℝ × ℝ) : pontryagin1Norm h u = pontryagin1 (-1) h u := rfl
+lemma pontryagin1Norm_def (h u : ℝ × ℝ × ℝ) : pontryagin1Norm h u = pontryagin1 (-1) h u := by rfl
 lemma pontryagin1Norm_eq (h u : ℝ × ℝ × ℝ) :
     pontryagin1Norm h u =
       u.1 * h.1 + u.2.1 * h.2.1 + u.2.2 * h.2.2 + √(u.2.2 ^ 2 - u.1 ^ 2 - u.2.1 ^ 2) := by
@@ -221,7 +223,7 @@ theorem neg_grad_pontryagin1_eq_adjoint1 (ν : ℝ) (q p u : ℝ × ℝ × ℝ) 
         ν * √(u.2.2 ^ 2 - u.1 ^ 2 - u.2.1 ^ 2)) := by
     funext q'; simp [L, pontryagin1_def, leftInvHam1_def]; ring
   rw [hfun, (L.hasFDerivAt.add_const _).fderiv]; ext <;> simp [L] <;> ring
-/-- Along any state curve solving `\eqref{eq:sys}` and canonical covector curve solving
+/-- Along any state curve solving Eq. (6) and canonical covector curve solving
 `a' = -c u₂ / 2`, `b' = c u₁ / 2`, `c' = 0`, `h(t) = leftInvHam1 (q t) (p t)` satisfies
 `h₁' = -h₃ u₂`, `h₂' = h₃ u₁`, `h₃' = 0`. -/
 theorem hasDerivAt_leftInvHam1_of_adjoint {q p : ℝ → ℝ × ℝ × ℝ} {u : ℝ × ℝ × ℝ} {t : ℝ}
@@ -232,8 +234,10 @@ theorem hasDerivAt_leftInvHam1_of_adjoint {q p : ℝ → ℝ × ℝ × ℝ} {u :
   obtain ⟨hq1, hq2, _⟩ := hasDerivAt_controlSys1_iff.mp hq
   obtain ⟨hp1, hp2, hp3⟩ := hasDerivAt_prod3_iff.mp hp
   rw [hasDerivAt_prod3_iff]; refine ⟨?_, ?_, hp3⟩
-  · exact (hp1.fun_sub ((hp3.fun_mul hq2).div_const 2)).congr_deriv (by dsimp; ring)
-  · exact (hp2.fun_add ((hp3.fun_mul hq1).div_const 2)).congr_deriv (by dsimp; ring)
+  · exact (hp1.fun_sub ((hp3.fun_mul hq2).div_const 2)).congr_deriv
+      (by dsimp; rw [leftInvHam1_snd_snd]; ring)
+  · exact (hp2.fun_add ((hp3.fun_mul hq1).div_const 2)).congr_deriv
+      (by dsimp; rw [leftInvHam1_snd_snd]; ring)
 /-- Cauchy--Schwarz bound `|u₁ h₁| + |u₂ h₂| ≤ |u₃ h₃|` for `u ∈ controlSet1` and nonspacelike
 `h` (`h₁² + h₂² - h₃² ≤ 0`). -/
 theorem abs_mul_add_abs_mul_le_first {h u : ℝ × ℝ × ℝ} (hu : u ∈ controlSet1)
@@ -372,33 +376,35 @@ theorem not_bddAbove_pontryagin1Abn_case4 {h : ℝ × ℝ × ℝ}
   linarith [hM ⟨_, hmem k hk0, rfl⟩]
 /-- Control `(cos(θ₀ - t), sin(θ₀ - t), 1)` along the abnormal extremal family. -/
 def abnControl1 (θ₀ t : ℝ) : ℝ × ℝ × ℝ := (Real.cos (θ₀ - t), Real.sin (θ₀ - t), 1)
-lemma abnControl1_def (θ₀ t : ℝ) : abnControl1 θ₀ t = (Real.cos (θ₀ - t), Real.sin (θ₀ - t), 1) :=
+lemma abnControl1_def (θ₀ t : ℝ) :
+    abnControl1 θ₀ t = (Real.cos (θ₀ - t), Real.sin (θ₀ - t), 1) := by rfl
+@[simp, grind =] lemma abnControl1_fst (θ₀ t : ℝ) : (abnControl1 θ₀ t).1 = Real.cos (θ₀ - t) := by
   rfl
-@[simp, grind =] lemma abnControl1_fst (θ₀ t : ℝ) : (abnControl1 θ₀ t).1 = Real.cos (θ₀ - t) := rfl
 @[simp, grind =] lemma abnControl1_snd_fst (θ₀ t : ℝ) :
-    (abnControl1 θ₀ t).2.1 = Real.sin (θ₀ - t) := rfl
-@[simp, grind =] lemma abnControl1_snd_snd (θ₀ t : ℝ) : (abnControl1 θ₀ t).2.2 = 1 := rfl
+    (abnControl1 θ₀ t).2.1 = Real.sin (θ₀ - t) := by rfl
+@[simp, grind =] lemma abnControl1_snd_snd (θ₀ t : ℝ) : (abnControl1 θ₀ t).2.2 = 1 := by rfl
 /-- Left-invariant Hamiltonian covector `(cos(θ₀ - t), sin(θ₀ - t), -1)` along the abnormal
 extremal family (`h₃ = -1`, `θ(t) = θ₀ - t`). -/
 def abnCovec1 (θ₀ t : ℝ) : ℝ × ℝ × ℝ := (Real.cos (θ₀ - t), Real.sin (θ₀ - t), -1)
-lemma abnCovec1_def (θ₀ t : ℝ) : abnCovec1 θ₀ t = (Real.cos (θ₀ - t), Real.sin (θ₀ - t), -1) := rfl
-@[simp, grind =] lemma abnCovec1_fst (θ₀ t : ℝ) : (abnCovec1 θ₀ t).1 = Real.cos (θ₀ - t) := rfl
+lemma abnCovec1_def (θ₀ t : ℝ) : abnCovec1 θ₀ t = (Real.cos (θ₀ - t), Real.sin (θ₀ - t), -1) := by
+  rfl
+@[simp, grind =] lemma abnCovec1_fst (θ₀ t : ℝ) : (abnCovec1 θ₀ t).1 = Real.cos (θ₀ - t) := by rfl
 @[simp, grind =] lemma abnCovec1_snd_fst (θ₀ t : ℝ) :
-    (abnCovec1 θ₀ t).2.1 = Real.sin (θ₀ - t) := rfl
-@[simp, grind =] lemma abnCovec1_snd_snd (θ₀ t : ℝ) : (abnCovec1 θ₀ t).2.2 = -1 := rfl
+    (abnCovec1 θ₀ t).2.1 = Real.sin (θ₀ - t) := by rfl
+@[simp, grind =] lemma abnCovec1_snd_snd (θ₀ t : ℝ) : (abnCovec1 θ₀ t).2.2 = -1 := by rfl
 /-- Abnormal extremal trajectory `(sin(t - θ₀) + sin θ₀, cos(t - θ₀) - cos θ₀, (t + sin t) / 2)`. -/
 def abnTraj1 (θ₀ t : ℝ) : ℝ × ℝ × ℝ :=
   (Real.sin (t - θ₀) + Real.sin θ₀, Real.cos (t - θ₀) - Real.cos θ₀, (t + Real.sin t) / 2)
 lemma abnTraj1_def (θ₀ t : ℝ) :
     abnTraj1 θ₀ t =
       (Real.sin (t - θ₀) + Real.sin θ₀, Real.cos (t - θ₀) - Real.cos θ₀,
-        (t + Real.sin t) / 2) := rfl
+        (t + Real.sin t) / 2) := by rfl
 @[simp, grind =] lemma abnTraj1_fst (θ₀ t : ℝ) :
-    (abnTraj1 θ₀ t).1 = Real.sin (t - θ₀) + Real.sin θ₀ := rfl
+    (abnTraj1 θ₀ t).1 = Real.sin (t - θ₀) + Real.sin θ₀ := by rfl
 @[simp, grind =] lemma abnTraj1_snd_fst (θ₀ t : ℝ) :
-    (abnTraj1 θ₀ t).2.1 = Real.cos (t - θ₀) - Real.cos θ₀ := rfl
+    (abnTraj1 θ₀ t).2.1 = Real.cos (t - θ₀) - Real.cos θ₀ := by rfl
 @[simp, grind =] lemma abnTraj1_snd_snd (θ₀ t : ℝ) :
-    (abnTraj1 θ₀ t).2.2 = (t + Real.sin t) / 2 := rfl
+    (abnTraj1 θ₀ t).2.2 = (t + Real.sin t) / 2 := by rfl
 /-- `abnTraj1 θ₀` starts at `(0, 0, 0)` at `t = 0`. -/
 @[simp, grind =] theorem abnTraj1_zero (θ₀ : ℝ) : abnTraj1 θ₀ 0 = (0, 0, 0) := by
   ext <;> simp [abnTraj1_def]
@@ -659,8 +665,8 @@ theorem normMax1_discrepancy_witness :
     isGreatest_pontryagin1Norm_region4_eq_one (by norm_num) hR⟩
 /-- Normal Hamiltonian `H(h) = (h₁² + h₂² - h₃²) / 2` governing normal geodesics. -/
 def hamiltonian1 (h : ℝ × ℝ × ℝ) : ℝ := (h.1 ^ 2 + h.2.1 ^ 2 - h.2.2 ^ 2) / 2
-lemma hamiltonian1_def (h : ℝ × ℝ × ℝ) : hamiltonian1 h = (h.1 ^ 2 + h.2.1 ^ 2 - h.2.2 ^ 2) / 2 :=
-  rfl
+lemma hamiltonian1_def (h : ℝ × ℝ × ℝ) :
+    hamiltonian1 h = (h.1 ^ 2 + h.2.1 ^ 2 - h.2.2 ^ 2) / 2 := by rfl
 /-- `hamiltonian1` has zero derivative along any solution of `h₁' = -h₂ h₃`, `h₂' = h₁ h₃`,
 `h₃' = 0`. -/
 theorem hasDerivAt_hamiltonian1_zero_of_ode {h : ℝ → ℝ × ℝ × ℝ} {t : ℝ}
@@ -672,7 +678,7 @@ theorem hasDerivAt_hamiltonian1_zero_of_ode {h : ℝ → ℝ × ℝ × ℝ} {t :
       fun s ↦ ((h s).1 * (h s).1 + (h s).2.1 * (h s).2.1 - (h s).2.2 * (h s).2.2) / 2 := by
     funext s; rw [hamiltonian1_def]; ring
   rw [hfun]; exact hd.congr_deriv (by dsimp; ring)
-/-- Conservation of `hamiltonian1` along any global solution of `\eqref{dh1}`–`\eqref{dh3}`. -/
+/-- Conservation of `hamiltonian1` along any global solution of Eqs. (7)–(9). -/
 theorem hamiltonian1_const_of_ode {h : ℝ → ℝ × ℝ × ℝ}
     (hh : ∀ t : ℝ, HasDerivAt h (-(h t).2.1 * (h t).2.2, (h t).1 * (h t).2.2, 0) t) (t : ℝ) :
     hamiltonian1 (h t) = hamiltonian1 (h 0) :=
@@ -689,13 +695,13 @@ def normControl1 (a θ₀ t : ℝ) : ℝ × ℝ × ℝ :=
 lemma normControl1_def (a θ₀ t : ℝ) :
     normControl1 a θ₀ t =
       (Real.sinh a * Real.cos (θ₀ - t * Real.cosh a),
-       Real.sinh a * Real.sin (θ₀ - t * Real.cosh a), Real.cosh a) := rfl
+       Real.sinh a * Real.sin (θ₀ - t * Real.cosh a), Real.cosh a) := by rfl
 @[simp, grind =] lemma normControl1_fst (a θ₀ t : ℝ) :
-    (normControl1 a θ₀ t).1 = Real.sinh a * Real.cos (θ₀ - t * Real.cosh a) := rfl
+    (normControl1 a θ₀ t).1 = Real.sinh a * Real.cos (θ₀ - t * Real.cosh a) := by rfl
 @[simp, grind =] lemma normControl1_snd_fst (a θ₀ t : ℝ) :
-    (normControl1 a θ₀ t).2.1 = Real.sinh a * Real.sin (θ₀ - t * Real.cosh a) := rfl
+    (normControl1 a θ₀ t).2.1 = Real.sinh a * Real.sin (θ₀ - t * Real.cosh a) := by rfl
 @[simp, grind =] lemma normControl1_snd_snd (a θ₀ t : ℝ) :
-    (normControl1 a θ₀ t).2.2 = Real.cosh a := rfl
+    (normControl1 a θ₀ t).2.2 = Real.cosh a := by rfl
 /-- Left-invariant Hamiltonian covector
 `(sinh a cos(θ₀ - t cosh a), sinh a sin(θ₀ - t cosh a), -cosh a)` along the normal geodesics. -/
 def normCovec1 (a θ₀ t : ℝ) : ℝ × ℝ × ℝ :=
@@ -704,13 +710,13 @@ def normCovec1 (a θ₀ t : ℝ) : ℝ × ℝ × ℝ :=
 lemma normCovec1_def (a θ₀ t : ℝ) :
     normCovec1 a θ₀ t =
       (Real.sinh a * Real.cos (θ₀ - t * Real.cosh a),
-       Real.sinh a * Real.sin (θ₀ - t * Real.cosh a), -Real.cosh a) := rfl
+       Real.sinh a * Real.sin (θ₀ - t * Real.cosh a), -Real.cosh a) := by rfl
 @[simp, grind =] lemma normCovec1_fst (a θ₀ t : ℝ) :
-    (normCovec1 a θ₀ t).1 = Real.sinh a * Real.cos (θ₀ - t * Real.cosh a) := rfl
+    (normCovec1 a θ₀ t).1 = Real.sinh a * Real.cos (θ₀ - t * Real.cosh a) := by rfl
 @[simp, grind =] lemma normCovec1_snd_fst (a θ₀ t : ℝ) :
-    (normCovec1 a θ₀ t).2.1 = Real.sinh a * Real.sin (θ₀ - t * Real.cosh a) := rfl
+    (normCovec1 a θ₀ t).2.1 = Real.sinh a * Real.sin (θ₀ - t * Real.cosh a) := by rfl
 @[simp, grind =] lemma normCovec1_snd_snd (a θ₀ t : ℝ) :
-    (normCovec1 a θ₀ t).2.2 = -Real.cosh a := rfl
+    (normCovec1 a θ₀ t).2.2 = -Real.cosh a := by rfl
 /-- Explicit arc-length parametrized normal geodesic trajectory starting at `(0, 0, 0)`. -/
 def normTraj1 (a θ₀ t : ℝ) : ℝ × ℝ × ℝ :=
   (Real.tanh a * (Real.sin θ₀ - Real.sin (θ₀ - t * Real.cosh a)),
@@ -722,15 +728,15 @@ lemma normTraj1_def (a θ₀ t : ℝ) :
       (Real.tanh a * (Real.sin θ₀ - Real.sin (θ₀ - t * Real.cosh a)),
        Real.tanh a * (Real.cos (θ₀ - t * Real.cosh a) - Real.cos θ₀),
        t * (1 + Real.cosh a ^ 2) / (2 * Real.cosh a) +
-         Real.tanh a ^ 2 * Real.sin (t * Real.cosh a) / 2) := rfl
+         Real.tanh a ^ 2 * Real.sin (t * Real.cosh a) / 2) := by rfl
 @[simp, grind =] lemma normTraj1_fst (a θ₀ t : ℝ) :
-    (normTraj1 a θ₀ t).1 = Real.tanh a * (Real.sin θ₀ - Real.sin (θ₀ - t * Real.cosh a)) := rfl
+    (normTraj1 a θ₀ t).1 = Real.tanh a * (Real.sin θ₀ - Real.sin (θ₀ - t * Real.cosh a)) := by rfl
 @[simp, grind =] lemma normTraj1_snd_fst (a θ₀ t : ℝ) :
-    (normTraj1 a θ₀ t).2.1 = Real.tanh a * (Real.cos (θ₀ - t * Real.cosh a) - Real.cos θ₀) := rfl
+    (normTraj1 a θ₀ t).2.1 = Real.tanh a * (Real.cos (θ₀ - t * Real.cosh a) - Real.cos θ₀) := by rfl
 @[simp, grind =] lemma normTraj1_snd_snd (a θ₀ t : ℝ) :
     (normTraj1 a θ₀ t).2.2 =
       t * (1 + Real.cosh a ^ 2) / (2 * Real.cosh a) +
-        Real.tanh a ^ 2 * Real.sin (t * Real.cosh a) / 2 := rfl
+        Real.tanh a ^ 2 * Real.sin (t * Real.cosh a) / 2 := by rfl
 /-- `normTraj1 a θ₀` starts at `(0, 0, 0)` at `t = 0`. -/
 @[simp, grind =] theorem normTraj1_zero (a θ₀ : ℝ) : normTraj1 a θ₀ 0 = (0, 0, 0) := by
   ext <;> simp [normTraj1_def]
@@ -750,7 +756,7 @@ private lemma hasDerivAt_angle1 (a θ₀ t : ℝ) :
     HasDerivAt (fun s ↦ θ₀ - s * Real.cosh a) (-Real.cosh a) t :=
   ((hasDerivAt_const t θ₀).fun_sub ((hasDerivAt_id t).mul_const (Real.cosh a))).congr_deriv
     (by ring)
-/-- `normCovec1 a θ₀` solves the vertical Hamiltonian subsystem `\eqref{dh1}`–`\eqref{dh3}`. -/
+/-- `normCovec1 a θ₀` solves the vertical Hamiltonian subsystem Eqs. (7)–(9). -/
 theorem hasDerivAt_normCovec1 (a θ₀ t : ℝ) :
     HasDerivAt (normCovec1 a θ₀)
       (-(normCovec1 a θ₀ t).2.1 * (normCovec1 a θ₀ t).2.2,
@@ -883,8 +889,8 @@ private lemma spiral_vert_admissible1 {R T : ℝ} (hR : 0 ≤ R) (hT : 0 ≤ T) 
     rw [lorentzMetric1_deriv_eq_quad (u := fun _ ↦ (0, 0, 1)) (hv_der t), lorentzQuad1_def]
     norm_num
   have hcat := h1.concat h2
-  rcases h1 with ⟨ht1, ⟨K1, hLip1⟩, _, h1_end, _⟩
-  rcases h2 with ⟨ht2, ⟨K2, hLip2⟩, h2_start, _, _⟩
+  rcases (isAdmissibleTraj_def _ _ _ _ _ _).mp h1 with ⟨ht1, ⟨K1, hLip1⟩, _, h1_end, _⟩
+  rcases (isAdmissibleTraj_def _ _ _ _ _ _).mp h2 with ⟨ht2, ⟨K2, hLip2⟩, h2_start, _, _⟩
   have hlen := lorentzianLength_concatTraj lorentzMetric1 ht1 ht2 (h1_end.trans h2_start.symm)
     hLip1 hLip2
   refine ⟨2 * Real.pi + T, by positivity, _, hcat, ?_⟩
@@ -900,7 +906,8 @@ private lemma exists_closed_length_gt1 (q : ℝ × ℝ × ℝ) (L : ℝ) :
   rw [add_neg_cancel] at hγ₀
   have hγ := hγ₀.symmLeftMul frameEquiv12_symm_fderiv_symmLeftMul q
   have hq0 : symmLeftMul q (0, 0, 0) = q := by ext <;> simp [symmLeftMul_def, symmMul_def]
-  rw [hq0] at hγ; rcases hγ₀ with ⟨ht_nn, ⟨K, hLip⟩, _, _, _⟩
+  rw [hq0] at hγ; rcases (isAdmissibleTraj_def _ _ _ _ _ _).mp hγ₀ with
+    ⟨ht_nn, ⟨K, hLip⟩, _, _, _⟩
   refine ⟨t₁, ht₁, fun t ↦ symmLeftMul q (γ₀ t), hγ, ?_⟩
   rw [lorentzianLength1_symmLeftMul ht_nn hLip q]; linarith [le_abs_self L]
 private lemma radial_mem_reachableSet1 (x₁ y₁ : ℝ) :
@@ -916,8 +923,8 @@ private lemma radial_mem_reachableSet1 (x₁ y₁ : ℝ) :
     exact ⟨((hasDerivAt_id t).mul_const x₁).congr_deriv (one_mul _),
       ((hasDerivAt_id t).mul_const y₁).congr_deriv (one_mul _),
       ((hasDerivAt_id t).mul_const S).congr_deriv (by ring)⟩
-  exact ⟨1, γ, (isAdmissibleTraj_of_hasDerivAt continuous_frameEquiv12 zero_le_one h0 h1
-    continuousOn_const hmem hder).1⟩
+  exact mem_causalFuture_iff.mpr ⟨1, γ, (isAdmissibleTraj_of_hasDerivAt continuous_frameEquiv12
+    zero_le_one h0 h1 continuousOn_const hmem hder).1⟩
 /-- Global controllability of the first Lorentzian control system: `q₁ ∈ reachableSet1 q₀` for all
 `q₀, q₁`. -/
 theorem global_controllability_first (q₀ q₁ : ℝ × ℝ × ℝ) : q₁ ∈ reachableSet1 q₀ := by
@@ -931,13 +938,13 @@ theorem global_controllability_first (q₀ q₁ : ℝ × ℝ × ℝ) : q₁ ∈ 
   obtain ⟨R, hR, hz₀_lt⟩ := exists_spiral_radius_lt1 (z₁ - S)
   obtain ⟨t₁, _, γ₁, hγ₁, _⟩ := spiral_vert_admissible1 hR (sub_nonneg.mpr hz₀_lt.le)
   rw [add_sub_cancel] at hγ₁
-  obtain ⟨t₂, γ₂, hγ₂⟩ := radial_mem_reachableSet1 x₁ y₁
+  obtain ⟨t₂, γ₂, hγ₂⟩ := mem_causalFuture_iff.mp (radial_mem_reachableSet1 x₁ y₁)
   have hγ₂' := hγ₂.symmLeftMul frameEquiv12_symm_fderiv_symmLeftMul (0, 0, z₁ - S)
   have hp0 : symmLeftMul (0, 0, z₁ - S) (0, 0, 0) = (0, 0, z₁ - S) := by
     ext <;> simp [symmLeftMul_def, symmMul_def]
   have hp1 : symmLeftMul (0, 0, z₁ - S) (x₁, y₁, S) = (x₁, y₁, z₁) := by
     ext <;> simp [symmLeftMul_def, symmMul_def]
-  rw [hp0, hp1] at hγ₂'; exact ⟨t₁ + t₂, _, hγ₁.concat hγ₂'⟩
+  rw [hp0, hp1] at hγ₂'; exact mem_causalFuture_iff.mpr ⟨t₁ + t₂, _, hγ₁.concat hγ₂'⟩
 /-- The reachable set (causal future) of the first problem from any `q₀` is `Set.univ`. -/
 @[simp] theorem reachableSet1_eq_univ (q₀ : ℝ × ℝ × ℝ) : reachableSet1 q₀ = Set.univ :=
   eq_univ_of_forall (global_controllability_first q₀)
@@ -1052,7 +1059,7 @@ along the abnormal extremal trajectory `abnTraj1 θ₀`. -/
 def abnCanonCovec1 (θ₀ t : ℝ) : ℝ × ℝ × ℝ :=
   (leftInvHam1Equiv (abnTraj1 θ₀ t)).symm (abnCovec1 θ₀ t)
 lemma abnCanonCovec1_def (θ₀ t : ℝ) :
-    abnCanonCovec1 θ₀ t = (leftInvHam1Equiv (abnTraj1 θ₀ t)).symm (abnCovec1 θ₀ t) := rfl
+    abnCanonCovec1 θ₀ t = (leftInvHam1Equiv (abnTraj1 θ₀ t)).symm (abnCovec1 θ₀ t) := by rfl
 
 /-- Applying `leftInvHam1` to `(abnTraj1 θ₀ t, abnCanonCovec1 θ₀ t)` recovers `abnCovec1 θ₀ t`. -/
 @[simp, grind =] theorem leftInvHam1_abnCanonCovec1 (θ₀ t : ℝ) :
@@ -1114,7 +1121,7 @@ private lemma hasDerivAt_quad_half1 (α β γ δ x : ℝ) :
 
 /-- Partial derivatives of the canonical normal Hamiltonian
 `H(q, p) = hamiltonian1 (leftInvHam1 q p)` with respect to `p = (a, b, c)` and `q = (x, y, z)`,
-matching `\eqref{dh1}`–`\eqref{dq}` (lines 317–322). -/
+matching Eqs. (7)–(10) (lines 317–322). -/
 theorem partial_hamiltonian1_leftInvHam1 (q p : ℝ × ℝ × ℝ) :
     let h := leftInvHam1 q p
     HasDerivAt (fun a ↦ hamiltonian1 (leftInvHam1 q (a, p.2.1, p.2.2))) h.1 p.1 ∧
@@ -1159,7 +1166,7 @@ theorem partial_hamiltonian1_leftInvHam1 (q p : ℝ × ℝ × ℝ) :
 
 /-- Equivalence between canonical Hamilton's equations for
 `H(q, p) = hamiltonian1 (leftInvHam1 q p)` and the left-invariant normal ODE system
-`\eqref{dh1}`–`\eqref{dq}` (`q' = frameEquiv12 q (h₁, h₂, -h₃)`, `h₁' = -h₂ h₃`, `h₂' = h₁ h₃`,
+Eqs. (7)–(10) (`q' = frameEquiv12 q (h₁, h₂, -h₃)`, `h₁' = -h₂ h₃`, `h₂' = h₁ h₃`,
 `h₃' = 0`) for `h(s) = leftInvHam1 (q s) (p s)`. -/
 theorem hamiltonian1_canonical_ode_iff {q p : ℝ → ℝ × ℝ × ℝ} {t : ℝ} :
     (let h := leftInvHam1 (q t) (p t);
@@ -1195,7 +1202,8 @@ theorem hamiltonian1_canonical_ode_iff {q p : ℝ → ℝ × ℝ × ℝ} {t : �
 def normCanonCovec1 (a θ₀ t : ℝ) : ℝ × ℝ × ℝ :=
   (leftInvHam1Equiv (normTraj1 a θ₀ t)).symm (normCovec1 a θ₀ t)
 lemma normCanonCovec1_def (a θ₀ t : ℝ) :
-    normCanonCovec1 a θ₀ t = (leftInvHam1Equiv (normTraj1 a θ₀ t)).symm (normCovec1 a θ₀ t) := rfl
+    normCanonCovec1 a θ₀ t = (leftInvHam1Equiv (normTraj1 a θ₀ t)).symm (normCovec1 a θ₀ t) := by
+  rfl
 
 /-- Applying `leftInvHam1` to `(normTraj1 a θ₀ t, normCanonCovec1 a θ₀ t)` recovers
 `normCovec1 a θ₀ t`. -/
@@ -1204,7 +1212,7 @@ lemma normCanonCovec1_def (a θ₀ t : ℝ) :
   (leftInvHam1Equiv (normTraj1 a θ₀ t)).apply_symm_apply (normCovec1 a θ₀ t)
 
 /-- `(normTraj1 a θ₀, normCanonCovec1 a θ₀)` solves the full canonical normal Hamiltonian ODE
-system `\eqref{dh1}`–`\eqref{dq}` (lines 317–322). -/
+system Eqs. (7)–(10) (lines 317–322). -/
 theorem hasDerivAt_normCanonCovec1 (a θ₀ t : ℝ) :
     let q := normTraj1 a θ₀
     let p := normCanonCovec1 a θ₀
@@ -1297,22 +1305,24 @@ theorem eq_abnCovec1_of_ode {h : ℝ → ℝ × ℝ × ℝ} {θ₀ : ℝ}
     have h1 := (hasDerivAt_prod3_iff.mp (hh s)).1
     have h2 := (hasDerivAt_prod3_iff.mp (hasDerivAt_abnCovec1 θ₀ s)).1
     refine (h1.fun_sub h2).congr_deriv ?_
-    dsimp; rw [hh3 s]; ring
+    dsimp; rw [hh3 s, abnCovec1_snd_snd]; ring
   have hd2 : ∀ s : ℝ, HasDerivAt (fun τ ↦ (h τ).2.1 - (abnCovec1 θ₀ τ).2.1) 0 s := fun s ↦ by
     have h1 := (hasDerivAt_prod3_iff.mp (hh s)).2.1
     have h2 := (hasDerivAt_prod3_iff.mp (hasDerivAt_abnCovec1 θ₀ s)).2.1
     refine (h1.fun_sub h2).congr_deriv ?_
-    dsimp; rw [hh3 s]; ring
+    dsimp; rw [hh3 s, abnCovec1_snd_snd]; ring
   have hc1 := is_const_of_deriv_eq_zero (fun s ↦ (hd1 s).differentiableAt)
     (fun s ↦ (hd1 s).deriv) t 0
   have hc2 := is_const_of_deriv_eq_zero (fun s ↦ (hd2 s).differentiableAt)
     (fun s ↦ (hd2 s).deriv) t 0
-  dsimp at hc1 hc2; rw [h0] at hc1 hc2
-  simp only [sub_zero, sub_self] at hc1 hc2
+  change (h t).1 - (abnCovec1 θ₀ t).1 = (h 0).1 - (abnCovec1 θ₀ 0).1 at hc1
+  change (h t).2.1 - (abnCovec1 θ₀ t).2.1 = (h 0).2.1 - (abnCovec1 θ₀ 0).2.1 at hc2
+  rw [h0] at hc1 hc2
+  simp only [sub_zero, abnCovec1_fst, abnCovec1_snd_fst, sub_self] at hc1 hc2
   refine Prod.ext (sub_eq_zero.mp hc1) (Prod.ext (sub_eq_zero.mp hc2) ?_)
   rw [hh3 t, abnCovec1_snd_snd]
 
-/-- Uniqueness for the normal vertical Hamiltonian ODE `\eqref{dh1}`–`\eqref{dh3}`: any global
+/-- Uniqueness for the normal vertical Hamiltonian ODE Eqs. (7)–(9): any global
 solution starting at `(sinh a cos θ₀, sinh a sin θ₀, -cosh a)` equals `normCovec1 a θ₀`. -/
 theorem eq_normCovec1_of_ode {h : ℝ → ℝ × ℝ × ℝ} {a θ₀ : ℝ}
     (hh : ∀ t : ℝ, HasDerivAt h (-(h t).2.1 * (h t).2.2, (h t).1 * (h t).2.2, 0) t)

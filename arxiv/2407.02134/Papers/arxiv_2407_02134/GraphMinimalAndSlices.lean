@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Leon Lang, Clélia de Mulatier, Rick Quax,
-   Patrick Forré, "Abstract Markov Random Fields", arXiv:2407.02134 (v1),
-   https://arxiv.org/abs/2407.02134v1, DOI: https://doi.org/10.46298/compositionality-8-1.
+   Patrick Forré, "Abstract Markov Random Fields", arXiv:2407.02134 (v3),
+   https://arxiv.org/abs/2407.02134v3, DOI: https://doi.org/10.46298/compositionality-8-1.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ Formalization of Appendix C (`sec:generalizing_yeung_2019`: `def:subgraph`,
 (`eq:slice_function`, `thm:charac_proba_mrfs`, `cor:Markov_Chain_Charac_proba`,
 `cor:data_processing_in`), and Appendix D (`sec:slices`: `thm:charac_probabilistic_fcmis`) of
 Leon Lang, Clélia de Mulatier, Rick Quax, and Patrick Forré, *Abstract Markov Random Fields*
-(`arXiv:2407.02134v1`, DOI `10.46298/compositionality-8-1`), proved under standard Lean axioms.
+(`arXiv:2407.02134v3`, DOI `10.46298/compositionality-8-1`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ Leon Lang, Clélia de Mulatier, Rick Quax, and Patrick Forré, *Abstract Markov 
 
 ## Source correspondence
 
-From `markov_random_fields.tex` (`arXiv:2407.02134v1`):
+From `markov_random_fields.tex` (`arXiv:2407.02134v3`):
 - `def:subgraph`, `def:smallest_graph_rep` (L3155–3165): `IsGraphRep`, `IsSmallestGraphRep`.
 - `thm:smallest_graph_representation` (L3167–3182): `minimalRepGraph`, `smallestGraphRep_eq`.
 - `def:marginalization` (L3187–3193): `marginalizeGraph`.

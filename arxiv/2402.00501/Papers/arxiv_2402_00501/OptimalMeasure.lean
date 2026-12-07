@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francisco Daunas, Iñaki Esnaola, Samir M.
    Perlaza, H. Vincent Poor, "Equivalence of the Empirical Risk Minimization to Regularization
-   on the Family of f-Divergences", arXiv:2402.00501 (v1), https://arxiv.org/abs/2402.00501v1.
+   on the Family of f-Divergences", arXiv:2402.00501 (v2), https://arxiv.org/abs/2402.00501v2.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Measure.WithDensity
 /-!
 # Solution to the ERM-$f$DR Problem
 
-This module formalizes Section III-C of `arXiv:2402.00501v1` (Theorem 1): the admissible
+This module formalizes Section III-C of `arXiv:2402.00501v2` (Theorem 1): the admissible
 multiplier set $\mathcal{B}$, the optimal Radon–Nikodym density and measure
 $P_{Q, \boldsymbol{z}}^{(f, \lambda)}$, the exact Bregman-divergence objective decomposition,
 unique global optimality over $\triangle_Q(\mathcal{M})$ (both in real Bochner form and in

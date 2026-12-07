@@ -1,4 +1,6 @@
-# Generalized Bayesian Robust High-Dimensional Regression (`arXiv:2412.05673v1`)
+# Generalized Bayesian Robust High-Dimensional Regression (`arXiv:2412.05673v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the scaled pseudo-Huber (SPH) generalized Bayesian regression model,
 GIG scale-mixture hierarchy, MCMC full-conditional kernels, and high-dimensional consistency
@@ -8,7 +10,7 @@ correlated errors and predictors*.
 ## Formalization Notes
 
 The items below record statement clarifications, modeling conventions, and notational slips observed
-while formalizing `paper_arxiv.tex` (`arXiv:2412.05673v1`), together with the exact resolutions and
+while formalizing `paper_arxiv.tex` (`arXiv:2412.05673v3`), together with the exact resolutions and
 machine-checked counterexample/witness theorems in `Papers.arxiv_2412_05673`.
 
 ---
@@ -164,7 +166,7 @@ machine-checked counterexample/witness theorems in `Papers.arxiv_2412_05673`.
 - **Title**: *A generalized Bayesian approach for high-dimensional robust regression with serially correlated errors and predictors*
 - **Author(s)**: Saptarshi Chakraborty, Kshitij Khare, George Michailidis
 - **Copyright**: Copyright © 2025 Saptarshi Chakraborty, Kshitij Khare, George Michailidis (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2412.05673 (`arXiv:2412.05673v1`); arXiv stat.ME (2025)
+- **Source**: https://arxiv.org/abs/2412.05673 (`arXiv:2412.05673v3`); arXiv stat.ME (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -173,7 +175,7 @@ machine-checked counterexample/witness theorems in `Papers.arxiv_2412_05673`.
 
 - **Scope**: Formalizes all mathematical definitions, scale-mixture representations, MCMC
   full-conditional identities, and asymptotic consistency theorems in
-  `paper_arxiv.tex` (`arXiv:2412.05673v1`), together with
+  `paper_arxiv.tex` (`arXiv:2412.05673v3`), together with
   counterexamples and witness theorems documenting the statement discrepancies in
   [Formalization Notes](#formalization-notes). Sections 4–6 and Supplement Sections S.2.3–S.2.4 and S.4 contain
   synthetic Monte Carlo simulations, empirical US GDP forecasting evaluations, illustrative

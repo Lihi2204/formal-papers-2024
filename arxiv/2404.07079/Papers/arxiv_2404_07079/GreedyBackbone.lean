@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Estevão F. Borel, Aldo Procacci, Rémy
    Sanchis, Roger W. C. Silva, "Anisotropic Ising model in d+s dimensions", arXiv:2404.07079
-   (v1), https://arxiv.org/abs/2404.07079v1. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2404.07079v2. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -28,7 +28,7 @@ and exact characterization of the fibers $\{\eta : \Omega(\eta) = p\}$.
   `Papers.arxiv_2404_07079.backbone_eq_iff`.
 
 ## Source correspondence
-In `BPSS-07-04-2024.tex` (`arXiv:2404.07079v1`):
+In `BPSS-07-04-2024.tex` (`arXiv:2404.07079v2`):
 - Section 3: odd-current graph $\Gamma_\eta$, greedy backbone construction
   $\Omega(\eta)$, and parity characterization of $\{\eta : \Omega(\eta) = \omega\}$.
 

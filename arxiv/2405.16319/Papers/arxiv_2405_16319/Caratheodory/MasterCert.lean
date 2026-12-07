@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Scott McCullough, Georgios Tsikalas, "The
    complete Pick property for pairs of kernels and Shimorin's factorization", arXiv:2405.16319,
-   https://arxiv.org/abs/2405.16319v2, DOI: https://doi.org/10.1112/jlms.70325. Original paper
+   https://arxiv.org/abs/2405.16319v3, DOI: https://doi.org/10.1112/jlms.70325. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,7 +11,11 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2405_16319.Caratheodory.OneStep
+public import Papers.arxiv_2405_16319.Defs
+
+import Papers.arxiv_2405_16319.Caratheodory.Equivalence
+import Papers.arxiv_2405_16319.Caratheodory.Fourier
+import Papers.arxiv_2405_16319.Caratheodory.OneStep
 
 /-!
 # Existence of a Master Certificate and Characterization of Complete Carathéodory Pairs
@@ -21,7 +25,7 @@ normalized diagonal holomorphic kernel `k`, establishing that a pair `(k, ℓ)` 
 diagonal holomorphic kernels has the complete Carathéodory property if and only if the master
 certificate of `k` is a formal Shimorin certificate for `(k, ℓ)`, for McCullough and Tsikalas,
 *"The complete Pick property for pairs of kernels and Shimorin's factorization"*
-(`arXiv:2405.16319v2`), proved under standard Lean axioms.
+(`arXiv:2405.16319v3`), proved under standard Lean axioms.
 
 ## Main declarations
 * `masterCertCoeff_nonneg'`, `masterCertCoeff_le`, `le_sum_masterCertCoeff_mul`.
@@ -40,17 +44,17 @@ certificate of `k` is a formal Shimorin certificate for `(k, ℓ)`, for McCullou
 ## Source correspondence
 Cites `The_complete_Pick_property_for_pairs_of_kernels_and_`
 `Shimorins_factorization.tex`:
-* `\label{1-k(1-mt)}`, `\eqref{def:mtb}`, `\eqref{e:why-t-works}`:
+* Theorem 5.9 (1-k(1-mt)), Eq. (5.9) (def:mtb), Eq. (5.10) (e:why-t-works):
   `masterCertCoeff_nonneg'`, `masterCertCoeff_le`, `le_sum_masterCertCoeff_mul`.
-* `\label{p:multi:need-}`, `\eqref{e:multi:necu-}`, `\eqref{e:multi:necu+}`:
+* Lemma 5.12 (p:multi:need-), Eq. (5.11) (e:multi:necu-), Eq. (5.12) (e:multi:necu+):
   `sum_erase_self_multiBox_eq_sum_multiBoxPos`, `sum_mul_le_of_hasMatrixCompleteCaratheodory`.
-* `\label{l:someare0}`: `auxSeq`, `auxSeq_nonneg_and_sum_le`, `auxSeq_nonneg`,
+* Lemma 5.13 (l:someare0): `auxSeq`, `auxSeq_nonneg_and_sum_le`, `auxSeq_nonneg`,
   `sum_auxSeq_mul_le`.
-* `\eqref{interr}`: `sum_auxSeq_mul_eq_sum_cert_mul`, `sum_auxSeq_zeroSet_mul_eq_sum_cert_mul`.
-* `\label{almostCCPtoShim}`, `\eqref{dasgoal}`:
+* Eq. (5.14) (interr): `sum_auxSeq_mul_eq_sum_cert_mul`, `sum_auxSeq_zeroSet_mul_eq_sum_cert_mul`.
+* Theorem 5.10 (almostCCPtoShim), Eq. (5.13) (dasgoal):
   `sum_masterCertCoeff_mul_le_of_hasMatrixCompleteCaratheodory`,
   `sum_masterCertCoeff_mul_le_of_isCompleteCaratheodoryPair`.
-* `\label{main:formal:CCP}`:
+* Theorem 5.11 (main:formal:CCP):
   `isFormalShimorinCertificate_masterCertCoeff_iff_hasMatrixCompleteCaratheodory`,
   `hasMatrixCompleteCaratheodory_iff_hasFormalShimorinCertificate`,
   `isCompleteCaratheodoryPair_iff_isFormalShimorinCertificate_masterCertCoeff`,

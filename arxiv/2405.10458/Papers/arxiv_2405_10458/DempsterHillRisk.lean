@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jonathan P Williams, Yang Liu, "Decision
-   theory via model-free generalized fiducial inference", arXiv:2405.10458,
+   theory via model-free generalized fiducial inference", arXiv:2405.10458v1,
    https://arxiv.org/abs/2405.10458. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,48 +11,47 @@ module
 -/
 
 public import PaperLib.Probability.EmpiricalProcess.Basic
-public import Papers.arxiv_2405_10458.ConvexEndpoint
 public import Papers.arxiv_2405_10458.CredalUpperRisk
+import Papers.arxiv_2405_10458.ConvexEndpoint
 
 /-!
 # Dempster–Hill Upper Risk Reduction and Deterministic Deviation Bounds
 
-Formalization of the true risk `\eqref{eq:true_risk}`, empirical risk, Dempster–Hill boundary
-excess `M(\vartheta)` and upper risk `\eqref{eq:upper_prev_simplified}`, the exact bridge from
-`mfgfUpperRisk` to `dhUpperRisk` for distinct interior samples on `[a, b]`, and the deterministic
-three-term deviation inequality (`\eqref{eq:term_1}` and `\eqref{eq:term_2}`) in Section 3.1 of
-`manuscript_mfgf_risk.tex`.
+Formalization of the true risk (Eq. (5), `manuscript_mfgf_risk.tex:165-167`), empirical risk,
+Dempster–Hill boundary excess `M(\vartheta)` and upper risk (Eq. (9),
+`manuscript_mfgf_risk.tex:207-211`), the exact bridge from `mfgfUpperRisk` to `dhUpperRisk` for
+distinct interior samples on `[a, b]`, and the deterministic three-term deviation inequality
+(Eq. (11), `manuscript_mfgf_risk.tex:254-256`, and Eq. (12), `manuscript_mfgf_risk.tex:258-263`)
+in Section 3.1 of `manuscript_mfgf_risk.tex`.
 
 ## Main declarations
 
 - `trueRisk`, `empiricalRisk`, `empiricalRisk_eq_empiricalExpectation`: true risk
-  `\risk(\vartheta) := \int \ell(\vartheta, y) dP(y)` (`\eqref{eq:true_risk}`) and empirical risk
+  `\risk(\vartheta) := \int \ell(\vartheta, y) dP(y)` (Eq. (5)) and empirical risk
   `\risk_n(\vartheta) := n⁻¹ \sum_{i=1}^n \ell(\vartheta, y_i)`.
 - `dhBoundaryExcess`, `dhUpperRisk`, `boundarySupConst`, `lossOscillation`: boundary excess
-  `M(\vartheta)`, Dempster–Hill upper risk `\risk_\mu(\vartheta)`
-  (`\eqref{eq:upper_prev_simplified}`), uniform endpoint constant `M`, and loss oscillation
-  `L(\vartheta)` on `[a, b]`.
+  `M(\vartheta)`, Dempster–Hill upper risk `\risk_\mu(\vartheta)` (Eq. (9)), uniform endpoint
+  constant `M`, and loss oscillation `L(\vartheta)` on `[a, b]`.
 - `dhNonconformityIcc`, `mfgfUpperRisk_dhNonconformityIcc_eq_dhUpperRisk`: bridge proving that on
   `[a, b]` under the Dempster–Hill identity nonconformity measure with distinct interior
   observations, the general focal-set MFGF upper risk (`mfgfUpperRisk`) equals `dhUpperRisk`.
 - `dhUpperRisk_sub_scaled_empiricalRisk_bounds`, `empiricalRisk_div_add_one_bounds`,
-  `abs_dhUpperRisk_sub_trueRisk_le`: deterministic bounds (`\eqref{eq:term_1}`,
-  `\eqref{eq:term_2}`) and the three-term deviation bound
-  `|\risk_\mu(\vartheta) - \risk(\vartheta)| ≤ 2 M / (n + 1)` plus
+  `abs_dhUpperRisk_sub_trueRisk_le`: deterministic bounds (Eq. (11), Eq. (12)) and the
+  three-term deviation bound `|\risk_\mu(\vartheta) - \risk(\vartheta)| ≤ 2 M / (n + 1)` plus
   `|\risk_n(\vartheta) - \risk(\vartheta)|`.
 
 ## Source correspondence
 
-- `manuscript_mfgf_risk.tex` (arXiv:2405.10458):
-  - `\eqref{eq:true_risk}`: `trueRisk`, `empiricalRisk`.
-  - `\eqref{eq:upper_prev_intermediate}`, `\eqref{eq:upper_prev_simplified}`:
+- `manuscript_mfgf_risk.tex` (`arXiv:2405.10458v1`):
+  - Eq. (5) (`manuscript_mfgf_risk.tex:165-167`): `trueRisk`, `empiricalRisk`.
+  - Eq. (8) (`manuscript_mfgf_risk.tex:203-205`), Eq. (9) (`manuscript_mfgf_risk.tex:207-211`):
     `dhBoundaryExcess`, `dhUpperRisk`, `mfgfUpperRisk_dhNonconformityIcc_eq_dhUpperRisk`.
-  - `\eqref{eq:term_1}`, `\eqref{eq:term_2}`, and Section 3.1 triangle decomposition:
-    `dhUpperRisk_sub_scaled_empiricalRisk_bounds`, `empiricalRisk_div_add_one_bounds`,
-    `abs_dhUpperRisk_sub_trueRisk_le`.
+  - Eq. (11) (`manuscript_mfgf_risk.tex:254-256`), Eq. (12) (`manuscript_mfgf_risk.tex:258-263`),
+    and Section 3.1 triangle decomposition: `dhUpperRisk_sub_scaled_empiricalRisk_bounds`,
+    `empiricalRisk_div_add_one_bounds`, `abs_dhUpperRisk_sub_trueRisk_le`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2405_10458
 
@@ -60,8 +59,9 @@ open ProbabilityTheory MeasureTheory Set Finset
 
 section DempsterHillRiskDefinitions
 
-/-- **True risk (`\eqref{eq:true_risk}`).** `\risk(\vartheta) := \int \ell(\vartheta, y) dP(y)`. -/
-noncomputable def trueRisk {Θ 𝒴 : Type*} [MeasurableSpace 𝒴]
+/-- **True risk (Eq. (5), `manuscript_mfgf_risk.tex:165-167`).**
+`\risk(\vartheta) := \int \ell(\vartheta, y) dP(y)`. -/
+@[expose] noncomputable def trueRisk {Θ 𝒴 : Type*} [MeasurableSpace 𝒴]
     (P : Measure 𝒴) (ℓ : Θ → 𝒴 → ℝ) (ϑ : Θ) : ℝ :=
   ∫ y, ℓ ϑ y ∂P
 
@@ -72,7 +72,7 @@ lemma trueRisk_def {Θ 𝒴 : Type*} [MeasurableSpace 𝒴]
 
 /-- **Empirical risk (Section 3).**
 `\risk_n(\vartheta) := n⁻¹ \sum_{i=1}^n \ell(\vartheta, y_i)`. -/
-noncomputable def empiricalRisk {n : ℕ} {Θ 𝒴 : Type*}
+@[expose] noncomputable def empiricalRisk {n : ℕ} {Θ 𝒴 : Type*}
     (ℓ : Θ → 𝒴 → ℝ) (y : Fin n → 𝒴) (ϑ : Θ) : ℝ :=
   (n : ℝ)⁻¹ * ∑ i : Fin n, ℓ ϑ (y i)
 
@@ -87,10 +87,10 @@ lemma empiricalRisk_eq_empiricalExpectation {n : ℕ} {Θ 𝒴 : Type*}
     empiricalRisk ℓ y ϑ = empiricalExpectation y (ℓ ϑ) := by
   rw [empiricalRisk_def, empiricalExpectation_def, Fintype.card_fin]
 
-/-- **Boundary excess `M(\vartheta)` (`\eqref{eq:upper_prev_simplified}`).**
+/-- **Boundary excess `M(\vartheta)` (Eq. (9), `manuscript_mfgf_risk.tex:207-211`).**
 `M(\vartheta) := \ell(\vartheta, a) + \ell(\vartheta, b)` minus
 `\min_{0 \le j \le n + 1} \ell(\vartheta, Y_j)`, where `Y_0 := a` and `Y_{n+1} := b`. -/
-noncomputable def dhBoundaryExcess {n : ℕ} (a b : ℝ) {Θ : Type*}
+@[expose] noncomputable def dhBoundaryExcess {n : ℕ} (a b : ℝ) {Θ : Type*}
     (ℓ : Θ → ℝ → ℝ) (y : Fin n → ℝ) (ϑ : Θ) : ℝ :=
   ℓ ϑ a + ℓ ϑ b -
     Finset.univ.inf' Finset.univ_nonempty
@@ -104,9 +104,9 @@ lemma dhBoundaryExcess_def {n : ℕ} (a b : ℝ) {Θ : Type*}
         Finset.univ.inf' Finset.univ_nonempty
           (fun j ↦ ℓ ϑ ((Fin.cons a (Fin.snoc y b) : Fin (n + 2) → ℝ) j)) := rfl
 
-/-- **Dempster–Hill MFGF upper risk (`\eqref{eq:upper_prev_simplified}`).**
+/-- **Dempster–Hill MFGF upper risk (Eq. (9), `manuscript_mfgf_risk.tex:207-211`).**
 `\risk_\mu(\vartheta) = (n + 1)⁻¹ (n \risk_n(\vartheta) + M(\vartheta))`. -/
-noncomputable def dhUpperRisk {n : ℕ} (a b : ℝ) {Θ : Type*}
+@[expose] noncomputable def dhUpperRisk {n : ℕ} (a b : ℝ) {Θ : Type*}
     (ℓ : Θ → ℝ → ℝ) (y : Fin n → ℝ) (ϑ : Θ) : ℝ :=
   ((n : ℝ) + 1)⁻¹ * ((n : ℝ) * empiricalRisk ℓ y ϑ + dhBoundaryExcess a b ℓ y ϑ)
 
@@ -119,7 +119,7 @@ lemma dhUpperRisk_def {n : ℕ} (a b : ℝ) {Θ : Type*}
 /-- **Uniform endpoint constant `M` (Section 3.1).**
 `M := \sup_{\vartheta \in \Theta} \ell(\vartheta, a)` plus
 `\sup_{\vartheta \in \Theta} \ell(\vartheta, b)`. -/
-noncomputable def boundarySupConst (a b : ℝ) {Θ : Type*} (ℓ : Θ → ℝ → ℝ) : ℝ :=
+@[expose] noncomputable def boundarySupConst (a b : ℝ) {Θ : Type*} (ℓ : Θ → ℝ → ℝ) : ℝ :=
   (⨆ ϑ : Θ, ℓ ϑ a) + (⨆ ϑ : Θ, ℓ ϑ b)
 
 /-- Definitional unfolding of `boundarySupConst`. -/
@@ -129,7 +129,7 @@ lemma boundarySupConst_def (a b : ℝ) {Θ : Type*} (ℓ : Θ → ℝ → ℝ) :
 /-- **Loss oscillation `L(\vartheta)` on `[a, b]` (Section 3.1).**
 `L(\vartheta) := \sup_{y \in [a, b]} \ell(\vartheta, y) - \inf_{y \in [a, b]} \ell(\vartheta, y)`.
 -/
-noncomputable def lossOscillation (a b : ℝ) {Θ : Type*} (ℓ : Θ → ℝ → ℝ) (ϑ : Θ) : ℝ :=
+@[expose] noncomputable def lossOscillation (a b : ℝ) {Θ : Type*} (ℓ : Θ → ℝ → ℝ) (ϑ : Θ) : ℝ :=
   sSup (ℓ ϑ '' Icc a b) - sInf (ℓ ϑ '' Icc a b)
 
 /-- Definitional unfolding of `lossOscillation`. -/
@@ -141,7 +141,8 @@ end DempsterHillRiskDefinitions
 section DempsterHillFocalBridge
 
 /-- Dempster–Hill identity nonconformity measure restricted to `Icc a b`: `Ψ(u, y) := (y : ℝ)`. -/
-def dhNonconformityIcc (n : ℕ) {a b : ℝ} (_ : Fin n → Icc a b) (y : Icc a b) : ℝ := (y : ℝ)
+@[expose] def dhNonconformityIcc (n : ℕ) {a b : ℝ} (_ : Fin n → Icc a b) (y : Icc a b) : ℝ :=
+  (y : ℝ)
 
 private lemma count_lt_eq_count_orderStatistic_lt {n : ℕ} (y : Fin n → ℝ) (z : ℝ) :
     (Finset.univ.filter fun i : Fin n ↦ y i < z).card =
@@ -369,7 +370,8 @@ private lemma image_mfgfFocalSet_dhNonconformityIcc_succ {n : ℕ} {a b : ℝ} (
     dsimp [Fin.succ]
     omega
 
-/-- **Exact bridge from `mfgfUpperRisk` to `dhUpperRisk` (`\eqref{eq:upper_prev_simplified}`).**
+/-- **Exact bridge from `mfgfUpperRisk` to `dhUpperRisk`** (Eq. (9),
+`manuscript_mfgf_risk.tex:207-211`).
 When `a < b`, `yObs : Fin n → Icc a b` has pairwise distinct interior entries (`a < yObs i < b`),
 and `ℓ ϑ` is convex on `[a, b]`, the general focal-set MFGF upper risk `mfgfUpperRisk` under
 `dhNonconformityIcc` coincides identically with `dhUpperRisk`. -/
@@ -528,7 +530,7 @@ lemma boundarySupConst_nonneg {a b : ℝ} (hab : a ≤ b) {Θ : Type*} [Nonempty
   rw [boundarySupConst_def]
   linarith
 
-/-- First-term deterministic bound (`\eqref{eq:term_1}`):
+/-- First-term deterministic bound (Eq. (11), `manuscript_mfgf_risk.tex:254-256`):
 `0 ≤ dhUpperRisk a b ℓ y ϑ - n * empiricalRisk ℓ y ϑ / (n + 1) ≤ boundarySupConst a b ℓ / (n + 1)`.
 -/
 lemma dhUpperRisk_sub_scaled_empiricalRisk_bounds {n : ℕ} {a b : ℝ} (hab : a ≤ b) {Θ : Type*}
@@ -550,7 +552,7 @@ lemma dhUpperRisk_sub_scaled_empiricalRisk_bounds {n : ℕ} {a b : ℝ} (hab : a
   exact div_le_div_of_nonneg_right
     (dhBoundaryExcess_le_boundarySupConst hab hℓ_nonneg hℓ_bdd_a hℓ_bdd_b hy ϑ) hn_pos.le
 
-/-- Second-term deterministic bound (`\eqref{eq:term_2}`):
+/-- Second-term deterministic bound (Eq. (12), `manuscript_mfgf_risk.tex:258-263`):
 `0 ≤ empiricalRisk ℓ y ϑ / (n + 1) ≤ boundarySupConst a b ℓ / (n + 1)`. -/
 lemma empiricalRisk_div_add_one_bounds {n : ℕ} (hn : 0 < n) {a b : ℝ} (hab : a ≤ b) {Θ : Type*}
     {ℓ : Θ → ℝ → ℝ} (hℓ_conv : ∀ ϑ : Θ, ConvexOn ℝ (Icc a b) (ℓ ϑ))

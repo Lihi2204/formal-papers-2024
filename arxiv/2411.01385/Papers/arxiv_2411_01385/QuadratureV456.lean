@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hong Sheng Tan, "Optimal Cosine Polynomials
-   for Riemann Zeta Zero-Free Region", arXiv:2411.01385v1, https://arxiv.org/abs/2411.01385v1.
+   for Riemann Zeta Zero-Free Region", arXiv:2411.01385v2, https://arxiv.org/abs/2411.01385v2.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ VConst 6`.
 
 ## Source correspondence
 
-* `arXiv:2411.01385v1`, Sections 4.2, 5, and 6 (lines 1053--1617): exact 2-node extremal
+* `arXiv:2411.01385v2`, Sections 4.2, 5, and 6 (lines 1053--1617): exact 2-node extremal
   polynomial for $V_4 = V_5 = V_6$ and Chebyshev dual lower-bound verification.
 
 ## Formalization Notes

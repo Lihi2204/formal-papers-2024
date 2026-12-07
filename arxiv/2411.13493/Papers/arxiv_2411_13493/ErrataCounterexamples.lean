@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Emmanuel Abbe, Colin Sandon, Vladyslav
    Shashkov, Maryna Viazovska, "Polynomial Freiman-Ruzsa, Reed-Muller codes and Shannon
-   capacity", arXiv:2411.13493 (v1), https://arxiv.org/abs/2411.13493. Original paper copyright
+   capacity", arXiv:2411.13493 (v2), https://arxiv.org/abs/2411.13493. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,10 +19,10 @@ import TauCeti.Probability.Distributions.Gaussian.Cdf
 import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 /-!
-# Counterexamples to Compiled-Source Discrepancies in `arXiv:2411.13493v1`
+# Counterexamples to Compiled-Source Discrepancies in `arXiv:2411.13493v2`
 
 Genuine-carrier counterexamples for the four false claims in
-`main-2.tex` (`arXiv:2411.13493v1`):
+`main-2.tex` (`arXiv:2411.13493v2`):
 1. `erratum_thm31_part1_counterexample` (Thm. 3.1(1), `main-2.tex:323`): $(2, 1, 3/8)$.
 2. `erratum_rStar_missing_eps_bound_counterexample` (Cor. `r_star`, `main-2.tex:1057`):
    $(\delta, \varepsilon) = (1/4, 1/2)$, $m = 1$.

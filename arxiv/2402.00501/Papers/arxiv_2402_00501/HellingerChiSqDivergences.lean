@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francisco Daunas, Iñaki Esnaola, Samir M.
    Perlaza, H. Vincent Poor, "Equivalence of the Empirical Risk Minimization to Regularization
-   on the Family of f-Divergences", arXiv:2402.00501 (v1), https://arxiv.org/abs/2402.00501v1.
+   on the Family of f-Divergences", arXiv:2402.00501 (v2), https://arxiv.org/abs/2402.00501v2.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Topology.Order.IntermediateValue
 /-!
 # Hellinger and Pearson $\chi^2$ Divergence Examples for ERM-$f$DR
 
-This module formalizes Subsections III-D4 and III-D6 of `arXiv:2402.00501v1`, deriving the
+This module formalizes Subsections III-D4 and III-D6 of `arXiv:2402.00501v2`, deriving the
 closed-form optimal Radon–Nikodym derivatives, canonical `InformationTheory.hellingerSq` and
 `InformationTheory.chiSqDiv` bridges, unique minimizer theorems (including automatic risk and
 divergence integrability variants without spurious `Integrable L Pstar`, `Integrable rstar Q`, or

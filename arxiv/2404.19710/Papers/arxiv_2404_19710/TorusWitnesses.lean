@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kosio Beshkov, Gaute T. Einevoll, "A rank
    decomposition for the topological classification of neural representations", arXiv:2404.19710
-   (v1), https://arxiv.org/abs/2404.19710. Original paper copyright (c) 2024 the author(s),
+   (v3), https://arxiv.org/abs/2404.19710. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -20,7 +20,7 @@ public import TauCeti.Analysis.Normed.Module.Normalize
 
 This module constructs explicit closed subspaces of the 2-torus `torus2` $= S^1 \times S^1$
 verifying the regimes of Equation (15) and Appendix Tables 1–3 of Beshkov and Einevoll
-(`arXiv:2404.19710v1`) under standard Lean axioms:
+(`arXiv:2404.19710v3`) under standard Lean axioms:
 
 1. **Points, canonical loops, and contractible patches**: explicit points `eastPoint`,
    `westPoint`, singletons `torus2Singleton`, inner and outer meridian/longitude loops

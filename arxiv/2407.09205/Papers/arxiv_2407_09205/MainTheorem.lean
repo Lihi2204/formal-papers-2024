@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vitaly Makogin, Evgeny Spodarev, "A short
-   memory condition for infinitely divisible random fields", arXiv:2407.09205 (v1),
+   memory condition for infinitely divisible random fields", arXiv:2407.09205 (v2),
    https://arxiv.org/abs/2407.09205. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ Proofs of the complex exponential difference estimate, characteristic-function c
 bound, level-set indicator covariance threshold bound on the spectral correlation sublevel set,
 and the main short-range dependence theorem for measurable stationary infinitely divisible moving
 average random fields in Vitalii Makogin and Evgeny Spodarev, *A short memory condition for
-infinitely divisible random fields* (`arXiv:2407.09205v1`).
+infinitely divisible random fields* (`arXiv:2407.09205v2`).
 
 All results in this module are proved under standard Lean axioms.
 
@@ -29,22 +29,27 @@ All results in this module are proved under standard Lean axioms.
   `‖exp(-z₁) - exp(-z₂)‖ ≤ exp(-min(Re z₁, Re z₂)) ‖z₁ - z₂‖` on `ℂ`.
 * `Papers.arxiv_2407_09205.norm_charFunDiff_le`: bivariate characteristic-function covariance
   bound for infinitely divisible moving average fields in terms of `Re K`.
-* `Papers.arxiv_2407_09205.levelSetCovThresholdAvg_le`: upper bound on the integrated absolute
-  level-set indicator covariance `levelSetCovThresholdAvg` over the sublevel set `A_{ρ̃}`.
+* `Papers.arxiv_2407_09205.lintegral_levelSetCovThresholdAvg_le`,
+  `Papers.arxiv_2407_09205.levelSetCovThresholdAvg_le`: unconditional `ℝ≥0∞` and integrable-`ℝ`
+  upper bounds on the integrated absolute level-set indicator covariance over `A_{ρ̃}`.
 * `Papers.arxiv_2407_09205.isShortRangeDependent_of_idMovingAverage`: sufficient spectral
   integrability criterion for short-range dependence of infinitely divisible moving averages.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2407.09205v1`):
-  * `\label{eq:ez}` — `norm_exp_neg_sub_exp_neg_le`.
-  * `\label{lmm3}` — `norm_charFunDiff_le`.
-  * `\label{lmm4}` — `levelSetCovThresholdAvg_le`.
-  * `\label{thm:main}` — `isShortRangeDependent_of_idMovingAverage`.
+* `main.tex` (`arXiv:2407.09205v2`):
+  * Section 4, Eq. (3) — `norm_exp_neg_sub_exp_neg_le`.
+  * Section 4, Lemma 3 — `norm_charFunDiff_le`.
+  * Section 4, Lemma 4 — `lintegral_levelSetCovThresholdAvg_le`, `levelSetCovThresholdAvg_le`.
+  * Section 3, Theorem 1 — `isShortRangeDependent_of_idMovingAverage`.
 
 ## Formalization Notes
 
-None.
+* In Section 4, Lemma 4 (`levelSetCovThresholdAvg_le`), the real-valued Bochner-integral
+  specialization carries an explicit `Integrable` hypothesis `hint` on
+  `s ↦ σ_f(s) / s * exp(-(1 - r) σ_f²(s))` over `(0, ∞)` (already assumed in Theorem 1) to guard
+  Mathlib's real Bochner-integral totalization (`integral_undef = 0`); the unconditional `[0, ∞]`
+  statement with no integrability hypothesis is provided by `lintegral_levelSetCovThresholdAvg_le`.
 -/
 
 public section
@@ -348,6 +353,192 @@ private lemma integrable_and_integral_even_of_Ioi {g : ℝ → ℝ}
         setIntegral_union (Iic_disjoint_Ioi le_rfl) measurableSet_Ioi hint_Iic hint
     _ = 2 * ∫ s in Set.Ioi (0 : ℝ), g s := by rw [hint_eq_Iic]; ring
 
+private lemma measurable_sigmaSq {d : ℕ} {a₀ b₀ : ℝ} (hb : 0 ≤ b₀) {ν₀ : Measure ℝ}
+    (hν : IsLevyMeasure ν₀) {f : EuclideanSpace ℝ (Fin d) → ℝ} (hf : Measurable f) :
+    Measurable (sigmaSq a₀ b₀ ν₀ f) := by
+  have hjoint : StronglyMeasurable (Function.uncurry fun (s : ℝ)
+      (x : EuclideanSpace ℝ (Fin d)) ↦ (levyExponent a₀ b₀ ν₀ (s * f (-x))).re) :=
+    ((continuous_re_levyExponent a₀ hb hν).measurable.comp
+      (measurable_fst.mul (hf.comp measurable_snd.neg))).stronglyMeasurable
+  rw [show sigmaSq a₀ b₀ ν₀ f = fun s ↦ ∫ x : EuclideanSpace ℝ (Fin d),
+      (levyExponent a₀ b₀ ν₀ (s * f (-x))).re from funext (sigmaSq_def a₀ b₀ ν₀ f)]
+  exact (hjoint.integral_prod_right'
+    (ν := (volume : Measure (EuclideanSpace ℝ (Fin d))))).measurable
+
+private lemma lintegral_even_of_Ioi {g : ℝ → ℝ≥0∞}
+    (hg_even : ∀ s : ℝ, g (-s) = g s) :
+    (∫⁻ s : ℝ, g s) = 2 * ∫⁻ s in Set.Ioi (0 : ℝ), g s := by
+  have hmp : MeasurePreserving (Neg.neg : ℝ → ℝ) volume volume :=
+    Measure.measurePreserving_neg volume
+  have hemb : MeasurableEmbedding (Neg.neg : ℝ → ℝ) :=
+    (MeasurableEquiv.neg ℝ).measurableEmbedding
+  have hpre : (Neg.neg : ℝ → ℝ) ⁻¹' Set.Ioi (0 : ℝ) = Set.Iio (0 : ℝ) := by
+    ext s; simp
+  have h_eq_Iio : (∫⁻ s in Set.Iio (0 : ℝ), g s) = ∫⁻ s in Set.Ioi (0 : ℝ), g s := by
+    calc (∫⁻ s in Set.Iio (0 : ℝ), g s)
+        = ∫⁻ s in (Neg.neg : ℝ → ℝ) ⁻¹' Set.Ioi (0 : ℝ), g (-s) := by
+          rw [hpre]
+          exact setLIntegral_congr_fun measurableSet_Iio (fun s _ ↦ (hg_even s).symm)
+      _ = ∫⁻ s in Set.Ioi (0 : ℝ), g s := hmp.setLIntegral_comp_preimage_emb hemb g (Set.Ioi 0)
+  have h_eq_Iic : (∫⁻ s in Set.Iic (0 : ℝ), g s) = ∫⁻ s in Set.Ioi (0 : ℝ), g s :=
+    (setLIntegral_congr Iio_ae_eq_Iic.symm).trans h_eq_Iio
+  calc (∫⁻ s : ℝ, g s)
+      = ∫⁻ s in Set.Iic (0 : ℝ) ∪ Set.Ioi (0 : ℝ), g s := by
+        rw [Iic_union_Ioi, Measure.restrict_univ]
+    _ = (∫⁻ s in Set.Iic (0 : ℝ), g s) + ∫⁻ s in Set.Ioi (0 : ℝ), g s :=
+        lintegral_union measurableSet_Ioi (Iic_disjoint_Ioi le_rfl)
+    _ = 2 * ∫⁻ s in Set.Ioi (0 : ℝ), g s := by rw [h_eq_Iic, two_mul]
+
+private lemma norm_charFunDiff_div_le {d : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    {X : EuclideanSpace ℝ (Fin d) → Ω → ℝ} {a₀ b₀ : ℝ} {ν₀ : Measure ℝ}
+    {f : EuclideanSpace ℝ (Fin d) → ℝ} (hX : IsIDMovingAverage P X a₀ b₀ ν₀ f)
+    {r : ℝ} (hA : 0 < volume (sublevelSet a₀ b₀ ν₀ f r))
+    {t : EuclideanSpace ℝ (Fin d)} (ht : t ∈ sublevelSet a₀ b₀ ν₀ f r) (s₁ s₂ : ℝ) :
+    ‖charFunDiff P (X t) (X 0) s₁ s₂‖ / |s₁ * s₂| ≤
+      2 * rhoTilde a₀ b₀ ν₀ f t *
+        ((sigma a₀ b₀ ν₀ f s₁ / |s₁| * Real.exp (-(1 - r) * sigmaSq a₀ b₀ ν₀ f s₁)) *
+          (sigma a₀ b₀ ν₀ f s₂ / |s₂| * Real.exp (-(1 - r) * sigmaSq a₀ b₀ ν₀ f s₂))) := by
+  rcases (isIDMovingAverage_def P X a₀ b₀ ν₀ f ▸ hX) with ⟨_, hν, hb, hf, _⟩
+  obtain ⟨t₀, ht₀⟩ := nonempty_of_measure_ne_zero hA.ne'
+  rw [sublevelSet_def] at ht₀
+  have hr_nn : 0 ≤ r := (rhoTilde_nonneg hb hν hf t₀).trans ht₀
+  have ht_le : rhoTilde a₀ b₀ ν₀ f t ≤ r := by rwa [sublevelSet_def] at ht
+  have hbdd : BddAbove (Set.range fun p : ℝ × ℝ ↦ rho a₀ b₀ ν₀ f t p.1 p.2) :=
+    ⟨1, Set.forall_mem_range.mpr fun p ↦ rho_le_one hb hν hf t p.1 p.2⟩
+  have hcfd_le := norm_charFunDiff_le hX t s₁ s₂
+  have hI₂ : (∫ x : EuclideanSpace ℝ (Fin d),
+      Real.sqrt (levyExponent a₀ b₀ ν₀ (s₁ * f (t - x))).re *
+        Real.sqrt (levyExponent a₀ b₀ ν₀ (s₂ * f (-x))).re) =
+      sigma a₀ b₀ ν₀ f s₁ * sigma a₀ b₀ ν₀ f s₂ * rho a₀ b₀ ν₀ f t s₁ s₂ := by
+    rw [← integral_sqrt_re_levyExponent_eq hb hν hf t s₁ s₂]
+    refine integral_congr_ae (.of_forall fun x ↦ ?_)
+    exact (Real.sqrt_mul (re_levyExponent_nonneg a₀ hb hν _) _).symm
+  have hI₁ := integral_sq_sqrt_re_levyExponent_sub_eq hb hν hf t s₁ s₂
+  have hrho_le : rho a₀ b₀ ν₀ f t s₁ s₂ ≤ rhoTilde a₀ b₀ ν₀ f t := by
+    rw [rhoTilde_def]
+    exact le_ciSup (f := fun p : ℝ × ℝ ↦ rho a₀ b₀ ν₀ f t p.1 p.2) hbdd (s₁, s₂)
+  have hsig_nn1 := sigma_nonneg a₀ b₀ ν₀ f s₁
+  have hsig_nn2 := sigma_nonneg a₀ b₀ ν₀ f s₂
+  have hexp_arg : -(sigmaSq a₀ b₀ ν₀ f s₁ + sigmaSq a₀ b₀ ν₀ f s₂ -
+      2 * (sigma a₀ b₀ ν₀ f s₁ * sigma a₀ b₀ ν₀ f s₂ * rho a₀ b₀ ν₀ f t s₁ s₂)) ≤
+      -(1 - r) * sigmaSq a₀ b₀ ν₀ f s₁ + (-(1 - r) * sigmaSq a₀ b₀ ν₀ f s₂) := by
+    have hmul_r : sigma a₀ b₀ ν₀ f s₁ * sigma a₀ b₀ ν₀ f s₂ * rho a₀ b₀ ν₀ f t s₁ s₂ ≤
+        sigma a₀ b₀ ν₀ f s₁ * sigma a₀ b₀ ν₀ f s₂ * r :=
+      mul_le_mul_of_nonneg_left (hrho_le.trans ht_le) (mul_nonneg hsig_nn1 hsig_nn2)
+    have hsq_diff : 0 ≤ r * (sigma a₀ b₀ ν₀ f s₁ - sigma a₀ b₀ ν₀ f s₂) ^ 2 :=
+      mul_nonneg hr_nn (sq_nonneg _)
+    rw [← sigma_sq a₀ hb hν f s₁, ← sigma_sq a₀ hb hν f s₂]
+    linarith [show r * (sigma a₀ b₀ ν₀ f s₁ - sigma a₀ b₀ ν₀ f s₂) ^ 2 =
+      r * sigma a₀ b₀ ν₀ f s₁ ^ 2 + r * sigma a₀ b₀ ν₀ f s₂ ^ 2 -
+        2 * (sigma a₀ b₀ ν₀ f s₁ * sigma a₀ b₀ ν₀ f s₂ * r) by ring]
+  have hexp_le : Real.exp (-(sigmaSq a₀ b₀ ν₀ f s₁ + sigmaSq a₀ b₀ ν₀ f s₂ -
+      2 * (sigma a₀ b₀ ν₀ f s₁ * sigma a₀ b₀ ν₀ f s₂ * rho a₀ b₀ ν₀ f t s₁ s₂))) ≤
+      Real.exp (-(1 - r) * sigmaSq a₀ b₀ ν₀ f s₁) *
+        Real.exp (-(1 - r) * sigmaSq a₀ b₀ ν₀ f s₂) :=
+    (Real.exp_le_exp.mpr hexp_arg).trans_eq (Real.exp_add _ _)
+  have hfac_le : 2 * (sigma a₀ b₀ ν₀ f s₁ * sigma a₀ b₀ ν₀ f s₂ *
+      rho a₀ b₀ ν₀ f t s₁ s₂) ≤
+      2 * (sigma a₀ b₀ ν₀ f s₁ * sigma a₀ b₀ ν₀ f s₂ * rhoTilde a₀ b₀ ν₀ f t) :=
+    mul_le_mul_of_nonneg_left
+      (mul_le_mul_of_nonneg_left hrho_le (mul_nonneg hsig_nn1 hsig_nn2)) zero_le_two
+  have hfac_nn : 0 ≤ 2 * (sigma a₀ b₀ ν₀ f s₁ * sigma a₀ b₀ ν₀ f s₂ *
+      rho a₀ b₀ ν₀ f t s₁ s₂) :=
+    mul_nonneg zero_le_two
+      (mul_nonneg (mul_nonneg hsig_nn1 hsig_nn2) (rho_nonneg a₀ b₀ ν₀ f t s₁ s₂))
+  have hnum_le : ‖charFunDiff P (X t) (X 0) s₁ s₂‖ ≤
+      (Real.exp (-(1 - r) * sigmaSq a₀ b₀ ν₀ f s₁) *
+        Real.exp (-(1 - r) * sigmaSq a₀ b₀ ν₀ f s₂)) *
+        (2 * (sigma a₀ b₀ ν₀ f s₁ * sigma a₀ b₀ ν₀ f s₂ * rhoTilde a₀ b₀ ν₀ f t)) := by
+    rw [hI₁, hI₂] at hcfd_le
+    exact hcfd_le.trans (mul_le_mul hexp_le hfac_le hfac_nn
+      (mul_nonneg (Real.exp_pos _).le (Real.exp_pos _).le))
+  refine (div_le_div_of_nonneg_right hnum_le (abs_nonneg _)).trans_eq ?_
+  rw [abs_mul]
+  simp only [div_eq_mul_inv, mul_inv]
+  ring
+
+/-- Unconditional extended-real (`ℝ≥0∞`) upper bound on the double threshold integral of absolute
+level-set indicator covariances for lags `t ∈ sublevelSet a₀ b₀ ν₀ f r`, requiring no
+integrability hypothesis on `(0, ∞)`. -/
+theorem lintegral_levelSetCovThresholdAvg_le {d : ℕ} {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} {X : EuclideanSpace ℝ (Fin d) → Ω → ℝ} {a₀ b₀ : ℝ} {ν₀ : Measure ℝ}
+    {f : EuclideanSpace ℝ (Fin d) → ℝ} (hX : IsIDMovingAverage P X a₀ b₀ ν₀ f)
+    {r : ℝ} (hA : 0 < volume (sublevelSet a₀ b₀ ν₀ f r))
+    {t : EuclideanSpace ℝ (Fin d)} (ht : t ∈ sublevelSet a₀ b₀ ν₀ f r)
+    {μ : Measure ℝ} [IsProbabilityMeasure μ] :
+    ∫⁻ u, ∫⁻ v, ENNReal.ofReal |cov[Set.indicator {ω | u < X t ω} 1,
+        Set.indicator {ω | v < X 0 ω} 1; P]| ∂μ ∂μ ≤
+      ENNReal.ofReal (2 / Real.pi ^ 2) *
+        (∫⁻ s in Set.Ioi (0 : ℝ), ENNReal.ofReal (sigma a₀ b₀ ν₀ f s / s *
+          Real.exp (-(1 - r) * sigmaSq a₀ b₀ ν₀ f s))) ^ 2 *
+        ENNReal.ofReal (rhoTilde a₀ b₀ ν₀ f t) := by
+  rcases (isIDMovingAverage_def P X a₀ b₀ ν₀ f ▸ hX) with ⟨hstat, hν, hb, hf, _⟩
+  have hP : IsProbabilityMeasure P := (isMeasurableStationaryField_def P X ▸ hstat).1
+  have hXt : Measurable (X t) := hstat.measurable_eval t
+  have hX0 : Measurable (X 0) := hstat.measurable_eval 0
+  let g : ℝ → ℝ := fun s ↦
+    sigma a₀ b₀ ν₀ f s / |s| * Real.exp (-(1 - r) * sigmaSq a₀ b₀ ν₀ f s)
+  have hg_nn : ∀ s : ℝ, 0 ≤ g s := fun s ↦
+    mul_nonneg (div_nonneg (sigma_nonneg a₀ b₀ ν₀ f s) (abs_nonneg s)) (Real.exp_pos _).le
+  have hg_even : ∀ s : ℝ, ENNReal.ofReal (g (-s)) = ENNReal.ofReal (g s) := fun s ↦ by
+    simp only [g, sigma_neg, abs_neg, sigmaSq_neg]
+  have hf_meas : Measurable f := (isLambdaIntegrable_def a₀ b₀ ν₀ f ▸ hf).1
+  have hsigSq_meas : Measurable (sigmaSq a₀ b₀ ν₀ f) := measurable_sigmaSq hb hν hf_meas
+  have hsig_meas : Measurable (sigma a₀ b₀ ν₀ f) := by
+    rw [show sigma a₀ b₀ ν₀ f = fun s ↦ Real.sqrt (sigmaSq a₀ b₀ ν₀ f s) from
+      funext (sigma_def a₀ b₀ ν₀ f)]
+    exact hsigSq_meas.sqrt
+  have hg_meas : Measurable (fun s ↦ ENNReal.ofReal (g s)) :=
+    ENNReal.measurable_ofReal.comp
+      ((hsig_meas.div continuous_abs.measurable).mul
+        ((measurable_const.mul hsigSq_meas).exp))
+  have hg_eq : (∫⁻ s : ℝ, ENNReal.ofReal (g s)) =
+      2 * ∫⁻ s in Set.Ioi (0 : ℝ), ENNReal.ofReal (sigma a₀ b₀ ν₀ f s / s *
+        Real.exp (-(1 - r) * sigmaSq a₀ b₀ ν₀ f s)) := by
+    rw [lintegral_even_of_Ioi hg_even]
+    congr 1
+    exact setLIntegral_congr_fun measurableSet_Ioi (fun s hs ↦ by simp [g, abs_of_pos hs])
+  have hrho_nn : 0 ≤ rhoTilde a₀ b₀ ν₀ f t := rhoTilde_nonneg hb hν hf t
+  have hpw : ∀ p : ℝ × ℝ,
+      ENNReal.ofReal (‖charFunDiff P (X t) (X 0) p.1 p.2‖ / |p.1 * p.2|) ≤
+        ENNReal.ofReal (2 * rhoTilde a₀ b₀ ν₀ f t) *
+          (ENNReal.ofReal (g p.1) * ENNReal.ofReal (g p.2)) := fun p ↦ by
+    calc ENNReal.ofReal (‖charFunDiff P (X t) (X 0) p.1 p.2‖ / |p.1 * p.2|)
+        ≤ ENNReal.ofReal (2 * rhoTilde a₀ b₀ ν₀ f t * (g p.1 * g p.2)) :=
+          ENNReal.ofReal_le_ofReal (norm_charFunDiff_div_le hX hA ht p.1 p.2)
+      _ = ENNReal.ofReal (2 * rhoTilde a₀ b₀ ν₀ f t) *
+            (ENNReal.ofReal (g p.1) * ENNReal.ofReal (g p.2)) := by
+          rw [ENNReal.ofReal_mul (mul_nonneg zero_le_two hrho_nn),
+            ENNReal.ofReal_mul (hg_nn p.1)]
+  calc ∫⁻ u, ∫⁻ v, ENNReal.ofReal |cov[Set.indicator {ω | u < X t ω} 1,
+          Set.indicator {ω | v < X 0 ω} 1; P]| ∂μ ∂μ
+      ≤ ENNReal.ofReal (4 * Real.pi ^ 2)⁻¹ *
+          ∫⁻ p : ℝ × ℝ, ENNReal.ofReal (‖charFunDiff P (X t) (X 0) p.1 p.2‖ / |p.1 * p.2|) :=
+        lintegral_abs_cov_indicator_gt_le hXt hX0
+    _ ≤ ENNReal.ofReal (4 * Real.pi ^ 2)⁻¹ *
+          ∫⁻ p : ℝ × ℝ, ENNReal.ofReal (2 * rhoTilde a₀ b₀ ν₀ f t) *
+            (ENNReal.ofReal (g p.1) * ENNReal.ofReal (g p.2)) :=
+        mul_le_mul_right (lintegral_mono hpw) _
+    _ = ENNReal.ofReal (4 * Real.pi ^ 2)⁻¹ *
+          (ENNReal.ofReal (2 * rhoTilde a₀ b₀ ν₀ f t) *
+            ((∫⁻ s : ℝ, ENNReal.ofReal (g s)) * ∫⁻ s : ℝ, ENNReal.ofReal (g s))) := by
+        rw [lintegral_const_mul _ (f := fun p : ℝ × ℝ ↦ ENNReal.ofReal (g p.1) *
+          ENNReal.ofReal (g p.2)) ((hg_meas.comp measurable_fst).mul (hg_meas.comp measurable_snd))]
+        congr 2
+        exact lintegral_prod_mul hg_meas.aemeasurable hg_meas.aemeasurable
+    _ = ENNReal.ofReal (2 / Real.pi ^ 2) *
+          (∫⁻ s in Set.Ioi (0 : ℝ), ENNReal.ofReal (sigma a₀ b₀ ν₀ f s / s *
+            Real.exp (-(1 - r) * sigmaSq a₀ b₀ ν₀ f s))) ^ 2 *
+          ENNReal.ofReal (rhoTilde a₀ b₀ ν₀ f t) := by
+        rw [hg_eq, ENNReal.ofReal_mul zero_le_two]
+        have hconst : ENNReal.ofReal (4 * Real.pi ^ 2)⁻¹ * ENNReal.ofReal 2 * 2 * 2 =
+            ENNReal.ofReal (2 / Real.pi ^ 2) := by
+          rw [← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_ofNat 2,
+            ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity)]
+          congr 1; ring
+        rw [← hconst, sq]
+        ring
+
 /-- Pointwise upper bound on the double threshold integral `levelSetCovThresholdAvg P X μ t`
 of absolute level-set indicator covariances for lags `t` in the spectral correlation sublevel set
 `sublevelSet a₀ b₀ ν₀ f r`. -/
@@ -368,12 +559,7 @@ theorem levelSetCovThresholdAvg_le {d : ℕ} {Ω : Type*} [MeasurableSpace Ω] {
   have hP : IsProbabilityMeasure P := (isMeasurableStationaryField_def P X ▸ hstat).1
   have hXt : Measurable (X t) := hstat.measurable_eval t
   have hX0 : Measurable (X 0) := hstat.measurable_eval 0
-  obtain ⟨t₀, ht₀⟩ := nonempty_of_measure_ne_zero hA.ne'
-  rw [sublevelSet_def] at ht₀
-  have hr_nn : 0 ≤ r := (rhoTilde_nonneg hb hν hf t₀).trans ht₀
   have ht_le : rhoTilde a₀ b₀ ν₀ f t ≤ r := by rwa [sublevelSet_def] at ht
-  have hbdd : BddAbove (Set.range fun p : ℝ × ℝ ↦ rho a₀ b₀ ν₀ f t p.1 p.2) :=
-    ⟨1, Set.forall_mem_range.mpr fun p ↦ rho_le_one hb hν hf t p.1 p.2⟩
   let g : ℝ → ℝ := fun s ↦
     sigma a₀ b₀ ν₀ f s / |s| * Real.exp (-(1 - r) * sigmaSq a₀ b₀ ν₀ f s)
   have hg_even : ∀ s : ℝ, g (-s) = g s := fun s ↦ by
@@ -388,59 +574,8 @@ theorem levelSetCovThresholdAvg_le {d : ℕ} {Ω : Type*} [MeasurableSpace Ω] {
         sigma a₀ b₀ ν₀ f s / s * Real.exp (-(1 - r) * sigmaSq a₀ b₀ ν₀ f s) :=
     setIntegral_congr_fun measurableSet_Ioi fun s hs ↦ by simp [g, abs_of_pos hs]
   have hpw : ∀ s₁ s₂ : ℝ, ‖charFunDiff P (X t) (X 0) s₁ s₂‖ / |s₁ * s₂| ≤
-      2 * rhoTilde a₀ b₀ ν₀ f t * (g s₁ * g s₂) := by
-    intro s₁ s₂
-    have hcfd_le := norm_charFunDiff_le hX t s₁ s₂
-    have hI₂ : (∫ x : EuclideanSpace ℝ (Fin d),
-        Real.sqrt (levyExponent a₀ b₀ ν₀ (s₁ * f (t - x))).re *
-          Real.sqrt (levyExponent a₀ b₀ ν₀ (s₂ * f (-x))).re) =
-        sigma a₀ b₀ ν₀ f s₁ * sigma a₀ b₀ ν₀ f s₂ * rho a₀ b₀ ν₀ f t s₁ s₂ := by
-      rw [← integral_sqrt_re_levyExponent_eq hb hν hf t s₁ s₂]
-      refine integral_congr_ae (.of_forall fun x ↦ ?_)
-      exact (Real.sqrt_mul (re_levyExponent_nonneg a₀ hb hν _) _).symm
-    have hI₁ := integral_sq_sqrt_re_levyExponent_sub_eq hb hν hf t s₁ s₂
-    have hrho_le : rho a₀ b₀ ν₀ f t s₁ s₂ ≤ rhoTilde a₀ b₀ ν₀ f t := by
-      rw [rhoTilde_def]
-      exact le_ciSup (f := fun p : ℝ × ℝ ↦ rho a₀ b₀ ν₀ f t p.1 p.2) hbdd (s₁, s₂)
-    have hsig_nn1 := sigma_nonneg a₀ b₀ ν₀ f s₁
-    have hsig_nn2 := sigma_nonneg a₀ b₀ ν₀ f s₂
-    have hexp_arg : -(sigmaSq a₀ b₀ ν₀ f s₁ + sigmaSq a₀ b₀ ν₀ f s₂ -
-        2 * (sigma a₀ b₀ ν₀ f s₁ * sigma a₀ b₀ ν₀ f s₂ * rho a₀ b₀ ν₀ f t s₁ s₂)) ≤
-        -(1 - r) * sigmaSq a₀ b₀ ν₀ f s₁ + (-(1 - r) * sigmaSq a₀ b₀ ν₀ f s₂) := by
-      have hmul_r : sigma a₀ b₀ ν₀ f s₁ * sigma a₀ b₀ ν₀ f s₂ * rho a₀ b₀ ν₀ f t s₁ s₂ ≤
-          sigma a₀ b₀ ν₀ f s₁ * sigma a₀ b₀ ν₀ f s₂ * r :=
-        mul_le_mul_of_nonneg_left (hrho_le.trans ht_le) (mul_nonneg hsig_nn1 hsig_nn2)
-      have hsq_diff : 0 ≤ r * (sigma a₀ b₀ ν₀ f s₁ - sigma a₀ b₀ ν₀ f s₂) ^ 2 :=
-        mul_nonneg hr_nn (sq_nonneg _)
-      rw [← sigma_sq a₀ hb hν f s₁, ← sigma_sq a₀ hb hν f s₂]
-      linarith [show r * (sigma a₀ b₀ ν₀ f s₁ - sigma a₀ b₀ ν₀ f s₂) ^ 2 =
-        r * sigma a₀ b₀ ν₀ f s₁ ^ 2 + r * sigma a₀ b₀ ν₀ f s₂ ^ 2 -
-          2 * (sigma a₀ b₀ ν₀ f s₁ * sigma a₀ b₀ ν₀ f s₂ * r) by ring]
-    have hexp_le : Real.exp (-(sigmaSq a₀ b₀ ν₀ f s₁ + sigmaSq a₀ b₀ ν₀ f s₂ -
-        2 * (sigma a₀ b₀ ν₀ f s₁ * sigma a₀ b₀ ν₀ f s₂ * rho a₀ b₀ ν₀ f t s₁ s₂))) ≤
-        Real.exp (-(1 - r) * sigmaSq a₀ b₀ ν₀ f s₁) *
-          Real.exp (-(1 - r) * sigmaSq a₀ b₀ ν₀ f s₂) :=
-      (Real.exp_le_exp.mpr hexp_arg).trans_eq (Real.exp_add _ _)
-    have hfac_le : 2 * (sigma a₀ b₀ ν₀ f s₁ * sigma a₀ b₀ ν₀ f s₂ *
-        rho a₀ b₀ ν₀ f t s₁ s₂) ≤
-        2 * (sigma a₀ b₀ ν₀ f s₁ * sigma a₀ b₀ ν₀ f s₂ * rhoTilde a₀ b₀ ν₀ f t) :=
-      mul_le_mul_of_nonneg_left
-        (mul_le_mul_of_nonneg_left hrho_le (mul_nonneg hsig_nn1 hsig_nn2)) zero_le_two
-    have hfac_nn : 0 ≤ 2 * (sigma a₀ b₀ ν₀ f s₁ * sigma a₀ b₀ ν₀ f s₂ *
-        rho a₀ b₀ ν₀ f t s₁ s₂) :=
-      mul_nonneg zero_le_two
-        (mul_nonneg (mul_nonneg hsig_nn1 hsig_nn2) (rho_nonneg a₀ b₀ ν₀ f t s₁ s₂))
-    have hnum_le : ‖charFunDiff P (X t) (X 0) s₁ s₂‖ ≤
-        (Real.exp (-(1 - r) * sigmaSq a₀ b₀ ν₀ f s₁) *
-          Real.exp (-(1 - r) * sigmaSq a₀ b₀ ν₀ f s₂)) *
-          (2 * (sigma a₀ b₀ ν₀ f s₁ * sigma a₀ b₀ ν₀ f s₂ * rhoTilde a₀ b₀ ν₀ f t)) := by
-      rw [hI₁, hI₂] at hcfd_le
-      exact hcfd_le.trans (mul_le_mul hexp_le hfac_le hfac_nn
-        (mul_nonneg (Real.exp_pos _).le (Real.exp_pos _).le))
-    refine (div_le_div_of_nonneg_right hnum_le (abs_nonneg _)).trans_eq ?_
-    rw [abs_mul]
-    simp only [g, div_eq_mul_inv, mul_inv]
-    ring
+      2 * rhoTilde a₀ b₀ ν₀ f t * (g s₁ * g s₂) :=
+    norm_charFunDiff_div_le hX hA ht
   have hg_nn : ∀ s : ℝ, 0 ≤ g s := fun s ↦
     mul_nonneg (div_nonneg (sigma_nonneg a₀ b₀ ν₀ f s) (abs_nonneg s)) (Real.exp_pos _).le
   have hdom : Integrable (fun p : ℝ × ℝ ↦ 2 * rhoTilde a₀ b₀ ν₀ f t * (g p.1 * g p.2))

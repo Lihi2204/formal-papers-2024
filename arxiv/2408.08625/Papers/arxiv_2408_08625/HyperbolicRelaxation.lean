@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sergey Gavrilyuk, Mario Ricchiuto, "A
    geometrical Green-Naghdi type system for dispersive-like waves in prismatic channels",
-   arXiv:2408.08625 (v1), https://arxiv.org/abs/2408.08625v1. Original paper copyright (c) 2025
+   arXiv:2408.08625 (v3), https://arxiv.org/abs/2408.08625v3. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -39,7 +39,7 @@ Formalizes the augmented-Lagrangian hyperbolic relaxation system, exact characte
 eigenstructure and real diagonalizability, variational Legendre/Euler-Lagrange derivation, exact
 relaxed energy conservation law, equilibrium initialization, analytical stiff-source Strang ODE
 solver, Residual Distribution fluctuation conservation, and acoustic-relaxation CFL wave speed of
-`arXiv:2408.08625v1` (*A geometrical Green-Naghdi type system for dispersive-like waves in
+`arXiv:2408.08625v3` (*A geometrical Green-Naghdi type system for dispersive-like waves in
 prismatic channels*, Sergey Gavrilyuk and Mario Ricchiuto) under standard Lean axioms.
 
 ## Main declarations

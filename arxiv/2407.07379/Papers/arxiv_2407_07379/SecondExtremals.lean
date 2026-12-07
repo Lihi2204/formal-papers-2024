@@ -66,11 +66,11 @@ In `namespace Papers.arxiv_2407_07379`:
 
 * `main.tex` (`arXiv:2407.07379`, 2025-07-08, Section 3,
   lines 392–587):
-  - Subsection 3.1 (`\label{pr21}`–`\label{pr24}`, lines 393–434): `pontryagin2`, `leftInvHam2`,
+  - Subsection 3.1 (Eqs. (11)–(14), lines 393–434): `pontryagin2`, `leftInvHam2`,
     and canonical vs left-invariant adjoint ODEs.
   - Subsection 3.2 (lines 406–499): `pontryagin2Abn`, four-region maximization, `abnCovec2`,
     `abnControl2`, `abnTraj2`.
-  - Subsection 3.3 (`\label{dh21}`–`\label{d2q}`, lines 501–587): `pontryagin2Norm`, four-region
+  - Subsection 3.3 (Eqs. (15)–(18), lines 501–587): `pontryagin2Norm`, four-region
     maximization, `hamiltonian2`, `normCovec2`, `normControl2`, `normTraj2`.
 
 ## Formalization Notes
@@ -81,12 +81,12 @@ In `namespace Papers.arxiv_2407_07379`:
   `(-h₁, h₂, h₃)` under `u₁² - u₂² - u₃² = 1` (lines 543–544 write `h₂² + h₃² - h₁²` under the
   radical). Likewise, line 546 writes `H = (h₁² + h₂² - h₃²) / 2` and line 554 writes
   `h₂² + h₃² - h₁² = 1`, `H = 1 / 2`, whereas the Hamiltonian generating
-  `\eqref{dh21}`–`\eqref{d2q}` (matching Section 4.3, line 743) is
+  Eqs. (15)–(18) (matching Section 4.3, line 743) is
   `hamiltonian2 h = (-h₁² + h₂² + h₃²) / 2` with level `-1 / 2` on `h₁² - h₂² - h₃² = 1`
   (`hamiltonian2_sign_discrepancy_witness`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -104,16 +104,16 @@ def pontryagin2 (ν : ℝ) (h u : ℝ × ℝ × ℝ) : ℝ :=
   u.1 * h.1 + u.2.1 * h.2.1 + u.2.2 * h.2.2 - ν * √(u.1 ^ 2 - u.2.1 ^ 2 - u.2.2 ^ 2)
 lemma pontryagin2_def (ν : ℝ) (h u : ℝ × ℝ × ℝ) :
     pontryagin2 ν h u =
-      u.1 * h.1 + u.2.1 * h.2.1 + u.2.2 * h.2.2 - ν * √(u.1 ^ 2 - u.2.1 ^ 2 - u.2.2 ^ 2) := rfl
+      u.1 * h.1 + u.2.1 * h.2.1 + u.2.2 * h.2.2 - ν * √(u.1 ^ 2 - u.2.1 ^ 2 - u.2.2 ^ 2) := by rfl
 /-- Abnormal Pontryagin function `h_u^0 = u₁ h₁ + u₂ h₂ + u₃ h₃` (`ν = 0`) for the second
 problem. -/
 def pontryagin2Abn (h u : ℝ × ℝ × ℝ) : ℝ := u.1 * h.1 + u.2.1 * h.2.1 + u.2.2 * h.2.2
 lemma pontryagin2Abn_def (h u : ℝ × ℝ × ℝ) :
-    pontryagin2Abn h u = u.1 * h.1 + u.2.1 * h.2.1 + u.2.2 * h.2.2 := rfl
+    pontryagin2Abn h u = u.1 * h.1 + u.2.1 * h.2.1 + u.2.2 * h.2.2 := by rfl
 /-- Normal Pontryagin function `h_u^{-1} = pontryagin2 (-1) h u` (`ν = -1`) for the second
 problem. -/
 def pontryagin2Norm (h u : ℝ × ℝ × ℝ) : ℝ := pontryagin2 (-1) h u
-lemma pontryagin2Norm_def (h u : ℝ × ℝ × ℝ) : pontryagin2Norm h u = pontryagin2 (-1) h u := rfl
+lemma pontryagin2Norm_def (h u : ℝ × ℝ × ℝ) : pontryagin2Norm h u = pontryagin2 (-1) h u := by rfl
 /-- Explicit expansion `pontryagin2Norm h u = u₁ h₁ + u₂ h₂ + u₃ h₃ + √(u₁² - u₂² - u₃²)`. -/
 theorem pontryagin2Norm_eq (h u : ℝ × ℝ × ℝ) :
     pontryagin2Norm h u =
@@ -122,7 +122,7 @@ theorem pontryagin2Norm_eq (h u : ℝ × ℝ × ℝ) :
 @[simp, grind =] lemma pontryagin2_zero (h u : ℝ × ℝ × ℝ) :
     pontryagin2 0 h u = pontryagin2Abn h u := by rw [pontryagin2_def, pontryagin2Abn_def]; ring
 @[simp, grind =] lemma pontryagin2_neg_one (h u : ℝ × ℝ × ℝ) :
-    pontryagin2 (-1) h u = pontryagin2Norm h u := rfl
+    pontryagin2 (-1) h u = pontryagin2Norm h u := by rfl
 @[simp, grind =] lemma pontryagin2Abn_zero_right (h : ℝ × ℝ × ℝ) : pontryagin2Abn h 0 = 0 := by
   simp [pontryagin2Abn_def]
 @[simp, grind =] lemma pontryagin2Abn_zero_left (u : ℝ × ℝ × ℝ) : pontryagin2Abn 0 u = 0 := by
@@ -135,12 +135,13 @@ theorem pontryagin2Norm_eq (h u : ℝ × ℝ × ℝ) :
 def leftInvHam2 (q p : ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ :=
   (p.1 - p.2.2 * q.2.1 / 2, p.2.1 + p.2.2 * q.1 / 2, p.2.2)
 lemma leftInvHam2_def (q p : ℝ × ℝ × ℝ) :
-    leftInvHam2 q p = (p.1 - p.2.2 * q.2.1 / 2, p.2.1 + p.2.2 * q.1 / 2, p.2.2) := rfl
+    leftInvHam2 q p = (p.1 - p.2.2 * q.2.1 / 2, p.2.1 + p.2.2 * q.1 / 2, p.2.2) := by rfl
 @[simp, grind =] lemma leftInvHam2_fst (q p : ℝ × ℝ × ℝ) :
-    (leftInvHam2 q p).1 = p.1 - p.2.2 * q.2.1 / 2 := rfl
+    (leftInvHam2 q p).1 = p.1 - p.2.2 * q.2.1 / 2 := by rfl
 @[simp, grind =] lemma leftInvHam2_snd_fst (q p : ℝ × ℝ × ℝ) :
-    (leftInvHam2 q p).2.1 = p.2.1 + p.2.2 * q.1 / 2 := rfl
-@[simp, grind =] lemma leftInvHam2_snd_snd (q p : ℝ × ℝ × ℝ) : (leftInvHam2 q p).2.2 = p.2.2 := rfl
+    (leftInvHam2 q p).2.1 = p.2.1 + p.2.2 * q.1 / 2 := by rfl
+@[simp, grind =] lemma leftInvHam2_snd_snd (q p : ℝ × ℝ × ℝ) : (leftInvHam2 q p).2.2 = p.2.2 := by
+  rfl
 @[simp, grind =] lemma leftInvHam2_zero_right (q : ℝ × ℝ × ℝ) : leftInvHam2 q 0 = 0 := by
   ext <;> simp
 
@@ -215,7 +216,7 @@ theorem hasDerivAt_leftInvHam2_of_adjoint {q p u : ℝ → ℝ × ℝ × ℝ} {t
   exact hasDerivAt_congr3
     (hasDerivAt_prod3 (hpa.sub ((hpc.mul hqy).div_const 2))
       (hpb.add ((hpc.mul hqx).div_const 2)) hpc)
-    (fun _ ↦ rfl) (by ext <;> dsimp <;> ring)
+    (fun _ ↦ rfl) (by ext <;> simp only [leftInvHam2_snd_snd] <;> ring)
 
 private lemma hasDerivAt_canonCovec2_of_adjoint {q h u : ℝ → ℝ × ℝ × ℝ} {t : ℝ}
     (hq : HasDerivAt q (frameEquiv12 (q t) (u t)) t)
@@ -475,7 +476,7 @@ lemma abnCovec2_def (h₂₀ h₃ t : ℝ) :
       else
         let C := Real.arsinh (h₂₀ / h₃)
         let τ := C + |h₃| * t
-        (|h₃| * (Real.cosh C - Real.cosh τ) + h₁₀, h₃ * Real.sinh τ, h₃) := rfl
+        (|h₃| * (Real.cosh C - Real.cosh τ) + h₁₀, h₃ * Real.sinh τ, h₃) := by rfl
 @[simp, grind =] lemma abnCovec2_of_eq_zero (h₂₀ t : ℝ) :
     abnCovec2 h₂₀ 0 t = (-√(h₂₀ ^ 2 + 0 ^ 2), h₂₀, 0) := by simp [abnCovec2_def]
 lemma abnCovec2_of_ne_zero (h₂₀ : ℝ) {h₃ : ℝ} (hh₃ : h₃ ≠ 0) (t : ℝ) :
@@ -493,7 +494,7 @@ def abnControl2 (h₂₀ h₃ t : ℝ) : ℝ × ℝ × ℝ :=
 lemma abnControl2_def (h₂₀ h₃ t : ℝ) :
     abnControl2 h₂₀ h₃ t =
       (√((abnCovec2 h₂₀ h₃ t).2.1 ^ 2 + (abnCovec2 h₂₀ h₃ t).2.2 ^ 2),
-        (abnCovec2 h₂₀ h₃ t).2.1, (abnCovec2 h₂₀ h₃ t).2.2) := rfl
+        (abnCovec2 h₂₀ h₃ t).2.1, (abnCovec2 h₂₀ h₃ t).2.2) := by rfl
 
 /-- Explicit abnormal trajectory `abnTraj2 h₂₀ h₃ t` starting from `(0, 0, 0)` for both `h₃ = 0`
 and `h₃ ≠ 0`. -/
@@ -513,7 +514,7 @@ lemma abnTraj2_def (h₂₀ h₃ t : ℝ) :
         let C := Real.arsinh (h₂₀ / h₃)
         let τ := C + |h₃| * t
         (Real.sinh τ - Real.sinh C, Real.sign h₃ * (Real.cosh τ - Real.cosh C),
-          (h₃ * t + Real.sinh (h₃ * t)) / 2) := rfl
+          (h₃ * t + Real.sinh (h₃ * t)) / 2) := by rfl
 @[simp, grind =] lemma abnTraj2_of_eq_zero (h₂₀ t : ℝ) :
     abnTraj2 h₂₀ 0 t = (-(-√(h₂₀ ^ 2 + 0 ^ 2)) * t, h₂₀ * t, 0) := by simp [abnTraj2_def]
 lemma abnTraj2_of_ne_zero (h₂₀ : ℝ) {h₃ : ℝ} (hh₃ : h₃ ≠ 0) (t : ℝ) :
@@ -663,7 +664,7 @@ theorem exists_canonAdjoint2_abnTraj2 (h₂₀ h₃ : ℝ) :
   exact (hasDerivAt_abnCovec2 h₂₀ h₃ t).congr_deriv (by ext <;> dsimp; ring)
 
 /-- Canonical covector curve along `abnTraj2 h₂₀ h₃`. -/
-@[no_expose] def abnCanonCovec2 (h₂₀ h₃ t : ℝ) : ℝ × ℝ × ℝ :=
+def abnCanonCovec2 (h₂₀ h₃ t : ℝ) : ℝ × ℝ × ℝ :=
   canonCovec2 (abnTraj2 h₂₀ h₃ t) (abnCovec2 h₂₀ h₃ t)
 /-- Recover `abnCovec2 h₂₀ h₃ t` from `abnCanonCovec2 h₂₀ h₃ t` via `leftInvHam2`. -/
 @[simp, grind =] theorem leftInvHam2_abnCanonCovec2 (h₂₀ h₃ t : ℝ) :
@@ -1026,7 +1027,7 @@ theorem bddAbove_pontryagin2Norm_iff (h : ℝ × ℝ × ℝ) :
 Lorentzian problem. -/
 def hamiltonian2 (h : ℝ × ℝ × ℝ) : ℝ := (-h.1 ^ 2 + h.2.1 ^ 2 + h.2.2 ^ 2) / 2
 lemma hamiltonian2_def (h : ℝ × ℝ × ℝ) :
-    hamiltonian2 h = (-h.1 ^ 2 + h.2.1 ^ 2 + h.2.2 ^ 2) / 2 := rfl
+    hamiltonian2 h = (-h.1 ^ 2 + h.2.1 ^ 2 + h.2.2 ^ 2) / 2 := by rfl
 /-- `hamiltonian2 h = lorentzQuad23 h / 2`. -/
 theorem hamiltonian2_eq_lorentzQuad23 (h : ℝ × ℝ × ℝ) : hamiltonian2 h = lorentzQuad23 h / 2 := by
   rw [hamiltonian2_def, lorentzQuad23_def]
@@ -1155,7 +1156,7 @@ def normCovec2 (h₁₀ h₂₀ h₃ t : ℝ) : ℝ × ℝ × ℝ :=
 lemma normCovec2_def (h₁₀ h₂₀ h₃ t : ℝ) :
     normCovec2 h₁₀ h₂₀ h₃ t =
       let s := h₃ * t
-      (h₁₀ * Real.cosh s - h₂₀ * Real.sinh s, h₂₀ * Real.cosh s - h₁₀ * Real.sinh s, h₃) := rfl
+      (h₁₀ * Real.cosh s - h₂₀ * Real.sinh s, h₂₀ * Real.cosh s - h₁₀ * Real.sinh s, h₃) := by rfl
 @[simp, grind =] lemma normCovec2_zero_h₃ (h₁₀ h₂₀ t : ℝ) :
     normCovec2 h₁₀ h₂₀ 0 t = (h₁₀, h₂₀, 0) := by simp [normCovec2_def]
 @[simp, grind =] lemma normCovec2_zero (h₁₀ h₂₀ h₃ : ℝ) :
@@ -1167,7 +1168,7 @@ def normControl2 (h₁₀ h₂₀ h₃ t : ℝ) : ℝ × ℝ × ℝ :=
 lemma normControl2_def (h₁₀ h₂₀ h₃ t : ℝ) :
     normControl2 h₁₀ h₂₀ h₃ t =
       (-(normCovec2 h₁₀ h₂₀ h₃ t).1, (normCovec2 h₁₀ h₂₀ h₃ t).2.1,
-        (normCovec2 h₁₀ h₂₀ h₃ t).2.2) := rfl
+        (normCovec2 h₁₀ h₂₀ h₃ t).2.2) := by rfl
 
 /-- Explicit normal geodesic trajectory `normTraj2 h₁₀ h₂₀ h₃ t` starting from `(0, 0, 0)` for both
 `h₃ = 0` and `h₃ ≠ 0`. -/
@@ -1186,7 +1187,7 @@ lemma normTraj2_def (h₁₀ h₂₀ h₃ t : ℝ) :
         ((h₂₀ * (Real.cosh s - 1) - h₁₀ * Real.sinh s) / h₃,
           (h₂₀ * Real.sinh s - h₁₀ * (Real.cosh s - 1)) / h₃,
           ((2 * h₃ ^ 2 - h₁₀ ^ 2 + h₂₀ ^ 2) * s +
-            (h₁₀ ^ 2 - h₂₀ ^ 2) * Real.sinh s) / (2 * h₃ ^ 2)) := rfl
+            (h₁₀ ^ 2 - h₂₀ ^ 2) * Real.sinh s) / (2 * h₃ ^ 2)) := by rfl
 @[simp, grind =] lemma normTraj2_of_eq_zero (h₁₀ h₂₀ t : ℝ) :
     normTraj2 h₁₀ h₂₀ 0 t = (-h₁₀ * t, h₂₀ * t, 0) := by simp [normTraj2_def]
 lemma normTraj2_of_ne_zero (h₁₀ h₂₀ : ℝ) {h₃ : ℝ} (hh₃ : h₃ ≠ 0) (t : ℝ) :
@@ -1365,7 +1366,7 @@ theorem normTraj2_admissible_and_length {h₁₀ h₂₀ h₃ : ℝ}
   ⟨isAdmissible2_normTraj2 hunit hh₁₀ ht₁, lorentzianLength2_normTraj2 hunit ht₁⟩
 
 /-- Canonical covector curve along `normTraj2 h₁₀ h₂₀ h₃`. -/
-@[no_expose] def normCanonCovec2 (h₁₀ h₂₀ h₃ t : ℝ) : ℝ × ℝ × ℝ :=
+def normCanonCovec2 (h₁₀ h₂₀ h₃ t : ℝ) : ℝ × ℝ × ℝ :=
   canonCovec2 (normTraj2 h₁₀ h₂₀ h₃ t) (normCovec2 h₁₀ h₂₀ h₃ t)
 /-- Recover `normCovec2 h₁₀ h₂₀ h₃ t` from `normCanonCovec2 h₁₀ h₂₀ h₃ t` via `leftInvHam2`. -/
 @[simp, grind =] theorem leftInvHam2_normCanonCovec2 (h₁₀ h₂₀ h₃ t : ℝ) :

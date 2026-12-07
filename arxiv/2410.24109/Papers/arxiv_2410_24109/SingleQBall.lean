@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: F. Blaschke, T. Romańczukiewicz, K.
    Sławińska, A. Wereszczyński, "Oscillons from $Q$-balls through renormalization",
-   arXiv:2410.24109 (v1), https://arxiv.org/abs/2410.24109v1. Original paper copyright (c) 2024
+   arXiv:2410.24109 (v2), https://arxiv.org/abs/2410.24109v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -29,7 +29,7 @@ Exact algebraic, differential, variational, and asymptotic properties of the sin
 profile $\Psi(t, x) = (\lambda / \cosh(\lambda x))\,\mathrm{e}^{\mathrm{i}\omega t}$
 ($\omega = \sqrt{1 - \lambda^2}$) and the resulting dressed unmodulated oscillons from F.
 Blaschke, T. Romańczukiewicz, K. Sławińska, and A. Wereszczyński, *Oscillons from $Q$-balls
-through renormalization* (`arXiv:2410.24109v1`), under standard Lean axioms.
+through renormalization* (`arXiv:2410.24109v2`), under standard Lean axioms.
 
 ## Main declarations
 

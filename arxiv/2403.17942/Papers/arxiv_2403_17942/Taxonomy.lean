@@ -51,8 +51,8 @@ namespace LookaheadStrategy
 variable {P : Problem} {L : LookaheadModel P} (A : LookaheadStrategy P L)
 
 /-- Running `A` preserves the internal memory invariant `ValidMem`. -/
-theorem validMem_runMem {m : A.Mem} (hm : A.ValidMem m) (reqs : List P.Req) :
-    A.ValidMem (A.runMem m reqs) := by
+theorem validMem_runMem {m : A.Mem} (hm : m ∈ A.ValidMem) (reqs : List P.Req) :
+    A.runMem m reqs ∈ A.ValidMem := by
   induction reqs generalizing m with
   | nil =>
       rw [runMem_nil]
@@ -62,7 +62,7 @@ theorem validMem_runMem {m : A.Mem} (hm : A.ValidMem m) (reqs : List P.Req) :
       exact ih (A.valid_step r _ hm).1
 
 /-- Any run from a valid memory state generates a valid schedule of `P`. -/
-theorem validSchedule_statesFrom {m : A.Mem} (hm : A.ValidMem m) (reqs : List P.Req) :
+theorem validSchedule_statesFrom {m : A.Mem} (hm : m ∈ A.ValidMem) (reqs : List P.Req) :
     P.ValidSchedule (A.project m) reqs (A.statesFrom m reqs) := by
   induction reqs generalizing m with
   | nil =>
@@ -256,7 +256,7 @@ theorem toDetStrategy_states (A : LookaheadStrategy P (zeroLookahead P)) (s₀ :
 theorem toDetStrategy_cost (A : LookaheadStrategy P (zeroLookahead P)) (s₀ : P.State)
     (reqs : List P.Req) :
     (toDetStrategy A).cost s₀ reqs = A.cost s₀ reqs := by
-  rw [LookaheadStrategy.cost_eq_scheduleCost, ← toDetStrategy_states]
+  rw [LookaheadStrategy.cost_eq_scheduleCost, ← toDetStrategy_states A s₀ reqs]
   rfl
 
 /-- A zero-lookahead strategy is `(c, b)`-competitive iff its underlying `DetStrategy` is. -/
@@ -301,7 +301,7 @@ theorem LookaheadStrategy.lift_statesFrom_eq {L₁ L₂ : LookaheadModel P}
     (hstep : ∀ {s r s'}, Inv s → P.ValidStep s r s' → Inv s')
     {f : P.State → P.Req → List P.Req → List P.Req}
     (hf : ∀ s r fut, Inv s → f s r (L₂.visible s r fut) = L₁.visible s r fut)
-    {m : A.Mem} (hm : A.ValidMem m) (hinv : Inv (A.project m)) (reqs : List P.Req) :
+    {m : A.Mem} (hm : m ∈ A.ValidMem) (hinv : Inv (A.project m)) (reqs : List P.Req) :
     (A.lift (L₂ := L₂) f).statesFrom m reqs = A.statesFrom m reqs := by
   induction reqs generalizing m with
   | nil =>
@@ -511,7 +511,7 @@ theorem strongLookaheadLen_spec (r : α) (fut : List α) {l : ℕ} (hl : 1 ≤ l
     ∀ j < strongLookaheadLen r fut l, (r :: fut.take j).toFinset.card < l + 1 := by
   have hne : (strongLookaheadIndices r fut l).Nonempty :=
     (strongLookaheadIndices_nonempty_iff r fut hl).mpr hcard
-  have hmin_eq := strongLookaheadLen_eq_min' hne
+  have hmin_eq := strongLookaheadLen_eq_min' hl hne
   have hmem := mem_strongLookaheadIndices.mp (Finset.min'_mem _ hne)
   rw [← hmin_eq] at hmem
   refine ⟨hmem.1, hmem.2.1, ?_, ?_⟩
@@ -542,7 +542,10 @@ the entire remaining suffix (`strongLookaheadLen r fut l = fut.length`). -/
 theorem strongLookaheadLen_eq_length_of_card_lt (r : α) (fut : List α) {l : ℕ}
     (hlt : (r :: fut).toFinset.card < l + 1) :
     strongLookaheadLen r fut l = fut.length := by
-  apply strongLookaheadLen_eq_length_of_not_nonempty
+  have hpos : 1 ≤ (r :: fut).toFinset.card :=
+    Finset.card_pos.mpr ⟨r, List.mem_toFinset.mpr List.mem_cons_self⟩
+  have hl : 1 ≤ l := by omega
+  apply strongLookaheadLen_eq_length_of_not_nonempty hl
   rintro ⟨k, hk⟩
   obtain ⟨-, hkle, hcard⟩ := mem_strongLookaheadIndices.mp hk
   have hmono := card_toFinset_take_mono r fut hkle
@@ -553,13 +556,17 @@ theorem strongLookaheadLen_eq_length_of_card_lt (r : α) (fut : List α) {l : �
 of size `l`: `min l fut.length ≤ strongLookaheadLen r fut l`. -/
 theorem min_le_strongLookaheadLen (r : α) (fut : List α) (l : ℕ) :
     min l fut.length ≤ strongLookaheadLen r fut l := by
+  by_cases hl0 : l = 0
+  · subst hl0
+    simp only [Nat.zero_min, strongLookaheadLen_zero, le_rfl]
+  have hl : 1 ≤ l := Nat.one_le_iff_ne_zero.mpr hl0
   by_cases hne : (strongLookaheadIndices r fut l).Nonempty
   · have hmem := mem_strongLookaheadIndices.mp (Finset.min'_mem _ hne)
-    rw [← strongLookaheadLen_eq_min' hne] at hmem
+    rw [← strongLookaheadLen_eq_min' hl hne] at hmem
     have hle := card_toFinset_take_le r fut (strongLookaheadLen r fut l)
     have : l ≤ strongLookaheadLen r fut l := by omega
     exact le_trans (Nat.min_le_left _ _) this
-  · rw [strongLookaheadLen_eq_length_of_not_nonempty hne]
+  · rw [strongLookaheadLen_eq_length_of_not_nonempty hl hne]
     exact Nat.min_le_right _ _
 
 /-- The weak lookahead window of size `l` is always recovered by taking the first `l` items of

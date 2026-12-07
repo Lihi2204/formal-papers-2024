@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Huang, Vishal Gupta,
-   "Decision-Focused Learning with Directional Gradients", arXiv:2402.03256 (v1),
+   "Decision-Focused Learning with Directional Gradients", arXiv:2402.03256 (v4),
    https://arxiv.org/abs/2402.03256. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ Core definitions, boundedness assumptions, concavity and difference-of-concave (
 decompositions, Danskin differentiability, first-order surrogate properties, unbiased gradient
 interchange under dominated convergence, nonlinear reformulation, forward-differencing comparison,
 and ramp-loss witness for Michael Huang and Vishal Gupta, *Decision-Focused Learning with
-Directional Gradients* (`arXiv:2402.03256v1`).
+Directional Gradients* (`arXiv:2402.03256v4`).
 
 ## Main declarations
 
@@ -74,7 +74,7 @@ Directional Gradients* (`arXiv:2402.03256v1`).
 
 ## Source correspondence
 
-Read against `1_Main.tex` (`arXiv:2402.03256v1`):
+Read against `1_Main.tex` (`arXiv:2402.03256v4`):
 
 * `\label{assn:Boundedness}` (`1_Main.tex:335-336`):
   `HasBoundedFeasibleSet`, `HasUnitBoundedResponse`.
@@ -97,7 +97,7 @@ Read against `1_Main.tex` (`arXiv:2402.03256v1`):
 
 ## Formalization notes
 
-Two discrepancies in `arXiv:2402.03256v1` are witnessed and resolved on genuine carriers:
+Two discrepancies in `arXiv:2402.03256v4` are witnessed and resolved on genuine carriers:
 
 1. In `\label{lem:SL-properties}` part (a) (`1_Main.tex:407`), the second Lipschitz inequality
    writes `pgcLoss Z h t y` minus `pgbLoss Z h t' y` instead of `pgcLoss Z h t' y`. Taking

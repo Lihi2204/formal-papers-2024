@@ -1,14 +1,16 @@
 # arXiv:2402.12140 Formalization (`Papers.arxiv_2402_12140`)
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Daniel Doehring, Gregor J. Gassner, and Manuel Torrilhon,
 *Many-Stage Optimal Stabilized Runge-Kutta Methods for Hyperbolic Partial Differential Equations*
-(`arXiv:2402.12140v1`, `manuscript.tex`).
+(`arXiv:2402.12140v4`, `manuscript.tex`).
 
 ## Formalization Notes
 
 Each statement discrepancy below records (1) the exact source location in
 `manuscript.tex`
-(`arXiv:2402.12140v1`), (2) a counterexample explanation, (3) a compiling Lean disproof under
+(`arXiv:2402.12140v4`), (2) a counterexample explanation, (3) a compiling Lean disproof under
 `namespace Papers.arxiv_2402_12140`, and (4) the amended theorem or definition.
 
 ### Mathematical Statement Discrepancies in the Source Manuscript
@@ -243,7 +245,7 @@ Each statement discrepancy below records (1) the exact source location in
 - **Title**: *Many-Stage Optimal Stabilized Runge-Kutta Methods for Hyperbolic Partial Differential Equations*
 - **Author(s)**: Daniel Doehring, Gregor J. Gassner, Manuel Torrilhon
 - **Copyright**: Copyright © 2024 Daniel Doehring, Gregor J. Gassner, Manuel Torrilhon (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2402.12140 (`arXiv:2402.12140v1`); DOI: https://doi.org/10.1007/s10915-024-02478-5; Journal of Scientific Computing
+- **Source**: https://arxiv.org/abs/2402.12140 (`arXiv:2402.12140v4`); DOI: https://doi.org/10.1007/s10915-024-02478-5; Journal of Scientific Computing
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -251,7 +253,7 @@ Each statement discrepancy below records (1) the exact source location in
 ## Scope
 
 This formalization covers every mathematical definition, construction, lemma, proposition,
-theorem, corollary, and proof in `arXiv:2402.12140v1` (numerical solver timing benchmarks and
+theorem, corollary, and proof in `arXiv:2402.12140v4` (numerical solver timing benchmarks and
 DGSEM simulation run tables are non-theorem empirical workflow reports):
 - **External axiomatized theorems**: `0` (none).
 - **Open conjectures / conditional hypotheses**: `0` (none).

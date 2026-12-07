@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jannis Kurtz, "Bounding the Optimal Number
-   of Policies for Robust K-Adaptability", arXiv:2409.12630, https://arxiv.org/abs/2409.12630v2.
+   of Policies for Robust K-Adaptability", arXiv:2409.12630, https://arxiv.org/abs/2409.12630v3.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,19 +30,20 @@ import Mathlib.Tactic.Ring
 /-!
 # Finite Uncertainty Sets and Complexity of Explicit $k$-Equivalence
 
-Formalizes Section 5.1 (`\label{thm:np-completeness}`, `main.tex:816-845`) of Jannis Kurtz,
-*"Bounding the Optimal Number of Policies for Robust K-Adaptability"*, `arXiv:2409.12630v2`:
+Formalizes Section 5.1 (Theorem 29, `main.tex:816-845`) of Jannis Kurtz,
+*"Bounding the Optimal Number of Policies for Robust K-Adaptability"*, `arXiv:2409.12630v3`:
 
 - **Explicit finite `(2RO-C)`/`(k-ARO-C)` & canonical Euclidean embedding**:
   `ExplicitFiniteKROInstance`, `twoStageFiniteVal`, `kAdaptFiniteVal`, `kEquivLanguage`,
   `explicitFiniteSys`, `explicitFiniteObj`, `twoStageConstrOptVal_explicitFinite`,
   `kAdaptConstrOptVal_explicitFinite`, and `encodeExplicitFiniteKRO`.
-- **$\mathrm{NP}$-completeness (`thm:np-completeness`)**: `kEquivLanguage_inNP`, Karp reduction
-  `setCoverToKRO` matching objective-uncertainty `(2RO)`/`(k-ARO)` (`setCoverToKRO_eq_objectiveRO`),
-  `computableInPolyTime_setCoverToKRO`, and `kEquivLanguage_isNPComplete`.
+- **$\mathrm{NP}$-completeness (Theorem 29, `main.tex:840-842`)**: `kEquivLanguage_inNP`, Karp
+  reduction `setCoverToKRO` matching objective-uncertainty `(2RO)`/`(k-ARO)`
+  (`setCoverToKRO_eq_objectiveRO`), `computableInPolyTime_setCoverToKRO`, and
+  `kEquivLanguage_isNPComplete`.
 
-See `Papers.arxiv-2409.12630.FiniteUncertaintyImplicit` for implicit 0--1 ILP `coNP`-hardness
-(`README.md#formalization-notes`), and `Papers.arxiv-2409.12630.FiniteUncertaintyGreedy` for Section
+See `Papers.arxiv_2409_12630.FiniteUncertaintyImplicit` for implicit 0--1 ILP `coNP`-hardness
+(`README.md#formalization-notes`), and `Papers.arxiv_2409_12630.FiniteUncertaintyGreedy` for Section
 5.2.
 -/
 
@@ -187,6 +188,7 @@ noncomputable def finiteCell (inst : ExplicitFiniteKROInstance)
 lemma finiteCell_def (inst : ExplicitFiniteKROInstance) (ix : Fin inst.numX) (iy : Fin inst.numY)
     (iξ : Fin inst.numXi) : finiteCell inst ix iy iξ =
       if inst.feas ix iy iξ then ((inst.obj ix iy iξ : ℝ) : EReal) else ⊤ := by
+  let _ := inst.numX
   simp only [finiteCell]
 
 /-- Inner `(2RO-C)` value for fixed first-stage index `ix`. -/
@@ -209,8 +211,9 @@ noncomputable def kAdaptFiniteVal (inst : ExplicitFiniteKROInstance) (k : ℕ) :
 
 /-- Two-stage optimal value never exceeds `k`-adaptability optimal value. -/
 theorem twoStageFiniteVal_le_kAdaptFiniteVal (inst : ExplicitFiniteKROInstance) (k : ℕ) :
-    twoStageFiniteVal inst ≤ kAdaptFiniteVal inst k :=
-  le_iInf fun ix ↦ le_iInf fun ys ↦
+    twoStageFiniteVal inst ≤ kAdaptFiniteVal inst k := by
+  let _ := inst.numX
+  exact le_iInf fun ix ↦ le_iInf fun ys ↦
     (iInf_le _ ix).trans (iSup_mono fun _ ↦ le_iInf fun i ↦ iInf_le _ (ys i))
 
 /-- Canonical decision language for explicit finite `k`-equivalence. -/
@@ -316,6 +319,7 @@ theorem explicitFiniteObj_basis (inst : ExplicitFiniteKROInstance)
     explicitFiniteObj inst
       (stdBasisVec inst.numX ix) (stdBasisIntVec inst.numY iy) (stdBasisVec inst.numXi iξ) =
       (inst.obj ix iy iξ : ℝ) := by
+  let _ := inst.obj
   dsimp only [explicitFiniteObj]
   rw [Finset.sum_eq_single ix, Finset.sum_eq_single iy, Finset.sum_eq_single iξ] <;>
     simp_all [Finset.mem_univ]
@@ -475,12 +479,14 @@ lemma encodeExplicitFiniteKRO_def (inst : ExplicitFiniteKROInstance) :
         (encodeProdList (id : List Bool → List Bool) (id : List Bool → List Bool))
         ((((inst.numX, inst.numY), inst.numXi), inst.feasBits),
           (inst.objSigns, inst.objMags.flatMap encodeUnaryNat)) := by
+  let _ := inst.numX
   simp only [encodeExplicitFiniteKRO]
 
 @[simp] lemma length_encodeExplicitFiniteKRO (inst : ExplicitFiniteKROInstance) :
     (encodeExplicitFiniteKRO inst).length = inst.numX + inst.numY + inst.numXi +
       inst.numX * inst.numY * inst.numXi + inst.numX * inst.numY * inst.numXi +
       (inst.objMags.flatMap encodeUnaryNat).length := by
+  let _ := inst.numX
   simp [encodeExplicitFiniteKRO_def, Nat.add_assoc]
 
 /-- `encodeExplicitFiniteKRO` is injective on `ExplicitFiniteKROInstance`. -/
@@ -541,7 +547,7 @@ theorem encodeExplicitFiniteKRODecision_injective :
 
 end ExplicitFiniteKRO
 
-/-! ### 2. `InNP`, Set Cover Reduction, and $\mathrm{NP}$-Completeness (`thm:np-completeness`) -/
+/-! ### 2. `InNP`, Set Cover Reduction, and $\mathrm{NP}$-Completeness (Theorem 29) -/
 
 section ExplicitNPComplete
 

@@ -1,14 +1,16 @@
 # Formalization of "$s$-Modular, $s$-congruent and $s$-duplicate partitions"
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-Source: Mohammed L. Nadji and Moussa Ahmia, *"$s$-Modular, $s$-congruent and $s$-duplicate partitions"*, `arXiv:2408.13589v1`, `paper.tex` (standing assumption at `paper.tex:146`: $s$ is an even positive integer with $s \ge 4$).
+Source: Mohammed L. Nadji and Moussa Ahmia, *"$s$-Modular, $s$-congruent and $s$-duplicate partitions"*, `arXiv:2408.13589v3`, `paper.tex` (standing assumption at `paper.tex:146`: $s$ is an even positive integer with $s \ge 4$).
 
 Every discrepancy documented below is witnessed by a public theorem proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `Papers/arxiv_2408_13589/`.
 
 ---
 
-### 1. Theorem 10 (`paper.tex:1027–1036`) — Refuted for all even $s \ge 6$
+### 1. Theorem 10 (`paper.tex:1027–1036`) — Negated for all even $s \ge 6$
 
 ### Source statement
 Theorem 10 (`paper.tex:1027–1036`) claims that for every even $s \ge 4$,
@@ -37,6 +39,7 @@ $$
 - `Papers.arxiv_2408_13589.thm_10_podgen_bivariate_disproof`: refutes the full trivariate equality in `(MvPolynomial (Fin 2) ℤ)⟦X⟧` over all even $s \ge 4$.
 - `Papers.arxiv_2408_13589.thm_10_standing_nonvacuity`: witnesses joint satisfiability of the standing assumptions ($s = 6$, $p = (2, 1) \in \mathbb{D}_6(3)$) together with the strict coefficient disagreement at $q^3$.
 - `Papers.arxiv_2408_13589.thm_10_podgen_four`: proves Theorem 10 in the valid $s = 4$ case.
+- **Downstream results not formalized**: None — no subsequent compiled theorem, proposition, or corollary in `arXiv:2408.13589v3` depends on Theorem 10 for $s \ge 6$; the sole downstream example (`paper.tex:1124–1137`) specializes to $s = 4$, where Theorem 10 holds and is formally proved (`Papers.arxiv_2408_13589.thm_10_podgen_four`).
 - Minor typographical notes near Theorem 10: `paper.tex:1025` describes the exponent of $b$ as "the number of distinct parts", whereas the product at `paper.tex:1023` tracks parts indivisible by $s/2$; in the $s = 4$ example (`paper.tex:1126–1135`), $(-bq^2; q)_{k-1}$ and $(-zq^2; q^2)_k$ are printed in place of $(-bq; q^2)_{k-1}$ and $(zq^2; q^2)_k$.
 
 ---
@@ -106,22 +109,18 @@ In the worked listing of $\mathbb{E}_6^3(14)$ (`paper.tex:1260`), the partition 
 - **Title**: *$s$-Modular, $s$-congruent and $s$-duplicate partitions*
 - **Author(s)**: Mohammed L. Nadji, Moussa Ahmia
 - **Copyright**: Copyright © 2024 Mohammed L. Nadji, Moussa Ahmia (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2408.13589v1 (`arXiv:2408.13589v1`); arXiv math.CO (2024)
+- **Source**: https://arxiv.org/abs/2408.13589v3 (`arXiv:2408.13589v3`); arXiv math.CO (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This directory formalizes the sound definitions, generating-function identities, bijections, recurrence relations, Göllnitz–Gordon specializations, and overpartition analogues of `arXiv:2408.13589v1` — together with a formal refutation of Theorem 10 for even $s \ge 6$ — under **standard Lean axioms** only (`propext`, `Classical.choice`, `Quot.sound`), with no `sorry`s and no external megatheorems.
+This directory formalizes the sound definitions, generating-function identities, bijections, recurrence relations, Göllnitz–Gordon specializations, and overpartition analogues of `arXiv:2408.13589v3` — together with a formal refutation of Theorem 10 for even $s \ge 6$ — under **standard Lean axioms** only (`propext`, `Classical.choice`, `Quot.sound`), with no `sorry`s and no external megatheorems.
 
 - **Sound theorems and corollaries formalized in full**: Definitions 1–5, Theorems 1–9, Theorems 11–15, Theorems 17–18, Corollary 1, Corollary 2, Sylvester's and Alladi's identities, and worked numerical witnesses.
-- **Not valid as stated key result formally refuted**: **Theorem 10** (`paper.tex:1027`) holds at $s = 4$ (proved in `Papers.arxiv_2408_13589.thm_10_podgen_four`) but is false for every even $s \ge 6$, as formally disproved under standard Lean axioms in `Papers.arxiv_2408_13589.TrivariateDuplicate`; see **Refuted Key Results** below and `## Formalization Notes`.
+- **Not valid as stated key result formally refuted**: **Theorem 10** (`paper.tex:1027`) holds at $s = 4$ (proved in `Papers.arxiv_2408_13589.thm_10_podgen_four`) but is false for every even $s \ge 6$, as formally disproved under standard Lean axioms in `Papers.arxiv_2408_13589.TrivariateDuplicate`; see `## Formalization Notes`.
 - **Repaired discrepancies**: The literal combinatorial proof maps in Theorem 5 (`paper.tex:358–578`), the $s = 8$ recurrence specialization in Example 5 (`paper.tex:934`), and the $s$-modular overpartition generating function in Theorem 16 (`paper.tex:1322`) are accompanied by formal counterexamples and verified repairs; see `## Formalization Notes`.
-
-## Refuted Key Results
-
-- **Theorem 10 (`paper.tex:1027`, `arXiv:2408.13589v1`)**: formally refuted for every even $s \ge 6$ under standard Lean axioms by `Papers.arxiv_2408_13589.thm_10_podgen_bivariate_disproof` (full trivariate series in `(MvPolynomial (Fin 2) ℤ)⟦X⟧`), `Papers.arxiv_2408_13589.thm_10_podgen_disproof` (specialization at $z = b = 1$ in `ℤ⟦X⟧`), and `Papers.arxiv_2408_13589.thm_10_podgen_coeff_three_ne` ($q^3$ coefficient $D_s(3) = 2 \neq 1$), with standing-hypotheses non-vacuity witness `Papers.arxiv_2408_13589.thm_10_standing_nonvacuity` (see `## Formalization Notes`). Downstream results not formalized (depend on refuted Theorem 10): None — no subsequent compiled theorem, proposition, or corollary in `arXiv:2408.13589v1` depends on Theorem 10 for $s \ge 6$; the sole downstream example (`paper.tex:1124–1137`) specializes to $s = 4$, where Theorem 10 holds and is formally proved (`Papers.arxiv_2408_13589.thm_10_podgen_four`).
 
 ## Module Overview
 

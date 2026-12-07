@@ -20,7 +20,7 @@ public import Papers.arxiv_2406_08193.Setup
 This module formalizes the one-shot Vector Quantizer encoder $\mathcal{E}_{\mathrm{VQ}}$,
 Verdú's non-asymptotic covering lemma (Eq. (18)), the multi-block covering bound (Eq. (19)),
 and the one-shot distortion failure probability $\tau_\epsilon$ from Section III
-(`\label{th:one-shot}`, lines 190–218) and Section V (`\label{pr:one-shot}`, lines 331–355) of
+(Theorem 2, lines 190–218) and Section V (Proof of Theorem 2, lines 331–355) of
 `arXiv:2406.08193v1`:
 
 * **Distortion ball and VQ encoder**: `distortionBall` ($\mathcal{F}_\epsilon$), `vqEncoder`
@@ -54,7 +54,7 @@ and the one-shot distortion failure probability $\tau_\epsilon$ from Section III
 ## Source correspondence
 
 * `main.tex`, Section III (lines 190–218) and Section V
-  (`\label{pr:one-shot}`, lines 331–355, Eqs. (18)–(19)).
+  (Proof of Theorem 2, lines 331–355, Eqs. (18)–(19)).
 
 ## Formalization notes
 
@@ -63,7 +63,7 @@ and the one-shot distortion failure probability $\tau_\epsilon$ from Section III
   `verdu_covering_infoSublevelSet_neg_exp`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -87,13 +87,13 @@ variable {W : Type*} [NormedAddCommGroup W]
 def distortionBall (ε : ℝ) : Set (W × W) := {p : W × W | ‖p.1 - p.2‖ ≤ ε}
 
 /-- Definitional unfolding of `distortionBall`. -/
-theorem distortionBall_def (ε : ℝ) : distortionBall (W := W) ε = {p : W × W | ‖p.1 - p.2‖ ≤ ε} :=
+theorem distortionBall_def (ε : ℝ) : distortionBall (W := W) ε = {p : W × W | ‖p.1 - p.2‖ ≤ ε} := by
   rfl
 
 /-- Membership characterization for `distortionBall`. -/
 @[simp, grind =]
-theorem mem_distortionBall_iff {ε : ℝ} {p : W × W} : p ∈ distortionBall ε ↔ ‖p.1 - p.2‖ ≤ ε :=
-  Iff.rfl
+theorem mem_distortionBall_iff {ε : ℝ} {p : W × W} : p ∈ distortionBall ε ↔ ‖p.1 - p.2‖ ≤ ε := by
+  rfl
 
 /-- For fixed $w$, $\{\hat{w} \mid (w, \hat{w}) \in \mathcal{F}_\epsilon\}$ is measurable. -/
 theorem measurableSet_distortionBall_slice [MeasurableSpace W] [OpensMeasurableSpace W]
@@ -109,6 +109,12 @@ theorem measurableSet_distortionBall [SecondCountableTopology W] [MeasurableSpac
 \mathrm{argmin}_{n \in [N]} \|W - \tilde{W}_{\mathbf{U}}[n]\|$ (`main.tex`, line 193). -/
 def vqEncoder {N : ℕ} [NeZero N] (w : W) (c : Fin N → W) : Fin N := Classical.choose
     (Finset.exists_min_image Finset.univ (fun i : Fin N ↦ ‖w - c i‖) Finset.univ_nonempty)
+
+/-- Definitional unfolding of `vqEncoder`. -/
+theorem vqEncoder_def {N : ℕ} [NeZero N] (w : W) (c : Fin N → W) :
+    vqEncoder w c = Classical.choose
+      (Finset.exists_min_image Finset.univ (fun i : Fin N ↦ ‖w - c i‖) Finset.univ_nonempty) := by
+  rfl
 
 /-- The codeword index selected by `vqEncoder` minimizes $\|w - c_i\|$ over $i \in [N]$. -/
 theorem norm_sub_vqEncoder_le {N : ℕ} [NeZero N] (w : W) (c : Fin N → W) (i : Fin N) :
@@ -167,12 +173,12 @@ def infoSublevelSet [MeasurableSpace W] (P_W_hat : Kernel W W) (Q : Measure W) (
 /-- Definitional unfolding of `infoSublevelSet`. -/
 theorem infoSublevelSet_def [MeasurableSpace W] (P_W_hat : Kernel W W) (Q : Measure W) (N₁ : ℕ)
     (γ : ℝ) : infoSublevelSet P_W_hat Q N₁ γ =
-      {p : W × W | ((P_W_hat p.1).rnDeriv Q p.2).toReal ≤ Real.log (N₁ : ℝ) - γ} := rfl
+      {p : W × W | ((P_W_hat p.1).rnDeriv Q p.2).toReal ≤ Real.log (N₁ : ℝ) - γ} := by rfl
 
 /-- Membership characterization for `infoSublevelSet`. -/
 @[simp, grind =] theorem mem_infoSublevelSet_iff [MeasurableSpace W] {P_W_hat : Kernel W W}
     {Q : Measure W} {N₁ : ℕ} {γ : ℝ} {p : W × W} : p ∈ infoSublevelSet P_W_hat Q N₁ γ ↔
-      ((P_W_hat p.1).rnDeriv Q p.2).toReal ≤ Real.log (N₁ : ℝ) - γ := Iff.rfl
+      ((P_W_hat p.1).rnDeriv Q p.2).toReal ≤ Real.log (N₁ : ℝ) - γ := by rfl
 
 /-- For fixed $w$, $\{\hat{w} \mid (w, \hat{w}) \in \mathcal{I}_{N_1, \gamma}\}$ is measurable. -/
 theorem measurableSet_infoSublevelSet_slice [MeasurableSpace W] (P_W_hat : Kernel W W)
@@ -189,12 +195,12 @@ def logInfoSublevelSet [MeasurableSpace W] (P_W_hat : Kernel W W) (Q : Measure W
 /-- Definitional unfolding of `logInfoSublevelSet`. -/
 theorem logInfoSublevelSet_def [MeasurableSpace W] (P_W_hat : Kernel W W) (Q : Measure W) (N₁ : ℕ)
     (γ : ℝ) : logInfoSublevelSet P_W_hat Q N₁ γ =
-      {p : W × W | ((P_W_hat p.1).rnDeriv Q p.2).toReal ≤ (N₁ : ℝ) * Real.exp (-γ)} := rfl
+      {p : W × W | ((P_W_hat p.1).rnDeriv Q p.2).toReal ≤ (N₁ : ℝ) * Real.exp (-γ)} := by rfl
 
 /-- Membership characterization for `logInfoSublevelSet`. -/
 @[simp, grind =] theorem mem_logInfoSublevelSet_iff [MeasurableSpace W] {P_W_hat : Kernel W W}
     {Q : Measure W} {N₁ : ℕ} {γ : ℝ} {p : W × W} : p ∈ logInfoSublevelSet P_W_hat Q N₁ γ ↔
-      ((P_W_hat p.1).rnDeriv Q p.2).toReal ≤ (N₁ : ℝ) * Real.exp (-γ) := Iff.rfl
+      ((P_W_hat p.1).rnDeriv Q p.2).toReal ≤ (N₁ : ℝ) * Real.exp (-γ) := by rfl
 
 /-- For fixed $w$, the slice of `logInfoSublevelSet` is measurable. -/
 theorem measurableSet_logInfoSublevelSet_slice [MeasurableSpace W] (P_W_hat : Kernel W W)
@@ -341,6 +347,14 @@ def oneShotPointwiseBound (P_W_hat : Kernel W W) (Q : Measure W) (ε : ℝ)
     (N₂ : ℝ) * Real.exp (-Real.exp γ) +
     (N₂ : ℝ) * (P_W_hat w).real {w' : W | (w, w') ∉ infoSublevelSet P_W_hat Q N₁ γ}
 
+/-- Definitional unfolding of `oneShotPointwiseBound`. -/
+theorem oneShotPointwiseBound_def (P_W_hat : Kernel W W) (Q : Measure W) (ε : ℝ)
+    (N₁ N₂ : ℕ) (γ : ℝ) (w : W) :
+    oneShotPointwiseBound P_W_hat Q ε N₁ N₂ γ w =
+      ((P_W_hat w).real {w' : W | (w, w') ∉ distortionBall ε}) ^ N₂ +
+        (N₂ : ℝ) * Real.exp (-Real.exp γ) +
+        (N₂ : ℝ) * (P_W_hat w).real {w' : W | (w, w') ∉ infoSublevelSet P_W_hat Q N₁ γ} := by rfl
+
 /-- Proof of the multi-block failure bound (Eq. (19), `main.tex`, lines
 343–350). -/
 theorem multiBlock_covering_infoSublevelSet [OpensMeasurableSpace W]
@@ -404,7 +418,7 @@ theorem oneShotFailureTerm_def (P_W Q : Measure W) (ε : ℝ) (P_W_hat : Kernel 
     (N₁ N₂ : ℕ) (γ : ℝ) : oneShotFailureTerm P_W Q ε P_W_hat N₁ N₂ γ =
       (∫ w, ((P_W_hat w).real {w' : W | (w, w') ∉ distortionBall ε}) ^ N₂ ∂P_W) +
         (N₂ : ℝ) * Real.exp (-Real.exp γ) + (N₂ : ℝ) * ∫ w, (P_W_hat w).real
-          {w' : W | (w, w') ∉ infoSublevelSet P_W_hat Q N₁ γ} ∂P_W := rfl
+          {w' : W | (w, w') ∉ infoSublevelSet P_W_hat Q N₁ γ} ∂P_W := by rfl
 
 /-- Admissibility predicate for $(P_{\hat{W}|W}, N_1, N_2, \gamma)$ (`main.tex`, lines 213–218). -/
 structure IsAdmissibleOneShotParam (P_W Q : Measure W) (N : ℕ) (ε : ℝ)
@@ -436,7 +450,7 @@ theorem oneShotFailureProb_def (P_W Q : Measure W) (N : ℕ) (ε : ℝ) :
     oneShotFailureProb P_W Q N ε =
       sInf {t : ℝ | ∃ (P_W_hat : Kernel W W) (N₁ N₂ : ℕ) (γ : ℝ),
         IsAdmissibleOneShotParam P_W Q N ε P_W_hat N₁ N₂ γ ∧
-        t = oneShotFailureTerm P_W Q ε P_W_hat N₁ N₂ γ} := rfl
+        t = oneShotFailureTerm P_W Q ε P_W_hat N₁ N₂ γ} := by rfl
 
 /-- Every `oneShotFailureTerm` is nonnegative. -/
 theorem oneShotFailureTerm_nonneg (P_W Q : Measure W) (ε : ℝ)

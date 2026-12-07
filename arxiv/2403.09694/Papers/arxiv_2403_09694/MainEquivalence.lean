@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexandr B. Plachenov, Aleksei. P. Kiselev,
    "Unidirectional pulses: relatively undistorted quasi-spherical waves, Fourier-Bessel
-   integrals, and plane-waves decompositions", arXiv:2403.09694 (v1),
-   https://arxiv.org/abs/2403.09694v1. Original paper copyright (c) 2024 the author(s), licensed
+   integrals, and plane-waves decompositions", arXiv:2403.09694 (v3),
+   https://arxiv.org/abs/2403.09694v3. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ public import Papers.arxiv_2403_09694.MonochromaticDecomp
 
 This module combines the results of `QuasiSphericalWave`, `Asymptotics`, `PlaneWaveDecomp`,
 `WeylPlaneWaveDecomp`, `MonochromaticDecomp`, and `FourierBesselDecomp` to state and prove the
-central equivalence theorem of Plachenov and Kiselev (`arXiv:2403.09694v1`, Abstract and
+central equivalence theorem of Plachenov and Kiselev (`arXiv:2403.09694v3`, Abstract and
 Conclusions):
 
 For every exponentially decaying causal spectrum $\hat{f}$ on $(0, \infty)$ with Laplace-transform

@@ -1,10 +1,12 @@
 # Formalization of *Polynomial Divided Difference Operators Satisfying the Braid Relations*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Shaul Zemel's paper *"Polynomial Divided Difference Operators Satisfying the Braid Relations"* (`arXiv:2404.19395`), proving every compiled definition, lemma, proposition, theorem, corollary, and remark in `namespace Papers.arxiv_2404_19395` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero external megatheorems.
 
 ## Formalization Notes
 
-**Source**: Shaul Zemel, *"Polynomial Divided Difference Operators Satisfying the Braid Relations"*, `arXiv:2404.19395` (`main.tex`, DOI `10.1007/s10801-026-01552-5`).
+**Source**: Shaul Zemel, *"Polynomial Divided Difference Operators Satisfying the Braid Relations"*, `arXiv:2404.19395v1` (`main.tex`, DOI `10.1007/s10801-026-01552-5`).
 
 All discrepancies below refer strictly to the compiled LaTeX source (`main.tex`). Each item is paired with a formal counterexample and an adjusted formulation proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `namespace Papers.arxiv_2404_19395`.
 

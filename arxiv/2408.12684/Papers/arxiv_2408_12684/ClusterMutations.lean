@@ -178,7 +178,7 @@ theorem even_abs_mul_add_mul_abs (a b : ℤ) : 2 ∣ (|a| * b + a * |b|) := by
   · rw [abs_of_neg ha, abs_of_nonneg hb]; exact ⟨0, by ring⟩
   · rw [abs_of_neg ha, abs_of_neg hb]; exact ⟨-(a * b), by ring⟩
 
-/-- Egorov's piecewise integer formula (`B-mute`) for matrix mutation coincides with
+/-- Egorov's piecewise integer formula (Eq. (12)) for matrix mutation coincides with
 `TauCeti.matrixMutation`. -/
 theorem matrixMutation_eq_egorov {N : ℕ} (B : Matrix (Fin N) (Fin N) ℤ) (k i j : Fin N) :
     TauCeti.matrixMutation (Function.Embedding.refl (Fin N)) B k i j =
@@ -338,7 +338,7 @@ theorem IsRationalClusterSeed.mutate_of_exists_ne_zero {K : Type*} [Field K] {N 
       simp [exchangeBinomialPoly, map_prod, h1, h2]
   rw [hp0, map_zero] at hev1; exact one_ne_zero hev1.symm
 
-/-- Secondary ($y$-)cluster variables $y_j = \prod_{k=0}^{N-1} x_k^{B_{k, j}}$ (`eq. y-def`). -/
+/-- Secondary ($y$-)cluster variables $y_j = \prod_{k=0}^{N-1} x_k^{B_{k, j}}$ (Eq. (13)). -/
 noncomputable def seedYVar {N : ℕ} {F : Type*} [Field F]
     (s : TauCeti.ClusterSeed (Fin N) F) (j : Fin N) : F :=
   ∏ k : Fin N, s.x k ^ s.B k j
@@ -353,7 +353,7 @@ theorem seedYVar_apply {N : ℕ} {F : Type*} [Field F]
     (s : TauCeti.ClusterSeed (Fin N) F) (j : Fin N) :
     seedYVar s j = ∏ k : Fin N, s.x k ^ s.B k j := by rfl
 
-/-- Field-level $y$-variable mutation in direction `k` (`eq. y-mute`). -/
+/-- Field-level $y$-variable mutation in direction `k` (Eq. (14)). -/
 noncomputable def fieldYMutate {N : ℕ} {F : Type*} [Field F]
     (y : Fin N → F) (B : Matrix (Fin N) (Fin N) ℤ) (k : Fin N) : Fin N → F :=
   fun i ↦
@@ -535,7 +535,7 @@ theorem isSkewSymmetrizer_hikamiInoueMatrix (n : ℕ) :
     (hikamiInoueMatrix n).IsSkewSymmetrizer (fun _ ↦ 1) :=
   isSkewSymmetrizer_one_iff.mpr (hikamiInoueMatrix_transpose n)
 
-/-- Explicit $7 \times 7$ Hikami–Inoue exchange matrix for $n = 2$ (`eq. matrixB`). -/
+/-- Explicit $7 \times 7$ Hikami–Inoue exchange matrix for $n = 2$ (Eq. (15)). -/
 theorem hikamiInoueMatrix_two :
     hikamiInoueMatrix 2 =
       Matrix.of ![![0, 1, -1, 0, 0, 0, 0], ![-1, 0, 0, 1, 0, 0, 0],
@@ -979,27 +979,27 @@ end XOperators
 
 section YOperators
 
-/-- Numerator polynomials of the repaired $y$-variable operator $\varphi$ (eq. `ytrans`). -/
+/-- Numerator polynomials of the repaired $y$-variable operator $\varphi$ (Eq. (16)). -/
 noncomputable def phiYNum (K : Type*) [CommSemiring K] : Fin 7 → MvPolynomial (Fin 7) K :=
   let y : Fin 7 → MvPolynomial (Fin 7) K := MvPolynomial.X
   let C' := 1 + y 1 + y 5 + y 1 * y 5 + y 1 * y 3 * y 5
   ![y 0 * (1 + y 1 + y 1 * y 3), y 1 * y 3 * y 4 * y 5, C', y 3, C',
     y 1 * y 2 * y 3 * y 5, (1 + y 5 + y 3 * y 5) * y 6]
 
-/-- Denominator polynomials of the repaired $y$-variable operator $\varphi$ (eq. `ytrans`). -/
+/-- Denominator polynomials of the repaired $y$-variable operator $\varphi$ (Eq. (16)). -/
 noncomputable def phiYDen (K : Type*) [CommSemiring K] : Fin 7 → MvPolynomial (Fin 7) K :=
   let y : Fin 7 → MvPolynomial (Fin 7) K := MvPolynomial.X
   let C' := 1 + y 1 + y 5 + y 1 * y 5 + y 1 * y 3 * y 5
   ![1, C', y 1 * y 3, (1 + y 1 + y 1 * y 3) * (1 + y 5 + y 3 * y 5), y 3 * y 5, C', 1]
 
-/-- Numerator polynomials of the inverse $y$-variable operator $\psi$ (eq. `y-1trans`). -/
+/-- Numerator polynomials of the inverse $y$-variable operator $\psi$ (Eq. (17)). -/
 noncomputable def psiYNum (K : Type*) [CommSemiring K] : Fin 7 → MvPolynomial (Fin 7) K :=
   let y : Fin 7 → MvPolynomial (Fin 7) K := MvPolynomial.X
   let C := 1 + y 3 + y 2 * y 3 + y 3 * y 4 + y 2 * y 3 * y 4
   ![y 0 * y 2 * y 3, y 4, C * y 5, (1 + y 3 + y 2 * y 3) * (1 + y 3 + y 3 * y 4),
     y 1 * C, y 2, y 3 * y 4 * y 6]
 
-/-- Denominator polynomials of the inverse $y$-variable operator $\psi$ (eq. `y-1trans`). -/
+/-- Denominator polynomials of the inverse $y$-variable operator $\psi$ (Eq. (17)). -/
 noncomputable def psiYDen (K : Type*) [CommSemiring K] : Fin 7 → MvPolynomial (Fin 7) K :=
   let y : Fin 7 → MvPolynomial (Fin 7) K := MvPolynomial.X
   let C := 1 + y 3 + y 2 * y 3 + y 3 * y 4 + y 2 * y 3 * y 4
@@ -1259,7 +1259,7 @@ theorem psiYOp_coord_eq_div (K : Type*) [Field K] (i : Fin 7) :
   dsimp only [psiYOp, phiYOp]; rw [BirationalOp.ofInverseFractions_inv_coord]
   simp [psiYCoord, aeval_rfX]
 
-/-- Explicit 7-tuple coordinate formula for `phiYOp K` (repaired eq. `ytrans`). -/
+/-- Explicit 7-tuple coordinate formula for `phiYOp K` (repaired Eq. (16)). -/
 theorem phiYOp_coord (K : Type*) [Field K] :
     (phiYOp K).coord =
       let y := rfX K 7
@@ -1269,7 +1269,7 @@ theorem phiYOp_coord (K : Type*) [Field K] :
         (y 1 * y 2 * y 3 * y 5) / C', (1 + y 5 + y 3 * y 5) * y 6] := by
   ext i; rw [phiYOp_coord_eq_div, ← aeval_rfX, ← aeval_rfX]; exact congr_fun (phiYCoord_eq K) i
 
-/-- Explicit 7-tuple coordinate formula for `psiYOp K` (eq. `y-1trans`). -/
+/-- Explicit 7-tuple coordinate formula for `psiYOp K` (Eq. (17)). -/
 theorem psiYOp_coord (K : Type*) [Field K] :
     (psiYOp K).coord =
       let y := rfX K 7

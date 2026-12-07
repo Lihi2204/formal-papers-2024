@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thomas Garrison, Marijn J. H. Heule,
-   Bernardo Subercaseaux, "PackIt! Gamified Rectangle Packing", arXiv:2403.12195 (v1),
-   https://arxiv.org/abs/2403.12195v1. Original paper copyright (c) 2024 the author(s), licensed
+   Bernardo Subercaseaux, "PackIt! Gamified Rectangle Packing", arXiv:2403.12195 (v2),
+   https://arxiv.org/abs/2403.12195v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,7 +17,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# Two-Row Perfect Packings for 2 × (n² / 2) (`arXiv:2403.12195v1`)
+# Two-Row Perfect Packings for 2 × (n² / 2) (`arXiv:2403.12195v2`)
 
 Constructively proves that every `2 × (n² / 2)` grid with `n ≥ 2` even admits a perfect PackIt!
 packing under standard Lean axioms. First builds a general two-row horizontal packing compiler

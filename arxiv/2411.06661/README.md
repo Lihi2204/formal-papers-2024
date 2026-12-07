@@ -1,5 +1,7 @@
 # Formalization of *On self-homeomorphisms of the Macías space* (`arXiv:2411.06661`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record statement discrepancies identified between the compiled LaTeX source of Jhixon Macías, *"On self-homeomorphisms of the Macías space"* (`arXiv:2411.06661v1`, `ref.tex`), and their formal statements in Lean 4, together with compiling counterexamples on `MaciasSpace` and sharp amended theorems.

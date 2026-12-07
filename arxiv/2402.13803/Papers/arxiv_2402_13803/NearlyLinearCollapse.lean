@@ -23,7 +23,7 @@ import Mathlib.Topology.UniformSpace.Cauchy
 
 Formalization of Section 4.1 (`main.tex`, lines 966–1101) of
 Théophile Dolmaire and Juan J. L. Velázquez, *Collapse of inelastic hard spheres in dimension
-$d \geq 2$* (`arXiv:2402.13803v1`), proved under standard Lean axioms. The $2 \times 2$ limiting
+$d \geq 2$* (`arXiv:2402.13803v2`), proved under standard Lean axioms. The $2 \times 2$ limiting
 matrix and Section 4.2 threshold curves are formalized in
 `Papers/arxiv_2402_13803/ZhouKadanoffThresholds.lean`.
 

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jonathan P Williams, Yang Liu, "Decision
-   theory via model-free generalized fiducial inference", arXiv:2405.10458,
-   https://arxiv.org/abs/2405.10458. Original paper copyright (c) 2024 the author(s), licensed
+   theory via model-free generalized fiducial inference", arXiv:2405.10458v1,
+   https://arxiv.org/abs/2405.10458v1. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,10 +21,10 @@ import Mathlib.MeasureTheory.Integral.Indicator
 # Credal Sets and MFGF Upper Risk Reduction
 
 Formalization of the MFGF upper probability `\umu(B)`, credal set `\cred(\mu)` and its exact
-focal-set probability characterization `\eqref{eq:precise_prob}`, Dirac-mixture compatibility
-witnesses, and the reduction of the credal upper prevision risk `\eqref{eq:upper_prev_general}` to
-the focal-set supremum average `\eqref{eq:upper_prev}` in Sections 2–3 of
-`manuscript_mfgf_risk.tex`.
+focal-set probability characterization (Eq. (4), `manuscript_mfgf_risk.tex:156-158`), Dirac-mixture
+compatibility witnesses, and the reduction of the credal upper prevision risk
+(Eq. (6), `manuscript_mfgf_risk.tex:175-177`) to the focal-set supremum average
+(Eq. (7), `manuscript_mfgf_risk.tex:190-192`) in Sections 2–3 of `manuscript_mfgf_risk.tex`.
 
 ## Main declarations
 
@@ -32,26 +32,27 @@ the focal-set supremum average `\eqref{eq:upper_prev}` in Sections 2–3 of
   probability `\umu(B)` induced by hitting focal sets intersecting `B`.
 - `mfgfCredalSet`, `mem_mfgfCredalSet_iff`, `mem_mfgfCredalSet_iff_focal`: credal set `\cred(\mu)`
   and the characterization `\Delta ∈ \cred(\mu) ↔ ∀ k ∈ Icc 1 (n + 1), \Delta.real (A_n(k)) =
-  1 / (n + 1)` (`\eqref{eq:precise_prob}`).
+  1 / (n + 1)` (Eq. (4), `manuscript_mfgf_risk.tex:156-158`).
 - `mfgfFocalDiracMixture`, `mfgfFocalDiracMixture_mem_mfgfCredalSet`,
   `integral_mfgfFocalDiracMixture`: Dirac-mixture probability measures in `\cred(\mu)`
   concentrating mass `1 / (n + 1)` on one point from each focal set.
 - `mfgfMeasureRisk`, `mfgfCredalUpperRisk`, `mfgfUpperRisk`,
   `mfgfCredalUpperRisk_eq_mfgfUpperRisk`: credal upper prevision risk
   `\risk_\mu(\vartheta) := sup_{\Delta ∈ \cred(\mu)} ∫ \ell(\vartheta, y) d\Delta(y)`
-  (`\eqref{eq:upper_prev_general}`) and its exact equivalence to the focal-set supremum average
-  `(n + 1)⁻¹ ∑_{v=1}^{n+1} sup_{y ∈ A_n(v)} \ell(\vartheta, y)` (`\eqref{eq:upper_prev}`).
+  (Eq. (6), `manuscript_mfgf_risk.tex:175-177`) and its exact equivalence to the focal-set supremum
+  average `(n + 1)⁻¹ ∑_{v=1}^{n+1} sup_{y ∈ A_n(v)} \ell(\vartheta, y)`
+  (Eq. (7), `manuscript_mfgf_risk.tex:190-192`).
 
 ## Source correspondence
 
-- `manuscript_mfgf_risk.tex` (arXiv:2405.10458):
-  - Section 2 (`\eqref{eq:precise_prob}`): `mfgfFocalUpperProb`, `mfgfCredalSet`,
+- `manuscript_mfgf_risk.tex` (arXiv:2405.10458v1):
+  - Section 2 (Eq. (4), `L156-158`): `mfgfFocalUpperProb`, `mfgfCredalSet`,
     `mem_mfgfCredalSet_iff_focal`.
-  - Section 3 (`\eqref{eq:upper_prev_general}` and `\eqref{eq:upper_prev}`): `mfgfMeasureRisk`,
+  - Section 3 (Eq. (6), `L175-177`, and Eq. (7), `L190-192`): `mfgfMeasureRisk`,
     `mfgfCredalUpperRisk`, `mfgfUpperRisk`, `mfgfCredalUpperRisk_eq_mfgfUpperRisk`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2405_10458
 
@@ -62,7 +63,7 @@ section CredalSetAndUpperRisk
 
 /-- The imprecise GF upper probability `\umu(B)` equal to the auxiliary probability of hitting a
 focal set intersecting `B`. -/
-noncomputable def mfgfFocalUpperProb {n : ℕ} {𝒴 : Type*} (Ψ : (Fin n → 𝒴) → 𝒴 → ℝ)
+@[expose] noncomputable def mfgfFocalUpperProb {n : ℕ} {𝒴 : Type*} (Ψ : (Fin n → 𝒴) → 𝒴 → ℝ)
     (yObs : Fin n → 𝒴) (B : Set 𝒴) : ℝ :=
   (mfgfAuxMeasure n).real {v : Fin (n + 1) | (mfgfFocalSet Ψ yObs (v.val + 1) ∩ B).Nonempty}
 
@@ -128,7 +129,7 @@ lemma mfgfFocalUpperProb_eq_sum {n : ℕ} {𝒴 : Type*} (Ψ : (Fin n → 𝒴) 
 
 /-- **Credal set `\cred(\mu)` (Section 2).** Probability measures `\Delta` on `𝒴` dominated by
 the MFGF upper probability on every measurable set `B`: `\Delta.real B ≤ \umu(B)`. -/
-def mfgfCredalSet {n : ℕ} {𝒴 : Type*} [MeasurableSpace 𝒴]
+@[expose] def mfgfCredalSet {n : ℕ} {𝒴 : Type*} [MeasurableSpace 𝒴]
     (Ψ : (Fin n → 𝒴) → 𝒴 → ℝ) (yObs : Fin n → 𝒴) : Set (Measure 𝒴) :=
   {Δ : Measure 𝒴 | IsProbabilityMeasure Δ ∧ ∀ B : Set 𝒴, MeasurableSet B →
     Δ.real B ≤ mfgfFocalUpperProb Ψ yObs B}
@@ -141,16 +142,16 @@ lemma mfgfCredalSet_def {n : ℕ} {𝒴 : Type*} [MeasurableSpace 𝒴]
         Δ.real B ≤ mfgfFocalUpperProb Ψ yObs B} := rfl
 
 /-- Membership characterization for `mfgfCredalSet`. -/
-@[simp, grind =]
 lemma mem_mfgfCredalSet_iff {n : ℕ} {𝒴 : Type*} [MeasurableSpace 𝒴]
     {Ψ : (Fin n → 𝒴) → 𝒴 → ℝ} {yObs : Fin n → 𝒴} {Δ : Measure 𝒴} :
     Δ ∈ mfgfCredalSet Ψ yObs ↔
       IsProbabilityMeasure Δ ∧ ∀ B : Set 𝒴, MeasurableSet B →
         Δ.real B ≤ mfgfFocalUpperProb Ψ yObs B := Iff.rfl
 
-/-- **Section 2 / Equation `\eqref{eq:precise_prob}`.** When `Ψ` is jointly measurable and every
-focal set `A_n(k)` (`k ∈ {1, ..., n + 1}`) is nonempty, a probability measure `Δ` lies in
-`\cred(\mu)` if and only if `Δ.real (A_n(k)) = 1 / (n + 1)` for every `k ∈ {1, ..., n + 1}`. -/
+/-- **Section 2 / Eq. (4) (`manuscript_mfgf_risk.tex:156-158`).** When `Ψ` is jointly measurable
+and every focal set `A_n(k)` (`k ∈ {1, ..., n + 1}`) is nonempty, a probability measure `Δ` lies
+in `\cred(\mu)` if and only if `Δ.real (A_n(k)) = 1 / (n + 1)` for every `k ∈ {1, ..., n + 1}`.
+-/
 theorem mem_mfgfCredalSet_iff_focal {n : ℕ} {𝒴 : Type*} [MeasurableSpace 𝒴]
     {Ψ : (Fin n → 𝒴) → 𝒴 → ℝ} (hΨ : Measurable (Function.uncurry Ψ)) (yObs : Fin n → 𝒴)
     (hne : ∀ k ∈ Finset.Icc 1 (n + 1), (mfgfFocalSet Ψ yObs k).Nonempty)
@@ -238,7 +239,7 @@ theorem mem_mfgfCredalSet_iff_focal {n : ℕ} {𝒴 : Type*} [MeasurableSpace �
 
 /-- Explicit Dirac-mixture witness in `mfgfCredalSet Ψ yObs` concentrating mass `1 / (n + 1)` on an
 arbitrary point `x v ∈ A_n(v.val + 1)` from each focal set. -/
-noncomputable def mfgfFocalDiracMixture {n : ℕ} {𝒴 : Type*} [MeasurableSpace 𝒴]
+@[expose] noncomputable def mfgfFocalDiracMixture {n : ℕ} {𝒴 : Type*} [MeasurableSpace 𝒴]
     (x : Fin (n + 1) → 𝒴) : Measure 𝒴 :=
   (((n : ℝ≥0∞) + 1)⁻¹) • ∑ v : Fin (n + 1), Measure.dirac (x v)
 
@@ -324,7 +325,7 @@ theorem integral_mfgfFocalDiracMixture {n : ℕ} {𝒴 : Type*} [MeasurableSpace
     ENNReal.toReal_natCast, ENNReal.toReal_one]
 
 /-- **Credal risk `\risk_\Delta(\vartheta) := \int \ell(\vartheta, y) d\Delta(y)` (Section 3).** -/
-noncomputable def mfgfMeasureRisk {Θ 𝒴 : Type*} [MeasurableSpace 𝒴]
+@[expose] noncomputable def mfgfMeasureRisk {Θ 𝒴 : Type*} [MeasurableSpace 𝒴]
     (ℓ : Θ → 𝒴 → ℝ) (Δ : Measure 𝒴) (ϑ : Θ) : ℝ :=
   ∫ y, ℓ ϑ y ∂Δ
 
@@ -333,9 +334,9 @@ lemma mfgfMeasureRisk_def {Θ 𝒴 : Type*} [MeasurableSpace 𝒴]
     (ℓ : Θ → 𝒴 → ℝ) (Δ : Measure 𝒴) (ϑ : Θ) :
     mfgfMeasureRisk ℓ Δ ϑ = ∫ y, ℓ ϑ y ∂Δ := rfl
 
-/-- **MFGF credal upper risk (`\eqref{eq:upper_prev_general}`).**
+/-- **MFGF credal upper risk (Eq. (6), `manuscript_mfgf_risk.tex:175-177`).**
 `\risk_\mu(\vartheta) := \sup_{\Delta \in \cred(\mu)} \risk_\Delta(\vartheta)`. -/
-noncomputable def mfgfCredalUpperRisk {n : ℕ} {Θ 𝒴 : Type*} [MeasurableSpace 𝒴]
+@[expose] noncomputable def mfgfCredalUpperRisk {n : ℕ} {Θ 𝒴 : Type*} [MeasurableSpace 𝒴]
     (Ψ : (Fin n → 𝒴) → 𝒴 → ℝ) (ℓ : Θ → 𝒴 → ℝ) (yObs : Fin n → 𝒴) (ϑ : Θ) : ℝ :=
   upperExpectation (mfgfCredalSet Ψ yObs) (ℓ ϑ)
 
@@ -344,9 +345,9 @@ lemma mfgfCredalUpperRisk_def {n : ℕ} {Θ 𝒴 : Type*} [MeasurableSpace 𝒴]
     (Ψ : (Fin n → 𝒴) → 𝒴 → ℝ) (ℓ : Θ → 𝒴 → ℝ) (yObs : Fin n → 𝒴) (ϑ : Θ) :
     mfgfCredalUpperRisk Ψ ℓ yObs ϑ = upperExpectation (mfgfCredalSet Ψ yObs) (ℓ ϑ) := rfl
 
-/-- **MFGF upper risk focal-average formula (`\eqref{eq:upper_prev}`).**
+/-- **MFGF upper risk focal-average formula (Eq. (7), `manuscript_mfgf_risk.tex:190-192`).**
 `\risk_\mu(\vartheta) = (n + 1)⁻¹ ∑_{v=1}^{n+1} \sup_{y \in A_n(v)} \ell(\vartheta, y)`. -/
-noncomputable def mfgfUpperRisk {n : ℕ} {Θ 𝒴 : Type*}
+@[expose] noncomputable def mfgfUpperRisk {n : ℕ} {Θ 𝒴 : Type*}
     (Ψ : (Fin n → 𝒴) → 𝒴 → ℝ) (ℓ : Θ → 𝒴 → ℝ) (yObs : Fin n → 𝒴) (ϑ : Θ) : ℝ :=
   ((n : ℝ) + 1)⁻¹ * ∑ v : Fin (n + 1), sSup (ℓ ϑ '' mfgfFocalSet Ψ yObs (v.val + 1))
 
@@ -356,9 +357,9 @@ lemma mfgfUpperRisk_def {n : ℕ} {Θ 𝒴 : Type*}
     mfgfUpperRisk Ψ ℓ yObs ϑ =
       ((n : ℝ) + 1)⁻¹ * ∑ v : Fin (n + 1), sSup (ℓ ϑ '' mfgfFocalSet Ψ yObs (v.val + 1)) := rfl
 
-/-- **Exact equivalence `\eqref{eq:upper_prev_general}` = `\eqref{eq:upper_prev}`.** For any
-jointly measurable nonconformity measure `Ψ` whose `n + 1` focal sets are all nonempty, and any
-nonnegative measurable bounded loss `ℓ ϑ : 𝒴 → ℝ`, the credal supremum
+/-- **Exact equivalence between Eq. (6) and Eq. (7) (`manuscript_mfgf_risk.tex:175-192`).**
+For any jointly measurable nonconformity measure `Ψ` whose `n + 1` focal sets are all nonempty,
+and any nonnegative measurable bounded loss `ℓ ϑ : 𝒴 → ℝ`, the credal supremum
 `\sup_{\Delta \in \cred(\mu)} \int \ell(\vartheta, y) d\Delta(y)` equals the focal-set supremum
 average `(n + 1)⁻¹ ∑_{v=1}^{n+1} \sup_{y ∈ A_n(v)} \ell(\vartheta, y)`. -/
 theorem mfgfCredalUpperRisk_eq_mfgfUpperRisk {n : ℕ} {Θ 𝒴 : Type*} [MeasurableSpace 𝒴]

@@ -75,17 +75,17 @@ from Levin and Zuevsky, *The hierarchies of identities and closed products for m
   Section 6, lines 3497–3685):
   - Multi-index group `\Z_\Z \times \Z_\Z` and shifts (`n_i ↦ n_i + 1, m_i ↦ m_i - 1`,
     lines 896–967): `MultiIndex`, `shiftIndex`.
-  - Associative `l`-ary product `\cdot_l` (`\eqref{tugo}`, lines 1126–1278, 1343–1388):
+  - Associative `l`-ary product `\cdot_l` (Eq. (2.1), lines 1126–1278, 1343–1388):
     `multiProd` and `multiProd_*`.
-  - Leibniz rule (`\eqref{leibniz}`, lines 1396–1408) and homogeneous differentials:
+  - Leibniz rule (Eq. (2.2), lines 1396–1408) and homogeneous differentials:
     `TauCeti.derivationLieAlgebra`, `deriv_map_multiProd`, `IsHomogeneousDiff`.
-  - Direction index and commutation relations (`\eqref{roda}`, lines 1107–1113, 1555–1578):
+  - Direction index and commutation relations (Eq. (2.5), lines 1107–1113, 1555–1578):
     `DiffDir`, `SatisfiesCommRel`, `SatisfiesEndCommRel`, `IsZeroProduct`.
   - Distributed ideals `\mathcal{I}(q)` and maximal powers `q(\phi)` (lines 1313–1364, 1520–1531):
     `IsDistributedIdeal`, `VanishesWhenDistributed`, `VanishesPair`, `HasDistributedMaxPower`.
-  - Closed completions (`\eqref{mama}`, `\eqref{papa}`, lines 1429–1486): `IsClosedCompletion`.
+  - Closed completions (Eqs. (2.3), (2.4), lines 1429–1486): `IsClosedCompletion`.
   - Maximal differential orders `p(\phi)` and admissible differential words `\mathcal{D}_{\bm{J}}`
-    (`\eqref{pirdos}`, `\eqref{pirdo}`, lines 1592–1712, 3501–3556): `HasMaxDiffOrder`,
+    (Eqs. (2.6), (2.7), lines 1592–1712, 3501–3556): `HasMaxDiffOrder`,
     `DiffWord`, `evalDiffWord`, `IsAdmissibleWord`.
 
 ## Formalization Notes
@@ -230,7 +230,7 @@ theorem multiProd_update_zero {l : ℕ} (f : Fin l → A) (i : Fin l) :
     multiProd R l (Function.update f i 0) = 0 :=
   (multiProd R l).map_update_zero f i
 
-/-- Grading coherence (`\eqref{tugo}`): if every factor `f i` lies in `𝒜 (deg i)`, then
+/-- Grading coherence (Eq. (2.1)): if every factor `f i` lies in `𝒜 (deg i)`, then
 `multiProd R l f` lies in `𝒜 (∑ i, deg i)`. -/
 theorem multiProd_mem_grade {ι : Type*} [AddCommGroup ι]
     (𝒜 : ι → Submodule R A) [SetLike.GradedMonoid 𝒜] {l : ℕ} {f : Fin l → A}
@@ -265,7 +265,7 @@ theorem deriv_map_list_prod (D : TauCeti.derivationLieAlgebra R A) (l : List A) 
     refine congrArg List.sum (List.map_congr_left fun i _ ↦ ?_)
     simp [List.set_cons_succ, List.prod_cons]
 
-/-- The `l`-ary Leibniz formula (`\eqref{leibniz}`): applying a noncommutative derivation
+/-- The `l`-ary Leibniz formula (Eq. (2.2)): applying a noncommutative derivation
 `D : TauCeti.derivationLieAlgebra R A` to a multiple product distributes as the sum over all slots
 of replacing that factor by `(D : Module.End R A) (f i)`. -/
 theorem deriv_map_multiProd (D : TauCeti.derivationLieAlgebra R A) {l : ℕ} (f : Fin l → A) :
@@ -370,7 +370,7 @@ section CommRel
 
 variable {R A : Type*} [CommRing R] [Ring A] [Algebra R A]
 
-/-- Scalar commutation relation `\eqref{roda}`: `d a (d b x) = coeff a b • d b (d a x)`. -/
+/-- Scalar commutation relation (Eq. (2.5)): `d a (d b x) = coeff a b • d b (d a x)`. -/
 def SatisfiesCommRel (d : DiffDir → TauCeti.derivationLieAlgebra R A)
     (coeff : DiffDir → DiffDir → R) : Prop :=
   ∀ (a b : DiffDir) (x : A),
@@ -393,7 +393,7 @@ theorem SatisfiesCommRel.apply {d : DiffDir → TauCeti.derivationLieAlgebra R A
       coeff a b • (d b : Module.End R A) ((d a : Module.End R A) x) :=
   h a b x
 
-/-- Endomorphism-valued commutation relation `\eqref{roda}`:
+/-- Endomorphism-valued commutation relation (Eq. (2.5)):
 `d a (d b x) = op a b (d b (d a x))`. -/
 def SatisfiesEndCommRel (d : DiffDir → TauCeti.derivationLieAlgebra R A)
     (op : DiffDir → DiffDir → Module.End R A) : Prop :=
@@ -627,7 +627,7 @@ section ClosedCompletion
 variable (R : Type*) [CommRing R] {A : Type*} [Ring A] [Algebra R A]
 
 /-- A subset of slots `S : Finset (Fin l)` in a multiple product `multiProd R l f` has a closed
-completion (`\eqref{mama}`, `\eqref{papa}`) with respect to `D : TauCeti.derivationLieAlgebra R A`
+completion (Eqs. (2.3), (2.4)) with respect to `D : TauCeti.derivationLieAlgebra R A`
 if the sum of the action of `D` over the complement `Sᶜ` vanishes. -/
 def IsClosedCompletion (D : TauCeti.derivationLieAlgebra R A) {l : ℕ} (f : Fin l → A)
     (S : Finset (Fin l)) : Prop :=
@@ -699,7 +699,7 @@ theorem hasMaxDiffOrder_iff (D : TauCeti.derivationLieAlgebra R A) (x : A) (p : 
     exact Module.End.pow_map_zero_of_le hs hp
 
 /-- A word of iterated directional differentials `[(a₁, r₁), …, (aₙ, rₙ)]` representing
-`d_{a₁}^{r₁} ⋯ d_{aₙ}^{rₙ}` (`\eqref{pirdos}`). -/
+`d_{a₁}^{r₁} ⋯ d_{aₙ}^{rₙ}` (Eq. (2.6)). -/
 abbrev DiffWord : Type := List (DiffDir × ℕ)
 
 /-- Evaluation `\mathcal{D}_{\bm{J}}` of a differential word `J` as an `R`-linear endomorphism
@@ -734,7 +734,7 @@ theorem evalDiffWord_singleton (d : DiffDir → TauCeti.derivationLieAlgebra R A
   simp [evalDiffWord]
 
 /-- Admissibility of a differential word `J` on `x : A` with respect to an order bound function
-`maxOrd : DiffDir → A → WithTop ℕ` (`\eqref{pirdo}`, where `⊤` denotes no finite maximal
+`maxOrd : DiffDir → A → WithTop ℕ` (Eq. (2.7), where `⊤` denotes no finite maximal
 differential order): every step `(a, r)` satisfies
 `(r : WithTop ℕ) < maxOrd a (evalDiffWord d J' x)` where `J'` is the inner word applied to `x`. -/
 def IsAdmissibleWord (d : DiffDir → TauCeti.derivationLieAlgebra R A)

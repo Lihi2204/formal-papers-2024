@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gleb Smirnov,
-   "Detecting adversarial attacks on random samples", arXiv:2408.06166 (v1),
+   "Detecting adversarial attacks on random samples", arXiv:2408.06166 (v2),
    https://arxiv.org/abs/2408.06166. Original paper copyright (c) 2024 Gleb Smirnov,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -19,11 +19,11 @@ import Mathlib.Analysis.Real.Pi.Bounds
 import TauCeti.Probability.Kernel.Composition.MeasureCompProd
 
 /-!
-# Main Theorems and Geometric Corollaries for `arXiv:2408.06166v1`
+# Main Theorems and Geometric Corollaries for `arXiv:2408.06166v2`
 
 This module presents the unified main theorems, geometric Minkowski-sum corollaries, Section 2
 counterexamples, and joint intended-domain inhabitation checks of Gleb Smirnov, *Detecting
-adversarial attacks on random samples* (`arXiv:2408.06166v1`).
+adversarial attacks on random samples* (`arXiv:2408.06166v2`).
 
 Specifically, we unify the dimension cases `n = 1` (`SphereAttackOne`) and `2 ≤ n` (`SphereAttack`)
 for adaptive `ℓ₂` sphere attacks (Proposition 3 / `\label{t_sphere}`) and Gaussian Minkowski-sum
@@ -60,7 +60,7 @@ explicit counterexamples showing why the unrefined Section 2 construction attain
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2408.06166v1`):
+Corresponds to `main.tex` (`arXiv:2408.06166v2`):
 
 * Section 1 (`\label{intro}`):
   - Proposition 1 (`\label{t_main}`, lines 206–235): `proposition_sparse_attacks`.

@@ -1,8 +1,10 @@
 # Formalization of `arxiv-2405.04422`: Homotopy Braid Groups Are Torsion-Free
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, unconditional, **Standard Lean axioms** Lean 4 formalization of Emmanuel Graff's paper:
 
-> **Emmanuel Graff**, *Homotopy braid groups are torsion-free*, International Mathematics Research Notices (2025), arXiv:2405.04422.
+> **Emmanuel Graff**, *Homotopy braid groups are torsion-free*, International Mathematics Research Notices (2025), [`arXiv:2405.04422v1`](https://arxiv.org/abs/2405.04422v1).
 > Informal source staged at `Homotopybraidtorsion.tex`.
 
 ## Formalization Notes
@@ -36,13 +38,13 @@ Complete, unconditional, **Standard Lean axioms** Lean 4 formalization of Emmanu
 - **Copyright**: Copyright © 2024 Emmanuel Graff (retained by the original author(s) / copyright holder(s) under CC BY 4.0).
 - **Source Paper License**: [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/) ([legal code](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The original preprint is provided under CC BY 4.0 subject to its disclaimer of warranties and limitation of liability (Section 5 of [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode)).
-- **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv_2405_04422.lean` and `Papers/arxiv_2405_04422/**/*.lean`) and accompanying `README.md` is a modified, adapted work generated autonomously by AI from the source preprint: informal definitions, lemmas, and theorems were translated into Lean 4 declarations with machine-checked proofs (and any formalization discrepancies recorded in `## Formalization Notes`). Nothing in this formalization implies endorsement by, or affiliation with, the original authors or copyright holders.
+- **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv_2405_04422/*.lean`) and accompanying `README.md` are a modified, adapted work generated autonomously by AI from the source preprint: informal definitions, lemmas, and theorems were translated into Lean 4 declarations with machine-checked proofs (and any formalization discrepancies recorded in `## Formalization Notes`). Nothing in this formalization implies endorsement by, or affiliation with, the original authors or copyright holders.
 
 ## Architecture
 
-### Layer 3 Reusable Foundations (`PaperLib/GroupTheory/HomotopyBraid/`)
+### Shared Foundations (`PaperLib/GroupTheory/HomotopyBraid/`)
 
-Registered via `PaperLib/GroupTheory/HomotopyBraid.lean` and `PaperLib/GroupTheory/HomotopyBraid`:
+Imported directly via leaf modules under `PaperLib.GroupTheory.HomotopyBraid.*`:
 
 - `ReducedFreeGroup.lean`: Milnor's reduced free group $\mathcal{R}F_n$, universal property, kill-last projection and abelian kernel, ordered generator product `orderedGenProd`.
 - `ReducedMagnus.lean`: finite-rank multilinear reduced Magnus algebra $\mathcal{A}_n$ on `NodupeWord n`, reduced Magnus expansion `magnusHom`, Milnor's injectivity theorem, torsion-freeness of $\mathcal{R}F_n$, generator centralizers, and top-degree coefficient-sum invariance `topDegSum`.
@@ -50,17 +52,22 @@ Registered via `PaperLib/GroupTheory/HomotopyBraid.lean` and `PaperLib/GroupTheo
 - `HomotopyBraidGroup.lean`: Goldsmith's link-homotopy presentation of $hB_n$, pure subgroup $hPB_n$, faithful homotopy Artin representation, Habegger–Lin combing isomorphism, torsion-freeness of $hPB_n$, and homotopy strand deletion.
 - `WeldedBraid.lean`: welded braid group $WB_n$, pure McCool generators $\chi_{i,j}$, cyclic virtual braid $\lambda_n$, welded Artin representation, and intertwined Magnus automorphisms.
 - `HomotopyWeldedBraid.lean`: homotopy welded braid group $hWB_n$, head subgroups and head-sorting factorization, faithfulness (under standard Lean axioms) of `HomotopyWeldedBraidGroup.artinRep`, injective classical embedding `ofHomotopyBraid : hB_n →* hWB_n`, and top-degree Magnus fixed-point obstruction.
-- `ArrowCalculus.lean`: combinatorial uni-trivalent $w$-trees (`WTree n`) with attachment sides and involutive edge twists, expanding-rule surgery (`WTree.surgery`, `WTree.surgeryProd`, `WTree.surgeryOn`), arrow isotopy invariance, vanishing of repeated $w$-trees, head/tail reversal and exchange moves (`tails_exchange`, `heads_exchange`, `head_tail_exchange`), non-head Artin invariance, virtual permutation conjugation, and head-sorting decompositions.
+- `ArrowCalculus.lean`: combinatorial uni-trivalent $w$-trees (`WTree n`), expanding-rule surgery (`WTree.surgery`, `WTree.surgeryProd`, `WTree.surgeryOn`), arrow isotopy invariance, vanishing of repeated $w$-trees, head/tail moves, non-head Artin invariance, virtual permutation conjugation, and head-sorting decompositions.
 
-### Layer 4 Paper Modules (`Papers/arxiv_2405_04422/`)
+### Paper Modules (`Papers/arxiv_2405_04422/`)
 
-Re-exported by `Papers/arxiv_2405_04422.lean` (`Papers.arxiv_2405_04422`):
-
+- `ImmersedArrowCalculus.lean`: immersed $w$-trees (`ImmersedWTreeBranch`, `ImmersedWTree`), welded braid diagrams with $w$-trees (`WeldedWTreeDiagram`), welded-isotopy invariance (`WB_n`) for arrow isotopy (Definition 1.5, Lemma 1.6), single-tail reversal `flipTailAt`, head reversal, tails/heads exchange with `mergedTree` (Lemma 1.9), repeated vanishing under `HomotopyWeldedBraidGroup.mk n` (Lemma 1.8), and surjectivity of `artinRep n` onto basis-conjugating automorphisms (`exists_pure_artinRep_eq_conj`).
+- `WTreeUnion.lean`: strand-ordered unions of immersed $w$-trees (`WTreeUnion n`), well-formedness (`Valid`), Wirtinger fixed-point evaluation (`fixedEnv`, `homotopySurgery`), and `WTreeUnion` arrow isotopy, head reversal, and single-tail reversal (`homotopySurgery_arrowIsoAt`, `homotopySurgery_reverseHeadAt`, `homotopySurgery_flipTailAt`).
+- `RepeatedVanishing.lean`: removal of repeated trees (`WTreeUnion.removeTree`, `homotopySurgery_removeTree_of_isRepeated`, Lemma 1.8) and single-tree compatibility (`ofTree_homotopySurgery`).
+- `LocalArrowMoves.lean`: local adjacent tails exchange (`tailsExchange`, `homotopySurgery_tailsExchange`) and heads exchange with explicit commutator tree `mergedTreeMid` (`headsExchange`, `homotopySurgery_headsExchange`) on valid `WTreeUnion n` diagrams (Lemma 1.9).
+- `Grafting.lean`: explicit tree grafting (`ImmersedWTreeBranch.graftBranchAt`, `ImmersedWTree.graftTreeAt`) and conjugate-closure lemmas in $\mathcal{R}F_n$.
+- `HeadTailExchange.lean`: root-twisted tree (`ImmersedWTree.twistRoot`), adjacent head/tail exchange (`headTailExchange`, `homotopySurgery_headTailExchange`), and validity of tail/head exchange (`valid_tailHeadExchange`).
+- `TailHeadExchange.lean`: adjacent tail/head exchange invariance (`homotopySurgery_tailHeadExchange`) and the `3`-strand interleaved non-vacuity witness (`interleavedUnionThree_witness`).
 - `Preliminaries.lean` (Section 1):
   - Proposition 1.3 → `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.homotopyBraid_injects_into_homotopyWeldedBraid`
-  - Definition 1.5, Lemma 1.6 → `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.wTree_arrowIso_preserves_surgery`
-  - Lemma 1.8 → `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.wTree_repeated_surgery_eq_self`
-  - Lemma 1.9 → `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.wTree_head_reversal`, `wTree_tail_reversal`, `wTree_tails_exchange`, `wTree_heads_exchange`, `wTree_head_tail_exchange`
+  - Definition 1.5, Lemma 1.6 → `immersedWTree_arrowIso_preserves_weldedSurgery`, `weldedWTreeDiagram_arrowIso_preserves_weldedSurgery`, `weldedWTreeDiagram_arrowIso_preserves_homotopySurgery`, `wTreeUnion_arrowIso_preserves_surgery`, `wTree_arrowIso_preserves_surgery`
+  - Lemma 1.8 → `weldedWTreeDiagram_repeated_surgery`, `wTreeUnion_repeated_remove`, `wTree_repeated_surgery_eq_self`
+  - Lemma 1.9 → `immersedWTree_head_reversal_welded`, `immersedWTree_tail_reversal_at_welded`, `weldedBraid_head_reversal`, `weldedBraid_tail_reversal_at`, `immersedWTree_tails_exchange_welded`, `immersedWTree_heads_exchange_welded`, `wTreeUnion_head_reversal`, `wTreeUnion_tail_reversal_at`, `wTreeUnion_tails_exchange`, `wTreeUnion_heads_exchange`, `wTreeUnion_head_tail_exchange`, `wTreeUnion_tail_head_exchange`, `wTree_head_reversal`, `wTree_tail_reversal`, `wTree_tails_exchange`, `wTree_heads_exchange`, `wTree_head_tail_exchange`
   - Example 1.11 → `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.pure_generator_chi_artinRep`
   - Proposition 1.12 → `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.homotopyWelded_artinRep_injective`
   - Lemma 1.13 → `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.wTree_artinRep_fixes_nonHead`
@@ -83,9 +90,18 @@ Re-exported by `Papers/arxiv_2405_04422.lean` (`Papers.arxiv_2405_04422`):
 ## Verification
 
 ```bash
-lake build --no-ansi -q PaperLib.GroupTheory.HomotopyBraid 'Papers.arxiv_2405_04422'
-lake exe runLinter --no-build PaperLib.GroupTheory.HomotopyBraid 'Papers.arxiv_2405_04422'
-lake exe module-system PaperLib Papers
-lake exe axioms --module PaperLib.GroupTheory.HomotopyBraid
-lake exe axioms --module 'Papers.arxiv_2405_04422'
+lake build --no-ansi -q \
+  Papers.arxiv_2405_04422.ImmersedArrowCalculus \
+  Papers.arxiv_2405_04422.WTreeUnion \
+  Papers.arxiv_2405_04422.RepeatedVanishing \
+  Papers.arxiv_2405_04422.LocalArrowMoves \
+  Papers.arxiv_2405_04422.Grafting \
+  Papers.arxiv_2405_04422.HeadTailExchange \
+  Papers.arxiv_2405_04422.TailHeadExchange \
+  Papers.arxiv_2405_04422.Preliminaries \
+  Papers.arxiv_2405_04422.TorsionCharacterization \
+  Papers.arxiv_2405_04422.AlgebraicObstruction \
+  Papers.arxiv_2405_04422.MainTheorem
+lake exe module-system Papers
+python3 .lake/packages/PaperLib/scripts/pre_commit.py --repo-root .
 ```

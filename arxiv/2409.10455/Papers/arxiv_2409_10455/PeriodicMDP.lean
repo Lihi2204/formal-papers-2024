@@ -19,7 +19,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Set
 /-!
 # Periodic Markov Decision Processes and Cyclostationary Linear Programming
 
-This module formalizes Section 4 ("A Markov decision process", lines 391–466, `\eqref{eq:MDPLP}`)
+This module formalizes Section 4 ("A Markov decision process", lines 391–466, Eq. (9))
 and the subperiod-versus-seasonal policy comparison underlying Section 6 (lines 798–845) of
 Arash Khojaste, Geoffrey Pritchard, and Golbon Zakeri, *"Quantile Fourier regressions for decision
 making under uncertainty"*, `arXiv:2409.10455v1`, under standard Lean axioms:
@@ -31,7 +31,7 @@ making under uncertainty"*, `arXiv:2409.10455v1`, under standard Lean axioms:
    `policyStepCost`, cycle-stationary state distributions `IsCycleStationary`, and unconditional
    existence of cycle-stationary distributions (`exists_isCycleStationary_policyTransition`) via
    Cesàro averaging on the compact probability simplex.
-2. **Periodic MDP linear program `\eqref{eq:MDPLP}` and policy recovery**:
+2. **Periodic MDP linear program Eq. (9) and policy recovery**:
    occupation-measure feasibility `IsMDPLPFeasible`, cycle and per-step average objectives
    `mdpCycleCost` and `mdpAvgCost`, LP optimality `IsMDPLPOptimal`, flow-balance mass conservation
    across `ZMod T`, the forward occupation map `policyOccupation`, and guarded policy recovery
@@ -42,8 +42,8 @@ making under uncertainty"*, `arXiv:2409.10455v1`, under standard Lean axioms:
    compactness and nonemptiness of the feasible polytope, unconditional existence of optimal
    occupation measures (`exists_isMDPLPOptimal`), exact equivalence between LP optimality and
    minimization over all randomized periodic policies and cycle-stationary distributions, and
-   measure-theoretic realization on `ℕ → S × K` via `ProbabilityTheory.inhomogMarkovLaw` proving
-   `ProbabilityTheory.IsCyclostationary` with period `T`, exact state-action marginals `y i k t`,
+   measure-theoretic realization on `ℕ → S × K` via `inhomogMarkovLaw` proving
+   `IsCyclostationary` with period `T`, exact state-action marginals `y i k t`,
    and exact expected per-cycle cost `mdpCycleCost c y`.
 4. **Subperiod policy lifting and strict seasonal advantage**:
    lifting `H`-periodic policies along `H ∣ T` (`liftSubperiodPolicy`, `IsSubperiodPolicy`),
@@ -68,7 +68,7 @@ Corresponds to `main.tex` (`arXiv:2409.10455v1`):
 - Section 4, lines 395–442 (MDP components, randomized periodic policies, cyclostationary regime):
   `IsPeriodicMDPTransition`, `IsPeriodicPolicy`, `policyTransition`, `policyStepCost`,
   `IsCycleStationary`, `exists_isCycleStationary_policyTransition`.
-- Section 4, lines 448–466, `\eqref{eq:MDPLP}` (periodic MDP linear program and policy recovery
+- Section 4, lines 448–466, Eq. (9) (periodic MDP linear program and policy recovery
   $d_{ikt} = y_{ikt} / \sum_{k'} y_{ik't}$): `IsMDPLPFeasible`, `mdpCycleCost`, `mdpAvgCost`,
   `IsMDPLPOptimal`, `sum_flow_balance_eq`, `policyOccupation`, `stateMarginal`, `recoveredPolicy`,
   `recoveredPolicy_eq_div`, `isPeriodicPolicy_recoveredPolicy`,
@@ -92,7 +92,7 @@ while preserving $d_{ikt} = y_{ikt} / \sum_{k'} y_{ik't}$ whenever $\sum_{k'} y_
 satisfying $(\sum_{k'} y_{ik't}) d_{ikt} = y_{ikt}$ everywhere.)
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Function MeasureTheory ProbabilityTheory
 open scoped ENNReal Topology
@@ -106,7 +106,7 @@ section TransitionsAndPolicies
 /-- A finite-state `T`-periodic MDP transition kernel `P i j t k` representing the probability
 $P_{ijt}(k)$ of transitioning from state `i : S` to state `j : S` at cycle time `t : ZMod T` under
 action `k : K`. -/
-def IsPeriodicMDPTransition {S K : Type*} [Fintype S] (T : ℕ)
+@[expose] def IsPeriodicMDPTransition {S K : Type*} [Fintype S] (T : ℕ)
     (P : S → S → ZMod T → K → ℝ) : Prop :=
   (∀ i j t k, 0 ≤ P i j t k) ∧ ∀ i t k, ∑ j : S, P i j t k = 1
 
@@ -134,7 +134,7 @@ theorem IsPeriodicMDPTransition.sum_eq_one {S K : Type*} [Fintype S] {T : ℕ}
 
 /-- A randomized `T`-periodic policy `d i k t` giving the probability $d_{ikt}$ of selecting action
 `k : K` in state `i : S` at cycle time `t : ZMod T`. -/
-def IsPeriodicPolicy {S K : Type*} [Fintype K] (T : ℕ)
+@[expose] def IsPeriodicPolicy {S K : Type*} [Fintype K] (T : ℕ)
     (d : S → K → ZMod T → ℝ) : Prop :=
   (∀ i k t, 0 ≤ d i k t) ∧ ∀ i t, ∑ k : K, d i k t = 1
 
@@ -156,7 +156,7 @@ theorem IsPeriodicPolicy.sum_eq_one {S K : Type*} [Fintype K] {T : ℕ} {d : S �
 
 /-- Deterministic `T`-periodic policy concentrating mass `1` on action `π i t` in state `i` at
 cycle time `t`. -/
-def deterministicPolicy {S K : Type*} [DecidableEq K] {T : ℕ} (π : S → ZMod T → K) :
+@[expose] def deterministicPolicy {S K : Type*} [DecidableEq K] {T : ℕ} (π : S → ZMod T → K) :
     S → K → ZMod T → ℝ :=
   fun i k t ↦ if k = π i t then 1 else 0
 
@@ -176,7 +176,7 @@ theorem isPeriodicPolicy_deterministicPolicy {S K : Type*} [Fintype K] [Decidabl
     fun i t ↦ by simp [deterministicPolicy]⟩
 
 /-- Uniform randomized `T`-periodic policy assigning probability `(|K|)⁻¹` to every action. -/
-noncomputable def uniformPolicy (S K : Type*) [Fintype K] (T : ℕ) : S → K → ZMod T → ℝ :=
+@[expose] noncomputable def uniformPolicy (S K : Type*) [Fintype K] (T : ℕ) : S → K → ZMod T → ℝ :=
   fun _ _ _ ↦ (Fintype.card K : ℝ)⁻¹
 
 /-- Definitional unfolding of `uniformPolicy`. -/
@@ -197,7 +197,7 @@ theorem isPeriodicPolicy_uniformPolicy (S K : Type*) [Fintype K] [Nonempty K] (T
 
 /-- Policy-induced one-step state transition probability
 $Q_t(i, j) = \sum_{k \in K} d_{ikt} P_{ijt}(k)$ at cycle time `t`. -/
-def policyTransition {S K : Type*} [Fintype K] {T : ℕ}
+@[expose] def policyTransition {S K : Type*} [Fintype K] {T : ℕ}
     (P : S → S → ZMod T → K → ℝ) (d : S → K → ZMod T → ℝ) (t : ZMod T) (i j : S) : ℝ :=
   ∑ k : K, d i k t * P i j t k
 
@@ -231,7 +231,7 @@ theorem sum_policyTransition_eq_one {S K : Type*} [Fintype S] [Fintype K] {T : �
 
 /-- Policy-induced expected immediate cost $\sum_{k \in K} d_{ikt} c_{ikt}$ in state `i` at cycle
 time `t`. -/
-def policyStepCost {S K : Type*} [Fintype K] {T : ℕ}
+@[expose] def policyStepCost {S K : Type*} [Fintype K] {T : ℕ}
     (c : S → K → ZMod T → ℝ) (d : S → K → ZMod T → ℝ) (t : ZMod T) (i : S) : ℝ :=
   ∑ k : K, d i k t * c i k t
 
@@ -248,7 +248,7 @@ theorem policyStepCost_apply {S K : Type*} [Fintype K] {T : ℕ}
 /-- A `ZMod T`-indexed family of state probability distributions `μ` is *cycle-stationary* for a
 periodic state transition family `Q : ZMod T → S → S → ℝ` if each `μ t` is a probability vector on
 `S` and $\mu_{t+1}(j) = \sum_{i \in S} \mu_t(i) Q_t(i, j)$ for all `t : ZMod T` and `j : S`. -/
-def IsCycleStationary {S : Type*} [Fintype S] {T : ℕ}
+@[expose] def IsCycleStationary {S : Type*} [Fintype S] {T : ℕ}
     (Q : ZMod T → S → S → ℝ) (μ : ZMod T → S → ℝ) : Prop :=
   (∀ t i, 0 ≤ μ t i) ∧ (∀ t, ∑ i : S, μ t i = 1) ∧
     ∀ t j, μ (t + 1) j = ∑ i : S, μ t i * Q t i j
@@ -421,15 +421,15 @@ theorem exists_isCycleStationary_policyTransition {S K : Type*} [Fintype S] [Non
 
 end TransitionsAndPolicies
 
-/-! ### 2. Periodic MDP Linear Program `\eqref{eq:MDPLP}` and Policy Recovery -/
+/-! ### 2. Periodic MDP Linear Program Eq. (9) and Policy Recovery -/
 
 section LinearProgramAndRecovery
 
 /-- Feasibility of a state-action-time occupation variable `y : S → K → ZMod T → ℝ` for the
-periodic MDP linear program `\eqref{eq:MDPLP}`: nonnegativity $y_{ikt} \ge 0$, per-period unit
+periodic MDP linear program Eq. (9): nonnegativity $y_{ikt} \ge 0$, per-period unit
 normalization $\sum_{i, k} y_{ikt} = 1$, and periodic flow conservation
 $\sum_k y_{j, k, t+1} - \sum_{i, k} y_{ikt} P_{ijt}(k) = 0$. -/
-def IsMDPLPFeasible {S K : Type*} [Fintype S] [Fintype K] {T : ℕ}
+@[expose] def IsMDPLPFeasible {S K : Type*} [Fintype S] [Fintype K] {T : ℕ}
     (P : S → S → ZMod T → K → ℝ) (y : S → K → ZMod T → ℝ) : Prop :=
   (∀ i k t, 0 ≤ y i k t) ∧ (∀ t : ZMod T, ∑ i : S, ∑ k : K, y i k t = 1) ∧
     ∀ (t : ZMod T) (j : S),
@@ -451,7 +451,7 @@ theorem isMDPLPFeasible_iff {S K : Type*} [Fintype S] [Fintype K] {T : ℕ}
         ∀ (t : ZMod T) (j : S),
           ∑ k : K, y j k (t + 1) - ∑ i : S, ∑ k : K, y i k t * P i j t k = 0 := Iff.rfl
 
-/-- Equality form of the flow-balance constraint in `\eqref{eq:MDPLP}`. -/
+/-- Equality form of the flow-balance constraint in Eq. (9). -/
 theorem IsMDPLPFeasible.flow_eq {S K : Type*} [Fintype S] [Fintype K] {T : ℕ}
     {P : S → S → ZMod T → K → ℝ} {y : S → K → ZMod T → ℝ} (hy : IsMDPLPFeasible P y)
     (t : ZMod T) (j : S) :
@@ -470,7 +470,7 @@ theorem IsMDPLPFeasible.le_one {S K : Type*} [Fintype S] [Fintype K] {T : ℕ}
   exact h1.trans (h2.trans (hy.2.1 t).le)
 
 /-- Mass conservation of the flow-balance equations: under `IsPeriodicMDPTransition T P`
-(`[NeZero T]`), any `y` satisfying the homogeneous flow-balance equations of `\eqref{eq:MDPLP}`
+(`[NeZero T]`), any `y` satisfying the homogeneous flow-balance equations of Eq. (9)
 has constant total mass `∑ i, ∑ k, y i k t` across all `t : ZMod T`. -/
 theorem sum_flow_balance_eq {S K : Type*} [Fintype S] [Fintype K] {T : ℕ} [NeZero T]
     {P : S → S → ZMod T → K → ℝ} {y : S → K → ZMod T → ℝ}
@@ -497,8 +497,8 @@ theorem sum_flow_balance_eq {S K : Type*} [Fintype S] [Fintype K] {T : ℕ} [NeZ
   rw [← ZMod.natCast_zmod_val t, ← ZMod.natCast_zmod_val s, hnat t.val, hnat s.val]
 
 /-- Total expected cycle cost objective $\sum_{t \in \mathrm{ZMod}\,T} \sum_{i \in S} \sum_{k \in K}
-c_{ikt} y_{ikt}$ of `\eqref{eq:MDPLP}`. -/
-def mdpCycleCost {S K : Type*} [Fintype S] [Fintype K] {T : ℕ} [NeZero T]
+c_{ikt} y_{ikt}$ of Eq. (9). -/
+@[expose] def mdpCycleCost {S K : Type*} [Fintype S] [Fintype K] {T : ℕ} [NeZero T]
     (c : S → K → ZMod T → ℝ) (y : S → K → ZMod T → ℝ) : ℝ :=
   ∑ t : ZMod T, ∑ i : S, ∑ k : K, c i k t * y i k t
 
@@ -509,7 +509,7 @@ theorem mdpCycleCost_def {S K : Type*} [Fintype S] [Fintype K] {T : ℕ} [NeZero
 
 /-- Long-run average per-step cost $(1 / T) \sum_{t, i, k} c_{ikt} y_{ikt}$ over one periodic
 cycle of length `T`. -/
-noncomputable def mdpAvgCost {S K : Type*} [Fintype S] [Fintype K] {T : ℕ} [NeZero T]
+@[expose] noncomputable def mdpAvgCost {S K : Type*} [Fintype S] [Fintype K] {T : ℕ} [NeZero T]
     (c : S → K → ZMod T → ℝ) (y : S → K → ZMod T → ℝ) : ℝ :=
   mdpCycleCost c y / (T : ℝ)
 
@@ -518,9 +518,9 @@ theorem mdpAvgCost_def {S K : Type*} [Fintype S] [Fintype K] {T : ℕ} [NeZero T
     (c : S → K → ZMod T → ℝ) (y : S → K → ZMod T → ℝ) :
     mdpAvgCost c y = mdpCycleCost c y / (T : ℝ) := rfl
 
-/-- Optimality of `y` for the periodic MDP linear program `\eqref{eq:MDPLP}`: `y` is feasible and
+/-- Optimality of `y` for the periodic MDP linear program Eq. (9): `y` is feasible and
 minimizes `mdpCycleCost c` among all feasible occupation variables. -/
-def IsMDPLPOptimal {S K : Type*} [Fintype S] [Fintype K] {T : ℕ} [NeZero T]
+@[expose] def IsMDPLPOptimal {S K : Type*} [Fintype S] [Fintype K] {T : ℕ} [NeZero T]
     (P : S → S → ZMod T → K → ℝ) (c : S → K → ZMod T → ℝ) (y : S → K → ZMod T → ℝ) : Prop :=
   IsMDPLPFeasible P y ∧ ∀ y', IsMDPLPFeasible P y' → mdpCycleCost c y ≤ mdpCycleCost c y'
 
@@ -549,7 +549,7 @@ theorem isMDPLPOptimal_iff_mdpAvgCost {S K : Type*} [Fintype S] [Fintype K] {T :
 
 /-- State-action-time occupation distribution $y_{ikt} = \mu_t(i) d_{ikt}$ induced by a
 `ZMod T`-indexed state law `μ` and periodic policy `d`. -/
-def policyOccupation {S K : Type*} {T : ℕ}
+@[expose] def policyOccupation {S K : Type*} {T : ℕ}
     (μ : ZMod T → S → ℝ) (d : S → K → ZMod T → ℝ) (i : S) (k : K) (t : ZMod T) : ℝ :=
   μ t i * d i k t
 
@@ -595,7 +595,7 @@ theorem mdpCycleCost_policyOccupation {S K : Type*} [Fintype S] [Fintype K] {T :
   exact Finset.sum_congr rfl fun k _ ↦ by ring
 
 /-- State marginal $\mu_t(i) = \sum_{k \in K} y_{ikt}$ of an LP variable `y`. -/
-def stateMarginal {S K : Type*} [Fintype K] {T : ℕ}
+@[expose] def stateMarginal {S K : Type*} [Fintype K] {T : ℕ}
     (y : S → K → ZMod T → ℝ) (t : ZMod T) (i : S) : ℝ :=
   ∑ k : K, y i k t
 
@@ -612,7 +612,7 @@ theorem stateMarginal_apply {S K : Type*} [Fintype K] {T : ℕ}
 $d_{ikt} = y_{ikt} / \sum_{k' \in K} y_{ik't}$ whenever the state marginal
 $\sum_{k' \in K} y_{ik't}$ is nonzero, and assigns deterministic fallback action `k₀` when
 $\sum_{k' \in K} y_{ik't} = 0$. -/
-noncomputable def recoveredPolicy {S K : Type*} [Fintype K] {T : ℕ}
+@[expose] noncomputable def recoveredPolicy {S K : Type*} [Fintype K] {T : ℕ}
     (k₀ : K) (y : S → K → ZMod T → ℝ) (i : S) (k : K) (t : ZMod T) : ℝ :=
   if ∑ k' : K, y i k' t = 0 then @ite ℝ (k = k₀) (Classical.propDecidable _) 1 0
   else y i k t / ∑ k' : K, y i k' t
@@ -695,7 +695,7 @@ end LinearProgramAndRecovery
 
 section AttainmentAndCyclostationaryProcess
 
-/-- The feasible region `{y | IsMDPLPFeasible P y}` of `\eqref{eq:MDPLP}` is compact in the
+/-- The feasible region `{y | IsMDPLPFeasible P y}` of Eq. (9) is compact in the
 product topology on `S → K → ZMod T → ℝ`. -/
 theorem isCompact_isMDPLPFeasible {S K : Type*} [Fintype S] [Fintype K] {T : ℕ}
     (P : S → S → ZMod T → K → ℝ) :
@@ -728,7 +728,7 @@ theorem nonempty_isMDPLPFeasible {S K : Type*} [Fintype S] [Nonempty S] [Fintype
   exact ⟨policyOccupation μ (uniformPolicy S K T), isMDPLPFeasible_policyOccupation hd hμ⟩
 
 /-- Unconditional global attainment of an optimal solution `y*` to the periodic MDP linear program
-`\eqref{eq:MDPLP}`. -/
+Eq. (9). -/
 theorem exists_isMDPLPOptimal {S K : Type*} [Fintype S] [Nonempty S] [Fintype K] [Nonempty K]
     {T : ℕ} [NeZero T] {P : S → S → ZMod T → K → ℝ} (hP : IsPeriodicMDPTransition T P)
     (c : S → K → ZMod T → ℝ) :
@@ -738,7 +738,7 @@ theorem exists_isMDPLPOptimal {S K : Type*} [Fintype S] [Nonempty S] [Fintype K]
     (isCompact_isMDPLPFeasible P).exists_isMinOn (nonempty_isMDPLPFeasible hP) hcont.continuousOn
   exact ⟨y, hy_mem, fun y' hy' ↦ hy_min hy'⟩
 
-/-- Exact equivalence between LP optimality of `y*` in `\eqref{eq:MDPLP}` and minimizing the
+/-- Exact equivalence between LP optimality of `y*` in Eq. (9) and minimizing the
 cycle-averaged expected policy cost over all randomized `T`-periodic policies `d` and
 cycle-stationary state distributions `μ`. -/
 theorem isMDPLPOptimal_iff_forall_policy {S K : Type*} [Fintype S] [Fintype K] [Nonempty K]
@@ -827,7 +827,7 @@ private noncomputable def sliceMeasure {S K : Type*} [Fintype S] [Fintype K]
   ∑ q : S × K, ENNReal.ofReal (y q.1 q.2 t) • Measure.dirac q
 
 /-- Initial state-action probability measure on `S × K` at time `0 : ZMod T` induced by `y`. -/
-noncomputable def mdpInitMeasure {S K : Type*} [Fintype S] [Fintype K]
+@[expose] noncomputable def mdpInitMeasure {S K : Type*} [Fintype S] [Fintype K]
     [MeasurableSpace (S × K)] {T : ℕ} (y : S → K → ZMod T → ℝ) : Measure (S × K) :=
   ∑ q : S × K, ENNReal.ofReal (y q.1 q.2 0) • Measure.dirac q
 
@@ -849,7 +849,7 @@ theorem isProbabilityMeasure_mdpInitMeasure {S K : Type*} [Fintype S] [Fintype K
 /-- Time-inhomogeneous `T`-periodic Markov transition kernel on state-action pairs `S × K` induced
 by `P` and randomized policy `d`: from `(i, k)` at time `n : ℕ`, transition to `(j, k')` with
 probability $P_{i, j, n \bmod T}(k) \, d_{j, k', (n+1) \bmod T}$. -/
-noncomputable def mdpStepKernel {S K : Type*} [Fintype S] [Fintype K]
+@[expose] noncomputable def mdpStepKernel {S K : Type*} [Fintype S] [Fintype K]
     [MeasurableSpace (S × K)] [DiscreteMeasurableSpace (S × K)] {T : ℕ}
     (P : S → S → ZMod T → K → ℝ) (d : S → K → ZMod T → ℝ) (n : ℕ) :
     Kernel (S × K) (S × K) where
@@ -907,7 +907,7 @@ noncomputable def mdpTrajectoryLaw {S K : Type*} [Fintype S] [Fintype K]
     (hP : IsPeriodicMDPTransition T P) (hy : IsMDPLPFeasible P y) :
     Measure (ℕ → S × K) :=
   have := isMarkovKernel_mdpStepKernel hP (isPeriodicPolicy_recoveredPolicy hy k₀)
-  ProbabilityTheory.inhomogMarkovLaw (mdpInitMeasure y) (mdpStepKernel P (recoveredPolicy k₀ y))
+  inhomogMarkovLaw (mdpInitMeasure y) (mdpStepKernel P (recoveredPolicy k₀ y))
 
 /-- `mdpTrajectoryLaw` is a probability measure on `ℕ → S × K`. -/
 theorem isProbabilityMeasure_mdpTrajectoryLaw {S K : Type*} [Fintype S] [Fintype K]
@@ -924,14 +924,14 @@ private theorem inhomogMarginal_mdpStepKernel_eq_sliceMeasure {S K : Type*} [Fin
     [MeasurableSpace (S × K)] [DiscreteMeasurableSpace (S × K)] {T : ℕ}
     (k₀ : K) {P : S → S → ZMod T → K → ℝ} {y : S → K → ZMod T → ℝ}
     (hP : IsPeriodicMDPTransition T P) (hy : IsMDPLPFeasible P y) (n : ℕ) :
-    ProbabilityTheory.inhomogMarginal (mdpInitMeasure y)
+    inhomogMarginal (mdpInitMeasure y)
         (mdpStepKernel P (recoveredPolicy k₀ y)) n =
       sliceMeasure y (n : ZMod T) := by
   have hd := isPeriodicPolicy_recoveredPolicy hy k₀
   induction n with
   | zero => simp [mdpInitMeasure_def, sliceMeasure]
   | succ n ih =>
-    rw [ProbabilityTheory.inhomogMarginal_succ, ih]
+    rw [inhomogMarginal_succ, ih]
     ext s hs
     rw [Measure.bind_apply hs (Kernel.aemeasurable _), sliceMeasure,
       lintegral_finset_sum_dirac Finset.univ, sliceMeasure,
@@ -968,12 +968,12 @@ theorem isCyclostationary_mdpTrajectoryLaw {S K : Type*} [Fintype S] [Fintype K]
     [MeasurableSpace (S × K)] [DiscreteMeasurableSpace (S × K)] {T : ℕ}
     (k₀ : K) {P : S → S → ZMod T → K → ℝ} {y : S → K → ZMod T → ℝ}
     (hP : IsPeriodicMDPTransition T P) (hy : IsMDPLPFeasible P y) :
-    ProbabilityTheory.IsCyclostationary (fun t (ω : ℕ → S × K) ↦ ω t)
+    IsCyclostationary (fun t (ω : ℕ → S × K) ↦ ω t)
       (mdpTrajectoryLaw k₀ P y hP hy) T := by
   have := isProbabilityMeasure_mdpInitMeasure hy
   have := isMarkovKernel_mdpStepKernel hP (isPeriodicPolicy_recoveredPolicy hy k₀)
   unfold mdpTrajectoryLaw
-  refine ProbabilityTheory.isCyclostationary_inhomogMarkovLaw
+  refine isCyclostationary_inhomogMarkovLaw
     (mdpStepKernel_add_period P (recoveredPolicy k₀ y)) ?_
   rw [inhomogMarginal_mdpStepKernel_eq_sliceMeasure k₀ hP hy T, ZMod.natCast_self]
   rfl
@@ -992,7 +992,7 @@ theorem mdpTrajectoryLaw_real_eval_eq {S K : Type*} [Fintype S] [Fintype K]
   have hpre : {ω : ℕ → S × K | ω n = (i, k)} = (fun ω : ℕ → S × K ↦ ω n) ⁻¹' {(i, k)} := rfl
   rw [Measure.real, hpre, ← Measure.map_apply (measurable_pi_apply n) MeasurableSet.of_discrete]
   unfold mdpTrajectoryLaw
-  rw [ProbabilityTheory.map_eval_inhomogMarkovLaw,
+  rw [map_eval_inhomogMarkovLaw,
     inhomogMarginal_mdpStepKernel_eq_sliceMeasure k₀ hP hy n, sliceMeasure,
     finset_sum_dirac_apply Finset.univ _ {(i, k)} MeasurableSet.of_discrete]
   have hsum : (∑ q : S × K, ENNReal.ofReal (y q.1 q.2 (n : ZMod T)) *
@@ -1023,7 +1023,7 @@ theorem sum_integral_mdpTrajectoryLaw_eq_mdpCycleCost {S K : Type*} [Fintype S] 
     rw [← integral_map (measurable_pi_apply n).aemeasurable
       Measurable.of_discrete.aestronglyMeasurable]
     unfold mdpTrajectoryLaw
-    rw [ProbabilityTheory.map_eval_inhomogMarkovLaw,
+    rw [map_eval_inhomogMarkovLaw,
       inhomogMarginal_mdpStepKernel_eq_sliceMeasure k₀ hP hy n, sliceMeasure,
       integral_finset_sum_dirac Finset.univ (fun q _ ↦ hy.1 q.1 q.2 _) g, Fintype.sum_prod_type]
     exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun k _ ↦ mul_comm _ _
@@ -1050,7 +1050,7 @@ section SubperiodComparison
 /-- Lift an `H`-periodic policy `d₀ : S → K → ZMod H → ℝ` to a `T`-periodic policy via
 `(t.val : ZMod H)` (modeling commensurate subperiod rules such as diurnal-only plans within an
 annual cycle when `H ∣ T`). -/
-def liftSubperiodPolicy {S K : Type*} {H T : ℕ} (d₀ : S → K → ZMod H → ℝ) :
+@[expose] def liftSubperiodPolicy {S K : Type*} {H T : ℕ} (d₀ : S → K → ZMod H → ℝ) :
     S → K → ZMod T → ℝ :=
   fun i k t ↦ d₀ i k (t.val : ZMod H)
 
@@ -1064,7 +1064,8 @@ theorem liftSubperiodPolicy_apply {S K : Type*} {H T : ℕ} (d₀ : S → K → 
     liftSubperiodPolicy d₀ i k t = d₀ i k (t.val : ZMod H) := rfl
 
 /-- Predicate characterizing `T`-periodic policies induced by lifting an `H`-periodic policy. -/
-def IsSubperiodPolicy {S K : Type*} [Fintype K] (H T : ℕ) (d : S → K → ZMod T → ℝ) : Prop :=
+@[expose] def IsSubperiodPolicy {S K : Type*} [Fintype K] (H T : ℕ)
+    (d : S → K → ZMod T → ℝ) : Prop :=
   ∃ d₀ : S → K → ZMod H → ℝ, IsPeriodicPolicy H d₀ ∧ d = liftSubperiodPolicy d₀
 
 /-- Definitional unfolding of `IsSubperiodPolicy`. -/

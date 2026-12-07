@@ -1,5 +1,7 @@
 # Universal Subgradient and Proximal Bundle Methods for Hybrid Composite Optimization (`arXiv:2407.10073v4`)
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the hybrid composite optimization (`HCO`) theory, complexity framework, and
 universal parameter-free algorithms of `arXiv:2407.10073v4` inside
 `namespace Papers.arxiv_2407_10073`.

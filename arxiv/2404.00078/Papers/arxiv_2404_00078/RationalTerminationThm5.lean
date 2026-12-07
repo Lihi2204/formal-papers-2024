@@ -20,7 +20,7 @@ import Mathlib.Tactic.Positivity
 /-!
 # Rational-Barrier Termination, Minimal-Attractor Equidistribution (Theorem 5), and Witnesses
 
-This module formalizes Theorem 5 (`\label{thm5}`, `paper-ids-bcy.tex:2692–2702`), the rational-
+This module formalizes Theorem 5 (`paper-ids-bcy.tex:2692–2702`), the rational-
 endpoint continued-fraction gap bounds (`paper-ids-bcy.tex:3039–3062`), the post-Theorem-5
 `k`-fold covering and conjugated minimal-attractor unique-ergodicity conclusions
 (`paper-ids-bcy.tex:3082–3093`), and concrete non-vacuity and Figures 27–28 witnesses for
@@ -204,7 +204,7 @@ end RationalEndpointsAndGapBounds
 
 section Theorem5AndEquidistribution
 
-/-- **Theorem 5 (`\label{thm5}`, `paper-ids-bcy.tex:2692–2702`)**: in the setting of Theorem 4, if
+/-- **Theorem 5 (`paper-ids-bcy.tex:2692–2702`)**: in the setting of Theorem 4, if
 all endpoints of the vertical intervals making up the one-sided barrier `B` have rational
 `y`-coordinates (`HasRationalBarrierEndpoints P`), then the iterative extension process terminates
 after finitely many steps (`∃ N, extStepSet P α N =ᵐ[volume] extStepSet P α (N + 1)`), and both

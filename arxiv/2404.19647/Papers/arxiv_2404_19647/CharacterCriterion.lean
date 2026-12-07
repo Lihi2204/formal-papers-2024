@@ -9,7 +9,7 @@ import Mathlib.Tactic.NormNum.LegendreSymbol
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Brian Conrey, "Character Sums and the
-   Riemann Hypothesis", arXiv:2404.19647, https://arxiv.org/abs/2404.19647. Original paper
+   Riemann Hypothesis", arXiv:2404.19647v1, https://arxiv.org/abs/2404.19647v1. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,12 +18,12 @@ import Mathlib.Tactic.NormNum.LegendreSymbol
 -/
 
 /-!
-# Character Imitation and Nonnegativity Criteria for `arXiv:2404.19647`
+# Character Imitation and Nonnegativity Criteria for `arXiv:2404.19647v1`
 
 Dirichlet-prime imitation of the Liouville function $\lambda(n)$ by Legendre/Jacobi symbols
 $(n/q)$, the concrete example $q = 163$, and the character nonnegativity criterion for
 $f(x) \ge 0$ from Brian Conrey's paper *"Character Sums and the Riemann Hypothesis"*
-(`arXiv:2404.19647`, compiled lines 110–129):
+(`arXiv:2404.19647v1`, compiled lines 110–129):
 
 - `exists_prime_gt_modEq_eight_jacobiSym_eq_liouville`,
   `exists_prime_gt_modEq_four_jacobiSym_eq_liouville`,

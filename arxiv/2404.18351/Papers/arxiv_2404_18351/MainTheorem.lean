@@ -27,12 +27,14 @@ module
 
 public import Papers.arxiv_2404_18351.PolynomialOrder
 
+import PaperLib.Meta.Linter.ForbidAxioms
+
 /-!
 # Conclusion of the Proof: Localization Maximal Ideals Imply Weak Zorn and Choice
 
-This module formalizes Section 4 (`main.tex:186–189`) and Section 1 (,
-`main.tex:86`, and the equivalence `MIT ↔ AC`) of Alexei Entin, *"Maximal Ideals in Commutative
-Rings and the Axiom of Choice"* (`arXiv:2404.18351v3`):
+This module formalizes Section 4 (`main.tex:186–189`) and Section 1 (`main.tex:86`, and the
+equivalence `MIT ↔ AC`) of Alexei Entin, *"Maximal Ideals in Commutative Rings and the Axiom of
+Choice"* (`arXiv:2404.18351v3`):
 
 - **Proposition 7** (`main.tex:124, 188`):
   - `maximalElemOfBigLocalizationMaximal`: explicit witness-to-witness construction piping a
@@ -58,19 +60,20 @@ Rings and the Axiom of Choice"* (`arXiv:2404.18351v3`):
     `maximalIdeal_iff_weakZorn`, `maximalIdeal_iff_zorn`, and `maximalIdeal_iff_setFamilyChoice`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_18351
 
 universe u v
 
-/-! ### Section 4: Proof of Proposition 7 (, `main.tex:124, 188`) -/
+/-! ### Section 4: Proof of Proposition 7 (`main.tex:124, 188`) -/
 
 /-- Core poset step of Section 4 (`main.tex:188`):
 If `Y ⊆ X` is maximal compatible (`IsMaximalCompatible Y`) and `x` is an upper bound on `Y` in a
 poset `X`, then `x` is a maximal element of `X` (`IsMaximalElem x` and `IsMax x`), because any
 `y : X` with `x < y` would make `insert y (insert x Y)` a strictly larger upward-compatible
 subset of `X`. Proved without `Classical.choice`. -/
+@[constructive_zf]
 theorem isMaximalElem_of_isMaximalCompatible_upperBound {X : Type u} [PartialOrder X]
     {Y : Set X} (hY : IsMaximalCompatible Y) {x : X} (hx : IsPosetUpperBound Y x) :
     IsMaximalElem x := by
@@ -95,7 +98,7 @@ Given a domain `R`, a poset `X`, an explicit maximal ideal `M` of
 `Localization (bigSubmonoid R X)`, and an upper-bound witness function `ubFn` for upward-compatible
 subsets of `X`, directly returns the maximal element `ubFn (variableSet (Ideal.comap _ M)) _` of
 `X` without invoking Zorn's lemma or Krull's theorem from `Mathlib`. -/
-noncomputable def maximalElemOfBigLocalizationMaximal {R : Type v} {X : Type u}
+@[expose] noncomputable def maximalElemOfBigLocalizationMaximal {R : Type v} {X : Type u}
     [CommRing R] [IsDomain R] [PartialOrder X]
     (M : Ideal (Localization (bigSubmonoid R X))) (hM : M.IsMaximal)
     (ubFn : ∀ Y : Set X, IsUpwardCompatible Y → { x : X // IsPosetUpperBound Y x }) :
@@ -138,25 +141,38 @@ theorem prop_central {R : Type v} {X : Type u}
   rcases hWZL_cond (variableSet P) hY.1 with ⟨x, hx⟩
   exact ⟨x, isMaximalElem_of_isMaximalCompatible_upperBound hY hx⟩
 
-/-! ### Theorem 1 (, `main.tex:86`) & Full `MIT ↔ AC` Equivalence -/
+/-! ### Theorem 1 (`main.tex:86`) & Full `MIT ↔ AC` Equivalence -/
 
-/-- Localization maximal-ideal hypothesis of **Theorem 1 (, `main.tex:86`)**
-and **Lemma 14 (, `main.tex:155`)** for a fixed domain `R` across all
+/-- Localization maximal-ideal hypothesis of **Theorem 1 (`main.tex:86`)**
+and **Lemma 14 (`main.tex:155`)** for a fixed domain `R` across all
 variable types `X : Type u` with `(0 : MvPolynomial X R) ∉ S`. -/
-def PolynomialLocalizationMaximalFor (R : Type v) [CommRing R] : Prop :=
+@[expose] def PolynomialLocalizationMaximalFor (R : Type v) [CommRing R] : Prop :=
   ∀ (X : Type u) (S : Submonoid (MvPolynomial X R)),
     (0 : MvPolynomial X R) ∉ S → ∃ M : Ideal (Localization S), M.IsMaximal
+
+theorem polynomialLocalizationMaximalFor_def (R : Type v) [CommRing R] :
+    PolynomialLocalizationMaximalFor.{u} R ↔
+      ∀ (X : Type u) (S : Submonoid (MvPolynomial X R)),
+        (0 : MvPolynomial X R) ∉ S → ∃ M : Ideal (Localization S), M.IsMaximal :=
+  Iff.rfl
 
 /-- **Unique Choice** (`∃!`-comprehension from single-valued total graphs to functions):
 In ZF set theory a function *is* its graph, whereas in Lean's type theory extracting a term-level
 function `∀ i, A i` from `∀ i, ∃! a : A i, R i a` requires unique-witness comprehension. -/
-def UniqueChoicePrinciple : Prop :=
+@[expose] def UniqueChoicePrinciple : Prop :=
   ∀ {I : Type u} (A : I → Type u) (R : ∀ i : I, A i → Prop),
     (∀ i : I, ∃! a : A i, R i a) → Nonempty (∀ i : I, A i)
+
+theorem uniqueChoicePrinciple_def :
+    UniqueChoicePrinciple.{u} ↔
+      ∀ {I : Type u} (A : I → Type u) (R : ∀ i : I, A i → Prop),
+        (∀ i : I, ∃! a : A i, R i a) → Nonempty (∀ i : I, A i) :=
+  Iff.rfl
 
 /-- `DependentChoicePrinciple` implies `UniqueChoicePrinciple` (`0` `Classical.choice` in the
 reduction!): every unique-existence witness `∃! a : A i, R i a` in particular witnesses
 `Nonempty { a : A i // R i a }`, from which `DependentChoicePrinciple` selects a section. -/
+@[constructive_zf]
 theorem dependentChoice_implies_uniqueChoice
     (hDC : DependentChoicePrinciple.{u}) :
     UniqueChoicePrinciple.{u} := by
@@ -169,6 +185,7 @@ theorem dependentChoice_implies_uniqueChoice
 
 /-- `ChoiceGraphPrinciple` together with `UniqueChoicePrinciple` yields `DependentChoicePrinciple`
 (`0` `Classical.choice` in the reduction!). -/
+@[constructive_zf]
 theorem dependentChoice_of_choiceGraph_and_uniqueChoice
     (hCG : ChoiceGraphPrinciple.{u}) (hUC : UniqueChoicePrinciple.{u}) :
     DependentChoicePrinciple.{u} := by
@@ -181,6 +198,7 @@ theorem dependentChoice_of_choiceGraph_and_uniqueChoice
 /-- Constructive decomposition (`0` `Classical.choice` in both directions!):
 `DependentChoicePrinciple` is equivalent to `ChoiceGraphPrinciple` (multi-valued selection reduced
 to single-valued functional graphs) plus `UniqueChoicePrinciple` (`∃!`-comprehension). -/
+@[constructive_zf]
 theorem dependentChoice_iff_choiceGraph_and_uniqueChoice :
     DependentChoicePrinciple.{u} ↔ ChoiceGraphPrinciple.{u} ∧ UniqueChoicePrinciple.{u} := by
   constructor
@@ -200,7 +218,7 @@ theorem weakZorn_of_localization_hasMaximalIdeal (R : Type v) [CommRing R] [IsDo
   intro X _ _ hWZL_cond
   exact prop_central (hloc X) hWZL_cond
 
-/-- **Theorem 1 (, ZF Choice-Graph Form)** (`main.tex:86, 122`):
+/-- **Theorem 1 (ZF Choice-Graph Form)** (`main.tex:86, 122`):
 Let `R` be a domain and assume that for every variable set `X` and every multiplicative subset `S`
 of `R[X]` with `0 ∉ S`, the localization `S⁻¹ R[X]` has a maximal ideal. Then the Axiom of Choice
 holds for functional graphs (`ChoiceGraphPrinciple`), proved by combining Proposition 7
@@ -211,7 +229,7 @@ theorem thm_main_choiceGraph (R : Type v) [CommRing R] [IsDomain R]
   prop_wzl_implies_choiceGraph_zf Classical.em
     (weakZorn_of_localization_hasMaximalIdeal R hloc)
 
-/-- **Theorem 1 (, Zorn's Lemma Form)** (`main.tex:86, 106, 122`):
+/-- **Theorem 1 (Zorn's Lemma Form)** (`main.tex:86, 106, 122`):
 Under the localization hypothesis of Theorem 1 for any domain `R`, Zorn's Lemma (`ZornPrinciple`)
 holds, combining Proposition 7 (`prop_central`) with Proposition 6(ii) (`prop_wzl_implies_zorn_zf`).
 -/
@@ -221,7 +239,7 @@ theorem thm_main_zorn (R : Type v) [CommRing R] [IsDomain R]
   prop_wzl_implies_zorn_zf Classical.em
     (weakZorn_of_localization_hasMaximalIdeal R hloc)
 
-/-- **Theorem 1 (, Set-Family Function Form with Explicit Unique Choice)**
+/-- **Theorem 1 (Set-Family Function Form with Explicit Unique Choice)**
 (`main.tex:64, 86`):
 Derives `SetFamilyChoicePrinciple` (`∃ f : I → ⋃ i, A i, ∀ i, (f i : U) ∈ A i`) from
 `PolynomialLocalizationMaximalFor R` and `UniqueChoicePrinciple`, using Entin's polynomial
@@ -234,7 +252,7 @@ theorem thm_main_setFamilyChoice_of_uniqueChoice (R : Type v) [CommRing R] [IsDo
   dependentChoice_iff_setFamilyChoice.mp
     (dependentChoice_of_choiceGraph_and_uniqueChoice (thm_main_choiceGraph R hloc) hUC)
 
-/-- **Theorem 1 (, Headline Set-Family Choice Statement)** (`main.tex:64, 86`):
+/-- **Theorem 1 (Headline Set-Family Choice Statement)** (`main.tex:64, 86`):
 Let `R` be a domain and assume that for every set of variables `X` and any multiplicative subset
 `S` of `MvPolynomial X R` with `0 ∉ S`, the localization `Localization S` has a maximal ideal.
 Then `SetFamilyChoicePrinciple` (`∃ f : I → ⋃ i, A i, ∀ i, (f i : U) ∈ A i`) holds. -/
@@ -250,6 +268,7 @@ theorem thm_main (R : Type v) [CommRing R] [IsDomain R]
 
 /-- Over any commutative ring `A`, if `S : Submonoid A` satisfies `0 ∉ S`, then `Localization S`
 is a nontrivial commutative ring (`0 ≠ 1`). Proved without `Classical.choice`! -/
+@[constructive_zf]
 theorem nontrivial_localization_of_zero_notMem {A : Type u} [CommRing A]
     {S : Submonoid A} (h0 : (0 : A) ∉ S) :
     Nontrivial (Localization S) := by
@@ -264,11 +283,12 @@ theorem nontrivial_localization_of_zero_notMem {A : Type u} [CommRing A]
 /-- `ULift.{u} ℤ` as a universe-`u` integral domain (`0` `Classical.choice` on `ULiftInt` and
 `ULiftInt.instCommRing`) so that `MaximalIdealPrinciple.{u}` at a single universe `u` instantiates
 Theorem 1 at the same universe `u` via `(ULift.{u} ℤ)[X]`. -/
-def ULiftInt : Type u := ULift.{u} ℤ
+@[expose] def ULiftInt : Type u := ULift.{u} ℤ
 
 namespace ULiftInt
 
 /-- Commutative ring structure on `ULiftInt.{u}` lifted from `ℤ`. -/
+@[constructive_zf]
 scoped instance instCommRing : CommRing ULiftInt.{u} where
   zero := ⟨0⟩
   one := ⟨1⟩
@@ -308,14 +328,15 @@ scoped instance instCommRing : CommRing ULiftInt.{u} where
   intCast_negSucc _ := ULift.ext rfl
 
 /-- Integral domain structure on `ULiftInt.{u}` lifted from `ℤ`. -/
+@[constructive_zf]
 scoped instance instIsDomain : IsDomain ULiftInt.{u} where
-  exists_pair_ne := ⟨⟨0⟩, ⟨1⟩, fun h => zero_ne_one (congrArg ULift.down h)⟩
+  exists_pair_ne := ⟨⟨0⟩, ⟨1⟩, fun h => Nat.noConfusion (Int.ofNat.inj (congrArg ULift.down h))⟩
   mul_left_cancel_of_ne_zero := fun {a} ha {_ _} h => by
     have ha' : a.down ≠ 0 := fun h0 => ha (ULift.ext h0)
-    exact ULift.ext (mul_left_cancel₀ ha' (congrArg ULift.down h))
+    exact ULift.ext (Int.eq_of_mul_eq_mul_left ha' (congrArg ULift.down h))
   mul_right_cancel_of_ne_zero := fun {a} ha {_ _} h => by
     have ha' : a.down ≠ 0 := fun h0 => ha (ULift.ext h0)
-    exact ULift.ext (mul_right_cancel₀ ha' (congrArg ULift.down h))
+    exact ULift.ext (Int.eq_of_mul_eq_mul_right ha' (congrArg ULift.down h))
 
 end ULiftInt
 

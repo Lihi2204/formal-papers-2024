@@ -26,7 +26,7 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 # Nonlinear Forcing Operators for the Coupled Hirota–Satsuma System
 
 This module establishes the bilinear and quadratic nonlinear source-term estimates for the
-coupled Hirota–Satsuma system on `(0, L)` (`arXiv:2408.15705v1`, Proposition `pr:nl.Sou` and
+coupled Hirota–Satsuma system on `(0, L)` (`arXiv:2408.15705v2`, Proposition `pr:nl.Sou` and
 equations `\eqref{eq:nl.Sou.1}`, `\eqref{eq:HS}`, `\eqref{eq:HS.2}`):
 
 1. **Spatial $H^1 \times H^1 \to L^2$ product-derivative map**: using $H^1(0, L) \hookrightarrow
@@ -59,7 +59,7 @@ equations `\eqref{eq:nl.Sou.1}`, `\eqref{eq:HS}`, `\eqref{eq:HS.2}`):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2408.15705v1`):
+* `main.tex` (`arXiv:2408.15705v2`):
   * `\label{pr:nl.Sou}` and `\label{eq:nl.Sou.1}`: `Papers.«arxiv-2408.15705».bochnerNonlinearity`,
     `Papers.«arxiv-2408.15705».katoNonlinearity`,
     `Papers.«arxiv-2408.15705».continuous_katoNonlinearity`,

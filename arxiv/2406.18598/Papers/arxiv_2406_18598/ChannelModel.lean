@@ -41,7 +41,7 @@ turbulence density), the converging-lens to avalanche photodiode (APD) array cou
 - `Papers.arxiv_2406_18598.pointingLossIntegral` & `pointingLossApprox`: geometric spread and
   pointing-error channel coefficient `h_{p_u}` and its small-aperture plane-wave approximation.
 - `Papers.arxiv_2406_18598.gammaGammaPdf` & `integral_gammaGammaPdf_eq_one`: Gamma-Gamma
-  atmospheric turbulence density `f_G(h_a)` (`\eqref{ss8}`) and normalization over `(0, ∞)`.
+  atmospheric turbulence density `f_G(h_a)` (Eq. (8)) and normalization over `(0, ∞)`.
 - `Papers.arxiv_2406_18598.hufnagelValleyCn2` & `rytovVariance`: Hufnagel-Valley refractive
   index structure profile `C_n^2(h)` and slant-path Rytov variance `σ_R^2`.
 - `Papers.arxiv_2406_18598.aoaJointPdf` & `integral_aoaJointPdf_eq_one`: joint Gaussian AoA PDF.
@@ -55,15 +55,12 @@ turbulence density), the converging-lens to avalanche photodiode (APD) array cou
 
 ## Source correspondence
 
-- `CubeSat_data_detection.tex` (`arXiv:2406.18598v1`), Section II, equations
-  `\eqref{n2}`, `\eqref{po1}`, `\eqref{ss1}`, `\eqref{ss2}`, `\eqref{ss3}`, `\eqref{ss6}`,
-  `\eqref{ss8}`, `\eqref{sss1}`, `\eqref{h1_final}`, `\eqref{AOA}`, `\eqref{orientation}`,
-  `\eqref{sdfff}`, `\eqref{n1}`, `\eqref{n3}`, `\eqref{n4}`, `\eqref{f3}`, `\eqref{f4}`, and
-  `\eqref{xf1}`.
+- `CubeSat_data_detection.tex` (`arXiv:2406.18598v1`), Section II, Eqs. (1), (2), (4), (5), (6),
+  (7), (8), (9), (11), (12), (13), (14), (15), (16), (17), (18), (19), and (20).
 
 ## Formalization Notes
 
-- In `\eqref{n4}` (`CubeSat_data_detection.tex:364`), the second `Q`-function in the vertical
+- In Eq. (17) (`CubeSat_data_detection.tex:364`), the second `Q`-function in the vertical
   (`j`) factor writes `- f_c θ_x` instead of `- f_c θ_y`. `apdOverlapY` uses the corrected
   `- f_c θ_y` required by the integral on lines 353–356; `apdOverlapYTypo` preserves the
   verbatim formula for counterexample verification in `BeamTracking.lean`.
@@ -86,7 +83,7 @@ theorem linkDistance_def (H_s H_g ξ : ℝ) :
     linkDistance H_s H_g ξ = (H_s - H_g) / Real.cos ξ := by
   unfold linkDistance; rfl
 
-/-- Pointing-induced horizontal displacement `d_{dx} = Z sin(θ_{ex})` (`\eqref{po1}`). -/
+/-- Pointing-induced horizontal displacement `d_{dx} = Z sin(θ_{ex})` (Eq. (2)). -/
 noncomputable def pointingDisplacementX (Z θ_ex : ℝ) : ℝ :=
   Z * Real.sin θ_ex
 
@@ -94,7 +91,7 @@ theorem pointingDisplacementX_def (Z θ_ex : ℝ) :
     pointingDisplacementX Z θ_ex = Z * Real.sin θ_ex := by
   unfold pointingDisplacementX; rfl
 
-/-- Pointing-induced vertical displacement `d_{dy} = Z sin(θ_{ey})` (`\eqref{po1}`). -/
+/-- Pointing-induced vertical displacement `d_{dy} = Z sin(θ_{ey})` (Eq. (2)). -/
 noncomputable def pointingDisplacementY (Z θ_ey : ℝ) : ℝ :=
   Z * Real.sin θ_ey
 
@@ -166,7 +163,7 @@ theorem integral_gaussianBeamIntensity {w_z : ℝ} (hw : 0 < w_z) :
     (fun x ↦ gaussianPDFReal 0 v x) (fun y ↦ gaussianPDFReal 0 v y),
     integral_gaussianPDFReal_eq_one 0 hv, mul_one]
 
-/-- Optical beamwidth `w_z` at propagation distance `Z` (`\eqref{ss1}`). -/
+/-- Optical beamwidth `w_z` at propagation distance `Z` (Eq. (4)). -/
 noncomputable def beamWidth (w_0 lam Z : ℝ) : ℝ :=
   w_0 * Real.sqrt (1 + lam * Z / (Real.pi * w_0 ^ 2))
 
@@ -182,7 +179,7 @@ theorem beamWidthDivApprox_def (θ_div Z : ℝ) :
     beamWidthDivApprox θ_div Z = θ_div * Z := by
   unfold beamWidthDivApprox; rfl
 
-/-- Integral geometric-spread and pointing-error channel factor `h_{p_u}` (`\eqref{ss2}`) over an
+/-- Integral geometric-spread and pointing-error channel factor `h_{p_u}` (Eq. (5)) over an
 aperture region `S ⊆ ℝ × ℝ`. -/
 noncomputable def pointingLossIntegral (S : Set (ℝ × ℝ)) (w_z d_dx d_dy : ℝ) : ℝ :=
   ∫ p in S, gaussianBeamIntensity (p.1 - d_dx) (p.2 - d_dy) w_z
@@ -193,7 +190,7 @@ theorem pointingLossIntegral_def (S : Set (ℝ × ℝ)) (w_z d_dx d_dy : ℝ) :
   unfold pointingLossIntegral; rfl
 
 /-- Small-aperture plane-wave approximation `h_{p_u} ≈ (2 A_r / (π w_z^2)) exp(-2(d_{dx}^2 +
-d_{dy}^2)/w_z^2)` (`\eqref{ss3}`). -/
+d_{dy}^2)/w_z^2)` (Eq. (6)). -/
 noncomputable def pointingLossApprox (A_r w_z d_dx d_dy : ℝ) : ℝ :=
   2 * A_r / (Real.pi * w_z ^ 2) * Real.exp (-2 * (d_dx ^ 2 + d_dy ^ 2) / w_z ^ 2)
 
@@ -207,7 +204,7 @@ theorem pointingLossApprox_nonneg {A_r : ℝ} (hA : 0 ≤ A_r) (w_z d_dx d_dy : 
   unfold pointingLossApprox
   positivity
 
-/-- Beer-Lambert atmospheric attenuation factor `h_l = exp(-Z ζ)` (`\eqref{ss6}`). -/
+/-- Beer-Lambert atmospheric attenuation factor `h_l = exp(-Z ζ)` (Eq. (7)). -/
 noncomputable def atmosphericAttenuation (Z ζ : ℝ) : ℝ :=
   Real.exp (-Z * ζ)
 
@@ -220,7 +217,7 @@ theorem atmosphericAttenuation_pos (Z ζ : ℝ) :
   rw [atmosphericAttenuation_def]
   exact Real.exp_pos _
 
-/-- Gamma-Gamma atmospheric turbulence probability density `f_G(h_a)` (`\eqref{ss8}`) on
+/-- Gamma-Gamma atmospheric turbulence probability density `f_G(h_a)` (Eq. (8)) on
 `h_a > 0`, expressed with `Real.Gamma` and `Real.besselK`. -/
 noncomputable def gammaGammaPdf (α β h_a : ℝ) : ℝ :=
   2 * (α * β) ^ ((α + β) / 2) / (Real.Gamma α * Real.Gamma β) *
@@ -241,7 +238,7 @@ theorem gammaGammaPdf_nonneg {α β h_a : ℝ} (hα : 0 < α) (hβ : 0 < β) (hh
     Real.besselK_pos (α - β) (by positivity)
   positivity
 
-/-- The Gamma-Gamma turbulence PDF (`\eqref{ss8}`) integrates to `1` over `(0, ∞)` for all
+/-- The Gamma-Gamma turbulence PDF (Eq. (8)) integrates to `1` over `(0, ∞)` for all
 shape parameters `α > 0` and `β > 0`. -/
 theorem integral_gammaGammaPdf_eq_one {α β : ℝ} (hα : 0 < α) (hβ : 0 < β) :
     ∫ h_a in Set.Ioi (0 : ℝ), gammaGammaPdf α β h_a = 1 := by
@@ -353,7 +350,7 @@ theorem hufnagelValleyCn2_def (V Cn0_sq h : ℝ) :
   unfold hufnagelValleyCn2; rfl
 
 /-- Slant-path Rytov variance `σ_R^2` between ground altitude `H_g` and satellite altitude `H_s`
-at zenith angle `ξ` (`\eqref{sss1}`). -/
+at zenith angle `ξ` (Eq. (9)). -/
 noncomputable def rytovVariance (lam H_s H_g ξ V Cn0_sq : ℝ) : ℝ :=
   2.25 * (2 * Real.pi / lam) ^ ((7 : ℝ) / 6) * (H_s - H_g) ^ ((5 : ℝ) / 6) *
     (Real.cos ξ)⁻¹ ^ ((11 : ℝ) / 6) *
@@ -372,7 +369,7 @@ theorem rytovVariance_def (lam H_s H_g ξ V Cn0_sq : ℝ) :
             ((h - H_g) / (H_s - H_g)) ^ ((5 : ℝ) / 6) := by
   unfold rytovVariance; rfl
 
-/-- Ground-to-lens channel coefficient `h_1 = h_{p_u} h_l h_a` (`\eqref{h1_final}`). -/
+/-- Ground-to-lens channel coefficient `h_1 = h_{p_u} h_l h_a` (Eq. (11)). -/
 def groundToLensGain (h_pu h_l h_a : ℝ) : ℝ :=
   h_pu * h_l * h_a
 
@@ -380,7 +377,7 @@ theorem groundToLensGain_def (h_pu h_l h_a : ℝ) :
     groundToLensGain h_pu h_l h_a = h_pu * h_l * h_a := by
   unfold groundToLensGain; rfl
 
-/-- Composite optical channel coefficient `h_c = h_1 h_2` (`\eqref{n2}`). -/
+/-- Composite optical channel coefficient `h_c = h_1 h_2` (Eq. (1)). -/
 def totalChannelGain (h_1 h_2 : ℝ) : ℝ :=
   h_1 * h_2
 
@@ -390,7 +387,7 @@ theorem totalChannelGain_def (h_1 h_2 : ℝ) :
 
 /-! ### Lens-to-APD-Array Channel Model (Section II.A.2) -/
 
-/-- Small-angle approximation `θ_r ≈ √(θ_x^2 + θ_y^2)` for the angle of arrival (`\eqref{AOA}`). -/
+/-- Small-angle approximation `θ_r ≈ √(θ_x^2 + θ_y^2)` for the angle of arrival (Eq. (12)). -/
 noncomputable def aoaAngle (θ_x θ_y : ℝ) : ℝ :=
   Real.sqrt (θ_x ^ 2 + θ_y ^ 2)
 
@@ -422,7 +419,7 @@ theorem focalRadialOffset_def (x_d y_d : ℝ) :
     focalRadialOffset x_d y_d = Real.sqrt (x_d ^ 2 + y_d ^ 2) := by
   unfold focalRadialOffset; rfl
 
-/-- Joint Gaussian probability density `p_θ(θ_x, θ_y)` of AoA deviations (`\eqref{orientation}`). -/
+/-- Joint Gaussian probability density `p_θ(θ_x, θ_y)` of AoA deviations (Eq. (13)). -/
 noncomputable def aoaJointPdf (σ_x σ_y θ_x θ_y : ℝ) : ℝ :=
   1 / (2 * Real.pi * σ_x * σ_y) *
     Real.exp (-θ_x ^ 2 / (2 * σ_x ^ 2) - θ_y ^ 2 / (2 * σ_y ^ 2))
@@ -433,7 +430,7 @@ theorem aoaJointPdf_def (σ_x σ_y θ_x θ_y : ℝ) :
         Real.exp (-θ_x ^ 2 / (2 * σ_x ^ 2) - θ_y ^ 2 / (2 * σ_y ^ 2)) := by
   unfold aoaJointPdf; rfl
 
-/-- The joint Gaussian AoA density `p_θ(θ_x, θ_y)` (`\eqref{orientation}`) integrates to `1`
+/-- The joint Gaussian AoA density `p_θ(θ_x, θ_y)` (Eq. (13)) integrates to `1`
 over `ℝ × ℝ` whenever `σ_x > 0` and `σ_y > 0`. -/
 theorem integral_aoaJointPdf_eq_one {σ_x σ_y : ℝ} (hx : 0 < σ_x) (hy : 0 < σ_y) :
     ∫ p : ℝ × ℝ, aoaJointPdf σ_x σ_y p.1 p.2 = 1 := by
@@ -481,7 +478,7 @@ theorem planarFovAngle_def (N_a : ℕ) (w_a f_c : ℝ) :
   unfold planarFovAngle; rfl
 
 /-- Spherical solid-angle field of view
-`Ω_FoV = 4 arccos(√((1 + u^2 + v^2) / ((1 + u^2)(1 + v^2))))` (`\eqref{sdfff}`). -/
+`Ω_FoV = 4 arccos(√((1 + u^2 + v^2) / ((1 + u^2)(1 + v^2))))` (Eq. (14)). -/
 noncomputable def solidAngleFov (u v : ℝ) : ℝ :=
   4 * Real.arccos (Real.sqrt ((1 + u ^ 2 + v ^ 2) / ((1 + u ^ 2) * (1 + v ^ 2))))
 
@@ -506,7 +503,7 @@ theorem solidAngleFov_mem_Icc (u v : ℝ) :
   · have := Real.arccos_le_pi_div_two.mpr hsqrt0
     linarith
 
-/-- Focal-plane 2D Gaussian optical beam intensity `I_p(x, y)` (`\eqref{n1}`). -/
+/-- Focal-plane 2D Gaussian optical beam intensity `I_p(x, y)` (Eq. (15)). -/
 noncomputable def focalBeamIntensity (h_1 P_t σ_I f_c θ_x θ_y x y : ℝ) : ℝ :=
   h_1 * P_t / (2 * Real.pi * σ_I ^ 2) *
     Real.exp (-((x - f_c * θ_x) ^ 2 + (y - f_c * θ_y) ^ 2) / (2 * σ_I ^ 2))
@@ -547,7 +544,7 @@ theorem apdLowerEdge_succ_sub_apdUpperEdge (N_a : ℕ) (w_a w_f : ℝ) (i : ℕ)
   push_cast
   ring
 
-/-- Horizontal 1D Gaussian-`Q` overlap factor `h_{2,ij}^1` for the `i`-th column (`\eqref{x1}`). -/
+/-- Horizontal 1D Gaussian-`Q` overlap factor `h_{2,ij}^1` for the `i`-th column (Eq. (46)). -/
 noncomputable def apdOverlapX (N_a : ℕ) (w_a w_f σ_I f_c θ_x : ℝ) (i : ℕ) : ℝ :=
   gaussianQ ((apdLowerEdge N_a w_a w_f i - f_c * θ_x) / σ_I) -
     gaussianQ ((apdUpperEdge N_a w_a w_f i - f_c * θ_x) / σ_I)
@@ -570,7 +567,7 @@ theorem apdOverlapY_def (N_a : ℕ) (w_a w_f σ_I f_c θ_y : ℝ) (j : ℕ) :
         gaussianQ ((apdUpperEdge N_a w_a w_f j - f_c * θ_y) / σ_I) := by
   unfold apdOverlapY; rfl
 
-/-- Verbatim source expression for `h_{2,ij}^2` in `\eqref{n4}`/`\eqref{x2}` containing `- f_c θ_x`
+/-- Verbatim source expression for `h_{2,ij}^2` in Eqs. (17)/(47) containing `- f_c θ_x`
 in the second `Q`-function argument. -/
 noncomputable def apdOverlapYTypo (N_a : ℕ) (w_a w_f σ_I f_c θ_x θ_y : ℝ) (j : ℕ) : ℝ :=
   gaussianQ ((apdLowerEdge N_a w_a w_f j - f_c * θ_y) / σ_I) -
@@ -582,7 +579,7 @@ theorem apdOverlapYTypo_def (N_a : ℕ) (w_a w_f σ_I f_c θ_x θ_y : ℝ) (j : 
         gaussianQ ((apdUpperEdge N_a w_a w_f j - f_c * θ_x) / σ_I) := by
   unfold apdOverlapYTypo; rfl
 
-/-- Lens-to-APD coupling coefficient `h_{2,ij} = h_{2,ij}^1 h_{2,ij}^2` (`\eqref{n4}`). -/
+/-- Lens-to-APD coupling coefficient `h_{2,ij} = h_{2,ij}^1 h_{2,ij}^2` (Eq. (17)). -/
 noncomputable def apdCouplingCoeff (N_a : ℕ) (w_a w_f σ_I f_c θ_x θ_y : ℝ) (i j : ℕ) : ℝ :=
   apdOverlapX N_a w_a w_f σ_I f_c θ_x i * apdOverlapY N_a w_a w_f σ_I f_c θ_y j
 
@@ -601,7 +598,7 @@ theorem apdCouplingCoeffTypo_def (N_a : ℕ) (w_a w_f σ_I f_c θ_x θ_y : ℝ) 
         apdOverlapYTypo N_a w_a w_f σ_I f_c θ_x θ_y j := by
   unfold apdCouplingCoeffTypo; rfl
 
-/-- Total channel gain `h_{ij} = h_1 h_{2,ij}` for the `(i, j)`-th APD (`\eqref{n3}`). -/
+/-- Total channel gain `h_{ij} = h_1 h_{2,ij}` for the `(i, j)`-th APD (Eq. (16)). -/
 def apdGain (h_1 h_2_ij : ℝ) : ℝ :=
   h_1 * h_2_ij
 
@@ -648,7 +645,7 @@ theorem apdOverlapX_eq_integral (N_a : ℕ) (w_a w_f : ℝ) {σ_I : ℝ} (hσ : 
   rw [apdOverlapX_def, integral_gaussian1D_eq_gaussianQ_sub hσ]
 
 /-- The 2D coupling coefficient `apdCouplingCoeff` equals the product of the 1D horizontal and
-vertical Gaussian integrals (`\eqref{n4}`). -/
+vertical Gaussian integrals (Eq. (17)). -/
 theorem apdCouplingCoeff_eq_integral_prod (N_a : ℕ) (w_a w_f : ℝ) {σ_I : ℝ} (hσ : 0 < σ_I)
     (f_c θ_x θ_y : ℝ) (i j : ℕ) :
     apdCouplingCoeff N_a w_a w_f σ_I f_c θ_x θ_y i j =
@@ -662,7 +659,7 @@ theorem apdCouplingCoeff_eq_integral_prod (N_a : ℕ) (w_a w_f : ℝ) {σ_I : �
     apdOverlapY_def, ← integral_gaussian1D_eq_gaussianQ_sub hσ]
 
 /-- The 2D coupling coefficient `apdCouplingCoeff` equals the 2D Gaussian integral over the
-`(i, j)`-th APD active rectangle `[a_i, b_i] × [a_j, b_j]` (`\eqref{n4}`). -/
+`(i, j)`-th APD active rectangle `[a_i, b_i] × [a_j, b_j]` (Eq. (17)). -/
 theorem apdCouplingCoeff_eq_setIntegral_prod (N_a : ℕ) {w_a w_f σ_I : ℝ}
     (hw : w_f ≤ w_a) (hσ : 0 < σ_I) (f_c θ_x θ_y : ℝ) (i j : ℕ) :
     apdCouplingCoeff N_a w_a w_f σ_I f_c θ_x θ_y i j =
@@ -756,7 +753,7 @@ theorem apdResponsivity_def (e G η h_p ν : ℝ) :
     apdResponsivity e G η h_p ν = e * G * η / (h_p * ν) := by
   unfold apdResponsivity; rfl
 
-/-- Background optical power `P_b = N_b B_o Ω_FoV A_a` (`\eqref{xf1}`). -/
+/-- Background optical power `P_b = N_b B_o Ω_FoV A_a` (Eq. (20)). -/
 def backgroundPower (N_b B_o Ω_FoV A_a : ℝ) : ℝ :=
   N_b * B_o * Ω_FoV * A_a
 
@@ -789,7 +786,7 @@ theorem totalDarkNoiseVar_def (σ_b_sq σ_th_sq : ℝ) :
   unfold totalDarkNoiseVar; rfl
 
 /-- Signal-dependent photocurrent noise variance `σ_{ij,k}^2 = σ_s^2 h_{ij} s[k] + σ_0^2`
-(`\eqref{f4}`). -/
+(Eq. (19)). -/
 def symbolNoiseVar (σ_s_sq σ_0_sq h_ij s_k : ℝ) : ℝ :=
   σ_s_sq * h_ij * s_k + σ_0_sq
 
@@ -807,7 +804,7 @@ theorem symbolNoiseVar_one (σ_s_sq σ_0_sq h_ij : ℝ) :
     symbolNoiseVar σ_s_sq σ_0_sq h_ij 1 = σ_s_sq * h_ij + σ_0_sq := by
   simp [symbolNoiseVar]
 
-/-- Received photocurrent `r_{ij}[k] = h_{ij} μ s[k] + n_{ij}[k]` (`\eqref{f3}`). -/
+/-- Received photocurrent `r_{ij}[k] = h_{ij} μ s[k] + n_{ij}[k]` (Eq. (18)). -/
 def receivedPhotocurrent (h_ij μ s_k n_ijk : ℝ) : ℝ :=
   h_ij * μ * s_k + n_ijk
 

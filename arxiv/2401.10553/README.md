@@ -1,19 +1,21 @@
-# Single-Set Cubical Categories (`arXiv:2401.10553v1`)
+# Single-Set Cubical Categories (`arXiv:2401.10553v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of **Philippe Malbos, Tanguy Massacrier, and Georg Struth**, *"Single-set
 cubical categories and their formalisation with a proof assistant (extended version)"*,
-`arXiv:2401.10553v1` (`cs.LO`, `math.CT`, submitted 2024-01-19).
+`arXiv:2401.10553v3` (`cs.LO`, `math.CT`, submitted 2024-01-19).
 
 ## Formalization Notes
 
 All entries below refer to the compiled LaTeX source
-`formal_arXiv_ExtendedVersion_V1.tex` (`arXiv:2401.10553v1`).
+`formal_arXiv_ExtendedVersion_V1.tex` (`arXiv:2401.10553v3`).
 Each counterexample is formalized on non-degenerate cubical categories in
 [ErrataWitnesses.lean](Papers/arxiv_2401_10553/ErrataWitnesses.lean).
 
 ### 1. Missing 3-connection associativity axiom in single-set cubical $\omega$-categories with connections
 
-- **Source location (`arXiv:2401.10553v1`)**:
+- **Source location (`arXiv:2401.10553v3`)**:
   - Section 2.3, Definition 2.3.1 (lines 1113–1134)
   - Section 4.4, Isabelle listing `cubical_omega_category_connections` (lines 2872–2895)
   - Section 3.3, Lemma 3.3.3 (line 2280) and Theorem 3.3.1 (line 2253)
@@ -30,14 +32,14 @@ Each counterexample is formalized on non-degenerate cubical categories in
 
 ### 2. Subscript typo in Lemma 2.3.4(i)
 
-- **Source location (`arXiv:2401.10553v1`)**: Section 2.3, Lemma 2.3.4, item (i) (line 1412).
+- **Source location (`arXiv:2401.10553v3`)**: Section 2.3, Lemma 2.3.4, item (i) (line 1412).
 - **Note**: Item (i) states "$\delta_j^\alpha \gamma_j^{-\alpha} x = \delta_{j+1}^\alpha x$ and $\delta_{j+1}^\alpha \gamma_j^{-\alpha} x = \delta_{j+1}^\alpha x$ if $x \in \mathcal{S}^i$" rather than "if $x \in \mathcal{S}^j$".
 - **Lean counterexample**: `erratum2_lemmaInvConnProp0_wrong_index` in [ErrataWitnesses.lean](Papers/arxiv_2401_10553/ErrataWitnesses.lean) exhibits $x \in \mathcal{S}^1$ ($i = 1, j = 2, \alpha = +$) in `FSG.obj (abelianCubicalNerve ℤ).toClassCubOmegaConnCat` where both $\delta_2^+ \gamma_2^- x = \delta_3^+ x$ and $\delta_3^+ \gamma_2^- x = \delta_3^+ x$ fail.
 - **Amended formalization**: `SingleSetCubOmegaConnCatBase.face_conn_opp_self` and `SingleSetCubOmegaConnCatBase.face_conn_opp_succ` in [Connections.lean](Papers/arxiv_2401_10553/Connections.lean) assume `C.IsFixed j hj x` ($x \in \mathcal{S}^j$).
 
 ### 3. Missing non-equality conditions for $r_i$-inverses and symmetries
 
-- **Source location (`arXiv:2401.10553v1`)**: Section 2.4, Lemma 2.4.6, items (iii) and (iv) (lines 1545–1546).
+- **Source location (`arXiv:2401.10553v3`)**: Section 2.4, Lemma 2.4.6, items (iii) and (iv) (lines 1545–1546).
 - **Note**:
   - Item (iii) prints "$r_i s_{i-1} x = s_{i-1} x$ and $r_i s_j y = s_j r_i y$ if $j \neq i-1$, $x \in \mathcal{S}^{i-1}$ and $y \in \mathcal{S}^j$", omitting the hypothesis $j \neq i$.
   - Item (iv) prints "$r_i \tilde{s}_i x = \tilde{s}_i x$ and $r_i \tilde{s}_j y = \tilde{s}_j r_i y$ if $j \neq i$, $x \in \mathcal{S}^{i+1}$ and $y \in \mathcal{S}^{j+1}$", omitting the hypothesis $j + 1 \neq i$ (equivalently $j \neq i - 1$).
@@ -48,14 +50,14 @@ Each counterexample is formalized on non-degenerate cubical categories in
 
 ### 4. Missing $i \neq j$ guard in the classical interchange law
 
-- **Source location (`arXiv:2401.10553v1`)**: Section 3.1, Definition 3.1.1, item (v) (lines 1672 and 1688).
+- **Source location (`arXiv:2401.10553v3`)**: Section 3.1, Definition 3.1.1, item (v) (lines 1672 and 1688).
 - **Note**: The axiom list is quantified over "all $1 \le i, j \le n$", and item (v) states $(a \star_{n,i} b) \star_{n,j} (c \star_{n,i} d) = (a \star_{n,j} c) \star_{n,i} (b \star_{n,j} d)$ without the condition $i \neq j$ (which for $i = j$ would force every $\star_{n,i}$ to be commutative via Eckmann–Hilton).
 - **Lean counterexample**: `groupCubicalNerve (Equiv.Perm (Fin 3))` ([GroupCubicalNerve.lean](Papers/arxiv_2401_10553/GroupCubicalNerve.lean)) satisfies all axioms of `ClassCubOmegaCat` (and `ClassCubOmegaConnCat`), while `erratum4_classCubOmegaCat_not_interchange_self` ([ErrataWitnesses.lean](Papers/arxiv_2401_10553/ErrataWitnesses.lean)) exhibits $1$-cells failing the $i = j = 1$ interchange equation.
 - **Amended formalization**: `ClassCubOmegaCat.interchange'` and `ClassCubNCat.interchange'` in [ClassicalCubical.lean](Papers/arxiv_2401_10553/ClassicalCubical.lean) include `i ≠ j`.
 
 ### 5. Composability index in Lemma 2.2.10(ii)
 
-- **Source location (`arXiv:2401.10553v1`)**: Section 2.2, Lemma 2.2.10, item (ii) (line 1029).
+- **Source location (`arXiv:2401.10553v3`)**: Section 2.2, Lemma 2.2.10, item (ii) (line 1029).
 - **Note**: The statement prints "$s_i (x \circ_i y) = s_i x \circ_{i+1} s_i y$ if $x, y \in \mathcal{S}^i$ and $\Delta_j(x, y)$", with $\Delta_j(x, y)$ instead of $\Delta_i(x, y)$ (the authors' Isabelle listing `sym_func1` at lines 2904–2908 uses `DD i x y`).
 - **Lean counterexample**: `erratum5_lemmaInvSymProp0_wrong_composable_index` in [ErrataWitnesses.lean](Papers/arxiv_2401_10553/ErrataWitnesses.lean) exhibits $x, y \in \mathcal{S}^2$ ($i = 2, j = 1$) in `FSG.obj (abelianCubicalNerve ℤ).toClassCubOmegaConnCat` satisfying $\Delta_1(x, y)$ for which $\Delta_2(x, y)$ fails.
 - **Amended formalization**: `SingleSetCubOmegaCat.sym_comp_self` in [SingleSetCubicalProps.lean](Papers/arxiv_2401_10553/SingleSetCubicalProps.lean) assumes `C.Composable i hi x y` ($\Delta_i(x, y)$).
@@ -64,7 +66,7 @@ Each counterexample is formalized on non-degenerate cubical categories in
 
 Adapted (AI-generated Lean 4 formalization) from: Philippe Malbos, Tanguy Massacrier, Georg Struth,
 "Single-set cubical categories and their formalisation with a proof assistant (extended version)",
-`arXiv:2401.10553 (v1)`, <https://arxiv.org/abs/2401.10553>. Original paper copyright (c) 2024 the
+`arXiv:2401.10553 (v3)`, <https://arxiv.org/abs/2401.10553>. Original paper copyright (c) 2024 the
 author(s), licensed under CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>), provided
 without warranties (see <https://creativecommons.org/licenses/by/4.0/legalcode>). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -88,7 +90,7 @@ original authors is implied.
   modules. Finite-$n$ truncations and truncation functors (`U^n_m`, `U_m`) are formalized for all
   variants; as noted in the paper (Section 3 intro), the finite-$n$ categorical equivalences are
   omitted as routine analogues of the $\omega$-dimensional theorems.
-- **Repaired source statements**: Five statements in `arXiv:2401.10553v1` require missing side
+- **Repaired source statements**: Five statements in `arXiv:2401.10553v3` require missing side
   conditions, index corrections, or the 3-connection associativity axiom `conn_assoc'`. Each is
   repaired in the main formalization and refuted in its stated form by compiling countermodels on
   non-degenerate cubical categories in [ErrataWitnesses.lean](Papers/arxiv_2401_10553/ErrataWitnesses.lean) and
@@ -102,7 +104,7 @@ original authors is implied.
 
 ## Section-to-Module Mapping
 
-| Paper Section (`arXiv:2401.10553v1`) | Key Results / Topics | Lean Module(s) |
+| Paper Section (`arXiv:2401.10553v3`) | Key Results / Topics | Lean Module(s) |
 | --- | --- | --- |
 | Root export | Umbrella import of all 18 modules | [`Papers/arxiv_2401_10553.lean`](Papers/arxiv_2401_10553/) |
 | Sec. 2.1, Sec. 4.2 | Single-set 1-categories (Sec. 2.1.1), Remark 2.1.2 (catoids), Lemma 2.1.7, `StreetOneCat` bridge | [SingleSetCat.lean](Papers/arxiv_2401_10553/SingleSetCat.lean) |

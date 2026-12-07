@@ -1,5 +1,7 @@
 # Towards Green Communication: Soft Decoding Scheme for OOK Signals in Zero-Energy Devices
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical system model, probabilistic complex Gaussian and Rician/Rayleigh channel laws, non-coherent phase-marginalized log-likelihood ratio (LLR) derivation, modified Bessel function bounds, asymptotic expansions, and low-complexity LLR approximations from `arXiv:2405.01785v1`.
 
 ## Source & Attribution

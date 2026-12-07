@@ -62,7 +62,7 @@ to establish Theorem 1.3 (`brun_range_atMostOneSolution`) unconditionally for al
 and all `a ≥ b`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2406_06191
 

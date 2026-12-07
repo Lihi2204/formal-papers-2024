@@ -703,31 +703,124 @@ theorem IsUniformlyContinuousOnSecond.of_tendstoUniformlyOn_shift {X Y : Type*}
       (Filter.Eventually.of_forall fun n ↦ (hδf (t + s n) trivial x₁ hx₁ x₂ hx₂ hd).le)
   exact hle.trans_lt (half_lt_self hε)
 
-/-- **Theorem `ThmCompAA`**: if `x ∈ ℤAA(ℝ; X) ∩ B(ℝ; X)` with `B = Set.range x` and
+private structure ParamDiagStep {X Y : Type*} [NormedAddCommGroup X] [NormedAddCommGroup Y]
+    (f : ℝ → X → Y) (s' : ℕ → ℤ) (k : ℕ) where
+  subseq : ℕ → ℕ
+  strictMono : StrictMono subseq
+  ftilde : ℝ → X → Y
+  tendsto_fwd : ∀ t : ℝ, TendstoUniformlyOn (fun n u ↦ f (t + s' (subseq n)) u)
+    (ftilde t) atTop (Metric.closedBall (0 : X) k)
+  tendsto_bwd : ∀ t : ℝ, TendstoUniformlyOn (fun n u ↦ ftilde (t - s' (subseq n)) u)
+    (f t) atTop (Metric.closedBall (0 : X) k)
+
+private noncomputable def buildParamDiag {X Y : Type*} [NormedAddCommGroup X]
+    [NormedAddCommGroup Y] {f : ℝ → X → Y} (hf : IsParamZAlmostAutomorphic f) (s' : ℕ → ℤ) :
+    ∀ k : ℕ, ParamDiagStep f s' k
+  | 0 =>
+    let h := (isParamZAlmostAutomorphic_iff.mp hf).2 (Metric.closedBall (0 : X) ((0 : ℕ) : ℝ))
+      Metric.isBounded_closedBall s'
+    let hft := (Classical.choose_spec h).2
+    let hlim := Classical.choose_spec hft
+    ⟨Classical.choose h, (Classical.choose_spec h).1, Classical.choose hft,
+      fun t ↦ (hlim t).1, fun t ↦ (hlim t).2⟩
+  | k + 1 =>
+    let prev := buildParamDiag hf s' k
+    let h := (isParamZAlmostAutomorphic_iff.mp hf).2 (Metric.closedBall (0 : X) (k + 1 : ℕ))
+      Metric.isBounded_closedBall (s' ∘ prev.subseq)
+    let hft := (Classical.choose_spec h).2
+    let hlim := Classical.choose_spec hft
+    ⟨prev.subseq ∘ Classical.choose h, prev.strictMono.comp (Classical.choose_spec h).1,
+      Classical.choose hft, fun t ↦ (hlim t).1, fun t ↦ (hlim t).2⟩
+
+private lemma paramDiag_factor_tail {X Y : Type*} [NormedAddCommGroup X] [NormedAddCommGroup Y]
+    {f : ℝ → X → Y} (hf : IsParamZAlmostAutomorphic f) (s' : ℕ → ℤ) (k : ℕ) :
+    ∀ d : ℕ, ∃ β : ℕ → ℕ, (∀ m : ℕ, m ≤ β m) ∧
+      (buildParamDiag hf s' (k + d)).subseq = (buildParamDiag hf s' k).subseq ∘ β
+  | 0 => ⟨id, fun _ ↦ le_rfl, rfl⟩
+  | d + 1 => by
+    obtain ⟨β, hβ_ge, hβ_eq⟩ := paramDiag_factor_tail hf s' k d
+    let prev := buildParamDiag hf s' (k + d)
+    let h := (isParamZAlmostAutomorphic_iff.mp hf).2
+      (Metric.closedBall (0 : X) ((k + d) + 1 : ℕ)) Metric.isBounded_closedBall
+      (s' ∘ prev.subseq)
+    let α := Classical.choose h
+    refine ⟨β ∘ α, fun m ↦ ((Classical.choose_spec h).1.id_le m).trans (hβ_ge (α m)), ?_⟩
+    have hstep : (buildParamDiag hf s' (k + (d + 1))).subseq = prev.subseq ∘ α := rfl
+    rw [hstep, hβ_eq, Function.comp_assoc]
+
+private lemma exists_diag_subseq_param {X Y : Type*} [NormedAddCommGroup X] [NormedAddCommGroup Y]
+    {f : ℝ → X → Y} (hf : IsParamZAlmostAutomorphic f) (s' : ℕ → ℤ) :
+    ∃ η : ℕ → ℕ, StrictMono η ∧ ∃ ftilde : ℝ → X → Y, ∀ t : ℝ, ∀ u : X,
+      Tendsto (fun n ↦ f (t + s' (η n)) u) atTop (𝓝 (ftilde t u)) ∧
+      Tendsto (fun n ↦ ftilde (t - s' (η n)) u) atTop (𝓝 (f t u)) := by
+  let D := buildParamDiag hf s'
+  let η : ℕ → ℕ := fun n ↦ (D n).subseq n
+  have hη : StrictMono η := strictMono_nat_of_lt_succ fun n ↦ by
+    let prev := buildParamDiag hf s' n
+    let h := (isParamZAlmostAutomorphic_iff.mp hf).2 (Metric.closedBall (0 : X) (n + 1 : ℕ))
+      Metric.isBounded_closedBall (s' ∘ prev.subseq)
+    have hsub : (D (n + 1)).subseq = prev.subseq ∘ Classical.choose h := rfl
+    have hlt : n < Classical.choose h (n + 1) :=
+      lt_of_lt_of_le (Nat.lt_succ_self n) ((Classical.choose_spec h).1.id_le (n + 1))
+    change prev.subseq n < (D (n + 1)).subseq (n + 1)
+    rw [hsub, Function.comp_apply]
+    exact prev.strictMono hlt
+  let ftilde : ℝ → X → Y := fun t u ↦ (D ⌈‖u‖⌉₊).ftilde t u
+  refine ⟨η, hη, ftilde, fun t u ↦ ?_⟩
+  let k : ℕ := ⌈‖u‖⌉₊
+  have hu_mem : u ∈ Metric.closedBall (0 : X) k := by
+    rw [Metric.mem_closedBall, dist_zero_right]
+    exact Nat.le_ceil ‖u‖
+  have hmem : ∀ n ≥ k, ∃ m ≥ n, η n = (D k).subseq m := fun n hn ↦ by
+    obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hn
+    obtain ⟨β, hβ_ge, hβ_eq⟩ := paramDiag_factor_tail hf s' k d
+    refine ⟨β (k + d), hβ_ge (k + d), ?_⟩
+    change (buildParamDiag hf s' (k + d)).subseq (k + d) = _
+    rw [hβ_eq, Function.comp_apply]
+  choose idx hidx_ge hidx_eq using hmem
+  have h_tend : Tendsto (fun n ↦ if h : k ≤ n then idx n h else 0) atTop atTop :=
+    tendsto_atTop_atTop.mpr fun N ↦ ⟨max k N, fun n hn ↦ by
+      have hkn : k ≤ n := (le_max_left k N).trans hn
+      split_ifs
+      exact ((le_max_right k N).trans hn).trans (hidx_ge n hkn)⟩
+  refine ⟨((((D k).tendsto_fwd t).tendsto_at hu_mem).comp h_tend).congr' ?_,
+    ((((D k).tendsto_bwd t).tendsto_at hu_mem).comp h_tend).congr' ?_⟩ <;>
+  · filter_upwards [eventually_ge_atTop k] with n hn
+    simp only [Function.comp_apply, ftilde]
+    split_ifs with h_le
+    · rw [← hidx_eq n hn]
+    · exact absurd hn h_le
+
+/-- **Theorem `ThmCompAA`**: if `x ∈ ℤAA(ℝ; X)` with `B = Set.range x` and
 `f ∈ ℤAA(ℝ × X; Y) ∩ 𝒞_B(ℝ × X; Y)`, then `t ↦ f t (x t)` belongs to `ℤAA(ℝ; Y)`. -/
 theorem isZAlmostAutomorphic_comp {X Y : Type*} [NormedAddCommGroup X] [NormedAddCommGroup Y]
     {f : ℝ → X → Y} {x : ℝ → X}
-    (hx : IsBoundedZAlmostAutomorphic x) (hf : IsParamZAlmostAutomorphic f)
+    (hx : IsZAlmostAutomorphic x) (hf : IsParamZAlmostAutomorphic f)
     (huc : IsUniformlyContinuousOnSecond (Set.range x) Set.univ f) :
     IsZAlmostAutomorphic (fun t ↦ f t (x t)) := by
   refine isZAlmostAutomorphic_iff.mpr
-    ⟨isPiecewiseContinuousZ_comp hf.1 huc hx.isZAlmostAutomorphic.isPiecewiseContinuousZ subset_rfl,
+    ⟨isPiecewiseContinuousZ_comp hf.1 huc hx.isPiecewiseContinuousZ subset_rfl,
      fun s' ↦ ?_⟩
-  obtain ⟨φ₁, hφ₁, xtilde, hxlim⟩ := (isZAlmostAutomorphic_iff.mp hx.isZAlmostAutomorphic).2 s'
-  obtain ⟨φ₂, hφ₂, ftilde, hflim⟩ :=
-    (isParamZAlmostAutomorphic_iff.mp hf).2 (closure (Set.range x)) hx.isBounded_range.closure
-      (s' ∘ φ₁)
+  obtain ⟨φ₁, hφ₁, xtilde, hxlim⟩ := (isZAlmostAutomorphic_iff.mp hx).2 s'
+  obtain ⟨φ₂, hφ₂, ftilde, hflim⟩ := exists_diag_subseq_param hf (s' ∘ φ₁)
   have huc_cl : IsUniformlyContinuousOnSecond (closure (Set.range x)) Set.univ f :=
     huc.closure fun t _ ↦ hf.1.continuous_snd t
-  have huc_ft : IsUniformlyContinuousOnSecond (closure (Set.range x)) Set.univ ftilde :=
-    huc_cl.of_tendstoUniformlyOn_shift fun t ↦ (hflim t).1
+  have huc_ft : IsUniformlyContinuousOnSecond (closure (Set.range x)) Set.univ ftilde := by
+    intro ε hε
+    obtain ⟨δ, hδ, hδf⟩ := huc_cl (ε / 2) (half_pos hε)
+    refine ⟨δ, hδ, fun t _ x₁ hx₁ x₂ hx₂ hd ↦ ?_⟩
+    have hle : dist (ftilde t x₁) (ftilde t x₂) ≤ ε / 2 :=
+      le_of_tendsto ((hflim t x₁).1.dist (hflim t x₂).1)
+        (Filter.Eventually.of_forall fun n ↦
+          (hδf (t + (s' ∘ φ₁) (φ₂ n)) trivial x₁ hx₁ x₂ hx₂ hd).le)
+    exact hle.trans_lt (half_lt_self hε)
   have hxt_mem : ∀ t : ℝ, xtilde t ∈ closure (Set.range x) := fun t ↦
     mem_closure_of_tendsto (hxlim t).1 (Filter.Eventually.of_forall fun n ↦ ⟨t + s' (φ₁ n), rfl⟩)
   refine ⟨φ₁ ∘ φ₂, hφ₁.comp hφ₂, fun t ↦ ftilde t (xtilde t), fun t ↦ ⟨?_, ?_⟩⟩
   · refine Metric.tendsto_nhds.mpr fun ε hε ↦ ?_
     obtain ⟨δ, hδ, hδf⟩ := huc_cl (ε / 2) (half_pos hε)
     have h1 := Metric.tendsto_nhds.mp ((hxlim t).1.comp hφ₂.tendsto_atTop) δ hδ
-    have h2 := Metric.tendsto_nhds.mp ((hflim t).1.tendsto_at (hxt_mem t)) (ε / 2) (half_pos hε)
+    have h2 := Metric.tendsto_nhds.mp (hflim t (xtilde t)).1 (ε / 2) (half_pos hε)
     filter_upwards [h1, h2] with n hn1 hn2
     have hd1 : dist (f (t + s' (φ₁ (φ₂ n))) (x (t + s' (φ₁ (φ₂ n)))))
         (f (t + s' (φ₁ (φ₂ n))) (xtilde t)) < ε / 2 :=
@@ -736,8 +829,7 @@ theorem isZAlmostAutomorphic_comp {X Y : Type*} [NormedAddCommGroup X] [NormedAd
   · refine Metric.tendsto_nhds.mpr fun ε hε ↦ ?_
     obtain ⟨δ, hδ, hδft⟩ := huc_ft (ε / 2) (half_pos hε)
     have h1 := Metric.tendsto_nhds.mp ((hxlim t).2.comp hφ₂.tendsto_atTop) δ hδ
-    have h2 := Metric.tendsto_nhds.mp ((hflim t).2.tendsto_at (subset_closure ⟨t, rfl⟩))
-      (ε / 2) (half_pos hε)
+    have h2 := Metric.tendsto_nhds.mp (hflim t (x t)).2 (ε / 2) (half_pos hε)
     filter_upwards [h1, h2] with n hn1 hn2
     have hd1 : dist (ftilde (t - s' (φ₁ (φ₂ n))) (xtilde (t - s' (φ₁ (φ₂ n)))))
         (ftilde (t - s' (φ₁ (φ₂ n))) (x t)) < ε / 2 :=
@@ -752,7 +844,7 @@ theorem isBoundedZAlmostAutomorphic_comp {X Y : Type*} [NormedAddCommGroup X]
     (hbdd : Bornology.IsBounded (Function.uncurry f '' (Set.univ ×ˢ Set.range x))) :
     IsBoundedZAlmostAutomorphic (fun t ↦ f t (x t)) :=
   isBoundedZAlmostAutomorphic_iff.mpr
-    ⟨isZAlmostAutomorphic_comp hx hf huc,
+    ⟨isZAlmostAutomorphic_comp hx.isZAlmostAutomorphic hf huc,
      hbdd.subset fun _ ⟨t, ht⟩ ↦ ⟨(t, x t), ⟨trivial, ⟨t, rfl⟩⟩, ht⟩⟩
 
 /-- Tail-to-global extension of uniform continuity in the second variable for `ℤAA(ℝ × X; Y)`. -/
@@ -860,7 +952,7 @@ private lemma isAsymptoticallyZAlmostAutomorphic_comp_of_isBounded_closure {X Y 
   let g : ℝ → Y := fun t ↦ f_a t (x_a t)
   let h : ℝ → Y := fun t ↦ f_a t (x t) - f_a t (x_a t) + f_0 t (x t)
   have hg : IsZAlmostAutomorphic g :=
-    isZAlmostAutomorphic_comp hx_a hfa (huc_fa.mono hxa_sub subset_rfl)
+    isZAlmostAutomorphic_comp hx_a.isZAlmostAutomorphic hfa (huc_fa.mono hxa_sub subset_rfl)
   have hfa_x : IsPiecewiseContinuousZNonneg (fun t ↦ f_a t (x t)) :=
     isPiecewiseContinuousZNonneg_comp hfa.1.isPiecewiseContinuousZNonnegParam
       (huc_fa.mono subset_rfl (subset_univ _)) hx_pc subset_closure

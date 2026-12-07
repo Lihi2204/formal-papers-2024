@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikola B. Kovachki, Samuel Lanthaler,
-   Hrushikesh Mhaskar, "Data Complexity Estimates for Operator Learning", arXiv:2405.15992 (v1),
+   Hrushikesh Mhaskar, "Data Complexity Estimates for Operator Learning", arXiv:2405.15992 (v2),
    https://arxiv.org/abs/2405.15992. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ public import Papers.arxiv_2405_15992.GaussianOperatorModel
 public import Papers.arxiv_2405_15992.GaussianWidths
 
 /-!
-# Infinite-Dimensional Operator Lower Bounds for `arXiv:2405.15992v1`
+# Infinite-Dimensional Operator Lower Bounds for `arXiv:2405.15992v2`
 
 This module formalizes the infinite-dimensional operator learning lower bounds of Section 2.3 and
 Appendix D (`paper.tex` lines 250–426 and 1369–1506):
@@ -59,7 +59,7 @@ Appendix D (`paper.tex` lines 250–426 and 1369–1506):
 
 ## Source correspondence
 
-* `paper.tex` (`arXiv:2405.15992v1`):
+* `paper.tex` (`arXiv:2405.15992v2`):
   - Section 2.3.1 (lines 316–396) & Appendix D (lines 1369–1438): Theorem 2.10, Lemma 2.11.
   - Section 2.3.2 (lines 400–426) & Appendix D (lines 1441–1506): Theorem 2.12, Lemma D.1,
     Theorem D.2.

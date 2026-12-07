@@ -66,7 +66,7 @@ in `Papers.arxiv_2412_04625.Benchmarks`.
 None for this module.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Function
 open scoped Topology NNReal ENNReal InnerProductSpace
@@ -145,12 +145,12 @@ def hypercubeVertices (p : ℕ) (αBar : ℝ) : Set (EuclideanSpace ℝ (Fin p))
 
 /-- Definitional unfolding of `hypercubeVertices`. -/
 theorem hypercubeVertices_def (p : ℕ) (αBar : ℝ) :
-    hypercubeVertices p αBar = {v | ∀ l : Fin p, v l = αBar ∨ v l = -αBar} := rfl
+    hypercubeVertices p αBar = {v | ∀ l : Fin p, v l = αBar ∨ v l = -αBar} := by rfl
 
 /-- Membership characterization for `hypercubeVertices`. -/
 @[simp, grind =]
 theorem mem_hypercubeVertices_iff {p : ℕ} {αBar : ℝ} {v : EuclideanSpace ℝ (Fin p)} :
-    v ∈ hypercubeVertices p αBar ↔ ∀ l : Fin p, v l = αBar ∨ v l = -αBar := Iff.rfl
+    v ∈ hypercubeVertices p αBar ↔ ∀ l : Fin p, v l = αBar ∨ v l = -αBar := by rfl
 
 /-- For $\bar{\alpha} > 0$, `hypercubeVertices p αBar` has exact cardinality $2^p$. -/
 theorem orlp_ncard_hypercubeVertices (p : ℕ) {αBar : ℝ} (hα : 0 < αBar) :
@@ -378,6 +378,7 @@ theorem orlp_sup_sample_eq_sSup_of_subset {p m : ℕ} [NeZero m]
 /-- Minimum-structured `(MS)` translation of the Optimistic Robust LP on $\mathbb{R}^{p + 1}$,
 splitting $x \in \mathbb{R}^{p + 1}$ into $u = (x_0, \dots, x_{p - 1}) \in \mathbb{R}^p$ and
 $\eta = x_p \in \mathbb{R}$. -/
+@[expose]
 noncomputable def orlpMSProblem {p n m : ℕ} (U : Set (EuclideanSpace ℝ (Fin p)))
     (β : Fin n → EuclideanSpace ℝ (Fin p)) (γ : Fin n → ℝ)
     (B : EuclideanSpace ℝ (Fin p) →L[ℝ] EuclideanSpace ℝ (Fin p)) (R : ℝ)
@@ -389,6 +390,34 @@ noncomputable def orlpMSProblem {p n m : ℕ} (U : Set (EuclideanSpace ℝ (Fin 
   constraint j x := x (Fin.last p) +
     ⟪(2 : ℝ) • B (Δ j), WithLp.toLp 2 fun l : Fin p ↦ x l.castSucc⟫_ℝ +
     ⟪B (Δ j), Δ j⟫_ℝ - R
+
+/-- Base set of `orlpMSProblem`. -/
+theorem orlpMSProblem_baseSet {p n m : ℕ} (U : Set (EuclideanSpace ℝ (Fin p)))
+    (β : Fin n → EuclideanSpace ℝ (Fin p)) (γ : Fin n → ℝ)
+    (B : EuclideanSpace ℝ (Fin p) →L[ℝ] EuclideanSpace ℝ (Fin p)) (R : ℝ)
+    (Δ : Fin m → EuclideanSpace ℝ (Fin p)) :
+    (orlpMSProblem U β γ B R Δ).baseSet =
+      {x | (WithLp.toLp 2 fun l : Fin p ↦ x l.castSucc) ∈ U ∧
+        ⟪B (WithLp.toLp 2 fun l : Fin p ↦ x l.castSucc),
+          WithLp.toLp 2 fun l : Fin p ↦ x l.castSucc⟫_ℝ ≤ x (Fin.last p)} := by rfl
+
+/-- Piece evaluation of `orlpMSProblem`. -/
+theorem orlpMSProblem_piece {p n m : ℕ} (U : Set (EuclideanSpace ℝ (Fin p)))
+    (β : Fin n → EuclideanSpace ℝ (Fin p)) (γ : Fin n → ℝ)
+    (B : EuclideanSpace ℝ (Fin p) →L[ℝ] EuclideanSpace ℝ (Fin p)) (R : ℝ)
+    (Δ : Fin m → EuclideanSpace ℝ (Fin p)) (i : Fin n) (x : EuclideanSpace ℝ (Fin (p + 1))) :
+    (orlpMSProblem U β γ B R Δ).piece i x =
+      ⟪β i, WithLp.toLp 2 fun l : Fin p ↦ x l.castSucc⟫_ℝ + γ i := by rfl
+
+/-- Constraint evaluation of `orlpMSProblem`. -/
+theorem orlpMSProblem_constraint {p n m : ℕ} (U : Set (EuclideanSpace ℝ (Fin p)))
+    (β : Fin n → EuclideanSpace ℝ (Fin p)) (γ : Fin n → ℝ)
+    (B : EuclideanSpace ℝ (Fin p) →L[ℝ] EuclideanSpace ℝ (Fin p)) (R : ℝ)
+    (Δ : Fin m → EuclideanSpace ℝ (Fin p)) (j : Fin m) (x : EuclideanSpace ℝ (Fin (p + 1))) :
+    (orlpMSProblem U β γ B R Δ).constraint j x =
+      x (Fin.last p) +
+        ⟪(2 : ℝ) • B (Δ j), WithLp.toLp 2 fun l : Fin p ↦ x l.castSucc⟫_ℝ +
+        ⟪B (Δ j), Δ j⟫_ℝ - R := by rfl
 
 /-- Every objective piece of `orlpMSProblem` is continuous and affine (hence convex) on
 $\mathbb{R}^{p + 1}$. -/
@@ -436,7 +465,7 @@ theorem orlpMSProblem_optVal_eq {p n m : ℕ} [NeZero n] (U : Set (EuclideanSpac
       have hBu : ⟪B u, u⟫_ℝ ≤ x (Fin.last p) := hη
       linarith [orlp_quad_expand hB u (Δ j)]
     have hval : (Finset.univ.inf' Finset.univ_nonempty fun i ↦ ⟪β i, u⟫_ℝ + γ i) =
-        (orlpMSProblem U β γ B R Δ).minPiece x := rfl
+        (orlpMSProblem U β γ B R Δ).minPiece x := by rw [MSProblem.minPiece_def]; rfl
     exact hval ▸ iInf₂_le u huFeas
 
 /-- Symmetric perturbation mean identity: for any affine piece $u \mapsto \langle \beta, u \rangle +
@@ -502,12 +531,31 @@ noncomputable def smcIndexEquiv {N : ℕ} (ns : Fin N → ℕ) :
 
 /-- Minimum-structured `(MS)` reformulation of the Sum of Minimum-of-Convex (`SMC`) problem on
 $\mathbb{R}^d$ with $\prod_{s=1}^N n_s$ pieces and $m = 0$ constraints. -/
+@[expose]
 noncomputable def smcMSProblem {d N : ℕ} (ns : Fin N → ℕ)
     (h : (s : Fin N) → Fin (ns s) → EuclideanSpace ℝ (Fin d) → ℝ) :
     MSProblem d (∏ s, ns s) 0 where
   baseSet := Set.univ
   piece i x := (N : ℝ)⁻¹ * ∑ s : Fin N, h s ((smcIndexEquiv ns).symm i s) x
   constraint := Fin.elim0
+
+/-- Base set of `smcMSProblem`. -/
+theorem smcMSProblem_baseSet {d N : ℕ} (ns : Fin N → ℕ)
+    (h : (s : Fin N) → Fin (ns s) → EuclideanSpace ℝ (Fin d) → ℝ) :
+    (smcMSProblem ns h).baseSet = Set.univ := by rfl
+
+/-- Piece evaluation of `smcMSProblem`. -/
+theorem smcMSProblem_piece {d N : ℕ} (ns : Fin N → ℕ)
+    (h : (s : Fin N) → Fin (ns s) → EuclideanSpace ℝ (Fin d) → ℝ)
+    (i : Fin (∏ s, ns s)) (x : EuclideanSpace ℝ (Fin d)) :
+    (smcMSProblem ns h).piece i x =
+      (N : ℝ)⁻¹ * ∑ s : Fin N, h s ((smcIndexEquiv ns).symm i s) x := by rfl
+
+/-- Constraint evaluation of `smcMSProblem`. -/
+theorem smcMSProblem_constraint {d N : ℕ} (ns : Fin N → ℕ)
+    (h : (s : Fin N) → Fin (ns s) → EuclideanSpace ℝ (Fin d) → ℝ)
+    (j : Fin 0) (x : EuclideanSpace ℝ (Fin d)) :
+    (smcMSProblem ns h).constraint j x = Fin.elim0 j := Fin.elim0 j
 
 /-- **Pointwise equivalence for `SMC`**: for any $N \in \mathbb{N}$ and $n_s \ge 1$,
 $N^{-1} \sum_{s=1}^N \min_{l \in [n_s]} h_l^{(s)}(x) =
@@ -568,6 +616,7 @@ noncomputable def truncCvxIndexEquiv (N : ℕ) : Finset (Fin N) ≃ Fin (2 ^ N) 
 
 /-- Minimum-structured `(MS)` reformulation of the $\lambda$-truncated convex loss problem on
 $\mathbb{R}^d$ with $2^N$ subset pieces and $m = 0$ constraints. -/
+@[expose]
 noncomputable def truncCvxMSProblem {d N : ℕ} (h₁ : Fin N → EuclideanSpace ℝ (Fin d) → ℝ)
     (lam : Fin N → ℝ) : MSProblem d (2 ^ N) 0 where
   baseSet := Set.univ
@@ -575,6 +624,22 @@ noncomputable def truncCvxMSProblem {d N : ℕ} (h₁ : Fin N → EuclideanSpace
     let I := (truncCvxIndexEquiv N).symm i
     (N : ℝ)⁻¹ * ((∑ s ∈ I, h₁ s x) + ∑ s ∈ Finset.univ \ I, lam s)
   constraint := Fin.elim0
+
+/-- Base set of `truncCvxMSProblem`. -/
+theorem truncCvxMSProblem_baseSet {d N : ℕ} (h₁ : Fin N → EuclideanSpace ℝ (Fin d) → ℝ)
+    (lam : Fin N → ℝ) : (truncCvxMSProblem h₁ lam).baseSet = Set.univ := by rfl
+
+/-- Piece evaluation of `truncCvxMSProblem`. -/
+theorem truncCvxMSProblem_piece {d N : ℕ} (h₁ : Fin N → EuclideanSpace ℝ (Fin d) → ℝ)
+    (lam : Fin N → ℝ) (i : Fin (2 ^ N)) (x : EuclideanSpace ℝ (Fin d)) :
+    (truncCvxMSProblem h₁ lam).piece i x =
+      let I := (truncCvxIndexEquiv N).symm i
+      (N : ℝ)⁻¹ * ((∑ s ∈ I, h₁ s x) + ∑ s ∈ Finset.univ \ I, lam s) := by rfl
+
+/-- Constraint evaluation of `truncCvxMSProblem`. -/
+theorem truncCvxMSProblem_constraint {d N : ℕ} (h₁ : Fin N → EuclideanSpace ℝ (Fin d) → ℝ)
+    (lam : Fin N → ℝ) (j : Fin 0) (x : EuclideanSpace ℝ (Fin d)) :
+    (truncCvxMSProblem h₁ lam).constraint j x = Fin.elim0 j := Fin.elim0 j
 
 private lemma truncCvx_sum_eq_ite {d N : ℕ} (h₁ : Fin N → EuclideanSpace ℝ (Fin d) → ℝ)
     (lam : Fin N → ℝ) (I : Finset (Fin N)) (x : EuclideanSpace ℝ (Fin d)) :
@@ -660,6 +725,7 @@ convex pieces $f^{(0)}(x) = \frac{1}{10}(x_0 - 1)^2$,
 $f^{(1)}(x) = \max(x_0 - 2, -2 x_0) - 1$, $f^{(2)}(x) = 1 + \exp(x_0 / 5)$,
 $f^{(3)}(x) = 10 (x_0 + 4)^2$, and constraints $c^{(0)}(x) = 3 / 2 - x_0^2$,
 $c^{(1)}(x) = x_0 - 5$, $c^{(2)}(x) = -x_0 - 5$. -/
+@[expose]
 noncomputable def toy1DMSProblem : MSProblem 1 4 3 where
   baseSet := Set.univ
   piece i x := match i with
@@ -671,6 +737,24 @@ noncomputable def toy1DMSProblem : MSProblem 1 4 3 where
     | ⟨0, _⟩ => (3 / 2 : ℝ) - (x 0) ^ 2
     | ⟨1, _⟩ => x 0 - 5
     | ⟨2, _⟩ => -x 0 - 5
+
+/-- Base set of `toy1DMSProblem`. -/
+theorem toy1DMSProblem_baseSet : toy1DMSProblem.baseSet = Set.univ := by rfl
+
+/-- Piece evaluation of `toy1DMSProblem`. -/
+theorem toy1DMSProblem_piece (i : Fin 4) (x : EuclideanSpace ℝ (Fin 1)) :
+    toy1DMSProblem.piece i x = match i with
+      | ⟨0, _⟩ => (1 / 10 : ℝ) * (x 0 - 1) ^ 2
+      | ⟨1, _⟩ => max (x 0 - 2) (-2 * x 0) - 1
+      | ⟨2, _⟩ => 1 + Real.exp (x 0 / 5)
+      | ⟨3, _⟩ => 10 * (x 0 + 4) ^ 2 := by rfl
+
+/-- Constraint evaluation of `toy1DMSProblem`. -/
+theorem toy1DMSProblem_constraint (j : Fin 3) (x : EuclideanSpace ℝ (Fin 1)) :
+    toy1DMSProblem.constraint j x = match j with
+      | ⟨0, _⟩ => (3 / 2 : ℝ) - (x 0) ^ 2
+      | ⟨1, _⟩ => x 0 - 5
+      | ⟨2, _⟩ => -x 0 - 5 := by rfl
 
 /-- Unique global minimizer $x^* = \sqrt{3 / 2} \cdot e_0 \in \mathbb{R}^1$ of `toy1DMSProblem`. -/
 noncomputable def toy1DXStar : EuclideanSpace ℝ (Fin 1) :=
@@ -867,11 +951,12 @@ theorem plDCObj_def {p n m : ℕ} [NeZero n] [NeZero m]
     (u : EuclideanSpace ℝ (Fin p)) :
     plDCObj β₁ γ₁ β₂ γ₂ u =
       (Finset.univ.sup' Finset.univ_nonempty fun j ↦ ⟪β₁ j, u⟫_ℝ + γ₁ j) -
-        Finset.univ.sup' Finset.univ_nonempty fun i ↦ ⟪β₂ i, u⟫_ℝ + γ₂ i := rfl
+        Finset.univ.sup' Finset.univ_nonempty fun i ↦ ⟪β₂ i, u⟫_ℝ + γ₂ i := by rfl
 
 /-- Minimum-structured `(MS)` epigraph translation of minimizing `plDCObj` over
 $\mathcal{U} \subseteq \mathbb{R}^p$ on $\mathcal{U} \times \mathbb{R} \subseteq
 \mathbb{R}^{p + 1}$. -/
+@[expose]
 noncomputable def plProgMSProblem {p n m : ℕ} (U : Set (EuclideanSpace ℝ (Fin p)))
     (β₁ : Fin m → EuclideanSpace ℝ (Fin p)) (γ₁ : Fin m → ℝ)
     (β₂ : Fin n → EuclideanSpace ℝ (Fin p)) (γ₂ : Fin n → ℝ) : MSProblem (p + 1) n m where
@@ -880,6 +965,29 @@ noncomputable def plProgMSProblem {p n m : ℕ} (U : Set (EuclideanSpace ℝ (Fi
     ⟪β₂ i, WithLp.toLp 2 fun l : Fin p ↦ x l.castSucc⟫_ℝ
   constraint j x := -x (Fin.last p) + γ₁ j +
     ⟪β₁ j, WithLp.toLp 2 fun l : Fin p ↦ x l.castSucc⟫_ℝ
+
+/-- Base set of `plProgMSProblem`. -/
+theorem plProgMSProblem_baseSet {p n m : ℕ} (U : Set (EuclideanSpace ℝ (Fin p)))
+    (β₁ : Fin m → EuclideanSpace ℝ (Fin p)) (γ₁ : Fin m → ℝ)
+    (β₂ : Fin n → EuclideanSpace ℝ (Fin p)) (γ₂ : Fin n → ℝ) :
+    (plProgMSProblem U β₁ γ₁ β₂ γ₂).baseSet =
+      {x | (WithLp.toLp 2 fun l : Fin p ↦ x l.castSucc) ∈ U} := by rfl
+
+/-- Piece evaluation of `plProgMSProblem`. -/
+theorem plProgMSProblem_piece {p n m : ℕ} (U : Set (EuclideanSpace ℝ (Fin p)))
+    (β₁ : Fin m → EuclideanSpace ℝ (Fin p)) (γ₁ : Fin m → ℝ)
+    (β₂ : Fin n → EuclideanSpace ℝ (Fin p)) (γ₂ : Fin n → ℝ)
+    (i : Fin n) (x : EuclideanSpace ℝ (Fin (p + 1))) :
+    (plProgMSProblem U β₁ γ₁ β₂ γ₂).piece i x =
+      x (Fin.last p) - γ₂ i - ⟪β₂ i, WithLp.toLp 2 fun l : Fin p ↦ x l.castSucc⟫_ℝ := by rfl
+
+/-- Constraint evaluation of `plProgMSProblem`. -/
+theorem plProgMSProblem_constraint {p n m : ℕ} (U : Set (EuclideanSpace ℝ (Fin p)))
+    (β₁ : Fin m → EuclideanSpace ℝ (Fin p)) (γ₁ : Fin m → ℝ)
+    (β₂ : Fin n → EuclideanSpace ℝ (Fin p)) (γ₂ : Fin n → ℝ)
+    (j : Fin m) (x : EuclideanSpace ℝ (Fin (p + 1))) :
+    (plProgMSProblem U β₁ γ₁ β₂ γ₂).constraint j x =
+      -x (Fin.last p) + γ₁ j + ⟪β₁ j, WithLp.toLp 2 fun l : Fin p ↦ x l.castSucc⟫_ℝ := by rfl
 
 /-- Every objective piece of `plProgMSProblem` is continuous and affine on $\mathbb{R}^{p + 1}$. -/
 theorem hasConvexContinuousPieces_plProgMSProblem {p n m : ℕ} (U : Set (EuclideanSpace ℝ (Fin p)))
@@ -984,10 +1092,12 @@ theorem rdpProgObj_def {p n m : ℕ} [NeZero n] [NeZero m]
     (u : EuclideanSpace ℝ (Fin p)) :
     rdpProgObj uPrior R Cpen β γ u =
       (Finset.univ.sup' Finset.univ_nonempty fun j ↦ |⟪β j, u⟫_ℝ - γ j|) +
-        Cpen * Finset.univ.inf' Finset.univ_nonempty (fun i ↦ max (‖uPrior i - u‖ - R) 0) := rfl
+        Cpen * Finset.univ.inf' Finset.univ_nonempty (fun i ↦ max (‖uPrior i - u‖ - R) 0) := by
+  rfl
 
 /-- Minimum-structured `(MS)` translation of Relaxed Disjunctive Programming on
 $\mathbb{R}^{p + 1}$. -/
+@[expose]
 noncomputable def rdpProgMSProblem {p n m : ℕ} (uPrior : Fin n → EuclideanSpace ℝ (Fin p))
     (R Cpen : ℝ) (β : Fin m → EuclideanSpace ℝ (Fin p)) (γ : Fin m → ℝ) :
     MSProblem (p + 1) n m where
@@ -996,6 +1106,27 @@ noncomputable def rdpProgMSProblem {p n m : ℕ} (uPrior : Fin n → EuclideanSp
     Cpen * max (‖uPrior i - WithLp.toLp 2 (fun l : Fin p ↦ x l.castSucc)‖ - R) 0
   constraint j x := -x (Fin.last p) +
     |⟪β j, WithLp.toLp 2 fun l : Fin p ↦ x l.castSucc⟫_ℝ - γ j|
+
+/-- Base set of `rdpProgMSProblem`. -/
+theorem rdpProgMSProblem_baseSet {p n m : ℕ} (uPrior : Fin n → EuclideanSpace ℝ (Fin p))
+    (R Cpen : ℝ) (β : Fin m → EuclideanSpace ℝ (Fin p)) (γ : Fin m → ℝ) :
+    (rdpProgMSProblem uPrior R Cpen β γ).baseSet = Set.univ := by rfl
+
+/-- Piece evaluation of `rdpProgMSProblem`. -/
+theorem rdpProgMSProblem_piece {p n m : ℕ} (uPrior : Fin n → EuclideanSpace ℝ (Fin p))
+    (R Cpen : ℝ) (β : Fin m → EuclideanSpace ℝ (Fin p)) (γ : Fin m → ℝ)
+    (i : Fin n) (x : EuclideanSpace ℝ (Fin (p + 1))) :
+    (rdpProgMSProblem uPrior R Cpen β γ).piece i x =
+      x (Fin.last p) +
+        Cpen * max (‖uPrior i - WithLp.toLp 2 (fun l : Fin p ↦ x l.castSucc)‖ - R) 0 := by rfl
+
+/-- Constraint evaluation of `rdpProgMSProblem`. -/
+theorem rdpProgMSProblem_constraint {p n m : ℕ} (uPrior : Fin n → EuclideanSpace ℝ (Fin p))
+    (R Cpen : ℝ) (β : Fin m → EuclideanSpace ℝ (Fin p)) (γ : Fin m → ℝ)
+    (j : Fin m) (x : EuclideanSpace ℝ (Fin (p + 1))) :
+    (rdpProgMSProblem uPrior R Cpen β γ).constraint j x =
+      -x (Fin.last p) +
+        |⟪β j, WithLp.toLp 2 fun l : Fin p ↦ x l.castSucc⟫_ℝ - γ j| := by rfl
 
 /-- For $C_{\mathrm{pen}} \ge 0$, `rdpProgMSProblem uPrior R Cpen β γ` satisfies
 `HasConvexContinuousPieces`. -/

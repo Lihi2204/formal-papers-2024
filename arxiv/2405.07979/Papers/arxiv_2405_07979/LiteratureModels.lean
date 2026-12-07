@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matthew Eichhorn, Samir Khan, Johan
    Ugander, Christina Lee Yu, "Low-order outcomes and clustered designs: combining design and
-   analysis for causal inference under network interference", arXiv:2405.07979 (v1),
+   analysis for causal inference under network interference", arXiv:2405.07979 (v5),
    https://arxiv.org/abs/2405.07979. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -40,7 +40,7 @@ literature into the low-order monomial basis (`2_model.tex:44-71`):
 
 ## Source correspondence
 
-* `2_model.tex` (`arXiv:2405.07979v1`): Remark 1
+* `2_model.tex` (`arXiv:2405.07979v5`): Remark 1
   (`2_model.tex:44-71`).
 
 ## Formalization Notes

@@ -17,34 +17,34 @@ public import PaperLib.Dynamics.TopologicalAnosovRigidity.Shadowing.Basic
 # Nonstandard Characterizations of Asymptotic Points and Bounded Semi-Orbits
 
 This module formalizes doubly asymptotic points and the nonstandard characterizations of
-asymptoticity and bounded semi-orbits from Section 1 and Section 3 (`\ref{proasint}`,
-`\ref{lemasint}`) of Alfonso Artigue, Luis Ferrari, and Jorge Groisman, *Nonstandard analysis of
-asymptotic points of expansive systems* (`arXiv:2412.10201`, CC0 1.0):
+asymptoticity and bounded semi-orbits from Section 1 and Section 3 (Proposition 3.1,
+Lemma 3.2) of Alfonso Artigue, Luis Ferrari, and Jorge Groisman, *Nonstandard analysis of
+asymptotic points of expansive systems* (`arXiv:2412.10201v1`, CC0 1.0):
 
 1. **Compact nonstandard continuity under homeomorphism iterates**:
    `starInfClose_starZPow_const`.
 2. **Doubly asymptotic points**: `HasDoublyAsymptoticPts`, inversion symmetry, and non-vacuity /
    separation witnesses on `twoSidedShift Bool` and `Homeomorph.refl`.
-3. **Nonstandard characterizations of asymptoticity (`\ref{proasint}`)**:
+3. **Nonstandard characterizations of asymptoticity (Proposition 3.1)**:
    `tendsto_dist_iterate_zero_iff_forall_isInfiniteNat_starInfClose` (for arbitrary self-maps on
    pseudometric spaces), `mem_stableSet_iff_forall_isInfinitePosInt_starInfClose`,
    `mem_unstableSet_iff_forall_isInfiniteNegInt_starInfClose`, and
    `mem_stableSet_and_unstableSet_iff_forall_isInfiniteInt_starInfClose`.
-4. **Bounded semi-orbit asymptoticity for two-sided expansive homeomorphisms (`\ref{lemasint}`)**:
+4. **Bounded semi-orbit asymptoticity for two-sided expansive homeomorphisms (Lemma 3.2)**:
    `mem_stableSet_of_forall_pos_dist_le` and `mem_unstableSet_of_forall_pos_dist_le`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2412.10201».starInfClose_starZPow_const`.
-- `Papers.«arxiv-2412.10201».HasDoublyAsymptoticPts`, `hasDoublyAsymptoticPts_def`,
+- `Papers.arxiv_2412_10201.starInfClose_starZPow_const`.
+- `Papers.arxiv_2412_10201.HasDoublyAsymptoticPts`, `hasDoublyAsymptoticPts_def`,
   `hasDoublyAsymptoticPts_iff`, `HasDoublyAsymptoticPts.symm`,
   `hasDoublyAsymptoticPts_symm_iff`, `not_hasDoublyAsymptoticPts_refl`,
   `hasDoublyAsymptoticPts_twoSidedShift_bool`.
-- `Papers.«arxiv-2412.10201».tendsto_dist_iterate_zero_iff_forall_isInfiniteNat_starInfClose`,
+- `Papers.arxiv_2412_10201.tendsto_dist_iterate_zero_iff_forall_isInfiniteNat_starInfClose`,
   `mem_stableSet_iff_forall_isInfinitePosInt_starInfClose`,
   `mem_unstableSet_iff_forall_isInfiniteNegInt_starInfClose`,
   `mem_stableSet_and_unstableSet_iff_forall_isInfiniteInt_starInfClose`.
-- `Papers.«arxiv-2412.10201».mem_stableSet_of_forall_pos_dist_le`,
+- `Papers.arxiv_2412_10201.mem_stableSet_of_forall_pos_dist_le`,
   `mem_unstableSet_of_forall_pos_dist_le`.
 
 ## Source correspondence
@@ -52,17 +52,17 @@ asymptotic points of expansive systems* (`arXiv:2412.10201`, CC0 1.0):
 Corresponds to `main.tex` (`arXiv:2412.10201v1`):
 - §1 (lines 158–160, 162, 174, 209): `HasDoublyAsymptoticPts`.
 - §2–§3 (lines 305–308, 422–424): `starInfClose_starZPow_const`.
-- §3 Proposition `\ref{proasint}` (lines 364–393):
+- §3 Proposition 3.1 (lines 364–393):
   `tendsto_dist_iterate_zero_iff_forall_isInfiniteNat_starInfClose`,
   `mem_stableSet_iff_forall_isInfinitePosInt_starInfClose`,
   `mem_unstableSet_iff_forall_isInfiniteNegInt_starInfClose`,
   `mem_stableSet_and_unstableSet_iff_forall_isInfiniteInt_starInfClose`.
-- §3 Lemma `\ref{lemasint}` (lines 398–420):
+- §3 Lemma 3.2 (lines 398–420):
   `mem_stableSet_of_forall_pos_dist_le`,
   `mem_unstableSet_of_forall_pos_dist_le`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2412_10201
 
@@ -86,7 +86,7 @@ section DoublyAsymptotic
 
 /-- A homeomorphism `f : X ≃ₜ X` on a pseudometric space has doubly asymptotic points if there
 exist distinct points `x ≠ y` belonging to both `stableSet f x` and `unstableSet f x`. -/
-def HasDoublyAsymptoticPts {X : Type*} [PseudoMetricSpace X] (f : X ≃ₜ X) : Prop :=
+@[expose] def HasDoublyAsymptoticPts {X : Type*} [PseudoMetricSpace X] (f : X ≃ₜ X) : Prop :=
   ∃ x y : X, x ≠ y ∧ y ∈ stableSet f x ∧ y ∈ unstableSet f x
 
 /-- Definitional unfolding of `HasDoublyAsymptoticPts`. -/

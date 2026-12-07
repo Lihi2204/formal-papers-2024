@@ -97,7 +97,10 @@ lemma flowFromZeroAux_succ (U : UnitTorusBarrierSystem) (α : ℝ) (fuel : ℕ) 
             U.flowFromZeroAux α fuel (h - 1) (Int.fract (y + α)) := by
   classical
   dsimp only [flowFromZeroAux]
-  split_ifs with h1 h2 <;> simp_all
+  by_cases h1 : h < U.barrierX
+  · simp [h1]
+  · simp only [h1, ↓reduceIte]
+    split_ifs with h2 h3 <;> simp_all
 
 private lemma flowFromZeroAux_congr_fuel (U : UnitTorusBarrierSystem) (α : ℝ) :
     ∀ (m₁ m₂ : ℕ) {h y : ℝ}, 0 ≤ h → h < (m₁ : ℝ) * U.barrierX → h < (m₂ : ℝ) * U.barrierX →
@@ -212,17 +215,22 @@ lemma flowHoriz_zero_fst (U : UnitTorusBarrierSystem) (α : ℝ) {h : ℝ} (hh :
 
 lemma flowFromZero_mem_unitSquare (U : UnitTorusBarrierSystem) (α : ℝ) :
     ∀ (m : ℕ) {h y : ℝ}, 0 ≤ h → h < (m : ℝ) * U.barrierX →
-      U.flowFromZeroAux α m h y ∈ Ico (0 : ℝ) 1 ×ˢ Ico (0 : ℝ) 1
-  | 0, _, _, _, hm => by simp only [Nat.cast_zero, zero_mul] at hm; linarith
-  | m + 1, h, y, hh, hm => by
+      U.flowFromZeroAux α m h y ∈ Ico (0 : ℝ) 1 ×ˢ Ico (0 : ℝ) 1 := by
+  intro m
+  induction m with
+  | zero =>
+    intro h y hh hm
+    simp only [Nat.cast_zero, zero_mul] at hm
+    linarith
+  | succ m ih =>
+    intro h y hh hm
     classical
     rw [flowFromZeroAux_succ]
     split_ifs with hlt _ hlt1
     · exact ⟨⟨hh, hlt.trans U.barrierX_lt_one⟩, ⟨Int.fract_nonneg _, Int.fract_lt_one _⟩⟩
-    · exact flowFromZero_mem_unitSquare U α m (by linarith) (by push_cast at hm; linarith)
+    · exact ih (by linarith) (by push_cast at hm; linarith)
     · exact ⟨⟨hh, hlt1⟩, ⟨Int.fract_nonneg _, Int.fract_lt_one _⟩⟩
-    · exact flowFromZero_mem_unitSquare U α m (by linarith)
-        (by push_cast at hm; linarith [U.barrierX_lt_one])
+    · exact ih (by linarith) (by push_cast at hm; linarith [U.barrierX_lt_one])
 
 lemma flowHoriz_mem_unitSquare (U : UnitTorusBarrierSystem) (α : ℝ) {h : ℝ} (hh : 0 ≤ h)
     {p : ℝ × ℝ} (hp : p ∈ Ico (0 : ℝ) 1 ×ˢ Ico (0 : ℝ) 1) :
@@ -507,7 +515,7 @@ lemma mem_unitTorusBall_iff (U : UnitTorusBarrierSystem) {p q : ℝ × ℝ} {r :
         ((dist q p < r ∧ (p.1 = U.barrierX ∧ p.2 ∈ closure U.barrierSet → U.barrierX ≤ q.1)) ∨
         (0 < p.1 ∧ p.2 = 0 ∧ dist q (p.1, 1) < r ∧
           (p.1 = U.barrierX ∧ (1 : ℝ) ∈ closure U.barrierSet → U.barrierX ≤ q.1)) ∨
-        (p.1 = 0 ∧ 0 < p.2 ∧ dist q (1, p.2) < r)) := Iff.rfl
+        (p.1 = 0 ∧ 0 < p.2 ∧ dist q (1, p.2) < r)) := by rfl
 
 /-- Open subsets of `[0, 1)²` in the flat-torus topology of `U`. -/
 @[expose]
@@ -521,8 +529,7 @@ lemma isOpenSet_def (U : UnitTorusBarrierSystem) (D : Set (ℝ × ℝ)) :
 @[simp]
 lemma isOpenSet_iff (U : UnitTorusBarrierSystem) (D : Set (ℝ × ℝ)) :
     U.IsOpenSet D ↔
-      D ⊆ Ico (0 : ℝ) 1 ×ˢ Ico (0 : ℝ) 1 ∧ ∀ p ∈ D, ∃ r > 0, U.unitTorusBall p r ⊆ D :=
-  Iff.rfl
+      D ⊆ Ico (0 : ℝ) 1 ×ˢ Ico (0 : ℝ) 1 ∧ ∀ p ∈ D, ∃ r > 0, U.unitTorusBall p r ⊆ D := by rfl
 
 /-- Any Euclidean open subset of `(0, 1)²` is open in the flat-torus topology of `U`. -/
 lemma isOpenSet_of_isOpen_Ioo (U : UnitTorusBarrierSystem) {W : Set (ℝ × ℝ)}
@@ -551,7 +558,7 @@ lemma isWanderingPoint_def (U : UnitTorusBarrierSystem) (α : ℝ) (p : ℝ × �
 lemma isWanderingPoint_iff (U : UnitTorusBarrierSystem) (α : ℝ) (p : ℝ × ℝ) :
     U.IsWanderingPoint α p ↔
       ∃ D : Set (ℝ × ℝ), U.IsOpenSet D ∧ p ∈ D ∧
-        ∃ t₀ : ℝ, 0 ≤ t₀ ∧ ∀ t : ℝ, t₀ < t → Disjoint D (U.flow α t '' D) := Iff.rfl
+        ∃ t₀ : ℝ, 0 ≤ t₀ ∧ ∀ t : ℝ, t₀ < t → Disjoint D (U.flow α t '' D) := by rfl
 
 /-- The transient set `W(U; α)` of wandering points in `[0, 1)²`. -/
 @[expose]
@@ -563,8 +570,7 @@ lemma transientSet_def (U : UnitTorusBarrierSystem) (α : ℝ) :
 
 @[simp]
 lemma mem_transientSet_iff (U : UnitTorusBarrierSystem) (α : ℝ) (p : ℝ × ℝ) :
-    p ∈ U.transientSet α ↔ p ∈ Ico (0 : ℝ) 1 ×ˢ Ico (0 : ℝ) 1 ∧ U.IsWanderingPoint α p :=
-  Iff.rfl
+    p ∈ U.transientSet α ↔ p ∈ Ico (0 : ℝ) 1 ×ˢ Ico (0 : ℝ) 1 ∧ U.IsWanderingPoint α p := by rfl
 
 /-- The recurrent set `R(U; α) = [0, 1)² \ W(U; α)` of non-wandering points in `[0, 1)²`. -/
 @[expose]
@@ -581,7 +587,8 @@ lemma mem_recurrentSet_iff (U : UnitTorusBarrierSystem) (α : ℝ) (p : ℝ × �
   exact ⟨fun ⟨hp, hnot⟩ ↦ ⟨hp, fun hw ↦ hnot ⟨hp, hw⟩⟩, fun ⟨hp, hnot⟩ ↦ ⟨hp, fun h ↦ hnot h.2⟩⟩
 
 lemma recurrentSet_subset_unitSquare (U : UnitTorusBarrierSystem) (α : ℝ) :
-    U.recurrentSet α ⊆ Ico (0 : ℝ) 1 ×ˢ Ico (0 : ℝ) 1 := Set.sdiff_subset
+    U.recurrentSet α ⊆ Ico (0 : ℝ) 1 ×ˢ Ico (0 : ℝ) 1 :=
+  Set.sdiff_subset (t := U.transientSet α)
 
 /-- Any Euclidean open set `W ⊆ (0, 1)²` that is wandering under `U.flow α` after some `t₀ ≥ 0`
 is contained in `U.transientSet α`, so `U.recurrentSet α ⊆ [0, 1)² \ W`. -/

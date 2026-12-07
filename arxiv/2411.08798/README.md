@@ -1,20 +1,22 @@
-# Learning Gaussian Multi-Index Models with Gradient Flow (`arXiv:2411.08798v1`)
+# Learning Gaussian Multi-Index Models with Gradient Flow (`arXiv:2411.08798v2`)
 
-Formalization in Lean 4 (`v4.36.0`, `module` system) under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) of the mathematical framework and results of Şimşek–Bendjeddou–Hsu (`arXiv:2411.08798v1`). Every declaration in this paper formalization lives inside `namespace Papers.arxiv_2411_08798`, with zero `sorry`s and zero external axioms.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 (`v4.36.0`, `module` system) under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) of the mathematical framework and results of Şimşek–Bendjeddou–Hsu (`arXiv:2411.08798v2`). Every declaration in this paper formalization lives inside `namespace Papers.arxiv_2411_08798`, with zero `sorry`s and zero external axioms.
 
 ## Source & Attribution
 
 - **Title**: *Learning Gaussian Multi-Index Models with Gradient Flow: Time Complexity and Directional Convergence*
 - **Author(s)**: Berfin Şimşek, Amire Bendjeddou, Daniel Hsu
 - **Copyright**: Copyright © 2025 Berfin Şimşek, Amire Bendjeddou, Daniel Hsu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2411.08798 (`arXiv:2411.08798v1`); arXiv cs.LG (2025)
+- **Source**: https://arxiv.org/abs/2411.08798 (`arXiv:2411.08798v2`); arXiv cs.LG (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Exact source pinned**: `aistats.tex` (`arXiv:2411.08798v1`, `\end{document}` at line 1178).
+- **Exact source pinned**: `aistats.tex` (`arXiv:2411.08798v2`, `\end{document}` at line 1178).
 - **Formalized scope**: All compiled definitions, lemmas, propositions, theorems, and analytical remarks in Section 1, Sections 2.1–2.3, Section 3, Appendix A, Appendix B, and Appendix C (incorporating the six repaired statement discrepancies and boundary notes documented in [Formalization Notes](#formalization-notes)), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no external pillars or unproved hypotheses.
 - **Outside scope**: Informal qualitative discussion (Section 4) and empirical numerical simulation plots (Section 5 and Appendix D, Figures 1–5).
 - **Shared library carrier**: The paper-independent Hermite dual-activation API (`normHermiteCoeff`, `dualActivation`, Gaussian correlation integral identity, and power-series differentiation) resides in [`PaperLib/Probability/Distributions/DualActivation.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Probability/Distributions/DualActivation.lean), built on upstream `Mathlib` and `TauCeti` Gaussian/sphere carriers.
@@ -37,9 +39,9 @@ Formalization in Lean 4 (`v4.36.0`, `module` system) under **standard Lean axiom
 
 ## Formalization Notes
 
-See [Formalization Notes](#formalization-notes) for five statement discrepancies and one non-singularity boundary remark (six items total) in `aistats.tex` (`arXiv:2411.08798v1`), each accompanied by a compiling Lean 4 witness under standard Lean axioms.
+See [Formalization Notes](#formalization-notes) for five statement discrepancies and one non-singularity boundary remark (six items total) in `aistats.tex` (`arXiv:2411.08798v2`), each accompanied by a compiling Lean 4 witness under standard Lean axioms.
 
-This document records statement discrepancies and omitted boundary hypotheses identified while formalizing `aistats.tex` (`arXiv:2411.08798v1`, `\end{document}` at line 1178). Every discrepancy below is witnessed by a compiling Lean 4 counterexample or boundary theorem under standard Lean axioms in [`Errata.lean`](Papers/arxiv_2411_08798/Errata.lean) or [`SaddleToMinimum.lean`](Papers/arxiv_2411_08798/SaddleToMinimum.lean).
+This document records statement discrepancies and omitted boundary hypotheses identified while formalizing `aistats.tex` (`arXiv:2411.08798v2`, `\end{document}` at line 1178). Every discrepancy below is witnessed by a compiling Lean 4 counterexample or boundary theorem under standard Lean axioms in [`Errata.lean`](Papers/arxiv_2411_08798/Errata.lean) or [`SaddleToMinimum.lean`](Papers/arxiv_2411_08798/SaddleToMinimum.lean).
 
 ### 1. Strict-Saddle Regime Missing $k \ge 2$ and Morse Index $k - 1$ vs. $k$ (`thm:saddle-min`, `thm:saddle-min-app`)
 

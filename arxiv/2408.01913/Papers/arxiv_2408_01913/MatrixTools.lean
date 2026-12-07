@@ -46,7 +46,7 @@ analytic perturbations.
 Formalizes Section 3.4 (Lemma `\label{chi}`), Appendix Lemmas `\label{chi}`, and `\label{det1}`,
 and the Rouché / maximum-modulus zero-perturbation arguments
 in Sections 4.2 and 4.3 of Yunfeng Shi and Li Wen, *Green's function estimates for
-quasi-periodic operators on `ℤ^d` with power-law long-range hopping* (`arXiv:2408.01913v1`).
+quasi-periodic operators on `ℤ^d` with power-law long-range hopping* (`arXiv:2408.01913v2`).
 -/
 
 public section

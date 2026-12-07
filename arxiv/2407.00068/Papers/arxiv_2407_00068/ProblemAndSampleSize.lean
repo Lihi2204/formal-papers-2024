@@ -28,25 +28,25 @@ Multi-Core Machines* by Kai Siong Yow and Chunbo Li).
 
 ## Main declarations
 
-* `Papers.«arxiv-2407.00068».IsFeasibleCoreAllocation`,
-  `Papers.«arxiv-2407.00068».IsMinFeasibleCoreCount`,
-  `Papers.«arxiv-2407.00068».IsMinFeasibleCoreCount.unique`,
-  `Papers.«arxiv-2407.00068».exists_isMinFeasibleCoreCount`, and
-  `Papers.«arxiv-2407.00068».sum_queryTime_le_mul_of_isFeasibleCoreAllocation`: Multi-core
+* `Papers.arxiv_2407_00068.IsFeasibleCoreAllocation`,
+  `Papers.arxiv_2407_00068.IsMinFeasibleCoreCount`,
+  `Papers.arxiv_2407_00068.IsMinFeasibleCoreCount.unique`,
+  `Papers.arxiv_2407_00068.exists_isMinFeasibleCoreCount`, and
+  `Papers.arxiv_2407_00068.sum_queryTime_le_mul_of_isFeasibleCoreAllocation`: Multi-core
   scheduling feasibility, existence and uniqueness of the minimum feasible core count, and the
   total-work bound from Problem 1.
-* `Papers.«arxiv-2407.00068».cochranSampleSize` and
-  `Papers.«arxiv-2407.00068».cochranSampleSizeNat`: Cochran's sample size formula
+* `Papers.arxiv_2407_00068.cochranSampleSize` and
+  `Papers.arxiv_2407_00068.cochranSampleSizeNat`: Cochran's sample size formula
   $s = \frac{Z^2 p (1 - p)}{e^2}$ from Equation (1) and its ceiling.
-* `Papers.«arxiv-2407.00068».cochranSampleSize_le_half` and
-  `Papers.«arxiv-2407.00068».cochranSampleSize_eq_half_iff`: Conservative maximization of Cochran's
+* `Papers.arxiv_2407_00068.cochranSampleSize_le_half` and
+  `Papers.arxiv_2407_00068.cochranSampleSize_eq_half_iff`: Conservative maximization of Cochran's
   sample size formula at $p = 1 / 2$.
-* `Papers.«arxiv-2407.00068».cochranSampleSize_mono_zScore` and
-  `Papers.«arxiv-2407.00068».cochranSampleSize_anti_samplingError`: Monotonicity with respect to
+* `Papers.arxiv_2407_00068.cochranSampleSize_mono_zScore` and
+  `Papers.arxiv_2407_00068.cochranSampleSize_anti_samplingError`: Monotonicity with respect to
   the $z$-score and acceptable sampling error.
-* `Papers.«arxiv-2407.00068».cochranSampleSize_example_value`,
-  `Papers.«arxiv-2407.00068».cochranSampleSize_example_round_two_decimals`, and
-  `Papers.«arxiv-2407.00068».cochranSampleSize_example_ceil`: The worked 99% confidence example
+* `Papers.arxiv_2407_00068.cochranSampleSize_example_value`,
+  `Papers.arxiv_2407_00068.cochranSampleSize_example_round_two_decimals`, and
+  `Papers.arxiv_2407_00068.cochranSampleSize_example_ceil`: The worked 99% confidence example
   ($Z = 2.576$, $p = 0.50$, $e = 0.05$) yielding $663.5776 \approx 663.58$ and ceiling $664$.
 
 ## Source correspondence

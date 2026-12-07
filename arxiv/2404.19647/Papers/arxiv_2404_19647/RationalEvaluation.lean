@@ -23,7 +23,7 @@ import TauCeti.NumberTheory.DirichletCharacter.GaussSum
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Brian Conrey, "Character Sums and the
-   Riemann Hypothesis", arXiv:2404.19647, https://arxiv.org/abs/2404.19647. Original paper
+   Riemann Hypothesis", arXiv:2404.19647v1, https://arxiv.org/abs/2404.19647v1. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,10 +32,10 @@ import TauCeti.NumberTheory.DirichletCharacter.GaussSum
 -/
 
 /-!
-# Rational Evaluations of Character Sine Series and Theorem 5 for `arXiv:2404.19647`
+# Rational Evaluations of Character Sine Series and Theorem 5 for `arXiv:2404.19647v1`
 
 Formalization of Section 6 (first part) and Theorem 5 of Brian Conrey's paper
-*"Character Sums and the Riemann Hypothesis"* (`arXiv:2404.19647`, compiled lines 369–479):
+*"Character Sums and the Riemann Hypothesis"* (`arXiv:2404.19647v1`, compiled lines 369–479):
 
 - `conreyProdChar`, `gaussSum_chineseRemainderProd`: the lifted product character
   $\chi_q \psi \bmod pq$ and Gauss sum multiplicativity across coprime moduli.
@@ -1349,8 +1349,8 @@ private lemma theorem_five_odd_term {p q a : ℕ} [NeZero p] [NeZero q] (hp : p.
   rw [hprod_eq, neg_mul, Complex.neg_im, Complex.mul_im, Complex.I_re, zero_mul, Complex.I_im,
     one_mul, zero_add, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
 
-/-- **Theorem 5** (`arXiv:2404.19647`): for distinct primes `p, q ≡ 3 [MOD 4]` and `1 ≤ a < p / 2`,
-`f_q(a / p) = π² test_a(p, q) / (2 p² q^(5/2))`. -/
+/-- **Theorem 5** (`arXiv:2404.19647v1`): for distinct primes `p, q ≡ 3 [MOD 4]` and
+`1 ≤ a < p / 2`, `f_q(a / p) = π² test_a(p, q) / (2 p² q^(5/2))`. -/
 theorem conrey_theorem_five {p q a : ℕ} (hp : p.Prime) (hq : q.Prime)
     (hp4 : p % 4 = 3) (hq4 : q % 4 = 3) (hpq : p ≠ q) (ha1 : 1 ≤ a) (ha2 : 2 * a < p) :
     conreyFq q ((a : ℝ) / (p : ℝ)) =
@@ -1427,7 +1427,7 @@ theorem conrey_theorem_five {p q a : ℕ} (hp : p.Prime) (hq : q.Prime)
       Real.sqrt q * (q : ℝ) ^ 2 = (q : ℝ) ^ ((5 : ℝ) / 2))]
   push_cast; field_simp [hphi_ne, hp_ne, hq_ne, hsqrt_q_ne]; ring
 
-/-- Expanded congruence-sum form of **Theorem 5** (`arXiv:2404.19647`). -/
+/-- Expanded congruence-sum form of **Theorem 5** (`arXiv:2404.19647v1`). -/
 theorem conrey_theorem_five_explicit {p q a : ℕ} (hp : p.Prime) (hq : q.Prime)
     (hp4 : p % 4 = 3) (hq4 : q % 4 = 3) (hpq : p ≠ q) (ha1 : 1 ≤ a) (ha2 : 2 * a < p) :
     conreyFq q ((a : ℝ) / (p : ℝ)) =

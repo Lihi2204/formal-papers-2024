@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shaohua Yue, Liang Liu, Boya Di,
    "Directivity-Aware Degrees of Freedom Analysis for Extremely Large-Scale MIMO",
-   arXiv:2412.14657 (v1), https://arxiv.org/abs/2412.14657. Original paper copyright (c) 2024
+   arXiv:2412.14657 (v2), https://arxiv.org/abs/2412.14657. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -49,7 +49,7 @@ together with the determinant-spectrum identity linking the spectral capacity fo
 ## Source correspondence
 
 * Section II-A of `main_final_v0.tex`
-  (`arXiv:2412.14657v1`):
+  (`arXiv:2412.14657v2`):
   - Free-space wavenumber dispersion $k = 2\pi/\lambda$ and $k_x^2 + k_y^2 + k_z^2 = k^2$.
   - Linear MIMO signal model $\mathbf{y} = \mathbf{H}\mathbf{x} + \mathbf{n}$ (Eq. 1), spatial
     correlation matrix $\mathbf{H}\mathbf{Q}\mathbf{H}^H$, spatial DoF $\eta$, and spatial ergodic

@@ -23,7 +23,7 @@ This module defines the target sets (`grassmannianRootFinset`, `grassmannianCycl
 $d$-cycles, the order-preserving restriction `restrictPerm` of a permutation to an invariant
 subset, and the forward cycle-type multiplicity map `rootToSol` for Theorem 1.4
 (`\label{thr:Grassmanianqthpower}`) of Stijn Cambie and Jun Yan,
-*"Descents and inversions in powers of permutations"* (`arXiv:2408.01211v1`).
+*"Descents and inversions in powers of permutations"* (`arXiv:2408.01211v2`).
 -/
 
 @[expose] public section

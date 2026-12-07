@@ -26,7 +26,7 @@ import TauCeti.Analysis.Convex.Intrinsic
 
 Formalization of Section 5 (`ConcNormals.tex`, lines 765–852) of Nasonov–Panina–Siersma,
 *Concurrent normals problem for convex polytopes and Euclidean distance degree*
-(`arXiv:2406.01773v1`), under standard Lean axioms and without the redundant Section 5 genericity
+(`arXiv:2406.01773v2`), under standard Lean axioms and without the redundant Section 5 genericity
 assumption:
 
 - **Theorem `\label{Thm10nicevertex}` (`maxNormalCount_ge_ten_of_isNiceVertex`)**: every simple
@@ -45,7 +45,7 @@ assumption:
 
 ## Source correspondence
 
-Read against `ConcNormals.tex` (`arXiv:2406.01773v1`), Section 5:
+Read against `ConcNormals.tex` (`arXiv:2406.01773v2`), Section 5:
 - Lines 777–818: `maxNormalCount_ge_ten_of_isNiceVertex`.
 - Lines 825–832:
   `all_vertices_isSkewVertex_of_maxNormalCount_lt_ten`, `cor_10normals_dihedral_planar_angles`.

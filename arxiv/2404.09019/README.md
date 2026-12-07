@@ -1,5 +1,7 @@
 # Existence of Solutions for Integro-Differential Equations with the Logarithmic Laplacian and Transport (`arXiv:2404.09019`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Yuming Chen and Vitali Vougalter, *Existence of solutions for a class of integro-differential equations with the logarithmic Laplacian and transport*, `arXiv:2404.09019` (*La Matematica*, 2024).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 (`v4.36.0`) formalization of Yuming Chen and Vitali Vougalter, *Existence
 - **Title**: *Existence of solutions for a class of integro-differential equations with the logarithmic Laplacian and transport*
 - **Author(s)**: Yuming Chen, Vitali Vougalter
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2404.09019 (`arXiv:2404.09019`); DOI: https://doi.org/10.1007/s44007-024-00129-7; *La Matematica*
+- **Source**: https://arxiv.org/abs/2404.09019 (`arXiv:2404.09019v1`); DOI: https://doi.org/10.1007/s44007-024-00129-7; *La Matematica*
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

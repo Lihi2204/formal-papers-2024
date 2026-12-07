@@ -23,7 +23,7 @@ import Papers.arxiv_2412_21125.TestingGame
 
 This module formalizes Subsection 9.1 (`sec:finitely`) and the Appendix A proof of Lemma 18
 (`lemma:X0`) from Eugenio Clerico, *Optimal e-value testing for properly constrained hypotheses*
-(`arXiv:2412.21125v2`), under standard Lean axioms:
+(`arXiv:2412.21125v3`), under standard Lean axioms:
 
 - Union of topological supports `supportUnion H` (`X₀ = ⋃_{P ∈ H} supp P`).
 - Closedness and proper-constraint reduction (`lemma_X0`, `lemma:X0`): any finitely constrained

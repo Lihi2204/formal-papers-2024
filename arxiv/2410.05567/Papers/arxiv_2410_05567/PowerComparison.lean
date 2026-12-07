@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zifeng Zhang, Peng Ding, Wen Zhou, Haonan
    Wang, "With random regressors, least squares inference is robust to correlated errors with
-   unknown correlation structure", arXiv:2410.05567, https://arxiv.org/abs/2410.05567v1. Original
+   unknown correlation structure", arXiv:2410.05567, https://arxiv.org/abs/2410.05567v2. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.Probability.Distributions.Gaussian.Cdf
 # Exchangeable Local Power Comparison (Lemma S.23)
 
 Formalizes **Lemma S.23** from
-`ArxivVersionFinal.tex` (`arXiv:2410.05567v1`, lines 3184--3261),
+`ArxivVersionFinal.tex` (`arXiv:2410.05567v2`, lines 3184--3261),
 comparing the exchangeable Gaussian asymptotic power $\pi(h, \rho)$ against the i.i.d.-error
 asymptotic power $\pi(h, 0) = \Phi(h - z_\alpha)$ via $\Delta \pi(h, \rho) = \pi(h, \rho) -
 \pi(h, 0)$.

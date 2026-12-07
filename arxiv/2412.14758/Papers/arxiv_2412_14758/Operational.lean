@@ -55,7 +55,7 @@ reside inside `namespace Papers.arxiv_2412_14758`.
   rules `\uparrow_\rho`, `\uparrow`, and operational semantics `\mathcal{O}`):
   `OpSmallStep`, `opSmallStep_nil_iff`, `opSmallStep_singleton_iff`,
   `opSmallStep_iff_exists_forall₂`, `opSmallStep_append_of_nonempty`.
-- `main.tex` (`\label{ex:operational}` and large-step example):
+- `main.tex` (Examples 12–13, small-step and large-step operational examples):
   `impLeftListOp`, `axHeadListOp`, `ljImpAxListOps`, `ljImpAxAct`, `ex_operational_step1`,
   `ex_operational_step2`, `ex_operational_largeStep`.
 - `main.tex` (Section 4.1, Turi–Plotkin bialgebra model):
@@ -90,7 +90,7 @@ reside inside `namespace Papers.arxiv_2412_14758`.
    pentagonal law at `[]` (`erratum_bialgebra_empty_counterexample`).
 -/
 
-@[expose] public section
+public section
 
 universe u v w
 
@@ -260,6 +260,7 @@ theorem opSmallStep_append_of_nonempty {ops : Act → ListRedOp Goals}
 
 /-- Large-step operational semantics of reduction: the reflexive-transitive closure of
 `OpSmallStep ops`. -/
+@[expose]
 def OpLargeStep (ops : Act → ListRedOp Goals) : List Goals → List Goals → Prop :=
   Relation.ReflTransGen (OpSmallStep ops)
 
@@ -315,6 +316,7 @@ theorem opLargeStep_iff_of_range_eq {Act₂ : Type w} {ops₁ : Act → ListRedO
 
 /-- Operational soundness of `ops` relative to `Valid`: every goal `G` whose singleton state `[G]`
 terminates at `[]` in `OpLargeStep ops` is valid. -/
+@[expose]
 def IsOpSound (ops : Act → ListRedOp Goals) (Valid : Goals → Prop) : Prop :=
   ∀ G : Goals, OpLargeStep ops [G] [] → Valid G
 
@@ -329,6 +331,7 @@ theorem isOpSound_iff {ops : Act → ListRedOp Goals} {Valid : Goals → Prop} :
 
 /-- Operational completeness of `ops` relative to `Valid`: every valid goal `G` admits a
 large-step reduction `OpLargeStep ops [G] []`. -/
+@[expose]
 def IsOpComplete (ops : Act → ListRedOp Goals) (Valid : Goals → Prop) : Prop :=
   ∀ G : Goals, Valid G → OpLargeStep ops [G] []
 
@@ -353,6 +356,7 @@ variable {Goals : Type u}
 
 /-- One-step destructor induced by a finite set `R` of list-valued reduction operators: collects
 all subgoal lists `L` reachable from `G` via some `ρ ∈ R`. -/
+@[expose]
 noncomputable def opDestructor (R : Finset (ListRedOp Goals)) (G : Goals) :
     Finset (List Goals) :=
   @Finset.biUnion (ListRedOp Goals) (List Goals) (Classical.decEq _) R
@@ -389,6 +393,7 @@ theorem mem_opDestructor_iff {R : Finset (ListRedOp Goals)} {G : Goals} {L : Lis
 /-- Turi–Plotkin free bialgebra associated to a finite set `R : Finset (ListRedOp Goals)` over
 `CategoryTheory.listFinsetDistributiveLaw`, with carrier `List Goals`, concatenation algebra
 `List.flatten`, and branching coalgebra induced by `opDestructor R`. -/
+@[expose]
 noncomputable def opBialgebra (R : Finset (ListRedOp Goals)) :
     CategoryTheory.Bialgebra
       CategoryTheory.listFinsetDistributiveLaw.{u}.toFunctorDistributiveLaw :=
@@ -465,6 +470,7 @@ theorem opBialgebra_pentagon (R : Finset (ListRedOp Goals)) :
 
 /-- Naive coalgebra map sending `[] ↦ ∅` and nonempty states `S ↦ (opBialgebra R).coalg S`,
 modeling the direct one-step rule set `{S' | OpSmallStep ... S S'}` on all states. -/
+@[expose]
 noncomputable def naiveOpCoalg (R : Finset (ListRedOp Goals)) :
     List Goals → Finset (List Goals)
   | [] => ∅
@@ -691,6 +697,7 @@ structure ListDeductiveSystem (Goals : Type u) : Type u where
   rules : Set (List Goals × Goals)
 
 /-- `L.HasRule P G` holds when `L` has an inference rule from premise list `P` to `G`. -/
+@[expose]
 def ListDeductiveSystem.HasRule {Goals : Type u} (L : ListDeductiveSystem Goals)
     (P : List Goals) (G : Goals) : Prop :=
   (P, G) ∈ L.rules
@@ -775,6 +782,7 @@ theorem ListDeductiveSystem.provable_iff_exists_provableWithin {Goals : Type u}
     | step hrule _ ih => exact .step hrule ih
 
 /-- Soundness of a list-based deductive system `L` with respect to `Valid`. -/
+@[expose]
 def ListDeductiveSystem.IsSound {Goals : Type u} (L : ListDeductiveSystem Goals)
     (Valid : Goals → Prop) : Prop :=
   ∀ G : Goals, L.Provable G → Valid G
@@ -791,6 +799,7 @@ theorem ListDeductiveSystem.isSound_iff {Goals : Type u} {L : ListDeductiveSyste
     L.IsSound Valid ↔ ∀ G : Goals, L.Provable G → Valid G := Iff.rfl
 
 /-- Completeness of a list-based deductive system `L` with respect to `Valid`. -/
+@[expose]
 def ListDeductiveSystem.IsComplete {Goals : Type u} (L : ListDeductiveSystem Goals)
     (Valid : Goals → Prop) : Prop :=
   ∀ G : Goals, Valid G → L.Provable G
@@ -808,6 +817,7 @@ theorem ListDeductiveSystem.isComplete_iff {Goals : Type u} {L : ListDeductiveSy
 
 /-- Bridges a list-based deductive system `L` to a `Finset`-based `DeductiveSystem` by identifying
 premise lists `Q` with finite premise sets `P` having the same elements. -/
+@[expose]
 def ListDeductiveSystem.toDeductiveSystem {Goals : Type u} (L : ListDeductiveSystem Goals) :
     DeductiveSystem Goals where
   rules := { p | ∃ Q : List Goals, (∀ x : Goals, x ∈ Q ↔ x ∈ p.1) ∧ L.HasRule Q p.2 }
@@ -864,6 +874,7 @@ variable {Goals : Type u} {Act : Type v}
 
 /-- Operational faithfulness of `ops : Act → ListRedOp Goals` for `L : ListDeductiveSystem Goals`:
 every successful reduction `ops ρ G = some L'` corresponds to a rule `L.HasRule L' G`. -/
+@[expose]
 def IsOpFaithful (ops : Act → ListRedOp Goals) (L : ListDeductiveSystem Goals) : Prop :=
   ∀ ρ G L', ops ρ G = some L' → L.HasRule L' G
 
@@ -878,6 +889,7 @@ theorem isOpFaithful_iff {ops : Act → ListRedOp Goals} {L : ListDeductiveSyste
 
 /-- Operational adequacy of `ops : Act → ListRedOp Goals` for `L : ListDeductiveSystem Goals`:
 every rule `L.HasRule L' G` is realized by some `ρ : Act` with `ops ρ G = some L'`. -/
+@[expose]
 def IsOpAdequate (ops : Act → ListRedOp Goals) (L : ListDeductiveSystem Goals) : Prop :=
   ∀ G L', L.HasRule L' G → ∃ ρ, ops ρ G = some L'
 
@@ -989,6 +1001,7 @@ open scoped _root_.CategoryTheory
 
 /-- List-valued left-implication reduction operator: selects the rightmost implication `a ⊃ b` in
 `G.antecedent` and reduces `G` to `[G.antecedent ▷ a, (b :: G.antecedent) ▷ G.succedent]`. -/
+@[expose]
 def impLeftListOp {α : Type u} : ListRedOp (LJSequent α) :=
   fun G ↦
     match lastImp? G.antecedent with
@@ -1013,6 +1026,7 @@ theorem impLeftListOp_pair_imp {α : Type u} (φ a b χ : PropForm α) :
     impLeftListOp ([φ, a.imp b] ▷ χ) = some [[φ, a.imp b] ▷ a, [b, φ, a.imp b] ▷ χ] := rfl
 
 /-- List-valued head-identity reduction operator: closes `(φ :: Γ) ▷ φ` to `[]`. -/
+@[expose]
 def axHeadListOp {α : Type u} [DecidableEq α] : ListRedOp (LJSequent α)
   | ⟨φ :: _, ψ⟩ => if φ = ψ then some [] else none
   | ⟨[], _⟩ => none
@@ -1040,6 +1054,7 @@ theorem impLeftListOp_ne_axHeadListOp {α : Type u} [DecidableEq α] :
 
 /-- Finite set `{impLeftListOp, axHeadListOp}` of list-valued reduction operators on `LJSequent α`.
 -/
+@[expose]
 def ljImpAxListOps {α : Type u} [DecidableEq α] : Finset (ListRedOp (LJSequent α)) :=
   Finset.cons impLeftListOp {axHeadListOp} (by
     rw [Finset.mem_singleton]
@@ -1060,6 +1075,7 @@ theorem mem_ljImpAxListOps_iff {α : Type u} [DecidableEq α] {ρ : ListRedOp (L
   simp [ljImpAxListOps]
 
 /-- Indexed `Fin 2` action family assigning `0 ↦ impLeftListOp` and `1 ↦ axHeadListOp`. -/
+@[expose]
 def ljImpAxAct {α : Type u} [DecidableEq α] : Fin 2 → ListRedOp (LJSequent α)
   | 0 => impLeftListOp
   | 1 => axHeadListOp
@@ -1171,6 +1187,7 @@ inductive LJImpAxListRule {α : Type u} : List (LJSequent α) → LJSequent α �
       LJImpAxListRule [G.antecedent ▷ a, (b :: G.antecedent) ▷ G.succedent] G
 
 /-- List-based deductive system on `LJSequent α` whose rules are `LJImpAxListRule`. -/
+@[expose]
 def ljImpAxListCalculus (α : Type u) : ListDeductiveSystem (LJSequent α) :=
   ⟨{ p | LJImpAxListRule p.1 p.2 }⟩
 

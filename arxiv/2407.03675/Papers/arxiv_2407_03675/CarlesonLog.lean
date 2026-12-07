@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrei Vasin, "Characterization of weakly
-   porous sets via dyadic coverings", arXiv:2407.03675v1, https://arxiv.org/abs/2407.03675.
+   porous sets via dyadic coverings", arXiv:2407.03675v2, https://arxiv.org/abs/2407.03675.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 Formalizes the Meyer–Coifman dyadic Carleson lemma for `TauCeti.dyadicCube` and Vasin's
 logarithmic Carleson inequality with sharpness over $\mathcal{D}(R, E)$ under standard Lean
-axioms (`main.tex`, `arXiv:2407.03675v1`, Sections 1.2 and 2.3:
+axioms (`main.tex`, `arXiv:2407.03675v2`, Sections 1.2 and 2.3:
 Lemma 3 / `MC`, Proposition 4 / `p_carl`).
 
 ## Main declarations
@@ -36,7 +36,7 @@ Lemma 3 / `MC`, Proposition 4 / `p_carl`).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2407.03675v1`, Sections 1.2 and 2.3:
+- `main.tex` (`arXiv:2407.03675v2`, Sections 1.2 and 2.3:
   Lemma 3 / `e_cm`, Proposition 4 / `p_carl`).
 
 -/

@@ -62,7 +62,7 @@ axioms:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2408.02453v1`, Section 2, lines 124–152):
+* `main.tex` (`arXiv:2408.02453v3`, Section 2, lines 124–152):
   * Lines 134–139: Cayley-power Hardy family $g_\gamma(z) = ((1 + z) / (1 - z))^{2\gamma/\pi}$ and
     test family $f_\gamma = \alpha \mathrm{Re}\, g_\gamma + i \beta \mathrm{Im}\, g_\gamma$
     — `hardyCayleyBoundary`, `hardyCayleyTest`, `rieszTestFamily`,

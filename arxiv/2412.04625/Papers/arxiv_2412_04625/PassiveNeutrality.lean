@@ -56,19 +56,19 @@ collection of functions"* (`arXiv:2412.04625v1`), proved under standard Lean axi
 
 ## Formalization Notes
 
-- **Passive-constraint neutrality (`\label{eq:neutral}`, Section 3.1, lines 511 & 519)**:
+- **Passive-constraint neutrality (Eq. (39), Section 3.1, `interacttfssample.tex:510–519`)**:
   Assumption 1 assumes convex continuous pieces without assuming convex/quasiconvex
   constraints; under Assumption 1 alone, removing passive constraints can strictly lower
   $\nu^{(i)}$ (`exists_assumption1_passive_constraint_strict_lt`), whereas neutrality holds under
   continuous quasiconvex/convex constraints (`oracleVal_singleton_eq_pieceVal_of_convex`).
-- **Algorithm 1 initialization slip (`\label{alg:ulo}`, line 530)**: line 530 writes
+- **Algorithm 1 initialization slip (`interacttfssample.tex:530`)**: line 530 writes
   $(\hat{F}_0, \check{F}_0) = (-\infty, \infty)$, under which the outer loop test fails immediately
   at $k = 0$ (`alg1_swapped_init_not_continue`,
   `exists_canonicalWitness_swapped_init_suboptimal`), whereas $(\hat{F}_0, \check{F}_0) =
   (\infty, -\infty)$ enters the loop unconditionally (`uloContinue_top_bot`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped Topology NNReal ENNReal
@@ -83,6 +83,7 @@ variable {d n m : ℕ} {P : MSProblem d n m} (O : SubproblemOracle P)
 
 /-- Active functional constraints $\mathcal{C}(i) = \{j \in [m] \mid c^{(j)}(x^*(i)) = 0\}$ at
 $x^*(i)$. -/
+@[expose]
 noncomputable def activeConstraints (i : Fin n) : Finset (Fin m) :=
   @Finset.filter (Fin m) (fun j ↦ P.constraint j (O.pieceMin i) = 0)
     (Classical.decPred _) Finset.univ
@@ -91,7 +92,7 @@ noncomputable def activeConstraints (i : Fin n) : Finset (Fin m) :=
 theorem activeConstraints_def (i : Fin n) :
     O.activeConstraints i =
       @Finset.filter (Fin m) (fun j ↦ P.constraint j (O.pieceMin i) = 0)
-        (Classical.decPred _) Finset.univ := rfl
+        (Classical.decPred _) Finset.univ := by rfl
 
 /-- Membership characterization for `SubproblemOracle.activeConstraints`. -/
 @[simp, grind =]
@@ -106,12 +107,13 @@ theorem constraint_pieceMin_lt_zero_of_notMem_activeConstraints {i : Fin n} {j :
 
 /-- Union $\bar{\mathcal{C}} = \bigcup_{i \in [n]} \mathcal{C}(i)$ of active constraints across all
 pieces. -/
+@[expose]
 noncomputable def activeConstraintUnion : Finset (Fin m) :=
   Finset.univ.biUnion O.activeConstraints
 
 /-- Definitional unfolding of `SubproblemOracle.activeConstraintUnion`. -/
 theorem activeConstraintUnion_def :
-    O.activeConstraintUnion = Finset.univ.biUnion O.activeConstraints := rfl
+    O.activeConstraintUnion = Finset.univ.biUnion O.activeConstraints := by rfl
 
 /-- Membership characterization for `SubproblemOracle.activeConstraintUnion`. -/
 @[simp, grind =]
@@ -258,11 +260,12 @@ theorem SubproblemOracle.singleSubOpt_eq_pieceOpt_of_convex (hX : Convex ℝ P.b
 end PassiveNeutrality
 
 /-- One-dimensional Euclidean vector with coordinate `c`. -/
+@[expose]
 def vec1 (c : ℝ) : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 fun _ ↦ c
 
 /-- Coordinate evaluation of `vec1`. -/
 @[simp, grind =]
-theorem vec1_apply (c : ℝ) (k : Fin 1) : vec1 c k = c := rfl
+theorem vec1_apply (c : ℝ) (k : Fin 1) : vec1 c k = c := by rfl
 
 private lemma mem_closedBall_zero_fin_one_iff {x : EuclideanSpace ℝ (Fin 1)} {R : ℝ} :
     x ∈ Metric.closedBall (0 : EuclideanSpace ℝ (Fin 1)) R ↔ -R ≤ x 0 ∧ x 0 ≤ R := by
@@ -283,10 +286,24 @@ private lemma convexOn_univ_proj_zero :
 /-- Explicit `MSProblem 1 1 2` counterexample on $\mathcal{X} = [-3, 3]$ with linear piece
 $f^{(0)}(x) = x_0$, active quadratic constraint $c^{(0)}(x) = 1 - x_0^2$, and passive linear
 constraint $c^{(1)}(x) = -x_0$. -/
+@[expose]
 noncomputable def passiveConstraintCounterexample : MSProblem 1 1 2 where
   baseSet := Metric.closedBall 0 3
   piece _ x := x 0
   constraint j x := if j = 0 then 1 - (x 0) ^ 2 else -(x 0)
+
+/-- Base set of `passiveConstraintCounterexample`. -/
+theorem passiveConstraintCounterexample_baseSet :
+    passiveConstraintCounterexample.baseSet = Metric.closedBall 0 3 := by rfl
+
+/-- Piece evaluation of `passiveConstraintCounterexample`. -/
+theorem passiveConstraintCounterexample_piece (i : Fin 1) (x : EuclideanSpace ℝ (Fin 1)) :
+    passiveConstraintCounterexample.piece i x = x 0 := by rfl
+
+/-- Constraint evaluation of `passiveConstraintCounterexample`. -/
+theorem passiveConstraintCounterexample_constraint (j : Fin 2) (x : EuclideanSpace ℝ (Fin 1)) :
+    passiveConstraintCounterexample.constraint j x =
+      if j = 0 then 1 - (x 0) ^ 2 else -(x 0) := by rfl
 
 /-- Explicit deterministic `FullSubproblemOracle` for `passiveConstraintCounterexample`. -/
 noncomputable def passiveConstraintCounterexampleFullOracle :
@@ -431,23 +448,25 @@ theorem mem_support_uniformFinsetPMF {α : Type*} {s : Finset α} (hs : s.Nonemp
 
 /-- Combined absolute and relative optimality tolerance
 $\max\{\epsilon, \max\{1, |v|\} \cdot \tilde{\epsilon}\}$ used in `ULO`. -/
+@[expose]
 def uloTol (ε εTilde v : ℝ) : ℝ := max ε (max 1 |v| * εTilde)
 
 /-- Definitional unfolding of `uloTol`. -/
-theorem uloTol_def (ε εTilde v : ℝ) : uloTol ε εTilde v = max ε (max 1 |v| * εTilde) := rfl
+theorem uloTol_def (ε εTilde v : ℝ) : uloTol ε εTilde v = max ε (max 1 |v| * εTilde) := by rfl
 
 /-- Nonnegativity of `uloTol ε εTilde v` whenever `0 ≤ ε`. -/
 theorem uloTol_nonneg {ε : ℝ} (εTilde : ℝ) (hε : 0 ≤ ε) (v : ℝ) : 0 ≤ uloTol ε εTilde v :=
   hε.trans (le_max_left _ _)
 
 /-- Extended-real outer-loop continuation test of `ULO`. -/
+@[expose]
 def uloContinue (ε εTilde : ℝ) (fHat fCheck : EReal) : Prop :=
   (uloTol ε εTilde fHat.toReal : EReal) < fHat - fCheck
 
 /-- Definitional unfolding of `uloContinue`. -/
 theorem uloContinue_def (ε εTilde : ℝ) (fHat fCheck : EReal) :
     uloContinue ε εTilde fHat fCheck ↔
-      (uloTol ε εTilde fHat.toReal : EReal) < fHat - fCheck := Iff.rfl
+      (uloTol ε εTilde fHat.toReal : EReal) < fHat - fCheck := by rfl
 
 /-- Real-coercion characterization of `uloContinue`. -/
 @[simp, grind =]

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Martin Havel, Zbyněk Křivka, Alexander
    Meduna, "How to Demonstrate Metalinearness and Regularity by Tree-Restricted General
-   Grammars", arXiv:2409.06972, https://arxiv.org/abs/2409.06972, DOI:
+   Grammars", arXiv:2409.06972v1, https://arxiv.org/abs/2409.06972, DOI:
    https://doi.org/10.4204/EPTCS.407.7. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ This module establishes the spine geometry of linear core derivation trees:
 * Right and left spines (`OnRightSpine`, `OnLeftSpine`), the prefix-chain lemma showing nonterminal
   nodes on a spine are linearly ordered by `<+:`, and `pathFrom` neighboring-path construction.
 * **Propagating Context-Locality Lemma** (`propagating_ctxOnlyOnNeighboring`, L896 of
-  `arXiv:2409.06972`): in a propagating linear core general grammar, every context-dependent pair
+  `arXiv:2409.06972v1`): in a propagating linear core general grammar, every context-dependent pair
   automatically occurs on a pair of nonterminal neighboring paths.
 * Converse spine characterization (`onSpines_of_mem_neighboringPaths`,
   `onSpines_of_ctxOnlyOnNeighboring`).
@@ -619,7 +619,7 @@ theorem isNonterminalNeighboringPaths_of_spines {G : GeneralGrammar T N} {d : De
         exact (LabeledOrderedTree.isSibling_iff _ _ _).mpr
           ⟨h2, h1, q, l, k, Nat.ne_of_gt hkl, h4, h3⟩)).elim⟩
 
-/-- **Propagating Context-Locality Lemma** (`arXiv:2409.06972`, line 896): in a propagating
+/-- **Propagating Context-Locality Lemma** (`arXiv:2409.06972v1`, line 896): in a propagating
 linear core general grammar, every context-dependent pair of nodes automatically lies on a pair
 of nonterminal neighboring paths. -/
 theorem propagating_ctxOnlyOnNeighboring {G : GeneralGrammar T N} {d : DerivationTree T N}

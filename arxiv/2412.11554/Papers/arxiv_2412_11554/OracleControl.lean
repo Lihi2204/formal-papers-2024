@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sungdong Lee, Joshua Bang, Youngrae Kim,
    Hyungwon Choi, Sang-Yun Oh, Joong-Ho Won, "Learning Massive-scale Partial Correlation
-   Networks in Clinical Multi-omics Studies with HP-ACCORD", arXiv:2412.11554 (v1),
+   Networks in Clinical Multi-omics Studies with HP-ACCORD", arXiv:2412.11554 (v4),
    https://arxiv.org/abs/2412.11554. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.AlgebraicTopology.Singular.BrouwerFixedPoint
 This module formalizes the smooth sign approximation used to regularize subdifferential fixed
 points, uniqueness of the support-constrained oracle ACCORD estimator under
 `κ_{Γ*} d ‖S - Σ*‖_∞ < 1`, and Brouwer fixed-point existence, uniqueness, and entrywise error
-control for the oracle ACCORD estimator (Lemma A.8) from arXiv:2412.11554v1, using standard
+control for the oracle ACCORD estimator (Lemma A.8) from arXiv:2412.11554v4, using standard
 Lean axioms.
 -/
 

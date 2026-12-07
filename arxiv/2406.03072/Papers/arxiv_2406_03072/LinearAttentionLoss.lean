@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ashok Vardhan Makkuva, Marco Bondaschi,
    Chanakya Ekbote, Adway Girish, Alliot Nagle, Hyeji Kim, Michael Gastpar, "Local to Global:
-   Learning Dynamics and Effect of Initialization for Transformers", arXiv:2406.03072 (v1),
-   https://arxiv.org/abs/2406.03072v1. Original paper copyright (c) 2024 the author(s), licensed
+   Learning Dynamics and Effect of Initialization for Transformers", arXiv:2406.03072 (v2),
+   https://arxiv.org/abs/2406.03072v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -56,13 +56,13 @@ plane, and the closed-form 3D gradient formulas.
 
 ## Source correspondence
 
-- `arXiv:2406.03072v1`, `gf_analysis_linear_attn.tex`.
-- `arXiv:2406.03072v1`, `proofs_gf_analysis_attention.tex`.
+- `arXiv:2406.03072v2`, `gf_analysis_linear_attn.tex`.
+- `arXiv:2406.03072v2`, `proofs_gf_analysis_attention.tex`.
 
 ## Formalization Notes
 
 - In `gf_analysis_linear_attn.tex` (`\label{eq:assump_linear}`,
-  `arXiv:2406.03072v1`), a unit direction $\boldsymbol{\alpha} \in \{\pm 1\}^d / \sqrt{d}$ has
+  `arXiv:2406.03072v2`), a unit direction $\boldsymbol{\alpha} \in \{\pm 1\}^d / \sqrt{d}$ has
   $\|\boldsymbol{\alpha}\|_2^2 = 1$ rather than $\|\boldsymbol{\alpha}\|_2^2 = d$; hence
   $\mathbf{W}_Q^\top \mathbf{W}_K = (q^2 d)\,\boldsymbol{\alpha}\boldsymbol{\alpha}^\top$ yields
   attention scalar $a = \langle \mathbf{v}, \boldsymbol{\alpha}\rangle q^2 \sqrt{d} / 4$

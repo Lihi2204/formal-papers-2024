@@ -1,5 +1,7 @@
 # Nonlinear Optimal Control of Electron Dynamics within Hartree-Fock Theory
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Harish S. Bhat, Hardeep Bassi, and Christine M. Isborn, *"Nonlinear Optimal Control of Electron Dynamics within Hartree-Fock Theory"* (`arXiv:2412.03672v1`, 2024), carried out under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) without `sorry` or custom axioms.
 
 ## Source & Attribution

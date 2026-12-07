@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: F. Blaschke, T. Romańczukiewicz, K.
    Sławińska, A. Wereszczyński, "Oscillons from $Q$-balls through renormalization",
-   arXiv:2410.24109 (v1), https://arxiv.org/abs/2410.24109v1. Original paper copyright (c) 2024
+   arXiv:2410.24109 (v2), https://arxiv.org/abs/2410.24109v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -32,7 +32,7 @@ import TauCeti.Analysis.Calculus.ParametricIntegral.Basic
 Lagrangian densities, proximity bounds, 1+1-dimensional rectangular action stationarity,
 rectangular integration-by-parts and double-integral variational tools, and Euler-Lagrange PDE
 residuals for the universal renormalization-group $Q$-ball equation and the integrable complex
-sine-Gordon ($\mathbb{C}$sG) approximation in `arXiv:2410.24109v1`.
+sine-Gordon ($\mathbb{C}$sG) approximation in `arXiv:2410.24109v2`.
 
 ## Main declarations
 

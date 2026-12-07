@@ -26,7 +26,7 @@ import TauCeti.Analysis.Calculus.Gradient
 /-!
 # Two-Species Linear Cell Motility System and Continuous Non-Identifiability
 
-Formalizes Section 4.2 (`\label{eq:cell_motility_system}`, `main.tex:752--773`) of
+Formalizes Section 4.2 (Eq. (4.5), `main.tex:752--773`) of
 `arXiv:2411.17553` under standard Lean axioms using unified `Interval1DBridge` and
 closure-regularized `GeneralFramework` carriers:
 
@@ -175,7 +175,7 @@ private lemma cellMotility_robin_smul (ℓ σ : ℝ) :
       by rw [hg, real_inner_smul_left]; linear_combination κ * hxψ.2⟩
 
 /-- Continuous-spectrum non-identifiability for the two-species cell motility system
-(`\label{eq:cell_motility_system}`): across $\{\delta : \delta_i > \max(0, -c_i)\}$, every parameter
+(Section 4.2, Eq. (4.5)): across $\{\delta : \delta_i > \max(0, -c_i)\}$, every parameter
 pair in `cellMotilityParamFamily` has strictly positive rates $a_{ij} > 0$, injective parameter
 mapping, and generates the identical trajectory $(\kappa_u w, \kappa_v w)$. -/
 theorem thm_cell_motility_continuous_nonidentifiable {n : ℕ}

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Blixt, Alejandro Jiménez Cano, Aneta
    Wojnar, "Foliation-generating observers under Lorentz transformations", arXiv:2408.16513
-   (v1), https://arxiv.org/abs/2408.16513, DOI: https://doi.org/10.3390/sym16101384. Original
+   (v2), https://arxiv.org/abs/2408.16513, DOI: https://doi.org/10.3390/sym16101384. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 # Krššák–Pereira Boosted Spherical Tetrad (Section 4.4.3)
 
 This module formalizes Example 3 (Section 4.4.3) of Blixt, Jiménez Cano, and Wojnar,
-*Foliation-generating observers under Lorentz transformations* (`arXiv:2408.16513v1`), covering the
+*Foliation-generating observers under Lorentz transformations* (`arXiv:2408.16513v2`), covering the
 spherically symmetric diagonal metric `ds² = -A(r) dt² + B(r) dr² + r² dΩ²`, its diagonal static
 observer, the boosted Krššák–Pereira orthonormal tetrad and dual cotetrad, exact geodesic and
 vorticity-free kinematics of the boosted observer, orthogonal spatial foliation, pure Lorentz
@@ -50,7 +50,7 @@ the erratum counterexample for the printed cotetrad in Eq. (681) under standard 
 
 ## Source correspondence
 
-* `mainv2.tex` (`arXiv:2408.16513v1`), Section 4.4.3 (Example 3,
+* `mainv2.tex` (`arXiv:2408.16513v2`), Section 4.4.3 (Example 3,
   lines 669–703, Eqs. (673), (677), (681), (690), (700), lines 702–703):
   `krssakMetric`, `krssakStaticObs`, `krssakTetrad`, `krssakCotetradMatrix`,
   `krssakBoostedObs_accel`, `krssakBoostedObs_vorticity`, `krssakBoostedObs_isDistFoliation`,
@@ -59,7 +59,7 @@ the erratum counterexample for the printed cotetrad in Eq. (681) under standard 
 
 ## Formalization notes
 
-* Section 4.4.3, Eq. (681) (`arXiv:2408.16513v1`): the upper-left `2 × 2` block of the printed
+* Section 4.4.3, Eq. (681) (`arXiv:2408.16513v2`): the upper-left `2 × 2` block of the printed
   inverse tetrad `\tilde{E}^A_μ` is transposed relative to the dual of the boosted tetrad
   `\tilde{e}_A^μ` in Eq. (690) and the metric `ds² = -A(r) dt² + B(r) dr² + r² dΩ²` in Eq. (673):
   the `(0, 1)` entry of the dual cotetrad is `-√(B / A) √(1 - A)` and the `(1, 0)` entry is

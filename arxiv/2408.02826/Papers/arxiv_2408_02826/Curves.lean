@@ -496,7 +496,8 @@ theorem montLadderMod_cast {p : ℕ} (hp : 0 < p) (N D sx sz k : ℕ) :
         simp only [Bool.false_eq_true, ↓reduceIte, montDoubleMod_cast hp,
           montDiffAddMod_cast hp, hih1, hih2]
 
-private lemma montLadderRel_nsmul_eq_zero {p : ℕ} [Fact p.Prime] (hp2 : (2 : ZMod p) ≠ 0)
+/-- Soundness of `TauCeti.Montgomery.LadderRel` when `U.z = 0`: implies `k • P = 0`. -/
+theorem montLadderRel_nsmul_eq_zero {p : ℕ} [Fact p.Prime] (hp2 : (2 : ZMod p) ≠ 0)
     (A Gx k : ℕ) {Gy : ZMod p}
     (hG : (TauCeti.Montgomery.model (A : ZMod p) 1).toAffine.Nonsingular (Gx : ZMod p) Gy)
     (hGx0 : (Gx : ZMod p) ≠ 0) {U V : TauCeti.Montgomery.Pair (ZMod p)}
@@ -648,6 +649,94 @@ private lemma montLadderStepMod_iterate {p : ℕ} (hp : 0 < p) (N D sx sz k : �
         simpa only [hb, Bool.false_eq_true, ↓reduceIte, montDoubleMod_cast hp,
           montDiffAddMod_cast hp] using hbit
 
+private lemma zmod_cast_mod_dvd' {r p : ℕ} (hr : r ∣ p) (x : ℕ) :
+    ((x % p : ℕ) : ZMod r) = (x : ZMod r) := by
+  have hpz : (p : ZMod r) = 0 := (ZMod.natCast_eq_zero_iff p r).mpr hr
+  have hdecomp : x / p * p + x % p = x := Nat.div_add_mod' x p
+  have hcast := congrArg (Nat.cast (R := ZMod r)) hdecomp
+  simpa [hpz] using hcast
+
+private lemma zmod_cast_sub_mod_dvd' {r p : ℕ} (hr : r ∣ p) (hp : 0 < p) (a b : ℕ) :
+    ((a + p - b % p : ℕ) : ZMod r) = (a : ZMod r) - (b : ZMod r) := by
+  have hb : b % p ≤ a + p := by
+    have hlt : b % p < p := Nat.mod_lt b hp
+    omega
+  have hpz : (p : ZMod r) = 0 := (ZMod.natCast_eq_zero_iff p r).mpr hr
+  rw [Nat.cast_sub hb, Nat.cast_add, hpz, add_zero, zmod_cast_mod_dvd' hr]
+
+private lemma montDoubleMod_cast_dvd {r p : ℕ} (hr : r ∣ p) (hp : 0 < p) (N D x z : ℕ) :
+    (⟨((montDoubleMod p N D x z).1 : ZMod r),
+      ((montDoubleMod p N D x z).2 : ZMod r)⟩ : TauCeti.Montgomery.Pair (ZMod r)) =
+      TauCeti.Montgomery.double (N : ZMod r) (D : ZMod r) ⟨(x : ZMod r), (z : ZMod r)⟩ := by
+  ext
+  · simp only [montDoubleMod, TauCeti.Montgomery.double_x, zmod_cast_mod_dvd' hr, Nat.cast_mul,
+      Nat.cast_add, zmod_cast_sub_mod_dvd' hr hp]
+    ring
+  · simp only [montDoubleMod, TauCeti.Montgomery.double_z, zmod_cast_mod_dvd' hr, Nat.cast_mul,
+      Nat.cast_add, zmod_cast_sub_mod_dvd' hr hp]
+    ring
+
+private lemma montDiffAddMod_cast_dvd {r p : ℕ} (hr : r ∣ p) (hp : 0 < p)
+    (px pz qx qz dx dz : ℕ) :
+    (⟨((montDiffAddMod p px pz qx qz dx dz).1 : ZMod r),
+      ((montDiffAddMod p px pz qx qz dx dz).2 : ZMod r)⟩ : TauCeti.Montgomery.Pair (ZMod r)) =
+      TauCeti.Montgomery.diffAdd ⟨(px : ZMod r), (pz : ZMod r)⟩ ⟨(qx : ZMod r), (qz : ZMod r)⟩
+        ⟨(dx : ZMod r), (dz : ZMod r)⟩ := by
+  ext
+  · simp only [montDiffAddMod, TauCeti.Montgomery.diffAdd_x, zmod_cast_mod_dvd' hr, Nat.cast_mul,
+      Nat.cast_ofNat, zmod_cast_sub_mod_dvd' hr hp]
+    ring
+  · simp only [montDiffAddMod, TauCeti.Montgomery.diffAdd_z, TauCeti.Montgomery.Pair.cross_def,
+      zmod_cast_mod_dvd' hr, Nat.cast_mul, Nat.cast_ofNat, zmod_cast_sub_mod_dvd' hr hp]
+    ring
+
+/-- Factor-ring (`r ∣ p`) invariance of `montLadderStepMod` with respect to
+`TauCeti.Montgomery.LadderRel` over `ZMod r`. -/
+theorem montLadderStepMod_iterate_dvd {r p : ℕ} (hr : r ∣ p) (hp : 0 < p) (N D sx sz k : ℕ) :
+    ∀ t (st : ℕ × (ℕ × ℕ) × (ℕ × ℕ)),
+      (0 < t → st.1 = 2 ^ (t - 1)) →
+      TauCeti.Montgomery.LadderRel (N : ZMod r) (D : ZMod r) ⟨(sx : ZMod r), (sz : ZMod r)⟩
+        (k / 2 ^ t) ⟨(st.2.1.1 : ZMod r), (st.2.1.2 : ZMod r)⟩
+        ⟨(st.2.2.1 : ZMod r), (st.2.2.2 : ZMod r)⟩ →
+      TauCeti.Montgomery.LadderRel (N : ZMod r) (D : ZMod r) ⟨(sx : ZMod r), (sz : ZMod r)⟩
+        k
+        ⟨(((montLadderStepMod p N D sx sz k)^[t] st).2.1.1 : ZMod r),
+         (((montLadderStepMod p N D sx sz k)^[t] st).2.1.2 : ZMod r)⟩
+        ⟨(((montLadderStepMod p N D sx sz k)^[t] st).2.2.1 : ZMod r),
+         (((montLadderStepMod p N D sx sz k)^[t] st).2.2.2 : ZMod r)⟩ := by
+  intro t
+  induction t with
+  | zero =>
+    intro st _ hrel
+    simpa using hrel
+  | succ t ih =>
+    intro st hmask hrel
+    rw [Function.iterate_succ_apply]
+    have hm : st.1 = 2 ^ t := hmask (Nat.succ_pos t)
+    have hne : (2 : ℕ) ^ t ≠ 0 := pow_ne_zero t (by decide)
+    have hstep : montLadderStepMod p N D sx sz k st =
+        (2 ^ t / 2,
+          if (k / 2 ^ t) % 2 == 1 then
+            (montDiffAddMod p st.2.2.1 st.2.2.2 st.2.1.1 st.2.1.2 sx sz,
+             montDoubleMod p N D st.2.2.1 st.2.2.2)
+          else
+            (montDoubleMod p N D st.2.1.1 st.2.1.2,
+             montDiffAddMod p st.2.2.1 st.2.2.2 st.2.1.1 st.2.1.2 sx sz)) := by
+      unfold montLadderStepMod
+      simp only [hm, hne, ↓reduceIte]
+    rw [hstep]
+    apply ih
+    · intro ht
+      cases t with
+      | zero => omega
+      | succ m =>
+        simp only [Nat.add_sub_cancel, pow_succ, Nat.mul_div_cancel _ (by decide : 0 < 2)]
+    · have hbit := hrel.bit ((k / 2 ^ t) % 2 == 1)
+      rw [div_pow_two_step k t] at hbit
+      cases hb : ((k / 2 ^ t) % 2 == 1) <;>
+        simpa only [hb, Bool.false_eq_true, ↓reduceIte, montDoubleMod_cast_dvd hr hp,
+          montDiffAddMod_cast_dvd hr hp] using hbit
+
 private lemma montLadderStepMod_iterate_nsmul_eq_zero {p : ℕ} [Fact p.Prime]
     (hp2 : (2 : ZMod p) ≠ 0) (A Gx initMask k Nsteps : ℕ)
     (hmask : initMask = 2 ^ (Nsteps - 1)) (hk : k < 2 ^ Nsteps) {Gy : ZMod p}
@@ -772,7 +861,8 @@ private lemma montDoubleFast_eq (p N D x z : ℕ) :
 private lemma montDiffAddFast_eq (p px pz qx qz dx dz : ℕ) :
     montDiffAddFast p px pz qx qz dx dz = montDiffAddMod p px pz qx qz dx dz := rfl
 
-private lemma montStepFast_eq (p N D sx sz k : ℕ) (st : ℕ × (ℕ × ℕ) × (ℕ × ℕ)) :
+/-- `montStepFast` equals `montLadderStepMod`. -/
+theorem montStepFast_eq (p N D sx sz k : ℕ) (st : ℕ × (ℕ × ℕ) × (ℕ × ℕ)) :
     montStepFast p N D sx sz k st = montLadderStepMod p N D sx sz k st := by
   rcases st with ⟨mask, ⟨x1, z1⟩, ⟨x2, z2⟩⟩
   unfold montStepFast montLadderStepMod
@@ -814,14 +904,17 @@ theorem montLadderChain_certifies_nsmul_eq_zero {p : ℕ} [Fact p.Prime] (hp2 : 
 /-! ### Section 3, Eq. (4): Edwards and Twisted Edwards Curves -/
 
 /-- Counterexample (i) to Section 3, Eq. (4) (`paper.md:95-98`): `v (1 - v) ≠ 0` alone does not
-exclude `u = 0`, where `u x² + y² = 1 + v x² y²` degenerates (e.g. `u = 0, v = 2` over `GF(5)`
-admits `(1, 2)` and `(2, 2)` with zero unified denominator `1 - v x₁ x₂ y₁ y₂ = 0`). -/
+exclude `u = 0`, where `u x² + y² = 1 + v x² y²` degenerates (e.g. `u = 0, v = 2` over `GF(7)`
+admits the affine point `P = (3, 3)` with zero unified doubling denominator
+`1 - v x² y² = 0`). -/
 theorem eq4_degenerate_u_zero_counterexample :
-    let u : ZMod 5 := 0
-    let v : ZMod 5 := 2
+    let u : ZMod 7 := 0
+    let v : ZMod 7 := 2
+    let x : ZMod 7 := 3
+    let y : ZMod 7 := 3
     v * (1 - v) ≠ 0 ∧
-      u * (1 : ZMod 5) ^ 2 + 2 ^ 2 = 1 + v * 1 ^ 2 * 2 ^ 2 ∧
-      1 - v * 1 * 2 * 2 * 2 = 0 := by
+      u * x ^ 2 + y ^ 2 = 1 + v * x ^ 2 * y ^ 2 ∧
+      1 - v * x * x * y * y = 0 := by
   decide
 
 /-- Counterexample (ii) to Section 3, Eq. (4) (`paper.md:95-98`): `v (1 - v) ≠ 0` alone does not

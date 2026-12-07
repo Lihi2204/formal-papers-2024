@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ahmed S. Alahmed, Guido Cavraro, Andrey
    Bernstein, Lang Tong, "A Decentralized Market Mechanism for Energy Communities under
-   Operating Envelopes", arXiv:2402.17201 (v1), https://arxiv.org/abs/2402.17201v1. Original paper
+   Operating Envelopes", arXiv:2402.17201 (v3), https://arxiv.org/abs/2402.17201v3. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ Complete regime-by-regime comparative statics of the member Value of Community `
 respect to the retail import rate `π⁺` (`withBuyRate`), formalizing Proposition 2, all 25 red
 `π⁺` entries across the `5 × 5` `(r_𝒩, r_i)` regime grid of
 Table I (`\label{tab:PropDepiction}`, `VoC.tex:41-61`), and `appendixB_v2/CompStatics.tex:22-46` of
-`arXiv:2402.17201v1`.
+`arXiv:2402.17201v3`.
 
 ## Main declarations
 

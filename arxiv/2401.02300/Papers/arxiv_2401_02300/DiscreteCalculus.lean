@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marcin Łoś, Tomasz Służalec, Paweł Maczuga,
    Askold Vilkha, Carlos Uriarte, Maciej Paszyński, "Collocation-based Robust Variational
-   Physics-Informed Neural Networks (CRVPINN)", arXiv:2401.02300 (v1),
+   Physics-Informed Neural Networks (CRVPINN)", arXiv:2401.02300 (v3),
    https://arxiv.org/abs/2401.02300. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Tactic
 
 This module formalizes the finite-difference calculus and discrete Laplacian properties in
 Section 2 of *Collocation-based Robust Variational Physics-Informed Neural Networks (CRVPINN)*
-(`arXiv:2401.02300v1`, `main.tex` lines 265–398):
+(`arXiv:2401.02300v3`, `main.tex` lines 265–398):
 
 - summation by parts with explicit boundary terms for `nablaXPos`/`nablaXNeg` and
   `nablaYPos`/`nablaYNeg`, yielding Lemma 1 (`lem:integration-by-parts`) on `D0h` and the

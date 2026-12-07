@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Romulo L. Cruz-Simbron (Romulo Leoncio Cruz
-Simbron), "On the inverse Möbius transformation and unrestricted partitions", arXiv:2402.07952v1,
-https://arxiv.org/abs/2402.07952v1. Original paper copyright (c) 2024 the author(s), licensed
+Simbron), "On the inverse Möbius transformation and unrestricted partitions", arXiv:2402.07952v2,
+https://arxiv.org/abs/2402.07952v2. Original paper copyright (c) 2024 the author(s), licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original authors
@@ -82,7 +82,7 @@ partition generating-series identities for an arbitrary complex sequence `a : �
 
 ## Source correspondence
 
-Source preprint: `arXiv:2402.07952v1` (`p_mobius_paper.tex`):
+Source preprint: `arXiv:2402.07952v2` (`p_mobius_paper.tex`):
 
 - Section 1, Equations (1.1)–(1.2) and example `1 + 2 + 3 + 2 + 1 = 9` (lines 88–105):
   `Papers.arxiv_2402_07952.sum_toFinset_count_eq_card_parts`,
@@ -115,7 +115,7 @@ Source preprint: `arXiv:2402.07952v1` (`p_mobius_paper.tex`):
   `Papers.arxiv_2402_07952.largestPart_eq_and_smallestPart_ge_powerSeries`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Finset PowerSeries PowerSeries.WithPiTopology
 
@@ -139,7 +139,7 @@ theorem sum_toFinset_one_eq_numDistinctParts {n : ℕ} (π : n.Partition) :
 
 /-- The partition `1 + 2 + 3 + 2 + 1 = 9` of `9`, having multiplicity sequence `(2, 2, 1, 0, ...)`.
 -/
-def partitionNineExample : (9 : ℕ).Partition :=
+@[expose] def partitionNineExample : (9 : ℕ).Partition :=
   ofSums 9 {1, 2, 3, 2, 1} (by decide)
 
 /-- Definitional unfolding of `Papers.arxiv_2402_07952.partitionNineExample`. -/
@@ -427,7 +427,7 @@ private theorem eq_tsum_pnat_X_pow_mul_C {f : ℂ⟦X⟧} (h0 : PowerSeries.coef
 
 /-- Character `f(j, k)` equal to `t ^ k * u` when `j ∈ S` and `0` otherwise, used in Fine's
 partition generating function `Nat.Partition.genFun` to restrict parts to `S`. -/
-noncomputable def subsetWeightChar (S : Set ℕ) (t u : ℂ) (j k : ℕ) : ℂ :=
+@[expose] noncomputable def subsetWeightChar (S : Set ℕ) (t u : ℂ) (j k : ℕ) : ℂ :=
   S.indicator (fun _ ↦ t ^ k * u) j
 
 /-- Definitional unfolding of `Papers.arxiv_2402_07952.subsetWeightChar`. -/

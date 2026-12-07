@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seewoo Lee, "Algebraic proof of modular
    form inequalities for optimal sphere packings", arXiv:2406.14659,
-   https://arxiv.org/abs/2406.14659v1. Original paper copyright (c) 2026 the author(s), licensed
+   https://arxiv.org/abs/2406.14659v4. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -45,7 +45,7 @@ H₄` and their monomials `H₂ᵃ H₄ᵇ`.
 
 ## Source correspondence
 
-- Adapted from `arXiv:2406.14659v1`, Sections 2.2, 2.3, 2.4 (Eq. (28)), and Appendix B.1
+- Adapted from `arXiv:2406.14659v4`, Sections 2.2, 2.3, 2.4 (Eq. (28)), and Appendix B.1
   (Eq. (83)).
 -/
 

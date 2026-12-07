@@ -41,7 +41,7 @@ semantic coincidence and substitution lemmas.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2406.16133v1`): Section 2 ($\mathfrak{C}$,
+- `main.tex` (`arXiv:2406.16133v2`): Section 2 ($\mathfrak{C}$,
   satisfaction, $\mathsf{FOL}$, $\mathfrak{U}\mathfrak{C}$, logical validity). Verified under
   standard Lean axioms.
 

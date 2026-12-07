@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: James Yang, Trevor Hastie, "A Fast
    Coordinate Descent Method for High-Dimensional Non-Negative Least Squares using a Unified
-   Sparse Regression Framework", arXiv:2410.03014 (v1), https://arxiv.org/abs/2410.03014.
+   Sparse Regression Framework", arXiv:2410.03014 (v2), https://arxiv.org/abs/2410.03014.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,13 +17,13 @@ import PaperLib.Optimization.Convex.PolyhedralRegression.Basic
 import PaperLib.Optimization.Convex.PolyhedralRegression.Sparsity
 
 /-!
-# Box-Constrained Polyhedral Reduction Helpers (arXiv:2410.03014v1)
+# Box-Constrained Polyhedral Reduction Helpers (arXiv:2410.03014v2)
 
 Shared matrix-rank, diagonal sign-flip, full-dimensional polyhedral least-squares, and
 box-inequality-simplex (`box_isls_sparse`) reduction lemmas used across `SparseModels.lean` and
 `LassoModels.lean` for James Yang and Trevor Hastie, *A Fast Coordinate Descent Method for
 High-Dimensional Non-Negative Least Squares using a Unified Sparse Regression Framework*
-(`arXiv:2410.03014v1`).
+(`arXiv:2410.03014v2`).
 
 ## Main declarations
 

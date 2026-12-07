@@ -117,7 +117,7 @@ theorem plRdtObjectiveMultiAtC3_def (mode : InjectivityMode) {d : ℕ}
   unfold plRdtObjectiveMultiAtC3; rfl
 
 /-- Ball-bounded (`0 < rHid i ≤ R i.castSucc`) fixed-`c₃` `(d + 2)`-layer partially lifted RDT
-saddle-point objective matching `phiBar0_MultiScaledBall`. -/
+saddle-point objective matching `phiBar0MultiScaledBall`. -/
 noncomputable def plRdtObjectiveMultiBallAtC3 (mode : InjectivityMode) {d : ℕ}
     (αHid : Fin (d + 1) → ℝ) (αLast c₃ : ℝ) (R : Fin (d + 2) → ℝ) : ℝ :=
   sInf {val : ℝ | ∃ (rHid gbarHid : Fin (d + 1) → ℝ) (gbarLast : ℝ),
@@ -1276,53 +1276,11 @@ theorem lower_bound_plRdtKernelMulti_zero_half (mode : InjectivityMode) {d : ℕ
       plRdtKernelMulti mode αHid αLast c₃ rHid gbarHid gbarLast 0
         (fun i ↦ (c₃ * prevRadius rHid i) / 2) := by
   have hval := isValidPlDualMulti_zero_half hc₃ hr hgbar hgbarLast
-  obtain ⟨_, hHid, hs2⟩ := (isValidPlDualMulti_iff _ _ _ _ _ _).mp hval
-  have hterm : ∀ i : Fin (d + 1),
-      -((αHid i / c₃) * Real.log 2 +
-          (αHid i / (2 * c₃)) * (Real.log (max 1 (αHid i)) + (max 1 (αHid i))⁻¹ - 1)) ≤
-        gbarHid i * prevRadius rHid i -
-          (αHid i / c₃) * Real.log (fq1Lift (c₃ * prevRadius rHid i) (gbarHid i)
-            ((c₃ * prevRadius rHid i) / 2)) := fun i ↦ by
-    obtain ⟨hden_i, hb_i, hquad_i⟩ := hHid i
-    let c' := c₃ * prevRadius rHid i
-    have hc' : 0 < c' := mul_pos hc₃ (prevRadius_pos_of_pos hr i)
-    have hfq1_pos := fq1Lift_pos hc' (hgbar i) hden_i hb_i hquad_i
-    have hfq1_le := fq1Lift_half_le hc' (hgbar i)
-    have hu_pos : 0 < 1 + 2 * c' * gbarHid i := by linarith [mul_pos hc' (hgbar i)]
-    have hu_ge : 1 ≤ √(1 + 2 * c' * gbarHid i) :=
-      Real.one_le_sqrt.mpr (by linarith [mul_pos hc' (hgbar i)])
-    have hlog_le : Real.log (fq1Lift c' (gbarHid i) (c' / 2)) ≤
-        Real.log 2 + (1 / 2) * Real.log (1 + 2 * c' * gbarHid i) := by
-      have h1 := Real.log_le_log hfq1_pos (by linarith : fq1Lift c' (gbarHid i) (c' / 2) ≤
-        2 * √(1 + 2 * c' * gbarHid i))
-      rw [Real.log_mul two_pos.ne' (by linarith : (0 : ℝ) < √(1 + 2 * c' * gbarHid i)).ne',
-        Real.sqrt_eq_rpow, Real.log_rpow hu_pos] at h1
-      linarith
-    let β : ℝ := max 1 (αHid i)
-    have hβ_pos : 0 < β := by positivity
-    have hlog_u : Real.log (1 + 2 * c' * gbarHid i) ≤
-        Real.log β + β⁻¹ - 1 + 2 * c' * gbarHid i / β := by
-      have hlin := Real.log_le_sub_one_of_pos (div_pos hu_pos hβ_pos)
-      rw [show Real.log (1 + 2 * c' * gbarHid i) =
-          Real.log β + Real.log ((1 + 2 * c' * gbarHid i) / β) by
-        rw [Real.log_div hu_pos.ne' hβ_pos.ne']; ring]
-      linarith [show (1 + 2 * c' * gbarHid i) / β = β⁻¹ + 2 * c' * gbarHid i / β by ring]
-    have h1 := mul_le_mul_of_nonneg_left hlog_le (div_nonneg (hαHid i).le hc₃.le)
-    have h2 := mul_le_mul_of_nonneg_left hlog_u (div_nonneg (hαHid i).le (mul_pos two_pos hc₃).le)
-    have hα_div_β : (αHid i / (2 * c₃)) * (2 * c' * gbarHid i / β) =
-        (αHid i / β) * (gbarHid i * prevRadius rHid i) := by
-      dsimp [c']; field_simp [hc₃.ne', hβ_pos.ne']
-    have hle_g : (αHid i / β) * (gbarHid i * prevRadius rHid i) ≤
-        gbarHid i * prevRadius rHid i :=
-      mul_le_of_le_one_left (mul_pos (hgbar i) (prevRadius_pos_of_pos hr i)).le
-        ((div_le_one hβ_pos).mpr (le_max_right 1 (αHid i)))
-    linarith [show (αHid i / c₃) * (Real.log 2 + 1 / 2 * Real.log (1 + 2 * c' * gbarHid i)) =
-        (αHid i / c₃) * Real.log 2 + (αHid i / (2 * c₃)) * Real.log (1 + 2 * c' * gbarHid i) by
-      ring]
-  rw [plRdtKernelMulti_def]
-  have hfq2 : fq2Lift c₃ (rHid (Fin.last d)) gbarLast (4 * gbarLast * 0 / rHid (Fin.last d) ^ 2) =
-      1 := by rw [mul_zero, zero_div]; exact fq2Lift_zero_eq_one hs2
-  rw [hfq2, Real.log_one, mul_zero, sub_zero, zero_mul, sub_zero]
+  obtain ⟨_, _, hs2⟩ := (isValidPlDualMulti_iff _ _ _ _ _ _).mp hval
+  have hsum_le := Finset.sum_le_sum (s := Finset.univ) fun i _ ↦
+    neg_mul_log_fq1Lift_half_ge (hαHid i) hc₃ (hgbar i) (prevRadius_pos_of_pos hr i)
+  rw [plRdtKernelMulti_def, show 4 * gbarLast * 0 / rHid (Fin.last d) ^ 2 = 0 by ring,
+    fq2Lift_zero_eq_one hs2, Real.log_one, mul_zero, sub_zero, zero_mul, sub_zero]
   have hcancel : (c₃ / 2) * (1 + ∑ i : Fin (d + 1), rHid i ^ 2) -
       ∑ i : Fin (d + 1), ((c₃ * prevRadius rHid i) / 2) * rHid i ^ 2 / prevRadius rHid i =
       c₃ / 2 := by
@@ -1330,10 +1288,66 @@ theorem lower_bound_plRdtKernelMulti_zero_half (mode : InjectivityMode) {d : ℕ
         prevRadius rHid i) = (c₃ / 2) * ∑ i : Fin (d + 1), rHid i ^ 2 by
       rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun i _ ↦ by
         field_simp [(prevRadius_pos_of_pos hr i).ne']]; ring
-  have hsum_le := Finset.sum_le_sum (s := Finset.univ) fun i _ ↦ hterm i
   rw [Finset.sum_neg_distrib, Finset.sum_add_distrib] at hsum_le
   simp_rw [sub_sub, Finset.sum_sub_distrib, Finset.sum_add_distrib] at hsum_le ⊢
   linarith [hgbarLast]
+
+private lemma bddBelow_of_zero_lt_sInf {S : Set ℝ} (hpos : 0 < sInf S) : BddBelow S := by
+  by_contra hnb
+  have h0 : sInf S = 0 := Real.sInf_of_not_bddBelow hnb
+  linarith
+
+private lemma bddAbove_plRdtKernelMulti_set (mode : InjectivityMode) {d : ℕ}
+    {αHid : Fin (d + 1) → ℝ} {αLast c₃ : ℝ} {rHid gbarHid : Fin (d + 1) → ℝ} {gbarLast : ℝ}
+    (hαHid : ∀ i, 0 < αHid i) (hc₃ : 0 < c₃) (hr : ∀ i, 0 < rHid i)
+    (hgbar : ∀ i, 0 < gbarHid i) (hgbarLast : 0 < gbarLast) :
+    BddAbove {w : ℝ | ∃ (ν : ℝ) (γHid : Fin (d + 1) → ℝ),
+      IsValidPlDualMulti c₃ rHid gbarHid gbarLast ν γHid ∧
+      w = plRdtKernelMulti mode αHid αLast c₃ rHid gbarHid gbarLast ν γHid} := by
+  let C₁ : ℝ := (c₃ / 2) * (1 + ∑ i : Fin (d + 1), rHid i ^ 2) +
+    (∑ i : Fin (d + 1), (gbarHid i * prevRadius rHid i -
+      (αHid i / c₃) *
+        Real.log ((1 + c₃ * prevRadius rHid i / (2 * gbarHid i)) ^ (-(1 / 2 : ℝ))) +
+      rHid i ^ 2 / (4 * gbarHid i * prevRadius rHid i))) +
+    gbarLast + max ((αLast / c₃) * Real.log 2) 0 + sphSaddleObj c₃ (gammaSphHat c₃)
+  refine ⟨C₁, ?_⟩
+  rintro w ⟨ν, γHid, hvalid, rfl⟩
+  obtain ⟨hν, hHid, _⟩ := (isValidPlDualMulti_iff _ _ _ _ _ _).mp hvalid
+  have hsum : ∑ i : Fin (d + 1), (gbarHid i * prevRadius rHid i -
+      (αHid i / c₃) * Real.log (fq1Lift (c₃ * prevRadius rHid i) (gbarHid i) (γHid i)) -
+      γHid i * rHid i ^ 2 / prevRadius rHid i) ≤
+      ∑ i : Fin (d + 1), (gbarHid i * prevRadius rHid i -
+        (αHid i / c₃) *
+          Real.log ((1 + c₃ * prevRadius rHid i / (2 * gbarHid i)) ^ (-(1 / 2 : ℝ))) +
+        rHid i ^ 2 / (4 * gbarHid i * prevRadius rHid i)) := by
+    refine Finset.sum_le_sum fun i _ ↦ ?_
+    obtain ⟨hden_i, hb_i, hquad_i⟩ := hHid i
+    have hpr_pos : 0 < prevRadius rHid i := prevRadius_pos_of_pos hr i
+    have hg_i : 0 < gbarHid i := hgbar i
+    have hlog_i :
+        -((αHid i / c₃) * Real.log (fq1Lift (c₃ * prevRadius rHid i) (gbarHid i) (γHid i))) ≤
+        -((αHid i / c₃) *
+          Real.log ((1 + c₃ * prevRadius rHid i / (2 * gbarHid i)) ^ (-(1 / 2 : ℝ)))) := by
+      have hm := mul_le_mul_of_nonneg_left
+        (Real.log_le_log (Real.rpow_pos_of_pos (by positivity) _)
+          (fq1Lift_ge_inv_sqrt (mul_pos hc₃ hpr_pos) hg_i hden_i hb_i hquad_i))
+        (div_nonneg (hαHid i).le hc₃.le)
+      linarith
+    have hgam_i : -(γHid i * rHid i ^ 2 / prevRadius rHid i) ≤
+        rHid i ^ 2 / (4 * gbarHid i * prevRadius rHid i) := by
+      have hpos : 0 < (1 + 4 * γHid i * gbarHid i) / (4 * gbarHid i) :=
+        div_pos hden_i (by positivity)
+      have heq : (1 + 4 * γHid i * gbarHid i) / (4 * gbarHid i) =
+          1 / (4 * gbarHid i) + γHid i := by field_simp [hg_i.ne']
+      have h1 : -γHid i ≤ 1 / (4 * gbarHid i) := by linarith
+      have hmul := mul_le_mul_of_nonneg_right h1 (div_nonneg (sq_nonneg (rHid i)) hpr_pos.le)
+      linarith [show -(γHid i * rHid i ^ 2 / prevRadius rHid i) =
+          -γHid i * (rHid i ^ 2 / prevRadius rHid i) by ring,
+        show rHid i ^ 2 / (4 * gbarHid i * prevRadius rHid i) =
+          (1 / (4 * gbarHid i)) * (rHid i ^ 2 / prevRadius rHid i) by ring]
+    linarith
+  have hν_term := plRdtNuTerm_le mode (α₂ := αLast) hc₃ (hr (Fin.last d)) hgbarLast hν
+  rw [plRdtKernelMulti_def]; dsimp [C₁]; linarith
 
 /-- Monotonicity `plRdtObjectiveMultiAtC3 ≤ plRdtObjectiveMultiBallAtC3` for all positive `αHid`,
 `c₃`, and `R` (no boundedness assumption on the inner supremum). -/
@@ -1351,15 +1365,11 @@ theorem plRdtObjectiveMultiAtC3_le_plRdtObjectiveMultiBallAtC3 (mode : Injectivi
     (αHid i / (2 * c₃)) * (Real.log (max 1 (αHid i)) + (max 1 (αHid i))⁻¹ - 1)) +
     sphSaddleObj c₃ (gammaSphHat c₃)
   have hS_bdd : BddBelow S_full := by
-    refine ⟨min 0 L₀, ?_⟩
+    refine ⟨L₀, ?_⟩
     rintro val ⟨rHid, gbarHid, gbarLast, hr, hg, hgL, rfl⟩
-    let W : Set ℝ := {w : ℝ | ∃ (ν : ℝ) (γHid : Fin (d + 1) → ℝ),
-      IsValidPlDualMulti c₃ rHid gbarHid gbarLast ν γHid ∧
-      w = plRdtKernelMulti mode αHid αLast c₃ rHid gbarHid gbarLast ν γHid}
-    by_cases hW : BddAbove W
-    · exact (min_le_right 0 L₀).trans ((lower_bound_plRdtKernelMulti_zero_half mode hαHid hc₃ hr
-        hg hgL).trans (le_csSup hW ⟨0, _, isValidPlDualMulti_zero_half hc₃ hr hg hgL, rfl⟩))
-    · rw [Real.sSup_of_not_bddAbove hW]; exact min_le_left 0 L₀
+    exact (lower_bound_plRdtKernelMulti_zero_half mode hαHid hc₃ hr hg hgL).trans
+      (le_csSup (bddAbove_plRdtKernelMulti_set mode hαHid hc₃ hr hg hgL)
+        ⟨0, _, isValidPlDualMulti_zero_half hc₃ hr hg hgL, rfl⟩)
   have hne : {val : ℝ | ∃ (rHid gbarHid : Fin (d + 1) → ℝ) (gbarLast : ℝ),
       (∀ i, 0 < rHid i ∧ rHid i ≤ R i.castSucc) ∧ (∀ i, 0 < gbarHid i) ∧ 0 < gbarLast ∧
       val = sSup {w : ℝ | ∃ (ν : ℝ) (γHid : Fin (d + 1) → ℝ),
@@ -1401,15 +1411,13 @@ theorem isTypicallyInjectiveByMode_multi_of_plRdtObjectiveMultiBallAtC3_pos
       have := add_nonneg (Real.sqrt_nonneg (α i.succ.succ)) (Real.sqrt_nonneg (α i.succ.castSucc))
       nlinarith [hRsucc i]) j
   let φ := plRdtObjectiveMultiBallAtC3 mode αHid αLast c₃ R
-  have hS_bdd : BddBelow {val : ℝ | ∃ (rHid gbarHid : Fin (d + 1) → ℝ) (gbarLast : ℝ),
-      (∀ i, 0 < rHid i ∧ rHid i ≤ R i.castSucc) ∧ (∀ i, 0 < gbarHid i) ∧ 0 < gbarLast ∧
-      val = sSup {w : ℝ | ∃ (ν : ℝ) (γHid : Fin (d + 1) → ℝ),
-        IsValidPlDualMulti c₃ rHid gbarHid gbarLast ν γHid ∧
-        w = plRdtKernelMulti mode αHid αLast c₃ rHid gbarHid gbarLast ν γHid}} := by
-    by_contra hnb
-    have h0 : φ = 0 := by
-      dsimp [φ]; rw [plRdtObjectiveMultiBallAtC3_def]; exact Real.sInf_of_not_bddBelow hnb
-    linarith
+  let S : Set ℝ := {val : ℝ | ∃ (rHid gbarHid : Fin (d + 1) → ℝ) (gbarLast : ℝ),
+    (∀ i, 0 < rHid i ∧ rHid i ≤ R i.castSucc) ∧ (∀ i, 0 < gbarHid i) ∧ 0 < gbarLast ∧
+    val = sSup {w : ℝ | ∃ (ν : ℝ) (γHid : Fin (d + 1) → ℝ),
+      IsValidPlDualMulti c₃ rHid gbarHid gbarLast ν γHid ∧
+      w = plRdtKernelMulti mode αHid αLast c₃ rHid gbarHid gbarLast ν γHid}}
+  have hS_bdd : BddBelow S :=
+    bddBelow_of_zero_lt_sInf (show (0 : ℝ) < sInf S by rwa [← plRdtObjectiveMultiBallAtC3_def])
   refine isTypicallyInjectiveByMode_multi_of_liftedDualPotMulti_pos mode hα hR0' hRsucc hc₃ hpos
     hprop hPrev fun rHid hr ↦ ?_
   have hV_ev := eventually_ge_sub_liftedDualPotMulti mode hprop hαHid hαLast hc₃
@@ -1418,18 +1426,14 @@ theorem isTypicallyInjectiveByMode_multi_of_plRdtObjectiveMultiBallAtC3_pos
       let W : Set ℝ := {w : ℝ | ∃ (ν : ℝ) (γHid : Fin (d + 1) → ℝ),
         IsValidPlDualMulti c₃ rHid gbarHid gbarLast ν γHid ∧
         w = plRdtKernelMulti mode αHid αLast c₃ rHid gbarHid gbarLast ν γHid}
-      by_cases hW : BddAbove W
-      · have hinf_le : φ ≤ sSup W := by
-          dsimp [φ]; rw [plRdtObjectiveMultiBallAtC3_def]
-          exact csInf_le hS_bdd ⟨rHid, gbarHid, gbarLast, hr, hgbar, hgbarLast, rfl⟩
-        have hW_ne : W.Nonempty :=
-          ⟨_, 0, _, isValidPlDualMulti_zero_half hc₃ (fun i ↦ (hr i).1) hgbar hgbarLast, rfl⟩
-        obtain ⟨w, ⟨ν, γHid, hvalid, rfl⟩, hw⟩ :=
-          exists_lt_of_lt_csSup hW_ne (by linarith : 7 * φ / 8 < sSup W)
-        exact ⟨ν, γHid, hvalid, hw.le⟩
-      · rw [not_bddAbove_iff] at hW
-        obtain ⟨w, ⟨ν, γHid, hvalid, rfl⟩, hw⟩ := hW (7 * φ / 8)
-        exact ⟨ν, γHid, hvalid, hw.le⟩) (by positivity)
+      have hinf_le : φ ≤ sSup W := by
+        dsimp [φ]; rw [plRdtObjectiveMultiBallAtC3_def]
+        exact csInf_le hS_bdd ⟨rHid, gbarHid, gbarLast, hr, hgbar, hgbarLast, rfl⟩
+      have hW_ne : W.Nonempty :=
+        ⟨_, 0, _, isValidPlDualMulti_zero_half hc₃ (fun i ↦ (hr i).1) hgbar hgbarLast, rfl⟩
+      obtain ⟨w, ⟨ν, γHid, hvalid, rfl⟩, hw⟩ :=
+        exists_lt_of_lt_csSup hW_ne (by linarith : 7 * φ / 8 < sSup W)
+      exact ⟨ν, γHid, hvalid, hw.le⟩) (by positivity)
   exact hV_ev.mono fun n h ↦ by linarith
 
 /-- **Unconditional Multi-Layer Lifted Saddle-Point Injectivity Theorem (Fixed `c₃ > 0`):** if

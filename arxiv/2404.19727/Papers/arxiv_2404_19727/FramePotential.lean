@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jorge M. Ramirez, Elaine Wong, Caio Alves,
    Sarah Chehade, Ryan Bennink, "Expressiveness of Commutative Quantum Circuits: A Probabilistic
-   Approach", arXiv:2404.19727, https://arxiv.org/abs/2404.19727, DOI:
+   Approach", arXiv:2404.19727v2, https://arxiv.org/abs/2404.19727, DOI:
    https://doi.org/10.1109/TQE.2024.3488518. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -371,15 +371,22 @@ end CommCircuit
 
 /-- Counterexample witness for `def_VU` (`main.tex:293-295`): on `n = 2` qubits with `N = 2`
 commuting integer-eigenvalue Hamiltonians `H₁ = diag(0, 2, 5, 0)` and `H₂ = diag(0, 0, 0, 1)`
-in the uniform superposition state `|+⟩^{⊗ 2}`, the covariance `Var(K)` is positive definite and
-`lat(W) = ℤ²` has lattice volume `V_U = 1`, yet no `2 × 2` matrix whose rows are selected from
-`Δ = support(D)` has `|det(M)| = 1`. -/
+in the uniform superposition state `|+⟩^{⊗ 2}`, the Hamiltonians are linearly independent, every
+computational basis state has positive weight (`∀ x, 0 < C.basisWeight x`), `Var(K)` is positive
+definite, and `lat(W) = ℤ²` has lattice volume `V_U = 1`, yet no `2 × 2` matrix whose rows are
+selected from `Δ = support(D)` (or from all eigenvalue differences `{k_x - k_y}`) has
+`|det(M)| = 1`. -/
 theorem def_VU_row_selection_false :
     ∃ C : CommCircuit 2 2,
+      LinearIndependent ℂ C.hamiltonian ∧
+      (∀ x : QubitBasis 2, 0 < C.basisWeight x) ∧
       C.covMatrixK.PosDef ∧
       C.latticeVolume = 1 ∧
-      ∀ M : Matrix (Fin 2) (Fin 2) ℤ, (∀ i : Fin 2, M i ∈ C.supportDiff) →
-        M.det.natAbs ≠ C.latticeVolume := by
+      (∀ M : Matrix (Fin 2) (Fin 2) ℤ, (∀ i : Fin 2, M i ∈ C.supportDiff) →
+        M.det.natAbs ≠ C.latticeVolume) ∧
+      (∀ M : Matrix (Fin 2) (Fin 2) ℤ,
+        (∀ i : Fin 2, ∃ x y : QubitBasis 2, M i = C.eigval x - C.eigval y) →
+          M.det.natAbs ≠ C.latticeVolume) := by
   let eig : QubitBasis 2 → Fin 2 → ℤ := fun x j ↦
     match x 0, x 1, j with
     | false, false, 0 => 0
@@ -398,6 +405,27 @@ theorem def_VU_row_selection_false :
       norm_num
     nlinarith [norm_nonneg psi]
   let C : CommCircuit 2 2 := ⟨eig, psi, hnorm⟩
+  have hlin : LinearIndependent ℂ C.hamiltonian := by
+    rw [Fintype.linearIndependent_iff]
+    intro g hg
+    let x1 : QubitBasis 2 := fun i ↦ if i = 0 then false else true
+    let x3 : QubitBasis 2 := fun _ ↦ true
+    have h1 := congr_fun (congr_fun hg x1) x1
+    have h3 := congr_fun (congr_fun hg x3) x3
+    simp only [Fin.sum_univ_two, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul,
+      Matrix.zero_apply, C.hamiltonian_apply, ↓reduceIte] at h1 h3
+    have he10 : C.eigval x1 0 = 2 := rfl
+    have he11 : C.eigval x1 1 = 0 := rfl
+    have he30 : C.eigval x3 0 = 0 := rfl
+    have he31 : C.eigval x3 1 = 1 := rfl
+    rw [he10, he11] at h1
+    rw [he30, he31] at h3
+    simp only [Int.cast_ofNat, Int.cast_zero, Int.cast_one, mul_zero, add_zero, zero_add,
+      mul_one] at h1 h3
+    intro j
+    fin_cases j
+    · change g 0 = 0; linear_combination h1 / 2
+    · change g 1 = 0; exact h3
   have hw_pos : ∀ x : QubitBasis 2, 0 < C.basisWeight x := fun x ↦ by
     rw [C.basisWeight_eq]
     change 0 < ‖((1 / 2 : ℝ) : ℂ)‖ ^ 2
@@ -460,24 +488,28 @@ theorem def_VU_row_selection_false :
     fin_cases j
     · exact h0
     · exact h1
-  refine ⟨C, hposDef, hvol, fun M hM ↦ ?_⟩
-  rw [hvol]
-  have hsupp_sub : ∀ d ∈ C.supportDiff, ∃ x y : QubitBasis 2, d = eig x - eig y := by
-    intro d hd
-    rw [C.mem_supportDiff_iff, C.diffPMF_apply] at hd
-    by_contra hnot
-    push Not at hnot
-    apply hd
-    refine Finset.sum_eq_zero fun x _ ↦ Finset.sum_eq_zero fun y _ ↦ ?_
-    exact ite_eq_right_iff.mpr fun h ↦ absurd h (hnot x y)
-  obtain ⟨x0, y0, hrow0⟩ := hsupp_sub (M 0) (hM 0)
-  obtain ⟨x1, y1, hrow1⟩ := hsupp_sub (M 1) (hM 1)
-  have hdet : M.det = M 0 0 * M 1 1 - M 0 1 * M 1 0 := Matrix.det_fin_two M
   have hpair : ∀ (a b c d : QubitBasis 2),
       ((eig a 0 - eig b 0) * (eig c 1 - eig d 1) -
         (eig a 1 - eig b 1) * (eig c 0 - eig d 0)).natAbs ≠ 1 := by
     decide
-  rw [hdet, hrow0, hrow1]
-  exact hpair x0 y0 x1 y1
+  have hall_diff : ∀ M : Matrix (Fin 2) (Fin 2) ℤ,
+      (∀ i : Fin 2, ∃ x y : QubitBasis 2, M i = C.eigval x - C.eigval y) →
+        M.det.natAbs ≠ C.latticeVolume := by
+    intro M hM
+    rw [hvol]
+    obtain ⟨x0, y0, hrow0⟩ := hM 0
+    obtain ⟨x1, y1, hrow1⟩ := hM 1
+    rw [Matrix.det_fin_two, hrow0, hrow1]
+    exact hpair x0 y0 x1 y1
+  refine ⟨C, hlin, hw_pos, hposDef, hvol, ?_, hall_diff⟩
+  intro M hM
+  refine hall_diff M fun i ↦ ?_
+  have hd := hM i
+  rw [C.mem_supportDiff_iff, C.diffPMF_apply] at hd
+  by_contra hnot
+  push Not at hnot
+  apply hd
+  refine Finset.sum_eq_zero fun x _ ↦ Finset.sum_eq_zero fun y _ ↦ ?_
+  exact ite_eq_right_iff.mpr fun h ↦ absurd h (hnot x y)
 
 end Papers.arxiv_2404_19727

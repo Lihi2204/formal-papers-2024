@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: V. Arvind Rameshwar, Anshoo Tandon,
    Prajjwal Gupta, Aditya Vikram Singh, Novoneel Chakraborty, Abhay Sharma, "Mean Estimation
-   with User-Level Privacy for Spatio-Temporal IoT Datasets", arXiv:2401.15906 (v1),
+   with User-Level Privacy for Spatio-Temporal IoT Datasets", arXiv:2401.15906 (v7),
    https://arxiv.org/abs/2401.15906. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Probability.Independence.Basic
 # Private Mean Estimation Algorithms: Levy and Quantile
 
 This module formalizes Section III.D–E (`alg.tex`, lines 181–285) of
-*Mean Estimation with User-Level Privacy for Spatio-Temporal IoT Datasets* (`arXiv:2401.15906v1`):
+*Mean Estimation with User-Level Privacy for Spatio-Temporal IoT Datasets* (`arXiv:2401.15906v7`):
 
 1. **Levy (`alg.tex:181-262`)**: `intervalProj`, `levyQuery`,
    `levyFixedMechanism`, Definition III.1 (`IsConcentratedOn`, `IsConcentrated`), product-space

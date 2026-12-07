@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shlomi Vituri, Meir Feder, "Universal Batch
-   Learning Under The Misspecification Setting", arXiv:2405.07252 (v1),
+   Learning Under The Misspecification Setting", arXiv:2405.07252 (v2),
    https://arxiv.org/abs/2405.07252. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 # Combined Batch and Online Learning Under Misspecification
 
 Formalization of Section V-A-1 (`Min-Max Regret Derivation`, `main.tex:671-703`) of
-`arXiv:2405.07252v1`:
+`arXiv:2405.07252v2`:
 * Theorem 4 (`\label{thmCombinedSetting}`, `main.tex:689-702`): min-max combined batch-online
   regret $R^*_{N,L}(\Theta, \Phi)$ and universal mixture predictor $Q_\pi(y^L \mid y^N)$;
 * Exact $L = 1$ reduction (`main.tex:703`) to Theorem 1 (`minimaxBatchRegret`).

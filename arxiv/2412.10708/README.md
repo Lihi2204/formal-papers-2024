@@ -1,5 +1,7 @@
 # Bertrand Lightcone Framed Curves in Lorentz–Minkowski 3-Space
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Nozomi Nakatsuyama and Masatomo Takahashi, *Bertrand lightcone framed curves in the Lorentz-Minkowski 3-space* (`arXiv:2412.10708`).
 
 ## Formalization Notes

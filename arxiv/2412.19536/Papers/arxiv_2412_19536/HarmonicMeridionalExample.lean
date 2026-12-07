@@ -58,7 +58,7 @@ axioms.
   witness on the open quadrant $\{x_1, x_2 > 0\}$.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open Laplacian Matrix Polynomial Set
@@ -232,7 +232,7 @@ def harmBesselPot (beta x₀ rho : ℝ) : ℝ :=
 
 /-- Unfolding lemma for `harmBesselPot`. -/
 theorem harmBesselPot_def (beta x₀ rho : ℝ) :
-    harmBesselPot beta x₀ rho = Real.exp (beta * x₀) * Real.besselJ 0 (beta * rho) := rfl
+    harmBesselPot beta x₀ rho = Real.exp (beta * x₀) * Real.besselJ 0 (beta * rho) := by rfl
 
 /-- Identification of `harmBesselPot` with the $\alpha = 0$ separated mode
 `epdMode 0 beta 1 1 1 0` from `StokesBeltrami` for $\rho > 0$. -/
@@ -264,17 +264,17 @@ def harmBesselVelPair (beta : ℝ) : (Vec2 → ℝ) × (Vec2 → ℝ) :=
 theorem harmBesselVelPair_def (beta : ℝ) :
     harmBesselVelPair beta =
       (fun q ↦ beta * Real.exp (beta * q 0) * Real.besselJ 0 (beta * q 1),
-       fun q ↦ -beta * Real.exp (beta * q 0) * Real.besselJ 1 (beta * q 1)) := rfl
+       fun q ↦ -beta * Real.exp (beta * q 0) * Real.besselJ 1 (beta * q 1)) := by rfl
 
 @[simp, grind =]
 theorem harmBesselVelPair_fst_apply (beta : ℝ) (q : Vec2) :
     (harmBesselVelPair beta).1 q = beta * Real.exp (beta * q 0) * Real.besselJ 0 (beta * q 1) :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem harmBesselVelPair_snd_apply (beta : ℝ) (q : Vec2) :
     (harmBesselVelPair beta).2 q = -beta * Real.exp (beta * q 0) * Real.besselJ 1 (beta * q 1) :=
-  rfl
+  by rfl
 
 /-- Three-dimensional harmonic meridional velocity field
 $\vec V = \beta e^{\beta x_0}\bigl(J_0(\beta \rho), -\frac{x_1}{\rho} J_1(\beta \rho),
@@ -285,22 +285,22 @@ def harmBesselVel (beta : ℝ) (x : Vec3) : Vec3 :=
 /-- Unfolding lemma for `harmBesselVel`. -/
 theorem harmBesselVel_def (beta : ℝ) (x : Vec3) :
     harmBesselVel beta x =
-      meridionalField3 (harmBesselVelPair beta).1 (harmBesselVelPair beta).2 x := rfl
+      meridionalField3 (harmBesselVelPair beta).1 (harmBesselVelPair beta).2 x := by rfl
 
 @[simp, grind =]
 theorem harmBesselVel_apply_zero (beta : ℝ) (x : Vec3) :
     harmBesselVel beta x 0 =
-      beta * Real.exp (beta * x 0) * Real.besselJ 0 (beta * cylRho x) := rfl
+      beta * Real.exp (beta * x 0) * Real.besselJ 0 (beta * cylRho x) := by rfl
 
 @[simp, grind =]
 theorem harmBesselVel_apply_one (beta : ℝ) (x : Vec3) :
     harmBesselVel beta x 1 =
-      x 1 / cylRho x * (-beta * Real.exp (beta * x 0) * Real.besselJ 1 (beta * cylRho x)) := rfl
+      x 1 / cylRho x * (-beta * Real.exp (beta * x 0) * Real.besselJ 1 (beta * cylRho x)) := by rfl
 
 @[simp, grind =]
 theorem harmBesselVel_apply_two (beta : ℝ) (x : Vec3) :
     harmBesselVel beta x 2 =
-      x 2 / cylRho x * (-beta * Real.exp (beta * x 0) * Real.besselJ 1 (beta * cylRho x)) := rfl
+      x 2 / cylRho x * (-beta * Real.exp (beta * x 0) * Real.besselJ 1 (beta * cylRho x)) := by rfl
 
 /-- Level-hypersurface characterization (`Bryukhov-arXiv-15Sep26-3D.tex` lines 1587–1591):
 where $J_0(\beta \rho) \ne 0$, $g(x_0, \rho) = C$ iff $e^{\beta x_0} = C / J_0(\beta \rho)$. -/
@@ -817,6 +817,12 @@ $\mathbf{J}(\vec V)(x)$. -/
 def harmBesselEig0 (beta : ℝ) (x : Vec3) : ℝ :=
   -beta * Real.exp (beta * x 0) * (Real.besselJ 1 (beta * cylRho x) / cylRho x)
 
+/-- Unfolding lemma for `harmBesselEig0`. -/
+theorem harmBesselEig0_def (beta : ℝ) (x : Vec3) :
+    harmBesselEig0 beta x =
+      -beta * Real.exp (beta * x 0) * (Real.besselJ 1 (beta * cylRho x) / cylRho x) :=
+  by rfl
+
 /-- Exact discriminant radicand inside $\lambda_{1,2}$ (written with $\beta^2$ inside the
 radicand so the formula holds for all $\beta \in \mathbb{R}$). -/
 def harmBesselEigRad (beta : ℝ) (x : Vec3) : ℝ :=
@@ -827,6 +833,17 @@ def harmBesselEigRad (beta : ℝ) (x : Vec3) : ℝ :=
   beta ^ 2 * ((beta ^ 2 + 1 / (4 * ρ ^ 2)) * j₁ ^ 2 +
     beta * j₁ / (2 * ρ) * (j₀ - j₂) + beta ^ 2 / 4 * (j₀ - j₂) ^ 2)
 
+/-- Unfolding lemma for `harmBesselEigRad`. -/
+theorem harmBesselEigRad_def (beta : ℝ) (x : Vec3) :
+    harmBesselEigRad beta x =
+      let ρ := cylRho x
+      let j₀ := Real.besselJ 0 (beta * ρ)
+      let j₁ := Real.besselJ 1 (beta * ρ)
+      let j₂ := Real.besselJ 2 (beta * ρ)
+      beta ^ 2 * ((beta ^ 2 + 1 / (4 * ρ ^ 2)) * j₁ ^ 2 +
+        beta * j₁ / (2 * ρ) * (j₀ - j₂) + beta ^ 2 / 4 * (j₀ - j₂) ^ 2) :=
+  by rfl
+
 /-- True eigenvalue $\lambda_1$ (plus branch) of $\mathbf{J}(\vec V)(x)$:
 $\lambda_1 = +\beta e^{\beta x_0} \frac{J_1(\beta \rho)}{2\rho} + e^{\beta x_0} \sqrt{\dots}$
 (correcting the sign error on the leading term in `Bryukhov-arXiv-15Sep26-3D.tex` line 1643). -/
@@ -834,11 +851,25 @@ def harmBesselEig1 (beta : ℝ) (x : Vec3) : ℝ :=
   beta * Real.exp (beta * x 0) * (Real.besselJ 1 (beta * cylRho x) / (2 * cylRho x)) +
     Real.exp (beta * x 0) * Real.sqrt (harmBesselEigRad beta x)
 
+/-- Unfolding lemma for `harmBesselEig1`. -/
+theorem harmBesselEig1_def (beta : ℝ) (x : Vec3) :
+    harmBesselEig1 beta x =
+      beta * Real.exp (beta * x 0) * (Real.besselJ 1 (beta * cylRho x) / (2 * cylRho x)) +
+        Real.exp (beta * x 0) * Real.sqrt (harmBesselEigRad beta x) :=
+  by rfl
+
 /-- True eigenvalue $\lambda_2$ (minus branch) of $\mathbf{J}(\vec V)(x)$:
 $\lambda_2 = +\beta e^{\beta x_0} \frac{J_1(\beta \rho)}{2\rho} - e^{\beta x_0} \sqrt{\dots}$. -/
 def harmBesselEig2 (beta : ℝ) (x : Vec3) : ℝ :=
   beta * Real.exp (beta * x 0) * (Real.besselJ 1 (beta * cylRho x) / (2 * cylRho x)) -
     Real.exp (beta * x 0) * Real.sqrt (harmBesselEigRad beta x)
+
+/-- Unfolding lemma for `harmBesselEig2`. -/
+theorem harmBesselEig2_def (beta : ℝ) (x : Vec3) :
+    harmBesselEig2 beta x =
+      beta * Real.exp (beta * x 0) * (Real.besselJ 1 (beta * cylRho x) / (2 * cylRho x)) -
+        Real.exp (beta * x 0) * Real.sqrt (harmBesselEigRad beta x) :=
+  by rfl
 
 /-- Exact identification of $\mathbf{J}(\mathrm{harmBesselVel}\;\beta)(x)$ with
 `meridionalJacobianMatrix 0` off the $x_0$-axis. -/
@@ -973,6 +1004,10 @@ theorem harmBesselVel_jacobian_det_eq_zero_iff (beta : ℝ) {x : Vec3} (hx : 0 <
 \frac{\cos(\beta \rho)}{\rho}$ printed in `Bryukhov-arXiv-15Sep26-3D.tex` line 1598. -/
 def harmBesselPrintedPot (beta : ℝ) (q : Vec2) : ℝ :=
   Real.exp (beta * q 0) * (Real.cos (beta * q 1) / q 1)
+
+/-- Unfolding lemma for `harmBesselPrintedPot`. -/
+theorem harmBesselPrintedPot_def (beta : ℝ) (q : Vec2) :
+    harmBesselPrintedPot beta q = Real.exp (beta * q 0) * (Real.cos (beta * q 1) / q 1) := by rfl
 
 private lemma besselJ_zero_ge_one_sub_sq_div_four {x : ℝ} (hx : |x| ≤ 2) :
     1 - x ^ 2 / 4 ≤ Real.besselJ 0 x := by

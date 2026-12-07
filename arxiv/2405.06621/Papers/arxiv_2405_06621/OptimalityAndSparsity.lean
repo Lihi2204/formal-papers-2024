@@ -55,7 +55,7 @@ Theorem 5 (sparsity optimality of Construction I) is formalized in
 ## Source correspondence
 
 * `extended_v1.tex` (`arXiv:2405.06621v1`):
-  * Theorem `\label{thm:binary_to_ternary_optimality}` (lines 413–423):
+  * Theorem 4 (lines 413–423):
     `three_le_card_of_isTwoBurstRecoverable`,
     `not_exists_twoBurst_zmodTwo_of_two_mul_lt`,
     `constructionOne_min_field_size_of_le_three_mul`,
@@ -68,7 +68,7 @@ Theorem 5 (sparsity optimality of Construction I) is formalized in
 
 ## Formalization Notes
 
-* In Section IV Theorem 4 (`\label{thm:binary_to_ternary_optimality}`, line 415), the statement
+* In Section IV Theorem 4 (line 415), the statement
   requires $1 < b$ (as stated in the proof on line 418: "for any $b > 1$"); at $b = 1, n = 3$, the
   binary $[3, 1, 3]$ repetition code is a $(1, 1)$-code over $\mathbb{F}_2$
   (`zmodTwoRepetitionThree_counterexample_thmFour`).
@@ -78,7 +78,7 @@ Theorem 5 (sparsity optimality of Construction I) is formalized in
   when $b_1 \cdot 2^{\lceil \log_2 l_{(n, b_1)} \rceil - 1} + b_2 \le n$).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2405_06621
 
@@ -124,11 +124,14 @@ theorem left_systematic_top_bot_ne_zero {F : Type*} [Field F] {b n : ℕ}
   constructor
   · intro h0
     let E : Set (Fin n) := insert j {i : Fin n | 1 ≤ i.1 ∧ i.1 < b + 1}
-    have hpat : IsTwoBurstPattern n b 1 E := ⟨1, j.1, fun x hx ↦ by
+    have hpat : IsTwoBurstPattern n b 1 E := by
+      rw [isTwoBurstPattern_def]
+      refine ⟨1, j.1, fun x hx ↦ ?_⟩
+      simp only [Set.mem_union, mem_burstSet_iff]
       rcases Set.mem_insert_iff.mp hx with rfl | hx'
       · exact Or.inr ⟨le_rfl, Nat.lt_succ_self _⟩
       · simp only [Set.mem_ofPred_eq] at hx'
-        exact Or.inl ⟨hx'.1, by omega⟩⟩
+        exact Or.inl ⟨hx'.1, by omega⟩
     have hli : LinearIndepOn F H.col E := hrec.linearIndepOn_col hpat
     rw [linearIndepOn_iff'] at hli
     let t : Finset (Fin n) :=
@@ -208,11 +211,14 @@ theorem left_systematic_top_bot_ne_zero {F : Type*} [Field F] {b n : ℕ}
     simp [g] at hgj
   · intro hb0
     let E : Set (Fin n) := insert j {i : Fin n | i.1 < b}
-    have hpat : IsTwoBurstPattern n b 1 E := ⟨0, j.1, fun x hx ↦ by
+    have hpat : IsTwoBurstPattern n b 1 E := by
+      rw [isTwoBurstPattern_def]
+      refine ⟨0, j.1, fun x hx ↦ ?_⟩
+      simp only [Set.mem_union, mem_burstSet_iff]
       rcases Set.mem_insert_iff.mp hx with rfl | hx'
       · exact Or.inr ⟨le_rfl, Nat.lt_succ_self _⟩
       · simp only [Set.mem_ofPred_eq] at hx'
-        exact Or.inl ⟨Nat.zero_le _, by simpa using hx'⟩⟩
+        exact Or.inl ⟨Nat.zero_le _, by simpa using hx'⟩
     have hli : LinearIndepOn F H.col E := hrec.linearIndepOn_col hpat
     rw [linearIndepOn_iff'] at hli
     let t : Finset (Fin n) :=
@@ -285,7 +291,7 @@ theorem left_systematic_top_bot_ne_zero {F : Type*} [Field F] {b n : ℕ}
     have hgj : g j = 0 := hli t g hts hsum j (Finset.mem_insert_self _ _)
     simp [g] at hgj
 
-/-- **Theorem 4 (`\label{thm:binary_to_ternary_optimality}`, lines 413–423)**:
+/-- **Theorem 4 (lines 413–423)**:
 for `1 < b` and `2 * b < n`, every `[n, n - (b + 1)]` `(b, 1)`-code over a finite field `F`
 satisfies `3 ≤ Fintype.card F` (no binary code exists). -/
 theorem three_le_card_of_isTwoBurstRecoverable {F : Type*} [Field F] [Fintype F] {b n : ℕ}
@@ -322,8 +328,11 @@ theorem three_le_card_of_isTwoBurstRecoverable {F : Type*} [Field F] [Fintype F]
       ((TauCeti.LinearCode.isParityCheckMatrix_def _ _).mp hH₀_pcm)
   have hrec₁ : IsTwoBurstRecoverable b 1 H₁.checkedBy := hH₁_eq ▸ hrec
   have hli_first : LinearIndepOn F H₁.col {i : Fin n | i.1 < b + 1} := by
-    refine hrec₁.linearIndepOn_col ⟨0, b, fun i hi ↦ ?_⟩
+    refine hrec₁.linearIndepOn_col ?_
+    rw [isTwoBurstPattern_def]
+    refine ⟨0, b, fun i hi ↦ ?_⟩
     simp only [Set.mem_ofPred_eq] at hi
+    simp only [Set.mem_union, mem_burstSet_iff]
     by_cases hi1 : i.1 < b
     · exact Or.inl ⟨Nat.zero_le _, by simpa using hi1⟩
     · exact Or.inr ⟨by omega, hi⟩
@@ -345,11 +354,14 @@ theorem three_le_card_of_isTwoBurstRecoverable {F : Type*} [Field F] [Fintype F]
   have h1_lt : 1 < n := by omega
   let c₁ : Fin n := ⟨1, h1_lt⟩
   let E : Set (Fin n) := insert c₁ {j : Fin n | b + 1 ≤ j.1 ∧ j.1 < 2 * b + 1}
-  have hpat : IsTwoBurstPattern n b 1 E := ⟨b + 1, 1, fun i hi ↦ by
+  have hpat : IsTwoBurstPattern n b 1 E := by
+    rw [isTwoBurstPattern_def]
+    refine ⟨b + 1, 1, fun i hi ↦ ?_⟩
+    simp only [Set.mem_union, mem_burstSet_iff]
     rcases Set.mem_insert_iff.mp hi with rfl | hi'
     · exact Or.inr ⟨le_rfl, Nat.lt_succ_self 1⟩
     · simp only [Set.mem_ofPred_eq] at hi'
-      exact Or.inl ⟨hi'.1, by omega⟩⟩
+      exact Or.inl ⟨hi'.1, by omega⟩
   have hliE : LinearIndepOn F H.col E := hrecH.linearIndepOn_col hpat
   let B : Finset (Fin n) :=
     Finset.image (fun m : Fin b ↦ (⟨b + 1 + m.1, by have := m.2; omega⟩ : Fin n)) Finset.univ
@@ -469,9 +481,8 @@ theorem three_le_card_of_isTwoBurstRecoverable {F : Type*} [Field F] [Fintype F]
   simp only [g', hj₀_ne_c1, ↓reduceIte, hj₀_B] at hj₀_zero
   exact hj₀_ne hj₀_zero
 
-/-- **Theorem 4 key non-existence over `F₂` (`\label{thm:binary_to_ternary_optimality}`,
-lines 418–423)**: for `1 < b` and `2 * b < n`, there exists no `[n, n - (b + 1)]` `(b, 1)`-code
-over `ZMod 2`. -/
+/-- **Theorem 4 key non-existence over `F₂` (lines 418–423)**: for `1 < b` and `2 * b < n`, there
+exists no `[n, n - (b + 1)]` `(b, 1)`-code over `ZMod 2`. -/
 theorem not_exists_twoBurst_zmodTwo_of_two_mul_lt {b n : ℕ} (hb : 1 < b) (hn : 2 * b < n) :
     ¬ ∃ C : TauCeti.LinearCode (ZMod 2) (Fin n),
         Module.finrank (ZMod 2) C = n - (b + 1) ∧ IsTwoBurstRecoverable b 1 C := by
@@ -480,10 +491,9 @@ theorem not_exists_twoBurst_zmodTwo_of_two_mul_lt {b n : ℕ} (hb : 1 < b) (hn :
   rw [ZMod.card 2] at h
   omega
 
-/-- **Theorem 4 full optimality statement (`\label{thm:binary_to_ternary_optimality}`,
-lines 413–423)**: for `1 < b` and `b + 1 < n ≤ 3 * b`, Construction I achieves the minimum
-possible finite-field cardinality among all `[n, n - (b + 1)]` `(b, 1)`-codes (`2` when `n ≤ 2 * b`,
-`3` when `2 * b < n ≤ 3 * b`). -/
+/-- **Theorem 4 full optimality statement (lines 413–423)**: for `1 < b` and `b + 1 < n ≤ 3 * b`,
+Construction I achieves the minimum possible finite-field cardinality among all `[n, n - (b + 1)]`
+`(b, 1)`-codes (`2` when `n ≤ 2 * b`, `3` when `2 * b < n ≤ 3 * b`). -/
 theorem constructionOne_min_field_size_of_le_three_mul {b n : ℕ} (hb : 1 < b) (hbn : b + 1 < n)
     (hn : n ≤ 3 * b) :
     let qMin : ℕ := if n ≤ 2 * b then 2 else 3
@@ -528,7 +538,7 @@ def zmodTwoRepetitionThree : TauCeti.LinearCode (ZMod 2) (Fin 3) :=
 
 /-- Explicit unfolding equation for `zmodTwoRepetitionThree`. -/
 theorem zmodTwoRepetitionThree_def :
-    zmodTwoRepetitionThree = TauCeti.repetitionCode (ZMod 2) (Fin 3) := rfl
+    zmodTwoRepetitionThree = TauCeti.repetitionCode (ZMod 2) (Fin 3) := by rfl
 
 /-- Counterexample witnessing why `1 < b` is essential in Theorem 4: at `b = 1` and `n = 3`,
 `(b + 1) < n ≤ 3 * b` holds, yet `zmodTwoRepetitionThree` is a binary `[3, 1]` `(1, 1)`-code over
@@ -540,7 +550,10 @@ theorem zmodTwoRepetitionThree_counterexample_thmFour :
       IsTwoBurstRecoverable 1 1 zmodTwoRepetitionThree := by
   refine ⟨by decide, by rw [ZMod.card 2]; decide, ?_, ?_⟩
   · rw [zmodTwoRepetitionThree_def, TauCeti.finrank_repetitionCode]
-  · intro E ⟨i₁, i₂, hsub⟩
+  · rw [isTwoBurstRecoverable_def]
+    intro E hE
+    rw [isTwoBurstPattern_def] at hE
+    rcases hE with ⟨i₁, i₂, hsub⟩
     rw [isSubsetRecoverableFromCompl_iff_ker]
     intro c hc hcCompl
     have hc_rep : ∀ i j : Fin 3, c i = c j := fun i j ↦ by
@@ -574,11 +587,11 @@ end TheoremFour
 section BinaryConstruction
 
 /-- Ceiling base-2 logarithm `⌈log₂ m⌉`, modeled via `Nat.clog 2 m`. -/
-def ceilLog2 (m : ℕ) : ℕ :=
+@[expose] def ceilLog2 (m : ℕ) : ℕ :=
   Nat.clog 2 m
 
 /-- Explicit unfolding equation for `ceilLog2`. -/
-theorem ceilLog2_def (m : ℕ) : ceilLog2 m = Nat.clog 2 m := rfl
+theorem ceilLog2_def (m : ℕ) : ceilLog2 m = Nat.clog 2 m := by rfl
 
 @[simp]
 theorem ceilLog2_one : ceilLog2 1 = 0 := by decide
@@ -607,11 +620,11 @@ def binaryTuple (s j : ℕ) : Fin s → ZMod 2 :=
 
 /-- Explicit unfolding equation for `binaryTuple`. -/
 theorem binaryTuple_def (s j : ℕ) :
-    binaryTuple s j = fun t : Fin s ↦ if j.testBit t.1 then 1 else 0 := rfl
+    binaryTuple s j = fun t : Fin s ↦ if j.testBit t.1 then 1 else 0 := by rfl
 
 @[simp, grind =]
 theorem binaryTuple_apply (s j : ℕ) (t : Fin s) :
-    binaryTuple s j t = if j.testBit t.1 then 1 else 0 := rfl
+    binaryTuple s j t = if j.testBit t.1 then 1 else 0 := by rfl
 
 @[simp]
 theorem binaryTuple_zero (s : ℕ) : binaryTuple s 0 = 0 := by
@@ -668,7 +681,7 @@ theorem binaryConstructionParityCheck_def (b₁ b₂ n : ℕ) :
               change r.1 < b₁ + b₂ * s at hr2
               rw [hs_eq, Nat.mul_zero, add_zero] at hr2
               omega)⟩
-          else 0 := rfl
+          else 0 := by rfl
 
 @[simp, grind =]
 theorem binaryConstructionParityCheck_apply_lt (b₁ b₂ n : ℕ)
@@ -700,7 +713,7 @@ def binaryConstructionCode (b₁ b₂ n : ℕ) : TauCeti.LinearCode (ZMod 2) (Fi
 
 /-- Explicit unfolding equation for `binaryConstructionCode`. -/
 theorem binaryConstructionCode_def (b₁ b₂ n : ℕ) :
-    binaryConstructionCode b₁ b₂ n = (binaryConstructionParityCheck b₁ b₂ n).checkedBy := rfl
+    binaryConstructionCode b₁ b₂ n = (binaryConstructionParityCheck b₁ b₂ n).checkedBy := by rfl
 
 /-- Verification of the concrete binary `[8, 3]` example
 (`b₁ = 3, b₂ = 1, n = 8`, lines 427–436). -/
@@ -720,7 +733,8 @@ theorem binaryConstructionParityCheck_example :
         if (r.1 - 3) / 2 = (c.1 % 3) % 1 then
           if (c.1 / 3).testBit ((r.1 - 3) % 2) then 1 else 0
         else 0 := fun r hr c ↦ by
-    rw [binaryConstructionParityCheck_apply_ge 3 1 8 hr c]; rfl
+    rw [binaryConstructionParityCheck_apply_ge 3 1 8 hr c]
+    simp [binaryTuple_apply]
   by_cases hlt3 : rv < 3
   · rw [binaryConstructionParityCheck_apply_lt 3 1 8 hlt3]
     change (if rv = cv % 3 then (1 : ZMod 2) else 0) =
@@ -1070,7 +1084,10 @@ theorem linearIndepOn_col_binaryConstructionParityCheck_union {b₁ b₂ n : ℕ
 theorem isTwoBurstRecoverable_binaryConstructionCode {b₁ b₂ n : ℕ}
     (hb₂ : 1 ≤ b₂) (hb₂₁ : b₂ ≤ b₁) (hdvd : b₂ ∣ b₁) :
     IsTwoBurstRecoverable b₁ b₂ (binaryConstructionCode b₁ b₂ n) := by
-  rintro E ⟨i₁, i₂, hsub⟩
+  rw [isTwoBurstRecoverable_def]
+  rintro E hE
+  rw [isTwoBurstPattern_def] at hE
+  rcases hE with ⟨i₁, i₂, hsub⟩
   rw [binaryConstructionCode_def, isSubsetRecoverableFromCompl_checkedBy_iff_linearIndepOn_col]
   exact (linearIndepOn_col_binaryConstructionParityCheck_union hb₂ hb₂₁ hdvd
     (injOn_mod_burstSet (n := n) (i₀ := i₁) (b := b₁))
@@ -1227,8 +1244,9 @@ theorem finrank_binaryConstructionCode_one {b n : ℕ} (hb : 1 ≤ b) (hbn : b +
     have hlt := lt_ceilDiv_of_lt (show b < n by omega) hb
     rw [Nat.div_self hb] at hlt
     exact hlt
-  have hpow_lt : 2 ^ (ceilLog2 (ceilDiv n b) - 1) < (n + b - 1) / b :=
-    two_pow_ceilLog2_sub_one_lt hl_gt
+  have hpow_lt : 2 ^ (ceilLog2 (ceilDiv n b) - 1) < (n + b - 1) / b := by
+    rw [← ceilDiv_def]
+    exact two_pow_ceilLog2_sub_one_lt hl_gt
   have hmul_le : (2 ^ (ceilLog2 (ceilDiv n b) - 1) + 1) * b ≤ n + b - 1 :=
     (Nat.le_div_iff_mul_le hb).mp (by omega)
   have hfull : b * 2 ^ (ceilLog2 (ceilDiv n b) - 1) + 1 ≤ n := by
@@ -1275,7 +1293,9 @@ theorem binaryConstructionCode_rank_drop_example :
           if (r.1 - 4) / 2 = (c.1 % 4) % 2 then
             if (c.1 / 4).testBit ((r.1 - 4) % 2) then 1 else 0
           else 0 := fun r hr c ↦ by
-      rw [binaryConstructionParityCheck_apply_ge 4 2 9 hr c]; rfl
+      rw [binaryConstructionParityCheck_apply_ge 4 2 9 hr c]
+      have h2 : ceilLog2 (ceilDiv 9 4) = 2 := by decide
+      simp [binaryTuple_apply, h2]
     have hv1_mem : v₁ ∈ binaryConstructionCode 4 2 9 := by
       rw [binaryConstructionCode_def, Matrix.mem_checkedBy_iff]
       ext ⟨rv, hrv⟩

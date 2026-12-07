@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2405.16660v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Simon Segert's preprint *"A proof that HT is more likely to outnumber HH than vice versa in a sequence of n coin flips"* (`arXiv:2405.16660v1`).
 
 ## Source & Attribution

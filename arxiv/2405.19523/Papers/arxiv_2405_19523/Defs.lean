@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julia Jansson, Ottmar Cronie, "Comparison
    of Point Process Learning and its special case Takacs-Fiksel estimation", arXiv:2405.19523
-   (v1), https://arxiv.org/abs/2405.19523. Original paper copyright (c) 2024 the author(s),
+   (v3), https://arxiv.org/abs/2405.19523. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Set
 # Core Definitions and Structural APIs for Point Process Learning
 
 Core definitions, structures, and `@[simp]` / `_def` / `_iff` APIs for Section 2 of Jansson and
-Cronie (`arXiv:2405.19523v1`), built directly on `ProbabilityTheory.PointConfig S`.
+Cronie (`arXiv:2405.19523v3`), built directly on `ProbabilityTheory.PointConfig S`.
 
 ## Main declarations
 
@@ -54,7 +54,7 @@ Cronie (`arXiv:2405.19523v1`), built directly on `ProbabilityTheory.PointConfig 
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2405.19523v1`), Section 2
+- `main.tex` (`arXiv:2405.19523v3`), Section 2
   (`\label{sec:Background}`, `\label{e:GNZ}`, `\label{e:GibbsPI}`, Definition 1
   `\label{def:thinning}`, `\label{e:ThinnedPap}`, Definition 2 `\label{def:PPCV}`, Definition 3
   `\label{e:PredError}`, `\label{e:Innovation}`, `\label{e:SGtest}`, `\label{eq:xi_Vlambda}`,

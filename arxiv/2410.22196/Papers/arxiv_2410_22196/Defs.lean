@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Alex Kalbach, Ted Chinburg,
-"LLL Algorithm for Lattice Basis Reduction", arXiv:2410.22196 (v1),
-https://arxiv.org/abs/2410.22196v1. Original paper copyright (c) 2024 the author(s),
+"LLL Algorithm for Lattice Basis Reduction", arXiv:2410.22196 (v2),
+https://arxiv.org/abs/2410.22196v2. Original paper copyright (c) 2024 the author(s),
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4;
@@ -16,7 +16,7 @@ public import PaperLib.NumberTheory.GeometryOfNumbers.LLLApprox
 Foundational lattice definitions, shortest-vector existence, tie-toward-zero nearest-integer
 rounding, pairwise projection reduction, and `δ`-LLL reduced basis definitions with concrete
 worked examples from Sections 1 and 2 of Alex Kalbach and Ted Chinburg, *LLL Algorithm for Lattice
-Basis Reduction* (`arXiv:2410.22196v1`), built on `ZLattice.gsoVec`, `ZLattice.gsoMu`,
+Basis Reduction* (`arXiv:2410.22196v2`), built on `ZLattice.gsoVec`, `ZLattice.gsoMu`,
 `ZLattice.IsSizeReduced`, `ZLattice.IsLovaszReduced`, and `Matrix.colVec`.
 
 ## Main declarations
@@ -39,7 +39,7 @@ Basis Reduction* (`arXiv:2410.22196v1`), built on `ZLattice.gsoVec`, `ZLattice.g
 
 ## Source correspondence
 
-Corresponds to Sections 1–3 of `main.tex` (`arXiv:2410.22196v1`):
+Corresponds to Sections 1–3 of `main.tex` (`arXiv:2410.22196v2`):
 - Section 1 (`main.tex:91-119, 669`): `latticeOf`, `rank_le_dim_of_linearIndependent`,
   `stdPlanarBasis`, `mem_latticeOf_stdPlanarBasis_iff`, `shortestVector`,
   `shortestVector_norm_stdPlanarBasis`, `fourDimExampleBasis`,

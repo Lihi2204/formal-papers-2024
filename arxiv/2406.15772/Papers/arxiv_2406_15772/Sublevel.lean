@@ -18,7 +18,7 @@ public import TauCeti.AlgebraicTopology.Singular.BettiNumber
 # Boundary Sublevel Filtration and Homological Conjecture
 
 This module formalizes Section 7 of Badra and Singh, *Center and radius of a subset of metric
-space* (`arXiv:2406.15772v1`), proved under standard Lean axioms: the absorption and closedness
+space* (`arXiv:2406.15772v2`), proved under standard Lean axioms: the absorption and closedness
 properties of the boundary-distance sublevel filtration `boundarySublevel A α`, disjointness from
 `subsetCenter A` and from `δ`-neighborhoods of subsets `K ⊆ subsetCenter A` at threshold
 `subsetRadius A - ENNReal.ofReal δ`, and the open homological conjecture relating `(n - 1)`-st
@@ -45,7 +45,7 @@ singular Betti numbers of `boundarySublevel A α` and `A` to the `0`-th Betti nu
 
 ## Source correspondence
 
-- `arXiv:2406.15772v1`, Section 7 (sublevel filtration at line 1032, cavity disjointness around
+- `arXiv:2406.15772v2`, Section 7 (sublevel filtration at line 1032, cavity disjointness around
   `K ⊆ subsetCenter A` at line 1037, and homological conjecture at line 1041).
 
 ## Formalization Notes

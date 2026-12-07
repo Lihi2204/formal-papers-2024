@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Albert C. Soewongsono, Michael J. Landis,
    "A Diffusion-Based Approach for Simulating Forward-in-Time State-Dependent Speciation and
-   Extinction Dynamics", arXiv:2402.00246 (v1), https://arxiv.org/abs/2402.00246. Original paper
+   Extinction Dynamics", arXiv:2402.00246 (v2), https://arxiv.org/abs/2402.00246. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Papers.arxiv_2402_00246.GeoSSESimulation
 
 Analytical solution, spectral decomposition, asymptotic convergence, finite mixing times, and
 numerical benchmark comparisons for the reduced state-frequency ordinary differential equation of
-the two-region GeoSSE model (`arXiv:2402.00246v1`, Sections 2.7–2.8, Section 3.3, and
+the two-region GeoSSE model (`arXiv:2402.00246v2`, Sections 2.7–2.8, Section 3.3, and
 Appendix 8.4), proved under standard Lean axioms.
 
 ## Main declarations
@@ -68,7 +68,7 @@ Appendix 8.4), proved under standard Lean axioms.
 ## Formalization Notes
 
 In Section 2.7 Lemma 5 and Appendix 8.4 (`\label{eq::stationary_proof}`,
-lines 1517–1533) of `arXiv:2402.00246v1`, the equilibrium formula $\hat{\Pi}_{\{A\}} =
+lines 1517–1533) of `arXiv:2402.00246v2`, the equilibrium formula $\hat{\Pi}_{\{A\}} =
 \mathrm{num}_A / \mathrm{denom}_A$ requires $\mathrm{denom}_A \neq 0$, and the limit
 $e^{\lambda_2 t} \to 0$ as $t \to \infty$ requires $\lambda_2 < 0$, which under positive rates is
 equivalent to $\mathrm{denom}_A > 0$. Positive symmetric rate parameters can satisfy

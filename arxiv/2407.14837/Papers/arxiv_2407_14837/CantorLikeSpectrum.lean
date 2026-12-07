@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yanzhe Li, Jun Li, Shuang Liang, Manli Lou,
-   "Assouad type dimensions of homogeneous Moran sets and Cantor-like sets", arXiv:2407.14837 (v1),
-   https://arxiv.org/abs/2407.14837v1. Original paper copyright (c) 2024 the author(s), licensed
+   "Assouad type dimensions of homogeneous Moran sets and Cantor-like sets", arXiv:2407.14837 (v2),
+   https://arxiv.org/abs/2407.14837v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ import Mathlib.Order.Filter.ENNReal
 # Assouad Spectrum and Lower Spectrum of Cantor-Like Sets
 
 This module formalizes Section 5 (together with Theorems 3, 4, and Remark 5 of Section 3) of
-*Assouad type dimensions of homogeneous Moran sets and Cantor-like sets* (`arXiv:2407.14837v1`),
+*Assouad type dimensions of homogeneous Moran sets and Cantor-like sets* (`arXiv:2407.14837v2`),
 under standard Lean axioms.
 
 Building on the scale-function framework (`PaperLib.Topology.MetricSpace.AssouadSpectrum`) and
@@ -82,7 +82,7 @@ the Cantor-like probability measure and scale function (`CantorLikeMeasure`), we
 
 ## Source correspondence
 
-- `main.tex` (Sections 3 & 5, `arXiv:2407.14837v1`):
+- `main.tex` (Sections 3 & 5, `arXiv:2407.14837v2`):
   Theorem `\label{thm3}` (`main.tex:343-350`), Theorem `\label{thm4}` (`main.tex:353-360`),
   Remark 5 (`main.tex:362-364`), Proposition `\label{pro1}` (`main.tex:545-552`),
   Proposition `\label{pro2}` (`main.tex:553-558`), and the proofs of Theorems `\ref{thm3}` and

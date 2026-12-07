@@ -1,5 +1,7 @@
 # Formalization of *Fast and memory-efficient optimization for large-scale data-driven predictive control* (`arXiv:2402.13090v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record one algebraic sign discrepancy found in the compiled LaTeX source of

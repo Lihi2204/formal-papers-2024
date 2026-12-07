@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Petar Veličković, Christos
    Perivolaropoulos, Federico Barbero, Razvan Pascanu, "Softmax is not Enough (for Sharp Size
-   Generalisation)", arXiv:2410.01104 (v1), https://arxiv.org/abs/2410.01104v1. Original paper
+   Generalisation)", arXiv:2410.01104 (v3), https://arxiv.org/abs/2410.01104v3. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 # BERT Depth Collapse and Near-Uniform Contraction
 
 Formalization of Appendix C (Remark C.1) of Veličković, Perivolaropoulos, Barbero, and Pascanu
-("Softmax is not Enough (for Sharp Size Generalisation)", `arXiv:2410.01104v1`) in Lean with
+("Softmax is not Enough (for Sharp Size Generalisation)", `arXiv:2410.01104v3`) in Lean with
 standard Lean axioms:
 
 1. **BERT-style layer and stack definitions**: `BertLayer`, `BertStack`,
@@ -59,7 +59,7 @@ standard Lean axioms:
 
 ## Formalization Notes
 
-- In `arXiv:2410.01104v1`, Appendix C, the remark states that if all
+- In `arXiv:2410.01104v3`, Appendix C, the remark states that if all
   attention weights in a BERT-style layer without residual connections satisfy
   $\alpha_{ij}^{(n)} < \epsilon$ (where $\epsilon > 0$ is machine epsilon), then every output
   embedding equals the value average $\frac{1}{n} \sum_{j=1}^n \mathbf{V}\mathbf{h}_j^{(n)}$

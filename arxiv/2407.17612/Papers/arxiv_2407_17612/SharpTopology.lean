@@ -113,7 +113,7 @@ counterexamples in this module:
    \mathrm{int}(A)$ (`exists_mem_annihilator_psiOp_ne_interior`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_17612
 
@@ -133,7 +133,7 @@ def sharpFunction {X : Type*} [TopologicalSpace X] (I : Order.Ideal (Set X)) (A 
 lemma sharpFunction_def {X : Type*} [TopologicalSpace X] (I : Order.Ideal (Set X))
     (A : Set X) :
     sharpFunction I A =
-      {x : X | ∀ U : Set X, IsOpen U → x ∈ U → ∃ K ∈ I, K ≠ ∅ ∧ K ∩ (U ∩ A)ᶜ = ∅} :=
+      {x : X | ∀ U : Set X, IsOpen U → x ∈ U → ∃ K ∈ I, K ≠ ∅ ∧ K ∩ (U ∩ A)ᶜ = ∅} := by
   rfl
 
 /-- Membership characterization for `sharpFunction`. -/
@@ -141,8 +141,8 @@ lemma sharpFunction_def {X : Type*} [TopologicalSpace X] (I : Order.Ideal (Set X
 lemma mem_sharpFunction_iff {X : Type*} [TopologicalSpace X] {I : Order.Ideal (Set X)}
     {A : Set X} {x : X} :
     x ∈ sharpFunction I A ↔
-      ∀ U : Set X, IsOpen U → x ∈ U → ∃ K ∈ I, K ≠ ∅ ∧ K ∩ (U ∩ A)ᶜ = ∅ :=
-  Iff.rfl
+      ∀ U : Set X, IsOpen U → x ∈ U → ∃ K ∈ I, K ≠ ∅ ∧ K ∩ (U ∩ A)ᶜ = ∅ := by
+  rfl
 
 /-- The sharp operator with respect to an ideal $\mathcal{I}$ coincides with the local function
 with respect to the annihilator ideal $\mathrm{Ann}(\mathcal{I})$. -/
@@ -363,15 +363,15 @@ def sharpClosure {X : Type*} [TopologicalSpace X] (I : Order.Ideal (Set X)) (A :
 
 /-- Definitional equality unfolding `sharpClosure`. -/
 lemma sharpClosure_def {X : Type*} [TopologicalSpace X] (I : Order.Ideal (Set X)) (A : Set X) :
-    sharpClosure I A = A ∪ sharpFunction I A :=
+    sharpClosure I A = A ∪ sharpFunction I A := by
   rfl
 
 /-- Membership characterization for `sharpClosure`. -/
 @[simp, grind =]
 lemma mem_sharpClosure_iff {X : Type*} [TopologicalSpace X] {I : Order.Ideal (Set X)}
     {A : Set X} {x : X} :
-    x ∈ sharpClosure I A ↔ x ∈ A ∨ x ∈ sharpFunction I A :=
-  Iff.rfl
+    x ∈ sharpClosure I A ↔ x ∈ A ∨ x ∈ sharpFunction I A := by
+  rfl
 
 /-- The sharp closure with respect to $\mathcal{I}$ coincides with the local closure with respect
 to $\mathrm{Ann}(\mathcal{I})$. -/
@@ -390,18 +390,18 @@ theorem sharpClosure_empty {X : Type*} [TopologicalSpace X] (I : Order.Ideal (Se
 /-- The sharp closure preserves the ambient carrier: $\mathrm{cl}^\sharp(X) = X$. -/
 @[simp]
 theorem sharpClosure_univ {X : Type*} [TopologicalSpace X] (I : Order.Ideal (Set X)) :
-    sharpClosure I Set.univ = Set.univ :=
-  Set.univ_subset_iff.mp Set.subset_union_left
+    sharpClosure I Set.univ = Set.univ := by
+  exact Set.univ_subset_iff.mp Set.subset_union_left
 
 /-- Extensivity of `sharpClosure`: $A \subseteq \mathrm{cl}^\sharp(A)$. -/
 theorem subset_sharpClosure {X : Type*} [TopologicalSpace X] (I : Order.Ideal (Set X))
-    (A : Set X) : A ⊆ sharpClosure I A :=
-  Set.subset_union_left
+    (A : Set X) : A ⊆ sharpClosure I A := by
+  exact Set.subset_union_left
 
 /-- Monotonicity of `sharpClosure` under set inclusion. -/
 theorem sharpClosure_mono {X : Type*} [TopologicalSpace X] (I : Order.Ideal (Set X))
-    {A B : Set X} (hAB : A ⊆ B) : sharpClosure I A ⊆ sharpClosure I B :=
-  Set.union_subset_union hAB (sharpFunction_mono I hAB)
+    {A B : Set X} (hAB : A ⊆ B) : sharpClosure I A ⊆ sharpClosure I B := by
+  exact Set.union_subset_union hAB (sharpFunction_mono I hAB)
 
 /-- Binary union additivity of `sharpClosure`:
 $\mathrm{cl}^\sharp(A \cup B) = \mathrm{cl}^\sharp(A) \cup \mathrm{cl}^\sharp(B)$. -/
@@ -441,7 +441,7 @@ def sharpTopology {X : Type*} [TopologicalSpace X] (I : Order.Ideal (Set X)) :
 lemma sharpTopology_def {X : Type*} [TopologicalSpace X] (I : Order.Ideal (Set X)) :
     sharpTopology I =
       TopologicalSpace.cechClosureTopology (sharpClosure I)
-        (isKuratowskiClosureOp_sharpClosure I).isCechClosureOp :=
+        (isKuratowskiClosureOp_sharpClosure I).isCechClosureOp := by
   rfl
 
 /-- A subset $U \subseteq X$ is open in `sharpTopology I` if and only if
@@ -464,8 +464,8 @@ theorem isClosed_sharpTopology_iff {X : Type*} [TopologicalSpace X]
 
 /-- Topological closure in `sharpTopology I` coincides with `sharpClosure I`. -/
 theorem closure_sharpTopology_eq {X : Type*} [TopologicalSpace X] (I : Order.Ideal (Set X))
-    (A : Set X) : @closure X (sharpTopology I) A = sharpClosure I A :=
-  TopologicalSpace.closure_cechClosureTopology_eq (isKuratowskiClosureOp_sharpClosure I) A
+    (A : Set X) : @closure X (sharpTopology I) A = sharpClosure I A := by
+  exact TopologicalSpace.closure_cechClosureTopology_eq (isKuratowskiClosureOp_sharpClosure I) A
 
 /-- The sharp topology $\tau^\sharp(\mathcal{I})$ coincides with the ideal topology
 $\tau^*(\mathrm{Ann}(\mathcal{I}))$. -/
@@ -598,14 +598,14 @@ def psiSharp {X : Type*} [TopologicalSpace X] (I : Order.Ideal (Set X)) (A : Set
 
 /-- Definitional equality unfolding `psiSharp`. -/
 lemma psiSharp_def {X : Type*} [TopologicalSpace X] (I : Order.Ideal (Set X)) (A : Set X) :
-    psiSharp I A = (sharpFunction I Aᶜ)ᶜ :=
+    psiSharp I A = (sharpFunction I Aᶜ)ᶜ := by
   rfl
 
 /-- Membership characterization for `psiSharp`. -/
 @[simp, grind =]
 lemma mem_psiSharp_iff {X : Type*} [TopologicalSpace X] {I : Order.Ideal (Set X)} {A : Set X}
-    {x : X} : x ∈ psiSharp I A ↔ x ∉ sharpFunction I Aᶜ :=
-  Iff.rfl
+    {x : X} : x ∈ psiSharp I A ↔ x ∉ sharpFunction I Aᶜ := by
+  rfl
 
 /-- The Natkaniec $\Psi$-operator with respect to $\mathrm{Ann}(\mathcal{I})$ coincides with
 `psiSharp I`. -/

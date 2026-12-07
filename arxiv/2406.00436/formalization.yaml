@@ -22,7 +22,7 @@ sources:
     url: "https://arxiv.org/abs/2406.00436"
     source_category: "arxiv"
     arxiv: "2406.00436"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     venue: "Computational Optimization and Applications, 90(3), 969-995, 2025"
 
 related_formalizations:

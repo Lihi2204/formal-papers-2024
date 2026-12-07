@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mateja Grašič, Chris Mouron, Andrej
-   Taranenko, "The strong vertex span of trees", arXiv:2412.03266 (v1),
-   https://arxiv.org/abs/2412.03266v1. Original paper copyright (c) 2024 the author(s), licensed
+   Taranenko, "The strong vertex span of trees", arXiv:2412.03266 (v2),
+   https://arxiv.org/abs/2412.03266v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ import PaperLib.Combinatorics.VertexSpan.Metric
 # Weak Homomorphisms, Deleted Components, Switching Walks, and Triod Size of Trees
 
 Foundational definitions and structural lemmas for the strong vertex span of trees from Grašič,
-Mouron, and Taranenko (`arXiv:2412.03266v1`), Sections 1 and 2, under standard Lean axioms.
+Mouron, and Taranenko (`arXiv:2412.03266v2`), Sections 1 and 2, under standard Lean axioms.
 
 ## Main declarations
 
@@ -62,7 +62,7 @@ Mouron, and Taranenko (`arXiv:2412.03266v1`), Sections 1 and 2, under standard L
 
 ## Formalization Notes
 
-- In `arXiv:2412.03266v1`, Lemma 2.4, the proof sets $v = B(j)$ and lets
+- In `arXiv:2412.03266v2`, Lemma 2.4, the proof sets $v = B(j)$ and lets
   $C_\alpha(v)$ be the component of $T - \{v\}$ containing $A(i)$, which requires $B(j) \neq A(i)$.
   On `SimpleGraph.pathGraph 5` with $n = 3$, $A(t) = t + 2$, $B(t) = t$, $i = 0$, and $j = 2$, all
   other hypotheses hold while $B(2) = 2 = A(0)$ has degree $2$ so `SwitchesWithAt` fails

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Saad Kriouile, Mohamad Assaad, Amira
    Alloum, Touraj Soleymani, "Optimal Denial-of-Service Attacks Against Partially-Observable
-   Real-Time Monitoring Systems", arXiv:2409.16794 (v1), https://arxiv.org/abs/2409.16794.
+   Real-Time Monitoring Systems", arXiv:2409.16794 (v2), https://arxiv.org/abs/2409.16794.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ This module establishes existence, uniqueness, and strict monotonicity of the bo
 solution `(bellmanGain, bellmanPotential)` via span-contracting relative value iteration (RVI) on
 `ℕ →ᵇ ℝ`, defines `bellmanThreshold : ℕ∞`, and proves optimality of
 `thresholdPolicy (bellmanThreshold ...)` over all causal jamming policies under standard Lean
-axioms (`main.tex`, `arXiv:2409.16794v1`, Section 2.4:
+axioms (`main.tex`, `arXiv:2409.16794v2`, Section 2.4:
 `\label{eq:bellman_general}`).
 
 In Theorem 1 (`\label{theo:threshold_policy}`, `main.tex:300-302`), the source states `n ∈ ℕ` for

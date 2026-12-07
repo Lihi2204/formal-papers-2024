@@ -22,7 +22,7 @@ import Mathlib.Tactic.NormNum
 
 Bridges `WordLen` words with `List.IsMajorRun` (`PaperLib.Combinatorics.Words.Runs`) and
 formalizes the repeated-$k$-mer characterization for $w \le k$ from Section 3 of Shay Golan and
-Arseny M. Shur, *Expected Density of Random Minimizers* (`arXiv:2410.16968v1`, `CC BY 4.0`),
+Arseny M. Shur, *Expected Density of Random Minimizers* (`arXiv:2410.16968v2`, `CC BY 4.0`),
 under standard Lean axioms.
 
 ## Main declarations
@@ -44,7 +44,7 @@ under standard Lean axioms.
 ## Source correspondence
 
 Corresponds to the opening of Section 3 (`\label{s:smallw}`, lines 246–291) of
-`arxiv.tex` (`arXiv:2410.16968v1`):
+`arxiv.tex` (`arXiv:2410.16968v2`):
 - `\label{l:major}`: `WordLen.majorRun_unique` (specializing `List.majorRun_unique`).
 - `\label{l:repeated_kmers}`:
   `exists_isMajorRun_of_mem_repSet`, `mem_majorRun_of_kmerAt_eq`,

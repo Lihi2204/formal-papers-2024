@@ -1,5 +1,7 @@
 # fKAN: Fractional Kolmogorov–Arnold Networks with Trainable Jacobi Basis Functions (`arXiv:2406.07456v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical foundations, fractional Jacobi neural block (`fJNB`),
 Fractional Kolmogorov–Arnold Network (`fKAN`) architectures, and exact analytical benchmark
 differential equations from Alireza Afzal Aghaei, *fKAN: Fractional Kolmogorov-Arnold Networks

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hiroyuki Ochiai, "A D-module approach to
-   invariant distributions with finitely many orbits", arXiv:2402.17340 (v1),
+   invariant distributions with finitely many orbits", arXiv:2402.17340 (v2),
    https://arxiv.org/abs/2402.17340. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ Formalization of the Wirtinger Weyl-algebra representation on complex-valued Sch
 distributions, linear transport functoriality, the canonical hyperplane Dirac distribution
 $\delta(z_{m+1}, \overline{z_{m+1}})$, and the abstract $\mathcal{D}$-module solution-space API
 for Sections 2.5 and 3.1 of Hiroyuki Ochiai, *A D-module approach to invariant distributions with
-finitely many orbits* (`arXiv:2402.17340v1`), under standard Lean axioms.
+finitely many orbits* (`arXiv:2402.17340v2`), under standard Lean axioms.
 
 ## Main declarations
 

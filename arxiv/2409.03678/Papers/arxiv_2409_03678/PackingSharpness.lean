@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jonathan M. Fraser, "On variants of the
-   Furstenberg set problem", arXiv:2409.03678v1, https://arxiv.org/abs/2409.03678v1, DOI:
+   Furstenberg set problem", arXiv:2409.03678v2, https://arxiv.org/abs/2409.03678v2, DOI:
    https://doi.org/10.1090/proc/17521. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,10 +20,10 @@ import Papers.arxiv_2409_03678.PackingBounds
 import Papers.arxiv_2409_03678.PackingLowerDim
 
 /-!
-# Sharpness for Packing-Dimension Furstenberg Sets (`arXiv:2409.03678v1`, Section 5)
+# Sharpness for Packing-Dimension Furstenberg Sets (`arXiv:2409.03678v2`, Section 5)
 
 Formalizes Theorem 1.4 of Jonathan M. Fraser, *On variants of the
-Furstenberg set problem* (`arXiv:2409.03678v1`), constructing for every $d \ge 2$, $s \in [0, 1]$,
+Furstenberg set problem* (`arXiv:2409.03678v2`), constructing for every $d \ge 2$, $s \in [0, 1]$,
 and $t \in [0, 2(d - 1)]$ a compact set $X \subseteq \mathbb{R}^d$ with
 $\dim_{\mathrm{P}}(X) = \max\{s, t / 2\}$ and a nonempty collection of lines
 $\mathcal{L} \subseteq \mathcal{A}(d, 1)$ with $\dim_{\mathrm{P}}(\mathcal{L}) = t$ such that

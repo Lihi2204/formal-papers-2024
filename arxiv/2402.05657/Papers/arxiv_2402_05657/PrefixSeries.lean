@@ -72,19 +72,19 @@ and its regularity and growth properties when $\mathbf{x}$ is $k$-automatic:
 - `parikh.tex`:
   - Section 3.1 (line 710): `leftPrefix`, `leftPrefix_def`, `leftPrefix_zero`, `leftPrefix_succ`,
     `length_leftPrefix`, `getElem_leftPrefix`, `leftPrefix_reverse`.
-  - Section 3.1 (`\label{pro:defser}`, lines 712–724):
+  - Section 3.1 (Proposition 3.1, lines 712–724):
     `coeff_qBinomial_leftPrefix_eq`, `pro_defser`.
-  - Section 3.1 (lines 728–730): `qBinSeries`, `qBinSeries_def`, `coeff_qBinSeries`,
-    `coeff_qBinSeries_eq_of_le`, `qBinSeries_nil_right`, `qBinSeriesInt`,
+  - Section 3.1 (Definition 3.2, lines 728–730): `qBinSeries`, `qBinSeries_def`,
+    `coeff_qBinSeries`, `coeff_qBinSeries_eq_of_le`, `qBinSeries_nil_right`, `qBinSeriesInt`,
     `tendsto_qBinomial_leftPrefix`, `tendsto_qBinomialInt_leftPrefix`.
   - Section 3.1 (lines 736–742, Thue–Morse / OEIS A133009):
     `coeff_qBinSeries_eq_orderedSumCount`, `coeff_qBinSeries_pair`,
     `coeff_qBinSeries_thueMorse_false_false`, `coeff_qBinSeries_thueMorse_true_true`,
     `coeff_qBinSeries_thueMorse_false_false_first_ten`,
     `coeff_qBinSeries_thueMorse_true_true_two`.
-  - Section 3.1 (lines 746–758, $k$-regularity Proposition):
+  - Section 3.1 (Proposition 3.3, lines 746–758):
     `isRegularSequence_coeff_qBinSeries`, `isRegularSequence_coeff_qBinSeries_thueMorse`.
-  - Section 3.1 (`\label{cor:reg-growth}`, lines 760–762):
+  - Section 3.1 (Corollary 3.4, lines 760–762):
     `coeff_qBinSeries_le`, `isBigO_coeff_qBinSeries_of_isAutomatic`.
 
 ## Formalization Notes
@@ -92,7 +92,7 @@ and its regularity and growth properties when $\mathbf{x}$ is $k$-automatic:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2402_05657
 
@@ -109,7 +109,7 @@ def leftPrefix {α : Type*} (x : ℕ → α) (n : ℕ) : List α :=
 
 /-- Definitional unfolding of `leftPrefix`. -/
 lemma leftPrefix_def {α : Type*} (x : ℕ → α) (n : ℕ) :
-    leftPrefix x n = List.ofFn fun i : Fin n ↦ x (n - 1 - (i : ℕ)) :=
+    leftPrefix x n = List.ofFn fun i : Fin n ↦ x (n - 1 - (i : ℕ)) := by
   rfl
 
 @[simp, grind =]
@@ -202,7 +202,7 @@ noncomputable def qBinSeries {α : Type*} [DecidableEq α] (x : ℕ → α) (z :
 /-- Definitional unfolding of `qBinSeries`. -/
 lemma qBinSeries_def {α : Type*} [DecidableEq α] (x : ℕ → α) (z : List α) :
     qBinSeries x z =
-      PowerSeries.mk fun r ↦ (qBinomial (leftPrefix x (r + z.length)) z).coeff r := rfl
+      PowerSeries.mk fun r ↦ (qBinomial (leftPrefix x (r + z.length)) z).coeff r := by rfl
 
 @[simp, grind =]
 lemma coeff_qBinSeries {α : Type*} [DecidableEq α] (x : ℕ → α) (z : List α) (r : ℕ) :
@@ -229,7 +229,7 @@ noncomputable def qBinSeriesInt {α : Type*} [DecidableEq α] (x : ℕ → α) (
 
 /-- Definitional unfolding of `qBinSeriesInt`. -/
 lemma qBinSeriesInt_def {α : Type*} [DecidableEq α] (x : ℕ → α) (z : List α) :
-    qBinSeriesInt x z = PowerSeries.map (Nat.castRingHom ℤ) (qBinSeries x z) := rfl
+    qBinSeriesInt x z = PowerSeries.map (Nat.castRingHom ℤ) (qBinSeries x z) := by rfl
 
 @[simp, grind =]
 lemma coeff_qBinSeriesInt {α : Type*} [DecidableEq α] (x : ℕ → α) (z : List α) (r : ℕ) :
@@ -714,7 +714,7 @@ lemma periodicLeftWord_def {α : Type*} (u : List α) (hu : u ≠ []) (n : ℕ) 
     periodicLeftWord u hu n =
       u[u.length - 1 - n % u.length]'(by
         have hlt : n % u.length < u.length := Nat.mod_lt n (List.length_pos_iff.mpr hu)
-        omega) := rfl
+        omega) := by rfl
 
 @[simp, grind =]
 lemma periodicLeftWord_add_length {α : Type*} (u : List α) (hu : u ≠ []) (n : ℕ) :

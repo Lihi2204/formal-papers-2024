@@ -16,12 +16,12 @@ public import Mathlib.Analysis.Normed.Lp.PiLp
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Data.Fin.VecNotation
-public import Mathlib.Logic.Equiv.Fin.Basic
 public import Mathlib.Order.Interval.Set.Basic
 
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Data.Fintype.Pi
+import Mathlib.Logic.Equiv.Fin.Basic
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -60,7 +60,7 @@ regression models" (`arXiv:2409.08756v1`).
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -69,11 +69,11 @@ namespace Papers.arxiv_2409_08756
 /-! ### Generic Quadratic Model and Orthogonal Corner Designs -/
 
 /-- Input hypercube `[-1, 1]^{dx}` for the generic quadratic model. -/
-def quadInputSpace (dx : ℕ) : Set (Fin dx → ℝ) :=
+@[expose] def quadInputSpace (dx : ℕ) : Set (Fin dx → ℝ) :=
   Set.pi Set.univ fun _ ↦ Set.Icc (-1 : ℝ) 1
 
 /-- Set of corner points `{-1, 1}^{dx}` of the quadratic model input space. -/
-def quadCorners (dx : ℕ) : Set (Fin dx → ℝ) :=
+@[expose] def quadCorners (dx : ℕ) : Set (Fin dx → ℝ) :=
   Set.pi Set.univ fun _ ↦ ({-1, 1} : Set ℝ)
 
 /-- Every corner point of the `dx`-cube lies in the input hypercube `[-1, 1]^{dx}`. -/
@@ -88,7 +88,8 @@ theorem quadCorners_subset_quadInputSpace (dx : ℕ) :
 
 /-- Separable generic quadratic regression model
 `f(x, θ) = θ₀ + ∑ k, αₖ θₖ₊₁ xₖ + ∑ k, βₖ (θₖ₊₁² / 2) xₖ²`. -/
-def quadModel {dx : ℕ} (α β : Fin dx → ℝ) (x : Fin dx → ℝ) (θ : Fin (dx + 1) → ℝ) : ℝ :=
+@[expose] def quadModel {dx : ℕ} (α β : Fin dx → ℝ) (x : Fin dx → ℝ)
+    (θ : Fin (dx + 1) → ℝ) : ℝ :=
   θ 0 + ∑ k : Fin dx, α k * θ k.succ * x k + ∑ k : Fin dx, β k * (θ k.succ ^ 2 / 2) * x k ^ 2
 
 /-- Definitional equation for `quadModel` as a function of `(x, θ)`. -/
@@ -133,7 +134,7 @@ theorem contDiff_quadModel_input {dx : ℕ} (α β : Fin dx → ℝ) (θ : Fin (
 
 /-- Orthogonal corner design condition: every point lies in `{-1, 1}^{dx}`, has zero mean,
 and has covariance matrix `n · I_{dx}`. -/
-def IsOrthogonalCornerDesign {n dx : ℕ} (xDesign : Fin n → Fin dx → ℝ) : Prop :=
+@[expose] def IsOrthogonalCornerDesign {n dx : ℕ} (xDesign : Fin n → Fin dx → ℝ) : Prop :=
   (∀ i k, xDesign i k = -1 ∨ xDesign i k = 1) ∧
   (∀ k, ∑ i : Fin n, xDesign i k = 0) ∧
   (∀ k l : Fin dx, ∑ i : Fin n, xDesign i k * xDesign i l = if k = l then (n : ℝ) else 0)
@@ -448,7 +449,7 @@ theorem isOrthogonalCornerDesign_dim_two_counts {n : ℕ} {xDesign : Fin n → F
 def validationThetaStar : Fin 3 → ℝ := ![27.39, -46.04, -91.81]
 
 /-- Observation noise standard deviation used across the benchmark experiments. -/
-def validationSigma : ℝ := 0.1
+@[expose] def validationSigma : ℝ := 0.1
 
 /-- Definitional equation for `validationSigma`. -/
 theorem validationSigma_def : validationSigma = 0.1 := rfl
@@ -456,7 +457,7 @@ theorem validationSigma_def : validationSigma = 0.1 := rfl
 /-! ### Univariate and Multivariate Benchmark Designs -/
 
 /-- Four-point factorial design `(-1, -1, 1, 1)` for the 1-dimensional benchmark models. -/
-def univariateFactorialDesign : Fin 4 → Fin 1 → ℝ :=
+@[expose] def univariateFactorialDesign : Fin 4 → Fin 1 → ℝ :=
   ![![-1], ![-1], ![1], ![1]]
 
 /-- Definitional equation for `univariateFactorialDesign`. -/
@@ -513,7 +514,7 @@ theorem not_isOrthogonalCornerDesign_multivariateBenchEquidistant :
 /-! ### Exponential Growth Model -/
 
 /-- Exponential growth regression model `f(x, θ) = θ₀ · exp(θ₁ · x₀)`. -/
-def expGrowthModel (x : Fin 1 → ℝ) (θ : Fin 2 → ℝ) : ℝ :=
+@[expose] def expGrowthModel (x : Fin 1 → ℝ) (θ : Fin 2 → ℝ) : ℝ :=
   θ 0 * Real.exp (θ 1 * x 0)
 
 /-- Definitional equation for `expGrowthModel`. -/
@@ -643,7 +644,7 @@ def nrtlFixedC : Fin 2 → Fin 2 → ℝ :=
 
 /-- Binary NRTL benchmark model `f(x, θ) = γ₁(x₀, x₁, θ)` with `x₀ = l`, `x₁ = T`,
 `θ₀ = b₁₂`, `θ₁ = b₂₁`, `a₁₂ = a₂₁ = 0`, `c₁₂ = c₂₁ = 0.3`, and `d = 0`. -/
-def nrtlModel (x : Fin 2 → ℝ) (θ : Fin 2 → ℝ) : ℝ :=
+@[expose] def nrtlModel (x : Fin 2 → ℝ) (θ : Fin 2 → ℝ) : ℝ :=
   nrtlActivityCoeff 0 (nrtlParamMatrix θ) nrtlFixedC 0 (x 0) (x 1) 0
 
 /-- Definitional equation for `nrtlModel`. -/
@@ -694,7 +695,7 @@ def nrtlEquidistantDesign : Fin 9 → Fin 2 → ℝ :=
 /-! ### Benchmark Error Metrics -/
 
 /-- Pointwise absolute uncertainty approximation error `|Vapprox x - Vexact x|`. -/
-def localUncertaintyError {dx : ℕ} (Vapprox Vexact : (Fin dx → ℝ) → ℝ)
+@[expose] def localUncertaintyError {dx : ℕ} (Vapprox Vexact : (Fin dx → ℝ) → ℝ)
     (x : Fin dx → ℝ) : ℝ :=
   |Vapprox x - Vexact x|
 
@@ -709,7 +710,7 @@ theorem localUncertaintyError_nonneg {dx : ℕ} (Vapprox Vexact : (Fin dx → �
   abs_nonneg _
 
 /-- Grid root-mean-squared uncertainty approximation error over `xGrid : Fin Nx → Fin dx → ℝ`. -/
-def gridRmseUncertaintyError {dx Nx : ℕ} (Vapprox Vmc : (Fin dx → ℝ) → ℝ)
+@[expose] def gridRmseUncertaintyError {dx Nx : ℕ} (Vapprox Vmc : (Fin dx → ℝ) → ℝ)
     (xGrid : Fin Nx → Fin dx → ℝ) : ℝ :=
   √(((Nx : ℝ))⁻¹ * ∑ j : Fin Nx, (Vapprox (xGrid j) - Vmc (xGrid j)) ^ 2)
 
@@ -726,7 +727,7 @@ theorem gridRmseUncertaintyError_nonneg {dx Nx : ℕ} (Vapprox Vmc : (Fin dx →
   Real.sqrt_nonneg _
 
 /-- Euclidean parameter estimation error `‖θhat - θStar‖₂`. -/
-def paramEstimationError {dp : ℕ} (θhat θStar : Fin dp → ℝ) : ℝ :=
+@[expose] def paramEstimationError {dp : ℕ} (θhat θStar : Fin dp → ℝ) : ℝ :=
   ‖(WithLp.equiv 2 (Fin dp → ℝ)).symm (θhat - θStar)‖
 
 /-- Definitional equation for `paramEstimationError`. -/

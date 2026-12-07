@@ -1,5 +1,7 @@
 # Merkle Trees in Blockchain: A Study of Collision Probability and Security Implications (`arXiv:2402.04367`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the theoretical collision-probability analysis from Oleksandr Kuznetsov,
 Alex Rusnak, Anton Yezhov, Kateryna Kuznetsova, Dzianis Kanonik, and Oleksandr Domin, *Merkle Trees
 in Blockchain: A Study of Collision Probability and Security Implications* (`arXiv:2402.04367`,
@@ -17,7 +19,7 @@ Sections 3.2 and 4.1 are formalized in full.
 - **Title**: *Merkle Trees in Blockchain: A Study of Collision Probability and Security Implications*
 - **Author(s)**: Oleksandr Kuznetsov, Alex Rusnak, Anton Yezhov, Kateryna Kuznetsova, Dzianis Kanonik, Oleksandr Domin
 - **Copyright**: Copyright © 2024 Oleksandr Kuznetsov, Alex Rusnak, Anton Yezhov, Kateryna Kuznetsova, Dzianis Kanonik, Oleksandr Domin (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2402.04367 (`arXiv:2402.04367`); DOI: https://doi.org/10.1016/j.iot.2024.101193
+- **Source**: https://arxiv.org/abs/2402.04367 (`arXiv:2402.04367v1`); DOI: https://doi.org/10.1016/j.iot.2024.101193
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

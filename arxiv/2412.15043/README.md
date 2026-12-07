@@ -1,5 +1,7 @@
 # Formalization of Grama & Nussbaum (`arXiv:2412.15043v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ion Grama and Michael Nussbaum, *A functional Hungarian construction for sums of independent random variables* (*Ann. I.H.Poincaré-PR* 38, 6 (2002) 923–957; posted as `arXiv:2412.15043v1` in December 2024).
 
 All declarations in `Papers/arxiv_2412_15043/` live inside `namespace Papers.arxiv_2412_15043`, compile with zero `sorry`s, and depend solely on standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). There are no figures in the source paper, no open-conjecture axioms, and no external axiomatized pillars.

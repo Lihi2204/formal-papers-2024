@@ -8,7 +8,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian Berg, "A complete Bernstein
    function related to the fractal dimension of Pascal's pyramid modulo a prime",
-   arXiv:2402.08378v2, https://arxiv.org/abs/2402.08378v2. Original paper copyright (c) 2024 the
+   arXiv:2402.08378v3, https://arxiv.org/abs/2402.08378v3. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -42,7 +42,7 @@ $\mathbb{R} \setminus \{-1/r, -1\}$, and computes $\mathrm{Re}\, f_r(i)$.
 
 ## Source correspondence
 
-Corresponds to `berg133arxiv2.tex` (`arXiv:2402.08378v2`):
+Corresponds to `berg133arxiv2.tex` (`arXiv:2402.08378v3`):
 * Section 2.
 * Section 3, proof of `\label{thm:main1}` (`\label{thm:min}`, boundary limits `\varphi_r(t)`).
 

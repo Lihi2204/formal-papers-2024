@@ -1,21 +1,13 @@
 # Formalization of `arXiv:2410.18592`
 
-Lean 4 formalization of Liang Xiong and Jianzhou Liu, *The Role of Tensor-Generated Matrices in Analyzing Spin State Classicality and Tensor H-Eigenvalue Distributions* (`arXiv:2410.18592v1`, source file `JMPv2.tex`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Liang Xiong and Jianzhou Liu, *The Role of Tensor-Generated Matrices in Analyzing Spin State Classicality and Tensor H-Eigenvalue Distributions* (`arXiv:2410.18592v2`, source file `JMPv2.tex`).
 
 ## Scope
 
 - All definitions, constructions, theorems, lemmas, corollaries, numerical examples, counterexamples, and sharp repairs are formalized under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2410_18592`, built on canonical shared `Hypermatrix` (`PaperLib.LinearAlgebra.NonnegativeTensor.*`) and `Matrix` (`PaperLib.LinearAlgebra.Matrix.HMatrix`, `PaperLib.Analysis.Matrix.Perturbation`) carriers.
 - **Discrepancies & Refuted Claims**: Several compiled statements in `JMPv2.tex` are false as literally stated. Every such discrepancy is backed by a formally proved counterexample theorem under standard Lean axioms and documented in [Formalization Notes](#formalization-notes). In particular, the reverse direction of Theorem 9 (`JMPv2.tex:895-921`), the `H`-matrix and higher-spin copositivity conclusions of Corollary 3 (`JMPv2.tex:940-945`), and the literal form of Lemma 3(2) / Theorem 6 case (2) (`JMPv2.tex:674, 686-688`) are formally refuted; all repairable claims (Theorems 1–3, 5–8, 10, 14, 16, 18; Lemmas 6–7; Corollaries 2 and 5) are proved in their sharp repaired forms alongside counterexamples to the literal statements.
-
-## Refuted Key Results
-
-- **Theorem 9 (`JMPv2.tex:895-921`, `arXiv:2410.18592`) — reverse implication (`A` symmetric `⇒ 𝒜` strongly symmetric)**:
-  Refuted by `Papers.arxiv_2410_18592.not_isStronglySymmetric_of_isSymm_tensorGeneratedMatrix` (with non-vacuity witness `Papers.arxiv_2410_18592.exists_isStronglySymmetric_and_isSymm_tgm`; see [Formalization Notes](#formalization-notes) §3). The valid forward direction (holding for all symmetric, hence all strongly symmetric, tensors) is proved in `Papers.arxiv_2410_18592.isSymm_tensorGeneratedMatrix_of_isSymmetric` and `Papers.arxiv_2410_18592.isSymm_tensorGeneratedMatrix_of_isStronglySymmetric`.
-- **Corollary 3 (`JMPv2.tex:940-945`, `arXiv:2410.18592`) — `H`-matrix conclusion and higher-spin (`j ≥ 2`) TGM copositivity for Qi–Xu–Xu strongly symmetric hierarchically dominated nonnegative spin-`j` tensors**:
-  Refuted under all standing hypotheses (including Remark 2's strict diagonal condition `s_{kk}(𝒜) < |a_{k⋯k}|`) by `Papers.arxiv_2410_18592.not_corollary_3_tgm_isHMatrix` (spin-1 equal mixture of `+x, +y, +z` coherent states) and for higher-spin copositivity by `Papers.arxiv_2410_18592.not_corollary_3_tgm_copositive_spin_two` (spin-2 `+z` coherent state), paired with standing-hypothesis non-vacuity witness `Papers.arxiv_2410_18592.corollary_3_nonvacuity_spin_one` (see [Formalization Notes](#formalization-notes) §4). The valid conclusions (TGM symmetry, complete positivity, PSD, classicality for **all** integer spins `j ≥ 1`, and TGM copositivity for `j = 1` or under `s_{kk} ≤ |a_{k⋯k}|`) are proved directly from `IsHierarchicallyDominatedNonneg` in `Papers.arxiv_2410_18592.corollary_3_valid_of_isHierarchicallyDominatedNonneg`.
-- **Lemma 3(2) (`JMPv2.tex:674`) and Theorem 6 case (2) (`JMPv2.tex:686-688`, `arXiv:2410.18592`) — literal irreducible doubly diagonally dominant condition**:
-  Refuted by `Papers.arxiv_2410_18592.not_lemma_3_8_part2_literal` and `Papers.arxiv_2410_18592.not_theorem_6_case2_literal` (see [Formalization Notes](#formalization-notes) §2), and proved under the sharp Li–Tsatsomeros nonzero-edge condition in `Papers.arxiv_2410_18592.isHMatrix_of_isBlockIrreducible_doublyDiagDominant_strict_edge` and `Papers.arxiv_2410_18592.theorem_6_isHTensor_of_irred_conditions`.
-- **Downstream results not formalized (depend on refuted claims)**: None — Theorem 10 uses only the valid forward direction of Theorem 9 and is proved in repaired form (`Papers.arxiv_2410_18592.theorem_10_strongly_symmetric_spin_classicality`, with counterexample without `a_{kk⋯k} ≥ 0` in `Papers.arxiv_2410_18592.not_theorem_10_without_nonneg_diag`).
 
 ## Module Map
 
@@ -34,16 +26,16 @@ Lean 4 formalization of Liang Xiong and Jianzhou Liu, *The Role of Tensor-Genera
 - **Title**: *The Role of Tensor-Generated Matrices in Analyzing Spin State Classicality and Tensor H-Eigenvalue Distributions*
 - **Author(s)**: Liang Xiong, Jianzhou Liu
 - **Copyright**: Copyright © 2024 Liang Xiong, Jianzhou Liu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.18592 (`arXiv:2410.18592v1`); arXiv math.NA (2024)
+- **Source**: https://arxiv.org/abs/2410.18592 (`arXiv:2410.18592v2`); arXiv math.NA (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Formalization Notes
 
-Source inspected: `JMPv2.tex` (`arXiv:2410.18592v1`, Liang Xiong and Jianzhou Liu, *The Role of Tensor-Generated Matrices in Analyzing Spin State Classicality and Tensor H-Eigenvalue Distributions*).
+Source inspected: `JMPv2.tex` (`arXiv:2410.18592v2`, Liang Xiong and Jianzhou Liu, *The Role of Tensor-Generated Matrices in Analyzing Spin State Classicality and Tensor H-Eigenvalue Distributions*).
 
-During formalization under standard Lean axioms, the following discrepancies were identified in compiled statements of `JMPv2.tex`. Each entry below is backed by a formally proved counterexample theorem in `namespace Papers.arxiv_2410_18592` and, where a sharp repair exists, by a formally proved repaired theorem.
+During formalization under standard Lean axioms, the following discrepancies were identified in compiled statements of `JMPv2.tex`. Each entry below is backed by a formally proved counterexample theorem in `namespace Papers.arxiv_2410_18592` and, where a sharp repair exists, by a formally proved repaired theorem. No downstream results were left unformalized on account of these discrepancies (in particular, Theorem 10 uses only the valid forward direction of Theorem 9 and is proved in repaired form).
 
 ---
 
@@ -72,7 +64,7 @@ During formalization under standard Lean axioms, the following discrepancies wer
 ### 3. Converse direction of Theorem 9: symmetry of `A` does not imply strong symmetry of `𝒜`
 
 - **Location**: Theorem 9 (`JMPv2.tex:895-921`).
-- **Issue**: Theorem 9 states that a tensor `𝒜` is strongly symmetric if and only if its tensor-generated matrix `A` is symmetric. The forward implication holds (in fact, for every ordinarily symmetric tensor `𝒜`, `A` is symmetric: `Papers.arxiv_2410_18592.isSymm_tensorGeneratedMatrix_of_isSymmetric`). However, the reverse implication is irreparably false: equality of the averaged sums `s_{ij}(𝒜) = s_{ji}(𝒜)` does not imply entrywise equality, and every ordinarily symmetric tensor produces a symmetric tensor-generated matrix without needing to be strongly symmetric.
+- **Issue**: Theorem 9 states that a tensor `𝒜` is strongly symmetric if and only if its tensor-generated matrix `A` is symmetric. The forward implication holds (in fact, for every ordinarily symmetric tensor `𝒜`, hence every strongly symmetric tensor, `A` is symmetric: `Papers.arxiv_2410_18592.isSymm_tensorGeneratedMatrix_of_isSymmetric` and `Papers.arxiv_2410_18592.isSymm_tensorGeneratedMatrix_of_isStronglySymmetric`). However, the reverse implication is irreparably false: equality of the averaged sums `s_{ij}(𝒜) = s_{ji}(𝒜)` does not imply entrywise equality, and every ordinarily symmetric tensor produces a symmetric tensor-generated matrix without needing to be strongly symmetric.
 - **Formally proved disproof**:
   - `Papers.arxiv_2410_18592.not_isStronglySymmetric_of_isSymm_tensorGeneratedMatrix`: order-3, dimension-2 real nonnegative symmetric tensor `𝒜` with `a_{000} = a_{111} = 10`, `a_{π(0,0,1)} = 1`, and `a_{π(1,1,0)} = 2`. It satisfies `s_{ii}(𝒜) < |a_{iii}|` for all `i`, and its tensor-generated matrix `A = !![9, 3; 3, 8]` is symmetric (and strictly diagonally dominant), yet `𝒜` is not strongly symmetric since `[{0,0,1}] = {0,1} = [{1,1,0}]` while `a_{001} = 1 ≠ 2 = a_{110}`.
   - Non-vacuity witness for the valid forward direction: `Papers.arxiv_2410_18592.exists_isStronglySymmetric_and_isSymm_tgm`.

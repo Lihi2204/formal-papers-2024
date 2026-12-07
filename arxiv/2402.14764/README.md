@@ -1,16 +1,18 @@
 # A Combinatorial Central Limit Theorem for Stratified Randomization
 
-Lean 4 formalization of **Purevdorj Tuvaandorj**, *"A Combinatorial Central Limit Theorem for Stratified Randomization"*, `arXiv:2402.14764v1` (2024-02-22).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Purevdorj Tuvaandorj**, *"A Combinatorial Central Limit Theorem for Stratified Randomization"*, `arXiv:2402.14764v2` (2024-02-22).
 
 ## Formalization Notes
 
-The notes below record three minor mathematical statement discrepancies encountered while formalizing Purevdorj Tuvaandorj, *"A Combinatorial Central Limit Theorem for Stratified Randomization"*, `arXiv:2402.14764v1` (2024-02-22).
+The notes below record three minor mathematical statement discrepancies encountered while formalizing Purevdorj Tuvaandorj, *"A Combinatorial Central Limit Theorem for Stratified Randomization"*, `arXiv:2402.14764v2` (2024-02-22).
 
 ---
 
 ### 1. Uniform vs. Pointwise Moment Bound on `c_{si}` in Corollary 2.3(a)
 
-- **Source location**: `arXiv:2402.14764v1`, Section 2 (*Main result*), **Corollary 2.3(a)** (`SRCCLT.tex`, lines 206–211):
+- **Source location**: `arXiv:2402.14764v2`, Section 2 (*Main result*), **Corollary 2.3(a)** (`SRCCLT.tex`, lines 206–211):
   > Suppose that $\lambda_{\min}(\Sigma_n) > \lambda > 0$ for $\Sigma_n \equiv n^{-1}\sum_{s=1}^S \frac{1}{n_s-1}\bigl(\sum_{i=1}^{n_s}\tilde{b}_{si}\tilde{b}_{si}'\bigr)\bigl(\sum_{j=1}^{n_s}\tilde{c}_{sj}^2\bigr)$, and for some positive constants $\delta$ and $M_0$, either
   > (a) $n^{-1}\sum_{s=1}^S\sum_{i=1}^{n_s}\|b_{si}\|^{4+\delta} < M_0$ a.s. and $n^{-1}\sum_{s=1}^S\sum_{i=1}^{n_s}|c_{si}|^{4+\delta} < \infty$ a.s. for all $n$; ...
 
@@ -25,10 +27,10 @@ The notes below record three minor mathematical statement discrepancies encounte
 ### 2. Regularity Hypothesis for the Riemann-Sum Score Bound in Remark 4.2(2) and Proposition 4.3(a)
 
 - **Source locations**:
-  - `arXiv:2402.14764v1`, Section 4.1, **Remark 4.2(2)**, Eq. (4.4) (`SRCCLT.tex`, lines 329–335):
+  - `arXiv:2402.14764v2`, Section 4.1, **Remark 4.2(2)**, Eq. (4.4) (`SRCCLT.tex`, lines 329–335):
     > Assumption (b) on $q_{si}$ holds, for example, if $q_{si} = \varphi(i/(n_s+1))$, where $\varphi : (0, 1) \mapsto \mathbb{R}$ is a score function satisfying $\int_0^1 |\varphi(x)|^{2+\delta}\,dx < M_0/2$. This is because $(n_s+1)/n_s \le 2$ and
     > $$(n_s + 1)^{-1}\sum_{i=1}^{n_s} |\varphi(i/(n_s+1))|^{2+\delta} \le \int_0^1 |\varphi(x)|^{2+\delta}\,dx.$$
-  - `arXiv:2402.14764v1`, Section 4.2, **Proposition 4.3(a)** (`SRCCLT.tex`, lines 390–392, used in Appendix E at line 879).
+  - `arXiv:2402.14764v2`, Section 4.2, **Proposition 4.3(a)** (`SRCCLT.tex`, lines 390–392, used in Appendix E at line 879).
 
 - **Note**: For a general score function `φ : (0, 1) → ℝ` constrained only by `∫_0^1 |φ(x)|^{2+δ} dx < M_0 / 2` without monotonicity or boundedness/regularity assumptions, the rectangles `[i/(n_s+1), (i+1)/(n_s+1)] × [0, |φ(i/(n_s+1))|^{2+δ}]` need not lie below the graph of `|φ|^{2+δ}` (and even for smooth narrow-spike functions `φ ∈ C^∞(0, 1)` of height `m + 1` and width `(m + 1)^{-4}` around `1/(m+1)`, `∫_0^1 |φ(x)|^3 dx < 1` while the grid sum diverges). For a sharp single-point witness, for `m ≥ 2`, `δ = 1`, and `φ_m(x) = (m + 1) · 1_{x = 1/(m+1)}`, the Lebesgue integral satisfies `∫_0^1 |φ_m(x)|^3 dx = 0 < 1`, whereas the grid Riemann sum `(m + 1)^{-1} ∑_{i=1}^m |φ_m(i/(m+1))|^3 = (m + 1)^2 > 0` and the discrete third moment `m^{-1} ∑_{i=1}^m |φ_m(i/(m+1))|^3 = (m + 1)^3 / m → +∞` as `m → ∞`.
 
@@ -41,11 +43,11 @@ The notes below record three minor mathematical statement discrepancies encounte
 ### 3. Unscaled vs. Scaled Variance Lower Bound in Proposition 4.1
 
 - **Source locations**:
-  - `arXiv:2402.14764v1`, Section 4.1, **Proposition 4.1** (`SRCCLT.tex`, lines 314–321):
+  - `arXiv:2402.14764v2`, Section 4.1, **Proposition 4.1** (`SRCCLT.tex`, lines 314–321):
     > Suppose that $\liminf_{n\to\infty}\sigma^2>\lambda>0$, and for some positive constants $M_0$ and $\delta$, either ...
     > Then, under $H_0:\beta=\beta_0$, ${\sigma}^{-1}(T-\mu)\cond \Norm{0,1}$ as $(n-S)\to \infty$.
-  - `arXiv:2402.14764v1`, Section 4.1, Eq. (4.3) (`SRCCLT.tex`, lines 305–306).
-  - `arXiv:2402.14764v1`, Appendix D (`SRCCLT.tex`, lines 874–875).
+  - `arXiv:2402.14764v2`, Section 4.1, Eq. (4.3) (`SRCCLT.tex`, lines 305–306).
+  - `arXiv:2402.14764v2`, Appendix D (`SRCCLT.tex`, lines 874–875).
 
 - **Note**: Eq. (4.3) (`SRCCLT.tex`, lines 305–306) defines the unscaled randomization variance $\sigma^2 \equiv \mathrm{Var}_\pi[T] = \sum_{s=1, n_s\ge 2}^S \frac{1}{n_s-1}\bigl(\sum_{i=1}^{n_s}\tilde{q}_{si}^2\bigr)\bigl(\sum_{i=1}^{n_s}\tilde{\rho}_{si}^2\bigr)$, whereas Appendix D (`SRCCLT.tex`, line 875) proves Proposition 4.1 by invoking Corollary 2.3 (`SRCCLT.tex`, line 207) with $b_{si} = q_{si}$ and $c_{si} = \rho_{si}$, whose covariance $\Sigma_n = n^{-1}\sigma^2$ requires $\liminf_{n\to\infty} n^{-1}\sigma^2 > \lambda > 0$. With only the unscaled condition $\liminf_{n\to\infty}\sigma^2 > \lambda > 0$, Proposition 4.1 does not hold: taking a single stratum $S = 1$ of even size $n = 2(m + 1)$, $q_{1,0} = 1$, $q_{1,1} = -1$, $q_{1,i} = 0$ for $i \ge 2$, and $\rho_{1,j} = (-1)^j$ gives $(n - S) = 2m + 1 \to \infty$, satisfies both moment conditions (a) and (b) with $\delta = 1, M_0 = 2$, and has $\sigma^2 = \frac{4(m+1)}{2m+1} > 2 > 1 > 0$, yet $n^{-1}\sigma^2 = \frac{2}{2m+1} \to 0$ and the standardized statistic $\sigma^{-1}(T - \mu) = \sqrt{\frac{2m+1}{4(m+1)}}\bigl((-1)^{\pi(0)} - (-1)^{\pi(1)}\bigr)$ is supported on $\{-\sqrt{(2m+1)/(m+1)}, 0, \sqrt{(2m+1)/(m+1)}\}$, assigning probability $0$ to $(0, 1]$ for every $m \ge 1$ rather than converging in distribution to $\mathcal{N}(0, 1)$.
 
@@ -58,7 +60,7 @@ The notes below record three minor mathematical statement discrepancies encounte
 - **Title**: *A Combinatorial Central Limit Theorem for Stratified Randomization*
 - **Author(s)**: Purevdorj Tuvaandorj (York University)
 - **Copyright**: Copyright © 2024 Purevdorj Tuvaandorj (retained under CC BY 4.0).
-- **Source**: [https://arxiv.org/abs/2402.14764](https://arxiv.org/abs/2402.14764) (`arXiv:2402.14764v1`, 2024-02-22); arXiv `math.ST` (2024)
+- **Source**: [https://arxiv.org/abs/2402.14764](https://arxiv.org/abs/2402.14764) (`arXiv:2402.14764v2`, 2024-02-22); arXiv `math.ST` (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The original preprint is provided "as-is" and without warranties of any kind, as set forth in Section 5 (*Disclaimer of Warranties and Limitation of Liability*) of the `CC BY 4.0` legal code ([https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2402_14764.lean` and `Papers/arxiv_2402_14764/*.lean`) and companion documentation (`README.md`) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original author or copyright holders is implied.
@@ -67,7 +69,7 @@ The notes below record three minor mathematical statement discrepancies encounte
 
 All theorems in this formalization are proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s, zero custom axioms, and zero open-conjecture hypotheses:
 
-- Every theoretical definition, lemma, proposition, theorem, remark, and corollary in Sections 2–4 and Appendices A–E of `arXiv:2402.14764v1` is formalized on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers:
+- Every theoretical definition, lemma, proposition, theorem, remark, and corollary in Sections 2–4 and Appendices A–E of `arXiv:2402.14764v2` is formalized on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers:
   - 1D standard normal law `ProbabilityTheory.gaussianReal 0 1` (`Mathlib.Probability.Distributions.Gaussian.Real`),
   - Multivariate normal law `ProbabilityTheory.multivariateGaussian 0 1` on `EuclideanSpace ℝ (Fin k)` (`Mathlib.Probability.Distributions.Gaussian.Multivariate`),
   - Chi-squared distribution `TauCeti.Probability.chiSquaredMeasure k` (`TauCeti.Probability.Distributions.ChiSquared.Basic`),
@@ -75,7 +77,7 @@ All theorems in this formalization are proved under **standard Lean axioms** (`p
   - Finite permutation groups `Equiv.Perm (Fin m)` and uniform measures `ProbabilityTheory.uniformOn` (`TauCeti.Probability.Distributions.Uniform.Finite`),
   - Standard normal quantile `(ProbabilityTheory.gaussianReal 0 1).quantile` (`TauCeti.Probability.Quantile`).
 - Section 4.2 (`SRCCLT.tex`, lines 402–440) also reports a Monte Carlo simulation experiment and numerical rejection-rate table (`Table 1`); as an empirical simulation study rather than a mathematical theorem, Table 1 is outside the formalization scope.
-- Three minor statement discrepancies in `arXiv:2402.14764v1` (in Corollary 2.3(a), Remark 4.2(2) / Proposition 4.3(a), and Proposition 4.1) are documented in `## Formalization Notes` alongside compiling counterexamples and the amended statements.
+- Three minor statement discrepancies in `arXiv:2402.14764v2` (in Corollary 2.3(a), Remark 4.2(2) / Proposition 4.3(a), and Proposition 4.1) are documented in `## Formalization Notes` alongside compiling counterexamples and the amended statements.
 
 ## Paper-to-Lean Mapping
 

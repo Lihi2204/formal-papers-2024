@@ -248,7 +248,7 @@ theorem theorem_1_2_recMaj_inner :
     (corollary_3_4_recMaj_adeg_ub r).trans
       (Nat.mul_le_mul_left _ (Nat.pow_le_pow_right (by decide) hr))
   have hstep := recBool_inner_comp_step f maj3 maj3_surj hproj hB
-    (hamp hn le_rfl f (recBool maj3 d)) (hrob (boolComp f (recBool maj3 d)) (recBool maj3 r))
+    (hamp hn (by omega) f (recBool maj3 d)) (hrob (boolComp f (recBool maj3 d)) (recBool maj3 r))
   have hpow : 2 ^ (5 * Nat.clog 2 (2 * k + 3) + 8) ≤ 2 ^ 8 * (25 * (L + 1)) ^ 5 := by
     refine (two_pow_five_clog_bound (2 * k + 3) 8).trans (Nat.mul_le_mul_left _ ?_)
     exact Nat.pow_le_pow_left (by omega) 5
@@ -280,7 +280,7 @@ theorem theorem_1_2_recMaj_outer :
     (corollary_3_4_recMaj_adeg_ub r).trans
       (Nat.mul_le_mul_left _ (Nat.pow_le_pow_right (by decide) hr))
   have hstep := recBool_outer_comp_step maj3 g hproj hB
-    (hamp hn le_rfl (recBool maj3 d) g) (hrob (recBool maj3 r) (boolComp (recBool maj3 d) g))
+    (hamp hn (by omega) (recBool maj3 d) g) (hrob (recBool maj3 r) (boolComp (recBool maj3 d) g))
   have hpow : 2 ^ (5 * Nat.clog 2 (2 * k + 3) + 8) ≤ 2 ^ 8 * (25 * (L + 1)) ^ 5 := by
     refine (two_pow_five_clog_bound (2 * k + 3) 8).trans (Nat.mul_le_mul_left _ ?_)
     exact Nat.pow_le_pow_left (by omega) 5
@@ -312,7 +312,8 @@ theorem theorem_1_2_andOr_inner :
     (corollary_3_6_andOr_adeg_ub r).trans
       (Nat.mul_le_mul_left _ (Nat.pow_le_pow_right (by decide) hr))
   have hstep := recBool_inner_comp_step f andOr2 andOr2_surj hproj hB
-    (hamp hn le_rfl f (recBool andOr2 d)) (hrob (boolComp f (recBool andOr2 d)) (recBool andOr2 r))
+    (hamp hn (by omega) f (recBool andOr2 d))
+    (hrob (boolComp f (recBool andOr2 d)) (recBool andOr2 r))
   have hpow : 2 ^ (5 * Nat.clog 2 (2 * k + 3) + 27) ≤ 2 ^ 27 * (25 * (L + 1)) ^ 5 := by
     refine (two_pow_five_clog_bound (2 * k + 3) 27).trans (Nat.mul_le_mul_left _ ?_)
     exact Nat.pow_le_pow_left (by omega) 5
@@ -345,7 +346,8 @@ theorem theorem_1_2_andOr_outer :
     (corollary_3_6_andOr_adeg_ub r).trans
       (Nat.mul_le_mul_left _ (Nat.pow_le_pow_right (by decide) hr))
   have hstep := recBool_outer_comp_step andOr2 g hproj hB
-    (hamp hn le_rfl (recBool andOr2 d) g) (hrob (recBool andOr2 r) (boolComp (recBool andOr2 d) g))
+    (hamp hn (by omega) (recBool andOr2 d) g)
+    (hrob (recBool andOr2 r) (boolComp (recBool andOr2 d) g))
   have hpow : 2 ^ (5 * Nat.clog 2 (2 * k + 3) + 27) ≤ 2 ^ 27 * (25 * (L + 1)) ^ 5 := by
     refine (two_pow_five_clog_bound (2 * k + 3) 27).trans (Nat.mul_le_mul_left _ ?_)
     exact Nat.pow_le_pow_left (by omega) 5
@@ -520,7 +522,7 @@ theorem theorem_1_1_inner :
         t ^ (30 * Nat.clog 2 (4 * L + 11) + 162) :=
       approxDegree_le_card.trans (Nat.pow_le_pow_right (by omega) hr_bound)
     have hstep := recBool_inner_comp_step f h hsurj hproj hB
-      (hamp hn le_rfl f (recBool h d)) (hrob (boolComp f (recBool h d)) (recBool h r))
+      (hamp hn (by omega) f (recBool h d)) (hrob (boolComp f (recBool h d)) (recBool h r))
     calc approxDegree (1 / 3) f * approxDegree (1 / 3) (recBool h d)
         ≤ C₁ * C₂ * t ^ (30 * Nat.clog 2 (4 * L + 11) + 162) *
             approxDegree (1 / 3) (boolComp f (recBool h d)) := hstep
@@ -637,7 +639,7 @@ theorem theorem_1_1_outer_non_and_or :
         t ^ (30 * Nat.clog 2 (4 * L + 11) + 162) :=
       approxDegree_le_card.trans (Nat.pow_le_pow_right (by omega) hr_bound)
     have hstep := recBool_outer_comp_step h g hproj hB
-      (hamp htd le_rfl (recBool h d) g) (hrob (recBool h r) (boolComp (recBool h d) g))
+      (hamp htd (by omega) (recBool h d) g) (hrob (recBool h r) (boolComp (recBool h d) g))
     calc approxDegree (1 / 3) (recBool h d) * approxDegree (1 / 3) g
         ≤ C₁ * C₂ * t ^ (30 * Nat.clog 2 (4 * L + 11) + 162) *
             approxDegree (1 / 3) (boolComp (recBool h d) g) := hstep

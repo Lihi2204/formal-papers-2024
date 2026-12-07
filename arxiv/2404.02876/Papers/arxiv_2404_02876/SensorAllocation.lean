@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Yue Yu, Adam J. Thorpe, Jesse Milzman, David Fridovich-Keil, and Ufuk Topcu,
 "Sensing Resource Allocation Against Data-Poisoning Attacks in Traffic Routing",
-arXiv:2404.02876 (v1), https://arxiv.org/abs/2404.02876v1.
+arXiv:2404.02876 (v2), https://arxiv.org/abs/2404.02876v2.
 Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -31,7 +31,7 @@ import TauCeti.Probability.Distributions.Gaussian.Multivariate
 This module formalizes Section 3.1 (clustering), Section 3.2 (difference function), and
 Section 3.3 (optimal sensor allocation via lexicographic mixed-integer programming) of Yu, Thorpe,
 Milzman, Fridovich-Keil, and Topcu, *Sensing Resource Allocation Against Data-Poisoning Attacks in
-Traffic Routing* (`arXiv:2404.02876v1`, `selection/selection.tex`).
+Traffic Routing* (`arXiv:2404.02876v2`, `selection/selection.tex`).
 
 ## Main declarations
 

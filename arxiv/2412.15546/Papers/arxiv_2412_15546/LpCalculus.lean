@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
    Zhao-Rong Lai, Xiaotian Wu, Liangda Fang, Ziliang Chen, and Cheng Li,
    "De-singularity Subgradient for the $q$-th-Powered $\ell_p$-Norm Weber Location Problem",
-   arXiv:2412.15546 (v1), https://arxiv.org/abs/2412.15546.
+   arXiv:2412.15546 (v2), https://arxiv.org/abs/2412.15546.
    Original paper copyright (c) 2024 the authors, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -24,7 +24,7 @@ import TauCeti.Analysis.Convex.StrictConvexSpace
 # $\ell_p$ Norm, Element-Wise Signed Powers, and Strict Convexity
 
 Core $\ell_p$-norm and convexity infrastructure on `EuclideanSpace ℝ (Fin d)` for the
-$q$-th-powered $\ell_p$-norm Weber location problem (`arXiv:2412.15546v1`). This module defines
+$q$-th-powered $\ell_p$-norm Weber location problem (`arXiv:2412.15546v2`). This module defines
 the coordinate $\ell_p$ norm `lpNorm` via `PiLp (ENNReal.ofReal p)`, the element-wise signed
 power map `signedRpowVec`, and proves continuity, coercivity, convexity, and strict convexity of
 $y \mapsto \|y\|_p^q$ for $1 < p, q$.
@@ -49,7 +49,7 @@ $y \mapsto \|y\|_p^q$ for $1 < p, q$.
 
 ## Source correspondence
 
-- `arXiv:2412.15546v1` (`AAAI_qppnwaws.tex`):
+- `arXiv:2412.15546v2` (`AAAI_qppnwaws.tex`):
   - Section 3: convexity and strict convexity of
     $y \mapsto \|y\|_p^q$.
   - Section 3.2 & Supplementary Section B.4:

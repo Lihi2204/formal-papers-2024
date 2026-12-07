@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kaïs Ammari, Eric Bonnetier, Alessandro
    Duca, "Networks of sign-changing metamaterials: existence and spectral properties",
-   arXiv:2407.06661 (v1), https://arxiv.org/abs/2407.06661. Original paper copyright (c) 2024
+   arXiv:2407.06661 (v2), https://arxiv.org/abs/2407.06661. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (Section 5; see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 /-!
 # Mixed Dirichlet--Neumann Star-Graph Networks: Transmission Matrix and Well-Posedness
 
-This module formalizes Section 3 of Ammari--Bonnetier--Duca (`arXiv:2407.06661v1`) under standard
+This module formalizes Section 3 of Ammari--Bonnetier--Duca (`arXiv:2407.06661v2`) under standard
 Lean axioms: star networks with mixed external Dirichlet and Neumann boundary conditions and
 edgewise-constant sign-changing conductivities, the central-vertex transmission matrix $M$,
 harmonic-lift $T$-coercivity, resonance sharpness, pure-Dirichlet and pure-Neumann limiting
@@ -77,7 +77,7 @@ regimes, broken-interval networks, and general mixed-boundary star networks.
 
 ## Formalization Notes
 
-* In `arXiv:2407.06661v1`, the determinant display below `\eqref{M}` and Corollary 3.4 write the
+* In `arXiv:2407.06661v2`, the determinant display below `\eqref{M}` and Corollary 3.4 write the
   second sum with lower index $l = N_d^+ + N_n^+$ (and
   denominator $L_j$) instead of $l = N_d^+ + N_n^+ + 1$ with denominator $L_l$ as in
   `\eqref{boundary}` and `\eqref{gen}`. When $N_n^+ \ge 1$, index $l = N_d^+ + N_n^+$ is a

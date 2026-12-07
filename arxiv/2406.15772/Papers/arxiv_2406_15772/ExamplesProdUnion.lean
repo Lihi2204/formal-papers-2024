@@ -19,7 +19,7 @@ public import Papers.arxiv_2406_15772.Product
 
 This module formalizes the Cartesian product examples, infinite-radius separated-union examples,
 and quasi-center / finite-union examples in `ℤ × ℝ`, `ℝ × ℝ`, `ℝ`, and Euclidean planar subspaces
-from Badra and Singh, *Center and radius of a subset of metric space* (`arXiv:2406.15772v1`),
+from Badra and Singh, *Center and radius of a subset of metric space* (`arXiv:2406.15772v2`),
 proved under standard Lean axioms.
 
 ## Main declarations
@@ -45,11 +45,11 @@ proved under standard Lean axioms.
 
 ## Source correspondence
 
-- `arXiv:2406.15772v1`, Section 4: lines 429–434 (`example_4_2_i`, `example_4_2_ii`),
+- `arXiv:2406.15772v2`, Section 4: lines 429–434 (`example_4_2_i`, `example_4_2_ii`),
   lines 496–502 (`example_4_6_prod`, `example_4_6_euclidean`).
-- `arXiv:2406.15772v1`, Section 5: lines 643–644 (`example_line643_union_infinite_radius`),
+- `arXiv:2406.15772v2`, Section 5: lines 643–644 (`example_line643_union_infinite_radius`),
   line 647 (`StripHalfPlane`, `example_line647_strip_union`).
-- `arXiv:2406.15772v1`, Section 6: line 859 (`StripRungsSpace`,
+- `arXiv:2406.15772v2`, Section 6: line 859 (`StripRungsSpace`,
   `example_line859_quasiradius_gt_radius`), line 908 (`example_line908_quasicenter_not_mono`),
   lines 1019–1021 (`example_line1019_three_intervals`).
 

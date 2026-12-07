@@ -1,14 +1,16 @@
-# Formalization of `arXiv:2403.20059v1`
+# Formalization of `arXiv:2403.20059v3`
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Marco Calderini, Roberto Civino, and Riccardo Invernizzi,
-*Optimal s-boxes against alternative operations and linear propagation* (`arXiv:2403.20059v1`).
+*Optimal s-boxes against alternative operations and linear propagation* (`arXiv:2403.20059v3`).
 
 ## Source & Attribution
 
 - **Title**: *Optimal s-boxes against alternative operations and linear propagation*
 - **Author(s)**: Marco Calderini, Roberto Civino, Riccardo Invernizzi
 - **Copyright**: Copyright © 2025 Marco Calderini, Roberto Civino, Riccardo Invernizzi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2403.20059 (`arXiv:2403.20059v1`); DOI: https://doi.org/10.1016/j.disc.2025.114870; Discrete Mathematics
+- **Source**: https://arxiv.org/abs/2403.20059 (`arXiv:2403.20059v3`); DOI: https://doi.org/10.1016/j.disc.2025.114870; Discrete Mathematics
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -16,11 +18,11 @@ Lean 4 formalization of Marco Calderini, Roberto Civino, and Riccardo Invernizzi
 ## Scope
 
 All mathematical definitions, lemmas, propositions, theorems, corollaries, examples, and
-cryptographic S-box tables in `arXiv:2403.20059v1` (Sections 1–4 and
+cryptographic S-box tables in `arXiv:2403.20059v3` (Sections 1–4 and
 Appendix A) are formalized and proved under **standard Lean axioms** (`propext`,
 `Classical.choice`, `Quot.sound`), with zero custom axioms.
 
-Four statements in `arXiv:2403.20059v1` are false as literally written; each has a
+Four statements in `arXiv:2403.20059v3` are false as literally written; each has a
 compiled Lean counterexample and a repaired theorem documented in
 [Formalization Notes](#formalization-notes).
 
@@ -74,7 +76,7 @@ lake exe axioms --module Papers.arxiv_2403_20059
 ## Formalization Notes
 
 This section records statements and formulas in Marco Calderini, Roberto Civino, and Riccardo Invernizzi,
-*Optimal s-boxes against alternative operations and linear propagation* (`arXiv:2403.20059v1`),
+*Optimal s-boxes against alternative operations and linear propagation* (`arXiv:2403.20059v3`),
 that are false as literally written under the paper's standing assumptions, together with our Lean
 counterexamples and repaired theorems.
 

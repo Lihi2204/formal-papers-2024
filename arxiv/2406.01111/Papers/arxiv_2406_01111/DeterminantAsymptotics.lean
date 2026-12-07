@@ -30,7 +30,7 @@ linear recurrence sequences as factors"* (`arXiv:2406.01111v1`):
    rows $0 < i < d - 2$ and $i \in \{d - 2, d - 1\}$.
 -/
 
-@[expose] public section
+public section
 
 open Filter Module NumberField NumberField.InfinitePlace NumberField.Units
 open Polynomial TauCeti.GlobalNumberFields TauCeti.NumberField TauCeti.NumberField.Units

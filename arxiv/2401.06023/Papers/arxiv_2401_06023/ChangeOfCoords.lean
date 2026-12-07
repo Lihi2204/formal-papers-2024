@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Hoon Hong and Ezra Nance, "Almost Bijective Parametrization of 3 x 3 Copositive Matrices",
-arXiv:2401.06023v1 (2024-01-11), https://arxiv.org/abs/2401.06023. Original paper copyright (c)
+arXiv:2401.06023v2 (2024-01-11), https://arxiv.org/abs/2401.06023. Original paper copyright (c)
 2024 the authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -29,7 +29,7 @@ import TauCeti.Analysis.Convex.OpenSimplex
 Characterization of the standard $2$-simplex $\Delta_3$, the pairwise-sum simplex
 $\mathrm{conv}\{e_1+e_2, e_1+e_3, e_2+e_3\}$ and their intrinsic interiors, together with the
 bijectivity of the change-of-coordinates map $\psi$ from Section 4 of Hoon Hong and Ezra Nance,
-*Almost Bijective Parametrization of $3 \times 3$ Copositive Matrices* (`arXiv:2401.06023v1`,
+*Almost Bijective Parametrization of $3 \times 3$ Copositive Matrices* (`arXiv:2401.06023v2`,
 2024-01-11):
 
 * Intrinsic interior characterization of `stdSimplex3` (`mem_intrinsicInterior_stdSimplex3_iff`)
@@ -65,7 +65,7 @@ bijectivity of the change-of-coordinates map $\psi$ from Section 4 of Hoon Hong 
 
 ## Source correspondence
 
-Read against `paper.tex` (`arXiv:2401.06023v1`, 2024-01-11):
+Read against `paper.tex` (`arXiv:2401.06023v2`, 2024-01-11):
 
 * Section 3 (`paper.tex:453-455`): `pairwiseSumLinearEquiv`,
   `mem_intrinsicInterior_stdSimplex3_iff`, `mem_intrinsicInterior_pairwiseSumSimplex3_iff`.

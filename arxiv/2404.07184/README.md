@@ -1,5 +1,7 @@
 # Homology of Moment Frames (`arXiv:2404.07184v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Homology of Moment Frames** by Zoe Cooperband, Allan McRobie, Cameron
 Millar, and Bernd Schulze (`arXiv:2404.07184v1`).
 
@@ -26,10 +28,9 @@ Millar, and Bernd Schulze (`arXiv:2404.07184v1`).
 - **Disclaimer of Warranties**: The source paper and this adapted formalization are provided as-is
   and without warranties of any kind, as set out in Section 5 of the CC BY 4.0 license
   ([https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
-- **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2404_07184/` and
-  `Papers/arxiv_2404_07184.lean`, together with `README.md`, are an AI-generated
-  formalization adapted from the source preprint. No endorsement by or affiliation with the original
-  authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2404_07184/`,
+  together with `README.md`, are an AI-generated formalization adapted from the source preprint.
+  No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
@@ -56,12 +57,11 @@ Millar, and Bernd Schulze (`arXiv:2404.07184v1`).
 
 | Source section | Lean module | Main declarations |
 |:--- |:--- |:--- |
-| Section 2 (`Cosheaves and Truss Statics`) | `PaperLib.AlgebraicTopology.CellularCosheaf.Basic` | `SimpleGraph.CellularCosheaf`, `SimpleGraph.CellularCosheaf.boundary`, `SimpleGraph.CellularCosheaf.H1`, `SimpleGraph.CellularCosheaf.H0`, `SimpleGraph.constantCosheaf` |
-| Section 5 (`Cosheaf homology LES`) | `PaperLib.AlgebraicTopology.CellularCosheaf.ExactSequence` | `SimpleGraph.CellularCosheaf.IsShortExact`, `SimpleGraph.CellularCosheaf.IsShortExact.connectingHom` |
+| Section 2 (`Cosheaves and Truss Statics`) | `PaperLib.AlgebraicTopology.Cellular.Cosheaf.Basic` | `PaperLib.SimpleGraph.CellularCosheaf`, `boundary`, `H1`, `H0`, `PaperLib.SimpleGraph.constantCosheaf` |
+| Section 5 (`Cosheaf homology LES`) | `PaperLib.AlgebraicTopology.Cellular.Cosheaf.ExactSequence` | `PaperLib.SimpleGraph.CellularCosheaf.IsShortExact`, `connectingHom`, `range_h0Map_eq_ker`, `h0Map_surjective`, `alternating_finrank_eq_zero` |
 | Section 2–3 (`Exterior bivectors and frameworks`) | `Papers.arxiv_2404_07184.Defs` | `Bivector`, `wedge2`, `BarJointFramework`, `edgeDirection`, `edgeLineSubmodule` |
 | Section 2–4 (`F, M, N, and 0 → F → M → N → 0`) | `Papers.arxiv_2404_07184.Cosheaves` | `forceCosheaf`, `ForceCouple`, `momentCosheaf`, `momentCosheafIsoConstant`, `anchoredCosheaf`, `forceMomentAnchoredShortExact` |
-| Section 2, 3 & 5 (`Maxwell--Calladine, Theorem 9, Theorem 10`) | `Papers.arxiv_2404_07184.Homology` | `maxwell_calladine_count`, `finrank_momentH0_eq`, `finrank_momentH1_two_eq`, `subsingleton_anchoredH0_two_of_connected`, `mechanisms_from_anchored_frame`, `anchor_frame_stress_count_two`, `anchor_frame_stress_count_three` |
-| Section 3 & 5 (`Examples 4, 8; Figure 3`) | `Papers.arxiv_2404_07184.Examples` | `horizontalEdge_momentBoundary_endpoints`, `box_homology_dimensions`, `boxMomentH1_injective_to_anchored`, `box_shear_mechanism_from_anchored` |
-| Section 5.1 (`Example 11; Figure 4`) | `Papers.arxiv_2404_07184.Desargues` | `desargues_concurrent_homology_dimensions`, `desargues_perturbed_homology_dimensions` |
+| Section 2, 3 & 5 (`Maxwell--Calladine, Theorem 9, Theorem 11`) | `Papers.arxiv_2404_07184.Homology` | `maxwell_calladine_count`, `finrank_momentH0_eq`, `finrank_momentH1_two_eq`, `subsingleton_anchoredH0_two_of_connected`, `forceMomentAnchored_sixTerm_exact`, `surjective_forceToMoment_h0Map_of_subsingleton`, `mechanisms_from_anchored_frame`, `orthogonal_range_h1Map_eq_range_adjoint`, `anchoredH1OrthogonalSplittingAdjoint`, `alternating_finrank_reduced_exact_sequence`, `anchor_frame_stress_count_two`, `anchor_frame_stress_count_three` |
+| Section 3 & 5 (`Examples 4, 10; Figure 3`) | `Papers.arxiv_2404_07184.Examples` | `horizontalEdge_momentBoundary_endpoints`, `box_homology_dimensions`, `boxMomentH1_injective_to_anchored`, `box_shear_mechanism_from_anchored` |
+| Section 5.1 (`Example 12; Figure 4`) | `Papers.arxiv_2404_07184.Desargues` | `desargues_concurrent_homology_dimensions`, `desargues_perturbed_homology_dimensions` |
 | Section 2 (`Example 2 coordinate order`) | `Papers.arxiv_2404_07184.Errata` | `swappedAxialVector2_not_cosheaf_comm`, `unswappedAxialVector2_cosheaf_comm` |
-| Umbrella export | `Papers.arxiv_2404_07184` | Re-exports `Defs`, `Cosheaves`, `Homology`, `Examples`, `Desargues`, and `Errata` |

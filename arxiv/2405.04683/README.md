@@ -1,5 +1,7 @@
 # Formalization of *Multicomplex Ideals, Modules and Hilbert Spaces* (`arXiv:2405.04683`)
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Derek Courchesne and Sébastien Tremblay
 - **Title**: *Multicomplex Ideals, Modules and Hilbert Spaces*
 - **Source**: `arXiv:2405.04683` (`main.tex`; published in *Advances in Applied Clifford Algebras*, Vol. 35, Art. 9, 2025)
@@ -34,7 +36,7 @@ The notes below record statements that do not hold as stated found while formali
 - **Title**: *Multicomplex Ideals, Modules and Hilbert Spaces*
 - **Author(s)**: Derek Courchesne, Sébastien Tremblay
 - **Copyright**: Copyright © 2024 Derek Courchesne, Sébastien Tremblay (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.04683v2 (`arXiv:2405.04683v2`); DOI: https://doi.org/10.1007/s00006-025-01373-y; Advances in Applied Clifford Algebras, Volume 35, Article 9 (2025)
+- **Source**: https://arxiv.org/abs/2405.04683v4 (`arXiv:2405.04683v4`); DOI: https://doi.org/10.1007/s00006-025-01373-y; Advances in Applied Clifford Algebras, Volume 35, Article 9 (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

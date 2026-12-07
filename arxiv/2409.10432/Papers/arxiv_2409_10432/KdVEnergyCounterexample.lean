@@ -11,16 +11,16 @@ module
 -/
 
 public import Papers.arxiv_2409_10432.Defs
-public import Papers.arxiv_2409_10432.FullOrderModel
-public import Papers.arxiv_2409_10432.KahanHelpers
 public import Papers.arxiv_2409_10432.KdVCaseStudy
+import Papers.arxiv_2409_10432.FullOrderModel
+import Papers.arxiv_2409_10432.KahanHelpers
 
 /-!
 # Counterexample to the Preprint KdV Discrete Polarized Energy Formula
 
 This module formalizes an explicit 3-node periodic counterexample refuting the un-repaired
 discrete polarized energy formula printed in Section 4.2 (`num.tex`,
-line 222, and `\label{eqn:KdV-rom-pol-ener}`, line 238) of Yıldız, Goyal, and Benner
+Eq. (4.14), line 222, and Eq. (4.16), line 238) of Yıldız, Goyal, and Benner
 (`arXiv:2409.10432v1`).
 
 ## Main declarations

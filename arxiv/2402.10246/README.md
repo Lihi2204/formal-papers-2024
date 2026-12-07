@@ -1,8 +1,10 @@
-# A Random-Player Game and Derangement Numbers (`arXiv:2402.10246v1`)
+# A Random-Player Game and Derangement Numbers (`arXiv:2402.10246v4`)
+
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of every definition, recurrence, analytical derivation, algebraic derivation,
 and main result in Yehonatan Fridman's preprint *A Random-Player Game and Derangement Numbers*
-(`arXiv:2402.10246v1`). All declarations are proved unconditionally under standard Lean axioms
+(`arXiv:2402.10246v4`). All declarations are proved unconditionally under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms or external assumptions.
 
 ## Source & Attribution
@@ -10,7 +12,7 @@ and main result in Yehonatan Fridman's preprint *A Random-Player Game and Derang
 - **Title**: A Random-Player Game and Derangement Numbers
 - **Author**: Yehonatan Fridman (Ben-Gurion University, NRCN, Israel)
 - **Copyright**: Copyright © 2024 Yehonatan Fridman (retained under CC BY 4.0)
-- **Source**: https://arxiv.org/abs/2402.10246v1 (`arXiv:2402.10246v1`, dated 2024-02-15)
+- **Source**: https://arxiv.org/abs/2402.10246v4 (`arXiv:2402.10246v4`, dated 2024-02-15)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) —
   https://creativecommons.org/licenses/by/4.0/ (legal code:
   https://creativecommons.org/licenses/by/4.0/legalcode)
@@ -18,7 +20,7 @@ and main result in Yehonatan Fridman's preprint *A Random-Player Game and Derang
   of any kind (see Section 5 of CC BY 4.0, https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: The Lean 4 modules under `Papers/arxiv_2402_10246/` (and
   umbrella `Papers/arxiv_2402_10246.lean`) together with `README.md` are an
-  AI-generated formalization adapted from `arXiv:2402.10246v1`, translating and formalizing the
+  AI-generated formalization adapted from `arXiv:2402.10246v4`, translating and formalizing the
   paper's mathematical definitions, equations, and proofs in Lean 4. No endorsement by or
   affiliation with the original author or copyright holder is implied.
 
@@ -66,7 +68,7 @@ prove:
 
 ## Section-to-Module Mapping
 
-| Paper Section / Equations (`arXiv:2402.10246v1`) | Lean Module | Key Declarations |
+| Paper Section / Equations (`arXiv:2402.10246v4`) | Lean Module | Key Declarations |
 |:--- |:--- |:--- |
 | Section 1 (Game Definition) & Section 2 base cases, Eqs. `(1)`–`(2)` | `Papers/arxiv_2402_10246/Game.lean` | `Papers.arxiv_2402_10246.PileGamePlayer`, `Papers.arxiv_2402_10246.pileGameStepPMF`, `Papers.arxiv_2402_10246.pileGameKernel`, `Papers.arxiv_2402_10246.pileGameLaw`, `Papers.arxiv_2402_10246.pileGameLaw_inter_step_random`, `Papers.arxiv_2402_10246.randomWinProb`, `Papers.arxiv_2402_10246.deterministicWinProb`, `Papers.arxiv_2402_10246.deterministicWinProb_add_randomWinProb`, `Papers.arxiv_2402_10246.randomWinProb_eq_cond_sum`, `Papers.arxiv_2402_10246.randomWinProb_rec` |
 | Abstract, Section 2 Eqs. `(3)`–`(10)`, derangements & limit, Section 3 | `Papers/arxiv_2402_10246/GeneratingFunction.lean` | `Papers.arxiv_2402_10246.randomWinGenFun`, `Papers.arxiv_2402_10246.sub_one_mul_deriv_randomWinGenFun`, `Papers.arxiv_2402_10246.randomWinGenFun_eq_div`, `Papers.arxiv_2402_10246.randomWinGenFun_eq_cauchy_tsum`, `Papers.arxiv_2402_10246.randomWinProb_eq_one_sub_altSum`, `Papers.arxiv_2402_10246.deterministicWinProb_eq_numDerangements_div_factorial`, `Papers.arxiv_2402_10246.deterministicWinProb_card_eq_uniformMeasure_derangements`, `Papers.arxiv_2402_10246.tendsto_deterministicWinProb_atTop` |

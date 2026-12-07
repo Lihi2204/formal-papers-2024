@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Liuquan Yao, Zhichao Liu, Yuan Li, Huazi
    Zhang, Jun Wang, Guiying Yan, Zhiming Ma, "New Partial Orders of Polar Codes for BMSC",
-   arXiv:2404.06736 (v1), https://arxiv.org/abs/2404.06736. Original paper copyright (c) 2024
+   arXiv:2404.06736 (v2), https://arxiv.org/abs/2404.06736. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ public import Papers.arxiv_2404_06736.BecCheck
 # Concrete Partial Order Examples and $\beta$-Expansion Bounds
 
 Formalizes Section 3.2 Examples 1–6 of
-`paper-PO-ieee-letters.tex` (`arXiv:2404.06736v1`) under
+`paper-PO-ieee-letters.tex` (`arXiv:2404.06736v2`) under
 standard Lean axioms.
 
 ## Main declarations
@@ -38,7 +38,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-* `paper-PO-ieee-letters.tex` (`arXiv:2404.06736v1`, Section 3.2):
+* `paper-PO-ieee-letters.tex` (`arXiv:2404.06736v2`, Section 3.2):
   * Example 1(a)–(c) — `example_1a`, `example_1b`, `example_1c`, `example_1c_pow`
   * Example 2(a)–(c) — `example_2a`, `example_2b`, `example_2c`, `example_2c_pow`
   * Example 3(a)–(c) — `example_3a`, `example_3b`, `example_3c`, `example_3c_pow`

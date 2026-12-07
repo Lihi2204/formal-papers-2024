@@ -39,12 +39,12 @@ All declarations are proved under standard Lean axioms.
 
 ## Source correspondence
 
-Anchored to `Paper__Clean_for_ArXiv_.tex` (`arXiv:2410.04860v2`,
+Anchored to `Paper__Clean_for_ArXiv_.tex` (`arXiv:2410.04860v1`,
 Section 1, lines 114–177).
 
 ## Formalization Notes
 
-In `Paper__Clean_for_ArXiv_.tex` (`arXiv:2410.04860v2`, line 176),
+In `Paper__Clean_for_ArXiv_.tex` (`arXiv:2410.04860v1`, line 176),
 for $T \in \mathrm{SYT}^{+4}(3 \times 4)$ with $D^{+4}(T) = \{5, 6, 9, 10, 12, 15\}$ (1-indexed;
 `{4, 5, 8, 9, 11, 14}` 0-indexed), the paper states $\mathrm{comaj}^{+4}(T) = 38$, whereas
 $(16 - 5) + (16 - 6) + (16 - 9) + (16 - 10) + (16 - 12) + (16 - 15) = 11 + 10 + 7 + 6 + 4 + 1 =

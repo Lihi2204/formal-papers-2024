@@ -48,9 +48,7 @@ stability of Filippov solutions, finite-time settling on `Ĝᵃᵛ ≡ 0` within
 ## Source correspondence
 
 Corresponds to `VSS_2024_SMC-NES_v10.tex` (`arXiv:2405.15762`),
-Section II-E (`\label{eq:dotHatGav_event_1}`–`\label{eq:hatGav_event_1}`) and Section III,
-Theorem 1 (`\label{thm:NETESC_2}`, lines 491–568, equations `\label{eq:Vav_event_pf2}`–
-`\label{eq:tildeTheta_2_20240514}`).
+Section II-E (Eqs. (67)–(69)) and Section III, Theorem 1 (lines 491–568, Eq. (74)–line 567).
 
 ## Formalization Notes
 
@@ -761,8 +759,7 @@ theorem avg_finiteTime_sliding_orig {g : DuopolyGame} {K₁ K₂ : ℝ} (hA1 : A
         mul_le_mul_of_nonneg_left (by linarith) (norm_nonneg _)
     _ = M_θ * ‖θTilde 0‖ - m * t := by ring
 
-/-- **Theorem 1 Part I (scaled time `t̄ = ω t`)**: matching
-`\label{eq:tildeTheta_1_20240514}`–`\label{eq:tildeTheta_2_20240514}` with settling time
+/-- **Theorem 1 Part I (scaled time `t̄ = ω t`)**: matching lines 566–567 with settling time
 `t̄_s ≤ ω ‖G₀‖ / α₀`. -/
 theorem avg_finiteTime_sliding_scaled {g : DuopolyGame} {K₁ K₂ ω : ℝ} (hA1 : Assumption1 g K₁ K₂)
     (hω : 0 < ω) {G₀ : EuclideanSpace ℝ (Fin 2)} {GBar : ℝ → EuclideanSpace ℝ (Fin 2)}

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikola B. Kovachki, Samuel Lanthaler,
-   Hrushikesh Mhaskar, "Data Complexity Estimates for Operator Learning", arXiv:2405.15992 (v1),
+   Hrushikesh Mhaskar, "Data Complexity Estimates for Operator Learning", arXiv:2405.15992 (v2),
    https://arxiv.org/abs/2405.15992. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import TauCeti.MeasureTheory.Function.L2Space
 public import TauCeti.MeasureTheory.Function.Lp.Norm
 
 /-!
-# Spatial $L^2$ Carriers and Real/Complex Fourier Modes for `arXiv:2405.15992v1`
+# Spatial $L^2$ Carriers and Real/Complex Fourier Modes for `arXiv:2405.15992v2`
 
 This module defines the canonical spatial Hilbert spaces $L^2((0, 1)^d; \mathbb{R}^{d_c})$ and
 $L^2((0, 1)^d; \mathbb{C}^{d_c})$ on the unit cube, together with:
@@ -56,7 +56,7 @@ $L^2((0, 1)^d; \mathbb{C}^{d_c})$ on the unit cube, together with:
 
 ## Source correspondence
 
-* `paper.tex` (`arXiv:2405.15992v1`):
+* `paper.tex` (`arXiv:2405.15992v2`):
   - Section 3.0.1 (lines 480–490): complex spectral multipliers $\hat{P}_k \in \mathbb{C}^{d_c
     \times d_c}$ and Fourier biases $\hat{b}_k \in \mathbb{C}^{d_c}$ over $|k|_{\ell^\infty} <
     \kappa$.

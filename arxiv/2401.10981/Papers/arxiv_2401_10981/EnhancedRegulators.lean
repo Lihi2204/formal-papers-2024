@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antonio Padilla, Robert G. C. Smith,
-   "Smoothed asymptotics: from number theory to QFT", arXiv:2401.10981 (v1),
+   "Smoothed asymptotics: from number theory to QFT", arXiv:2401.10981 (v2),
    https://arxiv.org/abs/2401.10981. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,8 +30,8 @@ import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 # Enhanced Regulators for Smoothed Asymptotics
 
 This module formalizes Section 2.2 enhanced regulators of Padilla and Smith
-(`arXiv:2401.10981v1`, lines 286–300 and 326–333): the trigonometric–exponential family
-`\eqref{etaz}`, its special case $e^{-x}\cos x$ together with its full Mellin moment formula and
+(`arXiv:2401.10981v2`, lines 286–300 and 326–333): the trigonometric–exponential family
+Eq. (26), its special case $e^{-x}\cos x$ together with its full Mellin moment formula and
 higher-order enhancedness, Algorithm 1 (power substitution), Algorithm 2 (repeated
 differentiation for single orders $z$ and ranges $[r, s]$), and the Laguerre example of order
 $[0, s]$. (Algorithm 3 via Schwinger proper time is treated in `SchwingerRegulators.lean` and
@@ -40,7 +40,7 @@ $[0, s]$. (Algorithm 3 via Schwinger proper time is treated in `SchwingerRegulat
 ## Main declarations
 
 - `trigRegulator`, `trigRegulator_isEnhancedOrder_of_pos`, `trigRegulator_zero_isEnhancedOrder`,
-  `not_isHalfLineSchwartz_trigRegulator_zero_zero`: the family `\eqref{etaz}` for
+  `not_isHalfLineSchwartz_trigRegulator_zero_zero`: the family Eq. (26) for
   $0 < \theta < \pi/2$ (all $z \ge 0$) and $\theta = 0$ ($z \ge 1$), plus failure of Schwartz
   decay at $(z, \theta) = (0, 0)$.
 - `expCosRegulator`, `mellinMoment_expCosRegulator`, `expCosRegulator_isEnhancedOrder_four_mul`,
@@ -58,8 +58,8 @@ $[0, s]$. (Algorithm 3 via Schwinger proper time is treated in `SchwingerRegulat
 
 ## Source correspondence
 
-- `QFT1PRDv1revised.tex` (`arXiv:2401.10981v1`):
-  Section 2.2 (`\label{SectTaosmoothasymptotics}`, lines 286–300 and 323–333).
+- `QFT1PRDv1revised.tex` (`arXiv:2401.10981v2`):
+  Section 2.2 (lines 286–300 and 323–333).
 
 ## Formalization Notes
 
@@ -73,9 +73,9 @@ namespace Papers.arxiv_2401_10981
 open MeasureTheory Filter Set Real Asymptotics
 open scoped Topology ContDiff
 
-/-! ### 1. Trigonometric–Exponential Enhanced Regulators `\eqref{etaz}` -/
+/-! ### 1. Trigonometric–Exponential Enhanced Regulators Eq. (26) -/
 
-/-- Trigonometric–exponential enhanced regulator family `\eqref{etaz}`:
+/-- Trigonometric–exponential enhanced regulator family Eq. (26):
 $\eta_{[z]}(x) =
 e^{-x\cot\left(\frac{\pi/2 - \theta}{z+1}\right)} \frac{\cos(x+\theta)}{\cos\theta}$. -/
 noncomputable def trigRegulator (z : ℕ) (θ x : ℝ) : ℝ :=
@@ -96,7 +96,7 @@ theorem trigRegulator_apply (z : ℕ) (θ x : ℝ) :
         (Real.cos (x + θ) / Real.cos θ) := by
   rfl
 
-/-- Special enhanced regulator $\eta_{[1]}(x) = e^{-x} \cos x$ obtained from `\eqref{etaz}` at
+/-- Special enhanced regulator $\eta_{[1]}(x) = e^{-x} \cos x$ obtained from Eq. (26) at
 $z = 1, \theta = 0$. -/
 noncomputable def expCosRegulator (x : ℝ) : ℝ :=
   Real.exp (-x) * Real.cos x
@@ -448,7 +448,7 @@ theorem mellinMoment_trigRegulator_of_pos (z : ℕ) {θ : ℝ} (hθ0 : 0 < θ)
   rw [harg, Real.cos_pi_div_two, mul_zero, mul_zero]
 
 /-- For every $z \in \mathbb{N}$ and $0 < \theta < \pi / 2$, `trigRegulator z θ` is an enhanced
-regulator of order $z$ (`\eqref{etaz}`, lines 287–289). -/
+regulator of order $z$ (Eq. (26), lines 287–289). -/
 theorem trigRegulator_isEnhancedOrder_of_pos (z : ℕ) {θ : ℝ} (hθ0 : 0 < θ)
     (hθπ : θ < Real.pi / 2) :
     IsEnhancedOrder z (trigRegulator z θ) :=
@@ -490,7 +490,7 @@ theorem tendsto_smoothed_monomial_trigRegulator_zero {z : ℕ} (hz : 1 ≤ z) :
       atTop (𝓝 (riemannZeta (-(z : ℂ))).re) :=
   tendsto_smoothed_monomial_of_isEnhancedOrder z (trigRegulator_zero_isEnhancedOrder hz)
 
-/-- At $z = 0$ and $\theta = 0$, `\eqref{etaz}` degenerates to $\cos x$. -/
+/-- At $z = 0$ and $\theta = 0$, Eq. (26) degenerates to $\cos x$. -/
 theorem trigRegulator_zero_zero_eq_cos (x : ℝ) :
     trigRegulator 0 0 x = Real.cos x := by
   have hcot : Real.cot (Real.pi / 2) = 0 := by
@@ -578,7 +578,7 @@ theorem tendsto_sum_pnat_mul_expCosRegulator :
       atTop (𝓝 (-1 / 12)) :=
   tendsto_smoothed_linear_of_isEnhancedOrder expCosRegulator_isEnhancedOrder_one
 
-/-- Periodicity of enhancedness for `\eqref{etaz}` at $\theta = 0$ (line 292): for $z \ge 1$ and
+/-- Periodicity of enhancedness for Eq. (26) at $\theta = 0$ (line 292): for $z \ge 1$ and
 any $m \in \mathbb{N}$, `trigRegulator z 0` is enhanced of order $z + 2(z + 1)m$. -/
 theorem trigRegulator_zero_isEnhancedOrder_periodic {z : ℕ} (hz : 1 ≤ z) (m : ℕ) :
     IsEnhancedOrder (z + 2 * (z + 1) * m) (trigRegulator z 0) := by
@@ -694,7 +694,7 @@ private lemma descFactorial_cast_eq_div {z k : ℕ} (hkz : k ≤ z) :
     exact_mod_cast hmul
   exact eq_div_of_mul_eq hfact hmul_r
 
-/-- Exact antiderivative identity `\eqref{298}` / `\eqref{328}` for Algorithm 2: for `z ≤ s` and
+/-- Exact antiderivative identity line 298 / line 328 for Algorithm 2: for `z ≤ s` and
 any `IsHalfLineSchwartz χ`,
 $\frac{d}{dx} \sum_{k=0}^z (-1)^k \frac{z!}{(z-k)!} x^{z-k} \chi^{(s-k)}(x)
 = x^z \chi^{(s+1)}(x)$. -/
@@ -841,7 +841,7 @@ theorem alg2_range_isEnhancedRange {χ : ℝ → ℝ} (hχ : IsHalfLineSchwartz 
 
 /-! ### 4. Laguerre Enhanced Regulators of Order `[0, s]` -/
 
-/-- Auxiliary Laguerre generator `\eqref{330}`: $\chi(x) = e^{-x} \frac{x^{s+1}}{(s+1)!}$. -/
+/-- Auxiliary Laguerre generator line 330: $\chi(x) = e^{-x} \frac{x^{s+1}}{(s+1)!}$. -/
 noncomputable def laguerreChi (s : ℕ) (x : ℝ) : ℝ :=
   Real.exp (-x) * x ^ (s + 1) / ((s + 1).factorial : ℝ)
 
@@ -856,7 +856,7 @@ theorem laguerreChi_apply (s : ℕ) (x : ℝ) :
     laguerreChi s x = Real.exp (-x) * x ^ (s + 1) / ((s + 1).factorial : ℝ) := by
   rfl
 
-/-- Laguerre enhanced regulator of order `[0, s]` `\eqref{332}`:
+/-- Laguerre enhanced regulator of order `[0, s]` line 332:
 $\eta_{[0, s]}(x) = e^{-x} \sum_{k=0}^{s+1} \binom{s+1}{k} \frac{(-x)^k}{k!}$. -/
 noncomputable def laguerreRegulator (s : ℕ) (x : ℝ) : ℝ :=
   Real.exp (-x) * ∑ k ∈ Finset.range (s + 2),
@@ -916,7 +916,7 @@ theorem iteratedDeriv_laguerreChi_zero_of_le {s k : ℕ} (hks : k ≤ s) :
     ring
   rw [hsum0, smul_zero]
 
-/-- Exact derivative identity relating `\eqref{330}` and `\eqref{332}`:
+/-- Exact derivative identity relating line 330 and line 332:
 $\eta_{[0, s]}(x) = \frac{d^{s+1}}{dx^{s+1}}\left(e^{-x}\frac{x^{s+1}}{(s+1)!}\right)$. -/
 theorem laguerreRegulator_eq_iteratedDeriv (s : ℕ) :
     laguerreRegulator s = iteratedDeriv (s + 1) (laguerreChi s) := by
@@ -957,7 +957,7 @@ theorem laguerreRegulator_eval_zero (s : ℕ) : laguerreRegulator s 0 = 1 := by
   rw [Finset.sum_congr rfl hterm, Finset.sum_ite_eq']
   simp
 
-/-- Laguerre regulators `\eqref{332}` are enhanced regulators of order $[0, s]$
+/-- Laguerre regulators line 332 are enhanced regulators of order $[0, s]$
 (lines 330–333). -/
 theorem laguerreRegulator_isEnhancedRange (s : ℕ) :
     IsEnhancedRange 0 s (laguerreRegulator s) := by

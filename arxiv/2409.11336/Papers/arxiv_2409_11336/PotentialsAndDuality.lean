@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arindam Mallick, Alexei Andreanov, "Flat
-   bands in tight-binding lattices with anisotropic potentials", arXiv:2409.11336 (v1),
+   bands in tight-binding lattices with anisotropic potentials", arXiv:2409.11336 (v2),
    https://arxiv.org/abs/2409.11336, DOI: https://doi.org/10.1103/PhysRevB.111.014201. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -55,7 +55,7 @@ the exact Aubry–André modified Fourier duality transformation of Appendix B.
 
 * Section IV (`sec:numerical`), Eqs. `(14)`–`(18)` (`eq:ipr_ent`, `eq:1D_sin_aa`,
   `eq:arctan_pot`, `eq:poly_pot`) and Section V (`sec:concl`) in
-  `aa_fb_2_Jan_2025.tex` (`arXiv:2409.11336v1`).
+  `aa_fb_2_Jan_2025.tex` (`arXiv:2409.11336v2`).
 * Appendix B (`app:transition_deriv`), Eqs. `(B1)`–`(B6)` (`eq:eigen_2d_AA`,
   `eq:app_fourier`, `eq:app_aa_trans`, `eq:app_kc`).
 

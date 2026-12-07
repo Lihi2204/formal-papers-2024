@@ -1,8 +1,10 @@
 # Movable Antenna-Aided Near-Field Integrated Sensing and Communication
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-This document records three mathematical discrepancies identified in the compiled LaTeX source (`MA_ISAC.tex`, `arXiv:2412.19470v1`, *Movable Antenna-Aided Near-Field Integrated Sensing and Communication* by Jingze Ding, Zijian Zhou, Xiaodan Shao, Bingli Jiao, and Rui Zhang) when formalizing every statement and proof in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). For each item, a jointly feasible uniform spherical-wave (USW) near-field ISAC realization witnessing the discrepancy is proved in `Papers/arxiv_2412_19470/ErrataCounterexamples.lean`, alongside both the literal printed expression and the repaired expression.
+This document records three mathematical discrepancies identified in the compiled LaTeX source (`MA_ISAC.tex`, `arXiv:2412.19470v2`, *Movable Antenna-Aided Near-Field Integrated Sensing and Communication* by Jingze Ding, Zijian Zhou, Xiaodan Shao, Bingli Jiao, and Rui Zhang) when formalizing every statement and proof in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). For each item, a jointly feasible uniform spherical-wave (USW) near-field ISAC realization witnessing the discrepancy is proved in `Papers/arxiv_2412_19470/ErrataCounterexamples.lean`, alongside both the literal printed expression and the repaired expression.
 
 ---
 
@@ -44,19 +46,19 @@ This document records three mathematical discrepancies identified in the compile
 - **Title**: *Movable Antenna-Aided Near-Field Integrated Sensing and Communication*
 - **Author(s)**: Jingze Ding, Zijian Zhou, Xiaodan Shao, Bingli Jiao, Rui Zhang
 - **Copyright**: Copyright © 2025 Jingze Ding, Zijian Zhou, Xiaodan Shao, Bingli Jiao, Rui Zhang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2412.19470 (`arXiv:2412.19470v1`); DOI: https://doi.org/10.1109/TWC.2025.3584833; arXiv cs.IT (2025)
+- **Source**: https://arxiv.org/abs/2412.19470 (`arXiv:2412.19470v2`); DOI: https://doi.org/10.1109/TWC.2025.3584833; arXiv cs.IT (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This Lean 4 formalization (`Papers.arxiv_2412_19470`, root module `Papers/arxiv_2412_19470.lean`) formalizes all mathematical definitions, optimization problems, analytical propositions, algorithmic invariants, convergence/complexity results, near-field beamfocusing properties, and FPA benchmark structures in compiled `MA_ISAC.tex` of `arXiv:2412.19470v1` **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), using canonical `EuclideanSpace`, `Matrix.PosSemidef`/`PosDef`/`rank`/`trace`, and `Equiv.Perm` carriers alongside reusable matrix inequalities imported from `TauCeti` and `PaperLib`.
+This Lean 4 formalization (`Papers.arxiv_2412_19470`, root module `Papers/arxiv_2412_19470.lean`) formalizes all mathematical definitions, optimization problems, analytical propositions, algorithmic invariants, convergence/complexity results, near-field beamfocusing properties, and FPA benchmark structures in compiled `MA_ISAC.tex` of `arXiv:2412.19470v2` **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), using canonical `EuclideanSpace`, `Matrix.PosSemidef`/`PosDef`/`rank`/`trace`, and `Equiv.Perm` carriers alongside reusable matrix inequalities imported from `TauCeti` and `PaperLib`.
 
 **Truthful modeling and standing-setting notes**:
 - **Deterministic finite-horizon algorithms & continuous optimization**: Iterative solvers in Algorithms 1--3 and 5 are modeled deterministically via compact convex attainment (extreme value theorem on `sdrFeasibleSet`) and `Fin Γ` candidate selection over a finite array `posCand : Fin Γ → ...`; CVX numerical interior-point calls, random floating-point sampling distributions, and Monte-Carlo simulation plots (Section IV-A/B/D curves) are out of scope of deductive formalization.
 - **Standing ISAC array and target dimensions**: In the paper's ISAC architecture (`MA_ISAC.tex:69`), the BS has $M \ge 1$ receive antennas and $L \ge 1$ sensing targets; accordingly, closed-form receive beamforming (`uswOptSensingBeamformer`, `totalOptUlBeamformer`) carries `[NeZero M]` and constructive rank-1 SDR tightening (`proposition2_sdr_rankOne_optimal`, `algorithm1SCA`, `algorithm2AO`, `algorithm3RP`, `algorithm5Overall`) carries `[NeZero L]`, allowing any excess positive semidefinite rank of $\mathbf{W}_k$ to be absorbed into $\mathbf{S}_0$ while preserving the total transmit covariance $\mathbf{R}$.
-- **Verified source discrepancies repaired cleanly**: Three statement/formula discrepancies in `arXiv:2412.19470v1` (`MA_ISAC.tex`) are documented in `## Formalization Notes` and proved via explicit jointly feasible USW counterexamples in `Papers/arxiv_2412_19470/ErrataCounterexamples.lean`, with both literal printed definitions and amended definitions proved side-by-side.
+- **Verified source discrepancies repaired cleanly**: Three statement/formula discrepancies in `arXiv:2412.19470v2` (`MA_ISAC.tex`) are documented in `## Formalization Notes` and proved via explicit jointly feasible USW counterexamples in `Papers/arxiv_2412_19470/ErrataCounterexamples.lean`, with both literal printed definitions and amended definitions proved side-by-side.
 
 ## Module Map
 

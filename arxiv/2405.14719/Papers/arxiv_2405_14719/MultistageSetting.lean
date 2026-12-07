@@ -10,17 +10,6 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-/-
-Source paper attribution (adapted work):
-Adapted (AI-generated Lean 4 formalization) from: Egon Peršak, Miguel F. Anjos,
-"Decision-Focused Forecasting: A Differentiable Multistage Optimisation Architecture",
-arXiv:2405.14719, https://arxiv.org/abs/2405.14719. Original paper copyright (c) 2025 the
-author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
-without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
-Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-endorsement by the original authors is implied. See README.md.
--/
-
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
@@ -75,7 +64,7 @@ Formalization of Section 2 (`Setting`, Equation (1)) of Egon Peršak and Miguel 
 ## Source correspondence
 
 In `main.tex`:
-- Section 2 (`Setting`, ): `stateCoordProj`,
+- Section 2 (`Setting`, Equation (1)): `stateCoordProj`,
   `stateEuclideanProj`, `trajPrevState`, `IsFeasibleMultistageTraj`, `multistageFeasibleSet`,
   `convex_multistageFeasibleSet`, `HasRelativelyCompleteRecourseOn`, `HasCompleteRecourse`,
   `nonempty_multistageFeasibleSet_of_recourse`, `horizonObjective`, `expectedMultistageObj`,
@@ -90,7 +79,7 @@ In `main.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2405_14719
 
@@ -102,7 +91,7 @@ section StateProjection
 
 /-- Continuous linear coordinate projection `(Fin d → ℝ) →L[ℝ] (Fin ns → ℝ)` extracting the state
 coordinates `i ↦ x (σ i)` indexed by an injection `σ : Fin ns ↪ Fin d`. -/
-def stateCoordProj {ns d : ℕ} (σ : Fin ns ↪ Fin d) : (Fin d → ℝ) →L[ℝ] (Fin ns → ℝ) :=
+@[expose] def stateCoordProj {ns d : ℕ} (σ : Fin ns ↪ Fin d) : (Fin d → ℝ) →L[ℝ] (Fin ns → ℝ) :=
   ContinuousLinearMap.pi fun i ↦ ContinuousLinearMap.proj (σ i)
 
 theorem stateCoordProj_def {ns d : ℕ} (σ : Fin ns ↪ Fin d) :
@@ -126,7 +115,7 @@ theorem opNorm_stateCoordProj_le_one {ns d : ℕ} (σ : Fin ns ↪ Fin d) :
 /-- Continuous linear coordinate projection
 `EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin ns)` extracting the state coordinates
 `i ↦ x (σ i)` indexed by an injection `σ : Fin ns ↪ Fin d`. -/
-noncomputable def stateEuclideanProj {ns d : ℕ} (σ : Fin ns ↪ Fin d) :
+@[expose] noncomputable def stateEuclideanProj {ns d : ℕ} (σ : Fin ns ↪ Fin d) :
     EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin ns) :=
   (EuclideanSpace.equiv (Fin ns) ℝ).symm.toContinuousLinearMap.comp
     ((stateCoordProj σ).comp (EuclideanSpace.equiv (Fin d) ℝ).toContinuousLinearMap)
@@ -186,7 +175,7 @@ variable {X S : Type*}
 /-- Previous-stage state entering stage `i : Fin H` along trajectory `x : Fin H → X` with initial
 state `sInit : S` and state readout `proj : X → S`: `sInit` at `i = 0`, and `proj (x (i - 1))`
 for `i > 0`. -/
-def trajPrevState {H : ℕ} (proj : X → S) (sInit : S) (x : Fin H → X) (i : Fin H) : S :=
+@[expose] def trajPrevState {H : ℕ} (proj : X → S) (sInit : S) (x : Fin H → X) (i : Fin H) : S :=
   if h : i.val = 0 then sInit
   else proj (x ⟨i.val - 1, (Nat.sub_lt (Nat.pos_of_ne_zero h) Nat.one_pos).trans i.isLt⟩)
 
@@ -222,7 +211,7 @@ theorem trajPrevState_cons_succ {H : ℕ} (proj : X → S) (sInit : S) (x₀ : X
 /-- Sequential $H$-stage trajectory feasibility starting at stage `t` from initial state `sInit`:
 at every offset `i : Fin H`, decision `x i` belongs to
 `𝒳 (t + i.val) (trajPrevState proj sInit x i)`. -/
-def IsFeasibleMultistageTraj {H : ℕ} (proj : X → S) (𝒳 : ℕ → S → Set X)
+@[expose] def IsFeasibleMultistageTraj {H : ℕ} (proj : X → S) (𝒳 : ℕ → S → Set X)
     (sInit : S) (t : ℕ) (x : Fin H → X) : Prop :=
   ∀ i : Fin H, x i ∈ 𝒳 (t + i.val) (trajPrevState proj sInit x i)
 
@@ -271,7 +260,7 @@ theorem isFeasibleMultistageTraj_cons_iff {H : ℕ} (proj : X → S) (𝒳 : ℕ
 
 /-- Set of feasible $H$-stage decision trajectories starting at stage `t` from initial state
 `sInit`. -/
-def multistageFeasibleSet (proj : X → S) (𝒳 : ℕ → S → Set X) (sInit : S) (t H : ℕ) :
+@[expose] def multistageFeasibleSet (proj : X → S) (𝒳 : ℕ → S → Set X) (sInit : S) (t H : ℕ) :
     Set (Fin H → X) :=
   {x | IsFeasibleMultistageTraj proj 𝒳 sInit t x}
 
@@ -322,7 +311,8 @@ variable {X S : Type*}
 /-- **Relatively complete recourse on an invariant state domain `S₀`**: from every stage `k` and
 every state `s ∈ S₀`, there exists a feasible stage decision `x ∈ 𝒳 k s` whose resulting state
 `proj x` remains in `S₀`. -/
-def HasRelativelyCompleteRecourseOn (S₀ : Set S) (proj : X → S) (𝒳 : ℕ → S → Set X) : Prop :=
+@[expose] def HasRelativelyCompleteRecourseOn (S₀ : Set S) (proj : X → S) (𝒳 : ℕ → S → Set X) :
+    Prop :=
   ∀ k, ∀ s ∈ S₀, ∃ x ∈ 𝒳 k s, proj x ∈ S₀
 
 theorem hasRelativelyCompleteRecourseOn_def (S₀ : Set S) (proj : X → S) (𝒳 : ℕ → S → Set X) :
@@ -335,7 +325,7 @@ theorem hasRelativelyCompleteRecourseOn_iff (S₀ : Set S) (proj : X → S) (�
 
 /-- **Unrestricted complete recourse**: at every stage `k` and every state `s : S`, the stage
 constraint set `𝒳 k s` is non-empty. -/
-def HasCompleteRecourse (𝒳 : ℕ → S → Set X) : Prop := ∀ k s, (𝒳 k s).Nonempty
+@[expose] def HasCompleteRecourse (𝒳 : ℕ → S → Set X) : Prop := ∀ k s, (𝒳 k s).Nonempty
 
 theorem hasCompleteRecourse_def (𝒳 : ℕ → S → Set X) :
     HasCompleteRecourse 𝒳 = ∀ k s, (𝒳 k s).Nonempty := rfl
@@ -395,7 +385,7 @@ variable {Ω X S Θ : Type*} [MeasurableSpace Ω]
 
 /-- Additive $H$-stage objective `∑ i : Fin H, f (x i) (θ i)` for stage cost `f : X → Θ → ℝ`,
 decision trajectory `x : Fin H → X`, and parameter realization `θ : Fin H → Θ`. -/
-def horizonObjective {H : ℕ} (f : X → Θ → ℝ) (x : Fin H → X) (θ : Fin H → Θ) : ℝ :=
+@[expose] def horizonObjective {H : ℕ} (f : X → Θ → ℝ) (x : Fin H → X) (θ : Fin H → Θ) : ℝ :=
   ∑ i : Fin H, f (x i) (θ i)
 
 theorem horizonObjective_def {H : ℕ} (f : X → Θ → ℝ) (x : Fin H → X) (θ : Fin H → Θ) :
@@ -413,7 +403,7 @@ lemma horizonObjective_succ {H : ℕ} (f : X → Θ → ℝ) (x : Fin (H + 1) �
 
 /-- Risk-neutral expected $H$-stage objective `∫ ω, horizonObjective f x (θSeq ω) ∂μ` with respect
 to measure `μ : Measure Ω` and uncertain parameter process `θSeq : Ω → Fin H → Θ`. -/
-noncomputable def expectedMultistageObj {H : ℕ} (μ : Measure Ω) (f : X → Θ → ℝ)
+@[expose] noncomputable def expectedMultistageObj {H : ℕ} (μ : Measure Ω) (f : X → Θ → ℝ)
     (θSeq : Ω → Fin H → Θ) (x : Fin H → X) : ℝ :=
   ∫ ω, horizonObjective f x (θSeq ω) ∂μ
 
@@ -433,6 +423,7 @@ theorem expectedMultistageObj_eq_sum_integral {H : ℕ} (μ : Measure Ω) (f : X
 
 /-- Optimal risk-neutral $H$-stage value `sInf (expectedMultistageObj μ f θSeq '' S_feas)` over the
 feasible trajectory set `multistageFeasibleSet proj 𝒳 sInit t H`. -/
+@[expose]
 noncomputable def multistageOptimalValue (μ : Measure Ω) (proj : X → S) (𝒳 : ℕ → S → Set X)
     (sInit : S) (t H : ℕ) (f : X → Θ → ℝ) (θSeq : Ω → Fin H → Θ) : ℝ :=
   sInf (expectedMultistageObj μ f θSeq '' multistageFeasibleSet proj 𝒳 sInit t H)
@@ -472,7 +463,7 @@ section BatteryRecourseWitness
 /-- Concrete single-stage battery-storage feasible decision set on `Fin 3 → ℝ` with coordinates
 `(s, x_in, x_out)`, capacity `B = 1`, charging efficiency `γ = 9 / 10`, charging limit
 `c_in = 1 / 2`, and discharging limit `c_out = 1 / 5`. -/
-def batteryBenchmarkStageSet (_ : ℕ) (sPrev : ℝ) : Set (Fin 3 → ℝ) :=
+@[expose] def batteryBenchmarkStageSet (_ : ℕ) (sPrev : ℝ) : Set (Fin 3 → ℝ) :=
   {x | x 0 = sPrev + (9 / 10 : ℝ) * x 1 - x 2 ∧
     x 0 ∈ Set.Icc (0 : ℝ) 1 ∧ x 1 ∈ Set.Icc (0 : ℝ) (1 / 2) ∧ x 2 ∈ Set.Icc (0 : ℝ) (1 / 5)}
 

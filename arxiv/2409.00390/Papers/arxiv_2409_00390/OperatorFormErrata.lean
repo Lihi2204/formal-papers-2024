@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Elisabete Barreiro, Saïd Benayadi, Carla
    Rizzo, "Bialgebra theory for nearly associative algebras and LR-algebras: Equivalence,
-   characterization, and LR-Yang-Baxter equation", arXiv:2409.00390v1,
-   https://arxiv.org/abs/2409.00390v1, DOI: https://doi.org/10.1016/j.laa.2025.02.017. Original
+   characterization, and LR-Yang-Baxter equation", arXiv:2409.00390v2,
+   https://arxiv.org/abs/2409.00390v2, DOI: https://doi.org/10.1016/j.laa.2025.02.017. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Papers.arxiv_2409_00390.NALAlgebras
 
 Compiling counterexamples on genuine carriers under standard Lean axioms for Proposition 7.21
 Conditions `(1)` and `(4)` source discrepancies in E. Barreiro, S. Benayadi, and C. Rizzo
-(`arXiv:2409.00390v1`, `main.tex`). For Proposition 7.1
+(`arXiv:2409.00390v2`, `main.tex`). For Proposition 7.1
 (`CommCubeAlg`) and Corollary 7.16 (`M6bAlg`), see `Papers/arxiv_2409_00390/Section7Errata.lean`.
 
 1. **Proposition 7.21 Condition `(1)` (`main.tex:2125–2127, 2204–2209`)**: `StepTwoThreeAlg`

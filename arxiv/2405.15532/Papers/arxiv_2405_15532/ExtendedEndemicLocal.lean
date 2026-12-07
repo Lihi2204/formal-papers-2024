@@ -31,8 +31,7 @@ trapping, and the damped `R` equation.
 
 ## Source correspondence
 
-- `paper.tex` (`arXiv:2405.15532v1`): Section 7.2.2
-  (`\label{S7}`, `\label{E7.4}`).
+- `paper.tex` (`arXiv:2405.15532v1`): Section 7.2.2 (Section 7, Eq. (17)).
 -/
 
 public section
@@ -828,7 +827,8 @@ private lemma extEndemic_l2_bound_and_tendsto
         ∀ (ϑ₀ : Fin 6 → Wkp volume 𝒰 2 2) (u : Fin 6 → ℝ → W1p volume 𝒰 2),
           (∀ i, 0 ≤ᵐ[volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))]
             (Wkp.value 2 (ϑ₀ i) : EuclideanSpace ℝ (Fin 2) → ℝ)) →
-          h2EquilibriumDist 𝒰 h𝒰.isBounded 6 ϑ₀ (extEndemicEquilibrium r) < δ →
+          l2EquilibriumDist 𝒰 h𝒰.isBounded 6 (fun i ↦ Wkp.value 2 (ϑ₀ i))
+            (extEndemicEquilibrium r) < δ →
           IsGlobalStrongReactionDiffusionSolution 𝒰 6 r.d (extSchrReaction r)
             (fun i ↦ Wkp.firstOrder 1 (ϑ₀ i)) u →
           (∀ t : ℝ, 0 ≤ t →
@@ -838,7 +838,6 @@ private lemma extEndemic_l2_bound_and_tendsto
             (fun i ↦ W1p.value (u i t)) (extEndemicEquilibrium r)) atTop (𝓝 0) := by
   let _ : IsFiniteMeasure (volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))) :=
     isFiniteMeasure_restrict_of_isBounded h𝒰.isBounded
-  obtain ⟨C_H2, hCH2_pos, hSob⟩ := exists_ae_abs_le_of_wkp_two_dim2 h𝒰
   obtain ⟨C_tri, hC_tri, hTri⟩ := exists_trilinear_l2_w1p_dim2 h𝒰
   obtain ⟨hcMin, hcMax, _, _, _, _, hkDiss⟩ := extEndemic_constants_pos r hR0 hC_tri
   let C₅ := Real.sqrt (5 * extEndemicCMax r / extEndemicCMin r)
@@ -851,8 +850,7 @@ private lemma extEndemic_l2_bound_and_tendsto
   let δ₀ := Real.sqrt (extEndemicTrapB r C_tri / (5 * extEndemicCMax r))
   refine ⟨δ₀, C_unif, Real.sqrt_pos.mpr (by positivity), Real.sqrt_pos.mpr (by positivity),
     fun {δ} hδ hδ_le ϑ₀ u _ hdist hu ↦ ?_⟩
-  obtain ⟨_, hl2_init, _⟩ :=
-    initial_linfty_and_l2_of_h2EquilibriumDist_lt h𝒰 hCH2_pos hSob hdist
+  have hl2_init := initial_l2_of_l2EquilibriumDist_lt h𝒰 hdist
   obtain ⟨hV_bd, hV_cont, hdiss_below⟩ := extEndemic_energy_dissipation h𝒰 r hR0 hC_tri hTri hu
   let yStar := extEndemicEquilibrium r
   let w : Fin 6 → ℝ → W1p volume 𝒰 2 := fun i t ↦ u i t - W1p.const (yStar i)
@@ -963,8 +961,8 @@ private lemma extEndemic_l2_bound_and_tendsto
 
 /-- `L²` Lyapunov stability of `extEndemicEquilibrium`: whenever
 `1 < extBasicReproductionNumber r` on a smooth bounded domain `𝒰 ⊂ ℝ²`,
-`extEndemicEquilibrium r` is Lyapunov stable in `(L²(𝒰))⁶` with respect to non-negative
-`(H²(𝒰))⁶` perturbations. -/
+`extEndemicEquilibrium r` is Lyapunov stable in `(L²(𝒰))⁶` with respect to `(L²(𝒰))⁶`
+perturbations of non-negative `(H²(𝒰))⁶` initial data. -/
 theorem isLyapunovStableL2_extEndemic_of_one_lt
     {𝒰 : Opens (EuclideanSpace ℝ (Fin 2))}
     (h𝒰 : IsSmoothBoundedDomain (𝒰 : Set (EuclideanSpace ℝ (Fin 2))))
@@ -983,7 +981,7 @@ theorem isLyapunovStableL2_extEndemic_of_one_lt
 /-- `L²` local asymptotic stability of `extEndemicEquilibrium`: whenever
 `1 < extBasicReproductionNumber r` on a smooth bounded domain `𝒰 ⊂ ℝ²`,
 `extEndemicEquilibrium r` is locally asymptotically stable in `(L²(𝒰))⁶` with respect to
-non-negative `(H²(𝒰))⁶` perturbations. -/
+`(L²(𝒰))⁶` perturbations of non-negative `(H²(𝒰))⁶` initial data. -/
 theorem isLocallyAsymptoticallyStableL2_extEndemic_of_one_lt
     {𝒰 : Opens (EuclideanSpace ℝ (Fin 2))}
     (h𝒰 : IsSmoothBoundedDomain (𝒰 : Set (EuclideanSpace ℝ (Fin 2))))

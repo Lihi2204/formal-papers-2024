@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Unique Subedi, Ambuj Tewari, "Controlling
    Statistical, Discretization, and Truncation Errors in Learning Fourier Linear Operators",
-   arXiv:2408.09004 (v1), https://arxiv.org/abs/2408.09004v1. Original paper copyright (c) 2024
+   arXiv:2408.09004 (v2), https://arxiv.org/abs/2408.09004v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import TauCeti.Analysis.Fourier.Monomial
 # Uniform Grid DFT, Constrained Least-Squares Estimator $\widehat{T}_K^N$, and Excess Risk
 
 This module formalizes Section 3.1, Section 3.2,
-and the Appendix D risk functionals of `arXiv:2408.09004v1`:
+and the Appendix D risk functionals of `arXiv:2408.09004v2`:
 
 * the $N$-uniform torus grid $G = \{j / N : j \in \{0, \dots, N - 1\}^d\}$ and discrete Fourier
   transform $\mathrm{DFT}(u^N)$;
@@ -43,7 +43,7 @@ and the Appendix D risk functionals of `arXiv:2408.09004v1`:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2408.09004v1`), Sections 3.1–3.2
+* `main.tex` (`arXiv:2408.09004v2`), Sections 3.1–3.2
   (`main.tex:309-374`) and Appendix D (`main.tex:836-875`).
 
 ## Formalization Notes

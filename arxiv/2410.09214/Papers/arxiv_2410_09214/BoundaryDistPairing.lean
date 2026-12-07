@@ -511,7 +511,7 @@ theorem anzellottiPairingLip_comp_contDiff (Ω : Opens (Euc (Fin n))) {F : VecM 
     (hibp hδ).symm))
 
 /-- Any normal trace measure `ν` of a Borel set $E \Subset \Omega$ is concentrated on `frontier E`
-(Lemma 2.14, `\label{soporte}`). -/
+(Lemma 2.14). -/
 theorem isConcentratedOn_frontier_of_hasNormalTraceMeasure (Ω : Opens (Euc (Fin n))) {F : VecM n}
     (hF : IsExtendedDivMeasure (Ω : Set (Euc (Fin n))) F) {E : Set (Euc (Fin n))}
     (hE : MeasurableSet E) (hEΩ : IsCompactlyContained E (Ω : Set (Euc (Fin n)))) {ν : SignM n}
@@ -631,8 +631,8 @@ theorem exists_isLevelSetDisintegration_anzellottiPairingFrontierDist
     exact exists_isLevelSetDisintegration hU hU_ne hU_univ _
       (isConcentratedOn_anzellottiPairingFrontierDist Ω F hU.measurableSet)
 
-/-- Canonical parallel-set normal-trace measure family $(\mathbf{F} \cdot \nu)_{\partial U^t} :=
-(D_{\mathcal{L}^1}\tau)(t)\,\mu_t$ from Theorem 3.3 (`\label{eq:trace_equals_disint}`, `main.tex`
+/-- Canonical parallel-set normal-trace measure family $(\mathbf{F} \cdot \nu)_{\partial U^t}:=
+(D_{\mathcal{L}^1}\tau)(t)\,\mu_t$ from Theorem 3.3 (`main.tex`
 line 1503). -/
 noncomputable def parallelTraceMeasure (Ω : Opens (Euc (Fin n))) (F : VecM n)
     (U : Set (Euc (Fin n))) (t : ℝ) : SignM n := by

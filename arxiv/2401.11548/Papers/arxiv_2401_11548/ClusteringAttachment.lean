@@ -67,7 +67,7 @@ active edges, while `#\tilde{V}_n - 1 < #(\tilde{E}_n \cap E_n)` holds
 unconditionally via active-subgraph Handshaking.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2401_11548
 
@@ -79,7 +79,7 @@ open scoped BigOperators Topology
 section AttachmentFunctions
 
 /-- Admissibility predicate for an attachment function `f : ℝ → ℝ` on `[0, 1]`. -/
-def IsValidAttachmentFun (f : ℝ → ℝ) : Prop :=
+@[expose] def IsValidAttachmentFun (f : ℝ → ℝ) : Prop :=
   MonotoneOn f (Set.Icc 0 1) ∧ ∀ x ∈ Set.Icc (0 : ℝ) 1, 0 ≤ f x
 theorem isValidAttachmentFun_def (f : ℝ → ℝ) : IsValidAttachmentFun f =
     (MonotoneOn f (Set.Icc 0 1) ∧ ∀ x ∈ Set.Icc (0 : ℝ) 1, 0 ≤ f x) := rfl
@@ -87,6 +87,7 @@ theorem isValidAttachmentFun_def (f : ℝ → ℝ) : IsValidAttachmentFun f =
     MonotoneOn f (Set.Icc 0 1) ∧ ∀ x ∈ Set.Icc (0 : ℝ) 1, 0 ≤ f x := Iff.rfl
 
 /-- Positivity condition for an attachment function: `f 0 = 0` and `0 < f x` on `(0, 1]`. -/
+@[expose]
 def IsZeroAtZeroPosOnIoc (f : ℝ → ℝ) : Prop := f 0 = 0 ∧ ∀ x ∈ Set.Ioc (0 : ℝ) 1, 0 < f x
 theorem isZeroAtZeroPosOnIoc_def (f : ℝ → ℝ) :
     IsZeroAtZeroPosOnIoc f = (f 0 = 0 ∧ ∀ x ∈ Set.Ioc (0 : ℝ) 1, 0 < f x) := rfl
@@ -101,7 +102,7 @@ theorem IsZeroAtZeroPosOnIoc.pos_iff {f : ℝ → ℝ} (hf : IsZeroAtZeroPosOnIo
   · exact hpos
 
 /-- Power attachment function `f(x) = x ^ α` for `x > 0` and `0` for `x ≤ 0`. -/
-noncomputable def powerAttachmentFun (α x : ℝ) : ℝ := if x ≤ 0 then 0 else x ^ α
+@[expose] noncomputable def powerAttachmentFun (α x : ℝ) : ℝ := if x ≤ 0 then 0 else x ^ α
 theorem powerAttachmentFun_def (α x : ℝ) :
     powerAttachmentFun α x = if x ≤ 0 then 0 else x ^ α := rfl
 @[simp] theorem powerAttachmentFun_zero (α : ℝ) :
@@ -130,7 +131,7 @@ theorem isZeroAtZeroPosOnIoc_powerAttachmentFun (α : ℝ) :
     rw [powerAttachmentFun_of_pos hx.1]; exact Real.rpow_pos_of_pos hx.1 α⟩
 
 /-- Uniform limit attachment function `f(x) = 1` for `x > 0` and `0` for `x ≤ 0`. -/
-noncomputable def uniformAttachmentFun (x : ℝ) : ℝ := if 0 < x then 1 else 0
+@[expose] noncomputable def uniformAttachmentFun (x : ℝ) : ℝ := if 0 < x then 1 else 0
 theorem uniformAttachmentFun_def (x : ℝ) :
     uniformAttachmentFun x = if 0 < x then 1 else 0 := rfl
 @[simp] theorem uniformAttachmentFun_zero :
@@ -168,6 +169,7 @@ section VertexTriangles
 variable {V : Type*} [Fintype V]
 
 /-- The active vertex finset `Ṽ` of `G` with respect to `f`. -/
+@[expose]
 noncomputable def activeVertexFinset (G : SimpleGraph V) [DecidableRel G.Adj] (f : ℝ → ℝ) :
     Finset V := by classical exact Finset.univ.filter fun v ↦ 0 < f (G.vertexClusteringCoeff v)
 theorem activeVertexFinset_def (G : SimpleGraph V) [DecidableRel G.Adj] (f : ℝ → ℝ) :
@@ -181,6 +183,7 @@ section WithDecidableEq
 variable [DecidableEq V]
 
 /-- The number `Δ_v` of triangles (`3`-cliques) containing vertex `v` in `G`. -/
+@[expose]
 def vertexTriangleCount (G : SimpleGraph V) [DecidableRel G.Adj] (v : V) : ℕ :=
   ((G.cliqueFinset 3).filter (v ∈ ·)).card
 theorem vertexTriangleCount_def (G : SimpleGraph V) [DecidableRel G.Adj] (v : V) :
@@ -307,6 +310,7 @@ section CompleteEdges
 variable {V : Type*} [DecidableEq V]
 
 /-- All unordered pairs of distinct vertices in `S`. -/
+@[expose]
 def completeEdgeFinset (S : Finset V) : Finset (Sym2 V) := S.sym2.filter (¬ ·.IsDiag)
 theorem completeEdgeFinset_def (S : Finset V) :
     completeEdgeFinset S = S.sym2.filter (¬ ·.IsDiag) := rfl
@@ -447,6 +451,7 @@ end IsoPreservation
 section GrowingGraph
 
 /-- The `1`-indexed vertex finset `V_n` on `V₀ ⊕ ℕ` containing `V₀` and `0, ..., n - 2`. -/
+@[expose]
 def caVertexFinset (V₀ : Type*) [Fintype V₀] [DecidableEq V₀] (n : ℕ) : Finset (V₀ ⊕ ℕ) :=
   Finset.univ.map Function.Embedding.inl ∪ (Finset.range (n - 1)).map Function.Embedding.inr
 theorem caVertexFinset_def (V₀ : Type*) [Fintype V₀] [DecidableEq V₀] (n : ℕ) :
@@ -506,7 +511,7 @@ theorem card_caVertexFinset {V₀ : Type*} [Fintype V₀] [DecidableEq V₀] {n 
     Finset.card_univ, Finset.card_range, card_caVertexFinset_one]; omega
 
 /-- Support predicate asserting that all edges of `G` lie inside `S`. -/
-def IsSupportedOn {α : Type*} (S : Finset α) (G : SimpleGraph α) : Prop :=
+@[expose] def IsSupportedOn {α : Type*} (S : Finset α) (G : SimpleGraph α) : Prop :=
   ∀ ⦃u v : α⦄, G.Adj u v → u ∈ S ∧ v ∈ S
 theorem isSupportedOn_def {α : Type*} (S : Finset α) (G : SimpleGraph α) :
     IsSupportedOn S G = (∀ ⦃u v : α⦄, G.Adj u v → u ∈ S ∧ v ∈ S) := rfl
@@ -514,7 +519,7 @@ theorem isSupportedOn_def {α : Type*} (S : Finset α) (G : SimpleGraph α) :
     IsSupportedOn S G ↔ ∀ ⦃u v : α⦄, G.Adj u v → u ∈ S ∧ v ∈ S := Iff.rfl
 
 /-- Induced simple graph on the finite subtype `↥S`. -/
-def induceFinset {α : Type*} (G : SimpleGraph α) (S : Finset α) : SimpleGraph ↥S :=
+@[expose] def induceFinset {α : Type*} (G : SimpleGraph α) (S : Finset α) : SimpleGraph ↥S :=
   G.induce (S : Set α)
 theorem induceFinset_def {α : Type*} (G : SimpleGraph α) (S : Finset α) :
     induceFinset G S = G.induce (S : Set α) := rfl
@@ -526,7 +531,7 @@ instance instDecidableRelInduceFinsetAdj {α : Type*} (G : SimpleGraph α) [Deci
   fun x y ↦ inferInstanceAs (Decidable (G.Adj x.1 y.1))
 
 /-- Equivalence between graphs supported on `S` and simple graphs on `↥S`. -/
-def supportedEquivInduce {α : Type*} (S : Finset α) :
+@[expose] def supportedEquivInduce {α : Type*} (S : Finset α) :
     {G : SimpleGraph α // IsSupportedOn S G} ≃ SimpleGraph ↥S where
   toFun G := induceFinset G.1 S
   invFun H := ⟨H.spanningCoe, fun _ _ ⟨_, u', v', _, hu, hv⟩ ↦ ⟨hu ▸ u'.2, hv ▸ v'.2⟩⟩
@@ -539,11 +544,12 @@ def supportedEquivInduce {α : Type*} (S : Finset α) :
 @[simp] theorem supportedEquivInduce_symm_apply {α : Type*} (S : Finset α) (H : SimpleGraph ↥S) :
     ((supportedEquivInduce S).symm H).1 = H.spanningCoe := rfl
 /-- Simple graphs on `α` supported on a finset `S` form a `Finite` subtype. -/
-instance instFiniteSupportedGraph {α : Type*} (S : Finset α) :
+@[expose] instance instFiniteSupportedGraph {α : Type*} (S : Finset α) :
     Finite {G : SimpleGraph α // IsSupportedOn S G} :=
   Finite.of_equiv _ (supportedEquivInduce S).symm
 
 /-- Edges of `G` with both endpoints in `S`. -/
+@[expose]
 def supportedEdgeFinset {α : Type*} [DecidableEq α] (S : Finset α) (G : SimpleGraph α)
     [DecidableRel G.Adj] : Finset (Sym2 α) := (completeEdgeFinset S).filter (· ∈ G.edgeSet)
 theorem supportedEdgeFinset_def {α : Type*} [DecidableEq α] (S : Finset α) (G : SimpleGraph α)
@@ -577,6 +583,7 @@ theorem card_supportedEdgeFinset_eq_card_edgeFinset_induceFinset {α : Type*} [D
   rw [heq, Finset.card_map]
 
 /-- Active vertices `Ṽ_n` of `G` at time `n` with respect to `f`. -/
+@[expose]
 noncomputable def caActiveVertices (V₀ : Type*) [Fintype V₀] [DecidableEq V₀] (f : ℝ → ℝ) (n : ℕ)
     (G : SimpleGraph (V₀ ⊕ ℕ)) [DecidableRel G.Adj] : Finset (V₀ ⊕ ℕ) :=
   (activeVertexFinset (induceFinset G (caVertexFinset V₀ n)) f).map (Function.Embedding.subtype _)
@@ -596,6 +603,7 @@ theorem caActiveVertices_subset_caVertexFinset (V₀ : Type*) [Fintype V₀] [De
     caActiveVertices V₀ f n G ⊆ caVertexFinset V₀ n := fun _ hv ↦ (mem_caActiveVertices.mp hv).1
 
 /-- Active complete edges `Ẽ_n` at time `n`. -/
+@[expose]
 noncomputable def caActiveCompleteEdges (V₀ : Type*) [Fintype V₀] [DecidableEq V₀] (f : ℝ → ℝ)
     (n : ℕ) (G : SimpleGraph (V₀ ⊕ ℕ)) [DecidableRel G.Adj] : Finset (Sym2 (V₀ ⊕ ℕ)) :=
   completeEdgeFinset (caActiveVertices V₀ f n G)
@@ -604,12 +612,14 @@ theorem caActiveCompleteEdges_def (V₀ : Type*) [Fintype V₀] [DecidableEq V�
     caActiveCompleteEdges V₀ f n G = completeEdgeFinset (caActiveVertices V₀ f n G) := rfl
 
 /-- All possible unordered pairs `\mathcal{E}_n` at time `n`. -/
+@[expose]
 def caCompleteEdges (V₀ : Type*) [Fintype V₀] [DecidableEq V₀] (n : ℕ) : Finset (Sym2 (V₀ ⊕ ℕ)) :=
   completeEdgeFinset (caVertexFinset V₀ n)
 theorem caCompleteEdges_def (V₀ : Type*) [Fintype V₀] [DecidableEq V₀] (n : ℕ) :
     caCompleteEdges V₀ n = completeEdgeFinset (caVertexFinset V₀ n) := rfl
 
 /-- Total triangle count `Δ_n` of `G` restricted to `caVertexFinset V₀ n`. -/
+@[expose]
 def caTriangleCount (V₀ : Type*) [Fintype V₀] [DecidableEq V₀] (n : ℕ) (G : SimpleGraph (V₀ ⊕ ℕ))
     [DecidableRel G.Adj] : ℕ := ((induceFinset G (caVertexFinset V₀ n)).cliqueFinset 3).card
 theorem caTriangleCount_def (V₀ : Type*) [Fintype V₀] [DecidableEq V₀] (n : ℕ)
@@ -706,7 +716,7 @@ theorem card_caActiveVertices_sub_one_lt_inter {V₀ : Type*} [Fintype V₀] [De
   rw [← Finset.card_map emb.sym2Map, him] at hlt; omega
 
 /-- Lift initial finite graph `G₁ : SimpleGraph V₀` to `SimpleGraph (V₀ ⊕ ℕ)`. -/
-def liftInitialGraph {V₀ : Type*} (G₁ : SimpleGraph V₀) : SimpleGraph (V₀ ⊕ ℕ) :=
+@[expose] def liftInitialGraph {V₀ : Type*} (G₁ : SimpleGraph V₀) : SimpleGraph (V₀ ⊕ ℕ) :=
   G₁.map Function.Embedding.inl
 theorem liftInitialGraph_def {V₀ : Type*} (G₁ : SimpleGraph V₀) :
     liftInitialGraph G₁ = G₁.map Function.Embedding.inl := rfl
@@ -727,6 +737,7 @@ theorem isSupportedOn_liftInitialGraph {V₀ : Type*} [Fintype V₀] [DecidableE
   exact ⟨inl_mem_caVertexFinset 1 a, inl_mem_caVertexFinset 1 b⟩
 
 /-- Canonical isomorphism `G₁ ≃g induceFinset (liftInitialGraph G₁) (caVertexFinset V₀ 1)`. -/
+@[expose]
 def inlGraphIso {V₀ : Type*} [Fintype V₀] [DecidableEq V₀] (G₁ : SimpleGraph V₀) :
     G₁ ≃g induceFinset (liftInitialGraph G₁) (caVertexFinset V₀ 1) where
   toFun a := ⟨Sum.inl a, inl_mem_caVertexFinset 1 a⟩
@@ -796,7 +807,7 @@ theorem card_inter_caActiveCompleteEdges_liftInitialGraph (G₁ : SimpleGraph V�
 end LiftStats
 
 /-- Deterministic step appending `Sum.inr (n - 1)` connected to every vertex in `chosen`. -/
-def caAppendStep {V₀ : Type*} (n : ℕ) (G : SimpleGraph (V₀ ⊕ ℕ))
+@[expose] def caAppendStep {V₀ : Type*} (n : ℕ) (G : SimpleGraph (V₀ ⊕ ℕ))
     (chosen : Finset (V₀ ⊕ ℕ)) : SimpleGraph (V₀ ⊕ ℕ) where
   Adj u v := G.Adj u v ∨ (u = Sum.inr (n - 1) ∧ v ∈ chosen ∧ v ≠ Sum.inr (n - 1)) ∨
     (v = Sum.inr (n - 1) ∧ u ∈ chosen ∧ u ≠ Sum.inr (n - 1))
@@ -1148,7 +1159,7 @@ private lemma activeVertexFinset_uniform_eq {V : Type*} [Fintype V] [DecidableEq
   activeVertexFinset_eq_filter_vertexTriangleCount_pos G isZeroAtZeroPosOnIoc_uniformAttachmentFun
 
 /-- The triangle initial graph `K₃` on `Fin 3`. -/
-def triangleInitialGraph : SimpleGraph (Fin 3) := ⊤
+@[expose] def triangleInitialGraph : SimpleGraph (Fin 3) := ⊤
 theorem triangleInitialGraph_def : triangleInitialGraph = (⊤ : SimpleGraph (Fin 3)) := rfl
 /-- Decidable adjacency on `triangleInitialGraph`. -/
 instance instDecidableRelTriangleInitialGraphAdj : DecidableRel triangleInitialGraph.Adj :=
@@ -1166,7 +1177,7 @@ theorem card_active_edges_triangleInitialGraph :
       triangleInitialGraph.edgeFinset).card = 3 := by rw [activeVertexFinset_uniform_eq]; decide
 
 /-- Quadrilateral with one diagonal (`K₄` minus `s(1, 3)` on `Fin 4`). -/
-def quadDiagGraph : SimpleGraph (Fin 4) where
+@[expose] def quadDiagGraph : SimpleGraph (Fin 4) where
   Adj u v := u ≠ v ∧ s(u, v) ≠ s((1 : Fin 4), 3)
   symm.symm _ _ h := ⟨h.1.symm, by simpa [Sym2.eq_swap] using h.2⟩
   loopless.irrefl _ h := h.1 rfl
@@ -1193,7 +1204,7 @@ theorem card_active_edges_quadDiagGraph :
       quadDiagGraph.edgeFinset).card = 5 := by rw [activeVertexFinset_uniform_eq]; decide
 
 /-- Disconnected union `2 K₃` of two triangles `{0, 1, 2}` and `{3, 4, 5}` on `Fin 6`. -/
-def twoTrianglesGraph : SimpleGraph (Fin 6) where
+@[expose] def twoTrianglesGraph : SimpleGraph (Fin 6) where
   Adj u v := u ≠ v ∧ ((u.val < 3 ∧ v.val < 3) ∨ (3 ≤ u.val ∧ 3 ≤ v.val))
   symm.symm _ _ h := ⟨h.1.symm, by tauto⟩
   loopless.irrefl _ h := h.1 rfl
@@ -1222,7 +1233,7 @@ theorem card_active_edges_twoTrianglesGraph :
 
 /-- Connected `7`-vertex graph consisting of two triangles `{0, 1, 2}` and `{3, 4, 5}` joined
 through an inactive bridge vertex `6` via edges `{2, 6}` and `{3, 6}`. -/
-def connectedTwoTrianglesGraph : SimpleGraph (Fin 7) where
+@[expose] def connectedTwoTrianglesGraph : SimpleGraph (Fin 7) where
   Adj u v := u ≠ v ∧ ((u.val < 3 ∧ v.val < 3) ∨
     (3 ≤ u.val ∧ u.val < 6 ∧ 3 ≤ v.val ∧ v.val < 6) ∨
     s(u, v) = s((2 : Fin 7), 6) ∨ s(u, v) = s((3 : Fin 7), 6))

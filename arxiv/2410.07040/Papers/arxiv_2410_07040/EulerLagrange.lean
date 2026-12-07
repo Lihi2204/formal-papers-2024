@@ -83,7 +83,7 @@ Compiled `Conf_0.tex`, Section 3:
   `twoPointBoundaryMatrix`, `twoPointBoundary_cramer`, `twoPointBoundary_basis_invariant`
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2410_07040
 
@@ -161,15 +161,15 @@ def shiftedQuadLagrangian {m : ℕ} {ν : Fin m → ℕ} (Q : Matrix (JetIndex �
 
 lemma shiftedQuadLagrangian_def {m : ℕ} {ν : Fin m → ℕ} (Q : Matrix (JetIndex ν) (JetIndex ν) ℝ)
     (χ : JetIndex ν → ℝ) (v : JetIndex ν → ℝ) :
-    shiftedQuadLagrangian Q χ v = dotProduct (v - χ) (Q *ᵥ (v - χ)) :=
+    shiftedQuadLagrangian Q χ v = dotProduct (v - χ) (Q *ᵥ (v - χ)) := by
   rfl
 
 /-- Strict positivity of `shiftedQuadLagrangian Q χ v` for $v \neq \chi$ when $Q$ is positive
 definite. -/
 theorem shiftedQuadLagrangian_pos_of_posDef {m : ℕ} {ν : Fin m → ℕ}
     {Q : Matrix (JetIndex ν) (JetIndex ν) ℝ} (hQ : Q.PosDef) {χ v : JetIndex ν → ℝ}
-    (hv : v ≠ χ) : 0 < shiftedQuadLagrangian Q χ v :=
-  posDef_dotProduct_pos hQ (sub_ne_zero.mpr hv)
+    (hv : v ≠ χ) : 0 < shiftedQuadLagrangian Q χ v := by
+  exact posDef_dotProduct_pos hQ (sub_ne_zero.mpr hv)
 
 /-- Partial derivative of `shiftedQuadLagrangian Q χ`
 along coordinate $p \in \mathrm{JetIndex}\,\nu$ for symmetric $Q$:
@@ -244,6 +244,29 @@ noncomputable def eulerLagrangeQuadOp {m : ℕ} {ν : Fin m → ℕ}
   ∑ k : Fin (ν ι + 1), (-1 : ℝ) ^ k.val *
     iteratedDeriv k.val (fun s ↦ 2 * ∑ q : JetIndex ν, Q ⟨ι, k⟩ q * (jetEval ν z s q - χ q)) t
 
+/-- For symmetric $Q$, `eulerLagrangeQuadOp` equals the literal Euler-Lagrange expression
+$\sum_{k=0}^{\nu_\iota} (-1)^k \frac{d^k}{dt^k}\left(\frac{\partial \mathcal{L}}{\partial
+z_\iota^{(k)}}\right)(t)$ of `shiftedQuadLagrangian Q χ`. -/
+theorem eulerLagrangeQuadOp_eq_partialDeriv {m : ℕ} {ν : Fin m → ℕ}
+    {Q : Matrix (JetIndex ν) (JetIndex ν) ℝ} (hQ : Q.IsSymm) (χ : JetIndex ν → ℝ)
+    (z : Fin m → ℝ → ℝ) (ι : Fin m) (t : ℝ) :
+    eulerLagrangeQuadOp Q χ z ι t =
+      ∑ k : Fin (ν ι + 1), (-1 : ℝ) ^ k.val *
+        iteratedDeriv k.val
+          (fun s ↦ deriv
+            (fun r : ℝ ↦ shiftedQuadLagrangian Q χ (Function.update (jetEval ν z s) ⟨ι, k⟩ r))
+            (jetEval ν z s ⟨ι, k⟩)) t := by
+  unfold eulerLagrangeQuadOp
+  refine Finset.sum_congr rfl fun k _ ↦ ?_
+  have hfn :
+      (fun s ↦ 2 * ∑ q : JetIndex ν, Q ⟨ι, k⟩ q * (jetEval ν z s q - χ q)) =
+        (fun s ↦ deriv
+          (fun r : ℝ ↦ shiftedQuadLagrangian Q χ (Function.update (jetEval ν z s) ⟨ι, k⟩ r))
+          (jetEval ν z s ⟨ι, k⟩)) := by
+    ext s
+    exact (partialShiftedQuadLagrangian_eq hQ χ (jetEval ν z s) ⟨ι, k⟩).symm
+  rw [hfn]
+
 /-- Homogeneous linear part $H_\iota(\mathbf{z})(t)$ of the quadratic Euler-Lagrange operator. -/
 noncomputable def eulerLagrangeHomOp {m : ℕ} {ν : Fin m → ℕ}
     (Q : Matrix (JetIndex ν) (JetIndex ν) ℝ) (z : Fin m → ℝ → ℝ) (ι : Fin m) (t : ℝ) : ℝ :=
@@ -308,10 +331,14 @@ differential operators $P_{\iota,\mu} \in \mathbb{R}[X]$. -/
 theorem eulerLagrangeHomOp_eq_sum_evalDiffOp {m : ℕ} {ν : Fin m → ℕ}
     (Q : Matrix (JetIndex ν) (JetIndex ν) ℝ) {z : Fin m → ℝ → ℝ}
     (hz : ∀ μ : Fin m, ContDiff ℝ (⊤ : ℕ∞) (z μ)) (ι : Fin m) (t : ℝ) :
-    let P : Fin m → ℝ[X] := fun μ ↦ ∑ k : Fin (ν ι + 1), ∑ j : Fin (ν μ + 1),
-      monomial (k.val + j.val) (2 * (-1 : ℝ) ^ k.val * Q ⟨ι, k⟩ ⟨μ, j⟩)
-    eulerLagrangeHomOp Q z ι t = ∑ μ : Fin m, evalDiffOp (P μ) (z μ) t := by
-  intro P
+    eulerLagrangeHomOp Q z ι t =
+      ∑ μ : Fin m, evalDiffOp
+        (∑ k : Fin (ν ι + 1), ∑ j : Fin (ν μ + 1),
+          monomial (k.val + j.val) (2 * (-1 : ℝ) ^ k.val * Q ⟨ι, k⟩ ⟨μ, j⟩))
+        (z μ) t := by
+  let P : Fin m → ℝ[X] := fun μ ↦ ∑ k : Fin (ν ι + 1), ∑ j : Fin (ν μ + 1),
+    monomial (k.val + j.val) (2 * (-1 : ℝ) ^ k.val * Q ⟨ι, k⟩ ⟨μ, j⟩)
+  change eulerLagrangeHomOp Q z ι t = ∑ μ : Fin m, evalDiffOp (P μ) (z μ) t
   unfold eulerLagrangeHomOp jetEval
   have hk_term : ∀ k : Fin (ν ι + 1),
       (-1 : ℝ) ^ k.val * iteratedDeriv k.val
@@ -765,6 +792,91 @@ theorem lqrPullback_not_posDef_counterexample :
     simp [hx0, hu0]
   have hlt := posDef_dotProduct_pos hpos hζ_ne
   linarith
+
+/-- Verification that the Proposition 2 counterexample system $\dot{x}_1 = x_2 + u_1$,
+$\dot{x}_2 = u_2$ is Kalman-controllable (`Matrix.IsControllable`) and that the jet matrices
+`(Mx, Mu)` in `lqrPullback_not_posDef_counterexample` realize $(x, u)$ from any $C^2$ trajectory
+$(z_1, z_2)$ solving $\dot{x} = A x + B u$ with $z_1 = x_1$, $z_2 = \dot{x}_1 + x_2$. -/
+theorem lqrPullback_counterexample_system_valid :
+    let A : Matrix (Fin 2) (Fin 2) ℝ :=
+      Matrix.of fun i j ↦ if i = 0 ∧ j = 1 then 1 else 0
+    let B : Matrix (Fin 2) (Fin 2) ℝ := 1
+    let ν : Fin 2 → ℕ := fun i ↦ if i = 0 then 2 else 1
+    let Mx : Matrix (Fin 2) (JetIndex ν) ℝ :=
+      Matrix.of fun i p ↦
+        if i = 0 then
+          if p.1 = 0 ∧ p.2.val = 0 then 1 else 0
+        else
+          if p.1 = 1 ∧ p.2.val = 0 then 1
+          else if p.1 = 0 ∧ p.2.val = 1 then -1
+          else 0
+    let Mu : Matrix (Fin 2) (JetIndex ν) ℝ :=
+      Matrix.of fun i p ↦
+        if i = 0 then
+          if p.1 = 0 ∧ p.2.val = 1 then 2
+          else if p.1 = 1 ∧ p.2.val = 0 then -1
+          else 0
+        else
+          if p.1 = 1 ∧ p.2.val = 1 then 1
+          else if p.1 = 0 ∧ p.2.val = 2 then -1
+          else 0
+    Matrix.IsControllable A B ∧
+      ∀ (z : Fin 2 → ℝ → ℝ), ContDiff ℝ 2 (z 0) → ContDiff ℝ 2 (z 1) → ∀ t : ℝ,
+        let x : ℝ → Fin 2 → ℝ := fun s ↦ Mx *ᵥ jetEval ν z s
+        let u : ℝ → Fin 2 → ℝ := fun s ↦ Mu *ᵥ jetEval ν z s
+        deriv (fun s ↦ x s 0) t = (A *ᵥ x t + B *ᵥ u t) 0 ∧
+        deriv (fun s ↦ x s 1) t = (A *ᵥ x t + B *ᵥ u t) 1 ∧
+        z 0 t = x t 0 ∧
+        z 1 t = deriv (fun s ↦ x s 0) t + x t 1 := by
+  intro A B ν Mx Mu
+  constructor
+  · rw [Matrix.isControllable_iff_reachableSubmoduleUpTo_card (A := A) (B := B),
+      Fintype.card_fin, eq_top_iff]
+    intro v _
+    simpa [B] using Matrix.pow_mul_mulVec_mem_reachableSubmoduleUpTo
+      (A := A) (B := B) (k := 0) (N := 2) (by decide) v
+  · intro z hz0 hz1 t x u
+    have hx0_fn : (fun s ↦ x s 0) = z 0 := by
+      ext s
+      simp [x, Mx, jetEval, Matrix.mulVec, dotProduct, Fintype.sum_sigma, Fin.sum_univ_two,
+        Fin.sum_univ_three, ν]
+    have hx1_fn : (fun s ↦ x s 1) = fun s ↦ z 1 s - deriv (z 0) s := by
+      ext s
+      simp [x, Mx, jetEval, Matrix.mulVec, dotProduct, Fintype.sum_sigma, Fin.sum_univ_two,
+        Fin.sum_univ_three, ν]
+      ring
+    have hu0_val : u t 0 = 2 * deriv (z 0) t - z 1 t := by
+      simp [u, Mu, jetEval, Matrix.mulVec, dotProduct, Fintype.sum_sigma, Fin.sum_univ_two,
+        Fin.sum_univ_three, ν]
+      ring
+    have hu1_val : u t 1 = deriv (z 1) t - iteratedDeriv 2 (z 0) t := by
+      simp [u, Mu, jetEval, Matrix.mulVec, dotProduct, Fintype.sum_sigma, Fin.sum_univ_two,
+        Fin.sum_univ_three, ν]
+      ring
+    have hd0 : DifferentiableAt ℝ (z 0) t := by
+      simpa using hz0.differentiable_iteratedDeriv 0 (by decide : ((0 : ℕ) : WithTop ℕ∞) < 2) t
+    have hd1 : DifferentiableAt ℝ (z 1) t := by
+      simpa using hz1.differentiable_iteratedDeriv 0 (by decide : ((0 : ℕ) : WithTop ℕ∞) < 2) t
+    have hdd0 : HasDerivAt (deriv (z 0)) (iteratedDeriv 2 (z 0) t) t := by
+      have hdiff1 : DifferentiableAt ℝ (deriv (z 0)) t := by
+        simpa [iteratedDeriv_one] using
+          hz0.differentiable_iteratedDeriv 1 (by decide : ((1 : ℕ) : WithTop ℕ∞) < 2) t
+      rw [iteratedDeriv_succ, iteratedDeriv_one]
+      exact hdiff1.hasDerivAt
+    have hdx0 : deriv (fun s ↦ x s 0) t = deriv (z 0) t := by rw [hx0_fn]
+    have hdx1 : deriv (fun s ↦ x s 1) t = deriv (z 1) t - iteratedDeriv 2 (z 0) t := by
+      rw [hx1_fn]
+      exact (hd1.hasDerivAt.sub hdd0).deriv
+    have hAx0 : (A *ᵥ x t + B *ᵥ u t) 0 = x t 1 + u t 0 := by
+      simp [A, B, Matrix.mulVec, dotProduct]
+    have hAx1 : (A *ᵥ x t + B *ᵥ u t) 1 = u t 1 := by
+      simp [A, B, Matrix.mulVec, dotProduct]
+    have hx1_val : x t 1 = z 1 t - deriv (z 0) t := congr_fun hx1_fn t
+    have hx0_val : x t 0 = z 0 t := congr_fun hx0_fn t
+    refine ⟨?_, ?_, hx0_val.symm, ?_⟩
+    · rw [hdx0, hAx0, hx1_val, hu0_val]; ring
+    · rw [hdx1, hAx1, hu1_val]
+    · rw [hdx0, hx1_val]; ring
 
 end LQRConnection
 

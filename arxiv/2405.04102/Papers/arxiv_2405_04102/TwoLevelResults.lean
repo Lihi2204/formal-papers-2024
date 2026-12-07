@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Isaac Grosof, Yige Hong, Mor
    Harchol-Balter, "Analysis of Markovian Arrivals and Service with Applications to Intermittent
-   Overload", arXiv:2405.04102 (v1), https://arxiv.org/abs/2405.04102. Original paper copyright
+   Overload", arXiv:2405.04102 (v4), https://arxiv.org/abs/2405.04102. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Topology.Order.IntermediateValue
 Stationary analysis, exact mean queue length (`thm:e-q-exp-two`), heavy-traffic limit
 (`cor:heavy-traffic-e-q-two-level`), empty-queue bounds (`thm:two-level-bounds`), mean queue
 length bounds (`cor:two-level-e-q-bounds`), and intermittent-overload benchmark for
-`TwoLevelQueue` (`arXiv:2405.04102v1`, Sections 1, 3, 7, 8).
+`TwoLevelQueue` (`arXiv:2405.04102v4`, Sections 1, 3, 7, 8).
 All declarations hold under standard Lean axioms.
 
 ## Main declarations

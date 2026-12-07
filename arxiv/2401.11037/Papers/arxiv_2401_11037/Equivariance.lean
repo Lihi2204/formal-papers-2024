@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Minkai Xu, Jiaqi Han, Aaron Lou, Jean
    Kossaifi, Arvind Ramanathan, Kamyar Azizzadenesheli, Jure Leskovec, Stefano Ermon, Anima
    Anandkumar, "Equivariant Graph Neural Operator for Modeling 3D Dynamics", arXiv:2401.11037
-   (v1), https://arxiv.org/abs/2401.11037v1. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2401.11037v2. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -19,7 +19,7 @@ import Mathlib.Tactic.FinCases
 # Equivariance of Temporal Fourier Convolutions and Generalized EGNO Blocks
 
 This module proves the rotational and roto-translational equivariance theorems for the Equivariant
-Graph Neural Operator (EGNO) architecture of `arXiv:2401.11037v1` under standard Lean axioms.
+Graph Neural Operator (EGNO) architecture of `arXiv:2401.11037v2` under standard Lean axioms.
 
 1. Forward and inverse discrete Fourier equivariance on 3D directional signals and geometric graph
    trajectories (`dft_rotVec3C`, `truncDFT_rotVec3C`, `geomDFT_rotTrajectory`,
@@ -37,7 +37,7 @@ Graph Neural Operator (EGNO) architecture of `arXiv:2401.11037v1` under standard
 
 ## Source correspondence
 
-From `icml2024.tex` (`arXiv:2401.11037v1`):
+From `icml2024.tex` (`arXiv:2401.11037v2`):
 
 - Lemma A.2 (`\label{lemma:fourier}`, lines 781--810): `dft_rotVec3C`, `truncDFT_rotVec3C`,
   `geomDFT_rotTrajectory`, `isBandLimitedDFT_rotVec3C`, `truncInvDFT_rotVec3C_of_categorical`,

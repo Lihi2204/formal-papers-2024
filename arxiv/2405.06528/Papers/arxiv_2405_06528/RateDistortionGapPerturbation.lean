@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vikrant Malik, Taylan Kargin, Victoria
    Kostina, Babak Hassibi, "A Distributionally Robust Approach to Shannon Limits using the
-   Wasserstein Distance", arXiv:2405.06528 (v1), https://arxiv.org/abs/2405.06528. Original
+   Wasserstein Distance", arXiv:2405.06528 (v2), https://arxiv.org/abs/2405.06528. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.Probability.Distributions.Gaussian.Density
 This module constructs the compactly supported truncated-Gaussian perturbations $Q_R$ around an
 interior covariance $S'$ and establishes the 2-Wasserstein convergence and Radon–Nikodym weighted
 distortion bounds needed to refute strong minimax equality for `primalCompoundRDF` in dimension
-$d = 2$ (`arXiv:2405.06528v1`):
+$d = 2$ (`arXiv:2405.06528v2`):
 
 - `perturbedMeasure`, `isProbabilityMeasure_perturbedMeasure`, `memLp_perturbedMeasure`,
   `perturbedMeasure_wassersteinEDist_tendsto_zero`: normalized continuous cutoff $Q_R$ of

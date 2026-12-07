@@ -23,7 +23,7 @@ Faithful Lean 4 verification of the complete illustrative Dafny lemmas and their
 assertions presented in Mugnier–Anaya Gonzalez–Jhala–Polikarpova–Zhou,
 *Laurel: Unblocking Automated Verification with Large Language Models* (`arXiv:2405.16792`):
 * `LemmaCardinalityOfSet` and its decomposition assertion (`main.tex:369-378`).
-* The string/sequence concatenation assertion (`\label{eq:helper}`, `main.tex:614-616`).
+* The string/sequence concatenation assertion (`Eq. (1)`, `main.tex:614-616`).
 * `LemmaUnionSize` and its set-erasure assertion (`main.tex:793-805, 886`).
 * `SeqAddInequality` and its branch assertions (`main.tex:1187-1200`).
 -/
@@ -74,7 +74,7 @@ end CardinalityOfSet
 
 section ParseDigitsAndDot
 
-/-- Assertion hint `\label{eq:helper}` from `ParseDigitsAndDot` (`main.tex:614-616`):
+/-- Assertion hint `Eq. (1)` from `ParseDigitsAndDot` (`main.tex:614-616`):
 for any nonempty prefix `s₁`, `s₁ ++ sep ++ s₂ = [s₁[0]] ++ (s₁[1..] ++ sep ++ s₂)`. -/
 theorem parseDigitsAndDot_assertion {α : Type*} (s₁ sep s₂ : List α) (hs₁ : s₁ ≠ []) :
     s₁ ++ (sep ++ s₂) = [s₁.head hs₁] ++ (s₁.tail ++ (sep ++ s₂)) := by

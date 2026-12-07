@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Feijie Wu, Xingchen Wang, Yaqing Wang,
    Tianci Liu, Lu Su, Jing Gao, "FIARSE: Model-Heterogeneous Federated Learning via
-   Importance-Aware Submodel Extraction", arXiv:2407.19389 (v1),
+   Importance-Aware Submodel Extraction", arXiv:2407.19389 (v3),
    https://arxiv.org/abs/2407.19389. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -54,9 +54,9 @@ Assumption 5.2 `\label{ass:variance}`, Assumption 5.3 `\label{ass:mask_reduction
 `appendix/proof.tex` Appendix C.2 (Lemma C.3 `\label{lemma:2}`, Eq. (28) `\label{eq:12}`;
 Lemma C.4 `\label{lemma:3}`, Eqs. (47)–(48) `\label{eq2:47}`, `\label{eq:27}`), and
 `appendix/proof.tex` Appendix C.3 Eq. (98) (`IsBlockGradConsistent`) of
-`arXiv:2407.19389v1`.
+`arXiv:2407.19389v3`.
 
-Lemmas C.3–C.4 contain statement discrepancies in `arXiv:2407.19389v1`:
+Lemmas C.3–C.4 contain statement discrepancies in `arXiv:2407.19389v3`:
 1. Lemma C.3 (`appendix/proof.tex` Appendix C.2, `\label{lemma:2}`, Eq. (28) `\label{eq:12}`)
    drops a factor of `K` when summing the unrolled geometric drift bound (`18 (K - 1) K (K + 1)
    η_l^2 ≤ 18 K^3 η_l^2` vs `36 K^2 η_l^2`); disproved at `K = 300` in

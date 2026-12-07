@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ege C. Kaya, Abolfazl Hashemi, "Localized
-   Distributional Robustness in Submodular Multi-Task Subset Selection", arXiv:2404.03759 (v1),
-   https://arxiv.org/abs/2404.03759v1, DOI: https://doi.org/10.1109/TSP.2024.3492165. Original
+   Distributional Robustness in Submodular Multi-Task Subset Selection", arXiv:2404.03759 (v3),
+   https://arxiv.org/abs/2404.03759v3, DOI: https://doi.org/10.1109/TSP.2024.3492165. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import PaperLib.Probability.Decision.EntropicRisk
 # Definitions for Localized Distributional Robustness in Multi-Task Submodular Selection
 
 Core mathematical definitions for *Localized Distributional Robustness in Submodular Multi-Task
-Subset Selection* (`arXiv:2404.03759v1`), built directly on canonical upstream carriers
+Subset Selection* (`arXiv:2404.03759v3`), built directly on canonical upstream carriers
 (`TauCeti.IsSubmodular`, `marginalReturn`, `contractSetFn`, `IsPolymatroidFn`,
 `Optimization.weakSubmodularTriples`, `Optimization.sumTruncateSetFn`,
 `Optimization.greedyCoverSet`, `StarCone.l1Dist`, `dist`, `ProbabilityTheory.IsProbDist`,
@@ -43,7 +43,7 @@ Subset Selection* (`arXiv:2404.03759v1`), built directly on canonical upstream c
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2404.03759v1`):
+* `main.tex` (`arXiv:2404.03759v3`):
   * Section 2 (Definitions 1–6, `L120–165`): `Optimization.contractSetFn`, `marginalReturn`,
     `IsNormalizedSetFn`, `TauCeti.IsSubmodular`, `Optimization.weakSubmodularTriples`, `wsc`,
     `IsWeakSubmodular`.
@@ -155,7 +155,7 @@ lemma klInnerObj_apply [Fintype ι] (f : ι → Finset E → ℝ) (Q P : ι → 
     klInnerObj f Q P lam S = (∑ i : ι, P i * f i S) + lam * finKlDiv P Q := rfl
 
 /-- Inner Lagrangian `ℒ(P, S, μ) = ∑ i, P i * f i S + λ * D_KL(P ‖ Q) + μ * ∑ i, P i - μ`
-from Section 4 of `arXiv:2404.03759v1`. -/
+from Section 4 of `arXiv:2404.03759v3`. -/
 noncomputable def klInnerLagrangian [Fintype ι] (f : ι → Finset E → ℝ) (Q P : ι → ℝ)
     (lam mu : ℝ) (S : Finset E) : ℝ :=
   (∑ i : ι, P i * f i S) + lam * finKlDiv P Q + mu * (∑ i : ι, P i) - mu

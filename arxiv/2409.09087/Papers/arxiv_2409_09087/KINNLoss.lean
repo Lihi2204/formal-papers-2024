@@ -1,14 +1,5 @@
 module
 
-/- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Carmine Delle Femine, "KKT-Informed Neural
-   Network", arXiv:2409.09087, https://arxiv.org/abs/2409.09087v1. Original paper copyright (c)
-   2024 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
-   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
-   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-   endorsement by the original authors is implied. See README.md.
--/
-
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Carmine Delle Femine, "KKT-Informed Neural
@@ -77,13 +68,13 @@ optimality equivalences for `KINNNetwork` and Section 4's renewable generator in
 ## Source correspondence
 
 Anchored to `Preprint.tex` (`arXiv:2409.09087v1`):
-- `\label{proposed-method}` (Section 3, lines 282–296): `stationarityResidualVec`,
+- Section 3 (Proposed method, lines 282–296): `stationarityResidualVec`,
   `stationarityLoss`, `ineqViolationVec`, `ineqLoss`, `eqResidualVec`, `eqLoss`, `compResidualVec`,
   `compLoss`, `sampleLosses_eq_zero_iff_isKKTAt`, `cost_sub_le_of_sampleLosses`, `kinnVectorLoss`,
   `kinnNetworkLoss`, `kinnVectorLoss_eq_zero_iff_forall_isKKTAt`,
   `kinnNetworkLoss_eq_zero_iff_forall_isKKTAt`, `forall_isOptimalAt_of_kinnNetworkLoss_eq_zero`,
   `exists_dual_batches_kinnVectorLoss_eq_zero`.
-- `\label{problem-description}`, `\label{experimental-results}` (Section 4, lines 391–467):
+- Section 4 (Problem description & Experimental results, lines 391–467):
   `generatorProgram`, `feasibleSetAt_generatorProgram`,
   `isOptimalAt_generatorProgram_iff_eq_optimalSetpoint`, `hasSlaterAt_generatorProgram`,
   `stationarityResidualVec_generatorProgram`, `eqLoss_generatorProgram_eq_zero`,
@@ -91,16 +82,16 @@ Anchored to `Preprint.tex` (`arXiv:2409.09087v1`):
 
 ## Formalization Notes
 
-- **Section 4.1 row-7 sign in $G$ (`\label{problem-description}`, lines 403–406)**:
+- **Section 4.1 row-7 sign in $G$ (Problem description, lines 403–406)**:
   `generatorProgram` uses the sign-repaired matrix `generatorG` so that its feasible set coincides
   with `generatorFeasibleSet` on valid generator parameters (`feasibleSetAt_generatorProgram`).
-- **Section 3 vs. Section 4.2 stationarity gradient sign (`\label{proposed-method}`, line 292 vs.
-  `\label{experimental-results}`, line 464)**: for $f(x, \theta) = \tfrac{1}{2}\|a - x\|_2^2$, the
+- **Section 3 vs. Section 4.2 stationarity gradient sign (Proposed method, line 292 vs.
+  Experimental results, line 464)**: for $f(x, \theta) = \tfrac{1}{2}\|a - x\|_2^2$, the
   primal Riesz gradient is $\nabla_x f(x, \theta) = x - a$, so Section 3's stationarity residual
   specializes to $(x - a) + G^T \lambda$ (`stationarityResidualVec_generatorProgram`).
 -/
 
-@[expose] public section
+public section
 
 open Matrix Set
 open scoped Topology BigOperators Gradient InnerProductSpace
@@ -117,7 +108,7 @@ variable {n k m p : ℕ} (P : ParametricConvexProgram n k m p) (θ : EuclideanSp
 /-- Sample-level KKT stationarity residual vector $\nabla_x f(\hat{x}, \theta) +
 \sum_{j=1}^m \hat{\lambda}_j \nabla_x g_j(\hat{x}, \theta) + A(\theta)^T \hat{\nu} \in \mathbb{R}^n$
 (`Preprint.tex`, Section 3, line 292). -/
-noncomputable def stationarityResidualVec : EuclideanSpace ℝ (Fin n) :=
+@[expose] noncomputable def stationarityResidualVec : EuclideanSpace ℝ (Fin n) :=
   gradient (fun x ↦ P.cost x θ) xHat +
     (∑ j : Fin m, lamHat j • gradient (fun x ↦ P.ineq j x θ) xHat) +
     Matrix.toEuclideanLin (P.eqMat θ)ᵀ νHat
@@ -127,13 +118,13 @@ theorem stationarityResidualVec_def :
       Matrix.toEuclideanLin (P.eqMat θ)ᵀ νHat := rfl
 
 /-- Sample-level Euclidean stationarity loss $\mathcal{L}_S^{(i)}$ (`Preprint.tex`, line 292). -/
-noncomputable def stationarityLoss : ℝ := ‖stationarityResidualVec P θ xHat lamHat νHat‖
+@[expose] noncomputable def stationarityLoss : ℝ := ‖stationarityResidualVec P θ xHat lamHat νHat‖
 theorem stationarityLoss_def :
     stationarityLoss P θ xHat lamHat νHat = ‖stationarityResidualVec P θ xHat lamHat νHat‖ := rfl
 
 /-- Sample-level inequality violation vector $(\max(0, g_j(\hat{x}, \theta)))_j \in \mathbb{R}^m$
 (`Preprint.tex`, Section 3, line 293). -/
-noncomputable def ineqViolationVec : EuclideanSpace ℝ (Fin m) :=
+@[expose] noncomputable def ineqViolationVec : EuclideanSpace ℝ (Fin m) :=
   WithLp.toLp 2 fun j : Fin m ↦ max (0 : ℝ) (P.ineq j xHat θ)
 theorem ineqViolationVec_def :
     ineqViolationVec P θ xHat = WithLp.toLp 2 fun j : Fin m ↦ max (0 : ℝ) (P.ineq j xHat θ) := rfl
@@ -141,12 +132,12 @@ theorem ineqViolationVec_def :
     ineqViolationVec P θ xHat j = max (0 : ℝ) (P.ineq j xHat θ) := rfl
 
 /-- Sample-level Euclidean inequality loss $\mathcal{L}_I^{(i)}$ (`Preprint.tex`, line 293). -/
-noncomputable def ineqLoss : ℝ := ‖ineqViolationVec P θ xHat‖
+@[expose] noncomputable def ineqLoss : ℝ := ‖ineqViolationVec P θ xHat‖
 theorem ineqLoss_def : ineqLoss P θ xHat = ‖ineqViolationVec P θ xHat‖ := rfl
 
 /-- Sample-level affine equality residual $A(\theta) \hat{x} - b(\theta) \in \mathbb{R}^p$
 (`Preprint.tex`, Section 3, line 294). -/
-noncomputable def eqResidualVec : EuclideanSpace ℝ (Fin p) :=
+@[expose] noncomputable def eqResidualVec : EuclideanSpace ℝ (Fin p) :=
   Matrix.toEuclideanLin (P.eqMat θ) xHat - P.eqVec θ
 theorem eqResidualVec_def :
     eqResidualVec P θ xHat = Matrix.toEuclideanLin (P.eqMat θ) xHat - P.eqVec θ := rfl
@@ -154,12 +145,12 @@ theorem eqResidualVec_def :
     eqResidualVec P θ xHat j = (Matrix.toEuclideanLin (P.eqMat θ) xHat) j - P.eqVec θ j := rfl
 
 /-- Sample-level Euclidean equality loss $\mathcal{L}_E^{(i)}$ (`Preprint.tex`, line 294). -/
-noncomputable def eqLoss : ℝ := ‖eqResidualVec P θ xHat‖
+@[expose] noncomputable def eqLoss : ℝ := ‖eqResidualVec P θ xHat‖
 theorem eqLoss_def : eqLoss P θ xHat = ‖eqResidualVec P θ xHat‖ := rfl
 
 /-- Sample-level complementary slackness residual $(\hat{\lambda}_j g_j(\hat{x}, \theta))_j \in
 \mathbb{R}^m$ (`Preprint.tex`, Section 3, line 295). -/
-def compResidualVec : EuclideanSpace ℝ (Fin m) :=
+@[expose] def compResidualVec : EuclideanSpace ℝ (Fin m) :=
   WithLp.toLp 2 fun j : Fin m ↦ lamHat j * P.ineq j xHat θ
 theorem compResidualVec_def :
     compResidualVec P θ xHat lamHat =
@@ -168,7 +159,7 @@ theorem compResidualVec_def :
     compResidualVec P θ xHat lamHat j = lamHat j * P.ineq j xHat θ := rfl
 
 /-- Sample-level Euclidean complementarity loss $\mathcal{L}_C^{(i)}$ (`Preprint.tex`, line 295). -/
-noncomputable def compLoss : ℝ := ‖compResidualVec P θ xHat lamHat‖
+@[expose] noncomputable def compLoss : ℝ := ‖compResidualVec P θ xHat lamHat‖
 theorem compLoss_def : compLoss P θ xHat lamHat = ‖compResidualVec P θ xHat lamHat‖ := rfl
 
 /-- Nonnegativity of `stationarityLoss`. -/
@@ -288,7 +279,7 @@ variable {n k m p : ℕ} (P : ParametricConvexProgram n k m p)
 /-- Batch 4-component vector-valued KKT loss (`Preprint.tex`, Section 3, Eq. 286):
 $\mathcal{L} = \frac{1}{B}[\sum_i \mathcal{L}_S^{(i)}, \sum_i \mathcal{L}_I^{(i)},
 \sum_i \mathcal{L}_E^{(i)}, \sum_i \mathcal{L}_C^{(i)}] \in \mathbb{R}^4$. -/
-noncomputable def kinnVectorLoss {B : ℕ} (Θ : Fin B → EuclideanSpace ℝ (Fin k))
+@[expose] noncomputable def kinnVectorLoss {B : ℕ} (Θ : Fin B → EuclideanSpace ℝ (Fin k))
     (XHat : Fin B → EuclideanSpace ℝ (Fin n)) (LamHat : Fin B → EuclideanSpace ℝ (Fin m))
     (NHat : Fin B → EuclideanSpace ℝ (Fin p)) : EuclideanSpace ℝ (Fin 4) :=
   WithLp.toLp 2
@@ -344,7 +335,7 @@ highlighting why `[NeZero B]` is required when dividing by `B` to certify non-em
 
 /-- Batched 4-component KKT training loss evaluated on the primal-dual predictions of `M`
 (`Preprint.tex`, Section 3, lines 275–287). -/
-noncomputable def kinnNetworkLoss (M : KINNNetwork k n m p) {B : ℕ}
+@[expose] noncomputable def kinnNetworkLoss (M : KINNNetwork k n m p) {B : ℕ}
     (Θ : Fin B → EuclideanSpace ℝ (Fin k)) : EuclideanSpace ℝ (Fin 4) :=
   kinnVectorLoss P Θ (M.batchPrimal Θ) (M.batchLambda Θ) (M.batchNu Θ)
 theorem kinnNetworkLoss_def (M : KINNNetwork k n m p) {B : ℕ}
@@ -523,7 +514,7 @@ theorem convexOn_mulVec_sub {r d : ℕ} (A : Matrix (Fin r) (Fin d) ℝ) (c : �
 standard-form `ParametricConvexProgram 2 7 7 0` (`n = 2`, `k = 7`, `m = 7`, `p = 0`), with
 parameter domain `{θ | (generatorParamsOfTheta θ).IsValid}`, cost `setpointObj (setpointOfTheta θ)`,
 and sign-repaired polyhedral constraints `generatorG *ᵥ x - generatorH ≤ 0`. -/
-noncomputable def generatorProgram : ParametricConvexProgram 2 7 7 0 :=
+@[expose] noncomputable def generatorProgram : ParametricConvexProgram 2 7 7 0 :=
   ParametricConvexProgram.ofUniv
     {θ : EuclideanSpace ℝ (Fin 7) | (generatorParamsOfTheta θ).IsValid}
     (fun x θ ↦ setpointObj (setpointOfTheta θ) x)
@@ -686,7 +677,7 @@ theorem kinnVectorLoss_generatorProgram_apply_two {B : ℕ}
 theorem kinnNetworkLoss_generatorProgram_apply_two (M : KINNNetwork 7 2 7 0)
     {B : ℕ} (Θ : Fin B → EuclideanSpace ℝ (Fin 7)) :
     kinnNetworkLoss generatorProgram M Θ 2 = 0 := by
-  rw [kinnNetworkLoss_def, kinnVectorLoss_generatorProgram_apply_two]
+  rw [kinnNetworkLoss_def generatorProgram M, kinnVectorLoss_generatorProgram_apply_two]
 
 private lemma forall_fin2_iff {Q : Fin 2 → Prop} : (∀ i : Fin 2, Q i) ↔ Q 0 ∧ Q 1 :=
   ⟨fun h ↦ ⟨h 0, h 1⟩, fun ⟨h0, h1⟩ i ↦ by fin_cases i <;> assumption⟩

@@ -54,18 +54,18 @@ of Zheng, Tang, Zhang, and Xiong (`arXiv:2401.15941v1`, Section 2.2 and Appendix
 ## Source correspondence
 
 - `main.tex` (`arXiv:2401.15941v1`, 2024-01-29):
-  - Section 2.2 (, , ,
-    lines 276–316): `IsGloballyStifflyAccurate`, `IsIMEXStageSolution`, `imexStageOut`,
+  - Section 2.2 (Eqs. (2.6)–(2.7) and global stiff accuracy, lines 276–316):
+    `IsGloballyStifflyAccurate`, `IsIMEXStageSolution`, `imexStageOut`,
     `imexStageOut_eq_last_of_isGloballyStifflyAccurate`,
     `isGloballyStifflyAccurate_iff_isStifflyAccurate_of_isIMEXOrderOne`,
     `isIMEXStageSolution_iff_of_isDIRKExplicit`.
   - Section 2.1–2.2 connection (lines 227–266, 281–316):
     `imexOrder1Tableau_isIMEXStageSolution_iff`, `imexOrder1Tableau_imexStageOut_eq_imexEuler`,
     `imexEuler_iff_exists_imexOrder1Tableau_stage`.
-  - Appendix A (, lines 1481–1522):
-    - : `imexOrder1Tableau` and its verification lemmas.
-    - : `imexOrder2Tableau` and its verification lemmas.
-    - : `imexOrder3Tableau` and its verification lemmas.
+  - Appendix A (lines 1481–1522):
+    - Tableau A.1: `imexOrder1Tableau` and its verification lemmas.
+    - Tableau A.2: `imexOrder2Tableau` and its verification lemmas.
+    - Tableau A.3: `imexOrder3Tableau` and its verification lemmas.
 
 ## Formalization Notes
 

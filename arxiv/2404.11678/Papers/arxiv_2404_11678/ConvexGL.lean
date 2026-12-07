@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Johnson-Vázquez, Alexander W.
    Hsu, Peng Zheng, Aleksandr Aravkin, "Corrected Correlation Estimates for Meta-Analysis",
-   arXiv:2404.11678 (v1), https://arxiv.org/abs/2404.11678v1. Original paper copyright (c) 2024
+   arXiv:2404.11678 (v2), https://arxiv.org/abs/2404.11678v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -33,7 +33,7 @@ import Mathlib.Topology.Order.Compact
 
 Within-study log odds-ratio and log relative-risk correlation/covariance matrices, the scalar
 entropic distance function, the Greenland–Longnecker (GL) Newton iteration, and the strictly
-convex entropic optimization programs for odds ratios and relative risks (`arXiv:2404.11678v1`),
+convex entropic optimization programs for odds ratios and relative risks (`arXiv:2404.11678v2`),
 formalized under standard Lean axioms.
 
 ## Main declarations
@@ -56,7 +56,7 @@ formalized under standard Lean axioms.
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2404.11678v1`):
+From `main.tex` (`arXiv:2404.11678v2`):
 
 * `\label{sec:cor_cov}`, `\label{eq:corrRR}`: `orPairwiseCorr_mul_left`,
   `rrPairwiseCorr_mul_left`, `orCorrMatrix_smul`, `rrCorrMatrix_smul`, `isSymm_orCorrMatrix`,

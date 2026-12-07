@@ -1,13 +1,15 @@
-# Exponential Decay Property for Eigenfunctions of Quantum Walks (`arXiv:2403.04214v1`)
+# Exponential Decay Property for Eigenfunctions of Quantum Walks (`arXiv:2403.04214v2`)
 
-Lean 4 formalization of Kazuyuki Wada, *"Exponential decay property for eigenfunctions of quantum walks"* (`arXiv:2403.04214v1`), proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with no external axioms or unproven hypotheses. In addition to the paper's main exponential decay results, the cited Segawa–Suzuki spectral mapping principle and the Fuda–Funakawa–Suzuki discrete-spectrum existence theorem for multi-dimensional split-step quantum walks with a single-site coin defect are formalized from first principles under standard Lean axioms.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Kazuyuki Wada, *"Exponential decay property for eigenfunctions of quantum walks"* (`arXiv:2403.04214v2`), proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with no external axioms or unproven hypotheses. In addition to the paper's main exponential decay results, the cited Segawa–Suzuki spectral mapping principle and the Fuda–Funakawa–Suzuki discrete-spectrum existence theorem for multi-dimensional split-step quantum walks with a single-site coin defect are formalized from first principles under standard Lean axioms.
 
 ## Source & Attribution
 
 - **Title**: *Exponential decay property for eigenfunctions of quantum walks*
 - **Author(s)**: Kazuyuki Wada
 - **Copyright**: Copyright © 2024 Kazuyuki Wada (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2403.04214 (`arXiv:2403.04214v1`); arXiv math-ph (2024)
+- **Source**: https://arxiv.org/abs/2403.04214 (`arXiv:2403.04214v2`); arXiv math-ph (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

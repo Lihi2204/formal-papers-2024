@@ -600,14 +600,14 @@ def unitHyperDualUnitCurveEquivDualUnitTangentCurve :
     IteratedDualReal (n + 1) = DualNumber (IteratedDualReal n) := rfl
 
 /-- Recursive `ℓ¹`-normed commutative ring structure on `IteratedDualReal n`. -/
-instance instNormedCommRingIteratedDualReal (n : ℕ) : NormedCommRing (IteratedDualReal n) :=
+scoped instance instNormedCommRingIteratedDualReal (n : ℕ) : NormedCommRing (IteratedDualReal n) :=
   Nat.rec (motive := fun k ↦ NormedCommRing (IteratedDualReal k))
     (inferInstanceAs (NormedCommRing ℝ)) (fun k ih ↦
       let _ : NormedCommRing (IteratedDualReal k) := ih
       inferInstanceAs (NormedCommRing (DualNumber (IteratedDualReal k)))) n
 
 /-- Recursive `ℓ¹`-normed `ℝ`-algebra structure on `IteratedDualReal n`. -/
-instance instNormedAlgebraIteratedDualReal (n : ℕ) : NormedAlgebra ℝ (IteratedDualReal n) :=
+scoped instance instNormedAlgebraIteratedDualReal (n : ℕ) : NormedAlgebra ℝ (IteratedDualReal n) :=
   Nat.rec (motive := fun k ↦ NormedAlgebra ℝ (IteratedDualReal k))
     (inferInstanceAs (NormedAlgebra ℝ ℝ)) (fun k ih ↦
       let _ : NormedAlgebra ℝ (IteratedDualReal k) := ih
@@ -1474,7 +1474,8 @@ theorem iteratedTangentBaseProj_unitHyperDualSphereEquivIntrinsicIterated2
     (unitIteratedDualSphereTwoEquiv.symm A₂)
 
 /-- Nonemptiness of `UnitIteratedDualSphere n` for every order `n : ℕ`. -/
-instance instNonemptyUnitIteratedDualSphere (n : ℕ) : Nonempty (UnitIteratedDualSphere n) :=
+scoped instance instNonemptyUnitIteratedDualSphere (n : ℕ) :
+    Nonempty (UnitIteratedDualSphere n) :=
   let ⟨Z⟩ := (finrank_tangentSpace_iteratedTangentBundle_sphereTwo n).1
   ⟨(unitIteratedDualSphereEquivIntrinsicIterated n).symm Z⟩
 

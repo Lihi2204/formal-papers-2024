@@ -29,7 +29,7 @@ Formalization of Section 4 (`\section{Numerical results}\label{Numerical}`, line
 and concrete Taylor–Hood finite-element instantiation of Sections 1–3 for A. Badahmane,
 A. Ratnani, and H. Sadok, *Novel Approach for solving the discrete Stokes problems based on
 Augmented Lagrangian and Global Techniques with applications for Stokes problems*
-(`arXiv:2409.02652v1`, `CC0 1.0`), `Novel.tex`.
+(`arXiv:2409.02652v2`, `CC0 1.0`), `Novel.tex`.
 
 ## Main declarations
 

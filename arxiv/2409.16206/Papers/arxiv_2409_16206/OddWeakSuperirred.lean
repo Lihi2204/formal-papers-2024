@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lara Du, "$2$-superirreducibility of
-   univariate polynomials over $\mathbb{Q}$ and $\mathbb{Z}$", arXiv:2409.16206 (v7),
+   univariate polynomials over $\mathbb{Q}$ and $\mathbb{Z}$", arXiv:2409.16206 (v2),
    https://arxiv.org/abs/2409.16206. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -83,7 +83,7 @@ Source file: `Superirreducibility_over_Z,_Q_v7.tex`
 
 ## Formalization Notes
 
-* Corollary 6.3 of `arXiv:2409.16206v7` states that all algebraic integers in the
+* Corollary 6.3 of `arXiv:2409.16206v2` states that all algebraic integers in the
   splitting field of $f_k(X) = X^{2k+1} + 2X + 1$ lie in $m^{-1} \mathbb{Z}[\theta]$ for a fixed
   odd $m$. For $k = 2$, $\mathbb{Q}(\theta)$ embeds into $\mathbb{R}$ (via the Intermediate Value
   Theorem on $[-1, 0]$), whereas $f_2$ does not split over $\mathbb{R}$ since its roots sum to
@@ -91,7 +91,7 @@ Source file: `Superirreducibility_over_Z,_Q_v7.tex`
   (`cor_algint_splittingField_counterexample`). The statement holds for the stem field
   $\mathbb{Q}(\theta) \cong \mathbb{Q}[X]/(f_k)$ (`exists_odd_denom_ringOfIntegers_adjoin`,
   `exists_odd_denom_isIntegral_adjoinRoot`).
-* Theorem 1.5 and Theorem 6.2 of `arXiv:2409.16206v7`
+* Theorem 1.5 and Theorem 6.2 of `arXiv:2409.16206v2`
   claim that $f_k(a X^2 + b)$ is irreducible over $\mathbb{Z}$ for all $a, b \in \mathbb{Z}$ with
   $a \neq 0$. When $2 \mid \gcd(a, f_k(b))$ (e.g., $a = 2, b = 1$, where
   $f_k(2 X^2 + 1) \equiv 1 + 0 + 1 \equiv 0 \pmod{2}$), $f_k(a X^2 + b)$ has even content and

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. Curcio, G. Dattoli, E. Di Palma, P.
    Natalini, P. E. Ricci, "Nearly cosine series and generalized trigonometric functions",
-   arXiv:2410.22850 (v1), https://arxiv.org/abs/2410.22850. Original paper copyright (c) 2024
+   arXiv:2410.22850 (v2), https://arxiv.org/abs/2410.22850. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -41,7 +41,7 @@ import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 # Umbral Image, Normalizability, Borel Integral, and Higher Derivatives of Nearly Cosine
 
 Formalization of Section 2 and Figures 1–3 of Curcio, Dattoli, Di Palma, Natalini, and Ricci
-(`arXiv:2410.22850v1`):
+(`arXiv:2410.22850v2`):
 
 1. **Umbral operator image**: definitions `umbralChiCoeff` and `umbralChiCoeffReal`,
    natural-index agreement, shift/semigroup composition laws, generating power series
@@ -61,7 +61,7 @@ Formalization of Section 2 and Figures 1–3 of Curcio, Dattoli, Di Palma, Natal
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2410.22850v1`, lines 153–311):
+* `main.tex` (`arXiv:2410.22850v2`, lines 153–311):
   `\label{GrindEQ__2_}` (`umbralChiCoeff`, `umbralChiCoeffReal_natCast`), `\label{GrindEQ__3_}`
   (`umbralChiCoeffReal_mul_shift`, `umbralChiCoeff_mul_shift`), `\label{GrindEQ__4_}` &
   `\label{GrindEQ__5_}` (`umbralPair_umbralChiEGF_lorentzianTrunc`,

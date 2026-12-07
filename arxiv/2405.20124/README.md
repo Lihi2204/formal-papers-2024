@@ -1,21 +1,23 @@
-# Distributionally Robust Covariance Shrinkage Estimators (`arXiv:2405.20124v1`)
+# Distributionally Robust Covariance Shrinkage Estimators (`arXiv:2405.20124v3`)
 
-Lean 4 formalization of Man-Chung Yue, Yves Rychener, Daniel Kuhn, and Viet Anh Nguyen, *A Geometric Unification of Distributionally Robust Covariance Estimators: Shrinking the Spectrum by Inflating the Ambiguity Set* (`arXiv:2405.20124v1`), formalized inside `namespace Papers.arxiv_2405_20124` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Man-Chung Yue, Yves Rychener, Daniel Kuhn, and Viet Anh Nguyen, *A Geometric Unification of Distributionally Robust Covariance Estimators: Shrinking the Spectrum by Inflating the Ambiguity Set* (`arXiv:2405.20124v3`), formalized inside `namespace Papers.arxiv_2405_20124` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
 - **Title**: *A Geometric Unification of Distributionally Robust Covariance Estimators: Shrinking the Spectrum by Inflating the Ambiguity Set*
 - **Author(s)**: Man-Chung Yue, Yves Rychener, Daniel Kuhn, Viet Anh Nguyen
 - **Copyright**: Copyright © 2025 Man-Chung Yue, Yves Rychener, Daniel Kuhn, Viet Anh Nguyen (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.20124 (`arXiv:2405.20124v1`); arXiv stat.ML (2025)
+- **Source**: https://arxiv.org/abs/2405.20124 (`arXiv:2405.20124v3`); arXiv stat.ML (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) section are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Verification Summary
 
-- All theoretical definitions, structural assumptions, intermediate lemmas, propositions, theorems, corollaries, and counterexamples across Sections 1–4 and Appendices A–E of `arXiv:2405.20124v1` (including the problem-equivalence diagram in Figure 1) are formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
-- Six typographical and statement discrepancies identified in `arXiv:2405.20124v1` are verified with explicit counterexamples under standard Lean axioms and cleanly repaired to preserve all downstream results; see [Formalization Notes](#formalization-notes).
+- All theoretical definitions, structural assumptions, intermediate lemmas, propositions, theorems, corollaries, and counterexamples across Sections 1–4 and Appendices A–E of `arXiv:2405.20124v3` (including the problem-equivalence diagram in Figure 1) are formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+- Six typographical and statement discrepancies identified in `arXiv:2405.20124v3` are verified with explicit counterexamples under standard Lean axioms and cleanly repaired to preserve all downstream results; see [Formalization Notes](#formalization-notes).
 - Section 5 (*Numerical Experiments*, `main.tex:606-757`, Figures 2–7 and Table 4) reports empirical sensitivity plots, synthetic Frobenius risk plots, Fama–French portfolio backtests, and UCI LDA/QDA accuracy benchmarks accompanied by external simulation code, carrying no mathematical theorem obligations.
 
 ## Module Map
@@ -49,13 +51,13 @@ Lean 4 formalization of Man-Chung Yue, Yves Rychener, Daniel Kuhn, and Viet Anh 
 
 ## Formalization Notes
 
-Formal record of typographical and statement discrepancies identified in Man-Chung Yue, Yves Rychener, Daniel Kuhn, and Viet Anh Nguyen, *A Geometric Unification of Distributionally Robust Covariance Estimators: Shrinking the Spectrum by Inflating the Ambiguity Set* (`arXiv:2405.20124v1`), together with their Lean 4 counterexamples (proved under standard Lean axioms) and repairs inside `namespace Papers.arxiv_2405_20124`.
+Formal record of typographical and statement discrepancies identified in Man-Chung Yue, Yves Rychener, Daniel Kuhn, and Viet Anh Nguyen, *A Geometric Unification of Distributionally Robust Covariance Estimators: Shrinking the Spectrum by Inflating the Ambiguity Set* (`arXiv:2405.20124v3`), together with their Lean 4 counterexamples (proved under standard Lean axioms) and repairs inside `namespace Papers.arxiv_2405_20124`.
 
 ---
 
 ### 1. Rearrangement Equality Characterization (Assumption 2(c) and Appendix E Rearrangement Proposition)
 
-- **Location**: `main.tex:218`, `main.tex:1544`, `main.tex:1600` (`arXiv:2405.20124v1`).
+- **Location**: `main.tex:218`, `main.tex:1544`, `main.tex:1600` (`arXiv:2405.20124v3`).
 - **Printed claim**: The equality case of the rearrangement inequality $D(V \mathrm{Diag}(x^\uparrow) V^\top, \mathrm{Diag}(y^\uparrow)) \ge D(\mathrm{Diag}(x^\uparrow), \mathrm{Diag}(y^\uparrow))$ (when the left-hand side is finite) is stated to hold if and only if $\mathrm{Diag}(x^\uparrow) = V \mathrm{Diag}(x^\uparrow) V^\top$.
 - **Discrepancy**: When $y^\uparrow$ has repeated eigenvalues, any orthogonal matrix $V$ acting non-trivially within a constant eigenspace block of $\mathrm{Diag}(y^\uparrow)$ commutes with $\mathrm{Diag}(y^\uparrow)$, so $D(V \mathrm{Diag}(x^\uparrow) V^\top, \mathrm{Diag}(y^\uparrow)) = D(\mathrm{Diag}(x^\uparrow), \mathrm{Diag}(y^\uparrow))$ holds by orthogonal equivariance even when $V \mathrm{Diag}(x^\uparrow) V^\top \neq \mathrm{Diag}(x^\uparrow)$.
 - **Formal counterexample**: `Papers.arxiv_2405_20124.counterexample_literal_rearrangement_fin_two` in `Rearrangement.lean` refutes `LiteralRearrangementEquality` for all seven divergences of Table 1 on $p = 2$, $x = (1, 2)$, $y = (1, 1)$, and the coordinate-swap orthogonal matrix $V$. In dimension $p = 3$, `counterexample_pairwise_rearrangement_fin_three` further shows that a blockwise condition requiring $x_i = x_j \lor y_i = y_j$ whenever $V_{ij} \neq 0$ is strictly stronger than equality.
@@ -66,7 +68,7 @@ Formal record of typographical and statement discrepancies identified in Man-Chu
 
 ### 2. KL Divergence Integrating Measure (Definition 1) and Asymmetry Values
 
-- **Location**: `main.tex:452` (Definition 1) and `main.tex:461` (`arXiv:2405.20124v1`).
+- **Location**: `main.tex:452` (Definition 1) and `main.tex:461` (`arXiv:2405.20124v3`).
 - **Printed statements**:
   1. Definition 1 writes $\mathrm{KL}(\mathbb{P}_1 \| \mathbb{P}_2) = \int_{\mathbb{R}^p} \log\left(\frac{\mathrm{d}\mathbb{P}_1}{\mathrm{d}\mathbb{P}_2}(x)\right) \mathrm{d}\mathbb{P}_2(x)$ (integrating against $\mathbb{P}_2$ instead of $\mathbb{P}_1$).
   2. `main.tex:461` states $D_{\mathrm{KL}}(\Sigma, 2\Sigma) = \frac{p}{2}(1 - \log 2) \approx 0.15 p$ and $D_{\mathrm{KL}}(2\Sigma, \Sigma) = \frac{p}{2}(\log 2 - \frac{1}{2}) \approx 0.1 p$ (exchanging the two directions).
@@ -77,7 +79,7 @@ Formal record of typographical and statement discrepancies identified in Man-Chu
 
 ### 3. Table 2 Closed-Form Eigenvalue Maps
 
-- **Location**: `main.tex:592` (Symmetrized Stein) and `main.tex:596` (Quadratic), `arXiv:2405.20124v1`.
+- **Location**: `main.tex:592` (Symmetrized Stein) and `main.tex:596` (Quadratic), `arXiv:2405.20124v3`.
 - **Printed formulas**:
   1. For Quadratic / Squared Frobenius (`main.tex:596`), Table 2 prints $s(\gamma, b) = \frac{b}{\gamma + b}$.
   2. For Symmetrized Stein / Jeffreys (`main.tex:592`), Table 2 prints a Cardano expression omitting the cube-root exponents $(\cdot)^{1/3}$ on the two radical terms, writing radicand $3(108(\gamma^2 b^8 - 3(\gamma b)^4))$ instead of $3(108 \gamma^2 b^8 - \gamma^4 b^4)$, and omitting the trigonometric branch when $\gamma^2 > 108 b^4$.
@@ -90,7 +92,7 @@ Formal record of typographical and statement discrepancies identified in Man-Chu
 
 ### 4. Appendix C Wasserstein–Bures Perturbation Bound (Proposition 8)
 
-- **Location**: `main.tex:1254` and `main.tex:1272-1274` (`arXiv:2405.20124v1`).
+- **Location**: `main.tex:1254` and `main.tex:1272-1274` (`arXiv:2405.20124v3`).
 - **Printed inequality**: In the proof of Proposition 8, `main.tex:1254` writes
   $$D_{\mathrm{W}}(\Sigma_0, \widehat{\Sigma}_n) \le \frac{1}{(\widehat{x}_{1,n} + x_1)^2} \|\Sigma_0 - \widehat{\Sigma}_n\|_{\mathrm{F}}^2 \le \frac{4p}{9 x_1^2} \|\Sigma_0 - \widehat{\Sigma}_n\|^2$$
   and propagates prefactor $c = 4p / (9 x_1^2)$ to `main.tex:1272-1274`.
@@ -101,7 +103,7 @@ Formal record of typographical and statement discrepancies identified in Man-Chu
 
 ### 5. Proof of Corollary 3 Upper Bound on $\gamma^\star$
 
-- **Location**: `main.tex:1689` (`arXiv:2405.20124v1`).
+- **Location**: `main.tex:1689` (`arXiv:2405.20124v3`).
 - **Printed inequality**: At the end of Appendix E, `main.tex:1689` writes $\gamma^\star \le \sqrt{\sum_{i=1}^p \widehat{x}_i^4 / \varepsilon} \le \|\widehat{\Sigma}\|_{\mathrm{F}}^2 \sqrt{\varepsilon} = \gamma_{\mathrm{FR}}$, multiplying by $\sqrt{\varepsilon}$ instead of dividing by $\sqrt{\varepsilon}$ as stated correctly in Corollary 3 (`main.tex:568`, $\gamma_{\mathrm{FR}} = \|\widehat{\Sigma}\|_{\mathrm{F}}^2 / \sqrt{\varepsilon}$).
 - **Formal counterexample & repair**: `Papers.arxiv_2405_20124.erratum_fr_gamma_bound_proof_counterexample` in `EstimatorZoo.lean` exhibits $p = 1$, $\widehat{\Sigma} = I_1$, $\varepsilon = 1/4$, where $\gamma^\star = 2/e > 1/2 = \|\widehat{\Sigma}\|_{\mathrm{F}}^2 \sqrt{\varepsilon}$ while $\gamma^\star \le 2 = \|\widehat{\Sigma}\|_{\mathrm{F}}^2 / \sqrt{\varepsilon}$, and `thm_FR` proves the correct statement bound from `main.tex:568`.
 
@@ -109,7 +111,7 @@ Formal record of typographical and statement discrepancies identified in Man-Chu
 
 ### 6. Numerical Values in Example 2 (Appendix D.1)
 
-- **Location**: `main.tex:1403-1406` (`arXiv:2405.20124v1`).
+- **Location**: `main.tex:1403-1406` (`arXiv:2405.20124v3`).
 - **Printed values**: Example 2 (Appendix D.1) reports $D_{\mathrm{IS}}(\Sigma_1, I_3) = 4.0427$, $D_{\mathrm{IS}}(\Sigma_2, I_3) = 4.3020$, and $D_{\mathrm{IS}}(\frac{1}{2}\Sigma_1 + \frac{1}{2}\Sigma_2, I_3) = 4.3262$.
 - **Discrepancy**: Those numbers omit the leading factor $\frac{1}{2}$ in Table 1 (`main.tex:163`), evaluating $2 D_{\mathrm{IS}}$ instead of $D_{\mathrm{IS}}$ ($\approx 2.0213, 2.1510, 2.1631$). The strict violation of quasiconvexity holds equally with the true factor $\frac{1}{2}$.
 - **Formal verification**: `Papers.arxiv_2405_20124.example_not_quasiconvex_inverseStein` in `MinimaxQuasiconvexity.lean` proves that `matrixDiv .inverseStein · Shat` strictly fails quasiconvexity on the same matrices $\Sigma_1, \Sigma_2$ for every $\widehat{\Sigma} \in \mathbb{S}_{++}^3$.

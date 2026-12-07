@@ -22,7 +22,7 @@ import TauCeti.Topology.Continuum
 /-!
 # Borkar's Stochastic Approximation Extension with Asymptotic Rate-of-Change Noise
 
-Formalization of Appendix D (`sec:borkar_ext`) of Blaser–Zhang (`arXiv:2409.19546v1`), extending
+Formalization of Appendix D (`sec:borkar_ext`) of Blaser–Zhang (`arXiv:2409.19546v5`), extending
 Theorem 2.1 (Ch. 2, Theorem 2) and Theorem 1 of Borkar (2009) from vanishing noise `ξ_n → 0` to
 Kushner–Clark-type asymptotic rate-of-change perturbations `ξ_n` on finite-dimensional real normed
 spaces, together with the finite-dimensional `L²` martingale-difference Kushner–Clark criterion

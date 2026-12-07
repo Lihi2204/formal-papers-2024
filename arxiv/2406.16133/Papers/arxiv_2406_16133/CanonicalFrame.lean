@@ -49,7 +49,7 @@ sets together with universality of the canonical frame accessibility relation.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2406.16133v1`): Abstract (line 62, provability
+- `main.tex` (`arXiv:2406.16133v2`): Abstract (line 62, provability
   of all $\Box$-free first-order theses), Section 3 (line 127, $\Box A \in \mathsf{FOL}\Box$ or
   $\neg \Box A \in \mathsf{FOL}\Box$ for every formula $A$), and Section 4
   (Lemma 3 (i)–(iii), lines 199–213; Theorem 2, lines 234–240; Lemma 6, lines 243–245; canonical

@@ -33,7 +33,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the combinatorial matching-count formula from Section 2.2 (`main.tex:96`)
 and the analytical maximal average accuracy theory for isomorphic graph matching from Section 2.2
-(`main.tex:100`) and Section 4.2 (`\label{sec:isomorphic_matching}`, `main.tex:468-493`) of
+(`main.tex:100`) and Section 4.2 (`main.tex:468-493`) of
 Raphaël Candelier,
 *Graph matching based on similarities in structure and attributes* (`arXiv:2409.20212`).
 
@@ -60,13 +60,13 @@ Raphaël Candelier,
   unlabeled matching algorithm `Φ` attains the exact same average accuracy `1 / |V|`
   (`main.tex:100, 493`).
 * `balancedBinaryTree_max_avgIsomorphicAccuracy`: `γ_BT(h) = (h + 1) / (2^(h + 1) - 1)`
-  (`\label{eq:gamma_th_BT}`, `main.tex:471`).
+  (Eq. (30), `main.tex:471`).
 * `starBranchedGraph_max_avgIsomorphicAccuracy`: for `k ≥ 2` (or `β = 0`),
-  `γ_SB(k, β) = (β + 1) / (k * β + 1)` (`\label{eq:gamma_th_SB}`, `main.tex:480`), paired with
+  `γ_SB(k, β) = (β + 1) / (k * β + 1)` (Eq. (31), `main.tex:480`), paired with
   `starBranchedGraph_one_one_eq_half` documenting the `k = 1` path-reversal symmetry edge case.
 * `circularLadder_avgIsomorphicAccuracy_eq`: for every `c ≥ 1` and every unlabeled matching
   algorithm `Φ`, `avgIsomorphicAccuracy (circularLadder c) Φ = 1 / (2 * c)`
-  (`\label{eq:gamma_th_CL}`, `main.tex:489, 493`).
+  (Eq. (32), `main.tex:489, 493`).
 -/
 
 public section
@@ -406,7 +406,7 @@ theorem avgIsomorphicAccuracy_eq_inv_card_of_vertexTransitive [Fintype V] [Decid
 
 end OrbitAccuracyTheory
 
-/-! ### Balanced Binary Trees (`\label{eq:gamma_th_BT}`, `main.tex:468-473`) -/
+/-! ### Balanced Binary Trees (Eq. (30), `main.tex:468-473`) -/
 
 section BalancedBinaryTree
 
@@ -743,7 +743,7 @@ theorem card_autOrbits_balancedBinaryTree (h : ℕ) [Fintype (AutOrbits (balance
   rw [Fintype.card_congr e, Fintype.card_fin]
 
 /-- Analytical maximal average isomorphic matching accuracy for balanced binary trees of depth `h`
-(`\label{eq:gamma_th_BT}`, `main.tex:471`):
+(Eq. (30), `main.tex:471`):
 `γ_BT(h) = (h + 1) / (2^(h + 1) - 1)`. -/
 theorem balancedBinaryTree_max_avgIsomorphicAccuracy (h : ℕ) :
     (∀ Φ : SimpleGraph (BinaryTreeVertex h) → Equiv.Perm (BinaryTreeVertex h),
@@ -765,7 +765,7 @@ theorem balancedBinaryTree_max_avgIsomorphicAccuracy (h : ℕ) :
 
 end BalancedBinaryTree
 
-/-! ### Star-Branched Graphs (`\label{eq:gamma_th_SB}`, `main.tex:477-484`) -/
+/-! ### Star-Branched Graphs (Eq. (31), `main.tex:477-484`) -/
 
 section StarBranchedGraph
 
@@ -1338,7 +1338,7 @@ theorem card_autOrbits_starBranchedGraph {k β : ℕ} (hk : 2 ≤ k ∨ β = 0)
     rw [Fintype.card_congr e, Fintype.card_fin]
 
 /-- Analytical maximal average isomorphic matching accuracy for star-branched graphs `S_{k, β}`
-with `k ≥ 2` branches (or `β = 0`) (`\label{eq:gamma_th_SB}`, `main.tex:480`):
+with `k ≥ 2` branches (or `β = 0`) (Eq. (31), `main.tex:480`):
 `γ_SB(k, β) = (β + 1) / (k * β + 1)`. -/
 theorem starBranchedGraph_max_avgIsomorphicAccuracy {k β : ℕ} (hk : 2 ≤ k ∨ β = 0) :
     (∀ Φ : SimpleGraph (StarBranchedVertex k β) → Equiv.Perm (StarBranchedVertex k β),
@@ -1389,7 +1389,7 @@ theorem starBranchedGraph_one_one_eq_half
 
 end StarBranchedGraph
 
-/-! ### Circular Ladders (`\label{eq:gamma_th_CL}`, `main.tex:100, 486-493`) -/
+/-! ### Circular Ladders (Eq. (32), `main.tex:100, 486-493`) -/
 
 section CircularLadder
 
@@ -1430,7 +1430,7 @@ theorem circularLadder_vertexTransitive (c : ℕ) (u v : Fin c × Fin 2) :
     refine ⟨⟨rot, hmem⟩, ?_⟩
     ext <;> simp [rot]
 
-/-- Analytical universal accuracy theorem for circular ladders (`\label{eq:gamma_th_CL}`,
+/-- Analytical universal accuracy theorem for circular ladders (Eq. (32),
 `main.tex:100, 489, 493`): for every `c ≥ 1` (in particular every circular ladder `c ≥ 3`) and
 EVERY unlabeled matching algorithm `Φ`, the average isomorphic matching accuracy is identically
 `1 / (2 * c)`. -/

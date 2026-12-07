@@ -1,5 +1,7 @@
 # $v$-Palindromes: An Analogy to the Palindromes
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Chris Bispels, Muhammet Boran, Steven J. Miller, Eliel Sosis, and Daniel
 Tsai, *$v$-Palindromes: An Analogy to the Palindromes* (`arXiv:2405.05267v1`).
 

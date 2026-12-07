@@ -1,5 +1,7 @@
 # Left-invariant Codazzi tensors and harmonic curvature on Lie groups endowed with a left invariant Lorentzian metric (`arXiv:2402.16381v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record verified statement and formula discrepancies observed while formalizing the compiled source `main.tex` (`arXiv:2402.16381v1`, 2024-02-26) in `Papers.arxiv_2402_16381`. In each of the six substantive items below, the repository includes a compiling witness or counterexample on genuine mathematical carriers alongside the amended theorem statement, all verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dmitry Bryukhov, "Potential Vector Fields
    in $\mathbb R^3$ and $\alpha$-Meridional Mappings of the Second Kind $(\alpha \in \mathbb R)$",
-   arXiv:2412.19536, https://arxiv.org/abs/2412.19536. Original paper copyright (c) 2024 the
+   arXiv:2412.19536v2, https://arxiv.org/abs/2412.19536. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -67,7 +67,7 @@ Sections 2.1–2.2, lines 305–586), under standard Lean axioms.
   `isTransversePotentialOn_witness`, `isNondegenerateCritical_and_jacobianPointOn_witness`.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open Matrix Polynomial Set
@@ -81,20 +81,20 @@ private def coordCLM {n : ℕ} (i : Fin n) : SpaceN n →L[ℝ] ℝ := Euclidean
 
 /-- Weighted potential vector field system $\mathrm{div}(\phi \vec{V}) = 0$,
 $\mathrm{curl}\,\vec{V} = 0$ on $\Omega$. -/
-def IsWeightedPotentialFieldOn (ϕ : Vec3 → ℝ) (V : Vec3 → Vec3) (Ω : Set Vec3) : Prop :=
+@[expose] def IsWeightedPotentialFieldOn (ϕ : Vec3 → ℝ) (V : Vec3 → Vec3) (Ω : Set Vec3) : Prop :=
   ∀ x ∈ Ω, div3 (fun y ↦ ϕ y • V y) x = 0 ∧ curl3 V x = 0
 
 /-- Continuity equation $\mathrm{div}(\phi \nabla h) = 0$ on $\Omega \subset \mathbb{R}^3$. -/
-def IsContinuityPotentialOn (ϕ h : Vec3 → ℝ) (Ω : Set Vec3) : Prop :=
+@[expose] def IsContinuityPotentialOn (ϕ h : Vec3 → ℝ) (Ω : Set Vec3) : Prop :=
   ∀ x ∈ Ω, div3 (fun y ↦ ϕ y • gradient h y) x = 0
 
 /-- Expanded continuity equation $\phi \Delta h + \nabla \phi \cdot \nabla h = 0$ on $\Omega$. -/
-def IsExpandedContinuityPotentialOn (ϕ h : Vec3 → ℝ) (Ω : Set Vec3) : Prop :=
+@[expose] def IsExpandedContinuityPotentialOn (ϕ h : Vec3 → ℝ) (Ω : Set Vec3) : Prop :=
   ∀ x ∈ Ω, ϕ x * (Laplacian.laplacian h) x + partialDeriv 0 ϕ x * partialDeriv 0 h x +
     partialDeriv 1 ϕ x * partialDeriv 1 h x + partialDeriv 2 ϕ x * partialDeriv 2 h x = 0
 
 /-- Generalized non-Euclidean Cauchy–Riemann system for $u = (u_0, u_1, u_2)$ with weight $\phi$. -/
-def IsWeightedCRTripleOn (ϕ : Vec3 → ℝ) (u : Vec3 → Vec3) (Ω : Set Vec3) : Prop :=
+@[expose] def IsWeightedCRTripleOn (ϕ : Vec3 → ℝ) (u : Vec3 → Vec3) (Ω : Set Vec3) : Prop :=
   ∀ x ∈ Ω,
     ϕ x * (partialDeriv 0 (fun y ↦ u y 0) x - partialDeriv 1 (fun y ↦ u y 1) x -
         partialDeriv 2 (fun y ↦ u y 2) x) +
@@ -395,7 +395,7 @@ theorem isWeightedPotentialFieldOn_iff_exists_continuityPotential_of_starConvex
 /-! ### 3. Riesz System, Monogenic System $(R)$, and Reduced Quaternionic Powers -/
 
 /-- Three-dimensional Riesz system $\mathrm{div}\,\vec{V} = 0$, $\mathrm{curl}\,\vec{V} = 0$. -/
-def IsRieszFieldOn (V : Vec3 → Vec3) (Ω : Set Vec3) : Prop :=
+@[expose] def IsRieszFieldOn (V : Vec3 → Vec3) (Ω : Set Vec3) : Prop :=
   ∀ x ∈ Ω, div3 V x = 0 ∧ curl3 V x = 0
 
 /-- Three-dimensional reduced quaternion-valued monogenic system $(R)$ on $\Omega$. -/
@@ -406,6 +406,17 @@ def IsMonogenicTripleOn (u : Vec3 → Vec3) (Ω : Set Vec3) : Prop :=
     partialDeriv 1 (fun y ↦ u y 0) x = -partialDeriv 0 (fun y ↦ u y 1) x ∧
     partialDeriv 2 (fun y ↦ u y 0) x = -partialDeriv 0 (fun y ↦ u y 2) x ∧
     partialDeriv 2 (fun y ↦ u y 1) x = partialDeriv 1 (fun y ↦ u y 2) x
+
+/-- Unfolding lemma for `IsMonogenicTripleOn`. -/
+theorem isMonogenicTripleOn_def (u : Vec3 → Vec3) (Ω : Set Vec3) :
+    IsMonogenicTripleOn u Ω ↔
+      ∀ x ∈ Ω,
+        partialDeriv 0 (fun y ↦ u y 0) x - partialDeriv 1 (fun y ↦ u y 1) x -
+          partialDeriv 2 (fun y ↦ u y 2) x = 0 ∧
+        partialDeriv 1 (fun y ↦ u y 0) x = -partialDeriv 0 (fun y ↦ u y 1) x ∧
+        partialDeriv 2 (fun y ↦ u y 0) x = -partialDeriv 0 (fun y ↦ u y 2) x ∧
+        partialDeriv 2 (fun y ↦ u y 1) x = partialDeriv 1 (fun y ↦ u y 2) x := by
+  exact Iff.rfl
 
 /-- Exact equivalence of the Riesz system for $\vec{V}$ and $(R)$ for `conjField3 V`. -/
 theorem isRieszFieldOn_iff_isMonogenicTripleOn_conjField3 (V : Vec3 → Vec3) (Ω : Set Vec3) :
@@ -466,6 +477,10 @@ theorem laplacian_coord_eq_zero_of_isMonogenicTripleOn {u : Vec3 → Vec3} {Ω :
 /-- Coordinate triple of the integer reduced quaternionic power $x \mapsto x^n$. -/
 def reducedQuatPowTriple (n : ℤ) (x : Vec3) : Vec3 := vec3OfQuat (reducedQuat x ^ n)
 
+/-- Unfolding lemma for `reducedQuatPowTriple`. -/
+theorem reducedQuatPowTriple_def (n : ℤ) (x : Vec3) :
+    reducedQuatPowTriple n x = vec3OfQuat (reducedQuat x ^ n) := by rfl
+
 /-- Explicit formula $(x_0 + i x_1 + j x_2)^2 = (x_0^2 - x_1^2 - x_2^2) + 2 x_0 x_1 i +
 2 x_0 x_2 j$. -/
 theorem reducedQuat_sq_eq (x : Vec3) :
@@ -519,6 +534,9 @@ theorem not_isMonogenicTripleOn_reducedQuatSq :
 /-- Cylindrical medium density $\phi(\rho) = \rho^{-\alpha}$ on $\mathbb{R}^3$. -/
 def cylDensity (α : ℝ) (x : Vec3) : ℝ := cylRho x ^ (-α)
 
+/-- Unfolding lemma for `cylDensity`. -/
+theorem cylDensity_def (α : ℝ) (x : Vec3) : cylDensity α x = cylRho x ^ (-α) := by rfl
+
 private theorem contDiffAt_cylRho_of_pos {x : Vec3} (hx : 0 < cylRho x) :
     ContDiffAt ℝ 2 cylRho x := by
   have hsq_ne : x 1 ^ 2 + x 2 ^ 2 ≠ 0 := by rw [← cylRho_sq]; exact (sq_pos_of_pos hx).ne'
@@ -571,12 +589,12 @@ theorem partialDeriv_cylDensity (α : ℝ) {x : Vec3} (hx : 0 < cylRho x) :
     field_simp [hx.ne']
 
 /-- Expanded potential vector field system in cylindrically layered media. -/
-def IsCylLayeredPotentialFieldOn (α : ℝ) (V : Vec3 → Vec3) (Ω : Set Vec3) : Prop :=
+@[expose] def IsCylLayeredPotentialFieldOn (α : ℝ) (V : Vec3 → Vec3) (Ω : Set Vec3) : Prop :=
   ∀ x ∈ Ω, div3 V x - α * (x 1 / cylRho x ^ 2 * V x 1 + x 2 / cylRho x ^ 2 * V x 2) = 0 ∧
     curl3 V x = 0
 
 /-- Continuity PDE $(x_1^2 + x_2^2) \Delta h - \alpha (x_1 \partial_1 h + x_2 \partial_2 h) = 0$. -/
-def IsAxialHyperbolicPotentialOn (α : ℝ) (h : Vec3 → ℝ) (Ω : Set Vec3) : Prop :=
+@[expose] def IsAxialHyperbolicPotentialOn (α : ℝ) (h : Vec3 → ℝ) (Ω : Set Vec3) : Prop :=
   ∀ x ∈ Ω, (x 1 ^ 2 + x 2 ^ 2) * (Laplacian.laplacian h) x -
     α * (x 1 * partialDeriv 1 h x + x 2 * partialDeriv 2 h x) = 0
 
@@ -588,6 +606,18 @@ def IsAxialCRTripleOn (α : ℝ) (u : Vec3 → Vec3) (Ω : Set Vec3) : Prop :=
     partialDeriv 1 (fun y ↦ u y 0) x = -partialDeriv 0 (fun y ↦ u y 1) x ∧
     partialDeriv 2 (fun y ↦ u y 0) x = -partialDeriv 0 (fun y ↦ u y 2) x ∧
     partialDeriv 2 (fun y ↦ u y 1) x = partialDeriv 1 (fun y ↦ u y 2) x
+
+/-- Unfolding lemma for `IsAxialCRTripleOn`. -/
+theorem isAxialCRTripleOn_def (α : ℝ) (u : Vec3 → Vec3) (Ω : Set Vec3) :
+    IsAxialCRTripleOn α u Ω ↔
+      ∀ x ∈ Ω,
+        (x 1 ^ 2 + x 2 ^ 2) * (partialDeriv 0 (fun y ↦ u y 0) x -
+          partialDeriv 1 (fun y ↦ u y 1) x - partialDeriv 2 (fun y ↦ u y 2) x) +
+          α * (x 1 * u x 1 + x 2 * u x 2) = 0 ∧
+        partialDeriv 1 (fun y ↦ u y 0) x = -partialDeriv 0 (fun y ↦ u y 1) x ∧
+        partialDeriv 2 (fun y ↦ u y 0) x = -partialDeriv 0 (fun y ↦ u y 2) x ∧
+        partialDeriv 2 (fun y ↦ u y 1) x = partialDeriv 1 (fun y ↦ u y 2) x := by
+  exact Iff.rfl
 
 /-- Off the $x_0$-axis, `IsWeightedPotentialFieldOn (cylDensity α) V Ω` is equivalent to
 `IsCylLayeredPotentialFieldOn α V Ω` for $C^1$ fields. -/
@@ -646,17 +676,21 @@ theorem isContinuityPotentialOn_cylDensity_iff (α : ℝ) {h : Vec3 → ℝ} {Ω
   rw [hfactor, mul_eq_zero, or_iff_right (div_ne_zero hpos.ne' (pow_ne_zero 2 hxρ))]
 
 /-- An $\alpha$-axial-hyperbolic harmonic potential on $\Lambda \subset \mathbb{R}^3$. -/
-def IsAxialHyperbolicHarmonicPotential (α : ℝ) (h : Vec3 → ℝ) (Λ : Set Vec3) : Prop :=
+@[expose] def IsAxialHyperbolicHarmonicPotential (α : ℝ) (h : Vec3 → ℝ) (Λ : Set Vec3) : Prop :=
   0 < α ∧ IsOpen Λ ∧ IsSimplyConnected Λ ∧ (∀ x ∈ Λ, 0 < cylRho x) ∧
     ContDiffOn ℝ 2 h Λ ∧ IsAxialHyperbolicPotentialOn α h Λ
 
 /-- Meridional potential symmetry condition $x_2 \partial_1 h - x_1 \partial_2 h = 0$. -/
-def IsMeridionalPotentialOn (h : Vec3 → ℝ) (Ω : Set Vec3) : Prop :=
+@[expose] def IsMeridionalPotentialOn (h : Vec3 → ℝ) (Ω : Set Vec3) : Prop :=
   ∀ x ∈ Ω, x 2 * partialDeriv 1 h x - x 1 * partialDeriv 2 h x = 0
 
 /-- Transverse potential symmetry condition $\partial_0 h = 0$. -/
 def IsTransversePotentialOn (h : Vec3 → ℝ) (Ω : Set Vec3) : Prop :=
   ∀ x ∈ Ω, partialDeriv 0 h x = 0
+
+/-- Unfolding lemma for `IsTransversePotentialOn`. -/
+theorem isTransversePotentialOn_def (h : Vec3 → ℝ) (Ω : Set Vec3) :
+    IsTransversePotentialOn h Ω ↔ ∀ x ∈ Ω, partialDeriv 0 h x = 0 := by exact Iff.rfl
 
 /-! ### 5. Equipotential Surfaces, Implicit Parametrization, Characteristics, and Critical Points -/
 
@@ -668,7 +702,8 @@ def equipotentialSurface (h : Vec3 → ℝ) (Λ : Set Vec3) (C : ℝ) : Set Vec3
 def levelFunction (h : Vec3 → ℝ) (C : ℝ) (x : Vec3) : ℝ := h x - C
 
 /-- Unfolding lemma for `levelFunction`. -/
-theorem levelFunction_def (h : Vec3 → ℝ) (C : ℝ) (x : Vec3) : levelFunction h C x = h x - C := rfl
+theorem levelFunction_def (h : Vec3 → ℝ) (C : ℝ) (x : Vec3) :
+    levelFunction h C x = h x - C := by rfl
 
 /-- Equipotential surface as the zero locus of `levelFunction h C` in $\Lambda$. -/
 theorem equipotentialSurface_eq_zeroSet_levelFunction (h : Vec3 → ℝ) (Λ : Set Vec3) (C : ℝ) :
@@ -680,6 +715,11 @@ theorem equipotentialSurface_eq_zeroSet_levelFunction (h : Vec3 → ℝ) (Λ : S
 $\nabla h(x) \ne 0$ everywhere on $\Lambda$. -/
 def IsRegularLevelSurfaceOn (h : Vec3 → ℝ) (Λ : Set Vec3) : Prop :=
   IsOpen Λ ∧ ContDiffOn ℝ 1 h Λ ∧ ∀ x ∈ Λ, gradient h x ≠ 0
+
+/-- Unfolding lemma for `IsRegularLevelSurfaceOn`. -/
+theorem isRegularLevelSurfaceOn_def (h : Vec3 → ℝ) (Λ : Set Vec3) :
+    IsRegularLevelSurfaceOn h Λ ↔
+      IsOpen Λ ∧ ContDiffOn ℝ 1 h Λ ∧ ∀ x ∈ Λ, gradient h x ≠ 0 := by exact Iff.rfl
 
 /-- On a regular level surface domain $\Lambda$, at every $p \in \Lambda$ some coordinate partial
 derivative $\partial_i h(p)$ is nonzero. -/
@@ -882,6 +922,13 @@ def IsFirstIntegralOn (h : Vec3 → ℝ) (W : Vec3 → Vec3) (Λ : Set Vec3) : P
   ContDiffOn ℝ 2 h Λ ∧ (∀ x ∈ Λ, W x ≠ 0) ∧ (∀ x ∈ Λ, gradient h x ≠ 0) ∧
     ∀ x ∈ Λ, ⟪W x, gradient h x⟫ = 0
 
+/-- Unfolding lemma for `IsFirstIntegralOn`. -/
+theorem isFirstIntegralOn_def (h : Vec3 → ℝ) (W : Vec3 → Vec3) (Λ : Set Vec3) :
+    IsFirstIntegralOn h W Λ ↔
+      ContDiffOn ℝ 2 h Λ ∧ (∀ x ∈ Λ, W x ≠ 0) ∧ (∀ x ∈ Λ, gradient h x ≠ 0) ∧
+        ∀ x ∈ Λ, ⟪W x, gradient h x⟫ = 0 := by
+  exact Iff.rfl
+
 /-- Every first integral satisfies the characteristic orthogonality PDE. -/
 theorem IsFirstIntegralOn.isCharacteristicOrthogonalOn {h : Vec3 → ℝ} {W : Vec3 → Vec3}
     {Λ : Set Vec3} (hf : IsFirstIntegralOn h W Λ) : IsCharacteristicOrthogonalOn h W Λ := by
@@ -979,56 +1026,65 @@ theorem orthogonal_along_equipotential_curve {h : Vec3 → ℝ} {W : Vec3 → Ve
 theorem inner_gradient_eq_zero_of_eq_zero {h : Vec3 → ℝ} {x : Vec3} (hx : gradient h x = 0)
     (w : Vec3) : ⟪gradient h x, w⟫ = 0 := by simp [hx]
 
-/-- A critical point of a scalar potential $h : \mathbb{R}^n \to \mathbb{R}$ in $\Lambda$. -/
-def IsCriticalPointOn {n : ℕ} (h : SpaceN n → ℝ) (Λ : Set (SpaceN n)) (x : SpaceN n) : Prop :=
-  x ∈ Λ ∧ gradient h x = 0
+/-- A critical point of a scalar potential $h : \mathbb{R}^n \to \mathbb{R}$ in $\Lambda$:
+$x \in \Lambda$, $h$ is differentiable at $x$, and $\nabla h(x) = 0$. -/
+@[expose] def IsCriticalPointOn {n : ℕ} (h : SpaceN n → ℝ) (Λ : Set (SpaceN n)) (x : SpaceN n) :
+    Prop :=
+  x ∈ Λ ∧ DifferentiableAt ℝ h x ∧ gradient h x = 0
 
-/-- The critical set $\{x \in \Lambda \mid \nabla h(x) = 0\}$ of $h$ in $\Lambda$. -/
-def criticalSetOn {n : ℕ} (h : SpaceN n → ℝ) (Λ : Set (SpaceN n)) : Set (SpaceN n) :=
-  {x ∈ Λ | gradient h x = 0}
+/-- The critical set $\{x \in \Lambda \mid \nabla h(x) = 0\}$ of differentiable points of $h$
+in $\Lambda$. -/
+@[expose] def criticalSetOn {n : ℕ} (h : SpaceN n → ℝ) (Λ : Set (SpaceN n)) : Set (SpaceN n) :=
+  {x ∈ Λ | DifferentiableAt ℝ h x ∧ gradient h x = 0}
 
 /-- Coordinate characterization of `IsCriticalPointOn`. -/
 theorem isCriticalPointOn_iff_forall_partialDeriv {n : ℕ} (h : SpaceN n → ℝ)
     (Λ : Set (SpaceN n)) (x : SpaceN n) :
-    IsCriticalPointOn h Λ x ↔ x ∈ Λ ∧ ∀ i : Fin n, partialDeriv i h x = 0 := by
-  refine and_congr_right fun _ ↦ ?_; rw [PiLp.ext_iff]; simp
+    IsCriticalPointOn h Λ x ↔
+      x ∈ Λ ∧ DifferentiableAt ℝ h x ∧ ∀ i : Fin n, partialDeriv i h x = 0 := by
+  refine and_congr_right fun _ ↦ and_congr_right fun _ ↦ ?_; rw [PiLp.ext_iff]; simp
 
 /-- At any critical point of a solution $h$ of the expanded continuity equation where
 $\phi(x) \ne 0$, the Laplacian vanishes ($\Delta h(x) = 0$). -/
 theorem laplacian_eq_zero_of_isCriticalPointOn {ϕ h : Vec3 → ℝ} {Λ : Set Vec3} {x : Vec3}
     (heq : IsExpandedContinuityPotentialOn ϕ h Λ) (hcrit : IsCriticalPointOn h Λ x)
     (hϕ : ϕ x ≠ 0) : (Laplacian.laplacian h) x = 0 := by
-  obtain ⟨hx, hp⟩ := (isCriticalPointOn_iff_forall_partialDeriv h Λ x).mp hcrit
+  obtain ⟨hx, _, hp⟩ := (isCriticalPointOn_iff_forall_partialDeriv h Λ x).mp hcrit
   have h0 := heq x hx; rw [hp 0, hp 1, hp 2] at h0; simp only [mul_zero, add_zero] at h0
   exact (mul_eq_zero.mp h0).resolve_left hϕ
 
 /-! ### 6. Degenerate Critical/Jacobian Points and 2D Holomorphic Invariants -/
 
-/-- Degenerate critical point of $h$ in $\Lambda$: $\nabla h(x) = 0$ and
-$\det \mathbf{H}(h)(x) = 0$. -/
-def IsDegenerateCriticalPointOn {n : ℕ} (h : SpaceN n → ℝ) (Λ : Set (SpaceN n))
-    (x : SpaceN n) : Prop := IsCriticalPointOn h Λ x ∧ (hessianMatrix h x).det = 0
+/-- Degenerate critical point of $h$ in $\Lambda$: $x$ is a critical point of $h$,
+$\nabla h$ is differentiable at $x$, and $\det \mathbf{H}(h)(x) = 0$. -/
+@[expose] def IsDegenerateCriticalPointOn {n : ℕ} (h : SpaceN n → ℝ) (Λ : Set (SpaceN n))
+    (x : SpaceN n) : Prop :=
+  IsCriticalPointOn h Λ x ∧ DifferentiableAt ℝ (gradient h) x ∧ (hessianMatrix h x).det = 0
 
-/-- Nondegenerate critical point of $h$ in $\Lambda$: $\nabla h(x) = 0$ and
-$\det \mathbf{H}(h)(x) \ne 0$. -/
-def IsNondegenerateCriticalPointOn {n : ℕ} (h : SpaceN n → ℝ) (Λ : Set (SpaceN n))
-    (x : SpaceN n) : Prop := IsCriticalPointOn h Λ x ∧ (hessianMatrix h x).det ≠ 0
+/-- Nondegenerate critical point of $h$ in $\Lambda$: $x$ is a critical point of $h$,
+$\nabla h$ is differentiable at $x$, and $\det \mathbf{H}(h)(x) \ne 0$. -/
+@[expose] def IsNondegenerateCriticalPointOn {n : ℕ} (h : SpaceN n → ℝ) (Λ : Set (SpaceN n))
+    (x : SpaceN n) : Prop :=
+  IsCriticalPointOn h Λ x ∧ DifferentiableAt ℝ (gradient h) x ∧ (hessianMatrix h x).det ≠ 0
 
-/-- Degenerate point of $\mathbf{J}(\vec{V})$ in $\Lambda$: $\det \mathbf{J}(\vec{V})(x) = 0$. -/
-def IsDegenerateJacobianPointOn {n : ℕ} (V : SpaceN n → SpaceN n) (Λ : Set (SpaceN n))
-    (x : SpaceN n) : Prop := x ∈ Λ ∧ (jacobianMatrix V x).det = 0
+/-- Degenerate point of $\mathbf{J}(\vec{V})$ in $\Lambda$: $\vec{V}$ is differentiable at $x$
+and $\det \mathbf{J}(\vec{V})(x) = 0$. -/
+@[expose] def IsDegenerateJacobianPointOn {n : ℕ} (V : SpaceN n → SpaceN n) (Λ : Set (SpaceN n))
+    (x : SpaceN n) : Prop :=
+  x ∈ Λ ∧ DifferentiableAt ℝ V x ∧ (jacobianMatrix V x).det = 0
 
-/-- Nondegenerate point of $\mathbf{J}(\vec{V})$ in $\Lambda$:
-$\det \mathbf{J}(\vec{V})(x) \ne 0$. -/
-def IsNondegenerateJacobianPointOn {n : ℕ} (V : SpaceN n → SpaceN n) (Λ : Set (SpaceN n))
-    (x : SpaceN n) : Prop := x ∈ Λ ∧ (jacobianMatrix V x).det ≠ 0
+/-- Nondegenerate point of $\mathbf{J}(\vec{V})$ in $\Lambda$: $\vec{V}$ is differentiable at $x$
+and $\det \mathbf{J}(\vec{V})(x) \ne 0$. -/
+@[expose] def IsNondegenerateJacobianPointOn {n : ℕ} (V : SpaceN n → SpaceN n) (Λ : Set (SpaceN n))
+    (x : SpaceN n) : Prop :=
+  x ∈ Λ ∧ DifferentiableAt ℝ V x ∧ (jacobianMatrix V x).det ≠ 0
 
 /-- Every degenerate critical point of $h$ in $\Lambda$ is a degenerate point of
 $\mathbf{J}(\nabla h)$ in $\Lambda$. -/
 theorem IsDegenerateCriticalPointOn.isDegenerateJacobianPointOn_gradient {n : ℕ}
     {h : SpaceN n → ℝ} {Λ : Set (SpaceN n)} {x : SpaceN n}
     (hx : IsDegenerateCriticalPointOn h Λ x) :
-    IsDegenerateJacobianPointOn (gradient h) Λ x := ⟨hx.1.1, hx.2⟩
+    IsDegenerateJacobianPointOn (gradient h) Λ x := ⟨hx.1.1, hx.2.1, hx.2.2⟩
 
 private def complexEmbedCLM : Vec2 →L[ℝ] ℂ :=
   Complex.ofRealCLM.comp (coordCLM 0) + Complex.I • (Complex.ofRealCLM.comp (coordCLM 1))
@@ -1048,6 +1104,11 @@ private theorem hasFDerivAt_complexEmbed (f : ℂ → ℂ) (q : Vec2)
 /-- Planar potential velocity field $(\mathrm{Re}\,f(x + i y), -\mathrm{Im}\,f(x + i y))$. -/
 def planarHolomorphicField (f : ℂ → ℂ) (p : Vec2) : Vec2 :=
   vec2 (f (p 0 + p 1 * Complex.I)).re (-(f (p 0 + p 1 * Complex.I)).im)
+
+/-- Unfolding lemma for `planarHolomorphicField`. -/
+theorem planarHolomorphicField_def (f : ℂ → ℂ) (p : Vec2) :
+    planarHolomorphicField f p =
+      vec2 (f (p 0 + p 1 * Complex.I)).re (-(f (p 0 + p 1 * Complex.I)).im) := by rfl
 
 /-- For complex-differentiable $f : \mathbb{C} \to \mathbb{C}$ at $z = p_0 + i p_1$,
 `planarHolomorphicField f` has $\mathrm{tr}\,\mathbf{J} = 0$ and
@@ -1084,6 +1145,36 @@ theorem planarHolomorphicField_invariants {f : ℂ → ℂ} {p : Vec2}
     rw [Matrix.det_fin_two, hj00, hj01, hj10, hj11, Complex.sq_norm, Complex.normSq_apply]; ring
   exact ⟨htr, hdet, by rw [hdet]; linarith [sq_nonneg ‖deriv f z‖]⟩
 
+private theorem planarHolomorphicPotential_grad_differentiableAt {W : ℂ → ℂ} {p : Vec2}
+    (hW : ∀ᶠ z in 𝓝 (p 0 + p 1 * Complex.I), DifferentiableAt ℂ W z) :
+    DifferentiableAt ℝ (gradient fun q : Vec2 ↦ (W (q 0 + q 1 * Complex.I)).re) p := by
+  let h : Vec2 → ℝ := fun q ↦ (W (q 0 + q 1 * Complex.I)).re
+  have hW' : DifferentiableAt ℂ (deriv W) (p 0 + p 1 * Complex.I) :=
+    (Complex.analyticAt_iff_eventually_differentiableAt.mpr hW).deriv.differentiableAt
+  have hcont : Continuous (fun q : Vec2 ↦ (q 0 : ℂ) + (q 1 : ℂ) * Complex.I) := by
+    have hembed : (fun q : Vec2 ↦ (q 0 : ℂ) + (q 1 : ℂ) * Complex.I) = complexEmbedCLM := by
+      funext q; simp [complexEmbedCLM, coordCLM, EuclideanSpace.proj, mul_comm]
+    rw [hembed]; exact complexEmbedCLM.continuous
+  have hgrad_ev : gradient h =ᶠ[𝓝 p] planarHolomorphicField (deriv W) := by
+    filter_upwards [hcont.continuousAt.preimage_mem_nhds hW] with q hq
+    have hre : HasFDerivAt h _ q :=
+      Complex.reCLM.hasFDerivAt.comp q (hasFDerivAt_complexEmbed W q hq)
+    apply ext_vec2 <;>
+    · rw [gradient_apply_eq_partialDeriv, partialDeriv_def, hre.fderiv]
+      simp [planarHolomorphicField, complexEmbedCLM, coordCLM, EuclideanSpace.proj]
+  have hcomp' := hasFDerivAt_complexEmbed (deriv W) p hW'
+  have hre' : DifferentiableAt ℝ (fun q : Vec2 ↦ (deriv W (q 0 + q 1 * Complex.I)).re) p :=
+    (Complex.reCLM.hasFDerivAt.comp p hcomp').differentiableAt
+  have him' : DifferentiableAt ℝ (fun q : Vec2 ↦ -(deriv W (q 0 + q 1 * Complex.I)).im) p :=
+    ((-Complex.imCLM).hasFDerivAt.comp p hcomp').differentiableAt
+  have hplan_eq : planarHolomorphicField (deriv W) = fun q : Vec2 ↦
+      (deriv W (q 0 + q 1 * Complex.I)).re • EuclideanSpace.single (0 : Fin 2) (1 : ℝ) +
+        (-(deriv W (q 0 + q 1 * Complex.I)).im) • EuclideanSpace.single (1 : Fin 2) (1 : ℝ) := by
+    funext q; apply ext_vec2 <;> simp [planarHolomorphicField, EuclideanSpace.single]
+  have hplan_diff : DifferentiableAt ℝ (planarHolomorphicField (deriv W)) p := by
+    rw [hplan_eq]; exact (hre'.smul_const _).add (him'.smul_const _)
+  exact hplan_diff.congr_of_eventuallyEq hgrad_ev
+
 /-- For a 2D holomorphic potential $W : \mathbb{C} \to \mathbb{C}$ near $z = p_0 + i p_1$, the real
 potential $h(x, y) = \mathrm{Re}\,W(x + i y)$ has $\det \mathbf{H}(h)(p) = -|W''(z)|^2$, so a
 critical point $p \in \Lambda$ is nondegenerate iff $W''(z) \ne 0$. -/
@@ -1115,8 +1206,10 @@ theorem planarHolomorphicPotential_nondegenerate {W : ℂ → ℂ} {Λ : Set Vec
     exact partialDeriv_congr_nhds m (hgrad_ev.mono fun _ hq ↦ congr_arg (fun v : Vec2 ↦ v l) hq)
   have hdet : (hessianMatrix h p).det = -‖deriv (deriv W) (p 0 + p 1 * Complex.I)‖ ^ 2 := by
     rw [hhess]; exact (planarHolomorphicField_invariants hW').2.1
+  have hgrad_diff : DifferentiableAt ℝ (gradient h) p :=
+    planarHolomorphicPotential_grad_differentiableAt hW
   refine ⟨hdet, fun hcrit ↦ ?_⟩
-  simp [IsNondegenerateCriticalPointOn, hcrit, hdet]
+  simp [IsNondegenerateCriticalPointOn, hcrit, hgrad_diff, hdet]
 
 /-- Explicit non-Morse (degenerate) planar holomorphic critical point witness
 (`Bryukhov-arXiv-15Sep26-3D.tex` lines 502–512): for the entire holomorphic potential
@@ -1145,38 +1238,40 @@ theorem planarHolomorphicPotential_degenerate_critical_witness :
     have hd0 : deriv W (0 : ℂ) = 0 := by rw [hderiv]; simp
     apply ext_vec2 <;>
     · rw [gradient_apply_eq_partialDeriv, partialDeriv_def, hre.fderiv, hz0, hd0]; simp
-  have hcrit : IsCriticalPointOn h univ (vec2 0 0) := ⟨trivial, hgrad0⟩
+  have hcrit : IsCriticalPointOn h univ (vec2 0 0) := ⟨trivial, hre.differentiableAt, hgrad0⟩
+  have hgrad_diff : DifferentiableAt ℝ (gradient h) (vec2 0 0) :=
+    planarHolomorphicPotential_grad_differentiableAt (Filter.Eventually.of_forall hW)
   have hdet : (hessianMatrix h (vec2 0 0)).det = 0 := by
     have hnd := (planarHolomorphicPotential_nondegenerate (Λ := univ) (p := vec2 0 0)
       (Filter.Eventually.of_forall hW)).1
     have hz0 : (vec2 0 0 0 : ℂ) + (vec2 0 0 1 : ℂ) * Complex.I = (0 : ℂ) := by simp
     rw [hnd, hz0, hderiv2, norm_zero]; ring
-  exact ⟨hW, hcrit, hcrit, hdet⟩
+  exact ⟨hW, hcrit, hcrit, hgrad_diff, hdet⟩
 
 /-! ### 7. Principal Scalar Invariants of $3 \times 3$ Matrices -/
 
 /-- First principal scalar invariant $I_{\mathbf{M}} = \mathrm{tr}\,\mathbf{M}$ of a $3 \times 3$
 matrix. -/
-def invariantI (M : Matrix (Fin 3) (Fin 3) ℝ) : ℝ := M.trace
+@[expose] def invariantI (M : Matrix (Fin 3) (Fin 3) ℝ) : ℝ := M.trace
 
 /-- Unfolding lemma for `invariantI`. -/
-theorem invariantI_def (M : Matrix (Fin 3) (Fin 3) ℝ) : invariantI M = M.trace := rfl
+theorem invariantI_def (M : Matrix (Fin 3) (Fin 3) ℝ) : invariantI M = M.trace := by rfl
 
 /-- Second principal scalar invariant of a $3 \times 3$ matrix. -/
-def invariantII (M : Matrix (Fin 3) (Fin 3) ℝ) : ℝ :=
+@[expose] def invariantII (M : Matrix (Fin 3) (Fin 3) ℝ) : ℝ :=
   M 0 0 * M 1 1 + M 0 0 * M 2 2 + M 1 1 * M 2 2 - M 0 1 * M 1 0 - M 0 2 * M 2 0 - M 1 2 * M 2 1
 
 /-- Unfolding lemma for `invariantII`. -/
 theorem invariantII_def (M : Matrix (Fin 3) (Fin 3) ℝ) :
     invariantII M =
       M 0 0 * M 1 1 + M 0 0 * M 2 2 + M 1 1 * M 2 2 - M 0 1 * M 1 0 - M 0 2 * M 2 0 -
-        M 1 2 * M 2 1 := rfl
+        M 1 2 * M 2 1 := by rfl
 
 /-- Third principal scalar invariant $III_{\mathbf{M}} = \det \mathbf{M}$. -/
-def invariantIII (M : Matrix (Fin 3) (Fin 3) ℝ) : ℝ := M.det
+@[expose] def invariantIII (M : Matrix (Fin 3) (Fin 3) ℝ) : ℝ := M.det
 
 /-- Unfolding lemma for `invariantIII`. -/
-theorem invariantIII_def (M : Matrix (Fin 3) (Fin 3) ℝ) : invariantIII M = M.det := rfl
+theorem invariantIII_def (M : Matrix (Fin 3) (Fin 3) ℝ) : invariantIII M = M.det := by rfl
 
 /-- Diagonal sum formula $I_{\mathbf{M}} = M_{00} + M_{11} + M_{22}$. -/
 theorem invariantI_eq_add_diag (M : Matrix (Fin 3) (Fin 3) ℝ) :
@@ -1307,12 +1402,13 @@ theorem isNondegenerateCritical_and_jacobianPointOn_witness :
       rw [hderiv1, hz_p, sub_self]
     apply ext_vec2 <;>
     · rw [gradient_apply_eq_partialDeriv, partialDeriv_def, hre.fderiv, hd_p]; simp
-  have hcrit : IsCriticalPointOn h Λ p := ⟨hp_mem, hgrad_p⟩
+  have hcrit : IsCriticalPointOn h Λ p := ⟨hp_mem, hre.differentiableAt, hgrad_p⟩
   have hnd := (planarHolomorphicPotential_nondegenerate (Λ := Λ) (p := p)
     (Filter.Eventually.of_forall hW)).2 hcrit
   have hnondeg : IsNondegenerateCriticalPointOn h Λ p :=
     hnd.mpr (by rw [hderiv2]; exact one_ne_zero)
-  have hjac : IsNondegenerateJacobianPointOn (gradient h) Λ p := ⟨hp_mem, hnondeg.2⟩
+  have hjac : IsNondegenerateJacobianPointOn (gradient h) Λ p :=
+    ⟨hp_mem, hnondeg.2.1, hnondeg.2.2⟩
   exact ⟨hΛ_open, hp_mem, hcrit, hnondeg, hjac⟩
 
 /-- Disproof of Remark 2 (`Bryukhov-arXiv-15Sep26-3D.tex:509-512`, `arXiv:2412.19536v2`):
@@ -1348,7 +1444,7 @@ theorem not_planarHolomorphicPotential_always_nonMorse :
   obtain ⟨hΛ_open, hp_mem, hcrit, hnondeg, _⟩ := isNondegenerateCritical_and_jacobianPointOn_witness
   have hsc : IsSimplyConnected Λ := hconv.isSimplyConnected ⟨p, hp_mem⟩
   have hdeg := hall W Λ p hW hΛ_open hsc hcrit
-  exact hnondeg.2 hdeg.2
+  exact hnondeg.2.2 hdeg.2.2
 
 /-- For any $C^2$ scalar potential $h : \mathbb{R}^n \to \mathbb{R}$, the trace of the Hessian
 matrix equals the Laplacian: $\mathrm{tr}\,\mathbf{H}(h)(x) = \Delta h(x)$. -/

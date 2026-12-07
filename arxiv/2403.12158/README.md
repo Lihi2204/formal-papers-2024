@@ -1,11 +1,13 @@
 # Formalization of *Variational Approach for Efficient KL Divergence Estimation in Dirichlet Mixture Models* (`arXiv:2403.12158v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`namespace Papers.arxiv_2403_12158`) of Samyajoy Pal and Christian
 Heumann, *"Variational Approach for Efficient KL Divergence Estimation in Dirichlet Mixture Models"*
 (`arXiv:2403.12158v1`, `main.tex`). All sound definitions,
 derivations, and results in Sections 1–2.3 are proved under standard Lean axioms, while the
 post-Proposition 1 self-identification remark for $D_{\mathrm{variational}}(f \Vert g)$ at
-`main.tex:218` is formally refuted (see `## Refuted Key Results` and `## Formalization Notes`).
+`main.tex:218` is formally refuted (see `## Formalization Notes`).
 
 ## Formalization Notes
 
@@ -15,8 +17,10 @@ Estimation in Dirichlet Mixture Models"*, `arXiv:2403.12158v1`
 
 ### 1. Self-identification claim for the variational KL approximation (`main.tex:218`)
 
-* **Source claim (`main.tex:218`, `arXiv:2403.12158v1`)**:
-  Section 2.3 states:
+* **Source claim (`main.tex:218`, `arXiv:2403.12158v1`, Section 2.3)**:
+  Proposition 1 itself (`main.tex:168-217`) is proved in
+  `Papers.arxiv_2403_12158.variationalKLDMM_eq_optimal_diff`, whereas the immediately following
+  remark at `main.tex:218` states:
   > "$D_{{\rm va}{\rm ri}{\rm at}{\rm io}{\rm nal}}(f\Vert g)$ satisfies the self similarity and self
   > identification property. However, it may not always satisfy the positivity property."
 * **Note**: While self-similarity holds (`Papers.arxiv_2403_12158.variationalKLDMM_self`)
@@ -41,7 +45,8 @@ Estimation in Dirichlet Mixture Models"*, `arXiv:2403.12158v1`
     `Papers.arxiv_2403_12158.variationalKLDMM_not_self_identifying`
   * Companion non-vacuity witness under the same standing hypotheses:
     `Papers.arxiv_2403_12158.variationalKLDMM_non_vacuity`
-  * Downstream results not formalized (depend on refuted `main.tex:218`): `None` (no subsequent
+  * Downstream results not formalized (depend on refuted Proposition 1 post-proof remark at
+    `main.tex:218`): `None` (all other mathematical claims in §§1–2.3 are proved, and no subsequent
     proposition or theorem in the paper relies on variational self-identification).
 
 ### 2. Normalizing denominator weights in optimal variational parameters (`main.tex:199`)
@@ -87,20 +92,14 @@ All declarations are proved strictly under standard Lean axioms (`propext`, `Cla
   closed-form Dirichlet KL library module `PaperLib.InformationTheory.KullbackLeibler.Dirichlet`).
 * **Refuted and repaired source claims**: The self-identification claim for the variational KL
   approximation at `main.tex:218` is refuted under all standing DMM hypotheses in
-  `Papers.arxiv_2403_12158.variationalKLDMM_not_self_identifying` (see `## Refuted Key Results`
-  and `## Formalization Notes`). Additionally, the denominator typo $\pi_{b'}$ in Eq. (13) (`main.tex:199`) is
+  `Papers.arxiv_2403_12158.variationalKLDMM_not_self_identifying` (see `## Formalization Notes`).
+  Additionally, the denominator typo $\pi_{b'}$ in Eq. (13) (`main.tex:199`) is
   documented (`Papers.arxiv_2403_12158.optimalPhi_pi_denom_not_normalized`) and repaired using the
   target weights $\omega_{b'}$ in `Papers.arxiv_2403_12158.optimalPhi`, so Proposition 1 holds as
   intended.
 * **Empirical sections**: Sections 3 and 4 (Tables 1 and 2) report empirical runtime
   and KL comparison experiments on simulated and `Modencodefly` gene-expression datasets and contain
   no mathematical theorems.
-
-## Refuted Key Results
-
-- **Proposition 1 post-proof remark (main.tex:218)** (`arXiv:2403.12158v1`, Section 2.3): Proposition 1 itself (`main.tex:168-217`) is proved in `Papers.arxiv_2403_12158.variationalKLDMM_eq_optimal_diff`, whereas the immediately following remark at `main.tex:218` claiming self-identification ($D_{\mathrm{variational}}(f \Vert g) = 0 \iff f = g$) is formally refuted under standard Lean axioms and all standing DMM hypotheses by `Papers.arxiv_2403_12158.variationalKLDMM_not_self_identifying` (paired with joint non-vacuity witness `Papers.arxiv_2403_12158.variationalKLDMM_non_vacuity`); see `## Formalization Notes`.
-
-Downstream results not formalized (depend on refuted Proposition 1 post-proof remark at `main.tex:218`): None (all other mathematical claims in §§1–2.3 are proved).
 
 ## Notation Conventions
 

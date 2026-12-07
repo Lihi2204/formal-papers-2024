@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuping Gao, Songling Shan, Guanghui Wang,
    "Vertex‐Distinguishing and Sum‐Distinguishing Edge Coloring of Regular Graphs",
-   arXiv:2412.05352v1, https://arxiv.org/abs/2412.05352, DOI: https://doi.org/10.1002/jgt.70049.
+   arXiv:2412.05352v2, https://arxiv.org/abs/2412.05352, DOI: https://doi.org/10.1002/jgt.70049.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import PaperLib.Analysis.BanachLocalTheory.Khintchine
 # Balanced Vertex Bipartitions Preserving Disjoint Vertex Pairs
 
 Formalization under standard Lean axioms of Shan's balanced bipartition lemma
-(`arXiv:2412.05352v1`, `\label{lem:partition}` in `arxiv.tex`):
+(`arXiv:2412.05352v2`, `\label{lem:partition}` in `arxiv.tex`):
 every graph `G` on `2 * n` vertices (for large `n`) with a family of `t` vertex-disjoint pairs
 `(x_i, y_i)` admits a bipartition `(A, B)` of `V(G)` with `|A| = |B|`, `|A ∩ {x_i, y_i}| = 1` for
 every `i`, and `|d_A(v) - d_B(v)| ≤ n ^ (2 / 3)` at every vertex `v`.

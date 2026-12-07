@@ -1,5 +1,7 @@
 # Formalization of *Structure of non-trivial intersecting families* (`arXiv:2412.07974`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Andrey Kupavskii, *Structure of non-trivial intersecting families*
 (`arXiv:2412.07974`, *Proceedings of the American Mathematical Society*, 2025), verified with zero
 `sorry` solely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
@@ -9,7 +11,7 @@ Lean 4 formalization of Andrey Kupavskii, *Structure of non-trivial intersecting
 - **Title**: *Structure of non-trivial intersecting families*
 - **Author(s)**: Andrey Kupavskii
 - **Copyright**: Copyright (c) 2025 Andrey Kupavskii, retained under CC BY 4.0.
-- **Source**: https://arxiv.org/abs/2412.07974 (`arXiv:2412.07974v2`); DOI:
+- **Source**: https://arxiv.org/abs/2412.07974 (`arXiv:2412.07974v1`); DOI:
   https://doi.org/10.1090/proc/17238 (*Proceedings of the American Mathematical Society*, 2025).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) —
   https://creativecommons.org/licenses/by/4.0/ (legal code:

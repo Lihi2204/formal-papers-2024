@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Evgeni Grishin, "Irregular Fixation: I.
-   Fixed points and librating orbits of the Brown Hamiltonian", arXiv:2407.05122 (v1),
+   Fixed points and librating orbits of the Brown Hamiltonian", arXiv:2407.05122 (v3),
    https://arxiv.org/abs/2407.05122, DOI: https://doi.org/10.1093/mnras/stae1833. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,7 +22,7 @@ global 2D `(e₁, ω₁)` phase-space maximality at the fixed point, prograde/re
 breaking of `ℋ_fixed - ℋ_sep`, the Appendix A bifurcation curve `ε_SA(j_z)`, and concrete
 astrophysical non-vacuity benchmarks from Sections 2.3, 3, and Appendix A of Evgeni Grishin,
 *Irregular Fixation: I. Fixed points and librating orbits of the Brown Hamiltonian*
-(`arXiv:2407.05122v1`).
+(`arXiv:2407.05122v3`).
 
 ## Main declarations
 

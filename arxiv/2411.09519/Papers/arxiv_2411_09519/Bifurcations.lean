@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nataliya A. Balabanova, Manh Hong Duong,
    "Adaptive dynamics for individual payoff game-theoretic models of vaccination",
-   arXiv:2411.09519 (v1), https://arxiv.org/abs/2411.09519. Original paper copyright (c) 2024 the
+   arXiv:2411.09519 (v3), https://arxiv.org/abs/2411.09519. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -27,7 +27,7 @@ import Mathlib.Topology.Order.IntermediateValue
 
 This module formalizes under standard Lean axioms the one-parameter and two-parameter bifurcation
 analysis of the vaccination adaptive-dynamics equation studied by Balabanova and Duong
-(`arXiv:2411.09519v1`, Section 4).
+(`arXiv:2411.09519v3`, Section 4).
 
 ## Main declarations
 
@@ -70,7 +70,7 @@ analysis of the vaccination adaptive-dynamics equation studied by Balabanova and
 
 ## Formalization Notes
 
-* In `arXiv:2411.09519v1`, Section 4.1 (line 321) states that the equilibria at `r = 0` are the
+* In `arXiv:2411.09519v3`, Section 4.1 (line 321) states that the equilibria at `r = 0` are the
   points with `P > pStar`; by smoothness of `π`, both `π(pStar) = 0` and `π'(pStar) = 0`, so the
   exact equilibrium set in `[0, 1]` for `r = 0` and `0 ≤ ε` is the closed interval `Icc pStar 1`
   (`equilibria_r_zero`).

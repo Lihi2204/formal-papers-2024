@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Timoteo Carletti, Lorenzo Giambagli,
    Riccardo Muolo, Ginestra Bianconi, "Global Topological Dirac Synchronization",
-   arXiv:2410.15338 (v1), https://arxiv.org/abs/2410.15338, DOI:
+   arXiv:2410.15338 (v2), https://arxiv.org/abs/2410.15338, DOI:
    https://doi.org/10.1088/2632-072X/add0fe. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -31,7 +31,7 @@ import Papers.arxiv_2410_15338.StuartLandauAsymptotics
 This module formalizes concrete, non-degenerate witnesses and end-to-end applications of the
 Global Topological Dirac Synchronization (GTDS) theory from
 Carletti–Giambagli–Muolo–Bianconi, *Global Topological Dirac Synchronization*
-(`arXiv:2410.15338v1`), under standard Lean axioms:
+(`arXiv:2410.15338v2`), under standard Lean axioms:
 
 1. **Stodola vs. Routh–Hurwitz & discrete-spectrum MSF sufficiency** (`sec:ApC`, Sec. 7.2):
    - `isHurwitzStable_stodola_necessary`: every `4 × 4` Hurwitz-stable real matrix satisfies
@@ -62,7 +62,7 @@ Carletti–Giambagli–Muolo–Bianconi, *Global Topological Dirac Synchronizati
 
 ## Source correspondence
 
-- `Global_Dirac_resubmission_final.tex` (`arXiv:2410.15338v1`):
+- `Global_Dirac_resubmission_final.tex` (`arXiv:2410.15338v2`):
   Sec. 7.1–7.3, Conclusions, and App. C.
 -/
 

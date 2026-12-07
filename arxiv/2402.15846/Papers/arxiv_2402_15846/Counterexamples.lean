@@ -40,19 +40,22 @@ alongside non-trivial (`df ≠ 0`) non-vacuity witnesses for the soliton equatio
   `ξ = e₀`) and on `Example1Manifold`.
 * `Papers.arxiv_2402_15846.counterexample_b22_euclid3`: disproof of the conformal curvature
   difference formula `b22` at `(e₀, e₁, e₁)` on Euclidean three-space.
-* `Papers.arxiv_2402_15846.counterexample_gradientRicciSoliton_tensor_euclid3`: non-trivial
+* `Papers.arxiv_2402_15846.counterexample_gradientRicciSoliton_tensor_euclid3`,
+  `Papers.arxiv_2402_15846.witness_gradientRicciSolitonOp_euclid3`: non-trivial
   (`f(x) = 2 x₀`) tensor gradient Ricci soliton (`a4`) on Euclidean three-space with unit parallel
   `ξ = e₀`, disproving equivalence of `a4` with `c1` and showing that `R̂` need not have constant
-  sectional curvature (Theorem 4.1, label `tc1`).
+  sectional curvature (Theorem 4.1, label `tc1`), plus a non-trivial operator-form witness.
 * `Papers.arxiv_2402_15846.counterexample_gradientYamabeSoliton_op_euclid3`,
   `Papers.arxiv_2402_15846.witness_gradientYamabeSolitonTensor_euclid3`: non-trivial
   (`f(x) = 2 x₀`) operator gradient Yamabe soliton (`4.1`) on Euclidean three-space with `r̂ = 2`,
   disproving Corollary 5.1 (label `tccc1`) and equivalence of `4.1` with `a6`, plus a tensor-form
   witness.
-* `Papers.arxiv_2402_15846.counterexample_gradientEinsteinSoliton_tensor_euclid3`: non-trivial
+* `Papers.arxiv_2402_15846.counterexample_gradientEinsteinSoliton_tensor_euclid3`,
+  `Papers.arxiv_2402_15846.witness_gradientEinsteinSolitonOp_euclid3`: non-trivial
   (`f(x) = 2 x₀`, `λ = 1`) tensor gradient Einstein soliton (`a7`) on Euclidean three-space with
   unit parallel `ξ = e₀`, disproving equivalence of `a7` with `5.1` and showing that `R̂` need not
-  have constant sectional curvature (Theorem 6.1, label `thm5.1`).
+  have constant sectional curvature (Theorem 6.1, label `thm5.1`), plus a non-trivial
+  operator-form witness.
 * `Papers.arxiv_2402_15846.counterexample_gradientMQuasiEinsteinSoliton_op_euclid3`,
   `Papers.arxiv_2402_15846.witness_gradientMQuasiEinsteinSolitonTensor_euclid3`: shrinking
   (`m = 2, λ = -2`) solution of `6.2` on Euclidean three-space with `2 m + r̂ - 2 λ + 2 = 12 ≠ 0`,
@@ -87,6 +90,12 @@ section Euclid3Setup
 /-- Standard unit coordinate tangent vector `eᵢ` at `x` in `EuclideanSpace ℝ (Fin 3)`. -/
 def euclid3FrameVec (x : E3) (i : Fin 3) : TangentSpace 𝓘(ℝ, E3) x :=
   (tangentSpaceCastModel 𝓘(ℝ, E3) x).symm (EuclideanSpace.single i (1 : ℝ))
+
+/-- Unfolding identity for `Papers.arxiv_2402_15846.euclid3FrameVec`. -/
+theorem euclid3FrameVec_def (x : E3) (i : Fin 3) :
+    euclid3FrameVec x i =
+      (tangentSpaceCastModel 𝓘(ℝ, E3) x).symm (EuclideanSpace.single i (1 : ℝ)) :=
+  (rfl)
 
 /-- The standard unit coordinate vector field `ξ = e₀` on Euclidean three-space
 `EuclideanSpace ℝ (Fin 3)`. -/
@@ -177,6 +186,10 @@ private lemma not_const_curv_ssnmc_euclid3 (x : E3) :
 def euclid3CoordZeroMul (c : ℝ) : E3 → ℝ :=
   fun x ↦ c * x 0
 
+/-- Unfolding identity for `Papers.arxiv_2402_15846.euclid3CoordZeroMul`. -/
+theorem euclid3CoordZeroMul_def (c : ℝ) (x : E3) : euclid3CoordZeroMul c x = c * x 0 :=
+  (rfl)
+
 private lemma contMDiff_euclid3CoordZeroMul (c : ℝ) :
     ContMDiff 𝓘(ℝ, E3) 𝓘(ℝ) ∞ (euclid3CoordZeroMul c) := by
   let L : E3 →L[ℝ] ℝ := c • EuclideanSpace.proj (0 : Fin 3)
@@ -235,6 +248,151 @@ private lemma ssnmc_mgradient_euclid3CoordZeroMul (c : ℝ) (x : E3)
     mvfderiv_euclid3CoordZeroMul, euclid3UnitXi_def, inner_euclid3FrameVec]
   simp
 
+/-- Smooth quadratic-plus-linear potential `x ↦ c * x 0 + (x 1 ^ 2 + x 2 ^ 2)` on
+`EuclideanSpace ℝ (Fin 3)` for constructing operator-form soliton witnesses. -/
+def euclid3QuadSolitonPot (c : ℝ) (x : E3) : ℝ :=
+  c * x 0 + (x 1 ^ 2 + x 2 ^ 2)
+
+/-- Unfolding identity for `Papers.arxiv_2402_15846.euclid3QuadSolitonPot`. -/
+theorem euclid3QuadSolitonPot_def (c : ℝ) (x : E3) :
+    euclid3QuadSolitonPot c x = c * x 0 + (x 1 ^ 2 + x 2 ^ 2) :=
+  (rfl)
+
+private lemma contMDiff_euclid3QuadSolitonPot (c : ℝ) :
+    ContMDiff 𝓘(ℝ, E3) 𝓘(ℝ) ∞ (euclid3QuadSolitonPot c) := by
+  have hc : ContDiff ℝ ∞ (euclid3QuadSolitonPot c) := by
+    have h0 : ContDiff ℝ ∞ (fun x : E3 ↦ c * x 0) :=
+      contDiff_const.mul (EuclideanSpace.proj (0 : Fin 3) : E3 →L[ℝ] ℝ).contDiff
+    have h1 : ContDiff ℝ ∞ (fun x : E3 ↦ x 1 ^ 2) :=
+      (EuclideanSpace.proj (1 : Fin 3) : E3 →L[ℝ] ℝ).contDiff.pow 2
+    have h2 : ContDiff ℝ ∞ (fun x : E3 ↦ x 2 ^ 2) :=
+      (EuclideanSpace.proj (2 : Fin 3) : E3 →L[ℝ] ℝ).contDiff.pow 2
+    exact h0.add (h1.add h2)
+  exact hc.contMDiff
+
+private lemma hasFDerivAt_euclid3QuadSolitonPot (c : ℝ) (x : E3) :
+    HasFDerivAt (euclid3QuadSolitonPot c)
+      (c • (EuclideanSpace.proj (0 : Fin 3) : E3 →L[ℝ] ℝ) +
+        (2 * x 1) • (EuclideanSpace.proj (1 : Fin 3) : E3 →L[ℝ] ℝ) +
+        (2 * x 2) • (EuclideanSpace.proj (2 : Fin 3) : E3 →L[ℝ] ℝ)) x := by
+  have h0 : HasFDerivAt (fun y : E3 ↦ c * y 0)
+      (c • (EuclideanSpace.proj (0 : Fin 3) : E3 →L[ℝ] ℝ)) x := by
+    simpa [smul_eq_mul] using (EuclideanSpace.proj (0 : Fin 3) : E3 →L[ℝ] ℝ).hasFDerivAt.const_mul c
+  have h1 : HasFDerivAt (fun y : E3 ↦ y 1 ^ 2)
+      ((2 * x 1) • (EuclideanSpace.proj (1 : Fin 3) : E3 →L[ℝ] ℝ)) x := by
+    have hp := (EuclideanSpace.proj (1 : Fin 3) : E3 →L[ℝ] ℝ).hasFDerivAt (x := x)
+    exact ((hp.fun_mul hp).congr_of_eventuallyEq
+      (Filter.Eventually.of_forall fun y ↦ pow_two (y 1))).congr_fderiv
+      (by ext v; simp; ring)
+  have h2 : HasFDerivAt (fun y : E3 ↦ y 2 ^ 2)
+      ((2 * x 2) • (EuclideanSpace.proj (2 : Fin 3) : E3 →L[ℝ] ℝ)) x := by
+    have hp := (EuclideanSpace.proj (2 : Fin 3) : E3 →L[ℝ] ℝ).hasFDerivAt (x := x)
+    exact ((hp.fun_mul hp).congr_of_eventuallyEq
+      (Filter.Eventually.of_forall fun y ↦ pow_two (y 2))).congr_fderiv
+      (by ext v; simp; ring)
+  rw [add_assoc]
+  exact h0.fun_add (h1.fun_add h2)
+
+private lemma mvfderiv_euclid3QuadSolitonPot (c : ℝ) (x : E3) (v : TangentSpace 𝓘(ℝ, E3) x) :
+    mvfderiv 𝓘(ℝ, E3) (euclid3QuadSolitonPot c) x v =
+      c * ⟪v, euclid3FrameVec x 0⟫_ℝ +
+        (2 * x 1) * ⟪v, euclid3FrameVec x 1⟫_ℝ +
+        (2 * x 2) * ⟪v, euclid3FrameVec x 2⟫_ℝ := by
+  have hinner (i : Fin 3) :
+      ⟪v, euclid3FrameVec x i⟫_ℝ = (NormedSpace.fromTangentSpace x v) i := by
+    change ⟪NormedSpace.fromTangentSpace x v, EuclideanSpace.single i (1 : ℝ)⟫_ℝ = _
+    rw [EuclideanSpace.inner_single_right]
+    simp
+  rw [mvfderiv_eq_fderiv, (hasFDerivAt_euclid3QuadSolitonPot c x).fderiv]
+  simp [hinner]
+
+private lemma mgradient_euclid3QuadSolitonPot (c : ℝ) (x : E3) :
+    mgradient 𝓘(ℝ, E3) (euclid3QuadSolitonPot c) x =
+      c • euclid3FrameVec x 0 + (2 * x 1) • euclid3FrameVec x 1 +
+        (2 * x 2) • euclid3FrameVec x 2 := by
+  refine ext_inner_right ℝ fun v ↦ ?_
+  rw [inner_mgradient, mvfderiv_euclid3QuadSolitonPot]
+  simp only [inner_add_left, real_inner_smul_left,
+    real_inner_comm (euclid3FrameVec x 0) v,
+    real_inner_comm (euclid3FrameVec x 1) v,
+    real_inner_comm (euclid3FrameVec x 2) v]
+
+private lemma ssnmc_mgradient_euclid3QuadSolitonPot (c : ℝ) (x : E3)
+    (u : TangentSpace 𝓘(ℝ, E3) x) :
+    semiSymmetricNonMetricConnection 𝓘(ℝ, E3) E3 euclid3UnitXi
+        (mgradient 𝓘(ℝ, E3) (euclid3QuadSolitonPot c)) x u =
+      (2 + c) • u - (2 * ⟪u, euclid3FrameVec x 0⟫_ℝ) • euclid3FrameVec x 0 := by
+  rw [ssnmc_mgradient_apply, mvfderiv_euclid3QuadSolitonPot, euclid3UnitXi_def,
+    inner_euclid3FrameVec, inner_euclid3FrameVec, inner_euclid3FrameVec]
+  simp only [Fin.reduceEq, ↓reduceIte, mul_one, mul_zero, add_zero]
+  let G : E3 → E3 := fun y ↦
+    c • EuclideanSpace.single (0 : Fin 3) (1 : ℝ) +
+      (2 * y 1) • EuclideanSpace.single (1 : Fin 3) (1 : ℝ) +
+      (2 * y 2) • EuclideanSpace.single (2 : Fin 3) (1 : ℝ)
+  have hG_eq : mgradient 𝓘(ℝ, E3) (euclid3QuadSolitonPot c) = G := by
+    ext y
+    exact mgradient_euclid3QuadSolitonPot c y
+  let P1 : E3 →L[ℝ] ℝ := (2 : ℝ) • (EuclideanSpace.proj (1 : Fin 3) : E3 →L[ℝ] ℝ)
+  let P2 : E3 →L[ℝ] ℝ := (2 : ℝ) • (EuclideanSpace.proj (2 : Fin 3) : E3 →L[ℝ] ℝ)
+  let L : E3 →L[ℝ] E3 :=
+    P1.smulRight (EuclideanSpace.single (1 : Fin 3) (1 : ℝ)) +
+      P2.smulRight (EuclideanSpace.single (2 : Fin 3) (1 : ℝ))
+  have hG_fderiv : HasFDerivAt G L x := by
+    have hc : HasFDerivAt (fun _ : E3 ↦ c • EuclideanSpace.single (0 : Fin 3) (1 : ℝ))
+        (0 : E3 →L[ℝ] E3) x :=
+      hasFDerivAt_const _ _
+    have h1 : HasFDerivAt (fun y : E3 ↦ (2 * y 1) • EuclideanSpace.single (1 : Fin 3) (1 : ℝ))
+        (P1.smulRight (EuclideanSpace.single (1 : Fin 3) (1 : ℝ))) x :=
+      (P1.hasFDerivAt).smul_const _
+    have h2 : HasFDerivAt (fun y : E3 ↦ (2 * y 2) • EuclideanSpace.single (2 : Fin 3) (1 : ℝ))
+        (P2.smulRight (EuclideanSpace.single (2 : Fin 3) (1 : ℝ))) x :=
+      (P2.hasFDerivAt).smul_const _
+    simpa [G, L] using (hc.fun_add h1).fun_add h2
+  have hLC : leviCivitaConnection 𝓘(ℝ, E3) E3 (mgradient 𝓘(ℝ, E3) (euclid3QuadSolitonPot c)) x u =
+      (2 : ℝ) • u - (2 * ⟪u, euclid3FrameVec x 0⟫_ℝ) • euclid3FrameVec x 0 := by
+    have h1 := leviCivitaConnection_eq_fderiv_model_space (V := G) hG_fderiv.differentiableAt
+      (tangentSpaceCastModel 𝓘(ℝ, E3) x u)
+    rw [hG_fderiv.fderiv] at h1
+    change tangentSpaceCastModel 𝓘(ℝ, E3) x
+        (leviCivitaConnection 𝓘(ℝ, E3) E3 G x u) = L (tangentSpaceCastModel 𝓘(ℝ, E3) x u) at h1
+    rw [hG_eq]
+    refine ext_inner_right ℝ fun w ↦ ?_
+    have hw : ⟪leviCivitaConnection 𝓘(ℝ, E3) E3 G x u, w⟫_ℝ =
+        ⟪L (tangentSpaceCastModel 𝓘(ℝ, E3) x u), tangentSpaceCastModel 𝓘(ℝ, E3) x w⟫_ℝ := by
+      rw [← h1]; rfl
+    rw [hw, inner_sub_left, real_inner_smul_left, real_inner_smul_left]
+    have hproj (i : Fin 3) :
+        (tangentSpaceCastModel 𝓘(ℝ, E3) x u) i = ⟪u, euclid3FrameVec x i⟫_ℝ := by
+      change (tangentSpaceCastModel 𝓘(ℝ, E3) x u) i =
+        ⟪tangentSpaceCastModel 𝓘(ℝ, E3) x u, EuclideanSpace.single i (1 : ℝ)⟫_ℝ
+      rw [EuclideanSpace.inner_single_right]; simp
+    have hbasis : L (tangentSpaceCastModel 𝓘(ℝ, E3) x u) =
+        (2 * ⟪u, euclid3FrameVec x 1⟫_ℝ) • EuclideanSpace.single (1 : Fin 3) (1 : ℝ) +
+          (2 * ⟪u, euclid3FrameVec x 2⟫_ℝ) • EuclideanSpace.single (2 : Fin 3) (1 : ℝ) := by
+      simp [L, P1, P2, hproj]
+    rw [hbasis, inner_add_left, real_inner_smul_left, real_inner_smul_left]
+    have hframe (i : Fin 3) :
+        ⟪EuclideanSpace.single i (1 : ℝ), tangentSpaceCastModel 𝓘(ℝ, E3) x w⟫_ℝ =
+          ⟪euclid3FrameVec x i, w⟫_ℝ := by
+      rfl
+    rw [hframe 1, hframe 2]
+    have hexp : u = ⟪u, euclid3FrameVec x 0⟫_ℝ • euclid3FrameVec x 0 +
+        ⟪u, euclid3FrameVec x 1⟫_ℝ • euclid3FrameVec x 1 +
+        ⟪u, euclid3FrameVec x 2⟫_ℝ • euclid3FrameVec x 2 := by
+      apply (tangentSpaceCastModel 𝓘(ℝ, E3) x).injective
+      ext i
+      fin_cases i <;>
+        simp [hproj 0, hproj 1, hproj 2, euclid3FrameVec_def, PiLp.add_apply, PiLp.smul_apply]
+    have huw : ⟪u, w⟫_ℝ = ⟪u, euclid3FrameVec x 0⟫_ℝ * ⟪euclid3FrameVec x 0, w⟫_ℝ +
+        ⟪u, euclid3FrameVec x 1⟫_ℝ * ⟪euclid3FrameVec x 1, w⟫_ℝ +
+        ⟪u, euclid3FrameVec x 2⟫_ℝ * ⟪euclid3FrameVec x 2, w⟫_ℝ := by
+      conv_lhs => rw [hexp]
+      simp only [inner_add_left, real_inner_smul_left]
+    rw [huw]
+    ring
+  rw [hLC]
+  module
+
 end Euclid3Setup
 
 /-! ### 3. Counterexamples to Sections 2 and 4–7 and tensor-form witnesses -/
@@ -271,8 +429,10 @@ theorem counterexample_b10_b17_euclid3 :
       norm_num
     exact euclid3FrameVec_ne_zero x₀ 1 ((smul_eq_zero.mp h2).resolve_left two_ne_zero)
 
-/-- **Additional witness for equation `b10` on Section 3's `Example1Manifold`**: on `(N³, g)`
-from Example 1, `r(x) = -6` and `r̂(x) = 0 ≠ -8 = r(x) - 2`. -/
+/-- **Additional check for equation `b10` on Section 3's `Example1Manifold`**: on `(N³, g)`
+from Example 1 (where `ξ = k₃` is not Levi-Civita parallel), `r(x) = -6` and
+`r̂(x) = 0 ≠ -8 = r(x) - 2`. (See `counterexample_b10_b17_euclid3` for a counterexample
+satisfying all Section 2 parallel-`ξ` hypotheses.) -/
 theorem counterexample_b10_example1 (x : Example1Manifold) :
     example1SSNMConnection.scalarCurvature x = 0 ∧
       example1SSNMConnection.scalarCurvature x ≠
@@ -342,7 +502,7 @@ theorem counterexample_b22_euclid3 :
     simpa [neg_smul] using congrArg Neg.neg hneg
   exact euclid3FrameVec_ne_zero x₀ 0 ((smul_eq_zero.mp h4).resolve_left (by norm_num))
 
-/-- **Counterexample to Section 4 (`a4` vs `c1`, eq. `c11`, and Theorem `\label{tc1}`)**: on
+/-- **Counterexample to Section 4 (`a4` vs `c1`, eq. `c11`, and Theorem 4.1, label `tc1`)**: on
 Euclidean three-space with unit parallel `ξ = e₀`, `f(x) = 2 x₀`, and `λ = 0`, the tensor
 gradient Ricci soliton equation `a4` holds everywhere, yet:
 1. the operator gradient Ricci soliton equation `c1` fails;
@@ -380,12 +540,30 @@ theorem counterexample_gradientRicciSoliton_tensor_euclid3 :
     rw [scalarCurvature_leviCivitaConnection_model_space] at h4
     norm_num at h4
 
-/-- **Counterexample to Section 5 (`4.1` vs `a6`, eq. `4.3`, and Corollary `\label{tccc1}`)**: on
-Euclidean three-space with unit parallel `ξ = e₀`, `f(x) = 2 x₀`, and `λ = 0`, the operator
+/-- Non-trivial (`f(x) = -2 x₀ + x₁² + x₂²`, `λ = 0`) witness for the operator gradient Ricci
+soliton equation `c1` on Euclidean three-space with unit parallel `ξ = e₀`. -/
+theorem witness_gradientRicciSolitonOp_euclid3 :
+    let f := euclid3QuadSolitonPot (-2)
+    let x₀ : E3 := 0
+    ContMDiff 𝓘(ℝ, E3) 𝓘(ℝ) ∞ f ∧
+      IsGradientRicciSolitonOp 𝓘(ℝ, E3) euclid3UnitXi f 0 ∧
+      mvfderiv 𝓘(ℝ, E3) f x₀ (euclid3UnitXi x₀) ≠ 0 := by
+  intro f x₀
+  refine ⟨contMDiff_euclid3QuadSolitonPot (-2), ?_, ?_⟩
+  · rw [isGradientRicciSolitonOp_iff]
+    intro x u
+    rw [ssnmc_mgradient_euclid3QuadSolitonPot, ssnmc_ricciOperator_euclid3]
+    module
+  · rw [mvfderiv_euclid3QuadSolitonPot, euclid3UnitXi_def, inner_euclid3FrameVec,
+      inner_euclid3FrameVec, inner_euclid3FrameVec]
+    simp
+
+/-- **Counterexample to Section 5 (`4.1` vs `a6`, eq. `4.3`, and Corollary 5.1, label `tccc1`)**:
+on Euclidean three-space with unit parallel `ξ = e₀`, `f(x) = 2 x₀`, and `λ = 0`, the operator
 gradient Yamabe soliton equation `4.1` holds everywhere with `r̂ = 2`, yet:
 1. the tensor gradient Yamabe soliton equation `a6` fails;
 2. `f` is non-constant (`df_0(ξ(0)) = 2 ≠ 0`, so the soliton is non-trivial);
-3. `R̂` does not have constant sectional curvature (disproving Corollary `\label{tccc1}`). -/
+3. `R̂` does not have constant sectional curvature (disproving Corollary 5.1, label `tccc1`). -/
 theorem counterexample_gradientYamabeSoliton_op_euclid3 :
     let f := euclid3CoordZeroMul 2
     let x₀ : E3 := 0
@@ -420,13 +598,13 @@ theorem witness_gradientYamabeSolitonTensor_euclid3 :
   rw [ssnmcHessian_const, ssnmc_scalarCurvature_euclid3]
   ring
 
-/-- **Counterexample to Section 6 (`a7` vs `5.1`, eq. `5.3`, and Theorem `\label{thm5.1}`)**: on
+/-- **Counterexample to Section 6 (`a7` vs `5.1`, eq. `5.3`, and Theorem 6.1, label `thm5.1`)**: on
 Euclidean three-space with unit parallel `ξ = e₀`, `f(x) = 2 x₀`, and `λ = 1`, the tensor
 gradient Einstein soliton equation `a7` holds everywhere, yet:
 1. the operator gradient Einstein soliton equation `5.1` fails;
 2. `f` is non-constant (`df_0(ξ(0)) = 2 ≠ 0`);
 3. `R̂` does not have constant sectional curvature (disproving the constant
-   `∇̂`-sectional-curvature conclusion of Theorem `\label{thm5.1}`). -/
+   `∇̂`-sectional-curvature conclusion of Theorem 6.1, label `thm5.1`). -/
 theorem counterexample_gradientEinsteinSoliton_tensor_euclid3 :
     let f := euclid3CoordZeroMul 2
     let x₀ : E3 := 0
@@ -456,36 +634,60 @@ theorem counterexample_gradientEinsteinSoliton_tensor_euclid3 :
   · rw [mvfderiv_euclid3CoordZeroMul, euclid3UnitXi_def, inner_euclid3FrameVec]
     simp
 
-/-- **Counterexample to Section 7 (Lemma `\label{lem1}` eq. `6.1`, Theorem `\label{thm6.2}`, and
-`6.2` vs `a8`)**: on Euclidean three-space with unit parallel `ξ = e₀`, `m = 2 ∈ ℤ \ {0}`,
-`λ = -2 < 0`, and `f(x) = -2 x₀`, the operator gradient `m`-quasi Einstein soliton equation `6.2`
-holds everywhere with `2 m + r̂ - 2 λ + 2 = 12 ≠ 0`, yet:
+/-- Non-trivial (`f(x) = -x₀ + x₁² + x₂²`, `λ = 0`) witness for the operator gradient Einstein
+soliton equation `5.1` on Euclidean three-space with unit parallel `ξ = e₀`. -/
+theorem witness_gradientEinsteinSolitonOp_euclid3 :
+    let f := euclid3QuadSolitonPot (-1)
+    let x₀ : E3 := 0
+    ContMDiff 𝓘(ℝ, E3) 𝓘(ℝ) ∞ f ∧
+      IsGradientEinsteinSolitonOp 𝓘(ℝ, E3) euclid3UnitXi f 0 ∧
+      mvfderiv 𝓘(ℝ, E3) f x₀ (euclid3UnitXi x₀) ≠ 0 := by
+  intro f x₀
+  refine ⟨contMDiff_euclid3QuadSolitonPot (-1), ?_, ?_⟩
+  · rw [isGradientEinsteinSolitonOp_iff]
+    intro x u
+    rw [ssnmc_mgradient_euclid3QuadSolitonPot, ssnmc_ricciOperator_euclid3,
+      ssnmc_scalarCurvature_euclid3]
+    module
+  · rw [mvfderiv_euclid3QuadSolitonPot, euclid3UnitXi_def, inner_euclid3FrameVec,
+      inner_euclid3FrameVec, inner_euclid3FrameVec]
+    simp
+
+/-- **Counterexample to Section 7 (Lemma 7.1, label `lem1`, eq. `6.1`; Theorem 7.1, label
+`thm6.2`; and `6.2` vs `a8`)**: on Euclidean three-space with unit parallel `ξ = e₀`,
+`m = 2 ∈ ℤ \ {0}`, `λ = -2 < 0`, and `f(x) = -2 x₀`, the operator gradient `m`-quasi Einstein
+soliton equation `6.2` holds everywhere with `2 m + r̂ - 2 λ + 2 = 12 ≠ 0`, yet:
 1. the soliton is shrinking (`λ = -2 < 0`, not expanding) and `R̂` does not have constant sectional
-   curvature (disproving Theorem `\label{thm6.2}`);
-2. `R̂_0(e₀, e₁)(grad f(0)) = 2 • e₁ ≠ -2 • e₁`, disproving Lemma `\label{lem1}` (`6.1`);
+   curvature (disproving Theorem 7.1, label `thm6.2`);
+2. for `U = e₀, V = e₁`, `R̂_0(U, V)(grad f(0)) = 2 • e₁ ≠ 0` while the right-hand side of `6.1`
+   evaluates to `0` (`(∇̂_V Q̂)U - (∇̂_U Q̂)V = 2 • e₁` cancels `-2 • e₁`), disproving Lemma 7.1
+   (label `lem1`, eq. `6.1`);
 3. the tensor gradient `m`-quasi Einstein soliton equation `a8` fails. -/
 theorem counterexample_gradientMQuasiEinsteinSoliton_op_euclid3 :
     let f := euclid3CoordZeroMul (-2)
     let cov := semiSymmetricNonMetricConnection 𝓘(ℝ, E3) E3 euclid3UnitXi
+    let U : Π y : E3, TangentSpace 𝓘(ℝ, E3) y := fun y ↦ euclid3FrameVec y 0
+    let V : Π y : E3, TangentSpace 𝓘(ℝ, E3) y := fun y ↦ euclid3FrameVec y 1
+    let QHat := cov.ricciOperator
+    let derivQ (X Y : Π y : E3, TangentSpace 𝓘(ℝ, E3) y) (y : E3) :=
+      cov (fun z ↦ QHat z (Y z)) y (X y) - QHat y (cov Y y (X y))
     let x₀ : E3 := 0
     ContMDiff 𝓘(ℝ, E3) 𝓘(ℝ) ∞ f ∧
       IsGradientMQuasiEinsteinSolitonOp 𝓘(ℝ, E3) euclid3UnitXi f (-2) 2 ∧
       2 * (2 : ℝ) + cov.scalarCurvature x₀ - 2 * (-2 : ℝ) + 2 ≠ 0 ∧
       ¬ (0 < (-2 : ℝ)) ∧
       ¬ IsGradientMQuasiEinsteinSolitonTensor 𝓘(ℝ, E3) euclid3UnitXi f (-2) 2 ∧
-      cov.curvatureTensor x₀ (euclid3FrameVec x₀ 0) (euclid3FrameVec x₀ 1)
-          (mgradient 𝓘(ℝ, E3) f x₀) ≠
-        ((-2 : ℝ) / 2) •
-            (mvfderiv 𝓘(ℝ, E3) f x₀ (euclid3FrameVec x₀ 1) • euclid3FrameVec x₀ 0 -
-              mvfderiv 𝓘(ℝ, E3) f x₀ (euclid3FrameVec x₀ 0) • euclid3FrameVec x₀ 1) +
-          (1 / (2 : ℝ)) •
-            (mvfderiv 𝓘(ℝ, E3) f x₀ (euclid3FrameVec x₀ 0) •
-                cov.ricciOperator x₀ (euclid3FrameVec x₀ 1) -
-              mvfderiv 𝓘(ℝ, E3) f x₀ (euclid3FrameVec x₀ 1) •
-                cov.ricciOperator x₀ (euclid3FrameVec x₀ 0)) ∧
+      cov.curvatureTensor x₀ (U x₀) (V x₀) (mgradient 𝓘(ℝ, E3) f x₀) ≠
+        derivQ V U x₀ - derivQ U V x₀ +
+          ((-2 : ℝ) / 2) •
+              (mvfderiv 𝓘(ℝ, E3) f x₀ (V x₀) • U x₀ -
+                mvfderiv 𝓘(ℝ, E3) f x₀ (U x₀) • V x₀) +
+            (1 / (2 : ℝ)) •
+              (mvfderiv 𝓘(ℝ, E3) f x₀ (U x₀) • QHat x₀ (V x₀) -
+                mvfderiv 𝓘(ℝ, E3) f x₀ (V x₀) • QHat x₀ (U x₀)) ∧
       ¬ ∃ κ : ℝ, ∀ u v w : TangentSpace 𝓘(ℝ, E3) x₀,
         cov.curvatureTensor x₀ u v w = κ • (⟪v, w⟫_ℝ • u - ⟪u, w⟫_ℝ • v) := by
-  intro f cov x₀
+  intro f cov U V QHat derivQ x₀
   refine ⟨contMDiff_euclid3CoordZeroMul (-2), ?_, ?_, by norm_num, ?_, ?_,
     not_const_curv_ssnmc_euclid3 x₀⟩
   · rw [isGradientMQuasiEinsteinSolitonOp_iff]
@@ -504,22 +706,75 @@ theorem counterexample_gradientMQuasiEinsteinSoliton_op_euclid3 :
     norm_num at h1
   · intro heq
     have hLHS :
-        cov.curvatureTensor x₀ (euclid3FrameVec x₀ 0) (euclid3FrameVec x₀ 1)
-          (mgradient 𝓘(ℝ, E3) f x₀) = (2 : ℝ) • euclid3FrameVec x₀ 1 := by
-      rw [mgradient_euclid3CoordZeroMul, map_smul, ssnmc_curvatureTensor_euclid3,
-        inner_euclid3FrameVec, inner_euclid3FrameVec]
+        cov.curvatureTensor x₀ (U x₀) (V x₀) (mgradient 𝓘(ℝ, E3) f x₀) =
+          (2 : ℝ) • euclid3FrameVec x₀ 1 := by
+      rw [mgradient_euclid3CoordZeroMul, map_smul, ssnmc_curvatureTensor_euclid3]
+      dsimp only [U, V]
+      rw [inner_euclid3FrameVec, inner_euclid3FrameVec]
       simp only [Fin.reduceEq, ↓reduceIte, one_smul]
       module
-    rw [hLHS, mvfderiv_euclid3CoordZeroMul, mvfderiv_euclid3CoordZeroMul,
+    have hQU : (fun z ↦ QHat z (U z)) =
+        fun _ : E3 ↦ (2 : ℝ) • EuclideanSpace.single (0 : Fin 3) (1 : ℝ) := by
+      ext z
+      dsimp only [QHat, U]
+      rw [ssnmc_ricciOperator_euclid3, inner_euclid3FrameVec]
+      simp only [↓reduceIte, mul_one]
+      rfl
+    have hQV : (fun z ↦ QHat z (V z)) = fun _ : E3 ↦ (0 : E3) := by
+      ext z
+      dsimp only [QHat, V]
+      rw [ssnmc_ricciOperator_euclid3, inner_euclid3FrameVec]
+      simp only [Fin.reduceEq, ↓reduceIte, mul_zero, zero_smul]
+      rfl
+    have hUconst : U = fun _ : E3 ↦ EuclideanSpace.single (0 : Fin 3) (1 : ℝ) := by
+      ext z; rfl
+    have hVconst : V = fun _ : E3 ↦ EuclideanSpace.single (1 : Fin 3) (1 : ℝ) := by
+      ext z; rfl
+    have hdVU : derivQ V U x₀ = (2 : ℝ) • euclid3FrameVec x₀ 1 := by
+      dsimp only [derivQ]
+      rw [semiSymmetricNonMetricConnection_apply, semiSymmetricNonMetricConnection_apply]
+      have hlc1 : leviCivitaConnection 𝓘(ℝ, E3) E3 (fun z ↦ QHat z (U z)) x₀ (V x₀) = 0 := by
+        rw [hQU, leviCivitaConnection_const_model_space]; rfl
+      have hlc2 : leviCivitaConnection 𝓘(ℝ, E3) E3 U x₀ (V x₀) = 0 := by
+        rw [hUconst, leviCivitaConnection_const_model_space]; rfl
+      rw [hlc1, hlc2, zero_add, zero_add]
+      have hQ0 : QHat x₀ (U x₀) = (2 : ℝ) • euclid3FrameVec x₀ 0 := by
+        dsimp only [QHat, U]
+        rw [ssnmc_ricciOperator_euclid3, inner_euclid3FrameVec]
+        simp
+      have hQ1 : QHat x₀ (V x₀) = 0 := by
+        dsimp only [QHat, V]
+        rw [ssnmc_ricciOperator_euclid3, inner_euclid3FrameVec]
+        simp
+      rw [hQ0, real_inner_smul_left, euclid3UnitXi_def, inner_euclid3FrameVec]
+      simp only [↓reduceIte, mul_one, one_smul, hQ1, sub_zero]
+      rfl
+    have hdUV : derivQ U V x₀ = 0 := by
+      dsimp only [derivQ]
+      rw [semiSymmetricNonMetricConnection_apply, semiSymmetricNonMetricConnection_apply]
+      have hlc1 : leviCivitaConnection 𝓘(ℝ, E3) E3 (fun z ↦ QHat z (V z)) x₀ (U x₀) = 0 := by
+        rw [hQV, leviCivitaConnection_const_model_space]; rfl
+      have hlc2 : leviCivitaConnection 𝓘(ℝ, E3) E3 V x₀ (U x₀) = 0 := by
+        rw [hVconst, leviCivitaConnection_const_model_space]; rfl
+      rw [hlc1, hlc2, zero_add, zero_add]
+      have hQ1 : QHat x₀ (V x₀) = 0 := by
+        dsimp only [QHat, V]
+        rw [ssnmc_ricciOperator_euclid3, inner_euclid3FrameVec]
+        simp
+      have hV0 : ⟪V x₀, euclid3UnitXi x₀⟫_ℝ = 0 := by
+        dsimp only [V]; rw [euclid3UnitXi_def, inner_euclid3FrameVec]; simp
+      rw [hQ1, inner_zero_left, zero_smul, hV0, zero_smul, map_zero, sub_zero]
+    rw [hLHS, hdVU, hdUV] at heq
+    dsimp only [QHat, U, V] at heq
+    rw [mvfderiv_euclid3CoordZeroMul, mvfderiv_euclid3CoordZeroMul,
       ssnmc_ricciOperator_euclid3, ssnmc_ricciOperator_euclid3,
       inner_euclid3FrameVec, inner_euclid3FrameVec] at heq
     simp only [Fin.reduceEq, ↓reduceIte, mul_zero, mul_one, zero_smul, sub_zero, smul_zero,
       add_zero] at heq
-    have hsub := sub_eq_zero.mpr heq
-    have h4 : (4 : ℝ) • euclid3FrameVec x₀ 1 = 0 := by
-      convert hsub using 1
+    have h2 : (2 : ℝ) • euclid3FrameVec x₀ 1 = 0 := by
+      convert heq using 1
       module
-    exact euclid3FrameVec_ne_zero x₀ 1 ((smul_eq_zero.mp h4).resolve_left (by norm_num))
+    exact euclid3FrameVec_ne_zero x₀ 1 ((smul_eq_zero.mp h2).resolve_left two_ne_zero)
 
 /-- Non-trivial (`m = 1, λ = 0, f(x) = x₀`) witness for the tensor gradient `m`-quasi Einstein
 soliton equation `a8` on Euclidean three-space with unit parallel `ξ = e₀`. -/

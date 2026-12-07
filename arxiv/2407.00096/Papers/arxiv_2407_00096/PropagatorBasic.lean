@@ -786,20 +786,22 @@ theorem tendsto_salpeterPropagatorReg_massless {x t : ℝ} (hxt : x ^ 2 ≠ t ^ 
     field_simp [ofReal_ne_zero.mpr Real.pi_ne_zero, hsub, hadd, hden]; ring
   exact (hval ▸ (hcont.tendsto.mono_left nhdsWithin_le_nhds)).congr' hev.symm
 
-/-- Refutation of the `1/(2\pi)` prefactor in the half-line cosine representation (`1/\pi`). -/
+/-- Refutation of the `1/(2\pi)` prefactor in the half-line cosine representation (`1/\pi`),
+matching `appx1:4` under UV regularization $t \mapsto t - \mathrm{i}\varepsilon$ without
+double-counting $\mathrm{e}^{\mathrm{i}mt}$. -/
 theorem salpeterPropagatorReg_appx1_erratum :
     ¬ (∀ (m eps x t : ℝ), 0 < m → 0 < eps →
-        (1 / (2 * (Real.pi : ℂ))) * exp (I * (m : ℂ) * (t : ℂ)) *
+        (1 / (2 * (Real.pi : ℂ))) * exp (((eps : ℂ) + I * (t : ℂ)) * (m : ℂ)) *
           ∫ p in Ioi (0 : ℝ),
-            exp (-(((eps : ℂ) + I * (t : ℂ)) * (salpeterHamiltonian m p : ℂ))) *
+            exp (-(((eps : ℂ) + I * (t : ℂ)) * (Real.sqrt (m ^ 2 + p ^ 2) : ℂ))) *
               ((Real.cos (p * x) : ℝ) : ℂ) =
           salpeterPropagatorReg m eps x t) := by
   intro h; have h1 := h 1 1 0 0 zero_lt_one zero_lt_one
   rw [salpeterPropagatorReg_apply, propagatorReg_eq_cos (salpeterHamiltonian_even 1) zero_lt_one 1
     0 0 (continuous_salpeterHamiltonian 1).aestronglyMeasurable
     (by simpa using integrable_exp_neg_mul_salpeterHamiltonian zero_lt_one 1)] at h1
-  simp only [ofReal_one, ofReal_zero, mul_zero, Complex.exp_zero, mul_one, div_one, add_zero,
-    Real.cos_zero, neg_mul, one_mul] at h1
+  simp only [ofReal_one, ofReal_zero, mul_zero, add_zero, one_mul, Real.cos_zero,
+    neg_mul, div_one, mul_one] at h1
   let I_val : ℝ := ∫ p in Ioi (0 : ℝ), Real.exp (-salpeterHamiltonian 1 p)
   have hI_int : IntegrableOn (fun p : ℝ ↦ Real.exp (-salpeterHamiltonian 1 p)) (Ioi 0) :=
     (integrable_exp_neg_mul_salpeterHamiltonian zero_lt_one 1).integrableOn.congr_fun
@@ -814,12 +816,24 @@ theorem salpeterPropagatorReg_appx1_erratum :
           Ioc_subset_Ioi_self.eventuallySubset)
     linarith [hle, show (0 : ℝ) < ∫ _ in Ioc (0 : ℝ) 1, Real.exp (-Real.sqrt 2) by
       simp [Real.exp_pos]]
-  have hI_eq : (∫ p in Ioi (0 : ℝ), exp (-(salpeterHamiltonian 1 p : ℂ))) = (I_val : ℂ) := by
+  have hI_eq : exp (1 : ℂ) * ∫ p in Ioi (0 : ℝ),
+      exp (-(Real.sqrt (1 ^ 2 + p ^ 2) : ℂ)) = (I_val : ℂ) := by
+    rw [← integral_const_mul]
+    have hcongr : (∫ p in Ioi (0 : ℝ), exp (1 : ℂ) * exp (-(Real.sqrt (1 ^ 2 + p ^ 2) : ℂ))) =
+        ∫ p in Ioi (0 : ℝ), ((Real.exp (-salpeterHamiltonian 1 p) : ℝ) : ℂ) :=
+      setIntegral_congr_fun measurableSet_Ioi fun p _ ↦ by
+        rw [← Complex.exp_add, salpeterHamiltonian_apply, Complex.ofReal_exp, Complex.ofReal_neg,
+          Complex.ofReal_sub, Complex.ofReal_one]; ring_nf
+    have hof := integral_ofReal (𝕜 := ℂ) (μ := volume.restrict (Ioi 0))
+      (f := fun p : ℝ ↦ Real.exp (-salpeterHamiltonian 1 p))
+    simp only [RCLike.ofReal_eq_complex_ofReal] at hof
+    exact hcongr.trans hof
+  have hI_eq_rhs : (∫ p in Ioi (0 : ℝ), exp (-(salpeterHamiltonian 1 p : ℂ))) = (I_val : ℂ) := by
     have hof := integral_ofReal (𝕜 := ℂ) (μ := volume.restrict (Ioi 0))
       (f := fun p : ℝ ↦ Real.exp (-salpeterHamiltonian 1 p))
     simp only [RCLike.ofReal_eq_complex_ofReal, Complex.ofReal_exp, Complex.ofReal_neg] at hof
     exact hof
-  rw [hI_eq] at h1
+  rw [mul_assoc, hI_eq, hI_eq_rhs] at h1
   have hcoeff := mul_right_cancel₀ (ofReal_ne_zero.mpr hI_pos.ne') h1
   field_simp [ofReal_ne_zero.mpr Real.pi_ne_zero] at hcoeff; norm_num at hcoeff
 end ScalingAndMassless

@@ -58,7 +58,7 @@ def deleteEdge (G : WeightedCircuit V) (v u : V) : WeightedCircuit V where
 
 theorem deleteEdge_adj (G : WeightedCircuit V) (v u x y : V) :
     (G.deleteEdge v u).graph.Adj x y ↔ G.graph.Adj x y ∧ ¬ (x = v ∧ y = u) :=
-  Iff.rfl
+  by rfl
 
 theorem deleteEdge_outputs (G : WeightedCircuit V) (v u : V) :
     (G.deleteEdge v u).outputs = G.outputs := by cases G; rfl
@@ -109,12 +109,12 @@ def contractInDegreeOne (G : WeightedCircuit V) (v u : V) : WeightedCircuit {x :
 theorem contractInDegreeOne_adj (G : WeightedCircuit V) (v u : V) (x y : {z : V // z ≠ u}) :
     (G.contractInDegreeOne v u).graph.Adj x y ↔
       G.graph.Adj x.1 y.1 ∨ (x.1 = v ∧ G.graph.Adj u y.1) :=
-  Iff.rfl
+  by rfl
 
 theorem contractInDegreeOne_outputs (G : WeightedCircuit V) (v u : V) (x : {z : V // z ≠ u}) :
     x ∈ (G.contractInDegreeOne v u).outputs ↔
       x.1 ∈ G.outputs ∨ (x.1 = v ∧ u ∈ G.outputs) :=
-  Iff.rfl
+  by rfl
 
 theorem contractInDegreeOne_gate (G : WeightedCircuit V) (v u : V) (x : {z : V // z ≠ u}) :
     (G.contractInDegreeOne v u).gate x = G.gate x.1 := by cases G; rfl
@@ -435,11 +435,11 @@ def contractSameGate (G : WeightedCircuit V) (v u : V) : WeightedCircuit {x : V 
 theorem contractSameGate_adj (G : WeightedCircuit V) (v u : V) (x y : {z : V // z ≠ v}) :
     (G.contractSameGate v u).graph.Adj x y ↔
       G.graph.Adj x.1 y.1 ∨ (y.1 = u ∧ G.graph.Adj x.1 v) :=
-  Iff.rfl
+  by rfl
 
 theorem contractSameGate_outputs (G : WeightedCircuit V) (v u : V) (x : {z : V // z ≠ v}) :
     x ∈ (G.contractSameGate v u).outputs ↔ x.1 ∈ G.outputs :=
-  Iff.rfl
+  by rfl
 
 theorem contractSameGate_gate (G : WeightedCircuit V) (v u : V) (x : {z : V // z ≠ v}) :
     (G.contractSameGate v u).gate x = G.gate x.1 := by cases G; rfl
@@ -461,7 +461,7 @@ noncomputable def liftContractSameGate (G : WeightedCircuit V) (v : V)
 
 /-- **Proposition 4.1, Rule 3 (`main.tex:327`)**: if `v ≠ u`, `v ∉ G.outputs`, `¬ G.IsInput v`,
 `v` has sole out-neighbor `u`, and `G.gate v = G.gate u`, then contracting `(v, u)` into `u` gives
-an exact cost- and acyclicity-preserving bijection on valid and satisfying evaluations. -/
+an exact cost- and acyclicity-preserving bijection on valid, satisfying, and minimal evaluations. -/
 theorem rule3_contractSameGate_equiv (G : WeightedCircuit V) {v u : V}
     (hvu : v ≠ u) (hv_out : v ∉ G.outputs) (hv_not_in : ¬ G.IsInput v)
     (hadj : G.graph.Adj v u) (hsole : ∀ w, G.graph.Adj v w → w = u)
@@ -475,6 +475,7 @@ theorem rule3_contractSameGate_equiv (G : WeightedCircuit V) {v u : V}
     (∀ α', G'.IsValidEval α' → G.IsValidEval (bwd α')) ∧
     (∀ α, G.Satisfies α ↔ G'.Satisfies (fwd α)) ∧
     (∀ α, G.IsValidEval α → (G.IsAcyclicEval α ↔ G'.IsAcyclicEval (fwd α))) ∧
+    (∀ α, G.IsMinimalSatisfyingEval α ↔ G'.IsMinimalSatisfyingEval (fwd α) ∧ G.IsValidAt α v) ∧
     (∀ [Fintype V] [DecidableEq V] (α : V → Bool), G.evalCost α = G'.evalCost (fwd α)) := by
   classical
   intro G' fwd bwd
@@ -679,11 +680,12 @@ theorem rule3_contractSameGate_equiv (G : WeightedCircuit V) {v u : V}
             · rintro ⟨w, hwx, hαw⟩
               have hwv : w ≠ v := fun heq ↦ hxu (hsole x (heq ▸ hwx))
               exact ⟨⟨w, hwv⟩, Or.inl hwx, hαw⟩
-  refine ⟨hfg, hgf, fun α hval ↦ (hval_iff ((isValidEval_iff G α).mp hval v)).mp hval,
-    fun α' hval' ↦ (hval_iff (hbwd_valid_v α')).mpr (by rwa [hgf]), ?_, ?_, ?_⟩
-  · intro α
+  have hsat_iff : ∀ α, G.Satisfies α ↔ G'.Satisfies (fwd α) := by
+    intro α
     simp only [satisfies_iff, G', contractSameGate, fwd]
     exact ⟨fun h x hx ↦ h x.1 hx, fun h x hx ↦ h ⟨x, fun heq ↦ hv_out (heq ▸ hx)⟩ hx⟩
+  refine ⟨hfg, hgf, fun α hval ↦ (hval_iff ((isValidEval_iff G α).mp hval v)).mp hval,
+    fun α' hval' ↦ (hval_iff (hbwd_valid_v α')).mpr (by rwa [hgf]), hsat_iff, ?_, ?_, ?_⟩
   · intro α hval
     rw [isAcyclicEval_iff, isAcyclicEval_iff]
     constructor
@@ -763,6 +765,100 @@ theorem rule3_contractSameGate_equiv (G : WeightedCircuit V) {v u : V}
         · exact hacyc' ⟨u, hvu.symm⟩ (Relation.TransGen.single he')
         · exact hacyc' ⟨u, hvu.symm⟩ (htr'.tail he')
       · exact hacyc' (proj x) htr
+  · intro α
+    constructor
+    · intro hmin
+      have hv_val : G.IsValidAt α v := (isValidEval_iff G α).mp hmin.satisfying.valid v
+      refine ⟨(isMinimalSatisfyingEval_iff G' (fwd α)).mpr
+        ⟨(isSatisfyingEval_iff G' (fwd α)).mpr
+          ⟨(hval_iff hv_val).mp hmin.satisfying.valid,
+           (hsat_iff α).mp hmin.satisfying.satisfies⟩,
+        fun A' hA' hsat' ↦ ?_⟩, hv_val⟩
+      let β : V → Bool := bwd (evalRestrict (fwd α) A')
+      have hβ_ne : ∀ (z : V) (hz : z ≠ v), β z = evalRestrict (fwd α) A' ⟨z, hz⟩ :=
+        fun z hz ↦ hbwd_ne _ z hz
+      have hβval : G.IsValidEval β :=
+        (hval_iff (hbwd_valid_v _)).mpr (by rw [hgf]; exact hsat'.valid)
+      have hβsat : G.Satisfies β := (hsat_iff β).mpr (by rw [hgf]; exact hsat'.satisfies)
+      have hβ_le : ∀ x : V, β x = true → α x = true := by
+        intro x hβx
+        by_cases hxv : x = v
+        · subst hxv
+          have hv1 := (isValidAt_iff G β x).mp ((isValidEval_iff G β).mp hβval x) hv_not_in
+          have hv2 := (isValidAt_iff G α x).mp hv_val hv_not_in
+          cases hg : G.gate x with
+          | and =>
+            rw [hg] at hv1 hv2
+            refine hv2.mpr fun w hwx ↦ ?_
+            have hne : w ≠ x := fun heq ↦ hno_loop (heq ▸ hwx)
+            have hβw : β w = true := hv1.mp hβx w hwx
+            rw [hβ_ne w hne, evalRestrict_eq_true_iff] at hβw
+            exact hβw.2
+          | or =>
+            rw [hg] at hv1 hv2
+            obtain ⟨w, hwx, hβw⟩ := hv1.mp hβx
+            have hne : w ≠ x := fun heq ↦ hno_loop (heq ▸ hwx)
+            rw [hβ_ne w hne, evalRestrict_eq_true_iff] at hβw
+            exact hv2.mpr ⟨w, hwx, hβw.2⟩
+        · rw [hβ_ne x hxv, evalRestrict_eq_true_iff] at hβx
+          exact hβx.2
+      have hAsub : trueSet β ⊂ trueSet α := by
+        refine ⟨fun x hx ↦ mem_trueSet_iff.mpr (hβ_le x (mem_trueSet_iff.mp hx)),
+          fun hsub ↦ hA'.2 fun y hy ↦ ?_⟩
+        have hyT : α y.1 = true := (@mem_trueSet_iff _ (fwd α) y).mp hy
+        have hyB : β y.1 = true := mem_trueSet_iff.mp (hsub (mem_trueSet_iff.mpr hyT))
+        rw [hβ_ne y.1 y.2, evalRestrict_eq_true_iff] at hyB
+        exact hyB.1
+      have hres_eq : evalRestrict α (trueSet β) = β := by
+        funext x
+        by_cases hx : β x = true
+        · rw [evalRestrict_of_mem (mem_trueSet_iff.mpr hx), hβ_le x hx, hx]
+        · rw [evalRestrict_of_notMem (fun hmem ↦ hx (mem_trueSet_iff.mp hmem))]
+          cases hbx : β x <;> simp_all
+      exact hmin.minimal hAsub (hres_eq.symm ▸ (isSatisfyingEval_iff G β).mpr ⟨hβval, hβsat⟩)
+    · rintro ⟨hmin', hv_val⟩
+      refine (isMinimalSatisfyingEval_iff G α).mpr
+        ⟨(isSatisfyingEval_iff G α).mpr
+          ⟨(hval_iff hv_val).mpr hmin'.satisfying.valid,
+           (hsat_iff α).mpr hmin'.satisfying.satisfies⟩, fun A hA hAsat ↦ ?_⟩
+      let A' : Set {x : V // x ≠ v} := {x | x.1 ∈ A}
+      have hres_fwd : fwd (evalRestrict α A) = evalRestrict (fwd α) A' := by
+        funext x; apply Bool.eq_iff_iff.mpr; simp [fwd, evalRestrict_eq_true_iff, A']
+      have hA'sub_eq : A' ⊆ trueSet (fwd α) := fun x hx ↦
+        (@mem_trueSet_iff _ (fwd α) x).mpr ((@mem_trueSet_iff _ α x.1).mp (hA.subset hx))
+      by_cases hA'sub : trueSet (fwd α) ⊆ A'
+      · obtain ⟨x₀, hx₀T, hx₀A⟩ := Set.not_subset.mp hA.2
+        have hx₀v : x₀ = v := by
+          by_contra hx₀ne
+          exact hx₀A (hA'sub ((@mem_trueSet_iff _ (fwd α) ⟨x₀, hx₀ne⟩).mpr
+            ((@mem_trueSet_iff _ α x₀).mp hx₀T)))
+        subst hx₀v
+        have hne_eq : ∀ w, G.graph.Adj w x₀ → evalRestrict α A w = α w := by
+          intro w hwx
+          have hwne : w ≠ x₀ := fun heq ↦ hno_loop (heq ▸ hwx)
+          by_cases hαw : α w = true
+          · have hwA : w ∈ A := hA'sub ((@mem_trueSet_iff _ (fwd α) ⟨w, hwne⟩).mpr hαw)
+            rw [evalRestrict_of_mem hwA]
+          · rw [evalRestrict_of_notMem (fun hwA ↦ hαw (mem_trueSet_iff.mp (hA.subset hwA))),
+              Bool.eq_false_iff.mpr hαw]
+        have hv1 := (isValidAt_iff G (evalRestrict α A) x₀).mp
+          ((isValidEval_iff G _).mp hAsat.valid x₀) hv_not_in
+        have hv2 := (isValidAt_iff G α x₀).mp hv_val hv_not_in
+        have hβv : evalRestrict α A x₀ = true := by
+          cases hg : G.gate x₀ with
+          | and =>
+            rw [hg] at hv1 hv2
+            exact hv1.mpr fun w hwx ↦ by
+              rw [hne_eq w hwx]
+              exact hv2.mp (mem_trueSet_iff.mp hx₀T) w hwx
+          | or =>
+            rw [hg] at hv1 hv2
+            obtain ⟨w, hwx, hαw⟩ := hv2.mp (mem_trueSet_iff.mp hx₀T)
+            exact hv1.mpr ⟨w, hwx, by rw [hne_eq w hwx]; exact hαw⟩
+        exact hx₀A (evalRestrict_eq_true_iff.mp hβv).1
+      · exact hmin'.minimal ⟨hA'sub_eq, hA'sub⟩ ((isSatisfyingEval_iff G' _).mpr
+          ⟨hres_fwd ▸ (hval_iff ((isValidEval_iff G _).mp hAsat.valid v)).mp hAsat.valid,
+           hres_fwd ▸ (hsat_iff _).mp hAsat.satisfies⟩)
   · intro _ _ α
     rw [evalCost_eq_sum_ite, evalCost_eq_sum_ite]
     refine (Finset.sum_congr rfl fun x _ ↦ ?_).trans

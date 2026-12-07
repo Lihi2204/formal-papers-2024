@@ -25,7 +25,7 @@ This module formalizes Sections 4.3 and 4.4 of Weijie J. Su (2024), *A Statistic
 Differential Privacy: Hypothesis Testing, Representation and Blackwell's Theorem*
 (`arXiv:2409.09558v2`), under standard Lean axioms:
 
-1. **Finite mixture distributions and the mixture trade-off inequality (Section 4.3, Eq. (12))**:
+1. **Finite mixture distributions and the mixture trade-off inequality (Section 4.3, Eq. (4.1))**:
    - Convex mixture `mixtureMeasure w P = ∑_{i=1}^k w_i P_i` of probability distributions.
    - Component-wise Neyman–Pearson Type I error
      $\alpha_i(r, c) = P_i(dQ_i / dP_i > r) + c P_i(dQ_i / dP_i = r)$ and mixture level
@@ -298,7 +298,7 @@ private lemma tradeOff_eq_one_sub_testPower_lrThresholdTest (P Q : Measure X)
       rw [ha_eq, hb_eq]
     linarith
 
-/-- **Mixture Trade-Off Inequality (Section 4.3, Eq. (12))**: for convex mixtures
+/-- **Mixture Trade-Off Inequality (Section 4.3, Eq. (4.1))**: for convex mixtures
 $P = \sum_{i=1}^k w_i P_i$ and $Q = \sum_{i=1}^k w_i Q_i$ with $Q_i \ll P_i$, every $r \ge 0$,
 and every $c \in [0, 1]$,
 $$T(P, Q)(\alpha(r, c)) \ge \sum_{i=1}^k w_i T(P_i, Q_i)(\alpha_i(r, c)).$$ -/
@@ -427,7 +427,7 @@ theorem mixture_tradeOff_ge {w : Fin k → ℝ} (hw : ∀ i, 0 ≤ w i) (hw1 : �
   linarith
 
 /-- **Tightness of the Mixture Trade-Off Bound (Identical Components)**: when all mixture
-components equal $(P_0, Q_0)$, Eq. (12) holds with exact equality. -/
+components equal $(P_0, Q_0)$, Eq. (4.1) holds with exact equality. -/
 theorem mixture_tradeOff_eq_of_identical {w : Fin k → ℝ} (hw : ∀ i, 0 ≤ w i)
     (hw1 : ∑ i : Fin k, w i = 1) (P₀ Q₀ : Measure X) (r c : ℝ) :
     tradeOff (mixtureMeasure w (fun _ ↦ P₀)) (mixtureMeasure w (fun _ ↦ Q₀))
@@ -442,7 +442,7 @@ theorem mixture_tradeOff_eq_of_identical {w : Fin k → ℝ} (hw : ∀ i, 0 ≤ 
 
 /-- **Tightness of the Mixture Trade-Off Bound (Disjoint-Support / Shuffled Orbit Components)**:
 when components $(P_i, Q_i)$ are supported on pairwise disjoint measurable sets $E_i$ (as in the
-orbit decomposition of a shuffled mechanism), Eq. (12) holds with exact equality. -/
+orbit decomposition of a shuffled mechanism), Eq. (4.1) holds with exact equality. -/
 theorem mixture_tradeOff_eq_of_disjoint_support {w : Fin k → ℝ} (hw : ∀ i, 0 ≤ w i)
     (hw1 : ∑ i : Fin k, w i = 1) (P Q : Fin k → Measure X)
     [∀ i, IsProbabilityMeasure (P i)] [∀ i, IsProbabilityMeasure (Q i)]

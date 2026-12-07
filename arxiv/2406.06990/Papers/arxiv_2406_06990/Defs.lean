@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Amin Zarrabian, Parastoo Sadeghi,
-   "Privacy-Utility Tradeoff Based on $\alpha$-lift", arXiv:2406.06990 (v1),
+   "Privacy-Utility Tradeoff Based on $\alpha$-lift", arXiv:2406.06990 (v2),
    https://arxiv.org/abs/2406.06990. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 # Information Density, Lift, $\alpha$-Lift, and Rényi Divergence Bridge
 
 Formalizes Section 2 (lines 191–215) of Zarrabian and Sadeghi (*Privacy-Utility Tradeoff Based on
-$\alpha$-lift*, `arXiv:2406.06990v1`): information density $i(s, y)$, multiplicative lift $l(s, y)$,
+$\alpha$-lift*, `arXiv:2406.06990v2`): information density $i(s, y)$, multiplicative lift $l(s, y)$,
 $\alpha$-lift $\ell_\alpha(P_{S|Y=y} \Vert P_S)$ (Definition 1), order monotonicity and
 $\alpha \to \infty$ limit via Rényi divergence (Remark 1), and max-lift / LIP / PML
 specializations at $\alpha = \infty$ (Remark 2).

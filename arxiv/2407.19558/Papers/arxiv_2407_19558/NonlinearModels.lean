@@ -68,16 +68,16 @@ This module formalizes Section 3 of Kang, Guo, Liu, and Small
 ## Source correspondence
 
 Compiled source: `Revision_vFinal.tex` (`arXiv:2407.19558v1`),
-Section `\ref{sec:nonlinearX}` (lines 432–518).
+Section 3 (lines 432–518).
 
 - TSCI population equations and identification (lines 435–451): `CurvatureExposureModel`,
   `normal_eq_iff_isMin_l2`, `curvatureResidual`, `tsci_moment_eq_zero`,
   `tsci_relevance_eq_variance`, `tsci_unique_identification`.
-- Sample-split TSCI estimator `\hat{\beta}_{\rm tsci}` (Equation `\ref{eq: ML corrected hetero}`,
+- Sample-split TSCI estimator `\hat{\beta}_{\rm tsci}` (Equation (16),
   lines 452–482): `residualProjMatrix_posSemidef`, `tsciWeightMatrix`, `tsciInitialEstimator`,
   `tsciEstimator`, `tsciWeightMatrix_posSemidef`, `tsciWeightMatrix_mulVec_transform_eq_zero`,
   `tsciEstimator_noiseless_eq`.
-- Higher-order interaction G-estimation (Equation `\ref{eq:sun_esteq}`, lines 486–517):
+- Higher-order interaction G-estimation (Equation (17), lines 486–517):
   `interactionSubsets`, `higherOrderInteractionIndex`, `card_higherOrderInteractionIndex`,
   `exists_valid_mem_of_mem_higherOrderInteractionIndex`, `interactionInstrument`,
   `integral_interactionInstrument_mul_residual_eq_zero`, `gEstimation_unique_identification`,
@@ -616,7 +616,7 @@ theorem residualProjMatrix_posSemidef {n₁ ι : Type*} [Fintype n₁] [Decidabl
   rw [hsq]
   exact Matrix.posSemidef_conjTranspose_mul_self _
 
-/-- TSCI weight matrix `M = Qᵀ P_{Q Z}^⊥ Q` from Equation `\ref{eq: ML corrected hetero}`. -/
+/-- TSCI weight matrix `M = Qᵀ P_{Q Z}^⊥ Q` from Equation (16). -/
 noncomputable def tsciWeightMatrix {n₁ ι : Type*} [Fintype n₁] [DecidableEq n₁]
     [Fintype ι] [DecidableEq ι] (Q : Matrix n₁ n₁ ℝ) (Zmat : Matrix n₁ ι ℝ) :
     Matrix n₁ n₁ ℝ :=
@@ -662,8 +662,7 @@ theorem tsciWeightMatrix_mulVec_transform_eq_zero {n₁ ι : Type*} [Fintype n�
     _ = Qᵀ *ᵥ 0 := by rw [residualProjMatrix_mulVec_mulVec hQZ π]
     _ = 0 := Matrix.mulVec_zero _
 
-/-- Initial plug-in TSCI estimator `β̃ = (Yᵀ M D) / (Dᵀ M D)` from Equation
-`\ref{eq: ML corrected hetero}`. -/
+/-- Initial plug-in TSCI estimator `β̃ = (Yᵀ M D) / (Dᵀ M D)` from Equation (16). -/
 noncomputable def tsciInitialEstimator {n₁ ι : Type*} [Fintype n₁] [DecidableEq n₁]
     [Fintype ι] [DecidableEq ι] (Q : Matrix n₁ n₁ ℝ) (Zmat : Matrix n₁ ι ℝ)
     (Dvec Yvec : n₁ → ℝ) : ℝ :=
@@ -678,7 +677,7 @@ theorem tsciInitialEstimator_def {n₁ ι : Type*} [Fintype n₁] [DecidableEq n
         (Dvec ⬝ᵥ (tsciWeightMatrix Q Zmat *ᵥ Dvec)) := by rfl
 
 /-- Bias-corrected TSCI estimator `β̂_tsci = β̃ - (∑ i, M_{i,i} δ̂_i ε̂_i) / (Dᵀ M D)` from
-Equation `\ref{eq: ML corrected hetero}`, where `δ̂ = D - Q D` and `ε̂ = P_Z^⊥ (Y - β̃ D)`. -/
+Equation (16), where `δ̂ = D - Q D` and `ε̂ = P_Z^⊥ (Y - β̃ D)`. -/
 noncomputable def tsciEstimator {n₁ ι : Type*} [Fintype n₁] [DecidableEq n₁]
     [Fintype ι] [DecidableEq ι] (Q : Matrix n₁ n₁ ℝ) (Zmat : Matrix n₁ ι ℝ)
     (Dvec Yvec : n₁ → ℝ) : ℝ :=
@@ -971,7 +970,7 @@ theorem integral_interactionInstrument_mul_residual_eq_zero {Ω ι : Type*} [Mea
     integral_add (hprod_int C) (hprod_ε_int C)
   rw [hsep_int, hadd, hg_term, hε_term, add_zero]
 
-/-- **Unique identification via higher-order G-estimation** (Equation `\ref{eq:sun_esteq}`):
+/-- **Unique identification via higher-order G-estimation** (Equation (17)):
 assuming the orthogonality equations `𝔼[h_C(Z) (Y - β D)] = 0` hold at the true `β` and at least
 one interaction instrument `h_{C₀}(Z)` is correlated with `D` (`𝔼[h_{C₀}(Z) D] ≠ 0`), `β` is the
 unique solution to `∀ C ∈ higherOrderInteractionIndex ι v, 𝔼[h_C(Z) (Y - b D)] = 0`. -/

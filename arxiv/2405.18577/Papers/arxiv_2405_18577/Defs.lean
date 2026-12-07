@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 /-!
 # Definitions, Algorithms, and Assumptions for SMAG on DMax, DWC, and WCSC Problems
 
-Core definitions for Hu--Qi--Lu--Yang (`arXiv:2405.18577v3`, `SLDC_arxiv_v3.tex`):
+Core definitions for Hu--Qi--Lu--Yang (`arXiv:2405.18577v4`, `SLDC_arxiv_v3.tex`):
 
 1. **Problem objectives and Moreau smoothing** (`prob:dmax`, `prob:dwc`, `prob:minmax`):
    max-structured component envelopes `dmaxPhi`, difference objective `dmaxObj`, unique maximizer
@@ -51,7 +51,7 @@ Core definitions for Hu--Qi--Lu--Yang (`arXiv:2405.18577v3`, `SLDC_arxiv_v3.tex`
 
 ## Source correspondence
 
-From `SLDC_arxiv_v3.tex` (`arXiv:2405.18577v3`):
+From `SLDC_arxiv_v3.tex` (`arXiv:2405.18577v4`):
 - `\label{prob:dmax}`, `\label{prob:minmax}`: `dmaxPhi`, `dmaxObj`,
   `moreauApprox`, `moreauApproxGrad`.
 - `Definition` (`def:subgrad`, L373--379): `frechetSubgradSet`.

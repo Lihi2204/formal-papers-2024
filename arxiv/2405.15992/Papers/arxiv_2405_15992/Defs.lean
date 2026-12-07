@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikola B. Kovachki, Samuel Lanthaler,
-   Hrushikesh Mhaskar, "Data Complexity Estimates for Operator Learning", arXiv:2405.15992 (v1),
+   Hrushikesh Mhaskar, "Data Complexity Estimates for Operator Learning", arXiv:2405.15992 (v2),
    https://arxiv.org/abs/2405.15992. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,10 +18,10 @@ public import Mathlib.Topology.ContinuousMap.Bounded.Basic
 public import TauCeti.Analysis.Sobolev.Wkp.Basic
 
 /-!
-# Shared Definitions and Nonlinear Width Foundations for `arXiv:2405.15992v1`
+# Shared Definitions and Nonlinear Width Foundations for `arXiv:2405.15992v2`
 
 This module defines the canonical shared carriers and approximation-theoretic quantities used
-throughout the formalization of Kovachki, Lanthaler, and Mhaskar (`arXiv:2405.15992v1`):
+throughout the formalization of Kovachki, Lanthaler, and Mhaskar (`arXiv:2405.15992v2`):
 
 * Continuous nonlinear $n$-widths `contNonlinearWidth` ($d_n(K)_X$) and sampling nonlinear
   $n$-widths `samplingNonlinearWidth` ($s_n(K)_X$), defined via extended-nonnegative-real lattice
@@ -55,7 +55,7 @@ throughout the formalization of Kovachki, Lanthaler, and Mhaskar (`arXiv:2405.15
 
 ## Source correspondence
 
-* `paper.tex` (`arXiv:2405.15992v1`):
+* `paper.tex` (`arXiv:2405.15992v2`):
   - Section 2.1 (lines 140–150): continuous nonlinear $n$-width $d_n(K)_X$, sampling nonlinear
     $n$-width $s_n(K)_X$, and inequality $s_n(K)_X \ge d_n(K)_X$ under $X$-continuous point
     evaluation.

@@ -27,13 +27,13 @@ Peter F. Faul, Zurab Janelidze, and Gideo Joubert.
   (`ReverseRepresentation.tex`, L162–164).
 - Canonical $\mathbf{S}$-actions $\varepsilon_{\mathbf{S}}$ (evaluation on $X$) and
   $\circ_{\mathbf{S}}$ (composition on $\mathbf{S}$) (`ReverseRepresentation.tex`, L164).
-- **Proposition 2.1** (`\label{prp:repact}`, `ReverseRepresentation.tex`, L166–178):
+- **Proposition 2.1** (`ReverseRepresentation.tex`, L166–178):
   `representingMapToSubsemigroup_isActionSurj`.
 - **Definition 2.2** (`ReverseRepresentation.tex`, L180–182): `GeneralUnrepresentation` and
   `Unrepresentation` (faithful unrepresentations per Section 3, L257–265).
-- **Corollary 2.3** (`\label{cor:fun}`, `ReverseRepresentation.tex`, L186–188):
+- **Corollary 2.3** (`ReverseRepresentation.tex`, L186–188):
   `generalUnrepToActionSurj`.
-- **Proposition 2.4** (`\label{prp:actmul}`, `ReverseRepresentation.tex`, L194–217):
+- **Proposition 2.4** (`ReverseRepresentation.tex`, L194–217):
   `ActionHom.inducedSemigroup`, `ActionHom.map_inducedMul`,
   `ActionSurj.representationSubsemigroup_eq`.
 - **Corollary 2.5** (`ReverseRepresentation.tex`, L219–221): `actionSurjToGeneralUnrep`.
@@ -254,7 +254,7 @@ theorem ActionIso.symm_map_mul {S : Subsemigroup (Function.End X)} (φ : ActionI
 
 /-! ### 4. Proposition 2.1, Definition 2.2, Corollary 2.3 -/
 
-/-- **Proposition 2.1** (`\label{prp:repact}`, `ReverseRepresentation.tex`, L166–178):
+/-- **Proposition 2.1** (`ReverseRepresentation.tex`, L166–178):
 Let $\mathbf{X} = (X, \cdot)$ be a semigroup and $\mathbf{S}$ its representation. Then the
 representing map $\varphi_{\mathbf{X}} : (X, \cdot) \to \mathbf{S}$ is a surjective homomorphism of
 the canonical $\mathbf{S}$-actions $\varepsilon_{\mathbf{S}}$ and $\circ_{\mathbf{S}}$. -/
@@ -319,7 +319,7 @@ theorem GeneralUnrepresentation.ext {S : Subsemigroup (Function.End X)}
   subst hs
   rfl
 
-/-- **Corollary 2.3** (`\label{cor:fun}`, `ReverseRepresentation.tex`, L186–188):
+/-- **Corollary 2.3** (`ReverseRepresentation.tex`, L186–188):
 The function $\ell : \mathcal{S}(\mathbf{S}) \to
 \mathrm{Surj}(\varepsilon_{\mathbf{S}}, \circ_{\mathbf{S}})$ sending an unrepresentation
 $\mathbf{X} = (X, \cdot)$ of $\mathbf{S}$ to its representing map $\varphi_{\mathbf{X}}$. -/
@@ -414,9 +414,8 @@ theorem generalUnrepToActionSurj_actionSurjToGeneralUnrep
 @[simp, grind =]
 theorem actionSurjToGeneralUnrep_generalUnrepToActionSurj
     {S : Subsemigroup (Function.End X)} (U : GeneralUnrepresentation S) :
-    actionSurjToGeneralUnrep (generalUnrepToActionSurj U) = U := by
-  ext x y
-  rfl
+    actionSurjToGeneralUnrep (generalUnrepToActionSurj U) = U :=
+  GeneralUnrepresentation.ext fun x y ↦ generalUnrepToActionSurj_apply_coe U x y
 
 /-- **Proposition 2.6** (`ReverseRepresentation.tex`, L223–239):
 The function $k : \mathrm{Surj}(\varepsilon_{\mathbf{S}}, \circ_{\mathbf{S}}) \to

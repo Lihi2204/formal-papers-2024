@@ -8,7 +8,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian Berg, "A complete Bernstein
    function related to the fractal dimension of Pascal's pyramid modulo a prime",
-   arXiv:2402.08378v2, https://arxiv.org/abs/2402.08378v2. Original paper copyright (c) 2024 the
+   arXiv:2402.08378v3, https://arxiv.org/abs/2402.08378v3. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -57,7 +57,7 @@ constructs the Pick boundary inversion data for $0 < r < 1$.
 
 ## Source correspondence
 
-Corresponds to `berg133arxiv2.tex` (`arXiv:2402.08378v2`):
+Corresponds to `berg133arxiv2.tex` (`arXiv:2402.08378v3`):
 * Section 1, removable singularity at `z = 0`, `f_r(x) -> 1`, `\label{eq:Son}`.
 * Theorem `\label{thm:main1}` density definition `\sigma_r` and Theorem `\label{thm:main2}`
   density definition `\omega_r`.

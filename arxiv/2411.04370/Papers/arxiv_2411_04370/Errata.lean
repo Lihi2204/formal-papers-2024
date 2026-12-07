@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hongyu Li, Bruno Clerckx, "Non-Reciprocal
    Beyond Diagonal RIS: Multiport Network Models and Performance Benefits in Full-Duplex
-   Systems", arXiv:2411.04370 (v1), https://arxiv.org/abs/2411.04370v1. Original paper copyright
+   Systems", arXiv:2411.04370 (v2), https://arxiv.org/abs/2411.04370v2. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,12 +17,12 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Basic.Complex.BigOperators
 
 /-!
-# Formalization Notes Counterexamples and Joint Non-Vacuity Witnesses (`arXiv:2411.04370v1`)
+# Formalization Notes Counterexamples and Joint Non-Vacuity Witnesses (`arXiv:2411.04370v2`)
 
 This module formalizes concrete standard-Lean-axioms counterexamples for the three source
 discrepancies identified in `FINAL_VERSION.tex`, together with joint non-vacuity witnesses for
 Sections II–IV.A of Hongyu Li and Bruno Clerckx, *Non-Reciprocal Beyond Diagonal RIS: Multiport
-Network Models and Performance Benefits in Full-Duplex Systems* (`arXiv:2411.04370v1`):
+Network Models and Performance Benefits in Full-Duplex Systems* (`arXiv:2411.04370v2`):
 
 1. **Section II.B lossless equivalence (`erratum_lossless_re_zero_not_equiv_unitary`)**:
    `FINAL_VERSION.tex` line 190 characterizes lossless RIS unitarity by $\Re\{\mathbf{Z}_I\} = 0$.

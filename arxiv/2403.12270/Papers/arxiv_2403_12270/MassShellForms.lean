@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marc Basquens, Antonio Lasanta, Emanuel
    Mompó, Valle Varo, Eduardo J. S. Villaseñor, "Spacetime symmetries and geometric diffusion",
-   arXiv:2403.12270 (v1), https://arxiv.org/abs/2403.12270, DOI:
+   arXiv:2403.12270 (v2), https://arxiv.org/abs/2403.12270, DOI:
    https://doi.org/10.1088/1751-8121/ad5a57. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,16 +26,16 @@ import Mathlib.MeasureTheory.Integral.Prod
 /-!
 # Sasaki Metric Volume Determinants, Cartan Conservation & Tube Trajectory Conservation
 
-This module completes Sections 3.1 and 3.2 (`\label{teorema_integralesUM}`, `\label{tube}`,
-`\label{conservation}`, and `\label{FPecuacion}`) of Basquens, Lasanta, Mompó, Varo, and
-Villaseñor (`arXiv:2403.12270v1`, *Spacetime symmetries and geometric diffusion*):
+This module completes Sections 3.1 and 3.2 (Proposition 11, Eq. (13), Eq. (15), and Eq. (17))
+of Basquens, Lasanta, Mompó, Varo, and Villaseñor (`arXiv:2403.12270v2`, *Spacetime symmetries
+and geometric diffusion*):
 
-1. **Genuine Sasaki & Mass-Shell Metric Volume Theorems (`Proposition 9`, `main.tex:627–633`)**:
+1. **Genuine Sasaki & Mass-Shell Metric Volume Theorems (`Proposition 11`, `main.tex:627–633`)**:
    - `sasakiOrthonormalBasis`, `sasakiMetric_sasakiOrthonormalBasis`, and
      `sasakiVolumeForm_eq_det` (`sasakiVolumeForm g x = (sasakiOrthonormalBasis).det`),
    - `massShellSasakiOrthonormalBasis`, `sasakiMetric_massShellSasakiOrthonormalBasis`,
      `massShellVolumeFormField_eq_det`, and `exists_massShellSasakiOrthonormalBasis`.
-2. **Unconditional Cartan Mass-Shell Conservation (`Corollary 10` & `\eqref{tube}`)**:
+2. **Unconditional Cartan Mass-Shell Conservation (Corollary 12 & Eq. (13))**:
    - `cartan_massShellForm_conservation` (`extDeriv` and Fréchet `lieDerivForm` with zero
      uninterpreted operators or axiom binders).
 3. **Bundle Disintegration, Geodesic Flow-Tube Stokes & Fokker–Planck Conservation**:
@@ -154,7 +154,7 @@ def sasakiBasisVec {x : M} (b : (Fin (1 + n) → ℝ) ≃ₗ[ℝ] TangentSpace I
 
 /-- Darboux-ordered Sasaki-orthonormal basis
 `(-e_0^{\mathcal{V}}, e_1^{\mathcal{V}}, ..., e_n^{\mathcal{V}}, e_0^{\mathcal{H}}, ...,
-e_n^{\mathcal{H}})` of `DoubleTangentVec x` (`Proposition 9, main.tex:633`). -/
+e_n^{\mathcal{H}})` of `DoubleTangentVec x` (`Proposition 11, main.tex:633`). -/
 def sasakiOrthonormalBasis {x : M} {b : (Fin (1 + n) → ℝ) ≃ₗ[ℝ] TangentSpace I x} :
     Module.Basis (Fin (2 * (1 + n))) ℝ (DoubleTangentVec (I := I) x) :=
   Module.Basis.mk (v := sasakiBasisVec b)
@@ -300,7 +300,7 @@ theorem sasakiMetric_sasakiOrthonormalBasis {x : M}
         apply hrs; ext; have := congrArg Fin.val h; dsimp at this; omega
       simp [hrs, hne]
 
-/-- **Proposition 9 (`sasakiVolumeForm` evaluates to `1` on `sasakiOrthonormalBasis`)**. -/
+/-- **Proposition 11 (`sasakiVolumeForm` evaluates to `1` on `sasakiOrthonormalBasis`)**. -/
 theorem sasakiVolumeForm_apply_sasakiOrthonormalBasis {x : M}
     {b : (Fin (1 + n) → ℝ) ≃ₗ[ℝ] TangentSpace I x}
     (hb : IsOrthochronousFrame τ_or n x b) :
@@ -334,7 +334,7 @@ theorem sasakiVolumeForm_apply_sasakiOrthonormalBasis {x : M}
     · subst hIJ; simp [minkowskiSign_mul_self]
     · simp [hIJ]
 
-/-- **Genuine Sasaki Metric Volume Theorem (`Proposition 9`, `main.tex:627, 633`)**:
+/-- **Genuine Sasaki Metric Volume Theorem (`Proposition 11`, `main.tex:627, 633`)**:
 `sasakiVolumeForm g x = c (dα)^{1+n}` equals the determinant `(sasakiOrthonormalBasis hb).det` of
 the Sasaki-orthonormal frame induced by any orthochronous Lorentzian frame `b` on `T_x M`. -/
 theorem sasakiVolumeForm_eq_det {x : M}
@@ -619,7 +619,7 @@ theorem sasakiMetric_massShellSasakiOrthonormalBasis {m : ℝ} (hm : 0 < m)
         have hne_sub : r'.1 - n ≠ s'.1 - n := by omega
         simp [hrs, hne_sub]
 
-/-- **Proposition 9 (`massShellVolumeFormField` evaluates to `1` on
+/-- **Proposition 11 (`massShellVolumeFormField` evaluates to `1` on
 `massShellSasakiOrthonormalBasis`)**. -/
 theorem massShellVolumeFormField_apply_orthonormalBasis {m : ℝ} (hm : 0 < m)
     {v : MassShellBundle τ_or m}
@@ -716,7 +716,7 @@ theorem massShellVolumeFormField_apply_orthonormalBasis {m : ℝ} (hm : 0 < m)
           (((Nat.factorial n : ℝ) * m) / ((Nat.factorial n : ℝ) * m)) := by ring
     _ = 1 := by rw [hsign, neg_neg, div_self hprod_ne, mul_one]
 
-/-- **Genuine Mass-Shell Metric Volume Theorem (`Proposition 9`, `main.tex:629, 633`)**:
+/-- **Genuine Mass-Shell Metric Volume Theorem (`Proposition 11`, `main.tex:629, 633`)**:
 `massShellVolumeFormField g τ_or m v = c_m α_m ∧ (dα_m)^n` equals the determinant
 `(massShellSasakiOrthonormalBasis hm hb hv_vel).det` of the restricted Sasaki-orthonormal basis on
 `T_v U^m M`. -/
@@ -813,9 +813,9 @@ theorem exists_massShellSasakiOrthonormalBasis
     sasakiMetric_massShellSasakiOrthonormalBasis hm hb hv_vel,
     massShellVolumeFormField_eq_det hm hb hv_vel⟩
 
-/-- **Corollary 10 & Eq. `\eqref{tube}` (`dα_m`, `𝓛_{L_m} α_m = 0`, `d(vol_m) = 0`,
-`𝓛_{L_m} vol_m = 0`, `dω_m = 0`, `𝓛_{L_m} ω_m = 0`, and `d(F ω_m) = L_m(F) vol_m`,
-`main.tex:673–718`)**:
+/-- **Corollary 12 & Eq. (13) (`vol_m ≠ 0`, `ω_m ≠ 0`, `ω_m = -m² c_m (dα_m)^n`,
+`L_m ⌟ ω_m = 0`, `dα_m`, `𝓛_{L_m} α_m = 0`, `d(vol_m) = 0`, `𝓛_{L_m} vol_m = 0`, `dω_m = 0`,
+`𝓛_{L_m} ω_m = 0`, and `d(F ω_m) = L_m(F) vol_m`, `main.tex:667–718`)**:
 Unconditional local chart theorem on `U^m M` proved with Mathlib's Fréchet exterior derivative
 `extDeriv` and Lie derivative `lieDerivForm` (zero uninterpreted operators or axiom binders). -/
 theorem cartan_massShellForm_conservation [I.Boundaryless]
@@ -826,9 +826,14 @@ theorem cartan_massShellForm_conservation [I.Boundaryless]
       IsOpen U_z ∧ extChartAt I x₀ x₀ ∈ U_z ∧ U_z ⊆ (extChartAt I x₀).target ∧
       ContDiffOn ℝ ∞ ι_m (U_z ×ˢ Set.univ) ∧
       ContDiffOn ℝ ∞ L_m (U_z ×ˢ Set.univ) ∧
+      Set.InjOn ι_m (U_z ×ˢ Set.univ) ∧
       (∀ z ∈ U_z, ∀ w : Fin n → ℝ,
         (ι_m (z, w)).1 = z ∧
         g.chartMetric x₀ z (ι_m (z, w)).2 (ι_m (z, w)).2 = -(m ^ 2) ∧
+        IsFutureTimelikeVector τ_or ((extChartAt I x₀).symm z)
+          ((trivializationAt E (TangentSpace I) x₀).symmL ℝ
+            ((extChartAt I x₀).symm z) (ι_m (z, w)).2) ∧
+        Function.Injective (fderiv ℝ ι_m (z, w)) ∧
         fderiv ℝ ι_m (z, w) (L_m (z, w)) =
           ((ι_m (z, w)).2,
             -chartChristoffelMap g x₀ z (ι_m (z, w)).2 (ι_m (z, w)).2)) ∧
@@ -843,6 +848,11 @@ theorem cartan_massShellForm_conservation [I.Boundaryless]
         let η_m : E × (Fin n → ℝ) → (E × (Fin n → ℝ)) [⋀^Fin (2 * n)]→L[ℝ] ℝ :=
           interiorForm L_m vol_m'
         ∀ q ∈ U_z ×ˢ (Set.univ : Set (Fin n → ℝ)),
+          vol_m' q ≠ 0 ∧
+          η_m q ≠ 0 ∧
+          η_m q = (-(m ^ 2) * massShellVolumeConst n m) • (dα_m q).wedgePow n ∧
+          (∀ (i : Fin (2 * n)) (v : Fin (2 * n) → E × (Fin n → ℝ)),
+            v i = L_m q → η_m q v = 0) ∧
           extDeriv α_m q = dα_m q ∧
           lieDerivForm L_m α_m q = 0 ∧
           extDeriv vol_m' q = 0 ∧
@@ -858,7 +868,7 @@ end SasakiMetricDeterminants
 
 /-! ### 5. Bundle Disintegration, Geodesic Flow-Tube Stokes & Fokker–Planck Conservation -/
 
-/-- **Proposition 9 (`\label{teorema_integralesUM}`, general measure disintegration)**:
+/-- **Proposition 11 (`main.tex:624–640`, general measure disintegration)**:
 Given a base measure `μ_M` and a measurable family of fiber measures `σ : α → Measure β`, the
 bundle Lebesgue integral against `μ_M.bind (fun x ↦ (σ x).map (Prod.mk x))` equals the iterated
 integral `∫⁻ x, (∫⁻ v, f (x, v) ∂(σ x)) ∂μ_M`. -/
@@ -897,7 +907,7 @@ theorem measurable_massShellFiberToBundle
   rw [MeasurableSpace.comap_comp]
   exact (measurable_const.prodMk hm_val).comap_le
 
-/-- **Proposition 9 (`\label{teorema_integralesUM}`, mass-shell bundle Lebesgue disintegration,
+/-- **Proposition 11 (`main.tex:624–640`, mass-shell bundle Lebesgue disintegration,
 line 637)**:
 For a base measure `μ_M` on `M` and fiber measures `σ_x` on `MassShellFiber τ_or m x`, integration
 of `f : U^m M → ℝ≥0∞` against `μ_M.bind (fun x ↦ (σ_x x).map (massShellFiberToBundle x))` equals
@@ -992,7 +1002,7 @@ variable [FiniteDimensional ℝ E]
 
 /-- Intrinsic mass-shell bundle measure `vol_m = σ^m_x ∧ μ_M` on `MassShellBundle τ_or m` formed
 by binding a base measure `μ_M` on `M` with the intrinsic hyperbolic fiber measure
-`massShellHyperbolicMeasure hg τ_or hm x` (`Proposition 9, main.tex:637`). -/
+`massShellHyperbolicMeasure hg τ_or hm x` (`Proposition 11, main.tex:637`). -/
 @[expose] def massShellBundleMeasure [MeasurableSpace M] [MeasurableSpace E] [BorelSpace E]
     (hg : IsLorentzianMetric n g) (τ_or : TimeOrientation g) {m : ℝ} (hm : 0 < m)
     (μ_M : Measure M) : Measure (MassShellBundle τ_or m) :=
@@ -1046,7 +1056,7 @@ theorem measurable_map_massShellHyperbolicMeasure
   refine Measurable.lintegral_prod_right ?_
   exact ((measurable_one.indicator ht).comp hb_meas).mul (hmeas_dens.comp measurable_snd)
 
-/-- **Proposition 9 (`\label{teorema_integralesUM}`, real Bochner bundle disintegration,
+/-- **Proposition 11 (`main.tex:624–640`, real Bochner bundle disintegration,
 `main.tex:637, 731`)**:
 Bochner integral against `massShellBundleMeasure hg τ_or hm μ_M` disintegrates into the iterated
 integral over `x ∈ M` and `v ∈ (U^m_x M, σ^m_x)`. -/
@@ -1186,7 +1196,7 @@ theorem integral_sprayDeriv_massShellFiber_eq_zero_of_hasCompactSupport
       (fun v ↦ boostToMassShellFrame_vel hm u₀ v) f hf_c2 hf_supp,
     mul_zero]
 
-/-- **Geodesic Flow-Tube Integral Relation (`\label{tube}`, `main.tex:718`)**:
+/-- **Geodesic Flow-Tube Integral Relation (Eq. (13), `main.tex:713–718`)**:
 Along a geodesic spray flow `Φ : ℝ → S → MassShellBundle τ_or m` (`t₁ ≤ t₂`) dragging a transverse
 hypersurface `(S, μ_S)` from `S₁ = Φ(t₁, S)` to `S₂ = Φ(t₂, S)` across the tube
 `μ_T = ((volume.restrict (Icc t₁ t₂)).prod μ_S).map (uncurry Φ)`, Fubini's theorem and the
@@ -1252,7 +1262,7 @@ theorem integral_geodesicFlowTube_sprayDeriv_eq
   field_simp [hm_ne]
 
 /-- **Section 3.2 Tube Stokes & Fokker–Planck Trajectory Conservation
-(`\label{tube}`–`\label{FPecuacion}`, `main.tex:727–741`)**:
+(Eqs. (13)–(17), `main.tex:713–741`)**:
 For any solution `f` of `𝓛_{L_m} f = (σ² / 2) Δ^{\mathrm{ver}}_m f` (`m > 0`) with `C²` fiber
 regularity and `L¹` hyperbolic Laplacian flux on `(U^m_x M, σ^m_x)`, and any volume-preserving
 geodesic spray flow tube `Φ : [t₁, t₂] × S → U^m M` whose pushed-forward volume measure agrees with

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hiroyuki Ochiai, "A D-module approach to
-   invariant distributions with finitely many orbits", arXiv:2402.17340 (v1),
+   invariant distributions with finitely many orbits", arXiv:2402.17340 (v2),
    https://arxiv.org/abs/2402.17340. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import PaperLib.RingTheory.WeylAlgebra.UniversalPBW
 
 Formalization of the Lie-algebraic interpretation of the $\mathcal{D}$-module ideals in
 Section 2.4 of Hiroyuki Ochiai, *A D-module approach to invariant distributions with finitely
-many orbits* (`arXiv:2402.17340v1`), under standard Lean axioms:
+many orbits* (`arXiv:2402.17340v2`), under standard Lean axioms:
 
 - Membership of $z_4 \partial_1$, $z_2 \partial_3$, $z_1 \partial_1 + z_2 \partial_2 + 1$, and
   $z_3 \partial_3 + z_4 \partial_4 + 1$ in $\mathcal{I}_3$ (`operators_mem_idealI3N2`).

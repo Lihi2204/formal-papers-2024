@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francisco J. Perez-Reche, "Impact of
    heterogeneity on infection probability: Insights from single-hit dose-response models",
-   arXiv:2404.00822 (v1), https://arxiv.org/abs/2404.00822. Original paper copyright (c) 2025
+   arXiv:2404.00822 (v2), https://arxiv.org/abs/2404.00822. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -35,7 +35,7 @@ quantitative Robbins-Stirling Gamma-ratio asymptotics via
 `PaperLib.Analysis.SpecialFunctions.StirlingGamma`, and the exact boundary limits of
 `P^{(C₁)}` (`eq:lim_PC1_mu+-`, `eq:limPC1_vx0`, `eq:limPC1_vxvmax`) from Section 4.4 of
 Francisco J. Perez-Reche, *Impact of heterogeneity on infection probability: Insights from
-single-hit dose-response models* (`arXiv:2404.00822v1`), proved entirely under standard Lean
+single-hit dose-response models* (`arXiv:2404.00822v2`), proved entirely under standard Lean
 axioms. (The Stirling approximation `P^{(\tilde{C₁})}` and Proposition `pro:slope_C1` live in
 `Papers.«arxiv-2404.00822».BetweenHostBetaApprox`.)
 
@@ -68,8 +68,8 @@ axioms. (The Stirling approximation `P^{(\tilde{C₁})}` and Proposition `pro:sl
 
 ## Source correspondence
 
-* Section 4.4 (`\label{subsec:ModelC}`, `\label{sec:C1}`), Eqs. `eq:Pinv_C`, `eq:Pinf_C1`,
-  `eq:lim_PC1_mu+-`, `eq:limPC1_vx0`, and `eq:limPC1_vxvmax` of `arXiv:2404.00822v1`.
+* Section 4.4 (`subsec:ModelC`, `sec:C1`), Eqs. `eq:Pinv_C`, `eq:Pinf_C1`,
+  `eq:lim_PC1_mu+-`, `eq:limPC1_vx0`, and `eq:limPC1_vxvmax` of `arXiv:2404.00822v2`.
 -/
 
 public section

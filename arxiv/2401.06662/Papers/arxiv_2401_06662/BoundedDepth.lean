@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Toufik Mansour, Howard Skogman, Rebecca
-   Smith, "Sorting inversion sequences", arXiv:2401.06662 (v2), https://arxiv.org/abs/2401.06662v2,
+   Smith, "Sorting inversion sequences", arXiv:2401.06662 (v6), https://arxiv.org/abs/2401.06662v6,
    DOI: https://doi.org/10.46298/dmtcs.14010. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 
 Formalizes the bounded-depth stack and pop-stack machines, pattern-avoidance characterizations,
 closed-form enumerations in Section 3.1, and `(1, 1)`-machine reductions in Section 3.2 of
-Mansour, Skogman, and Smith, *Sorting inversion sequences* (`arXiv:2401.06662v2`), under standard
+Mansour, Skogman, and Smith, *Sorting inversion sequences* (`arXiv:2401.06662v6`), under standard
 Lean axioms:
 1. Depth-`k` stacks and depth-`k` pop stacks where the capacity bound `k` restricts the number of
    *distinct* values `s.toFinset.card ≤ k` simultaneously held in the container.
@@ -64,7 +64,7 @@ formalized in `BoundedDepthLayers.lean`.
 
 ## Source correspondence
 
-Corresponds to `InvSeqFinal.tex` (arXiv:2401.06662v2), Sections 3.1
+Corresponds to `InvSeqFinal.tex` (arXiv:2401.06662v6), Sections 3.1
 and 3.2:
 - Depth definition (lines 451–452): `DepthStackStep`, `DepthPopStackStep`.
 - Depth-`k` pop-stack characterization and inversion-sequence Corollary 3.11 (lines 456–465):

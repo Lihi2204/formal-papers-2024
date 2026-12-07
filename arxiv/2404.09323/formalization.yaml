@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2404.09323"
-  description: "Lean 4 formalization of \"Incremental data compression for PDE-constrained optimization with a data assimilation application\" (arXiv:2404.09323)."
+  description: "Lean 4 formalization of \"Incremental data compression for PDE-constrained optimization with a data assimilation application\" (arXiv:2404.09323v3)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -25,6 +25,7 @@ sources:
     url: "https://arxiv.org/abs/2404.09323"
     source_category: "arxiv"
     arxiv: "2404.09323"
+    arxiv_version: "v3"
     submitted_date: "2024-04-14"
     updated_date: "2024-08-01"
 

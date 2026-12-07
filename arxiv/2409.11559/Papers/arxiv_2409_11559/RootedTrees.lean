@@ -20,7 +20,7 @@ import Mathlib.Tactic.Ring
 This module formalizes central `0`-cells, connected subsets, the root-induced partial order on
 $\mathcal{V} \cup \mathcal{A}$, determinant sign propagation along comparable paths, and
 multiplicity monotonicity and connectedness in decorated rooted trees under standard Lean axioms,
-following Cassou-Noguès and Daigle (`arXiv:2409.11559v1`).
+following Cassou-Noguès and Daigle (`arXiv:2409.11559v3`).
 
 ## Main declarations
 

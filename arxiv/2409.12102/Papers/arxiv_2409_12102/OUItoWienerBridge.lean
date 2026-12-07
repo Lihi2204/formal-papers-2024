@@ -48,9 +48,7 @@ Ornstein-Uhlenbeck Process* (`arXiv:2409.12102v1`):
 
 ## Source correspondence
 
-Corresponds to `Chapter3/ch3-ouprocess.tex` (`arXiv:2409.12102v1`,
-§3.1, Theorem 3.2 `\label{thm: OU Process Explicit Representation Theorem}` and Theorem 3.3
-`\label{thm: OU Process is Gaussian}`).
+Corresponds to `Chapter3/ch3-ouprocess.tex` (`arXiv:2409.12102v1`, §3.1, Theorems 3.2 and 3.3).
 
 ## Formalization notes
 

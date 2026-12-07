@@ -24,7 +24,7 @@ regularity, $(J^A_{\lambda_n})$-asymptotic regularity, and $J^A_{\lambda_m}$-asy
 together with their qualitative corollaries and inexact Halpern-type proximal point algorithm
 (HPPA) specializations, for Paulo Firmino and Lauren\c{t}iu Leu\c{s}tean, *Quantitative asymptotic
 regularity of the VAM iteration with error terms for $m$-accretive operators in Banach spaces*
-(`arXiv:2402.17947v1`). All positive theorems work over an arbitrary real normed vector space `X`
+(`arXiv:2402.17947v4`). All positive theorems work over an arbitrary real normed vector space `X`
 without requiring completeness, applying automatically to every real Banach space.
 
 ## Main declarations

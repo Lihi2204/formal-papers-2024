@@ -13,18 +13,19 @@ sources:
   - title: "Forbidden conductors and sequences of $\\pm 1$s"
     authors:
       - "Maciej Radziejewski"
-    id: "https://arxiv.org/abs/2408.10385v1"
+    id: "https://arxiv.org/abs/2408.10385v2"
     type: "article"
     relationship: "formalizes"
     license: "CC-BY-4.0"
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2024
-    url: "https://arxiv.org/abs/2408.10385v1"
+    url: "https://arxiv.org/abs/2408.10385v2"
     source_category: "arxiv"
-    arxiv: "2408.10385v1"
+    arxiv: "2408.10385"
+    arxiv_version: "v2"
     submitted_date: "2024-08-19"
-    updated_date: "2024-08-19"
+    updated_date: "2025-05-16"
     doi: "10.7169/facm/2121"
     venue: "Funct. Approx. Comment. Math. 71(1): 127-136 (September 2024)"
 

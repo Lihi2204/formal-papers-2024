@@ -82,13 +82,13 @@ Erdős–Stone–Simonovits benchmark from Section 3 (line 232).
 Corresponds to `main.tex` (in `Papers.«arxiv-2410.09617»`):
 - Lines 99–106 (`Definition 1.1`): `GraphPartition`, `IsMonotone`, `IsHereditary`,
   `IsMonotone.isHereditary`, `IsSuitableAt`, `IsSuitable`.
-- `\label{lemi}` (lines 108–116): `not_isSuitable_empty_hereditary`, `IsHereditary.isSuitable`,
+- Lines 108–116 (`Lemma 1.2`): `not_isSuitable_empty_hereditary`, `IsHereditary.isSuitable`,
   `IsHereditary.allowed_completeMultipartite_of_isSuitableAt`.
 - Lines 118–128 (`Definition 1.3`): `ExtraStructureFamily`, `IsExtraFree`,
   `correspondingPartition`, `isMonotone_correspondingPartition`, `abstractChromaticNumber`,
   `IsSuitableAt.unique`, `abstractChromaticNumber_eq_top_iff`,
   `IsSuitable.abstractChromaticNumber_eq_coe_iff`, `extraAbstractChromaticNumber`.
-- Lines 134–158 (`Definition 1.4`, `\label{main}`): `GraphParameter`, `turanTypeFun`,
+- Lines 134–158 (`Definition 1.4`, `Theorem 1.1`): `GraphParameter`, `turanTypeFun`,
   `familyTuranTypeFun`, `partitionTuranFun`,
   `partitionTuranFun_eq_familyTuranTypeFun_of_isMonotone`, `IsWeaklyESS`, `IsStronglyESS`,
   `IsWeaklyESSWrt`, `IsStronglyESSWrt`, `eventually_partitionTuranFun_eq_top`,
@@ -98,7 +98,7 @@ Corresponds to `main.tex` (in `Papers.«arxiv-2410.09617»`):
   `not_isStronglyESS_edgeCountParameter_two`, `isStronglyESS_edgeCountParameter`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2410_09617
 
@@ -110,6 +110,7 @@ section CompleteMultipartite
 
 /-- A graph `G` is **complete `r`-partite** (allowing empty parts) if it is isomorphic to a
 `completeMultipartiteGraph` over `Fin r` with finite parts. -/
+@[expose]
 def IsCompleteMultipartiteWithParts (r : ℕ) {W : Type*} (G : SimpleGraph W) : Prop :=
   ∃ (V : Fin r → Type) (_ : ∀ i, Fintype (V i)), Nonempty (G ≃g completeMultipartiteGraph V)
 
@@ -206,6 +207,7 @@ theorem not_isCompleteMultipartiteWithParts_zero_of_nonempty {W : Type*} [Nonemp
 
 /-- A graph `G` is **complete `r`-partite with minimum part size `m`** if it is isomorphic to a
 `completeMultipartiteGraph` over `Fin r` whose parts are finite and each of size at least `m`. -/
+@[expose]
 def IsCompleteMultipartiteWithMinPart (r m : ℕ) {W : Type*} (G : SimpleGraph W) : Prop :=
   ∃ (V : Fin r → Type) (_ : ∀ i, Fintype (V i)),
     (∀ i, m ≤ Fintype.card (V i)) ∧ Nonempty (G ≃g completeMultipartiteGraph V)
@@ -281,34 +283,54 @@ end CompleteMultipartite
 
 section GraphPartitions
 
+/-- Bundled vertex type and simple graph on `Type`. -/
+abbrev GraphObj : Type 1 := Σ V : Type, SimpleGraph V
+
 /-- A partition `(allowed, forbidden)` of simple graphs into two isomorphism-closed complementary
 classes. -/
-@[ext]
 structure GraphPartition where
-  /-- The class of allowed graphs. -/
-  allowed : GraphClass
-  /-- The class of forbidden graphs. -/
-  forbidden : GraphClass
+  /-- The set of allowed graphs. -/
+  allowedSet : Set GraphObj
+  /-- The set of forbidden graphs. -/
+  forbiddenSet : Set GraphObj
   /-- Closure of `allowed` under graph isomorphism. -/
-  isGraphClass_allowed : IsGraphClass allowed
+  isGraphClass_allowed : IsGraphClass (fun ⦃V⦄ G ↦ ⟨V, G⟩ ∈ allowedSet)
   /-- Complementarity: a graph is forbidden if and only if it is not allowed. -/
-  forbidden_iff : ∀ ⦃V : Type⦄ (G : SimpleGraph V), forbidden G ↔ ¬ allowed G
+  forbidden_iff' : ∀ ⦃V : Type⦄ (G : SimpleGraph V),
+    ⟨V, G⟩ ∈ forbiddenSet ↔ ⟨V, G⟩ ∉ allowedSet
 
 namespace GraphPartition
 
+/-- The class of allowed graphs of a `GraphPartition`. -/
+@[expose]
+def allowed (P : GraphPartition) : GraphClass := fun ⦃V⦄ G ↦ ⟨V, G⟩ ∈ P.allowedSet
+
+/-- The class of forbidden graphs of a `GraphPartition`. -/
+@[expose]
+def forbidden (P : GraphPartition) : GraphClass := fun ⦃V⦄ G ↦ ⟨V, G⟩ ∈ P.forbiddenSet
+
+/-- Complementarity: a graph is forbidden if and only if it is not allowed. -/
+lemma forbidden_iff (P : GraphPartition) {V : Type} (G : SimpleGraph V) :
+    P.forbidden G ↔ ¬ P.allowed G := P.forbidden_iff' G
+
 /-- Two `GraphPartition`s with the same `allowed` class are equal. -/
 lemma ext_allowed {P₁ P₂ : GraphPartition} (h : P₁.allowed = P₂.allowed) : P₁ = P₂ := by
-  ext V G
-  · exact iff_of_eq (congrFun (congrFun h V) G)
-  · rw [P₁.forbidden_iff, P₂.forbidden_iff, h]
+  have ha : P₁.allowedSet = P₂.allowedSet := by
+    ext ⟨V, G⟩; exact iff_of_eq (congrFun (congrFun h V) G)
+  have hf : P₁.forbiddenSet = P₂.forbiddenSet := by
+    ext ⟨V, G⟩
+    exact (P₁.forbidden_iff G).trans ((not_congr (iff_of_eq (congrFun (congrFun h V) G))).trans
+      (P₂.forbidden_iff G).symm)
+  cases P₁; cases P₂; subst ha hf; rfl
 
 /-- Construct a `GraphPartition` from an isomorphism-closed allowed class `A` and its
 complement `A.compl`. -/
+@[expose]
 def ofAllowed (A : GraphClass) (hA : IsGraphClass A) : GraphPartition where
-  allowed := A
-  forbidden := A.compl
+  allowedSet := {p | A p.2}
+  forbiddenSet := {p | A.compl p.2}
   isGraphClass_allowed := hA
-  forbidden_iff := fun _ _ ↦ Iff.rfl
+  forbidden_iff' := fun _ _ ↦ Iff.rfl
 
 @[simp, grind =] lemma ofAllowed_allowed (A : GraphClass) (hA : IsGraphClass A) :
     (ofAllowed A hA).allowed = A := rfl
@@ -331,11 +353,12 @@ lemma forbidden_congr (P : GraphPartition) {V W : Type} {G : SimpleGraph V} {H :
     (e : G ≃g H) : P.forbidden G ↔ P.forbidden H := P.isGraphClass_forbidden.of_iso_iff e
 
 /-- A `GraphPartition` has at least one finite allowed graph. -/
+@[expose]
 def HasAllowedGraph (P : GraphPartition) : Prop :=
   ∃ (n : ℕ) (G : SimpleGraph (Fin n)), P.allowed G
 
 lemma hasAllowedGraph_def (P : GraphPartition) :
-    P.HasAllowedGraph ↔ ∃ (n : ℕ) (G : SimpleGraph (Fin n)), P.allowed G := Iff.rfl
+    P.HasAllowedGraph ↔ ∃ (n : ℕ) (G : SimpleGraph (Fin n)), P.allowed G := by rfl
 
 /-- `P.HasAllowedGraph` holds if and only if some finite graph belongs to `P.allowed`. -/
 theorem hasAllowedGraph_iff_exists (P : GraphPartition) :
@@ -345,22 +368,24 @@ theorem hasAllowedGraph_iff_exists (P : GraphPartition) :
     ⟨Fintype.card V, G.map e, (P.allowed_congr (Iso.map e G)).mp hG⟩⟩
 
 /-- A `GraphPartition` is **monotone** if every subgraph of an allowed finite graph is allowed. -/
+@[expose]
 def IsMonotone (P : GraphPartition) : Prop :=
   ∀ ⦃V W : Type⦄ [Fintype V] [Fintype W] {G : SimpleGraph V} {H : SimpleGraph W},
     H ⊑ G → P.allowed G → P.allowed H
 
 lemma isMonotone_def (P : GraphPartition) : P.IsMonotone ↔ ∀ ⦃V W : Type⦄ [Fintype V] [Fintype W]
-    {G : SimpleGraph V} {H : SimpleGraph W}, H ⊑ G → P.allowed G → P.allowed H := Iff.rfl
+    {G : SimpleGraph V} {H : SimpleGraph W}, H ⊑ G → P.allowed G → P.allowed H := by rfl
 
 /-- A `GraphPartition` is **hereditary** if every induced subgraph of an allowed finite graph is
 allowed. -/
+@[expose]
 def IsHereditary (P : GraphPartition) : Prop :=
   ∀ ⦃V W : Type⦄ [Fintype V] [Fintype W] {G : SimpleGraph V} {H : SimpleGraph W},
     H ⊴ G → P.allowed G → P.allowed H
 
 lemma isHereditary_def (P : GraphPartition) :
     P.IsHereditary ↔ ∀ ⦃V W : Type⦄ [Fintype V] [Fintype W] {G : SimpleGraph V}
-      {H : SimpleGraph W}, H ⊴ G → P.allowed G → P.allowed H := Iff.rfl
+      {H : SimpleGraph W}, H ⊴ G → P.allowed G → P.allowed H := by rfl
 
 /-- On finite graphs, `P.IsHereditary` is equivalent to closure under `SimpleGraph.induce`. -/
 theorem isHereditary_iff_induce (P : GraphPartition) :
@@ -384,6 +409,7 @@ theorem IsMonotone.isHereditary {P : GraphPartition} (hP : P.IsMonotone) : P.IsH
 /-- `P.IsSuitableAt k` asserts that `1 ≤ k`, every complete `(k - 1)`-partite graph with
 sufficiently large parts is allowed, and for sufficiently large `n`, no allowed finite graph
 contains `turanGraph n k`. -/
+@[expose]
 def IsSuitableAt (P : GraphPartition) (k : ℕ) : Prop :=
   1 ≤ k ∧ (∀ᶠ n in atTop, ∀ ⦃W : Type⦄ [Fintype W] (G : SimpleGraph W),
     IsCompleteMultipartiteWithMinPart (k - 1) n G → P.allowed G) ∧
@@ -394,15 +420,16 @@ lemma isSuitableAt_def (P : GraphPartition) (k : ℕ) :
     P.IsSuitableAt k ↔ 1 ≤ k ∧ (∀ᶠ n in atTop, ∀ ⦃W : Type⦄ [Fintype W] (G : SimpleGraph W),
       IsCompleteMultipartiteWithMinPart (k - 1) n G → P.allowed G) ∧
     (∀ᶠ n in atTop, ∀ ⦃W : Type⦄ [Fintype W] (G : SimpleGraph W),
-      P.allowed G → (turanGraph n k).Free G) := Iff.rfl
+      P.allowed G → (turanGraph n k).Free G) := by rfl
 
 /-- A `GraphPartition` is **Turán-suitable** if either every sufficiently large complete graph is
 allowed, or `P.IsSuitableAt k` holds for some `k`. -/
+@[expose]
 def IsSuitable (P : GraphPartition) : Prop :=
   (∀ᶠ n in atTop, P.allowed (⊤ : SimpleGraph (Fin n))) ∨ ∃ k : ℕ, P.IsSuitableAt k
 
 lemma isSuitable_def (P : GraphPartition) : P.IsSuitable ↔
-    (∀ᶠ n in atTop, P.allowed (⊤ : SimpleGraph (Fin n))) ∨ ∃ k : ℕ, P.IsSuitableAt k := Iff.rfl
+    (∀ᶠ n in atTop, P.allowed (⊤ : SimpleGraph (Fin n))) ∨ ∃ k : ℕ, P.IsSuitableAt k := by rfl
 
 end GraphPartition
 
@@ -531,24 +558,64 @@ end GraphPartitions
 
 section ExtraStructure
 
+/-- Bundled vertex type, simple graph, and extra structure. -/
+abbrev ExtraGraphObj (X : ∀ ⦃V : Type⦄, SimpleGraph V → Type) : Type 1 :=
+  Σ (V : Type) (G : SimpleGraph V), X G
+
 /-- A family `Q` of graphs with extra structure of type `X G`, equipped with a transitive
 containment relation `lt` lifting graph containment `⊑` and satisfying the restriction property
 under subgraph containment. -/
 structure ExtraStructureFamily (X : ∀ ⦃V : Type⦄, SimpleGraph V → Type) where
-  /-- Membership of `(G, x)` in the family. -/
-  inFamily : ∀ ⦃V : Type⦄ (G : SimpleGraph V), X G → Prop
+  /-- Membership set of `(G, x)` in the family. -/
+  inFamilySet : Set (ExtraGraphObj X)
   /-- Containment relation `<` on pairs `(G, x)` with extra structure. -/
-  lt : ∀ ⦃V W : Type⦄ {G : SimpleGraph V} {G' : SimpleGraph W}, X G → X G' → Prop
+  ltSet : Set (ExtraGraphObj X × ExtraGraphObj X)
   /-- Transitivity of `<`. -/
-  lt_trans : ∀ ⦃U V W : Type⦄ {F : SimpleGraph U} {G : SimpleGraph V} {H : SimpleGraph W}
-    {x : X F} {y : X G} {z : X H}, lt x y → lt y z → lt x z
+  lt_trans' : ∀ ⦃U V W : Type⦄ {F : SimpleGraph U} {G : SimpleGraph V} {H : SimpleGraph W}
+    {x : X F} {y : X G} {z : X H},
+    (⟨U, F, x⟩, ⟨V, G, y⟩) ∈ ltSet → (⟨V, G, y⟩, ⟨W, H, z⟩) ∈ ltSet →
+      (⟨U, F, x⟩, ⟨W, H, z⟩) ∈ ltSet
   /-- Underlying graph containment induced by `<`. -/
-  isContained_of_lt : ∀ ⦃V W : Type⦄ {G : SimpleGraph V} {G' : SimpleGraph W}
-    {x : X G} {x' : X G'}, lt x x' → G ⊑ G'
+  isContained_of_lt' : ∀ ⦃V W : Type⦄ {G : SimpleGraph V} {G' : SimpleGraph W}
+    {x : X G} {x' : X G'}, (⟨V, G, x⟩, ⟨W, G', x'⟩) ∈ ltSet → G ⊑ G'
   /-- Restriction: every subgraph `G'` of `G` admits a restricted structure `x'` in the family
   satisfying `(G', x') < (G, x)`. -/
-  exists_lt_of_isContained : ∀ ⦃V W : Type⦄ {G : SimpleGraph V} {G' : SimpleGraph W}
-    (x : X G), inFamily G x → G' ⊑ G → ∃ x' : X G', inFamily G' x' ∧ lt x' x
+  exists_lt_of_isContained' : ∀ ⦃V W : Type⦄ {G : SimpleGraph V} {G' : SimpleGraph W}
+    (x : X G), ⟨V, G, x⟩ ∈ inFamilySet → G' ⊑ G →
+      ∃ x' : X G', ⟨W, G', x'⟩ ∈ inFamilySet ∧ (⟨W, G', x'⟩, ⟨V, G, x⟩) ∈ ltSet
+
+/-- Membership predicate `(G, x) ∈ Q` for an `ExtraStructureFamily`. -/
+@[expose]
+def ExtraStructureFamily.inFamily {X : ∀ ⦃V : Type⦄, SimpleGraph V → Type}
+    (Q : ExtraStructureFamily X) ⦃V : Type⦄ (G : SimpleGraph V) (x : X G) : Prop :=
+  ⟨V, G, x⟩ ∈ Q.inFamilySet
+
+/-- Containment relation `(G, x) < (G', x')` for an `ExtraStructureFamily`. -/
+@[expose]
+def ExtraStructureFamily.lt {X : ∀ ⦃V : Type⦄, SimpleGraph V → Type}
+    (Q : ExtraStructureFamily X) ⦃V W : Type⦄ {G : SimpleGraph V} {G' : SimpleGraph W}
+    (x : X G) (y : X G') : Prop :=
+  (⟨V, G, x⟩, ⟨W, G', y⟩) ∈ Q.ltSet
+
+/-- Transitivity of `Q.lt`. -/
+lemma ExtraStructureFamily.lt_trans {X : ∀ ⦃V : Type⦄, SimpleGraph V → Type}
+    (Q : ExtraStructureFamily X) ⦃U V W : Type⦄ {F : SimpleGraph U} {G : SimpleGraph V}
+    {H : SimpleGraph W} {x : X F} {y : X G} {z : X H}
+    (h₁ : Q.lt x y) (h₂ : Q.lt y z) : Q.lt x z :=
+  Q.lt_trans' h₁ h₂
+
+/-- Underlying graph containment induced by `Q.lt`. -/
+lemma ExtraStructureFamily.isContained_of_lt {X : ∀ ⦃V : Type⦄, SimpleGraph V → Type}
+    (Q : ExtraStructureFamily X) ⦃V W : Type⦄ {G : SimpleGraph V} {G' : SimpleGraph W}
+    {x : X G} {x' : X G'} (h : Q.lt x x') : G ⊑ G' :=
+  Q.isContained_of_lt' h
+
+/-- Subgraph restriction in `Q`. -/
+lemma ExtraStructureFamily.exists_lt_of_isContained {X : ∀ ⦃V : Type⦄, SimpleGraph V → Type}
+    (Q : ExtraStructureFamily X) ⦃V W : Type⦄ {G : SimpleGraph V} {G' : SimpleGraph W}
+    (x : X G) (hx : Q.inFamily G x) (hsub : G' ⊑ G) :
+    ∃ x' : X G', Q.inFamily G' x' ∧ Q.lt x' x :=
+  Q.exists_lt_of_isContained' x hx hsub
 
 /-- Isomorphism transport of extra structures derived from `exists_lt_of_isContained` and
 `lt_trans`. -/
@@ -561,6 +628,7 @@ lemma ExtraStructureFamily.iso_transport {X : ∀ ⦃V : Type⦄, SimpleGraph V 
   exact ⟨x', hx'_fam, fun _ _ y hy ↦ Q.lt_trans hy hx'_lt⟩
 
 /-- A pair `(G, x)` is **`F₀`-free** if no pair `(F, y)` in `F₀ ∩ Q` satisfies `(F, y) < (G, x)`. -/
+@[expose]
 def IsExtraFree {X : ∀ ⦃V : Type⦄, SimpleGraph V → Type}
     (Q : ExtraStructureFamily X) (F₀ : ∀ ⦃V : Type⦄ (G : SimpleGraph V), X G → Prop)
     {V : Type} (G : SimpleGraph V) (x : X G) : Prop :=
@@ -569,10 +637,11 @@ def IsExtraFree {X : ∀ ⦃V : Type⦄, SimpleGraph V → Type}
 lemma isExtraFree_def {X : ∀ ⦃V : Type⦄, SimpleGraph V → Type}
     (Q : ExtraStructureFamily X) (F₀ : ∀ ⦃V : Type⦄ (G : SimpleGraph V), X G → Prop)
     {V : Type} (G : SimpleGraph V) (x : X G) : IsExtraFree Q F₀ G x ↔
-    ∀ ⦃W : Type⦄ (F : SimpleGraph W) (y : X F), Q.inFamily F y → F₀ F y → ¬ Q.lt y x := Iff.rfl
+    ∀ ⦃W : Type⦄ (F : SimpleGraph W) (y : X F), Q.inFamily F y → F₀ F y → ¬ Q.lt y x := by rfl
 
 /-- The `GraphPartition` associated with a forbidden family `F₀` of graphs with extra
 structure: `G` is allowed iff there exists `x : X G` in `Q` such that `(G, x)` is `F₀`-free. -/
+@[expose]
 def correspondingPartition {X : ∀ ⦃V : Type⦄, SimpleGraph V → Type}
     (Q : ExtraStructureFamily X) (F₀ : ∀ ⦃V : Type⦄ (G : SimpleGraph V), X G → Prop) :
     GraphPartition :=
@@ -608,6 +677,7 @@ section AbstractChromaticNumber
 /-- The **abstract chromatic number** of a `GraphPartition`: `⊤` if sufficiently large complete
 graphs are allowed, and otherwise the largest `k ≥ 1` such that all sufficiently large complete
 `(k - 1)`-partite graphs are allowed. -/
+@[expose]
 noncomputable def GraphPartition.abstractChromaticNumber (P : GraphPartition) : ℕ∞ := by
   classical
   exact if ∀ᶠ n in atTop, P.allowed (⊤ : SimpleGraph (Fin n)) then ⊤
@@ -669,7 +739,7 @@ allowed. -/
 theorem GraphPartition.abstractChromaticNumber_eq_top_iff (P : GraphPartition) :
     P.abstractChromaticNumber = ⊤ ↔ ∀ᶠ n in atTop, P.allowed (⊤ : SimpleGraph (Fin n)) := by
   classical
-  rw [GraphPartition.abstractChromaticNumber_def]
+  rw [P.abstractChromaticNumber_def]
   split_ifs with htop
   · exact iff_of_true rfl htop
   · exact iff_of_false (ENat.natCast_ne_top _) htop
@@ -700,6 +770,7 @@ theorem GraphPartition.IsSuitable.abstractChromaticNumber_eq_coe_iff {P : GraphP
 
 /-- The **abstract chromatic number** of a family `F₀` of forbidden graphs with extra structure,
 defined as the abstract chromatic number of its corresponding partition. -/
+@[expose]
 noncomputable def extraAbstractChromaticNumber {X : ∀ ⦃V : Type⦄, SimpleGraph V → Type}
     (Q : ExtraStructureFamily X) (F₀ : ∀ ⦃V : Type⦄ (G : SimpleGraph V), X G → Prop) : ℕ∞ :=
   (correspondingPartition Q F₀).abstractChromaticNumber
@@ -747,6 +818,7 @@ private lemma bddAbove_image_fin (h : GraphParameter) (n : ℕ) (S : Set (Simple
   ((Set.toFinite S).image (fun G : SimpleGraph (Fin n) ↦ h G)).bddAbove
 
 /-- The Turán-type extremal function `g_h(n, F) = max {h(G) : G is n-vertex F-free}`. -/
+@[expose]
 noncomputable def turanTypeFun (h : GraphParameter) (n : ℕ) {W : Type*}
     (F : SimpleGraph W) : ℝ :=
   sSup ((fun G : SimpleGraph (Fin n) ↦ h G) '' {G | F.Free G})
@@ -777,6 +849,7 @@ theorem exists_eq_turanTypeFun (h : GraphParameter) (n : ℕ) {W : Type*}
   exact hne.csSup_mem ((Set.toFinite S).image _)
 
 /-- The family Turán-type function `g_h(n, ℱ) = max {h(G) : G is n-vertex ℱ-free}`. -/
+@[expose]
 noncomputable def familyTuranTypeFun (h : GraphParameter) (n : ℕ) (ℱ : GraphClass) : ℝ :=
   sSup ((fun G : SimpleGraph (Fin n) ↦ h G) ''
     {G | ∀ ⦃W : Type⦄ (F : SimpleGraph W), ℱ F → F.Free G})
@@ -786,6 +859,7 @@ lemma familyTuranTypeFun_def (h : GraphParameter) (n : ℕ) (ℱ : GraphClass) :
       {G | ∀ ⦃W : Type⦄ (F : SimpleGraph W), ℱ F → F.Free G}) := rfl
 
 /-- The partition Turán-type function `g_h(n, P) = max {h(G) : G is n-vertex in P.allowed}`. -/
+@[expose]
 noncomputable def partitionTuranFun (h : GraphParameter) (n : ℕ) (P : GraphPartition) : ℝ :=
   sSup ((fun G : SimpleGraph (Fin n) ↦ h G) '' {G | P.allowed G})
 
@@ -843,6 +917,7 @@ theorem eventually_partitionTuranFun_eq_top {h : GraphParameter} {P : GraphParti
 /-- A graph parameter `h` is **weakly `k`-ESS** if for every finite graph `F` of chromatic number
 `k`, there is a sequence of `n`-vertex complete `(k - 1)`-partite graphs `T n` such that
 `turanTypeFun h n F - h (T n) = o(h (T n))`. -/
+@[expose]
 def GraphParameter.IsWeaklyESS (h : GraphParameter) (k : ℕ) : Prop :=
   ∀ ⦃W : Type⦄ [Fintype W] (F : SimpleGraph W), F.chromaticNumber = (k : ℕ∞) →
     ∃ T : ∀ n, SimpleGraph (Fin n),
@@ -858,6 +933,7 @@ lemma GraphParameter.isWeaklyESS_def (h : GraphParameter) (k : ℕ) :
 /-- A graph parameter `h` is **strongly `k`-ESS** if `turanGraph n (k - 1)` is eventually
 complete `(k - 1)`-partite and for every finite graph `F` of chromatic number `k`,
 `turanTypeFun h n F - h (turanGraph n (k - 1)) = o(h (turanGraph n (k - 1)))`. -/
+@[expose]
 def GraphParameter.IsStronglyESS (h : GraphParameter) (k : ℕ) : Prop :=
   (∀ᶠ n in atTop, IsCompleteMultipartiteWithParts (k - 1) (turanGraph n (k - 1))) ∧
   ∀ ⦃W : Type⦄ [Fintype W] (F : SimpleGraph W), F.chromaticNumber = (k : ℕ∞) →
@@ -874,6 +950,7 @@ lemma GraphParameter.isStronglyESS_def (h : GraphParameter) (k : ℕ) :
 /-- A graph parameter `h` is **weakly `k`-ESS with respect to `P`** if there is a sequence of
 `n`-vertex complete `(k - 1)`-partite graphs `T n` with
 `partitionTuranFun h n P - h (T n) = o(h (T n))`. -/
+@[expose]
 def GraphParameter.IsWeaklyESSWrt (h : GraphParameter) (k : ℕ) (P : GraphPartition) : Prop :=
   ∃ T : ∀ n, SimpleGraph (Fin n),
     (∀ᶠ n in atTop, IsCompleteMultipartiteWithParts (k - 1) (T n)) ∧
@@ -882,11 +959,12 @@ def GraphParameter.IsWeaklyESSWrt (h : GraphParameter) (k : ℕ) (P : GraphParti
 lemma GraphParameter.isWeaklyESSWrt_def (h : GraphParameter) (k : ℕ) (P : GraphPartition) :
     h.IsWeaklyESSWrt k P ↔ ∃ T : ∀ n, SimpleGraph (Fin n),
       (∀ᶠ n in atTop, IsCompleteMultipartiteWithParts (k - 1) (T n)) ∧
-      (fun n ↦ partitionTuranFun h n P - h (T n)) =o[atTop] (fun n ↦ h (T n)) := Iff.rfl
+      (fun n ↦ partitionTuranFun h n P - h (T n)) =o[atTop] (fun n ↦ h (T n)) := by rfl
 
 /-- A graph parameter `h` is **strongly `k`-ESS with respect to `P`** if `turanGraph n (k - 1)`
 is eventually complete `(k - 1)`-partite and
 `partitionTuranFun h n P - h (turanGraph n (k - 1)) = o(h (turanGraph n (k - 1)))`. -/
+@[expose]
 def GraphParameter.IsStronglyESSWrt (h : GraphParameter) (k : ℕ) (P : GraphPartition) : Prop :=
   (∀ᶠ n in atTop, IsCompleteMultipartiteWithParts (k - 1) (turanGraph n (k - 1))) ∧
   (fun n ↦ partitionTuranFun h n P - h (turanGraph n (k - 1))) =o[atTop]
@@ -896,7 +974,7 @@ lemma GraphParameter.isStronglyESSWrt_def (h : GraphParameter) (k : ℕ) (P : Gr
     h.IsStronglyESSWrt k P ↔
       (∀ᶠ n in atTop, IsCompleteMultipartiteWithParts (k - 1) (turanGraph n (k - 1))) ∧
       (fun n ↦ partitionTuranFun h n P - h (turanGraph n (k - 1))) =o[atTop]
-        (fun n ↦ h (turanGraph n (k - 1))) := Iff.rfl
+        (fun n ↦ h (turanGraph n (k - 1))) := by rfl
 
 /-- Every strongly `k`-ESS parameter is weakly `k`-ESS. -/
 theorem GraphParameter.IsStronglyESS.isWeaklyESS {h : GraphParameter} {k : ℕ}
@@ -1046,7 +1124,7 @@ private lemma not_two_le_degree_star {V : Type} {G : SimpleGraph V} {k : ℕ} (h
   rw [hnb, Set.ncard_singleton] at hnc
   have := hdeg (e.symm w); omega
 
-/-- **Erratum 1 counterexample**: there exist a `GraphParameter` `h` and a suitable
+/-- **Theorem 1.1 counterexample (weak case)**: there exist a `GraphParameter` `h` and a suitable
 `GraphPartition` `P` of abstract chromatic number `3` such that `h` is weakly `3`-ESS but not
 weakly `3`-ESS with respect to `P`. -/
 theorem exists_counterexample_weaklyESS_suitable :
@@ -1218,6 +1296,7 @@ theorem GraphParameter.IsWeaklyESS.wrt_of_isSuitable_of_minPart {h : GraphParame
     isLittleO_sub_of_bounds ((hT'_min m₀).mono fun _ hm ↦ hm₀ m₀ le_rfl _ hm) hfree hF_o⟩
 
 /-- The edge-count graph parameter `h(G) = #G.edgeFinset`. -/
+@[expose]
 noncomputable def edgeCountParameter : GraphParameter where
   toFun {_} _ G := by classical exact (G.edgeFinset.card : ℝ)
   congr_iso {_ _} _ _ _ _ e := by classical exact_mod_cast e.card_edgeFinset_eq

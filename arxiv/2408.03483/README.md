@@ -1,5 +1,7 @@
 # High-order Tensor-Train Finite Volume Method for Shallow Water Equations
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Mustafa Engin Danis, Duc P. Truong, Derek DeSantis, Mark Petersen,
 Kim Ø. Rasmussen, and Boian S. Alexandrov, *High-order Tensor-Train Finite Volume Method for
 Shallow Water Equations* (`arXiv:2408.03483v1`).

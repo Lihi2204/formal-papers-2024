@@ -1,5 +1,7 @@
 # Persistence of Pulses for Certain Reaction-Diffusion Equations in Dimensions Two and Three (`arxiv-2412.16831`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of:
 
 > Vitali Vougalter, *Persistence of pulses for certain reaction-diffusion equations in dimensions two and three*, [`arXiv:2412.16831v1`](https://arxiv.org/abs/2412.16831v1) (`main.tex`, staged 2024-12-21 snapshot).

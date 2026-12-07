@@ -1,5 +1,7 @@
 # On the Partial Sum of Subword-Counting Sequences
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Pranjal Jain and Shuo Li,
 *"On the Partial Sum of Subword-Counting Sequences"*,
 [`arXiv:2411.09819`](https://arxiv.org/abs/2411.09819) (`arXiv:2411.09819v1`).

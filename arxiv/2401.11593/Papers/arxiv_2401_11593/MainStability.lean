@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Z. Mazgouri, A. El Ayoubi, "On the
    stability of second order parametric ordinary differential equations and applications",
-   arXiv:2401.11593, https://arxiv.org/abs/2401.11593. Original paper copyright (c) 2024 the
+   arXiv:2401.11593v1, https://arxiv.org/abs/2401.11593. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,18 +20,19 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.Sqrt
+import TauCeti.MeasureTheory.Function.AbsolutelyContinuous.Basic
 
 /-!
 # Quantitative Lipschitz Stability for Second-Order Parametric ODEs
 
 Formalization of Section 3 of Z. Mazgouri and A. El Ayoubi, *On the stability of second order
-parametric ordinary differential equations and applications* (`arXiv:2401.11593`, Theorem 3.1):
+parametric ordinary differential equations and applications* (`arXiv:2401.11593v1`, Theorem 3.1):
 
-1. **Velocity stability bound (`\eqref{xlambda'}`)**:
+1. **Velocity stability bound (`ME-Stability_of_ODE.tex`, Eq. (3.4), line 341)**:
    `velocity_parametric_lipschitz_stability`, deriving the exponential-in-time bound on
    `‖ẋ_λ(t) - ẋ(t)‖` via the squared-velocity energy `φ_λ(t) = ‖ẋ_λ(t) - ẋ(t)‖²`, Lemma 2.1
    (`integral_norm_mul_norm_deriv_le`), and Perov's inequality (`perov_inequality`).
-2. **Trajectory Lipschitz stability (`\label{main-th}`, `\eqref{estip}`)**:
+2. **Trajectory Lipschitz stability (Theorem 3.1, Eq. (3.1))**:
    `secondOrder_parametric_lipschitz_stability` on any real Hilbert space `H` and its Euclidean
    specialization `secondOrder_parametric_lipschitz_stability_euclidean` on
    `EuclideanSpace ℝ (Fin n)`.
@@ -45,19 +46,19 @@ parametric ordinary differential equations and applications* (`arXiv:2401.11593`
 
 ## Source correspondence
 
-* `ME-Stability_of_ODE.tex` (`arXiv:2401.11593`, Section 3):
-  - `\eqref{14}` (line 319): position integral bound.
-  - `\eqref{15}` (line 323): differential energy inequality for `φ_λ(t) = ‖ẋ_λ(t) - ẋ(t)‖²`.
-  - `\eqref{xlambda'}` (line 341): `velocity_parametric_lipschitz_stability`.
-  - `\label{main-th}` / `\eqref{estip}` (lines 283–352):
+* `ME-Stability_of_ODE.tex` (`arXiv:2401.11593v1`, Section 3):
+  - Eq. (3.2) (line 319): position integral bound.
+  - Eq. (3.3) (line 323): differential energy inequality for `φ_λ(t) = ‖ẋ_λ(t) - ẋ(t)‖²`.
+  - Eq. (3.4) (line 341): `velocity_parametric_lipschitz_stability`.
+  - Theorem 3.1 / Eq. (3.1) (lines 283–352):
     `secondOrder_parametric_lipschitz_stability` and
     `secondOrder_parametric_lipschitz_stability_euclidean`.
 
 ## Formalization Notes
 
-* In `ME-Stability_of_ODE.tex`, Theorem 3.1 (`\label{main-th}`, lines 295–298) and its proof
+* In `ME-Stability_of_ODE.tex`, Theorem 3.1 (lines 295–298) and its proof
   (lines 323, 331–349) contain two algebraic slips:
-  1. In line 323 (`\eqref{15}`), the factor `L` was omitted from the diagonal term `2 L φ_λ(t)`
+  1. In line 323 (Eq. (3.3)), the factor `L` was omitted from the diagonal term `2 L φ_λ(t)`
      (written `2 φ_λ(t)`), propagating `2 + L T` instead of `M = L (2 + T) = 2 L + L T`.
   2. When integrating `(2 / M) (exp(M s / 2) - 1)` from `0` to `t` (lines 346–348), factoring out
      `2 / M` yields `(2 / M) ((2 / M) (exp(M t / 2) - 1) - t)` rather than
@@ -66,7 +67,7 @@ parametric ordinary differential equations and applications* (`arXiv:2401.11593`
   `secondOrder_parametric_lipschitz_stability`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped InnerProductSpace NNReal Topology
@@ -81,7 +82,7 @@ variable {Λ H : Type*} [NormedAddCommGroup Λ] [NormedAddCommGroup H]
 second-order vector field `f : Λ → ℝ → H → H → H` on
 `[0, T] × B(x₀, r) × B(v₀, r)` over parameter neighborhood `V : Set Λ` with constants
 `L, L' > 0`. -/
-def IsParametricSecondOrderRegular (f : Λ → ℝ → H → H → H) (V : Set Λ)
+@[expose] def IsParametricSecondOrderRegular (f : Λ → ℝ → H → H → H) (V : Set Λ)
     (T : ℝ) (x₀ v₀ : H) (r L L' : ℝ) : Prop :=
   (∀ lam ∈ V, ContinuousOn (fun p : ℝ × H × H ↦ f lam p.1 p.2.1 p.2.2)
     (Icc 0 T ×ˢ Metric.ball x₀ r ×ˢ Metric.ball v₀ r)) ∧
@@ -105,7 +106,7 @@ theorem isParametricSecondOrderRegular_def (f : Λ → ℝ → H → H → H) (V
   rfl
 
 /-- Characterization of `IsParametricSecondOrderRegular`. -/
-@[simp, grind =]
+@[grind =]
 theorem isParametricSecondOrderRegular_iff {f : Λ → ℝ → H → H → H} {V : Set Λ}
     {T : ℝ} {x₀ v₀ : H} {r L L' : ℝ} :
     IsParametricSecondOrderRegular f V T x₀ v₀ r L L' ↔
@@ -131,17 +132,18 @@ private lemma secondOrderSol_hasDerivAt_of_continuousOn {f : ℝ → H → H →
     (hf_cont : ContinuousOn (fun t ↦ f t (x t) (v t)) (Icc 0 T)) :
     (∀ t ∈ Ioo 0 T, HasDerivAt x (v t) t) ∧
     (∀ t ∈ Ioo 0 T, HasDerivAt v (f t (x t) (v t)) t) := by
-  have hv_c : ContinuousOn v (Icc 0 T) := uIcc_of_le hT.le ▸ hsol.2.1.continuousOn'
+  obtain ⟨hx_ac, hv_ac, hx0, hv0, hx_d, hv_d⟩ := isSecondOrderSol_iff.mp hsol
+  have hv_c : ContinuousOn v (Icc 0 T) := uIcc_of_le hT.le ▸ hv_ac.continuousOn'
   have hx_int : ∀ t ∈ Icc 0 T, x t = x₀ + ∫ s in 0..t, v s := by
     have h := (ODE.absolutelyContinuousOnInterval_and_ae_hasDerivAt_iff_eq_add_intervalIntegral
-      hT.le hv_c.integrableOn_Icc).mp ⟨hsol.1, hsol.2.2.2.2.1⟩
+      hT.le hv_c.integrableOn_Icc).mp ⟨hx_ac, hx_d⟩
     intro t ht
-    simpa only [hsol.2.2.1] using h t ht
+    simpa only [hx0] using h t ht
   have hv_int : ∀ t ∈ Icc 0 T, v t = v₀ + ∫ s in 0..t, f s (x s) (v s) := by
     have h := (ODE.absolutelyContinuousOnInterval_and_ae_hasDerivAt_iff_eq_add_intervalIntegral
-      hT.le hf_cont.integrableOn_Icc).mp ⟨hsol.2.1, hsol.2.2.2.2.2⟩
+      hT.le hf_cont.integrableOn_Icc).mp ⟨hv_ac, hv_d⟩
     intro t ht
-    simpa only [hsol.2.2.2.1] using h t ht
+    simpa only [hv0] using h t ht
   refine ⟨fun t ht ↦ ?_, fun t ht ↦ ?_⟩
   · have hsub : uIcc 0 t ⊆ Icc 0 T := uIcc_of_le ht.1.le ▸ Icc_subset_Icc_right ht.2.le
     have hint : IntervalIntegrable v volume 0 t := (hv_c.mono hsub).intervalIntegrable
@@ -175,7 +177,7 @@ private lemma integral_exp_mul_const {c a b : ℝ} (hc : c ≠ 0) :
   exact (intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ ↦ hd x)
     (Continuous.intervalIntegrable (by fun_prop) _ _)).trans (sub_div _ _ _).symm
 
-/-- **Velocity Lipschitz stability estimate** (`\eqref{xlambda'}` in `ME-Stability_of_ODE.tex`,
+/-- **Velocity Lipschitz stability estimate** (Eq. (3.4) in `ME-Stability_of_ODE.tex`,
 line 341, with corrected rate `M = L * (2 + T)`).
 Under the hypotheses of Theorem 3.1, for every `t ∈ [0, T]`,
 `‖v_λ(t) - v(t)‖ ≤`
@@ -198,10 +200,12 @@ theorem velocity_parametric_lipschitz_stability
           (Real.exp (M * t / 2) - 1) := by
   intro M t ht
   have hM : 0 < M := mul_pos hL (by linarith)
-  have hx_c : ContinuousOn x (Icc 0 T) := uIcc_of_le hT.le ▸ hsol.1.continuousOn'
-  have hv_c : ContinuousOn v (Icc 0 T) := uIcc_of_le hT.le ▸ hsol.2.1.continuousOn'
-  have hxl_c : ContinuousOn x_lam (Icc 0 T) := uIcc_of_le hT.le ▸ hsol_lam.1.continuousOn'
-  have hvl_c : ContinuousOn v_lam (Icc 0 T) := uIcc_of_le hT.le ▸ hsol_lam.2.1.continuousOn'
+  obtain ⟨hx_ac, hv_ac, hx0, hv0, hx_d, _⟩ := isSecondOrderSol_iff.mp hsol
+  obtain ⟨hxl_ac, hvl_ac, hxl0, hvl0, hxl_d, _⟩ := isSecondOrderSol_iff.mp hsol_lam
+  have hx_c : ContinuousOn x (Icc 0 T) := uIcc_of_le hT.le ▸ hx_ac.continuousOn'
+  have hv_c : ContinuousOn v (Icc 0 T) := uIcc_of_le hT.le ▸ hv_ac.continuousOn'
+  have hxl_c : ContinuousOn x_lam (Icc 0 T) := uIcc_of_le hT.le ▸ hxl_ac.continuousOn'
+  have hvl_c : ContinuousOn v_lam (Icc 0 T) := uIcc_of_le hT.le ▸ hvl_ac.continuousOn'
   have hf_cont : ContinuousOn (fun s ↦ f lamBar s (x s) (v s)) (Icc 0 T) :=
     (hreg.1 lamBar hlamBar).comp
       (continuousOn_id.prodMk (hx_c.prodMk hv_c))
@@ -220,13 +224,13 @@ theorem velocity_parametric_lipschitz_stability
   have hφ_cont : ContinuousOn φ (Icc 0 T) := hdw_cont.norm.pow 2
   have hw_int_bound : ∀ s ∈ Icc 0 T, ‖w s‖ ≤ ‖x₀_lam - x₀‖ + ∫ u in 0..s, ‖dw u‖ := by
     intro s hs
-    have hw_ac : AbsolutelyContinuousOnInterval w 0 T := hsol_lam.1.sub hsol.1
+    have hw_ac : AbsolutelyContinuousOnInterval w 0 T := hxl_ac.sub hx_ac
     have hdw_i : IntegrableOn dw (Icc 0 T) := hdw_cont.integrableOn_Icc
     have hftc := (ODE.absolutelyContinuousOnInterval_and_ae_hasDerivAt_iff_eq_add_intervalIntegral
       hT.le hdw_i).mp ⟨hw_ac, by
-        filter_upwards [hsol_lam.2.2.2.2.1, hsol.2.2.2.2.1] with u hu1 hu2
+        filter_upwards [hxl_d, hx_d] with u hu1 hu2
         exact hu1.sub hu2⟩ s hs
-    have hw0 : w 0 = x₀_lam - x₀ := by simp [w, hsol_lam.2.2.1, hsol.2.2.1]
+    have hw0 : w 0 = x₀_lam - x₀ := by simp [w, hxl0, hx0]
     rw [hftc, hw0]
     exact (norm_add_le _ _).trans
       (add_le_add le_rfl (intervalIntegral.norm_integral_le_integral_norm hs.1))
@@ -418,7 +422,7 @@ theorem velocity_parametric_lipschitz_stability
   rw [h1α_inv, h1α] at hperov
   have hφ0 : φ 0 ^ ((1 : ℝ) / 2) = ‖v₀_lam - v₀‖ := by
     dsimp only [φ, dw]
-    rw [hsol_lam.2.2.2.1, hsol.2.2.2.1, ← Real.sqrt_eq_rpow, Real.sqrt_sq (norm_nonneg _)]
+    rw [hvl0, hv0, ← Real.sqrt_eq_rpow, Real.sqrt_sq (norm_nonneg _)]
   have hint_a : (∫ _ in (0 : ℝ)..t, M) = M * t := by simp [mul_comm]
   have hint_b : (∫ s in (0 : ℝ)..t, B * Real.exp ((1 / 2 : ℝ) * ∫ _ in s..t, M)) =
       (2 * B / M) * (Real.exp (M * t / 2) - 1) := by
@@ -463,7 +467,7 @@ theorem velocity_parametric_lipschitz_stability
   rw [hφt_sqrt, hbase_eq, Real.rpow_two] at hsqrt
   exact hsqrt.trans_eq (Real.sqrt_sq hbase_nn)
 
-/-- **Theorem 3.1 (`\label{main-th}`, `\eqref{estip}` in `ME-Stability_of_ODE.tex`, lines 283–300):
+/-- **Theorem 3.1 (Eq. (3.1) in `ME-Stability_of_ODE.tex`, lines 283–300):
 Quantitative Lipschitz stability for second-order parametric Cauchy problems**.
 Under continuity and uniform Lipschitz conditions `(1)–(3)` on `[0, T] × B(x₀, r) × B(v₀, r)`
 with constants `L, L' > 0` and `M = L * (2 + T)`, any strong solutions `(x_λ, v_λ)` and `(x, v)`
@@ -492,18 +496,19 @@ theorem secondOrder_parametric_lipschitz_stability
   have hM : 0 < M := mul_pos hL (by linarith)
   have hvel := velocity_parametric_lipschitz_stability hT hL hL' hreg hlamBar hlam
     hsol hsol_lam hx_ball hxl_ball
+  obtain ⟨hx_ac, hv_ac, hx0, _, hx_d, _⟩ := isSecondOrderSol_iff.mp hsol
+  obtain ⟨hxl_ac, hvl_ac, hxl0, _, hxl_d, _⟩ := isSecondOrderSol_iff.mp hsol_lam
   let w : ℝ → H := fun s ↦ x_lam s - x s
   let dw : ℝ → H := fun s ↦ v_lam s - v s
   have hdw_cont : ContinuousOn dw (Icc 0 T) :=
-    (uIcc_of_le hT.le ▸ hsol_lam.2.1.continuousOn').sub
-      (uIcc_of_le hT.le ▸ hsol.2.1.continuousOn')
+    (uIcc_of_le hT.le ▸ hvl_ac.continuousOn').sub (uIcc_of_le hT.le ▸ hv_ac.continuousOn')
   have hw_int_bound : ‖w t‖ ≤ ‖x₀_lam - x₀‖ + ∫ s in 0..t, ‖dw s‖ := by
-    have hw_ac : AbsolutelyContinuousOnInterval w 0 T := hsol_lam.1.sub hsol.1
+    have hw_ac : AbsolutelyContinuousOnInterval w 0 T := hxl_ac.sub hx_ac
     have hftc := (ODE.absolutelyContinuousOnInterval_and_ae_hasDerivAt_iff_eq_add_intervalIntegral
       hT.le hdw_cont.integrableOn_Icc).mp ⟨hw_ac, by
-        filter_upwards [hsol_lam.2.2.2.2.1, hsol.2.2.2.2.1] with u hu1 hu2
+        filter_upwards [hxl_d, hx_d] with u hu1 hu2
         exact hu1.sub hu2⟩ t ht
-    have hw0 : w 0 = x₀_lam - x₀ := by simp [w, hsol_lam.2.2.1, hsol.2.2.1]
+    have hw0 : w 0 = x₀_lam - x₀ := by simp [w, hxl0, hx0]
     rw [hftc, hw0]
     exact (norm_add_le _ _).trans
       (add_le_add le_rfl (intervalIntegral.norm_integral_le_integral_norm ht.1))

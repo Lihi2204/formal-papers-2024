@@ -29,7 +29,7 @@ This module completes the doubly-exponential lower bound of Section 3.1 of Tobia
    $(x, y)$ ($|y| \ge 2$) of every type $j \in \{0, \dots, d - 1\}$.
 -/
 
-@[expose] public section
+public section
 
 open Filter Module NumberField NumberField.InfinitePlace NumberField.Units
 open Polynomial TauCeti.GlobalNumberFields TauCeti.NumberField TauCeti.NumberField.Units

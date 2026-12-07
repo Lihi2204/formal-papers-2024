@@ -39,7 +39,7 @@ $-\Delta^N_{p(\cdot)} u = g - u$ on open domains $\Omega \subseteq \mathbb{R}^n$
 
 ## Source correspondence
 
-* Section 4 viscosity stability (`\label{vvv}`, `main.tex` L1604–1606) of `arXiv:2403.03784v1`.
+* Section 4 viscosity stability (eq. (4.4), `main.tex` L1604–1606) of `arXiv:2403.03784v1`.
 
 ## Formalization notes
 
@@ -328,7 +328,7 @@ private lemma negNormalizedPLaplaceUpper_touch_of_lt_two_neg_maxEig {n : ℕ} (h
         hv_sol hx₀ contDiffOn_const htouch0
     have hψ0_hess : TauCeti.hessianOperator ψ₀ x₀ = 0 := by
       rw [← TauCeti.fderiv_gradient]
-      have hf : ∇ ψ₀ = 0 := funext fun y ↦ by simp [ψ₀, gradient]
+      have hf : ∇ ψ₀ = 0 := funext fun y ↦ gradient_fun_const y _
       rw [hf]; simp
     rw [hψ0_hess] at hhess_xs
     have hev_bnd : ∀ᶠ k in atTop,
@@ -641,10 +641,10 @@ theorem isNormalizedPLaplaceViscositySubsolution_of_tendstoLocallyUniformlyOn {n
   have hmin : IsLocalMin (fun y ↦ (-u) y - (-φ) y) x₀ :=
     hmax.mono fun y hy ↦ by dsimp at hy ⊢; linarith
   have hres := hsuper_min x₀ hx₀ (-φ) hφ.neg hmin
-  have hgrad_neg : ∇ (-φ) x₀ = -∇ φ x₀ := by simp [gradient, fderiv_neg]
+  have hgrad_neg : ∇ (-φ) x₀ = -∇ φ x₀ := TauCeti.gradient_neg
   have hhess_neg : TauCeti.hessianOperator (-φ) x₀ = -TauCeti.hessianOperator φ x₀ := by
     rw [← TauCeti.fderiv_gradient, ← TauCeti.fderiv_gradient,
-      show ∇ (-φ) = -∇ φ from funext fun t ↦ by simp [gradient, fderiv_neg], fderiv_neg]
+      show ∇ (-φ) = -∇ φ from funext fun _ ↦ TauCeti.gradient_neg, fderiv_neg]
   rw [hgrad_neg, hhess_neg] at hres
   rw [negNormalizedPLaplaceLower_eq_neg_upper hn]
   dsimp at hres ⊢

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Leia Barrowes, Fred C. Adams, Anthony M.
    Bloch, John T. Giblin,, Scott Watson, "Generalized Models for Inflationary Preheating:
-   Oscillations and Symmetries", arXiv:2401.13083 (v1), https://arxiv.org/abs/2401.13083, DOI:
+   Oscillations and Symmetries", arXiv:2401.13083 (v3), https://arxiv.org/abs/2401.13083, DOI:
    https://doi.org/10.1103/PhysRevD.110.123511. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -31,7 +31,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 # Quartic Couplings, Potential Coercivity, and Verified Source Discrepancies
 
 Formalizes Section 6 (potential bounding), Appendix C.1–C.4 (exclusion of quartic couplings), and
-verified source discrepancies in Barrowes–Adams–Bloch–Giblin–Watson (`arXiv:2401.13083v1`) under
+verified source discrepancies in Barrowes–Adams–Bloch–Giblin–Watson (`arXiv:2401.13083v3`) under
 standard Lean axioms:
 1. Full conformal two-field potential `fullQuarticPotential`, trilinear reheating specialization
    `trilinearReheatPotential`, unboundedness below at `λ_χ = 0`

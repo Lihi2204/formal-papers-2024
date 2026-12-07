@@ -30,15 +30,15 @@ Jin and Ren, *Confidence on the Focal: Conformal Prediction with Selection-Condi
      `HasWeakSelectionCoverage`.
    - False coverage proportion `fcp` and false coverage rate `fcr`.
 2. **Relations among selective coverage notions**:
-   - **Proposition 1** (`\label{prop:strong_weak}`, `strong_implies_weak_selection_coverage`):
+   - **Proposition 1** (`strong_implies_weak_selection_coverage`):
      strong selection-conditional coverage of a cell-indexed family `{Ĉ^{(ℓ)}}` across a mutually
      disjoint taxonomy family `{𝔖_ℓ}` covering `2^{[m]}` implies weak selection-conditional
      coverage for the spliced prediction set `Ĉ = Ĉ^{(ℓ)}` on `Ŝ ∈ 𝔖_ℓ` (`splicedPredictionSet`).
-   - **Proposition 2** (`\label{prop:notions}`, `fcr_le_mul_prob_nonempty_of_strong_coverage`,
+   - **Proposition 2** (`fcr_le_mul_prob_nonempty_of_strong_coverage`,
      `fcr_le_of_strong_coverage`): strong selection-conditional coverage of a cell-indexed family
      `{Ĉ^{(ℓ)}}` across a mutually disjoint fixed-cardinality taxonomy family covering `2^{[m]}`
      implies `FCR ≤ α * ℙ(Ŝ ≠ ∅) ≤ α` for the spliced prediction set `Ĉ`.
-   - **Proposition 3** (`\label{prop:weak_FCR}`, `exists_weak_selection_coverage_not_fcr_le`): for
+   - **Proposition 3** (`exists_weak_selection_coverage_not_fcr_le`): for
      every `α ∈ (0, 1)`, an explicit two-unit instance on a probability space where weak
      selection-conditional coverage holds with exact probability `1 - α` for every test unit
      `j ∈ {1, 2}`, while `FCR = 2α / (1 + α) > α`.
@@ -62,17 +62,17 @@ Jin and Ren, *Confidence on the Focal: Conformal Prediction with Selection-Condi
 
 ## Source correspondence
 
-- `\label{eq:def_sel_coverage}` (`intro.tex:81-83`): `HasWeakSelectionCoverage`.
-- `\label{eq:def_cond_cov_set}` (`setup.tex:42-45`): `HasStrongSelectionCoverage`.
-- **Proposition 1** (`\label{prop:strong_weak}`, `setup.tex:96-105`, `appendix.tex:644-664`):
+- Section 1 (`intro.tex:81-83`): `HasWeakSelectionCoverage`.
+- Section 2.1 (`setup.tex:42-45`): `HasStrongSelectionCoverage`.
+- **Proposition 1** (`setup.tex:96-105`, `appendix.tex:644-664`):
   `splicedPredictionSet`, `strong_implies_weak_selection_coverage`,
   `strong_implies_weak_selection_coverage_spliced`, `cond_coverage_ge_of_strong_selection_coverage`.
-- `\label{eq:def_fcr}` (`setup.tex:116-119`): `fcp`, `fcr`, `fcr_fin_one_eq_measureReal`.
-- **Proposition 2** (`\label{prop:notions}`, `setup.tex:135-146`, `appendix.tex:668-710`):
+- Section 2.2 (`setup.tex:116-119`): `fcp`, `fcr`, `fcr_fin_one_eq_measureReal`.
+- **Proposition 2** (`setup.tex:135-146`, `appendix.tex:668-710`):
   `fcr_le_mul_prob_nonempty_of_strong_coverage`, `fcr_le_of_strong_coverage`,
   `fcr_le_mul_prob_nonempty_of_strong_coverage_spliced`, `fcr_le_of_strong_coverage_spliced`,
   `exists_spliced_strong_coverage_witness`.
-- **Proposition 3** (`\label{prop:weak_FCR}`, `setup.tex:182-186`, `appendix.tex:714-752`):
+- **Proposition 3** (`setup.tex:182-186`, `appendix.tex:714-752`):
   `weakFcrMeasure`, `weakFcrSelection`, `weakFcrPredictionSet`,
   `weakFcr_hasWeakSelectionCoverage`, `weakFcr_fcr_eq`, `weakFcr_fcr_gt`,
   `exists_weak_selection_coverage_not_fcr_le`.
@@ -182,7 +182,7 @@ section CoverageDefinitions
 
 variable {Ω 𝒴 : Type*} [MeasurableSpace Ω] {m : ℕ}
 
-/-- **Strong selection-conditional coverage** (`\label{eq:def_cond_cov_set}`, `setup.tex:42-45`):
+/-- **Strong selection-conditional coverage** (Section 2.1, `setup.tex:42-45`):
 for test unit `j` and selection taxonomy `𝔖`, whenever the conditioning event
 `{ω | j ∈ Ŝ(ω) ∧ Ŝ(ω) ∈ 𝔖}` has nonzero measure under `μ`, the conditional probability
 `ℙ(Y_{n+j} ∈ Ĉ_{α,n+j} | j ∈ Ŝ, Ŝ ∈ 𝔖)` is at least `1 - α`. -/
@@ -209,7 +209,7 @@ theorem hasStrongSelectionCoverage_iff (μ : Measure Ω) (Shat : Ω → Finset (
         1 - α ≤ (μ[|selectionTaxonomyEvent Shat j 𝔖]).real (coverageEvent Y Chat j)) := by
   exact Iff.rfl
 
-/-- **Weak selection-conditional coverage** (`\label{eq:def_sel_coverage}`, `intro.tex:81-83`):
+/-- **Weak selection-conditional coverage** (Section 1, `intro.tex:81-83`):
 for test unit `j`, whenever `{ω | j ∈ Ŝ(ω)}` has nonzero measure under `μ`, the conditional
 probability `ℙ(Y_{n+j} ∈ Ĉ_{α,n+j} | j ∈ Ŝ)` is at least `1 - α`. -/
 @[expose] def HasWeakSelectionCoverage (μ : Measure Ω) (Shat : Ω → Finset (Fin m))
@@ -366,7 +366,25 @@ theorem splicedPredictionSet_eq_of_mem {Shat : Ω → Finset (Fin m)}
 
 variable [MeasurableSpace Ω]
 
-theorem measurableSet_coverageEvent_splicedPredictionSet [Finite ℒ]
+private noncomputable def activeTaxonomyFinset
+    (𝔖 : ℒ → Set (Finset (Fin m))) (hUnion : (⋃ ℓ : ℒ, 𝔖 ℓ) = Set.univ) : Finset ℒ :=
+  @Finset.image (Finset (Fin m)) ℒ (Classical.decEq ℒ)
+    (fun S : Finset (Fin m) ↦
+      (Set.mem_iUnion.mp (by rw [hUnion]; trivial : S ∈ ⋃ ℓ : ℒ, 𝔖 ℓ)).choose)
+    Finset.univ
+
+private lemma mem_activeTaxonomyFinset_of_mem
+    {𝔖 : ℒ → Set (Finset (Fin m))} (hDisj : Pairwise (fun ℓ₁ ℓ₂ ↦ Disjoint (𝔖 ℓ₁) (𝔖 ℓ₂)))
+    (hUnion : (⋃ ℓ : ℒ, 𝔖 ℓ) = Set.univ) {ℓ : ℒ} {S : Finset (Fin m)} (hS : S ∈ 𝔖 ℓ) :
+    ℓ ∈ activeTaxonomyFinset 𝔖 hUnion := by
+  classical
+  refine Finset.mem_image.mpr ⟨S, Finset.mem_univ S, ?_⟩
+  let hmem : ∃ ℓ : ℒ, S ∈ 𝔖 ℓ := Set.mem_iUnion.mp (by rw [hUnion]; trivial)
+  have hchoose : S ∈ 𝔖 hmem.choose := hmem.choose_spec
+  by_contra hne
+  exact Set.disjoint_left.mp (hDisj hne) hchoose hS
+
+theorem measurableSet_coverageEvent_splicedPredictionSet
     {Shat : Ω → Finset (Fin m)} (hS : Measurable Shat) {Y : Fin m → Ω → 𝒴}
     {𝔖 : ℒ → Set (Finset (Fin m))}
     (hDisj : Pairwise (fun ℓ₁ ℓ₂ ↦ Disjoint (𝔖 ℓ₁) (𝔖 ℓ₂)))
@@ -375,34 +393,33 @@ theorem measurableSet_coverageEvent_splicedPredictionSet [Finite ℒ]
     (hMeasCovFam : ∀ ℓ : ℒ, MeasurableSet (coverageEvent Y (ChatFam ℓ) j)) :
     MeasurableSet (coverageEvent Y (splicedPredictionSet Shat 𝔖 ChatFam) j) := by
   classical
-  cases nonempty_fintype ℒ
+  let Lfin : Finset ℒ := activeTaxonomyFinset 𝔖 hUnion
   have heq : coverageEvent Y (splicedPredictionSet Shat 𝔖 ChatFam) j =
-      ⋃ ℓ ∈ (Finset.univ : Finset ℒ),
-        ({ω | Shat ω ∈ 𝔖 ℓ} ∩ coverageEvent Y (ChatFam ℓ) j) := by
+      ⋃ ℓ ∈ Lfin, ({ω | Shat ω ∈ 𝔖 ℓ} ∩ coverageEvent Y (ChatFam ℓ) j) := by
     ext ω
-    simp only [mem_coverageEvent_iff, Finset.mem_univ, Set.iUnion_true, Set.mem_iUnion,
-      Set.mem_inter_iff, Set.mem_ofPred_eq]
+    simp only [mem_coverageEvent_iff, Set.mem_iUnion, Set.mem_inter_iff, Set.mem_ofPred_eq,
+      exists_prop]
     constructor
     · intro hω
       have hmem : Shat ω ∈ (⋃ ℓ : ℒ, 𝔖 ℓ) := by rw [hUnion]; trivial
       obtain ⟨ℓ, hℓ⟩ := Set.mem_iUnion.mp hmem
-      refine ⟨ℓ, hℓ, ?_⟩
+      refine ⟨ℓ, mem_activeTaxonomyFinset_of_mem hDisj hUnion hℓ, hℓ, ?_⟩
       rwa [← splicedPredictionSet_eq_of_mem hDisj ChatFam hℓ]
-    · rintro ⟨ℓ, hℓ, hcov⟩
+    · rintro ⟨ℓ, _, hℓ, hcov⟩
       rwa [splicedPredictionSet_eq_of_mem hDisj ChatFam hℓ]
   rw [heq]
-  refine Finset.measurableSet_biUnion Finset.univ fun ℓ _ ↦ ?_
+  refine Finset.measurableSet_biUnion Lfin fun ℓ _ ↦ ?_
   have hMeasTax : MeasurableSet {ω | Shat ω ∈ 𝔖 ℓ} := by
     change MeasurableSet (Shat ⁻¹' 𝔖 ℓ)
     exact hS (Set.toFinite _).measurableSet
   exact hMeasTax.inter (hMeasCovFam ℓ)
 
-/-- **Proposition 1** (`\label{prop:strong_weak}`, `setup.tex:96-105`, proof in
+/-- **Proposition 1** (`setup.tex:96-105`, proof in
 `appendix.tex:644-664`): if a family of prediction sets `{Ĉ^{(ℓ)}}` satisfies strong
 selection-conditional coverage across a mutually disjoint family of selection taxonomies
 `{𝔖_ℓ}_{ℓ ∈ ℒ}` covering `2^{[m]}`, and `Ĉ_{α,n+j} = Ĉ^{(ℓ)}_{α,n+j}` whenever `j ∈ Ŝ` and
 `Ŝ ∈ 𝔖_ℓ`, then `Ĉ` satisfies weak selection-conditional coverage. -/
-theorem strong_implies_weak_selection_coverage [Finite ℒ] {μ : Measure Ω} [IsFiniteMeasure μ]
+theorem strong_implies_weak_selection_coverage {μ : Measure Ω} [IsFiniteMeasure μ]
     {Shat : Ω → Finset (Fin m)} (hS : Measurable Shat) {Y : Fin m → Ω → 𝒴}
     (ChatFam : ℒ → Fin m → Ω → Set 𝒴) {Chat : Fin m → Ω → Set 𝒴} {α : ℝ} {j : Fin m}
     (𝔖 : ℒ → Set (Finset (Fin m))) (hDisj : Pairwise (fun ℓ₁ ℓ₂ ↦ Disjoint (𝔖 ℓ₁) (𝔖 ℓ₂)))
@@ -410,7 +427,8 @@ theorem strong_implies_weak_selection_coverage [Finite ℒ] {μ : Measure Ω} [I
     (hSplice : ∀ (ℓ : ℒ) (ω : Ω), Shat ω ∈ 𝔖 ℓ → j ∈ Shat ω → Chat j ω = ChatFam ℓ j ω)
     (hStrong : ∀ ℓ : ℒ, HasStrongSelectionCoverage μ Shat Y (ChatFam ℓ) α j (𝔖 ℓ)) :
     HasWeakSelectionCoverage μ Shat Y Chat α j := by
-  cases nonempty_fintype ℒ
+  classical
+  let Lfin : Finset ℒ := activeTaxonomyFinset 𝔖 hUnion
   intro hSel0
   have hpos : 0 < μ.real (selectionEvent Shat j) :=
     ENNReal.toReal_pos hSel0 (measure_ne_top μ _)
@@ -422,23 +440,21 @@ theorem strong_implies_weak_selection_coverage [Finite ℒ] {μ : Measure Ω} [I
     rw [Set.disjoint_iff]
     intro ω ⟨h₁, h₂⟩
     exact Set.disjoint_left.mp (hDisj hne) h₁.2 h₂.2
-  have hUnionEv : (⋃ ℓ : ℒ, selectionTaxonomyEvent Shat j (𝔖 ℓ)) = selectionEvent Shat j := by
+  have hUnionEv :
+      (⋃ ℓ ∈ Lfin, selectionTaxonomyEvent Shat j (𝔖 ℓ)) = selectionEvent Shat j := by
     ext ω
-    simp only [Set.mem_iUnion, mem_selectionTaxonomyEvent_iff, mem_selectionEvent_iff]
+    simp only [Set.mem_iUnion, mem_selectionTaxonomyEvent_iff, mem_selectionEvent_iff, exists_prop]
     constructor
-    · rintro ⟨_, hj, _⟩
+    · rintro ⟨_, _, hj, _⟩
       exact hj
     · intro hj
       have hmem : Shat ω ∈ (⋃ ℓ : ℒ, 𝔖 ℓ) := by rw [hUnion]; trivial
       obtain ⟨ℓ, hℓ⟩ := Set.mem_iUnion.mp hmem
-      exact ⟨ℓ, hj, hℓ⟩
+      exact ⟨ℓ, mem_activeTaxonomyFinset_of_mem hDisj hUnion hℓ, hj, hℓ⟩
   have hSumEv :
-      ∑ ℓ : ℒ, μ.real (selectionTaxonomyEvent Shat j (𝔖 ℓ)) =
+      ∑ ℓ ∈ Lfin, μ.real (selectionTaxonomyEvent Shat j (𝔖 ℓ)) =
         μ.real (selectionEvent Shat j) := by
-    have hU : (⋃ ℓ ∈ (Finset.univ : Finset ℒ), selectionTaxonomyEvent Shat j (𝔖 ℓ)) =
-        selectionEvent Shat j := by
-      simpa using hUnionEv
-    rw [← hU]
+    rw [← hUnionEv]
     exact (measureReal_biUnion_finset
       (fun ℓ₁ _ ℓ₂ _ hne ↦ hDisjEv hne)
       (fun ℓ _ ↦ measurableSet_selectionTaxonomyEvent hS j (𝔖 ℓ))).symm
@@ -450,7 +466,7 @@ theorem strong_implies_weak_selection_coverage [Finite ℒ] {μ : Measure Ω} [I
     simp only [Set.mem_inter_iff, mem_selectionTaxonomyEvent_iff, mem_coverageEvent_iff]
     exact and_congr_right fun ⟨hj, hℓ⟩ ↦ by rw [hSplice ℓ ω hℓ hj]
   have hSumCov :
-      ∑ ℓ : ℒ, μ.real (selectionTaxonomyEvent Shat j (𝔖 ℓ) ∩ coverageEvent Y (ChatFam ℓ) j) =
+      ∑ ℓ ∈ Lfin, μ.real (selectionTaxonomyEvent Shat j (𝔖 ℓ) ∩ coverageEvent Y (ChatFam ℓ) j) =
         μ.real (selectionEvent Shat j ∩ coverageEvent Y Chat j) := by
     let ν : Measure Ω := μ.restrict (selectionEvent Shat j ∩ coverageEvent Y Chat j)
     have hpiece : ∀ ℓ : ℒ,
@@ -464,31 +480,27 @@ theorem strong_implies_weak_selection_coverage [Finite ℒ] {μ : Measure Ω} [I
         mem_coverageEvent_iff]
       tauto
     simp_rw [hpiece]
-    have hν : ∑ ℓ : ℒ, ν.real (selectionTaxonomyEvent Shat j (𝔖 ℓ)) =
-        ν.real (⋃ ℓ ∈ (Finset.univ : Finset ℒ), selectionTaxonomyEvent Shat j (𝔖 ℓ)) :=
+    have hν : ∑ ℓ ∈ Lfin, ν.real (selectionTaxonomyEvent Shat j (𝔖 ℓ)) =
+        ν.real (⋃ ℓ ∈ Lfin, selectionTaxonomyEvent Shat j (𝔖 ℓ)) :=
       (measureReal_biUnion_finset
         (fun ℓ₁ _ ℓ₂ _ hne ↦ hDisjEv hne)
         (fun ℓ _ ↦ measurableSet_selectionTaxonomyEvent hS j (𝔖 ℓ))).symm
-    rw [hν]
-    have hU : (⋃ ℓ ∈ (Finset.univ : Finset ℒ), selectionTaxonomyEvent Shat j (𝔖 ℓ)) =
-        selectionEvent Shat j := by
-      simpa using hUnionEv
-    rw [hU, measureReal_restrict_apply (measurableSet_selectionEvent hS j)]
+    rw [hν, hUnionEv, measureReal_restrict_apply (measurableSet_selectionEvent hS j)]
     congr 1
     ext ω
     simp only [Set.mem_inter_iff]
     tauto
   calc (1 - α) * μ.real (selectionEvent Shat j)
-      = ∑ ℓ : ℒ, (1 - α) * μ.real (selectionTaxonomyEvent Shat j (𝔖 ℓ)) := by
+      = ∑ ℓ ∈ Lfin, (1 - α) * μ.real (selectionTaxonomyEvent Shat j (𝔖 ℓ)) := by
         rw [← hSumEv, Finset.mul_sum]
-    _ ≤ ∑ ℓ : ℒ, μ.real (selectionTaxonomyEvent Shat j (𝔖 ℓ) ∩
+    _ ≤ ∑ ℓ ∈ Lfin, μ.real (selectionTaxonomyEvent Shat j (𝔖 ℓ) ∩
           coverageEvent Y (ChatFam ℓ) j) := by
         refine Finset.sum_le_sum fun ℓ _ ↦ ?_
         exact measureReal_inter_ge_of_hasStrongSelectionCoverage hS (hStrong ℓ)
     _ = μ.real (selectionEvent Shat j ∩ coverageEvent Y Chat j) := hSumCov
 
 /-- Canonical spliced-set form of Proposition 1. -/
-theorem strong_implies_weak_selection_coverage_spliced [Finite ℒ] {μ : Measure Ω}
+theorem strong_implies_weak_selection_coverage_spliced {μ : Measure Ω}
     [IsFiniteMeasure μ] {Shat : Ω → Finset (Fin m)} (hS : Measurable Shat)
     {Y : Fin m → Ω → 𝒴} (ChatFam : ℒ → Fin m → Ω → Set 𝒴) {α : ℝ} {j : Fin m}
     (𝔖 : ℒ → Set (Finset (Fin m))) (hDisj : Pairwise (fun ℓ₁ ℓ₂ ↦ Disjoint (𝔖 ℓ₁) (𝔖 ℓ₂)))
@@ -499,7 +511,7 @@ theorem strong_implies_weak_selection_coverage_spliced [Finite ℒ] {μ : Measur
     (fun _ _ hℓ _ ↦ splicedPredictionSet_eq_of_mem hDisj ChatFam hℓ) hStrong
 
 /-- Constant prediction-set specialization of Proposition 1. -/
-theorem strong_implies_weak_selection_coverage_const [Finite ℒ] {μ : Measure Ω}
+theorem strong_implies_weak_selection_coverage_const {μ : Measure Ω}
     [IsFiniteMeasure μ] {Shat : Ω → Finset (Fin m)} (hS : Measurable Shat)
     {Y : Fin m → Ω → 𝒴} {Chat : Fin m → Ω → Set 𝒴} {α : ℝ} {j : Fin m}
     (𝔖 : ℒ → Set (Finset (Fin m))) (hDisj : Pairwise (fun ℓ₁ ℓ₂ ↦ Disjoint (𝔖 ℓ₁) (𝔖 ℓ₂)))
@@ -510,7 +522,7 @@ theorem strong_implies_weak_selection_coverage_const [Finite ℒ] {μ : Measure 
     (fun _ _ _ _ ↦ rfl) hStrong
 
 /-- Direct conditional probability form of Proposition 1. -/
-theorem cond_coverage_ge_of_strong_selection_coverage [Finite ℒ] {μ : Measure Ω}
+theorem cond_coverage_ge_of_strong_selection_coverage {μ : Measure Ω}
     [IsFiniteMeasure μ] {Shat : Ω → Finset (Fin m)} (hS : Measurable Shat)
     {Y : Fin m → Ω → 𝒴} (ChatFam : ℒ → Fin m → Ω → Set 𝒴) {Chat : Fin m → Ω → Set 𝒴}
     {α : ℝ} {j : Fin m} (𝔖 : ℒ → Set (Finset (Fin m)))
@@ -531,7 +543,7 @@ section FalseCoverageRate
 variable {Ω 𝒴 ℒ : Type*} {m : ℕ}
 
 /-- The **false coverage proportion** (`FCP`) of prediction sets `Ĉ` on selected units `Ŝ`:
-`(∑_{j ∈ [m]} 1{j ∈ Ŝ, Y_{n+j} ∉ Ĉ_{α,n+j}}) / (|Ŝ| ∨ 1)` (`\label{eq:def_fcr}`,
+`(∑_{j ∈ [m]} 1{j ∈ Ŝ, Y_{n+j} ∉ Ĉ_{α,n+j}}) / (|Ŝ| ∨ 1)` (Section 2.2,
 `setup.tex:116-119`). -/
 @[expose] noncomputable def fcp (Shat : Ω → Finset (Fin m)) (Y : Fin m → Ω → 𝒴)
     (Chat : Fin m → Ω → Set 𝒴) (ω : Ω) : ℝ :=
@@ -657,13 +669,13 @@ private theorem integral_finset_sum_real {ι : Type*} {μ : Measure Ω}
       (integrable_finset_sum_real s f fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)),
       ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)]
 
-/-- **Proposition 2** (`\label{prop:notions}`, `setup.tex:135-146`, proof in
+/-- **Proposition 2** (`setup.tex:135-146`, proof in
 `appendix.tex:668-710`): if a family of prediction sets `{Ĉ^{(ℓ)}}` satisfies strong
 selection-conditional coverage at level `α` for every test unit `j ∈ [m]` across a mutually
 disjoint family of taxonomies `{𝔖_ℓ}_{ℓ ∈ ℒ}` covering `2^{[m]}` such that each `𝔖_ℓ` consists
 of subsets of fixed cardinality `r(ℓ)`, and `Ĉ_{α,n+j} = Ĉ^{(ℓ)}_{α,n+j}` whenever `j ∈ Ŝ` and
 `Ŝ ∈ 𝔖_ℓ`, then `FCR ≤ α * ℙ(Ŝ ≠ ∅)`. -/
-theorem fcr_le_mul_prob_nonempty_of_strong_coverage [Finite ℒ] {μ : Measure Ω}
+theorem fcr_le_mul_prob_nonempty_of_strong_coverage {μ : Measure Ω}
     [IsFiniteMeasure μ] {Shat : Ω → Finset (Fin m)} (hS : Measurable Shat)
     {Y : Fin m → Ω → 𝒴} (ChatFam : ℒ → Fin m → Ω → Set 𝒴) {Chat : Fin m → Ω → Set 𝒴}
     (hMeasCovFam : ∀ (j : Fin m) (ℓ : ℒ), MeasurableSet (coverageEvent Y (ChatFam ℓ) j))
@@ -677,7 +689,7 @@ theorem fcr_le_mul_prob_nonempty_of_strong_coverage [Finite ℒ] {μ : Measure �
       HasStrongSelectionCoverage μ Shat Y (ChatFam ℓ) α j (𝔖 ℓ)) :
     fcr μ Shat Y Chat ≤ α * μ.real {ω | (Shat ω).Nonempty} := by
   classical
-  cases nonempty_fintype ℒ
+  let Lfin : Finset ℒ := activeTaxonomyFinset 𝔖 hUnion
   have hTaxPart : ∀ S : Finset (Fin m), ∃! ℓ : ℒ, S ∈ 𝔖 ℓ := by
     intro S
     have hmem : S ∈ (⋃ ℓ : ℒ, 𝔖 ℓ) := by rw [hUnion]; trivial
@@ -687,7 +699,7 @@ theorem fcr_le_mul_prob_nonempty_of_strong_coverage [Finite ℒ] {μ : Measure �
     exact Set.disjoint_left.mp (hDisj (Ne.symm hne)) hℓ hℓ'
   have hPointwise : ∀ ω : Ω,
       fcp Shat Y Chat ω =
-        ∑ ℓ : ℒ, ∑ j : Fin m,
+        ∑ ℓ ∈ Lfin, ∑ j : Fin m,
           (1 / (max (r ℓ : ℝ) 1)) *
             (selectionTaxonomyEvent Shat j (𝔖 ℓ) ∩
               miscoverageEvent Y (ChatFam ℓ) j).indicator (fun _ ↦ (1 : ℝ)) ω := by
@@ -726,7 +738,7 @@ theorem fcr_le_mul_prob_nonempty_of_strong_coverage [Finite ℒ] {μ : Measure �
         fun hmem ↦ hnotℓ hmem.1.2
       rw [Set.indicator_of_notMem hnot, mul_zero]
     · intro habs
-      exact False.elim (habs (Finset.mem_univ ℓ₀))
+      exact False.elim (habs (mem_activeTaxonomyFinset_of_mem hDisj hUnion hℓ₀))
   have hMeasTerm : ∀ (ℓ : ℒ) (j : Fin m),
       MeasurableSet (selectionTaxonomyEvent Shat j (𝔖 ℓ) ∩
         miscoverageEvent Y (ChatFam ℓ) j) :=
@@ -744,14 +756,14 @@ theorem fcr_le_mul_prob_nonempty_of_strong_coverage [Finite ℒ] {μ : Measure �
     fun ℓ j ↦ (hIntInd ℓ j).const_mul _
   rw [fcr_def]
   simp_rw [hPointwise]
-  rw [integral_finset_sum_real Finset.univ _
+  rw [integral_finset_sum_real Lfin _
     (fun ℓ _ ↦ integrable_finset_sum_real Finset.univ _ fun j _ ↦ hIntTerm ℓ j)]
   have hSumInt :
-      (∑ ℓ : ℒ, ∫ ω, ∑ j : Fin m,
+      (∑ ℓ ∈ Lfin, ∫ ω, ∑ j : Fin m,
         (1 / (max (r ℓ : ℝ) 1)) *
           (selectionTaxonomyEvent Shat j (𝔖 ℓ) ∩ miscoverageEvent Y (ChatFam ℓ) j).indicator
             (fun _ ↦ (1 : ℝ)) ω ∂μ) =
-      ∑ ℓ : ℒ, ∑ j : Fin m,
+      ∑ ℓ ∈ Lfin, ∑ j : Fin m,
         (1 / (max (r ℓ : ℝ) 1)) *
           μ.real (selectionTaxonomyEvent Shat j (𝔖 ℓ) ∩
             miscoverageEvent Y (ChatFam ℓ) j) := by
@@ -761,11 +773,11 @@ theorem fcr_le_mul_prob_nonempty_of_strong_coverage [Finite ℒ] {μ : Measure �
     rw [integral_const_mul, integral_indicator_const 1 (hMeasTerm ℓ j), smul_eq_mul, mul_one]
   rw [hSumInt]
   have hStep2 :
-      (∑ ℓ : ℒ, ∑ j : Fin m,
+      (∑ ℓ ∈ Lfin, ∑ j : Fin m,
         (1 / (max (r ℓ : ℝ) 1)) *
           μ.real (selectionTaxonomyEvent Shat j (𝔖 ℓ) ∩
             miscoverageEvent Y (ChatFam ℓ) j)) ≤
-      ∑ ℓ : ℒ, ∑ j : Fin m,
+      ∑ ℓ ∈ Lfin, ∑ j : Fin m,
         (α / (max (r ℓ : ℝ) 1)) * μ.real (selectionTaxonomyEvent Shat j (𝔖 ℓ)) := by
     refine Finset.sum_le_sum fun ℓ _ ↦ Finset.sum_le_sum fun j _ ↦ ?_
     have hmis := measureReal_miscoverage_inter_le_of_hasStrongSelectionCoverage hS
@@ -861,17 +873,17 @@ theorem fcr_le_mul_prob_nonempty_of_strong_coverage [Finite ℒ] {μ : Measure �
     intro ω ⟨h₁, h₂⟩
     exact Set.disjoint_left.mp (hDisj hne) h₁.2 h₂.2
   have hUnionNonempty :
-      (⋃ ℓ ∈ (Finset.univ : Finset ℒ), ({ω | (Shat ω).Nonempty ∧ Shat ω ∈ 𝔖 ℓ} : Set Ω)) =
+      (⋃ ℓ ∈ Lfin, ({ω | (Shat ω).Nonempty ∧ Shat ω ∈ 𝔖 ℓ} : Set Ω)) =
         {ω | (Shat ω).Nonempty} := by
     ext ω
-    simp only [Finset.mem_univ, Set.iUnion_true, Set.mem_iUnion, Set.mem_ofPred_eq]
+    simp only [Set.mem_iUnion, Set.mem_ofPred_eq, exists_prop]
     constructor
-    · rintro ⟨_, hne, _⟩
+    · rintro ⟨_, _, hne, _⟩
       exact hne
     · intro hne
       have hmem : Shat ω ∈ (⋃ ℓ : ℒ, 𝔖 ℓ) := by rw [hUnion]; trivial
       obtain ⟨ℓ, hℓ⟩ := Set.mem_iUnion.mp hmem
-      exact ⟨ℓ, hne, hℓ⟩
+      exact ⟨ℓ, mem_activeTaxonomyFinset_of_mem hDisj hUnion hℓ, hne, hℓ⟩
   rw [← hUnionNonempty]
   exact (measureReal_biUnion_finset
     (fun ℓ₁ _ ℓ₂ _ hne ↦ hDisjNonempty hne)
@@ -880,7 +892,7 @@ theorem fcr_le_mul_prob_nonempty_of_strong_coverage [Finite ℒ] {μ : Measure �
       exact hS (Set.toFinite _).measurableSet)).symm
 
 /-- Canonical spliced-set form of Proposition 2. -/
-theorem fcr_le_mul_prob_nonempty_of_strong_coverage_spliced [Finite ℒ] {μ : Measure Ω}
+theorem fcr_le_mul_prob_nonempty_of_strong_coverage_spliced {μ : Measure Ω}
     [IsFiniteMeasure μ] {Shat : Ω → Finset (Fin m)} (hS : Measurable Shat)
     {Y : Fin m → Ω → 𝒴} (ChatFam : ℒ → Fin m → Ω → Set 𝒴)
     (hMeasCovFam : ∀ (j : Fin m) (ℓ : ℒ), MeasurableSet (coverageEvent Y (ChatFam ℓ) j))
@@ -896,7 +908,7 @@ theorem fcr_le_mul_prob_nonempty_of_strong_coverage_spliced [Finite ℒ] {μ : M
     (fun _ _ _ hℓ _ ↦ splicedPredictionSet_eq_of_mem hDisj ChatFam hℓ) hStrong
 
 /-- Constant prediction-set specialization of Proposition 2. -/
-theorem fcr_le_mul_prob_nonempty_of_strong_coverage_const [Finite ℒ] {μ : Measure Ω}
+theorem fcr_le_mul_prob_nonempty_of_strong_coverage_const {μ : Measure Ω}
     [IsFiniteMeasure μ] {Shat : Ω → Finset (Fin m)} (hS : Measurable Shat)
     {Y : Fin m → Ω → 𝒴} {Chat : Fin m → Ω → Set 𝒴}
     (hMeasCov : ∀ j : Fin m, MeasurableSet (coverageEvent Y Chat j))
@@ -912,7 +924,7 @@ theorem fcr_le_mul_prob_nonempty_of_strong_coverage_const [Finite ℒ] {μ : Mea
 /-- Corollary of Proposition 2: on a probability space, strong
 selection-conditional coverage across a fixed-cardinality taxonomy partition controls the false
 coverage rate at level `α` (`FCR ≤ α`). -/
-theorem fcr_le_of_strong_coverage [Finite ℒ] {μ : Measure Ω} [IsProbabilityMeasure μ]
+theorem fcr_le_of_strong_coverage {μ : Measure Ω} [IsProbabilityMeasure μ]
     {Shat : Ω → Finset (Fin m)} (hS : Measurable Shat) {Y : Fin m → Ω → 𝒴}
     (ChatFam : ℒ → Fin m → Ω → Set 𝒴) {Chat : Fin m → Ω → Set 𝒴}
     (hMeasCovFam : ∀ (j : Fin m) (ℓ : ℒ), MeasurableSet (coverageEvent Y (ChatFam ℓ) j))
@@ -929,7 +941,7 @@ theorem fcr_le_of_strong_coverage [Finite ℒ] {μ : Measure Ω} [IsProbabilityM
     hSplice hStrong).trans (mul_le_of_le_one_right hα₀ measureReal_le_one)
 
 /-- Canonical spliced-set corollary of Proposition 2 (`FCR ≤ α`). -/
-theorem fcr_le_of_strong_coverage_spliced [Finite ℒ] {μ : Measure Ω} [IsProbabilityMeasure μ]
+theorem fcr_le_of_strong_coverage_spliced {μ : Measure Ω} [IsProbabilityMeasure μ]
     {Shat : Ω → Finset (Fin m)} (hS : Measurable Shat) {Y : Fin m → Ω → 𝒴}
     (ChatFam : ℒ → Fin m → Ω → Set 𝒴)
     (hMeasCovFam : ∀ (j : Fin m) (ℓ : ℒ), MeasurableSet (coverageEvent Y (ChatFam ℓ) j))
@@ -944,7 +956,7 @@ theorem fcr_le_of_strong_coverage_spliced [Finite ℒ] {μ : Measure Ω} [IsProb
     hStrong).trans (mul_le_of_le_one_right hα₀ measureReal_le_one)
 
 /-- Constant prediction-set specialization of Proposition 2 (`FCR ≤ α`). -/
-theorem fcr_le_of_strong_coverage_const [Finite ℒ] {μ : Measure Ω} [IsProbabilityMeasure μ]
+theorem fcr_le_of_strong_coverage_const {μ : Measure Ω} [IsProbabilityMeasure μ]
     {Shat : Ω → Finset (Fin m)} (hS : Measurable Shat) {Y : Fin m → Ω → 𝒴}
     {Chat : Fin m → Ω → Set 𝒴} (hMeasCov : ∀ j : Fin m, MeasurableSet (coverageEvent Y Chat j))
     {α : ℝ} (hα₀ : 0 ≤ α) (𝔖 : ℒ → Set (Finset (Fin m)))
@@ -1130,7 +1142,7 @@ end FalseCoverageRate
 section WeakNotImpliesFCR
 
 /-- The 3-point probability measure on `Fin 3` used in the proof of Proposition 3
-(`\label{prop:weak_FCR}`, `appendix.tex:717-727`): outcome `0` (selecting `{1, 2}`) has probability
+(`setup.tex:182-186`, `appendix.tex:717-727`): outcome `0` (selecting `{1, 2}`) has probability
 `(1 - α) / (1 + α) = 1 - 2α / (1 + α)`, outcome `1` (selecting `{1}`) has probability
 `α / (1 + α)`, and outcome `2` (selecting `{2}`) has probability `α / (1 + α)`. -/
 noncomputable def weakFcrMeasure (α : ℝ) : Measure (Fin 3) :=
@@ -1261,7 +1273,7 @@ theorem weakFcr_fcr_gt {α : ℝ} (hα₀ : 0 < α) (hα₁ : α < 1) :
   rw [weakFcr_fcr_eq hα₀ hα₁, lt_div_iff₀ (by linarith)]
   nlinarith
 
-/-- **Proposition 3** (`\label{prop:weak_FCR}`, `setup.tex:182-186`, proof in
+/-- **Proposition 3** (`setup.tex:182-186`, proof in
 `appendix.tex:714-752`): for every target miscoverage level `α ∈ (0, 1)`, there exists an instance
 with `m = 2` test units on a probability space such that every test unit `j ∈ Fin 2` is selected
 with positive probability and satisfies weak selection-conditional coverage at level `α`, while the

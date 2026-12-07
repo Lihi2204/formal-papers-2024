@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pakanun Dokyeesun, Sandi Klavžar, Dorota
    Kuziak, Jing Tian, "General position problems in strong and lexicographic products of
-   graphs", arXiv:2408.15951, https://arxiv.org/abs/2408.15951, DOI:
+   graphs", arXiv:2408.15951v1, https://arxiv.org/abs/2408.15951v1, DOI:
    https://doi.org/10.1007/s40314-025-03547-7. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -11,21 +11,27 @@ module
    original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2408_15951.Defs
+public import PaperLib.Combinatorics.GeneralPosition.StrongResolving
+public import PaperLib.Combinatorics.SimpleGraph.BlockGraph.Basic
+public import PaperLib.Combinatorics.SimpleGraph.LexProduct
+
+import Papers.arxiv_2408_15951.Defs
 import Papers.arxiv_2408_15951.OuterGeneralPosition
 
 /-!
-# Dual General Position Numbers of Lexicographic Products
+# Dual General Position Numbers of Lexicographic Products (`arXiv:2408.15951v1`, Section 5.2)
 
-This module formalizes the dual general position results for lexicographic graph products:
+This module formalizes the dual general position results for lexicographic graph products
+(Theorem 5.9):
 
 - **Proper convex subsets are cliques** (Anand–Changat–Klavžar–Peterin 2012): when `G` is
   connected on a nontrivial vertex type and `H ≠ ⊤`, every proper geodesically convex subset of
   `G.lexProd H` is a clique (`isClique_of_isConvexSet_ne_univ_lexProd`).
-- **Vanishing dual general position number**: when `G` is connected and neither `G` nor `H` has a
-  simplicial vertex, `(G.lexProd H).dualGeneralPositionNumber = 0`
+- **Vanishing dual general position number** (Theorem 5.9(i)): when `G` is connected and neither
+  `G` nor `H` has a simplicial vertex, `(G.lexProd H).dualGeneralPositionNumber = 0`
   (`dualGeneralPositionNumber_lexProd_eq_zero`).
-- **Complete right factor**: when `G` is finite and connected and `W` is finite and nonempty,
+- **Complete right factor** (Theorem 5.9(ii)): when `G` is finite and connected and `W` is finite
+  and nonempty,
   `(G.lexProd (⊤ : SimpleGraph W)).dualGeneralPositionNumber =
     G.dualGeneralPositionNumber * Nat.card W`
   (`dualGeneralPositionNumber_lexProd_top`).

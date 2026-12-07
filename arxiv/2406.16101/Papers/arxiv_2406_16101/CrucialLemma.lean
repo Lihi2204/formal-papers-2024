@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zejun Huang and Zhenhua Lyu, "Extremal
    digraphs containing at most $t$ paths of length 2 with the same endpoints", arXiv:2406.16101
-   (v1), https://arxiv.org/abs/2406.16101v1. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2406.16101v2. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4 (licensed under
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the structural bootstrap analysis of Zejun Huang and Zhenhua Lyu,
 *Extremal digraphs containing at most $t$ paths of length 2 with the same endpoints*
-(`arXiv:2406.16101v1`), for finite loopless `multiTwoPath (t + 1)`-free digraphs `D` of order `n`
+(`arXiv:2406.16101v2`), for finite loopless `multiTwoPath (t + 1)`-free digraphs `D` of order `n`
 satisfying `2 ≤ t`, `mainThreshold n t`, `phiBound n t ≤ D.arcCount`, and
 `D.maxInDegree ≤ D.maxOutDegree`:
 
@@ -57,7 +57,7 @@ directly with the lower-bound constructions to deduce the main extremal theorem.
 
 ## Source correspondence
 
-- `pk20240623.tex` (`arXiv:2406.16101v1`):
+- `pk20240623.tex` (`arXiv:2406.16101v2`):
   - Section 2, Lemma 6 (`\label{le12}`, lines 276–575), including intermediate Eqs.
     `\label{equ:3.3}`, `\label{eq8}`, `\label{eq2}`, `\label{equ3}`, `\label{eq7}`, `\label{eq6}`,
     `\label{eq11}`, `\label{eq9}`, `\label{eq14}`, `\label{equ11}`, `\label{equ7}`, `\label{equ4}`,

@@ -11,18 +11,19 @@ module
 -/
 
 public import Papers.arxiv_2412_10201.NonstandardMetric
+public import PaperLib.Dynamics.Topological.Expansivity
 
 /-!
 # Expansivity Supremum and Nonstandard Transfer
 
 This module formalizes the expansivity supremum `γ(f)` (`expansivitySup`) from Section 1
-eq. `\eqref{ecuGamma}` and its nonstandard extension `γ(^*f^N)` (`starExpansivitySup`) from
+Eq. (1) and its nonstandard extension `γ(^*f^N)` (`starExpansivitySup`) from
 Section 6 of Alfonso Artigue, Luis Ferrari, and Jorge Groisman, *Nonstandard analysis of asymptotic
-points of expansive systems* (`arXiv:2412.10201`, CC0 1.0).
+points of expansive systems* (`arXiv:2412.10201v1`, CC0 1.0).
 
 ## Main declarations
 
-- `Papers.«arxiv-2412.10201».expansivitySup`, `expansivitySup_def`, `expansivitySup_nonneg`,
+- `Papers.arxiv_2412_10201.expansivitySup`, `expansivitySup_def`, `expansivitySup_nonneg`,
   `expansivitySup_le_of_exists_forall_dist_le`, `bddAbove_isTwoSidedExpansiveWith`,
   `expansivitySup_pos`, `le_expansivitySup_of_isTwoSidedExpansiveWith`,
   `isTwoSidedExpansiveWith_of_pos_of_lt_expansivitySup`, `expansivitySup_pow_le`,
@@ -30,7 +31,7 @@ points of expansive systems* (`arXiv:2412.10201`, CC0 1.0).
   the supremum `γ(f)` of two-sided expansivity constants, positivity, upper boundedness on
   nontrivial compact spaces, power monotonicity `γ(f^n) ≤ γ(f)`, and separation witnesses below
   `γ(f)`.
-- `Papers.«arxiv-2412.10201».starExpansivitySup`, `starExpansivitySup_def`,
+- `Papers.arxiv_2412_10201.starExpansivitySup`, `starExpansivitySup_def`,
   `starExpansivitySup_coe`, `starExpansivitySup_const`, `starExpansivitySup_nonneg`,
   `starExpansivitySup_le_of_exists_forall_starDist_le`, `starExpansivitySup_pos_of_isInfiniteNat`,
   `starExpansivitySup_le_const`, `exists_forall_starDist_le_of_starExpansivitySup_lt`:
@@ -40,14 +41,14 @@ points of expansive systems* (`arXiv:2412.10201`, CC0 1.0).
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2412.10201v1`):
-- §1 eq. `\eqref{ecuGamma}` (lines 164–170): `expansivitySup`,
+- §1 Eq. (1) (lines 164–170): `expansivitySup`,
   `bddAbove_isTwoSidedExpansiveWith`, `expansivitySup_pos`, `expansivitySup_pow_le`.
-- §6 Remark (lines 800–802): `starExpansivitySup`,
+- §6 Remark 6.1 (lines 800–802): `starExpansivitySup`,
   `exists_forall_starDist_le_of_starExpansivitySup_lt`,
   `starExpansivitySup_le_of_exists_forall_starDist_le`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2412_10201
 
@@ -59,7 +60,7 @@ noncomputable section
 
 /-- The supremum `\gamma(f) = \sup \{c > 0 : c \text{ is an expansivity constant of } f\}` of
 all two-sided expansivity constants of `f : X ≃ₜ X`. -/
-def expansivitySup {X : Type*} [PseudoMetricSpace X] (f : X ≃ₜ X) : ℝ :=
+@[expose] def expansivitySup {X : Type*} [PseudoMetricSpace X] (f : X ≃ₜ X) : ℝ :=
   sSup {c : ℝ | IsTwoSidedExpansiveWith c f}
 
 lemma expansivitySup_def {X : Type*} [PseudoMetricSpace X] (f : X ≃ₜ X) :
@@ -151,6 +152,7 @@ theorem exists_forall_dist_le_of_expansivitySup_lt {f : X ≃ₜ X} {r : ℝ}
 end ExpansivitySupCompact
 
 /-- The nonstandard expansivity supremum `\gamma(^*f^N) ∈ ℝ*` evaluated along `N : StarNat`. -/
+@[expose]
 def starExpansivitySup {X : Type*} [PseudoMetricSpace X] (f : X ≃ₜ X) (N : StarNat) : ℝ* :=
   N.map fun n ↦ expansivitySup (f ^ n)
 

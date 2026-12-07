@@ -56,11 +56,11 @@ In `maing.tex`:
 
 ## Formalization Notes
 
-In `maing.tex` (`arXiv:2406.13328v1`, Lemma 2.1), the coefficient inequality
+In `maing.tex` (`arXiv:2406.13328v2`, Lemma 2.1), the coefficient inequality
 $|a_n| \le \alpha / (n(n-1))$ ($n \ge 2$) is stated for $f \in \mathcal{G}(\alpha)$ without
 restricting $\alpha \le 2$ (whereas the original
 theorem of Obradović, Ponnusamy, and Wirths requires $0 < \alpha \le 2$, and all section-radius
-theorems in Section 3 of `arXiv:2406.13328v1` restrict to $\alpha \in (0, 1]$). For $\alpha = 3$
+theorems in Section 3 of `arXiv:2406.13328v2` restrict to $\alpha \in (0, 1]$). For $\alpha = 3$
 and $n = 3$, the function $f_{2,3}(z) = (1 - (1 - z)^4)/4 = z - \frac{3}{2}z^2 + z^3 -
 \frac{1}{4}z^4$ belongs to $\mathcal{G}(3)$ (`inClassGAlpha_extremalTwo`), yet $|a_3| = 1 >
 3/(3 \cdot 2) = 1/2$ (`not_norm_taylorCoeffZero_le_extremalTwo_three`). The sharp inequality is

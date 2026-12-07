@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tim Tsz-Kit Lau, Weijian Li, Chenwei Xu,
    Han Liu, Mladen Kolar, "Communication-Efficient Adaptive Batch Size Strategies for
-   Distributed Local Gradient Methods", arXiv:2406.13936 (v1), https://arxiv.org/abs/2406.13936v1.
+   Distributed Local Gradient Methods", arXiv:2406.13936 (v2), https://arxiv.org/abs/2406.13936v2.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,13 +20,13 @@ import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.Order.Interval.Finset.Nat
 
 /-!
-# Descent and Consensus-Drift Lemmas (`arXiv:2406.13936v1`, Appendix B.2)
+# Descent and Consensus-Drift Lemmas (`arXiv:2406.13936v2`, Appendix B.2)
 
 This module formalizes the filtered $L^2$ regularity of Local SGD, the worker-sum stochastic
 second-moment inequality, and Technical Lemmas B.8–B.10 from Appendix B.2
 (`main_batch_local.tex:1316-1450`) of Tim Tsz-Kit Lau, Weijian Li, Chenwei Xu, Han Liu, and Mladen
 Kolar, *Communication-Efficient Adaptive Batch Size Strategies for Distributed Local Gradient
-Methods* (`arXiv:2406.13936v1`).
+Methods* (`arXiv:2406.13936v2`).
 
 ## Main declarations
 

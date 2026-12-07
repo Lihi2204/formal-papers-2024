@@ -75,9 +75,10 @@ Corresponds to `arXiv:2410.22045v1`, Section 3 (`main.tex`, lines 216–250):
 * **Meaning of $|f'(z)|^2$ for non-analytic harmonic functions (`main.tex`, lines 220, 241)**:
   For a general harmonic function $f = h + \overline{g}$, the angular mean square of the radial
   series equals $\sum_{n=1}^\infty n^2(|a_n|^2 + |b_n|^2)r^{2n-2}$, which corresponds to
-  $|\partial_z f(z)|^2 + |\partial_{\bar z} f(z)|^2 = |h'(z)|^2 + |g'(z)|^2$. Interpreting
-  $f'(z)$ as the complex derivative `deriv f.diskFunction z` gives $0 \neq 1$ for $f(z) = \bar z$
-  (`littlewoodPaley_complex_deriv_counterexample`), and interpreting it as
+  $|\partial_z f(z)|^2 + |\partial_{\bar z} f(z)|^2 = |h'(z)|^2 + |g'(z)|^2$. For $f(z) = \bar z$
+  (`littlewoodPaley_complex_deriv_counterexample`), $\|f\|_{H_h^2}^2 = 1$, the complex derivative
+  `deriv f.diskFunction z` fails to exist anywhere on $\mathbb{D}$, while using
+  $|\partial_z f(z)|^2$ alone genuinely gives $0 \neq 1$; interpreting $|f'(z)|^2$ as
   $|h'(z) + \overline{g'(z)}|^2$ gives $4 \neq 2$ for $f(z) = z + \bar z$
   (`littlewoodPaley_formal_sum_deriv_counterexample`).
 -/
@@ -829,15 +830,14 @@ theorem littlewoodPaley_unsquared_counterexample :
   norm_num
 
 /-- Counterexample showing that `|f'(z)|^2` in the harmonic Littlewood–Paley identity cannot be
-interpreted as `‖deriv f.diskFunction z‖ ^ 2` or `‖planarWirtingerDeriv f.diskFunction z‖ ^ 2`:
-for `f(z) = conj z` (`HarmonicHardySpace.antiMonomial 1 le_rfl`), `‖f‖ ^ 2 = 1`, whereas both
-quantities give `0`. -/
+interpreted as the complex derivative or as `‖planarWirtingerDeriv f.diskFunction z‖ ^ 2` alone:
+for `f(z) = conj z` (`HarmonicHardySpace.antiMonomial 1 le_rfl`), `‖f‖ ^ 2 = 1`, `f.diskFunction`
+is nowhere complex-differentiable on `Metric.ball (0 : ℂ) 1`, and the `planarWirtingerDeriv`-only
+right-hand side genuinely evaluates to `0` (`0 ≠ 1`). -/
 theorem littlewoodPaley_complex_deriv_counterexample :
     let f : HarmonicHardySpace := HarmonicHardySpace.antiMonomial 1 le_rfl
     ‖f‖ ^ 2 = 1 ∧
-      ‖f ⟨0, mem_ball_self zero_lt_one⟩‖ ^ 2 +
-        2 * ∫ z in ball (0 : ℂ) 1,
-          ‖deriv f.diskFunction z‖ ^ 2 * Real.log (1 / ‖z‖) ∂normalizedAreaMeasure = 0 ∧
+      (∀ z ∈ ball (0 : ℂ) 1, ¬ DifferentiableAt ℂ f.diskFunction z) ∧
       ‖f ⟨0, mem_ball_self zero_lt_one⟩‖ ^ 2 +
         2 * ∫ z in ball (0 : ℂ) 1,
           ‖planarWirtingerDeriv f.diskFunction z‖ ^ 2 *
@@ -855,17 +855,16 @@ theorem littlewoodPaley_complex_deriv_counterexample :
       · simp [f]
       · simp [f, hk]
     simp [f, tsum_ite_eq]
-  have hderiv_zero : ∀ z : ℂ, deriv f.diskFunction z = 0 := fun z ↦ by
-    rw [hdisk]
-    refine deriv_zero_of_not_differentiableAt fun hdiff ↦ ?_
+  have hnot_diff : ∀ z ∈ ball (0 : ℂ) 1, ¬ DifferentiableAt ℂ f.diskFunction z := by
+    intro z _ hdiff
+    rw [hdisk] at hdiff
     have hbar := planarWirtingerDerivBar_of_differentiableAt hdiff
     rw [planarWirtingerDerivBar_conj] at hbar
     exact one_ne_zero hbar
   have h0 : f ⟨0, mem_ball_self zero_lt_one⟩ = 0 := by
     simp [f]
-  refine ⟨hnorm, ?_, ?_⟩
-  · simp [h0, hderiv_zero]
-  · simp [h0, hdisk, planarWirtingerDeriv_conj]
+  refine ⟨hnorm, hnot_diff, ?_⟩
+  simp [h0, hdisk, planarWirtingerDeriv_conj]
 
 /-- Counterexample showing that `|f'(z)|^2` in the harmonic Littlewood–Paley identity cannot be
 interpreted as `‖deriv f.analyticPart z + conj (deriv f.antiAnalyticPart z)‖ ^ 2`: for

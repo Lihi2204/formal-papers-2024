@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lan V. Truong, "On Generalization Error
    Bounds for Transformers" ("On Generalisation Error Bounds for Transformers"),
-   arXiv:2410.11500 (IT2026_Transformerv6.tex; metadata v1),
+   arXiv:2410.11500v2 (IT2026_Transformerv6.tex),
    https://arxiv.org/abs/2410.11500. Original paper copyright (c) 2026 Lan V. Truong,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -17,7 +17,7 @@ public import Papers.arxiv_2410_11500.TalagrandContraction
 # Rank-Dependent Rademacher Complexity Bounds for `[CLS]` Transformers
 
 Formalization of Dudley chaining and the rank-dependent Rademacher complexity theorems of
-Lan V. Truong, *"On Generalization Error Bounds for Transformers"* (`arXiv:2410.11500v1`,
+Lan V. Truong, *"On Generalization Error Bounds for Transformers"* (`arXiv:2410.11500v2`,
 `IT2026_Transformerv6.tex`), under standard Lean axioms:
 
 1. **Discrete dyadic Dudley entropy sum (`lem_dudley`)**: bridges `paperEmpiricalRademacher`
@@ -29,13 +29,13 @@ Lan V. Truong, *"On Generalization Error Bounds for Transformers"* (`arXiv:2410.
 
 ## Main declarations
 
-- `Papers.«arxiv-2410.11500».lem_dudley`
-- `Papers.«arxiv-2410.11500».thm_main`
-- `Papers.«arxiv-2410.11500».thm_main_worstCase`
-- `Papers.«arxiv-2410.11500».cor_18_covering_hyp`
-- `Papers.«arxiv-2410.11500».cor_18b_covering_hyp`
-- `Papers.«arxiv-2410.11500».cor_18`
-- `Papers.«arxiv-2410.11500».cor_18b`
+- `Papers.arxiv_2410_11500.lem_dudley`
+- `Papers.arxiv_2410_11500.thm_main`
+- `Papers.arxiv_2410_11500.thm_main_worstCase`
+- `Papers.arxiv_2410_11500.cor_18_covering_hyp`
+- `Papers.arxiv_2410_11500.cor_18b_covering_hyp`
+- `Papers.arxiv_2410_11500.cor_18`
+- `Papers.arxiv_2410_11500.cor_18b`
 
 ## Source correspondence
 
@@ -47,10 +47,9 @@ Lan V. Truong, *"On Generalization Error Bounds for Transformers"* (`arXiv:2410.
 
 ## Formalization Notes
 
-See `Papers/arxiv-2410.11500/README.md` (`## Formalization Notes`) for compiled-source
-discrepancies documented with counterexamples and sharp repaired statements (`thm:main1`,
-`lem:aux2`, `lem:aux2b`, `lem:small-epsilon-rank-entropyb`, and `thm:main` / `cor:18` /
-`cor:18b`).
+See `README.md` (`## Formalization Notes`) for compiled-source discrepancies documented with
+counterexamples and sharp repaired statements (`thm:main1`, `lem:aux2`, `lem:aux2b`,
+`lem:small-epsilon-rank-entropyb`, and `thm:main` / `cor:18` / `cor:18b`).
 -/
 
 public section

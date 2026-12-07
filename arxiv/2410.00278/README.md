@@ -1,6 +1,8 @@
-# Neural network approaches for variance reduction in fluctuation formulas (`arXiv:2410.00278v1`)
+# Neural network approaches for variance reduction in fluctuation formulas (`arXiv:2410.00278v2`)
 
-Lean 4 formalization of *Neural network approaches for variance reduction in fluctuation formulas* by Grigorios Pavliotis, Renato Spacek, Gabriel Stoltz, and Urbain Vaes (`arXiv:2410.00278v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *Neural network approaches for variance reduction in fluctuation formulas* by Grigorios Pavliotis, Renato Spacek, Gabriel Stoltz, and Urbain Vaes (`arXiv:2410.00278v2`).
 
 All definitions, lemmas, propositions, corollaries, applications, and counterexample witnesses live inside `namespace Papers.arxiv_2410_00278`, re-exported via [`Papers/arxiv-2410.00278.lean`](Papers/arxiv_2410_00278/), and are proved completely with zero `sorry` strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -9,19 +11,19 @@ All definitions, lemmas, propositions, corollaries, applications, and counterexa
 - **Title**: *Neural network approaches for variance reduction in fluctuation formulas*
 - **Author(s)**: Grigorios Pavliotis, Renato Spacek, Gabriel Stoltz, Urbain Vaes
 - **Copyright**: Copyright © 2024 Grigorios Pavliotis, Renato Spacek, Gabriel Stoltz, Urbain Vaes (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.00278 (`arXiv:2410.00278v1`); arXiv math.NA (2024-09-30)
+- **Source**: https://arxiv.org/abs/2410.00278 (`arXiv:2410.00278v2`); arXiv math.NA (2024-09-30)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Scope**: Formalizes all compiled mathematical assumptions, definitions, propositions, lemmas, corollaries, applications, and analytical examples in `main.tex` (`arXiv:2410.00278v1`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+- **Scope**: Formalizes all compiled mathematical assumptions, definitions, propositions, lemmas, corollaries, applications, and analytical examples in `main.tex` (`arXiv:2410.00278v2`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - **Empirical Plots**: The numerical experiment plots in `main.tex` (Figures 4.1–4.2, C.1–C.2, and the training-loss / variance figures) represent empirical simulation outputs rather than formal mathematical theorems. Every mathematical model and formula underlying those sections — PINN residual losses, the 2D underdamped Langevin system on $\mathbb{T}^2 \times \mathbb{R}^2$ and its 7-node periodic featurization, multiscale homogenization coefficients and the closed-form 5D multiscale SDE, and the 1D Ornstein–Uhlenbeck closed-form bias/variance formulas across all seven Table C.1 weights — is formalized in full.
 
 ## Formalization Notes
 
-Three minor statement discrepancies and one implicit non-degeneracy convention in `main.tex` (`arXiv:2410.00278v1`) were identified during formalization. Each discrepancy below has a compiling counterexample witness on canonical diffusions (`ouDiffusion` or the 5D multiscale SDE) and the sharp repaired theorem inside `namespace Papers.arxiv_2410_00278` under standard Lean axioms:
+Three minor statement discrepancies and one implicit non-degeneracy convention in `main.tex` (`arXiv:2410.00278v2`) were identified during formalization. Each discrepancy below has a compiling counterexample witness on canonical diffusions (`ouDiffusion` or the 5D multiscale SDE) and the sharp repaired theorem inside `namespace Papers.arxiv_2410_00278` under standard Lean axioms:
 
 1. **Generalized half-Einstein bias bound (Proposition 2.4, eq. (2.12), `main.tex:748`)**
    - **Printed statement**: Under Assumption 1 ($L, \lambda > 0$), $f, g \in L^2_0(\mu)$, and $w \in C^0([0, 1])$, eq. (2.12) states

@@ -1,8 +1,10 @@
-# Rauzy Complexity and Block Entropy (`arXiv:2406.18383v1`)
+# Rauzy Complexity and Block Entropy (`arXiv:2406.18383v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-The notes below record two minor typographical discrepancies in the compiled LaTeX source of Verónica Becher, Olivier Carton, and Santiago Figueira, *Rauzy complexity and block entropy* (`rauzydim_R2.tex`, `arXiv:2406.18383v1`), together with Lean counterexamples and the corrected statements formalized in `Papers.arxiv_2406_18383`.
+The notes below record two minor typographical discrepancies in the compiled LaTeX source of Verónica Becher, Olivier Carton, and Santiago Figueira, *Rauzy complexity and block entropy* (`rauzydim_R2.tex`, `arXiv:2406.18383v2`), together with Lean counterexamples and the corrected statements formalized in `Papers.arxiv_2406_18383`.
 
 ---
 
@@ -95,14 +97,14 @@ which is formalized by `Papers.arxiv_2406_18383.cylProb` and proved to normalize
 - **Title**: *Rauzy complexity and block entropy* (arXiv metadata title: *Rauzy dimension and finite-state dimension*)
 - **Author(s)**: Verónica Becher, Olivier Carton, Santiago Figueira
 - **Copyright**: Copyright © 2025 Verónica Becher, Olivier Carton, Santiago Figueira (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2406.18383 (`arXiv:2406.18383v1`); arXiv cs.IT (2025)
+- **Source**: https://arxiv.org/abs/2406.18383 (`arXiv:2406.18383v2`); arXiv cs.IT (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Overview
 
-This Lean 4 formalization proves all mathematical definitions, propositions, lemmas, corollaries, theorems, and constructive examples in Verónica Becher, Olivier Carton, and Santiago Figueira, *Rauzy complexity and block entropy* (`rauzydim_R2.tex`, `arXiv:2406.18383v1`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero custom axioms.
+This Lean 4 formalization proves all mathematical definitions, propositions, lemmas, corollaries, theorems, and constructive examples in Verónica Becher, Olivier Carton, and Santiago Figueira, *Rauzy complexity and block entropy* (`rauzydim_R2.tex`, `arXiv:2406.18383v2`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero custom axioms.
 
 Specifically, the formalization covers:
 1. **Conditional block entropy characterization (`Theorem 3` / `\ref{thm:hc_equals_h}`)**: Existence of the block-length limits $\underline{h}(x) = \lim_{\ell \to \infty} \underline{h}_\ell(x)$, $\overline{h}(x) = \lim_{\ell \to \infty} \overline{h}_\ell(x)$, $\underline{hc}(x) = \lim_{\ell \to \infty} \underline{hc}_\ell(x)$, and $\overline{hc}(x) = \lim_{\ell \to \infty} \overline{hc}_\ell(x)$, and the identities $\underline{h} = \underline{hc}$ and $\overline{h} = \overline{hc}$.
@@ -110,7 +112,7 @@ Specifically, the formalization covers:
 3. **Bounds relating Rauzy complexity and block entropy, and sharpness (`Theorem 1` / `\ref{thm:main}`, `Proposition 4` / `\ref{prop:sharp}`)**: The inequalities $2\underline{\gamma}(x) \le \underline{h}(x) \le \mathfrak{h}(\underline{\gamma}(x))$, $2\overline{\gamma}(x) \le \overline{h}(x) \le \mathfrak{h}(\overline{\gamma}(x))$, $2\underline{\beta}(x) \le \underline{h}(x) \le \mathfrak{h}(\underline{\beta}(x))$, and $2\overline{\beta}(x) \le \overline{h}(x) \le \mathfrak{h}(\overline{\beta}(x))$ for every $x \in \mathbb{B}^{\mathbb{N}}$, together with constructive generic sequences for Bernoulli and periodic-phase Markov chains proving sharpness for every $\alpha \in [0, 1/2]$ and $\varepsilon > 0$.
 4. **Separation of forward and backward Rauzy complexities (`Proposition 1` / `\ref{prop:gamma-beta}`)**: The order-$(\ell+1)$ snake Markov chain construction (`Lemma 2` / `\ref{lem:snake}`), the word-frequency formula (`Lemma 3` / `\ref{lem:freqs2betagamma}`), and a generic sequence for the four-state Markov chain of Figure 2 (`\ref{fig:Markovchain}`) satisfying $\underline{\beta}(x) = \overline{\beta}(x) \le 9503/20736 < 11/24 \le \underline{\gamma}(x) = \overline{\gamma}(x)$, showing $\underline{\beta} \neq \underline{\gamma}$ and $\overline{\beta} \neq \overline{\gamma}$.
 
-Two minor statement discrepancies in `arXiv:2406.18383v1` (the bracket convention in the unnumbered marginal display on line 548 and the upper product limit in the cylinder-measure formula on line 1062) are documented with Lean counterexamples in `## Formalization Notes`.
+Two minor statement discrepancies in `arXiv:2406.18383v2` (the bracket convention in the unnumbered marginal display on line 548 and the upper product limit in the cylinder-measure formula on line 1062) are documented with Lean counterexamples in `## Formalization Notes`.
 
 ## Module Structure
 
@@ -130,7 +132,7 @@ All declarations live in `namespace Papers.arxiv_2406_18383` and are re-exported
 
 ## Source-to-Lean Correspondence
 
-All theorem, proposition, lemma, corollary, and figure labels below refer to `rauzydim_R2.tex` (`arXiv:2406.18383v1`):
+All theorem, proposition, lemma, corollary, and figure labels below refer to `rauzydim_R2.tex` (`arXiv:2406.18383v2`):
 
 | Source Item | Location | Lean Declaration (`Papers.arxiv_2406_18383.*`) |
 |:--- |:--- |:--- |

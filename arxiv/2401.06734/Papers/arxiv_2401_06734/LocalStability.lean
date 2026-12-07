@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Shuvojit Mondal and Nandadulal Bairagi,
 "On the stability of fractional order Leslie-Gower type model with non-monotone functional
-response of intermediate predator", arXiv:2401.06734 (v1), https://arxiv.org/abs/2401.06734.
+response of intermediate predator", arXiv:2401.06734 (v2), https://arxiv.org/abs/2401.06734.
 Original paper copyright (c) 2024 Shuvojit Mondal and Nandadulal Bairagi, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -22,7 +22,7 @@ import Mathlib.Analysis.Complex.Arg
 # Local Stability of Boundary and Interior Equilibria and Numerical Examples
 
 Formalizes Section 3 local stability analysis and Section 4 numerical stability examples of
-Mondal and Bairagi (`arXiv:2401.06734v1`):
+Mondal and Bairagi (`arXiv:2401.06734v2`):
 
 1. **Matignon sectorial linearization criteria (Theorem 3)**:
    - `paper_theorem3_matignon_stability`,
@@ -83,7 +83,7 @@ Mondal and Bairagi (`arXiv:2401.06734v1`):
 
 ## Source correspondence
 
-- Source file: `Paper_6_Arxiv_January_24.tex` (`arXiv:2401.06734v1`).
+- Source file: `Paper_6_Arxiv_January_24.tex` (`arXiv:2401.06734v2`).
 - Section 3 (`Existence and stability of equilibria`, pp. 6–8):
   - Theorem 3: `paper_theorem3_matignon_stability`,
     `Params.IsPositive.isCaputoAsymptoticallyStable_of_sectorial`,
@@ -107,7 +107,7 @@ Mondal and Bairagi (`arXiv:2401.06734v1`):
 
 ## Formalization Notes
 
-- **Spectrum and stability of $E_2$ under `\label{cond}` (`arXiv:2401.06734v1`, Section 3, p. 7)**:
+- **Spectrum and stability of $E_2$ under `\label{cond}` (`arXiv:2401.06734v2`, Section 3, p. 7)**:
   Under `\label{cond}` ($c / (2 b) < 1$ and $c^2 - 4 a b^2 = 0$), $\bar{x} = c / (2 b)$ satisfies
   $a = \bar{x}^2$ (`Params.IsPositive.a_eq_planarX_sq`). Consequently, the planar determinant
   invariant $Q = c \bar{x} (1 - \bar{x}) (a - \bar{x}^2) / (a + \bar{x}^2)^2$ vanishes identically
@@ -116,7 +116,7 @@ Mondal and Bairagi (`arXiv:2401.06734v1`):
   $\bar{x} < 1 / 2$ (equivalently $c < b$), $\xi_1 = 1 - 2 \bar{x} > 0$ and $E_2$ is Lyapunov
   unstable for all $m \in (0, 1]$
   (`Params.IsPositive.not_isCaputoLyapunovStable_E₂_of_planarX_lt_half`).
-- **Dimensional vs. dimensionless equilibrium coordinates in Example 3 (`arXiv:2401.06734v1`,
+- **Dimensional vs. dimensionless equilibrium coordinates in Example 3 (`arXiv:2401.06734v2`,
   Section 4, Example 3, p. 12)**:
   For `example3DimParams`, the dimensionless interior equilibrium is
   $(x^*, y^*, z^*) \approx (0.7159, 1.3134, 8.7966)$ (`existsUnique_interiorEq_example3`) while

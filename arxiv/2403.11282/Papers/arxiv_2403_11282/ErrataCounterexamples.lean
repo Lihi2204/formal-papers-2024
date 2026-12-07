@@ -23,22 +23,22 @@ Euclidean Space*, `arXiv:2403.11282v1`, documented in `README.md#formalization-n
 
 ## Main declarations
 
-- `Papers.arxiv_2403_11282.erratum_section3_circle_z_coord`: Section 3 vs. Fig. 3 caption
+- `Papers.arxiv_2403_11282.erratum_section3_circle_z_coord`: Section 3 vs. Fig. 4 caption
   third coordinate of the multiplicative circle.
 - `Papers.arxiv_2403_11282.erratum_thm4_5_binormal_sign`: Section 4.1, Theorem 4.5 sign of
   $\sigma \cdot_* \mathbf{n}$ in $B_n$.
 - `Papers.arxiv_2403_11282.erratum_prop4_6_and_thm4_18_exponents`: Section 4.1, Proposition 4.6
-  `\eqref{n1}` and Section 4.2, Theorem 4.18 `\label{teo1}` omitted $1/2$ exponents.
+  (Eq. (11)) and Section 4.2, Theorem 4.15 omitted $1/2$ exponents.
 - `Papers.arxiv_2403_11282.erratum_prop4_9_torsion_arg`: Section 4.1, Proposition 4.9
   $\log_* f(s)$ vs. $\log_* \sigma(s)$ in $\tau_b$.
 - `Papers.arxiv_2403_11282.erratum_example4_10_zero_curvature`: Section 4.1, Example 4.10
   non-unit-speed straight line with $\kappa \equiv 0_*$.
 - `Papers.arxiv_2403_11282.erratum_thm4_15_binormal_component_nonconstant`: Section 4.2, proof of
-  Theorem 4.15 `\label{n3}` (`\eqref{hel.6}` & `\eqref{hel.14}`), non-constancy of
+  Theorem 4.13 (Eqs. (16) and (18)), non-constancy of
   $c(s) = \langle \mathbf{b}(s), \mathbf{v}\rangle_*$.
-- `Papers.arxiv_2403_11282.erratum_example4_16_non_unit_speed`: Section 4.2, Example 4.16
+- `Papers.arxiv_2403_11282.erratum_example4_16_non_unit_speed`: Section 4.2, Example 4.14
   non-unit-speed candidate slant helix.
-- `Papers.arxiv_2403_11282.erratum_example4_22_non_unit_speed`: Section 4.2, Example 4.22
+- `Papers.arxiv_2403_11282.erratum_example4_22_non_unit_speed`: Section 4.2, Example 4.17
   non-unit-speed candidate clad helix.
 -/
 
@@ -88,7 +88,7 @@ $-_* \mathbf{n} \cdot_* \sigma$ in $B_n$, whereas the true multiplicative binorm
 indicatrix has $+_* \sigma \cdot_* \mathbf{n}$ (`normalIndicatrix_frenet_vectors`). Whenever
 $\sigma(s) \neq 0_*$, the paper's expression disagrees with $B_n(s)$. -/
 theorem erratum_thm4_5_binormal_sign {x : RStar → EStar3} {I : Set RStar}
-    (hopen : IsOpen (logStar '' I)) (hsmooth : IsMulSmoothOn x I 5)
+    (hopen : IsOpen (logStar '' I)) (hsmooth : IsMulSmoothOn x I 4)
     (hunit : IsUnitSpeedMulCurve x I) (hκ : ∀ u ∈ I, mulCurvature x u ≠ zeroStar)
     {s : RStar} (hs : s ∈ I) (hσ : mulSlantRatio x s ≠ zeroStar) :
     let μ := rpowStar (addStar oneStar (powStar (mulSlantRatio x s) 2)) ((1 : ℝ) / 2)
@@ -157,8 +157,8 @@ theorem erratum_thm4_5_binormal_sign {x : RStar → EStar3} {I : Set RStar}
   · exact (inv_ne_zero hμ_pos.ne') hinv
   · exact hσ_ne hσ0
 
-/-- Erratum 3 (Section 4.1, Proposition 4.6 `\eqref{n1}`, line 449, and Section 4.2, Theorem 4.18
-`\label{teo1}`, line 625): omitting the $1/2$ exponent in $\kappa_n = e^{1 + (\log_* \sigma)^2}$
+/-- Erratum 3 (Section 4.1, Proposition 4.6, Eq. (11), line 449, and Section 4.2, Theorem 4.15,
+line 625): omitting the $1/2$ exponent in $\kappa_n = e^{1 + (\log_* \sigma)^2}$
 (instead of $e^{(1 + (\log_* \sigma)^2)^{1/2}}$), writing $\tau_n = \Gamma \cdot_*
 e^{1 + (\log_* f(s))^2}$ (wrong argument $f$ in place of $\sigma$ and omitted $1/2$ exponent),
 and omitting the $1/2$ exponent in $\Gamma = \sigma^* /_* (\kappa \cdot_* (e +_* f^{2*}) \cdot_*
@@ -246,7 +246,7 @@ theorem erratum_prop4_6_and_thm4_18_exponents (σ : RStar) (hσ : σ ≠ zeroSta
     have hpos : 0 < logStar (mulTorsionCurvatureRatio x s) ^ 2 := sq_pos_iff.mpr hf0
     linarith
 
-/-- Erratum 3b (Section 3, line 282, and Section 4.2, Example 4.13, line 507): the literal
+/-- Erratum 3b (Section 3, line 282, and Section 4.2, Example 4.12, line 507): the literal
 printed formula $\mathbf{x}(s) = ((e^3/_* e^5) \cdot_* \cos_* s,\ (e^3/_* e^5) \cdot_* \sin_* s,\
 (e^4/_* e^5) \cdot_* e^s)$ has third coordinate $(e^4/_* e^5) \cdot_* e^s$, whose logarithmic
 derivative at $s = 1_*$ ($t = 1$) has third component $\frac{4}{5} e^1$, so
@@ -372,8 +372,8 @@ theorem erratum_example4_10_zero_curvature :
     rw [hspeed_sq, hinner, smul_smul, inv_mul_cancel₀ (pow_ne_zero 2 (Real.exp_ne_zero _)),
       one_smul, sub_self, norm_zero, mul_zero]
 
-/-- Erratum 6 (Section 4.2, proof of Theorem 4.15 `\label{n3}`, Equations `\eqref{hel.6}` &
-`\eqref{hel.14}`, lines 546–575): the paper claims $c = \langle \mathbf{b}(s), \mathbf{v}\rangle_*$
+/-- Erratum 6 (Section 4.2, proof of Theorem 4.13, Eqs. (16) and (18), lines 546–575): the paper
+claims $c = \langle \mathbf{b}(s), \mathbf{v}\rangle_*$
 is a constant $c \in \mathbb{R}_*$ for a slant helix axis $\mathbf{v}$, whereas on the unit-speed
 slant helix `mulSlantHelixExample` with axis $\mathbf{v} = (0_*, 0_*, 1_*)$, the binormal
 component varies with $s$: $\langle \mathbf{b}(0_*), \mathbf{v}\rangle_* = e^{\sqrt{3}/2}$ while
@@ -516,7 +516,7 @@ theorem erratum_thm4_15_binormal_component_nonconstant :
     rw [div_pow, Real.sq_sqrt (by norm_num)] at hsq
     norm_num at hsq
 
-/-- Erratum 7 (Section 4.2, Example 4.16, lines 605–607): the candidate slant helix curve is not
+/-- Erratum 7 (Section 4.2, Example 4.14, lines 605–607): the candidate slant helix curve is not
 unit-speed ($\|\mathbf{x}^*(0_*)\|_* \neq 1_*$). -/
 theorem erratum_example4_16_non_unit_speed :
     let x : RStar → EStar3 := fun s ↦
@@ -577,7 +577,7 @@ theorem erratum_example4_16_non_unit_speed :
   nlinarith [sq_nonneg (Real.cos (Real.log 25) - Real.cos (Real.log 9)),
     sq_nonneg (Real.sin (Real.log 25) + Real.sin (Real.log 9))]
 
-/-- Erratum 8 (Section 4.2, Example 4.22, lines 680–682): the candidate clad helix curve is not
+/-- Erratum 8 (Section 4.2, Example 4.17, lines 680–682): the candidate clad helix curve is not
 unit-speed ($\|\mathbf{x}^*(0_*)\|_* = e^2 \neq 1_*$). -/
 theorem erratum_example4_22_non_unit_speed :
     let x : RStar → EStar3 := fun s ↦

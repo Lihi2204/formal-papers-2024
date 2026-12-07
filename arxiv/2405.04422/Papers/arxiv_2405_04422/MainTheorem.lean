@@ -60,12 +60,12 @@ Introduction):
 ## Source correspondence
 
 - `Homotopybraidtorsion.tex`:
-  - Theorem 2.9 (`\label{thmtorsionfree}`):
+  - Theorem 2.9:
     `Papers.arxiv_2405_04422.HomotopyBraidGroup.homotopyBraidGroup_isMulTorsionFree`,
     `Papers.arxiv_2405_04422.HomotopyBraidGroup.homotopyBraid_eq_one_of_pow_eq_one`.
-  - Proposition 2.10 (`\label{propPntorsionfree}`):
+  - Proposition 2.10:
     `Papers.arxiv_2405_04422.TauCeti.BraidGroup.pureBraidGroup_isMulTorsionFree`.
-  - Corollary 2.11 (`\label{coroBntorsionfree}`):
+  - Corollary 2.11:
     `Papers.arxiv_2405_04422.TauCeti.BraidGroup.braidGroup_isMulTorsionFree`.
   - Introduction (lines 88–100, explicit answer to Lin's question):
     `HomotopyBraidGroup.homotopyBraidGroup_three_nonabelian_and_torsionFree`,

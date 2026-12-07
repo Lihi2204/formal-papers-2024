@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adittya Chaudhuri, Ralf Köhl, Olaf
    Wolkenhauer, "A mathematical framework to study organising principles in graphical
-   representations of biochemical processes", arXiv:2410.18024 (v1),
-   https://arxiv.org/abs/2410.18024v1. Original paper copyright (c) 2026 the author(s), licensed
+   representations of biochemical processes", arXiv:2410.18024 (v2),
+   https://arxiv.org/abs/2410.18024v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ public import Papers.arxiv_2410_18024.ProcessNetworkExamples
 
 This module formalizes the concrete open process network examples from Subsection 4.2
 (Examples 4.10 and 4.15–4.19, Figures 13–19) and Section 2 (MAPK cascade composition and the IGF
-signaling pathway, Figures 2, 3, and 6) of Chaudhuri, Köhl, and Wolkenhauer (`arXiv:2410.18024v1`),
+signaling pathway, Figures 2, 3, and 6) of Chaudhuri, Köhl, and Wolkenhauer (`arXiv:2410.18024v2`),
 under standard Lean axioms.
 
 ## Main declarations

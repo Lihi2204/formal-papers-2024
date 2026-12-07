@@ -17,34 +17,39 @@ public import Mathlib.Analysis.Matrix.PosDef
 public import Papers.arxiv_2404_07134.NonAutonomous
 public import Papers.arxiv_2404_07134.StommelModel
 
+import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Tactic.Positivity
 
 /-!
 # Observation Processing, Climate-Change Forcing, and Augmented ETKF
 
-Formalization of Section 3.2 (`\label{sec:obsproc}`), the climate-change forcing laws (Section 4
-and Section 5), and Appendix B (`\label{app:kalman}`) of Smith, Shiney-Ajay, Fleurantin, and
-Pasmans (`arXiv:2404.07134v2`, `main_resubmit.tex`):
+Formalization of Section 3.2, the climate-change forcing laws (Section 4 and Section 5), and
+Appendix B of Smith, Shiney-Ajay, Fleurantin, and Pasmans (`arXiv:2404.07134v2`,
+`main_resubmit.tex`):
 
-1. **EN4 box geometry (`\label{sec:obsproc}`)**: box depth `\Delta z = (V_p + V_e)/(A_p + A_e)`,
+1. **EN4 box geometry (Section 3.2)**: box depth `\Delta z = (V_p + V_e)/(A_p + A_e)`,
    zonal width `\Delta x = A_c/\Delta z`, meridional widths `\Delta y_{p,e} = A_{p,e}/\Delta x`,
    volume conservation, and `\Delta x \, \overline{\Delta y} = A_p A_e / (A_p + A_e)`.
-2. **Volume-weighted box averages and observation covariance (`\eqref{eq:T_mean}`,
-   `\eqref{eq:T_sigma}`)**: weighted averages, convexity bounds, nonnegativity of weighted
-   variance, and positive definiteness of the diagonal `4 × 4` observation covariance `\Sigma_d`.
-3. **Harmonic surface forcing, nondimensional scales, and climate change
-   (`\eqref{eq:T_regression}`)**: seasonal harmonic forcing, amplitude `\sqrt{T_{\cos}^2 +
-   T_{\sin}^2}`, periodicity and amplitude bounds, nondimensional scale identities matching
-   `\eta_1(t)` and `\eta_2(t)`, Greenland melt discharge `m^* = V_{\mathrm{ice}} /
+2. **Volume-weighted box averages and observation covariance (Eqs. (13), (14))**: weighted averages,
+   convexity bounds, nonnegativity of weighted variance, and positive definiteness of the diagonal
+   `4 × 4` observation covariance `\Sigma_d`.
+3. **Harmonic surface forcing, nondimensional scales, and climate change (Eq. (15))**:
+   seasonal harmonic forcing, amplitude `\sqrt{T_{\cos}^2 + T_{\sin}^2}`, periodicity and
+   amplitude bounds, general phase-shifted and `T_{\cos} = 0` nondimensional scale identities
+   matching `\eta_1(t)` and `\eta_2(t)`, Greenland melt discharge `m^* = V_{\mathrm{ice}} /
    t_{\mathrm{melt}}`, and strict decrease of `\eta_1(t)` under Arctic amplification
    (`r_p = 2 r_e`).
-4. **Parameter initialization objective (`\eqref{eq:minimization}`)**: weighted least-squares
-   equilibrium misfit, nonnegativity, and zero-misfit characterization.
-5. **Augmented ETKF and multivariate log-normal mode (`\label{app:kalman}`)**: 7-to-4 observation
-   matrix `H`, ETKF transform `T_{\mathrm{ETKF}}`, Kalman gain `K`, analysis ensemble mean,
-   anomaly update, equivalence of posterior sample covariance with `kalmanMeasUpdateCov` and
-   Woodbury precision update, and strict global maximization at `\exp(\mu - \Sigma \mathbf{1})`.
+4. **Parameter initialization objective (Eq. (16))**: weighted least-squares equilibrium misfit,
+   nonnegativity, and zero-misfit characterization.
+5. **Bayesian filtering density recursion, augmented ETKF, and multivariate log-normal mode
+   (Appendix B)**: 7-to-4 observation matrix `H`, inductive Bayesian prediction/update
+   density recursion (Eq. (18)), deterministic model-propagation measure update,
+   Stommel Gaussian observation likelihood instantiation, ETKF transform `T_{\mathrm{ETKF}}`,
+   Kalman gain `K`, analysis ensemble mean, anomaly update, equivalence of posterior sample
+   covariance with `kalmanMeasUpdateCov` and Woodbury precision update, and strict global
+   maximization at `\exp(\mu - \Sigma \mathbf{1})`.
 
 ## Main declarations
 
@@ -52,22 +57,27 @@ Pasmans (`arXiv:2404.07134v2`, `main_resubmit.tex`):
 * `boxWeightedAvg`, `boxWeightedVar`, `boxWeightedAvg_const`, `boxWeightedAvg_bounds`,
   `boxWeightedVar_nonneg`, `obsErrCovDiag`, `obsErrCovDiag_posDef`
 * `harmonicForcing`, `seasonalAmplitude`, `harmonicForcing_periodic`, `harmonicForcing_bound`,
-  `nondimFreqScale`, `nondimThermalAmpScale`, `nondimHalineAmpScale`,
-  `nondimFreqScale_mul_nondimTime`, `nondimEta1_harmonic_diff`, `nondimEta2_harmonic_diff`,
-  `iceMeltDischarge`, `warmingSurfaceDiff`, `arctic_amplification_eta1_strictAnti`
+  `exists_phase_harmonic_add`, `harmonicForcing_eq_phase_shifted`, `nondimFreqScale`,
+  `nondimThermalAmpScale`, `nondimHalineAmpScale`, `nondimFreqScale_mul_nondimTime`,
+  `nondimEta1_harmonic_diff`, `nondimEta2_harmonic_diff`, `nondimEta1_harmonic_diff_general`,
+  `nondimEta2_harmonic_diff_general`, `iceMeltDischarge`, `warmingSurfaceDiff`,
+  `arctic_amplification_eta1_strictAnti`
 * `paramInitObjective`, `paramInitObjective_nonneg`, `paramInitObjective_eq_zero_iff`
-* `stommelObsMatrix`, `stommelObsMatrix_mulVec`, `etkfTransformMatrix`, `etkfGain`,
-  `etkfAnalysisEnsemble`, `etkfTransformMatrix_isSymm`, `etkfTransformMatrix_mulVec_ones`,
-  `etkfTransformMatrix_posDef`, `symmMatrixSqrt`, `symmMatrixSqrt_isSymm`, `symmMatrixSqrt_sq`,
-  `symmMatrixSqrt_mulVec_ones`, `etkf_analysis_mean`, `etkf_analysis_anomaly`,
-  `etkf_analysis_covariance_eq_kalman`, `etkf_analysis_precision_woodbury`, `etkf_spectral_update`,
-  `stommel_augmented_etkf_example`, `logNormalLogDensityUnnorm`, `logNormalMode`,
-  `logNormalMode_pos`, `logNormalLogDensityUnnorm_le_mode`, `logNormalLogDensityUnnorm_eq_mode_iff`
+* `stommelObsMatrix`, `stommelObsMatrix_mulVec`, `bayesPredictDensity`, `bayesNormConst`,
+  `bayesUpdateDensity`, `bayesPriorDensity`, `bayesPostDensity`,
+  `bayesFilter_inductive_wellposed`, `bayesFilter_eq_bayes_integral`,
+  `bayesDeterministicStepMeasure`, `bayesDeterministicStepMeasure_isProbability`,
+  `stommel_bayesFilter_wellposed`, `etkfTransformMatrix`, `etkfGain`, `etkfAnalysisEnsemble`,
+  `etkfTransformMatrix_isSymm`, `etkfTransformMatrix_mulVec_ones`, `etkfTransformMatrix_posDef`,
+  `symmMatrixSqrt`, `symmMatrixSqrt_isSymm`, `symmMatrixSqrt_sq`, `symmMatrixSqrt_mulVec_ones`,
+  `etkf_analysis_mean`, `etkf_analysis_anomaly`, `etkf_analysis_covariance_eq_kalman`,
+  `etkf_analysis_precision_woodbury`, `etkf_spectral_update`, `stommel_augmented_etkf_example`,
+  `logNormalLogDensityUnnorm`, `logNormalMode`, `logNormalMode_pos`,
+  `logNormalLogDensityUnnorm_le_mode`, `logNormalLogDensityUnnorm_eq_mode_iff`
 
 ## Source correspondence
 
-* `main_resubmit.tex`, Section 3.2 (`\label{sec:obsproc}`),
-  Section 4, Section 5, and Appendix B (`\label{app:kalman}`).
+* `main_resubmit.tex`, Section 3.2, Section 4, Section 5, and Appendix B.
 -/
 
 public section
@@ -76,20 +86,20 @@ open scoped Matrix
 
 namespace Papers.arxiv_2404_07134
 
-/-! ### 1. EN4 Box Geometry (`\label{sec:obsproc}`) -/
+/-! ### 1. EN4 Box Geometry (Section 3.2) -/
 
-/-- Effective depth `\Delta z = (V_p + V_e) / (A_p + A_e)` (`\label{sec:obsproc}`). -/
+/-- Effective depth `\Delta z = (V_p + V_e) / (A_p + A_e)` (Section 3.2). -/
 @[expose] noncomputable def boxDepth (Vp Ve Ap Ae : ℝ) : ℝ := (Vp + Ve) / (Ap + Ae)
 
 theorem boxDepth_def (Vp Ve Ap Ae : ℝ) :
     boxDepth Vp Ve Ap Ae = (Vp + Ve) / (Ap + Ae) := rfl
 
-/-- Zonal width `\Delta x = A_c / \Delta z` (`\label{sec:obsproc}`). -/
+/-- Zonal width `\Delta x = A_c / \Delta z` (Section 3.2). -/
 @[expose] noncomputable def boxZonalWidth (Ac dz : ℝ) : ℝ := Ac / dz
 
 theorem boxZonalWidth_def (Ac dz : ℝ) : boxZonalWidth Ac dz = Ac / dz := rfl
 
-/-- Meridional width `\Delta y = A / \Delta x` (`\label{sec:obsproc}`). -/
+/-- Meridional width `\Delta y = A / \Delta x` (Section 3.2). -/
 @[expose] noncomputable def boxMeridionalWidth (A dx : ℝ) : ℝ := A / dx
 
 theorem boxMeridionalWidth_def (A dx : ℝ) : boxMeridionalWidth A dx = A / dx := rfl
@@ -114,7 +124,7 @@ theorem box_meanMeridionalWidth_eq {Ap Ae Ac dz : ℝ}
 
 /-- Total volume conservation `\Delta x \Delta z \Delta y_p + \Delta x \Delta z \Delta y_e =
 V_p + V_e` and harmonic-mean area identity `\Delta x \, \overline{\Delta y} =
-A_p A_e / (A_p + A_e)` (`\label{sec:obsproc}`). -/
+A_p A_e / (A_p + A_e)` (Section 3.2). -/
 theorem box_volume_conservation {Vp Ve Ap Ae Ac : ℝ}
     (hA : Ap + Ae ≠ 0) (hV : Vp + Ve ≠ 0) (hAc : Ac ≠ 0) :
     let dz := boxDepth Vp Ve Ap Ae
@@ -132,7 +142,7 @@ theorem box_volume_conservation {Vp Ve Ap Ae Ac : ℝ}
 /-! ### 2. Volume-Weighted Box Averages, Variances, and Observation Covariance -/
 
 /-- Volume-weighted box average `(\sum_{i \in s} V_i X_i) / (\sum_{i \in s} V_i)`
-(`\eqref{eq:T_mean}`). -/
+(Eq. (13)). -/
 @[expose] noncomputable def boxWeightedAvg {ι : Type*} (s : Finset ι) (V X : ι → ℝ) : ℝ :=
   (∑ i ∈ s, V i * X i) / (∑ i ∈ s, V i)
 
@@ -140,7 +150,7 @@ theorem boxWeightedAvg_def {ι : Type*} (s : Finset ι) (V X : ι → ℝ) :
     boxWeightedAvg s V X = (∑ i ∈ s, V i * X i) / (∑ i ∈ s, V i) := rfl
 
 /-- Volume-weighted box variance `(\sum_{i \in s} V_i \sigma_i^2) / (\sum_{i \in s} V_i)`
-(`\eqref{eq:T_sigma}`). -/
+(Eq. (14)). -/
 @[expose] noncomputable def boxWeightedVar {ι : Type*} (s : Finset ι) (V σ : ι → ℝ) : ℝ :=
   (∑ i ∈ s, V i * σ i ^ 2) / (∑ i ∈ s, V i)
 
@@ -163,7 +173,7 @@ theorem boxWeightedAvg_bounds {ι : Type*} (s : Finset ι) (V X : ι → ℝ) {a
   · simpa only [mul_comm] using mul_le_mul_of_nonneg_left (hX i hi).1 (hV_nonneg i hi)
   · simpa only [mul_comm] using mul_le_mul_of_nonneg_left (hX i hi).2 (hV_nonneg i hi)
 
-/-- Nonnegativity of the volume-weighted box variance `\eqref{eq:T_sigma}`. -/
+/-- Nonnegativity of the volume-weighted box variance (Eq. (14)). -/
 theorem boxWeightedVar_nonneg {ι : Type*} (s : Finset ι) (V σ : ι → ℝ)
     (hV_nonneg : ∀ i ∈ s, 0 ≤ V i) :
     0 ≤ boxWeightedVar s V σ := by
@@ -174,7 +184,7 @@ theorem boxWeightedVar_nonneg {ι : Type*} (s : Finset ι) (V σ : ι → ℝ)
 
 /-- Diagonal `4 × 4` observational error covariance matrix
 `\Sigma_d = \mathrm{diag}(\sigma_{T,p}^2, \sigma_{T,e}^2, \sigma_{S,p}^2, \sigma_{S,e}^2)`
-(`\label{sec:obsproc}`). -/
+(Section 3.2). -/
 @[expose] noncomputable def obsErrCovDiag (σTp σTe σSp σSe : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
   Matrix.diagonal ![σTp ^ 2, σTe ^ 2, σSp ^ 2, σSe ^ 2]
 
@@ -200,7 +210,7 @@ theorem obsErrCovDiag_posDef {σTp σTe σSp σSe : ℝ}
 /-! ### 3. Harmonic Surface Forcing, Nondimensional Scales, and Climate Change -/
 
 /-- Annual harmonic regression `T_0 + T_{\sin} \sin(2\pi t / \tau) + T_{\cos} \cos(2\pi t / \tau)`
-(`\eqref{eq:T_regression}`). -/
+(Eq. (15)). -/
 @[expose] noncomputable def harmonicForcing (T₀ Tsin Tcos τ t : ℝ) : ℝ :=
   T₀ + Tsin * Real.sin (2 * Real.pi * t / τ) + Tcos * Real.cos (2 * Real.pi * t / τ)
 
@@ -208,7 +218,7 @@ theorem harmonicForcing_def (T₀ Tsin Tcos τ t : ℝ) :
     harmonicForcing T₀ Tsin Tcos τ t =
       T₀ + Tsin * Real.sin (2 * Real.pi * t / τ) + Tcos * Real.cos (2 * Real.pi * t / τ) := rfl
 
-/-- Seasonal amplitude `\sqrt{T_{\cos}^2 + T_{\sin}^2}` (Table `\ref{tab:TS_surface}`). -/
+/-- Seasonal amplitude `\sqrt{T_{\cos}^2 + T_{\sin}^2}` (Table 3). -/
 @[expose] noncomputable def seasonalAmplitude (Tcos Tsin : ℝ) : ℝ :=
   Real.sqrt (Tcos ^ 2 + Tsin ^ 2)
 
@@ -245,7 +255,7 @@ theorem harmonicForcing_bound (T₀ Tsin Tcos τ t : ℝ) :
 theorem nondimFreqScale_def (kT dz Ω_dim : ℝ) :
     nondimFreqScale kT dz Ω_dim = Ω_dim / (kT / dz) := rfl
 
-/-- Nondimensional thermal seasonal forcing amplitude `B` (Table `\ref{tab:buddParam}`). -/
+/-- Nondimensional thermal seasonal forcing amplitude `B` (Table 4). -/
 @[expose] noncomputable def nondimThermalAmpScale (kT αT γ dz dyp dye B_dim : ℝ) : ℝ :=
   B_dim / (kT / (αT * γ * dz) * meanMeridionalWidth dyp dye)
 
@@ -253,7 +263,7 @@ theorem nondimThermalAmpScale_def (kT αT γ dz dyp dye B_dim : ℝ) :
     nondimThermalAmpScale kT αT γ dz dyp dye B_dim =
       B_dim / (kT / (αT * γ * dz) * meanMeridionalWidth dyp dye) := rfl
 
-/-- Nondimensional haline seasonal forcing amplitude `\hat{B}` (Table `\ref{tab:buddParam}`). -/
+/-- Nondimensional haline seasonal forcing amplitude `\hat{B}` (Table 4). -/
 @[expose] noncomputable def nondimHalineAmpScale (kS kT αS γ dz dyp dye B_hat_dim : ℝ) : ℝ :=
   B_hat_dim / ((kT / kS) * (kT / (αS * γ * dz) * meanMeridionalWidth dyp dye))
 
@@ -318,6 +328,127 @@ theorem nondimEta2_harmonic_diff
   have harg : 2 * Real.pi / τ * t_dim = 2 * Real.pi * t_dim / τ := div_mul_eq_mul_div _ _ _
   rw [harg]; field_simp [hkS, hkT, hdz, hγ, hαS, hy]; ring
 
+/-- Harmonic addition identity: `a \sin\theta + b \cos\theta =
+\sqrt{b^2 + a^2} \sin(\theta + \varphi)` for a constant phase `\varphi`. -/
+theorem exists_phase_harmonic_add (a b : ℝ) :
+    ∃ φ : ℝ, ∀ θ : ℝ,
+      a * Real.sin θ + b * Real.cos θ = seasonalAmplitude b a * Real.sin (θ + φ) := by
+  let z : ℂ := ⟨a, b⟩
+  have hnorm : ‖z‖ = seasonalAmplitude b a := by
+    rw [Complex.norm_def, Complex.normSq_apply]
+    simp [z, seasonalAmplitude, sq, add_comm]
+  refine ⟨z.arg, fun θ ↦ ?_⟩
+  have ha := Complex.norm_mul_cos_arg z
+  have hb := Complex.norm_mul_sin_arg z
+  rw [← hnorm, Real.sin_add]
+  change z.re * Real.sin θ + z.im * Real.cos θ =
+    ‖z‖ * (Real.sin θ * Real.cos z.arg + Real.cos θ * Real.sin z.arg)
+  rw [← ha, ← hb]
+  ring
+
+/-- Phase-shifted representation of general harmonic surface forcing (Eq. (15))
+with arbitrary cosine coefficient `T_{\cos}`. -/
+theorem harmonicForcing_eq_phase_shifted (T₀ Tsin Tcos τ : ℝ) :
+    ∃ φ : ℝ, ∀ t : ℝ,
+      harmonicForcing T₀ Tsin Tcos τ t =
+        T₀ + seasonalAmplitude Tcos Tsin * Real.sin (2 * Real.pi * t / τ + φ) := by
+  obtain ⟨φ, hφ⟩ := exists_phase_harmonic_add Tsin Tcos
+  refine ⟨φ, fun t ↦ ?_⟩
+  rw [harmonicForcing_def, add_assoc, hφ (2 * Real.pi * t / τ)]
+
+/-- Evaluating `nondimEta1` on general harmonic surface temperatures (`T_{\cos}` arbitrary)
+reduces to `forcingEta1` with seasonal amplitude
+`\sqrt{(T_{e,\cos} - T_{p,\cos})^2 + (T_{e,\sin} - T_{p,\sin})^2}` and a constant phase shift
+`\varphi` (Section 3.2, Eq. (15) and Table 4). -/
+theorem nondimEta1_harmonic_diff_general
+    {dz γ αT dyp dye kT Te0 Te_sin Te_cos Tp0 Tp_sin Tp_cos τ : ℝ}
+    (hdz : dz ≠ 0) (hγ : γ ≠ 0) (hαT : αT ≠ 0) (hdyp : dyp ≠ 0) (hdye : dye ≠ 0)
+    (hsum : dyp + dye ≠ 0) (hkT : kT ≠ 0) (hτ : τ ≠ 0) :
+    ∃ φ : ℝ, ∀ t_dim : ℝ,
+      nondimEta1 dz γ αT dyp dye kT
+        (harmonicForcing Te0 Te_sin Te_cos τ t_dim)
+        (harmonicForcing Tp0 Tp_sin Tp_cos τ t_dim) =
+        forcingEta1
+          (nondimEta1 dz γ αT dyp dye kT Te0 Tp0)
+          (nondimThermalAmpScale kT αT γ dz dyp dye
+            (seasonalAmplitude (Te_cos - Tp_cos) (Te_sin - Tp_sin)))
+          (nondimFreqScale kT dz (2 * Real.pi / τ))
+          (nondimTime kT dz t_dim + φ / nondimFreqScale kT dz (2 * Real.pi / τ)) := by
+  obtain ⟨φ, hφ⟩ := exists_phase_harmonic_add (Te_sin - Tp_sin) (Te_cos - Tp_cos)
+  refine ⟨φ, fun t_dim ↦ ?_⟩
+  have hy : meanMeridionalWidth dyp dye ≠ 0 := by
+    have hmean : meanMeridionalWidth dyp dye = dyp * dye / (dyp + dye) := rfl
+    rw [hmean]; exact div_ne_zero (mul_ne_zero hdyp hdye) hsum
+  have hΩ : nondimFreqScale kT dz (2 * Real.pi / τ) ≠ 0 := by
+    rw [nondimFreqScale_def]
+    exact div_ne_zero (div_ne_zero (mul_ne_zero two_ne_zero Real.pi_ne_zero) hτ)
+      (div_ne_zero hkT hdz)
+  have h1 : ∀ a b : ℝ, nondimEta1 dz γ αT dyp dye kT a b =
+      dz * γ * αT / (meanMeridionalWidth dyp dye * kT) * (a - b) := fun _ _ ↦ rfl
+  have hf1 : ∀ η₁ B Ω t : ℝ, forcingEta1 η₁ B Ω t = η₁ + B * Real.sin (Ω * t) := fun _ _ _ _ ↦ rfl
+  have hphase : nondimFreqScale kT dz (2 * Real.pi / τ) *
+      (nondimTime kT dz t_dim + φ / nondimFreqScale kT dz (2 * Real.pi / τ)) =
+      2 * Real.pi * t_dim / τ + φ := by
+    rw [mul_add, mul_div_cancel₀ _ hΩ, nondimFreqScale_mul_nondimTime hkT hdz,
+      div_mul_eq_mul_div]
+  rw [hf1, hphase, h1, h1, harmonicForcing_def, harmonicForcing_def, nondimThermalAmpScale_def]
+  have hdiff : Te0 + Te_sin * Real.sin (2 * Real.pi * t_dim / τ) +
+      Te_cos * Real.cos (2 * Real.pi * t_dim / τ) -
+      (Tp0 + Tp_sin * Real.sin (2 * Real.pi * t_dim / τ) +
+      Tp_cos * Real.cos (2 * Real.pi * t_dim / τ)) =
+      (Te0 - Tp0) +
+        ((Te_sin - Tp_sin) * Real.sin (2 * Real.pi * t_dim / τ) +
+          (Te_cos - Tp_cos) * Real.cos (2 * Real.pi * t_dim / τ)) := by ring
+  rw [hdiff, hφ (2 * Real.pi * t_dim / τ)]
+  field_simp [hdz, hγ, hαT, hy, hkT]
+
+/-- Evaluating `nondimEta2` on general harmonic surface salinities (`S_{\cos}` arbitrary)
+reduces to `forcingEta2` with seasonal amplitude
+`\sqrt{(S_{e,\cos} - S_{p,\cos})^2 + (S_{e,\sin} - S_{p,\sin})^2}` and a constant phase shift
+`\varphi` (Section 3.2, Eq. (15) and Table 4). -/
+theorem nondimEta2_harmonic_diff_general
+    {kS kT dz γ αS dyp dye Se0 Se_sin Se_cos Sp0 Sp_sin Sp_cos τ : ℝ}
+    (hkS : kS ≠ 0) (hkT : kT ≠ 0) (hdz : dz ≠ 0) (hγ : γ ≠ 0) (hαS : αS ≠ 0)
+    (hdyp : dyp ≠ 0) (hdye : dye ≠ 0) (hsum : dyp + dye ≠ 0) (hτ : τ ≠ 0) :
+    ∃ φ : ℝ, ∀ t_dim : ℝ,
+      nondimEta2 kS kT dz γ αS dyp dye
+        (harmonicForcing Se0 Se_sin Se_cos τ t_dim)
+        (harmonicForcing Sp0 Sp_sin Sp_cos τ t_dim) =
+        forcingEta2
+          (nondimEta2 kS kT dz γ αS dyp dye Se0 Sp0)
+          (nondimHalineAmpScale kS kT αS γ dz dyp dye
+            (seasonalAmplitude (Se_cos - Sp_cos) (Se_sin - Sp_sin)))
+          (nondimFreqScale kT dz (2 * Real.pi / τ))
+          (nondimTime kT dz t_dim + φ / nondimFreqScale kT dz (2 * Real.pi / τ)) := by
+  obtain ⟨φ, hφ⟩ := exists_phase_harmonic_add (Se_sin - Sp_sin) (Se_cos - Sp_cos)
+  refine ⟨φ, fun t_dim ↦ ?_⟩
+  have hy : meanMeridionalWidth dyp dye ≠ 0 := by
+    have hmean : meanMeridionalWidth dyp dye = dyp * dye / (dyp + dye) := rfl
+    rw [hmean]; exact div_ne_zero (mul_ne_zero hdyp hdye) hsum
+  have hΩ : nondimFreqScale kT dz (2 * Real.pi / τ) ≠ 0 := by
+    rw [nondimFreqScale_def]
+    exact div_ne_zero (div_ne_zero (mul_ne_zero two_ne_zero Real.pi_ne_zero) hτ)
+      (div_ne_zero hkT hdz)
+  have h2 : ∀ a b : ℝ, nondimEta2 kS kT dz γ αS dyp dye a b =
+      kS / kT * (dz * γ * αS / (meanMeridionalWidth dyp dye * kT) * (a - b)) := fun _ _ ↦ rfl
+  have hf2 : ∀ η₂ B_hat Ω t : ℝ, forcingEta2 η₂ B_hat Ω t = η₂ + B_hat * Real.sin (Ω * t) :=
+    fun _ _ _ _ ↦ rfl
+  have hphase : nondimFreqScale kT dz (2 * Real.pi / τ) *
+      (nondimTime kT dz t_dim + φ / nondimFreqScale kT dz (2 * Real.pi / τ)) =
+      2 * Real.pi * t_dim / τ + φ := by
+    rw [mul_add, mul_div_cancel₀ _ hΩ, nondimFreqScale_mul_nondimTime hkT hdz,
+      div_mul_eq_mul_div]
+  rw [hf2, hphase, h2, h2, harmonicForcing_def, harmonicForcing_def, nondimHalineAmpScale_def]
+  have hdiff : Se0 + Se_sin * Real.sin (2 * Real.pi * t_dim / τ) +
+      Se_cos * Real.cos (2 * Real.pi * t_dim / τ) -
+      (Sp0 + Sp_sin * Real.sin (2 * Real.pi * t_dim / τ) +
+      Sp_cos * Real.cos (2 * Real.pi * t_dim / τ)) =
+      (Se0 - Sp0) +
+        ((Se_sin - Sp_sin) * Real.sin (2 * Real.pi * t_dim / τ) +
+          (Se_cos - Sp_cos) * Real.cos (2 * Real.pi * t_dim / τ)) := by ring
+  rw [hdiff, hφ (2 * Real.pi * t_dim / τ)]
+  field_simp [hkS, hkT, hdz, hγ, hαS, hy]
+
 /-- Greenland ice-sheet freshwater discharge `m^* = V_{\mathrm{ice}} / t_{\mathrm{melt}}`. -/
 @[expose] noncomputable def iceMeltDischarge (V_ice t_melt : ℝ) : ℝ := V_ice / t_melt
 
@@ -355,9 +486,9 @@ theorem arctic_amplification_eta1_strictAnti
   have hneg : -(r_e * (t₂ - t₁)) < 0 := neg_neg_of_pos (mul_pos hre (sub_pos.mpr ht))
   linarith
 
-/-! ### 4. Parameter Initialization Objective (`\eqref{eq:minimization}`) -/
+/-! ### 4. Parameter Initialization Objective (Eq. (16)) -/
 
-/-- Weighted least-squares objective `\eqref{eq:minimization}` for parameter initialization. -/
+/-- Weighted least-squares objective (Eq. (16)) for parameter initialization. -/
 @[expose] noncomputable def paramInitObjective
     (dT dTeq σTe σTp dS dSeq σSe σSp Q Qeq σQ : ℝ) : ℝ :=
   (dT - dTeq) ^ 2 / (σTe ^ 2 + σTp ^ 2) +
@@ -371,7 +502,7 @@ theorem paramInitObjective_def
         (dS - dSeq) ^ 2 / (σSe ^ 2 + σSp ^ 2) +
         (Q - Qeq) ^ 2 / σQ ^ 2 := rfl
 
-/-- Nonnegativity of `paramInitObjective` (`\eqref{eq:minimization}`). -/
+/-- Nonnegativity of `paramInitObjective` (Eq. (16)). -/
 theorem paramInitObjective_nonneg
     (dT dTeq σTe σTp dS dSeq σSe σSp Q Qeq σQ : ℝ) :
     0 ≤ paramInitObjective dT dTeq σTe σTp dS dSeq σSe σSp Q Qeq σQ := by
@@ -392,7 +523,7 @@ theorem paramInitObjective_eq_zero_iff
   rw [add_eq_zero_iff_of_nonneg h12 h3, add_eq_zero_iff_of_nonneg h1 h2]
   simp only [div_eq_zero_iff, sq_eq_zero_iff, sub_eq_zero, hT, hS, hQ, or_false, and_assoc]
 
-/-! ### 5. Augmented ETKF Update and Multivariate Log-Normal Mode (`\label{app:kalman}`) -/
+/-! ### 5. Augmented ETKF Update and Multivariate Log-Normal Mode (Appendix B) -/
 
 /-- Observation matrix `H : \mathbb{R}^7 \to \mathbb{R}^4` sending
 `[T_{e*}, T_{p*}, S_{e*}, S_{p*}, \log \tilde{\kappa}_T, \log \tilde{\kappa}_S,
@@ -419,8 +550,371 @@ theorem stommelObsMatrix_mulVec (x : Fin 7 → ℝ) :
   ext i
   fin_cases i <;> simp [stommelObsMatrix_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_succ]
 
+section BayesianDensityRecursion
+
+open MeasureTheory
+open scoped ENNReal
+
+/-- Prediction step (a priori density at time `t`) in Eq. (18):
+`p(\mathbf{x}_t \mid \mathbf{d}_{0:t-1}) =
+ \int p(\mathbf{x}_t \mid \mathbf{x}_{t-1}) p(\mathbf{x}_{t-1} \mid \mathbf{d}_{0:t-1})
+ \, \mathrm{d}\mathbf{x}_{t-1}`. -/
+@[expose] noncomputable def bayesPredictDensity {X : Type*} [MeasurableSpace X]
+    (μ : Measure X) (trans : X → X → ℝ) (postPrev : X → ℝ) (x : X) : ℝ :=
+  ∫ xprev, trans x xprev * postPrev xprev ∂μ
+
+theorem bayesPredictDensity_def {X : Type*} [MeasurableSpace X]
+    (μ : Measure X) (trans : X → X → ℝ) (postPrev : X → ℝ) (x : X) :
+    bayesPredictDensity μ trans postPrev x = ∫ xprev, trans x xprev * postPrev xprev ∂μ := rfl
+
+/-- Normalization constant `Z = \int p(\mathbf{d}_t \mid \mathbf{x}_t)
+p(\mathbf{x}_t \mid \mathbf{d}_{0:t-1}) \, \mathrm{d}\mathbf{x}_t` in Bayes' rule
+(Eq. (18)). -/
+@[expose] noncomputable def bayesNormConst {X : Type*} [MeasurableSpace X]
+    (μ : Measure X) (lik prior : X → ℝ) : ℝ :=
+  ∫ x, lik x * prior x ∂μ
+
+theorem bayesNormConst_def {X : Type*} [MeasurableSpace X]
+    (μ : Measure X) (lik prior : X → ℝ) :
+    bayesNormConst μ lik prior = ∫ x, lik x * prior x ∂μ := rfl
+
+/-- Bayesian update step (a posteriori density) in Eq. (18):
+`p(\mathbf{x}_t \mid \mathbf{d}_{0:t}) = p(\mathbf{d}_t \mid \mathbf{x}_t)
+p(\mathbf{x}_t \mid \mathbf{d}_{0:t-1}) / Z_t`. -/
+@[expose] noncomputable def bayesUpdateDensity {X : Type*} [MeasurableSpace X]
+    (μ : Measure X) (lik prior : X → ℝ) (x : X) : ℝ :=
+  lik x * prior x / bayesNormConst μ lik prior
+
+theorem bayesUpdateDensity_def {X : Type*} [MeasurableSpace X]
+    (μ : Measure X) (lik prior : X → ℝ) (x : X) :
+    bayesUpdateDensity μ lik prior x = lik x * prior x / bayesNormConst μ lik prior := rfl
+
+/-- Inductive a priori density `p(\mathbf{x}_t \mid \mathbf{d}_{0:t-1})` generated from
+initial prior `p_0`, transition densities `trans`, and observation likelihoods `lik`
+(Eq. (18)). -/
+@[expose] noncomputable def bayesPriorDensity {X : Type*} [MeasurableSpace X]
+    (μ : Measure X) (p₀ : X → ℝ) (trans : ℕ → X → X → ℝ) (lik : ℕ → X → ℝ) :
+    ℕ → X → ℝ
+  | 0 => p₀
+  | t + 1 =>
+      bayesPredictDensity μ (trans (t + 1))
+        (bayesUpdateDensity μ (lik t) (bayesPriorDensity μ p₀ trans lik t))
+
+/-- Inductive a posteriori density `p(\mathbf{x}_t \mid \mathbf{d}_{0:t})` generated by
+Eq. (18) at timestep `t`. -/
+@[expose] noncomputable def bayesPostDensity {X : Type*} [MeasurableSpace X]
+    (μ : Measure X) (p₀ : X → ℝ) (trans : ℕ → X → X → ℝ) (lik : ℕ → X → ℝ)
+    (t : ℕ) (x : X) : ℝ :=
+  bayesUpdateDensity μ (lik t) (bayesPriorDensity μ p₀ trans lik t) x
+
+theorem bayesPriorDensity_zero {X : Type*} [MeasurableSpace X]
+    (μ : Measure X) (p₀ : X → ℝ) (trans : ℕ → X → X → ℝ) (lik : ℕ → X → ℝ) :
+    bayesPriorDensity μ p₀ trans lik 0 = p₀ := rfl
+
+theorem bayesPriorDensity_succ {X : Type*} [MeasurableSpace X]
+    (μ : Measure X) (p₀ : X → ℝ) (trans : ℕ → X → X → ℝ) (lik : ℕ → X → ℝ) (t : ℕ) :
+    bayesPriorDensity μ p₀ trans lik (t + 1) =
+      bayesPredictDensity μ (trans (t + 1)) (bayesPostDensity μ p₀ trans lik t) := rfl
+
+theorem bayesPostDensity_def {X : Type*} [MeasurableSpace X]
+    (μ : Measure X) (p₀ : X → ℝ) (trans : ℕ → X → X → ℝ) (lik : ℕ → X → ℝ)
+    (t : ℕ) (x : X) :
+    bayesPostDensity μ p₀ trans lik t x =
+      lik t x * bayesPriorDensity μ p₀ trans lik t x /
+        bayesNormConst μ (lik t) (bayesPriorDensity μ p₀ trans lik t) := rfl
+
+private lemma bayesUpdate_step_wellposed {X : Type*} [MeasurableSpace X]
+    (μ : Measure X) {lik prior : X → ℝ}
+    (hprior_nn : ∀ x, 0 ≤ prior x) (hprior_meas : Measurable prior)
+    (hprior_int : Integrable prior μ) (hprior_one : ∫ x, prior x ∂μ = 1)
+    (hlik_meas : Measurable lik) (hlik_pos : ∀ x, 0 < lik x)
+    (hlik_bdd : ∃ C : ℝ, ∀ x, lik x ≤ C) :
+    0 < bayesNormConst μ lik prior ∧
+      (∀ x, 0 ≤ bayesUpdateDensity μ lik prior x) ∧
+      Measurable (bayesUpdateDensity μ lik prior) ∧
+      Integrable (bayesUpdateDensity μ lik prior) μ ∧
+      ∫ x, bayesUpdateDensity μ lik prior x ∂μ = 1 := by
+  obtain ⟨C, hC⟩ := hlik_bdd
+  have hprod_nn : ∀ x, 0 ≤ lik x * prior x :=
+    fun x ↦ mul_nonneg (hlik_pos x).le (hprior_nn x)
+  have hprod_meas : Measurable (fun x ↦ lik x * prior x) := hlik_meas.mul hprior_meas
+  have hprod_int : Integrable (fun x ↦ lik x * prior x) μ := by
+    refine (hprior_int.const_mul C).mono' hprod_meas.aestronglyMeasurable ?_
+    refine ae_of_all μ fun x ↦ ?_
+    rw [Real.norm_of_nonneg (hprod_nn x)]
+    exact mul_le_mul_of_nonneg_right (hC x) (hprior_nn x)
+  have hZ_nn : 0 ≤ bayesNormConst μ lik prior := integral_nonneg hprod_nn
+  have hZ_pos : 0 < bayesNormConst μ lik prior := by
+    refine lt_of_le_of_ne hZ_nn ?_
+    intro hZ0
+    have hae : (fun x ↦ lik x * prior x) =ᵐ[μ] 0 :=
+      (integral_eq_zero_iff_of_nonneg_ae (ae_of_all μ hprod_nn) hprod_int).mp hZ0.symm
+    have hprior_ae0 : prior =ᵐ[μ] 0 := by
+      filter_upwards [hae] with x hx
+      exact (mul_eq_zero.mp hx).resolve_left (hlik_pos x).ne'
+    have hint0 : ∫ x, prior x ∂μ = 0 := integral_eq_zero_of_ae hprior_ae0
+    linarith
+  refine ⟨hZ_pos, ?_, ?_, ?_, ?_⟩
+  · exact fun x ↦ div_nonneg (hprod_nn x) hZ_pos.le
+  · exact hprod_meas.div_const _
+  · exact hprod_int.div_const _
+  · simp only [bayesUpdateDensity_def, integral_div]
+    exact div_self hZ_pos.ne'
+
+private lemma bayesPredict_step_wellposed {X : Type*} [MeasurableSpace X]
+    (μ : Measure X) [SigmaFinite μ] {trans : X → X → ℝ} {post : X → ℝ}
+    (htrans_meas : Measurable (Function.uncurry trans))
+    (htrans_nn : ∀ x xprev, 0 ≤ trans x xprev)
+    (htrans_int : ∀ xprev, Integrable (fun x ↦ trans x xprev) μ)
+    (htrans_one : ∀ xprev, ∫ x, trans x xprev ∂μ = 1)
+    (hpost_nn : ∀ x, 0 ≤ post x) (hpost_meas : Measurable post)
+    (hpost_int : Integrable post μ) (hpost_one : ∫ x, post x ∂μ = 1) :
+    (∀ x, 0 ≤ bayesPredictDensity μ trans post x) ∧
+      Measurable (bayesPredictDensity μ trans post) ∧
+      Integrable (bayesPredictDensity μ trans post) μ ∧
+      ∫ x, bayesPredictDensity μ trans post x ∂μ = 1 := by
+  let F : X × X → ℝ := fun p ↦ trans p.1 p.2 * post p.2
+  have hF_meas : Measurable F := htrans_meas.mul (hpost_meas.comp measurable_snd)
+  have hF_nn : ∀ p, 0 ≤ F p := fun p ↦ mul_nonneg (htrans_nn p.1 p.2) (hpost_nn p.2)
+  have hlint_post : ∫⁻ xprev, ENNReal.ofReal (post xprev) ∂μ = 1 := by
+    rw [← ofReal_integral_eq_lintegral_ofReal hpost_int (ae_of_all μ hpost_nn), hpost_one,
+      ENNReal.ofReal_one]
+  have hlint_F : ∫⁻ p, ENNReal.ofReal (F p) ∂(μ.prod μ) < ⊤ := by
+    rw [lintegral_prod (fun p ↦ ENNReal.ofReal (F p))
+      (ENNReal.measurable_ofReal.comp hF_meas).aemeasurable]
+    rw [lintegral_lintegral_swap
+      (f := fun x xprev ↦ ENNReal.ofReal (trans x xprev * post xprev))
+      (ENNReal.measurable_ofReal.comp hF_meas).aemeasurable]
+    have hinner : ∀ xprev,
+        (∫⁻ x, ENNReal.ofReal (trans x xprev * post xprev) ∂μ) = ENNReal.ofReal (post xprev) := by
+      intro xprev
+      have heq : (fun x ↦ ENNReal.ofReal (trans x xprev * post xprev)) =
+          fun x ↦ ENNReal.ofReal (trans x xprev) * ENNReal.ofReal (post xprev) := by
+        ext x; exact ENNReal.ofReal_mul (htrans_nn x xprev)
+      have htx : Measurable (fun x ↦ ENNReal.ofReal (trans x xprev)) :=
+        ENNReal.measurable_ofReal.comp (htrans_meas.comp (measurable_id.prodMk measurable_const))
+      rw [heq, lintegral_mul_const _ htx]
+      rw [← ofReal_integral_eq_lintegral_ofReal (htrans_int xprev)
+        (ae_of_all μ (fun x ↦ htrans_nn x xprev)), htrans_one xprev, ENNReal.ofReal_one, one_mul]
+    simp_rw [hinner, hlint_post]
+    exact ENNReal.one_lt_top
+  have hF_int : Integrable F (μ.prod μ) := by
+    refine ⟨hF_meas.aestronglyMeasurable, ?_⟩
+    change ∫⁻ p, ‖F p‖ₑ ∂(μ.prod μ) < ⊤
+    have heq : (fun p ↦ ‖F p‖ₑ) = fun p ↦ ENNReal.ofReal (F p) := by
+      ext p; exact Real.eNorm_of_nonneg (hF_nn p)
+    rwa [heq]
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · exact fun x ↦ integral_nonneg (fun xprev ↦ hF_nn (x, xprev))
+  · exact (StronglyMeasurable.integral_prod_right' (ν := μ) hF_meas.stronglyMeasurable).measurable
+  · exact hF_int.integral_prod_left
+  · calc
+      ∫ x, bayesPredictDensity μ trans post x ∂μ
+          = ∫ x, (∫ xprev, trans x xprev * post xprev ∂μ) ∂μ := rfl
+      _ = ∫ xprev, (∫ x, trans x xprev * post xprev ∂μ) ∂μ := integral_integral_swap hF_int
+      _ = ∫ xprev, (∫ x, trans x xprev ∂μ) * post xprev ∂μ := by
+            congr 1; ext xprev; exact integral_mul_const (post xprev) (fun x ↦ trans x xprev)
+      _ = ∫ xprev, post xprev ∂μ := by
+            congr 1; ext xprev; rw [htrans_one xprev, one_mul]
+      _ = 1 := hpost_one
+
+/-- **Inductive well-posedness of Bayesian filtering (Eq. (18))**: starting from a
+normalized initial prior `p_0` with Markov transition densities `trans` and positive bounded
+measurable likelihoods `lik`, every prior density `bayesPriorDensity` and posterior density
+`bayesPostDensity` for `t ≥ 0` is nonnegative, measurable, integrable with total integral `1`,
+and has strictly positive normalizing constant `bayesNormConst`. -/
+theorem bayesFilter_inductive_wellposed {X : Type*} [MeasurableSpace X]
+    (μ : Measure X) [SigmaFinite μ] {p₀ : X → ℝ} {trans : ℕ → X → X → ℝ} {lik : ℕ → X → ℝ}
+    (hp₀_meas : Measurable p₀) (hp₀_nn : ∀ x, 0 ≤ p₀ x)
+    (hp₀_int : Integrable p₀ μ) (hp₀_one : ∫ x, p₀ x ∂μ = 1)
+    (htrans_meas : ∀ t, Measurable (Function.uncurry (trans t)))
+    (htrans_nn : ∀ t x xprev, 0 ≤ trans t x xprev)
+    (htrans_int : ∀ t xprev, Integrable (fun x ↦ trans t x xprev) μ)
+    (htrans_one : ∀ t xprev, ∫ x, trans t x xprev ∂μ = 1)
+    (hlik_meas : ∀ t, Measurable (lik t)) (hlik_pos : ∀ t x, 0 < lik t x)
+    (hlik_bdd : ∀ t, ∃ C : ℝ, ∀ x, lik t x ≤ C) (t : ℕ) :
+    ((∀ x, 0 ≤ bayesPriorDensity μ p₀ trans lik t x) ∧
+      Measurable (bayesPriorDensity μ p₀ trans lik t) ∧
+      Integrable (bayesPriorDensity μ p₀ trans lik t) μ ∧
+      ∫ x, bayesPriorDensity μ p₀ trans lik t x ∂μ = 1) ∧
+      0 < bayesNormConst μ (lik t) (bayesPriorDensity μ p₀ trans lik t) ∧
+    ((∀ x, 0 ≤ bayesPostDensity μ p₀ trans lik t x) ∧
+      Measurable (bayesPostDensity μ p₀ trans lik t) ∧
+      Integrable (bayesPostDensity μ p₀ trans lik t) μ ∧
+      ∫ x, bayesPostDensity μ p₀ trans lik t x ∂μ = 1) := by
+  induction t with
+  | zero =>
+      have hupd := bayesUpdate_step_wellposed μ hp₀_nn hp₀_meas hp₀_int hp₀_one
+        (hlik_meas 0) (hlik_pos 0) (hlik_bdd 0)
+      exact ⟨⟨hp₀_nn, hp₀_meas, hp₀_int, hp₀_one⟩, hupd.1, hupd.2⟩
+  | succ t ih =>
+      rcases ih with ⟨_, _, hpost_nn, hpost_meas, hpost_int, hpost_one⟩
+      have hpred := bayesPredict_step_wellposed μ (htrans_meas (t + 1)) (htrans_nn (t + 1))
+        (htrans_int (t + 1)) (htrans_one (t + 1)) hpost_nn hpost_meas hpost_int hpost_one
+      have hupd := bayesUpdate_step_wellposed μ hpred.1 hpred.2.1 hpred.2.2.1 hpred.2.2.2
+        (hlik_meas (t + 1)) (hlik_pos (t + 1)) (hlik_bdd (t + 1))
+      exact ⟨hpred, hupd.1, hupd.2⟩
+
+/-- **Bayes density-recursion integral identity (Eq. (18))**: for every step
+`t + 1 > 0`, the posterior density `p(\mathbf{x}_{t+1} \mid \mathbf{d}_{0:t+1})` is proportional
+with positive normalization constant `Z_{t+1}^{-1}` to
+`p(\mathbf{d}_{t+1} \mid \mathbf{x}_{t+1}) \int p(\mathbf{x}_{t+1} \mid \mathbf{x}_t)
+p(\mathbf{x}_t \mid \mathbf{d}_{0:t}) \, \mathrm{d}\mathbf{x}_t` and integrates to `1`. -/
+theorem bayesFilter_eq_bayes_integral {X : Type*} [MeasurableSpace X]
+    (μ : Measure X) [SigmaFinite μ] {p₀ : X → ℝ} {trans : ℕ → X → X → ℝ} {lik : ℕ → X → ℝ}
+    (hp₀_meas : Measurable p₀) (hp₀_nn : ∀ x, 0 ≤ p₀ x)
+    (hp₀_int : Integrable p₀ μ) (hp₀_one : ∫ x, p₀ x ∂μ = 1)
+    (htrans_meas : ∀ t, Measurable (Function.uncurry (trans t)))
+    (htrans_nn : ∀ t x xprev, 0 ≤ trans t x xprev)
+    (htrans_int : ∀ t xprev, Integrable (fun x ↦ trans t x xprev) μ)
+    (htrans_one : ∀ t xprev, ∫ x, trans t x xprev ∂μ = 1)
+    (hlik_meas : ∀ t, Measurable (lik t)) (hlik_pos : ∀ t x, 0 < lik t x)
+    (hlik_bdd : ∀ t, ∃ C : ℝ, ∀ x, lik t x ≤ C) (t : ℕ) :
+    let Z := bayesNormConst μ (lik (t + 1)) (bayesPriorDensity μ p₀ trans lik (t + 1))
+    0 < Z ∧
+      (∀ x, bayesPostDensity μ p₀ trans lik (t + 1) x =
+        Z⁻¹ * (lik (t + 1) x *
+          ∫ xprev, trans (t + 1) x xprev * bayesPostDensity μ p₀ trans lik t xprev ∂μ)) ∧
+      ∫ x, bayesPostDensity μ p₀ trans lik (t + 1) x ∂μ = 1 := by
+  have hwell := bayesFilter_inductive_wellposed μ hp₀_meas hp₀_nn hp₀_int hp₀_one
+    htrans_meas htrans_nn htrans_int htrans_one hlik_meas hlik_pos hlik_bdd (t + 1)
+  refine ⟨hwell.2.1, fun x ↦ ?_, hwell.2.2.2.2.2⟩
+  rw [bayesPostDensity_def, bayesPriorDensity_succ, bayesPredictDensity_def, div_eq_inv_mul]
+
+/-- Measure-level prediction and Bayesian update under a deterministic transition
+`p(\mathbf{x}_t \mid \mathbf{x}_{t-1}) = \delta(\mathbf{x}_t - \mathcal{M}(\mathbf{x}_{t-1}))`
+(Appendix B): pushforward of `postPrev` along `M`, followed by Bayes
+reweighting by the observation likelihood `lik`. -/
+@[expose] noncomputable def bayesDeterministicStepMeasure {X : Type*} [MeasurableSpace X]
+    (M : X → X) (lik : X → ℝ) (postPrev : Measure X) : Measure X :=
+  let prior := Measure.map M postPrev
+  let Z := ∫⁻ x, ENNReal.ofReal (lik x) ∂prior
+  Z⁻¹ • prior.withDensity (fun x ↦ ENNReal.ofReal (lik x))
+
+theorem bayesDeterministicStepMeasure_isProbability {X : Type*} [MeasurableSpace X]
+    {M : X → X} (hM : Measurable M) {lik : X → ℝ} (hlik_meas : Measurable lik)
+    (hlik_pos : ∀ x, 0 < lik x) (hlik_bdd : ∃ C : ℝ, ∀ x, lik x ≤ C)
+    {postPrev : Measure X} [IsProbabilityMeasure postPrev] :
+    IsProbabilityMeasure (bayesDeterministicStepMeasure M lik postPrev) := by
+  let prior := Measure.map M postPrev
+  have : IsProbabilityMeasure prior :=
+    (Measure.isProbabilityMeasure_map_iff hM.aemeasurable).mpr inferInstance
+  let Z := ∫⁻ x, ENNReal.ofReal (lik x) ∂prior
+  obtain ⟨C, hC⟩ := hlik_bdd
+  have hZ_ne_top : Z ≠ ⊤ := by
+    have hle : Z ≤ ∫⁻ _ : X, ENNReal.ofReal C ∂prior :=
+      lintegral_mono fun x ↦ ENNReal.ofReal_le_ofReal (hC x)
+    have hfin : (∫⁻ _ : X, ENNReal.ofReal C ∂prior) < ⊤ := by simp
+    exact (lt_of_le_of_lt hle hfin).ne
+  have hZ_ne_zero : Z ≠ 0 := by
+    intro hZ0
+    have hae : (fun x ↦ ENNReal.ofReal (lik x)) =ᵐ[prior] 0 :=
+      (lintegral_eq_zero_iff (ENNReal.measurable_ofReal.comp hlik_meas)).mp hZ0
+    obtain ⟨x, hx⟩ := hae.exists
+    exact (ENNReal.ofReal_pos.mpr (hlik_pos x)).ne' hx
+  refine ⟨?_⟩
+  change (Z⁻¹ • prior.withDensity (fun x ↦ ENNReal.ofReal (lik x))) Set.univ = 1
+  rw [smul_apply, smul_eq_mul,
+    withDensity_apply (fun x ↦ ENNReal.ofReal (lik x)) MeasurableSet.univ,
+    Measure.restrict_univ]
+  exact ENNReal.inv_mul_cancel hZ_ne_zero hZ_ne_top
+
+/-- **Stommel augmented-state Bayesian filtering instantiation**: for the 7-dimensional
+augmented state space `Fin 7 → ℝ` with Lebesgue measure, observation operator `stommelObsMatrix`,
+diagonal covariance `obsErrCovDiag \sigma_{T,p} \sigma_{T,e} \sigma_{S,p} \sigma_{S,e}`
+(nonzero standard deviations), and Gaussian observation likelihood `gaussianObsLikelihood`,
+the inductive Bayesian density recursion (Eq. (18)) is well-posed at every timestep
+`t : \mathbb{N}`. -/
+theorem stommel_bayesFilter_wellposed
+    {p₀ : (Fin 7 → ℝ) → ℝ} {trans : ℕ → (Fin 7 → ℝ) → (Fin 7 → ℝ) → ℝ}
+    {σTp σTe σSp σSe : ℝ}
+    (hTp : σTp ≠ 0) (hTe : σTe ≠ 0) (hSp : σSp ≠ 0) (hSe : σSe ≠ 0)
+    (d : ℕ → Fin 4 → ℝ)
+    (hp₀_meas : Measurable p₀) (hp₀_nn : ∀ x, 0 ≤ p₀ x)
+    (hp₀_int : Integrable p₀ volume) (hp₀_one : ∫ x, p₀ x ∂volume = 1)
+    (htrans_meas : ∀ t, Measurable (Function.uncurry (trans t)))
+    (htrans_nn : ∀ t x xprev, 0 ≤ trans t x xprev)
+    (htrans_int : ∀ t xprev, Integrable (fun x ↦ trans t x xprev) volume)
+    (htrans_one : ∀ t xprev, ∫ x, trans t x xprev ∂volume = 1) (t : ℕ) :
+    let R := obsErrCovDiag σTp σTe σSp σSe
+    let lik := fun k ↦ ProbabilityTheory.gaussianObsLikelihood R⁻¹ stommelObsMatrix.mulVec (d k)
+    0 < bayesNormConst volume (lik (t + 1)) (bayesPriorDensity volume p₀ trans lik (t + 1)) ∧
+      (∀ x, bayesPostDensity volume p₀ trans lik (t + 1) x =
+        (bayesNormConst volume (lik (t + 1))
+          (bayesPriorDensity volume p₀ trans lik (t + 1)))⁻¹ *
+          (lik (t + 1) x * ∫ xprev, trans (t + 1) x xprev *
+            bayesPostDensity volume p₀ trans lik t xprev ∂volume)) ∧
+      ∫ x, bayesPostDensity volume p₀ trans lik (t + 1) x ∂volume = 1 := by
+  let R := obsErrCovDiag σTp σTe σSp σSe
+  have hR : R.PosDef := obsErrCovDiag_posDef hTp hTe hSp hSe
+  have hRinv : R⁻¹.PosSemidef := hR.inv.posSemidef
+  let lik : ℕ → (Fin 7 → ℝ) → ℝ :=
+    fun k ↦ ProbabilityTheory.gaussianObsLikelihood R⁻¹ stommelObsMatrix.mulVec (d k)
+  have hlik_meas : ∀ k, Measurable (lik k) := by
+    intro k
+    have hmul : Measurable (fun z : Fin 7 → ℝ ↦ stommelObsMatrix.mulVec z) := by
+      refine measurable_pi_iff.mpr fun i ↦ ?_
+      simp only [Matrix.mulVec, dotProduct]
+      exact Finset.measurable_sum _ fun j _ ↦ measurable_const.mul (measurable_pi_apply j)
+    have hdiff : Measurable (fun z : Fin 7 → ℝ ↦ stommelObsMatrix.mulVec z - d k) :=
+      hmul.sub measurable_const
+    have hRmul : Measurable (fun v : Fin 4 → ℝ ↦ R⁻¹.mulVec v) := by
+      refine measurable_pi_iff.mpr fun i ↦ ?_
+      simp only [Matrix.mulVec, dotProduct]
+      exact Finset.measurable_sum _ fun j _ ↦ measurable_const.mul (measurable_pi_apply j)
+    have hdot : Measurable (fun z : Fin 7 → ℝ ↦
+        dotProduct (stommelObsMatrix.mulVec z - d k)
+          (R⁻¹.mulVec (stommelObsMatrix.mulVec z - d k))) :=
+      Finset.measurable_sum _ fun i _ ↦
+        ((measurable_pi_apply i).comp hdiff).mul ((measurable_pi_apply i).comp (hRmul.comp hdiff))
+    exact Real.measurable_exp.comp (measurable_const.mul hdot).neg
+  have hlik_pos : ∀ k x, 0 < lik k x :=
+    fun k x ↦ ProbabilityTheory.gaussianObsLikelihood_pos R⁻¹ stommelObsMatrix.mulVec (d k) x
+  have hlik_bdd : ∀ k, ∃ C : ℝ, ∀ x, lik k x ≤ C :=
+    fun k ↦ ⟨1, fun x ↦ ProbabilityTheory.gaussianObsLikelihood_le_one hRinv
+      stommelObsMatrix.mulVec (d k) x⟩
+  exact bayesFilter_eq_bayes_integral volume hp₀_meas hp₀_nn hp₀_int hp₀_one
+    htrans_meas htrans_nn htrans_int htrans_one hlik_meas hlik_pos hlik_bdd t
+
+/-- Non-vacuity witness for `stommel_bayesFilter_wellposed` using the unit-hypercube density
+on `Fin 7 → ℝ` and the observational standard deviations from Table 2. -/
+example (d : ℕ → Fin 4 → ℝ) (t : ℕ) :
+    let s : Set (Fin 7 → ℝ) := Set.univ.pi fun _ ↦ Set.Icc (0 : ℝ) 1
+    let p₀ : (Fin 7 → ℝ) → ℝ := s.indicator (fun _ ↦ 1)
+    let trans : ℕ → (Fin 7 → ℝ) → (Fin 7 → ℝ) → ℝ := fun _ x _ ↦ p₀ x
+    let R := obsErrCovDiag (3 / 10) (5 / 10) (7 / 100) (7 / 100)
+    let lik := fun k ↦ ProbabilityTheory.gaussianObsLikelihood R⁻¹ stommelObsMatrix.mulVec (d k)
+    0 < bayesNormConst volume (lik (t + 1)) (bayesPriorDensity volume p₀ trans lik (t + 1)) ∧
+      (∀ x, bayesPostDensity volume p₀ trans lik (t + 1) x =
+        (bayesNormConst volume (lik (t + 1))
+          (bayesPriorDensity volume p₀ trans lik (t + 1)))⁻¹ *
+          (lik (t + 1) x * ∫ xprev, trans (t + 1) x xprev *
+            bayesPostDensity volume p₀ trans lik t xprev ∂volume)) ∧
+      ∫ x, bayesPostDensity volume p₀ trans lik (t + 1) x ∂volume = 1 := by
+  let s : Set (Fin 7 → ℝ) := Set.univ.pi fun _ ↦ Set.Icc (0 : ℝ) 1
+  let p₀ : (Fin 7 → ℝ) → ℝ := s.indicator (fun _ ↦ 1)
+  have hs : MeasurableSet s := MeasurableSet.univ_pi fun _ ↦ measurableSet_Icc
+  have hvol : volume s = 1 := by
+    dsimp only [s]
+    rw [volume_pi, Measure.pi_pi]
+    simp
+  have hp₀_meas : Measurable p₀ := measurable_const.indicator hs
+  have hp₀_nn : ∀ x, 0 ≤ p₀ x := Set.indicator_nonneg fun _ _ ↦ zero_le_one
+  have hp₀_int : Integrable p₀ volume := by
+    rw [integrable_indicator_iff hs]
+    exact integrableOn_const (by simp [hvol])
+  have hp₀_one : ∫ x, p₀ x ∂volume = 1 := by
+    simp [p₀, integral_indicator hs, Measure.real, hvol]
+  exact stommel_bayesFilter_wellposed (p₀ := p₀) (trans := fun _ x _ ↦ p₀ x)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    d hp₀_meas hp₀_nn hp₀_int hp₀_one
+    (fun _ ↦ hp₀_meas.comp measurable_fst)
+    (fun _ x _ ↦ hp₀_nn x) (fun _ _ ↦ hp₀_int) (fun _ _ ↦ hp₀_one) t
+
+end BayesianDensityRecursion
+
 /-- ETKF transform matrix `I_M - A^{\mathsf{T}} H^{\mathsf{T}} ((M - 1)\Sigma_d +
- H A A^{\mathsf{T}} H^{\mathsf{T}})^{-1} H A` (`\label{app:kalman}`). -/
+ H A A^{\mathsf{T}} H^{\mathsf{T}})^{-1} H A` (Appendix B). -/
 @[expose] noncomputable def etkfTransformMatrix {M : ℕ} {ι ny : Type*} [Fintype ι] [Fintype ny]
     [DecidableEq ny] (A : Matrix ι (Fin M) ℝ) (H : Matrix ny ι ℝ) (R : Matrix ny ny ℝ) :
     Matrix (Fin M) (Fin M) ℝ :=
@@ -439,7 +933,7 @@ theorem etkfTransformMatrix_def {M : ℕ} {ι ny : Type*} [Fintype ι] [Fintype 
         Aᵀ * Hᵀ * (((M : ℝ) - 1) • R + H * A * Aᵀ * Hᵀ)⁻¹ * H * A) i j := rfl
 
 /-- Ensemble Kalman gain `K = A A^{\mathsf{T}} H^{\mathsf{T}} (H A A^{\mathsf{T}} H^{\mathsf{T}} +
- (M - 1)\Sigma_d)^{-1}` (`\label{app:kalman}`). -/
+ (M - 1)\Sigma_d)^{-1}` (Appendix B). -/
 @[expose] noncomputable def etkfGain {M : ℕ} {ι ny : Type*} [Fintype ι] [Fintype ny]
     [DecidableEq ny] (A : Matrix ι (Fin M) ℝ) (H : Matrix ny ι ℝ) (R : Matrix ny ny ℝ) :
     Matrix ι ny ℝ :=
@@ -456,7 +950,7 @@ theorem etkfGain_def {M : ℕ} {ι ny : Type*} [Fintype ι] [Fintype ny] [Decida
       (A * Aᵀ * Hᵀ * (H * A * Aᵀ * Hᵀ + ((M : ℝ) - 1) • R)⁻¹) x j := rfl
 
 /-- ETKF analysis ensemble `\hat{\mathbf{x}}^{(n)} = \bar{\mathbf{x}}^f +
- K(\mathbf{d} - H\bar{\mathbf{x}}^f) + (A W)_{\cdot, n}` (`\label{app:kalman}`). -/
+ K(\mathbf{d} - H\bar{\mathbf{x}}^f) + (A W)_{\cdot, n}` (Appendix B). -/
 @[expose] noncomputable def etkfAnalysisEnsemble {M : ℕ} {ι ny : Type*} [Fintype ι] [Fintype ny]
     [DecidableEq ny] (xf : Fin M → ι → ℝ) (H : Matrix ny ι ℝ) (R : Matrix ny ny ℝ)
     (W : Matrix (Fin M) (Fin M) ℝ) (d : ny → ℝ) (n : Fin M) (x : ι) : ℝ :=
@@ -592,7 +1086,7 @@ theorem etkf_analysis_anomaly {M : ℕ} {ι ny : Type*} [Fintype ι] [Fintype ny
 /-- **ETKF transform matrix positivity**: for `M ≥ 2`, `\Sigma_d \succ 0`, and any
 `(H A)^f`, the inverse precision matrix `(I_M + (M - 1)^{-1} A^{\mathsf{T}} H^{\mathsf{T}}
  \Sigma_d^{-1} H A)` is positive definite and `etkfTransformMatrix` equals its inverse and is
-symmetric positive definite (`\label{app:kalman}`). -/
+symmetric positive definite (Appendix B). -/
 theorem etkfTransformMatrix_posDef {M : ℕ} {ι ny : Type*} [Fintype ι] [Fintype ny]
     [DecidableEq ny] (hM : 2 ≤ M) (A : Matrix ι (Fin M) ℝ) (H : Matrix ny ι ℝ)
     {R : Matrix ny ny ℝ} (hR : R.PosDef) :
@@ -835,7 +1329,7 @@ theorem stommel_augmented_etkf_example {M : ℕ} (hM : 2 ≤ M)
   etkf_spectral_update hM xf stommelObsMatrix (obsErrCovDiag_posDef hTp hTe hSp hSe) d
 
 /-- Unnormalized log-density `-\sum_i \log z_i -
- \frac{1}{2} \langle \log z - \mu, \Sigma^{-1} (\log z - \mu) \rangle` (`\label{app:kalman}`). -/
+ \frac{1}{2} \langle \log z - \mu, \Sigma^{-1} (\log z - \mu) \rangle` (Appendix B). -/
 @[expose] noncomputable def logNormalLogDensityUnnorm {ι : Type*} [Fintype ι]
     (μ : ι → ℝ) (Pinv : Matrix ι ι ℝ) (z : ι → ℝ) : ℝ :=
   -(∑ i : ι, Real.log (z i)) -
@@ -856,7 +1350,7 @@ theorem logNormalLogDensityUnnorm_def {ι : Type*} [Fintype ι]
         (1 / 2 : ℝ) * dotProduct (fun i ↦ Real.log (z i) - μ i)
           (Pinv.mulVec (fun i ↦ Real.log (z i) - μ i)) := rfl
 
-/-- Multivariate log-normal mode `\exp(\mu - \Sigma \mathbf{1})` (`\label{app:kalman}`). -/
+/-- Multivariate log-normal mode `\exp(\mu - \Sigma \mathbf{1})` (Appendix B). -/
 @[expose] noncomputable def logNormalMode {ι : Type*} [Fintype ι]
     (μ : ι → ℝ) (P : Matrix ι ι ℝ) (i : ι) : ℝ :=
   Real.exp (μ i - (P.mulVec (fun _ ↦ 1)) i)

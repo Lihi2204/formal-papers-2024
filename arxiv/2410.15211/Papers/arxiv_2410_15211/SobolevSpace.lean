@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yaogan Mensah, "Vector Fourier analysis on
-   compact groups and Assiamoua spaces", arXiv:2410.15211 (v1), https://arxiv.org/abs/2410.15211v1.
+   compact groups and Assiamoua spaces", arXiv:2410.15211 (v2), https://arxiv.org/abs/2410.15211v2.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -65,7 +65,7 @@ in `Papers.arxiv_2410_15211.SobolevExamples`.
 
 ## Formalization Notes
 
-* Section 7, Theorem 7.1(1)–(2) (`arXiv:2410.15211v1`, lines 237–241): the theorem assumes only
+* Section 7, Theorem 7.1(1)–(2) (`arXiv:2410.15211v2`, lines 237–241): the theorem assumes only
   that $A$ is a complex Banach space, claiming that $H_\gamma^s(G, A)$ is always a Banach space
   and continuously embeds into $L^2(G, A)$ with $\|f\|_{L^2(G, A)} \le \|f\|_{H_\gamma^s(G, A)}$.
   Both claims fail for non-Hilbert Banach spaces $A$ in general (explicit counterexamples in

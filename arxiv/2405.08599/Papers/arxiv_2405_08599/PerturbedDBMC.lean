@@ -75,9 +75,9 @@ under standard Lean axioms.
   `Papers.arxiv_2405_08599.IsExpISSLyapunovDini`,
   `Papers.arxiv_2405_08599.dissipative_implies_implication_eISSLyapunov`,
   `Papers.arxiv_2405_08599.isExpISSOn_of_isExpISSLyapunovDini_of_lipschitz`:
-  Carathéodory expISS (Definition 4, Eq. (40) `\label{eq:expISS}`), Clarke
+  Carathéodory expISS (Definition 4, Eq. (40)), Clarke
   and Dini implication-form eISS Lyapunov predicates (Definition 5,
-  Eqs. (41)–(42) `\label{eq:radial}`), dissipative-to-implication reduction
+  Eqs. (41)–(42)), dissipative-to-implication reduction
   (Remark 5), and Lyapunov-to-expISS bridge.
 
 ## Source correspondence
@@ -85,12 +85,12 @@ under standard Lean axioms.
 Corresponds to `manuscript.tex`:
 - Perturbed DBMC protocol Eq. (34) and edge-weight bounds Eq. (35): lines 702–713.
 - Edge-weight deviation Eq. (36) and error dynamics Eqs. (37)–(39): lines 716–735.
-- Global expISS Definition 4 (`\label{def:expISS}`, Eq. (40) `\label{eq:expISS}`), eISS Lyapunov
-  function Definition 5 (`\label{def:eISS}`, Eqs. (41)–(42) `\label{eq:radial}`),
+- Global expISS Definition 4 (Eq. (40)), eISS Lyapunov
+  function Definition 5 (Eqs. (41)–(42)),
   and Remark 5: lines 736–762.
 - Assumption 3, Remark 6, absolute-value protocol Eq. (43), and finite-time nonnegativity proof
-  (Appendix `\label{eq:abs}`):
-  lines 764–777 and 1125–1135. (Eq. (44) `\label{eq:zeta1}` is formalized in `ParentLayers.lean`.)
+  (Appendix Eq. (91)):
+  lines 764–777 and 1125–1135. (Eq. (44) is formalized in `ParentLayers.lean`.)
 -/
 
 public section
@@ -1034,7 +1034,7 @@ theorem isCaratheodorySol_absError_of_hasDerivWithinAt [Fintype V] (G : SimpleGr
 
 /-- Under `IsDBMCGraph` and `IsPerturbedEdgeWeight`, the biased neighbor minimum in Eq. (43) is
 bounded below by `wMin` at every `t ≥ 0` and every state `x`
-(Appendix `\label{eq:abs}`, line 1129). -/
+(Appendix Eq. (91), line 1129). -/
 theorem wMin_le_dbmcNeighborMin_abs [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
     {w : V → V → ℝ} {S : Set V} (hG : IsDBMCGraph G w S)
     {wMin wMax : ℝ} {wPert : ℝ → V → V → ℝ} (hwPert : IsPerturbedEdgeWeight G wMin wMax wPert)

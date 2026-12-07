@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yingru Li, "Simple, unified analysis of
-   Johnson-Lindenstrauss with applications", arXiv:2402.10232 (v1),
+   Johnson-Lindenstrauss with applications", arXiv:2402.10232 (v4),
    https://arxiv.org/abs/2402.10232. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import TauCeti.Probability.Distributions.Beta.Reflection
 # Beta MGF Bound and Sub-Gaussianity of Sphere and Binary-Cube Vectors
 
 This module formalizes Section 3 (`\label{sec:typical-dist}`) of Yingru Li, *"Simple, unified
-analysis of Johnson-Lindenstrauss with applications"* (`arXiv:2402.10232v1`):
+analysis of Johnson-Lindenstrauss with applications"* (`arXiv:2402.10232v4`):
 
 1. **Beta variance, central-moment recurrence, and centered MGF** (`\label{lem:mgf-beta}`):
    * `betaMeasure_mean`, `betaMeasure_variance`, `variance_of_hasLaw_betaMeasure`;

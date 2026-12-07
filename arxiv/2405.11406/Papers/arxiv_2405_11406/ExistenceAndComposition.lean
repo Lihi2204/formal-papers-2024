@@ -11,6 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2405_11406.ProjectionCounterexamples
+import Papers.arxiv_2405_11406.SafetyBarrier
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Topology.Algebra.MetricSpace.Lipschitz
@@ -33,25 +34,33 @@ guarantees for the composed FESSNC projection operator `fessncController` of `ar
   `existence_safe_expStable_of_inward_zbf`, `existence_safe_expStable_unbounded_cylinder`.
 - **Composed FESSNC operator guarantees & non-vacuity**:
   `fessncController_pointwise_safe_and_stable`, `fessncController_zero_eq_zero`,
-  `fessncController_mem_intersection`, `fessncController_ball_quadratic_nonvacuous`.
+  `fessncController_mem_intersection`,
+  `fessncController_isSafeControlLaw_of_quadratic_diffusion_bound`,
+  `fessncController_isSafeControlLaw_of_tangent_diffusion`,
+  `fessncController_safe_and_expStable_of_tangent_diffusion`,
+  `fessncController_ball_quadratic_nonvacuous`,
+  `itoFessncController_pointwise_safe_and_stable`, `itoFessncController_zero_eq_zero`,
+  `itoFessncController_isSafeControlLaw`, `itoFessncController_safe_and_expStable`,
+  `itoFessncController_non_tangent_nonvacuous`.
 
 ## Source correspondence
 Anchored to `main.tex` (`arXiv:2405.11406v1`): Section 4.2
-(`\label{thm5}`, `\label{rem1}`), Section 5 (`\label{algo1}`), and Appendix A.6
-(`\label{proof thm5}`).
+(Theorem 4.4, Remark 4.5), Section 5 (Algorithm 1), and Appendix A.1.6
+(Proof of Theorem 4.4).
 
 ## Formalization notes
-In `arXiv:2405.11406v1`, unconditional joint existence in `\label{thm5}` fails on disconnected
+In `arXiv:2405.11406v1`, unconditional joint existence in Theorem 4.4 fails on disconnected
 compact safe regions (certified by `counterexample_thm5_disconnected_safeRegion` in
-`Papers.«arxiv-2405.11406».ProjectionCounterexamples`), and sequential projection composition in
-`\label{algo1}` fails safety when `⟪∇ h x, ∇ V x⟫ > 0` (certified by
+`Papers.arxiv_2405_11406.ProjectionCounterexamples`), and sequential projection composition in
+Algorithm 1 fails safety when `⟪∇ h x, ∇ V x⟫ > 0` (certified by
 `counterexample_fessncController_unaligned_not_safe`), while preserving the zeroing-barrier
 inequality under `⟪∇ h x, ∇ V x⟫ ≤ 0`. Sharp repaired existence theorems on compact and
 unbounded-cylinder safe regions and composed-projection guarantees are proved below. Note that
-`fessncController` composes
-`approxExpStableProj` with the unadjusted `approxSafetyProj`, so trajectory safety
-(`IsSafeControlLaw`) requires tangent/quadratic diffusion or replacing the safety residual with the
-Itô-corrected condition of `stochastic_zbf_safety_ito_corrected`; see
+`fessncController` composes `approxExpStableProj` with the unadjusted `approxSafetyProj`, so
+trajectory safety (`IsSafeControlLaw`) requires tangent/quadratic diffusion (proved below);
+`itoFessncController` composes `approxExpStableProj` with `itoApproxSafetyProj` and proves
+both trajectory safety (`IsSafeControlLaw`) and Mao exponential stability for general
+non-tangent diffusion directly via `stochastic_zbf_safety_ito_corrected`; see
 `README.md#formalization-notes`.
 -/
 
@@ -613,6 +622,110 @@ theorem fessncController_mem_intersection {d r : ℕ}
     exact (fessncController_pointwise_safe_and_stable f g hsf_x hes_x (halign x hx)).2
   exact ⟨⟨hfess_es, hfess_sf⟩, fessncController_zero_eq_zero f g hEq hu0 hV0 hh0⟩
 
+/-- **Trajectory safety of `fessncController` under quadratic-decay diffusion**: under the
+hypotheses of `fessncController_mem_intersection` together with `interior (safeRegion h) ⊆
+safeStrictRegion h`, local linear growth of `α`, and quadratic diffusion decay
+`∑_k (∑_i ∂_i h(x) g_{ik}(x))² ≤ 2 γ h(x)²` on `safeStrictRegion h`, `fessncController` is an
+almost-sure safe control law (`IsSafeControlLaw`). -/
+theorem fessncController_isSafeControlLaw_of_quadratic_diffusion_bound {d r : ℕ}
+    {f u : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
+    {g : EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin r) ℝ}
+    {V h : EuclideanSpace ℝ (Fin d) → ℝ} {c γ : ℝ} {α : ℝ → ℝ} {Kf Kg Ku Kα : NNReal}
+    (hC_bdd : Bornology.IsBounded (safeRegion h)) (hV : ContDiff ℝ 3 V) (hh : ContDiff ℝ 3 h)
+    (hreg : interior (safeRegion h) ⊆ safeStrictRegion h)
+    (hEq : IsEquilibrium f g 0) (hu0 : u 0 = 0) (hV0 : V 0 = 0)
+    (hh0 : 0 ≤ α (h 0) ∨ ∇ h 0 = 0)
+    (hf : LipschitzOnWith Kf f (safeRegion h)) (hg : LipschitzOnWith Kg g (safeRegion h))
+    (hu : LipschitzOnWith Ku u (safeRegion h)) (hα : LipschitzOnWith Kα α (h '' safeRegion h))
+    (hα_lin : ∀ R > (0 : ℝ), ∃ K > (0 : ℝ), ∀ s ∈ Icc (0 : ℝ) R, α s ≤ K * s)
+    (hγ : 0 ≤ γ)
+    (hdiff : ∀ x ∈ safeStrictRegion h,
+      ∑ k : Fin r, (∑ i : Fin d, ∇ h x i * g x i k) ^ 2 ≤ 2 * γ * h x ^ 2)
+    (hgrad_h : ∀ x ∈ safeRegion h, 0 ≤ -derivativeOperator f g u h x - α (h x) → ∇ h x ≠ 0)
+    (hreg_V : ∀ x ∈ safeRegion h,
+      (∀ᶠ y in 𝓝[safeRegion h] x,
+        derivativeOperator f g (approxSafetyProj f g h α u) V y ≤ c * V y) ∨ ∇ V x ≠ 0)
+    (halign : ∀ x ∈ safeRegion h, ⟪∇ h x, ∇ V x⟫ ≤ 0) :
+    IsSafeControlLaw f g h (fessncController f g V c h α u) := by
+  have hmem := fessncController_mem_intersection hC_bdd hV hh hEq hu0 hV0 hh0 hf hg hu hα
+    hgrad_h hreg_V halign
+  have hsf := (isSafeController_iff f g h α (safeRegion h) _).mp
+    ((mem_safeControllerSet_iff f g h α (safeRegion h) _).mp hmem.1.2)
+  refine stochastic_zbf_safety_of_quadratic_diffusion_bound (hh.of_le (by norm_num)) hreg hγ
+    hα_lin hdiff fun x hx ↦ ?_
+  linarith [hsf.2 x (safeStrictRegion_subset_safeRegion h hx)]
+
+/-- **Trajectory safety of `fessncController` under tangent diffusion**: when diffusion columns are
+orthogonal to `∇ h(x)` on `safeStrictRegion h`, `fessncController` is an almost-sure safe control
+law (`IsSafeControlLaw`). -/
+theorem fessncController_isSafeControlLaw_of_tangent_diffusion {d r : ℕ}
+    {f u : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
+    {g : EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin r) ℝ}
+    {V h : EuclideanSpace ℝ (Fin d) → ℝ} {c : ℝ} {α : ℝ → ℝ} {Kf Kg Ku Kα : NNReal}
+    (hC_bdd : Bornology.IsBounded (safeRegion h)) (hV : ContDiff ℝ 3 V) (hh : ContDiff ℝ 3 h)
+    (hreg : interior (safeRegion h) ⊆ safeStrictRegion h)
+    (hEq : IsEquilibrium f g 0) (hu0 : u 0 = 0) (hV0 : V 0 = 0)
+    (hh0 : 0 ≤ α (h 0) ∨ ∇ h 0 = 0)
+    (hf : LipschitzOnWith Kf f (safeRegion h)) (hg : LipschitzOnWith Kg g (safeRegion h))
+    (hu : LipschitzOnWith Ku u (safeRegion h)) (hα : LipschitzOnWith Kα α (h '' safeRegion h))
+    (hα_lin : ∀ R > (0 : ℝ), ∃ K > (0 : ℝ), ∀ s ∈ Icc (0 : ℝ) R, α s ≤ K * s)
+    (htan : ∀ x ∈ safeStrictRegion h, ∀ k : Fin r, ∑ i : Fin d, ∇ h x i * g x i k = 0)
+    (hgrad_h : ∀ x ∈ safeRegion h, 0 ≤ -derivativeOperator f g u h x - α (h x) → ∇ h x ≠ 0)
+    (hreg_V : ∀ x ∈ safeRegion h,
+      (∀ᶠ y in 𝓝[safeRegion h] x,
+        derivativeOperator f g (approxSafetyProj f g h α u) V y ≤ c * V y) ∨ ∇ V x ≠ 0)
+    (halign : ∀ x ∈ safeRegion h, ⟪∇ h x, ∇ V x⟫ ≤ 0) :
+    IsSafeControlLaw f g h (fessncController f g V c h α u) :=
+  fessncController_isSafeControlLaw_of_quadratic_diffusion_bound hC_bdd hV hh hreg hEq hu0 hV0 hh0
+    hf hg hu hα hα_lin le_rfl
+    (fun x hx ↦ by simp [htan x hx]) hgrad_h hreg_V halign
+
+/-- **End-to-end safety and exponential stability of `fessncController` under tangent diffusion**:
+every controlled SDE trajectory under `fessncController` started in `interior (safeRegion h)` stays
+in `safeRegion h` almost surely and enjoys the Mao exponential stability envelope
+`‖X_t‖ ≤ M e^{(c/p)t}` and `erealLog` Lyapunov exponent bound `≤ c / p` (plus `X_t → 0` a.s. when
+`c < 0`). -/
+theorem fessncController_safe_and_expStable_of_tangent_diffusion {d r : ℕ}
+    {f u : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
+    {g : EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin r) ℝ}
+    {V h : EuclideanSpace ℝ (Fin d) → ℝ} {α : ℝ → ℝ} {p ε c : ℝ} {Kf Kg Ku Kα : NNReal}
+    (hC_bdd : Bornology.IsBounded (safeRegion h)) (hV : ContDiff ℝ 3 V) (hp : 0 < p) (hε : 0 < ε)
+    (hV_lower : ∀ x ∈ safeRegion h, ε * ‖x‖ ^ p ≤ V x)
+    (hh : ContDiff ℝ 3 h) (hreg : interior (safeRegion h) ⊆ safeStrictRegion h)
+    (hEq : IsEquilibrium f g 0) (hu0 : u 0 = 0) (hV0 : V 0 = 0)
+    (hh0 : 0 ≤ α (h 0) ∨ ∇ h 0 = 0)
+    (hf : LipschitzOnWith Kf f (safeRegion h)) (hg : LipschitzOnWith Kg g (safeRegion h))
+    (hu : LipschitzOnWith Ku u (safeRegion h)) (hα : LipschitzOnWith Kα α (h '' safeRegion h))
+    (hα_lin : ∀ R > (0 : ℝ), ∃ K > (0 : ℝ), ∀ s ∈ Icc (0 : ℝ) R, α s ≤ K * s)
+    (htan : ∀ x ∈ safeStrictRegion h, ∀ k : Fin r, ∑ i : Fin d, ∇ h x i * g x i k = 0)
+    (hgrad_h : ∀ x ∈ safeRegion h, 0 ≤ -derivativeOperator f g u h x - α (h x) → ∇ h x ≠ 0)
+    (hreg_V : ∀ x ∈ safeRegion h,
+      (∀ᶠ y in 𝓝[safeRegion h] x,
+        derivativeOperator f g (approxSafetyProj f g h α u) V y ≤ c * V y) ∨ ∇ V x ≠ 0)
+    (halign : ∀ x ∈ safeRegion h, ⟪∇ h x, ∇ V x⟫ ≤ 0)
+    {x₀ : EuclideanSpace ℝ (Fin d)} (hx₀ : x₀ ∈ interior (safeRegion h))
+    {X : ℝ≥0 → MultiWienerSpace (Fin r) → EuclideanSpace ℝ (Fin d)}
+    (hX : IsControlledSDESolution f (fessncController f g V c h α u) g (fun _ ↦ x₀) X) :
+    IsSafeTrajectory h X ∧
+      (∀ᵐ ω ∂(multiWienerMeasure (Fin r)), ∃ M > (0 : ℝ),
+        ∀ t : ℝ≥0, ‖X t ω‖ ≤ M * Real.exp ((c / p) * (t : ℝ))) ∧
+      (∀ᵐ ω ∂(multiWienerMeasure (Fin r)), Filter.limsup
+        (fun t : ℝ≥0 ↦ (((t : ℝ)⁻¹ : ℝ) : EReal) * erealLog ‖X t ω‖) atTop ≤
+        ((c / p : ℝ) : EReal)) ∧
+      (c < 0 → ∀ᵐ ω ∂(multiWienerMeasure (Fin r)),
+        Tendsto (fun t : ℝ≥0 ↦ X t ω) atTop (𝓝 0)) := by
+  have hmem := fessncController_mem_intersection hC_bdd hV hh hEq hu0 hV0 hh0 hf hg hu hα
+    hgrad_h hreg_V halign
+  have hlaw : IsSafeControlLaw f g h (fessncController f g V c h α u) :=
+    fessncController_isSafeControlLaw_of_tangent_diffusion hC_bdd hV hh hreg hEq hu0 hV0 hh0
+      hf hg hu hα hα_lin htan hgrad_h hreg_V halign
+  have hsafe : IsSafeTrajectory h X := (isSafeControlLaw_iff _ _ _ _).mp hlaw x₀ hx₀ X hX
+  have hes := (isExpStableController_iff f g V c (safeRegion h) _).mp
+    ((mem_expStableControllers_iff f g V c (safeRegion h) _).mp hmem.1.1)
+  have hstab := mao_stochastic_lyapunov_stability hX (hV.of_le (by norm_num)) hp hε hV_lower
+    hes.2 ((isSafeTrajectory_iff h X).mp hsafe)
+  exact ⟨hsafe, hstab.1, hstab.2.1, hstab.2.2⟩
+
 /-- **Concrete non-vacuity certification for `fessncController_mem_intersection`**: on the unit
 closed ball `safeRegion (1 - ‖x‖²) ⊆ ℝ^d` (`0 < d`) with nonlinear boundary-unstable drift
 `f(x) = (2 ‖x‖² - 1) • x`, `g = 0`, `V(x) = (1/2) ‖x‖²`, `c = -1`, and `α = id`, the nominal
@@ -714,6 +827,250 @@ theorem fessncController_ball_quadratic_nonvacuous {d r : ℕ} (hd : 0 < d) :
     (hball ▸ Metric.isBounded_closedBall) hV3 hh3 hEq rfl (by simp [V]) (Or.inl (by simp [h]))
     hKf (by simp [g]) (by simp [u]) (LipschitzWith.id.lipschitzOnWith) hgrad_h_act hreg_V halign
   exact ⟨hball, hu_not_es, hu_not_sf, hmain.1, hmain.2⟩
+
+/-- **Pointwise simultaneous stability and Itô-corrected safety of `itoFessncController`**: under
+gradient anti-alignment `⟪∇ h x, ∇ V x⟫ ≤ 0`, `itoFessncController = π̂_es ∘ π̂_sf^Itô` satisfies
+BOTH `ℒ V(x) ≤ c V(x)` and `itoSafetyResidual f g h α ... x ≤ 0` at `x`. -/
+theorem itoFessncController_pointwise_safe_and_stable {d r : ℕ}
+    (f : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
+    (g : EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin r) ℝ)
+    {V h : EuclideanSpace ℝ (Fin d) → ℝ} {c : ℝ} {α : ℝ → ℝ}
+    {u : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)} {x : EuclideanSpace ℝ (Fin d)}
+    (hsf : ∇ h x ≠ 0 ∨ itoSafetyResidual f g h α u x ≤ 0)
+    (hes : ∇ V x ≠ 0 ∨ derivativeOperator f g (itoApproxSafetyProj f g h α u) V x ≤ c * V x)
+    (halign : ⟪∇ h x, ∇ V x⟫ ≤ 0) :
+    derivativeOperator f g (itoFessncController f g V c h α u) V x ≤ c * V x ∧
+      itoSafetyResidual f g h α (itoFessncController f g V c h α u) x ≤ 0 := by
+  set usf := itoApproxSafetyProj f g h α u
+  have hstab : derivativeOperator f g (itoFessncController f g V c h α u) V x ≤ c * V x := by
+    rw [itoFessncController_def]; exact derivativeOperator_approxExpStableProj_le f g hes
+  have hsafe_usf : itoSafetyResidual f g h α usf x ≤ 0 :=
+    itoSafetyResidual_itoApproxSafetyProj_le f g hsf
+  have hfess_eq : itoFessncController f g V c h α u = fun y ↦ usf y -
+      (max 0 (derivativeOperator f g usf V y - c * V y) / ‖∇ V y‖ ^ 2) • ∇ V y := by
+    ext y i; rw [itoFessncController_apply, approxExpStableProj_apply]
+  have hLh_eq : derivativeOperator f g (itoFessncController f g V c h α u) h x =
+      derivativeOperator f g usf h x -
+        (max 0 (derivativeOperator f g usf V x - c * V x) / ‖∇ V x‖ ^ 2) * ⟪∇ h x, ∇ V x⟫ := by
+    rw [hfess_eq, derivativeOperator_sub_right, real_inner_smul_right]
+  have hprod_np :
+      (max 0 (derivativeOperator f g usf V x - c * V x) / ‖∇ V x‖ ^ 2) * ⟪∇ h x, ∇ V x⟫ ≤ 0 :=
+    mul_nonpos_of_nonneg_of_nonpos (div_nonneg (le_max_left 0 _) (sq_nonneg _)) halign
+  rw [itoSafetyResidual_apply] at hsafe_usf ⊢
+  exact ⟨hstab, by linarith⟩
+
+/-- Equilibrium preservation `itoFessncController f g V c h α u 0 = 0` at `0`. -/
+theorem itoFessncController_zero_eq_zero {d r : ℕ}
+    (f : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
+    (g : EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin r) ℝ)
+    {V h : EuclideanSpace ℝ (Fin d) → ℝ} {c : ℝ} {α : ℝ → ℝ}
+    {u : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
+    (hEq : IsEquilibrium f g 0) (hu0 : u 0 = 0) (hV0 : V 0 = 0)
+    (hh0 : 0 ≤ α (h 0) ∨ ∇ h 0 = 0) :
+    itoFessncController f g V c h α u 0 = 0 := by
+  rw [itoFessncController_apply]
+  exact approxExpStableProj_zero_eq_zero f g hEq (itoApproxSafetyProj_zero_eq_zero f g hEq hu0 hh0)
+    hV0
+
+/-- **Trajectory safety of `itoFessncController` for general (non-tangent) diffusion**: when
+`h ∈ C²` has `interior (safeRegion h) ⊆ safeStrictRegion h`, `α` has local linear growth near `0`,
+and on `safeStrictRegion h` the active-locus and gradient anti-alignment conditions hold,
+`itoFessncController` is an almost-sure safe control law (`IsSafeControlLaw f g h`). -/
+theorem itoFessncController_isSafeControlLaw {d r : ℕ}
+    {f u : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
+    {g : EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin r) ℝ}
+    {V h : EuclideanSpace ℝ (Fin d) → ℝ} {c : ℝ} {α : ℝ → ℝ}
+    (hh : ContDiff ℝ 2 h) (hreg : interior (safeRegion h) ⊆ safeStrictRegion h)
+    (hα_lin : ∀ R > (0 : ℝ), ∃ K > (0 : ℝ), ∀ s ∈ Icc (0 : ℝ) R, α s ≤ K * s)
+    (hsf : ∀ x ∈ safeStrictRegion h, ∇ h x ≠ 0 ∨ itoSafetyResidual f g h α u x ≤ 0)
+    (hes : ∀ x ∈ safeStrictRegion h,
+      ∇ V x ≠ 0 ∨ derivativeOperator f g (itoApproxSafetyProj f g h α u) V x ≤ c * V x)
+    (halign : ∀ x ∈ safeStrictRegion h, ⟪∇ h x, ∇ V x⟫ ≤ 0) :
+    IsSafeControlLaw f g h (itoFessncController f g V c h α u) := by
+  refine stochastic_zbf_safety_ito_corrected hh hreg hα_lin fun x hx ↦ ?_
+  have hres := (itoFessncController_pointwise_safe_and_stable f g (hsf x hx) (hes x hx)
+    (halign x hx)).2
+  rw [itoSafetyResidual_apply] at hres
+  linarith
+
+/-- **End-to-end safety and exponential stability of `itoFessncController` for general
+(non-tangent) diffusion**: every controlled SDE trajectory under `itoFessncController` started in
+`interior (safeRegion h)` stays in `safeRegion h` almost surely and enjoys the Mao exponential
+stability envelope `‖X_t‖ ≤ M e^{(c/p)t}` and `erealLog` Lyapunov exponent bound `≤ c / p`
+(plus `X_t → 0` a.s. when `c < 0`). -/
+theorem itoFessncController_safe_and_expStable {d r : ℕ}
+    {f u : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
+    {g : EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin r) ℝ}
+    {V h : EuclideanSpace ℝ (Fin d) → ℝ} {α : ℝ → ℝ} {p ε c : ℝ}
+    (hV : ContDiff ℝ 2 V) (hp : 0 < p) (hε : 0 < ε)
+    (hV_lower : ∀ x ∈ safeRegion h, ε * ‖x‖ ^ p ≤ V x)
+    (hh : ContDiff ℝ 2 h) (hreg : interior (safeRegion h) ⊆ safeStrictRegion h)
+    (hα_lin : ∀ R > (0 : ℝ), ∃ K > (0 : ℝ), ∀ s ∈ Icc (0 : ℝ) R, α s ≤ K * s)
+    (hsf : ∀ x ∈ safeStrictRegion h, ∇ h x ≠ 0 ∨ itoSafetyResidual f g h α u x ≤ 0)
+    (hes : ∀ x ∈ safeRegion h,
+      ∇ V x ≠ 0 ∨ derivativeOperator f g (itoApproxSafetyProj f g h α u) V x ≤ c * V x)
+    (halign : ∀ x ∈ safeStrictRegion h, ⟪∇ h x, ∇ V x⟫ ≤ 0)
+    {x₀ : EuclideanSpace ℝ (Fin d)} (hx₀ : x₀ ∈ interior (safeRegion h))
+    {X : ℝ≥0 → MultiWienerSpace (Fin r) → EuclideanSpace ℝ (Fin d)}
+    (hX : IsControlledSDESolution f (itoFessncController f g V c h α u) g (fun _ ↦ x₀) X) :
+    IsSafeTrajectory h X ∧
+      (∀ᵐ ω ∂(multiWienerMeasure (Fin r)), ∃ M > (0 : ℝ),
+        ∀ t : ℝ≥0, ‖X t ω‖ ≤ M * Real.exp ((c / p) * (t : ℝ))) ∧
+      (∀ᵐ ω ∂(multiWienerMeasure (Fin r)), Filter.limsup
+        (fun t : ℝ≥0 ↦ (((t : ℝ)⁻¹ : ℝ) : EReal) * erealLog ‖X t ω‖) atTop ≤
+        ((c / p : ℝ) : EReal)) ∧
+      (c < 0 → ∀ᵐ ω ∂(multiWienerMeasure (Fin r)),
+        Tendsto (fun t : ℝ≥0 ↦ X t ω) atTop (𝓝 0)) := by
+  have hlaw : IsSafeControlLaw f g h (itoFessncController f g V c h α u) :=
+    itoFessncController_isSafeControlLaw hh hreg hα_lin hsf
+      (fun x hx ↦ hes x (safeStrictRegion_subset_safeRegion h hx)) halign
+  have hsafe : IsSafeTrajectory h X := (isSafeControlLaw_iff _ _ _ _).mp hlaw x₀ hx₀ X hX
+  have hLV : ∀ x ∈ safeRegion h,
+      derivativeOperator f g (itoFessncController f g V c h α u) V x ≤ c * V x := fun x hx ↦ by
+    rw [itoFessncController_def]
+    exact derivativeOperator_approxExpStableProj_le f g (hes x hx)
+  have hstab := mao_stochastic_lyapunov_stability hX hV hp hε hV_lower hLV
+    ((isSafeTrajectory_iff h X).mp hsafe)
+  exact ⟨hsafe, hstab.1, hstab.2.1, hstab.2.2⟩
+
+/-- **Non-tangent diffusion contrast and non-vacuity witness for `itoApproxSafetyProj` and
+`itoFessncController`**: on the 1D system of `counterexample_thm3_unadjusted_zbf` (`f(x) = (5/2)x`,
+non-tangent diffusion `g(x) = [x]`, `h(x) = 1 - ‖x‖²`, `α = id`, `u(x) = -3x`), the unadjusted
+`approxSafetyProj` equals `u` everywhere on `safeRegion h` (which fails `IsSafeControlLaw`) and
+violates the Itô-corrected barrier inequality at `x = (3/4) e₀ ∈ safeStrictRegion h`, whereas
+`itoApproxSafetyProj` and `itoFessncController` (with `V(x) = (1/2)‖x‖²`, `c = -1`) preserve `0`,
+satisfy `IsSafeControlLaw`, and confer end-to-end joint safety and exponential stability. -/
+theorem itoFessncController_non_tangent_nonvacuous :
+    let f : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) := fun x ↦ (5 / 2 : ℝ) • x
+    let g : EuclideanSpace ℝ (Fin 1) → Matrix (Fin 1) (Fin 1) ℝ :=
+      fun x ↦ Matrix.of fun _ _ ↦ x 0
+    let h : EuclideanSpace ℝ (Fin 1) → ℝ := fun x ↦ 1 - ‖x‖ ^ 2
+    let V : EuclideanSpace ℝ (Fin 1) → ℝ := fun x ↦ (1 / 2 : ℝ) * ‖x‖ ^ 2
+    let α : ℝ → ℝ := id
+    let u : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) := fun x ↦ (-3 : ℝ) • x
+    (∀ x ∈ safeRegion h, approxSafetyProj f g h α u x = u x) ∧
+      ¬ IsSafeControlLaw f g h u ∧
+      (∃ x ∈ safeStrictRegion h,
+        derivativeOperator f g (approxSafetyProj f g h α u) h x -
+          (1 / (2 * h x)) * ∑ k : Fin 1, (∑ i : Fin 1, ∇ h x i * g x i k) ^ 2 < -α (h x)) ∧
+      IsSafeControlLaw f g h (itoApproxSafetyProj f g h α u) ∧
+      itoFessncController f g V (-1) h α u 0 = 0 ∧
+      IsSafeControlLaw f g h (itoFessncController f g V (-1) h α u) ∧
+      ∀ (x₀ : EuclideanSpace ℝ (Fin 1)) (X : ℝ≥0 → MultiWienerSpace (Fin 1) → _),
+        x₀ ∈ interior (safeRegion h) →
+        IsControlledSDESolution f (itoFessncController f g V (-1) h α u) g (fun _ ↦ x₀) X →
+        IsSafeTrajectory h X ∧
+          (∀ᵐ ω ∂(multiWienerMeasure (Fin 1)), ∃ M > (0 : ℝ),
+            ∀ t : ℝ≥0, ‖X t ω‖ ≤ M * Real.exp ((-1 / 2 : ℝ) * (t : ℝ))) ∧
+          (∀ᵐ ω ∂(multiWienerMeasure (Fin 1)), Filter.limsup
+            (fun t : ℝ≥0 ↦ (((t : ℝ)⁻¹ : ℝ) : EReal) * erealLog ‖X t ω‖) atTop ≤
+            ((-1 / 2 : ℝ) : EReal)) ∧
+          (∀ᵐ ω ∂(multiWienerMeasure (Fin 1)), Tendsto (fun t : ℝ≥0 ↦ X t ω) atTop (𝓝 0)) := by
+  intro f g h V α u
+  have hce := counterexample_thm3_unadjusted_zbf
+  rcases hce with ⟨hEq, hsafe_eq, _, hh_cd, _, _, hctrl, _, _, _, hnot_law⟩
+  have hgradh : ∀ x : EuclideanSpace ℝ (Fin 1), ∇ h x = (-2 : ℝ) • x := fun x ↦ by
+    rw [show h = fun y : EuclideanSpace ℝ (Fin 1) ↦ (-2 : ℝ) / 2 * ‖y‖ ^ 2 + 1 by
+      ext y; dsimp only [h]; ring]
+    exact TauCeti.gradient_mul_norm_sq_add (-2 : ℝ) 1 x
+  have hgradV : ∀ x : EuclideanSpace ℝ (Fin 1), ∇ V x = x := fun x ↦ by
+    simpa [V] using TauCeti.gradient_mul_norm_sq_add (1 : ℝ) 0 x
+  have happrox_eq : ∀ x ∈ safeRegion h, approxSafetyProj f g h α u x = u x := fun x hx ↦ by
+    have hsf := ((isSafeController_iff f g h α (safeRegion h) u).mp hctrl).2 x hx
+    rw [approxSafetyProj_apply, max_eq_left hsf, zero_div, zero_smul, add_zero]
+  have hreg : interior (safeRegion h) ⊆ safeStrictRegion h := by
+    intro x hx
+    rw [hsafe_eq, interior_closedBall (0 : EuclideanSpace ℝ (Fin 1)) one_ne_zero,
+      Metric.mem_ball, dist_zero_right] at hx
+    rw [mem_safeStrictRegion_iff]
+    dsimp only [h]
+    nlinarith [norm_nonneg x]
+  have hα_lin : ∀ R > (0 : ℝ), ∃ K > (0 : ℝ), ∀ s ∈ Icc (0 : ℝ) R, α s ≤ K * s :=
+    fun _ _ ↦ ⟨1, one_pos, fun s _ ↦ by simp [α]⟩
+  have hsf_act : ∀ x ∈ safeStrictRegion h, ∇ h x ≠ 0 ∨ itoSafetyResidual f g h α u x ≤ 0 := by
+    intro x _
+    by_cases hx0 : x = 0
+    · right
+      subst hx0
+      rw [itoSafetyResidual_apply, derivativeOperator_zero_at_equilibrium h hEq (by simp [u])]
+      simp [g, h, α]
+    · left; rw [hgradh]; exact smul_ne_zero (by norm_num) hx0
+  have hes_act : ∀ x ∈ safeRegion h,
+      ∇ V x ≠ 0 ∨ derivativeOperator f g (itoApproxSafetyProj f g h α u) V x ≤ (-1) * V x := by
+    intro x _
+    by_cases hx0 : x = 0
+    · right
+      subst hx0
+      have h0 : itoApproxSafetyProj f g h α u 0 = 0 :=
+        itoApproxSafetyProj_zero_eq_zero f g hEq (by simp [u]) (Or.inl (by simp [h, α]))
+      rw [derivativeOperator_zero_at_equilibrium V hEq h0]
+      simp [V]
+    · left; rw [hgradV]; exact hx0
+  have halign : ∀ x ∈ safeStrictRegion h, ⟪∇ h x, ∇ V x⟫ ≤ 0 := fun x _ ↦ by
+    rw [hgradh, hgradV, real_inner_smul_left, real_inner_self_eq_norm_sq]
+    nlinarith [sq_nonneg ‖x‖]
+  have hV_cd : ContDiff ℝ 2 V := contDiff_const.mul (contDiff_norm_sq ℝ)
+  have hviol : ∃ x ∈ safeStrictRegion h,
+      derivativeOperator f g (approxSafetyProj f g h α u) h x -
+        (1 / (2 * h x)) * ∑ k : Fin 1, (∑ i : Fin 1, ∇ h x i * g x i k) ^ 2 < -α (h x) := by
+    let x₁ : EuclideanSpace ℝ (Fin 1) := (WithLp.equiv 2 (Fin 1 → ℝ)).symm fun _ ↦ (3 / 4 : ℝ)
+    have hx₁_norm : ‖x₁‖ ^ 2 = (9 / 16 : ℝ) := by
+      rw [EuclideanSpace.norm_sq_eq]; simp [x₁]; norm_num
+    have hx₁_mem : x₁ ∈ safeStrictRegion h := by
+      rw [mem_safeStrictRegion_iff]; dsimp only [h]; linarith
+    have hx₁_safe : x₁ ∈ safeRegion h := safeStrictRegion_subset_safeRegion h hx₁_mem
+    have hL_x₁ : derivativeOperator f g (approxSafetyProj f g h α u) h x₁ = 0 := by
+      have hsf := ((isSafeController_iff f g h α (safeRegion h) u).mp hctrl).2 x₁ hx₁_safe
+      have happ_x₁ : approxSafetyProj f g h α u x₁ = u x₁ := happrox_eq x₁ hx₁_safe
+      have hheq : derivativeOperator f g (approxSafetyProj f g h α u) h x₁ =
+          derivativeOperator f g u h x₁ := by
+        rw [derivativeOperator_apply, controlledDrift_apply, happ_x₁,
+          derivativeOperator_apply, controlledDrift_apply]
+      rw [hheq]
+      have hu_ge : -α (h x₁) ≤ derivativeOperator f g u h x₁ := by linarith
+      have hhess : hessianMatrix h x₁ = (-2 : ℝ) • (1 : Matrix (Fin 1) (Fin 1) ℝ) := by
+        have hfn : fderiv ℝ h = ⇑((-2 : ℝ) • innerSL ℝ (E := EuclideanSpace ℝ (Fin 1))) := by
+          ext y z
+          have hdiff : DifferentiableAt ℝ (fun w : EuclideanSpace ℝ (Fin 1) ↦ ‖w‖ ^ 2) y :=
+            (contDiff_norm_sq ℝ (n := (2 : ℕ)) (E := EuclideanSpace ℝ (Fin 1))).differentiable
+              (by norm_num) y
+          have hdf := (hasFDerivAt_const (1 : ℝ) y).sub hdiff.hasFDerivAt
+          change HasFDerivAt h (0 - fderiv ℝ (fun w ↦ ‖w‖ ^ 2) y) y at hdf
+          rw [hdf.fderiv, fderiv_norm_sq_apply, zero_sub, neg_apply, smul_apply,
+            innerSL_apply_apply, smul_apply, smul_apply, innerSL_apply_apply, smul_eq_mul]; ring
+        ext i j; fin_cases i; fin_cases j
+        rw [hessianMatrix_apply, hfn, ContinuousLinearMap.fderiv, smul_apply, smul_apply,
+          innerSL_apply_apply, real_inner_self_eq_norm_sq, PiLp.norm_single]; simp
+      rw [derivativeOperator_apply, controlledDrift_apply, hgradh, hhess]
+      simp only [f, u, g, PiLp.inner_apply, Pi.add_apply, Pi.smul_apply, WithLp.ofLp_add,
+        WithLp.ofLp_smul, smul_eq_mul, Matrix.mul_smul, Matrix.mul_one, Matrix.trace,
+        Matrix.diag_apply, Matrix.smul_apply, Matrix.mul_apply, Matrix.transpose_apply,
+        Matrix.of_apply, Fin.sum_univ_one, RCLike.inner_apply, conj_trivial]
+      have hx₁_sq : x₁ 0 * x₁ 0 = 9 / 16 := by simp [x₁]; norm_num
+      linarith [hx₁_sq]
+    refine ⟨x₁, hx₁_mem, ?_⟩
+    rw [hL_x₁, hgradh]
+    have hx₁_0 : x₁ 0 = 3 / 4 := by simp [x₁]
+    have hh_x₁ : h x₁ = 7 / 16 := by dsimp only [h]; linarith
+    simp only [g, h, α, id_eq, Fin.sum_univ_one, Pi.smul_apply, WithLp.ofLp_smul, smul_eq_mul,
+      Matrix.of_apply]
+    rw [hx₁_norm, hx₁_0]
+    norm_num
+  have hh_cd' : ContDiff ℝ 2 h := hh_cd
+  refine ⟨happrox_eq, hnot_law, hviol,
+    itoApproxSafetyProj_isSafeControlLaw hh_cd' hreg hα_lin hsf_act,
+    itoFessncController_zero_eq_zero f g hEq (by simp [u]) (by simp [V])
+      (Or.inl (by simp [h, α])),
+    itoFessncController_isSafeControlLaw hh_cd' hreg hα_lin hsf_act
+      (fun x hx ↦ hes_act x (safeStrictRegion_subset_safeRegion h hx)) halign,
+    fun x₀ X hx₀ hX ↦ ?_⟩
+  have hmain := itoFessncController_safe_and_expStable hV_cd (by norm_num : (0 : ℝ) < 2)
+    (by norm_num : (0 : ℝ) < 1 / 2) (fun x _ ↦ by dsimp only [V]; rw [Real.rpow_two]) hh_cd' hreg
+    hα_lin hsf_act hes_act halign hx₀ hX
+  have hc_neg : (-1 : ℝ) < 0 := by norm_num
+  have hnorm : (-1 : ℝ) / (2 : ℝ) = -1 / 2 := by norm_num
+  rw [hnorm] at hmain
+  exact ⟨hmain.1, hmain.2.1, hmain.2.2.1, hmain.2.2.2 hc_neg⟩
 
 end ComposedFESSNC
 

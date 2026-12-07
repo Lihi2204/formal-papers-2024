@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matteo Nerini, Bruno Clerckx,
-   "Dual-Polarized Beyond Diagonal RIS", arXiv:2412.16097 (v1),
+   "Dual-Polarized Beyond Diagonal RIS", arXiv:2412.16097 (v2),
    https://arxiv.org/abs/2412.16097. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 
 Dual-polarized RIS element partitions, channel-norm and received-power decompositions under co- and
 cross-polarized configurations, and phase representation for unit-modulus LoS channels from
-Sections II–III of Nerini and Clerckx, *Dual-Polarized Beyond Diagonal RIS* (`arXiv:2412.16097v1`),
+Sections II–III of Nerini and Clerckx, *Dual-Polarized Beyond Diagonal RIS* (`arXiv:2412.16097v2`),
 under standard Lean axioms.
 -/
 

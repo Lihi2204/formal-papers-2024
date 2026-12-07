@@ -29,56 +29,55 @@ import Mathlib.Tactic.Ring
 /-!
 # Section 5: The Polynomial Family $Y_n(x; a, b, c, d)$ and Its Coefficient Matrix
 
-This module formalizes Section 5 (`\section{A new family of polynomials and its matrix}`) of
+This module formalizes Section 5 (`main.tex:595–699`) of
 Ezgi Polat and Yilmaz Simsek, *"Formulas of special polynomials involving Bernoulli polynomials
 derived from matrix equations and Laplace transform"* (`arXiv:2406.08503v1`).
 
 ## Main declarations
 
-- `Papers.«arxiv-2406.08503».yPoly`: the polynomial family
+- `Papers.arxiv_2406_08503.yPoly`: the polynomial family
   $Y_n(x; a, b, c, d) = (cx + d)^{n+1} - (ax + b)^{n+1}$ in `R[X]`, together with
   `yPoly_def`, `yPoly_eq_sum_choose`, `coeff_yPoly`, `eval_yPoly`, `yPoly_zero`, `yPoly_one`, and
   `yPoly_two`.
-- `Papers.«arxiv-2406.08503».yPolyMatrix`: the $(n + 1) \times (n + 2)$ coefficient matrix
+- `Papers.arxiv_2406_08503.yPolyMatrix`: the $(n + 1) \times (n + 2)$ coefficient matrix
   $M(Y_n(x; a, b, c, d))$ (`yPolyMatrix_def`, `yPolyMatrix_apply`, `yPolyMatrix_apply_eq_coeff`).
-- `Papers.«arxiv-2406.08503».squareYPolyMatrix`: the $(n + 1) \times (n + 1)$ square
+- `Papers.arxiv_2406_08503.squareYPolyMatrix`: the $(n + 1) \times (n + 1)$ square
   specialization $M(Y_n(x; a, b, a, d))$ (`squareYPolyMatrix_def`, `squareYPolyMatrix_apply`,
   `squareYPolyMatrix_apply_eq_coeff`, `squareYPolyMatrix_one_zero_one_apply`).
-- `Papers.«arxiv-2406.08503».blockTriangular_squareYPolyMatrix`,
-  `Papers.«arxiv-2406.08503».det_squareYPolyMatrix`,
-  `Papers.«arxiv-2406.08503».isUnit_det_squareYPolyMatrix_iff`,
-  `Papers.«arxiv-2406.08503».isUnit_det_squareYPolyMatrix_iff_of_algebra_rat`: lower triangularity,
+- `Papers.arxiv_2406_08503.blockTriangular_squareYPolyMatrix`,
+  `Papers.arxiv_2406_08503.det_squareYPolyMatrix`,
+  `Papers.arxiv_2406_08503.isUnit_det_squareYPolyMatrix_iff`,
+  `Papers.arxiv_2406_08503.isUnit_det_squareYPolyMatrix_iff_of_algebra_rat`: lower triangularity,
   closed-form determinant $(n + 1)! \, a^{n(n+1)/2} (d - b)^{n+1}$, and invertibility criteria.
-- `Papers.«arxiv-2406.08503».squareYPolyMatrix_mulVec_monomial`,
-  `Papers.«arxiv-2406.08503».inv_squareYPolyMatrix_mulVec_yPoly`,
-  `Papers.«arxiv-2406.08503».errata_section5_yPoly_inv_matrix`: action of $M(Y_n(x; a, b, a, d))$
+- `Papers.arxiv_2406_08503.squareYPolyMatrix_mulVec_monomial`,
+  `Papers.arxiv_2406_08503.inv_squareYPolyMatrix_mulVec_yPoly`,
+  `Papers.arxiv_2406_08503.errata_section5_yPoly_inv_matrix`: action of $M(Y_n(x; a, b, a, d))$
   and its inverse on the monomial basis, plus a counterexample to the literal $M^{-1}(Y_n)$
   equation in `main.tex`.
-- `Papers.«arxiv-2406.08503».bernoulliPascalInvMatrix`,
-  `Papers.«arxiv-2406.08503».squareYPolyMatrix_mul_bernoulliPascalInvMatrix`,
-  `Papers.«arxiv-2406.08503».inv_squareYPolyMatrix_one_zero_one`,
-  `Papers.«arxiv-2406.08503».inv_squareYPolyMatrix_one_zero_one_col_zero`: closed-form inverse of
+- `Papers.arxiv_2406_08503.bernoulliPascalInvMatrix`,
+  `Papers.arxiv_2406_08503.squareYPolyMatrix_mul_bernoulliPascalInvMatrix`,
+  `Papers.arxiv_2406_08503.inv_squareYPolyMatrix_one_zero_one`,
+  `Papers.arxiv_2406_08503.inv_squareYPolyMatrix_one_zero_one_col_zero`: closed-form inverse of
   $M(Y_n(x; 1, 0, 1, 1))$ over any $\mathbb{Q}$-algebra in terms of binomial coefficients and
   Bernoulli numbers, showing that the first column lists $B_0, B_1, \dots, B_n$.
-- `Papers.«arxiv-2406.08503».example_yPolyMatrix_six`,
-  `Papers.«arxiv-2406.08503».example_inv_yPolyMatrix_six`: explicit $7 \times 7$ verification at
+- `Papers.arxiv_2406_08503.example_yPolyMatrix_six`,
+  `Papers.arxiv_2406_08503.example_inv_yPolyMatrix_six`: explicit $7 \times 7$ verification at
   $n = 6$.
 
 ## Source correspondence
 
-Corresponds to Section 5 (`\label{section5}`, lines 595--699) of
-`main.tex`:
-- Definition and binomial expansion of $Y_n(x; a, b, c, d)$ (lines 603--617):
+Corresponds to Section 5 (`main.tex:595–699`) of `main.tex`:
+- Definition and binomial expansion of $Y_n(x; a, b, c, d)$ (`main.tex:603–617`):
   `yPoly`, `yPoly_eq_sum_choose`, `coeff_yPoly`, `yPoly_zero`, `yPoly_one`, `yPoly_two`.
-- Matrix $M(Y_n(x; a, b, c, d))$ (Eq. `(5.1)`, `\label{Y_m}`, lines 620--636):
+- Matrix $M(Y_n(x; a, b, c, d))$ (Eq. `(5.1)`, `main.tex:620–636`):
   `yPolyMatrix` and square specialization `squareYPolyMatrix`.
-- Monomial vector relation (lines 638--655):
+- Monomial vector relation (`main.tex:638–655`):
   `squareYPolyMatrix_mulVec_monomial`, `inv_squareYPolyMatrix_mulVec_yPoly`, and
   `errata_section5_yPoly_inv_matrix`.
-- Bernoulli-number inverse formula (lines 657--664):
+- Bernoulli-number inverse formula (`main.tex:657–664`):
   `bernoulliPascalInvMatrix`, `squareYPolyMatrix_mul_bernoulliPascalInvMatrix`,
   `inv_squareYPolyMatrix_one_zero_one`, `inv_squareYPolyMatrix_one_zero_one_col_zero`.
-- $7 \times 7$ worked example at $n = 6$ (lines 666--698):
+- $7 \times 7$ worked example at $n = 6$ (`main.tex:666–698`):
   `example_yPolyMatrix_six`, `example_inv_yPolyMatrix_six`.
 
 ## Formalization notes
@@ -98,7 +97,7 @@ Two statement discrepancies appear in Section 5 of `main.tex`
    in `inv_squareYPolyMatrix_one_zero_one_col_zero` and `example_inv_yPolyMatrix_six`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2406_08503
 
@@ -112,7 +111,7 @@ noncomputable def yPoly {R : Type*} [CommRing R] (n : ℕ) (a b c d : R) : R[X] 
   (C c * X + C d) ^ (n + 1) - (C a * X + C b) ^ (n + 1)
 
 theorem yPoly_def {R : Type*} [CommRing R] (n : ℕ) (a b c d : R) :
-    yPoly n a b c d = (C c * X + C d) ^ (n + 1) - (C a * X + C b) ^ (n + 1) :=
+    yPoly n a b c d = (C c * X + C d) ^ (n + 1) - (C a * X + C b) ^ (n + 1) := by
   rfl
 
 private lemma linear_pow_eq_sum_choose {R : Type*} [CommRing R] (m : ℕ) (u v : R) :
@@ -204,7 +203,7 @@ theorem yPolyMatrix_def {R : Type*} [CommRing R] (n : ℕ) (a b c d : R) :
           (((i : ℕ) + 1).choose (j : ℕ) : R) *
             (c ^ (j : ℕ) * d ^ ((i : ℕ) + 1 - (j : ℕ)) -
               a ^ (j : ℕ) * b ^ ((i : ℕ) + 1 - (j : ℕ)))
-        else 0 :=
+        else 0 := by
   rfl
 
 @[simp]
@@ -215,7 +214,7 @@ theorem yPolyMatrix_apply {R : Type*} [CommRing R] (n : ℕ) (a b c d : R)
         (((i : ℕ) + 1).choose (j : ℕ) : R) *
           (c ^ (j : ℕ) * d ^ ((i : ℕ) + 1 - (j : ℕ)) -
             a ^ (j : ℕ) * b ^ ((i : ℕ) + 1 - (j : ℕ)))
-      else 0 :=
+      else 0 := by
   rfl
 
 /-- Every entry of `yPolyMatrix n a b c d` equals the corresponding polynomial coefficient of
@@ -237,13 +236,13 @@ def squareYPolyMatrix {R : Type*} [CommRing R] (n : ℕ) (a b d : R) :
 
 theorem squareYPolyMatrix_def {R : Type*} [CommRing R] (n : ℕ) (a b d : R) :
     squareYPolyMatrix n a b d =
-      Matrix.of fun (i j : Fin (n + 1)) ↦ yPolyMatrix n a b a d i j.castSucc :=
+      Matrix.of fun (i j : Fin (n + 1)) ↦ yPolyMatrix n a b a d i j.castSucc := by
   rfl
 
 @[simp]
 theorem squareYPolyMatrix_apply {R : Type*} [CommRing R] (n : ℕ) (a b d : R)
     (i j : Fin (n + 1)) :
-    squareYPolyMatrix n a b d i j = yPolyMatrix n a b a d i j.castSucc :=
+    squareYPolyMatrix n a b d i j = yPolyMatrix n a b a d i j.castSucc := by
   rfl
 
 /-- Every entry of `squareYPolyMatrix n a b d` equals the corresponding polynomial coefficient of
@@ -390,7 +389,7 @@ theorem bernoulliPascalInvMatrix_def (R : Type*) [CommRing R] [Algebra ℚ R] (n
           algebraMap ℚ R
             ((((j : ℕ).choose (r : ℕ) : ℚ) / ((r : ℕ) + 1 : ℚ)) *
               _root_.bernoulli ((j : ℕ) - (r : ℕ)))
-        else 0 :=
+        else 0 := by
   rfl
 
 @[simp]
@@ -401,7 +400,7 @@ theorem bernoulliPascalInvMatrix_apply (R : Type*) [CommRing R] [Algebra ℚ R] 
         algebraMap ℚ R
           ((((j : ℕ).choose (r : ℕ) : ℚ) / ((r : ℕ) + 1 : ℚ)) *
             _root_.bernoulli ((j : ℕ) - (r : ℕ)))
-      else 0 :=
+      else 0 := by
   rfl
 
 private lemma sum_pascal_bernoulli_entry (n I K : ℕ) (hI : I < n + 1) :

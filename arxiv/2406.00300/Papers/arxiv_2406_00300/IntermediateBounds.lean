@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Parsa Moradi, Behrooz Tahmasebi, Mohammad
    Ali Maddah-Ali, "Coded Computing for Resilient Distributed Computing: A Learning-Theoretic
-   Framework", arXiv:2406.00300 (v1), https://arxiv.org/abs/2406.00300. Original paper copyright
+   Framework", arXiv:2406.00300 (v3), https://arxiv.org/abs/2406.00300. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ Appendix B.3: `W^{2, 2}` composition closure and seminorm bounds
 existence (Lemma 4), `L^∞`--`L^2` Sobolev bounds (Lemma 5), and decoder loss bounds (Eq. 44).
 
 ## Source correspondence
-`neurips_2024.tex` (`arXiv:2406.00300v1`):
+`neurips_2024.tex` (`arXiv:2406.00300v3`):
 * `\label{lem:fou}`, `\label{eq:fou_1}`--`\label{eq:fou_4}`, `\label{eq:optimal_encoder_1}`:
   `compIntervalH2`, `compIntervalH2_deriv2_ae`, `compIntervalH2_deriv1`, `compIntervalH2_eval`,
   `lem2_comp_sobolev`, `encoderPsi`, `encoderPsi_def`, `encoderPsi_nonneg`,

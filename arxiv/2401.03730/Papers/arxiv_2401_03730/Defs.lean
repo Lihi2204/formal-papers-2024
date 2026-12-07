@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sara Checcoli, Arno Fehm, "On Widmer’s
-   criteria for the Northcott property", arXiv:2401.03730, https://arxiv.org/abs/2401.03730,
+   criteria for the Northcott property", arXiv:2401.03730v2, https://arxiv.org/abs/2401.03730v2,
    DOI: https://doi.org/10.1090/proc/16926. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -28,7 +28,7 @@ import TauCeti.RingTheory.DedekindDomain.Different.Monogenic
 # Definitions and Discriminant Preliminaries for Widmer's Northcott Criteria
 
 This module formalizes the foundational definitions, Widmer invariants, and Tôyama's relative
-discriminant divisibility lemma from `arXiv:2401.03730` (Sara Checcoli and Arno Fehm,
+discriminant divisibility lemma from `arXiv:2401.03730v2` (Sara Checcoli and Arno Fehm,
 *On Widmer's criteria for the Northcott property*), proved under standard Lean axioms.
 
 ## Main declarations

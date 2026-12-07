@@ -37,20 +37,20 @@ minimizing $\tilde{\mathcal{L}}(W_{\mathrm{lora}}) :=
 ## Source correspondence
 
 * `sec/main.tex`: lines 131–140 ("Impact of LoRA",
-  `\eqref{formula lora}`).
+  Eq. (14)).
 * `sec/exp.tex`: lines 59–62 (two-phase LoRA experiment and
   exactness under joint diagonalizability).
 
 ## Formalization Notes
 
-* In `sec/main.tex` lines 136–139 (`\eqref{formula lora}`), the
+* In `sec/main.tex` lines 136–139 (Eq. (14)), the
   $i \notin \mathcal{I}$ summand in `arXiv:2407.10005v1` uses the old optimal term
   $(\lambda_i + M) / (n + 1 + M / \lambda_i)$ instead of `loraRetainedTerm` at
   $w_i = \lambda_i / ((n + 1)\lambda_i + M)$. For `d = 2, n = 1, r = 1`,
   $\Sigma_x = \Sigma_\beta = I_2$, $\Sigma_\beta^{\mathrm{new}} = \mathrm{diag}(4/3, 2/3)$,
   $\sigma = 0$, $M = 2$, the global minimum of $\mathcal{L}^{\mathrm{new}}$ is $52/35$ and
   `optLoraRisk` at $W_{\mathrm{old}}^\star = \frac{1}{4} I_2$ is $179/120$, whereas literal
-  `\eqref{formula lora}` at $\mathcal{I} = \{1\}$ gives $77/60 < 52/35$
+  Eq. (14) at $\mathcal{I} = \{1\}$ gives $77/60 < 52/35$
   (`lora_paper_formula_counterexample_fin2`). Replacing that summand by `loraRetainedTerm` gives
   `lora_repaired_formula_upper_bound` and `lora_jointly_diag_min_eq`.
 -/

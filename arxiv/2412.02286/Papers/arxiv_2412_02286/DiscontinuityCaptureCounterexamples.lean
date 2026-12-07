@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: David Levin, José M. Ramón, Juan
    Ruiz-Alvarez, Dionisio F. Yáñez, "Weighted Essentially Non-Oscillatory Shepard method",
-   arXiv:2412.02286, https://arxiv.org/abs/2412.02286v3. Original paper copyright (c) 2024 the
+   arXiv:2412.02286, https://arxiv.org/abs/2412.02286v1. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -47,7 +47,7 @@ smoothness-indicator jump lower bound:
 
 ## Source correspondence
 
-`nonlinearshepard_v3.tex` (`arXiv:2412.02286v3`):
+`nonlinearshepard_v3.tex` (`arXiv:2412.02286v1`):
 * Section 2.1, Property P2:
   `counterexample_P2_low_card_stencil`.
 * Section 3, Theorem 3.3: `counterexample_teo3new_diameter_vs_radius`,

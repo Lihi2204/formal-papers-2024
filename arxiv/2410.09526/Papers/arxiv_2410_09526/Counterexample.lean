@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Hristina Topalova and Nadia Zlateva, "Generic continuity of the perturbed minima of certain
-parametric optimization problems", arXiv:2410.09526 (v1), https://arxiv.org/abs/2410.09526v1.
+parametric optimization problems", arXiv:2410.09526 (v2), https://arxiv.org/abs/2410.09526v2.
 Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Topology.Baire.CompleteMetrizable
 
 Two sharpness counterexamples accompanying Hristina Topalova and Nadia Zlateva,
 *Generic continuity of the perturbed minima of certain parametric optimization problems*
-(`arXiv:2410.09526v1`):
+(`arXiv:2410.09526v2`):
 
 1. **Failure of everywhere continuous `ε`-argmin selection on `[0, 1]`**:
    `Papers.arxiv_2410_09526.vimeFun` on `Set.Icc (0 : ℝ) 1 × Set.Icc (0 : ℝ) 1` is
@@ -74,19 +74,18 @@ Two sharpness counterexamples accompanying Hristina Topalova and Nadia Zlateva,
 
 ## Source correspondence
 
-- `intro-a.tex`: `\label{ex:vime}` (lines 132–134) and
-  `\label{pert_sp}` (lines 55–79).
-- `var.tex`: `\label{thm:VP1}` (lines 8–15 and 64–70).
+- `intro-a.tex`: Example 1.4 (lines 132–134) and Definition 1.1 (lines 55–79).
+- `var.tex`: Theorem 2.1 (lines 8–15 and 64–70).
 
 ## Formalization Notes
 
-- In `arXiv:2410.09526v1`, `intro-a.tex` formulates condition (iii) on a convex
+- In `arXiv:2410.09526v2`, `intro-a.tex` formulates condition (iii) on a convex
   cone `G` only at `0` (`‖g_p‖_∞ ≤ c(p) ρ(g, 0)`), whereas `var.tex` (line 68) applies (iii) to the
   difference `g'_p - g_p`, which need not belong to `G` when `G` is a proper cone rather than a
   subgroup. `isWeakPerturbationSpace_nonnegBoundedPair` and
   `not_exists_dense_isGδ_strongMin_nonnegBoundedPair` exhibit a genuine complete
   translation-invariant function cone satisfying literal condition (iii) for which the conclusion of
-  `\label{thm:VP1}` and `\label{thm:main}` fails; see `README.md#formalization-notes`.
+  Theorem 2.1 and Theorem 1.2 fails; see `README.md#formalization-notes`.
 -/
 
 public section
@@ -463,8 +462,7 @@ def eval (g : NonnegBoundedPair) (_ : PUnit) : ℤ → ℝ
 
 /-- Unfolding characterization of `NonnegBoundedPair.eval`. -/
 theorem eval_def (g : NonnegBoundedPair) (p : PUnit) (z : ℤ) :
-    eval g p z = match z with | Int.ofNat n => g.fst n | Int.negSucc n => g.snd n := by
-  rfl
+    eval g p z = match z with | Int.ofNat n => g.fst n | Int.negSucc n => g.snd n := by rfl
 
 /-- Evaluation of `NonnegBoundedPair.eval` on `Int.ofNat n`. -/
 theorem eval_ofNat (g : NonnegBoundedPair) (p : PUnit) (n : ℕ) :

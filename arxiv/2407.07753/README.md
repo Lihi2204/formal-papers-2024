@@ -1,5 +1,7 @@
 # Quantum CSS Duadic and Triadic Codes: New Insights and Properties
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Reza Dastbasteh, Olatz Sanz Larrarte, Josu Etxezarreta Martinez, Antonio deMarti iOlius, Javier Oliva del Moral, and Pedro Crespo Bofill, *Quantum CSS Duadic and Triadic Codes: New Insights and Properties* (`arXiv:2407.07753v1`).
 
 ## Formalization Notes

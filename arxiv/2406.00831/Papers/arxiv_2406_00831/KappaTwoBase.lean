@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sayar Karmakar, Moumanti Podder, Souvik
    Roy, Soumyarup Sadhukhan, "Percolation games on rooted, edge-weighted random trees",
-   arXiv:2406.00831, https://arxiv.org/abs/2406.00831v1. Original paper copyright (c) 2024 the
+   arXiv:2406.00831, https://arxiv.org/abs/2406.00831v2. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 # Scalar Fixed-Point Theory for $\kappa = 2$ and Two-Point Offspring Measures
 
 This module develops the one-dimensional fixed-point characterization for $\kappa = 2$,
-constructs the counterexample and sharp repair for `Lemma~\ref{lem:max_derivative_leq_1}`,
+constructs the counterexample and sharp repair for Lemma 4,
 and defines the two-point offspring measure `twoPointOffspringMeasure` on `{0, d}` along with
 its PGF and derivative API.
 
@@ -40,16 +40,16 @@ its PGF and derivative API.
 
 ## Source correspondence
 
-- `arXiv:2406.00831v1` §6.6 (`\eqref{g_h_defn_kappa=2}`, `Lemma~\ref{lem:max_derivative_leq_1}`,
+- `arXiv:2406.00831v2` §6.6 (Eq. (6.65), Lemma 4,
   §6.6.4).
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` regarding `Lemma~\ref{lem:max_derivative_leq_1}` at
+See `README.md#formalization-notes` regarding Lemma 4 at
 $(p_{-1}, p_0, p_1) = (0, 1, 0)$ and $\chi = \delta_1$ (`lem_max_derivative_leq_1_counterexample`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -63,31 +63,31 @@ namespace Papers.arxiv_2406_00831
 section ScalarKappa2
 
 /-- Half-step scalar map $g(x) = 1 - p_1 - p_0 G(x)$ for $\kappa = 2$
-(`\eqref{g_h_defn_kappa=2}`). -/
+(Eq. (6.65)). -/
 def gKappa2 (χ : Measure ℕ) (p0 p1 x : ℝ) : ℝ :=
   1 - p1 - p0 * TauCeti.Probability.pgf id χ x
 
 /-- Definitional unfolding of `gKappa2`. -/
 theorem gKappa2_def (χ : Measure ℕ) (p0 p1 : ℝ) :
-    gKappa2 χ p0 p1 = fun x ↦ 1 - p1 - p0 * TauCeti.Probability.pgf id χ x := rfl
+    gKappa2 χ p0 p1 = fun x ↦ 1 - p1 - p0 * TauCeti.Probability.pgf id χ x := by rfl
 
 /-- Pointwise evaluation of `gKappa2`. -/
 @[simp, grind =]
 theorem gKappa2_apply (χ : Measure ℕ) (p0 p1 x : ℝ) :
-    gKappa2 χ p0 p1 x = 1 - p1 - p0 * TauCeti.Probability.pgf id χ x := rfl
+    gKappa2 χ p0 p1 x = 1 - p1 - p0 * TauCeti.Probability.pgf id χ x := by rfl
 
-/-- Fixed-point scalar map $h(x) = g(g(x))$ for $\kappa = 2$ (`\eqref{g_h_defn_kappa=2}`). -/
+/-- Fixed-point scalar map $h(x) = g(g(x))$ for $\kappa = 2$ (Eq. (6.65)). -/
 def hKappa2 (χ : Measure ℕ) (p0 p1 x : ℝ) : ℝ :=
   gKappa2 χ p0 p1 (gKappa2 χ p0 p1 x)
 
 /-- Definitional unfolding of `hKappa2`. -/
 theorem hKappa2_def (χ : Measure ℕ) (p0 p1 : ℝ) :
-    hKappa2 χ p0 p1 = fun x ↦ gKappa2 χ p0 p1 (gKappa2 χ p0 p1 x) := rfl
+    hKappa2 χ p0 p1 = fun x ↦ gKappa2 χ p0 p1 (gKappa2 χ p0 p1 x) := by rfl
 
 /-- Pointwise evaluation of `hKappa2`. -/
 @[simp, grind =]
 theorem hKappa2_apply (χ : Measure ℕ) (p0 p1 x : ℝ) :
-    hKappa2 χ p0 p1 x = gKappa2 χ p0 p1 (gKappa2 χ p0 p1 x) := rfl
+    hKappa2 χ p0 p1 x = gKappa2 χ p0 p1 (gKappa2 χ p0 p1 x) := by rfl
 
 /-- `gKappa2` is continuous on `[0, 1]`. -/
 theorem continuousOn_gKappa2_Icc (χ : Measure ℕ) [IsProbabilityMeasure χ] (p0 p1 : ℝ) :
@@ -190,7 +190,7 @@ theorem drawProb_kappa2_eq_zero_iff_unique_fixed_point :
     dsimp [φ]; constructor <;> nlinarith [hy.1, hy.2]
   constructor
   · rintro ⟨Y, ⟨hYS, hYfix⟩, hYuniq⟩
-    have hy0 : Y 0 0 ∈ Icc (0 : ℝ) 1 := hYS 0 0
+    have hy0 : Y 0 0 ∈ Icc (0 : ℝ) 1 := (mem_matS_iff.mp hYS) 0 0
     have hy_fix :
         TauCeti.Probability.pgf id χ
           (1 - p1 - p0 * TauCeti.Probability.pgf id χ (1 - p1 - p0 * Y 0 0)) = Y 0 0 := by
@@ -201,7 +201,7 @@ theorem drawProb_kappa2_eq_zero_iff_unique_fixed_point :
       rw [hy_fix]
     · let X : Matrix (Fin 1) (Fin 1) ℝ :=
         Matrix.of fun _ _ ↦ TauCeti.Probability.pgf id χ (gKappa2 χ p0 p1 x)
-      have hXS : X ∈ matS 2 := fun _ _ ↦
+      have hXS : X ∈ matS 2 := mem_matS_iff.mpr fun _ _ ↦
         mapsTo_pgf_Icc χ (gKappa2_mapsTo χ hpm1 hp0 hp1 hsum hxmem)
       have hXfix : matH χ pm1 p0 p1 (κ := 2) X = X := by
         ext a b
@@ -220,7 +220,7 @@ theorem drawProb_kappa2_eq_zero_iff_unique_fixed_point :
   · rintro ⟨x₀, ⟨hx₀mem, hx₀fix⟩, hx₀uniq⟩
     let Y : Matrix (Fin 1) (Fin 1) ℝ :=
       Matrix.of fun _ _ ↦ TauCeti.Probability.pgf id χ (gKappa2 χ p0 p1 x₀)
-    have hYS : Y ∈ matS 2 := fun _ _ ↦
+    have hYS : Y ∈ matS 2 := mem_matS_iff.mpr fun _ _ ↦
       mapsTo_pgf_Icc χ (gKappa2_mapsTo χ hpm1 hp0 hp1 hsum hx₀mem)
     have hYfix : matH χ pm1 p0 p1 (κ := 2) Y = Y := by
       ext a b
@@ -233,7 +233,7 @@ theorem drawProb_kappa2_eq_zero_iff_unique_fixed_point :
       rw [hx_eq]
       simp only [Y, Matrix.of_apply, gKappa2_apply]
     refine ⟨Y, ⟨hYS, hYfix⟩, fun X ⟨hXS, hXfix⟩ ↦ ?_⟩
-    have hX0_mem : X 0 0 ∈ Icc (0 : ℝ) 1 := hXS 0 0
+    have hX0_mem : X 0 0 ∈ Icc (0 : ℝ) 1 := (mem_matS_iff.mp hXS) 0 0
     have hX0_fix :
         TauCeti.Probability.pgf id χ
           (1 - p1 - p0 * TauCeti.Probability.pgf id χ (1 - p1 - p0 * X 0 0)) = X 0 0 := by
@@ -257,11 +257,11 @@ end BasicProps
 
 end ScalarKappa2
 
-/-! ### 2. Counterexample and sharp repair for `Lemma~\ref{lem:max_derivative_leq_1}` -/
+/-! ### 2. Counterexample and sharp repair for Lemma 4 -/
 
 section MaxDerivativeLemma
 
-/-- Counterexample to the unamended `Lemma~\ref{lem:max_derivative_leq_1}`: for
+/-- Counterexample to the unamended Lemma 4: for
 $\chi = \delta_1$ and $(p_{-1}, p_0, p_1) = (0, 1, 0)$, we have $\chi(\{0\}) = 0 < 1$,
 strict monotonicity of $G$ on $[0, 1]$, and $h'(x) = 1 \le 1$ everywhere on $[0, 1]$, yet
 $h(x) = x$ for all $x \in [0, 1]$, $h$ has infinitely many fixed points in $[0, 1]$, and
@@ -418,7 +418,7 @@ private lemma no_interval_fixed_points_hKappa2 (χ : Measure ℕ) [IsProbability
     rw [TauCeti.Probability.pgf_zero, hGg1_zero] at hle
     linarith
 
-/-- **Sharp repair of `Lemma~\ref{lem:max_derivative_leq_1}`**: if $p_0 < 1$ or
+/-- **Sharp repair of Lemma 4**: if $p_0 < 1$ or
 $\chi(\{0\}) > 0$, and $h'(x) \le 1$ on $(0, 1)$, then $h$ has a unique fixed point in
 $[0, 1]$. -/
 theorem lem_max_derivative_leq_1_repaired (χ : Measure ℕ) [IsProbabilityMeasure χ]
@@ -530,7 +530,7 @@ def twoPointOffspringMeasure (π : ℝ) (d : ℕ) : Measure ℕ :=
 /-- Definitional unfolding of `twoPointOffspringMeasure`. -/
 theorem twoPointOffspringMeasure_def (π : ℝ) (d : ℕ) :
     twoPointOffspringMeasure π d =
-      ENNReal.ofReal (1 - π) • Measure.dirac 0 + ENNReal.ofReal π • Measure.dirac d := rfl
+      ENNReal.ofReal (1 - π) • Measure.dirac 0 + ENNReal.ofReal π • Measure.dirac d := by rfl
 
 /-- When $0 \le \pi \le 1$, `twoPointOffspringMeasure π d` is a probability measure. -/
 theorem isProbabilityMeasure_twoPointOffspringMeasure {π : ℝ} (hπ0 : 0 ≤ π) (hπ1 : π ≤ 1)

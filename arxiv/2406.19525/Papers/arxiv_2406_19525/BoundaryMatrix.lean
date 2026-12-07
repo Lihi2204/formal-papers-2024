@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Nordström, Arnaud. G. Malan, "An Energy
-   Stable Nonlinear Incompressible Multi-Phase Flow Formulation", arXiv:2406.19525,
+   Stable Nonlinear Incompressible Multi-Phase Flow Formulation", arXiv:2406.19525v2,
    https://arxiv.org/abs/2406.19525, DOI: https://doi.org/10.1016/j.jcp.2024.113685. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -17,7 +17,7 @@ public import PaperLib.Analysis.PDE.Biharmonic
 # Boundary Rotation, Block Congruence Diagonalization, and Weak SAT Boundary Conditions
 
 Continuous boundary analysis for the energy-stable incompressible multi-phase volume-of-fluid
-formulation of Nordström and Malan (`arXiv:2406.19525`, Section 3): normal-tangential rotation
+formulation of Nordström and Malan (`arXiv:2406.19525v2`, Section 3): normal-tangential rotation
 $N(n)$ and projection $R_1(n)$, $6 \times 6$ block congruence diagonalization into
 $(\Lambda_1, W_1)$ and $(\Lambda_2, W_2)$, inflow-outflow eigenvalue signs and weak Simultaneous
 Approximation Term (SAT) bounds, and solid-wall trace operators $R_2 = P_e T_r S_c$, $T_1, T_2$
@@ -54,35 +54,37 @@ with penalty cancellation and velocity-forcing accuracy.
   `solidWall_penalty1_eq_smul`, `solidWall_penalty1_eq_zero_iff`,
   `solidWall_bracket2_matrix_transpose_eq`, `solidWall_bracket2_scalar_eq`,
   `solidWall_bracket2_cancel_neg_one`, `solidWall_total_cancel`,
+  `solidWall_total_cancel_paired`, `boundaryTermBT_solidWall_cancel_traceOp`,
+  `boundaryTermBT_eq_zero_of_solidWall`, `solidWall_penalty2_eq_zero_iff`,
   `boundaryMatrixB_transpose_mulVec_eq`, `boundaryMatrixB_transpose_mulVec_eq_zero_iff`.
 
 ## Source correspondence
 
-- `VOF.v15.tex`, Section 3 (lines 246–420):
-  - `\label{eq:enerBT2}`, `\label{Def_R1_N}`: `rotMatrixN`, `projMatrixR1`, `boundaryTermBT`,
+- `VOF.v21_clean.tex`, Section 3.1 (lines 249–435):
+  - Eq. (3.5), Eq. (3.20): `rotMatrixN`, `projMatrixR1`, `boundaryTermBT`,
     `cartesian_boundary_integrand_eq_boundaryTermBT`.
-  - `\label{eq:enerBT3}`,
-    `\label{eq:EigenVect0}`: `blockBoundaryMatrix`, `upperBlockRot`, `blockQuadratic_eq_congruence`,
+  - Eq. (3.6), Eq. (3.10): `blockBoundaryMatrix`, `upperBlockRot`, `blockQuadratic_eq_congruence`,
     `blockQuadratic_eq_schurDiag`, `blockQuadratic_eq_charDiag`, `charVecW1_eq_explicit`.
-  - `\label{eq:BC-WEAk}`, `\label{eq:BT_SAT3}`:
+  - Section 3.1.1, Eq. (3.12), Eq. (3.17):
     `inflowOutflowBC`, `augmentedBoundaryTerm_eq_sat2`, `augmentedBoundaryTerm_one_eq_sat3`,
     `neg_dotProduct_le_augmentedBoundaryTerm_one`, `printedBTSAT3`.
-  - `\label{eq:BCwall}`, `\label{SATwall3}`:
+  - Section 3.1.2, Eq. (3.18), Eq. (3.24):
     `tractionDiff2x2`, `traceOpR2Rep`, `traceOpR2Printed`, `traceOpR2Rep_eq_boundaryStatePhi2`,
-    solid-wall bracket cancellation, and accuracy equivalences.
+    solid-wall bracket cancellation, paired/trace-operator cancellation, and accuracy equivalences.
 
 ## Formalization Notes
 
-Two typographical statement discrepancies in Section 3 of `arXiv:2406.19525` (`VOF.v15.tex`):
-1. `\label{eq:BT_SAT1}`, `\label{eq:BT_SAT3}` (lines 351, 355, 361) print
+Two typographical statement discrepancies in Section 3.1 of `arXiv:2406.19525v2`
+(`VOF.v21_clean.tex`):
+1. Eqs. (3.15), (3.17) (lines 355–370) print
    $(W^+)^T \Lambda^+ W^-$ instead of $(W^+)^T \Lambda^+ W^+$ (`augmentedBoundaryTerm` vs.
    `printedBTSAT3`).
-2. Line 403 prints $T_{r_{11}}$ twice in row 1 of the $3 \times 4$ operator $T_r$ instead of
+2. Line 415 prints $T_{r_{11}}$ twice in row 1 of the $3 \times 4$ operator $T_r$ instead of
    $T_{r_{11}}, T_{r_{12}}$ (`tractionOpTrRep` / `traceOpR2Rep` vs. `tractionOpTrPrinted` /
    `traceOpR2Printed`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2406_19525
 
@@ -140,19 +142,19 @@ def boundaryTermBT (un : ℝ) (Φ₁ : Fin 3 → ℝ) (ut p τn τt : ℝ) : ℝ
 section RotationAPI
 variable (p : ℝ) (τStar : Matrix (Fin 2) (Fin 2) ℝ) (n u : EuclideanSpace ℝ (Fin 2))
   (Φ : Fin 4 → ℝ) (un φ₀ : ℝ) (v : Fin 3 → ℝ)
-theorem rotMatrixN_def : rotMatrixN n = Matrix.of ![![n 0, n 1], ![-n 1, n 0]] := rfl
-@[simp, grind =] theorem rotMatrixN_zero_zero : rotMatrixN n 0 0 = n 0 := rfl
-@[simp, grind =] theorem rotMatrixN_zero_one : rotMatrixN n 0 1 = n 1 := rfl
-@[simp, grind =] theorem rotMatrixN_one_zero : rotMatrixN n 1 0 = -n 1 := rfl
-@[simp, grind =] theorem rotMatrixN_one_one : rotMatrixN n 1 1 = n 0 := rfl
-@[grind =] theorem normalVel_def : normalVel n u = n 0 * u 0 + n 1 * u 1 := rfl
+theorem rotMatrixN_def : rotMatrixN n = Matrix.of ![![n 0, n 1], ![-n 1, n 0]] := by rfl
+@[simp, grind =] theorem rotMatrixN_zero_zero : rotMatrixN n 0 0 = n 0 := by rfl
+@[simp, grind =] theorem rotMatrixN_zero_one : rotMatrixN n 0 1 = n 1 := by rfl
+@[simp, grind =] theorem rotMatrixN_one_zero : rotMatrixN n 1 0 = -n 1 := by rfl
+@[simp, grind =] theorem rotMatrixN_one_one : rotMatrixN n 1 1 = n 0 := by rfl
+@[grind =] theorem normalVel_def : normalVel n u = n 0 * u 0 + n 1 * u 1 := by rfl
 @[simp, grind =] theorem normalVel_zero_right : normalVel n 0 = 0 := by simp [normalVel_def]
-@[grind =] theorem tangentialVel_def : tangentialVel n u = -n 1 * u 0 + n 0 * u 1 := rfl
+@[grind =] theorem tangentialVel_def : tangentialVel n u = -n 1 * u 0 + n 0 * u 1 := by rfl
 @[simp, grind =] theorem tangentialVel_zero_right : tangentialVel n 0 = 0 := by
   simp [tangentialVel_def]
 theorem projMatrixR1_def :
-    projMatrixR1 n = Matrix.of ![![1, 0, 0, 0], ![0, n 0, n 1, 0], ![0, -n 1, n 0, 0]] := rfl
-theorem rotatedStatePhi1_def : rotatedStatePhi1 n Φ = projMatrixR1 n *ᵥ Φ := rfl
+    projMatrixR1 n = Matrix.of ![![1, 0, 0, 0], ![0, n 0, n 1, 0], ![0, -n 1, n 0, 0]] := by rfl
+theorem rotatedStatePhi1_def : rotatedStatePhi1 n Φ = projMatrixR1 n *ᵥ Φ := by rfl
 @[simp, grind =] theorem rotatedStatePhi1_zero_apply : rotatedStatePhi1 n Φ 0 = Φ 0 := by
   simp [rotatedStatePhi1_def, projMatrixR1_def, Matrix.mulVec, dotProduct, Fin.sum_univ_four]
 @[simp, grind =] theorem rotatedStatePhi1_one_apply :
@@ -161,12 +163,12 @@ theorem rotatedStatePhi1_def : rotatedStatePhi1 n Φ = projMatrixR1 n *ᵥ Φ :=
 @[simp, grind =] theorem rotatedStatePhi1_two_apply :
     rotatedStatePhi1 n Φ 2 = -n 1 * Φ 1 + n 0 * Φ 2 := by
   simp [rotatedStatePhi1_def, projMatrixR1_def, Matrix.mulVec, dotProduct, Fin.sum_univ_four]
-theorem viscousTractionVec_def : viscousTractionVec τStar n = fun i ↦ ∑ j, τStar i j * n j := rfl
+theorem viscousTractionVec_def : viscousTractionVec τStar n = fun i ↦ ∑ j, τStar i j * n j := by rfl
 @[simp, grind =] theorem viscousTractionVec_apply (i : Fin 2) :
     viscousTractionVec τStar n i = τStar i 0 * n 0 + τStar i 1 * n 1 := by
   simp [viscousTractionVec_def, Fin.sum_univ_two]
 theorem rotatedTractionVec_def :
-    rotatedTractionVec τStar n = rotMatrixN n *ᵥ viscousTractionVec τStar n := rfl
+    rotatedTractionVec τStar n = rotMatrixN n *ᵥ viscousTractionVec τStar n := by rfl
 @[simp, grind =] theorem rotatedTractionVec_zero : rotatedTractionVec τStar n 0 =
     n 0 * (τStar 0 0 * n 0 + τStar 0 1 * n 1) + n 1 * (τStar 1 0 * n 0 + τStar 1 1 * n 1) := by
   simp [rotatedTractionVec_def, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
@@ -174,13 +176,13 @@ theorem rotatedTractionVec_def :
     -n 1 * (τStar 0 0 * n 0 + τStar 0 1 * n 1) + n 0 * (τStar 1 0 * n 0 + τStar 1 1 * n 1) := by
   simp [rotatedTractionVec_def, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
 theorem boundaryStatePhi2_def : boundaryStatePhi2 p τStar n =
-    ![p, rotatedTractionVec τStar n 0, rotatedTractionVec τStar n 1] := rfl
-@[simp, grind =] theorem boundaryStatePhi2_zero : boundaryStatePhi2 p τStar n 0 = p := rfl
+    ![p, rotatedTractionVec τStar n 0, rotatedTractionVec τStar n 1] := by rfl
+@[simp, grind =] theorem boundaryStatePhi2_zero : boundaryStatePhi2 p τStar n 0 = p := by rfl
 @[simp, grind =] theorem boundaryStatePhi2_one :
-    boundaryStatePhi2 p τStar n 1 = rotatedTractionVec τStar n 0 := rfl
+    boundaryStatePhi2 p τStar n 1 = rotatedTractionVec τStar n 0 := by rfl
 @[simp, grind =] theorem boundaryStatePhi2_two :
-    boundaryStatePhi2 p τStar n 2 = rotatedTractionVec τStar n 1 := rfl
-theorem boundaryMatrixA_def : boundaryMatrixA un = Matrix.diagonal ![un, un, un] := rfl
+    boundaryStatePhi2 p τStar n 2 = rotatedTractionVec τStar n 1 := by rfl
+theorem boundaryMatrixA_def : boundaryMatrixA un = Matrix.diagonal ![un, un, un] := by rfl
 /-- $A(u_n)$ equals the scalar multiple $u_n I_3$. -/
 theorem boundaryMatrixA_eq_smul_one : boundaryMatrixA un = un • (1 : Matrix (Fin 3) (Fin 3) ℝ) := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [boundaryMatrixA_def]
@@ -191,7 +193,7 @@ theorem boundaryMatrixA_eq_smul_one : boundaryMatrixA un = un • (1 : Matrix (F
 @[simp, grind =] theorem boundaryMatrixA_zero : boundaryMatrixA 0 = 0 := by
   simp [boundaryMatrixA_eq_smul_one]
 theorem boundaryMatrixB_def :
-    boundaryMatrixB φ₀ = (1 / φ₀) • Matrix.of ![![0, 0, 0], ![1, -1, 0], ![0, 0, -1]] := rfl
+    boundaryMatrixB φ₀ = (1 / φ₀) • Matrix.of ![![0, 0, 0], ![1, -1, 0], ![0, 0, -1]] := by rfl
 @[simp, grind =] theorem boundaryMatrixB_mulVec_zero : (boundaryMatrixB φ₀ *ᵥ v) 0 = 0 := by
   simp [boundaryMatrixB_def, Matrix.mulVec, dotProduct, Fin.sum_univ_three]
 @[simp, grind =] theorem boundaryMatrixB_mulVec_one :
@@ -204,7 +206,7 @@ end RotationAPI
 
 @[grind =] theorem boundaryTermBT_def (un : ℝ) (Φ₁ : Fin 3 → ℝ) (ut p τn τt : ℝ) :
     boundaryTermBT un Φ₁ ut p τn τt =
-      Φ₁ ⬝ᵥ (boundaryMatrixA un *ᵥ Φ₁) - 2 * (un * (τn - p) + ut * τt) := rfl
+      Φ₁ ⬝ᵥ (boundaryMatrixA un *ᵥ Φ₁) - 2 * (un * (τn - p) + ut * τt) := by rfl
 /-- When $n \in \mathbb{R}^2$ has unit Euclidean norm, $N(n)^T N(n) = I_2$. -/
 theorem rotMatrixN_transpose_mul_self {n : EuclideanSpace ℝ (Fin 2)} (hn : ‖n‖ = 1) :
     (rotMatrixN n)ᵀ * rotMatrixN n = 1 := by
@@ -310,9 +312,9 @@ noncomputable def charVecW2 (φ₀ : ℝ) (Φ₂ : Fin 3 → ℝ) : Fin 3 → �
 section CharAPI
 variable (un φ₀ : ℝ) (R : Matrix (Fin 3) (Fin 3) ℝ) (Φ₁ Φ₂ v : Fin 3 → ℝ)
 theorem blockBoundaryMatrix_def : blockBoundaryMatrix un φ₀ =
-    Matrix.fromBlocks (boundaryMatrixA un) (boundaryMatrixB φ₀) (boundaryMatrixB φ₀)ᵀ 0 := rfl
-theorem upperBlockRot_def : upperBlockRot R = Matrix.fromBlocks 1 R 0 1 := rfl
-theorem upperBlockRotInv_def : upperBlockRotInv R = Matrix.fromBlocks 1 (-R) 0 1 := rfl
+    Matrix.fromBlocks (boundaryMatrixA un) (boundaryMatrixB φ₀) (boundaryMatrixB φ₀)ᵀ 0 := by rfl
+theorem upperBlockRot_def : upperBlockRot R = Matrix.fromBlocks 1 R 0 1 := by rfl
+theorem upperBlockRotInv_def : upperBlockRotInv R = Matrix.fromBlocks 1 (-R) 0 1 := by rfl
 /-- Right inverse identity $\mathbb{R}(R) \mathbb{R}(R)^{-1} = I_6$. -/
 @[simp, grind =] theorem upperBlockRot_mul_inv : upperBlockRot R * upperBlockRotInv R = 1 := by
   rw [upperBlockRot_def, upperBlockRotInv_def, Matrix.fromBlocks_multiply]
@@ -321,14 +323,14 @@ theorem upperBlockRotInv_def : upperBlockRotInv R = Matrix.fromBlocks 1 (-R) 0 1
 @[simp, grind =] theorem upperBlockRotInv_mul : upperBlockRotInv R * upperBlockRot R = 1 := by
   rw [upperBlockRotInv_def, upperBlockRot_def, Matrix.fromBlocks_multiply]
   simp [Matrix.fromBlocks_one]
-theorem charLambda1_def : charLambda1 un = (1 / un) • (1 : Matrix (Fin 3) (Fin 3) ℝ) := rfl
+theorem charLambda1_def : charLambda1 un = (1 / un) • (1 : Matrix (Fin 3) (Fin 3) ℝ) := by rfl
 @[simp, grind =] theorem charLambda1_mulVec : charLambda1 un *ᵥ v = (1 / un) • v := by
   rw [charLambda1_def, Matrix.smul_mulVec, Matrix.one_mulVec]
-theorem charLambda2_def : charLambda2 un = -charLambda1 un := rfl
+theorem charLambda2_def : charLambda2 un = -charLambda1 un := by rfl
 @[simp, grind =] theorem charLambda2_mulVec : charLambda2 un *ᵥ v = -(1 / un) • v := by
   rw [charLambda2_def, Matrix.neg_mulVec, charLambda1_mulVec, neg_smul]
 theorem charVecW1_def :
-    charVecW1 un φ₀ Φ₁ Φ₂ = boundaryMatrixA un *ᵥ Φ₁ + boundaryMatrixB φ₀ *ᵥ Φ₂ := rfl
+    charVecW1 un φ₀ Φ₁ Φ₂ = boundaryMatrixA un *ᵥ Φ₁ + boundaryMatrixB φ₀ *ᵥ Φ₂ := by rfl
 @[simp, grind =] theorem charVecW1_zero : charVecW1 un φ₀ Φ₁ Φ₂ 0 = un * Φ₁ 0 := by
   simp [charVecW1_def]
 @[simp, grind =] theorem charVecW1_one :
@@ -336,7 +338,7 @@ theorem charVecW1_def :
 @[simp, grind =] theorem charVecW1_two :
     charVecW1 un φ₀ Φ₁ Φ₂ 2 = un * Φ₁ 2 - (1 / φ₀) * Φ₂ 2 := by
   simp [charVecW1_def, sub_eq_add_neg]
-theorem charVecW2_def : charVecW2 φ₀ Φ₂ = boundaryMatrixB φ₀ *ᵥ Φ₂ := rfl
+theorem charVecW2_def : charVecW2 φ₀ Φ₂ = boundaryMatrixB φ₀ *ᵥ Φ₂ := by rfl
 /-- The first component of $W_2 = B(\phi_0) \Phi_2$ vanishes identically. -/
 @[simp, grind =] theorem charVecW2_zero : charVecW2 φ₀ Φ₂ 0 = 0 := by simp [charVecW2_def]
 @[simp, grind =] theorem charVecW2_one : charVecW2 φ₀ Φ₂ 1 = (1 / φ₀) * (Φ₂ 0 - Φ₂ 1) := by
@@ -481,7 +483,7 @@ theorem charVecW1_eq_explicit {φ₀ un φn : ℝ} (hφ₀ : φ₀ ≠ 0) (hφn 
 theorem charVecW2_eq_explicit (φ₀ φ₃ τn τt : ℝ) :
     charVecW2 φ₀ ![φ₃, τn, τt] = (1 / φ₀) • ![0, -(τn - φ₃), -τt] := by ext i; fin_cases i <;> simp
 
-/-! ### 3. Subsection 3.2.1: Inflow-Outflow Eigenvalue Signs and Weak SAT Estimates -/
+/-! ### 3. Subsection 3.1.1: Inflow-Outflow Eigenvalue Signs and Weak SAT Estimates -/
 
 private lemma dotProduct_self_nonneg (v : Fin 3 → ℝ) : 0 ≤ v ⬝ᵥ v := by
   rw [fin3_dotProduct]; nlinarith [sq_nonneg (v 0), sq_nonneg (v 1), sq_nonneg (v 2)]
@@ -569,19 +571,19 @@ noncomputable def printedBTSAT3 (un : ℝ) (Wplus Wminus G : Fin 3 → ℝ) : �
 section InflowOutflowAPI
 variable (un σ₀ φ₀ : ℝ) (Φ₁ Φ₂ Wplus Wminus G v : Fin 3 → ℝ)
 theorem incomingW_def :
-    incomingW un φ₀ Φ₁ Φ₂ = if un < 0 then charVecW1 un φ₀ Φ₁ Φ₂ else charVecW2 φ₀ Φ₂ := rfl
+    incomingW un φ₀ Φ₁ Φ₂ = if un < 0 then charVecW1 un φ₀ Φ₁ Φ₂ else charVecW2 φ₀ Φ₂ := by rfl
 @[simp, grind =] theorem incomingW_of_neg {un : ℝ} (hun : un < 0) :
     incomingW un φ₀ Φ₁ Φ₂ = charVecW1 un φ₀ Φ₁ Φ₂ := by simp [incomingW_def, hun]
 @[simp, grind =] theorem incomingW_of_nonneg {un : ℝ} (hun : 0 ≤ un) :
     incomingW un φ₀ Φ₁ Φ₂ = charVecW2 φ₀ Φ₂ := by simp [incomingW_def, not_lt.mpr hun]
 theorem outgoingW_def :
-    outgoingW un φ₀ Φ₁ Φ₂ = if un < 0 then charVecW2 φ₀ Φ₂ else charVecW1 un φ₀ Φ₁ Φ₂ := rfl
+    outgoingW un φ₀ Φ₁ Φ₂ = if un < 0 then charVecW2 φ₀ Φ₂ else charVecW1 un φ₀ Φ₁ Φ₂ := by rfl
 @[simp, grind =] theorem outgoingW_of_neg {un : ℝ} (hun : un < 0) :
     outgoingW un φ₀ Φ₁ Φ₂ = charVecW2 φ₀ Φ₂ := by simp [outgoingW_def, hun]
 @[simp, grind =] theorem outgoingW_of_nonneg {un : ℝ} (hun : 0 ≤ un) :
     outgoingW un φ₀ Φ₁ Φ₂ = charVecW1 un φ₀ Φ₁ Φ₂ := by simp [outgoingW_def, not_lt.mpr hun]
 theorem incomingLambda_def :
-    incomingLambda un = if un < 0 then charLambda1 un else charLambda2 un := rfl
+    incomingLambda un = if un < 0 then charLambda1 un else charLambda2 un := by rfl
 /-- Uniform expression $\Lambda^-(u_n) = -\frac{1}{|u_n|} I_3$. -/
 theorem incomingLambda_eq_neg_inv_abs :
     incomingLambda un = -(1 / |un|) • (1 : Matrix (Fin 3) (Fin 3) ℝ) := by
@@ -591,7 +593,7 @@ theorem incomingLambda_eq_neg_inv_abs :
 @[simp, grind =] theorem incomingLambda_mulVec : incomingLambda un *ᵥ v = -(1 / |un|) • v := by
   rw [incomingLambda_eq_neg_inv_abs, Matrix.smul_mulVec, Matrix.one_mulVec]
 theorem outgoingLambda_def :
-    outgoingLambda un = if un < 0 then charLambda2 un else charLambda1 un := rfl
+    outgoingLambda un = if un < 0 then charLambda2 un else charLambda1 un := by rfl
 /-- Uniform expression $\Lambda^+(u_n) = \frac{1}{|u_n|} I_3$. -/
 theorem outgoingLambda_eq_inv_abs :
     outgoingLambda un = (1 / |un|) • (1 : Matrix (Fin 3) (Fin 3) ℝ) := by
@@ -601,7 +603,7 @@ theorem outgoingLambda_eq_inv_abs :
 @[simp, grind =] theorem outgoingLambda_mulVec : outgoingLambda un *ᵥ v = (1 / |un|) • v := by
   rw [outgoingLambda_eq_inv_abs, Matrix.smul_mulVec, Matrix.one_mulVec]
 theorem sqrtAbsIncomingLambda_def :
-    sqrtAbsIncomingLambda un = Real.sqrt (1 / |un|) • (1 : Matrix (Fin 3) (Fin 3) ℝ) := rfl
+    sqrtAbsIncomingLambda un = Real.sqrt (1 / |un|) • (1 : Matrix (Fin 3) (Fin 3) ℝ) := by rfl
 @[simp, grind =] theorem sqrtAbsIncomingLambda_mulVec :
     sqrtAbsIncomingLambda un *ᵥ v = Real.sqrt (1 / |un|) • v := by
   rw [sqrtAbsIncomingLambda_def, Matrix.smul_mulVec, Matrix.one_mulVec]
@@ -611,19 +613,19 @@ theorem sqrtAbsIncomingLambda_def :
       (1 / |un|) • (1 : Matrix (Fin 3) (Fin 3) ℝ) := by
   rw [sqrtAbsIncomingLambda_def, smul_mul_smul_comm, one_mul, ← sq, Real.sq_sqrt (by positivity)]
 theorem inflowOutflowBC_def :
-    inflowOutflowBC un Wminus G = sqrtAbsIncomingLambda un *ᵥ Wminus - G := rfl
+    inflowOutflowBC un Wminus G = sqrtAbsIncomingLambda un *ᵥ Wminus - G := by rfl
 @[simp, grind =] theorem inflowOutflowBC_apply (i : Fin 3) :
     inflowOutflowBC un Wminus G i = Real.sqrt (1 / |un|) * Wminus i - G i := by
   simp [inflowOutflowBC_def]
 theorem augmentedBoundaryTerm_def : augmentedBoundaryTerm un σ₀ Wplus Wminus G =
     Wplus ⬝ᵥ (outgoingLambda un *ᵥ Wplus) - Wminus ⬝ᵥ ((1 / |un|) • Wminus) +
-      2 * (Wminus ⬝ᵥ ((σ₀ • sqrtAbsIncomingLambda un) *ᵥ inflowOutflowBC un Wminus G)) := rfl
+      2 * (Wminus ⬝ᵥ ((σ₀ • sqrtAbsIncomingLambda un) *ᵥ inflowOutflowBC un Wminus G)) := by rfl
 theorem printedBTSAT3_def : printedBTSAT3 un Wplus Wminus G =
     Wplus ⬝ᵥ (outgoingLambda un *ᵥ Wminus) +
-      inflowOutflowBC un Wminus G ⬝ᵥ inflowOutflowBC un Wminus G - G ⬝ᵥ G := rfl
-@[simp, grind =] theorem printedBTSAT3_apply : printedBTSAT3 un Wplus Wminus G =
+      inflowOutflowBC un Wminus G ⬝ᵥ inflowOutflowBC un Wminus G - G ⬝ᵥ G := by rfl
+@[grind =] theorem printedBTSAT3_apply : printedBTSAT3 un Wplus Wminus G =
     Wplus ⬝ᵥ (outgoingLambda un *ᵥ Wminus) +
-      inflowOutflowBC un Wminus G ⬝ᵥ inflowOutflowBC un Wminus G - G ⬝ᵥ G := rfl
+      inflowOutflowBC un Wminus G ⬝ᵥ inflowOutflowBC un Wminus G - G ⬝ᵥ G := by rfl
 end InflowOutflowAPI
 
 /-- Positive semi-definiteness $v^T \Lambda^+(u_n) v \ge 0$. -/
@@ -694,7 +696,7 @@ theorem neg_dotProduct_le_boundaryTermBT_add_sat_penalty {φ₀ un : ℝ}
     rw [augmentedBoundaryTerm_def, one_smul]
   rw [heq]; exact neg_dotProduct_le_augmentedBoundaryTerm_one un _ Wminus G
 
-/-! ### 4. Subsection 3.2.2: Solid-Wall Trace Operators and Penalty Cancellation -/
+/-! ### 4. Subsection 3.1.2: Solid-Wall Trace Operators and Penalty Cancellation -/
 
 /-- Diagonal state-rescaling matrix $S_c(\phi_0) = \mathrm{diag}(1, 1/\phi_0, 1/\phi_0, 1)$. -/
 noncomputable def scaleMatrixSc (φ₀ : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
@@ -745,7 +747,7 @@ section TraceOpAPI
 variable (φ₀ : ℝ) (v₄ : Fin 4 → ℝ) (v₃ : Fin 3 → ℝ) (a b : Fin 2)
   (f : EuclideanSpace ℝ (Fin 2) → ℝ) (u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
   (Ψ Φ : EuclideanSpace ℝ (Fin 2) → Fin 4 → ℝ) (x : EuclideanSpace ℝ (Fin 2))
-theorem scaleMatrixSc_def : scaleMatrixSc φ₀ = Matrix.diagonal ![1, 1 / φ₀, 1 / φ₀, 1] := rfl
+theorem scaleMatrixSc_def : scaleMatrixSc φ₀ = Matrix.diagonal ![1, 1 / φ₀, 1 / φ₀, 1] := by rfl
 @[simp, grind =] theorem scaleMatrixSc_mulVec_zero : (scaleMatrixSc φ₀ *ᵥ v₄) 0 = v₄ 0 := by
   simp [scaleMatrixSc_def, Matrix.mulVec_diagonal]
 @[simp, grind =] theorem scaleMatrixSc_mulVec_one :
@@ -756,12 +758,13 @@ theorem scaleMatrixSc_def : scaleMatrixSc φ₀ = Matrix.diagonal ![1, 1 / φ₀
   simp [scaleMatrixSc_def, Matrix.mulVec_diagonal]
 @[simp, grind =] theorem scaleMatrixSc_mulVec_three : (scaleMatrixSc φ₀ *ᵥ v₄) 3 = v₄ 3 := by
   simp [scaleMatrixSc_def, Matrix.mulVec_diagonal]
-theorem permMatrixPe_def : permMatrixPe = Matrix.of ![![0, 0, 1], ![1, 0, 0], ![0, 1, 0]] := rfl
+theorem permMatrixPe_def : permMatrixPe = Matrix.of ![![0, 0, 1], ![1, 0, 0], ![0, 1, 0]] := by rfl
 @[simp, grind =] theorem permMatrixPe_mulVec : permMatrixPe *ᵥ v₃ = ![v₃ 2, v₃ 0, v₃ 1] := by
   ext i; fin_cases i <;> simp [permMatrixPe_def, Matrix.mulVec, dotProduct, Fin.sum_univ_three]
 theorem tractionDiff2x2_def : tractionDiff2x2 μ n u x = μ x • (rotMatrixN n *ᵥ
     ((Matrix.of ![![2 * n 0, n 1], ![0, n 0]] *ᵥ fun i ↦ partialDeriv 0 (fun y ↦ u y i) x) +
-     (Matrix.of ![![n 1, 0], ![n 0, 2 * n 1]] *ᵥ fun i ↦ partialDeriv 1 (fun y ↦ u y i) x))) := rfl
+     (Matrix.of ![![n 1, 0], ![n 0, 2 * n 1]] *ᵥ fun i ↦ partialDeriv 1 (fun y ↦ u y i) x))) :=
+  by rfl
 @[simp, grind =] theorem tractionDiff2x2_zero :
     tractionDiff2x2 μ n u x 0 = μ x * (n 0 * (2 * n 0 * partialDeriv 0 (fun y ↦ u y 0) x +
       n 1 * (partialDeriv 0 (fun y ↦ u y 1) x + partialDeriv 1 (fun y ↦ u y 0) x)) +
@@ -780,7 +783,7 @@ theorem tractionDiff2x2_def : tractionDiff2x2 μ n u x = μ x • (rotMatrixN n 
     Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one]; ring
 theorem tractionEntryOp_def : tractionEntryOp μ n a b f x =
     μ x * ((rotMatrixN n * Matrix.of ![![2 * n 0, n 1], ![0, n 0]]) a b * partialDeriv 0 f x +
-      (rotMatrixN n * Matrix.of ![![n 1, 0], ![n 0, 2 * n 1]]) a b * partialDeriv 1 f x) := rfl
+      (rotMatrixN n * Matrix.of ![![n 1, 0], ![n 0, 2 * n 1]]) a b * partialDeriv 1 f x) := by rfl
 @[simp, grind =] theorem tractionEntryOp_zero_zero : tractionEntryOp μ n 0 0 f x =
     μ x * (2 * n 0 ^ 2 * partialDeriv 0 f x + 2 * n 0 * n 1 * partialDeriv 1 f x) := by
   simp only [tractionEntryOp_def, Matrix.mul_apply, Fin.sum_univ_two, Fin.isValue,
@@ -804,23 +807,23 @@ theorem tractionEntryOp_def : tractionEntryOp μ n a b f x =
 theorem tractionOpTrRep_def : tractionOpTrRep μ n Ψ x =
     ![tractionEntryOp μ n 0 0 (fun y ↦ Ψ y 1) x + tractionEntryOp μ n 0 1 (fun y ↦ Ψ y 2) x,
       tractionEntryOp μ n 1 0 (fun y ↦ Ψ y 1) x + tractionEntryOp μ n 1 1 (fun y ↦ Ψ y 2) x,
-      Ψ x 3] := rfl
+      Ψ x 3] := by rfl
 @[simp, grind =] theorem tractionOpTrRep_zero : tractionOpTrRep μ n Ψ x 0 =
-    tractionEntryOp μ n 0 0 (fun y ↦ Ψ y 1) x + tractionEntryOp μ n 0 1 (fun y ↦ Ψ y 2) x := rfl
+    tractionEntryOp μ n 0 0 (fun y ↦ Ψ y 1) x + tractionEntryOp μ n 0 1 (fun y ↦ Ψ y 2) x := by rfl
 @[simp, grind =] theorem tractionOpTrRep_one : tractionOpTrRep μ n Ψ x 1 =
-    tractionEntryOp μ n 1 0 (fun y ↦ Ψ y 1) x + tractionEntryOp μ n 1 1 (fun y ↦ Ψ y 2) x := rfl
-@[simp, grind =] theorem tractionOpTrRep_two : tractionOpTrRep μ n Ψ x 2 = Ψ x 3 := rfl
+    tractionEntryOp μ n 1 0 (fun y ↦ Ψ y 1) x + tractionEntryOp μ n 1 1 (fun y ↦ Ψ y 2) x := by rfl
+@[simp, grind =] theorem tractionOpTrRep_two : tractionOpTrRep μ n Ψ x 2 = Ψ x 3 := by rfl
 theorem tractionOpTrPrinted_def : tractionOpTrPrinted μ n Ψ x =
     ![tractionEntryOp μ n 0 0 (fun y ↦ Ψ y 1) x + tractionEntryOp μ n 0 0 (fun y ↦ Ψ y 2) x,
       tractionEntryOp μ n 1 0 (fun y ↦ Ψ y 1) x + tractionEntryOp μ n 1 1 (fun y ↦ Ψ y 2) x,
-      Ψ x 3] := rfl
+      Ψ x 3] := by rfl
 @[simp, grind =] theorem tractionOpTrPrinted_zero : tractionOpTrPrinted μ n Ψ x 0 =
-    tractionEntryOp μ n 0 0 (fun y ↦ Ψ y 1) x + tractionEntryOp μ n 0 0 (fun y ↦ Ψ y 2) x := rfl
+    tractionEntryOp μ n 0 0 (fun y ↦ Ψ y 1) x + tractionEntryOp μ n 0 0 (fun y ↦ Ψ y 2) x := by rfl
 @[simp, grind =] theorem tractionOpTrPrinted_one : tractionOpTrPrinted μ n Ψ x 1 =
-    tractionEntryOp μ n 1 0 (fun y ↦ Ψ y 1) x + tractionEntryOp μ n 1 1 (fun y ↦ Ψ y 2) x := rfl
-@[simp, grind =] theorem tractionOpTrPrinted_two : tractionOpTrPrinted μ n Ψ x 2 = Ψ x 3 := rfl
+    tractionEntryOp μ n 1 0 (fun y ↦ Ψ y 1) x + tractionEntryOp μ n 1 1 (fun y ↦ Ψ y 2) x := by rfl
+@[simp, grind =] theorem tractionOpTrPrinted_two : tractionOpTrPrinted μ n Ψ x 2 = Ψ x 3 := by rfl
 theorem traceOpR2Rep_def : traceOpR2Rep μ n Φ x =
-    permMatrixPe *ᵥ tractionOpTrRep μ n (fun y ↦ scaleMatrixSc (Φ y 0) *ᵥ Φ y) x := rfl
+    permMatrixPe *ᵥ tractionOpTrRep μ n (fun y ↦ scaleMatrixSc (Φ y 0) *ᵥ Φ y) x := by rfl
 @[simp, grind =] theorem traceOpR2Rep_zero : traceOpR2Rep μ n Φ x 0 = Φ x 3 := by
   simp [traceOpR2Rep_def]
 @[simp, grind =] theorem traceOpR2Rep_one : traceOpR2Rep μ n Φ x 1 =
@@ -830,7 +833,7 @@ theorem traceOpR2Rep_def : traceOpR2Rep μ n Φ x =
     tractionEntryOp μ n 1 0 (fun y ↦ (1 / Φ y 0) * Φ y 1) x +
       tractionEntryOp μ n 1 1 (fun y ↦ (1 / Φ y 0) * Φ y 2) x := by simp [traceOpR2Rep_def]
 theorem traceOpR2Printed_def : traceOpR2Printed μ n Φ x =
-    permMatrixPe *ᵥ tractionOpTrPrinted μ n (fun y ↦ scaleMatrixSc (Φ y 0) *ᵥ Φ y) x := rfl
+    permMatrixPe *ᵥ tractionOpTrPrinted μ n (fun y ↦ scaleMatrixSc (Φ y 0) *ᵥ Φ y) x := by rfl
 @[simp, grind =] theorem traceOpR2Printed_zero : traceOpR2Printed μ n Φ x 0 = Φ x 3 := by
   simp [traceOpR2Printed_def]
 @[simp, grind =] theorem traceOpR2Printed_one : traceOpR2Printed μ n Φ x 1 =
@@ -841,9 +844,9 @@ theorem traceOpR2Printed_def : traceOpR2Printed μ n Φ x =
       tractionEntryOp μ n 1 1 (fun y ↦ (1 / Φ y 0) * Φ y 2) x := by simp [traceOpR2Printed_def]
 theorem inflowTraceOpT1_def : inflowTraceOpT1 μ n Φ x =
     charVecW1 (rotatedStatePhi1 n (Φ x) 1 / Φ x 0) (Φ x 0)
-      (rotatedStatePhi1 n (Φ x)) (traceOpR2Rep μ n Φ x) := rfl
+      (rotatedStatePhi1 n (Φ x)) (traceOpR2Rep μ n Φ x) := by rfl
 theorem outflowTraceOpT2_def :
-    outflowTraceOpT2 μ n Φ x = charVecW2 (Φ x 0) (traceOpR2Rep μ n Φ x) := rfl
+    outflowTraceOpT2 μ n Φ x = charVecW2 (Φ x 0) (traceOpR2Rep μ n Φ x) := by rfl
 end TraceOpAPI
 
 /-- `tractionDiff2x2` equals the rotated viscous traction of the Newtonian viscous stress tensor. -/
@@ -875,12 +878,12 @@ theorem traceOpR2Rep_eq_boundaryStatePhi2 (φ₀ p : EuclideanSpace ℝ (Fin 2) 
     simp only [Φ, Matrix.cons_val_zero, Matrix.cons_val]; field_simp [hy]
   have htr := tractionDiff2x2_eq_rotatedTractionVec μ n u x; ext k; fin_cases k <;> dsimp
   · simp [Φ]
-  · rw [← congrFun htr 0, traceOpR2Rep_one, tractionEntryOp_congr_nhds μ n 0 0 hu0,
-      tractionEntryOp_congr_nhds μ n 0 1 hu1, tractionEntryOp_zero_zero, tractionEntryOp_zero_one,
-      tractionDiff2x2_zero]; ring
-  · rw [← congrFun htr 1, traceOpR2Rep_two, tractionEntryOp_congr_nhds μ n 1 0 hu0,
-      tractionEntryOp_congr_nhds μ n 1 1 hu1, tractionEntryOp_one_zero, tractionEntryOp_one_one,
-      tractionDiff2x2_one]; ring
+  · rw [boundaryStatePhi2_one, ← congrFun htr 0, traceOpR2Rep_one,
+      tractionEntryOp_congr_nhds μ n 0 0 hu0, tractionEntryOp_congr_nhds μ n 0 1 hu1,
+      tractionEntryOp_zero_zero, tractionEntryOp_zero_one, tractionDiff2x2_zero]; ring
+  · rw [boundaryStatePhi2_two, ← congrFun htr 1, traceOpR2Rep_two,
+      tractionEntryOp_congr_nhds μ n 1 0 hu0, tractionEntryOp_congr_nhds μ n 1 1 hu1,
+      tractionEntryOp_one_zero, tractionEntryOp_one_one, tractionDiff2x2_one]; ring
 /-- Pointwise evaluation of `traceOpR2Rep` when $\phi_0$ is continuous at $x$ and nonzero. -/
 theorem traceOpR2Rep_eq_boundaryStatePhi2_of_continuousAt (φ₀ p : EuclideanSpace ℝ (Fin 2) → ℝ)
     (u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
@@ -1005,5 +1008,78 @@ theorem boundaryMatrixB_transpose_mulVec_eq_zero_iff {φ₀ : ℝ} (hφ₀ : φ�
   rw [boundaryMatrixB_transpose_mulVec_eq hφ₀]; constructor
   · intro h0; exact ⟨by simpa using congrFun h0 0, neg_eq_zero.mp (by simpa using congrFun h0 2)⟩
   · rintro ⟨rfl, rfl⟩; ext i; fin_cases i <;> simp
+
+/-- Consistency accuracy equivalence for the scaled solid-wall penalty
+$\sigma_2 B(\phi_0)^T [\phi_0, \phi_0 u_n, \phi_0 u_t]^T = 0 \leftrightarrow u_n = 0 \land u_t = 0$
+whenever $\sigma_2 \ne 0$ and $\phi_0 \ne 0$. -/
+theorem solidWall_penalty2_eq_zero_iff {σ₂ φ₀ : ℝ} (hσ₂ : σ₂ ≠ 0) (hφ₀ : φ₀ ≠ 0) (un ut : ℝ) :
+    (σ₂ • (1 : Matrix (Fin 3) (Fin 3) ℝ)) *ᵥ
+        ((boundaryMatrixB φ₀)ᵀ *ᵥ ![φ₀, φ₀ * un, φ₀ * ut]) = 0 ↔ un = 0 ∧ ut = 0 := by
+  rw [Matrix.smul_mulVec, Matrix.one_mulVec, smul_eq_zero]
+  simp only [hσ₂, false_or]
+  exact boundaryMatrixB_transpose_mulVec_eq_zero_iff hφ₀ un ut
+
+/-- Direct solid-wall vanishing of the unrestrained boundary term `boundaryTermBT` when
+$u_n = 0$ and $u_t = 0$. -/
+theorem boundaryTermBT_eq_zero_of_solidWall (Φ₁ : Fin 3 → ℝ) (p τn τt : ℝ) :
+    boundaryTermBT 0 Φ₁ 0 p τn τt = 0 := by
+  simp [boundaryTermBT_def]
+
+/-- Solid-wall total boundary cancellation in paired penalty form: for any second penalty vector
+`pen₂ : Fin 4 → ℝ` realizing the formal trace-operator transpose pairing
+`Φ ⬝ᵥ pen₂ = Φ₂ ⬝ᵥ (((-1 : ℝ) • 1) *ᵥ ((boundaryMatrixB φ₀)ᵀ *ᵥ Φ₁))`, adding both weak
+penalties `pen₁ + pen₂` cancels the unrestrained boundary quadratic form identically. -/
+theorem solidWall_total_cancel_paired (n : EuclideanSpace ℝ (Fin 2)) (un φ₀ : ℝ)
+    (Φ pen₂ : Fin 4 → ℝ) (Φ₂ : Fin 3 → ℝ)
+    (hpen₂ : Φ ⬝ᵥ pen₂ =
+      Φ₂ ⬝ᵥ (((-1 : ℝ) • (1 : Matrix (Fin 3) (Fin 3) ℝ)) *ᵥ
+        ((boundaryMatrixB φ₀)ᵀ *ᵥ rotatedStatePhi1 n Φ))) :
+    let Φ₁ := rotatedStatePhi1 n Φ
+    let pen₁ := ((projMatrixR1 n)ᵀ * ((-1 / 2 : ℝ) • (1 : Matrix (Fin 3) (Fin 3) ℝ))) *ᵥ
+      (boundaryMatrixA un *ᵥ Φ₁)
+    Sum.elim Φ₁ Φ₂ ⬝ᵥ (blockBoundaryMatrix un φ₀ *ᵥ Sum.elim Φ₁ Φ₂) +
+      2 * (Φ ⬝ᵥ (pen₁ + pen₂)) = 0 := by
+  intro Φ₁ pen₁
+  rw [dotProduct_add, mul_add, ← add_assoc, hpen₂]
+  exact solidWall_total_cancel n un φ₀ Φ Φ₂
+
+/-- Physical solid-wall cancellation of `boundaryTermBT` using the repaired differential boundary
+trace operator `R₂ = P_e T_r S_c` (`traceOpR2Rep`, Eq. (3.23)): when `φ₀ ≠ 0` near `x`, setting
+`Φ y = ![φ₀ y, φ₀ y * u y 0, φ₀ y * u y 1, p y]` and choosing `pen₂` realizing the formal
+`R₂ᵀ` transpose pairing with `Φ₂ = traceOpR2Rep μ n Φ x` cancels `boundaryTermBT` identically. -/
+theorem boundaryTermBT_solidWall_cancel_traceOp
+    (μ φ₀ p : EuclideanSpace ℝ (Fin 2) → ℝ)
+    (u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
+    (n x : EuclideanSpace ℝ (Fin 2)) (hφ₀ : ∀ᶠ y in 𝓝 x, φ₀ y ≠ 0)
+    (pen₂ : Fin 4 → ℝ)
+    (hpen₂ : let Φ : EuclideanSpace ℝ (Fin 2) → Fin 4 → ℝ :=
+        fun y ↦ ![φ₀ y, φ₀ y * u y 0, φ₀ y * u y 1, p y]
+      Φ x ⬝ᵥ pen₂ =
+        traceOpR2Rep μ n Φ x ⬝ᵥ (((-1 : ℝ) • (1 : Matrix (Fin 3) (Fin 3) ℝ)) *ᵥ
+          ((boundaryMatrixB (φ₀ x))ᵀ *ᵥ rotatedStatePhi1 n (Φ x)))) :
+    let Φ : EuclideanSpace ℝ (Fin 2) → Fin 4 → ℝ :=
+      fun y ↦ ![φ₀ y, φ₀ y * u y 0, φ₀ y * u y 1, p y]
+    let Φ₁ := rotatedStatePhi1 n (Φ x)
+    let τStar := Matrix.of fun i j ↦ μ x *
+      (partialDeriv j (fun y ↦ u y i) x + partialDeriv i (fun y ↦ u y j) x)
+    let pen₁ := ((projMatrixR1 n)ᵀ * ((-1 / 2 : ℝ) • (1 : Matrix (Fin 3) (Fin 3) ℝ))) *ᵥ
+      (boundaryMatrixA (normalVel n (u x)) *ᵥ Φ₁)
+    boundaryTermBT (normalVel n (u x)) Φ₁ (tangentialVel n (u x)) (p x)
+        (rotatedTractionVec τStar n 0) (rotatedTractionVec τStar n 1) +
+      2 * (Φ x ⬝ᵥ (pen₁ + pen₂)) = 0 := by
+  intro Φ Φ₁ τStar pen₁
+  have htr := traceOpR2Rep_eq_boundaryStatePhi2 μ n φ₀ p u hφ₀
+  dsimp only at htr hpen₂
+  have hbt := boundaryTermBT_eq_blockQuadratic hφ₀.self_of_nhds (normalVel n (u x))
+    (tangentialVel n (u x)) (p x) (rotatedTractionVec τStar n 0) (rotatedTractionVec τStar n 1)
+  have hrot : rotatedStatePhi1 n (Φ x) =
+      ![φ₀ x, φ₀ x * normalVel n (u x), φ₀ x * tangentialVel n (u x)] := by
+    simpa only [Φ] using rotatedStatePhi1_transformed n (u x) (φ₀ x) (p x)
+  have hcancel := solidWall_total_cancel_paired n (normalVel n (u x)) (φ₀ x) (Φ x) pen₂
+    (traceOpR2Rep μ n Φ x) hpen₂
+  dsimp only at hbt hcancel ⊢
+  dsimp only [Φ₁]
+  rw [hrot, hbt, ← hrot, ← boundaryStatePhi2_def, ← htr]
+  exact hcancel
 
 end Papers.arxiv_2406_19525

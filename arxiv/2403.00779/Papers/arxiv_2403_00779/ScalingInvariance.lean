@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Amit Acharya, "Mid-surface scaling
    invariance of some bending strain measures", arXiv:2403.00779,
-   https://arxiv.org/abs/2403.00779v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2403.00779v3. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -84,7 +84,7 @@ standard axioms on parametrized mid-surfaces $\mathbf{X}, \mathbf{x} : \mathbb{R
 
 ## Source correspondence
 
-Corresponds to Section 2 of `main.tex` (`arXiv:2403.00779v1`):
+Corresponds to Section 2 of `main.tex` (`arXiv:2403.00779v3`):
 - Mid-surface scaling $\mathbf{x} \to a\mathbf{x}$, $0 < a \in \mathbb{R}$ (lines 99–103) and
   resulting transformation laws $\widetilde{\mathbf{K}} \to a\widetilde{\mathbf{K}}$,
   $\check{\mathbf{K}} \to a\check{\mathbf{K}}$, $\overline{\mathbf{K}} \to \overline{\mathbf{K}}$

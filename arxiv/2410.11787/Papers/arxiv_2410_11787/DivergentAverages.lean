@@ -23,7 +23,7 @@ import Mathlib.Logic.Encodable.Basic
 # Base Rank-One Construction for Divergent $(p(n), q(n))$-Averages
 
 Constructs the base cutting-and-stacking rank-one parameters `divergentParams` for Section 3 of
-`arXiv:2410.11787v1`, combining:
+`arXiv:2410.11787v3`, combining:
 1. Stages `j ≡ 0 (mod 4)` realizing binary half-identity stages (`HasBinaryHalfStages`).
 2. Stages `j ≡ 3 (mod 4)` enumerating every multi-block Katok-spacer configuration infinitely often
    (`HasAllKatokStages`), ensuring simple singular continuous zero-mean spectrum of the Poisson
@@ -45,7 +45,7 @@ Constructs the base cutting-and-stacking rank-one parameters `divergentParams` f
 ## Source correspondence
 
 Corresponds to Section 3 (`\bf Automorphisms \s, \t` and `\bf Modification`) of
-`arXiv:2410.11787v1` (`main.tex` lines 97–175).
+`arXiv:2410.11787v3` (`main.tex` lines 97–175).
 
 ## Formalization notes
 

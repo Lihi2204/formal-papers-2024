@@ -11,13 +11,13 @@ module
    README.md.
 -/
 
-public import Papers.arxiv_2402_08288.Defs
 public import Papers.arxiv_2402_08288.LouniciMinimaxAux
 public import Papers.arxiv_2402_08288.LowerBoundMinimax
 
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Probability.Independence.Integration
 import Mathlib.Probability.Moments.Variance
+import Papers.arxiv_2402_08288.Defs
 import Papers.arxiv_2402_08288.Spectral
 import TauCeti.Analysis.Matrix.EuclideanLin
 import TauCeti.Analysis.Matrix.Spectrum
@@ -37,7 +37,7 @@ Documents why Part 1 of Theorem `thm:second_main_result` and Theorem `prop_lower
   Theorem `thm:second_main_result` with constant excess error `S_err ≡ s`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2402_08288
 

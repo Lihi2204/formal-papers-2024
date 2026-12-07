@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Czesław Bagiński, Kamil Zabielski, "The
    Modular Isomorphism Problem – the alternative perspective on counterexamples",
-   arXiv:2406.01810 (v1), https://arxiv.org/abs/2406.01810, DOI:
+   arXiv:2406.01810 (v2), https://arxiv.org/abs/2406.01810, DOI:
    https://doi.org/10.1016/j.jpaa.2024.107826. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,9 +23,9 @@ import TauCeti.GroupTheory.PGroup
 /-!
 # Errata Disproofs and $p = 2$ Derived-Centralizer Contrast
 
-We formalize three companion results for `arXiv:2406.01810v1`:
+We formalize three companion results for `arXiv:2406.01810v2`:
 
-1. **Proposition 8 proof errata (`arXiv:2406.01810v1`, lines 368–380)**: using the concrete
+1. **Proposition 8 proof errata (`arXiv:2406.01810v2`, lines 368–380)**: using the concrete
    $2$-generated finite $3$-group `errataG81` $= \langle (s, c, 1), (s_1, 1, d) \rangle \le
    \mathrm{WitnessK81} \times C_3 \times C_9$ (order $3^7 = 2187$), we verify every standing
    hypothesis of Proposition 8 (including $N = C_G(G'/\Phi(G'))$ abelian of index $3$ and
@@ -37,7 +37,7 @@ We formalize three companion results for `arXiv:2406.01810v1`:
      directly refuting the implication $y^p \notin \Phi(H') \implies y^p \notin Z(H)$ (lines
      378–380) and showing $|H' \cap Z(H)| = p$ gives $H' \cap Z(H) \le \Phi(H')$ only inside
      $H'$, not for arbitrary elements of $M$.
-2. **Lemma 1(iii) proof erratum (`arXiv:2406.01810v1`, line 212)**: proves the true formula
+2. **Lemma 1(iii) proof erratum (`arXiv:2406.01810v2`, line 212)**: proves the true formula
    $z^2 = (ts)^2 d^2$ (`zElem_sq_eq`) and constructs a concrete parameter witness showing
    $z^2 \ne (ts)^2 c^2$ (`zElem_sq_ne_ts_sq_c_sq`).
 3. **Line 387 $p = 2$ contrast**: proves $C_G(G' / \Phi(G')) = G$ and $C_H(H' / \Phi(H')) = H$
@@ -57,7 +57,7 @@ We formalize three companion results for `arXiv:2406.01810v1`:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2406.01810v1`):
+* `main.tex` (`arXiv:2406.01810v2`):
   * Line 212 (Lemma 1(iii) proof): `zElem_sq_eq`, `zElem_sq_ne_ts_sq_c_sq`.
   * Lines 368–380 (Proposition 8 proof): `errataG81`, `errataG81_refutes_prop8_proof`.
   * Line 387: `derivedFrattiniCentralizer_groupG_eq_top`,
@@ -65,7 +65,7 @@ We formalize three companion results for `arXiv:2406.01810v1`:
 
 ## Formalization notes
 
-* Formalizes disproofs and sharp repairs for the source discrepancies in `arXiv:2406.01810v1`,
+* Formalizes disproofs and sharp repairs for the source discrepancies in `arXiv:2406.01810v2`,
   lines 212 and 368–380; see `## Formalization Notes` in `Papers/arxiv-2406.01810/README.md`.
 -/
 
@@ -82,7 +82,7 @@ section Prop8ProofErrata
 
 /-- Concrete $2$-generated finite $3$-group
 `errataG81 = ⟨(s, c, 1), (s_1, 1, d)⟩ ≤ WitnessK81 × C_3 × C_9` satisfying every hypothesis of
-Proposition 8 while refuting both claims in lines 368–380 of `arXiv:2406.01810v1`. -/
+Proposition 8 while refuting both claims in lines 368–380 of `arXiv:2406.01810v2`. -/
 @[expose] def errataG81 : Subgroup (OddPrimeAmbient WitnessK81 3 1 2) :=
   oddPrimeMaxClassSubgroup s81 s1_81 3 1 2
 
@@ -92,7 +92,7 @@ private lemma zmod3_two_ne_zero : (2 : ZMod 3) ≠ 0 := by decide
 
 /-- `errataG81` satisfies every standing hypothesis of Proposition 8 (`IsPGroup 3`, rank $2$,
 abelian index-$3$ $N = C_G(G'/\Phi(G'))$, $\Phi(N) \ne 1$, $\Phi(G') = 1$, $|G' \cap Z(G)| = 3$),
-while simultaneously refuting both proof assertions in `arXiv:2406.01810v1` (lines 368–380):
+while simultaneously refuting both proof assertions in `arXiv:2406.01810v2` (lines 368–380):
 1. `x = (s, c, 1)` is non-central in `errataG81`, yet `x^3 = (1, c^3, 1) = 1` lies in
    `Z(errataG81)`, refuting line 368.
 2. Taking the generating pair `errataG81 = ⟨h, y⟩` with `y = (s_1, 1, d) ∈ N = M` and `Φ(M) ≠ 1`,
@@ -342,7 +342,7 @@ theorem zElem_sq_eq (k m n : ℕ) :
   refine prod3_ext ?_ ?_ ?_ <;> simp [sq]
 
 /-- Concrete witness refuting the literal line 212 misprint $z^2 = (ts)^2 c^2$ in
-`arXiv:2406.01810v1` for $k = 3, m = 3, n = 4$: $z^2 = (ts)^2 d^2 \ne (ts)^2 c^2$. -/
+`arXiv:2406.01810v2` for $k = 3, m = 3, n = 4$: $z^2 = (ts)^2 d^2 \ne (ts)^2 c^2$. -/
 theorem zElem_sq_ne_ts_sq_c_sq :
     zElem 3 3 4 ^ 2 ≠ (tElem 3 3 4 * sElem 3 3 4) ^ 2 * cElem 3 3 4 ^ 2 := by
   intro h

@@ -25,6 +25,7 @@ sources:
     url: "https://arxiv.org/abs/2411.08435"
     source_category: "arxiv"
     arxiv: "2411.08435"
+    arxiv_version: "v2"
     submitted_date: "2024-11-13"
     doi: "10.1287/moor.2024.0760"
     venue: "Mathematics of Operations Research"

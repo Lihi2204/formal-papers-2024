@@ -48,41 +48,67 @@ This module formalizes Section 2 of Gómez-Molleda and Lario (`arXiv:2410.14349v
 
 * `Papers.arxiv_2410_14349.lemniscatePointAtArcLength`,
   `Papers.arxiv_2410_14349.lemniscatePointAtArcLength_mem_lemniscateSet`,
+  `Papers.arxiv_2410_14349.constructibleFrom_lemniscatePointAtArcLength_iff`,
   `Papers.arxiv_2410_14349.constructiblePoint_lemniscatePointAtArcLength_iff`:
-  global arc-length parametrization of `lemniscateSet` and its constructibility criterion.
+  global arc-length parametrization of `lemniscateSet` and its constructibility criteria.
 * `Papers.arxiv_2410_14349.arcHalving_poly_factor`,
-  `Papers.arxiv_2410_14349.constructible_lemniscateHalf`:
-  Section 2.1 arc-halving polynomial factorization and ruler-and-compass construction.
+  `Papers.arxiv_2410_14349.constructibleFrom_lemniscateHalf_of`,
+  `Papers.arxiv_2410_14349.constructibleFrom_lemniscateHalf`,
+  `Papers.arxiv_2410_14349.constructible_lemniscateHalf`,
+  `Papers.arxiv_2410_14349.constructibleFrom_lemniscateHalf_complement_of`,
+  `Papers.arxiv_2410_14349.constructibleFrom_lemniscateHalf_complement`,
+  `Papers.arxiv_2410_14349.constructible_lemniscateHalf_complement`:
+  Section 2.1 arc-halving polynomial factorization and relative/absolute ruler-and-compass
+  constructions of both half-arc points.
 * `Papers.arxiv_2410_14349.sec_add_tan_eq_tan_add_pi_div_four`,
+  `Papers.arxiv_2410_14349.constructibleFrom_lemniscateDouble_of`,
+  `Papers.arxiv_2410_14349.constructibleFrom_lemniscateDouble`,
   `Papers.arxiv_2410_14349.constructible_lemniscateDouble`:
-  Section 2.2 arc-doubling identity and ruler-and-compass construction.
+  Section 2.2 arc-doubling identity and relative/absolute ruler-and-compass constructions.
 * `Papers.arxiv_2410_14349.arcAddSub_quadratic_coeffs`,
   `Papers.arxiv_2410_14349.arcAddSub_trig_formulas`,
+  `Papers.arxiv_2410_14349.constructibleFrom_lemniscateAdd_of`,
+  `Papers.arxiv_2410_14349.constructibleFrom_lemniscateAdd`,
   `Papers.arxiv_2410_14349.constructible_lemniscateAdd`,
+  `Papers.arxiv_2410_14349.constructibleFrom_lemniscateSub_of`,
+  `Papers.arxiv_2410_14349.constructibleFrom_lemniscateSub`,
   `Papers.arxiv_2410_14349.constructible_lemniscateSub`:
   Section 2.3 arc-addition and arc-subtraction RAT quadratic, trigonometric formulas, and
-  constructibility.
-* `Papers.arxiv_2410_14349.constructible_lemniscateTransfer`,
+  relative/absolute constructibility.
+* `Papers.arxiv_2410_14349.constructibleFrom_lemniscateTransfer_of`,
+  `Papers.arxiv_2410_14349.constructibleFrom_lemniscateTransfer`,
+  `Papers.arxiv_2410_14349.constructible_lemniscateTransfer`,
+  `Papers.arxiv_2410_14349.constructibleFrom_lemniscateBisect_of`,
+  `Papers.arxiv_2410_14349.constructibleFrom_lemniscateBisect`,
   `Papers.arxiv_2410_14349.constructible_lemniscateBisect`,
   `Papers.arxiv_2410_14349.lemniscateRegularPolygonVertex`,
+  `Papers.arxiv_2410_14349.IsConstructibleLemniscatePolygonFrom`,
   `Papers.arxiv_2410_14349.IsConstructibleLemniscatePolygon`,
+  `Papers.arxiv_2410_14349.constructibleFrom_lemniscatePolygon_two_mul`,
   `Papers.arxiv_2410_14349.constructibleLemniscatePolygon_two_mul`,
+  `Papers.arxiv_2410_14349.constructibleFrom_lemniscatePolygon_mul_of_coprime`,
   `Papers.arxiv_2410_14349.constructibleLemniscatePolygon_mul_of_coprime`:
   Section 2.4 arc transfer, bisection, $N$-gon to $2N$-gon, and coprime $(N, M)$-gon to $NM$-gon.
 
 ## Source correspondence
 
 * Section 2.1 (lines 250--390 of `Arxiv_main_lemniscate.tex`):
-  `arcHalving_poly_factor`, `constructible_lemniscateHalf`.
+  `arcHalving_poly_factor`, `constructibleFrom_lemniscateHalf`,
+  `constructibleFrom_lemniscateHalf_complement`, `constructible_lemniscateHalf`,
+  `constructible_lemniscateHalf_complement`.
 * Section 2.2 (lines 394--454 of `Arxiv_main_lemniscate.tex`):
-  `sec_add_tan_eq_tan_add_pi_div_four`, `constructible_lemniscateDouble`.
+  `sec_add_tan_eq_tan_add_pi_div_four`, `constructibleFrom_lemniscateDouble`,
+  `constructible_lemniscateDouble`.
 * Section 2.3 (lines 456--641 of `Arxiv_main_lemniscate.tex`):
-  `arcAddSub_quadratic_coeffs`, `arcAddSub_trig_formulas`, `constructible_lemniscateAdd`,
-  `constructible_lemniscateSub`.
+  `arcAddSub_quadratic_coeffs`, `arcAddSub_trig_formulas`, `constructibleFrom_lemniscateAdd`,
+  `constructibleFrom_lemniscateSub`, `constructible_lemniscateAdd`, `constructible_lemniscateSub`.
 * Section 2.4 (lines 644--680 of `Arxiv_main_lemniscate.tex`):
+  `constructibleFrom_lemniscateTransfer`, `constructibleFrom_lemniscateBisect`,
   `constructible_lemniscateTransfer`, `constructible_lemniscateBisect`,
-  `lemniscateRegularPolygonVertex`, `IsConstructibleLemniscatePolygon`,
+  `lemniscateRegularPolygonVertex`, `IsConstructibleLemniscatePolygonFrom`,
+  `IsConstructibleLemniscatePolygon`, `constructibleFrom_lemniscatePolygon_two_mul`,
   `constructibleLemniscatePolygon_two_mul`,
+  `constructibleFrom_lemniscatePolygon_mul_of_coprime`,
   `constructibleLemniscatePolygon_mul_of_coprime`.
 
 ## Formalization Notes
@@ -90,7 +116,7 @@ This module formalizes Section 2 of Gómez-Molleda and Lario (`arXiv:2410.14349v
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2410_14349
 
@@ -102,7 +128,7 @@ open EuclideanGeometry Metric Real Set
 following the figure-eight curve of total perimeter $2\omega$:
 $x(s) = \varphi(s)\sqrt{(1 + \varphi(s)^2)/2}$ and
 $y(s) = \mathrm{sgn}(\varphi'(s))\,\varphi(s)\sqrt{(1 - \varphi(s)^2)/2}$. -/
-noncomputable def lemniscatePointAtArcLength (s : ℝ) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] noncomputable def lemniscatePointAtArcLength (s : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   let r : ℝ := lemniscateSin s
   let sgn : ℝ := if 0 ≤ lemniscateSinDeriv s then 1 else -1
   planarPoint (r * √((1 + r ^ 2) / 2)) (sgn * r * √((1 - r ^ 2) / 2))
@@ -289,49 +315,64 @@ theorem lemniscatePointAtArcLength_eq_polar_of_mem_Icc {s : ℝ}
   · simp [lemniscatePointAtArcLength_def, polarLemniscatePoint_def, hderiv_nn, hcos_eq, r, θ]
   · simp [lemniscatePointAtArcLength_def, polarLemniscatePoint_def, hderiv_nn, hsin_eq, r, θ]
 
+/-- **Constructibility equivalence for lemniscate points** relative to `P₀`:
+`lemniscatePointAtArcLength s` is constructible from `P₀` if and only if the radial coordinate
+`(lemniscateSin s, 0)` is constructible from `P₀`. -/
+theorem constructibleFrom_lemniscatePointAtArcLength_iff
+    {P₀ : Set (EuclideanSpace ℝ (Fin 2))}
+    (hO : ConstructibleFrom P₀ originPoint) (hI : ConstructibleFrom P₀ unitXPoint)
+    (s : ℝ) :
+    ConstructibleFrom P₀ (lemniscatePointAtArcLength s) ↔
+      ConstructibleFrom P₀ (planarPoint (lemniscateSin s) 0) := by
+  set r : ℝ := lemniscateSin s
+  have hr2 : r ^ 2 ≤ 1 := lemniscateSin_sq_le_one s
+  have htwo : ConstructibleFrom P₀ (planarPoint 2 0) := by
+    convert constructibleFrom_real_add hO hI hI hI using 2
+    norm_num
+  constructor
+  · intro hp
+    obtain ⟨hx, hy⟩ := (constructibleFrom_iff_coords hO hI).mp hp
+    have hr_sq : ConstructibleFrom P₀ (planarPoint (r ^ 2) 0) := by
+      rw [← lemniscatePointAtArcLength_norm_sq s]
+      simpa [sq] using
+        constructibleFrom_real_add hO hI
+          (constructibleFrom_real_mul hO hI hx hx)
+          (constructibleFrom_real_mul hO hI hy hy)
+    have habs_r : ConstructibleFrom P₀ (planarPoint |r| 0) := by
+      rw [← Real.sqrt_sq_eq_abs]
+      exact constructibleFrom_real_sqrt hO hI (sq_nonneg r) hr_sq
+    rcases le_total 0 r with hr0 | hr0
+    · rwa [abs_of_nonneg hr0] at habs_r
+    · rw [abs_of_nonpos hr0] at habs_r
+      simpa using constructibleFrom_real_neg hO hI habs_r
+  · intro hr
+    have hr2_c : ConstructibleFrom P₀ (planarPoint (r ^ 2) 0) := by
+      simpa [sq] using constructibleFrom_real_mul hO hI hr hr
+    have hc1 : ConstructibleFrom P₀ (planarPoint (√((1 + r ^ 2) / 2)) 0) :=
+      constructibleFrom_real_sqrt hO hI (by positivity)
+        (constructibleFrom_real_div hO hI
+          (constructibleFrom_real_add hO hI hI hr2_c) htwo (by norm_num))
+    have hc2 : ConstructibleFrom P₀ (planarPoint (√((1 - r ^ 2) / 2)) 0) :=
+      constructibleFrom_real_sqrt hO hI (by linarith)
+        (constructibleFrom_real_div hO hI
+          (constructibleFrom_real_sub hO hI hI hr2_c) htwo (by norm_num))
+    rw [lemniscatePointAtArcLength_def]
+    dsimp only
+    refine constructibleFrom_of_coords hO hI (constructibleFrom_real_mul hO hI hr hc1) ?_
+    split_ifs
+    · simpa using constructibleFrom_real_mul hO hI hr hc2
+    · have hneg : ConstructibleFrom P₀ (planarPoint (-r) 0) :=
+        constructibleFrom_real_neg hO hI hr
+      convert constructibleFrom_real_mul hO hI hneg hc2 using 2
+      ring
+
 /-- **Constructibility equivalence for lemniscate points**: `lemniscatePointAtArcLength s` is
 ruler-and-compass constructible if and only if the radial coordinate `lemniscateSin s` is a
 constructible real number. -/
 theorem constructiblePoint_lemniscatePointAtArcLength_iff (s : ℝ) :
-    ConstructiblePoint (lemniscatePointAtArcLength s) ↔ ConstructibleReal (lemniscateSin s) := by
-  set r : ℝ := lemniscateSin s
-  have hr2 : r ^ 2 ≤ 1 := lemniscateSin_sq_le_one s
-  have htwo : ConstructibleReal 2 := by
-    convert constructibleReal_add constructiblePoint_unitX constructiblePoint_unitX using 2
-    norm_num
-  constructor
-  · intro hp
-    obtain ⟨hx, hy⟩ := constructiblePoint_iff_coords.mp hp
-    have hr_sq : ConstructibleReal (r ^ 2) := by
-      rw [← lemniscatePointAtArcLength_norm_sq s]
-      simpa [sq] using
-        constructibleReal_add (constructibleReal_mul hx hx) (constructibleReal_mul hy hy)
-    have habs_r : ConstructibleReal |r| := by
-      rw [← Real.sqrt_sq_eq_abs]
-      exact constructibleReal_sqrt (sq_nonneg r) hr_sq
-    rcases le_total 0 r with hr0 | hr0
-    · rwa [abs_of_nonneg hr0] at habs_r
-    · rw [abs_of_nonpos hr0] at habs_r
-      simpa using constructibleReal_neg habs_r
-  · intro hr
-    have hr2_c : ConstructibleReal (r ^ 2) := by
-      simpa [sq] using constructibleReal_mul hr hr
-    have hc1 : ConstructibleReal (√((1 + r ^ 2) / 2)) :=
-      constructibleReal_sqrt (by positivity)
-        (constructibleReal_div (constructibleReal_add constructiblePoint_unitX hr2_c)
-          htwo (by norm_num))
-    have hc2 : ConstructibleReal (√((1 - r ^ 2) / 2)) :=
-      constructibleReal_sqrt (by linarith)
-        (constructibleReal_div (constructibleReal_sub constructiblePoint_unitX hr2_c)
-          htwo (by norm_num))
-    rw [lemniscatePointAtArcLength_def]
-    dsimp only
-    refine constructiblePoint_of_coords (constructibleReal_mul hr hc1) ?_
-    split_ifs
-    · simpa using constructibleReal_mul hr hc2
-    · have hneg : ConstructibleReal (-r) := constructibleReal_neg hr
-      convert constructibleReal_mul hneg hc2 using 2
-      ring
+    ConstructiblePoint (lemniscatePointAtArcLength s) ↔ ConstructibleReal (lemniscateSin s) :=
+  constructibleFrom_lemniscatePointAtArcLength_iff
+    constructiblePoint_origin constructiblePoint_unitX s
 
 /-! ### Section 2.1: Halving lemniscate arcs -/
 
@@ -350,16 +391,45 @@ theorem arcHalving_poly_factor {φ T : ℝ} (hcos : cos (2 * φ) ≠ 0) :
   field_simp [hcos]
   linear_combination 4 * T ^ 2 * hsc
 
-/-- **Ruler-and-compass arc-halving construction** (Section 2.1, Figs. 3--6): if
-$s \in [0, \omega / 2]$ and `lemniscatePointAtArcLength s` is constructible, then the half-arc
-point `lemniscatePointAtArcLength (s / 2)` is constructible and satisfies
+private lemma quarter_petal_lemniscateSin_poly :
+    1 - 6 * lemniscateSin (lemniscatePetalLength / 4) ^ 4 +
+      lemniscateSin (lemniscatePetalLength / 4) ^ 8 = 0 := by
+  have h1 := lemniscateSin_add (lemniscatePetalLength / 4) (lemniscatePetalLength / 4)
+  have hq2 : lemniscatePetalLength / 4 + lemniscatePetalLength / 4 =
+      lemniscatePetalLength / 2 := by ring
+  rw [hq2, lemniscateSin_half_petalLength] at h1
+  set q : ℝ := lemniscateSin (lemniscatePetalLength / 4)
+  have hq_sq : lemniscateSinDeriv (lemniscatePetalLength / 4) ^ 2 = 1 - q ^ 4 :=
+    lemniscateSinDeriv_sq _
+  have hden : 1 + q ^ 4 ≠ 0 := by positivity
+  have h1' : (1 : ℝ) =
+      2 * q * lemniscateSinDeriv (lemniscatePetalLength / 4) / (1 + q ^ 4) := by
+    conv_lhs => rw [h1]
+    ring
+  have hq_eq : (1 + q ^ 4) ^ 2 = 4 * q ^ 2 * (1 - q ^ 4) := by
+    calc (1 + q ^ 4) ^ 2
+        = (2 * q * lemniscateSinDeriv (lemniscatePetalLength / 4) / (1 + q ^ 4)) ^ 2 *
+            (1 + q ^ 4) ^ 2 := by rw [← h1', one_pow, one_mul]
+      _ = 4 * q ^ 2 * lemniscateSinDeriv (lemniscatePetalLength / 4) ^ 2 := by
+            field_simp [hden]; ring
+      _ = 4 * q ^ 2 * (1 - q ^ 4) := by rw [hq_sq]
+  have hq_quad_sq : (q ^ 4 + 2 * q ^ 2 - 1) ^ 2 = 0 := by linear_combination hq_eq
+  have hq_quad : q ^ 4 + 2 * q ^ 2 - 1 = 0 := sq_eq_zero_iff.mp hq_quad_sq
+  calc 1 - 6 * q ^ 4 + q ^ 8 = (q ^ 4 - 2 * q ^ 2 - 1) * (q ^ 4 + 2 * q ^ 2 - 1) := by ring
+    _ = 0 := by rw [hq_quad, mul_zero]
+
+/-- **Ruler-and-compass arc-halving construction** relative to `P₀` (Section 2.1, Figs. 3--6):
+if $s \in [0, \omega / 2]$ and `lemniscatePointAtArcLength s` is constructible from `P₀`, then
+`lemniscatePointAtArcLength (s / 2)` is constructible from `P₀` and satisfies
 $2 s(\varphi(s/2)) = s(\varphi(s))$. -/
-theorem constructible_lemniscateHalf {s : ℝ} (hs : s ∈ Icc 0 (lemniscatePetalLength / 2))
-    (hp : ConstructiblePoint (lemniscatePointAtArcLength s)) :
-    ConstructiblePoint (lemniscatePointAtArcLength (s / 2)) ∧
+theorem constructibleFrom_lemniscateHalf_of {P₀ : Set (EuclideanSpace ℝ (Fin 2))}
+    (hO : ConstructibleFrom P₀ originPoint) (hI : ConstructibleFrom P₀ unitXPoint)
+    {s : ℝ} (hs : s ∈ Icc 0 (lemniscatePetalLength / 2))
+    (hp : ConstructibleFrom P₀ (lemniscatePointAtArcLength s)) :
+    ConstructibleFrom P₀ (lemniscatePointAtArcLength (s / 2)) ∧
       2 * lemniscateArcLength (lemniscateSin (s / 2)) = lemniscateArcLength (lemniscateSin s) := by
-  have hu_c : ConstructibleReal (lemniscateSin s) :=
-    (constructiblePoint_lemniscatePointAtArcLength_iff s).mp hp
+  have hu_c : ConstructibleFrom P₀ (planarPoint (lemniscateSin s) 0) :=
+    (constructibleFrom_lemniscatePointAtArcLength_iff hO hI s).mp hp
   set u : ℝ := lemniscateSin s
   set r : ℝ := lemniscateSin (s / 2)
   have hω := lemniscatePetalLength_pos
@@ -384,8 +454,6 @@ theorem constructible_lemniscateHalf {s : ℝ} (hs : s ∈ Icc 0 (lemniscatePeta
     dsimp [u, r]
     rw [h]
     ring
-  have hderiv_nn : 0 ≤ lemniscateSinDeriv (s / 2) :=
-    lemniscateSinDeriv_nonneg_of_mem_Icc hs2_wide
   have hderiv_sq : lemniscateSinDeriv (s / 2) ^ 2 = 1 - r ^ 4 := lemniscateSinDeriv_sq (s / 2)
   have hdeg8 : u ^ 2 * r ^ 8 + 4 * r ^ 6 + 2 * u ^ 2 * r ^ 4 - 4 * r ^ 2 + u ^ 2 = 0 := by
     have hden_ne : 1 + r ^ 4 ≠ 0 := by positivity
@@ -396,14 +464,14 @@ theorem constructible_lemniscateHalf {s : ℝ} (hs : s ∈ Icc 0 (lemniscatePeta
         _ = 4 * r ^ 2 * lemniscateSinDeriv (s / 2) ^ 2 := by field_simp [hden_ne]; ring
         _ = 4 * r ^ 2 * (1 - r ^ 4) := by rw [hderiv_sq]
     linear_combination hu_sq
-  have hr_c : ConstructibleReal r := by
+  have hr_c : ConstructibleFrom P₀ (planarPoint r 0) := by
     by_cases hu0 : u = 0
     · have hs0 : s = 0 :=
         strictMonoOn_lemniscateSin.injOn hs_wide hzero_wide
           (by simpa [u, lemniscateSin_zero] using hu0)
       have hr0 : r = 0 := by simp [r, hs0, lemniscateSin_zero]
       rw [hr0]
-      exact constructiblePoint_origin
+      exact hO
     · -- Solve the RAT quadratic `T^2 + 2 * a * T - 1 = 0` for `T = r^2`
       set a : ℝ := (1 + √(1 - u ^ 4)) / u ^ 2
       have hu2_ne : u ^ 2 ≠ 0 := pow_ne_zero 2 hu0
@@ -411,19 +479,18 @@ theorem constructible_lemniscateHalf {s : ℝ} (hs : s ∈ Icc 0 (lemniscatePeta
         have h1 : u ^ 2 ≤ 1 := by nlinarith
         nlinarith
       have hsq_u4 : (√(1 - u ^ 4)) ^ 2 = 1 - u ^ 4 := Real.sq_sqrt (by linarith)
-      have ha_c : ConstructibleReal a := by
-        have hu2_c : ConstructibleReal (u ^ 2) := by
-          simpa [sq] using constructibleReal_mul hu_c hu_c
-        have hu4_c : ConstructibleReal (u ^ 4) := by
+      have ha_c : ConstructibleFrom P₀ (planarPoint a 0) := by
+        have hu2_c : ConstructibleFrom P₀ (planarPoint (u ^ 2) 0) := by
+          simpa [sq] using constructibleFrom_real_mul hO hI hu_c hu_c
+        have hu4_c : ConstructibleFrom P₀ (planarPoint (u ^ 4) 0) := by
           have : u ^ 4 = u ^ 2 * u ^ 2 := by ring
           rw [this]
-          exact constructibleReal_mul hu2_c hu2_c
-        exact constructibleReal_div
-          (constructibleReal_add constructiblePoint_unitX
-            (constructibleReal_sqrt (by linarith)
-              (constructibleReal_sub constructiblePoint_unitX hu4_c)))
+          exact constructibleFrom_real_mul hO hI hu2_c hu2_c
+        exact constructibleFrom_real_div hO hI
+          (constructibleFrom_real_add hO hI hI
+            (constructibleFrom_real_sqrt hO hI (by linarith)
+              (constructibleFrom_real_sub hO hI hI hu4_c)))
           hu2_c hu2_ne
-      -- Show `r^2` satisfies `T^2 + 2 * a * T - 1 = 0`
       have hquad : (r ^ 2) ^ 2 + (2 * a) * (r ^ 2) + (-1) = 0 := by
         have hrad_sq : (2 * r ^ 2 * √(1 - u ^ 4)) ^ 2 =
             (u ^ 2 * (1 - r ^ 4) - 2 * r ^ 2) ^ 2 := by
@@ -434,39 +501,12 @@ theorem constructible_lemniscateHalf {s : ℝ} (hs : s ∈ Icc 0 (lemniscatePeta
                   u ^ 2 * (u ^ 2 * r ^ 8 + 4 * r ^ 6 + 2 * u ^ 2 * r ^ 4 - 4 * r ^ 2 + u ^ 2) := by
                     ring
             _ = (u ^ 2 * (1 - r ^ 4) - 2 * r ^ 2) ^ 2 := by rw [hdeg8]; ring
-        -- On `s / 2 ∈ [0, ω/4]`, `r = φ(s/2) ≤ φ(ω/4)` so `1 - 6*r^4 + r^8 ≥ 0`
         have hq_wide : lemniscatePetalLength / 4 ∈
             Icc (-(lemniscatePetalLength / 2)) (lemniscatePetalLength / 2) :=
           ⟨by linarith, by linarith⟩
         have hr_le_quarter : r ≤ lemniscateSin (lemniscatePetalLength / 4) :=
           strictMonoOn_lemniscateSin.monotoneOn hs2_wide hq_wide (by linarith [hs.2])
-        have hquarter_val : 1 - 6 * lemniscateSin (lemniscatePetalLength / 4) ^ 4 +
-            lemniscateSin (lemniscatePetalLength / 4) ^ 8 = 0 := by
-          have h1 := lemniscateSin_add (lemniscatePetalLength / 4) (lemniscatePetalLength / 4)
-          have hq2 : lemniscatePetalLength / 4 + lemniscatePetalLength / 4 =
-              lemniscatePetalLength / 2 := by ring
-          rw [hq2, lemniscateSin_half_petalLength] at h1
-          set q : ℝ := lemniscateSin (lemniscatePetalLength / 4)
-          have hq_sq : lemniscateSinDeriv (lemniscatePetalLength / 4) ^ 2 = 1 - q ^ 4 :=
-            lemniscateSinDeriv_sq _
-          have hden : 1 + q ^ 4 ≠ 0 := by positivity
-          have h1' : (1 : ℝ) =
-              2 * q * lemniscateSinDeriv (lemniscatePetalLength / 4) / (1 + q ^ 4) := by
-            conv_lhs => rw [h1]
-            ring
-          have hq_eq : (1 + q ^ 4) ^ 2 = 4 * q ^ 2 * (1 - q ^ 4) := by
-            calc (1 + q ^ 4) ^ 2
-                = (2 * q * lemniscateSinDeriv (lemniscatePetalLength / 4) / (1 + q ^ 4)) ^ 2 *
-                    (1 + q ^ 4) ^ 2 := by rw [← h1', one_pow, one_mul]
-              _ = 4 * q ^ 2 * lemniscateSinDeriv (lemniscatePetalLength / 4) ^ 2 := by
-                    field_simp [hden]; ring
-              _ = 4 * q ^ 2 * (1 - q ^ 4) := by rw [hq_sq]
-          have hq_quad_sq : (q ^ 4 + 2 * q ^ 2 - 1) ^ 2 = 0 := by
-            linear_combination hq_eq
-          have hq_quad : q ^ 4 + 2 * q ^ 2 - 1 = 0 := sq_eq_zero_iff.mp hq_quad_sq
-          calc 1 - 6 * q ^ 4 + q ^ 8
-              = (q ^ 4 - 2 * q ^ 2 - 1) * (q ^ 4 + 2 * q ^ 2 - 1) := by ring
-            _ = 0 := by rw [hq_quad, mul_zero]
+        have hquarter_val := quarter_petal_lemniscateSin_poly
         have hpoly_nn : 0 ≤ 1 - 6 * r ^ 4 + r ^ 8 := by
           have hr4_le : r ^ 4 ≤ lemniscateSin (lemniscatePetalLength / 4) ^ 4 :=
             pow_le_pow_left₀ hr_nn hr_le_quarter 4
@@ -496,17 +536,225 @@ theorem constructible_lemniscateHalf {s : ℝ} (hs : s ∈ Icc 0 (lemniscatePeta
         dsimp [a]
         field_simp [hu2_ne]
         linear_combination hrad_eq
-      have htwo : ConstructibleReal 2 := by
-        convert constructibleReal_add constructiblePoint_unitX constructiblePoint_unitX using 2
+      have htwo : ConstructibleFrom P₀ (planarPoint 2 0) := by
+        convert constructibleFrom_real_add hO hI hI hI using 2
         norm_num
-      have hr2_c : ConstructibleReal (r ^ 2) :=
-        constructibleReal_rat_roots (constructibleReal_mul htwo ha_c)
-          (constructibleReal_neg constructiblePoint_unitX) hquad
+      have hr2_c : ConstructibleFrom P₀ (planarPoint (r ^ 2) 0) :=
+        constructibleFrom_real_rat_roots hO hI
+          (constructibleFrom_real_mul hO hI htwo ha_c)
+          (constructibleFrom_real_neg hO hI hI) hquad
       rw [← Real.sqrt_sq hr_nn]
-      exact constructibleReal_sqrt (sq_nonneg r) hr2_c
-  refine ⟨(constructiblePoint_lemniscatePointAtArcLength_iff (s / 2)).mpr hr_c, ?_⟩
+      exact constructibleFrom_real_sqrt hO hI (sq_nonneg r) hr2_c
+  refine ⟨(constructibleFrom_lemniscatePointAtArcLength_iff hO hI (s / 2)).mpr hr_c, ?_⟩
   rw [lemniscateArcLength_lemniscateSin hs2_wide, lemniscateArcLength_lemniscateSin hs_wide]
   ring
+
+/-- **Relative ruler-and-compass arc-halving construction** (Section 2.1, lines 251--254,
+Figs. 3--6): given `{O, I}` and any lemniscate point `lemniscatePointAtArcLength s` with
+$s \in [0, \omega/2]$, the half-arc point `lemniscatePointAtArcLength (s / 2)` is constructible from
+`{O, I} ∪ {lemniscatePointAtArcLength s}` and satisfies $2 s(\varphi(s/2)) = s(\varphi(s))$. -/
+theorem constructibleFrom_lemniscateHalf {s : ℝ} (hs : s ∈ Icc 0 (lemniscatePetalLength / 2)) :
+    ConstructibleFrom ({originPoint, unitXPoint} ∪ {lemniscatePointAtArcLength s})
+        (lemniscatePointAtArcLength (s / 2)) ∧
+      2 * lemniscateArcLength (lemniscateSin (s / 2)) = lemniscateArcLength (lemniscateSin s) :=
+  constructibleFrom_lemniscateHalf_of
+    (ConstructibleFrom.of_mem (by simp))
+    (ConstructibleFrom.of_mem (by simp))
+    hs
+    (ConstructibleFrom.of_mem (by simp))
+
+/-- **Ruler-and-compass arc-halving construction** (Section 2.1, Figs. 3--6): if
+$s \in [0, \omega / 2]$ and `lemniscatePointAtArcLength s` is constructible, then the half-arc
+point `lemniscatePointAtArcLength (s / 2)` is constructible and satisfies
+$2 s(\varphi(s/2)) = s(\varphi(s))$. -/
+theorem constructible_lemniscateHalf {s : ℝ} (hs : s ∈ Icc 0 (lemniscatePetalLength / 2))
+    (hp : ConstructiblePoint (lemniscatePointAtArcLength s)) :
+    ConstructiblePoint (lemniscatePointAtArcLength (s / 2)) ∧
+      2 * lemniscateArcLength (lemniscateSin (s / 2)) = lemniscateArcLength (lemniscateSin s) :=
+  constructibleFrom_lemniscateHalf_of constructiblePoint_origin constructiblePoint_unitX hs hp
+
+/-- **Complementary half-arc construction** relative to `P₀` (Section 2.1, lines 253--254 and
+286--294, Fig. 3): for $s \in [0, \omega/2]$, the second quadratic factor
+$T^2 + 2(\sec(2\varphi) - \tan(2\varphi))T - 1 = 0$ constructs the point
+`lemniscatePointAtArcLength ((s + ω) / 2)` halving the complementary petal arc from $u_\varphi$
+through $I$ back to $O$, satisfying $2 s(\varphi((s + \omega)/2)) = \omega - s(\varphi(s))$. -/
+theorem constructibleFrom_lemniscateHalf_complement_of {P₀ : Set (EuclideanSpace ℝ (Fin 2))}
+    (hO : ConstructibleFrom P₀ originPoint) (hI : ConstructibleFrom P₀ unitXPoint)
+    {s : ℝ} (hs : s ∈ Icc 0 (lemniscatePetalLength / 2))
+    (hp : ConstructibleFrom P₀ (lemniscatePointAtArcLength s)) :
+    ConstructibleFrom P₀ (lemniscatePointAtArcLength ((s + lemniscatePetalLength) / 2)) ∧
+      2 * lemniscateArcLength (lemniscateSin ((s + lemniscatePetalLength) / 2)) =
+        lemniscatePetalLength - lemniscateArcLength (lemniscateSin s) := by
+  have hu_c : ConstructibleFrom P₀ (planarPoint (lemniscateSin s) 0) :=
+    (constructibleFrom_lemniscatePointAtArcLength_iff hO hI s).mp hp
+  set u : ℝ := lemniscateSin s
+  set s' : ℝ := (lemniscatePetalLength - s) / 2
+  set r' : ℝ := lemniscateSin ((s + lemniscatePetalLength) / 2)
+  have hω := lemniscatePetalLength_pos
+  have hs_wide : s ∈ Icc (-(lemniscatePetalLength / 2)) (lemniscatePetalLength / 2) :=
+    ⟨by linarith [hs.1], hs.2⟩
+  have hs'_mem : s' ∈ Icc (lemniscatePetalLength / 4) (lemniscatePetalLength / 2) :=
+    ⟨by dsimp [s']; linarith [hs.2], by dsimp [s']; linarith [hs.1]⟩
+  have hs'_wide : s' ∈ Icc (-(lemniscatePetalLength / 2)) (lemniscatePetalLength / 2) :=
+    ⟨by linarith [hs'_mem.1], hs'_mem.2⟩
+  have hzero_wide : (0 : ℝ) ∈ Icc (-(lemniscatePetalLength / 2)) (lemniscatePetalLength / 2) :=
+    ⟨by linarith, by linarith⟩
+  have hr'_eq : r' = lemniscateSin s' := by
+    have heq : (s + lemniscatePetalLength) / 2 = lemniscatePetalLength - s' := by
+      dsimp [s']; ring
+    have h1 := lemniscateSin_antiperiodic (-s')
+    rw [neg_add_eq_sub, lemniscateSin_neg] at h1
+    dsimp [r']
+    rw [heq]
+    linarith
+  have hr'_nn : 0 ≤ r' := by
+    rw [hr'_eq]
+    simpa [lemniscateSin_zero] using
+      strictMonoOn_lemniscateSin.monotoneOn hzero_wide hs'_wide (by linarith [hs'_mem.1])
+  have hr'_le : r' ≤ 1 := (abs_le.mp (lemniscateSin_abs_le_one _)).2
+  have hu_eq_sin_2s' : u = lemniscateSin (2 * s') := by
+    have h2s' : 2 * s' = lemniscatePetalLength - s := by dsimp [s']; ring
+    have h1 := lemniscateSin_antiperiodic (-s)
+    rw [neg_add_eq_sub, lemniscateSin_neg] at h1
+    dsimp [u]
+    rw [h2s']
+    linarith
+  have hdup : u = 2 * r' * lemniscateSinDeriv s' / (1 + r' ^ 4) := by
+    have h := lemniscateSin_add s' s'
+    have h2 : s' + s' = 2 * s' := by ring
+    rw [h2, ← hu_eq_sin_2s'] at h
+    rw [h, hr'_eq]
+    ring
+  have hderiv_sq : lemniscateSinDeriv s' ^ 2 = 1 - r' ^ 4 := by
+    rw [hr'_eq, lemniscateSinDeriv_sq s']
+  have hdeg8 : u ^ 2 * r' ^ 8 + 4 * r' ^ 6 + 2 * u ^ 2 * r' ^ 4 - 4 * r' ^ 2 + u ^ 2 = 0 := by
+    have hden_ne : 1 + r' ^ 4 ≠ 0 := by positivity
+    have hu_sq : u ^ 2 * (1 + r' ^ 4) ^ 2 = 4 * r' ^ 2 * (1 - r' ^ 4) := by
+      calc u ^ 2 * (1 + r' ^ 4) ^ 2
+          = (2 * r' * lemniscateSinDeriv s' / (1 + r' ^ 4)) ^ 2 * (1 + r' ^ 4) ^ 2 := by
+              rw [hdup]
+        _ = 4 * r' ^ 2 * lemniscateSinDeriv s' ^ 2 := by field_simp [hden_ne]; ring
+        _ = 4 * r' ^ 2 * (1 - r' ^ 4) := by rw [hderiv_sq]
+    linear_combination hu_sq
+  have hr'_c : ConstructibleFrom P₀ (planarPoint r' 0) := by
+    by_cases hu0 : u = 0
+    · have hs0 : s = 0 :=
+        strictMonoOn_lemniscateSin.injOn hs_wide hzero_wide
+          (by simpa [u, lemniscateSin_zero] using hu0)
+      have hr'1 : r' = 1 := by simp [r', hs0, lemniscateSin_half_petalLength]
+      rw [hr'1]
+      exact hI
+    · set b : ℝ := (1 - √(1 - u ^ 4)) / u ^ 2
+      have hu2_ne : u ^ 2 ≠ 0 := pow_ne_zero 2 hu0
+      have hu4_le : u ^ 4 ≤ 1 := by
+        have h1 : u ^ 2 ≤ 1 := lemniscateSin_sq_le_one s
+        nlinarith
+      have hsq_u4 : (√(1 - u ^ 4)) ^ 2 = 1 - u ^ 4 := Real.sq_sqrt (by linarith)
+      have hb_c : ConstructibleFrom P₀ (planarPoint b 0) := by
+        have hu2_c : ConstructibleFrom P₀ (planarPoint (u ^ 2) 0) := by
+          simpa [sq] using constructibleFrom_real_mul hO hI hu_c hu_c
+        have hu4_c : ConstructibleFrom P₀ (planarPoint (u ^ 4) 0) := by
+          have : u ^ 4 = u ^ 2 * u ^ 2 := by ring
+          rw [this]
+          exact constructibleFrom_real_mul hO hI hu2_c hu2_c
+        exact constructibleFrom_real_div hO hI
+          (constructibleFrom_real_sub hO hI hI
+            (constructibleFrom_real_sqrt hO hI (by linarith)
+              (constructibleFrom_real_sub hO hI hI hu4_c)))
+          hu2_c hu2_ne
+      have hquad : (r' ^ 2) ^ 2 + (2 * b) * (r' ^ 2) + (-1) = 0 := by
+        have hrad_sq : (2 * r' ^ 2 * √(1 - u ^ 4)) ^ 2 =
+            (2 * r' ^ 2 - u ^ 2 * (1 - r' ^ 4)) ^ 2 := by
+          calc (2 * r' ^ 2 * √(1 - u ^ 4)) ^ 2
+              = 4 * r' ^ 4 * (√(1 - u ^ 4)) ^ 2 := by ring
+            _ = 4 * r' ^ 4 * (1 - u ^ 4) := by rw [hsq_u4]
+            _ = (2 * r' ^ 2 - u ^ 2 * (1 - r' ^ 4)) ^ 2 -
+                  u ^ 2 * (u ^ 2 * r' ^ 8 + 4 * r' ^ 6 + 2 * u ^ 2 * r' ^ 4 -
+                    4 * r' ^ 2 + u ^ 2) := by ring
+            _ = (2 * r' ^ 2 - u ^ 2 * (1 - r' ^ 4)) ^ 2 := by rw [hdeg8]; ring
+        have hq_wide : lemniscatePetalLength / 4 ∈
+            Icc (-(lemniscatePetalLength / 2)) (lemniscatePetalLength / 2) :=
+          ⟨by linarith, by linarith⟩
+        have hquarter_le_r' : lemniscateSin (lemniscatePetalLength / 4) ≤ r' := by
+          rw [hr'_eq]
+          exact strictMonoOn_lemniscateSin.monotoneOn hq_wide hs'_wide hs'_mem.1
+        have hq_nn : 0 ≤ lemniscateSin (lemniscatePetalLength / 4) := by
+          simpa [lemniscateSin_zero] using
+            strictMonoOn_lemniscateSin.monotoneOn hzero_wide hq_wide (by positivity)
+        have hpoly_np : 1 - 6 * r' ^ 4 + r' ^ 8 ≤ 0 := by
+          have hq4_le : lemniscateSin (lemniscatePetalLength / 4) ^ 4 ≤ r' ^ 4 :=
+            pow_le_pow_left₀ hq_nn hquarter_le_r' 4
+          have hr4_le1 : r' ^ 4 ≤ 1 := by nlinarith
+          have hq4_le1 : lemniscateSin (lemniscatePetalLength / 4) ^ 4 ≤ 1 := by
+            have := lemniscateSin_sq_le_one (lemniscatePetalLength / 4)
+            nlinarith
+          have hdiff : (1 - 6 * r' ^ 4 + r' ^ 8) -
+              (1 - 6 * lemniscateSin (lemniscatePetalLength / 4) ^ 4 +
+                lemniscateSin (lemniscatePetalLength / 4) ^ 8) =
+              -(r' ^ 4 - lemniscateSin (lemniscatePetalLength / 4) ^ 4) *
+                (6 - (r' ^ 4 + lemniscateSin (lemniscatePetalLength / 4) ^ 4)) := by ring
+          nlinarith [quarter_petal_lemniscateSin_poly]
+        have hrhs_nn : 0 ≤ 2 * r' ^ 2 - u ^ 2 * (1 - r' ^ 4) := by
+          have hmul : (1 + r' ^ 4) ^ 2 * (2 * r' ^ 2 - u ^ 2 * (1 - r' ^ 4)) =
+              2 * r' ^ 2 * (-(1 - 6 * r' ^ 4 + r' ^ 8)) -
+                (1 - r' ^ 4) *
+                  (u ^ 2 * r' ^ 8 + 4 * r' ^ 6 + 2 * u ^ 2 * r' ^ 4 - 4 * r' ^ 2 + u ^ 2) := by
+            ring
+          rw [hdeg8, mul_zero, sub_zero] at hmul
+          have hprod_nn : 0 ≤ (1 + r' ^ 4) ^ 2 * (2 * r' ^ 2 - u ^ 2 * (1 - r' ^ 4)) := by
+            rw [hmul]
+            have : 0 ≤ -(1 - 6 * r' ^ 4 + r' ^ 8) := by linarith
+            positivity
+          exact nonneg_of_mul_nonneg_right hprod_nn (by positivity)
+        have hrad_eq : 2 * r' ^ 2 * √(1 - u ^ 4) = 2 * r' ^ 2 - u ^ 2 * (1 - r' ^ 4) :=
+          (sq_eq_sq₀ (by positivity) hrhs_nn).mp hrad_sq
+        dsimp [b]
+        field_simp [hu2_ne]
+        linear_combination -hrad_eq
+      have htwo : ConstructibleFrom P₀ (planarPoint 2 0) := by
+        convert constructibleFrom_real_add hO hI hI hI using 2
+        norm_num
+      have hr2_c : ConstructibleFrom P₀ (planarPoint (r' ^ 2) 0) :=
+        constructibleFrom_real_rat_roots hO hI
+          (constructibleFrom_real_mul hO hI htwo hb_c)
+          (constructibleFrom_real_neg hO hI hI) hquad
+      rw [← Real.sqrt_sq hr'_nn]
+      exact constructibleFrom_real_sqrt hO hI (sq_nonneg r') hr2_c
+  refine ⟨(constructibleFrom_lemniscatePointAtArcLength_iff hO hI
+    ((s + lemniscatePetalLength) / 2)).mpr hr'_c, ?_⟩
+  change 2 * lemniscateArcLength r' = lemniscatePetalLength - lemniscateArcLength (lemniscateSin s)
+  rw [hr'_eq, lemniscateArcLength_lemniscateSin hs'_wide, lemniscateArcLength_lemniscateSin hs_wide]
+  dsimp [s']
+  ring
+
+/-- **Relative complementary half-arc construction** (Section 2.1, lines 253--254 and 286--294):
+given `{O, I}` and any `lemniscatePointAtArcLength s` with $s \in [0, \omega/2]$, the complementary
+half-arc point `lemniscatePointAtArcLength ((s + ω) / 2)` is constructible from
+`{O, I} ∪ {lemniscatePointAtArcLength s}`. -/
+theorem constructibleFrom_lemniscateHalf_complement {s : ℝ}
+    (hs : s ∈ Icc 0 (lemniscatePetalLength / 2)) :
+    ConstructibleFrom ({originPoint, unitXPoint} ∪ {lemniscatePointAtArcLength s})
+        (lemniscatePointAtArcLength ((s + lemniscatePetalLength) / 2)) ∧
+      2 * lemniscateArcLength (lemniscateSin ((s + lemniscatePetalLength) / 2)) =
+        lemniscatePetalLength - lemniscateArcLength (lemniscateSin s) :=
+  constructibleFrom_lemniscateHalf_complement_of
+    (ConstructibleFrom.of_mem (by simp))
+    (ConstructibleFrom.of_mem (by simp))
+    hs
+    (ConstructibleFrom.of_mem (by simp))
+
+/-- **Complementary half-arc construction** (Section 2.1, lines 253--254, Fig. 3): if
+$s \in [0, \omega / 2]$ and `lemniscatePointAtArcLength s` is constructible, then the
+complementary half-arc point `lemniscatePointAtArcLength ((s + ω) / 2)` is constructible and
+satisfies $2 s(\varphi((s + \omega)/2)) = \omega - s(\varphi(s))$. -/
+theorem constructible_lemniscateHalf_complement {s : ℝ}
+    (hs : s ∈ Icc 0 (lemniscatePetalLength / 2))
+    (hp : ConstructiblePoint (lemniscatePointAtArcLength s)) :
+    ConstructiblePoint (lemniscatePointAtArcLength ((s + lemniscatePetalLength) / 2)) ∧
+      2 * lemniscateArcLength (lemniscateSin ((s + lemniscatePetalLength) / 2)) =
+        lemniscatePetalLength - lemniscateArcLength (lemniscateSin s) :=
+  constructibleFrom_lemniscateHalf_complement_of
+    constructiblePoint_origin constructiblePoint_unitX hs hp
 
 /-! ### Section 2.2: Doubling lemniscate arcs -/
 
@@ -542,14 +790,13 @@ theorem sec_add_tan_eq_tan_add_pi_div_four (φ : ℝ)
   rw [hsin2_eq, hcos2_eq, ← hsc]
   ring
 
-/-- **Ruler-and-compass arc-doubling construction** (Section 2.2, Fig. 7): if
-`lemniscatePointAtArcLength s` is constructible, then `lemniscatePointAtArcLength (2 * s)` is
-constructible. -/
-theorem constructible_lemniscateDouble {s : ℝ}
-    (hp : ConstructiblePoint (lemniscatePointAtArcLength s)) :
-    ConstructiblePoint (lemniscatePointAtArcLength (2 * s)) := by
-  have hr_c : ConstructibleReal (lemniscateSin s) :=
-    (constructiblePoint_lemniscatePointAtArcLength_iff s).mp hp
+/-- **Ruler-and-compass arc-doubling construction** relative to `P₀` (Section 2.2, Fig. 7). -/
+theorem constructibleFrom_lemniscateDouble_of {P₀ : Set (EuclideanSpace ℝ (Fin 2))}
+    (hO : ConstructibleFrom P₀ originPoint) (hI : ConstructibleFrom P₀ unitXPoint)
+    {s : ℝ} (hp : ConstructibleFrom P₀ (lemniscatePointAtArcLength s)) :
+    ConstructibleFrom P₀ (lemniscatePointAtArcLength (2 * s)) := by
+  have hr_c : ConstructibleFrom P₀ (planarPoint (lemniscateSin s) 0) :=
+    (constructibleFrom_lemniscatePointAtArcLength_iff hO hI s).mp hp
   set r : ℝ := lemniscateSin s
   have hr2 : r ^ 2 ≤ 1 := lemniscateSin_sq_le_one s
   have hr4 : r ^ 4 ≤ 1 := by nlinarith
@@ -561,15 +808,15 @@ theorem constructible_lemniscateDouble {s : ℝ}
     rw [h]
     ring
   have hderiv_sq : lemniscateSinDeriv s ^ 2 = 1 - r ^ 4 := lemniscateSinDeriv_sq s
-  have hr2_c : ConstructibleReal (r ^ 2) := by
-    simpa [sq] using constructibleReal_mul hr_c hr_c
-  have hr4_c : ConstructibleReal (r ^ 4) := by
+  have hr2_c : ConstructibleFrom P₀ (planarPoint (r ^ 2) 0) := by
+    simpa [sq] using constructibleFrom_real_mul hO hI hr_c hr_c
+  have hr4_c : ConstructibleFrom P₀ (planarPoint (r ^ 4) 0) := by
     have : r ^ 4 = r ^ 2 * r ^ 2 := by ring
     rw [this]
-    exact constructibleReal_mul hr2_c hr2_c
-  have hsqrt_c : ConstructibleReal (√(1 - r ^ 4)) :=
-    constructibleReal_sqrt (by linarith) (constructibleReal_sub constructiblePoint_unitX hr4_c)
-  have hderiv_c : ConstructibleReal (lemniscateSinDeriv s) := by
+    exact constructibleFrom_real_mul hO hI hr2_c hr2_c
+  have hsqrt_c : ConstructibleFrom P₀ (planarPoint (√(1 - r ^ 4)) 0) :=
+    constructibleFrom_real_sqrt hO hI (by linarith) (constructibleFrom_real_sub hO hI hI hr4_c)
+  have hderiv_c : ConstructibleFrom P₀ (planarPoint (lemniscateSinDeriv s) 0) := by
     have habs : |lemniscateSinDeriv s| = √(1 - r ^ 4) := by
       rw [← Real.sqrt_sq_eq_abs, hderiv_sq]
     rcases le_total 0 (lemniscateSinDeriv s) with hd0 | hd0
@@ -578,17 +825,37 @@ theorem constructible_lemniscateDouble {s : ℝ}
     · have : lemniscateSinDeriv s = -√(1 - r ^ 4) := by
         rw [← habs, abs_of_nonpos hd0, neg_neg]
       rw [this]
-      exact constructibleReal_neg hsqrt_c
-  have htwo : ConstructibleReal 2 := by
-    convert constructibleReal_add constructiblePoint_unitX constructiblePoint_unitX using 2
+      exact constructibleFrom_real_neg hO hI hsqrt_c
+  have htwo : ConstructibleFrom P₀ (planarPoint 2 0) := by
+    convert constructibleFrom_real_add hO hI hI hI using 2
     norm_num
-  have hu_c : ConstructibleReal (lemniscateSin (2 * s)) := by
+  have hu_c : ConstructibleFrom P₀ (planarPoint (lemniscateSin (2 * s)) 0) := by
     rw [hdup]
-    exact constructibleReal_div
-      (constructibleReal_mul (constructibleReal_mul htwo hr_c) hderiv_c)
-      (constructibleReal_add constructiblePoint_unitX hr4_c)
+    exact constructibleFrom_real_div hO hI
+      (constructibleFrom_real_mul hO hI (constructibleFrom_real_mul hO hI htwo hr_c) hderiv_c)
+      (constructibleFrom_real_add hO hI hI hr4_c)
       (by positivity)
-  exact (constructiblePoint_lemniscatePointAtArcLength_iff (2 * s)).mpr hu_c
+  exact (constructibleFrom_lemniscatePointAtArcLength_iff hO hI (2 * s)).mpr hu_c
+
+/-- **Relative ruler-and-compass arc-doubling construction** (Section 2.2, line 397, Fig. 7):
+given `{O, I}` and any lemniscate point `lemniscatePointAtArcLength s`, the doubled-arc point
+`lemniscatePointAtArcLength (2 * s)` is constructible from
+`{O, I} ∪ {lemniscatePointAtArcLength s}`. -/
+theorem constructibleFrom_lemniscateDouble (s : ℝ) :
+    ConstructibleFrom ({originPoint, unitXPoint} ∪ {lemniscatePointAtArcLength s})
+      (lemniscatePointAtArcLength (2 * s)) :=
+  constructibleFrom_lemniscateDouble_of
+    (ConstructibleFrom.of_mem (by simp))
+    (ConstructibleFrom.of_mem (by simp))
+    (ConstructibleFrom.of_mem (by simp))
+
+/-- **Ruler-and-compass arc-doubling construction** (Section 2.2, Fig. 7): if
+`lemniscatePointAtArcLength s` is constructible, then `lemniscatePointAtArcLength (2 * s)` is
+constructible. -/
+theorem constructible_lemniscateDouble {s : ℝ}
+    (hp : ConstructiblePoint (lemniscatePointAtArcLength s)) :
+    ConstructiblePoint (lemniscatePointAtArcLength (2 * s)) :=
+  constructibleFrom_lemniscateDouble_of constructiblePoint_origin constructiblePoint_unitX hp
 
 /-! ### Section 2.3: Addition and subtraction of lemniscate arcs -/
 
@@ -649,51 +916,37 @@ theorem arcAddSub_trig_formulas {α β : ℝ}
   · field_simp [hca, hcb, hcab, h1]
     ring
 
-/-- **Ruler-and-compass arc addition** (Section 2.3, Figs. 8--11): if
-`lemniscatePointAtArcLength s₁` and `lemniscatePointAtArcLength s₂` are constructible, then
-`lemniscatePointAtArcLength (s₁ + s₂)` is constructible. -/
-theorem constructible_lemniscateAdd {s₁ s₂ : ℝ}
-    (hp₁ : ConstructiblePoint (lemniscatePointAtArcLength s₁))
-    (hp₂ : ConstructiblePoint (lemniscatePointAtArcLength s₂)) :
-    ConstructiblePoint (lemniscatePointAtArcLength (s₁ + s₂)) := by
-  have hr_c : ConstructibleReal (lemniscateSin s₁) :=
-    (constructiblePoint_lemniscatePointAtArcLength_iff s₁).mp hp₁
-  have hu_c : ConstructibleReal (lemniscateSin s₂) :=
-    (constructiblePoint_lemniscatePointAtArcLength_iff s₂).mp hp₂
+/-- **Ruler-and-compass arc addition** relative to `P₀` (Section 2.3, Figs. 8--11). -/
+theorem constructibleFrom_lemniscateAdd_of {P₀ : Set (EuclideanSpace ℝ (Fin 2))}
+    (hO : ConstructibleFrom P₀ originPoint) (hI : ConstructibleFrom P₀ unitXPoint)
+    {s₁ s₂ : ℝ}
+    (hp₁ : ConstructibleFrom P₀ (lemniscatePointAtArcLength s₁))
+    (hp₂ : ConstructibleFrom P₀ (lemniscatePointAtArcLength s₂)) :
+    ConstructibleFrom P₀ (lemniscatePointAtArcLength (s₁ + s₂)) := by
+  have hr_c : ConstructibleFrom P₀ (planarPoint (lemniscateSin s₁) 0) :=
+    (constructibleFrom_lemniscatePointAtArcLength_iff hO hI s₁).mp hp₁
+  have hu_c : ConstructibleFrom P₀ (planarPoint (lemniscateSin s₂) 0) :=
+    (constructibleFrom_lemniscatePointAtArcLength_iff hO hI s₂).mp hp₂
   set r : ℝ := lemniscateSin s₁
   set u : ℝ := lemniscateSin s₂
-  have hr4 : r ^ 4 ≤ 1 := by
-    have := lemniscateSin_sq_le_one s₁
-    nlinarith
-  have hu4 : u ^ 4 ≤ 1 := by
-    have := lemniscateSin_sq_le_one s₂
-    nlinarith
-  have hr2_c : ConstructibleReal (r ^ 2) := by
-    simpa [sq] using constructibleReal_mul hr_c hr_c
-  have hu2_c : ConstructibleReal (u ^ 2) := by
-    simpa [sq] using constructibleReal_mul hu_c hu_c
-  have hr4_c : ConstructibleReal (r ^ 4) := by
-    have : r ^ 4 = r ^ 2 * r ^ 2 := by ring
-    rw [this]
-    exact constructibleReal_mul hr2_c hr2_c
-  have hu4_c : ConstructibleReal (u ^ 4) := by
-    have : u ^ 4 = u ^ 2 * u ^ 2 := by ring
-    rw [this]
-    exact constructibleReal_mul hu2_c hu2_c
-  have hderiv_c : ∀ x : ℝ, ConstructibleReal (lemniscateSin x) →
-      ConstructibleReal (lemniscateSinDeriv x) := by
+  have hr2_c : ConstructibleFrom P₀ (planarPoint (r ^ 2) 0) := by
+    simpa [sq] using constructibleFrom_real_mul hO hI hr_c hr_c
+  have hu2_c : ConstructibleFrom P₀ (planarPoint (u ^ 2) 0) := by
+    simpa [sq] using constructibleFrom_real_mul hO hI hu_c hu_c
+  have hderiv_c : ∀ x : ℝ, ConstructibleFrom P₀ (planarPoint (lemniscateSin x) 0) →
+      ConstructibleFrom P₀ (planarPoint (lemniscateSinDeriv x) 0) := by
     intro x hx
-    have hx2 : ConstructibleReal (lemniscateSin x ^ 2) := by
-      simpa [sq] using constructibleReal_mul hx hx
-    have hx4 : ConstructibleReal (lemniscateSin x ^ 4) := by
+    have hx2 : ConstructibleFrom P₀ (planarPoint (lemniscateSin x ^ 2) 0) := by
+      simpa [sq] using constructibleFrom_real_mul hO hI hx hx
+    have hx4 : ConstructibleFrom P₀ (planarPoint (lemniscateSin x ^ 4) 0) := by
       have : lemniscateSin x ^ 4 = lemniscateSin x ^ 2 * lemniscateSin x ^ 2 := by ring
       rw [this]
-      exact constructibleReal_mul hx2 hx2
+      exact constructibleFrom_real_mul hO hI hx2 hx2
     have hx4_le : lemniscateSin x ^ 4 ≤ 1 := by
       have := lemniscateSin_sq_le_one x
       nlinarith
-    have hsq : ConstructibleReal (√(1 - lemniscateSin x ^ 4)) :=
-      constructibleReal_sqrt (by linarith) (constructibleReal_sub constructiblePoint_unitX hx4)
+    have hsq : ConstructibleFrom P₀ (planarPoint (√(1 - lemniscateSin x ^ 4)) 0) :=
+      constructibleFrom_real_sqrt hO hI (by linarith) (constructibleFrom_real_sub hO hI hI hx4)
     have habs : |lemniscateSinDeriv x| = √(1 - lemniscateSin x ^ 4) := by
       rw [← Real.sqrt_sq_eq_abs, lemniscateSinDeriv_sq]
     rcases le_total 0 (lemniscateSinDeriv x) with hd | hd
@@ -702,16 +955,72 @@ theorem constructible_lemniscateAdd {s₁ s₂ : ℝ}
     · have : lemniscateSinDeriv x = -√(1 - lemniscateSin x ^ 4) := by
         rw [← habs, abs_of_nonpos hd, neg_neg]
       rw [this]
-      exact constructibleReal_neg hsq
-  have hdr_c : ConstructibleReal (lemniscateSinDeriv s₁) := hderiv_c s₁ hr_c
-  have hdu_c : ConstructibleReal (lemniscateSinDeriv s₂) := hderiv_c s₂ hu_c
-  have hsum_c : ConstructibleReal (lemniscateSin (s₁ + s₂)) := by
+      exact constructibleFrom_real_neg hO hI hsq
+  have hdr_c : ConstructibleFrom P₀ (planarPoint (lemniscateSinDeriv s₁) 0) := hderiv_c s₁ hr_c
+  have hdu_c : ConstructibleFrom P₀ (planarPoint (lemniscateSinDeriv s₂) 0) := hderiv_c s₂ hu_c
+  have hsum_c : ConstructibleFrom P₀ (planarPoint (lemniscateSin (s₁ + s₂)) 0) := by
     rw [lemniscateSin_add]
-    exact constructibleReal_div
-      (constructibleReal_add (constructibleReal_mul hr_c hdu_c) (constructibleReal_mul hu_c hdr_c))
-      (constructibleReal_add constructiblePoint_unitX (constructibleReal_mul hr2_c hu2_c))
+    exact constructibleFrom_real_div hO hI
+      (constructibleFrom_real_add hO hI
+        (constructibleFrom_real_mul hO hI hr_c hdu_c)
+        (constructibleFrom_real_mul hO hI hu_c hdr_c))
+      (constructibleFrom_real_add hO hI hI (constructibleFrom_real_mul hO hI hr2_c hu2_c))
       (by positivity)
-  exact (constructiblePoint_lemniscatePointAtArcLength_iff (s₁ + s₂)).mpr hsum_c
+  exact (constructibleFrom_lemniscatePointAtArcLength_iff hO hI (s₁ + s₂)).mpr hsum_c
+
+/-- **Relative ruler-and-compass arc addition** (Section 2.3, lines 458--460, Figs. 8--11):
+given `{O, I}` and any two lemniscate points `lemniscatePointAtArcLength s₁` and
+`lemniscatePointAtArcLength s₂`, `lemniscatePointAtArcLength (s₁ + s₂)` is constructible from
+`{O, I} ∪ {lemniscatePointAtArcLength s₁, lemniscatePointAtArcLength s₂}`. -/
+theorem constructibleFrom_lemniscateAdd (s₁ s₂ : ℝ) :
+    ConstructibleFrom
+      ({originPoint, unitXPoint} ∪
+        {lemniscatePointAtArcLength s₁, lemniscatePointAtArcLength s₂})
+      (lemniscatePointAtArcLength (s₁ + s₂)) :=
+  constructibleFrom_lemniscateAdd_of
+    (ConstructibleFrom.of_mem (by simp))
+    (ConstructibleFrom.of_mem (by simp))
+    (ConstructibleFrom.of_mem (by simp))
+    (ConstructibleFrom.of_mem (by simp))
+
+/-- **Ruler-and-compass arc addition** (Section 2.3, Figs. 8--11): if
+`lemniscatePointAtArcLength s₁` and `lemniscatePointAtArcLength s₂` are constructible, then
+`lemniscatePointAtArcLength (s₁ + s₂)` is constructible. -/
+theorem constructible_lemniscateAdd {s₁ s₂ : ℝ}
+    (hp₁ : ConstructiblePoint (lemniscatePointAtArcLength s₁))
+    (hp₂ : ConstructiblePoint (lemniscatePointAtArcLength s₂)) :
+    ConstructiblePoint (lemniscatePointAtArcLength (s₁ + s₂)) :=
+  constructibleFrom_lemniscateAdd_of constructiblePoint_origin constructiblePoint_unitX hp₁ hp₂
+
+/-- **Ruler-and-compass arc subtraction** relative to `P₀` (Section 2.3, Figs. 8--11). -/
+theorem constructibleFrom_lemniscateSub_of {P₀ : Set (EuclideanSpace ℝ (Fin 2))}
+    (hO : ConstructibleFrom P₀ originPoint) (hI : ConstructibleFrom P₀ unitXPoint)
+    {s₁ s₂ : ℝ}
+    (hp₁ : ConstructibleFrom P₀ (lemniscatePointAtArcLength s₁))
+    (hp₂ : ConstructibleFrom P₀ (lemniscatePointAtArcLength s₂)) :
+    ConstructibleFrom P₀ (lemniscatePointAtArcLength (s₁ - s₂)) := by
+  have hu_c : ConstructibleFrom P₀ (planarPoint (lemniscateSin s₂) 0) :=
+    (constructibleFrom_lemniscatePointAtArcLength_iff hO hI s₂).mp hp₂
+  have hneg_hp₂ : ConstructibleFrom P₀ (lemniscatePointAtArcLength (-s₂)) :=
+    (constructibleFrom_lemniscatePointAtArcLength_iff hO hI (-s₂)).mpr
+      (by simpa [lemniscateSin_neg] using constructibleFrom_real_neg hO hI hu_c)
+  rw [sub_eq_add_neg]
+  exact constructibleFrom_lemniscateAdd_of hO hI hp₁ hneg_hp₂
+
+/-- **Relative ruler-and-compass arc subtraction** (Section 2.3, lines 458--460, Figs. 8--11):
+given `{O, I}` and any two lemniscate points `lemniscatePointAtArcLength s₁` and
+`lemniscatePointAtArcLength s₂`, `lemniscatePointAtArcLength (s₁ - s₂)` is constructible from
+`{O, I} ∪ {lemniscatePointAtArcLength s₁, lemniscatePointAtArcLength s₂}`. -/
+theorem constructibleFrom_lemniscateSub (s₁ s₂ : ℝ) :
+    ConstructibleFrom
+      ({originPoint, unitXPoint} ∪
+        {lemniscatePointAtArcLength s₁, lemniscatePointAtArcLength s₂})
+      (lemniscatePointAtArcLength (s₁ - s₂)) :=
+  constructibleFrom_lemniscateSub_of
+    (ConstructibleFrom.of_mem (by simp))
+    (ConstructibleFrom.of_mem (by simp))
+    (ConstructibleFrom.of_mem (by simp))
+    (ConstructibleFrom.of_mem (by simp))
 
 /-- **Ruler-and-compass arc subtraction** (Section 2.3, Figs. 8--11): if
 `lemniscatePointAtArcLength s₁` and `lemniscatePointAtArcLength s₂` are constructible, then
@@ -719,16 +1028,37 @@ theorem constructible_lemniscateAdd {s₁ s₂ : ℝ}
 theorem constructible_lemniscateSub {s₁ s₂ : ℝ}
     (hp₁ : ConstructiblePoint (lemniscatePointAtArcLength s₁))
     (hp₂ : ConstructiblePoint (lemniscatePointAtArcLength s₂)) :
-    ConstructiblePoint (lemniscatePointAtArcLength (s₁ - s₂)) := by
-  have hu_c : ConstructibleReal (lemniscateSin s₂) :=
-    (constructiblePoint_lemniscatePointAtArcLength_iff s₂).mp hp₂
-  have hneg_hp₂ : ConstructiblePoint (lemniscatePointAtArcLength (-s₂)) :=
-    (constructiblePoint_lemniscatePointAtArcLength_iff (-s₂)).mpr
-      (by simpa [lemniscateSin_neg] using constructibleReal_neg hu_c)
-  rw [sub_eq_add_neg]
-  exact constructible_lemniscateAdd hp₁ hneg_hp₂
+    ConstructiblePoint (lemniscatePointAtArcLength (s₁ - s₂)) :=
+  constructibleFrom_lemniscateSub_of constructiblePoint_origin constructiblePoint_unitX hp₁ hp₂
 
 /-! ### Section 2.4: Arc transfer, bisection, and regular $N$-gon constructions -/
+
+/-- **Arc transfer** relative to `P₀` (Section 2.4, line 649). -/
+theorem constructibleFrom_lemniscateTransfer_of {P₀ : Set (EuclideanSpace ℝ (Fin 2))}
+    (hO : ConstructibleFrom P₀ originPoint) (hI : ConstructibleFrom P₀ unitXPoint)
+    {s_r s_u s_t : ℝ}
+    (hr : ConstructibleFrom P₀ (lemniscatePointAtArcLength s_r))
+    (hu : ConstructibleFrom P₀ (lemniscatePointAtArcLength s_u))
+    (ht : ConstructibleFrom P₀ (lemniscatePointAtArcLength s_t)) :
+    ConstructibleFrom P₀ (lemniscatePointAtArcLength (s_u - s_r + s_t)) :=
+  constructibleFrom_lemniscateAdd_of hO hI
+    (constructibleFrom_lemniscateSub_of hO hI hu hr) ht
+
+/-- **Relative arc transfer** (Section 2.4, lines 649--650): given `{O, I}` and arbitrary
+lemniscate points at arc-lengths `s_r`, `s_u`, `s_t`, the transferred point at arc-length
+`s_u - s_r + s_t` is constructible from `{O, I}` together with those three points. -/
+theorem constructibleFrom_lemniscateTransfer (s_r s_u s_t : ℝ) :
+    ConstructibleFrom
+      ({originPoint, unitXPoint} ∪
+        {lemniscatePointAtArcLength s_r, lemniscatePointAtArcLength s_u,
+          lemniscatePointAtArcLength s_t})
+      (lemniscatePointAtArcLength (s_u - s_r + s_t)) :=
+  constructibleFrom_lemniscateTransfer_of
+    (ConstructibleFrom.of_mem (by simp))
+    (ConstructibleFrom.of_mem (by simp))
+    (ConstructibleFrom.of_mem (by simp))
+    (ConstructibleFrom.of_mem (by simp))
+    (ConstructibleFrom.of_mem (by simp))
 
 /-- **Arc transfer** (Section 2.4, line 649): transferring the arc determined by $(s_r, s_u)$ to
 the origin $s_t$ yields the point at arc-length $s_w = s_u - s_r + s_t$, which is constructible
@@ -738,7 +1068,40 @@ theorem constructible_lemniscateTransfer {s_r s_u s_t : ℝ}
     (hu : ConstructiblePoint (lemniscatePointAtArcLength s_u))
     (ht : ConstructiblePoint (lemniscatePointAtArcLength s_t)) :
     ConstructiblePoint (lemniscatePointAtArcLength (s_u - s_r + s_t)) :=
-  constructible_lemniscateAdd (constructible_lemniscateSub hu hr) ht
+  constructibleFrom_lemniscateTransfer_of
+    constructiblePoint_origin constructiblePoint_unitX hr hu ht
+
+/-- **Bisection of an arbitrary lemniscate arc** relative to `P₀` (Section 2.4, line 652). -/
+theorem constructibleFrom_lemniscateBisect_of {P₀ : Set (EuclideanSpace ℝ (Fin 2))}
+    (hO : ConstructibleFrom P₀ originPoint) (hI : ConstructibleFrom P₀ unitXPoint)
+    {s_r s_t : ℝ}
+    (hr_mem : s_r ∈ Icc 0 (lemniscatePetalLength / 2))
+    (ht_mem : s_t ∈ Icc 0 (lemniscatePetalLength / 2))
+    (hr : ConstructibleFrom P₀ (lemniscatePointAtArcLength s_r))
+    (ht : ConstructibleFrom P₀ (lemniscatePointAtArcLength s_t)) :
+    ConstructibleFrom P₀ (lemniscatePointAtArcLength ((s_r + s_t) / 2)) := by
+  have heq : (s_r + s_t) / 2 = s_r / 2 + s_t / 2 := by ring
+  rw [heq]
+  exact constructibleFrom_lemniscateAdd_of hO hI
+    (constructibleFrom_lemniscateHalf_of hO hI hr_mem hr).1
+    (constructibleFrom_lemniscateHalf_of hO hI ht_mem ht).1
+
+/-- **Relative bisection of an arbitrary lemniscate arc** (Section 2.4, line 652): for any
+$s_r, s_t \in [0, \omega/2]$, the midpoint at arc-length $(s_r + s_t)/2$ is constructible from
+`{O, I} ∪ {lemniscatePointAtArcLength s_r, lemniscatePointAtArcLength s_t}`. -/
+theorem constructibleFrom_lemniscateBisect {s_r s_t : ℝ}
+    (hr_mem : s_r ∈ Icc 0 (lemniscatePetalLength / 2))
+    (ht_mem : s_t ∈ Icc 0 (lemniscatePetalLength / 2)) :
+    ConstructibleFrom
+      ({originPoint, unitXPoint} ∪
+        {lemniscatePointAtArcLength s_r, lemniscatePointAtArcLength s_t})
+      (lemniscatePointAtArcLength ((s_r + s_t) / 2)) :=
+  constructibleFrom_lemniscateBisect_of
+    (ConstructibleFrom.of_mem (by simp))
+    (ConstructibleFrom.of_mem (by simp))
+    hr_mem ht_mem
+    (ConstructibleFrom.of_mem (by simp))
+    (ConstructibleFrom.of_mem (by simp))
 
 /-- **Bisection of an arbitrary lemniscate arc** (Section 2.4, line 652): for any
 $s_r, s_t \in [0, \omega/2]$ whose lemniscate points are constructible, the midpoint at arc-length
@@ -748,16 +1111,14 @@ theorem constructible_lemniscateBisect {s_r s_t : ℝ}
     (ht_mem : s_t ∈ Icc 0 (lemniscatePetalLength / 2))
     (hr : ConstructiblePoint (lemniscatePointAtArcLength s_r))
     (ht : ConstructiblePoint (lemniscatePointAtArcLength s_t)) :
-    ConstructiblePoint (lemniscatePointAtArcLength ((s_r + s_t) / 2)) := by
-  have heq : (s_r + s_t) / 2 = s_r / 2 + s_t / 2 := by ring
-  rw [heq]
-  exact constructible_lemniscateAdd
-    (constructible_lemniscateHalf hr_mem hr).1
-    (constructible_lemniscateHalf ht_mem ht).1
+    ConstructiblePoint (lemniscatePointAtArcLength ((s_r + s_t) / 2)) :=
+  constructibleFrom_lemniscateBisect_of
+    constructiblePoint_origin constructiblePoint_unitX hr_mem ht_mem hr ht
 
 /-- The $k$-th division vertex $V_k$ of the regular $N$-gon on the Bernoulli lemniscate
 (Section 2.4 and Section 3.1, line 693), corresponding to arc length $2\omega k / N$. -/
-noncomputable def lemniscateRegularPolygonVertex (N : ℕ) (k : ℤ) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] noncomputable def lemniscateRegularPolygonVertex (N : ℕ) (k : ℤ) :
+    EuclideanSpace ℝ (Fin 2) :=
   lemniscatePointAtArcLength (2 * lemniscatePetalLength * (k : ℝ) / (N : ℝ))
 
 /-- Definitional unfolding of `lemniscateRegularPolygonVertex`. -/
@@ -782,10 +1143,23 @@ theorem lemniscateRegularPolygonVertex_add_period {N : ℕ} (hN : N ≠ 0) (k : 
     field_simp [hN']
   rw [harg, lemniscatePointAtArcLength_periodic]
 
+/-- A regular $N$-gon on the Bernoulli lemniscate is ruler-and-compass constructible from a
+seed set `P₀` when all $N$ division vertices $V_k$ ($k \in \mathbb{Z}$) are constructible from
+`P₀`. -/
+@[expose] def IsConstructibleLemniscatePolygonFrom (P₀ : Set (EuclideanSpace ℝ (Fin 2)))
+    (N : ℕ) : Prop :=
+  ∀ k : ℤ, ConstructibleFrom P₀ (lemniscateRegularPolygonVertex N k)
+
+/-- Definitional unfolding of `IsConstructibleLemniscatePolygonFrom`. -/
+lemma isConstructibleLemniscatePolygonFrom_def (P₀ : Set (EuclideanSpace ℝ (Fin 2))) (N : ℕ) :
+    IsConstructibleLemniscatePolygonFrom P₀ N ↔
+      ∀ k : ℤ, ConstructibleFrom P₀ (lemniscateRegularPolygonVertex N k) :=
+  Iff.rfl
+
 /-- A regular $N$-gon on the Bernoulli lemniscate is ruler-and-compass constructible when all
 $N$ division vertices $V_k$ ($k \in \mathbb{Z}$) are constructible. -/
-def IsConstructibleLemniscatePolygon (N : ℕ) : Prop :=
-  ∀ k : ℤ, ConstructiblePoint (lemniscateRegularPolygonVertex N k)
+@[expose] def IsConstructibleLemniscatePolygon (N : ℕ) : Prop :=
+  IsConstructibleLemniscatePolygonFrom {originPoint, unitXPoint} N
 
 /-- Definitional unfolding of `IsConstructibleLemniscatePolygon`. -/
 lemma isConstructibleLemniscatePolygon_def (N : ℕ) :
@@ -793,11 +1167,12 @@ lemma isConstructibleLemniscatePolygon_def (N : ℕ) :
       ∀ k : ℤ, ConstructiblePoint (lemniscateRegularPolygonVertex N k) :=
   Iff.rfl
 
-/-- Characterization of `IsConstructibleLemniscatePolygon N` for $N \ne 0$ by the `Fin N`
+/-- Characterization of `IsConstructibleLemniscatePolygonFrom P₀ N` for $N \ne 0$ by the `Fin N`
 vertices $V_0, \dots, V_{N - 1}$. -/
-theorem isConstructibleLemniscatePolygon_iff_fin {N : ℕ} (hN : N ≠ 0) :
-    IsConstructibleLemniscatePolygon N ↔
-      ∀ k : Fin N, ConstructiblePoint (lemniscateRegularPolygonVertex N k.val) := by
+theorem isConstructibleLemniscatePolygonFrom_iff_fin {P₀ : Set (EuclideanSpace ℝ (Fin 2))}
+    {N : ℕ} (hN : N ≠ 0) :
+    IsConstructibleLemniscatePolygonFrom P₀ N ↔
+      ∀ k : Fin N, ConstructibleFrom P₀ (lemniscateRegularPolygonVertex N k.val) := by
   constructor
   · intro h k
     exact h k.val
@@ -830,17 +1205,24 @@ theorem isConstructibleLemniscatePolygon_iff_fin {N : ℕ} (hN : N ≠ 0) :
     rw [hq, hper]
     exact h ⟨(k % (N : ℤ)).toNat, hmod⟩
 
-/-- **Constructing the regular $2N$-gon from the regular $N$-gon** (Section 2.4, lines 660--662,
-Fig. 12): if the regular $N$-gon on the lemniscate is constructible ($N \ne 0$), then the
-regular $2N$-gon is constructible (for $N$ odd, every $2N$-gon vertex is already an $N$-gon
-vertex or its origin-reflection $s + \omega$; for $N$ even, bisecting the first-quadrant
-fundamental arc $2\omega / N \in [0, \omega/2]$ yields $2\omega / (2N)$ and hence all multiples). -/
-theorem constructibleLemniscatePolygon_two_mul {N : ℕ} (hN : N ≠ 0)
-    (hpoly : IsConstructibleLemniscatePolygon N) :
-    IsConstructibleLemniscatePolygon (2 * N) := by
+/-- Characterization of `IsConstructibleLemniscatePolygon N` for $N \ne 0$ by the `Fin N`
+vertices $V_0, \dots, V_{N - 1}$. -/
+theorem isConstructibleLemniscatePolygon_iff_fin {N : ℕ} (hN : N ≠ 0) :
+    IsConstructibleLemniscatePolygon N ↔
+      ∀ k : Fin N, ConstructiblePoint (lemniscateRegularPolygonVertex N k.val) :=
+  isConstructibleLemniscatePolygonFrom_iff_fin hN
+
+/-- **Constructing the regular $2N$-gon from the regular $N$-gon** relative to `P₀` (Section 2.4,
+lines 660--662, Fig. 12): if `O`, `I`, and all vertices of the regular $N$-gon are constructible
+from `P₀` ($N \ne 0$), then all vertices of the regular $2N$-gon are constructible from `P₀`. -/
+theorem constructibleFrom_lemniscatePolygon_two_mul_of
+    {P₀ : Set (EuclideanSpace ℝ (Fin 2))}
+    (hO : ConstructibleFrom P₀ originPoint) (hI : ConstructibleFrom P₀ unitXPoint)
+    {N : ℕ} (hN : N ≠ 0) (hpoly : IsConstructibleLemniscatePolygonFrom P₀ N) :
+    IsConstructibleLemniscatePolygonFrom P₀ (2 * N) := by
   have hN_pos : 0 < N := Nat.pos_of_ne_zero hN
   have hN' : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hN
-  have hstep : ConstructiblePoint (lemniscateRegularPolygonVertex (2 * N) 1) := by
+  have hstep : ConstructibleFrom P₀ (lemniscateRegularPolygonVertex (2 * N) 1) := by
     rcases Nat.even_or_odd N with ⟨m, rfl⟩ | ⟨m, rfl⟩
     · have hm1 : 1 ≤ m := by omega
       rcases eq_or_lt_of_le hm1 with rfl | hm2
@@ -850,7 +1232,7 @@ theorem constructibleLemniscatePolygon_two_mul {N : ℕ} (hN : N ≠ 0)
           push_cast
           ring
         rw [harg, lemniscatePointAtArcLength_half_petalLength]
-        exact constructiblePoint_unitX
+        exact hI
       · have hV1 := hpoly 1
         rw [lemniscateRegularPolygonVertex_def] at hV1 ⊢
         have harg1 : 2 * lemniscatePetalLength * ((1 : ℤ) : ℝ) / ((m + m : ℕ) : ℝ) =
@@ -871,7 +1253,7 @@ theorem constructibleLemniscatePolygon_two_mul {N : ℕ} (hN : N ≠ 0)
         have hm2R : (2 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm2
         have hmem : lemniscatePetalLength / (m : ℝ) ∈ Icc 0 (lemniscatePetalLength / 2) :=
           ⟨by positivity, div_le_div_of_nonneg_left hω.le (by norm_num) hm2R⟩
-        exact (constructible_lemniscateHalf hmem hV1).1
+        exact (constructibleFrom_lemniscateHalf_of hO hI hmem hV1).1
     · have hVm := hpoly (m + 1)
       rw [lemniscateRegularPolygonVertex_def] at hVm ⊢
       have harg : 2 * lemniscatePetalLength * ((1 : ℤ) : ℝ) / ((2 * (2 * m + 1) : ℕ) : ℝ) =
@@ -882,19 +1264,20 @@ theorem constructibleLemniscatePolygon_two_mul {N : ℕ} (hN : N ≠ 0)
         field_simp [hodd0]
         ring
       rw [harg, sub_eq_add_neg]
-      have hneg_ω : ConstructiblePoint (lemniscatePointAtArcLength (-lemniscatePetalLength)) := by
-        rw [constructiblePoint_lemniscatePointAtArcLength_iff]
+      have hneg_ω :
+          ConstructibleFrom P₀ (lemniscatePointAtArcLength (-lemniscatePetalLength)) := by
+        rw [constructibleFrom_lemniscatePointAtArcLength_iff hO hI]
         have : lemniscateSin (-lemniscatePetalLength) = 0 := by
           simp [lemniscateSin_neg, lemniscateSin_petalLength]
         rw [this]
-        exact constructiblePoint_origin
-      exact constructible_lemniscateAdd hVm hneg_ω
+        exact hO
+      exact constructibleFrom_lemniscateAdd_of hO hI hVm hneg_ω
   intro k
   induction k using Int.induction_on with
   | zero =>
     simp only [lemniscateRegularPolygonVertex_def, Int.cast_zero, mul_zero, zero_div,
       lemniscatePointAtArcLength_zero]
-    exact constructiblePoint_origin
+    exact hO
   | succ k ih =>
     rw [lemniscateRegularPolygonVertex_def] at ih ⊢
     have harg : 2 * lemniscatePetalLength * ((k + 1 : ℤ) : ℝ) / ((2 * N : ℕ) : ℝ) =
@@ -903,7 +1286,7 @@ theorem constructibleLemniscatePolygon_two_mul {N : ℕ} (hN : N ≠ 0)
       push_cast
       ring
     rw [harg]
-    exact constructible_lemniscateAdd ih hstep
+    exact constructibleFrom_lemniscateAdd_of hO hI ih hstep
   | pred k ih =>
     rw [lemniscateRegularPolygonVertex_def] at ih ⊢
     have harg : 2 * lemniscatePetalLength * ((-k - 1 : ℤ) : ℝ) / ((2 * N : ℕ) : ℝ) =
@@ -912,24 +1295,48 @@ theorem constructibleLemniscatePolygon_two_mul {N : ℕ} (hN : N ≠ 0)
       push_cast
       ring
     rw [harg]
-    exact constructible_lemniscateSub ih hstep
+    exact constructibleFrom_lemniscateSub_of hO hI ih hstep
 
-/-- **Constructing the regular $NM$-gon from coprime $N$-gon and $M$-gon** (Section 2.4, lines
-676--678): if $\gcd(N, M) = 1$ ($N, M \ne 0$) and both the regular $N$-gon and regular $M$-gon
-on the lemniscate are constructible, then Bézout's identity $a N + b M = 1$ yields the fundamental
-arc $2\omega / (NM) = b (2\omega / N) + a (2\omega / M)$ and hence all vertices of the regular
-$NM$-gon. -/
-theorem constructibleLemniscatePolygon_mul_of_coprime {N M : ℕ} (hN : N ≠ 0) (hM : M ≠ 0)
-    (hcop : Nat.Coprime N M)
-    (hpolyN : IsConstructibleLemniscatePolygon N)
-    (hpolyM : IsConstructibleLemniscatePolygon M) :
-    IsConstructibleLemniscatePolygon (N * M) := by
+/-- **Relative $N$-gon to $2N$-gon construction** (Section 2.4, lines 660--662, Fig. 12): from
+`{O, I}` and the vertices of the regular lemniscate $N$-gon ($N \ne 0$), all vertices of the
+regular $2N$-gon are constructible. -/
+theorem constructibleFrom_lemniscatePolygon_two_mul {N : ℕ} (hN : N ≠ 0) :
+    IsConstructibleLemniscatePolygonFrom
+      ({originPoint, unitXPoint} ∪ Set.range (lemniscateRegularPolygonVertex N)) (2 * N) :=
+  constructibleFrom_lemniscatePolygon_two_mul_of
+    (ConstructibleFrom.of_mem (by simp))
+    (ConstructibleFrom.of_mem (by simp))
+    hN
+    (fun k ↦ ConstructibleFrom.of_mem (by simp))
+
+/-- **Constructing the regular $2N$-gon from the regular $N$-gon** (Section 2.4, lines 660--662,
+Fig. 12): if the regular $N$-gon on the lemniscate is constructible ($N \ne 0$), then the
+regular $2N$-gon is constructible (for $N$ odd, every $2N$-gon vertex is already an $N$-gon
+vertex or its origin-reflection $s + \omega$; for $N$ even, bisecting the first-quadrant
+fundamental arc $2\omega / N \in [0, \omega/2]$ yields $2\omega / (2N)$ and hence all multiples). -/
+theorem constructibleLemniscatePolygon_two_mul {N : ℕ} (hN : N ≠ 0)
+    (hpoly : IsConstructibleLemniscatePolygon N) :
+    IsConstructibleLemniscatePolygon (2 * N) :=
+  constructibleFrom_lemniscatePolygon_two_mul_of
+    constructiblePoint_origin constructiblePoint_unitX hN hpoly
+
+/-- **Constructing the regular $NM$-gon from coprime $N$-gon and $M$-gon** relative to `P₀`
+(Section 2.4, lines 676--678): if `O`, `I`, and the vertices of both the regular $N$-gon and
+$M$-gon ($\gcd(N, M) = 1$, $N, M \ne 0$) are constructible from `P₀`, then all vertices of the
+regular $NM$-gon are constructible from `P₀`. -/
+theorem constructibleFrom_lemniscatePolygon_mul_of_coprime_of
+    {P₀ : Set (EuclideanSpace ℝ (Fin 2))}
+    (hO : ConstructibleFrom P₀ originPoint) (hI : ConstructibleFrom P₀ unitXPoint)
+    {N M : ℕ} (hN : N ≠ 0) (hM : M ≠ 0) (hcop : Nat.Coprime N M)
+    (hpolyN : IsConstructibleLemniscatePolygonFrom P₀ N)
+    (hpolyM : IsConstructibleLemniscatePolygonFrom P₀ M) :
+    IsConstructibleLemniscatePolygonFrom P₀ (N * M) := by
   have hbez : (Nat.gcd N M : ℤ) = (N : ℤ) * Nat.gcdA N M + (M : ℤ) * Nat.gcdB N M :=
     Nat.gcd_eq_gcd_ab N M
   rw [hcop.gcd_eq_one, Nat.cast_one] at hbez
   have hN' : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hN
   have hM' : (M : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hM
-  have hstep : ConstructiblePoint (lemniscateRegularPolygonVertex (N * M) 1) := by
+  have hstep : ConstructibleFrom P₀ (lemniscateRegularPolygonVertex (N * M) 1) := by
     have hVb := hpolyN (Nat.gcdB N M)
     have hVa := hpolyM (Nat.gcdA N M)
     rw [lemniscateRegularPolygonVertex_def] at hVb hVa ⊢
@@ -948,13 +1355,13 @@ theorem constructibleLemniscatePolygon_mul_of_coprime {N M : ℕ} (hN : N ≠ 0)
             field_simp [hN', hM']
             ring
     rw [harg]
-    exact constructible_lemniscateAdd hVb hVa
+    exact constructibleFrom_lemniscateAdd_of hO hI hVb hVa
   intro k
   induction k using Int.induction_on with
   | zero =>
     simp only [lemniscateRegularPolygonVertex_def, Int.cast_zero, mul_zero, zero_div,
       lemniscatePointAtArcLength_zero]
-    exact constructiblePoint_origin
+    exact hO
   | succ k ih =>
     rw [lemniscateRegularPolygonVertex_def] at ih ⊢
     have harg : 2 * lemniscatePetalLength * ((k + 1 : ℤ) : ℝ) / ((N * M : ℕ) : ℝ) =
@@ -963,7 +1370,7 @@ theorem constructibleLemniscatePolygon_mul_of_coprime {N M : ℕ} (hN : N ≠ 0)
       push_cast
       ring
     rw [harg]
-    exact constructible_lemniscateAdd ih hstep
+    exact constructibleFrom_lemniscateAdd_of hO hI ih hstep
   | pred k ih =>
     rw [lemniscateRegularPolygonVertex_def] at ih ⊢
     have harg : 2 * lemniscatePetalLength * ((-k - 1 : ℤ) : ℝ) / ((N * M : ℕ) : ℝ) =
@@ -972,6 +1379,34 @@ theorem constructibleLemniscatePolygon_mul_of_coprime {N M : ℕ} (hN : N ≠ 0)
       push_cast
       ring
     rw [harg]
-    exact constructible_lemniscateSub ih hstep
+    exact constructibleFrom_lemniscateSub_of hO hI ih hstep
+
+/-- **Relative coprime $(N, M)$-gon to $NM$-gon construction** (Section 2.4, lines 676--678):
+given `{O, I}` and the regular $N$-gon and $M$-gon ($\gcd(N, M) = 1$, $N, M \ne 0$), all
+vertices of the regular $NM$-gon are constructible. -/
+theorem constructibleFrom_lemniscatePolygon_mul_of_coprime {N M : ℕ} (hN : N ≠ 0) (hM : M ≠ 0)
+    (hcop : Nat.Coprime N M) :
+    IsConstructibleLemniscatePolygonFrom
+      ({originPoint, unitXPoint} ∪ Set.range (lemniscateRegularPolygonVertex N) ∪
+        Set.range (lemniscateRegularPolygonVertex M)) (N * M) :=
+  constructibleFrom_lemniscatePolygon_mul_of_coprime_of
+    (ConstructibleFrom.of_mem (by simp))
+    (ConstructibleFrom.of_mem (by simp))
+    hN hM hcop
+    (fun k ↦ ConstructibleFrom.of_mem (by simp))
+    (fun k ↦ ConstructibleFrom.of_mem (by simp))
+
+/-- **Constructing the regular $NM$-gon from coprime $N$-gon and $M$-gon** (Section 2.4, lines
+676--678): if $\gcd(N, M) = 1$ ($N, M \ne 0$) and both the regular $N$-gon and regular $M$-gon
+on the lemniscate are constructible, then Bézout's identity $a N + b M = 1$ yields the fundamental
+arc $2\omega / (NM) = b (2\omega / N) + a (2\omega / M)$ and hence all vertices of the regular
+$NM$-gon. -/
+theorem constructibleLemniscatePolygon_mul_of_coprime {N M : ℕ} (hN : N ≠ 0) (hM : M ≠ 0)
+    (hcop : Nat.Coprime N M)
+    (hpolyN : IsConstructibleLemniscatePolygon N)
+    (hpolyM : IsConstructibleLemniscatePolygon M) :
+    IsConstructibleLemniscatePolygon (N * M) :=
+  constructibleFrom_lemniscatePolygon_mul_of_coprime_of
+    constructiblePoint_origin constructiblePoint_unitX hN hM hcop hpolyN hpolyM
 
 end Papers.arxiv_2410_14349

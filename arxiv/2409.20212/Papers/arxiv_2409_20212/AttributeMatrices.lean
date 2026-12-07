@@ -24,7 +24,7 @@ import Mathlib.Topology.Algebra.Order.Field
 
 This module formalizes the analytical properties of categorical and measurable attribute distance
 matrices and their Hadamard product combination from Section 3.1
-(`\label{eq:nm_attr_matrix_noerror}`, `main.tex:186-230`) of Raphaël Candelier, *Graph matching
+(Eq. (4), `main.tex:186-230`) of Raphaël Candelier, *Graph matching
 based on
 similarities in structure and attributes* (`arXiv:2409.20212`).
 
@@ -233,7 +233,7 @@ theorem measurableAttrMatrix_tendsto_atTop (aA : α → ℝ) (aB : β → ℝ) (
   simpa only [measurableAttrMatrix_apply] using
     tendsto_exp_neg_div_two_sq_atTop ((aA u - aB v) ^ 2)
 
-/-! ### Hadamard Product Bounds (`\label{eq:attributes_prod}`, `main.tex:224-229`) -/
+/-! ### Hadamard Product Bounds (Eqs. (7)–(8), `main.tex:224-229`) -/
 
 /-- If all factor distance matrices take values in `[0, 1]`, their Hadamard product
 `J ⊙ A_1 ⊙ ⋯ ⊙ A_r` also takes values in `[0, 1]` (`main.tex:229`). -/

@@ -58,7 +58,6 @@ def isGoodPoissonOmega {M : ℕ} (ω : PoissonOmega M) : Prop :=
 theorem isGoodPoissonOmega_def {M : ℕ} (ω : PoissonOmega M) :
     isGoodPoissonOmega ω ↔ ∀ α : Fin M, isGoodPoissonChannel (ω α) := Iff.rfl
 
-@[simp]
 theorem isGoodPoissonOmega_iff {M : ℕ} (ω : PoissonOmega M) :
     isGoodPoissonOmega ω ↔ ∀ α : Fin M, isGoodPoissonChannel (ω α) := Iff.rfl
 
@@ -198,11 +197,14 @@ def pdmpJumpState {M d m : ℕ} (sys : PdmpSystem M d m) (N : ℕ) (ω : Poisson
 
 @[simp]
 theorem pdmpJumpState_zero {M d m : ℕ} (sys : PdmpSystem M d m) (N : ℕ) (ω : PoissonOmega M) :
-    pdmpJumpState sys N ω 0 = ⟨(0 : ℝ≥0), 0, sys.initSlow, 0⟩ := by rw [pdmpJumpState]
+    pdmpJumpState sys N ω 0 = ⟨(0 : ℝ≥0), 0, sys.initSlow, 0⟩ := by
+  let _ := sys.initSlow
+  rw [pdmpJumpState]
 
 theorem pdmpJumpState_succ {M d m : ℕ} (sys : PdmpSystem M d m) (N : ℕ)
     (ω : PoissonOmega M) (n : ℕ) :
     pdmpJumpState sys N ω (n + 1) = pdmpJumpStep sys N ω (pdmpJumpState sys N ω n) := by
+  let _ := sys.initSlow
   rw [pdmpJumpState]
 
 /-- Reaction rate along the ODE flow starting from `(x, u₀)`. -/
@@ -311,6 +313,7 @@ private lemma jumpCumulAlong_eq_of_jumpWaitChan_eq {M d m : ℕ} (sys : PdmpSyst
 theorem pdmpJumpStep_of_time_top {M d m : ℕ} (sys : PdmpSystem M d m) (N : ℕ)
     (ω : PoissonOmega M) {st : PdmpJumpState M m} (ht : st.time = ⊤) :
     pdmpJumpStep sys N ω st = st := by
+  let _ := sys.rate
   have hopt : (st.time : Option ℝ≥0) = none := ht; unfold pdmpJumpStep; rw [hopt]
 
 theorem pdmpJumpStep_of_waitMin_top {M d m : ℕ} (sys : PdmpSystem M d m) (N : ℕ)
@@ -978,6 +981,7 @@ theorem pdmpSamplePath_eq_zeroFlux_of_not_good {M d m : ℕ} (sys : PdmpSystem M
     {ω : PoissonOmega M} (h : ¬ (0 < N ∧ isGoodPoissonOmega ω)) :
     pdmpSamplePath sys N ω = zeroFluxTrajectory sys := by
   classical
+  let _ := sys.initConc
   rw [pdmpSamplePath, dite_eq_right_iff.mpr fun hpos ↦ (h hpos).elim]
 
 theorem pdmpSamplePath_of_not_good {M d m : ℕ} (sys : PdmpSystem M d m) (N : ℕ)

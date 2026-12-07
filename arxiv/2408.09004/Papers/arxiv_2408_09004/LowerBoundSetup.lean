@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Unique Subedi, Ambuj Tewari, "Controlling
    Statistical, Discretization, and Truncation Errors in Learning Fourier Linear Operators",
-   arXiv:2408.09004 (v1), https://arxiv.org/abs/2408.09004v1. Original paper copyright (c) 2024
+   arXiv:2408.09004 (v2), https://arxiv.org/abs/2408.09004v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import TauCeti.Analysis.Fourier.Monomial
 # First-Axis Modes, Grid DFT Aliasing, and Finite Mixture Setup for Lower Bounds
 
 This module develops the geometric, spectral, and measure-theoretic ingredients for the Appendix E
-excess risk lower bound (`\label{appdx:proof_lower}`, `main.tex:1087-1194`) of `arXiv:2408.09004v1`:
+excess risk lower bound (`\label{appdx:proof_lower}`, `main.tex:1087-1194`) of `arXiv:2408.09004v2`:
 first-axis lattice modes $q r = (q, 0, \dots, 0) \in \mathbb{Z}^d$, repaired Sobolev norm bounds and
 scaling weights $\gamma_m$, uniform-grid DFT aliasing at mode $0$, Parseval mode-residual formulas,
 and finite weighted Dirac mixtures with product expectations.
@@ -45,7 +45,7 @@ and finite weighted Dirac mixtures with product expectations.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2408.09004v1`), Appendix E
+* `main.tex` (`arXiv:2408.09004v2`), Appendix E
   (`\label{appdx:proof_lower}`, `main.tex:1100-1155`).
 
 ## Formalization Notes

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arindam Mallick, Alexei Andreanov, "Flat
-   bands in tight-binding lattices with anisotropic potentials", arXiv:2409.11336 (v1),
+   bands in tight-binding lattices with anisotropic potentials", arXiv:2409.11336 (v2),
    https://arxiv.org/abs/2409.11336, DOI: https://doi.org/10.1103/PhysRevB.111.014201. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -60,7 +60,7 @@ direction.
 
 * Section II (`sec:model`), Eqs. `(1)`–`(3)` (`eq:main_hamil`, `eq:main_hamil_k`), and
   Section III (`sec:anti_symmtry`), Eq. `(4)` (`eq:parity`) in
-  `aa_fb_2_Jan_2025.tex` (`arXiv:2409.11336v1`).
+  `aa_fb_2_Jan_2025.tex` (`arXiv:2409.11336v2`).
 * Section III.A (`sec:tilted_square`), Eqs. `(10)` and `(13)` (`eq:coordinate_def_11`,
   `eq:coordinate_def_31`).
 * Appendix A (`app:general_lattice`), Eqs. `(A1)`–`(A5)` (`eq:gen_ham_app`,

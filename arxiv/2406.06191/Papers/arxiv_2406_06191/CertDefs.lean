@@ -18,46 +18,46 @@ This module has zero external imports so certificate leaf chunks elaborate with 
 and kernel-reduction overhead under `by decide`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2406_06191
 
 /-- Fixed-point fractional bit precision (`224` bits). -/
-def prec : Nat := 224
+@[expose] def prec : Nat := 224
 
 /-- Fixed-point unit `2 ^ 224`. -/
-def oneFP : Nat := 1 <<< 224
+@[expose] def oneFP : Nat := 1 <<< 224
 
 /-- Uniform Matveev + LMN upper bound `2 ^ 64` on `m₂` over `2 ≤ b ≤ 10000`. -/
-def cmMax : Nat := 1 <<< 64
+@[expose] def cmMax : Nat := 1 <<< 64
 
 /-- Certified lower bound on `2 ^ 224 * log 2`. -/
-def cLn2Lo : Nat := 18687211020381960287278961438292188228571477255688502128730264377179
+@[expose] def cLn2Lo : Nat := 18687211020381960287278961438292188228571477255688502128730264377179
 /-- Certified upper bound on `2 ^ 224 * log 2`. -/
-def cLn2Hi : Nat := 18687211020381960287278961438292188228571477255688502128730264377180
+@[expose] def cLn2Hi : Nat := 18687211020381960287278961438292188228571477255688502128730264377180
 /-- Certified lower bound on `2 ^ 224 * log (4 / 3)`. -/
-def cB2Lo  : Nat := 7755893330395380101252658922159326134616381958750252041183441338316
+@[expose] def cB2Lo  : Nat := 7755893330395380101252658922159326134616381958750252041183441338316
 /-- Certified upper bound on `2 ^ 224 * log (4 / 3)`. -/
-def cB2Hi  : Nat := 7755893330395380101252658922159326134616381958750252041183441338317
+@[expose] def cB2Hi  : Nat := 7755893330395380101252658922159326134616381958750252041183441338317
 /-- Certified lower bound on `2 ^ 224 * log (8 / 7)`. -/
-def cB3Lo  : Nat := 3599999223547482217926922417135263445153116430026704860037152635733
+@[expose] def cB3Lo  : Nat := 3599999223547482217926922417135263445153116430026704860037152635733
 /-- Certified upper bound on `2 ^ 224 * log (8 / 7)`. -/
-def cB3Hi  : Nat := 3599999223547482217926922417135263445153116430026704860037152635734
+@[expose] def cB3Hi  : Nat := 3599999223547482217926922417135263445153116430026704860037152635734
 /-- Certified lower bound on `2 ^ 224 * log (16 / 15)`. -/
-def cB4Lo  : Nat := 1739955087845693027791006469043097370684433591767940980151059286999
+@[expose] def cB4Lo  : Nat := 1739955087845693027791006469043097370684433591767940980151059286999
 /-- Certified upper bound on `2 ^ 224 * log (16 / 15)`. -/
-def cB4Hi  : Nat := 1739955087845693027791006469043097370684433591767940980151059287000
+@[expose] def cB4Hi  : Nat := 1739955087845693027791006469043097370684433591767940980151059287000
 /-- Certified lower bound on `2 ^ 224 * log (32 / 31)`. -/
-def cB5Lo  : Nat := 855943213312540325076471561349310818701385033325804027115362083112
+@[expose] def cB5Lo  : Nat := 855943213312540325076471561349310818701385033325804027115362083112
 /-- Certified upper bound on `2 ^ 224 * log (32 / 31)`. -/
-def cB5Hi  : Nat := 855943213312540325076471561349310818701385033325804027115362083113
+@[expose] def cB5Hi  : Nat := 855943213312540325076471561349310818701385033325804027115362083113
 /-- Certified lower bound on `2 ^ 224 * log (64 / 63)`. -/
-def cB6Lo  : Nat := 424574863956282133153278823161727485814403091838706813673770935187
+@[expose] def cB6Lo  : Nat := 424574863956282133153278823161727485814403091838706813673770935187
 /-- Certified upper bound on `2 ^ 224 * log (64 / 63)`. -/
-def cB6Hi  : Nat := 424574863956282133153278823161727485814403091838706813673770935188
+@[expose] def cB6Hi  : Nat := 424574863956282133153278823161727485814403091838706813673770935188
 
 /-- Logarithmic binary search helper for bit-length up to `2 ^ 512`. -/
-def bitLenAux : Nat → Nat → Nat → Nat
+@[expose] def bitLenAux : Nat → Nat → Nat → Nat
   | 0, _, acc => acc
   | k + 1, x, acc =>
     let shift := 1 <<< k
@@ -68,7 +68,7 @@ def bitLenAux : Nat → Nat → Nat → Nat
 
 /-- Strictly evaluate `x : Nat` to a flat literal before applying continuation `k`, preventing
 call-by-name thunk accumulation in deep `decide` reductions. -/
-def withNat {α : Type} (x : Nat) (k : Nat → α) : α :=
+@[expose] def withNat {α : Type} (x : Nat) (k : Nat → α) : α :=
   match x with
   | 0 => k 0
   | n + 1 => k (Nat.succ n)
@@ -77,11 +77,11 @@ theorem withNat_eq {α : Type} (x : Nat) (k : Nat → α) : withNat x k = k x :=
   cases x <;> rfl
 
 /-- Bit-length of `x` (for `x < 2 ^ 512`). -/
-def bitLen (x : Nat) : Nat :=
+@[expose] def bitLen (x : Nat) : Nat :=
   if x == 0 then 0 else bitLenAux 9 x 1
 
 /-- Fast integer square root candidate for small `b`. -/
-def isqrtSmall (b : Nat) : Nat :=
+@[expose] def isqrtSmall (b : Nat) : Nat :=
   let s0 := 1 <<< ((bitLen b + 1) >>> 1)
   let s1 := (s0 + b / s0) >>> 1
   let s2 := (s1 + b / s1) >>> 1
@@ -90,7 +90,7 @@ def isqrtSmall (b : Nat) : Nat :=
   if s4 * s4 > b then s4 - 1 else s4
 
 /-- Fast 224-bit fixed-point floor candidate for `√b`. -/
-def fpSqrtB (b sb : Nat) : Nat :=
+@[expose] def fpSqrtB (b sb : Nat) : Nat :=
   let n := b <<< 448
   let x0 := (sb <<< 224) + (1 <<< 223)
   let x1 := (x0 + n / x0) >>> 1
@@ -104,7 +104,7 @@ def fpSqrtB (b sb : Nat) : Nat :=
   if x8 * x8 > n then x8 - 1 else x8
 
 /-- Fast 224-bit fixed-point floor candidate for `√(xn^2 - 1)`. -/
-def fpSqrtPredSq (xn : Nat) : Nat :=
+@[expose] def fpSqrtPredSq (xn : Nat) : Nat :=
   let n := (xn * xn - 1) <<< 448
   let x0 := xn <<< 224
   let x1 := (x0 + n / x0) >>> 1
@@ -117,7 +117,7 @@ def fpSqrtPredSq (xn : Nat) : Nat :=
   if x7 * x7 > n then x7 - 1 else x7
 
 /-- Fast integer square root candidate for integers up to `~140` bits. -/
-def isqrt70 (n : Nat) : Nat :=
+@[expose] def isqrt70 (n : Nat) : Nat :=
   if n == 0 then 0
   else
     let x0 := 1 <<< ((bitLen n + 1) >>> 1)
@@ -150,7 +150,7 @@ structure LnRes where
 
 /-- Single Briggs range-reduction step multiplying `r` by `m / 2 ^ k` (`m = 2 ^ k - 1`) when
 `m * r ≥ 2 ^ k * oneFP`. -/
-def briggsStep (m k cLo cHi : Nat) (st : BriggsState) : BriggsState :=
+@[expose] def briggsStep (m k cLo cHi : Nat) (st : BriggsState) : BriggsState :=
   if m * st.r >= (1 <<< k) * oneFP then
     withNat ((st.r * m) >>> k) fun r' =>
     withNat (st.lo + cLo) fun lo' =>
@@ -167,7 +167,7 @@ theorem briggsStep_def (m k cLo cHi : Nat) (st : BriggsState) :
   simp only [briggsStep, withNat_eq]
 
 /-- Ten-step Briggs range reduction chain on `BriggsState`. -/
-def briggsChain (st0 : BriggsState) : BriggsState :=
+@[expose] def briggsChain (st0 : BriggsState) : BriggsState :=
   briggsStep 63 6 cB6Lo cB6Hi <|
   briggsStep 63 6 cB6Lo cB6Hi <|
   briggsStep 31 5 cB5Lo cB5Hi <|
@@ -193,7 +193,7 @@ theorem briggsChain_def (st0 : BriggsState) :
       briggsStep 3 2 cB2Lo cB2Hi st0) := rfl
 
 /-- Degree-33 fixed-point `atanh` Taylor sum `sLo` on `rf ∈ [oneFP, 64 / 63 * oneFP]`. -/
-def atanhTaylor (rf : Nat) : Nat :=
+@[expose] def atanhTaylor (rf : Nat) : Nat :=
   let num := rf - oneFP
   let den := rf + oneFP
   let t0 := (num <<< 224) / den
@@ -219,7 +219,7 @@ def atanhTaylor (rf : Nat) : Nat :=
     p29 / 29 + p31 / 31 + p33 / 33)
 
 /-- Certified 224-bit interval logarithm `fpLnBounds x` for `x ≥ oneFP`. -/
-def fpLnBounds (x : Nat) : LnRes :=
+@[expose] def fpLnBounds (x : Nat) : LnRes :=
   let sh := bitLen (x >>> 224) - 1
   let r0 := x >>> sh
   let ok0 := (oneFP <= r0) && (r0 < 2 * oneFP) &&
@@ -252,7 +252,7 @@ inductive PQARes where
   | done : Nat → Nat → Bool → PQARes
 
 /-- Single PQA transition step with explicit non-underflow and `Q' > qStop` checks. -/
-def pqaOne (b s qStop : Nat) (st : PQARes) : PQARes :=
+@[expose] def pqaOne (b s qStop : Nat) (st : PQARes) : PQARes :=
   match st with
   | .done p q ok => .done p q ok
   | .step P Q a pPrev pCurr qPrev qCurr =>
@@ -290,7 +290,7 @@ theorem pqaOne_step (b s qStop P Q a pPrev pCurr qPrev qCurr : Nat) :
   simp only [pqaOne, withNat_eq]
 
 /-- Binary-tree PQA stepper executing up to `2 ^ d` steps at recursion depth `d`. -/
-def pqaTree (b s qStop : Nat) : Nat → PQARes → PQARes
+@[expose] def pqaTree (b s qStop : Nat) : Nat → PQARes → PQARes
   | 0, st => pqaOne b s qStop st
   | d + 1, st =>
     match pqaTree b s qStop d st with
@@ -313,7 +313,7 @@ structure MinPellRes where
   ok : Bool
 
 /-- Compute `(minPellFourM b, minPellFourN b)` in `≤ 256` PQA steps (`d = 8`). -/
-def pqaMinPellFour (b s : Nat) : MinPellRes :=
+@[expose] def pqaMinPellFour (b s : Nat) : MinPellRes :=
   if b % 4 <= 1 then
     let P0 := b % 2
     let a0 := (P0 + s) >>> 1
@@ -343,25 +343,25 @@ theorem pqaMinPellFour_def (b s : Nat) :
         | .step _ _ _ _ p _ q => { M := 2 * p, N := 2 * q, ok := false }) := rfl
 
 /-- Unsigned absolute difference `|x - y|` on `Nat`. -/
-def natAbsDiff (x y : Nat) : Nat :=
+@[expose] def natAbsDiff (x y : Nat) : Nat :=
   if x >= y then x - y else y - x
 
 theorem natAbsDiff_def (x y : Nat) :
     natAbsDiff x y = (if x >= y then x - y else y - x) := rfl
 
 /-- Unpack a variable-width convergent denominator `q` from the packed bitstream. -/
-def popQ (stream : Nat) : Nat × Nat :=
+@[expose] def popQ (stream : Nat) : Nat × Nat :=
   if (stream &&& 1) == 0 then
     ((stream >>> 1) &&& ((1 <<< 79) - 1), stream >>> 80)
   else
     ((stream >>> 1) &&& ((1 <<< 143) - 1), stream >>> 144)
 
 /-- Unpack `bits` low-order bits from the packed bitstream. -/
-def popBits (stream bits : Nat) : Nat × Nat :=
+@[expose] def popBits (stream bits : Nat) : Nat × Nat :=
   (stream &&& ((1 <<< bits) - 1), stream >>> bits)
 
 /-- Tail-recursive helper for the Chebyshev polynomial `T_l(u)` (`l ≤ 41`). -/
-def chebTLoop : Nat → Nat → Nat → Nat → Nat
+@[expose] def chebTLoop : Nat → Nat → Nat → Nat → Nat
   | 0, _, _, t1 => t1
   | k + 1, u, t0, t1 => chebTLoop k u t1 (2 * u * t1 - t0)
 
@@ -371,7 +371,7 @@ theorem chebTLoop_succ (k u t0 t1 : Nat) :
     chebTLoop (k + 1) u t0 t1 = chebTLoop k u t1 (2 * u * t1 - t0) := rfl
 
 /-- Chebyshev polynomial of the first kind `T_l(u)` on `Nat`. -/
-def chebT (l u : Nat) : Nat :=
+@[expose] def chebT (l u : Nat) : Nat :=
   if l == 0 then 1 else chebTLoop (l - 1) u 1 u
 
 theorem chebT_zero (u : Nat) : chebT 0 u = 1 := rfl
@@ -379,7 +379,7 @@ theorem chebT_zero (u : Nat) : chebT 0 u = 1 := rfl
 theorem chebT_succ (k u : Nat) : chebT (k + 1) u = chebTLoop k u 1 u := rfl
 
 /-- Depth-bounded binary exponentiation in `ℤ[(M + N √b)/2]`: returns `(ru, rv)` for `k < 2 ^ d`. -/
-def pellPowAux (b : Nat) : Nat → Nat → Nat → Nat → Nat → Nat → Nat × Nat
+@[expose] def pellPowAux (b : Nat) : Nat → Nat → Nat → Nat → Nat → Nat → Nat × Nat
   | 0, _, _, _, ru, rv => (ru, rv)
   | d + 1, k, bu, bv, ru, rv =>
     withNat ((bu * bu + b * bv * bv) >>> 1) fun bu2 =>
@@ -407,12 +407,12 @@ theorem pellPowAux_succ (b d k bu bv ru rv : Nat) :
   simp only [pellPowAux, withNat_eq]
 
 /-- Compute the `u_k` coordinate of `((M + N √b) / 2) ^ k = (u_k + v_k √b) / 2` for `k < 128`. -/
-def pellUkFast (b M N k : Nat) : Nat :=
+@[expose] def pellUkFast (b M N k : Nat) : Nat :=
   (pellPowAux b 7 k M N 2 0).1
 
 /-- Refute `x = T_p(u₀)` for an odd prime `p ≤ cl` using a witness `u` with `T_p(u) < x < T_p(u+1)`.
 -/
-def checkOddPrime (x cl p bits stream : Nat) : Nat × Bool :=
+@[expose] def checkOddPrime (x cl p bits stream : Nat) : Nat × Bool :=
   if p <= cl then
     let (u, st') := popBits stream bits
     (st', u >= 1 && chebT p u < x && x < chebT p (u + 1))
@@ -427,7 +427,7 @@ theorem checkOddPrime_def (x cl p bits stream : Nat) :
       else (stream, true)) := rfl
 
 /-- Refute all odd prime divisors `p ≤ cl` (`cl ≤ 40`) of the exponent `l`. -/
-def checkOddPrimesAll (x cl stream : Nat) : Nat × Bool :=
+@[expose] def checkOddPrimesAll (x cl stream : Nat) : Nat × Bool :=
   let (s1, ok1) := checkOddPrime x cl 3 24 stream
   let (s2, ok2) := checkOddPrime x cl 5 15 s1
   let (s3, ok3) := checkOddPrime x cl 7 11 s2
@@ -458,7 +458,7 @@ theorem checkOddPrimesAll_def (x cl stream : Nat) :
         ok10 && ok11 && cl <= 40)) := rfl
 
 /-- Baker–Davenport reduction certificate for `(b, n, l)` proving `n₂ ≤ cn2`. -/
-def verifyBDPower (b M N l qNext cn2 lGamLo muNLo muNHi tauLo tauHi nBd : Nat) : Bool :=
+@[expose] def verifyBDPower (b M N l qNext cn2 lGamLo muNLo muNHi tauLo tauHi nBd : Nat) : Bool :=
   let muMid := (muNLo + muNHi) >>> 1
   let pMu := (qNext * muMid + (1 <<< 223)) >>> 224
   let pShift := pMu <<< 224
@@ -505,7 +505,7 @@ inductive Loop2State where
   | stop : Bool → Loop2State
 
 /-- Single step of the inner square-ratio elimination loop over `1 ≤ idx ≤ maxN2`. -/
-def step2One (b M N n x maxN2 : Nat) (st : Loop2State) : Loop2State :=
+@[expose] def step2One (b M N n x maxN2 : Nat) (st : Loop2State) : Loop2State :=
   match st with
   | .stop ok => .stop ok
   | .run idx uk vk =>
@@ -561,7 +561,7 @@ theorem step2One_run (b M N n x maxN2 idx uk vk : Nat) :
   simp only [step2One, withNat_eq]
 
 /-- Binary-tree stepper for `step2One` executing up to `2 ^ d` steps. -/
-def step2Tree (b M N n x maxN2 : Nat) : Nat → Loop2State → Loop2State
+@[expose] def step2Tree (b M N n x maxN2 : Nat) : Nat → Loop2State → Loop2State
   | 0, st => step2One b M N n x maxN2 st
   | d + 1, st =>
     match step2Tree b M N n x maxN2 d st with
@@ -575,7 +575,7 @@ theorem step2Tree_succ (b M N n x maxN2 d : Nat) (st : Loop2State) :
       | st' => step2Tree b M N n x maxN2 d st') := rfl
 
 /-- Execute `step2Tree` (`d = 7`, up to `128` steps) to refute all `n < n' ≤ maxN2`. -/
-def checkSecondLoop (b M N n x maxN2 : Nat) : Bool :=
+@[expose] def checkSecondLoop (b M N n x maxN2 : Nat) : Bool :=
   if maxN2 <= n then true
   else
     match step2Tree b M N n x maxN2 7 (.run 1 2 0) with
@@ -592,7 +592,7 @@ theorem checkSecondLoop_def (b M N n x maxN2 : Nat) :
 
 /-- Certify a single candidate `x = x_n` (`x^2 > 1 + b`) via Chebyshev prime-exponent refutation,
 Baker–Davenport reduction, and rational square-ratio elimination. -/
-def checkCandidateX (b M N uMin n x lEpsLo lEpsHi lSbLo lSbHi l2sbHi stream : Nat) : Nat × Bool :=
+@[expose] def checkCandidateX (b M N uMin n x lEpsLo lEpsHi lSbLo lSbHi l2sbHi stream : Nat) : Nat × Bool :=
   let sf := fpSqrtPredSq x
   let nPred := (x * x - 1) <<< 448
   let okSf := sf * sf <= nPred && nPred < (sf + 1) * (sf + 1)
@@ -681,7 +681,7 @@ inductive CandState where
   | stop : Bool → CandState
 
 /-- Single step of the outer candidate enumeration loop over `1 ≤ n ≤ cn1`. -/
-def candOne (b M N uMin lEpsLo lEpsHi lSbLo lSbHi l2sbHi cn1 : Nat)
+@[expose] def candOne (b M N uMin lEpsLo lEpsHi lSbLo lSbHi l2sbHi cn1 : Nat)
     (st : CandState) : CandState :=
   match st with
   | .stop ok => .stop ok
@@ -721,7 +721,7 @@ theorem candOne_run (b M N uMin lEpsLo lEpsHi lSbLo lSbHi l2sbHi cn1 n uk vk str
   simp only [candOne, withNat_eq]
 
 /-- Binary-tree stepper for `candOne` executing up to `2 ^ d` steps. -/
-def candTree (b M N uMin lEpsLo lEpsHi lSbLo lSbHi l2sbHi cn1 : Nat) :
+@[expose] def candTree (b M N uMin lEpsLo lEpsHi lSbLo lSbHi l2sbHi cn1 : Nat) :
     Nat → CandState → CandState
   | 0, st => candOne b M N uMin lEpsLo lEpsHi lSbLo lSbHi l2sbHi cn1 st
   | d + 1, st =>
@@ -737,7 +737,7 @@ theorem candTree_succ (b M N uMin lEpsLo lEpsHi lSbLo lSbHi l2sbHi cn1 d : Nat)
       | st' => candTree b M N uMin lEpsLo lEpsHi lSbLo lSbHi l2sbHi cn1 d st') := rfl
 
 /-- Execute `candTree` (`d = 7`, up to `128` steps) over `1 ≤ n ≤ cn1`. -/
-def runCandLoop (b M N uMin lEpsLo lEpsHi lSbLo lSbHi l2sbHi cn1 s2 : Nat) : Bool :=
+@[expose] def runCandLoop (b M N uMin lEpsLo lEpsHi lSbLo lSbHi l2sbHi cn1 s2 : Nat) : Bool :=
   match candTree b M N uMin lEpsLo lEpsHi lSbLo lSbHi l2sbHi cn1 7 (.run 1 2 0 s2) with
   | .stop ok => ok
   | .run _ _ _ _ => false
@@ -749,7 +749,7 @@ theorem runCandLoop_def (b M N uMin lEpsLo lEpsHi lSbLo lSbHi l2sbHi cn1 s2 : Na
       | .run _ _ _ _ => false) := rfl
 
 /-- Complete Algorithm 1 certificate check for a single parameter `b ≥ 2`. -/
-def checkSingleB (b stream0 : Nat) : Bool :=
+@[expose] def checkSingleB (b stream0 : Nat) : Bool :=
   let s := isqrtSmall b
   if s * s == b then true
   else
@@ -844,7 +844,7 @@ theorem checkSingleB_def (b stream0 : Nat) :
   simp only [checkSingleB, withNat_eq]
 
 /-- Pack 192-bit limbs (most-significant limb first) into a single `Nat` certificate stream. -/
-def packHex : Nat → List Nat → Nat
+@[expose] def packHex : Nat → List Nat → Nat
   | acc, [] => acc
   | acc, x :: xs => withNat ((acc <<< 192) ||| x) fun acc' => packHex acc' xs
 
@@ -856,7 +856,7 @@ inductive CertNode where
   | node : CertNode → CertNode → CertNode
 
 /-- Recursively verify a `CertNode` over `[lo, hi]` at logarithmic (`≤ 7`) stack depth. -/
-def verifyNode : CertNode → Nat → Nat → Bool
+@[expose] def verifyNode : CertNode → Nat → Nat → Bool
   | .leaf b w, lo, hi => lo == b && hi == b && checkSingleB b w
   | .node l r, lo, hi =>
     let mid := (lo + hi) >>> 1

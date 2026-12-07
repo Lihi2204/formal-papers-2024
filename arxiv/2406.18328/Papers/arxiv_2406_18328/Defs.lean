@@ -144,21 +144,26 @@ noncomputable def statePMF (A : PDFA Q α) (q : Q) : PMF (Option α) :=
 
 @[simp]
 theorem statePMF_none (A : PDFA Q α) (q : Q) :
-    A.statePMF q none = ENNReal.ofReal (A.stopProb q) := by
-  rfl
+    A.statePMF q none = ENNReal.ofReal (A.stopProb q) := by rfl
 
 @[simp]
 theorem statePMF_some (A : PDFA Q α) (q : Q) (a : α) :
-    A.statePMF q (some a) = ENNReal.ofReal (A.transProb q a) := by
-  rfl
+    A.statePMF q (some a) = ENNReal.ofReal (A.transProb q a) := by rfl
 
 /-- Reachability from state `q` (`Q_{τ(q)}` in `main.tex:84`). -/
 def ReachableFrom (A : PDFA Q α) (q q' : Q) : Prop :=
   ∃ x : List α, A.mtr q x = q'
 
+theorem reachableFrom_iff (A : PDFA Q α) (q q' : Q) :
+    A.ReachableFrom q q' ↔ ∃ x : List α, A.mtr q x = q' := by rfl
+
 /-- `x` is a shortest string reaching `q'` from `q` (`X_{τ(q)}` in `main.tex:84`). -/
 def IsShortestString (A : PDFA Q α) (q q' : Q) (x : List α) : Prop :=
   A.mtr q x = q' ∧ ∀ x' : List α, A.mtr q x' = q' → x.length ≤ x'.length
+
+theorem isShortestString_iff (A : PDFA Q α) (q q' : Q) (x : List α) :
+    A.IsShortestString q q' x ↔
+      A.mtr q x = q' ∧ ∀ x' : List α, A.mtr q x' = q' → x.length ≤ x'.length := by rfl
 
 /-- Product of transition probabilities along the path starting at `q` labeled by `x`. -/
 def pathProbFrom (A : PDFA Q α) : Q → List α → ℝ
@@ -166,17 +171,15 @@ def pathProbFrom (A : PDFA Q α) : Q → List α → ℝ
   | q, a :: x => A.transProb q a * A.pathProbFrom (A.tr q a) x
 
 @[simp]
-theorem pathProbFrom_nil (A : PDFA Q α) (q : Q) : A.pathProbFrom q [] = 1 := by
-  rfl
+theorem pathProbFrom_nil (A : PDFA Q α) (q : Q) : A.pathProbFrom q [] = 1 := by rfl
 
 @[simp]
 theorem pathProbFrom_cons (A : PDFA Q α) (q : Q) (a : α) (x : List α) :
-    A.pathProbFrom q (a :: x) = A.transProb q a * A.pathProbFrom (A.tr q a) x := by
-  rfl
+    A.pathProbFrom q (a :: x) = A.transProb q a * A.pathProbFrom (A.tr q a) x := by rfl
 
 theorem pathProbFrom_singleton (A : PDFA Q α) (q : Q) (a : α) :
     A.pathProbFrom q [a] = A.transProb q a := by
-  simp
+  rw [A.pathProbFrom_cons, A.pathProbFrom_nil, mul_one]
 
 theorem pathProbFrom_append (A : PDFA Q α) (q : Q) (x y : List α) :
     A.pathProbFrom q (x ++ y) = A.pathProbFrom q x * A.pathProbFrom (A.mtr q x) y := by
@@ -189,7 +192,7 @@ theorem pathProbFrom_append (A : PDFA Q α) (q : Q) (x y : List α) :
 
 theorem pathProbFrom_append_singleton (A : PDFA Q α) (q : Q) (x : List α) (a : α) :
     A.pathProbFrom q (x ++ [a]) = A.pathProbFrom q x * A.transProb (A.mtr q x) a := by
-  rw [pathProbFrom_append, pathProbFrom_singleton]
+  rw [A.pathProbFrom_append, A.pathProbFrom_singleton]
 
 theorem pathProbFrom_nonneg (A : PDFA Q α) (q : Q) (x : List α) :
     0 ≤ A.pathProbFrom q x := by
@@ -212,12 +215,10 @@ def pathProb (A : PDFA Q α) (x : List α) : ℝ :=
   A.pathProbFrom A.start x
 
 theorem pathProb_eq_pathProbFrom (A : PDFA Q α) (x : List α) :
-    A.pathProb x = A.pathProbFrom A.start x := by
-  rfl
+    A.pathProb x = A.pathProbFrom A.start x := by rfl
 
 @[simp]
-theorem pathProb_nil (A : PDFA Q α) : A.pathProb [] = 1 := by
-  rfl
+theorem pathProb_nil (A : PDFA Q α) : A.pathProb [] = 1 := by rfl
 
 theorem pathProb_append_singleton (A : PDFA Q α) (x : List α) (a : α) :
     A.pathProb (x ++ [a]) = A.pathProb x * A.transProb (A.mtr A.start x) a :=
@@ -233,17 +234,21 @@ theorem pathProb_le_one (A : PDFA Q α) (x : List α) : A.pathProb x ≤ 1 :=
 def stringProbFrom (A : PDFA Q α) (q : Q) (x : List α) : ℝ :=
   A.pathProbFrom q x * A.stopProb (A.mtr q x)
 
+theorem stringProbFrom_eq (A : PDFA Q α) (q : Q) (x : List α) :
+    A.stringProbFrom q x = A.pathProbFrom q x * A.stopProb (A.mtr q x) := by rfl
+
 theorem stringProbFrom_nil (A : PDFA Q α) (q : Q) :
     A.stringProbFrom q [] = A.stopProb q := by
-  simp [stringProbFrom]
+  rw [stringProbFrom, A.pathProbFrom_nil, one_mul]
+  rfl
 
 theorem stringProbFrom_cons (A : PDFA Q α) (q : Q) (a : α) (x : List α) :
     A.stringProbFrom q (a :: x) = A.transProb q a * A.stringProbFrom (A.tr q a) x := by
-  simp [stringProbFrom, Cslib.FLTS.mtr, mul_assoc]
+  simp only [stringProbFrom, A.pathProbFrom_cons, Cslib.FLTS.mtr, List.foldl_cons, mul_assoc]
 
 theorem stringProbFrom_append (A : PDFA Q α) (q : Q) (x y : List α) :
     A.stringProbFrom q (x ++ y) = A.pathProbFrom q x * A.stringProbFrom (A.mtr q x) y := by
-  simp [stringProbFrom, pathProbFrom_append, Cslib.FLTS.mtr_append_eq, mul_assoc]
+  simp only [stringProbFrom, A.pathProbFrom_append, Cslib.FLTS.mtr_append_eq, mul_assoc]
 
 theorem stringProbFrom_nonneg (A : PDFA Q α) (q : Q) (x : List α) :
     0 ≤ A.stringProbFrom q x :=
@@ -254,15 +259,13 @@ def stringProb (A : PDFA Q α) (x : List α) : ℝ :=
   A.stringProbFrom A.start x
 
 theorem stringProb_eq_stringProbFrom (A : PDFA Q α) (x : List α) :
-    A.stringProb x = A.stringProbFrom A.start x := by
-  rfl
+    A.stringProb x = A.stringProbFrom A.start x := by rfl
 
 theorem stringProb_nil (A : PDFA Q α) : A.stringProb [] = A.stopProb A.start :=
   A.stringProbFrom_nil A.start
 
 theorem stringProb_eq_pathProb_mul_stopProb (A : PDFA Q α) (x : List α) :
-    A.stringProb x = A.pathProb x * A.stopProb (A.mtr A.start x) := by
-  rfl
+    A.stringProb x = A.pathProb x * A.stopProb (A.mtr A.start x) := by rfl
 
 theorem stringProb_nonneg (A : PDFA Q α) (x : List α) : 0 ≤ A.stringProb x :=
   A.stringProbFrom_nonneg A.start x
@@ -379,27 +382,97 @@ def IsProperFrom (A : PDFA Q α) (q : Q) : Prop :=
   ∑' x : List α, A.stringProbFrom q x = 1
 
 theorem isProperFrom_iff (A : PDFA Q α) (q : Q) :
-    A.IsProperFrom q ↔ ∑' x : List α, A.stringProbFrom q x = 1 := by
-  rfl
+    A.IsProperFrom q ↔ ∑' x : List α, A.stringProbFrom q x = 1 := by rfl
 
 /-- A PDFA is proper if its generated string probabilities sum to `1`. -/
 def IsProper (A : PDFA Q α) : Prop :=
   A.IsProperFrom A.start
 
 theorem isProper_iff (A : PDFA Q α) :
-    A.IsProper ↔ ∑' x : List α, A.stringProb x = 1 := by
-  rfl
+    A.IsProper ↔ ∑' x : List α, A.stringProb x = 1 := by rfl
 
 /-- A PDFA is everywhere proper if every state generates a proper distribution on `Σ*`. -/
 def IsEverywhereProper (A : PDFA Q α) : Prop :=
   ∀ q : Q, A.IsProperFrom q
 
 theorem isEverywhereProper_iff (A : PDFA Q α) :
-    A.IsEverywhereProper ↔ ∀ q : Q, A.IsProperFrom q := by
-  rfl
+    A.IsEverywhereProper ↔ ∀ q : Q, A.IsProperFrom q := by rfl
 
 theorem IsEverywhereProper.isProper {A : PDFA Q α} (h : A.IsEverywhereProper) : A.IsProper :=
   h A.start
+
+/-- If state `q` is proper and transition `(q, a)` has positive probability, then `A.tr q a` is
+also proper. -/
+theorem IsProperFrom.isProperFrom_tr {A : PDFA Q α} {q : Q} (hq : A.IsProperFrom q)
+    {a : α} (ha : 0 < A.transProb q a) : A.IsProperFrom (A.tr q a) := by
+  classical
+  have hs : Summable (A.stringProbFrom q) := A.summable_stringProbFrom q
+  have hsplit := hs.sum_add_tsum_compl (s := ({[]} : Finset (List α)))
+  rw [Finset.sum_singleton, A.stringProbFrom_nil] at hsplit
+  let e : (α × List α) ≃ ↥(({[]} : Finset (List α)) : Set (List α))ᶜ :=
+    { toFun := fun p ↦ ⟨p.1 :: p.2, by simp⟩
+      invFun := fun s ↦ match hs' : s.1 with
+        | [] => False.elim (by simpa [hs'] using s.2)
+        | b :: w => (b, w)
+      left_inv := fun _ ↦ rfl
+      right_inv := fun s ↦ by
+        rcases s with ⟨w, hw⟩
+        cases w with
+        | nil => exact False.elim (by simp at hw)
+        | cons b w => rfl }
+  have hcompl :
+      (∑' s : ↥(({[]} : Finset (List α)) : Set (List α))ᶜ, A.stringProbFrom q s.1) =
+        ∑ b : α, A.transProb q b * ∑' w : List α, A.stringProbFrom (A.tr q b) w := by
+    rw [← Equiv.tsum_eq e (fun s ↦ A.stringProbFrom q s.1)]
+    have hsProd : Summable (fun p : α × List α ↦ A.stringProbFrom q (p.1 :: p.2)) :=
+      (hs.subtype _).comp_injective e.injective
+    have hsEach : ∀ b : α, Summable (fun w : List α ↦ A.stringProbFrom q (b :: w)) := fun b ↦
+      hsProd.comp_injective (fun _ _ h ↦ (Prod.mk.inj h).2)
+    change ∑' p : α × List α, A.stringProbFrom q (p.1 :: p.2) = _
+    rw [Summable.tsum_prod' hsProd hsEach, tsum_fintype]
+    refine Finset.sum_congr rfl fun b _ ↦ ?_
+    simp_rw [A.stringProbFrom_cons, tsum_mul_left]
+  rw [hcompl, hq] at hsplit
+  have hzero :
+      ∑ b : α, A.transProb q b * (1 - ∑' w : List α, A.stringProbFrom (A.tr q b) w) = 0 := by
+    have hsum1 : ∑ b : α, A.transProb q b * 1 = 1 - A.stopProb q := by
+      simp [A.sum_transProb_eq_one_sub_stopProb q]
+    have hdiff :
+        ∑ b : α, A.transProb q b * (1 - ∑' w : List α, A.stringProbFrom (A.tr q b) w) =
+          (∑ b : α, A.transProb q b * 1) -
+            ∑ b : α, A.transProb q b * ∑' w : List α, A.stringProbFrom (A.tr q b) w := by
+      rw [← Finset.sum_sub_distrib]
+      refine Finset.sum_congr rfl fun b _ ↦ ?_
+      ring
+    linarith
+  have hterm :
+      A.transProb q a * (1 - ∑' w : List α, A.stringProbFrom (A.tr q a) w) = 0 := by
+    have hall := (Finset.sum_eq_zero_iff_of_nonneg fun b _ ↦
+      mul_nonneg (A.transProb_nonneg q b)
+        (sub_nonneg.2 (A.tsum_stringProbFrom_le_one (A.tr q b)))).1 hzero
+    exact hall a (Finset.mem_univ a)
+  rcases mul_eq_zero.1 hterm with h0 | h1
+  · exact absurd h0 ha.ne'
+  · exact sub_eq_zero.1 h1 |>.symm
+
+/-- Properness propagates along any path of positive probability. -/
+theorem IsProperFrom.isProperFrom_mtr_of_pathProbFrom_pos {A : PDFA Q α} {q : Q}
+    (hq : A.IsProperFrom q) {x : List α} (hx : 0 < A.pathProbFrom q x) :
+    A.IsProperFrom (A.mtr q x) := by
+  induction x generalizing q with
+  | nil => simpa [Cslib.FLTS.mtr] using hq
+  | cons a x ih =>
+    rw [pathProbFrom_cons] at hx
+    have ha : 0 < A.transProb q a :=
+      pos_of_mul_pos_left hx (A.pathProbFrom_nonneg (A.tr q a) x)
+    have hx' : 0 < A.pathProbFrom (A.tr q a) x :=
+      pos_of_mul_pos_right hx (A.transProb_nonneg q a)
+    exact ih (hq.isProperFrom_tr ha) hx'
+
+/-- In a proper PDFA, every positive-probability reachable state `A.mtr A.start x` is proper. -/
+theorem IsProper.isProperFrom_of_pathProb_pos {A : PDFA Q α} (hA : A.IsProper)
+    {x : List α} (hx : 0 < A.pathProb x) : A.IsProperFrom (A.mtr A.start x) :=
+  hA.isProperFrom_mtr_of_pathProbFrom_pos hx
 
 /-- The total length-`n` path probability decays geometrically when stopping probabilities have a
 uniform positive lower bound `ε`. -/
@@ -495,6 +568,10 @@ end PDFA
 /-- A proper probability distribution over finite strings `Σ*`: nonnegative and summing to `1`. -/
 def IsStringDist {α : Type*} (P : List α → ℝ) : Prop :=
   (∀ x : List α, 0 ≤ P x) ∧ HasSum P 1
+
+theorem isStringDist_iff {α : Type*} (P : List α → ℝ) :
+    IsStringDist P ↔ (∀ x : List α, 0 ≤ P x) ∧ HasSum P 1 :=
+  Iff.rfl
 
 theorem IsStringDist.nonneg {α : Type*} {P : List α → ℝ} (hP : IsStringDist P) (x : List α) :
     0 ≤ P x := hP.1 x
@@ -618,20 +695,48 @@ theorem PDFA.prefixProb_stringProb_eq {Q α : Type*} [Fintype α] (A : PDFA Q α
       A.pathProb x * ∑' w : List α, A.stringProbFrom (A.mtr A.start x) w := by
   simp only [prefixProb, PDFA.stringProb, PDFA.stringProbFrom_append, PDFA.pathProb, tsum_mul_left]
 
+/-- On a proper PDFA, the cylinder probability `P(x Σ*)` equals `A.pathProb x`. -/
+theorem PDFA.IsProper.prefixProb_eq_pathProb {Q α : Type*} [Fintype α]
+    {A : PDFA Q α} (hA : A.IsProper) (x : List α) :
+    prefixProb A.stringProb x = A.pathProb x := by
+  by_cases hx : A.pathProb x = 0
+  · rw [A.prefixProb_stringProb_eq x, hx, zero_mul]
+  · have hx_pos : 0 < A.pathProb x := lt_of_le_of_ne (A.pathProb_nonneg x) (Ne.symm hx)
+    rw [A.prefixProb_stringProb_eq x, hA.isProperFrom_of_pathProb_pos hx_pos, mul_one]
+
+/-- On a proper PDFA, the stopping probability at `mtr x` equals `P(x) / P(x Σ*)`
+whenever `P(x Σ*) > 0`. -/
+theorem PDFA.IsProper.stopProb_eq_div_prefixProb {Q α : Type*} [Fintype α]
+    {A : PDFA Q α} (hA : A.IsProper) {x : List α}
+    (hx : 0 < prefixProb A.stringProb x) :
+    A.stopProb (A.mtr A.start x) = A.stringProb x / prefixProb A.stringProb x := by
+  rw [hA.prefixProb_eq_pathProb x] at hx ⊢
+  rw [A.stringProb_eq_pathProb_mul_stopProb x, mul_div_cancel_left₀ _ hx.ne']
+
+/-- On a proper PDFA, the transition probability `π(mtr x, a)` equals
+`P(x a Σ*) / P(x Σ*)` whenever `P(x Σ*) > 0`. -/
+theorem PDFA.IsProper.transProb_eq_div_prefixProb {Q α : Type*} [Fintype α]
+    {A : PDFA Q α} (hA : A.IsProper) {x : List α}
+    (hx : 0 < prefixProb A.stringProb x) (a : α) :
+    A.transProb (A.mtr A.start x) a =
+      prefixProb A.stringProb (x ++ [a]) / prefixProb A.stringProb x := by
+  rw [hA.prefixProb_eq_pathProb x] at hx
+  rw [hA.prefixProb_eq_pathProb (x ++ [a]), hA.prefixProb_eq_pathProb x]
+  rw [A.pathProb_append_singleton x a, mul_div_cancel_left₀ _ hx.ne']
+
 /-- On an everywhere-proper PDFA, the cylinder probability `P(x Σ*)` equals `A.pathProb x`. -/
 theorem PDFA.IsEverywhereProper.prefixProb_eq_pathProb {Q α : Type*} [Fintype α]
     {A : PDFA Q α} (hA : A.IsEverywhereProper) (x : List α) :
-    prefixProb A.stringProb x = A.pathProb x := by
-  rw [A.prefixProb_stringProb_eq x, hA (A.mtr A.start x), mul_one]
+    prefixProb A.stringProb x = A.pathProb x :=
+  hA.isProper.prefixProb_eq_pathProb x
 
 /-- On an everywhere-proper PDFA, the stopping probability at `mtr x` equals `P(x) / P(x Σ*)`
 whenever `P(x Σ*) > 0`. -/
 theorem PDFA.IsEverywhereProper.stopProb_eq_div_prefixProb {Q α : Type*} [Fintype α]
     {A : PDFA Q α} (hA : A.IsEverywhereProper) {x : List α}
     (hx : 0 < prefixProb A.stringProb x) :
-    A.stopProb (A.mtr A.start x) = A.stringProb x / prefixProb A.stringProb x := by
-  rw [hA.prefixProb_eq_pathProb x] at hx ⊢
-  rw [A.stringProb_eq_pathProb_mul_stopProb x, mul_div_cancel_left₀ _ hx.ne']
+    A.stopProb (A.mtr A.start x) = A.stringProb x / prefixProb A.stringProb x :=
+  hA.isProper.stopProb_eq_div_prefixProb hx
 
 /-- On an everywhere-proper PDFA, the transition probability `π(mtr x, a)` equals
 `P(x a Σ*) / P(x Σ*)` whenever `P(x Σ*) > 0`. -/
@@ -639,10 +744,8 @@ theorem PDFA.IsEverywhereProper.transProb_eq_div_prefixProb {Q α : Type*} [Fint
     {A : PDFA Q α} (hA : A.IsEverywhereProper) {x : List α}
     (hx : 0 < prefixProb A.stringProb x) (a : α) :
     A.transProb (A.mtr A.start x) a =
-      prefixProb A.stringProb (x ++ [a]) / prefixProb A.stringProb x := by
-  rw [hA.prefixProb_eq_pathProb x] at hx
-  rw [hA.prefixProb_eq_pathProb (x ++ [a]), hA.prefixProb_eq_pathProb x]
-  rw [A.pathProb_append_singleton x a, mul_div_cancel_left₀ _ hx.ne']
+      prefixProb A.stringProb (x ++ [a]) / prefixProb A.stringProb x :=
+  hA.isProper.transProb_eq_div_prefixProb hx a
 
 /-- Finite sums of a nonnegative summable function over any exhausting sequence of `Finset`s
 converge to its `tsum`. -/
@@ -694,13 +797,11 @@ def mtr (M : PartialDA Q α) : Q → List α → Option Q
   | q, a :: x => (M.tr q a).bind (fun q' ↦ M.mtr q' x)
 
 @[simp]
-theorem mtr_nil (M : PartialDA Q α) (q : Q) : M.mtr q [] = some q := by
-  rfl
+theorem mtr_nil (M : PartialDA Q α) (q : Q) : M.mtr q [] = some q := by rfl
 
 @[simp]
 theorem mtr_cons (M : PartialDA Q α) (q : Q) (a : α) (x : List α) :
-    M.mtr q (a :: x) = (M.tr q a).bind (fun q' ↦ M.mtr q' x) := by
-  rfl
+    M.mtr q (a :: x) = (M.tr q a).bind (fun q' ↦ M.mtr q' x) := by rfl
 
 theorem mtr_singleton (M : PartialDA Q α) (q : Q) (a : α) :
     M.mtr q [a] = M.tr q a := by
@@ -721,9 +822,11 @@ theorem mtr_append (M : PartialDA Q α) (q : Q) (x y : List α) :
 def eval (M : PartialDA Q α) (x : List α) : Option Q :=
   M.mtr M.start x
 
+theorem eval_eq_mtr (M : PartialDA Q α) (x : List α) :
+    M.eval x = M.mtr M.start x := by rfl
+
 @[simp]
-theorem eval_nil (M : PartialDA Q α) : M.eval [] = some M.start := by
-  rfl
+theorem eval_nil (M : PartialDA Q α) : M.eval [] = some M.start := by rfl
 
 theorem eval_append (M : PartialDA Q α) (x y : List α) :
     M.eval (x ++ y) = (M.eval x).bind (fun q' ↦ M.mtr q' y) :=
@@ -733,14 +836,24 @@ theorem eval_append (M : PartialDA Q α) (x y : List α) :
 def ReachableFrom (M : PartialDA Q α) (q q' : Q) : Prop :=
   ∃ x : List α, M.mtr q x = some q'
 
+theorem reachableFrom_iff (M : PartialDA Q α) (q q' : Q) :
+    M.ReachableFrom q q' ↔ ∃ x : List α, M.mtr q x = some q' := by rfl
+
 /-- `x` is a shortest string reaching `q'` from `q` (`X_{τ(q)}` in `main.tex:84`). -/
 def IsShortestString (M : PartialDA Q α) (q q' : Q) (x : List α) : Prop :=
   M.mtr q x = some q' ∧ ∀ x' : List α, M.mtr q x' = some q' → x.length ≤ x'.length
+
+theorem isShortestString_iff (M : PartialDA Q α) (q q' : Q) (x : List α) :
+    M.IsShortestString q q' x ↔
+      M.mtr q x = some q' ∧ ∀ x' : List α, M.mtr q x' = some q' → x.length ≤ x'.length := by rfl
 
 /-- A partial deterministic automaton is an observation tree iff every state `q` has a unique
 access string `x_q^A` with `τ(q₀, x_q^A) = q` (`main.tex:84`). -/
 def IsObservationTree (M : PartialDA Q α) : Prop :=
   ∀ q : Q, ∃! x : List α, M.eval x = some q
+
+theorem isObservationTree_iff (M : PartialDA Q α) :
+    M.IsObservationTree ↔ ∀ q : Q, ∃! x : List α, M.eval x = some q := by rfl
 
 /-- The unique access string `x_q^A` of state `q` in an observation tree (`main.tex:84`). -/
 noncomputable def IsObservationTree.accessString {M : PartialDA Q α}
@@ -816,6 +929,9 @@ noncomputable def toPartialDA (T : PrefixTree α) : PartialDA {x // x ∈ T.node
     classical
     exact if h : q.1 ++ [a] ∈ T.nodes then some ⟨q.1 ++ [a], h⟩ else none
 
+theorem toPartialDA_start (T : PrefixTree α) :
+    T.toPartialDA.start = ⟨[], T.nil_mem⟩ := by rfl
+
 theorem toPartialDA_mtr (T : PrefixTree α) (q : {x // x ∈ T.nodes}) (y : List α) :
     T.toPartialDA.mtr q y =
       by classical exact if h : q.1 ++ y ∈ T.nodes then some ⟨q.1 ++ y, h⟩ else none := by
@@ -888,13 +1004,20 @@ def extendFringeWith [Fintype α] [DecidableEq α] (T : PrefixTree α) (F : Fins
       subst hxq
       exact Or.inl (hF hq)
 
+theorem mem_extendFringeWith_iff [Fintype α] [DecidableEq α] (T : PrefixTree α)
+    (F : Finset (List α)) (hF : F ⊆ T.nodes) (y : List α) :
+    y ∈ (T.extendFringeWith F hF).nodes ↔ y ∈ T.nodes ∨ ∃ q ∈ F, ∃ a : α, q ++ [a] = y := by
+  change y ∈ T.nodes ∪ F.biUnion (fun q ↦ Finset.univ.image fun a : α ↦ q ++ [a]) ↔ _
+  simp
+
 /-- Extending the entire current tree by one symbol (`ExtendFringe` on all leaves/nodes). -/
 def extendFringe [Fintype α] [DecidableEq α] (T : PrefixTree α) : PrefixTree α :=
   T.extendFringeWith T.nodes Subset.rfl
 
 theorem mem_extendFringe_iff [Fintype α] [DecidableEq α] (T : PrefixTree α) (y : List α) :
     y ∈ T.extendFringe.nodes ↔ y ∈ T.nodes ∨ ∃ q ∈ T.nodes, ∃ a : α, q ++ [a] = y := by
-  simp [extendFringe, extendFringeWith]
+  change y ∈ (T.extendFringeWith T.nodes Subset.rfl).nodes ↔ _
+  simp [extendFringeWith]
 
 /-- The full observation tree of depth `d`, containing all strings of length `≤ d`. -/
 def fullTree [Fintype α] [DecidableEq α] : ℕ → PrefixTree α
@@ -971,9 +1094,14 @@ def addPath [DecidableEq α] (T : PrefixTree α) (x : List α) : PrefixTree α w
       rw [htake] at htake_eq
       exact List.append_inj_left' htake_eq rfl
 
+theorem mem_addPath_iff [DecidableEq α] (T : PrefixTree α) (x y : List α) :
+    y ∈ (T.addPath x).nodes ↔ y ∈ T.nodes ∨ ∃ k ≤ x.length, x.take k = y := by
+  change y ∈ T.nodes ∪ (Finset.range (x.length + 1)).image (fun k ↦ x.take k) ↔ _
+  simp
+
 theorem subset_addPath [DecidableEq α] (T : PrefixTree α) (x : List α) :
     T.nodes ⊆ (T.addPath x).nodes :=
-  Finset.subset_union_left
+  Finset.subset_union_left (s₁ := T.nodes)
 
 theorem mem_addPath_self [DecidableEq α] (T : PrefixTree α) (x : List α) :
     x ∈ (T.addPath x).nodes := by
@@ -984,6 +1112,10 @@ theorem mem_addPath_self [DecidableEq α] (T : PrefixTree α) (x : List α) :
 `x ∈ Σ*` eventually belongs to `T d`. -/
 def IsExhausting (T : ℕ → PrefixTree α) : Prop :=
   ∀ x : List α, ∀ᶠ d in atTop, x ∈ (T d).nodes
+
+theorem isExhausting_iff (T : ℕ → PrefixTree α) :
+    IsExhausting T ↔ ∀ x : List α, ∀ᶠ d in atTop, x ∈ (T d).nodes :=
+  Iff.rfl
 
 theorem IsExhausting.eventually_mem {T : ℕ → PrefixTree α} (hT : IsExhausting T) (x : List α) :
     ∀ᶠ d in atTop, x ∈ (T d).nodes :=

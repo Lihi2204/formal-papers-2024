@@ -1,5 +1,7 @@
 # A Correction of Pseudo Log-Likelihood Method (`arXiv:2403.18127v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of *A Correction of Pseudo Log-Likelihood Method* by Shi Feng, Nuoya Xiong, Zhijie Zhang, and Wei Chen (`arXiv:2403.18127v1`), exported via `Papers.arxiv_2403_18127`.
 
 ## Formalization Notes

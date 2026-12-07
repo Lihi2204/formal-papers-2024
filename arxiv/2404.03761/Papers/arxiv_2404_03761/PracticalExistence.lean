@@ -18,13 +18,13 @@ import Mathlib.MeasureTheory.Measure.Real
 /-!
 # Practical Existence Theory for Near-Optimal Deep Learning
 
-Formalizes Section 8 (Theorem `thm:main-res-dnn`, `\label{trainingprob1}`, `\label{main_err_bd}`),
+Formalizes Section 8 (Theorem 8.1, Eqs. (8.2), (8.3)),
 Section 9.4 (post-training pruning of handcrafted DNNs), and a joint non-vacuity witness on
 `EuclideanSpace ℝ (Fin 2)` for `arXiv:2404.03761v1`, building on `PracticalSchedule`.
 
 ## Main declarations
 
-* **Theorem `\label{thm:main-res-dnn}` (`near_optimal_learning_dnn`)**:
+* **Theorem 8.1 (`near_optimal_learning_dnn`)**:
   practical existence theorem for tanh DNNs achieving the near-optimal rate
   `(m / L(m, ε))^{1/2 - 1/p}` with probability at least `1 - ε`.
 * **Post-training pruned DNN generalization (Section 9.4,
@@ -39,14 +39,14 @@ Section 9.4 (post-training pruning of handcrafted DNNs), and a joint non-vacuity
 ## Source correspondence
 
 * `adcock-smooth-high-dim-arXiv.tex` (`arXiv:2404.03761v1`):
-  - Section 8.2–8.3 (`\label{thm:main-res-dnn}`, `\label{trainingprob1}`, `\label{main_err_bd}`):
+  - Section 8.2–8.3 (Theorem 8.1, Eqs. (8.2), (8.3)):
     `near_optimal_learning_dnn`.
   - Section 9.4 (Post-training pruning and sparsification):
     `pruned_handcrafted_dnn_generalization`.
 
 ## Formalization notes
 
-None in Section 8 or Section 9.4 beyond the sampling-matrix normalization typo (`\label{Ab-CS-def}`)
+None in Section 8 or Section 9.4 beyond the sampling-matrix normalization typo (Eq. (6.3))
 and `L_ε` necessity remark resolved upstream in `WeightedCS` and `WeightedCSCore`.
 -/
 
@@ -73,7 +73,7 @@ private lemma weightedSqrtLassoObj_eq {ι J V : Type*} [Fintype ι] [Fintype J]
     weightedSqrtLassoObj w lam A f z =
       lam * hilbertWeightedL1Norm w z + hilbertL2Norm (matActHilbert A z - f) := by rfl
 
-/-! ### 1. Theorem `thm:main-res-dnn` and Section 9.4 Pruned DNN Generalization -/
+/-! ### 1. Theorem 8.1 and Section 9.4 Pruned DNN Generalization -/
 
 section PracticalExistenceTheorems
 
@@ -823,7 +823,7 @@ private lemma near_optimal_learning_dnn_joint {p : ℝ} (hp0 : 0 < p) (hp1 : p <
         hnm Finset.Subset.rfl,
       hpruned_depth ZHat, hpruned_sm⟩
 
-/-- **Theorem `\label{thm:main-res-dnn}` (`near_optimal_learning_dnn`)**:
+/-- **Theorem 8.1 (`near_optimal_learning_dnn`)**:
 Practical existence theorem for `(b, 1)`-holomorphic Hilbert-valued functions: there exist
 universal constants `c₁, c₂, c₃ ≥ 1`, a constant `C(p, b) > 0` depending only on `p` and `b`,
 and a regularization schedule `lam(m, ε) > 0` depending only on `m` and `ε` such that for every
@@ -832,7 +832,7 @@ subspace `V_h` with basis `φ : Fin K → V_h`, there exist a nonempty class `�
 `ℝ^n → ℝ^K` (`width ≤ c₁ m^{3 + log₂ m}`, `depth ≤ c₂ log m`) and a nonnegative regularizer
 `J : ANN → ℝ` equivalent to the Frobenius norm of the trainable parameters such that for every
 `0 < p < 1`, `b ∈ ℓ^p_M(ℕ)` (`b ≥ 0`), and `f ∈ InHoloClass b`, with probability at least `1 - ε`,
-every `γ`-minimizer `ΦHat ∈ 𝒩` (`γ ≥ 0`) of `\label{trainingprob1}` satisfies
+every `γ`-minimizer `ΦHat ∈ 𝒩` (`γ ≥ 0`) of Eq. (8.2) satisfies
 `l2BochnerNorm (f - f_{ΦHat}) ≤ c₃ * ζ`. -/
 theorem near_optimal_learning_dnn.{u} :
     ∃ c₁ c₂ c₃ : ℝ, 1 ≤ c₁ ∧ 1 ≤ c₂ ∧ 1 ≤ c₃ ∧

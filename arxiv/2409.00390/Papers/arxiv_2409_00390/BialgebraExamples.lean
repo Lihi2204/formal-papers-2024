@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Elisabete Barreiro, Saïd Benayadi, Carla
    Rizzo, "Bialgebra theory for nearly associative algebras and LR-algebras: Equivalence,
-   characterization, and LR-Yang-Baxter equation", arXiv:2409.00390v1,
-   https://arxiv.org/abs/2409.00390v1, DOI: https://doi.org/10.1016/j.laa.2025.02.017. Original
+   characterization, and LR-Yang-Baxter equation", arXiv:2409.00390v2,
+   https://arxiv.org/abs/2409.00390v2, DOI: https://doi.org/10.1016/j.laa.2025.02.017. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import Mathlib.Algebra.Algebra.NonUnitalHom
 # Low-Dimensional Nearly Associative Bialgebra Examples (Section 6)
 
 Formalization of Examples 6.6 and 6.7 from E. Barreiro, S. Benayadi, and C. Rizzo
-(`arXiv:2409.00390v1`, `main.tex` lines `1579–1589`) under standard
+(`arXiv:2409.00390v2`, `main.tex` lines `1579–1589`) under standard
 Lean axioms.
 
 ## Main declarations

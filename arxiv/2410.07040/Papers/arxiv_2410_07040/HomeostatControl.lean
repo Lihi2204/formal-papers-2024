@@ -35,18 +35,18 @@ Formalization of Section 4 (lines 328–387) of Join, Delaleau, and Fliess,
    the homeostat form Eq. (10) $\frac{d^\nu}{dt^\nu} \Delta y = \mathfrak{F} +
    \mathfrak{a} \Delta u$ for $\nu \ge 1$ with $a_\nu \neq 0$, plus non-vanishing of the
    homeostat gain $\mathfrak{a} = b_0 / a_\nu$ from the minimum-phase property ($b_0 \neq 0$).
-3. **Case $\nu = 1$ with iP controller and algebraic estimator (Section 4.2, Eqs. 11–12)**:
+3. **Case $\nu = 1$ with iP controller and algebraic estimator (Section 4.2, Eq. 11)**:
    intelligent proportional controller `ipControl`, closed-loop error dynamics
    `ip_closed_loop_deriv`, exact exponential error decay `ip_exact_exponential_decay` when
    $\mathfrak{F}_{\mathrm{est}} = \mathfrak{F}$, and integral algebraic estimator `ipEstimator`
-   with exact midpoint/constant recovery (`ipEstimator_exact_of_affine_F`,
-   `ipEstimator_exact_of_const_F`) via integration by parts.
-4. **Case $\nu = 2$ with iPD controller and 5th-order algebraic estimator (Section 4.2, Eq. 13)**:
+   with time-varying gain $\alpha(t - \tau + \sigma)$ and exact midpoint/constant recovery
+   (`ipEstimator_exact_of_affine_F`, `ipEstimator_exact_of_const_F`) via integration by parts.
+4. **Case $\nu = 2$ with iPD controller and 5th-order algebraic estimator (Section 4.2, Eq. 12)**:
    intelligent proportional-derivative controller `ipdControl`, second-order closed-loop error
    dynamics `ipd_closed_loop_second_deriv`, critically damped decay `ipd_critically_damped_decay`,
-   and 5th-order integral algebraic estimator `ipdEstimator` with exact recovery
-   (`ipdEstimator_exact_of_affine_F`, `ipdEstimator_exact_of_const_F`) via repeated integration by
-   parts.
+   and 5th-order integral algebraic estimator `ipdEstimator` with time-varying gain
+   $\alpha(t - \tau + \sigma)$ and exact recovery (`ipdEstimator_exact_of_affine_F`,
+   `ipdEstimator_exact_of_const_F`) via repeated integration by parts.
 
 ## Main declarations
 
@@ -71,13 +71,13 @@ Compiled `Conf_0.tex`, Section 4 (lines 328–387):
   `variational_smul_X_pow`, `evalDiffOp_X_pow`, `variational_iteratedDeriv_sub`
 - Eq. (9) and Eq. (10): `homeostatGain`, `homeostatResidual`,
   `homeostat_reduction_iff`, `homeostatGain_ne_zero_of_isMinimumPhasePoly`
-- Eq. (11) and Eq. (12): `ipControl`, `ip_closed_loop_deriv`,
+- Eq. (11) and line 360: `ipControl`, `ip_closed_loop_deriv`,
   `ip_exact_exponential_decay`, `ipEstimator`, `ipEstimator_exact_of_affine_F`
-- Eq. (13) and line 376: `ipdControl`, `ipd_closed_loop_second_deriv`,
+- Eq. (12) and line 376: `ipdControl`, `ipd_closed_loop_second_deriv`,
   `ipd_critically_damped_decay`, `ipdEstimator`, `ipdEstimator_exact_of_affine_F`
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2410_07040
 
@@ -170,7 +170,7 @@ noncomputable def homeostatGain (a b : ℕ → ℝ) (ν : ℕ) : ℝ :=
   b 0 / a ν
 
 lemma homeostatGain_def (a b : ℕ → ℝ) (ν : ℕ) :
-    homeostatGain a b ν = b 0 / a ν :=
+    homeostatGain a b ν = b 0 / a ν := by
   rfl
 
 /-- Section 4.1, Eq. (10): Residual dynamics and disturbance term
@@ -187,7 +187,7 @@ lemma homeostatResidual_def (d_a d_b : ℕ) (a b : ℕ → ℝ) (ν : ℕ) (dy d
     homeostatResidual d_a d_b a b ν dy du t =
       ((∑ β ∈ (Finset.range (d_b + 1)).erase 0, b β * iteratedDeriv β du t) -
           ∑ α ∈ (Finset.range (d_a + 1)).erase ν, a α * iteratedDeriv α dy t) /
-        a ν :=
+        a ν := by
   rfl
 
 /-- Section 4.1, Eqs. (9)–(10): When $a_\nu \neq 0$
@@ -265,8 +265,8 @@ theorem homeostat_deriv_reduction {d_a d_b ν : ℕ} {a b : ℕ → ℝ} {dy du 
 /-- Section 4.1 (line 339): When $a_\nu \neq 0$ and $b_0 \neq 0$, the homeostat gain
 $\mathfrak{a} = b_0 / a_\nu$ is nonzero. -/
 theorem homeostatGain_ne_zero {a b : ℕ → ℝ} {ν : ℕ} (haν : a ν ≠ 0) (hb0 : b 0 ≠ 0) :
-    homeostatGain a b ν ≠ 0 :=
-  div_ne_zero hb0 haν
+    homeostatGain a b ν ≠ 0 := by
+  exact div_ne_zero hb0 haν
 
 /-- Section 4.1 (line 339): If the numerator polynomial $b(s) \in \mathbb{R}[s]$ is minimum-phase
 (`IsMinimumPhasePoly b`), then $b_0 \neq 0$ (`coeff_zero_ne_zero_of_isMinimumPhasePoly`), so
@@ -278,7 +278,7 @@ theorem homeostatGain_ne_zero_of_isMinimumPhasePoly {a b : ℝ[X]} {ν : ℕ}
 
 end Homeostat
 
-/-! ### 3. Case $\nu = 1$: iP controller (Eq. 11) and algebraic estimator (Eq. 12) -/
+/-! ### 3. Case $\nu = 1$: iP controller (Eq. 11) and estimator (`Conf_0.tex`, line 360) -/
 
 section IPController
 
@@ -288,7 +288,7 @@ noncomputable def ipControl (α K_P F_est dy : ℝ) : ℝ :=
   -(F_est + K_P * dy) / α
 
 lemma ipControl_def (α K_P F_est dy : ℝ) :
-    ipControl α K_P F_est dy = -(F_est + K_P * dy) / α :=
+    ipControl α K_P F_est dy = -(F_est + K_P * dy) / α := by
   rfl
 
 /-- Section 4.2, Eq. (11): Substituting the iP control law into the first-order homeostat
@@ -341,38 +341,47 @@ theorem ip_exact_exponential_decay {K_P : ℝ} {e F F_est : ℝ → ℝ}
       rw [harg, Real.exp_zero, mul_one]
     _ = e t₀ * Real.exp (-K_P * (t - t₀)) := by rw [hconst]
 
-/-- Section 4.2, Eq. (12) (sign-corrected): First-order integral algebraic
-estimator over the sliding window $[t - \tau, t]$:
+/-- Section 4.2 (unnumbered estimator after Eq. 11, `Conf_0.tex`, line 360, sign-corrected):
+First-order integral algebraic estimator over the sliding window $[t - \tau, t]$ with
+time-varying gain $\alpha$:
 $\mathfrak{F}_{\mathrm{est}}(t) = -\frac{6}{\tau^3} \int_0^\tau \big((\tau - 2\sigma)
-\Delta y(t - \tau + \sigma) + \sigma(\tau - \sigma) \alpha \Delta u(t - \tau + \sigma)\big)
-\,d\sigma$. -/
-noncomputable def ipEstimator (τ α : ℝ) (dy du : ℝ → ℝ) (t : ℝ) : ℝ :=
+\Delta y(t - \tau + \sigma) + \sigma(\tau - \sigma) \alpha(t - \tau + \sigma)
+\Delta u(t - \tau + \sigma)\big)\,d\sigma$. -/
+noncomputable def ipEstimator (τ : ℝ) (α dy du : ℝ → ℝ) (t : ℝ) : ℝ :=
   -(6 / τ ^ 3) *
     ∫ σ in (0 : ℝ)..τ,
-      ((τ - 2 * σ) * dy (t - τ + σ) + σ * (τ - σ) * α * du (t - τ + σ))
+      ((τ - 2 * σ) * dy (t - τ + σ) + σ * (τ - σ) * α (t - τ + σ) * du (t - τ + σ))
 
-lemma ipEstimator_def (τ α : ℝ) (dy du : ℝ → ℝ) (t : ℝ) :
+lemma ipEstimator_def (τ : ℝ) (α dy du : ℝ → ℝ) (t : ℝ) :
     ipEstimator τ α dy du t =
       -(6 / τ ^ 3) *
         ∫ σ in (0 : ℝ)..τ,
-          ((τ - 2 * σ) * dy (t - τ + σ) + σ * (τ - σ) * α * du (t - τ + σ)) :=
+          ((τ - 2 * σ) * dy (t - τ + σ) + σ * (τ - σ) * α (t - τ + σ) * du (t - τ + σ)) := by
   rfl
 
-/-- Literal transcription of Eq. (12) (`Conf_0.tex`, line 360) with a minus sign before
-$\sigma(\tau-\sigma)\alpha\Delta u(t-\tau+\sigma)$. -/
-noncomputable def ipEstimatorPrinted (τ α : ℝ) (dy du : ℝ → ℝ) (t : ℝ) : ℝ :=
+/-- Literal transcription of the unnumbered iP estimator (`Conf_0.tex`, line 360) with a minus
+sign before $\sigma(\tau-\sigma)\alpha(t-\tau+\sigma)\Delta u(t-\tau+\sigma)$. -/
+noncomputable def ipEstimatorPrinted (τ : ℝ) (α dy du : ℝ → ℝ) (t : ℝ) : ℝ :=
   -(6 / τ ^ 3) *
     ∫ σ in (0 : ℝ)..τ,
-      ((τ - 2 * σ) * dy (t - τ + σ) - σ * (τ - σ) * α * du (t - τ + σ))
+      ((τ - 2 * σ) * dy (t - τ + σ) - σ * (τ - σ) * α (t - τ + σ) * du (t - τ + σ))
 
-/-- Exact difference between the printed Eq. (12) formula (`ipEstimatorPrinted`) and the
-cancellation-consistent estimator (`ipEstimator`) when the window integrands are integrable. -/
-theorem ipEstimatorPrinted_sub_ipEstimator (τ α : ℝ) (dy du : ℝ → ℝ) (t : ℝ)
+lemma ipEstimatorPrinted_def (τ : ℝ) (α dy du : ℝ → ℝ) (t : ℝ) :
+    ipEstimatorPrinted τ α dy du t =
+      -(6 / τ ^ 3) *
+        ∫ σ in (0 : ℝ)..τ,
+          ((τ - 2 * σ) * dy (t - τ + σ) - σ * (τ - σ) * α (t - τ + σ) * du (t - τ + σ)) := by
+  rfl
+
+/-- Exact difference between the printed Section 4.2 iP estimator (`ipEstimatorPrinted`) and
+the cancellation-consistent estimator (`ipEstimator`) when the window integrands are integrable. -/
+theorem ipEstimatorPrinted_sub_ipEstimator (τ : ℝ) (α dy du : ℝ → ℝ) (t : ℝ)
     (hy : IntervalIntegrable (fun σ ↦ (τ - 2 * σ) * dy (t - τ + σ)) MeasureTheory.volume 0 τ)
-    (hu : IntervalIntegrable (fun σ ↦ σ * (τ - σ) * α * du (t - τ + σ))
+    (hu : IntervalIntegrable (fun σ ↦ σ * (τ - σ) * α (t - τ + σ) * du (t - τ + σ))
       MeasureTheory.volume 0 τ) :
     ipEstimatorPrinted τ α dy du t - ipEstimator τ α dy du t =
-      (12 / τ ^ 3) * ∫ σ in (0 : ℝ)..τ, σ * (τ - σ) * α * du (t - τ + σ) := by
+      (12 / τ ^ 3) *
+        ∫ σ in (0 : ℝ)..τ, σ * (τ - σ) * α (t - τ + σ) * du (t - τ + σ) := by
   unfold ipEstimatorPrinted ipEstimator
   rw [intervalIntegral.integral_sub hy hu, intervalIntegral.integral_add hy hu]
   ring
@@ -397,16 +406,17 @@ private lemma hasDerivAt_ipMomentAntideriv (τ F₀ F₁ σ : ℝ) :
   convert (h2.add h3).sub h4 using 1
   ring
 
-/-- Section 4.2, Eq. (12): By integration by parts on $[0, \tau]$ ($\tau > 0$), when
-$\frac{d}{d\sigma}\Delta y(t - \tau + \sigma) = F_0 + F_1 \sigma + \alpha
+/-- Section 4.2 (`Conf_0.tex`, line 360): By integration by parts on $[0, \tau]$ ($\tau > 0$),
+when $\frac{d}{d\sigma}\Delta y(t - \tau + \sigma) = F_0 + F_1 \sigma + \alpha(t - \tau + \sigma)
 \Delta u(t - \tau + \sigma)$ on $[0, \tau]$, the first-order algebraic estimator `ipEstimator`
 cancels the control input and recovers the midpoint disturbance value
 $F_0 + \frac{1}{2} F_1 \tau$. -/
-theorem ipEstimator_exact_of_affine_F {τ α F₀ F₁ : ℝ} (hτ : 0 < τ) {dy du : ℝ → ℝ} {t : ℝ}
+theorem ipEstimator_exact_of_affine_F {τ F₀ F₁ : ℝ} (hτ : 0 < τ) {α dy du : ℝ → ℝ} {t : ℝ}
     (hz : ∀ σ ∈ Set.Icc (0 : ℝ) τ, DifferentiableAt ℝ (fun s ↦ dy (t - τ + s)) σ)
+    (hα : ContinuousOn (fun σ ↦ α (t - τ + σ)) (Set.Icc 0 τ))
     (hdu : ContinuousOn (fun σ ↦ du (t - τ + σ)) (Set.Icc 0 τ))
     (hhomeo : ∀ σ ∈ Set.Icc (0 : ℝ) τ,
-      deriv (fun s ↦ dy (t - τ + s)) σ = F₀ + F₁ * σ + α * du (t - τ + σ)) :
+      deriv (fun s ↦ dy (t - τ + s)) σ = F₀ + F₁ * σ + α (t - τ + σ) * du (t - τ + σ)) :
     ipEstimator τ α dy du t = F₀ + F₁ * τ / 2 := by
   let z : ℝ → ℝ := fun s ↦ dy (t - τ + s)
   let p : ℝ → ℝ := fun s ↦ s * (τ - s)
@@ -420,7 +430,7 @@ theorem ipEstimator_exact_of_affine_F {τ α F₀ F₁ : ℝ} (hτ : 0 < τ) {dy
     (continuous_const.sub (continuous_const.mul continuous_id)).intervalIntegrable 0 τ
   have hz'_cont : ContinuousOn (deriv z) (Set.Icc 0 τ) :=
     (((continuous_const.add (continuous_const.mul continuous_id)).continuousOn).add
-      (continuousOn_const.mul hdu)).congr fun σ hσ ↦ hhomeo σ hσ
+      (hα.mul hdu)).congr fun σ hσ ↦ hhomeo σ hσ
   have hibp := intervalIntegral.integral_mul_deriv_eq_deriv_mul
     hp_deriv hz_deriv hp'_int (huIcc ▸ hz'_cont).intervalIntegrable
   have hz_cont : ContinuousOn z (Set.Icc 0 τ) :=
@@ -428,9 +438,10 @@ theorem ipEstimator_exact_of_affine_F {τ α F₀ F₁ : ℝ} (hτ : 0 < τ) {dy
   have hint1 : IntervalIntegrable (fun σ ↦ p' σ * z σ) MeasureTheory.volume 0 τ :=
     (huIcc ▸ ((continuous_const.sub (continuous_const.mul continuous_id)).continuousOn.mul
       hz_cont)).intervalIntegrable
-  have hint2 : IntervalIntegrable (fun σ ↦ p σ * α * du (t - τ + σ)) MeasureTheory.volume 0 τ :=
-    (huIcc ▸ ((((continuous_id.mul (continuous_const.sub continuous_id)).mul
-      continuous_const).continuousOn).mul hdu)).intervalIntegrable
+  have hint2 : IntervalIntegrable (fun σ ↦ p σ * α (t - τ + σ) * du (t - τ + σ))
+      MeasureTheory.volume 0 τ :=
+    (huIcc ▸ (((continuous_id.mul (continuous_const.sub continuous_id)).continuousOn.mul
+      hα).mul hdu)).intervalIntegrable
   have h_eq1 : ∫ σ in (0 : ℝ)..τ, p' σ * z σ = -∫ σ in (0 : ℝ)..τ, p σ * deriv z σ := by
     have hbdry : p τ * z τ - p 0 * z 0 = 0 := by simp [p]
     linarith
@@ -440,10 +451,11 @@ theorem ipEstimator_exact_of_affine_F {τ α F₀ F₁ : ℝ} (hτ : 0 < τ) {dy
   have h_eq2 :
       ∫ σ in (0 : ℝ)..τ, p σ * deriv z σ =
         (∫ σ in (0 : ℝ)..τ, p σ * (F₀ + F₁ * σ)) +
-          ∫ σ in (0 : ℝ)..τ, p σ * α * du (t - τ + σ) := by
+          ∫ σ in (0 : ℝ)..τ, p σ * α (t - τ + σ) * du (t - τ + σ) := by
     have hcongr :
         ∫ σ in (0 : ℝ)..τ, p σ * deriv z σ =
-          ∫ σ in (0 : ℝ)..τ, (p σ * (F₀ + F₁ * σ) + p σ * α * du (t - τ + σ)) :=
+          ∫ σ in (0 : ℝ)..τ,
+            (p σ * (F₀ + F₁ * σ) + p σ * α (t - τ + σ) * du (t - τ + σ)) :=
       intervalIntegral.integral_congr fun σ hσ ↦ by rw [hhomeo σ (huIcc ▸ hσ)]; ring
     rw [hcongr, intervalIntegral.integral_add hpoly_int hint2]
   have hmoment : ∫ σ in (0 : ℝ)..τ, p σ * (F₀ + F₁ * σ) = (τ ^ 3 / 6) * (F₀ + F₁ * τ / 2) := by
@@ -455,8 +467,8 @@ theorem ipEstimator_exact_of_affine_F {τ α F₀ F₁ : ℝ} (hτ : 0 < τ) {dy
   have hcancel :
       -(6 / τ ^ 3) *
           (-((τ ^ 3 / 6) * (F₀ + F₁ * τ / 2) +
-              ∫ σ in (0 : ℝ)..τ, p σ * α * du (t - τ + σ)) +
-            ∫ σ in (0 : ℝ)..τ, p σ * α * du (t - τ + σ)) =
+              ∫ σ in (0 : ℝ)..τ, p σ * α (t - τ + σ) * du (t - τ + σ)) +
+            ∫ σ in (0 : ℝ)..τ, p σ * α (t - τ + σ) * du (t - τ + σ)) =
         (6 / τ ^ 3) * ((τ ^ 3 / 6) * (F₀ + F₁ * τ / 2)) := by
     ring
   rw [hcancel]
@@ -464,31 +476,33 @@ theorem ipEstimator_exact_of_affine_F {τ α F₀ F₁ : ℝ} (hτ : 0 < τ) {dy
   field_simp [hτ_ne]
 
 /-- Exact recovery of a constant disturbance $F_0$ by `ipEstimator` when $F_1 = 0$. -/
-theorem ipEstimator_exact_of_const_F {τ α F₀ : ℝ} (hτ : 0 < τ) {dy du : ℝ → ℝ} {t : ℝ}
+theorem ipEstimator_exact_of_const_F {τ F₀ : ℝ} (hτ : 0 < τ) {α dy du : ℝ → ℝ} {t : ℝ}
     (hz : ∀ σ ∈ Set.Icc (0 : ℝ) τ, DifferentiableAt ℝ (fun s ↦ dy (t - τ + s)) σ)
+    (hα : ContinuousOn (fun σ ↦ α (t - τ + σ)) (Set.Icc 0 τ))
     (hdu : ContinuousOn (fun σ ↦ du (t - τ + σ)) (Set.Icc 0 τ))
     (hhomeo : ∀ σ ∈ Set.Icc (0 : ℝ) τ,
-      deriv (fun s ↦ dy (t - τ + s)) σ = F₀ + α * du (t - τ + σ)) :
+      deriv (fun s ↦ dy (t - τ + s)) σ = F₀ + α (t - τ + σ) * du (t - τ + σ)) :
     ipEstimator τ α dy du t = F₀ := by
-  have h := ipEstimator_exact_of_affine_F (F₀ := F₀) (F₁ := 0) hτ hz hdu (by simpa using hhomeo)
+  have h := ipEstimator_exact_of_affine_F (F₀ := F₀) (F₁ := 0) hτ hz hα hdu
+    (by simpa using hhomeo)
   simpa using h
 
 end IPController
 
-/-! ### 4. Case $\nu = 2$: iPD controller (Eq. 13) and 5th-order algebraic estimator -/
+/-! ### 4. Case $\nu = 2$: iPD controller (Eq. 12) and 5th-order algebraic estimator -/
 
 section IPDController
 
-/-- Section 4.2, Eq. (13): Intelligent proportional-derivative (iPD) control law
+/-- Section 4.2, Eq. (12): Intelligent proportional-derivative (iPD) control law
 $\Delta u = -\frac{\mathfrak{F}_{\mathrm{est}} + K_P \Delta y + K_D \dot{\Delta y}}{\alpha}$. -/
 noncomputable def ipdControl (α K_P K_D F_est dy ddy : ℝ) : ℝ :=
   -(F_est + K_P * dy + K_D * ddy) / α
 
 lemma ipdControl_def (α K_P K_D F_est dy ddy : ℝ) :
-    ipdControl α K_P K_D F_est dy ddy = -(F_est + K_P * dy + K_D * ddy) / α :=
+    ipdControl α K_P K_D F_est dy ddy = -(F_est + K_P * dy + K_D * ddy) / α := by
   rfl
 
-/-- Section 4.2, Eq. (13): Substituting the iPD control law into the second-order homeostat
+/-- Section 4.2, Eq. (12): Substituting the iPD control law into the second-order homeostat
 $\ddot{e}(t) = \mathfrak{F}(t) + \alpha \Delta u(t)$ ($\alpha \neq 0$) yields the closed-loop
 error equation $\ddot{e}(t) + K_D \dot{e}(t) + K_P e(t) = \mathfrak{F}(t) -
 \mathfrak{F}_{\mathrm{est}}(t)$. -/
@@ -561,28 +575,29 @@ theorem ipd_critically_damped_decay {ω₀ : ℝ} {e F F_est : ℝ → ℝ}
     _ = (e t₀ + (deriv e t₀ + ω₀ * e t₀) * (t - t₀)) * Real.exp (-ω₀ * (t - t₀)) := by
       rw [hgt]
 
-/-- Section 4.2 (line 376): Second-order integral algebraic estimator over $[t - \tau, t]$:
+/-- Section 4.2 (`Conf_0.tex`, lines 376–381): Second-order integral algebraic estimator over
+$[t - \tau, t]$ with time-varying gain $\alpha$:
 $\mathfrak{F}_{\mathrm{est}}(t) = \frac{60}{\tau^5} \left[
 \int_0^\tau \big((\tau-\sigma)^2 - 4(\tau-\sigma)\sigma + \sigma^2\big)
 \Delta y(t-\tau+\sigma)\,d\sigma
-- \frac{1}{2} \int_0^\tau (\tau-\sigma)^2 \sigma^2 \alpha \Delta u(t-\tau+\sigma)\,d\sigma \right]$.
--/
-noncomputable def ipdEstimator (τ α : ℝ) (dy du : ℝ → ℝ) (t : ℝ) : ℝ :=
+- \frac{1}{2} \int_0^\tau (\tau-\sigma)^2 \sigma^2 \alpha(t-\tau+\sigma)
+\Delta u(t-\tau+\sigma)\,d\sigma \right]$. -/
+noncomputable def ipdEstimator (τ : ℝ) (α dy du : ℝ → ℝ) (t : ℝ) : ℝ :=
   (60 / τ ^ 5) *
     ((∫ σ in (0 : ℝ)..τ,
         ((τ - σ) ^ 2 - 4 * (τ - σ) * σ + σ ^ 2) * dy (t - τ + σ)) -
       (1 / 2) *
         ∫ σ in (0 : ℝ)..τ,
-          (τ - σ) ^ 2 * σ ^ 2 * α * du (t - τ + σ))
+          (τ - σ) ^ 2 * σ ^ 2 * α (t - τ + σ) * du (t - τ + σ))
 
-lemma ipdEstimator_def (τ α : ℝ) (dy du : ℝ → ℝ) (t : ℝ) :
+lemma ipdEstimator_def (τ : ℝ) (α dy du : ℝ → ℝ) (t : ℝ) :
     ipdEstimator τ α dy du t =
       (60 / τ ^ 5) *
         ((∫ σ in (0 : ℝ)..τ,
             ((τ - σ) ^ 2 - 4 * (τ - σ) * σ + σ ^ 2) * dy (t - τ + σ)) -
           (1 / 2) *
             ∫ σ in (0 : ℝ)..τ,
-              (τ - σ) ^ 2 * σ ^ 2 * α * du (t - τ + σ)) :=
+              (τ - σ) ^ 2 * σ ^ 2 * α (t - τ + σ) * du (t - τ + σ)) := by
   rfl
 
 private lemma hasDerivAt_ipdKernel (τ σ : ℝ) :
@@ -623,18 +638,20 @@ private lemma hasDerivAt_ipdMomentAntideriv (τ F₀ F₁ σ : ℝ) :
   convert (((h3.add h4).add h5).add h6).const_mul (1 / 2 : ℝ) using 1
   ring
 
-/-- Section 4.2 (line 376): By two integrations by parts on $[0, \tau]$ ($\tau > 0$), when
-$\frac{d^2}{d\sigma^2}\Delta y(t - \tau + \sigma) = F_0 + F_1 \sigma + \alpha
-\Delta u(t - \tau + \sigma)$ on $[0, \tau]$, the 5th-order algebraic estimator `ipdEstimator`
-cancels the control input and recovers the midpoint disturbance value
+/-- Section 4.2 (`Conf_0.tex`, lines 376–381): By two integrations by parts on $[0, \tau]$
+($\tau > 0$), when $\frac{d^2}{d\sigma^2}\Delta y(t - \tau + \sigma) = F_0 + F_1 \sigma +
+\alpha(t - \tau + \sigma) \Delta u(t - \tau + \sigma)$ on $[0, \tau]$, the 5th-order algebraic
+estimator `ipdEstimator` cancels the control input and recovers the midpoint disturbance value
 $F_0 + \frac{1}{2} F_1 \tau$. -/
-theorem ipdEstimator_exact_of_affine_F {τ α F₀ F₁ : ℝ} (hτ : 0 < τ) {dy du : ℝ → ℝ} {t : ℝ}
+theorem ipdEstimator_exact_of_affine_F {τ F₀ F₁ : ℝ} (hτ : 0 < τ) {α dy du : ℝ → ℝ} {t : ℝ}
     (hz : ∀ σ ∈ Set.Icc (0 : ℝ) τ, DifferentiableAt ℝ (fun s ↦ dy (t - τ + s)) σ)
     (hz' : ∀ σ ∈ Set.Icc (0 : ℝ) τ,
       DifferentiableAt ℝ (deriv (fun s ↦ dy (t - τ + s))) σ)
+    (hα : ContinuousOn (fun σ ↦ α (t - τ + σ)) (Set.Icc 0 τ))
     (hdu : ContinuousOn (fun σ ↦ du (t - τ + σ)) (Set.Icc 0 τ))
     (hhomeo : ∀ σ ∈ Set.Icc (0 : ℝ) τ,
-      iteratedDeriv 2 (fun s ↦ dy (t - τ + s)) σ = F₀ + F₁ * σ + α * du (t - τ + σ)) :
+      iteratedDeriv 2 (fun s ↦ dy (t - τ + s)) σ =
+        F₀ + F₁ * σ + α (t - τ + σ) * du (t - τ + σ)) :
     ipdEstimator τ α dy du t = F₀ + F₁ * τ / 2 := by
   let z : ℝ → ℝ := fun s ↦ dy (t - τ + s)
   let p : ℝ → ℝ := fun s ↦ (1 / 2) * s ^ 2 * (τ - s) ^ 2
@@ -658,7 +675,7 @@ theorem ipdEstimator_exact_of_affine_F {τ α F₀ F₁ : ℝ} (hτ : 0 < τ) {d
     fun σ hσ ↦ (hz' σ hσ).continuousAt.continuousWithinAt
   have hz''_cont : ContinuousOn (iteratedDeriv 2 z) (Set.Icc 0 τ) :=
     (((continuous_const.add (continuous_const.mul continuous_id)).continuousOn).add
-      (continuousOn_const.mul hdu)).congr fun σ hσ ↦ hhomeo σ hσ
+      (hα.mul hdu)).congr fun σ hσ ↦ hhomeo σ hσ
   have hibp1 := intervalIntegral.integral_mul_deriv_eq_deriv_mul
     hp'_deriv hz_deriv (hp''_cont.intervalIntegrable 0 τ) (huIcc ▸ hz'_cont).intervalIntegrable
   have hibp2 := intervalIntegral.integral_mul_deriv_eq_deriv_mul
@@ -671,18 +688,24 @@ theorem ipdEstimator_exact_of_affine_F {τ α F₀ F₁ : ℝ} (hτ : 0 < τ) {d
   have hpoly_cont : Continuous (fun σ ↦ p σ * (F₀ + F₁ * σ)) :=
     hp_cont.mul (continuous_const.add (continuous_const.mul continuous_id))
   have hctrl_int :
-      IntervalIntegrable (fun σ ↦ (τ - σ) ^ 2 * σ ^ 2 * α * du (t - τ + σ))
+      IntervalIntegrable (fun σ ↦ (τ - σ) ^ 2 * σ ^ 2 * α (t - τ + σ) * du (t - τ + σ))
         MeasureTheory.volume 0 τ := by
-    have hpoly : Continuous (fun σ : ℝ ↦ (τ - σ) ^ 2 * σ ^ 2 * α) := by fun_prop
-    exact (huIcc ▸ hpoly.continuousOn.mul hdu).intervalIntegrable
+    have hpoly : Continuous (fun σ : ℝ ↦ (τ - σ) ^ 2 * σ ^ 2) := by fun_prop
+    have hcont : ContinuousOn
+        (fun σ ↦ (τ - σ) ^ 2 * σ ^ 2 * α (t - τ + σ) * du (t - τ + σ)) (Set.Icc 0 τ) :=
+      (hpoly.continuousOn.mul hα).mul hdu
+    exact (huIcc ▸ hcont).intervalIntegrable
   have h_split :
       ∫ σ in (0 : ℝ)..τ, p σ * iteratedDeriv 2 z σ =
         (∫ σ in (0 : ℝ)..τ, p σ * (F₀ + F₁ * σ)) +
-          (1 / 2) * ∫ σ in (0 : ℝ)..τ, (τ - σ) ^ 2 * σ ^ 2 * α * du (t - τ + σ) := by
+          (1 / 2) *
+            ∫ σ in (0 : ℝ)..τ,
+              (τ - σ) ^ 2 * σ ^ 2 * α (t - τ + σ) * du (t - τ + σ) := by
     have hcongr :
         ∫ σ in (0 : ℝ)..τ, p σ * iteratedDeriv 2 z σ =
           ∫ σ in (0 : ℝ)..τ,
-            (p σ * (F₀ + F₁ * σ) + (1 / 2) * ((τ - σ) ^ 2 * σ ^ 2 * α * du (t - τ + σ))) :=
+            (p σ * (F₀ + F₁ * σ) +
+              (1 / 2) * ((τ - σ) ^ 2 * σ ^ 2 * α (t - τ + σ) * du (t - τ + σ))) :=
       intervalIntegral.integral_congr fun σ hσ ↦ by
         rw [hhomeo σ (huIcc ▸ hσ)]; dsimp [p]; ring
     rw [hcongr, intervalIntegral.integral_add (hpoly_cont.intervalIntegrable 0 τ)
@@ -694,13 +717,16 @@ theorem ipdEstimator_exact_of_affine_F {τ α F₀ F₁ : ℝ} (hτ : 0 < τ) {d
   unfold ipdEstimator
   change (60 / τ ^ 5) *
     ((∫ σ in (0 : ℝ)..τ, p'' σ * z σ) -
-      (1 / 2) * ∫ σ in (0 : ℝ)..τ, (τ - σ) ^ 2 * σ ^ 2 * α * du (t - τ + σ)) = _
+      (1 / 2) *
+        ∫ σ in (0 : ℝ)..τ, (τ - σ) ^ 2 * σ ^ 2 * α (t - τ + σ) * du (t - τ + σ)) = _
   rw [h_ibp_comb, h_split, hmoment]
   have hcancel :
       (60 / τ ^ 5) *
           (((τ ^ 5 / 60) * (F₀ + F₁ * τ / 2) +
-              (1 / 2) * ∫ σ in (0 : ℝ)..τ, (τ - σ) ^ 2 * σ ^ 2 * α * du (t - τ + σ)) -
-            (1 / 2) * ∫ σ in (0 : ℝ)..τ, (τ - σ) ^ 2 * σ ^ 2 * α * du (t - τ + σ)) =
+              (1 / 2) *
+                ∫ σ in (0 : ℝ)..τ, (τ - σ) ^ 2 * σ ^ 2 * α (t - τ + σ) * du (t - τ + σ)) -
+            (1 / 2) *
+              ∫ σ in (0 : ℝ)..τ, (τ - σ) ^ 2 * σ ^ 2 * α (t - τ + σ) * du (t - τ + σ)) =
         (60 / τ ^ 5) * ((τ ^ 5 / 60) * (F₀ + F₁ * τ / 2)) := by
     ring
   rw [hcancel]
@@ -708,15 +734,16 @@ theorem ipdEstimator_exact_of_affine_F {τ α F₀ F₁ : ℝ} (hτ : 0 < τ) {d
   field_simp [hτ_ne]
 
 /-- Exact recovery of a constant disturbance $F_0$ by `ipdEstimator` when $F_1 = 0$. -/
-theorem ipdEstimator_exact_of_const_F {τ α F₀ : ℝ} (hτ : 0 < τ) {dy du : ℝ → ℝ} {t : ℝ}
+theorem ipdEstimator_exact_of_const_F {τ F₀ : ℝ} (hτ : 0 < τ) {α dy du : ℝ → ℝ} {t : ℝ}
     (hz : ∀ σ ∈ Set.Icc (0 : ℝ) τ, DifferentiableAt ℝ (fun s ↦ dy (t - τ + s)) σ)
     (hz' : ∀ σ ∈ Set.Icc (0 : ℝ) τ,
       DifferentiableAt ℝ (deriv (fun s ↦ dy (t - τ + s))) σ)
+    (hα : ContinuousOn (fun σ ↦ α (t - τ + σ)) (Set.Icc 0 τ))
     (hdu : ContinuousOn (fun σ ↦ du (t - τ + σ)) (Set.Icc 0 τ))
     (hhomeo : ∀ σ ∈ Set.Icc (0 : ℝ) τ,
-      iteratedDeriv 2 (fun s ↦ dy (t - τ + s)) σ = F₀ + α * du (t - τ + σ)) :
+      iteratedDeriv 2 (fun s ↦ dy (t - τ + s)) σ = F₀ + α (t - τ + σ) * du (t - τ + σ)) :
     ipdEstimator τ α dy du t = F₀ := by
-  have h := ipdEstimator_exact_of_affine_F (F₀ := F₀) (F₁ := 0) hτ hz hz' hdu
+  have h := ipdEstimator_exact_of_affine_F (F₀ := F₀) (F₁ := 0) hτ hz hz' hα hdu
     (by simpa using hhomeo)
   simpa using h
 

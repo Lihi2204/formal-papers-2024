@@ -1,5 +1,7 @@
 # Tolerant Testing of Stabilizer States with a Polynomial Gap via a Generalized Uncertainty Relation (`arXiv:2410.21811`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 (`v4.36.0`) formalization of:
 
 > Zongbo Bao, Philippe van Dordrecht, Jonas Helsen,
@@ -13,7 +15,7 @@ Every definition, fact, proposition, lemma, corollary, and theorem in `main.tex`
 - **Title**: *Tolerant testing of stabilizer states with a polynomial gap via a generalized uncertainty relation*
 - **Author(s)**: Zongbo Bao, Philippe van Dordrecht, Jonas Helsen
 - **Copyright**: Copyright © 2024 Zongbo Bao, Philippe van Dordrecht, Jonas Helsen (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.21811 (`arXiv:2410.21811`)
+- **Source**: https://arxiv.org/abs/2410.21811 (`arXiv:2410.21811v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

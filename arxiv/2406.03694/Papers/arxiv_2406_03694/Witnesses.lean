@@ -11,23 +11,23 @@ module
 -/
 
 public import Mathlib.MeasureTheory.Constructions.Pi
-public import Mathlib.MeasureTheory.Measure.Prod
 public import Mathlib.Probability.Distributions.Bernoulli
 public import Mathlib.Probability.Distributions.Gaussian.Real
 public import Mathlib.Probability.Independence.Basic
-public import Papers.arxiv_2406_03694.Basic
 public import Papers.arxiv_2406_03694.Concentration
 public import Papers.arxiv_2406_03694.Noiseless
 public import Papers.arxiv_2406_03694.NoisyBounds
-public import Papers.arxiv_2406_03694.NoisyMaskOpt
 
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.InnerProductSpace.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Base
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.MeasureTheory.Measure.Prod
 import Mathlib.MeasureTheory.Measure.Real
+import Papers.arxiv_2406_03694.Basic
 import Papers.arxiv_2406_03694.Estimates
 import Papers.arxiv_2406_03694.NoisyCore
+import Papers.arxiv_2406_03694.NoisyMaskOpt
 
 /-!
 # Intended-Domain Joint Non-Vacuity Witnesses and Source Discrepancy Counterexamples
@@ -190,11 +190,20 @@ private lemma sciProductMeasure_props (B n : ℕ) (p : unitInterval) (σ_z : ℝ
 def witnessSignal (B n : ℕ) : EuclideanSpace ℝ (Fin B × Fin n) :=
   WithLp.toLp 2 fun _ ↦ (1 / 2 : ℝ)
 
+lemma witnessSignal_def (B n : ℕ) :
+    witnessSignal B n = WithLp.toLp 2 fun _ ↦ (1 / 2 : ℝ) := by
+  rfl
+
 /-- Concrete `k`-parameter linear generator `g θ = ((1 / k) ∑ r, θ r / √(n B)) • 1` on
 `EuclideanSpace ℝ (Fin k)` (`k ≥ 1`), which is Lipschitz and bounded by `1` in `ℓ_∞`. -/
 def witnessGenerator (B n k : ℕ) (θ : EuclideanSpace ℝ (Fin k)) :
     EuclideanSpace ℝ (Fin B × Fin n) :=
   WithLp.toLp 2 fun _ ↦ ((k : ℝ)⁻¹ * ∑ r : Fin k, θ r) / √((n : ℝ) * B)
+
+lemma witnessGenerator_def (B n k : ℕ) (θ : EuclideanSpace ℝ (Fin k)) :
+    witnessGenerator B n k θ =
+      WithLp.toLp 2 fun _ ↦ ((k : ℝ)⁻¹ * ∑ r : Fin k, θ r) / √((n : ℝ) * B) := by
+  rfl
 
 /-- Closed-form global minimizer of `θ ↦ ‖y - sciForward D (witnessGenerator B n k θ)‖` over
 `θ ∈ EuclideanSpace.unitCube k = [0, 1]^k` (`1 ≤ k`). -/
@@ -204,6 +213,15 @@ def witnessDipMinimizer {B n : ℕ} (k : ℕ) (y : EuclideanSpace ℝ (Fin n))
   let t_opt : ℝ :=
     if ‖v‖ = 0 then 0 else max 0 (min 1 (⟪y, v⟫ / ‖v‖ ^ 2))
   witnessGenerator B n k (WithLp.toLp 2 fun _ ↦ t_opt)
+
+lemma witnessDipMinimizer_def {B n : ℕ} (k : ℕ) (y : EuclideanSpace ℝ (Fin n))
+    (D : Fin B → Fin n → ℝ) :
+    witnessDipMinimizer k y D =
+      let v := sciForward D (WithLp.toLp 2 fun _ ↦ (1 : ℝ) / √((n : ℝ) * B))
+      let t_opt : ℝ :=
+        if ‖v‖ = 0 then 0 else max 0 (min 1 (⟪y, v⟫ / ‖v‖ ^ 2))
+      witnessGenerator B n k (WithLp.toLp 2 fun _ ↦ t_opt) := by
+  rfl
 
 private lemma witnessDipMinimizer_isDipSciMinimizer {B n k : ℕ} (hk : 1 ≤ k)
     (y : EuclideanSpace ℝ (Fin n)) (D : Fin B → Fin n → ℝ) :
@@ -470,7 +488,7 @@ theorem intended_domain_joint_witness :
     ext ω; simp only [mem_ofPred_eq, noiselessUpperBound_def]
   have hnoisy_ub := (noisy_recovery_bound hB hn hk hB_le hp0 hp1 hD_indep hD_law hZ_indep hσ
     hZ_law hDZ_indep hL hρ hδ.le hx_bdd hg_bdd hg_lip hdip
-    (fun ω ↦ witnessDipMinimizer_isDipSciMinimizer hk _ _)).2.2.2.2
+    (fun ω ↦ witnessDipMinimizer_isDipSciMinimizer hk _ _)).2
   have hnoisy_lb := (noisy_frame_average_recovery_bound hB hn hk hB_le hp0 hD_indep hD_law
     hZ_indep hσ hZ_law hDZ_indep hL hρ hx_bdd hg_bdd hg_lip hdip
     (fun ω ↦ witnessDipMinimizer_isDipSciMinimizer hk _ _)).2
@@ -698,11 +716,14 @@ theorem errata_cor1_2_lhs_scaling_counterexample :
 /-- Boundary behavior of the mask-density upper bounds at $B = 2, n = 256, k = 1$ (satisfying
 Equation (5), $B \le \sqrt{n / (k \log_2 n \log_2 \log_2 n)}$) when positivity hypotheses are
 omitted:
-1. When $\delta = 0$ and $\rho = 1$, both `noiselessUpperBound` and `noisyUpperBound` achieve their
-   global minimum over $(0, 1)$ at $p = 1/2$ rather than strictly below $1/2$.
-2. When $\delta = 1$ and $\rho = \sigma_z = L = 0$, both `noiselessUpperBound` and `noisyUpperBound`
-   are strictly increasing on $(0, 1)$ and admit no global minimizer in $(0, 1)$.
-3. When $\delta = \rho = \sigma_z = 0$, `noisyFrameAvgUpperBound` is constant on $(0, 1]$. -/
+1. When $\delta = 0, \rho = 1, L = 0$ (and $\sigma_z = 1$ in the noisy case), both
+   `noiselessUpperBound` and `noisyUpperBound` achieve their global minimum over $(0, 1)$ at
+   $p = 1/2$ rather than strictly below $1/2$.
+2. When $\delta = 1$ and $\rho = \sigma_z = 0$ (with $L = 0$ in the noiseless case and $L = 1$ in
+   the noisy case), both `noiselessUpperBound` and `noisyUpperBound` are strictly increasing on
+   $(0, 1)$ and admit no global minimizer in $(0, 1)$.
+3. When $\delta = \rho = \sigma_z = 0$ ($L = 1$), `noisyFrameAvgUpperBound` is constant on
+   $(0, 1]$. -/
 theorem errata_cor1_1_boundary_counterexamples :
     ((2 : ℝ) ≤ √((256 : ℝ) / ((1 : ℝ) * Real.logb 2 256 * Real.logb 2 (Real.logb 2 256)))) ∧
     (∀ p ∈ Set.Ioo (0 : ℝ) 1,
@@ -744,20 +765,42 @@ theorem errata_cor1_1_boundary_counterexamples :
   · intro p ⟨hp0, hp1⟩
     have hp_prod : 0 < p * (1 - p) := mul_pos hp0 (sub_pos.mpr hp1)
     rw [noisyUpperBound_def, noisyUpperBound_def]
-    dsimp only
     simp only [zero_mul, zero_div, Real.sqrt_zero, mul_zero, add_zero, zero_add]
-    let q := Nat.ceil (Real.logb 2 (Real.logb 2 ((256 : ℕ) : ℝ)))
-    have hlead_nn : 0 ≤ noisyNoiseLead 1 2 q 1 256 := by
-      rw [noisyNoiseLead_def]; have := noisyEpsZ2_nonneg 2 q 1 256; positivity
-    have hes_nn : 0 ≤ noisyEpsSqrtSeq 1 1 0 2 1 256 := by
-      rw [noisyEpsSqrtSeq_def]; exact Real.sqrt_nonneg _
-    have ht1 : noisyNoiseLead 1 2 q 1 256 / ((1 / 2 : ℝ) * (1 - 1 / 2)) ≤
-        noisyNoiseLead 1 2 q 1 256 / (p * (1 - p)) :=
-      div_le_div_of_nonneg_left hlead_nn hp_prod (hprod_le p ⟨hp0, hp1⟩)
-    have ht2 : noisyEpsSqrtSeq 1 1 0 2 1 256 / √((1 / 2 : ℝ) * (1 - 1 / 2)) ≤
-        noisyEpsSqrtSeq 1 1 0 2 1 256 / √(p * (1 - p)) :=
-      div_le_div_of_nonneg_left hes_nn (Real.sqrt_pos.mpr hp_prod)
+    have hlog256_pos : 0 < Real.logb 2 ((256 : ℕ) : ℝ) := by norm_num [hlog256]
+    have hlead_nn : 0 ≤ 3 * (1 : ℝ) * √(1 / Real.logb 2 ((256 : ℕ) : ℝ)) := by positivity
+    have hbeta_nn : 0 ≤ noisyBetaSeq 1 0 256 :=
+      noisyBetaSeq_nonneg (by norm_num) (by norm_num) (by decide)
+    have hes_nn : 0 ≤ ((1 : ℝ) / (Real.logb 2 ((256 : ℕ) : ℝ)) ^ ((1 : ℝ) / 8)) *
+        (1 + noisyBetaSeq 1 0 256) := by positivity
+    have ht1 : (3 * (1 : ℝ) / ((1 / 2 : ℝ) * (1 - 1 / 2))) *
+          √(1 / Real.logb 2 ((256 : ℕ) : ℝ)) ≤
+        (3 * (1 : ℝ) / (p * (1 - p))) * √(1 / Real.logb 2 ((256 : ℕ) : ℝ)) := by
+      have hdiv := div_le_div_of_nonneg_left hlead_nn hp_prod (hprod_le p ⟨hp0, hp1⟩)
+      linarith [show (3 * (1 : ℝ) / ((1 / 2 : ℝ) * (1 - 1 / 2))) *
+            √(1 / Real.logb 2 ((256 : ℕ) : ℝ)) =
+          (3 * (1 : ℝ) * √(1 / Real.logb 2 ((256 : ℕ) : ℝ))) /
+            ((1 / 2 : ℝ) * (1 - 1 / 2)) by ring,
+        show (3 * (1 : ℝ) / (p * (1 - p))) * √(1 / Real.logb 2 ((256 : ℕ) : ℝ)) =
+          (3 * (1 : ℝ) * √(1 / Real.logb 2 ((256 : ℕ) : ℝ))) / (p * (1 - p)) by ring]
+    have ht2 : √(1 / ((1 / 2 : ℝ) * (1 - 1 / 2))) *
+          ((1 : ℝ) / Real.logb 2 ((256 : ℕ) : ℝ) ^ ((1 : ℝ) / 8)) *
+          (1 + noisyBetaSeq 1 0 256) ≤
+        √(1 / (p * (1 - p))) *
+          ((1 : ℝ) / Real.logb 2 ((256 : ℕ) : ℝ) ^ ((1 : ℝ) / 8)) *
+          (1 + noisyBetaSeq 1 0 256) := by
+      rw [Real.sqrt_div zero_le_one, Real.sqrt_one, Real.sqrt_div zero_le_one, Real.sqrt_one]
+      have hdiv := div_le_div_of_nonneg_left hes_nn (Real.sqrt_pos.mpr hp_prod)
         (Real.sqrt_le_sqrt (hprod_le p ⟨hp0, hp1⟩))
+      linarith [show 1 / √((1 / 2 : ℝ) * (1 - 1 / 2)) *
+            ((1 : ℝ) / Real.logb 2 ((256 : ℕ) : ℝ) ^ ((1 : ℝ) / 8)) *
+            (1 + noisyBetaSeq 1 0 256) =
+          ((1 : ℝ) / Real.logb 2 ((256 : ℕ) : ℝ) ^ ((1 : ℝ) / 8) *
+            (1 + noisyBetaSeq 1 0 256)) / √((1 / 2 : ℝ) * (1 - 1 / 2)) by ring,
+        show 1 / √(p * (1 - p)) *
+            ((1 : ℝ) / Real.logb 2 ((256 : ℕ) : ℝ) ^ ((1 : ℝ) / 8)) *
+            (1 + noisyBetaSeq 1 0 256) =
+          ((1 : ℝ) / Real.logb 2 ((256 : ℕ) : ℝ) ^ ((1 : ℝ) / 8) *
+            (1 + noisyBetaSeq 1 0 256)) / √(p * (1 - p)) by ring]
     exact add_le_add (add_le_add ht1 ht2) le_rfl
   · rintro ⟨p_star, ⟨hp0, hp1⟩, hmin⟩
     let q_p := p_star / 2
@@ -780,14 +823,7 @@ theorem errata_cor1_1_boundary_counterexamples :
     have hq_mem : q_p ∈ Set.Ioo (0 : ℝ) 1 := ⟨by dsimp [q_p]; linarith, by dsimp [q_p]; linarith⟩
     have hle := hmin q_p hq_mem
     rw [noisyUpperBound_def, noisyUpperBound_def] at hle
-    dsimp only at hle
-    have hlead0 : noisyNoiseLead 0 2
-        (Nat.ceil (Real.logb 2 (Real.logb 2 ((256 : ℕ) : ℝ)))) 1 256 = 0 := by
-      rw [noisyNoiseLead_def]; simp
-    have hes0 : noisyEpsSqrtSeq 0 0 1 2 1 256 = 0 := by
-      rw [noisyEpsSqrtSeq_def]; dsimp only; rw [noisyEpsO_def, noisyQuantRem_def]; simp
-    rw [hlead0, hes0] at hle
-    simp only [one_mul, zero_div, mul_zero, Real.sqrt_zero, add_zero] at hle
+    simp only [one_mul, zero_mul, zero_div, Real.sqrt_zero, mul_zero, add_zero] at hle
     have h1 : 0 < 1 - p_star := by linarith
     have h2 : 0 < 1 - q_p := by dsimp [q_p]; linarith
     have hq_pos : 0 < q_p := hq_mem.1

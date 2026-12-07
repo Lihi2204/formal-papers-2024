@@ -1,5 +1,7 @@
 # Second-Order Sufficient Optimality Conditions in the Calculus of Variations
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of William W. Hager, *"Second-order sufficient optimality conditions in the calculus of variations"* (`arXiv:2412.17166v1`, *Journal of Optimization Theory and Applications*, 2025, DOI `10.1007/s10957-025-02639-y`).
 
 ## Source & Attribution

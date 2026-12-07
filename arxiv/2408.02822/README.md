@@ -1,5 +1,7 @@
 # When do the Kahn–Kalai Bounds Provide Nontrivial Information?
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *"When do the Kahn-Kalai Bounds provide nontrivial information?"* by Bryce
 Alan Christopherson and Jack Baretz (`arXiv:2408.02822`).
 
@@ -141,7 +143,7 @@ and 220), $\log$ denotes the base-$2$ logarithm $\log_2$.
 - **Title**: *When do the Kahn-Kalai Bounds Provide Nontrivial Information?*
 - **Authors / Creators**: Bryce Alan Christopherson and Jack Baretz (Department of Mathematics,
   University of North Dakota, Grand Forks, ND 58202)
-- **Source**: [arXiv:2408.02822](https://arxiv.org/abs/2408.02822) (staged TeX source
+- **Source**: [arXiv:2408.02822v4](https://arxiv.org/abs/2408.02822) (staged TeX source
   `newmain.tex`); published in *Journal of Inequalities and
   Applications* **2025**, 23 (2025), DOI:
   [10.1186/s13660-025-03272-z](https://doi.org/10.1186/s13660-025-03272-z)

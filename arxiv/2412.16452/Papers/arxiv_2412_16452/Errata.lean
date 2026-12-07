@@ -29,9 +29,9 @@ Staircase Sharpness (`StaircaseSharpness`) and Maximin Optimality (`MaximinOptim
   (`main.tex:1970-1980`).
 * `erratum_corLinearBound_partTwo_counterexample`: risk-neutral bound (`main.tex:580-594`).
 * `erratum_sharpness_missing_idealOptIn_counterexample`: missing ideal-agent participation
-  (`main.tex:920-926` `\label{th:sharpness}`, `1248-1262` `\label{ThmStaircase}`).
+  (Theorem 1(b) `main.tex:920-926`, Theorem 2 `main.tex:1248-1262`).
 * `erratum_corPosNull_kappa_lt_tau_counterexample`: envelope inversion `κ < τ`
-  (`main.tex:1008-1018` `\label{CorPosNull}`, `1104-1121` `\label{PropPriorElicit}`).
+  (Corollary 2 `main.tex:1008-1018`, Proposition 1 `main.tex:1104-1121`).
 * `nonVacuity_staircase_twoThresholds`, `nonVacuity_propMaximin_optimal_and_suboptimal`:
   positive Section 3.3 and Section 3.4 witnesses.
 
@@ -412,13 +412,13 @@ theorem erratum_sharpness_missing_idealOptIn_counterexample :
       linarith [hpsi_eq, hEq, mixtureAgentFDR_nonneg H P id 10 5 X R false true q₀
         (fun i ↦ (hπ i).1) (τ_seq ⟨0, Nat.zero_lt_one⟩)]⟩
 
-/-! ### Erratum 4: Missing `τ < κ` and `τ * Δ₀ ≤ Δ^deny` in `CorPosNull` & `PropPriorElicit(II)`
+/-! ### Erratum 4: Missing `τ < κ` (`τ * Δ₀ < κ * Δ₁`) in `CorPosNull` & `PropPriorElicit(II)`
 -/
 
 /-- Binary counterexample (`W₀ = 10`, `C = 1`, `R ≡ 2`, `τ = 4 / 5`, `κ = 3 / 5`, `q₀ = 1 / 10`)
 satisfying all standing hypotheses, `β̄₁(τ) ≤ κ`, `0 < β̄₀(τ) * Δ₀ < Δ^deny`, and `OptsIn`, yet
-violating `τ < κ` and `τ * Δ₀ ≤ Δ^deny`, so both `knownBetaBound τ κ 2 2 1 = -4 / 5 < 1 / 55 =
-bayesFDR` and `priorNullBound τ κ 2 2 1 = -1 / 2 < q₀` fail strictly. -/
+violating `τ < κ` (so `τ * Δ₀ > κ * Δ₁`), where both `knownBetaBound τ κ 2 2 1 = -4 / 5 <
+1 / 55 = bayesFDR` and `priorNullBound τ κ 2 2 1 = -1 / 2 < q₀` fail strictly. -/
 theorem erratum_corPosNull_kappa_lt_tau_counterexample :
     let H := HypothesisPartition.twoPoint
     let P : Kernel Bool ℝ := Kernel.ofFunOfCountable fun b : Bool ↦

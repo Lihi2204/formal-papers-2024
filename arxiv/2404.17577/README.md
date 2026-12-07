@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2404.17577` (Roon–Sims)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`module` system) formalization of Eric B. Roon and Robert Sims, *"On Quasi-Locality and
 Decay of Correlations for Long-Range Models of Open Quantum Spin Systems"* (`arXiv:2404.17577v1`,
 *J. Phys. A: Math. and Theor.* 2024, DOI `10.1088/1751-8121/ad8609`), from

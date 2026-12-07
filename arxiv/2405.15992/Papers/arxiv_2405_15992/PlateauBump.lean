@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikola B. Kovachki, Samuel Lanthaler,
-   Hrushikesh Mhaskar, "Data Complexity Estimates for Operator Learning", arXiv:2405.15992 (v1),
+   Hrushikesh Mhaskar, "Data Complexity Estimates for Operator Learning", arXiv:2405.15992 (v2),
    https://arxiv.org/abs/2405.15992. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,7 +15,7 @@ public import Papers.arxiv_2405_15992.MultiIndexCalculus
 public import TauCeti.Analysis.Calculus.Deriv.Second
 
 /-!
-# Smooth Plateau and Tensor Bumps for `arXiv:2405.15992v1`
+# Smooth Plateau and Tensor Bumps for `arXiv:2405.15992v2`
 
 This module formalizes the smooth 1D plateau bump and $d$-dimensional tensor bump of Appendix C.1.1
 (`subsec:partition_cube`, `paper.tex` lines 956–991):
@@ -39,12 +39,12 @@ This module formalizes the smooth 1D plateau bump and $d$-dimensional tensor bum
 
 ## Source correspondence
 
-* `paper.tex` (`arXiv:2405.15992v1`), Appendix C.1.1, lines
+* `paper.tex` (`arXiv:2405.15992v2`), Appendix C.1.1, lines
   956–991: eq. `eq:bound_phi_der` (C.1).
 
 ## Formalization notes
 
-* In `paper.tex` lines 965–974 (`arXiv:2405.15992v1`), the explicit 5-branch formula for
+* In `paper.tex` lines 965–974 (`arXiv:2405.15992v2`), the explicit 5-branch formula for
   $\sigma_\gamma$ writes $\frac{2}{1-\gamma} x - \frac{\gamma-1}{1-\gamma}$ on
   $(\frac{1+\gamma}{2}, 1)$, which exceeds `1` so $\varphi$ vanishes identically there and makes
   the literal formula discontinuous at $\frac{1+\gamma}{2}$

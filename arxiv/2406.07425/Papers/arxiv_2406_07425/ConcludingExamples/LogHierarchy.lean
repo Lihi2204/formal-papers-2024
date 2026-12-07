@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marianna Euler, Norbert Euler, "On
    2nd-order fully-nonlinear equations with links to 3rd-order fully-nonlinear equations",
-   arXiv:2406.07425 (v1), https://arxiv.org/abs/2406.07425v1, DOI:
+   arXiv:2406.07425 (v2), https://arxiv.org/abs/2406.07425v2, DOI:
    https://doi.org/10.46298/ocnmp.13765. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 /-!
 # Section 4 Logarithmic Hierarchy and Multi-Potentialisation Link
 
-This module formalizes equations (4.2)–(4.6) from Section 4 of `arXiv:2406.07425v1` under
+This module formalizes equations (4.2)–(4.6) from Section 4 of `arXiv:2406.07425v2` under
 standard Lean axioms:
 
 - the four-parameter logarithmic second-order evolution equation (4.2),
@@ -58,7 +58,7 @@ standard Lean axioms:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2406.07425v1`), Section 4 (lines 1075–1111):
+- `main.tex` (`arXiv:2406.07425v2`), Section 4 (lines 1075–1111):
   - `\label{L-Ex}` (4.2), eq. (4.3), and `\label{vt-27-g}` (4.4) (lines 1075–1097):
     `sec4LogSecondOrderRHS`, `sec4LogRecursionOp`, `sec4Log_isIntegroRecursionOp`,
     `sec4LogThirdOrderRHS`, `sec4LogPrimitive`, `sec4Log_isLieBacklundSymmetry`,

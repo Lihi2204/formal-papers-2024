@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lourens Touwen, Doina Bucur, Remco van der
    Hofstad, Alessandro Garavaglia, Nelly Litvak, "Learning the mechanisms of network growth",
-   arXiv:2404.00793 (v1), https://arxiv.org/abs/2404.00793, DOI:
+   arXiv:2404.00793 (v3), https://arxiv.org/abs/2404.00793, DOI:
    https://doi.org/10.1038/s41598-024-61940-4 10.1038/s41598-024-61940-4. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -32,7 +32,7 @@ import TauCeti.Probability.Distributions.Pareto.Basic
 
 Supercriticality theory for standard and batch-collapsed continuous-time branching processes (CTBPs)
 across all ten mechanism combinations from Touwen, Bucur, van der Hofstad, Garavaglia, and Litvak,
-*Learning the mechanisms of network growth* (`arXiv:2404.00793v1`), with sharp repairs and
+*Learning the mechanisms of network growth* (`arXiv:2404.00793v3`), with sharp repairs and
 counterexamples for two discrepancies in the supplementary derivations.
 
 ## Main declarations

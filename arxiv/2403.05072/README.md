@@ -1,5 +1,7 @@
 # Sum of squares of hook lengths and contents (`arXiv:2403.05072`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Krishna Menon's paper *Sum of squares of hook lengths and contents*.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Formalization in Lean 4 of Krishna Menon's paper *Sum of squares of hook lengths
 - **Title**: Sum of squares of hook lengths and contents
 - **Author**: Krishna Menon
 - **Copyright**: Copyright © 2024 Krishna Menon (retained under the Creative Commons Attribution 4.0 International license)
-- **Source**: https://arxiv.org/abs/2403.05072 (`arXiv:2403.05072`; published in *Australasian Journal of Combinatorics*, Volume 92(1) (2025), pp. 70–79; publication date: 2025-04-15;main.tex` without a separate revision `vN` file)
+- **Source**: https://arxiv.org/abs/2403.05072 (`arXiv:2403.05072v2`; published in *Australasian Journal of Combinatorics*, Volume 92(1) (2025), pp. 70–79; publication date: 2025-04-15;main.tex` without a separate revision `vN` file)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/ (legalcode: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The source work and this adapted work are provided as-is without warranties of any kind (see Section 5 of CC BY 4.0 at https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv_2403_05072.lean`, the modules under `Papers/arxiv_2403_05072/`, and `README.md`) is an AI-generated adapted work translating and formalizing the mathematical definitions, statements, and proofs from the source preprint into Lean 4. No endorsement by or affiliation with the original author or licensor is implied.

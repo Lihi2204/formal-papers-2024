@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yu-Ao Chen, Chenghong Zhu, Keming He,
    Yingjian Liu, Xin Wang, "Hypothesis testing of symmetry in quantum dynamics",
-   arXiv:2411.14292 (v1), https://arxiv.org/abs/2411.14292. Original paper copyright (c) 2025
+   arXiv:2411.14292 (v2), https://arxiv.org/abs/2411.14292. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ Genuine-carrier counterexamples on qubit unitary groups (`d = Fin 2`, `haarDiago
 `haarOrthogonalMeasure`, `haarUnitaryMeasure`, `haarSO2Measure`) under standard Lean axioms.
 
 ## Source correspondence
-From `arXiv:2411.14292v1` (`PRA_v2.tex`):
+From `arXiv:2411.14292v2` (`PRA_v2.tex`):
 * Theorem 2 (`L590, 599`, Eqs. (7)–(8)) & §II.B (`L1597, 1606`, Eqs. (S20)–(S22)): `plusIState`,
   `literalMeasureChoi`, `haarSO2Measure`, `commonEigenstate_trace_ne_optTypeIIError`.
 * Theorem 1 (`\label{thm:upper_bound_main}`, `L576–586, 647, 1619–1625`):
@@ -34,7 +34,7 @@ From `arXiv:2411.14292v1` (`PRA_v2.tex`):
   `literalLowerBoundDualS48`.
 
 ## Formalization Notes
-In `arXiv:2411.14292v1` (`PRA_v2.tex`): (1) under Eq. (S1), `L599, 1597` requires entrywise
+In `arXiv:2411.14292v2` (`PRA_v2.tex`): (1) under Eq. (S1), `L599, 1597` requires entrywise
 conjugation on `|\psi\rangle\langle\psi|` (`plusIState` on `haarSO2Measure`), and Eq. (8) gives
 `\beta(\mathcal{C}_\psi)` (Eq. (S22)) rather than `\beta_0^{(m)}` (`zSymRepState 2`); (2) on odd
 slot counts, `\mathrm{O}(2)` has no normalized ancilla-free common eigenstate; (3) the printed

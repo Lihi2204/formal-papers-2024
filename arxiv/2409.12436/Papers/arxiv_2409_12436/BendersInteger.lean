@@ -58,7 +58,7 @@ Corresponds to `Manuscript.tex` (`arXiv:2409.12436`):
   `spOptVal_le_dspObj`, `spOptVal_le_dspOptVal`, `isBendersCut_dspObj`, `integerBendersCut`,
   `integerBendersCut_valid_and_tight`, `isBendersCut_integerBendersCut`,
   `IsMPFeasible.theta_le_integerBendersCut`.
-- Section 3.2.1, Proposition 1 (`\label{prop:dsp}`, Eqs. `(22)`–`(24)`) and Appendix A.1.1,
+- Section 3.2.1, Proposition 1 (Eqs. `(22)`–`(24)`) and Appendix A.1.1,
   Eqs. `(A.1)`–`(A.5)`: `prop1PrimalY`, `prop1Lam`, `prop1Mu`, `prop1Nu`,
   `prop1_complementary_slackness_nu`, `prop1_complementary_slackness_mu`, `prop1_isDSPFeasible`,
   `prop1_dspObj_eq`, `prop1_dsp_optimal`.

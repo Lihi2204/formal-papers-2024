@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yumeng Zhang, Xiaodan Shao, Hongyu Li,
    Bruno Clerckx, Rui Zhang, "Full-Space Wireless Sensing Enabled by Multi-Sector Intelligent
-   Surfaces", arXiv:2406.15945 (v1), https://arxiv.org/abs/2406.15945. Original paper copyright
+   Surfaces", arXiv:2406.15945 (v2), https://arxiv.org/abs/2406.15945. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -43,7 +43,7 @@ counterexample to the unquantified $\cos(\pi / L) \sin(\pi / L)$ claim.
 
 ## Formalization Notes
 
-* In Appendix A.2 `\label{eq_APPEN_beta2_d}` (arXiv:2406.15945v1, line 708), the cross-sector
+* In Appendix A.2 `\label{eq_APPEN_beta2_d}` (arXiv:2406.15945v2, line 708), the cross-sector
   spatial-frequency bound is stated as $|\beta_2| \ge \cos(\pi / L) \sin(\pi / L)$ from the single
   ordering $\phi_{l_2} < \phi_{l_1} \le \theta$. That inequality holds for $3 \le L \le 4$
   (`abs_crossSectorBeta2_ge_cos_mul_sin_of_le_four`), whereas for $L \ge 5$ two illuminated

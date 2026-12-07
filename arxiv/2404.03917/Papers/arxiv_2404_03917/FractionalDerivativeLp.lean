@@ -26,11 +26,11 @@ import Papers.arxiv_2404_03917.GeneralizedLaplaceLp
 Spherical integral formulas, finiteness on $\Pi^{d-1}$, almost-everywhere non-vanishing of
 $(i\xi)^\alpha$, domain equivalence
 $X_p = \{x \in \mathcal{S}' : \psi_\mu^{\nu/2} Fx \in L^2, Fx \in L^p\}$, and Corollary 3
-(`\label{cor1}`, Section 4, lines 483–518) of K. Yu. Osipenko,
+(Section 4, `main.tex` lines 483–518) of K. Yu. Osipenko,
 *Recovery of differential operators from a noisy Fourier transform* (`arXiv:2404.03917`), under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
-1. **Spherical weight integrand and integral (`\eqref{IIa}`)**:
+1. **Spherical weight integrand and integral (Eq. (17))**:
    `sphericalWeightIntegrandFracDiff`, `sphericalWeightIntegralFracDiff`,
    `sphericalWeightIntegrandFracDiff_eq_general`, and
    `sphericalWeightIntegralFracDiff_eq_general`.
@@ -62,7 +62,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 - `main.tex` (`arXiv:2404.03917`, Section 2, lines 87–101):
   `admissiblePoint_fracDiff_iff`.
 - `main.tex` (`arXiv:2404.03917`, Section 4, lines 483–518,
-  `\eqref{IIa}`):
+  Eq. (17)):
   `sphericalWeightIntegrandFracDiff`, `sphericalWeightIntegralFracDiff`,
   `sphericalWeightIntegrandFracDiff_eq_general`,
   `sphericalWeightIntegralFracDiff_eq_general`,
@@ -247,11 +247,11 @@ private lemma volume_coord_eq_zero_euclidean (d : ℕ) (j : Fin d) :
 
 end Helpers
 
-/-! ### Spherical Weight Integrand and Integral (`\eqref{IIa}`) -/
+/-! ### Spherical Weight Integrand and Integral (Eq. (17)) -/
 
 section SphericalIntegral
 
-/-- Spherical weight integrand (`\eqref{IIa}`) for $\Lambda = D^\alpha$ and
+/-- Spherical weight integrand (Eq. (17)) for $\Lambda = D^\alpha$ and
 $D = \Lambda_\mu^{\nu/2}$ on $\Pi^{d-1}$:
 $\frac{(\prod_{k=1}^d |\widetilde{t}_k(\omega)|^{\alpha_k})^{q_1}}
 {(\sum_{k=1}^d |\widetilde{t}_k(\omega)|^\mu)^{\nu q_1(1-\gamma_1)/\mu}} J(\omega)$,
@@ -266,7 +266,7 @@ where $|\alpha| = \sum_{j=1}^d \alpha_j$. -/
     (∑ k : Fin d, |MeasureTheory.sphericalDir d ω k| ^ μ) ^ (ν * q1 * (1 - γ1) / μ)) *
     MeasureTheory.sphericalJacobian d ω
 
-/-- Spherical weight integral (`\eqref{IIa}`) for $\Lambda = D^\alpha$ and
+/-- Spherical weight integral (Eq. (17)) for $\Lambda = D^\alpha$ and
 $D = \Lambda_\mu^{\nu/2}$ over $\Pi^{d-1}$. -/
 @[expose] noncomputable def sphericalWeightIntegralFracDiff (d : ℕ) (p : ℝ≥0∞) (ν : ℝ)
     (α : Fin d → ℝ) (μ : ℝ) : ℝ :=
@@ -305,8 +305,8 @@ theorem sphericalWeightIntegrandFracDiff_eq_general {d : ℕ} (p : ℝ≥0∞) {
     field_simp [hμ.ne']
   rw [hnum, hden]
 
-/-- Specialization of the general homogeneous spherical integral (`\eqref{Ieq}`) to
-multi-index differentiation (`\eqref{IIa}`) for $\mu > 0$. -/
+/-- Specialization of the general homogeneous spherical integral (Eq. (4)) to
+multi-index differentiation (Eq. (17)) for $\mu > 0$. -/
 theorem sphericalWeightIntegralFracDiff_eq_general {d : ℕ} (p : ℝ≥0∞) {ν : ℝ}
     (α : Fin d → ℝ) {μ : ℝ} (hμ : 0 < μ) :
     let η : ℝ := ∑ j : Fin d, α j
@@ -328,7 +328,7 @@ end SphericalIntegral
 
 section IntegrabilityAndSymbol
 
-/-- Finiteness ($I < \infty$) of the spherical weight integral (`\eqref{IIa}`) on
+/-- Finiteness ($I < \infty$) of the spherical weight integral (Eq. (17)) on
 $\Pi^{d-1} = [0, \pi]^{d-2} \times [0, 2\pi]$ for $d \ge 2$, $2 < p \le \infty$,
 $\alpha_j \ge 0$, $\nu > \sum_{j=1}^d \alpha_j \ge 0$, and $\mu > 0$. -/
 theorem integrableOn_sphericalWeightIntegrandFracDiff {d : ℕ} (hd : 2 ≤ d)

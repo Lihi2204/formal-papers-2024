@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nataliya A. Balabanova, Manh Hong Duong,
    Christian Hilbe, "Adaptive dynamics of direct reciprocity with N rounds of memory",
-   arXiv:2411.09535 (v1), https://arxiv.org/abs/2411.09535v1. Original paper copyright (c) 2024
+   arXiv:2411.09535 (v2), https://arxiv.org/abs/2411.09535v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ import Mathlib.Analysis.ODE.Gronwall
 
 This module formalizes Sections 2.1 and 4.2.1 (`main.tex:174-196, 1362-1397`), Appendix A.1–A.2
 (`main.tex:2059-2076`), Theorem 2.2 (`main.tex:283-285`), and the donation-game counterexamples for
-Theorems 4.1 & 4.2 (`main.tex:1267, 1273`) of `arXiv:2411.09535v1` under standard Lean axioms:
+Theorems 4.1 & 4.2 (`main.tex:1267, 1273`) of `arXiv:2411.09535v2` under standard Lean axioms:
 
 * **Sections 2.1 & 4.2.1 (Reactive strategies)**: `ReactiveSpace`, Eq. (2.2) Press–Dyson reduction,
   Eq. (4.6), explicit reactive vector fields, conservation of $(1 - p_1)^2 + p_2^2$, and opposite

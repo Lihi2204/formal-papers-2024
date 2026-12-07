@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ingvar Ziemann, "A Vector Bernstein
    Inequality for Self-Normalized Martingales", arXiv:2412.20949 (v1, 2024-12-30),
-   https://arxiv.org/abs/2412.20949v1. Original paper copyright (c) 2024 Ingvar Ziemann, licensed
+   https://arxiv.org/abs/2412.20949v2. Original paper copyright (c) 2024 Ingvar Ziemann, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,7 +24,7 @@ import Mathlib.Probability.Martingale.OptionalStopping
 This file formalizes the conditional sub-Gaussian exponential supermartingale, Gaussian
 quadratic-form and Kullback-Leibler divergence identities, the PAC-Bayesian derivation of the
 Abbasi-Yadkori et al. self-normalized martingale inequality, and the repaired unregularized remark
-bound together with a concrete counterexample under standard Lean axioms for arXiv:2412.20949v1.
+bound together with a concrete counterexample under standard Lean axioms for arXiv:2412.20949v2.
 
 ## Main declarations
 
@@ -69,7 +69,7 @@ bound together with a concrete counterexample under standard Lean axioms for arX
 
 ## Formalization Notes
 
-In Section 2.1, Remark (arXiv:2412.20949v1, lines 156–161), applying the Gaussian PAC-Bayesian
+In Section 2.1, Remark (arXiv:2412.20949v2, lines 156–161), applying the Gaussian PAC-Bayesian
 bound directly to the unregularized completion of the square
 `\eqref{eq:the_self_normalized_process}` with posterior $\rho = \mathsf{N}(V_T^{-1} S_T, V_T^{-1})$
 and prior $\pi = \mathsf{N}(0, \Gamma^{-1})$ produces the trace term

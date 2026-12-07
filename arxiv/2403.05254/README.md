@@ -1,10 +1,12 @@
-# On the $\Delta$-Edge Stability Number of Graphs (`arXiv:2403.05254v1`)
+# On the $\Delta$-Edge Stability Number of Graphs (`arXiv:2403.05254v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-Source examined: Saieed Akbari, Reza Hosseini Dolatabadi, Mohsen Jamaali, Sandi Klavžar, and Nazanin Movarraei, *On the $\Delta$-edge stability number of graphs*, `arXiv:2403.05254v1` (compiled `main.tex`).
+Source examined: Saieed Akbari, Reza Hosseini Dolatabadi, Mohsen Jamaali, Sandi Klavžar, and Nazanin Movarraei, *On the $\Delta$-edge stability number of graphs*, `arXiv:2403.05254v2` (compiled `main.tex`).
 
-Three corollaries in `arXiv:2403.05254v1` omit hypotheses needed to exclude small odd-order regular exceptions or disconnected graphs. Each discrepancy is verified with a compiling counterexample on canonical `SimpleGraph` carriers satisfying all standing and local assumptions of `arXiv:2403.05254v1`, paired with the sharp amended theorem.
+Three corollaries in `arXiv:2403.05254v2` omit hypotheses needed to exclude small odd-order regular exceptions or disconnected graphs. Each discrepancy is verified with a compiling counterexample on canonical `SimpleGraph` carriers satisfying all standing and local assumptions of `arXiv:2403.05254v2`, paired with the sharp amended theorem.
 
 ---
 
@@ -43,7 +45,7 @@ Three corollaries in `arXiv:2403.05254v1` omit hypotheses needed to exclude smal
 - **Title**: *On the $\Delta$-edge stability number of graphs*
 - **Author(s)**: Saieed Akbari, Reza Hosseini Dolatabadi, Mohsen Jamaali, Sandi Klavžar, Nazanin Movarraei
 - **Copyright**: Copyright © 2025 Saieed Akbari, Reza Hosseini Dolatabadi, Mohsen Jamaali, Sandi Klavžar, Nazanin Movarraei (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2403.05254 (`arXiv:2403.05254v1`); DOI: https://doi.org/10.1016/j.ejc.2025.104167; *European Journal of Combinatorics* 127 (2025), Paper 104167
+- **Source**: https://arxiv.org/abs/2403.05254 (`arXiv:2403.05254v2`); DOI: https://doi.org/10.1016/j.ejc.2025.104167; *European Journal of Combinatorics* 127 (2025), Paper 104167
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -52,10 +54,10 @@ Three corollaries in `arXiv:2403.05254v1` omit hypotheses needed to exclude smal
 
 ## Overview & Verification Scope
 
-This directory formalizes `arXiv:2403.05254v1` in Lean 4 inside `namespace Papers.arxiv_2403_05254` on canonical Mathlib `SimpleGraph` carriers, exported through `Papers/arxiv-2403.05254.lean`.
+This directory formalizes `arXiv:2403.05254v2` in Lean 4 inside `namespace Papers.arxiv_2403_05254` on canonical Mathlib `SimpleGraph` carriers, exported through `Papers/arxiv-2403.05254.lean`.
 
 - **Axiom footprint**: Verified exclusively under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom or external axioms (`lake exe axioms --module 'Papers.arxiv_2403_05254'`).
-- **Formalization notes**: Corollaries 4.3, 4.4, and 5.7 in `arXiv:2403.05254v1` omit hypotheses needed to rule out small odd-order regular graphs ($K_5$) or disconnected graphs ($m \cdot H_{16}$ and $K_3 \sqcup K_3$). Both the compiling counterexamples and the sharp amended theorems are proved and documented in `## Formalization Notes`.
+- **Formalization notes**: Corollaries 4.3, 4.4, and 5.7 in `arXiv:2403.05254v2` omit hypotheses needed to rule out small odd-order regular graphs ($K_5$) or disconnected graphs ($m \cdot H_{16}$ and $K_3 \sqcup K_3$). Both the compiling counterexamples and the sharp amended theorems are proved and documented in `## Formalization Notes`.
 
 ---
 

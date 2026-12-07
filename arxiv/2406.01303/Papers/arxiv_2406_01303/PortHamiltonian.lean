@@ -80,13 +80,14 @@ standard Lean axioms.
 
 ## Source correspondence
 
-- Equation (4.1) (`\label{eq:pH}`, lines 421--446): `PortHamiltonianStructure`, `closedDrift`,
+- Equation (4.1) (`Behavioural_arxiv.tex:421-446`): `PortHamiltonianStructure`, `closedDrift`,
   `portDrift`, `portOutput`, `closedHamiltonianSheaf`, `extJ`, `extR`.
 - Enclosing sheaf $\mathfrak{B}$ and embedding $A : \mathfrak{B}_0 \hookrightarrow \mathfrak{B}$
-  (lines 447--468): `EnclosingHamiltonianSection`, `enclosingHamiltonianSheaf`,
+  (`Behavioural_arxiv.tex:447-468`): `EnclosingHamiltonianSection`, `enclosingHamiltonianSheaf`,
   `closedToEnclosingEmb`, `mono_closedToEnclosingEmb`.
-- Machines and diagram of embeddings $\Psi, \Xi$ (lines 469--496): `enclosingHamiltonianMachine`,
-  `portHamiltonianMachine`, `portToEnclosingHom`, `closedToPortHom`, `isPortControlledSystem`.
+- Machines and diagram of embeddings $\Psi, \Xi$ (`Behavioural_arxiv.tex:469-496`):
+  `enclosingHamiltonianMachine`, `portHamiltonianMachine`, `portToEnclosingHom`, `closedToPortHom`,
+  `isPortControlledSystem`.
 
 ## Formalization Notes
 
@@ -110,7 +111,7 @@ standard Lean axioms.
   B(x)^\top \nabla H(x)$, so $\Psi$ is a `swapped` morphism of continuous machines.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2406_01303
 
@@ -190,7 +191,8 @@ theorem continuous_grad_H (S : PortHamiltonianStructure n m) : Continuous (Dynam
   continuous_grad_of_contDiff_one S.contDiff_H
 
 /-- Closed dissipative Hamiltonian vector field $f_0(x) = (J(x) - R(x)) \nabla H(x)$. -/
-noncomputable def closedDrift (S : PortHamiltonianStructure n m) (x : Fin n → ℝ) : Fin n → ℝ :=
+@[expose] noncomputable def closedDrift (S : PortHamiltonianStructure n m) (x : Fin n → ℝ) :
+    Fin n → ℝ :=
   (S.J x - S.R x) *ᵥ Dynamics.grad S.H x
 /-- Definitional unfolding of `closedDrift`. -/
 theorem closedDrift_def (S : PortHamiltonianStructure n m) (x : Fin n → ℝ) :
@@ -200,7 +202,7 @@ theorem continuous_closedDrift (S : PortHamiltonianStructure n m) : Continuous S
   continuous_matrix_mulVec (S.continuous_J.sub S.continuous_R) S.continuous_grad_H
 
 /-- Controlled port-Hamiltonian drift $f(x, u) = (J(x) - R(x)) \nabla H(x) + B(x) u$. -/
-noncomputable def portDrift (S : PortHamiltonianStructure n m) (x : Fin n → ℝ)
+@[expose] noncomputable def portDrift (S : PortHamiltonianStructure n m) (x : Fin n → ℝ)
     (u : Fin m → ℝ) : Fin n → ℝ := S.closedDrift x + S.B x *ᵥ u
 /-- Definitional unfolding of `portDrift`. -/
 theorem portDrift_def (S : PortHamiltonianStructure n m) (x : Fin n → ℝ) (u : Fin m → ℝ) :
@@ -215,7 +217,8 @@ theorem continuous_portDrift (S : PortHamiltonianStructure n m) :
     (continuous_matrix_mulVec (S.continuous_B.comp continuous_fst) continuous_snd)
 
 /-- Passive port output map $y(x) = B(x)^\top \nabla H(x)$. -/
-noncomputable def portOutput (S : PortHamiltonianStructure n m) (x : Fin n → ℝ) : Fin m → ℝ :=
+@[expose] noncomputable def portOutput (S : PortHamiltonianStructure n m) (x : Fin n → ℝ) :
+    Fin m → ℝ :=
   (S.B x)ᵀ *ᵥ Dynamics.grad S.H x
 /-- Definitional unfolding of `portOutput`. -/
 theorem portOutput_def (S : PortHamiltonianStructure n m) (x : Fin n → ℝ) :
@@ -275,7 +278,7 @@ theorem closed_dissipation_le_zero (S : PortHamiltonianStructure n m)
 
 /-- Extended skew-symmetric matrix field $\mathcal{J}(x, \zeta) = \begin{bmatrix} J(x) & B(x) \\
 -B(x)^\top & 0 \end{bmatrix}$ on $\mathbb{R}^{n+m}$. -/
-def extJ (S : PortHamiltonianStructure n m) (ξ : Fin (n + m) → ℝ) :
+@[expose] def extJ (S : PortHamiltonianStructure n m) (ξ : Fin (n + m) → ℝ) :
     Matrix (Fin (n + m)) (Fin (n + m)) ℝ :=
   blockMatrix (S.J (fstVec ξ)) (S.B (fstVec ξ)) (-(S.B (fstVec ξ))ᵀ) 0
 /-- Definitional unfolding of `extJ`. -/
@@ -284,7 +287,7 @@ theorem extJ_def (S : PortHamiltonianStructure n m) (ξ : Fin (n + m) → ℝ) :
 
 /-- Extended positive-semidefinite matrix field $\mathcal{R}(x, \zeta) = \begin{bmatrix} R(x) & 0
 \\ 0 & 0 \end{bmatrix}$ on $\mathbb{R}^{n+m}$. -/
-def extR (S : PortHamiltonianStructure n m) (ξ : Fin (n + m) → ℝ) :
+@[expose] def extR (S : PortHamiltonianStructure n m) (ξ : Fin (n + m) → ℝ) :
     Matrix (Fin (n + m)) (Fin (n + m)) ℝ := blockMatrix (S.R (fstVec ξ)) 0 0 0
 /-- Definitional unfolding of `extR`. -/
 theorem extR_def (S : PortHamiltonianStructure n m) (ξ : Fin (n + m) → ℝ) :
@@ -326,7 +329,8 @@ theorem extJR_sub_mulVec_joinVec (S : PortHamiltonianStructure n m)
 
 /-- Closed dissipative Hamiltonian behaviour sheaf $\mathfrak{B}_0$ of solutions $(x, \vartheta)$
 to $\dot{x}(t) = (J(x(t)) - R(x(t))) \nabla H(x(t))$. -/
-noncomputable def closedHamiltonianSheaf (S : PortHamiltonianStructure n m) : ContIntervalSheaf :=
+@[expose] noncomputable def closedHamiltonianSheaf (S : PortHamiltonianStructure n m) :
+    ContIntervalSheaf :=
   odeBehaviourSheaf n (fun p ↦ S.closedDrift p.2)
     (by exact S.continuous_closedDrift.comp continuous_snd)
 /-- Object sections of `closedHamiltonianSheaf` over $\tau$. -/
@@ -340,7 +344,7 @@ theorem closedHamiltonianSheaf_obj (S : PortHamiltonianStructure n m) (τ : Cont
     S.closedHamiltonianSheaf.presheaf.map s.op p = p.shift s := rfl
 
 /-- Passive output curve $t \mapsto B(x(t))^\top \nabla H(x(t))$ along a closed section. -/
-noncomputable def closedOutputCurve (S : PortHamiltonianStructure n m) {τ : ContInterval}
+@[expose] noncomputable def closedOutputCurve (S : PortHamiltonianStructure n m) {τ : ContInterval}
     (p : ODEBehaviourSection n (fun q ↦ S.closedDrift q.2) τ) : ContCurve m τ where
   toFun t := S.portOutput (p.curve t)
   continuous_toFun := by exact S.continuous_portOutput.comp p.isSol.continuous
@@ -420,12 +424,13 @@ theorem continuous_traj {τ : ContInterval} (p : EnclosingHamiltonianSection S �
     Continuous p.traj := p.isSol.isC1CurveOn.continuous
 
 /-- Bundled port-coordinate curve $t \mapsto \zeta(t)$ of an enclosing section. -/
-def portCurve {τ : ContInterval} (p : EnclosingHamiltonianSection S τ) : ContCurve m τ where
+@[expose] def portCurve {τ : ContInterval} (p : EnclosingHamiltonianSection S τ) :
+    ContCurve m τ where
   toFun t := sndVec (p.traj t)
   continuous_toFun := by exact Continuous.sndVec p.continuous_traj
 
 /-- Bundled input port curve $t \mapsto \nabla_z H_\alpha(t, \zeta(t))$ of an enclosing section. -/
-noncomputable def inputCurve {τ : ContInterval} (p : EnclosingHamiltonianSection S τ) :
+@[expose] noncomputable def inputCurve {τ : ContInterval} (p : EnclosingHamiltonianSection S τ) :
     ContCurve m τ := p.auxPot.spatialGradCurve p.portCurve
 /-- Evaluation of `inputCurve`. -/
 @[simp] theorem inputCurve_apply {τ : ContInterval} (p : EnclosingHamiltonianSection S τ)
@@ -434,7 +439,7 @@ noncomputable def inputCurve {τ : ContInterval} (p : EnclosingHamiltonianSectio
 
 /-- Bundled passive output curve $t \mapsto B(x(t))^\top \nabla H(x(t))$ of an enclosing section.
 -/
-noncomputable def outputCurve {τ : ContInterval} (p : EnclosingHamiltonianSection S τ) :
+@[expose] noncomputable def outputCurve {τ : ContInterval} (p : EnclosingHamiltonianSection S τ) :
     ContCurve m τ where
   toFun t := S.portOutput (fstVec (p.traj t))
   continuous_toFun := by exact S.continuous_portOutput.comp (Continuous.fstVec p.continuous_traj)
@@ -488,7 +493,7 @@ theorem neg_derivWithin_sndVec_eq_portOutput {τ : ContInterval} (hτ : 0 < τ.v
 
 /-- Gauge-normalized restriction of an `EnclosingHamiltonianSection` along $s : \tau_0 \to \tau_1$,
 subtracting $\zeta(s.\mathrm{offset})$ and applying `shiftGauge` to $H_\alpha$. -/
-noncomputable def shift {τ₁ τ₀ : ContInterval} (s : τ₀ ⟶ τ₁)
+@[expose] noncomputable def shift {τ₁ τ₀ : ContInterval} (s : τ₀ ⟶ τ₁)
     (p : EnclosingHamiltonianSection S τ₁) : EnclosingHamiltonianSection S τ₀ :=
   let sOff : Set.Icc (0 : ℝ) τ₁.val :=
     ⟨s.offset, s.offset_nonneg, by linarith [s.offset_le, τ₀.nonneg]⟩
@@ -637,7 +642,7 @@ variable {n m : ℕ}
 
 /-- Continuous interval sheaf $\mathfrak{B}$ of gauge-normalized extended dissipative Hamiltonian
 trajectories $(\xi, \vartheta, H_\alpha)$ with time-varying port potentials. -/
-noncomputable def enclosingHamiltonianSheaf (S : PortHamiltonianStructure n m) :
+@[expose] noncomputable def enclosingHamiltonianSheaf (S : PortHamiltonianStructure n m) :
     ContIntervalSheaf where
   presheaf :=
     { obj := fun A ↦ EnclosingHamiltonianSection S A.unop
@@ -798,7 +803,8 @@ theorem enclosingHamiltonianSheaf_obj (S : PortHamiltonianStructure n m) (τ : C
 $(\mathfrak{B}, \mathfrak{E}, \mathfrak{A}, \xi)$ over $\mathbf{Int}$, with input projection
 $\varphi_{\mathfrak{A}}(\xi, \vartheta, H_\alpha)(t) = \nabla_z H_\alpha(t, \zeta(t))$ and output
 projection $\varphi_{\mathfrak{E}}(\xi, \vartheta, H_\alpha)(t) = B(x(t))^\top \nabla H(x(t))$. -/
-noncomputable def enclosingHamiltonianMachine (S : PortHamiltonianStructure n m) : ContMachine :=
+@[expose] noncomputable def enclosingHamiltonianMachine (S : PortHamiltonianStructure n m) :
+    ContMachine :=
   ContMachine.ofProjections S.enclosingHamiltonianSheaf (contCurveSheaf m) (contCurveSheaf m)
     { natTrans :=
         { app := fun _ ↦ TypeCat.ofHom EnclosingHamiltonianSection.inputCurve
@@ -840,7 +846,7 @@ noncomputable def closedToEnclosingSection (S : PortHamiltonianStructure n m) {�
 
 /-- Closed-to-enclosing integral behaviour monomorphism $A : \mathfrak{B}_0 \hookrightarrow
 \mathfrak{B}$. -/
-noncomputable def closedToEnclosingEmb (S : PortHamiltonianStructure n m) :
+@[expose] noncomputable def closedToEnclosingEmb (S : PortHamiltonianStructure n m) :
     S.closedHamiltonianSheaf ⟶ S.enclosingHamiltonianMachine.B where
   natTrans :=
     { app := fun _ ↦ TypeCat.ofHom S.closedToEnclosingSection
@@ -875,7 +881,7 @@ instance (S : PortHamiltonianStructure n m) : CategoryTheory.Mono S.closedToEncl
 
 /-- Passive output curve $t \mapsto B(x(t))^\top \nabla H(x(t))$ of a port-Hamiltonian ISO section.
 -/
-noncomputable def portISOOutputCurve (S : PortHamiltonianStructure n m) {τ : ContInterval}
+@[expose] noncomputable def portISOOutputCurve (S : PortHamiltonianStructure n m) {τ : ContInterval}
     (s : ISOBehaviourSection n m (fun p ↦ S.portDrift p.2.1 p.2.2) τ) : ContCurve m τ where
   toFun t := S.portOutput (s.state t)
   continuous_toFun := by exact S.continuous_portOutput.comp s.isSol.isC1CurveOn.continuous
@@ -886,7 +892,8 @@ noncomputable def portISOOutputCurve (S : PortHamiltonianStructure n m) {τ : Co
 
 /-- Continuous machine $(\widehat{\mathfrak{B}}, \widehat{\mathfrak{E}}, \widehat{\mathfrak{A}},
 \psi)$ representing the port-Hamiltonian system on $\mathbb{R}^n$. -/
-noncomputable def portHamiltonianMachine (S : PortHamiltonianStructure n m) : ContMachine :=
+@[expose] noncomputable def portHamiltonianMachine (S : PortHamiltonianStructure n m) :
+    ContMachine :=
   ContMachine.ofProjections
     (isoBehaviourSheaf n m (fun p ↦ S.portDrift p.2.1 p.2.2)
       (by exact S.continuous_portDrift.comp continuous_snd))
@@ -922,7 +929,7 @@ noncomputable def portToEnclosingSection (S : PortHamiltonianStructure n m) {τ 
 
 /-- Behaviour-sheaf monomorphism $\Xi_0 : \widehat{\mathfrak{B}} \hookrightarrow \mathfrak{B}$
 embedding port-Hamiltonian trajectories via linear port potentials. -/
-noncomputable def portToEnclosingSheafEmb (S : PortHamiltonianStructure n m) :
+@[expose] noncomputable def portToEnclosingSheafEmb (S : PortHamiltonianStructure n m) :
     S.portHamiltonianMachine.B ⟶ S.enclosingHamiltonianSheaf where
   natTrans :=
     { app := fun _ ↦ TypeCat.ofHom S.portToEnclosingSection
@@ -958,7 +965,7 @@ instance (S : PortHamiltonianStructure n m) : CategoryTheory.Mono S.portToEnclos
 
 /-- Direct machine morphism $\Xi : \widehat{\mathcal{M}} \hookrightarrow \mathcal{M}$ embedding
 `portHamiltonianMachine` into `enclosingHamiltonianMachine`. -/
-noncomputable def portToEnclosingHom (S : PortHamiltonianStructure n m) :
+@[expose] noncomputable def portToEnclosingHom (S : PortHamiltonianStructure n m) :
     S.portHamiltonianMachine ⟶ S.enclosingHamiltonianMachine :=
   ContMachineHom.direct S.portToEnclosingSheafEmb (𝟙 (contCurveSheaf m)) (𝟙 (contCurveSheaf m))
     (by
@@ -1004,7 +1011,8 @@ noncomputable def closedPortOutputHom (S : PortHamiltonianStructure n m) :
 
 /-- Closed dissipative Hamiltonian machine $(\mathfrak{B}_0, \underline{\mathrm{PUnit}},
 \mathcal{C}(\cdot, \mathbb{R}^m), \varphi_0)$ with singleton zero-input port and passive output. -/
-noncomputable def closedHamiltonianMachine (S : PortHamiltonianStructure n m) : ContMachine :=
+@[expose] noncomputable def closedHamiltonianMachine (S : PortHamiltonianStructure n m) :
+    ContMachine :=
   ContMachine.ofProjections S.closedHamiltonianSheaf (constSheaf PUnit) (contCurveSheaf m)
     S.closedPortOutputHom (constPUnitHom S.closedHamiltonianSheaf)
 
@@ -1021,7 +1029,7 @@ def closedToPortSection (S : PortHamiltonianStructure n m) {τ : ContInterval}
 
 /-- Behaviour-sheaf monomorphism $\mathfrak{B}_0 \hookrightarrow \widehat{\mathfrak{B}}$ sending
 $(x, \vartheta) \mapsto (x, 0, \vartheta)$. -/
-noncomputable def closedToPortSheafEmb (S : PortHamiltonianStructure n m) :
+@[expose] noncomputable def closedToPortSheafEmb (S : PortHamiltonianStructure n m) :
     S.closedHamiltonianSheaf ⟶ S.portHamiltonianMachine.B where
   natTrans :=
     { app := fun _ ↦ TypeCat.ofHom S.closedToPortSection
@@ -1045,7 +1053,7 @@ instance (S : PortHamiltonianStructure n m) : CategoryTheory.Mono S.closedToPort
 
 /-- Swapped machine morphism $\Psi : \mathcal{M}_0 \hookrightarrow \widehat{\mathcal{M}}$ embedding
 `closedHamiltonianMachine` into `portHamiltonianMachine` at zero control input. -/
-noncomputable def closedToPortHom (S : PortHamiltonianStructure n m) :
+@[expose] noncomputable def closedToPortHom (S : PortHamiltonianStructure n m) :
     S.closedHamiltonianMachine ⟶ S.portHamiltonianMachine :=
   ContMachineHom.swapped S.closedToPortSheafEmb (zeroCurveFromPUnitHom m) (𝟙 (contCurveSheaf m))
     (by ext _ _; exact ContCurve.ext_apply fun _ ↦ rfl)
@@ -1345,8 +1353,9 @@ noncomputable def massSpringPortHamiltonian (k m γ : ℝ) (hγ : 0 ≤ γ) :
   skew_J _ := by exact massSpringJ2_skew
   posSemidef_R _ := by exact posSemidef_diagonal_zero_gamma hγ
 
-/-- The gradient of `massSpringEnergy k m` agrees with multiplication by `massSpringQ2 k m`. -/
-theorem massSpringPortHamiltonian_grad_H (k m : ℝ) (z : Fin 2 → ℝ) :
+/-- The gradient of `massSpringEnergy k m` agrees with multiplication by `massSpringQ2 k m` for
+$m \neq 0$. -/
+theorem massSpringPortHamiltonian_grad_H (k m : ℝ) (hm : m ≠ 0) (z : Fin 2 → ℝ) :
     Dynamics.grad (massSpringEnergy k m) z = massSpringQ2 k m *ᵥ z := by
   have hE : massSpringEnergy k m =
       fun y : Fin 2 → ℝ ↦ (k / 2) * (y 0 * y 0) + (1 / (2 * m)) * (y 1 * y 1) := by
@@ -1376,16 +1385,14 @@ theorem massSpringPortHamiltonian_grad_H (k m : ℝ) (z : Fin 2 → ℝ) :
     simp only [Matrix.mulVec, Matrix.diagonal_apply, dotProduct, Fin.sum_univ_two, Fin.isValue,
       Fin.one_eq_zero_iff, Nat.succ_succ_ne_one, ite_false, ite_true, Matrix.cons_val_one,
       Matrix.cons_val_fin_one, zero_mul, zero_add]
-    by_cases hm : m = 0
-    · subst hm; norm_num
-    · field_simp [hm]; ring
+    field_simp [hm]; ring
   ext i; fin_cases i
   · exact h0
   · exact h1
 
-/-- At zero damping $\gamma = 0$, the closed drift of `massSpringPortHamiltonian` recovers
-`(massSpringJ2 * massSpringQ2 k m) *ᵥ z`. -/
-theorem massSpringPortHamiltonian_closedDrift_zero_damping (k m : ℝ) (z : Fin 2 → ℝ) :
+/-- At zero damping $\gamma = 0$ and $m \neq 0$, the closed drift of `massSpringPortHamiltonian`
+recovers `(massSpringJ2 * massSpringQ2 k m) *ᵥ z`. -/
+theorem massSpringPortHamiltonian_closedDrift_zero_damping (k m : ℝ) (hm : m ≠ 0) (z : Fin 2 → ℝ) :
     (massSpringPortHamiltonian k m 0 le_rfl).closedDrift z =
       (massSpringJ2 * massSpringQ2 k m) *ᵥ z := by
   have hR0 : Matrix.diagonal ![(0 : ℝ), 0] = (0 : Matrix (Fin 2) (Fin 2) ℝ) := by
@@ -1393,24 +1400,27 @@ theorem massSpringPortHamiltonian_closedDrift_zero_damping (k m : ℝ) (z : Fin 
   rw [PortHamiltonianStructure.closedDrift_def]
   change (massSpringJ2 - Matrix.diagonal ![(0 : ℝ), 0]) *ᵥ Dynamics.grad (massSpringEnergy k m) z =
     (massSpringJ2 * massSpringQ2 k m) *ᵥ z
-  rw [hR0, sub_zero, massSpringPortHamiltonian_grad_H, Matrix.mulVec_mulVec]
+  rw [hR0, sub_zero, massSpringPortHamiltonian_grad_H k m hm z, Matrix.mulVec_mulVec]
 
-/-- At zero damping $\gamma = 0$, the controlled drift of `massSpringPortHamiltonian` recovers
-`(massSpringJ2 * massSpringQ2 k m) *ᵥ z + ![0, u 0]`. -/
-theorem massSpringPortHamiltonian_portDrift_zero_damping (k m : ℝ) (z : Fin 2 → ℝ)
+/-- At zero damping $\gamma = 0$ and $m \neq 0$, the controlled drift of `massSpringPortHamiltonian`
+recovers `(massSpringJ2 * massSpringQ2 k m) *ᵥ z + ![0, u 0]`. -/
+theorem massSpringPortHamiltonian_portDrift_zero_damping (k m : ℝ) (hm : m ≠ 0) (z : Fin 2 → ℝ)
     (u : Fin 1 → ℝ) :
     (massSpringPortHamiltonian k m 0 le_rfl).portDrift z u =
       (massSpringJ2 * massSpringQ2 k m) *ᵥ z + ![0, u 0] := by
-  rw [PortHamiltonianStructure.portDrift_def, massSpringPortHamiltonian_closedDrift_zero_damping]
+  rw [PortHamiltonianStructure.portDrift_def,
+    massSpringPortHamiltonian_closedDrift_zero_damping k m hm z]
   congr 1; ext i; fin_cases i <;> simp [massSpringPortHamiltonian, Matrix.mulVec, dotProduct]
 
-/-- The passive output of `massSpringPortHamiltonian` is the mass velocity $p / m$. -/
-theorem massSpringPortHamiltonian_portOutput (k m γ : ℝ) (hγ : 0 ≤ γ) (z : Fin 2 → ℝ) :
+/-- For $m \neq 0$, the passive output of `massSpringPortHamiltonian` is the mass velocity
+$p / m$. -/
+theorem massSpringPortHamiltonian_portOutput (k m γ : ℝ) (hm : m ≠ 0) (hγ : 0 ≤ γ)
+    (z : Fin 2 → ℝ) :
     (massSpringPortHamiltonian k m γ hγ).portOutput z = ![z 1 / m] := by
   have hQ : massSpringQ2 k m = Matrix.diagonal ![k, m⁻¹] := rfl
   rw [PortHamiltonianStructure.portOutput_def]
   change (Matrix.of ![![(0 : ℝ)], ![1]])ᵀ *ᵥ Dynamics.grad (massSpringEnergy k m) z = ![z 1 / m]
-  rw [massSpringPortHamiltonian_grad_H, hQ]; ext i; fin_cases i
+  rw [massSpringPortHamiltonian_grad_H k m hm z, hQ]; ext i; fin_cases i
   simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, div_eq_mul_inv, mul_comm]
 
 /-- Joint intended-domain non-degeneracy of `massSpringPortHamiltonian`: for $k > 0$, $m > 0$, and
@@ -1444,7 +1454,7 @@ theorem massSpringPortHamiltonian_nondegenerate (k m γ : ℝ)
     · have hpos0 : 0 < (k / 2) * (z 0) ^ 2 := mul_pos (half_pos hk) (sq_pos_of_ne_zero hz0)
       linarith [show 0 ≤ (z 1) ^ 2 / (2 * m) by positivity]
   · intro hy0
-    have hv := congr_fun (massSpringPortHamiltonian_portOutput k m γ hγ ![0, 1]) 0
+    have hv := congr_fun (massSpringPortHamiltonian_portOutput k m γ hm.ne' hγ ![0, 1]) 0
     rw [hy0] at hv
     exact one_div_ne_zero hm.ne' (by simpa using hv.symm)
 

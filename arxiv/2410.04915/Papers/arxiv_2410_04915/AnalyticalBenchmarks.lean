@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Milan Jirasek, Martin Horak, Emma La Malfa
    Ribolla, Chiara Bonvissuto, "Shear-flexible geometrically exact beam element based on finite
-   differences", arXiv:2410.04915 (v2), https://arxiv.org/abs/2410.04915v2, DOI:
+   differences", arXiv:2410.04915 (v3), https://arxiv.org/abs/2410.04915v3, DOI:
    https://doi.org/10.1016/j.cma.2024.117671. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -33,7 +33,7 @@ Analytical benchmark boundary-value problems, closed-form `N`-segment staggered 
 initial stiffness, slenderness-independent quadratic convergence (absence of shear locking), and
 the exact nonlinear Fresnel-spiral cantilever solution under standard Lean axioms for Milan
 Jirásek, Martin Horák, Emma La Malfa Ribolla, and Chiara Bonvissuto, *Shear-flexible geometrically
-exact beam element based on finite differences* (`arXiv:2410.04915v2`).
+exact beam element based on finite differences* (`arXiv:2410.04915v3`).
 
 ## Main declarations
 
@@ -76,7 +76,7 @@ exact beam element based on finite differences* (`arXiv:2410.04915v2`).
 
 ## Formalization Notes
 
-* **Appendix B, line 2875 (`arXiv:2410.04915v2`, Erratum 3A)**: On line 2875, the Fresnel integrals
+* **Appendix B, line 2875 (`arXiv:2410.04915v3`, Erratum 3A)**: On line 2875, the Fresnel integrals
   are written as `C(x) = ∫_0^x cos(s^2) ds` and `S(x) = ∫_0^x sin(s^2) ds` without the `π / 2`
   factor. With `μ = L √(m / (π EI))` on line 2871, completing the square in
   `(m / (2 EI))(2 L s - s^2)` yields `(π / 2) μ^2 - (π / 2)(μ - μ s / L)^2`, so lines 2863, 2866,
@@ -84,7 +84,7 @@ exact beam element based on finite differences* (`arXiv:2410.04915v2`).
   (`Real.fresnelC`) and `S(x) = ∫_0^x sin((π / 2) s^2) ds` (`Real.fresnelS`). Both the exact
   formulas (`cantileverMomentXs_eq_fresnel`, `cantileverMomentXs_tip_eq_fresnel`) and the
   counterexample `cantileverMomentXs_tip_ne_unnormalizedFresnelTipXs` at `μ = 1` are proved.
-* **Appendix B, lines 2866 & 2881 (`arXiv:2410.04915v2`, Erratum 3B)**: Line 2865 states
+* **Appendix B, lines 2866 & 2881 (`arXiv:2410.04915v3`, Erratum 3B)**: Line 2865 states
   `z_s(ξ) = -∫_0^ξ sin((m / (2 EI))(2 L s - s^2)) ds` with a leading minus sign (`z_s' = -sin φ`
   in `\label{e201}`), whereas the Fresnel expressions on line 2866 and in `\label{eq206}` (line
   2881) omit that minus sign and thus yield `-z_s(ξ)` and `-z_s(L)` rather than `z_s(ξ)` and

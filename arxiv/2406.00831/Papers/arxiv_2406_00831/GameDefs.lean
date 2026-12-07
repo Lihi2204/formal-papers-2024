@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sayar Karmakar, Moumanti Podder, Souvik
    Roy, Soumyarup Sadhukhan, "Percolation games on rooted, edge-weighted random trees",
-   arXiv:2406.00831, https://arxiv.org/abs/2406.00831v1. Original paper copyright (c) 2024 the
+   arXiv:2406.00831, https://arxiv.org/abs/2406.00831v2. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -40,7 +40,7 @@ trees $t = (\omega, \eta) \in (\mathrm{List}\;\mathbb{N} \to \mathbb{N}) \times
 
 ## Source correspondence
 
-- `arXiv:2406.00831v1` §3.1, `\eqref{i,j_domain}`:
+- `arXiv:2406.00831v2` §3.1, Eq. (3.1):
   `GameTree`, `ValidCapitals`, `capStep`, `PlayOutcome`, `playPath`, `playCaps`, `outcomeAt`,
   `winSet`, `lossSet`, `drawSet`, `gameDuration`.
 
@@ -49,7 +49,7 @@ trees $t = (\omega, \eta) \in (\mathrm{List}\;\mathbb{N} \to \mathbb{N}) \times
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2406_00831
 
@@ -68,17 +68,17 @@ def treeShift (v : List ℕ) (t : GameTree) : GameTree :=
 
 /-- Definitional unfolding of `treeShift`. -/
 theorem treeShift_def (v : List ℕ) (t : GameTree) :
-    treeShift v t = (ProbabilityTheory.ulamHarrisShift v t.1, fun u ↦ t.2 (v ++ u)) := rfl
+    treeShift v t = (ProbabilityTheory.ulamHarrisShift v t.1, fun u ↦ t.2 (v ++ u)) := by rfl
 
 /-- First coordinate of `treeShift v t`. -/
 @[simp, grind =]
 theorem treeShift_fst (v : List ℕ) (t : GameTree) :
-    (treeShift v t).1 = ProbabilityTheory.ulamHarrisShift v t.1 := rfl
+    (treeShift v t).1 = ProbabilityTheory.ulamHarrisShift v t.1 := by rfl
 
 /-- Second coordinate of `treeShift v t`. -/
 @[simp, grind =]
 theorem treeShift_snd (v : List ℕ) (t : GameTree) :
-    (treeShift v t).2 = fun u ↦ t.2 (v ++ u) := rfl
+    (treeShift v t).2 = fun u ↦ t.2 (v ++ u) := by rfl
 
 /-- Shifting at `[]` is the identity on `GameTree`. -/
 @[simp, grind =]
@@ -102,12 +102,12 @@ def ValidCapitals (κ i j : ℕ) : Prop :=
 
 /-- Definitional unfolding of `ValidCapitals`. -/
 theorem validCapitals_def (κ i j : ℕ) :
-    ValidCapitals κ i j ↔ i ≤ κ ∧ j ≤ κ ∧ ¬(i = 0 ∧ j = 0) ∧ ¬(i = κ ∧ j = κ) := Iff.rfl
+    ValidCapitals κ i j ↔ i ≤ κ ∧ j ≤ κ ∧ ¬(i = 0 ∧ j = 0) ∧ ¬(i = κ ∧ j = κ) := by exact Iff.rfl
 
 /-- `simp` normalization for `ValidCapitals`. -/
 @[simp, grind =]
 theorem validCapitals_iff {κ i j : ℕ} :
-    ValidCapitals κ i j ↔ i ≤ κ ∧ j ≤ κ ∧ ¬(i = 0 ∧ j = 0) ∧ ¬(i = κ ∧ j = κ) := Iff.rfl
+    ValidCapitals κ i j ↔ i ≤ κ ∧ j ≤ κ ∧ ¬(i = 0 ∧ j = 0) ∧ ¬(i = κ ∧ j = κ) := by exact Iff.rfl
 
 /-- A valid capital pair forces `0 < κ`. -/
 theorem ValidCapitals.pos_kappa {κ i j : ℕ} (h : ValidCapitals κ i j) : 0 < κ := by
@@ -122,7 +122,7 @@ theorem ValidCapitals.symm {κ i j : ℕ} (h : ValidCapitals κ i j) : ValidCapi
 def capStep (i : ℕ) (w : ℤ) : ℕ := (max 0 ((i : ℤ) + w)).toNat
 
 /-- Definitional unfolding of `capStep`. -/
-theorem capStep_def (i : ℕ) (w : ℤ) : capStep i w = (max 0 ((i : ℤ) + w)).toNat := rfl
+theorem capStep_def (i : ℕ) (w : ℤ) : capStep i w = (max 0 ((i : ℤ) + w)).toNat := by rfl
 
 /-- Zero edge weight leaves capital unchanged. -/
 @[simp, grind =]
@@ -170,15 +170,15 @@ def PlayOutcome.isP1Wins : PlayOutcome → Bool | .p1Wins _ => true | _ => false
 def PlayOutcome.isP2Wins : PlayOutcome → Bool | .p2Wins _ => true | _ => false
 
 @[simp, grind =] theorem PlayOutcome.isP1Wins_p1Wins (r : ℕ) :
-    (PlayOutcome.p1Wins r).isP1Wins = true := rfl
+    (PlayOutcome.p1Wins r).isP1Wins = true := by rfl
 @[simp, grind =] theorem PlayOutcome.isP1Wins_p2Wins (r : ℕ) :
-    (PlayOutcome.p2Wins r).isP1Wins = false := rfl
-@[simp, grind =] theorem PlayOutcome.isP1Wins_draw : PlayOutcome.draw.isP1Wins = false := rfl
+    (PlayOutcome.p2Wins r).isP1Wins = false := by rfl
+@[simp, grind =] theorem PlayOutcome.isP1Wins_draw : PlayOutcome.draw.isP1Wins = false := by rfl
 @[simp, grind =] theorem PlayOutcome.isP2Wins_p1Wins (r : ℕ) :
-    (PlayOutcome.p1Wins r).isP2Wins = false := rfl
+    (PlayOutcome.p1Wins r).isP2Wins = false := by rfl
 @[simp, grind =] theorem PlayOutcome.isP2Wins_p2Wins (r : ℕ) :
-    (PlayOutcome.p2Wins r).isP2Wins = true := rfl
-@[simp, grind =] theorem PlayOutcome.isP2Wins_draw : PlayOutcome.draw.isP2Wins = false := rfl
+    (PlayOutcome.p2Wins r).isP2Wins = true := by rfl
+@[simp, grind =] theorem PlayOutcome.isP2Wins_draw : PlayOutcome.draw.isP2Wins = false := by rfl
 
 /-- Characterization of `PlayOutcome.isP1Wins = true`. -/
 theorem PlayOutcome.isP1Wins_eq_true_iff {o : PlayOutcome} :
@@ -197,7 +197,7 @@ def clampMove (t : GameTree) (σ : Strategy) (v : List ℕ) : ℕ :=
 
 /-- Definitional unfolding of `clampMove`. -/
 theorem clampMove_def (t : GameTree) (σ : Strategy) (v : List ℕ) :
-    clampMove t σ v = if σ v < t.1 v then σ v else 0 := rfl
+    clampMove t σ v = if σ v < t.1 v then σ v else 0 := by rfl
 
 /-- When vertex `v` has positive degree, `clampMove t σ v` is a valid child index `< t.1 v`. -/
 theorem clampMove_lt {t : GameTree} (σ : Strategy) {v : List ℕ} (hv : 0 < t.1 v) :
@@ -221,7 +221,7 @@ theorem stateOutcome_def (t : GameTree) (κ r : ℕ) (v : List ℕ) (c₁ c₂ :
       if κ ≤ c₁ ∨ c₂ = 0 then .p1Wins r
       else if c₁ = 0 ∨ κ ≤ c₂ then .p2Wins r
       else if t.1 v = 0 then if r % 2 = 0 then .p2Wins r else .p1Wins r
-      else .draw := rfl
+      else .draw := by rfl
 
 /-- Full game trajectory at round $r$: current vertex, capital pair, and stabilized outcome. -/
 def playTrace (t : GameTree) (κ i j : ℕ) (u : List ℕ) (σ τ : Strategy) :
@@ -253,16 +253,16 @@ def outcomeAt (t : GameTree) (κ i j : ℕ) (u : List ℕ) (σ τ : Strategy) (r
 
 /-- Definitional unfolding of `outcomeAt`. -/
 theorem outcomeAt_def (t : GameTree) (κ i j : ℕ) (u : List ℕ) (σ τ : Strategy) (r : ℕ) :
-    outcomeAt t κ i j u σ τ r = (playTrace t κ i j u σ τ r).2.2 := rfl
+    outcomeAt t κ i j u σ τ r = (playTrace t κ i j u σ τ r).2.2 := by rfl
 
 @[simp, grind =] theorem playTrace_zero (t : GameTree) (κ i j : ℕ) (u : List ℕ)
-    (σ τ : Strategy) : playTrace t κ i j u σ τ 0 = (u, (i, j), stateOutcome t κ 0 u i j) := rfl
+    (σ τ : Strategy) : playTrace t κ i j u σ τ 0 = (u, (i, j), stateOutcome t κ 0 u i j) := by rfl
 @[simp, grind =] theorem playPath_zero (t : GameTree) (κ i j : ℕ) (u : List ℕ)
-    (σ τ : Strategy) : playPath t κ i j u σ τ 0 = u := rfl
+    (σ τ : Strategy) : playPath t κ i j u σ τ 0 = u := by rfl
 @[simp, grind =] theorem playCaps_zero (t : GameTree) (κ i j : ℕ) (u : List ℕ)
-    (σ τ : Strategy) : playCaps t κ i j u σ τ 0 = (i, j) := rfl
+    (σ τ : Strategy) : playCaps t κ i j u σ τ 0 = (i, j) := by rfl
 @[simp, grind =] theorem outcomeAt_zero (t : GameTree) (κ i j : ℕ) (u : List ℕ)
-    (σ τ : Strategy) : outcomeAt t κ i j u σ τ 0 = stateOutcome t κ 0 u i j := rfl
+    (σ τ : Strategy) : outcomeAt t κ i j u σ τ 0 = stateOutcome t κ 0 u i j := by rfl
 
 /-- Characterization of when `stateOutcome` equals `.draw`. -/
 theorem stateOutcome_eq_draw_iff {t : GameTree} {κ r : ℕ} {v : List ℕ} {c₁ c₂ : ℕ} :
@@ -457,9 +457,9 @@ theorem playTrace_treeShift {t : GameTree} {κ i j : ℕ} (u : List ℕ) (σ τ 
       unfold playPath playCaps outcomeAt at *; rw [hL, hR]
       by_cases hpar : m % 2 = 0
       · rw [ite_eq_left hpar, ite_eq_left hpar, hσ_eq, hp_eq, hc1, hc2]
-        simp [stateOutcome, t', ProbabilityTheory.ulamHarrisShift_apply, List.append_assoc]; rfl
+        simp [stateOutcome, t', ProbabilityTheory.ulamHarrisShift_apply, List.append_assoc]
       · rw [ite_eq_right hpar, ite_eq_right hpar, hτ_eq, hp_eq, hc1, hc2]
-        simp [stateOutcome, t', ProbabilityTheory.ulamHarrisShift_apply, List.append_assoc]; rfl
+        simp [stateOutcome, t', ProbabilityTheory.ulamHarrisShift_apply, List.append_assoc]
     · have hm' : outcomeAt t' κ i j [] σ' τ' m ≠ .draw := ih_o ▸ hm
       unfold playPath playCaps outcomeAt at *
       rw [playTrace_freeze_of_ne_draw (Nat.le_succ m) hm,
@@ -483,28 +483,28 @@ def drawSet (t : GameTree) (κ i j : ℕ) : Set (List ℕ) :=
 theorem winSet_def (t : GameTree) (κ i j : ℕ) :
     winSet t κ i j = {u ∈ ProbabilityTheory.ulamHarrisAliveSet t.1 |
       ∃ σ : Strategy, ∀ τ : Strategy, ∃ r : ℕ, (outcomeAt t κ i j u σ τ r).isP1Wins = true} :=
-  rfl
+  by exact rfl
 
 /-- Definitional unfolding of `lossSet`. -/
 theorem lossSet_def (t : GameTree) (κ i j : ℕ) :
     lossSet t κ i j = {u ∈ ProbabilityTheory.ulamHarrisAliveSet t.1 |
       ∃ τ : Strategy, ∀ σ : Strategy, ∃ r : ℕ, (outcomeAt t κ i j u σ τ r).isP2Wins = true} :=
-  rfl
+  by exact rfl
 
 /-- Definitional unfolding of `drawSet`. -/
 theorem drawSet_def (t : GameTree) (κ i j : ℕ) :
     drawSet t κ i j =
-      ProbabilityTheory.ulamHarrisAliveSet t.1 \ (winSet t κ i j ∪ lossSet t κ i j) := rfl
+      ProbabilityTheory.ulamHarrisAliveSet t.1 \ (winSet t κ i j ∪ lossSet t κ i j) := by rfl
 
 @[simp, grind =] theorem mem_winSet_iff {t : GameTree} {κ i j : ℕ} {u : List ℕ} :
     u ∈ winSet t κ i j ↔ u ∈ ProbabilityTheory.ulamHarrisAliveSet t.1 ∧
       ∃ σ : Strategy, ∀ τ : Strategy, ∃ r : ℕ, (outcomeAt t κ i j u σ τ r).isP1Wins = true :=
-  Iff.rfl
+  by exact Iff.rfl
 
 @[simp, grind =] theorem mem_lossSet_iff {t : GameTree} {κ i j : ℕ} {u : List ℕ} :
     u ∈ lossSet t κ i j ↔ u ∈ ProbabilityTheory.ulamHarrisAliveSet t.1 ∧
       ∃ τ : Strategy, ∀ σ : Strategy, ∃ r : ℕ, (outcomeAt t κ i j u σ τ r).isP2Wins = true :=
-  Iff.rfl
+  by exact Iff.rfl
 
 @[simp, grind =] theorem mem_drawSet_iff {t : GameTree} {κ i j : ℕ} {u : List ℕ} :
     u ∈ drawSet t κ i j ↔ u ∈ ProbabilityTheory.ulamHarrisAliveSet t.1 ∧
@@ -531,7 +531,7 @@ theorem gameDuration_def (t : GameTree) (κ i j : ℕ) (u : List ℕ) :
       else if u ∈ lossSet t κ i j then
         ⨅ (n : ℕ) (_ : ∃ τ : Strategy, ∀ σ : Strategy,
           (outcomeAt t κ i j u σ τ n).isP2Wins = true), (n : ℕ∞)
-      else ⊤ := rfl
+      else ⊤ := by rfl
 
 end GameSemantics
 

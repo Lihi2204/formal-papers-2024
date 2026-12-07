@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Hoon Hong and Ezra Nance, "Almost Bijective Parametrization of 3 x 3 Copositive Matrices",
-arXiv:2401.06023v1 (2024-01-11), https://arxiv.org/abs/2401.06023. Original paper copyright (c)
+arXiv:2401.06023v2 (2024-01-11), https://arxiv.org/abs/2401.06023. Original paper copyright (c)
 2024 the authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 # Null Vectors on the Curved Boundary and Matrix Recovery (Section 3)
 
 Null-vector analysis and positive-null-vector matrix recovery from Section 3 of Hoon Hong and Ezra
-Nance, *Almost Bijective Parametrization of $3 \times 3$ Copositive Matrices* (`arXiv:2401.06023v1`,
+Nance, *Almost Bijective Parametrization of $3 \times 3$ Copositive Matrices* (`arXiv:2401.06023v2`,
 2024-01-11):
 
 * Benchmark witnesses `B` and `C` (`example_curvedBoundaryOpen_B`, `example_flatBoundary_C`).
@@ -58,7 +58,7 @@ Nance, *Almost Bijective Parametrization of $3 \times 3$ Copositive Matrices* (`
 
 ## Source correspondence
 
-Read against `paper.tex` (`arXiv:2401.06023v1`, 2024-01-11):
+Read against `paper.tex` (`arXiv:2401.06023v2`, 2024-01-11):
 
 * Section 3, witnesses `B` and `C` (`paper.tex:190-205`): `example_curvedBoundaryOpen_B`,
   `example_flatBoundary_C`.

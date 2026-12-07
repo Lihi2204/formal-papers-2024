@@ -1,9 +1,11 @@
-# Formalization of `arXiv:2411.06472v1`
+# Formalization of `arXiv:2411.06472v3`
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
 All notes below refer to the compiled LaTeX source `MKS_KIAS_2024_e3a_submit.tex` of
-`arXiv:2411.06472v1` (*Generalized Eigenspaces and Pseudospectra of Nonnormal and Defective
+`arXiv:2411.06472v3` (*Generalized Eigenspaces and Pseudospectra of Nonnormal and Defective
 Matrix-Valued Dynamical Systems*, Saori Morimoto, Makoto Katori, Tomoyuki Shirai). Every item is
 accompanied by a compiling counterexample on the actual complex matrix model and a proof of the
 sharp amended statement under standard Lean axioms.
@@ -225,7 +227,7 @@ sharp amended statement under standard Lean axioms.
 - **Title**: *Generalized Eigenspaces and Pseudospectra of Nonnormal and Defective Matrix-Valued Dynamical Systems*
 - **Author(s)**: Saori Morimoto, Makoto Katori, Tomoyuki Shirai
 - **Copyright**: Copyright © 2025 Saori Morimoto, Makoto Katori, Tomoyuki Shirai (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2411.06472 (`arXiv:2411.06472v1`); arXiv math-ph (2025)
+- **Source**: https://arxiv.org/abs/2411.06472 (`arXiv:2411.06472v3`); arXiv math-ph (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -244,19 +246,19 @@ is the all-ones rank-1 perturbation matrix.
   `Classical.choice`, `Quot.sound`), with no external axiom pillars or conditional conjecture
   assumptions.
 - **Coverage**: All formal mathematical definitions, theorems, propositions, lemmas, corollaries,
-  examples, and analytic remarks from Sections 1–4.1 and Appendices A–B of `arXiv:2411.06472v1`
+  examples, and analytic remarks from Sections 1–4.1 and Appendices A–B of `arXiv:2411.06472v3`
   (`MKS_KIAS_2024_e3a_submit.tex`) are formalized. Section 4.2 (numerical eigenvalue simulations
   under i.i.d. Gaussian random perturbations and linear-fit plots) and Section 5 (open/future
   problems, including a numerical symbol-curve conjecture) contain empirical observations and open
   questions rather than proved theorems and are outside the formalized theorem scope.
-- **Statement discrepancies**: Where the literal printed text of `arXiv:2411.06472v1` contains an
+- **Statement discrepancies**: Where the literal printed text of `arXiv:2411.06472v3` contains an
   index typo, omitted non-degeneracy hypothesis, or non-sharp infimal constant, we include both a
   compiling counterexample to the literal formulation and a proof of the sharp amended statement;
   see `## Formalization Notes`.
 
 ## Module Map
 
-| Module | Source Correspondence (`arXiv:2411.06472v1`) | Main Contents |
+| Module | Source Correspondence (`arXiv:2411.06472v3`) | Main Contents |
 |:--- |:--- |:--- |
 | `Papers.arxiv_2411_06472.Model` | Sec. 1 (`eq:S`, `eq:model`, `eq:p1`, `eq:a0`, `eq:xi`, `eq:k02`), Sec. 2 (`eq:alpha`, `eq:Jv=a1`, `eq:p2`), Sec. 3.1 (`eq:v0_ell1`, `eq:d0A`, `eq:d0B`, `eq:S_inverse`) | Core matrices `shiftMat`, `downShift`, `allOnesMat`, `nilpotentToeplitz`, `dynMat`, discrete invariants `p1`, `p2`, `xi`, `a0Formula`, `jordanBlockSize`, `jordanIndex`, `c0Const`, and `eigenPoly`. |
 | `Papers.arxiv_2411_06472.Eigenvalues` | Sec. 2: Theorem 2.1 (`thm:ev1`, `eq:eigenvaluesG1`, `eq:eigenvalues`, `eq:a02`), Remark 2.2 (`rem:remark1`, `eq:eigenvalues0`) | Exact characteristic polynomial factorization `charpoly_dynMat`, algebraic multiplicity $a_0(t)$, rational and polynomial eigenvalue equations, $p_1(t) - p_2(t)$ indicator identity, $b = 0$ reduction, and formalization notes counterexamples. |

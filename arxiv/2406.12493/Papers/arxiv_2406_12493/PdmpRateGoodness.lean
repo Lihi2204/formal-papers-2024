@@ -81,6 +81,7 @@ theorem pdmpPartitionCost_def {M d m : ℕ} (sys : PdmpSystem M d m) (ω : PdmpT
         reactionCostENN
           (cumulIntensity sys ω α (t k.succ) - cumulIntensity sys ω α (t k.castSucc))
           (ω.flux α (t k.succ) - ω.flux α (t k.castSucc)) := by
+  let _ := sys.rate
   rw [pdmpPartitionCost]
 
 private lemma reactionCostENN_interval_le {M d m : ℕ} (sys : PdmpSystem M d m)
@@ -935,6 +936,7 @@ theorem pdmpRateUpTo_def {M d m : ℕ} (sys : PdmpSystem M d m) (T : ℝ≥0)
     pdmpRateUpTo sys T ω =
       ⨆ (n : ℕ) (t : Fin (n + 1) → ℝ≥0) (_ : t 0 = 0) (_ : StrictMono t) (_ : ∀ i, t i < T),
         pdmpPartitionCost sys ω n t := by
+  let _ := sys.rate
   rw [pdmpRateUpTo]
 
 /-- Upper bound $\mathcal{J}_T(\omega) \le \mathcal{J}(\omega)$ for every horizon $T \ge 0$. -/
@@ -947,8 +949,9 @@ theorem pdmpRateUpTo_le_pdmpRate {M d m : ℕ} (sys : PdmpSystem M d m) (T : ℝ
 /-- Monotonicity of `pdmpRateUpTo` in the time horizon $T$. -/
 theorem pdmpRateUpTo_mono {M d m : ℕ} (sys : PdmpSystem M d m) {T₁ T₂ : ℝ≥0} (hT : T₁ ≤ T₂)
     (ω : PdmpTrajectory sys) :
-    pdmpRateUpTo sys T₁ ω ≤ pdmpRateUpTo sys T₂ ω :=
-  iSup_le fun n ↦ iSup_le fun t ↦ iSup_le fun ht0 ↦ iSup_le fun ht ↦ iSup_le fun htT₁ ↦
+    pdmpRateUpTo sys T₁ ω ≤ pdmpRateUpTo sys T₂ ω := by
+  let _ := sys.rate
+  exact iSup_le fun n ↦ iSup_le fun t ↦ iSup_le fun ht0 ↦ iSup_le fun ht ↦ iSup_le fun htT₁ ↦
     le_iSup₂_of_le n t
       (le_iSup₂_of_le ht0 ht (le_iSup_of_le (fun i ↦ (htT₁ i).trans_le hT) le_rfl))
 

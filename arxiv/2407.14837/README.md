@@ -1,18 +1,20 @@
 # Assouad Type Dimensions of Homogeneous Moran Sets and Cantor-Like Sets
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Assouad type dimensions of homogeneous Moran sets and Cantor-like sets* by
-Yanzhe Li, Jun Li, Shuang Liang, and Manli Lou (`arXiv:2407.14837v1`, submitted 2024-07-20). Every
+Yanzhe Li, Jun Li, Shuang Liang, and Manli Lou (`arXiv:2407.14837v2`, submitted 2024-07-20). Every
 declaration in `Papers/arxiv_2407_14837/` is verified under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`) with zero additional axioms or unproven hypotheses.
 
 ## Formalization Notes
 
 The notes below record statement discrepancies encountered while formalizing
-`main.tex` (`arXiv:2407.14837v1`, submitted 2024-07-20).
+`main.tex` (`arXiv:2407.14837v2`, submitted 2024-07-20).
 
 ### 1. Positive-Diameter Hypothesis in Lemma 1, Equation (4.2)
 
-- **Source location**: `main.tex`, lines 371–384 (`arXiv:2407.14837v1`), citing Chen (2019, `\cite{C19}`).
+- **Source location**: `main.tex`, lines 371–384 (`arXiv:2407.14837v2`), citing Chen (2019, `\cite{C19}`).
 - **Source statement**: For any compact subset $F$ of a metric space $(X, d)$, Equation states
   $$\dim_{\mathrm{L}} F = \sup\left\{s \ge 0 : \exists\, b, c > 0 \text{ such that } \forall\, 0 < r < b,\; \forall\, r < R < |F|,\; \forall\, x \in F,\; N_r(B(x, R) \cap F) \ge c (R / r)^s\right\},$$
   where $|F| = \mathrm{diam}(F)$.
@@ -32,7 +34,7 @@ The notes below record statement discrepancies encountered while formalizing
 - **Title**: *Assouad type dimensions of homogeneous Moran sets and Cantor-like sets*
 - **Author(s)**: Yanzhe Li, Jun Li, Shuang Liang, Manli Lou
 - **Copyright**: Copyright © 2024 Yanzhe Li, Jun Li, Shuang Liang, Manli Lou (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2407.14837 (`arXiv:2407.14837v1`); arXiv math.GN (2024)
+- **Source**: https://arxiv.org/abs/2407.14837 (`arXiv:2407.14837v2`); arXiv math.GN (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -104,7 +106,7 @@ The paper-specific modules inside `namespace Papers.arxiv_2407_14837` are organi
 
 ## Source Correspondence Summary
 
-| Source item (`arXiv:2407.14837v1`) | Primary Lean declaration(s) (`Papers.arxiv_2407_14837`) |
+| Source item (`arXiv:2407.14837v2`) | Primary Lean declaration(s) (`Papers.arxiv_2407_14837`) |
 |:--- |:--- |
 | Definition 1 (`\label{hps}`, `main.tex:233-255`) | `HomogeneousMoranStructure`, `IsHomogeneousMoranSet` |
 | Remark 1 (`main.tex:256-258`) | `HomogeneousMoranStructure.rescaleToUnit`, `assouadDim_limitSet_rescaleToUnit`, `lowerDim_limitSet_rescaleToUnit` |

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 James Baglama, Jonathan A. Chávez-Casillas, and Vasilije Perović, "A Hybrid Algorithm for
 Computing a Partial Singular Value Decomposition Satisfying a Given Threshold",
-arXiv:2407.06306 (v1), https://arxiv.org/abs/2407.06306.
+arXiv:2407.06306 (v3), https://arxiv.org/abs/2407.06306.
 Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -20,7 +20,7 @@ This module formalizes the block SVD power method (Algorithm 2 `\label{alg2}`) a
 energy, truncation, and hybrid-trigger predicates from Section 1 (`\label{sec:intro}`) and
 Section 2 (`\label{alg1}`) of James Baglama, Jonathan A. Chávez-Casillas, and Vasilije Perović,
 *A Hybrid Algorithm for Computing a Partial Singular Value Decomposition Satisfying a Given
-Threshold* (`arXiv:2407.06306v1`):
+Threshold* (`arXiv:2407.06306v3`):
 
 1. **Block SVD power method (`blkSvdPwr`)**:
    - Economy-size real QR factorization (`thinQR`) backed by
@@ -76,7 +76,7 @@ Threshold* (`arXiv:2407.06306v1`):
 ## Source correspondence
 
 Corresponds to `BagCP2024_ARXIV_Version_Submission.tex`
-(`arXiv:2407.06306v1`), Section 1 (`\label{sec:intro}`) and Section 2 (`\label{sec:alg}`):
+(`arXiv:2407.06306v3`), Section 1 (`\label{sec:intro}`) and Section 2 (`\label{sec:alg}`):
 * Section 1 (`\label{sec:intro}`), singular-value threshold problem:
   `SatisfiesSigmaThreshold`, `satisfiesSigmaThreshold_unique`,
   `existsUnique_satisfiesSigmaThreshold`.

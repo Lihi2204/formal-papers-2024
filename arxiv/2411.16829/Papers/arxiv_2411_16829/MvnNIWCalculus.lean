@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Charita Dellaporta, Patrick O'Hara,
    Theodoros Damoulas, "Decision Making under the Exponential Family: Distributionally Robust
-   Optimisation with Bayesian Ambiguity Sets", arXiv:2411.16829 (v1),
+   Optimisation with Bayesian Ambiguity Sets", arXiv:2411.16829 (v2),
    https://arxiv.org/abs/2411.16829. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.Probability.Distributions.Gaussian.Density
 
 This module formalizes the multivariate normal natural exponential-family parameterization and
 Normal-Inverse-Wishart (NIW) conjugate calculus from Appendix A.3 (Corollary A.4) of
-`arXiv:2411.16829v1` under standard Lean axioms:
+`arXiv:2411.16829v2` under standard Lean axioms:
 
 1. **NIW Log-Normalizer Calculus**: `mvnLogPartition`, `mvnNIWExpectedEta1`,
    `mvnNIWExpectedEta2`, `mvnNIWNegLogZ`, partial derivatives wrt $\tau_1$, $\tau_2$, and $\nu$

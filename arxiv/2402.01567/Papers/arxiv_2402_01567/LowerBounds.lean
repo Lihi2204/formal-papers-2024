@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kwangjun Ahn, Zhiyu Zhang, Yunbum Kook, Yan
    Dai, "Understanding Adam Optimizer via Online Learning of Updates: Adam is FTRL in Disguise",
-   arXiv:2402.01567 (v1), https://arxiv.org/abs/2402.01567. Original paper copyright (c) 2024
+   arXiv:2402.01567 (v2), https://arxiv.org/abs/2402.01567. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -15,13 +15,13 @@ public import Papers.arxiv_2402_01567.Partitions
 public import Papers.arxiv_2402_01567.AdamFtrl
 
 /-!
-# Baseline Dynamic-Regret Lower Bounds (`arXiv:2402.01567v1`)
+# Baseline Dynamic-Regret Lower Bounds (`arXiv:2402.01567v2`)
 
 Formalizes the 2D online linear optimization lower-bound construction on `[-1, 1]^2` separating
 non-momentum online learners (including SGD and AdaGrad) and undiscounted clipped scale-free FTRL
 (`β = 1`, `D = 1`) from discounted FTRL, together with the resulting OLU optimization-objective
 lower bounds and a genuine-carrier counterexample to the literal path-length `≤ 1` bound, from Ahn,
-Zhang, Kook, and Dai (`arXiv:2402.01567v1`), proved under standard Lean axioms.
+Zhang, Kook, and Dai (`arXiv:2402.01567v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -55,7 +55,7 @@ Zhang, Kook, and Dai (`arXiv:2402.01567v1`), proved under standard Lean axioms.
 
 ## Formalization Notes
 
-- On `main_ICML.tex` L415 (`arXiv:2402.01567v1`), the comparator sequence is
+- On `main_ICML.tex` L415 (`arXiv:2402.01567v2`), the comparator sequence is
   stated with coordinate-wise path length `≤ 1`, whereas the proof construction (`main_ICML.tex`
   L1087) jumps once from `(-1, -1)` to `(1, 1)` with coordinate-wise path length `2` for `T ≥ 4`.
   `counterexample_thm_lower_pathLength_one` proves at `T = 8` that no unit-norm loss sequence and
@@ -63,7 +63,7 @@ Zhang, Kook, and Dai (`arXiv:2402.01567v1`), proved under standard Lean axioms.
   can attain dynamic regret `≥ (8 - 3) / 2` for undiscounted clipped FTRL (`β = 1`, `α = 1`,
   `D = 1`). Replacing `≤ 1` by `≤ 2` (`lowerBoundComp_coord_pathLength_le_two`, `thm_lower`)
   recovers all claimed lower bounds for every `T : ℕ`.
-- On `main_ICML.tex` L1104 (`arXiv:2402.01567v1`), padding remainder rounds
+- On `main_ICML.tex` L1104 (`arXiv:2402.01567v2`), padding remainder rounds
   `4 ⌊T / 4⌋ < t ≤ T` with `v_t = (0, 0)` violates `‖v_t‖ = 1` on L415; continuing `lowerBoundLoss`
   through `t = T` preserves `‖v_t‖ = 1` for every `t ≥ 1` while establishing dynamic regret `T`
   (no-momentum) and `≥ T / 2` (`β = 1`, `D = 1`).

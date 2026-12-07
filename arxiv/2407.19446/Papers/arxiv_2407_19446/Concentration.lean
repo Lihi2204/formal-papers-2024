@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tianming Wang, Ke Wei, "Leave-One-Out
    Analysis for Nonconvex Robust Matrix Completion with General Thresholding Functions",
-   arXiv:2407.19446 (v1), https://arxiv.org/abs/2407.19446v1. Original paper copyright (c) 2025
+   arXiv:2407.19446 (v2), https://arxiv.org/abs/2407.19446v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ import PaperLib.Probability.Concentration.MultiplicativeChernoff
 import PaperLib.NumericalAnalysis.LinearAlgebra.Krylov.Hessenberg
 
 /-!
-# Bernoulli Sampling Measure, LOO Independence, and Concentration (`arXiv:2407.19446v1`)
+# Bernoulli Sampling Measure, LOO Independence, and Concentration (`arXiv:2407.19446v2`)
 
 Canonical Bernoulli product model (`Assumption 2`), Fubini leave-one-out coordinate decoupling,
 high-probability tail bounds for `RMCGoodEvent` via Rectangular Matrix Bernstein and
@@ -35,7 +35,7 @@ Multiplicative Chernoff, and independent outlier sparsity (`Remark 1`, `main.tex
 
 ## Source correspondence
 
-Compiled source `main.tex` (`arXiv:2407.19446v1`): Section 1.2,
+Compiled source `main.tex` (`arXiv:2407.19446v2`): Section 1.2,
 Sections 3–5, and Appendix B.
 
 ## Formalization Notes

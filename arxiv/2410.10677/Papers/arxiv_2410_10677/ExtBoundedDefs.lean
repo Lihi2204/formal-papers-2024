@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anil Kumar Karn and Arindam Mandal,
-   "A generalization of Lipschitz mappings", arXiv:2410.10677 (v1),
-   https://arxiv.org/abs/2410.10677v1. Original paper copyright (c) 2024 the author(s), licensed
+   "A generalization of Lipschitz mappings", arXiv:2410.10677 (v2),
+   https://arxiv.org/abs/2410.10677v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,7 +17,7 @@ public import PaperLib.Topology.MetricSpace.LipschitzSeminorm
 This module formalizes the foundational definitions, metric $d_e$, completeness, normed-space
 structure, and composition calculus for extensively bounded mappings from Section 3 and
 Subsection 4.2 of Anil Kumar Karn and Arindam Mandal, *A generalization of Lipschitz mappings*,
-`arXiv:2410.10677v1` (`merge.tex`, lines 271–310 and 476–482).
+`arXiv:2410.10677v2` (`merge.tex`, lines 271–310 and 476–482).
 
 Given metric spaces $M$ and $N$ with distinguished basepoints $o_M \in M$ and $o_N \in N$, a map
 $f : M \to N$ is *extensively bounded* (`IsExtBounded o_M o_N f`) if there exists $k > 0$ such

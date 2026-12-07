@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christopher L. Baldwin, "Sub-ballistic
-   operator growth in spin chains with heavy-tailed random fields", arXiv:2409.17242 (v1),
+   operator growth in spin chains with heavy-tailed random fields", arXiv:2409.17242 (v2),
    https://arxiv.org/abs/2409.17242, DOI: https://doi.org/10.1103/PhysRevB.111.184204. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -25,7 +25,7 @@ import TauCeti.Probability.Distributions.Pareto.Basic
 
 This module completes the formalization of Christopher L. Baldwin,
 *Sub-ballistic operator growth in spin chains with heavy-tailed random fields*
-(`arXiv:2409.17242v1`), under standard Lean axioms.
+(`arXiv:2409.17242v2`), under standard Lean axioms.
 
 Combining the horizon-$T$ time-reversal correspondence (`DisorderedSpinChain.reverse`), the
 strong-field local obstacle inequalities and nested integral bounds, the Borel–Cantelli
@@ -81,7 +81,7 @@ construction (`GaugeEquivalence.lean`), we establish:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2409.17242v1`):
+- `main.tex` (`arXiv:2409.17242v2`):
   - Abstract, Intro, Sec. IV (`main.tex:19–21, 53–54, 704–705`):
     `impossibility_of_ballistic_growth_ae`, `impossibility_of_diffusive_growth_ae`,
     `impossibility_of_finite_exponent_for_small_alpha_ae`, `phase_diagram_impossibility_ae`.

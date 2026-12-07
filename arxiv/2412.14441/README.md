@@ -1,5 +1,7 @@
 # Fine-Grained Computation in 3-Space: Matrix Multiplication and Graph Problems
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Quentin F. Stout, *"Fine-Grained Computation in 3-Space: Matrix Multiplication and Graph Problems"* (`arXiv:2412.14441v1`). All compiled theorems, corollaries, lower bounds, and supporting mesh simulations in the paper are formalized and proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in namespace `Papers.arxiv_2412_14441`, exported via `Papers/arxiv_2412_14441.lean`.
 
 ## Source & Attribution

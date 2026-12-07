@@ -19,7 +19,7 @@ import Mathlib.Tactic.FinCases
 # Bollobás–Erdős–Tuza Conjecture for Induced-$K_{s,t}$-Free Graphs
 
 This module formalizes Sections 1–2 of Xinbu Cheng and Zixiang Xu,
-*Bollobás–Erdős–Tuza conjecture for graphs with no induced $K_{s,t}$* (`arXiv:2405.18264v1`),
+*Bollobás–Erdős–Tuza conjecture for graphs with no induced $K_{s,t}$* (`arXiv:2405.18264v2`),
 proving that for every pair of positive integers $1 \le s \le t$, the class of finite simple
 graphs with no induced complete bipartite subgraph $K_{s,t}$ satisfies the sublinear hitting
 property (`SimpleGraph.HasSublinearHittingProperty`), and specializing this theorem to induced
@@ -61,7 +61,7 @@ $4$-cycles $C_4 \cong K_{2,2}$.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2405.18264v1`), Sections 1–2:
+- `main.tex` (`arXiv:2405.18264v2`), Sections 1–2:
   - Common neighborhoods of $s$-tuples (Section 2):
     `SimpleGraph.commonNeighborFinset`, `SimpleGraph.sTupleCommonUnion`,
     `SimpleGraph.card_inter_commonNeighborFinset_le_of_isInducedSubgraphFree`,

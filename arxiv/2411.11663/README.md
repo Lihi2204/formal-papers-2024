@@ -1,5 +1,7 @@
 # Clifford algebras and Littlewood-Richardson coefficients (`arXiv:2411.11663v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Clifford algebras and Littlewood-Richardson coefficients*
@@ -14,24 +16,31 @@
 
 ## Overview and Formalization Scope
 
-This directory contains a Lean 4 formalization of the Grassmannian symmetric pair results from the
-compiled LaTeX source (`main.tex`, `arXiv:2411.11663v1`), proved
+This directory contains a Lean 4 formalization of the Grassmannian and general equal-rank
+symmetric pair results from the compiled LaTeX source (`main.tex`, `arXiv:2411.11663v1`), proved
 entirely **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero
 `sorry` placeholders and zero external theorem axioms.
 
 Specifically:
 - **Section 1 & Section 3 (Grassmannian symmetric pair `(𝔤𝔩_n(ℂ), 𝔤𝔩_k(ℂ) ⊕ 𝔤𝔩_{n-k}(ℂ))`)**:
-  every compiled definition, construction, theorem (Theorem 1.4 `\label{thm:structure}` and
-  Theorem 1.5 `\label{thm:main}`), box-choice corollary, Algorithm 1,
-  `GL_m(ℂ)` Hom-multiplicity statement, and worked example (Examples 3.1 and 3.2) is formalized.
-- **Section 2 (Equal-rank reflection-group theory & Remark 2.4)**: Lemmas 2.2 and 2.3 are proved
-  at full finite reflection-group generality (`WeylOrbitEval.lean`), while Theorem 1.4 and the central `tikzcd` square (`CliffordCohomology.lean`) are
-  formalized specifically for the Grassmannian pair `(𝔤𝔩_n(ℂ), 𝔤𝔩_k(ℂ) ⊕ 𝔤𝔩_{n-k}(ℂ))` rather
-  than an arbitrary connected equal-rank compact symmetric pair `(G, K)` (`main.tex:675`). For the
-  unlabeled Remark 2.4 (`main.tex:758–761`), `disjointOrbitEval_surjective` formalizes polynomial
-  Weyl-orbit surjectivity onto `Pr(S)` for disjoint `W_𝔨`-orbits without trivial-stabilizer
-  assumptions (the Lie-algebraic unequal-rank `α : U(𝔨)^𝔨 → Pr(S) ⊊ Cl(𝔭)^𝔨` and `[CGKP]` kernel
-  statements cited in prose are not separately formalized).
+  every compiled definition, construction, theorem (Theorem 1.4 and Theorem 1.5), box-choice
+  corollary, Algorithm 1, `GL_m(ℂ)` Hom-multiplicity statement, and worked example (Examples 3.1
+  and 3.2) is formalized.
+- **Section 2 (General equal-rank compact/reductive symmetric pairs & Remark 2.4)**: Lemmas 2.2
+  and 2.3 are proved at full finite reflection-group generality (`WeylOrbitEval.lean`), and the
+  Section 2 equal-rank symmetric-pair structure theory (`main.tex:673–756`) and Theorem 1.4 are
+  formalized both for the Grassmannian pair (`CliffordCohomology.lean`, including the bidirectional
+  filtration equivalence `structureAlgEquiv_mem_filtration_two_mul_iff`) and for an arbitrary
+  connected equal-rank compact/reductive symmetric pair `(𝔤, 𝔨)` (`EqualRankSpin.lean`–`EqualRankStructure.lean`,
+  including `ofCompactRealForm`, Kostant's multiplicity-free spin decomposition
+  `isInternal_spinComponent`, the reductive Harish-Chandra isomorphism `equalRankHarishChandra`,
+  the central `tikzcd` square, `equalRankStructureAlgEquiv`, forward degree-doubling filtration
+  inclusion, odd-step stabilization `Cl^{≤ 2d+1}(𝔭)^𝔨 ≤ Cl^{≤ 2d}(𝔭)`, `gr(I_ρ) = I_+`,
+  `compactRealFormStructureAlgEquiv`, and the `(SU(2), U(1))` witness `suTwoStructureAlgEquiv`).
+  For the unlabeled Remark 2.4 (`main.tex:758–761`), `disjointOrbitEval_surjective` formalizes
+  polynomial Weyl-orbit surjectivity onto `Pr(S)` for disjoint `W_𝔨`-orbits without
+  trivial-stabilizer assumptions (the Lie-algebraic unequal-rank `α : U(𝔨)^𝔨 → Pr(S) ⊊ Cl(𝔭)^𝔨`
+  and `[CGKP]` kernel statements cited in prose are not separately formalized).
 
 All paper-specific declarations live inside `namespace Papers.arxiv_2411_11663` and are built on
 canonical shared types from `Mathlib`, `TauCeti`, and `PaperLib` (symmetric algebras,
@@ -43,24 +52,30 @@ counterexample witnesses and sharp repairs in [Formalization Notes](#formalizati
 
 ## Module Map
 
-All modules are re-exported by [`Papers/arxiv_2411_11663.lean`](Papers/arxiv_2411_11663/):
+The formalization comprises the following Lean 4 modules under `Papers/arxiv_2411_11663/`:
 
 | Module | Mathematical Role |
 | :--- | :--- |
 | [`WeylOrbitEval.lean`](Papers/arxiv_2411_11663/WeylOrbitEval.lean) | Finite reflection-group orbit evaluation `ev_ρ`, `W_𝔨`-summed Lagrange interpolation (Lemma 2.2), codimension of `I_ρ` and `I_+` (Lemma 2.3), kernel isomorphism, and `gr(I_ρ) = I_+`. |
+| [`EqualRankSpin.lean`](Papers/arxiv_2411_11663/EqualRankSpin.lean) | Arbitrary equal-rank complex reductive symmetric pairs `EqualRankSymmetricPair 𝔤`, compact real form constructor `ofCompactRealForm`, root-space partition `Δ = Δ_𝔨 ⊔ Δ_𝔭`, and reductivity of `𝔨`. |
+| [`EqualRankWeyl.lean`](Papers/arxiv_2411_11663/EqualRankWeyl.lean) | Compatible bases `(b_𝔤, b_𝔨)`, Weyl group embedding `W_𝔨 →* W_𝔤`, Kostant's coset transversal `W^1`, pseudoreflection representation on `𝔱`, and regularity of `ρ`. |
+| [`EqualRankSpinDecomp.lean`](Papers/arxiv_2411_11663/EqualRankSpinDecomp.lean) | Fock spin module `S = ⋀ 𝔭⁻`, `Cl(𝔭) ≃ₐ[ℂ] End_ℂ(S)`, `α : U(𝔨) →ₐ[ℂ] Cl(𝔭)`, grading element `t_θ`, and highest-weight vectors `v_σ` (`σ ∈ W^1`). |
+| [`EqualRankSpinKostant.lean`](Papers/arxiv_2411_11663/EqualRankSpinKostant.lean) | Irreducibility and pairwise inequivalence of `E_{σρ - ρ_𝔨}`, Kostant's character identity, and multiplicity-free decomposition `S = ⨁_{σ ∈ W^1} E_{σρ - ρ_𝔨}`. |
+| [`EqualRankHarishChandra.lean`](Papers/arxiv_2411_11663/EqualRankHarishChandra.lean) | Schur isomorphism `Cl(𝔭)^𝔨 ≃ₐ[ℂ] End_𝔨(S) ≃ₐ[ℂ] (W^1 → ℂ)` and filtered reductive Harish-Chandra isomorphism `equalRankHarishChandra : Z(U(𝔨)) ≃ₐ[ℂ] S(𝔱)^{W_𝔨}`. |
+| [`EqualRankStructure.lean`](Papers/arxiv_2411_11663/EqualRankStructure.lean) | General equal-rank central `tikzcd` square, Theorem 1.4 (`equalRankStructureAlgEquiv`, `compactRealFormStructureAlgEquiv`), forward degree-doubling, odd-step stabilization, and `(SU(2), U(1))` witness `suTwoStructureAlgEquiv`. |
 | [`TypeAShuffles.lean`](Papers/arxiv_2411_11663/TypeAShuffles.lean) | `(S_{k+m}, S_k × S_m)` shuffle combinatorics `W^1`, Weyl vector `ρ`, regularity, coset factorization, and the Maya/box bijection `BoxDiagram k m ≃ W^1`. |
 | [`TypeASchubertBridge.lean`](Papers/arxiv_2411_11663/TypeASchubertBridge.lean) | Type A invariants `weylInvariants`, Borel presentation `weylInvariants ⧸ I_+ ≃ₐ SchubertRing`, `boxSchurSubspace` (`𝒫_{k×m}`), `typeAOrbitEval`, and invertibility of `schurEvalMatrix`. |
 | [`HarishChandraTriangular.lean`](Papers/arxiv_2411_11663/HarishChandraTriangular.lean) | Triangular PBW Cartan projection, affine root-shift automorphism, `glHCMap`, filtration bounds, and highest-weight evaluation for `𝔤𝔩_m(ℂ)`. |
 | [`HarishChandraGl.lean`](Papers/arxiv_2411_11663/HarishChandraGl.lean) | Filtered Harish-Chandra algebra isomorphism `glHarishChandra : Z(U(𝔤𝔩_m(ℂ))) ≃ₐ[ℂ] ℂ[x_1,...,x_m]^{S_m}` with strict PBW degree compatibility and infinitesimal characters. |
 | [`HarishChandra.lean`](Papers/arxiv_2411_11663/HarishChandra.lean) | Product extension `prodGlHarishChandra` for `𝔤𝔩_k(ℂ) × 𝔤𝔩_m(ℂ)` with strict PBW filtration compatibility and simultaneous highest-weight evaluation. |
-| [`SpinModule.lean`](Papers/arxiv_2411_11663/SpinModule.lean) | Grassmannian symmetric pair `(𝔤𝔩_n(ℂ), 𝔤𝔩_k(ℂ) ⊕ 𝔤𝔩_{n-k}(ℂ))`, trace quadratic form `Q_𝔭`, spin module `S = ⋀ 𝔭⁺`, `α : U(𝔨) → Cl(𝔭)` (`(1.2)` `\eqref{alpha}`), and `Cl(𝔭)^𝔨 ≃ₐ[ℂ] End_𝔨(S)`. |
+| [`SpinModule.lean`](Papers/arxiv_2411_11663/SpinModule.lean) | Grassmannian symmetric pair `(𝔤𝔩_n(ℂ), 𝔤𝔩_k(ℂ) ⊕ 𝔤𝔩_{n-k}(ℂ))`, trace quadratic form `Q_𝔭`, spin module `S = ⋀ 𝔭⁺`, `α : U(𝔨) → Cl(𝔭)` `(1.2)`, and `Cl(𝔭)^𝔨 ≃ₐ[ℂ] End_𝔨(S)`. |
 | [`SpinHighestWeight.lean`](Papers/arxiv_2411_11663/SpinHighestWeight.lean) | Explicit bivector/creation-annihilation formulas on `S`, exterior-power `𝔨`-stability, and right-justified Young-diagram highest-weight vectors `v_λ`. |
 | [`SpinComponents.lean`](Papers/arxiv_2411_11663/SpinComponents.lean) | Irreducibility of cyclic spin summands `E_{σ_λ ρ - ρ_k}`, pairwise non-isomorphism across distinct `λ`, and product Weyl-dimension formula. |
 | [`SpinDecomposition.lean`](Papers/arxiv_2411_11663/SpinDecomposition.lean) | Dual Cauchy identity for `k × (n-k)` diagrams, multiplicity-free decomposition `S = ⨁_λ E_λ`, orthogonal projections `π_λ`, and `Cl(𝔭)^𝔨 ≃ₐ[ℂ] (BoxDiagram k (n - k) → ℂ)`. |
-| [`CliffordCohomology.lean`](Papers/arxiv_2411_11663/CliffordCohomology.lean) | Compact homogeneous Grassmannian `U(n)/(U(k)×U(n-k)) ≃ₜ Gr(k, ℂ^n)`, central `tikzcd` square, Lemma 2.2 witness, unlabeled Remark 2.4 (`disjointOrbitEval_surjective`), and Theorem 1.4 (`structureAlgEquiv`). |
-| [`CartanBorelExterior.lean`](Papers/arxiv_2411_11663/CartanBorelExterior.lean) | Lie derivations on `⋀ 𝔭` and `⋀ 𝔭^*`, Chevalley `equivExterior` intertwining, Cartan–Borel isomorphism `(1.1)` (`\eqref{thmCB}`) via `gr α`, and top-degree wedge product `grAlphaSchur_mul`. |
-| [`Examples.lean`](Papers/arxiv_2411_11663/Examples.lean) | Two-row Schur evaluation formulas, general matrix-Hadamard bridge, worked `2 × 2` Example 3.1 (`15` bullet products), and `s_{(1,1)}` / `M` / `M⁻¹` errata proofs. |
-| [`Example32.lean`](Papers/arxiv_2411_11663/Example32.lean) | Worked `2 × 3` Example 3.2 (`10 × 10` inverse pair, all `45` bullet products, `10×10×10` LR recovery) and `𝔤𝔩_3 ⊕ 𝔤𝔩_2` erratum counterexamples. |
+| [`CliffordCohomology.lean`](Papers/arxiv_2411_11663/CliffordCohomology.lean) | Compact homogeneous Grassmannian `U(n)/(U(k)×U(n-k)) ≃ₜ Gr(k, ℂ^n)`, central `tikzcd` square, Lemma 2.2 witness, unlabeled Remark 2.4 (`disjointOrbitEval_surjective`), and Grassmannian Theorem 1.4 (`structureAlgEquiv`). |
+| [`CartanBorelExterior.lean`](Papers/arxiv_2411_11663/CartanBorelExterior.lean) | Lie derivations on `⋀ 𝔭` and `⋀ 𝔭^*`, Chevalley `equivExterior` intertwining, Cartan–Borel isomorphism `(1.1)` via `gr α`, and top-degree wedge product `grAlphaSchur_mul`. |
+| [`Examples.lean`](Papers/arxiv_2411_11663/Examples.lean) | Two-row Schur evaluation formulas, general matrix-Hadamard bridge, worked `2 × 2` Example 3.1 (`15` bullet products), and `s_{(1,1)}` / `M` / `M⁻¹` discrepancy proofs. |
+| [`Example32.lean`](Papers/arxiv_2411_11663/Example32.lean) | Worked `2 × 3` Example 3.2 (`10 × 10` inverse pair, all `45` bullet products, `10×10×10` LR recovery) and `𝔤𝔩_3 ⊕ 𝔤𝔩_2` discrepancy counterexamples. |
 | [`LittlewoodRichardson.lean`](Papers/arxiv_2411_11663/LittlewoodRichardson.lean) | Theorem 1.5, box-choice corollaries, repaired Algorithm 1 + counterexamples, `(n=4, k=2)` non-vacuity, and `GL_m(ℂ)` Hom-multiplicity. |
 
 ## Source-to-Lean Correspondence
@@ -71,23 +86,31 @@ All line numbers refer to `main.tex` (`arXiv:2411.11663v1`):
   - Compact symmetric space `U(n)/(U(k) × U(n - k)) ≅ Gr(k, ℂ^n)` (`main.tex:547–548`):
     `grassmannCompactQuotientHomeomorph`, `grassmannStabilizerMulEquiv`, `grassmannStabilizerHomeomorph`
     (`CliffordCohomology.lean`).
-  - Cartan–Borel isomorphism `(1.1)` (`\eqref{thmCB}`, `main.tex:549–556, 574–580, 602–604`):
+  - Cartan–Borel isomorphism `(1.1)` (`main.tex:549–556, 574–580, 602–604`):
     `typeAPositiveQuotientEquivSchubert` (`TypeASchubertBridge.lean`),
     `cartanBorelAlgEquiv`, `cartanBorelDualAlgEquiv`, `schubertRingEquivExteriorInvariants`
     (`CartanBorelExterior.lean`).
   - Tensor-product multiplicity `\dim \Hom_{\mathrm{GL}_m(\mathbb{C})}(V_\nu, V_\lambda \otimes V_\mu) = c^\nu_{\lambda\mu}` (`main.tex:563–566`):
     `finrank_intertwiningMap_weylRepOfShape_tprod` (`LittlewoodRichardson.lean`).
-  - Grassmannian symmetric pair, `\alpha : U(\mathfrak{k}) \to \mathrm{Cl}(\mathfrak{p})` `(1.2)` (`\eqref{alpha}`), `W^1` `(1.3)` (`\eqref{w1}`), spin module `S`, and
+  - Grassmannian symmetric pair, `\alpha : U(\mathfrak{k}) \to \mathrm{Cl}(\mathfrak{p})` `(1.2)`, `W^1` `(1.3)`, spin module `S`, and
     `\mathrm{Cl}(\mathfrak{p})^{\mathfrak{k}} \cong \mathrm{End}_{\mathfrak{k}}(S) = \mathrm{Pr}(S)` (`main.tex:574–593`):
     `grassmannInvolution`, `isSymmetricDecomposition_grassmann`, `alphaLie`, `alphaAlg`,
     `alphaLie_eq_quarter_sum_mul_dualBasis`, `cliffordEquivEndSpin`, `cliffordInvariantsEquivEnd`
     (`SpinModule.lean`), `isInternal_spinComponent`, `endSpinEquivPi`, `cliffordInvariantsEquivPi`
     (`SpinDecomposition.lean`).
-  - **Theorem 1.4 (`\label{thm:structure}`, `main.tex:594–600`)** [Grassmannian pair]:
-    `structureAlgEquiv`, `structureAlgEquiv_mk`, `structureAlgEquiv_mem_filtration_two_mul_iff`,
-    `mem_filtration_two_mul_iff_alphaSchurBasis_repr`, `finrank_cliffordInvariants_inf_filtration_two_mul`,
-    `cliffordInvariants_inf_filtration_two_mul_add_one` (`CliffordCohomology.lean`).
-  - **Theorem 1.5 (`\label{thm:main}`, `main.tex:608–620`)**:
+  - **Theorem 1.4 (`main.tex:594–600`)**:
+    - *General equal-rank symmetric pairs*: `EqualRankSymmetricPair.equalRankStructureAlgEquiv`,
+      `EqualRankSymmetricPair.equalRankStructureAlgEquiv_mk`,
+      `EqualRankSymmetricPair.equalRankAlphaWeylHom_mem_filtration_two_mul`,
+      `EqualRankSymmetricPair.equalRankCliffordInvariants_inf_filtration_two_mul_add_one`,
+      `EqualRankSymmetricPair.compactRealFormStructureAlgEquiv`, and the `(SU(2), U(1))` witness
+      `EqualRankSymmetricPair.suTwoStructureAlgEquiv` (`EqualRankStructure.lean`).
+    - *Grassmannian pair*: `structureAlgEquiv`, `structureAlgEquiv_mk`,
+      `structureAlgEquiv_mem_filtration_two_mul_iff`,
+      `mem_filtration_two_mul_iff_alphaSchurBasis_repr`,
+      `finrank_cliffordInvariants_inf_filtration_two_mul`,
+      `cliffordInvariants_inf_filtration_two_mul_add_one` (`CliffordCohomology.lean`).
+  - **Theorem 1.5 (`main.tex:608–620`)**:
     `theorem_main_hadamard_exteriorInvariants`, `theorem_main_hadamard_exteriorDualInvariants`,
     `theorem_main_boxSchurSubspace_hadamard`, `theorem_main_schubertRing_hadamard`,
     `theorem_main_matrix_equation` (`LittlewoodRichardson.lean`); `n × (n - k)` vs. `k × (n - k)`
@@ -95,30 +118,51 @@ All line numbers refer to `main.tex` (`arXiv:2411.11663v1`):
   - **Box-choice corollaries (`main.tex:628–631`)**:
     `fitsInBox_of_card_le`, `lrCoeff_recovered_at_double_degree_box` (for arbitrary `λ, μ, ν` via
     `n = 2(|λ| + |μ|)`, `k = |λ| + |μ|`), `lrCoeff_recovered_in_containing_box` (`LittlewoodRichardson.lean`).
-  - **Algorithm 1 (`\label{a:alg1}`, `main.tex:635–665`)**:
+  - **Algorithm 1 (`main.tex:635–665`)**:
     `algorithm1Repaired`, `algorithm1Repaired_eq_lrCoeff` (`LittlewoodRichardson.lean`); source `ρ`
     duplication/shift and transpose convention discrepancies witnessed by
     `alg1_source_rho_length_and_noninjective` and `alg1_untransposed_mulVec_counterexample_ex31`.
 
-- **Section 2 — Description of `\mathrm{Cl}(\mathfrak{p})^{\mathfrak{k}}` (`\label{s:prelims}`, `main.tex:673–773`)**:
+- **Section 2 — Description of `\mathrm{Cl}(\mathfrak{p})^{\mathfrak{k}}` (`main.tex:673–773`)**:
+  - Equal-rank compact/reductive symmetric pair setup, compatible bases, Weyl embedding, and `W^1` (`main.tex:673–677`):
+    `EqualRankSymmetricPair`, `EqualRankSymmetricPair.ofCompactRealForm` (`EqualRankSpin.lean`),
+    `EqualRankSymmetricPair.b𝔤`, `EqualRankSymmetricPair.b𝔨`, `EqualRankSymmetricPair.weylEmbed`,
+    `EqualRankSymmetricPair.W1`, `EqualRankSymmetricPair.existsUnique_mul_mem_W1` (`EqualRankWeyl.lean`).
   - Spin decomposition & filtration correspondence (`main.tex:677–695`):
-    `spinHighestWeightVector`, `spinRowWeight`, `spinColWeight` (`SpinHighestWeight.lean`),
-    `isIrreducible_spinComponent`, `finrank_spinComponent` (`SpinComponents.lean`),
-    `isInternal_spinComponent`, `isInternal_spinComponent_exteriorPower` (`SpinDecomposition.lean`),
-    together with the normal-ordered Grassmannian filtration proof of Theorem 1.4
-    (`cliffordInvariants_inf_filtration_two_mul_add_one`,
-    `structureAlgEquiv_mem_filtration_two_mul_iff`, `CliffordCohomology.lean`).
-  - Evaluation map `\mathrm{ev}_\rho` `(2.1)` (`\eqref{evrho}`), ideals `I_\rho`, `I_+`, and Grassmannian commutative `tikzcd` square (`main.tex:696–702, 750–756`):
-    `orbitEval`, `shiftedWeylIdeal`, `positiveWeylIdeal` (`WeylOrbitEval.lean`), `typeAOrbitEval`,
-    `typeAShiftedIdeal`, `typeAPositiveIdeal` (`TypeASchubertBridge.lean`), `leviHarishChandra`,
-    `alphaCenterHom`, `cliffordInvariantsEquivShufflePi_alphaCenterHom` (`CliffordCohomology.lean`).
-  - **Lemma 2.2 (`\label{l::alphaSurjective}`, `main.tex:703–728`)**:
-    `orbitEval_surjective` (`WeylOrbitEval.lean`), `typeAOrbitEval_surjective` (`TypeASchubertBridge.lean`),
-    `alphaCenterHom_surjective` (`CliffordCohomology.lean`); `1 / |W_{\mathfrak{k}}|` proof-normalization note
-    witnessed by `lemma22_normalized_interpolator_ne_one_four_two`.
-  - **Lemma 2.3 (`\label{l::Icodim}`, `main.tex:734–745`)**:
+    - *General equal-rank pairs*: `EqualRankSymmetricPair.SpinModule`,
+      `EqualRankSymmetricPair.cliffordEquivEndSpin`, `EqualRankSymmetricPair.alphaAlg`,
+      `EqualRankSymmetricPair.spinHighestWeightVector` (`EqualRankSpinDecomp.lean`),
+      `EqualRankSymmetricPair.isIrreducible_spinComponent`,
+      `EqualRankSymmetricPair.isEmpty_lieModuleEquiv_spinComponent_of_ne`,
+      `EqualRankSymmetricPair.isInternal_spinComponent` (`EqualRankSpinKostant.lean`),
+      `EqualRankSymmetricPair.equalRankCliffordInvariantsEquivPi`,
+      `EqualRankSymmetricPair.equalRankHarishChandra` (`EqualRankHarishChandra.lean`), and
+      `EqualRankSymmetricPair.equalRankCliffordInvariants_inf_filtration_two_mul_add_one`
+      (`EqualRankStructure.lean`).
+    - *Grassmannian pair*: `spinHighestWeightVector`, `spinRowWeight`, `spinColWeight`
+      (`SpinHighestWeight.lean`), `isIrreducible_spinComponent`, `finrank_spinComponent`
+      (`SpinComponents.lean`), `isInternal_spinComponent`, `isInternal_spinComponent_exteriorPower`
+      (`SpinDecomposition.lean`), and `structureAlgEquiv_mem_filtration_two_mul_iff`
+      (`CliffordCohomology.lean`).
+  - Evaluation map `\mathrm{ev}_\rho` `(2.1)`, ideals `I_\rho`, `I_+`, and commutative `tikzcd` square (`main.tex:696–702, 750–756`):
+    `orbitEval`, `shiftedWeylIdeal`, `positiveWeylIdeal` (`WeylOrbitEval.lean`),
+    `EqualRankSymmetricPair.equalRankAlphaCenterHom`,
+    `EqualRankSymmetricPair.equalRankCliffordInvariantsEquivPi_equalRankAlphaCenterHom` (`EqualRankStructure.lean`),
+    `typeAOrbitEval`, `typeAShiftedIdeal`, `typeAPositiveIdeal` (`TypeASchubertBridge.lean`),
+    `leviHarishChandra`, `alphaCenterHom`, `cliffordInvariantsEquivShufflePi_alphaCenterHom`
+    (`CliffordCohomology.lean`).
+  - **Lemma 2.2 (`main.tex:703–728`)**:
+    `orbitEval_surjective` (`WeylOrbitEval.lean`), `EqualRankSymmetricPair.equalRankOrbitEval_surjective`,
+    `EqualRankSymmetricPair.equalRankAlphaCenterHom_surjective` (`EqualRankStructure.lean`),
+    `typeAOrbitEval_surjective` (`TypeASchubertBridge.lean`), `alphaCenterHom_surjective`
+    (`CliffordCohomology.lean`); `1 / |W_{\mathfrak{k}}|` proof-normalization note witnessed by
+    `lemma22_normalized_interpolator_ne_one_four_two`.
+  - **Lemma 2.3 (`main.tex:734–745`)**:
     `finrank_quotient_shiftedWeylIdeal`, `finrank_quotient_positiveWeylIdeal`,
     `ker_orbitEval_eq_shiftedWeylIdeal`, `orbitEvalQuotientAlgEquiv` (`WeylOrbitEval.lean`),
+    `EqualRankSymmetricPair.finrank_quotient_equalRankShiftedWeylIdeal`,
+    `EqualRankSymmetricPair.ker_equalRankOrbitEval_eq_shiftedWeylIdeal`,
+    `EqualRankSymmetricPair.equalRankOrbitEvalQuotientAlgEquiv` (`EqualRankStructure.lean`),
     `finrank_quotient_typeAShiftedIdeal`, `typeAShiftedQuotientAlgEquiv` (`TypeASchubertBridge.lean`).
   - **Remark 2.4 (unlabeled, `main.tex:758–761`)**:
     `disjointOrbitEval`, `disjointOrbitEval_surjective` (`CliffordCohomology.lean`, polynomial
@@ -129,7 +173,7 @@ All line numbers refer to `main.tex` (`arXiv:2411.11663v1`):
     `grAlphaSchur_mul` (`CartanBorelExterior.lean`) combined with `hadamard_degProj_eq_lrCoeff`
     (`LittlewoodRichardson.lean`).
 
-- **Section 3 — Examples (`\label{s:apptoLR}`, `main.tex:779–929`)**:
+- **Section 3 — Examples (`main.tex:779–929`)**:
   - **Example 3.1 (`\mathfrak{gl}_4`, `\mathfrak{gl}_2 \oplus \mathfrak{gl}_2`, `2 × 2` box, `main.tex:783–839`)**:
     `ex31OrbitPoints_eq`, `ex31SchurEval_eq`, `ex31M`, `ex31MInv`, `ex31M_mul_ex31MInv`, all `15`
     deformed bullet products (`ex31_bullet_10_10`–`ex31_bullet_22_22`), and `ex31Bullet_degProj_eq_lrCoeff`
@@ -139,7 +183,7 @@ All line numbers refer to `main.tex` (`arXiv:2411.11663v1`):
   - **Example 3.2 (`\mathfrak{gl}_5`, `\mathfrak{gl}_2 \oplus \mathfrak{gl}_3`, `2 × 3` box, `main.tex:841–929`)**:
     `ex32OrbitPoints_eq`, `ex32SchurEval_eq`, `ex32M`, `ex32MInv`, `ex32M_mul_ex32MInv`, all `45`
     deformed bullet products (`ex32_bullet_10_10`–`ex32_bullet_33_33`), and `ex32Bullet_degProj_eq_lrCoeff`
-    (`Example32.lean`), plus erratum witnesses `ex32_gl3_gl2_rowLen_not_fitsInBox` and
+    (`Example32.lean`), plus discrepancy witnesses `ex32_gl3_gl2_rowLen_not_fitsInBox` and
     `ex32_gl3_gl2_no_eval_neg64`.
 
 ## Verification
@@ -162,7 +206,7 @@ and the faithful formalization in `Papers/arxiv_2411_11663/`. Every item below i
 compiling Lean 4 counterexample/comparison theorem (proved under standard Lean axioms inside
 `namespace Papers.arxiv_2411_11663`) and a verified sharp repair used for all downstream results.
 
-### 1. Theorem 1.5 (`\label{thm:main}`, `main.tex:616`): `n × (n - k)` vs. `k × (n - k)` Box Index
+### 1. Theorem 1.5 (`main.tex:616`): `n × (n - k)` vs. `k × (n - k)` Box Index
 
 - **Source statement (`main.tex:616`, `arXiv:2411.11663v1`)**:
   The linear isomorphism in Part 2 of Theorem 1.5 typesets the polynomial Schur subspace as
@@ -181,7 +225,7 @@ compiling Lean 4 counterexample/comparison theorem (proved under standard Lean a
   `Papers.arxiv_2411_11663.theorem_main_schubertRing_hadamard`, and
   `Papers.arxiv_2411_11663.theorem_main_matrix_equation`.
 
-### 2. Algorithm 1 (`\label{a:alg1}`, `main.tex:643, 650, 653, 657`): Weyl Vector Length and Matrix Transpose Convention
+### 2. Algorithm 1 (`main.tex:643, 650, 653, 657`): Weyl Vector Length and Matrix Transpose Convention
 
 - **Source statements (`main.tex:643, 650, 653, 657`, `arXiv:2411.11663v1`)**:
   1. Line `643` defines `\rho = \{\frac{n+1}{2}, \frac{n+1}{2} - 1, \dots, \frac{n+1}{2} - (n - 1),
@@ -216,7 +260,7 @@ compiling Lean 4 counterexample/comparison theorem (proved under standard Lean a
   recovering `Nat.card (TauCeti.LRTableau lam.1 ν.1 mu.1)` for all `k, m` and all partitions in the
   `k × m` box.
 
-### 3. Lemma 2.2 Proof (`\label{l::alphaSurjective}`, `main.tex:725`): Normalization Factor `1 / |W_{\mathfrak{k}}|`
+### 3. Lemma 2.2 Proof (`main.tex:725`): Normalization Factor `1 / |W_{\mathfrak{k}}|`
 
 - **Source statement (`main.tex:725`, `arXiv:2411.11663v1`)**:
   Starting from an interpolator `Q_\sigma` with `Q_\sigma(\sigma\rho) = 1` and

@@ -1,13 +1,15 @@
 # Simultaneous Estimation of Piecewise Constant Coefficients in Elliptic PDEs via Bayesian Level-Set Methods
 
-Formalization in Lean 4 of *Simultaneous Estimation of Piecewise Constant Coefficients in Elliptic PDEs via Bayesian Level-Set Methods* (`arXiv:2404.11552v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of *Simultaneous Estimation of Piecewise Constant Coefficients in Elliptic PDEs via Bayesian Level-Set Methods* (`arXiv:2404.11552v2`).
 
 ## Source & Attribution
 
 - **Title**: *Simultaneous Estimation of Piecewise Constant Coefficients in Elliptic PDEs via Bayesian Level-Set Methods*
 - **Author(s)**: Anuj Abhishek, Thilo Strauss, Taufiquar Khan
 - **Copyright**: Copyright © 2025 Anuj Abhishek, Thilo Strauss, Taufiquar Khan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2404.11552 (`arXiv:2404.11552v1`); arXiv stat.AP (2025)
+- **Source**: https://arxiv.org/abs/2404.11552 (`arXiv:2404.11552v2`); arXiv stat.AP (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -16,7 +18,7 @@ Formalization in Lean 4 of *Simultaneous Estimation of Piecewise Constant Coeffi
 
 All formal theorems, propositions, lemmas, and counterexamples in this directory are proved unconditionally under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry` and zero extra axioms.
 
-- **Formalized mathematical scope (Sections 1–5 of `arXiv:2404.11552v1`)**:
+- **Formalized mathematical scope (Sections 1–5 of `arXiv:2404.11552v2`)**:
   - **Theorem 1.1** (`theorem_1_1_infinite_dim_bayes`): existence, absolute continuity, and Radon–Nikodym derivative of the infinite-dimensional Bayesian posterior (stated for Standard Borel parameter spaces $X$ and measurable observation spaces $Y$, directly generalizing separable Banach spaces with Borel $\sigma$-algebras).
   - **Section 2 & Eqs. (2.1)–(2.7)**: semi-discrete complete-electrode elliptic forward model on a bounded Lipschitz domain $\Omega \subset \mathbb{R} \times E$ with $L$ positive-surface-measure boundary electrodes (`ElectrodeDomain`), stacked multi-experiment operator `concatForwardOp`, and concatenated i.i.d. Gaussian noise equivalence (`blockVec_map_pi_multivariateGaussian`). The ambient dimension $\mathbb{R} \times E$ generalizes the $\mathbb{R}^2$ setting of the paper (recovered at $E = \mathbb{R}$).
   - **Proposition 1** (`proposition_3_1_forward`, `proposition_3_1_converse`): equivalence between the strong Robin–Neumann boundary value problem (`IsStrongElectrodeSolution`) and the weak variational identity $B((u, U), (v, V); a, b) = -\sum_{l=1}^L F_l V_l$ on $\mathbb{H} = H^1(\Omega) \oplus \mathbb{R}^L$.
@@ -26,11 +28,11 @@ All formal theorems, propositions, lemmas, and counterexamples in this directory
   - **Section 5, Lemma 5.1 & Theorem 5.2** (`potentialPhi`, `partitionZ`, `lemma_5_1_part1`, `lemma_5_1_part2`, `lemma_5_1_part3`, `partitionZ_bounds`, `posteriorMeasure`, `rnDeriv_posteriorMeasure`, `condDistrib_eq_posteriorMeasure`, `theorem_5_2_hellinger_lipschitz`, `admissiblePrior`, `admissiblePosterior`, `theorem_5_2_admissiblePosterior_hellinger_lipschitz`): regularity of $\Phi$, positive normalization bounds $0 < \exp(-K(\rho)) \le Z(y) \le 1$, posterior existence as a conditional distribution (`condDistrib`), Radon–Nikodym formula, and Hellinger–Lipschitz stability in data $y$ on both $C(\overline{\Omega})^2$ and the pushforward $L^2(\Omega)^2$ coefficient space.
   - **Concrete intended-domain witness** (`unitDiscElectrodeDomain`, `affineFieldGaussianPrior`, `exists_concrete_bayesian_levelSet_witness`): non-vacuous joint instantiation on the 2-electrode unit disc with a spatially varying non-degenerate Gaussian random field prior and bi-level coefficients ($a_{\mathrm{back}} = 1, a_{\mathrm{fore}} = 5, b_{\mathrm{back}} = 0.1, b_{\mathrm{fore}} = 0.5$).
 - **Empirical / numerical boundary (Sections 6–7)**: Section 6 ("Numerical Simulations", finite-element mesh experiments, pCN-MCMC sampling, Matérn covariance empirical diagnostics, Figures 1–5, and Tables 1–2) and Section 7 ("Conclusion") report numerical experiments rather than mathematical theorems and lie outside the formal Lean theorem scope.
-- **Discrepancies & repairs**: Two statement discrepancies in `arXiv:2404.11552v1` (the sign inside $\exp(\Phi)$ in Eq. (5.4) and the omitted uniform sequence bounds in Theorem 3.4) are formalized with concrete counterexamples in [`ErrataCounterexamples.lean`](Papers/arxiv_2404_11552/ErrataCounterexamples.lean) and detailed under `## Formalization Notes` below.
+- **Discrepancies & repairs**: Two statement discrepancies in `arXiv:2404.11552v2` (the sign inside $\exp(\Phi)$ in Eq. (5.4) and the omitted uniform sequence bounds in Theorem 3.4) are formalized with concrete counterexamples in [`ErrataCounterexamples.lean`](Papers/arxiv_2404_11552/ErrataCounterexamples.lean) and detailed under `## Formalization Notes` below.
 
 ## Formalization Notes
 
-### 1. Sign in the Normalizing Constant $Z(y)$ (`Eq. (5.4)`, `interacttfssample.tex:330`, `arXiv:2404.11552v1`)
+### 1. Sign in the Normalizing Constant $Z(y)$ (`Eq. (5.4)`, `interacttfssample.tex:330`, `arXiv:2404.11552v2`)
 
 - **Compiled source claim**: Equation `(5.4)` at `interacttfssample.tex:330` defines the Bayesian normalization factor by
   $$Z(y) = \int_{C(\overline{\Omega}) \times C(\overline{\Omega})} \exp(\Phi(u_1, u_2; y))\,\mu^0(du_1, du_2),$$
@@ -39,7 +41,7 @@ All formal theorems, propositions, lemmas, and counterexamples in this directory
 - **Formal counterexample**: `Papers.arxiv_2404_11552.erratum_eq_5_4_sign_counterexample` (`ErrataCounterexamples.lean`) exhibits `S₁, S₂ : LevelSetSpec 1` and an observation `y` on `unitDiscElectrodeDomain` with `affineFieldGaussianPrior` and `gammaNorm Γ₀ hΓ₀ y = levelSetForwardBound ... + 1`, proving that $\frac{1}{2} \le \Phi(u_1, u_2; y)$ everywhere, $\exp(\Phi(\cdot; y))$ is $\mu^0$-integrable, and `exp (1 / 2) ≤ unrepairedPartitionZ ... y` (`1 < unrepairedPartitionZ ... y`).
 - **Repair in formalization**: `partitionZ` (`ForwardPotential.lean`) defines $Z(y)$ using $\exp(-\Phi(u_1, u_2; y))$, matching Eq. `(5.8)` and `interacttfssample.tex:408`; `partitionZ_bounds` and `rnDeriv_posteriorMeasure` (`BayesianPosterior.lean`) prove $0 < \exp(-K(\rho)) \le Z(y) \le 1$ and $\int Z(y)^{-1} \exp(-\Phi)\,d\mu^0 = 1$.
 
-### 2. Uniform Sequence Ellipticity Bounds in Theorem 3.4 (`Definition 3.3`, `interacttfssample.tex:244-251, 258-260`, `arXiv:2404.11552v1`)
+### 2. Uniform Sequence Ellipticity Bounds in Theorem 3.4 (`Definition 3.3`, `interacttfssample.tex:244-251, 258-260`, `arXiv:2404.11552v2`)
 
 - **Compiled source claim**: Definition 3.3 (`interacttfssample.tex:244-251`) defines $\mathcal{A}(\Omega)$ as measurable functions $f : \Omega \to \mathbb{R}$ that are piecewise constant on finitely many disjoint open pieces whose closures cover $\overline{\Omega}$ and admit function-dependent constants $0 < c_m < f(x) < c_M$. Theorem 3.4 (`interacttfssample.tex:258-260`) asserts that if $a, b \in \mathcal{A}(\Omega)$ and sequences $(a_\epsilon), (b_\epsilon) \subset \mathcal{A}(\Omega)$ converge in measure to $a, b$, then $\|\mathcal{M}(a_\epsilon, b_\epsilon) - \mathcal{M}(a, b)\|_* \to 0$ and $\|\Pi \circ \mathcal{M}(a_\epsilon, b_\epsilon) - \Pi \circ \mathcal{M}(a, b)\|_{\ell^2} \to 0$, without assuming a uniform lower bound $m > 0$ (or upper bound $M$) independent of $\epsilon$. (In the proof at `interacttfssample.tex:275`, the text implicitly invokes "$a_\epsilon, b_\epsilon, a$ and $b$ are all bounded above and below" as if uniform in $\epsilon$.)
 - **Why it fails**: Without a uniform positive lower ellipticity bound $0 < m \le a_n, b_n$, a sequence in $\mathcal{A}(\Omega)$ can degenerate on a shrinking boundary annulus near the electrodes while still converging in measure to $a \equiv 1$, causing the electrode voltages $\|\Pi(\mathcal{M}(a_n, b_n))\|$ to blow up to $+\infty$.

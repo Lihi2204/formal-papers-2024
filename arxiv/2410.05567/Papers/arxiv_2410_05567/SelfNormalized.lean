@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zifeng Zhang, Peng Ding, Wen Zhou, Haonan
    Wang, "With random regressors, least squares inference is robust to correlated errors with
-   unknown correlation structure", arXiv:2410.05567, https://arxiv.org/abs/2410.05567v1. Original
+   unknown correlation structure", arXiv:2410.05567, https://arxiv.org/abs/2410.05567v2. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.Probability.Moments.SubGaussian.Basic
 
 Non-asymptotic concentration bounds for $v = \varepsilon / \|\varepsilon\|_2$
 ($\varepsilon = \sigma V^{1/2} w$) and quadratic error statistics
-(`ArxivVersionFinal.tex`, `arXiv:2410.05567v1`,
+(`ArxivVersionFinal.tex`, `arXiv:2410.05567v2`,
 Lemmas A.1, A.2(a), S.12--S.14).
 -/
 

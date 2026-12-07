@@ -26,7 +26,7 @@ import TauCeti.Probability.PointProcess.Poisson.OccurrenceTime
 
 Time-rescaling identities, almost-sure finiteness, Markov-chain crossing coupling, exact fractional
 overshoot law/density `⌈A⌉ - A`, and Hodge's expected above-line duration `𝔼[A] = 1 / κ` for
-Banerjee, Erera, and Toriello (`arXiv:2403.11443v1`, Sections 2.2 and 2.5), under standard axioms.
+Banerjee, Erera, and Toriello (`arXiv:2403.11443v2`, Sections 2.2 and 2.5), under standard axioms.
 
 ## Main declarations
 
@@ -41,7 +41,7 @@ Banerjee, Erera, and Toriello (`arXiv:2403.11443v1`, Sections 2.2 and 2.5), unde
 
 ## Source correspondence
 
-- `_main.tex` (`arXiv:2403.11443v1`): Sections 2.2.2 (lines
+- `_main.tex` (`arXiv:2403.11443v2`): Sections 2.2.2 (lines
   307–310) and 2.5 (lines 428–438).
 -/
 

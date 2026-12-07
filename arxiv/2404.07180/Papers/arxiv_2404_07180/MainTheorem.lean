@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luka Milićević, "Good bounds for sets
-   lacking skew corners", arXiv:2404.07180, https://arxiv.org/abs/2404.07180v1. Original paper
+   lacking skew corners", arXiv:2404.07180, https://arxiv.org/abs/2404.07180v2. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Data.Int.Interval
 # Main Theorems: Behrend-Shape Bounds for Skew-Corner-Free and Six-Point-Free Sets
 
 This module completes the formalization of Luka Milićević's paper *Good bounds for sets lacking skew
-corners* (`arXiv:2404.07180v1`) under standard Lean axioms (`propext`, `Classical.choice`,
+corners* (`arXiv:2404.07180v2`) under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`):
 
 1. **`skewCornerFree_zmod_bound`**: iterates `density_increment_sub` from `BohrSet.univBohr N` on

@@ -1,5 +1,7 @@
 # Confluent Vandermonde Matrix and Related Topics (`arXiv:2403.01474`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All four items below concern minor typographical or display discrepancies in `vch.tex` (`arXiv:2403.01474`, dated 2025-08-25). Each discrepancy has an explicit counterexample witness in Lean under standard Lean axioms together with the exact corrected formulation.
@@ -37,7 +39,7 @@ All four items below concern minor typographical or display discrepancies in `vc
 - **Title**: *Confluent Vandermonde matrix and related topics*
 - **Author(s)**: Chi-Kwong Li, Jephian C. -H. Lin
 - **Copyright**: Copyright © 2025 Chi-Kwong Li, Jephian C. -H. Lin (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2403.01474 (`arXiv:2403.01474`); arXiv math.CO (2025)
+- **Source**: https://arxiv.org/abs/2403.01474 (`arXiv:2403.01474v3`); arXiv math.CO (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

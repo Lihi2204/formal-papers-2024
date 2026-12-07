@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Diyi Liu, Weijie Du, Lin Lin, James P.
    Vary, Chao Yang, "An Efficient Quantum Circuit for Block Encoding a Pairing Hamiltonian",
-   arXiv:2402.11205 (v1), https://arxiv.org/abs/2402.11205. Original paper copyright (c) 2024
+   arXiv:2402.11205 (v3), https://arxiv.org/abs/2402.11205. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ public import Papers.arxiv_2402_11205.Defs
 
 This module constructs the elementary quantum gates and composite $U_\ell$ and $O_C$ circuits on
 the four-register workspace `OCReg m n` (`(v, a, ℓ, j)`) shared across Sections 4 and 5 of
-`arXiv:2402.11205v1`:
+`arXiv:2402.11205v3`:
 
 1. **Workspace and elementary gate slices**:
    - `OCReg m n`: validation qubit `v : Bool`, controlling ancilla `a : Bool`, `m`-qubit selection
@@ -111,13 +111,13 @@ private def offGate4LiteralPerm (m n : ℕ) : Equiv.Perm (OCReg m n) where
   left_inv := fun ⟨v, a, ℓ, j⟩ ↦ by dsimp only; split_ifs <;> simp
   right_inv := fun ⟨v, a, ℓ, j⟩ ↦ by dsimp only; split_ifs <;> simp
 
-/-- Diagonal $U_\ell$ block (`Figure 7`, `\label{fig:oc3}`, `p = q`): multi-controlled NOT flipping
-the validation qubit `v` when `ℓ = ℓ₀` and `j p = true`. -/
+/-- Diagonal $U_\ell$ block (`Figure 7`, `circuit.tex:257-270`, `p = q`): multi-controlled NOT
+flipping the validation qubit `v` when `ℓ = ℓ₀` and `j p = true`. -/
 def uBlockDiag (m n : ℕ) (ℓ₀ : Fin m → Bool) (p : Fin n) :
     Matrix (OCReg m n) (OCReg m n) ℂ :=
   Matrix.of fun s₁ s₂ : OCReg m n ↦ if s₁ = diagPerm m n ℓ₀ p s₂ then 1 else 0
 
-/-- Slice 1 of off-diagonal $U_\ell$ (`Figure 6`, `\label{fig:oc2}`, column 1): multi-controlled
+/-- Slice 1 of off-diagonal $U_\ell$ (`Figure 6`, `circuit.tex:211-225`, column 1): multi-controlled
 NOT flipping controlling ancilla `a` when `v = true ∧ ℓ = ℓ₀ ∧ j p = false ∧ j q = true`. -/
 def uOffGate1 (m n : ℕ) (ℓ₀ : Fin m → Bool) (p q : Fin n) :
     Matrix (OCReg m n) (OCReg m n) ℂ :=
@@ -191,7 +191,7 @@ lemma pauliXVal_def (m n : ℕ) :
       (1 : Matrix (Bool × (Fin m → Bool) × (Fin n → Bool))
         (Bool × (Fin m → Bool) × (Fin n → Bool)) ℂ) := by rfl
 
-/-- Complete gate-level $O_C$ oracle circuit (`Figure 5`, `\label{fig:OCsequence}`): initializes
+/-- Complete gate-level $O_C$ oracle circuit (`Figure 5`, `circuit.tex:189-201`): initializes
 `v` via `pauliXVal m n` followed sequentially by `uBlock` for `k = 0, …, L - 1`. -/
 def ocGateCircuit {L : ℕ} (m n : ℕ) (terms : Fin L → Fin n × Fin n) :
     Matrix (OCReg m n) (OCReg m n) ℂ :=

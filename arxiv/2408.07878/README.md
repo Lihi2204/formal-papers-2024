@@ -1,5 +1,7 @@
 # Passive Stability and Adaptive Control of Teleoperated System using Wave Variables and Predictor Techniques (`arXiv:2408.07878`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, passivity theorems, wave-scattering equivalences, predictor formulations, delay-stability analysis, and impedance-calibration derivations from:
 
 > Sridhar B Mudhangulla, Naveen K Rajarajan, and Olugbenga Moses Anubi,

@@ -11,19 +11,18 @@ module
 -/
 
 public import Papers.arxiv_2403_04600.Defs
-public import TauCeti.InformationTheory.Coding.Matrix
-
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.FieldTheory.Finiteness
 import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 import Mathlib.LinearAlgebra.Matrix.DotProduct
 import Mathlib.Tactic.Ring
+import TauCeti.InformationTheory.Coding.Matrix
 import TauCeti.InformationTheory.Coding.Reindex
 
 /-!
 # MacWilliams Equivalence Theorem for Linear Codes over Finite Fields
 
-Formalizes Theorem 2.3 (`\cite[Corollary 1]{Bograt}`, MacWilliams equivalence theorem) from
+Formalizes Theorem 2.3 (Bogart–Goldberg–Gordon, Corollary 1; MacWilliams equivalence theorem) from
 Section 2 of Dastbasteh, Padashnick, Crespo, Grassl, and Sharafi (`arXiv:2403.04600v1`): two
 linear codes of the same block length over a finite field are monomially equivalent if and only if
 they are isometrically equivalent.
@@ -40,7 +39,7 @@ they are isometrically equivalent.
 
 * `arXiv:2403.04600`
   `Equivalence_of_constacyclic_codes_with_shift_constants_of_different_orders.tex`:
-  Theorem 2.3 (`\cite[Corollary 1]{Bograt}`, lines 258–262).
+  Theorem 2.3 (Bogart–Goldberg–Gordon, Corollary 1; lines 258–262).
 
 ## Formalization Notes
 
@@ -556,9 +555,9 @@ private theorem isMonomialEquivalent_of_isIsometricEquivalent_fin {F : Type*} [F
     · rintro ⟨r, rfl⟩
       exact ⟨r, hrow r⟩
 
-/-- **MacWilliams equivalence theorem** (`\cite[Corollary 1]{Bograt}`, Theorem 2.3): two linear
-codes of the same length over a finite field are monomially equivalent if and only if they are
-isometrically equivalent. -/
+/-- **MacWilliams equivalence theorem** (Bogart–Goldberg–Gordon, Corollary 1; Theorem 2.3): two
+linear codes of the same length over a finite field are monomially equivalent if and only if they
+are isometrically equivalent. -/
 theorem isMonomialEquivalent_iff_isIsometricEquivalent {F ι κ : Type*} [Field F] [Finite F]
     [Fintype ι] [Fintype κ] [DecidableEq F] (hcard : Fintype.card ι = Fintype.card κ)
     (C₁ : LinearCode F ι) (C₂ : LinearCode F κ) :

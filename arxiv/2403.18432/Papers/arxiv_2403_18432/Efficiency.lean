@@ -23,37 +23,37 @@ subsampling designs (Section 4) for univariate Poisson regression.
 
 ## Main declarations
 
-* `Papers.«arxiv-2403.18432».affineDensity`, `Papers.«arxiv-2403.18432».affineParam`,
-  `Papers.«arxiv-2403.18432».affineTransformMatrix`: affine pushforward density
+* `Papers.arxiv_2403_18432.affineDensity`, `Papers.arxiv_2403_18432.affineParam`,
+  `Papers.arxiv_2403_18432.affineTransformMatrix`: affine pushforward density
   $z \mapsto |a|^{-1} f((z - b)/a)$, transformed parameter
   $(\beta_0 - \beta_1 b / a, \beta_1 / a)^\top$, and regression transformation matrix $\mathbf{Q}$.
-* `Papers.«arxiv-2403.18432».designInfoMatrix_affine`,
-  `Papers.«arxiv-2403.18432».det_designInfoMatrix_affine`,
-  `Papers.«arxiv-2403.18432».isLocallyDOptimalSubsampling_affine`: congruence identity
+* `Papers.arxiv_2403_18432.designInfoMatrix_affine`,
+  `Papers.arxiv_2403_18432.det_designInfoMatrix_affine`,
+  `Papers.arxiv_2403_18432.isLocallyDOptimalSubsampling_affine`: congruence identity
   $\mathbf{M}(\zeta, \tilde{\boldsymbol{\beta}}) = \mathbf{Q} \mathbf{M}(\xi, \boldsymbol{\beta})
-  \mathbf{Q}^\top$ and Theorem 3.2 (`\label{theorem:equivariant}`).
-* `Papers.«arxiv-2403.18432».dEfficiency`, `Papers.«arxiv-2403.18432».dEfficiency_eq_stdDet`,
-  `Papers.«arxiv-2403.18432».dEfficiency_le_one`, `Papers.«arxiv-2403.18432».dEfficiency_affine`:
+  \mathbf{Q}^\top$ and Theorem 3.2.
+* `Papers.arxiv_2403_18432.dEfficiency`, `Papers.arxiv_2403_18432.dEfficiency_eq_stdDet`,
+  `Papers.arxiv_2403_18432.dEfficiency_le_one`, `Papers.arxiv_2403_18432.dEfficiency_affine`:
   $D$-efficiency $\mathrm{eff}_{D,\alpha}(\xi, \boldsymbol{\beta})$, intercept independence,
   optimality upper bound, and scale-location invariance.
-* `Papers.«arxiv-2403.18432».uniformSubsampling`,
-  `Papers.«arxiv-2403.18432».dEfficiency_uniformSubsampling_ge`: uniform random subsampling
+* `Papers.arxiv_2403_18432.uniformSubsampling`,
+  `Papers.arxiv_2403_18432.dEfficiency_uniformSubsampling_ge`: uniform random subsampling
   $\xi_\alpha$ with density $\alpha f_X$ and lower bound
   $\mathrm{eff}_{D,\alpha}(\xi_\alpha, \boldsymbol{\beta}) \ge \alpha$.
-* `Papers.«arxiv-2403.18432».oneSidedDesign`, `Papers.«arxiv-2403.18432».twoSidedDesign`,
-  `Papers.«arxiv-2403.18432».isSubsamplingDesign_oneSidedDesign`,
-  `Papers.«arxiv-2403.18432».isSubsamplingDesign_twoSidedDesign`: one-sided tail design $\xi_{os}$
+* `Papers.arxiv_2403_18432.oneSidedDesign`, `Papers.arxiv_2403_18432.twoSidedDesign`,
+  `Papers.arxiv_2403_18432.isSubsamplingDesign_oneSidedDesign`,
+  `Papers.arxiv_2403_18432.isSubsamplingDesign_twoSidedDesign`: one-sided tail design $\xi_{os}$
   and two-sided IBOSS-style tail design $\xi_{ts}$.
 
 ## Source correspondence
 
 From `ManuskriptPoisson.tex`:
 
-- Section 3 (`\label{theorem:equivariant}`, lines 356–365) & Appendix A (lines 905–930):
+- Section 3, Theorem 3.2 (lines 356–365) & Appendix A (lines 905–930):
   `affineDensity`, `affineParam`, `affineTransformMatrix`, `regVec_affine`,
   `designInfoMatrix_affine`, `det_designInfoMatrix_affine`,
   `isLocallyDOptimalSubsampling_affine`.
-- Section 4 (`\label{sec:efficiency}`, lines 684–722): `dEfficiency`, `dEfficiency_eq_stdDet`,
+- Section 4 (Efficiency, lines 684–722): `dEfficiency`, `dEfficiency_eq_stdDet`,
   `dEfficiency_le_one`, `dEfficiency_self`, `dEfficiency_affine`, `uniformSubsampling`,
   `isSubsamplingDesign_uniformSubsampling`, `designInfoMatrix_uniformSubsampling`,
   `det_designInfoMatrix_uniformSubsampling`, `dEfficiency_uniformSubsampling_ge`,
@@ -482,7 +482,7 @@ private theorem isLocallyDOptimalSubsampling_affine_mp {a : ℝ} (b : ℝ) (ha :
     add_le_add_iff_left]
   exact hopt.2 f_ξ hξ
 
-/-- Theorem 3.2 (`\label{theorem:equivariant}`): $\xi^*$ is a locally $D$-optimal subsampling
+/-- Theorem 3.2 (lines 360–364): $\xi^*$ is a locally $D$-optimal subsampling
 design at parameter $\boldsymbol{\beta}$ for covariate density $f_X$ if and only if the
 scale-location transformed design $\zeta^*$ with density
 $z \mapsto |a|^{-1} f_{\xi^*}((z - b) / a)$ is locally $D$-optimal at
@@ -504,7 +504,7 @@ theorem isLocallyDOptimalSubsampling_affine {a : ℝ} (b : ℝ) (ha : a ≠ 0)
   rwa [affineDensity_inv b ha f_X, affineParam_inv b ha β,
     affineDensity_inv b ha f_ξ_star] at hback
 
-/-- Slope-parameterized form of Theorem 3.2 (`\label{theorem:equivariant}`). -/
+/-- Slope-parameterized form of Theorem 3.2 (lines 360–364). -/
 theorem isLocallyDOptimalAtSlope_affine {a : ℝ} (b : ℝ) (ha : a ≠ 0)
     {f_X : ℝ → ℝ} {α β₁ : ℝ}
     (hf : IsCovariateDensity f_X) (hm : HasFiniteTiltMoment f_X β₁)
@@ -526,7 +526,7 @@ theorem isLocallyDOptimalAtSlope_affine {a : ℝ} (b : ℝ) (ha : a ≠ 0)
 /-- The $D$-efficiency $\mathrm{eff}_{D,\alpha}(\xi, \boldsymbol{\beta}) =
 \left(\frac{\det \mathbf{M}(\xi, \boldsymbol{\beta})}
 {\det \mathbf{M}(\xi^*(\boldsymbol{\beta}), \boldsymbol{\beta})}\right)^{1/2}$ of a design
-$\xi$ relative to a reference design $\xi^*$ (Section 4, eq. `\label{eq:efficiency}`). -/
+$\xi$ relative to a reference design $\xi^*$ (Section 4, lines 686–689). -/
 def dEfficiency (f_ξ f_ξ_star : ℝ → ℝ) (β : Fin 2 → ℝ) : ℝ :=
   Real.sqrt ((designInfoMatrix f_ξ β).det / (designInfoMatrix f_ξ_star β).det)
 

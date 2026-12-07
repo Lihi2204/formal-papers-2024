@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 James Baglama, Jonathan A. Chávez-Casillas, and Vasilije Perović, "A Hybrid Algorithm for
 Computing a Partial Singular Value Decomposition Satisfying a Given Threshold",
-arXiv:2407.06306 (v1), https://arxiv.org/abs/2407.06306.
+arXiv:2407.06306 (v3), https://arxiv.org/abs/2407.06306.
 Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -23,7 +23,7 @@ This module formalizes the mathematical foundations of one-sided partial singula
 decompositions (PSVDs), Frobenius energy, normalized root mean squared error (NRMSE), and the
 matrix-Pythagoras identity from James Baglama, Jonathan A. Chávez-Casillas, and Vasilije Perović,
 *A Hybrid Algorithm for Computing a Partial Singular Value Decomposition Satisfying a Given
-Threshold* (`arXiv:2407.06306v1`), built directly on the canonical carrier `Matrix.CompactSVD` from
+Threshold* (`arXiv:2407.06306v3`), built directly on the canonical carrier `Matrix.CompactSVD` from
 `PaperLib.Analysis.Matrix.CompactSVD`.
 
 ## Main declarations
@@ -63,7 +63,7 @@ Threshold* (`arXiv:2407.06306v1`), built directly on the canonical carrier `Matr
 ## Source correspondence
 
 Corresponds to `BagCP2024_ARXIV_Version_Submission.tex`
-(`arXiv:2407.06306v1`):
+(`arXiv:2407.06306v3`):
 * Section 1 (`\label{sec:intro}`), `\label{eq:psvd}`: `PartialSVD` (`Matrix.CompactSVD`),
   `PartialSVD.sigmaMat`, `Matrix.CompactSVD.eval`, `PartialSVD.rightResidual`,
   `PartialSVD.leftResidual`, `PartialSVD.IsPartialSVD`, `PartialSVD.IsRightOneSided`,

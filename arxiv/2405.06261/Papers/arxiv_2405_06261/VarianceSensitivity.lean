@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: V. Arvind Rameshwar, Anshoo Tandon, "On
    Improving the Composition Privacy Loss in Differential Privacy for Fixed Estimation Error",
-   arXiv:2405.06261 (v1), https://arxiv.org/abs/2405.06261. Original paper copyright (c) 2025
+   arXiv:2405.06261 (v4), https://arxiv.org/abs/2405.06261. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -16,12 +16,12 @@ public import PaperLib.Probability.PopoviciuVariance
 import Mathlib.Tactic
 
 /-!
-# Single-Grid Mean and Variance Sensitivities (`arXiv:2405.06261v1`, §3 & App. A–C)
+# Single-Grid Mean and Variance Sensitivities (`arXiv:2405.06261v4`, §3 & App. A–C)
 
 Formalizes Section 3 (`pseudo-user.tex`) and Appendices A–C (`app-lem-app1.tex`,
 `app-lem-app2.tex`, `app-varsens.tex`) of V. Arvind Rameshwar and Anshoo Tandon, *On Improving
 the Composition Privacy Loss in Differential Privacy for Fixed Estimation Error*
-(`arXiv:2405.06261v1`):
+(`arXiv:2405.06261v4`):
 
 - **Mean sensitivity (`eq:deltamean`)**: `gridScalarSensitivity_singleMean`,
   `userSensitivity_comp_toGrid`, `userSensitivity_gridMean`.

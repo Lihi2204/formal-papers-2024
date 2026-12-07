@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Nikhil Manoj, G. D. Veerappa Gowda, and Sudarshan Kumar K., "A positivity-preserving second-order
-scheme for multi-dimensional systems of non-local conservation laws", arXiv:2412.18475v1
-(2024-12-24), https://arxiv.org/abs/2412.18475v1. Original paper copyright (c) 2024 the authors,
+scheme for multi-dimensional systems of non-local conservation laws", arXiv:2412.18475v2
+(2024-12-24), https://arxiv.org/abs/2412.18475v2. Original paper copyright (c) 2024 the authors,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,7 +18,7 @@ Proof of the MUSCL reconstruction slope/face bounds (Remark 5.1), dimensional 1D
 decomposition `(5.5)`, single forward Euler and two-stage SSP-RK2 positivity under the CFL
 condition and mesh restriction $\Delta x, \Delta y \le \frac{1}{3M}$ (Theorem 5.1), first-order
 reduction and parameter range consequences (Remarks 5.2–5.3), and exact $\ell^1(\mathbb{Z}^2)$ /
-$L^1(\mathbb{R}^2)$ mass conservation (Corollary 5.1) for `arXiv:2412.18475v1`.
+$L^1(\mathbb{R}^2)$ mass conservation (Corollary 5.1) for `arXiv:2412.18475v2`.
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ $L^1(\mathbb{R}^2)$ mass conservation (Corollary 5.1) for `arXiv:2412.18475v1`.
 
 ## Source correspondence
 
-- `final.tex` (`arXiv:2412.18475v1`):
+- `final.tex` (`arXiv:2412.18475v2`):
   - Section 5, Remark 5.1 (`\label{remark:2}`, lines 516–531):
     `abs_faceXMinus_sub_faceXPlus_le`, `abs_faceYMinus_sub_faceYPlus_le`.
   - Section 5, Theorem 5.1 (`\label{thm:positivity}`, lines 533–664): `sweep1D_eq_decomp`,

@@ -1,5 +1,7 @@
 # Arborescences of Random Covering Graphs (`arXiv:2412.12633v4`)
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Arborescences of Random Covering Graphs* by Muchen Ju, Junjie Ni, Kaixin Wang, and Yihan Xiao (`arXiv:2412.12633v4`, `main-ArXiv.tex`, submitted `2025-06-05`, updated `2025-06-06`). All definitions, propositions, and theorems in Sections 1–4 of the paper—along with the main worked examples and TikZ figures (Examples 2.2, 2.5, 3.5 / Figures 1–2, 3.8, 4.1, and 4.3; excluding the illustrative 2-vertex Example 3.9)—are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero external or custom axioms, inside `namespace Papers.arxiv_2412_12633`.
 
 ## Formalization Notes

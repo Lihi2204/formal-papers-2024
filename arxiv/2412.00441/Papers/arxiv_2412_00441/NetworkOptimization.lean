@@ -33,7 +33,7 @@ Formalizes Section 5.1 analytical results of `arXiv:2412.00441v1` (`main.tex:733
    (`exists_optimal_beamwidth_plp`, `exists_optimal_beamwidth_blp`).
 
 Section 5.2 (mean local delay and optimal transmit probability `p*`) is formalized in
-`Papers.«arxiv-2412.00441».MeanLocalDelay`.
+`Papers.arxiv_2412_00441.MeanLocalDelay`.
 
 ## Source correspondence & errata
 
@@ -182,15 +182,13 @@ theorem plcpDetectionSuccessProb_le_one (lamV lamL : ℝ) {p β σ_bar R α R_P 
     isProbabilityMeasure_plcpProb lamV lamL R_P
   have hβ' : 0 ≤ betaPrime β σ_bar R α := betaPrime_nonneg hβ hσ.le hR.le
   rw [plcpDetectionSuccessProb_def]
-  by_cases hint : Integrable (plcpCondSuccessProb p (betaPrime β σ_bar R α) α R_P a_P b_P)
-      (plcpProb lamV lamL R_P)
-  · calc ∫ ω, plcpCondSuccessProb p (betaPrime β σ_bar R α) α R_P a_P b_P ω
-          ∂(plcpProb lamV lamL R_P)
-        ≤ ∫ _, (1 : ℝ) ∂(plcpProb lamV lamL R_P) :=
-          integral_mono hint (integrable_const 1) fun ω ↦
-            plcpCondSuccessProb_le_one hp0 hp1 hβ' a_P b_P ω
-      _ = 1 := by simp
-  · rw [integral_undef hint]; exact zero_le_one
+  calc ∫ ω, plcpCondSuccessProb p (betaPrime β σ_bar R α) α R_P a_P b_P ω
+        ∂(plcpProb lamV lamL R_P)
+      ≤ ∫ _, (1 : ℝ) ∂(plcpProb lamV lamL R_P) :=
+        integral_mono_of_nonneg (ae_of_all _ fun ω ↦ (plcpCondSuccessProb_pos ..).le)
+          (integrable_const 1) (ae_of_all _ fun ω ↦
+            plcpCondSuccessProb_le_one hp0 hp1 hβ' a_P b_P ω)
+    _ = 1 := by simp
 
 private lemma stronglyMeasurable_intervalIntegral_one_sub_cf {p β_SF' α : ℝ}
     {a b : ℝ × ℝ → ℝ} (ha_meas : Measurable a) (hb_meas : Measurable b) (hab : ∀ x, a x ≤ b x) :
@@ -456,16 +454,13 @@ theorem blcpDetectionSuccessProb_le_one (n_B : ℕ) {lamV R_g p β σ_bar R α R
     isProbabilityMeasure_blcpProb n_B hRg
   have hβ' : 0 ≤ betaPrime β σ_bar R α := betaPrime_nonneg hβ hσ.le hR.le
   rw [blcpDetectionSuccessProb_def]
-  by_cases hint : Integrable
-      (blcpCondSuccessProb n_B p (betaPrime β σ_bar R α) α R_B r₀ a_B b_B)
-      (blcpProb n_B lamV R_g R_B)
-  · calc ∫ ω, blcpCondSuccessProb n_B p (betaPrime β σ_bar R α) α R_B r₀ a_B b_B ω
-          ∂(blcpProb n_B lamV R_g R_B)
-        ≤ ∫ _, (1 : ℝ) ∂(blcpProb n_B lamV R_g R_B) :=
-          integral_mono hint (integrable_const 1) fun ω ↦
-            blcpCondSuccessProb_le_one hp0 hp1 hβ' a_B b_B ω
-      _ = 1 := by simp
-  · rw [integral_undef hint]; exact zero_le_one
+  calc ∫ ω, blcpCondSuccessProb n_B p (betaPrime β σ_bar R α) α R_B r₀ a_B b_B ω
+        ∂(blcpProb n_B lamV R_g R_B)
+      ≤ ∫ _, (1 : ℝ) ∂(blcpProb n_B lamV R_g R_B) :=
+        integral_mono_of_nonneg (ae_of_all _ fun ω ↦ (blcpCondSuccessProb_pos ..).le)
+          (integrable_const 1) (ae_of_all _ fun ω ↦
+            blcpCondSuccessProb_le_one hp0 hp1 hβ' a_B b_B ω)
+    _ = 1 := by simp
 
 private lemma stronglyMeasurable_intervalIntegral_one_sub_cf_blcp {p β_SF' α r₀ : ℝ}
     {a b : ℝ × ℝ → ℝ} (ha_meas : Measurable a) (hb_meas : Measurable b) (hab : ∀ x, a x ≤ b x) :

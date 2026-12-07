@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jelena Diakonikolas, "A Block Coordinate
    and Variance-Reduced Method for Generalized Variational Inequalities of Minty Type",
-   arXiv:2411.00979v1, https://arxiv.org/abs/2411.00979. Original paper copyright (c) 2024 the
+   arXiv:2411.00979v2, https://arxiv.org/abs/2411.00979. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -35,7 +35,7 @@ abbreviations `varDecayInner`, `stepNormSqTerm`, `errBoundZeroRHS`, `DualCsHyp`,
   `remMartingaleInc` against `ℱ i`-measurable integrable vectors.
 - `sum_integral_remErr_zero_three_le`: summed `γ = 0` error bound with `3`-factor variance term.
 
-## Source correspondence (`arXiv:2411.00979v1`)
+## Source correspondence (`arXiv:2411.00979v2`)
 
 - Zero-`γ` error estimate for Theorem 1 Case 2 (`main.tex:440–468`):
   `integral_inner_remMartingaleInc_eq_zero_loc`, `sum_integral_remErr_zero_three_le`.

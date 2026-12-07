@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antoine Aspeel, Necmiye Ozay, "A Simulation
-   Preorder for Koopman-like Lifted Control Systems", arXiv:2401.14909 (v1),
+   Preorder for Koopman-like Lifted Control Systems", arXiv:2401.14909 (v2),
    https://arxiv.org/abs/2401.14909. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ multiplier conditions (8a)–(8b), canonical sum-of-squares and Gram-matrix semi
 programming relaxations, and convexity and soundness of co-optimization problem (9)) and Remark 2
 in Section 4.2 (piecewise affine lifted systems and equivalence with Girard–Martin hybridization)
 of Antoine Aspeel and Necmiye Ozay, *A Simulation Preorder for Koopman-like Lifted Control
-Systems* (`arXiv:2401.14909v1`).
+Systems* (`arXiv:2401.14909v2`).
 
 ## Main declarations
 
@@ -62,7 +62,7 @@ Systems* (`arXiv:2401.14909v1`).
 
 ## Source correspondence
 
-In `arxiv_v2.tex` (`arXiv:2401.14909v1`):
+In `arxiv_v2.tex` (`arXiv:2401.14909v2`):
 - Remark 1 polynomial lifting specialization (line 184):
   `LiftedSystem.not_refinesWith_candidate_of_poly_volume_pos`.
 - `\label{sec:computation:unlifted}`, `\label{assumption:computation:unlifted}` (lines 304–323):

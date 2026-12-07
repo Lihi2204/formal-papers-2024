@@ -1,5 +1,7 @@
 # Formalization of *The Ross-Darboux-Stieltjes Integral* (`arXiv:2405.18341v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete Lean 4 formalization of David Cruz-Uribe, OFS and Jacob
 Glidewell, *"The Ross-Darboux-Stieltjes Integral"* (`arXiv:2405.18341v1`, May 27, 2024), proved
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside

@@ -1,5 +1,7 @@
 # Alpha-Delta Transitions in Cortical Rhythms as grazing bifurcations (`arXiv:2411.16449`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization under standard Lean axioms of the singular-perturbation, equilibrium,
 stability, Filippov piecewise-smooth geometry, and grazing-bifurcation analysis of the single-column
 Jansen–Rit neural mass model in `arXiv:2411.16449`.
@@ -34,7 +36,7 @@ under standard Lean axioms.
 - **Title**: *Alpha-Delta Transitions in Cortical Rhythms as grazing bifurcations*
 - **Author(s)**: Huda Mahdi, Jan Sieber, Krasimira Tsaneva-Atanasova
 - **Copyright**: Copyright © 2024 Huda Mahdi, Jan Sieber, Krasimira Tsaneva-Atanasova (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2411.16449 (`arXiv:2411.16449`); arXiv math.DS (2024)
+- **Source**: https://arxiv.org/abs/2411.16449 (`arXiv:2411.16449v2`); arXiv math.DS (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Formalization Code License**: Apache License 2.0 (Apache-2.0) (https://www.apache.org/licenses/LICENSE-2.0)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).

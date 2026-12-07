@@ -1,9 +1,9 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adrian Barquero-Sanchez, Jimmy Calvo-Monge,
-   "The density and distribution of CM elliptic curves over Q", arXiv:2411.13526,
-   https://arxiv.org/abs/2411.13526, DOI: https://doi.org/10.1016/j.jmaa.2024.129192. Original
-   paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
+   "The density and distribution of CM elliptic curves over Q", arXiv:2411.13526v1,
+   https://arxiv.org/abs/2411.13526v1, DOI: https://doi.org/10.1016/j.jmaa.2024.129192. Original
+   paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -27,14 +27,14 @@ Dirichlet-tail and trivial Möbius estimates, and Armand Brumer's $O(X^{7/12})$ 
 for $\#\mathcal{E}(X)$ under the naive height normalization
 $h^{\mathrm{naive}}(E_{A,B}) = \max(4|A|^3, 27|B|^2)$ for Adrian Barquero-Sanchez and Jimmy
 Calvo-Monge, *The density and distribution of CM elliptic curves over $\mathbb{Q}$*
-(`arXiv:2411.13526`, `Densities.tex`, Section 1 `\label{thm:brumer}`
-and Section 2 `\label{eqn:elliptic-count}`, lines 627–699).
+(`arXiv:2411.13526v1`, `Densities.tex`, Section 1 Theorem 1.2
+and Section 2 Theorem 2.1, lines 627–699).
 
 ## Main declarations
 
 - `Papers.arxiv_2411_13526.ncard_shortCurvesLe`,
   `Papers.arxiv_2411_13526.ncard_nonzeroShortCurvesLe`: exact rectangular lattice-box counts for
-  `#\mathcal{D}(X)` and `#\mathcal{D}'(X)` (`\label{eqn:D-prime-count}`).
+  `#\mathcal{D}(X)` and `#\mathcal{D}'(X)` (Eq. `(2.4)`).
 - `Papers.arxiv_2411_13526.cast_ncard_minimalPairShortCurvesLe_eq_sum_moebius`,
   `Papers.arxiv_2411_13526.cast_ncard_minimalPairShortCurvesLe_eq_sum_moebius_floor`: exact
   Möbius inversion formulas for `#\mathcal{M}(X)` on $X \ge 1$.
@@ -51,12 +51,12 @@ and Section 2 `\label{eqn:elliptic-count}`, lines 627–699).
 
 ## Source correspondence
 
-Coverage of `Densities.tex` (`arXiv:2411.13526`), Section 1
+Coverage of `Densities.tex` (`arXiv:2411.13526v1`), Section 1
 (`lines 321–327`) and Section 2 (`lines 627–699`):
-- Lattice-box count `\label{eqn:D-prime-count}` (`lines 627–630`), real-dilation Möbius inversion
-  (`lines 632–649`), `\label{eq:M(X)-expression}` (`lines 650–655`),
-  `\label{eq:M(X)-expression-first-term-asymptotic}` (`lines 658–679`),
-  `\label{eq:mu-sum-trivial-bound}` (`lines 681–684`), and `\label{eq:M(X)-asymptotic}`
+- Lattice-box count Eq. `(2.4)` (`lines 627–630`), real-dilation Möbius inversion
+  (`lines 632–649`), Eq. `(2.5)` (`lines 650–655`),
+  Eq. `(2.6)` (`lines 658–679`),
+  Eq. `(2.7)` (`lines 681–684`), and Eq. `(2.8)`
   (`lines 685–689`): `Papers.arxiv_2411_13526.ncard_nonzeroShortCurvesLe`,
   `Papers.arxiv_2411_13526.cast_ncard_minimalPairShortCurvesLe_eq_sum_moebius`,
   `Papers.arxiv_2411_13526.cast_ncard_minimalPairShortCurvesLe_eq_sum_moebius_floor`,
@@ -64,8 +64,8 @@ Coverage of `Densities.tex` (`arXiv:2411.13526`), Section 1
   `Papers.arxiv_2411_13526.isBigO_mul_sum_Icc_moebius_div_pow_ten_sub`,
   `Papers.arxiv_2411_13526.isBigO_sum_Icc_moebius_rpow_one_twelfth`,
   `Papers.arxiv_2411_13526.isBigO_minimalPairShortCurvesLe_ncard_sub`.
-- Brumer's theorem (`\label{thm:brumer}`, `\label{eqn:brumer-elliptic-count}`,
-  `\label{eqn:elliptic-count}`, `lines 321–327, 553–559, 690–699`):
+- Brumer's theorem (Theorem 1.2 / Eq. `(1.2)`, Theorem 2.1 / Eq. `(2.1)`,
+  `lines 321–327, 553–559, 690–699`):
   `Papers.arxiv_2411_13526.brumerMainConst`,
   `Papers.arxiv_2411_13526.brumerMainConst_pos`,
   `Papers.arxiv_2411_13526.isBigO_minimalShortCurvesLe_ncard_sub`,
@@ -74,7 +74,7 @@ Coverage of `Densities.tex` (`arXiv:2411.13526`), Section 1
 ## Formalization notes
 
 None (the floor-discrepancy remainder $\sum_{1 \le d \le X^{1/12}} \mu(d)\,O(X^{1/2})$ in
-`\label{eq:M(X)-expression}` is bounded via the triangle inequality and $|\mu(d)| \le 1$ in
+Eq. `(2.5)` is bounded via the triangle inequality and $|\mu(d)| \le 1$ in
 `abs_cast_ncard_minimalPairShortCurvesLe_sub_sum_moebius_le` and
 `isBigO_minimalPairShortCurvesLe_ncard_sub_sum_moebius`, alongside the signed sum bound
 `isBigO_sum_Icc_moebius_rpow_one_twelfth`).

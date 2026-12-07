@@ -1,5 +1,7 @@
 # Double Distributionally Robust Bid Shading for First Price Auctions
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Yanlin Qu, Ravi Kant, Yan Chen, Brendan Kitts, San Gultekin, Aaron Flores, and Jose Blanchet**, *"Double Distributionally Robust Bid Shading for First Price Auctions"*, `arXiv:2410.14864v1` (2024).
 
 ## Formalization Notes

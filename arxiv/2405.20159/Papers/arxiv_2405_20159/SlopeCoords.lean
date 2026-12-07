@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Siki Wang, Helen Wong, "Fast Algorithm for
-   Multiplication on the Skein Algebra of One-hole Torus", arXiv:2405.20159v1,
+   Multiplication on the Skein Algebra of One-hole Torus", arXiv:2405.20159v2,
    https://arxiv.org/abs/2405.20159, DOI: https://doi.org/10.1080/10586458.2025.2483946.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 
 This module implements the slope-grouped coordinate representation `SlopeCoords R := HalfPlane →₀
 R[X]` (with `Polynomial.X` representing the central boundary parameter $\eta$, matching Section 5,
-L1005 and L1108--1118 of `arXiv:2405.20159v1`) so that each active half-plane slope $s \in H$
+L1005 and L1108--1118 of `arXiv:2405.20159v2`) so that each active half-plane slope $s \in H$
 stores a single polynomial coefficient $c_s(\eta) \in R[\eta]$ instead of unpacking separate
 $(\eta^k, s)$ pairs during the dynamic programming loops.
 

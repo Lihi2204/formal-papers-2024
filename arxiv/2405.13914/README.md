@@ -1,9 +1,11 @@
 # The Chromatic Number of Very Dense Random Graphs
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record three minor boundary and constant clarifications encountered while formalizing
-Zhifei Yan, *"The chromatic number of very dense random graphs"*, `arXiv:2405.13914v1`
+Zhifei Yan, *"The chromatic number of very dense random graphs"*, `arXiv:2405.13914v2`
 (`Zhifei_chromatic.tex`). None of the three affects the paper's main
 theorems (Theorems 1.1, 1.3, 1.4, and 1.5), which hold
 as stated under standard Lean axioms.
@@ -12,7 +14,7 @@ as stated under standard Lean axioms.
 
 ### 1. Distinct-Vertex Guard and Slow-Growth Scale Bound for the Regularity Event `R`
 
-- **Source location**: `arXiv:2405.13914v1`, Section 3, Definition of `R`
+- **Source location**: `arXiv:2405.13914v2`, Section 3, Definition of `R`
   (`Zhifei_chromatic.tex:497–509`, Lemma 3.3) and Appendix A, Lemma A.1
   (`Zhifei_chromatic.tex:2221–2238`).
 - **Note**:
@@ -42,7 +44,7 @@ as stated under standard Lean axioms.
 
 ### 2. At-Most-`r` Edges in the Deletion-Method Event `E(r, t)` for Real `r > 0`
 
-- **Source location**: `arXiv:2405.13914v1`, Section 3, Lemma 3.6
+- **Source location**: `arXiv:2405.13914v2`, Section 3, Lemma 3.6
   (`Zhifei_chromatic.tex:612–623`) and its application in the proof of Lemma 3.8
   (`Zhifei_chromatic.tex:701`).
 - **Note**: Lemma 3.6 quantifies over real `r, t > 0` and defines `E(r, t)` as
@@ -64,7 +66,7 @@ as stated under standard Lean axioms.
 
 ### 3. Factor of `2` in the Two-Sided Freedman Inequality
 
-- **Source location**: `arXiv:2405.13914v1`, Section 6, Lemma 6.1,
+- **Source location**: `arXiv:2405.13914v2`, Section 6, Lemma 6.1,
   Equation `(6.3)` (`Zhifei_chromatic.tex:1238–1251`).
 - **Note**: Equation `(6.3)` states the two-sided tail inequality for
   `|X_n - X_0|` as `ℙ(|X_n - X_0| ≥ t) ≤ exp(-t² / (2σ² + r t)) + ℙ(V_n ≥ σ²)` without a
@@ -87,7 +89,7 @@ as stated under standard Lean axioms.
 - **Title**: *The chromatic number of very dense random graphs*
 - **Author(s)**: Zhifei Yan
 - **Copyright**: Copyright © 2024 Zhifei Yan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.13914v1 (`arXiv:2405.13914v1`, `arXiv:2405.13914`); arXiv math.CO (2024)
+- **Source**: https://arxiv.org/abs/2405.13914v2 (`arXiv:2405.13914v2`, `arXiv:2405.13914`); arXiv math.CO (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -97,7 +99,7 @@ as stated under standard Lean axioms.
 ## Scope
 
 This directory formalizes Zhifei Yan's preprint *"The chromatic number of very dense random graphs"*
-(`arXiv:2405.13914v1`) in Lean 4 inside `namespace Papers.arxiv_2405_13914`, stated on canonical
+(`arXiv:2405.13914v2`) in Lean 4 inside `namespace Papers.arxiv_2405_13914`, stated on canonical
 `SimpleGraph` and `SimpleGraph.binomialRandom` (`G(Fin n, p)`) carriers.
 
 - **Proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)**: every

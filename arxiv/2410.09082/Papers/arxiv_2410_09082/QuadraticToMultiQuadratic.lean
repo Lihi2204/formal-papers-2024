@@ -28,7 +28,7 @@ set `E` automatically satisfies the $m$-dimensional quadratic functional equatio
   `IsMultiQuadraticOn m E f` for all `m : ℕ`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Function Set
 open NormedSpace

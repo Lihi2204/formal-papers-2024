@@ -1,10 +1,12 @@
 # The Number of Solutions of a Random System of Polynomials over a Finite Field
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ritik Jain, *"The number of solutions of a random system of polynomials over a finite field"*, `arXiv:2409.06866v2` (2026-01-24).
 
 ## Formalization Notes
 
-The notes below record three mathematical discrepancies encountered while formalizing the compiled source of Ritik Jain, *"The number of solutions of a random system of polynomials over a finite field"*, `arXiv:2409.06866v2` (2026-01-24). None of the three items affects the truth of the paper's two main theorems (**Theorem 1** and **Theorem 2**), both of which hold unconditionally as stated. All Lean declarations referenced below live in `namespace Papers.arxiv_2409_06866`.
+The notes below record three mathematical discrepancies and one set of implicit non-degeneracy hypotheses encountered while formalizing the compiled source of Ritik Jain, *"The number of solutions of a random system of polynomials over a finite field"*, `arXiv:2409.06866v2` (2026-01-24). None of these items affects the truth of the paper's two main theorems (**Theorem 1** and **Theorem 2**), both of which hold unconditionally as stated. All Lean declarations referenced below live in `namespace Papers.arxiv_2409_06866`.
 
 ---
 
@@ -62,6 +64,17 @@ The notes below record three mathematical discrepancies encountered while formal
   $$
   proved in `Papers.arxiv_2409_06866.sum_mul_uniformCounting_solutionLevelSet_eq_zpow` and `Papers.arxiv_2409_06866.sum_mul_tupleDensity_solutionLevelSet_eq_zpow`.
 
+---
+
+### 4. Implicit non-degeneracy hypotheses (distinctness, nontriviality, and positive dimensions)
+
+- **Source locations (`arXiv:2409.06866v2`)**: Section 1 (`main.tex` line 152), Section 3 Lemma 3.5 (`main.tex` line 319), Corollary 3.6 (`main.tex` line 345), Remark 3.7 (`main.tex` lines 403–416), Corollary 3.9 (`main.tex` lines 429–431), and Section 4 Lemma 4.1 (`main.tex` line 454).
+- **Note**: Several statements in the paper implicitly assume non-degeneracy conditions that are required for mathematical validity in full generality and are therefore made explicit in Lean 4:
+  - **Distinct evaluation points (`Function.Injective p`)**: Lemma 3.3 (`main.tex` line 274) explicitly states that $\mathbf{p}_1, \dots, \mathbf{p}_r \in \mathbb{F}_q^n$ are distinct, and Lemma 3.5 / Corollary 3.6 rely on the same distinctness assumption (without injectivity, repeated points collapse the fiber codimension below $r$ and break independence). In `Papers/arxiv_2409_06866/FiniteField.lean`, `surjective_multiEvalLinearMap_of_containsFunctions`, `forall_surjective_multiEvalLinearMap_iff_containsFunctions`, `natCard_multiVanishing_eq_pow_of_containsFunctions`, `forall_cast_natCard_multiVanishing_eq_zpow_iff_containsFunctions`, and `iIndepSet_vanishingAt_comp_of_containsFunctions` carry `(hp : Function.Injective p)`, while full-domain `iIndepSet_vanishingAt_of_containsFunctions` indexes directly over `Fin n → F`.
+  - **Nontrivial rings (`[Nontrivial R]`)**: Over the trivial zero ring $R = \{0\}$ (`|R| = 1`), `IsField R` fails ($0 = 1$) while every function $R^n \to R$ is represented by $0$, `Module.finrank R K = 0`, and $|R|^{n - m} = 1$ for all $n, m \in \mathbb{N}$. Accordingly, `[Nontrivial R]` is included in `one_le_finrank_of_extendsRing`, the `= 1 ↔ n = m` equivalences (`integral_solutionCount_ring_eq_one_iff`, `sum_mul_tupleDensity_solutionLevelSet_eq_one_iff`), and the non-field impossibility theorems of Remark 3.7 (`isField_of_exists_eval_eq_nonzeroIndicator`, `isField_of_containsFunctions`, `containsFunctions_top_iff_isField`, `exists_containsFunctions_iff_isField`, `isField_of_hasLaw_solutionCount_binomial`, `not_hasLaw_solutionCount_binomial_of_not_isField`, `isField_of_tupleDensity_solutionLevelSet_eq_binomial`, `exists_tupleDensity_solutionLevelSet_ne_binomial_of_not_isField`).
+  - **Positive variable count (`1 ≤ n`) and equation count (`1 ≤ m`)**: When $n = 0$, every map `Fin 0 → R → R` is constant and represented in `R[X₁, …, X₀]` for every ring $R$ (`containsFunctions_top_fin_zero`), and for $m = n = 0$ the distribution $\mathrm{Bin}(q^0, q^{-0}) = \delta_1$ does not converge to $\mathrm{Poisson}(1)$ as $q \to \infty$. Similarly, when $m = 0$, the empty system vanishes at all $|R|^n$ points deterministically and realizes $\mathrm{Bin}(|R|^n, 1)$ over any ring and submodule. Hence `1 ≤ n` is included in Remark 3.7 and Corollary 3.9 (`tendsto_*_poissonMeasure_one` / `exp_div_factorial`), and `1 ≤ m` is included in the binomial-law impossibility statements of Remark 3.7 (`containsFunctions_of_uniformCounting_solutionLevelSet_card_pow_eq`, `isField_of_hasLaw_solutionCount_binomial`, `not_hasLaw_solutionCount_binomial_of_not_isField`, `isField_of_tupleDensity_solutionLevelSet_eq_binomial`, `exists_tupleDensity_solutionLevelSet_ne_binomial_of_not_isField`).
+- **Unconditional main theorems**: Both **Theorem 1** / **Corollary 3.8** and the expectation formulas of **Theorem 2** (as well as Lemmas 3.1, 3.4, 4.1, 4.2, and 4.3) hold unconditionally without any of these non-degeneracy hypotheses.
+
 ## Source & Attribution
 
 - **Title**: *The number of solutions of a random system of polynomials over a finite field*
@@ -70,7 +83,7 @@ The notes below record three mathematical discrepancies encountered while formal
 - **Source**: [https://arxiv.org/abs/2409.06866v2](https://arxiv.org/abs/2409.06866v2) (formalized version: `arXiv:2409.06866v2`, dated 2026-01-24; v1 submitted September 2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (full legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: Pursuant to Section 5 (*Disclaimer of Warranties and Limitation of Liability*) of the `CC BY 4.0` legal code ([https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)), the original work is provided "as-is" and "as-available", without warranties or representations of any kind.
-- **Modifications / Adaptation Notice**: The Lean 4 source files (`Papers/arxiv_2409_06866.lean` and `Papers/arxiv_2409_06866/*.lean`) and companion documentation (`README.md`) constitute an AI-generated formalization adapted from `arXiv:2409.06866v2`, translating the preprint's mathematical definitions, statements, remarks, and proofs into machine-checked Lean 4. No endorsement by, or affiliation with, the original author or licensors is implied.
+- **Modifications / Adaptation Notice**: The Lean 4 source files (`Papers/arxiv_2409_06866/*.lean`) and companion documentation (`README.md`) constitute an AI-generated formalization adapted from `arXiv:2409.06866v2`, translating the preprint's mathematical definitions, statements, remarks, and proofs into machine-checked Lean 4. No endorsement by, or affiliation with, the original author or licensors is implied.
 
 ---
 
@@ -111,4 +124,3 @@ All declarations listed below live in `namespace Papers.arxiv_2409_06866`.
 | Section 1 (moments) & Section 3 (Lemmas 3.1–3.5, Prop. 3.2, Cor. 3.6 & 3.8, Theorem 1) | `Papers/arxiv_2409_06866/FiniteField.lean` | `restrictDegreeEvalLinearEquiv`, `fieldVanishingIdeal`, `containsFunctions_iff_forall_restrictDegree_exists_sub_mem`, `forall_surjective_multiEvalLinearMap_iff_containsFunctions`, `forall_cast_natCard_multiVanishing_eq_zpow_iff_containsFunctions`, `iIndepSet_vanishingAt_of_containsFunctions`, `hasLaw_solutionCount_binomial`, `hasTupleDensity_solutionLevelSet_binomial`, `integral_solutionCount_field_eq_zpow`, `variance_solutionCount_field_eq`, `zmod_three_two_two_witness` |
 | Section 3 (Remark 3.7, Cor. 3.9) & Section 5 | `Papers/arxiv_2409_06866/Asymptotics.lean` | `nonzeroIndicator`, `exists_containsFunctions_iff_isField`, `isField_of_hasLaw_solutionCount_binomial`, `isField_of_tupleDensity_solutionLevelSet_eq_binomial`, `PrimePowField`, `tendsto_tupleDensity_top_solutionLevelSet_poissonMeasure_one`, `tendsto_primePowField_tupleDensity_top_solutionLevelSet_poissonMeasure_one`, `zmod19_atMostOneSolution_approx_09987`, `galoisField_two_two_witness` |
 | Section 4 (Lemmas 4.1–4.3, Theorem 2, Remark 4.4) | `Papers/arxiv_2409_06866/CommRing.lean` | `natCard_vanishingAt_eq_pow`, `uniformCounting_vanishingAt_ring_real`, `hasTupleDensity_vanishingAt_ring`, `integral_solutionCount_ring_eq_zpow`, `integral_solutionCount_ring_eq_one_iff`, `sum_mul_tupleDensity_solutionLevelSet_eq_zpow`, `zmod_four_restrictTotalDegree_two_two_witness`, `zmod_four_top_two_two_witness` |
-| Umbrella export | `Papers/arxiv_2409_06866.lean` | Re-exports `Defs`, `FiniteField`, `Asymptotics`, and `CommRing` |

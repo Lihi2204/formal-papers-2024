@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pratik Rathore, Weimu Lei, Zachary
    Frangella, Lu Lu, Madeleine Udell, "Challenges in Training PINNs: A Loss Landscape
-   Perspective", arXiv:2402.01868 (v1), https://arxiv.org/abs/2402.01868. Original paper
+   Perspective", arXiv:2402.01868 (v2), https://arxiv.org/abs/2402.01868. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_2402_01868.Defs
 # Analytical PDE Benchmarks, L-BFGS Spectral Unrolling, and NNCG Subroutines
 
 This module formalizes the analytical PDE/ODE benchmarks, L-BFGS preconditioning and spectral
-unrolling procedures, and NysNewton-CG subroutines from the appendices of `arXiv:2402.01868v1`:
+unrolling procedures, and NysNewton-CG subroutines from the appendices of `arXiv:2402.01868v2`:
 (1) exact solutions, boundary/initial conditions, and constant-function zero-residual / positive
 $\mathrm{L2RE}$ behavior for convection, reaction, and wave benchmarks; (2) symmetric square-root
 preconditioning $w = H_k^{1/2} z$, unrolling of $V_{k-m}\cdots V_{k-1}$, dense factorization

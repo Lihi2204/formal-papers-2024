@@ -37,7 +37,7 @@ induction, and the Fréchet–Shohat cumulant central limit theorem, and combine
 ## Source correspondence
 
 Corresponds to Section 5 (Theorem 5.1 `\label{lem:Rucinski}`, Corollary 5.2 `\label{cor:xnormal}`)
-of `arXiv:2405.13914v1`.
+of `arXiv:2405.13914v2`.
 
 ## Formalization notes
 

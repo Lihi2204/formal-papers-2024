@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Nozomi Nakatsuyama, Masatomo Takahashi, "Bertrand types of regular curves and Bertrand framed
-curves in the Euclidean 3-space", arXiv:2403.19138 (v1), https://arxiv.org/abs/2403.19138v1.
+curves in the Euclidean 3-space", arXiv:2403.19138 (v2), https://arxiv.org/abs/2403.19138v2.
 Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 Non-vacuity witnesses for the Bertrand framed curve classifications and mate curvature formulas
 in Section 4 of Nakatsuyama and Takahashi, *Bertrand types of regular curves and Bertrand framed
-curves in the Euclidean 3-space* (`arXiv:2403.19138v1`), together with an explicit framed curve
+curves in the Euclidean 3-space* (`arXiv:2403.19138v2`), together with an explicit framed curve
 pair refuting the printed sign of $\overline{\alpha}(t)$ in `\label{mu-nu1_curvature}`, proved
 on canonical Euclidean 3-space and interval framed-curve carriers under standard Lean axioms.
 
@@ -35,7 +35,7 @@ on canonical Euclidean 3-space and interval framed-curve carriers under standard
 
 ## Source correspondence
 
-Corresponds to Section 4 (`main.tex`) of `arXiv:2403.19138v1`:
+Corresponds to Section 4 (`main.tex`) of `arXiv:2403.19138v2`:
 - `\label{mu-mu}`: `isFramedBertrandTypeOn_mu_mu_framedLine`
 - `\label{mu-mu_curvature}`: `exists_mu_mu_mates_curvatures_witness`
 - `\label{mu-nu1_curvature}`: `exists_mu_nu1_mates_refuting_printed_alpha_sign`
@@ -45,7 +45,7 @@ Corresponds to Section 4 (`main.tex`) of `arXiv:2403.19138v1`:
 
 ## Formalization Notes
 
-- **Statement discrepancy in `\label{mu-nu1_curvature}` (`arXiv:2403.19138v1`, `main.tex` line
+- **Statement discrepancy in `\label{mu-nu1_curvature}` (`arXiv:2403.19138v2`, `main.tex` line
   1455)**: For $(\mu, \overline{\nu}_1)$-mates written as
   $\overline{\gamma}(t) = \gamma(t) - A(t)\mu(t)$ with $A'(t) = \alpha(t)$ and
   $\overline{\nu}_2(t) = \cos\theta(t)\nu_1(t) - \sin\theta(t)\nu_2(t)$, the printed speed

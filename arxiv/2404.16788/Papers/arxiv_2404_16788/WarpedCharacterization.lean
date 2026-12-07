@@ -10,7 +10,9 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2404_16788.Defs
+public import PaperLib.Geometry.Riemannian.TorseForming
+
+import PaperLib.Geometry.Riemannian.WarpedReconstruction
 
 /-!
 # Anti-Torqued Vector Fields and Local Warped-Product Characterization
@@ -25,8 +27,8 @@ submanifolds of Riemannian manifolds with anti-torqued axis"* (`arXiv:2404.16788
   ($\|V(p_0)\| \neq 1$) is locally isometric around $p_0$ to a warped product $J \times_\mu N$
   whose horizontal coordinate direction $\partial_t$ maps to $V / \|V\|$.
 - `Papers.arxiv_2404_16788.exists_local_warpedProduct_of_unit_antiTorquedField`: local
-  warped-product reconstruction for a unit anti-torqued vector field whose conformal scalar is
-  orthogonal to $V$.
+  warped-product reconstruction for a unit anti-torqued vector field whose conformal scalar
+  $\kappa$ satisfies $d\kappa(u) = 0$ for all $u \perp E_1$.
 - `Papers.arxiv_2404_16788.warpedProd_admits_antiTorquedField`: conversely, on any warped
   product $J \times_\lambda F$, the unit horizontal vector field $\partial_s$ is unit
   anti-torqued with conformal scalar $\lambda'(s) / \lambda(s)$.
@@ -46,9 +48,13 @@ submanifolds of Riemannian manifolds with anti-torqued axis"* (`arXiv:2404.16788
 
 ## Formalization Notes
 
-None (see `README.md#formalization-notes` for a formalization note on the $\|V\| \neq 1$ vs.
-unit-norm
-case in Theorem 3.1).
+Theorem 3.1 is split into the $\|V(p_0)\| \neq 1$ case
+(`exists_local_warpedProduct_of_antiTorquedField`), where automatic orthogonality yields
+$d(f / \|V\|)(u) = 0$ for $u \perp V$, and the unit-norm case $\|V\| \equiv 1$
+(`exists_local_warpedProduct_of_unit_antiTorquedField`), which requires the explicit hypothesis
+$d\kappa(u) = 0$ for $u \perp E_1$ (twisted products provide counterexamples otherwise); see
+`README.md#formalization-notes` and `ErrataCounterexamples.lean`
+(`counterexample_thm_3_1_unit_antiTorqued`).
 -/
 
 public section
@@ -74,7 +80,7 @@ variable
   [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
   [IsContMDiffRiemannianBundle I ∞ E (fun x : M ↦ TangentSpace I x)]
 
-/-- **Theorem 3.1 (`\label{nec-suf}`, necessary condition — unit anti-torqued case)**:
+/-- **Theorem 3.1 (necessary condition — unit anti-torqued case)**:
 If $(M, g)$ carries a smooth unit anti-torqued vector field $E_1$ on an open neighborhood $W_0$
 of $p_0$ whose smooth conformal scalar $\kappa$ satisfies $d\kappa(u) = 0$ for all $u \perp E_1$,
 then around $p_0$ there exist an open interval $J = (a, b) \ni 0$, a connected smooth
@@ -117,7 +123,7 @@ theorem exists_local_warpedProduct_of_unit_antiTorquedField
   exists_local_warpedProduct_of_unit_umbilic_foliation hdim hW₀ hp₀ hE₁_sm hκ_sm
     hE₁_norm hE₁_cov hκ_orth
 
-/-- **Theorem 3.1 (`\label{nec-suf}`, necessary condition — general anti-torqued case)**:
+/-- **Theorem 3.1 (necessary condition — general anti-torqued case)**:
 If $(M, g)$ is a smooth Riemannian $(n + 1)$-manifold endowed with a smooth anti-torqued vector
 field $V$ with smooth conformal scalar $f$ and $\|V(p_0)\| \neq 1$, then $M$ is locally isometric
 around $p_0$ to a warped product $J \times_\mu N$ whose horizontal coordinate field $\partial_t$
@@ -191,7 +197,7 @@ variable
   {G : Type*} [TopologicalSpace G] {I_N : ModelWithCorners ℝ F G}
   {N : Type*} [TopologicalSpace N] [ChartedSpace G N] [IsManifold I_N ∞ N]
 
-/-- **Theorem 3.1 (`\label{nec-suf}`, sufficient condition)**: On the warped product
+/-- **Theorem 3.1 (sufficient condition)**: On the warped product
 $J \times_\lambda N$ of an open interval $J \subseteq \mathbb{R}$ and a smooth Riemannian
 manifold $(N, g_N)$ with smooth positive warping function $\lambda : J \to (0, \infty)$, the unit
 horizontal vector field $V = \partial_s$ is a smooth unit anti-torqued vector field with

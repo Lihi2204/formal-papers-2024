@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Nordström, Arnaud. G. Malan, "An Energy
-   Stable Nonlinear Incompressible Multi-Phase Flow Formulation", arXiv:2406.19525,
+   Stable Nonlinear Incompressible Multi-Phase Flow Formulation", arXiv:2406.19525v2,
    https://arxiv.org/abs/2406.19525, DOI: https://doi.org/10.1016/j.jcp.2024.113685. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,16 +20,17 @@ public import Papers.arxiv_2406_19525.Reformulation
 Formalization under standard Lean axioms of smooth two-phase volume-of-fluid (VOF) counterexamples
 and repaired identities for the three formula discrepancies in Section 3 of Jan Nordström and
 Arnaud G. Malan, *An Energy Stable Nonlinear Incompressible Multi-Phase Flow Formulation*
-(`arXiv:2406.19525`, `VOF.v15.tex` lines 1–499). Every counterexample is instantiated on an exact
-smooth solution of both the classical one-fluid VOF system (`IsClassicalVOFSolutionOn`) and the
-skew-symmetric square-root-density system (`IsSkewSymmetricVOFSolutionOn`) on
-`EuclideanSpace ℝ (Fin 2)` satisfying strict phase-density and phase-viscosity ordering
-(`0 < ρG < ρL`, `0 < μG < μL`), admissible volume fraction `α ∈ [0, 1]`, strictly positive mixture
-density and viscosity, divergence-free velocity, and unit boundary normal `‖n‖ = 1`.
+(`arXiv:2406.19525v2`, `VOF.v21_clean.tex` lines 1–522 up to `\end{document}`). Every
+counterexample is instantiated on an exact smooth solution of both the classical one-fluid VOF
+system (`IsClassicalVOFSolutionOn`) and the skew-symmetric square-root-density system
+(`IsSkewSymmetricVOFSolutionOn`) on `EuclideanSpace ℝ (Fin 2)` satisfying strict phase-density
+and phase-viscosity ordering (`0 < ρG < ρL`, `0 < μG < μL`), admissible volume fraction
+`α ∈ [0, 1]`, strictly positive mixture density and viscosity, divergence-free velocity, and unit
+boundary normal `‖n‖ = 1`.
 
 ## Main declarations
 
-- **Viscous dissipation formula (Section 3, line 245)**:
+- **Viscous dissipation formula (Section 3, line 248)**:
   - `discrepancy1_isClassicalVOF_and_skewSymmetric`
   - `discrepancy1_dissipation_eq_eight`
   - `discrepancy1_ne_einstein_trace_sq`
@@ -37,12 +38,14 @@ density and viscosity, divergence-free velocity, and unit boundary normal `‖n�
   - `discrepancy1_repaired_identity`
   - `discrepancy1_repaired_nonneg`
   - `discrepancy1_counterexample_vof_solution`
-- **Weak inflow-outflow outgoing characteristic term (Section 3.2.1, lines 351–361)**:
+- **Weak inflow-outflow outgoing characteristic term (Section 3.1.1, Eqs. (3.15)–(3.17),
+  lines 355–370)**:
   - `discrepancy2_inflow_state`
   - `discrepancy2_printedBTSAT3_values`
   - `discrepancy2_not_le_printedBTSAT3`
   - `discrepancy2_counterexample_vof_inflow`
-- **Solid-wall traction operator entry in $R_2 = P_e T_r S_c$ (Section 3.2.2, line 403)**:
+- **Solid-wall traction operator entry in $R_2 = P_e T_r S_c$ (Section 3.1.2, Eq. (3.23),
+  line 415)**:
   - `discrepancy3_poiseuille_solid_wall`
   - `discrepancy3_boundaryStatePhi2_eq`
   - `discrepancy3_traceOpR2Rep_eq`
@@ -51,29 +54,27 @@ density and viscosity, divergence-free velocity, and unit boundary normal `‖n�
 
 ## Source correspondence
 
-- `VOF.v15.tex`:
-  - Section 3, `\label{eq:ener3}` and line 245: viscous dissipation integrand $u_{i,j} \tau^*_{ij}$.
-  - Section 3.2.1, `\label{eq:BT_SAT3}` (lines
-    351–361): weak Simultaneous Approximation Term (SAT) inflow-outflow boundary estimate.
-  - Section 3.2.2, `\label{SATwall2}` and line 403: solid-wall boundary trace operator
-    $R_2 = P_e T_r S_c$.
+- `VOF.v21_clean.tex`:
+  - Section 3, Eq. (3.4) and line 248: viscous dissipation integrand $u_{i,j} \tau^*_{ij}$.
+  - Section 3.1.1, Eqs. (3.15)–(3.17) (lines 355–370): weak Simultaneous Approximation Term (SAT)
+    inflow-outflow boundary estimate.
+  - Section 3.1.2, Eq. (3.23) (line 415): solid-wall boundary trace operator $R_2 = P_e T_r S_c$.
 
 ## Formalization Notes
 
-1. Section 3, line 245 prints $u_{i,j} \tau^*_{ij} = 2 u_{i,i}^2 + (u_{1,2} + u_{2,1})^2 \ge 0$;
+1. Section 3, line 248 prints $u_{i,j} \tau^*_{ij} = 2 u_{i,i}^2 + (u_{1,2} + u_{2,1})^2 \ge 0$;
    under Einstein summation $u_{i,i} = u_{1,1} + u_{2,2} = 0$ for incompressible flow, and the
    viscosity factor $\mu$ is omitted. The repaired identity is
    $u_{i,j} \tau^*_{ij} = \mu [2 (u_{1,1}^2 + u_{2,2}^2) + (u_{1,2} + u_{2,1})^2] \ge 0$.
-2. Section 3.2.1, `\label{eq:BT_SAT3}` (lines 351,
-   355, 361) print $(W^+)^T \Lambda^+ W^-$ in place of $(W^+)^T \Lambda^+ W^+$; with the printed
-   cross-term, the lower bound $\ge -\mathbf{G}^T \mathbf{G}$ in `\label{eq:BT_SAT3}` does not hold
-   at inflow.
-3. Section 3.2.2, line 403 prints the $(1, 3)$ entry of the $3 \times 4$ matrix operator $T_r$ as
-   $T_{r_{11}}$ rather than $T_{r_{12}}$, so $P_e T_r S_c \Phi$ differs from $\Phi_2 = (p, \tau_n,
-   \tau_t)^T$ on smooth no-slip Poiseuille channel flow.
+2. Section 3.1.1, Eqs. (3.15)–(3.17) (lines 355–370) print $(W^+)^T \Lambda^+ W^-$ in place of
+   $(W^+)^T \Lambda^+ W^+$; with the printed cross-term, the lower bound $\ge -\mathbf{G}^T
+   \mathbf{G}$ in Eq. (3.17) does not hold at inflow.
+3. Section 3.1.2, Eq. (3.23) (line 415) prints the $(1, 3)$ entry of the $3 \times 4$ matrix
+   operator $T_r$ as $T_{r_{11}}$ rather than $T_{r_{12}}$, so $P_e T_r S_c \Phi$ differs from
+   $\Phi_2 = (p, \tau_n, \tau_t)^T$ on smooth no-slip Poiseuille channel flow.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2406_19525
 
@@ -139,7 +140,7 @@ private lemma norm_toLp_unit_of_sq_sum {a b : ℝ} (hab : a ^ 2 + b ^ 2 = 1) :
 
 end Helpers
 
-/-! ### 1. Discrepancy 1: Viscous Dissipation Formula (Section 3, line 245) -/
+/-! ### 1. Discrepancy 1: Viscous Dissipation Formula (Section 3, line 248) -/
 
 section Discrepancy1
 
@@ -285,7 +286,7 @@ theorem discrepancy1_counterexample_vof_solution :
 
 end Discrepancy1
 
-/-! ### 2. Discrepancy 2: Weak Inflow–Outflow SAT Outgoing Term (Section 3.2.1, lines 351–361) -/
+/-! ### 2. Discrepancy 2: Weak Inflow–Outflow SAT Outgoing Term (Section 3.1.1, lines 355–370) -/
 
 section Discrepancy2
 
@@ -527,7 +528,7 @@ theorem discrepancy2_counterexample_vof_inflow :
 
 end Discrepancy2
 
-/-! ### 3. Discrepancy 3: Solid-Wall Traction Operator Entry (Section 3.2.2, line 403) -/
+/-! ### 3. Discrepancy 3: Solid-Wall Traction Operator Entry (Section 3.1.2, line 415) -/
 
 section Discrepancy3
 

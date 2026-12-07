@@ -1,14 +1,16 @@
 # Cassini Sets in Taxicab Geometry
 
-Lean 4 formalization of **Alexander Habib and Dylan Helliwell**, *Cassini sets in taxicab geometry* (`arXiv:2403.05734v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Alexander Habib and Dylan Helliwell**, *Cassini sets in taxicab geometry* (`arXiv:2403.05734v2`).
 
 ## Formalization Notes
 
-The following minor boundary-parameter note was recorded while formalizing the compiled LaTeX source (`taxicab-cassini-2.tex`) of Alexander Habib and Dylan Helliwell, *Cassini sets in taxicab geometry* (`arXiv:2403.05734v1`, 2024-03-08).
+The following minor boundary-parameter note was recorded while formalizing the compiled LaTeX source (`taxicab-cassini-2.tex`) of Alexander Habib and Dylan Helliwell, *Cassini sets in taxicab geometry* (`arXiv:2403.05734v2`, 2024-03-08).
 
 ### 1. Degenerate Parameter `r = 0` in the Topological Paragraph of Theorem A
 
-- **Source location**: `arXiv:2403.05734v1`, Section 3, Theorem A (`taxicab-cassini-2.tex`, lines 302–310).
+- **Source location**: `arXiv:2403.05734v2`, Section 3, Theorem A (`taxicab-cassini-2.tex`, lines 302–310).
 - **Observation**: Theorem A states its hypotheses for $p, q \in (\mathbb{R}^2, d)$ and $r \ge 0$. While all regional intersection formulas (in quadrants, the central rectangle, and half-strips), boundary-coincidence properties, and standard-position algebraic Equations (1)–(3) hold for every $r \ge 0$ (and the supercritical condition $r > r^* = \frac{1}{2} d(p, q) \ge 0$ automatically implies $r > 0$), the subcritical and critical topological descriptions in line 309 require $r > 0$ (matching the hypothesis $r > 0$ stated in Lemma 4.1, after which line 417 notes that $K(p, q; 0) = \{p, q\}$):
   1. When $r = 0$ and $p \neq q$ (for example $p = (1, 1)$ and $q = (-1, -1)$ in general position, so $0 = r < r^* = 2$), $K(p, q; 0) = \{p, q\}$ consists of two isolated points rather than two simple closed curves.
   2. When $r = 0$ and $p = q$, $p$ and $q$ lie on the same coordinate line with $r = r^* = 0$, while $K(p, p; 0) = \{p\}$ is a singleton rather than a space homeomorphic to two squares sharing a vertex.
@@ -24,7 +26,7 @@ The following minor boundary-parameter note was recorded while formalizing the c
 - **Title**: *Cassini sets in taxicab geometry*
 - **Author(s)**: Alexander Habib, Dylan Helliwell
 - **Copyright**: Copyright © 2024 Alexander Habib, Dylan Helliwell (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2403.05734 (`arXiv:2403.05734v1`, posted 2024-03-08); arXiv math.MG (2024)
+- **Source**: https://arxiv.org/abs/2403.05734 (`arXiv:2403.05734v2`, posted 2024-03-08); arXiv math.MG (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2403_05734.lean` and `Papers/arxiv_2403_05734/*.lean`) and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -52,7 +54,7 @@ Every formalizable definition, lemma, theorem, and corollary in the paper is for
 
 ## Section-to-Module Mapping
 
-| Paper Section (`arXiv:2403.05734v1`) | Lean Module | Key Declarations |
+| Paper Section (`arXiv:2403.05734v2`) | Lean Module | Key Declarations |
 |:--- |:--- |:--- |
 | Umbrella export | `Papers/arxiv_2403_05734.lean` | Re-exports all modules below under `namespace Papers.arxiv_2403_05734` |
 | §1 Introduction (definitions) & §2 Supporting structure (Lemma 2.1) | `Papers/arxiv_2403_05734/SupportingStructure.lean` | `TaxicabPlane`, `cassiniSet`, `filledCassiniSet`, `criticalRadius`, `coordLine1`, `coordLine2`, `guideLinePos`, `guideLineNeg`, `coordCompl1`, `coordCompl2`, `guideComplPos`, `guideComplNeg`, `taxicabMidpoint`, `quadrants`, `halfStrips`, `centralRect`, `centralRect_eq_dist_add`, `signPair`, `equidistantSet`, `closerHalfPlane`, `closerHalfPlane_union_eq_univ`, `taxicabIsometryGroupEquiv`, `InStandardPosition`, `exists_isometryEquiv_inStandardPosition`, `image_isometryEquiv_cassiniSet`, `image_smul_cassiniSet_of_nonneg` |

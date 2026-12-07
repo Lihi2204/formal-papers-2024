@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Muthu Chidambaram, Rong Ge, "Reassessing
    How to Compare and Improve the Calibration of Machine Learning Models", arXiv:2406.04068
-   (v1), https://arxiv.org/abs/2406.04068v1. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2406.04068v2. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -28,7 +28,7 @@ import TauCeti.InformationTheory.KullbackLeibler.Finite
 # Kullback–Leibler Confidence Calibration Bound (`klbound`, Section 4.1 / Appendix B)
 
 This module formalizes **Corollary `klbound`** from Section 4.1 (`sec:confcal`) and Appendix B
-(`sec:confcalproofs`) of Chidambaram and Ge (2024) (`arXiv:2406.04068v1`):
+(`sec:confcalproofs`) of Chidambaram and Ge (2024) (`arXiv:2406.04068v2`):
 
 1. `klPotential` and `binaryEntropyPotential`: the KL Bregman potential $\sum_i x_i \log x_i$
    and logistic / negative binary entropy potential $p \log p + (1 - p) \log(1 - p)$, with exact
@@ -261,10 +261,17 @@ theorem bregmanDivergence_binaryEntropyPotential_le_klPotential {k : ℕ} (hk : 
 
 /-- Categorical measure on `Fin k` associated with a point `v ∈ simplexSet k` (and `dirac 0` off
 the simplex). -/
-noncomputable def simplexPredMeasure {k : ℕ} [NeZero k]
+@[expose] noncomputable def simplexPredMeasure {k : ℕ} [NeZero k]
     (v : EuclideanSpace ℝ (Fin k)) : Measure (Fin k) :=
   let _ := Classical.propDecidable
   if hv : v ∈ simplexSet k then (mem_simplexSet_iff.mp hv).toPMF.toMeasure else Measure.dirac 0
+
+lemma simplexPredMeasure_def {k : ℕ} [NeZero k] (v : EuclideanSpace ℝ (Fin k)) :
+    simplexPredMeasure v =
+      let _ := Classical.propDecidable
+      if hv : v ∈ simplexSet k then (mem_simplexSet_iff.mp hv).toPMF.toMeasure
+      else Measure.dirac 0 :=
+  rfl
 
 lemma measurable_simplexPredMeasure {k : ℕ} [NeZero k] :
     Measurable (simplexPredMeasure (k := k)) := by
@@ -670,7 +677,7 @@ private lemma integrable_bregman_klPotential_condExp
 
 /-- Interior `C¹` Bregman divergence form of **Corollary `klbound`**: when `2 ≤ k`,
 `∀ᵐ ω, ∀ i, 0 < g (X ω) i`, and `Real.log (g (X ω) i)` are integrable (e.g. when `g(X)` stays
-bounded away from the simplex boundary), the exact `bregmanDivergence` inequality `\eqref{conflb}`
+bounded away from the simplex boundary), the exact `bregmanDivergence` inequality Eq. (4.6)
 holds for `klPotential` and `binaryEntropyPotential`. -/
 theorem klbound_interior (μ : Measure Ω) [IsProbabilityMeasure μ] {X : Ω → α} (hX : Measurable X)
     {k : ℕ} (hk : 2 ≤ k) {Y : Ω → Fin k} (hY : Measurable Y)
@@ -765,7 +772,7 @@ theorem klbound_interior (μ : Measure Ω) [IsProbabilityMeasure μ] {X : Ω →
 
 /-- Bounded-interior specialization of **Corollary `klbound`**: if `g(X)` stays bounded away from
 the simplex boundary (`∀ᵐ ω, ∀ i, δ ≤ g (X ω) i` for some `δ > 0`), log-integrability holds
-automatically and `\eqref{conflb}` holds for `klPotential` and `binaryEntropyPotential`. -/
+automatically and Eq. (4.6) holds for `klPotential` and `binaryEntropyPotential`. -/
 theorem klbound_bounded_interior (μ : Measure Ω) [IsProbabilityMeasure μ] {X : Ω → α}
     (hX : Measurable X) {k : ℕ} (hk : 2 ≤ k) {Y : Ω → Fin k} (hY : Measurable Y)
     {g : α → EuclideanSpace ℝ (Fin k)} (hg : Measurable g)

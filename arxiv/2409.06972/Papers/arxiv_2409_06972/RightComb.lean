@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Martin Havel, Zbyněk Křivka, Alexander
    Meduna, "How to Demonstrate Metalinearness and Regularity by Tree-Restricted General
-   Grammars", arXiv:2409.06972, https://arxiv.org/abs/2409.06972, DOI:
+   Grammars", arXiv:2409.06972v1, https://arxiv.org/abs/2409.06972, DOI:
    https://doi.org/10.4204/EPTCS.407.7. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -128,9 +128,7 @@ noncomputable def rightCombGrammar {N : Type v} (G_lin : GeneralGrammar T N)
 
 theorem rightCombGrammar_initial {N : Type v} (G_lin : GeneralGrammar T N)
     (starts : Finset (List N)) :
-    (rightCombGrammar G_lin starts).initial = none := by
-  classical
-  rfl
+    (rightCombGrammar G_lin starts).initial = none := by rfl
 
 private theorem mem_rightCombGrammar_rules_iff {N : Type v} {G_lin : GeneralGrammar T N}
     {starts : Finset (List N)} {r : GeneralRule T (CombNT N)} :

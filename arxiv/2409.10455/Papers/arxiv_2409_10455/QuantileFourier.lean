@@ -24,15 +24,15 @@ import Mathlib.Tactic.Ring
 /-!
 # Quantile Fourier Regression, Fourier Basis Theory, and Two-Frequency Modulated Expansions
 
-This module formalizes Section 2 (`\label{s:QFR}`, `\eqref{eq:QR}`, `\eqref{eq:Fourier_basis}`),
+This module formalizes Section 2 (Section 2, Eq. (1), Eq. (2)),
 the sinusoidal probability-range characterization used in Section 3
-(`\eqref{eq:example_ineq_constraints}`), and the Appendix two-frequency modulated Fourier bases
-(`\eqref{eq:FR1}` and `\eqref{eq:FR2}`, together with Section 6's quadratic parameter growth and
+(Eq. (4)), and the Appendix two-frequency modulated Fourier bases
+(Eq. (10) and Eq. (11), together with Section 6's quadratic parameter growth and
 $r = 1$ to $r = 2$ harmonic improvement) of Arash Khojaste, Geoffrey Pritchard, and Golbon Zakeri,
 *"Quantile Fourier regressions for decision making under uncertainty"*, `arXiv:2409.10455v1`,
 under standard Lean axioms:
 
-1. **Real Fourier Basis (`\eqref{eq:Fourier_basis}`) and Sinusoidal Range Bounds**:
+1. **Real Fourier Basis (Eq. (2)) and Sinusoidal Range Bounds**:
    angular frequency `fourierOmega T = 2 * π / T`, the $(2r + 1)$-element real trigonometric basis
    `fourierBasis T r` ($b_0(t) = 1$, $b_{2k - 1}(t) = \cos(k \omega t)$,
    $b_{2k}(t) = \sin(k \omega t)$ for $k = 1, \dots, r$), smoothness (`ContDiff`), continuity,
@@ -41,19 +41,19 @@ under standard Lean axioms:
    `linearIndependent_fourierBasis`, unique coefficient recovery, exact span dimension
    `finrank_span_fourierBasis` ($2r + 1$), and exact sinusoidal range characterizations
    `sinusoid_mem_Icc_iff` and `sinusoid_mem_Icc_zero_one_iff`.
-2. **Cyclostationary Quantile Models (`\eqref{eq:QR}`) and Quantile Fourier Regression**:
-   direct bridge from `ProbabilityTheory.IsCyclostationary` to periodic CDF quantiles
-   (`IsCyclostationary.measureReal_le_add_period`), the quantile Fourier model predicate
+2. **Cyclostationary Quantile Models (Eq. (1)) and Quantile Fourier Regression**:
+   direct bridge from `IsCyclostationary` to periodic CDF quantiles
+   (`measureReal_le_add_period_of_isCyclostationary`), the quantile Fourier model predicate
    `IsQuantileFourierModel`, empirical quantile Fourier loss `quantileFourierLoss` built on
-   `Statistics.empiricalQuantileLoss`, convexity, exact linear programming reduction via
-   `Statistics.IsQuantileLPFeasible` and `Statistics.quantileLPObj`, and harmonic-order infimum
+   `empiricalQuantileLoss`, convexity, exact linear programming reduction via
+   `IsQuantileLPFeasible` and `quantileLPObj`, and harmonic-order infimum
    monotonicity (`sInf_range_quantileFourierLoss_le_of_le`).
 3. **Commensurate Multi-Periodicity and Appendix Two-Frequency Modulated Bases
-   (`\eqref{eq:FR1}`, `\eqref{eq:FR2}`)**:
+   (Eq. (10), Eq. (11))**:
    closure of commensurate periods (`periodic_of_dvd`, linear combinations, and products), the
    product-modulated basis `twoFreqFourierBasis Tday Tyear r` with quadratic cardinality
    $(2r + 1)^2$ ($9$ at $r = 1$, $25$ at $r = 2$), exact printed formulas `twoFreqQuantileR1`
-   (`\eqref{eq:FR1}`) and `twoFreqQuantileR2` (`\eqref{eq:FR2}`) with bidirectional range
+   (Eq. (10)) and `twoFreqQuantileR2` (Eq. (11)) with bidirectional range
    equivalences, exact linear independence `linearIndependent_twoFreqFourierBasis` under harmonic
    separation $2r < M$ (instantiated concretely on hourly diurnal/annual periods `Tday = 24`,
    `Tyear = 8760` for $r = 1$ and $r = 2$), universal empirical loss improvement from $r = 1$ to
@@ -82,7 +82,7 @@ Corresponds to `main.tex` (`arXiv:2409.10455v1`):
 - Section 2, lines 117–122 (cyclostationary processes and integer-offset marginal invariance):
   `measureReal_le_add_period_of_isCyclostationary`,
   `isCyclostationary_quantile_periodicity`.
-- Section 2, lines 140–166 (`\eqref{eq:QR}` and `\eqref{eq:Fourier_basis}`): `fourierOmega`,
+- Section 2, lines 140–166 (Eq. (1) and Eq. (2)): `fourierOmega`,
   `fourierBasis`, `fourierExpansion`, `contDiff_fourierBasis`, `periodic_fourierBasis`,
   `integral_fourierBasis_mul_fourierBasis`, `linearIndependent_fourierBasis`,
   `finrank_span_fourierBasis`, `IsQuantileFourierModel`.
@@ -91,10 +91,10 @@ Corresponds to `main.tex` (`arXiv:2409.10455v1`):
   `sInf_range_quantileFourierLoss_le_of_le`.
 - Section 2, lines 201–206 (commensurate multiple periods): `periodic_of_dvd`,
   `periodic_sum_of_dvd`, `periodic_mul_of_dvd`.
-- Section 3, lines 290–300 (`\eqref{eq:example_ineq_constraints}`): `sinusoid_mem_Icc_iff`,
+- Section 3, lines 290–300 (Eq. (4)): `sinusoid_mem_Icc_iff`,
   `sinusoid_mem_Icc_zero_one_iff`.
-- Section 6, lines 625–631 & 709–713 and Appendix, lines 964–993 (`\eqref{eq:FR1}`,
-  `\eqref{eq:FR2}`): `twoFreqFourierBasis`, `card_twoFreqFourierBasis_index`,
+- Section 6, lines 625–631 & 709–713 and Appendix, lines 964–993 (Eq. (10),
+  Eq. (11)): `twoFreqFourierBasis`, `card_twoFreqFourierBasis_index`,
   `periodic_twoFreqFourierBasis_of_dvd`, `twoFreqQuantileR1`, `twoFreqQuantileR2`,
   `range_twoFreqQuantileR1_eq`, `range_twoFreqQuantileR2_eq`,
   `linearIndependent_twoFreqFourierBasis`, `linearIndependent_twoFreqFourierBasis_hourly`,
@@ -106,19 +106,19 @@ Corresponds to `main.tex` (`arXiv:2409.10455v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
-open MeasureTheory ProbabilityTheory Statistics
+open MeasureTheory ProbabilityTheory
 
 namespace Papers.arxiv_2409_10455
 
-/-! ### 1. Real Fourier Basis (`\eqref{eq:Fourier_basis}`), Orthogonality, and Dimension -/
+/-! ### 1. Real Fourier Basis (Eq. (2)), Orthogonality, and Dimension -/
 
 section FourierBasis
 
 /-- Fundamental angular frequency $\omega = 2\pi / T$ associated with period $T$. -/
-noncomputable def fourierOmega (T : ℝ) : ℝ := 2 * Real.pi / T
+@[expose] noncomputable def fourierOmega (T : ℝ) : ℝ := 2 * Real.pi / T
 lemma fourierOmega_def (T : ℝ) : fourierOmega T = 2 * Real.pi / T := rfl
 /-- Angular frequency $\omega = 2\pi / T$ is strictly positive when $T > 0$. -/
 theorem fourierOmega_pos {T : ℝ} (hT : 0 < T) : 0 < fourierOmega T :=
@@ -130,7 +130,7 @@ theorem fourierOmega_ne_zero {T : ℝ} (hT : T ≠ 0) : fourierOmega T ≠ 0 :=
 /-- Real Fourier basis of order $r$ and period $T$ indexed by `Fin (2 * r + 1)`:
 $b_0(t) = 1$, $b_{2k - 1}(t) = \cos(k \omega t)$, and $b_{2k}(t) = \sin(k \omega t)$ for
 $k = 1, \dots, r$, where $\omega = 2\pi / T$. -/
-noncomputable def fourierBasis (T : ℝ) (r : ℕ) (j : Fin (2 * r + 1)) (t : ℝ) : ℝ :=
+@[expose] noncomputable def fourierBasis (T : ℝ) (r : ℕ) (j : Fin (2 * r + 1)) (t : ℝ) : ℝ :=
   if j.1 = 0 then 1
   else if j.1 % 2 = 1 then Real.cos ((((j.1 + 1) / 2 : ℕ) : ℝ) * fourierOmega T * t)
   else Real.sin (((j.1 / 2 : ℕ) : ℝ) * fourierOmega T * t)
@@ -203,14 +203,14 @@ theorem periodic_fourierBasis_nat {T : ℕ} (hT : 0 < T) (r : ℕ) (j : Fin (2 *
   periodic_fourierBasis (Nat.cast_pos.mpr hT) r j
 
 /-- Real trigonometric polynomial expansion $\sum_{j = 0}^{2r} \beta_j b_j(t)$ using
-`Statistics.basisLinearComb`. -/
-noncomputable def fourierExpansion (T : ℝ) (r : ℕ) (β : Fin (2 * r + 1) → ℝ) : ℝ → ℝ :=
-  Statistics.basisLinearComb (fourierBasis T r) β
+`basisLinearComb`. -/
+@[expose] noncomputable def fourierExpansion (T : ℝ) (r : ℕ) (β : Fin (2 * r + 1) → ℝ) : ℝ → ℝ :=
+  basisLinearComb (fourierBasis T r) β
 lemma fourierExpansion_def (T : ℝ) (r : ℕ) (β : Fin (2 * r + 1) → ℝ) :
-    fourierExpansion T r β = Statistics.basisLinearComb (fourierBasis T r) β := rfl
+    fourierExpansion T r β = basisLinearComb (fourierBasis T r) β := rfl
 @[simp, grind =] theorem fourierExpansion_apply (T : ℝ) (r : ℕ) (β : Fin (2 * r + 1) → ℝ) (t : ℝ) :
     fourierExpansion T r β t = ∑ j : Fin (2 * r + 1), β j * fourierBasis T r j t :=
-  Statistics.basisLinearComb_def (fourierBasis T r) β t
+  basisLinearComb_def (fourierBasis T r) β t
 
 private lemma continuous_finset_sum_real {X γ : Type*} [TopologicalSpace X] (s : Finset γ)
     {f : γ → X → ℝ} (hf : ∀ i ∈ s, Continuous (f i)) :
@@ -376,7 +376,7 @@ private lemma integral_sin_mul_cos_omega {T : ℝ} (hT : 0 < T) (m n : ℕ) :
       Real.sin ((m : ℝ) * fourierOmega T * t) * Real.cos ((n : ℝ) * fourierOmega T * t) = 0 := by
   simpa only [Int.cast_natCast] using integral_sin_mul_cos_int hT (m : ℤ) (n : ℤ)
 
-/-- Exact $L^2([0, T])$ orthogonality of the real Fourier basis (`\eqref{eq:Fourier_basis}`):
+/-- Exact $L^2([0, T])$ orthogonality of the real Fourier basis (Eq. (2)):
 for $T > 0$, $\int_0^T b_i(t) b_j(t)\,dt$ equals $T$ if $i = j = 0$, $T / 2$ if $i = j > 0$, and
 $0$ if $i \ne j$. -/
 theorem integral_fourierBasis_mul_fourierBasis {T : ℝ} (hT : 0 < T) (r : ℕ)
@@ -426,7 +426,7 @@ theorem integral_fourierBasis_mul_fourierBasis {T : ℝ} (hT : 0 < T) (r : ℕ)
         · rw [ite_eq_left (hiff.mpr hij), ite_eq_left hij]
         · rw [ite_eq_right (mt hiff.mp hij), ite_eq_right hij]
 
-/-- Linear independence over $\mathbb{R}$ of the real Fourier basis (`\eqref{eq:Fourier_basis}`)
+/-- Linear independence over $\mathbb{R}$ of the real Fourier basis (Eq. (2))
 for any $T > 0$ and harmonic order $r \in \mathbb{N}$. -/
 theorem linearIndependent_fourierBasis {T : ℝ} (hT : 0 < T) (r : ℕ) :
     LinearIndependent ℝ (fourierBasis T r) := by
@@ -471,7 +471,7 @@ theorem finrank_span_fourierBasis {T : ℝ} (hT : 0 < T) (r : ℕ) :
 
 end FourierBasis
 
-/-! ### 2. Sinusoidal Range Characterization (`\eqref{eq:example_ineq_constraints}`) -/
+/-! ### 2. Sinusoidal Range Characterization (Eq. (4)) -/
 
 section SinusoidRange
 
@@ -528,7 +528,7 @@ theorem sinusoid_mem_Icc_iff {ω : ℝ} (hω : ω ≠ 0) (c₀ c₁ c₂ a b : �
       rw [← Real.sqrt_sq_eq_abs]; exact (Real.sqrt_le_sqrt hsq).trans_eq (Real.sqrt_sq hR_nonneg)
     rw [abs_le] at hcs; exact ⟨by linarith [hcs.1, hle.1], by linarith [hcs.2, hle.2]⟩
 
-/-- Probability-range specialization (`\eqref{eq:example_ineq_constraints}`): for $\omega \ne 0$,
+/-- Probability-range specialization (Eq. (4)): for $\omega \ne 0$,
 $c_0 + c_1 \cos(\omega t) + c_2 \sin(\omega t) \in [0, 1]$ for all $t \in \mathbb{R}$ if and only if
 $\sqrt{c_1^2 + c_2^2} \le \min(c_0, 1 - c_0)$. -/
 theorem sinusoid_mem_Icc_zero_one_iff {ω : ℝ} (hω : ω ≠ 0) (c₀ c₁ c₂ : ℝ) :
@@ -538,7 +538,7 @@ theorem sinusoid_mem_Icc_zero_one_iff {ω : ℝ} (hω : ω ≠ 0) (c₀ c₁ c�
 
 end SinusoidRange
 
-/-! ### 3. Cyclostationary Quantile Models (`\eqref{eq:QR}`) and Quantile Fourier Regression -/
+/-! ### 3. Cyclostationary Quantile Models (Eq. (1)) and Quantile Fourier Regression -/
 
 section QuantileFourierModel
 
@@ -562,11 +562,11 @@ theorem isCyclostationary_quantile_periodicity {Ω : Type*} [MeasurableSpace Ω]
     P.real {ω | X (t + T * m) ω ≤ q t} = p := by
   rw [measureReal_le_add_period_of_isCyclostationary (hX.mul_right m) t (q t), hq t]
 
-/-- Quantile Fourier model (`\eqref{eq:QR}`): for a quantile level $p \in (0, 1)$, positive integer
+/-- Quantile Fourier model (Eq. (1)): for a quantile level $p \in (0, 1)$, positive integer
 period $T > 0$, harmonic order $r$, and Fourier coefficient vector $\beta \in \mathbb{R}^{2r + 1}$,
 the smooth $T$-periodic trigonometric polynomial $q_p(t) = \sum_{j = 0}^{2r} \beta_j b_j(t)$
 satisfies $P(X_t \le q_p(t)) = p$ for all $t \in \mathbb{N}$. -/
-def IsQuantileFourierModel {Ω : Type*} [MeasurableSpace Ω] (X : ℕ → Ω → ℝ) (P : Measure Ω)
+@[expose] def IsQuantileFourierModel {Ω : Type*} [MeasurableSpace Ω] (X : ℕ → Ω → ℝ) (P : Measure Ω)
     (T : ℕ) (r : ℕ) (p : ℝ) (β : Fin (2 * r + 1) → ℝ) : Prop :=
   p ∈ Set.Ioo (0 : ℝ) 1 ∧ 0 < T ∧
     ∀ t : ℕ, P.real {ω | X t ω ≤ fourierExpansion (T : ℝ) r β (t : ℝ)} = p
@@ -605,46 +605,46 @@ theorem isQuantileFourierModel_of_lt_period {Ω : Type*} [MeasurableSpace Ω]
 
 /-- Empirical quantile Fourier regression objective (Section 2, lines 174–178):
 $\sum_{k \in \kappa} f_p\bigl(x_k - \sum_{j = 0}^{2r} \beta_j b_j(t_k)\bigr)$. -/
-noncomputable def quantileFourierLoss {κ : Type*} [Fintype κ] (p T : ℝ) (r : ℕ)
+@[expose] noncomputable def quantileFourierLoss {κ : Type*} [Fintype κ] (p T : ℝ) (r : ℕ)
     (t x : κ → ℝ) (β : Fin (2 * r + 1) → ℝ) : ℝ :=
-  Statistics.empiricalQuantileLoss p (fourierBasis T r) t x β
+  empiricalQuantileLoss p (fourierBasis T r) t x β
 lemma quantileFourierLoss_def {κ : Type*} [Fintype κ] (p T : ℝ) (r : ℕ)
     (t x : κ → ℝ) (β : Fin (2 * r + 1) → ℝ) :
     quantileFourierLoss p T r t x β =
-      Statistics.empiricalQuantileLoss p (fourierBasis T r) t x β := rfl
+      empiricalQuantileLoss p (fourierBasis T r) t x β := rfl
 /-- Convexity of the empirical quantile Fourier regression objective in $\beta$. -/
 theorem convexOn_quantileFourierLoss {κ : Type*} [Fintype κ] (p T : ℝ) (r : ℕ) (t x : κ → ℝ) :
     ConvexOn ℝ Set.univ (quantileFourierLoss p T r t x) :=
-  Statistics.convexOn_empiricalQuantileLoss p (fourierBasis T r) t x
+  convexOn_empiricalQuantileLoss p (fourierBasis T r) t x
 /-- Continuity of the empirical quantile Fourier regression objective in $\beta$. -/
 theorem continuous_quantileFourierLoss {κ : Type*} [Fintype κ] (p T : ℝ) (r : ℕ) (t x : κ → ℝ) :
     Continuous (quantileFourierLoss p T r t x) :=
-  Statistics.continuous_empiricalQuantileLoss p (fourierBasis T r) t x
+  continuous_empiricalQuantileLoss p (fourierBasis T r) t x
 
 /-- Exact linear programming equivalence for quantile Fourier regression (Section 2, line 179):
 global minimizers of `quantileLPObj` over the LP feasible polyhedron correspond precisely to global
 minimizers of `quantileFourierLoss` paired with their canonical slacks. -/
 theorem isMinOn_quantileFourierLP_iff {κ : Type*} [Fintype κ] (p T : ℝ) (r : ℕ) (t x : κ → ℝ)
     (β : Fin (2 * r + 1) → ℝ) (uPos uNeg : κ → ℝ) :
-    (Statistics.IsQuantileLPFeasible (fourierBasis T r) t x β uPos uNeg ∧
+    (IsQuantileLPFeasible (fourierBasis T r) t x β uPos uNeg ∧
       IsMinOn (fun q : (Fin (2 * r + 1) → ℝ) × (κ → ℝ) × (κ → ℝ) ↦
-          Statistics.quantileLPObj p q.2.1 q.2.2)
-        {q | Statistics.IsQuantileLPFeasible (fourierBasis T r) t x q.1 q.2.1 q.2.2}
+          quantileLPObj p q.2.1 q.2.2)
+        {q | IsQuantileLPFeasible (fourierBasis T r) t x q.1 q.2.1 q.2.2}
         (β, uPos, uNeg)) ↔
       IsMinOn (quantileFourierLoss p T r t x) Set.univ β ∧
-        uPos = Statistics.quantilePosSlack (fourierBasis T r) t x β ∧
-        uNeg = Statistics.quantileNegSlack (fourierBasis T r) t x β :=
-  Statistics.isMinOn_quantileLPObj_and_feasible_iff p (fourierBasis T r) t x β uPos uNeg
+        uPos = quantilePosSlack (fourierBasis T r) t x β ∧
+        uNeg = quantileNegSlack (fourierBasis T r) t x β :=
+  isMinOn_quantileLPObj_and_feasible_iff p (fourierBasis T r) t x β uPos uNeg
 
 /-- Equality of infima between the Koenker--Bassett linear program and unconstrained quantile
 Fourier regression for $p \in [0, 1]$. -/
 theorem sInf_quantileFourierLP_eq {κ : Type*} [Fintype κ] {p : ℝ} (hp : p ∈ Set.Icc 0 1)
     (T : ℝ) (r : ℕ) (t x : κ → ℝ) :
     sInf ((fun q : (Fin (2 * r + 1) → ℝ) × (κ → ℝ) × (κ → ℝ) ↦
-        Statistics.quantileLPObj p q.2.1 q.2.2) ''
-      {q | Statistics.IsQuantileLPFeasible (fourierBasis T r) t x q.1 q.2.1 q.2.2}) =
+        quantileLPObj p q.2.1 q.2.2) ''
+      {q | IsQuantileLPFeasible (fourierBasis T r) t x q.1 q.2.1 q.2.2}) =
       sInf (Set.range (quantileFourierLoss p T r t x)) :=
-  Statistics.sInf_image_quantileLPObj_feasible_eq hp (fourierBasis T r) t x
+  sInf_image_quantileLPObj_feasible_eq hp (fourierBasis T r) t x
 
 /-- Order-monotonicity of quantile Fourier regression: increasing the harmonic order from $r_1$ to
 $r_2 \ge r_1$ can only decrease the infimum empirical check loss for $p \in [0, 1]$. -/
@@ -653,7 +653,7 @@ theorem sInf_range_quantileFourierLoss_le_of_le {κ : Type*} [Fintype κ] {p : �
     sInf (Set.range (quantileFourierLoss p T r₂ t x)) ≤
       sInf (Set.range (quantileFourierLoss p T r₁ t x)) := by
   classical
-  refine Statistics.sInf_range_empiricalQuantileLoss_le_of_span hp x fun j₁ ↦ ?_
+  refine sInf_range_empiricalQuantileLoss_le_of_span hp x fun j₁ ↦ ?_
   let j₂ : Fin (2 * r₂ + 1) := ⟨j₁.1, by omega⟩
   refine ⟨fun j ↦ if j = j₂ then 1 else 0, fun k ↦ ?_⟩
   simp only [ite_mul, one_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
@@ -683,10 +683,10 @@ theorem periodic_mul_of_dvd {f g : ℝ → ℝ} {T₁ T₂ T : ℕ} (h₁ : T₁
     Function.Periodic (fun t ↦ f t * g t) (T : ℝ) := fun t ↦ by
   dsimp only; rw [periodic_of_dvd h₁ hf t, periodic_of_dvd h₂ hg t]
 
-/-- Two-frequency modulated Fourier basis (Section 6, lines 625–631, and Appendix `\eqref{eq:FR1}`,
-`\eqref{eq:FR2}`): tensor product of the diurnal Fourier basis (period `Tday`, order `r`) and the
+/-- Two-frequency modulated Fourier basis (Section 6, lines 625–631, and Appendix Eq. (10),
+Eq. (11)): tensor product of the diurnal Fourier basis (period `Tday`, order `r`) and the
 annual Fourier basis (period `Tyear`, order `r`). -/
-noncomputable def twoFreqFourierBasis (Tday Tyear : ℝ) (r : ℕ)
+@[expose] noncomputable def twoFreqFourierBasis (Tday Tyear : ℝ) (r : ℕ)
     (idx : Fin (2 * r + 1) × Fin (2 * r + 1)) (t : ℝ) : ℝ :=
   fourierBasis Tday r idx.1 t * fourierBasis Tyear r idx.2 t
 lemma twoFreqFourierBasis_def (Tday Tyear : ℝ) (r : ℕ)
@@ -717,9 +717,9 @@ theorem periodic_twoFreqFourierBasis_hourly (r : ℕ) (idx : Fin (2 * r + 1) × 
     periodic_twoFreqFourierBasis_of_dvd (by norm_num : 0 < 24) (by norm_num : 0 < 8760)
       ⟨365, by norm_num⟩ r idx
 
-/-- Exact printed Appendix formula `\eqref{eq:FR1}` ($r = 1$, 9 parameters
+/-- Exact printed Appendix formula Eq. (10) ($r = 1$, 9 parameters
 $\mu, A_1, B_1, A'_1, B'_1, C_1, D_1, E_1, F_1$, lines 970–979). -/
-noncomputable def twoFreqQuantileR1 (ωday ωyear : ℝ)
+@[expose] noncomputable def twoFreqQuantileR1 (ωday ωyear : ℝ)
     (μ A₁ B₁ A'₁ B'₁ C₁ D₁ E₁ F₁ : ℝ) (t : ℝ) : ℝ :=
   μ + A₁ * Real.cos (ωday * t) + B₁ * Real.sin (ωday * t) +
     A'₁ * Real.cos (ωyear * t) + B'₁ * Real.sin (ωyear * t) +
@@ -736,10 +736,10 @@ lemma twoFreqQuantileR1_def (ωday ωyear μ A₁ B₁ A'₁ B'₁ C₁ D₁ E�
         E₁ * Real.sin (ωyear * t) * Real.cos (ωday * t) +
         F₁ * Real.sin (ωyear * t) * Real.sin (ωday * t) := rfl
 
-/-- Exact printed Appendix formula `\eqref{eq:FR2}` ($r = 2$, 25 parameters
+/-- Exact printed Appendix formula Eq. (11) ($r = 2$, 25 parameters
 $\mu, A_i, B_i, A'_j, B'_j, C_{ij}, D_{ij}, E_{ij}, F_{ij}$ for $i, j \in \{1, 2\}$,
 lines 985–991). -/
-noncomputable def twoFreqQuantileR2 (ωday ωyear μ : ℝ)
+@[expose] noncomputable def twoFreqQuantileR2 (ωday ωyear μ : ℝ)
     (A B A' B' : Fin 2 → ℝ) (C D E F : Fin 2 → Fin 2 → ℝ) (t : ℝ) : ℝ :=
   μ +
     (∑ i : Fin 2, (A i * Real.cos (((i.1 + 1 : ℕ) : ℝ) * ωday * t) +
@@ -777,11 +777,11 @@ lemma twoFreqQuantileR2_def (ωday ωyear μ : ℝ) (A B A' B' : Fin 2 → ℝ)
 
 private lemma basisLinearComb_twoFreq_r1_eq (Tday Tyear : ℝ)
     (β : Fin 3 × Fin 3 → ℝ) (t : ℝ) :
-    Statistics.basisLinearComb (twoFreqFourierBasis Tday Tyear 1) β t =
+    basisLinearComb (twoFreqFourierBasis Tday Tyear 1) β t =
       twoFreqQuantileR1 (fourierOmega Tday) (fourierOmega Tyear)
         (β (0, 0)) (β (1, 0)) (β (2, 0)) (β (0, 1)) (β (0, 2))
         (β (1, 1)) (β (2, 1)) (β (1, 2)) (β (2, 2)) t := by
-  rw [Statistics.basisLinearComb_def, Fintype.sum_prod_type]
+  rw [basisLinearComb_def, Fintype.sum_prod_type]
   change ∑ i : Fin 3, ∑ j : Fin 3, β (i, j) * twoFreqFourierBasis Tday Tyear 1 (i, j) t = _
   simp only [Fin.sum_univ_three, twoFreqFourierBasis_def, twoFreqQuantileR1_def]
   have h0 : ∀ T : ℝ, fourierBasis T 1 (0 : Fin 3) t = 1 := fun T ↦ fourierBasis_zero T 1 t
@@ -796,14 +796,14 @@ private lemma basisLinearComb_twoFreq_r1_eq (Tday Tyear : ℝ)
   rw [h0, h1, h2, h0, h1, h2]
   ring
 
-/-- Bidirectional realization equivalence for `\eqref{eq:FR1}`: the family of functions defined by
+/-- Bidirectional realization equivalence for Eq. (10): the family of functions defined by
 the 9-parameter Appendix formula `twoFreqQuantileR1` coincides identically with
-`Set.range (Statistics.basisLinearComb (twoFreqFourierBasis Tday Tyear 1))`. -/
+`Set.range (basisLinearComb (twoFreqFourierBasis Tday Tyear 1))`. -/
 theorem range_twoFreqQuantileR1_eq (Tday Tyear : ℝ) :
     {q : ℝ → ℝ | ∃ μ A₁ B₁ A'₁ B'₁ C₁ D₁ E₁ F₁ : ℝ,
       q = twoFreqQuantileR1 (fourierOmega Tday) (fourierOmega Tyear)
         μ A₁ B₁ A'₁ B'₁ C₁ D₁ E₁ F₁} =
-      Set.range (Statistics.basisLinearComb (twoFreqFourierBasis Tday Tyear 1)) := by
+      Set.range (basisLinearComb (twoFreqFourierBasis Tday Tyear 1)) := by
   ext q; constructor
   · rintro ⟨μ, A₁, B₁, A'₁, B'₁, C₁, D₁, E₁, F₁, rfl⟩
     let β : Fin 3 × Fin 3 → ℝ := fun
@@ -816,7 +816,7 @@ theorem range_twoFreqQuantileR1_eq (Tday Tyear : ℝ) :
       funext (basisLinearComb_twoFreq_r1_eq Tday Tyear β)⟩
 
 private lemma basisLinearComb_twoFreq_r2_eq (Tday Tyear : ℝ) (β : Fin 5 × Fin 5 → ℝ) (t : ℝ) :
-    Statistics.basisLinearComb (twoFreqFourierBasis Tday Tyear 2) β t =
+    basisLinearComb (twoFreqFourierBasis Tday Tyear 2) β t =
       twoFreqQuantileR2 (fourierOmega Tday) (fourierOmega Tyear) (β (0, 0))
         (fun i ↦ β (⟨2 * i.1 + 1, by omega⟩, 0)) (fun i ↦ β (⟨2 * (i.1 + 1), by omega⟩, 0))
         (fun j ↦ β (0, ⟨2 * j.1 + 1, by omega⟩)) (fun j ↦ β (0, ⟨2 * (j.1 + 1), by omega⟩))
@@ -824,7 +824,7 @@ private lemma basisLinearComb_twoFreq_r2_eq (Tday Tyear : ℝ) (β : Fin 5 × Fi
         (fun i j ↦ β (⟨2 * i.1 + 1, by omega⟩, ⟨2 * (j.1 + 1), by omega⟩))
         (fun i j ↦ β (⟨2 * (i.1 + 1), by omega⟩, ⟨2 * j.1 + 1, by omega⟩))
         (fun i j ↦ β (⟨2 * (i.1 + 1), by omega⟩, ⟨2 * (j.1 + 1), by omega⟩)) t := by
-  rw [Statistics.basisLinearComb_def, Fintype.sum_prod_type]
+  rw [basisLinearComb_def, Fintype.sum_prod_type]
   change ∑ i : Fin 5, ∑ j : Fin 5, β (i, j) * twoFreqFourierBasis Tday Tyear 2 (i, j) t = _
   simp only [Fin.sum_univ_five, Fin.sum_univ_two, twoFreqFourierBasis_def, twoFreqQuantileR2_def,
     Fin.val_zero, Fin.val_one]
@@ -843,13 +843,13 @@ private lemma basisLinearComb_twoFreq_r2_eq (Tday Tyear : ℝ) (β : Fin 5 × Fi
   have hf4 : (⟨2 * (1 + 1), by omega⟩ : Fin 5) = 4 := rfl
   simp only [h0, h1, h2, h3, h4, hf1, hf2, hf3, hf4]; ring
 
-/-- Bidirectional realization equivalence for `\eqref{eq:FR2}`: the family of functions defined by
+/-- Bidirectional realization equivalence for Eq. (11): the family of functions defined by
 the 25-parameter Appendix formula `twoFreqQuantileR2` coincides identically with
-`Set.range (Statistics.basisLinearComb (twoFreqFourierBasis Tday Tyear 2))`. -/
+`Set.range (basisLinearComb (twoFreqFourierBasis Tday Tyear 2))`. -/
 theorem range_twoFreqQuantileR2_eq (Tday Tyear : ℝ) :
     {q : ℝ → ℝ | ∃ (μ : ℝ) (A B A' B' : Fin 2 → ℝ) (C D E F : Fin 2 → Fin 2 → ℝ),
       q = twoFreqQuantileR2 (fourierOmega Tday) (fourierOmega Tyear) μ A B A' B' C D E F} =
-      Set.range (Statistics.basisLinearComb (twoFreqFourierBasis Tday Tyear 2)) := by
+      Set.range (basisLinearComb (twoFreqFourierBasis Tday Tyear 2)) := by
   ext q; constructor
   · rintro ⟨μ, A, B, A', B', C, D, E, F, rfl⟩
     let β : Fin 5 × Fin 5 → ℝ := fun ⟨i, j⟩ ↦
@@ -1222,8 +1222,8 @@ theorem linearIndependent_twoFreqFourierBasis {Tday M r : ℕ} (hday : 0 < Tday)
     split_ifs <;> positivity
   exact (mul_eq_zero.mp hzero).resolve_right hnorm
 
-/-- Concrete linear independence and exact span dimensions ($9$ at $r = 1$ `\eqref{eq:FR1}` and
-$25$ at $r = 2$ `\eqref{eq:FR2}`) for the paper's hourly diurnal/annual setting
+/-- Concrete linear independence and exact span dimensions ($9$ at $r = 1$ Eq. (10) and
+$25$ at $r = 2$ Eq. (11)) for the paper's hourly diurnal/annual setting
 ($T_{\mathrm{day}} = 24$, $T_{\mathrm{year}} = 8760 = 365 \times 24$). -/
 theorem linearIndependent_twoFreqFourierBasis_hourly :
     LinearIndependent ℝ (twoFreqFourierBasis (24 : ℝ) (8760 : ℝ) 1) ∧
@@ -1246,18 +1246,18 @@ theorem linearIndependent_twoFreqFourierBasis_hourly :
   · rw [finrank_span_eq_card hli1, card_twoFreqFourierBasis_index 1]; norm_num
   · rw [finrank_span_eq_card hli2, card_twoFreqFourierBasis_index 2]; norm_num
 
-/-- Universal empirical quantile loss improvement from $r = 1$ (`\eqref{eq:FR1}`) to $r = 2$
-(`\eqref{eq:FR2}`, Section 6 lines 709–711): for every finite sample $(t, x)$ and $p \in [0, 1]$,
+/-- Universal empirical quantile loss improvement from $r = 1$ (Eq. (10)) to $r = 2$
+(Eq. (11), Section 6 lines 709–711): for every finite sample $(t, x)$ and $p \in [0, 1]$,
 enlarging the two-frequency basis from $r = 1$ to $r = 2$ can only decrease the optimal empirical
 check loss. -/
 theorem sInf_range_twoFreqQuantileLoss_r2_le_r1 {κ : Type*} [Fintype κ] {p : ℝ}
     (hp : p ∈ Set.Icc 0 1) (Tday Tyear : ℝ) (t x : κ → ℝ) :
     sInf (Set.range
-        (Statistics.empiricalQuantileLoss p (twoFreqFourierBasis Tday Tyear 2) t x)) ≤
+        (empiricalQuantileLoss p (twoFreqFourierBasis Tday Tyear 2) t x)) ≤
       sInf (Set.range
-        (Statistics.empiricalQuantileLoss p (twoFreqFourierBasis Tday Tyear 1) t x)) := by
+        (empiricalQuantileLoss p (twoFreqFourierBasis Tday Tyear 1) t x)) := by
   classical
-  refine Statistics.sInf_range_empiricalQuantileLoss_le_of_span hp x fun idx₁ ↦ ?_
+  refine sInf_range_empiricalQuantileLoss_le_of_span hp x fun idx₁ ↦ ?_
   let idx₂ : Fin 5 × Fin 5 := (⟨idx₁.1.1, by omega⟩, ⟨idx₁.2.1, by omega⟩)
   refine ⟨fun idx ↦ if idx = idx₂ then 1 else 0, fun k ↦ ?_⟩
   simp only [ite_mul, one_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
@@ -1388,29 +1388,29 @@ private lemma diurnal_doublePeak_orth_r1 (idx : Fin 3 × Fin 3) :
 20-point grid `(m, h) ↦ m * 1752 + h * 6` (`m ∈ Fin 5`, `h ∈ Fin 4`, five 73-day seasonal epochs
 and four 6-hour diurnal times per day) with double-peaked daily response `x (m, h) = (-1) ^ h`
 (exact second diurnal harmonic $\cos(2 \omega_{\mathrm{day}} t)$) and any interior quantile level
-$p \in (0, 1)$, the $r = 2$ two-frequency model (`\eqref{eq:FR2}`) achieves exact zero loss while
-every $r = 1$ two-frequency model (`\eqref{eq:FR1}`) incurs empirical quantile loss at least
+$p \in (0, 1)$, the $r = 2$ two-frequency model (Eq. (11)) achieves exact zero loss while
+every $r = 1$ two-frequency model (Eq. (10)) incurs empirical quantile loss at least
 $20 \min(p, 1 - p) > 0$, proving strict infimum improvement from $r = 1$ to $r = 2$. -/
 theorem exists_diurnal_doublePeak_strict_r2_improvement {p : ℝ} (hp : p ∈ Set.Ioo (0 : ℝ) 1) :
     let t : Fin 5 × Fin 4 → ℝ := fun q ↦ (q.1.1 : ℝ) * 1752 + (q.2.1 : ℝ) * 6
     let x : Fin 5 × Fin 4 → ℝ := fun q ↦ if q.2.1 % 2 = 0 then 1 else -1
     (∃ β₂ : Fin 5 × Fin 5 → ℝ,
-      Statistics.empiricalQuantileLoss p (twoFreqFourierBasis 24 8760 2) t x β₂ = 0) ∧
+      empiricalQuantileLoss p (twoFreqFourierBasis 24 8760 2) t x β₂ = 0) ∧
     (∀ β₁ : Fin 3 × Fin 3 → ℝ,
       20 * min p (1 - p) ≤
-        Statistics.empiricalQuantileLoss p (twoFreqFourierBasis 24 8760 1) t x β₁) ∧
-    sInf (Set.range (Statistics.empiricalQuantileLoss p (twoFreqFourierBasis 24 8760 2) t x)) <
+        empiricalQuantileLoss p (twoFreqFourierBasis 24 8760 1) t x β₁) ∧
+    sInf (Set.range (empiricalQuantileLoss p (twoFreqFourierBasis 24 8760 2) t x)) <
       sInf (Set.range
-        (Statistics.empiricalQuantileLoss p (twoFreqFourierBasis 24 8760 1) t x)) := by
+        (empiricalQuantileLoss p (twoFreqFourierBasis 24 8760 1) t x)) := by
   classical
   intro t x
   have hpIcc : p ∈ Set.Icc (0 : ℝ) 1 := ⟨hp.1.le, hp.2.le⟩
   have hmin_pos : 0 < min p (1 - p) := lt_min hp.1 (sub_pos.mpr hp.2)
   have hr2_zero : ∃ β₂ : Fin 5 × Fin 5 → ℝ,
-      Statistics.empiricalQuantileLoss p (twoFreqFourierBasis 24 8760 2) t x β₂ = 0 := by
+      empiricalQuantileLoss p (twoFreqFourierBasis 24 8760 2) t x β₂ = 0 := by
     let β₂ : Fin 5 × Fin 5 → ℝ := fun idx ↦ if idx = (3, 0) then 1 else 0
-    refine ⟨β₂, (Statistics.empiricalQuantileLoss_eq_zero_iff hp).mpr fun ⟨m, h⟩ ↦ ?_⟩
-    rw [Statistics.basisLinearComb_def]
+    refine ⟨β₂, (empiricalQuantileLoss_eq_zero_iff hp).mpr fun ⟨m, h⟩ ↦ ?_⟩
+    rw [basisLinearComb_def]
     have hsum : ∑ j : Fin 5 × Fin 5, β₂ j * twoFreqFourierBasis 24 8760 2 j (t (m, h)) =
         twoFreqFourierBasis 24 8760 2 (3, 0) (t (m, h)) := by simp [β₂]
     rw [hsum, twoFreqFourierBasis_def, fourierBasis_zero, mul_one]
@@ -1422,25 +1422,25 @@ theorem exists_diurnal_doublePeak_strict_r2_improvement {p : ℝ} (hp : p ∈ Se
     fin_cases h <;> norm_num [x]
   have hr1_lb : ∀ β₁ : Fin 3 × Fin 3 → ℝ,
       20 * min p (1 - p) ≤
-        Statistics.empiricalQuantileLoss p (twoFreqFourierBasis 24 8760 1) t x β₁ := by
+        empiricalQuantileLoss p (twoFreqFourierBasis 24 8760 1) t x β₁ := by
     intro β₁
     let f : Fin 5 × Fin 4 → ℝ := fun q ↦
-      Statistics.basisLinearComb (twoFreqFourierBasis 24 8760 1) β₁ (t q)
+      basisLinearComb (twoFreqFourierBasis 24 8760 1) β₁ (t q)
     have hpred_orth : ∑ q : Fin 5 × Fin 4, x q * f q = 0 := by
-      simp_rw [f, Statistics.basisLinearComb_def, Finset.mul_sum]; rw [Finset.sum_comm]
+      simp_rw [f, basisLinearComb_def, Finset.mul_sum]; rw [Finset.sum_comm]
       refine Finset.sum_eq_zero fun idx _ ↦ ?_
       have hfac : ∀ q : Fin 5 × Fin 4, x q * (β₁ idx * twoFreqFourierBasis 24 8760 1 idx (t q)) =
           β₁ idx * (x q * twoFreqFourierBasis 24 8760 1 idx (t q)) := fun _ ↦ by ring
       have horth := diurnal_doublePeak_orth_r1 idx
       simp_rw [hfac, ← Finset.mul_sum]; rw [horth, mul_zero]
     have hpt : ∀ q : Fin 5 × Fin 4,
-        min p (1 - p) * (x q * (x q - f q)) ≤ Statistics.checkLoss p (x q - f q) := fun q ↦ by
+        min p (1 - p) * (x q * (x q - f q)) ≤ checkLoss p (x q - f q) := fun q ↦ by
       set u : ℝ := x q - f q
-      have hmin_le : min p (1 - p) * |u| ≤ Statistics.checkLoss p u := by
+      have hmin_le : min p (1 - p) * |u| ≤ checkLoss p u := by
         rcases le_total 0 u with hu | hu
-        · rw [Statistics.checkLoss_of_nonneg hu, abs_of_nonneg hu]
+        · rw [checkLoss_of_nonneg hu, abs_of_nonneg hu]
           exact mul_le_mul_of_nonneg_right (min_le_left p (1 - p)) hu
-        · rw [Statistics.checkLoss_of_nonpos hu, abs_of_nonpos hu,
+        · rw [checkLoss_of_nonpos hu, abs_of_nonpos hu,
             show (p - 1) * u = (1 - p) * (-u) by ring]
           exact mul_le_mul_of_nonneg_right (min_le_right p (1 - p)) (neg_nonneg.mpr hu)
       have hx_le : x q * u ≤ |u| := by
@@ -1449,8 +1449,8 @@ theorem exists_diurnal_doublePeak_strict_r2_improvement {p : ℝ} (hp : p ∈ Se
         · simpa only [neg_one_mul] using neg_le_abs u
       exact (mul_le_mul_of_nonneg_left hx_le hmin_pos.le).trans hmin_le
     have hsum_le : ∑ q : Fin 5 × Fin 4, min p (1 - p) * (x q * (x q - f q)) ≤
-        Statistics.empiricalQuantileLoss p (twoFreqFourierBasis 24 8760 1) t x β₁ := by
-      rw [Statistics.empiricalQuantileLoss_def]; exact Finset.sum_le_sum fun q _ ↦ hpt q
+        empiricalQuantileLoss p (twoFreqFourierBasis 24 8760 1) t x β₁ := by
+      rw [empiricalQuantileLoss_def]; exact Finset.sum_le_sum fun q _ ↦ hpt q
     have hlhs : ∑ q : Fin 5 × Fin 4, min p (1 - p) * (x q * (x q - f q)) = 20 * min p (1 - p) := by
       rw [← Finset.mul_sum]
       have hsq : ∀ q : Fin 5 × Fin 4, x q * x q = 1 := fun q ↦ by
@@ -1462,13 +1462,13 @@ theorem exists_diurnal_doublePeak_strict_r2_improvement {p : ℝ} (hp : p ∈ Se
     linarith
   refine ⟨hr2_zero, hr1_lb, ?_⟩
   obtain ⟨β₂, hβ₂⟩ := hr2_zero
-  have hs2 : sInf (Set.range (Statistics.empiricalQuantileLoss p (twoFreqFourierBasis 24 8760 2)
+  have hs2 : sInf (Set.range (empiricalQuantileLoss p (twoFreqFourierBasis 24 8760 2)
       t x)) = 0 :=
-    le_antisymm (hβ₂ ▸ Statistics.sInf_range_empiricalQuantileLoss_le hpIcc _ _ _ β₂)
-      (Statistics.sInf_range_empiricalQuantileLoss_nonneg hpIcc _ _ _)
+    le_antisymm (hβ₂ ▸ sInf_range_empiricalQuantileLoss_le hpIcc _ _ _ β₂)
+      (sInf_range_empiricalQuantileLoss_nonneg hpIcc _ _ _)
   have hs1 : 20 * min p (1 - p) ≤
-      sInf (Set.range (Statistics.empiricalQuantileLoss p (twoFreqFourierBasis 24 8760 1) t x)) :=
-    le_csInf (Statistics.range_empiricalQuantileLoss_nonempty _ _ _ _) fun _ ⟨β₁, hβ₁⟩ ↦
+      sInf (Set.range (empiricalQuantileLoss p (twoFreqFourierBasis 24 8760 1) t x)) :=
+    le_csInf (range_empiricalQuantileLoss_nonempty _ _ _ _) fun _ ⟨β₁, hβ₁⟩ ↦
       hβ₁ ▸ hr1_lb β₁
   rw [hs2]; linarith
 

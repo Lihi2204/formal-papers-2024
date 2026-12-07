@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Slavomír Hanzely, Farshed Abdukhakimov,
    Martin Takáč, "Newton Method Revisited: Global Convergence Rates up to $\mathcal
    {O}\left(k^{-3} \right)$ for Stepsize Schedules and Linesearch Procedures", arXiv:2405.18926
-   (v1), https://arxiv.org/abs/2405.18926. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2405.18926. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -19,7 +19,7 @@ public import Papers.arxiv_2405_18926.LocalNorms
 Reciprocal-power telescoping bounds, consecutive dual-norm arithmetic-geometric mean chains, and
 the global sublinear-plus-linear convergence rate for second-order methods satisfying a power
 one-step objective decrease condition on `EuclideanSpace ℝ (Fin d)`
-(`UN.tex`, `arXiv:2405.18926v1`).
+(`UN.tex`, `arXiv:2405.18926v2`).
 
 ## Main declarations
 
@@ -56,7 +56,7 @@ one-step objective decrease condition on `EuclideanSpace ℝ (Fin d)`
 
 ## Source correspondence
 
-- `UN.tex` (`arXiv:2405.18926v1`):
+- `UN.tex` (`arXiv:2405.18926v2`):
   - Section 4 (`\label{le:one_step_to_rate}`,
     lines 517–527): `HasOneStepDecrease`, `HasOneStepDecreaseUpTo`,
     `suboptimality_le_of_one_step_decrease`, `HasOneStepDecrease.suboptimality_le`,
@@ -71,7 +71,7 @@ one-step objective decrease condition on `EuclideanSpace ℝ (Fin d)`
 ## Formalization notes
 
 - **Placement of the Hessian-change constant `γ` in `\label{le:one_step_to_rate}`
-  (`arXiv:2405.18926v1`, `UN.tex` line 525 and proof lines 1774, 1792)**:
+  (`arXiv:2405.18926v2`, `UN.tex` line 525 and proof lines 1774, 1792)**:
   In `\label{def:cbound}` (line 489), the Hessian-change parameter `0 < γ` is defined as a lower
   bound `γ ≤ ‖∇f(x^{k+1})‖_{x^k}^{*2} / ‖∇f(x^{k+1})‖_{x^{k+1}}^{*2}` (for example `γ = μ / L` on
   `μ`-strongly convex `L`-smooth objectives, line 494). In the proof step

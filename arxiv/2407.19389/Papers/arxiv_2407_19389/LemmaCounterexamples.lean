@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Feijie Wu, Xingchen Wang, Yaqing Wang,
    Tianci Liu, Lu Su, Jing Gao, "FIARSE: Model-Heterogeneous Federated Learning via
-   Importance-Aware Submodel Extraction", arXiv:2407.19389 (v1),
+   Importance-Aware Submodel Extraction", arXiv:2407.19389 (v3),
    https://arxiv.org/abs/2407.19389. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,11 +21,11 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Positivity
 
 /-!
-# Source Counterexamples for Lemmas C.3 and C.4 (`arXiv:2407.19389v1`, Appendix C.2)
+# Source Counterexamples for Lemmas C.3 and C.4 (`arXiv:2407.19389v3`, Appendix C.2)
 
 Formal disproofs of the un-repaired Lemma C.3 (`\label{lemma:2}`, Eq. (28) `\label{eq:12}`) and
 Lemma C.4 (`\label{lemma:3}`, Eqs. (47)–(48) `\label{eq2:47}`, `\label{eq:27}`) inequalities in
-`appendix/proof.tex` (`arXiv:2407.19389v1`, Appendix C.2,
+`appendix/proof.tex` (`arXiv:2407.19389v3`, Appendix C.2,
 documented in `README.md#formalization-notes`), constructed on bounded-below `1`-smooth
 objectives with global `thresholdMask` submodel masks, together with reusable low-dimensional
 Euclidean and smooth piecewise-quadratic helpers.
@@ -52,7 +52,7 @@ Euclidean and smooth piecewise-quadratic helpers.
 
 Formalizes the concrete counterexamples for Appendix C.2, Lemma C.3 (`\label{lemma:2}`,
 Eq. (28) `\label{eq:12}`) and Lemma C.4 (`\label{lemma:3}`, Eqs. (47)–(48) `\label{eq2:47}`,
-`\label{eq:27}`) in `appendix/proof.tex` (`arXiv:2407.19389v1`).
+`\label{eq:27}`) in `appendix/proof.tex` (`arXiv:2407.19389v3`).
 See `README.md#formalization-notes` (Notes 1–2) for the detailed analysis of each
 counterexample and its repaired bound in `ConvergenceLemmas`.
 -/

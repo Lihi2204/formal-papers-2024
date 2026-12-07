@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2402.10319v1`: Modeling Blood Alcohol Concentration Using Fractional Differential Equations Based on the $\psi$-Caputo Derivative
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Om Kalthoum Wanassi and Delfim F. M. Torres, *Modeling Blood Alcohol
 Concentration Using Fractional Differential Equations Based on the $\psi$-Caputo Derivative*
 (`arXiv:2402.10319v1`).
@@ -32,45 +34,68 @@ proved entirely under **standard Lean axioms** (`propext`, `Classical.choice`, `
   (Table 5), affine rescaling reductions, and non-vacuity witnesses on the concrete parameter
   regimes from Tables 5 and 7 — are all formalized.
 - **Formalization notes**: Five minor local typos/scope discrepancies in `arXiv:2402.10319v1`
-  (paired with formal counterexamples and repaired theorems) and two statement-level regularity
-  and convergence-strip adjustments for Lemmas 7 and 8 are documented in
+  (paired with formal counterexamples and repaired theorems) and the domain and
+  convergence-strip clarifications for Lemmas 7 and 8 are documented in
   [Formalization Notes](#formalization-notes).
 
 ## Module Map
 
-All declarations live in `namespace Papers.arxiv_2402_10319` and are re-exported by
-[`Papers/arxiv_2402_10319.lean`](Papers/arxiv_2402_10319/):
+All declarations live in `namespace Papers.arxiv_2402_10319` under
+[`Papers/arxiv_2402_10319/`](Papers/arxiv_2402_10319/):
 
-- [`PsiLaplace.lean`](Papers/arxiv_2402_10319/PsiLaplace.lean): Section 2 preliminaries — half-line $\psi$-scale predicate
-  (`IsPsiScaleOnIci`) with concrete witnesses, $\psi$-Riemann–Liouville fractional derivative
-  (Definition 2), generalized $\psi$-Laplace transform (Definition 5), $\psi$-exponential order
-  (Definition 6), $\psi$-convolution (`psiConvolution`) and its convolution theorem, Lerch
-  uniqueness, Remark 9 conjugation to classical Caputo derivatives, generalized $\psi$-Laplace
-  transform of $\psi$-Caputo derivatives (Lemma 7), and Mittag-Leffler $\psi$-Laplace transforms
-  (Lemma 8).
-- [`MittagLefflerCalculus.lean`](Papers/arxiv_2402_10319/MittagLefflerCalculus.lean): Bivariate Mittag-Leffler function
-  $E_{\alpha, \beta, \gamma}$ (Section 3.2.3), absolute summability and Fubini summation formulas,
-  exact $\psi$-Caputo differentiation of homogeneous and forced Mittag-Leffler series for all
-  $\alpha, \beta > 0$, and exact equivalence between the double series of Euler Beta integrals in
-  Eq. (11), the bivariate Mittag-Leffler kernel, and the $\psi$-convolution.
-- [`BloodAlcoholModel.lean`](Papers/arxiv_2402_10319/BloodAlcoholModel.lean): Section 3.1 $\psi$-Caputo blood alcohol
-  system Eq. (9) (`IsBloodAlcoholSolution`, `IsBloodAlcoholSolutionOn`), closed-form stomach
-  and blood concentrations Eqs. (10)–(11) (`stomachAlcohol`, `bloodAlcohol`),
-  Remarks 9, 10, and 12 (including the repaired convolution identity for Eq. (12)),
-  and Theorem 11 existence (`theorem_new_existence`,
-  `theorem_new_existence_on`) and generalized Laplace-transform uniqueness
-  (`theorem_new_uniqueness`, `theorem_new_uniqueness_le_one`).
-- [`Specializations.lean`](Papers/arxiv_2402_10319/Specializations.lean): Section 3.2 analytical specializations —
-  total square error Eq. (13) and efficiency gain Eq. (20); Section 3.2.1
-  classical integer-order specialization Eqs. (15)–(16), resonant $k_1 = k_2$
-  case, and repaired ODE system Eq. (14); Section 3.2.2 standard Caputo specialization
-  Eq. (21) and repaired double series; Section 3.2.3 affine scale $\psi(t) = a_1 + a_2 t$,
-  $a_1$-invariance (Table 5), Eq. (23), bivariate Mittag-Leffler formula, exact
-  $a_2^{\pm\alpha}$ integral/derivative scaling laws, rescaling reduction to classical Caputo,
-  and equal-order partial-fraction identity (`bloodAlcohol_of_eq_order_of_ne`); non-vacuity
-  witnesses for Tables 5 and 7 (including joint inhabitation of all hypotheses of
-  `theorem_new_uniqueness_le_one` on the non-integer fractional Table 7 regime); and formal
-  counterexamples for all five discrepancies in [Formalization Notes](#formalization-notes).
+- [`PsiAbsCont.lean`](Papers/arxiv_2402_10319/PsiAbsCont.lean): Classical absolutely continuous
+  space $AC[a, b]$ (`IsAbsContOn`), bounded variation, a.e. differentiability, Lebesgue's
+  Fundamental Theorem of Calculus (`IsAbsContOn.integral_deriv_eq_sub`,
+  `isAbsContOn_iff_exists_intervalIntegrable`), and $\psi$-absolutely continuous spaces
+  $AC_\psi^n[a, b]$ (`IsPsiAbsContOn`).
+- [`PsiLaplace.lean`](Papers/arxiv_2402_10319/PsiLaplace.lean): Section 2 preliminaries — half-line
+  $\psi$-scale predicate (`IsPsiScaleOnIci`) with concrete witnesses, $\psi$-Riemann–Liouville
+  fractional derivative (Definition 2), generalized $\psi$-Laplace transform (Definition 5),
+  $\psi$-exponential order (Definition 6), $\psi$-convolution (`psiConvolution`) and its
+  convolution theorem, Lerch uniqueness, Remark 9 conjugation to classical Caputo derivatives,
+  real-frequency $\psi$-Laplace transform of $\psi$-Caputo derivatives, and Mittag-Leffler
+  $\psi$-Laplace transforms (Lemma 8).
+- [`PsiLaplaceComplex.lean`](Papers/arxiv_2402_10319/PsiLaplaceComplex.lean): Full
+  complex-frequency ($s \in \mathbb{C}$, $\mathrm{Re}(s) > \max(c, 0)$) and $AC_\psi^n[a, b]$
+  ($\forall b > a$) $\psi$-exponential-order formulation of Lemma 7 (`PsiLaplaceIntegrableComplex`,
+  `psiLaplaceTransform_psiDeriv_of_isAbsContOn`, `psiLaplaceTransform_psiCaputoDeriv`,
+  `psiLaplaceTransform_psiCaputoDeriv_of_integrable`, and
+  `realPsiLaplaceTransform_psiCaputoDeriv_of_isPsiAbsContOn`).
+- [`MittagLefflerCalculus.lean`](Papers/arxiv_2402_10319/MittagLefflerCalculus.lean): Bivariate
+  Mittag-Leffler function $E_{\alpha, \beta, \gamma}$ (Section 3.2.3), absolute summability and
+  Fubini summation formulas, exact $\psi$-Caputo differentiation of homogeneous and forced
+  Mittag-Leffler series for all $\alpha, \beta > 0$, and exact equivalence between the double
+  series of Euler Beta integrals in Eq. (11), the bivariate Mittag-Leffler kernel, and the
+  $\psi$-convolution.
+- [`BloodAlcoholModel.lean`](Papers/arxiv_2402_10319/BloodAlcoholModel.lean): Section 3.1
+  $\psi$-Caputo blood alcohol system Eq. (9) (`IsBloodAlcoholSolution`,
+  `IsBloodAlcoholSolutionOn`), closed-form stomach and blood concentrations Eqs. (10)–(11)
+  (`stomachAlcohol`, `bloodAlcohol`), Remarks 9, 10, and 12 (including the repaired convolution
+  identity for Eq. (12)), and Theorem 11 existence (`theorem_new_existence`,
+  `theorem_new_existence_on`), complex Laplace transform
+  (`theorem_new_psiLaplaceTransform_of_isPsiAbsContOn`), and Lerch uniqueness under both full
+  $AC_\psi^n$ / $\psi$-exponential-order hypotheses (`theorem_new_uniqueness_of_isPsiAbsContOn`,
+  `theorem_new_uniqueness_le_one_of_isAbsContOn`) and the weaker-integrability real-$s$
+  $C^1$-on-$(0, \infty)$ hypotheses (`theorem_new_uniqueness`, `theorem_new_uniqueness_le_one`).
+- [`SolutionRegularity.lean`](Papers/arxiv_2402_10319/SolutionRegularity.lean): Exponential growth
+  bounds for Mittag-Leffler and bivariate Mittag-Leffler functions
+  (`abs_mittagLeffler_rpow_le_exp`, `abs_bivariateMittagLeffler_rpow_le_exp`), local absolute
+  continuity (`isAbsContOn_stomachAlcohol`, `isAbsContOn_bloodAlcohol`), and uniform
+  $\psi$-exponential order of all iterated $\psi$-derivatives of the exact solutions
+  (`exists_isPsiExpOrder_stomachAlcohol_iteratedPsiDeriv`,
+  `exists_isPsiExpOrder_bloodAlcohol_iteratedPsiDeriv`).
+- [`Specializations.lean`](Papers/arxiv_2402_10319/Specializations.lean): Section 3.2 analytical
+  specializations — total square error Eq. (13) and efficiency gain Eq. (20); Section 3.2.1
+  classical integer-order specialization Eqs. (15)–(16), resonant $k_1 = k_2$ case, and repaired
+  ODE system Eq. (14); Section 3.2.2 standard Caputo specialization Eq. (21) and repaired double
+  series; Section 3.2.3 affine scale $\psi(t) = a_1 + a_2 t$, $a_1$-invariance (Table 5), Eq. (23),
+  bivariate Mittag-Leffler formula, exact $a_2^{\pm\alpha}$ integral/derivative scaling laws,
+  rescaling reduction to classical Caputo, and equal-order partial-fraction identity
+  (`bloodAlcohol_of_eq_order_of_ne`); non-vacuity witnesses for Tables 5 and 7 (including joint
+  inhabitation of all hypotheses of `theorem_new_uniqueness_le_one` and
+  `theorem_new_uniqueness_le_one_of_isAbsContOn` with complex Lemma 7 on the non-integer
+  fractional Table 7 regime); and formal counterexamples for all five discrepancies in
+  [Formalization Notes](#formalization-notes).
 
 ## Paper-to-Lean Correspondence
 
@@ -80,20 +105,20 @@ All declarations live in `namespace Papers.arxiv_2402_10319` and are re-exported
 | Def. 2 (Eq. (2), $\psi$-RL derivative) | `psiRiemannLiouvilleDerivOrder`, `psiRiemannLiouvilleDeriv` |
 | Def. 3 (Eq. (3), $\psi$-Caputo derivative) | Upstream `MeasureTheory.psiCaputoDeriv` |
 | Def. 4 (Eqs. (4)–(5), Mittag-Leffler) | Upstream `Real.mittagLefflerOne`, `Real.mittagLeffler`, `Complex.mittagLeffler` |
-| Def. 5 ($\psi$-Laplace transform) | `realPsiLaplaceTransform`, `psiLaplaceTransform` |
+| Def. 5 ($\psi$-Laplace transform) | `realPsiLaplaceTransform`, `psiLaplaceTransform`, `PsiLaplaceIntegrable`, `PsiLaplaceIntegrableComplex` |
 | Def. 6 ($\psi$-exponential order) | `IsPsiExpOrder` |
 | $\psi$-convolution (Sec. 3.1, Eq. (12)) | `psiConvolution`, `realPsiLaplaceTransform_psiConvolution` |
-| Lemma 7 (Eq. (6)) | `realPsiLaplaceTransform_psiCaputoDeriv` |
+| Lemma 7 (Eq. (6)) | `psiLaplaceTransform_psiCaputoDeriv`, `psiLaplaceTransform_psiCaputoDeriv_of_integrable`, `realPsiLaplaceTransform_psiCaputoDeriv_of_isPsiAbsContOn`, `realPsiLaplaceTransform_psiCaputoDeriv`, `IsAbsContOn`, `IsPsiAbsContOn` |
 | Lemma 8 (Eqs. (7)–(8)) | `realPsiLaplaceTransform_mittagLefflerOne`, `realPsiLaplaceTransform_rpow_mul_mittagLeffler`, `psiLaplaceTransform_mittagLefflerOne`, `psiLaplaceTransform_rpow_mul_mittagLeffler` |
 | System (9) | `IsBloodAlcoholSolution`, `IsBloodAlcoholSolutionOn` |
 | Remark 9 (conjugation) | `psiCaputoDeriv_comp_eq_caputoDeriv`, `isBloodAlcoholSolution_comp_iff` |
 | Remark 10 (constants/ICs) | `psiCaputoDeriv_and_psiRiemannLiouvilleDeriv_const` |
-| Theorem 11 (Eqs. (10)–(11)) | `stomachAlcohol`, `bloodAlcohol`, `theorem_new_existence`, `theorem_new_existence_on`, `theorem_new_uniqueness`, `theorem_new_uniqueness_le_one` |
+| Theorem 11 (Eqs. (10)–(11)) | `stomachAlcohol`, `bloodAlcohol`, `theorem_new_existence`, `theorem_new_existence_on`, `theorem_new_psiLaplaceTransform_of_isPsiAbsContOn`, `theorem_new_uniqueness_of_isPsiAbsContOn`, `theorem_new_uniqueness_le_one_of_isAbsContOn`, `theorem_new_uniqueness`, `theorem_new_uniqueness_le_one`, `isAbsContOn_stomachAlcohol`, `isAbsContOn_bloodAlcohol`, `exists_isPsiExpOrder_stomachAlcohol_iteratedPsiDeriv`, `exists_isPsiExpOrder_bloodAlcohol_iteratedPsiDeriv` |
 | Remark 12 (repaired Eq. (12)) | `bloodAlcohol_eq_psiConvolution` |
 | Error Eq. (13) & gain Eq. (20) | `totalSquareError`, `efficiencyGain` |
 | Sec. 3.2.1 (Eqs. (14)–(16)) | `stomachAlcohol_classical`, `bloodAlcohol_classical_of_ne`, `bloodAlcohol_classical_of_eq`, `classical_ode_solution` |
 | Sec. 3.2.2 (Eq. (21), repaired double series) | `stomachAlcohol_caputo`, `bloodAlcohol_caputo`, `caputo_fractional_solution` |
-| Sec. 3.2.3 (Eq. (23), bivariate ML, Table 5, Table 7, scaling) | `bivariateMittagLeffler`, `stomachAlcohol_affine_indep`, `bloodAlcohol_affine_indep`, `bloodAlcohol_affine_doubleSeries`, `bloodAlcohol_affine_bivariate`, `psiRiemannLiouvilleIntegral_affine`, `psiCaputoDeriv_affine`, `psiRiemannLiouvilleDeriv_affine`, `isBloodAlcoholSolution_affine_iff`, `bloodAlcohol_affine_eq_caputo_rescaled`, `bloodAlcohol_of_eq_order_of_ne`, `witness_table7_nonlinear_psi`, `witness_table5_higher_order`, `witness_uniqueness_hypotheses` |
+| Sec. 3.2.3 (Eq. (23), bivariate ML, Table 5, Table 7, scaling) | `bivariateMittagLeffler`, `stomachAlcohol_affine_indep`, `bloodAlcohol_affine_indep`, `bloodAlcohol_affine_doubleSeries`, `bloodAlcohol_affine_bivariate`, `psiRiemannLiouvilleIntegral_affine`, `psiCaputoDeriv_affine`, `psiRiemannLiouvilleDeriv_affine`, `isBloodAlcoholSolution_affine_iff`, `bloodAlcohol_affine_eq_caputo_rescaled`, `bloodAlcohol_of_eq_order_of_ne`, `witness_table7_nonlinear_psi`, `witness_table5_higher_order`, `witness_uniqueness_hypotheses`, `witness_uniqueness_ac_hypotheses` |
 | Formalization Notes 1–5 counterexamples ([Formalization Notes](#formalization-notes)) | `erratum_eq_B_alternat_counterexample`, `erratum_PL_int_lhs_counterexample`, `erratum_caputo_missing_k1_counterexample`, `erratum_affine_deriv_scaling_counterexample`, `erratum_nonuniqueness_higher_order` |
 
 ## Formalization Notes
@@ -103,8 +128,8 @@ compiled LaTeX source `Wanassi_Torres-accepted.tex` of Om Kalthoum
 Wanassi and Delfim F. M. Torres, *Modeling Blood Alcohol Concentration Using Fractional Differential
 Equations Based on the $\psi$-Caputo Derivative* (`arXiv:2402.10319v1`, Math. Meth. Appl. Sci. 47
 (2024), no. 9, 7793–7803) — each paired with a formal counterexample and a repaired theorem
-proved under standard Lean axioms in `Papers/arxiv_2402_10319/` — together with two
-regularity and convergence-strip adjustments made in formalizing Lemmas 7 and 8.
+proved under standard Lean axioms in `Papers/arxiv_2402_10319/` — together with the domain and
+convergence-strip clarifications made in formalizing Lemmas 7 and 8.
 
 ### 1. Alternate convolution formula Eq. (12) (Proof of Theorem 11 & Remark 12)
 
@@ -197,30 +222,42 @@ regularity and convergence-strip adjustments made in formalizing Lemmas 7 and 8.
   with $A(0) = B(0) = 0$ while $A(\pi/2) = 1 \neq 0 = \text{stomachAlcohol}\,2\,1\,0\,\mathrm{id}\,(\pi/2)$.
 - **Repaired statements**: `Papers.arxiv_2402_10319.theorem_new_existence` establishes existence
   of Eqs. (10)–(11) for all $\alpha, \beta > 0$;
-  `Papers.arxiv_2402_10319.theorem_new_uniqueness` proves uniqueness for all $\alpha, \beta > 0$
-  assuming vanishing higher-order initial $\psi$-derivatives and $\psi$-Laplace transformability;
-  and `Papers.arxiv_2402_10319.theorem_new_uniqueness_le_one` proves uniqueness under only
-  $A(0) = A_0$ and $B(0) = B_0$ whenever $0 < \alpha, \beta \le 1$.
+  `Papers.arxiv_2402_10319.theorem_new_uniqueness_of_isPsiAbsContOn` (and
+  `Papers.arxiv_2402_10319.theorem_new_uniqueness`) proves uniqueness for all $\alpha, \beta > 0$
+  assuming $AC_\psi^n$ regularity, $\psi$-exponential order (or $\psi$-Laplace integrability), and
+  vanishing higher-order initial $\psi$-derivatives; and
+  `Papers.arxiv_2402_10319.theorem_new_uniqueness_le_one_of_isAbsContOn` (together with
+  `Papers.arxiv_2402_10319.theorem_new_uniqueness_le_one`) proves uniqueness under only
+  $A(0) = A_0$ and $B(0) = B_0$ whenever $0 < \alpha, \beta \le 1$. Furthermore,
+  `Papers.arxiv_2402_10319.isAbsContOn_stomachAlcohol`,
+  `Papers.arxiv_2402_10319.isAbsContOn_bloodAlcohol`,
+  `Papers.arxiv_2402_10319.exists_isPsiExpOrder_stomachAlcohol_iteratedPsiDeriv`, and
+  `Papers.arxiv_2402_10319.exists_isPsiExpOrder_bloodAlcohol_iteratedPsiDeriv` verify these
+  regularity and exponential-order hypotheses for the analytical solutions themselves.
 
-### 6. Regularity, order-ceiling, and real-domain adjustments in Lemma 7 (Section 2, Eq. (6))
+### 6. Order-ceiling and convergence-half-plane clarifications in Lemma 7 (Section 2, Eq. (6))
 
 - **Source location**: `Wanassi_Torres-accepted.tex` (Definition 3, Eq. (3), and Lemma 7, Eq. (6)),
   `arXiv:2402.10319v1`.
-- **Formalization adjustment**: `Papers.arxiv_2402_10319.realPsiLaplaceTransform_psiCaputoDeriv`
-  formalizes Eq. (6) with three explicit adjustments relative to the printed statement:
-  1. **Order ceiling and $\psi$-scale**: We use $n = \lceil \alpha \rceil$ (resolving the
-     integer-order convention where Definition 3's printed $n = [\alpha] + 1$ would otherwise
-     shift integer $\alpha$ by $1$) and include the half-line $\psi$-scale hypothesis
-     `IsPsiScaleOnIci a ψ`.
-  2. **Regularity**: Rather than the $\psi$-absolutely continuous space $AC_\psi^n[a, b]$ with
-     $\psi$-exponential order on all $f_\psi^{[k]}$ ($0 \le k \le n$), we assume that each lower
-     iterated $\psi$-derivative $f_\psi^{[k]}$ ($k < \lceil \alpha \rceil$) is continuous on
-     $[a, \infty)$ (`ContinuousOn` on `Ici a`) and $C^1$ on $(a, \infty)$ (`ContDiffOn ℝ 1` on
-     `Ioi a`), while weakening the growth condition to `PsiLaplaceIntegrable ψ a (iteratedPsiDeriv ⌈α⌉ ψ f) s`
-     on the top $\psi$-derivative alone.
-  3. **Real parameter $s > 0$**: The theorem is stated for real $s > 0$ (`realPsiLaplaceTransform`),
-     which is the regime used in the Lerch uniqueness proof of Theorem 11
-     (`theorem_new_uniqueness` and `theorem_new_uniqueness_le_one`).
+- **Formalization details**: `Papers.arxiv_2402_10319.psiLaplaceTransform_psiCaputoDeriv`
+  formalizes the full statement of Lemma 7 (`Wanassi_Torres-accepted.tex:284-293`, Eq. (6)) for
+  complex $s \in \mathbb{C}$, $f \in AC_\psi^n[a, b]$ (`IsPsiAbsContOn n ψ f a b`) for all
+  $b > a$, and $\psi$-exponential order $c$ on all $f_\psi^{[k]}$ ($0 \le k \le n$), with two
+  explicit domain clarifications:
+  1. **Order ceiling and $\psi$-scale**: We use $n = \lceil \alpha \rceil$ (matching
+     `MeasureTheory.psiCaputoDeriv` and resolving the integer-order convention where Definition 3's
+     printed $n = [\alpha] + 1$ would otherwise shift integer $\alpha$ by $1$) and include the
+     half-line $\psi$-scale hypothesis `IsPsiScaleOnIci a ψ`.
+  2. **Convergence half-plane $\mathrm{Re}(s) > \max(c, 0)$**: In addition to $\mathrm{Re}(s) > c$
+     ensuring Bochner integrability of the generalized $\psi$-Laplace transform under
+     $\psi$-exponential order $c$, integration by parts and the $\psi$-Riemann–Liouville integral
+     Laplace formula require $\mathrm{Re}(s) > 0$.
+  For convenience, the package also provides the integrability-only complex version
+  (`Papers.arxiv_2402_10319.psiLaplaceTransform_psiCaputoDeriv_of_integrable`), the real
+  $AC_\psi^n[a, b]$ specialization
+  (`Papers.arxiv_2402_10319.realPsiLaplaceTransform_psiCaputoDeriv_of_isPsiAbsContOn`), and the
+  real-$s$ $C^1$-on-$(a, \infty)$ variant
+  (`Papers.arxiv_2402_10319.realPsiLaplaceTransform_psiCaputoDeriv`).
 
 ### 7. Convergence-strip hypotheses in Lemma 8 (Section 2, Eqs. (7)–(8))
 

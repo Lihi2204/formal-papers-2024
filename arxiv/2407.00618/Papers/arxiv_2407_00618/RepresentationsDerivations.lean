@@ -23,7 +23,7 @@ left and right derivations and their derivation Lie superalgebras (Definitions 4
 Lemmas 4.1–4.2, Examples 4.2–4.3), and invertible derivation / Rota–Baxter duality (Theorem 4.1).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_00618
 
@@ -164,6 +164,7 @@ section SemidirectProduct
 variable {R M V : Type*} [CommRing R] [AddCommGroup M] [Module R M]
   [AddCommGroup V] [Module R V]
 /-- The componentwise `ZMod 2`-grading `(ℳ i).prod (𝒱 i)` on `M × V`. -/
+@[expose]
 def directSumGrading (ℳ : ZMod 2 → Submodule R M) (𝒱 : ZMod 2 → Submodule R V)
     (i : ZMod 2) : Submodule R (M × V) := (ℳ i).prod (𝒱 i)
 @[simp]
@@ -171,7 +172,7 @@ theorem mem_directSumGrading_iff {ℳ : ZMod 2 → Submodule R M} {𝒱 : ZMod 2
     {i : ZMod 2} {p : M × V} : p ∈ directSumGrading ℳ 𝒱 i ↔ p.1 ∈ ℳ i ∧ p.2 ∈ 𝒱 i :=
   Submodule.mem_prod
 /-- Computable `ZMod 2`-superspace decomposition on `M × V` along `directSumGrading ℳ 𝒱`. -/
-instance instDecompositionDirectSumGrading (ℳ : ZMod 2 → Submodule R M)
+scoped instance instDecompositionDirectSumGrading (ℳ : ZMod 2 → Submodule R M)
     (𝒱 : ZMod 2 → Submodule R V) [DirectSum.Decomposition ℳ] [DirectSum.Decomposition 𝒱] :
     DirectSum.Decomposition (directSumGrading ℳ 𝒱) :=
   decompositionOfProj (directSumGrading ℳ 𝒱)
@@ -185,7 +186,7 @@ instance instDecompositionDirectSumGrading (ℳ : ZMod 2 → Submodule R M)
       (proj_of_mem_ne 𝒱 h.2 (by decide : (1 : ZMod 2) ≠ 0)))
     (fun _ h ↦ Prod.ext (proj_of_mem_same ℳ h.1) (proj_of_mem_same 𝒱 h.2))
 /-- The semidirect product bracket `[(x, u), (y, v)] = ([x, y], ρ x v - (-1)^((i+γ)(j+γ)) ρ y u)`
-(Eq. `\eqref{crochet-direct-sum}`) on `M × V`, extended bilinearly via homogeneous projections. -/
+(Eq. (4.2)) on `M × V`, extended bilinearly via homogeneous projections. -/
 def semidirectSuperLieBracket (ℳ : ZMod 2 → Submodule R M) (𝒱 : ZMod 2 → Submodule R V)
     [DirectSum.Decomposition ℳ] [DirectSum.Decomposition 𝒱] (γ : ZMod 2)
     (br : M →ₗ[R] M →ₗ[R] M) (ρ : M →ₗ[R] (V →ₗ[R] V)) :
@@ -229,16 +230,14 @@ private lemma semidirect_jacobi_term_cancel {ℳ : ZMod 2 → Submodule R M} {γ
   have hrw := LinearMap.congr_fun (hrep hx hy) w
   simp only [LinearMap.sub_apply, LinearMap.comp_apply, LinearMap.smul_apply] at hrw
   rw [hrw, shiftedKoszulSign_jacobi_3, smul_sub, smul_smul, shiftedKoszulSign_jacobi_4]; abel
-/-- Proposition 4.1: for a Super-Lie superalgebra `(M, br)` of
-parity `γ` and a homogeneous linear map `ρ : M →ₗ[R] (V →ₗ[R] V)` of parity `γ`, `(V, ρ)` is a
-representation of `(M, br)` iff `(M × V, semidirectSuperLieBracket ℳ 𝒱 γ br ρ)` is a
-Super-Lie superalgebra of parity `γ`. -/
+/-- Proposition 4.1: for a Super-Lie superalgebra `(M, br)` of parity `γ` and a linear map
+`ρ : M →ₗ[R] (V →ₗ[R] V)`, `(V, ρ)` is a representation of `(M, br)` iff
+`(M × V, semidirectSuperLieBracket ℳ 𝒱 γ br ρ)` is a Super-Lie superalgebra of parity `γ`. -/
 theorem isSuperLieRepresentation_iff_isSuperLieSuperalgebra_semidirect
     (ℳ : ZMod 2 → Submodule R M) (𝒱 : ZMod 2 → Submodule R V)
     [DirectSum.Decomposition ℳ] [DirectSum.Decomposition 𝒱] (γ : ZMod 2)
     (br : M →ₗ[R] M →ₗ[R] M) (ρ : M →ₗ[R] (V →ₗ[R] V))
-    (hbr : IsSuperLieSuperalgebra ℳ γ br)
-    (hρ_hom : ∀ ⦃i j : ZMod 2⦄ ⦃x : M⦄ ⦃v : V⦄, x ∈ ℳ i → v ∈ 𝒱 j → ρ x v ∈ 𝒱 (i + j + γ)) :
+    (hbr : IsSuperLieSuperalgebra ℳ γ br) :
     IsSuperLieRepresentation ℳ γ br 𝒱 ρ ↔
       IsSuperLieSuperalgebra (directSumGrading ℳ 𝒱) γ
         (semidirectSuperLieBracket ℳ 𝒱 γ br ρ) := by
@@ -283,6 +282,15 @@ theorem isSuperLieRepresentation_iff_isSuperLieSuperalgebra_semidirect
         (semidirect_jacobi_term_cancel hρ.2 hr₁ hp₁ (k := j) q.2)
       rw [add_zero, add_zero] at hsum; rw [← hsum]; abel
   · intro hsemi
+    have hρ_hom : ∀ ⦃i j : ZMod 2⦄ ⦃x : M⦄ ⦃v : V⦄,
+        x ∈ ℳ i → v ∈ 𝒱 j → ρ x v ∈ 𝒱 (i + j + γ) := by
+      intro i j x v hx hv
+      have hp : (x, (0 : V)) ∈ directSumGrading ℳ 𝒱 i := ⟨hx, zero_mem _⟩
+      have hq : ((0 : M), v) ∈ directSumGrading ℳ 𝒱 j := ⟨zero_mem _, hv⟩
+      have hm := hsemi.1 hp hq
+      simp only [semidirectSuperLieBracket_apply_of_mem ℳ 𝒱 γ br ρ hp hq,
+        mem_directSumGrading_iff, map_zero, smul_zero, sub_zero] at hm
+      exact hm.2
     refine ⟨hρ_hom, fun i j x y hx hy ↦ linearMap_ext_of_mem 𝒱 fun k w hw ↦ ?_⟩
     have hp : (x, (0 : V)) ∈ directSumGrading ℳ 𝒱 i := ⟨hx, zero_mem _⟩
     have hq : (y, (0 : V)) ∈ directSumGrading ℳ 𝒱 j := ⟨hy, zero_mem _⟩
@@ -310,6 +318,7 @@ variable {R M V : Type*} [CommRing R] [AddCommGroup M] [Module R M]
   [AddCommGroup V] [Module R V]
 /-- The induced `ZMod 2`-grading on `V →ₗ[R] R`, where degree-`i` forms vanish on `𝒱 j`
 (`j ≠ i`). -/
+@[expose]
 def dualGrading (𝒱 : ZMod 2 → Submodule R V) (i : ZMod 2) : Submodule R (V →ₗ[R] R) where
   carrier := {ξ : V →ₗ[R] R | ∀ j, ∀ v ∈ 𝒱 j, j ≠ i → ξ v = 0}
   zero_mem' _ _ _ _ := rfl
@@ -319,14 +328,15 @@ def dualGrading (𝒱 : ZMod 2 → Submodule R V) (i : ZMod 2) : Submodule R (V 
 theorem mem_dualGrading_iff {𝒱 : ZMod 2 → Submodule R V} {i : ZMod 2} {ξ : V →ₗ[R] R} :
     ξ ∈ dualGrading 𝒱 i ↔ ∀ j, ∀ v ∈ 𝒱 j, j ≠ i → ξ v = 0 := Iff.rfl
 /-- Precomposition with `proj 𝒱 i` on the dual module `V →ₗ[R] R`. -/
+@[expose]
 def dualPrecomp (𝒱 : ZMod 2 → Submodule R V) [DirectSum.Decomposition 𝒱]
     (i : ZMod 2) : (V →ₗ[R] R) →ₗ[R] (V →ₗ[R] R) where
   toFun ξ := ξ.comp (proj 𝒱 i)
   map_add' _ _ := LinearMap.ext fun _ ↦ rfl
   map_smul' _ _ := LinearMap.ext fun _ ↦ rfl
 /-- Computable `ZMod 2`-superspace decomposition on `V →ₗ[R] R` along `dualGrading 𝒱`. -/
-instance instDecompositionDualGrading (𝒱 : ZMod 2 → Submodule R V) [DirectSum.Decomposition 𝒱] :
-    DirectSum.Decomposition (dualGrading 𝒱) :=
+scoped instance instDecompositionDualGrading (𝒱 : ZMod 2 → Submodule R V)
+    [DirectSum.Decomposition 𝒱] : DirectSum.Decomposition (dualGrading 𝒱) :=
   decompositionOfProj (dualGrading 𝒱) (dualPrecomp 𝒱 0) (dualPrecomp 𝒱 1)
     (fun _ j v hv hji ↦ by simp [dualPrecomp, proj_of_mem_ne 𝒱 hv hji])
     (fun _ j v hv hji ↦ by simp [dualPrecomp, proj_of_mem_ne 𝒱 hv hji])
@@ -359,7 +369,7 @@ private lemma dualRepCell_apply (ℳ : ZMod 2 → Submodule R M) (𝒱 : ZMod 2 
     dualRepCell ℳ 𝒱 γ i k ρ x ξ v =
       -(koszulSign k (i + γ) • (proj (dualGrading 𝒱) k ξ) (ρ (proj ℳ i x) v)) := by
   rcases Int.units_eq_one_or (koszulSign k (i + γ)) with hs | hs <;> simp [dualRepCell, hs]
-/-- The dual representation `ρ*(x)(ξ)(v) = -(-1)^(k(i+γ)) ξ(ρ(x)(v))` (Eq. `\eqref{DulaRep}`)
+/-- The dual representation `ρ*(x)(ξ)(v) = -(-1)^(k(i+γ)) ξ(ρ(x)(v))` (Eq. (4.3))
 for `x ∈ ℳ i` and `ξ ∈ dualGrading 𝒱 k`, extended linearly via homogeneous projections. -/
 noncomputable def dualSuperLieRepresentation (ℳ : ZMod 2 → Submodule R M)
     (𝒱 : ZMod 2 → Submodule R V) [DirectSum.Decomposition ℳ] [DirectSum.Decomposition 𝒱]

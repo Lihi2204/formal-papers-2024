@@ -51,13 +51,13 @@ optimality conditions, optimality measure, and Lagrangians of Yassine Nabou and 
 ## Source correspondence
 
 Compiled TeX `ex_article_rev2.tex` (`arXiv:2402.15022`):
-- `\label{eq:problem}`, `\label{eq:kl}`: `compositeObj`,
+- Section 1–2 (Problem `(1.1)`, Definition 2.1, `(2.5)`): `compositeObj`,
   `feasibleSet`, `convexSubdiff`, `IsUniformlyConvexOfOrder`, `IsUniformlyConvexComposite`,
   `SatisfiesKLOnCompact`.
-- `\label{ass:1}`,
-  `\label{eq:desc}`: `HasSmoothData`, `HasFeasibleBoundedSublevels`, `HasMFCQ`, `mtaObjModel`,
+- Section 3 (Assumptions 1–3, Algorithm 1, `(3.4)`): `HasSmoothData`,
+  `HasFeasibleBoundedSublevels`, `HasMFCQ`, `mtaObjModel`,
   `mtaConModel`, `mtaSubproblemFeasibleSet`, `IsMTADescent`.
-- `\label{th:kkt}`, `\label{sub_kl}`:
+- Section 4 and Section 4.3 (Assumption 4):
   `IsMTAApproxKKT`, `IsKKTPoint`, `kktOptimalityMeasure`, `primalLagrangian`,
   `subproblemLagrangian`.
 
@@ -158,46 +158,50 @@ theorem mem_convexSubdiff_iff {h : E → ℝ} {x v : E} :
   refine forall_congr' fun y ↦ ?_
   rw [innerₗ_apply_apply, real_inner_comm]
 
-/-- Uniform convexity of `φ : E → ℝ` of order `θ > 0` with constant `σ > 0`:
+/-- Uniform convexity of differentiable `φ : E → ℝ` of order `θ > 0` with constant `σ > 0`:
 `φ x + ⟪∇ φ x, y - x⟫ + (σ / θ) * ‖y - x‖ ^ θ ≤ φ y` for all `x, y : E`. -/
 def IsUniformlyConvexOfOrder [CompleteSpace E] (φ : E → ℝ) (θ σ : ℝ) : Prop :=
-  0 < θ ∧ 0 < σ ∧ ∀ x y : E, φ x + ⟪∇ φ x, y - x⟫ + (σ / θ) * ‖y - x‖ ^ θ ≤ φ y
+  0 < θ ∧ 0 < σ ∧ (∀ x y : E, φ x + ⟪∇ φ x, y - x⟫ + (σ / θ) * ‖y - x‖ ^ θ ≤ φ y) ∧
+    Differentiable ℝ φ
 
 theorem isUniformlyConvexOfOrder_def [CompleteSpace E] (φ : E → ℝ) (θ σ : ℝ) :
     IsUniformlyConvexOfOrder φ θ σ =
-      (0 < θ ∧ 0 < σ ∧ ∀ x y : E, φ x + ⟪∇ φ x, y - x⟫ + (σ / θ) * ‖y - x‖ ^ θ ≤ φ y) := by rfl
+      (0 < θ ∧ 0 < σ ∧ (∀ x y : E, φ x + ⟪∇ φ x, y - x⟫ + (σ / θ) * ‖y - x‖ ^ θ ≤ φ y) ∧
+        Differentiable ℝ φ) := by rfl
 
 @[simp, grind =]
 theorem isUniformlyConvexOfOrder_iff [CompleteSpace E] {φ : E → ℝ} {θ σ : ℝ} :
     IsUniformlyConvexOfOrder φ θ σ ↔
-      0 < θ ∧ 0 < σ ∧ ∀ x y : E, φ x + ⟪∇ φ x, y - x⟫ + (σ / θ) * ‖y - x‖ ^ θ ≤ φ y := by rfl
+      0 < θ ∧ 0 < σ ∧ (∀ x y : E, φ x + ⟪∇ φ x, y - x⟫ + (σ / θ) * ‖y - x‖ ^ θ ≤ φ y) ∧
+        Differentiable ℝ φ := by rfl
 
-/-- Composite uniform convexity of `F₀ + h` of order `θ > 0` with constant `σ > 0` along all
-subgradients `Λ ∈ convexSubdiff h x`. -/
+/-- Composite uniform convexity of `F₀ + h` (with `F₀` differentiable) of order `θ > 0` with
+constant `σ > 0` along all subgradients `Λ ∈ convexSubdiff h x`. -/
 def IsUniformlyConvexComposite [CompleteSpace E] (F₀ h : E → ℝ) (θ σ : ℝ) : Prop :=
-  0 < θ ∧ 0 < σ ∧ ∀ x y Λ : E, Λ ∈ convexSubdiff h x →
-    compositeObj F₀ h x + ⟪∇ F₀ x + Λ, y - x⟫ + (σ / θ) * ‖y - x‖ ^ θ ≤ compositeObj F₀ h y
+  0 < θ ∧ 0 < σ ∧ (∀ x y Λ : E, Λ ∈ convexSubdiff h x →
+    compositeObj F₀ h x + ⟪∇ F₀ x + Λ, y - x⟫ + (σ / θ) * ‖y - x‖ ^ θ ≤ compositeObj F₀ h y) ∧
+    Differentiable ℝ F₀
 
 theorem isUniformlyConvexComposite_def [CompleteSpace E] (F₀ h : E → ℝ) (θ σ : ℝ) :
     IsUniformlyConvexComposite F₀ h θ σ =
-      (0 < θ ∧ 0 < σ ∧ ∀ x y Λ : E, Λ ∈ convexSubdiff h x →
+      (0 < θ ∧ 0 < σ ∧ (∀ x y Λ : E, Λ ∈ convexSubdiff h x →
         compositeObj F₀ h x + ⟪∇ F₀ x + Λ, y - x⟫ + (σ / θ) * ‖y - x‖ ^ θ ≤
-          compositeObj F₀ h y) := by rfl
+          compositeObj F₀ h y) ∧ Differentiable ℝ F₀) := by rfl
 
 @[simp, grind =]
 theorem isUniformlyConvexComposite_iff [CompleteSpace E] {F₀ h : E → ℝ} {θ σ : ℝ} :
     IsUniformlyConvexComposite F₀ h θ σ ↔
-      0 < θ ∧ 0 < σ ∧ ∀ x y Λ : E, Λ ∈ convexSubdiff h x →
+      0 < θ ∧ 0 < σ ∧ (∀ x y Λ : E, Λ ∈ convexSubdiff h x →
         compositeObj F₀ h x + ⟪∇ F₀ x + Λ, y - x⟫ + (σ / θ) * ‖y - x‖ ^ θ ≤
-          compositeObj F₀ h y := by rfl
+          compositeObj F₀ h y) ∧ Differentiable ℝ F₀ := by rfl
 
 /-- If `F₀` is uniformly convex of order `(θ, σ)`, then `F₀ + h` is composite uniformly convex of
 order `(θ, σ)` at every convex subgradient of `h`. -/
 theorem IsUniformlyConvexOfOrder.toComposite [CompleteSpace E] {F₀ h : E → ℝ} {θ σ : ℝ}
     (hF₀ : IsUniformlyConvexOfOrder F₀ θ σ) :
     IsUniformlyConvexComposite F₀ h θ σ := by
-  refine ⟨hF₀.1, hF₀.2.1, fun x y Λ hΛ ↦ ?_⟩
-  have h1 := hF₀.2.2 x y
+  refine ⟨hF₀.1, hF₀.2.1, fun x y Λ hΛ ↦ ?_, hF₀.2.2.2⟩
+  have h1 := hF₀.2.2.1 x y
   have h2 := (mem_convexSubdiff_iff.mp hΛ) y
   simp only [compositeObj_apply, inner_add_left]
   linarith
@@ -208,19 +212,21 @@ section KLProperty
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-/-- Uniformized Kurdyka–Łojasiewicz property of an extended-real function `f : E → EReal` on a
-compact set `Ω` on which `f` takes the constant finite value `f_star`: there exist `δ > 0`,
-`ε > 0`, and a concave differentiable desingularizing function `κ`
+/-- Uniformized Kurdyka–Łojasiewicz property of a proper lower semicontinuous extended-real
+function `f : E → EReal` on a nonempty compact set `Ω` on which `f` takes the constant finite value
+`f_star`: there exist `δ > 0`, `ε > 0`, and a concave differentiable desingularizing function `κ`
 (`TauCeti.IsDesingularizingOn ε κ`) such that `VariationalAnalysis.SatisfiesSubdiffKLOn` holds on
 `{x | Metric.infDist x Ω ≤ δ}`. -/
 def SatisfiesKLOnCompact (f : E → EReal) (Ω : Set E) (f_star : ℝ) : Prop :=
-  IsCompact Ω ∧ (∀ x ∈ Ω, f x = (f_star : EReal)) ∧
+  IsCompact Ω ∧ Ω.Nonempty ∧ LowerSemicontinuous f ∧ (∀ x, f x ≠ ⊥) ∧
+    (∀ x ∈ Ω, f x = (f_star : EReal)) ∧
     ∃ δ > (0 : ℝ), ∃ ε > (0 : ℝ), ∃ κ : ℝ → ℝ,
       VariationalAnalysis.SatisfiesSubdiffKLOn f {x : E | Metric.infDist x Ω ≤ δ} f_star ε κ
 
 theorem satisfiesKLOnCompact_def (f : E → EReal) (Ω : Set E) (f_star : ℝ) :
     SatisfiesKLOnCompact f Ω f_star =
-      (IsCompact Ω ∧ (∀ x ∈ Ω, f x = (f_star : EReal)) ∧
+      (IsCompact Ω ∧ Ω.Nonempty ∧ LowerSemicontinuous f ∧ (∀ x, f x ≠ ⊥) ∧
+        (∀ x ∈ Ω, f x = (f_star : EReal)) ∧
         ∃ δ > (0 : ℝ), ∃ ε > (0 : ℝ), ∃ κ : ℝ → ℝ,
           VariationalAnalysis.SatisfiesSubdiffKLOn f {x : E | Metric.infDist x Ω ≤ δ}
             f_star ε κ) := by rfl
@@ -228,21 +234,22 @@ theorem satisfiesKLOnCompact_def (f : E → EReal) (Ω : Set E) (f_star : ℝ) :
 @[simp, grind =]
 theorem satisfiesKLOnCompact_iff {f : E → EReal} {Ω : Set E} {f_star : ℝ} :
     SatisfiesKLOnCompact f Ω f_star ↔
-      IsCompact Ω ∧ (∀ x ∈ Ω, f x = (f_star : EReal)) ∧
+      IsCompact Ω ∧ Ω.Nonempty ∧ LowerSemicontinuous f ∧ (∀ x, f x ≠ ⊥) ∧
+        (∀ x ∈ Ω, f x = (f_star : EReal)) ∧
         ∃ δ > (0 : ℝ), ∃ ε > (0 : ℝ), ∃ κ : ℝ → ℝ,
           VariationalAnalysis.SatisfiesSubdiffKLOn f {x : E | Metric.infDist x Ω ≤ δ}
             f_star ε κ := by rfl
 
-/-- Pointwise local Kurdyka–Łojasiewicz hypotheses across a nonempty compact level set `Ω` imply
-`SatisfiesKLOnCompact`. -/
+/-- Pointwise local Kurdyka–Łojasiewicz hypotheses across a nonempty compact level set `Ω` of a
+proper lower semicontinuous function imply `SatisfiesKLOnCompact`. -/
 theorem SatisfiesKLOnCompact.of_hasLocalSubdiffKLAt {f : E → EReal} {Ω : Set E} {f_star : ℝ}
-    (hΩ_comp : IsCompact Ω) (hΩ_ne : Ω.Nonempty)
-    (hconst : ∀ x ∈ Ω, f x = (f_star : EReal))
+    (hΩ_comp : IsCompact Ω) (hΩ_ne : Ω.Nonempty) (hlsc : LowerSemicontinuous f)
+    (hbot : ∀ x, f x ≠ ⊥) (hconst : ∀ x ∈ Ω, f x = (f_star : EReal))
     (hkl : ∀ x ∈ Ω, VariationalAnalysis.HasLocalSubdiffKLAt f x) :
     SatisfiesKLOnCompact f Ω f_star := by
   obtain ⟨ε₀, hε₀_pos, η, κ, hsat⟩ :=
     VariationalAnalysis.exists_uniform_subdiffKL_of_isCompact hΩ_comp hΩ_ne hconst hkl
-  refine ⟨hΩ_comp, hconst, ε₀ / 2, half_pos hε₀_pos, η, hsat.1.eta_pos, κ, ?_⟩
+  refine ⟨hΩ_comp, hΩ_ne, hlsc, hbot, hconst, ε₀ / 2, half_pos hε₀_pos, η, hsat.1.eta_pos, κ, ?_⟩
   exact hsat.mono_set fun x hx ↦ by
     change Metric.infDist x Ω < ε₀
     change Metric.infDist x Ω ≤ ε₀ / 2 at hx

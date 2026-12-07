@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Timo Eckhardt, David J. Pym,
-   "Base-extension Semantics for Modal Logic", arXiv:2401.13597 (v1),
+   "Base-extension Semantics for Modal Logic", arXiv:2401.13597 (v2),
    https://arxiv.org/abs/2401.13597. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ Formalization of Kripke soundness for all combinations of the modal axioms in Ta
 `4`, `5`), local Hilbert consequence, Lindenbaum's lemma and canonical Kripke model completeness
 for arbitrary `γ : Set TableAxiom`, finite filtration countermodel reduction for `K`, `KT`, `K4`,
 and `S4`, and syntactic consistency and axiom-independence witnesses from Section 3 of
-`arXiv:2401.13597v1`.
+`arXiv:2401.13597v2`.
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ and `S4`, and syntactic consistency and axiom-independence witnesses from Sectio
 
 ## Source correspondence
 
-Corresponds to `modalPTS.tex` (`arXiv:2401.13597v1`):
+Corresponds to `modalPTS.tex` (`arXiv:2401.13597v2`):
 
 - Section 3 (`\label{KripkeComp}`, Theorem 1, lines 399–402): `ModalTheorem.kripkeValidUniv`,
   `ModalDerives`, `ModalConsistent`, `IsModalMCS`, `exists_modalMCS_superset`, `ModalMCS`,

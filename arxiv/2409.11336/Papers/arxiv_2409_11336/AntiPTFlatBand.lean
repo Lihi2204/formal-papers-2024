@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arindam Mallick, Alexei Andreanov, "Flat
-   bands in tight-binding lattices with anisotropic potentials", arXiv:2409.11336 (v1),
+   bands in tight-binding lattices with anisotropic potentials", arXiv:2409.11336 (v2),
    https://arxiv.org/abs/2409.11336, DOI: https://doi.org/10.1103/PhysRevB.111.014201. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -54,7 +54,7 @@ potentials, and an odd number $L = 2M + 1$ of equipotential layers.
 
 * Section III (`sec:anti_symmtry`), Eqs. `(5)`–`(8)` (`eq:anti_symmtry_con`, `eq:odd_pot`,
   `eq:hopping_restrict`), and Appendix A (`app:general_lattice`), Eq. `(A6)` (`appeq:hopp_cond`)
-  in `aa_fb_2_Jan_2025.tex` (`arXiv:2409.11336v1`).
+  in `aa_fb_2_Jan_2025.tex` (`arXiv:2409.11336v2`).
 -/
 
 namespace Papers.arxiv_2409_11336

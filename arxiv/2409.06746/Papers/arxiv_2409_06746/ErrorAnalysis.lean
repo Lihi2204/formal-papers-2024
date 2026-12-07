@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ronald Katende, "Decentralized Neural
-   Networks for Robust and Scalable Eigenvalue Computation", arXiv:2409.06746 (v1),
+   Networks for Robust and Scalable Eigenvalue Computation", arXiv:2409.06746 (v2),
    https://arxiv.org/abs/2409.06746. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,13 +12,13 @@ module
 public import Papers.arxiv_2409_06746.Convergence
 
 /-!
-# Mean Drift, Error Decomposition, and Refutations of Corollary 1 & Theorem 2 (`arXiv:2409.06746v1`)
+# Mean Drift, Error Decomposition, and Refutations of Corollary 1 & Theorem 2 (`arXiv:2409.06746v2`)
 
 This module formalizes the mean-drift analysis, the §4.2 estimation-error triangle decomposition,
-the standard-Lean-axioms Case-2 disproofs of Corollary 1 (`lines 227–270`) and Theorem 2
+the standard-Lean-axioms formal disproofs of Corollary 1 (`lines 227–270`) and Theorem 2
 (`lines 281–295`), and the external anchored/damped erratum-repair bounds for Ronald Katende,
 *"Decentralized Neural Networks for Robust and Scalable Eigenvalue Computation"*
-(`arXiv:2409.06746v1`).
+(`arXiv:2409.06746v2`).
 
 ## Main declarations
 
@@ -32,7 +32,7 @@ the standard-Lean-axioms Case-2 disproofs of Corollary 1 (`lines 227–270`) and
    - `estimationError_le_l2ConsensusError_add_abs_agentMean_sub`: proof-line (`line 291`) error
      decomposition $\lambda_j^{(i)} - \lambda_j^* = (\lambda_j^{(i)} - \bar{\lambda}_j) +
      (\bar{\lambda}_j - \lambda_j^*)$.
-2. **Case-2 refutations of Corollary 1 (`lines 227–270`) and Theorem 2 (`lines 281–295`)**:
+2. **Formal refutations of Corollary 1 (`lines 227–270`) and Theorem 2 (`lines 281–295`)**:
    - `cor1_refuted_matrixConsensus_general`, `cor1_refuted_matrixConsensus`,
      `cor1_refuted_localDiffUpdate`: under all standing Assumptions (i)–(iii) and consistent
      estimators $\mathbf{f}_N \to \lambda^*\mathbf{1}$ ($\lambda^* > 0$),
@@ -53,9 +53,9 @@ the standard-Lean-axioms Case-2 disproofs of Corollary 1 (`lines 227–270`) and
 ## Source correspondence
 
 Corresponds to `Distributed_NN_Eigen_Paper.tex`
-(`arXiv:2409.06746v1`):
+(`arXiv:2409.06746v2`):
 - §4.1 Corollary 1 (`lines 227–270`) & §4.2 Theorem 2 (`lines 272–296`).
-- `README.md#formalization-notes` for full Case-2 refutation and repair analysis.
+- `README.md#formalization-notes` for full refutation and repair analysis.
 -/
 
 public section
@@ -152,9 +152,9 @@ theorem estimationError_le_l2ConsensusError_add_abs_agentMean_sub
 
 end MeanDriftAndDecomposition
 
-/-! ### 2. Case-2 Refutations of Corollary 1 (`lines 227–270`) and Theorem 2 (`lines 281–295`) -/
+/-! ### 2. Formal Refutations of Corollary 1 (`lines 227–270`) and Theorem 2 (`lines 281–295`) -/
 
-section Case2RefutationsCor1Thm2
+section RefutationsCor1Thm2
 
 /-- Helper: componentwise convergence implies `agentMean` convergence. -/
 private lemma tendsto_agentMean {V : Type*} [Fintype V] [Nonempty V]
@@ -254,7 +254,7 @@ private lemma localDiffUpdateIterate_cycleNeighborWeights_altVec (c : ℝ) (k : 
       and_false, ↓reduceIte, pow_succ]
     ring
 
-/-- **Case-2 Refutation of Corollary 1 — General Form (`lines 227–270`)**:
+/-- **Formal Refutation of Corollary 1 — General Form (`lines 227–270`)**:
 For ANY nonempty agent set `V`, ANY doubly stochastic matrix `W ∈ doublyStochastic ℝ V`, ANY
 positive target eigenvalue `0 < lamStar` (Assumption 1), ANY initial vector `lam₀ : V → ℝ`,
 ANY consistent sequence of estimators `f : ℕ → V → ℝ` (`∀ i, Tendsto (fun N ↦ f N i) atTop
@@ -309,7 +309,7 @@ theorem cor1_refuted_matrixConsensus_general {V : Type*} [Fintype V] [DecidableE
   exact ⟨htend_t, fun hconv ↦
     not_tendsto_nhds_of_tendsto_atTop htend_t lamStar (tendsto_agentMean hconv)⟩
 
-/-- **Case-2 Refutation of Corollary 1 — Concrete Joint Witness on `matrixConsensusIterate`
+/-- **Formal Refutation of Corollary 1 — Concrete Joint Witness on `matrixConsensusIterate`
 (`lines 227–270`)**:
 For the non-diagonal `20 × 20` SPD matrix $\mathbf{A}_{20} = 3\mathbf{I} + \mathbf{L}_{C_{20}}$
 (with exact positive eigenvalue $\lambda^* = 3$), connected graph $G = C_{10}$, doubly stochastic
@@ -371,7 +371,7 @@ theorem cor1_refuted_matrixConsensus :
         tendsto_const_nhds
     exact absurd hconv (not_tendsto_nhds_of_tendsto_atTop htend 3)
 
-/-- **Case-2 Refutation of Corollary 1 on Literal Algorithm 1 (`localDiffUpdateIterate`,
+/-- **Formal Refutation of Corollary 1 on Literal Algorithm 1 (`localDiffUpdateIterate`,
 `lines 227–241`)**:
 Under all standing Assumptions (i)–(iii) on $\mathbf{A}_{20}$ ($\lambda^* = 3$), $G = C_{10}$, and
 literal Assumption (iii) weights $\alpha = \mathrm{cycleNeighborWeights}\ 10$, even with exact
@@ -423,7 +423,7 @@ theorem cor1_refuted_localDiffUpdate :
   have h1_le : (1 : ℝ) ≤ (2 : ℝ) ^ m := one_le_pow₀ (by norm_num : (1 : ℝ) ≤ 2)
   linarith
 
-/-- **Case-2 Refutation of Theorem 2 — General Form (`lines 281–295`)**:
+/-- **Formal Refutation of Theorem 2 — General Form (`lines 281–295`)**:
 For ANY nonempty agent set `V`, ANY doubly stochastic matrix `W ∈ doublyStochastic ℝ V`, ANY
 positive target eigenvalue `0 < lamStar` (Assumption 1), ANY initial vector `lam₀ : V → ℝ`, and
 the exact unbiased zero-variance deterministic estimator `f := fun _ ↦ lamStar` (satisfying
@@ -465,7 +465,7 @@ theorem thm2_refuted_matrixConsensus_general {V : Type*} [Fintype V] [DecidableE
   have hneg_abs : -|agentMean lam₀| ≤ agentMean lam₀ := neg_abs_le (agentMean lam₀)
   linarith
 
-/-- **Case-2 Refutation of Theorem 2 — Concrete Joint Witness on `matrixConsensusIterate`
+/-- **Formal Refutation of Theorem 2 — Concrete Joint Witness on `matrixConsensusIterate`
 (`lines 281–295`)**:
 Under all standing Assumptions (i)–(iv) on $\mathbf{A}_{20}$ ($\lambda^* = 3$), $G = C_{10}$,
 Laplacian contraction $\mathbf{W} = \mathbf{I} - \frac{1}{10}\mathbf{L}_{C_{10}}$
@@ -510,7 +510,7 @@ theorem thm2_refuted_matrixConsensus :
   exact thm2_refuted_matrixConsensus_general hds (by norm_num : (0 : ℝ) < 3) 0 β γ ρ
     hρ_nn hρ_le hbound
 
-/-- **Case-2 Refutation of Theorem 2 on Literal Algorithm 1 (`localDiffUpdateIterate`,
+/-- **Formal Refutation of Theorem 2 on Literal Algorithm 1 (`localDiffUpdateIterate`,
 `lines 281–295`)**:
 Under all standing Assumptions (i)–(iv) on $\mathbf{A}_{20}$ ($\lambda^* = 3$), $G = C_{10}$,
 literal Assumption (iii) weights $\alpha = \mathrm{cycleNeighborWeights}\ 10$, and deterministic
@@ -568,7 +568,7 @@ theorem thm2_refuted_localDiffUpdate :
     exact_mod_cast hnat
   linarith
 
-end Case2RefutationsCor1Thm2
+end RefutationsCor1Thm2
 
 /-! ### 3. External Erratum-Repair Analysis (`dampedConsensusIterate` & Pure Consensus) -/
 

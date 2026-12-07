@@ -1,10 +1,12 @@
 # The $p$-adic Valuation of the General Degree-$2$ and Degree-$3$ Polynomial in $2$ Variables
 
-Lean 4 formalization of Shubham, *The $p$-adic valuation of the general degree-$2$ and degree-$3$ polynomial in $2$ variables* (`arXiv:2407.07103v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Shubham, *The $p$-adic valuation of the general degree-$2$ and degree-$3$ polynomial in $2$ variables* (`arXiv:2407.07103v2`).
 
 ## Formalization Notes
 
-The notes below record mathematical statement discrepancies and typographical slips encountered in Shubham, *The $p$-adic valuation of the general degree-$2$ and degree-$3$ polynomial in $2$ variables* (`arXiv:2407.07103v1`), together with the corresponding repairs adopted in the Lean 4 formalization.
+The notes below record mathematical statement discrepancies and typographical slips encountered in Shubham, *The $p$-adic valuation of the general degree-$2$ and degree-$3$ polynomial in $2$ variables* (`arXiv:2407.07103v2`), together with the corresponding repairs adopted in the Lean 4 formalization.
 
 ### 1. Terminating Child Label Index in Theorems 3.1 and 4.1 (`main.tex:138`, `main.tex:174-175`, `main.tex:210-211`)
 
@@ -36,14 +38,14 @@ The notes below record mathematical statement discrepancies and typographical sl
 - **Title**: *The p-adic valuation of the general degree-2 and degree-3 polynomial in 2 variables*
 - **Author(s)**: Shubham
 - **Copyright**: Copyright © 2024 Shubham (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2407.07103 (`arXiv:2407.07103v1`); arXiv math.GM (2024)
+- **Source**: https://arxiv.org/abs/2407.07103 (`arXiv:2407.07103v2`); arXiv math.GM (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All definitions, examples, intermediate congruences, and main theorems of `arXiv:2407.07103v1` are formalized and proved in Lean 4 under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`). The open Amdeberhan–Manna–Moll conjecture on the $2$-adic valuation tree of Stirling numbers of the second kind $S(n, k)$ (Conjecture 2.1 in Section 2) is stated as a standalone `Prop` definition (`Papers.arxiv_2407_07103.StirlingTwoAdicTreeConjecture`) rather than assumed as an axiom.
+All definitions, examples, intermediate congruences, and main theorems of `arXiv:2407.07103v2` are formalized and proved in Lean 4 under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`). The open Amdeberhan–Manna–Moll conjecture on the $2$-adic valuation tree of Stirling numbers of the second kind $S(n, k)$ (Conjecture 2.1 in Section 2) is stated as a standalone `Prop` definition (`Papers.arxiv_2407_07103.StirlingTwoAdicTreeConjecture`) rather than assumed as an axiom.
 
 ## Module Overview
 
@@ -52,4 +54,4 @@ All definitions, examples, intermediate congruences, and main theorems of `arXiv
 - [`Papers/arxiv_2407_07103/RelatedWork.lean`](Papers/arxiv_2407_07103/RelatedWork.lean): Section 2 examples and background results, covering the $2$-adic valuation tree of $x^2 + 5$ (Example 2.1), the splitting theorem for non-terminating nodes of $n^2 + 7$ (Theorem 2.1, `theoremTwoOne_splitting`), closed-form $2$-adic valuations of Stirling numbers $S(n, k)$ for $1 \le k \le 4$, Conjecture 2.1 (`StirlingTwoAdicTreeConjecture`), and the $2$-adic valuation tree and closed form of $x^2 + y^2 + xy + x + y + 1$ (Example 2.2).
 - [`Papers/arxiv_2407_07103/DegreeTwo.lean`](Papers/arxiv_2407_07103/DegreeTwo.lean): Section 3 monomial expansion, partial-derivative congruence (equation (4)), Cases 1–3, and the child-label trichotomy (`theorem_3_1`, `theorem_3_1_eq_two`) for general bivariate integer polynomials of degree at most $2$ at odd primes $p > 2$, together with concrete non-vacuity witnesses for all three outcomes.
 - [`Papers/arxiv_2407_07103/DegreeThree.lean`](Papers/arxiv_2407_07103/DegreeThree.lean): Section 4 monomial expansion, partial-derivative congruences (compiled equations (9), (10), and (13), carrying LaTeX labels `equ 11`, `equ 12`, and `equ 15`), prime-case proofs ($p = 2$, $p = 3$, and $p > 3$), and the child-label trichotomy (`theorem_4_1`, `theorem_4_1_eq_three`) for general bivariate integer polynomials of degree at most $3$ at all primes $p$, together with concrete non-vacuity benchmarks at $p = 2, 3, 5$.
-- `## Formalization Notes`: Statement discrepancies and typographical notes recorded during formalization of `arXiv:2407.07103v1`.
+- `## Formalization Notes`: Statement discrepancies and typographical notes recorded during formalization of `arXiv:2407.07103v2`.

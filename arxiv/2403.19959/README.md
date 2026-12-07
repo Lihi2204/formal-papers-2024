@@ -1,5 +1,7 @@
 # Exact Solutions of Stochastic Burgers-KdV Equation with variable coefficients (`arXiv:2403.19959v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete Lean 4 formalization of:
 
 > Kolade Adjibi, Allan Martinez, Miguel Mascorro, Carlos Montes, Tamer Oraby, Rita Sandoval, and Erwin Suazo,
@@ -65,6 +67,16 @@ The notes below record discrepancies between formulas printed in `main.tex` (`ar
   - Additive noise (`Papers/arxiv_2403_19959/AdditiveNoise.lean`): `expBurgersWave_initial_time_shift_ne` and `additiveKdVBurgers_initial_time_shift_discrepancy`.
 - **Verified formulation**: `advectionKdVBurgers_solution_on_Icc[_continuous]`, `additiveKdVBurgers_solution_on_Icc[_continuous]`, and `solvesMultiplicativeLinearKdVSPDEOn_of_solvesDetLinearKdVOn` prescribe initial data $\phi$ at $t = t_0$ ($U(t_0, \cdot) = \phi$, $V(t_0, \cdot) = \phi$, $u(t_0, \cdot, \omega) = \phi$), together with global $t_0 = 0$ versions where $u(0, \cdot, \omega) = \phi$.
 
+### 6. Section 2 Coefficient Measurability and Raw-Filtration Convention (`main.tex` lines 182–183, 203–307)
+
+- **Compiled statement**: Section 2 assumes deterministic coefficients (e.g., $C(t), E(t), B(t), K(t)$) are Lebesgue measurable functions bounded on $[t_0, T]$, and applies Lemmas 1–2 on $[t_0, t]$ without assuming continuity except where pathwise derivatives are taken.
+- **Formalization convention**: Because `TauCeti.BrownianIntegrable` requires predictability with respect to the raw filtration $\mathcal{F}$ (without assuming filtration completion) and `deterministicItoIntegral` defines $\int_{t_0}^t = \int_0^t - \int_0^{t_0}$, `Papers/arxiv_2403_19959/DeterministicIto.lean` and `Papers/arxiv_2403_19959/GaussianSDE.lean` formulate Lemmas 1–2 for Borel-measurable (`Measurable`) coefficients locally bounded on $(0, T]$ for every $T \in \mathbb{R}_{\ge 0}$, retaining `Continuous B` / `ContDiff ℝ 1 B` only where pathwise continuity or differentiability of `langevinVelocity` and `langevinPositionPath` is asserted.
+
+### 7. Section 3 Localized Deterministic PDE Regularity (`main.tex` lines 312–352, 506–523)
+
+- **Compiled statement**: Lemma 3 and Proposition 1 consider classical deterministic solutions $U, V, v$ on $[t_0, T] \times \mathbb{R}$ ($t \in [t_0, T]$, $x \in \mathbb{R}$).
+- **Formalization convention**: `SolvesDetKdVBurgersOn` and `SolvesDetLinearKdVOn` in `Papers/arxiv_2403_19959/TravelingWaves.lean` require joint $C^2$ regularity only on an open time-slab neighborhood $s \times \mathbb{R}$ containing $[t_0, T] \times \mathbb{R}$ together with spatial $C^3$ regularity at each $t \in [t_0, T]$, rather than global regularity on $\mathbb{R} \times \mathbb{R}$. Inside `AdvectionNoise.lean`, `AdditiveNoise.lean`, and `MultiplicativeNoise.lean`, local solutions are extended via a smooth $C^2$ temporal cutoff (`exists_contDiff_extension`) before invoking the space-time Itô formula.
+
 ## Source & Attribution
 
 - **Title**: *Exact Solutions of Stochastic Burgers-KdV Equation with variable coefficients*
@@ -92,7 +104,6 @@ The notes below record discrepancies between formulas printed in `main.tex` (`ar
 
 | Module | Contents | Key Declarations |
 |:--- |:--- |:--- |
-| [Papers/arxiv_2403_19959.lean](Papers/arxiv_2403_19959/) | Root export umbrella | Imports all 13 sub-modules |
 | [DeterministicIto.lean](Papers/arxiv_2403_19959/DeterministicIto.lean) | Deterministic-integrand Itô integrals, moments, covariance, joint Gaussianity, conditional normal laws | `deterministicItoIntegral`, `variance_deterministicItoIntegral`, `isGaussianProcess_deterministicItoIntegral`, `condDistrib_gaussianReal_of_jointGaussian` |
 | [GaussianSDE.lean](Papers/arxiv_2403_19959/GaussianSDE.lean) | Section 2 Lemma 1 and Lemma 2 | `linearAdditiveSDE`, `linearAdditiveSDE_{isGaussianProcess,mean,variance,covariance_brownian,condDistrib}`, `langevinPosition`, `langevinPositionPath`, `langevinVelocity`, `ae_hasDerivAt_langevinPositionPath`, `langevinVelocity_ae_eq_sde`, `langevinPosition_*`, `langevinVelocity_*` |
 | [ItoChainRule.lean](Papers/arxiv_2403_19959/ItoChainRule.lean) | Itô product rule, separable sums, $C^1$ deterministic processes, Wiener integration by parts (line 546) | `isItoProcess_mul`, `isItoProcess_det_mul`, `isItoProcess_separable_sum`, `itoIntegral_deterministic_ibp` |
@@ -115,5 +126,5 @@ From the repository root:
 lake build
 lake exe runLinter --no-build
 lake exe module-system Papers.arxiv_2403_19959
-lake exe axioms --module Papers.arxiv_2403_19959
+lake exe axioms --root Papers
 ```

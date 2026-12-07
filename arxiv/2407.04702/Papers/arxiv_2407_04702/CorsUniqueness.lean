@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhengyang Tang, Shuqiang Zhu, "On the
    Nonexistence of Centered Co-Circular Central Configurations With Three Unequal masses",
-   arXiv:2407.04702 (v1), https://arxiv.org/abs/2407.04702v1. Original paper copyright (c) 2024
+   arXiv:2407.04702 (v2), https://arxiv.org/abs/2407.04702v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ import Mathlib.Topology.Compactness.Compact
 Uniqueness and global strict minimality of the critical point $\theta_{\mathbf{m}} \in
 \mathcal{K}_0$ of the $\alpha$-power-law potential on the unit circle, dihedral equivariance of
 $\theta_{\mathbf{m}}$, and the negative-quadratic-form obstruction to centered co-circular central
-configurations for `arXiv:2407.04702v1`.
+configurations for `arXiv:2407.04702v2`.
 
 ## Main declarations
 
@@ -56,7 +56,7 @@ configurations for `arXiv:2407.04702v1`.
 
 ## Source correspondence
 
-From `n+3_20241009.tex` (`arXiv:2407.04702v1`):
+From `n+3_20241009.tex` (`arXiv:2407.04702v2`):
 - Section `\label{sec:basic}` (L153–157): `\label{lem:Cors}`.
 - Section `\label{sec:basic}` (L205–214): `\label{lem:key0}`.
 - Section `\label{sec:basic}` (L221–225): `\label{lemma:key1}`.

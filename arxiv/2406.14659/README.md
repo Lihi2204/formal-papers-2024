@@ -1,7 +1,9 @@
 # Algebraic Proof of Modular Form Inequalities for Optimal Sphere Packings
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Seewoo Lee, *"Algebraic proof of modular form inequalities for optimal
-sphere packings"*, `arXiv:2406.14659v1` (`arXiv math.NT`, 2024).
+sphere packings"*, `arXiv:2406.14659v4` (`arXiv math.NT`, 2024).
 
 All mathematical definitions, intermediate lemmas, propositions, theorems, corollaries, remarks,
 and appendix identities of the paper are formalized inside `namespace Papers.arxiv_2406_14659`
@@ -11,7 +13,7 @@ and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.soun
 ## Formalization Notes
 
 Three minor discrepancies in statements of the compiled LaTeX source of Seewoo Lee, *"Algebraic
-proof of modular form inequalities for optimal sphere packings"*, `arXiv:2406.14659v1`
+proof of modular form inequalities for optimal sphere packings"*, `arXiv:2406.14659v4`
 (`main.tex`), were identified during formalization and verified with
 machine-checked counterexamples alongside the sharp intended statements. None of these affects the
 main proofs in Sections 3, 5, and 6. A fourth note documents the strict-positivity vs. nonnegativity
@@ -86,21 +88,21 @@ main proofs in Sections 3, 5, and 6. A fourth note documents the strict-positivi
 ### 4. Section 3 strict positivity vs. nonnegativity (`≥ 0`) and $t_0 \to \infty$ integral (`main.tex`, lines 348–468)
 
 - **Source location**: Section 3 (`main.tex`, line 349), Proposition 3.2, Proposition 3.5, Corollary 3.6, Remark 3.7 (Eq. `(29)`), and Proposition 3.9.
-- **Note**: In `arXiv:2406.14659v1` (`main.tex`), $\mathcal{QM}_w^{s,+}$ is literally defined with strict positivity ($F(it) > 0$ for all $t > 0$), and Propositions 3.2, 3.5, Corollary 3.6, and Proposition 3.9 are stated with strict $> 0$ (while Remark 3.7 states Eq. `(29)` on $[t, t_0]$). The primary Lean definitions and theorems (`IsPosQuasiModular`, `prop_dpos`, `prop_serrepos`, `cor_serrepos`, `antiSerre_integral_solution`, `prop_poslevelincrease_pos`) match `arXiv:2406.14659v1` 1:1. To also cover the stronger/generalized nonnegativity (`≥ 0`) formulation (used in later revisions of the paper) and the $t_0 \to \infty$ improper-integral limit when $n_0 > k / 12$, the formalization additionally defines `IsNonnegQuasiModular` and proves `prop_dpos_nonneg`, `prop_dpos_of_nonneg_of_ne_zero`, `antiSerre_nonneg_on_Ioc`, `antiSerre_pos_of_nonneg_on_Ioc`, `prop_serrepos_nonneg`, `prop_serrepos_of_nonneg_pos`, `cor_serrepos_nonneg`, `cor_serrepos_of_nonneg`, `cor_serrepos_of_leading_coeff_pos_of_nonneg`, `antiSerre_integral_solution_Ioi`, and `prop_poslevelincrease_nonneg`.
+- **Note**: In `arXiv:2406.14659v4` (`main.tex`), $\mathcal{QM}_w^{s,+}$ is literally defined with strict positivity ($F(it) > 0$ for all $t > 0$), and Propositions 3.2, 3.5, Corollary 3.6, and Proposition 3.9 are stated with strict $> 0$ (while Remark 3.7 states Eq. `(29)` on $[t, t_0]$). The primary Lean definitions and theorems (`IsPosQuasiModular`, `prop_dpos`, `prop_serrepos`, `cor_serrepos`, `antiSerre_integral_solution`, `prop_poslevelincrease_pos`) match `arXiv:2406.14659v4` 1:1. To also cover the stronger/generalized nonnegativity (`≥ 0`) formulation (used in later revisions of the paper) and the $t_0 \to \infty$ improper-integral limit when $n_0 > k / 12$, the formalization additionally defines `IsNonnegQuasiModular` and proves `prop_dpos_nonneg`, `prop_dpos_of_nonneg_of_ne_zero`, `antiSerre_nonneg_on_Ioc`, `antiSerre_pos_of_nonneg_on_Ioc`, `prop_serrepos_nonneg`, `prop_serrepos_of_nonneg_pos`, `cor_serrepos_nonneg`, `cor_serrepos_of_nonneg`, `cor_serrepos_of_leading_coeff_pos_of_nonneg`, `antiSerre_integral_solution_Ioi`, and `prop_poslevelincrease_nonneg`.
 
 ## Source & Attribution
 
 - **Title**: *Algebraic proof of modular form inequalities for optimal sphere packings*
 - **Author(s)**: Seewoo Lee
 - **Copyright**: Copyright © 2026 Seewoo Lee (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2406.14659v1 (`arXiv:2406.14659v1`); arXiv math.NT (2026)
+- **Source**: https://arxiv.org/abs/2406.14659v4 (`arXiv:2406.14659v4`); arXiv math.NT (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope & Headline Results
 
-Every mathematical section and appendix of `arXiv:2406.14659v1` (Appendix A is an overview of the
+Every mathematical section and appendix of `arXiv:2406.14659v4` (Appendix A is an overview of the
 author's companion SageMath scripts) is formalized under standard Lean axioms on canonical
 `Mathlib`, `TauCeti`, and `PaperLib` carriers (`UpperHalfPlane`, `ModularForm`,
 `ModularForm.quasiModularSubmodule`, `EisensteinSeries.E2`, `ModularForm.E₄`, `ModularForm.E₆`,

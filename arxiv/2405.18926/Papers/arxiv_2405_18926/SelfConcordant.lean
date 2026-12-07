@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Slavomír Hanzely, Farshed Abdukhakimov,
    Martin Takáč, "Newton Method Revisited: Global Convergence Rates up to $\mathcal
    {O}\left(k^{-3} \right)$ for Stepsize Schedules and Linesearch Procedures", arXiv:2405.18926
-   (v1), https://arxiv.org/abs/2405.18926. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2405.18926. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -27,7 +27,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 
 Sufficient conditions for bounded consecutive Hessian change (`μ`-strong convexity with
 `L`-smoothness, and local self-concordance near a solution via Affine-Invariant Cubic Newton) on
-`EuclideanSpace ℝ (Fin d)` (`UN.tex`, `arXiv:2405.18926v1`).
+`EuclideanSpace ℝ (Fin d)` (`UN.tex`, `arXiv:2405.18926v2`).
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ Sufficient conditions for bounded consecutive Hessian change (`μ`-strong convex
 
 ## Source correspondence
 
-- `UN.tex` (`arXiv:2405.18926v1`):
+- `UN.tex` (`arXiv:2405.18926v2`):
   - Section 4 (`\label{def:cbound}`, lines 477–506).
 -/
 

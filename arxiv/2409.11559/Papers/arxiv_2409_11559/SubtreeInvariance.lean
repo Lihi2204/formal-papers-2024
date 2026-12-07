@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 This module formalizes iterated single-arrow subtrees, leaf-deletion invariance of pseudo-rooted
 subtrees $\mathcal{T}_X$, and equality of global multiplicities $M(\mathcal{T}) =
 M(\mathcal{T}_{\mathcal{A} \setminus \mathcal{A}_0})$ under standard Lean axioms, following
-Cassou-Noguès and Daigle (`arXiv:2409.11559v1`).
+Cassou-Noguès and Daigle (`arXiv:2409.11559v3`).
 
 ## Main declarations
 

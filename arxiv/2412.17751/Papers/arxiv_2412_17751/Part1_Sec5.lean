@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hesam Nikpey, Saswati Sarkar, Shirin Saeedi
-   Bidokhti, "Group Testing with General Correlation Using Hypergraphs", arXiv:2412.17751 (v1),
+   Bidokhti, "Group Testing with General Correlation Using Hypergraphs", arXiv:2412.17751 (v2),
    https://arxiv.org/abs/2412.17751. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,11 +20,11 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 /-!
-# Section 5: Recovering and Improving Prior Group Testing Results (`arXiv:2412.17751v1`)
+# Section 5: Recovering and Improving Prior Group Testing Results (`arXiv:2412.17751v2`)
 
 Formalizes Section 5 (`sec:5`, `main.tex:713-747`) of Hesam Nikpey, Saswati Sarkar, and Shirin
 Saeedi Bidokhti, *"Group Testing with General Correlation Using Hypergraphs"*
-(`arXiv:2412.17751v1`), recovering and sharpening prior statistical and combinatorial models via
+(`arXiv:2412.17751v2`), recovering and sharpening prior statistical and combinatorial models via
 Algorithm 1 and its truncated variant:
 
 1. **Independent Bernoulli Model (`li2014group`, `main.tex:718`)**:

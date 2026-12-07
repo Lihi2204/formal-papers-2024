@@ -788,10 +788,10 @@ theorem signalLeadMatrix_oneHarmonic {N : ℕ} {P : ℝ} (hP : 0 < P) (k : ℕ) 
   rw [orientedArea, hconst, intervalIntegral.integral_const, sub_zero, smul_eq_mul]
   dsimp [ω]; have := hP.ne'; field_simp; ring
 
-/-- Concrete nonzero counterexample to the literal factor in Chapter 1, §1.4.4, eq. (1.12)
+/-- Concrete nonzero counterexample to the literal factor in Chapter 1, §1.4.4, eq. (1.24)
 (`arXiv:2409.12102v1`): for `N = 2`, period `P = 2π > 0`, harmonic `k = 1`, Fourier amplitude
 `mag = 1`, phase `θ = 0`, positive amplitudes `c = ![1, 1]`, and offsets `α = ![0, π / 2]`, the
-true lead matrix has `(0, 1)`-entry `4π`, whereas eq. (1.12) gives `-2π`. -/
+true lead matrix has `(0, 1)`-entry `4π`, whereas eq. (1.24) gives `-2π`. -/
 theorem signalLeadMatrix_oneHarmonic_counterexample :
     let P : ℝ := 2 * Real.pi
     let c : Fin 2 → ℝ := ![1, 1]

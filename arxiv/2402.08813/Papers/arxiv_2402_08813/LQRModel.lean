@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Berk Bozkurt, Aditya Mahajan, Ashutosh
    Nayyar, Yi Ouyang, "Model approximation in MDPs with unbounded per-step cost",
-   arXiv:2402.08813, https://arxiv.org/abs/2402.08813. Original paper copyright (c) 2024 the
+   arXiv:2402.08813v1, https://arxiv.org/abs/2402.08813v1. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -52,13 +52,13 @@ policies, and infinite-horizon optimal value evaluation.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2402.08813`, Section 4.4
+Corresponds to `main.tex` (`arXiv:2402.08813v1`, Section 4.4
 background and Bellman/Riccati computations):
 * `main.tex:855-881`: `LQRModel`, `lqrNoiseCov`, `lqrMDP`, `lqrWeight`, `lqrQuadFun`,
   `lqrGainMat`, `lqrRiccatiStep_eq`, `lqrLinearPolicy`, `bellmanOptOpEReal_lqrQuadFun`,
   `greedySet_lqrQuadFun`, `valueFn_lqrGain_of_isStabilizingDARE`,
   `isOptimalPolicy_lqrGain_of_isStabilizingDARE_of_isDetectable`.
-* `Appendix \ref{append:lqr}` (`main.tex:1742-1844`): `bellmanOpReal_lqrLinearPolicy`,
+* `Appendix H` (`main.tex:1742-1844`): `bellmanOpReal_lqrLinearPolicy`,
   `abs_dotProduct_mulVec_add_le_lqrWeight`.
 
 ## Formalization notes
@@ -206,22 +206,22 @@ def lqrMDP {ns na : ℕ} (L : LQRModel ns na) : MDP (Fin ns → ℝ) (Fin na →
 @[simp]
 theorem lqrMDP_cost {ns na : ℕ} (L : LQRModel ns na) (sa : (Fin ns → ℝ) × (Fin na → ℝ)) :
     (lqrMDP L).cost sa = sa.1 ⬝ᵥ (L.Q *ᵥ sa.1) + sa.2 ⬝ᵥ (L.R *ᵥ sa.2) :=
-  (rfl)
+  by rfl
 
 /-- Lower cost bound `cMin = 0` of `lqrMDP L`. -/
 @[simp]
 theorem lqrMDP_cMin {ns na : ℕ} (L : LQRModel ns na) : (lqrMDP L).cMin = 0 :=
-  (rfl)
+  by rfl
 
 /-- Shifted lower bound `cMinDiv = 0` of `lqrMDP L`. -/
 @[simp]
 theorem lqrMDP_cMinDiv {ns na : ℕ} (L : LQRModel ns na) : (lqrMDP L).cMinDiv = 0 := by
-  rw [MDP.cMinDiv_def, lqrMDP_cMin, zero_div]
+  rw [MDP.cMinDiv_def, lqrMDP_cMin L, zero_div]
 
 /-- Discount factor of `lqrMDP L`. -/
 @[simp]
 theorem lqrMDP_γ {ns na : ℕ} (L : LQRModel ns na) : (lqrMDP L).γ = L.γ :=
-  (rfl)
+  by rfl
 
 /-- Transition kernel of `lqrMDP L` evaluated at `(s, a)` is the pushforward of `L.noise` by
 `w ↦ L.A *ᵥ s + L.B *ᵥ a + w`. -/
@@ -385,7 +385,7 @@ def lqrGainMat (L : LQRModel ns na) (P : Matrix (Fin ns) (Fin ns) ℝ) :
 /-- Definitional expansion of `lqrGainMat`. -/
 theorem lqrGainMat_def (L : LQRModel ns na) (P : Matrix (Fin ns) (Fin ns) ℝ) :
     lqrGainMat L P = Matrix.lqrGain (√L.γ • L.A) (√L.γ • L.B) L.R P :=
-  (rfl)
+  by rfl
 
 /-- Explicit discounted formula
 `lqrGainMat L P = L.γ • (L.R + L.γ • L.Bᵀ * P * L.B)⁻¹ * (L.Bᵀ * P * L.A)`. -/
@@ -433,7 +433,7 @@ scoped instance instIsMarkovKernelLqrLinearPolicy (K : Matrix (Fin na) (Fin ns) 
 theorem policyCost_lqrLinearPolicy (L : LQRModel ns na) (K : Matrix (Fin na) (Fin ns) ℝ)
     (s : Fin ns → ℝ) :
     policyCost (lqrMDP L) (lqrLinearPolicy K) s = s ⬝ᵥ ((L.Q + Kᵀ * L.R * K) *ᵥ s) := by
-  rw [lqrLinearPolicy_def, policyCost_detPolicy, lqrMDP_cost]
+  rw [lqrLinearPolicy_def, policyCost_detPolicy, lqrMDP_cost L]
   simp only [Matrix.add_mulVec, dotProduct_add, Matrix.mulVec_neg, neg_dotProduct, dotProduct_neg,
     neg_neg, Matrix.mul_assoc, ← Matrix.mulVec_mulVec]
   rw [Matrix.dotProduct_mulVec s Kᵀ _, Matrix.vecMul_transpose]
@@ -444,7 +444,7 @@ theorem policyNextKernel_lqrLinearPolicy (L : LQRModel ns na) (K : Matrix (Fin n
     (s : Fin ns → ℝ) :
     policyNextKernel (lqrMDP L) (lqrLinearPolicy K) s =
       L.noise.map (fun w ↦ (L.A - L.B * K) *ᵥ s + w) := by
-  rw [lqrLinearPolicy_def, policyNextKernel_detPolicy, lqrMDP_kernel_apply]
+  rw [lqrLinearPolicy_def, policyNextKernel_detPolicy, lqrMDP_kernel_apply L]
   congr 1
   funext w
   rw [Matrix.mulVec_neg, Matrix.sub_mulVec, Matrix.mulVec_mulVec, sub_eq_add_neg]

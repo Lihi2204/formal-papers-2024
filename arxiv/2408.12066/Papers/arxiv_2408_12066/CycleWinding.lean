@@ -23,9 +23,8 @@ import TauCeti.Topology.Circle.Degree
 
 Formalizes the geometric vector-field construction along bipartite alternating cycles and face
 boundaries from Section II.B (`main.tex:366–404`, Eq. (17), Fig. `vectorFieldKasteleyn.pdf`) and
-Section III (`main.tex:498–563`, Lemma `lem:grassmann_equals_winding`, Fig.
-`grassmann_equals_wind_ex.pdf`) of Sri Tata, *Rank-$N$ Dimer Models on Surfaces*
-(`arXiv:2408.12066v1`):
+Section III (`main.tex:498–563`, Lemma 2, Fig. `grassmann_equals_wind_ex.pdf`) of Sri Tata,
+*Rank-$N$ Dimer Models on Surfaces* (`arXiv:2408.12066v1`):
 
 1. **`PoincareHopf.loopSpinSign` utility lemmas**: `loopSpinSign_natCast`, `loopSpinSign_add_one`,
    `loopSpinSign_sub_one`, and `loopSpinSign_flip_parity`.
@@ -628,8 +627,8 @@ theorem BlowupAlternatingCycle.vectorField_def {Γ : BipartiteRibbonGraph.{u}}
     {R : DimerCover Γ} {N m : ℕ} (C : BlowupAlternatingCycle Γ R N m)
     (ε : KasteleynSigning Γ) :
     C.vectorField ε =
-      sec22CycleVectorField ε C.pos (fun k ↦ (C.oddEdge k).1) (fun k ↦ (C.evenEdge k).1) := by
-  rfl
+      sec22CycleVectorField ε C.pos (fun k ↦ (C.oddEdge k).1) (fun k ↦ (C.evenEdge k).1) :=
+  by rfl
 
 theorem BlowupAlternatingCycle.vectorField_ne_zero {Γ : BipartiteRibbonGraph.{u}}
     {R : DimerCover Γ} {N m : ℕ} (C : BlowupAlternatingCycle Γ R N m)

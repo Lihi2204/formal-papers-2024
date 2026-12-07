@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Hoon Hong and Ezra Nance, "Almost Bijective Parametrization of 3 x 3 Copositive Matrices",
-arXiv:2401.06023v1 (2024-01-11), https://arxiv.org/abs/2401.06023. Original paper copyright (c)
+arXiv:2401.06023v2 (2024-01-11), https://arxiv.org/abs/2401.06023. Original paper copyright (c)
 2024 the authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 # Desingularized Boundary Parametrization on the Closed Simplex (Section 4, Theorem 2)
 
 Formalization of Section 4 of Hoon Hong and Ezra Nance,
-*Almost Bijective Parametrization of $3 \times 3$ Copositive Matrices* (`arXiv:2401.06023v1`,
+*Almost Bijective Parametrization of $3 \times 3$ Copositive Matrices* (`arXiv:2401.06023v2`,
 2024-01-11):
 
 * Limit-point witness `unitDiagSymm3 (-1) 0 0` in `curvedBoundary3` missed by
@@ -70,7 +70,7 @@ Formalization of Section 4 of Hoon Hong and Ezra Nance,
 
 ## Source correspondence
 
-Read against `paper.tex` (`arXiv:2401.06023v1`, 2024-01-11):
+Read against `paper.tex` (`arXiv:2401.06023v2`, 2024-01-11):
 
 * Section 4, missing limit witness (`paper.tex:488-495`):
   `example_edge_midpoint_mem_curvedBoundary3`.
@@ -84,7 +84,7 @@ Read against `paper.tex` (`arXiv:2401.06023v1`, 2024-01-11):
 ## Formalization Notes
 
 * `paper.tex:648` (connecting prose between `\label{lem:changeOfCoords}` and
-  `\label{thm:BoundaryParam2}` in `arXiv:2401.06023v1`): both Lemma 6 ($\psi$) and Theorem 2
+  `\label{thm:BoundaryParam2}` in `arXiv:2401.06023v2`): both Lemma 6 ($\psi$) and Theorem 2
   ($\Psi$) hold verbatim as stated, while composing $f$ (`paper.tex:455`) directly with
   $\psi(t_1, t_2, t_3)$ yields $\Psi(t_3, t_2, t_1)$ rather than $\Psi(t_1, t_2, t_3)$
   (`boundaryParam3_comp_rev_eq_nullVecToMatrix3_coordChange3`, witnessed at

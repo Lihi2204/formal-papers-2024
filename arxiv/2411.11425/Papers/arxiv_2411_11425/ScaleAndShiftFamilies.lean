@@ -3,7 +3,7 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Frank Redig and Berend van Tol,
-"Non-equilibrium steady states with a spatial Markov structure", arXiv:2411.11425 (v1),
+"Non-equilibrium steady states with a spatial Markov structure", arXiv:2411.11425 (v2),
 https://arxiv.org/abs/2411.11425. Original paper copyright (c) 2025 Frank Redig and
 Berend van Tol, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see Section 5 of
@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 Formalization of the closing Section 5 discussion (`main.tex`, lines 1387–1435) of Frank Redig
 and Berend van Tol, *"Non-equilibrium steady states with a spatial Markov structure"*
-(`arXiv:2411.11425v1`), together with negative-exponent and kernel-covariance witnesses for
+(`arXiv:2411.11425v2`), together with negative-exponent and kernel-covariance witnesses for
 Theorem 5.3, under standard Lean axioms:
 
 * **General covariance propagation**: scale or shift covariance of a generating kernel `g`

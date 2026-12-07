@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiaqi Leng, Joseph Li, Yuxiang Peng, Xiaodi
    Wu, "Expanding Hardware-Efficiently Manipulable Hilbert Space via Hamiltonian Embedding",
-   arXiv:2401.08550 (v1), https://arxiv.org/abs/2401.08550, DOI:
+   arXiv:2401.08550 (v2), https://arxiv.org/abs/2401.08550, DOI:
    https://doi.org/10.22331/q-2025-09-11-1857. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ import PaperLib.InformationTheory.QuantumCode.PauliStabilizer
 # Formal Counterexamples and Repair Witnesses for Paper Errata
 
 Provides machine-checked standard-Lean-axiom counterexamples for the remaining errata across
-`arXiv:2401.08550v1` not already witnessed in the section modules, complementing the section
+`arXiv:2401.08550v2` not already witnessed in the section modules, complementing the section
 errata witnesses (`unary_fiveNodeChain_table_shifted`,
 `oneHotPenFree_fiveNodeChain_unscaled_erratum`, `circUnaryHpen_two_eq_zero`,
 `circAntiferroHpen_two_eq_zero`, `oneHot_three_spectrum`, `chainNegLaplacian_antiferro_erratum`,
@@ -44,12 +44,12 @@ errata witnesses (`unary_fiveNodeChain_table_shifted`,
 
 ## Source correspondence
 
-Corresponds to `arXiv:2401.08550v1` errata cataloged in `README.md#formalization-notes`.
+Corresponds to `arXiv:2401.08550v2` errata cataloged in `README.md#formalization-notes`.
 
 ## Formalization notes
 
 Each theorem in this file exhibits a verified counterexample to a misprinted formula or omitted
-hypothesis in `arXiv:2401.08550v1` under standard Lean axioms.
+hypothesis in `arXiv:2401.08550v2` under standard Lean axioms.
 -/
 
 public section

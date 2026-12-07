@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Konstantin A. Rybakov, "Spectral
-   Representation and Simulation of Fractional Brownian Motion", arXiv:2412.12207 (v1),
+   Representation and Simulation of Fractional Brownian Motion", arXiv:2412.12207 (v2),
    https://arxiv.org/abs/2412.12207, DOI: https://doi.org/10.3390/computation13010019. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Integrability.Basic
 # Spectral Characteristics of Operators Relative to Legendre Polynomials
 
 Formalizes the Legendre-basis results of Section 6 (`\label{secSpOper}`) of Konstantin A. Rybakov,
-*Spectral Representation and Simulation of Fractional Brownian Motion* (`arXiv:2412.12207v1`,
+*Spectral Representation and Simulation of Fractional Brownian Motion* (`arXiv:2412.12207v2`,
 *Computation* 2025, 13(1), 19): explicit column and row expansions for the multiplication operator
 $A^\alpha$, diagonalization of the time-inversion operator $M$, explicit Pochhammer expansions for
 the left- and right-sided Riemann–Liouville fractional integration operators $P^{-\beta}$ and
@@ -54,7 +54,7 @@ All results are proved under standard Lean axioms.
 
 ## Source correspondence
 
-`Rybakov_arXiv_v2.tex` (`arXiv:2412.12207v1`):
+`Rybakov_arXiv_v2.tex` (`arXiv:2412.12207v2`):
 Section 6 (`\label{secSpOper}`): Propositions `\label{propSpAOperAlphaExplicit}`,
 `\label{propSpMOper}`, `\label{propSpOperIFracLExplicit}`, `\label{propSpOperIFracRExplicit}`
 (Legendre specialization), `\label{propSpOperIFracLR}`, `\label{propSpFBMCov}` (Legendre

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Taichiro Takagi, "A polynomial bosonic form
    of statistical configuration sums and the odd/even minimal excludant in integer partitions",
-   arXiv:2412.19503 (v2), https://arxiv.org/abs/2412.19503, DOI:
+   arXiv:2412.19503 (v4), https://arxiv.org/abs/2412.19503, DOI:
    https://doi.org/10.1007/s00026-025-00792-9. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,7 +19,7 @@ public import Mathlib.Algebra.Polynomial.Laurent
 
 Formalization of Appendix C (`\label{secC}`, lines 1819–1916) of Taichiro Takagi, *A polynomial
 bosonic form of statistical configuration sums and the odd/even minimal excludant in integer
-partitions* (`arXiv:2412.19503v2`, `takagi2024_2_revised_eps.tex`). In `R[T;T⁻¹]`, `T 1`, `T 2`,
+partitions* (`arXiv:2412.19503v4`, `takagi2024_2_revised_eps.tex`). In `R[T;T⁻¹]`, `T 1`, `T 2`,
 and `T 4` represent $q^{1/4}$, $q^{1/2}$, and $q$; polynomial forms in `R[X]` ($X = q^{1/2}$) are
 also provided for $Z^{\nearrow}_{L,s}$ and $Z^{\searrow}_{L,s}$.
 
@@ -37,7 +37,7 @@ also provided for $Z^{\nearrow}_{L,s}$ and $Z^{\searrow}_{L,s}$.
 
 ## Source correspondence
 
-- `takagi2024_2_revised_eps.tex` (`arXiv:2412.19503v2`, Appendix C):
+- `takagi2024_2_revised_eps.tex` (`arXiv:2412.19503v4`, Appendix C):
   lines 1820–1851 (`abfF`, `abfX`, `abfX_spec_up`, `abfX_spec_down`); lines 1856–1889 (`localHAbf`,
   `abfEnergy`, `abfZUp`, `abfZDown`, `abfZUp_eq_sub_intQBinom`, `abfZDown_eq_sub_intQBinom`);
   lines 1890–1915 (`abfExtendUp`, `alphaPos_lt_betaPos`, `sum_betaPos_sub_alphaPos_eq`,

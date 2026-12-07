@@ -27,7 +27,7 @@ import Papers.arxiv_2412_21125.TestingGame
 # Optimality of the Dual E-Class
 
 This module formalizes Section 8 (`sec:optimal`) and proves Theorem 1 (`thm:dualopt`) of Eugenio
-Clerico, *Optimal e-value testing for properly constrained hypotheses* (`arXiv:2412.21125v2`),
+Clerico, *Optimal e-value testing for properly constrained hypotheses* (`arXiv:2412.21125v3`),
 under standard Lean axioms:
 
 - Set-theoretic and topological properties of restricted dual parameter sets `lambdaSet Φ S`

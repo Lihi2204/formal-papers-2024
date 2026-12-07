@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ashish Khisti, M. Reza Ebrahimi, Hassan
    Dbouk, Arash Behboodi, Roland Memisevic, Christos Louizos, "Multi-Draft Speculative Sampling:
-   Canonical Decomposition and Theoretical Limits", arXiv:2410.18234 (v1),
+   Canonical Decomposition and Theoretical Limits", arXiv:2410.18234 (v2),
    https://arxiv.org/abs/2410.18234. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,13 +18,13 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
 
 /-!
-# General Multi-Draft Optimal Acceptance Limits (`arXiv:2410.18234v1`)
+# General Multi-Draft Optimal Acceptance Limits (`arXiv:2410.18234v2`)
 
 This module establishes the unconditional bipartite-coupling duality characterization and exact
 subset-minimization formulas for optimal multi-draft speculative sampling across all `K ≥ 1` drafts,
 resolving the general-`K` conjecture posed in Remark `\ref{rem:conj2}` of Ashish Khisti, M. Reza
 Ebrahimi, Hassan Dbouk, Arash Behboodi, Roland Memisevic, and Christos Louizos, *Multi-Draft
-Speculative Sampling: Canonical Decomposition and Theoretical Limits* (`arXiv:2410.18234v1`), as
+Speculative Sampling: Canonical Decomposition and Theoretical Limits* (`arXiv:2410.18234v2`), as
 well as its extensions to arbitrary joint and independent heterogeneous draft models (Remark
 `\ref{rem:thm1_gen}`):
 

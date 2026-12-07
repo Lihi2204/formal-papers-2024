@@ -522,29 +522,109 @@ theorem thm2PPFPRed_isWellFormed (ds : List ℕ) : (thm2PPFPRed ds).1.IsWellForm
   · exact hbranch_wf 18 5 (Or.inr ⟨rfl, rfl⟩) d hbB
 
 theorem thm2PPFPRed_restriction (ds : List ℕ) : Thm2Restriction (thm2PPFPRed ds) := by
-  refine ⟨rfl, fun d hd => ?_, rfl⟩
-  have hbranch_arc : ∀ (base off K M T : ℕ), base = 5 ∨ base = 18 →
-      ∀ d ∈ thm2BranchDebts (normalizeECP ds) base off K M T,
-        (d.debtor, d.creditor) ∈ thm2Digraph := by
-    intro base off K M T hbase d hd
-    simp only [thm2BranchDebts_eq, List.mem_append, List.mem_cons, List.not_mem_nil, or_false,
-      List.mem_flatMap, List.mem_range] at hd
-    rcases hd with (hr | ⟨_, _, hi_mem⟩) | (rfl | rfl)
-    · rcases hr with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-        rcases hbase with rfl | rfl <;> dsimp only <;> decide
-    · rcases hi_mem with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-        rcases hbase with rfl | rfl <;> dsimp only <;> decide
-    · rcases hbase with rfl | rfl <;> dsimp only <;> decide
-    · rcases hbase with rfl | rfl <;> dsimp only <;> decide
-  simp only [thm2PPFPRed_eq, thm2PPFPRedCore_eq, List.mem_append] at hd
-  rcases hd with ((htr | hti) | hbA) | hbB
-  · simp only [List.mem_cons, List.not_mem_nil, or_false] at htr
-    rcases htr with rfl | rfl | rfl | rfl <;> dsimp only <;> decide
-  · simp only [List.mem_flatMap, List.mem_range] at hti
-    rcases hti with ⟨_, _, hi_mem⟩
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hi_mem
-    rcases hi_mem with rfl | rfl | rfl | rfl | rfl <;> dsimp only <;> decide
-  · exact hbranch_arc 5 0 _ _ _ (Or.inl rfl) d hbA
-  · exact hbranch_arc 18 5 _ _ _ (Or.inr rfl) d hbB
+  refine ⟨rfl, fun d hd => ?_, fun e he => ?_, rfl⟩
+  · have hbranch_arc : ∀ (base off K M T : ℕ), base = 5 ∨ base = 18 →
+        ∀ d ∈ thm2BranchDebts (normalizeECP ds) base off K M T,
+          (d.debtor, d.creditor) ∈ thm2Digraph := by
+      intro base off K M T hbase d hd
+      simp only [thm2BranchDebts_eq, List.mem_append, List.mem_cons, List.not_mem_nil, or_false,
+        List.mem_flatMap, List.mem_range] at hd
+      rcases hd with (hr | ⟨_, _, hi_mem⟩) | (rfl | rfl)
+      · rcases hr with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+          rcases hbase with rfl | rfl <;> dsimp only <;> decide
+      · rcases hi_mem with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+          rcases hbase with rfl | rfl <;> dsimp only <;> decide
+      · rcases hbase with rfl | rfl <;> dsimp only <;> decide
+      · rcases hbase with rfl | rfl <;> dsimp only <;> decide
+    simp only [thm2PPFPRed_eq, thm2PPFPRedCore_eq, List.mem_append] at hd
+    rcases hd with ((htr | hti) | hbA) | hbB
+    · simp only [List.mem_cons, List.not_mem_nil, or_false] at htr
+      rcases htr with rfl | rfl | rfl | rfl <;> dsimp only <;> decide
+    · simp only [List.mem_flatMap, List.mem_range] at hti
+      rcases hti with ⟨_, _, hi_mem⟩
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hi_mem
+      rcases hi_mem with rfl | rfl | rfl | rfl | rfl <;> dsimp only <;> decide
+    · exact hbranch_arc 5 0 _ _ _ (Or.inl rfl) d hbA
+    · exact hbranch_arc 18 5 _ _ _ (Or.inr rfl) d hbB
+  · have h0_mem : 0 ∈ List.range (normalizeECP ds).length :=
+      List.mem_range.mpr (by have := (normalizeECP_valid ds).1; omega)
+    let A0 := 2 * (normalizeECP ds).getD 0 0
+    have hbranch_cov : ∀ (base off K M T : ℕ),
+        ∀ e ∈ thm2BranchArcs base,
+          ∃ d ∈ thm2BranchDebts (normalizeECP ds) base off K M T,
+            (d.debtor, d.creditor) = e := by
+      intro base off K M T e he
+      let t0 := 10 + off
+      have hitem : ∀ d ∈
+          ([⟨base, base + 1, A0, t0, t0⟩, ⟨base + 1, base + 2, A0, t0, t0⟩,
+            ⟨base + 3, base + 4, 1, t0, t0⟩, ⟨base + 4, base + 5, 1, t0 + 1, t0 + 1⟩,
+            ⟨base + 5, base + 6, 1, t0 + 1, t0 + 1⟩, ⟨base + 6, base + 7, 1, t0 + 1, t0 + 1⟩,
+            ⟨base + 8, base + 3, 1, t0 + 1, t0 + 1⟩, ⟨base + 9, base + 10, A0, t0 + 2, t0 + 2⟩,
+            ⟨base + 10, base + 11, A0, t0 + 2, t0 + 2⟩] : List Debt),
+          d ∈ thm2BranchDebts (normalizeECP ds) base off K M T := by
+        intro d hd
+        rw [thm2BranchDebts_eq]
+        exact List.mem_append.mpr (Or.inl (List.mem_append.mpr (Or.inr
+          (List.mem_flatMap.mpr ⟨0, h0_mem, hd⟩))))
+      rw [thm2BranchArcs_eq] at he
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at he
+      rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+        rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+      · exact ⟨⟨base, 1, M, 1, 1⟩, by rw [thm2BranchDebts_eq]; simp, rfl⟩
+      · exact ⟨⟨base, base + 1, A0, t0, t0⟩, hitem _ (by simp), rfl⟩
+      · exact ⟨⟨base + 1, base + 2, A0, t0, t0⟩, hitem _ (by simp), rfl⟩
+      · exact ⟨⟨base + 2, base, M, 1, 1⟩, by rw [thm2BranchDebts_eq]; simp, rfl⟩
+      · exact ⟨⟨base + 2, base + 3, M, 1, 1⟩, by rw [thm2BranchDebts_eq]; simp, rfl⟩
+      · exact ⟨⟨base + 3, base + 4, 1, t0, t0⟩, hitem _ (by simp), rfl⟩
+      · exact ⟨⟨base + 4, 1, M, 1, 1⟩, by rw [thm2BranchDebts_eq]; simp, rfl⟩
+      · exact ⟨⟨base + 4, base + 5, 1, t0 + 1, t0 + 1⟩, hitem _ (by simp), rfl⟩
+      · exact ⟨⟨base + 5, base + 6, 1, t0 + 1, t0 + 1⟩, hitem _ (by simp), rfl⟩
+      · exact ⟨⟨base + 6, base + 7, 1, t0 + 1, t0 + 1⟩, hitem _ (by simp), rfl⟩
+      · exact ⟨⟨base + 7, base + 4, M, 1, 1⟩, by rw [thm2BranchDebts_eq]; simp, rfl⟩
+      · exact ⟨⟨base + 7, base + 8, M, 1, 1⟩, by rw [thm2BranchDebts_eq]; simp, rfl⟩
+      · exact ⟨⟨base + 8, base + 3, 1, t0 + 1, t0 + 1⟩, hitem _ (by simp), rfl⟩
+      · exact ⟨⟨base + 3, base + 9, K, 1, T⟩, by rw [thm2BranchDebts_eq]; simp, rfl⟩
+      · exact ⟨⟨base + 9, 1, M, 1, 1⟩, by rw [thm2BranchDebts_eq]; simp, rfl⟩
+      · exact ⟨⟨base + 9, base + 10, A0, t0 + 2, t0 + 2⟩, hitem _ (by simp), rfl⟩
+      · exact ⟨⟨base + 10, base + 11, A0, t0 + 2, t0 + 2⟩, hitem _ (by simp), rfl⟩
+      · exact ⟨⟨base + 11, base + 9, M, 1, 1⟩, by rw [thm2BranchDebts_eq]; simp, rfl⟩
+      · exact ⟨⟨base + 11, base + 12, M, 1, 1⟩, by rw [thm2BranchDebts_eq]; simp, rfl⟩
+      · exact ⟨⟨base + 12, 31, K, T, T⟩, by rw [thm2BranchDebts_eq]; simp, rfl⟩
+    let ds' := normalizeECP ds
+    let K := ds'.sum
+    let M := 6 * K + 2 * ds'.length + 1
+    let T := 10 * ds'.length + 7
+    have htopItem : ∀ d ∈
+        ([⟨0, 2, A0, 10, 15⟩, ⟨2, 3, A0, 10, 10⟩, ⟨2, 3, A0, 15, 15⟩,
+          ⟨3, 4, A0, 10, 10⟩, ⟨3, 4, A0, 15, 15⟩] : List Debt),
+        d ∈ (thm2PPFPRed ds).1.debts := by
+      intro d hd
+      rw [thm2PPFPRed_eq, thm2PPFPRedCore_eq]
+      exact List.mem_append.mpr (Or.inl (List.mem_append.mpr (Or.inl (List.mem_append.mpr
+        (Or.inr (List.mem_flatMap.mpr ⟨0, h0_mem, hd⟩))))))
+    rw [thm2Digraph_eq] at he
+    simp only [List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at he
+    rcases he with ((rfl | rfl | rfl | rfl | rfl | rfl | rfl) | he5) | he18
+    · exact ⟨⟨0, 2, A0, 10, 15⟩, htopItem _ (by simp), rfl⟩
+    · exact ⟨⟨2, 1, M, 1, 1⟩,
+        by dsimp only [M, K, ds']; rw [thm2PPFPRed_eq, thm2PPFPRedCore_eq]; simp, rfl⟩
+    · exact ⟨⟨2, 3, A0, 10, 10⟩, htopItem _ (by simp), rfl⟩
+    · exact ⟨⟨3, 4, A0, 10, 10⟩, htopItem _ (by simp), rfl⟩
+    · exact ⟨⟨4, 2, M, 1, 1⟩,
+        by dsimp only [M, K, ds']; rw [thm2PPFPRed_eq, thm2PPFPRedCore_eq]; simp, rfl⟩
+    · exact ⟨⟨4, 5, M, 1, 1⟩,
+        by dsimp only [M, K, ds']; rw [thm2PPFPRed_eq, thm2PPFPRedCore_eq]; simp, rfl⟩
+    · exact ⟨⟨4, 18, M, 1, 1⟩,
+        by dsimp only [M, K, ds']; rw [thm2PPFPRed_eq, thm2PPFPRedCore_eq]; simp, rfl⟩
+    · obtain ⟨d, hd, hde⟩ := hbranch_cov 5 0 K M T _ he5
+      have hd' : d ∈ (thm2PPFPRed ds).1.debts := by
+        rw [thm2PPFPRed_eq, thm2PPFPRedCore_eq]
+        exact List.mem_append.mpr (Or.inl (List.mem_append.mpr (Or.inr hd)))
+      exact ⟨d, hd', hde⟩
+    · obtain ⟨d, hd, hde⟩ := hbranch_cov 18 5 K M T _ he18
+      have hd' : d ∈ (thm2PPFPRed ds).1.debts := by
+        rw [thm2PPFPRed_eq, thm2PPFPRedCore_eq]
+        exact List.mem_append.mpr (Or.inr hd)
+      exact ⟨d, hd', hde⟩
 
 end Papers.arxiv_2403_02198

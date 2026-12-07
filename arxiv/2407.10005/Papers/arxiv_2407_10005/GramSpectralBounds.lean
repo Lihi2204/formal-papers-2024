@@ -34,7 +34,7 @@ $L^2$-orthogonality building blocks used in `DecompStrongConvexity.lean` to prov
 
 ## Source correspondence
 
-* `sec/setup.tex`: `\label{lemma cvx 2}`.
+* `sec/setup.tex`: Lemma 2.
 * `app/simplified.tex`: Proof of Lemma 2.
 
 ## Formalization Notes
@@ -42,7 +42,7 @@ $L^2$-orthogonality building blocks used in `DecompStrongConvexity.lean` to prov
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -59,13 +59,13 @@ variable {Ω : Type*} [MeasurableSpace Ω] {n d : ℕ}
 
 /-- The summed row covariance matrix $\bar{\Sigma}_{X_1} = \sum_{i=1}^n \mathrm{Cov}(X_{1,i}) \in
 \mathbb{R}^{d \times d}$ of a random matrix $X_1 : \Omega \to \mathbb{R}^{n \times d}$. -/
-def rowCenteredGramMatrix (P : Measure Ω) (X₁ : Ω → Matrix (Fin n) (Fin d) ℝ) :
+@[expose] def rowCenteredGramMatrix (P : Measure Ω) (X₁ : Ω → Matrix (Fin n) (Fin d) ℝ) :
     Matrix (Fin d) (Fin d) ℝ :=
   ∑ i : Fin n, TauCeti.covMatrix (P.map fun ω ↦ WithLp.toLp 2 (X₁ ω i))
 
 theorem rowCenteredGramMatrix_def (P : Measure Ω) (X₁ : Ω → Matrix (Fin n) (Fin d) ℝ) :
     rowCenteredGramMatrix P X₁ =
-      ∑ i : Fin n, TauCeti.covMatrix (P.map fun ω ↦ WithLp.toLp 2 (X₁ ω i)) := rfl
+      ∑ i : Fin n, TauCeti.covMatrix (P.map fun ω ↦ WithLp.toLp 2 (X₁ ω i)) := by rfl
 
 @[simp, grind =]
 theorem rowCenteredGramMatrix_apply (P : Measure Ω) (X₁ : Ω → Matrix (Fin n) (Fin d) ℝ)

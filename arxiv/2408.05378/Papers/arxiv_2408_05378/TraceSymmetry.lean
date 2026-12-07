@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jurgis Kemeklis, "Fertility Numbers of
-   Consecutive $S_3$ Pattern-Avoiding Stack-Sorting maps", arXiv:2408.05378 (v1),
-   https://arxiv.org/abs/2408.05378v1. Original paper copyright (c) 2024 the author(s), licensed
+   Consecutive $S_3$ Pattern-Avoiding Stack-Sorting maps", arXiv:2408.05378 (v2),
+   https://arxiv.org/abs/2408.05378v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -13,11 +13,11 @@ public import Papers.arxiv_2408_05378.PopMachine
 
 /-!
 # Execution Trace Lemmas, Complement Symmetry, and $213$/$231$ Order Preservation
-(`arXiv:2408.05378v1`, Section 3)
+(`arXiv:2408.05378v2`, Section 3)
 
 Formalizes the structural lemmas and symmetry theorems of Section 3 (`proofs.tex`) of Jurgis
 Kemeklis, *Fertility Numbers of Consecutive $S_3$ Pattern-Avoiding Stack-Sorting maps*
-(`arXiv:2408.05378v1`):
+(`arXiv:2408.05378v2`):
 - Lemma 3.1: `lemma1_nth_pop_list`, `lemma1_nth_pop`, `next_pop_outRev_eq`
 - Lemma 3.2 and `S_3` bottom-of-stack / `CRO` bounds:
   `lemma5_first_eq_last`, `stack_bottom_stateAfterPops`, `head_stackCombination_stateAfterPops`,
@@ -46,7 +46,7 @@ Kemeklis, *Fertility Numbers of Consecutive $S_3$ Pattern-Avoiding Stack-Sorting
 
 ## Source correspondence
 
-Corresponds to `proofs.tex` in `arXiv:2408.05378v1`:
+Corresponds to `proofs.tex` in `arXiv:2408.05378v2`:
 - `proofs.tex:25-30`: `lemma1_nth_pop_list`, `lemma1_nth_pop`.
 - `proofs.tex:32-37`: `lemma5_first_eq_last`.
 - `proofs.tex:39-45`: `lemma2_drop_listCroCount`, `lemma2_drop_croCount`.

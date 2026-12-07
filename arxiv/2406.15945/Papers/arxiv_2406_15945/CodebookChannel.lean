@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yumeng Zhang, Xiaodan Shao, Hongyu Li,
    Bruno Clerckx, Rui Zhang, "Full-Space Wireless Sensing Enabled by Multi-Sector Intelligent
-   Surfaces", arXiv:2406.15945 (v1), https://arxiv.org/abs/2406.15945. Original paper copyright
+   Surfaces", arXiv:2406.15945 (v2), https://arxiv.org/abs/2406.15945. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -48,7 +48,7 @@ counterexample.
 
 ## Formalization Notes
 
-* In Section II.C `\label{eq_tran_signal2}` (arXiv:2406.15945v1, line 220), the DFT column entry
+* In Section II.C `\label{eq_tran_signal2}` (arXiv:2406.15945v2, line 220), the DFT column entry
   is printed without the imaginary unit $j$ as $\exp(-2\pi m q / M_{\mathrm{I}})$, whereas the
   standard unitary DFT phase $\exp(-j 2\pi m q / M_{\mathrm{I}})$ (`dftColumn`) is required for the
   immediately following total codebook power identity $\sum_{l, q} \|\mathbf{x}_{l, q}\|^2 =

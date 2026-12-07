@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jonathon Riddell, Curt von Keyserlingk,
    Tomaž Prosen, Bruno Bertini, "Structural Stability Hypothesis of Dual Unitary Quantum Chaos",
-   arXiv:2402.19096 (v1), https://arxiv.org/abs/2402.19096, DOI:
+   arXiv:2402.19096 (v2), https://arxiv.org/abs/2402.19096, DOI:
    https://doi.org/10.1103/PhysRevResearch.6.033226. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -22,7 +22,7 @@ import TauCeti.Analysis.Matrix.FunctionalCalculus
 Formalizes unitarity of the periodic `2L`-qubit Floquet brickwork circuit `floquetOperator`,
 explicit matrix formulas and dual-unitarity of `twoQubitGate` gates with `J₁ = J₂ = π / 4`, and
 the closed-form Uhlmann fidelity `F(\rho_\infty, \rho_{\tilde{U}})` for `minimalGate ε₁ ε₂`
-from Section 2 (`sec:setting` and `sec:minexample`) of `arXiv:2402.19096v1`.
+from Section 2 (`sec:setting` and `sec:minexample`) of `arXiv:2402.19096v2`.
 
 ## Main declarations
 - `oddBrickLayer_mem_unitaryGroup`, `floquetOperator_mem_unitaryGroup`: unitarity of the odd
@@ -34,7 +34,7 @@ from Section 2 (`sec:setting` and `sec:minexample`) of `arXiv:2402.19096v1`.
   `cos(ε₁)^2 cos(ε₂)^2` on `|ε₁|, |ε₂| ≤ π / 4` and Case I / Case II extremality.
 
 ## Source correspondence
-- `arxiv_draft_1.tex` (`arXiv:2402.19096v1`), Sec. 2
+- `arxiv_draft_1.tex` (`arXiv:2402.19096v2`), Sec. 2
   (`sec:setting`, Eqs. `eq:evolutionoperator`, `eq:gatesVW`, `eq:duallocalgate`, `eq:model`,
   `eq:epsdef`, line 784).
 -/

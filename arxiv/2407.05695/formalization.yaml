@@ -25,7 +25,8 @@ sources:
     year: 2024
     url: "https://arxiv.org/abs/2407.05695v1"
     source_category: "arxiv"
-    arxiv: "2407.05695v1"
+    arxiv: "2407.05695"
+    arxiv_version: "v1"
     doi: "10.1016/j.disc.2026.115066"
 
 related_formalizations:

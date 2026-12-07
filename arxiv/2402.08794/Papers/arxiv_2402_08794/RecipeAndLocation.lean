@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John C. Duchi, Saminul Haque, "An
-   information-theoretic lower bound in time-uniform estimation", arXiv:2402.08794 (v1),
+   information-theoretic lower bound in time-uniform estimation", arXiv:2402.08794 (v2),
    https://arxiv.org/abs/2402.08794. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,8 +23,8 @@ import TauCeti.InformationTheory.KullbackLeibler.ChainRule
 /-!
 # Ternary Cantor Lower-Bound Recipe, Confidence Scaling, and Location Models
 
-This module formalizes Section 4, Section 4 / Appendix
-(`Proposition 3`), and Section 4.1 of `arXiv:2402.08794v1`.
+This module formalizes Section 3, Section 5
+(`Proposition 3`), and Section 3.1 of `arXiv:2402.08794v2`.
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ This module formalizes Section 4, Section 4 / Appendix
 
 ## Source correspondence
 
-- `arXiv:2402.08794v1`:
+- `arXiv:2402.08794v2`:
   - `sections/examples.tex`: `ternaryCantorParam`,
     `hasParameterSeparation_ternaryCantorParam`, `hasDistributionCloseness_ternaryCantorParam`,
     `cantor_recipe_lower_bound`, `cantor_recipe_lower_bound_sharp`.
@@ -64,7 +64,7 @@ This module formalizes Section 4, Section 4 / Appendix
   if `Δ_k = M δ_k^2` because of the 1-index offset in `sections/testing-lb.tex:5-6`. Under the
   sharp `HasDistributionCloseness` (`Fin k` prefix agreement) and `HasParameterSeparation`
   (`Fin (k + 1)` prefix disagreement), `δ k = r * 3^{-(k + 1)}` and `Δ k = M * 9^{-k} * r^2 =
-  9 * M * (δ k)^2`, scaling the constant in `cantor_recipe_lower_bound` (and its Section 4.1
+  9 * M * (δ k)^2`, scaling the constant in `cantor_recipe_lower_bound` (and its Section 3.1
   location corollaries) from `√((1 - α) / (8 * M))` to `√((1 - α) / (72 * M))`.
 - In `sections/proof-log-alpha.tex:7-8, 70`, `θ_δ = θ₀ + δ ∈ Θ` with `δ = √(log(1/(4α'))/(Mn))`
   implicitly requires `log(1 / (4 * α)) / (M * n) ≤ r ^ 2` so `θ₀ + δ ∈ [θ₀, θ₀ + r] ⊆ Θ`; this
@@ -268,41 +268,6 @@ end TernaryCantor
 
 section PropositionTwo
 
-private lemma tendsto_log_log_div_atTop :
-    Tendsto (fun n : ℕ ↦ Real.log (Real.log (n : ℝ)) / (n : ℝ)) atTop (𝓝 0) := by
-  have hlim_pos : Tendsto (fun n : ℕ ↦ 2 / Real.sqrt (n : ℝ)) atTop (𝓝 0) := by
-    simpa [div_eq_mul_inv] using
-      (tendsto_inv_atTop_zero.comp
-        (Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop)).const_mul (2 : ℝ)
-  have hlim_neg : Tendsto (fun n : ℕ ↦ Real.log (Real.log 2) / (n : ℝ)) atTop (𝓝 0) := by
-    simpa [div_eq_mul_inv] using
-      (tendsto_inv_atTop_zero.comp tendsto_natCast_atTop_atTop).const_mul (Real.log (Real.log 2))
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hlim_neg hlim_pos ?_ ?_
-  · filter_upwards [eventually_ge_atTop 2] with n hn
-    have hn2 : (2 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
-    exact div_le_div_of_nonneg_right
-      (Real.log_le_log (Real.log_pos (by norm_num)) (Real.log_le_log (by norm_num) hn2))
-      (by positivity)
-  · filter_upwards [eventually_ge_atTop 2] with n hn
-    have hn2 : (2 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
-    have hn_pos : (0 : ℝ) < (n : ℝ) := by linarith
-    have hlogn_pos : 0 < Real.log (n : ℝ) :=
-      lt_of_lt_of_le (Real.log_pos (by norm_num)) (Real.log_le_log (by norm_num) hn2)
-    have hloglog : Real.log (Real.log (n : ℝ)) ≤ Real.log (n : ℝ) :=
-      (Real.log_le_sub_one_of_pos hlogn_pos).trans (by linarith)
-    have hsqrt_le : Real.log (n : ℝ) ≤ 2 * Real.sqrt (n : ℝ) := by
-      have h1 := Real.log_le_sub_one_of_pos (Real.sqrt_pos.mpr hn_pos)
-      rw [Real.log_sqrt hn_pos.le] at h1; linarith
-    calc Real.log (Real.log (n : ℝ)) / (n : ℝ)
-        ≤ (2 * Real.sqrt (n : ℝ)) / (n : ℝ) :=
-          div_le_div_of_nonneg_right (hloglog.trans hsqrt_le) hn_pos.le
-      _ = 2 / Real.sqrt (n : ℝ) := by
-          have hsq : Real.sqrt (n : ℝ) * Real.sqrt (n : ℝ) = (n : ℝ) := Real.mul_self_sqrt hn_pos.le
-          calc (2 * Real.sqrt (n : ℝ)) / (n : ℝ)
-              = (2 * Real.sqrt (n : ℝ)) / (Real.sqrt (n : ℝ) * Real.sqrt (n : ℝ)) := by rw [hsq]
-            _ = 2 / Real.sqrt (n : ℝ) := by
-                rw [mul_div_mul_right _ _ (Real.sqrt_pos.mpr hn_pos).ne']
-
 private lemma eventually_nine_pow_mul_le_ten_pow (C : ℝ) :
     ∀ᶠ k : ℕ in atTop, C * ((k : ℝ) + 1) ≤ (10 / 9 : ℝ) ^ k := by
   have h10 : (2 : ℝ) ≤ (10 / 9 : ℝ) ^ 10 := by norm_num
@@ -366,143 +331,131 @@ theorem cantor_recipe_lower_bound {𝒳 : Type*} [MeasurableSpace 𝒳] {model :
   let δ : ℕ → ℝ := fun k ↦ r * (1 / 3 : ℝ) ^ (k + 1)
   let Δ : ℕ → ℝ := fun k ↦ M * (1 / 9 : ℝ) ^ k * r ^ 2
   have h1α : 0 < 1 - α := sub_pos.mpr hα1
-  by_cases hδ_ex : ∀ k : ℕ, ∃ m : ℕ, 1 ≤ m ∧ t m < δ k / 2
-  · let Pv : (ℕ → Bool) → Measure 𝒳 := fun v ↦ P (ternaryCantorParam θ₀ r v)
-    have hPv_mem : ∀ v : ℕ → Bool, Pv v ∈ model := fun v ↦
-      hP_mem _ (hsub (ternaryCantorParam_mem_Icc hr.le v))
-    have hPv_prob : ∀ v : ℕ → Bool, IsProbabilityMeasure (Pv v) := fun v ↦
-      hP_prob _ (hsub (ternaryCantorParam_mem_Icc hr.le v))
-    have hsep : HasParameterSeparation Pv θ δ :=
-      hasParameterSeparation_ternaryCantorParam hr.le fun ϑ hϑ ↦ hθ_id ϑ (hsub hϑ)
-    have hδ_anti : Antitone δ := fun j k hjk ↦
-      mul_le_mul_of_nonneg_left
-        (pow_le_pow_of_le_one (by norm_num) (by norm_num) (Nat.add_le_add_right hjk 1)) hr.le
-    have hΔ_pos : ∀ k : ℕ, 0 < Δ k := fun k ↦ by dsimp [Δ]; positivity
-    have hΔ_anti : Antitone Δ := fun j k hjk ↦ by
-      dsimp [Δ]
-      exact mul_le_mul_of_nonneg_right
-        (mul_le_mul_of_nonneg_left
-          (pow_le_pow_of_le_one (by norm_num) (by norm_num) hjk) hM.le) (sq_nonneg r)
-    have hfloor := estimation_lower_bound_floor hα1 hPv_mem hPv_prob
-      (hP_meas.comp (measurable_ternaryCantorParam θ₀ r)) hsep hδ_anti
-      hΔ_pos hΔ_anti (hasDistributionCloseness_ternaryCantorParam hr.le hM.le hkl) hest hδ_ex
-    let m : ℕ → ℕ := fun k ↦ ⌊(1 - α) * (Δ k)⁻¹ * Real.log ((k : ℝ) + 1)⌋₊
-    let C : ℝ := (1 - α) / (M * r ^ 2)
-    have hC : 0 < C := by dsimp [C]; positivity
-    have hm_expr : ∀ k : ℕ, (1 - α) * (Δ k)⁻¹ * Real.log ((k : ℝ) + 1) =
-        C * 9 ^ k * Real.log ((k : ℝ) + 1) := fun k ↦ by
-      dsimp [Δ, C]
-      have h9 : ((1 / 9 : ℝ) ^ k)⁻¹ = (9 : ℝ) ^ k := by rw [← inv_pow]; norm_num
-      calc (1 - α) * (M * (1 / 9 : ℝ) ^ k * r ^ 2)⁻¹ * Real.log ((k : ℝ) + 1)
-          = ((1 - α) / (M * r ^ 2)) * ((1 / 9 : ℝ) ^ k)⁻¹ * Real.log ((k : ℝ) + 1) := by ring
-        _ = C * 9 ^ k * Real.log ((k : ℝ) + 1) := by rw [h9]
-    have hm_tendsto : Tendsto m atTop atTop := by
-      rw [tendsto_atTop_atTop]
-      intro B
-      obtain ⟨K, hK⟩ := tendsto_atTop_atTop.mp
-        (tendsto_pow_atTop_atTop_of_one_lt (by norm_num : (1 : ℝ) < 9))
-        (max ((B : ℝ) / (C * Real.log 2)) 1)
-      refine ⟨max K 1, fun k hk ↦ ?_⟩
-      have hk1 : (1 : ℝ) ≤ (k : ℝ) := by exact_mod_cast le_trans (le_max_right K 1) hk
-      have hlog_ge : Real.log 2 ≤ Real.log ((k : ℝ) + 1) :=
-        Real.log_le_log (by norm_num) (by linarith)
-      have hlog2_pos : 0 < Real.log 2 := Real.log_pos (by norm_num)
-      have h9k := (le_max_left _ _).trans (hK k (le_trans (le_max_left K 1) hk))
-      refine Nat.le_floor ?_
-      rw [hm_expr]
-      calc (B : ℝ) = ((B : ℝ) / (C * Real.log 2)) * (C * Real.log 2) := by
-            field_simp [hC.ne', hlog2_pos.ne']
-        _ ≤ (9 : ℝ) ^ k * (C * Real.log 2) := mul_le_mul_of_nonneg_right h9k (by positivity)
-        _ = C * (9 : ℝ) ^ k * Real.log 2 := by ring
-        _ ≤ C * (9 : ℝ) ^ k * Real.log ((k : ℝ) + 1) :=
-            mul_le_mul_of_nonneg_left hlog_ge (by positivity)
-    have hev_k : ∀ᶠ k : ℕ in atTop,
-        Real.sqrt ((1 - α) / (72 * M)) *
-            Real.sqrt (Real.log (Real.log ((m k : ℝ))) / (m k : ℝ)) ≤
-          δ k / 2 := by
-      filter_upwards [eventually_nine_pow_mul_le_ten_pow C,
-        hm_tendsto.eventually (eventually_ge_atTop 4),
-        eventually_ge_atTop 100] with k hk_pow hm4 hk100
-      have hk_ge : (100 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk100
-      have hlogk1_nn : 0 ≤ Real.log ((k : ℝ) + 1) := Real.log_nonneg (by linarith)
-      have hlog_k1_le : Real.log ((k : ℝ) + 1) ≤ (k : ℝ) + 1 :=
-        (Real.log_le_sub_one_of_pos (by linarith)).trans (by linarith)
-      have hmk_le_real : (m k : ℝ) ≤ (10 : ℝ) ^ k := by
-        have hfl : (m k : ℝ) ≤ (1 - α) * (Δ k)⁻¹ * Real.log ((k : ℝ) + 1) :=
-          Nat.floor_le (by positivity)
-        rw [hm_expr] at hfl
-        calc (m k : ℝ) ≤ C * (9 : ℝ) ^ k * Real.log ((k : ℝ) + 1) := hfl
-          _ ≤ C * (9 : ℝ) ^ k * ((k : ℝ) + 1) :=
-              mul_le_mul_of_nonneg_left hlog_k1_le (by positivity)
-          _ = (9 : ℝ) ^ k * (C * ((k : ℝ) + 1)) := by ring
-          _ ≤ (9 : ℝ) ^ k * (10 / 9 : ℝ) ^ k :=
-              mul_le_mul_of_nonneg_left hk_pow (by positivity)
-          _ = (10 : ℝ) ^ k := by rw [← mul_pow]; norm_num
-      have hmk_ge4 : (4 : ℝ) ≤ (m k : ℝ) := by exact_mod_cast hm4
-      have hlog_mk_pos : 0 < Real.log (m k : ℝ) :=
-        lt_of_lt_of_le (Real.log_pos (by norm_num)) (Real.log_le_log (by norm_num) hmk_ge4)
-      have hlog_mk_le : Real.log (m k : ℝ) ≤ (k : ℝ) * 9 := by
-        have hlog10 : Real.log 10 ≤ 9 :=
-          (Real.log_le_sub_one_of_pos (by norm_num)).trans (by norm_num)
-        calc Real.log (m k : ℝ) ≤ Real.log ((10 : ℝ) ^ k) :=
-              Real.log_le_log (by positivity) hmk_le_real
-          _ = (k : ℝ) * Real.log 10 := Real.log_pow 10 k
-          _ ≤ (k : ℝ) * 9 := mul_le_mul_of_nonneg_left hlog10 (by linarith)
-      have hloglog_le : Real.log (Real.log (m k : ℝ)) ≤ (3 / 2 : ℝ) * Real.log ((k : ℝ) + 1) := by
-        have hsq_le : (Real.log (m k : ℝ)) ^ 2 ≤ ((k : ℝ) + 1) ^ 3 := by
-          nlinarith [pow_le_pow_left₀ hlog_mk_pos.le hlog_mk_le 2]
-        have h2log : 2 * Real.log (Real.log (m k : ℝ)) ≤ 3 * Real.log ((k : ℝ) + 1) := by
-          calc 2 * Real.log (Real.log (m k : ℝ))
-              = Real.log ((Real.log (m k : ℝ)) ^ 2) := by rw [Real.log_pow]; norm_num
-            _ ≤ Real.log (((k : ℝ) + 1) ^ 3) :=
-                Real.log_le_log (sq_pos_of_pos hlog_mk_pos) hsq_le
-            _ = 3 * Real.log ((k : ℝ) + 1) := by rw [Real.log_pow]; norm_num
-        linarith
-      set X : ℝ := (1 - α) * (Δ k)⁻¹ * Real.log ((k : ℝ) + 1)
-      have hmk_ge_X : (3 / 4 : ℝ) * X ≤ (m k : ℝ) := by linarith [Nat.lt_floor_add_one X]
-      have hX_pos : 0 < X := by
-        have : 0 < Real.log ((k : ℝ) + 1) := Real.log_pos (by linarith)
-        dsimp [X]; positivity
-      have hquot_le : Real.log (Real.log (m k : ℝ)) / (m k : ℝ) ≤ 2 * Δ k / (1 - α) := by
-        calc Real.log (Real.log (m k : ℝ)) / (m k : ℝ)
-            ≤ ((3 / 2 : ℝ) * Real.log ((k : ℝ) + 1)) / ((3 / 4 : ℝ) * X) :=
-              div_le_div₀ (by positivity) hloglog_le (by positivity) hmk_ge_X
-          _ = 2 * Δ k / (1 - α) := by
-              dsimp [X]
-              have hlogk : Real.log ((k : ℝ) + 1) ≠ 0 := (Real.log_pos (by linarith)).ne'
-              field_simp [h1α.ne', (hΔ_pos k).ne', hlogk]; ring
-      have hΔ_eq : Δ k = 9 * M * (δ k) ^ 2 := by
-        dsimp [Δ, δ]
-        have h9 : (1 / 9 : ℝ) ^ k = ((1 / 3 : ℝ) ^ k) ^ 2 := by
-          rw [← pow_mul, mul_comm k 2, pow_mul]; norm_num
-        rw [h9, pow_succ]; ring
-      have hnonneg_quot : 0 ≤ Real.log (Real.log (m k : ℝ)) / (m k : ℝ) :=
-        div_nonneg (Real.log_nonneg (le_trans
-          ((Real.le_log_iff_exp_le (by norm_num)).mpr (by linarith [Real.exp_one_lt_d9]))
-          (Real.log_le_log (by norm_num) hmk_ge4))) (by positivity)
-      have hsq_bound :
-          (Real.sqrt ((1 - α) / (72 * M)) *
-              Real.sqrt (Real.log (Real.log (m k : ℝ)) / (m k : ℝ))) ^ 2 ≤
-            (δ k / 2) ^ 2 := by
-        rw [mul_pow, Real.sq_sqrt (by positivity), Real.sq_sqrt hnonneg_quot]
-        calc ((1 - α) / (72 * M)) * (Real.log (Real.log (m k : ℝ)) / (m k : ℝ))
-            ≤ ((1 - α) / (72 * M)) * (2 * Δ k / (1 - α)) :=
-              mul_le_mul_of_nonneg_left hquot_le (by positivity)
-          _ = (δ k / 2) ^ 2 := by rw [hΔ_eq]; field_simp [h1α.ne', hM.ne']; ring
-      exact le_of_sq_le_sq hsq_bound (by dsimp [δ]; positivity)
-    exact hm_tendsto.frequently
-      ((hfloor.and_eventually hev_k).mono fun k ⟨hk1, hk2⟩ ↦ hk2.trans hk1)
-  · push Not at hδ_ex
-    obtain ⟨k₀, hk₀⟩ := hδ_ex
-    have hc_pos : 0 < δ k₀ / 2 := by dsimp [δ]; positivity
-    have hprod : Tendsto
-        (fun n : ℕ ↦ Real.sqrt ((1 - α) / (72 * M)) *
-          Real.sqrt (Real.log (Real.log (n : ℝ)) / (n : ℝ))) atTop (𝓝 0) := by
-      simpa using (Real.continuous_sqrt.tendsto 0 |>.comp tendsto_log_log_div_atTop).const_mul
-        (Real.sqrt ((1 - α) / (72 * M)))
-    refine ((hprod.eventually (Iic_mem_nhds hc_pos)).and (eventually_ge_atTop 1)).frequently.mono ?_
-    rintro n ⟨hlim, hn1⟩
-    exact hlim.trans (hk₀ n hn1)
+  let Pv : (ℕ → Bool) → Measure 𝒳 := fun v ↦ P (ternaryCantorParam θ₀ r v)
+  have hPv_mem : ∀ v : ℕ → Bool, Pv v ∈ model := fun v ↦
+    hP_mem _ (hsub (ternaryCantorParam_mem_Icc hr.le v))
+  have hPv_prob : ∀ v : ℕ → Bool, IsProbabilityMeasure (Pv v) := fun v ↦
+    hP_prob _ (hsub (ternaryCantorParam_mem_Icc hr.le v))
+  have hsep : HasParameterSeparation Pv θ δ :=
+    hasParameterSeparation_ternaryCantorParam hr.le fun ϑ hϑ ↦ hθ_id ϑ (hsub hϑ)
+  have hδ_anti : Antitone δ := fun j k hjk ↦
+    mul_le_mul_of_nonneg_left
+      (pow_le_pow_of_le_one (by norm_num) (by norm_num) (Nat.add_le_add_right hjk 1)) hr.le
+  have hΔ_pos : ∀ k : ℕ, 0 < Δ k := fun k ↦ by dsimp [Δ]; positivity
+  have hΔ_anti : Antitone Δ := fun j k hjk ↦ by
+    dsimp [Δ]
+    exact mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_left
+        (pow_le_pow_of_le_one (by norm_num) (by norm_num) hjk) hM.le) (sq_nonneg r)
+  have hfloor := estimation_lower_bound_floor hα1 hPv_mem hPv_prob
+    (hP_meas.comp (measurable_ternaryCantorParam θ₀ r)) hsep hδ_anti
+    hΔ_pos hΔ_anti (hasDistributionCloseness_ternaryCantorParam hr.le hM.le hkl) hest
+  let m : ℕ → ℕ := fun k ↦ ⌊(1 - α) * (Δ k)⁻¹ * Real.log ((k : ℝ) + 1)⌋₊
+  let C : ℝ := (1 - α) / (M * r ^ 2)
+  have hC : 0 < C := by dsimp [C]; positivity
+  have hm_expr : ∀ k : ℕ, (1 - α) * (Δ k)⁻¹ * Real.log ((k : ℝ) + 1) =
+      C * 9 ^ k * Real.log ((k : ℝ) + 1) := fun k ↦ by
+    dsimp [Δ, C]
+    have h9 : ((1 / 9 : ℝ) ^ k)⁻¹ = (9 : ℝ) ^ k := by rw [← inv_pow]; norm_num
+    calc (1 - α) * (M * (1 / 9 : ℝ) ^ k * r ^ 2)⁻¹ * Real.log ((k : ℝ) + 1)
+        = ((1 - α) / (M * r ^ 2)) * ((1 / 9 : ℝ) ^ k)⁻¹ * Real.log ((k : ℝ) + 1) := by ring
+      _ = C * 9 ^ k * Real.log ((k : ℝ) + 1) := by rw [h9]
+  have hm_tendsto : Tendsto m atTop atTop := by
+    rw [tendsto_atTop_atTop]
+    intro B
+    obtain ⟨K, hK⟩ := tendsto_atTop_atTop.mp
+      (tendsto_pow_atTop_atTop_of_one_lt (by norm_num : (1 : ℝ) < 9))
+      (max ((B : ℝ) / (C * Real.log 2)) 1)
+    refine ⟨max K 1, fun k hk ↦ ?_⟩
+    have hk1 : (1 : ℝ) ≤ (k : ℝ) := by exact_mod_cast le_trans (le_max_right K 1) hk
+    have hlog_ge : Real.log 2 ≤ Real.log ((k : ℝ) + 1) :=
+      Real.log_le_log (by norm_num) (by linarith)
+    have hlog2_pos : 0 < Real.log 2 := Real.log_pos (by norm_num)
+    have h9k := (le_max_left _ _).trans (hK k (le_trans (le_max_left K 1) hk))
+    refine Nat.le_floor ?_
+    rw [hm_expr]
+    calc (B : ℝ) = ((B : ℝ) / (C * Real.log 2)) * (C * Real.log 2) := by
+          field_simp [hC.ne', hlog2_pos.ne']
+      _ ≤ (9 : ℝ) ^ k * (C * Real.log 2) := mul_le_mul_of_nonneg_right h9k (by positivity)
+      _ = C * (9 : ℝ) ^ k * Real.log 2 := by ring
+      _ ≤ C * (9 : ℝ) ^ k * Real.log ((k : ℝ) + 1) :=
+          mul_le_mul_of_nonneg_left hlog_ge (by positivity)
+  have hev_k : ∀ᶠ k : ℕ in atTop,
+      Real.sqrt ((1 - α) / (72 * M)) *
+          Real.sqrt (Real.log (Real.log ((m k : ℝ))) / (m k : ℝ)) ≤
+        δ k / 2 := by
+    filter_upwards [eventually_nine_pow_mul_le_ten_pow C,
+      hm_tendsto.eventually (eventually_ge_atTop 4),
+      eventually_ge_atTop 100] with k hk_pow hm4 hk100
+    have hk_ge : (100 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk100
+    have hlogk1_nn : 0 ≤ Real.log ((k : ℝ) + 1) := Real.log_nonneg (by linarith)
+    have hlog_k1_le : Real.log ((k : ℝ) + 1) ≤ (k : ℝ) + 1 :=
+      (Real.log_le_sub_one_of_pos (by linarith)).trans (by linarith)
+    have hmk_le_real : (m k : ℝ) ≤ (10 : ℝ) ^ k := by
+      have hfl : (m k : ℝ) ≤ (1 - α) * (Δ k)⁻¹ * Real.log ((k : ℝ) + 1) :=
+        Nat.floor_le (by positivity)
+      rw [hm_expr] at hfl
+      calc (m k : ℝ) ≤ C * (9 : ℝ) ^ k * Real.log ((k : ℝ) + 1) := hfl
+        _ ≤ C * (9 : ℝ) ^ k * ((k : ℝ) + 1) :=
+            mul_le_mul_of_nonneg_left hlog_k1_le (by positivity)
+        _ = (9 : ℝ) ^ k * (C * ((k : ℝ) + 1)) := by ring
+        _ ≤ (9 : ℝ) ^ k * (10 / 9 : ℝ) ^ k :=
+            mul_le_mul_of_nonneg_left hk_pow (by positivity)
+        _ = (10 : ℝ) ^ k := by rw [← mul_pow]; norm_num
+    have hmk_ge4 : (4 : ℝ) ≤ (m k : ℝ) := by exact_mod_cast hm4
+    have hlog_mk_pos : 0 < Real.log (m k : ℝ) :=
+      lt_of_lt_of_le (Real.log_pos (by norm_num)) (Real.log_le_log (by norm_num) hmk_ge4)
+    have hlog_mk_le : Real.log (m k : ℝ) ≤ (k : ℝ) * 9 := by
+      have hlog10 : Real.log 10 ≤ 9 :=
+        (Real.log_le_sub_one_of_pos (by norm_num)).trans (by norm_num)
+      calc Real.log (m k : ℝ) ≤ Real.log ((10 : ℝ) ^ k) :=
+            Real.log_le_log (by positivity) hmk_le_real
+        _ = (k : ℝ) * Real.log 10 := Real.log_pow 10 k
+        _ ≤ (k : ℝ) * 9 := mul_le_mul_of_nonneg_left hlog10 (by linarith)
+    have hloglog_le : Real.log (Real.log (m k : ℝ)) ≤ (3 / 2 : ℝ) * Real.log ((k : ℝ) + 1) := by
+      have hsq_le : (Real.log (m k : ℝ)) ^ 2 ≤ ((k : ℝ) + 1) ^ 3 := by
+        nlinarith [pow_le_pow_left₀ hlog_mk_pos.le hlog_mk_le 2]
+      have h2log : 2 * Real.log (Real.log (m k : ℝ)) ≤ 3 * Real.log ((k : ℝ) + 1) := by
+        calc 2 * Real.log (Real.log (m k : ℝ))
+            = Real.log ((Real.log (m k : ℝ)) ^ 2) := by rw [Real.log_pow]; norm_num
+          _ ≤ Real.log (((k : ℝ) + 1) ^ 3) :=
+              Real.log_le_log (sq_pos_of_pos hlog_mk_pos) hsq_le
+          _ = 3 * Real.log ((k : ℝ) + 1) := by rw [Real.log_pow]; norm_num
+      linarith
+    set X : ℝ := (1 - α) * (Δ k)⁻¹ * Real.log ((k : ℝ) + 1)
+    have hmk_ge_X : (3 / 4 : ℝ) * X ≤ (m k : ℝ) := by linarith [Nat.lt_floor_add_one X]
+    have hX_pos : 0 < X := by
+      have : 0 < Real.log ((k : ℝ) + 1) := Real.log_pos (by linarith)
+      dsimp [X]; positivity
+    have hquot_le : Real.log (Real.log (m k : ℝ)) / (m k : ℝ) ≤ 2 * Δ k / (1 - α) := by
+      calc Real.log (Real.log (m k : ℝ)) / (m k : ℝ)
+          ≤ ((3 / 2 : ℝ) * Real.log ((k : ℝ) + 1)) / ((3 / 4 : ℝ) * X) :=
+            div_le_div₀ (by positivity) hloglog_le (by positivity) hmk_ge_X
+        _ = 2 * Δ k / (1 - α) := by
+            dsimp [X]
+            have hlogk : Real.log ((k : ℝ) + 1) ≠ 0 := (Real.log_pos (by linarith)).ne'
+            field_simp [h1α.ne', (hΔ_pos k).ne', hlogk]; ring
+    have hΔ_eq : Δ k = 9 * M * (δ k) ^ 2 := by
+      dsimp [Δ, δ]
+      have h9 : (1 / 9 : ℝ) ^ k = ((1 / 3 : ℝ) ^ k) ^ 2 := by
+        rw [← pow_mul, mul_comm k 2, pow_mul]; norm_num
+      rw [h9, pow_succ]; ring
+    have hnonneg_quot : 0 ≤ Real.log (Real.log (m k : ℝ)) / (m k : ℝ) :=
+      div_nonneg (Real.log_nonneg (le_trans
+        ((Real.le_log_iff_exp_le (by norm_num)).mpr (by linarith [Real.exp_one_lt_d9]))
+        (Real.log_le_log (by norm_num) hmk_ge4))) (by positivity)
+    have hsq_bound :
+        (Real.sqrt ((1 - α) / (72 * M)) *
+            Real.sqrt (Real.log (Real.log (m k : ℝ)) / (m k : ℝ))) ^ 2 ≤
+          (δ k / 2) ^ 2 := by
+      rw [mul_pow, Real.sq_sqrt (by positivity), Real.sq_sqrt hnonneg_quot]
+      calc ((1 - α) / (72 * M)) * (Real.log (Real.log (m k : ℝ)) / (m k : ℝ))
+          ≤ ((1 - α) / (72 * M)) * (2 * Δ k / (1 - α)) :=
+            mul_le_mul_of_nonneg_left hquot_le (by positivity)
+        _ = (δ k / 2) ^ 2 := by rw [hΔ_eq]; field_simp [h1α.ne', hM.ne']; ring
+    exact le_of_sq_le_sq hsq_bound (by dsimp [δ]; positivity)
+  exact hm_tendsto.frequently
+    ((hfloor.and_eventually hev_k).mono fun k ⟨hk1, hk2⟩ ↦ hk2.trans hk1)
 
 /-- Equivalent algebraic form of Proposition 2 (`(1 / 6) √((1 - α) log log n / (2 M n))`). -/
 theorem cantor_recipe_lower_bound_sharp {𝒳 : Type*} [MeasurableSpace 𝒳] {model : Set (Measure 𝒳)}
@@ -596,7 +549,7 @@ private lemma iidLaw_map_prefixSample_loc {𝒳 : Type*} [MeasurableSpace 𝒳] 
           exact Finset.prod_congr rfl fun i _ ↦ by simp [i.2]
   · intro i _; by_cases hi : i < m <;> simp [t, hi, hs]
 
-/-- **Proposition 3 (`\label{proposition:log-alpha-dependence}`, `sections/proof-log-alpha.tex`)**:
+/-- **Proposition 3 (`sections/examples.tex`, `sections/proof-log-alpha.tex`)**:
 for `0 < α < 1 / 4` and any sample size `n ≥ 1` with `log(1 / (4 α)) / (M n) ≤ r^2`, every `(α, t)`
 time-uniform estimator satisfies `(1 / 2) √(log(1 / (4 α)) / (M n)) ≤ t n`. -/
 theorem log_alpha_lower_bound {𝒳 : Type*} [MeasurableSpace 𝒳] {model : Set (Measure 𝒳)}
@@ -1008,9 +961,9 @@ private lemma klDiv_locationMeasure_zero_ne_top {f : ℝ → ℝ}
     dsimp only; rw [sub_zero, smul_eq_mul, ENNReal.toReal_ofReal (hf_pos y).le]
   exact klDiv_ne_top_iff.mpr ⟨hac, hint_llr⟩
 
-/-- **Lemma 5**: for a smooth positive probability density `f`
-on `ℝ` with integrable first and second derivatives, finite Fisher information, and locally
-uniformly integrable `(log f)''` under `f(y) dy`, the KL divergence of the location family
+/-- **Lemma 3.1** (`sections/location-models-example.tex:14-20`): for a smooth positive probability
+density `f` on `ℝ` with integrable first and second derivatives, finite Fisher information, and
+locally uniformly integrable `(log f)''` under `f(y) dy`, the KL divergence of the location family
 `locationMeasure f θ` satisfies `h⁻² klDiv (P_θ) (P_{θ + h}) → (1 / 2) J(P_θ)` as `h → 0`. -/
 theorem location_kl_quadratic_expansion {f : ℝ → ℝ}
     (hf_c2 : ContDiff ℝ 2 f)
@@ -1241,7 +1194,7 @@ theorem location_kl_quadratic_expansion {f : ℝ → ℝ}
     ring
   exact hlim_rem.congr' (hkl_eq.mono fun _ h ↦ h.symm)
 
-/-- **Section 4.1 Regular Location Example (`sections/location-models-example.tex:27-34`)**:
+/-- **Example 1 (Regular location families, `sections/location-models-example.tex:27-34`)**:
 for a location family `{P_ϑ}` with local quadratic KL bound `(1 / 2) I_f (θ₁ - θ₂)^2` on
 `[θ₀, θ₀ + r]`, every `(α, t)` time-uniform estimator satisfies
 `t n ≥ (1 / 6) √((1 - α) log log n / (I_f * n))` infinitely often. -/
@@ -1274,7 +1227,7 @@ theorem regular_location_lower_bound {P : ℝ → Measure ℝ} {θ_fn : Measure 
   exact mul_sqrt_log_log_le_of_sq_le hM hα1 (by
     rw [mul_pow, hsq1]; field_simp [hI.ne']; norm_num)
 
-/-- **Section 4.1 Smooth Location Density Lower Bound**: combining Lemma 5 with Proposition 2,
+/-- **Section 3.1 Smooth Location Density Lower Bound**: combining Lemma 3.1 with Proposition 2,
 any smooth positive probability density `f` satisfying the regularity hypotheses of
 `location_kl_quadratic_expansion` with positive Fisher information
 `I_f = (locationFisherInfo (locationMeasure f θ₀)).toReal > 0` yields a local quadratic KL bound
@@ -1379,7 +1332,7 @@ private lemma measurable_gaussianReal_loc {v : ℝ≥0} (hv : v ≠ 0) :
     unfold gaussianPDFReal; fun_prop
   exact hcont.measurable.ennreal_ofReal
 
-/-- **Example 1 (`\label{ex:normal-loc}`, `sections/location-models-example.tex:98-107`)**:
+/-- **Example 2 (Gaussian location model, `sections/location-models-example.tex:98-107`)**:
 for the Gaussian location family `P ϑ = gaussianReal ϑ v` (`v ≠ 0`, `σ = √v`), every `(α, t)`
 time-uniform estimator satisfies `t n ≥ (√v / 6) √((1 - α) log log n / n)` infinitely often. -/
 theorem gaussian_location_lower_bound {v : ℝ≥0} (hv : v ≠ 0)
@@ -1427,7 +1380,7 @@ private lemma measurable_cauchyMeasure_loc {γ : ℝ≥0} (hγ : γ ≠ 0) :
     exact Continuous.mul continuous_const (Continuous.inv₀ (by fun_prop) fun _ ↦ by positivity)
   exact hcont.measurable.ennreal_ofReal
 
-/-- **Example 2 (`\label{ex:cauchy-loc}`, `sections/location-models-example.tex:109-124`)**:
+/-- **Example 3 (Cauchy location model, `sections/location-models-example.tex:109-124`)**:
 for the Cauchy location family `P ϑ = cauchyMeasure ϑ γ` (`γ ≠ 0`), every `(α, t)` time-uniform
 estimator satisfies `t n ≥ (γ / 3) √((1 - α) log log n / (2 n))` infinitely often. -/
 theorem cauchy_location_lower_bound {γ : ℝ≥0} (hγ : γ ≠ 0)

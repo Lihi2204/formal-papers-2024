@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniele Lotito, Miriam Aquaro, Chiara
    Marullo, "Learning in Associative Networks through Pavlovian Dynamics", arXiv:2405.03823
-   (v1), https://arxiv.org/abs/2405.03823. Original paper copyright (c) 2024 the author(s),
+   (v3), https://arxiv.org/abs/2405.03823. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -22,7 +22,7 @@ import TauCeti.Analysis.SpecialFunctions.Hyperbolic
 Equilibrium statistical mechanics, exact Rademacher coupling summation, quenched and annealed
 cumulant identities, mean-field linearization, and synchronous master-equation kernel for
 Lotito–Aquaro–Marullo, *Learning in Associative Networks through Pavlovian Dynamics*
-(`arXiv:2405.03823v1`).
+(`arXiv:2405.03823v3`).
 
 ## Main declarations
 - `pavlovHamiltonian_eq_offDiagSum`, `pavlovHamiltonian_eq_upperSum`,
@@ -43,7 +43,7 @@ Lotito–Aquaro–Marullo, *Learning in Associative Networks through Pavlovian D
   `allPairsTransitionKernel_sum_ne_one_of_pos`, `exists_nondegenerate_statMech_model`
 
 ## Source correspondence
-In `Arxiv-NEURCOMP-D-24-00105-Source.tex` (`arXiv:2405.03823v1`):
+In `Arxiv-NEURCOMP-D-24-00105-Source.tex` (`arXiv:2405.03823v3`):
 - Sec. `\ref{sec:SM}` (`eq:H`, `PNB`, `PartitionFunction`, `starting`, `eq:inducingZ`, `eq:a`,
   `eq:b`, lines 115–200).
 - App. `\ref{sec:appA}` (`master`, `eq:process1`, `exps`, `preMFT`, lines 661–719).

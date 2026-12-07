@@ -1,5 +1,7 @@
 # Weyl-Heisenberg Covariant Quantization for the Discrete Torus (`arXiv:2412.18521v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record statement discrepancies identified while formalizing Romain Murenzi, Aidan Zlotak, and Jean Pierre Gazeau, *Weyl-Heisenberg covariant quantization for the discrete torus* (`arXiv:2412.18521v1`, source file `Discrete_Torus_Sub_ijgmmp-2e_JPG_29_10_24.tex`). Every item below refers strictly to compiled LaTeX in `arXiv:2412.18521v1`, includes a compiling Lean 4 counterexample on canonical carriers in `Papers/arxiv_2412_18521/Errata.lean` satisfying all standing assumptions of the cited section, and points to the amended statement formalized in the main modules.

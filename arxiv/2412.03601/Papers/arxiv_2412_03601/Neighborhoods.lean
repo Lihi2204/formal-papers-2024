@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mikhail Tuzhilin, "Relations between
-   average shortest path length and another centralities in graphs", arXiv:2412.03601 (v1),
+   average shortest path length and another centralities in graphs", arXiv:2412.03601 (v3),
    https://arxiv.org/abs/2412.03601, DOI: https://doi.org/10.31857/S0005231025050072. Public
    domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
@@ -20,11 +20,11 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Neighborhood Mean Distances, Clustering, and Induced Subgraph Bounds (`arXiv:2412.03601v1`)
+# Neighborhood Mean Distances, Clustering, and Induced Subgraph Bounds (`arXiv:2412.03601v3`)
 
 This module formalizes the neighborhood mean-distance identities and induced-subgraph
 monotonicity theorems from Section 3 (lines `112–190`) of Mikhail Tuzhilin, *"Relations between
-average shortest path length and another centralities in graphs"* (`arXiv:2412.03601v1`):
+average shortest path length and another centralities in graphs"* (`arXiv:2412.03601v3`):
 
 * **Lemma 1** (`\label{lm1}`, lines `112–126`): `L(N(i)) = 2 - c_i` whenever `2 ≤ G.degree i`
   (`openNeighborhoodMeanDist_eq_two_sub_vertexClusteringCoeff`).
@@ -52,7 +52,7 @@ average shortest path length and another centralities in graphs"* (`arXiv:2412.0
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2412.03601v1`), lines `112–190`. See
+Corresponds to `main.tex` (`arXiv:2412.03601v3`), lines `112–190`. See
 `README.md#formalization-notes` for discussion of the ambient-distance convention, isolated-vertex
 equality conditions, and Theorem 2 inclusion/proof adjustments.
 -/

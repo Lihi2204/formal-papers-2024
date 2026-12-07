@@ -50,30 +50,30 @@ standard Lean axioms.
 ## Source correspondence
 
 - `main.tex` (Section 2, lines 276--458):
-  - Lemma 2.1 (`\label{bin.lem}`, lines 278--291):
+  - Lemma 2.1 (lines 278--291):
     `Papers.arxiv_2401_07351.lemma_bin_of_two_digits_le`,
     `Papers.arxiv_2401_07351.lemma_bin_counterexample`.
-  - Lemma 2.2 (`\label{Marco}`, lines 293--308): `Papers.arxiv_2401_07351.lemma_marco`.
-  - Corollary 2.3 (`\label{Leonard-2}`, lines 310--318):
+  - Lemma 2.2 (lines 293--308): `Papers.arxiv_2401_07351.lemma_marco`.
+  - Corollary 2.3 (lines 310--318):
     `Papers.arxiv_2401_07351.corollary_leonard_two`.
-  - Theorem 2.4 (`\label{k=2}`, lines 327--360, equations `(2)`--`(3)`):
+  - Theorem 2.4 (lines 327--360, equations `(2)`--`(3)`):
     `Papers.arxiv_2401_07351.theorem_three_digit_palindrome`,
     `Papers.arxiv_2401_07351.theorem_three_digit_palindrome_real`.
-  - Theorem 2.5 (`\label{k=2 BNF}`, lines 362--384):
+  - Theorem 2.5 (lines 362--384):
     `Papers.arxiv_2401_07351.theorem_three_digit_binomial_form`.
-  - Theorem 2.6 (`\label{c=1.thm}`, lines 393--415):
+  - Theorem 2.6 (lines 393--415):
     `Papers.arxiv_2401_07351.theorem_one_c_one_non_binomial`.
   - Example 2.7 (lines 417--420): `Papers.arxiv_2401_07351.example_fifteen_base_151`,
     `Papers.arxiv_2401_07351.example_fifteen_erratum_witness`.
-  - Table 2 (`\label{k=2tab}`, lines 426--457):
+  - Table 2 (lines 426--457):
     `Papers.arxiv_2401_07351.tableK2Entries`, `Papers.arxiv_2401_07351.tableK2Entries_def`,
     `Papers.arxiv_2401_07351.tableK2_entries_valid`, `Papers.arxiv_2401_07351.tableK2_exhaustive`.
 
 ## Formalization notes
 
-- In `main.tex`, Section 2, Lemma 2.1 (`\label{bin.lem}`,
-  lines 278--291) omits the hypothesis that the binomial-form representation has at least two
-  digits ($k \ge 1$). In the one-digit case $k = 0$, $2^n = \alpha (b + 1)^0 = (\alpha)_b$ holds
+- In `main.tex`, Section 2, Lemma 2.1 (lines 278--291) omits the hypothesis that the binomial-form
+  representation has at least two digits ($k \ge 1$). In the one-digit case $k = 0$,
+  $2^n = \alpha (b + 1)^0 = (\alpha)_b$ holds
   for every base $b > 2^n$, such as $b = 4, n = 1$ where $2^1 = (2)_4 = 2 \cdot \binom{0}{0}_4$
   and $b \ne 2^x - 1$ (`Papers.arxiv_2401_07351.lemma_bin_counterexample`). Adding
   `2 ≤ (Nat.digits b (2 ^ n)).length` repairs the conclusion (`2 ≤ x ≤ n` and `b = 2 ^ x - 1`)
@@ -84,7 +84,7 @@ standard Lean axioms.
   `$2^{15} - 1 = 7 \times 31 \times 151$` (`Papers.arxiv_2401_07351.example_fifteen_base_151`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2401_07351
 
@@ -362,6 +362,7 @@ theorem example_fifteen_erratum_witness : 2 ^ (15 - 1) ≠ 7 * 31 * 151 := by de
 
 /-- All 14 quadruples `(n, b, c, d)` with `n ≤ 20` for which `2 ^ n = (c, d, c)_b` is a
 non-binomial 3-digit palindrome. -/
+@[expose]
 def tableK2Entries : List (ℕ × ℕ × ℕ × ℕ) :=
   [ (12, 19, 11, 6), (13, 27, 11, 6), (14, 27, 22, 12), (14, 60, 4, 33),
     (15, 37, 23, 34), (15, 151, 1, 66), (16, 151, 2, 132), (17, 142, 6, 71),

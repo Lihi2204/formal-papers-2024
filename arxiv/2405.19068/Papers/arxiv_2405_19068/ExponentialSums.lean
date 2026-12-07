@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shikhamoni Nath, Arpan Chandra Mazumder,
    Dhiren Kumar Basnet, "Primitive normal pairs with prescribed traces over finite fields",
-   arXiv:2405.19068 (v1), https://arxiv.org/abs/2405.19068. Original paper copyright (c) 2024 the
+   arXiv:2405.19068 (v4), https://arxiv.org/abs/2405.19068. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,7 +26,7 @@ import TauCeti.FieldTheory.FunctionField.Place.RatFunc.Basic
 # Multiplicative and Mixed Rational Character Sums over Finite Fields
 
 This module formalizes the Section 2 rational-function character-sum lemmas of *Primitive normal
-pairs with prescribed traces over finite fields* (`arXiv:2405.19068v1`), under standard Lean axioms:
+pairs with prescribed traces over finite fields* (`arXiv:2405.19068v4`), under standard Lean axioms:
 
 1. **Cochrane–Pinner rational multiplicative character sum bound**:
    `cochranePinner_ratFunc_bound` proves that for a rational function
@@ -54,7 +54,7 @@ pairs with prescribed traces over finite fields* (`arXiv:2405.19068v1`), under s
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2405.19068v1`):
+* `main.tex` (`arXiv:2405.19068v4`):
   * Lemma `\label{lemma1}` (`main.tex:177-181`): `cochranePinner_ratFunc_bound`.
   * Lemma `\label{lemma2}` (`main.tex:183-188`): `not_lemma2_castroMoreno`,
     `not_lemma2_castroMoreno_projective`, `lemma2_hypotheses_nonvacuous`.

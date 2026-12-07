@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gang Li, Wendi Yu, Yao Yao, Wei Tong,
    Yingbin Liang, Qihang Lin, Tianbao Yang, "A Retention-Centric Framework for Continual
-   Learning with Guaranteed Model Developmental Safety", arXiv:2410.03955 (v1),
+   Learning with Guaranteed Model Developmental Safety", arXiv:2410.03955 (v4),
    https://arxiv.org/abs/2410.03955. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2410_03955.Algorithm
 This module establishes continuity and uniform bounds of the compositional objective gradients,
 quadratic penalty gradients, and penalty values under `ScoreSmoothBounded` and
 `ConstraintSmoothBounded`, together with fieldwise measurability of `penaltyRun` on
-`Hist Ω₀ (StepDraw n₀ b₀ m bc Ξ) t` from `arXiv:2410.03955v1` under standard Lean axioms.
+`Hist Ω₀ (StepDraw n₀ b₀ m bc Ξ) t` from `arXiv:2410.03955v4` under standard Lean axioms.
 
 ## Main declarations
 
@@ -38,7 +38,7 @@ quadratic penalty gradients, and penalty values under `ScoreSmoothBounded` and
 
 ## Source correspondence
 
-* `arxiv_version.tex` (`arXiv:2410.03955v1`):
+* `arxiv_version.tex` (`arXiv:2410.03955v4`):
   * Regularity bounds and measurability prerequisites for `\label{assumption1}`, and Appendix
     B.3 (`\label{proof_thm}`, lines 801--810,
     1648--2081): `norm_quadPenaltyGrad_le`, `quadPenaltyTerm_le`,

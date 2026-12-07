@@ -48,6 +48,9 @@ witnesses, and `apJ`.
 - `paper_inR_exi_counterexample`, `paper_inR_imp_irr_counterexample`,
   `closed_irr_neutral_normalForm`: closed counterexamples documenting the prose `InR` clauses and
   neutral closed proof-irrelevant normal forms.
+- `lemma9_fails_without_hasType_rel`, `lemma9_fails_without_hasType_irr`: counterexamples showing
+  that Lemma 9 (`inR_backward_preservation`) requires the `HasType Γ e m φ` premise in both
+  `.rel` and `.irr` typing modes.
 
 ## Source correspondence
 
@@ -85,6 +88,21 @@ reduction to canonical introduction values holds generally for closed proof-rele
 (`closed_rel_imp_canonical`, `closed_rel_exi_canonical`, `strong_normalization_closed`) while
 arbitrary well-typed expressions normalize to typed normal forms (`existence_of_value`,
 `strong_normalization`).
+
+Additionally, Lemma 9 (`main.tex`, lines 1385–1387) states backward preservation
+($\Gamma \vdash e' \star \varphi \in \mathbf{R}$ and $\Gamma \vdash e \Longrightarrow e'$ imply
+$\Gamma \vdash e \star \varphi \in \mathbf{R}$) without an explicit well-typedness assumption on
+$e$. Because $\Gamma \vdash e \Longrightarrow e'$ (`CtxRedStep`) carries neither a typing mode nor
+a type and the congruence rule $\mathsf{apC}$ (`main.tex`, lines 998–1000) is untyped on the
+function position, subject expansion fails in both modes:
+- in `.rel` mode, `lemma9_fails_without_hasType_rel` reduces
+  $\mathsf{ap}_{\mathrm{j}}(\lambda_{\mathrm{j}} 1.\, 0, 0) \Longrightarrow 0$ in
+  $\Gamma = [(0, p)]$, where $0$ is reducible at mode `.rel` while the redex is not a proof term;
+- in `.irr` mode, `lemma9_fails_without_hasType_irr` reduces
+  $\mathsf{ap}(\mathsf{ap}_{\mathrm{j}}(\lambda_{\mathrm{j}} 1.\, 0, 2), 2) \Longrightarrow
+  \mathsf{ap}(0, 2)$ in $\Gamma = [(0, p \to p), (2, p)]$, where $\mathsf{ap}(0, 2)$ is reducible
+  at mode `.irr` while the redex places a non-term in the function position of `.ap`.
+Hence `inR_backward_preservation` explicitly requires `(ht : HasType Γ e m φ)`.
 -/
 
 public section
@@ -1015,5 +1033,54 @@ theorem closed_irr_neutral_normalForm {P : Type u} (p : P) :
   refine ⟨ht, fun d hr ↦ ?_, by simp⟩
   cases hr with
   | apCJ _ hr₁ => exact (Expr.not_isNeutral_lam _ _ hr₁.isNeutral_left)
+
+/-- Counterexample showing that Lemma 9 (`inR_backward_preservation`) fails in `.rel` mode
+without the explicit `HasType Γ e .rel φ` premise: `ap_j(λ_j 1. 0, 0) ⟹ 0` in `Γ = [(0, p)]`,
+where `0` satisfies `InR Γ (.var 0) .rel (.atom p)` yet the redex is not a proof term. -/
+theorem lemma9_fails_without_hasType_rel {P : Type u} (p : P) :
+    let Γ : CompCtx P := [(0, .atom p)]
+    let e : Expr := .apJ (.lamJ 1 (.var 0)) (.var 0)
+    let e' : Expr := .var 0
+    InR Γ e' .rel (.atom p) ∧ CtxRedStep Γ e e' ∧ ¬ InR Γ e .rel (.atom p) := by
+  dsimp only
+  let Γ : CompCtx P := [(0, .atom p)]
+  have hvar : HasType Γ (.var 0) .rel (.atom p) := .hyp (CompCtx.lookup_cons_self [] 0 _)
+  have hred_var : InR Γ (.var 0) .rel (.atom p) :=
+    ⟨hvar, SN.of_isNormalForm fun _ hr ↦ by cases hr⟩
+  have hstep : CtxRedStep Γ (.apJ (.lamJ 1 (.var 0)) (.var 0)) (.var 0) := by
+    have hbody : HasType ((1, .atom p) :: Γ) (.var 0) .irr (.atom p) :=
+      .just (.hyp (by simp [Γ]))
+    simpa using CtxRedStep.impCJ hbody hvar
+  refine ⟨hred_var, hstep, fun h ↦ ?_⟩
+  exact Expr.not_isTerm_apJ _ _ h.hasType.isTerm_of_rel
+
+/-- Counterexample showing that Lemma 9 (`inR_backward_preservation`) fails in `.irr` mode
+without the explicit `HasType Γ e .irr φ` premise: `ap(ap_j(λ_j 1. 0, 2), 2) ⟹ ap(0, 2)` in
+`Γ = [(0, p → p), (2, p)]`, where `ap(0, 2)` satisfies `InR Γ (.ap (.var 0) (.var 2)) .irr
+(.atom p)` yet the redex places a non-term in the function position of `ap`. -/
+theorem lemma9_fails_without_hasType_irr {P : Type u} (p : P) :
+    let Γ : CompCtx P := [(0, .imp (.atom p) (.atom p)), (2, .atom p)]
+    let e : Expr := .ap (.apJ (.lamJ 1 (.var 0)) (.var 2)) (.var 2)
+    let e' : Expr := .ap (.var 0) (.var 2)
+    InR Γ e' .irr (.atom p) ∧ CtxRedStep Γ e e' ∧ ¬ InR Γ e .irr (.atom p) := by
+  dsimp only
+  let Γ : CompCtx P := [(0, .imp (.atom p) (.atom p)), (2, .atom p)]
+  have h0 : HasType Γ (.var 0) .rel (.imp (.atom p) (.atom p)) :=
+    .hyp (CompCtx.lookup_cons_self _ 0 _)
+  have h2 : HasType Γ (.var 2) .rel (.atom p) := .hyp (by simp [Γ])
+  have hred_e' : InR Γ (.ap (.var 0) (.var 2)) .irr (.atom p) := by
+    refine ⟨.just (.impElim h0 h2), SN.of_isNormalForm fun _ hr ↦ ?_⟩
+    cases hr with
+    | apCongr _ hr₁ => cases hr₁
+  have hstep : CtxRedStep Γ (.ap (.apJ (.lamJ 1 (.var 0)) (.var 2)) (.var 2))
+      (.ap (.var 0) (.var 2)) := by
+    have hbody : HasType ((1, .atom p) :: Γ) (.var 0) .irr (.imp (.atom p) (.atom p)) :=
+      .just (.hyp (by simp [Γ]))
+    simpa using CtxRedStep.apC (.var 2) (CtxRedStep.impCJ hbody h2)
+  refine ⟨hred_e', hstep, fun h ↦ ?_⟩
+  cases h.hasType with
+  | just hrel =>
+      cases hrel with
+      | impElim hf _ => exact Expr.not_isTerm_apJ _ _ hf.isTerm_of_rel
 
 end Papers.arxiv_2405_14481

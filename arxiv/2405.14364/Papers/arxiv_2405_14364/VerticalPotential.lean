@@ -15,28 +15,25 @@ public import Papers.arxiv_2405_14364.Defs
 /-!
 # $\beta$-RB Almost Solitons with Vertical Potential on Sasaki-Like Manifolds
 
-Formalization of Section 3.2 (Theorem 3.3, `\label{thm:vert}`) of Mancho Manev,
-*"Ricci--Bourguignon Almost Solitons with Special Potential on Sasaki-like Almost Contact Complex
-Riemannian Manifolds"* (`arXiv:2405.14364v1`).
+Formalization of Section 3.2 (Theorem 3.3) of Mancho Manev, *"Ricci--Bourguignon Almost Solitons
+with Special Potential on Sasaki-like Almost Contact Complex Riemannian Manifolds"*
+(`arXiv:2405.14364v1`).
 
 ## Main declarations
 
-- `vertical_ricci_raw_form` (`\eqref{rho-vert-Sl}`)
-- `deriv_potential_xi_raw` (`\eqref{rho-vert-Sl-2}`) and `deriv_potential_eq_eta_smul`
-  (`\eqref{func-vert-Sl}`, `dk = dk(ξ) η`)
-- `ricciTensor_eq_of_verticalPotential` (`\eqref{rho-tttt-vert-Sl}`) and
-  `isAlmostEinsteinLike_of_verticalPotential`
-- `scalarCurvature_eq_of_verticalPotential` (`\eqref{concl-vert-tau-Sl}`)
-- `deriv_potential_xi_eq_of_verticalPotential` (`\eqref{func-vert-Sl}`)
-- `critical_relations_of_verticalPotential` (`\eqref{tttt2-vert-Sl}` and `\eqref{lmtlmk-vert-Sl}`).
+- `vertical_ricci_raw_form`, `deriv_potential_xi_raw`, `deriv_potential_eq_eta_smul`
+- `ricciTensor_eq_of_verticalPotential`, `isAlmostEinsteinLike_of_verticalPotential`
+- `scalarCurvature_eq_of_verticalPotential`, `deriv_potential_xi_eq_of_verticalPotential`
+- `critical_relations_of_verticalPotential`,
+  `isEinsteinLike_iff_const_scalarCurvatures_of_verticalPotential`.
 
 ## Source correspondence
 
 - `main.tex`:
-  Section 3.2 (`\eqref{LLg}`–`\eqref{LLg2}`) and Theorem 3.3 (`\label{thm:vert}`,
-  `\eqref{rho-tttt-vert-Sl}`–`\eqref{lmtlmk-vert-Sl}`).
-- See `Papers/arxiv_2405_14364/README.md` (`Formalization Notes`) for the note on the
-  `IsAlmostEinsteinLike` vs. `IsEinsteinLike` formulation (`a, b, c` depend on `τ, τ̃`).
+  Section 3.2 (Eqs. (30)–(31), `main.tex:555-565`) and Theorem 3.3 (Eqs. (32)–(36),
+  `main.tex:569-599`).
+- See `README.md` (`Formalization Notes`) for the note on the `IsAlmostEinsteinLike` vs.
+  `IsEinsteinLike` formulation (`a, b, c` depend on `τ, τ̃`).
 -/
 
 public section
@@ -55,7 +52,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M] [T2Space M]
   {S : AlmostContactBMetricStructure I M}
 
-/-- Intermediate Ricci decomposition `\eqref{rho-vert-Sl}` for a vertical potential `ϑ = k • ξ`. -/
+/-- Intermediate Ricci decomposition for a vertical potential `ϑ = k • ξ`. -/
 theorem vertical_ricci_raw_form (hs : S.IsSasakiLike) {β : ℝ}
     {ϑ : Π x : M, TangentSpace I x} {lm tlm k : M → ℝ}
     (hk : ∀ x : M, MDiffAt k x) (hvert : IsVerticalField S ϑ k)
@@ -65,13 +62,12 @@ theorem vertical_ricci_raw_form (hs : S.IsSasakiLike) {β : ℝ}
         (tlm x + β * S.associatedScalarCurvature x - k x) * S.associatedMetric x u v -
         (mvfderiv I k x u * S.η x v + mvfderiv I k x v * S.η x u) := by
   have hϑ : ϑ = fun y ↦ k y • S.ξ y := funext ((isVerticalField_iff S ϑ k).1 hvert)
-  have h1 := (isRBLikeAlmostSoliton_iff S β ϑ lm tlm).1 hsol x u v
+  have h1 := ((isRBLikeAlmostSoliton_iff S β ϑ lm tlm).1 hsol).2 x u v
   rw [hϑ, hs.lieDerivMetric_smul_ξ (hk x) u v,
     hs.lieDerivAssociatedMetric_smul_ξ (hk x) u v] at h1
   linarith
 
-/-- Reeb derivative `\eqref{rho-vert-Sl-2}` and horizontal constancy `dk = dk(ξ) η` of the
-vertical potential function `k`. -/
+/-- Reeb derivative `dk(ξ)` for a vertical potential function `k`. -/
 theorem deriv_potential_xi_raw (hs : S.IsSasakiLike) {β : ℝ}
     {ϑ : Π x : M, TangentSpace I x} {lm tlm k : M → ℝ}
     (hk : ∀ x : M, MDiffAt k x) (hvert : IsVerticalField S ϑ k)
@@ -84,8 +80,7 @@ theorem deriv_potential_xi_raw (hs : S.IsSasakiLike) {β : ℝ}
   rw [hs.ricciTensor_ξ_ξ x, S.metric_ξ_ξ, S.associatedMetric_apply, S.φ_ξ, map_zero, S.η_ξ] at hξ
   linarith
 
-/-- Horizontal constancy `\eqref{func-vert-Sl}`: `dk(u) = dk(ξ) η(u)` for every tangent
-vector `u`. -/
+/-- Horizontal constancy `dk(u) = dk(ξ) η(u)` for every tangent vector `u`. -/
 theorem deriv_potential_eq_eta_smul (hs : S.IsSasakiLike) {β : ℝ}
     {ϑ : Π x : M, TangentSpace I x} {lm tlm k : M → ℝ}
     (hk : ∀ x : M, MDiffAt k x) (hvert : IsVerticalField S ϑ k)
@@ -133,9 +128,8 @@ private lemma vertical_scalar_linear_relations (hs : S.IsSasakiLike) {β : ℝ}
   have hτtilde := hs.associatedScalarCurvature_eq x
   constructor <;> linarith
 
-/-- **Theorem 3.3 (`\label{thm:vert}`, `\eqref{rho-tttt-vert-Sl}`)**: on a `(2n + 1)`-dimensional
-Sasaki-like accR manifold (`n ≥ 1`) admitting a `β`-RB-like almost soliton with vertical
-potential `ϑ = k ξ`, the Ricci tensor satisfies
+/-- On a `(2n + 1)`-dimensional Sasaki-like accR manifold (`n ≥ 1`) admitting a `β`-RB-like almost
+soliton with vertical potential `ϑ = k ξ`, the Ricci tensor satisfies
 `ρ = (τ / (2n) - 1) g + (τ̃ / (2n) - 1) g̃ - {(τ + τ̃) / (2n) - 2(n + 1)} η ⊗ η`
 for every `β ∈ ℝ`. -/
 theorem ricciTensor_eq_of_verticalPotential (hs : S.IsSasakiLike) (hn : 1 ≤ S.halfDim)
@@ -164,7 +158,8 @@ theorem ricciTensor_eq_of_verticalPotential (hs : S.IsSasakiLike) (hn : 1 ≤ S.
   linear_combination S.metric x u v * ha + S.associatedMetric x u v * hb +
     (S.η x u * S.η x v) * hc
 
-/-- Almost Einstein-like conclusion of Theorem 3.3 (`\label{thm:vert}`). -/
+/-- Almost Einstein-like conclusion for vertical-potential `β`-RB-like almost solitons on
+Sasaki-like manifolds (`n ≥ 1`). -/
 theorem isAlmostEinsteinLike_of_verticalPotential (hs : S.IsSasakiLike) (hn : 1 ≤ S.halfDim)
     {β : ℝ} {ϑ : Π x : M, TangentSpace I x} {lm tlm k : M → ℝ}
     (hk : ∀ x : M, MDiffAt k x) (hvert : IsVerticalField S ϑ k)
@@ -177,9 +172,9 @@ theorem isAlmostEinsteinLike_of_verticalPotential (hs : S.IsSasakiLike) (hn : 1 
   (isAlmostEinsteinLike_iff S _ _ _).2 fun x u v ↦ by
     rw [ricciTensor_eq_of_verticalPotential hs hn hk hvert hsol x u v]; ring
 
-/-- **Theorem 3.3 (`\eqref{concl-vert-tau-Sl}`)**: when `β ≠ -1 / (2n)`,
-`τ = -2n (λ + k - 1) / (1 + 2n β)` and `τ̃ = -2n (λ̃ - k - 1) / (1 + 2n β)`. -/
-theorem scalarCurvature_eq_of_verticalPotential (hs : S.IsSasakiLike)
+/-- When `n ≥ 1` and `β ≠ -1 / (2n)`, `τ = -2n (λ + k - 1) / (1 + 2n β)` and
+`τ̃ = -2n (λ̃ - k - 1) / (1 + 2n β)`. -/
+theorem scalarCurvature_eq_of_verticalPotential (hs : S.IsSasakiLike) (hn : 1 ≤ S.halfDim)
     {β : ℝ} (hβ : β ≠ -(1 / (2 * (S.halfDim : ℝ))))
     {ϑ : Π x : M, TangentSpace I x} {lm tlm k : M → ℝ}
     (hk : ∀ x : M, MDiffAt k x) (hvert : IsVerticalField S ϑ k)
@@ -188,16 +183,14 @@ theorem scalarCurvature_eq_of_verticalPotential (hs : S.IsSasakiLike)
         (lm x + k x - 1) ∧
       S.associatedScalarCurvature x =
         -(2 * (S.halfDim : ℝ) / (1 + 2 * (S.halfDim : ℝ) * β)) * (tlm x - k x - 1) := by
+  have hn0 : (S.halfDim : ℝ) ≠ 0 := by positivity
   have hdenom : 1 + 2 * (S.halfDim : ℝ) * β ≠ 0 := by
     intro h0; apply hβ
-    have hn0 : (S.halfDim : ℝ) ≠ 0 := by
-      intro hn'; rw [hn', mul_zero, zero_mul, add_zero] at h0; exact one_ne_zero h0
     field_simp [hn0]; linarith
   obtain ⟨h1, h2⟩ := vertical_scalar_linear_relations hs hk hvert hsol x
   refine ⟨?_, ?_⟩ <;> field_simp [hdenom] <;> linarith
 
-/-- **Theorem 3.3 (`\eqref{func-vert-Sl}`)**: when `β ≠ -1 / (2n)`,
-`dk(ξ) = -(λ + λ̃ - 2) / (2 (1 + 2n β)) - n - 1`. -/
+/-- When `n ≥ 1` and `β ≠ -1 / (2n)`, `dk(ξ) = -(λ + λ̃ - 2) / (2 (1 + 2n β)) - n - 1`. -/
 theorem deriv_potential_xi_eq_of_verticalPotential (hs : S.IsSasakiLike) (hn : 1 ≤ S.halfDim)
     {β : ℝ} (hβ : β ≠ -(1 / (2 * (S.halfDim : ℝ))))
     {ϑ : Π x : M, TangentSpace I x} {lm tlm k : M → ℝ}
@@ -208,7 +201,7 @@ theorem deriv_potential_xi_eq_of_verticalPotential (hs : S.IsSasakiLike) (hn : 1
   have hn0 : (S.halfDim : ℝ) ≠ 0 := by positivity
   have hdenom : 1 + 2 * (S.halfDim : ℝ) * β ≠ 0 := by
     intro h0; apply hβ; field_simp [hn0]; linarith
-  obtain ⟨hτ, hτtilde⟩ := scalarCurvature_eq_of_verticalPotential hs hβ hk hvert hsol x
+  obtain ⟨hτ, hτtilde⟩ := scalarCurvature_eq_of_verticalPotential hs hn hβ hk hvert hsol x
   have hsum : S.scalarCurvature x + S.associatedScalarCurvature x =
       -(2 * (S.halfDim : ℝ) * (lm x + tlm x - 2) / (1 + 2 * (S.halfDim : ℝ) * β)) := by
     rw [hτ, hτtilde]; ring
@@ -231,8 +224,8 @@ theorem deriv_potential_xi_eq_of_verticalPotential (hs : S.IsSasakiLike) (hn : 1
           div_mul_cancel₀ _ (mul_ne_zero two_ne_zero hdenom)
         linear_combination hcancel2
 
-/-- **Theorem 3.3 (`\eqref{tttt2-vert-Sl}` and `\eqref{lmtlmk-vert-Sl}`)**: in the critical case
-`β = -1 / (2n)`, `τ + τ̃ = 4 n {dk(ξ) + n + 1}`, `λ = 1 - k`, and `λ̃ = 1 + k`. -/
+/-- In the critical case `β = -1 / (2n)` (`n ≥ 1`), `τ + τ̃ = 4 n {dk(ξ) + n + 1}`,
+`λ = 1 - k`, and `λ̃ = 1 + k`. -/
 theorem critical_relations_of_verticalPotential (hs : S.IsSasakiLike) (hn : 1 ≤ S.halfDim)
     {β : ℝ} (hβ : β = -(1 / (2 * (S.halfDim : ℝ))))
     {ϑ : Π x : M, TangentSpace I x} {lm tlm k : M → ℝ}
@@ -263,6 +256,33 @@ theorem critical_relations_of_verticalPotential (hs : S.IsSasakiLike) (hn : 1 �
   refine ⟨?_, hlm, htlm⟩
   field_simp [h2n] at hdk ⊢
   linarith
+
+/-- On a nonempty manifold (`n ≥ 1`) satisfying the vertical-potential `β`-RB-like almost soliton
+hypotheses, the manifold is Einstein-like (with constant coefficients) if and only if `τ` and `τ̃`
+are constant. -/
+theorem isEinsteinLike_iff_const_scalarCurvatures_of_verticalPotential [Nonempty M]
+    (hs : S.IsSasakiLike) (hn : 1 ≤ S.halfDim)
+    {β : ℝ} {ϑ : Π x : M, TangentSpace I x} {lm tlm k : M → ℝ}
+    (hk : ∀ x : M, MDiffAt k x) (hvert : IsVerticalField S ϑ k)
+    (hsol : IsRBLikeAlmostSoliton S β ϑ lm tlm) :
+    (∃ a b c : ℝ, S.IsEinsteinLike a b c) ↔
+      (∀ x y : M, S.scalarCurvature x = S.scalarCurvature y) ∧
+        (∀ x y : M, S.associatedScalarCurvature x = S.associatedScalarCurvature y) := by
+  constructor
+  · rintro ⟨a, b, c, he⟩
+    exact ⟨fun x y ↦ by rw [hs.scalarCurvature_eq_of_isEinsteinLike he x,
+      hs.scalarCurvature_eq_of_isEinsteinLike he y],
+      fun x y ↦ by rw [hs.associatedScalarCurvature_eq_of_isEinsteinLike he x,
+        hs.associatedScalarCurvature_eq_of_isEinsteinLike he y]⟩
+  · rintro ⟨hτ, hτtilde⟩
+    obtain ⟨x₀⟩ := ‹Nonempty M›
+    refine ⟨S.scalarCurvature x₀ / (2 * (S.halfDim : ℝ)) - 1,
+      S.associatedScalarCurvature x₀ / (2 * (S.halfDim : ℝ)) - 1,
+      -((S.scalarCurvature x₀ + S.associatedScalarCurvature x₀) / (2 * (S.halfDim : ℝ)) -
+        2 * ((S.halfDim : ℝ) + 1)),
+      (S.isEinsteinLike_iff _ _ _).2 fun x u v ↦ ?_⟩
+    rw [ricciTensor_eq_of_verticalPotential hs hn hk hvert hsol x u v, hτ x x₀, hτtilde x x₀]
+    ring
 
 end Theorem33
 end Papers.arxiv_2405_14364

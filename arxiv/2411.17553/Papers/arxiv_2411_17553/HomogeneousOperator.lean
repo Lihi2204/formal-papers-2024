@@ -101,12 +101,11 @@ Dirichlet differential operator instantiation):
 
 ## Source correspondence
 
-Formalizes `arXiv:2411.17553` (version in `main.tex`), Sections
-3.1--3.2 (`\label{sec:general_framework}`, `\label{sec:homogeneous_pde}`):
-* `\label{eq:equiv_relation}`, `\label{eq:identifiable_set}`, `\label{fig2}` — `auxKernelSet`,
+Formalizes `arXiv:2411.17553` (version in `main.tex`), Sections 3.1--3.2:
+* Eqs. (3.2)--(3.3), Figure 2 — `auxKernelSet`,
   `identifiableAuxSet`, `AuxRelated`, `auxNonIdentifiableSet`, `auxIdentifiableSet`,
   `auxNonIdentifiableNonnegSet`, `auxNonIdentifiableSignChangingSet`.
-* `\label{thm:main_theorem_1}` — `memEllipticKer_slice_of_common_sol`,
+* Theorem 3.7 — `memEllipticKer_slice_of_common_sol`,
   `exists_slice_ne_zero_of_isLinearParabolicSol`, `thm_main_theorem_1a_sub`,
   `thm_main_theorem_1a`, `thm_main_theorem_1a_flow`, `thm_main_theorem_1b_slice`,
   `thm_main_theorem_1b_initial`, `thm_main_theorem_1b_identifiable_of_not_memEllipticKer`.
@@ -241,13 +240,13 @@ theorem not_auxRelated_iff_sub_mem_identifiableAuxSet_of_le {n : ℕ}
   exact ⟨fun hnot ↦ ⟨sub_nonneg.mpr hle, hnot⟩, fun h ↦ h.2⟩
 
 /-- Subset $\mathcal{A}_{\mathrm{NI}} \subseteq \mathcal{A}$ of auxiliary parameter differences
-realized by distinct parameter points `A₁ ≠ A₂` sharing a nontrivial classical parabolic solution
-on $\Omega \times (0, T)$. -/
+realized by distinct positive-diffusivity parameter points `A₁ ≠ A₂` ($0 < A_1.1, 0 < A_2.1$)
+sharing a nontrivial classical parabolic solution on $\Omega \times (0, T)$. -/
 def auxNonIdentifiableSet {n : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin n))) (T : ℝ)
     (bc : (EuclideanSpace ℝ (Fin n) → ℝ) → Prop) :
     Set (ℝ × EuclideanSpace ℝ (Fin n) × ℝ) :=
   {A ∈ auxKernelSet Ω bc |
-    ∃ A₁ A₂ u₀ u, A₁ ≠ A₂ ∧ A₁ - A₂ = A ∧ (∃ x ∈ Ω, u₀ x ≠ 0) ∧
+    ∃ A₁ A₂ u₀ u, 0 < A₁.1 ∧ 0 < A₂.1 ∧ A₁ ≠ A₂ ∧ A₁ - A₂ = A ∧ (∃ x ∈ Ω, u₀ x ≠ 0) ∧
       IsLinearParabolicSol Ω T bc A₁ u₀ u ∧ IsLinearParabolicSol Ω T bc A₂ u₀ u}
 
 /-- Unapplied definitional equality for `auxNonIdentifiableSet`. -/
@@ -255,7 +254,8 @@ theorem auxNonIdentifiableSet_def {n : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin n
     (bc : (EuclideanSpace ℝ (Fin n) → ℝ) → Prop) :
     auxNonIdentifiableSet Ω T bc =
       {A ∈ auxKernelSet Ω bc |
-        ∃ A₁ A₂ u₀ u, A₁ ≠ A₂ ∧ A₁ - A₂ = A ∧ (∃ x ∈ Ω, u₀ x ≠ 0) ∧
+        ∃ A₁ A₂ u₀ u, 0 < A₁.1 ∧ 0 < A₂.1 ∧ A₁ ≠ A₂ ∧ A₁ - A₂ = A ∧
+          (∃ x ∈ Ω, u₀ x ≠ 0) ∧
           IsLinearParabolicSol Ω T bc A₁ u₀ u ∧ IsLinearParabolicSol Ω T bc A₂ u₀ u} := by rfl
 
 @[simp, grind =]
@@ -263,7 +263,8 @@ theorem mem_auxNonIdentifiableSet_iff {n : ℕ} {Ω : Set (EuclideanSpace ℝ (F
     {bc : (EuclideanSpace ℝ (Fin n) → ℝ) → Prop} {A : ℝ × EuclideanSpace ℝ (Fin n) × ℝ} :
     A ∈ auxNonIdentifiableSet Ω T bc ↔
       A ∈ auxKernelSet Ω bc ∧
-        ∃ A₁ A₂ u₀ u, A₁ ≠ A₂ ∧ A₁ - A₂ = A ∧ (∃ x ∈ Ω, u₀ x ≠ 0) ∧
+        ∃ A₁ A₂ u₀ u, 0 < A₁.1 ∧ 0 < A₂.1 ∧ A₁ ≠ A₂ ∧ A₁ - A₂ = A ∧
+          (∃ x ∈ Ω, u₀ x ≠ 0) ∧
           IsLinearParabolicSol Ω T bc A₁ u₀ u ∧ IsLinearParabolicSol Ω T bc A₂ u₀ u := by
   exact Iff.rfl
 
@@ -297,12 +298,12 @@ theorem auxNonIdentifiableSet_partition {n : ℕ} (Ω : Set (EuclideanSpace ℝ 
 /-- Nonnegative-solution subdivision
 $\mathcal{A}_{\mathrm{NI}}^+ \subseteq \mathcal{A}_{\mathrm{NI}}$ consisting of non-identifiable
 auxiliary parameters witnessed by a nonnegative parabolic solution $u \ge 0$ on
-$\Omega \times [0, T)$. -/
+$\Omega \times [0, T)$ between positive-diffusivity parameters $A_1, A_2$. -/
 def auxNonIdentifiableNonnegSet {n : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin n))) (T : ℝ)
     (bc : (EuclideanSpace ℝ (Fin n) → ℝ) → Prop) :
     Set (ℝ × EuclideanSpace ℝ (Fin n) × ℝ) :=
   {A ∈ auxNonIdentifiableSet Ω T bc |
-    ∃ A₁ A₂ u₀ u, A₁ ≠ A₂ ∧ A₁ - A₂ = A ∧ (∃ x ∈ Ω, u₀ x ≠ 0) ∧
+    ∃ A₁ A₂ u₀ u, 0 < A₁.1 ∧ 0 < A₂.1 ∧ A₁ ≠ A₂ ∧ A₁ - A₂ = A ∧ (∃ x ∈ Ω, u₀ x ≠ 0) ∧
       (∀ x ∈ Ω, ∀ t ∈ Set.Ico 0 T, 0 ≤ u x t) ∧
       IsLinearParabolicSol Ω T bc A₁ u₀ u ∧ IsLinearParabolicSol Ω T bc A₂ u₀ u}
 
@@ -311,8 +312,8 @@ theorem auxNonIdentifiableNonnegSet_def {n : ℕ} (Ω : Set (EuclideanSpace ℝ 
     (bc : (EuclideanSpace ℝ (Fin n) → ℝ) → Prop) :
     auxNonIdentifiableNonnegSet Ω T bc =
       {A ∈ auxNonIdentifiableSet Ω T bc |
-        ∃ A₁ A₂ u₀ u, A₁ ≠ A₂ ∧ A₁ - A₂ = A ∧ (∃ x ∈ Ω, u₀ x ≠ 0) ∧
-          (∀ x ∈ Ω, ∀ t ∈ Set.Ico 0 T, 0 ≤ u x t) ∧
+        ∃ A₁ A₂ u₀ u, 0 < A₁.1 ∧ 0 < A₂.1 ∧ A₁ ≠ A₂ ∧ A₁ - A₂ = A ∧
+          (∃ x ∈ Ω, u₀ x ≠ 0) ∧ (∀ x ∈ Ω, ∀ t ∈ Set.Ico 0 T, 0 ≤ u x t) ∧
           IsLinearParabolicSol Ω T bc A₁ u₀ u ∧ IsLinearParabolicSol Ω T bc A₂ u₀ u} := by rfl
 
 @[simp, grind =]
@@ -320,8 +321,8 @@ theorem mem_auxNonIdentifiableNonnegSet_iff {n : ℕ} {Ω : Set (EuclideanSpace 
     {bc : (EuclideanSpace ℝ (Fin n) → ℝ) → Prop} {A : ℝ × EuclideanSpace ℝ (Fin n) × ℝ} :
     A ∈ auxNonIdentifiableNonnegSet Ω T bc ↔
       A ∈ auxNonIdentifiableSet Ω T bc ∧
-        ∃ A₁ A₂ u₀ u, A₁ ≠ A₂ ∧ A₁ - A₂ = A ∧ (∃ x ∈ Ω, u₀ x ≠ 0) ∧
-          (∀ x ∈ Ω, ∀ t ∈ Set.Ico 0 T, 0 ≤ u x t) ∧
+        ∃ A₁ A₂ u₀ u, 0 < A₁.1 ∧ 0 < A₂.1 ∧ A₁ ≠ A₂ ∧ A₁ - A₂ = A ∧
+          (∃ x ∈ Ω, u₀ x ≠ 0) ∧ (∀ x ∈ Ω, ∀ t ∈ Set.Ico 0 T, 0 ≤ u x t) ∧
           IsLinearParabolicSol Ω T bc A₁ u₀ u ∧ IsLinearParabolicSol Ω T bc A₂ u₀ u := by
   exact Iff.rfl
 
@@ -461,22 +462,33 @@ theorem thm_main_theorem_1a_flow {n : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin n)
     exact (hsol₂.2.2.1 x hx t ht).congr_of_eventuallyEq htime
   exact thm_main_theorem_1a hT hR hu₀ hsol₁ hsol₁_as_₂
 
-/-- Unconditional specialization of `thm_main_theorem_1a_flow` when `compatIC` encompasses all
-nontrivial initial data on $\Omega$. -/
+/-- Pair-wise unconditional flow identifiability across all nontrivial initial data `u₀` for which
+`flow` solves `IsLinearParabolicSol` at both parameter points of the non-`AuxRelated` pair. -/
 theorem thm_main_theorem_1a_flow_unconditional {n : ℕ}
     {Ω : Set (EuclideanSpace ℝ (Fin n))} (hΩ : IsOpen Ω) {T : ℝ} (hT : 0 < T)
     {bc : (EuclideanSpace ℝ (Fin n) → ℝ) → Prop}
     {Γ : Set (ℝ × EuclideanSpace ℝ (Fin n) × ℝ)}
     {flow : (ℝ × EuclideanSpace ℝ (Fin n) × ℝ) →
-      (EuclideanSpace ℝ (Fin n) → ℝ) → EuclideanSpace ℝ (Fin n) → ℝ → ℝ}
-    (hflow : ∀ A ∈ Γ, ∀ u₀, (∃ x ∈ Ω, u₀ x ≠ 0) →
-      IsLinearParabolicSol Ω T bc A u₀ (flow A u₀)) :
-    IsPairUnconditionallyIdentifiableOn Ω T flow
-      {p ∈ Γ ×ˢ Γ | ¬ AuxRelated Ω bc p.1 p.2} := by
-  have hsub := thm_main_theorem_1a_flow hΩ hT Set.univ fun A hA u₀ _ ↦ hflow A hA u₀
-  rw [isPairUnconditionallyIdentifiableOn_iff]
-  intro p hp hne u₀ hu₀
-  exact (isPairIdentifiableForICSetOn_iff ..).mp hsub p hp hne u₀ trivial hu₀
+      (EuclideanSpace ℝ (Fin n) → ℝ) → EuclideanSpace ℝ (Fin n) → ℝ → ℝ} :
+    ∀ p ∈ ({p ∈ Γ ×ˢ Γ | ¬ AuxRelated Ω bc p.1 p.2}), p.1 ≠ p.2 →
+      ∀ u₀ : EuclideanSpace ℝ (Fin n) → ℝ, (∃ x ∈ Ω, u₀ x ≠ 0) →
+        IsLinearParabolicSol Ω T bc p.1 u₀ (flow p.1 u₀) →
+        IsLinearParabolicSol Ω T bc p.2 u₀ (flow p.2 u₀) →
+        ∃ x ∈ Ω, ∃ t ∈ Set.Ioo 0 T, flow p.1 u₀ x t ≠ flow p.2 u₀ x t := by
+  rintro ⟨A₁, A₂⟩ ⟨_, hR⟩ _ u₀ hu₀ hsol₁ hsol₂
+  by_contra! heq
+  have hsol₁_as_₂ : IsLinearParabolicSol Ω T bc A₂ u₀ (flow A₁ u₀) := by
+    rw [isLinearParabolicSol_iff] at hsol₁ hsol₂ ⊢
+    refine ⟨hsol₁.1, hsol₁.2.1, fun x hx t ht ↦ ?_, hsol₁.2.2.2.1, hsol₁.2.2.2.2⟩
+    have hspatial : ellipticOp A₂ (fun y ↦ flow A₁ u₀ y t) x =
+        ellipticOp A₂ (fun y ↦ flow A₂ u₀ y t) x :=
+      ellipticOp_congr_of_isOpen hΩ A₂ (fun y hy ↦ heq y hy t ht) hx
+    have htime : flow A₁ u₀ x =ᶠ[nhds t] flow A₂ u₀ x := by
+      filter_upwards [isOpen_Ioo.mem_nhds ht] with s hs
+      exact heq x hx s hs
+    rw [hspatial]
+    exact (hsol₂.2.2.1 x hx t ht).congr_of_eventuallyEq htime
+  exact thm_main_theorem_1a hT hR hu₀ hsol₁ hsol₁_as_₂
 
 /-- Slice kernel condition in $\mathcal{A}$: if `u` solves `IsLinearParabolicSol` for both `A₁`
 and `A₂`, then every slice $x \mapsto u(x, t)$ ($t \in (0, T)$) belongs to

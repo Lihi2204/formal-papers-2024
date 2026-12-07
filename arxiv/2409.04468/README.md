@@ -1,5 +1,7 @@
 # Controlled Fluid Transport by the Collective Motion of Microrotors
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical models, generalized polynomial chaos (gPC) moment-propagation theory, finite-time Lagrangian coherent structure diagnostics, differential dynamic programming (DDP) optimality and sensitivity equations, and planar microrotor density-steering benchmarks from `arXiv:2409.04468v1`.
 
 ## Formalization Notes

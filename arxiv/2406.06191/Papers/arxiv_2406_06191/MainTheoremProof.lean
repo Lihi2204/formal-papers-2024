@@ -29,7 +29,7 @@ Laurent–Mignotte–Nesterenko, and existence of the effective threshold `a₀`
 - `Papers.arxiv_2406_06191.isMulIndepPair_pellOneUnit_sqrt`:
   multiplicative independence of `pellOneUnit b` and `Real.sqrt b` for nonsquare `b ≥ 2`.
 - `Papers.arxiv_2406_06191.two_solutions_linearForm_noDelta`:
-  two-solution elimination (`\label{eq:linearform_noDelta}` and `\label{eq:n2_bound}`).
+  two-solution elimination (Eqs. (10) and (11)).
 - `Papers.arxiv_2406_06191.exists_n1_bound_of_two_solutions`:
   effective upper bound `n₁ < C_{n₁}(b)` depending only on `b`.
 - `Papers.arxiv_2406_06191.exists_a0_atMostOneSolution`:
@@ -37,7 +37,7 @@ Laurent–Mignotte–Nesterenko, and existence of the effective threshold `a₀`
   that `AtMostOneSolution a b` holds for all `a ≥ a₀`.
 -/
 
-@[expose] public section
+public section
 
 open Real IntermediateField
 
@@ -136,8 +136,8 @@ private lemma zpow_neg_two_mul_eq_inv_sq_pow {r : ℝ} (m : ℕ) :
   rw [neg_mul, zpow_neg, show (2 * (m : ℤ) : ℤ) = ((m * 2 : ℕ) : ℤ) by push_cast; ring,
     zpow_natCast, pow_mul, inv_pow]
 
-/-- Two-solution elimination (`\label{eq:linearform_noDelta}` and `\label{eq:n2_bound}`):
-eliminating `log δ_a` from `\label{eq:linearformbyeps}` for two solutions with `n₁ < n₂` and
+/-- Two-solution elimination (Eqs. (10) and (11)):
+eliminating `log δ_a` from Eq. (9) for two solutions with `n₁ < n₂` and
 `m₁, m₂ ≤ C_m` produces an explicit nonzero two-logarithm linear form in `log ε` and `log √b`. -/
 theorem two_solutions_linearForm_noDelta {b m₁ n₁ m₂ n₂ : ℕ} {C_m δ ε : ℝ}
     (hb : 2 ≤ b) (hm₁ : 1 ≤ m₁) (hm_lt : m₁ < m₂) (hn_lt : n₁ < n₂)
@@ -536,7 +536,7 @@ private lemma lmn_n1_bound_of_lmn_ineq
     (lt_div_iff₀ hlogε_pos).mpr hstep
   linarith only [hdiv_fin]
 
-/-! ### Effective Bound on `n₁` and Proof of Theorem `\label{thm:main}` -/
+/-! ### Effective Bound on `n₁` and Proof of Theorem 1.2 -/
 
 private lemma exists_n1_bound_body {b : ℕ} (hb : 2 ≤ b) (hsq_b : ¬ IsSquare (b : ℤ))
     {K_mat S_b M_lmn α β γ_b K_c P1 Q1 Q2 T : ℝ}
@@ -805,7 +805,7 @@ private lemma exists_n1_bound_body {b : ℕ} (hb : 2 ≤ b) (hsq_b : ¬ IsSquare
   exact lmn_n1_bound_of_lmn_ineq hε_gt_e hn₁ hlogB₁_pos hlogB₂_pos hM_eq hM_ge
     hQ1_e hQ1_10 hQ2_pos hQ2_e hQ2_pk hT_eq hC_rhs_pos hCmKc hb'_le hlmn
 
-/-- **Main effective bound on the smaller exponent `n₁`** (`\label{eq:linearform_noDelta}` ->
+/-- **Main effective bound on the smaller exponent `n₁`** (Eq. (10) ->
 `n₁ < C_{n₁}(b)`): for every `b ≥ 2`, there exists a threshold `C_{n₁} : ℝ` depending only on `b`
 such that for any `a > b` admitting two simultaneous Pell solutions with `n₁ < n₂`, `m₁ < m₂`,
 `n₁ < C_{n₁}`. -/
@@ -932,7 +932,7 @@ private lemma half_pow_sub_zpow_neg_div_strictMono {δ s : ℝ} (hδ : 1 < δ) (
   rw [zpow_neg, zpow_natCast, zpow_neg, zpow_natCast]
   exact div_lt_div_of_pos_right (by linarith) (by positivity)
 
-/-- **Main Theorem (`\label{thm:main}` in `main.tex`)**:
+/-- **Main Theorem (Theorem 1.2)**:
 For every fixed integer `b ≥ 2`, there exists an effective constant `a₀` depending only on `b`
 such that for all `a ≥ a₀`, the simultaneous Pell equations `x^2 - a y^2 = 1` and
 `z^2 - b x^2 = 1` have at most one solution `(x, y, z)` in positive integers. -/

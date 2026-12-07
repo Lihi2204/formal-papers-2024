@@ -1,8 +1,10 @@
 # Approximate Degree Composition for Recursive Functions
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Approximate Degree Composition for Recursive Functions* by Sourav
 Chakraborty, Chandrima Kayal, Rajat Mittal, Manaswi Paraashar, and Nitin Saurabh
-(`arXiv:2407.08385`), built on top of `Mathlib`, `Cslib`, and `CslibFrontier` under standard Lean
+(`arXiv:2407.08385v2`), built on top of `Mathlib`, `Cslib`, and `CslibFrontier` under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
@@ -10,7 +12,7 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - **Title**: *Approximate Degree Composition for Recursive Functions*
 - **Author(s)**: Sourav Chakraborty, Chandrima Kayal, Rajat Mittal, Manaswi Paraashar, Nitin Saurabh
 - **Copyright**: Copyright © 2024 Sourav Chakraborty, Chandrima Kayal, Rajat Mittal, Manaswi Paraashar, Nitin Saurabh (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2407.08385 (`arXiv:2407.08385`)
+- **Source**: https://arxiv.org/abs/2407.08385 (`arXiv:2407.08385v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -18,7 +20,7 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`).
 ## Scope & Summary
 
 All 43 compiled definitions, lemmas, propositions, claims, facts, observations, theorems, and
-corollaries of `arXiv:2407.08385` are formalized in `namespace Papers.arxiv_2407_08385` and
+corollaries of `arXiv:2407.08385v2` are formalized in `namespace Papers.arxiv_2407_08385` and
 re-exported through `Papers/arxiv_2407_08385/Umbrella.lean` (zero `sorry`, zero `admit`, zero
 `native_decide`). Every theorem — including all cited preliminary results (Sherstov error
 reduction, approximate-degree and sign-degree LP duality, Sherstov robustification and robust
@@ -29,35 +31,39 @@ Chebyshev matrix Lipschitz bound, Sherstov's full sign-degree composition theore
 threshold-degree counting, and Bun–Thaler one-sided approximate degree duality) — is proved
 directly under standard Lean axioms, with the single explicitly stated conditional exception
 documented under `## Conditional Hypotheses` and `## Formalization Notes` below
-(`SpectralSensitivityLinearInApproxDegree`, used solely for the approximate-degree lower-bound
-companions of Corollaries 3.4 and 3.6; the corresponding quantum query lower bounds and
-approximate-degree upper bounds are proved unconditionally).
+(`SpectralSensitivityLinearInApproxDegree`, used solely for Theorem 3.2 and the approximate-degree
+lower bound of Corollary 3.4; the quantum query lower bounds, approximate-degree upper bounds, and
+Corollary 3.6's approximate-degree lower bound `corollary_3_6_andOr_adeg_lb` are all proved
+unconditionally).
 
 ## Conditional Hypotheses
 
 - **Explicit conjecture/preprint hypotheses (not kernel axioms):**
   - `Papers.arxiv_2407_08385.SpectralSensitivityLinearInApproxDegree`: the open conjecture
     `∃ C : ℝ, 0 < C ∧ ∀ {n} (f : BooleanFunction n), spectralSensitivity f ≤ C * approxDegree (1 / 3) f`
-    (`λ(f) = O(adeg(f))`), passed explicitly to `corollary_3_4_recMaj_adeg_lb_of_linear` and
-    `corollary_3_6_andOr_adeg_lb_of_linear` (whereas the unconditional quantum lower bounds
-    `corollary_3_4_recMaj_quantum_lb` and `corollary_3_6_andOr_quantum_lb` use the upstream
+    (`λ(f) = O(adeg(f))`), passed explicitly to `corollary_3_4_recMaj_adeg_lb_of_linear` (and
+    the conditional companion `corollary_3_6_andOr_adeg_lb_of_linear`, whereas Corollary 3.6 is
+    proved unconditionally in `corollary_3_6_andOr_adeg_lb`, and the unconditional quantum lower
+    bounds `corollary_3_4_recMaj_quantum_lb` and `corollary_3_6_andOr_quantum_lb` use the upstream
     theorem `Cslib.Quantum.spectralSensitivity_le_thirty_six_mul`).
 
 ## Module Structure
 
-- `Papers/arxiv_2407_08385/Umbrella.lean` — Root umbrella re-exporting all 18 submodules plus
-  unconditional non-degenerate joint-hypothesis witnesses for the main theorems.
-- `Papers/arxiv_2407_08385/Defs.lean` — Block composition (`genComp`, `boolComp`), recursive trees
-  (`recBool`), base gadgets (`and2`, `or2`, `maj3`, `andOr2`), projections/restrictions
-  (`IsProjection`, `IsRestriction`, Fact 3.11), `signDegree`, `oneSidedApproxDegree`,
-  `IsRobustApprox`, `IsRobustApproxOnUnitCube`, `multilinearExt`, `DependsOnAll`, and
-  `IsMinimalSensitiveBlock`, built on `Cslib`/`CslibFrontier` carriers (`BooleanFunction`,
-  `approxDegree`, `spectralSensitivity`, `threshold`, `majority`, `parity`).
+- `Papers/arxiv_2407_08385/Umbrella.lean` — Root umbrella re-exporting the 17 primary submodules
+  (and importing helper `ChebyshevMatrixLipschitz`) plus unconditional non-degenerate
+  joint-hypothesis witnesses for the main theorems.
+- `Papers/arxiv_2407_08385/Defs.lean` — Block composition (`hetGenComp`, `genComp`, `boolComp`),
+  recursive trees (`recBool`), base gadgets (`and2`, `or2`, `maj3`, `andOr2`),
+  projections/restrictions (`IsProjection`, `IsRestriction`, Fact 3.11), `signDegree`,
+  `oneSidedApproxDegree`, `IsRobustApprox`, `IsRobustApproxOnUnitCube`, `multilinearExt`, and
+  `DependsOnAll`, built on `Cslib`/`CslibFrontier` carriers (`BooleanFunction`, `approxDegree`,
+  `spectralSensitivity`, `IsMinimalSensitiveBlock`, `threshold`, `majority`, `parity`).
 - `Papers/arxiv_2407_08385/DualityAndErrorReduction.lean` — Bernstein majority polynomial
   (`bernsteinMaj`), error reduction (Lemma 2.4 + counterexample at `ε = 1/2`), LP duality for
-  approximate degree and sign degree (Lemma 2.5 + counterexample at `d = 0`), and folklore
+  approximate degree and sign degree (Lemma 2.5 + counterexample at `d = 0`), folklore
   multilinear robustness (Theorem 2.9 on `[0, 1]^n`, unrestricted counterexample for `and2`, and
-  unrestricted `(δ/(7n), δ)` repair).
+  unrestricted `(δ/(7n), δ)` repair), and inductive dual-witness lower bound
+  `recBool_andOr2_approxDegree_ge` (`2^d ≤ adeg_ε((AND_2 ∘ OR_2)^d)`).
 - `Papers/arxiv_2407_08385/MajorityFormulas.lean` — Goldreich's randomized `Maj_3`-tree
   construction (Theorem 2.11) and Valiant's monotone `AND_2 ∘ OR_2`-tree construction
   (Theorem 2.12).
@@ -69,7 +75,9 @@ approximate-degree upper bounds are proved unconditionally).
   their `O(W)` approximate-degree upper bound via Chebyshev spectral filtering.
 - `Papers/arxiv_2407_08385/SpectralSensitivity.lean` — Composition invariance and exact spectral
   sensitivity of `Maj_3^d` (Lemma 3.3) and `(AND_2 ∘ OR_2)^d` (Lemma 3.5), unconditional quantum
-  lower bounds and conditional `adeg` lower bounds for Corollaries 3.4 and 3.6.
+  lower bounds (`corollary_3_4_recMaj_quantum_lb`, `corollary_3_6_andOr_quantum_lb`), unconditional
+  `adeg` lower bound for Corollary 3.6 (`corollary_3_6_andOr_adeg_lb`), and conditional `adeg`
+  lower-bound companions under `SpectralSensitivityLinearInApproxDegree`.
 - `Papers/arxiv_2407_08385/TreeUpperBounds.lean` — Explicit span-program approximate-degree upper
   bounds `O(2^d)` for `Maj_3^d` (Corollary 3.4) and `(AND_2 ∘ OR_2)^d` (Corollary 3.6).
 - `Papers/arxiv_2407_08385/AndOrSimulation.lean` — Structural dichotomy (Lemma 4.2), monotone
@@ -104,7 +112,7 @@ approximate-degree upper bounds are proved unconditionally).
   (Lemma A.3), error reduction, `odeg` lower bound for `OR`, amplification for `AND_n ∘ g`
   (Observation A.5), and `adeg`/`odeg` composition for `AND_n` (Corollary A.4).
 
-## Coverage of Compiled Paper Statements (`arXiv:2407.08385`)
+## Coverage of Compiled Paper Statements (`arXiv:2407.08385v2`)
 
 | Source item (`main.tex` line) | Lean declaration(s) | Status |
 | :--- | :--- | :--- |
@@ -128,7 +136,7 @@ approximate-degree upper bounds are proved unconditionally).
 | Lemma 3.3 (`lem: lambda recMaj`, L727) | `lemma_3_3_lambda_recMaj` | Proved |
 | Corollary 3.4 (`lem: approximate degree of recMaj`, L762) | `corollary_3_4_recMaj_adeg_ub`, `corollary_3_4_recMaj_quantum_lb`, `corollary_3_4_recMaj_adeg_lb_of_linear` | Upper bound & quantum LB unconditional; `adeg` LB conditional on Theorem 3.2 |
 | Lemma 3.5 (`lem:lambdaofand-or`, L772) | `lemma_3_5_lambda_andOr` | Proved |
-| Corollary 3.6 (`lem: approximate degree of and-or formula`, L791) | `corollary_3_6_andOr_adeg_ub`, `corollary_3_6_andOr_quantum_lb`, `corollary_3_6_andOr_adeg_lb_of_linear` | Upper bound & quantum LB unconditional; `adeg` LB conditional on Theorem 3.2 |
+| Corollary 3.6 (`lem: approximate degree of and-or formula`, L791) | `corollary_3_6_andOr_adeg_ub`, `corollary_3_6_andOr_adeg_lb`, `corollary_3_6_andOr_quantum_lb`, `corollary_3_6_andOr_adeg_lb_of_linear` | Proved unconditionally (`corollary_3_6_andOr_adeg_ub`, `corollary_3_6_andOr_adeg_lb`, `corollary_3_6_andOr_quantum_lb`) |
 | Lemma 3.7 (`lem:avg-mu-1`, L840) | `lemma_3_7_avg_mu_1` | Proved |
 | Lemma 3.8 (`lem:avg-mu-0`, L862) | `lemma_3_8_avg_mu_0` | Proved |
 | Lemma 3.9 (`lem:L-decreases-deg`, L889) | `lemma_3_9_L_decreases_deg` | Proved |
@@ -154,7 +162,7 @@ approximate-degree upper bounds are proved unconditionally).
 
 ## Formalization Notes
 
-During formalization of `arXiv:2407.08385`, several minor boundary conditions, notational slips,
+During formalization of `arXiv:2407.08385v2`, several minor boundary conditions, notational slips,
 and citation scope details in the source preprint were clarified and documented with compiling
 witnesses under standard Lean axioms:
 
@@ -190,10 +198,13 @@ witnesses under standard Lean axioms:
    (`lemma_3_3_lambda_recMaj`, `lemma_3_5_lambda_andOr`), prove the `O(2^d)` approximate-degree
    upper bounds unconditionally via span programs (`corollary_3_4_recMaj_adeg_ub`,
    `corollary_3_6_andOr_adeg_ub`), prove the `Ω(2^d)` quantum query lower bounds unconditionally
-   (`corollary_3_4_recMaj_quantum_lb`, `corollary_3_6_andOr_quantum_lb`), and prove the `Ω(2^d)`
-   approximate-degree lower-bound companions (`corollary_3_4_recMaj_adeg_lb_of_linear`,
-   `corollary_3_6_andOr_adeg_lb_of_linear`) conditioned explicitly on the open hypothesis
-   `SpectralSensitivityLinearInApproxDegree`.
+   (`corollary_3_4_recMaj_quantum_lb`, `corollary_3_6_andOr_quantum_lb`), and prove Corollary 3.6's
+   `Ω(2^d)` approximate-degree lower bound `2^d ≤ adeg_{1/3}((AND_2 ∘ OR_2)^d)` unconditionally via
+   inductive composition of a pure-high-degree-2 zero-error dual witness
+   (`recBool_andOr2_approxDegree_ge`, `corollary_3_6_andOr_adeg_lb`). The remaining `Ω(2^d)`
+   approximate-degree lower-bound companion for Corollary 3.4 (`corollary_3_4_recMaj_adeg_lb_of_linear`,
+   along with the conditional companion `corollary_3_6_andOr_adeg_lb_of_linear`) is conditioned
+   explicitly on the open hypothesis `SpectralSensitivityLinearInApproxDegree`.
 
 5. **Monotone minimal-1-input Hamming weight (Claim 4.3, `main.tex:1137–1139`)**:
    The statement asserts that if a monotone function `h : {0,1}^t → {0,1}` depending on all
@@ -219,3 +230,13 @@ witnesses under standard Lean axioms:
    (`main.tex:1213–1338`), the source writes `ε^{-t}` with `0 < ε < 1` where `ε^t` is intended
    (and writes `g` for `amp_t ∘ g` at `main.tex:1225` and `1274`); `FullSignDegree.lean`
    formalizes these statements with the intended `ε^t` error parameter and `amp_t ∘ g`.
+
+8. **Generalized composition arities and majority amplification (`main.tex:417–423, 590–597`)**:
+   Definition 2.1 (`main.tex:590–597`) allows the inner functions `g_1, ..., g_n` to have
+   varying arities `m_i`; this full variable-arity form is defined as `hetGenComp` (with
+   projection monotonicity `IsProjection.hetGenComp_right` and mutual projections with the
+   uniform-arity specialization `genComp` used in `AndOrSimulation.lean` and `boolComp`).
+   Similarly, Lemma 1.3 (`main.tex:417–423`) is proved both for odd arities `t = 2k + 1`
+   (`lemma_1_3_maj_amplification_odd`) and unconditionally for all integer arities
+   `t ≥ 4 ⌈log₂(n + 1)⌉ + 9` (`lemma_1_3_maj_amplification`), reducing the even case
+   `t = 2k + 2` to `2k + 1` via `isProjection_majority_odd_succ`.

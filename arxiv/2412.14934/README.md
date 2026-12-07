@@ -1,5 +1,7 @@
 # Local and Global Convergence of Greedy Parabolic Target-Following Methods for Linear Programming (`arXiv:2412.14934v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Yurii Nesterov's preprint *"Local and Global Convergence of Greedy Parabolic Target-Following Methods for Linear Programming"* (`arXiv:2412.14934v1`, `math.OC`, December 2024).
 
 ## Formalization Notes

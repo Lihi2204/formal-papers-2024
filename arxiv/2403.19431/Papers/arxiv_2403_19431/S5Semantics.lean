@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Timo Eckhardt and David Pym,
-   "Base-extension Semantics for S5 Modal Logic", arXiv:2403.19431 (v1),
-   https://arxiv.org/abs/2403.19431v1. Original paper copyright (c) 2024 the author(s), licensed
+   "Base-extension Semantics for S5 Modal Logic", arXiv:2403.19431 (v3),
+   https://arxiv.org/abs/2403.19431v3. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,7 +17,7 @@ public import Papers.arxiv_2403_19431.NonEuclideanModal
 # Multi-Agent $S5$ Base-Extension Semantics and Completeness
 
 This module formalizes Sections 4 and 5 (through Theorem 5.3) of Timo Eckhardt and David Pym,
-*Base-extension Semantics for S5 Modal Logic* (`arXiv:2403.19431v1`), defining multi-agent $S5$
+*Base-extension Semantics for S5 Modal Logic* (`arXiv:2403.19431v3`), defining multi-agent $S5$
 modal relations on atomic bases, base-extension support and validity for epistemic formulas,
 the structural lemmas of Section 4 (monotonicity, *ex falso quodlibet*, maximally consistent
 behaviour, excluded middle, and countermodel extension to maximally consistent bases), and
@@ -68,7 +68,7 @@ proof calculus.
 
 ## Source correspondence
 
-Corresponds to `S5-igpl_1_.tex` (`arXiv:2403.19431v1`):
+Corresponds to `S5-igpl_1_.tex` (`arXiv:2403.19431v3`):
 
 - Section 4, Definition 4.1 (`lines 398–402`): `EpistemicModal.EpistemicFormula`.
 - Section 4, Definition 4.2 (`lines 408–448`):

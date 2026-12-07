@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Huang, Vishal Gupta,
-   "Decision-Focused Learning with Directional Gradients", arXiv:2402.03256 (v1),
+   "Decision-Focused Learning with Directional Gradients", arXiv:2402.03256 (v4),
    https://arxiv.org/abs/2402.03256. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 Expected decision risk, best-in-class excess regret (`ERegret`), tuned bandwidth selection, and
 finite-sample expected excess-regret bounds for empirical PGB minimizers over general compact
 feasible sets and compact convex polyhedral feasible sets for Michael Huang and Vishal Gupta,
-*Decision-Focused Learning with Directional Gradients* (`arXiv:2402.03256v1`).
+*Decision-Focused Learning with Directional Gradients* (`arXiv:2402.03256v4`).
 
 ## Main declarations
 
@@ -51,7 +51,7 @@ feasible sets and compact convex polyhedral feasible sets for Michael Huang and 
 
 ## Source correspondence
 
-Read against `1_Main.tex` (`arXiv:2402.03256v1`):
+Read against `1_Main.tex` (`arXiv:2402.03256v4`):
 
 * `\label{eq:TrueLoss}` (`1_Main.tex:175-178`): `decisionRegret`, `isMinOn_decisionRegret_iff`.
 * `\label{thm:ExcessRegret}` (`1_Main.tex:641-673, 1579-1670`): `expectedDecisionLoss`,
@@ -60,7 +60,7 @@ Read against `1_Main.tex` (`arXiv:2402.03256v1`):
 
 ## Formalization notes
 
-Two discrepancies in `\label{thm:ExcessRegret}` (`arXiv:2402.03256v1`) are addressed:
+Two discrepancies in `\label{thm:ExcessRegret}` (`arXiv:2402.03256v4`) are addressed:
 
 1. In `\label{thm:ExcessRegret}` part (i) (`1_Main.tex:664`), substituting the `B^2 / h` factor
    from `\label{thm:gen-bound-all}` gives `√(B^3 L ℜ^n(ℱ))` instead of `B √(L ℜ^n(ℱ))`, which

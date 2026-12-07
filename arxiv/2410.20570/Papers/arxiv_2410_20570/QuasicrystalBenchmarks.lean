@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michele Benzi, Daniele La Pegna, Paolo
    Maria Mariano, "Spectra and pseudospectra in the evaluation of material stability in phase
-   field schemes", arXiv:2410.20570 (v1), https://arxiv.org/abs/2410.20570. Original paper
+   field schemes", arXiv:2410.20570 (v3), https://arxiv.org/abs/2410.20570. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 # Al-Pd-Mn Quasicrystal Spectral Benchmarks and Thresholds
 
 SI-unit icosahedral Al-Pd-Mn quasicrystal carriers and Section 7 spectral benchmarks of Benzi, La
-Pegna, and Mariano (`arXiv:2410.20570v1`, `MB_DLP_PMM.tex` lines 882–1201): Section 7.1 (no
+Pegna, and Mariano (`arXiv:2410.20570v3`, `MB_DLP_PMM.tex` lines 882–1201): Section 7.1 (no
 self-action, Table 1), Section 7.2 (conservative self-action, Table 2, and simple-body limit),
 Sections 7.3–7.4 (dissipative and complete $9 \times 9$ spectra, Tables 3–6), Errata Note 4
 (spectral radius vs. spectral abscissa at line 1044), and Errata Note 5 (static zero-eigenvalue
@@ -45,7 +45,7 @@ vs. Hopf transition at line 1177), under standard Lean axioms.
 
 ## Source correspondence
 
-- `MB_DLP_PMM.tex` (`arXiv:2410.20570v1`), Section 7 (lines 882–1201, Tables 1–6), and
+- `MB_DLP_PMM.tex` (`arXiv:2410.20570v3`), Section 7 (lines 882–1201, Tables 1–6), and
   `README.md#formalization-notes` Notes 4–5.
 -/
 

@@ -96,13 +96,13 @@ Read against `main.tex` (`arXiv:2412.10120v1`):
   `projectedSubset_subset_convexHullVertices`,
   `exists_vertex_preimage_of_mem_extremePoints_planeProj`,
   `forall_preimage_mem_convexHullVertices_of_injOn`.
-- Section 5 (`\section{Degeneracy Avoidance in the Reduced Problem Using $P_{ch}$}`,
-  `\paragraph{Analysis of Internal Points}`):
-  `not_mem_interior_of_isPlaneCoordExtreme`, `mem_frontier_of_isPlaneCoordExtreme`,
-  `not_mem_projectedSubset_of_not_mem_convexHullVertices`,
-  `not_mem_projectedSubset_of_mem_interior`,
+- Section 5 (`\section{Degeneracy Avoidance in the Reduced Problem Using $P_{ch}$}`):
   `sesCenter_mem_convexHullSet`, `sesCenter_mem_affineSpan`,
   `exists_support_vertices_card_le_finrank_succ`, `exists_four_support_vertices_ses`.
+- Section 6.1 (`\paragraph{Analysis of Internal Points}`, Lemma 6):
+  `not_mem_interior_of_isPlaneCoordExtreme`, `mem_frontier_of_isPlaneCoordExtreme`,
+  `not_mem_projectedSubset_of_not_mem_convexHullVertices`,
+  `not_mem_projectedSubset_of_mem_interior`.
 
 ## Formalization Notes
 
@@ -110,7 +110,7 @@ Read against `main.tex` (`arXiv:2412.10120v1`):
    $P_{ch}$ with $\{p \in P \mid p \text{ lies on the boundary of } \mathrm{conv}(P)\}$: refuted
    on a full-dimensional 3D set by `errataWitnessSet_interior_nonempty`,
    `errataMidpoint_mem_frontier`, and `errataMidpoint_not_mem_convexHullVertices`.
-2. Section 4 (`\subsection{Proof of $P_s \subseteq P_{ch}$}`, Step 2) and Section 5
+2. Section 4 (`\subsection{Proof of $P_s \subseteq P_{ch}$}`, Step 2) and Section 6.1
    (`\subsubsection{Projections and Extreme Points}`) state that any point $p \in P$ projecting
    to an extreme point of $\mathrm{conv}(\pi_k(P))$, or maximizing a planar coordinate, lies in
    $P_{ch}$: refuted without fiber injectivity or lexicographic tie-breaking by
@@ -121,7 +121,7 @@ Read against `main.tex` (`arXiv:2412.10120v1`):
    `projectedSubset_subset_convexHullVertices`).
 -/
 
-@[expose] public section
+public section
 
 open Set
 open scoped Topology
@@ -210,7 +210,9 @@ theorem ses_step2_encapsulates (P : Finset (EuclideanSpace ℝ (Fin 3))) (hP : P
   let hch := convexHullVertices_nonempty hP
   let c := sesCenter (convexHullVertices P) hch
   let r := sesRadius (convexHullVertices P) hch
-  obtain ⟨_, hdist, _⟩ := isSmallestEnclosingSphere_sesCenter_sesRadius (convexHullVertices P) hch
+  have hses := isSmallestEnclosingSphere_sesCenter_sesRadius (convexHullVertices P) hch
+  rw [isSmallestEnclosingSphere_def] at hses
+  obtain ⟨_, hdist, _⟩ := hses
   have hsub_ch : (convexHullVertices P : Set (EuclideanSpace ℝ (Fin 3))) ⊆
       Metric.closedBall c r := by
     intro v hv
@@ -228,8 +230,10 @@ theorem ses_step3_unique_minimal (P : Finset (EuclideanSpace ℝ (Fin 3))) (hP :
       (sesCenter (convexHullVertices P) (convexHullVertices_nonempty hP))
       (sesRadius (convexHullVertices P) (convexHullVertices_nonempty hP)) := by
   let hch := convexHullVertices_nonempty hP
-  obtain ⟨hr_nonneg, _, hmin⟩ :=
-    isSmallestEnclosingSphere_sesCenter_sesRadius (convexHullVertices P) hch
+  have hses := isSmallestEnclosingSphere_sesCenter_sesRadius (convexHullVertices P) hch
+  rw [isSmallestEnclosingSphere_def] at hses
+  obtain ⟨hr_nonneg, _, hmin⟩ := hses
+  rw [isSmallestEnclosingSphere_def]
   refine ⟨hr_nonneg, fun x hx ↦ ?_, fun c' r' hr' hdist' ↦ ?_⟩
   · exact Metric.mem_closedBall.mp (ses_step2_encapsulates P hP hx)
   · exact hmin c' r' hr' fun v hv ↦ hdist' v (convexHullVertices_subset P hv)
@@ -413,13 +417,14 @@ theorem lexMaxPoint_mem_convexHullVertices
   rw [mem_convexHullVertices_iff]
   refine ⟨lexMaxPoint_mem P hP _, ?_⟩
   rw [mem_extremePoints_iff_left]
-  have hx_hull : x ∈ convexHullSet P := subset_convexHull ℝ _ (lexMaxPoint_mem P hP _)
+  have hx_hull : x ∈ convexHullSet P :=
+    (convexHullSet_def P).symm ▸ subset_convexHull ℝ _ (lexMaxPoint_mem P hP _)
   refine ⟨hx_hull, ?_⟩
   rintro y hy z hz ⟨a, b, ha, hb, hab, hcomb⟩
   have hlex : ∀ q ∈ P, frameLexKey u v n q ≤ frameLexKey u v n x :=
     fun q hq ↦ lexMaxPoint_le P hP (frameLexKey u v n) hq
-  have hu_le : ∀ q ∈ P, inner ℝ q u ≤ inner ℝ x u :=
-    fun q hq ↦ Prod.Lex.monotone_fst _ _ (hlex q hq)
+  have hu_le : ∀ q ∈ P, inner ℝ q u ≤ inner ℝ x u := fun q hq ↦ by
+    simpa only [ofLex_frameLexKey_fst] using Prod.Lex.monotone_fst _ _ (hlex q hq)
   have hu_comb : a * inner ℝ y u + b * inner ℝ z u = inner ℝ x u := by
     rw [← real_inner_smul_left, ← real_inner_smul_left, ← inner_add_left, hcomb]
   obtain ⟨hyu, hzu⟩ := eq_of_combo_le ha hb hab
@@ -557,7 +562,7 @@ theorem mem_frontier_of_isPlaneCoordExtreme
     {p : EuclideanSpace ℝ (Fin 3)} (hp : IsPlaneCoordExtreme P f p) :
     p ∈ frontier (convexHullSet P) := by
   have hpP : p ∈ P := (isPlaneCoordExtreme_def P f p).mp hp |>.1
-  have hp_hull : p ∈ convexHullSet P := subset_convexHull ℝ _ hpP
+  have hp_hull : p ∈ convexHullSet P := (convexHullSet_def P).symm ▸ subset_convexHull ℝ _ hpP
   exact ⟨subset_closure hp_hull, not_mem_interior_of_isPlaneCoordExtreme P f hp⟩
 
 /-! ### 3. Degeneracy Avoidance and Lower-Dimensional Support Reductions -/
@@ -680,7 +685,7 @@ theorem exists_support_vertices_card_le_finrank_succ
     exact ⟨ht, (hT_dist t (Finset.mem_coe.mp ht)).trans hrad_T.symm⟩
   have hc_mem_contact_T :
       c ∈ convexHull ℝ (Metric.circumcenterContactSet (T : Set (EuclideanSpace ℝ (Fin 3))) c) :=
-    convexHull_mono hT_sub_contact hc_mem_T
+    convexHull_mono hT_sub_contact ((convexHullSet_def T) ▸ hc_mem_T)
   have hc_eq_circ_T : c = Metric.circumcenter hT T.finite_toSet.isBounded :=
     (Metric.eq_circumcenter_iff_mem_convexHull_circumcenterContactSet
       hT T.finite_toSet.isCompact).mpr hc_mem_contact_T
@@ -810,12 +815,12 @@ noncomputable def errataMidpoint : EuclideanSpace ℝ (Fin 3) :=
 
 /-- Definitional unfolding of `errataMidpoint`. -/
 theorem errataMidpoint_def :
-    errataMidpoint = (WithLp.toLp 2 ![1, 0, 0] : EuclideanSpace ℝ (Fin 3)) :=
+    errataMidpoint = (WithLp.toLp 2 ![1, 0, 0] : EuclideanSpace ℝ (Fin 3)) := by
   rfl
 
 /-- Coordinate evaluation of `errataMidpoint`. -/
 @[simp]
-theorem errataMidpoint_apply (i : Fin 3) : errataMidpoint i = ![1, 0, 0] i :=
+theorem errataMidpoint_apply (i : Fin 3) : errataMidpoint i = ![1, 0, 0] i := by
   rfl
 
 /-- Five-point full-dimensional configuration in `EuclideanSpace ℝ (Fin 3)` consisting of the
@@ -939,8 +944,10 @@ theorem errataMidpoint_not_mem_convexHullVertices :
   have hp₃_mem : p₃ ∈ errataWitnessSet := by
     rw [mem_errataWitnessSet]
     exact Or.inr (Or.inr (Or.inr (Or.inl rfl)))
-  have hp₂ : p₂ ∈ convexHullSet errataWitnessSet := subset_convexHull ℝ _ hp₂_mem
-  have hp₃ : p₃ ∈ convexHullSet errataWitnessSet := subset_convexHull ℝ _ hp₃_mem
+  have hp₂ : p₂ ∈ convexHullSet errataWitnessSet :=
+    (convexHullSet_def errataWitnessSet).symm ▸ subset_convexHull ℝ _ hp₂_mem
+  have hp₃ : p₃ ∈ convexHullSet errataWitnessSet :=
+    (convexHullSet_def errataWitnessSet).symm ▸ subset_convexHull ℝ _ hp₃_mem
   have hmid : (1 / 2 : ℝ) • p₂ + (1 / 2 : ℝ) • p₃ = errataMidpoint := by
     ext i
     fin_cases i <;> simp [p₂, p₃, errataMidpoint]; norm_num

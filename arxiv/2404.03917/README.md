@@ -1,5 +1,7 @@
 # Recovery of Differential Operators from a Noisy Fourier Transform
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of K. Yu. Osipenko, *Recovery of differential operators from a noisy
 Fourier transform* (`arXiv:2404.03917v1`, `main.tex`).
 
@@ -62,6 +64,42 @@ Mathematical discrepancies identified in `main.tex`
   uniformly for all $\mu > 0$ and yields $\|\Lambda_\mu^{\nu/2} x_\varepsilon\|_{L^2}^2 \le 1$
   while converging to $1$ as $\varepsilon \to 0^+$.
 
+### 3. Extraneous Factor $|\alpha|$ in $\lambda_2$ of Corollary 4 (`main.tex` line 705)
+
+- **Location**: Section 4, Corollary 4 (`main.tex` line 705).
+- **Printed statement**: Specializing Theorem 3 to $\mu = 2\nu$ yields
+  $\lambda_1 = \frac{1}{(2\pi)^d}\left(1 - \frac{|\alpha|}{\nu}\right)\left(\frac{(2\pi)^d}{|\alpha|\delta^2}\right)^{|\alpha|/\nu}\prod_{\alpha_j\ne 0}\alpha_j^{\alpha_j/\nu}$,
+  whereas $\lambda_2$ on `main.tex` line 705 is printed as
+  $$\lambda_2^{\text{printed}} = \frac{|\alpha|}{\nu}\left(\frac{(2\pi)^d}{|\alpha|\delta^2}\right)^{|\alpha|/\nu - 1}\prod_{\substack{j=1\\\alpha_j\ne 0}}^d \alpha_j^{\alpha_j/\nu},$$
+  carrying an extraneous factor of $|\alpha|$ in the numerator compared to Theorem 3's
+  $\lambda_2$ at $\mu = 2\nu$:
+  $\frac{|\alpha|^{-2|\alpha|/(2\nu)+1}}{\nu}\bigl(\frac{(2\pi)^d}{\delta^2}\bigr)^{|\alpha|/\nu - 1} = \frac{1}{\nu}\bigl(\frac{(2\pi)^d}{|\alpha|\delta^2}\bigr)^{|\alpha|/\nu - 1}$.
+- **Counterexample**: At $d = 2$, $\alpha = (1/2, 0)$, $\nu = 1$, $\delta = 2\pi$ (satisfying
+  $0 < |\alpha| = 1/2 < \nu$), we have $\lambda_2^{\text{printed}} = 1/4$ whereas the true
+  specialization is $\lambda_2 = 1/2$ (`errata_corollary_4_printed_lambda2_ne` in
+  [`Errata.lean`](Papers/arxiv_2404_03917/Errata.lean)). Moreover, at $\xi = (1, 0)$, even with
+  the repaired symbol weight $\prod_{j=1}^d |\xi_j|^{2\alpha_j}$, we have
+  $(2\pi)^2 \lambda_1 + \lambda_2^{\text{printed}} \psi_2^1(1, 0) = 1/2 + 1/4 = 3/4 < 1$, so for
+  **every** $z = a(1, 0) \in \mathbb{C}$, the printed $\lambda_2$ inequality exceeds $4/3 > 1$ and
+  admits no multiplier (`errata_corollary_4_printed_lambda2_no_multiplier`).
+- **Mathematical repair**: Evaluate `lambda2FracDiff` at $\mu = 2\nu$, giving
+  $\frac{1}{\nu}\bigl(\frac{(2\pi)^d}{|\alpha|\delta^2}\bigr)^{|\alpha|/\nu - 1}\prod_{\alpha_j\ne 0}\alpha_j^{\alpha_j/\nu}$
+  (`lambda2FracDiff_two_mul_eq` and `corollary_4_fracDiff_L2_even` in
+  [`FractionalDerivativeL2.lean`](Papers/arxiv_2404_03917/FractionalDerivativeL2.lean)).
+
+### 4. Parameter Scope and Explicit Domain Hypotheses
+
+- **Theorem 3 (`main.tex` line 523)**: `main.tex` states $2\nu \ge \mu > 0$, but the proof does
+  not use $2\nu \ge \mu$. `theorem_3_fracDiff_L2`
+  ([`FractionalDerivativeL2.lean`](Papers/arxiv_2404_03917/FractionalDerivativeL2.lean)) proves the
+  full theorem for all $\mu > 0$.
+- **Explicit domain guards (Theorem 1 and Corollaries 1 & 3)**: The spherical coordinate
+  parameterization $\Pi^{d-1} = [0,\pi]^{d-2} \times [0,2\pi]$ (`main.tex` line 161), positive
+  noise level $\delta > 0$, and $L^p$/integral evaluations require $d \ge 2$, $\delta > 0$, and
+  Borel measurability of $\varphi, \psi$, which are stated explicitly in
+  `theorem_1_optimalRecovery_homogeneous`, `corollary_1_genLaplace_Lp`, and
+  `corollary_3_fracDiff_Lp`.
+
 ## Source & Attribution
 
 - **Title**: *Recovery of differential operators from a noisy Fourier transform*
@@ -97,7 +135,7 @@ Every definition, proposition, theorem, corollary, and intermediate proof step i
   distributional identification $D^{k e_j} = \partial^k / \partial t_j^k$, and integer-order rewrite
   (`main.tex` lines 720–726).
 
-Two typographical/algebraic discrepancies in Section 4 of `arXiv:2404.03917v1` are documented with
+Three typographical/algebraic discrepancies in Section 4 of `arXiv:2404.03917v1` are documented with
 machine-checked counterexamples and amended statements in `## Formalization Notes` and
 [`Errata.lean`](Papers/arxiv_2404_03917/Errata.lean).
 
@@ -107,8 +145,6 @@ machine-checked counterexamples and amended statements in `## Formalization Note
   Reusable $d$-dimensional spherical coordinates on $\Pi^{d-1} = [0,\pi]^{d-2} \times [0,2\pi]$
   ($d \ge 2$), Jacobian nonnegativity, spherical change of variables for `lintegral` and Bochner
   `integral`, and the 1D radial Euler Beta-function identity.
-- [`Papers/arxiv_2404_03917.lean`](Papers/arxiv_2404_03917/): Top-level module exporting all
-  paper modules.
 - [`Papers/arxiv_2404_03917/Defs.lean`](Papers/arxiv_2404_03917/Defs.lean): Non-unitary Fourier transforms
   `nonUnitaryFourierL2` and `nonUnitaryFourierTD`, Plancherel identities, `IsHomogeneousDeg`,
   `AdmissiblePoint` ($X_p$), `opD`, `opLambda`, `recoveryClass` ($W_p$), `methodError` ($e_p$),
@@ -133,7 +169,8 @@ machine-checked counterexamples and amended statements in `## Formalization Note
   weight (Eq. (17)), domain equivalence `admissiblePoint_fracDiff_iff`, and **Corollary 3**
   (`corollary_3_fracDiff_Lp`).
 - [`Papers/arxiv_2404_03917/FractionalDerivativeL2.lean`](Papers/arxiv_2404_03917/FractionalDerivativeL2.lean): **Theorem 3**
-  (`theorem_3_fracDiff_L2`) and **Corollary 4** (`corollary_4_fracDiff_L2_even`).
+  (`theorem_3_fracDiff_L2`), $\mu = 2\nu$ parameter specializations (`lambda1FracDiff_two_mul_eq`,
+  `lambda2FracDiff_two_mul_eq`), and **Corollary 4** (`corollary_4_fracDiff_L2_even`).
 - [`Papers/arxiv_2404_03917/DistributionDerivatives.lean`](Papers/arxiv_2404_03917/DistributionDerivatives.lean): Explicit
   supremum bound `iSup_norm_opLambda_le_optimalRecoveryError`, distributional identities
   `opLambda_two_two_eq_neg_laplacian` ($\Lambda_2 = -\Delta$) and
@@ -141,7 +178,7 @@ machine-checked counterexamples and amended statements in `## Formalization Note
   integer-order rewrites `corollary_2_integer_order_rewrite` and
   `corollary_4_integer_order_rewrite`.
 - [`Papers/arxiv_2404_03917/Errata.lean`](Papers/arxiv_2404_03917/Errata.lean): Machine-checked counterexamples to the
-  two printed discrepancies in Section 4 (`main.tex` lines 534, 697, and 580–604).
+  three printed discrepancies in Section 4 (`main.tex` lines 534, 697, 580–604, and 705).
 
 ## Paper-to-Lean Correspondence
 
@@ -157,4 +194,4 @@ machine-checked counterexamples and amended statements in `## Formalization Note
 | Sec. 3, Corollary 2, Eq. (16) & lines 476–479 | Specialization $\mu = 2\nu$ via coordinate derivatives $D^{\nu e_j}$ and integer-order rewrite $\partial^\nu x / \partial t_j^\nu$ | `norm_opD_genLaplace_two_mul_sq_eq_sum`, `corollary_2_generalizedLaplace_L2_even`, `corollary_2_integer_order_rewrite` |
 | Sec. 4, Eq. (17) & Corollary 3 (lines 483–518) | Spherical weight finiteness and optimal recovery of $D^\alpha$ from $\Lambda_\mu^{\nu/2}$ for $2 < p \le \infty$ | `sphericalWeightIntegralFracDiff`, `integrableOn_sphericalWeightIntegrandFracDiff`, `optimalMethodFracDiff`, `corollary_3_fracDiff_Lp` |
 | Sec. 4, Theorem 3, Eqs. (18)–(21) (lines 522–682) | Exact $L^2$ recovery error (Eq. (18)), characterization of all optimal multipliers (repaired Eq. (20)), canonical existence, and sharp inequality (Eq. (21)) | `IsOptimalFracDiffMultiplier`, `canonicalFracDiffMultiplier`, `theorem_3_fracDiff_L2` |
-| Sec. 4, Corollary 4, Eq. (25) & lines 720–726 | Specialization $\mu = 2\nu$ via $D^{\nu e_j}$ and integer-order rewrite $\partial^\nu x / \partial t_j^\nu$ | `norm_opLambda_genLaplace_two_mul_sq_eq_sum`, `corollary_4_fracDiff_L2_even`, `corollary_4_integer_order_rewrite` |
+| Sec. 4, Corollary 4, Eq. (25) & lines 684–726 | Specialization $\mu = 2\nu$ (repaired Eq. (20) & $\lambda_2$), via $D^{\nu e_j}$ and integer-order rewrite $\partial^\nu x / \partial t_j^\nu$ | `norm_opLambda_genLaplace_two_mul_sq_eq_sum`, `lambda1FracDiff_two_mul_eq`, `lambda2FracDiff_two_mul_eq`, `corollary_4_fracDiff_L2_even`, `corollary_4_integer_order_rewrite` |

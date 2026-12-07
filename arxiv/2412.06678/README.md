@@ -1,5 +1,7 @@
 # Quadrature Rules for Splines of High Smoothness on Uniformly Refined Triangles (`arXiv:2412.06678`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Salah Eddargani, Carla Manni, and Hendrik Speleers**, *"Quadrature rules for splines of high smoothness on uniformly refined triangles"*, 2024 arXiv preprint (`arXiv:2412.06678v1`), published in *Mathematics of Computation* **95** (2026), 321–338 (DOI: `https://doi.org/10.1090/mcom/4058`).
 
 All mathematical definitions, equations, lemmas, propositions, theorems, examples, and sharpness counterexamples in the paper are formalized and proved from standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

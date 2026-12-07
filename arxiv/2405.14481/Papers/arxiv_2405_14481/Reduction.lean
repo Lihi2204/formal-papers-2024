@@ -59,6 +59,13 @@ contracting non-substitutable witnesses $e' = \lambda_{\mathrm{j}} y.\, e_0$ pro
 self-loop (`unguarded_exiC_self_loop`). Guarding $\triangle\mathrm{C}$ and $\triangle\mathrm{Cj}$
 by `e'.IsSubstitutable` and including scrutinee congruence `letCongr`/`letCongrJ` restores both
 subject reduction and strong normalization.
+
+Additionally, `CtxExpandStep` (`main.tex`, lines 991–995, 1028–1032, 1060–1064, 1096–1100)
+explicitly includes the standard named-syntax freshness guard `x ∉ e.freeVars` (reflecting
+Barendregt's variable convention). Dropping this guard breaks typing preservation
+(`CtxExpandStep.preserves_hasType`): for instance, expanding $0 : p \to p$ in $\Gamma = [(0, p
+\to p)]$ at bound variable $x = 0$ yields $\lambda 0.\, \mathsf{ap}(0, 0)$, which is ill-typed
+because the inner binder shadows $0 : p \to p$ with $0 : p$.
 -/
 
 public section

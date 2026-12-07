@@ -10,40 +10,40 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2405_14364.VerticalPotential
+public import Papers.arxiv_2405_14364.Defs
 public import PaperLib.Geometry.MetricLieGroup.SolvableSemidirect
+
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 /-!
 # Five-Dimensional Solvable Lie Group Example with Vertical Potential (Subsection 3.2.1)
 
-Formalization of Subsection 3.2.1 (`\eqref{comEx1}`–`\eqref{Ex2-lmbt}`) of Mancho Manev,
-*"Ricci--Bourguignon Almost Solitons with Special Potential on Sasaki-like Almost Contact Complex
-Riemannian Manifolds"* (`arXiv:2405.14364v1`).
+Formalization of Subsection 3.2.1 of Mancho Manev, *"Ricci--Bourguignon Almost Solitons with
+Special Potential on Sasaki-like Almost Contact Complex Riemannian Manifolds"*
+(`arXiv:2405.14364v1`).
 
 We construct the 5-dimensional simply connected solvable Lie group `ManevGroup5 p q`
-(`ℝ⁴ ⋊_{A_{p,q}} ℝ`, `n = 2`) for arbitrary parameters `p, q ∈ ℝ`, verify its commutator table
-(`\eqref{comEx1}`), B-metric structure (`\eqref{strEx1}`), Sasaki-like property, Riemann curvature
-table (`\eqref{Rex1}`), `η`-Einstein Ricci tensor `ρ = 4 η ⊗ η` (`τ = 4`, `τ^* = 0`, `τ̃ = 4`),
-and global `β`-RB-like almost soliton structure with vertical potential `ϑ = -2 t ξ` for all
-`β ∈ ℝ` (including the critical value `β = -1 / 4`).
+(`ℝ⁴ ⋊_{A_{p,q}} ℝ`, `n = 2`) for arbitrary parameters `p, q ∈ ℝ`, verify its commutator table,
+B-metric structure, Sasaki-like property, Riemann curvature table, `η`-Einstein Ricci tensor
+`ρ = 4 η ⊗ η` (`τ = 4`, `τ^* = 0`, `τ̃ = 4`), and global `β`-RB-like almost soliton structure
+with vertical potential `ϑ = -2 t ξ` for all `β ∈ ℝ` (including the critical value `β = -1 / 4`).
 
 ## Main declarations
 
 - `ManevGroup5`, `manevOp4`, `manevAccR5`, `manevAccR5_halfDim`, `manevBasisVec`
   (`e₀, e₁, e₂, e₃, e₄`).
-- `manevGroup5_commutators` (`\eqref{comEx1}`), `manevAccR5_structure_table` (`\eqref{strEx1}`),
-  `manevAccR5_isSasakiLike`, `manevAccR5_curvature_and_ricci` (`\eqref{Rex1}` and
-  `ρ = 4 η ⊗ η`, `τ = 4`, `τ^* = 0`, `τ̃ = 4`).
+- `manevGroup5_commutators`, `manevAccR5_structure_table`, `manevAccR5_isSasakiLike`,
+  `manevAccR5_standing_hypotheses_nonempty`, `manevAccR5_conformal_standing_hypotheses`,
+  `manevAccR5_curvature_and_ricci`.
 - `manevPotentialK`, `manevSolitonLambda`, `manevSolitonLambdaTilde`,
-  `manevAccR5_isRBLikeAlmostSoliton` (`\eqref{Ex2-lmkbt}`, `\eqref{Ex2-lmbt}`), and
+  `mdifferentiableAt_manevPotentialK`, `manevAccR5_isRBLikeAlmostSoliton`, and
   `source_erratum_lieDerivAssociatedMetric_counterexample`.
 
 ## Source correspondence
 
-- `main.tex`:
-  Subsection 3.2.1 (`\eqref{comEx1}`–`\eqref{Ex2-lmbt}`).
-- See `Papers/arxiv_2405_14364/README.md` (`Formalization Notes`) for the sign adjustment in
-  `𝓛_ϑ g̃` (`4 (t - 1) η ⊗ η` in place of `4 (t + 1) η ⊗ η`).
+- `main.tex`: Subsection 3.2.1 (Eqs. (44)–(48), `main.tex:652-718`).
+- See `README.md` (`Formalization Notes`) for the sign adjustment in `𝓛_ϑ g̃`
+  (`4 (t - 1) η ⊗ η` in place of `4 (t + 1) η ⊗ η`).
 -/
 
 public section
@@ -59,7 +59,7 @@ namespace Papers.arxiv_2405_14364
 /-- Ambient horizontal Euclidean space `ℝ⁴`. -/
 abbrev ManevHoriz4 := EuclideanSpace ℝ (Fin 4)
 
-/-- Derivation operator `A_{p,q} : ℝ⁴ →L[ℝ] ℝ⁴` encoding `\eqref{comEx1}`:
+/-- Derivation operator `A_{p,q} : ℝ⁴ →L[ℝ] ℝ⁴` encoding the Lie bracket table:
 `[e₀, e₁] = p e₂ + e₃ + q e₄`, `[e₀, e₂] = -p e₁ - q e₃ + e₄`,
 `[e₀, e₃] = -e₁ - q e₂ + p e₄`, `[e₀, e₄] = q e₁ - e₂ - p e₃`. -/
 def manevOp4 (p q : ℝ) : ManevHoriz4 →L[ℝ] ManevHoriz4 :=
@@ -173,6 +173,7 @@ def manevAccR5 (p q : ℝ) :
     (TauCeti.SemidirectProdR.pullbackForm (manevOp4 p q) manevBilin0)
     (isBMetric_liftManevAC p q)
 
+/-- Half-dimension `n = 2` of `manevAccR5 p q` (5-dimensional manifold). -/
 theorem manevAccR5_halfDim (p q : ℝ) : (manevAccR5 p q).halfDim = 2 := by
   rw [AlmostContactBMetricStructure.halfDim_def, Module.finrank_prod, finrank_euclideanSpace]
   norm_num
@@ -188,7 +189,7 @@ def manevBasisVec (p q : ℝ) (i : Fin 5) :
   | ⟨3, _⟩ => TauCeti.SemidirectProdR.horizLie (manevOp4 p q) (EuclideanSpace.single 2 1)
   | ⟨4, _⟩ => TauCeti.SemidirectProdR.horizLie (manevOp4 p q) (EuclideanSpace.single 3 1)
 
-/-- **Commutator relations `\eqref{comEx1}`** of `ManevGroup5 p q`. -/
+/-- Commutator relations of `ManevGroup5 p q`. -/
 theorem manevGroup5_commutators (p q : ℝ) :
     let e := manevBasisVec p q
     ⁅e 0, e 1⁆ = p • e 2 + e 3 + q • e 4 ∧
@@ -231,7 +232,7 @@ theorem manevGroup5_commutators (p q : ℝ) :
   · fin_cases i <;> fin_cases j <;>
       exact TauCeti.SemidirectProdR.bracket_horizLie_horizLie _ _
 
-/-- **Structure table `\eqref{strEx1}`** of `manevAccR5 p q` on `{e₀, e₁, e₂, e₃, e₄}`. -/
+/-- Structure table of `manevAccR5 p q` on `{e₀, e₁, e₂, e₃, e₄}`. -/
 theorem manevAccR5_structure_table (p q : ℝ) (x : ManevGroup5 p q) :
     let S := manevAccR5 p q
     let X (i : Fin 5) := mulInvariantVectorField (manevBasisVec p q i) x
@@ -622,7 +623,7 @@ private lemma manevAccR5_isEtaEinstein (p q : ℝ) : (manevAccR5 p q).IsEtaEinst
     ofProd_symm_toLinearMap_apply, LinearMap.snd_apply]
   ring
 
-/-- **Curvature tensor table `\eqref{Rex1}`** and **`η`-Einstein Ricci tensor `ρ = 4 η ⊗ η`**
+/-- Curvature tensor table and `η`-Einstein Ricci tensor `ρ = 4 η ⊗ η`
 (`τ = 4`, `τ^* = 0`, `τ̃ = 4`) of `manevAccR5 p q`. -/
 theorem manevAccR5_curvature_and_ricci (p q : ℝ) (x : ManevGroup5 p q) :
     let S := manevAccR5 p q
@@ -694,14 +695,29 @@ theorem manevAccR5_curvature_and_ricci (p q : ℝ) (x : ManevGroup5 p q) :
     (hbasis_curv 1 3 3 1).trans h13, (hbasis_curv 2 4 4 2).trans h24,
     heta, hτ, hτstar, hτtilde⟩
 
-/-- Global vertical potential function `k(x) = -2 t` (`t = x.vert`) in Subsection 3.2.1. -/
+/-- Global vertical potential function `k(x) = -2 t` (`t = x.vert`). -/
 def manevPotentialK {p q : ℝ} (x : ManevGroup5 p q) : ℝ := -2 * x.vert
 
-/-- Soliton function `λ(x) = 2 (t - 2 β)` in `\eqref{Ex2-lmbt}`. -/
+/-- Unfolding lemma for `manevPotentialK`. -/
+theorem manevPotentialK_def {p q : ℝ} (x : ManevGroup5 p q) :
+    manevPotentialK x = -2 * x.vert := by
+  unfold manevPotentialK; rfl
+
+/-- Soliton function `λ(x) = 2 (t - 2 β)` (`t = x.vert`). -/
 def manevSolitonLambda (β : ℝ) {p q : ℝ} (x : ManevGroup5 p q) : ℝ := 2 * (x.vert - 2 * β)
 
-/-- Associated soliton function `λ̃(x) = -2 (t + 2 β)` in `\eqref{Ex2-lmbt}`. -/
+/-- Unfolding lemma for `manevSolitonLambda`. -/
+theorem manevSolitonLambda_def (β : ℝ) {p q : ℝ} (x : ManevGroup5 p q) :
+    manevSolitonLambda β x = 2 * (x.vert - 2 * β) := by
+  unfold manevSolitonLambda; rfl
+
+/-- Associated soliton function `λ̃(x) = -2 (t + 2 β)` (`t = x.vert`). -/
 def manevSolitonLambdaTilde (β : ℝ) {p q : ℝ} (x : ManevGroup5 p q) : ℝ := -2 * (x.vert + 2 * β)
+
+/-- Unfolding lemma for `manevSolitonLambdaTilde`. -/
+theorem manevSolitonLambdaTilde_def (β : ℝ) {p q : ℝ} (x : ManevGroup5 p q) :
+    manevSolitonLambdaTilde β x = -2 * (x.vert + 2 * β) := by
+  unfold manevSolitonLambdaTilde; rfl
 
 private lemma vert_eq_comp_toProdDiffeomorph (p q : ℝ) :
     (fun y : ManevGroup5 p q ↦ y.vert) =
@@ -756,29 +772,29 @@ private lemma mvfderiv_manevPotentialK {p q : ℝ} (x : ManevGroup5 p q)
     add_apply, smul_apply, mvfderiv_const]
   simp only [zero_apply, smul_zero, add_zero, smul_eq_mul, mvfderiv_vert_apply]
 
-private lemma mdifferentiableAt_manevPotentialK {p q : ℝ} (x : ManevGroup5 p q) :
+/-- Pointwise differentiability of the global vertical potential function `manevPotentialK`. -/
+theorem mdifferentiableAt_manevPotentialK {p q : ℝ} (x : ManevGroup5 p q) :
     MDifferentiableAt 𝓘(ℝ, ManevHoriz4 × ℝ) 𝓘(ℝ, ℝ) (@manevPotentialK p q) x :=
   (mdifferentiableAt_const (c := (-2 : ℝ))).mul (mdifferentiableAt_vert x)
 
-/-- **Subsection 3.2.1 main verification (`\eqref{Ex2-lmkbt}`, `\eqref{Ex2-lmbt}`)**: on
-`manevAccR5 p q`, the vertical potential `ϑ = -2 t ξ` with `λ = 2 (t - 2 β)` and
+/-- On `manevAccR5 p q`, the vertical potential `ϑ = -2 t ξ` with `λ = 2 (t - 2 β)` and
 `λ̃ = -2 (t + 2 β)` defines a global `β`-RB-like almost soliton for **every** `β ∈ ℝ`
 (including `β = -1 / 4`), with `𝓛_ϑ g = 4 t g̃ - 4 (t + 1) η ⊗ η` and
 `𝓛_ϑ g̃ = -4 t g + 4 (t - 1) η ⊗ η`. -/
 theorem manevAccR5_isRBLikeAlmostSoliton (p q β : ℝ) :
-    let S := manevAccR5 p q
-    let ϑ : Π x : ManevGroup5 p q, TangentSpace 𝓘(ℝ, ManevHoriz4 × ℝ) x :=
-      fun x ↦ manevPotentialK x • S.ξ x
-    IsRBLikeAlmostSoliton S β ϑ (manevSolitonLambda β) (manevSolitonLambdaTilde β) ∧
+    IsRBLikeAlmostSoliton (manevAccR5 p q) β
+        (fun x ↦ manevPotentialK x • (manevAccR5 p q).ξ x)
+        (manevSolitonLambda β) (manevSolitonLambdaTilde β) ∧
       (∀ (x : ManevGroup5 p q) (u v : TangentSpace 𝓘(ℝ, ManevHoriz4 × ℝ) x),
-        S.metric.lieDerivMetric S.cov ϑ x u v =
-          4 * x.vert * S.associatedMetric x u v -
-            4 * (x.vert + 1) * (S.η x u * S.η x v)) ∧
+        (manevAccR5 p q).metric.lieDerivMetric (manevAccR5 p q).cov
+            (fun y ↦ manevPotentialK y • (manevAccR5 p q).ξ y) x u v =
+          4 * x.vert * (manevAccR5 p q).associatedMetric x u v -
+            4 * (x.vert + 1) * ((manevAccR5 p q).η x u * (manevAccR5 p q).η x v)) ∧
       (∀ (x : ManevGroup5 p q) (u v : TangentSpace 𝓘(ℝ, ManevHoriz4 × ℝ) x),
-        S.associatedMetric.lieDerivMetric S.associatedCov ϑ x u v =
-          -4 * x.vert * S.metric x u v +
-            4 * (x.vert - 1) * (S.η x u * S.η x v)) := by
-  dsimp only
+        (manevAccR5 p q).associatedMetric.lieDerivMetric (manevAccR5 p q).associatedCov
+            (fun y ↦ manevPotentialK y • (manevAccR5 p q).ξ y) x u v =
+          -4 * x.vert * (manevAccR5 p q).metric x u v +
+            4 * (x.vert - 1) * ((manevAccR5 p q).η x u * (manevAccR5 p q).η x v)) := by
   set S := manevAccR5 p q
   have hs := manevAccR5_isSasakiLike p q
   have hLg : ∀ (x : ManevGroup5 p q) (u v : TangentSpace 𝓘(ℝ, ManevHoriz4 × ℝ) x),
@@ -798,14 +814,16 @@ theorem manevAccR5_isRBLikeAlmostSoliton (p q β : ℝ) :
       mvfderiv_manevPotentialK x u, mvfderiv_manevPotentialK x v]
     unfold manevPotentialK
     ring
-  refine ⟨(isRBLikeAlmostSoliton_iff S β _ _ _).2 fun x u v ↦ ?_, hLg, hLgTilde⟩
+  refine ⟨(isRBLikeAlmostSoliton_iff S β _ _ _).2
+    ⟨fun x ↦ (mdifferentiableAt_manevPotentialK x).smul_section (S.mdifferentiableAt_ξ x),
+      fun x u v ↦ ?_⟩, hLg, hLgTilde⟩
   obtain ⟨_, _, _, _, _, _, _, _, _, _, heta, hτ, _, hτtilde⟩ :=
     manevAccR5_curvature_and_ricci p q x
   rw [hLg x u v, hLgTilde x u v, hτ, hτtilde, (S.isEtaEinstein_iff 0 4).1 heta x u v]
   unfold manevSolitonLambda manevSolitonLambdaTilde
   ring
 
-/-- **Counterexample for the `4 (t + 1)` sign (Subsection 3.2.1)**: the printed formula
+/-- Counterexample for the printed `4 (t + 1)` sign: the formula
 `𝓛_ϑ g̃ = -4 t g + 4 (t + 1) η ⊗ η` fails at `(ξ, ξ)` (`-4 ≠ +4`). -/
 theorem source_erratum_lieDerivAssociatedMetric_counterexample (p q : ℝ)
     (x : ManevGroup5 p q) :
@@ -820,6 +838,264 @@ theorem source_erratum_lieDerivAssociatedMetric_counterexample (p q : ℝ)
   rw [hLgTilde x ((manevAccR5 p q).ξ x) ((manevAccR5 p q).ξ x),
     (manevAccR5 p q).metric_ξ_ξ x, (manevAccR5 p q).η_ξ x]
   intro h; linarith
+
+/-- Non-vacuity witness for the standing Sasaki-like hypotheses (`Nonempty`, `IsSasakiLike`,
+and `1 ≤ halfDim`) on the 5-dimensional solvable Lie group `ManevGroup5 0 0`. -/
+theorem manevAccR5_standing_hypotheses_nonempty :
+    Nonempty (ManevGroup5 0 0) ∧ (manevAccR5 0 0).IsSasakiLike ∧ 1 ≤ (manevAccR5 0 0).halfDim :=
+  ⟨⟨1⟩, manevAccR5_isSasakiLike 0 0, by rw [manevAccR5_halfDim]; norm_num⟩
+
+private lemma mvfderiv_cos_vert (x : ManevGroup5 0 0)
+    (u : TangentSpace 𝓘(ℝ, ManevHoriz4 × ℝ) x) :
+    mvfderiv 𝓘(ℝ, ManevHoriz4 × ℝ) (fun y : ManevGroup5 0 0 ↦ Real.cos y.vert) x u =
+      -Real.sin x.vert * (manevAccR5 0 0).η x u := by
+  rw [mvfderiv_apply_eq_mfderiv_apply]
+  change mfderiv 𝓘(ℝ, ManevHoriz4 × ℝ) 𝓘(ℝ, ℝ) (Real.cos ∘ fun y : ManevGroup5 0 0 ↦ y.vert)
+    x u = _
+  rw [mfderiv_comp_apply x (Real.hasDerivAt_cos x.vert).differentiableAt.mdifferentiableAt
+      (mdifferentiableAt_vert x),
+    (Real.hasDerivAt_cos x.vert).hasFDerivAt.hasMFDerivAt.mfderiv]
+  change (ContinuousLinearMap.toSpanSingleton ℝ (-Real.sin x.vert))
+    (mvfderiv 𝓘(ℝ, ManevHoriz4 × ℝ) (fun y : ManevGroup5 0 0 ↦ y.vert) x u) = _
+  rw [ContinuousLinearMap.toSpanSingleton_apply, smul_eq_mul, mvfderiv_vert_apply]
+  ring
+
+private lemma mvfderiv_sin_vert (x : ManevGroup5 0 0)
+    (u : TangentSpace 𝓘(ℝ, ManevHoriz4 × ℝ) x) :
+    mvfderiv 𝓘(ℝ, ManevHoriz4 × ℝ) (fun y : ManevGroup5 0 0 ↦ Real.sin y.vert) x u =
+      Real.cos x.vert * (manevAccR5 0 0).η x u := by
+  rw [mvfderiv_apply_eq_mfderiv_apply]
+  change mfderiv 𝓘(ℝ, ManevHoriz4 × ℝ) 𝓘(ℝ, ℝ) (Real.sin ∘ fun y : ManevGroup5 0 0 ↦ y.vert)
+    x u = _
+  rw [mfderiv_comp_apply x (Real.hasDerivAt_sin x.vert).differentiableAt.mdifferentiableAt
+      (mdifferentiableAt_vert x),
+    (Real.hasDerivAt_sin x.vert).hasFDerivAt.hasMFDerivAt.mfderiv]
+  change (ContinuousLinearMap.toSpanSingleton ℝ (Real.cos x.vert))
+    (mvfderiv 𝓘(ℝ, ManevHoriz4 × ℝ) (fun y : ManevGroup5 0 0 ↦ y.vert) x u) = _
+  rw [ContinuousLinearMap.toSpanSingleton_apply, smul_eq_mul, mvfderiv_vert_apply]
+  ring
+
+private lemma manevAccR5_zero_cov_X1 (x : ManevGroup5 0 0)
+    (u : TangentSpace 𝓘(ℝ, ManevHoriz4 × ℝ) x) :
+    (manevAccR5 0 0).cov (mulInvariantVectorField (manevBasisVec 0 0 1)) x u =
+      (manevAccR5 0 0).metric x u (mulInvariantVectorField (manevBasisVec 0 0 3) x) •
+        (manevAccR5 0 0).ξ x := by
+  have : ContMDiffMul 𝓘(ℝ, ManevHoriz4 × ℝ) 1 (ManevGroup5 0 0) :=
+    ContMDiffMul.of_le (n := ∞) (by simp)
+  obtain ⟨a, rfl⟩ := TauCeti.exists_mulInvariantVectorField_eq u
+  let e := TauCeti.SemidirectProdR.ofProd (manevOp4 0 0)
+  obtain ⟨u₀, rfl⟩ : ∃ u₀, e u₀ = a := ⟨e.symm a, e.apply_symm_apply a⟩
+  have hX1e : mulInvariantVectorField (manevBasisVec 0 0 1) =
+      mulInvariantVectorField (e (manevProdVec 1)) := by
+    funext y; simp [manevBasisVec_eq_ofProd, e]
+  have hX3e : mulInvariantVectorField (manevBasisVec 0 0 3) x =
+      mulInvariantVectorField (e (manevProdVec 3)) x := by
+    simp [manevBasisVec_eq_ofProd, e]
+  have hξe : (manevAccR5 0 0).ξ x = mulInvariantVectorField (e (0, 1)) x := by
+    simp [manevAccR5, liftManevAC, e, TauCeti.SemidirectProdR.reebLie_def]
+  have hnp : manevNablaProd 0 0 u₀ (manevProdVec 1) = (0, manevBilin0 u₀ (manevProdVec 3)) := by
+    ext i <;> [fin_cases i; skip] <;>
+      simp [manevNablaProd, manevTwist4, manevPhi4, manevHorizBilin4_apply, manevBilin0_apply,
+        manevProdVec, manevRawVec]
+  rw [hX1e, manevAccR5_cov_mulInvariant_ofProd, hnp, hX3e, hξe,
+    show (manevAccR5 0 0).metric x (mulInvariantVectorField (e u₀) x)
+      (mulInvariantVectorField (e (manevProdVec 3)) x) = manevBilin0 u₀ (manevProdVec 3) by
+      simp [manevAccR5, leftInvariantAlmostContactBMetric_metric_mulInvariant, e]]
+  apply (tangentSpaceCastModel 𝓘(ℝ, ManevHoriz4 × ℝ) x).injective
+  simp only [e, map_smul,
+    TauCeti.SemidirectProdR.tangentSpaceCastModel_mulInvariantVectorField_ofProd, Prod.smul_mk,
+    smul_zero, smul_eq_mul, mul_one, map_zero]
+
+private lemma manevAccR5_zero_cov_X3 (x : ManevGroup5 0 0)
+    (u : TangentSpace 𝓘(ℝ, ManevHoriz4 × ℝ) x) :
+    (manevAccR5 0 0).cov (mulInvariantVectorField (manevBasisVec 0 0 3)) x u =
+      -(manevAccR5 0 0).metric x u (mulInvariantVectorField (manevBasisVec 0 0 1) x) •
+        (manevAccR5 0 0).ξ x := by
+  have : ContMDiffMul 𝓘(ℝ, ManevHoriz4 × ℝ) 1 (ManevGroup5 0 0) :=
+    ContMDiffMul.of_le (n := ∞) (by simp)
+  obtain ⟨a, rfl⟩ := TauCeti.exists_mulInvariantVectorField_eq u
+  let e := TauCeti.SemidirectProdR.ofProd (manevOp4 0 0)
+  obtain ⟨u₀, rfl⟩ : ∃ u₀, e u₀ = a := ⟨e.symm a, e.apply_symm_apply a⟩
+  have hX3e : mulInvariantVectorField (manevBasisVec 0 0 3) =
+      mulInvariantVectorField (e (manevProdVec 3)) := by
+    funext y; simp [manevBasisVec_eq_ofProd, e]
+  have hX1e : mulInvariantVectorField (manevBasisVec 0 0 1) x =
+      mulInvariantVectorField (e (manevProdVec 1)) x := by
+    simp [manevBasisVec_eq_ofProd, e]
+  have hξe : (manevAccR5 0 0).ξ x = mulInvariantVectorField (e (0, 1)) x := by
+    simp [manevAccR5, liftManevAC, e, TauCeti.SemidirectProdR.reebLie_def]
+  have hnp : manevNablaProd 0 0 u₀ (manevProdVec 3) = (0, -manevBilin0 u₀ (manevProdVec 1)) := by
+    ext i <;> [fin_cases i; skip] <;>
+      simp [manevNablaProd, manevTwist4, manevPhi4, manevHorizBilin4_apply, manevBilin0_apply,
+        manevProdVec, manevRawVec]
+  rw [hX3e, manevAccR5_cov_mulInvariant_ofProd, hnp, hX1e, hξe,
+    show (manevAccR5 0 0).metric x (mulInvariantVectorField (e u₀) x)
+      (mulInvariantVectorField (e (manevProdVec 1)) x) = manevBilin0 u₀ (manevProdVec 1) by
+      simp [manevAccR5, leftInvariantAlmostContactBMetric_metric_mulInvariant, e]]
+  apply (tangentSpaceCastModel 𝓘(ℝ, ManevHoriz4 × ℝ) x).injective
+  simp only [e, map_smul,
+    TauCeti.SemidirectProdR.tangentSpaceCastModel_mulInvariantVectorField_ofProd, Prod.smul_mk,
+    smul_zero, smul_eq_mul, mul_one, map_zero]
+
+private lemma conformal_metric_of_cov_eq
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+    {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+    (S : AlmostContactBMetricStructure I M)
+    (X1 X3 : Π x : M, TangentSpace I x) (cf sf : M → ℝ)
+    (hϑ_diff : ∀ x : M, MDiffAt (T% (fun y ↦ cf y • X1 y + (-sf y) • X3 y)) x)
+    (hcovϑ : ∀ (x : M) (u : TangentSpace I x),
+      S.cov (fun y ↦ cf y • X1 y + (-sf y) • X3 y) x u =
+        -S.η x u • (sf x • X1 x + cf x • X3 x) +
+          (cf x * S.metric x u (X3 x) + sf x * S.metric x u (X1 x)) • S.ξ x) :
+    IsConformalField S.metric (fun y ↦ cf y • X1 y + (-sf y) • X3 y) (fun _ ↦ 0) := by
+  refine (isConformalField_iff S.metric _ _).2 ⟨hϑ_diff, fun x u v ↦ ?_⟩
+  rw [← S.cov_def, ContMDiffNondegenerateMetric.lieDerivMetric_apply, hcovϑ x u, hcovϑ x v]
+  simp only [add_apply, smul_apply, map_add, map_smul, S.metric_ξ_apply, S.metric_apply_ξ,
+    smul_eq_mul, mul_zero, zero_mul]
+  rw [S.metric.apply_comm x (X1 x) v, S.metric.apply_comm x (X3 x) v]
+  ring
+
+private lemma conformal_associatedMetric_of_cov_eq
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+    {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+    (S : AlmostContactBMetricStructure I M) (hs : S.IsSasakiLike)
+    (X1 X3 : Π x : M, TangentSpace I x) (cf sf : M → ℝ)
+    (hϑ_diff : ∀ x : M, MDiffAt (T% (fun y ↦ cf y • X1 y + (-sf y) • X3 y)) x)
+    (hφX1 : ∀ x : M, S.φ x (X1 x) = X3 x)
+    (hφX3 : ∀ x : M, S.φ x (X3 x) = -X1 x)
+    (hcovϑ : ∀ (x : M) (u : TangentSpace I x),
+      S.cov (fun y ↦ cf y • X1 y + (-sf y) • X3 y) x u =
+        -S.η x u • (sf x • X1 x + cf x • X3 x) +
+          (cf x * S.metric x u (X3 x) + sf x * S.metric x u (X1 x)) • S.ξ x) :
+    IsConformalField S.associatedMetric (fun y ↦ cf y • X1 y + (-sf y) • X3 y) (fun _ ↦ 0) := by
+  refine (isConformalField_iff S.associatedMetric _ _).2 ⟨hϑ_diff, fun x u v ↦ ?_⟩
+  have hφϑ : S.φ x (cf x • X1 x + (-sf x) • X3 x) = sf x • X1 x + cf x • X3 x := by
+    simp only [map_add, map_smul, hφX1 x, hφX3 x]
+    module
+  have hηX1 : S.η x (X1 x) = 0 := by
+    rw [← neg_neg (X1 x), ← hφX3 x, map_neg, S.η_φ, neg_zero]
+  have hηX3 : S.η x (X3 x) = 0 := by
+    rw [← hφX1 x, S.η_φ]
+  have hcovA (w : TangentSpace I x) :
+      S.associatedCov (fun y ↦ cf y • X1 y + (-sf y) • X3 y) x w =
+        -S.η x w • (sf x • X1 x + cf x • X3 x) +
+          S.metric x (S.φ x w) (S.φ x (cf x • X1 x + (-sf x) • X3 x)) • S.ξ x := by
+    rw [hs.associatedCov_eq (hϑ_diff x) w, hcovϑ x w, hφϑ]
+    have hmw : S.metric x w (sf x • X1 x + cf x • X3 x) =
+        cf x * S.metric x w (X3 x) + sf x * S.metric x w (X1 x) := by
+      simp only [map_add, map_smul, smul_eq_mul]; ring
+    rw [hmw]
+    module
+  have hassoc (w w' : TangentSpace I x) :
+      S.associatedMetric x (S.associatedCov (fun y ↦ cf y • X1 y + (-sf y) • X3 y) x w) w' =
+        -S.η x w * (sf x * S.metric x w' (X3 x) - cf x * S.metric x w' (X1 x)) +
+          (sf x * S.metric x w (X3 x) - cf x * S.metric x w (X1 x)) * S.η x w' := by
+    have hm1 : S.metric x (X1 x) (S.φ x w') = S.metric x w' (X3 x) := by
+      rw [← S.metric_φ_apply, hφX1 x, S.metric.apply_comm]
+    have hm3 : S.metric x (X3 x) (S.φ x w') = -S.metric x w' (X1 x) := by
+      rw [← S.metric_φ_apply, hφX3 x, map_neg, neg_apply, S.metric.apply_comm]
+    have hn1 : S.metric x (S.φ x w) (X1 x) = S.metric x w (X3 x) := by
+      rw [S.metric_φ_apply, hφX1 x]
+    have hn3 : S.metric x (S.φ x w) (X3 x) = -S.metric x w (X1 x) := by
+      rw [S.metric_φ_apply, hφX3 x, map_neg]
+    rw [hcovA w]
+    simp only [add_apply, smul_apply, map_add, map_smul, smul_eq_mul, S.associatedMetric_apply,
+      S.η_ξ, S.metric_ξ_apply, S.η_φ, hηX1, hηX3, hφϑ, hm1, hm3, hn1, hn3]
+    ring
+  rw [← S.associatedCov_def, ContMDiffNondegenerateMetric.lieDerivMetric_apply,
+    S.associatedMetric.apply_comm x u _, hassoc u v, hassoc v u]
+  ring
+
+/-- Non-degenerate joint-hypothesis witness for the conformal-potential Sasaki-like hypotheses:
+on `ManevGroup5 0 0` equipped with `manevAccR5 0 0`, the nowhere-vanishing horizontal field
+`ϑ(x) = cos(x.vert) • e₁ - sin(x.vert) • e₃` satisfies `IsConformalField` (in fact Killing,
+`ψ = ψ̃ = 0`) with respect to both `g` and `g̃`. -/
+theorem manevAccR5_conformal_standing_hypotheses :
+    ∃ (ϑ : Π x : ManevGroup5 0 0, TangentSpace 𝓘(ℝ, ManevHoriz4 × ℝ) x),
+      (∃ x : ManevGroup5 0 0, ϑ x ≠ 0) ∧
+      Nonempty (ManevGroup5 0 0) ∧
+      (manevAccR5 0 0).IsSasakiLike ∧
+      1 ≤ (manevAccR5 0 0).halfDim ∧
+      IsConformalField (manevAccR5 0 0).metric ϑ (fun _ ↦ 0) ∧
+      IsConformalField (manevAccR5 0 0).associatedMetric ϑ (fun _ ↦ 0) := by
+  set S := manevAccR5 0 0
+  have hs : S.IsSasakiLike := manevAccR5_isSasakiLike 0 0
+  have hmul : ContMDiffMul 𝓘(ℝ, ManevHoriz4 × ℝ) ∞ (ManevGroup5 0 0) :=
+    ContMDiffMul.of_le (n := ∞) le_rfl
+  let X1 : Π x : ManevGroup5 0 0, TangentSpace 𝓘(ℝ, ManevHoriz4 × ℝ) x :=
+    fun x ↦ mulInvariantVectorField (manevBasisVec 0 0 1) x
+  let X3 : Π x : ManevGroup5 0 0, TangentSpace 𝓘(ℝ, ManevHoriz4 × ℝ) x :=
+    fun x ↦ mulInvariantVectorField (manevBasisVec 0 0 3) x
+  let cf : ManevGroup5 0 0 → ℝ := fun x ↦ Real.cos x.vert
+  let sf : ManevGroup5 0 0 → ℝ := fun x ↦ Real.sin x.vert
+  let ϑ : Π x : ManevGroup5 0 0, TangentSpace 𝓘(ℝ, ManevHoriz4 × ℝ) x :=
+    fun x ↦ cf x • X1 x + (-sf x) • X3 x
+  have hX1_diff : ∀ x : ManevGroup5 0 0,
+      MDifferentiableAt 𝓘(ℝ, ManevHoriz4 × ℝ) 𝓘(ℝ, ManevHoriz4 × ℝ).tangent (T% X1) x :=
+    fun x ↦
+      (contMDiff_mulInvariantVectorField (manevBasisVec 0 0 1)).mdifferentiable (by simp) x
+  have hX3_diff : ∀ x : ManevGroup5 0 0,
+      MDifferentiableAt 𝓘(ℝ, ManevHoriz4 × ℝ) 𝓘(ℝ, ManevHoriz4 × ℝ).tangent (T% X3) x :=
+    fun x ↦
+      (contMDiff_mulInvariantVectorField (manevBasisVec 0 0 3)).mdifferentiable (by simp) x
+  have hcf_diff : ∀ x : ManevGroup5 0 0,
+      MDifferentiableAt 𝓘(ℝ, ManevHoriz4 × ℝ) 𝓘(ℝ, ℝ) cf x := fun x ↦
+    (Real.hasDerivAt_cos x.vert).differentiableAt.mdifferentiableAt.comp x
+      (mdifferentiableAt_vert x)
+  have hsf_diff : ∀ x : ManevGroup5 0 0,
+      MDifferentiableAt 𝓘(ℝ, ManevHoriz4 × ℝ) 𝓘(ℝ, ℝ) sf x := fun x ↦
+    (Real.hasDerivAt_sin x.vert).differentiableAt.mdifferentiableAt.comp x
+      (mdifferentiableAt_vert x)
+  have hϑ_diff : ∀ x : ManevGroup5 0 0,
+      MDifferentiableAt 𝓘(ℝ, ManevHoriz4 × ℝ) 𝓘(ℝ, ManevHoriz4 × ℝ).tangent (T% ϑ) x := fun x ↦
+    mdifferentiableAt_add_section ((hcf_diff x).smul_section (hX1_diff x))
+      ((hsf_diff x).neg.smul_section (hX3_diff x))
+  have hcovϑ (x : ManevGroup5 0 0) (u : TangentSpace 𝓘(ℝ, ManevHoriz4 × ℝ) x) :
+      S.cov ϑ x u =
+        -S.η x u • (sf x • X1 x + cf x • X3 x) +
+          (cf x * S.metric x u (X3 x) + sf x * S.metric x u (X1 x)) • S.ξ x := by
+    have hϑ_eq : ϑ = (cf • X1) + ((-sf) • X3) := rfl
+    have h1 : S.cov (cf • X1) x u =
+        mvfderiv 𝓘(ℝ, ManevHoriz4 × ℝ) cf x u • X1 x + cf x • S.cov X1 x u := by
+      rw [S.cov.isCovariantDerivativeOnUniv.leibniz (hX1_diff x) (hcf_diff x) (Set.mem_univ x)]
+      simp only [add_apply, smul_apply, ContinuousLinearMap.smulRight_apply]
+      module
+    have h2 : S.cov ((-sf) • X3) x u =
+        mvfderiv 𝓘(ℝ, ManevHoriz4 × ℝ) (-sf) x u • X3 x + (-sf x) • S.cov X3 x u := by
+      rw [S.cov.isCovariantDerivativeOnUniv.leibniz (hX3_diff x) (hsf_diff x).neg
+          (Set.mem_univ x)]
+      simp only [add_apply, smul_apply, ContinuousLinearMap.smulRight_apply, Pi.neg_apply]
+      module
+    have hns :
+        mvfderiv 𝓘(ℝ, ManevHoriz4 × ℝ) (-sf) x u =
+          -mvfderiv 𝓘(ℝ, ManevHoriz4 × ℝ) sf x u := by
+      change mvfderiv 𝓘(ℝ, ManevHoriz4 × ℝ) (fun y ↦ -sf y) x u = _
+      rw [mvfderiv_fun_neg]
+      rfl
+    rw [hϑ_eq, S.cov.isCovariantDerivativeOnUniv.add ((hcf_diff x).smul_section (hX1_diff x))
+        ((hsf_diff x).neg.smul_section (hX3_diff x)) (Set.mem_univ x)]
+    change S.cov (cf • X1) x u + S.cov ((-sf) • X3) x u = _
+    rw [h1, h2, hns, mvfderiv_cos_vert x u, mvfderiv_sin_vert x u,
+      manevAccR5_zero_cov_X1 x u, manevAccR5_zero_cov_X3 x u]
+    dsimp only [cf, sf, X1, X3, S]
+    module
+  have hconf_g : IsConformalField S.metric ϑ (fun _ ↦ 0) :=
+    conformal_metric_of_cov_eq S X1 X3 cf sf hϑ_diff hcovϑ
+  have hconf_gTilde : IsConformalField S.associatedMetric ϑ (fun _ ↦ 0) :=
+    conformal_associatedMetric_of_cov_eq S hs X1 X3 cf sf hϑ_diff
+      (fun x ↦ (manevAccR5_structure_table 0 0 x).2.2.2.2.2.2.2.1)
+      (fun x ↦ (manevAccR5_structure_table 0 0 x).2.2.2.2.2.2.2.2.2.1) hcovϑ
+  have hne : ∃ x : ManevGroup5 0 0, ϑ x ≠ 0 := by
+    refine ⟨1, fun h0 ↦ ?_⟩
+    have hm1 : S.metric 1 (X1 1) (X1 1) = 1 :=
+      (manevAccR5_structure_table 0 0 1).2.1
+    have hϑ1 : ϑ 1 = X1 1 := by
+      simp [ϑ, cf, sf, TauCeti.SemidirectProdR.vert_one]
+    rw [← hϑ1, h0, map_zero] at hm1
+    norm_num at hm1
+  exact ⟨ϑ, hne, ⟨1⟩, hs, by rw [manevAccR5_halfDim]; norm_num, hconf_g, hconf_gTilde⟩
 
 end Papers.arxiv_2405_14364
 end

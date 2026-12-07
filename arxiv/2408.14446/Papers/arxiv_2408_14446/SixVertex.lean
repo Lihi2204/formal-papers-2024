@@ -47,7 +47,7 @@ Section 2.3 (`Theorem_correspondence` and `Proposition_Height_to_Permuton`) is p
 
 ## Source correspondence
 
-Corresponds to `6v_perm4.tex` (`arXiv:2408.14446v1`):
+Corresponds to `6v_perm4.tex` (`arXiv:2408.14446v2`):
 * `\label{Sections_setup_six}`, `\label{eq_6v_weight_general}`:
   `SixVertexType`, `SixVertexConfig`, `sixVertexWeight`, `sixVertexProb`,
   `DegenerateSixVertexConfig`, `tendsto_sixVertexProb_degenerate`.

@@ -38,7 +38,7 @@ Multi-step contiguous parameter recursions (Theorem 5.1) and first- and second-o
 
 ## Source correspondence
 
-- Section 5, `main.tex` lines 415–439 (`\label{e6.1}`): Theorem 5.1 and its proof.
+- Section 5, `main.tex` lines 415–439 (Theorem 5.1, Eqs. (5.1)–(5.5)): Theorem 5.1 and its proof.
 - Section 5, `main.tex` lines 475–535: 10 first-order `(θ, φ)` relations and 45 combined
   differential recursion relations.
 -/
@@ -255,7 +255,7 @@ private lemma f21_step_add_a (a b₁ b₂ c₁ c₂ : ℂ) (t₁ t₂ k₁ k₂ 
       ascPochhammer_eval_succ_left b₁ m', ascPochhammer_eval_succ_left c₁ m']
     push_cast; ring
 
-/-- First multi-step contiguous parameter recursion for `ℱ₂⁽¹⁾` (`\label{e6.1}`): shifting `a`
+/-- First multi-step contiguous parameter recursion for `ℱ₂⁽¹⁾` (Eq. (5.1)): shifting `a`
 to `a + s`. -/
 theorem discreteAppellF2₁_recursion_add_a (s : ℕ) (a b₁ b₂ c₁ c₂ : ℂ) (t₁ t₂ k₁ k₂ : ℕ)
     (hk₁ : 1 ≤ k₁) (hk₂ : 1 ≤ k₂) (x y : ℂ) :

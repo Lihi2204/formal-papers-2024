@@ -24,18 +24,16 @@ import Mathlib.Topology.Order.IntermediateValue
 /-!
 # Dimensional and Dimensionless Autonomous Stommel Box Model
 
-Formalization of Section 2.1 (`\label{sec:stommel_model}`) of Smith, Shiney-Ajay, Fleurantin, and
+Formalization of Section 2.1 of Smith, Shiney-Ajay, Fleurantin, and
 Pasmans (`arXiv:2404.07134v2`, `main_resubmit.tex`):
 
-1. **Dimensional 4-variable Stommel box model** (`\eqref{eq:main}`, `\eqref{eq:trans}`,
-   `\eqref{eq:eos}`): linear equation of state, density-driven meridional transport, and box heat
-   and salt balance equations.
-2. **Exact nondimensionalization reduction** (`\eqref{eq:dimensionless}`, `\eqref{eq:eta1}`–
-   `\eqref{eq:eta3}`): reduction of the 4-variable dimensional ODE system at zero freshwater
-   discharge ($m^* = 0$) to the 2-variable autonomous dimensionless Stommel system in $(T, S)$ with
-   transport $\Psi = T - S$.
+1. **Dimensional 4-variable Stommel box model** (Eqs. (1)–(3)): linear equation of state,
+   density-driven meridional transport, and box heat and salt balance equations.
+2. **Exact nondimensionalization reduction** (Eqs. (4)–(7)): reduction of the 4-variable
+   dimensional ODE system at zero freshwater discharge ($m^* = 0$) to the 2-variable autonomous
+   dimensionless Stommel system in $(T, S)$ with transport $\Psi = T - S$.
 3. **Thermally-driven (TH) and salinity-driven (SA) equilibria, Non-Smooth Fold (NSF), and
-   bistability** (`\eqref{eq:Stom1}`, `\eqref{eq:Stom2}`): equilibrium branch equations,
+   bistability** (Eqs. (8)–(9)): equilibrium branch equations,
    intersection at the NSF bifurcation threshold $\eta_{2c} = \eta_1 \eta_3$ on the switching
    surface $\Sigma_0 = \{(T, S) \in \mathbb{R}_{\ge 0}^2 \mid T = S\}$, uniqueness of the SA
    equilibrium branch for $\eta_2 \ge \eta_1 \eta_3$, and existence of three distinct steady-state
@@ -45,13 +43,13 @@ Pasmans (`arXiv:2404.07134v2`, `main_resubmit.tex`):
 ## Main declarations
 
 * `dimWaterDensity`, `dimFlowRate`, `dimFlowRate_eq_diff`: linear equation of state and volume
-  transport (`\eqref{eq:eos}`, `\eqref{eq:trans}`).
+  transport (Eqs. (2)–(3)).
 * `dimBoxTempEqRHS`, `dimBoxSaltEqRHS`, `dimBoxTempPolarRHS`, `dimBoxSaltPolarRHS`: dimensional
-  four-equation Stommel box right-hand sides (`\eqref{eq:main}`).
+  four-equation Stommel box right-hand sides (Eq. (1)).
 * `meanMeridionalWidth`, `nondimTemp`, `nondimSalt`, `nondimTransport`, `nondimTime`,
   `nondimEta1`, `nondimEta2`, `nondimEta3`: nondimensionalization scalings.
 * `stommelFieldF`, `stommelFieldG`, `stommelVectorField`, `dim_to_nondim_reduction`:
-  dimensionless autonomous Stommel vector field and reduction theorem (`\eqref{eq:dimensionless}`).
+  dimensionless autonomous Stommel vector field and reduction theorem (Eq. (4)).
 * `IsTHRegime`, `IsSARegime`, `switchingSet`, `nsfThreshold`, `thEquilibriumEta2`,
   `saEquilibriumEta2`, `IsStommelEquilibrium`, `thEquilibriumCurve_iff`,
   `saEquilibriumCurve_iff`, `nsf_intersection_at_zero`, `exists_unique_saEquilibrium`,
@@ -59,37 +57,36 @@ Pasmans (`arXiv:2404.07134v2`, `main_resubmit.tex`):
 
 ## Source correspondence
 
-* `main_resubmit.tex`, Section 2.1 (`\label{sec:stommel_model}`),
-  equations `\eqref{eq:main}`–`\eqref{eq:Stom2}`.
+* `main_resubmit.tex`, Section 2.1, Eqs. (1)–(9).
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology
 
 namespace Papers.arxiv_2404_07134
 
-/-! ### 1. Dimensional Stommel Box Model (`\eqref{eq:main}`, `\eqref{eq:trans}`) -/
+/-! ### 1. Dimensional Stommel Box Model (Eqs. (1)–(3)) -/
 
-/-- Linear equation of state `\eqref{eq:eos}` relating water density `\rho_*` to temperature
+/-- Linear equation of state (Eq. (3)) relating water density `\rho_*` to temperature
 `T_*` and salinity `S_*`. -/
-def dimWaterDensity (ρ₀ T₀ S₀ αT αS T S : ℝ) : ℝ :=
+@[expose] def dimWaterDensity (ρ₀ T₀ S₀ αT αS T S : ℝ) : ℝ :=
   ρ₀ * (1 - αT * (T - T₀) + αS * (S - S₀))
 
 theorem dimWaterDensity_def (ρ₀ T₀ S₀ αT αS T S : ℝ) :
     dimWaterDensity ρ₀ T₀ S₀ αT αS T S =
       ρ₀ * (1 - αT * (T - T₀) + αS * (S - S₀)) := rfl
 
-/-- Meridional volume flow rate `\eqref{eq:trans}` driven by polar-minus-equatorial density
+/-- Meridional volume flow rate (Eq. (2)) driven by polar-minus-equatorial density
 difference `\Psi_* = \gamma \Delta x \Delta z (\rho_{p*} - \rho_{e*}) / \rho_0`. -/
-noncomputable def dimFlowRate (γ dx dz ρ₀ ρp ρe : ℝ) : ℝ :=
+@[expose] noncomputable def dimFlowRate (γ dx dz ρ₀ ρp ρe : ℝ) : ℝ :=
   γ * dx * dz * (ρp - ρe) / ρ₀
 
 theorem dimFlowRate_def (γ dx dz ρ₀ ρp ρe : ℝ) :
     dimFlowRate γ dx dz ρ₀ ρp ρe = γ * dx * dz * (ρp - ρe) / ρ₀ := rfl
 
-/-- Under the linear equation of state `\eqref{eq:eos}` with `ρ₀ ≠ 0`, the dimensional flow rate
-`\eqref{eq:trans}` is a linear combination of the equatorial-minus-polar temperature and salinity
+/-- Under the linear equation of state (Eq. (3)) with `ρ₀ ≠ 0`, the dimensional flow rate
+(Eq. (2)) is a linear combination of the equatorial-minus-polar temperature and salinity
 differences. -/
 theorem dimFlowRate_eq_diff {γ dx dz ρ₀ T₀ S₀ αT αS Te Se Tp Sp : ℝ} (hρ₀ : ρ₀ ≠ 0) :
     dimFlowRate γ dx dz ρ₀
@@ -104,28 +101,28 @@ theorem dimFlowRate_eq_diff {γ dx dz ρ₀ T₀ S₀ αT αS Te Se Tp Sp : ℝ}
   rw [hdiff]
   field_simp [hρ₀]
 
-/-- Right-hand side of the equatorial box temperature equation in `\eqref{eq:main}`. -/
-def dimBoxTempEqRHS (kT dx dye Te Ta_e Tp Ψ_dim : ℝ) : ℝ :=
+/-- Right-hand side of the equatorial box temperature equation in Eq. (1). -/
+@[expose] def dimBoxTempEqRHS (kT dx dye Te Ta_e Tp Ψ_dim : ℝ) : ℝ :=
   kT * dx * dye * (Ta_e - Te) + |Ψ_dim| * (Tp - Te)
 
-/-- Right-hand side of the equatorial box salinity equation in `\eqref{eq:main}`. -/
-def dimBoxSaltEqRHS (kS dx dye Se Sa_e Sp Ψ_dim : ℝ) : ℝ :=
+/-- Right-hand side of the equatorial box salinity equation in Eq. (1). -/
+@[expose] def dimBoxSaltEqRHS (kS dx dye Se Sa_e Sp Ψ_dim : ℝ) : ℝ :=
   kS * dx * dye * (Sa_e - Se) + |Ψ_dim| * (Sp - Se)
 
-/-- Right-hand side of the polar box temperature equation in `\eqref{eq:main}`. -/
-def dimBoxTempPolarRHS (kT dx dyp Tp Ta_p Te Ψ_dim : ℝ) : ℝ :=
+/-- Right-hand side of the polar box temperature equation in Eq. (1). -/
+@[expose] def dimBoxTempPolarRHS (kT dx dyp Tp Ta_p Te Ψ_dim : ℝ) : ℝ :=
   kT * dx * dyp * (Ta_p - Tp) + |Ψ_dim| * (Te - Tp)
 
-/-- Right-hand side of the polar box salinity equation in `\eqref{eq:main}` with freshwater
+/-- Right-hand side of the polar box salinity equation in Eq. (1) with freshwater
 discharge rate `m^*`. -/
-def dimBoxSaltPolarRHS (kS dx dyp Sp Sa_p Se Ψ_dim m_star : ℝ) : ℝ :=
+@[expose] def dimBoxSaltPolarRHS (kS dx dyp Sp Sa_p Se Ψ_dim m_star : ℝ) : ℝ :=
   kS * dx * dyp * (Sa_p - Sp) + |Ψ_dim| * (Se - Sp) - m_star * Sp
 
-/-! ### 2. Nondimensionalization & Reduction to 2 Variables (`\eqref{eq:dimensionless}`) -/
+/-! ### 2. Nondimensionalization & Reduction to 2 Variables (Eq. (4)) -/
 
 /-- Harmonic-mean meridional width `\overline{\Delta y} = \Delta y_p \Delta y_e /
 (\Delta y_p + \Delta y_e)`. -/
-noncomputable def meanMeridionalWidth (dyp dye : ℝ) : ℝ :=
+@[expose] noncomputable def meanMeridionalWidth (dyp dye : ℝ) : ℝ :=
   dyp * dye / (dyp + dye)
 
 theorem meanMeridionalWidth_pos {dyp dye : ℝ} (hdyp : 0 < dyp) (hdye : 0 < dye) :
@@ -140,34 +137,34 @@ theorem inv_meanMeridionalWidth {dyp dye : ℝ} (hdyp : dyp ≠ 0) (hdye : dye �
   ring
 
 /-- Dimensionless temperature difference `T`. -/
-noncomputable def nondimTemp (dz γ αT dyp dye kT Te Tp : ℝ) : ℝ :=
+@[expose] noncomputable def nondimTemp (dz γ αT dyp dye kT Te Tp : ℝ) : ℝ :=
   dz * γ * αT / (meanMeridionalWidth dyp dye * kT) * (Te - Tp)
 
 /-- Dimensionless salinity difference `S`. -/
-noncomputable def nondimSalt (dz γ αS dyp dye kT Se Sp : ℝ) : ℝ :=
+@[expose] noncomputable def nondimSalt (dz γ αS dyp dye kT Se Sp : ℝ) : ℝ :=
   dz * γ * αS / (meanMeridionalWidth dyp dye * kT) * (Se - Sp)
 
 /-- Dimensionless meridional transport `\Psi`. -/
-noncomputable def nondimTransport (dyp dye dx kT Ψ_dim : ℝ) : ℝ :=
+@[expose] noncomputable def nondimTransport (dyp dye dx kT Ψ_dim : ℝ) : ℝ :=
   Ψ_dim / (meanMeridionalWidth dyp dye * dx * kT)
 
 /-- Dimensionless time `t = (k_T / \Delta z) t_*`. -/
-noncomputable def nondimTime (kT dz t_dim : ℝ) : ℝ :=
+@[expose] noncomputable def nondimTime (kT dz t_dim : ℝ) : ℝ :=
   kT / dz * t_dim
 
-/-- Dimensionless thermal forcing parameter `\eta_1` (`\eqref{eq:eta1}`). -/
-noncomputable def nondimEta1 (dz γ αT dyp dye kT Ta_e Ta_p : ℝ) : ℝ :=
+/-- Dimensionless thermal forcing parameter `\eta_1` (Eq. (5)). -/
+@[expose] noncomputable def nondimEta1 (dz γ αT dyp dye kT Ta_e Ta_p : ℝ) : ℝ :=
   dz * γ * αT / (meanMeridionalWidth dyp dye * kT) * (Ta_e - Ta_p)
 
-/-- Dimensionless haline forcing parameter `\eta_2` (`\eqref{eq:eta2}`). -/
-noncomputable def nondimEta2 (kS kT dz γ αS dyp dye Sa_e Sa_p : ℝ) : ℝ :=
+/-- Dimensionless haline forcing parameter `\eta_2` (Eq. (6)). -/
+@[expose] noncomputable def nondimEta2 (kS kT dz γ αS dyp dye Sa_e Sa_p : ℝ) : ℝ :=
   kS / kT * (dz * γ * αS / (meanMeridionalWidth dyp dye * kT) * (Sa_e - Sa_p))
 
-/-- Dimensionless diffusivity ratio `\eta_3 = k_S / k_T` (`\eqref{eq:eta3}`). -/
-noncomputable def nondimEta3 (kS kT : ℝ) : ℝ :=
+/-- Dimensionless diffusivity ratio `\eta_3 = k_S / k_T` (Eq. (7)). -/
+@[expose] noncomputable def nondimEta3 (kS kT : ℝ) : ℝ :=
   kS / kT
 
-/-- Under `\eqref{eq:trans}` and `\eqref{eq:eos}`, the dimensionless transport equals `T - S`. -/
+/-- Under Eqs. (2) and (3), the dimensionless transport equals `T - S`. -/
 theorem nondimTransport_eq_temp_sub_salt
     {γ dx dz dyp dye kT ρ₀ T₀ S₀ αT αS Te Se Tp Sp : ℝ}
     (hdx : dx ≠ 0) (hdyp : dyp ≠ 0) (hdye : dye ≠ 0) (hsum : dyp + dye ≠ 0)
@@ -185,30 +182,30 @@ theorem nondimTransport_eq_temp_sub_salt
   field_simp [hy, hdx, hkT]
 
 /-- First component `f(T, S) = \eta_1 - T(1 + |T - S|)` of the autonomous dimensionless Stommel
-vector field (`\eqref{eq:dimensionless}`). -/
-def stommelFieldF (η₁ T S : ℝ) : ℝ :=
+vector field (Eq. (4)). -/
+@[expose] def stommelFieldF (η₁ T S : ℝ) : ℝ :=
   η₁ - T * (1 + |T - S|)
 
 theorem stommelFieldF_def (η₁ T S : ℝ) :
     stommelFieldF η₁ T S = η₁ - T * (1 + |T - S|) := rfl
 
 /-- Second component `g(T, S) = \eta_2 - S(\eta_3 + |T - S|)` of the autonomous dimensionless
-Stommel vector field (`\eqref{eq:dimensionless}`). -/
-def stommelFieldG (η₂ η₃ T S : ℝ) : ℝ :=
+Stommel vector field (Eq. (4)). -/
+@[expose] def stommelFieldG (η₂ η₃ T S : ℝ) : ℝ :=
   η₂ - S * (η₃ + |T - S|)
 
 theorem stommelFieldG_def (η₂ η₃ T S : ℝ) :
     stommelFieldG η₂ η₃ T S = η₂ - S * (η₃ + |T - S|) := rfl
 
 /-- Planar autonomous dimensionless Stommel vector field `(f(T, S), g(T, S))`. -/
-def stommelVectorField (η₁ η₂ η₃ : ℝ) (p : ℝ × ℝ) : ℝ × ℝ :=
+@[expose] def stommelVectorField (η₁ η₂ η₃ : ℝ) (p : ℝ × ℝ) : ℝ × ℝ :=
   (stommelFieldF η₁ p.1 p.2, stommelFieldG η₂ η₃ p.1 p.2)
 
 theorem stommelVectorField_def (η₁ η₂ η₃ : ℝ) (p : ℝ × ℝ) :
     stommelVectorField η₁ η₂ η₃ p =
       (stommelFieldF η₁ p.1 p.2, stommelFieldG η₂ η₃ p.1 p.2) := rfl
 
-/-- **Dimensional-to-dimensionless reduction (`\eqref{eq:main}`–`\eqref{eq:dimensionless}`)**:
+/-- **Dimensional-to-dimensionless reduction (Eqs. (1)–(4))**:
 when `m^* = 0` and the physical box parameters are positive, every solution
 `(Te, Se, Tp, Sp)` of the 4-variable dimensional Stommel box model reduces under the rescaling
 `t_* = (\Delta z / k_T) t` to a solution `(T, S)` of the 2-variable autonomous dimensionless
@@ -298,37 +295,37 @@ theorem dim_to_nondim_reduction
     field_simp [hdx.ne', hdz.ne', hdyp.ne', hdye.ne', hsum_ne, hkT.ne']
     ring
 
-/-! ### 3. TH and SA Regimes, Equilibrium Curves (`\eqref{eq:Stom1}`, `\eqref{eq:Stom2}`) & NSF -/
+/-! ### 3. TH and SA Regimes, Equilibrium Curves (Eqs. (8), (9)) & NSF -/
 
 /-- Thermally-driven (TH) circulation regime `\Psi = T - S \ge 0`. -/
-def IsTHRegime (T S : ℝ) : Prop :=
+@[expose] def IsTHRegime (T S : ℝ) : Prop :=
   0 ≤ T - S
 
 /-- Salinity-driven (SA) circulation regime `\Psi = T - S \le 0`. -/
-def IsSARegime (T S : ℝ) : Prop :=
+@[expose] def IsSARegime (T S : ℝ) : Prop :=
   T - S ≤ 0
 
 /-- Non-smooth switching surface `\Sigma_0 = \{(T, S) \in \mathbb{R}_{\ge 0}^2 \mid T = S\}`
 separating the TH and SA regimes. -/
-def switchingSet : Set (ℝ × ℝ) :=
+@[expose] def switchingSet : Set (ℝ × ℝ) :=
   {p | 0 ≤ p.1 ∧ 0 ≤ p.2 ∧ p.1 = p.2}
 
 /-- Non-Smooth Fold (NSF) bifurcation threshold `\eta_{2c} = \eta_1 \eta_3`. -/
-def nsfThreshold (η₁ η₃ : ℝ) : ℝ :=
+@[expose] def nsfThreshold (η₁ η₃ : ℝ) : ℝ :=
   η₁ * η₃
 
-/-- Equilibrium `\eta_2(\Psi)` curve in the TH regime (`\eqref{eq:Stom1}`):
+/-- Equilibrium `\eta_2(\Psi)` curve in the TH regime (Eq. (8)):
 `\eta_2 = -\Psi^2 - \eta_3 \Psi + \eta_1 (\eta_3 + \Psi)/(1 + \Psi)`. -/
-noncomputable def thEquilibriumEta2 (η₁ η₃ Ψ : ℝ) : ℝ :=
+@[expose] noncomputable def thEquilibriumEta2 (η₁ η₃ Ψ : ℝ) : ℝ :=
   -Ψ ^ 2 - η₃ * Ψ + η₁ * ((η₃ + Ψ) / (1 + Ψ))
 
-/-- Equilibrium `\eta_2(\Psi)` curve in the SA regime (`\eqref{eq:Stom2}`):
+/-- Equilibrium `\eta_2(\Psi)` curve in the SA regime (Eq. (9)):
 `\eta_2 = \Psi^2 - \eta_3 \Psi + \eta_1 (\eta_3 - \Psi)/(1 - \Psi)`. -/
-noncomputable def saEquilibriumEta2 (η₁ η₃ Ψ : ℝ) : ℝ :=
+@[expose] noncomputable def saEquilibriumEta2 (η₁ η₃ Ψ : ℝ) : ℝ :=
   Ψ ^ 2 - η₃ * Ψ + η₁ * ((η₃ - Ψ) / (1 - Ψ))
 
-/-- Equilibrium condition `f(T, S) = 0` and `g(T, S) = 0` for `\eqref{eq:dimensionless}`. -/
-def IsStommelEquilibrium (η₁ η₂ η₃ T S : ℝ) : Prop :=
+/-- Equilibrium condition `f(T, S) = 0` and `g(T, S) = 0` for Eq. (4). -/
+@[expose] def IsStommelEquilibrium (η₁ η₂ η₃ T S : ℝ) : Prop :=
   stommelFieldF η₁ T S = 0 ∧ stommelFieldG η₂ η₃ T S = 0
 
 /-- Steady-state coordinate formulas `T = \eta_1 / (1 + |\Psi|)` and
@@ -349,7 +346,7 @@ theorem stommelEquilibrium_iff {η₁ η₂ η₃ T S : ℝ} (hη₃ : 0 < η₃
     have hS' : S * (η₃ + |T - S|) = η₂ := (eq_div_iff h2).mp hS
     exact ⟨by linarith, by linarith⟩
 
-/-- **TH-regime equilibrium curve (`\eqref{eq:Stom1}`)**: when `0 < \eta_3` and
+/-- **TH-regime equilibrium curve (Eq. (8))**: when `0 < \eta_3` and
 `\Psi = T - S \ge 0`, `(T, S)` is an equilibrium if and only if `T = \eta_1 / (1 + \Psi)`,
 `S = \eta_2 / (\eta_3 + \Psi)`, and `\eta_2` lies on `thEquilibriumEta2 \eta_1 \eta_3 \Psi`. -/
 theorem thEquilibriumCurve_iff {η₁ η₂ η₃ T S : ℝ} (hη₃ : 0 < η₃) (hTH : IsTHRegime T S) :
@@ -370,7 +367,7 @@ theorem thEquilibriumCurve_iff {η₁ η₂ η₃ T S : ℝ} (hη₃ : 0 < η₃
   field_simp [h1, h2] at hΨ ⊢
   linarith
 
-/-- **SA-regime equilibrium curve (`\eqref{eq:Stom2}`)**: when `0 < \eta_3` and
+/-- **SA-regime equilibrium curve (Eq. (9))**: when `0 < \eta_3` and
 `\Psi = T - S \le 0`, `(T, S)` is an equilibrium if and only if `T = \eta_1 / (1 - \Psi)`,
 `S = \eta_2 / (\eta_3 - \Psi)`, and `\eta_2` lies on `saEquilibriumEta2 \eta_1 \eta_3 \Psi`. -/
 theorem saEquilibriumCurve_iff {η₁ η₂ η₃ T S : ℝ} (hη₃ : 0 < η₃) (hSA : IsSARegime T S) :
@@ -600,7 +597,7 @@ theorem exists_three_equilibria_bistable {η₁ η₃ : ℝ}
   · intro h; rw [h] at hΨ₀_neg; linarith
   · intro h; have := congrArg (fun q : ℝ × ℝ ↦ q.1 - q.2) h; linarith
 
-/-- Concrete parameter check for Figure 2 (`\label{fig:bif1}`): at `\eta_1 = 3` and `\eta_3 = 0.1`,
+/-- Concrete parameter check for Figure 2: at `\eta_1 = 3` and `\eta_3 = 0.1`,
 the Non-Smooth Fold threshold is `\eta_{2c} = 0.3` and the three-equilibrium bistability regime
 holds. -/
 theorem benchmark_bif1_bistable :

@@ -1,8 +1,10 @@
 # A Successive Refinement for Solving Stochastic Programs with Decision-Dependent Random Capacities
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-The items below record five statement discrepancies identified in the compiled LaTeX source of Hugh Medal and Samuel Affar, *A Successive Refinement for Solving Stochastic Programs with Decision-Dependent Random Capacities* (`arXiv:2409.08403v1`, `ArXiV.tex`, compiled lines 107–815 prior to `\end{document}`), followed by two minor display-equation typo adjustments. Every statement discrepancy is witnessed by a compiling Lean counterexample on genuine `RecourseLP`, `InterdictionNetwork`, `gridInterdictionNetwork`, or `SupportPartitionTree` instances satisfying all standing assumptions of the paper, and paired with a formally verified repair in `ErrataWitnesses.lean`, `BoundsAndTrees.lean`, `Algorithm.lean`, and `NetworkInterdiction.lean`.
+The items below record five statement discrepancies identified in the compiled LaTeX source of Hugh Medal and Samuel Affar, *A Successive Refinement for Solving Stochastic Programs with Decision-Dependent Random Capacities* (`arXiv:2409.08403v1`, `ArXiV.tex`, compiled lines 107–815 prior to `\end{document}`), followed by two minor display-equation typo adjustments. Every statement discrepancy is witnessed by a compiling Lean counterexample on genuine `RecourseLP`, `InterdictionNetwork`, `gridInterdictionNetwork`, or `SupportPartitionTree` instances satisfying all standing assumptions of the paper, and paired with a formally verified repair in `ErrataWitnesses.lean`, `BoundsAndTrees.lean`, `DynamicEpigraph.lean`, `Algorithm.lean`, and `NetworkInterdiction.lean`.
 
 ### 1. Penalized Recourse Formulation and Multi-Level Concavity
 
@@ -20,7 +22,7 @@ The items below record five statement discrepancies identified in the compiled L
 - **Source location**: Section 5.2 (line 424) and Algorithm 1, line 15 (source line 453).
 - **Note**: Line 424 selects the splitting component `i'` minimizing `\sum_{\kappa=0}^K \kappa (\sum_{\ell=0}^L f_i(\kappa; \ell) x_{i\ell}) D^{\Lambda(\lambda,i,\kappa)}(x)` (while Algorithm 1, line 15 omits `\kappa` and retains the marginal factor `\sum_{\ell=0}^L f_i(\kappa; \ell) x_{i\ell}`). Because each child leaf gap `D^{\Lambda(\lambda,i,\kappa)}(x)` already includes the full leaf probability `\mathbb{P}[\Lambda(\lambda,i,\kappa) \mid x] = \mathbb{P}[\lambda \mid x] \mathbb{P}[\xi_i = \kappa \mid x]`, the post-refinement bound gap decomposes as `\overline{w}(x; \mathcal{T}') - \underline{w}(x; \mathcal{T}') = (\overline{w}(x; \mathcal{T}) - \underline{w}(x; \mathcal{T})) - D^\lambda(x) + \sum_{\kappa=0}^K D^{\Lambda(\lambda,i,\kappa)}(x)`. The extra marginal weight (or `\kappa` weight) distorts the selection criterion and can choose a component yielding a strictly larger bound gap after splitting.
 - **Counterexample**: `exists_section52_selection_discrepancy` ([`ErrataWitnesses.lean`](Papers/arxiv_2409_08403/ErrataWitnesses.lean)) constructs a complete-recourse `n = 2, K = 1` LP (`b = [5/4]`, `q = [0, 1, 3]`, `u = [1, 1]`, `M = [3, 2]`, binary dual-optimal `\beta \le M`) with marginals `p_0 = (3/4, 1/4)` and `p_1 = (9/10, 1/10)`, showing that both `selectMinExpectedGapCoord` (Algorithm 1, line 15) and `selectMinKappaWeightedCoord` (line 424) pick component `i = 1` (post-split bound gap `9/160`), whereas `selectMinRefinedGapCoord` picks component `i = 0` (post-split bound gap `3/80 < 9/160`).
-- **Formalized statement**: `refinedChildGapSum`, `sum_leafGap_refineLeaf_eq`, `selectMinRefinedGapCoord`, and `selectMinRefinedGapCoord_minimizes_boundGap` ([`Algorithm.lean`](Papers/arxiv_2409_08403/Algorithm.lean)).
+- **Formalized statement**: `refinedChildGapSum`, `sum_leafGap_refineLeaf_eq`, `selectMinRefinedGapCoord`, and `selectMinRefinedGapCoord_minimizes_boundGap` ([`DynamicEpigraph.lean`](Papers/arxiv_2409_08403/DynamicEpigraph.lean)), plus `exists_expectedChildGap_argmin_discrepancy_witness` ([`Algorithm.lean`](Papers/arxiv_2409_08403/Algorithm.lean)).
 
 ### 3. Flow-Conservation Sign Convention in Network Interdiction
 
@@ -58,15 +60,11 @@ The items below record five statement discrepancies identified in the compiled L
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
-## Overview & Formalization Scope
+## Overview
 
-This repository directory provides a `sorry`-free Lean 4 formalization of Hugh Medal and Samuel Affar's paper on two-stage *stochastic programs with decision-dependent random capacities* (SP-DDRC), proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
+This repository directory provides a `sorry`-free Lean 4 formalization of Hugh Medal and Samuel Affar's paper on two-stage *stochastic programs with decision-dependent random capacities* (SP-DDRC) (`arXiv:2409.08403v1`, `ArXiV.tex`, compiled lines 107–815 up to `\end{document}`), proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
-### Scope Boundaries
-
-- **Formalized mathematical content**: All compiled mathematical models, structural results, partition-tree bounds, dynamic tree-epigraph reformulations, fixed-candidate successive refinement (`sraStep`) dynamics, finite termination, and `\varepsilon`-optimality guarantees, stochastic maximum-flow network interdiction duality, McCormick envelope binary exactness, square grid benchmark networks and arc/scenario counts, and the conditional-independence mixture extension (`ArXiV.tex`, lines 107–815 up to `\end{document}`, excluding `%`-commented draft fragments).
-- **Outside formal proof scope**: Outer branch-and-bound node-queue scheduling over fractional LP relaxations in Algorithm 1 and the empirical solver runtime, optimality gap, and refinement-count timing experiments reported in Section 6.3 (`Tables 1–3`, run via Gurobi branch-and-cut callbacks). The inner refinement step at fixed integral candidates (`sraStep`), grid network geometry (`gridInterdictionNetwork`), exact arc counts (`30, 56, 90, 132, 182, 240`), support cardinalities, and parameter formulas (`Det-Opt-Bin`, `Det-Opt`, `Uniform`) are formalized and instantiated on concrete witnesses (`exists_sra_refinement_witness`, `exists_nontrivial_grid3x3_interdiction_witness`).
-- **Discrepancies documented in `## Formalization Notes`**: Five statement discrepancies identified in the compiled preprint—covering the uncapacitated penalized recourse formulation and multi-level concavity claim, the Section 5.2 component-selection weighting factor, and three sign/orientation slips in the Section 6.1 network interdiction model—are witnessed by explicit compiling counterexamples on genuine carriers and accompanied by proved repairs in [`ErrataWitnesses.lean`](Papers/arxiv_2409_08403/ErrataWitnesses.lean) and `## Formalization Notes`, together with two minor display-equation typo adjustments.
+The formalization covers all compiled mathematical models, structural theorems (`Theorem 1`, `Theorem 2`, `Corollaries 1–4`, `Definition 1`), dynamic tree-epigraph reformulation, inner fixed-candidate successive refinement (`sraStep`) dynamics, finite termination, and `\varepsilon`-optimality guarantees, stochastic maximum-flow network interdiction duality, McCormick envelope binary exactness, square grid benchmark networks (`3 × 3` through `8 × 8` with `30, 56, 90, 132, 182, 240` arcs), scenario counts, parameter regimes (`Det-Opt-Bin`, `Det-Opt`, `Uniform`), concrete non-degenerate witnesses (`exists_sra_refinement_witness`, `exists_nontrivial_grid3x3_interdiction_witness`), and the conditional-independence mixture extension (`Eq. (28)`). Five statement discrepancies and two minor display-equation adjustments identified in the compiled preprint are witnessed by explicit compiling counterexamples on genuine carriers and paired with proved repairs in [`ErrataWitnesses.lean`](Papers/arxiv_2409_08403/ErrataWitnesses.lean) and `## Formalization Notes`.
 
 ## Source-to-Module Mapping
 
@@ -87,7 +85,7 @@ Reusable stochastic programming and support-refinement infrastructure developed 
 
 ## Verification
 
-Build the full umbrella module cleanly with:
+Build the Lean 4 formalization library cleanly with:
 
 ```bash
 lake build

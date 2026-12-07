@@ -10,17 +10,6 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-/-
-Source paper attribution (adapted work):
-Adapted (AI-generated Lean 4 formalization) from: Egon Peršak, Miguel F. Anjos,
-"Decision-Focused Forecasting: A Differentiable Multistage Optimisation Architecture",
-arXiv:2405.14719, https://arxiv.org/abs/2405.14719. Original paper copyright (c) 2025 the
-author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
-without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
-Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-endorsement by the original authors is implied. See README.md.
--/
-
 public import PaperLib.Optimization.NonlinearProgramming.QuadraticProgram
 public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import Papers.arxiv_2405_14719.MultistageSetting
@@ -97,7 +86,7 @@ In `main.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2405_14719
 
@@ -130,7 +119,7 @@ structure BatteryStorageParams where
 /-- Validity conditions for `BatteryStorageParams`: positive horizon `h`, strictly positive
 quadratic weights `lam` and `eps`, positive charging efficiency `gamma`, non-negative charge and
 discharge limits `cIn` and `cOut`, and strictly positive capacity `cap`. -/
-def IsValidBatteryParams (p : BatteryStorageParams) : Prop :=
+@[expose] def IsValidBatteryParams (p : BatteryStorageParams) : Prop :=
   0 < p.h ∧ 0 < p.lam ∧ 0 < p.eps ∧ 0 < p.gamma ∧ 0 ≤ p.cIn ∧ 0 ≤ p.cOut ∧ 0 < p.cap
 
 theorem isValidBatteryParams_def (p : BatteryStorageParams) :
@@ -138,15 +127,14 @@ theorem isValidBatteryParams_def (p : BatteryStorageParams) :
       (0 < p.h ∧ 0 < p.lam ∧ 0 < p.eps ∧ 0 < p.gamma ∧ 0 ≤ p.cIn ∧ 0 ≤ p.cOut ∧ 0 < p.cap) :=
   rfl
 
-@[simp, grind =]
 lemma isValidBatteryParams_iff (p : BatteryStorageParams) :
     IsValidBatteryParams p ↔
-      0 < p.h ∧ 0 < p.lam ∧ 0 < p.eps ∧ 0 < p.gamma ∧ 0 ≤ p.cIn ∧ 0 ≤ p.cOut ∧ 0 < p.cap :=
-  Iff.rfl
+      0 < p.h ∧ 0 < p.lam ∧ 0 < p.eps ∧ 0 < p.gamma ∧ 0 ≤ p.cIn ∧ 0 ≤ p.cOut ∧ 0 < p.cap := by
+  cases p; rfl
 
 /-- Exact Section 4.1 benchmark parameter instantiation (`h = 48`, `λ = 0.1`, `ε = 0.05`,
 `γ = 0.9`, `c^{in} = 0.5`, `c^{out} = 0.2`, `B = 1`). -/
-noncomputable def batteryDefaultParams : BatteryStorageParams where
+@[expose] noncomputable def batteryDefaultParams : BatteryStorageParams where
   h := 48
   lam := 1 / 10
   eps := 1 / 20
@@ -156,7 +144,7 @@ noncomputable def batteryDefaultParams : BatteryStorageParams where
   cap := 1
 
 /-- Default initial stored energy $s_{-1} = B / 2 = 1 / 2$ in Section 4.1. -/
-noncomputable def sInitDefault : ℝ := 1 / 2
+@[expose] noncomputable def sInitDefault : ℝ := 1 / 2
 
 /-- The Section 4.1 benchmark parameters satisfy `IsValidBatteryParams`. -/
 theorem isValidBatteryParams_default : IsValidBatteryParams batteryDefaultParams := by
@@ -174,7 +162,7 @@ section BatteryFeasibility
 
 /-- Linear state projection `(Fin 3 → ℝ) →L[ℝ] ℝ` extracting the stored energy `s_i = v 0` from a
 stage triple `(s_i, x_i^{in}, x_i^{out})`. -/
-def batteryStateProj : (Fin 3 → ℝ) →L[ℝ] ℝ :=
+@[expose] def batteryStateProj : (Fin 3 → ℝ) →L[ℝ] ℝ :=
   ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 3 ↦ ℝ) (0 : Fin 3)
 
 @[simp, grind =]
@@ -183,7 +171,7 @@ lemma batteryStateProj_apply (v : Fin 3 → ℝ) : batteryStateProj v = v 0 := r
 /-- Single-stage feasible decision set `batteryStageSet p k sPrev` on `Fin 3 → ℝ` with coordinates
 `(s_i, x_i^{in}, x_i^{out})`: `s_i = sPrev + γ x_i^{in} - x_i^{out}`, `0 ≤ s_i ≤ cap`,
 `0 ≤ x_i^{in} ≤ cIn`, and `0 ≤ x_i^{out} ≤ cOut`. -/
-def batteryStageSet (p : BatteryStorageParams) (_ : ℕ) (sPrev : ℝ) : Set (Fin 3 → ℝ) :=
+@[expose] def batteryStageSet (p : BatteryStorageParams) (_ : ℕ) (sPrev : ℝ) : Set (Fin 3 → ℝ) :=
   {v | v 0 = sPrev + p.gamma * v 1 - v 2 ∧
     v 0 ∈ Set.Icc 0 p.cap ∧ v 1 ∈ Set.Icc 0 p.cIn ∧ v 2 ∈ Set.Icc 0 p.cOut}
 
@@ -193,7 +181,6 @@ theorem batteryStageSet_def (p : BatteryStorageParams) (k : ℕ) (sPrev : ℝ) :
         v 0 ∈ Set.Icc 0 p.cap ∧ v 1 ∈ Set.Icc 0 p.cIn ∧ v 2 ∈ Set.Icc 0 p.cOut} :=
   rfl
 
-@[simp, grind =]
 lemma mem_batteryStageSet_iff {p : BatteryStorageParams} {k : ℕ} {sPrev : ℝ} {v : Fin 3 → ℝ} :
     v ∈ batteryStageSet p k sPrev ↔
       v 0 = sPrev + p.gamma * v 1 - v 2 ∧
@@ -208,7 +195,8 @@ theorem batteryStageSet_default : batteryStageSet batteryDefaultParams = battery
 initial stored energy `sInit`: `s_{-1} = sInit` and at each stage `i : Fin p.h`,
 `s_i = s_{i-1} + γ x_i^{in} - x_i^{out}`, `0 ≤ s_i ≤ cap`, `0 ≤ x_i^{in} ≤ cIn`, and
 `0 ≤ x_i^{out} ≤ cOut`. -/
-def batteryFeasibleSet (p : BatteryStorageParams) (sInit : ℝ) : Set (Fin p.h → (Fin 3 → ℝ)) :=
+@[expose] def batteryFeasibleSet (p : BatteryStorageParams) (sInit : ℝ) :
+    Set (Fin p.h → (Fin 3 → ℝ)) :=
   multistageFeasibleSet batteryStateProj (batteryStageSet p) sInit 0 p.h
 
 theorem batteryFeasibleSet_def (p : BatteryStorageParams) (sInit : ℝ) :
@@ -224,7 +212,7 @@ lemma mem_batteryFeasibleSet_iff {p : BatteryStorageParams} {sInit : ℝ}
   Iff.rfl
 
 /-- Idle battery trajectory `s_i = sInit`, `x_i^{in} = 0`, `x_i^{out} = 0` at every stage. -/
-def batteryIdleTraj (p : BatteryStorageParams) (sInit : ℝ) : Fin p.h → (Fin 3 → ℝ) :=
+@[expose] def batteryIdleTraj (p : BatteryStorageParams) (sInit : ℝ) : Fin p.h → (Fin 3 → ℝ) :=
   fun _ ↦ ![sInit, 0, 0]
 
 @[simp, grind =]
@@ -265,7 +253,7 @@ private lemma isClosed_batteryFeasibleSet (p : BatteryStorageParams) (sInit : �
           {x | (x i) 0 ∈ Set.Icc 0 p.cap} ∩
           {x | (x i) 1 ∈ Set.Icc 0 p.cIn} ∩
           {x | (x i) 2 ∈ Set.Icc 0 p.cOut}) := by
-    ext x; simp [Set.inter_assoc]
+    ext x; simp [mem_batteryStageSet_iff, Set.inter_assoc]
   rw [heq]
   refine isClosed_iInter fun i ↦ ?_
   have hcoord : ∀ (k : Fin p.h) (j : Fin 3),
@@ -325,7 +313,7 @@ section BatteryObjective
 /-- Equation (9) quadratic planning objective for the battery storage arbitrage task:
 `∑ i, (θHat i * (x_i^{in} - x_i^{out}) + lam * (s_i - cap / 2)^2 + eps * (x_i^{in})^2 +
 eps * (x_i^{out})^2) + θHat (h - 1) * s_{h - 1}`. -/
-noncomputable def batteryPlanningObj (p : BatteryStorageParams) (θHat : Fin p.h → ℝ)
+@[expose] noncomputable def batteryPlanningObj (p : BatteryStorageParams) (θHat : Fin p.h → ℝ)
     (x : Fin p.h → (Fin 3 → ℝ)) : ℝ :=
   (∑ i : Fin p.h,
     (θHat i * ((x i) 1 - (x i) 2) + p.lam * ((x i) 0 - p.cap / 2) ^ 2 +

@@ -1,8 +1,10 @@
-# Formalization of `arXiv:2401.17080v1`: Galbrun's Equation Green's Tensors & Absorbing Boundary Conditions
+# Formalization of `arXiv:2401.17080v2`: Galbrun's Equation Green's Tensors & Absorbing Boundary Conditions
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-The notes below record the mathematical and typographical discrepancies observed in the compiled LaTeX source of Ha Pham, Florian Faucher, Damien Fournier, Hélène Barucq, and Laurent Gizon, *Assembling algorithm for Green's tensors and absorbing boundary conditions for Galbrun's equation in radial symmetry* (`arXiv:2401.17080v1`). For each item below, the formalization provides both a compiling counterexample on a genuine `SolarBackground` model (using only standard Lean axioms) and the amended theorem.
+The notes below record the mathematical and typographical discrepancies observed in the compiled LaTeX source of Ha Pham, Florian Faucher, Damien Fournier, Hélène Barucq, and Laurent Gizon, *Assembling algorithm for Green's tensors and absorbing boundary conditions for Galbrun's equation in radial symmetry* (`arXiv:2401.17080v2`). For each item below, the formalization provides both a compiling counterexample on a genuine `SolarBackground` model (using only standard Lean axioms) and the amended theorem.
 
 1. **Spurious $r^2$ factor in $\hat{q}_3$ for $\ell = 0$ (`sections/3.forward.tex`, lines 151–156, display after `coeffq::def`)**:
    The compiled $\ell = 0$ formula prints
@@ -49,14 +51,14 @@ The notes below record the mathematical and typographical discrepancies observed
 - **Title**: *Assembling algorithm for Green's tensors and absorbing boundary conditions for Galbrun's equation in radial symmetry*
 - **Author(s)**: Ha Pham, Florian Faucher, Damien Fournier, Hélène Barucq, Laurent Gizon
 - **Copyright**: Copyright © 2024 Ha Pham, Florian Faucher, Damien Fournier, Hélène Barucq, Laurent Gizon (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2401.17080 (`arXiv:2401.17080v1`); arXiv astro-ph.SR (2024)
+- **Source**: https://arxiv.org/abs/2401.17080 (`arXiv:2401.17080v2`); arXiv astro-ph.SR (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope & Verification Summary
 
-Formalizes the mathematical definitions, identities, asymptotic limits, distributional and integral representations, Green's-tensor assembling algorithm, absorbing boundary conditions (ABCs), and helioseismic power-spectrum derivations of `arXiv:2401.17080v1` across 11 Lean 4 modules (exported by [`Papers/arxiv_2401_17080.lean`](Papers/arxiv_2401_17080/)).
+Formalizes the mathematical definitions, identities, asymptotic limits, distributional and integral representations, Green's-tensor assembling algorithm, absorbing boundary conditions (ABCs), and helioseismic power-spectrum derivations of `arXiv:2401.17080v2` across 11 Lean 4 modules (exported by [`Papers/arxiv_2401_17080.lean`](Papers/arxiv_2401_17080/)).
 
 - **Axioms**: Every theorem in this formalization is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms, zero `sorry`, and zero external megatheorems.
 - **Canonical carriers reused**:
@@ -65,7 +67,7 @@ Formalizes the mathematical definitions, identities, asymptotic limits, distribu
   - `TauCeti.Analysis.ODE.DysonSeries` (`TauCeti.dysonSeriesLeft`) for global $C^2$ homogeneous fundamental bases of $\mathcal{L}_\ell$ and $\mathfrak{L}_\ell$ on $(0, \infty)$ with nonvanishing Wronskian.
   - `Mathlib.MeasureTheory` probability measures (`MeasureTheory.IsProbabilityMeasure`) and Bochner integrals for stochastic power spectra.
 - **Scope notes**:
-  - Six source discrepancies in `arXiv:2401.17080v1` (`sections/3.forward.tex` and `sections/4.numerics_02_spectrum.tex`) are documented in `## Formalization Notes`, each accompanied by a compiling genuine-carrier counterexample and an amended theorem.
+  - Six source discrepancies in `arXiv:2401.17080v2` (`sections/3.forward.tex` and `sections/4.numerics_02_spectrum.tex`) are documented in `## Formalization Notes`, each accompanied by a compiling genuine-carrier counterexample and an amended theorem.
   - Sections 4 and 6 (`sections/4.numerics_01.tex`, `sections/4.numerics_02_spectrum.tex`) contain empirical HDG (`hawen`) / `GYRE` numerical simulation plots and frequency comparisons rather than formal mathematical theorems; the mathematical definitions and formulas in those sections (discretization relative error $\mathcal{E}$, zero-gravity approximation, line-of-sight velocity observable, and synthetic power-spectrum identities) are formalized faithfully, while the empirical simulation outputs and plots lie outside the mathematical theorem scope.
 
 ## Module Inventory

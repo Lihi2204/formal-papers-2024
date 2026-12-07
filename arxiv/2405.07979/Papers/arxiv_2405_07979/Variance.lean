@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matthew Eichhorn, Samir Khan, Johan
    Ugander, Christina Lee Yu, "Low-order outcomes and clustered designs: combining design and
-   analysis for causal inference under network interference", arXiv:2405.07979 (v1),
+   analysis for causal inference under network interference", arXiv:2405.07979 (v5),
    https://arxiv.org/abs/2405.07979. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import TauCeti.Order.Partition.Finpartition
 Neighborhood-restriction independence, closed-form variance proxy quadratic form, `γ_i^2` upper
 bounds, general and simplified `GCR(C, p)` estimator variance bounds, and errata counterexamples
 from Sections 5.1–5.2 and Appendix A.1 (`5_variance.tex`, `a1_proof_details.tex` in
-`arXiv:2405.07979v1`), proved under standard Lean axioms.
+`arXiv:2405.07979v5`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -45,7 +45,7 @@ from Sections 5.1–5.2 and Appendix A.1 (`5_variance.tex`, `a1_proof_details.te
 
 ## Source correspondence & errata
 
-* `5_variance.tex`, `a1_proof_details.tex` (`arXiv:2405.07979v1`):
+* `5_variance.tex`, `a1_proof_details.tex` (`arXiv:2405.07979v5`):
   `lem:quadratic_form_sum`, `lem:gamma_bound`, `eq:gamma_bound_gcr`, `thm:pi_gcr`.
 * Lemma 3 requires `p ≤ 1 / 2` (or replacing `p` by `min p (1 - p)`), and Corollary 3 requires
   `maxOutDegree G` on directed graphs (recovering `maxInDegree G` when `G.IsSymmetric`). See

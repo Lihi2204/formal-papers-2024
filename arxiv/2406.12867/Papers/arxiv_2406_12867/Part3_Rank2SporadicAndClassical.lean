@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhengtang Tan, Shouchuan Zhang,
-   "Classification of quasi-affine Generalized Dynkin Diagrams with Rank $3$ and Rank $2$",
+   "Classification of quasi-affine Generalized Dynkin Diagrams with Rank 3 and Rank 2",
    arXiv:2406.12867 (v1), https://arxiv.org/abs/2406.12867. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -19,7 +19,7 @@ import Mathlib.Tactic.Group
 
 Establishes the rank-2 structural equivalences for Classical Types 1–7, Row 6, Row 11, and the 30
 sporadic cyclotomic generalized Dynkin diagrams in Rows 8–10 and 12–17 of Heckenberger's Table 1
-supporting Section 3 (`Quasi-affine Nichols (Lie braided) Algebras with Rank $2$`, `main.tex`
+supporting Section 4 (`Quasi-affine Nichols (Lie braided) Algebras with Rank 2`, `main.tex`
 L166841–167786) of Tan and Zhang (`arXiv:2406.12867v1`).
 -/
 
@@ -536,8 +536,8 @@ theorem not_mem_sporadicOrderOmega_of_isClassicalType4GDD {K : Type*} [Field K] 
 
 /-! ### 4. Decomposition, exact order triples, and simple-chain counts for the 30 sporadic GDDs -/
 
-/-- Disjunction of the five sporadic GDDs in Table 1 having two simple-chain failures (`Lemma 3.2`,
-`main.tex` L166891–166894). -/
+/-- Disjunction of the five sporadic GDDs in Table 1 having two simple-chain failures
+(`Lemma 4.2`). -/
 def IsTwoFailureSporadicGDD {K : Type*} [CommRing K] (D : GDD 2 K) : Prop :=
   IsRow8GDD1 D ∨ IsRow9GDD1 D ∨ IsRow10GDD1 D ∨ IsRow13GDD1 D ∨ IsRow16GDD1 D
 
@@ -547,7 +547,7 @@ theorem isTwoFailureSporadicGDD_iff {K : Type*} [CommRing K] {D : GDD 2 K} :
       IsRow8GDD1 D ∨ IsRow9GDD1 D ∨ IsRow10GDD1 D ∨ IsRow13GDD1 D ∨ IsRow16GDD1 D := by
   rfl
 
-/-- Disjunction of the 24 sporadic GDDs in Table 1 having one simple-chain failure. -/
+/-- Disjunction of the 25 sporadic GDDs in Table 1 having one simple-chain failure. -/
 def IsOneFailureSporadicGDD {K : Type*} [CommRing K] (D : GDD 2 K) : Prop :=
   IsRow8GDD2 D ∨ IsRow8GDD3 D ∨ IsRow8GDD4 D ∨ IsRow8GDD5 D ∨
     IsRow9GDD2 D ∨ IsRow9GDD3 D ∨
@@ -1074,7 +1074,7 @@ theorem mem_sporadicOrderOmega_of_isTableA1SporadicRow {K : Type*} [Field K] [Ch
 
 /-- Every diagram in `IsTwoFailureSporadicGDD` (`Row8_1`, `Row9_1`, `Row10_1`, `Row13_1`,
 `Row16_1`) is connected, has non-`1` vertex labels, and genuinely satisfies
-`HasTwoSimpleChainFailures` (confirming non-redundancy of all five exclusions in `Lemma 3.2`). -/
+`HasTwoSimpleChainFailures` (confirming non-redundancy of all five exclusions in `Lemma 4.2`). -/
 theorem twoFailureSporadicGDD_valid {K : Type*} [Field K] [CharZero K] {D : GDD 2 K}
     (h : IsTwoFailureSporadicGDD D) :
     D.IsConnected ∧ D.vertexLabel 0 ≠ 1 ∧ D.vertexLabel 1 ≠ 1 ∧ HasTwoSimpleChainFailures D := by

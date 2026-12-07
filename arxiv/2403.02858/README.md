@@ -1,5 +1,7 @@
 # Metrically Differentiable Set-Valued Functions and Their Local Linear Approximants (`arXiv:2403.02858v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Metrically differentiable set-valued functions and their local linear
 approximants* by Nira Dyn, Elza Farkhi, and Alona Mokhov (`arXiv:2403.02858v1`).
 

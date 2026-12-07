@@ -165,24 +165,26 @@ private lemma witness_phi_fourierCoeff (hτ : (0 : ℝ) < 3) :
   have hne : m ≠ 0 ∧ m ≠ 1 ∧ m ≠ -1 := by omega
   simp [c, hne.1, hne.2.1, hne.2.2]
 
-private lemma runBlindToFOp_fixed_point_stop {N K : ℕ} (g φVec dTrue : Fin N → ℂ)
-    (q0 qStar : Fin (K + 1) → ℂ) (pStar : Fin K → ℂ) {σ : ℝ} (hσ : 0 ≤ σ)
-    (jmax lmax : ℕ) (hl : 1 ≤ lmax)
+private lemma runBlindToFOp_fixed_point_stop {N K : ℕ} (τ : ℝ) (g φVec dTrue : Fin N → ℂ)
+    (q0 qStar : Fin (K + 1) → ℂ) (qInit : ℕ → Fin (K + 1) → ℂ) (hqInit0 : qInit 0 = q0)
+    (pStar : Fin K → ℂ) {σ : ℝ} (hσ : 0 ≤ σ) (jmax lmax : ℕ) (hl : 1 ≤ lmax)
     (hkkt_fp : p1KktUpdate φVec g q0 qStar = (qStar, pStar))
     (hratio : evalRatioVec pStar qStar = dTrue)
+    (hproj_eq : extractAndReconstructSpike N τ pStar qStar dTrue = dTrue)
     (hP2 : p2LeastSquaresUpdate dTrue g = φVec)
     (hsig : circConv φVec dTrue = g) :
     let stInit : BlindToFState N K :=
       { phi := φVec, d := dTrue, q := qStar, p := pStar, terminated := false }
-    let res := runBlindToFOp g q0 σ jmax lmax stInit
+    let res := runBlindToFOp τ g qInit σ jmax lmax stInit
     res.terminated = true ∧ stoppingCriterion g res.phi res.d σ ∧
       res.phi = φVec ∧ res.d = dTrue := by
   classical
   set stInit : BlindToFState N K :=
     { phi := φVec, d := dTrue, q := qStar, p := pStar, terminated := false }
   have hp1_inv : ∀ j : ℕ,
-      let st1 := runP1Inner g q0 σ j stInit
+      let st1 := runP1Inner g (qInit 0) σ j stInit
       st1.phi = φVec ∧ st1.d = dTrue ∧ st1.q = qStar ∧ st1.p = pStar := fun j ↦ by
+    rw [hqInit0]
     induction j with
     | zero => rw [runP1Inner_zero]; exact ⟨rfl, rfl, rfl, rfl⟩
     | succ j ih =>
@@ -212,13 +214,24 @@ private lemma runBlindToFOp_fixed_point_stop {N K : ℕ} (g φVec dTrue : Fin N 
         rw [hterm_f, hd_upd, hkkt_fp]
         exact ih
   obtain ⟨hphi1, hd1, hq1, hp1⟩ := hp1_inv jmax
-  set st1 := runP1Inner g q0 σ jmax stInit
+  set st1 := runP1Inner g (qInit 0) σ jmax stInit
   have hstop_true : stoppingCriterion g φVec dTrue σ := by
     rw [stoppingCriterion_iff_sq, (globalObjective_eq_zero_iff g φVec dTrue).mpr hsig]
     exact ⟨hσ, sq_nonneg σ⟩
-  have hp2_step : p2OuterStep g σ st1 =
+  have hproj_step : p1ExtractSpikeStep τ st1 = st1 := by
+    rw [p1ExtractSpikeStep_def]
+    by_cases ht1 : st1.terminated = true
+    · simp only [ht1, ↓reduceIte]
+    · have htf : st1.terminated = false := Bool.eq_false_iff.mpr ht1
+      simp only [htf, Bool.false_eq_true, ↓reduceIte]
+      cases hmk : st1 with
+      | mk phi d q p term =>
+        rw [hmk] at hphi1 hd1 hq1 hp1 htf
+        dsimp only at hphi1 hd1 hq1 hp1 htf
+        rw [hp1, hq1, hd1, hproj_eq, htf]
+  have hp2_step : p2OuterStep g σ (p1ExtractSpikeStep τ st1) =
       { phi := φVec, d := dTrue, q := qStar, p := pStar, terminated := true } := by
-    rw [p2OuterStep_def]
+    rw [hproj_step, p2OuterStep_def]
     by_cases ht1 : st1.terminated = true
     · simp only [ht1, ↓reduceIte]
       change BlindToFState.mk st1.phi st1.d st1.q st1.p st1.terminated = _
@@ -226,18 +239,20 @@ private lemma runBlindToFOp_fixed_point_stop {N K : ℕ} (g φVec dTrue : Fin N 
     · rw [Bool.eq_false_iff.mpr ht1]
       simp only [Bool.false_eq_true, ↓reduceIte, hd1, hq1, hp1, hP2, hstop_true]
   obtain ⟨l, rfl⟩ := Nat.exists_eq_add_of_le' hl
-  have hterm_const : ∀ m : ℕ,
-      runBlindToFOp g q0 σ jmax m
+  have hterm_const : ∀ (m idx : ℕ),
+      runBlindToFOpFrom τ g qInit σ jmax idx m
         { phi := φVec, d := dTrue, q := qStar, p := pStar, terminated := true } =
-        { phi := φVec, d := dTrue, q := qStar, p := pStar, terminated := true } := fun m ↦ by
+        { phi := φVec, d := dTrue, q := qStar, p := pStar, terminated := true } := fun m idx ↦ by
     cases m with
-    | zero => rw [runBlindToFOp_zero]
-    | succ m => rw [runBlindToFOp_succ]; simp
+    | zero => rw [runBlindToFOpFrom_zero]
+    | succ m => rw [runBlindToFOpFrom_succ]; simp
   have hst0_nt : stInit.terminated = false := rfl
   dsimp only
   rw [runBlindToFOp_succ, hst0_nt]
   simp only [Bool.false_eq_true, ↓reduceIte]
-  rw [show runP1Inner g q0 σ jmax stInit = st1 from rfl, hp2_step, hterm_const l]
+  rw [show runP1Inner g (qInit 0) σ jmax stInit = st1 from rfl, hp2_step]
+  simp only [↓reduceIte]
+  rw [hterm_const l 1]
   exact ⟨rfl, hstop_true, rfl, rfl⟩
 
 /-- For `N = 3, K = 1`, if `Matrix.circulant φVec` is invertible, `d0 = pStar / qStar` on the
@@ -365,7 +380,7 @@ theorem algorithm_end_to_end_nonvacuous :
       depthFromDelay 1 (extractDelays τ u 0) = depthFromDelay 1 (τs 0) ∧
       (let stInit : BlindToFState 3 1 :=
           { phi := φMod, d := dTrue, q := qStar, p := pStar, terminated := false }
-       let res := runBlindToFOp gMod q0 0 2 1 stInit
+       let res := runBlindToFOp τ gMod (fun _ ↦ q0) 0 2 1 stInit
        res.terminated = true ∧ stoppingCriterion gMod res.phi res.d 0 ∧
          mse gMod (circConv res.phi res.d) = 0 ∧ res.phi = φMod ∧ res.d = dTrue) := by
   let T : ℝ := 1
@@ -557,12 +572,19 @@ theorem algorithm_end_to_end_nonvacuous :
     ((p2LeastSquaresUpdate_isLeastSquares dTrue gMod hGd).2.2.2.2 φMod (by
       rw [(globalObjective_eq_zero_iff gMod φMod dTrue).mpr hsig.symm]
       exact globalObjective_nonneg gMod _ _)).symm
+  have hvalid : HasValidPronyRoots 3 τ qStar u :=
+    hasValidPronyRoots_of_pronyNodes hτ hIco hinj hden (inv_ne_zero hq0_ne_dot)
+  have hd_rec : reconstructSpikeSignal 3 τ pStar qStar u = dTrue :=
+    (extractParams_eq_true (by norm_num) (by norm_num) hτ hIco hinj ΓMod hgrid
+      (inv_ne_zero hq0_ne_dot)).2.2.2.2.2
+  have hproj_eq : extractAndReconstructSpike 3 τ pStar qStar dTrue = dTrue := by
+    rw [extractAndReconstructSpike_eq_of_hasValidPronyRoots hvalid, hd_rec]
   obtain ⟨hterm, hstop, hres_phi, hres_d⟩ :=
-    runBlindToFOp_fixed_point_stop gMod φMod dTrue q0 qStar pStar (le_refl (0 : ℝ))
-      2 1 (le_refl 1) hkkt_fp hratio hP2_true hsig.symm
-  have hmse0 : mse gMod (circConv (runBlindToFOp gMod q0 0 2 1
+    runBlindToFOp_fixed_point_stop τ gMod φMod dTrue q0 qStar (fun _ ↦ q0) rfl pStar
+      (le_refl (0 : ℝ)) 2 1 (le_refl 1) hkkt_fp hratio hproj_eq hP2_true hsig.symm
+  have hmse0 : mse gMod (circConv (runBlindToFOp τ gMod (fun _ ↦ q0) 0 2 1
       { phi := φMod, d := dTrue, q := qStar, p := pStar, terminated := false }).phi
-      (runBlindToFOp gMod q0 0 2 1
+      (runBlindToFOp τ gMod (fun _ ↦ q0) 0 2 1
         { phi := φMod, d := dTrue, q := qStar, p := pStar, terminated := false }).d) = 0 := by
     rw [mse_eq_zero_iff (by norm_num), hres_phi, hres_d, hsig]
   refine ⟨hT, hτN, hsmooth, him_φ, hband, hM, hIco, hinj, hΓ_pos, hgrid, hden, hg_im, hinit0,

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paula Belzig, Li Gao, Graeme Smith, Peixue
-   Wu, "Reverse-Type Data Processing Inequality", arXiv:2411.19890,
+   Wu, "Reverse-Type Data Processing Inequality", arXiv:2411.19890v3,
    https://arxiv.org/abs/2411.19890, DOI: https://doi.org/10.1007/s00220-025-05474-4. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -18,7 +18,7 @@ public import PaperLib.InformationTheory.QuantumChannel.BkmMetric
 public import TauCeti.LinearAlgebra.Matrix.Pauli
 
 /-!
-# Qubit Channel Affine Bloch Calculus and BKM Comparison (`arXiv:2411.19890`)
+# Qubit Channel Affine Bloch Calculus and BKM Comparison (`arXiv:2411.19890v3`)
 
 Normalized angular BKM factor `qubitAngleFactor`, canonical affine Bloch representation
 `(qubitChannelMatrix, qubitChannelShift)` of qubit quantum channels, uniqueness of affine

@@ -48,7 +48,7 @@ lemma thm6aYesInstance_props :
   refine ⟨⟨by decide, fun e t =>
       if (e = 0 ∨ e = 2 ∨ e = 4) ∧ t = 1 then 1
       else if (e = 1 ∨ e = 3 ∨ e = 5) ∧ t = 2 then 1 else 0, ?_⟩,
-    ⟨rfl, by decide⟩, by decide⟩
+    ⟨rfl, by decide, by decide⟩, by decide⟩
   rw [IDMInstance.IsPerfectSchedule_eq, IDMInstance.isPerfectScheduleWithBailout_iff]
   have hlife : thm6aYesInstance.lifetime = 2 := by decide
   refine ⟨⟨?_, ?_, ?_, ?_, ?_⟩, ?_⟩
@@ -81,7 +81,7 @@ lemma thm6aYesInstance_props :
 lemma thm6NoInstance_props :
     thm6NoInstance ∉ PerfectScheduling .AoN ∧ thm6NoInstance.IsDirectedPath 3 ∧
       thm6NoInstance.lifetime = 2 := by
-  refine ⟨?_, ⟨rfl, by decide⟩, by decide⟩
+  refine ⟨?_, ⟨rfl, by decide, by decide⟩, by decide⟩
   rintro ⟨_, σ, hperf⟩
   have hval := hperf.1
   have hfull := (IDMInstance.isPerfectScheduleWithBailout_iff.mp hperf).2
@@ -188,9 +188,16 @@ private lemma thm6aRed_mem_iff (L : List ℕ) :
       · exact ⟨by dsimp only [I]; omega, by dsimp only [I]; omega, by dsimp only; omega,
           by dsimp only; omega, by dsimp only; omega⟩
     have hpath : I.IsDirectedPath 3 := by
-      refine ⟨rfl, fun d hd => ?_⟩
-      simp only [I, List.mem_append, List.mem_cons, List.not_mem_nil, or_false, List.mem_map] at hd
-      rcases hd with ((rfl | rfl) | ⟨a, _, rfl⟩) | (rfl | rfl) <;> rfl
+      refine ⟨rfl, fun d hd => ?_, fun i hi => ?_⟩
+      · simp only [I, List.mem_append, List.mem_cons, List.not_mem_nil, or_false,
+          List.mem_map] at hd
+        rcases hd with ((rfl | rfl) | ⟨a, _, rfl⟩) | (rfl | rfl) <;> rfl
+      · interval_cases i
+        · exact ⟨⟨0, 1, k, 1, 1⟩, by simp [I], rfl, rfl⟩
+        · exact ⟨⟨1, 2, a0, 1, 2⟩,
+            by simp only [I, List.mem_append, List.mem_map]; left; right; exact ⟨a0, ha0, rfl⟩,
+            rfl, rfl⟩
+        · exact ⟨⟨2, 3, k, 1, 1⟩, by simp [I], rfl, rfl⟩
     have hlife : I.lifetime = 2 := by
       apply le_antisymm
       · apply IDMInstance.lifetime_le_of_forall; intro d hd
@@ -692,12 +699,22 @@ private theorem computableInPolyTime_thm6aRed :
 
 /-- Decidable polynomial-time recognizer for `I.IsDirectedPath L`. -/
 @[expose] def isDirectedPathBool (L : ℕ) (I : IDMInstance) : Bool :=
-  decide (I.numNodes = L + 1) && (I.debts.all fun d => decide (d.creditor = d.debtor + 1))
+  decide (I.numNodes = L + 1) &&
+    (I.debts.all fun d => decide (d.creditor = d.debtor + 1)) &&
+    ((List.range L).all fun i =>
+      I.debts.any fun d => decide (d.debtor = i ∧ d.creditor = i + 1))
 
 theorem isDirectedPathBool_eq_true_iff (L : ℕ) (I : IDMInstance) :
     isDirectedPathBool L I = true ↔ I.IsDirectedPath L := by
-  dsimp only [isDirectedPathBool, IDMInstance.IsDirectedPath_eq]
-  simp [Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq]
+  change (decide (I.numNodes = L + 1) &&
+      (I.debts.all fun d => decide (d.creditor = d.debtor + 1)) &&
+      ((List.range L).all fun i =>
+        I.debts.any fun d => decide (d.debtor = i ∧ d.creditor = i + 1))) = true ↔
+    I.numNodes = L + 1 ∧ (∀ d ∈ I.debts, d.creditor = d.debtor + 1) ∧
+      (∀ i < L, ∃ d ∈ I.debts, d.debtor = i ∧ d.creditor = i + 1)
+  simp only [Bool.and_eq_true, List.all_eq_true, List.any_eq_true, List.mem_range,
+    decide_eq_true_eq]
+  tauto
 
 theorem computableInPolyTime_isDirectedPathBool (L : ℕ) :
     ComputableInPolyTime (isDirectedPathBool L) encIDM encBool := by
@@ -712,12 +729,33 @@ theorem computableInPolyTime_isDirectedPathBool (L : ℕ) :
         (encPair encIDM encDebt) encNat := encDebt_debtor_polyTime (snd _ _)
     exact (show ComputableInPolyTime (fun s : ℕ × ℕ => decide (s.1 = s.2 + 1))
       (encPair encNat encNat) encBool by fun_prop).comp (hcr.prod hdb)
+  have hcov : ComputableInPolyTime
+      (fun I : IDMInstance => (List.range L).all fun i =>
+        I.debts.any fun d => decide (d.debtor = i ∧ d.creditor = i + 1))
+      encIDM encBool := by
+    have hconst : ComputableInPolyTime (fun _ : IDMInstance => List.range L)
+        encIDM (encList encNat) := const (List.range L)
+    refine ComputableInPolyTime.allWithInput hconst ?_
+    refine ComputableInPolyTime.anyWithInput (encIDM_debts_polyTime (fst encIDM encNat)) ?_
+    have hdb := encDebt_debtor_polyTime (snd (encPair encIDM encNat) encDebt)
+    have hcr := encDebt_creditor_polyTime (snd (encPair encIDM encNat) encDebt)
+    have hi := (snd encIDM encNat).comp (fst (encPair encIDM encNat) encDebt)
+    have hi1 := (show ComputableInPolyTime (fun n : ℕ => n + 1) encNat encNat by fun_prop).comp hi
+    have hdec : ComputableInPolyTime (fun s : ℕ × ℕ => decide (s.1 = s.2))
+        (encPair encNat encNat) encBool := by fun_prop
+    exact ((hdec.comp (hdb.prod hi)).prod (hdec.comp (hcr.prod hi1))).trans
+      (show ComputableInPolyTime (fun s : Bool × Bool => s.1 && s.2)
+        (encPair encBool encBool) encBool by fun_prop)
+      |>.of_enc_eq fun q => congrArg encBool (by
+        rw [Bool.eq_iff_iff]
+        simp only [Bool.and_eq_true, decide_eq_true_eq, Function.comp_apply])
   have hnum : ComputableInPolyTime (fun I : IDMInstance => decide (I.numNodes = L + 1))
       encIDM encBool :=
     (show ComputableInPolyTime (fun n : ℕ => decide (n = L + 1)) encNat encBool by fun_prop).comp
       (encIDM_numNodes_polyTime (by fun_prop))
-  exact (show ComputableInPolyTime (fun s : Bool × Bool => s.1 && s.2)
-    (encPair encBool encBool) encBool by fun_prop).comp (hnum.prod hall)
+  have hand : ComputableInPolyTime (fun s : Bool × Bool => s.1 && s.2)
+      (encPair encBool encBool) encBool := by fun_prop
+  exact ((hnum.prod hall).trans hand).prod hcov |>.trans hand
 
 /-- Decidable polynomial-time recognizer for `I.lifetime = T` (when `T ≥ 1`). -/
 @[expose] def lifetimeEqBool (T : ℕ) (I : IDMInstance) : Bool :=

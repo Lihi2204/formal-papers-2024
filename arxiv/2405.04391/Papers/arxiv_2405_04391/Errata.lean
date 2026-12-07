@@ -10,8 +10,9 @@ module
 public import PaperLib.Combinatorics.Additive.CubeEquidistribution
 public import Papers.arxiv_2405_04391.AddedConditionExamples
 public import Papers.arxiv_2405_04391.DensityReducing
-public import Papers.arxiv_2405_04391.Preliminaries
 public import Papers.arxiv_2405_04391.SunflowerBalls
+
+import Papers.arxiv_2405_04391.Preliminaries
 
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Tactic.FieldSimp
@@ -27,26 +28,24 @@ satisfying all standing assumptions of Thomas Karam, *On small densities defined
 pseudorandomness* (`arXiv:2405.04391v1`), verified under standard Lean axioms and corresponding to
 the statement discrepancies addressed across the formalization:
 
-1. **Unshifted sumset threshold in Theorem `\ref{Main result}` (`line 139`) and Proposition
-   `\ref{sunflower case}` (`line 270`)**:
+1. **Unshifted sumset threshold in Theorem 1.4 (`line 139`) and Proposition 3.2 (`line 270`)**:
    `not_main_result_of_sumsetThreshold` and
    `not_cubeDensity_sunflower_of_sumsetThreshold_zmod_three` show over `ZMod 3`
    (`S = {0, 1}`, `E _ = {1, 2}`) that `Finset.sumsetThreshold S {1, 2} = 0` while the cube
    density stays at least `1 / 2` (or `1 / 4`), refuting the unshifted bounds.
-2. **Threshold `p ^ r * r! * t ^ r ≤ k` and center shift in Proposition
-   `\ref{sunflowers from balls}` (`lines 284–292`)**:
+2. **Threshold `p ^ r * r! * t ^ r ≤ k` and center shift in Proposition 3.3 (`lines 284–292`)**:
    `not_exists_sunflower_same_center_zmod_three`, `not_exists_sunflower_pow_r_at_zero_zmod_three`,
    and `not_exists_sunflower_pow_r_at_one_zmod_five` verify that the center `φ₀` must be allowed
    to shift, that `r = 0` requires `t ≤ k`, and that `24` `1`-sparse forms on `Fin 3 → ZMod 5`
    (`5 ^ 1 * 1! * 4 ^ 1 = 20 ≤ 24`) contain no `4`-element sunflower around any center `φ₀'`.
-3. **Pairwise separation in Corollary `\ref{corollary after balls case}` (`lines 296–298`)**:
+3. **Pairwise separation in Corollary 3.4 (`lines 296–298`)**:
    `not_cubeDensity_ball_without_sep_zmod_three` shows that omitting pairwise support separation
    allows `300` identical `1`-sparse forms on `Fin 1 → ZMod 3` to maintain cube density `1 / 2`.
-4. **Reversed `≤` sufficiency inequality (`line 312` / `\eqref{four terms}`)**:
+4. **Reversed `≤` sufficiency inequality (`line 312` / equation (8))**:
    `not_four_terms_reversed_ineq` shows that `k = 1`, `p = 3`, `S = {0, 1}`, `E₀ = {0}`,
    `φ₀ = proj 0`, and `ε = 1 / 4` satisfy the literal `≤` condition while having cube density
    `1 / 2 > ε`.
-5. **Example 2 upper summation index (`line 208`)**:
+5. **Example 2.2 upper summation index (`line 208`)**:
    `example2_literal_psi_vanishes` verifies that the literal upper bound `2 * i * q` makes
    `blockProjSum p n (2 * i * q) (2 * i * q) = 0`, collapsing `φ_new` to `0`.
 6. **Section 4.2 codomain of `F` (`line 364`) and `S = F_p` edge cases (`line 376`)**:
@@ -75,16 +74,16 @@ All declarations in this module live in `Papers.arxiv_2405_04391`.
 
 ## Source correspondence
 
-* Section 1.2, Theorem `\ref{Main result}` (`line 139`): `not_main_result_of_sumsetThreshold`.
-* Section 2.1, Example 2 (`line 208`): `example2_literal_psi_vanishes`.
-* Section 3.1, Proposition `\ref{sunflower case}` (`line 270`):
+* Section 1.2, Theorem 1.4 (`line 139`): `not_main_result_of_sumsetThreshold`.
+* Section 2.1, Example 2.2 (`line 208`): `example2_literal_psi_vanishes`.
+* Section 3.1, Proposition 3.2 (`line 270`):
   `not_cubeDensity_sunflower_of_sumsetThreshold_zmod_three`.
-* Section 3.2, Proposition `\ref{sunflowers from balls}` (`lines 284–292`):
+* Section 3.2, Proposition 3.3 (`lines 284–292`):
   `not_exists_sunflower_same_center_zmod_three`, `not_exists_sunflower_pow_r_at_zero_zmod_three`,
   `not_exists_sunflower_pow_r_at_one_zmod_five`.
-* Section 3.2, Corollary `\ref{corollary after balls case}` (`lines 296–298`):
+* Section 3.2, Corollary 3.4 (`lines 296–298`):
   `not_cubeDensity_ball_without_sep_zmod_three`.
-* Section 3.3, `\eqref{four terms}` (`line 312`): `not_four_terms_reversed_ineq`.
+* Section 3.3, equation (8) (`line 312`): `not_four_terms_reversed_ineq`.
 * Section 4.1, Conjecture (`line 351`): `not_sunflower_all_k_coincide_on_core`.
 * Section 4.2, density-reducing definition (`line 364`):
   `not_coordZero_densityReducing_natCodomain`.
@@ -126,7 +125,7 @@ main density bound fails: `sumsetThreshold S {1, 2} = 0`, every distinct pair `i
 `2 * max 1 (sup t, sumsetThreshold S (E t)) - 1 ≤ (φ j - φ i).zmodSupport.card`, and the cube
 density remains at least `1 / 2` for all `k ≥ 1`, refuting any `C * k ^ (-a / log (log k))`
 upper bound. -/
-theorem not_main_result_of_sumsetThreshold :
+theorem not_main_result_of_sumsetThreshold : (
     let S : Finset (ZMod 3) := {0, 1}
     let E : ∀ k : ℕ, Fin k → Finset (ZMod 3) := fun _ _ ↦ {1, 2}
     let φ : ∀ k : ℕ, Fin k → (Fin (k + 1) → ZMod 3) →ₗ[ZMod 3] ZMod 3 :=
@@ -141,7 +140,7 @@ theorem not_main_result_of_sumsetThreshold :
       (1 / 2 : ℝ) ≤ Finset.cubeDensity S (fun x ↦ ∀ i, φ k i x ∈ E k i)) ∧
     ¬ ∃ a > (0 : ℝ), ∃ C > (0 : ℝ), ∀ k ≥ 3,
       Finset.cubeDensity S (fun x ↦ ∀ i, φ k i x ∈ E k i) ≤
-        C * (k : ℝ) ^ (-a / Real.log (Real.log (k : ℝ))) := by
+        C * (k : ℝ) ^ (-a / Real.log (Real.log (k : ℝ)))) := by
   intro S E φ
   have hL0 : Finset.sumsetThreshold S {1, 2} = 0 :=
     Finset.sumsetThreshold_eq_zero_of_zero_notMem_of_zero_mem_S (by decide) (by decide)
@@ -217,7 +216,7 @@ theorem not_main_result_of_sumsetThreshold :
 /-- Counterexample on `ZMod 3` (`S = {0, 1}`, `k = 9`, `n = 10`, `E _ = {1, 2}`) showing that
 replacing `Finset.transSumsetThreshold` by the unshifted `Finset.sumsetThreshold` in
 `cubeDensity_fin_le_of_sunflower` violates the upper bound `3 * (1 - β) ^ 9`. -/
-theorem not_cubeDensity_sunflower_of_sumsetThreshold_zmod_three :
+theorem not_cubeDensity_sunflower_of_sumsetThreshold_zmod_three : (
     let S : Finset (ZMod 3) := {0, 1}
     let E : Fin 9 → Finset (ZMod 3) := fun _ ↦ {1, 2}
     let φ₀ : (Fin 10 → ZMod 3) →ₗ[ZMod 3] ZMod 3 :=
@@ -229,7 +228,7 @@ theorem not_cubeDensity_sunflower_of_sumsetThreshold_zmod_three :
       (∀ i, (Finset.univ.sup fun j ↦ Finset.sumsetThreshold S (E j)) ≤
         (φ i).zmodSupport.card) ∧
       ¬ (Finset.cubeDensity S (fun x ↦ ∀ i, (φ₀ + φ i) x ∈ E i) ≤
-          (3 : ℝ) * (1 - Finset.minNonzeroCubeProb 3 S) ^ 9) := by
+          (3 : ℝ) * (1 - Finset.minNonzeroCubeProb 3 S) ^ 9)) := by
   intro S E φ₀ φ
   have hsun : IsLinearFormSunflower Finset.univ φ₀ (fun i ↦ φ₀ + φ i) :=
     IsLinearFormSunflower.of_add fun i _ j _ hij ↦ by
@@ -253,13 +252,13 @@ theorem not_cubeDensity_sunflower_of_sumsetThreshold_zmod_three :
 /-- Counterexample on `ZMod 3` (`t = 2`, `r = 1`, `k = 12`) showing that in
 `exists_sunflower_from_ball` the extracted sunflower cannot in general keep the original
 center `φ₀ = 0`. -/
-theorem not_exists_sunflower_same_center_zmod_three :
+theorem not_exists_sunflower_same_center_zmod_three : (
     let φ₀ : (Fin 1 → ZMod 3) →ₗ[ZMod 3] ZMod 3 := 0
     let φ : Fin 12 → (Fin 1 → ZMod 3) →ₗ[ZMod 3] ZMod 3 :=
       fun _ ↦ LinearMap.proj (R := ZMod 3) (φ := fun _ : Fin 1 ↦ ZMod 3) 0
     (∀ i, (φ i).zmodSupport.card ≤ 1) ∧ 3 ^ 1 * (1 : ℕ).factorial * 2 ^ (1 + 1) ≤ 12 ∧
       ¬ ∃ I : Finset (Fin 12), 2 ≤ I.card ∧
-          IsLinearFormSunflower I φ₀ (fun i ↦ φ₀ + φ i) := by
+          IsLinearFormSunflower I φ₀ (fun i ↦ φ₀ + φ i)) := by
   intro φ₀ φ
   refine ⟨fun _ ↦ by simp [φ], by norm_num, fun ⟨I, hI, hsun⟩ ↦ ?_⟩
   obtain ⟨i, hi, j, hj, hij⟩ := Finset.one_lt_card.mp (by omega : 1 < I.card)
@@ -268,12 +267,12 @@ theorem not_exists_sunflower_same_center_zmod_three :
 
 /-- Counterexample at `r = 0` (`p = 3`, `t = 2`, `k = 1`) showing that `p ^ r * r! * t ^ r ≤ k`
 is insufficient to extract a `t`-element subset of `Fin k`. -/
-theorem not_exists_sunflower_pow_r_at_zero_zmod_three :
+theorem not_exists_sunflower_pow_r_at_zero_zmod_three : (
     let φ₀ : (Fin 1 → ZMod 3) →ₗ[ZMod 3] ZMod 3 := 0
     let φ : Fin 1 → (Fin 1 → ZMod 3) →ₗ[ZMod 3] ZMod 3 := fun _ ↦ 0
     (∀ i, (φ i).zmodSupport.card ≤ 0) ∧ 3 ^ 0 * (0 : ℕ).factorial * 2 ^ 0 ≤ 1 ∧
       ¬ ∃ (I : Finset (Fin 1)) (φ₀' : (Fin 1 → ZMod 3) →ₗ[ZMod 3] ZMod 3),
-          2 ≤ I.card ∧ IsLinearFormSunflower I φ₀' (fun i ↦ φ₀ + φ i) := by
+          2 ≤ I.card ∧ IsLinearFormSunflower I φ₀' (fun i ↦ φ₀ + φ i)) := by
   intro φ₀ φ
   refine ⟨fun _ ↦ by simp [φ], by norm_num, fun ⟨I, _, hI, _⟩ ↦ ?_⟩
   have hle : I.card ≤ 1 := (Finset.card_le_univ I).trans_eq (Fintype.card_fin 1)
@@ -407,7 +406,7 @@ private lemma not_sunflower_zmodFive_aux
 shifted center `φ₀'`: repeating each of the `12` nonzero `1`-sparse forms `c • proj z`
 (`z : Fin 3`, `c ∈ {1, 2, 3, 4}`) twice yields `24 ≥ 5 ^ 1 * 1! * 4 ^ 1` forms of support size
 `1` with no `4`-element sunflower. -/
-theorem not_exists_sunflower_pow_r_at_one_zmod_five :
+theorem not_exists_sunflower_pow_r_at_one_zmod_five : (
     let φ : Fin 24 → (Fin 3 → ZMod 5) →ₗ[ZMod 5] ZMod 5 :=
       fun i ↦ (((i.1 % 8) / 2 + 1 : ℕ) : ZMod 5) •
         LinearMap.proj (R := ZMod 5) (φ := fun _ : Fin 3 ↦ ZMod 5) ⟨i.1 / 8, by omega⟩
@@ -418,7 +417,7 @@ theorem not_exists_sunflower_pow_r_at_one_zmod_five :
           i = i₁ ∨ i = i₂) ∧
     5 ^ 1 * (1 : ℕ).factorial * 4 ^ 1 ≤ 24 ∧
     ¬ ∃ (I : Finset (Fin 24)) (φ₀' : (Fin 3 → ZMod 5) →ₗ[ZMod 5] ZMod 5),
-      4 ≤ I.card ∧ IsLinearFormSunflower I φ₀' φ := by
+      4 ≤ I.card ∧ IsLinearFormSunflower I φ₀' φ) := by
   intro φ
   let zFun : Fin 24 → Fin 3 := fun i ↦ ⟨i.1 / 8, by omega⟩
   let cFun : Fin 24 → ZMod 5 := fun i ↦ (((i.1 % 8) / 2 + 1 : ℕ) : ZMod 5)
@@ -478,7 +477,7 @@ theorem not_exists_sunflower_pow_r_at_one_zmod_five :
 /-- Counterexample on `ZMod 3` (`S = {0, 1}`, `r = 1`, `k = 300`, `E _ = {0}`) showing that
 omitting pairwise support separation in `cubeDensity_le_pow_of_ball` fails even when every form
 satisfies `transSumsetThreshold S (E i) ≤ (φ i).zmodSupport.card ≤ r`. -/
-theorem not_cubeDensity_ball_without_sep_zmod_three :
+theorem not_cubeDensity_ball_without_sep_zmod_three : (
     let S : Finset (ZMod 3) := {0, 1}
     let E : Fin 300 → Finset (ZMod 3) := fun _ ↦ {0}
     let φ₀ : (Fin 1 → ZMod 3) →ₗ[ZMod 3] ZMod 3 := 0
@@ -488,7 +487,7 @@ theorem not_cubeDensity_ball_without_sep_zmod_three :
       (∀ i, (Finset.univ.sup fun u ↦ Finset.transSumsetThreshold S (E u)) ≤
         (φ i).zmodSupport.card ∧ (φ i).zmodSupport.card ≤ 1) ∧
       ¬ (Finset.cubeDensity S (fun x ↦ ∀ i, (φ₀ + φ i) x ∈ E i) ≤
-          (3 : ℝ) * (1 - Finset.minNonzeroCubeProb 3 S) ^ 9) := by
+          (3 : ℝ) * (1 - Finset.minNonzeroCubeProb 3 S) ^ 9)) := by
   intro S E φ₀ φ
   have hL_le : Finset.transSumsetThreshold S {0} ≤ 1 := Finset.transSumsetThreshold_le_card S {0}
   refine ⟨by decide, fun _ ↦ by decide, fun i ↦ ?_, ?_⟩
@@ -505,7 +504,7 @@ theorem not_cubeDensity_ball_without_sep_zmod_three :
 /-- Counterexample on `ZMod 3` (`S = {0, 1}`, `E₀ = {0}`, `φ₀ = proj 0`, `k = 1`, `ε = 1 / 4`)
 showing that the reversed `≤` sufficiency inequality (`line 312` of `arXiv:2405.04391v1`) holds
 while `Finset.cubeDensity S (fun x ↦ φ₀ x ∈ E₀) = 1 / 2 > ε`. -/
-theorem not_four_terms_reversed_ineq :
+theorem not_four_terms_reversed_ineq : (
     let S : Finset (ZMod 3) := {0, 1}
     let E₀ : Finset (ZMod 3) := {0}
     let φ₀ : (Fin 1 → ZMod 3) →ₗ[ZMod 3] ZMod 3 :=
@@ -517,7 +516,7 @@ theorem not_four_terms_reversed_ineq :
     (1 : ℝ) ≤ 2 * (3 : ℝ) ^ (u + r) * (r.factorial : ℝ) *
       ((Finset.minNonzeroCubeProb 3 S)⁻¹ * Real.log (3 / ε)) ^ r ∧
     Finset.cubeDensity S (fun x ↦ φ₀ x ∈ E₀) = 1 / 2 ∧
-    ε < Finset.cubeDensity S (fun x ↦ φ₀ x ∈ E₀) := by
+    ε < Finset.cubeDensity S (fun x ↦ φ₀ x ∈ E₀)) := by
   intro S E₀ φ₀ ε u r
   have hmin : Finset.minNonzeroCubeProb 3 S = 1 / 4 := by
     rw [Finset.minNonzeroCubeProb_bool 3]; norm_num
@@ -554,7 +553,7 @@ section Example2Errata
 index `2 * i * q` (matching `2(i - 1)q`), every half-block `blockProjSum p n (2 * i * q)
 (2 * i * q)` vanishes, so `φ_new = 0` and at `a = 0` the combination `φ_new - ∑ i, a i • φ i`
 has coordinate support cardinality `0 < r` whenever `1 ≤ r`. -/
-theorem example2_literal_psi_vanishes {p r n : ℕ} (hr : 1 ≤ r) :
+theorem example2_literal_psi_vanishes {p r n : ℕ} (hr : 1 ≤ r) : (
     let q : ℕ := (p - 1) / 2
     let k : ℕ := r ⌈/⌉ q
     let ψ : Fin k → (Fin n → ZMod p) →ₗ[ZMod p] ZMod p :=
@@ -567,7 +566,7 @@ theorem example2_literal_psi_vanishes {p r n : ℕ} (hr : 1 ≤ r) :
     (∀ i, ψ i = 0) ∧
     φ_new = 0 ∧
     (φ_new - ∑ i, a i • φ i).zmodSupport.card = 0 ∧
-    (φ_new - ∑ i, a i • φ i).zmodSupport.card < r := by
+    (φ_new - ∑ i, a i • φ i).zmodSupport.card < r) := by
   intro q k ψ ρ φ φ_new a
   have hψ : ∀ i, ψ i = 0 := fun i ↦ LinearMap.ext fun x ↦ by
     rw [blockProjSum_apply]
@@ -601,14 +600,14 @@ the coordinate-zeroing family `φ i = Finsupp.single i 1`, `E _ = {0}` on `S = {
 every finite subfamily `I'` has `satisfyingSetDensity S φ E I' = 2⁻¹ ^ I'.card > 0`, refuting any
 upper bound `F I'.card` with `F : ℕ → ℕ` tending to `0` at infinity (`Filter.Tendsto F atTop
 (𝓝 0)`). -/
-theorem not_coordZero_densityReducing_natCodomain :
+theorem not_coordZero_densityReducing_natCodomain : (
     let S : Finset (ZMod 3) := {0, 1}
     let φ : ℕ → ℕ →₀ ZMod 3 := fun i ↦ Finsupp.single i 1
     let E : ℕ → Finset (ZMod 3) := fun _ ↦ {0}
     (∀ I' : Finset ℕ, satisfyingSetDensity S φ E I' = (2 : ℝ)⁻¹ ^ I'.card) ∧
     (∀ I' : Finset ℕ, (0 : ℝ) < satisfyingSetDensity S φ E I') ∧
     ¬ ∃ F : ℕ → ℕ, Filter.Tendsto F Filter.atTop (𝓝 0) ∧
-      ∀ I' : Finset ℕ, satisfyingSetDensity S φ E I' ≤ (F I'.card : ℝ) := by
+      ∀ I' : Finset ℕ, satisfyingSetDensity S φ E I' ≤ (F I'.card : ℝ)) := by
   classical
   intro S φ E
   have h10 : (1 : ZMod 3) ≠ 0 := by decide
@@ -688,7 +687,7 @@ over `ZMod 3`, `S = {0, 1}`, `E _ = {0, 1}`, the injective family `φ ⟨m, j⟩
 `r : ℕ` finite (hence `Set.range φ` cannot be covered by finitely many balls of any radius `r`),
 yet fails `IsDensityReducing` because `satisfyingSetDensity` on each `m`-th block stays at least
 `1 / 4`. -/
-theorem not_isDensityReducing_of_no_finite_ball_cover :
+theorem not_isDensityReducing_of_no_finite_ball_cover : (
     let S : Finset (ZMod 3) := {0, 1}
     let ι := Σ m : ℕ, Fin (m + 1)
     let σ : ℕ → (ℕ →₀ ZMod 3) :=
@@ -701,7 +700,7 @@ theorem not_isDensityReducing_of_no_finite_ball_cover :
     (∀ (r : ℕ) (ψ : ℕ →₀ ZMod 3), ({i : ι | (φ i - ψ).support.card ≤ r} : Set ι).Finite) ∧
     (∀ (r : ℕ) (C : Finset (ℕ →₀ ZMod 3)),
       ¬ (Set.range φ ⊆ ⋃ ψ ∈ C, {f : ℕ →₀ ZMod 3 | (f - ψ).support.card ≤ r})) ∧
-    ¬ IsDensityReducing S φ E := by
+    ¬ IsDensityReducing S φ E) := by
   intro S ι σ φ E
   have h10 : (1 : ZMod 3) ≠ 0 := by decide
   have hE : ∀ i, E i ≠ Finset.univ := fun i heq ↦ by
@@ -837,7 +836,7 @@ compatible family (here `ι = Fin 1`, `φ 0 = single 0 1`, `E 0 = {0}`) satisfie
 finite-dimensional (`Module.Finite`) and its satisfying set is nonempty (both in `ℕ → ZMod p` via
 `finsuppFormEval` and on finite prefixes via `finsuppFormProj`) with `satisfyingSetDensity`
 equal to `p⁻¹`. -/
-theorem isDensityReducing_finite_compatible_trivial {p : ℕ} [Fact p.Prime] :
+theorem isDensityReducing_finite_compatible_trivial {p : ℕ} [Fact p.Prime] : (
     let S : Finset (ZMod p) := Finset.univ
     let φ : Fin 1 → (ℕ →₀ ZMod p) := fun _ ↦ Finsupp.single 0 1
     let E : Fin 1 → Finset (ZMod p) := fun _ ↦ {0}
@@ -851,7 +850,7 @@ theorem isDensityReducing_finite_compatible_trivial {p : ℕ} [Fact p.Prime] :
       ∃ x ∈ Fintype.piFinset (fun _ : Fin N ↦ S),
         (∀ i, finsuppFormProj N (φ i) x ∈ E i) ∧
         Finset.cubeDensity S (fun y : Fin N → ZMod p ↦ ∀ i, finsuppFormProj N (φ i) y ∈ E i) =
-          (p : ℝ)⁻¹) := by
+          (p : ℝ)⁻¹)) := by
   intro S φ E
   have hE : ∀ i, E i ≠ Finset.univ := fun i heq ↦ by
     have hmem : (1 : ZMod p) ∈ E i := heq.symm ▸ Finset.mem_univ 1
@@ -903,7 +902,7 @@ condition `(single 0 1, {0})` infinitely often alongside coordinate forms `singl
 produces a family `{(φ i, E i) | i : ℕ}` whose linear span is all of `ℕ →₀ ZMod p`
 (infinite-dimensional, i.e. `¬ Module.Finite`), yet fails `IsDensityReducing` because every
 `k`-element subset of even indices has `satisfyingSetDensity` equal to `p⁻¹`. -/
-theorem not_isDensityReducing_infinite_span_with_repeats {p : ℕ} [Fact p.Prime] :
+theorem not_isDensityReducing_infinite_span_with_repeats {p : ℕ} [Fact p.Prime] : (
     let S : Finset (ZMod p) := Finset.univ
     let φ : ℕ → (ℕ →₀ ZMod p) :=
       fun i ↦ if i % 2 = 0 then Finsupp.single 0 1 else Finsupp.single (i / 2 + 1) 1
@@ -911,7 +910,7 @@ theorem not_isDensityReducing_infinite_span_with_repeats {p : ℕ} [Fact p.Prime
     (∀ i, E i ≠ Finset.univ) ∧
     (∀ i, (E i).Nonempty) ∧
     ¬ Module.Finite (ZMod p) (Submodule.span (ZMod p) (Set.range φ)) ∧
-    ¬ IsDensityReducing S φ E := by
+    ¬ IsDensityReducing S φ E) := by
   intro S φ E
   have hE : ∀ i, E i ≠ Finset.univ := fun i heq ↦ by
     have hmem : (1 : ZMod p) ∈ E i := heq.symm ▸ Finset.mem_univ 1

@@ -12,6 +12,7 @@ module
 -/
 
 public import PaperLib.NumberTheory.FunctionField.StickelbergerSwan
+public import Mathlib.Probability.Independence.Basic
 public import Papers.arxiv_2404_13559.SquarefreeIndicator
 
 import Mathlib.Data.Nat.Prime.Infinite
@@ -44,14 +45,14 @@ bounded by `∑_{∅ ≠ Q ⊆ P} 2^{-#Q} |𝔼_P(μ_Q)|`.
 
 In `main.tex` (`arXiv:2404.13559`):
 
-* Section 3.3 (`\label{eq:bd_S}`, lines 443–446):
+* Section 3.3 (Eq. (18), lines 443–446):
   `counterexample_prop_general_result_bd_S`.
 
 ## Formalization Notes
 
-Documents and formally witnesses the Section 3.3 step discrepancy at  at
+Documents and formally witnesses the Section 3.3 step discrepancy at Eq. (18) at
 fixed parameters `α = 2`, `γ = 1`, `c = 1 / 8` respecting Proposition 2.1's quantifier order:
-a direct proof of Proposition 2.1 cannot pass through .
+a direct proof of Proposition 2.1 cannot pass through Eq. (18).
 -/
 
 public section

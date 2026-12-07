@@ -71,7 +71,7 @@ All declarations in this file are proved under standard Lean axioms (`propext`,
 - Figure 2 (`triangulations.tex`, lines 799--802): `figure2_biasedDerived_edge_triangle`.
 -/
 
-@[expose] public section
+public section
 
 open Finset PreAbstractSimplicialComplex
 
@@ -149,7 +149,7 @@ theorem figure1_left_derived_induced_not_stronglyInduced :
 /-- The ambient complex `Δ = {013, 12, 23}` on `Fin 4` from the right panel of Figure 1
 (corresponding to 1-indexed `{124, 23, 34}`), consisting of one `2`-simplex `{0, 1, 3}` and two
 edges `{1, 2}`, `{2, 3}`. -/
-def fourCycleTriangleComplex : PreAbstractSimplicialComplex (Fin 4) :=
+@[expose] def fourCycleTriangleComplex : PreAbstractSimplicialComplex (Fin 4) :=
   ofFacetFinset {{0, 1, 3}, {1, 2}, {2, 3}}
 
 /-- Definitional unfolding of `fourCycleTriangleComplex`. -/

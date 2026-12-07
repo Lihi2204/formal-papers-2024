@@ -1,5 +1,7 @@
 # Random Access Efficiency for DNA Storage (`arXiv:2401.15722`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *A Combinatorial Perspective on Random Access Efficiency for DNA Storage* by Anina Gruica, Daniella Bar-Lev, Alberto Ravagnani, and Eitan Yaakobi (`arXiv:2401.15722`, IEEE Transactions on Information Theory, December 2025).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of *A Combinatorial Perspective on Random Access Efficiency
 - **Title**: *A Combinatorial Perspective on Random Access Efficiency for DNA Storage*
 - **Author(s)**: Anina Gruica, Daniella Bar-Lev, Alberto Ravagnani, Eitan Yaakobi
 - **Copyright**: Copyright © 2025 Anina Gruica, Daniella Bar-Lev, Alberto Ravagnani, Eitan Yaakobi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2401.15722 (`arXiv:2401.15722`); DOI: https://doi.org/10.1109/tit.2025.3623202; IEEE Transactions on Information Theory
+- **Source**: https://arxiv.org/abs/2401.15722 (`arXiv:2401.15722v3`); DOI: https://doi.org/10.1109/tit.2025.3623202; IEEE Transactions on Information Theory
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source paper. No endorsement by or affiliation with the original authors or copyright holders is implied.

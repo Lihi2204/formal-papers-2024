@@ -1,20 +1,22 @@
-# Lean 4 Formalization of `arXiv:2405.16986v1`
+# Lean 4 Formalization of `arXiv:2405.16986v2`
 
-Formalization in Lean 4 of Emir Baysazan, Tolga Birkandan, and İsmail Eyüphan Ünver, *Analysis of scalar fields with series convolution* (`arXiv:2405.16986v1`, Eur. Phys. J. C 84, 995 (2024)).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of Emir Baysazan, Tolga Birkandan, and İsmail Eyüphan Ünver, *Analysis of scalar fields with series convolution* (`arXiv:2405.16986v2`, Eur. Phys. J. C 84, 995 (2024)).
 
 ## Source & Attribution
 
 - **Title**: *Analysis of scalar fields with series convolution*
 - **Author(s)**: Emir Baysazan, Tolga Birkandan, Ismail Eyuphan Unver
 - **Copyright**: Copyright © 2024 Emir Baysazan, Tolga Birkandan, Ismail Eyuphan Unver (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.16986 (`arXiv:2405.16986v1`); DOI: https://doi.org/10.1140/epjc/s10052-024-13312-5; Eur. Phys. J. C 84, 995 (2024)
+- **Source**: https://arxiv.org/abs/2405.16986 (`arXiv:2405.16986v2`); DOI: https://doi.org/10.1140/epjc/s10052-024-13312-5; Eur. Phys. J. C 84, 995 (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-Every mathematical definition, coordinate transformation, formal power-series differential operator, recurrence relation, arbitrary-dimension and `13 × 13` lower-triangular matrix system, unit-disc convergence theorem, Poincaré rank-1 singularity limit, global separated 5D Klein–Gordon solution, and Appendix A coefficient formula in `baysazan_unver.tex` (`arXiv:2405.16986v1`) is formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+Every mathematical definition, coordinate transformation, formal power-series differential operator, recurrence relation, arbitrary-dimension and `13 × 13` lower-triangular matrix system, unit-disc convergence theorem, Poincaré rank-1 singularity limit, global separated 5D Klein–Gordon solution, and Appendix A coefficient formula in `baysazan_unver.tex` (`arXiv:2405.16986v2`) is formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 Six statement and typographical discrepancies in the source text are verified by counterexamples and repaired throughout the formalization; see [Formalization Notes](#formalization-notes). The numerical SageMath plots and curve tables in Figs. 1–16 and Appendices B–C (`baysazan_unver.tex:148–253, 346–433, 587–770`) are purely numerical visualizations; their mathematical content (convergence on `|u| < 1` via the Cauchy–Hadamard root test and the partial-sum Cauchy criterion) is proved analytically across `DCHSeries.lean`, `DDCHSeries.lean`, and `AngularTransforms.lean`.
 
@@ -43,7 +45,7 @@ lake build
 
 ## Formalization Notes
 
-All entries below correspond to compiled source statements in `baysazan_unver.tex` (`arXiv:2405.16986v1`, Eur. Phys. J. C 84, 995 (2024)) and are accompanied by compiling counterexamples and verified repairs under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2405_16986`.
+All entries below correspond to compiled source statements in `baysazan_unver.tex` (`arXiv:2405.16986v2`, Eur. Phys. J. C 84, 995 (2024)) and are accompanied by compiling counterexamples and verified repairs under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2405_16986`.
 
 ### 1. Initial Conditions `(b₀, b₁) = (0, 1)` vs `(1, 0)` (`baysazan_unver.tex:123`, `326`)
 

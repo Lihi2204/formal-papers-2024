@@ -1,23 +1,25 @@
-# Functional Delsarte-Goethals-Seidel-Kabatianskii-Levenshtein-Pfender Bound (`arXiv:2411.05047v1`)
+# Functional Delsarte-Goethals-Seidel-Kabatianskii-Levenshtein-Pfender Bound (`arXiv:2411.05047v2`)
 
-Lean 4 formalization of K. Mahesh Krishna, *Functional Delsarte-Goethals-Seidel-Kabatianskii-Levenshtein-Pfender Bound* (`arXiv:2411.05047v1`), isolated inside `namespace Papers.arxiv_2411_05047`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of K. Mahesh Krishna, *Functional Delsarte-Goethals-Seidel-Kabatianskii-Levenshtein-Pfender Bound* (`arXiv:2411.05047v2`), isolated inside `namespace Papers.arxiv_2411_05047`.
 
 ## Formalization Notes
 
-The notes below record the domain guards and two minor hypothesis omissions in `CODES.tex` (`arXiv:2411.05047v1`), together with the minimal adjustments and machine-checked counterexamples formalized under standard Lean axioms in `Papers/arxiv_2411_05047/`:
+The notes below record the domain guards and two minor hypothesis omissions in `CODES.tex` (`arXiv:2411.05047v2`), together with the minimal adjustments and machine-checked counterexamples formalized under standard Lean axioms in `Papers/arxiv_2411_05047/`:
 
-1. **Angular threshold sign condition in the Auerbach-system example (`CODES.tex`, Section 2, Example 2.3, lines 229–238, following Definition 2.2, `arXiv:2411.05047v1`)**:
+1. **Angular threshold sign condition in the Auerbach-system example (`CODES.tex`, Section 2, Example 2.3, lines 229–238, following Definition 2.2, `arXiv:2411.05047v2`)**:
    - **Source statement**: For an Auerbach system $(\{f_j\}_{j=1}^d, \{\tau_j\}_{j=1}^d)$ in a $d$-dimensional real Banach space $\mathcal{X}$ satisfying $\|f_j\| = 1$, $\|\tau_j\| = 1$, $f_j(\tau_j) = 1$, and $f_j(\tau_k) = 0$ ($j \neq k$), the example concludes that $(\{f_j\}_{j=1}^d, \{\tau_j\}_{j=1}^d)$ is a $(d, \theta)$-functional code in $\mathcal{X}$ "for any $\theta$".
    - **Discrepancy and formalization**: When $d \ge 2$, off-diagonal index pairs $j \neq k$ exist and have $f_j(\tau_k) = 0$, so condition (iv) of Definition 2.2 ($f_j(\tau_k) \le \cos\theta$ for $j \neq k$) holds if and only if $0 \le \cos\theta$ (in particular, it fails for $\theta \in (\pi / 2, 3\pi / 2) \subseteq [0, 2\pi)$). The positive result is formalized with `(hcos : 0 ≤ Real.cos θ)` in `Papers.arxiv_2411_05047.isFunctionalCode_of_isAuerbachSystem` and `Papers.arxiv_2411_05047.admitsFunctionalCode_finrank_of_finiteDimensional`, and the counterexample at $d = 2$, $\theta = \pi \in [0, 2\pi)$ ($\cos\pi = -1 < 0$) on `EuclideanSpace ℝ (Fin 2)` is formalized in `Papers.arxiv_2411_05047.not_isFunctionalCode_auerbach_pi`.
 
-2. **Diagonal pairing condition in the normalized Banach-space pair example (`CODES.tex`, Section 2, Example 2.6, lines 254–265, preceding Proposition 2.7, `arXiv:2411.05047v1`)**:
+2. **Diagonal pairing condition in the normalized Banach-space pair example (`CODES.tex`, Section 2, Example 2.6, lines 254–265, preceding Proposition 2.7, `arXiv:2411.05047v2`)**:
    - **Source statement**: For $\{f_j\}_{j=1}^n \subseteq \mathcal{X}^*$ and $\{\tau_j\}_{j=1}^n \subseteq \mathcal{X}$ in a $d$-dimensional real Banach space $\mathcal{X}$ satisfying (i) $\|f_j\| = 1$, (ii) $\|\tau_j\| = 1$, and $\max_{1 \le j, k \le n, j \neq k} f_j(\tau_k) \le \cos\theta$ (citing J. A. Chávez-Domínguez, D. Freeman, and K. Kornelson, *Frame potential for finite-dimensional Banach spaces*, Linear Algebra Appl. 578 (2019), 1–26, for normalized Banach frames), the example concludes that $(\{f_j\}_{j=1}^n, \{\tau_j\}_{j=1}^n)$ is an $(n, \theta)$-functional code in $\mathcal{X}$.
    - **Discrepancy and formalization**: Condition (iii) of Definition 2.2 ($f_j(\tau_j) = 1$ for all $1 \le j \le n$) is omitted from the hypotheses, and unit-norm normalization of frames in $\mathcal{X}^*$ and $\mathcal{X}$ does not by itself force $f_j(\tau_j) = 1$ (for instance, negating the dual functionals preserves $\|f_j\| = 1$ and the frame bounds while flipping $f_j(\tau_j)$ to $-1$). The positive result is formalized with `(hdiag : ∀ j : Fin n, f j (τ j) = 1)` in `Papers.arxiv_2411_05047.isFunctionalCode_of_binormalized` and `Papers.arxiv_2411_05047.isFunctionalCode_of_binormalized_sup'`, and the counterexample at $d = 2$, $n = 2$, $\theta = \pi / 2$ using the standard orthonormal basis on `EuclideanSpace ℝ (Fin 2)` and its negated dual basis is formalized in `Papers.arxiv_2411_05047.not_isFunctionalCode_without_diagonal_one`.
 
-3. **Non-empty code guard (`1 ≤ n`) in the unnormalized Pfender quotient bounds (`CODES.tex`, Theorems 1.4, 2.8, and 2.9, lines 164–178 and 278–329, `arXiv:2411.05047v1`)**:
+3. **Non-empty code guard (`1 ≤ n`) in the unnormalized Pfender quotient bounds (`CODES.tex`, Theorems 1.4, 2.8, and 2.9, lines 164–178 and 278–329, `arXiv:2411.05047v2`)**:
    - **Formalization note**: Because Lean's `ℕ` includes `0` whereas finite families $\{\tau_j\}_{j=1}^n$ and $(\{f_j\}_{j=1}^n, \{\tau_j\}_{j=1}^n)$ in `CODES.tex` range over $1 \le j \le n$, the unnormalized quotient inequality `(n : ℝ) ≤ (φ 1 + c) / c` carries `(hn : 1 ≤ n)` in `pfender_spherical_bound`, `IsMetricCode.pfender_bound`, `IsFunctionalCode.pfender_bound`, and their discrete-image variants (where `1 ≤ n` is also needed for $1$ to lie in the pairing image $\{f_j(\tau_k) : 1 \le j, k \le n\}$). When `n = 0`, the double sum is empty ($0 \ge 0$) and the off-diagonal condition is vacuous, leaving $\phi(1)$ unconstrained so `(φ 1 + c) / c` can be negative (certified necessary at `n = 0` by `Papers.arxiv_2411_05047.not_pfender_bound_zero`). Meanwhile, both the quadratic inequality `c * (n : ℝ) ^ 2 ≤ (n : ℝ) * (φ 1 + c)` (`pfender_quad_bound`) and the normalized reciprocal bound `(n : ℝ) ≤ 1 / c` under `φ 1 + c ≤ 1` (`pfender_spherical_bound_inv`, `IsMetricCode.pfender_bound_inv`, `IsFunctionalCode.pfender_bound_inv`) hold for all `n : ℕ`.
 
-4. **Dimension and index guards (`2 ≤ D`, `2 ≤ d`, `2 ≤ n`) in Section 1 Gegenbauer orthogonality and Theorem 1.3 (`CODES.tex`, lines 130–159, `arXiv:2411.05047v1`)**:
+4. **Dimension and index guards (`2 ≤ D`, `2 ≤ d`, `2 ≤ n`) in Section 1 Gegenbauer orthogonality and Theorem 1.3 (`CODES.tex`, lines 130–159, `arXiv:2411.05047v2`)**:
    - **Formalization note**: In Section 1, the normalized spherical Gegenbauer orthogonality weight $(1 - r^2)^{(D - 3)/2}$ is not integrable on $[-1, 1]$ for $D \le 1$, so `sphericalGegenbauer_orthogonality` carries `(hD : 2 ≤ D)` to guarantee convergence (avoiding Bochner integral totalization at non-integrable parameters). Moreover, the Section 1 Gegenbauer recurrence degenerates when $D \le 1$ ($k + D - 3 = 0$ at $k = 2$ for $D = 1$ and $k = 3$ for $D = 0$, giving $G_4^{(1)}(1) = -5 < 0$ and $G_4^{(0)}(1) = -3 < 0$), so Theorem 1.3 fails for $d \le 1$. Since the display formula in Theorem 1.3 writes $G_k^{(n)}$ alongside ambient dimension $d$, `MetricCode.lean` exports both the ambient-dimension bound (`2 ≤ d`, `delsarte_lp_bound_euclidean`) and the code-cardinality index bound (`2 ≤ n`, `delsarte_lp_bound_card_index`).
 
 ## Source & Attribution
@@ -25,14 +27,14 @@ The notes below record the domain guards and two minor hypothesis omissions in `
 - **Title**: *Functional Delsarte-Goethals-Seidel-Kabatianskii-Levenshtein-Pfender Bound*
 - **Author(s)**: K. Mahesh Krishna
 - **Copyright**: Copyright © 2025 K. Mahesh Krishna (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2411.05047 (`arXiv:2411.05047v1`); arXiv math.FA (2025)
+- **Source**: https://arxiv.org/abs/2411.05047 (`arXiv:2411.05047v2`); arXiv math.FA (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All compiled definitions, examples, propositions, and theorems of `CODES.tex` (`arXiv:2411.05047v1`, latest arXiv version) are formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external megatheorem axioms or unproved assumptions. Metric codes, functional codes, Riesz uniqueness, and the Functional DGSKLP bounds are stated at natural generality on arbitrary pointed metric spaces `(M, m₀)`, real normed spaces `X`, and real Hilbert spaces `H` (specializing directly to `EuclideanSpace ℝ (Fin d)`). See `## Formalization Notes` above for the domain guards (`1 ≤ n`, `2 ≤ D`, `2 ≤ d`, `2 ≤ n`) and the Section 2 example hypotheses.
+All compiled definitions, examples, propositions, and theorems of `CODES.tex` (`arXiv:2411.05047v2`, latest arXiv version) are formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external megatheorem axioms or unproved assumptions. Metric codes, functional codes, Riesz uniqueness, and the Functional DGSKLP bounds are stated at natural generality on arbitrary pointed metric spaces `(M, m₀)`, real normed spaces `X`, and real Hilbert spaces `H` (specializing directly to `EuclideanSpace ℝ (Fin d)`). See `## Formalization Notes` above for the domain guards (`1 ≤ n`, `2 ≤ D`, `2 ≤ d`, `2 ≤ n`) and the Section 2 example hypotheses.
 
 ## Module Structure & Source Correspondence
 

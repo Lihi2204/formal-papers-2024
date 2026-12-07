@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Blixt, Alejandro Jiménez Cano, Aneta
    Wojnar, "Foliation-generating observers under Lorentz transformations", arXiv:2408.16513
-   (v1), https://arxiv.org/abs/2408.16513, DOI: https://doi.org/10.3390/sym16101384. Original
+   (v2), https://arxiv.org/abs/2408.16513, DOI: https://doi.org/10.3390/sym16101384. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Torsion
 
 This module formalizes Gödel's rotating cosmological spacetime and its comoving fluid observer in
 Section 4.2 of Blixt, Jiménez Cano, and Wojnar, *Foliation-generating observers under Lorentz
-transformations* (`arXiv:2408.16513v1`), using `TauCeti.Manifold.ContMDiffNondegenerateMetric`,
+transformations* (`arXiv:2408.16513v2`), using `TauCeti.Manifold.ContMDiffNondegenerateMetric`,
 `TauCeti.Manifold.IsLorentzianMetric`, `ObserverField`, and `chartMetricOfMatrix` under standard
 Lean axioms.
 
@@ -44,7 +44,7 @@ Lean axioms.
 
 ## Source correspondence
 
-* `mainv2.tex` (`arXiv:2408.16513v1`), Section 4.2, Eqs. (500)–(509):
+* `mainv2.tex` (`arXiv:2408.16513v2`), Section 4.2, Eqs. (500)–(509):
   `godelMatrix`, `godelMetric`, `godelMatrix_tendsto_zero`,
   `isTimelikeVector_godelMetric_phi_of_one_lt_sinh_sq`, `exists_godelDomain_closed_timelike_phi`,
   `godelComovingObs`, `godelComovingObs_accel`, `godelComovingObs_expansion`,

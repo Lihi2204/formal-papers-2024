@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jurgis Kemeklis, "Fertility Numbers of
-   Consecutive $S_3$ Pattern-Avoiding Stack-Sorting maps", arXiv:2408.05378 (v1),
-   https://arxiv.org/abs/2408.05378v1. Original paper copyright (c) 2024 the author(s), licensed
+   Consecutive $S_3$ Pattern-Avoiding Stack-Sorting maps", arXiv:2408.05378 (v2),
+   https://arxiv.org/abs/2408.05378v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -12,11 +12,11 @@ module
 public import Papers.arxiv_2408_05378.TraceSymmetry
 
 /-!
-# Fertility of Monotone Patterns $123$ and $321$ (`arXiv:2408.05378v1`, Section 3)
+# Fertility of Monotone Patterns $123$ and $321$ (`arXiv:2408.05378v2`, Section 3)
 
 Formalizes Theorem 3.7 and its $\sigma = 321$ complement corollary from
 Section 3 (`proofs.tex:8-11, 72-100`) of Jurgis Kemeklis, *Fertility Numbers of Consecutive $S_3$
-Pattern-Avoiding Stack-Sorting maps* (`arXiv:2408.05378v1`):
+Pattern-Avoiding Stack-Sorting maps* (`arXiv:2408.05378v2`):
 - Target permutations `targetPerm123` ($\pi = n(n-1)\cdots 21(n+1)$) and `targetPerm321`
   ($\mathrm{comp}(\pi) = 234\cdots n(n+1)1$), and explicit `CRO`-indexed preimage family
   `preimage123` ($\tau^{(m)} = (n+1)n\cdots(n-m+1)12\cdots(n-m)$) with `scMap_preimage123` and
@@ -39,7 +39,7 @@ Pattern-Avoiding Stack-Sorting maps* (`arXiv:2408.05378v1`):
 
 ## Source correspondence
 
-Corresponds to `proofs.tex` in `arXiv:2408.05378v1`:
+Corresponds to `proofs.tex` in `arXiv:2408.05378v2`:
 - `proofs.tex:8-11, 72`: summary chart entries and Corollary 3.6 complement transfer
   (`targetPerm123`, `targetPerm321`, `fertility_targetPerm321`, `isFertilityNumber_perm321`).
 - `proofs.tex:73-100`: `preimage123`, `scMap_preimage123`,

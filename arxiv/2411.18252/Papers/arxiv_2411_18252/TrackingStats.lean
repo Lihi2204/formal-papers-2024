@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gourab Ghatak, "Target Tracking: Statistics
    of Successive Successful Target Detection in Automotive Radar Networks", arXiv:2411.18252
-   (v1), https://arxiv.org/abs/2411.18252. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2411.18252. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -24,7 +24,7 @@ import Mathlib.Tactic
 Expected burst counts, expected tracking length, tracking meta-distribution, and unconditional
 tracking probability from Section III and Appendix E of Gourab Ghatak, *Target Tracking:
 Statistics of Successive Successful Target Detection in Automotive Radar Networks*
-(`arXiv:2411.18252v1`).
+(`arXiv:2411.18252v2`).
 
 All results in this module are proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`), without external megatheorem axioms or unproven conjecture hypotheses.
@@ -80,7 +80,7 @@ All results in this module are proved under standard Lean axioms (`propext`, `Cl
 ## Formalization Notes
 
 - In Theorem 2 (`\label{prop:burstproperty}`, `main.tex:350`,
-  `arXiv:2411.18252v1`) and Appendix E (`\label{app:burst}`, lines 706–711), the paper writes
+  `arXiv:2411.18252v2`) and Appendix E (`\label{app:burst}`, lines 706–711), the paper writes
   $\mathbb{E}[L] = \sum_{l=1}^T \zeta(l) - T \zeta(T + 1)$ by evaluating
   $\mathbb{E}[\sum_{l=0}^T l P_{\mathrm{d}}^l (1 - P_{\mathrm{d}})]$. For the initial run length
   starting at slot $0$ (`initialRunLength`), the boundary mass at $l = T$ is $P_{\mathrm{d}}^T$

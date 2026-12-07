@@ -42,7 +42,7 @@ slow straggler workers) under standard Lean axioms.
 
 ## Source correspondence
 
-From `neurips_2024.tex` (`arXiv:2405.15545v1`):
+From `neurips_2024.tex` (`arXiv:2405.15545v2`):
 
 * `\label{example:samespeed_main}`: `example_equally_fast_workers`.
 * `\label{example:inffast_main}`: `example_infinitely_fast_worker`.

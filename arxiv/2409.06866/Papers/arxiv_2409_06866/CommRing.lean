@@ -88,7 +88,7 @@ All declarations below live in `namespace Papers.arxiv_2409_06866`.
   `counterexampleRemark44Infinite`.
 -/
 
-@[expose] public section
+public section
 
 open MvPolynomial
 open scoped Papers.arxiv_2409_06866
@@ -572,7 +572,7 @@ section DegreeTruncCounterexample
 
 /-- Basis family in `(ZMod 4)[X₀]` given by `1`, `X 0 + 2 * X 0 ^ 2`, and `X 0 ^ (k + 3)` for
 `k : ℕ`, whose `ZMod 4`-span has a non-free total-degree-`1` truncation. -/
-noncomputable def nonFreeTruncExampleBasis : ℕ → MvPolynomial (Fin 1) (ZMod 4)
+@[expose] noncomputable def nonFreeTruncExampleBasis : ℕ → MvPolynomial (Fin 1) (ZMod 4)
   | 0 => 1
   | 1 => X 0 + 2 * X 0 ^ 2
   | k + 2 => X 0 ^ (k + 3)
@@ -596,7 +596,7 @@ theorem nonFreeTruncExampleBasis_def (i : ℕ) :
 
 /-- Free infinitely generated `ZMod 4`-submodule of `(ZMod 4)[X₀]` spanned by
 `nonFreeTruncExampleBasis`, extending `ZMod 4` while its degree-`1` truncation is not free. -/
-noncomputable def nonFreeTruncExampleSubmodule :
+@[expose] noncomputable def nonFreeTruncExampleSubmodule :
     Submodule (ZMod 4) (MvPolynomial (Fin 1) (ZMod 4)) :=
   Submodule.span (ZMod 4) (Set.range nonFreeTruncExampleBasis)
 

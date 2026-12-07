@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mark Skandera, Daniel Soskin, "Permanental
    Inequalities for Totally Positive Matrices", arXiv:2406.00963,
-   https://arxiv.org/abs/2406.00963v2, DOI: https://doi.org/10.37236/13098. Original paper
+   https://arxiv.org/abs/2406.00963v1, DOI: https://doi.org/10.37236/13098. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 # Set-Partition Permanent Inequalities, Open Problems, and Complete `n = 3` Analysis
 
 Formalizes Section 4 ("Future directions") of `arXiv:2406.00963`
-(`arXiv:2406.00963v2`): Problem 4.1 and non-determination by
+(`arXiv:2406.00963v1`): Problem 4.1 and non-determination by
 index-set cardinalities, Conjecture 4.2 bridged to
 `Matrix.ParityBlockPermanentConjecture` with unconditional proofs for `n = 0, 1, 2`, set-partition
 permanent differences in the `ℕ`-span of permutation monomials,
@@ -67,7 +67,7 @@ Problem 4.3, Problem 4.4, and the complete
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2406.00963v2`, Section 4, lines 2008–2145):
+* `main.tex` (`arXiv:2406.00963v1`, Section 4, lines 2008–2145):
   - `\label{eq:perprodminusperprod}` (Problem 4.1, lines 2010–2017 & line 2072) ->
     `permProdDiffPoly`, `exists_same_cardinalities_tnn_and_not_tnn`
   - `\label{eq:sihong}` (Conjecture 4.2, lines 2020–2052) -> `parityBlockPermDiffPoly`,
@@ -92,11 +92,11 @@ Problem 4.3, Problem 4.4, and the complete
 
 ## Formalization Notes
 
-* In Problem 4.3 (`\label{eq:bjperm}`, `main.tex` line 2082, `arXiv:2406.00963v2`), the second
+* In Problem 4.3 (`\label{eq:bjperm}`, `main.tex` line 2082, `arXiv:2406.00963v1`), the second
   multinomial denominator writes `\tbinom{n}{\mu_1, \dots, \mu_r}` instead of
   `\tbinom{n}{\mu_1, \dots, \mu_q}` for `\mu = (\mu_1, \dots, \mu_q)`; formalized in
   `barrettJohnsonPermDiffPoly` with `q`.
-* In `main.tex` line 2118 (`arXiv:2406.00963v2`), the expression
+* In `main.tex` line 2118 (`arXiv:2406.00963v1`), the expression
   `$3\mathrm{per}(x_{12,12})x_{3,3} - \mathrm{per}(x)$` is described as "a sum of matrix minors";
   since it is homogeneous of degree `3` and `\det(x)` is the unique `3 × 3` minor, it is more
   precisely a sum of four products of `1 × 1` and `2 × 2` minors

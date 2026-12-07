@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2406.14905`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Morteza Maleknia and Majid Soleimani-damaneh, *An effective subgradient algorithm via Mifflin's line search for nonsmooth nonconvex multiobjective optimization* (`arXiv:2406.14905`, compiled source `Paper4.tex`).
 
 All definitions, algorithms, lemmas, theorems, remarks, and test-problem analyses are formalized in `namespace Papers.arxiv_2406_14905` on canonical `Mathlib` and `PaperLib` carriers (`EuclideanSpace ℝ (Fin n)`, `VariationalAnalysis.clarkeGradSubdiff`, `NonsmoothOptimization.goldsteinSubdiff`, `Optimization.metricProj`, `Multiobjective.IsEfficient`, `Multiobjective.IsParetoCritical`) and proved completely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

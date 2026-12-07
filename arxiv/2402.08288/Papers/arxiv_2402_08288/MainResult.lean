@@ -51,7 +51,7 @@ and Related Fields*, 2025), proved completely under standard Lean axioms.
   non-vacuity witnesses for isotropic and anisotropic centred Gaussian distributions.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2402_08288
 
@@ -897,10 +897,10 @@ theorem main_result_kappaE {d N : ℕ} (hd : 0 < d)
 /-! ### 6. Sample-Size Threshold in Remark `remark_N_large` -/
 
 /-- Sample-size constant `(1 + κ₀(0)) κ̃(κ)` in Remark `remark_N_large` (`main.tex:627`). -/
+@[expose]
 noncomputable def remarkSampleConst (κ : ℝ) : ℝ :=
   (1 + strongTermIdxConst 0) * mainSampleConst κ
 
-@[simp]
 lemma remarkSampleConst_def (κ : ℝ) :
     remarkSampleConst κ = (1 + strongTermIdxConst 0) * mainSampleConst κ := rfl
 

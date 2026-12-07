@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vaclav Voracek, Tomas Werner, "Convergence
-   of Some Convex Message Passing Algorithms to a Fixed Point", arXiv:2403.07004 (v1),
+   of Some Convex Message Passing Algorithms to a Fixed Point", arXiv:2403.07004 (v2),
    https://arxiv.org/abs/2403.07004. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Topology.Order.IntermediateValue
 /-!
 # Convergence of Coordinate Descent on Pointwise Maxima of Affine Functions
 
-Formalization of Section 2 and Section 2.1 of Voracek and Werner (`arXiv:2403.07004v1`):
+Formalization of Section 2 and Section 2.1 of Voracek and Werner (`arXiv:2403.07004v2`):
 existence, uniqueness, and closed-form characterization of the coordinate update for
 $g_j(x) = \max_{i : a_{ij} \neq 0} (Ax + b)_i$, monotonicity of $f(x)$, the lexicographic
 exponential energy $E_{1 + C/c}(Ax + b)$ and its per-step decrease (Lemma `lem:energy_2` and
@@ -51,7 +51,7 @@ convergence of Algorithm 1 (Theorem `thm:main_aff`; see
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2403.07004v1`, Section 2 and Section 2.1):
+- `main.tex` (`arXiv:2403.07004v2`, Section 2 and Section 2.1):
   Equations `\ref{eq:phi}`, `\ref{eq:fixedpt-x}`, `\ref{eq:fixedpt-x-101}`,
   `\ref{eq:lex-energy}`, `\ref{eq:slopes}`, Lemma `\ref{lem:energy_2}`,
   Proposition `\ref{prop:energy_decrease}`, Theorem `\ref{thm:main_aff}`.

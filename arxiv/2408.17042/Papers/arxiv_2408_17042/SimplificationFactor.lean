@@ -22,12 +22,12 @@ import Mathlib.Data.Fintype.BigOperators
 This module formalizes Rule 5 (Factoring) of Proposition 4.1 (`main.tex:331, 345-354`, Fig. 4) of
 "E-Graphs as Circuits, and Optimal Extraction via Treewidth" (`arXiv:2408.17042`).
 
-As witnessed by compiling counterexamples in `Papers.arxiv_2408_17042.Counterexamples`, factoring
-requires that each `v ∈ S` is not an output, has sole out-neighbor `u`, and has at least one
-in-neighbor distinct from `w`. Moreover, while the dual OR-over-AND form (`g(u) = OR`, `g(v) = AND`)
-preserves acyclicity on arbitrary cyclic circuits, the primary AND-over-OR form (`g(u) = AND`,
-`g(v) = OR`) can break a forced cycle when there is directed feedback from `u` to `S`; it is
-sound when no vertex of `S` is reachable from `u`.
+As witnessed by compiling counterexamples in `Papers.arxiv_2408_17042.FactorCounterexamples`,
+factoring requires that each `v ∈ S` is not an output, has sole out-neighbor `u`, and has
+at least one in-neighbor distinct from `w`. Moreover, while the dual OR-over-AND form
+(`g(u) = OR`, `g(v) = AND`) preserves acyclicity on arbitrary cyclic circuits, the primary
+AND-over-OR form (`g(u) = AND`, `g(v) = OR`) can break a forced cycle when there is directed
+feedback from `u` to `S`; it is sound when no vertex of `S` is reachable from `u`.
 
 ## Main definitions
 
@@ -85,26 +85,26 @@ def factorCircuit (G : WeightedCircuit V) (w u : V) (S : Set V) (g₀ : GateType
 theorem factorCircuit_adj_inl_inl (G : WeightedCircuit V) (w u : V) (S : Set V) (g₀ : GateType)
     (a b : V) :
     (G.factorCircuit w u S g₀).graph.Adj (.inl a) (.inl b) ↔
-      G.graph.Adj a b ∧ ¬ (a = w ∧ b ∈ S) ∧ ¬ (a ∈ S ∧ b = u) := Iff.rfl
+      G.graph.Adj a b ∧ ¬ (a = w ∧ b ∈ S) ∧ ¬ (a ∈ S ∧ b = u) := by rfl
 
 theorem factorCircuit_adj_inl_inr (G : WeightedCircuit V) (w u : V) (S : Set V) (g₀ : GateType)
     (a : V) (b : Bool) :
     (G.factorCircuit w u S g₀).graph.Adj (.inl a) (.inr b) ↔
-      match b with | false => a ∈ S | true => a = w := by cases b <;> rfl
+      match b with | false => a ∈ S | true => a = w := by cases G; cases b <;> rfl
 
 theorem factorCircuit_adj_inr_inl (G : WeightedCircuit V) (w u : V) (S : Set V) (g₀ : GateType)
     (a : Bool) (b : V) :
     (G.factorCircuit w u S g₀).graph.Adj (.inr a) (.inl b) ↔
-      match a with | false => False | true => b = u := by cases a <;> rfl
+      match a with | false => False | true => b = u := by cases G; cases a <;> rfl
 
 theorem factorCircuit_adj_inr_inr (G : WeightedCircuit V) (w u : V) (S : Set V) (g₀ : GateType)
     (a b : Bool) :
     (G.factorCircuit w u S g₀).graph.Adj (.inr a) (.inr b) ↔ (a = false ∧ b = true) := by
-  cases a <;> cases b <;> simp [factorCircuit]
+  cases G; cases a <;> cases b <;> simp [factorCircuit]
 
 theorem factorCircuit_outputs (G : WeightedCircuit V) (w u : V) (S : Set V) (g₀ : GateType)
     (z : V ⊕ Bool) :
-    z ∈ (G.factorCircuit w u S g₀).outputs ↔ ∃ x ∈ G.outputs, z = Sum.inl x := Iff.rfl
+    z ∈ (G.factorCircuit w u S g₀).outputs ↔ ∃ x ∈ G.outputs, z = Sum.inl x := by rfl
 
 theorem factorCircuit_gate_inl (G : WeightedCircuit V) (w u : V) (S : Set V) (g₀ : GateType)
     (x : V) : (G.factorCircuit w u S g₀).gate (.inl x) = G.gate x := by cases G; rfl
@@ -112,7 +112,7 @@ theorem factorCircuit_gate_inl (G : WeightedCircuit V) (w u : V) (S : Set V) (g�
 theorem factorCircuit_gate_inr (G : WeightedCircuit V) (w u : V) (S : Set V) (g₀ : GateType)
     (b : Bool) :
     (G.factorCircuit w u S g₀).gate (.inr b) = match b with | false => g₀ | true => g₀.swap := by
-  cases b <;> rfl
+  cases G; cases b <;> rfl
 
 theorem factorCircuit_cost_inl (G : WeightedCircuit V) (w u : V) (S : Set V) (g₀ : GateType)
     (x : V) : (G.factorCircuit w u S g₀).cost (.inl x) = G.cost x := by cases G; rfl

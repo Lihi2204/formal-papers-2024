@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Justin Le,
-   "Generative Modeling with Diffusion", arXiv:2412.10948 (v1),
+   "Generative Modeling with Diffusion", arXiv:2412.10948 (v2),
    https://arxiv.org/abs/2412.10948. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -35,7 +35,7 @@ This module formalizes the forward Ornstein--Uhlenbeck diffusion process in 1D a
 deterministic Wiener integral properties, integral SDE uniqueness, stochastic-integral solution
 representation, exact Gaussian marginals, random initial samples, and asymptotic weak convergence
 to $\mathcal{N}(\mathbf{0}, \mathbf{I})$ from Justin Le, *"Generative Modeling with Diffusion"*,
-`arXiv:2412.10948v1` (Section 2.1 and Appendix A).
+`arXiv:2412.10948v2` (Section 2.1 and Appendix A).
 
 ## Main declarations
 
@@ -66,7 +66,7 @@ to $\mathcal{N}(\mathbf{0}, \mathbf{I})$ from Justin Le, *"Generative Modeling w
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2412.10948v1`):
+Corresponds to `main.tex` (`arXiv:2412.10948v2`):
 * Appendix A Lemma 1 (`\label{Evans_Lemma}`): `wienerIntegralIoc`, `hasLaw_wienerIntegralIoc`,
   `integral_wienerIntegralIoc_eq_zero`, `integral_sq_wienerIntegralIoc`, and
   `indepFun_wienerIntegralIoc_of_le`.

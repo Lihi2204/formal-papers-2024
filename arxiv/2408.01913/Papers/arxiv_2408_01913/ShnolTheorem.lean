@@ -19,7 +19,7 @@ import TauCeti.Analysis.Normed.Lp.Basic
 # Shnol's Theorem, Eigenfunction Expansions, and Uniform Weyl Equidistribution
 
 This module provides the spectral-theoretic and equidistribution foundations for the localization
-and integrated-density-of-states theorems in `arXiv:2408.01913v1`:
+and integrated-density-of-states theorems in `arXiv:2408.01913v2`:
 
 1. **Shnol's theorem for long-range operators on `ℓ²(ℤ^d)`** (Han 2019, cited in Section 5):
    If a bounded self-adjoint operator `H : L2Op d` (`d ≥ 1`) has finite `d`-Sobolev norm
@@ -57,7 +57,7 @@ and integrated-density-of-states theorems in `arXiv:2408.01913v1`:
 
 ## Source correspondence
 
-Corresponds to `ShiWen-manuscript.tex` (`arXiv:2408.01913v1`), Section 5 (Shnol's theorem, lines
+Corresponds to `ShiWen-manuscript.tex` (`arXiv:2408.01913v2`), Section 5 (Shnol's theorem, lines
 2678–2682), Section 6 (complete eigenbasis and Schrödinger expansion, lines 2818–2829), and
 Section 7 (uniform Weyl equidistribution bound in Theorem `\ref{tids}`, lines 3019–3023).
 -/

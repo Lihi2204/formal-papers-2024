@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gourab Ghatak, "Target Tracking: Statistics
    of Successive Successful Target Detection in Automotive Radar Networks", arXiv:2411.18252
-   (v1), https://arxiv.org/abs/2411.18252. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2411.18252. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -26,7 +26,7 @@ spatial instantiations of Theorems 2–3, Corollary 1, and Section IV expectatio
 `(SpatialOmega, spatialProb, spatialCondDetectionProb, trueCondDetectionMoment)`, the
 inhomogeneous Cox process decay models, and the joint physical benchmark verification from
 Sections III–V of Gourab Ghatak, *Target Tracking: Statistics of Successive Successful Target
-Detection in Automotive Radar Networks* (`arXiv:2411.18252v1`).
+Detection in Automotive Radar Networks* (`arXiv:2411.18252v2`).
 
 All results in this module are proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`), without external megatheorem axioms or unproven conjecture hypotheses.
@@ -938,7 +938,7 @@ theorem benchmark_eq8_fails_at_alpha_two :
       (by norm_num) (by norm_num) (by norm_num) (by norm_num)⟩
 
 /-- Explicit Case-2 refutation of Theorem 2, Clause 2 (`\label{prop:burstproperty}`,
-`main.tex:350`, `arXiv:2411.18252v1`) on the genuine 1D PPP + 2D PLCP spatial probability space:
+`main.tex:350`, `arXiv:2411.18252v2`) on the genuine 1D PPP + 2D PLCP spatial probability space:
 under all standing parameter hypotheses (`0 ≤ lam_L`, `0 ≤ lam_v`, `0 ≤ δ`, `0 ≤ γ`,
 `0 < ξ_0`, `0 < R`, `1 ≤ T`), the claimed formula `paperExpectedTrackingLength T ζ` is never
 equal to the unconditional expected maximum run length `𝔼[L]`. -/

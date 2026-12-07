@@ -23,7 +23,7 @@ subcubic graph is `(1, 1, 3, 3)`-packing colorable
 (`isPackingColorable_one_one_three_three_of_isSaturatedSubcubic_one`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_07424
 

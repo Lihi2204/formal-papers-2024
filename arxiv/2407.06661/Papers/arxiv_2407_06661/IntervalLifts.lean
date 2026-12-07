@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kaïs Ammari, Eric Bonnetier, Alessandro
    Duca, "Networks of sign-changing metamaterials: existence and spectral properties",
-   arXiv:2407.06661 (v1), https://arxiv.org/abs/2407.06661. Original paper copyright (c) 2024
+   arXiv:2407.06661 (v2), https://arxiv.org/abs/2407.06661. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (Section 5; see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ This module lifts classical `C¹` and `C²` functions on `ℝ` into the single-e
 `EdgeH1 L` (`W^{1,2}(0, L)`) and `EdgeH2 L` (`W^{2,2}(0, L)`) (`0 < L`), computes their endpoint
 value and derivative traces and weak second derivatives, and packages the trigonometric,
 hyperbolic, and affine edge profiles (`sin`, `cos`, `sinh`, `cosh`, affine) used in Sections 3--7
-of Ammari--Bonnetier--Duca (`arXiv:2407.06661v1`).
+of Ammari--Bonnetier--Duca (`arXiv:2407.06661v2`).
 
 ## Main declarations
 

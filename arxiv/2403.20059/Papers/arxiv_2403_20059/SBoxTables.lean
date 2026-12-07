@@ -8,7 +8,7 @@ public import Mathlib.Logic.Function.Defs
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marco Calderini, Roberto Civino, Riccardo
    Invernizzi, "Optimal s-boxes against alternative operations and linear propagation",
-   arXiv:2403.20059 (v1), https://arxiv.org/abs/2403.20059, DOI:
+   arXiv:2403.20059 (v3), https://arxiv.org/abs/2403.20059, DOI:
    https://doi.org/10.1016/j.disc.2025.114870. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -22,7 +22,7 @@ public import Mathlib.Logic.Function.Defs
 
 This module formalizes the MSB-first $4$-bit binary encoding on $\mathbb{F}_2^4$, the $16$ optimal
 $4$-bit S-box class representatives $G_0, \dots, G_{15}$ from Leander and Poschmann (2007) as
-tabulated in Section 3 (Table 1) of Calderini, Civino, and Invernizzi (arXiv:2403.20059v1), and
+tabulated in Section 3 (Table 1) of Calderini, Civino, and Invernizzi (arXiv:2403.20059v3), and
 the $4$-bit experimental permutation $\gamma$ from Section 4:
 
 1. **MSB-first $4$-bit encoding**: `BitVec4` (`Fin 4 → ZMod 2`) and the explicit bijection

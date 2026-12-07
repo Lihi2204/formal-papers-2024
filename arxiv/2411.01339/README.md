@@ -1,10 +1,12 @@
-# Cyclicity of Composition Operators on the Paley–Wiener Spaces (`arXiv:2411.01339v1`)
+# Cyclicity of Composition Operators on the Paley–Wiener Spaces (`arXiv:2411.01339v4`)
 
-Lean 4 formalization of the paper *"Cyclicity of composition operators on the Paley-Wiener spaces"* by Pham Viet Hai, Waleed Noor, and Osmar Reis Severiano (`arXiv:2411.01339v1`).
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the paper *"Cyclicity of composition operators on the Paley-Wiener spaces"* by Pham Viet Hai, Waleed Noor, and Osmar Reis Severiano (`arXiv:2411.01339v4`).
 
 ## Formalization Notes
 
-**Paper**: Pham Viet Hai, Waleed Noor, and Osmar Reis Severiano, *"Cyclicity of composition operators on the Paley-Wiener spaces"*, `arXiv:2411.01339v1` (https://arxiv.org/abs/2411.01339, DOI: https://doi.org/10.5802/crmath.765).
+**Paper**: Pham Viet Hai, Waleed Noor, and Osmar Reis Severiano, *"Cyclicity of composition operators on the Paley-Wiener spaces"*, `arXiv:2411.01339v4` (https://arxiv.org/abs/2411.01339, DOI: https://doi.org/10.5802/crmath.765).
 
 Below we record three minor statement and normalization notes encountered when formalizing `main.tex` on the canonical Paley–Wiener spaces `MeasureTheory.PaleyWienerSpace σ` ($B^2_\sigma$, $\sigma > 0$), together with compiling witnesses and the corresponding sharpened statements proved under standard Lean axioms.
 
@@ -51,21 +53,21 @@ Evaluating $\mathfrak{F}^{-1}$ on $t \mapsto e^{-i \overline{w} t}$ gives $\frac
 
 ---
 
-*Historical literature note*: In `main.tex:163–164` and `main.tex:302–306`, the authors point out that an adjoint formula claimed in earlier literature — G. A. Chacón, G. R. Chacón, and J. Giménez, *Proc. Amer. Math. Soc.* **135** (2007), p. 2209, $(C_\phi^* f)(z) = \frac{1}{a} f\!\left(\frac{z - \overline{b}}{a}\right)$ for $0 < a < 1$ on $B^2_\pi$ — does not map $B^2_\pi$ into $B^2_\pi$ because $z \mapsto f((z - \overline{b})/a)$ has exponential type $\pi / a > \pi$ whenever $f$ has exact exponential type $\pi$. That observation of `arXiv:2411.01339v1` is formalized directly in `Papers/arxiv_2411_01339/Boundedness.lean` (`chacon_erroneous_adjoint_expGrowthType`, `chacon_erroneous_adjoint_not_hasExponentialTypeLE`, and `chacon_erroneous_adjoint_ne_adjoint_pi`).
+*Historical literature note*: In `main.tex:163–164` and `main.tex:302–306`, the authors point out that an adjoint formula claimed in earlier literature — G. A. Chacón, G. R. Chacón, and J. Giménez, *Proc. Amer. Math. Soc.* **135** (2007), p. 2209, $(C_\phi^* f)(z) = \frac{1}{a} f\!\left(\frac{z - \overline{b}}{a}\right)$ for $0 < a < 1$ on $B^2_\pi$ — does not map $B^2_\pi$ into $B^2_\pi$ because $z \mapsto f((z - \overline{b})/a)$ has exponential type $\pi / a > \pi$ whenever $f$ has exact exponential type $\pi$. That observation of `arXiv:2411.01339v4` is formalized directly in `Papers/arxiv_2411_01339/Boundedness.lean` (`chacon_erroneous_adjoint_expGrowthType`, `chacon_erroneous_adjoint_not_hasExponentialTypeLE`, and `chacon_erroneous_adjoint_ne_adjoint_pi`).
 
 ## Source & Attribution
 
 - **Title**: *Cyclicity of composition operators on the Paley-Wiener spaces*
 - **Author(s)**: Pham Viet Hai, Waleed Noor, Osmar Reis Severiano
 - **Copyright**: Copyright © 2025 Pham Viet Hai, Waleed Noor, Osmar Reis Severiano (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2411.01339 (`arXiv:2411.01339v1`, `arXiv:2411.01339v1`); DOI: https://doi.org/10.5802/crmath.765; Centre Mersenne (*C. R. Math. Acad. Sci. Paris*, DOI `10.5802/crmath.765`).
+- **Source**: https://arxiv.org/abs/2411.01339 (`arXiv:2411.01339v4`, `arXiv:2411.01339v4`); DOI: https://doi.org/10.5802/crmath.765; Centre Mersenne (*C. R. Math. Acad. Sci. Paris*, DOI `10.5802/crmath.765`).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope & Verification
 
-Every definition, intermediate identity, proposition, theorem, summary table entry, and proof in `arXiv:2411.01339v1` is formalized on the canonical entire Paley–Wiener reproducing kernel Hilbert spaces `MeasureTheory.PaleyWienerSpace σ` ($B^2_\sigma$, $\sigma > 0$) inside `namespace Papers.arxiv_2411_01339` and verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no external megatheorem axioms and no open-conjecture or preprint hypotheses.
+Every definition, intermediate identity, proposition, theorem, summary table entry, and proof in `arXiv:2411.01339v4` is formalized on the canonical entire Paley–Wiener reproducing kernel Hilbert spaces `MeasureTheory.PaleyWienerSpace σ` ($B^2_\sigma$, $\sigma > 0$) inside `namespace Papers.arxiv_2411_01339` and verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no external megatheorem axioms and no open-conjecture or preprint hypotheses.
 
 In particular, all classical background results invoked in the paper — the two-way Paley–Wiener theorem and sinc reproducing kernel theory on $B^2_\sigma$, the Levin–Boas radial `limsup` exponential-type formula, the half-plane Blaschke zero condition for $B^2_\sigma$, Carleman's exponential completeness theorem on $C[-\sigma, \sigma]$ and $L^2[-\sigma, \sigma]$, Garcia–Putinar complex symmetry via Hilbert conjugations, the Hilden–Wallen obstruction ruling out supercyclic normal operators on Hilbert spaces of dimension at least two, and the affine-symbol characterization of bounded composition operators on $B^2_\sigma$ — are proved from `Mathlib` and `TauCeti` under standard Lean axioms.
 

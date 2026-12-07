@@ -13,24 +13,25 @@ public import Papers.arxiv_2411_07496.IterateBounds
 
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Analysis.InnerProductSpace.Calculus
+import Papers.arxiv_2411_07496.MajorizationAndTrajectories
 
 /-!
-# Global Convergence of `FADMM-D` (`arXiv:2411.07496`)
+# Global Convergence of `FADMM-D` (`arXiv:2411.07496v2`)
 
 Sufficient decrease lemmas, Lyapunov potential bounds, `O(T^{(p-1)/2})` ergodic and best-iterate
 rates, and step-residual convergence to zero for `FADMM-D` in Ganzhao Yuan, *ADMM for Structured
-Fractional Minimization* (`arXiv:2411.07496`). All results use standard Lean axioms.
+Fractional Minimization* (`arXiv:2411.07496v2`). All results use standard Lean axioms.
 
 ## Main declarations and source correspondence (`main.tex`)
 
-* `Papers.arxiv_2411_07496.epsX_D`, `epsY_D`, `epsZ_D`, `potentialT_D`, `potentialU_D`,
-  `potentialD`, `potentialLowD` (`main.tex:501, 518`).
-* `Papers.arxiv_2411_07496.lemma_suff_dec_X` (`\label{lemma:suff:dec:X}`, `main.tex:506, 1546`).
+* `Papers.arxiv_2411_07496.epsXD`, `epsYD`, `epsZD`, `potentialTD`, `potentialUD`,
+  `potentialD`, `potentialLowD` (`main.tex:540–543`).
+* `Papers.arxiv_2411_07496.lemma_suff_dec_X` (Lemma 5.10, `main.tex:550, 1615`).
 * `Papers.arxiv_2411_07496.lemma_suff_dec_DT`
-  (`\label{lemma:suff:dec:DT}`, `main.tex:510, 1597`).
-* `Papers.arxiv_2411_07496.lemma_dec_fun_DT` (`\label{lemma:dec:fun:DT}`, `main.tex:517, 1653`).
-* `Papers.arxiv_2411_07496.theorem_conv_D` (`\label{theorem:conv:D}`, `main.tex:531, 1677`).
-* `Papers.arxiv_2411_07496.remark_5_14_D` (Remark 5.14, `main.tex:545`).
+  (Lemma 5.11, `main.tex:554, 1666`).
+* `Papers.arxiv_2411_07496.lemma_dec_fun_DT` (Lemma 5.12, `main.tex:561, 1722`).
+* `Papers.arxiv_2411_07496.theorem_conv_D` (Theorem 5.13, `main.tex:581, 1746`).
+* `Papers.arxiv_2411_07496.remark_5_14_D` (Remark 5.14, `main.tex:595`).
 
 See `Papers/arxiv_2411_07496/README.md` (`## Formalization Notes`) for statement notes.
 -/
@@ -48,48 +49,63 @@ open scoped InnerProductSpace
 
 section ConstantsAndPotential
 
-/-- Primal step decrease constant `ε_x = ℓ_ (θ - 1) / (2 d̄)` (`main.tex:501`). -/
-def epsX_D {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+/-- Primal step decrease constant `ε_x = ℓ_ (θ - 1) / (2 d̄)` (`main.tex:540`). -/
+def epsXD {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
     [NormedAddCommGroup Y] [NormedSpace ℝ Y] (A : X →L[ℝ] Y) (θ d_up : ℝ) : ℝ :=
   ellLow A * (θ - 1) / (2 * d_up)
 
+theorem epsXD_def {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    [NormedAddCommGroup Y] [NormedSpace ℝ Y] (A : X →L[ℝ] Y) (θ d_up : ℝ) :
+    epsXD A θ d_up = ellLow A * (θ - 1) / (2 * d_up) := by rfl
+
 theorem epsX_D_def {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
     [NormedAddCommGroup Y] [NormedSpace ℝ Y] (A : X →L[ℝ] Y) (θ d_up : ℝ) :
-    epsX_D A θ d_up = ellLow A * (θ - 1) / (2 * d_up) := by rfl
+    epsXD A θ d_up = ellLow A * (θ - 1) / (2 * d_up) := by rfl
 
 /-- Dual-primal `y`-step decrease constant `ε_y = (1 - 4(1 + ξ) / χ²) / (2 d̄)`
-(`main.tex:501`). -/
-def epsY_D (ξ χ d_up : ℝ) : ℝ := (1 - 4 * (1 + ξ) / χ ^ 2) / (2 * d_up)
+(`main.tex:540`). -/
+def epsYD (ξ χ d_up : ℝ) : ℝ := (1 - 4 * (1 + ξ) / χ ^ 2) / (2 * d_up)
+
+theorem epsYD_def (ξ χ d_up : ℝ) :
+    epsYD ξ χ d_up = (1 - 4 * (1 + ξ) / χ ^ 2) / (2 * d_up) := by rfl
 
 theorem epsY_D_def (ξ χ d_up : ℝ) :
-    epsY_D ξ χ d_up = (1 - 4 * (1 + ξ) / χ ^ 2) / (2 * d_up) := by rfl
+    epsYD ξ χ d_up = (1 - 4 * (1 + ξ) / χ ^ 2) / (2 * d_up) := by rfl
 
-/-- Dual-feasibility decrease constant `ε_z = ξ / (2 d̄)` (`main.tex:501`). -/
-def epsZ_D (ξ d_up : ℝ) : ℝ := ξ / (2 * d_up)
+/-- Dual-feasibility decrease constant `ε_z = ξ / (2 d̄)` (`main.tex:540`). -/
+def epsZD (ξ d_up : ℝ) : ℝ := ξ / (2 * d_up)
 
-theorem epsZ_D_def (ξ d_up : ℝ) : epsZ_D ξ d_up = ξ / (2 * d_up) := by rfl
+theorem epsZD_def (ξ d_up : ℝ) : epsZD ξ d_up = ξ / (2 * d_up) := by rfl
 
-/-- Potential schedule term `𝕋^t = 12 (1 + ξ) C_h² / (β^0 d_ t)` (`main.tex:501`). -/
-def potentialT_D (β₀ ξ C_h d_low : ℝ) (t : ℕ) : ℝ :=
+theorem epsZ_D_def (ξ d_up : ℝ) : epsZD ξ d_up = ξ / (2 * d_up) := by rfl
+
+/-- Potential schedule term `𝕋^t = 12 (1 + ξ) C_h² / (β^0 d_ t)` (`main.tex:542`). -/
+def potentialTD (β₀ ξ C_h d_low : ℝ) (t : ℕ) : ℝ :=
   12 * (1 + ξ) * C_h ^ 2 / (β₀ * d_low * (t : ℝ))
 
-theorem potentialT_D_def (β₀ ξ C_h d_low : ℝ) (t : ℕ) :
-    potentialT_D β₀ ξ C_h d_low t = 12 * (1 + ξ) * C_h ^ 2 / (β₀ * d_low * (t : ℝ)) := by rfl
+theorem potentialTD_def (β₀ ξ C_h d_low : ℝ) (t : ℕ) :
+    potentialTD β₀ ξ C_h d_low t = 12 * (1 + ξ) * C_h ^ 2 / (β₀ * d_low * (t : ℝ)) := by rfl
 
-/-- Potential smoothing term `𝕌^t = C_h² μ^t / (2 d_)` (`main.tex:501`). -/
-def potentialU_D (C_h β₀ ξ p χ d_low : ℝ) (t : ℕ) : ℝ :=
+theorem potentialT_D_def (β₀ ξ C_h d_low : ℝ) (t : ℕ) :
+    potentialTD β₀ ξ C_h d_low t = 12 * (1 + ξ) * C_h ^ 2 / (β₀ * d_low * (t : ℝ)) := by rfl
+
+/-- Potential smoothing term `𝕌^t = C_h² μ^t / (2 d_)` (`main.tex:542`). -/
+def potentialUD (C_h β₀ ξ p χ d_low : ℝ) (t : ℕ) : ℝ :=
   C_h ^ 2 * smoothSeq β₀ ξ p χ t / (2 * d_low)
 
-theorem potentialU_D_def (C_h β₀ ξ p χ d_low : ℝ) (t : ℕ) :
-    potentialU_D C_h β₀ ξ p χ d_low t = C_h ^ 2 * smoothSeq β₀ ξ p χ t / (2 * d_low) := by rfl
+theorem potentialUD_def (C_h β₀ ξ p χ d_low : ℝ) (t : ℕ) :
+    potentialUD C_h β₀ ξ p χ d_low t = C_h ^ 2 * smoothSeq β₀ ξ p χ t / (2 * d_low) := by rfl
 
-/-- Lyapunov potential `ℙ^t = L(x^t, y^t; z^t; β^t, μ^t) + 𝕋^t + 𝕌^t` (`main.tex:518`). -/
+theorem potentialU_D_def (C_h β₀ ξ p χ d_low : ℝ) (t : ℕ) :
+    potentialUD C_h β₀ ξ p χ d_low t = C_h ^ 2 * smoothSeq β₀ ξ p χ t / (2 * d_low) := by rfl
+
+/-- Lyapunov potential `ℙ^t = L(x^t, y^t; z^t; β^t, μ^t) + 𝕋^t + 𝕌^t` (`main.tex:541–543`). -/
 def potentialD {X Y : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
     [NormedAddCommGroup Y] [InnerProductSpace ℝ Y]
     (f : X → ℝ) (δ : X → EReal) (g : X → ℝ) (A : X →L[ℝ] Y) (h : Y → ℝ) (d : X → ℝ)
     (C_h β₀ ξ p χ d_low : ℝ) (x : ℕ → X) (y z : ℕ → Y) (t : ℕ) : ℝ :=
   modAugLagD f δ g A h d (x t) (y t) (z t) (penaltySeq β₀ ξ p t) (smoothSeq β₀ ξ p χ t) +
-    potentialT_D β₀ ξ C_h d_low t + potentialU_D C_h β₀ ξ p χ d_low t
+    potentialTD β₀ ξ C_h d_low t + potentialUD C_h β₀ ξ p χ d_low t
 
 theorem potentialD_def {X Y : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
     [NormedAddCommGroup Y] [InnerProductSpace ℝ Y]
@@ -97,10 +113,10 @@ theorem potentialD_def {X Y : Type*} [NormedAddCommGroup X] [InnerProductSpace �
     (C_h β₀ ξ p χ d_low : ℝ) (x : ℕ → X) (y z : ℕ → Y) (t : ℕ) :
     potentialD f δ g A h d C_h β₀ ξ p χ d_low x y z t =
       modAugLagD f δ g A h d (x t) (y t) (z t) (penaltySeq β₀ ξ p t) (smoothSeq β₀ ξ p χ t) +
-        potentialT_D β₀ ξ C_h d_low t + potentialU_D C_h β₀ ξ p χ d_low t := by rfl
+        potentialTD β₀ ξ C_h d_low t + potentialUD C_h β₀ ξ p χ d_low t := by rfl
 
 /-- Positive lower bound `ℙ_ = (F_ d_ - v_ / β^0) / d̄` on the potential `ℙ^t`
-(`main.tex:1665`). -/
+(`main.tex:1734`). -/
 def potentialLowD (β₀ χ z_up d_low d_up F_low : ℝ) : ℝ :=
   (F_low * d_low - vDown χ z_up / β₀) / d_up
 
@@ -186,7 +202,7 @@ theorem lemma_suff_dec_X {f : X → ℝ} {δ : X → EReal} {g : X → ℝ} {A :
     (htraj : IsFADMMDTrajectory f δ g A h d L_f W_d β₀ ξ θ p χ x y z lam)
     (hbd : IsBoundedTrajectoryObjective f δ g A h d x d_low d_up F_low F_up)
     (hpen : IsLargeInitialPenalty β₀ (vDown χ (dualBound (z 0) C_h)) F_low d_low) (t : ℕ) :
-    epsX_D A θ d_up * penaltySeq β₀ ξ p t * ‖x (t + 1) - x t‖ ^ 2 +
+    epsXD A θ d_up * penaltySeq β₀ ξ p t * ‖x (t + 1) - x t‖ ^ 2 +
       modAugLagD f δ g A h d (x (t + 1)) (y t) (z t)
         (penaltySeq β₀ ξ p t) (smoothSeq β₀ ξ p χ t) ≤
       modAugLagD f δ g A h d (x t) (y t) (z t)
@@ -234,10 +250,10 @@ theorem lemma_suff_dec_X {f : X → ℝ} {δ : X → EReal} {g : X → ℝ} {A :
     rw [modAugLagD_def, ← add_div, div_le_iff₀ hd_n_pos, modAugNumReal_def]; linarith
   have hnn : 0 ≤ ((θ - 1) / 2) * (β_t * ellLow A) * ‖x (t + 1) - x t‖ ^ 2 := by
     rw [ellLow_def]; have := hsc.2.1; positivity
-  have heps_le : epsX_D A θ d_up * β_t * ‖x (t + 1) - x t‖ ^ 2 ≤
+  have heps_le : epsXD A θ d_up * β_t * ‖x (t + 1) - x t‖ ^ 2 ≤
       (((θ - 1) / 2) * (β_t * ellLow A) * ‖x (t + 1) - x t‖ ^ 2) / d (x (t + 1)) := by
-    rw [show epsX_D A θ d_up * β_t * ‖x (t + 1) - x t‖ ^ 2 =
-      (((θ - 1) / 2) * (β_t * ellLow A) * ‖x (t + 1) - x t‖ ^ 2) / d_up by rw [epsX_D_def]; ring]
+    rw [show epsXD A θ d_up * β_t * ‖x (t + 1) - x t‖ ^ 2 =
+      (((θ - 1) / 2) * (β_t * ellLow A) * ‖x (t + 1) - x t‖ ^ 2) / d_up by rw [epsXD_def]; ring]
     exact div_le_div_of_nonneg_left hnn hd_n_pos hd_n_le
   linarith [hlam_eq]
 
@@ -251,14 +267,14 @@ theorem lemma_suff_dec_DT {f : X → ℝ} {δ : X → EReal} {g : X → ℝ} {A 
     (htraj : IsFADMMDTrajectory f δ g A h d L_f W_d β₀ ξ θ p χ x y z lam)
     (hbd : IsBoundedTrajectoryObjective f δ g A h d x d_low d_up F_low F_up)
     {t : ℕ} (ht : 1 ≤ t) :
-    epsY_D ξ χ d_up * penaltySeq β₀ ξ p t * ‖y (t + 1) - y t‖ ^ 2 +
-      epsZ_D ξ d_up * penaltySeq β₀ ξ p t * ‖A (x (t + 1)) - y (t + 1)‖ ^ 2 +
+    epsYD ξ χ d_up * penaltySeq β₀ ξ p t * ‖y (t + 1) - y t‖ ^ 2 +
+      epsZD ξ d_up * penaltySeq β₀ ξ p t * ‖A (x (t + 1)) - y (t + 1)‖ ^ 2 +
       modAugLagD f δ g A h d (x (t + 1)) (y (t + 1)) (z (t + 1))
         (penaltySeq β₀ ξ p (t + 1)) (smoothSeq β₀ ξ p χ (t + 1)) -
       modAugLagD f δ g A h d (x (t + 1)) (y t) (z t)
         (penaltySeq β₀ ξ p t) (smoothSeq β₀ ξ p χ t) ≤
-      potentialU_D C_h β₀ ξ p χ d_low t + potentialT_D β₀ ξ C_h d_low t -
-        potentialU_D C_h β₀ ξ p χ d_low (t + 1) - potentialT_D β₀ ξ C_h d_low (t + 1) := by
+      potentialUD C_h β₀ ξ p χ d_low t + potentialTD β₀ ξ C_h d_low t -
+        potentialUD C_h β₀ ξ p χ d_low (t + 1) - potentialTD β₀ ξ C_h d_low (t + 1) := by
   have htr := htraj; rw [isFADMMDTrajectory_def] at htr
   have hsc := hsched; rw [isAdmissibleSchedule_def] at hsc
   have hbd' := hbd; rw [isBoundedTrajectoryObjective_def] at hbd'
@@ -314,15 +330,15 @@ theorem lemma_suff_dec_DT {f : X → ℝ} {δ : X → EReal} {g : X → ℝ} {A 
       ‖z (t + 1) - z t‖ ^ 2 / β_t := by
     rw [hres_eq, inner_smul_left, real_inner_self_eq_norm_sq, div_eq_inv_mul]; simp
   have hβ_succ : β_next ≤ (1 + ξ) * β_t := penaltySeq_succ_le hβ₀.le hsc.1.le hsc.2.2.1 t
-  have hz_num : epsZ_D ξ d_up * β_t * ‖A (x (t + 1)) - y (t + 1)‖ ^ 2 +
+  have hz_num : epsZD ξ d_up * β_t * ‖A (x (t + 1)) - y (t + 1)‖ ^ 2 +
       (modAugLagD f δ g A h d (x (t + 1)) (y (t + 1)) (z (t + 1)) β_next μ_t -
         modAugLagD f δ g A h d (x (t + 1)) (y (t + 1)) (z t) β_t μ_t) ≤
       ((1 + ξ) / (dx * β_t)) * ‖z (t + 1) - z t‖ ^ 2 := by
-    have hepsZ : epsZ_D ξ d_up * β_t * ‖A (x (t + 1)) - y (t + 1)‖ ^ 2 ≤
+    have hepsZ : epsZD ξ d_up * β_t * ‖A (x (t + 1)) - y (t + 1)‖ ^ 2 ≤
         (ξ / (2 * (dx * β_t))) * ‖z (t + 1) - z t‖ ^ 2 := by
-      rw [show epsZ_D ξ d_up * β_t * ‖A (x (t + 1)) - y (t + 1)‖ ^ 2 =
+      rw [show epsZD ξ d_up * β_t * ‖A (x (t + 1)) - y (t + 1)‖ ^ 2 =
           (ξ / (2 * β_t)) * ‖z (t + 1) - z t‖ ^ 2 / d_up by
-        rw [epsZ_D_def, hres_sq]; field_simp [hβ.ne', hdup.ne']]
+        rw [epsZD_def, hres_sq]; field_simp [hβ.ne', hdup.ne']]
       exact (div_le_div_of_nonneg_left (by have := hsc.1; positivity) hdx hd_le).trans_eq
         (by ring)
     have hβ_quad : ((β_next - β_t) / 2) * ‖A (x (t + 1)) - y (t + 1)‖ ^ 2 ≤
@@ -363,16 +379,16 @@ theorem lemma_suff_dec_DT {f : X → ℝ} {δ : X → EReal} {g : X → ℝ} {A 
   have htel_nn : 0 ≤ 6 / (t : ℝ) - 6 / ((t : ℝ) + 1) := by
     rw [sub_nonneg]; exact div_le_div_of_nonneg_left (by norm_num) ht_pos (by linarith)
   have hdual_T : ((1 + ξ) / (dx * β_t)) * (2 * C_h ^ 2 * (6 / (t : ℝ) - 6 / ((t : ℝ) + 1))) ≤
-      potentialT_D β₀ ξ C_h d_low t - potentialT_D β₀ ξ C_h d_low (t + 1) := by
+      potentialTD β₀ ξ C_h d_low t - potentialTD β₀ ξ C_h d_low (t + 1) := by
     have hcoeff : (1 + ξ) / (dx * β_t) ≤ (1 + ξ) / (d_low * β₀) :=
       div_le_div_of_nonneg_left (by have := hsc.1; positivity) (mul_pos hbd'.1 hβ₀)
         (mul_le_mul hd_ge (penaltySeq_ge_initial hβ₀.le hsc.1.le p t) hβ₀.le hdx.le)
     refine (mul_le_mul_of_nonneg_right hcoeff (by positivity)).trans_eq ?_
-    rw [potentialT_D_def, potentialT_D_def, Nat.cast_add, Nat.cast_one]
+    rw [potentialTD_def, potentialTD_def, Nat.cast_add, Nat.cast_one]
     field_simp [hbd'.1.ne', hβ₀.ne', ht_pos.ne', show (t : ℝ) + 1 ≠ 0 by positivity]; ring
   have hμ_step : modAugLagD f δ g A h d (x (t + 1)) (y (t + 1)) (z (t + 1)) β_next μ_next -
       modAugLagD f δ g A h d (x (t + 1)) (y (t + 1)) (z (t + 1)) β_next μ_t ≤
-      potentialU_D C_h β₀ ξ p χ d_low t - potentialU_D C_h β₀ ξ p χ d_low (t + 1) := by
+      potentialUD C_h β₀ ξ p χ d_low t - potentialUD C_h β₀ ξ p χ d_low (t + 1) := by
     have hns := Optimization.nesterovSmooth_sub_nesterovSmooth_le hconv_h hC hlip hμ_n
       (smoothSeq_succ_le hsched hβ₀ t) (y (t + 1))
     have hdiff_μ : modAugNumReal f δ g A h (x (t + 1)) (y (t + 1)) (z (t + 1)) β_next μ_next -
@@ -385,14 +401,14 @@ theorem lemma_suff_dec_DT {f : X → ℝ} {δ : X → EReal} {g : X → ℝ} {A 
     rw [modAugLagD_def, modAugLagD_def, ← sub_div]
     refine ((div_le_div_of_nonneg_right hdiff_μ hdx.le).trans
       (div_le_div_of_nonneg_left hμ_nn hbd'.1 hd_ge)).trans_eq ?_
-    rw [potentialU_D_def, potentialU_D_def]; ring
-  have hepsY : epsY_D ξ χ d_up * β_t * ‖y (t + 1) - y t‖ ^ 2 ≤
+    rw [potentialUD_def, potentialUD_def]; ring
+  have hepsY : epsYD ξ χ d_up * β_t * ‖y (t + 1) - y t‖ ^ 2 ≤
       (β_t / (2 * dx) - (4 * (1 + ξ) / χ ^ 2) / (2 * dx) * β_t) * ‖y (t + 1) - y t‖ ^ 2 := by
     have hdiv := div_le_div_of_nonneg_left (epsY_num_pos hsc.1 hsc.2.2.2).le
       (by positivity : 0 < 2 * dx) (by linarith : 2 * dx ≤ 2 * d_up)
-    rw [show epsY_D ξ χ d_up * β_t * ‖y (t + 1) - y t‖ ^ 2 =
+    rw [show epsYD ξ χ d_up * β_t * ‖y (t + 1) - y t‖ ^ 2 =
       ((1 - 4 * (1 + ξ) / χ ^ 2) / (2 * d_up)) * (β_t * ‖y (t + 1) - y t‖ ^ 2) by
-      rw [epsY_D_def]; ring]
+      rw [epsYD_def]; ring]
     exact (mul_le_mul_of_nonneg_right hdiv (by positivity)).trans_eq (by ring)
   linarith
 
@@ -408,12 +424,12 @@ theorem lemma_dec_fun_DT {f : X → ℝ} {δ : X → EReal} {g : X → ℝ} {A :
     (htraj : IsFADMMDTrajectory f δ g A h d L_f W_d β₀ ξ θ p χ x y z lam)
     (hbd : IsBoundedTrajectoryObjective f δ g A h d x d_low d_up F_low F_up)
     (hpen : IsLargeInitialPenalty β₀ (vDown χ (dualBound (z 0) C_h)) F_low d_low) :
-    (0 < epsX_D A θ d_up ∧ 0 < epsY_D ξ χ d_up ∧ 0 < epsZ_D ξ d_up) ∧
+    (0 < epsXD A θ d_up ∧ 0 < epsYD ξ χ d_up ∧ 0 < epsZD ξ d_up) ∧
     0 < potentialLowD β₀ χ (dualBound (z 0) C_h) d_low d_up F_low ∧
     (∀ t : ℕ, potentialLowD β₀ χ (dualBound (z 0) C_h) d_low d_up F_low ≤
       potentialD f δ g A h d C_h β₀ ξ p χ d_low x y z t) ∧
     (∀ t : ℕ, 1 ≤ t →
-      min (epsX_D A θ d_up) (min (epsY_D ξ χ d_up) (epsZ_D ξ d_up)) *
+      min (epsXD A θ d_up) (min (epsYD ξ χ d_up) (epsZD ξ d_up)) *
         stepSqResidual A x y (penaltySeq β₀ ξ p) t ≤
         potentialD f δ g A h d C_h β₀ ξ p χ d_low x y z t -
           potentialD f δ g A h d C_h β₀ ξ p χ d_low x y z (t + 1)) := by
@@ -423,14 +439,14 @@ theorem lemma_dec_fun_DT {f : X → ℝ} {δ : X → EReal} {g : X → ℝ} {A :
   have hpen' := hpen; rw [isLargeInitialPenalty_def] at hpen'
   have hd_up : 0 < d_up :=
     lt_of_lt_of_le (lt_of_lt_of_le hbd'.1 (hbd'.2.2 0).2.1) (hbd'.2.2 0).2.2.1
-  have hepsX : 0 < epsX_D A θ d_up := by
-    rw [epsX_D_def, ellLow_def]
+  have hepsX : 0 < epsXD A θ d_up := by
+    rw [epsXD_def, ellLow_def]
     have := sq_pos_of_pos (norm_pos_iff.2 hA); have : 0 < θ - 1 := by linarith [hsc.2.1]
     positivity
   have hχ : 0 < χ := lt_of_le_of_lt (by positivity) hsc.2.2.2
-  have hepsY : 0 < epsY_D ξ χ d_up := by
-    rw [epsY_D_def]; exact div_pos (epsY_num_pos hsc.1 hsc.2.2.2) (by positivity)
-  have hepsZ : 0 < epsZ_D ξ d_up := by rw [epsZ_D_def]; have := hsc.1; positivity
+  have hepsY : 0 < epsYD ξ χ d_up := by
+    rw [epsYD_def]; exact div_pos (epsY_num_pos hsc.1 hsc.2.2.2) (by positivity)
+  have hepsZ : 0 < epsZD ξ d_up := by rw [epsZD_def]; have := hsc.1; positivity
   set z_up := dualBound (z 0) C_h
   have hbase : 0 < F_low * d_low - vDown χ z_up / β₀ := by
     rw [sub_pos, div_lt_iff₀ hβ₀]
@@ -439,10 +455,10 @@ theorem lemma_dec_fun_DT {f : X → ℝ} {δ : X → EReal} {g : X → ℝ} {A :
   have hlow_pos : 0 < potentialLowD β₀ χ z_up d_low d_up F_low :=
     by rw [potentialLowD_def]; exact div_pos hbase hd_up
   refine ⟨⟨hepsX, hepsY, hepsZ⟩, hlow_pos, fun t ↦ ?_, fun t ht ↦ ?_⟩
-  · have hT_nn : 0 ≤ potentialT_D β₀ ξ C_h d_low t := by
-      rw [potentialT_D_def]; have := hsc.1; have := hbd'.1; positivity
-    have hU_nn : 0 ≤ potentialU_D C_h β₀ ξ p χ d_low t := by
-      rw [potentialU_D_def]
+  · have hT_nn : 0 ≤ potentialTD β₀ ξ C_h d_low t := by
+      rw [potentialTD_def]; have := hsc.1; have := hbd'.1; positivity
+    have hU_nn : 0 ≤ potentialUD C_h β₀ ξ p χ d_low t := by
+      rw [potentialUD_def]
       exact div_nonneg (mul_nonneg (sq_nonneg _) (smoothSeq_pos hsched hβ₀ t).le) (by linarith)
     have hnum := modAugNumReal_ge_vDown hδ_bot hconv_h hC hlip hsched hβ₀ hbd
       (fun k ↦ (htr k).2.2.1) (fun k ↦ (htr k).2.2.2) t
@@ -463,15 +479,15 @@ theorem lemma_dec_fun_DT {f : X → ℝ} {δ : X → EReal} {g : X → ℝ} {A :
     rw [potentialD_def]; linarith
   · have hx_dec := lemma_suff_dec_X hδ_bot hf hg hconv_h hC hlip hd hsched hβ₀ htraj hbd hpen t
     have hDT_dec := lemma_suff_dec_DT hconv_h hC hlip hsched hβ₀ htraj hbd ht
-    set m := min (epsX_D A θ d_up) (min (epsY_D ξ χ d_up) (epsZ_D ξ d_up))
+    set m := min (epsXD A θ d_up) (min (epsYD ξ χ d_up) (epsZD ξ d_up))
     have hβ_nn : 0 ≤ penaltySeq β₀ ξ p t := (penaltySeq_pos hβ₀ hsc.1.le p t).le
-    have h1 := mul_le_mul_of_nonneg_right (min_le_left _ _ : m ≤ epsX_D A θ d_up)
+    have h1 := mul_le_mul_of_nonneg_right (min_le_left _ _ : m ≤ epsXD A θ d_up)
       (mul_nonneg hβ_nn (sq_nonneg ‖x (t + 1) - x t‖))
     have h2 := mul_le_mul_of_nonneg_right
-      ((min_le_right _ _).trans (min_le_left _ _) : m ≤ epsY_D ξ χ d_up)
+      ((min_le_right _ _).trans (min_le_left _ _) : m ≤ epsYD ξ χ d_up)
       (mul_nonneg hβ_nn (sq_nonneg ‖y (t + 1) - y t‖))
     have h3 := mul_le_mul_of_nonneg_right
-      ((min_le_right _ _).trans (min_le_right _ _) : m ≤ epsZ_D ξ d_up)
+      ((min_le_right _ _).trans (min_le_right _ _) : m ≤ epsZD ξ d_up)
       (mul_nonneg hβ_nn (sq_nonneg ‖A (x (t + 1)) - y (t + 1)‖))
     rw [stepSqResidual_def] at *; rw [potentialD_def, potentialD_def]
     linarith
@@ -488,7 +504,7 @@ theorem theorem_conv_D {f : X → ℝ} {δ : X → EReal} {g : X → ℝ} {A : X
     (htraj : IsFADMMDTrajectory f δ g A h d L_f W_d β₀ ξ θ p χ x y z lam)
     (hbd : IsBoundedTrajectoryObjective f δ g A h d x d_low d_up F_low F_up)
     (hpen : IsLargeInitialPenalty β₀ (vDown χ (dualBound (z 0) C_h)) F_low d_low) :
-    let min_eps := min (epsX_D A θ d_up) (min (epsY_D ξ χ d_up) (epsZ_D ξ d_up))
+    let min_eps := min (epsXD A θ d_up) (min (epsYD ξ χ d_up) (epsZD ξ d_up))
     let P₁ := potentialD f δ g A h d C_h β₀ ξ p χ d_low x y z 1
     let P_low := potentialLowD β₀ χ (dualBound (z 0) C_h) d_low d_up F_low
     (∀ T : ℕ, 1 ≤ T →
@@ -597,7 +613,7 @@ theorem theorem_conv_D {f : X → ℝ} {δ : X → EReal} {g : X → ℝ} {A : X
   rw [one_div_mul_eq_div] at havg
   linarith
 
-/-- Ergodic and pointwise step-residual convergence to zero for `FADMM-D` (`main.tex:545`). -/
+/-- Ergodic and pointwise step-residual convergence to zero for `FADMM-D` (`main.tex:595–601`). -/
 theorem remark_5_14_D {f : X → ℝ} {δ : X → EReal} {g : X → ℝ} {A : X →L[ℝ] Y}
     {h : Y → ℝ} {d : X → ℝ} {L_f C_d W_d C_h β₀ ξ θ p χ d_low d_up F_low F_up : ℝ}
     (hδ_bot : ∀ u : X, δ u ≠ ⊥) (hf : IsLSmooth f L_f) (hg : ConvexOn ℝ Set.univ g)
@@ -632,7 +648,7 @@ theorem remark_5_14_D {f : X → ℝ} {δ : X → EReal} {g : X → ℝ} {A : X 
       _ ≤ (β₀⁻¹ * penaltySeq β₀ ξ p t) * _ :=
           mul_le_mul_of_nonneg_right (inv_mul_penalty_ge_one hβ₀ hsc.1.le t) (by positivity)
       _ = _ := by ring
-  · set min_eps := min (epsX_D A θ d_up) (min (epsY_D ξ χ d_up) (epsZ_D ξ d_up))
+  · set min_eps := min (epsXD A θ d_up) (min (epsYD ξ χ d_up) (epsZD ξ d_up))
     set P₁ := potentialD f δ g A h d C_h β₀ ξ p χ d_low x y z 1
     set P_low := potentialLowD β₀ χ (dualBound (z 0) C_h) d_low d_up F_low
     have he_nn : ∀ t : ℕ, 0 ≤ stepSqResidual A x y (penaltySeq β₀ ξ p) t := fun t ↦ by

@@ -16,7 +16,7 @@ public import Papers.arxiv_2402_06778.DisagreementBounds
 # Constructive Step-Size Threshold and One-Step Descent for Unconstrained DQN
 
 Defines `dqnStabCoeff` and `dqnStepBound` and proves the one-step smooth descent inequality
-(`dqn_one_step_descent`) for unconstrained DQN in `arXiv:2402.06778v1`.
+(`dqn_one_step_descent`) for unconstrained DQN in `arXiv:2402.06778v2`.
 -/
 
 namespace Papers.arxiv_2402_06778

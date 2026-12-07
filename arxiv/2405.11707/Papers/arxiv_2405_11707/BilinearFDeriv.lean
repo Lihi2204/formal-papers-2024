@@ -41,10 +41,10 @@ $\varphi \mapsto \frac{1}{2}\int_\Omega \|x\|^{-s}\varphi^2\,dx$ on $H_0^1(\Omeg
 
 ## Source correspondence
 
-* `main.tex`: Section 2, Lemma 2.1 (`\label{le1}`).
+* `main.tex`: Section 2, Lemma 2.1.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

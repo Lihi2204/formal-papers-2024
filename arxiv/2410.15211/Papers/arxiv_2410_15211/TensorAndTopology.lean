@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yaogan Mensah, "Vector Fourier analysis on
-   compact groups and Assiamoua spaces", arXiv:2410.15211 (v1), https://arxiv.org/abs/2410.15211v1.
+   compact groups and Assiamoua spaces", arXiv:2410.15211 (v2), https://arxiv.org/abs/2410.15211v2.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -72,7 +72,7 @@ and continuous dual spaces for $1 \le p < \infty$.
 
 ## Formalization Notes
 
-* Section 6, Theorem 6.3 (`\label{dual}`, lines 215–224 of `arXiv:2410.15211v1`): the paper states
+* Section 6, Theorem 6.3 (`\label{dual}`, lines 215–224 of `arXiv:2410.15211v2`): the paper states
   for all $1 \le p < \infty$ (including $p = 1, q = \infty$) that
   $T : \mathscr{S}_q(\widehat{G}, A^*) \to (\mathscr{S}_p(\widehat{G}, A))^*$ is a surjective
   linear isometry. This holds for $1 < p < \infty$ (`assiamouaDualEquiv`) and for $p = 1$ when

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Shuvojit Mondal and Nandadulal Bairagi,
 "On the stability of fractional order Leslie-Gower type model with non-monotone functional
-response of intermediate predator", arXiv:2401.06734 (v1), https://arxiv.org/abs/2401.06734.
+response of intermediate predator", arXiv:2401.06734 (v2), https://arxiv.org/abs/2401.06734.
 Original paper copyright (c) 2024 Shuvojit Mondal and Nandadulal Bairagi, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -16,7 +16,7 @@ public import Papers.arxiv_2401_06734.LocalStability
 public import Papers.arxiv_2401_06734.GlobalStability
 
 /-!
-# Theorem 5 Counterexamples and Section 4 Example 5 (`arXiv:2401.06734v1`)
+# Theorem 5 Counterexamples and Section 4 Example 5 (`arXiv:2401.06734v2`)
 
 Formalizes the concrete counterexample `thm5CounterexampleDimParams` demonstrating that the
 printed Theorem 5 inequalities hold strictly while the Volterra–Goh Lyapunov
@@ -44,7 +44,7 @@ for all $m \in (0, 1]$ (including $m = 1$), standing-hypothesis non-vacuity
 
 ## Source correspondence
 
-- Source: `Paper_6_Arxiv_January_24.tex` (`arXiv:2401.06734v1`,
+- Source: `Paper_6_Arxiv_January_24.tex` (`arXiv:2401.06734v2`,
   Section 3 lines 531–596, Section 4 Example 5 lines 661–670).
 - In Example 5 (`example5DimParams`), line 670 prints $\alpha = 1/(b^2(c + c/(4b) + r)) = 0.6330$
   using $c$ in place of $\beta$, whereas the paper's Theorem 2 and Theorem 5 define
@@ -120,7 +120,7 @@ theorem thm5Counterexample_unique_interiorEq :
     (by rw [Params.interiorCubic_def, ha, hs, hy]; norm_num) fun x hx ↦ ?_
   rw [ha, hb, hc, lt_div_iff₀ (by positivity)]; nlinarith [hx.1, hx.2]
 
-/-- **Counterexample to Theorem 5 / `\label{cond_2}` (`arXiv:2401.06734v1`, Section 3)**:
+/-- **Counterexample to Theorem 5 / `\label{cond_2}` (`arXiv:2401.06734v2`, Section 3)**:
 for `thm5CounterexampleDimParams.toParams`, all three printed inequalities of `\label{cond_2}`
 (`P.GlobalStabilityCondPaper ustar`) hold strictly at $E^*$, yet at $(x^*, y^* + 1, 2)$ the
 exact Volterra–Goh Lyapunov derivative pairing is strictly positive. -/
@@ -469,7 +469,7 @@ theorem thm5Instability_unique_interiorEq :
     isInteriorEq_unique_of_one_third_le hP (by rw [ha]; norm_num) hv hu⟩
 
 /-- **Literal Case-2 disproof of Theorem 5 and
-Remark 1 (`arXiv:2401.06734v1`)**:
+Remark 1 (`arXiv:2401.06734v2`)**:
 there exist positive dimensional parameters `D` (`D.IsPositive`, `D.d₀ = D.d₁`) with a unique
 interior coexistence equilibrium `ustar` satisfying all three printed inequalities
 `D.toParams.GlobalStabilityCondPaper ustar` strictly, yet for every

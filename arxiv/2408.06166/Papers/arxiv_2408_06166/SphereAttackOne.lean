@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gleb Smirnov,
-   "Detecting adversarial attacks on random samples", arXiv:2408.06166 (v1),
+   "Detecting adversarial attacks on random samples", arXiv:2408.06166 (v2),
    https://arxiv.org/abs/2408.06166. Original paper copyright (c) 2024 Gleb Smirnov,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -19,7 +19,7 @@ import TauCeti.Probability.Distributions.Gaussian.Density
 
 This module formalizes the `n = 1` case of Proposition 3 (`\label{t_sphere}`) and Corollary 2
 (`= Proposition \ref{t_sphere}`) of Gleb Smirnov, *Detecting adversarial attacks on random samples*
-(`arXiv:2408.06166v1`).
+(`arXiv:2408.06166v2`).
 
 In dimension `n = 1`, the sphere `Metric.sphere 0 R` consists of the two points `{-R, R}` rather
 than a connected `(n - 2)`-sphere, so the geometric intersection `S_{‖x‖} ∩ S_R(x)` in the
@@ -49,7 +49,7 @@ variation deficit `thresholdG R < (gaussianReal 0 1).real (closedBall 0 (R / 2))
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2408.06166v1`):
+Corresponds to `main.tex` (`arXiv:2408.06166v2`):
 
 * Section 1, Corollary 2 (`= Proposition \ref{t_sphere}`, lines 300–314, for `n = 1`):
   `Papers.«arxiv-2408.06166».add_measureReal_sphere_gt_of_one`.

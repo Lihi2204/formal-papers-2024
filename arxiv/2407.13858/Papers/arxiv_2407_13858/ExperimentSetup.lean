@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Aamir Sohail, Mohsen Heidari, S.
    Sandeep Pradhan, "Quantum Natural Stochastic Pairwise Coordinate Descent", arXiv:2407.13858
-   (v1), https://arxiv.org/abs/2407.13858v1. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2407.13858v2. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -25,7 +25,7 @@ import TauCeti.Analysis.CStarAlgebra.MatrixOrder
 This module formalizes the mathematical objects and unbiasedness identities from the Methods
 ("Dataset Generation") and Supplementary Note 14 ("Details of Numerical Implementations") of
 Sohail, Heidari, and Pradhan, *Quantum Natural Stochastic Pairwise Coordinate Descent*
-(`arXiv:2407.13858v1`):
+(`arXiv:2407.13858v2`):
 
 1. **Multi-qubit synthetic dataset generation (`ArticleFile_npj.tex:4607-4631`, `Figure_3.pdf`)**:
    - Canonical bijection `qubitBinEquiv : QubitIdx d ≃ Fin (2 ^ d)` and its inverse `qubitBinVal`

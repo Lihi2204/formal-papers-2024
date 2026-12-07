@@ -1,19 +1,21 @@
 # Compressing Large Language Models using Low Rank and Low Precision Decomposition
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the theoretical results, algorithms, and approximation-error analysis of
-`CALDERA` (`arXiv:2405.18886v1`).
+`CALDERA` (`arXiv:2405.18886v2`).
 
 ## Formalization Notes
 
 The notes below record five algebraic and dimensional discrepancies encountered while formalizing the
-compiled LaTeX source of `arXiv:2405.18886v1` (`main.tex`), along with
+compiled LaTeX source of `arXiv:2405.18886v2` (`main.tex`), along with
 the compiling Lean 4 counterexamples and amended theorems proved in `Papers/arxiv_2405_18886/`.
 
 ---
 
 ### 1. Transposition of SVD Factors Between Left- and Right-Multiplied Regression in Algorithm 2, Lemma C.2, and Lemma C.3
 
-- **Source location (`arXiv:2405.18886v1`)**: §3 Algorithm 2 (`main.tex:530-536`), Appendix C.2
+- **Source location (`arXiv:2405.18886v2`)**: §3 Algorithm 2 (`main.tex:530-536`), Appendix C.2
   Lemma C.2, and Appendix C.3 Lemma C.3 (`main.tex:1488-1565`).
 - **Note**: Lemma 4.2 and Lemma B.1 solve the *left*-multiplied rank-constrained regression
   problem $\min_{\mathrm{rank}(\mathbf{Z}) \le k} \|\mathbf{X}\mathbf{Z} - \mathbf{Y}\|_{\mathrm{F}}^2$
@@ -61,7 +63,7 @@ the compiling Lean 4 counterexamples and amended theorems proved in `Papers/arxi
 
 ### 2. Right Singular Matrix Factor in Case $m > d$ of `Lemma B.1`
 
-- **Source location (`arXiv:2405.18886v1`)**: Appendix B Lemma B.1 (`main.tex:1162` Eq. (11) and
+- **Source location (`arXiv:2405.18886v2`)**: Appendix B Lemma B.1 (`main.tex:1162` Eq. (11) and
   `main.tex:1256-1257`).
 - **Note**: In the $m > d$ branch of Eq. (11) and lines 1256–1257, the right factor of
   $\mathbf{Z}_*$ is written $(\mathbf{I}_k^\top\grave{\boldsymbol{\Sigma}}\mathbf{V}^\top)$ using the
@@ -81,7 +83,7 @@ the compiling Lean 4 counterexamples and amended theorems proved in `Papers/arxi
 
 ### 3. Prefactor $(n - k)$ vs. $n$ in the Marchenko–Pastur Trailing-Eigenvalue Integral
 
-- **Source location (`arXiv:2405.18886v1`)**: Appendix C.4, proof of Theorem C.4 (`main.tex:1774-1776`,
+- **Source location (`arXiv:2405.18886v2`)**: Appendix C.4, proof of Theorem C.4 (`main.tex:1774-1776`,
   Eq. (25)).
 - **Note**: In Eq. (25), the asymptotic sum of the smallest $n - k$ eigenvalues of
   $\frac{1}{d}\sum_{j=1}^d \boldsymbol{\eta}_j\boldsymbol{\eta}_j^\top \in \mathbb{R}^{n \times n}$ is
@@ -113,7 +115,7 @@ the compiling Lean 4 counterexamples and amended theorems proved in `Papers/arxi
 
 ### 4. Exponent of $(m d)$ in Tradeoff Regime (ii)
 
-- **Source location (`arXiv:2405.18886v1`)**: §4, Regime (ii) (`main.tex:615-619`).
+- **Source location (`arXiv:2405.18886v2`)**: §4, Regime (ii) (`main.tex:615-619`).
 - **Note**: Solving
   $\frac{4 n m d \lambda_{\max} \mathrm{R}^2}{\pi (2^{\mathrm{B}_{\mathrm{Q}}} - 1)^2}(1 - \frac{k}{2n})^2 \le \epsilon$
   for $k \le 2n$ gives
@@ -133,7 +135,7 @@ the compiling Lean 4 counterexamples and amended theorems proved in `Papers/arxi
 
 ### 5. Omitted Diagonal Factor $D_{ii}$ and Positive-Semidefiniteness Hypothesis in `Lemma G.3`
 
-- **Source location (`arXiv:2405.18886v1`)**: Appendix G.1 Lemma G.3 (`main.tex:2171-2192`).
+- **Source location (`arXiv:2405.18886v2`)**: Appendix G.1 Lemma G.3 (`main.tex:2171-2192`).
 - **Note**: Stated as a general linear-algebra lemma for a matrix $\mathbf{H} \in \mathbb{R}^{d \times d}$
   with unit upper-triangular LDL decomposition $\mathbf{H} = (\mathbf{M} + \mathbf{I})\mathbf{D}(\mathbf{M} + \mathbf{I})^\top$,
   Eq. (27) (`main.tex:2184`) expands $\mathbf{e}_j^\top\mathbf{H}\mathbf{e}_j$ as
@@ -159,21 +161,21 @@ the compiling Lean 4 counterexamples and amended theorems proved in `Papers/arxi
 - **Title**: *Compressing Large Language Models using Low Rank and Low Precision Decomposition*
 - **Author(s)**: Rajarshi Saha, Naomi Sagan, Varun Srivastava, Andrea J. Goldsmith, Mert Pilanci
 - **Copyright**: Copyright © 2024 Rajarshi Saha, Naomi Sagan, Varun Srivastava, Andrea J. Goldsmith, Mert Pilanci (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.18886 (`arXiv:2405.18886v1`); arXiv cs.LG (2024)
+- **Source**: https://arxiv.org/abs/2405.18886 (`arXiv:2405.18886v2`); arXiv cs.LG (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Formalized Version**: `arXiv:2405.18886v1`
+- **Formalized Version**: `arXiv:2405.18886v2`
 - **Formalized Content**: Every mathematical definition, optimization formulation, algorithm (`Alg. 1` `CALDERA` and `Alg. 2` `LPLRFactorize`), lemma, theorem, remark, bit-budget formula, and tradeoff regime in §2, §3, §4, Appendix B, Appendix C, Appendix E.5, and Appendix G, stated inside `namespace Papers.arxiv_2405_18886` on canonical `Matrix`, Euclidean singular-value/eigenvalue, Moore–Penrose pseudoinverse, Orlicz/sub-Gaussian, and Marchenko–Pastur measure carriers.
 - **Out-of-Scope Material**: Empirical LLaMa-2, LLaMa-3, and Mistral-7B perplexity/accuracy tables, ablation plots, and GPU wallclock measurements in §5, Appendix E.1–E.4, Appendix E.6, Appendix F, and Appendix H, together with informal big-$O$ floating-point operation counts in Appendix D.
 - **Shared Reusable Foundation**: Vershynin's sub-Gaussian Orlicz-to-MGF bridge, bounded random-variable $\psi_2$-norm bounds, and rectangular sub-Gaussian matrix spectral-norm tail inequality (Vershynin 2018, Proposition 2.5.2 and Theorem 4.4.5) are proved under standard Lean axioms in `PaperLib/Probability/RandomMatrix/SubgaussianSpectralNorm.lean`.
 
 ## Section-to-Module Mapping
 
-| Paper Section / Result (`arXiv:2405.18886v1`) | Lean Module | Key Declarations (`Papers.arxiv_2405_18886`) |
+| Paper Section / Result (`arXiv:2405.18886v2`) | Lean Module | Key Declarations (`Papers.arxiv_2405_18886`) |
 |:--- |:--- |:--- |
 | §2 Eq. (1), App. E.5, App. G.2 Lemma G.6 | `Papers/arxiv_2405_18886/Quantizer.lean` | `quantizerCodebook`, `logb_two_card_quantizerCodebook_le`, `IsMatrixUnsaturated`, `ditheredScalarQuantize`, `integral_ditheredScalarError_eq_zero`, `variance_ditheredScalarError_le`, `ditheredMatrixQuantize`, `avgBitsPerParam`, `avgBitsPerParamFineTuned` |
 | App. G.1 Lemmas G.2–G.5 | `Papers/arxiv_2405_18886/SpectralBounds.lean` | `subgaussianNorm_le_div_log_two`, `exists_const_spectral_norm_subgaussian_matrix`, `spectral_norm_bounded_subgaussian_matrix_prob_ge`, `ldl_diag_le_max_eigenvalue`, `loewner_order_matrix_product`, `singularValues_add_ge_sub_opNorm`, `minSingularValue_add_ge` |

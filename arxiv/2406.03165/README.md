@@ -1,5 +1,7 @@
 # Floorplanning with I/O Assignment via Feasibility-Seeking and Superiorization Methods (`arXiv:2406.03165v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 This document logs compiled mathematical discrepancies in Shan Yu, Yair Censor, and Guojie Luo, *Floorplanning with I/O assignment via feasibility-seeking and superiorization methods* (`arXiv:2406.03165v1`, `tcad.tex`).

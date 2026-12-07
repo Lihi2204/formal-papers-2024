@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sijin Chen, Omar Hagrass, Jason M.
    Klusowski, "Decoding Game: On Minimax Optimality of Heuristic Text Generation Strategies",
-   arXiv:2410.03968 (v1), https://arxiv.org/abs/2410.03968. Original paper copyright (c) 2025
+   arXiv:2410.03968 (v3), https://arxiv.org/abs/2410.03968. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -15,12 +15,12 @@ public import Mathlib.MeasureTheory.Measure.TotalVariation.Defs
 import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 /-!
-# Probability Simplex, Total Variation, and Extended Payoffs (`arXiv:2410.03968v1`)
+# Probability Simplex, Total Variation, and Extended Payoffs (`arXiv:2410.03968v3`)
 
 This module establishes the finite probability simplex, total-variation neighborhood, and
 `EReal`-valued one-step payoff primitives for *Decoding Game: On Minimax Optimality of Heuristic
 Text Generation Strategies* by Sijin Chen, Omar Hagrass, and Jason M. Klusowski
-(`arXiv:2410.03968v1`).
+(`arXiv:2410.03968v3`).
 
 ## Main declarations
 

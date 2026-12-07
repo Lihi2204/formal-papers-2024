@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Saber Jafarpour, Zishun Liu, Yongxin Chen,
-   "Probabilistic Reachability Analysis of Stochastic Control Systems", arXiv:2407.12225 (v1),
-   https://arxiv.org/abs/2407.12225v1. Original paper copyright (c) 2024 the author(s), licensed
+   "Probabilistic Reachability Analysis of Stochastic Control Systems", arXiv:2407.12225 (v2),
+   https://arxiv.org/abs/2407.12225v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -25,7 +25,7 @@ import TauCeti.Analysis.Matrix.Normed
 import TauCeti.MeasureTheory.Integral.Prod
 
 /-!
-# LTI Expectation vs Gaussian Concentration Comparison (`arXiv:2407.12225v1`, Section IV-B)
+# LTI Expectation vs Gaussian Concentration Comparison (`arXiv:2407.12225v2`, Section IV-B)
 
 Exact variation-of-constants representation, mean, covariance matrix `\Sigma(t)`, Loewner bounds,
 Gaussianity, sub-Gaussian norm tail bounds `\eqref{eq:bound1}`, `\eqref{eq: cov(X_t)}`,
@@ -51,7 +51,7 @@ system `\eqref{eq:LS}`–`\eqref{eq:LD}`.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2407.12225v1`, Section IV-B):
+* `main.tex` (`arXiv:2407.12225v2`, Section IV-B):
   * `\eqref{eq:LS}`, `\eqref{eq:LD}`, `\eqref{eq:bound1}`: `ltiDrift`, `ltiDiffusion`,
     `ltiMarkovRadius`, `prob_lti_markov_bound`.
   * `\eqref{eq: cov(X_t)}`, `\eqref{eq: bound cov(X_t)}`: `ltiCovMatrix`,

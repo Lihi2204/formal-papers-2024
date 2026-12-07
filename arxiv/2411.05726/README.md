@@ -1,5 +1,7 @@
 # Generating Trees Growing on the Left for Pattern-Avoiding Inversion Sequences (`arXiv:2411.05726`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Benjamin Testart, *Generating trees growing on the left for
 pattern-avoiding inversion sequences* (`arXiv:2411.05726`, Discrete Mathematics & Theoretical
 Computer Science, vol. 27:1, 2025, DOI `10.46298/dmtcs.14716`), built directly on canonical shared
@@ -12,7 +14,7 @@ types (`Equiv.Perm.Subexceedant`, `IsOrderIsomorphic`, `PowerSeries.posSqrt`, `L
 - **Title**: *Generating trees growing on the left for pattern-avoiding inversion sequences*
 - **Author(s)**: Benjamin Testart
 - **Copyright**: Copyright © 2025 Benjamin Testart (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2411.05726 (`arXiv:2411.05726`); DOI: https://doi.org/10.46298/dmtcs.14716; Discrete Mathematics & Theoretical Computer Science, vol. 27:1, Permutation Patterns 2024, Special issues (September 23, 2025) dmtcs:14716
+- **Source**: https://arxiv.org/abs/2411.05726 (`arXiv:2411.05726v3`); DOI: https://doi.org/10.46298/dmtcs.14716; Discrete Mathematics & Theoretical Computer Science, vol. 27:1, Permutation Patterns 2024, Special issues (September 23, 2025) dmtcs:14716
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

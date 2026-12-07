@@ -1,5 +1,7 @@
 # RE-Algebras, Quasi-Determinants and the Full Toda System (`arXiv:2406.07434v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Dmitry V. Talalaev's paper *RE-algebras, quasi-determinants and the full Toda system* (`arXiv:2406.07434v1`), built on canonical carriers from `Mathlib` and `PaperLib` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

@@ -20,7 +20,7 @@ import Mathlib.Topology.Algebra.Order.Field
 
 This module formalizes the cap-triangle cotangent stiffness matrix, exact spectral decomposition,
 `f → 0⁺` asymptotics, finite-energy locking dichotomy, and statement-discrepancy counterexample
-witnesses of `arXiv:2411.17564v1` under standard Lean axioms:
+witnesses of `arXiv:2411.17564v2` under standard Lean axioms:
 
 1. **Cap triangle cotangent spectrum, `f → 0⁺` asymptotics, and locking**: `capVertices`,
    `capTriangle`, `capCot1..3`, `capCotSum`,
@@ -46,13 +46,13 @@ witnesses of `arXiv:2411.17564v1` under standard Lean axioms:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2411.17564v1`):
+* `main.tex` (`arXiv:2411.17564v2`):
   Section 1 (`\eqref{eq:f}`, `\eqref{eq:eig}`, `\eqref{eq:lin}`) and Appendix A
   (`\eqref{eq:cot}`, `\eqref{eq:f_bis}`, `\eqref{eq:eig_bis}`).
 
 ## Formalization notes
 
-Three minor statement discrepancies in Section 1 and Appendix A of `arXiv:2411.17564v1` are
+Three minor statement discrepancies in Section 1 and Appendix A of `arXiv:2411.17564v2` are
 verified with counterexamples on the right-isosceles cap `L₀ = 2, s = 1 / 2, f = 1 / 2` alongside
 their repaired forms: (1) `\eqref{eq:cot}` omits `1 / 2`
 (`localLaplaceStiffness_ne_cotangentStiffnessMatrix_witness`); (2) line 290 writes `\lim v_2`

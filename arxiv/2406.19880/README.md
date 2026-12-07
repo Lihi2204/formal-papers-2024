@@ -1,5 +1,7 @@
 # Parameterized Verification of Round-based Distributed Algorithms via Extended Threshold Automata
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of Tom Baumeister, Paul Eichler, Swen Jacobs, Mouhammad Sakr, and Marcus Völp, *"Parameterized Verification of Round-based Distributed Algorithms via Extended Threshold Automata"* (`arXiv:2406.19880`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 (`v4.36.0`, `module` system) formalization of Tom Baumeister, Paul Eichle
 - **Title**: *Parameterized Verification of Round-based Distributed Algorithms via Extended Threshold Automata*
 - **Author(s)**: Tom Baumeister, Paul Eichler, Swen Jacobs, Mouhammad Sakr, Marcus Völp
 - **Copyright**: Copyright © 2024 Tom Baumeister, Paul Eichler, Swen Jacobs, Mouhammad Sakr, Marcus Völp (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2406.19880 (`arXiv:2406.19880`)
+- **Source**: https://arxiv.org/abs/2406.19880 (`arXiv:2406.19880v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -16,7 +18,7 @@ Lean 4 (`v4.36.0`, `module` system) formalization of Tom Baumeister, Paul Eichle
 
 This package formalizes the extended threshold automaton framework (threshold automata with shared-variable decrements and resets), its concrete counter-system semantics `CS(A)` (modeled as a `Cslib.LTS`), parametric interval abstraction `ACS(Ā)`, the `(0, 1)`-counter abstraction `ZCS(Ā)`, concretization and spuriousness checking (`Concretize`, `Cover`, `Reach`), well-structured transition system (WSTS) theory built on `Mathlib.Order.WellQuasiOrder`, Algorithm 1 (`CheckCoverability` / `ComputePredBasis`), Algorithm 2 (`CheckReachability` / `ComputePred` / PRA), Appendix C coverability checking in `ZCS(Ā)`, and the Simple Voting worked examples (Figure 1, Examples 1–4).
 
-All definitions and theorems live inside `namespace Papers.arxiv_2406_19880` and are exported via `Papers/arxiv_2406_19880.lean`.
+All definitions and theorems live inside `namespace Papers.arxiv_2406_19880` across the modular files under `Papers/arxiv_2406_19880/`.
 
 ## Main Results
 
@@ -26,8 +28,8 @@ All definitions and theorems live inside `namespace Papers.arxiv_2406_19880` and
 | Def. 3 (`def:abstractTA`, L570) & Def. 4 (`def:abstractCS`, L599) | `ThresholdDomain`, `AbsThresholdAutomaton`, `absCounterSystem`, `ACSPath` | Faithful |
 | Defs. 5–7 (`def:gen-coverability`, `def:coverability`, `def:reachability`, L660–674) | `GenCoverSpec`, `CoverSpec`, `ReachSpec`, `CSCoversSpec`, `CSSatisfiesCover`, `CSSatisfiesReach` | Faithful |
 | Concretization soundness (Sec. 4, L680–706) | `ConcretizeWitness`, `concretize_sound`, `counterSystem_mtr_replicate` | Repaired `preLastShared` (Note 2) |
-| Lemma 1 (`lem:gen-cov-pathequiv`, L707) | `lem_gen_cov_pathequiv`, `lem_cov_pathequiv` | Sharp `UnitSeparated` + `UnitUpdates` (Note 1) |
-| Lemma 2 (`lem:reach-cov-pathequiv`, L716) | `lem_reach_cov_pathequiv` | Sharp `UnitSeparated` + `UnitUpdates` (Note 1) |
+| Lemma 1 (`lem:gen-cov-pathequiv`, L707) | `lem_gen_cov_pathequiv`, `lem_cov_pathequiv` | Sharp `IntervalsNonempty` + `UnitUpdates` (Note 1) |
+| Lemma 2 (`lem:reach-cov-pathequiv`, L716) | `lem_reach_cov_pathequiv` | Sharp `IntervalsNonempty` + `UnitUpdates` (Note 1) |
 | WSTS theory (Sec. 5.1, L731–764) | `IsBasis`, `minBasis`, `Compatible`, `StronglyCompatible`, `IsWSTS`, `HasEffectivePredBasis`, `wqo_ascending_upperSet_stabilizes`, `wqo_minBasis_finite`, `wqo_minBasis_isBasis` | Faithful on `Mathlib.Order.WellQuasiOrder` |
 | Lemma 3 (`lem:abcsWSTS`, L771) | `lem_abcs_wsts`, `absCounterSystem_stronglyCompatible` | Faithful (Dickson's lemma) |
 | Lemma 4 (`lem:predbasis`, L782) & `BasisTrans` (L786) | `basisTrans`, `cPredBasis`, `cPredBasis_isBasis`, `minBasis_subset_cPredBasis`, `lem_predbasis` | Repaired `BasisTrans` domain (Note 3) |
@@ -42,14 +44,15 @@ All definitions and theorems live inside `namespace Papers.arxiv_2406_19880` and
 | Corollary 3 (PRA Soundness & Completeness, L1300) | `cor_paramMC_sound_complete` | Faithful |
 | Theorem 2 (`th:ParamMC-Term`, L1306) & remarks (L1310) | `paramMC_monotone_cycle_const_g`, `paramMC_acyclic_errGraph_path_length_le`, `th_paramMC_term_repaired` | Sharp bounded-depth termination under `IsMonotone` + `ControlFlowAcyclic` (Notes 5–6) |
 | Appendix C (`apx:zcscover`, L1312) | `zcs_wsts`, `isUpperSet_coverSpecZ`, `cor_paramMC_cover_sound_complete`, `th_paramMC_cover_term_repaired` | Faithful |
-| Figure 1 & Examples 1–4 (`ex:TA`, `ex:path`, L478–644) | `simpleVotingTA`, `simpleVotingDomain`, `simpleVoting_example2_path`, `simpleVoting_example4_path`, `simpleVoting_joint_witness` | Worked examples & joint non-vacuity witness |
+| Figure 1 & Examples 1–4 (`ex:TA`, `ex:path`, L478–644) | `simpleVotingTA`, `simpleVotingDomain`, `simpleVoting_example2_path`, `simpleVoting_example4_path`, `simpleVoting_joint_witness`, `simpleVoting_intervalsNonempty` | Worked examples & joint non-vacuity witness |
 
 ## Formalization Notes
 
 During formalization of `arXiv:2406.19880`, six subtle discrepancies between the literal preprint statements and exact soundness/completeness were identified, witnessed by compiling counterexample theorems in `ExamplesAndNotes.lean` under standard Lean axioms, and sharply repaired:
 
-1. **Consecutive-threshold separation and unit updates in Lemmas 1–2 (`main.tex:467,565,616-623`)**:
-   Definition 4 (`def:abstractCS`) defines interval updates `∔` for unit increments/decrements `uv ∈ {-1, 0, 1}`, and Section 3.1 assumes only strict ordering `d₀ < d₁ < ... < d_k` for rational-coefficient thresholds. With rational thresholds that are not unit-separated—for example `0 < 1 < n/3 < n/2` at `n = 4`, where `I₂ = [4/3, 2)` contains no natural number—a concrete increment `g = 1 ↦ 2` jumps directly from `I₁` to `I₃`, whereas every `ACS(Ā)` path reaching `I₃` must pass through `I₂` and is therefore spurious (witnessed by `Papers.arxiv_2406_19880.counterexample_unseparated_rational_thresholds`). Adding `ThresholdDomain.UnitSeparated` (`dᵢ(p) + 1 ≤ d_{i+1}(p)`, automatic for integer-valued thresholds) together with `ThresholdAutomaton.UnitUpdates` makes `lem_gen_cov_pathequiv`, `lem_cov_pathequiv`, `lem_reach_cov_pathequiv`, `zcs_nonspurious_reach_iff_cs`, and `zcs_nonspurious_cover_iff_cs` exact.
+1. **Interval integer-nonemptiness and unit updates in Lemmas 1–2 (`main.tex:467,565,616-623`)**:
+   - *Interval integer-nonemptiness (`ThresholdDomain.IntervalsNonempty`)*: Section 3.1 assumes only strict ordering `d₀ < d₁ < ... < d_k` for rational-coefficient thresholds. With rational thresholds admitting an empty integer interval—for example `0 < 1 < n/3 < n/2` at `n = 4`, where `I₂ = [4/3, 2)` contains no natural number—a concrete increment `g = 1 ↦ 2` jumps directly from `I₁` to `I₃`, whereas every `ACS(Ā)` path reaching `I₃` must pass through `I₂` and is therefore spurious (witnessed by `Papers.arxiv_2406_19880.counterexample_unseparated_rational_thresholds`). Adding `ThresholdDomain.IntervalsNonempty` (every bounded interval `Iᵢ(p) = [dᵢ(p), d_{i+1}(p))` contains at least one natural number)—which is strictly weaker than `ThresholdDomain.UnitSeparated` (`dᵢ(p) + 1 ≤ d_{i+1}(p)`, witnessed by `intervalsNonempty_strictly_weaker_than_unitSeparated`) and holds automatically for integer-valued thresholds under strict ordering (`StrictlyOrdered.unitSeparated_of_int` and `UnitSeparated.intervalsNonempty`)—is the exact sharp condition ensuring unit steps move by at most one interval.
+   - *Unit updates (`ThresholdAutomaton.UnitUpdates`)*: Definition 1 (`def:TA`, line 467) allows `uv ∈ ℤ^|Γ|`, whereas Definition 4 (`def:abstractCS`, lines 616–623) defines `∔` only for `uv[i] ∈ {-1, 0, 1}` (and resets). For a non-reset variable with `|uv[i]| ≥ 2`, `ACS(Ā)` has no defined transition even when `CS(A)` transitions cleanly (witnessed by `Papers.arxiv_2406_19880.counterexample_nonunit_update`). Together, `ThresholdDomain.IntervalsNonempty` and `ThresholdAutomaton.UnitUpdates` make `lem_gen_cov_pathequiv`, `lem_cov_pathequiv`, `lem_reach_cov_pathequiv`, `zcs_nonspurious_reach_iff_cs`, and `zcs_nonspurious_cover_iff_cs` exact.
 
 2. **Pre-final-step guard with resets in `Concretize` (`main.tex:694`)**:
    Evaluating the pre-final-firing guard of a multi-step block `rᵢ^{cᵢ}` (`cᵢ > 1`) via the literal difference `σ_{i+1}.g - rᵢ.uv` is unsound when a variable `x ∈ rᵢ.resets` also has `rᵢ.uv[x] = -1`: after resetting `x` to `0`, `0 - (-1) = 1` satisfies `x ≥ 1` even though `rᵢ` cannot fire a second time from `x = 0` (witnessed by `Papers.arxiv_2406_19880.counterexample_literal_concretize_reset_sub`). The repaired `preLastShared` evaluates to `0` on `x ∈ r.resets` and `gNext x - r.update x` otherwise, matching the literal formula whenever reset variables have `r.update x = 0` and making `concretize_sound` unconditional.
@@ -72,11 +75,10 @@ During formalization of `arXiv:2406.19880`, six subtle discrepancies between the
 
 ## Module Structure
 
-- [Papers/arxiv_2406_19880.lean](Papers/arxiv_2406_19880/): Package umbrella exporting all modules.
-- [Defs.lean](Papers/arxiv_2406_19880/Defs.lean): Extended threshold automata, `CS(A)` (`Cslib.LTS`), `ThresholdDomain`, `ACS(Ā)`, `ZCS(Ā)`, and specifications.
+- [Defs.lean](Papers/arxiv_2406_19880/Defs.lean): Extended threshold automata, `CS(A)` (`Cslib.LTS`), `ThresholdDomain`, `IntervalsNonempty`, `ACS(Ā)`, `ZCS(Ā)`, and specifications.
 - [Concretization.lean](Papers/arxiv_2406_19880/Concretization.lean): `Concretize`, `Cover`, `Reach`, `concretize_sound`, Lemmas 1–2, unconditional `ZCS ↔ CS`, and repaired Lemma 6.
 - [WSTS.lean](Papers/arxiv_2406_19880/WSTS.lean): General WSTS theory on `Mathlib.Order.WellQuasiOrder`, Dickson's lemma (`lem:abcsWSTS`), effective `pred`-basis (`lem:predbasis`), Corollary 1 (`cor:compStatesPred`), and Appendix C `(ZCS, ≲^z)` WSTS.
 - [MonotoneAcyclic.lean](Papers/arxiv_2406_19880/MonotoneAcyclic.lean): Monotonicity of interval updates and bounded topological compression (`monotone_acyclic_compress`).
 - [CoverabilityAlgorithm.lean](Papers/arxiv_2406_19880/CoverabilityAlgorithm.lean): Algorithm 1 (`alg:ParamCC`), backward termination, Corollary 2, Lemma 5 (`lem:ConstructCE`), and repaired Theorem 1 (`th:ParamCC-Term`).
 - [ReachabilityAlgorithm.lean](Papers/arxiv_2406_19880/ReachabilityAlgorithm.lean): Algorithm 2 (`alg:ParamMC` / PRA), Corollary 3, Appendix C coverability reduction, and repaired Theorem 2 (`th:ParamMC-Term`).
-- [ExamplesAndNotes.lean](Papers/arxiv_2406_19880/ExamplesAndNotes.lean): Simple Voting worked examples (Figure 1, Examples 1–4), joint non-vacuity witness, and compiling counterexamples for all six Formalization Notes.
+- [ExamplesAndNotes.lean](Papers/arxiv_2406_19880/ExamplesAndNotes.lean): Simple Voting worked examples (Figure 1, Examples 1–4), joint non-vacuity witness, and compiling counterexamples for all Formalization Notes.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Victor Alexandrov, Evgenii Volokitin, "A
    flexible polyhedron without self-intersections in Euclidean 3-space, all of whose dihedral
-   angles change during a flex", arXiv:2406.14147 (v1), https://arxiv.org/abs/2406.14147v1, DOI:
+   angles change during a flex", arXiv:2406.14147 (v2), https://arxiv.org/abs/2406.14147v2, DOI:
    https://doi.org/10.1134/S003744662406003X. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (Section 5, https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,7 +19,7 @@ public import Papers.arxiv_2406_14147.PolyhedralSurface
 
 Symmetry equivariance of the vertex placements of $\mathscr{M}$ and $\mathscr{P}$ under $L$ and
 $K$, oriented tetrahedron volumes and determinant formulas, segment-triangle intersection criteria,
-and face-edge to face-face self-intersection reduction from `arXiv:2406.14147v1`, proved under
+and face-edge to face-face self-intersection reduction from `arXiv:2406.14147v2`, proved under
 standard Lean axioms.
 
 ## Main declarations
@@ -42,7 +42,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-- Formalized version: `arXiv:2406.14147v1`.
+- Formalized version: `arXiv:2406.14147v2`.
 - `alex_volok_eng.tex`:
   - Lemma 2: `rotL_modSteffenPos`, `lemma2_modSteffen_rotL_invariant`.
   - Section 5, Equations `(2)`--`(4)` (`\label{eq2}`--`\label{eq4}`):

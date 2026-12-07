@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2410.11678v3` ("Strings as Hyper-Fractons")
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The following discrepancies were identified while formalizing Erica Bertolini and Hyungrok Kim,
@@ -130,20 +132,27 @@ The formalization covers all mathematical statements and derivations in `arXiv:2
   $\mathcal{H}_k(\mathbb{R}^d)$.
 - **Section 2 (Eqs. (4)–(20), lines 100–213) & Appendix A (Eqs. (67)–(77), lines 488–554)**:
   General $\mathrm{SO}(d)$-covariant Gauss laws (Eq. (4)), multipole charge moments (Eq. (7)),
-  Proposition 1 (Eqs. (11)–(16), formalized as `prop_type_B_criterion_lt`,
-  `prop_type_B_criterion_ge`, `prop_type_B_criterion_of_annihilatesImageZ`, and
-  `prop_type_B_criterion_iff`), the threefold classification (`GaussLawBehavior`, `IsNonFractonic`,
-  `IsFractonic`, `IsHyperFractonic`, `gaussLaw_classification_trichotomy`), and Proposition 2
-  (Eqs. (17)–(20), formalized as `prop_type_A_criterion` and
-  `isHyperFractonic_of_laplacian_factor`) under the sharp Appendix A degree condition
-  $n < m \lor l + n < r + m$ ($r = k - 2m$), accompanied by the compiling counterexample
-  `prop_type_A_criterion_literal_counterexample` to the printed condition $l + n < k + m$
-  (see `## Formalization Notes`).
+  bounded-domain $k$-fold integration by parts and boundary surface-flux integrals
+  (`domainBoundaryFlux`, `ibpFluxVectorField`, `setIntegral_domain_mul_iteratedPartial_eq`,
+  `gaussLawMomentFluxField`, `chargeMoment_domain_gaussLawOp_eq_bulk_add_boundaryFlux`),
+  Proposition 1 (Eqs. (8)–(16), formalized both on bounded Lipschitz domains $U \subseteq
+  \mathbb{R}^d$ without compact support via `prop_type_B_criterion_lt_domain`,
+  `prop_type_B_criterion_ge_domain`, `prop_type_B_criterion_of_annihilatesImageZ_domain`,
+  `prop_type_B_criterion_domain_iff`, `IsLocallyConservedMomentProjector`, and
+  `isLocallyConservedMomentProjector_iff_isConservedMomentProjector`, and on compactly supported
+  $C^k$ fields via `prop_type_B_criterion_lt`, `prop_type_B_criterion_ge`,
+  `prop_type_B_criterion_of_annihilatesImageZ`, and `prop_type_B_criterion_iff`), the threefold
+  classification (`IsNonFractonic`, `IsFractonic`, `IsHyperFractonic`,
+  `gaussLaw_classification_trichotomy`), and Proposition 2 (Eqs. (17)–(20), formalized as
+  `prop_type_A_criterion` and `isHyperFractonic_of_laplacian_factor`) under the sharp Appendix A
+  degree condition $n < m \lor l + n < r + m$ ($r = k - 2m$), accompanied by the compiling
+  counterexample `prop_type_A_criterion_literal_counterexample` to the printed condition
+  $l + n < k + m$ (see `## Formalization Notes`).
 - **Section 3 (Eqs. (21)–(34), lines 214–298) & Table 1 (lines 46–67)**:
   - Section 3.1 totally traceless symmetric rank-$k$ scalar-charge theory
     (`tracelessSymScalarCharge_conserved_moment`, `tracelessSymScalarCharge_degree_bound`,
     `tracelessSymScalarCharge_poly_mem_iff`, `isFractonic_tracelessSymScalarKernel`) together with
-    Pretko's rank-2 scalar-charge theory without trace constraint (`sym2ScalarCharge_conserved`,
+    Pretko's rank-2 scalar-charge theory without trace constraint (`sym2_scalarCharge_conserved`,
     `isFractonic_sym2ScalarKernel`).
   - Section 3.2 traceless symmetric 2-tensor vector-charge theory (`tracelessSym2VectorChargeOp`,
     `tracelessSym2_vectorCharge_conserved`, `isConformalKillingPoly_deg0_iff`,
@@ -171,15 +180,18 @@ The formalization covers all mathematical statements and derivations in `arXiv:2
     `kalbRamond_conserved_l2`, `kalbRamond_conserved_l3`, `kalbRamond_conserved_traceless`,
     `isHyperFractonic_kalbRamondKernel`).
   - Section 4.3 (Table 2, Eqs. (64)–(65)): exhaustive enumeration of all ten low-rank
-    $\mathrm{SO}(d)$-irreducible operators (`lowRankOp_*`), the $(2,1)$ hook projector and
+    $\mathrm{SO}(d)$-irreducible operators (`lowRankOp*`), the $(2,1)$ hook projector and
     dimension threshold $d \le 2$ (`hookProjector`, `irrepHookTensor`,
     `irrepHookTensor_eq_bot_of_le_two`, `not_isHyperFractonic_table2Kernel_vectorHook_of_le_two`),
     classification (`isNonFractonic_maxwellKernel`, `table2_all_hyperFractonic`), and reducible
     double-divergence decomposition (`reducible_double_div_decomp`).
-- **Section 5 (Eq. (66), lines 471–483)**: Instantaneous and time-integrated multipole conservation
-  from generalized matter-source continuity equations (`IsDipoleContinuity`,
-  `continuity_charge_and_dipole_conserved`, `IsSpacetimeDipoleContinuity`,
+- **Section 5 (Eq. (66), lines 471–483)**: Instantaneous, bounded-domain surface-flux, and
+  time-integrated multipole conservation from generalized matter-source continuity equations
+  (`IsDipoleContinuity`, `continuity_charge_and_dipole_conserved`,
+  `dipole_continuity_domain_conserved`, `IsSpacetimeDipoleContinuity`,
   `spacetime_continuity_charge_and_dipole_const`, `IsGeneralGaussContinuity`,
+  `general_continuity_conserved_moment_rate`, `general_continuity_domain_moment_rate`,
+  `general_continuity_domain_moment_rate_of_conserved`,
   `general_continuity_conserved_moment_const`).
 
 ## Section-to-Module Mapping
@@ -187,8 +199,8 @@ The formalization covers all mathematical statements and derivations in `arXiv:2
 | Paper Section / Results | Lean Module | Key Declarations |
 |---|---|---|
 | Section 1.1 (Eqs. (3a)–(3f)) | `Papers/arxiv_2410_11678/TensorsAndReps.lean` | `symmetrize`, `antisymmetrize`, `tracelessSym2`, `tracelessSym3`, `tracelessSymTensor`, `trivialRep`, `definingRep`, `symPowerRep`, `extPowerRep`, `tracelessSymHarmonicEquiv` |
-| Spatial calculus prerequisites | `Papers/arxiv_2410_11678/SpatialCalculus.lean` | `partialDeriv`, `iteratedPartial`, `laplacianField`, `polyharmonicOp`, `polyToField`, `coordMonomial`, `integral_mul_iteratedPartial_eq` |
-| Section 2 (Eqs. (4)–(16), Proposition 1) | `Papers/arxiv_2410_11678/GeneralGaussLaw.lean` | `gaussLawOp`, `chargeMoment`, `contractionMapZ`, `AnnihilatesImageZ`, `prop_type_B_criterion_lt`, `prop_type_B_criterion_ge`, `prop_type_B_criterion_iff`, `GaussLawBehavior` |
+| Spatial calculus prerequisites | `Papers/arxiv_2410_11678/SpatialCalculus.lean` | `partialDeriv`, `iteratedPartial`, `laplacianField`, `polyharmonicOp`, `polyToField`, `coordMonomial`, `domainBoundaryFlux`, `ibpFluxVectorField`, `setIntegral_domain_mul_iteratedPartial_eq`, `integral_mul_iteratedPartial_eq` |
+| Section 2 (Eqs. (4)–(16), Proposition 1) | `Papers/arxiv_2410_11678/GeneralGaussLaw.lean` | `gaussLawOp`, `chargeMoment`, `gaussLawMomentFluxField`, `contractionMapZ`, `AnnihilatesImageZ`, `chargeMoment_domain_gaussLawOp_eq_bulk_add_boundaryFlux`, `prop_type_B_criterion_lt_domain`, `prop_type_B_criterion_domain_iff`, `IsLocallyConservedMomentProjector`, `prop_type_B_criterion_lt`, `prop_type_B_criterion_ge`, `prop_type_B_criterion_iff`, `IsNonFractonic`, `IsFractonic`, `IsHyperFractonic`, `gaussLaw_classification_trichotomy` |
 | Section 2 (Proposition 2, Eqs. (17)–(20)), Appendix A (Eqs. (67)–(77)) | `Papers/arxiv_2410_11678/PolyharmonicCriterion.lean` | `polyharmonic_traceless_annihilates_radial_harmonic`, `prop_type_A_criterion`, `isHyperFractonic_of_laplacian_factor`, `prop_type_A_criterion_literal_counterexample` |
 | Intrinsic coordinate-frame bridges | `Papers/arxiv_2410_11678/SubrepKernels.lean` | `subrepCoordEquiv`, `dualCoordVec`, `chargeMoment_eq_univ_of_tsupport_subset`, `isConservedMomentProjector_of_lt` |
 | Section 3.1 (Eqs. (21)–(28)), Table 1 Models 1–2 | `Papers/arxiv_2410_11678/FractonicExamples.lean` | `tracelessSymScalarCharge_conserved_moment`, `tracelessSymScalarCharge_degree_bound`, `tracelessSymScalarCharge_poly_mem_iff`, `sym2_scalarCharge_conserved`, `isFractonic_tracelessSymScalarKernel`, `isFractonic_sym2ScalarKernel` |
@@ -198,7 +210,7 @@ The formalization covers all mathematical statements and derivations in `arXiv:2
 | Section 4.1 (Eqs. (35)–(42)), Section 4.2 (Eqs. (43)–(49)) | `Papers/arxiv_2410_11678/PFormElectrodynamics.lean` | `polyharmonic_poly_mem_iff`, `polyharmonic_conserved_moments`, `polyharmonic_literal_norm_pow_counterexample`, `isHyperFractonic_polyharmonicKernel`, `pFormLagrangianDensity`, `pForm_gaussLaw_of_eom`, `pForm_conserved_traceless_moments`, `closed_string_charge_eq_zero` |
 | Section 4.2 (Eq. (48)) Cartan hook tower | `Papers/arxiv_2410_11678/PFormCartanHooks.lean` | `cartanHookSubmodule`, `pForm_conserved_cartanHook_moments`, `exists_ne_zero_mem_cartanHookSubmodule`, `pFormKernel`, `isHyperFractonic_pFormKernel` |
 | Section 4.2 (Eqs. (50)–(63)) Kalb–Ramond ($p = 2$) | `Papers/arxiv_2410_11678/KalbRamondMoments.lean` | `kalbRamondGaussLawOp`, `exists_potential_of_curl_zero`, `kalbRamondCokernelEquiv`, `kalbRamond_conserved_l0`, `kalbRamond_conserved_l1`, `kalbRamond_conserved_l2`, `kalbRamond_conserved_l3`, `kalbRamond_conserved_traceless`, `isHyperFractonic_kalbRamondKernel` |
-| Section 4.3 (Table 2) operators & hook | `Papers/arxiv_2410_11678/LowRankOps.lean` | `lowRankOp_*`, `hookProjector`, `irrepHookTensor`, `irrepHookTensor_eq_bot_of_le_two`, `lowRankOp_*_mem` |
+| Section 4.3 (Table 2) operators & hook | `Papers/arxiv_2410_11678/LowRankOps.lean` | `lowRankOp*`, `hookProjector`, `irrepHookTensor`, `irrepHookTensor_eq_bot_of_le_two`, `lowRankOp_*_mem` |
 | Section 4.3 non-fractonic & tower proofs | `Papers/arxiv_2410_11678/LowRankTowers.lean` | `lowRank_table2_vectorDiv_nonFractonic`, `isNonFractonic_maxwellKernel`, `lowRank_table2_hyperFractonic_towers` |
-| Section 4.3 Table 2 classification & Eqs. (64)–(65) decomposition | `Papers/arxiv_2410_11678/LowRankScan.lean` | `table2Kernel_*`, `gaussLawOp_table2Kernel_*`, `not_isHyperFractonic_table2Kernel_vectorHook_of_le_two`, `table2_all_hyperFractonic`, `reducible_double_div_decomp` |
-| Section 5 (Eq. (66)) | `Papers/arxiv_2410_11678/ContinuityMoments.lean` | `IsDipoleContinuity`, `continuity_charge_and_dipole_conserved`, `IsSpacetimeDipoleContinuity`, `spacetime_continuity_charge_and_dipole_const`, `IsGeneralGaussContinuity`, `general_continuity_conserved_moment_const` |
+| Section 4.3 Table 2 classification & Eqs. (64)–(65) decomposition | `Papers/arxiv_2410_11678/LowRankScan.lean` | `table2Kernel*`, `gaussLawOp_table2Kernel_*`, `not_isHyperFractonic_table2Kernel_vectorHook_of_le_two`, `table2_all_hyperFractonic`, `reducible_double_div_decomp` |
+| Section 5 (Eq. (66)) | `Papers/arxiv_2410_11678/ContinuityMoments.lean` | `IsDipoleContinuity`, `continuity_charge_and_dipole_conserved`, `dipole_continuity_domain_conserved`, `IsSpacetimeDipoleContinuity`, `spacetime_continuity_charge_and_dipole_const`, `IsGeneralGaussContinuity`, `general_continuity_domain_moment_rate`, `general_continuity_domain_moment_rate_of_conserved`, `general_continuity_conserved_moment_const` |

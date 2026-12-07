@@ -1,5 +1,7 @@
 # Operators for Matrix-Valued Riesz Bases over LCA Groups
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 * **Authors**: Jyoti and Lalit Kumar Vashisht
 * **Source**: `arXiv:2410.09446v1` (2024-10-12), DOI `10.1007/s00025-025-02541-z`
 * **Entrypoint**: `Papers/arxiv_2410_09446.lean` (`Papers.arxiv_2410_09446`)

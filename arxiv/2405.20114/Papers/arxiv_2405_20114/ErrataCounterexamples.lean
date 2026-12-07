@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rustem Islamov, Yuan Gao, Sebastian U.
    Stich, "Towards Faster Decentralized Stochastic Optimization with Communication Compression",
-   arXiv:2405.20114 (v1), https://arxiv.org/abs/2405.20114. Original paper copyright (c) 2024
+   arXiv:2405.20114 (v2), https://arxiv.org/abs/2405.20114. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -14,11 +14,11 @@ public import Papers.arxiv_2405_20114.MotefVRLyapunov
 public import Mathlib.MeasureTheory.Measure.Count
 
 /-!
-# Genuine-Carrier Counterexamples to Statement Discrepancies in `arXiv:2405.20114v1`
+# Genuine-Carrier Counterexamples to Statement Discrepancies in `arXiv:2405.20114v2`
 
 Formalization in Lean with standard Lean axioms of non-degenerate two-client (`n = 2`)
 genuine-carrier counterexamples under all standing and local assumptions for each of the seven
-mathematical discrepancies identified in `arXiv:2405.20114v1`.
+mathematical discrepancies identified in `arXiv:2405.20114v2`.
 
 In the compiled LaTeX source (`arXiv_new.tex` + `macros.tex` lines 87 and 91, which share the
 `lemma` counter between `lemma` and `remark`), `\label{lem:descent_lyapunov_beerm}` compiles as

@@ -8,7 +8,7 @@ public import Papers.arxiv_2408_01913.IdsMain
 # Joint Intended-Domain Instantiation (`ModelInstantiation`)
 
 Instantiates all six main theorems of Yunfeng Shi and Li Wen, *Green's function estimates for
-quasi-periodic operators on `ℤ^d` with power-law long-range hopping* (`arXiv:2408.01913v1`,
+quasi-periodic operators on `ℤ^d` with power-law long-range hopping* (`arXiv:2408.01913v2`,
 *Advances in Mathematics* 2025, CC0 1.0), simultaneously on the concrete non-trivial `d = 1`
 almost-Mathieu / power-law long-range hopping model `(amoPotential, amoOmega, amoHopping 5005)`
 constructed in `ModelWitness.lean`.

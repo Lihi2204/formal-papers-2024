@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julien Pallage, Antoine Lesage-Landry,
-   "Wasserstein Distributionally Robust Shallow Convex Neural Networks", arXiv:2407.16800 (v1),
+   "Wasserstein Distributionally Robust Shallow Convex Neural Networks", arXiv:2407.16800 (v3),
    https://arxiv.org/abs/2407.16800. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import TauCeti.Probability.Process.EmpiricalMeasure
 /-!
 # Post-Training MICP Stability Certification and Sliced-Wasserstein Outlier Generation
 
-Formalization of Sections 6 and 7 of `arXiv:2407.16800v1`:
+Formalization of Sections 6 and 7 of `arXiv:2407.16800v3`:
 1. **Local `ε`-stability and MICP certification (`Section 6`)**: `ValidPerturbationPair`,
    `epsStability`, Big-$M$ branch/epigraph predicates `SatisfiesBranchBigM`, `SatisfiesAbsBigM`,
    `MICPBaseFeasible`, `MICPLinearizedFeasible`, optimal values `micpBaseOptVal` and
@@ -58,7 +58,7 @@ Formalization of Sections 6 and 7 of `arXiv:2407.16800v1`:
 
 ## Source correspondence & errata
 
-`main.tex` (`arXiv:2407.16800v1`), Section 6 (`main.tex:683–736`,
+`main.tex` (`arXiv:2407.16800v3`), Section 6 (`main.tex:683–736`,
 Proposition 5) and Section 7 (`main.tex:737–755`). In `(25)` (`main.tex:706`), `\eta` denotes
 `\eta_i`; on `⟪x, s_i⟫ = 0`, `-M(1 - γ_i) ≤ ⟪x, s_i⟫ ≤ M γ_i` admits `γ_i ∈ {0, 1}` while
 `scnnPredict` fixes `𝟙(⟪x, s_i⟫ ≥ 0) = 1`, yielding a conservative bound in general and a strict

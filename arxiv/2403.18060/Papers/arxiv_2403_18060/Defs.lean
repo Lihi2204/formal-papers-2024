@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted from: Elliot Krop, Aryan Mittal, and Michael C. Wigal,
-   "The Cordiality Game and the Game Cordiality Number", arXiv:2403.18060 (v2),
-   https://arxiv.org/abs/2403.18060v2 (DOI: 10.1007/s00373-024-02798-1).
+   "The Cordiality Game and the Game Cordiality Number", arXiv:2403.18060 (v1),
+   https://arxiv.org/abs/2403.18060v1 (DOI: 10.1007/s00373-024-02798-1).
    Copyright (c) 2024 Elliot Krop, Aryan Mittal, and Michael C. Wigal; licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties (CC BY 4.0
@@ -20,7 +20,7 @@ public import PaperLib.Combinatorics.PositionalGame.MakerBreakerMinimax
 
 This module formalizes the positional game invariants and general structural properties introduced
 in Sections 1 and 4 of Elliot Krop, Aryan Mittal, and Michael C. Wigal, *The Cordiality Game and
-the Game Cordiality Number* (`arXiv:2403.18060v2`), on finite simple graphs `SimpleGraph V` under
+the Game Cordiality Number* (`arXiv:2403.18060v1`), on finite simple graphs `SimpleGraph V` under
 standard Lean axioms.
 
 Two players, Admirable (labeling claimed vertices by `0`, playing as Maker) and Impish (labeling
@@ -76,7 +76,7 @@ monochromatic edges:
 
 ## Source correspondence
 
-- Section 1 (`arXiv:2403.18060v2`, pp. 1–3): cordial and $3$-cordial graphs and Hovey's conjecture
+- Section 1 (`arXiv:2403.18060v1`, pp. 1–3): cordial and $3$-cordial graphs and Hovey's conjecture
   (`SimpleGraph.IsCordial`, `SimpleGraph.IsKCordial`, `SimpleGraph.HoveyThreeCordialConjecture`),
   $c_g(G)$ (`Papers.arxiv_2403_18060.gameCordialityNumber`), $c'_g(G)$
   (`Papers.arxiv_2403_18060.gameCordialityImpishNumber`), $c^*_g(G)$
@@ -87,9 +87,9 @@ monochromatic edges:
   $\mathcal{F}_k$ (`Papers.arxiv_2403_18060.cordialityWinningFamily`,
   `SimpleGraph.gameCordialityNumber_le_iff_makerWins`), and discrepancy parity with $|E(G)|$
   (`Papers.arxiv_2403_18060.gameCordialityNumber_mod_two`).
-- Section 3 (`arXiv:2403.18060v2`, p. 5): Admirable's even-order follow-the-leader decomposition
+- Section 3 (`arXiv:2403.18060v1`, p. 5): Admirable's even-order follow-the-leader decomposition
   across $T'$ and $S$ (`Papers.arxiv_2403_18060.gameCordialityNumber_le_induce_sdiff_add`).
-- Section 4 (`arXiv:2403.18060v2`, p. 11): balance game and $b_g(G)$
+- Section 4 (`arXiv:2403.18060v1`, p. 11): balance game and $b_g(G)$
   (`Papers.arxiv_2403_18060.gameBalanceNumber`), Maker–Breaker family $\mathcal{F}_k$
   (`Papers.arxiv_2403_18060.balanceWinningFamily`,
   `SimpleGraph.gameBalanceNumber_le_iff_makerWins`), and the

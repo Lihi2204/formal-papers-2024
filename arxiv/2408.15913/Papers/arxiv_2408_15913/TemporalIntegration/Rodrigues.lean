@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Ondrej Maxian, Aleksandar Donev, "A
    simulation platform for slender, semiflexible, and inextensible fibers with Brownian
    hydrodynamics and steric repulsion", arXiv:2408.15913 (v2; initial submission v1),
-   https://arxiv.org/abs/2408.15913v2.
+   https://arxiv.org/abs/2408.15913v3.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -36,7 +36,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
 /-!
 # Nonlinear Rodrigues Rotation Update and `RotateAndIntegrate`
 
-This module formalizes Section 5.1.2 of Maxian and Donev (`arXiv:2408.15913v2`) under
+This module formalizes Section 5.1.2 of Maxian and Donev (`arXiv:2408.15913v3`) under
 standard Lean axioms: the smooth 3D Rodrigues rotation formula, its equivalence to quaternion
 axis-angle rotation, infinite smoothness (`ContDiff ℝ ⊤`), global Lipschitz and quadratic Taylor
 bounds around `ω = 0`, and the nonlinear `RotateAndIntegrate` fiber update with exact
@@ -44,7 +44,7 @@ inextensibility preservation and first-order kinematic consistency.
 
 ## Source correspondence
 
-Corresponds to `NonLocalHydroTemporal.tex` (`arXiv:2408.15913v2`),
+Corresponds to `NonLocalHydroTemporal.tex` (`arXiv:2408.15913v3`),
 Section 5.1.2 (lines 661--668).
 
 ## Formalization notes

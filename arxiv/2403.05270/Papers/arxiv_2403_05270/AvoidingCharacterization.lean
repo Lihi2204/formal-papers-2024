@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rom Pinchasi, "A Note on Lenses in
-   Arrangements of Pairwise Intersecting Circles in the Plane", arXiv:2403.05270,
-   https://arxiv.org/abs/2403.05270, DOI: https://doi.org/10.37236/12054. Original paper
+   Arrangements of Pairwise Intersecting Circles in the Plane", arXiv:2403.05270v1,
+   https://arxiv.org/abs/2403.05270v1, DOI: https://doi.org/10.37236/12054. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,10 +19,10 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 /-!
 # Characterization of Avoiding Edges in the Red-Blue Circle Graph
 
-Formalizes the inflation reduction and Theorem 4 (`\label{theorem:main}`) in Section 1
+Formalizes the inflation reduction and Theorem 4 in Section 1
 (lines 266–271) and Section 2 (lines 275–313, 404–407) of Rom Pinchasi,
 *"A note on lenses in arrangements of pairwise intersecting circles in the plane"*
-(`arXiv:2403.05270`):
+(`arXiv:2403.05270v1`):
 
 * **Inflation elimination (`exists_triple_mem_of_four_avoiding`)**:
   four pairwise intersecting circles `C₁, C₂, C₃, C₄` with `NoNestedDiscs`, clockwise strictly
@@ -43,7 +43,7 @@ Formalizes the inflation reduction and Theorem 4 (`\label{theorem:main}`) in Sec
 ## Source correspondence
 
 * `lenses_int_circles.tex` (Section 1, lines 266–271, and
-  Section 2, lines 275–313 & 404–407, Theorem 4 `\label{theorem:main}`; Abstract & Section 3,
+  Section 2, lines 275–313 & 404–407, Theorem 4; Abstract & Section 3,
   lines 117–121 & 418–420 for `not_hasAvoidingEdges_of_no_touching`).
 
 ## Formalization notes
@@ -885,7 +885,7 @@ private lemma exists_triple_mem_of_four_avoiding {C₁ C₂ C₃ C₄ : Circle} 
     (areExternallyTouching_iff.mp hext_1s3).2.2
   linarith
 
-/-! ### 5. Theorem 4 (`\label{theorem:main}`) and Touching-Free Corollary -/
+/-! ### 5. Theorem 4 and Touching-Free Corollary -/
 
 /-- Let `F` be a finite family of pairwise intersecting circles in the plane with no nested closed
 discs (`NoNestedDiscs F`). If `e` and `f` are avoiding edges in the red-blue geometric graph

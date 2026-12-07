@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rui Pan, Dylan Zhang, Hanning Zhang,
    Xingyuan Pan, Minrui Xu, Jipeng Zhang, Renjie Pi, Xiaoyu Wang, Tong Zhang, "ScaleBiO:
-   Scalable Bilevel Optimization for LLM Data Reweighting", arXiv:2406.19976 (v1),
+   Scalable Bilevel Optimization for LLM Data Reweighting", arXiv:2406.19976 (v2),
    https://arxiv.org/abs/2406.19976. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import TauCeti.Analysis.InnerProductSpace.Coercive
 Joint smoothness and one-step conditional expectation descent for the primal gap `F` and reduced
 objective `Γ^α`, Lyapunov potential telescoping (`bilevel_complexity_parametric`), and the general
 power-law schedule reduction (`bilevel_complexity_power_schedule`) (Pan et al.,
-`arXiv:2406.19976v1`). Concrete Theorem 1 schedule specializations and random-iterate bounds are
+`arXiv:2406.19976v2`). Concrete Theorem 1 schedule specializations and random-iterate bounds are
 proved downstream in `Theorem1Schedules.lean`.
 
 ## Main declarations
@@ -59,7 +59,7 @@ proved downstream in `Theorem1Schedules.lean`.
 
 ## Source correspondence
 
-From `acl_latex.tex` (`arXiv:2406.19976v1`):
+From `acl_latex.tex` (`arXiv:2406.19976v2`):
 
 * Theorem `\label{thm:bilevel:complexity}` (`acl_latex.tex:380-390`) and Appendix D
   (`acl_latex.tex:783-1045`).

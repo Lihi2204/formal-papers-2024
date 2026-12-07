@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: The Anh Han, Manh Hong Duong, and Matjaz Perc,
 "Evolutionary mechanisms that promote cooperation may not promote social welfare",
-arXiv:2408.05373 (v1), https://arxiv.org/abs/2408.05373 (J. R. Soc. Interface 21, 20240547, 2024,
+arXiv:2408.05373 (v2), https://arxiv.org/abs/2408.05373 (J. R. Soc. Interface 21, 20240547, 2024,
 DOI 10.1098/rsif.2024.0547). Original paper copyright (c) 2024 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (Section 5
 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical models,
@@ -18,7 +18,7 @@ public import Mathlib.Data.Matrix.Basic
 
 This module formalizes the one-shot two-player Prisoner's Dilemma (PD) model, parameter ordering,
 dilemma-strength scaling, and benchmark Donation-game specialization from Section 2.1 of Han,
-Duong, and Perc (`arXiv:2408.05373v1`):
+Duong, and Perc (`arXiv:2408.05373v2`):
 
 - **PD payoff matrix and strategic-form game**: `pdPayoffMatrix` and `pdPayoff` on `Fin 2`
   (`0` = cooperate $C$, `1` = defect $D$), together with the preference ordering
@@ -55,7 +55,7 @@ Duong, and Perc (`arXiv:2408.05373v1`):
 
 ## Source correspondence
 
-Anchored to `revised1_-_clean.tex` (`arXiv:2408.05373v1`),
+Anchored to `revised1_-_clean.tex` (`arXiv:2408.05373v2`),
 Section 2.1 (*Prisoner's Dilemma*, lines 187–201) and benchmark parameters in Figures 1–2
 (lines 285, 324, 336, 364).
 
@@ -64,7 +64,7 @@ Section 2.1 (*Prisoner's Dilemma*, lines 187–201) and benchmark parameters in 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2408_05373
 
@@ -81,14 +81,14 @@ def pdPayoffMatrix (R S T P : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
 /-- Definitional equality for `pdPayoffMatrix`. -/
 theorem pdPayoffMatrix_def (R S T P : ℝ) :
     pdPayoffMatrix R S T P =
-      Matrix.of fun i j ↦ if i = 0 then (if j = 0 then R else S) else (if j = 0 then T else P) :=
+      Matrix.of fun i j ↦ if i = 0 then (if j = 0 then R else S) else (if j = 0 then T else P) := by
   rfl
 
 /-- Entrywise evaluation of `pdPayoffMatrix`. -/
 @[simp, grind =]
 theorem pdPayoffMatrix_apply (R S T P : ℝ) (i j : Fin 2) :
     pdPayoffMatrix R S T P i j =
-      if i = 0 then (if j = 0 then R else S) else (if j = 0 then T else P) :=
+      if i = 0 then (if j = 0 then R else S) else (if j = 0 then T else P) := by
   rfl
 
 /-- Two-player symmetric strategic-form Prisoner's Dilemma payoff profile on `Fin 2 → Fin 2`
@@ -99,25 +99,25 @@ def pdPayoff (R S T P : ℝ) (i : Fin 2) (x : Fin 2 → Fin 2) : ℝ :=
 /-- Definitional equality for `pdPayoff`. -/
 theorem pdPayoff_def (R S T P : ℝ) :
     pdPayoff R S T P = fun i x ↦
-      if i = 0 then pdPayoffMatrix R S T P (x 0) (x 1) else pdPayoffMatrix R S T P (x 1) (x 0) :=
+      if i = 0 then pdPayoffMatrix R S T P (x 0) (x 1) else pdPayoffMatrix R S T P (x 1) (x 0) := by
   rfl
 
 /-- Pointwise evaluation of `pdPayoff`. -/
 theorem pdPayoff_apply (R S T P : ℝ) (i : Fin 2) (x : Fin 2 → Fin 2) :
     pdPayoff R S T P i x =
-      if i = 0 then pdPayoffMatrix R S T P (x 0) (x 1) else pdPayoffMatrix R S T P (x 1) (x 0) :=
+      if i = 0 then pdPayoffMatrix R S T P (x 0) (x 1) else pdPayoffMatrix R S T P (x 1) (x 0) := by
   rfl
 
 /-- Player $0$'s payoff evaluation in `pdPayoff`. -/
 @[simp, grind =]
 theorem pdPayoff_zero (R S T P : ℝ) (x : Fin 2 → Fin 2) :
-    pdPayoff R S T P 0 x = pdPayoffMatrix R S T P (x 0) (x 1) :=
+    pdPayoff R S T P 0 x = pdPayoffMatrix R S T P (x 0) (x 1) := by
   rfl
 
 /-- Player $1$'s payoff evaluation in `pdPayoff`. -/
 @[simp, grind =]
 theorem pdPayoff_one (R S T P : ℝ) (x : Fin 2 → Fin 2) :
-    pdPayoff R S T P 1 x = pdPayoffMatrix R S T P (x 1) (x 0) :=
+    pdPayoff R S T P 1 x = pdPayoffMatrix R S T P (x 1) (x 0) := by
   rfl
 
 /-- Prisoner's Dilemma preference ordering $T > R > P > S$. -/
@@ -126,14 +126,14 @@ def IsPDOrdering (R S T P : ℝ) : Prop :=
 
 /-- Definitional equality for `IsPDOrdering`. -/
 theorem isPDOrdering_def (R S T P : ℝ) :
-    IsPDOrdering R S T P = (S < P ∧ P < R ∧ R < T) :=
+    IsPDOrdering R S T P = (S < P ∧ P < R ∧ R < T) := by
   rfl
 
 /-- Logical characterization of `IsPDOrdering`. -/
 @[simp, grind =]
 theorem isPDOrdering_iff {R S T P : ℝ} :
-    IsPDOrdering R S T P ↔ S < P ∧ P < R ∧ R < T :=
-  Iff.rfl
+    IsPDOrdering R S T P ↔ S < P ∧ P < R ∧ R < T := by
+  exact Iff.rfl
 
 /-- The two-player Prisoner's Dilemma payoff profile `pdPayoff R S T P` is permutation-invariant
 on `Fin 2`. -/
@@ -255,13 +255,13 @@ def scaledPDPayoffMatrix (R P : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
 
 /-- Definitional equality for `scaledPDPayoffMatrix`. -/
 theorem scaledPDPayoffMatrix_def (R P : ℝ) :
-    scaledPDPayoffMatrix R P = pdPayoffMatrix R (P - 1) (R + 1) P :=
+    scaledPDPayoffMatrix R P = pdPayoffMatrix R (P - 1) (R + 1) P := by
   rfl
 
 /-- Entrywise evaluation of `scaledPDPayoffMatrix`. -/
 @[simp, grind =]
 theorem scaledPDPayoffMatrix_apply (R P : ℝ) (i j : Fin 2) :
-    scaledPDPayoffMatrix R P i j = pdPayoffMatrix R (P - 1) (R + 1) P i j :=
+    scaledPDPayoffMatrix R P i j = pdPayoffMatrix R (P - 1) (R + 1) P i j := by
   rfl
 
 /-- The universal dilemma-strength scaling satisfies $T - R = 1$ and $P - S = 1$ identically in
@@ -301,13 +301,13 @@ def benchmarkPDMatrix : Matrix (Fin 2) (Fin 2) ℝ :=
 
 /-- Definitional equality for `benchmarkPDMatrix`. -/
 theorem benchmarkPDMatrix_def :
-    benchmarkPDMatrix = pdPayoffMatrix 1 (-1) 2 0 :=
+    benchmarkPDMatrix = pdPayoffMatrix 1 (-1) 2 0 := by
   rfl
 
 /-- Entrywise evaluation of `benchmarkPDMatrix`. -/
 @[simp, grind =]
 theorem benchmarkPDMatrix_apply (i j : Fin 2) :
-    benchmarkPDMatrix i j = pdPayoffMatrix 1 (-1) 2 0 i j :=
+    benchmarkPDMatrix i j = pdPayoffMatrix 1 (-1) 2 0 i j := by
   rfl
 
 /-- The benchmark Donation game matrix coincides with `scaledPDPayoffMatrix 1 0`. -/

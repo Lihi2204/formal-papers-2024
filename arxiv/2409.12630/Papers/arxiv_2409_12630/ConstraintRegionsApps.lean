@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jannis Kurtz, "Bounding the Optimal Number
-   of Policies for Robust K-Adaptability", arXiv:2409.12630, https://arxiv.org/abs/2409.12630v2.
+   of Policies for Robust K-Adaptability", arXiv:2409.12630, https://arxiv.org/abs/2409.12630v3.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,18 +28,18 @@ import Mathlib.Tactic.Ring
 
 Formalization of Section 4.1 (`main.tex:634-749`) and Section 2.2
 models (`main.tex:151-163`) from Jannis Kurtz, *"Bounding the Optimal Number of Policies for Robust
-K-Adaptability"*, `arXiv:2409.12630v2`:
+K-Adaptability"*, `arXiv:2409.12630v3`:
 - **4-step & row-wise bounds (`main.tex:634-662`)**: `fourStepVBar`, `fourStepVUnder`,
   `hyperplaneSet_ncard_le_prod_Icc`, `fourStep_hyperplaneSet_ncard_le`,
   `fourStep_maxHyperplaneCount_le`, `rowWiseBeta`, `hyperplaneSet_ncard_le_sum_prod_Icc_of_mixed`,
   `rowWise_hyperplaneSet_ncard_le`, `rowWise_maxHyperplaneCount_le`.
-- **Box second-stage (`\label{ex:rhs-number-of-values}`, Case 1)**: `intBoxY`,
+- **Box second-stage (Example 22, `main.tex:665-678`)**: `intBoxY`,
   `y_dot_sub_y_dot_le_abs`, `rhsBox_*` sharp/paper bounds, and `exRhs_literal_equality_disproof`
   refuting literal equality at `main.tex:668`.
 - **Hyperplane exclusion (`main.tex:741-748`)**: `hyperplane_disjoint_of_sSup_lt`,
   `hyperplane_notMem_of_sSup_lt`, `hyperplane_disjoint_of_lt_sInf`, `hyperplane_notMem_of_lt_sInf`,
   `hyperplaneSet_ncard_le_of_compact_interval`.
-- **Capital budgeting (`main.tex:683-706`, Case 1)**: `cbConstrLiteralWrong_disproof` (disproving
+- **Capital budgeting (`main.tex:683-706`)**: `cbConstrLiteralWrong_disproof` (disproving
   omitted `1/2` on `\Phi` at `main.tex:688`), scaled `cbConstrSys`, `cbConstr_isFeasible_iff`,
   `cbConstr_maxHyperplaneCount_le*`, `cbConstr_twoStage_eq_kAdapt`, `cbConstr_isOptimal_iff`,
   `cbConstr_reward_twoStage_eq_kAdapt`, `cbConstr_obj_indep_twoStage_eq_kAdapt`.
@@ -242,8 +242,8 @@ theorem hyperplaneSet_ncard_le_sum_prod_Icc_of_mixed {n_x n_y n_ξ m : ℕ}
     simp only [toPair, t, Fin.cons_zero, Matrix.mulVec, dotProduct, intToEuclid_apply, hB0]
     push_cast; rfl
 
-/-- Row-wise range sizes `\beta^i_l` from `\eqref{eq:eta_procedure_betai_definition}`
-(`main.tex:660`). -/
+/-- Row-wise range sizes `\beta^i_l` from Eq. (7)
+(`main.tex:659-660`). -/
 def rowWiseBeta {n_y n_ξ m : ℕ} (B0z : Matrix (Fin m) (Fin n_y) ℤ)
     (Biz : Fin n_ξ → Matrix (Fin m) (Fin n_y) ℤ) {Yfin : Finset (Fin n_y → ℤ)} (hY : Yfin.Nonempty)
     (l : Fin m) : Fin (n_ξ + 1) → ℕ :=
@@ -346,7 +346,7 @@ private lemma beta_sup_sub_inf_add_one_le {n_y : ℕ} {u b : Fin n_y → ℤ} (h
   have hnn : 0 ≤ ∑ j, u j * |b j| := Finset.sum_nonneg fun j _ ↦ mul_nonneg (hu j) (abs_nonneg _)
   rw [hsup, hinf, hc₁, hc₂]; omega
 
-/-- Sharp mixed-integer bound in `\label{ex:rhs-number-of-values}` (`main.tex:665-673`). -/
+/-- Sharp mixed-integer bound in Example 22 (`main.tex:665-673`). -/
 theorem rhsBox_hyperplaneSet_ncard_le_sharp {n_x n_y n_ξ m : ℕ}
     (sys : AffineConstrSystem n_x n_y n_ξ m) (U : Set (EuclidVec n_ξ))
     (Yset : EuclidVec n_x → Set (Fin n_y → ℤ)) (x : EuclidVec n_x)
@@ -366,7 +366,7 @@ theorem rhsBox_hyperplaneSet_ncard_le_sharp {n_x n_y n_ξ m : ℕ}
     (Finset.prod_le_prod fun i _ ↦ by
       simpa [rowWiseBeta] using beta_sup_sub_inf_add_one_le hu hY_ne hYu)
 
-/-- Sharp random-recourse `\eta^{rr}` bound in `\label{ex:rhs-number-of-values}` (`1 ≤ m`). -/
+/-- Sharp random-recourse `\eta^{rr}` bound in Example 22 (`1 ≤ m`). -/
 theorem rhsBox_maxHyperplaneCount_le_sharp {n_x n_y n_ξ m : ℕ}
     (sys : AffineConstrSystem n_x n_y n_ξ m) (X : Set (EuclidVec n_x)) (U : Set (EuclidVec n_ξ))
     (Yset : EuclidVec n_x → Set (Fin n_y → ℤ)) {B0z : Matrix (Fin m) (Fin n_y) ℤ}
@@ -384,7 +384,7 @@ theorem rhsBox_maxHyperplaneCount_le_sharp {n_x n_y n_ξ m : ℕ}
   exact maxHyperplaneCount_le_of_forall sys X U Yset hpos fun x hx _ ↦
     rhsBox_hyperplaneSet_ncard_le_sharp sys U Yset x hB0 hBi hu (hYsub x hx)
 
-/-- Paper's looser `\eta^{rr}` bound from `\label{ex:rhs-number-of-values}` (`main.tex:668-673`).
+/-- Paper's looser `\eta^{rr}` bound from Example 22 (`main.tex:668-673`).
 -/
 theorem rhsBox_maxHyperplaneCount_le_paper {n_x n_y n_ξ m : ℕ}
     (sys : AffineConstrSystem n_x n_y n_ξ m) (X : Set (EuclidVec n_x)) (U : Set (EuclidVec n_ξ))
@@ -398,7 +398,7 @@ theorem rhsBox_maxHyperplaneCount_le_paper {n_x n_y n_ξ m : ℕ}
   (rhsBox_maxHyperplaneCount_le_sharp sys X U Yset hB0 hBi hm hu hYsub).trans
     (Finset.sum_le_sum fun _ _ ↦ Nat.mul_le_mul (by omega) (Finset.prod_le_prod fun _ _ ↦ by omega))
 
-/-- Sharp fixed-recourse hyperplane bound in `\label{ex:rhs-number-of-values}`. -/
+/-- Sharp fixed-recourse hyperplane bound in Example 22 (`main.tex:665-673`). -/
 theorem rhsBox_fixedRecourse_hyperplaneSet_ncard_le_sharp {n_x n_y n_ξ m : ℕ}
     (sys : AffineConstrSystem n_x n_y n_ξ m) (hfr : sys.IsFixedRecourse)
     (U : Set (EuclidVec n_ξ)) (Yset : EuclidVec n_x → Set (Fin n_y → ℤ)) (x : EuclidVec n_x)
@@ -409,7 +409,7 @@ theorem rhsBox_fixedRecourse_hyperplaneSet_ncard_le_sharp {n_x n_y n_ξ m : ℕ}
   simpa using rhsBox_hyperplaneSet_ncard_le_sharp sys U Yset x hB0 (B0z := B0z) (Biz := fun _ ↦ 0)
     (fun i l j ↦ by simp [AffineConstrSystem.isFixedRecourse_iff.mp hfr i]) hu hYx
 
-/-- Sharp fixed-recourse `\eta^{fr}` bound in `\label{ex:rhs-number-of-values}` (`1 ≤ m`). -/
+/-- Sharp fixed-recourse `\eta^{fr}` bound in Example 22 (`1 ≤ m`). -/
 theorem rhsBox_fixedRecourse_maxHyperplaneCount_le_sharp {n_x n_y n_ξ m : ℕ}
     (sys : AffineConstrSystem n_x n_y n_ξ m) (hfr : sys.IsFixedRecourse)
     (X : Set (EuclidVec n_x)) (U : Set (EuclidVec n_ξ)) (Yset : EuclidVec n_x → Set (Fin n_y → ℤ))
@@ -448,7 +448,7 @@ private lemma exRhs_sup_inf_eq_one_zero (B : Matrix (Fin 1) (Fin 1) ℤ) (hB : B
     le_antisymm ((Finset.inf'_le f hy0).trans (by simp [f, hB])) (Finset.le_inf' _ _ fun y hy ↦ by
       simpa [f, Fin.sum_univ_one, hB] using (mem_intBoxY_iff.mp (hfin.mem_toFinset.mp hy) 0).1)⟩
 
-/-- **Case 1 Erratum Disproof (`\label{ex:rhs-number-of-values}`, `main.tex:668`)**:
+/-- **Literal Equality Disproof (Example 22, `main.tex:668`)**:
 `\beta^0_0 = \beta^1_0 = 2 < 2(u^\top |b_l| + 1)` and `< 2 u^\top |b_l^i| + 1`. -/
 theorem exRhs_literal_equality_disproof :
     let B0 : Matrix (Fin 1) (Fin 1) ℤ := Matrix.of fun _ _ ↦ 1
@@ -541,7 +541,7 @@ theorem hyperplaneSet_ncard_le_of_compact_interval {n_x n_y n_ξ m : ℕ}
 
 end HyperplaneExclusion
 
-/-! ### 4. Capital Budgeting with Constraint Uncertainty (`main.tex:683-706`, Case 1 Erratum) -/
+/-! ### 4. Capital Budgeting with Constraint Uncertainty (`main.tex:683-706`) -/
 
 private lemma continuousOn_sum_univ {X ι : Type*} [TopologicalSpace X] [Fintype ι]
     {U : Set X} {f : ι → X → ℝ} (hf : ∀ i, ContinuousOn (f i) U) :
@@ -586,7 +586,7 @@ private lemma cbBox_isCompact (ρ : ℕ) : IsCompact (cbBoxUncertainty ρ) := by
     have habs : |ξ j| ≤ 1 := abs_le.mpr ((mem_cbBoxUncertainty_iff.mp hξ) j)
     rw [Real.norm_eq_abs]; nlinarith [sq_nonneg (|ξ j| - 1), abs_nonneg (ξ j)]).trans_eq (by simp)
 
-/-- **Case 1 Erratum Disproof (`main.tex:688`)**: `\eqref{eq:constraint_capital_budgeting}` omits
+/-- **Budget Inequality Counterexample (`main.tex:688`)**: Eq. (8) omits
 `1 / 2` on `\Phi` from `CapBudgetInstance.cost`, yielding a non-equivalent budget inequality. -/
 theorem cbConstrLiteralWrong_disproof :
     let cb : CapBudgetInstance 1 1 :=
@@ -639,6 +639,7 @@ noncomputable def cbConstrObjNeg {n ρ : ℕ} (cb : CapBudgetInstance n ρ)
 lemma cbConstrObjNeg_intToEuclid {n ρ : ℕ} (cb : CapBudgetInstance n ρ)
     (x y : Fin n → ℤ) (ξ : EuclidVec ρ) :
     cbConstrObjNeg cb (intToEuclid x) y ξ = -cb.obj x y ξ := by
+  let _ := cb.reward
   simp [cbConstrObjNeg, CapBudgetInstance.obj_def]
 
 /-- Exact equivalence between `(cbConstrSys c0z Phiz twoBz).IsFeasible (intToEuclid x) y ξ`
@@ -927,8 +928,9 @@ noncomputable def cflObj {numLoc numCust n_ξ : ℕ} (inst : CapFacilityInstance
 
 /-- `cflSys inst` has fixed recourse (`Bi = 0`). -/
 theorem cflSys_isFixedRecourse {numLoc numCust n_ξ : ℕ}
-    (inst : CapFacilityInstance numLoc numCust n_ξ) : (cflSys inst).IsFixedRecourse :=
-  AffineConstrSystem.isFixedRecourse_iff.mpr fun _ ↦ rfl
+    (inst : CapFacilityInstance numLoc numCust n_ξ) : (cflSys inst).IsFixedRecourse := by
+  let _ := inst.maxOpen
+  exact AffineConstrSystem.isFixedRecourse_iff.mpr fun _ ↦ rfl
 
 private lemma cfl_demand_sum_ite {numLoc numCust : ℕ} (p : Prop) [Decidable p]
     (demand : Fin numCust → ℕ) (y : Fin (numLoc * numCust) → ℤ) (i : Fin numLoc) :

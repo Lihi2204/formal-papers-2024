@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: Danilo Saccani, Leonardo Massai, Luca Furieri, and Giancarlo Ferrari-Trecate,
    "Optimal distributed control with stability guarantees by training a network of neural
-   closed-loop maps", arXiv:2404.02820v1, https://arxiv.org/abs/2404.02820v1.
+   closed-loop maps", arXiv:2404.02820v2, https://arxiv.org/abs/2404.02820v2.
    Copyright (c) 2024 Danilo Saccani, Leonardo Massai, Luca Furieri, and Giancarlo
    Ferrari-Trecate, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties (Section 5
@@ -22,7 +22,7 @@ This module formalizes the networked controller synthesis, dissipative $\mathcal
 analysis, neighbor-to-neighbor distributed implementation, unconstrained dissipative family theorem,
 and operator-level counterexamples of Danilo Saccani, Leonardo Massai, Luca Furieri, and Giancarlo
 Ferrari-Trecate, *Optimal distributed control with stability guarantees by training a network of
-neural closed-loop maps* (`arXiv:2404.02820v1`), under standard Lean axioms.
+neural closed-loop maps* (`arXiv:2404.02820v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -65,7 +65,7 @@ neural closed-loop maps* (`arXiv:2404.02820v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-From `Main_v1.tex` (`arXiv:2404.02820v1`):
+From `Main_v1.tex` (`arXiv:2404.02820v2`):
 - **Section III.A** (`\label{sec:InterconOper}`, `\eqref{eq:nonlinsuboperlocal}`,
   `\eqref{eq:diss}`, `\eqref{eq:supplyREN}`, `\eqref{eq:interconnUE}`,
   `\eqref{eq:performanceSupply}`, Fig. 1 `\label{fig:interconnectionREN}`,

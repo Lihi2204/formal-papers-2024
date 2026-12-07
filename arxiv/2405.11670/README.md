@@ -1,9 +1,11 @@
-# On $z$-Elements of Multiplicative Lattices (`arXiv:2405.11670`)
+# On $z$-Elements of Multiplicative Lattices (`arXiv:2405.11670v1`)
+
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
 The notes below record four statement discrepancies identified during formalization of the
-compiled source `main.tex` (`arXiv:2405.11670v2`, submitted 2024-05-19, revised 2025-04-29, by
+compiled source `main.tex` (`arXiv:2405.11670v1`, submitted 2024-05-19, revised 2025-04-29, by
 Themba Dube and Amartya Goswami). Every discrepancy is accompanied by a compiling counterexample on
 concrete multiplicative lattices satisfying all standing assumptions of Section 3 (compactly
 generated multiplicative lattice with $\top$ compact and compact elements closed under finite
@@ -166,7 +168,7 @@ so `OfFrame (Fin 3)` is not isomorphic to `ZElements (OfFrame (Fin 3))`.
 - **Authors**: Themba Dube, Amartya Goswami
 - **Copyright**: Copyright © 2024 Themba Dube and Amartya Goswami (retained by the authors under
   the license below)
-- **Source**: <https://arxiv.org/abs/2405.11670> (`arXiv:2405.11670v2`, submitted 2024-05-19,
+- **Source**: <https://arxiv.org/abs/2405.11670> (`arXiv:2405.11670v1`, submitted 2024-05-19,
   revised 2025-04-29; published in *Algebra Universalis* 86(4), 2025, pp. 1–23)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) —
   <https://creativecommons.org/licenses/by/4.0/> (legal code:
@@ -183,7 +185,7 @@ so `OfFrame (Fin 3)` is not isomorphic to `ZElements (OfFrame (Fin 3))`.
 ## Scope
 
 This formalization covers all formalizable compiled definitions, lemmas, propositions, theorems,
-and corollaries in Sections 2–5 of `main.tex` (`arXiv:2405.11670`)
+and corollaries in Sections 2–5 of `main.tex` (`arXiv:2405.11670v1`)
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s
 and zero external axiom pillars.
 
@@ -201,12 +203,13 @@ together with proved amended formulations.
 | Section 4 & Subsection 4.1 | $z$-closure operator $\mathrm{c}\ell$, Proposition 4.4 (13 properties), join closure (Proposition 4.6), $pz$-characterization (Proposition 4.7), quantic nucleus identities (Proposition 4.8), multiplicative lattice and compact frame structure on $\mathcal{Z}(L)$ (Theorems 4.9–4.10) | `Papers.arxiv_2405_11670.ZClosure` |
 | Section 5 | $z$-strongly irreducible and $z$-irreducible elements (Lemma 5.1, Proposition 5.2), minimal $z$-strongly irreducible elements (Proposition 5.3), total order criterion (Proposition 5.4), finite $z$-irreducible decomposition in $z$-Noetherian lattices (Theorem 5.5), $z$-prime (Proposition 5.6), minimal $z$-primes (Propositions 5.7–5.8), $z$-semiprime (Propositions 5.9–5.10), and $z$-primary (Proposition 5.11) elements | `Papers.arxiv_2405_11670.ZStarElements` |
 | Witnesses & Counterexamples | Concrete intended-domain witnesses (`Ideal ℤ`, `OfFrame (Fin 3)`, `OfFrame (Bool × Bool)`) and compiling counterexamples for the statement discrepancies in `## Formalization Notes` | `Papers.arxiv_2405_11670.Errata` |
-| Umbrella | Public re-export of all paper modules | `Papers.arxiv_2405_11670` |
 
 ## Verification
 
 ```bash
 lake build
-lake exe runLinter --no-build
-lake exe axioms --module Papers.arxiv_2405_11670
+lake exe axioms --module Papers.arxiv_2405_11670.ZElements \
+  --module Papers.arxiv_2405_11670.ZClosure \
+  --module Papers.arxiv_2405_11670.ZStarElements \
+  --module Papers.arxiv_2405_11670.Errata
 ```

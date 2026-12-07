@@ -159,7 +159,8 @@ variable {X T : Type*} [TopologicalSpace X] [AddCommGroup X] [Module ℝ X]
 
 /-- The multiplier-indexed union of shifted epigraphs
 `K = ⋃ lam, ⋂ w ∈ dom (cConj g), (epi (cConj (f + lagrangeTerm h lam)) - (w, cConj g w))`. -/
-@[expose] def lagrangeConjSet (f g : X → EReal) (h : T → X → EReal) :
+@[expose]
+def lagrangeConjSet (f g : X → EReal) (h : T → X → EReal) :
     Set ((StrongDual ℝ X × StrongDual ℝ X × ℝ) × ℝ) :=
   {p | ∃ lam : T →₀ NNReal, ∀ w ∈ {w | EvenlyConvex.cConj g w ≠ ⊤},
     EvenlyConvex.cConj (fun x ↦ f x + lagrangeTerm h lam x)
@@ -189,7 +190,8 @@ theorem mem_lagrangeConjSet_iff {f g : X → EReal} {h : T → X → EReal}
 /-- The intersection of shifted epigraphs
 `Λ = ⋂ w ∈ dom (cConj g), (epi (cConj (f + erealIndicator (feasibleSet h))) -`
 `(w.1, 0, 0, cConj g w))` in `(StrongDual ℝ X × StrongDual ℝ X × ℝ) × ℝ`. -/
-@[expose] def lagrangeLambdaSet (f g : X → EReal) (h : T → X → EReal) :
+@[expose]
+def lagrangeLambdaSet (f g : X → EReal) (h : T → X → EReal) :
     Set ((StrongDual ℝ X × StrongDual ℝ X × ℝ) × ℝ) :=
   {p | ∀ w ∈ {w | EvenlyConvex.cConj g w ≠ ⊤},
     EvenlyConvex.cConj (fun x ↦ f x + TauCeti.erealIndicator (feasibleSet h) x)
@@ -214,7 +216,8 @@ theorem mem_lagrangeLambdaSet_iff {f g : X → EReal} {h : T → X → EReal}
   Iff.rfl
 
 /-- The vertical ray lift `K' = {(0, 0, δ, β) | 0 < δ ∧ ((0, 0, 0), β) ∈ lagrangeConjSet f g h}`. -/
-@[expose] def lagrangeConjRaySet (f g : X → EReal) (h : T → X → EReal) :
+@[expose]
+def lagrangeConjRaySet (f g : X → EReal) (h : T → X → EReal) :
     Set ((StrongDual ℝ X × StrongDual ℝ X × ℝ) × ℝ) :=
   {p | p.1.1 = 0 ∧ p.1.2.1 = 0 ∧ 0 < p.1.2.2 ∧ ((0, 0, 0), p.2) ∈ lagrangeConjSet f g h}
 
@@ -240,7 +243,8 @@ variable (X : Type*) [TopologicalSpace X] [AddCommGroup X] [Module ℝ X]
 
 /-- The open half-ray cylinder `B = {(0, 0, δ, β) | 0 < δ}` in
 `(StrongDual ℝ X × StrongDual ℝ X × ℝ) × ℝ`. -/
-@[expose] def rayHalfSpaceB :
+@[expose]
+def rayHalfSpaceB :
     Set ((StrongDual ℝ X × StrongDual ℝ X × ℝ) × ℝ) :=
   {p | p.1.1 = 0 ∧ p.1.2.1 = 0 ∧ 0 < p.1.2.2}
 

@@ -1,10 +1,12 @@
 # Communication-efficient Vertical Federated Learning via Compressed Error Feedback
 
-Formalization in Lean 4 of *Communication-efficient Vertical Federated Learning via Compressed Error Feedback* by Pedro Valdeira, João Xavier, Cláudia Soares, and Yuejie Chi (`arXiv:2406.14420v1`), including the complete nonconvex and Polyak-Łojasiewicz convergence analysis of `EF-VFL`, private-label adaptations, mini-batch and contractive compressor instantiations, and a formal counterexample and repair for the Polyak-Łojasiewicz stepsize condition.
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of *Communication-efficient Vertical Federated Learning via Compressed Error Feedback* by Pedro Valdeira, João Xavier, Cláudia Soares, and Yuejie Chi (`arXiv:2406.14420v3`), including the complete nonconvex and Polyak-Łojasiewicz convergence analysis of `EF-VFL`, private-label adaptations, mini-batch and contractive compressor instantiations, and a formal counterexample and repair for the Polyak-Łojasiewicz stepsize condition.
 
 ## Formalization Notes
 
-The notes below record mathematical discrepancies identified between the compiled LaTeX source of *Communication-efficient Vertical Federated Learning via Compressed Error Feedback* (`arXiv:2406.14420v1`) and the formalized statements, together with formal counterexamples and repairs verified under standard Lean axioms.
+The notes below record mathematical discrepancies identified between the compiled LaTeX source of *Communication-efficient Vertical Federated Learning via Compressed Error Feedback* (`arXiv:2406.14420v3`) and the formalized statements, together with formal counterexamples and repairs verified under standard Lean axioms.
 
 ### 1. Theorem 2: Client- and Jacobian-Independent Stepsize Condition (`convergence_guarantees.tex:150-158`, `pl_proof.tex:134-166`)
 
@@ -24,7 +26,7 @@ where $\theta_\varepsilon(\alpha) = 1 - (1 - \alpha)(1 + \varepsilon)$ and $\bet
 
 #### Counterexample Witness
 
-Theorem `Papers.arxiv_2406_14420.not_efvfl_pl_unamended` in [`PolyakLojasiewicz.lean`](Papers/arxiv_2406_14420/PolyakLojasiewicz.lean) constructs an explicit deterministic (`σ = 0`, `B = 1`), single-sample (`N = 1`), two-client (`K = 2`) split-network VFL instance satisfying every standing assumption of `arXiv:2406.14420v1`:
+Theorem `Papers.arxiv_2406_14420.not_efvfl_pl_unamended` in [`PolyakLojasiewicz.lean`](Papers/arxiv_2406_14420/PolyakLojasiewicz.lean) constructs an explicit deterministic (`σ = 0`, `B = 1`), single-sample (`N = 1`), two-client (`K = 2`) split-network VFL instance satisfying every standing assumption of `arXiv:2406.14420v3`:
 
 - Server representation $h_{0,0}(x_0) = x_0$ with scalar parameters $x_0, x_1, x_2 \in \mathbb{R}$, client embeddings $h_{1,0}(x_1) = (x_1, 20 x_1)$ and $h_{2,0}(x_2) = (x_2, 0)$, so $H_{\mathrm{bound}} = 21$ (since $1^2 + 20^2 = 401 \le 21^2$), and fusion loss
   $$\phi_0(z) = \frac{1}{2}\left(z_{0,0}^2 + z_{1,0}^2 + z_{2,0}^2 + z_{1,1} z_{2,1}\right)$$
@@ -49,7 +51,7 @@ Retaining the exact direction of `pl_proof.tex:106-115` and the paper's $\vareps
 - **Title**: *Communication-efficient Vertical Federated Learning via Compressed Error Feedback*
 - **Author(s)**: Pedro Valdeira, João Xavier, Cláudia Soares, Yuejie Chi
 - **Copyright**: Copyright © 2024 Pedro Valdeira, João Xavier, Cláudia Soares, Yuejie Chi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2406.14420 (`arXiv:2406.14420v1`); arXiv cs.LG (2024)
+- **Source**: https://arxiv.org/abs/2406.14420 (`arXiv:2406.14420v3`); arXiv cs.LG (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -58,9 +60,9 @@ Retaining the exact direction of `pl_proof.tex:106-115` and the paper's $\vareps
 
 Every definition, lemma, theorem, and instantiation in `Papers.arxiv_2406_14420` and in the reusable compressor prerequisite `PaperLib.Optimization.Compression.StochasticQuantization` is proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
-- All compiled mathematical content of `arXiv:2406.14420v1` (Algorithms 1–2, Assumptions 1–5, Definition 1, Lemmas 1–2, Theorems 1–2 with private-label variants and uncompressed/complexity corollaries, Appendix B downlink broadcast equivalence, and Top-$k$ / QSGD / uniform mini-batch instantiations) is formalized directly on canonical Euclidean, $L^2(\mathbb{P})$, filtration, smoothness, Polyak-Łojasiewicz, and contractive compressor carriers.
+- All compiled mathematical content of `arXiv:2406.14420v3` (Algorithms 1–2, Assumptions 1–5, Definition 1, Lemmas 1–2, Theorems 1–2 with private-label variants and uncompressed/complexity corollaries, Appendix B downlink broadcast equivalence, and Top-$k$ / QSGD / uniform mini-batch instantiations) is formalized directly on canonical Euclidean, $L^2(\mathbb{P})$, filtration, smoothness, Polyak-Łojasiewicz, and contractive compressor carriers.
 - Numerical experiments on benchmark datasets (MNIST, ModelNet10, CIFAR-100, and multi-local-update empirical curves in Section 5) are empirical evaluations outside the formal theorem inventory; the theoretical compressor bounds used in that section (`topK` and `qsgd_s`) are formalized and proved in `PaperLib` and bridged in `MiniBatchBridges.lean` and `Instantiations.lean`.
-- Theorem 2 in `arXiv:2406.14420v1` states a client-and-Jacobian-independent stepsize inequality whose derivation reverses a lower bound (`pl_proof.tex:134-166`). We refute the unamended statement on a genuine two-client split-network VFL instance (`not_efvfl_pl_unamended`) and prove the sharp $\varepsilon$-parameterized and closed-form repairs (`efvfl_pl_convergence_of_eps`, `efvfl_pl_convergence`, `efvfl_private_pl_convergence`); see `## Formalization Notes`.
+- Theorem 2 in `arXiv:2406.14420v3` states a client-and-Jacobian-independent stepsize inequality whose derivation reverses a lower bound (`pl_proof.tex:134-166`). We refute the unamended statement on a genuine two-client split-network VFL instance (`not_efvfl_pl_unamended`) and prove the sharp $\varepsilon$-parameterized and closed-form repairs (`efvfl_pl_convergence_of_eps`, `efvfl_pl_convergence`, `efvfl_private_pl_convergence`); see `## Formalization Notes`.
 
 ## Module Map
 

@@ -1,5 +1,7 @@
 # Revisiting the Sleeping Beauty Problem (`arXiv:2403.16666v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Paulo S. Piva and Gabriel Ruffolo**, *Revisiting the Sleeping Beauty problem* (`arXiv:2403.16666v1`, 2024). All declarations in `Papers/arxiv_2403_16666/` reside inside `namespace Papers.arxiv_2403_16666` and are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms or external `megatheorem` assumptions.
 
 ## Formalization Notes

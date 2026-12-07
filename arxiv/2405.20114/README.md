@@ -1,13 +1,15 @@
-# Towards Faster Decentralized Stochastic Optimization with Communication Compression (`arXiv:2405.20114v1`)
+# Towards Faster Decentralized Stochastic Optimization with Communication Compression (`arXiv:2405.20114v2`)
 
-Lean 4 formalization of the mathematical theory of *Towards Faster Decentralized Stochastic Optimization with Communication Compression* by Rustem Islamov, Yuan Gao, and Sebastian U. Stich (`arXiv:2405.20114v1`), proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2405_20114`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical theory of *Towards Faster Decentralized Stochastic Optimization with Communication Compression* by Rustem Islamov, Yuan Gao, and Sebastian U. Stich (`arXiv:2405.20114v2`), proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2405_20114`.
 
 ## Formalization Notes
 
-- **Paper**: Rustem Islamov, Yuan Gao, Sebastian U. Stich, *"Towards Faster Decentralized Stochastic Optimization with Communication Compression"*, `arXiv:2405.20114v1` (https://arxiv.org/abs/2405.20114).
+- **Paper**: Rustem Islamov, Yuan Gao, Sebastian U. Stich, *"Towards Faster Decentralized Stochastic Optimization with Communication Compression"*, `arXiv:2405.20114v2` (https://arxiv.org/abs/2405.20114).
 - **Compiled TeX source**: `arXiv_new.tex` and `macros.tex` (because `macros.tex` lines 87 and 91 share the `lemma` counter between lemmas and remarks, the Section 3 Lyapunov descent lemma compiles as Lemma 1, the three Section 3 remarks compile as Remarks 2–4, the Appendix B auxiliary lemmas compile as Lemmas 5–16, the Appendix C auxiliary and Lyapunov descent lemmas compile as Lemmas 17–20, and `arXiv_new.tex` line 1587 compiles as Remark 21).
 
-Below we record seven statement and proof-step discrepancies in `arXiv:2405.20114v1`, together with their formal counterexamples on non-degenerate two-client carriers (verified under all standing and local assumptions in `Papers/arxiv_2405_20114/ErrataCounterexamples.lean`) and the corresponding adjusted formulations formalized in `Papers/arxiv_2405_20114/`.
+Below we record seven statement and proof-step discrepancies in `arXiv:2405.20114v2`, together with their formal counterexamples on non-degenerate two-client carriers (verified under all standing and local assumptions in `Papers/arxiv_2405_20114/ErrataCounterexamples.lean`) and the corresponding adjusted formulations formalized in `Papers/arxiv_2405_20114/`.
 
 ---
 
@@ -78,7 +80,7 @@ Below we record seven statement and proof-step discrepancies in `arXiv:2405.2011
 - **Title**: *Towards Faster Decentralized Stochastic Optimization with Communication Compression*
 - **Author(s)**: Rustem Islamov, Yuan Gao, Sebastian U. Stich
 - **Copyright**: Copyright © 2024 Rustem Islamov, Yuan Gao, Sebastian U. Stich (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.20114 (`arXiv:2405.20114v1`); arXiv cs.LG (2024)
+- **Source**: https://arxiv.org/abs/2405.20114 (`arXiv:2405.20114v2`); arXiv cs.LG (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -86,14 +88,14 @@ Below we record seven statement and proof-step discrepancies in `arXiv:2405.2011
 ## Scope
 
 - **Formalized content**: Every mathematical definition, assumption, algorithm (`MoTEF` and `MoTEF-VR`), intermediate lemma (Lemmas 1 and 5–20), main convergence theorem (Theorems 1, 2, and 3), single-batch and variance-scaling remarks (Remarks 2, 3, 4, and 21), consensus-error and local-model rate analysis (Appendices B.1.1 and B.1.2), Polyak–Łojasiewicz contraction analysis (Appendix B.2), variance-reduced Lyapunov analysis (Appendix C), and the Section 4.1 synthetic heterogeneous least-squares family.
-- **Statement discrepancies & repairs**: Seven statement and proof-step discrepancies in `arXiv:2405.20114v1` (missing exponent $2$ in Assumption 5, correlated-noise splits in Lemmas 17–19, row 6 of the relaxed matrix inequality in Appendix B.2, initial tracking heterogeneity $\Omega_4^0$ in Appendices B–C and Theorems 1–3, and initial mini-batch formulas $B_{\mathrm{init}}$) are documented in `## Formalization Notes`, accompanied by compiling two-client counterexamples in `ErrataCounterexamples.lean` and adjusted formulations across `Oracles.lean`, `MotefVRLyapunov.lean`, `MotefRates.lean`, `MotefPL.lean`, and `MotefVRRates.lean`.
+- **Statement discrepancies & repairs**: Seven statement and proof-step discrepancies in `arXiv:2405.20114v2` (missing exponent $2$ in Assumption 5, correlated-noise splits in Lemmas 17–19, row 6 of the relaxed matrix inequality in Appendix B.2, initial tracking heterogeneity $\Omega_4^0$ in Appendices B–C and Theorems 1–3, and initial mini-batch formulas $B_{\mathrm{init}}$) are documented in `## Formalization Notes`, accompanied by compiling two-client counterexamples in `ErrataCounterexamples.lean` and adjusted formulations across `Oracles.lean`, `MotefVRLyapunov.lean`, `MotefRates.lean`, `MotefPL.lean`, and `MotefVRRates.lean`.
 - **Non-theorem experimental sections**: Empirical training curves and hyperparameter grid searches on LibSVM datasets (`a9a`, `w8a`, `a7a`, `ijcnn1`, `mushrooms`) in Section 4.2 and Appendix D are numerical benchmark evaluations rather than mathematical propositions.
 
 ## Module Map
 
 | Module | Contents |
 |:--- |:--- |
-| `Papers/arxiv_2405_20114.lean` | Umbrella export of all modules for `arXiv:2405.20114v1`. |
+| `Papers/arxiv_2405_20114.lean` | Umbrella export of all modules for `arXiv:2405.20114v2`. |
 | `Papers/arxiv_2405_20114/Defs.lean` | Stacked client matrices `Matrix (Fin d) (Fin n) ℝ`, column operations, global objective/gradient, `IsLocalSmooth`, `TauCeti.IsPolyakLojasiewicz` bridges, and `IsMixingMatrix` (Assumption 1 & Lemma 5). |
 | `Papers/arxiv_2405_20114/Compressors.lean` | Column-wise `compressMatrix`, `IsSingleContractiveCompressor`, `IsAdaptedContractiveCompressor` (Definition 1), deterministic `topOneCompressor`, and randomized `randOneCompressor` with $\alpha = 1/d$. |
 | `Papers/arxiv_2405_20114/Algorithms.lean` | `MotefState`, `motefStep`/`motefIter` (Algorithm 1), `motefVRStep`/`motefVRIter` (Algorithm 2), tracking average invariants (Lemma 6), history-adaptedness predicates, `StateMemLp`, and error functionals $F^t, \hat{G}^t, \widetilde{G}^t, \Omega_1^t\text{–}\Omega_5^t$. |
@@ -109,7 +111,7 @@ Below we record seven statement and proof-step discrepancies in `arXiv:2405.2011
 
 ## Key Theorem Correspondence
 
-| Paper Result (`arXiv:2405.20114v1`) | Lean Declaration(s) (`Papers.arxiv_2405_20114`) |
+| Paper Result (`arXiv:2405.20114v2`) | Lean Declaration(s) (`Papers.arxiv_2405_20114`) |
 |:--- |:--- |
 | Lemma 1 (Lyapunov descent for `MoTEF`) | `descent_motefStdLyapunov`, `descent_motefStdLyapunov_consensus` |
 | Theorem 1 & Remark 2 (Non-convex `MoTEF`) | `motef_nonconvex_convergence_batchInit`, `motef_nonconvex_convergence_general` |

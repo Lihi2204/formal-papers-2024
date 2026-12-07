@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Berk Bozkurt, Aditya Mahajan, Ashutosh
    Nayyar, Yi Ouyang, "Model approximation in MDPs with unbounded per-step cost",
-   arXiv:2402.08813, https://arxiv.org/abs/2402.08813. Original paper copyright (c) 2024 the
+   arXiv:2402.08813v1, https://arxiv.org/abs/2402.08813v1. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -50,7 +50,7 @@ All declarations use only standard Lean axioms (`propext`, `Classical.choice`, `
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2402.08813`, Section 3.4):
+Corresponds to `main.tex` (`arXiv:2402.08813v1`, Section 3.5):
 * `main.tex:562-578` (`lem:alpha-beta`): `affineMDP`, `valueFn_affineMDP`,
   `isOptimalPolicy_affineMDP_iff`, `optValueFun_affineMDP`,
   `eWeightedNorm_valueFn_affineMDP_sub_opt`,
@@ -101,22 +101,22 @@ def affineMDP (M : MDP S A) (α₁ α₂ : ℝ) (hα₁ : 0 < α₁) : MDP S A w
 @[simp]
 theorem affineMDP_kernel (M : MDP S A) (α₁ α₂ : ℝ) (hα₁ : 0 < α₁) :
     (affineMDP M α₁ α₂ hα₁).kernel = M.kernel :=
-  (rfl)
+  by rfl
 
 @[simp]
 theorem affineMDP_cost (M : MDP S A) (α₁ α₂ : ℝ) (hα₁ : 0 < α₁) (sa : S × A) :
     (affineMDP M α₁ α₂ hα₁).cost sa = α₁ * M.cost sa + α₂ :=
-  (rfl)
+  by rfl
 
 @[simp]
 theorem affineMDP_cMin (M : MDP S A) (α₁ α₂ : ℝ) (hα₁ : 0 < α₁) :
     (affineMDP M α₁ α₂ hα₁).cMin = α₁ * M.cMin + α₂ :=
-  (rfl)
+  by rfl
 
 @[simp]
 theorem affineMDP_γ (M : MDP S A) (α₁ α₂ : ℝ) (hα₁ : 0 < α₁) :
     (affineMDP M α₁ α₂ hα₁).γ = M.γ :=
-  (rfl)
+  by rfl
 
 @[simp]
 theorem affineMDP_cMinDiv (M : MDP S A) (α₁ α₂ : ℝ) (hα₁ : 0 < α₁) :
@@ -128,6 +128,7 @@ theorem affineMDP_cMinDiv (M : MDP S A) (α₁ α₂ : ℝ) (hα₁ : 0 < α₁)
 @[simp]
 theorem affineMDP_one_zero (M : MDP S A) :
     affineMDP M 1 0 one_pos = M := by
+  let _ := M.kernel
   ext <;> simp
 
 @[simp]
@@ -144,7 +145,7 @@ theorem stepKernel_affineMDP (M : MDP S A) (α₁ α₂ : ℝ) (hα₁ : 0 < α�
 theorem pathMeasure_affineMDP (M : MDP S A) (α₁ α₂ : ℝ) (hα₁ : 0 < α₁)
     (π : Kernel S A) [IsMarkovKernel π] (s : S) :
     pathMeasure (affineMDP M α₁ α₂ hα₁) π s = pathMeasure M π s := by
-  simp only [pathMeasure_def, stepKernel_affineMDP]
+  simp only [pathMeasure_def _ π s, stepKernel_affineMDP M]
 
 theorem policyCost_affineMDP (M : MDP S A) (α₁ α₂ : ℝ) (hα₁ : 0 < α₁)
     (π : Kernel S A) [IsMarkovKernel π] {s : S}
@@ -475,7 +476,7 @@ theorem bellmanOptOpReal_affineMDP (M : MDP S A) (α₁ α₂ : ℝ) (hα₁ : 0
     ← EReal.coe_add] at h2
   exact EReal.coe_eq_coe_iff.mp h2
 
-/-- `Lemma \ref{lem:alpha-beta}`, part 1 (`main.tex:568`):
+/-- `Lemma 6`, part 1 (`main.tex:568`):
 `V^\pi_{\boldsymbol{\alpha}}(s) = \alpha_1 V^\pi(s) + \alpha_2 / (1 - \gamma)` in `EReal`,
 valid for all Markov policies `π` (even when `valueFn M π s = ⊤`). -/
 theorem valueFn_affineMDP (M : MDP S A) (α₁ α₂ : ℝ) (hα₁ : 0 < α₁)
@@ -521,7 +522,7 @@ theorem policyValueFun_affineMDP (M : MDP S A) (α₁ α₂ : ℝ) (hα₁ : 0 <
       ← EReal.coe_mul, ← EReal.coe_add]
   simpa [WeightedSupFun.coe_add, WeightedSupFun.coe_smul] using EReal.coe_eq_coe_iff.mp h1
 
-/-- `Lemma \ref{lem:alpha-beta}`, part 2 (`main.tex:569`): optimality of a policy is preserved
+/-- `Lemma 6`, part 2 (`main.tex:569`): optimality of a policy is preserved
 by affine cost transformations with `α₁ > 0`. -/
 theorem isOptimalPolicy_affineMDP_iff (M : MDP S A) (α₁ α₂ : ℝ) (hα₁ : 0 < α₁)
     (π : Kernel S A) [IsMarkovKernel π] :
@@ -608,7 +609,7 @@ theorem isDPSolvable_affineMDP {M : MDP S A} {w : S → ℝ} (hw : ∀ s, 1 ≤ 
       rw [hfn, bellmanOptOpEReal_affineMDP M α₁ α₂ hα₁ hVstar_m hVstar_lb s, hVstar_bell s]
       simp only [EReal.coe_add, EReal.coe_mul, c]
 
-/-- `Lemma \ref{lem:alpha-beta}`, part 2 (`main.tex:570`):
+/-- `Lemma 6`, part 2 (`main.tex:570`):
 `V^\star_{\boldsymbol{\alpha}} = \alpha_1 V^\star + \alpha_2 / (1 - \gamma)`. -/
 theorem optValueFun_affineMDP {M : MDP S A} {w : S → ℝ} (hw : ∀ s, 1 ≤ w s)
     (α₁ α₂ : ℝ) (hα₁ : 0 < α₁) (hDP : IsDPSolvable M w) :
@@ -626,7 +627,7 @@ theorem optValueFun_affineMDP {M : MDP S A} {w : S → ℝ} (hw : ∀ s, 1 ≤ w
     rw [WeightedSupFun.coe_add, WeightedSupFun.coe_smul, constWeightedSupFun_apply,
       EReal.coe_add, EReal.coe_mul, valueFn_affineMDP, hπstar_eq s]
 
-/-- `Lemma \ref{lem:alpha-beta}`, part 3 (`main.tex:571-573`):
+/-- `Lemma 6`, part 3 (`main.tex:571-573`):
 extended-real weighted difference norm
 `‖V^\pi_{\boldsymbol{\alpha}} - V^\star_{\boldsymbol{\alpha}}‖_w = \alpha_1 ‖V^\pi - V^\star‖_w`
 for any Markov policy `π` and weight function `w : S → [1, ∞)`, without requiring
@@ -665,7 +666,7 @@ theorem eWeightedNorm_valueFn_affineMDP_sub_opt {M : MDP S A} {w : S → ℝ}
         α₁ * ((v - vstar) / w s) by ring,
       ENNReal.ofReal_mul hα₁.le]
 
-/-- `Lemma \ref{lem:alpha-beta}`, part 3 (`main.tex:571-573`), in terms of `optValueFun`:
+/-- `Lemma 6`, part 3 (`main.tex:571-573`), in terms of `optValueFun`:
 `‖V^\pi_{\boldsymbol{\alpha}} - V^\star_{\boldsymbol{\alpha}}‖_w = \alpha_1 ‖V^\pi - V^\star‖_w`
 for any Markov policy `π` and weight function `w : S → [1, ∞)` without requiring
 `(κ, w)`-policy stability. -/
@@ -694,7 +695,7 @@ theorem eWeightedNorm_valueFn_affineMDP_sub_optValueFun {M : MDP S A} {w : S →
   simp_rw [← hπstar_eq, ← hπstar_α_eq]
   exact eWeightedNorm_valueFn_affineMDP_sub_opt hw α₁ α₂ hα₁ hopt hfin π
 
-/-- `Lemma \ref{lem:alpha-beta}`, part 3 (`main.tex:571-573`) on `WeightedSupFun`:
+/-- `Lemma 6`, part 3 (`main.tex:571-573`) on `WeightedSupFun`:
 if `valueFn M π` and `valueFn (affineMDP M α₁ α₂ hα₁) π` are represented by `Vπ` and `Vπ_α`
 in `WeightedSupFun S w`, then
 `‖Vπ_α - V^\star_{\boldsymbol{\alpha}}‖_w = \alpha_1 ‖Vπ - V^\star‖_w`
@@ -769,7 +770,7 @@ theorem isPolicyStable_affineMDP_iff {M : MDP S A} {w : S → ℝ} (hw : ∀ s, 
             (le_mul_of_one_le_right (abs_nonneg α₂) (hw s))
       _ = (α₁ * C + |α₂|) * w s := by ring
 
-/-- `Lemma \ref{lem:alpha-beta}`, part 3 (`main.tex:572-573`) for `(κ, w)`-stable policies:
+/-- `Lemma 6`, part 3 (`main.tex:572-573`) for `(κ, w)`-stable policies:
 `‖V^\pi_{\boldsymbol{\alpha}} - V^\star_{\boldsymbol{\alpha}}‖_w = \alpha_1 ‖V^\pi - V^\star‖_w`.
 -/
 theorem norm_policyValueFun_affineMDP_sub_optValueFun {M : MDP S A} {w : S → ℝ}
@@ -873,8 +874,9 @@ def AssmN1Alt (M Mhat : MDP S A) (α₁ α₂ κ : ℝ) (hα₁ : 0 < α₁) (w 
 theorem assmN1Alt_iff (M Mhat : MDP S A) (α₁ α₂ κ : ℝ) (hα₁ : 0 < α₁) (w : S → ℝ)
     (hDP : AssmDPSolvable M Mhat w) :
     AssmN1Alt M Mhat α₁ α₂ κ hα₁ w hDP ↔
-      (greedySet (affineMDP M α₁ α₂ hα₁) hDP.hatOptVal ∩ policyStableSet M κ w).Nonempty :=
-  Iff.rfl
+      (greedySet (affineMDP M α₁ α₂ hα₁) hDP.hatOptVal ∩ policyStableSet M κ w).Nonempty := by
+  change (greedySet (affineMDP M α₁ α₂ hα₁) hDP.hatOptVal ∩ policyStableSet M κ w).Nonempty ↔ _
+  exact Iff.rfl
 
 theorem assmN1Alt_iff_assmN1_affineMDP {M Mhat : MDP S A} {w : S → ℝ} (hw : ∀ s, 1 ≤ w s)
     (α₁ α₂ κ : ℝ) (hα₁ : 0 < α₁) (hDP : AssmDPSolvable M Mhat w) :
@@ -897,8 +899,10 @@ theorem assmN2Alt_iff (M Mhat : MDP S A) (α₁ α₂ κ : ℝ) (w : S → ℝ)
     (hDP : AssmDPSolvable M Mhat w) :
     AssmN2Alt M Mhat α₁ α₂ κ w hDP ↔
       (greedySet Mhat (fun s ↦ α₁ * hDP.origOptVal s + α₂ / (1 - M.γ)) ∩
-        policyStableSet Mhat κ w).Nonempty :=
-  Iff.rfl
+        policyStableSet Mhat κ w).Nonempty := by
+  change (greedySet Mhat (fun s ↦ α₁ * hDP.origOptVal s + α₂ / (1 - M.γ)) ∩
+    policyStableSet Mhat κ w).Nonempty ↔ _
+  exact Iff.rfl
 
 theorem assmN2Alt_iff_greedy_smul {M Mhat : MDP S A} (α₁ α₂ κ : ℝ) (hα₁ : 0 < α₁)
     {w : S → ℝ} (hDP : AssmDPSolvable M Mhat w) :

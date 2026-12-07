@@ -62,16 +62,16 @@ linear quadratic (SLQ) control on canonical real `Matrix` carriers, under standa
 ## Source correspondence
 
 Formalizes Section 3.2 of Guo–Jiang–Zhang (`arXiv:2412.17230`):
-- Problem 3 (`\label{p3}`): `augmentedWeightMatrix`, `schurElim`, `Problem3Feasible`,
+- Problem 3: `augmentedWeightMatrix`, `schurElim`, `Problem3Feasible`,
   `dualObjective`, `dualObjective_schurElim_le_trace_fromRows`, `convex_problem3Feasible`.
-- Theorem 2 (`\label{th2}`): `dualLagrangian3`, `G₁Hat`, `G₂Hat`, `G₃Hat`,
+- Theorem 2: `dualLagrangian3`, `G₁Hat`, `G₂Hat`, `G₃Hat`,
   `theorem2_kkt_certificate`, `problem3_loewner_le_discountedPStar`, `problem3_dualObjective_le`,
   `problem3_optimal_unique_PStar_LStar`, `problem3_optimal_unique_noiseCovariance`,
   `problem3_strong_duality_slqCostStein`.
-- Proposition 2 & Problem 4 (`\label{p4}`): `problem4Constraint1`, `problem4Constraint2`,
+- Proposition 2 & Problem 4: `problem4Constraint1`, `problem4Constraint2`,
   `Problem4Feasible`, `Problem4StrictFeasible`, `problem3Feasible_iff_problem4StrictFeasible`,
   `problem4_loewner_le_discountedPStar`, `problem4_trace_le`, `problem4_optimal_eq_discountedPStar`.
-- Algorithm 1 (`\label{alg:0}`): `algorithm1_gain_eq_discountedLStar`.
+- Algorithm 1: `algorithm1_gain_eq_discountedLStar`.
 
 ## Formalization notes
 
@@ -87,7 +87,7 @@ Formalizes Section 3.2 of Guo–Jiang–Zhang (`arXiv:2412.17230`):
    unique whenever $m$ is nonempty (`problem3Feasible_optimal_ne_discountedHStar`).
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix MatrixOrder
 
@@ -103,7 +103,7 @@ private lemma posDef_quad_eq_zero_iff {m : Type*} [Fintype m] {S : Matrix m m �
     simpa using hS.posSemidef.dotProduct_mulVec_zero_iff.mp (by simpa using h)),
    fun h ↦ by simp [h]⟩
 
-private lemma posSemidef_transpose_mul_mul {n m : Type*} [Finite n] [Fintype m] (M : Matrix m n ℝ)
+private lemma posSemidef_transpose_mul_mul {n m : Type*} [Fintype m] (M : Matrix m n ℝ)
     {S : Matrix m m ℝ} (hS : S.PosSemidef) : (Mᵀ * S * M).PosSemidef := by
   rw [← Matrix.conjTranspose_eq_transpose_of_trivial]; exact hS.conjTranspose_mul_mul_same M
 
@@ -204,7 +204,8 @@ section Problem3
 variable {n m : Type*}
 
 /-- Block-diagonal state-control cost weight matrix `W = Matrix.fromBlocks Q 0 0 R`. -/
-def augmentedWeightMatrix (Q : Matrix n n ℝ) (R : Matrix m m ℝ) : Matrix (n ⊕ m) (n ⊕ m) ℝ :=
+@[expose] def augmentedWeightMatrix (Q : Matrix n n ℝ) (R : Matrix m m ℝ) :
+    Matrix (n ⊕ m) (n ⊕ m) ℝ :=
   Matrix.fromBlocks Q 0 0 R
 
 /-- Definitional formula for `augmentedWeightMatrix`. -/
@@ -246,7 +247,7 @@ theorem fromRows_one_transpose_mul_augmentedWeightMatrix [Fintype n] [DecidableE
   simp only [Matrix.one_mul, Matrix.mul_one, Matrix.mul_zero, add_zero, zero_add, Matrix.mul_assoc]
 
 /-- Schur complement `F.toBlocks₁₁ - F.toBlocks₁₂ * F.toBlocks₂₂⁻¹ * F.toBlocks₁₂ᵀ`. -/
-noncomputable def schurElim [Fintype m] [DecidableEq m] (F : Matrix (n ⊕ m) (n ⊕ m) ℝ) :
+@[expose] noncomputable def schurElim [Fintype m] [DecidableEq m] (F : Matrix (n ⊕ m) (n ⊕ m) ℝ) :
     Matrix n n ℝ := F.toBlocks₁₁ - F.toBlocks₁₂ * F.toBlocks₂₂⁻¹ * F.toBlocks₁₂ᵀ
 
 /-- Definitional formula for `schurElim`. -/
@@ -314,7 +315,8 @@ theorem schurElim_eq_fromRows_one_gain [Fintype n] [DecidableEq n] [Fintype m] [
     Matrix.transpose_zero, Matrix.zero_mul, Matrix.mul_zero, add_zero]
 
 /-- Feasibility predicate for the Schur-complement dual SDP of the discounted SLQ problem. -/
-def Problem3Feasible [Fintype n] [Fintype m] [DecidableEq m] (A : Matrix n n ℝ) (B : Matrix n m ℝ)
+@[expose] def Problem3Feasible [Fintype n] [Fintype m] [DecidableEq m]
+    (A : Matrix n n ℝ) (B : Matrix n m ℝ)
     (Q : Matrix n n ℝ) (R : Matrix m m ℝ) (r : ℝ)
     (F : Matrix (n ⊕ m) (n ⊕ m) ℝ) (M : Matrix n n ℝ) : Prop :=
   F.IsSymm ∧ M.IsSymm ∧ F.toBlocks₂₂.PosDef ∧
@@ -338,7 +340,7 @@ theorem problem3Feasible_def [Fintype n] [Fintype m] [DecidableEq m]
         augmentedWeightMatrix Q R).PosSemidef ∧ (schurElim F - M).PosSemidef := Iff.rfl
 
 /-- Dual SDP linear objective `tr(M₀ * M)`. -/
-def dualObjective [Fintype n] (M₀ M : Matrix n n ℝ) : ℝ := (M₀ * M).trace
+@[expose] def dualObjective [Fintype n] (M₀ M : Matrix n n ℝ) : ℝ := (M₀ * M).trace
 
 /-- Definitional formula for `dualObjective`. -/
 theorem dualObjective_def [Fintype n] (M₀ M : Matrix n n ℝ) :
@@ -367,7 +369,7 @@ section Problem4
 variable {n m : Type*}
 
 /-- First block-matrix inequality of the dual SDP LMI formulation. -/
-noncomputable def problem4Constraint1 [Fintype n]
+@[expose] noncomputable def problem4Constraint1 [Fintype n]
     (A : Matrix n n ℝ) (B : Matrix n m ℝ) (Q : Matrix n n ℝ) (R : Matrix m m ℝ)
     (r : ℝ) (F : Matrix (n ⊕ m) (n ⊕ m) ℝ) : Matrix ((n ⊕ m) ⊕ m) ((n ⊕ m) ⊕ m) ℝ :=
   Matrix.fromBlocks
@@ -419,7 +421,7 @@ theorem problem4Constraint1_affine [Fintype n]
       mul_comm a (√r), mul_comm b (√r)]
 
 /-- Second block-matrix inequality of the dual SDP LMI formulation. -/
-def problem4Constraint2 (F : Matrix (n ⊕ m) (n ⊕ m) ℝ) (M : Matrix n n ℝ) :
+@[expose] def problem4Constraint2 (F : Matrix (n ⊕ m) (n ⊕ m) ℝ) (M : Matrix n n ℝ) :
     Matrix (n ⊕ m) (n ⊕ m) ℝ :=
   Matrix.fromBlocks (F.toBlocks₁₁ - M) F.toBlocks₁₂ F.toBlocks₁₂ᵀ F.toBlocks₂₂
 
@@ -438,7 +440,7 @@ theorem problem4Constraint2_linear (F₁ F₂ : Matrix (n ⊕ m) (n ⊕ m) ℝ) 
   ring
 
 /-- Feasibility predicate for the literal LMI SDP without explicit `F.toBlocks₂₂.PosDef`. -/
-def Problem4Feasible [Fintype n] (A : Matrix n n ℝ) (B : Matrix n m ℝ)
+@[expose] def Problem4Feasible [Fintype n] (A : Matrix n n ℝ) (B : Matrix n m ℝ)
     (Q : Matrix n n ℝ) (R : Matrix m m ℝ) (r : ℝ)
     (F : Matrix (n ⊕ m) (n ⊕ m) ℝ) (M : Matrix n n ℝ) : Prop :=
   F.IsSymm ∧ M.IsSymm ∧
@@ -459,7 +461,7 @@ theorem problem4Feasible_def [Fintype n] (A : Matrix n n ℝ) (B : Matrix n m �
       (problem4Constraint1 A B Q R r F).PosSemidef ∧ (problem4Constraint2 F M).PosSemidef := Iff.rfl
 
 /-- Repaired strict feasibility predicate for the LMI SDP, adding `F.toBlocks₂₂.PosDef`. -/
-def Problem4StrictFeasible [Fintype n] (A : Matrix n n ℝ) (B : Matrix n m ℝ)
+@[expose] def Problem4StrictFeasible [Fintype n] (A : Matrix n n ℝ) (B : Matrix n m ℝ)
     (Q : Matrix n n ℝ) (R : Matrix m m ℝ) (r : ℝ)
     (F : Matrix (n ⊕ m) (n ⊕ m) ℝ) (M : Matrix n n ℝ) : Prop :=
   Problem4Feasible A B Q R r F M ∧ F.toBlocks₂₂.PosDef
@@ -573,7 +575,7 @@ end Problem4
 section Theorem2KKT
 
 /-- Lagrangian of the Schur-complement dual SDP with dual multipliers `G₁`, `G₂`, and `G₃`. -/
-noncomputable def dualLagrangian3 {n m : Type*} [Fintype n] [Fintype m] [DecidableEq m]
+@[expose] noncomputable def dualLagrangian3 {n m : Type*} [Fintype n] [Fintype m] [DecidableEq m]
     (M₀ : Matrix n n ℝ) (A : Matrix n n ℝ) (B : Matrix n m ℝ)
     (Q : Matrix n n ℝ) (R : Matrix m m ℝ) (r : ℝ) (F : Matrix (n ⊕ m) (n ⊕ m) ℝ)
     (M : Matrix n n ℝ) (G₁ : Matrix (n ⊕ m) (n ⊕ m) ℝ) (G₂ : Matrix m m ℝ)
@@ -594,7 +596,8 @@ theorem dualLagrangian3_def {n m : Type*} [Fintype n] [Fintype m] [DecidableEq m
 
 /-- Explicit first KKT multiplier `G₁Hat` for the Schur-complement dual SDP, given by
 `(fromRows 1 L*) * steinSeries (√r • (A + B * L*))ᵀ M₀ * (fromRows 1 L*)ᵀ`. -/
-noncomputable def G₁Hat {n m : Type*} [Fintype n] [DecidableEq n] [Fintype m] [DecidableEq m]
+@[expose] noncomputable def G₁Hat {n m : Type*} [Fintype n] [DecidableEq n]
+    [Fintype m] [DecidableEq m]
     (A : Matrix n n ℝ) (B : Matrix n m ℝ) (Q : Matrix n n ℝ) (R : Matrix m m ℝ) (r : ℝ)
     (M₀ : Matrix n n ℝ) : Matrix (n ⊕ m) (n ⊕ m) ℝ :=
   let Lstar := discountedLStar A B Q R r
@@ -610,13 +613,13 @@ theorem G₁Hat_def {n m : Type*} [Fintype n] [DecidableEq n] [Fintype m] [Decid
       (Matrix.fromRows 1 (discountedLStar A B Q R r))ᵀ := rfl
 
 /-- Explicit second KKT multiplier `G₂Hat = 0` associated with `F.toBlocks₂₂`. -/
-def G₂Hat {m : Type*} : Matrix m m ℝ := 0
+@[expose] def G₂Hat {m : Type*} : Matrix m m ℝ := 0
 
 /-- Definitional formula for `G₂Hat`. -/
 theorem G₂Hat_def {m : Type*} : (G₂Hat : Matrix m m ℝ) = 0 := rfl
 
 /-- Explicit third KKT multiplier `G₃Hat = M₀`. -/
-def G₃Hat {n : Type*} (M₀ : Matrix n n ℝ) : Matrix n n ℝ := M₀
+@[expose] def G₃Hat {n : Type*} (M₀ : Matrix n n ℝ) : Matrix n n ℝ := M₀
 
 /-- Definitional formula for `G₃Hat`. -/
 theorem G₃Hat_def {n : Type*} (M₀ : Matrix n n ℝ) : G₃Hat M₀ = M₀ := rfl
@@ -1254,11 +1257,11 @@ whenever `m` is nonempty. -/
 theorem problem4Feasible_singular_zero_optimal {A : Matrix n n ℝ} {B : Matrix n m ℝ}
     {Q : Matrix n n ℝ} {R : Matrix m m ℝ} {r : ℝ}
     (hr : r ∈ Set.Ioc (0 : ℝ) 1) (hQ : Q.PosSemidef) (hR : R.PosDef)
-    (hstab : Matrix.IsStabilizable A B) :
+    (hstab : Matrix.IsStabilizable A B) (hdet : Matrix.IsDetectable A (CFC.sqrt Q)) :
     let Pstar := discountedPStar A B Q R r
     let F : Matrix (n ⊕ m) (n ⊕ m) ℝ := Matrix.fromBlocks Pstar 0 0 0
     Problem4Feasible A B Q R r F Pstar ∧
-      Pstar.trace = (discountedPStar A B Q R r).trace ∧
+      (∀ F' M', Problem4Feasible A B Q R r F' M' → M'.trace ≤ Pstar.trace) ∧
       (Nonempty m → ¬ F.toBlocks₂₂.PosDef) := by
   intro Pstar F
   have hr_icc : r ∈ Set.Icc (0 : ℝ) 1 := Set.Ioc_subset_Icc_self hr
@@ -1317,7 +1320,8 @@ theorem problem4Feasible_singular_zero_optimal {A : Matrix n n ℝ} {B : Matrix 
     rw [problem4Constraint2_def]; dsimp only [F]
     rw [Matrix.toBlocks_fromBlocks₁₁, Matrix.toBlocks_fromBlocks₁₂, Matrix.toBlocks_fromBlocks₂₂,
       sub_self, Matrix.transpose_zero, Matrix.fromBlocks_zero]; exact Matrix.PosSemidef.zero
-  refine ⟨⟨hF_symm, hP_symm, hC1_psd, hC2_psd⟩, rfl, fun ⟨i⟩ hpos ↦ ?_⟩
+  refine ⟨⟨hF_symm, hP_symm, hC1_psd, hC2_psd⟩,
+    fun F' M' h' ↦ problem4_trace_le hr hQ hR hstab hdet h', fun ⟨i⟩ hpos ↦ ?_⟩
   exact lt_irrefl 0 (by simpa [F] using hpos.diag_pos (i := i) : (0 : ℝ) < (0 : Matrix m m ℝ) i i)
 
 /-- Whenever `m` is nonempty, `F = discountedHStar A B Q R r` is not the unique optimal `F` in
@@ -1428,7 +1432,8 @@ theorem exists_problem4_singular_optimal_and_nonunique_fin_one {r : ℝ}
     let Hstar := discountedHStar A B Q R r
     ∃ (F₀ F₁ : Matrix (Fin 1 ⊕ Fin 1) (Fin 1 ⊕ Fin 1) ℝ),
       Lstar ≠ 0 ∧ Problem4Feasible A B Q R r F₀ Pstar ∧
-      Pstar.trace = (discountedPStar A B Q R r).trace ∧ ¬ F₀.toBlocks₂₂.PosDef ∧
+      (∀ F' M', Problem4Feasible A B Q R r F' M' → M'.trace ≤ Pstar.trace) ∧
+      ¬ F₀.toBlocks₂₂.PosDef ∧
       -F₀.toBlocks₂₂⁻¹ * F₀.toBlocks₁₂ᵀ ≠ Lstar ∧ Problem3Feasible A B Q R r F₁ Pstar ∧
       (∀ M₀ : Matrix (Fin 1) (Fin 1) ℝ, M₀.PosSemidef →
         ∀ F' M', Problem3Feasible A B Q R r F' M' →
@@ -1470,7 +1475,7 @@ theorem exists_problem4_singular_optimal_and_nonunique_fin_one {r : ℝ}
       simp only [A, B, Matrix.transpose_one, Matrix.one_mul, Matrix.mul_one, Matrix.smul_apply,
         smul_eq_mul]
     rw [Matrix.zero_apply, Matrix.neg_apply, h12] at h00; nlinarith [hr.1]
-  obtain ⟨hP4, htr, hnot22⟩ := problem4Feasible_singular_zero_optimal hr_ioc hQ hR hstab
+  obtain ⟨hP4, htr, hnot22⟩ := problem4Feasible_singular_zero_optimal hr_ioc hQ hR hstab hdet
   obtain ⟨hP3, hmax3, hne⟩ := problem3Feasible_optimal_ne_discountedHStar hr_ioc hQ hR hstab hdet
   refine ⟨Matrix.fromBlocks Pstar 0 0 0, _, hL_ne, hP4, htr, hnot22 ⟨0⟩, ?_, hP3, hmax3, hne⟩
   rw [Matrix.toBlocks_fromBlocks₁₂, Matrix.transpose_zero, Matrix.mul_zero]; exact hL_ne.symm

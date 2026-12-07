@@ -1,5 +1,7 @@
 # A Jump Operator on the Weihrauch Degrees (`arXiv:2402.13163v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization under standard Lean axioms of *"A jump operator on the Weihrauch
 degrees"* by Uri Andrews, Steffen Lempp, Alberto Marcone, Joseph S. Miller, and Manlio Valenti.
 

@@ -1,14 +1,16 @@
 # Fast Nonlinear Two-Time-Scale Stochastic Approximation: Achieving $O(1/k)$ Finite-Sample Complexity
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-The notes below record three minor statement discrepancies identified while formalizing Thinh T. Doan, *Fast Nonlinear Two-Time-Scale Stochastic Approximation: Achieving $O(1/k)$ Finite-Sample Complexity* (`arXiv:2401.12764v2`, updated 2024-03-22). Each item cites its exact compiled TeX location in `arXiv:2401.12764v2`, points to a compiling counterexample on genuine Euclidean and probability carriers in `Papers/arxiv_2401_12764/Errata.lean`, and points to the amended theorem proved under standard Lean axioms.
+The notes below record three minor statement discrepancies identified while formalizing Thinh T. Doan, *Fast Nonlinear Two-Time-Scale Stochastic Approximation: Achieving $O(1/k)$ Finite-Sample Complexity* (`arXiv:2401.12764v3`, updated 2024-03-22). Each item cites its exact compiled TeX location in `arXiv:2401.12764v3`, points to a compiling counterexample on genuine Euclidean and probability carriers in `Papers/arxiv_2401_12764/Errata.lean`, and points to the amended theorem proved under standard Lean axioms.
 
 ---
 
 ### 1. Omitted Exponent $2$ on Fast Noise Norm in Theorem 1 (`thm:rate:Ineq`, `prelim.tex:277`)
 
-- **Compiled source location (`arXiv:2401.12764v2`)**: Section 3.2, Theorem 1 (`thm:rate`), equation `thm:rate:Ineq` (`prelim.tex:277`), and repeated on the first line of the proof of Lemma 6 (`prelim.tex:324`).
+- **Compiled source location (`arXiv:2401.12764v3`)**: Section 3.2, Theorem 1 (`thm:rate`), equation `thm:rate:Ineq` (`prelim.tex:277`), and repeated on the first line of the proof of Lemma 6 (`prelim.tex:324`).
 - **Note**: Equation `thm:rate:Ineq` writes
   \[
   \mathbb{E}[V_{k+1}] \le (1 - \mu_G \beta_k)\mathbb{E}[V_k] + 2\lambda_k^2 \mathbb{E}\big[\|\epsilon_k\| + \|\psi_k\|^2\big],
@@ -25,7 +27,7 @@ The notes below record three minor statement discrepancies identified while form
 
 ### 2. Step-Size Shift Lower Bound in Lemma 6 (`lem:rate:stepsizes`, `prelim.tex:304-319`)
 
-- **Compiled source location (`arXiv:2401.12764v2`)**: Section 3.2, Lemma 6 (`prelim.tex:304-319`), specifically the shift condition in `lem:rate:stepsizes` (`prelim.tex:310`) and equation `lem:rate:Ineq` (`prelim.tex:317`).
+- **Compiled source location (`arXiv:2401.12764v3`)**: Section 3.2, Lemma 6 (`prelim.tex:304-319`), specifically the shift condition in `lem:rate:stepsizes` (`prelim.tex:310`) and equation `lem:rate:Ineq` (`prelim.tex:317`).
 - **Note**: Equation `lem:rate:stepsizes` (`prelim.tex:310`) specifies
   \[
   h \ge \frac{C_\alpha}{\min\Bigl\{\frac{1}{4};\; \frac{\mu_F}{32 L^2 (1 + L)^2};\; \frac{\mu_G}{L^4 (1 + L)^2}\Bigr\}},
@@ -42,7 +44,7 @@ The notes below record three minor statement discrepancies identified while form
 
 ### 3. Illustrative $2 \times 2$ Matrix $\mathbf{A}_{11}$ in Remark 2 (`remark:assumption`, `AccTSA.tex:87-90`)
 
-- **Compiled source location (`arXiv:2401.12764v2`)**: Section 2.1, Remark 2 (`remark:assumption`, `AccTSA.tex:65-112`), specifically the $2 \times 2$ block matrix
+- **Compiled source location (`arXiv:2401.12764v3`)**: Section 2.1, Remark 2 (`remark:assumption`, `AccTSA.tex:65-112`), specifically the $2 \times 2$ block matrix
   \[
   \mathbf{A}_{11} = \begin{bmatrix} -3.5 & -8.5 \\ 1 & 0 \end{bmatrix}
   \]
@@ -56,14 +58,14 @@ The notes below record three minor statement discrepancies identified while form
 - **Title**: *Fast Nonlinear Two-Time-Scale Stochastic Approximation: Achieving $O(1/k)$ Finite-Sample Complexity*
 - **Author(s)**: Thinh T. Doan
 - **Copyright**: Copyright © 2024 Thinh T. Doan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2401.12764 (`arXiv:2401.12764v2`, submitted 2024-01-23, updated 2024-03-22); arXiv math.OC (2024)
+- **Source**: https://arxiv.org/abs/2401.12764 (`arXiv:2401.12764v3`, submitted 2024-01-23, updated 2024-03-22); arXiv math.OC (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Mathematical Overview
 
-This directory formalizes the mathematical theory of Thinh T. Doan, *Fast Nonlinear Two-Time-Scale Stochastic Approximation: Achieving $O(1/k)$ Finite-Sample Complexity* (`arXiv:2401.12764v2`, updated 2024-03-22), inside `namespace Papers.arxiv_2401_12764` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This directory formalizes the mathematical theory of Thinh T. Doan, *Fast Nonlinear Two-Time-Scale Stochastic Approximation: Achieving $O(1/k)$ Finite-Sample Complexity* (`arXiv:2401.12764v3`, updated 2024-03-22), inside `namespace Papers.arxiv_2401_12764` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 The paper studies the coupled root-finding problem $F(x^\star, y^\star) = 0$, $G(x^\star, y^\star) = 0$ via a Ruppert–Polyak operator-averaging two-time-scale stochastic approximation recurrence:
 \[
@@ -75,7 +77,7 @@ g_{k+1} &= (1 - \gamma_k) g_k + \gamma_k (G(x_k, y_k) + \psi_k), & y_{k+1} &= y_
 
 - **Generality of state and noise carriers**: Whereas the source states the theory on $\mathbb{R}^d$ under i.i.d. noise, all core definitions and convergence theorems in `Defs.lean`, `OneStepBounds.lean`, and `ConvergenceRates.lean` are proved on an arbitrary complete real inner product space `E` (`[NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]`, specializing directly to `EuclideanSpace ℝ (Fin d)`) under general $L^2$ martingale-difference noise (`MeasureTheory.IsMartingaleDifference`).
 - **Scope boundary**: Every mathematical definition, assumption, lemma, theorem, corollary, and mathematical remark in Sections 1–3 and the Appendix (`intro.tex`, `AccTSA.tex`, `results.tex`, `prelim.tex`, `appendix.tex`) is formalized. Section 1.2 (`motivating_applications.tex`) surveys motivating applications from the prior literature without proving new theorems, and Section 4 (`simulations.tex`) reports empirical reinforcement-learning numerical experiments (random finite MDP policy evaluation and online LQR simulation plots), which are outside the mathematical formalization scope.
-- **Statement discrepancies**: Three minor statement discrepancies in `arXiv:2401.12764v2` (an omitted exponent $2$ on $\|\epsilon_k\|$ in Theorem 1, a step-size shift bound in Lemma 6 written with $C_\alpha$ instead of $4 C_\lambda$, and a zero diagonal entry in the $2 \times 2$ illustrative matrix $\mathbf{A}_{11}$ of Remark 2) are documented with compiling counterexamples and amended statements in `## Formalization Notes` and `Errata.lean`.
+- **Statement discrepancies**: Three minor statement discrepancies in `arXiv:2401.12764v3` (an omitted exponent $2$ on $\|\epsilon_k\|$ in Theorem 1, a step-size shift bound in Lemma 6 written with $C_\alpha$ instead of $4 C_\lambda$, and a zero diagonal entry in the $2 \times 2$ illustrative matrix $\mathbf{A}_{11}$ of Remark 2) are documented with compiling counterexamples and amended statements in `## Formalization Notes` and `Errata.lean`.
 
 ## Section-to-Module Mapping
 

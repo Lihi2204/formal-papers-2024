@@ -1,5 +1,7 @@
 # Kleene Algebra with Commutativity Conditions Is Undecidable (`arXiv:2411.15979v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Arthur Azevedo de Amorim, Cheng Zhang, and Marco Gaboardi, *"Kleene algebra with commutativity conditions is undecidable"* ([`arXiv:2411.15979v1`](https://arxiv.org/abs/2411.15979), original language: English).
 
 All definitions, lemmas, theorems, corollaries, categorical diagrams, and sharp repaired formulations from the compiled source (`main.tex` lines `1–1747` and `\printProofs` lines `2869–2875` with `\appendixfalse`, `\fullfalse`) are formalized under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero additional axioms and zero conditional conjectures. Section 6 (`main.tex:1691–1747`, *Conclusion and Related Work*) contains informal discussion only and no formal claims.

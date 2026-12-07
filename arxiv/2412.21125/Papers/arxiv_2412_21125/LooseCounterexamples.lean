@@ -26,7 +26,7 @@ import TauCeti.Analysis.Convex.Intrinsic
 # Counterexamples and Boundary Remarks for Loosely Constrained Hypotheses
 
 This module formalizes all four Section 9.2 remarks and errata theorems from Eugenio Clerico,
-*Optimal e-value testing for properly constrained hypotheses* (`arXiv:2412.21125v2`,
+*Optimal e-value testing for properly constrained hypotheses* (`arXiv:2412.21125v3`,
 `main.tex:568–573, 887–889`), under standard Lean axioms.
 
 ## Main declarations

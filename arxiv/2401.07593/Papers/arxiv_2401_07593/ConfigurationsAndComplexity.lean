@@ -12,6 +12,7 @@ module
 
 public import Papers.arxiv_2401_07593.ConvexHullSegments
 public import Papers.arxiv_2401_07593.EmptySphere
+public import Papers.arxiv_2401_07593.MieAlgorithm
 
 /-!
 # Point Cloud Configurations, Exact LESP Analysis, and Asymptotic Complexity
@@ -33,9 +34,10 @@ properties, and the complexity bounds from Sections 4, 4.1.2, 5.1, 5.2, and 5.3 
    at `(±3/5, 0, 0)` sharing four waist points `(0, ±4/5, 0)` and `(0, 0, ±4/5)`. We prove
    `card_twoOffsetSpheresCloud = 14`, `interiorCloud_twoOffsetSpheresCloud_nonempty`, feasibility
    and `9` contact sites for both offset spheres, and feasibility of `⟨0, 4/5⟩` in the interior.
-3. **Asymptotic complexity (Sections 4.1.2 & 5.3)**: we define `hullComplexity`,
-   `pairGenComplexity`, and `overallComplexity`, prove nonnegativity and upper bounds, and show
-   `hullComplexity =o[atTop] pairGenComplexity` and `hullComplexity =o[atTop] overallComplexity`.
+3. **Asymptotic and concrete complexity (Sections 4.1.2 & 5.3)**: we define `hullComplexity`,
+   `pairGenComplexity`, and `overallComplexity`, prove `Θ(n^2)` and `o`-dominance relations,
+   and bridge them to concrete algorithm operation counts (`hullPairCount`, `mdsEvalCount`,
+   `segmentScanEvalCount`) on finite point clouds `P`.
 
 ## Main declarations
 
@@ -60,17 +62,25 @@ properties, and the complexity bounds from Sections 4, 4.1.2, 5.1, 5.2, and 5.3 
   `pairGenComplexity`, `pairGenComplexity_def`, `overallComplexity`, `overallComplexity_def`,
   `hullComplexity_nonneg`, `pairGenComplexity_nonneg`, `overallComplexity_nonneg`,
   `hullComplexity_le_overallComplexity`, `hullComplexity_isLittleO_pairGenComplexity`,
-  `hullComplexity_isLittleO_overallComplexity`.
+  `hullComplexity_isLittleO_overallComplexity`, `hullPairCount`, `hullPairCount_def`,
+  `mdsEvalCount`, `mdsEvalCount_def`, `segmentScanEvalCount`, `segmentScanEvalCount_def`,
+  `hullPairCount_eq_choose`, `hullPairCount_le_card_sq`,
+  `hullPairCount_le_pairGenComplexity_of_hull_fraction`, `hullPairCount_le_fifty_pairGenComplexity`,
+  `mdsEvalCount_le_cube`, `card_candidateSpheres_segmentSample_le`, `segmentScanEvalCount_le_sq`,
+  `pairGenComplexity_isTheta_sq`, `overallComplexity_isTheta_sq`,
+  `firstOrderSegmentScan_isLittleO_hullComplexity`, `firstOrderLes_isTheta_hullComplexity`,
+  `firstOrderLes_isLittleO_overallComplexity`, `hullPairCount_octahedralShellCloud`,
+  `mdsEvalCount_octahedralShellCloud`, `segmentScanEvalCount_octahedralShellCloud`.
 
 ## Source correspondence
 
 `Largest_Empty_Sphere_Problem_4.tex`: Sections 4, 5.1, 5.2
 (lines 183--185, 305--362) for `octahedralShellCloud` and `twoOffsetSpheresCloud`; Sections 4.1.2,
-5.3 (lines 241--251, 363--383) for asymptotic complexity; Section 3.1 (line 153) objective
-comparison by `argMax_auxPhi_fails_on_octahedralShellCloud`.
+5.3 (lines 241--251, 363--383) for concrete and asymptotic complexity; Section 3.1 (line 153)
+objective comparison by `argMax_auxPhi_fails_on_octahedralShellCloud`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2401_07593
 
@@ -213,10 +223,10 @@ noncomputable def octahedralInnerShell : Finset (EuclideanSpace ℝ (Fin 3)) :=
 /-- Definitional unfolding of `octahedralInnerShell`. -/
 lemma octahedralInnerShell_def :
     octahedralInnerShell = (({(1 : ℝ), -1} : Finset ℝ) ×ˢ (Finset.univ : Finset (Fin 3))).image
-      fun p ↦ p.1 • (1 : ℝ) • EuclideanSpace.single p.2 (1 : ℝ) := rfl
+      fun p ↦ p.1 • (1 : ℝ) • EuclideanSpace.single p.2 (1 : ℝ) := by rfl
 
 /-- Membership characterization of `octahedralInnerShell`. -/
-@[simp, grind =]
+@[grind =]
 lemma mem_octahedralInnerShell_iff {x : EuclideanSpace ℝ (Fin 3)} :
     x ∈ octahedralInnerShell ↔
       ∃ (σ : ℝ) (i : Fin 3), (σ = 1 ∨ σ = -1) ∧ x = σ • EuclideanSpace.single i (1 : ℝ) := by
@@ -233,9 +243,9 @@ noncomputable def octahedralOuterShell : Finset (EuclideanSpace ℝ (Fin 3)) :=
 /-- Definitional unfolding of `octahedralOuterShell`. -/
 lemma octahedralOuterShell_def :
     octahedralOuterShell = (({(1 : ℝ), -1} : Finset ℝ) ×ˢ (Finset.univ : Finset (Fin 3))).image
-      fun p ↦ p.1 • (6 / 5 : ℝ) • EuclideanSpace.single p.2 (1 : ℝ) := rfl
+      fun p ↦ p.1 • (6 / 5 : ℝ) • EuclideanSpace.single p.2 (1 : ℝ) := by rfl
 /-- Membership characterization of `octahedralOuterShell`. -/
-@[simp, grind =]
+@[grind =]
 lemma mem_octahedralOuterShell_iff {x : EuclideanSpace ℝ (Fin 3)} :
     x ∈ octahedralOuterShell ↔ ∃ (σ : ℝ) (i : Fin 3), (σ = 1 ∨ σ = -1) ∧
       x = σ • (6 / 5 : ℝ) • EuclideanSpace.single i (1 : ℝ) := by
@@ -249,7 +259,7 @@ noncomputable def octahedralShellCloud : Finset (EuclideanSpace ℝ (Fin 3)) :=
   octahedralInnerShell ∪ octahedralOuterShell
 /-- Definitional unfolding of `octahedralShellCloud`. -/
 lemma octahedralShellCloud_def :
-    octahedralShellCloud = octahedralInnerShell ∪ octahedralOuterShell := rfl
+    octahedralShellCloud = octahedralInnerShell ∪ octahedralOuterShell := by rfl
 /-- Membership characterization of `octahedralShellCloud`. -/
 @[simp, grind =]
 lemma mem_octahedralShellCloud_iff {x : EuclideanSpace ℝ (Fin 3)} :
@@ -500,8 +510,10 @@ theorem eq_zero_of_isLargestEmptySphere_octahedralShellCloud
   have hc : s.center = 0 := by
     by_contra hc0
     obtain ⟨p, hpI, hdist⟩ := exists_inner_dist_lt_one_of_l1_le
-      (mem_convexHull_octahedralShellCloud_l1_le ((isLargestEmptySphere_iff).mp hs).1.1) hc0
-    linarith [EuclideanGeometry.isEmptyCircle_iff.mp ((isLargestEmptySphere_iff).mp hs).1.2.2 p
+      (mem_convexHull_octahedralShellCloud_l1_le
+        (isFeasibleEmptySphere_iff.mp ((isLargestEmptySphere_iff).mp hs).1).1) hc0
+    linarith [EuclideanGeometry.isEmptyCircle_iff.mp
+      (isFeasibleEmptySphere_iff.mp ((isLargestEmptySphere_iff).mp hs).1).2.2 p
       (mem_octahedralShellCloud_iff.mpr (Or.inl hpI))]
   cases s; simp_all
 
@@ -711,15 +723,18 @@ theorem argMax_auxPhi_fails_on_octahedralShellCloud :
         0 ≤ auxPhi octahedralShellCloud octahedralShellCloud_nonempty cr.1 cr.2}
       (0, 1) := by
   have hLES := isLargestEmptySphere_octahedralShellCloud
+  have hFeas : IsFeasibleEmptySphere octahedralShellCloud
+      (convexHull ℝ (octahedralShellCloud : Set R3)) ⟨0, 1⟩ :=
+    (isLargestEmptySphere_iff.mp hLES).1
   have hclr : clearanceRadius octahedralShellCloud octahedralShellCloud_nonempty 0 = 1 :=
     (hLES.radius_eq_clearanceRadius octahedralShellCloud_nonempty).symm
   have hfeas0 : IsFeasibleEmptySphere octahedralShellCloud
       (convexHull ℝ (octahedralShellCloud : Set R3)) ⟨0, 0⟩ :=
-    (isFeasibleEmptySphere_iff).mpr ⟨((isFeasibleEmptySphere_iff).mp hLES.1).1, le_rfl,
-      ((isFeasibleEmptySphere_iff).mp hLES.1).2.2.anti_radius zero_le_one⟩
+    (isFeasibleEmptySphere_iff).mpr ⟨((isFeasibleEmptySphere_iff).mp hFeas).1, le_rfl,
+      ((isFeasibleEmptySphere_iff).mp hFeas).2.2.anti_radius zero_le_one⟩
   refine ⟨hLES, hLES.auxPhi_eq_zero octahedralShellCloud_nonempty, hfeas0,
     by rw [auxPhi_zero, hclr], ?_⟩
-  simpa using not_isMaxOn_auxPhi_of_radius_pos octahedralShellCloud_nonempty hLES.1 zero_lt_one
+  simpa using not_isMaxOn_auxPhi_of_radius_pos octahedralShellCloud_nonempty hFeas zero_lt_one
 
 end OctahedralShell
 
@@ -747,7 +762,7 @@ lemma twoOffsetSpheresCloud_def :
         WithLp.toLp 2 ![(0 : ℝ), -4 / 5, 0], WithLp.toLp 2 ![(0 : ℝ), 0, 4 / 5],
         WithLp.toLp 2 ![(0 : ℝ), 0, -4 / 5], WithLp.toLp 2 ![(8 / 5 : ℝ), 0, 0],
         WithLp.toLp 2 ![(3 / 5 : ℝ), 1, 0], WithLp.toLp 2 ![(3 / 5 : ℝ), -1, 0],
-        WithLp.toLp 2 ![(3 / 5 : ℝ), 0, 1], WithLp.toLp 2 ![(3 / 5 : ℝ), 0, -1] } := rfl
+        WithLp.toLp 2 ![(3 / 5 : ℝ), 0, 1], WithLp.toLp 2 ![(3 / 5 : ℝ), 0, -1] } := by rfl
 
 private def osCoords : Fin 14 → ℤ × ℤ × ℤ :=
   ![(-8, 0, 0), (-3, 5, 0), (-3, -5, 0), (-3, 0, 5), (-3, 0, -5), (0, 4, 0), (0, -4, 0),
@@ -942,16 +957,16 @@ section ComplexityAnalysis
 /-- Convex-hull stage complexity term $n \log n$ from Section 4.1.2. -/
 noncomputable def hullComplexity (n : ℕ) : ℝ := (n : ℝ) * Real.log (n : ℝ)
 /-- Definitional unfolding of `hullComplexity`. -/
-lemma hullComplexity_def (n : ℕ) : hullComplexity n = (n : ℝ) * Real.log (n : ℝ) := rfl
+lemma hullComplexity_def (n : ℕ) : hullComplexity n = (n : ℝ) * Real.log (n : ℝ) := by rfl
 /-- Convex-hull vertex pair-generation complexity term $n^2 / 100$ from Section 4.1.2. -/
 noncomputable def pairGenComplexity (n : ℕ) : ℝ := (n : ℝ) ^ 2 / 100
 /-- Definitional unfolding of `pairGenComplexity`. -/
-lemma pairGenComplexity_def (n : ℕ) : pairGenComplexity n = (n : ℝ) ^ 2 / 100 := rfl
+lemma pairGenComplexity_def (n : ℕ) : pairGenComplexity n = (n : ℝ) ^ 2 / 100 := by rfl
 /-- Overall MIE complexity $n \log n + 4 \cdot (n^2 / 100)$ from Sections 4.1.2 and 5.3. -/
 noncomputable def overallComplexity (n : ℕ) : ℝ := hullComplexity n + 4 * pairGenComplexity n
 /-- Definitional unfolding of `overallComplexity`. -/
 lemma overallComplexity_def (n : ℕ) :
-    overallComplexity n = hullComplexity n + 4 * pairGenComplexity n := rfl
+    overallComplexity n = hullComplexity n + 4 * pairGenComplexity n := by rfl
 /-- `hullComplexity n` is nonnegative for all `n : ℕ`. -/
 theorem hullComplexity_nonneg (n : ℕ) : 0 ≤ hullComplexity n := by
   rw [hullComplexity_def]; rcases n with _ | m
@@ -991,6 +1006,197 @@ theorem hullComplexity_isLittleO_overallComplexity :
         Real.norm_of_nonneg (add_nonneg (hullComplexity_nonneg n)
           (mul_nonneg (by norm_num) (pairGenComplexity_nonneg n)))]
       linarith [hullComplexity_nonneg n, pairGenComplexity_nonneg n]⟩)
+
+section ConcreteAlgorithmComplexity
+
+variable {E : Type*} [NormedAddCommGroup E] [Module ℝ E]
+
+/-- Number of unordered pairs of distinct convex hull vertices generated in Table 1 Step 3. -/
+noncomputable def hullPairCount (P : Finset E) : ℕ :=
+  (convexHullVertices P).offDiag.card / 2
+
+/-- Definitional equality for `hullPairCount`. -/
+lemma hullPairCount_def (P : Finset E) :
+    hullPairCount P = (convexHullVertices P).offDiag.card / 2 :=
+  by rfl
+
+/-- Number of point-to-segment distance evaluations required to score all convex hull pairs
+against the interior cloud `interiorCloud P` in Table 1 Step 4. -/
+noncomputable def mdsEvalCount (P : Finset E) : ℕ :=
+  hullPairCount P * (interiorCloud P).card
+
+/-- Definitional equality for `mdsEvalCount`. -/
+lemma mdsEvalCount_def (P : Finset E) :
+    mdsEvalCount P = hullPairCount P * (interiorCloud P).card :=
+  by rfl
+
+/-- Number of point-to-center distance evaluations when evaluating `k` sample centers along a
+selected hull segment against a point cloud `P`. -/
+def segmentScanEvalCount (P : Finset E) (k : ℕ) : ℕ :=
+  k * P.card
+
+omit [NormedAddCommGroup E] [Module ℝ E] in
+/-- Definitional equality for `segmentScanEvalCount`. -/
+lemma segmentScanEvalCount_def (P : Finset E) (k : ℕ) :
+    segmentScanEvalCount P k = k * P.card :=
+  by rfl
+
+/-- Exact binomial identity `hullPairCount P = Nat.choose (convexHullVertices P).card 2`. -/
+theorem hullPairCount_eq_choose (P : Finset E) :
+    hullPairCount P = Nat.choose (convexHullVertices P).card 2 := by
+  rw [hullPairCount, Finset.offDiag_card, Nat.choose_two_right, mul_comm]
+  exact congrArg (· / 2) (by
+    rcases Nat.eq_zero_or_pos (convexHullVertices P).card with h | h
+    · simp [h]
+    · rw [Nat.mul_sub_left_distrib, mul_one, mul_comm])
+
+/-- Exact quadratic upper bound `(hullPairCount P : ℝ) ≤ (P.card : ℝ) ^ 2 / 2`. -/
+theorem hullPairCount_le_card_sq (P : Finset E) :
+    (hullPairCount P : ℝ) ≤ (P.card : ℝ) ^ 2 / 2 := by
+  have hsub : (convexHullVertices P).card ≤ P.card :=
+    Finset.card_le_card (convexHullVertices_subset P)
+  have h1 : hullPairCount P * 2 ≤ (convexHullVertices P).card * (convexHullVertices P).card := by
+    rw [hullPairCount, Finset.offDiag_card]
+    have := Nat.div_mul_le_self
+      ((convexHullVertices P).card * (convexHullVertices P).card - (convexHullVertices P).card) 2
+    omega
+  have h2 : ((hullPairCount P : ℝ) * 2) ≤ (P.card : ℝ) ^ 2 := by
+    have : (convexHullVertices P).card * (convexHullVertices P).card ≤ P.card * P.card :=
+      Nat.mul_le_mul hsub hsub
+    exact_mod_cast (h1.trans this) |>.trans_eq (by ring)
+  linarith
+
+/-- Concrete realization of the Section 4.1.2 `n^2 / 100` bound: whenever at most a tenth of the
+cloud points are convex hull vertices (`10 * |P_CH| ≤ |P|`),
+`hullPairCount P ≤ pairGenComplexity P.card`. -/
+theorem hullPairCount_le_pairGenComplexity_of_hull_fraction (P : Finset E)
+    (hfrac : 10 * (convexHullVertices P).card ≤ P.card) :
+    (hullPairCount P : ℝ) ≤ pairGenComplexity P.card := by
+  have h1 : hullPairCount P * 2 ≤ (convexHullVertices P).card * (convexHullVertices P).card := by
+    rw [hullPairCount, Finset.offDiag_card]
+    have := Nat.div_mul_le_self
+      ((convexHullVertices P).card * (convexHullVertices P).card - (convexHullVertices P).card) 2
+    omega
+  have h2 : (100 : ℕ) * (hullPairCount P * 2) ≤ P.card * P.card := by
+    calc 100 * (hullPairCount P * 2)
+        ≤ 100 * ((convexHullVertices P).card * (convexHullVertices P).card) :=
+          Nat.mul_le_mul_left 100 h1
+      _ = (10 * (convexHullVertices P).card) * (10 * (convexHullVertices P).card) := by ring
+      _ ≤ P.card * P.card := Nat.mul_le_mul hfrac hfrac
+  have h2r : (200 : ℝ) * (hullPairCount P : ℝ) ≤ (P.card : ℝ) ^ 2 := by
+    rw [sq]
+    exact_mod_cast (by linarith : 200 * hullPairCount P ≤ P.card * P.card)
+  rw [pairGenComplexity_def]
+  linarith
+
+/-- Unconditional constant-factor comparison `hullPairCount P ≤ 50 * pairGenComplexity P.card`. -/
+theorem hullPairCount_le_fifty_pairGenComplexity (P : Finset E) :
+    (hullPairCount P : ℝ) ≤ 50 * pairGenComplexity P.card := by
+  rw [pairGenComplexity_def]
+  linarith [hullPairCount_le_card_sq P]
+
+/-- Cubic upper bound on total MDS evaluations `mdsEvalCount P ≤ P.card ^ 3`. -/
+theorem mdsEvalCount_le_cube (P : Finset E) :
+    mdsEvalCount P ≤ P.card ^ 3 := by
+  have h1 : hullPairCount P ≤ P.card * P.card := by
+    rw [hullPairCount, Finset.offDiag_card]
+    have hsub := Finset.card_le_card (convexHullVertices_subset P)
+    exact (Nat.div_le_self _ 2).trans ((Nat.sub_le _ _).trans (Nat.mul_le_mul hsub hsub))
+  have h2 : (interiorCloud P).card ≤ P.card := Finset.card_le_card (interiorCloud_subset P)
+  calc mdsEvalCount P = hullPairCount P * (interiorCloud P).card := rfl
+    _ ≤ (P.card * P.card) * P.card := Nat.mul_le_mul h1 h2
+    _ = P.card ^ 3 := by ring
+
+/-- The candidate sphere collection `candidateSpheres P hP (segmentSampleCenters u v k)` has
+cardinality at most `k`. -/
+theorem card_candidateSpheres_segmentSample_le {E' : Type*} [NormedAddCommGroup E'] [Module ℝ E']
+    (P : Finset E') (hP : P.Nonempty) (u v : E') (k : ℕ) :
+    (candidateSpheres P hP (segmentSampleCenters u v k)).card ≤ k := by
+  classical
+  rw [candidateSpheres_def, segmentSampleCenters_def]
+  exact Finset.card_image_le.trans (Finset.card_image_le.trans (by simp))
+
+omit [NormedAddCommGroup E] [Module ℝ E] in
+/-- In the `k ≤ P.card` regime (`3 ≤ k ≤ n`), `segmentScanEvalCount P k ≤ P.card ^ 2`. -/
+theorem segmentScanEvalCount_le_sq (P : Finset E) {k : ℕ} (hk : k ≤ P.card) :
+    segmentScanEvalCount P k ≤ P.card ^ 2 := by
+  rw [segmentScanEvalCount, sq]
+  exact Nat.mul_le_mul_right P.card hk
+
+end ConcreteAlgorithmComplexity
+
+/-- `pairGenComplexity` is asymptotically `Θ(n ^ 2)`. -/
+theorem pairGenComplexity_isTheta_sq :
+    (fun n : ℕ ↦ pairGenComplexity n) =Θ[atTop] (fun n : ℕ ↦ (n : ℝ) ^ 2) := by
+  refine ⟨Asymptotics.isBigO_iff.mpr ⟨1 / 100, Eventually.of_forall fun n ↦ ?_⟩,
+    Asymptotics.isBigO_iff.mpr ⟨100, Eventually.of_forall fun n ↦ ?_⟩⟩
+  · rw [pairGenComplexity_def, Real.norm_of_nonneg (by positivity),
+      Real.norm_of_nonneg (sq_nonneg _)]
+    linarith
+  · rw [pairGenComplexity_def, Real.norm_of_nonneg (sq_nonneg _),
+      Real.norm_of_nonneg (by positivity)]
+    linarith
+
+/-- `overallComplexity` is asymptotically `Θ(n ^ 2)`. -/
+theorem overallComplexity_isTheta_sq :
+    (fun n : ℕ ↦ overallComplexity n) =Θ[atTop] (fun n : ℕ ↦ (n : ℝ) ^ 2) := by
+  have h1 : (fun n : ℕ ↦ overallComplexity n) =O[atTop] (fun n : ℕ ↦ pairGenComplexity n) := by
+    have hlo : (fun n : ℕ ↦ hullComplexity n) =O[atTop] (fun n : ℕ ↦ pairGenComplexity n) :=
+      hullComplexity_isLittleO_pairGenComplexity.isBigO
+    simpa [overallComplexity] using hlo.add
+      ((Asymptotics.isBigO_refl (fun n : ℕ ↦ pairGenComplexity n) atTop).const_mul_left 4)
+  have h2 : (fun n : ℕ ↦ pairGenComplexity n) =O[atTop] (fun n : ℕ ↦ overallComplexity n) :=
+    Asymptotics.isBigO_iff.mpr ⟨1, Eventually.of_forall fun n ↦ by
+      rw [one_mul, Real.norm_of_nonneg (pairGenComplexity_nonneg n),
+        Real.norm_of_nonneg (overallComplexity_nonneg n), overallComplexity_def]
+      linarith [hullComplexity_nonneg n, pairGenComplexity_nonneg n]⟩
+  exact ⟨h1.trans pairGenComplexity_isTheta_sq.1, pairGenComplexity_isTheta_sq.2.trans h2⟩
+
+/-- For any fixed step budget `K : ℕ`, the first-order segment-scan distance evaluations `K * n`
+are strictly dominated asymptotically by `hullComplexity n = n log n` (Section 5.3). -/
+theorem firstOrderSegmentScan_isLittleO_hullComplexity (K : ℕ) :
+    (fun n : ℕ ↦ ((K * n : ℕ) : ℝ)) =o[atTop] (fun n : ℕ ↦ hullComplexity n) := by
+  have hinv : (fun n : ℕ ↦ (1 : ℝ)) =o[atTop] (fun n : ℕ ↦ Real.log (n : ℝ)) :=
+    Asymptotics.isLittleO_const_left.mpr (Or.inr
+      (tendsto_norm_atTop_atTop.comp (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop)))
+  have hmul := (Asymptotics.isBigO_refl (fun n : ℕ ↦ (n : ℝ)) atTop).mul_isLittleO hinv
+  have hbase : (fun n : ℕ ↦ (n : ℝ)) =o[atTop] (fun n : ℕ ↦ hullComplexity n) := by
+    simpa only [hullComplexity_def, mul_one] using hmul
+  simpa only [Nat.cast_mul, mul_comm (K : ℝ)] using hbase.const_mul_left (K : ℝ)
+
+/-- Under first-order termination (`O(n log n)` convex hull plus `K * n` segment scan), the total
+complexity matches `Θ(n log n)` and is strictly `o(overallComplexity)` (Section 5.3). -/
+theorem firstOrderLes_isTheta_hullComplexity (K : ℕ) :
+    (fun n : ℕ ↦ hullComplexity n + ((K * n : ℕ) : ℝ)) =Θ[atTop]
+      (fun n : ℕ ↦ hullComplexity n) := by
+  refine ⟨(Asymptotics.isBigO_refl _ atTop).add
+      (firstOrderSegmentScan_isLittleO_hullComplexity K).isBigO,
+    Asymptotics.isBigO_iff.mpr ⟨1, Eventually.of_forall fun n ↦ ?_⟩⟩
+  rw [one_mul, Real.norm_of_nonneg (hullComplexity_nonneg n),
+    Real.norm_of_nonneg (add_nonneg (hullComplexity_nonneg n) (Nat.cast_nonneg _))]
+  linarith [Nat.cast_nonneg (α := ℝ) (K * n)]
+
+/-- First-order LES complexity `n log n + K * n` is strictly dominated by `overallComplexity`. -/
+theorem firstOrderLes_isLittleO_overallComplexity (K : ℕ) :
+    (fun n : ℕ ↦ hullComplexity n + ((K * n : ℕ) : ℝ)) =o[atTop]
+      (fun n : ℕ ↦ overallComplexity n) :=
+  (firstOrderLes_isTheta_hullComplexity K).1.trans_isLittleO
+    hullComplexity_isLittleO_overallComplexity
+
+/-- Exact convex-hull vertex pair count on `octahedralShellCloud` (`6` vertices give `15` pairs). -/
+theorem hullPairCount_octahedralShellCloud : hullPairCount octahedralShellCloud = 15 := by
+  rw [hullPairCount_eq_choose, convexHullVertices_octahedralShellCloud, card_octahedralOuterShell]
+  decide
+
+/-- Exact nonzero MDS evaluation count on `octahedralShellCloud` (`15 * 6 = 90`). -/
+theorem mdsEvalCount_octahedralShellCloud : mdsEvalCount octahedralShellCloud = 90 := by
+  rw [mdsEvalCount_def, hullPairCount_octahedralShellCloud, card_interiorCloud_octahedralShellCloud]
+
+/-- Exact nonzero segment-scan evaluation count on `octahedralShellCloud` at `k = 5`
+(`5 * 12 = 60`). -/
+theorem segmentScanEvalCount_octahedralShellCloud :
+    segmentScanEvalCount octahedralShellCloud 5 = 60 := by
+  rw [segmentScanEvalCount_def, card_octahedralShellCloud]
 
 end ComplexityAnalysis
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marianna Euler, Norbert Euler, "On
    2nd-order fully-nonlinear equations with links to 3rd-order fully-nonlinear equations",
-   arXiv:2406.07425 (v1), https://arxiv.org/abs/2406.07425v1, DOI:
+   arXiv:2406.07425 (v2), https://arxiv.org/abs/2406.07425v2, DOI:
    https://doi.org/10.46298/ocnmp.13765. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -16,7 +16,7 @@ public import Papers.arxiv_2406_07425.ThirdOrderLinks.Common
 /-!
 # Section 3, Subcases 1.2 and 1.3a: Third-Order Links, Symmetries, and Differential Operators
 
-This module formalizes Subcases 1.2 and 1.3a of Section 3 of `arXiv:2406.07425v1` under standard
+This module formalizes Subcases 1.2 and 1.3a of Section 3 of `arXiv:2406.07425v2` under standard
 Lean axioms:
 
 - **Subcase 1.2** ($\lambda_1 = 0$, $\lambda_2 = 1$): potentialisation link
@@ -51,7 +51,7 @@ Lean axioms:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2406.07425v1`), Section 3:
+- `main.tex` (`arXiv:2406.07425v2`), Section 3:
   - Subcase 1.2 (lines 811–854)
   - Subcase 1.3a (lines 859–907)
 

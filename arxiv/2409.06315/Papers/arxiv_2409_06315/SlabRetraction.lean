@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Montserrat Casals‐Ruiz, Ilya Kazachkov,
    Mallika Roy, "Presentation of kernels of rational characters of right‐angled Artin groups",
-   arXiv:2409.06315, https://arxiv.org/abs/2409.06315, DOI: https://doi.org/10.1112/blms.70090.
+   arXiv:2409.06315v1, https://arxiv.org/abs/2409.06315, DOI: https://doi.org/10.1112/blms.70090.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,6 +11,7 @@ module
    authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2409_06315.Domination
 public import Papers.arxiv_2409_06315.SlabComplex
 
 import Mathlib.Tactic.Abel
@@ -51,8 +52,8 @@ onto the base slab `[0, 3 * maxWeight n]`, defines the finite and cycle-augmente
 
 Anchors refer to `main.tex`:
 
-* `\label{thm:presentation}` (lines 797--915) and `\label{thm:finite_presentation}`
-  (lines 930--950): `SlabRetractionFrame`, `exists_slabRetractionFrame`, `elbowUpFG`, `pushUpFG`,
+* Theorem 3.14 (lines 797--915) and Theorem 3.16 (lines 930--950): `SlabRetractionFrame`,
+  `exists_slabRetractionFrame`, `elbowUpFG`, `pushUpFG`,
   `stepRetractUpFG`, `elbowDownFG`, `pushDownFG`, `stepRetractDownFG`, `slabRetractFG`,
   `slabFiniteRelators`, `finite_slabFiniteRelators`, `slabCycleRelators`,
   `mk_incl_stepRetractUpFG`, `stepRetractUpFG_mem_normalClosure` (used in `SlabPresentation.lean`
@@ -60,16 +61,16 @@ Anchors refer to `main.tex`:
 
 ## Formalization Notes
 
-* **Erratum 1 (lines 168 & 495)**: Connectedness of every dead vertex's living link in
+* **Discrepancy 1 (lines 168 & 495)**: Connectedness of every dead vertex's living link in
   `IsOneDominating Γ (livingVerts Γ φ)` is essential to transport the chosen living neighbor
   `deadNeighbor v` along a living-link walk in mixed living-dead (`LD`/`DL`) critical squares and to
   join a common living neighbor in dead-dead (`DD`) critical squares.
-* **Erratum 3 (lines 797--950)**: `slabCycleRelators` and `slabFiniteRelators` express the base
+* **Discrepancy 3 (lines 797--950)**: `slabCycleRelators` and `slabFiniteRelators` express the base
   slab `[0, 3 * maxWeight n]` relations directly on `SlabEdge n 0 (3 * maxWeight n)`, avoiding the
   telescoping collapse of the literal word formula before Reidemeister rewriting.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2409_06315
 
@@ -163,9 +164,10 @@ theorem exists_slabRetractionFrame (Γ : SimpleGraph V)
 
 /-- Upper corner elbow word at ceiling `b` (for `a ≤ 0` and `3 * M ≤ b`) along an edge `x ~ y` of
 `livingGraph Γ φ`: `e(b + 1 - n x - n y, y)⁻¹ * e(b + 1 - n x - n y, x)`. -/
-def elbowUpFG {Γ : SimpleGraph V} {φ : Γ.RightAngledArtinGroup →* Multiplicative ℤ} {n : V → ℕ}
-    (D : SlabRetractionFrame Γ φ n) {a b : ℤ} (ha : a ≤ 0) (hb : 3 * (maxWeight n : ℤ) ≤ b)
-    {x y : livingVerts Γ φ} (_ : (livingGraph Γ φ).Adj x y) : FreeGroup (SlabEdge n a b) :=
+@[expose] def elbowUpFG {Γ : SimpleGraph V} {φ : Γ.RightAngledArtinGroup →* Multiplicative ℤ}
+    {n : V → ℕ} (D : SlabRetractionFrame Γ φ n) {a b : ℤ} (ha : a ≤ 0)
+    (hb : 3 * (maxWeight n : ℤ) ≤ b) {x y : livingVerts Γ φ} (_ : (livingGraph Γ φ).Adj x y) :
+    FreeGroup (SlabEdge n a b) :=
   have hx1 := D.pos_of_living x; have hy1 := D.pos_of_living y
   have hxM := natCast_le_maxWeight n x.1; have hyM := natCast_le_maxWeight n y.1
   (FreeGroup.of (mkSlabEdge (b + 1 - (n x.1 : ℤ) - (n y.1 : ℤ)) y.1
@@ -186,8 +188,9 @@ theorem elbowUpFG_def {Γ : SimpleGraph V} {φ : Γ.RightAngledArtinGroup →* M
         (by have := D.pos_of_living y; omega)) := rfl
 
 /-- Upper walk-push word `pushUpFG` along a walk `w` in `livingGraph Γ φ`. -/
-def pushUpFG {Γ : SimpleGraph V} {φ : Γ.RightAngledArtinGroup →* Multiplicative ℤ} {n : V → ℕ}
-    (D : SlabRetractionFrame Γ φ n) {a b : ℤ} (ha : a ≤ 0) (hb : 3 * (maxWeight n : ℤ) ≤ b) :
+@[expose] def pushUpFG {Γ : SimpleGraph V} {φ : Γ.RightAngledArtinGroup →* Multiplicative ℤ}
+    {n : V → ℕ} (D : SlabRetractionFrame Γ φ n) {a b : ℤ} (ha : a ≤ 0)
+    (hb : 3 * (maxWeight n : ℤ) ≤ b) :
     ∀ {u v : livingVerts Γ φ}, (livingGraph Γ φ).Walk u v → FreeGroup (SlabEdge n a b)
   | _, _, .nil => 1
   | _, _, .cons hadj p => elbowUpFG D ha hb hadj * pushUpFG D ha hb p
@@ -251,12 +254,12 @@ theorem elbowUpFG_symm {Γ : SimpleGraph V}
     slabInclFG ha' (le_refl b) (pushUpFG D ha hb w) =
       pushUpFG D (le_trans ha' ha) hb w := by
   induction w with
-  | nil => simp
-  | cons hadj p ih => simp [pushUpFG_cons, elbowUpFG, ih]
+  | nil => simp [pushUpFG_nil D]
+  | cons hadj p ih => simp [pushUpFG_cons D, elbowUpFG, ih]
 
 /-- Single-step ceiling retraction `FreeGroup (SlabEdge n a (b + 1)) →* FreeGroup (SlabEdge n a b)`
 (for `a ≤ 0` and `3 * M ≤ b`). -/
-noncomputable def stepRetractUpFG {Γ : SimpleGraph V}
+@[expose] noncomputable def stepRetractUpFG {Γ : SimpleGraph V}
     {φ : Γ.RightAngledArtinGroup →* Multiplicative ℤ} {n : V → ℕ} (D : SlabRetractionFrame Γ φ n)
     {a b : ℤ} (ha : a ≤ 0) (hb : 3 * (maxWeight n : ℤ) ≤ b) :
     FreeGroup (SlabEdge n a (b + 1)) →* FreeGroup (SlabEdge n a b) :=
@@ -277,9 +280,10 @@ noncomputable def stepRetractUpFG {Γ : SimpleGraph V}
 
 /-- Lower corner elbow word at floor `a` (for `a ≤ 0` and `3 * M ≤ b`) along `x ~ y` in
 `livingGraph Γ φ`: `e(a - 1 + n x, y) * e(a - 1 + n y, x)⁻¹`. -/
-def elbowDownFG {Γ : SimpleGraph V} {φ : Γ.RightAngledArtinGroup →* Multiplicative ℤ} {n : V → ℕ}
-    (D : SlabRetractionFrame Γ φ n) {a b : ℤ} (ha : a ≤ 0) (hb : 3 * (maxWeight n : ℤ) ≤ b)
-    {x y : livingVerts Γ φ} (_ : (livingGraph Γ φ).Adj x y) : FreeGroup (SlabEdge n a b) :=
+@[expose] def elbowDownFG {Γ : SimpleGraph V} {φ : Γ.RightAngledArtinGroup →* Multiplicative ℤ}
+    {n : V → ℕ} (D : SlabRetractionFrame Γ φ n) {a b : ℤ} (ha : a ≤ 0)
+    (hb : 3 * (maxWeight n : ℤ) ≤ b) {x y : livingVerts Γ φ} (_ : (livingGraph Γ φ).Adj x y) :
+    FreeGroup (SlabEdge n a b) :=
   have hx1 := D.pos_of_living x; have hy1 := D.pos_of_living y
   have hxM := natCast_le_maxWeight n x.1; have hyM := natCast_le_maxWeight n y.1
   FreeGroup.of (mkSlabEdge (a - 1 + (n x.1 : ℤ)) y.1 (by omega) (by omega)) *
@@ -299,8 +303,9 @@ theorem elbowDownFG_def {Γ : SimpleGraph V} {φ : Γ.RightAngledArtinGroup →*
   rfl
 
 /-- Lower walk-push word `pushDownFG` along a walk `w` in `livingGraph Γ φ`. -/
-def pushDownFG {Γ : SimpleGraph V} {φ : Γ.RightAngledArtinGroup →* Multiplicative ℤ} {n : V → ℕ}
-    (D : SlabRetractionFrame Γ φ n) {a b : ℤ} (ha : a ≤ 0) (hb : 3 * (maxWeight n : ℤ) ≤ b) :
+@[expose] def pushDownFG {Γ : SimpleGraph V} {φ : Γ.RightAngledArtinGroup →* Multiplicative ℤ}
+    {n : V → ℕ} (D : SlabRetractionFrame Γ φ n) {a b : ℤ} (ha : a ≤ 0)
+    (hb : 3 * (maxWeight n : ℤ) ≤ b) :
     ∀ {u v : livingVerts Γ φ}, (livingGraph Γ φ).Walk u v → FreeGroup (SlabEdge n a b)
   | _, _, .nil => 1
   | _, _, .cons hadj p => elbowDownFG D ha hb hadj * pushDownFG D ha hb p
@@ -330,7 +335,7 @@ theorem elbowDownFG_symm {Γ : SimpleGraph V}
     {a b : ℤ} (ha : a ≤ 0) (hb : 3 * (maxWeight n : ℤ) ≤ b) {x y : livingVerts Γ φ}
     (hadj : (livingGraph Γ φ).Adj x y) :
     elbowDownFG D ha hb hadj.symm = (elbowDownFG D ha hb hadj)⁻¹ := by
-  dsimp [elbowDownFG]; group
+  rw [elbowDownFG_def D, elbowDownFG_def D]; group
 
 @[simp, grind =] theorem pushDownFG_reverse {Γ : SimpleGraph V}
     {φ : Γ.RightAngledArtinGroup →* Multiplicative ℤ} {n : V → ℕ} (D : SlabRetractionFrame Γ φ n)
@@ -350,12 +355,12 @@ theorem elbowDownFG_symm {Γ : SimpleGraph V}
     slabInclFG (le_refl a) hb' (pushDownFG D ha hb w) =
       pushDownFG D ha (le_trans hb hb') w := by
   induction w with
-  | nil => simp
-  | cons hadj p ih => simp [pushDownFG_cons, elbowDownFG, ih]
+  | nil => simp [pushDownFG_nil D]
+  | cons hadj p ih => simp [pushDownFG_cons D, elbowDownFG, ih]
 
 /-- Single-step floor retraction `FreeGroup (SlabEdge n (a - 1) b) →* FreeGroup (SlabEdge n a b)`
 (for `a ≤ 0` and `3 * M ≤ b`). -/
-noncomputable def stepRetractDownFG {Γ : SimpleGraph V}
+@[expose] noncomputable def stepRetractDownFG {Γ : SimpleGraph V}
     {φ : Γ.RightAngledArtinGroup →* Multiplicative ℤ} {n : V → ℕ} (D : SlabRetractionFrame Γ φ n)
     {a b : ℤ} (ha : a ≤ 0) (hb : 3 * (maxWeight n : ℤ) ≤ b) :
     FreeGroup (SlabEdge n (a - 1) b) →* FreeGroup (SlabEdge n a b) :=
@@ -381,6 +386,7 @@ theorem stepRetractDownFG_of_old {Γ : SimpleGraph V}
     (e : SlabEdge n (a - 1) b) (h_old : a ≤ e.1.1) :
     stepRetractDownFG D ha hb (FreeGroup.of e) =
       FreeGroup.of (mkSlabEdge e.1.1 e.1.2 h_old e.2.2) := by
+  have _ := D.weight_eq
   rw [stepRetractDownFG, FreeGroup.lift_apply_of, dite_eq_left h_old]
 
 /-- Generator evaluation of `stepRetractDownFG` on a boundary living edge `¬ a ≤ e.1.1`,
@@ -391,6 +397,7 @@ theorem stepRetractDownFG_of_living {Γ : SimpleGraph V}
     (e : SlabEdge n (a - 1) b) (h_old : ¬ a ≤ e.1.1) (h_pos : 0 < n e.1.2) :
     stepRetractDownFG D ha hb (FreeGroup.of e) =
       (pushDownFG D ha hb (D.pathToBase ⟨e.1.2, D.mem_livingVerts_iff_pos.mpr h_pos⟩))⁻¹ := by
+  have _ := D.weight_eq
   rw [stepRetractDownFG, FreeGroup.lift_apply_of, dite_eq_right h_old, dite_eq_left h_pos]
 
 /-- Generator evaluation of `stepRetractDownFG` on a boundary dead edge `¬ a ≤ e.1.1`,
@@ -485,7 +492,7 @@ theorem slabInclFG_stepRetractDownFG {Γ : SimpleGraph V}
   exact DFunLike.congr_fun hc w
 
 /-- Iterated ceiling retraction from `[a, 3 * M + k]` down to `[a, 3 * M]`. -/
-noncomputable def slabRetractUpFromFG {Γ : SimpleGraph V}
+@[expose] noncomputable def slabRetractUpFromFG {Γ : SimpleGraph V}
     {φ : Γ.RightAngledArtinGroup →* Multiplicative ℤ} {n : V → ℕ} (D : SlabRetractionFrame Γ φ n)
     (a : ℤ) (ha : a ≤ 0) :
     ∀ k : ℕ, FreeGroup (SlabEdge n a (3 * (maxWeight n : ℤ) + k)) →*
@@ -510,7 +517,9 @@ theorem slabRetractUpFromFG_succ {Γ : SimpleGraph V}
     slabRetractUpFromFG D a ha (k + 1) w =
       slabRetractUpFromFG D a ha k
         (stepRetractUpFG D ha (b := 3 * (maxWeight n : ℤ) + k) (by omega)
-          (slabInclFG (le_refl a) (by omega) w)) := rfl
+          (slabInclFG (le_refl a) (by omega) w)) := by
+  change (slabRetractUpFromFG D a ha k).comp _ w = _
+  rfl
 
 /-- Iterated ceiling retraction on `[0, 3 * M + k] → [0, 3 * M]`. -/
 noncomputable abbrev slabRetractUpFG {Γ : SimpleGraph V}
@@ -525,7 +534,7 @@ theorem slabRetractUpFG_def {Γ : SimpleGraph V}
     (k : ℕ) : slabRetractUpFG D k = slabRetractUpFromFG D 0 (le_refl 0) k := rfl
 
 /-- Iterated floor retraction on `[-k, 3 * M] → [0, 3 * M]`. -/
-noncomputable def slabRetractDownFG {Γ : SimpleGraph V}
+@[expose] noncomputable def slabRetractDownFG {Γ : SimpleGraph V}
     {φ : Γ.RightAngledArtinGroup →* Multiplicative ℤ} {n : V → ℕ} (D : SlabRetractionFrame Γ φ n) :
     ∀ k : ℕ, FreeGroup (SlabEdge n (-(k : ℤ)) (3 * (maxWeight n : ℤ))) →*
       FreeGroup (SlabEdge n 0 (3 * (maxWeight n : ℤ)))
@@ -548,11 +557,13 @@ theorem slabRetractDownFG_succ {Γ : SimpleGraph V}
     slabRetractDownFG D (k + 1) w =
       slabRetractDownFG D k
         (stepRetractDownFG D (a := -(k : ℤ)) (by omega) (le_refl _)
-          (slabInclFG (by omega) (le_refl _) w)) := rfl
+          (slabInclFG (by omega) (le_refl _) w)) := by
+  change (slabRetractDownFG D k).comp _ w = _
+  rfl
 
 /-- Full two-sided retraction from `[-k₁, 3 * M + k₂]` onto `[0, 3 * M]`: first retract the ceiling
 from `3 * M + k₂` to `3 * M`, then retract the floor from `-k₁` to `0`. -/
-noncomputable def slabRetractFG {Γ : SimpleGraph V}
+@[expose] noncomputable def slabRetractFG {Γ : SimpleGraph V}
     {φ : Γ.RightAngledArtinGroup →* Multiplicative ℤ} {n : V → ℕ} (D : SlabRetractionFrame Γ φ n)
     (k₁ k₂ : ℕ) :
     FreeGroup (SlabEdge n (-(k₁ : ℤ)) (3 * (maxWeight n : ℤ) + k₂)) →*
@@ -575,7 +586,7 @@ theorem slabInclFG_slabRetractUpFromFG {Γ : SimpleGraph V}
       slabRetractUpFromFG D a' (le_trans ha' ha) k (slabInclFG ha' (le_refl _) w) := by
   induction k with
   | zero =>
-    simp only [slabRetractUpFromFG]
+    simp only [slabRetractUpFromFG_zero D]
     have h1 := slabInclFG_comp (n := n) (a₁ := a) (b₁ := 3 * (maxWeight n : ℤ) + (0 : ℕ))
       (a₂ := a) (b₂ := 3 * (maxWeight n : ℤ)) (a₃ := a') (b₃ := 3 * (maxWeight n : ℤ))
       (le_refl a) (by omega) ha' (le_refl _)
@@ -584,8 +595,8 @@ theorem slabInclFG_slabRetractUpFromFG {Γ : SimpleGraph V}
       ha' (le_refl _) (le_refl a') (by omega)
     exact DFunLike.congr_fun (h1.trans h2.symm) w
   | succ k ih =>
-    simp only [slabRetractUpFromFG, MonoidHom.comp_apply]
-    rw [ih, slabInclFG_stepRetractUpFG]; congr 2
+    simp only [slabRetractUpFromFG_succ D]
+    rw [ih, slabInclFG_stepRetractUpFG D]; congr 2
     have h1 := slabInclFG_comp (n := n) (a₁ := a) (b₁ := 3 * (maxWeight n : ℤ) + (k + 1 : ℕ))
       (a₂ := a) (b₂ := 3 * (maxWeight n : ℤ) + k + 1)
       (a₃ := a') (b₃ := 3 * (maxWeight n : ℤ) + k + 1)
@@ -603,7 +614,7 @@ lemma slabRetractUpFromFG_slabInclFG {Γ : SimpleGraph V}
     slabRetractUpFromFG D a ha k (slabInclFG (le_refl a) (by omega) z) = z := by
   induction k with
   | zero =>
-    simp only [slabRetractUpFromFG]
+    simp only [slabRetractUpFromFG_zero D]
     have hc : (slabInclFG (n := n) (a := a) (b := 3 * (maxWeight n : ℤ) + (0 : ℕ))
         (a' := a) (b' := 3 * (maxWeight n : ℤ)) (le_refl a) (by omega)).comp
         (slabInclFG (a := a) (b := 3 * (maxWeight n : ℤ))
@@ -612,7 +623,7 @@ lemma slabRetractUpFromFG_slabInclFG {Γ : SimpleGraph V}
       apply FreeGroup.ext_hom; intro e; exact congrArg FreeGroup.of (Subtype.ext rfl)
     exact DFunLike.congr_fun hc z
   | succ k ih =>
-    simp only [slabRetractUpFromFG, MonoidHom.comp_apply]
+    simp only [slabRetractUpFromFG_succ D]
     have heq : slabInclFG (n := n) (a := a) (b := 3 * (maxWeight n : ℤ) + (k + 1 : ℕ))
         (a' := a) (b' := 3 * (maxWeight n : ℤ) + k + 1) (le_refl a) (by omega)
         (slabInclFG (a := a) (b := 3 * (maxWeight n : ℤ))
@@ -630,7 +641,7 @@ lemma slabRetractUpFromFG_slabInclFG {Γ : SimpleGraph V}
         (a₃ := a) (b₃ := 3 * (maxWeight n : ℤ) + k + 1)
         (le_refl a) (by omega) (le_refl a) (by omega)
       exact DFunLike.congr_fun (h1.trans h2.symm) z
-    rw [heq, stepRetractUpFG_slabInclFG, ih]
+    rw [heq, stepRetractUpFG_slabInclFG D, ih]
 
 /-- Left-inverse property `slabRetractDownFG D k ∘ slabInclFG = id`. -/
 lemma slabRetractDownFG_slabInclFG {Γ : SimpleGraph V}
@@ -639,7 +650,7 @@ lemma slabRetractDownFG_slabInclFG {Γ : SimpleGraph V}
     slabRetractDownFG D k (slabInclFG (by omega) (le_refl _) z) = z := by
   induction k with
   | zero =>
-    simp only [slabRetractDownFG]
+    simp only [slabRetractDownFG_zero D]
     have hc : (slabInclFG (n := n) (a := -(0 : ℕ)) (b := 3 * (maxWeight n : ℤ))
         (a' := 0) (b' := 3 * (maxWeight n : ℤ)) (by omega) (le_refl _)).comp
         (slabInclFG (a := 0) (b := 3 * (maxWeight n : ℤ))
@@ -648,7 +659,7 @@ lemma slabRetractDownFG_slabInclFG {Γ : SimpleGraph V}
       apply FreeGroup.ext_hom; intro e; exact congrArg FreeGroup.of (Subtype.ext rfl)
     exact DFunLike.congr_fun hc z
   | succ k ih =>
-    simp only [slabRetractDownFG, MonoidHom.comp_apply]
+    simp only [slabRetractDownFG_succ D]
     have heq : slabInclFG (n := n) (a := -((k + 1 : ℕ) : ℤ)) (b := 3 * (maxWeight n : ℤ))
         (a' := -(k : ℤ) - 1) (b' := 3 * (maxWeight n : ℤ)) (by omega) (le_refl _)
         (slabInclFG (a := 0) (b := 3 * (maxWeight n : ℤ))
@@ -666,14 +677,14 @@ lemma slabRetractDownFG_slabInclFG {Γ : SimpleGraph V}
         (a₃ := -(k : ℤ) - 1) (b₃ := 3 * (maxWeight n : ℤ))
         (by omega) (le_refl _) (by omega) (le_refl _)
       exact DFunLike.congr_fun (h1.trans h2.symm) z
-    rw [heq, stepRetractDownFG_slabInclFG, ih]
+    rw [heq, stepRetractDownFG_slabInclFG D, ih]
 
 /-- Left-inverse property `slabRetractFG D k₁ k₂ ∘ slabInclFG = id` on `[0, 3 * M]`. -/
 @[simp] theorem slabRetractFG_slabInclFG_base {Γ : SimpleGraph V}
     {φ : Γ.RightAngledArtinGroup →* Multiplicative ℤ} {n : V → ℕ} (D : SlabRetractionFrame Γ φ n)
     (k₁ k₂ : ℕ) (w : FreeGroup (SlabEdge n 0 (3 * (maxWeight n : ℤ)))) :
     slabRetractFG D k₁ k₂ (slabInclFG (by omega) (by omega) w) = w := by
-  simp only [slabRetractFG, MonoidHom.comp_apply]
+  simp only [slabRetractFG_apply D]
   have hsplit : slabInclFG (n := n) (a := 0) (b := 3 * (maxWeight n : ℤ))
       (a' := -(k₁ : ℤ)) (b' := 3 * (maxWeight n : ℤ) + k₂)
       (by omega) (by omega) w =
@@ -686,12 +697,13 @@ lemma slabRetractDownFG_slabInclFG {Γ : SimpleGraph V}
       (a₃ := -(k₁ : ℤ)) (b₃ := 3 * (maxWeight n : ℤ) + k₂)
       (by omega) (le_refl _) (le_refl _) (by omega)
     exact (DFunLike.congr_fun hc w).symm
-  rw [hsplit, slabRetractUpFromFG_slabInclFG, slabRetractDownFG_slabInclFG]
+  rw [hsplit, slabRetractUpFromFG_slabInclFG D, slabRetractDownFG_slabInclFG D]
 
 /-- Finite relator set on the base slab `[0, 3 * maxWeight n]`: base tree edges and base commutator
 squares. -/
-def slabFiniteRelators {Γ : SimpleGraph V} {φ : Γ.RightAngledArtinGroup →* Multiplicative ℤ}
-    {n : V → ℕ} (D : SlabRetractionFrame Γ φ n) :
+@[expose] def slabFiniteRelators {Γ : SimpleGraph V}
+    {φ : Γ.RightAngledArtinGroup →* Multiplicative ℤ} {n : V → ℕ}
+    (D : SlabRetractionFrame Γ φ n) :
     Set (FreeGroup (SlabEdge n 0 (3 * (maxWeight n : ℤ)))) :=
   slabRelators Γ D.tree D.u₀.1 (D.pos_of_living D.u₀) 0 (3 * (maxWeight n : ℤ))
     (le_refl 0) (le_refl _)
@@ -705,8 +717,9 @@ theorem finite_slabFiniteRelators {Γ : SimpleGraph V}
 
 /-- Cycle-augmented relator set on `SlabEdge n 0 (3 * maxWeight n)`: `slabFiniteRelators D` together
 with all retracted upper and lower closed-walk push words in `livingGraph Γ φ`. -/
-def slabCycleRelators {Γ : SimpleGraph V} {φ : Γ.RightAngledArtinGroup →* Multiplicative ℤ}
-    {n : V → ℕ} (D : SlabRetractionFrame Γ φ n) :
+@[expose] def slabCycleRelators {Γ : SimpleGraph V}
+    {φ : Γ.RightAngledArtinGroup →* Multiplicative ℤ} {n : V → ℕ}
+    (D : SlabRetractionFrame Γ φ n) :
     Set (FreeGroup (SlabEdge n 0 (3 * (maxWeight n : ℤ)))) :=
   slabFiniteRelators D ∪
     { r | ∃ (k : ℕ) (u : livingVerts Γ φ) (c : (livingGraph Γ φ).Walk u u),

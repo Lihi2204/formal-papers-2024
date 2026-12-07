@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kwara Nantomah, "On Gauss Calendar Formula:
-   An Application of Modular Arithmetic", arXiv:2402.04085 (v1),
-   https://arxiv.org/abs/2402.04085v1. Original paper copyright (c) 2024 the author(s), licensed
+   An Application of Modular Arithmetic", arXiv:2402.04085 (v2),
+   https://arxiv.org/abs/2402.04085v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 # Table 4 Reduction and Calendar Periodicity
 
 This module formalizes Section 5(a) of Kwara Nantomah's note *On Gauss Calendar Formula: An
-Application of Modular Arithmetic* (`arXiv:2402.04085v1`), including the 28-year Table 4
+Application of Modular Arithmetic* (`arXiv:2402.04085v2`), including the 28-year Table 4
 year-code reduction rules, full-year calendar equivalence `SameCalendar`, the sharp necessary
 and sufficient criterion for 28-year calendar repetition (excluding non-leap century crossings),
 and the unconditional 400-year Gregorian calendar period.

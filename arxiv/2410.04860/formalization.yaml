@@ -24,7 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2410.04860"
     source_category: "arxiv"
     arxiv: "2410.04860"
-    arxiv_version: "v2"
+    arxiv_version: "v1"
     submitted_date: "2025-09-23"
     doi: "10.1137/24m1700533"
     venue: "SIAM Journal on Discrete Mathematics"

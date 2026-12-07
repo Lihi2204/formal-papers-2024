@@ -47,13 +47,20 @@ Intuitionistic Modal Logic with an Application to the Logic of Branching Spaceti
 - Compiled source `main.tex` (`arXiv:2410.13078v1`):
   - `§2.4` Definition 2.17 (`main.tex` L784–795): `History`, `History.lower_closed`,
     `History.exists_extension`, `History.exists_mem`.
-  - `\label{lemma:historiesformapresheaf}` (Lemma 2.18, `main.tex` L805–810): `historiesPresheaf`.
-  - `\label{example:simplesbranchingspacetime}` (Example 2.19, `main.tex` L816–858): `SimpleWorld`,
+  - Lemma 2.18 (`main.tex` L805–810): `historiesPresheaf`.
+  - Example 2.19 (`main.tex` L816–858): `SimpleWorld`,
     `SimpleWorld.simpleH1`, `SimpleWorld.simpleH2`, fiber equivalences.
 
 ## Formalization Notes
 
-None.
+- Definition 2.17 (`main.tex` L784–788) writes "proper maximal directed subset", whereas any
+  directed poset (such as `PUnit`, `ℕ`, or a single-history Minkowski spacetime) admits no proper
+  maximal directed subset (and restricting maximality to proper subsets yields `∅`, contradicting
+  nonemptiness of `H_e` at `main.tex` L791; witnessed in `ErrataCounterexamples.lean`). `History`
+  therefore defines a history as a nonempty maximal directed subset.
+- In Example 2.19 (`main.tex` L834, L847), `h₂` and its fiber `H_{e₂}` are printed with `e₁`/`h₁`
+  typos; `simpleH2` (`{eNeg1, e0, e2}`) matches `H_{e₂} = {h₂}` (`main.tex` L842) and Example 4.15
+  (`main.tex` L2526).
 -/
 
 public section

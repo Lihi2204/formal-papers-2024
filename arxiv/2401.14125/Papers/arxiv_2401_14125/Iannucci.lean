@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted from: Hongnan Chen, Fenglin Huang, Sihui Zhang, "On the length of an
-   arithmetic progression of the form 3^x+2^y", arXiv:2401.14125 (2024-01-25),
-   https://arxiv.org/abs/2401.14125. Copyright (c) 2024 the authors, licensed
+   arithmetic progression of the form 3^x+2^y", arXiv:2401.14125v1 (2024-01-25),
+   https://arxiv.org/abs/2401.14125v1. Copyright (c) 2024 the authors, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/, legalcode:
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without
    warranties (Section 5). Modifications: AI-generated Lean 4 formalization
@@ -22,9 +22,9 @@ import TauCeti.NumberTheory.Height.NumberField
 
 Complete Lean 4 formalization (using only standard Lean axioms) of Proposition 1.1 from
 Hongnan Chen, Fenglin Huang, and Sihui Zhang, *On the length of an arithmetic progression of the
-form $3^x + 2^y$* (`arXiv:2401.14125`, citing D. E. Iannucci 2019), classifying all integers with
+form $3^x + 2^y$* (`arXiv:2401.14125v1`, citing D. E. Iannucci 2019), classifying all integers with
 multiple representations as $3^a + 2^b$ ($a, b \in \mathbb{N}$), together with the cardinality
-characterization and the two corollaries needed in Propositions 2.4 and 2.6.
+characterization and the two corollaries needed in Propositions 2.8 and 2.10.
 
 ## Main declarations
 

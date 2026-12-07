@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Convergence of Single-Loop SMAG for WCSC Min-Max Optimization (Algorithm 3 and Corollary 2)
 
 Formalization of Algorithm 3 and Corollary 2 (`\label{cor:2_full}`,
-`cor2_full_paperLF`) from Hu--Qi--Lu--Yang (`arXiv:2405.18577v3`,
+`cor2_full_paperLF`) from Hu--Qi--Lu--Yang (`arXiv:2405.18577v4`,
 `SLDC_arxiv_v3.tex`).
 
 ## Main declarations
@@ -35,7 +35,7 @@ Formalization of Algorithm 3 and Corollary 2 (`\label{cor:2_full}`,
 
 ## Source correspondence
 
-From `SLDC_arxiv_v3.tex` (`arXiv:2405.18577v3`):
+From `SLDC_arxiv_v3.tex` (`arXiv:2405.18577v4`):
 Algorithm 3 (`\label{algo:3}`, L488--500): `wcscEval`, `smagWCSCIter`, `unifFinMeasure`;
 Detailed Corollary 2 (`\label{cor:2_full}`, L1275--1318): `wcsc_telescoping_core`, `cor2_full`,
 `cor2_full_paperLF`; Asymptotic Corollary 2 (`\label{cor:2}`, L649--651): `cor2`.

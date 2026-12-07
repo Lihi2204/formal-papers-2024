@@ -1,14 +1,16 @@
 # Augmented Lagrangian and Global Krylov Preconditioning for Discrete Stokes Systems
 
-Lean 4 formalization of A. Badahmane, A. Ratnani, and H. Sadok, *Novel Approach for solving the discrete Stokes problems based on Augmented Lagrangian and Global Techniques with applications for Stokes problems* (`arXiv:2409.02652v1`, `Novel.tex`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of A. Badahmane, A. Ratnani, and H. Sadok, *Novel Approach for solving the discrete Stokes problems based on Augmented Lagrangian and Global Techniques with applications for Stokes problems* (`arXiv:2409.02652v2`, `Novel.tex`).
 
 ## Formalization Notes
 
-The notes below record mathematical discrepancies identified in the compiled LaTeX source of A. Badahmane, A. Ratnani, and H. Sadok, *Novel Approach for solving the discrete Stokes problems based on Augmented Lagrangian and Global Techniques with applications for Stokes problems* (`arXiv:2409.02652v1`, `Novel.tex`), together with Lean 4 counterexamples and amended formulations in `namespace Papers.arxiv_2409_02652`.
+The notes below record mathematical discrepancies identified in the compiled LaTeX source of A. Badahmane, A. Ratnani, and H. Sadok, *Novel Approach for solving the discrete Stokes problems based on Augmented Lagrangian and Global Techniques with applications for Stokes problems* (`arXiv:2409.02652v2`, `Novel.tex`), together with Lean 4 counterexamples and amended formulations in `namespace Papers.arxiv_2409_02652`.
 
 ### 1. Omitted Off-Diagonal Grad-Div Coupling Blocks in $\bar{\mathcal{A}}_{3\times 3}$ and $\gamma$ in $\bar{\mathbf{b}}$
 
-- **Source location**: `arXiv:2409.02652v1`, `Novel.tex`, Section 2.1, Eq. (13) and displayed $\bar{\mathbf{b}}$, lines 300–310.
+- **Source location**: `arXiv:2409.02652v2`, `Novel.tex`, Section 2.1, Eq. (13) and displayed $\bar{\mathbf{b}}$, lines 300–310.
 - **Note**: The printed augmented $3\times 3$ matrix
   $$\bar{\mathcal{A}}_{3\times 3} = \begin{bmatrix} A + \gamma B_x^T Q^{-1} B_x & 0 & B_x^T \\ 0 & A + \gamma B_y^T Q^{-1} B_y & B_y^T \\ B_x & B_y & 0 \end{bmatrix}$$
   omits the off-diagonal blocks $\gamma B_x^T Q^{-1} B_y$ in the $(1, 2)$ position and $\gamma B_y^T Q^{-1} B_x$ in the $(2, 1)$ position, and the displayed right-hand side $\bar{\mathbf{b}} = (f_x + B_x^T Q^{-1} g; f_y + \gamma B_y^T Q^{-1} g; g)$ omits the factor $\gamma$ in the first block. Because the grad-div term $\gamma B^T Q^{-1} B$ couples $B_x u_x + B_y u_y = g$, the printed system $\bar{\mathcal{A}}_{3\times 3} \bar{\mathbf{u}} = \bar{\mathbf{b}}$ is not equivalent to the original saddle-point system $\mathcal{A}_{3\times 3} \mathbf{u} = \mathbf{b}$ whenever $B_x u_x \neq 0$ and $B_y u_y \neq 0$ with $B_x u_x + B_y u_y = 0$ (or when $g \neq 0$ and $\gamma \neq 1$).
@@ -17,14 +19,14 @@ The notes below record mathematical discrepancies identified in the compiled LaT
 
 ### 2. Sign of $z$ in Step 1 of Algorithms 1–4
 
-- **Source location**: `arXiv:2409.02652v1`, `Novel.tex`, Section 2.1.2, Algorithms 1–4, Step 1, lines 370, 385, 420, and 436.
+- **Source location**: `arXiv:2409.02652v2`, `Novel.tex`, Section 2.1.2, Algorithms 1–4, Step 1, lines 370, 385, 420, and 436.
 - **Note**: Both directional preconditioners $\mathcal{P}_{\gamma, \alpha, x}$ (Eq. (15), line 332) and $\mathcal{P}_{\gamma, \alpha, y}$ (line 341) have $(3, 3)$ block $-\alpha^{-1} Q$, so the third block row of $\mathcal{P}_{\gamma, \alpha, \bullet} (x; y; z) = (r_1; r_2; r_3)$ reads $-\alpha^{-1} Q z = r_3$, whose unique solution is $z = -\alpha Q^{-1} r_3$. Step 1 of Algorithms 1, 2, 3, and 4 instead writes $z = \alpha Q^{-1} r_3$ with a positive sign, which inverts a preconditioner with $(3, 3)$ block $+\alpha^{-1} Q$ rather than $-\alpha^{-1} Q$.
 - **Lean counterexample**: `Papers.arxiv_2409_02652.exists_paperAlgo1_not_inv_mulVec` in `Papers/arxiv-2409.02652/AugmentedLagrangian3x3.lean` verifies on $A = B_x = B_y = Q = I_1$, $\gamma = \alpha = 1$, $(r_1, r_2, r_3) = (0, 0, 1)$ that using $z = +\alpha Q^{-1} r_3$ (`paperAlgo1PositiveZ`) yields $\mathcal{P}_{\gamma, \alpha, x} (x; y; z) = (0, 0, -1)^T \neq (0, 0, 1)^T$.
 - **Formalized statement**: Defining Step 1 with $z = -\alpha Q^{-1} r_3$ in `applyAlPrecond3x3XInv`, `applyAlPrecond3x3YInv`, `applyAlPrecond3x3XGlobalInv`, and `applyAlPrecond3x3YGlobalInv`, theorems `alPrecond3x3X_mulVec_applyAlPrecond3x3XInv`, `applyAlPrecond3x3XInv_eq_inv_mulVec`, `alPrecond3x3Y_mulVec_applyAlPrecond3x3YInv`, `applyAlPrecond3x3YInv_eq_inv_mulVec`, `applyAlPrecond3x3XGlobalInv_eq_applyAlPrecond3x3XInv`, and `applyAlPrecond3x3YGlobalInv_eq_applyAlPrecond3x3YInv` prove exact inverse application for all SPD $A, Q$, $\gamma \ge 0$, and $\alpha \neq 0$.
 
 ### 3. $(2, 2)$ Block Sign Convention in $\mathcal{P}_{\gamma, \alpha}$ and Spectrum in Theorem 3.1
 
-- **Source location**: `arXiv:2409.02652v1`, `Novel.tex`, Section 3.1.1 Eq. (20) (lines 467–473) and Section 3.2 Theorem 3.1 (lines 498–561, including Eq. (24)).
+- **Source location**: `arXiv:2409.02652v2`, `Novel.tex`, Section 3.1.1 Eq. (20) (lines 467–473) and Section 3.2 Theorem 3.1 (lines 498–561, including Eq. (24)).
 - **Note**:
   1. In Section 3.1.1 (Eq. (20), line 471), the $2\times 2$ preconditioner $\mathcal{P}_{\gamma, \alpha}$ is defined with $(2, 2)$ block $+\alpha^{-1} Q$ (opposite to the $-\alpha^{-1} Q$ block used in Section 2), whereas the proof of Theorem 3.1 (line 516) writes the second generalized-eigenvalue equation as $B u = -\lambda \alpha^{-1} Q p$ instead of $B u = +\lambda \alpha^{-1} Q p$. Under the printed definition of $\mathcal{P}_{\gamma, \alpha}$ with $+\alpha^{-1} Q$, any non-unit eigenvalue $\mu \neq 1$ of $\mathcal{P}_{\gamma, \alpha}^{-1}\bar{\mathcal{A}}_{2\times 2}$ satisfies
      $$(a + \gamma q)\mu^2 - (a + (2\gamma - \alpha)q)\mu - \alpha q = 0$$
@@ -35,7 +37,7 @@ The notes below record mathematical discrepancies identified in the compiled LaT
 
 ### 4. Missing $\gamma$ Factor in the $2\times 2$ Augmented Right-Hand Side $\bar{\mathbf{b}}$
 
-- **Source location**: `arXiv:2409.02652v1`, `Novel.tex`, Section 3.1, Eq. (18) and displayed $\bar{\mathbf{b}}$, line 455.
+- **Source location**: `arXiv:2409.02652v2`, `Novel.tex`, Section 3.1, Eq. (18) and displayed $\bar{\mathbf{b}}$, line 455.
 - **Note**: The displayed right-hand side $\bar{\mathbf{b}} = (f + B^T Q^{-1} g; g)$ omits the augmentation parameter $\gamma$ in the first block, whereas the $(1, 1)$ block of $\bar{\mathcal{A}}_{2\times 2}$ is $A + \gamma B^T Q^{-1} B$. Consequently, $\bar{\mathcal{A}}_{2\times 2} \bar{\mathbf{u}} = \bar{\mathbf{b}}$ is equivalent to $\mathcal{A}_{2\times 2} \mathbf{u} = \mathbf{b}$ only when $\gamma = 1$ or $B^T Q^{-1} g = 0$.
 - **Formalized statement**: `gradDivSaddle2x2Rhs` in `Papers/arxiv-2409-02652/AugmentedLagrangian2x2.lean` includes the $\gamma$ factor in `f + γ • (Bᵀ *ᵥ (Q⁻¹ *ᵥ g))`, and `gradDivSaddle2x2_mulVec_iff_saddle2x2_mulVec` proves exact equivalence with `saddle2x2` for all $\gamma \in \mathbb{R}$.
 
@@ -44,7 +46,7 @@ The notes below record mathematical discrepancies identified in the compiled LaT
 - **Title**: *Novel Approach for solving the discrete Stokes problems based on Augmented Lagrangian and Global Techniques: Application to Saddle-Point Linear Systems from Incompressible flow*
 - **Author(s)**: A. Badahmane, A. Ratnani, H. Sadok
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2409.02652 (`arXiv:2409.02652v1`); arXiv math.NA (2024)
+- **Source**: https://arxiv.org/abs/2409.02652 (`arXiv:2409.02652v2`); arXiv math.NA (2024)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

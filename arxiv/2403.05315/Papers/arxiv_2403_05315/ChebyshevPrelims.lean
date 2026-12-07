@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Amir Shakouri, Henk J. van Waarde, M. Kanat
    Camlibel, "Chebyshev centers and radii for sets induced by quadratic matrix inequalities",
-   arXiv:2403.05315v2, https://arxiv.org/abs/2403.05315v2, DOI:
+   arXiv:2403.05315v4, https://arxiv.org/abs/2403.05315v4, DOI:
    https://doi.org/10.1007/s00498-025-00424-w. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -74,15 +74,14 @@ Formalizes Section 2.1, Section 2.2, and Section 2.4 of A. Shakouri, H. J. van W
 M. K. Camlibel, *Chebyshev centers and radii for sets induced by quadratic matrix inequalities*
 (`arXiv:2403.05315`, `sn-article.tex`):
 
-- `\label{eq:diam}`: `Metric.seminormDiam`.
-- `\label{eq:cheb}` and ball-inclusion characterization: `Metric.seminormChebyshevRadius`,
+- Equation (1): `Metric.seminormDiam`.
+- Equation (2) and ball-inclusion characterization: `Metric.seminormChebyshevRadius`,
   `Matrix.chebyshevRadius_eq_sInf_closedBall`, `Matrix.chebyshevRadius_eq_sInf_closedBall_of_mem`.
-- `\label{eq:cent}`: `Metric.chebyshevCenters`.
-- `\label{prop:chebuniq}` parts `(a)`–`(d)` (`\label{prop:chebuniq-a}`,
-  `\label{prop:chebuniq-b}`, `\label{prop:chebuniq-bc}`, `\label{prop:chebuniq-c}`):
+- Equation (3): `Metric.chebyshevCenters`.
+- Proposition 1, parts `(a)`–`(d)`:
   `Matrix.prop_chebuniq_a`, `Matrix.prop_chebuniq_b`, `Matrix.prop_chebuniq_c`,
   `Matrix.prop_chebuniq_d`.
-- `\label{prop:uin_strict}` and Frobenius / spectral / nuclear witnesses:
+- Proposition 6 and Frobenius / spectral / nuclear witnesses:
   `Matrix.prop_uin_strict`, `Matrix.isEssentiallyStrictlyConvex_frobeniusSeminorm`,
   `Matrix.unique_chebyshevCenter_frobenius`,
   `Matrix.not_isEssentiallyStrictlyConvex_opSeminorm_finTwo`,
@@ -93,7 +92,7 @@ M. K. Camlibel, *Chebyshev centers and radii for sets induced by quadratic matri
   `Matrix.kyFanSeminorm`, `Matrix.schattenSeminorm`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -254,6 +253,7 @@ theorem prop_chebuniq_d {p q : ℕ} (N : Seminorm ℝ (Matrix (Fin p) (Fin q) �
 /-- Canonical index equivalence identifying the gauge dimension
 `min (finrank ℝ (EuclideanSpace ℝ (Fin q))) (finrank ℝ (EuclideanSpace ℝ (Fin p)))` with
 `min p q`. -/
+@[expose]
 def minDimEquiv (p q : ℕ) :
     Fin (min (finrank ℝ (EuclideanSpace ℝ (Fin q))) (finrank ℝ (EuclideanSpace ℝ (Fin p)))) ≃
       Fin (min p q) :=
@@ -289,6 +289,7 @@ variable {p q : ℕ}
 
 /-- Reindexed symmetric gauge of a unitarily invariant seminorm on `EuclideanSpace ℝ (Fin q) →ₗ
 EuclideanSpace ℝ (Fin p)`, living directly on `Fin (min p q) → ℝ`. -/
+@[expose]
 def matrixGauge : Seminorm ℝ (Fin (min p q) → ℝ) :=
   N.gauge.comp (LinearMap.funLeft ℝ ℝ (minDimEquiv p q))
 
@@ -539,6 +540,7 @@ private lemma gauge_first_eq_rankOne {𝕜 E F : Type*} [RCLike 𝕜]
 
 /-- A unitarily invariant seminorm `N` is *normalized* if `0 < min (dim E) (dim F)` and its
 symmetric gauge evaluates to `1` on the first standard basis vector `e₁`. -/
+@[expose]
 def IsNormalized {𝕜 E F : Type*} [RCLike 𝕜]
     [NormedAddCommGroup E] [InnerProductSpace 𝕜 E] [FiniteDimensional 𝕜 E]
     [NormedAddCommGroup F] [InnerProductSpace 𝕜 F] [FiniteDimensional 𝕜 F]
@@ -706,6 +708,7 @@ end Normalization
 /-! ### Standard Real Matrix Seminorms -/
 
 /-- The spectral (Euclidean operator) norm on `Matrix (Fin p) (Fin q) ℝ` as a `Seminorm`. -/
+@[expose]
 def opSeminorm (p q : ℕ) : Seminorm ℝ (Matrix (Fin p) (Fin q) ℝ) :=
   (TauCeti.UnitarilyInvariantSeminorm.opNorm ℝ
     (EuclideanSpace ℝ (Fin q)) (EuclideanSpace ℝ (Fin p))).toMatrixSeminorm
@@ -730,6 +733,7 @@ theorem opSeminorm_eq_zero_iff {p q : ℕ} {A : Matrix (Fin p) (Fin q) ℝ} :
   rw [opSeminorm_apply, norm_eq_zero]
 
 /-- The Frobenius norm on `Matrix (Fin p) (Fin q) ℝ` as a `Seminorm`. -/
+@[expose]
 def frobeniusSeminorm (p q : ℕ) : Seminorm ℝ (Matrix (Fin p) (Fin q) ℝ) :=
   (TauCeti.UnitarilyInvariantSeminorm.frobenius ℝ
     (EuclideanSpace ℝ (Fin q)) (EuclideanSpace ℝ (Fin p))).toMatrixSeminorm
@@ -756,6 +760,7 @@ theorem frobeniusSeminorm_eq_zero_iff {p q : ℕ} {A : Matrix (Fin p) (Fin q) �
   rw [frobeniusSeminorm_apply, norm_eq_zero]
 
 /-- The nuclear (trace) norm on `Matrix (Fin p) (Fin q) ℝ` as a `Seminorm`. -/
+@[expose]
 def nuclearSeminorm (p q : ℕ) : Seminorm ℝ (Matrix (Fin p) (Fin q) ℝ) :=
   (TauCeti.UnitarilyInvariantSeminorm.nuclear ℝ
     (EuclideanSpace ℝ (Fin q)) (EuclideanSpace ℝ (Fin p))).toMatrixSeminorm
@@ -778,6 +783,7 @@ theorem nuclearSeminorm_eq_zero_iff {p q : ℕ} {A : Matrix (Fin p) (Fin q) ℝ}
   rw [nuclearSeminorm_apply, Matrix.nuclearNorm_eq_zero_iff]
 
 /-- The Ky Fan `k`-norm on `Matrix (Fin p) (Fin q) ℝ` as a `Seminorm`. -/
+@[expose]
 def kyFanSeminorm (p q k : ℕ) : Seminorm ℝ (Matrix (Fin p) (Fin q) ℝ) :=
   (TauCeti.UnitarilyInvariantSeminorm.kyFan ℝ
     (EuclideanSpace ℝ (Fin q)) (EuclideanSpace ℝ (Fin p)) k).toMatrixSeminorm
@@ -813,6 +819,7 @@ theorem kyFanSeminorm_eq_zero_iff {p q k : ℕ} (hk : 1 ≤ k) {A : Matrix (Fin 
     exact LinearMap.toContinuousLinearMap.map_eq_zero_iff.mp hclm)
 
 /-- The Schatten `r`-norm (`1 ≤ r ≤ ∞`) on `Matrix (Fin p) (Fin q) ℝ` as a `Seminorm`. -/
+@[expose]
 def schattenSeminorm (p q : ℕ) (r : ℝ≥0∞) [Fact (1 ≤ r)] :
     Seminorm ℝ (Matrix (Fin p) (Fin q) ℝ) :=
   (TauCeti.UnitarilyInvariantSeminorm.schatten ℝ

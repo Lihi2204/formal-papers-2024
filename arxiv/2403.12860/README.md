@@ -1,5 +1,7 @@
 # Mutually Orthogoval Projective and Affine Spaces (`arXiv:2403.12860v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All references below are to the compiled LaTeX source `higher-dimensions.tex` (`arXiv:2403.12860v1`). Every item corresponds to a small-parameter or typographical boundary case under the paper's standing assumptions, together with a compiling Lean counterexample and a sharp amended theorem proved under standard Lean axioms.

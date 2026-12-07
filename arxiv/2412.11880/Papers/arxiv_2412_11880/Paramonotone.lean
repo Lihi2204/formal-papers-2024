@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Heinz H. Bauschke, Walaa M. Moursi, and Shambhavi Singh,
 "Eckstein-Ferris-Pennanen-Robinson duality revisited: paramonotonicity, total Fenchel-Rockafellar
-duality, and the Chambolle-Pock operator", arXiv:2412.11880v2 (arxivFinal.tex, Oct 28, 2025;
+duality, and the Chambolle-Pock operator", arXiv:2412.11880v3 (arxivFinal.tex, Oct 28, 2025;
 Optimization, 1-23 (2025), DOI 10.1080/02331934.2025.2577413), https://arxiv.org/abs/2412.11880.
 Original paper copyright (c) 2025 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 and
@@ -18,7 +18,7 @@ import Mathlib.Analysis.Normed.Module.Convex
 /-!
 # Paramonotonicity and Rectangularity of Saddle Points in EFPR Duality
 
-Formalization of Section 5 of `arXiv:2412.11880v2` (`arxivFinal.tex`, October 28, 2025): when both
+Formalization of Section 5 of `arXiv:2412.11880v3` (`arxivFinal.tex`, October 28, 2025): when both
 maximally monotone operators $A$ and $B$ are paramonotone, the traversal multifunctions collapse to
 the constant sets $K$ and $Z$, the saddle-point set equals the closed convex rectangle $Z \times K$,
 primal and dual differences are mutually orthogonal after transport by $L$ and $L^*$, spanning
@@ -52,7 +52,7 @@ All declarations live in `Papers.arxiv_2412_11880`:
 
 ## Source correspondence
 
-Formalizes Section 5 of `arXiv:2412.11880v2` (`arxivFinal.tex`,
+Formalizes Section 5 of `arXiv:2412.11880v3` (`arxivFinal.tex`,
 October 28, 2025):
 - `\label{thm:paraZK}` & `\label{r:pararecovery}`: `traverseK_eq_dualSol`, `traverseZ_eq_primalSol`,
   `primalSol_eq_preimage_inter_of_mem_dualSol`, `dualSol_eq_inter_of_mem_primalSol`.

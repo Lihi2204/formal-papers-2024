@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jineon Baek, Seewoo Lee, "Formalizing
-   Mason-Stothers Theorem and its Corollaries in Lean 4", arXiv:2408.15180 (v1),
-   https://arxiv.org/abs/2408.15180v1. Original paper copyright (c) 2025 the author(s), licensed
+   Mason-Stothers Theorem and its Corollaries in Lean 4", arXiv:2408.15180 (v2),
+   https://arxiv.org/abs/2408.15180v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ import Mathlib.FieldTheory.Finite.Basic
 
 This module formalizes the remaining corollaries of the Mason--Stothers theorem from Sections 2,
 6.2, and 6.3 of Jineon Baek and Seewoo Lee, *Formalizing Mason--Stothers Theorem and its
-Corollaries in Lean 4* (`arXiv:2408.15180v1`):
+Corollaries in Lean 4* (`arXiv:2408.15180v2`):
 
 1. **Coprime Power Association in Unique Factorization Monoids** (Section 6.2.2):
    if $a^m$ and $b^n$ are associated for nonzero elements $a, b$ and coprime nonzero exponents

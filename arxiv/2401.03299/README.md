@@ -1,5 +1,7 @@
 # Discrete delayed perturbation of Mittag-Leffler function and its application to linear fractional delayed difference system (`arXiv:2401.03299v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All references below are to Aydin and Mahmudov's preprint *Discrete delayed perturbation of Mittag-Leffler function and its application to linear fractional delayed difference system* (`arXiv:2401.03299v1`, dated `2024-01-06`, source `F_D_Difference_System.tex`). Each substantive statement discrepancy below is accompanied by a compiling Lean counterexample inside `Papers.arxiv_2401_03299` satisfying the paper's standing assumptions, together with the proved amended result.

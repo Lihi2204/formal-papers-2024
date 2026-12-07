@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Uditnarayan Kouskiya and Amit Acharya,
    "Inviscid Burgers as a degenerate elliptic problem", arXiv:2401.08814 (2024-01-16),
-   https://arxiv.org/abs/2401.08814v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2401.08814v6. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4 (licensed under Apache-2.0); no
@@ -37,7 +37,7 @@ Acharya (`arXiv:2401.08814`, under standard Lean axioms); Examples 1–3 are for
 
 ## Source correspondence
 
-- Source paper: `main.tex` (`arXiv:2401.08814v1`).
+- Source paper: `main.tex` (`arXiv:2401.08814v6`).
 - `\label{sec:Burgers_halfwave}`, `\label{eq:halfwave_ex_Y}`: `halfNWaveL`, `halfNWaveX`,
   `halfNWaveH`, `halfNWaveU0`, `halfNWaveU`, `halfNWaveY`, `halfNWave_ode_area_and_shock`,
   `halfNWave_integral_conserved`, `halfNWave_pde_and_potential`,

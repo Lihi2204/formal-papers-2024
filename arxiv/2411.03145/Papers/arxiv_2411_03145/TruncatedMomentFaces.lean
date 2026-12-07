@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Philipp J. di Dio, "Absolutely Continuous
    Representing Measures of Moment Sequences with an Emphasis on the Regularity of the
-   Densities", arXiv:2411.03145v1, https://arxiv.org/abs/2411.03145. Original paper copyright
+   Densities", arXiv:2411.03145v2, https://arxiv.org/abs/2411.03145. Original paper copyright
    (c) 2024 Philipp J. di Dio, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode, Sec. 5).
@@ -29,7 +29,7 @@ import TauCeti.Topology.Algebra.Module.ModuleTopology
 Formalizes Ambrozie's truncated polynomial moment corollary (`\label{cor:ambrosie}`, ll. 378–391)
 and the Section 2.6 boundary face reduction (`\label{sec:truncated}`, ll. 459–463) of Philipp J.
 di Dio, *"Absolutely Continuous Representing Measures of Moment Sequences with an Emphasis on the
-Regularity of the Densities"* (`arXiv:2411.03145v1`), proved under standard Lean axioms.
+Regularity of the Densities"* (`arXiv:2411.03145v2`), proved under standard Lean axioms.
 
 ## Main declarations
 

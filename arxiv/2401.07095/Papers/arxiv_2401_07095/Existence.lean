@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. A. Kon'kov, A. E. Shishkov, "On global
-   solutions of quasilinear second-order elliptic inequalities", arXiv:2401.07095 (v1),
+   solutions of quasilinear second-order elliptic inequalities", arXiv:2401.07095 (v4),
    https://arxiv.org/abs/2401.07095. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -42,7 +42,7 @@ everywhere, under the sharp integrability condition near zero for `1 < p < N`.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2401.07095v1`) Section 2 (`\label{T2.2}`,
+* `main.tex` (`arXiv:2401.07095v4`) Section 2 (`\label{T2.2}`,
   `\eqref{T2.2.1}`) and Section 3 (proof of Theorem 2.2, `\eqref{PT2.2.1}`–`\eqref{PT2.2.6}`),
   proved under standard Lean axioms using polar integration and Fubini–FTC duality so that no
   continuity assumption on `f` beyond monotonicity on `[0, ε]` is needed.

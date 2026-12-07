@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2403.10938v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formal verification in Lean 4 of the mathematical definitions, dynamical systems, microscopic Markov chains, macroscopic Kramers–Moyal rate-equation derivations, and exact analytical steady-state theory from Meghdad Saeedian, Chengyi Tu, Fabio Menegazzo, Paolo D'Odorico, Sandro Azaele, and Samir Suweis, *"Modelling co-evolution of resource feedback and social network dynamics in human-environmental systems"*, `Draft.tex` (`arXiv:2403.10938v1`).
 
 ## Source & Attribution

@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 Formalizes the single-outage radial system-separation modification for Sherman--Morrison contingency
 power flow and PTDF calculations (Methods I and III) by zeroing out cut-off rows and columns in the
 pre-contingency susceptance matrix, together with compiling counterexamples to literal
-Eqs. (13)--(14) and Eqs. (18)--(19) on the three-bus triangle network and concrete four-bus
+Eqs. (15)--(16) and Eqs. (20)--(21) on the three-bus triangle network and concrete four-bus
 benchmarks under standard Lean axioms.
 
 ## Main declarations
@@ -35,9 +35,10 @@ benchmarks under standard Lean axioms.
 - `Papers.arxiv_2407_14124.PowerGrid.RefIslandBus`, `PowerGrid.refIslandSusceptanceMatrix`,
   `PowerGrid.posDef_refIslandSusceptanceMatrix`, `PowerGrid.islandedPreSusceptanceMatrix`,
   `PowerGrid.islandedContSusceptanceMatrix`, `PowerGrid.refIslandCapDenom`,
-  `PowerGrid.liftedRefIslandInvSusceptanceMatrix`, `PowerGrid.islandedPTDFRow`: zeroed-cut-off-bus
-  reference-island Sherman--Morrison operators and exact post-contingency flow recovery under
-  single-outage radial system separation.
+  `PowerGrid.liftedRefIslandInvSusceptanceMatrix`, `PowerGrid.islandedMethod1IntermediateAngles`,
+  `PowerGrid.islandedMethod1Angles`, `PowerGrid.islandedMethod1Flows`, `PowerGrid.islandedPTDFRow`:
+  zeroed-cut-off-bus reference-island Sherman--Morrison operators and exact post-contingency flow
+  recovery under single-outage radial system separation.
 - `literalEq13Eq14_counterexample_triangleGrid`, `literalEq18Eq19_counterexample_triangleGrid`,
   `fourBusLoopRadialGrid_meshed_outage_methods_equiv`,
   `fourBusLoopRadialGrid_radial_outage_separation_equiv`: compiling source-errata counterexamples
@@ -46,11 +47,11 @@ benchmarks under standard Lean axioms.
 ## Source correspondence
 
 Formalizes the single-outage radial system-separation modification in Subsection III-B.2 (p. 3) and
-Subsection III-C (p. 4), together with the numerical verification of Eqs. (13)--(14) and (18)--(19),
+Subsection III-C (p. 4), together with the numerical verification of Eqs. (15)--(16) and (20)--(21),
 of Matias Vistnes, Vijay Venu Vadlamudi, and Oddbjørn Gjerde, `arXiv:2407.14124v1`.
 -/
 
-@[expose] public section
+public section
 
 open Matrix
 
@@ -81,7 +82,7 @@ section IncidenceVecs
 variable [DecidableEq V]
 
 /-- Reduced branch incidence vector with cut-off bus coordinates zeroed out. -/
-noncomputable def islandedIncidenceVec (G : PowerGrid V E) (l : E) :
+@[expose] noncomputable def islandedIncidenceVec (G : PowerGrid V E) (l : E) :
     {v : V // v ≠ G.refBus} → ℝ :=
   fun u ↦ @ite _ (G.IsPostRefReachable l u.1) (Classical.propDecidable _)
     (G.branchIncidenceVec l u) 0
@@ -100,7 +101,7 @@ section IslandedMatrices
 variable [Fintype E] [DecidableEq V] [DecidableEq E]
 
 /-- Principal submatrix of `G.contFullSusceptanceMatrix l` on `G.RefIslandBus l`. -/
-noncomputable def refIslandSusceptanceMatrix (G : PowerGrid V E) (l : E) :
+@[expose] noncomputable def refIslandSusceptanceMatrix (G : PowerGrid V E) (l : E) :
     Matrix (G.RefIslandBus l) (G.RefIslandBus l) ℝ :=
   (G.contFullSusceptanceMatrix l).submatrix Subtype.val Subtype.val
 theorem refIslandSusceptanceMatrix_def (G : PowerGrid V E) (l : E) :
@@ -112,7 +113,7 @@ theorem refIslandSusceptanceMatrix_def (G : PowerGrid V E) (l : E) :
 
 /-- Reduced pre-contingency susceptance matrix with rows and columns of cut-off buses zeroed out
 off-diagonally (and pinned to `1` on the cut-off diagonal) for single-outage radial separation. -/
-noncomputable def islandedPreSusceptanceMatrix (G : PowerGrid V E) (l : E) :
+@[expose] noncomputable def islandedPreSusceptanceMatrix (G : PowerGrid V E) (l : E) :
     Matrix {v : V // v ≠ G.refBus} {v : V // v ≠ G.refBus} ℝ :=
   Matrix.of fun u w ↦
     @ite _ (G.IsPostRefReachable l u.1) (Classical.propDecidable _)
@@ -135,7 +136,7 @@ theorem islandedPreSusceptanceMatrix_def (G : PowerGrid V E) (l : E) :
 
 /-- Reduced post-contingency susceptance matrix with cut-off buses decoupled and pinned to `1` on
 the cut-off diagonal. -/
-noncomputable def islandedContSusceptanceMatrix (G : PowerGrid V E) (l : E) :
+@[expose] noncomputable def islandedContSusceptanceMatrix (G : PowerGrid V E) (l : E) :
     Matrix {v : V // v ≠ G.refBus} {v : V // v ≠ G.refBus} ℝ :=
   Matrix.of fun u w ↦
     @ite _ (G.IsPostRefReachable l u.1) (Classical.propDecidable _)
@@ -359,7 +360,7 @@ variable [Fintype V]
 
 /-- Reference-island Sherman–Morrison capacitance denominator after zeroing out cut-off rows and
 columns in $\bm{H}^0$. -/
-noncomputable def refIslandCapDenom (G : PowerGrid V E) (l : E) : ℝ :=
+@[expose] noncomputable def refIslandCapDenom (G : PowerGrid V E) (l : E) : ℝ :=
   1 - G.susceptance l *
     (G.islandedIncidenceVec l ⬝ᵥ
       ((G.islandedPreSusceptanceMatrix l)⁻¹ *ᵥ G.islandedIncidenceVec l))
@@ -416,7 +417,7 @@ theorem inv_islandedContSusceptanceMatrix_eq (G : PowerGrid V E) (l : E) :
 
 /-- Full-bus zero-padded lift of `(G.islandedContSusceptanceMatrix l)⁻¹` supported on the
 reference island `{v | G.IsPostRefReachable l v ∧ v ≠ G.refBus}`. -/
-noncomputable def liftedRefIslandInvSusceptanceMatrix (G : PowerGrid V E) (l : E) :
+@[expose] noncomputable def liftedRefIslandInvSusceptanceMatrix (G : PowerGrid V E) (l : E) :
     Matrix V V ℝ :=
   Matrix.of fun v w ↦ @ite _ (G.IsPostRefReachable l v) (Classical.propDecidable _)
     (@ite _ (G.IsPostRefReachable l w) (Classical.propDecidable _)
@@ -448,6 +449,26 @@ private lemma liftedRefIslandInv_mulVec_of_not_reachable (G : PowerGrid V E) (l 
   refine Finset.sum_eq_zero fun w _ ↦ ?_
   rw [ite_eq_right_iff.mpr fun h ↦ absurd h hv, zero_mul]
 
+private lemma liftedRefIslandInv_mulVec_of_reachable (G : PowerGrid V E) (l : E) {P : V → ℝ}
+    (hP_cut : ∀ v : V, ¬ G.IsPostRefReachable l v → P v = 0)
+    {u : {v : V // v ≠ G.refBus}} (hu : G.IsPostRefReachable l u.1) :
+    (G.liftedRefIslandInvSusceptanceMatrix l *ᵥ P) u.1 =
+      ((G.islandedContSusceptanceMatrix l)⁻¹ *ᵥ fun w : {v : V // v ≠ G.refBus} ↦ P w.1) u := by
+  classical
+  let P_red : {v : V // v ≠ G.refBus} → ℝ := fun w ↦ P w.1
+  rw [mulVec, dotProduct, G.sum_univ_eq_sum_nonRef
+    (fun w ↦ G.liftedRefIslandInvSusceptanceMatrix l u.1 w * P w)
+    (by rw [liftedRefIslandInvSusceptanceMatrix_apply]
+        split_ifs <;> simp [ElectricalNetwork.slackLiftMatrix_apply])]
+  simp only [mulVec, dotProduct]
+  refine Finset.sum_congr rfl fun w _ ↦ ?_
+  rw [liftedRefIslandInvSusceptanceMatrix_apply, ite_eq_left_iff.mpr fun h ↦ absurd hu h]
+  by_cases h2 : G.IsPostRefReachable l w.1
+  · rw [ite_eq_left_iff.mpr fun h ↦ absurd h2 h]
+    simp [ElectricalNetwork.slackLiftMatrix_apply, u.2, w.2]
+  · rw [ite_eq_right_iff.mpr fun h ↦ absurd h h2]
+    rw [zero_mul, hP_cut w.1 h2, mul_zero]
+
 /-- For every single-branch contingency `l` and every balanced injection `P` vanishing on the
 cut-off island, `G.liftedRefIslandInvSusceptanceMatrix l *ᵥ P` solves the full post-contingency
 nodal DC power balance on all buses `V`. -/
@@ -466,21 +487,7 @@ theorem contFullSusceptanceMatrix_mulVec_liftedRefIslandInv_eq (G : PowerGrid V 
   have hθ_cut : ∀ v : V, ¬ G.IsPostRefReachable l v → θ_k v = 0 :=
     fun _ hv ↦ G.liftedRefIslandInv_mulVec_of_not_reachable l P hv
   have hθ_reach : ∀ u : {v : V // v ≠ G.refBus}, G.IsPostRefReachable l u.1 → θ_k u.1 = z u :=
-    fun u hu ↦ by
-      rw [show θ_k u.1 = G.liftedRefIslandInvSusceptanceMatrix l u.1 ⬝ᵥ P from rfl, dotProduct,
-        G.sum_univ_eq_sum_nonRef
-          (fun w ↦ G.liftedRefIslandInvSusceptanceMatrix l u.1 w * P w)
-          (by rw [liftedRefIslandInvSusceptanceMatrix_apply]
-              split_ifs <;> simp [ElectricalNetwork.slackLiftMatrix_apply])]
-      simp only [z, mulVec, dotProduct]
-      refine Finset.sum_congr rfl fun w _ ↦ ?_
-      rw [liftedRefIslandInvSusceptanceMatrix_apply, ite_eq_left_iff.mpr fun h ↦ absurd hu h]
-      by_cases h2 : G.IsPostRefReachable l w.1
-      · rw [ite_eq_left_iff.mpr fun h ↦ absurd h2 h]
-        simp [ElectricalNetwork.slackLiftMatrix_apply, u.2, w.2, P_red]
-      · rw [ite_eq_right_iff.mpr fun h ↦ absurd h h2]
-        dsimp only [P_red]
-        rw [zero_mul, hP_cut w.1 h2, mul_zero]
+    fun _ hu ↦ G.liftedRefIslandInv_mulVec_of_reachable l hP_cut hu
   have hnonref : ∀ v : V, v ≠ G.refBus → (G.contFullSusceptanceMatrix l *ᵥ θ_k) v = P v := by
     intro v hv
     by_cases hreach : G.IsPostRefReachable l v
@@ -605,7 +612,7 @@ theorem contLineSusceptance_mulVec_liftedRefIslandInv_eq_ptdf_of_islanded {G : P
 /-- Unified single-outage full-bus PTDF row operator guarded explicitly on
 `G.IsPostRefConnected l`: equals `method3FullPTDFRow l m` when post-contingency connected, and
 `0` (for `m = l`) or `G.ptdfMatrix m` (for `m ≠ l`) under single-outage radial separation. -/
-noncomputable def islandedPTDFRow (G : PowerGrid V E) (l m : E) : V → ℝ :=
+@[expose] noncomputable def islandedPTDFRow (G : PowerGrid V E) (l m : E) : V → ℝ :=
   @ite _ (G.IsPostRefConnected l) (Classical.propDecidable _)
     (G.method3FullPTDFRow l m) (if m = l then 0 else G.ptdfMatrix m)
 theorem islandedPTDFRow_def (G : PowerGrid V E) (l m : E) : G.islandedPTDFRow l m =
@@ -657,33 +664,179 @@ theorem islandedPTDFRow_dotProduct_eq_flows_of_islanded {G : PowerGrid V E} {l :
       hconn hsep hbal hP_cut (Or.inl rfl)]
   · rw [hflow_pre]; rfl
 
+/-- Reference-island Method I intermediate reduced voltage angles
+`(G.islandedPreSusceptanceMatrix l)⁻¹ *ᵥ P_red` after zeroing out cut-off rows and columns in
+$\bm{H}^0$. -/
+@[expose] noncomputable def islandedMethod1IntermediateAngles (G : PowerGrid V E) (l : E)
+    (P_red : {v : V // v ≠ G.refBus} → ℝ) : {v : V // v ≠ G.refBus} → ℝ :=
+  (G.islandedPreSusceptanceMatrix l)⁻¹ *ᵥ P_red
+theorem islandedMethod1IntermediateAngles_def (G : PowerGrid V E) (l : E)
+    (P_red : {v : V // v ≠ G.refBus} → ℝ) :
+    G.islandedMethod1IntermediateAngles l P_red = (G.islandedPreSusceptanceMatrix l)⁻¹ *ᵥ P_red :=
+  rfl
+@[simp, grind =] theorem islandedMethod1IntermediateAngles_apply (G : PowerGrid V E) (l : E)
+    (P_red : {v : V // v ≠ G.refBus} → ℝ) (u : {v : V // v ≠ G.refBus}) :
+    G.islandedMethod1IntermediateAngles l P_red u =
+      ((G.islandedPreSusceptanceMatrix l)⁻¹ *ᵥ P_red) u := rfl
+
+/-- Reference-island Method I post-contingency reduced bus voltage angles using
+`islandedPreSusceptanceMatrix`, `islandedIncidenceVec`, and the strictly positive denominator
+`refIslandCapDenom l > 0` (avoiding any `0 / 0` division under single-outage radial separation). -/
+@[expose] noncomputable def islandedMethod1Angles (G : PowerGrid V E) (l : E)
+    (P_red : {v : V // v ≠ G.refBus} → ℝ) : {v : V // v ≠ G.refBus} → ℝ :=
+  let θ' := G.islandedMethod1IntermediateAngles l P_red
+  let δ := (G.islandedPreSusceptanceMatrix l)⁻¹ *ᵥ G.islandedIncidenceVec l
+  θ' + ((G.susceptance l * (G.islandedIncidenceVec l ⬝ᵥ θ')) / G.refIslandCapDenom l) • δ
+theorem islandedMethod1Angles_def (G : PowerGrid V E) (l : E)
+    (P_red : {v : V // v ≠ G.refBus} → ℝ) :
+    G.islandedMethod1Angles l P_red =
+      G.islandedMethod1IntermediateAngles l P_red +
+        ((G.susceptance l *
+            (G.islandedIncidenceVec l ⬝ᵥ G.islandedMethod1IntermediateAngles l P_red)) /
+          G.refIslandCapDenom l) •
+          ((G.islandedPreSusceptanceMatrix l)⁻¹ *ᵥ G.islandedIncidenceVec l) :=
+  rfl
+@[simp, grind =] theorem islandedMethod1Angles_apply (G : PowerGrid V E) (l : E)
+    (P_red : {v : V // v ≠ G.refBus} → ℝ) (u : {v : V // v ≠ G.refBus}) :
+    G.islandedMethod1Angles l P_red u =
+      G.islandedMethod1IntermediateAngles l P_red u +
+        ((G.susceptance l *
+            (G.islandedIncidenceVec l ⬝ᵥ G.islandedMethod1IntermediateAngles l P_red)) /
+          G.refIslandCapDenom l) *
+          ((G.islandedPreSusceptanceMatrix l)⁻¹ *ᵥ G.islandedIncidenceVec l) u := rfl
+
+/-- Reference-island Method I post-contingency directed branch flows
+`contDiagSusceptanceMatrix l *ᵥ (contConnectivityMatrix l *ᵥ islandedMethod1Angles l P_red)`. -/
+@[expose] noncomputable def islandedMethod1Flows (G : PowerGrid V E) (l : E)
+    (P_red : {v : V // v ≠ G.refBus} → ℝ) : E → ℝ :=
+  G.contDiagSusceptanceMatrix l *ᵥ
+    (G.contConnectivityMatrix l *ᵥ G.islandedMethod1Angles l P_red)
+theorem islandedMethod1Flows_def (G : PowerGrid V E) (l : E)
+    (P_red : {v : V // v ≠ G.refBus} → ℝ) :
+    G.islandedMethod1Flows l P_red =
+      G.contDiagSusceptanceMatrix l *ᵥ
+        (G.contConnectivityMatrix l *ᵥ G.islandedMethod1Angles l P_red) := rfl
+@[simp, grind =] theorem islandedMethod1Flows_apply (G : PowerGrid V E) (l : E)
+    (P_red : {v : V // v ≠ G.refBus} → ℝ) (m : E) :
+    G.islandedMethod1Flows l P_red m =
+      (G.contDiagSusceptanceMatrix l *ᵥ
+        (G.contConnectivityMatrix l *ᵥ G.islandedMethod1Angles l P_red)) m := rfl
+
+/-- Unconditional equivalence between `islandedMethod1Angles` and the direct inverse
+`(G.islandedContSusceptanceMatrix l)⁻¹ *ᵥ P_red`, with strictly positive denominator
+`refIslandCapDenom l > 0`. -/
+theorem islandedMethod1Angles_eq_inv_islandedContSusceptanceMatrix_mulVec (G : PowerGrid V E)
+    (l : E) (P_red : {v : V // v ≠ G.refBus} → ℝ) :
+    G.islandedMethod1Angles l P_red = (G.islandedContSusceptanceMatrix l)⁻¹ *ᵥ P_red := by
+  have hpre := G.posDef_islandedPreSusceptanceMatrix l
+  have hsymm_pre : (G.islandedPreSusceptanceMatrix l)⁻¹.IsSymm :=
+    (Matrix.isHermitian_iff_isSymm.mp hpre.isHermitian).inv
+  have hvec : G.islandedIncidenceVec l ᵥ* (G.islandedPreSusceptanceMatrix l)⁻¹ =
+      (G.islandedPreSusceptanceMatrix l)⁻¹ *ᵥ G.islandedIncidenceVec l := by
+    ext u; simp only [vecMul, mulVec, dotProduct]
+    exact Finset.sum_congr rfl fun w _ ↦ by rw [hsymm_pre.apply u w, mul_comm]
+  have hdot : ((G.islandedPreSusceptanceMatrix l)⁻¹ *ᵥ G.islandedIncidenceVec l) ⬝ᵥ P_red =
+      G.islandedIncidenceVec l ⬝ᵥ ((G.islandedPreSusceptanceMatrix l)⁻¹ *ᵥ P_red) := by
+    rw [← hvec, ← Matrix.dotProduct_mulVec]
+  rw [inv_islandedContSusceptanceMatrix_eq, Matrix.add_mulVec, Matrix.smul_mulVec,
+    islandedMethod1Angles_def, islandedMethod1IntermediateAngles_def]
+  congr 1; ext u
+  simp only [Pi.smul_apply, mulVec, dotProduct, Matrix.vecMulVec_apply, mul_assoc,
+    ← Finset.mul_sum, smul_eq_mul]
+  change ((G.susceptance l *
+        (G.islandedIncidenceVec l ⬝ᵥ ((G.islandedPreSusceptanceMatrix l)⁻¹ *ᵥ P_red))) /
+      G.refIslandCapDenom l) *
+      ((G.islandedPreSusceptanceMatrix l)⁻¹ *ᵥ G.islandedIncidenceVec l) u =
+    (G.susceptance l / G.refIslandCapDenom l) *
+      (((G.islandedPreSusceptanceMatrix l)⁻¹ *ᵥ G.islandedIncidenceVec l) u *
+        (((G.islandedPreSusceptanceMatrix l)⁻¹ *ᵥ G.islandedIncidenceVec l) ⬝ᵥ P_red))
+  rw [hdot, div_eq_mul_inv]; ring
+
+/-- On non-separating contingencies (`G.IsPostRefConnected l`), `islandedMethod1Angles` coincides
+with `method1Angles` and `method2Angles`. -/
+theorem islandedMethod1Angles_of_isPostRefConnected {G : PowerGrid V E} {l : E}
+    (hpost : G.IsPostRefConnected l) (P_red : {v : V // v ≠ G.refBus} → ℝ) :
+    G.islandedMethod1Angles l P_red = G.method1Angles l P_red ∧
+      G.islandedMethod1Angles l P_red = G.method2Angles l P_red := by
+  have h2 : G.islandedMethod1Angles l P_red = G.method2Angles l P_red := by
+    rw [islandedMethod1Angles_eq_inv_islandedContSusceptanceMatrix_mulVec,
+      islandedContSusceptanceMatrix_of_isPostRefConnected hpost, method2Angles_def]
+  exact ⟨h2.trans (method1Angles_eq_method2Angles hpost P_red).symm, h2⟩
+
+/-- On non-separating contingencies (`G.IsPostRefConnected l`), `islandedMethod1Flows` coincides
+with `method1Flows` and `method2Flows`. -/
+theorem islandedMethod1Flows_of_isPostRefConnected {G : PowerGrid V E} {l : E}
+    (hpost : G.IsPostRefConnected l) (P_red : {v : V // v ≠ G.refBus} → ℝ) :
+    G.islandedMethod1Flows l P_red = G.method1Flows l P_red ∧
+      G.islandedMethod1Flows l P_red = G.method2Flows l P_red := by
+  have h1 := (islandedMethod1Angles_of_isPostRefConnected hpost P_red).1
+  have h2 := (islandedMethod1Angles_of_isPostRefConnected hpost P_red).2
+  exact ⟨by rw [islandedMethod1Flows_def, h1, method1Flows_def],
+    by rw [islandedMethod1Flows_def, h2, method2Flows_def]⟩
+
+/-- On any non-reference bus disconnected from `G.refBus` after outaging `l`,
+`islandedMethod1Angles` evaluates directly to `P_red u` (and hence `0` when `P_red u = 0`). -/
+theorem islandedMethod1Angles_of_not_reachable (G : PowerGrid V E) (l : E)
+    (P_red : {v : V // v ≠ G.refBus} → ℝ) {u : {v : V // v ≠ G.refBus}}
+    (hu : ¬ G.IsPostRefReachable l u.1) :
+    G.islandedMethod1Angles l P_red u = P_red u := by
+  rw [islandedMethod1Angles_eq_inv_islandedContSusceptanceMatrix_mulVec]
+  set z := (G.islandedContSusceptanceMatrix l)⁻¹ *ᵥ P_red
+  have hdet := (Matrix.isUnit_iff_isUnit_det _).mp (G.posDef_islandedContSusceptanceMatrix l).isUnit
+  have hAz : G.islandedContSusceptanceMatrix l *ᵥ z = P_red := by
+    rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hdet, Matrix.one_mulVec]
+  rw [← G.islandedContSusceptanceMatrix_mulVec_of_not_reachable l z hu, hAz]
+
 /-- Under single-outage radial separation and zero injection on the cut-off island,
-`reducedAngleDiff θ' l = 0`, `method1Angles` equals `method1IntermediateAngles`, and `method1Flows`
-recovers `ptdfMatrix *ᵥ P`. -/
+`reducedAngleDiff (G.method1IntermediateAngles P_red) l = 0`, `islandedMethod1Angles` agrees with
+`method1IntermediateAngles` on the reference island and vanishes on the cut-off island, and
+`islandedMethod1Flows` recovers `ptdfMatrix *ᵥ P` (without evaluating `0 / 0`). -/
 theorem method1_eq_ptdf_of_islanded {G : PowerGrid V E} {l : E}
     (hconn : G.IsRefConnected) (hsep : ¬ G.IsPostRefConnected l) {P : V → ℝ}
     (hbal : ∑ v : V, P v = 0) (hP_cut : ∀ v : V, ¬ G.IsPostRefReachable l v → P v = 0) :
     let P_red : {v : V // v ≠ G.refBus} → ℝ := fun u ↦ P u.1
     G.reducedAngleDiff (G.method1IntermediateAngles P_red) l = 0 ∧
-      G.method1Angles l P_red = G.method1IntermediateAngles P_red ∧
-      G.method1Flows l P_red = G.ptdfMatrix *ᵥ P := by
+      (∀ u : {v : V // v ≠ G.refBus},
+        (G.IsPostRefReachable l u.1 →
+          G.islandedMethod1Angles l P_red u = G.method1IntermediateAngles P_red u) ∧
+        (¬ G.IsPostRefReachable l u.1 → G.islandedMethod1Angles l P_red u = 0)) ∧
+      G.islandedMethod1Flows l P_red = G.ptdfMatrix *ᵥ P := by
+  classical
   intro P_red
   have hdiff0 : G.reducedAngleDiff (G.method1IntermediateAngles P_red) l = 0 := by
     rw [G.reducedAngleDiff_method1IntermediateAngles P l,
       G.liftedInv_fromNode_eq_toNode_of_islanded hconn hsep hbal hP_cut, sub_self]
-  have hang : G.method1Angles l P_red = G.method1IntermediateAngles P_red := by
-    rw [method1Angles_def, hdiff0, zero_div, zero_smul, add_zero]
+  have hagree_ref : ∀ u : {v : V // v ≠ G.refBus},
+      G.islandedMethod1Angles l P_red u = (G.liftedRefIslandInvSusceptanceMatrix l *ᵥ P) u.1 := by
+    intro u
+    by_cases hu : G.IsPostRefReachable l u.1
+    · rw [islandedMethod1Angles_eq_inv_islandedContSusceptanceMatrix_mulVec,
+        ← G.liftedRefIslandInv_mulVec_of_reachable l hP_cut hu]
+    · rw [G.islandedMethod1Angles_of_not_reachable l P_red hu,
+        G.liftedRefIslandInv_mulVec_of_not_reachable l P hu]
+      exact hP_cut u.1 hu
+  have hang : ∀ u : {v : V // v ≠ G.refBus},
+      (G.IsPostRefReachable l u.1 →
+        G.islandedMethod1Angles l P_red u = G.method1IntermediateAngles P_red u) ∧
+      (¬ G.IsPostRefReachable l u.1 → G.islandedMethod1Angles l P_red u = 0) := fun u ↦ by
+    refine ⟨fun hu ↦ ?_, fun hu ↦ ?_⟩
+    · rw [hagree_ref u,
+        (G.contLineSusceptance_mulVec_liftedRefIslandInv_eq_ptdf_of_islanded
+          hconn hsep hbal hP_cut).1 u.1 hu,
+        G.liftedInvSusceptanceMatrix_mulVec_of_ne P u.2, method1IntermediateAngles_apply]
+    · rw [G.islandedMethod1Angles_of_not_reachable l P_red hu]
+      exact hP_cut u.1 hu
   refine ⟨hdiff0, hang, ?_⟩
-  rw [method1Flows_def, hang, Matrix.mulVec_mulVec,
+  rw [islandedMethod1Flows_def, Matrix.mulVec_mulVec,
     ← G.contLineSusceptance_submatrix_eq_mul_contConnectivityMatrix l,
-    ← G.contLineSusceptance_mulVec_liftedInv_eq_ptdf_of_islanded hconn hsep hbal hP_cut]
+    ← (G.contLineSusceptance_mulVec_liftedRefIslandInv_eq_ptdf_of_islanded
+      hconn hsep hbal hP_cut).2]
   ext m
   rw [mulVec, dotProduct, mulVec, dotProduct, G.sum_univ_eq_sum_nonRef
-    (fun v ↦ G.contLineSusceptance l m v * (G.liftedInvSusceptanceMatrix *ᵥ P) v)
-    (by rw [G.liftedInvSusceptanceMatrix_mulVec_refBus P, mul_zero])]
+    (fun v ↦ G.contLineSusceptance l m v * (G.liftedRefIslandInvSusceptanceMatrix l *ᵥ P) v)
+    (by rw [G.liftedRefIslandInv_mulVec_refBus l P, mul_zero])]
   refine Finset.sum_congr rfl fun u _ ↦ ?_
-  rw [submatrix_apply, id_eq, G.liftedInvSusceptanceMatrix_mulVec_of_ne P u.2,
-    method1IntermediateAngles_apply]
+  rw [submatrix_apply, id_eq, hagree_ref u]
 
 end IslandedMatrices
 
@@ -701,7 +854,7 @@ variable {V E : Type*} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
 
 /-- Literal intermediate vector `(x_l / H^0[i,j]) • (X^0[:,i] - X^0[:,j])` as printed in the source
 statement of Method I. -/
-noncomputable def literalEq14Delta (G : PowerGrid V E) (l : E)
+@[expose] noncomputable def literalEq14Delta (G : PowerGrid V E) (l : E)
     (i j : {v : V // v ≠ G.refBus}) : {v : V // v ≠ G.refBus} → ℝ :=
   (G.reactance l / G.susceptanceMatrix i j) • G.immlColDiffReduced l
 theorem literalEq14Delta_def (G : PowerGrid V E) (l : E) (i j : {v : V // v ≠ G.refBus}) :
@@ -712,6 +865,7 @@ theorem literalEq14Delta_def (G : PowerGrid V E) (l : E) (i j : {v : V // v ≠ 
       (G.reactance l / G.susceptanceMatrix i j) * G.immlColDiffReduced l u := rfl
 
 /-- Literal reduced angle formula using `literalEq14Delta`. -/
+@[expose]
 noncomputable def literalEq13Angles (G : PowerGrid V E) (l : E) (i j : {v : V // v ≠ G.refBus})
     (P_red : {v : V // v ≠ G.refBus} → ℝ) : {v : V // v ≠ G.refBus} → ℝ :=
   let θ' := G.method1IntermediateAngles P_red; let δ := literalEq14Delta G l i j
@@ -727,7 +881,7 @@ theorem literalEq13Angles_def (G : PowerGrid V E) (l : E) (i j : {v : V // v ≠
       θ' u - ((θ' i - θ' j) / ((G.susceptanceMatrix i j)⁻¹ + δ i - δ j)) * δ u := rfl
 
 /-- Literal Method III scalar sensitivity factor with leading denominator term `1 / x_l`. -/
-noncomputable def literalEq19Alpha (G : PowerGrid V E) (l m : E) : ℝ :=
+@[expose] noncomputable def literalEq19Alpha (G : PowerGrid V E) (l m : E) : ℝ :=
   ((G.liftedInvSusceptanceMatrix (G.fromNode l) (G.toNode m) -
       G.liftedInvSusceptanceMatrix (G.fromNode l) (G.fromNode m)) -
     (G.liftedInvSusceptanceMatrix (G.toNode l) (G.toNode m) -
@@ -757,7 +911,7 @@ theorem literalEq19Alpha_def (G : PowerGrid V E) (l m : E) : literalEq19Alpha G 
             G.liftedInvSusceptanceMatrix (G.toNode l) (G.fromNode l))) := rfl
 
 /-- Literal Method III reduced row formula with leading factor `x_m` and `literalEq19Alpha`. -/
-noncomputable def literalEq18PTDFRow (G : PowerGrid V E) (l m : E) :
+@[expose] noncomputable def literalEq18PTDFRow (G : PowerGrid V E) (l m : E) :
     {v : V // v ≠ G.refBus} → ℝ :=
   fun u ↦ G.reactance m * ((G.liftedInvSusceptanceMatrix u.1 (G.fromNode m) -
       G.liftedInvSusceptanceMatrix u.1 (G.toNode m)) -
@@ -864,11 +1018,11 @@ private lemma uniform_triangleGrid_invContSusceptanceMatrix_two (c : ℝ) (hc : 
     all_goals field_simp
   rw [Matrix.inv_eq_right_inv hmul]
 
-/-- **Compiling Counterexample to Literal Method I (`arXiv:2407.14124v1`, Eqs. (13)--(14))**: on the
+/-- **Compiling Counterexample to Literal Method I (`arXiv:2407.14124v1`, Eqs. (15)--(16))**: on the
 unit-reactance three-bus triangle grid (`x = 1`), outaging branch `2` (`1 → 2`) under balanced
 injection `P = ![-1, 1, 0]` satisfies all standing assumptions (`IsRefConnected`,
 `IsPostRefConnected 2`, distinct non-reference endpoints `1 ≠ 2`, unique branch between `1` and `2`,
-nonzero `H^0[1,2] = -1`, nonzero literal denominator `-5/3`), yet literal Eqs. (13)--(14) evaluate
+nonzero `H^0[1,2] = -1`, nonzero literal denominator `-5/3`), yet literal Eqs. (15)--(16) evaluate
 to `3/5` at bus `1` whereas the true post-contingency angle (`method2Angles` = `method1Angles` =
 `repairedEq13Angles`) at bus `1` is `1`. -/
 theorem literalEq13Eq14_counterexample_triangleGrid :
@@ -961,11 +1115,11 @@ private lemma liftedInvSusceptanceMatrix_of_ne {V E : Type*} [Fintype V] [Decida
   split_ifs
   rfl
 
-/-- **Compiling Counterexample to Literal Method III (`arXiv:2407.14124v1`, Eqs. (18)--(19))**: on
+/-- **Compiling Counterexample to Literal Method III (`arXiv:2407.14124v1`, Eqs. (20)--(21))**: on
 the uniform reactance-`2` three-bus triangle grid (`x = 2`), outaging branch `2` (`1 → 2`) and
 monitoring active branch `0` (`1 → 0`, `0 ≠ 2`) satisfies all standing assumptions
 (`IsRefConnected`, `IsPostRefConnected 2`, nonzero literal denominator `-5/6`), yet literal
-Eqs. (18)--(19) evaluate at bus `1` to `8/5` whereas the true post-contingency PTDF entry
+Eqs. (20)--(21) evaluate at bus `1` to `8/5` whereas the true post-contingency PTDF entry
 (`contReducedPTDFMatrix` = `method4PTDFRow` = `method3PTDFRow`) is `1`. -/
 theorem literalEq18Eq19_counterexample_triangleGrid :
     let G := triangleGrid 2 2 2 (by norm_num) (by norm_num) (by norm_num)

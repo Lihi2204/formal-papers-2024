@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arian L. von Blanckenburg, Philip K.
    Schwartz, "On gauge transformations in twistless-torsional Newton--Cartan geometry",
-   arXiv:2402.05105 (v1), https://arxiv.org/abs/2402.05105v1, DOI:
+   arXiv:2402.05105 (v3), https://arxiv.org/abs/2402.05105v3, DOI:
    https://doi.org/10.1088/1361-6382/ae1801. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -27,7 +27,7 @@ import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 # Twistless-Torsional Newton--Cartan Geometry: Boost Covectors and Bargmann Forms
 
 This module continues the formalization of Section 2 of von Blanckenburg and
-Schwartz (`arXiv:2402.05105v1`), constructing smooth local boost covectors `β` between unit timelike
+Schwartz (`arXiv:2402.05105v3`), constructing smooth local boost covectors `β` between unit timelike
 vector fields, local orthonormal Galilei frames `(v, e_a)`, and global Bargmann forms from
 `O(n)`-invariant local frame actions obeying Eq. (2.5).
 

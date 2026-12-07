@@ -1,18 +1,20 @@
-# Formalization of *Multiple-Target Detection in Cell-Free Massive MIMO-Assisted ISAC* (`arXiv:2404.17263v1`)
+# Formalization of *Multiple-Target Detection in Cell-Free Massive MIMO-Assisted ISAC* (`arXiv:2404.17263v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Multiple-Target Detection in Cell-Free Massive MIMO-Assisted ISAC*
 - **Author(s)**: Mohamed Elfiatoure, Mohammadali Mohammadi, Hien Quoc Ngo, Hyundong Shin, Michail Matthaiou
 - **Copyright**: Copyright © 2024 Mohamed Elfiatoure, Mohammadali Mohammadi, Hien Quoc Ngo, Hyundong Shin, Michail Matthaiou (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2404.17263 (`arXiv:2404.17263v1`); arXiv cs.IT (2024)
+- **Source**: https://arxiv.org/abs/2404.17263 (`arXiv:2404.17263v2`); arXiv cs.IT (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Verification
 
-All mathematical definitions, derivations, intermediate lemmas, propositions, algorithms, and asymptotic/optimization theorems in Sections II–IV and Appendices A–B of `Final.tex` (`arXiv:2404.17263v1`) are formalized in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) via canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers.
+All mathematical definitions, derivations, intermediate lemmas, propositions, algorithms, and asymptotic/optimization theorems in Sections II–IV and Appendices A–B of `Final.tex` (`arXiv:2404.17263v2`) are formalized in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) via canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers.
 
 - **Empirical simulation section**: Section V (*Numerical Examples*, Figures 2–7 and Table 2) consists of empirical simulation figures and solver timing benchmarks rather than mathematical theorems, and is outside the formalization scope.
 - **Source discrepancies & repairs**: Six statement or proof-step discrepancies identified during formalization (in Appendix A, Eq. `(19)`, Eq. `(28)`, Algorithm 2, Eq. `(55)`, and the joint convexity statement for `(P5)`) are documented with verified counterexamples and proved sharp repairs in [Formalization Notes](#formalization-notes).
@@ -43,7 +45,7 @@ Root umbrella: [Papers/arxiv_2404_17263.lean](Papers/arxiv_2404_17263/).
 
 ## Formalization Notes
 
-All citations refer to the compiled LaTeX source `Final.tex` of Mohamed Elfiatoure, Mohammadali Mohammadi, Hien Quoc Ngo, Hyundong Shin, and Michail Matthaiou, *Multiple-Target Detection in Cell-Free Massive MIMO-Assisted ISAC* (`arXiv:2404.17263v1`). Each item below is accompanied in the Lean formalization by a compiling counterexample satisfying all standing assumptions of the paper together with a proved sharp repair under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+All citations refer to the compiled LaTeX source `Final.tex` of Mohamed Elfiatoure, Mohammadali Mohammadi, Hien Quoc Ngo, Hyundong Shin, and Michail Matthaiou, *Multiple-Target Detection in Cell-Free Massive MIMO-Assisted ISAC* (`arXiv:2404.17263v2`). Each item below is accompanied in the Lean formalization by a compiling counterexample satisfying all standing assumptions of the paper together with a proved sharp repair under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 1. Appendix A Proof of Lemma 1 (`Final.tex`, lines 1547 & 1613)
 

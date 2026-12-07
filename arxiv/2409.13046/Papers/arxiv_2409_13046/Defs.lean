@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Haim Bar, Vladimir Pozdnyakov, "High
-   Dimensional Space Oddity", arXiv:2409.13046 (v1), https://arxiv.org/abs/2409.13046. Original
+   Dimensional Space Oddity", arXiv:2409.13046 (v2), https://arxiv.org/abs/2409.13046. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,12 +19,12 @@ public import TauCeti.Geometry.Euclidean.Volume.Sphere
 public import TauCeti.Probability.Distributions.Rademacher.Basic
 
 /-!
-# Shared Geometric and Probabilistic Definitions for `arXiv:2409.13046v1`
+# Shared Geometric and Probabilistic Definitions for `arXiv:2409.13046v2`
 
 This module defines the Euclidean cube-vertex ball arrangements, hyperspherical caps, ray and
 line shadows on the circumscribing hypersphere, random-line distance and angle functionals, and
 hypercube latitude sets studied in Bar and Pozdnyakov, *High Dimensional Space Oddity*
-(`arXiv:2409.13046v1`), under standard Lean axioms.
+(`arXiv:2409.13046v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -65,7 +65,7 @@ hypercube latitude sets studied in Bar and Pozdnyakov, *High Dimensional Space O
 
 ## Formalization notes
 
-* In `SpaceOddityArxiv1.tex` Section 3 (`arXiv:2409.13046v1`), `sphereDotCap` and `sphereAngleCap`
+* In `SpaceOddityArxiv1.tex` Section 3 (`arXiv:2409.13046v2`), `sphereDotCap` and `sphereAngleCap`
   normalize the pole $\mathbf{v} \in S^{n-1}(R)$ by $R$ and $R^2$ so all three cap descriptions
   coincide for general radius $R > 0$; see `Papers/arxiv_2409_13046/README.md`.
 -/

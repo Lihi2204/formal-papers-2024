@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Santiago Fernández,
    J. Alfonso Bailón-Martínez, Juan E. Galeote-Cazorla, and F. Javier López-Martínez,
    "Analytical Characterization of the Operational Diversity Order in Fading Channels",
-   arXiv:2405.09336 (v1), https://arxiv.org/abs/2405.09336. Original paper copyright (c) 2024
+   arXiv:2405.09336 (v3), https://arxiv.org/abs/2405.09336. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4;
@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 Formalization of Section IV-D ("When conventional DO is not applicable") and Abstract (iii) of
 Fernández et al., *Analytical Characterization of the Operational Diversity Order in Fading
 Channels*
-(`arXiv:2405.09336v1`). Covers single Rayleigh fading (`rayleighPDF`, `rayleighCDF`,
+(`arXiv:2405.09336v3`). Covers single Rayleigh fading (`rayleighPDF`, `rayleighCDF`,
 `rayleighODO`, Eq. (16), `ProbabilityTheory.exponentialPDFReal 1` / `expMeasure 1`) and cascaded
 Rayleigh fading (`cascadedRayleighPDF`, `cascadedRayleighCDF`, `cascadedRayleighODO`, Eq. (15)
 `\label{ODO_cas}`, via canonical `Real.besselK`), including $0 < \delta_{\mathrm{cas}} < 1$,

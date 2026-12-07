@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Akinori Nishino, Naomichi Hatano, "Exact
    time-evolving scattering states in open quantum-dot systems with an interaction: Discovery of
-   time-evolving resonant states", arXiv:2403.10251 (v1), https://arxiv.org/abs/2403.10251, DOI:
+   time-evolving resonant states", arXiv:2403.10251 (v3), https://arxiv.org/abs/2403.10251, DOI:
    https://doi.org/10.1088/1751-8121/ad4d31. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -37,7 +37,7 @@ import Mathlib.Tactic.Ring
 
 This module proves $L^2$-normalizability at all times $t \in \mathbb{R}$ and exact two-electron
 probability conservation for the time-evolving two-body resonant state constructed in
-`Papers.arxiv_2403_10251.TwoBodyResonantStates` (Section 4.2 of `arXiv:2403.10251v1`), along
+`Papers.arxiv_2403_10251.TwoBodyResonantStates` (Section 4.2 of `arXiv:2403.10251v3`), along
 with an explicit intended-domain non-vacuity benchmark on an interacting parallel double
 quantum-dot system.
 
@@ -55,7 +55,7 @@ quantum-dot system.
 
 ## Source correspondence
 
-- `t-dep-DQD_20240223_arXiv.tex` (`arXiv:2403.10251v1`):
+- `t-dep-DQD_20240223_arXiv.tex` (`arXiv:2403.10251v3`):
   - $L^2$-normalizability and two-electron probability conservation: Section 4.2, lines 2319–2327.
 
 ## Formalization Notes

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Doulaye Dembele, "A Power Method for
-   Computing Singular Value Decomposition", arXiv:2410.23999v3, https://arxiv.org/abs/2410.23999v3.
+   Computing Singular Value Decomposition", arXiv:2410.23999v4, https://arxiv.org/abs/2410.23999v4.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical

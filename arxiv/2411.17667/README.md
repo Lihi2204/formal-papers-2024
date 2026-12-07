@@ -1,8 +1,10 @@
 # Rapid Bayesian Computation and Estimation for Neural Networks via Log-Concave Coupling
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Curtis McDonald, Andrew R. Barron
 - **Journal**: *Math. Stat. Learn.* (2026), DOI `10.4171/MSL/59`
-- **Source**: `arXiv:2411.17667` (`McDonald_Barron_Log_Concave_arxiv_august_2026.tex`, compiled lines 1–1578)
+- **Source**: `arXiv:2411.17667v4` (`McDonald_Barron_Log_Concave_arxiv_august_2026.tex`, compiled lines 1–1578)
 - **Root module**: [`Papers.arxiv_2411_17667`](Papers/arxiv_2411_17667/)
 - **Axioms**: Standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)
 

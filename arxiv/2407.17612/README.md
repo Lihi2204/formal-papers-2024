@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2407.17612`: *New Topologies Derived from the Old One via Ideals*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record eight statement discrepancies observed while formalizing the compiled source
@@ -53,7 +55,10 @@ amended theorem.
      maximal ideal on $\mathbb{N}$ extending `Order.Ideal.finite ℕ` that is not of the form
      `complPrincipal A` for any singleton $A$;
      [`isMaximal_iff_exists_singleton_complPrincipal`](Papers/arxiv_2407_17612/MaximalMinimal.lean) proves the full
-     equivalence under `[Finite X]`, while
+     equivalence under `[Finite X]`,
+     [`isMaximal_and_principal_iff_exists_singleton_complPrincipal`](Papers/arxiv_2407_17612/MaximalMinimal.lean)
+     characterizes singleton complement-principal ideals on arbitrary types $X$ as maximal
+     principal ideals, while
      [`isMaximal_of_eq_complPrincipal_singleton`](Papers/arxiv_2407_17612/MaximalMinimal.lean) retains the unconditional
      backward implication.
 
@@ -159,10 +164,10 @@ amended theorem.
   https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of
   CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2407_17612.lean` and
-  `Papers/arxiv_2407_17612/*.lean`) and the companion `README.md` are an AI-generated
-  mathematical formalization adapted from the source preprint. No endorsement by or affiliation
-  with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2407_17612/*.lean`)
+  and the companion `README.md` are an AI-generated mathematical formalization adapted from the
+  source preprint. No endorsement by or affiliation with the original authors or copyright holders
+  is implied.
 
 ## Scope & Foundations
 
@@ -179,7 +184,8 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `so
   = \mathcal{I}(A^c)$, prime and complement characterizations of maximal ideals, the dichotomy and
   $T_0$ separation theorem for $\tau^*(\mathcal{I})$, order-atom and cardinality-$2$ / singleton
   characterizations of minimal ideals, duality between minimal principal ideals and maximal
-  complement-principal ideals, and the finite-carrier characterization of maximal ideals.
+  complement-principal ideals, and the finite-carrier and principal-ideal classifications of
+  maximal ideals.
 - **Ideal Quotients and Annihilators (Sections 4–5)**: the ideal quotient $(\mathcal{I}:
   \mathcal{J})$, basic order/antitonicity/infimum identities, finite non-reversibility witnesses on
   a three-element set, maximal-ideal characterizations via ideal quotients, annihilators
@@ -219,13 +225,16 @@ in `## Formalization Notes`.
 | §4–5 (lines 289–603) | Ideal quotient $(\mathcal{I} : \mathcal{J})$, finite quotient examples, annihilator $\mathrm{Ann}(\mathcal{J})$, faithful families, $\mathcal{I}_f$, $\mathrm{Ann}(\mathrm{Ann}(\mathcal{J})) = \mathcal{I}(\bigcup \mathcal{J})$, minimal–annihilator duality, density criterion | [`QuotientAnnihilator.lean`](Papers/arxiv_2407_17612/QuotientAnnihilator.lean) |
 | §6 (lines 605–927) | Sharp operator $A^\sharp$, $A^\sharp = A^*(\mathrm{Ann}(\mathcal{I}))$, $A^\sharp \cup A^* = \overline{A}$, Kuratowski closure $\mathrm{cl}^\sharp$, sharp topology $\tau^\sharp$, $\Psi^\sharp$, $\tau = \tau^* \cap \tau^\sharp$, minimal/maximal consequences | [`SharpTopology.lean`](Papers/arxiv_2407_17612/SharpTopology.lean) |
 | §7–8 (lines 931–1038) | $*$- and $\sharp$-continuity, continuity decomposition, $\mathbb{R}$ counterexamples, density of $\mathbb{Q}$, Hausdorff preservation, Hausdorff spaces on $\mathbb{R}$ with $\mathbb{Q}$ clopen / irrationals non-dense / $\mathcal{I}(\mathbb{N})$ disconnected | [`ContinuityApplications.lean`](Papers/arxiv_2407_17612/ContinuityApplications.lean) |
-| Umbrella re-export | Re-exports all four modules under `Papers.arxiv_2407_17612` | [`Papers/arxiv_2407_17612.lean`](Papers/arxiv_2407_17612/) |
 
 ## Verification
 
 ```bash
 lake build
-lake exe runLinter --no-build
-lake exe module-system Papers.arxiv_2407_17612
-lake exe axioms --module Papers.arxiv_2407_17612
+lake exe runLinter --no-build Papers.arxiv_2407_17612.MaximalMinimal \
+  Papers.arxiv_2407_17612.QuotientAnnihilator Papers.arxiv_2407_17612.SharpTopology \
+  Papers.arxiv_2407_17612.ContinuityApplications
+lake exe module-system Papers.arxiv_2407_17612.MaximalMinimal \
+  Papers.arxiv_2407_17612.QuotientAnnihilator Papers.arxiv_2407_17612.SharpTopology \
+  Papers.arxiv_2407_17612.ContinuityApplications
+lake exe axioms --module Papers.arxiv_2407_17612.ContinuityApplications
 ```

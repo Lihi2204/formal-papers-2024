@@ -1,21 +1,23 @@
-# Formalization of `arXiv:2407.06378v1` (Gough–Amini)
+# Formalization of `arXiv:2407.06378v2` (Gough–Amini)
 
-Lean 4 formalization of John E. Gough and Nina H. Amini, *An Exact Formula for Quantum Entropy Production along Quantum Trajectories* (`arXiv:2407.06378v1`), building strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no `sorry`s and no additional axioms.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of John E. Gough and Nina H. Amini, *An Exact Formula for Quantum Entropy Production along Quantum Trajectories* (`arXiv:2407.06378v2`), building strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no `sorry`s and no additional axioms.
 
 ## Source & Attribution
 
 - **Title**: *An Exact Formula for Quantum Entropy Production along Quantum Trajectories*
 - **Author(s)**: John E. Gough, Nina H. Amini
 - **Copyright**: Copyright © 2024 John E. Gough, Nina H. Amini (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2407.06378 (`arXiv:2407.06378v1`); arXiv quant-ph (2024)
+- **Source**: https://arxiv.org/abs/2407.06378 (`arXiv:2407.06378v2`); arXiv quant-ph (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Mathematical Notes
 
-- All compiled mathematical definitions, constructions, lemmas, propositions, theorems, and corollaries of `main.tex` (`arXiv:2407.06378v1`) are formalized in `Papers.arxiv_2407_06378` on canonical `Matrix s s ℂ`, `CStarMatrix`, `QuantumChannel`, `QuantumInstrument`, `Matrix.vonNeumannEntropy`, `Matrix.relativeEntropy`, `Matrix.gklsGenerator`, `Matrix.traceSpectralHessianCLM`, `TauCeti.pauli`, and `ProbabilityTheory.IsFiniteDimItoProcess` carriers under standard Lean axioms.
-- Seven verified statement discrepancies in `arXiv:2407.06378v1` are resolved with explicit counterexample witnesses and repaired theorems (see [Formalization Notes](#formalization-notes)): the omitted $\sqrt{\eta}$ factor in Theorem 1 (`eq:dS`), the omitted $-\lambda \widehat{\rho}$ term at `(0, 0)` in `eq:Sigma`, the spectral-ratio condition for antidiagonal ($\lambda_{\max} \le 2\lambda_{\min}$) and $\mathbb{N} \times \mathbb{N}$ ($\lambda_{\max} \le \tfrac{3}{2}\lambda_{\min}$) convergence of `eq:Sigma`, the $O(\tau)$ top-left `(0, 0)` block of $V(\tau)$, nonnegativity $L_n \ge 0$ vs. strict positivity of Holevo loss, right-factor ordering in Paycha's formula at the operator level, and the variance formula $\Sigma_{\mathrm{exact}}(\eta, L, \rho) = -2\eta\,\mathrm{Var}_\rho(L)$ when $[L, \rho] = 0$ with $L = L^\ast$.
+- All compiled mathematical definitions, constructions, lemmas, propositions, theorems, and corollaries of `main.tex` (`arXiv:2407.06378v2`) are formalized in `Papers.arxiv_2407_06378` on canonical `Matrix s s ℂ`, `CStarMatrix`, `QuantumChannel`, `QuantumInstrument`, `Matrix.vonNeumannEntropy`, `Matrix.relativeEntropy`, `Matrix.gklsGenerator`, `Matrix.traceSpectralHessianCLM`, `TauCeti.pauli`, and `ProbabilityTheory.IsFiniteDimItoProcess` carriers under standard Lean axioms.
+- Seven verified statement discrepancies in `arXiv:2407.06378v2` are resolved with explicit counterexample witnesses and repaired theorems (see [Formalization Notes](#formalization-notes)): the omitted $\sqrt{\eta}$ factor in Theorem 1 (`eq:dS`), the omitted $-\lambda \widehat{\rho}$ term at `(0, 0)` in `eq:Sigma`, the spectral-ratio condition for antidiagonal ($\lambda_{\max} \le 2\lambda_{\min}$) and $\mathbb{N} \times \mathbb{N}$ ($\lambda_{\max} \le \tfrac{3}{2}\lambda_{\min}$) convergence of `eq:Sigma`, the $O(\tau)$ top-left `(0, 0)` block of $V(\tau)$, nonnegativity $L_n \ge 0$ vs. strict positivity of Holevo loss, right-factor ordering in Paycha's formula at the operator level, and the variance formula $\Sigma_{\mathrm{exact}}(\eta, L, \rho) = -2\eta\,\mathrm{Var}_\rho(L)$ when $[L, \rho] = 0$ with $L = L^\ast$.
 - Minor typographic slips in `main.tex`—the duplicated word "satisfies" at l. 135, `\rho_{n-1}` vs. `\widehat{\rho}_{n-1}` in `\lambda_{n-1}` at l. 371, and `\widehat{\rho}(t) L` omitting `^\ast` at l. 384 (matching `\widehat{\rho}_t L^\ast` in `eq:SME` at l. 118 and `\widehat{\rho}_{n-1} L^\ast` in `eq:discrete_filter` at l. 368)—are reconciled cleanly with `eq:SME` and `eq:discrete_filter`.
 
 ## Module Map
@@ -37,7 +39,7 @@ Supporting paper-independent library prerequisites formalized in `PaperLib` and 
 
 ## Formalization Notes
 
-All discrepancies below refer to the compiled LaTeX source `main.tex` of John E. Gough and Nina H. Amini, *An Exact Formula for Quantum Entropy Production along Quantum Trajectories* (`arXiv:2407.06378v1`). Every counterexample and repaired theorem is formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) on genuine matrix and Wiener-space carriers.
+All discrepancies below refer to the compiled LaTeX source `main.tex` of John E. Gough and Nina H. Amini, *An Exact Formula for Quantum Entropy Production along Quantum Trajectories* (`arXiv:2407.06378v2`). Every counterexample and repaired theorem is formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) on genuine matrix and Wiener-space carriers.
 
 ### 1. Missing $\sqrt{\eta}$ Efficiency Factor in `eq:dS` (`main.tex`, ll. 140–141, 662–663)
 

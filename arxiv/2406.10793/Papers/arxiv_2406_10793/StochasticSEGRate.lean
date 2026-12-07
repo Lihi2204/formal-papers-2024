@@ -613,7 +613,7 @@ theorem sseg_expected_lyap_Ico_gen {F : H → H} {L : ℝ} (hL : 0 < L)
     rw [Finset.sum_Ico_succ_top hm]; linarith
 
 /-- Repaired Theorem `thm:ssegrate` (`Manuscript.tex:1363-1377`, `1412-1504`): cumulative
-expected Lyapunov bound for stochastic SEG+ (`\eqref{eq:ssega}`--`\eqref{eq:ssegd}`). -/
+expected Lyapunov bound for stochastic SEG+ (Eqs. (50a)–(50d), `eq:ssega`–`eq:ssegd`). -/
 theorem sseg_expected_lyap_le {F : H → H} {L : ℝ} (hL : 0 < L)
     (hF_lip : ∀ x y : H, ‖F x - F y‖ ≤ L * ‖x - y‖) (hF_mono : IsMonotoneOperator F)
     {z_star : H} (hz_star : z_star ∈ zeroSet (ofFun F)) {α β C A B : ℕ → ℝ}

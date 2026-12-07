@@ -1,5 +1,7 @@
 # Lean 4 Formalization of `arXiv:2409.07099`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization of *New boundes for Sombor index of Graphs* by Maryam Mohammadi and Hasan Barzegar (`arXiv:2409.07099v1`, `Main.tex`) in Lean 4.
 
 ## Scope & Status
@@ -7,19 +9,11 @@ Formalization of *New boundes for Sombor index of Graphs* by Maryam Mohammadi an
 All proofs in `Papers.arxiv_2409_07099` are verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
 
 - Every sound definition, remark, inequality, and theorem in Sections 1–9 of `Main.tex` is formalized on canonical shared carriers (`SimpleGraph`, `EuclideanSpace ℝ (Fin 2)`, `SimpleGraph.{somborIndex,reducedSomborIndex,averageSomborIndex,forgottenIndex,degreeTopologicalIndex,geometricArithmeticIndex,symmetricDivisionDegIndex}`, `SimpleGraph.agWeight`, `ProbabilityTheory.{sampleMean,sampleVariance,sampleStdDev}`, and `Real.eulerMascheroniConstant`).
-- Three compiled claims in `arXiv:2409.07099` do not hold as stated and have been formally disproved under standard Lean axioms (see [Formalization Notes](#formalization-notes) and **Refuted Key Results** below):
+- Three compiled claims in `arXiv:2409.07099` do not hold as stated and have been formally disproved under standard Lean axioms (see [Formalization Notes](#formalization-notes) below):
   1. **Theorem 5.3** (`Main.tex:543-548`): the inequalities and "if" equality condition hold, while the "only if" equality characterization is disproved on $T_9 \sqcup K_{1,3}$ and replaced by a sharp necessary-and-sufficient characterization.
   2. **Theorem 5.4** (`Main.tex:584-628`): the ratio bounds $0 \le r_m(z) \le 1$ hold, while the claimed asymptotic limit $\lim_{m \to \infty} r_m(z) = e^{-\gamma}$ is refuted on connected cycle graphs $C_m$ ($m \ge 3$).
   3. **Theorem 8.4** (`Main.tex:855-897`): the lower bound $\sqrt{2}\delta GA(G) \le SO(G)$ holds, while the upper bound $SO(G) \le \sqrt{2}(n - 1) GA(G)$ is refuted on $K_{1,6}$ and $K_{2,14}$ (even with $\delta \ge 2$) and replaced by a sharp upper bound in terms of $\delta$ and $\Delta$.
 - Section 10 (*Conclusion*) is prose-only and introduces no additional mathematical claims.
-
-## Refuted Key Results
-
-- **Theorem 5.4** (`Main.tex:584-600`, `arXiv:2409.07099`): The claimed limit $\lim_{m \to \infty} \frac{m R_g}{SO(G)} = e^{-\gamma}$ is formally disproved in `Papers.arxiv_2409_07099.theorem_5_4_limit_refuted` and `Papers.arxiv_2409_07099.not_forall_connected_tendsto_somborRatio_exp_neg_gamma` (with standing-hypothesis witness `Papers.arxiv_2409_07099.cycleGraph_standing_witness` showing $C_m$ is connected with $m$ vertices and $m$ edges for every $m \ge 3$, and `Papers.arxiv_2409_07099.somborRatio_cycleGraph` proving $r_m(C_m) = 1$). See `## Formalization Notes`.
-  - Downstream results not formalized (depend on refuted Theorem 5.4): None.
-- **Theorem 8.4, right inequality** (`Main.tex:855-866`, `arXiv:2409.07099`): The claimed upper bound $SO(G) \le \sqrt{2}(n - 1) GA(G)$ is formally disproved on $K_{1,6}$ (`Papers.arxiv_2409_07099.theorem_8_4_right_refuted_K1_6`) and on the connected $\delta = 2$ graph $K_{2,14}$ (`Papers.arxiv_2409_07099.theorem_8_4_right_refuted_K2_14`, `Papers.arxiv_2409_07099.not_theorem_8_4_right`), with adjusted formulation `Papers.arxiv_2409_07099.theorem_8_4_right_repaired`. See `## Formalization Notes`.
-  - Downstream results not formalized (depend on refuted Theorem 8.4 right inequality): None.
-- **Theorem 5.3, "only if" equality claim** (`Main.tex:543-548`, `arXiv:2409.07099`): Disproved for both inequalities on $T_9 \sqcup K_{1,3}$ in `Papers.arxiv_2409_07099.theorem_5_3_left_only_if_counterexample` and `Papers.arxiv_2409_07099.theorem_5_3_right_only_if_counterexample`, with sharp iff characterizations in `Papers.arxiv_2409_07099.theorem_5_3_left_eq_iff` and `Papers.arxiv_2409_07099.theorem_5_3_right_eq_iff`. See `## Formalization Notes`.
 
 ## Module Map
 

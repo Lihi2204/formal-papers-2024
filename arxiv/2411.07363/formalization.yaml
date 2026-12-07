@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2411.07363"
-  description: "Lean 4 formalization of \"Intuitionistic logic, dual intuitionistic logic, and modality\" (arXiv:2411.07363v1)."
+  description: "Lean 4 formalization of \"Intuitionistic logic, dual intuitionistic logic, and modality\" (arXiv:2411.07363v4)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -22,7 +22,7 @@ sources:
     url: "https://arxiv.org/abs/2411.07363"
     source_category: "arxiv"
     arxiv: "2411.07363"
-    arxiv_version: "v1"
+    arxiv_version: "v4"
     submitted_date: "2024-11-11"
     updated_date: "2024-11-22"
 

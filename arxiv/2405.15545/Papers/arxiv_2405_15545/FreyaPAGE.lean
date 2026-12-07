@@ -43,7 +43,7 @@ stochastic execution traces and wall-clock time-complexity theorems live in
   `Papers.arxiv_2405_15545.freyaPAGE_importance_iter_complexity`.
 
 ## Source correspondence
-In `neurips_2024.tex` (`arXiv:2405.15545v1`): `\label{algorithm:rennala_page_gen}` and
+In `neurips_2024.tex` (`arXiv:2405.15545v2`): `\label{algorithm:rennala_page_gen}` and
 `\label{algorithm:rennala_page_gen_any}` (`pageState`, `pageTrajPMF`, `freyaPAGEState`,
 `freyaPAGENiceState`, `freyaPAGEImportanceState`); `\label{thm:page_rate}` (`pageLyapunov`,
 `page_general_iter_complexity`, `freyaPAGE_iter_complexity`); `\label{thm:page_iter_nice}`
@@ -51,7 +51,7 @@ In `neurips_2024.tex` (`arXiv:2405.15545v1`): `\label{algorithm:rennala_page_gen
 (`freyaPAGE_importance_iter_complexity`).
 
 ## Formalization Notes
-In `neurips_2024.tex` (`arXiv:2405.15545v1`), Section `\label{sec:importance}` writes
+In `neurips_2024.tex` (`arXiv:2405.15545v2`), Section `\label{sec:importance}` writes
 `∑_{i=1}^n L_j` instead of `∑_{j=1}^m L_j`; `freyaPAGE_importance_iter_complexity` normalizes over
 all `m` data samples via `importanceWeight`.
 -/

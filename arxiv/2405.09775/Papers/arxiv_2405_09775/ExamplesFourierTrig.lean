@@ -19,7 +19,7 @@ public import TauCeti.Analysis.Distribution.TemperedDistribution.Lp
 # Exponential-Type Entire Functions and Bilateral Bounds on `ℝ^d`
 
 This module formalizes the first part of Section 4, Example 1 of Oleh Lopushansky's paper
-(`arXiv:2405.09775v1`, `oll2024.tex` lines 749–772; see `ExamplesFourierBesov.lean` for the
+(`arXiv:2405.09775v2`, `oll2024.tex` lines 749–772; see `ExamplesFourierBesov.lean` for the
 classic Besov scale coincidence `B_{p,τ}^s(ℝ^d)` at `L773–778` across all `0 < τ ≤ ∞`):
 
 * **Exponential-type entire functions on `ℝ^d` (`ℰ_p(ℝ^d)`)**:

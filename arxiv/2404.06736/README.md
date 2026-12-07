@@ -1,7 +1,9 @@
-# Formalization of *New Partial Orders of Polar Codes for BMSC* (`arXiv:2404.06736v1`)
+# Formalization of *New Partial Orders of Polar Codes for BMSC* (`arXiv:2404.06736v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Formalization in Lean 4 of Liuquan Yao, Zhichao Liu, Yuan Li, Huazi Zhang, Jun Wang, Guiying Yan,
-and Zhiming Ma, *"New Partial Orders of Polar Codes for BMSC"* (`arXiv:2404.06736v1`), proved
+and Zhiming Ma, *"New Partial Orders of Polar Codes for BMSC"* (`arXiv:2404.06736v2`), proved
 **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s
 and zero extra axioms.
 
@@ -10,7 +12,7 @@ and zero extra axioms.
 - **Title**: *New Partial Orders of Polar Codes for BMSC*
 - **Author(s)**: Liuquan Yao, Zhichao Liu, Yuan Li, Huazi Zhang, Jun Wang, Guiying Yan, Zhiming Ma
 - **Copyright**: Copyright © 2024 Liuquan Yao, Zhichao Liu, Yuan Li, Huazi Zhang, Jun Wang, Guiying Yan, Zhiming Ma (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2404.06736 (`arXiv:2404.06736v1`); arXiv cs.IT (2024)
+- **Source**: https://arxiv.org/abs/2404.06736 (`arXiv:2404.06736v2`); arXiv cs.IT (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -19,7 +21,7 @@ and zero extra axioms.
 
 All mathematical definitions, remarks, lemmas, propositions, theorems, corollaries, proofs, and
 concrete Section 3.2 examples in `paper-PO-ieee-letters.tex`
-(`arXiv:2404.06736v1`) are formalized under standard Lean axioms inside `namespace Papers.arxiv_2404_06736`:
+(`arXiv:2404.06736v2`) are formalized under standard Lean axioms inside `namespace Papers.arxiv_2404_06736`:
 
 - **Verified paper results**: Sections 1–3 (including Table 1, Propositions 2.1–2.4,
   Definitions 2.1–2.3 and 3.1, Lemma 3.1, Propositions 3.1–3.8, Theorems 3.1–3.6, Corollary 3.5,
@@ -88,7 +90,7 @@ concrete Section 3.2 examples in `paper-PO-ieee-letters.tex`
   inequalities (`polarBecLE_zero_one_rep_zero_one_zero`, `polarBecLE_one_rep_zero_rep_iff`,
   `polarBecLE_of_count_le`).
 
-## Statement Mapping (`paper-PO-ieee-letters.tex`, `arXiv:2404.06736v1`)
+## Statement Mapping (`paper-PO-ieee-letters.tex`, `arXiv:2404.06736v2`)
 
 | Source item (`paper-PO-ieee-letters.tex`) | Lean declaration(s) in `Papers.arxiv_2404_06736` |
 | :--- | :--- |
@@ -125,11 +127,11 @@ concrete Section 3.2 examples in `paper-PO-ieee-letters.tex`
 
 All formalizations, counterexamples, and repaired statements below are checked in Lean 4
 exclusively **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) against
-`paper-PO-ieee-letters.tex` (`arXiv:2404.06736v1`).
+`paper-PO-ieee-letters.tex` (`arXiv:2404.06736v2`).
 
 ### 1. Sign Typo in Section 3.2, Example 6(c)
 
-- **Source location**: `paper-PO-ieee-letters.tex:839` (`arXiv:2404.06736v1`, Section 3.2, Example 6(c)).
+- **Source location**: `paper-PO-ieee-letters.tex:839` (`arXiv:2404.06736v2`, Section 3.2, Example 6(c)).
 - **Statement in source**: From $1010 \preceq_Z 0111$, the paper writes the $\beta$-expansion
   threshold as
   $$0 < \beta \le -\frac{1}{3} +
@@ -150,7 +152,7 @@ exclusively **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot
 
 ### 2. Length-10 Counterexample to Example 6(d)
 
-- **Source location**: `paper-PO-ieee-letters.tex:843` (`arXiv:2404.06736v1`, Section 3.2, Example 6(d)).
+- **Source location**: `paper-PO-ieee-letters.tex:843` (`arXiv:2404.06736v2`, Section 3.2, Example 6(d)).
 - **Statement in source**: "We find that $\beta \in [1, 2^{0.30}]$ meet all the POs $\preceq_Z$
   when $n \le 10$."
 - **Mathematical discrepancy**: Consider the length-$10$ paths $\alpha = 0101111100$ and

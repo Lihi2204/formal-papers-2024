@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hedy Attouch, Jalal Fadili, and Vyacheslav
    Kungurtsev, "The stochastic Ravine accelerated gradient method with general extrapolation
-   coefficients", arXiv:2403.04860 (v1), https://arxiv.org/abs/2403.04860. Original paper
+   coefficients", arXiv:2403.04860 (v2), https://arxiv.org/abs/2403.04860. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -23,7 +23,7 @@ Ravine accelerated gradient method `(RAG)_{\gamma_k}` for both deterministic seq
 pathwise stochastic rollouts `(SNAG)_{\alpha_k}` and `(SRAG)_{\alpha_{k+1}}`, together with the
 zero-objective free-oscillation formula and discrete Ravine velocity from Sections 1, 2, and 4 of
 Hedy Attouch, Jalal Fadili, and Vyacheslav Kungurtsev, *"The stochastic Ravine accelerated
-gradient method with general extrapolation coefficients"* (`arXiv:2403.04860v1`).
+gradient method with general extrapolation coefficients"* (`arXiv:2403.04860v2`).
 
 ## Main declarations
 
@@ -53,7 +53,7 @@ gradient method with general extrapolation coefficients"* (`arXiv:2403.04860v1`)
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2403.04860v1`):
+From `main.tex` (`arXiv:2403.04860v2`):
 - `(RAG)_{\gamma_k}` (`\label{eq:RAGgammak}`, lines 224–230):
   `Papers.«arxiv-2403.04860».IsRAGSeq`, `Papers.«arxiv-2403.04860».IsRAGSeqZero`.
 - `(NAG)_{\alpha_k}` (`\label{eq:NAGalphak}`, lines 379–385):

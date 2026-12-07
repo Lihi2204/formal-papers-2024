@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antoine Aspeel, Necmiye Ozay, "A Simulation
-   Preorder for Koopman-like Lifted Control Systems", arXiv:2401.14909 (v1),
+   Preorder for Koopman-like Lifted Control Systems", arXiv:2401.14909 (v2),
    https://arxiv.org/abs/2401.14909. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import TauCeti.Analysis.Convex.Polyhedron.Basic
 Formalizes Section 3.1 (Koopman-like lifted control systems, affine and unlifted specializations,
 lifted domains, solutions, maximal solutions, open-loop and closed-loop behaviors, specification
 satisfaction, and coincidence between unlifted systems and systems) of Antoine Aspeel and Necmiye
-Ozay, *A Simulation Preorder for Koopman-like Lifted Control Systems* (`arXiv:2401.14909v1`).
+Ozay, *A Simulation Preorder for Koopman-like Lifted Control Systems* (`arXiv:2401.14909v2`).
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ Ozay, *A Simulation Preorder for Koopman-like Lifted Control Systems* (`arXiv:24
 
 ## Source correspondence
 
-In `arxiv_v2.tex` (`arXiv:2401.14909v1`):
+In `arxiv_v2.tex` (`arXiv:2401.14909v2`):
 - `\label{sec:liftedSystems}`, `\label{def:liftedSystem}` (lines 92–107): `LiftedSystem`,
   `LiftedSystem.dimension`, `LiftedSystem.ψ_injective`, `LiftedSystem.g_surjective`,
   `LiftedSystem.IsAffine`, `LiftedSystem.ofAffine`, `System.toLiftedSystem`,

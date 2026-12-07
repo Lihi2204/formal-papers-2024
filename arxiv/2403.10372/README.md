@@ -1,5 +1,7 @@
 # Construction of All MDS and Involutory MDS Matrices (`arXiv:2403.10372`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of *"Construction of all MDS and involutory MDS matrices"* by Yogesh Kumar, P. R. Mishra, Susanta Samanta, Kishan Chand Gupta, and Atul Gaur (`arXiv:2403.10372`, DOI `10.3934/amc.2024033`).
 
 All definitions, lemmas, theorems, corollaries, algorithms, worked examples, Appendix A conditions, and exact Table 1 and Table 2 numerical counts ($\mathbb{F}_{2^2}$, $\mathbb{F}_{2^3}$, and $\mathbb{F}_{2^4}$) are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`, zero `native_decide`, and zero megatheorems.
@@ -9,7 +11,7 @@ All definitions, lemmas, theorems, corollaries, algorithms, worked examples, App
 - **Title**: *Construction of all MDS and involutory MDS matrices*
 - **Author(s)**: Yogesh Kumar, P. R. Mishra, Susanta Samanta, Kishan Chand Gupta, Atul Gaur
 - **Copyright**: Copyright © 2024 Yogesh Kumar, P. R. Mishra, Susanta Samanta, Kishan Chand Gupta, Atul Gaur (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2403.10372 (`arXiv:2403.10372`); DOI: https://doi.org/10.3934/amc.2024033
+- **Source**: https://arxiv.org/abs/2403.10372 (`arXiv:2403.10372v2`); DOI: https://doi.org/10.3934/amc.2024033
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

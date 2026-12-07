@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Disha Hegde, Mohamed Adil, Jon Cockayne,
-   "Calibrated Computation-Aware Gaussian Processes", arXiv:2410.08796 (v1),
-   https://arxiv.org/abs/2410.08796v1. Original paper copyright (c) 2025 the author(s), licensed
+   "Calibrated Computation-Aware Gaussian Processes", arXiv:2410.08796 (v2),
+   https://arxiv.org/abs/2410.08796v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -26,7 +26,7 @@ This module formalizes the Gramian nullspace equivalence, range and rank structu
 rank/nullspace characterization, and GP-Gramian counterexamples for probabilistic forward
 Gauss–Seidel covariances `G⁻¹ - gsDowndate G m`, together with the iterative `CAGP-GS` downdate
 subroutine, its end-to-end strong calibration, and a joint infinite-domain Gaussian process
-witness on `Fin 3`, adapted from `arXiv:2410.08796v1` and verified under standard Lean axioms.
+witness on `Fin 3`, adapted from `arXiv:2410.08796v2` and verified under standard Lean axioms.
 
 ## Main declarations
 * `Papers.arxiv_2410_08796.ker_inv_sub_gsDowndate_eq`,
@@ -55,7 +55,7 @@ witness on `Fin 3`, adapted from `arXiv:2410.08796v1` and verified under standar
   Gauss–Seidel error covariance for every `m ≥ 1`.
 
 ## Source correspondence
-* `main.tex` and `supplement.tex` (`arXiv:2410.08796v1`):
+* `main.tex` and `supplement.tex` (`arXiv:2410.08796v2`):
   * `\label{prop:gs_properties}` (`main.tex:393-395`, `supplement.tex:367-389`):
     `ker_inv_sub_gsDowndate_eq`, `span_gsLower_last_le_ker_inv_sub_gsDowndate`,
     `range_gaussSeidelMatrix_transpose_eq`, `range_transpose_gsStrictUpper_eq_iff`,
@@ -67,7 +67,7 @@ witness on `Fin 3`, adapted from `arXiv:2410.08796v1` and verified under standar
 
 ## Formalization Notes
 * Statement discrepancy on `\label{prop:gs_properties}` (`main.tex:393-395`,
-  `supplement.tex:371-388` in `arXiv:2410.08796v1`): while `span(Lᵀ e_d) ≤ ker(G⁻¹ - D_m)` and
+  `supplement.tex:371-388` in `arXiv:2410.08796v2`): while `span(Lᵀ e_d) ≤ ker(G⁻¹ - D_m)` and
   `rank(G⁻¹ - D_m) ≤ d - 1` hold unconditionally for every SPD matrix on `d = n + 1 ≥ 1` points
   and `m ≥ 1` (`span_gsLower_last_le_ker_inv_sub_gsDowndate`), exact equality `rank(G⁻¹ - D_m) =
   d - 1` and `ker(G⁻¹ - D_m) = span(Lᵀ e_d)` require `d ≥ 1`, `(gsStrictUpper G)ᵀ.rank = d - 1`

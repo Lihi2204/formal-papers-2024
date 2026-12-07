@@ -23,7 +23,7 @@ import PaperLib.Optimization.Conic.SymmetricKronecker
 
 This module formalizes Section 3.2.1 (Equations `(19)`--`(25)` and `Algorithm 2`) and Appendix C.3
 (`\label{proof:CCS_pos_mixing_lap}`, Equation `(36)`) of Flock, Dong, Uribe, and Zahm
-(`arXiv:2408.16594v7`) under standard Lean axioms:
+(`arXiv:2408.16594v1`) under standard Lean axioms:
 
 1. **Coordinate splitting & permutation decomposition (`Section 3.2.1`, Equation `(19)`)**:
    `coordSplitEquiv`, `coordSplitPerm`, `selectRows`, `unselectRows`, orthogonality, and

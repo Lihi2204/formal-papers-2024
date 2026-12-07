@@ -26,14 +26,14 @@ import Mathlib.Tactic.Ring
 Formalization of Appa--Kotnyek's integrality criterion for Binet matrices (`\label{lem:integral}`,
 [Appa--Kotnyek, Lemma 17]) and existence of connected integral Binet bases from Subsection 6.1
 (*Binet matrices and the tocyclotope*, lines 1124–1137) of Eleon Bach, Matthias Beck, and Sophie
-Rehberg, *Acyclotopes and Tocyclotopes* (`arXiv:2409.15227v1`) under standard Lean axioms:
+Rehberg, *Acyclotopes and Tocyclotopes* (`arXiv:2409.15227v2`) under standard Lean axioms:
 
 - **Sufficiency and necessity**:
   `isIntegralBinet_of_all_isHalfedgeTree`, `isIntegralBinet_of_connected_no_halfedge`,
   `not_isIntegralBinet_of_neither_connected`, and `isIntegralBinet_iff_halfedge_or_connected`
   under the Section 6 standing assumption that `Γ.toLinkGraph.Connected` (noting the necessity
   proof uses a link crossing an unbalanced-non-halfedge component cut when `Γ` is connected).
-- **Existence of connected integral Binet bases (`arXiv:2409.15227v1`, lines 1134–1137)**:
+- **Existence of connected integral Binet bases (`arXiv:2409.15227v2`, lines 1134–1137)**:
   `exists_connected_isIntegralBinet`.
 
 ## Formalization Notes
@@ -871,7 +871,7 @@ theorem halfedge_or_connected_of_isIntegralBinet {V E : Type*} [Finite V] [Decid
     exact hodd (heven_all ⟨e, he_notT⟩)
 
 /-- **Appa--Kotnyek Binet Matrix Integrality Criterion** (`\label{lem:integral}`,
-[Appa--Kotnyek, Lemma 17]; `arXiv:2409.15227v1`, lines 1124–1132): for a connected signed graph `Γ`
+[Appa--Kotnyek, Lemma 17]; `arXiv:2409.15227v2`, lines 1124–1132): for a connected signed graph `Γ`
 with invertible basis submatrix `T`, the Binet matrix `binetMatrix Γ τ T` is integral if and only if
 either every component of `Γ.restrictEdges T` is a halfedge-tree or `Γ` has no halfedges and `T`
 spans one connected component. -/
@@ -889,7 +889,7 @@ theorem isIntegralBinet_iff_halfedge_or_connected {V E : Type*} [Finite V] [Deci
 
 end BinetIntegrality
 
-/-! ### 3. Existence of Connected Integral Binet Bases (`arXiv:2409.15227v1`, lines 1134–1137) -/
+/-! ### 3. Existence of Connected Integral Binet Bases (`arXiv:2409.15227v2`, lines 1134–1137) -/
 
 section ConnectedIntegralBasisExistence
 
@@ -1358,7 +1358,7 @@ private lemma connected_pseudoTree_witness {V E : Type*} [Finite V] [DecidableEq
     exact Graph.isForest_def.mp hKT.2.1 q hq
   exact ⟨T, isInvertibleBasisSubmatrix_of_pseudoForest Γ τ hPF hnoT, hconnT⟩
 
-/-- **Existence of a Connected Integral Binet Basis** (`arXiv:2409.15227v1`, lines 1134–1137):
+/-- **Existence of a Connected Integral Binet Basis** (`arXiv:2409.15227v2`, lines 1134–1137):
 for any connected signed bidirected graph `Γ` whose incidence matrix has full row rank `|V|`, there
 exists a connected basis `T ⊆ E` (containing a halfedge whenever `Γ.HasHalfedge`) whose Binet
 matrix is integral. -/

@@ -18,26 +18,24 @@ public import Mathlib.GroupTheory.FreeGroup.Reduce
 /-!
 # The Little Counting Quasimorphism and Separation Lemma
 
-Formalization of Section 2.4 (`\label{subsec:little counting}`, Definition 2.3
-`\label{def:small counting}`, bounds `\eqref{eq:little ell(g)/ell(w)}` and
-`\eqref{eq:psi_w(w)=1}`) and the Separation Lemma (Lemma 3.3, `\label{L:separation}`) from
-Kędra and Libman, *Are free groups of different ranks bi-invariantly quasi-isometric?*, under
-standard Lean axioms.
+Formalization of Section 2.4 (Definition 2.3 and bounds (2.5) and (2.6)) and the Separation
+Lemma (Lemma 3.3) from Kędra and Libman, *Are free groups of different ranks bi-invariantly
+quasi-isometric?*, under standard Lean axioms.
 
 ## Main declarations
 
-- `Papers.«arxiv-2407.18027».disjointSubwordCount`
-- `Papers.«arxiv-2407.18027».HasDisjointCopies`
-- `Papers.«arxiv-2407.18027».disjointSubwordCount_eq_sSup`
-- `Papers.«arxiv-2407.18027».littleCount`
-- `Papers.«arxiv-2407.18027».littleCountingQuasimorphism`
-- `Papers.«arxiv-2407.18027».isQuasimorphismWith_two_littleCountingQuasimorphism`
-- `Papers.«arxiv-2407.18027».abs_homogenize_littleCountingQuasimorphism_le`
-- `Papers.«arxiv-2407.18027».homogenize_littleCountingQuasimorphism_self`
-- `Papers.«arxiv-2407.18027».exists_isHomogeneousQuasimorphism_ne_of_not_isConj_zpowers`
+- `Papers.arxiv_2407_18027.disjointSubwordCount`
+- `Papers.arxiv_2407_18027.HasDisjointCopies`
+- `Papers.arxiv_2407_18027.disjointSubwordCount_eq_sSup`
+- `Papers.arxiv_2407_18027.littleCount`
+- `Papers.arxiv_2407_18027.littleCountingQuasimorphism`
+- `Papers.arxiv_2407_18027.isQuasimorphismWith_two_littleCountingQuasimorphism`
+- `Papers.arxiv_2407_18027.abs_homogenize_littleCountingQuasimorphism_le`
+- `Papers.arxiv_2407_18027.homogenize_littleCountingQuasimorphism_self`
+- `Papers.arxiv_2407_18027.exists_isHomogeneousQuasimorphism_ne_of_not_isConj_zpowers`
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_18027
 
@@ -96,7 +94,7 @@ theorem disjointSubwordCount_cons_of_not_prefix {β : Type*} [DecidableEq β] {w
 
 /-- Predicate asserting that `u` contains `k` disjoint contiguous copies of `w`, witnessed by
 a list `ps` of `k + 1` separating segments whose interspersal with `w` flattens to `u`. -/
-def HasDisjointCopies {β : Type*} (w u : List β) (k : ℕ) : Prop :=
+@[expose] def HasDisjointCopies {β : Type*} (w u : List β) (k : ℕ) : Prop :=
   ∃ ps : List (List β), ps.length = k + 1 ∧ u = (ps.intersperse w).flatten
 
 /-- Definitional unfolding of `HasDisjointCopies`. -/
@@ -365,7 +363,7 @@ private lemma littleCount_eq_disjointSubwordCount {α : Type*} [DecidableEq α] 
   littleCount_def w g
 
 /-- The little counting quasimorphism `ψ_w(g) = c_w(g) - c_{w⁻¹}(g)` on `FreeGroup α`. -/
-noncomputable def littleCountingQuasimorphism {α : Type*} (w g : FreeGroup α) : ℝ :=
+@[expose] noncomputable def littleCountingQuasimorphism {α : Type*} (w g : FreeGroup α) : ℝ :=
   (littleCount w g : ℝ) - (littleCount w⁻¹ g : ℝ)
 
 /-- Definitional unfolding of `littleCountingQuasimorphism`. -/

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yeyuan Chen, Zihan Zhang, "Explicit Folded
    Reed-Solomon and Multiplicity Codes Achieve Relaxed Generalized Singleton Bounds",
-   arXiv:2408.15925 (v1), https://arxiv.org/abs/2408.15925v1. Original paper copyright (c) 2025
+   arXiv:2408.15925 (v3), https://arxiv.org/abs/2408.15925v3. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -36,7 +36,7 @@ import Mathlib.Tactic.Positivity
 /-!
 # Strong Subspace Designable Codes and Modular List-Decoding
 
-This module formalizes Appendix B of Chen and Zhang (`arXiv:2408.15925v1`), bridging
+This module formalizes Appendix B of Chen and Zhang (`arXiv:2408.15925v3`), bridging
 `InformationTheory.IsStrongSubspaceDesign` to linear evaluation codes via coordinate kernel
 subspaces `evalKernelSubspace`, proving the subspace-design lower bound (`thm:lowerbounddesign`),
 non-distinctness lemma (`lem:non-distinctdesign`), and general list-decoding theorem

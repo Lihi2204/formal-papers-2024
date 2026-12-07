@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Akinori Nishino, Naomichi Hatano, "Exact
    time-evolving scattering states in open quantum-dot systems with an interaction: Discovery of
-   time-evolving resonant states", arXiv:2403.10251 (v1), https://arxiv.org/abs/2403.10251, DOI:
+   time-evolving resonant states", arXiv:2403.10251 (v3), https://arxiv.org/abs/2403.10251, DOI:
    https://doi.org/10.1088/1751-8121/ad4d31. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -64,7 +64,7 @@ one- and two-body resonant states.
 
 ## Source correspondence
 
-- `t-dep-DQD_20240223_arXiv.tex` (`arXiv:2403.10251v1`):
+- `t-dep-DQD_20240223_arXiv.tex` (`arXiv:2403.10251v3`):
   - One-electron scattering $\eta \to 0$ limit: Section 3.1, lines 906–910.
   - One-body resonant $\eta \to 0$ limit: Section 4.1, lines 1907–1910.
   - Existence and survival probability decay-rate comparisons and $\eta \to 0$ / $\Gamma \to
@@ -73,7 +73,7 @@ one- and two-body resonant states.
 
 ## Formalization Notes
 
-None. At line 1910 of `arXiv:2403.10251v1`, the second reference prints
+None. At line 1910 of `arXiv:2403.10251v3`, the second reference prints
 `\eqref{eq:1-resonant-state_GDQD_g_1}` instead of `\eqref{eq:1-resonant-state_GDQD_e_1}` when
 referring to the pair $(g_m, e_\alpha)$ in Proposition 4.1(i); both components are proved here.
 -/

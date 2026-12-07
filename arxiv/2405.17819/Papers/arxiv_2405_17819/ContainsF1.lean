@@ -32,16 +32,16 @@ containing an induced `F₁` from Arnab Char and T. Karthick, *An optimal chroma
 
 ## Source correspondence
 
-- **Section 4.1, Theorem `\ref{thm:F1}` (lines 578–671)**:
-  - Claim 1 (`\label{F3-X25}`, lines 585–588): `claim_F1_isIndepSet_setX`.
-  - Claim 2 (`\label{F3-AB}`, lines 591–595): `claim_F1_AB_empty`.
-  - Claim 3 (`\label{F3-BiXiZi}`, lines 598–602): `claim_F1_setB_complete`.
-  - Claim 4 (`\label{F3-maxclq}`, lines 616–640): `claim_F1_clique_bound`.
-  - Claim 5 (`\label{F3-B15}`, lines 644–654):
+- **Section 4.1, Theorem 4 (lines 578–671)**:
+  - Claim 1 (lines 585–588): `claim_F1_isIndepSet_setX`.
+  - Claim 2 (lines 591–595): `claim_F1_AB_empty`.
+  - Claim 3 (lines 598–602): `claim_F1_setB_complete`.
+  - Claim 4 (lines 616–640): `claim_F1_clique_bound`.
+  - Claim 5 (lines 644–654):
     `claim_F1_chromaticNumber_le_of_setB_zero_or_four`.
-  - Claim 6 (`\label{F3-A1B3}`, lines 656–665):
+  - Claim 6 (lines 656–665):
     `claim_F1_chromaticNumber_le_of_setA_zero_setB_two`.
-  - Theorem `\ref{thm:F1}` (lines 578–580, 670–671):
+  - Theorem 4 (lines 578–580, 670–671):
     `inClassC_or_chromaticNumber_le_of_specialF1_embedding`,
     `inClassC_or_chromaticNumber_le_of_specialF1`.
 
@@ -50,7 +50,7 @@ containing an induced `F₁` from Arnab Char and T. Karthick, *An optimal chroma
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2405_17819
 
@@ -451,7 +451,7 @@ variable {V : Type*} {G : SimpleGraph V}
 
 /-- The auxiliary subset `S₁ := A₂ ∪ A₅ ∪ X₁` around an induced `C₅` (`Fin 5`-indexed as
 `setA c 1 ∪ setA c 4 ∪ setX c 0`). -/
-def f1SetS1 (c : cycleGraph 5 ↪g G) : Set V :=
+@[expose] def f1SetS1 (c : cycleGraph 5 ↪g G) : Set V :=
   setA c 1 ∪ setA c 4 ∪ setX c 0
 
 lemma f1SetS1_def (c : cycleGraph 5 ↪g G) :
@@ -473,7 +473,7 @@ lemma f1SetS1_comp_cycleFiveReflect (c : cycleGraph 5 ↪g G) :
 
 /-- The auxiliary subset `S₂ := X₂ ∪ X₅ ∪ Z₁ ∪ Z₃ ∪ Z₄` around an induced `C₅` (`Fin 5`-indexed as
 `setX c 1 ∪ setX c 4 ∪ setZ c 0 ∪ setZ c 2 ∪ setZ c 3`). -/
-def f1SetS2 (c : cycleGraph 5 ↪g G) : Set V :=
+@[expose] def f1SetS2 (c : cycleGraph 5 ↪g G) : Set V :=
   setX c 1 ∪ setX c 4 ∪ setZ c 0 ∪ setZ c 2 ∪ setZ c 3
 
 lemma f1SetS2_def (c : cycleGraph 5 ↪g G) :
@@ -952,7 +952,7 @@ theorem claim_F1_clique_bound [Finite V] (hG : IsP2P3GemFree G)
 
 end ClaimFour
 
-/-! ### 4. Claims 5–6 and Theorem `\ref{thm:F1}` -/
+/-! ### 4. Claims 5–6 and Theorem 4 -/
 
 section MainTheoremF1
 

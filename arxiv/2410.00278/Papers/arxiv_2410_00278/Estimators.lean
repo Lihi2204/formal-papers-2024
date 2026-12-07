@@ -24,7 +24,7 @@ This module defines the $K$-replica Monte Carlo model, exponential semigroup dec
 $L^2_0(\mu)$ and $L^4_0(\mu)$, the forward and adjoint Poisson resolvent operators
 $-\mathcal{L}^{-1}$ and $-(\mathcal{L}^*)^{-1}$, the transport coefficient
 $\rho(f, g) = \langle f, -\mathcal{L}^{-1} g \rangle_{L^2(\mu)}$, and all Green–Kubo,
-half-Einstein, control-variate, and PINN residual estimators studied in `arXiv:2410.00278v1`.
+half-Einstein, control-variate, and PINN residual estimators studied in `arXiv:2410.00278v2`.
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ half-Einstein, control-variate, and PINN residual estimators studied in `arXiv:2
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2410.00278v1`), Section 1 (`\eqref{eq:tc_ip}`, `\eqref{eq:poisson_G_intro}`),
+* `main.tex` (`arXiv:2410.00278v2`), Section 1 (`\eqref{eq:tc_ip}`, `\eqref{eq:poisson_G_intro}`),
   Section 2 (`\label{as:semigroup_decay}`, `\label{cor:well_posedness_poisson}`,
   `\eqref{eq:GK_estimator}`, `\eqref{eq:HE_gen_estimator}`), Section 3
   (`\eqref{eq:GK_cv_t_estimator}`–`\eqref{eq:HE_cv_both_estimator}`), Section 4.1

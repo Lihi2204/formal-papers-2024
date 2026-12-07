@@ -2,9 +2,9 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhihui Liu, "Numerical Ergodicity of
-   Stochastic Allen--Cahn Equation driven by Multiplicative White Noise", arXiv:2408.02935,
-   https://arxiv.org/abs/2408.02935, DOI: https://doi.org/10.4208/cmr.2024-0042. Original paper
-   copyright (c) 2025 the author(s), licensed under CC BY 4.0
+   Stochastic Allen--Cahn Equation driven by Multiplicative White Noise", arXiv:2408.02935v2,
+   https://arxiv.org/abs/2408.02935v2, DOI: https://doi.org/10.4208/cmr.2024-0042. Original paper
+   copyright (c) 2024-2025 Zhihui Liu, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,14 +21,14 @@ import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 import Mathlib.Topology.ContinuousOn
 
 /-!
-# Preliminaries, Spectral Galerkin Discretization, and Assumptions (`arXiv:2408.02935`)
+# Preliminaries, Spectral Galerkin Discretization, and Assumptions (`arXiv:2408.02935v2`)
 
 Formalizes Section 2.1 and the operator setup of Section 2.2 of Zhihui Liu,
 *"Numerical Ergodicity of Stochastic Allen--Cahn Equation driven by Multiplicative White Noise"*
-(`arXiv:2408.02935`):
+(`arXiv:2408.02935v2`):
 
 1. **Dirichlet Laplacian eigenpairs and Poincaré inequality on $(0, 1)$** (Section 2.1, eqs. (2.1)
-   `\label{Delta}` and (2.2) `\label{poin}`):
+   and (2.2)):
    - Eigenvalues $\lambda_k = (k + 1)^2 \pi^2$ (`dirichletEigenvalue`) with first eigenvalue
      $\lambda_1 = \pi^2$ (`lambdaOne`), and eigenvectors
      $e_k(\xi) = \sqrt{2} \sin((k + 1)\pi \xi)$ (`dirichletEigenfun`) vanishing at $0$ and $1$.
@@ -42,13 +42,14 @@ Formalizes Section 2.1 and the operator setup of Section 2.2 of Zhihui Liu,
      ${}_1\langle \cdot, \cdot \rangle_{-1}$ (`sobolevDualPairing`), and the Poincaré inequality
      $\|\nabla x\|^2 \ge \lambda_1 \|x\|^2$ (`poincare_ineq`).
 2. **Main assumptions on drift $f$ and diffusion $g$, and Nemytskii operators $F, G$** (Section 2.1,
-   Assumptions 2.1 `\label{ap-f}` and 2.2 `\label{ap-g}`, eqs. (2.5)–(2.12)):
+   Assumptions 2.1 and 2.2, eqs. (2.5)–(2.12)):
    - `HasOneSidedLipschitz`, `HasDriftCoercivity`,
-     `HasPolynomialGrowth`, and bundled `DriftAssumption`.
+     `HasPolynomialGrowth`, and bundled `DriftAssumption` (including `Continuous f`, a regularity
+     condition omitted from `24.12.2.tex:232-241` yet required for Lemma 2.1).
    - Nemytskii drift operator $F(x)(\xi) = f(x(\xi))$ and its Galerkin projection
      $\mathcal{P}_N F : V_N \to V_N$ (`projNemytskiiDrift`), together with operator monotonicity
-     (2.9) `\label{F-mon}` (`sobolevDualPairing_sub_projNemytskiiDrift_le`), coercivity (2.10)
-     `\label{F-coe}` (`sobolevDualPairing_projNemytskiiDrift_le`), and continuity.
+     (2.9) (`sobolevDualPairing_sub_projNemytskiiDrift_le`), coercivity (2.10)
+     (`sobolevDualPairing_projNemytskiiDrift_le`), and continuity.
    - `HasBoundedDiffusion`, `HasNonzeroBoundedDiffusion`, and bundled
      `DiffusionAssumption`.
    - Nemytskii diffusion operator $G(x) h(\xi) = g(x(\xi)) h(\xi)$, mode Parseval
@@ -56,7 +57,7 @@ Formalizes Section 2.1 and the operator setup of Section 2.2 of Zhihui Liu,
      $[\mathcal{P}_N G(x)][\mathcal{P}_N G(x)]^\top$ (`galerkinDiffusionCov`) with positive
      semidefiniteness, diagonal bound $\le K_6^2$, and positive definiteness under
      `DiffusionAssumption`.
-3. **DIEG discrete operators** (Section 2.2, eqs. (DIEG), (2.13)–(2.16)):
+3. **DIEG discrete operators** (Section 2.2, eqs. (DIEG), (2.14)–(2.17)):
    - Spectral Galerkin Laplacian $\Delta_N : V_N \to V_N$ (`galerkinLaplacian`), discrete one-step
      resolvent $S_{N,\tau} = (\mathrm{Id} - \tau \Delta_N)^{-1}$ (`diegSemigroup`), and implicit
      drift operator $\hat F(x) = (\mathrm{Id} - \tau \Delta_N)x - \tau \mathcal{P}_N F(x)$
@@ -477,7 +478,7 @@ theorem abs_sobolevDualPairing_le {N : ℕ} (u v : GalerkinSpace N) :
   nlinarith [abs_nonneg (∑ k : Fin N, v k * u k)]
 
 /-- Young's inequality for the $\dot H^1$–$\dot H^{-1}$ dual pairing (used in the proof of
-Proposition 3.2, line 495): for any $\varepsilon > 0$,
+Proposition 3.1, line 495): for any $\varepsilon > 0$,
 $2 \, {}_1\langle u, v \rangle_{-1} \le
 2 \varepsilon \|\nabla u\|^2 + (2 \varepsilon)^{-1} \|v\|_{-1}^2$. -/
 theorem two_mul_sobolevDualPairing_le {N : ℕ} (u v : GalerkinSpace N) {ε : ℝ} (hε : 0 < ε) :
@@ -544,7 +545,8 @@ theorem hasPolynomialGrowth_iff {f : ℝ → ℝ} {K₄ K₅ q : ℝ} :
     HasPolynomialGrowth f K₄ K₅ q ↔ 1 ≤ q ∧ ∀ ξ : ℝ, |f ξ| ≤ K₄ * |ξ| ^ q + K₅ := by rfl
 
 /-- **Assumption 2.1**: the drift function $f : \mathbb{R} \to \mathbb{R}$ is
-continuous and satisfies the one-sided Lipschitz condition (2.5), the coercivity
+continuous (a regularity condition omitted from `24.12.2.tex:232-241` yet required for
+Lemma 2.1) and satisfies the one-sided Lipschitz condition (2.5), the coercivity
 condition (2.6), and the polynomial growth condition (2.7) with
 scalars $K_1, K_2, K_3, K_4, K_5 \in \mathbb{R}$ and exponent $q \ge 1$. -/
 structure DriftAssumption (f : ℝ → ℝ) (K₁ K₂ K₃ K₄ K₅ q : ℝ) : Prop where
@@ -697,7 +699,7 @@ theorem HasNonzeroBoundedDiffusion.hasBoundedDiffusion {g : ℝ → ℝ} {K₆ :
 
 /-- **Assumption 2.2**: $g : \mathbb{R} \to \mathbb{R}$ is continuous, pointwise
 invertible (nonvanishing), and bounded by a nonnegative constant $K_6$, i.e.,
-$0 \neq |g(\xi)| \le K_6$ for all $\xi \in \mathbb{R}$ (eq. (2.11) `\label{g-bou}`). -/
+$0 \neq |g(\xi)| \le K_6$ for all $\xi \in \mathbb{R}$ (eq. (2.11)). -/
 structure DiffusionAssumption (g : ℝ → ℝ) (K₆ : ℝ) : Prop where
   continuous_g : Continuous g
   nonzeroBounded : HasNonzeroBoundedDiffusion g K₆
@@ -748,7 +750,7 @@ theorem isHermitian_galerkinDiffusionCov (g : ℝ → ℝ) {N : ℕ} (x : Galerk
     (galerkinDiffusionCov g x).IsHermitian := by
   simpa using isSymm_galerkinDiffusionCov g x
 
-/-- Quadratic form identity for $[\mathcal{P}_N G(x)][\mathcal{P}_N G(x)]^\top$ (Proposition 3.3,
+/-- Quadratic form identity for $[\mathcal{P}_N G(x)][\mathcal{P}_N G(x)]^\top$ (Proposition 3.2,
 lines 573–579): for any $x, v \in V_N$,
 $v \cdot ([\mathcal{P}_N G(x)][\mathcal{P}_N G(x)]^\top v) =
 \int_0^1 |g(x(\xi))|^2 |v(\xi)|^2\,\mathrm{d}\xi$, and this equals the infinite mode sum
@@ -832,7 +834,7 @@ theorem posSemidef_galerkinDiffusionCov {g : ℝ → ℝ} (hg : Continuous g) {N
     mul_nonneg (sq_nonneg _) (sq_nonneg _)
 
 /-- Diagonal mode bound $\|G(x) e_n\|_{L^2(0, 1)}^2 \le K_6^2$ under condition (2.11)
-(`\label{g-bou}`, used in Lemma 3.1 lines 440–444). -/
+(used in Lemma 3.1 lines 440–444). -/
 theorem galerkinDiffusionCov_diag_le {g : ℝ → ℝ} (hg : Continuous g) {K₆ : ℝ}
     (hbou : HasBoundedDiffusion g K₆) {N : ℕ} (x : GalerkinSpace N) (n : Fin N) :
     galerkinDiffusionCov g x n n ≤ K₆ ^ 2 := by
@@ -861,7 +863,7 @@ theorem galerkinDiffusionCov_diag_le {g : ℝ → ℝ} (hg : Continuous g) {K₆
   rwa [sq_abs] at hsq
 
 /-- Positive definiteness of $[\mathcal{P}_N G(x)][\mathcal{P}_N G(x)]^\top$ under Assumption 2.2
-(`\label{ap-g}`, proved in Proposition 3.3, lines 572–581). -/
+(proved in Proposition 3.2, lines 572–581). -/
 theorem posDef_galerkinDiffusionCov {g : ℝ → ℝ} {K₆ : ℝ} (hg : DiffusionAssumption g K₆)
     {N : ℕ} (x : GalerkinSpace N) : (galerkinDiffusionCov g x).PosDef := by
   refine Matrix.PosDef.of_dotProduct_mulVec_pos (isHermitian_galerkinDiffusionCov g x)
@@ -1037,7 +1039,7 @@ theorem iterate_diegSemigroup_smul (τ : ℝ) (m : ℕ) {N : ℕ} (c : ℝ) (u :
     (diegSemigroup τ)^[m] (c • u) = c • (diegSemigroup τ)^[m] u := by
   ext k; simp; ring
 
-/-- The implicit DIEG drift operator $\hat F : V_N \to V_N$ defined in (2.15):
+/-- The implicit DIEG drift operator $\hat F : V_N \to V_N$ defined in (2.16):
 $\hat F(x) = (\mathrm{Id} - \tau \Delta_N) x - \tau \mathcal{P}_N F(x)$. -/
 noncomputable def implicitDriftOp (f : ℝ → ℝ) (τ : ℝ) {N : ℕ} (x : GalerkinSpace N) :
     GalerkinSpace N :=

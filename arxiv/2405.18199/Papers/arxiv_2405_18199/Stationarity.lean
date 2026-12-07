@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kwangjun Ahn, Ashok Cutkosky, "Adam with
    model exponential moving average is effective for nonconvex optimization", arXiv:2405.18199
-   (v1), https://arxiv.org/abs/2405.18199v1. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2405.18199v2. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -28,7 +28,7 @@ measure (`def:reg_station_coordinate`), the conversion from `L₂` to `L₁` sta
 (`lem:two_stationary`), and upper semicontinuity / Borel measurability of both `regStationNorm` and
 `regStationNormL1` directly under the standing differentiability, well-behavedness, and Lipschitz
 assumptions (`assump`) without assuming continuity of the gradient, from Ahn and Cutkosky
-(`arXiv:2405.18199v1`), in Lean with standard Lean axioms.
+(`arXiv:2405.18199v2`), in Lean with standard Lean axioms.
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ assumptions (`assump`) without assuming continuity of the gradient, from Ahn and
 
 ## Source correspondence
 
-From `main_neurips.tex` (`arXiv:2405.18199v1`):
+From `main_neurips.tex` (`arXiv:2405.18199v2`):
 
 * Section 2, `\label{def:reg_station}`: `upperSemicontinuous_regStationNorm_of_wellBehaved`,
   `measurable_regStationNorm_of_wellBehaved`.

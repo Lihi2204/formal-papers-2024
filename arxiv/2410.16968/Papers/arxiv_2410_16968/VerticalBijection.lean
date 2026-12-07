@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 # Vertical Recurrence, Exponential Convergence Rate, and the $\mathrm{Rep}$ Bijection
 
 Formalizes Section 3.2 (`From \mathcal{DR}_σ(k,w) to \mathcal{DR}_σ(k+1,w)`) of Shay Golan and
-Arseny M. Shur, *Expected Density of Random Minimizers* (`arXiv:2410.16968v1`, `CC BY 4.0`), under
+Arseny M. Shur, *Expected Density of Random Minimizers* (`arXiv:2410.16968v2`, `CC BY 4.0`), under
 standard Lean axioms:
 
 1. **Proposition `p:vert` & Corollary**: the exact vertical step recurrence relating
@@ -52,7 +52,7 @@ standard Lean axioms:
 ## Source correspondence
 
 Corresponds to Section 3.2 (lines 385–457) of `arxiv.tex`
-(`arXiv:2410.16968v1`):
+(`arXiv:2410.16968v2`):
 - Proposition `\label{p:vert}` (lines 387–393): `randDensity_succ_k_eq`,
   `randDensity_succ_k_sub_eq`, `densityFactor_succ_k_eq`.
 - Unlabelled Corollary (lines 395–397): `randDensity_exp_rate_eq`, `densityFactor_exp_rate_eq`,

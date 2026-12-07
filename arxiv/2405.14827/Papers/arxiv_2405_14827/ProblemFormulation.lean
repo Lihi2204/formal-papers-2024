@@ -45,18 +45,14 @@ identity, and unassembled elemental decompositions.
 ## Source correspondence
 
 From `pdeopt.tex` (`arXiv:2405.14827v1`, Section 2):
-- `\label{eqn:hdm_res}`, `\label{eqn:hdm_elem_res}`: `residual`.
-- `\label{eqn:hdm_full_space}`, `\label{eqn:bound_con}`: `boundBox`, `fullSpaceFeasible`,
-  `IsFullSpaceMinimizer`.
-- `\label{eqn:auglag}`, `\label{eqn:auglag_reduced}`:
-  `augLagLagrangian`, `augLag`, `reducedAugLag`, `IsReducedAugLagMinimizer`.
-- `\label{eqn:hdm_adj_eqn}`,
-  `\label{eqn:hdm_adj_res_regroup}`: `adjointResidual`, `adjointLagrangian`,
+- Eq. (1), Eq. (2): `residual`.
+- Eq. (3), Eq. (10): `boundBox`, `fullSpaceFeasible`, `IsFullSpaceMinimizer`.
+- Eq. (5), Eq. (9): `augLagLagrangian`, `augLag`, `reducedAugLag`, `IsReducedAugLagMinimizer`.
+- Eq. (11), Eq. (14): `adjointResidual`, `adjointLagrangian`,
   `adjointResidual_eq_regroup`, `adjointSolOfInvertible`.
-- `\label{eqn:hdm_grad}`, `\label{eqn:hdm_grad_regroup}`:
-  `gradReconstruct`, `gradReconstructVec`, `gradReconstructLagrangian`,
+- Eq. (16), Eq. (19): `gradReconstruct`, `gradReconstructVec`, `gradReconstructLagrangian`,
   `gradReconstruct_eq_regroup`, `hasGradientAt_reducedAugLag`, `gradient_reducedAugLag`.
-- `\label{eqn:hdm_elem_qoi}`, `\label{eqn:hdm_elem_grad}`:
+- Eq. (20), Eq. (24):
   `augLag_eq_unassembled`, `adjointResidual_eq_unassembled`, `gradReconstruct_eq_unassembled`.
 
 ## Formalization Notes
@@ -64,7 +60,7 @@ From `pdeopt.tex` (`arXiv:2405.14827v1`, Section 2):
 None for Section 2.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2405_14827
 
@@ -82,7 +78,7 @@ def matToCLM {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) :
 
 /-- Definitional unfolding of `matToCLM`. -/
 lemma matToCLM_def {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) :
-    matToCLM A = LinearMap.toContinuousLinearMap (Matrix.toEuclideanLin A) := rfl
+    matToCLM A = LinearMap.toContinuousLinearMap (Matrix.toEuclideanLin A) := by rfl
 
 /-- Evaluation of `matToCLM A` as matrix-vector multiplication on coordinates. -/
 @[simp, grind =] lemma matToCLM_apply {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
@@ -166,7 +162,7 @@ def elemState (P : ParametricHDM) (e : Fin P.Ne)
 
 lemma elemState_def (P : ParametricHDM) (e : Fin P.Ne)
     (u : EuclideanSpace ℝ (Fin P.Nu)) :
-    elemState P e u = matToCLM (P.Pe e)ᵀ u := rfl
+    elemState P e u = matToCLM (P.Pe e)ᵀ u := by rfl
 
 /-- Disassembled neighbor DoFs `u_e' = (P_e')ᵀ u` for element `e`. -/
 def elemNeighbor (P : ParametricHDM) (e : Fin P.Ne)
@@ -175,7 +171,7 @@ def elemNeighbor (P : ParametricHDM) (e : Fin P.Ne)
 
 lemma elemNeighbor_def (P : ParametricHDM) (e : Fin P.Ne)
     (u : EuclideanSpace ℝ (Fin P.Nu)) :
-    elemNeighbor P e u = matToCLM (P.Pe' e)ᵀ u := rfl
+    elemNeighbor P e u = matToCLM (P.Pe' e)ᵀ u := by rfl
 
 /-- Assembled global HDM residual `r(u, μ) = ∑ e, P_e r_e(u_e, u_e', μ)`. -/
 def residual (P : ParametricHDM) (u : EuclideanSpace ℝ (Fin P.Nu))
@@ -185,7 +181,8 @@ def residual (P : ParametricHDM) (u : EuclideanSpace ℝ (Fin P.Nu))
 lemma residual_def (P : ParametricHDM) (u : EuclideanSpace ℝ (Fin P.Nu))
     (μ : EuclideanSpace ℝ (Fin P.Nμ)) :
     residual P u μ =
-      ∑ e : Fin P.Ne, matToCLM (P.Pe e) (P.re e (elemState P e u) (elemNeighbor P e u) μ) := rfl
+      ∑ e : Fin P.Ne,
+        matToCLM (P.Pe e) (P.re e (elemState P e u) (elemNeighbor P e u) μ) := by rfl
 
 /-- Assembled objective quantity of interest `j(u, μ) = ∑ e, j_e(u_e, μ)`. -/
 def qoi (P : ParametricHDM) (u : EuclideanSpace ℝ (Fin P.Nu))
@@ -194,7 +191,7 @@ def qoi (P : ParametricHDM) (u : EuclideanSpace ℝ (Fin P.Nu))
 
 lemma qoi_def (P : ParametricHDM) (u : EuclideanSpace ℝ (Fin P.Nu))
     (μ : EuclideanSpace ℝ (Fin P.Nμ)) :
-    qoi P u μ = ∑ e : Fin P.Ne, P.je e (elemState P e u) μ := rfl
+    qoi P u μ = ∑ e : Fin P.Ne, P.je e (elemState P e u) μ := by rfl
 
 /-- Assembled vector of side constraints `c(u, μ) = ∑ e, c_e(u_e, μ)`. -/
 def sideConstraint (P : ParametricHDM) (u : EuclideanSpace ℝ (Fin P.Nu))
@@ -203,16 +200,16 @@ def sideConstraint (P : ParametricHDM) (u : EuclideanSpace ℝ (Fin P.Nu))
 
 lemma sideConstraint_def (P : ParametricHDM) (u : EuclideanSpace ℝ (Fin P.Nu))
     (μ : EuclideanSpace ℝ (Fin P.Nμ)) :
-    sideConstraint P u μ = ∑ e : Fin P.Ne, P.ce e (elemState P e u) μ := rfl
+    sideConstraint P u μ = ∑ e : Fin P.Ne, P.ce e (elemState P e u) μ := by rfl
 
 /-- Parameter bound-constraint set `C = Dcal ∩ [μ_l, μ_u]` using `Optimization.euclideanBox`. -/
 def boundBox (P : ParametricHDM) : Set (EuclideanSpace ℝ (Fin P.Nμ)) :=
   P.Dcal ∩ Optimization.euclideanBox P.μl P.μu
 
 lemma boundBox_def (P : ParametricHDM) :
-    boundBox P = P.Dcal ∩ Optimization.euclideanBox P.μl P.μu := rfl
+    boundBox P = P.Dcal ∩ Optimization.euclideanBox P.μl P.μu := by rfl
 
-@[simp, grind =] lemma mem_boundBox_iff (P : ParametricHDM)
+@[grind =] lemma mem_boundBox_iff (P : ParametricHDM)
     {μ : EuclideanSpace ℝ (Fin P.Nμ)} :
     μ ∈ boundBox P ↔ μ ∈ P.Dcal ∧ ∀ i, P.μl i ≤ μ i ∧ μ i ≤ P.μu i := Iff.rfl
 
@@ -220,15 +217,16 @@ lemma boundBox_def (P : ParametricHDM) :
 `Optimization.euclideanBox P.μl P.μu`. -/
 lemma boundBox_eq_euclideanBox (P : ParametricHDM)
     (hsub : Optimization.euclideanBox P.μl P.μu ⊆ P.Dcal) :
-    boundBox P = Optimization.euclideanBox P.μl P.μu :=
-  Set.inter_eq_right.mpr hsub
+    boundBox P = Optimization.euclideanBox P.μl P.μu := by
+  rw [boundBox_def P]
+  exact Set.inter_eq_right.mpr hsub
 
 /-- Full-space feasible set `{(u, μ) | μ ∈ C, r(u, μ) = 0, c(u, μ) = 0}`. -/
 def fullSpaceFeasible (P : ParametricHDM) :
     Set (EuclideanSpace ℝ (Fin P.Nu) × EuclideanSpace ℝ (Fin P.Nμ)) :=
   {p | p.2 ∈ boundBox P ∧ residual P p.1 p.2 = 0 ∧ sideConstraint P p.1 p.2 = 0}
 
-@[simp, grind =] lemma mem_fullSpaceFeasible_iff (P : ParametricHDM)
+@[grind =] lemma mem_fullSpaceFeasible_iff (P : ParametricHDM)
     {p : EuclideanSpace ℝ (Fin P.Nu) × EuclideanSpace ℝ (Fin P.Nμ)} :
     p ∈ fullSpaceFeasible P ↔
       p.2 ∈ boundBox P ∧ residual P p.1 p.2 = 0 ∧ sideConstraint P p.1 p.2 = 0 := Iff.rfl
@@ -238,7 +236,7 @@ def IsFullSpaceMinimizer (P : ParametricHDM)
     (pStar : EuclideanSpace ℝ (Fin P.Nu) × EuclideanSpace ℝ (Fin P.Nμ)) : Prop :=
   pStar ∈ fullSpaceFeasible P ∧ IsMinOn (fun p ↦ qoi P p.1 p.2) (fullSpaceFeasible P) pStar
 
-@[simp, grind =] lemma isFullSpaceMinimizer_iff (P : ParametricHDM)
+@[grind =] lemma isFullSpaceMinimizer_iff (P : ParametricHDM)
     {pStar : EuclideanSpace ℝ (Fin P.Nu) × EuclideanSpace ℝ (Fin P.Nμ)} :
     IsFullSpaceMinimizer P pStar ↔
       pStar ∈ fullSpaceFeasible P ∧ IsMinOn (fun p ↦ qoi P p.1 p.2) (fullSpaceFeasible P) pStar :=
@@ -253,7 +251,7 @@ def augLagLagrangian (P : ParametricHDM) (u : EuclideanSpace ℝ (Fin P.Nu))
 
 lemma augLagLagrangian_def (P : ParametricHDM) (u : EuclideanSpace ℝ (Fin P.Nu))
     (μ : EuclideanSpace ℝ (Fin P.Nμ)) (θ : EuclideanSpace ℝ (Fin P.Nc)) :
-    augLagLagrangian P u μ θ = qoi P u μ - ⟪θ, sideConstraint P u μ⟫_ℝ := rfl
+    augLagLagrangian P u μ θ = qoi P u μ - ⟪θ, sideConstraint P u μ⟫_ℝ := by rfl
 
 /-- Augmented Lagrangian function `ℓ(u, μ; θ, τ) = ℓ^L(u, μ; θ) + (τ / 2) * ‖c(u, μ)‖ ^ 2`. -/
 def augLag (P : ParametricHDM) (u : EuclideanSpace ℝ (Fin P.Nu))
@@ -262,7 +260,8 @@ def augLag (P : ParametricHDM) (u : EuclideanSpace ℝ (Fin P.Nu))
 
 lemma augLag_def (P : ParametricHDM) (u : EuclideanSpace ℝ (Fin P.Nu))
     (μ : EuclideanSpace ℝ (Fin P.Nμ)) (θ : EuclideanSpace ℝ (Fin P.Nc)) (τ : ℝ) :
-    augLag P u μ θ τ = augLagLagrangian P u μ θ + (τ / 2) * ‖sideConstraint P u μ‖ ^ 2 := rfl
+    augLag P u μ θ τ =
+      augLagLagrangian P u μ θ + (τ / 2) * ‖sideConstraint P u μ‖ ^ 2 := by rfl
 
 /-- Elemental contribution to the Lagrangian component:
 `ℓ_e^L(u_e, μ; θ) = j_e(u_e, μ) - ⟪θ, c_e(u_e, μ)⟫`. -/
@@ -274,7 +273,7 @@ def augLagElemLagrangian (P : ParametricHDM) (e : Fin P.Ne)
 lemma augLagElemLagrangian_def (P : ParametricHDM) (e : Fin P.Ne)
     (ue : EuclideanSpace ℝ (Fin (P.Nue e))) (μ : EuclideanSpace ℝ (Fin P.Nμ))
     (θ : EuclideanSpace ℝ (Fin P.Nc)) :
-    augLagElemLagrangian P e ue μ θ = P.je e ue μ - ⟪θ, P.ce e ue μ⟫_ℝ := rfl
+    augLagElemLagrangian P e ue μ θ = P.je e ue μ - ⟪θ, P.ce e ue μ⟫_ℝ := by rfl
 
 /-- Unassembled elemental decomposition of the augmented Lagrangian `ℓ`. -/
 theorem augLag_eq_unassembled (P : ParametricHDM) (u : EuclideanSpace ℝ (Fin P.Nu))
@@ -282,7 +281,7 @@ theorem augLag_eq_unassembled (P : ParametricHDM) (u : EuclideanSpace ℝ (Fin P
     augLag P u μ θ τ =
       ∑ e : Fin P.Ne, augLagElemLagrangian P e (elemState P e u) μ θ +
         (τ / 2) * ‖∑ e : Fin P.Ne, P.ce e (elemState P e u) μ‖ ^ 2 := by
-  simp only [augLag_def, augLagLagrangian_def, qoi_def, sideConstraint_def,
+  simp only [augLag_def P, augLagLagrangian_def, qoi_def, sideConstraint_def,
     augLagElemLagrangian_def, inner_sum, Finset.sum_sub_distrib]
 
 /-- Slack reformulation for inequality side constraints: `d ≥ 0` on `Fin Nc` is equivalent to
@@ -302,7 +301,7 @@ theorem augLag_eq_qoi_of_sideConstraint_eq_zero (P : ParametricHDM)
     {u : EuclideanSpace ℝ (Fin P.Nu)} {μ : EuclideanSpace ℝ (Fin P.Nμ)}
     (θ : EuclideanSpace ℝ (Fin P.Nc)) (τ : ℝ) (hc : sideConstraint P u μ = 0) :
     augLag P u μ θ τ = qoi P u μ := by
-  simp [augLag_def, augLagLagrangian_def, hc]
+  simp [augLag_def P, augLagLagrangian_def, hc]
 
 /-- Primal solution map predicate: for every `μ ∈ P.Dcal`, `uStar μ` is the unique primal
 root of `residual P · μ = 0`. -/
@@ -310,7 +309,7 @@ def IsUniquePrimalSol (P : ParametricHDM)
     (uStar : EuclideanSpace ℝ (Fin P.Nμ) → EuclideanSpace ℝ (Fin P.Nu)) : Prop :=
   ∀ μ ∈ P.Dcal, residual P (uStar μ) μ = 0 ∧ ∀ u, residual P u μ = 0 → u = uStar μ
 
-@[simp, grind =] lemma isUniquePrimalSol_iff (P : ParametricHDM)
+@[grind =] lemma isUniquePrimalSol_iff (P : ParametricHDM)
     {uStar : EuclideanSpace ℝ (Fin P.Nμ) → EuclideanSpace ℝ (Fin P.Nu)} :
     IsUniquePrimalSol P uStar ↔
       ∀ μ ∈ P.Dcal, residual P (uStar μ) μ = 0 ∧ ∀ u, residual P u μ = 0 → u = uStar μ :=
@@ -325,7 +324,7 @@ def reducedAugLag (P : ParametricHDM)
 lemma reducedAugLag_def (P : ParametricHDM)
     (uStar : EuclideanSpace ℝ (Fin P.Nμ) → EuclideanSpace ℝ (Fin P.Nu))
     (μ : EuclideanSpace ℝ (Fin P.Nμ)) (θ : EuclideanSpace ℝ (Fin P.Nc)) (τ : ℝ) :
-    reducedAugLag P uStar μ θ τ = augLag P (uStar μ) μ θ τ := rfl
+    reducedAugLag P uStar μ θ τ = augLag P (uStar μ) μ θ τ := by rfl
 
 /-- Global optimality predicate for the bound-constrained reduced-space subproblem. -/
 def IsReducedAugLagMinimizer (P : ParametricHDM)
@@ -334,7 +333,7 @@ def IsReducedAugLagMinimizer (P : ParametricHDM)
     (μStar : EuclideanSpace ℝ (Fin P.Nμ)) : Prop :=
   μStar ∈ boundBox P ∧ IsMinOn (fun μ ↦ reducedAugLag P uStar μ θ τ) (boundBox P) μStar
 
-@[simp, grind =] lemma isReducedAugLagMinimizer_iff (P : ParametricHDM)
+@[grind =] lemma isReducedAugLagMinimizer_iff (P : ParametricHDM)
     {uStar : EuclideanSpace ℝ (Fin P.Nμ) → EuclideanSpace ℝ (Fin P.Nu)}
     {θ : EuclideanSpace ℝ (Fin P.Nc)} {τ : ℝ} {μStar : EuclideanSpace ℝ (Fin P.Nμ)} :
     IsReducedAugLagMinimizer P uStar θ τ μStar ↔
@@ -473,7 +472,7 @@ lemma adjointResidual_def (P : ParametricHDM) (z u : EuclideanSpace ℝ (Fin P.N
     (μ : EuclideanSpace ℝ (Fin P.Nμ)) (θ : EuclideanSpace ℝ (Fin P.Nc)) (τ : ℝ) :
     adjointResidual P z u μ θ τ =
       (fderiv ℝ (fun v ↦ residual P v μ) u).adjoint z -
-        gradient (fun v ↦ augLag P v μ θ τ) u := rfl
+        gradient (fun v ↦ augLag P v μ θ τ) u := by rfl
 
 /-- Lagrangian part of the HDM adjoint residual:
 `r^{L,λ}(z, u, μ; θ) = (∂_u r)ᵀ z - (∂_u j)ᵀ + (∂_u c)ᵀ θ`. -/
@@ -487,7 +486,7 @@ lemma adjointLagrangian_def (P : ParametricHDM) (z u : EuclideanSpace ℝ (Fin P
     (μ : EuclideanSpace ℝ (Fin P.Nμ)) (θ : EuclideanSpace ℝ (Fin P.Nc)) :
     adjointLagrangian P z u μ θ =
       (fderiv ℝ (fun v ↦ residual P v μ) u).adjoint z - gradient (fun v ↦ qoi P v μ) u +
-        (fderiv ℝ (fun v ↦ sideConstraint P v μ) u).adjoint θ := rfl
+        (fderiv ℝ (fun v ↦ sideConstraint P v μ) u).adjoint θ := by rfl
 
 /-- Regrouped form of the HDM adjoint residual:
 `r^λ(z, u, μ; θ, τ) = r^{L,λ}(z, u, μ; θ) - τ (∂_u c(u, μ))ᵀ c(u, μ)`. -/
@@ -603,6 +602,12 @@ def adjointSolOfInvertible (P : ParametricHDM) (u : EuclideanSpace ℝ (Fin P.Nu
     EuclideanSpace ℝ (Fin P.Nu) :=
   (fderiv ℝ (fun v ↦ residual P v μ) u).adjoint.inverse (gradient (fun v ↦ augLag P v μ θ τ) u)
 
+lemma adjointSolOfInvertible_def (P : ParametricHDM) (u : EuclideanSpace ℝ (Fin P.Nu))
+    (μ : EuclideanSpace ℝ (Fin P.Nμ)) (θ : EuclideanSpace ℝ (Fin P.Nc)) (τ : ℝ) :
+    adjointSolOfInvertible P u μ θ τ =
+      (fderiv ℝ (fun v ↦ residual P v μ) u).adjoint.inverse
+        (gradient (fun v ↦ augLag P v μ θ τ) u) := by rfl
+
 /-- When `fderiv ℝ (fun v ↦ residual P v μ) u` is invertible, `adjointSolOfInvertible` is the
 unique vector `z` satisfying `adjointResidual P z u μ θ τ = 0`. -/
 theorem adjointResidual_eq_zero_iff_of_isInvertible (P : ParametricHDM)
@@ -632,7 +637,7 @@ lemma gradReconstruct_def (P : ParametricHDM) (z u : EuclideanSpace ℝ (Fin P.N
     (μ : EuclideanSpace ℝ (Fin P.Nμ)) (θ : EuclideanSpace ℝ (Fin P.Nc)) (τ : ℝ) :
     gradReconstruct P z u μ θ τ =
       fderiv ℝ (fun ν ↦ augLag P u ν θ τ) μ -
-        (innerSL ℝ z).comp (fderiv ℝ (fun ν ↦ residual P u ν) μ) := rfl
+        (innerSL ℝ z).comp (fderiv ℝ (fun ν ↦ residual P u ν) μ) := by rfl
 
 /-- Column-vector form `(g^λ(z, u, μ; θ, τ))ᵀ` of `gradReconstruct` in `ℝ^{N_μ}`. -/
 def gradReconstructVec (P : ParametricHDM) (z u : EuclideanSpace ℝ (Fin P.Nu))
@@ -668,7 +673,7 @@ lemma gradReconstructLagrangian_def (P : ParametricHDM) (z u : EuclideanSpace �
     gradReconstructLagrangian P z u μ θ =
       fderiv ℝ (fun ν ↦ qoi P u ν) μ -
         (innerSL ℝ θ).comp (fderiv ℝ (fun ν ↦ sideConstraint P u ν) μ) -
-        (innerSL ℝ z).comp (fderiv ℝ (fun ν ↦ residual P u ν) μ) := rfl
+        (innerSL ℝ z).comp (fderiv ℝ (fun ν ↦ residual P u ν) μ) := by rfl
 
 /-- Regrouped form of the gradient reconstruction operator:
 `g^λ(z, u, μ; θ, τ) = g^{L,λ}(z, u, μ; θ) + τ c(u, μ)ᵀ ∂_μ c(u, μ)`. -/

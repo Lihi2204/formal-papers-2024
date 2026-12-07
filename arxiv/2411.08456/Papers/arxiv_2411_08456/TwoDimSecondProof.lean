@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jean-François Marckert, Ludovic Morin, "The
-   Sylvester question in $\mathbb{R}^d$: convex sets with a flat floor", arXiv:2411.08456 (v1),
+   Sylvester question in $\mathbb{R}^d$: convex sets with a flat floor", arXiv:2411.08456 (v2),
    https://arxiv.org/abs/2411.08456. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Measure.Prokhorov
 # Second Proof of the 2D Lower Bound for `Q_K(2)` (Section 3.3)
 
 This module formalizes Section 3.3 (`arkiv_version.tex:831-862`) of Marckert and Morin
-(`arXiv:2411.08456v1`):
+(`arXiv:2411.08456v2`):
 
 - The family `mountain2D s` (`M_s`, `s ∈ [0, 1]`) of unit-area 2D mountain functions, proving
   `mountain2D_mem_conca` and `integral_mountain2D_sq : ∫ x in 0..1, (mountain2D s x)^2 = 4 / 3`.

@@ -47,7 +47,7 @@ import TauCeti.Analysis.Calculus.FDeriv.Det.Basic
 
 Formalization of Appendix A of `arXiv:2403.18242v3` under standard Lean axioms: general $\TT^n$
 operator and specializations, vielbein metric/mixed stress tensor, recursive ODE uniqueness,
-Fréchet derivative of vielbein scalar densities, and all five perturbative examples.
+Fréchet derivative of vielbein scalar densities, all five examples, and general $f(z, x)$ flows.
 -/
 
 public section
@@ -94,6 +94,19 @@ theorem opTTn_oneThird_eq (T gInv : Matrix (Fin 2) (Fin 2) ℝ)
   rw [h1, mul_pow, ← Real.rpow_natCast ((2 * opTTbar T gInv) ^ (1 / 3 : ℝ)) 3,
     ← Real.rpow_mul hnonneg, show (1 / 3 : ℝ) * (3 : ℕ) = 1 by norm_num, Real.rpow_one]
   ring
+/-- General 2D stress-tensor operator $f(T^\alpha{}_\alpha, T^{\alpha\beta} T_{\alpha\beta})$. -/
+noncomputable def opTTf (f : ℝ → ℝ → ℝ) (T gInv : Matrix (Fin 2) (Fin 2) ℝ) : ℝ :=
+  f (gInv * T).trace (gInv * T * gInv * T).trace
+theorem opTTf_def : opTTf = fun f T gInv ↦ f (gInv * T).trace (gInv * T * gInv * T).trace := by
+  unfold opTTf; rfl
+@[simp] theorem opTTf_apply (f : ℝ → ℝ → ℝ) (T gInv : Matrix (Fin 2) (Fin 2) ℝ) :
+    opTTf f T gInv = f (gInv * T).trace (gInv * T * gInv * T).trace := by rw [opTTf_def]
+/-- `opTTn` is the power-law specialization $f(z, x) = c_1 (c_2 z^2 + c_3 x)^n + c_4$ of
+`opTTf`. -/
+theorem opTTn_eq_opTTf (c1 c2 c3 c4 n : ℝ) (T gInv : Matrix (Fin 2) (Fin 2) ℝ) :
+    opTTn c1 c2 c3 c4 n T gInv =
+      opTTf (fun z x ↦ c1 * (c2 * z ^ 2 + c3 * x) ^ n + c4) T gInv := by
+  simp only [opTTn_apply, opTTf_apply]
 /-- Spacetime metric $g_{\alpha\beta} = E^a{}_\alpha E^b{}_\beta \eta_{ab}$. -/
 def metricOfVielbein (η E : Matrix (Fin 2) (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ := Eᵀ * η * E
 theorem metricOfVielbein_def : metricOfVielbein = fun η E ↦ Eᵀ * η * E := by
@@ -394,6 +407,35 @@ theorem opTTn_vielbeinMixedT_of_sq {η M E : Matrix (Fin 2) (Fin 2) ℝ} (hη : 
   intro s q; rw [vielbeinMixedT_of_sq hη hM hE G hG, opTTn_of_lin_one_X]
   dsimp only [s, q, vielbeinInvS, vielbeinInvP2, vielbeinInvQ]
   exact congrArg (fun x ↦ c1 * x ^ n + c4) (by ring)
+/-- Evaluating `opTTf` on $a I_2 + b X$ in terms of $s = \mathrm{tr}(X)$ and
+$q = 2\,\mathrm{tr}(X^2) - s^2$. -/
+theorem opTTf_of_lin_one_X (f : ℝ → ℝ → ℝ) (a b : ℝ) (X : Matrix (Fin 2) (Fin 2) ℝ) :
+    let s := X.trace; let q := 2 * (X * X).trace - s ^ 2
+    let z := 2 * a + b * s
+    opTTf f (a • (1 : Matrix (Fin 2) (Fin 2) ℝ) + b • X) 1 =
+      f z (z ^ 2 / 2 + b ^ 2 * q / 2) := by
+  intro s q z
+  have htr : (a • (1 : Matrix (Fin 2) (Fin 2) ℝ) + b • X).trace = z := by
+    simp [Matrix.trace_add, Matrix.trace_smul, z, s]; ring
+  have htr2 : ((a • (1 : Matrix (Fin 2) (Fin 2) ℝ) + b • X) *
+      (a • (1 : Matrix (Fin 2) (Fin 2) ℝ) + b • X)).trace =
+      z ^ 2 / 2 + b ^ 2 * q / 2 := by
+    simp [Matrix.add_mul, Matrix.mul_add, Matrix.trace_add, Matrix.trace_smul]
+    dsimp only [z, q, s]; ring
+  simp only [opTTf_apply, Matrix.one_mul, Matrix.mul_one, htr, htr2]
+/-- Master formula for `opTTf f` of the vielbein mixed stress tensor of
+$(\det E) G(S_\eta, Q_\eta)$ at any invertible vielbein $E$. -/
+theorem opTTf_vielbeinMixedT_of_sq {η M E : Matrix (Fin 2) (Fin 2) ℝ} (hη : ηᵀ = η) (hM : Mᵀ = M)
+    (hE : E.det ≠ 0) (f G : ℝ → ℝ → ℝ)
+    (hG : DifferentiableAt ℝ (Function.uncurry G) (vielbeinInvS η M E, vielbeinInvQ η M E)) :
+    let s := vielbeinInvS η M E; let q := vielbeinInvQ η M E
+    let z := 2 * (-G s q + s * partialS G s q + 2 * q * partialP G s q)
+    opTTf f (vielbeinMixedT
+        (fun E' ↦ E'.det * G (vielbeinInvS η M E') (vielbeinInvQ η M E')) E) 1 =
+      f z (z ^ 2 / 2 + 2 * (partialS G s q + 2 * s * partialP G s q) ^ 2 * q) := by
+  intro s q z; rw [vielbeinMixedT_of_sq hη hM hE G hG, opTTf_of_lin_one_X]
+  dsimp only [s, q, z, vielbeinInvS, vielbeinInvP2, vielbeinInvQ]
+  congr 1 <;> ring
 private lemma flatVielbeinLor_det_ne_zero : flatVielbeinLor.det ≠ 0 := by
   rw [flatVielbeinLor_det]; norm_num
 private lemma flatVielbeinEucl_det_ne_zero : flatVielbeinEucl.det ≠ 0 := by
@@ -569,6 +611,26 @@ private lemma opTTn_flat_bosons_of_sq {N : ℕ} (φt φx : EuclideanSpace ℝ (F
         2 * c3 * (dS + 2 * s * dP) ^ 2 * q) ^ n + c4 := by
   have hm := opTTn_vielbeinMixedT_of_sq lightConeMetricLor_symm (bosonGradMat_symm φt φx)
     flatVielbeinLor_det_ne_zero c1 c2 c3 c4 n G
+    (by simpa [vielbeinInvS_bosons_flat, vielbeinInvQ_bosons_flat] using hG)
+  dsimp only at hm
+  rw [vielbeinMixedT_congr ((eventually_det_ne_zero flatVielbeinLor_det_ne_zero).mono hL), hm,
+    vielbeinInvS_bosons_flat, vielbeinInvQ_bosons_flat, (partialS_def G _ _).trans hS.deriv,
+    (partialP_def G _ _).trans hP.deriv]
+private lemma opTTf_flat_bosons_of_sq {N : ℕ} (φt φx : EuclideanSpace ℝ (Fin N))
+    (f : ℝ → ℝ → ℝ) {L : Matrix (Fin 2) (Fin 2) ℝ → ℝ} (G : ℝ → ℝ → ℝ) {dS dP : ℝ}
+    (hG : DifferentiableAt ℝ (Function.uncurry G)
+      (nonChiralS φt φx, ‖φt - φx‖ ^ 2 * ‖φt + φx‖ ^ 2))
+    (hS : HasDerivAt (fun u ↦ G u (‖φt - φx‖ ^ 2 * ‖φt + φx‖ ^ 2)) dS (nonChiralS φt φx))
+    (hP : HasDerivAt (G (nonChiralS φt φx)) dP (‖φt - φx‖ ^ 2 * ‖φt + φx‖ ^ 2))
+    (hL : ∀ E' : Matrix (Fin 2) (Fin 2) ℝ, E'.det ≠ 0 →
+      L E' = E'.det * G (vielbeinInvS lightConeMetricLor (bosonGradMat φt φx) E')
+        (vielbeinInvQ lightConeMetricLor (bosonGradMat φt φx) E')) :
+    let s := nonChiralS φt φx; let q := ‖φt - φx‖ ^ 2 * ‖φt + φx‖ ^ 2
+    let z := 2 * (-G s q + s * dS + 2 * q * dP)
+    opTTf f (vielbeinMixedT L flatVielbeinLor) 1 =
+      f z (z ^ 2 / 2 + 2 * (dS + 2 * s * dP) ^ 2 * q) := by
+  have hm := opTTf_vielbeinMixedT_of_sq lightConeMetricLor_symm (bosonGradMat_symm φt φx)
+    flatVielbeinLor_det_ne_zero f G
     (by simpa [vielbeinInvS_bosons_flat, vielbeinInvQ_bosons_flat] using hG)
   dsimp only at hm
   rw [vielbeinMixedT_congr ((eventually_det_ne_zero flatVielbeinLor_det_ne_zero).mono hL), hm,
@@ -1167,5 +1229,262 @@ theorem ttnBoson_order0_order1_flat {N : ℕ} (c1 c2 c3 c4 n : ℝ)
         ← Real.rpow_add (by norm_num), ← Real.rpow_add (by norm_num)]; congr 1; ring]
   dsimp only [dP]
   field_simp [(by positivity : (2 : ℝ) ^ (n - 1) ≠ 0), (by positivity : (2 : ℝ) ^ n ≠ 0)]; ring
+
+/-! ### 8. General $f(\tensor{T}{^\alpha_\alpha}, T^{\alpha\beta} T_{\alpha\beta})$ Flow
+to $\mathcal{O}(g^2)$ (`v3.tex:2824-2869`) -/
+
+/-- Perturbative coefficients $f_0, f_1$ for a general stress-tensor flow driven by
+$f(z, x) = f(T^\alpha{}_\alpha, T^{\alpha\beta} T_{\alpha\beta})$ on $N$ free massless bosons
+with $y = S$ and $x = Q / 2$. When $\partial_z f(0, x) = 0$, $f_1 = 4 x y (\partial_x f(0, x))^2$.
+-/
+noncomputable def generalTTfCoeffs (f : ℝ → ℝ → ℝ) (y x : ℝ) (m : ℕ) : ℝ :=
+  if m = 0 then f 0 x
+  else if m = 1 then
+    deriv (fun z ↦ f z x) 0 * (4 * x * deriv (fun u ↦ f 0 u) x - 2 * f 0 x) +
+      4 * x * y * deriv (fun u ↦ f 0 u) x ^ 2
+  else 0
+theorem generalTTfCoeffs_def (f : ℝ → ℝ → ℝ) (y x : ℝ) (m : ℕ) :
+    generalTTfCoeffs f y x m =
+      if m = 0 then f 0 x
+      else if m = 1 then
+        deriv (fun z ↦ f z x) 0 * (4 * x * deriv (fun u ↦ f 0 u) x - 2 * f 0 x) +
+          4 * x * y * deriv (fun u ↦ f 0 u) x ^ 2
+      else 0 := by
+  unfold generalTTfCoeffs; rfl
+
+/-- Order-$M$ perturbative action density for a general stress-tensor flow $f(z, x)$ on $N$
+bosons (`v3.tex:2829-2848`). -/
+noncomputable def generalTTfActionTrunc {N : ℕ} (M : ℕ) (f : ℝ → ℝ → ℝ) (g : ℝ)
+    (φt φx : EuclideanSpace ℝ (Fin N)) (E : Matrix (Fin 2) (Fin 2) ℝ) : ℝ :=
+  seedBosons E φt φx + ∑ m ∈ Finset.range M, (g ^ (m + 1) / (m + 1 : ℝ)) * E.det *
+    generalTTfCoeffs f (vielbeinInvS lightConeMetricLor (bosonGradMat φt φx) E)
+      (vielbeinInvQ lightConeMetricLor (bosonGradMat φt φx) E / 2) m
+theorem generalTTfActionTrunc_def {N : ℕ} (M : ℕ) (f : ℝ → ℝ → ℝ) (g : ℝ)
+    (φt φx : EuclideanSpace ℝ (Fin N)) (E : Matrix (Fin 2) (Fin 2) ℝ) :
+    generalTTfActionTrunc M f g φt φx E = seedBosons E φt φx +
+      ∑ m ∈ Finset.range M, (g ^ (m + 1) / (m + 1 : ℝ)) * E.det *
+        generalTTfCoeffs f (vielbeinInvS lightConeMetricLor (bosonGradMat φt φx) E)
+          (vielbeinInvQ lightConeMetricLor (bosonGradMat φt φx) E / 2) m := by
+  unfold generalTTfActionTrunc; rfl
+
+/-- General $f(T^\alpha{}_\alpha, T^{\alpha\beta} T_{\alpha\beta})$ perturbative coefficients
+$f_0|_{\text{flat}}$ and $f_1|_{\text{flat}}$ for $N$ bosons and an arbitrary differentiable
+function $f(z, x)$, including the exact $\partial_z f(0, x)$ trace contribution. -/
+theorem generalTTf_order0_order1_flat {N : ℕ} (f : ℝ → ℝ → ℝ)
+    (φt φx : EuclideanSpace ℝ (Fin N))
+    (hf : DifferentiableAt ℝ (Function.uncurry f)
+      (0, ‖φt - φx‖ ^ 2 * ‖φt + φx‖ ^ 2 / 2)) :
+    let y := nonChiralS φt φx
+    let x := ‖φt - φx‖ ^ 2 * ‖φt + φx‖ ^ 2 / 2
+    opTTf f (vielbeinMixedT (fun E' ↦ seedBosons E' φt φx) flatVielbeinLor) 1 = f 0 x ∧
+    deriv (fun g ↦ opTTf f
+      (vielbeinMixedT (generalTTfActionTrunc 1 f g φt φx) flatVielbeinLor) 1) 0 =
+      deriv (fun z ↦ f z x) 0 * (4 * x * deriv (fun u ↦ f 0 u) x - 2 * f 0 x) +
+        4 * x * y * deriv (fun u ↦ f 0 u) x ^ 2 := by
+  set y := nonChiralS φt φx
+  set q := ‖φt - φx‖ ^ 2 * ‖φt + φx‖ ^ 2
+  set x := q / 2
+  set dz := deriv (fun z ↦ f z x) 0
+  set dx := deriv (fun u ↦ f 0 u) x
+  have hFx : DifferentiableAt ℝ (fun u ↦ f 0 u) x :=
+    hf.comp x ((differentiableAt_const (0 : ℝ)).prodMk differentiableAt_id)
+  let G : ℝ → ℝ → ℝ → ℝ := fun g u v ↦ u / 2 + g * f 0 (v / 2)
+  let Z : ℝ → ℝ := fun g ↦ g * (4 * x * dx - 2 * f 0 x)
+  let W : ℝ → ℝ := fun g ↦ Z g ^ 2 / 2 + x * (1 + 2 * g * y * dx) ^ 2
+  have hOp : ∀ g, opTTf f
+      (vielbeinMixedT (generalTTfActionTrunc 1 f g φt φx) flatVielbeinLor) 1 =
+      f (Z g) (W g) := fun g ↦ by
+    have hG : DifferentiableAt ℝ (Function.uncurry (G g)) (y, q) :=
+      (by fun_prop : DifferentiableAt ℝ (fun p : ℝ × ℝ ↦ p.1 / 2) (y, q)).add
+        ((hFx.comp (y, q)
+          (by fun_prop : DifferentiableAt ℝ (fun p : ℝ × ℝ ↦ p.2 / 2) (y, q))).const_mul g)
+    have hS : HasDerivAt (fun u ↦ G g u q) (1 / 2) y := by
+      simpa [G] using ((hasDerivAt_id y).div_const 2).add_const (g * f 0 (q / 2))
+    have hP : HasDerivAt (G g y) (g * dx / 2) q := by
+      simpa [G] using
+        ((((hFx.hasDerivAt.comp q ((hasDerivAt_id q).div_const 2)).const_mul g).const_add
+          (y / 2)).congr_deriv (by dsimp only [dx, x]; ring))
+    rw [opTTf_flat_bosons_of_sq φt φx f (G g) hG hS hP fun E' hE' ↦ by
+      simp only [generalTTfActionTrunc_def, seedBosons_eq_vielbeinInvS hE', Finset.range_one,
+        Finset.sum_singleton, zero_add, pow_one, Nat.cast_zero, div_one, generalTTfCoeffs_def,
+        ↓reduceIte, G]
+      ring]
+    dsimp only [G, Z, W, x]; congr 1 <;> ring
+  have h0 : opTTf f (vielbeinMixedT (fun E' ↦ seedBosons E' φt φx) flatVielbeinLor) 1 =
+      f 0 x := by
+    rw [show (fun E' ↦ seedBosons E' φt φx) = generalTTfActionTrunc 1 f 0 φt φx from
+      funext fun E' ↦ by simp [generalTTfActionTrunc_def], hOp 0]
+    simp [Z, W]
+  refine ⟨h0, ?_⟩
+  have hZ : HasDerivAt Z (4 * x * dx - 2 * f 0 x) 0 := by
+    simpa [Z] using (hasDerivAt_id (0 : ℝ)).mul_const (4 * x * dx - 2 * f 0 x)
+  have hW : HasDerivAt W (4 * x * y * dx) 0 := by
+    have hZ2 : HasDerivAt (fun g ↦ Z g ^ 2 / 2) 0 0 := by
+      simpa [Z] using ((hZ.fun_pow 2).div_const 2).congr_deriv (by simp [Z])
+    have hlin : HasDerivAt (fun g ↦ 1 + 2 * g * y * dx) (2 * y * dx) 0 := by
+      simpa [mul_assoc, mul_comm, mul_left_comm] using
+        ((hasDerivAt_id (0 : ℝ)).mul_const (2 * y * dx)).const_add 1
+    have hW2 : HasDerivAt (fun g ↦ x * (1 + 2 * g * y * dx) ^ 2) (4 * x * y * dx) 0 := by
+      simpa using ((hlin.fun_pow 2).const_mul x).congr_deriv (by simp; ring)
+    simpa [W] using hZ2.fun_add hW2
+  have hZW0 : (Z 0, W 0) = (0, x) := by simp [Z, W]
+  have hf0 : HasFDerivAt (Function.uncurry f) (fderiv ℝ (Function.uncurry f) (0, x))
+      (Z 0, W 0) := by simpa [hZW0] using hf.hasFDerivAt
+  have hcomp := (HasFDerivAt.comp (0 : ℝ) hf0 (hZ.hasFDerivAt.prodMk hW.hasFDerivAt)).hasDerivAt
+  rw [funext hOp, show (fun g ↦ f (Z g) (W g)) = Function.uncurry f ∘ fun g ↦ (Z g, W g) from rfl,
+    hcomp.deriv]
+  simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.prod_apply,
+    ContinuousLinearMap.toSpanSingleton_apply, one_smul, partialS_partialP_fderiv hf, partialS_def,
+    partialP_def]
+  dsimp only [dz, dx]; ring
+
+/-- Order-2 Taylor expansion of `generalTTfActionTrunc` at flat space matches $y/2$, $f(0, x)$,
+and $f_1 / 2$. -/
+theorem generalTTf_order2_expansion {N : ℕ} (f : ℝ → ℝ → ℝ)
+    (φt φx : EuclideanSpace ℝ (Fin N)) :
+    let y := nonChiralS φt φx; let x := ‖φt - φx‖ ^ 2 * ‖φt + φx‖ ^ 2 / 2
+    let L := fun g ↦ generalTTfActionTrunc 2 f g φt φx flatVielbeinLor
+    (∀ g, L g = y / 2 + g * f 0 x + (g ^ 2 / 2) *
+      (deriv (fun z ↦ f z x) 0 * (4 * x * deriv (fun u ↦ f 0 u) x - 2 * f 0 x) +
+        4 * x * y * deriv (fun u ↦ f 0 u) x ^ 2)) ∧
+    L 0 = y / 2 ∧ deriv L 0 = f 0 x ∧
+    iteratedDeriv 2 L 0 / 2 =
+      deriv (fun z ↦ f z x) 0 * (2 * x * deriv (fun u ↦ f 0 u) x - f 0 x) +
+        2 * x * y * deriv (fun u ↦ f 0 u) x ^ 2 := by
+  intro y x L
+  have hL : ∀ g, L g = y / 2 + g * f 0 x + (g ^ 2 / 2) *
+      (deriv (fun z ↦ f z x) 0 * (4 * x * deriv (fun u ↦ f 0 u) x - 2 * f 0 x) +
+        4 * x * y * deriv (fun u ↦ f 0 u) x ^ 2) := fun g ↦ by
+    simp only [L, generalTTfActionTrunc_def, seedBosons_flat, flatVielbeinLor_det,
+      vielbeinInvS_bosons_flat, vielbeinInvQ_bosons_flat, Finset.sum_range_succ,
+      Finset.range_zero, Finset.sum_empty, zero_add, generalTTfCoeffs_def]
+    norm_num [y, x]; ring
+  have hP : L = perturbativeActionTrunc (y / 2) 1 (generalTTfCoeffs f y x) 2 := funext fun g ↦ by
+    simp only [hL g, perturbativeActionTrunc_def, Finset.sum_range_succ, Finset.range_zero,
+      Finset.sum_empty, zero_add, generalTTfCoeffs_def]; norm_num; ring
+  have hd1 := perturbativeActionTrunc_iteratedDeriv (y / 2) 1 (generalTTfCoeffs f y x) 2 1
+  have hd2 := perturbativeActionTrunc_iteratedDeriv (y / 2) 1 (generalTTfCoeffs f y x) 2 2
+  rw [← hP, iteratedDeriv_one, Nat.factorial_one, Nat.cast_one, div_one] at hd1
+  rw [← hP] at hd2; norm_num [Nat.factorial] at hd2
+  refine ⟨hL, by simp [hL], by simpa [generalTTfCoeffs_def] using hd1, ?_⟩
+  rw [hd2]; simp only [generalTTfCoeffs_def, one_ne_zero, ↓reduceIte]; ring
+
+/-- Specialization when $\partial_z f(0, x) = 0$, matching Eqs. `eq:coeffsttgeneral` and
+`eq:generalperturbative action` (`v3.tex:2829-2848`). -/
+theorem generalTTf_order0_order1_flat_of_dz_zero {N : ℕ} (f : ℝ → ℝ → ℝ)
+    (φt φx : EuclideanSpace ℝ (Fin N))
+    (hf : DifferentiableAt ℝ (Function.uncurry f)
+      (0, ‖φt - φx‖ ^ 2 * ‖φt + φx‖ ^ 2 / 2))
+    (hdz : deriv (fun z ↦ f z (‖φt - φx‖ ^ 2 * ‖φt + φx‖ ^ 2 / 2)) 0 = 0) :
+    let y := nonChiralS φt φx; let x := ‖φt - φx‖ ^ 2 * ‖φt + φx‖ ^ 2 / 2
+    let L := fun g ↦ generalTTfActionTrunc 2 f g φt φx flatVielbeinLor
+    opTTf f (vielbeinMixedT (fun E' ↦ seedBosons E' φt φx) flatVielbeinLor) 1 = f 0 x ∧
+    deriv (fun g ↦ opTTf f
+      (vielbeinMixedT (generalTTfActionTrunc 1 f g φt φx) flatVielbeinLor) 1) 0 =
+      4 * x * y * deriv (fun u ↦ f 0 u) x ^ 2 ∧
+    (∀ g, L g = y / 2 + g * f 0 x + 2 * g ^ 2 * x * y * deriv (fun u ↦ f 0 u) x ^ 2) := by
+  intro y x L
+  have ⟨h0, h1⟩ := generalTTf_order0_order1_flat f φt φx hf
+  have ⟨hL, _, _, _⟩ := generalTTf_order2_expansion f φt φx
+  refine ⟨h0, ?_, fun g ↦ ?_⟩
+  · rw [h1, hdz, zero_mul, zero_add]
+  · have hg := hL g; dsimp only at hg; dsimp only [L, y, x]
+    rw [hg, hdz, zero_mul, zero_add]; ring
+
+/-- Recovery of all three table entries (`v3.tex:2858-2869`, `table.png`) from
+`generalTTfActionTrunc`. -/
+theorem generalTTf_table_examples {N : ℕ} (φt φx : EuclideanSpace ℝ (Fin N))
+    (hx : 0 < ‖φt - φx‖ ^ 2 * ‖φt + φx‖ ^ 2 / 2) :
+    let y := nonChiralS φt φx; let x := ‖φt - φx‖ ^ 2 * ‖φt + φx‖ ^ 2 / 2
+    let fRoot := fun z u : ℝ ↦ Real.sqrt (u - z ^ 2 / 2) / Real.sqrt 2
+    let fTT := fun z u : ℝ ↦ -(u - z ^ 2) / 2
+    let fCube := fun z u : ℝ ↦ (1 / 2 : ℝ) * ((1 / 2 : ℝ) * (u - z ^ 2)) ^ (1 / 3 : ℝ)
+    (∀ γ, generalTTfActionTrunc 2 fRoot γ φt φx flatVielbeinLor =
+      y / 2 + γ * Real.sqrt (x / 2) + γ ^ 2 / 4 * y) ∧
+    (∀ lam, generalTTfActionTrunc 2 fTT lam φt φx flatVielbeinLor =
+      y / 2 - lam / 2 * x + lam ^ 2 / 2 * x * y) ∧
+    (∀ lam, generalTTfActionTrunc 2 fCube lam φt φx flatVielbeinLor =
+      y / 2 + lam / (2 : ℝ) ^ (4 / 3 : ℝ) * x ^ (1 / 3 : ℝ) +
+        lam ^ 2 / (9 * (2 : ℝ) ^ (5 / 3 : ℝ)) * (y / x ^ (1 / 3 : ℝ))) := by
+  intro y x fRoot fTT fCube
+  have hx' : 0 < x := hx
+  have hSqrt : deriv (fun u ↦ fRoot 0 u) x = 1 / (2 * Real.sqrt 2 * Real.sqrt x) :=
+    ((((((hasDerivAt_id x).sub_const ((0 : ℝ) ^ 2 / 2)).sqrt (by simpa using hx'.ne')).div_const
+      (Real.sqrt 2)).congr_of_eventuallyEq (Filter.Eventually.of_forall fun u ↦ by
+      simp [fRoot])).congr_deriv (by simp; ring)).deriv
+  have hdzRoot : deriv (fun z ↦ fRoot z x) 0 = 0 := by
+    have hsub : HasDerivAt (fun z : ℝ ↦ x - z ^ 2 / 2) 0 0 :=
+      ((hasDerivAt_const (0 : ℝ) x).fun_sub ((hasDerivAt_pow 2 (0 : ℝ)).div_const 2)).congr_deriv
+        (by norm_num)
+    simpa [fRoot] using ((hsub.sqrt (by simpa using hx'.ne')).div_const (Real.sqrt 2)).deriv
+  have hTT_dx : deriv (fun u ↦ fTT 0 u) x = -(1 / 2) :=
+    (((((hasDerivAt_id x).sub_const ((0 : ℝ) ^ 2)).neg.div_const 2).congr_of_eventuallyEq
+      (Filter.Eventually.of_forall fun u ↦ by simp [fTT])).congr_deriv (by norm_num)).deriv
+  have hdzTT : deriv (fun z ↦ fTT z x) 0 = 0 := by simp [fTT]
+  have hhalf : (0 : ℝ) < (1 / 2 : ℝ) * (x - 0 ^ 2) := by simpa using hx'
+  have hCube_dx : deriv (fun u ↦ fCube 0 u) x =
+      (1 / 3 : ℝ) * x ^ (-(2 / 3 : ℝ)) / (2 : ℝ) ^ (4 / 3 : ℝ) := by
+    have hlin : HasDerivAt (fun u ↦ (1 / 2 : ℝ) * (u - (0 : ℝ) ^ 2)) (1 / 2 : ℝ) x :=
+      ((((hasDerivAt_id x).sub_const _).const_mul (1 / 2 : ℝ)).congr_of_eventuallyEq
+        (Filter.Eventually.of_forall fun _ ↦ rfl)).congr_deriv (by ring)
+    have h1 : HasDerivAt (fun u ↦ fCube 0 u) ((1 / 2 : ℝ) * ((1 / 3 : ℝ) *
+        ((1 / 2 : ℝ) * (x - 0 ^ 2)) ^ ((1 / 3 : ℝ) - 1) * (1 / 2 : ℝ))) x :=
+      (((Real.hasDerivAt_rpow_const (p := (1 / 3 : ℝ)) (Or.inl hhalf.ne')).comp x
+        hlin).const_mul (1 / 2 : ℝ)).congr_of_eventuallyEq
+        (Filter.Eventually.of_forall fun u ↦ by simp [fCube])
+    rw [h1.deriv, zero_pow two_ne_zero, sub_zero, Real.mul_rpow (by positivity) hx'.le]
+    have h223 : (1 / 2 : ℝ) ^ (-(2 / 3 : ℝ)) = (2 : ℝ) ^ (2 / 3 : ℝ) := by
+      rw [one_div, Real.inv_rpow (by norm_num), ← Real.rpow_neg (by norm_num), neg_neg]
+    have h243 : (2 : ℝ) ^ (4 / 3 : ℝ) * (2 : ℝ) ^ (2 / 3 : ℝ) = 4 := by
+      rw [← Real.rpow_add (by norm_num)]; norm_num
+    rw [show (1 / 3 : ℝ) - 1 = -(2 / 3 : ℝ) by norm_num, h223, eq_div_iff (by positivity),
+      show (1 / 2 : ℝ) * (1 / 3 * ((2 : ℝ) ^ (2 / 3 : ℝ) * x ^ (-(2 / 3 : ℝ))) * (1 / 2)) *
+        (2 : ℝ) ^ (4 / 3 : ℝ) = ((2 : ℝ) ^ (4 / 3 : ℝ) * (2 : ℝ) ^ (2 / 3 : ℝ)) *
+        (1 / 12 * x ^ (-(2 / 3 : ℝ))) by ring, h243]; ring
+  have hdzCube : deriv (fun z ↦ fCube z x) 0 = 0 := by
+    have hlin0 : HasDerivAt (fun z : ℝ ↦ (1 / 2 : ℝ) * (x - z ^ 2)) 0 0 :=
+      (((hasDerivAt_const (0 : ℝ) x).fun_sub (hasDerivAt_pow 2 (0 : ℝ))).const_mul
+        (1 / 2 : ℝ)).congr_deriv (by norm_num)
+    simpa [fCube] using (((Real.hasDerivAt_rpow_const (p := (1 / 3 : ℝ)) (Or.inl hhalf.ne')).comp
+      0 hlin0).const_mul (1 / 2 : ℝ)).deriv
+  have hLR := (generalTTf_order2_expansion fRoot φt φx).1
+  have hLT := (generalTTf_order2_expansion fTT φt φx).1
+  have hLC := (generalTTf_order2_expansion fCube φt φx).1
+  refine ⟨fun γ ↦ ?_, fun lam ↦ ?_, fun lam ↦ ?_⟩
+  · have h := hLR γ; dsimp only at h; dsimp only [y, x] at h hSqrt ⊢
+    rw [h, hdzRoot, zero_mul, zero_add, hSqrt]
+    simp only [fRoot, zero_pow two_ne_zero, zero_div, sub_zero]
+    rw [Real.sqrt_div hx.le]; field_simp [hx.ne']
+    ring_nf
+    set r := ‖φt - φx‖ ^ 2 * ‖φt + φx‖ ^ 2 * (1 / 2)
+    rw [show Real.sqrt r ^ 3 = Real.sqrt r ^ 2 * Real.sqrt r by ring,
+      Real.sq_sqrt (by positivity), Real.sq_sqrt (by norm_num)]; ring
+  · have h := hLT lam; dsimp only at h; dsimp only [y, x]
+    rw [h, hdzTT, zero_mul, zero_add, hTT_dx]
+    simp only [fTT, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, sub_zero]; ring
+  · have h := hLC lam; dsimp only at h; dsimp only [y, x]
+    rw [h, hdzCube, zero_mul, zero_add, hCube_dx]
+    simp only [fCube, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, sub_zero]
+    rw [Real.mul_rpow (by positivity) hx'.le,
+      show (1 / 2 : ℝ) * ((1 / 2 : ℝ) ^ (1 / 3 : ℝ) * x ^ (1 / 3 : ℝ)) =
+        x ^ (1 / 3 : ℝ) / (2 : ℝ) ^ (4 / 3 : ℝ) by
+        rw [show (4 / 3 : ℝ) = 1 + 1 / 3 by norm_num, Real.rpow_add (by norm_num), Real.rpow_one,
+          one_div, Real.inv_rpow (by norm_num)]; ring]
+    have h53 : (2 : ℝ) ^ (5 / 3 : ℝ) = (2 : ℝ) ^ (4 / 3 : ℝ) * (2 : ℝ) ^ (4 / 3 : ℝ) / 2 := by
+      rw [eq_div_iff (by norm_num), ← Real.rpow_add_one (by norm_num),
+        ← Real.rpow_add (by norm_num)]; congr 1; norm_num
+    have hpow : x * (x ^ (-(2 / 3 : ℝ))) ^ 2 = (x ^ (1 / 3 : ℝ))⁻¹ := by
+      rw [← Real.rpow_natCast (x ^ (-(2 / 3 : ℝ))) 2, ← Real.rpow_mul hx'.le,
+        ← Real.rpow_one_add' hx'.le (by norm_num), ← Real.rpow_neg hx'.le]; congr 1; norm_num
+    rw [h53]
+    have h243ne : (2 : ℝ) ^ (4 / 3 : ℝ) ≠ 0 := by positivity
+    have hx13ne : x ^ (1 / 3 : ℝ) ≠ 0 := by positivity
+    calc y / 2 + lam * (x ^ (1 / 3 : ℝ) / (2 : ℝ) ^ (4 / 3 : ℝ)) + lam ^ 2 / 2 * (4 * x * y *
+          ((1 / 3 : ℝ) * x ^ (-(2 / 3 : ℝ)) / (2 : ℝ) ^ (4 / 3 : ℝ)) ^ 2)
+        = y / 2 + lam * (x ^ (1 / 3 : ℝ) / (2 : ℝ) ^ (4 / 3 : ℝ)) + lam ^ 2 * (2 / 9) * y *
+          (x * (x ^ (-(2 / 3 : ℝ))) ^ 2) / ((2 : ℝ) ^ (4 / 3 : ℝ)) ^ 2 := by ring
+      _ = y / 2 + lam / (2 : ℝ) ^ (4 / 3 : ℝ) * x ^ (1 / 3 : ℝ) +
+          lam ^ 2 / (9 * ((2 : ℝ) ^ (4 / 3 : ℝ) * (2 : ℝ) ^ (4 / 3 : ℝ) / 2)) *
+            (y / x ^ (1 / 3 : ℝ)) := by rw [hpow, div_eq_mul_inv]; ring
 
 end Papers.arxiv_2403_18242

@@ -1,5 +1,7 @@
 # The 2D Toda lattice hierarchy for multiplicative statistics of Schur measures
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Author**: Pierre Lazag
 - **Source**: [arXiv:2403.18141v3](https://arxiv.org/abs/2403.18141) (`math-ph`, `math.CO`, `math.MP`, `math.PR`)
 - **Lean 4 Namespace**: `Papers.arxiv_2403_18141`

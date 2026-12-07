@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "Papers.arxiv_2411_19773"
-  description: "Lean 4 formalization of \"Complete tripartite subgraphs of balanced tripartite graphs with large minimum degree\" (arxiv:2411.19773v2)."
+  description: "Lean 4 formalization of \"Complete tripartite subgraphs of balanced tripartite graphs with large minimum degree\" (arxiv:2411.19773v3)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -24,10 +24,10 @@ sources:
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2026
-    url: "https://arxiv.org/abs/2411.19773v2"
+    url: "https://arxiv.org/abs/2411.19773v3"
     source_category: "arxiv"
     arxiv: "2411.19773"
-    arxiv_version: "v2"
+    arxiv_version: "v3"
     submitted_date: "2026-10-13"
 
 classification:

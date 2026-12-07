@@ -30,7 +30,7 @@ import Mathlib.Topology.Order.DenselyOrdered
 This module formalizes Section 3 ("Model of Eco-Driving Incentive Mechanism") and Section 4.1
 ("Obedience under Nash Equilibrium") of Niazi, Cho, Dahleh, Dong, and Wu (2025),
 *Eco-driving Incentive Mechanisms for Mitigating Emissions in Urban Transportation*
-(`arXiv:2410.07952v1`).
+(`arXiv:2410.07952v2`).
 
 ## Main declarations
 
@@ -56,7 +56,7 @@ This module formalizes Section 3 ("Model of Eco-Driving Incentive Mechanism") an
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2410.07952v1`):
+- `main.tex` (`arXiv:2410.07952v2`):
   - Section 3.2:
     `HasConvexDiffMarginals`, `IsEmissionNonincreasing`, `HasPositiveProfiles`.
   - Section 3.3: `nominalCost`,

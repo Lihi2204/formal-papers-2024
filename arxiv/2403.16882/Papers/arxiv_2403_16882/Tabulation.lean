@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Georgii Oblapenko, Manuel Torrilhon,
-   "Entropy-conservative high-order methods for high-enthalpy gas flows", arXiv:2403.16882 (v1),
-   https://arxiv.org/abs/2403.16882v1. Original paper copyright (c) 2024 the author(s), licensed
+   "Entropy-conservative high-order methods for high-enthalpy gas flows", arXiv:2403.16882 (v2),
+   https://arxiv.org/abs/2403.16882v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 Piecewise-linear temperature-grid interpolation, exact closed-form evaluation of the entropy
 integral $\eta(T) = \int_{T_{\min}}^T (c_{v,\mathrm{lin}}(\tau) / \tau)\,\mathrm{d}\tau$,
 pre-computation and tolerance-guarded flux-evaluation algorithms, diagonal consistency, and exact
-reduction to Chandrashekar's calorically perfect entropy-conservative flux (`arXiv:2403.16882v1`),
+reduction to Chandrashekar's calorically perfect entropy-conservative flux (`arXiv:2403.16882v2`),
 proved under standard Lean axioms.
 
 ## Main declarations
@@ -49,7 +49,7 @@ proved under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `sn-article.tex` (`arXiv:2403.16882v1`):
+Corresponds to `sn-article.tex` (`arXiv:2403.16882v2`):
 - Section 3.2 (`\label{eq:eta_compute}`, lines 379–390): piecewise-linear interpolation of
   $c_v(T)$ and exact closed-form integration of $c_v(\tau) / \tau$ over uniform cells and partial
   cells.

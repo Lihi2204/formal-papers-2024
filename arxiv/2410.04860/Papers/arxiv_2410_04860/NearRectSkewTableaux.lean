@@ -19,7 +19,7 @@ import TauCeti.Combinatorics.Enumerative.Catalan
 
 This module formalizes the near-rectangular $(b + 1, b)$ and skew $(b + 1, b)/(1)$ two-row
 enumeration identities from Corollary `\label{cor:More shapes}` in Section 2 of
-`arXiv:2410.04860v2`, proved under standard Lean axioms.
+`arXiv:2410.04860v1`, proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -39,12 +39,12 @@ enumeration identities from Corollary `\label{cor:More shapes}` in Section 2 of
 
 ## Source correspondence
 
-Anchored to `Paper__Clean_for_ArXiv_.tex` (`arXiv:2410.04860v2`,
+Anchored to `Paper__Clean_for_ArXiv_.tex` (`arXiv:2410.04860v1`,
 Section 2, Corollary `\label{cor:More shapes}`, lines 301–313).
 
 ## Formalization Notes
 
-In Eq. (305) of `\label{cor:More shapes}` (`arXiv:2410.04860v2`), the Catalan difference
+In Eq. (305) of `\label{cor:More shapes}` (`arXiv:2410.04860v1`), the Catalan difference
 $\mathrm{Cat}(n) - 2\mathrm{Cat}(n-1) + \mathrm{Cat}(n-2)$ has shifted indices: at $n = 3$ there
 are $6$ skew tableaux (`card_twoRowSkewOneFixedTotal`), whereas the unshifted formula yields
 $5 - 4 + 1 = 2$ (`erratum_eq_305_counterexample_three`). The repaired identity is
@@ -918,7 +918,7 @@ theorem card_twoRowSkewOneFixedTotal {n : ℕ} (hn : 2 ≤ n) :
       _ ≤ (2 * (2 * n + 1)) * catalan n := Nat.mul_le_mul_right _ (by omega)
   omega
 
-/-- Counterexample to Eq. (305) of `\label{cor:More shapes}` as written in `arXiv:2410.04860v2`:
+/-- Counterexample to Eq. (305) of `\label{cor:More shapes}` as written in `arXiv:2410.04860v1`:
 at $n = 3$, `Fintype.card (TwoRowSkewOneFixedTotal 3) = 6`, whereas the paper's unshifted RHS
 `catalan 3 - 2 * catalan 2 + catalan 1` equals $2$. -/
 theorem erratum_eq_305_counterexample_three :

@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Arman Adibi, Nicolo Dal Fabbro, Luca
    Schenato, Sanjeev Kulkarni, H. Vincent Poor, George J. Pappas, Hamed Hassani, Aritra Mitra,
    "Stochastic Approximation with Delayed Updates: Finite-Time Rates under Markovian Sampling",
-   arXiv:2402.11800 (v1), https://arxiv.org/abs/2402.11800v1. Original paper copyright (c) 2024
+   arXiv:2402.11800 (v3), https://arxiv.org/abs/2402.11800v3. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 # Markov Conditional-Expectation Mixing Lift and $L^2$ Closure
 
 Measurability, square-integrability propagation, and the conditional-expectation mixing inequality
-used in delayed stochastic approximation under Markovian sampling (`arXiv:2402.11800v1`,
+used in delayed stochastic approximation under Markovian sampling (`arXiv:2402.11800v3`,
 Appendix A `eq:mixingEq` and Appendix B):
 
 1. **Measurability and $L^2$ propagation**:
@@ -37,7 +37,7 @@ Appendix A `eq:mixingEq` and Appendix B):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2402.11800v1`):
+* `main.tex` (`arXiv:2402.11800v3`):
   * Appendix A: `markov_inner_mixing_le`.
   * Appendices B.1–B.3: adaptedness, Bochner integrability, and `L²` closure lemmas supporting
     Theorems 1–3.

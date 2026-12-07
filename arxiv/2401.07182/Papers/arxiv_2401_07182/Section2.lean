@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ualbai Umirbaev, "Erroneous proofs of the
-   wildness of some automorphisms of free metabelian Lie algebras", arXiv:2401.07182 (v1),
+   wildness of some automorphisms of free metabelian Lie algebras", arXiv:2401.07182 (v2),
    https://arxiv.org/abs/2401.07182. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import PaperLib.Algebra.Lie.FreeMetabelian.Jacobian
 
 This module formalizes Section 2 ("On the paper by Bahturin and Nabiyev") of Ualbai Umirbaev,
 *Erroneous proofs of the wildness of some automorphisms of free metabelian Lie algebras*
-(`arXiv:2401.07182v1`, `main.tex` lines 196–420), analyzing the
+(`arXiv:2401.07182v2`, `main.tex` lines 196–420), analyzing the
 proof of `[BN, Theorem 4]` (Yu. Bahturin and S. Nabiyev, `Abh. Math. Sem. Univ. Hamburg` 62 (1992),
 43–57) via Shmel'kin's wreath product and the metabelian Fox Jacobian, and exhibiting an explicit
 rank-`3` counterexample to the claimed triangular elimination step.
@@ -45,7 +45,7 @@ rank-`3` counterexample to the claimed triangular elimination step.
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2401.07182v1`, lines 196–420):
+In `main.tex` (`arXiv:2401.07182v2`, lines 196–420):
 * §2.1 (`main.tex:200-216`): `shmelkinBracket_def`, `shmelkinHom_of_eq_ofY_add_ofT`,
   `shmelkin_embedding_injective`, `shmelkinHom_range_eq_lieSpan`.
 * §2.2, Remark 1 (`main.tex:218-270`):

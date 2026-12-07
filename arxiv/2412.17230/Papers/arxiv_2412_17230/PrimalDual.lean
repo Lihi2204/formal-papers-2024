@@ -57,12 +57,12 @@ axioms:
 
 ## Source correspondence
 
-- System `(\ref{au})`: `augmentedFeedbackLift`, `augmentedClosedLoop`,
+- Augmented system (6): `augmentedFeedbackLift`, `augmentedClosedLoop`,
   `isSchurStable_augmentedClosedLoop_iff`, `isMSS_augmentedClosedLoop_iff`.
-- Problem 2 (`\label{p2}`) & Proposition 1: `Problem2LiteralFeasible`, `Problem2Feasible`,
+- Problem 2 & Proposition 1: `Problem2LiteralFeasible`, `Problem2Feasible`,
   `primalObjective`, `discountedPrimalSStar`, `not_problem2LiteralFeasible`,
   `proposition1_problem2_equiv`, `proposition1_admissible_near_one`.
-- Theorem 1 (`\label{p3}` derivation): `primalLagrangian1`, `primalDualFunc1`, `primalLagrangian2`,
+- Theorem 1 (Problem 3 derivation): `primalLagrangian1`, `primalDualFunc1`, `primalLagrangian2`,
   `primalDualFunc2`, `primalDualFunc1_eq`, `theorem1_situation1`, `theorem1_situation2`,
   `theorem1_situation3`, `theorem1_slack_equivalence`.
 
@@ -82,7 +82,7 @@ axioms:
    $L^*$ yields the global dual upper bound unconditionally (`theorem1_situation2`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory
 open scoped Topology Matrix MatrixOrder
@@ -93,7 +93,7 @@ namespace Papers.arxiv_2412_17230
 
 section PrivateHelpers
 
-private lemma posSemidef_transpose_mul_mul {n m : Type*} [Finite n] [Fintype m] (M : Matrix m n ℝ)
+private lemma posSemidef_transpose_mul_mul {n m : Type*} [Fintype m] (M : Matrix m n ℝ)
     {S : Matrix m m ℝ} (hS : S.PosSemidef) : (Mᵀ * S * M).PosSemidef := by
   rw [← Matrix.conjTranspose_eq_transpose_of_trivial]; exact hS.conjTranspose_mul_mul_same M
 
@@ -208,7 +208,7 @@ section AugmentedClosedLoop
 variable {n m : Type*}
 
 /-- Augmented feedback lift matrix $\bar{L} = \begin{bmatrix} I_n \\ L \end{bmatrix}$. -/
-def augmentedFeedbackLift [DecidableEq n] (L : Matrix m n ℝ) : Matrix (n ⊕ m) n ℝ :=
+@[expose] def augmentedFeedbackLift [DecidableEq n] (L : Matrix m n ℝ) : Matrix (n ⊕ m) n ℝ :=
   Matrix.fromRows 1 L
 
 /-- Definitional formula for `augmentedFeedbackLift`. -/
@@ -222,7 +222,7 @@ lemma augmentedFeedbackLift_apply [DecidableEq n] (L : Matrix m n ℝ) (i : n �
 
 /-- Augmented closed-loop transition matrix $A_L = \bar{L} \begin{bmatrix} A & B \end{bmatrix}$.
 -/
-def augmentedClosedLoop [Fintype n] [DecidableEq n] (A : Matrix n n ℝ) (B : Matrix n m ℝ)
+@[expose] def augmentedClosedLoop [Fintype n] [DecidableEq n] (A : Matrix n n ℝ) (B : Matrix n m ℝ)
     (L : Matrix m n ℝ) : Matrix (n ⊕ m) (n ⊕ m) ℝ :=
   Matrix.fromRows 1 L * Matrix.fromCols A B
 
@@ -352,7 +352,7 @@ private lemma augmentedSteinLHS_eq [Fintype n] [DecidableEq n] [Fintype m]
   rw [h1, Matrix.mul_add, Matrix.add_mul]
 
 /-- Literal feasibility predicate for the augmented primal SLQ formulation with `S.PosDef`. -/
-def Problem2LiteralFeasible [Fintype n] [DecidableEq n] [Fintype m] (A : Matrix n n ℝ)
+@[expose] def Problem2LiteralFeasible [Fintype n] [DecidableEq n] [Fintype m] (A : Matrix n n ℝ)
     (B : Matrix n m ℝ) (M₀ : Matrix n n ℝ) (r : ℝ) (L : Matrix m n ℝ)
     (S : Matrix (n ⊕ m) (n ⊕ m) ℝ) : Prop :=
   S.PosDef ∧ r • (augmentedClosedLoop A B L * S * (augmentedClosedLoop A B L)ᵀ) +
@@ -376,7 +376,7 @@ lemma problem2LiteralFeasible_iff [Fintype n] [DecidableEq n] [Fintype m] {A : M
         augmentedFeedbackLift L * M₀ * (augmentedFeedbackLift L)ᵀ = S := Iff.rfl
 
 /-- Repaired feasibility predicate for the augmented primal SLQ formulation with `S.PosSemidef`. -/
-def Problem2Feasible [Fintype n] [DecidableEq n] [Fintype m] (A : Matrix n n ℝ)
+@[expose] def Problem2Feasible [Fintype n] [DecidableEq n] [Fintype m] (A : Matrix n n ℝ)
     (B : Matrix n m ℝ) (M₀ : Matrix n n ℝ) (r : ℝ) (L : Matrix m n ℝ)
     (S : Matrix (n ⊕ m) (n ⊕ m) ℝ) : Prop :=
   S.PosSemidef ∧ r • (augmentedClosedLoop A B L * S * (augmentedClosedLoop A B L)ᵀ) +
@@ -400,7 +400,7 @@ lemma problem2Feasible_iff [Fintype n] [DecidableEq n] [Fintype m] {A : Matrix n
         augmentedFeedbackLift L * M₀ * (augmentedFeedbackLift L)ᵀ = S := Iff.rfl
 
 /-- Primal augmented objective `tr(W * S)` where `W = augmentedWeightMatrix Q R`. -/
-def primalObjective [Fintype n] [Fintype m] (Q : Matrix n n ℝ) (R : Matrix m m ℝ)
+@[expose] def primalObjective [Fintype n] [Fintype m] (Q : Matrix n n ℝ) (R : Matrix m m ℝ)
     (S : Matrix (n ⊕ m) (n ⊕ m) ℝ) : ℝ := (augmentedWeightMatrix Q R * S).trace
 
 /-- Definitional formula for `primalObjective`. -/
@@ -410,7 +410,8 @@ theorem primalObjective_def [Fintype n] [Fintype m] (Q : Matrix n n ℝ) (R : Ma
 
 /-- Optimal augmented primal matrix `S* = Lbar* * steinSeries (√r • (A + B * L*))ᵀ M₀ * Lbar*ᵀ`.
 -/
-noncomputable def discountedPrimalSStar [Fintype n] [DecidableEq n] [Fintype m] [DecidableEq m]
+@[expose] noncomputable def discountedPrimalSStar [Fintype n] [DecidableEq n]
+    [Fintype m] [DecidableEq m]
     (A : Matrix n n ℝ) (B : Matrix n m ℝ) (Q : Matrix n n ℝ) (R : Matrix m m ℝ)
     (M₀ : Matrix n n ℝ) (r : ℝ) : Matrix (n ⊕ m) (n ⊕ m) ℝ :=
   let Lstar := discountedLStar A B Q R r
@@ -660,7 +661,7 @@ variable {n m : Type*}
 
 /-- Primal Lagrangian `L₁(S, L, F₀, F)` associating multipliers `F₀` and `F` with
 `Problem2Feasible`. -/
-def primalLagrangian1 [Fintype n] [DecidableEq n] [Fintype m] (A : Matrix n n ℝ)
+@[expose] def primalLagrangian1 [Fintype n] [DecidableEq n] [Fintype m] (A : Matrix n n ℝ)
     (B : Matrix n m ℝ) (Q : Matrix n n ℝ) (R : Matrix m m ℝ) (M₀ : Matrix n n ℝ) (r : ℝ)
     (S : Matrix (n ⊕ m) (n ⊕ m) ℝ) (L : Matrix m n ℝ) (F₀ F : Matrix (n ⊕ m) (n ⊕ m) ℝ) : ℝ :=
   (augmentedWeightMatrix Q R * S).trace - (F₀ * S).trace +
@@ -676,7 +677,7 @@ theorem primalLagrangian1_def [Fintype n] [DecidableEq n] [Fintype m] (A : Matri
         augmentedFeedbackLift L * M₀ * (augmentedFeedbackLift L)ᵀ - S) * F).trace := rfl
 
 /-- Reduced Lagrangian `L₂(L, F) = tr(M₀ * Lbarᵀ * F * Lbar)` after eliminating `S succeq 0`. -/
-def primalLagrangian2 [Fintype n] [DecidableEq n] [Fintype m] (M₀ : Matrix n n ℝ)
+@[expose] def primalLagrangian2 [Fintype n] [DecidableEq n] [Fintype m] (M₀ : Matrix n n ℝ)
     (L : Matrix m n ℝ) (F : Matrix (n ⊕ m) (n ⊕ m) ℝ) : ℝ :=
   (M₀ * ((augmentedFeedbackLift L)ᵀ * F * augmentedFeedbackLift L)).trace
 
@@ -729,7 +730,8 @@ theorem primalLagrangian2_eq_blocks [Fintype n] [DecidableEq n] [Fintype m]
   simp only [Matrix.one_mul, Matrix.mul_one, Matrix.add_mul, Matrix.mul_assoc]; abel
 
 /-- Extended-real primal dual function `D₁(F₀, F) = inf_L inf_{S succeq 0} L₁(S, L, F₀, F)`. -/
-noncomputable def primalDualFunc1 [Fintype n] [DecidableEq n] [Fintype m] (A : Matrix n n ℝ)
+@[expose] noncomputable def primalDualFunc1 [Fintype n] [DecidableEq n] [Fintype m]
+    (A : Matrix n n ℝ)
     (B : Matrix n m ℝ) (Q : Matrix n n ℝ) (R : Matrix m m ℝ) (M₀ : Matrix n n ℝ) (r : ℝ)
     (F₀ F : Matrix (n ⊕ m) (n ⊕ m) ℝ) : EReal :=
   sInf (Set.range fun L : Matrix m n ℝ ↦ sInf ((fun S : Matrix (n ⊕ m) (n ⊕ m) ℝ ↦
@@ -744,7 +746,8 @@ theorem primalDualFunc1_def [Fintype n] [DecidableEq n] [Fintype m] (A : Matrix 
         (primalLagrangian1 A B Q R M₀ r S L F₀ F : EReal)) '' {S | S.PosSemidef})) := rfl
 
 /-- Reduced extended-real dual function `D₂(F) = inf_L L₂(L, F)`. -/
-noncomputable def primalDualFunc2 [Fintype n] [DecidableEq n] [Fintype m] (M₀ : Matrix n n ℝ)
+@[expose] noncomputable def primalDualFunc2 [Fintype n] [DecidableEq n] [Fintype m]
+    (M₀ : Matrix n n ℝ)
     (F : Matrix (n ⊕ m) (n ⊕ m) ℝ) : EReal :=
   sInf (Set.range fun L : Matrix m n ℝ ↦ (primalLagrangian2 M₀ L F : EReal))
 
@@ -1221,7 +1224,7 @@ theorem theorem1_situation3 [Fintype n] [DecidableEq n] [Fintype m] [Nonempty n]
   · exact situation3_neg_hess hM₀ hF h22
 
 /-- Reduced Schur-complement dual SDP feasibility before introducing the slack matrix `M`. -/
-def Problem3ReducedFeasible [Fintype n] [Fintype m] [DecidableEq m] (A : Matrix n n ℝ)
+@[expose] def Problem3ReducedFeasible [Fintype n] [Fintype m] [DecidableEq m] (A : Matrix n n ℝ)
     (B : Matrix n m ℝ) (Q : Matrix n n ℝ) (R : Matrix m m ℝ) (r : ℝ)
     (F : Matrix (n ⊕ m) (n ⊕ m) ℝ) : Prop :=
   F.IsSymm ∧ F.toBlocks₂₂.PosDef ∧

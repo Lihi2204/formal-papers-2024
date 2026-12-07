@@ -1,5 +1,7 @@
 # Accurate and Warm-Startable Linear Cutting-Plane Relaxations for ACOPF
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical formulations, second-order cone relaxations, cut
 separation theorems, cutting-plane algorithm invariants, and warm-start validity results from
 Daniel Bienstock and Matías Villagra, *Accurate and Warm-Startable Linear Cutting-Plane
@@ -111,7 +113,7 @@ assumptions of the paper, together with the amended formulation proved in the fo
 - **Title**: *Accurate and Warm-Startable Linear Cutting-Plane Relaxations for ACOPF*
 - **Author(s)**: Daniel Bienstock, Matias Villagra
 - **Copyright**: Copyright © 2024 Daniel Bienstock, Matias Villagra (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2403.08800 (`arXiv:2403.08800`); arXiv math.OC (2024)
+- **Source**: https://arxiv.org/abs/2403.08800 (`arXiv:2403.08800v1`); arXiv math.OC (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:
   https://creativecommons.org/licenses/by/4.0/legalcode)

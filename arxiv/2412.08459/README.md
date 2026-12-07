@@ -1,12 +1,14 @@
-# Formalization of *Reliable Uncertainty Quantification for Fiber Orientation in Composite Molding Processes using Multilevel Polynomial Surrogates* (`arXiv:2412.08459v1`)
+# Formalization of *Reliable Uncertainty Quantification for Fiber Orientation in Composite Molding Processes using Multilevel Polynomial Surrogates* (`arXiv:2412.08459v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-This note documents three mathematical statement discrepancies identified while formalizing Stjepan Salatovic, Sebastian Krumscheid, Florian Wittemann, and Luise Kärger, *Reliable Uncertainty Quantification for Fiber Orientation in Composite Molding Processes using Multilevel Polynomial Surrogates* (`arXiv:2412.08459v1`, `main.tex`). All counterexamples referenced below are formalized on canonical measure, polynomial, and Hilbert-space carriers in [`Papers/arxiv-2412.08459/Errata.lean`](Papers/arxiv_2412_08459/Errata.lean), and the amended theorems appear in [`SurrogateStats.lean`](Papers/arxiv_2412_08459/SurrogateStats.lean) and [`GlobalBounds.lean`](Papers/arxiv_2412_08459/GlobalBounds.lean).
+This note documents three mathematical statement discrepancies identified while formalizing Stjepan Salatovic, Sebastian Krumscheid, Florian Wittemann, and Luise Kärger, *Reliable Uncertainty Quantification for Fiber Orientation in Composite Molding Processes using Multilevel Polynomial Surrogates* (`arXiv:2412.08459v3`, `main.tex`). All counterexamples referenced below are formalized on canonical measure, polynomial, and Hilbert-space carriers in [`Papers/arxiv-2412.08459/Errata.lean`](Papers/arxiv_2412_08459/Errata.lean), and the amended theorems appear in [`SurrogateStats.lean`](Papers/arxiv_2412_08459/SurrogateStats.lean) and [`GlobalBounds.lean`](Papers/arxiv_2412_08459/GlobalBounds.lean).
 
 ### 1. Conditional vs. Marginal Density Bound in the Global `p`-Quantile Inequality (`main.tex:515–518, 1039–1060`)
 
-- **Source statement (`arXiv:2412.08459v1`, Section 3.4 and Appendix C, `apx:error_bounds_ext`)**:
+- **Source statement (`arXiv:2412.08459v3`, Section 3.4 and Appendix C, `apx:error_bounds_ext`)**:
   For $Q \colon \Omega \times \mathcal{X} \to \mathbb{R}$ under the product probability measure $\mu = \mu_\omega \otimes \mu_x$ and surrogate $\hat{Q}$, Appendix C assumes $f_{Q(\cdot, x)} \ge c > 0$ on $\mathrm{conv}(q(x), \hat{q}(x))$ for all $x \in \mathcal{X}$, writes the fiberwise quantile bound
   $$|q(x) - \hat{q}(x)| \le 3 c^{-1} \left(\|f_Q\|_\infty \|Q(\cdot, x) - \hat{Q}(\cdot, x)\|_{L^2_{\mu_\omega}}\right)^{2/3}$$
   citing $\|f_{Q(\cdot, x)}\|_\infty \le \|f_Q\|_\infty$, and integrates to obtain
@@ -16,7 +18,7 @@ This note documents three mathematical statement discrepancies identified while 
 
 ### 2. Fiberwise Summability and Strict Inequality in Partial Evaluation Bounds (`main.tex:485–500, 1063–1128`)
 
-- **Source statement (`arXiv:2412.08459v1`, Section 3.4 and Appendix D, Lemma 3, `eq:partial_eval_norm_bound`, and Remark 1, `eq:remark_helper`)**:
+- **Source statement (`arXiv:2412.08459v3`, Section 3.4 and Appendix D, Lemma 3, `eq:partial_eval_norm_bound`, and Remark 1, `eq:remark_helper`)**:
   Lemma 3 states that for any $f \in V \subseteq L^2_\mu([0, 1]^d)$ with tensorized Legendre orthonormal basis $\{P_\lambda\}_{\lambda \in \Lambda}$ ($\Lambda \subseteq \mathbb{N}_0^d$), index subset $I \subseteq \{1, \dots, d\}$, and $x \in (0, 1)^{|I|}$, there exist constants $C_1, C_2 > 0$ such that
   $$\|f_x\|^2_{L^2_\mu([0, 1]^{d - |I|})} < C_1 \left(C_2 + \|f\|^2_{L^2_\mu([0, 1]^d)}\right),$$
   constructing $C_2 := \sum_{\mu \in \Lambda^I} \sum_{\lambda, \nu \in \Lambda(\mu),\, \lambda \neq \nu} |c_\lambda| |c_\nu|$ by Fubini/rearrangement from the coefficient formula $\hat{c}_\mu = \sum_{\lambda \in \Lambda(\mu)} c_\lambda \prod_{i \in I} P_{\lambda_i}(x_i)$. Remark 1 similarly writes the strict inequality $\|f_x\|^2 < C_1 \max_{\mu \in \Lambda^I} |\Lambda(\mu)| \cdot \|f\|^2$ for finite $\Lambda$.
@@ -28,7 +30,7 @@ This note documents three mathematical statement discrepancies identified while 
 
 ### 3. Absolute-Continuity Direction for Importance-Sampling Weights (`main.tex:306–308`)
 
-- **Source statement (`arXiv:2412.08459v1`, Section 3.1.2, `sec:weighted_least_squares`, `eq:semi_norm`)**:
+- **Source statement (`arXiv:2412.08459v3`, Section 3.1.2, `sec:weighted_least_squares`, `eq:semi_norm`)**:
   For target probability measure $\mu$ and importance-sampling distribution $\nu$, the text requires $\nu \ll \mu$ when defining the weighted discrete squared seminorm
   $$\|f\|_N^2 := \frac{1}{N} \sum_{i=1}^N \left(\frac{d\mu}{d\nu}\right)(\omega_i) \, |f(\omega_i)|^2 \qquad (\omega_i \sim \nu)$$
   as an unbiased estimator of $\|f\|_{L^2_\mu}^2$.
@@ -40,20 +42,20 @@ This note documents three mathematical statement discrepancies identified while 
 - **Title**: *Reliable Uncertainty Quantification for Fiber Orientation in Composite Molding Processes using Multilevel Polynomial Surrogates*
 - **Author(s)**: Stjepan Salatovic, Sebastian Krumscheid, Florian Wittemann, Luise Kärger
 - **Copyright**: Copyright © 2025 Stjepan Salatovic, Sebastian Krumscheid, Florian Wittemann, Luise Kärger (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2412.08459 (`arXiv:2412.08459v1`); arXiv cs.CE (2025)
+- **Source**: https://arxiv.org/abs/2412.08459 (`arXiv:2412.08459v3`); arXiv cs.CE (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Verification Summary
 
-This directory contains a Lean 4 formalization of Stjepan Salatovic, Sebastian Krumscheid, Florian Wittemann, and Luise Kärger, *Reliable Uncertainty Quantification for Fiber Orientation in Composite Molding Processes using Multilevel Polynomial Surrogates* (`arXiv:2412.08459v1`), verified strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry` placeholders:
+This directory contains a Lean 4 formalization of Stjepan Salatovic, Sebastian Krumscheid, Florian Wittemann, and Luise Kärger, *Reliable Uncertainty Quantification for Fiber Orientation in Composite Molding Processes using Multilevel Polynomial Surrogates* (`arXiv:2412.08459v3`), verified strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry` placeholders:
 
 - **Composite Molding & Fiber Orientation Models (`Defs`, `FiberOrientation`)**: Hagen–Poiseuille series convergence, boundary vanishing, mirror symmetry, and channel velocity gradient incompressibility (`sec:fluid_dynamics`); Cross–WLF viscosity positivity, monotonicity, and ellipsoidal particle shape factor bounds; the admissible orientation tensor cone `S_+`, linear/quadratic/hybrid fourth-order closures, Jeffery/FTE/ARD/iARD right-hand-side symmetry and trace conservation (`sec:fiber_orientation`); fractional anisotropy spectral identity and sharp `[0, 1]` range bounds (`eq:fa`); and exact matrix-exponential ODE verification (`HasDerivAt`) and global `S_+` invariance for quadratic-closure FTE/ARD analytical solutions (`apx:analytical_sols`).
 - **Multilevel Polynomial Surrogates & Local Error Bounds (`SurrogateStats`)**: Tensor-product multi-index cardinality, continuous `L²` orthogonal projection optimality, importance-sampling Radon–Nikodym discrete seminorm unbiasedness, multilevel telescoping identities (`sec:ml_l2`); exact mean and variance recovery from orthonormal surrogate coefficients (`sec:comp_stats`); expectation, standard deviation, Avikainen-based uniform CDF, and mean-value `p`-quantile error bounds (`sec:ml_l2_error`, `apx:error_bounds`).
 - **Global Error Bounds & Partial Evaluation (`GlobalBounds`)**: Parameter-augmented `L²(μ_x)` bounds for conditional mean, standard deviation, supremum CDF error, and repaired conditional `p`-quantiles (`sec:global_surrogates`, `apx:error_bounds_ext`); tensorized orthonormal Legendre basis Parseval identities, Antonov–Kholshevnikov partial-evaluation `L²` norm bounds in both finite-polynomial (`rm:polynomial`) and `ℓ¹`-summable infinite-expansion forms (`lemma:partial_eval`), and interior verification ratios (`eq:ratios`, `apx:partial_eval`).
 - **End-to-End Pipelines & Non-Vacuity Witnesses (`Main`)**: Coupled molding response surfaces (`moldingFteResponse`, `moldingChannelResponse`) with `[0, 1]` admissibility and `L²` integrability, bundled local and global UQ reliability theorems, concrete BASF Ultramid B3EG6 / Table 2–3 physical witnesses, and a simultaneous 17-conjunct non-degenerate `[0, 1]²` witness (`joint_uq_nonvacuity_witness`).
-- **Statement Discrepancies (`Errata`, `## Formalization Notes`)**: Three mathematical discrepancies in `arXiv:2412.08459v1`—the conditional density bound in the global `p`-quantile inequality, fiberwise summability and strict-inequality conditions in the partial-evaluation bounds, and the reversed absolute-continuity direction for importance sampling—are documented in [Formalization Notes](#formalization-notes) with amended theorems in [`SurrogateStats.lean`](Papers/arxiv_2412_08459/SurrogateStats.lean)/[`GlobalBounds.lean`](Papers/arxiv_2412_08459/GlobalBounds.lean) and compiling counterexamples on canonical carriers in [`Errata.lean`](Papers/arxiv_2412_08459/Errata.lean).
+- **Statement Discrepancies (`Errata`, `## Formalization Notes`)**: Three mathematical discrepancies in `arXiv:2412.08459v3`—the conditional density bound in the global `p`-quantile inequality, fiberwise summability and strict-inequality conditions in the partial-evaluation bounds, and the reversed absolute-continuity direction for importance sampling—are documented in [Formalization Notes](#formalization-notes) with amended theorems in [`SurrogateStats.lean`](Papers/arxiv_2412_08459/SurrogateStats.lean)/[`GlobalBounds.lean`](Papers/arxiv_2412_08459/GlobalBounds.lean) and compiling counterexamples on canonical carriers in [`Errata.lean`](Papers/arxiv_2412_08459/Errata.lean).
 - **Numerical Experiments Boundary**: Finite-precision solver timings, Sobol/quasi-Monte Carlo empirical tables, and figures from Section 4 and Appendix E (Figures 1–11, Tables 1–3) are empirical simulation results outside formal theorem proving, while the mathematical equations, parameters, forward Euler discretization, and error bounds verified by those experiments are formalized. External algorithmic sample-complexity theorems from Haji-Ali–Nobile–Tempone–Wolfers (2020) cited only in passing (`sec:ml_weighted_least_squares`, `apx:complexity`) are not required for the paper's statistical error-bound theorems.
 
 Supporting general-purpose theorems formalized in `PaperLib/`:
@@ -73,7 +75,7 @@ Supporting general-purpose theorems formalized in `PaperLib/`:
 
 ## Paper-to-Lean Correspondence
 
-| Paper Item (`arXiv:2412.08459v1`) | Lean 4 Declarations (`Papers.arxiv_2412_08459`) |
+| Paper Item (`arXiv:2412.08459v3`) | Lean 4 Declarations (`Papers.arxiv_2412_08459`) |
 |:--- |:--- |
 | Section 2.1 (`sec:fluid_dynamics`, `eq:hp`, `eq:velocity_grad`) | `hagenPoiseuilleVelocity`, `summable_hagenPoiseuilleTerm`, `tendsto_hagenPoiseuilleTrunc`, boundary/symmetry lemmas, `channelVelocityGradient`, `trace_rateOfDeformation_channelVelocityGradient`, `shearRate_rateOfDeformation_channelVelocityGradient` |
 | Section 2.2 (`eq:visc`, `eq:zero_visc`) | `zeroShearViscosity`, `crossWlfViscosity`, `zeroShearViscosity_pos`, `zeroShearViscosity_strictAntiOn`, `crossWlfViscosity_pos`, `crossWlfViscosity_le_zeroShearViscosity` |

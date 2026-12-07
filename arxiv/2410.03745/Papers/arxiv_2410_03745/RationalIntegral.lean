@@ -10,11 +10,12 @@ module
 -/
 
 public import Papers.arxiv_2410_03745.LogarithmicPuiseux
+public import Papers.arxiv_2410_03745.Residues
 
 /-! # Abel's Integral Formula for Rational Differentials and Partial Fraction Antiderivatives
 
 Puiseux embeddings of `RatFunc` at finite points `x = β` and at `x = ∞`, Abel's integral formula
-for rational differentials (`\label{AbelIntRatThm}`, equation `\eqref{Abel31B}`), an unconditional
+for rational differentials (Theorem A.4, Equation (A.7)), an unconditional
 instantiation over `logExtField (RatFunc K) (Option K)`, and explicit partial-fraction
 antiderivative evaluations for David A. Cox, *Notes on Three Formulas of Abel*
 (`arXiv:2410.03745v1`), Appendix A. Proved under standard Lean axioms. Source discrepancies:

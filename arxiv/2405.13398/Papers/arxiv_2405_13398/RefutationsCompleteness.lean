@@ -297,17 +297,23 @@ private lemma checkSimpleRuleB_sound (hist : List TE) (past : List RK) (r : RK)
         simpa [Bool.and_eq_true, hasEntryB_iff] using hprem
     | _ => simp at hprem
   · rw [RuleKind.addsNew_iff]
-    cases hc : r.childEntries false with
-    | none => simp [hc] at hadd
-    | some c =>
-        rw [hc] at hadd
-        simp only [List.any_eq_true, Bool.not_eq_true'] at hadd
-        rcases hadd with ⟨e, he, hnot⟩
-        refine ⟨false, c, hc, e, he, ?_⟩
-        intro hmem
-        have := (hasPFB_iff hist e.formula).2 hmem
-        rw [hnot] at this
-        cases this
+    intro b c' hc'
+    cases b
+    · cases hc : r.childEntries false with
+      | none => simp [hc] at hadd
+      | some c =>
+          rw [hc] at hadd hc'
+          simp only [Option.some.injEq] at hc'
+          subst hc'
+          simp only [List.any_eq_true, Bool.not_eq_true'] at hadd
+          rcases hadd with ⟨e, he, hnot⟩
+          refine ⟨e, he, ?_⟩
+          intro hmem
+          have := (hasPFB_iff hist e.formula).2 hmem
+          rw [hnot] at this
+          cases this
+    · rw [hnoTrue] at hc'
+      cases hc'
 
 private def checkSimpleSatB (maxA maxK : ℕ) (hist : List TE) : Bool :=
   let nomBounds := hist.all (fun e =>
@@ -356,7 +362,6 @@ private lemma checkSimpleSatB_sound (maxA maxK : ℕ) (hist : List TE)
   rw [RuleKind.applicable_iff] at hr
   rcases hr with ⟨_, hprem, hnew⟩
   rw [RuleKind.addsNew_iff] at hnew
-  rcases hnew with ⟨b, c, hc, eNew, heNew, hnot⟩
   have hmemA : ∀ a, nomAOccursInEntries a hist → a ≤ maxA := by
     intro a ha
     rw [nomAOccursInEntries_iff] at ha
@@ -377,38 +382,32 @@ private lemma checkSimpleSatB_sound (maxA maxK : ℕ) (hist : List TE)
     · exact maxNomKLeB_sound maxK e.formula.body hnb.2 k hbody
   cases r with
   | refA a k =>
-      cases b
-      · simp only [RuleKind.childEntries_refA_false, Option.some.injEq] at hc; subst hc
-        simp only [List.mem_singleton] at heNew; subst heNew
-        have ha : a ∈ List.range (maxA + 1) :=
-          List.mem_range.2 (Nat.lt_succ_of_le (hmemA a hprem.1))
-        have hk : k ∈ List.range (maxK + 1) :=
-          List.mem_range.2 (Nat.lt_succ_of_le (hmemK k hprem.2))
-        exact hnot ((hasPFB_iff _ _).1 (hrefs a ha k hk).1)
-      · simp only [RuleKind.childEntries_refA_true] at hc; cases hc
+      rcases hnew false _ rfl with ⟨eNew, heNew, hnot⟩
+      simp only [List.mem_singleton] at heNew; subst heNew
+      have ha : a ∈ List.range (maxA + 1) :=
+        List.mem_range.2 (Nat.lt_succ_of_le (hmemA a hprem.1))
+      have hk : k ∈ List.range (maxK + 1) :=
+        List.mem_range.2 (Nat.lt_succ_of_le (hmemK k hprem.2))
+      exact hnot ((hasPFB_iff _ _).1 (hrefs a ha k hk).1)
   | refK a k =>
-      cases b
-      · simp only [RuleKind.childEntries_refK_false, Option.some.injEq] at hc; subst hc
-        simp only [List.mem_singleton] at heNew; subst heNew
-        have ha : a ∈ List.range (maxA + 1) :=
-          List.mem_range.2 (Nat.lt_succ_of_le (hmemA a hprem.1))
-        have hk : k ∈ List.range (maxK + 1) :=
-          List.mem_range.2 (Nat.lt_succ_of_le (hmemK k hprem.2))
-        exact hnot ((hasPFB_iff _ _).1 (hrefs a ha k hk).2)
-      · simp only [RuleKind.childEntries_refK_true] at hc; cases hc
+      rcases hnew false _ rfl with ⟨eNew, heNew, hnot⟩
+      simp only [List.mem_singleton] at heNew; subst heNew
+      have ha : a ∈ List.range (maxA + 1) :=
+        List.mem_range.2 (Nat.lt_succ_of_le (hmemA a hprem.1))
+      have hk : k ∈ List.range (maxK + 1) :=
+        List.mem_range.2 (Nat.lt_succ_of_le (hmemK k hprem.2))
+      exact hnot ((hasPFB_iff _ _).1 (hrefs a ha k hk).2)
   | negNeg a k φ =>
       have h1 := hrules _ hprem
       simp at h1
   | and a k φ ψ =>
       have h1 := hrules _ hprem
       simp only [Bool.false_eq_true, ↓reduceIte, Bool.and_eq_true] at h1
-      cases b
-      · simp only [RuleKind.childEntries_and_false, Option.some.injEq] at hc; subst hc
-        simp only [List.mem_cons, List.not_mem_nil, or_false] at heNew
-        rcases heNew with rfl | rfl
-        · exact hnot ((hasPFB_iff _ _).1 h1.1.1)
-        · exact hnot ((hasPFB_iff _ _).1 h1.1.2)
-      · simp only [RuleKind.childEntries_and_true] at hc; cases hc
+      rcases hnew false _ rfl with ⟨eNew, heNew, hnot⟩
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at heNew
+      rcases heNew with rfl | rfl
+      · exact hnot ((hasPFB_iff _ _).1 h1.1.1)
+      · exact hnot ((hasPFB_iff _ _).1 h1.1.2)
   | or a k φ ψ =>
       have h1 := hrules _ hprem
       simp at h1
@@ -427,39 +426,31 @@ private lemma checkSimpleSatB_sound (maxA maxK : ℕ) (hist : List TE)
   | atA a d k φ =>
       have h1 := hrules _ hprem
       simp only [Bool.false_eq_true, ↓reduceIte, Bool.and_eq_true] at h1
-      cases b
-      · simp only [RuleKind.childEntries_atA_false, Option.some.injEq] at hc; subst hc
-        simp only [List.mem_singleton] at heNew; subst heNew
-        exact hnot ((hasPFB_iff _ _).1 h1.1)
-      · simp only [RuleKind.childEntries_atA_true] at hc; cases hc
+      rcases hnew false _ rfl with ⟨eNew, heNew, hnot⟩
+      simp only [List.mem_singleton] at heNew; subst heNew
+      exact hnot ((hasPFB_iff _ _).1 h1.1)
   | atK a k l φ =>
       have h1 := hrules _ hprem
       simp only [Bool.false_eq_true, ↓reduceIte, Bool.and_eq_true] at h1
-      cases b
-      · simp only [RuleKind.childEntries_atK_false, Option.some.injEq] at hc; subst hc
-        simp only [List.mem_singleton] at heNew; subst heNew
-        exact hnot ((hasPFB_iff _ _).1 h1.1)
-      · simp only [RuleKind.childEntries_atK_true] at hc; cases hc
+      rcases hnew false _ rfl with ⟨eNew, heNew, hnot⟩
+      simp only [List.mem_singleton] at heNew; subst heNew
+      exact hnot ((hasPFB_iff _ _).1 h1.1)
   | idA a d k φ =>
       have h1 := hrules _ hprem.1
       simp only [Bool.false_eq_true, ↓reduceIte, Bool.and_eq_true, List.all_eq_true] at h1
       have h2 := h1.2 _ hprem.2
       simp only [Bool.false_eq_true, ↓reduceIte, beq_self_eq_true] at h2
-      cases b
-      · simp only [RuleKind.childEntries_idA_false, Option.some.injEq] at hc; subst hc
-        simp only [List.mem_singleton] at heNew; subst heNew
-        exact hnot ((hasPFB_iff _ _).1 h2)
-      · simp only [RuleKind.childEntries_idA_true] at hc; cases hc
+      rcases hnew false _ rfl with ⟨eNew, heNew, hnot⟩
+      simp only [List.mem_singleton] at heNew; subst heNew
+      exact hnot ((hasPFB_iff _ _).1 h2)
   | idK a k l φ =>
       have h1 := hrules _ hprem.1
       simp only [Bool.false_eq_true, ↓reduceIte, Bool.and_eq_true, List.all_eq_true] at h1
       have h2 := h1.2 _ hprem.2
       simp only [Bool.false_eq_true, ↓reduceIte, beq_self_eq_true] at h2
-      cases b
-      · simp only [RuleKind.childEntries_idK_false, Option.some.injEq] at hc; subst hc
-        simp only [List.mem_singleton] at heNew; subst heNew
-        exact hnot ((hasPFB_iff _ _).1 h2)
-      · simp only [RuleKind.childEntries_idK_true] at hc; cases hc
+      rcases hnew false _ rfl with ⟨eNew, heNew, hnot⟩
+      simp only [List.mem_singleton] at heNew; subst heNew
+      exact hnot ((hasPFB_iff _ _).1 h2)
 
 private def linState (root : PF) (rules : List RK) : ℕ → List TE × List RK
   | 0 => ([⟨root, false⟩], [])
@@ -850,48 +841,36 @@ theorem disproof_lem_5_13 :
     (nomAOccursOn_iff Θ 1).2 ⟨pf, hPfMem, (PrefixedFormula.nomAOccurs_iff _ _).2 (Or.inl rfl)⟩
   have hEq11 : NomAEquiv Θ 1 1 :=
     (nomAEquiv_iff Θ 1 1).2 ⟨1, (hMem _).2 ((hasPFB_iff _ _).1 (by decide))⟩
-  have hEq21 : NomAEquiv Θ 2 1 :=
-    (nomAEquiv_iff Θ 2 1).2 ⟨1, (hMem _).2 ((hasPFB_iff _ _).1 (by decide))⟩
-  have hNo10 : ¬ NomAEquiv Θ 1 0 := by
-    rw [nomAEquiv_iff]
-    rintro ⟨k, hk⟩
-    have hmem := (hMem _).1 hk
-    rw [mem_entriesFormulaSet_iff] at hmem
-    rcases hmem with ⟨e, he, hEq⟩
-    have hall : (linState meRoot meRules meRules.length).1.all
-        (fun e' => !(e'.formula.nomA == 1 && beqForm e'.formula.body (.nomA 0))) = true := by
-      decide
-    have := List.all_eq_true.1 hall e he
-    rw [hEq] at this; simp [beqForm] at this
-  have hNo20 : ¬ NomAEquiv Θ 2 0 := by
-    rw [nomAEquiv_iff]
-    rintro ⟨k, hk⟩
-    have hmem := (hMem _).1 hk
-    rw [mem_entriesFormulaSet_iff] at hmem
-    rcases hmem with ⟨e, he, hEq⟩
-    have hall : (linState meRoot meRules meRules.length).1.all
-        (fun e' => !(e'.formula.nomA == 2 && beqForm e'.formula.body (.nomA 0))) = true := by
-      decide
-    have := List.all_eq_true.1 hall e he
-    rw [hEq] at this; simp [beqForm] at this
-  have hu1 : urfatherA Θ 1 = 1 := by
-    rw [urfatherA_def]
-    apply le_antisymm
-    · exact Nat.sInf_le hEq11
-    · apply le_csInf ⟨1, hEq11⟩
-      intro b hb
-      cases b with
-      | zero => exact absurd hb hNo10
-      | succ _ => omega
-  have hu2 : urfatherA Θ 2 = 1 := by
-    rw [urfatherA_def]
-    apply le_antisymm
-    · exact Nat.sInf_le hEq21
-    · apply le_csInf ⟨1, hEq21⟩
-      intro b hb
-      cases b with
-      | zero => exact absurd hb hNo20
-      | succ _ => omega
+  have h12 : ∀ b : ℕ, NomAEquiv Θ 1 b ↔ NomAEquiv Θ 2 b := by
+    have hClass : ∀ a ∈ ([1, 2] : List ℕ), ∀ b : ℕ, NomAEquiv Θ a b ↔ (b = 1 ∨ b = 2) := by
+      intro a ha b
+      have ha' : a = 1 ∨ a = 2 := by simpa using ha
+      constructor
+      · rw [nomAEquiv_iff]
+        rintro ⟨k, hk⟩
+        have hmem := (hMem _).1 hk
+        rw [mem_entriesFormulaSet_iff] at hmem
+        rcases hmem with ⟨e, he, hEq⟩
+        have hall : (linState meRoot meRules meRules.length).1.all (fun e' =>
+            !(e'.formula.nomA == 1 || e'.formula.nomA == 2) ||
+            match e'.formula.body with
+            | .nomA b' => (b' == 1) || (b' == 2)
+            | _ => true) = true := by
+          decide
+        have hsat := List.all_eq_true.1 hall e he
+        rw [hEq] at hsat
+        rcases ha' with rfl | rfl <;> simpa using hsat
+      · rintro (rfl | rfl)
+        · rcases ha' with rfl | rfl
+          · exact hEq11
+          · exact (nomAEquiv_iff Θ 2 1).2 ⟨1, (hMem _).2 ((hasPFB_iff _ _).1 (by decide))⟩
+        · rcases ha' with rfl | rfl
+          · exact (nomAEquiv_iff Θ 1 2).2 ⟨1, (hMem _).2 ((hasPFB_iff _ _).1 (by decide))⟩
+          · exact (nomAEquiv_iff Θ 2 2).2 ⟨1, (hMem _).2 ((hasPFB_iff _ _).1 (by decide))⟩
+    intro b
+    exact (hClass 1 (by simp) b).trans (hClass 2 (by simp) b).symm
+  have hu : urfatherA Θ 1 = urfatherA Θ 2 :=
+    urfatherA_congr Θ ⟨1, hEq11⟩ h12
   refine ⟨meRoot, T, Θ, pf, ?_, ?_, hFin, hOpen, hSat, hSub, hPfMem, ?_⟩
   · exact ⟨compSourceFormula, by simp [compSourceFormula, meRoot],
       by simp [compSourceFormula, meRoot], hEqBody⟩
@@ -899,7 +878,7 @@ theorem disproof_lem_5_13 :
   · simp only [pf, AKTabFormula.satisfies_neg, AKTabFormula.satisfies_varA, not_not]
     rw [branchModel_mem_valA_iff]
     refine ⟨2, 2, hVarMem, ?_⟩
-    rw [branchModel_nomValA_val_of_occurs Θ hOcc1, hu1, hu2]
+    rw [branchModel_nomValA_val_of_occurs Θ hOcc1, hu]
 
 /-- Direct negation of **Lemma 5.13** (`lemmodelexist`, `main.tex:706-712`): it is false that
 every root subformula $@_a @_k \varphi$ occurring on a finite, open, saturated branch $\Theta$ is

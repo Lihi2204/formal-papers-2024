@@ -1,5 +1,7 @@
 # Kemeny's Constant and the Lemoine Point of a Simplex
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All theorems and propositions of Karel Devriendt, *Kemeny's constant and the Lemoine point of a simplex* (`arXiv:2405.20300v2`), hold as stated. Two minor intermediate formula and convention notes surfaced during formalization:

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Shuvojit Mondal and Nandadulal Bairagi,
 "On the stability of fractional order Leslie-Gower type model with non-monotone functional
-response of intermediate predator", arXiv:2401.06734 (v1), https://arxiv.org/abs/2401.06734.
+response of intermediate predator", arXiv:2401.06734 (v2), https://arxiv.org/abs/2401.06734.
 Original paper copyright (c) 2024 Shuvojit Mondal and Nandadulal Bairagi, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -27,7 +27,7 @@ initial value problem predicates, non-dimensionalization transformations, equili
 $3 \times 3$ Jacobian matrix (with Fréchet derivative and smoothness proofs), interior cubic
 characteristic polynomial invariants, and concrete numerical parameter sets for the three-species
 fractional-order modified Leslie–Gower food chain model with simplified Holling type IV functional
-response of Mondal and Bairagi (`arXiv:2401.06734v1`).
+response of Mondal and Bairagi (`arXiv:2401.06734v2`).
 
 ## Main declarations
 
@@ -77,7 +77,7 @@ response of Mondal and Bairagi (`arXiv:2401.06734v1`).
 
 ## Source correspondence
 
-- Source file: `Paper_6_Arxiv_January_24.tex` (`arXiv:2401.06734v1`).
+- Source file: `Paper_6_Arxiv_January_24.tex` (`arXiv:2401.06734v2`).
 - Section 1:
   - `\label{Tritophic_model}`, `\label{Tritophic fractional order model_2}`:
     `DimParams`, `Params`, `DimParams.toParams`, `DimParams.vectorField`, `Params.vectorField`,
@@ -97,7 +97,7 @@ response of Mondal and Bairagi (`arXiv:2401.06734v1`).
 ## Formalization Notes
 
 - **Fractional time scaling in Section 1 (`\label{Tritophic fractional order model}` to
-  `\label{Tritophic fractional order model_2}`, `arXiv:2401.06734v1`)**:
+  `\label{Tritophic fractional order model_2}`, `arXiv:2401.06734v2`)**:
   First, the dimensional fractional system introduces separate protection constants $d_0$ (prey
   equation) and $d_1$ (intermediate predator equation), so reduction to the dimensionless parameter
   $a = b_0^2 d_1 / a_0^2$ requires the equal-protection hypothesis $d_0 = d_1$ (matching

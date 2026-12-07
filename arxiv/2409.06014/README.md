@@ -1,5 +1,7 @@
 # Robust Max Selection (`arXiv:2409.06014`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Trung Dang and Zhiyi Huang, *"Robust Max Selection"* (`arXiv:2409.06014`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) using `Mathlib` and `CslibFrontier` (`Cslib.DecisionTree`, `Cslib.RandomizedCost`, and `Cslib.Probability.HasBoundedDifferences`).
 
 All main results of the paper — the output-size lower and upper bounds (Lemmas 1–2), the deterministic query lower bound and `DetMaxFind` upper bound (Theorems 3–4, Lemma 5, Theorem 6), the randomized query lower bound (Theorem 7, Lemmas 8–9), Stage 1 of `PruneAndRank` (Lemma 11), and the main randomized upper bound (Theorem 10, together with its small-`k` and `O(n + k polylog k)` specializations) — are formally proved. Two statement discrepancies in the intermediate single-round Stage-2 analysis (Lemmas 12–13) are documented with compiling counterexamples and sharp repairs under `## Formalization Notes`, preserving Theorem 10 unconditionally as stated.
@@ -9,7 +11,7 @@ All main results of the paper — the output-size lower and upper bounds (Lemmas
 - **Title**: *Robust Max Selection*
 - **Author(s)**: Trung Dang, Zhiyi Huang
 - **Copyright**: Copyright © 2024 Trung Dang, Zhiyi Huang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2409.06014 (`arXiv:2409.06014`)
+- **Source**: https://arxiv.org/abs/2409.06014 (`arXiv:2409.06014v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

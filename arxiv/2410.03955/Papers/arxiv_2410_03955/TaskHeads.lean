@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gang Li, Wendi Yu, Yao Yao, Wei Tong,
    Yingbin Liang, Qihang Lin, Tianbao Yang, "A Retention-Centric Framework for Continual
-   Learning with Guaranteed Model Developmental Safety", arXiv:2410.03955 (v1),
+   Learning with Guaranteed Model Developmental Safety", arXiv:2410.03955 (v4),
    https://arxiv.org/abs/2410.03955. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ Frobenius matrix inner product from `TauCeti.Analysis.Matrix.Frobenius`, exact b
 gradients of the lifted retention constraints $\hat{h}_k(W, u, \mathbf{U}, \mathbf{V}) =
 h_k(W + U_k V_k^\top, u)$ and expanded quadratic penalty, and both the stronger additive sum form
 and the main-text minimum form of Lemma 4 together with induced
-`TauCeti.IsPolyakLojasiewicz` improvements from `arXiv:2410.03955v1` under standard Lean axioms.
+`TauCeti.IsPolyakLojasiewicz` improvements from `arXiv:2410.03955v4` under standard Lean axioms.
 
 ## Main declarations
 
@@ -56,7 +56,7 @@ and the main-text minimum form of Lemma 4 together with induced
 
 ## Source correspondence
 
-* `arxiv_version.tex` (`arXiv:2410.03955v1`):
+* `arxiv_version.tex` (`arXiv:2410.03955v4`):
   * `\label{thm:regularity}` and `\label{sec:regularity}` (lines 906--919, 1495--1559):
     `BaseHeadSpace`, `LowRankBank`, `ExpandedHeadSpace`, `expandedTaskConstraint`,
     `baseConstraintGrad`, `expandedConstraintGrad`, `hasFDerivAt_expandedTaskConstraint`,

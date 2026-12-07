@@ -1,5 +1,7 @@
 # Cokernels of Random Matrix Products and Flag Cohen--Lenstra Heuristic (`arXiv:2403.09909v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Yifeng Huang, *Cokernels of random matrix products and flag Cohen--Lenstra heuristic* (`arXiv:2403.09909v1`, DOI `10.1515/forum-2024-0129`, *Forum Mathematicum*).
 
 ## Verification Scope

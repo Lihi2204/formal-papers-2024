@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: P. B. Wiegmann, "Multivalued
-   Wess-Zumino-Novikov Functional and Chiral Anomaly in Hydrodynamics", arXiv:2403.19909 (v1),
+   Wess-Zumino-Novikov Functional and Chiral Anomaly in Hydrodynamics", arXiv:2403.19909 (v4),
    https://arxiv.org/abs/2403.19909. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,10 +21,10 @@ import Mathlib.Tactic.Ring
 import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Positivity
 
 /-!
-# Stokes Boundary, Schouten Identity, and WZN Equations of Motion (`arXiv:2403.19909v1`)
+# Stokes Boundary, Schouten Identity, and WZN Equations of Motion (`arXiv:2403.19909v4`)
 
 Under standard Lean axioms, this module formalizes the geometric and dynamical results of
-`arXiv:2403.19909v1` (Sections 1, 7–10):
+`arXiv:2403.19909v4` (Sections 1, 7–10):
 - Stokes boundary realization of the multivalued Hopf–Novikov functional on a 5-manifold with
   boundary, contact phase-space volume and positivity (`[Footnote3]`), Erratum 7
   witness for the `(k / 4) H_+` factor in `\label{37}`, and general even-dimensional exterior

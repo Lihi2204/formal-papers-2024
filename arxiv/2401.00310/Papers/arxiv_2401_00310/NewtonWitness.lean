@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Zuyev, Peter Benner, "Iterative
    approximations of periodic trajectories for nonlinear systems with discontinuous inputs",
-   arXiv:2401.00310 (v1), https://arxiv.org/abs/2401.00310v1, DOI:
+   arXiv:2401.00310 (v4), https://arxiv.org/abs/2401.00310v4, DOI:
    https://doi.org/10.1109/LCSYS.2025.3579409. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 This module constructs an explicit, non-degenerate two-dimensional nonlinear system with a nonzero
 discontinuous bang-bang control input (`exists_nondegenerate_newton_kantorovich_witness`) verifying
 joint satisfiability of all hypotheses of **Theorem 3.4**, **Lemmas 3.1–3.3**,
-and **Theorem 2.1** of Zuyev and Benner (`arXiv:2401.00310v1`):
+and **Theorem 2.1** of Zuyev and Benner (`arXiv:2401.00310v4`):
 
 - Coupled quadratic nonlinearity $g(\xi) = (10^{-5} \xi_0 \xi_1, 10^{-5} \xi_0^2)$ on the open
   ball $D = B_2(0) \subset \mathbb{R}^2$ with closed convex invariant subset

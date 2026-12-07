@@ -1,5 +1,7 @@
 # Is Speckle Noise More Challenging to Mitigate Than Additive Noise? (`arXiv:2409.16585`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the nonparametric minimax rates, three-regime speckle-vs-additive risk comparisons, and proof infrastructure of Reihaneh Malekian, Hao Xing, and Arian Maleki, *"Is Speckle Noise More Challenging to Mitigate Than Additive Noise?"* (`arXiv:2409.16585`, *IEEE Transactions on Information Theory*, 2025).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of the nonparametric minimax rates, three-regime speckle-vs
 - **Title**: *Is speckle noise more challenging to mitigate than additive noise?*
 - **Author(s)**: Reihaneh Malekian, Hao Xing, Arian Maleki
 - **Copyright**: Copyright © 2025 Reihaneh Malekian, Hao Xing, Arian Maleki (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2409.16585 (`arxiv:2409.16585`); DOI: https://doi.org/10.1109/tit.2025.3578430; IEEE Transactions on Information Theory (2025)
+- **Source**: https://arxiv.org/abs/2409.16585 (`arxiv:2409.16585v2`); DOI: https://doi.org/10.1109/tit.2025.3578430; IEEE Transactions on Information Theory (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source article (`ex_article_ReviewPhase2.tex` and `ex_shared.tex`). No endorsement by or affiliation with the original authors or copyright holders is implied.

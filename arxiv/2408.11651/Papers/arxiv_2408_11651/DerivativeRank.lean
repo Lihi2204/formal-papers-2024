@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christoph Berkholz, Dietrich Kuske,
    Christian Schwarz, "Boolean basis, formula size, and number of modal operators",
-   arXiv:2408.11651, https://arxiv.org/abs/2408.11651v2, DOI:
+   arXiv:2408.11651, https://arxiv.org/abs/2408.11651v4, DOI:
    https://doi.org/10.46298/lmcs-21(3:10)2025. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -46,7 +46,7 @@ lower bounds, logarithmic-rank translation bounds, and polynomial translations f
   `Papers.arxiv_2408_11651.hasPolyTranslations_of_hasRepresentations`
 
 ## Source correspondence & errata
-* `final.tex` (`arXiv:2408.11651v2`), Section 3.1
+* `final.tex` (`arXiv:2408.11651v4`), Section 3.1
   (`\label{SS-step1}`, lines 721–1180): Definitions 3.6–3.7 (`derivTree`, `fRank`), Lemma 3.8
   (`\label{thm:bound-rank@lem}`, 976–979), Lemma 3.9 (`\label{thm:@lem}`, 1021–1033), and
   Proposition 3.10 (`\label{thm:mon-poly-succinct@prop}`, 1149–1154).

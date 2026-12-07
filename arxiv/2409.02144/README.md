@@ -1,16 +1,18 @@
-# Note on Dirac monopole theory and Berry geometric phase (`arXiv:2409.02144v1`)
+# Note on Dirac monopole theory and Berry geometric phase (`arXiv:2409.02144v2`)
 
-Lean 4 formalization of Li-Chen Zhao, *Note on Dirac monopole theory and Berry geometric phase* (`arXiv:2409.02144v1`), based on the compiled source `Dirac_and_Berry_MS.tex` and its figures (`fig1.jpg`–`fig4.jpg`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Li-Chen Zhao, *Note on Dirac monopole theory and Berry geometric phase* (`arXiv:2409.02144v2`), based on the compiled source `Dirac_and_Berry_MS.tex` and its figures (`fig1.jpg`–`fig4.jpg`).
 
 ## Formalization Notes
 
-The notes below record statement discrepancies identified during formalization of Li-Chen Zhao, *Note on Dirac monopole theory and Berry geometric phase*, `arXiv:2409.02144v1` (`Dirac_and_Berry_MS.tex`), together with Lean counterexamples and amended formulations proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+The notes below record statement discrepancies identified during formalization of Li-Chen Zhao, *Note on Dirac monopole theory and Berry geometric phase*, `arXiv:2409.02144v2` (`Dirac_and_Berry_MS.tex`), together with Lean counterexamples and amended formulations proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ---
 
 ### 1. Unprojected First-Order Adiabatic Relation (`Dirac_and_Berry_MS.tex:102`)
 
-- **Compiled source claim (`arXiv:2409.02144v1`, Section 3, `Dirac_and_Berry_MS.tex:102`)**: Equating first-order terms in $\frac{d\mathbf{R}}{dt}$ gives
+- **Compiled source claim (`arXiv:2409.02144v2`, Section 3, `Dirac_and_Berry_MS.tex:102`)**: Equating first-order terms in $\frac{d\mathbf{R}}{dt}$ gives
   $$|V_{\pm}(\mathbf{R})\rangle \frac{d\gamma_{\pm}(\mathbf{R})}{d\mathbf{R}} = i \frac{d|V_{\pm}(\mathbf{R})\rangle}{d\mathbf{R}}.$$
 - **Note**: In general, $\nabla_{\mathbf{R}} |V_{\pm}(\mathbf{R})\rangle$ has a nonzero component orthogonal to $|V_{\pm}(\mathbf{R})\rangle$ in $\mathbb{C}^2$, so $i D_{\mathbf{v}} |V_{\pm}(\mathbf{R})\rangle$ is not a scalar multiple of $|V_{\pm}(\mathbf{R})\rangle$.
 - **Lean counterexamples**:
@@ -22,7 +24,7 @@ The notes below record statement discrepancies identified during formalization o
 
 ### 2. Sign in the $E_-$ Denominator: $R + Z$ vs. $R - Z$ (`Dirac_and_Berry_MS.tex:131`, `148`)
 
-- **Compiled source claims (`arXiv:2409.02144v1`, Section 4, `Dirac_and_Berry_MS.tex:131`, `148`)**: Lines 131 and 148 write both branches as
+- **Compiled source claims (`arXiv:2409.02144v2`, Section 4, `Dirac_and_Berry_MS.tex:131`, `148`)**: Lines 131 and 148 write both branches as
   $$\gamma_{\pm}(\mathbf{R}) = \int_{\mathbf{R}_c}^{\mathbf{R}} \frac{Y\,dX - X\,dY}{2R(R + Z)}, \qquad \Delta\gamma_{\pm}(\mathbf{R}) = \int_{\mathbf{R}_c}^{\mathbf{R}} \frac{Y\,dX - X\,dY}{2R(R + Z)}.$$
 - **Note**: Because $|V_-(\mathbf{R})\rangle = (Z - R,\, X + iY)^T$ satisfies $\langle V_-(\mathbf{R}) \mid V_-(\mathbf{R}) \rangle = 2R(R - Z)$ (`eigenStateNeg_norm_sq`), the real physical Berry connection for the $E_-$ branch is
   $$\mathbf{A}_-(\mathbf{R}) = \frac{Y \mathbf{e}_X - X \mathbf{e}_Y}{2R(R - Z)}$$
@@ -36,7 +38,7 @@ The notes below record statement discrepancies identified during formalization o
 
 ### 3. Single-Valued Potential Notation $\gamma_\pm(\mathbf{R})$ (`Dirac_and_Berry_MS.tex:88`, `108`)
 
-- **Compiled source statements (`arXiv:2409.02144v1`, Sections 2–3, `Dirac_and_Berry_MS.tex:88`, `108`)**: Line 88 writes that $\gamma_{\pm}$ depends solely on $\mathbf{R}$ ("i.e., $\gamma_{\pm}$ should be expressed as $\gamma_{\pm}(\mathbf{R})$"), and Eq. (8) at line 108 writes $\tilde{\mathbf{A}}(\mathbf{R}) = \nabla_{\mathbf{R}}\gamma_{\pm}(\mathbf{R})$ (while line 106 explicitly cautions that $\gamma_{\pm}(\mathbf{R})$ cannot be an integrable function of $\mathbf{R}$).
+- **Compiled source statements (`arXiv:2409.02144v2`, Sections 2–3, `Dirac_and_Berry_MS.tex:88`, `108`)**: Line 88 writes that $\gamma_{\pm}$ depends solely on $\mathbf{R}$ ("i.e., $\gamma_{\pm}$ should be expressed as $\gamma_{\pm}(\mathbf{R})$"), and Eq. (8) at line 108 writes $\tilde{\mathbf{A}}(\mathbf{R}) = \nabla_{\mathbf{R}}\gamma_{\pm}(\mathbf{R})$ (while line 106 explicitly cautions that $\gamma_{\pm}(\mathbf{R})$ cannot be an integrable function of $\mathbf{R}$).
 - **Note**: Neither $\mathbf{A}_+$ on $\mathbb{R}^3 \setminus \mathrm{diracStringPos}$ nor $\mathbf{A}_-$ on $\mathbb{R}^3 \setminus \mathrm{diracStringNeg}$ can be the gradient of a single-valued $C^2$ real function $\gamma_\pm$, because $\nabla \times \mathbf{A}_\pm = \mp \frac{1}{2}\mathbf{R}/R^3 \ne 0$, and hence no single-valued $C^2$ complex function $\gamma_\pm : \mathbb{R}^3 \to \mathbb{C}$ can satisfy $\nabla_{\mathbf{R}} \gamma_\pm = \tilde{\mathbf{A}}_\pm$ either.
 - **Lean counterexamples**:
   - `Papers.arxiv_2409_02144.not_exists_c2_potential_berryConnPos`, `Papers.arxiv_2409_02144.not_exists_c2_potential_berryConnNeg`, `Papers.arxiv_2409_02144.not_exists_c2_complex_potential_eigenStatePos`, and `Papers.arxiv_2409_02144.not_exists_c2_complex_potential_eigenStateNeg` (`BerryCurvatureAndGauge.lean`) prove the non-existence of any real or complex $C^2$ scalar potential $\gamma_\pm$ whose gradient equals `berryConnPos` / `berryConnNeg` or `complexBerryConn eigenStatePos` / `complexBerryConn eigenStateNeg` off the respective Dirac strings.
@@ -47,7 +49,7 @@ The notes below record statement discrepancies identified during formalization o
 
 ### 4. Limit and Integral Ordering in Eq. (10) (`Dirac_and_Berry_MS.tex:150-151`)
 
-- **Compiled source display (`arXiv:2409.02144v1`, Section 4, `Dirac_and_Berry_MS.tex:150-151`)**:
+- **Compiled source display (`arXiv:2409.02144v2`, Section 4, `Dirac_and_Berry_MS.tex:150-151`)**:
   $$\Delta\gamma_+ = \int_{-1}^{1} \lim_{Y\rightarrow 0^{\pm}} \frac{Y}{2(X^2+Y^2)}\,dX = \int_{-1}^{1} \frac{\pm \pi \delta(X)}{2}\,dX = \pm \pi/2.$$
 - **Discrepancy / formalization note**: Exchanging the limit inside the Lebesgue integral gives the pointwise limit $\lim_{Y\to 0} \frac{Y}{2(X^2+Y^2)} = 0$ for every $X \ne 0$ (`tendsto_degenRegularizedIntegrand_zero`), so integrating the one-sided limit $Y \to 0^\pm$ inside $\int_{-1}^1 \cdots\,dX$ yields $0 \ne \pm \pi/2$ (`intervalIntegral_limUnder_degenRegularized_eq_zero`, `intervalIntegral_limUnder_degenRegularized_ne`), and the unregularized integral at $Y = 0$ also evaluates to $0 \ne \pm \pi/2$ (`degenRegularizedIntegral_zero`, `degenRegularizedIntegral_zero_ne_pi_div_two`). The Poisson-kernel value $\pm \pi/2$ arises by evaluating the integral at $Y \ne 0$ first (`degenRegularizedIntegral_eq`: $\arctan(1/Y)$) and taking the one-sided limit $Y \to 0^\pm$ *outside* the integral.
 - **Lean results (`GeometricPhaseCircuits.lean`)**: `degenRegularizedIntegral_zero`, `degenRegularizedIntegral_zero_ne_pi_div_two`, `tendsto_degenRegularizedIntegrand_zero`, `intervalIntegral_limUnder_degenRegularized_eq_zero`, `intervalIntegral_limUnder_degenRegularized_ne`, `degenRegularizedIntegral_eq`, `tendsto_degenRegularizedIntegral_pos` ($\to \pi/2$), and `tendsto_degenRegularizedIntegral_neg` ($\to -\pi/2$).
@@ -57,14 +59,14 @@ The notes below record statement discrepancies identified during formalization o
 - **Title**: *Note on Dirac monopole theory and Berry geometric phase*
 - **Author(s)**: Li-Chen Zhao
 - **Copyright**: Copyright © 2025 Li-Chen Zhao (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2409.02144 (`arXiv:2409.02144v1`); arXiv quant-ph (2025)
+- **Source**: https://arxiv.org/abs/2409.02144 (`arXiv:2409.02144v2`); arXiv quant-ph (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All definitions, mathematical derivations, circuit integrals, Stokes decompositions, gauge transformations, and multi-monopole constructions from `Dirac_and_Berry_MS.tex` (`arXiv:2409.02144v1`) are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external megatheorems.
+All definitions, mathematical derivations, circuit integrals, Stokes decompositions, gauge transformations, and multi-monopole constructions from `Dirac_and_Berry_MS.tex` (`arXiv:2409.02144v2`) are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external megatheorems.
 
 Several minor derivation and sign discrepancies in the compiled preprint—specifically the unprojected first-order adiabatic relation (line 102), the reuse of the $R + Z$ denominator for the $E_-$ branch (lines 131 and 148), the single-valued gradient notation $\gamma_\pm(\mathbf{R})$ (lines 88 and 108), and the limit-under-integral ordering in Eq. (10) (lines 150–151)—are proved false in literal form via explicit Lean counterexamples and repaired cleanly in the formalization; see `## Formalization Notes`. Brief informal background remarks on arbitrary $N$-fold linear degeneracies ($\mu_{\max} = (N-1)/2$, citing Berry 1984) and future non-Hermitian extensions appear here through the explicit two-mode model ($\mu = \mp 1/2$) and multi-monopole maps.
 

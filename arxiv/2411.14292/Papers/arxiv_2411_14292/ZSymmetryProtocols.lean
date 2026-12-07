@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yu-Ao Chen, Chenghong Zhu, Keming He,
    Yingjian Liu, Xin Wang, "Hypothesis testing of symmetry in quantum dynamics",
-   arXiv:2411.14292 (v1), https://arxiv.org/abs/2411.14292. Original paper copyright (c) 2025
+   arXiv:2411.14292 (v2), https://arxiv.org/abs/2411.14292. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ public import Papers.arxiv_2411_14292.Setup
 # Explicit Z-Symmetry Testing Protocols and Naive Repetitions
 
 Formalizes the qubit Z-symmetry (diagonal unitary torus $U(1)^2 \subset U(2)$) parallel testing
-protocols and naive repetition protocols from `arXiv:2411.14292v1`:
+protocols and naive repetition protocols from `arXiv:2411.14292v2`:
 
 1. **Constant Hamming-weight criterion and $S^3$ matrix-element machinery**: computational basis
    states `basisState`, exact eigenstate action of `diagonalToUnitaryHom` on constant
@@ -60,7 +60,7 @@ protocols and naive repetition protocols from `arXiv:2411.14292v1`:
 
 ## Source correspondence
 
-From `arXiv:2411.14292v1` (`PRA_v2.tex`):
+From `arXiv:2411.14292v2` (`PRA_v2.tex`):
 * Main text (§Explicit Protocols, Z-symmetry, L649 & Table 2 `\label{table:diagonal}`, L652–665):
   `zSymState1`–`zSymState5` and `zSymRepState`.
 * Appendix Example `\label{exmp:diag}` (L1650–1675): `zSymState1_trace_performanceOp` through

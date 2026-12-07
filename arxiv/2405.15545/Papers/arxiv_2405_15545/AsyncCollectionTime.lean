@@ -38,7 +38,7 @@ in `Papers.arxiv_2405_15545.AsyncCollectionMartingale`.
   `Papers.arxiv_2405_15545.computeBatchDiffAny_expectedTime_le`.
 
 ## Source correspondence
-From `neurips_2024.tex` (`arXiv:2405.15545v1`):
+From `neurips_2024.tex` (`arXiv:2405.15545v2`):
 * `\label{thm:full_grad_time}` (`\eqref{eq:EfEPFSGXiRSAUaS}`):
   `computeGradient_expectedTimeENN_le`, `computeGradient_expectedTime_le`,
   `computeGradient_expectedTimeENN_le_sort_of_isLargeDataset`,

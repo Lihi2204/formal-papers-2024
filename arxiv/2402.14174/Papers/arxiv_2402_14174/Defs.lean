@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Justin Lidard, Haimin Hu, Asher Hancock,
    Zixu Zhang, Albert Gimó Contreras, Vikash Modi, Jonathan DeCastro, Deepak Gopinath, Guy
    Rosman, Naomi Ehrich Leonard, María Santos, Jaime Fernández Fisac, "Blending Data-Driven
-   Priors in Dynamic Games", arXiv:2402.14174 (v1), https://arxiv.org/abs/2402.14174. Original
+   Priors in Dynamic Games", arXiv:2402.14174 (v3), https://arxiv.org/abs/2402.14174. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Measure.Prod
 
 Core definitions for discrete-time finite-horizon Kullback–Leibler regularized dynamic games
 (*KLGame*) and dynamic-programming Feedback Nash Equilibrium (*FBNE*) from Lidard et al.,
-*Blending Data-Driven Priors in Dynamic Games* (`arXiv:2402.14174v1`).
+*Blending Data-Driven Priors in Dynamic Games* (`arXiv:2402.14174v3`).
 
 Stochastic feedback policies are represented on canonical `ProbabilityTheory.Kernel` Markov
 kernels, joint action profiles via `MeasureTheory.Measure.pi`, and Kullback–Leibler divergence via
@@ -338,10 +338,13 @@ theorem stagePolicyStep_congr_stage {ι : Type*} [Fintype ι] {T : ℕ} {X : Typ
     (ht : ∀ j, pol₁ j t = pol₂ j t) {V₁ V₂ : X → EReal} (hV : V₁ = V₂) (x : X) :
     stagePolicyStep G i pol₁ t V₁ x = stagePolicyStep G i pol₂ t V₂ x := by
   have hfun : (fun j ↦ pol₁ j t) = fun j ↦ pol₂ j t := funext ht
-  have hi : pol₁ i t = pol₂ i t := ht i
+  have hkl :
+      klPenalty (G.regWeight i) (pol₁ i t x) (G.refPolicy i t x) =
+        klPenalty (G.regWeight i) (pol₂ i t x) (G.refPolicy i t x) := by
+    rw [ht i]
   subst hV
   unfold stagePolicyStep
-  congr 1 <;> simp [hfun, hi]
+  rw [hfun, hkl]
 
 /-- Backward dynamic-programming cost-to-go $V_t^i(\pi, x)$ of player `i` under policy profile
 `pol`, indexed by `Fin (T + 2)` with terminal condition `0` at `Fin.last (T + 1)`. -/
@@ -355,8 +358,9 @@ noncomputable def policyValue {ι : Type*} [Fintype ι] {T : ℕ} {X : Type*} [M
 lemma policyValue_last {ι : Type*} [Fintype ι] {T : ℕ} {X : Type*} [MeasurableSpace X]
     {U : ι → Type*} [∀ j, MeasurableSpace (U j)] {D : Type*} [MeasurableSpace D]
     (G : KLGame ι T X U D) (i : ι) (pol : ∀ j, Fin (T + 1) → Kernel X (U j)) (x : X) :
-    policyValue G i pol (Fin.last (T + 1)) x = 0 := by
-  simp [policyValue]
+    policyValue G i pol (Fin.last (T + 1)) x = 0 :=
+  congr_fun (@Fin.reverseInduction_last _ (fun _ ↦ X → EReal) (fun _ ↦ 0)
+    (fun t Vnext y ↦ stagePolicyStep G i pol t Vnext y)) x
 
 @[simp]
 lemma policyValue_castSucc {ι : Type*} [Fintype ι] {T : ℕ} {X : Type*} [MeasurableSpace X]
@@ -364,8 +368,9 @@ lemma policyValue_castSucc {ι : Type*} [Fintype ι] {T : ℕ} {X : Type*} [Meas
     (G : KLGame ι T X U D) (i : ι) (pol : ∀ j, Fin (T + 1) → Kernel X (U j))
     (t : Fin (T + 1)) (x : X) :
     policyValue G i pol t.castSucc x =
-      stagePolicyStep G i pol t (policyValue G i pol t.succ) x := by
-  simp [policyValue]
+      stagePolicyStep G i pol t (policyValue G i pol t.succ) x :=
+  congr_fun (@Fin.reverseInduction_castSucc _ (fun _ ↦ X → EReal) (fun _ ↦ 0)
+    (fun s Vnext y ↦ stagePolicyStep G i pol s Vnext y) t) x
 
 /-- If two policy profiles agree at all stages `≥ s`, then their cost-to-go functions agree at
 index `s`. -/
@@ -464,8 +469,7 @@ lemma isFeedbackNashEquilibrium_def {ι : Type*} [Fintype ι] [DecidableEq ι] {
           policyValue G i polStar s x ≠ ⊤ ∧ policyValue G i polStar s x ≠ ⊥) ∧
         ∀ i, ∀ poli ∈ adm i, ∀ (t : Fin (T + 1)) (x : X),
           policyValue G i polStar t.castSucc x ≤
-            policyValue G i (Function.update polStar i poli) t.castSucc x) := by
-  rfl
+            policyValue G i (Function.update polStar i poli) t.castSucc x) := by rfl
 
 @[simp]
 lemma isFeedbackNashEquilibrium_iff {ι : Type*} [Fintype ι] [DecidableEq ι] {T : ℕ} {X : Type*}
@@ -517,8 +521,7 @@ lemma bellmanActionValue_def {ι : Type*} {T : ℕ} {X : Type*} [MeasurableSpace
     (G : KLGame ι T X U D) (i : ι) (t : Fin (T + 1)) (Vnext : X → ℝ) (x : X)
     (u : ∀ j, U j) :
     bellmanActionValue G i t Vnext x u =
-      G.stageCost i t x u + ∫ d, Vnext (G.dyn t x u d) ∂G.distLaw t := by
-  rfl
+      G.stageCost i t x u + ∫ d, Vnext (G.dyn t x u d) ∂G.distLaw t := by rfl
 
 @[simp]
 lemma bellmanActionValue_ofDeterministic {ι : Type*} {T : ℕ} {X : Type*} [MeasurableSpace X]

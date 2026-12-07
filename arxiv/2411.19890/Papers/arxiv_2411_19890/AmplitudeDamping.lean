@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paula Belzig, Li Gao, Graeme Smith, Peixue
-   Wu, "Reverse-Type Data Processing Inequality", arXiv:2411.19890,
+   Wu, "Reverse-Type Data Processing Inequality", arXiv:2411.19890v3,
    https://arxiv.org/abs/2411.19890, DOI: https://doi.org/10.1007/s00220-025-05474-4. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -26,13 +26,13 @@ import TauCeti.Analysis.Matrix.Entropy
 import TauCeti.Analysis.Matrix.PosDef
 
 /-!
-# Amplitude Damping Channels: Reverse DPI, Contraction, Erratum, Limits (`arXiv:2411.19890`)
+# Amplitude Damping Channels: Reverse DPI, Contraction, Limits (`arXiv:2411.19890v3`)
 
 Formalization of amplitude damping results from Sections 5.3, 6.2, 7, and Table 1 Row 5:
 Lemma 6.3 (`traceContractCoeff_ampDampChannel`, `contractionCoeff_ampDampChannel_bounds`),
-Proposition 5.7 (`relExpansionCoeff_ampDamp_pos`), the `(1/5, 19/100)` bound
+Proposition 5.8 (`relExpansionCoeff_ampDamp_pos`), the `(1/5, 19/100)` bound
 (`nineteen_twentysevenths_le_relExpansionCoeff_ampDamp`,
-`two_thirds_le_relExpansionCoeff_ampDamp_point`), Table 1 Row 5 Erratum 3
+`two_thirds_le_relExpansionCoeff_ampDamp_point`), Table 1 Row 5 comparison
 (`table1_row5_counterexample`, `relContractionCoeff_ampDamp_le_of_le`), and Section 7 boundary
 limits (`tendsto_relEntropy_ratio_ampDamp_ket_one`, `tendsto_relEntropy_ratio_ampDamp_pauliX_bkm`,
 `tendsto_relEntropy_ratio_ampDamp_pauliX`).
@@ -372,7 +372,7 @@ theorem qubitAuxF_le_max_one_div_mul_qubitAuxF {x y : ℝ}
 
 end QubitAuxFRatio
 
-/-! ### Proposition 5.7 and Quantitative `(1/5, 19/100)` Expansion Bound -/
+/-! ### Proposition 5.8 and Quantitative `(1/5, 19/100)` Expansion Bound -/
 
 section AmpDampExpansion
 
@@ -595,7 +595,7 @@ private lemma ampDamp_expansion_h1_h2 {γ₁ γ₂ : ℝ} (hγ₁ : γ₁ ∈ Se
   have hsq_ge : 1 - γ₂ ≤ ((1 - γ₂) / (1 - γ₁)) ^ 2 * (1 - γ₁) := by nlinarith
   nlinarith [sq_nonneg (y 2), (by positivity : 0 ≤ y 0 ^ 2 + y 1 ^ 2), h1γ₁]
 
-/-- **Proposition 5.7** (`Final.tex:1177-1182`):
+/-- **Proposition 5.8** (`Final.tex:1177-1182`):
 for any $\gamma_1, \gamma_2 \in (0, 1)$, $\widecheck{\eta}_{\mathcal{A}_{\gamma_1},
 \mathcal{A}_{\gamma_2}} > 0$. -/
 theorem relExpansionCoeff_ampDamp_pos {γ₁ γ₂ : ℝ} (hγ₁ : γ₁ ∈ Set.Ioo (0 : ℝ) 1)
@@ -775,9 +775,9 @@ theorem two_thirds_le_relExpansionCoeff_ampDamp_point :
 
 end AmpDampExpansion
 
-/-! ### Diagonal Relative Entropy Helper and Table 1 Row 5 Erratum -/
+/-! ### Diagonal Relative Entropy Helper and Table 1 Row 5 Comparison -/
 
-section ErratumTable1Row5
+section Table1Row5
 
 private lemma ofReal_div_mem_relRatioSet
     (N M : QuantumChannel (Fin 2) (Fin 2)) {ρ σ : Matrix (Fin 2) (Fin 2) ℂ}
@@ -840,7 +840,7 @@ private lemma relativeEntropy_diagonal_fin_two {a₁ a₂ b₁ b₂ : ℝ} (hb�
     ext i j; fin_cases i <;> fin_cases j <;> simp
   rw [hl, hr, h]; simp [Fin.sum_univ_two]
 
-/-- **Case 1 Erratum counterexample for Table 1 Row 5** (`Final.tex:210`):
+/-- **Counterexample to the unqualified Table 1 Row 5 bound** (`Final.tex:210`):
 $\eta_{\mathcal{A}_{1/5}, \mathcal{A}_{4/5}} > 2 = \sqrt{(1 - 1/5)/(1 - 4/5)}$. -/
 theorem table1_row5_counterexample :
     let γ₁ : ℝ := 1 / 5; let γ₂ : ℝ := 4 / 5
@@ -919,7 +919,7 @@ theorem relContractionCoeff_ampDamp_le_of_le {γ₁ γ₂ : ℝ} (hγ₂ : 0 ≤
     ((ampDampChannel γ₂ h2).ker_le_map hρ.posSemidef hσ.posSemidef hker)
   rwa [QuantumChannel.id_apply, QuantumChannel.id_apply] at hle'
 
-end ErratumTable1Row5
+end Table1Row5
 
 /-! ### Section 7: Boundary Limit Formulas (`Final.tex:1739-1753`) -/
 

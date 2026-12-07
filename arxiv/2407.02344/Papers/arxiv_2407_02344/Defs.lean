@@ -17,7 +17,7 @@ public import PaperLib.Combinatorics.DifferenceSet.Defs
 This module formalizes the foundational objects, representation-sum identities, uniform Euclidean
 grid upper bounds, asymptotic lower bound, Ruzsa-number comparison, and Section 1 conjectures
 for additive and subtractive bases of `ZMod m` in average from Liang, Zhang, and Zuo,
-*Additive and subtractive bases of $\mathbb{Z}_m$ in average* (`arXiv:2407.02344v1`).
+*Additive and subtractive bases of $\mathbb{Z}_m$ in average* (`arXiv:2407.02344v2`).
 
 ## Main declarations
 
@@ -91,7 +91,7 @@ for additive and subtractive bases of `ZMod m` in average from Liang, Zhang, and
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2407.02344v1`):
+Corresponds to `main.tex` (`arXiv:2407.02344v2`):
 
 * Abstract and Section 1 ($\sigma_A$, $\mathcal{H}_m$, $\ell_m$, $\ell_m \le R_m$):
   `Papers.arxiv_2407_02344.addBasisFinsets`, `Papers.arxiv_2407_02344.avgAddRep`,

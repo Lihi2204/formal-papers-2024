@@ -1,5 +1,7 @@
 # A Multi-Reference Relaxation Enforced Neighborhood Search Heuristic in SCIP (`arXiv:2408.00718`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of the mathematical formulations, neighborhood comparison theorems, Lagromory cutting-plane reference generation framework, and variable-fixing execution criteria from *A Multi-Reference Relaxation Enforced Neighborhood Search Heuristic in SCIP* (`arXiv:2408.00718`).
 
 ## Formalization Notes
@@ -35,7 +37,7 @@ Two statement discrepancies arise in `paper.tex` (`arXiv:2408.00718`, dated `202
 - **Title**: *A Multi-Reference Relaxation Enforced Neighborhood Search Heuristic in SCIP*
 - **Author(s)**: Suresh Bolusani, Gioni Mexi, Mathieu Besançon, and Mark Turner
 - **Copyright**: Copyright © 2024 Suresh Bolusani, Gioni Mexi, Mathieu Besançon, and Mark Turner (retained under CC BY 4.0; no separate copyright notice is embedded in the source `.tex`).
-- **Source**: https://arxiv.org/abs/2408.00718 (`arXiv:2408.00718`, dated `2024-08-01`); arXiv math.OC (2024)
+- **Source**: https://arxiv.org/abs/2408.00718 (`arXiv:2408.00718v1`, dated `2024-08-01`); arXiv math.OC (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint, translating and formalizing its mathematical definitions, statements, and proofs (and recording sharp repairs and counterexamples where needed). No endorsement by or affiliation with the original authors or copyright holders is implied.

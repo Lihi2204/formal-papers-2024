@@ -28,8 +28,8 @@ import Mathlib.LinearAlgebra.Matrix.SchurComplement
 Formalizes Section 2 of Heinrich Freistühler,
 *Linear Degeneracy in a Class of Nonlinear Second-Order Hyperbolic Systems*
 (`arXiv:2406.00719v1`), including the $C^2 \to C^1$ PDE solution reduction, Lemma 2.1
-(`\label{qp}`), and a concrete constant-coefficient semi-strictly definitely hyperbolic system on
-`Fin 2 → ℝ`.
+(`main.tex:240-324`), and a concrete constant-coefficient semi-strictly definitely hyperbolic
+system on `Fin 2 → ℝ`.
 
 ## Main declarations
 
@@ -55,12 +55,12 @@ Formalizes Section 2 of Heinrich Freistühler,
 ## Source correspondence
 
 - `main.tex` (`arXiv:2406.00719v1`):
-  - First-order PDE reformulation (`main.tex:198-236`), eqs. `\eqref{sos}`, `\eqref{fos}`,
-    `\eqref{fosm}`, `\eqref{fosb}`: `LinearSecondOrderSystem.secondOrder_implies_firstOrder`.
-  - Lemma `\label{qp}` (`main.tex:240-324`):
-    - Part (i) (`\eqref{qp}`): `LinearSecondOrderSystem.firstOrderDispersionPoly_eq`,
+  - First-order PDE reformulation (`main.tex:198-236`), eqs. (2.1), (2.3),
+    (2.4), (2.5): `LinearSecondOrderSystem.secondOrder_implies_firstOrder`.
+  - Lemma 2.1 (`main.tex:240-324`):
+    - Part (i) (eq. (2.6)): `LinearSecondOrderSystem.firstOrderDispersionPoly_eq`,
       `LinearSecondOrderSystem.eval_firstOrderDispersionPoly_eq`.
-    - Part (ii) (`\eqref{eqker}`):
+    - Part (ii) (eq. (2.8)):
       `LinearSecondOrderSystem.ker_firstOrderPencil_eq_liftedAmplitude`,
       `LinearSecondOrderSystem.isFirstOrderNonzeroMode_iff_dispersionRoot`,
       `LinearSecondOrderSystem.finrank_liftedAmplitudeSpace`.

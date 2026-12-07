@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad A. Alhejji, "Refining Ky Fan's
-   majorization relation with linear programming", arXiv:2410.18254 (v1),
-   https://arxiv.org/abs/2410.18254v1, DOI: https://doi.org/10.1007/s00023-025-01592-w. Original
+   majorization relation with linear programming", arXiv:2410.18254 (v3),
+   https://arxiv.org/abs/2410.18254v3, DOI: https://doi.org/10.1007/s00023-025-01592-w. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ Proof of the 2-letter spin alignment majorization theorem (`prop: spin alignment
 `maj: n=2`), the 2-letter spin alignment entropy inequality (`eq: align entropy` at $n = 2$), and
 2-letter additivity of the coherent information of generalized platypus channels
 (`cor: platypus channel additivity`) from Mohammad A. Alhejji, "Refining Ky Fan's majorization
-relation with linear programming", `arXiv:2410.18254v1` (2025), formalized under standard Lean
+relation with linear programming", `arXiv:2410.18254v3` (2025), formalized under standard Lean
 axioms.
 
 ## Main declarations
@@ -42,7 +42,7 @@ axioms.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2410.18254v1`):
+Corresponds to `main.tex` (`arXiv:2410.18254v3`):
 - `eq: align entropy` at $n = 2$ (L80-85).
 - `prop: spin alignment n=2` and `maj: n=2` (L756-800).
 - `cor: platypus channel additivity` (L803-807).

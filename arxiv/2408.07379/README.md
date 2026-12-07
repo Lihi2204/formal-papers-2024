@@ -1,10 +1,12 @@
-# Posterior Covariance Structures in Gaussian Processes (`arXiv:2408.07379v1`)
+# Posterior Covariance Structures in Gaussian Processes (`arXiv:2408.07379v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
 All citations below refer to the compiled LaTeX source `main.tex` of
 Difeng Cai, Edmond Chow, and Yuanzhe Xi, *Posterior Covariance Structures in Gaussian Processes*
-(`arXiv:2408.07379v1`).
+(`arXiv:2408.07379v2`).
 
 ### 1. Theorem `\label{thm:error1}`, Eq. `\eqref{eq:RxyCase1far}` (Section 3.1, lines 526–552)
 
@@ -71,7 +73,7 @@ Difeng Cai, Edmond Chow, and Yuanzhe Xi, *Posterior Covariance Structures in Gau
 - **Title**: *Posterior Covariance Structures in Gaussian Processes*
 - **Author(s)**: Difeng Cai, Edmond Chow, Yuanzhe Xi
 - **Copyright**: Copyright © 2025 Difeng Cai, Edmond Chow, Yuanzhe Xi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2408.07379 (`arXiv:2408.07379v1`); arXiv stat.ML (2025)
+- **Source**: https://arxiv.org/abs/2408.07379 (`arXiv:2408.07379v2`); arXiv stat.ML (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -81,7 +83,7 @@ Difeng Cai, Edmond Chow, and Yuanzhe Xi, *Posterior Covariance Structures in Gau
 This directory contains a Lean 4 formalization of the mathematical definitions, theorems, lemmas,
 propositions, corollaries, geometric posterior covariance/variance indicators, and algebraic
 identities in Difeng Cai, Edmond Chow, and Yuanzhe Xi, *Posterior Covariance Structures in Gaussian
-Processes* (`arXiv:2408.07379v1`), verified entirely under standard Lean axioms (`propext`,
+Processes* (`arXiv:2408.07379v2`), verified entirely under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external axiom pillars.
 
 All statements are formulated on canonical Euclidean (`EuclideanSpace ℝ (Fin d)`), $l_p$ (`PiLp`),
@@ -95,7 +97,7 @@ and 4 are computational illustrations outside the scope of formal proof.
 
 ## Section-to-Module Map
 
-| Paper section / items (`main.tex`, `arXiv:2408.07379v1`) | Lean module | Key declarations |
+| Paper section / items (`main.tex`, `arXiv:2408.07379v2`) | Lean module | Key declarations |
 |:--- |:--- |:--- |
 | Sec. 1: prior/posterior GP (`\eqref{eq:GPprior}`, `\eqref{eq:cov}`, `\eqref{eq:GPpost}`, `\eqref{eq:R}`, `\eqref{eq:Var}`, `\eqref{eq:MLE}`); Sec. 3: Theorem `\label{thm:vanish}`, Lemma `\label{prop:Lip}` (`\eqref{eq:Lip}`); Sec. 3.4 noisy covariance | [`Defs.lean`](Papers/arxiv_2408_07379/Defs.lean) | `gaussianCov`, `scaledGaussianCov`, `kernelMatrix`, `noisyKernelMatrix`, `krigingWeights`, `posteriorCov`, `posteriorVar`, `noisyPosteriorCov`, `noisyPosteriorVar`, `logMarginalLikelihood`, `condDistrib_gaussianProcess`, `posSemidef_posteriorCov_matrix`, `noisyPosteriorVar_mono`, `posteriorCov_eq_zero_left`, `posteriorCov_eq_zero_right`, `norm_gradient_gaussianCov_le`, `iSup_div_norm_le_iSup_norm_gradient`, `iSup_norm_gradient_gaussianCov_le` |
 | Sec. 3.1: $\Gamma_p$ (`\eqref{eq:Gamma}`), Theorem `\label{thm:error1}` (`\eqref{eq:RxyCase1far}`, `\eqref{eq:RxyCase1Gamma}`), Proposition `\label{prop:limitCase1}`, Theorem `\label{thm:lowerbound}` (`\eqref{eq:RxyCase1near}`, `\eqref{eq:RxyLower}`), Corollary `\label{cor:variance}` | [`SmallBandwidth.lean`](Papers/arxiv_2408_07379/SmallBandwidth.lean) | `gammaConst`, `exists_isMaxOn_norm_krigingWeights`, `abs_posteriorCov_le_of_dist_left`, `abs_posteriorCov_le_of_dist_right`, `abs_posteriorCov_le_max`, `abs_posteriorCov_le_gammaConst`, `tendsto_gammaConst_one`, `tendsto_posteriorCov_zero`, `lower_bound_abs_posteriorCov_of_dist_left`, `lower_bound_abs_posteriorCov_of_dist_right`, `lower_bound_abs_posteriorCov_max`, `lower_bound_abs_posteriorCov_gammaConst`, `posteriorVar_ge_of_dist`, `witness_joint_nonvacuity` |

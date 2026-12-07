@@ -1,5 +1,7 @@
 # Partitioned Quantum Subspace Expansion (`arXiv:2403.08868v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of the mathematical theory, iterative algorithm invariants,
 classical post-processing reconstructions, resource cost bounds, and benchmark quantum models of
 Tom O'Leary, Lewis W. Anderson, Dieter Jaksch, and Martin Kiffner, *Partitioned Quantum Subspace

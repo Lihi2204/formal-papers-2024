@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Davide Lonigro, Fattah Sakuldee, Łukasz
    Cywiński, Dariusz Chruściński, Piotr Szańkowski, "Double or nothing: a Kolmogorov extension
-   theorem for multitime (bi)probabilities in quantum mechanics", arXiv:2402.01218 (v1),
+   theorem for multitime (bi)probabilities in quantum mechanics", arXiv:2402.01218 (v3),
    https://arxiv.org/abs/2402.01218, DOI: https://doi.org/10.22331/q-2024-08-27-1447. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -26,7 +26,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 This module formalizes the rank-1 projective measurement reduction, the rank-1 product formula,
 the off-diagonal transition-amplitude integral estimates, and the uniform `ℓ¹` bound for multitime
 quantum bi-probabilities on compact intervals from Section 3 of Lonigro, Sakuldee, Cywiński,
-Chruściński, and Szańkowski (`arXiv:2402.01218v1`).
+Chruściński, and Szańkowski (`arXiv:2402.01218v3`).
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ Chruściński, and Szańkowski (`arXiv:2402.01218v1`).
 
 ## Source correspondence
 
-- Source paper: `arXiv:2402.01218v1` (`manuscript.tex`).
+- Source paper: `arXiv:2402.01218v3` (`manuscript.tex`).
 - `\label{prop:quantum_uniform}` and `\label{eq:uniform_bound}` (`manuscript.tex:506-621`),
   including the rank-1 projective-measurement reduction (`manuscript.tex:516-530`), rank-1
   product formula (`\label{eq:quantum_bi-prob_simple}`, `manuscript.tex:532-538`), off-diagonal

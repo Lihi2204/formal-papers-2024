@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrei Vasin, "Characterization of weakly
-   porous sets via dyadic coverings", arXiv:2407.03675v1, https://arxiv.org/abs/2407.03675.
+   porous sets via dyadic coverings", arXiv:2407.03675v2, https://arxiv.org/abs/2407.03675.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 This module formalizes Vasin's dyadic covering characterizations of weakly porous sets in
 `EuclideanSpace ℝ (Fin d)` ($d \ge 1$) from `main.tex`
-(`arXiv:2407.03675v1`, Sections 1.4 and 2.4: Theorem 6 / `t_main` and Remark 3), proved under
+(`arXiv:2407.03675v2`, Sections 1.4 and 2.4: Theorem 6 / `t_main` and Remark 3), proved under
 standard Lean axioms. The characterizations of uniformly porous sets (Theorem 7 / `cor3`) and the
 Carleson embedding corollaries (Corollary 8 / `cor4`) live in
 `Papers/arxiv-2407.03675/PorosityCarleson.lean`.
@@ -42,7 +42,7 @@ Carleson embedding corollaries (Corollary 8 / `cor4`) live in
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2407.03675v1`, Sections 1.4 and 2.4:
+- `main.tex` (`arXiv:2407.03675v2`, Sections 1.4 and 2.4:
   Theorem 6 / `\label{t_main}` and Remark 3).
 
 ## Formalization notes

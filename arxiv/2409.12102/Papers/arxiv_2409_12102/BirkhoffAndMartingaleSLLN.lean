@@ -33,10 +33,9 @@ import Mathlib.Probability.Martingale.Convergence
 This module formalizes the ergodic and martingale strong-law machinery from Vivek Kaushik,
 *Cyclicity Analysis of the Ornstein-Uhlenbeck Process* (`arXiv:2409.12102v1`):
 
-1. **Continuous-time Birkhoff's Ergodic Theorem** (Chapter 2, Theorem 2.4,
-   `\label{thm: Birkhoff's Ergodic Theorem}`): defines ergodic measure-preserving semiflows
-   `IsErgodicSemiflow`, establishes ergodicity from strong mixing and a.e.-constancy of
-   shift-invariant observables, and proves `birkhoff_ergodic_semiflow_integrable`,
+1. **Continuous-time Birkhoff's Ergodic Theorem** (Chapter 2, Theorem 2.4): defines ergodic
+   measure-preserving semiflows `IsErgodicSemiflow`, establishes ergodicity from strong mixing and
+   a.e.-constancy of shift-invariant observables, and proves `birkhoff_ergodic_semiflow_integrable`,
    `birkhoff_ergodic_process_memLp`, and `birkhoff_ergodic_process_outer`.
 2. **Kronecker's Lemma** (used in Chapter 3, Theorem 3.7): Abel summation by parts combined with
    Cesàro convergence yields `tendsto_inv_mul_sum_zero_of_tendsto_sum_div` and
@@ -58,7 +57,7 @@ This module formalizes the ergodic and martingale strong-law machinery from Vive
 * `ae_tendsto_inv_mul_discrete_martingale_zero`, `ae_tendsto_inv_mul_continuous_martingale_zero`
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2409_12102
 
@@ -88,16 +87,16 @@ lemma isErgodicSemiflow_def (θ : ℝ≥0 → Ω → Ω) (P : Measure Ω) :
       (θ 0 = id ∧ (∀ s t : ℝ≥0, θ (s + t) = θ s ∘ θ t) ∧ Measurable (Function.uncurry θ) ∧
         (∀ t : ℝ≥0, MeasurePreserving (θ t) P P) ∧
         (∀ s : Set Ω, MeasurableSet s →
-          (∀ t : ℝ≥0, P (symmDiff s (θ t ⁻¹' s)) = 0) → P s = 0 ∨ P sᶜ = 0)) := rfl
+          (∀ t : ℝ≥0, P (symmDiff s (θ t ⁻¹' s)) = 0) → P s = 0 ∨ P sᶜ = 0)) := by rfl
 
 /-- Equivalent expanded characterization of `IsErgodicSemiflow`. -/
-@[simp, grind =]
+@[grind =]
 lemma isErgodicSemiflow_iff (θ : ℝ≥0 → Ω → Ω) (P : Measure Ω) :
     IsErgodicSemiflow θ P ↔
       θ 0 = id ∧ (∀ s t : ℝ≥0, θ (s + t) = θ s ∘ θ t) ∧ Measurable (Function.uncurry θ) ∧
       (∀ t : ℝ≥0, MeasurePreserving (θ t) P P) ∧
       (∀ s : Set Ω, MeasurableSet s →
-        (∀ t : ℝ≥0, P (symmDiff s (θ t ⁻¹' s)) = 0) → P s = 0 ∨ P sᶜ = 0) := Iff.rfl
+        (∀ t : ℝ≥0, P (symmDiff s (θ t ⁻¹' s)) = 0) → P s = 0 ∨ P sᶜ = 0) := by exact Iff.rfl
 
 /-- Iterates of the time-1 shift `θ 1` coincide with integer-time shifts `θ (n : ℝ≥0)`. -/
 lemma IsErgodicSemiflow.iterate_one (hθ : IsErgodicSemiflow θ P) (n : ℕ) :

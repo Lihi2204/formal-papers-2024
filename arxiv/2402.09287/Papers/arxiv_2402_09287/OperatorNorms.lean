@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 # Operator Norms of Real and Imaginary Parts of Volterra Powers
 
 This module formalizes the operator norm formulas, upper and lower bounds, and asymptotic decay
-results from Section 3 (`\label{S:norms}`) of Ransford and Tsedenbayar (`arXiv:2402.09287v4`):
+results from Section 3 (`\label{S:norms}`) of Ransford and Tsedenbayar (`arXiv:2402.09287v1`):
 uniqueness of the positive root $\rho$ of $\coth \rho = \rho$, the exact operator norms of
 $\mathrm{Re}(V^n)$ and $\mathrm{Im}(V^n)$ for small $n$ (Table `\ref{Tb:norms}`), the general
 two-sided bounds on $\|\mathrm{Re}(V^n)\|$ and $\|\mathrm{Im}(V^n)\|$ (repaired Theorem
@@ -48,7 +48,7 @@ two-sided bounds on $\|\mathrm{Re}(V^n)\|$ and $\|\mathrm{Im}(V^n)\|$ (repaired 
 
 ## Source correspondence
 
-- `paper_v4.tex` (`arXiv:2402.09287v4`), Section 3
+- `paper_v4.tex` (`arXiv:2402.09287v1`), Section 3
   (`\label{S:norms}`):
   - Table `\ref{Tb:norms}` and caption (lines 373–390):
     `existsUnique_pos_coth_eq_self`, `opNorm_realPart_volterra`,
@@ -137,7 +137,7 @@ private lemma cothResidual_eq_zero_iff_of_pos {t : ℝ} (ht : 0 < t) :
   unfold cothResidual
   rw [sub_eq_zero, div_eq_iff hsinh]
 
-/-- **Caption of Table `\ref{Tb:norms}`** (`arXiv:2402.09287v4`, Section 3, line 375): there exists
+/-- **Caption of Table `\ref{Tb:norms}`** (`arXiv:2402.09287v1`, Section 3, line 375): there exists
 a unique positive real number $\rho$ satisfying $\coth \rho = \rho$. -/
 theorem existsUnique_pos_coth_eq_self :
     ∃! ρ : ℝ, 0 < ρ ∧ Real.cosh ρ / Real.sinh ρ = ρ := by
@@ -556,7 +556,7 @@ end GeneralOperatorNormBounds
 
 section AsymptoticRemarks
 
-/-- **Remark (ii) of Section 3** (`arXiv:2402.09287v4`, lines 587–593): two-sided asymptotic bounds
+/-- **Remark (ii) of Section 3** (`arXiv:2402.09287v1`, lines 587–593): two-sided asymptotic bounds
 for $n! \|\mathrm{Re}(V^n)\|$ showing $n! \|\mathrm{Re}(V^n)\| = \Theta(1)$ as $n \to \infty$. -/
 theorem factorial_mul_opNorm_realPart_volterraPow_asymptotic {n : ℕ} (hn : 1 ≤ n) :
     (n : ℝ) / (2 * Real.sqrt 2 * Real.sqrt (2 * n * (2 * n + 1))) ≤
@@ -600,7 +600,7 @@ private lemma self_le_centralBinom : ∀ m : ℕ, m ≤ Nat.choose (2 * m) m
     have ih := self_le_centralBinom m
     omega
 
-/-- **Remark (i) of Section 3** (`arXiv:2402.09287v4`, lines 578–585): the reciprocal central
+/-- **Remark (i) of Section 3** (`arXiv:2402.09287v1`, lines 578–585): the reciprocal central
 binomial coefficient $\binom{2n - 2}{n - 1}^{-1}$ converges to $0$ as $n \to \infty$. -/
 theorem tendsto_centralBinom_inv_zero :
     Tendsto (fun n : ℕ ↦ ((Nat.choose (2 * n - 2) (n - 1) : ℝ))⁻¹) atTop (nhds 0) := by

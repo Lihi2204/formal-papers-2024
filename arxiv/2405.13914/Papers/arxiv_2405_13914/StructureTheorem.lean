@@ -20,7 +20,7 @@ public import Papers.arxiv_2405_13914.NonConcentration
 
 This module combines the neighborhood triangle bounds, the random equipartition Hall argument,
 the vertex-exposure martingale concentration bound, and the Heckel–sprinkling non-concentration
-couplings to establish the main structural and fluctuation results (`arXiv:2405.13914v1`) for the
+couplings to establish the main structural and fluctuation results (`arXiv:2405.13914v2`) for the
 chromatic number of very dense random graphs `G(Fin n, p n)` in `n⁻¹ log n ≪ 1 - p ≪ n^{-2/3}`:
 
 1. **Optimal coloring structure theorem**:

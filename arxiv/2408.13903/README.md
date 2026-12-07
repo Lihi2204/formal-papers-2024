@@ -1,5 +1,7 @@
 # arXiv:2408.13903v1 — Inverse Problem Regularization for 3D Multi-Species Tumor Growth Models
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical model, 1D variational adjoint and gradient calculus, Hessian-spectrum Tikhonov regularization, reconstruction metrics, and necrotic plateau sensitivity analysis from Ali Ghafouri and George Biros, *"Inverse Problem Regularization for 3D Multi-Species Tumor Growth Models"* (`arXiv:2408.13903v1`, 2024-08-25 source snapshot).
 
 ## Formalization Notes

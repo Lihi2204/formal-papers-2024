@@ -1,8 +1,8 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-   Márton Marits, "Cover numbers by certain graph families", arXiv:2412.08980v1 (2024-12-12),
-   https://arxiv.org/abs/2412.08980v1. Original paper copyright (c) 2024 Márton Marits, licensed
+   Márton Marits, "Cover numbers by certain graph families", arXiv:2412.08980v2 (2024-12-12),
+   https://arxiv.org/abs/2412.08980v2. Original paper copyright (c) 2024 Márton Marits, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
    and proofs translated and formalized in Lean 4; no endorsement by the original author is
@@ -17,7 +17,7 @@ import Mathlib.Data.Fin.VecNotation
 # Covering Numbers by $\chi$-Bounded Graph Families
 
 Formalization of Section 1 (`ll. 80–143`) and the proof of Theorem `thm:chibound` (`ll. 180–199`)
-from Márton Marits, *Cover numbers by certain graph families* (`arXiv:2412.08980v1`,
+from Márton Marits, *Cover numbers by certain graph families* (`arXiv:2412.08980v2`,
 `main.tex`). All logarithms are base `2` (`Real.logb 2`, matching
 `main.tex`, line 74).
 
@@ -53,7 +53,7 @@ from Márton Marits, *Cover numbers by certain graph families* (`arXiv:2412.0898
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2412.08980v1`):
+Corresponds to `main.tex` (`arXiv:2412.08980v2`):
 - `\label{thm:triv}`: `Papers.arxiv_2412_08980.coverNumber_domination_iff`,
   `Papers.arxiv_2412_08980.erratum_thm_triv_counterexample`.
 - `\label{thm:harary}`: `Papers.arxiv_2412_08980.harary_edgeCoveringNumber_le_chromatic`,

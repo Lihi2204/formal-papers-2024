@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ajeet Kumar, Subhamoy Maitra, Somjit Roy,
-   "Almost Perfect Mutually Unbiased Bases that are Sparse", arXiv:2402.03964 (v1),
-   https://arxiv.org/abs/2402.03964v1. Original paper copyright (c) 2024 the author(s), licensed
+   "Almost Perfect Mutually Unbiased Bases that are Sparse", arXiv:2402.03964 (v2),
+   https://arxiv.org/abs/2402.03964v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Complex.Log
 Formalizes complex and real weighing matrices, row/column support weight identities, normalization
 bridges from canonical `Matrix.IsHadamard` matrices, and the complex discrete Fourier transform
 Hadamard matrix of arbitrary order `k : ℕ`, corresponding to Section 1 (Definition 1) of
-`arXiv:2402.03964v1` under standard Lean axioms.
+`arXiv:2402.03964v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -44,7 +44,7 @@ Hadamard matrix of arbitrary order `k : ℕ`, corresponding to Section 1 (Defini
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2402.03964v1`):
+- `main.tex` (`arXiv:2402.03964v2`):
   - Section 1, Definition 1 (lines 116–118): `IsComplexWeighingMatrix`, `IsRealWeighingMatrix`,
     `isComplexWeighingMatrix_iff_norm`, `isRealWeighingMatrix_iff_abs`,
     `IsComplexWeighingMatrix.card_col_support_eq`, `IsComplexWeighingMatrix.card_row_support_eq`,

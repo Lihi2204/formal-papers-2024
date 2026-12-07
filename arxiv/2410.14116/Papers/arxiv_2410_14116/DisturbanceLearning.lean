@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yichen Zhou, Yanglei Song, Serdar Yüksel,
    "Robustness to Model Approximation, Model Learning From Data, and Sample Complexity in
-   Wasserstein Regular MDPs", arXiv:2410.14116 (v1), https://arxiv.org/abs/2410.14116v1. Original
+   Wasserstein Regular MDPs", arXiv:2410.14116 (v6), https://arxiv.org/abs/2410.14116v6. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -37,7 +37,7 @@ Formalization of robustness bounds for disturbance-driven MDPs $X_{t+1} = f(X_t,
 with respect to both test-function discrepancies and the $1$-Wasserstein distance between
 disturbance laws, nonparametric empirical sample-complexity rates via the Fournier–Guillin
 theorem, and parametric $O(n^{-1/2})$ average-cost robustness rates for Wasserstein-Lipschitz
-and smooth density families from Sections 4.1, 4.2.1, and 4.2.2 of `arXiv:2410.14116v1`.
+and smooth density families from Sections 4.1, 4.2.1, and 4.2.2 of `arXiv:2410.14116v6`.
 
 ## Main declarations
 
@@ -68,7 +68,7 @@ and smooth density families from Sections 4.1, 4.2.1, and 4.2.2 of `arXiv:2410.1
 
 ## Source correspondence
 
-Corresponds to `ZSYModelApproximation.tex` (`arXiv:2410.14116v1`),
+Corresponds to `ZSYModelApproximation.tex` (`arXiv:2410.14116v6`),
 under standard Lean axioms:
 - Section 4.1 (`\label{cor:drivingnoisemainresult1}`, lines 1754–1779):
   `thrm_driving_noise_funDist_discounted`, `thrm_driving_noise_funDist_average`,

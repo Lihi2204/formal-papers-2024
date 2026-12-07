@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tim S. Lyon, Kees van Berkel, "Proof Theory
-   and Decision Procedures for Deontic STIT Logics", arXiv:2402.03148 (v1),
+   and Decision Procedures for Deontic STIT Logics", arXiv:2402.03148 (v2),
    https://arxiv.org/abs/2402.03148. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2402_03148.StabilityModel
 # Unguarded Proof-Search Loop and Literal Algorithm Counterexamples
 
 Formalizes three results on Section 5 (`proofsearch_new.tex`) of Lyon and van Berkel
-(`arXiv:2402.03148v1`), under standard Lean axioms:
+(`arXiv:2402.03148v2`), under standard Lean axioms:
 
 1. **Unguarded non-termination (`fig:loop`)**: explicit unbounded proof-search threads for
    `◇[0]p ∨ ◇[1]q` in `G3DS_2^2` without loop checking.

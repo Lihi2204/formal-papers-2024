@@ -26,7 +26,7 @@ import TauCeti.Combinatorics.Graph.Connectivity.Component
 # Steinitz Graphs and Triple Duality
 
 Formalization of Section 3 (*Steinitz Graphs and Triple Duality*) of Eleon Bach, Matthias Beck,
-and Sophie Rehberg, *Acyclotopes and Tocyclotopes* (`arXiv:2409.15227v1`, lines 561–633) under
+and Sophie Rehberg, *Acyclotopes and Tocyclotopes* (`arXiv:2409.15227v2`, lines 561–633) under
 standard Lean axioms.
 
 For any $3$-dimensional convex polytope $P \subset \mathbb{R}^3$ containing the origin in its

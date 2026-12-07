@@ -1,5 +1,7 @@
 # On small densities defined without pseudorandomness (`arXiv:2405.04391v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Thomas Karam, *"On small densities defined without pseudorandomness"* (`arXiv:2405.04391v1`).
 
 ## Formalization Notes
@@ -36,7 +38,7 @@ This document records the statement discrepancies encountered while formalizing 
 6. **Example 2.3 maximizer vs. minimizer choice (`line 218`)**
    - **Discrepancy (`arXiv:2405.04391v1`, `line 218`)**: Defining $E$ as the set of $y \in \mathbb{F}_p$ minimizing $D(u - y)$ drives the conditional density ratio $\mathbb{P}(\phi_1 = u, \dots, \phi_k = u, \phi \in E) / \mathbb{P}(\phi_1 = u, \dots, \phi_k = u)$ to $0$ as $k \to \infty$ rather than $1$.
    - **Lean counterexample**: `example3_minSet_tendsto_zero` (`Papers/arxiv_2405_04391/AmplifiedBiasExample.lean`).
-   - **Amended formalization**: `example3_maxSet_tendsto_one` (`Papers/arxiv_2405_04391/AmplifiedBiasExample.lean`), using the maximizer set `example3MaxSet` of $y \in \mathbb{F}_p$ maximizing $D(u - y)$.
+   - **Amended formalization**: `example3_maxSet_exp_rate` (explicit exponential rate $1 - C c^k \le \text{ratio} \le 1$ with $0 < c < 1$) and `example3_maxSet_tendsto_one` (`Papers/arxiv_2405_04391/AmplifiedBiasExample.lean`), using the maximizer set `example3MaxSet` of $y \in \mathbb{F}_p$ maximizing $D(u - y)$.
 
 7. **Section 4.2 density-reducing codomain (`line 364`), ball criterion (`line 368`), and $S = \mathbb{F}_p$ edge cases (`line 376`)**
    - **Discrepancy (`arXiv:2405.04391v1`, `lines 364, 368, 376`)**:
@@ -49,9 +51,9 @@ This document records the statement discrepancies encountered while formalizing 
 8. **Section 4.1 Conjecture 4.2 (Sunflower Conjecture) core-agreement quantifier and parameter dependence (`line 351`)**
    - **Discrepancy (`arXiv:2405.04391v1`, `line 351`)**:
      (a) The conjecture writes "the restrictions of $v_1, \dots, v_k$ to their coordinates in $X_0$ coincide" (ranging over all $1 \le i \le k$ rather than $i \in I$); taking $v_0 = 0$ and $v_i = e_0$ ($1 \le i < k$) over any $\mathbb{Z}/p\mathbb{Z}$ ($p \ge 2$) forces $0 \in X_0$ on $I \setminus \{0\}$, contradicting agreement with $v_0$.
-     (b) The conjecture writes constants $c_1(p), c_2(p)$ without showing $r$-dependence, whereas a binary-encoding gadget of $2^r$ vectors in $(\mathbb{Z}/p\mathbb{Z})^{2r}$ forces $c_1 \cdot 3^{c_2} > 2^r$.
-   - **Lean counterexamples**: `not_sunflower_all_k_coincide_on_core` (`Papers/arxiv_2405_04391/Errata.lean`), and `two_pow_lt_sunflower_threshold` and `not_exists_uniform_sunflower_constants` (`Papers/arxiv_2405_04391/QuantitativeQuestions.lean`).
-   - **Amended formalization**: `ZMod.LinearFormSunflowerConjectureAt` and `ZMod.LinearFormSunflowerConjecture` (`PaperLib/Combinatorics/Additive/LinearFormSunflower.lean`), restricting core agreement to $i, j \in I$ and indexing constants on $(p, r)$.
+     (b) The conjecture writes $k \ge c_1(p) t^{c_2(p)}$ without showing $r$-dependence, whereas a binary-encoding gadget of $2^r$ vectors in $(\mathbb{Z}/p\mathbb{Z})^{2r}$ forces $c_1 \cdot 3^{c_2} > 2^r$. Conversely, allowing $c_1, c_2$ to depend arbitrarily on $r$ (`ZMod.LinearFormSunflowerConjecture`) makes the statement unconditionally true by Erdős–Rado with $c_1 = p^r r!$ and $c_2 = r + 1$, failing to eliminate $r!$.
+   - **Lean counterexamples & triviality proof**: `not_sunflower_all_k_coincide_on_core` (`Papers/arxiv_2405_04391/Errata.lean`), `two_pow_lt_sunflower_threshold` and `not_exists_uniform_sunflower_constants`, and `zmod_linearFormSunflowerConjecture_holds` (`Papers/arxiv_2405_04391/QuantitativeQuestions.lean`).
+   - **Amended formalization**: `ExpLinearFormSunflowerConjectureAt` and `ExpLinearFormSunflowerConjecture` (`Papers/arxiv_2405_04391/QuantitativeQuestions.lean`), restricting core agreement to $i, j \in I$ and taking $r$-uniform constants $c_1(p), c_2(p) > 0$ with threshold $k \ge (c_1(p) t^{c_2(p)})^r$; this genuinely eliminates $r!$ in `cubeDensity_le_of_ball_of_sunflowerConjecture`, `cubeDensity_le_of_ball_of_full_sunflowerConjecture`, and `cubeDensity_le_eps_of_sep_and_k_ge_of_sunflowerConjecture`.
 
 ## Source & Attribution
 
@@ -61,7 +63,7 @@ This document records the statement discrepancies encountered while formalizing 
 - **Copyright**: Copyright © 2024 Thomas Karam (retained under the source license)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The source work and this adaptation are provided as-is without warranties of any kind (see Section 5 of CC BY 4.0 at [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
-- **Modifications / Adaptation Notice**: This formalization (`Papers/arxiv_2405_04391.lean`, `Papers/arxiv_2405_04391/*.lean`, and `README.md`) is an AI-generated Lean 4 adaptation of the source preprint, translating and formalizing the paper's definitions, theorems, examples, and proofs into Lean 4 and applying the statement adjustments recorded in [Formalization Notes](#formalization-notes).
+- **Modifications / Adaptation Notice**: This formalization (`Papers/arxiv_2405_04391/*.lean` and `README.md`) is an AI-generated Lean 4 adaptation of the source preprint, translating and formalizing the paper's definitions, theorems, examples, and proofs into Lean 4 and applying the statement adjustments recorded in [Formalization Notes](#formalization-notes).
 - **Non-Endorsement Notice**: No endorsement by or affiliation with the original author or copyright holder is implied.
 
 ## Scope
@@ -79,19 +81,18 @@ This document records the statement discrepancies encountered while formalizing 
 - `PaperLib/Combinatorics/Additive/SumsetThreshold.lean`: iterated Cauchy–Davenport lower bound (`Finset.card_sum_smul_ge_cauchy_davenport`), sumset escape thresholds (`Finset.sumsetThreshold`, `Finset.transSumsetThreshold`), escape of large-support linear forms (`Finset.linearForm_not_mapsTo_of_transSumsetThreshold_le`), and `ZMod 5` separation witnesses.
 - `PaperLib/Combinatorics/Additive/CubeEquidistribution.lean`: Gowers–Karam exponential-sum bias bound (`ZMod.norm_expect_stdAddChar_mul_le`), Fourier equidistribution (`LinearMap.abs_cubeDensity_sub_inv_pow_le`), and strict-subset upper bounds for `r`-separated families.
 - `PaperLib/Combinatorics/Additive/CubeAnticoncentration.lean`: minimum nonzero fiber probability (`Finset.minNonzeroCubeProb`), fiber probability dichotomy (`LinearMap.cubeDensity_eq_zero_or_ge`), strict-subset upper bounds (`LinearMap.cubeDensity_mem_le_one_sub_of_transSumsetThreshold_le`), and `ZMod 3` / `ZMod 5` witnesses.
-- `PaperLib/Combinatorics/Additive/LinearFormSunflower.lean`: canonical linear-form sunflower conjecture (`ZMod.LinearFormSunflowerConjectureAt`, `ZMod.LinearFormSunflowerConjecture`), unconditional base cases (`p = 1`, `r = 0`, `r = 1`), `p = 0` sharpness, and the inverse-power cube-density decay conjectures (`LinearMap.CubeDensityPowerDecayConjecture`, `LinearMap.BoundedCardCubeDensityPowerDecayConjecture`).
+- `PaperLib/Combinatorics/Additive/LinearFormSunflower.lean`: `r`-dependent linear-form sunflower predicate (`ZMod.LinearFormSunflowerConjectureAt`, `ZMod.LinearFormSunflowerConjecture`), unconditional base cases (`p = 1`, `r = 0`, `r = 1`), `p = 0` sharpness, and the inverse-power cube-density decay conjectures (`LinearMap.CubeDensityPowerDecayConjecture`, `LinearMap.BoundedCardCubeDensityPowerDecayConjecture`).
 
 ### Paper Formalization (`Papers/arxiv_2405_04391`, `namespace Papers.arxiv_2405_04391`)
 
-- `Papers/arxiv_2405_04391.lean`: umbrella module re-exporting all 11 paper modules.
 - `Papers/arxiv_2405_04391/Preliminaries.lean`: Section 1 (`lines 95–180`) — support metric (`supportDist`), balls (`supportBall`), paper-level Fourier equidistribution and nonzero fiber bounds, Cauchy–Davenport threshold bounds and initial-interval equalities, optimality constructions at pairwise support distance `2 * L - 2` / `2 * L* - 2`, and the inverse-power lower bound (`exists_powerLowerBound_boolCube`).
 - `Papers/arxiv_2405_04391/AddedConditionExamples.lean`: Section 2 (`lines 196–210`) — coordinate block sums (`blockProjSum`), Example 2.1 (`example1Forms`, `example1Augmented`, non-independence), and Example 2.2 (`example2Phi`, `example2New`, support lower bound `≥ r`, and implied condition on `{0, 1} ^ n`).
-- `Papers/arxiv_2405_04391/AmplifiedBiasExample.lean`: Section 2.1 (`lines 212–218`) — Example 2.3 (`example3Psi`, `example3Phi`, `example3New`, `example3Dist`, product factorization `example3_cubeDensity_prod_eq`, maximizer ratio convergence to `1` via `example3_maxSet_tendsto_one`, and minimizer convergence to `0` via `example3_minSet_tendsto_zero`).
+- `Papers/arxiv_2405_04391/AmplifiedBiasExample.lean`: Section 2.1 (`lines 212–218`) — Example 2.3 (`example3Psi`, `example3Phi`, `example3New`, `example3Dist`, product factorization `example3_cubeDensity_prod_eq`, explicit exponential convergence `example3_maxSet_exp_rate`, maximizer ratio convergence to `1` via `example3_maxSet_tendsto_one`, and minimizer convergence to `0` via `example3_minSet_tendsto_zero`).
 - `Papers/arxiv_2405_04391/SeparatedPowerLowerBound.lean`: Section 2.2 (`lines 223–250`) — Example 2.4 (`exists_example4_separated_forms`, `eventually_exists_example4_cubeDensity_ge_rpow`) and Remark 2.5 (`example4_tail_surjective_on_boolCube`, `card_coeff_support_le_p_sub_two_le`).
 - `Papers/arxiv_2405_04391/SunflowerBalls.lean`: Sections 3.1–3.2 (`lines 260–298`) — linear-form sunflowers (`IsLinearFormSunflower`), exponentially small sunflower density bounds (`cubeDensity_le_of_sunflower`), Erdős–Rado sunflower extraction from support balls (`exists_sunflower_subset_of_ball`), petal pruning (`exists_petal_subset_card_pred_of_sep`), and stretched-exponential ball bounds (`cubeDensity_le_of_ball`).
 - `Papers/arxiv_2405_04391/GreedyBallDichotomy.lean`: Section 3.3 (`lines 302–312`) — greedy maximal `(r + 1)`-separated subset dichotomy (`exists_separated_sub_or_ball_partition`) and quantitative fixed-`ε` bound (`cubeDensity_le_eps_of_sep_and_k_ge`).
 - `Papers/arxiv_2405_04391/MainTheorem.lean`: Sections 1.2, 3.3 & 4.2 (`lines 137–153`, `312`, `368`) — `main_result`, `main_result_atTop`, `corollary_main_result`, `corollary_main_result_atTop`, bounded-ball qualitative density reduction (`isDensityReducing_of_bounded_ball_card`), and the non-vacuity witness `main_result_witness_zmod_five`.
-- `Papers/arxiv_2405_04391/QuantitativeQuestions.lean`: Section 4.1 (`lines 337–358`) — specialization `cubeDensityPowerDecayConjecture_implies_boundedCard`, conditional ball-density improvement under `ZMod.LinearFormSunflowerConjecture`, exponential lower bound `two_pow_lt_sunflower_threshold`, and impossibility of `r`-uniform constants `not_exists_uniform_sunflower_constants`.
+- `Papers/arxiv_2405_04391/QuantitativeQuestions.lean`: Section 4.1 (`lines 337–358`) — specialization `cubeDensityPowerDecayConjecture_implies_boundedCard`, sharp exponential-in-`r` Conjecture 4.2 (`ExpLinearFormSunflowerConjecture`, `cubeDensity_le_of_ball_of_sunflowerConjecture`, `cubeDensity_le_eps_of_sep_and_k_ge_of_sunflowerConjecture`), unconditional Erdős–Rado proof `zmod_linearFormSunflowerConjecture_holds`, exponential lower bound `two_pow_lt_sunflower_threshold`, and impossibility of `r`-uniform constants `not_exists_uniform_sunflower_constants`.
 - `Papers/arxiv_2405_04391/DensityReducing.lean`: Section 4.2 (`lines 362–374`) — finitely supported linear forms on `ℕ → ZMod p` (`finsuppFormEval`, `finsuppFormProj`, `linearMapFiniteSupportEquiv`), `satisfyingSetDensity`, `IsDensityReducing`, Boolean examples (`isDensityReducing_coordZero_bool`, `not_isDensityReducing_pairSum_bool`), and `IsDensityReducingCharacterization`.
 - `Papers/arxiv_2405_04391/FullSpaceAndDeduction.lean`: Section 4.2 (`lines 376–388`) — full-space `S = ZMod p` rank bound and characterizations, infinite-dimensional Boolean refutation (`not_isDensityReducingCharacterization_infiniteDim_bool`), sumset deduction (`filter_and_subset_add_mem_add`), inductive formal closure (`FormalConditionClosure`), and completeness predicate (`IsCompleteConditionClosure`).
 - `Papers/arxiv_2405_04391/Errata.lean`: compiling counterexamples on genuine carriers for the discrepancies documented in [Formalization Notes](#formalization-notes).
@@ -111,7 +112,7 @@ This document records the statement discrepancies encountered while formalizing 
 | Sec. 1.2 Support distance (`line 179`) | `supportDist`, `supportBall` | `Preliminaries` |
 | Sec. 2 Ex. 2.1 (`line 201`) | `isSeparated_one_example1Forms`, `example1_cubeDensity_not_indep`, `example1_augmented_cubeDensity_not_indep` | `AddedConditionExamples` |
 | Sec. 2.1 Ex. 2.2 (`lines 208–210`) | `example2_zmodSupport_sub_ge`, `example2_implies_new_eq_zero`, `example2_cubeDensity_and_eq` | `AddedConditionExamples` |
-| Sec. 2.1 Ex. 2.3 (`lines 212–218`) | `example3_zmodSupport_sub_ge`, `example3_cubeDensity_prod_eq`, `example3_maxSet_tendsto_one` | `AmplifiedBiasExample` |
+| Sec. 2.1 Ex. 2.3 (`lines 212–218`) | `example3_zmodSupport_sub_ge`, `example3_cubeDensity_prod_eq`, `example3_maxSet_exp_rate`, `example3_maxSet_tendsto_one` | `AmplifiedBiasExample` |
 | Sec. 2.2 Ex. 2.4 (`lines 223–239`) | `exists_example4_separated_forms`, `eventually_exists_example4_cubeDensity_ge_rpow` | `SeparatedPowerLowerBound` |
 | Sec. 2.2 Rem. 2.5 (`lines 246–250`) | `example4_tail_surjective_on_boolCube`, `card_coeff_support_le_p_sub_two_le` | `SeparatedPowerLowerBound` |
 | Sec. 3 Def. 3.1 (`lines 260–262`) | `IsLinearFormSunflower` | `SunflowerBalls` |
@@ -119,7 +120,7 @@ This document records the statement discrepancies encountered while formalizing 
 | Sec. 3.2 Prop. 3.3 (`lines 284–292`) | `exists_sunflower_subset_of_ball`, `exists_sunflower_from_ball` | `SunflowerBalls` |
 | Sec. 3.2 Cor. 3.4 (`lines 296–298`) | `cubeDensity_mem_le_of_ball`, `cubeDensity_le_of_ball` | `SunflowerBalls` |
 | Sec. 3.3 Proof of Thm. 1.4 (`lines 302–312`) | `exists_separated_sub_or_ball_partition`, `cubeDensity_le_eps_of_sep_and_k_ge` | `GreedyBallDichotomy` |
-| Sec. 4.1 Question 4.1 & Conj. 4.2 (`lines 341–356`) | `LinearMap.CubeDensityPowerDecayConjecture`, `ZMod.LinearFormSunflowerConjecture`, `cubeDensity_le_of_ball_of_sunflowerConjecture`, `two_pow_lt_sunflower_threshold` | `LinearFormSunflower`, `QuantitativeQuestions` |
+| Sec. 4.1 Question 4.1 & Conj. 4.2 (`lines 341–356`) | `LinearMap.CubeDensityPowerDecayConjecture`, `ExpLinearFormSunflowerConjecture`, `cubeDensity_le_of_ball_of_sunflowerConjecture`, `cubeDensity_le_eps_of_sep_and_k_ge_of_sunflowerConjecture`, `two_pow_lt_sunflower_threshold` | `LinearFormSunflower`, `QuantitativeQuestions` |
 | Sec. 4.2 Def. & Ex. (`lines 364–366`) | `IsDensityReducing`, `isDensityReducing_coordZero_bool`, `not_isDensityReducing_pairSum_bool` | `DensityReducing` |
 | Sec. 4.2 Criterion (`line 368`) | `isDensityReducing_of_bounded_ball_card` | `MainTheorem` |
 | Sec. 4.2 Question 4.3 & `S = F_p` (`lines 370–376`) | `IsDensityReducingCharacterization`, `satisfyingSetDensity_univ_le_of_finrank`, `isDensityReducing_univ_of_infinite_boundedMult`, `isDensityReducing_univ_iff_finite_satisfiable_of_finitelyMany_distinct` | `DensityReducing`, `FullSpaceAndDeduction` |

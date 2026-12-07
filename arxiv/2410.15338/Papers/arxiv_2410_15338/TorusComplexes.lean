@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Timoteo Carletti, Lorenzo Giambagli,
    Riccardo Muolo, Ginestra Bianconi, "Global Topological Dirac Synchronization",
-   arXiv:2410.15338 (v1), https://arxiv.org/abs/2410.15338, DOI:
+   arXiv:2410.15338 (v2), https://arxiv.org/abs/2410.15338, DOI:
    https://doi.org/10.1088/2632-072X/add0fe. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ import Mathlib.Tactic.FinCases
 This module formalizes the weighted `2`-torus tessellations, GTDS existence criteria,
 `6`-regular skeleton geometry, and complete Hodge Laplacian Fourier/Bloch spectra from Section
 7.3, Appendix E, and Figure 9 of Carletti–Giambagli–Muolo–Bianconi, *Global Topological Dirac
-Synchronization* (`arXiv:2410.15338v1`), under standard Lean axioms.
+Synchronization* (`arXiv:2410.15338v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -44,7 +44,7 @@ Synchronization* (`arXiv:2410.15338v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-- `Global_Dirac_resubmission_final.tex` (`arXiv:2410.15338v1`):
+- `Global_Dirac_resubmission_final.tex` (`arXiv:2410.15338v2`):
   Sec. 7.3 (`\label{sec:w2sc}`, L694–733, Figs. 5–8), App. E (L972–1030, Fig. 9
   `\label{fig:2Dtorus}`): SLTT GTDS & self-duality, WTT
   `6`-regularity (L982, corrected via `wttSkeletonGraph_no_degree_four`), WTT GTDS condition

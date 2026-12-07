@@ -11,7 +11,7 @@ public import Papers.arxiv_2408_01913.Step23Theorems
 Assembles the complete multiscale induction of Section 4 (`Theorem 4.2` / `\ref{ind}`) and the
 headline quantitative Green's function estimate (`Theorem 1.1` / `\ref{ge}`) of Yunfeng Shi and Li
 Wen, *Green's function estimates for quasi-periodic operators on `ℤ^d` with power-law long-range
-hopping* (`arXiv:2408.01913v1`, *Advances in Mathematics* 2025, CC0 1.0).
+hopping* (`arXiv:2408.01913v2`, *Advances in Mathematics* 2025, CC0 1.0).
 
 ## Main declarations
 
@@ -29,7 +29,7 @@ hopping* (`arXiv:2408.01913v1`, *Advances in Mathematics* 2025, CC0 1.0).
 
 ## Source correspondence
 
-Corresponds to `ShiWen-manuscript.tex` (`arXiv:2408.01913v1`), Section 1.1 (Theorem `\ref{ge}`,
+Corresponds to `ShiWen-manuscript.tex` (`arXiv:2408.01913v2`), Section 1.1 (Theorem `\ref{ge}`,
 `\eqref{pwdec}`, `\eqref{tl}`, lines 215–252) and Section 4 (Theorem `\ref{ind}`, lines 779–784).
 
 ## Formalization notes

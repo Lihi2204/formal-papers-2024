@@ -65,7 +65,7 @@ Romero-Leiton, and Valencia (`arXiv:2411.05235v1`, Section 3.3, `main.tex:365-43
 ## Source correspondence
 
 `main.tex` (`arXiv:2411.05235v1`, Section 3.3):
-* Persistence theorem (, `\eqref{lims}`, `\eqref{limi}`) and Case 1 / Case 2
+* Persistence theorem (Theorem 3.8, Eq. (7), Eq. (8)) and Case 1 / Case 2
   analysis (`main.tex:365-408`): `stochPhi_stochPersistenceLevel`,
   `stochLogQuadratic_unique_root_Ioo`, `stochLyapunovOp_log_case_lt`,
   `stochLyapunovOp_log_case_ge`, `stoch_persistence_limsup_ge`, `stoch_persistence_liminf_le`,
@@ -78,6 +78,14 @@ Romero-Leiton, and Valencia (`arXiv:2411.05235v1`, Section 3.3, `main.tex:365-43
   2\sigma^2(\gamma + \mu)}$ in the numerator and $+\epsilon\sqrt{\cdots}$ in the denominator;
   `stoch_persistence` uses the repaired positive root `stochPersistenceLevel` from
   `Papers.arxiv_2411_05235.Model`.
+* For Theorem 3.9 (`main.tex:421-430`, `stoch_stationary_distribution`), all AMR-specific
+  hypotheses (`stochLamperti_tendsto_zero`, `stochLamperti_tendsto_N`,
+  `stochReducedDrift_contDiff`, `integrable_speedDensity_of_gt_one`) are proved under standard
+  Lean axioms, and the ergodic diffusion realization invokes `PaperLib`'s
+  `ProbabilityTheory.exists_boundedInterval_ergodic_diffusion`, which transitively depends on the
+  two peer-reviewed `PaperLib` `megatheorem`s
+  `ProbabilityTheory.ikeda_watanabe_divForm_diffusion_realization` and
+  `ProbabilityTheory.kent_divForm_transition_density`.
 -/
 
 public section

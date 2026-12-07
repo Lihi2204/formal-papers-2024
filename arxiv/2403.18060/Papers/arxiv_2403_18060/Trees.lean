@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted from: Elliot Krop, Aryan Mittal, and Michael C. Wigal,
-   "The Cordiality Game and the Game Cordiality Number", arXiv:2403.18060 (v2),
-   https://arxiv.org/abs/2403.18060v2 (DOI: 10.1007/s00373-024-02798-1).
+   "The Cordiality Game and the Game Cordiality Number", arXiv:2403.18060 (v1),
+   https://arxiv.org/abs/2403.18060v1 (DOI: 10.1007/s00373-024-02798-1).
    Copyright (c) 2024 Elliot Krop, Aryan Mittal, and Michael C. Wigal; licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties (CC BY 4.0
@@ -18,7 +18,7 @@ public import PaperLib.Combinatorics.SimpleGraph.TreeSplitting
 # Game Cordiality Upper Bound for Trees and Path-Extremality Conjecture
 
 Formalization of Section 3 of Elliot Krop, Aryan Mittal, and Michael C. Wigal, *The Cordiality Game
-and the Game Cordiality Number* (`arXiv:2403.18060v2`, pp. 5–10), under standard Lean axioms.
+and the Game Cordiality Number* (`arXiv:2403.18060v1`, pp. 5–10), under standard Lean axioms.
 
 ## Main declarations
 
@@ -1416,7 +1416,7 @@ end BranchGluing
 
 section TreeTheorem
 
-/-- **Theorem 3.1** (`\label{tree}`, Section 3, pp. 5–10 of `arXiv:2403.18060v2`), integer form:
+/-- **Theorem 3.1** (`\label{tree}`, Section 3, pp. 5–10 of `arXiv:2403.18060v1`), integer form:
 for any finite tree `T` on `n` vertices, `2 * c_g(T) ≤ n`. -/
 theorem two_mul_gameCordialityNumber_le_of_isTree {V : Type*} [Fintype V]
     {T : SimpleGraph V} (hT : T.IsTree) :
@@ -1442,7 +1442,7 @@ theorem two_mul_gameCordialityNumber_le_of_isTree {V : Type*} [Fintype V]
         (G.induce ((Finset.univ \ S : Finset W) : Set W)) hCardRest hTreeRest
       omega
 
-/-- **Theorem 3.1** (`\label{tree}`, Section 3, p. 5 of `arXiv:2403.18060v2`): for any finite tree
+/-- **Theorem 3.1** (`\label{tree}`, Section 3, p. 5 of `arXiv:2403.18060v1`): for any finite tree
 `T` on `n` vertices, `c_g(T) ≤ n / 2`. -/
 theorem gameCordialityNumber_le_half_of_isTree {V : Type*} [Fintype V]
     {T : SimpleGraph V} (hT : T.IsTree) :
@@ -1451,7 +1451,7 @@ theorem gameCordialityNumber_le_half_of_isTree {V : Type*} [Fintype V]
     exact_mod_cast two_mul_gameCordialityNumber_le_of_isTree hT
   push_cast at hR; exact (le_div_iff₀ (by norm_num)).mpr (by rw [mul_comm]; exact hR)
 
-/-- **Conjecture 3.2** (Section 3, p. 10 of `arXiv:2403.18060v2`): for any finite tree `T` of order
+/-- **Conjecture 3.2** (Section 3, p. 10 of `arXiv:2403.18060v1`): for any finite tree `T` of order
 `n`, `c_g(T) ≤ c_g(P_n)`. -/
 def TreeGameCordialityLePathConjecture : Prop :=
   ∀ (n : ℕ) (T : SimpleGraph (Fin n)), T.IsTree →

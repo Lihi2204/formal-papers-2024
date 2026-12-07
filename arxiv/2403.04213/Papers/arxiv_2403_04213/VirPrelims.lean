@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chunguang Xia, Tianyu Ma, Xiao Dong,
    Mingjing Zhang, "Representations of non-finitely graded Lie algebras related to Virasoro
-   algebra", arXiv:2403.04213 (v1), https://arxiv.org/abs/2403.04213, DOI:
+   algebra", arXiv:2403.04213 (v2), https://arxiv.org/abs/2403.04213, DOI:
    https://doi.org/10.1515/forum-2023-0320. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ public import Papers.arxiv_2403_04213.LieAlgebras
 Formalization of the rank-one Virasoro module $\Omega_{\mathrm{Vir}}(\lambda, \alpha)$ and
 operator-level polynomial calculus from Section 2 of Chunguang Xia, Tianyu Ma, Xiao Dong, and
 Mingjing Zhang, *Representations of non-finitely graded Lie algebras related to Virasoro algebra*
-(`arXiv:2403.04213v1`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+(`arXiv:2403.04213v2`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
 

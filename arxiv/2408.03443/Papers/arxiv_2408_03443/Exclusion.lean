@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel L. Freed, "Combinatorial
-   Nullstellensatz Techniques", arXiv:2408.03443 (v1), https://arxiv.org/abs/2408.03443v1.
+   Nullstellensatz Techniques", arXiv:2408.03443 (v2), https://arxiv.org/abs/2408.03443v2.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.FieldTheory.Finite.Basic
 
 This module formalizes the Introduction, Section 1 ("Excluding a Value"), and Warning's
 extension from Section 1.1 of Daniel L. Freed's preprint *Combinatorial Nullstellensatz
-Techniques* (`arXiv:2408.03443v1`), proved under standard Lean axioms.
+Techniques* (`arXiv:2408.03443v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -65,7 +65,7 @@ Techniques* (`arXiv:2408.03443v1`), proved under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2408.03443v1`):
+Corresponds to `main.tex` (`arXiv:2408.03443v2`):
 - Introduction, Theorem 1 (lines 86–88): `combinatorial_nullstellensatz`.
 - Introduction, `Supp(f)` and Theorem 2 (lines 90–92): `monomialOfTuple`, `polySupp`,
   `IsMaximalInSupp`, `generalized_combinatorial_nullstellensatz`.

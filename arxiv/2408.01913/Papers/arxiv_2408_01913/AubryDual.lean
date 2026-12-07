@@ -16,7 +16,7 @@ import TauCeti.Analysis.Normed.Lp.Reindex
 # Aubry Duality, Reflected Hopping, and Resonant Borel–Cantelli Lemma
 
 Fourier-analytic Aubry duality machinery and Borel–Cantelli resonance exclusion for Section 8 of
-`arXiv:2408.01913v1` (`\eqref{md2}`, Lemma `\ref{0e}`, `\eqref{pai}`–`\eqref{poi}`).
+`arXiv:2408.01913v2` (`\eqref{md2}`, Lemma `\ref{0e}`, `\eqref{pai}`–`\eqref{poi}`).
 In line 3091 of `ShiWen-manuscript.tex`, reindexing `m = n + k` in `∑_k φ(k) ξ_{n + k}(θ)` gives
 `∑_m reflectHopping φ (n - m) ξ_m(θ)`, handled via `sobolevNorm_hoppingOp_reflectHopping`.
 -/

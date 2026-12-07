@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mark J. Crumpton, Tim R. Würfel, "Spectral
    density of complex eigenvalues and associated mean eigenvector self-overlaps at the edge of
-   elliptic Ginibre ensembles", arXiv:2405.02103 (v1), https://arxiv.org/abs/2405.02103.
+   elliptic Ginibre ensembles", arXiv:2405.02103 (v2), https://arxiv.org/abs/2405.02103.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import TauCeti.RingTheory.Polynomial.Hermite.Derivative
 /-!
 # Elliptic Ginibre Ensembles: Definitions and Finite-`N` Algebraic Identities
 
-This module defines the mathematical objects of Crumpton & Würfel (`arXiv:2405.02103v1`):
+This module defines the mathematical objects of Crumpton & Würfel (`arXiv:2405.02103v2`):
 - the bi-orthogonal eigenvector overlap matrix `O_{mn}` (Eq. 1.2) and its fundamental properties;
 - the complex and real elliptic Ginibre matrix joint probability density functions `eGinUE` and
   `eGinOE` (Eqs. 2.1–2.2);
@@ -564,7 +564,7 @@ theorem rhoEGinOE_of_two_le {N : ℕ} (hN : 2 ≤ N) (τ : ℝ) (z : ℂ) :
     rhoEGinOE N τ z = prefactorRhoOE τ z * auxPN (N - 2) τ z := by
   simp [rhoEGinOE_def, hN]
 
-/-- The literal signed formula written in Eq. (2.4) of `arXiv:2405.02103v1`, with `z.im` in place
+/-- The literal signed formula written in Eq. (2.4) of `arXiv:2405.02103v2`, with `z.im` in place
 of `|z.im|` in front of `erfc` (equals `rhoEGinOE` for `0 ≤ z.im`, and is strictly negative for
 `z.im < 0`; see `README.md#formalization-notes`). -/
 def rhoEGinOELiteral (N : ℕ) (τ : ℝ) (z : ℂ) : ℝ :=

@@ -1,5 +1,7 @@
 # SAT Encoding of Partial Ordering Models for Graph Coloring Problems
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Daniel Faber, Adalat Jabrayilov, and Petra Mutzel,
 *SAT Encoding of Partial Ordering Models for Graph Coloring Problems* (`arXiv:2403.15961`).
 
@@ -8,7 +10,7 @@ Lean 4 (`v4.36.0`) formalization of Daniel Faber, Adalat Jabrayilov, and Petra M
 - **Title**: *SAT Encoding of Partial Ordering Models for Graph Coloring Problems*
 - **Author(s)**: Daniel Faber, Adalat Jabrayilov, Petra Mutzel
 - **Copyright**: \Copyright{CC-BY}
-- **Source**: https://arxiv.org/abs/2403.15961 (`arXiv:2403.15961`)
+- **Source**: https://arxiv.org/abs/2403.15961 (`arXiv:2403.15961v3`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

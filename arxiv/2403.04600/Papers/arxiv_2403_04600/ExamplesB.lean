@@ -10,23 +10,25 @@ module
    original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2403_04600.Constructions
 public import Papers.arxiv_2403_04600.DefiningSets
-public import Papers.arxiv_2403_04600.QuantumBridge
 public import Papers.arxiv_2403_04600.SmallFields
+public import PaperLib.InformationTheory.QuantumCode.PauliStabilizer
 
+import Papers.arxiv_2403_04600.Constructions
+import Papers.arxiv_2403_04600.F4PolyWitness
+import Papers.arxiv_2403_04600.QuantumBridge
 import PaperLib.InformationTheory.Coding.SingletonBound
 import Mathlib.Tactic.FinCases
 
 /-!
-# Section 4 Concrete Code Constructions: Examples 4.5–4.6 and Tables 1–2
+# Section 5 Concrete Code Constructions: Examples 5.5–5.6 and Tables 1–2
 
-Formalization of Examples `EN:5` and `EN:6` and their corresponding rows in Tables `T1` and `T2`
-from Section 4 of Dastbasteh, Padashnick, Crespo, Grassl, and Sharafi
+Formalization of Examples 5.5 and 5.6 and their corresponding rows in Tables 1 and 2
+from Section 5 of Dastbasteh, Padashnick, Crespo, Grassl, and Sharafi
 (`arXiv:2403.04600v1`), proved under standard Lean axioms (`propext`, `Classical.choice`,
-`Quot.sound`):
+`Quot.sound`) (the Lean declaration prefixes `example_4_5_*` and `example_4_6_*` are retained):
 
-1. **Example 4.5 (`EN:5`) and Table 1 (`T1`, lines 941–947)** over $\mathbb{F}_7$ (`ZMod 7`):
+1. **Example 5.5 and Table 1 (lines 941–947)** over $\mathbb{F}_7$ (`ZMod 7`):
    - Part `(1)` (`n = 57`): cyclic codes `[57, 45, 7]_7` and `[57, 44, 8]_7` and Construction X
      code `[58, 45, ≥ 8]_7`.
    - Part `(2)` (`n = 58`): cyclic codes `[58, 44, 8]_7`, `[58, 43, 9]_7`, `[58, 43, 9]_7`, and
@@ -34,10 +36,10 @@ from Section 4 of Dastbasteh, Padashnick, Crespo, Grassl, and Sharafi
      `[60, 44, ≥ 10]_7`.
    - Part `(3)` (`n = 74`): cyclic codes `[74, 38, 20]_7`, `[74, 37, 21]_7`, `[74, 37, 21]_7`,
      and `[74, 36, 22]_7`, and repaired Construction XX code `[76, 38, ≥ 22]_7`.
-2. **Example 4.6 (`EN:6`), Table 1 (`T1`, lines 930, 932), and Table 2 (`T2`, lines 1006–1008)**
+2. **Example 5.6, Table 1 (lines 930, 932), and Table 2 (lines 1006–1008)**
    over $\mathbb{F}_4$ (`GaloisField 2 2`):
    - Part `(1)` (`n = 111`, $\omega$-constacyclic): Hermitian dual-containing `[111, 57, 25]_4`
-     code `C`, exact Hermitian dual `[111, 54, d]_4` with `Even d ∧ 26 ≤ d`, shortened
+     code `C`, exact Hermitian dual `[111, 54, d]_4` with `Even d ∧ 26 ≤ d ∧ d ≤ 28`, shortened
      `[110, 56, ≥ 25]_4` code, Calderbank–Rains–Shor–Sloane binary quantum code
      `[[111, 3, ≥ 25]]_2`, and Dastbasteh–Lisoněk Hermitian self-dual `[114, 57, ≥ 26]_4` code
      with binary quantum code `[[114, 0, ≥ 26]]_2`.
@@ -48,13 +50,13 @@ from Section 4 of Dastbasteh, Padashnick, Crespo, Grassl, and Sharafi
 
 * `arXiv:2403.04600`
   `Equivalence_of_constacyclic_codes_with_shift_constants_of_different_orders.tex`:
-  Section 4: Example `EN:5` (lines 871–909), Table `T1` (lines 930, 932,
-  941–947), Example `EN:6` (lines 958–994), and Table `T2` (lines 1006–1008).
+  Section 5: Example 5.5 (lines 871–909), Table 1 (lines 930, 932,
+  941–947), Example 5.6 (lines 958–994), and Table 2 (lines 1006–1008).
 
 ## Formalization Notes
 
-* Construction XX distance formula (lines 852–863, `arXiv:2403.04600v1`): Examples 4.5(2) and
-  4.5(3) use symmetric subcode distances and $D_1 = D_2 = [1,1,1]_7$, so both the `[60, 44, ≥ 10]_7`
+* Construction XX distance formula (lines 852–863, `arXiv:2403.04600v1`): Examples 5.5(2) and
+  5.5(3) use symmetric subcode distances and $D_1 = D_2 = [1,1,1]_7$, so both the `[60, 44, ≥ 10]_7`
   and `[76, 38, ≥ 22]_7` bounds follow unconditionally from the sharp repaired theorem
   `exists_constructionXX_code_repaired`. See `README.md#formalization-notes`.
 -/
@@ -304,7 +306,7 @@ private lemma even_hammingMinDist_of_isHermitianSelfOrthogonal
 
 end ExamplesBHelpers
 
-/-! ### 1. Example 4.5 (`EN:5`) and Table 1 (`T1`, lines 941–947) over `F_7` -/
+/-! ### 1. Example 5.5 and Table 1 (lines 941–947) over `F_7` -/
 
 section Example45
 
@@ -313,7 +315,7 @@ section Example45
 private def l451A1 : List ℕ := [1, 7, 49] ++ [5, 35, 17] ++ [12, 27, 18] ++ [22, 40, 52]
 private def l451A2 : List ℕ := [0] ++ l451A1
 
-/-- Example 4.5(1) coset cardinalities and defining-set inclusion (`q = 7, N = 57`). -/
+/-- Example 5.5(1) coset cardinalities and defining-set inclusion (`q = 7, N = 57`). -/
 theorem example_4_5_1_cosets :
     (cyclotomicCosetMod 7 57 0).card = 1 ∧
     (cyclotomicCosetMod 7 57 1).card = 3 ∧
@@ -350,7 +352,7 @@ theorem example_4_5_1_cosets :
     ssubset_of_subset_of_card_lt Finset.subset_union_right
       (by rw [hA2_eq, hA1_eq, hc1, hc2]; decide)⟩
 
-/-- Example 4.5(1) code structure: `C₁` (`[57, 45]_7`) and `C₂` (`[57, 44]_7`) are cyclic codes
+/-- Example 5.5(1) code structure: `C₁` (`[57, 45]_7`) and `C₂` (`[57, 44]_7`) are cyclic codes
 with `C₂ < C₁`. -/
 theorem example_4_5_1_codes_structure {K : Type*} [Field K] [Algebra (ZMod 7) K] {α : K}
     (hα : IsPrimitiveRoot α 57) :
@@ -374,12 +376,12 @@ theorem example_4_5_1_codes_structure {K : Type*} [Field K] [Algebra (ZMod 7) K]
   exact ⟨b1.1, b2.1, b1.2, b2.2,
     cyclic_zmod7_strictAnti hα hsub (by rw [hA2c]; decide) hlt1 hlt2 hcl1 hcl2⟩
 
-/-- Existence of a primitive `57`-th root of unity over `ZMod 7` (Example 4.5(1)). -/
+/-- Existence of a primitive `57`-th root of unity over `ZMod 7` (Example 5.5(1)). -/
 theorem example_4_5_1_root_exists :
     ∃ α : (X ^ 57 - 1 : (ZMod 7)[X]).SplittingField, IsPrimitiveRoot α 57 :=
   exists_zmod7_splitting_root (by decide)
 
-/-- Example 4.5(1) and Table 1 (line 941): applying Construction X to `(C₁, C₂, [1, 1, 1]_7)`
+/-- Example 5.5(1) and Table 1 (line 941): applying Construction X to `(C₁, C₂, [1, 1, 1]_7)`
 with `7 ≤ d(C₁)` and `8 ≤ d(C₂)` yields a `[58, 45, ≥ 8]_7` linear code. -/
 theorem example_4_5_1_constructionX {K : Type*} [Field K] [Algebra (ZMod 7) K] {α : K}
     (hα : IsPrimitiveRoot α 57) :
@@ -404,7 +406,7 @@ private def l452A2 : List ℕ := [0] ++ l452A1
 private def l452A3 : List ℕ := l452A1 ++ [29]
 private def l452A4 : List ℕ := [0] ++ l452A1 ++ [29]
 
-/-- Example 4.5(2) coset cardinalities and defining-set inclusions (`q = 7, N = 58`). -/
+/-- Example 5.5(2) coset cardinalities and defining-set inclusions (`q = 7, N = 58`). -/
 theorem example_4_5_2_cosets :
     (cyclotomicCosetMod 7 58 0).card = 1 ∧
     (cyclotomicCosetMod 7 58 1).card = 7 ∧
@@ -450,7 +452,7 @@ theorem example_4_5_2_cosets :
       (by rw [hA4, hA3, hc3, hc4]; decide),
     by ext x; simp only [Finset.mem_union]; tauto⟩
 
-/-- Example 4.5(2) code structure: cyclic codes `C₁, C₂, C₃, C₄` of length `58` over `ZMod 7`
+/-- Example 5.5(2) code structure: cyclic codes `C₁, C₂, C₃, C₄` of length `58` over `ZMod 7`
 have dimensions `44, 43, 43, 42` and satisfy `C₄ < C₂ < C₁`, `C₄ < C₃ < C₁`, and `C₄ = C₂ ⊓ C₃`.
 -/
 theorem example_4_5_2_codes_structure {K : Type*} [Field K] [Algebra (ZMod 7) K] {α : K}
@@ -482,12 +484,12 @@ theorem example_4_5_2_codes_structure {K : Type*} [Field K] [Algebra (ZMod 7) K]
     h12 h13 h24 h34 hun hlt1 hlt2 hlt3 hlt4 hcl1 hcl2
     (closed_union hcl1 (hcl0 (s₀ := 29))) (closed_union hcl2 (hcl0 (s₀ := 29)))
 
-/-- Existence of a primitive `58`-th root of unity over `ZMod 7` (Example 4.5(2)). -/
+/-- Existence of a primitive `58`-th root of unity over `ZMod 7` (Example 5.5(2)). -/
 theorem example_4_5_2_root_exists :
     ∃ α : (X ^ 58 - 1 : (ZMod 7)[X]).SplittingField, IsPrimitiveRoot α 58 :=
   exists_zmod7_splitting_root (by decide)
 
-/-- Example 4.5(2) and Table 1 (lines 942–943): Construction X gives `[59, 44, ≥ 9]_7` and
+/-- Example 5.5(2) and Table 1 (lines 942–943): Construction X gives `[59, 44, ≥ 9]_7` and
 repaired Construction XX gives `[60, 44, ≥ 10]_7`. -/
 theorem example_4_5_2_constructions {K : Type*} [Field K] [Algebra (ZMod 7) K] {α : K}
     (hα : IsPrimitiveRoot α 58) :
@@ -523,7 +525,7 @@ private def l453A2 : List ℕ := l453Z0s ++ [37]
 private def l453A3 : List ℕ := l453Z0s ++ [0]
 private def l453A4 : List ℕ := l453Z0s ++ [0] ++ [37]
 
-/-- Example 4.5(3) coset cardinalities and defining-set inclusions (`q = 7, N = 74`). -/
+/-- Example 5.5(3) coset cardinalities and defining-set inclusions (`q = 7, N = 74`). -/
 theorem example_4_5_3_cosets :
     (cyclotomicCosetMod 7 74 0).card = 1 ∧
     (cyclotomicCosetMod 7 74 4).card = 9 ∧
@@ -589,7 +591,7 @@ theorem example_4_5_3_cosets :
     ssubset_of_subset_of_card_lt Finset.subset_union_left (by rw [hA4, hA3, hc3, hc4]; decide),
     by ext x; simp only [Finset.mem_union]; tauto⟩
 
-/-- Example 4.5(3) and Table 1 (lines 944–946): cyclic codes `C₁, C₂, C₃, C₄` of length `74`
+/-- Example 5.5(3) and Table 1 (lines 944–946): cyclic codes `C₁, C₂, C₃, C₄` of length `74`
 over `ZMod 7` have dimensions `38, 37, 37, 36` and satisfy `C₄ < C₂ < C₁`, `C₄ < C₃ < C₁`, and
 `C₄ = C₂ ⊓ C₃`. -/
 theorem example_4_5_3_codes_structure {K : Type*} [Field K] [Algebra (ZMod 7) K] {α : K}
@@ -621,12 +623,12 @@ theorem example_4_5_3_codes_structure {K : Type*} [Field K] [Algebra (ZMod 7) K]
     h12 h13 h24 h34 hun hlt1 hlt2 hlt3 hlt4 hcl1
     (closed_union hcl1 (hcl0 (s₀ := 37))) hcl3 (closed_union hcl3 (hcl0 (s₀ := 37)))
 
-/-- Existence of a primitive `74`-th root of unity over `ZMod 7` (Example 4.5(3)). -/
+/-- Existence of a primitive `74`-th root of unity over `ZMod 7` (Example 5.5(3)). -/
 theorem example_4_5_3_root_exists :
     ∃ α : (X ^ 74 - 1 : (ZMod 7)[X]).SplittingField, IsPrimitiveRoot α 74 :=
   exists_zmod7_splitting_root (by decide)
 
-/-- Example 4.5(3) and Table 1 (line 947): applying repaired Construction XX to `(C₁, C₂, C₃)`
+/-- Example 5.5(3) and Table 1 (line 947): applying repaired Construction XX to `(C₁, C₂, C₃)`
 with `D₁ = D₂ = [1, 1, 1]_7` gives a `[76, 38, ≥ 22]_7` linear code. -/
 theorem example_4_5_3_constructionXX {K : Type*} [Field K] [Algebra (ZMod 7) K] {α : K}
     (hα : IsPrimitiveRoot α 74) :
@@ -651,7 +653,7 @@ theorem example_4_5_3_constructionXX {K : Type*} [Field K] [Algebra (ZMod 7) K] 
 
 end Example45
 
-/-! ### 2. Example 4.6 (`EN:6`), Table 1 (`T1`, L930/932), and Table 2 (`T2`, L1006–1008) -/
+/-! ### 2. Example 5.6, Table 1 (L930/932), and Table 2 (L1006–1008) -/
 
 section Example46
 
@@ -683,7 +685,7 @@ private lemma e461_coset_sets :
     rw [h1, h7, h19, ← List.toFinset_append, ← List.toFinset_append]; rfl
   exact ⟨hA, by rw [hA, h37]; simp only [l461Ad, List.toFinset_append]⟩
 
-/-- Example 4.6(1) coset cardinalities and defining-set containment (`q = 4, N = 333`). -/
+/-- Example 5.6(1) coset cardinalities and defining-set containment (`q = 4, N = 333`). -/
 theorem example_4_6_1_cosets :
     (cyclotomicCosetMod 4 333 1).card = 18 ∧
     (cyclotomicCosetMod 4 333 7).card = 18 ∧
@@ -707,7 +709,7 @@ theorem example_4_6_1_cosets :
     ssubset_of_subset_of_card_lt Finset.subset_union_left
       (by rw [hAd_eq, hA_eq, hcA, hcAd]; decide)⟩
 
-/-- Example 4.6(1) code structure: `C` (`[111, 57]_4`) and `C_dual` (`[111, 54]_4`) are
+/-- Example 5.6(1) code structure: `C` (`[111, 57]_4`) and `C_dual` (`[111, 54]_4`) are
 `ω`-constacyclic codes over `GaloisField 2 2` satisfying `Submodule.hermitianDual 2 hq4 C = C_dual`
 and `Submodule.hermitianDual 2 hq4 C < C`. -/
 theorem example_4_6_1_codes_structure (hq4 : Nat.card (GaloisField 2 2) = 2 ^ 2)
@@ -765,7 +767,7 @@ theorem example_4_6_1_codes_structure (hq4 : Nat.card (GaloisField 2 2) = 2 ^ 2)
   exact ⟨hcC, hcCd, hdimC, hdimCd, hdual_eq.symm ▸ hstrict, hdual_eq⟩
 
 /-- Existence of a primitive `333`-rd root `α` with `α ^ 111 = ω` over `GaloisField 2 2`
-(Example 4.6(1)). -/
+(Example 5.6(1)). -/
 theorem example_4_6_1_root_exists {ω : (GaloisField 2 2)ˣ}
     (hω : (ω : GaloisField 2 2) ^ 2 + ω + 1 = 0) :
     ∃ α : (X ^ 333 - 1 : (GaloisField 2 2)[X]).SplittingField,
@@ -773,16 +775,34 @@ theorem example_4_6_1_root_exists {ω : (GaloisField 2 2)ˣ}
       α ^ 111 = algebraMap (GaloisField 2 2) _ (ω : GaloisField 2 2) :=
   exists_gf4_splitting_root hω (by decide) rfl
 
-/-- Example 4.6(1), Table 1 (lines 930, 932), and Table 2 (lines 1006–1007): given `25 ≤ d(C)`,
+/-- Unconditional upper bound `d(C^{⊥_H}) ≤ 28` in Example 5.6(1) (lines 977–983), proved by
+exhibiting an explicit weight-28 codeword in `C^{⊥_H}` for each of the 6 irreducible degree-18
+factors of `X ^ 111 - ω` over `GaloisField 2 2`. -/
+theorem example_4_6_1_dual_minDist_le_28
+    (hq4 : Nat.card (GaloisField 2 2) = 2 ^ 2) {ω : (GaloisField 2 2)ˣ}
+    (hω : (ω : GaloisField 2 2) ^ 2 + ω + 1 = 0)
+    {K : Type*} [Field K] [Algebra (GaloisField 2 2) K] {α : K}
+    (hα : IsPrimitiveRoot α 333)
+    (hαn : α ^ 111 = algebraMap (GaloisField 2 2) K (ω : GaloisField 2 2)) : (
+    let _ := Classical.decEq (GaloisField 2 2)
+    let A := cyclotomicCosetMod 4 333 1 ∪ cyclotomicCosetMod 4 333 7 ∪
+      cyclotomicCosetMod 4 333 19
+    let C := constacyclicCodeOfDefiningSet (F := GaloisField 2 2) 111 α A
+    (Submodule.hermitianDual 2 hq4 C :
+      Set (Fin 111 → GaloisField 2 2)).hammingMinDist ≤ 28) :=
+  e461_dual_minDist_le_28_of_dual_eq hq4 hω hα hαn
+    (example_4_6_1_codes_structure hq4 hω hα hαn).2.2.2.2.2
+
+/-- Example 5.6(1), Table 1 (lines 930, 932), and Table 2 (lines 1006–1007): given `25 ≤ d(C)`,
 we obtain shortened `[111 - i, 57 - i, ≥ 25]_4` codes (`0 ≤ i ≤ 1`), a `[[111, 3, ≥ 25]]_2` binary
 stabilizer code, a Hermitian self-dual `[114, 57, ≥ 26]_4` extension and `[[114, 0, ≥ 26]]_2`
-binary stabilizer code, and `Even d(C^{⊥_H}) ∧ 26 ≤ d(C^{⊥_H})`. -/
+binary stabilizer code, and `Even d(C^{⊥_H}) ∧ 26 ≤ d(C^{⊥_H}) ∧ d(C^{⊥_H}) ≤ 28`. -/
 theorem example_4_6_1_derived
     (hq4 : Nat.card (GaloisField 2 2) = 2 ^ 2) {ω : (GaloisField 2 2)ˣ}
     (hω : (ω : GaloisField 2 2) ^ 2 + ω + 1 = 0)
     {K : Type*} [Field K] [Algebra (GaloisField 2 2) K] {α : K}
     (hα : IsPrimitiveRoot α 333)
-    (hαn : α ^ 111 = algebraMap (GaloisField 2 2) K (ω : GaloisField 2 2)) :
+    (hαn : α ^ 111 = algebraMap (GaloisField 2 2) K (ω : GaloisField 2 2)) : (
     let _ := Classical.decEq (GaloisField 2 2)
     let A := cyclotomicCosetMod 4 333 1 ∪ cyclotomicCosetMod 4 333 7 ∪
       cyclotomicCosetMod 4 333 19
@@ -814,7 +834,9 @@ theorem example_4_6_1_derived
           26 ≤ pauliWeight W))) ∧
     (Even (Submodule.hermitianDual 2 hq4 C : Set (Fin 111 → GaloisField 2 2)).hammingMinDist ∧
       26 ≤ (Submodule.hermitianDual 2 hq4 C :
-        Set (Fin 111 → GaloisField 2 2)).hammingMinDist) := by
+        Set (Fin 111 → GaloisField 2 2)).hammingMinDist ∧
+      (Submodule.hermitianDual 2 hq4 C :
+        Set (Fin 111 → GaloisField 2 2)).hammingMinDist ≤ 28)) := by
   let _ := Classical.decEq (GaloisField 2 2)
   dsimp only; intro hd
   obtain ⟨_, _, hdimC, hdimCd, hstrict, hdual_eq⟩ :=
@@ -858,10 +880,11 @@ theorem example_4_6_1_derived
   have hCd_even := even_hammingMinDist_of_isHermitianSelfOrthogonal hq4 hCd_ne hCd_so
   have hCd_ge_C := Set.hammingMinDist_le_of_subcode hCd_ne hstrict.le
   obtain ⟨k, hk⟩ := even_iff_two_dvd.mp hCd_even
+  have hCd_le_28 := example_4_6_1_dual_minDist_le_28 hq4 hω hα hαn
   refine ⟨hshort, ⟨S₁, hS₁_stab, hS₁_dim, hd.trans hS₁_dist⟩,
     ⟨E, hEsd, hEdim.trans hdimC, hE_26, S₂, hS₂_stab, hS₂_dim, hS₂_norm,
       fun W hWn hWnc ↦ hE_26.trans (hS₂_wt W hWn hWnc)⟩,
-    hCd_even, by omega⟩
+    hCd_even, by omega, hCd_le_28⟩
 
 /-! #### Part (2): `n = 183`, `ω`-constacyclic code and `[[183, 123, ≥ 11]]_2` -/
 
@@ -872,11 +895,11 @@ private def l462Z25 : List ℕ :=
 private lemma e462_coset_set : cyclotomicCosetMod 4 549 25 = l462Z25.toFinset :=
   cyclotomicCosetMod_eq_toFinset_of_cycle l462Z25 (by decide) rfl (by decide)
 
-/-- Example 4.6(2) coset cardinality (`q = 4, N = 549, |Z(25)| = 30`). -/
+/-- Example 5.6(2) coset cardinality (`q = 4, N = 549, |Z(25)| = 30`). -/
 theorem example_4_6_2_cosets : (cyclotomicCosetMod 4 549 25).card = 30 :=
   card_cyclotomicCosetMod_eq_of_cycle l462Z25 (by decide) (by decide) rfl (by decide)
 
-/-- Example 4.6(2) code structure: `C` (`[183, 153]_4`) is an `ω`-constacyclic Hermitian
+/-- Example 5.6(2) code structure: `C` (`[183, 153]_4`) is an `ω`-constacyclic Hermitian
 dual-containing code over `GaloisField 2 2` (`Submodule.hermitianDual 2 hq4 C < C`). -/
 theorem example_4_6_2_code_structure (hq4 : Nat.card (GaloisField 2 2) = 2 ^ 2)
     {ω : (GaloisField 2 2)ˣ} (hω : (ω : GaloisField 2 2) ^ 2 + ω + 1 = 0)
@@ -904,7 +927,7 @@ theorem example_4_6_2_code_structure (hq4 : Nat.card (GaloisField 2 2) = 2 ^ 2)
     (by rw [example_4_6_2_cosets]; decide)⟩
 
 /-- Existence of a primitive `549`-th root `α` with `α ^ 183 = ω` over `GaloisField 2 2`
-(Example 4.6(2)). -/
+(Example 5.6(2)). -/
 theorem example_4_6_2_root_exists {ω : (GaloisField 2 2)ˣ}
     (hω : (ω : GaloisField 2 2) ^ 2 + ω + 1 = 0) :
     ∃ α : (X ^ 549 - 1 : (GaloisField 2 2)[X]).SplittingField,
@@ -912,13 +935,13 @@ theorem example_4_6_2_root_exists {ω : (GaloisField 2 2)ˣ}
       α ^ 183 = algebraMap (GaloisField 2 2) _ (ω : GaloisField 2 2) :=
   exists_gf4_splitting_root hω (by decide) rfl
 
-/-- Example 4.6(2) and Table 2 (line 1008): given `11 ≤ d(C)`, the Calderbank–Rains–Shor–Sloane
+/-- Example 5.6(2) and Table 2 (line 1008): given `11 ≤ d(C)`, the Calderbank–Rains–Shor–Sloane
 construction yields a `[[183, 123, ≥ 11]]_2` binary stabilizer quantum code. -/
 theorem example_4_6_2_quantum_T2 {ω : (GaloisField 2 2)ˣ}
     (hω : (ω : GaloisField 2 2) ^ 2 + ω + 1 = 0)
     {K : Type*} [Field K] [Algebra (GaloisField 2 2) K] {α : K}
     (hα : IsPrimitiveRoot α 549)
-    (hαn : α ^ 183 = algebraMap (GaloisField 2 2) K (ω : GaloisField 2 2)) :
+    (hαn : α ^ 183 = algebraMap (GaloisField 2 2) K (ω : GaloisField 2 2)) : (
     let _ := Classical.decEq (GaloisField 2 2)
     let A := cyclotomicCosetMod 4 549 25
     let C := constacyclicCodeOfDefiningSet (F := GaloisField 2 2) 183 α A
@@ -926,7 +949,7 @@ theorem example_4_6_2_quantum_T2 {ω : (GaloisField 2 2)ˣ}
     ∃ S : Subgroup (unitaryGroup (Fin 183 → ZMod 2) ℂ),
       IsStabilizerSubgroup S ∧
       Module.finrank ℂ (stabilizerCodespace S) = 2 ^ 123 ∧
-      11 ≤ stabilizerMinDist S := by
+      11 ≤ stabilizerMinDist S) := by
   let _ := Classical.decEq (GaloisField 2 2)
   dsimp only; intro hd
   obtain ⟨_, hdim, hstrict⟩ :=

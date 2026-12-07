@@ -59,18 +59,18 @@ instantiating `SplitRecurrenceFamily 4`.
 
 ## Source correspondence
 
-- `main.tex` (`\label{sec:intro}`, lines 82–179):
+- `main.tex` (Section 1, lines 82–179):
   `thueSplitPoly`, `thueSplitEval`, `thueSplitUnivar`, `trivialSolutions`, `IsBigOSeq`,
   `IsBigOmegaSeq`, `IsBigThetaSeq`, `IsLittleOSeq`, `IsSimpleDominantRecurrence`,
   `IsSimpleTwoTermRecurrence`, `SplitRecurrenceFamily`, and asymptotic separation bounds
-  (Equation (2), `\label{eq:errorterm}`).
+  (Equation (2)).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2406_01111
 
@@ -80,14 +80,14 @@ open Polynomial
 
 /-- The bivariate homogeneous split Thue polynomial
 $f_n(X_0, X_1) = \prod_{i=0}^{d-1} (X_0 - G_i(n)\, X_1) - X_1^d \in \mathbb{Z}[X_0, X_1]$. -/
-noncomputable def thueSplitPoly (d : ℕ) (G : Fin d → ℕ → ℤ) (n : ℕ) :
+@[expose] noncomputable def thueSplitPoly (d : ℕ) (G : Fin d → ℕ → ℤ) (n : ℕ) :
     MvPolynomial (Fin 2) ℤ :=
   (∏ i : Fin d, (MvPolynomial.X 0 - MvPolynomial.C (G i n) * MvPolynomial.X 1)) -
     MvPolynomial.X 1 ^ d
 
 /-- Evaluation $f_n(x, y) = \prod_{i=0}^{d-1} (x - G_i(n)\, y) - y^d$ of the split Thue form at
 integers `(x, y)`. -/
-def thueSplitEval (d : ℕ) (G : Fin d → ℕ → ℤ) (n : ℕ) (x y : ℤ) : ℤ :=
+@[expose] def thueSplitEval (d : ℕ) (G : Fin d → ℕ → ℤ) (n : ℕ) (x y : ℤ) : ℤ :=
   (∏ i : Fin d, (x - G i n * y)) - y ^ d
 
 /-- Defining formula for `thueSplitEval`. -/
@@ -103,7 +103,7 @@ theorem eval_thueSplitPoly (d : ℕ) (G : Fin d → ℕ → ℤ) (n : ℕ) (x y 
 
 /-- The monic univariate specialization $f_n(X) = \prod_{i=0}^{d-1} (X - G_i(n)) - 1 \in
 \mathbb{Z}[X]$ obtained by setting $y = 1$. -/
-noncomputable def thueSplitUnivar (d : ℕ) (G : Fin d → ℕ → ℤ) (n : ℕ) : ℤ[X] :=
+@[expose] noncomputable def thueSplitUnivar (d : ℕ) (G : Fin d → ℕ → ℤ) (n : ℕ) : ℤ[X] :=
   (∏ i : Fin d, (X - C (G i n))) - 1
 
 /-- Defining formula for `thueSplitUnivar`. -/
@@ -156,7 +156,7 @@ theorem eval_thueSplitUnivar_G (d : ℕ) (G : Fin d → ℕ → ℤ) (n : ℕ) (
 
 /-- The set of trivial solutions $\{(\pm 1, 0), \pm(G_1(n), 1), \dots, \pm(G_d(n), 1)\}$ to the
 split Thue equation $f_n(x, y) = \pm 1$. -/
-def trivialSolutions (d : ℕ) (G : Fin d → ℕ → ℤ) (n : ℕ) : Set (ℤ × ℤ) :=
+@[expose] def trivialSolutions (d : ℕ) (G : Fin d → ℕ → ℤ) (n : ℕ) : Set (ℤ × ℤ) :=
   {(1, 0), (-1, 0)} ∪ ⋃ i : Fin d, {(G i n, 1), (-G i n, -1)}
 
 /-- Membership characterization for `trivialSolutions`. -/
@@ -187,21 +187,21 @@ theorem abs_thueSplitEval_eq_one_of_mem_trivialSolutions {d : ℕ} (hd : 1 ≤ d
 
 /-- `f(n) = O(g(n))`: there exist $c > 0$ and $n_0 \in \mathbb{N}$ such that $|f(n)| \le c\, g(n)$
 for all $n \ge n_0$. -/
-def IsBigOSeq (f g : ℕ → ℝ) : Prop :=
+@[expose] def IsBigOSeq (f g : ℕ → ℝ) : Prop :=
   ∃ c > 0, ∃ n₀ : ℕ, ∀ n ≥ n₀, |f n| ≤ c * g n
 
 /-- `f(n) = Ω(g(n))`: there exist $c > 0$ and $n_0 \in \mathbb{N}$ such that $|f(n)| \ge c\, g(n)$
 for all $n \ge n_0$. -/
-def IsBigOmegaSeq (f g : ℕ → ℝ) : Prop :=
+@[expose] def IsBigOmegaSeq (f g : ℕ → ℝ) : Prop :=
   ∃ c > 0, ∃ n₀ : ℕ, ∀ n ≥ n₀, c * g n ≤ |f n|
 
 /-- `f(n) = Θ(g(n))`: both $f(n) = O(g(n))$ and $f(n) = \Omega(g(n))$ hold. -/
-def IsBigThetaSeq (f g : ℕ → ℝ) : Prop :=
+@[expose] def IsBigThetaSeq (f g : ℕ → ℝ) : Prop :=
   IsBigOSeq f g ∧ IsBigOmegaSeq f g
 
 /-- `f(n) = o(g(n))`: for every $\varepsilon > 0$ there exists $n_0 \in \mathbb{N}$ such that
 $|f(n)| \le \varepsilon\, |g(n)|$ for all $n \ge n_0$. -/
-def IsLittleOSeq (f g : ℕ → ℝ) : Prop :=
+@[expose] def IsLittleOSeq (f g : ℕ → ℝ) : Prop :=
   ∀ ε > 0, ∃ n₀ : ℕ, ∀ n ≥ n₀, |f n| ≤ ε * |g n|
 
 /-- Any `IsLittleOSeq f g` bound implies `IsBigOSeq f (fun n ↦ |g n|)`. -/
@@ -283,7 +283,7 @@ with dominant root $\gamma \ge 0$ and constant term $g \in \mathbb{R}$ if $G$ so
 homogeneous linear recurrence over $\mathbb{Z}$ whose characteristic polynomial is separable
 over $\mathbb{C}$, and either $\gamma = 0$ with $G(n) = 0$ eventually, or $\gamma > 0$,
 $g \ne 0$, and $G(n) = g\,\gamma^n + O(\rho^n)$ for some $0 \le \rho < \gamma$. -/
-def IsSimpleDominantRecurrence (G : ℕ → ℤ) (γ g : ℝ) : Prop :=
+@[expose] def IsSimpleDominantRecurrence (G : ℕ → ℤ) (γ g : ℝ) : Prop :=
   (∃ E : LinearRecurrence ℤ, E.IsSolution G ∧ (E.charPoly.map (Int.castRingHom ℂ)).Separable) ∧
   ((γ = 0 ∧ g = 0 ∧ ∃ n₀ : ℕ, ∀ n ≥ n₀, G n = 0) ∨
    (0 < γ ∧ g ≠ 0 ∧ ∃ ρ : ℝ, 0 ≤ ρ ∧ ρ < γ ∧
@@ -293,7 +293,7 @@ def IsSimpleDominantRecurrence (G : ℕ → ℤ) (γ g : ℝ) : Prop :=
 $g \ne 0$) and second dominant root $\delta \in \mathbb{R}$ (coefficient $h \in \mathbb{R}$):
 $G(n) = g\,\gamma^n + h\,\delta^n + O(\rho^n)$ with $0 \le \rho < |\delta| < \gamma$ (or
 $|\delta| = 0$ and $G(n) = g\,\gamma^n$ eventually). -/
-def IsSimpleTwoTermRecurrence (G : ℕ → ℤ) (γ g δ h : ℝ) : Prop :=
+@[expose] def IsSimpleTwoTermRecurrence (G : ℕ → ℤ) (γ g δ h : ℝ) : Prop :=
   (∃ E : LinearRecurrence ℤ, E.IsSolution G ∧ (E.charPoly.map (Int.castRingHom ℂ)).Separable) ∧
   0 < γ ∧ g ≠ 0 ∧ |δ| < γ ∧
   ((δ = 0 ∧ h = 0 ∧ ∃ n₀ : ℕ, ∀ n ≥ n₀, (G n : ℝ) = g * γ ^ n) ∨
@@ -429,17 +429,17 @@ namespace SplitRecurrenceFamily
 variable {d : ℕ} (F : SplitRecurrenceFamily d)
 
 /-- The common top dominant root $\gamma = \gamma_{d-1} = \gamma_{d-2}$. -/
-def topRoot : ℝ := F.γ ⟨d - 1, by have := F.hd; omega⟩
+@[expose] def topRoot : ℝ := F.γ ⟨d - 1, by have := F.hd; omega⟩
 
 theorem topRoot_def : F.topRoot = F.γ ⟨d - 1, by have := F.hd; omega⟩ := rfl
 
 /-- The common top leading coefficient $g = g_{d-1} = g_{d-2}$. -/
-def topCoeff : ℝ := F.g ⟨d - 1, by have := F.hd; omega⟩
+@[expose] def topCoeff : ℝ := F.g ⟨d - 1, by have := F.hd; omega⟩
 
 theorem topCoeff_def : F.topCoeff = F.g ⟨d - 1, by have := F.hd; omega⟩ := rfl
 
 /-- The dominant root $\gamma_{d-3}$ preceding the tied top pair. -/
-def anteRoot : ℝ := F.γ ⟨d - 3, by have := F.hd; omega⟩
+@[expose] def anteRoot : ℝ := F.γ ⟨d - 3, by have := F.hd; omega⟩
 
 /-- Monotonicity `i ≤ j → F.γ i ≤ F.γ j` across all `i, j : Fin d`. -/
 theorem γ_monotone {i j : Fin d} (hij : i ≤ j) : F.γ i ≤ F.γ j := by
@@ -525,7 +525,7 @@ theorem one_le_anteRoot_and_one_lt_topRoot : 1 ≤ F.anteRoot ∧ 1 < F.topRoot 
 theorem one_lt_topRoot_mul_abs_δLast : 1 < F.topRoot * |F.δLast| :=
   lt_of_le_of_lt (one_le_pow₀ F.one_le_anteRoot_and_one_lt_topRoot.1) F.sq_γAnte_lt_γ_mul_abs_δLast
 
-/-- Equation (2), part 1 (`\label{eq:errorterm}`): $|G_i(n)| = \Omega(\gamma_i^n)$ for every
+/-- Equation (2), part 1: $|G_i(n)| = \Omega(\gamma_i^n)$ for every
 $i \in \{0, \dots, d-1\}$. -/
 theorem abs_G_isBigOmega (i : Fin d) :
     IsBigOmegaSeq (fun n ↦ (F.G i n : ℝ)) (fun n ↦ (F.γ i) ^ n) := by
@@ -537,7 +537,7 @@ theorem abs_G_isBigOmega (i : Fin d) :
   · have hpos : 0 < F.γ i := lt_of_le_of_ne (F.γ_nonneg i) (Ne.symm hγ)
     exact ((F.dominant i).abs_isBigTheta_and_one_le hpos).1.2
 
-/-- Equation (2), part 2 (`\label{eq:errorterm}`): for $i \ne j$,
+/-- Equation (2), part 2: for $i \ne j$,
 $|G_i(n) - G_j(n)| = \Omega(|\delta_{d-1}|^n)$ when $\{i, j\} = \{d-2, d-1\}$, and
 $|G_i(n) - G_j(n)| = \Omega(\max\{\gamma_i, \gamma_j\}^n)$ otherwise. -/
 theorem abs_G_sub_G_isBigOmega {i j : Fin d} (hij : i ≠ j) :
@@ -813,7 +813,7 @@ private lemma linRecOfTwoRoots_separable {a b : ℤ} (hab : a ≠ b) :
 $G_3(n) = 10^n + 1$, $G_4(n) = 10^n + 2^n$ with dominant roots $(0, 3, 10, 10)$,
 leading coefficients $(0, 1, 1, 1)$, and second dominant roots $\delta_3 = 1$, $\delta_4 = 2$
 satisfying $1 < 2 < 3$ and $3^2 = 9 < 20 = 10 \cdot 2$. -/
-noncomputable def exampleSplitRecurrenceFamily : SplitRecurrenceFamily 4 where
+@[expose] noncomputable def exampleSplitRecurrenceFamily : SplitRecurrenceFamily 4 where
   hd := le_rfl
   G := ![fun _ ↦ 0, fun n ↦ 3 ^ n, fun n ↦ 10 ^ n + 1, fun n ↦ 10 ^ n + 2 ^ n]
   γ := ![0, 3, 10, 10]
@@ -877,7 +877,7 @@ noncomputable def exampleSplitRecurrenceFamily : SplitRecurrenceFamily 4 where
 
 /-- Concrete non-degenerate degree-$4$ family with negative second dominant root $\delta_4 = -2$:
 $G_1(n) = 0$, $G_2(n) = 3^n$, $G_3(n) = 10^n + 1$, $G_4(n) = 10^n + (-2)^n$. -/
-noncomputable def exampleSplitRecurrenceFamilyNeg : SplitRecurrenceFamily 4 where
+@[expose] noncomputable def exampleSplitRecurrenceFamilyNeg : SplitRecurrenceFamily 4 where
   hd := le_rfl
   G := ![fun _ ↦ 0, fun n ↦ 3 ^ n, fun n ↦ 10 ^ n + 1, fun n ↦ 10 ^ n + (-2 : ℤ) ^ n]
   γ := ![0, 3, 10, 10]

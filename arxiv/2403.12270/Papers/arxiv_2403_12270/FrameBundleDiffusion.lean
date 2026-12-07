@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marc Basquens, Antonio Lasanta, Emanuel
    Mompó, Valle Varo, Eduardo J. S. Villaseñor, "Spacetime symmetries and geometric diffusion",
-   arXiv:2403.12270 (v1), https://arxiv.org/abs/2403.12270, DOI:
+   arXiv:2403.12270 (v2), https://arxiv.org/abs/2403.12270, DOI:
    https://doi.org/10.1088/1751-8121/ad5a57. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -17,8 +17,8 @@ public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Coordin
 /-!
 # Geometric Diffusion and Quadratic Casimir on `SO⁺(M)`
 
-This module formalizes Section 2.2 (`\label{fp_om1}`) and the quadratic Casimir operator of
-Basquens, Lasanta, Mompó, Varo, and Villaseñor (`arXiv:2403.12270v1`, *Spacetime symmetries and
+This module formalizes Section 2.2 (Eq. (2)) and the quadratic Casimir operator of
+Basquens, Lasanta, Mompó, Varo, and Villaseñor (`arXiv:2403.12270v2`, *Spacetime symmetries and
 geometric diffusion*):
 
 1. **Differential operators on `C^∞(SO⁺(M))`**:
@@ -31,7 +31,7 @@ geometric diffusion*):
    `frameCasimirOp F = ∑_{0 ≤ I < J ≤ n} η_{II} η_{JJ} λ(X_{IJ})² F` and its decomposition
    `frameCasimirOp_eq_rotation_sub_boost`:
    `𝒞 F = ∑_{1 ≤ i < j ≤ n} V_{ij}² F - ∑_{i=1}^n V_i² F`.
-3. **Franchi–Le Jan generator `ℒ` and Fokker–Planck equation (`\label{fp_om1}`)**:
+3. **Franchi–Le Jan generator `ℒ` and Fokker–Planck equation (Eq. (2))**:
    `frameDiffusionGenerator σ F = H_0 F + (σ² / 2) ∑_{i=1}^n V_i² F` and the frame-bundle
    Fokker–Planck equation `(H_0 - (σ² / 2) ∑_{i=1}^n V_i²) F = 0` (`SatisfiesFrameFokkerPlanck`).
 
@@ -59,11 +59,11 @@ geometric diffusion*):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2403.12270v1`, Section 2.1–2.2):
+* `main.tex` (`arXiv:2403.12270v2`, Section 2.1–2.2):
   - Casimir operator `𝒞 = ∑_{0 ≤ I < J ≤ n} η_{II} η_{JJ} λ(X_{IJ})² = ∑ V_{ij}² - ∑ V_i²`:
     `frameCasimirOp`, `frameCasimirOp_eq_rotation_sub_boost`.
   - Franchi–Le Jan generator `ℒ = H_0 + (σ² / 2) ∑_{i=1}^n V_i²` and Fokker–Planck equation
-    `\label{fp_om1}`: `frameDiffusionGenerator`, `SatisfiesFrameFokkerPlanck`.
+    (Eq. (2), `main.tex:272`): `frameDiffusionGenerator`, `SatisfiesFrameFokkerPlanck`.
 -/
 
 public section
@@ -460,7 +460,7 @@ def frameDiffusionGenerator
   basicAmbientDeriv g (Pi.single 0 1) F p +
     (σ ^ 2 / 2) * ∑ i : Fin n, boostSqDeriv g i F p
 
-/-- The Fokker–Planck equation `(H_0 - (σ² / 2) ∑_{i=1}^n V_i²) F = 0` (`\label{fp_om1}`) on
+/-- The Fokker–Planck equation `(H_0 - (σ² / 2) ∑_{i=1}^n V_i²) F = 0` (Eq. (2), `main.tex:272`) on
 the restricted Lorentz orthonormal frame bundle `SO⁺(M)`. -/
 def SatisfiesFrameFokkerPlanck (σ : ℝ)
     (F : (Σ x : M, AmbientFrameMap n I M x) → ℝ) : Prop :=

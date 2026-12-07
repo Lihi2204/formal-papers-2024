@@ -12,7 +12,8 @@ module
 -/
 
 public import Papers.arxiv_2403_01769.Model
-public import PaperLib.Optimization.VariationalAnalysis.PolyhedralOptimality
+import PaperLib.Optimization.VariationalAnalysis.PolyhedralOptimality
+public import Mathlib.Analysis.Calculus.Gradient.Basic
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
@@ -45,7 +46,7 @@ Bi-level Optimization of $\nu$ Support Vector Machine* (`arXiv:2403.01769v1`):
    $\lfloor i^* \rfloor + 1$ in $\rho_{\mathrm{lower}}$.
 -/
 
-@[expose] public section
+public section
 
 open Matrix
 open scoped BigOperators InnerProductSpace
@@ -118,7 +119,7 @@ section VariationalInequality
 
 variable {X H ι : Type*} [SeminormedAddCommGroup H] [InnerProductSpace ℝ H] [Fintype ι]
 
-/-- Lemma 1 (`\label{lemmavi}`, Variational Inequality, Güler 2010, Eq. `(12)`): if $\alpha^*$ is a
+/-- Lemma 1 (Variational Inequality, Güler 2010, Eq. `(12)`): if $\alpha^*$ is a
 local minimizer of a differentiable function $F$ on a convex set $\mathcal{A} \subseteq
 \mathbb{R}^l$ with gradient $g = \nabla F(\alpha^*)$, then $\langle g, \alpha - \alpha^* \rangle
 \ge 0$ for every $\alpha \in \mathcal{A}$. -/
@@ -229,15 +230,15 @@ section SphericalFeasibleRegion
 variable {X H ι : Type*} [SeminormedAddCommGroup H] [InnerProductSpace ℝ H]
 
 /-- Feasible shift set $\Delta = \{\delta \mid \alpha^0 + \delta \in \mathcal{A}_{\nu_1}\}$
-from Theorem 1 (`\label{theorem01}`, Eq. `(15)`). -/
-def nuSVMDeltaSet [Fintype ι] (α₀ : ι → ℝ) (ν₁ : ℝ) : Set (ι → ℝ) :=
+from Theorem 1 (Eq. `(15)`). -/
+@[expose] def nuSVMDeltaSet [Fintype ι] (α₀ : ι → ℝ) (ν₁ : ℝ) : Set (ι → ℝ) :=
   {δ : ι → ℝ | IsNuSVMDualFeasible ν₁ (α₀ + δ)}
 
 lemma nuSVMDeltaSet_def [Fintype ι] (α₀ : ι → ℝ) (ν₁ : ℝ) :
-    nuSVMDeltaSet α₀ ν₁ = {δ : ι → ℝ | IsNuSVMDualFeasible ν₁ (α₀ + δ)} := rfl
+    nuSVMDeltaSet α₀ ν₁ = {δ : ι → ℝ | IsNuSVMDualFeasible ν₁ (α₀ + δ)} := by rfl
 
 @[simp] lemma mem_nuSVMDeltaSet_iff [Fintype ι] {α₀ : ι → ℝ} {ν₁ : ℝ} {δ : ι → ℝ} :
-    δ ∈ nuSVMDeltaSet α₀ ν₁ ↔ IsNuSVMDualFeasible ν₁ (α₀ + δ) := Iff.rfl
+    δ ∈ nuSVMDeltaSet α₀ ν₁ ↔ IsNuSVMDualFeasible ν₁ (α₀ + δ) := by rfl
 
 /-- Center $c = w_0 + \frac{1}{2} Z^\top \delta$ of the spherical feasible weight region
 $\mathcal{W}$ in Theorem 1 (Eq. `(13)`). -/
@@ -247,7 +248,7 @@ noncomputable def srboCenter [Fintype ι] (Φ : X → H) (x : ι → X) (y : ι 
 
 lemma srboCenter_def [Fintype ι] (Φ : X → H) (x : ι → X) (y : ι → ℝ)
     (w₀ : H) (δ : ι → ℝ) :
-    srboCenter Φ x y w₀ δ = w₀ + (1 / 2 : ℝ) • nuSVMPrimalWeight Φ x y δ := rfl
+    srboCenter Φ x y w₀ δ = w₀ + (1 / 2 : ℝ) • nuSVMPrimalWeight Φ x y δ := by rfl
 
 /-- Squared radius $r = \|c\|^2 - \|w_0\|^2$ of the spherical feasible weight region $\mathcal{W}$
 in Theorem 1. -/
@@ -256,21 +257,21 @@ noncomputable def srboRadiusSq (c w₀ : H) : ℝ :=
 
 omit [InnerProductSpace ℝ H] in
 lemma srboRadiusSq_def (c w₀ : H) :
-    srboRadiusSq c w₀ = ‖c‖ ^ 2 - ‖w₀‖ ^ 2 := rfl
+    srboRadiusSq c w₀ = ‖c‖ ^ 2 - ‖w₀‖ ^ 2 := by rfl
 
 /-- Spherical feasible weight region $\mathcal{W} = \{w \in H \mid \|w - c\|^2 \le r\}$. -/
-def srboWeightRegion (c : H) (r : ℝ) : Set H :=
+@[expose] def srboWeightRegion (c : H) (r : ℝ) : Set H :=
   {w : H | ‖w - c‖ ^ 2 ≤ r}
 
 omit [InnerProductSpace ℝ H] in
 lemma srboWeightRegion_def (c : H) (r : ℝ) :
-    srboWeightRegion c r = {w : H | ‖w - c‖ ^ 2 ≤ r} := rfl
+    srboWeightRegion c r = {w : H | ‖w - c‖ ^ 2 ≤ r} := by rfl
 
 omit [InnerProductSpace ℝ H] in
 @[simp] lemma mem_srboWeightRegion_iff {c w : H} {r : ℝ} :
-    w ∈ srboWeightRegion c r ↔ ‖w - c‖ ^ 2 ≤ r := Iff.rfl
+    w ∈ srboWeightRegion c r ↔ ‖w - c‖ ^ 2 ≤ r := by rfl
 
-/-- Theorem 1 (`\label{theorem01}`, Spherical Feasible Region $\mathcal{W}$, Eqs. `(13)`–`(15)`):
+/-- Theorem 1 (Spherical Feasible Region $\mathcal{W}$, Eqs. `(13)`–`(15)`):
 given $\nu_0 \le \nu_1$, dual optimal solutions $\alpha^0$ at $\nu_0$ and $\alpha^1$ at $\nu_1$,
 primal weights $w_0 = Z^\top \alpha^0$ and $w_1 = Z^\top \alpha^1$, and any shift
 $\delta \in \Delta$, the weight vector $w_1$ lies in the ball $\mathcal{W} = \{w \mid \|w - c\|^2
@@ -381,7 +382,7 @@ section SphericalInnerBounds
 
 variable {X H ι : Type*} [SeminormedAddCommGroup H] [InnerProductSpace ℝ H]
 
-/-- Corollary 1 (`\label{corollary1}`, Eqs. `(16)`–`(17)`): for any $w \in \mathcal{W} =
+/-- Corollary 1 (Eqs. `(16)`–`(17)`): for any $w \in \mathcal{W} =
 \{w \mid \|w - c\|^2 \le r\}$, the signed margin $y_i \langle w, \Phi(x_i) \rangle =
 \langle Z_i, w \rangle$ satisfies
 $$Z_i c - \|Z_i\| |r|^{1/2} \le y_i \langle w, \Phi(x_i) \rangle \le Z_i c + \|Z_i\| |r|^{1/2}.$$ -/
@@ -429,7 +430,7 @@ theorem bddAbove_signedFeature_inner_srboWeightRegion
     rintro _ ⟨w, hw, rfl⟩
     exact (signedFeature_inner_bounds_of_mem_srboWeightRegion hw).2⟩
 
-/-- Corollary 1 (`\label{corollary1}`, Eq. `(16)`): infimum lower bound over a nonempty spherical
+/-- Corollary 1 (Eq. `(16)`): infimum lower bound over a nonempty spherical
 region $\mathcal{W}$. -/
 theorem signedFeature_inner_le_sInf_srboWeightRegion
     {Φ : X → H} {x : ι → X} {y : ι → ℝ} {c : H} {r : ℝ} {i : ι}
@@ -442,7 +443,7 @@ theorem signedFeature_inner_le_sInf_srboWeightRegion
   rintro _ ⟨w, hw, rfl⟩
   exact (signedFeature_inner_bounds_of_mem_srboWeightRegion hw).1
 
-/-- Corollary 1 (`\label{corollary1}`, Eq. `(17)`): supremum upper bound over a nonempty spherical
+/-- Corollary 1 (Eq. `(17)`): supremum upper bound over a nonempty spherical
 region $\mathcal{W}$. -/
 theorem sSup_srboWeightRegion_le_signedFeature_inner
     {Φ : X → H} {x : ι → X} {y : ι → ℝ} {c : H} {r : ℝ} {i : ι}
@@ -472,13 +473,13 @@ lemma isDescendingMarginOrder_def (Φ : X → H) (x : ι → X) (y : ι → ℝ)
     (σ : Fin (Fintype.card ι) ≃ ι) :
     IsDescendingMarginOrder Φ x y wStar σ =
       (∀ ⦃k₁ k₂ : Fin (Fintype.card ι)⦄, k₁ ≤ k₂ →
-        y (σ k₂) * ⟪wStar, Φ (x (σ k₂))⟫_ℝ ≤ y (σ k₁) * ⟪wStar, Φ (x (σ k₁))⟫_ℝ) := rfl
+        y (σ k₂) * ⟪wStar, Φ (x (σ k₂))⟫_ℝ ≤ y (σ k₁) * ⟪wStar, Φ (x (σ k₁))⟫_ℝ) := by rfl
 
 lemma isDescendingMarginOrder_iff {Φ : X → H} {x : ι → X} {y : ι → ℝ} {wStar : H}
     {σ : Fin (Fintype.card ι) ≃ ι} :
     IsDescendingMarginOrder Φ x y wStar σ ↔
       ∀ ⦃k₁ k₂ : Fin (Fintype.card ι)⦄, k₁ ≤ k₂ →
-        y (σ k₂) * ⟪wStar, Φ (x (σ k₂))⟫_ℝ ≤ y (σ k₁) * ⟪wStar, Φ (x (σ k₁))⟫_ℝ := Iff.rfl
+        y (σ k₂) * ⟪wStar, Φ (x (σ k₂))⟫_ℝ ≤ y (σ k₁) * ⟪wStar, Φ (x (σ k₁))⟫_ℝ := by rfl
 
 private lemma injOn_comp_clamp_fin {ι : Type*} {l : ℕ} (hl : 0 < l) (σ : Fin l ≃ ι)
     (a m : ℕ) (ham : a + m ≤ l) :
@@ -508,7 +509,7 @@ private lemma card_properlySeparatedSet_add_supportVector_le
   have hS_le : (supportVectorIndexSet αStar).card ≤ Fintype.card ι := Finset.card_le_univ _
   omega
 
-/-- Theorem 2 (`\label{rhoBound}`, upper bound, Eq. `(20)`): with $i^* = l - \nu l$, for the
+/-- Theorem 2 (upper bound, Eq. `(20)`): with $i^* = l - \nu l$, for the
 1-based rank $(k : \mathbb{N}) + 1 = \lfloor i^* \rfloor$, we have $\rho^* \le d(\sigma k)$. -/
 theorem rhoStar_le_descending_floor {Φ : X → H} {x : ι → X} {y : ι → ℝ} {ν : ℝ}
     (hν : 0 ≤ ν)
@@ -566,7 +567,7 @@ theorem rhoStar_le_descending_floor {Φ : X → H} {x : ι → X} {y : ι → �
     exact hi_notM
   exact le_trans hρ_le (hord hkj)
 
-/-- Theorem 2 (`\label{rhoBound}`, unconditional lower bound at rank $\lfloor i^* \rfloor + 1$):
+/-- Theorem 2 (unconditional lower bound at rank $\lfloor i^* \rfloor + 1$):
 for $(k : \mathbb{N}) = \lfloor i^* \rfloor$, we have $d(\sigma k) \le \rho^*$. -/
 theorem descending_succ_floor_le_rhoStar {Φ : X → H} {x : ι → X} {y : ι → ℝ} {ν : ℝ}
     (hν : 0 ≤ ν)
@@ -624,7 +625,7 @@ theorem descending_succ_floor_le_rhoStar {Φ : X → H} {x : ι → X} {y : ι �
     exact hi_notR
   exact le_trans (hord hjk) hle_ρ
 
-/-- Theorem 2 (`\label{rhoBound}`, lower bound at rank $\lceil i^* \rceil$, Eq. `(20)`):
+/-- Theorem 2 (lower bound at rank $\lceil i^* \rceil$, Eq. `(20)`):
 when $i^* = l - \nu l$ is non-integral or satisfies the strict $\nu$-property
 $\nu l < |\mathcal{S}|$, we have $d(\sigma k) \le \rho^*$ for
 $(k : \mathbb{N}) + 1 = \lceil i^* \rceil$. -/
@@ -750,7 +751,7 @@ noncomputable def srboRhoUpper (Φ : X → H) (x : ι → X) (y : ι → ℝ)
 lemma srboRhoUpper_def (Φ : X → H) (x : ι → X) (y : ι → ℝ)
     (c : H) (r : ℝ) (jUp : ι) :
     srboRhoUpper Φ x y c r jUp =
-      ⟪signedFeature Φ x y jUp, c⟫_ℝ + Real.sqrt |r| * ‖signedFeature Φ x y jUp‖ := rfl
+      ⟪signedFeature Φ x y jUp, c⟫_ℝ + Real.sqrt |r| * ‖signedFeature Φ x y jUp‖ := by rfl
 
 /-- Computable lower bound $\rho_{\mathrm{lower}} = Z_{j_{\mathrm{low}}} c - |r|^{1/2}
 \|Z_{j_{\mathrm{low}}}\|$ on $\rho^*$ (Corollary 2, Eq. `(21)`). -/
@@ -761,9 +762,9 @@ noncomputable def srboRhoLower (Φ : X → H) (x : ι → X) (y : ι → ℝ)
 lemma srboRhoLower_def (Φ : X → H) (x : ι → X) (y : ι → ℝ)
     (c : H) (r : ℝ) (jLow : ι) :
     srboRhoLower Φ x y c r jLow =
-      ⟪signedFeature Φ x y jLow, c⟫_ℝ - Real.sqrt |r| * ‖signedFeature Φ x y jLow‖ := rfl
+      ⟪signedFeature Φ x y jLow, c⟫_ℝ - Real.sqrt |r| * ‖signedFeature Φ x y jLow‖ := by rfl
 
-/-- Corollary 2 (`\label{corollary2}`, upper bound, Eq. `(21)`): if $w^* \in \mathcal{W}(c, r)$
+/-- Corollary 2 (upper bound, Eq. `(21)`): if $w^* \in \mathcal{W}(c, r)$
 and $(k : \mathbb{N}) + 1 = \lfloor l - \nu l \rfloor$, then
 $\rho^* \le \rho_{\mathrm{upper}}(c, r, \sigma k)$. -/
 theorem rhoStar_le_srboRhoUpper [Fintype ι] {Φ : X → H} {x : ι → X} {y : ι → ℝ} {ν : ℝ}
@@ -782,8 +783,8 @@ theorem rhoStar_le_srboRhoUpper [Fintype ι] {Φ : X → H} {x : ι → X} {y : 
   rw [srboRhoUpper_def, mul_comm (Real.sqrt |r|)]
   exact le_trans h1 h2
 
-/-- Corollary 2 (`\label{corollary2}`, corrected lower bound at rank $\lfloor l - \nu l \rfloor
-+ 1$): if $w^* \in \mathcal{W}(c, r)$ and $(k : \mathbb{N}) = \lfloor l - \nu l \rfloor$, then
+/-- Corollary 2 (corrected lower bound at rank $\lfloor l - \nu l \rfloor + 1$):
+if $w^* \in \mathcal{W}(c, r)$ and $(k : \mathbb{N}) = \lfloor l - \nu l \rfloor$, then
 $\rho_{\mathrm{lower}}(c, r, \sigma k) \le \rho^*$. -/
 theorem srboRhoLower_le_rhoStar [Fintype ι] {Φ : X → H} {x : ι → X} {y : ι → ℝ} {ν : ℝ}
     (hν : 0 ≤ ν)
@@ -796,6 +797,28 @@ theorem srboRhoLower_le_rhoStar [Fintype ι] {Φ : X → H} {x : ι → X} {y : 
     (hk : (k : ℕ) = Int.toNat ⌊(Fintype.card ι : ℝ) - ν * (Fintype.card ι : ℝ)⌋) :
     srboRhoLower Φ x y c r (σ k) ≤ ρStar := by
   have h1 := descending_succ_floor_le_rhoStar hν h hord hk
+  have h2 :=
+    (signedFeature_inner_bounds_of_mem_srboWeightRegion (Φ := Φ) (x := x) (y := y) (i := σ k) hw).1
+  rw [srboRhoLower_def, mul_comm (Real.sqrt |r|)]
+  exact le_trans h2 h1
+
+/-- Corollary 2 / Table 2 (guarded lower bound at rank $\lceil l - \nu l \rceil$):
+if $w^* \in \mathcal{W}(c, r)$, $(k : \mathbb{N}) + 1 = \lceil l - \nu l \rceil$, and
+either $l - \nu l \notin \mathbb{Z}$ or $\nu l < |\mathcal{S}|$, then
+$\rho_{\mathrm{lower}}(c, r, \sigma k) \le \rho^*$. -/
+theorem srboRhoLower_le_rhoStar_ceil [Fintype ι] {Φ : X → H} {x : ι → X} {y : ι → ℝ} {ν : ℝ}
+    (hν : 0 ≤ ν)
+    {wStar c : H} {ξStar : ι → ℝ} {ρStar r : ℝ} {αStar βStar : ι → ℝ} {γStar : ℝ}
+    (h : IsNuSVMKKT Φ x y ν wStar ξStar ρStar αStar βStar γStar)
+    (hw : wStar ∈ srboWeightRegion c r)
+    {σ : Fin (Fintype.card ι) ≃ ι}
+    (hord : IsDescendingMarginOrder Φ x y wStar σ)
+    {k : Fin (Fintype.card ι)}
+    (hk : (k : ℕ) + 1 = Int.toNat ⌈(Fintype.card ι : ℝ) - ν * (Fintype.card ι : ℝ)⌉)
+    (hstrict : (∀ z : ℤ, (Fintype.card ι : ℝ) - ν * (Fintype.card ι : ℝ) ≠ z) ∨
+      ν * (Fintype.card ι : ℝ) < ((supportVectorIndexSet αStar).card : ℝ)) :
+    srboRhoLower Φ x y c r (σ k) ≤ ρStar := by
+  have h1 := descending_ceil_le_rhoStar hν h hord hk hstrict
   have h2 :=
     (signedFeature_inner_bounds_of_mem_srboWeightRegion (Φ := Φ) (x := x) (y := y) (i := σ k) hw).1
   rw [srboRhoLower_def, mul_comm (Real.sqrt |r|)]

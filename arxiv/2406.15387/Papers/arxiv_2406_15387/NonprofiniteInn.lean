@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander W. Byard, Brian Cai, Nathan P.
-   Jones, Lucy H. Vuong, David N. Yetter, "On Profinite Quandles", arXiv:2406.15387v1,
+   Jones, Lucy H. Vuong, David N. Yetter, "On Profinite Quandles", arXiv:2406.15387v2,
    https://arxiv.org/abs/2406.15387. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.GroupTheory.Perm.ClosureSwap
 
 Formalization of the infinite product of 2-cycle conjugation subquandles and the non-profiniteness
 of its algebraic inner automorphism group from Byard, Cai, Jones, Vuong, and Yetter, *On Profinite
-Quandles* (`arXiv:2406.15387v1`), proved under standard Lean axioms.
+Quandles* (`arXiv:2406.15387v2`), proved under standard Lean axioms.
 
 For each `n : ℕ`, `TwoCycleQuandle n` (`M_n`) is the subquandle of `RightConj (Equiv.Perm (Fin n))`
 consisting of all transpositions (`2`-cycles), equipped with the discrete topology. For `n = 3`,
@@ -75,7 +75,7 @@ abstract group to any profinite (or compact Hausdorff topological) group.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2406.15387v1`, Section 4, Counterexample 4.3
+- `main.tex` (`arXiv:2406.15387v2`, Section 4, Counterexample 4.3
   `\label{nonprofiniteInn}`, lines 1156–1179):
   - 2-cycle subquandle `M_n ⊆ \mathrm{Conj}(\mathfrak{S}_n)`, aside `M_3 = T`, and
     `\mathrm{Inn}(M_n) ≅ \mathfrak{S}_n` (line 1159): `twoCycleSubquandle`, `TwoCycleQuandle`,

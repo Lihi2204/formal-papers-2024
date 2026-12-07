@@ -661,7 +661,8 @@ theorem CircuitCode.mem_toLayeredCircuit_iff {n : ℕ} {C : CircuitCode} (hC : V
     (L : Layer n) :
     L ∈ CircuitCode.toLayeredCircuit C hC ↔
       ∃ (M : LayerCode) (hM : M ∈ C), LayerCode.toLayer M (hC M hM) = L := by
-  simp only [toLayeredCircuit, List.mem_map, List.mem_attach, true_and, Subtype.exists]
+  change (L ∈ C.attach.map fun ⟨M, hM⟩ ↦ M.toLayer (hC M hM)) ↔ _
+  simp only [List.mem_map, List.mem_attach, true_and, Subtype.exists]
 
 /-- Depth of `C.toLayeredCircuit hC` equals `C.length`. -/
 @[simp]

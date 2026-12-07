@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Peter Bouwknegt, Shane Chern, Bolin Han,
-   "q-Identities for parafermion theories", arXiv:2403.03464 (v1),
+   "q-Identities for parafermion theories", arXiv:2403.03464 (v2),
    https://arxiv.org/abs/2403.03464. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -57,7 +57,7 @@ its Weyl group and the $24$-element group of even-signed permutations of $\mathr
 
 ## Source correspondence
 
-* Section 2.4 (`\ref{th:sl4strfun}`) of `arXiv:2403.03464v1`: root-system, weight-lattice,
+* Section 2.4 (`\ref{th:sl4strfun}`) of `arXiv:2403.03464v2`: root-system, weight-lattice,
   and level-$2$ integrable dominant weight realization for $(\widehat{\mathfrak{sl}}_4)_2$.
 
 ## Formalization notes

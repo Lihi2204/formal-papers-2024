@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gang Li, Wendi Yu, Yao Yao, Wei Tong,
    Yingbin Liang, Qihang Lin, Tianbao Yang, "A Retention-Centric Framework for Continual
-   Learning with Guaranteed Model Developmental Safety", arXiv:2410.03955 (v1),
+   Learning with Guaranteed Model Developmental Safety", arXiv:2410.03955 (v4),
    https://arxiv.org/abs/2410.03955. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ This module formalizes uniform finite-subset mini-batch sampling with exact with
 inclusion and variance identities on Mathlib's `Finset.powersetCard` and
 `MeasureTheory.Measure.uniformOfFinset`, multi-step stochastic trajectory product probability
 spaces, unbiased bounded-variance estimator predicates, and the moving-average stochastic quadratic
-penalty algorithm from `arXiv:2410.03955v1` under standard Lean axioms.
+penalty algorithm from `arXiv:2410.03955v4` under standard Lean axioms.
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ penalty algorithm from `arXiv:2410.03955v1` under standard Lean axioms.
 
 ## Source correspondence
 
-* `arxiv_version.tex` (`arXiv:2410.03955v1`):
+* `arxiv_version.tex` (`arXiv:2410.03955v4`):
   * Equations `\label{eqn:u_posi}`, `\label{eqn:u_class}` and
     `\label{alg:clip_class}` (lines 725--793, 1655--1664): `penaltyStep`, `penaltyRun`,
     `penaltyRun_u1_mem_Icc`, `penaltyRun_u2_mem_Icc`.

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Max Welz, Patrick Mair, Andreas Alfons,
-   "Robust Estimation of Polychoric Correlation", arXiv:2407.18835 (v1),
+   "Robust Estimation of Polychoric Correlation", arXiv:2407.18835 (v5),
    https://arxiv.org/abs/2407.18835, DOI: https://doi.org/10.1017/psy.2025.10066. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -19,7 +19,7 @@ import Mathlib.Analysis.Calculus.LocalExtr.Basic
 # Robust Loss Gradient, Hessian, and Sandwich Asymptotic Covariance
 
 Formalizes the differential and matrix ingredients of the asymptotic normality theory for the
-robust polychoric correlation estimator (`arXiv:2407.18835v1`): the cellwise weight factor
+robust polychoric correlation estimator (`arXiv:2407.18835v5`): the cellwise weight factor
 `polychoricCellWeight` (`f / p` on the MLE branch `f / p - 1 ≤ c` and `c + 1` on the linear
 downweighted branch), the first-order Euclidean gradient `polychoricLossGrad` of `polychoricLoss`
 and its vanishing at interior local minimizers, the closed-form matrices `polychoricQMatrix`
@@ -57,7 +57,7 @@ local branch constancy, Lipschitz regularity, and joint continuity around $(\the
 
 ## Source correspondence
 
-Formalizes `robpolycor.tex` (`arXiv:2407.18835v1`) under standard
+Formalizes `robpolycor.tex` (`arXiv:2407.18835v5`) under standard
 Lean axioms: Section 5.2.2 (`\subsubsection{Asymptotic analysis}`, lines 553–589) and Appendix A.1
 (`\label{sec:asymptotics}`, `\subsection{Main theorem}`, lines 1041–1146, including
 `\label{thm:main}` lines 1096–1129, zero-misspecification Fisher-efficiency reduction line 1134,

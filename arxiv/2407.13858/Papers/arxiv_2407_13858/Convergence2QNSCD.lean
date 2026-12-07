@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Aamir Sohail, Mohsen Heidari, S.
    Sandeep Pradhan, "Quantum Natural Stochastic Pairwise Coordinate Descent", arXiv:2407.13858
-   (v1), https://arxiv.org/abs/2407.13858v1. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2407.13858v2. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -25,7 +25,7 @@ import Mathlib.Data.Matrix.Basic
 
 This module formalizes the convergence analysis of Algorithm 1 (2-QNSCD) from Theorem 3
 (`thm:2QNCDconv`) of Sohail, Heidari, and Pradhan, *Quantum Natural Stochastic Pairwise Coordinate
-Descent* (`arXiv:2407.13858v1`), following Supplementary Note 13.
+Descent* (`arXiv:2407.13858v2`), following Supplementary Note 13.
 
 ## Source correspondence
 
@@ -35,7 +35,7 @@ Descent* (`arXiv:2407.13858v1`), following Supplementary Note 13.
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` for `arXiv:2407.13858v1`.
+See `README.md#formalization-notes` for `arXiv:2407.13858v2`.
 -/
 
 public section
@@ -62,8 +62,7 @@ lemma pqcLoss_def {d L : ℕ} {χ γ : Type*} [Fintype χ] [Fintype γ]
     (C : LayeredPQC d L) (Q : χ × γ → ℝ) (φ : χ → (QubitIdx d → ℂ))
     (Λ : QuantumInformation.QuantumObservable (QubitIdx d) γ) (ℓ : γ → γ → ℝ)
     (θ : Coord d L → ℝ) :
-    pqcLoss C Q φ Λ ℓ θ = expectedLoss Q φ Λ ℓ (C.unitary θ) := by
-  unfold pqcLoss; rfl
+    pqcLoss C Q φ Λ ℓ θ = expectedLoss Q φ Λ ℓ (C.unitary θ) := by rfl
 
 /-- Exact coordinate partial derivative `∂_k L(θ)` of the PQC expected loss. -/
 def pqcLossGrad {d L : ℕ} {χ γ : Type*} [Fintype χ] [Fintype γ]
@@ -77,8 +76,7 @@ lemma pqcLossGrad_def {d L : ℕ} {χ γ : Type*} [Fintype χ] [Fintype γ]
     (Λ : QuantumInformation.QuantumObservable (QubitIdx d) γ) (ℓ : γ → γ → ℝ)
     (θ : Coord d L → ℝ) (k : Coord d L) :
     pqcLossGrad C Q φ Λ ℓ θ k =
-      deriv (fun t : ℝ ↦ expectedLoss Q φ Λ ℓ (C.unitary (Function.update θ k t))) (θ k) := by
-  unfold pqcLossGrad; rfl
+      deriv (fun t : ℝ ↦ expectedLoss Q φ Λ ℓ (C.unitary (Function.update θ k t))) (θ k) := by rfl
 
 /-- Sparse pairwise gradient vector `∇L(i, j) = g_i e_i + g_j e_j` (`SupplementMaterial_npj.tex`).
 -/
@@ -116,8 +114,7 @@ lemma expectedShiftedZ_def {d L : ℕ} {χ : Type*} [Fintype χ]
       ∑ xs : χ × χ × χ × χ, ∑ ω : QFIMOutcome,
         qfimSampleProb C θ E (orderedPair i j).1 (orderedPair i j).2 xs ω •
           matAbs (zTildeMat (Fintype.card (Coord d L)) β i j ω -
-            (2 * β / (Fintype.card (Coord d L) : ℝ)) • 1) := by
-  unfold expectedShiftedZ; rfl
+            (2 * β / (Fintype.card (Coord d L) : ℝ)) • 1) := by rfl
 
 /-- Expected `2 × 2` shifted E-QFIM submatrix `(F_{[a,b]}/(c-1) + (β - 2β/c) I₂)`
 (Supplementary Note 13, step (b)). -/
@@ -139,8 +136,7 @@ lemma expectedShiftedZSubmat_def {d L : ℕ} {χ : Type*} [Fintype χ]
               2 * β / (Fintype.card (Coord d L) : ℝ), pqcEqfi C E θ a b],
           ![pqcEqfi C E θ b a,
             pqcEqfi C E θ b b / ((Fintype.card (Coord d L) : ℝ) - 1) + β -
-              2 * β / (Fintype.card (Coord d L) : ℝ)]] := by
-  unfold expectedShiftedZSubmat; rfl
+              2 * β / (Fintype.card (Coord d L) : ℝ)]] := by rfl
 
 private lemma convexSum_posDef₂ {ι₁ ι₂ n : Type*} [Fintype ι₁] [Fintype ι₂]
     {w : ι₁ → ι₂ → ℝ} (hw_nonneg : ∀ i j, 0 ≤ w i j) (hw_sum : ∑ i, ∑ j, w i j = 1)

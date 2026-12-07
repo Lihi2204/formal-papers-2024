@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Linard Hoessly, "Impossibility results for
    equating the Youden Index with average scoring rules and Tjur $R^2$-like metrics",
-   arXiv:2411.05391 (v1), https://arxiv.org/abs/2411.05391v1. Original paper copyright (c) 2024
+   arXiv:2411.05391 (v4), https://arxiv.org/abs/2411.05391v4. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -67,7 +67,7 @@ standard Lean axioms:
 
 ## Source correspondence
 
-From `arxiv_v14_Impossibility_Tjur_Youden.tex` (`arXiv:2411.05391v1`,
+From `arxiv_v14_Impossibility_Tjur_Youden.tex` (`arXiv:2411.05391v4`,
 Section 3):
 
 - Theorem 3.1 (lines 285–314), cases $a = b = 0$, $c = d = 0$, and contradiction:

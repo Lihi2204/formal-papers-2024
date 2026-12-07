@@ -11,9 +11,11 @@ module
 -/
 
 public import Papers.arxiv_2408_14184.Defs
-public import Papers.arxiv_2408_14184.DistributionalZeta
 public import Papers.arxiv_2408_14184.FreeDiagonalization
-public import Papers.arxiv_2408_14184.PartitionBounds
+public import Mathlib.LinearAlgebra.UnitaryGroup
+
+import Papers.arxiv_2408_14184.DistributionalZeta
+import Papers.arxiv_2408_14184.PartitionBounds
 
 /-!
 # Partition Function Sandwich, Symmetry Breaking, and Guerra Interpolation
@@ -49,14 +51,15 @@ field Ising model"* (`arXiv:2408.14184v1`).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2408.14184v1`): Eq. `538` (`eq:low`,
-  `eq:up`), Eq. `eq:acbound`, and Section "Conclusions" (lines 547–558).
+- `main.tex` (`arXiv:2408.14184v1`): Eqs. (29)–(32) (`main.tex:530–544`) and Section
+  *"Conclusions"* (`main.tex:547–558`).
 
 ## Formalization Notes
 
 - `erratum_eq9_sign_counterexample` and `erratum_eq10_gamma_sign_counterexample` witness the
-  missing minus sign in Eq. (9) (`main.tex:349`) and the $+\gamma$ sign typo in Eq. (10)
-  (`main.tex:357`), documented in `README.md#formalization-notes`.
+  missing minus sign in Eq. (10) (`main.tex:349`) and the $+\gamma$ sign typo in Eq. (11)
+  (`main.tex:357`), documented alongside the finite-lattice Lebesgue regularization of the formal
+  functional integrals in `README.md#formalization-notes`.
 -/
 
 namespace Papers.arxiv_2408_14184
@@ -64,7 +67,7 @@ namespace Papers.arxiv_2408_14184
 open MeasureTheory ProbabilityTheory Real Set
 open scoped InnerProductSpace Laplacian Matrix
 
-@[expose] public section
+public section
 
 private lemma posSemidef_quad_nonneg {Λ : Type*} [Fintype Λ]
     {K : Matrix Λ Λ ℝ} (hK : K.PosSemidef) (φ : Λ → ℝ) :
@@ -100,7 +103,7 @@ private noncomputable def orthogonalFieldMeasurableEquiv {Λ : Type*} [Fintype �
 
 /-! ### End-to-End Partition Function Moment Bounds & Diagonalized Integral Form -/
 
-/-- **Main partition function sandwich theorem** (Eq. `538` of `arXiv:2408.14184v1`):
+/-- **Main partition function sandwich theorem** (Eq. (30), `main.tex:537–539`):
 for $k \ge 1$, positive semidefinite kinetic operator $K$, quartic coupling $\lambda_0 > 0$,
 disorder amplitude $\sigma \in \mathbb{R}$, and external source $j : \Lambda \to \mathbb{R}$,
 $$Z_{\mathrm{L},\Lambda}^{(k)}(j) \le \mathbb{E}_h\!\left[Z_\Lambda(j, h)^k\right]
@@ -118,7 +121,7 @@ theorem latticePartitionFunction_moment_bounds {Λ : Type*} [Fintype Λ]
 
 /-- Diagonalized $\mathbb{Z}_2 \times \mathcal{O}(k-1)$ representation of the lower bounding
 partition function $Z_{\mathrm{L},\Lambda}^{(k)}(0)$ via orthogonal change of variables
-$\Phi = O\psi$ (Eqs. `eq:acbound` and `eq:low` of `arXiv:2408.14184v1`). -/
+$\Phi = O\psi$ (Eqs. (29) and (31), `main.tex:530–544`). -/
 theorem latticeLowerPartition_eq_diagonalized {Λ : Type*} [Fintype Λ]
     {k : ℕ} (hk : 1 ≤ k) {O : Matrix (Fin k) (Fin k) ℝ} (hO : IsDiagonalizingOrthogonal k O)
     (K : Matrix Λ Λ ℝ) (lam₀ σ : ℝ) :
@@ -140,7 +143,7 @@ theorem latticeLowerPartition_eq_diagonalized {Λ : Type*} [Fintype Λ]
 
 /-- Diagonalized $\mathbb{Z}_2 \times \mathcal{O}(k-1)$ representation of the upper bounding
 partition function $Z_{\mathrm{U},\Lambda}^{(k)}(0)$ via orthogonal change of variables
-$\Phi = O\psi$ (Eqs. `eq:acbound` and `eq:up` of `arXiv:2408.14184v1`). -/
+$\Phi = O\psi$ (Eqs. (29) and (32), `main.tex:530–544`). -/
 theorem latticeUpperPartition_eq_diagonalized {Λ : Type*} [Fintype Λ]
     {k : ℕ} (hk : 1 ≤ k) {O : Matrix (Fin k) (Fin k) ℝ} (hO : IsDiagonalizingOrthogonal k O)
     (K : Matrix Λ Λ ℝ) (lam₀ σ : ℝ) :
@@ -172,18 +175,18 @@ def z2OrthogonalAct {k : ℕ} (ε : Units ℤ) (R : Matrix.orthogonalGroup (Fin 
 lemma z2OrthogonalAct_def {k : ℕ} (ε : Units ℤ) (R : Matrix.orthogonalGroup (Fin (k - 1)) ℝ)
     (p : ℝ × (Fin (k - 1) → ℝ)) :
     z2OrthogonalAct ε R p =
-      ((ε : ℝ) * p.1, fun a : Fin (k - 1) ↦ ∑ b : Fin (k - 1), (R : Matrix _ _ ℝ) a b * p.2 b) :=
+      ((ε : ℝ) * p.1, fun a : Fin (k - 1) ↦ ∑ b : Fin (k - 1), (R : Matrix _ _ ℝ) a b * p.2 b) := by
   rfl
 
 @[simp, grind =]
 lemma z2OrthogonalAct_fst {k : ℕ} (ε : Units ℤ) (R : Matrix.orthogonalGroup (Fin (k - 1)) ℝ)
     (p : ℝ × (Fin (k - 1) → ℝ)) :
-    (z2OrthogonalAct ε R p).1 = (ε : ℝ) * p.1 := rfl
+    (z2OrthogonalAct ε R p).1 = (ε : ℝ) * p.1 := by rfl
 
 @[simp, grind =]
 lemma z2OrthogonalAct_snd {k : ℕ} (ε : Units ℤ) (R : Matrix.orthogonalGroup (Fin (k - 1)) ℝ)
     (p : ℝ × (Fin (k - 1) → ℝ)) (a : Fin (k - 1)) :
-    (z2OrthogonalAct ε R p).2 a = ∑ b : Fin (k - 1), (R : Matrix _ _ ℝ) a b * p.2 b := rfl
+    (z2OrthogonalAct ε R p).2 a = ∑ b : Fin (k - 1), (R : Matrix _ _ ℝ) a b * p.2 b := by rfl
 
 /-- Identity law for the $\mathbb{Z}_2 \times \mathcal{O}(k-1)$ action. -/
 theorem z2OrthogonalAct_one {k : ℕ} (p : ℝ × (Fin (k - 1) → ℝ)) :
@@ -372,7 +375,7 @@ lemma continuumGuerraBoundAction_def (d k : ℕ) (m₀ lamSharp σ t : ℝ)
     (ϕPerp : Fin (k - 1) → EuclideanSpace ℝ (Fin d) → ℝ) :
     continuumGuerraBoundAction d k m₀ lamSharp σ t ϕ ϕPerp =
       continuumDiagonalizedBoundAction d k m₀ lamSharp σ ϕ
-        (fun a x ↦ Real.sqrt t * ϕPerp a x) := rfl
+        (fun a x ↦ Real.sqrt t * ϕPerp a x) := by rfl
 
 @[simp, grind =]
 lemma continuumGuerraBoundAction_apply (d k : ℕ) (m₀ lamSharp σ t : ℝ)
@@ -380,7 +383,7 @@ lemma continuumGuerraBoundAction_apply (d k : ℕ) (m₀ lamSharp σ t : ℝ)
     (ϕPerp : Fin (k - 1) → EuclideanSpace ℝ (Fin d) → ℝ) :
     continuumGuerraBoundAction d k m₀ lamSharp σ t ϕ ϕPerp =
       continuumDiagonalizedBoundAction d k m₀ lamSharp σ ϕ
-        (fun a x ↦ Real.sqrt t * ϕPerp a x) := rfl
+        (fun a x ↦ Real.sqrt t * ϕPerp a x) := by rfl
 
 /-- At $t = 0$, the Guerra-interpolated action reduces to the single-field diagonal-ansatz
 action $\int dx\, [\frac{1}{2}\phi(-\Delta + m_0^2 - k\sigma^2)\phi + \frac{\lambda_{\#}}{24}
@@ -416,11 +419,11 @@ def exampleLatticeK : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j : Fin 2 ↦ if i = j then 2 else -1
 
 lemma exampleLatticeK_def :
-    exampleLatticeK = Matrix.of fun i j : Fin 2 ↦ if i = j then (2 : ℝ) else -1 := rfl
+    exampleLatticeK = Matrix.of fun i j : Fin 2 ↦ if i = j then (2 : ℝ) else -1 := by rfl
 
 @[simp, grind =]
 lemma exampleLatticeK_apply (i j : Fin 2) :
-    exampleLatticeK i j = if i = j then 2 else -1 := rfl
+    exampleLatticeK i j = if i = j then 2 else -1 := by rfl
 
 /-- `exampleLatticeK` is symmetric and positive semidefinite (in fact strictly positive
 definite, since $\langle \varphi, K \varphi \rangle = \varphi_0^2 + (\varphi_0 - \varphi_1)^2
@@ -457,10 +460,16 @@ theorem example_joint_satisfiability :
   exact latticePartitionFunction_moment_bounds (by omega : 1 ≤ 3)
     exampleLatticeK_posSemidef (by norm_num) 1 0
 
-/-- **Counterexample witnessing Erratum 1 (`arXiv:2408.14184v1` line 349)**:
-for the Dirac probability measure on `Unit` and constant positive partition function
-$Z(\omega) = e > 0$, $\Psi'(0) = -1 \ne +1 = \mathbb{E}[\ln Z]$, confirming the missing
-minus sign in $\mathbb{E}[W(j,h)] = -(d/ds)\Psi(s)|_{s=0^+}$. -/
+/-- Non-collapse check on the concrete witness: the lower bounding partition function
+$Z_{\mathrm{L},\Lambda}^{(3)}(0)$ is strictly positive. -/
+theorem example_latticeLowerPartition_pos :
+    0 < latticeLowerPartition 3 exampleLatticeK 24 1 0 :=
+  latticeLowerPartition_pos 3 exampleLatticeK_posSemidef (by norm_num) 1 0
+
+/-- **Counterexample witnessing sign discrepancy 1 (`arXiv:2408.14184v1`, Eq. (10),
+`main.tex:349`)**: for the Dirac probability measure on `Unit` and constant positive partition
+function $Z(\omega) = e > 0$, $\Psi'(0) = -1 \ne +1 = \mathbb{E}[\ln Z]$, confirming the
+missing minus sign in $\mathbb{E}[W(j,h)] = -(d/ds)\Psi(s)|_{s=0^+}$. -/
 theorem erratum_eq9_sign_counterexample :
     deriv (distributionalZeta (Measure.dirac ()) (fun _ : Unit ↦ Real.exp 1)) 0 = -1 ∧
       quenchedFreeEnergy (Measure.dirac ()) (fun _ : Unit ↦ Real.exp 1) = 1 ∧
@@ -481,10 +490,10 @@ theorem erratum_eq9_sign_counterexample :
   refine ⟨hderiv, hfree, ?_⟩
   linarith
 
-/-- **Counterexample witnessing Erratum 2 (`arXiv:2408.14184v1` line 357)**:
-for the Dirac probability measure on `Unit`, constant positive partition function
-$Z(\omega) = 1$, and $c = 1$, the true quenched free energy is $\mathbb{E}[\ln Z] = 0$, whereas
-replacing $-\gamma$ with $+\gamma$ in Eq. (`eq:zeta`) yields
+/-- **Counterexample witnessing sign discrepancy 2 (`arXiv:2408.14184v1`, Eq. (11),
+`main.tex:357`)**: for the Dirac probability measure on `Unit`, constant positive partition
+function $Z(\omega) = 1$, and $c = 1$, the true quenched free energy is $\mathbb{E}[\ln Z] = 0$,
+whereas replacing $-\gamma$ with $+\gamma$ in Eq. (11) yields
 $\sum_{k=1}^\infty \frac{(-1)^{k+1}}{k \cdot k!} - \ln 1 + \gamma - E_1(1) = 2\gamma > 1 \ne 0$. -/
 theorem erratum_eq10_gamma_sign_counterexample :
     let P : Measure Unit := Measure.dirac ()

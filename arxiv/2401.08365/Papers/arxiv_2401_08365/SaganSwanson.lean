@@ -26,12 +26,12 @@ shortened form (`saSwShortWord`), subsets $A, B, C, D$ (`saSwA`–`saSwD`), repa
 
 - `main.tex`, lines 1149–1261 (Definition `\label{def SaSw`
   `parameter}`, Example `\label{example SaSw inv part 1}`, Proposition L1217–1220, Remark L1258).
-- Erratum (`arXiv:2401.08365v2`, lines 1217–1220): the printed formula
+- Erratum (`arXiv:2401.08365v1`, lines 1217–1220): the printed formula
   $\mathrm{inv}(\pi) = 2(p_A + p_B) + (p_C + p_D)$ double-counts $C \subseteq D$
   (`saSwC_subset_saSwD`); repaired identity: $\mathrm{inv}(\pi) = 2(p_A + p_B) + p_D =
   2(p_A + p_B) + p_C + |D \setminus C|$ (`examSaSwErratumB2`: $1 \neq 2$; `examRG1NonSplitPerm`:
   $34 \neq 36$).
-- Erratum (`arXiv:2401.08365v2`, line 1195): $|\sigma|$ misprints $|-4| = 4$ as $3$.
+- Erratum (`arXiv:2401.08365v1`, line 1195): $|\sigma|$ misprints $|-4| = 4$ as $3$.
 -/
 
 public section

@@ -69,8 +69,8 @@ connector free-flow time, total elapsed travel-plus-queue time, and schedule-del
 
 ## Source correspondence
 
-Formalizes Section 2.1 (`\label{sec:problem_statement}`, `\label{fig:cross_processing}`) and the
-first part of Section 3 (`\label{sec:discrete}`, `\label{fig:time_dependent_graph}`) of
+Formalizes Section 2.1 ("Transportation Model", Figure 1) and the
+first part of Section 3 ("Mathematical Formulation in Discrete Time", Figure 3) of
 Guseva, Sklonin, Podlipnova, Yarmoshik, and Gasnikov, `arXiv:2408.17196v1`:
 * Junction-splitting construction and link partition `E = E_R ∪ E_J ∪ E_C`:
   `RawRoadNetwork`, `SplitVertex`, `splitRoadEdge`, `splitJunctionEdge`, `splitCentroidEdge`,
@@ -86,7 +86,7 @@ Guseva, Sklonin, Podlipnova, Yarmoshik, and Gasnikov, `arXiv:2408.17196v1`:
   `walkCost_origin_to_aimedDest`, `exists_walkCost_origin_to_aimedDest`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2408_17196
 
@@ -96,41 +96,42 @@ namespace Papers.arxiv_2408_17196
 destination centroids, junctions disjoint from centroids, and allowed turning movements
 `(v₁, v₂, v₃)` at each junction `v₂`. -/
 structure RawRoadNetwork (V : Type*) where
-  /-- Directed adjacency relation of the raw road graph. -/
-  adj : V → V → Prop
+  /-- Directed adjacency set of the raw road graph. -/
+  adj : Set (V × V)
   /-- The raw road graph has no self-loops. -/
-  irrefl : ∀ v, ¬ adj v v
-  /-- Origin centroid predicate. -/
-  isOrigin : V → Prop
-  /-- Destination centroid predicate. -/
-  isDest : V → Prop
-  /-- Junction predicate. -/
-  isJunction : V → Prop
+  irrefl : ∀ v, (v, v) ∉ adj
+  /-- Origin centroid set. -/
+  isOrigin : Set V
+  /-- Destination centroid set. -/
+  isDest : Set V
+  /-- Junction set. -/
+  isJunction : Set V
   /-- Origin and destination centroids are disjoint. -/
-  origin_disjoint_dest : ∀ v, ¬ (isOrigin v ∧ isDest v)
+  origin_disjoint_dest : ∀ v, ¬ (v ∈ isOrigin ∧ v ∈ isDest)
   /-- Junctions are disjoint from origin centroids. -/
-  junction_disjoint_origin : ∀ v, ¬ (isJunction v ∧ isOrigin v)
+  junction_disjoint_origin : ∀ v, ¬ (v ∈ isJunction ∧ v ∈ isOrigin)
   /-- Junctions are disjoint from destination centroids. -/
-  junction_disjoint_dest : ∀ v, ¬ (isJunction v ∧ isDest v)
+  junction_disjoint_dest : ∀ v, ¬ (v ∈ isJunction ∧ v ∈ isDest)
   /-- Allowed turning movements `(v₁, v₂, v₃)` through junction `v₂`. -/
-  allowedTurn : V → V → V → Prop
+  allowedTurn : Set (V × V × V)
   /-- Every allowed turn passes through a junction along an incoming and outgoing raw link. -/
-  allowedTurn_spec : ∀ v₁ v₂ v₃, allowedTurn v₁ v₂ v₃ → isJunction v₂ ∧ adj v₁ v₂ ∧ adj v₂ v₃
+  allowedTurn_spec : ∀ v₁ v₂ v₃,
+    (v₁, v₂, v₃) ∈ allowedTurn → v₂ ∈ isJunction ∧ (v₁, v₂) ∈ adj ∧ (v₂, v₃) ∈ adj
 
 namespace RawRoadNetwork
 variable {V : Type*} (N : RawRoadNetwork V)
 /-- A vertex is a centroid if it is either an origin centroid or a destination centroid. -/
-def isCentroid (v : V) : Prop := N.isOrigin v ∨ N.isDest v
-theorem isCentroid_def (v : V) : N.isCentroid v ↔ N.isOrigin v ∨ N.isDest v := Iff.rfl
-@[simp, grind =] theorem isCentroid_iff (v : V) : N.isCentroid v ↔ N.isOrigin v ∨ N.isDest v :=
+@[expose] def isCentroid (v : V) : Prop := v ∈ N.isOrigin ∨ v ∈ N.isDest
+theorem isCentroid_def (v : V) : N.isCentroid v ↔ v ∈ N.isOrigin ∨ v ∈ N.isDest := Iff.rfl
+@[simp, grind =] theorem isCentroid_iff (v : V) : N.isCentroid v ↔ v ∈ N.isOrigin ∨ v ∈ N.isDest :=
   Iff.rfl
 /-- Junction vertices are never centroids. -/
-theorem not_isCentroid_of_isJunction {v : V} (hv : N.isJunction v) : ¬ N.isCentroid v := by
+theorem not_isCentroid_of_isJunction {v : V} (hv : v ∈ N.isJunction) : ¬ N.isCentroid v := by
   rintro (ho | hd)
   · exact N.junction_disjoint_origin v ⟨hv, ho⟩
   · exact N.junction_disjoint_dest v ⟨hv, hd⟩
 /-- Centroid vertices are never junctions. -/
-theorem not_isJunction_of_isCentroid {v : V} (hv : N.isCentroid v) : ¬ N.isJunction v :=
+theorem not_isJunction_of_isCentroid {v : V} (hv : N.isCentroid v) : v ∉ N.isJunction :=
   fun hj ↦ N.not_isCentroid_of_isJunction hj hv
 end RawRoadNetwork
 
@@ -139,26 +140,27 @@ each junction `v₂` is split into artificial input nodes `junctionIn v₁ v₂`
 and artificial output nodes `junctionOut v₂ v₃` (one per outgoing link). -/
 inductive SplitVertex {V : Type*} (N : RawRoadNetwork V) : Type _ where
   /-- A non-junction vertex `v` preserved unchanged. -/
-  | plain (v : V) (hnj : ¬ N.isJunction v)
+  | plain (v : V) (hnj : v ∉ N.isJunction)
   /-- An artificial input node at junction `v₂` for the incoming link `(v₁, v₂)`. -/
-  | junctionIn (v₁ v₂ : V) (h₁₂ : N.adj v₁ v₂) (hj₂ : N.isJunction v₂)
+  | junctionIn (v₁ v₂ : V) (h₁₂ : (v₁, v₂) ∈ N.adj) (hj₂ : v₂ ∈ N.isJunction)
   /-- An artificial output node at junction `v₂` for the outgoing link `(v₂, v₃)`. -/
-  | junctionOut (v₂ v₃ : V) (h₂₃ : N.adj v₂ v₃) (hj₂ : N.isJunction v₂)
+  | junctionOut (v₂ v₃ : V) (h₂₃ : (v₂, v₃) ∈ N.adj) (hj₂ : v₂ ∈ N.isJunction)
 
 namespace SplitVertex
 variable {V : Type*} {N : RawRoadNetwork V}
 /-- Projection from a split vertex back to its underlying vertex in the raw network. -/
-def orig : SplitVertex N → V
+@[expose] def orig : SplitVertex N → V
   | .plain v _ => v | .junctionIn _ v₂ _ _ => v₂ | .junctionOut v₂ _ _ _ => v₂
 theorem orig_def (w : SplitVertex N) :
     w.orig = match w with
       | .plain v _ => v | .junctionIn _ v₂ _ _ => v₂ | .junctionOut v₂ _ _ _ => v₂ := rfl
-@[simp, grind =] theorem orig_plain (v : V) (hnj : ¬ N.isJunction v) :
+@[simp, grind =] theorem orig_plain (v : V) (hnj : v ∉ N.isJunction) :
     (plain v hnj : SplitVertex N).orig = v := rfl
-@[simp, grind =] theorem orig_junctionIn (v₁ v₂ : V) (h₁₂ : N.adj v₁ v₂) (hj₂ : N.isJunction v₂) :
+@[simp, grind =] theorem orig_junctionIn (v₁ v₂ : V) (h₁₂ : (v₁, v₂) ∈ N.adj)
+    (hj₂ : v₂ ∈ N.isJunction) :
     (junctionIn v₁ v₂ h₁₂ hj₂ : SplitVertex N).orig = v₂ := rfl
-@[simp, grind =] theorem orig_junctionOut (v₂ v₃ : V) (h₂₃ : N.adj v₂ v₃)
-    (hj₂ : N.isJunction v₂) :
+@[simp, grind =] theorem orig_junctionOut (v₂ v₃ : V) (h₂₃ : (v₂, v₃) ∈ N.adj)
+    (hj₂ : v₂ ∈ N.isJunction) :
     (junctionOut v₂ v₃ h₂₃ hj₂ : SplitVertex N).orig = v₂ := rfl
 end SplitVertex
 
@@ -167,8 +169,8 @@ variable {V : Type*} (N : RawRoadNetwork V)
 
 /-- Road segment link relation (`E_R`) on the junction-split graph: links induced by raw
 non-centroid edges after replacing junction endpoints by their artificial input/output nodes. -/
-def splitRoadEdge : SplitVertex N → SplitVertex N → Prop
-  | .plain u _, .plain v _ => N.adj u v ∧ ¬ N.isCentroid u ∧ ¬ N.isCentroid v
+@[expose] def splitRoadEdge : SplitVertex N → SplitVertex N → Prop
+  | .plain u _, .plain v _ => (u, v) ∈ N.adj ∧ ¬ N.isCentroid u ∧ ¬ N.isCentroid v
   | .plain u _, .junctionIn v₁ _ _ _ => u = v₁ ∧ ¬ N.isCentroid u
   | .junctionOut _ v₃ _ _, .plain v _ => v₃ = v ∧ ¬ N.isCentroid v
   | .junctionOut u v _ _, .junctionIn u' v' _ _ => u = u' ∧ v = v'
@@ -176,72 +178,73 @@ def splitRoadEdge : SplitVertex N → SplitVertex N → Prop
 theorem splitRoadEdge_def (a b : SplitVertex N) :
     splitRoadEdge N a b ↔
       match a, b with
-      | .plain u _, .plain v _ => N.adj u v ∧ ¬ N.isCentroid u ∧ ¬ N.isCentroid v
+      | .plain u _, .plain v _ => (u, v) ∈ N.adj ∧ ¬ N.isCentroid u ∧ ¬ N.isCentroid v
       | .plain u _, .junctionIn v₁ _ _ _ => u = v₁ ∧ ¬ N.isCentroid u
       | .junctionOut _ v₃ _ _, .plain v _ => v₃ = v ∧ ¬ N.isCentroid v
       | .junctionOut u v _ _, .junctionIn u' v' _ _ => u = u' ∧ v = v'
       | _, _ => False := Iff.rfl
-@[simp] theorem splitRoadEdge_plain_plain {u v : V} (hnu : ¬ N.isJunction u)
-    (hnv : ¬ N.isJunction v) : splitRoadEdge N (.plain u hnu) (.plain v hnv) ↔
-      N.adj u v ∧ ¬ N.isCentroid u ∧ ¬ N.isCentroid v := Iff.rfl
-@[simp] theorem splitRoadEdge_plain_junctionIn {u v₁ v₂ : V} (hnu : ¬ N.isJunction u)
-    (h₁₂ : N.adj v₁ v₂) (hj₂ : N.isJunction v₂) :
+@[simp] theorem splitRoadEdge_plain_plain {u v : V} (hnu : u ∉ N.isJunction)
+    (hnv : v ∉ N.isJunction) : splitRoadEdge N (.plain u hnu) (.plain v hnv) ↔
+      (u, v) ∈ N.adj ∧ ¬ N.isCentroid u ∧ ¬ N.isCentroid v := Iff.rfl
+@[simp] theorem splitRoadEdge_plain_junctionIn {u v₁ v₂ : V} (hnu : u ∉ N.isJunction)
+    (h₁₂ : (v₁, v₂) ∈ N.adj) (hj₂ : v₂ ∈ N.isJunction) :
     splitRoadEdge N (.plain u hnu) (.junctionIn v₁ v₂ h₁₂ hj₂) ↔
       u = v₁ ∧ ¬ N.isCentroid u := Iff.rfl
-@[simp] theorem splitRoadEdge_junctionOut_plain {v₂ v₃ v : V} (h₂₃ : N.adj v₂ v₃)
-    (hj₂ : N.isJunction v₂) (hnv : ¬ N.isJunction v) :
+@[simp] theorem splitRoadEdge_junctionOut_plain {v₂ v₃ v : V} (h₂₃ : (v₂, v₃) ∈ N.adj)
+    (hj₂ : v₂ ∈ N.isJunction) (hnv : v ∉ N.isJunction) :
     splitRoadEdge N (.junctionOut v₂ v₃ h₂₃ hj₂) (.plain v hnv) ↔
       v₃ = v ∧ ¬ N.isCentroid v := Iff.rfl
-@[simp] theorem splitRoadEdge_junctionOut_junctionIn {u v u' v' : V} (huv : N.adj u v)
-    (hju : N.isJunction u) (hu'v' : N.adj u' v') (hjv' : N.isJunction v') :
+@[simp] theorem splitRoadEdge_junctionOut_junctionIn {u v u' v' : V} (huv : (u, v) ∈ N.adj)
+    (hju : u ∈ N.isJunction) (hu'v' : (u', v') ∈ N.adj) (hjv' : v' ∈ N.isJunction) :
     splitRoadEdge N (.junctionOut u v huv hju) (.junctionIn u' v' hu'v' hjv') ↔
       u = u' ∧ v = v' := Iff.rfl
 
 /-- Junction turn link relation (`E_J`) on the junction-split graph: connects the artificial input
 node `junctionIn v₁ v₂` to the artificial output node `junctionOut v₂ v₃` precisely when the turn
 `(v₁, v₂, v₃)` is allowed at junction `v₂`. -/
-def splitJunctionEdge : SplitVertex N → SplitVertex N → Prop
-  | .junctionIn v₁ v₂ _ _, .junctionOut v₂' v₃ _ _ => v₂ = v₂' ∧ N.allowedTurn v₁ v₂ v₃
+@[expose] def splitJunctionEdge : SplitVertex N → SplitVertex N → Prop
+  | .junctionIn v₁ v₂ _ _, .junctionOut v₂' v₃ _ _ => v₂ = v₂' ∧ (v₁, v₂, v₃) ∈ N.allowedTurn
   | _, _ => False
 theorem splitJunctionEdge_def (a b : SplitVertex N) :
     splitJunctionEdge N a b ↔
       match a, b with
-      | .junctionIn v₁ v₂ _ _, .junctionOut v₂' v₃ _ _ => v₂ = v₂' ∧ N.allowedTurn v₁ v₂ v₃
+      | .junctionIn v₁ v₂ _ _, .junctionOut v₂' v₃ _ _ => v₂ = v₂' ∧ (v₁, v₂, v₃) ∈ N.allowedTurn
       | _, _ => False := Iff.rfl
-@[simp] theorem splitJunctionEdge_junctionIn_junctionOut {v₁ v₂ v₂' v₃ : V} (h₁₂ : N.adj v₁ v₂)
-    (hj₂ : N.isJunction v₂) (h₂₃ : N.adj v₂' v₃) (hj₂' : N.isJunction v₂') :
+@[simp] theorem splitJunctionEdge_junctionIn_junctionOut {v₁ v₂ v₂' v₃ : V}
+    (h₁₂ : (v₁, v₂) ∈ N.adj) (hj₂ : v₂ ∈ N.isJunction) (h₂₃ : (v₂', v₃) ∈ N.adj)
+    (hj₂' : v₂' ∈ N.isJunction) :
     splitJunctionEdge N (.junctionIn v₁ v₂ h₁₂ hj₂) (.junctionOut v₂' v₃ h₂₃ hj₂') ↔
-      v₂ = v₂' ∧ N.allowedTurn v₁ v₂ v₃ := Iff.rfl
+      v₂ = v₂' ∧ (v₁, v₂, v₃) ∈ N.allowedTurn := Iff.rfl
 
 /-- Centroid connector link relation (`E_C`) on the junction-split graph: links induced by raw edges
 incident to at least one origin or destination centroid. -/
-def splitCentroidEdge : SplitVertex N → SplitVertex N → Prop
-  | .plain u _, .plain v _ => N.adj u v ∧ (N.isCentroid u ∨ N.isCentroid v)
+@[expose] def splitCentroidEdge : SplitVertex N → SplitVertex N → Prop
+  | .plain u _, .plain v _ => (u, v) ∈ N.adj ∧ (N.isCentroid u ∨ N.isCentroid v)
   | .plain u _, .junctionIn v₁ _ _ _ => u = v₁ ∧ N.isCentroid u
   | .junctionOut _ v₃ _ _, .plain v _ => v₃ = v ∧ N.isCentroid v
   | _, _ => False
 theorem splitCentroidEdge_def (a b : SplitVertex N) :
     splitCentroidEdge N a b ↔
       match a, b with
-      | .plain u _, .plain v _ => N.adj u v ∧ (N.isCentroid u ∨ N.isCentroid v)
+      | .plain u _, .plain v _ => (u, v) ∈ N.adj ∧ (N.isCentroid u ∨ N.isCentroid v)
       | .plain u _, .junctionIn v₁ _ _ _ => u = v₁ ∧ N.isCentroid u
       | .junctionOut _ v₃ _ _, .plain v _ => v₃ = v ∧ N.isCentroid v
       | _, _ => False := Iff.rfl
-@[simp] theorem splitCentroidEdge_plain_plain {u v : V} (hnu : ¬ N.isJunction u)
-    (hnv : ¬ N.isJunction v) : splitCentroidEdge N (.plain u hnu) (.plain v hnv) ↔
-      N.adj u v ∧ (N.isCentroid u ∨ N.isCentroid v) := Iff.rfl
-@[simp] theorem splitCentroidEdge_plain_junctionIn {u v₁ v₂ : V} (hnu : ¬ N.isJunction u)
-    (h₁₂ : N.adj v₁ v₂) (hj₂ : N.isJunction v₂) :
+@[simp] theorem splitCentroidEdge_plain_plain {u v : V} (hnu : u ∉ N.isJunction)
+    (hnv : v ∉ N.isJunction) : splitCentroidEdge N (.plain u hnu) (.plain v hnv) ↔
+      (u, v) ∈ N.adj ∧ (N.isCentroid u ∨ N.isCentroid v) := Iff.rfl
+@[simp] theorem splitCentroidEdge_plain_junctionIn {u v₁ v₂ : V} (hnu : u ∉ N.isJunction)
+    (h₁₂ : (v₁, v₂) ∈ N.adj) (hj₂ : v₂ ∈ N.isJunction) :
     splitCentroidEdge N (.plain u hnu) (.junctionIn v₁ v₂ h₁₂ hj₂) ↔
       u = v₁ ∧ N.isCentroid u := Iff.rfl
-@[simp] theorem splitCentroidEdge_junctionOut_plain {v₂ v₃ v : V} (h₂₃ : N.adj v₂ v₃)
-    (hj₂ : N.isJunction v₂) (hnv : ¬ N.isJunction v) :
+@[simp] theorem splitCentroidEdge_junctionOut_plain {v₂ v₃ v : V} (h₂₃ : (v₂, v₃) ∈ N.adj)
+    (hj₂ : v₂ ∈ N.isJunction) (hnv : v ∉ N.isJunction) :
     splitCentroidEdge N (.junctionOut v₂ v₃ h₂₃ hj₂) (.plain v hnv) ↔
       v₃ = v ∧ N.isCentroid v := Iff.rfl
 
 /-- Full directed link relation `E = E_R ∪ E_J ∪ E_C` of the junction-split transportation
 graph. -/
-def splitEdge (a b : SplitVertex N) : Prop :=
+@[expose] def splitEdge (a b : SplitVertex N) : Prop :=
   splitRoadEdge N a b ∨ splitJunctionEdge N a b ∨ splitCentroidEdge N a b
 theorem splitEdge_def (a b : SplitVertex N) :
     splitEdge N a b ↔
@@ -279,25 +282,25 @@ both fixed traversal times and nonnegative flow capacities; centroid connectors 
 and `R` into `J`. -/
 structure SpatialNetwork (R I J : Type*) where
   /-- Road segment links `E_R` between regular vertices. -/
-  roadEdge : R → R → Prop
+  roadEdge : Set (R × R)
   /-- Junction turn links `E_J` between regular vertices. -/
-  junctionEdge : R → R → Prop
+  junctionEdge : Set (R × R)
   /-- Road segment links and junction links are disjoint. -/
-  disjoint_edges : ∀ u v, ¬ (roadEdge u v ∧ junctionEdge u v)
+  disjoint_edges : ∀ u v, ¬ ((u, v) ∈ roadEdge ∧ (u, v) ∈ junctionEdge)
   /-- Origin centroid connectors from `I` to `R`. -/
-  originConn : I → R → Prop
+  originConn : Set (I × R)
   /-- Destination centroid connectors from `R` to `J`. -/
-  destConn : R → J → Prop
+  destConn : Set (R × J)
   /-- Free-flow travel time `t̄_e` (in discrete time steps) on road segments `E_R`. -/
-  roadFreeTime : ∀ u v, roadEdge u v → ℕ
+  roadFreeTime : ∀ u v, (u, v) ∈ roadEdge → ℕ
   /-- Fixed free-flow travel time `t̄_e` (in discrete time steps) on junction links `E_J`. -/
-  junctionFreeTime : ∀ u v, junctionEdge u v → ℕ
+  junctionFreeTime : ∀ u v, (u, v) ∈ junctionEdge → ℕ
   /-- Free-flow travel time `t̄_e` on origin centroid connectors. -/
-  originFreeTime : ∀ i v, originConn i v → ℕ
+  originFreeTime : ∀ i v, (i, v) ∈ originConn → ℕ
   /-- Free-flow travel time `t̄_e` on destination centroid connectors. -/
-  destFreeTime : ∀ v j, destConn v j → ℕ
+  destFreeTime : ∀ v j, (v, j) ∈ destConn → ℕ
   /-- Flow capacity `x̂_e` on junction links `E_J`. -/
-  junctionCap : ∀ u v, junctionEdge u v → ℝ
+  junctionCap : ∀ u v, (u, v) ∈ junctionEdge → ℝ
   /-- Junction flow capacities are nonnegative. -/
   junctionCap_nonneg : ∀ u v h, 0 ≤ junctionCap u v h
 
@@ -312,21 +315,21 @@ variable {V : Type*} (N : RawRoadNetwork V)
 
 /-- Construct a `SpatialNetwork` from a junction-split `RawRoadNetwork V` by taking:
 * regular nodes `R` as non-centroid split vertices (`¬ N.isCentroid w.orig`);
-* origin centroids `I` as `{v : V // N.isOrigin v}` and destination centroids `J` as
-  `{v : V // N.isDest v}`;
+* origin centroids `I` as `{v : V // v ∈ N.isOrigin}` and destination centroids `J` as
+  `{v : V // v ∈ N.isDest}`;
 * road links `E_R` from `splitRoadEdge`, junction links `E_J` from `splitJunctionEdge`, and
   centroid connectors from `splitCentroidEdge`;
 * supplied free-flow times and nonnegative junction turn capacities. -/
-def SpatialNetwork.ofSplit :
+@[expose] def SpatialNetwork.ofSplit :
     SpatialNetwork {w : SplitVertex N // ¬ N.isCentroid w.orig}
-      {v : V // N.isOrigin v} {v : V // N.isDest v} where
-  roadEdge u v := splitRoadEdge N u.1 v.1
-  junctionEdge u v := splitJunctionEdge N u.1 v.1
+      {v : V // v ∈ N.isOrigin} {v : V // v ∈ N.isDest} where
+  roadEdge := {p | splitRoadEdge N p.1.1 p.2.1}
+  junctionEdge := {p | splitJunctionEdge N p.1.1 p.2.1}
   disjoint_edges u v := splitRoadEdge_disjoint_splitJunctionEdge N u.1 v.1
-  originConn i v := splitCentroidEdge N
-    (.plain i.1 (N.not_isJunction_of_isCentroid (Or.inl i.2))) v.1
-  destConn v j := splitCentroidEdge N v.1
-    (.plain j.1 (N.not_isJunction_of_isCentroid (Or.inr j.2)))
+  originConn := {p | splitCentroidEdge N
+    (.plain p.1.1 (N.not_isJunction_of_isCentroid (Or.inl p.1.2))) p.2.1}
+  destConn := {p | splitCentroidEdge N p.1.1
+    (.plain p.2.1 (N.not_isJunction_of_isCentroid (Or.inr p.2.2)))}
   roadFreeTime u v h := roadTime u.1 v.1 h
   junctionFreeTime u v h := junctionTime u.1 v.1 h
   originFreeTime _ v h := originTime _ v.1 h
@@ -336,15 +339,15 @@ def SpatialNetwork.ofSplit :
 
 theorem SpatialNetwork.ofSplit_def :
     (SpatialNetwork.ofSplit N roadTime junctionTime originTime destTime turnCap
-      turnCap_nonneg).roadEdge = fun u v ↦ splitRoadEdge N u.1 v.1 := rfl
+      turnCap_nonneg).roadEdge = {p | splitRoadEdge N p.1.1 p.2.1} := rfl
 @[simp] theorem SpatialNetwork.ofSplit_roadEdge
     (u v : {w : SplitVertex N // ¬ N.isCentroid w.orig}) :
-    (SpatialNetwork.ofSplit N roadTime junctionTime originTime destTime turnCap
-      turnCap_nonneg).roadEdge u v ↔ splitRoadEdge N u.1 v.1 := Iff.rfl
+    (u, v) ∈ (SpatialNetwork.ofSplit N roadTime junctionTime originTime destTime turnCap
+      turnCap_nonneg).roadEdge ↔ splitRoadEdge N u.1 v.1 := Iff.rfl
 @[simp] theorem SpatialNetwork.ofSplit_junctionEdge
     (u v : {w : SplitVertex N // ¬ N.isCentroid w.orig}) :
-    (SpatialNetwork.ofSplit N roadTime junctionTime originTime destTime turnCap
-      turnCap_nonneg).junctionEdge u v ↔ splitJunctionEdge N u.1 v.1 := Iff.rfl
+    (u, v) ∈ (SpatialNetwork.ofSplit N roadTime junctionTime originTime destTime turnCap
+      turnCap_nonneg).junctionEdge ↔ splitJunctionEdge N u.1 v.1 := Iff.rfl
 end SplitToSpatial
 
 section TimeExpandedGraph
@@ -367,7 +370,7 @@ inductive TimeExpandedVertex (R I J : Type*) (T : ℕ) : Type _ where
 
 /-- Explicit equivalence between `TimeExpandedVertex R I J T` and the disjoint union
 `(I ⊕ (R × Fin T)) ⊕ ((J × Fin T) ⊕ (J × Fin T))`. -/
-def timeExpandedVertexEquiv (R I J : Type*) (T : ℕ) :
+@[expose] def timeExpandedVertexEquiv (R I J : Type*) (T : ℕ) :
     TimeExpandedVertex R I J T ≃ (I ⊕ (R × Fin T)) ⊕ ((J × Fin T) ⊕ (J × Fin T)) where
   toFun
     | .origin i => Sum.inl (Sum.inl i) | .regular v t => Sum.inl (Sum.inr (v, t))
@@ -429,18 +432,18 @@ theorem card_timeExpandedVertex [Fintype R] [Fintype I] [Fintype J] (T : ℕ) :
 inductive TimeExpandedHom (N : SpatialNetwork R I J) (T : ℕ) :
     TimeExpandedVertex R I J T → TimeExpandedVertex R I J T → Type _ where
   /-- Origin centroid connector from `origin i` to `regular v t`. -/
-  | originToReg {i : I} {v : R} {t : Fin T} (h : N.originConn i v) :
+  | originToReg {i : I} {v : R} {t : Fin T} (h : (i, v) ∈ N.originConn) :
       TimeExpandedHom N T (.origin i) (.regular v t)
   /-- Time-expanded road segment link allowing arbitrary point-queue waiting (`t₁ + t̄ ≤ t₂`). -/
-  | road {u v : R} {t₁ t₂ : Fin T} (h : N.roadEdge u v)
+  | road {u v : R} {t₁ t₂ : Fin T} (h : (u, v) ∈ N.roadEdge)
       (ht : t₁.val + N.roadFreeTime u v h ≤ t₂.val) :
       TimeExpandedHom N T (.regular u t₁) (.regular v t₂)
   /-- Time-expanded junction link with fixed traversal duration (`t₂ = t₁ + t̄`). -/
-  | junction {u v : R} {t₁ t₂ : Fin T} (h : N.junctionEdge u v)
+  | junction {u v : R} {t₁ t₂ : Fin T} (h : (u, v) ∈ N.junctionEdge)
       (ht : t₂.val = t₁.val + N.junctionFreeTime u v h) :
       TimeExpandedHom N T (.regular u t₁) (.regular v t₂)
   /-- Time-expanded destination centroid connector into an actual-arrival node. -/
-  | regToArrival {v : R} {j : J} {t₁ t₂ : Fin T} (h : N.destConn v j)
+  | regToArrival {v : R} {j : J} {t₁ t₂ : Fin T} (h : (v, j) ∈ N.destConn)
       (ht : t₂.val = t₁.val + N.destFreeTime v j h) :
       TimeExpandedHom N T (.regular v t₁) (.arrivalDest j t₂)
   /-- Virtual arrival-cost link from actual arrival `(j, t')` to aimed arrival `(j, t)`. -/
@@ -448,7 +451,7 @@ inductive TimeExpandedHom (N : SpatialNetwork R I J) (T : ℕ) :
       TimeExpandedHom N T (.arrivalDest j t') (.aimedDest j t)
 
 /-- Because road segment links and junction links are disjoint, there is at most one directed arrow
-between any two vertices of the time-expanded network. -/
+between any two vertices of the time-expanded graph. -/
 instance instSubsingletonTimeExpandedHom (N : SpatialNetwork R I J) (T : ℕ)
     (a b : TimeExpandedVertex R I J T) : Subsingleton (TimeExpandedHom N T a b) where
   allEq e₁ e₂ := by
@@ -485,7 +488,7 @@ variable {R I J : Type*} (N : SpatialNetwork R I J) (T : ℕ)
 * road segments, junction links, and destination connectors incur their elapsed discrete time
   `t₂ - t₁`;
 * virtual arrival links `(j, t') → (j, t)` incur `arrivalCost j t' t`. -/
-def timeExpandedCost (arrivalCost : J → Fin T → Fin T → ℝ) :
+@[expose] def timeExpandedCost (arrivalCost : J → Fin T → Fin T → ℝ) :
     TauCeti.Assignment (TimeExpandedHom N T) ℝ
   | _, _, .originToReg h => (N.originFreeTime _ _ h : ℝ)
   | _, _, .road (t₁ := t₁) (t₂ := t₂) _ _ => ((t₂.val - t₁.val : ℕ) : ℝ)
@@ -504,49 +507,49 @@ theorem timeExpandedCost_def {a b : TimeExpandedVertex R I J T} (e : TimeExpande
       | .regToArrival (t₁ := t₁) (t₂ := t₂) _ _ => ((t₂.val - t₁.val : ℕ) : ℝ)
       | .arrivalToAimed j t' t => arrivalCost j t' t := by cases e <;> rfl
 @[simp, grind =] theorem timeExpandedCost_originToReg {i : I} {v : R} {t : Fin T}
-    (h : N.originConn i v) :
+    (h : (i, v) ∈ N.originConn) :
     timeExpandedCost N T arrivalCost (TimeExpandedHom.originToReg (T := T) (t := t) h) =
       (N.originFreeTime i v h : ℝ) := rfl
-@[simp, grind =] theorem timeExpandedCost_road {u v : R} {t₁ t₂ : Fin T} (h : N.roadEdge u v)
+@[simp, grind =] theorem timeExpandedCost_road {u v : R} {t₁ t₂ : Fin T} (h : (u, v) ∈ N.roadEdge)
     (ht : t₁.val + N.roadFreeTime u v h ≤ t₂.val) :
     timeExpandedCost N T arrivalCost (TimeExpandedHom.road h ht) =
       ((t₂.val - t₁.val : ℕ) : ℝ) := rfl
 @[simp, grind =] theorem timeExpandedCost_junction {u v : R} {t₁ t₂ : Fin T}
-    (h : N.junctionEdge u v) (ht : t₂.val = t₁.val + N.junctionFreeTime u v h) :
+    (h : (u, v) ∈ N.junctionEdge) (ht : t₂.val = t₁.val + N.junctionFreeTime u v h) :
     timeExpandedCost N T arrivalCost (TimeExpandedHom.junction h ht) =
       ((t₂.val - t₁.val : ℕ) : ℝ) := rfl
 @[simp, grind =] theorem timeExpandedCost_regToArrival {v : R} {j : J} {t₁ t₂ : Fin T}
-    (h : N.destConn v j) (ht : t₂.val = t₁.val + N.destFreeTime v j h) :
+    (h : (v, j) ∈ N.destConn) (ht : t₂.val = t₁.val + N.destFreeTime v j h) :
     timeExpandedCost N T arrivalCost (TimeExpandedHom.regToArrival h ht) =
       ((t₂.val - t₁.val : ℕ) : ℝ) := rfl
 @[simp, grind =] theorem timeExpandedCost_arrivalToAimed (j : J) (t' t : Fin T) :
     timeExpandedCost N T arrivalCost (TimeExpandedHom.arrivalToAimed (N := N) j t' t) =
       arrivalCost j t' t := rfl
 /-- Real subtraction form of `timeExpandedCost` on a road segment link. -/
-theorem timeExpandedCost_road_eq_sub {u v : R} {t₁ t₂ : Fin T} (h : N.roadEdge u v)
+theorem timeExpandedCost_road_eq_sub {u v : R} {t₁ t₂ : Fin T} (h : (u, v) ∈ N.roadEdge)
     (ht : t₁.val + N.roadFreeTime u v h ≤ t₂.val) :
     timeExpandedCost N T arrivalCost (TimeExpandedHom.road h ht) =
       (t₂.val : ℝ) - (t₁.val : ℝ) := by rw [timeExpandedCost_road, Nat.cast_sub (by omega)]
 /-- Real subtraction form of `timeExpandedCost` on a junction link. -/
-theorem timeExpandedCost_junction_eq_sub {u v : R} {t₁ t₂ : Fin T} (h : N.junctionEdge u v)
+theorem timeExpandedCost_junction_eq_sub {u v : R} {t₁ t₂ : Fin T} (h : (u, v) ∈ N.junctionEdge)
     (ht : t₂.val = t₁.val + N.junctionFreeTime u v h) :
     timeExpandedCost N T arrivalCost (TimeExpandedHom.junction h ht) =
       (t₂.val : ℝ) - (t₁.val : ℝ) := by rw [timeExpandedCost_junction, Nat.cast_sub (by omega)]
 /-- On a junction link, `timeExpandedCost` equals the junction free-flow travel time. -/
-theorem timeExpandedCost_junction_eq_freeTime {u v : R} {t₁ t₂ : Fin T} (h : N.junctionEdge u v)
-    (ht : t₂.val = t₁.val + N.junctionFreeTime u v h) :
+theorem timeExpandedCost_junction_eq_freeTime {u v : R} {t₁ t₂ : Fin T}
+    (h : (u, v) ∈ N.junctionEdge) (ht : t₂.val = t₁.val + N.junctionFreeTime u v h) :
     timeExpandedCost N T arrivalCost (TimeExpandedHom.junction h ht) =
       (N.junctionFreeTime u v h : ℝ) := by
   rw [timeExpandedCost_junction, show t₂.val - t₁.val = N.junctionFreeTime u v h by omega]
 /-- Real subtraction form of `timeExpandedCost` on a destination connector link. -/
-theorem timeExpandedCost_regToArrival_eq_sub {v : R} {j : J} {t₁ t₂ : Fin T} (h : N.destConn v j)
-    (ht : t₂.val = t₁.val + N.destFreeTime v j h) :
+theorem timeExpandedCost_regToArrival_eq_sub {v : R} {j : J} {t₁ t₂ : Fin T}
+    (h : (v, j) ∈ N.destConn) (ht : t₂.val = t₁.val + N.destFreeTime v j h) :
     timeExpandedCost N T arrivalCost (TimeExpandedHom.regToArrival h ht) =
       (t₂.val : ℝ) - (t₁.val : ℝ) := by rw [timeExpandedCost_regToArrival, Nat.cast_sub (by omega)]
 /-- On a destination connector link, `timeExpandedCost` equals the destination connector free-flow
 travel time. -/
 theorem timeExpandedCost_regToArrival_eq_freeTime {v : R} {j : J} {t₁ t₂ : Fin T}
-    (h : N.destConn v j) (ht : t₂.val = t₁.val + N.destFreeTime v j h) :
+    (h : (v, j) ∈ N.destConn) (ht : t₂.val = t₁.val + N.destFreeTime v j h) :
     timeExpandedCost N T arrivalCost (TimeExpandedHom.regToArrival h ht) =
       (N.destFreeTime v j h : ℝ) := by
   rw [timeExpandedCost_regToArrival, show t₂.val - t₁.val = N.destFreeTime v j h by omega]
@@ -565,7 +568,7 @@ theorem timeExpandedCost_nonneg {arrivalCost : J → Fin T → Fin T → ℝ}
 /-- Extended capacity assignment in `WithTop ℝ` on the time-expanded network: infinite (`⊤`) on road
 segments, centroid connectors, and virtual arrival links, and equal to `N.junctionCap u v h` on
 junction links. -/
-def timeExpandedCapWithTop : TauCeti.Assignment (TimeExpandedHom N T) (WithTop ℝ)
+@[expose] def timeExpandedCapWithTop : TauCeti.Assignment (TimeExpandedHom N T) (WithTop ℝ)
   | _, _, .originToReg _ => ⊤ | _, _, .road _ _ => ⊤
   | _, _, .junction h _ => (N.junctionCap _ _ h : WithTop ℝ)
   | _, _, .regToArrival _ _ => ⊤ | _, _, .arrivalToAimed _ _ _ => ⊤
@@ -577,17 +580,17 @@ theorem timeExpandedCapWithTop_def {a b : TimeExpandedVertex R I J T}
       | .junction h _ => (N.junctionCap _ _ h : WithTop ℝ)
       | .regToArrival _ _ => ⊤ | .arrivalToAimed _ _ _ => ⊤ := by cases e <;> rfl
 @[simp, grind =] theorem timeExpandedCapWithTop_originToReg {i : I} {v : R} {t : Fin T}
-    (h : N.originConn i v) :
+    (h : (i, v) ∈ N.originConn) :
     timeExpandedCapWithTop N T (TimeExpandedHom.originToReg (T := T) (t := t) h) = ⊤ := rfl
-@[simp, grind =] theorem timeExpandedCapWithTop_road {u v : R} {t₁ t₂ : Fin T} (h : N.roadEdge u v)
-    (ht : t₁.val + N.roadFreeTime u v h ≤ t₂.val) :
+@[simp, grind =] theorem timeExpandedCapWithTop_road {u v : R} {t₁ t₂ : Fin T}
+    (h : (u, v) ∈ N.roadEdge) (ht : t₁.val + N.roadFreeTime u v h ≤ t₂.val) :
     timeExpandedCapWithTop N T (TimeExpandedHom.road h ht) = ⊤ := rfl
 @[simp, grind =] theorem timeExpandedCapWithTop_junction {u v : R} {t₁ t₂ : Fin T}
-    (h : N.junctionEdge u v) (ht : t₂.val = t₁.val + N.junctionFreeTime u v h) :
+    (h : (u, v) ∈ N.junctionEdge) (ht : t₂.val = t₁.val + N.junctionFreeTime u v h) :
     timeExpandedCapWithTop N T (TimeExpandedHom.junction h ht) =
       (N.junctionCap u v h : WithTop ℝ) := rfl
 @[simp, grind =] theorem timeExpandedCapWithTop_regToArrival {v : R} {j : J} {t₁ t₂ : Fin T}
-    (h : N.destConn v j) (ht : t₂.val = t₁.val + N.destFreeTime v j h) :
+    (h : (v, j) ∈ N.destConn) (ht : t₂.val = t₁.val + N.destFreeTime v j h) :
     timeExpandedCapWithTop N T (TimeExpandedHom.regToArrival h ht) = ⊤ := rfl
 @[simp, grind =] theorem timeExpandedCapWithTop_arrivalToAimed (j : J) (t' t : Fin T) :
     timeExpandedCapWithTop N T (TimeExpandedHom.arrivalToAimed (N := N) j t' t) = ⊤ := rfl
@@ -601,7 +604,7 @@ theorem timeExpandedCapWithTop_nonneg {a b : TimeExpandedVertex R I J T}
 
 /-- Finite-capped real capacity assignment on the time-expanded network, placing a uniform bound
 `M : ℝ` on uncapacitated links and `N.junctionCap u v h` on junction links. -/
-def timeExpandedCap (M : ℝ) : TauCeti.Assignment (TimeExpandedHom N T) ℝ
+@[expose] def timeExpandedCap (M : ℝ) : TauCeti.Assignment (TimeExpandedHom N T) ℝ
   | _, _, .originToReg _ => M | _, _, .road _ _ => M | _, _, .junction h _ => N.junctionCap _ _ h
   | _, _, .regToArrival _ _ => M | _, _, .arrivalToAimed _ _ _ => M
 
@@ -613,16 +616,16 @@ theorem timeExpandedCap_def {a b : TimeExpandedVertex R I J T} (e : TimeExpanded
       | .originToReg _ => M | .road _ _ => M | .junction h _ => N.junctionCap _ _ h
       | .regToArrival _ _ => M | .arrivalToAimed _ _ _ => M := by cases e <;> rfl
 @[simp, grind =] theorem timeExpandedCap_originToReg {i : I} {v : R} {t : Fin T}
-    (h : N.originConn i v) :
+    (h : (i, v) ∈ N.originConn) :
     timeExpandedCap N T M (TimeExpandedHom.originToReg (T := T) (t := t) h) = M := rfl
-@[simp, grind =] theorem timeExpandedCap_road {u v : R} {t₁ t₂ : Fin T} (h : N.roadEdge u v)
+@[simp, grind =] theorem timeExpandedCap_road {u v : R} {t₁ t₂ : Fin T} (h : (u, v) ∈ N.roadEdge)
     (ht : t₁.val + N.roadFreeTime u v h ≤ t₂.val) :
     timeExpandedCap N T M (TimeExpandedHom.road h ht) = M := rfl
 @[simp, grind =] theorem timeExpandedCap_junction {u v : R} {t₁ t₂ : Fin T}
-    (h : N.junctionEdge u v) (ht : t₂.val = t₁.val + N.junctionFreeTime u v h) :
+    (h : (u, v) ∈ N.junctionEdge) (ht : t₂.val = t₁.val + N.junctionFreeTime u v h) :
     timeExpandedCap N T M (TimeExpandedHom.junction h ht) = N.junctionCap u v h := rfl
 @[simp, grind =] theorem timeExpandedCap_regToArrival {v : R} {j : J} {t₁ t₂ : Fin T}
-    (h : N.destConn v j) (ht : t₂.val = t₁.val + N.destFreeTime v j h) :
+    (h : (v, j) ∈ N.destConn) (ht : t₂.val = t₁.val + N.destFreeTime v j h) :
     timeExpandedCap N T M (TimeExpandedHom.regToArrival h ht) = M := rfl
 @[simp, grind =] theorem timeExpandedCap_arrivalToAimed (j : J) (t' t : Fin T) :
     timeExpandedCap N T M (TimeExpandedHom.arrivalToAimed (N := N) j t' t) = M := rfl
@@ -645,7 +648,7 @@ theorem timeExpandedCap_le_timeExpandedCapWithTop (M : ℝ) {a b : TimeExpandedV
 
 /-- The time-expanded transportation network packaged as a `TauCeti.Network` with zero lower bounds
 and finite-capped upper bounds `timeExpandedCap N T M`. -/
-def timeExpandedNetwork (M : ℝ) (hM : 0 ≤ M) :
+@[expose] def timeExpandedNetwork (M : ℝ) (hM : 0 ≤ M) :
     TauCeti.Network ℝ (TimeExpandedVertex R I J T) :=
   TauCeti.Network.ofCapacity (TimeExpandedHom N T) (timeExpandedCap N T M)
     (fun {_ _} e ↦ timeExpandedCap_nonneg N T hM _ _ e)
@@ -671,7 +674,7 @@ variable {R I J : Type*}
 /-- Topological rank on vertices of the time-expanded graph:
 origins have rank `0`, regular nodes `(v, t)` have rank `t + 1`, actual-arrival nodes `(j, t')`
 have rank `t' + T + 2`, and aimed-arrival nodes `(j, t)` have rank `2 * T + 3`. -/
-def vertexRank (T : ℕ) : TimeExpandedVertex R I J T → ℕ
+@[expose] def vertexRank (T : ℕ) : TimeExpandedVertex R I J T → ℕ
   | .origin _ => 0 | .regular _ t => t.val + 1
   | .arrivalDest _ t' => t'.val + T + 2 | .aimedDest _ _ => 2 * T + 3
 
@@ -833,7 +836,7 @@ theorem walkCost_regular_to_regular (arrivalCost : J → Fin T → Fin T → ℝ
 private lemma origin_to_regular_decomp_aux {i : I} {b : TimeExpandedVertex R I J T}
     (p : TauCeti.ArrowWalk (TimeExpandedHom N T) (.origin i) b) :
     ∀ {v : R} {t : Fin T}, b = .regular v t →
-      ∃ (v₀ : R) (t_dep : Fin T) (h₀ : N.originConn i v₀)
+      ∃ (v₀ : R) (t_dep : Fin T) (h₀ : (i, v₀) ∈ N.originConn)
         (r : TauCeti.ArrowWalk (TimeExpandedHom N T) (.regular v₀ t_dep) (.regular v t)),
         HEq p (((TauCeti.ArrowWalk.nil (TimeExpandedVertex.origin i)).cons
           (TimeExpandedHom.originToReg (T := T) (t := t_dep) h₀)).comp r) := by
@@ -865,7 +868,7 @@ and the virtual arrival-cost link to `aimedDest j t_aim`. -/
 theorem exists_decomp_origin_to_aimedDest {i : I} {j : J} {t_aim : Fin T}
     (p : TauCeti.ArrowWalk (TimeExpandedHom N T) (.origin i) (.aimedDest j t_aim)) :
     ∃ (v₀ v_end : R) (t_dep t_end t_arr : Fin T)
-      (h₀ : N.originConn i v₀) (h_dest : N.destConn v_end j)
+      (h₀ : (i, v₀) ∈ N.originConn) (h_dest : (v_end, j) ∈ N.destConn)
       (ht_dest : t_arr.val = t_end.val + N.destFreeTime v_end j h_dest)
       (r : TauCeti.ArrowWalk (TimeExpandedHom N T) (.regular v₀ t_dep) (.regular v_end t_end)),
       p = ((((TauCeti.ArrowWalk.nil (TimeExpandedVertex.origin i)).cons
@@ -891,7 +894,7 @@ the origin connector free-flow time plus total elapsed time `t_arr - t_dep` plus
 schedule-delay cost `arrivalCost j t_arr t_aim`. -/
 theorem walkCost_origin_to_aimedDest (arrivalCost : J → Fin T → Fin T → ℝ)
     {i : I} {j : J} {v₀ v_end : R} {t_dep t_end t_arr t_aim : Fin T}
-    (h₀ : N.originConn i v₀) (h_dest : N.destConn v_end j)
+    (h₀ : (i, v₀) ∈ N.originConn) (h_dest : (v_end, j) ∈ N.destConn)
     (ht_dest : t_arr.val = t_end.val + N.destFreeTime v_end j h_dest)
     (r : TauCeti.ArrowWalk (TimeExpandedHom N T) (.regular v₀ t_dep) (.regular v_end t_end)) :
     TauCeti.walkCost (timeExpandedCost N T arrivalCost)
@@ -913,7 +916,7 @@ origin connector time, elapsed travel-plus-queue time `t_arr - t_dep`, and arriv
 theorem exists_walkCost_origin_to_aimedDest (arrivalCost : J → Fin T → Fin T → ℝ)
     {i : I} {j : J} {t_aim : Fin T}
     (p : TauCeti.ArrowWalk (TimeExpandedHom N T) (.origin i) (.aimedDest j t_aim)) :
-    ∃ (v₀ : R) (t_dep t_arr : Fin T) (h₀ : N.originConn i v₀),
+    ∃ (v₀ : R) (t_dep t_arr : Fin T) (h₀ : (i, v₀) ∈ N.originConn),
       t_dep.val ≤ t_arr.val ∧
         TauCeti.walkCost (timeExpandedCost N T arrivalCost) p =
           (N.originFreeTime i v₀ h₀ : ℝ) + ((t_arr.val : ℝ) - (t_dep.val : ℝ)) +
@@ -929,19 +932,20 @@ end TelescopingCost
 
 /-- A concrete three-node raw road network (`0` origin centroid, `1` junction, `2` destination
 centroid) with directed road links `0 → 1` and `1 → 2` and allowed turn `(0, 1, 2)`. -/
-def singleJunctionRawNetwork : RawRoadNetwork (Fin 3) where
-  adj u v := (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 2)
+@[expose] def singleJunctionRawNetwork : RawRoadNetwork (Fin 3) where
+  adj := {p | (p.1 = 0 ∧ p.2 = 1) ∨ (p.1 = 1 ∧ p.2 = 2)}
   irrefl v h := by rcases h with ⟨rfl, h⟩ | ⟨rfl, h⟩ <;> cases h
-  isOrigin v := v = 0; isDest v := v = 2; isJunction v := v = 1
+  isOrigin := {v | v = 0}; isDest := {v | v = 2}; isJunction := {v | v = 1}
   origin_disjoint_dest v h := by rcases h with ⟨rfl, h⟩; cases h
   junction_disjoint_origin v h := by rcases h with ⟨rfl, h⟩; cases h
   junction_disjoint_dest v h := by rcases h with ⟨rfl, h⟩; cases h
-  allowedTurn v₁ v₂ v₃ := v₁ = 0 ∧ v₂ = 1 ∧ v₃ = 2
+  allowedTurn := {t | t.1 = 0 ∧ t.2.1 = 1 ∧ t.2.2 = 2}
   allowedTurn_spec v₁ v₂ v₃ h := by
     rcases h with ⟨rfl, rfl, rfl⟩; exact ⟨rfl, Or.inl ⟨rfl, rfl⟩, Or.inr ⟨rfl, rfl⟩⟩
 
 theorem singleJunctionRawNetwork_def :
-    singleJunctionRawNetwork.adj = fun u v : Fin 3 ↦ (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 2) := rfl
+    singleJunctionRawNetwork.adj =
+      {p : Fin 3 × Fin 3 | (p.1 = 0 ∧ p.2 = 1) ∨ (p.1 = 1 ∧ p.2 = 2)} := rfl
 /-- Splitting `singleJunctionRawNetwork` produces a genuine junction turn link in `E_J` between the
 artificial incoming node `(0, 1)` and the artificial outgoing node `(1, 2)`. -/
 theorem splitJunctionEdge_singleJunctionRawNetwork :
@@ -953,10 +957,11 @@ theorem splitJunctionEdge_singleJunctionRawNetwork :
 origin (`Unit`), and a single destination (`Unit`): an origin connector `() → 0`, a point-queue
 road segment `0 → 1` with free-flow time `1`, a capacitated junction bottleneck `1 → 2` with
 free-flow time `1` and capacity `cap ≥ 0`, and a destination connector `2 → ()`. -/
-def bottleneckSpatialNetwork (cap : ℝ) (hcap : 0 ≤ cap) : SpatialNetwork (Fin 3) Unit Unit where
-  roadEdge u v := u = 0 ∧ v = 1; junctionEdge u v := u = 1 ∧ v = 2
+@[expose] def bottleneckSpatialNetwork (cap : ℝ) (hcap : 0 ≤ cap) :
+    SpatialNetwork (Fin 3) Unit Unit where
+  roadEdge := {p | p.1 = 0 ∧ p.2 = 1}; junctionEdge := {p | p.1 = 1 ∧ p.2 = 2}
   disjoint_edges u v h := by rcases h with ⟨⟨rfl, _⟩, ⟨h1, _⟩⟩; cases h1
-  originConn _ v := v = 0; destConn v _ := v = 2
+  originConn := {p | p.2 = 0}; destConn := {p | p.1 = 2}
   roadFreeTime _ _ _ := 1; junctionFreeTime _ _ _ := 1
   originFreeTime _ _ _ := 0; destFreeTime _ _ _ := 0
   junctionCap _ _ _ := cap; junctionCap_nonneg _ _ _ := hcap
@@ -965,38 +970,38 @@ section BottleneckExamples
 variable (cap : ℝ) (hcap : 0 ≤ cap)
 
 theorem bottleneckSpatialNetwork_def :
-    (bottleneckSpatialNetwork cap hcap).roadEdge = fun u v : Fin 3 ↦ u = 0 ∧ v = 1 := rfl
+    (bottleneckSpatialNetwork cap hcap).roadEdge = {p : Fin 3 × Fin 3 | p.1 = 0 ∧ p.2 = 1} := rfl
 /-- The origin connector `() → 0` in `bottleneckSpatialNetwork`. -/
 theorem bottleneckSpatialNetwork_originConn :
-    (bottleneckSpatialNetwork cap hcap).originConn () 0 := rfl
+    (((), 0) : Unit × Fin 3) ∈ (bottleneckSpatialNetwork cap hcap).originConn := rfl
 /-- The road link `0 → 1` in `bottleneckSpatialNetwork`. -/
 theorem bottleneckSpatialNetwork_roadEdge :
-    (bottleneckSpatialNetwork cap hcap).roadEdge 0 1 := ⟨rfl, rfl⟩
+    ((0, 1) : Fin 3 × Fin 3) ∈ (bottleneckSpatialNetwork cap hcap).roadEdge := ⟨rfl, rfl⟩
 /-- The junction bottleneck link `1 → 2` in `bottleneckSpatialNetwork`. -/
 theorem bottleneckSpatialNetwork_junctionEdge :
-    (bottleneckSpatialNetwork cap hcap).junctionEdge 1 2 := ⟨rfl, rfl⟩
+    ((1, 2) : Fin 3 × Fin 3) ∈ (bottleneckSpatialNetwork cap hcap).junctionEdge := ⟨rfl, rfl⟩
 /-- The destination connector `2 → ()` in `bottleneckSpatialNetwork`. -/
 theorem bottleneckSpatialNetwork_destConn :
-    (bottleneckSpatialNetwork cap hcap).destConn 2 () := rfl
+    ((2, ()) : Fin 3 × Unit) ∈ (bottleneckSpatialNetwork cap hcap).destConn := rfl
 @[simp] theorem bottleneckSpatialNetwork_roadFreeTime {u v : Fin 3}
-    (h : (bottleneckSpatialNetwork cap hcap).roadEdge u v) :
+    (h : (u, v) ∈ (bottleneckSpatialNetwork cap hcap).roadEdge) :
     (bottleneckSpatialNetwork cap hcap).roadFreeTime u v h = 1 := rfl
 @[simp] theorem bottleneckSpatialNetwork_junctionFreeTime {u v : Fin 3}
-    (h : (bottleneckSpatialNetwork cap hcap).junctionEdge u v) :
+    (h : (u, v) ∈ (bottleneckSpatialNetwork cap hcap).junctionEdge) :
     (bottleneckSpatialNetwork cap hcap).junctionFreeTime u v h = 1 := rfl
 @[simp] theorem bottleneckSpatialNetwork_originFreeTime {i : Unit} {v : Fin 3}
-    (h : (bottleneckSpatialNetwork cap hcap).originConn i v) :
+    (h : (i, v) ∈ (bottleneckSpatialNetwork cap hcap).originConn) :
     (bottleneckSpatialNetwork cap hcap).originFreeTime i v h = 0 := rfl
 @[simp] theorem bottleneckSpatialNetwork_destFreeTime {v : Fin 3} {j : Unit}
-    (h : (bottleneckSpatialNetwork cap hcap).destConn v j) :
+    (h : (v, j) ∈ (bottleneckSpatialNetwork cap hcap).destConn) :
     (bottleneckSpatialNetwork cap hcap).destFreeTime v j h = 0 := rfl
 @[simp] theorem bottleneckSpatialNetwork_junctionCap {u v : Fin 3}
-    (h : (bottleneckSpatialNetwork cap hcap).junctionEdge u v) :
+    (h : (u, v) ∈ (bottleneckSpatialNetwork cap hcap).junctionEdge) :
     (bottleneckSpatialNetwork cap hcap).junctionCap u v h = cap := rfl
 
 /-- Five-step walk in `bottleneckSpatialNetwork` from departure time `t_dep` into `road` reaching
 node `1` at time `t_mid` and arriving at aimed time `t = 3`. -/
-def bottleneckWalk (t_dep t_mid : Fin 5) (ht_road : t_dep.val + 1 ≤ t_mid.val)
+@[expose] def bottleneckWalk (t_dep t_mid : Fin 5) (ht_road : t_dep.val + 1 ≤ t_mid.val)
     (ht_junc : (3 : ℕ) = t_mid.val + 1) :
     TauCeti.ArrowWalk (TimeExpandedHom (bottleneckSpatialNetwork cap hcap) 5)
       (.origin ()) (.aimedDest () ⟨3, by omega⟩) :=
@@ -1036,7 +1041,7 @@ theorem walkCost_bottleneckWalk (arrivalCost : Unit → Fin 5 → Fin 5 → ℝ)
 /-- Free-flow path in `bottleneckSpatialNetwork` over `T = 5` steps: departs at `t = 1`, crosses
 road `0 → 1` in 1 step (no queue wait), crosses bottleneck `1 → 2` in 1 step, and arrives on time
 at `t = 3`. -/
-def bottleneckFreeFlowPath :
+@[expose] def bottleneckFreeFlowPath :
     TauCeti.SimplePath (TimeExpandedHom (bottleneckSpatialNetwork cap hcap) 5)
       (.origin ()) (.aimedDest () ⟨3, by omega⟩) :=
   ⟨bottleneckWalk cap hcap ⟨1, by omega⟩ ⟨2, by omega⟩ (Nat.le_refl 2) rfl,
@@ -1052,7 +1057,7 @@ theorem bottleneckFreeFlowPath_def :
 /-- Queued path in `bottleneckSpatialNetwork` over `T = 5` steps: departs early at `t = 0`, waits
 1 time step in the point queue on road `0 → 1` (`0 → 2`), crosses bottleneck `1 → 2` (`2 → 3`),
 and arrives on time at `t = 3`. -/
-def bottleneckQueuedPath :
+@[expose] def bottleneckQueuedPath :
     TauCeti.SimplePath (TimeExpandedHom (bottleneckSpatialNetwork cap hcap) 5)
       (.origin ()) (.aimedDest () ⟨3, by omega⟩) :=
   ⟨bottleneckWalk cap hcap ⟨0, by omega⟩ ⟨2, by omega⟩ (Nat.le_succ 1) rfl,

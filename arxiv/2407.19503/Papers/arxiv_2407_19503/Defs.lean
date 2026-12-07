@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xiang-Gen Xia, Wei Wang, "Discrete Spectrum
-   Analysis of Vector OFDM Signals", arXiv:2407.19503 (v1), https://arxiv.org/abs/2407.19503.
+   Analysis of Vector OFDM Signals", arXiv:2407.19503 (v2), https://arxiv.org/abs/2407.19503.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import PaperLib.LinearAlgebra.Matrix.TwistedCirculant
 
 This module formalizes the discrete signal, discrete spectrum, twiddle modulation, and block-matrix
 definitions from Section II of Xiang-Gen Xia and Wei Wang, *Discrete Spectrum Analysis of Vector
-OFDM Signals* (`arXiv:2407.19503v1`), proved under standard Lean axioms.
+OFDM Signals* (`arXiv:2407.19503v2`), proved under standard Lean axioms.
 
 Given vector size `M` and IFFT size `N`, an array of information symbol vectors
 `x : Fin N → Fin M → ℂ` (eq. (0)) is transformed component-wise along the subcarrier index `k`
@@ -48,7 +48,7 @@ column-partitioned submatrices of `W_M` and `I_M` appearing in the local precodi
 ## Source correspondence
 
 * `paper_1c.tex`, Section II, equations `(0)`–`(5)`, `W_K` definition
-  on line 219, and equations `(7)`–`(10)` (`arXiv:2407.19503v1`).
+  on line 219, and equations `(7)`–`(10)` (`arXiv:2407.19503v2`).
 -/
 
 public section

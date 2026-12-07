@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Saad Kriouile, Mohamad Assaad, Amira
    Alloum, Touraj Soleymani, "Optimal Denial-of-Service Attacks Against Partially-Observable
-   Real-Time Monitoring Systems", arXiv:2409.16794 (v1), https://arxiv.org/abs/2409.16794.
+   Real-Time Monitoring Systems", arXiv:2409.16794 (v2), https://arxiv.org/abs/2409.16794.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecificLimits.Normed
 
 This module formalizes Algorithm 2 (`Whittle's Index Jamming Policy`), intended-domain joint
 non-vacuity witnesses for Sections 4.1 and 4.2, and genuine-carrier counterexamples for all
-compiled source discrepancies in `main.tex` (`arXiv:2409.16794v1`) under
+compiled source discrepancies in `main.tex` (`arXiv:2409.16794v2`) under
 standard Lean axioms.
 
 ## Main declarations
@@ -47,7 +47,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2409.16794v1`):
+* `main.tex` (`arXiv:2409.16794v2`):
   * Section 3.3 (Algorithm 2, `main.tex:747-754`): `whittleScore`, `whittleHigher`, `whittleRank`,
     `whittleIndexAction`, `sum_whittleScore_le_whittleIndexAction`, `whittleIndexCausalPolicy`,
     `isBudgetFeasiblePolicy_whittleIndexCausalPolicy`,

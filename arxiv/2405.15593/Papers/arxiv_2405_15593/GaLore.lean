@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Ionut-Vlad Modoranu, Mher Safaryan, Grigory
    Malinovsky, Eldar Kurtic, Thomas Robert, Peter Richtarik, Dan Alistarh, "MicroAdam: Accurate
    Adaptive Optimization with Low Space Overhead and Provable Convergence", arXiv:2405.15593
-   (v1), https://arxiv.org/abs/2405.15593v1. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2405.15593v2. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -18,7 +18,7 @@ public import Mathlib.Topology.Algebra.Module.FiniteDimension
 # Error Feedback Applied to GaLore
 
 Analytical characterization of the error-feedback mechanism combined with low-rank subspace
-projection (GaLore) from Appendix F of `arXiv:2405.15593v1`, formalized under standard Lean axioms
+projection (GaLore) from Appendix F of `arXiv:2405.15593v2`, formalized under standard Lean axioms
 on `Submodule ℝ (EuclideanSpace ℝ (Fin d))` via `Submodule.starProjection`.
 
 ## Main declarations
@@ -36,7 +36,7 @@ on `Submodule ℝ (EuclideanSpace ℝ (Fin d))` via `Submodule.starProjection`.
 
 ## Source correspondence
 
-- `MicroAdam_CameraReady.tex` (`arXiv:2405.15593v1`):
+- `MicroAdam_CameraReady.tex` (`arXiv:2405.15593v2`):
   - `\label{appendix:EF-GaLore}` (Appendix F.1, line 1659): fixed-subspace induction, error-feedback
     discarding, and linear error accumulation in $L^\perp$.
   - `\label{appendix:EF-GaLore}` (Appendix F.1, lines 1661–1663): composed orthogonal-projection
@@ -45,7 +45,7 @@ on `Submodule ℝ (EuclideanSpace ℝ (Fin d))` via `Submodule.starProjection`.
 
 ## Formalization Notes
 
-None (note on line 1663 of `arXiv:2405.15593v1`: the upper composition index in the displayed sum
+None (note on line 1663 of `arXiv:2405.15593v2`: the upper composition index in the displayed sum
 for $a_{kT}$ is written $\overset{t}{\circ}$ for $t = kT - 1$; formalized at the exact index
 $kT - 1$ in `gaLoreEF_unloading_at_update`).
 -/

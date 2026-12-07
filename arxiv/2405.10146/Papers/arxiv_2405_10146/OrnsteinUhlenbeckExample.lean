@@ -14,23 +14,29 @@ public import PaperLib.Probability.Diffusion.OrnsteinUhlenbeckCovariance
 public import PaperLib.Probability.MarkovProcess.PathLawFamily
 public import Papers.arxiv_2405_10146.MethodInstantiations
 
+import Mathlib.Probability.Independence.InfinitePi
+
 /-!
 # Section 7.1 Scaling Experiment: Ornstein–Uhlenbeck State Estimation with DEnKF
 
 Formalization of the Ornstein–Uhlenbeck state-estimation scaling example
-(`\label{sec:scale:c1}`, `ms.tex:457–476`) of Arne Bouillon, Toon
+(Section 7.1, `ms.tex:457–476`) of Arne Bouillon, Toon
 Ingelaere, and Giovanni Samaey, *Single-ensemble multilevel Monte Carlo for discrete ensemble Kalman
-methods* (`arXiv:2405.10146v1`, `ms.tex`), proved under standard
+methods* (`arXiv:2405.10146v2`, `ms.tex`), proved under standard
 Lean axioms:
 
 1. **Exact forward model and Milstein hierarchy**: on the canonical Wiener path space
    `ouOmega = C(ℝ≥0, ℝ)` equipped with `ouMeasure = ProbabilityTheory.canonicalWienerMeasure`,
-   the SDE $\mathrm{d}u = -u\,\mathrm{d}t + \tfrac{1}{2}\,\mathrm{d}W_t$ over $\Delta t = 1$
-   is represented pathwise by `ouExactModel` (with exact Gaussian innovation law
-   `ouExactGaussianNoise ~ N(0, (σ²/2)(1 - e^{-2}))`) and approximated by the dyadic Milstein
-   hierarchy `ouMilsteinModel ℓ` at step size $\Delta t_\ell = 2^{-\ell}$ and cost `ouCost ℓ = 2^ℓ`.
-2. **Verification of Assumption 1 (`β = 2`, `γ = 1`)**: `isModelHierarchy_ouMilstein` and
-   `isModelHierarchyCostLower_ouCost` via Paley–Wiener–Zygmund $L^2$ kernel error estimates and
+   the SDE $\mathrm{d}u = -u\,\mathrm{d}t + \tfrac{1}{2}\,\mathrm{d}W_t$ over $[n, n + 1]$ is
+   represented pathwise via the measure-preserving Brownian increment shift
+   `wienerShift n` (`t ↦ ω (t + n) - ω n`) by `ouExactModelStep n` (with exact Gaussian
+   innovation law `ouExactGaussianNoiseStep n ~ N(0, (σ²/2)(1 - e^{-2}))`) and approximated by
+   the dyadic Milstein hierarchy `ouMilsteinModelStep n ℓ` at step size $\Delta t_\ell = 2^{-\ell}$
+   and cost `ouCost ℓ = 2^ℓ`, with unit-interval increment paths `wienerUnitIncrement n` and
+   update noises `ouNoise n` proved mutually independent across cycles `n`.
+2. **Verification of Assumption 1 (`β = 2`, `γ = 1`)**: `isModelHierarchy_ouMilsteinStep`
+   (and single-cycle template `isModelHierarchy_ouMilstein`) and `isModelHierarchyCostLower_ouCost`
+   via Paley–Wiener–Zygmund $L^2$ kernel error estimates, `measurePreserving_wienerShift`, and
    Gaussian $L^p$ scaling.
 3. **End-to-end DEnKF multilevel and single-level rates**:
    `ou_denkf_multilevel_convergence_and_cost`,
@@ -44,12 +50,15 @@ Lean axioms:
 ## Source correspondence
 
 Anchored to `ms.tex`, Section 7.1:
-* `\label{eq:scale:c1:ou}` ($\mathrm{d}u = -u\,\mathrm{d}t + \tfrac{1}{2}\,\mathrm{d}W_t$,
+* Equation (26) (`ms.tex:459`, $\mathrm{d}u = -u\,\mathrm{d}t + \tfrac{1}{2}\,\mathrm{d}W_t$,
   $u(0) = 1$, $H = 1$, $\Gamma = 0.04 I$): `ouInitState`, `ouObsH`, `ouGamma`, `ouGamma_posDef`,
-  `ouExactGaussianNoise`, `hasLaw_ouExactGaussianNoise`, `ouExactModel`, `ouExactModel_eq`,
-  `ouMilsteinGridPt`, `ouMilsteinSteps`, `ouMilsteinModel`, `ouCost`, `ouNoise`, `hasLaw_ouNoise`.
+  `wienerShift`, `measurePreserving_wienerShift`, `wienerUnitIncrement`,
+  `iIndepFun_wienerUnitIncrement`, `ouExactGaussianNoise`, `ouExactGaussianNoiseStep`,
+  `hasLaw_ouExactGaussianNoise`, `ouExactModel`, `ouExactModelStep`, `ouExactModel_eq`,
+  `ouMilsteinGridPt`, `ouMilsteinSteps`, `ouMilsteinModel`, `ouMilsteinModelStep`, `ouCost`,
+  `ouNoise`, `hasLaw_ouNoise`, `iIndepFun_ouNoise`.
 * Convergence and cost parameters $\beta = 2$, $\gamma = 1$: `isModelHierarchy_ouMilstein`,
-  `isModelHierarchyCostLower_ouCost`.
+  `isModelHierarchy_ouMilsteinStep`, `isModelHierarchyCostLower_ouCost`.
 * DEnKF multilevel & single-level predictions: `ou_denkf_multilevel_convergence_and_cost`,
   `ou_denkf_mlEnsembleQoI_error_asymptoticLe_rpow_one_sub`,
   `ou_denkf_mlEnsembleQoI_error_asymptoticLe_cost_rpow`,
@@ -59,7 +68,10 @@ Anchored to `ms.tex`, Section 7.1:
 
 ## Formalization Notes
 
-None.
+* The single-cycle `[0, 1]` templates `ouExactModel` and `ouMilsteinModel` match the
+  step-independent framework signature (`ms.tex:181`), while `ouExactModelStep n`,
+  `ouMilsteinModelStep n`, and `ouNoise n` shift the Brownian path by `wienerShift n` so each
+  assimilation cycle `n` uses independent Wiener increments on `[n, n + 1]` (`ms.tex:460,473`).
 -/
 
 public section
@@ -83,7 +95,7 @@ abbrev ouOmega : Type := C(ℝ≥0, ℝ)
 /-- Canonical Wiener probability measure on `ouOmega`. -/
 abbrev ouMeasure : Measure ouOmega := ProbabilityTheory.canonicalWienerMeasure
 
-/-- Cost `2^ℓ` of one Milstein evaluation at level `ℓ` (`\label{sec:scale:c1}`, `γ = 1`). -/
+/-- Cost `2^ℓ` of one Milstein evaluation at level `ℓ` (Section 7.1, `γ = 1`). -/
 def ouCost (ℓ : ℕ) : ℝ := (2 : ℝ) ^ ℓ
 
 /-- Definitional expansion of `ouCost`. -/
@@ -117,13 +129,176 @@ theorem ouInitState_apply (ω : ouOmega) :
     ouInitState ω = WithLp.toLp 2 (fun _ : Fin 1 ↦ (1 : ℝ)) := by
   unfold ouInitState; rfl
 
-/-- Standard normal update-noise sequence on `ouOmega` (given by `W_1`). -/
-def ouNoise (_ : ℕ) (ω : ouOmega) : EuclideanSpace ℝ (Fin 1) :=
-  WithLp.toLp 2 (fun _ : Fin 1 ↦ ω 1)
+/-- Continuous path increment-shift operator `t ↦ ω (t + n) - ω n` mapping `[n, ∞)` to
+`[0, ∞)`. -/
+@[expose] def wienerShift (n : ℕ) (ω : ouOmega) : ouOmega :=
+  ⟨fun t ↦ ω (t + n) - ω n, by fun_prop⟩
+
+/-- Definitional expansion of `wienerShift`. -/
+theorem wienerShift_def (n : ℕ) (ω : ouOmega) :
+    wienerShift n ω = ⟨fun t ↦ ω (t + n) - ω n, by fun_prop⟩ := by
+  unfold wienerShift; rfl
+
+/-- Pointwise evaluation of `wienerShift`. -/
+@[simp, grind =]
+theorem wienerShift_apply (n : ℕ) (ω : ouOmega) (t : ℝ≥0) :
+    wienerShift n ω t = ω (t + n) - ω n := by
+  unfold wienerShift; rfl
+
+/-- Continuity of `wienerShift n` on `ouOmega`. -/
+theorem continuous_wienerShift (n : ℕ) : Continuous (wienerShift n) :=
+  ContinuousMap.continuous_of_continuous_uncurry _ (by
+    have h1 : Continuous (fun p : ouOmega × ℝ≥0 ↦ p.1 (p.2 + n)) :=
+      continuous_eval.comp (continuous_fst.prodMk (continuous_snd.add continuous_const))
+    have h2 : Continuous (fun p : ouOmega × ℝ≥0 ↦ p.1 (n : ℝ≥0)) :=
+      continuous_eval.comp (continuous_fst.prodMk continuous_const)
+    exact h1.sub h2)
+
+/-- Measurability of `wienerShift n` on `ouOmega`. -/
+theorem measurable_wienerShift (n : ℕ) : Measurable (wienerShift n) :=
+  (continuous_wienerShift n).measurable
+
+/-- Unit-interval Brownian increment path `t ↦ ω (n + t) - ω n` on `[0, 1]` for cycle `n`. -/
+def wienerUnitIncrement (n : ℕ) (ω : ouOmega) : C(unitInterval, ℝ) :=
+  ⟨fun t ↦ ω ((n : ℝ≥0) + (t : ℝ).toNNReal) - ω n, by fun_prop⟩
+
+/-- Definitional expansion of `wienerUnitIncrement`. -/
+theorem wienerUnitIncrement_def (n : ℕ) (ω : ouOmega) :
+    wienerUnitIncrement n ω =
+      ⟨fun t ↦ ω ((n : ℝ≥0) + (t : ℝ).toNNReal) - ω n, by fun_prop⟩ := by
+  unfold wienerUnitIncrement; rfl
+
+/-- Pointwise evaluation of `wienerUnitIncrement`. -/
+@[simp, grind =]
+theorem wienerUnitIncrement_apply (n : ℕ) (ω : ouOmega) (t : unitInterval) :
+    wienerUnitIncrement n ω t = ω ((n : ℝ≥0) + (t : ℝ).toNNReal) - ω n := by
+  unfold wienerUnitIncrement; rfl
+
+/-- Continuity of `wienerUnitIncrement n`. -/
+theorem continuous_wienerUnitIncrement (n : ℕ) : Continuous (wienerUnitIncrement n) :=
+  ContinuousMap.continuous_of_continuous_uncurry _ (by
+    have h1 : Continuous (fun p : ouOmega × unitInterval ↦
+        p.1 ((n : ℝ≥0) + (p.2 : ℝ).toNNReal)) :=
+      continuous_eval.comp (continuous_fst.prodMk (continuous_const.add (by fun_prop)))
+    have h2 : Continuous (fun p : ouOmega × unitInterval ↦ p.1 (n : ℝ≥0)) :=
+      continuous_eval.comp (continuous_fst.prodMk continuous_const)
+    exact h1.sub h2)
+
+/-- Measurability of `wienerUnitIncrement n`. -/
+theorem measurable_wienerUnitIncrement (n : ℕ) : Measurable (wienerUnitIncrement n) :=
+  (continuous_wienerUnitIncrement n).measurable
+
+/-- Shifting `canonicalWienerMeasure` to `[n, ∞)` via `wienerShift n` preserves `ouMeasure`. -/
+theorem measurePreserving_wienerShift (n : ℕ) :
+    MeasurePreserving (wienerShift n) ouMeasure ouMeasure := by
+  refine ⟨measurable_wienerShift n, ?_⟩
+  have hglue : ouMeasure = (ouMeasure.prod ouMeasure).map (fun p ↦ gluePath n p.1 p.2) :=
+    (map_gluePath_canonicalWienerMeasure n).symm
+  have hcomp :
+      (wienerShift n) ∘ (fun p : ouOmega × ouOmega ↦ gluePath n p.1 p.2) =ᵐ[
+        ouMeasure.prod ouMeasure] Prod.snd := by
+    have hz : ∀ᵐ ω ∂ouMeasure, ω 0 = 0 := by
+      have hm : Measurable (fun ω : ouOmega ↦ ω 0) :=
+        (continuous_eval.comp (continuous_id.prodMk continuous_const)).measurable
+      have h0 : HasLaw (fun ω : ouOmega ↦ ω 0) (gaussianReal 0 0) ouMeasure := by
+        simpa using isPreBrownianReal_eval_canonicalWienerMeasure.hasLaw_eval 0
+      rw [ae_iff]
+      calc ouMeasure {ω | ¬ω 0 = 0}
+          = ouMeasure ((fun ω : ouOmega ↦ ω 0) ⁻¹' ({0}ᶜ : Set ℝ)) := rfl
+        _ = (ouMeasure.map (fun ω : ouOmega ↦ ω 0)) ({0}ᶜ : Set ℝ) :=
+            (Measure.map_apply hm (measurableSet_singleton 0).compl).symm
+        _ = 0 := by rw [h0.map_eq, gaussianReal_zero_var]; simp
+    have hz_prod : ∀ᵐ p : ouOmega × ouOmega ∂(ouMeasure.prod ouMeasure), p.2 0 = 0 :=
+      Measure.quasiMeasurePreserving_snd.ae hz
+    filter_upwards [hz_prod] with p hp
+    ext t
+    simp only [Function.comp_apply, wienerShift_apply, gluePath_apply]
+    have hmin1 : min (t + (n : ℝ≥0)) (n : ℝ≥0) = (n : ℝ≥0) := min_eq_right le_add_self
+    have hmin2 : min (n : ℝ≥0) (n : ℝ≥0) = (n : ℝ≥0) := min_self _
+    rw [hmin1, hmin2, add_tsub_cancel_right, tsub_self, hp, sub_zero, sub_self, add_zero]
+    ring
+  calc ouMeasure.map (wienerShift n)
+      = ((ouMeasure.prod ouMeasure).map (fun p ↦ gluePath n p.1 p.2)).map (wienerShift n) := by
+          conv_lhs => rw [hglue]
+    _ = (ouMeasure.prod ouMeasure).map
+          ((wienerShift n) ∘ fun p : ouOmega × ouOmega ↦ gluePath n p.1 p.2) := by
+          rw [Measure.map_map (measurable_wienerShift n) (measurable_uncurry_gluePath n)]
+    _ = (ouMeasure.prod ouMeasure).map Prod.snd := Measure.map_congr hcomp
+    _ = (ouMeasure.prod ouMeasure).snd := rfl
+    _ = ouMeasure := by simp
+
+private lemma iIndepFun_map {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
+    {μ : Measure α} {g : α → β} (hg : Measurable g)
+    {ι : Type*} {γ : ι → Type*} [mγ : ∀ i, MeasurableSpace (γ i)]
+    {f : ∀ i, β → γ i} (hf : ∀ i, Measurable (f i))
+    (h : iIndepFun (fun i x ↦ f i (g x)) μ) :
+    iIndepFun f (μ.map g) := by
+  rw [iIndepFun_iff] at h ⊢
+  intro s A hA
+  choose B hB hBeq using fun i hi ↦ hA i hi
+  have hAm : ∀ i ∈ s, MeasurableSet (A i) := fun i hi ↦ by
+    rw [← hBeq i hi]; exact (hB i hi).preimage (hf i)
+  rw [Measure.map_apply hg (Finset.measurableSet_biInter s hAm), Set.preimage_iInter₂]
+  have hBm : ∀ i ∈ s, MeasurableSet[(mγ i).comap (fun x ↦ f i (g x))] (g ⁻¹' A i) :=
+    fun i hi ↦ ⟨B i hi, hB i hi, by rw [← hBeq i hi]; rfl⟩
+  rw [h s hBm]
+  exact Finset.prod_congr rfl fun i hi ↦ (Measure.map_apply hg (hAm i hi)).symm
+
+/-- Under `ouMeasure`, the unit-interval Brownian increment paths `wienerUnitIncrement n` are
+mutually independent across assimilation steps `n`. -/
+theorem iIndepFun_wienerUnitIncrement : iIndepFun wienerUnitIncrement ouMeasure := by
+  let center : C(unitInterval, ℝ) → C(unitInterval, ℝ) :=
+    fun γ ↦ ⟨fun t ↦ γ t - γ 0, by fun_prop⟩
+  have hcenter_cont : Continuous center :=
+    ContinuousMap.continuous_of_continuous_uncurry _ (by
+      have h1 : Continuous (fun p : C(unitInterval, ℝ) × unitInterval ↦ p.1 p.2) :=
+        continuous_eval
+      have h2 : Continuous (fun p : C(unitInterval, ℝ) × unitInterval ↦ p.1 0) :=
+        continuous_eval.comp (continuous_fst.prodMk continuous_const)
+      exact h1.sub h2)
+  have hcenter_meas : Measurable center := hcenter_cont.measurable
+  have hcomp_eq : ∀ n (γ : ℕ → C(unitInterval, ℝ)),
+      wienerUnitIncrement n (gluedWienerPath γ) = center (γ n) := fun n γ ↦ by
+    ext t
+    simp only [wienerUnitIncrement_apply, gluedWienerPath_apply, center, ContinuousMap.coe_mk]
+    let r : ℝ≥0 := (n : ℝ≥0) + (t : ℝ).toNNReal
+    have htle : (t : ℝ).toNNReal ≤ 1 := by simpa using Real.toNNReal_le_toNNReal t.2.2
+    have ht : r ∈ Set.Icc (n : ℝ≥0) ((n : ℝ≥0) + 1) :=
+      ⟨le_self_add, add_le_add_right htle _⟩
+    change gluedWienerProcess r γ - gluedWienerProcess (n : ℝ≥0) γ = γ n t - γ n 0
+    rw [gluedWienerProcess_eq_on_Icc n ht γ, gluedWienerProcess_natCast]
+    have ht_real : (r : ℝ) = (n : ℝ) + t.1 := by
+      simp [r, Real.coe_toNNReal t.1 t.2.1]
+    have ht_eq : (⟨(r : ℝ) - (n : ℝ), by
+        rw [ht_real, add_sub_cancel_left]; exact t.2⟩ : unitInterval) = t := by
+      apply Subtype.ext
+      dsimp only
+      rw [ht_real, add_sub_cancel_left]
+    rw [ht_eq, add_sub_cancel_left]
+  have hindep_pi : iIndepFun (fun n (γ : ℕ → C(unitInterval, ℝ)) ↦ center (γ n))
+      stdWienerInfinitePi := by
+    rw [stdWienerInfinitePi_def]
+    exact iIndepFun_infinitePi (X := fun _ ↦ center) (fun _ ↦ hcenter_meas)
+  have hcomp_fun : (fun n (γ : ℕ → C(unitInterval, ℝ)) ↦
+      wienerUnitIncrement n (gluedWienerPath γ)) = fun n γ ↦ center (γ n) := by
+    funext n γ
+    exact hcomp_eq n γ
+  have hindep_comp : iIndepFun (fun n γ ↦ wienerUnitIncrement n (gluedWienerPath γ))
+      stdWienerInfinitePi := by
+    rw [hcomp_fun]
+    exact hindep_pi
+  dsimp only [ouMeasure]
+  rw [canonicalWienerMeasure_def]
+  exact iIndepFun_map measurable_gluedWienerPath measurable_wienerUnitIncrement hindep_comp
+
+/-- Standard normal update-noise sequence on `ouOmega`, given by the `[n, n + 1]` Brownian
+increment `W(n + 1) - W(n)`. -/
+def ouNoise (n : ℕ) (ω : ouOmega) : EuclideanSpace ℝ (Fin 1) :=
+  WithLp.toLp 2 (fun _ : Fin 1 ↦ ω ((n : ℝ≥0) + 1) - ω (n : ℝ≥0))
 
 /-- Definitional expansion of `ouNoise`. -/
 theorem ouNoise_def (n : ℕ) (ω : ouOmega) :
-    ouNoise n ω = WithLp.toLp 2 (fun _ : Fin 1 ↦ ω 1) := by
+    ouNoise n ω = WithLp.toLp 2 (fun _ : Fin 1 ↦ ω ((n : ℝ≥0) + 1) - ω (n : ℝ≥0)) := by
   unfold ouNoise; rfl
 
 /-- Exact unit-time Ornstein–Uhlenbeck stochastic innovation $\xi = \int_0^1 e^{-(1-s)} \tfrac{1}{2}
@@ -137,7 +312,16 @@ theorem ouExactGaussianNoise_def (ω : ouOmega) :
       ornsteinUhlenbeckPathwise 1 0 (1 / 2 : ℝ) 0 (fun t (ω' : ouOmega) ↦ ω' t) 1 ω := by
   unfold ouExactGaussianNoise; rfl
 
-/-- Exact forward operator $\mathcal{G}(u)$ evolving
+/-- Step-indexed exact Ornstein–Uhlenbeck stochastic innovation on `[n, n + 1]`. -/
+def ouExactGaussianNoiseStep (n : ℕ) (ω : ouOmega) : ℝ :=
+  ouExactGaussianNoise (wienerShift n ω)
+
+/-- Definitional expansion of `ouExactGaussianNoiseStep`. -/
+theorem ouExactGaussianNoiseStep_def (n : ℕ) (ω : ouOmega) :
+    ouExactGaussianNoiseStep n ω = ouExactGaussianNoise (wienerShift n ω) := by
+  unfold ouExactGaussianNoiseStep; rfl
+
+/-- Single-cycle `[0, 1]` template for the exact forward operator $\mathcal{G}(u)$ evolving
 $\mathrm{d}u = -u\,\mathrm{d}t + \tfrac{1}{2}\,\mathrm{d}W_t$ over $\Delta t = 1$. -/
 def ouExactModel (u : EuclideanSpace ℝ (Fin 1)) (ω : ouOmega) : EuclideanSpace ℝ (Fin 1) :=
   WithLp.toLp 2 fun _ ↦
@@ -149,8 +333,20 @@ theorem ouExactModel_def (u : EuclideanSpace ℝ (Fin 1)) (ω : ouOmega) :
       ornsteinUhlenbeckPathwise 1 0 (1 / 2 : ℝ) (u 0) (fun t (ω' : ouOmega) ↦ ω' t) 1 ω := by
   unfold ouExactModel; rfl
 
+/-- Step-indexed exact forward operator $\mathcal{G}_n(u)$ evolving
+$\mathrm{d}u = -u\,\mathrm{d}t + \tfrac{1}{2}\,\mathrm{d}W_t$ over `[n, n + 1]`
+(`ms.tex:460,473`). -/
+def ouExactModelStep (n : ℕ) (u : EuclideanSpace ℝ (Fin 1)) (ω : ouOmega) :
+    EuclideanSpace ℝ (Fin 1) :=
+  ouExactModel u (wienerShift n ω)
+
+/-- Definitional expansion of `ouExactModelStep`. -/
+theorem ouExactModelStep_def (n : ℕ) (u : EuclideanSpace ℝ (Fin 1)) (ω : ouOmega) :
+    ouExactModelStep n u ω = ouExactModel u (wienerShift n ω) := by
+  unfold ouExactModelStep; rfl
+
 /-- Dyadic time grid point $t_k^\ell = k 2^{-\ell}$ at refinement level `ℓ`. -/
-def ouMilsteinGridPt (ℓ k : ℕ) : ℝ≥0 := (k : ℝ≥0) * (2⁻¹ : ℝ≥0) ^ ℓ
+@[expose] def ouMilsteinGridPt (ℓ k : ℕ) : ℝ≥0 := (k : ℝ≥0) * (2⁻¹ : ℝ≥0) ^ ℓ
 
 /-- Definitional expansion of `ouMilsteinGridPt`. -/
 theorem ouMilsteinGridPt_def (ℓ k : ℕ) :
@@ -159,16 +355,16 @@ theorem ouMilsteinGridPt_def (ℓ k : ℕ) :
 
 /-- `m` steps of the Milstein discretization (reducing to Euler–Maruyama for additive noise
 $\sigma = \tfrac{1}{2}$) at resolution $\Delta t_\ell = 2^{-\ell}$. -/
-def ouMilsteinSteps (ℓ : ℕ) : ℕ → ℝ → ouOmega → ℝ
+@[expose] def ouMilsteinSteps (ℓ : ℕ) : ℕ → ℝ → ouOmega → ℝ
   | 0, x, _ => x
   | m + 1, x, ω =>
       let h : ℝ := (2⁻¹ : ℝ) ^ ℓ
       let prev := ouMilsteinSteps ℓ m x ω
       (1 - h) * prev + (1 / 2 : ℝ) * (ω (ouMilsteinGridPt ℓ (m + 1)) - ω (ouMilsteinGridPt ℓ m))
 
-/-- Level-`ℓ` Milstein forward model $\mathcal{G}_\ell(u)$ over $\Delta t = 1$
-(`2 ^ ℓ` steps of size `2 ^ (-ℓ)`). -/
-def ouMilsteinModel (ℓ : ℕ) (u : EuclideanSpace ℝ (Fin 1)) (ω : ouOmega) :
+/-- Single-cycle `[0, 1]` template for the level-`ℓ` Milstein forward model $\mathcal{G}_\ell(u)$
+over $\Delta t = 1$ (`2 ^ ℓ` steps of size `2 ^ (-ℓ)`). -/
+@[expose] def ouMilsteinModel (ℓ : ℕ) (u : EuclideanSpace ℝ (Fin 1)) (ω : ouOmega) :
     EuclideanSpace ℝ (Fin 1) :=
   WithLp.toLp 2 fun _ ↦ ouMilsteinSteps ℓ (2 ^ ℓ) (u 0) ω
 
@@ -177,6 +373,17 @@ theorem ouMilsteinModel_def (ℓ : ℕ) (u : EuclideanSpace ℝ (Fin 1)) (ω : o
     ouMilsteinModel ℓ u ω = WithLp.toLp 2 fun _ ↦ ouMilsteinSteps ℓ (2 ^ ℓ) (u 0) ω := by
   unfold ouMilsteinModel; rfl
 
+/-- Step-indexed level-`ℓ` Milstein forward model $\mathcal{G}_{n,\ell}(u)$ over `[n, n + 1]`
+(`2 ^ ℓ` steps of size `2 ^ (-ℓ)`). -/
+@[expose] def ouMilsteinModelStep (n ℓ : ℕ) (u : EuclideanSpace ℝ (Fin 1)) (ω : ouOmega) :
+    EuclideanSpace ℝ (Fin 1) :=
+  ouMilsteinModel ℓ u (wienerShift n ω)
+
+/-- Definitional expansion of `ouMilsteinModelStep`. -/
+theorem ouMilsteinModelStep_def (n ℓ : ℕ) (u : EuclideanSpace ℝ (Fin 1)) (ω : ouOmega) :
+    ouMilsteinModelStep n ℓ u ω = ouMilsteinModel ℓ u (wienerShift n ω) := by
+  unfold ouMilsteinModelStep; rfl
+
 /-- Zero-initial-state noise generated by `2 ^ ℓ` Milstein steps at level `ℓ`. -/
 def ouMilsteinNoise (ℓ : ℕ) (ω : ouOmega) : ℝ := ouMilsteinSteps ℓ (2 ^ ℓ) 0 ω
 
@@ -184,6 +391,15 @@ def ouMilsteinNoise (ℓ : ℕ) (ω : ouOmega) : ℝ := ouMilsteinSteps ℓ (2 ^
 theorem ouMilsteinNoise_def (ℓ : ℕ) (ω : ouOmega) :
     ouMilsteinNoise ℓ ω = ouMilsteinSteps ℓ (2 ^ ℓ) 0 ω := by
   unfold ouMilsteinNoise; rfl
+
+/-- Step-indexed zero-initial-state Milstein noise on `[n, n + 1]` at level `ℓ`. -/
+def ouMilsteinNoiseStep (n ℓ : ℕ) (ω : ouOmega) : ℝ :=
+  ouMilsteinNoise ℓ (wienerShift n ω)
+
+/-- Definitional expansion of `ouMilsteinNoiseStep`. -/
+theorem ouMilsteinNoiseStep_def (n ℓ : ℕ) (ω : ouOmega) :
+    ouMilsteinNoiseStep n ℓ ω = ouMilsteinNoise ℓ (wienerShift n ω) := by
+  unfold ouMilsteinNoiseStep; rfl
 
 /-- Positive definiteness of the observation covariance `ouGamma = 0.04 I`. -/
 theorem ouGamma_posDef : ouGamma.PosDef := by
@@ -219,6 +435,15 @@ theorem hasLaw_ouExactGaussianNoise :
     isBrownianReal_eval_canonicalWienerMeasure.hasLaw_ornsteinUhlenbeckPathwise one_pos 0
       (1 / 2 : ℝ) 0 1
 
+/-- Gaussian distribution of the `[n, n + 1]` innovation `ouExactGaussianNoiseStep n` under
+`ouMeasure`. -/
+theorem hasLaw_ouExactGaussianNoiseStep (n : ℕ) :
+    HasLaw (ouExactGaussianNoiseStep n) (gaussianReal 0 (ornsteinUhlenbeckVar 1 (1 / 2 : ℝ) 1))
+      ouMeasure := by
+  rw [show ouExactGaussianNoiseStep n = ouExactGaussianNoise ∘ wienerShift n from
+    funext (ouExactGaussianNoiseStep_def n)]
+  exact hasLaw_ouExactGaussianNoise.comp (measurePreserving_wienerShift n).hasLaw
+
 /-- Under `ouMeasure`, each `ouNoise n` has standard Gaussian law on `EuclideanSpace ℝ (Fin 1)`. -/
 theorem hasLaw_ouNoise (n : ℕ) :
     HasLaw (ouNoise n) (stdGaussian (EuclideanSpace ℝ (Fin 1))) ouMeasure := by
@@ -228,6 +453,9 @@ theorem hasLaw_ouNoise (n : ℕ) :
   have hf_meas : Measurable f := hf_cont.measurable
   have h1 : HasLaw (fun ω : ouOmega ↦ ω 1) (gaussianReal 0 1) ouMeasure := by
     simpa only [NNReal.coe_one] using isPreBrownianReal_eval_canonicalWienerMeasure.hasLaw_eval 1
+  have h1_shift :
+      HasLaw (fun ω : ouOmega ↦ wienerShift n ω 1) (gaussianReal 0 1) ouMeasure :=
+    h1.comp (measurePreserving_wienerShift n).hasLaw
   have hmap : (gaussianReal 0 1).map f = stdGaussian (EuclideanSpace ℝ (Fin 1)) := by
     apply Measure.ext_of_charFun (E := EuclideanSpace ℝ (Fin 1))
     ext t
@@ -248,9 +476,24 @@ theorem hasLaw_ouNoise (n : ℕ) :
     simp_rw [hinn, ← charFun_apply_real, charFun_gaussianReal, ← Complex.ofReal_pow, hnorm]
     simp [Complex.ofReal_zero, mul_zero, zero_mul, NNReal.coe_one, Complex.ofReal_one, one_mul,
       zero_sub, neg_div]
-  refine ⟨hf_meas.aemeasurable.comp_aemeasurable h1.aemeasurable, ?_⟩
-  rw [show ouNoise n = f ∘ (fun ω : ouOmega ↦ ω 1) from funext (ouNoise_def n),
-    ← AEMeasurable.map_map_of_aemeasurable hf_meas.aemeasurable h1.aemeasurable, h1.map_eq, hmap]
+  rw [show ouNoise n = f ∘ (fun ω : ouOmega ↦ wienerShift n ω 1) from funext fun ω ↦ by
+    simp [ouNoise_def, f, wienerShift_apply, add_comm]]
+  exact ⟨hf_meas.aemeasurable.comp_aemeasurable h1_shift.aemeasurable, by
+    rw [← AEMeasurable.map_map_of_aemeasurable hf_meas.aemeasurable h1_shift.aemeasurable,
+      h1_shift.map_eq, hmap]⟩
+
+/-- Mutual independence of the `[n, n + 1]` update noises `ouNoise n` across cycles `n`. -/
+theorem iIndepFun_ouNoise : iIndepFun ouNoise ouMeasure := by
+  let proj : C(unitInterval, ℝ) → EuclideanSpace ℝ (Fin 1) :=
+    fun γ ↦ WithLp.toLp 2 (fun _ : Fin 1 ↦ γ 1)
+  have hproj_cont : Continuous proj :=
+    (PiLp.continuous_toLp 2 (fun _ : Fin 1 ↦ ℝ)).comp
+      (continuous_pi fun _ ↦ continuous_eval.comp (continuous_id.prodMk continuous_const))
+  have heq : ouNoise = fun n ω ↦ proj (wienerUnitIncrement n ω) := by
+    ext n ω i; fin_cases i
+    simp [ouNoise_def, proj, wienerUnitIncrement_apply]
+  rw [heq]
+  exact iIndepFun_wienerUnitIncrement.comp (fun _ ↦ proj) (fun _ ↦ hproj_cont.measurable)
 
 /-- Filtering quantity of interest $\Theta^\dagger[\bar u_N] = \mathbb{E}[\bar u_N]$ for the
 Section 7.1 Ornstein–Uhlenbeck example (`ms.tex:475`). -/
@@ -844,11 +1087,12 @@ private lemma memLpGeTwo_and_rvLpNorm_ouMilsteinNoise_sub (ℓ : ℕ) :
         mul_le_mul_of_nonneg_right hbd (rvLpNorm_nonneg _ _ _)
     _ = rvLpNorm (gaussianReal 0 1) p id * (2⁻¹ : ℝ) ^ ℓ := mul_comm _ _
 
-/-- **Assumption 1 for Section 7.1 Ornstein–Uhlenbeck Milstein**:
-the dyadic Milstein hierarchy `ouMilsteinModel` approximates `ouExactModel` on `ouMeasure` with
-strong convergence exponent `β = 2` and cost exponent `γ = 1` (`ms.tex:473–475`). -/
-theorem isModelHierarchy_ouMilstein :
-    IsModelHierarchy ouMeasure ouExactModel ouMilsteinModel ouCost 2 1 := by
+/-- Shared verification of Assumption 1 (`β = 2`, `γ = 1`) for the exact OU and dyadic Milstein
+operators composed with any `ouMeasure`-preserving path transformation `φ`. -/
+private lemma isModelHierarchy_ouMilsteinWith {φ : ouOmega → ouOmega}
+    (hφ : MeasurePreserving φ ouMeasure ouMeasure) :
+    IsModelHierarchy ouMeasure (fun u ω ↦ ouExactModel u (φ ω))
+      (fun ℓ u ω ↦ ouMilsteinModel ℓ u (φ ω)) ouCost 2 1 := by
   rw [isModelHierarchy_iff]
   refine ⟨zero_lt_two, fun ℓ ↦ by rw [ouCost_def]; positivity, fun p hp u₀ hu₀ ↦ ?_⟩
   have hp0 : 0 < p := by linarith
@@ -870,6 +1114,8 @@ theorem isModelHierarchy_ouMilstein :
     exact hmem
   refine ⟨1, zero_lt_one, 1, zero_lt_one, C_2, hC_2_pos, C_3, hC_3_pos, 1, zero_lt_one, p, hp,
     fun Ω' _ P' _ π hπ u₁ u₂ hu₁ hu₂ hb₁ hb₂ ℓ ↦ ?_⟩
+  let π' : Ω' → ouOmega := φ ∘ π
+  have hπ' : MeasurePreserving π' P' ouMeasure := hφ.comp hπ
   let h : ℝ := (2⁻¹ : ℝ) ^ ℓ
   let α : ℝ := (1 - h) ^ (2 ^ ℓ)
   have hh_pos : 0 < h := pow_pos (by norm_num) ℓ
@@ -879,39 +1125,39 @@ theorem isModelHierarchy_ouMilstein :
   obtain ⟨hmil_mem, hmil_bd⟩ := memLpGeTwo_and_rvLpNorm_ouMilsteinNoise ℓ
   obtain ⟨hdiff_mem, hdiff_bd⟩ := memLpGeTwo_and_rvLpNorm_ouMilsteinNoise_sub ℓ
   have htoLp_mil : MemLpGeTwo P'
-      (fun ω' ↦ WithLp.toLp 2 (fun _ : Fin 1 ↦ ouMilsteinNoise ℓ (π ω'))) := by
+      (fun ω' ↦ WithLp.toLp 2 (fun _ : Fin 1 ↦ ouMilsteinNoise ℓ (π' ω'))) := by
     have hcont : Continuous
         (fun ω : ouOmega ↦ WithLp.toLp 2 (fun _ : Fin 1 ↦ ouMilsteinNoise ℓ ω)) :=
       (PiLp.continuous_toLp 2 (fun _ : Fin 1 ↦ ℝ)).comp
         (continuous_pi fun _ ↦ continuous_ouMilsteinNoise ℓ)
     have hae : AEStronglyMeasurable
-        (fun ω' ↦ WithLp.toLp 2 (fun _ : Fin 1 ↦ ouMilsteinNoise ℓ (π ω'))) P' :=
-      hcont.measurable.aestronglyMeasurable.comp_measurePreserving hπ
-    refine (hmil_mem.comp_measurePreserving hπ).of_norm_le hae fun ω' ↦ ?_
+        (fun ω' ↦ WithLp.toLp 2 (fun _ : Fin 1 ↦ ouMilsteinNoise ℓ (π' ω'))) P' :=
+      hcont.measurable.aestronglyMeasurable.comp_measurePreserving hπ'
+    refine (hmil_mem.comp_measurePreserving hπ').of_norm_le hae fun ω' ↦ ?_
     simp only [norm_toLp_fin1, Function.comp_apply, Real.norm_eq_abs, le_rfl]
   have htoLp_ex : MemLpGeTwo P'
-      (fun ω' ↦ WithLp.toLp 2 (fun _ : Fin 1 ↦ ouExactGaussianNoise (π ω'))) := by
-    have h1 : MemLpGeTwo P' (ouExactGaussianNoise ∘ π) := hex_noise_mem.comp_measurePreserving hπ
+      (fun ω' ↦ WithLp.toLp 2 (fun _ : Fin 1 ↦ ouExactGaussianNoise (π' ω'))) := by
+    have h1 : MemLpGeTwo P' (ouExactGaussianNoise ∘ π') := hex_noise_mem.comp_measurePreserving hπ'
     have hcont : Continuous (fun x : ℝ ↦ WithLp.toLp 2 (fun _ : Fin 1 ↦ x)) :=
       (PiLp.continuous_toLp 2 (fun _ : Fin 1 ↦ ℝ)).comp (continuous_pi fun _ ↦ continuous_id)
     have hae : AEStronglyMeasurable
-        (fun ω' ↦ WithLp.toLp 2 (fun _ : Fin 1 ↦ ouExactGaussianNoise (π ω'))) P' :=
+        (fun ω' ↦ WithLp.toLp 2 (fun _ : Fin 1 ↦ ouExactGaussianNoise (π' ω'))) P' :=
       hcont.comp_aestronglyMeasurable h1.aestronglyMeasurable
     refine h1.of_norm_le hae fun ω' ↦ ?_
     simp only [norm_toLp_fin1, Function.comp_apply, Real.norm_eq_abs, le_rfl]
   have hmil_repr : ∀ u : Ω' → EuclideanSpace ℝ (Fin 1),
-      evalModel (ouMilsteinModel ℓ) π u =
-        fun ω' ↦ α • u ω' + WithLp.toLp 2 (fun _ : Fin 1 ↦ ouMilsteinNoise ℓ (π ω')) :=
+      evalModel (fun u₀ ω ↦ ouMilsteinModel ℓ u₀ (φ ω)) π u =
+        fun ω' ↦ α • u ω' + WithLp.toLp 2 (fun _ : Fin 1 ↦ ouMilsteinNoise ℓ (π' ω')) :=
     fun u ↦ funext fun ω' ↦ by
       ext i; fin_cases i
-      simp [evalModel_apply, ouMilsteinModel_eq, α, h]
+      simp [evalModel_apply, ouMilsteinModel_eq, α, h, π']
   have hex_repr : ∀ u : Ω' → EuclideanSpace ℝ (Fin 1),
-      evalModel ouExactModel π u =
+      evalModel (fun u₀ ω ↦ ouExactModel u₀ (φ ω)) π u =
         fun ω' ↦ Real.exp (-1) • u ω' +
-          WithLp.toLp 2 (fun _ : Fin 1 ↦ ouExactGaussianNoise (π ω')) :=
+          WithLp.toLp 2 (fun _ : Fin 1 ↦ ouExactGaussianNoise (π' ω')) :=
     fun u ↦ funext fun ω' ↦ by
       ext i; fin_cases i
-      simp [evalModel_apply, ouExactModel_eq]
+      simp [evalModel_apply, ouExactModel_eq, π']
   have hu₁_norm : rvLpNorm P' p u₁ ≤ C_u := by
     have htri := rvLpNorm_add_le hp1 ((hu₁.sub (hu₀.comp_measurePreserving hπ)).memLp p hp)
       ((hu₀.comp_measurePreserving hπ).memLp p hp)
@@ -925,8 +1171,8 @@ theorem isModelHierarchy_ouMilstein :
   · rw [hmil_repr u₁]; exact (hu₁.smul α).add htoLp_mil
   · rw [hex_repr u₁]; exact (hu₁.smul (Real.exp (-1))).add htoLp_ex
   · rw [hmil_repr u₁, hmil_repr u₂,
-      show (fun ω' ↦ α • u₁ ω' + WithLp.toLp 2 (fun _ : Fin 1 ↦ ouMilsteinNoise ℓ (π ω'))) -
-          (fun ω' ↦ α • u₂ ω' + WithLp.toLp 2 (fun _ : Fin 1 ↦ ouMilsteinNoise ℓ (π ω'))) =
+      show (fun ω' ↦ α • u₁ ω' + WithLp.toLp 2 (fun _ : Fin 1 ↦ ouMilsteinNoise ℓ (π' ω'))) -
+          (fun ω' ↦ α • u₂ ω' + WithLp.toLp 2 (fun _ : Fin 1 ↦ ouMilsteinNoise ℓ (π' ω'))) =
           fun ω' ↦ α • (u₁ - u₂) ω' from funext fun ω' ↦ by
         simp only [Pi.sub_apply, smul_sub]; abel,
       rvLpNorm_smul hp0, Real.norm_of_nonneg hα_nn, one_mul]
@@ -937,12 +1183,12 @@ theorem isModelHierarchy_ouMilstein :
       rw [rvLpNorm_smul hp0, Real.norm_of_nonneg hα_nn]
       exact (mul_le_of_le_one_left (rvLpNorm_nonneg _ _ _) hα_le).trans hu₁_norm
     have hn_noise : rvLpNorm P' p (fun ω' ↦ WithLp.toLp 2
-        (fun _ : Fin 1 ↦ ouMilsteinNoise ℓ (π ω'))) ≤ C_g := by
+        (fun _ : Fin 1 ↦ ouMilsteinNoise ℓ (π' ω'))) ≤ C_g := by
       have heq_norm : rvLpNorm P' p
-          (fun ω' ↦ WithLp.toLp 2 (fun _ : Fin 1 ↦ ouMilsteinNoise ℓ (π ω'))) =
+          (fun ω' ↦ WithLp.toLp 2 (fun _ : Fin 1 ↦ ouMilsteinNoise ℓ (π' ω'))) =
           rvLpNorm ouMeasure p (ouMilsteinNoise ℓ) := by
         rw [← rvLpNorm_comp_measurePreserving
-          (continuous_ouMilsteinNoise ℓ).measurable.aestronglyMeasurable hπ,
+          (continuous_ouMilsteinNoise ℓ).measurable.aestronglyMeasurable hπ',
           rvLpNorm_def, rvLpNorm_def]
         congr 1; refine integral_congr_ae (Eventually.of_forall fun ω' ↦ ?_)
         simp_rw [norm_toLp_fin1, Function.comp_apply, Real.norm_eq_abs]
@@ -950,24 +1196,24 @@ theorem isModelHierarchy_ouMilstein :
     linarith
   · rw [hmil_repr u₁, hex_repr u₁]
     have hsplit : ((fun ω' ↦ α • u₁ ω' + WithLp.toLp 2
-          (fun _ : Fin 1 ↦ ouMilsteinNoise ℓ (π ω'))) -
+          (fun _ : Fin 1 ↦ ouMilsteinNoise ℓ (π' ω'))) -
           (fun ω' ↦ Real.exp (-1) • u₁ ω' + WithLp.toLp 2
-          (fun _ : Fin 1 ↦ ouExactGaussianNoise (π ω')))) =
+          (fun _ : Fin 1 ↦ ouExactGaussianNoise (π' ω')))) =
         fun ω' ↦ (α - Real.exp (-1)) • u₁ ω' +
-          WithLp.toLp 2 (fun _ : Fin 1 ↦ (ouMilsteinNoise ℓ - ouExactGaussianNoise) (π ω')) := by
+          WithLp.toLp 2 (fun _ : Fin 1 ↦ (ouMilsteinNoise ℓ - ouExactGaussianNoise) (π' ω')) := by
       ext ω' i; fin_cases i
       simp only [PiLp.sub_apply, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, Pi.sub_apply]
       ring
     rw [hsplit]
     have htoLp_diff : MemLpGeTwo P' (fun ω' ↦ WithLp.toLp 2
-        (fun _ : Fin 1 ↦ (ouMilsteinNoise ℓ - ouExactGaussianNoise) (π ω'))) := by
+        (fun _ : Fin 1 ↦ (ouMilsteinNoise ℓ - ouExactGaussianNoise) (π' ω'))) := by
       have hae : AEStronglyMeasurable (fun ω' ↦ WithLp.toLp 2
-          (fun _ : Fin 1 ↦ (ouMilsteinNoise ℓ - ouExactGaussianNoise) (π ω'))) P' := by
+          (fun _ : Fin 1 ↦ (ouMilsteinNoise ℓ - ouExactGaussianNoise) (π' ω'))) P' := by
         have hcont : Continuous (fun x : ℝ ↦ WithLp.toLp 2 (fun _ : Fin 1 ↦ x)) :=
           (PiLp.continuous_toLp 2 (fun _ : Fin 1 ↦ ℝ)).comp (continuous_pi fun _ ↦ continuous_id)
         exact hcont.comp_aestronglyMeasurable
-          (hdiff_mem.comp_measurePreserving hπ).aestronglyMeasurable
-      refine (hdiff_mem.comp_measurePreserving hπ).of_norm_le hae fun ω' ↦ ?_
+          (hdiff_mem.comp_measurePreserving hπ').aestronglyMeasurable
+      refine (hdiff_mem.comp_measurePreserving hπ').of_norm_le hae fun ω' ↦ ?_
       simp only [norm_toLp_fin1, Function.comp_apply, Pi.sub_apply, Real.norm_eq_abs, le_rfl]
     have htri := rvLpNorm_add_le hp1 ((hu₁.smul (α - Real.exp (-1))).memLp p hp)
       (htoLp_diff.memLp p hp)
@@ -980,12 +1226,12 @@ theorem isModelHierarchy_ouMilstein :
           ≤ h * C_u := mul_le_mul hdet hu₁_norm (rvLpNorm_nonneg _ _ _) hh_pos.le
         _ = C_u * h := mul_comm _ _
     have h2 : rvLpNorm P' p (fun ω' ↦ WithLp.toLp 2
-        (fun _ : Fin 1 ↦ (ouMilsteinNoise ℓ - ouExactGaussianNoise) (π ω'))) ≤
+        (fun _ : Fin 1 ↦ (ouMilsteinNoise ℓ - ouExactGaussianNoise) (π' ω'))) ≤
         rvLpNorm (gaussianReal 0 1) p id * h := by
       have heq_norm : rvLpNorm P' p (fun ω' ↦ WithLp.toLp 2
-          (fun _ : Fin 1 ↦ (ouMilsteinNoise ℓ - ouExactGaussianNoise) (π ω'))) =
+          (fun _ : Fin 1 ↦ (ouMilsteinNoise ℓ - ouExactGaussianNoise) (π' ω'))) =
           rvLpNorm ouMeasure p (fun ω ↦ ouMilsteinNoise ℓ ω - ouExactGaussianNoise ω) := by
-        rw [← rvLpNorm_comp_measurePreserving hdiff_mem.aestronglyMeasurable hπ,
+        rw [← rvLpNorm_comp_measurePreserving hdiff_mem.aestronglyMeasurable hπ',
           rvLpNorm_def, rvLpNorm_def]
         congr 1; refine integral_congr_ae (Eventually.of_forall fun ω' ↦ ?_)
         simp_rw [norm_toLp_fin1, Function.comp_apply, Pi.sub_apply, Real.norm_eq_abs]
@@ -999,12 +1245,31 @@ theorem isModelHierarchy_ouMilstein :
       _ ≤ C_3 * h := by dsimp only [C_3]; nlinarith [hh_pos]
   · rw [ouCost_def, one_mul, one_mul, Real.rpow_natCast]
 
+/-- **Assumption 1 for Section 7.1 Ornstein–Uhlenbeck Milstein (single-cycle `[0, 1]` template)**:
+the dyadic Milstein hierarchy `ouMilsteinModel` approximates `ouExactModel` on `ouMeasure` with
+strong convergence exponent `β = 2` and cost exponent `γ = 1` (`ms.tex:473–475`). -/
+theorem isModelHierarchy_ouMilstein :
+    IsModelHierarchy ouMeasure ouExactModel ouMilsteinModel ouCost 2 1 :=
+  isModelHierarchy_ouMilsteinWith (MeasurePreserving.id ouMeasure)
+
+/-- **Assumption 1 for Section 7.1 Ornstein–Uhlenbeck Milstein on `[n, n + 1]`**:
+at every assimilation step `n`, `ouMilsteinModelStep n` approximates `ouExactModelStep n` on
+`ouMeasure` with uniform constants, strong convergence exponent `β = 2`, and cost exponent
+`γ = 1` (`ms.tex:460,473–475`). -/
+theorem isModelHierarchy_ouMilsteinStep (n : ℕ) :
+    IsModelHierarchy ouMeasure (ouExactModelStep n) (ouMilsteinModelStep n) ouCost 2 1 := by
+  have h := isModelHierarchy_ouMilsteinWith (measurePreserving_wienerShift n)
+  rwa [show (fun u ω ↦ ouExactModel u (wienerShift n ω)) = ouExactModelStep n from
+      funext₂ fun u ω ↦ (ouExactModelStep_def n u ω).symm,
+    show (fun ℓ u ω ↦ ouMilsteinModel ℓ u (wienerShift n ω)) = ouMilsteinModelStep n from
+      funext₃ fun ℓ u ω ↦ (ouMilsteinModelStep_def n ℓ u ω).symm] at h
+
 /-- Cost lower scaling `1 * 2 ^ (1 * ℓ) ≤ ouCost ℓ` for Section 7.1 (`γ = 1`). -/
 theorem isModelHierarchyCostLower_ouCost : IsModelHierarchyCostLower ouCost 1 :=
   ⟨1, zero_lt_one, fun ℓ ↦ by rw [ouCost_def, one_mul, one_mul, Real.rpow_natCast]⟩
 
-private lemma isEstimatorRegular_ouThetaDag :
-    IsEstimatorRegular ouMeasure (IsHierarchyMember ouExactModel ouMilsteinModel)
+private lemma isEstimatorRegular_ouThetaDag (N : ℕ) :
+    IsEstimatorRegular ouMeasure (IsStepHierarchyMember N ouExactModelStep ouMilsteinModelStep)
       ouThetaDag (fun {_} _ {_} ↦ ouThetaHatDag) :=
   isEstimatorRegular_meanVec_state
 
@@ -1012,21 +1277,23 @@ private lemma memLpGeTwo_ouInitState : MemLpGeTwo ouMeasure ouInitState := by
   rw [ouInitState_def]
   exact MemLpGeTwo.const _
 
-/-- **Section 7.1 Multilevel DEnKF Scaling (`\label{sec:scale:c1}`, Theorem 1)**:
-for the Ornstein–Uhlenbeck state-estimation hierarchy (`β = 2`, `γ = 1`) with particle-mean QoI
-`ouThetaDag`, DEnKF achieves $L^p$ error `≲ ε * (log₂ ε⁻¹)^N` at total cost `≂ ε ^ (-2)`. -/
+/-- **Section 7.1 Multilevel DEnKF Scaling (Theorem 1, `ms.tex:268`)**:
+for the Ornstein–Uhlenbeck state-estimation hierarchy (`β = 2`, `γ = 1`) with independent
+`[n, n + 1]` Wiener increments (`ouExactModelStep`, `ouMilsteinModelStep`, `ouNoise`) and
+particle-mean QoI `ouThetaDag`, DEnKF achieves $L^p$ error `≲ ε * (log₂ ε⁻¹)^N` at total cost
+`≂ ε ^ (-2)`. -/
 theorem ou_denkf_multilevel_convergence_and_cost (y : ℕ → EuclideanSpace ℝ (Fin 1))
     {N : ℕ} (hN : 0 < N) {cJ : ℝ} (hcJ : 0 < cJ) :
     let Ψ := denkfUpdate (dξ := 1) ouObsH ouGamma y
-    mlConvergenceErrorProp ouMeasure ouExactModel ouMilsteinModel (denkfTheta ouMeasure)
+    mlConvergenceErrorPropStep ouMeasure ouExactModelStep ouMilsteinModelStep (denkfTheta ouMeasure)
       (fun {_} _ {_} ↦ denkfThetaHat) ouThetaDag (fun {_} _ {_} ↦ ouThetaHatDag) Ψ
       ouInitState ouNoise N 2 1 cJ ∧
     AsymptoticEquiv (fun ε ↦ mlAlgorithmCost ouCost N (mlNumLevels 2 ε) (mlSampleCount cJ 2 1 ε))
       (fun ε ↦ ε ^ (-2 : ℝ)) := by
-  have h := denkf_multilevel_convergence_and_cost isModelHierarchy_ouMilstein
-    isModelHierarchyCostLower_ouCost ouObsH ouGamma_posDef y
-    (Θdag := ouThetaDag) (thetaHatDag := fun {_} _ {_} ↦ ouThetaHatDag)
-    isEstimatorRegular_ouThetaDag memLpGeTwo_ouInitState (fun n _ ↦ hasLaw_ouNoise n) hN hcJ
+  have h := denkf_multilevel_convergence_and_cost_step
+    (fun n _ ↦ isModelHierarchy_ouMilsteinStep n) isModelHierarchyCostLower_ouCost
+    ouObsH ouGamma_posDef y (Θdag := ouThetaDag) (thetaHatDag := fun {_} _ {_} ↦ ouThetaHatDag)
+    (isEstimatorRegular_ouThetaDag N) memLpGeTwo_ouInitState (fun n _ ↦ hasLaw_ouNoise n) hN hcJ
   exact ⟨h.1, h.2.1 (by norm_num)⟩
 
 /-- **Section 7.1 Remark 3 DEnKF Error Rate**: `RMSE ≲ ε ^ (1 - δ)` for every `δ > 0`. -/
@@ -1034,12 +1301,13 @@ theorem ou_denkf_mlEnsembleQoI_error_asymptoticLe_rpow_one_sub
     (y : ℕ → EuclideanSpace ℝ (Fin 1)) (N : ℕ) {cJ : ℝ} (hcJ : 0 < cJ)
     {p : ℝ} (hp : 2 ≤ p) {δ : ℝ} (hδ : 0 < δ) :
     let Ψ := denkfUpdate (dξ := 1) ouObsH ouGamma y
-    mlConvergenceRpowProp ouMeasure ouExactModel ouMilsteinModel (denkfTheta ouMeasure)
+    mlConvergenceRpowPropStep ouMeasure ouExactModelStep ouMilsteinModelStep (denkfTheta ouMeasure)
       (fun {_} _ {_} ↦ denkfThetaHat) ouThetaDag (fun {_} _ {_} ↦ ouThetaHatDag) Ψ
       ouInitState ouNoise N 2 1 cJ p δ :=
-  denkf_mlEnsembleQoI_error_asymptoticLe_rpow_one_sub isModelHierarchy_ouMilstein
-    ouObsH ouGamma_posDef y (Θdag := ouThetaDag) (thetaHatDag := fun {_} _ {_} ↦ ouThetaHatDag)
-    isEstimatorRegular_ouThetaDag memLpGeTwo_ouInitState (fun n _ ↦ hasLaw_ouNoise n) hcJ hp hδ
+  denkf_mlEnsembleQoI_error_asymptoticLe_rpow_one_sub_step
+    (fun n _ ↦ isModelHierarchy_ouMilsteinStep n) ouObsH ouGamma_posDef y
+    (Θdag := ouThetaDag) (thetaHatDag := fun {_} _ {_} ↦ ouThetaHatDag)
+    (isEstimatorRegular_ouThetaDag N) memLpGeTwo_ouInitState (fun n _ ↦ hasLaw_ouNoise n) hcJ hp hδ
 
 /-- **Section 7.1 Multilevel Cost-to-Error Exponent (`ms.tex:475`)**: for every `δ > 0`,
 `RMSE ≲ (Cost^ML) ^ (-(1 - δ) / 2)`, asymptotically approaching `(Cost^ML) ^ (-1 / 2)`. -/
@@ -1048,20 +1316,21 @@ theorem ou_denkf_mlEnsembleQoI_error_asymptoticLe_cost_rpow (y : ℕ → Euclide
     let Ψ := denkfUpdate (dξ := 1) ouObsH ouGamma y
     AsymptoticLe
       (fun ε ↦ rvLpNorm (mlEnsembleMeasure ouMeasure (mlNumLevels 2 ε) (mlSampleCount cJ 2 1 ε)) p
-        (fun ωs ↦ mlEnsembleQoI ouMilsteinModel (fun {_} _ {_} ↦ denkfThetaHat)
+        (fun ωs ↦ mlEnsembleQoIStep ouMilsteinModelStep (fun {_} _ {_} ↦ denkfThetaHat)
           (fun {_} _ {_} ↦ ouThetaHatDag) Ψ ouInitState
           ouNoise (mlNumLevels 2 ε) (mlSampleCount cJ 2 1 ε) N ωs -
-          meanFieldQoI ouExactModel (denkfTheta ouMeasure) ouThetaDag Ψ ouInitState ouNoise N))
+          meanFieldQoIStep ouExactModelStep (denkfTheta ouMeasure) ouThetaDag Ψ
+            ouInitState ouNoise N))
       (fun ε ↦ (mlAlgorithmCost ouCost N (mlNumLevels 2 ε) (mlSampleCount cJ 2 1 ε)) ^
         (-(1 - δ) / 2)) := by
   have herr := ou_denkf_mlEnsembleQoI_error_asymptoticLe_rpow_one_sub y N hcJ hp hδ
   have hcost := (ou_denkf_multilevel_convergence_and_cost y hN hcJ).2
   have herr' : AsymptoticLe
       (fun ε ↦ rvLpNorm (mlEnsembleMeasure ouMeasure (mlNumLevels 2 ε) (mlSampleCount cJ 2 1 ε)) p
-        (fun ωs ↦ mlEnsembleQoI ouMilsteinModel (fun {_} _ {_} ↦ denkfThetaHat)
+        (fun ωs ↦ mlEnsembleQoIStep ouMilsteinModelStep (fun {_} _ {_} ↦ denkfThetaHat)
           (fun {_} _ {_} ↦ ouThetaHatDag) (denkfUpdate (dξ := 1) ouObsH ouGamma y) ouInitState
           ouNoise (mlNumLevels 2 ε) (mlSampleCount cJ 2 1 ε) N ωs -
-          meanFieldQoI ouExactModel (denkfTheta ouMeasure) ouThetaDag
+          meanFieldQoIStep ouExactModelStep (denkfTheta ouMeasure) ouThetaDag
             (denkfUpdate (dξ := 1) ouObsH ouGamma y) ouInitState ouNoise N))
       (fun ε ↦ ε ^ ((-2 : ℝ) * (-(1 - δ) / 2))) := by
     simpa only [show (-2 : ℝ) * (-(1 - δ) / 2) = 1 - δ by ring] using herr
@@ -1075,10 +1344,11 @@ theorem ou_denkf_mlEnsembleQoI_error_asymptoticLe_cost_inv_sqrt_mul_log
     let Ψ := denkfUpdate (dξ := 1) ouObsH ouGamma y
     AsymptoticLe
       (fun ε ↦ rvLpNorm (mlEnsembleMeasure ouMeasure (mlNumLevels 2 ε) (mlSampleCount cJ 2 1 ε)) p
-        (fun ωs ↦ mlEnsembleQoI ouMilsteinModel (fun {_} _ {_} ↦ denkfThetaHat)
+        (fun ωs ↦ mlEnsembleQoIStep ouMilsteinModelStep (fun {_} _ {_} ↦ denkfThetaHat)
           (fun {_} _ {_} ↦ ouThetaHatDag) Ψ ouInitState
           ouNoise (mlNumLevels 2 ε) (mlSampleCount cJ 2 1 ε) N ωs -
-          meanFieldQoI ouExactModel (denkfTheta ouMeasure) ouThetaDag Ψ ouInitState ouNoise N))
+          meanFieldQoIStep ouExactModelStep (denkfTheta ouMeasure) ouThetaDag Ψ
+            ouInitState ouNoise N))
       (fun ε ↦ (mlAlgorithmCost ouCost N (mlNumLevels 2 ε) (mlSampleCount cJ 2 1 ε)) ^
           (-1 / 2 : ℝ) * (Real.logb 2 ε⁻¹) ^ N) := by
   have hmain := ou_denkf_multilevel_convergence_and_cost y hN hcJ
@@ -1098,26 +1368,29 @@ theorem ou_denkf_mlEnsembleQoI_error_asymptoticLe_cost_inv_sqrt_mul_log
     ⟨1, zero_lt_one, fun _ hε0 _ ↦ hε0.le⟩
   exact asymptoticLe_trans herr (asymptoticLe_mul heps (asymptoticLe_refl _) heps_nn hlog_nn)
 
-/-- **Section 7.1 Single-Level DEnKF Scaling (`\label{sec:scale:c1}`, Theorem 2)**:
-for the Ornstein–Uhlenbeck state-estimation hierarchy (`β = 2`, `γ = 1`) with particle-mean QoI
-`ouThetaDag`, single-level DEnKF achieves $L^p$ error `≲ ε` at total cost `≂ ε ^ (-3)`. -/
+/-- **Section 7.1 Single-Level DEnKF Scaling (Theorem 2, `ms.tex:293`)**:
+for the Ornstein–Uhlenbeck state-estimation hierarchy (`β = 2`, `γ = 1`) with independent
+`[n, n + 1]` Wiener increments (`ouExactModelStep`, `ouMilsteinModelStep`, `ouNoise`) and
+particle-mean QoI `ouThetaDag`, single-level DEnKF achieves $L^p$ error `≲ ε` at total cost
+`≂ ε ^ (-3)`. -/
 theorem ou_denkf_singleLevel_convergence_and_cost (y : ℕ → EuclideanSpace ℝ (Fin 1))
     {N : ℕ} (hN : 0 < N) {cJ : ℝ} (hcJ : 0 < cJ) :
     let Ψ := denkfUpdate (dξ := 1) ouObsH ouGamma y
     (∀ p : ℝ, 2 ≤ p →
       AsymptoticLe
         (fun ε ↦ rvLpNorm (slEnsembleMeasure ouMeasure (slSampleCount cJ ε)) p
-          (fun ωs ↦ slEnsembleQoI ouMilsteinModel (fun {_} _ {_} ↦ denkfThetaHat)
+          (fun ωs ↦ slEnsembleQoIStep ouMilsteinModelStep (fun {_} _ {_} ↦ denkfThetaHat)
             (fun {_} _ {_} ↦ ouThetaHatDag) Ψ ouInitState
             ouNoise (mlNumLevels 2 ε) (slSampleCount cJ ε) N ωs -
-            meanFieldQoI ouExactModel (denkfTheta ouMeasure) ouThetaDag Ψ ouInitState ouNoise N))
+            meanFieldQoIStep ouExactModelStep (denkfTheta ouMeasure) ouThetaDag Ψ
+              ouInitState ouNoise N))
         id) ∧
     AsymptoticEquiv (fun ε ↦ slAlgorithmCost ouCost N (mlNumLevels 2 ε) (slSampleCount cJ ε))
       (fun ε ↦ ε ^ (-3 : ℝ)) := by
-  have h := denkf_singleLevel_convergence_and_cost isModelHierarchy_ouMilstein
-    isModelHierarchyCostLower_ouCost ouObsH ouGamma_posDef y
-    (Θdag := ouThetaDag) (thetaHatDag := fun {_} _ {_} ↦ ouThetaHatDag)
-    isEstimatorRegular_ouThetaDag memLpGeTwo_ouInitState (fun n _ ↦ hasLaw_ouNoise n) hN hcJ
+  have h := denkf_singleLevel_convergence_and_cost_step
+    (fun n _ ↦ isModelHierarchy_ouMilsteinStep n) isModelHierarchyCostLower_ouCost
+    ouObsH ouGamma_posDef y (Θdag := ouThetaDag) (thetaHatDag := fun {_} _ {_} ↦ ouThetaHatDag)
+    (isEstimatorRegular_ouThetaDag N) memLpGeTwo_ouInitState (fun n _ ↦ hasLaw_ouNoise n) hN hcJ
   refine ⟨h.1, ?_⟩
   simpa only [show -(2 + 2 * (1 : ℝ) / 2) = -3 by norm_num] using h.2
 
@@ -1128,27 +1401,28 @@ theorem ou_denkf_slEnsembleQoI_error_asymptoticLe_cost_rpow (y : ℕ → Euclide
     let Ψ := denkfUpdate (dξ := 1) ouObsH ouGamma y
     AsymptoticLe
       (fun ε ↦ rvLpNorm (slEnsembleMeasure ouMeasure (slSampleCount cJ ε)) p
-        (fun ωs ↦ slEnsembleQoI ouMilsteinModel (fun {_} _ {_} ↦ denkfThetaHat)
+        (fun ωs ↦ slEnsembleQoIStep ouMilsteinModelStep (fun {_} _ {_} ↦ denkfThetaHat)
           (fun {_} _ {_} ↦ ouThetaHatDag) Ψ ouInitState
           ouNoise (mlNumLevels 2 ε) (slSampleCount cJ ε) N ωs -
-          meanFieldQoI ouExactModel (denkfTheta ouMeasure) ouThetaDag Ψ ouInitState ouNoise N))
+          meanFieldQoIStep ouExactModelStep (denkfTheta ouMeasure) ouThetaDag Ψ
+            ouInitState ouNoise N))
       (fun ε ↦ (slAlgorithmCost ouCost N (mlNumLevels 2 ε) (slSampleCount cJ ε)) ^
         (-1 / 3 : ℝ)) := by
   have hmain := ou_denkf_singleLevel_convergence_and_cost y hN hcJ
   have herr : AsymptoticLe
       (fun ε ↦ rvLpNorm (slEnsembleMeasure ouMeasure (slSampleCount cJ ε)) p
-        (fun ωs ↦ slEnsembleQoI ouMilsteinModel (fun {_} _ {_} ↦ denkfThetaHat)
+        (fun ωs ↦ slEnsembleQoIStep ouMilsteinModelStep (fun {_} _ {_} ↦ denkfThetaHat)
           (fun {_} _ {_} ↦ ouThetaHatDag) (denkfUpdate (dξ := 1) ouObsH ouGamma y) ouInitState
           ouNoise (mlNumLevels 2 ε) (slSampleCount cJ ε) N ωs -
-          meanFieldQoI ouExactModel (denkfTheta ouMeasure) ouThetaDag
+          meanFieldQoIStep ouExactModelStep (denkfTheta ouMeasure) ouThetaDag
             (denkfUpdate (dξ := 1) ouObsH ouGamma y) ouInitState ouNoise N))
       (fun ε ↦ ε ^ ((-3 : ℝ) * (-1 / 3 : ℝ))) := by
     have hlin : AsymptoticLe
         (fun ε ↦ rvLpNorm (slEnsembleMeasure ouMeasure (slSampleCount cJ ε)) p
-          (fun ωs ↦ slEnsembleQoI ouMilsteinModel (fun {_} _ {_} ↦ denkfThetaHat)
+          (fun ωs ↦ slEnsembleQoIStep ouMilsteinModelStep (fun {_} _ {_} ↦ denkfThetaHat)
             (fun {_} _ {_} ↦ ouThetaHatDag) (denkfUpdate (dξ := 1) ouObsH ouGamma y) ouInitState
             ouNoise (mlNumLevels 2 ε) (slSampleCount cJ ε) N ωs -
-            meanFieldQoI ouExactModel (denkfTheta ouMeasure) ouThetaDag
+            meanFieldQoIStep ouExactModelStep (denkfTheta ouMeasure) ouThetaDag
               (denkfUpdate (dξ := 1) ouObsH ouGamma y) ouInitState ouNoise N))
         (fun ε : ℝ ↦ ε) := hmain.1 p hp
     simpa only [show (-3 : ℝ) * (-1 / 3 : ℝ) = 1 by norm_num, Real.rpow_one] using hlin

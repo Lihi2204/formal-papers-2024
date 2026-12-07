@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mingjie Shao, Wei-Kun Chen, Cheng-Yang Yu,
    Ya-Feng Liu, Wing-Kin Ma, "One-Bit MIMO Detection: From Global Maximum-Likelihood Detector to
-   Amplitude Retrieval Approach", arXiv:2407.11079 (v1), https://arxiv.org/abs/2407.11079.
+   Amplitude Retrieval Approach", arXiv:2407.11079 (v2), https://arxiv.org/abs/2407.11079.
    Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -18,7 +18,7 @@ import Mathlib.Topology.Order.Compact
 
 This module formalizes Section III-C and the active-constraint analysis of Section V of Mingjie
 Shao, Wei-Kun Chen, Cheng-Yang Yu, Ya-Feng Liu, and Wing-Kin Ma, *"One-Bit MIMO Detection: From
-Global Maximum-Likelihood Detector to Amplitude Retrieval Approach"* (`arXiv:2407.11079v1`), under
+Global Maximum-Likelihood Detector to Amplitude Retrieval Approach"* (`arXiv:2407.11079v2`), under
 standard Lean axioms:
 
 * **Branch subproblems and LP relaxations**: variable-fixed binary subproblems (`IsBranchFixed`,
@@ -51,7 +51,7 @@ standard Lean axioms:
 
 ## Source correspondence
 
-`arXiv:2407.11079v1` (`maindraftarxiv.tex`): Section III-C and Section V (line 1313 and
+`arXiv:2407.11079v2` (`maindraftarxiv.tex`): Section III-C and Section V (line 1313 and
 `\label{fig:active_cons}`).
 
 ## Formalization Notes

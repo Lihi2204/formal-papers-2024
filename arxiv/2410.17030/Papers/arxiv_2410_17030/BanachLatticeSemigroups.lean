@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eduard Emelyanov, Nazife Erkursun-Ozcan,
    Svetlana Gorokhova, "Collective order boundedness of sets of operators between ordered vector
-   spaces", arXiv:2410.17030 (v1), https://arxiv.org/abs/2410.17030v1. Original paper copyright
+   spaces", arXiv:2410.17030 (v4), https://arxiv.org/abs/2410.17030v4. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.Normed.Lp.lpSpace
 /-!
 # Mean Ergodicity on Order-Continuous Banach Lattices and Counterexample on `c`
 
-This module formalizes `Corollary 3.3` and `Example 3.4` of `arXiv:2410.17030v1`: mean ergodicity
+This module formalizes `Corollary 3.3` and `Example 3.4` of `arXiv:2410.17030v4`: mean ergodicity
 of collectively almost order bounded one-parameter semigroups and groups over all four index sets
 `J = ℕ, ℤ, ℝ≥0, ℝ` on order-continuous Banach lattices, together with the counterexample on `c`
 (`SequenceSpace.ConvergentSeq ℝ`) showing that order continuity of the norm is essential. All
@@ -52,12 +52,12 @@ results are proved under standard Lean axioms (`propext`, `Classical.choice`, `Q
 
 ## Source correspondence
 
-- `Corollary 3.3` (`arXiv:2410.17030v1`, lines 487–491):
+- `Corollary 3.3` (`arXiv:2410.17030v4`, lines 487–491):
   `tendsto_cesaro_of_isCollAlmostOrderBounded_of_hasOrderContinuousNorm`,
   `tendsto_cesaro_int_of_isCollAlmostOrderBounded_of_hasOrderContinuousNorm`,
   `tendsto_cesaroAverage_of_isCollAlmostOrderBounded_of_hasOrderContinuousNorm`,
   `tendsto_cesaroAverage_group_of_isCollAlmostOrderBounded_of_hasOrderContinuousNorm`.
-- `Example 3.4` (`arXiv:2410.17030v1`, lines 493–501): `cShiftRatio`, `cShiftRatio_def`,
+- `Example 3.4` (`arXiv:2410.17030v4`, lines 493–501): `cShiftRatio`, `cShiftRatio_def`,
   `cShiftRatio_apply`, `isCollOrderBounded_pow_cShiftRatio`,
   `isCollOrderBounded_pow_pos_cShiftRatio`, `not_tendsto_cesaro_cShiftRatio`.
 

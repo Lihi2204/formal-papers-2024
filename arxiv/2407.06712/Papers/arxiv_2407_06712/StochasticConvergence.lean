@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arsenii Mustafin, Aleksei Pakharev, Alex
    Olshevsky, Ioannis Ch. Paschalidis, "MDP Geometry, Normalization and Reward Balancing
-   Solvers", arXiv:2407.06712 (v1), https://arxiv.org/abs/2407.06712. Original paper copyright
+   Solvers", arXiv:2407.06712 (v4), https://arxiv.org/abs/2407.06712. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import PaperLib.Probability.MarkovGame.Basic
 Policy $Q$-drift bounds, high-probability convergence guarantees for Stochastic Reward Balancing
 (RB-S), explicit non-asymptotic sample complexity bounds, and federated / parallel batch-splitting
 speedup theorems in *MDP Geometry, Normalization and Reward Balancing Solvers*
-(`arXiv:2407.06712v1`), proved under standard Lean axioms.
+(`arXiv:2407.06712v4`), proved under standard Lean axioms.
 
 ## Main declarations
 

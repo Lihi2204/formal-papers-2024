@@ -10,8 +10,10 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2411_03178.PathProducts
+public import PaperLib.Combinatorics.SimpleGraph.LeakyForcing.DirectProduct
 
+import Papers.arxiv_2411_03178.ColumnExtensions
+import Papers.arxiv_2411_03178.PathProducts
 import TauCeti.Combinatorics.SimpleGraph.PathGraph
 
 /-!
@@ -55,14 +57,14 @@ Rebekah Herrman and Grace Wisdom, *Leaky forcing and resilience of Cartesian pro
 
 Corresponds to `LeakyForcing.tex`:
 - The $K_4 \times P_6$, $K_4 \times P_7$, and $K_5 \times P_8$ TikZ diagrams and the
-  odd-$n$ construction in `\label{thm:pathcomplete}`.
+  odd-$n$ construction in Theorem 2.1.
 - The $K_4 \times P_6$ two-leak diagram and the non-$2$-resilience
   conjecture for $K_n \times P_t$.
 
 ## Formalization Notes
 
 1. In `LeakyForcing.tex`, the Subcase 1.1/1.2 union formulas inside
-   `\label{thm:pathcomplete}` have overlapping column index ranges, and even under the intended
+   Theorem 2.1 have overlapping column index ranges, and even under the intended
    disjoint column assignment for odd $n = 3$, column $3$ omits row $1 = n - 2$ needed by Proof
    Subcase 1.2.1, failing zero forcing on $K_3 \times P_6$
    (`not_isZeroForcingSet_subcaseOneTwoK3P6Set`) and $1$-leaky forcing at leak `(0, 3)` on

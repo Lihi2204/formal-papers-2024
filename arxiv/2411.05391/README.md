@@ -1,10 +1,12 @@
 # Impossibility Results for Equating the Youden Index with Average Scoring Rules and Tjur $R^2$-Like Metrics
 
-Lean 4 formalization of Linard Hoessly, *"Impossibility results for equating the Youden Index with average scoring rules and Tjur $R^2$-like metrics"* (`arXiv:2411.05391v1`), proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Linard Hoessly, *"Impossibility results for equating the Youden Index with average scoring rules and Tjur $R^2$-like metrics"* (`arXiv:2411.05391v4`), proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-In `arxiv_v14_Impossibility_Tjur_Youden.tex` (`arXiv:2411.05391v1`), there is one formula discrepancy in Section 2:
+In `arxiv_v14_Impossibility_Tjur_Youden.tex` (`arXiv:2411.05391v4`), there is one formula discrepancy in Section 2:
 
 1. **Outcome-argument transposition on the $f_c(X) = 0$ cells in `\label{gen_score_applied}` and `\label{gen_Tjur_applied}` (Section 2, lines 270–277)**:
    - **Printed statement**: Under the contingency table defined on lines 230–236 ($a$ observations with $(f_c(X)=1, Y=1)$, $b$ with $(f_c(X)=1, Y=0)$, $c$ with $(f_c(X)=0, Y=1)$, and $d$ with $(f_c(X)=0, Y=0)$) and logistic regression predictions $g_p(x_i) = a/(a+b)$ when $f_c(x_i) = 1$ and $c/(c+d)$ when $f_c(x_i) = 0$ (lines 245–248), lines 272 and 276 expand $Av_S((g_p(x_i), y_i)_{i \in [n]})$ and $Ev_S((g_p(x_i), y_i)_{i \in [n]})$ as
@@ -20,14 +22,14 @@ In `arxiv_v14_Impossibility_Tjur_Youden.tex` (`arXiv:2411.05391v1`), there is on
 - **Title**: *Impossibility results for equating the Youden Index with average scoring rules and Tjur $R^2$-like metrics*
 - **Author(s)**: Linard Hoessly
 - **Copyright**: Copyright © 2024 Linard Hoessly (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2411.05391 (`arXiv:2411.05391v1`); arXiv stat.OT (2024)
+- **Source**: https://arxiv.org/abs/2411.05391 (`arXiv:2411.05391v4`); arXiv stat.OT (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Overview
 
-This formalization covers all definitions, remarks, reductions, and impossibility theorems in `arxiv_v14_Impossibility_Tjur_Youden.tex` (`arXiv:2411.05391v1`, Sections 1–3) under standard Lean axioms:
+This formalization covers all definitions, remarks, reductions, and impossibility theorems in `arxiv_v14_Impossibility_Tjur_Youden.tex` (`arXiv:2411.05391v4`, Sections 1–3) under standard Lean axioms:
 
 1. **Binary scoring rules, Tjur's $R^2$, and the standard $1$-simplex** (`Papers.arxiv_2411_05391.ScoringMetrics`):
    - Realizes the standard $1$-simplex $\Delta_1 = \{(p_0, p_1) \in \mathbb{R}_{\ge 0}^2 \mid p_0 + p_1 = 1\}$ via `Convexity.StdSimplex ℝ (Fin 2)` and establishes homeomorphisms with both coordinate pairs (`simplexHomeomorphCoords`) and `unitInterval` (`simplexHomeomorphUnitIcc`), as well as infinite-dimensionality of $C([0, 1], \mathbb{R})$ (`not_finiteDimensional_continuousMap_unitInterval`, Remark 2.1).

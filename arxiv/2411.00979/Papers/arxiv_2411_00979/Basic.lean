@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jelena Diakonikolas, "A Block Coordinate
    and Variance-Reduced Method for Generalized Variational Inequalities of Minty Type",
-   arXiv:2411.00979v1, https://arxiv.org/abs/2411.00979. Original paper copyright (c) 2024 the
+   arXiv:2411.00979v2, https://arxiv.org/abs/2411.00979. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ Formalizes the Generalized Minty Variational Inequality (GMVI) problem `(P)`, it
 relaxation `(P_ε)`, the duality gap `gmviGap`, the Minty–Stampacchia equivalence for convex
 regularizers `g`, finite-sum and block-coordinate decompositions via orthogonal projections
 `blockProj`, component vs. full Lipschitz hierarchies, and the sampling-weighted Lipschitz parameter
-`Lpq` from Section 1.1 of `arXiv:2411.00979v1`.
+`Lpq` from Section 1.1 of `arXiv:2411.00979v2`.
 
 ## Main declarations
 
@@ -40,7 +40,7 @@ regularizers `g`, finite-sum and block-coordinate decompositions via orthogonal 
 
 ## Source correspondence
 
-Read against `main.tex` (`sec:problem-setup`, `arXiv:2411.00979v1`):
+Read against `main.tex` (`sec:problem-setup`, `arXiv:2411.00979v2`):
 
 - `\eqref{eq:main-problem}`: `IsMintyGMVISol`.
 - `\eqref{eq:main-problem-eps}`: `IsEpsGMVISol`.

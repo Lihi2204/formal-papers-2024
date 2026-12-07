@@ -10,7 +10,11 @@ module
    authors is implied. See README.md.
 -/
 
+public import PaperLib.Analysis.Fourier.EndpointCorrection.Basic
+public import PaperLib.Dynamics.Interval.PiecewiseMonotone
 public import Papers.arxiv_2412_10376.TrigonometricBounds
+public import Mathlib.Topology.EMetricSpace.BoundedVariation
+import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
@@ -33,12 +37,18 @@ variation sufficiency criterion, the extremal-count proximity band width `δ = |
   `f(x) - a_j(f) cos(j x)`.
 - `Papers.arxiv_2412_10376.integral_sq_sub_cos_mode_le`: minimal squared deviation of
   `f(x) - a_j(f) cos(j x)` among continuous functions with vanishing `j`-th cosine coefficient.
+- `Papers.arxiv_2412_10376.realFourierCosCoeff_eq_sub_of_zero_mode`: harmonic-difference identity
+  `a_j(f̃) = a_j(f̃ - f₀)` when `a_j(f₀) = 0`.
 - `Papers.arxiv_2412_10376.abs_realFourierCosCoeff_le_div_of_eVariationOn_le`: total variation
   bound `V_0^{2π}(f_Δ) ≤ |a_j^0| π j / q` implies `|a_j(f̃)| ≤ |a_j^0| / q`.
-- `Papers.arxiv_2412_10376.eVariationOn_le_mul_of_inProximityBand`: `V_0^{2π}(f_Δ) ≤ N δ` inside
-  a `δ`-proximity band with `N` monotone pieces.
-- `Papers.arxiv_2412_10376.abs_realFourierCosCoeff_le_div_of_inProximityBand_lap`: proximity band
-  width `δ ≤ |a_j^0| π j / (q N)` implies `|a_j(f̃)| ≤ |a_j^0| / q`.
+- `Papers.arxiv_2412_10376.eVariationOn_le_mul_of_inProximityBand_periodic`,
+  `Papers.arxiv_2412_10376.abs_realFourierCosCoeff_le_div_of_inProximityBand_periodic`: periodic-
+  extremum proximity band bounds (`Eqs. (10)--(11)`) with `N ≥ 1` periodic extrema on `[0, 2π)`
+  (achieving the sharp `N = 2` on sinusoidal deviations in `inProximityBand_periodic_sin_witness`).
+- `Papers.arxiv_2412_10376.eVariationOn_le_mul_of_inProximityBand`: interval lap-subdivision
+  variant `V_0^{2π}(f_Δ) ≤ N δ` on `[0, 2π]`.
+- `Papers.arxiv_2412_10376.abs_realFourierCosCoeff_le_div_of_inProximityBand_lap`: interval
+  lap-subdivision proximity band width `δ ≤ |a_j^0| π j / (q N)` implies `|a_j(f̃)| ≤ |a_j^0| / q`.
 - `Papers.arxiv_2412_10376.realFourierCosCoeff_eq_of_const_diff`: equidistant `N = 0` case
   where `f̃ - f₀` is constant on `[0, 2π]`.
 - `Papers.arxiv_2412_10376.abs_realFourierCosCoeff_le_div_of_inProximityBand_oscillation`:
@@ -51,7 +61,15 @@ from `FourierEstimate0.tex` (`arXiv:2412.10376v1`, lines 148--215).
 
 ## Formalization Notes
 
-None.
+- For `2π`-periodic deviations `f_Δ = f̃ - f₀`, Eqs. `(10)`--`(11)` are formalized directly with
+  `N ≥ 1` counting periodic extrema on `[0, 2π)` via `IsPeriodicExtremumSubdivision`
+  (`eVariationOn_le_mul_of_inProximityBand_periodic` and
+  `abs_realFourierCosCoeff_le_div_of_inProximityBand_periodic`), achieving `N = 2` even when `0` is
+  not an extremum (witnessed in `inProximityBand_periodic_sin_witness`). The interval
+  lap-subdivision variants (`eVariationOn_le_mul_of_inProximityBand` and
+  `abs_realFourierCosCoeff_le_div_of_inProximityBand_lap`) via `Dynamics.IsLapSubdivision` on
+  `[0, 2π]` are also retained without requiring periodicity. The degenerate `N = 0` equidistant
+  case is formalized separately in `realFourierCosCoeff_eq_of_const_diff`.
 -/
 
 public section
@@ -141,7 +159,7 @@ theorem realFourierCosCoeff_sub_cos_mode_eq_zero {f : ℝ → ℝ}
     field_simp
   rw [hcos, mul_one, sub_self]
 
-/-- Minimal squared deviation property: among all interval-integrable functions `g` on `[0, 2π]`
+/-- Minimal squared deviation property: among all continuous functions `g` on `[0, 2π]`
 with vanishing `j`-th cosine Fourier coefficient (`j ≥ 1`), `f₀(x) = f(x) - a_j(f) cos(j x)`
 minimizes the `L²` distance `∫_0^{2π} (f(x) - g(x))^2 dx`. -/
 theorem integral_sq_sub_cos_mode_le {f g : ℝ → ℝ}
@@ -365,5 +383,164 @@ theorem abs_realFourierCosCoeff_le_div_of_inProximityBand_oscillation {fTilde fZ
     _ ≤ (2 / Real.pi) * (|a0| * (Real.pi / (2 * q))) :=
         mul_le_mul_of_nonneg_left hδ (by positivity)
     _ = |a0| / q := by field_simp
+
+/-- Non-vacuity witness for `InProximityBand` and the joint proximity-band sufficiency hypotheses
+of `abs_realFourierCosCoeff_le_div_of_inProximityBand_lap` and
+`abs_realFourierCosCoeff_le_div_of_inProximityBand_oscillation`: `f̃(x) = 1 + (1 / 4) cos x` around
+`f₀(x) = 1` with `j = 1`, `N = 2`, `a₀ = 1`, `q = 2`, and `δ = 1 / 2`. -/
+theorem inProximityBand_witness :
+    ∃ (fTilde fZero : ℝ → ℝ) (s : Fin 3 → ℝ),
+      FourierSeries.realFourierCosCoeff (2 * Real.pi) fZero 1 = 0 ∧
+      IntervalIntegrable fZero volume 0 (2 * Real.pi) ∧
+      ContinuousOn (fun x ↦ fTilde x - fZero x) (Icc 0 (2 * Real.pi)) ∧
+      Dynamics.IsLapSubdivision (fun x ↦ fTilde x - fZero x) 0 (2 * Real.pi) s ∧
+      1 / 2 ≤ |(1 : ℝ)| * (Real.pi * 1 / (2 * 2)) ∧
+      1 / 2 ≤ |(1 : ℝ)| * (Real.pi / (2 * 2)) ∧
+      InProximityBand fTilde fZero (1 / 2) := by
+  refine ⟨fun x ↦ 1 + (1 / 4 : ℝ) * Real.cos x, fun _ ↦ 1, fun k ↦ (k.val : ℝ) * Real.pi,
+    realFourierCosCoeff_const_two_pi_eq_zero 1 le_rfl,
+    Continuous.intervalIntegrable continuous_const _ _, Continuous.continuousOn (by fun_prop),
+    ?_, ?_, ?_, ?_⟩
+  · refine Dynamics.isLapSubdivision_iff.mpr ⟨Order.isIntervalSubdivision_iff.mpr ⟨?_, ?_, ?_⟩, ?_⟩
+    · intro a b hab
+      dsimp only
+      gcongr
+      exact Nat.cast_le.mpr hab
+    · simp
+    · simp
+    · intro i
+      fin_cases i
+      · right
+        intro x hx y hy hxy
+        dsimp only at hx hy ⊢
+        simp only [Fin.val_castSucc, Nat.cast_zero, zero_mul, Fin.val_succ,
+          zero_add, Nat.cast_one, one_mul] at hx hy
+        have hcos := Real.cos_le_cos_of_nonneg_of_le_pi hx.1 hy.2 hxy
+        linarith
+      · left
+        intro x hx y hy hxy
+        dsimp only at hx hy ⊢
+        simp only [Fin.val_castSucc, Nat.cast_one, one_mul, Fin.val_succ,
+          Nat.reduceAdd, Nat.cast_ofNat] at hx hy
+        have h1 : Real.cos x = Real.cos (2 * Real.pi - x) := (Real.cos_two_pi_sub x).symm
+        have h2 : Real.cos y = Real.cos (2 * Real.pi - y) := (Real.cos_two_pi_sub y).symm
+        have hcos := Real.cos_le_cos_of_nonneg_of_le_pi
+          (x := 2 * Real.pi - y) (y := 2 * Real.pi - x)
+          (by linarith [hy.2]) (by linarith [hx.1]) (by linarith)
+        linarith
+  · have hpi3 : (3 : ℝ) < Real.pi := Real.pi_gt_three
+    norm_num; linarith
+  · have hpi3 : (3 : ℝ) < Real.pi := Real.pi_gt_three
+    norm_num; linarith
+  · intro x _
+    dsimp only
+    simp only [add_sub_cancel_left, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 4)]
+    have hle := Real.abs_cos_le_one x
+    linarith
+
+/-- Inside a proximity band `|fTilde - fZero| ≤ δ / 2` on `[0, 2π]`, any `2π`-periodic
+difference `fTilde - fZero` admitting `N` periodic extrema `e : Fin N → ℝ` on `[0, 2π)` has total
+variation at most `N * δ` (`Eq. (10)`). -/
+theorem eVariationOn_le_mul_of_inProximityBand_periodic {N : ℕ}
+    {fTilde fZero : ℝ → ℝ} {δ : ℝ} {e : Fin N → ℝ}
+    (hper : Function.Periodic (fun x ↦ fTilde x - fZero x) (2 * Real.pi))
+    (hband : InProximityBand fTilde fZero δ)
+    (he : IsPeriodicExtremumSubdivision (fun x ↦ fTilde x - fZero x) e) :
+    (eVariationOn (fun x ↦ fTilde x - fZero x) (Icc (0 : ℝ) (2 * Real.pi))).toReal ≤
+      (N : ℝ) * δ := by
+  have : NeZero N := ⟨Nat.ne_of_gt he.one_le⟩
+  rw [toReal_eVariationOn_eq_sum_periodicExtrema_diffs hper he]
+  calc
+    ∑ i : Fin N, |(fTilde (e (i + 1)) - fZero (e (i + 1))) -
+        (fTilde (e i) - fZero (e i))| ≤ ∑ _i : Fin N, δ := by
+      refine Finset.sum_le_sum fun i _ ↦ ?_
+      have h1 := hband (e (i + 1))
+        ⟨(he.mem_Ico (i + 1)).1, (he.mem_Ico (i + 1)).2.le⟩
+      have h0 := hband (e i) ⟨(he.mem_Ico i).1, (he.mem_Ico i).2.le⟩
+      calc
+        |(fTilde (e (i + 1)) - fZero (e (i + 1))) -
+            (fTilde (e i) - fZero (e i))| ≤
+            |fTilde (e (i + 1)) - fZero (e (i + 1))| +
+              |fTilde (e i) - fZero (e i)| := abs_sub _ _
+        _ ≤ δ / 2 + δ / 2 := add_le_add h1 h0
+        _ = δ := add_halves δ
+    _ = (N : ℝ) * δ := by simp
+
+/-- Periodic-extremum proximity-band sufficiency theorem (`Eqs. (10)--(11)`): if `fTilde - fZero`
+is `2π`-periodic with `N` periodic extrema on `[0, 2π)` (`IsPeriodicExtremumSubdivision`) and fits
+in a proximity band of width `δ ≤ |a0| * (π j / (q N))`, then
+`V_0^{2π}(fTilde - fZero) ≤ N * δ ≤ |a0| * (π j / q)` and `|a_j(fTilde)| ≤ |a0| / q`. -/
+theorem abs_realFourierCosCoeff_le_div_of_inProximityBand_periodic {N : ℕ}
+    {fTilde fZero : ℝ → ℝ} {a0 q δ : ℝ} {e : Fin N → ℝ} {j : ℕ}
+    (hj : 1 ≤ j) (hq : 0 < q)
+    (hper : Function.Periodic (fun x ↦ fTilde x - fZero x) (2 * Real.pi))
+    (hzero : FourierSeries.realFourierCosCoeff (2 * Real.pi) fZero j = 0)
+    (hfZero : IntervalIntegrable fZero volume 0 (2 * Real.pi))
+    (hdiff_cont : ContinuousOn (fun x ↦ fTilde x - fZero x) (Icc (0 : ℝ) (2 * Real.pi)))
+    (he : IsPeriodicExtremumSubdivision (fun x ↦ fTilde x - fZero x) e)
+    (hband : InProximityBand fTilde fZero δ)
+    (hδ : δ ≤ |a0| * (Real.pi * (j : ℝ) / (q * (N : ℝ)))) :
+    (eVariationOn (fun x ↦ fTilde x - fZero x) (Icc (0 : ℝ) (2 * Real.pi))).toReal ≤
+      (N : ℝ) * δ ∧
+    (N : ℝ) * δ ≤ |a0| * (Real.pi * (j : ℝ) / q) ∧
+    |FourierSeries.realFourierCosCoeff (2 * Real.pi) fTilde j| ≤ |a0| / q := by
+  have hvar1 := eVariationOn_le_mul_of_inProximityBand_periodic hper hband he
+  have hNr : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt he.one_le)
+  have hvar2 : (N : ℝ) * δ ≤ |a0| * (Real.pi * (j : ℝ) / q) := by
+    calc
+      (N : ℝ) * δ ≤ (N : ℝ) * (|a0| * (Real.pi * (j : ℝ) / (q * (N : ℝ)))) :=
+        mul_le_mul_of_nonneg_left hδ (Nat.cast_nonneg N)
+      _ = |a0| * (Real.pi * (j : ℝ) / q) := by field_simp
+  refine ⟨hvar1, hvar2, abs_realFourierCosCoeff_le_div_of_eVariationOn_le hj hq hzero hfZero
+    hdiff_cont (he.boundedVariationOn hper) (hvar1.trans hvar2)⟩
+
+/-- Non-vacuity and sharpness witness for
+`abs_realFourierCosCoeff_le_div_of_inProximityBand_periodic` when `0` is not an extremum:
+`f̃(x) = 1 + (3 / 10) sin x` around `f₀(x) = 1` with `j = 1`, `N = 2` periodic extrema
+`(π / 2, 3π / 2)`, `a₀ = 1`, `q = 2`, and `δ = 3 / 5` satisfies the `N = 2` bound `3 / 5 ≤ π / 4`
+(whereas the `N = 3` interval-lap bound `π / 6 < 3 / 5` fails). -/
+theorem inProximityBand_periodic_sin_witness :
+    ∃ (fTilde fZero : ℝ → ℝ) (e : Fin 2 → ℝ),
+      Function.Periodic (fun x ↦ fTilde x - fZero x) (2 * Real.pi) ∧
+      FourierSeries.realFourierCosCoeff (2 * Real.pi) fZero 1 = 0 ∧
+      IntervalIntegrable fZero volume 0 (2 * Real.pi) ∧
+      ContinuousOn (fun x ↦ fTilde x - fZero x) (Icc 0 (2 * Real.pi)) ∧
+      IsPeriodicExtremumSubdivision (fun x ↦ fTilde x - fZero x) e ∧
+      InProximityBand fTilde fZero (3 / 5) ∧
+      (3 / 5 : ℝ) ≤ |(1 : ℝ)| * (Real.pi * 1 / (2 * 2)) ∧
+      |(1 : ℝ)| * (Real.pi * 1 / (2 * 3)) < (3 / 5 : ℝ) := by
+  obtain ⟨e, he_sin, _⟩ := sin_isPeriodicExtremumSubdivision_two
+  refine ⟨fun x ↦ 1 + (3 / 10 : ℝ) * Real.sin x, fun _ ↦ 1, e,
+    ?_, realFourierCosCoeff_const_two_pi_eq_zero 1 le_rfl,
+    Continuous.intervalIntegrable continuous_const _ _, Continuous.continuousOn (by fun_prop),
+    ?_, ?_, ?_, ?_⟩
+  · intro x
+    dsimp only
+    rw [add_sub_cancel_left, add_sub_cancel_left, Real.sin_add_two_pi]
+  · obtain ⟨hN, hmem, hmono, harc, hwrap⟩ := he_sin
+    have scale_mono : ∀ {s : Set ℝ}, Dynamics.IsMonotoneOnSet Real.sin s →
+        Dynamics.IsMonotoneOnSet (fun x ↦ 1 + (3 / 10 : ℝ) * Real.sin x - 1) s := by
+      intro s hs
+      rcases hs with h | h
+      · refine Or.inl fun x hx y hy hxy ↦ ?_
+        dsimp only
+        have h1 := h hx hy hxy
+        linarith
+      · refine Or.inr fun x hx y hy hxy ↦ ?_
+        dsimp only
+        have h1 := h hx hy hxy
+        linarith
+    exact ⟨hN, hmem, hmono, fun i hi ↦ scale_mono (harc i hi), scale_mono hwrap⟩
+  · intro x _
+    dsimp only
+    rw [add_sub_cancel_left, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 3 / 10)]
+    have hle := Real.abs_sin_le_one x
+    linarith
+  · have hpi3 : (3 : ℝ) < Real.pi := Real.pi_gt_three
+    norm_num
+    linarith
+  · have hpi315 : Real.pi < 3.15 := Real.pi_lt_d2
+    norm_num
+    linarith
 
 end Papers.arxiv_2412_10376

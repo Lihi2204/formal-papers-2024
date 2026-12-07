@@ -1,5 +1,7 @@
 # Dynamics of an LPAA Model for *Tribolium* Growth: Insights into Population Chaos (`arXiv:2411.14603v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free, standard Lean axioms Lean 4 formalization of:
 
 > Samantha J. Brozak, Sophia Peralta, Tin Phan, John D. Nagy, and Yang Kuang,

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zoltán Kovács, "A note on Erd\H{o}s's
-   mysterious remark", arXiv:2412.05190 (v1), https://arxiv.org/abs/2412.05190v1. Original paper
+   mysterious remark", arXiv:2412.05190 (v2), https://arxiv.org/abs/2412.05190v2. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 # Planar Isosceles Point Sets and Canonical Configurations
 
 Core definitions and symmetry invariants for Zoltán Kovács, *A note on Erdős's mysterious remark*
-(`arXiv:2412.05190v1`, Sections 1--5):
+(`arXiv:2412.05190v2`, Sections 1--5):
 
 * **Planar coordinates**: `pt x y` constructs a point `(x, y)` in `EuclideanSpace ℝ (Fin 2)` with
   squared-distance evaluation lemmas.

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chris Jones, Lucas Pesenti, "Fourier
-   Analysis of Iterative Algorithms", arXiv:2404.07881, https://arxiv.org/abs/2404.07881.
+   Analysis of Iterative Algorithms", arXiv:2404.07881v2, https://arxiv.org/abs/2404.07881.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2404_07881.CavityBPAMP
 # Asymptotic Independence of Cavity Messages (`thm:cavity-formal`)
 
 Formalizes Theorem `thm:cavity-formal` (Section 3.5, `results-statement.tex`) of Jones and
-Pesenti, *"Fourier Analysis of Iterative Algorithms"* (`arXiv:2404.07881`):
+Pesenti, *"Fourier Analysis of Iterative Algorithms"* (`arXiv:2404.07881v2`):
 
 - `cavityDiagram_moment_bound`: uniform moment bound for arbitrary `CavityDiagram`s evaluated at
   distinct roots $i \ne j$ under a Wigner matrix.
@@ -1132,7 +1132,7 @@ theorem bpMsg_joint_moments_bound
     _ = (C₀ + C_tele) * (n : ℝ) ^ (-(1 / 2 : ℝ)) := by ring
 
 private theorem gaussianExpect_rename_inl_pow {n : ℕ} (idx : Fin n) (X : OmegaSpace) :
-    gaussianExpect (MvPolynomial.rename (fun σ ↦ Sum.inl (σ, idx)) X) = E_Omega X := by
+    gaussianExpect (MvPolynomial.rename (fun σ ↦ Sum.inl (σ, idx)) X) = eOmega X := by
   classical
   let ψ : ((OneBranchTree × Unit) ⊕ UnlabeledTree) →
       ((OneBranchTree × Fin n) ⊕ UnlabeledTree) :=
@@ -1239,7 +1239,7 @@ theorem cavity_messages_asymptotically_independent
   obtain ⟨Cj, hCj_nn, hCj⟩ := bpMsg_joint_moments_bound hA f t q
   have hsingle : ∀ d : ℕ, d ≤ q →
       ∃ Cd : ℝ, 0 ≤ Cd ∧ ∀ (n : ℕ), 1 ≤ n → ∀ (jn idx : Fin n), idx ≠ jn →
-        |∫ ω, bpMsg f t n (A n ω) idx jn ^ d ∂P - E_Omega (bpMsgState f t ^ d)| ≤
+        |∫ ω, bpMsg f t n (A n ω) idx jn ^ d ∂P - eOmega (bpMsgState f t ^ d)| ≤
           Cd * (n : ℝ) ^ (-(1 / 2 : ℝ)) := by
     intro d _
     obtain ⟨Cd, hCd_nn, hCd⟩ := bpMsg_joint_moments_bound hA f t d
@@ -1251,7 +1251,7 @@ theorem cavity_messages_asymptotically_independent
   let C1 : ℝ := ∑ d : Fin (q + 1), Classical.choose (hsingle d.1 (Nat.le_of_lt_succ d.2))
   have hC1_nn : 0 ≤ C1 := Finset.sum_nonneg fun d _ ↦
     (Classical.choose_spec (hsingle d.1 (Nat.le_of_lt_succ d.2))).1
-  let ME : ℝ := 1 + ∑ d : Fin (q + 1), |E_Omega (bpMsgState f t ^ d.1)|
+  let ME : ℝ := 1 + ∑ d : Fin (q + 1), |eOmega (bpMsgState f t ^ d.1)|
   have hME_ge1 : 1 ≤ ME := le_add_of_nonneg_right (Finset.sum_nonneg fun _ _ ↦ abs_nonneg _)
   let C_tot : ℝ := Cj + (q : ℝ) * (ME + C1) ^ q * C1
   have hC_tot_nn : 0 ≤ C_tot := by positivity
@@ -1318,7 +1318,7 @@ theorem cavity_messages_asymptotically_independent
       have hgauss_prod :
           gaussianExpect
             (∏ r : Fin q, MvPolynomial.rename (fun σ ↦ Sum.inl (σ, iSeq r)) (bpMsgState f t)) =
-          k.prod fun _ m ↦ E_Omega (bpMsgState f t ^ m) := by
+          k.prod fun _ m ↦ eOmega (bpMsgState f t ^ m) := by
         have h1 : (∏ r : Fin q, MvPolynomial.rename
             (fun σ ↦ (Sum.inl (σ, iSeq r) : (OneBranchTree × Fin n) ⊕ UnlabeledTree))
             (bpMsgState f t)) =
@@ -1333,7 +1333,7 @@ theorem cavity_messages_asymptotically_independent
         have hfact : ∀ s : Finset { i : Fin n // ∀ h : 0 < n, i ≠ j n h },
             gaussianExpect (∏ i ∈ s,
               MvPolynomial.rename (fun σ ↦ Sum.inl (σ, i.1)) (bpMsgState f t ^ k i)) =
-            ∏ i ∈ s, E_Omega (bpMsgState f t ^ k i) := by
+            ∏ i ∈ s, eOmega (bpMsgState f t ^ k i) := by
           intro s
           induction s using Finset.induction_on with
           | empty =>
@@ -1383,7 +1383,7 @@ theorem cavity_messages_asymptotically_independent
         exact Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) hi
       have hfac_diff : ∀ i ∈ k.support,
           |∫ ω, (if h : 0 < n then bpMsg f t n (A n ω) i.1 (j n h) else 0) ^ k i ∂P -
-            E_Omega (bpMsgState f t ^ k i)| ≤ C1 * (n : ℝ) ^ (-(1 / 2 : ℝ)) := by
+            eOmega (bpMsgState f t ^ k i)| ≤ C1 * (n : ℝ) ^ (-(1 / 2 : ℝ)) := by
         intro i hi
         have hle := hki_le i hi
         let d : Fin (q + 1) := ⟨k i, Nat.lt_succ_of_le hle⟩
@@ -1398,16 +1398,16 @@ theorem cavity_messages_asymptotically_independent
         rw [heq_i]
         exact hbd.trans (mul_le_mul_of_nonneg_right hC_le (Real.rpow_nonneg hn_pos.le _))
       have hfac_bd : ∀ i ∈ k.support,
-          |E_Omega (bpMsgState f t ^ k i)| ≤ ME + C1 ∧
+          |eOmega (bpMsgState f t ^ k i)| ≤ ME + C1 ∧
           |∫ ω, (if h : 0 < n then bpMsg f t n (A n ω) i.1 (j n h) else 0) ^ k i ∂P| ≤
             ME + C1 := by
         intro i hi
         have hle := hki_le i hi
         let d : Fin (q + 1) := ⟨k i, Nat.lt_succ_of_le hle⟩
-        have hE_le : |E_Omega (bpMsgState f t ^ k i)| ≤ ME := by
-          have hs : |E_Omega (bpMsgState f t ^ d.1)| ≤
-              ∑ r : Fin (q + 1), |E_Omega (bpMsgState f t ^ r.1)| :=
-            Finset.single_le_sum (f := fun r : Fin (q + 1) ↦ |E_Omega (bpMsgState f t ^ r.1)|)
+        have hE_le : |eOmega (bpMsgState f t ^ k i)| ≤ ME := by
+          have hs : |eOmega (bpMsgState f t ^ d.1)| ≤
+              ∑ r : Fin (q + 1), |eOmega (bpMsgState f t ^ r.1)| :=
+            Finset.single_le_sum (f := fun r : Fin (q + 1) ↦ |eOmega (bpMsgState f t ^ r.1)|)
               (fun _ _ ↦ abs_nonneg _) (Finset.mem_univ d)
           dsimp only [ME, d] at hs ⊢; linarith
         refine ⟨by linarith, ?_⟩
@@ -1416,7 +1416,7 @@ theorem cavity_messages_asymptotically_independent
           (mul_le_mul_of_nonneg_left hn_rpow_le1 hC1_nn).trans_eq (mul_one _)
         have hab := abs_sub_abs_le_abs_sub
           (∫ ω, (if h : 0 < n then bpMsg f t n (A n ω) i.1 (j n h) else 0) ^ k i ∂P)
-          (E_Omega (bpMsgState f t ^ k i))
+          (eOmega (bpMsgState f t ^ k i))
         linarith
       -- Generic product-difference lemma
       have hprod_diff : ∀ (s : Finset { i : Fin n // ∀ h : 0 < n, i ≠ j n h })
@@ -1459,13 +1459,13 @@ theorem cavity_messages_asymptotically_independent
             _ = ((s.card + 1 : ℕ) : ℝ) * B ^ (s.card + 1) * δ := by push_cast; ring
       have hpd := hprod_diff k.support
         (fun i ↦ ∫ ω, (if h : 0 < n then bpMsg f t n (A n ω) i.1 (j n h) else 0) ^ k i ∂P)
-        (fun i ↦ E_Omega (bpMsgState f t ^ k i))
+        (fun i ↦ eOmega (bpMsgState f t ^ k i))
         (ME + C1) (C1 * (n : ℝ) ^ (-(1 / 2 : ℝ)))
         (by linarith) (mul_nonneg hC1_nn (Real.rpow_nonneg hn_pos.le _))
         (fun i hi ↦ ⟨(hfac_bd i hi).2, (hfac_bd i hi).1, hfac_diff i hi⟩)
       have hpd_q : |k.prod (fun i m ↦
             ∫ ω, (if h : 0 < n then bpMsg f t n (A n ω) i.1 (j n h) else 0) ^ m ∂P) -
-          k.prod (fun _ m ↦ E_Omega (bpMsgState f t ^ m))| ≤
+          k.prod (fun _ m ↦ eOmega (bpMsgState f t ^ m))| ≤
           ((q : ℝ) * (ME + C1) ^ q * C1) * (n : ℝ) ^ (-(1 / 2 : ℝ)) := by
         rw [Finsupp.prod, Finsupp.prod]
         refine hpd.trans ?_
@@ -1484,14 +1484,14 @@ theorem cavity_messages_asymptotically_independent
               ∫ ω, (if h : 0 < n then bpMsg f t n (A n ω) i.1 (j n h) else 0) ^ m ∂P)|
           ≤ |∫ ω, (k.prod fun i m ↦
               (if h : 0 < n then bpMsg f t n (A n ω) i.1 (j n h) else 0) ^ m) ∂P -
-              k.prod (fun _ m ↦ E_Omega (bpMsgState f t ^ m))| +
-            |k.prod (fun _ m ↦ E_Omega (bpMsgState f t ^ m)) -
+              k.prod (fun _ m ↦ eOmega (bpMsgState f t ^ m))| +
+            |k.prod (fun _ m ↦ eOmega (bpMsgState f t ^ m)) -
               k.prod (fun i m ↦
                 ∫ ω, (if h : 0 < n then bpMsg f t n (A n ω) i.1 (j n h) else 0) ^ m ∂P)| :=
             abs_sub_le _ _ _
         _ ≤ Cj * (n : ℝ) ^ (-(1 / 2 : ℝ)) +
               ((q : ℝ) * (ME + C1) ^ q * C1) * (n : ℝ) ^ (-(1 / 2 : ℝ)) := by
-            rw [abs_sub_comm (k.prod (fun _ m ↦ E_Omega (bpMsgState f t ^ m)))]
+            rw [abs_sub_comm (k.prod (fun _ m ↦ eOmega (bpMsgState f t ^ m)))]
             exact add_le_add hjoint hpd_q
         _ = C_tot * (n : ℝ) ^ (-(1 / 2 : ℝ)) := by dsimp only [C_tot]; ring
 

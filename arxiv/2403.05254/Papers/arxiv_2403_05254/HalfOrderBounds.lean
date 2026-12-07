@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Saieed Akbari, Reza Hosseini Dolatabadi,
    Mohsen Jamaali, Sandi Klavžar, Nazanin Movarraei, "On the Δ-edge stability number of
-   graphs", arXiv:2403.05254 (v1), https://arxiv.org/abs/2403.05254, DOI:
+   graphs", arXiv:2403.05254 (v2), https://arxiv.org/abs/2403.05254, DOI:
    https://doi.org/10.1016/j.ejc.2025.104167. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -30,7 +30,7 @@ import Papers.arxiv_2403_05254.MitigatingSets
 # Half-Order Upper Bounds for the Δ-Edge Stability Number
 
 This module formalizes Section 5 (`\label{sec:1/2-bound}`) of Akbari, Hosseini Dolatabadi,
-Jamaali, Klavžar, and Movarraei (`arXiv:2403.05254v1`) on canonical `Mathlib` and `PaperLib`
+Jamaali, Klavžar, and Movarraei (`arXiv:2403.05254v2`) on canonical `Mathlib` and `PaperLib`
 `SimpleGraph` carriers under standard Lean axioms:
 
 - **Bipartite half-order bound** (Corollary 5.1):
@@ -85,7 +85,7 @@ Jamaali, Klavžar, and Movarraei (`arXiv:2403.05254v1`) on canonical `Mathlib` a
 
 ## Formalization notes
 
-- **Corollary 5.7** (`main.tex`, lines 673–675, `arXiv:2403.05254v1`)
+- **Corollary 5.7** (`main.tex`, lines 673–675, `arXiv:2403.05254v2`)
   derives `es_Δ(G) ≤ ⌈n / 2⌉` from `|E(G)| ≥ n(n - 2) / 6` via Theorem 5.5
   (`\label{thm: dense graph}`), which assumes `G` is connected, without stating connectedness in
   Corollary 5.7. Without connectedness the bound fails: on `K₃ ⊔ K₃` (`disjointTwoTriangles` on

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lili Mu, Volkmar Welker, "Total positivity
-   and two inequalities by Athanasiadis and Tzanaki", arXiv:2404.03500 (arXiv:2404.03500v1),
+   and two inequalities by Athanasiadis and Tzanaki", arXiv:2404.03500 (arXiv:2404.03500v2),
    https://arxiv.org/abs/2404.03500. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import Mathlib.Tactic.Ring
 Formalization under standard Lean axioms of the Brenti–Welker matrix factorization
 `H_F = A_{d+1} B_{d+1} A_{d+1}⁻¹` and the explicit factored column generating polynomials of
 `H_F⁻¹` for the `(d - 1)`-dimensional barycentric subdivision from Lili Mu and Volkmar Welker,
-*Total positivity and two inequalities by Athanasiadis and Tzanaki* (`arXiv:2404.03500v1`).
+*Total positivity and two inequalities by Athanasiadis and Tzanaki* (`arXiv:2404.03500v2`).
 
 ## Main declarations
 
@@ -50,7 +50,7 @@ Formalization under standard Lean axioms of the Brenti–Welker matrix factoriza
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2404.03500v1`):
+* `main.tex` (`arXiv:2404.03500v2`):
   - `\label{thm:inverse}` and `\label{gp}` (lines 981–988) -> `inverseColGenPoly`,
     `inverseColGenPolyRat`, `sum_inv_barycentricHMatrix_mul_X_pow`,
     `sum_inv_barycentricHMatrix_mul_pow`, `inv_barycentricHMatrix_apply_eq_coeff`,
@@ -66,7 +66,7 @@ Formalization under standard Lean axioms of the Brenti–Welker matrix factoriza
 ## Formalization notes
 
 * Summation upper-limit discrepancy in the second claim inside the proof of `\label{thm:inverse}`
-  (`arXiv:2404.03500v1`, `main.tex` line 1043, repeated in lines 1048–1055): the compiled claim
+  (`arXiv:2404.03500v2`, `main.tex` line 1043, repeated in lines 1048–1055): the compiled claim
   writes `\sum_{i=0}^{d-1} f_i(x) i! S(j, i) = x^j (1 - x)^{d - j}`. Because `B_{d+1}` has size
   `(d + 1) × (d + 1)`, `(f_0(x), …, f_d(x)) B_{d+1}` sums `0 ≤ i ≤ d`. At `j = d` (needed for
   `\label{main}`), `S(d, d) = 1` and `f_d(x) d! = \prod_{k=0}^{d-1} ((k+1)x - k)`, so for `d ≥ 1`
@@ -74,7 +74,7 @@ Formalization under standard Lean axioms of the Brenti–Welker matrix factoriza
   (`sum_range_d_claimFPoly_mul_stirlingSecond_ne`, `sum_range_d_claimFPoly_eval_one_ne`,
   `sum_range_d_claimFPoly_eval_two_ne`). Summing `0 ≤ i ≤ d` gives the intended identity for all
   `0 ≤ j ≤ d` (`sum_claimFPoly_mul_stirlingSecond`).
-* Proof-step sign and evaluation-range typos in the proof of `\label{claim1}` (`arXiv:2404.03500v1`,
+* Proof-step sign and evaluation-range typos in the proof of `\label{claim1}` (`arXiv:2404.03500v2`,
   `main.tex` lines 1016–1025): lines 1016, 1019 (`\label{fi}`), and 1024 write `(-1)^{d - j}` for
   `(A_{d+1})_{j, i}`'s sign `(-1)^{i + j}` (differing by `(-1)^{d - i}`; see
   `sum_inverseColGenPoly_paper_sign_eq` and `sum_inverseColGenPoly_paper_sign_ne_of_odd`) before

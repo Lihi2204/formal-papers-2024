@@ -29,7 +29,7 @@ recombination exchanges between `oddIdx i` and `evenIdx i`, specializing at `m =
 two-loci Ewens operator `twoLociOp`. When all entries of `A` lie in `[0, 1]`, `manyLociOp A`
 preserves the standard simplex (`Set.range fun s : Convexity.StdSimplex ℝ (Fin (2 * m)) =>
 ⇑s.weights`) and coincides on the simplex with the quadratic stochastic operator
-`Dynamics.qsoMap (manyLociCubic A)` of an explicit symmetric cubic stochastic array.
+`Dynamics.quadraticMap (manyLociCubic A)` of an explicit symmetric cubic stochastic array.
 
 ## Main declarations
 
@@ -43,22 +43,22 @@ preserves the standard simplex (`Set.range fun s : Convexity.StdSimplex ℝ (Fin
   `mapsTo_manyLociOp_stdSimplex`, `mapsTo_iterate_manyLociOp_stdSimplex`,
   `mapsTo_twoLociOp_stdSimplex`, `manyLociOp_oddIdx_eq_quadratic`,
   `manyLociOp_evenIdx_eq_quadratic`, `manyLociCubic`, `isCubicStochastic_manyLociCubic`,
-  `qsoMap_manyLociCubic_of_mem_stdSimplex`, `cubicSlice_manyLociCubic_fin_two`.
+  `quadraticMap_manyLociCubic_of_mem_stdSimplex`, `cubicSlice_manyLociCubic_fin_two`.
 
 ## Source correspondence
 
-* Section 1.2.2, equation `\label{yq}` (lines 309–317):
+* Section 1.2.2, Eq. (1.3) (lines 309–317):
   `twoLociOp`, `mapsTo_twoLociOp_stdSimplex`.
-* Section 1.3, equation `\label{uyq}` (lines 339–348):
+* Section 1.3, Eq. (1.5) (lines 339–348):
   `manyLociOp`, `manyLociOp_oddIdx`, `manyLociOp_evenIdx`, `manyLociOp_fin_one`,
   `manyLociOp_fin_two_eq_twoLociOp`, `sum_manyLociOp`.
-* Section 1.3, Lemma `\label{su}` (lines 350–364):
+* Section 1.3, Lemma 1 (lines 350–364):
   `mapsTo_manyLociOp_stdSimplex`, `mapsTo_iterate_manyLociOp_stdSimplex`.
-* Section 1.3, Remark 1, equation `\label{yqs}` and `m = 2` matrices `\mathbb{P}_1`–`\mathbb{P}_4`
+* Section 1.3, Remark 1, Eq. (1.8), and `m = 2` matrices `\mathbb{P}_1`–`\mathbb{P}_4`
   (lines 377–415):
   `manyLociOp_oddIdx_eq_quadratic`, `manyLociOp_evenIdx_eq_quadratic`, `manyLociCubic`,
-  `isCubicStochastic_manyLociCubic`, `qsoMap_manyLociCubic_oddIdx`,
-  `qsoMap_manyLociCubic_evenIdx`, `qsoMap_manyLociCubic_of_mem_stdSimplex`,
+  `isCubicStochastic_manyLociCubic`, `quadraticMap_manyLociCubic_oddIdx`,
+  `quadraticMap_manyLociCubic_evenIdx`, `quadraticMap_manyLociCubic_of_mem_stdSimplex`,
   `cubicSlice_manyLociCubic_fin_two`.
 
 ## Formalization Notes
@@ -68,7 +68,7 @@ preserves the standard simplex (`Set.range fun s : Convexity.StdSimplex ℝ (Fin
   by the `4 × 4` matrices `\mathbb{P}_1, \dots, \mathbb{P}_4` immediately following for `m = 2`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2409_19687
 
@@ -87,14 +87,14 @@ def oddIdx {m : ℕ} (i : Fin m) : Fin (2 * m) := ⟨2 * i.val, by omega⟩
 `2 * i.val + 1` (corresponding to `2i` in 1-based indexing). -/
 def evenIdx {m : ℕ} (i : Fin m) : Fin (2 * m) := ⟨2 * i.val + 1, by omega⟩
 
-theorem oddIdx_def {m : ℕ} (i : Fin m) : oddIdx i = ⟨2 * i.val, by omega⟩ := rfl
-theorem evenIdx_def {m : ℕ} (i : Fin m) : evenIdx i = ⟨2 * i.val + 1, by omega⟩ := rfl
+theorem oddIdx_def {m : ℕ} (i : Fin m) : oddIdx i = ⟨2 * i.val, by omega⟩ := by rfl
+theorem evenIdx_def {m : ℕ} (i : Fin m) : evenIdx i = ⟨2 * i.val + 1, by omega⟩ := by rfl
 
 @[simp, grind =]
-theorem oddIdx_val {m : ℕ} (i : Fin m) : (oddIdx i).val = 2 * i.val := rfl
+theorem oddIdx_val {m : ℕ} (i : Fin m) : (oddIdx i).val = 2 * i.val := by rfl
 
 @[simp, grind =]
-theorem evenIdx_val {m : ℕ} (i : Fin m) : (evenIdx i).val = 2 * i.val + 1 := rfl
+theorem evenIdx_val {m : ℕ} (i : Fin m) : (evenIdx i).val = 2 * i.val + 1 := by rfl
 
 private lemma half_oddIdx {m : ℕ} (i : Fin m) :
     (⟨(oddIdx i).val / 2, by omega⟩ : Fin m) = i :=
@@ -172,16 +172,16 @@ def oddProj {m : ℕ} {α : Type*} (x : Fin (2 * m) → α) : Fin m → α := fu
 def evenProj {m : ℕ} {α : Type*} (x : Fin (2 * m) → α) : Fin m → α := fun i ↦ x (evenIdx i)
 
 theorem oddProj_def {m : ℕ} {α : Type*} (x : Fin (2 * m) → α) :
-    oddProj x = fun i ↦ x (oddIdx i) := rfl
+    oddProj x = fun i ↦ x (oddIdx i) := by rfl
 
 theorem evenProj_def {m : ℕ} {α : Type*} (x : Fin (2 * m) → α) :
-    evenProj x = fun i ↦ x (evenIdx i) := rfl
+    evenProj x = fun i ↦ x (evenIdx i) := by rfl
 
 @[simp, grind =] theorem oddProj_apply {m : ℕ} {α : Type*} (x : Fin (2 * m) → α) (i : Fin m) :
-    oddProj x i = x (oddIdx i) := rfl
+    oddProj x i = x (oddIdx i) := by rfl
 
 @[simp, grind =] theorem evenProj_apply {m : ℕ} {α : Type*} (x : Fin (2 * m) → α) (i : Fin m) :
-    evenProj x i = x (evenIdx i) := rfl
+    evenProj x i = x (evenIdx i) := by rfl
 
 @[fun_prop] theorem continuous_oddProj {m : ℕ} {α : Type*} [TopologicalSpace α] :
     Continuous (oddProj (m := m) (α := α)) := continuous_pi fun i ↦ continuous_apply (oddIdx i)
@@ -207,16 +207,16 @@ theorem twoLociOp_def (a b : ℝ) (x : Fin 4 → ℝ) :
       ![x 0 + a * (x 1 * x 2 - x 0 * x 3),
         x 1 - a * (x 1 * x 2 - x 0 * x 3),
         x 2 - b * (x 1 * x 2 - x 0 * x 3),
-        x 3 + b * (x 1 * x 2 - x 0 * x 3)] := rfl
+        x 3 + b * (x 1 * x 2 - x 0 * x 3)] := by rfl
 
 @[simp] theorem twoLociOp_zero (a b : ℝ) (x : Fin 4 → ℝ) :
-    twoLociOp a b x 0 = x 0 + a * (x 1 * x 2 - x 0 * x 3) := rfl
+    twoLociOp a b x 0 = x 0 + a * (x 1 * x 2 - x 0 * x 3) := by rfl
 @[simp] theorem twoLociOp_one (a b : ℝ) (x : Fin 4 → ℝ) :
-    twoLociOp a b x 1 = x 1 - a * (x 1 * x 2 - x 0 * x 3) := rfl
+    twoLociOp a b x 1 = x 1 - a * (x 1 * x 2 - x 0 * x 3) := by rfl
 @[simp] theorem twoLociOp_two (a b : ℝ) (x : Fin 4 → ℝ) :
-    twoLociOp a b x 2 = x 2 - b * (x 1 * x 2 - x 0 * x 3) := rfl
+    twoLociOp a b x 2 = x 2 - b * (x 1 * x 2 - x 0 * x 3) := by rfl
 @[simp] theorem twoLociOp_three (a b : ℝ) (x : Fin 4 → ℝ) :
-    twoLociOp a b x 3 = x 3 + b * (x 1 * x 2 - x 0 * x 3) := rfl
+    twoLociOp a b x 3 = x 3 + b * (x 1 * x 2 - x 0 * x 3) := by rfl
 
 /-- The many-loci quadratic evolution operator `W` on `Fin (2 * m) → ℝ` parameterized by an
 interaction matrix `A : Matrix (Fin m) (Fin m) ℝ`. -/
@@ -232,7 +232,7 @@ theorem manyLociOp_def {m : ℕ} (A : Matrix (Fin m) (Fin m) ℝ) (x : Fin (2 * 
       let i : Fin m := ⟨k.val / 2, by omega⟩
       let δ : ℝ :=
         ∑ j : Fin m, A i j * (x (evenIdx i) * x (oddIdx j) - x (oddIdx i) * x (evenIdx j))
-      if k.val % 2 = 0 then x (oddIdx i) + δ else x (evenIdx i) - δ := rfl
+      if k.val % 2 = 0 then x (oddIdx i) + δ else x (evenIdx i) - δ := by rfl
 
 @[simp, grind =]
 theorem manyLociOp_oddIdx {m : ℕ} (A : Matrix (Fin m) (Fin m) ℝ) (x : Fin (2 * m) → ℝ)
@@ -731,7 +731,7 @@ def cubicSlice {ι R : Type*} (P : ι → ι → ι → R) (k : ι) : Matrix ι 
 
 @[simp]
 theorem cubicSlice_apply {ι R : Type*} (P : ι → ι → ι → R) (k i j : ι) :
-    cubicSlice P k i j = P i j k := rfl
+    cubicSlice P k i j = P i j k := by rfl
 
 /-- For `m = 2`, the four slice matrices of `manyLociCubic A` coincide entrywise with the explicit
 `4 × 4` matrices `\mathbb{P}_1, \mathbb{P}_2, \mathbb{P}_3, \mathbb{P}_4`. -/

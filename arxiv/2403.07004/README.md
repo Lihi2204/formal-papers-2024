@@ -1,6 +1,8 @@
 # Convergence of Some Convex Message Passing Algorithms to a Fixed Point
 
-Lean 4 formalization of Václav Voráček and Tomáš Werner, *"Convergence of Some Convex Message Passing Algorithms to a Fixed Point"* (`arXiv:2403.07004v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Václav Voráček and Tomáš Werner, *"Convergence of Some Convex Message Passing Algorithms to a Fixed Point"* (`arXiv:2403.07004v2`).
 
 ## Formalization Notes
 
@@ -22,14 +24,14 @@ Lean 4 formalization of Václav Voráček and Tomáš Werner, *"Convergence of S
 - **Title**: *Convergence of Some Convex Message Passing Algorithms to a Fixed Point*
 - **Author(s)**: Václav Voráček, Tomáš Werner
 - **Copyright**: Copyright © 2024 Václav Voráček, Tomáš Werner (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2403.07004 (`arXiv:2403.07004v1`); arXiv cs.AI (2024)
+- **Source**: https://arxiv.org/abs/2403.07004 (`arXiv:2403.07004v2`); arXiv cs.AI (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-All definitions, lemmas, propositions, examples, and main theorems from `main.tex` (`arXiv:2403.07004v1`) are formalized in `namespace Papers.arxiv_2403_07004` and proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+All definitions, lemmas, propositions, examples, and main theorems from `main.tex` (`arXiv:2403.07004v2`) are formalized in `namespace Papers.arxiv_2403_07004` and proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Coordinate Descent on Pointwise Maxima of Affine Functions (`Section 2`)**:
    - Sign consistency (`SignConsistent`), active-slope surrogate $g_j(x)$, existence and uniqueness of coordinate minimizers $x^*_j$, and closed-form update for $\{-1, 0, +1\}$ slope matrices.
@@ -52,4 +54,4 @@ All definitions, lemmas, propositions, examples, and main theorems from `main.te
 - [`Papers/arxiv_2403_07004/MaxMarginalAveraging.lean`](Papers/arxiv_2403_07004/MaxMarginalAveraging.lean): Lagrangian decomposition, max-marginals, Max-Marginal Averaging (`Algorithm 3`), lower bound (`Lemma 3.4`), and convergence theorem.
 - [`Papers/arxiv_2403_07004/MidpointCycling.lean`](Papers/arxiv_2403_07004/MidpointCycling.lean): Extreme-point verification and 6-step cycling counterexamples (`Proposition 4.1`) for coordinate descent with the mid-point rule.
 - [`Papers/arxiv_2403_07004/ErrataCounterexamples.lean`](Papers/arxiv_2403_07004/ErrataCounterexamples.lean): Concrete counterexample verifying the corrected invariant weight in the proof of `Lemma 3.2`.
-- `## Formalization Notes`: Formalization notes on minor proof-formula discrepancies in `arXiv:2403.07004v1`.
+- `## Formalization Notes`: Formalization notes on minor proof-formula discrepancies in `arXiv:2403.07004v2`.

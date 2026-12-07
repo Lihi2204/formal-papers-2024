@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eugene Kogan, "The exact travelling wave
-   solutions of a KPP equation", arXiv:2410.12873 (v1), https://arxiv.org/abs/2410.12873, DOI:
+   solutions of a KPP equation", arXiv:2410.12873 (v8), https://arxiv.org/abs/2410.12873, DOI:
    https://doi.org/10.3390/sym1010000. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,18 +26,18 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 /-!
 # Boundary Asymptotics and Linearized Tail Analysis
 
-Formalizes Section 3 (`\label{corr}`, lines 256–400) of Eugene Kogan, "The exact travelling wave
-solutions of a KPP equation" (`arXiv:2410.12873v1`):
+Formalizes Section 3 (lines 256–400) of Eugene Kogan, "The exact travelling wave
+solutions of a KPP equation" (`arXiv:2410.12873v8`):
 
-1. **Linearized ODE at `ξ → +∞` (`\ref{vv}`, `\ref{ss}`–`\ref{an2}`)**: characteristic roots
+1. **Linearized ODE at `ξ → +∞` (`Eq. (29)`, `Eq. (35)`–`Eq. (39)`)**: characteristic roots
    `rightRootPlus` (`s₃`), `rightRootMinus` (`s₄`); overdamped, critically damped, and
    underdamped solutions solving `u'' + c u' + f0 u = 0` and decaying as `ξ → +∞`; underdamped
-   sign-change oscillation; counterexample to `\ref{an2}` line 330 (`α` missing square root).
-2. **Linearized ODE at `ξ → -∞` (`\ref{vvv}`, `\ref{can}`, `\ref{12}`, `\ref{cand}`)**:
+   sign-change oscillation; counterexample to `Eq. (39)` line 330 (`α` missing square root).
+2. **Linearized ODE at `ξ → -∞` (`Eq. (30)`, `Eq. (31)`, `Eq. (33)`, `Eq. (34)`)**:
    characteristic roots `leftRootPos` (`s₁ > 0`), `leftRootNeg` (`s₂ < 0`) of
    `s^2 + c s - absF1 = 0`; solution `leftLinearTail` solving `v'' + c v' - absF1 v = 0`;
-   `Tendsto (leftLinearTail c absF1 A B) atBot (𝓝 0) ↔ B = 0`; counterexample to `\ref{12}`.
-3. **Asymptotic Abel equations near `u = 1` and `u = 0` (`\ref{pp7}`–`\ref{tw}`)**: linear ansatz
+   `Tendsto (leftLinearTail c absF1 A B) atBot (𝓝 0) ↔ B = 0`; counterexample to `Eq. (33)`.
+3. **Asymptotic Abel equations near `u = 1` and `u = 0` (`Eq. (40)`–`Eq. (44)`)**: linear ansatz
    characterizations `abelNearOne_linear_iff` and `abelNearZero_linear_iff`, and exact slope
    matching for `exactAbelPhase` (`p₀`) at `u = 1` and `u = 0`.
 
@@ -63,7 +63,7 @@ solutions of a KPP equation" (`arXiv:2410.12873v1`):
 
 ## Source correspondence
 
-* Section 3 (`\label{corr}`, lines 256–400): `\ref{vv}`–`\ref{tw}`.
+* Section 3 (lines 256–400): Eqs. (29)–(44).
 -/
 
 open Filter Real Set
@@ -78,7 +78,7 @@ noncomputable section
 /-! ### Characteristic roots and linearized ODE solutions as `ξ → +∞` -/
 
 /-- Larger characteristic root `s₃ = (-c + √(c^2 - 4 f0)) / 2` of `s^2 + c s + f0 = 0`
-(`\ref{34}`, line 311). -/
+(`Eq. (36)`, line 311). -/
 def rightRootPlus (c f0 : ℝ) : ℝ := (-c + Real.sqrt (c ^ 2 - 4 * f0)) / 2
 
 theorem rightRootPlus_def (c f0 : ℝ) :
@@ -89,7 +89,7 @@ theorem rightRootPlus_apply (c f0 : ℝ) :
     rightRootPlus c f0 = (-c + Real.sqrt (c ^ 2 - 4 * f0)) / 2 := by rfl
 
 /-- Smaller characteristic root `s₄ = (-c - √(c^2 - 4 f0)) / 2` of `s^2 + c s + f0 = 0`
-(`\ref{34}`, line 311). -/
+(`Eq. (36)`, line 311). -/
 def rightRootMinus (c f0 : ℝ) : ℝ := (-c - Real.sqrt (c ^ 2 - 4 * f0)) / 2
 
 theorem rightRootMinus_def (c f0 : ℝ) :
@@ -99,7 +99,7 @@ theorem rightRootMinus_def (c f0 : ℝ) :
 theorem rightRootMinus_apply (c f0 : ℝ) :
     rightRootMinus c f0 = (-c - Real.sqrt (c ^ 2 - 4 * f0)) / 2 := by rfl
 
-/-- Corrected underdamped frequency `α = √(4 f0 - c^2) / 2` (repairing line 330 of `\ref{an2}`,
+/-- Corrected underdamped frequency `α = √(4 f0 - c^2) / 2` (repairing line 330 of `Eq. (39)`,
 where the square root was omitted). -/
 def underdampedFreq (c f0 : ℝ) : ℝ := Real.sqrt (4 * f0 - c ^ 2) / 2
 
@@ -109,7 +109,7 @@ theorem underdampedFreq_def (c f0 : ℝ) :
 @[simp] theorem underdampedFreq_apply (c f0 : ℝ) :
     underdampedFreq c f0 = Real.sqrt (4 * f0 - c ^ 2) / 2 := by rfl
 
-/-- Overdamped linearized tail (`\ref{can2}`, line 318):
+/-- Overdamped linearized tail (`Eq. (37)`, line 318):
 `u(ξ) = A exp(s₃ ξ) + B exp(s₄ ξ)`. -/
 def overdampedTail (c f0 A B ξ : ℝ) : ℝ :=
   A * Real.exp (rightRootPlus c f0 * ξ) + B * Real.exp (rightRootMinus c f0 * ξ)
@@ -123,7 +123,7 @@ theorem overdampedTail_def (c f0 A B : ℝ) :
     overdampedTail c f0 A B ξ =
       A * Real.exp (rightRootPlus c f0 * ξ) + B * Real.exp (rightRootMinus c f0 * ξ) := by rfl
 
-/-- Critically damped linearized tail (`\ref{n2}`, line 323):
+/-- Critically damped linearized tail (`Eq. (38)`, line 323):
 `u(ξ) = exp(-c ξ / 2) * (A + B ξ)`. -/
 def criticallyDampedTail (c A B ξ : ℝ) : ℝ := Real.exp (-c * ξ / 2) * (A + B * ξ)
 
@@ -133,7 +133,7 @@ theorem criticallyDampedTail_def (c A B : ℝ) :
 @[simp] theorem criticallyDampedTail_apply (c A B ξ : ℝ) :
     criticallyDampedTail c A B ξ = Real.exp (-c * ξ / 2) * (A + B * ξ) := by rfl
 
-/-- Underdamped linearized tail (`\ref{an2}`, line 328) with the corrected frequency
+/-- Underdamped linearized tail (`Eq. (39)`, line 328) with the corrected frequency
 `α = underdampedFreq c f0`: `u(ξ) = exp(-c ξ / 2) * (A cos(α ξ) + B sin(α ξ))`. -/
 def underdampedTail (c f0 A B ξ : ℝ) : ℝ :=
   Real.exp (-c * ξ / 2) *
@@ -204,7 +204,7 @@ private lemma overdampedTail_hasDerivAt (c f0 A B ξ : ℝ) :
   have h2 := (hasDerivAt_exp_mul (rightRootMinus c f0) ξ).const_mul B
   exact (h1.add h2).congr_deriv (by ring)
 
-/-- Every overdamped linear combination `\ref{can2}` solves the linearized ODE `\ref{vv}`:
+/-- Every overdamped linear combination `Eq. (37)` solves the linearized ODE `Eq. (29)`:
 `u''(ξ) + c u'(ξ) + f0 u(ξ) = 0`. -/
 theorem overdampedTail_ode {c f0 : ℝ} (hdisc : 4 * f0 ≤ c ^ 2) (A B ξ : ℝ) :
     deriv (deriv (overdampedTail c f0 A B)) ξ +
@@ -239,7 +239,7 @@ private lemma tendsto_exp_mul_atTop_of_neg {r : ℝ} (hr : r < 0) :
     Filter.tendsto_id.const_mul_atTop (neg_pos.mpr hr)
   exact (Real.tendsto_exp_neg_atTop_nhds_zero.comp hlin).congr fun ξ ↦ by simp
 
-/-- In the overdamped regime (`c > 0`, `f0 > 0`, `c^2 > 4 f0`), every solution `\ref{can2}`
+/-- In the overdamped regime (`c > 0`, `f0 > 0`, `c^2 > 4 f0`), every solution `Eq. (37)`
 decays to `0` as `ξ → +∞` regardless of `A` and `B`. -/
 theorem overdampedTail_tendsto_atTop {c f0 : ℝ} (hc : 0 < c) (hf0 : 0 < f0)
     (hdisc : 4 * f0 < c ^ 2) (A B : ℝ) :
@@ -257,7 +257,7 @@ private lemma criticallyDampedTail_hasDerivAt (c A B ξ : ℝ) :
   have haff : HasDerivAt (fun x : ℝ ↦ A + B * x) B ξ := (hasDerivAt_const_mul B).const_add A
   exact ((hasDerivAt_exp_neg_half_mul c ξ).mul haff).congr_deriv (by ring)
 
-/-- In the critically damped case `c^2 = 4 f0`, `u(ξ) = exp(-c ξ / 2) (A + B ξ)` (`\ref{n2}`)
+/-- In the critically damped case `c^2 = 4 f0`, `u(ξ) = exp(-c ξ / 2) (A + B ξ)` (`Eq. (38)`)
 solves `u''(ξ) + c u'(ξ) + f0 u(ξ) = 0` for all `ξ`. -/
 theorem criticallyDampedTail_ode {c f0 : ℝ} (hdisc : c ^ 2 = 4 * f0) (A B ξ : ℝ) :
     deriv (deriv (criticallyDampedTail c A B)) ξ +
@@ -275,7 +275,7 @@ theorem criticallyDampedTail_ode {c f0 : ℝ} (hdisc : c ^ 2 = 4 * f0) (A B ξ :
   rw [show f0 = c ^ 2 / 4 by linarith]
   ring
 
-/-- For `c > 0`, the critically damped solution `\ref{n2}` satisfies `u(ξ) → 0` as `ξ → +∞`
+/-- For `c > 0`, the critically damped solution `Eq. (38)` satisfies `u(ξ) → 0` as `ξ → +∞`
 for any `A, B`. -/
 theorem criticallyDampedTail_tendsto_atTop {c : ℝ} (hc : 0 < c) (A B : ℝ) :
     Tendsto (criticallyDampedTail c A B) atTop (𝓝 0) := by
@@ -351,7 +351,7 @@ theorem underdampedTail_ode {c f0 : ℝ} (hdisc : c ^ 2 ≤ 4 * f0) (A B ξ : �
           (A * Real.cos (α * ξ) + B * Real.sin (α * ξ)) := by dsimp only [A1, B1]; ring
     _ = 0 := by rw [hcoeff, sub_self, mul_zero, zero_mul]
 
-/-- For `c > 0`, the underdamped solution `\ref{an2}` tends to `0` as `ξ → +∞`
+/-- For `c > 0`, the underdamped solution `Eq. (39)` tends to `0` as `ξ → +∞`
 for any constants `A` and `B`. -/
 theorem underdampedTail_tendsto_atTop {c : ℝ} (hc : 0 < c) (f0 A B : ℝ) :
     Tendsto (underdampedTail c f0 A B) atTop (𝓝 0) := by
@@ -419,7 +419,7 @@ theorem underdampedTail_sign_change {c f0 A B : ℝ} (hdisc : c ^ 2 < 4 * f0)
   rw [hosc]
   exact mul_neg_of_pos_of_neg (Real.exp_pos _) hθ
 
-/-- Compiling counterexample to line 330 (`\ref{an2}`), where the paper omitted the square root
+/-- Compiling counterexample to line 330 (`Eq. (39)`), where the paper omitted the square root
 and wrote `α = (4 F'(0) - c^2) / 2`. At `f0 = 1`, `c = 0`, `A = 1`, `B = 0`, the paper's
 formula gives `u(ξ) = cos(2 ξ)` which fails `u''(0) + 0 u'(0) + 1 u(0) = 0`. -/
 theorem underdampedPaperFreq_counterexample :
@@ -444,7 +444,7 @@ theorem underdampedPaperFreq_counterexample :
 /-! ### Characteristic roots and linearized ODE solutions as `ξ → -∞` -/
 
 /-- Positive characteristic root `s₁ = (-c + √(c^2 + 4 |F'(1)|)) / 2` of
-`s^2 + c s - |F'(1)| = 0` (correcting the sign error in `\ref{12}`, line 292). -/
+`s^2 + c s - |F'(1)| = 0` (correcting the sign error in `Eq. (33)`, line 292). -/
 def leftRootPos (c absF1 : ℝ) : ℝ := (-c + Real.sqrt (c ^ 2 + 4 * absF1)) / 2
 
 theorem leftRootPos_def (c absF1 : ℝ) :
@@ -454,7 +454,7 @@ theorem leftRootPos_def (c absF1 : ℝ) :
     leftRootPos c absF1 = (-c + Real.sqrt (c ^ 2 + 4 * absF1)) / 2 := by rfl
 
 /-- Negative characteristic root `s₂ = (-c - √(c^2 + 4 |F'(1)|)) / 2` of
-`s^2 + c s - |F'(1)| = 0` (correcting the sign error in `\ref{12}`, line 293). -/
+`s^2 + c s - |F'(1)| = 0` (correcting the sign error in `Eq. (33)`, line 293). -/
 def leftRootNeg (c absF1 : ℝ) : ℝ := (-c - Real.sqrt (c ^ 2 + 4 * absF1)) / 2
 
 theorem leftRootNeg_def (c absF1 : ℝ) :
@@ -463,7 +463,7 @@ theorem leftRootNeg_def (c absF1 : ℝ) :
 @[simp] theorem leftRootNeg_apply (c absF1 : ℝ) :
     leftRootNeg c absF1 = (-c - Real.sqrt (c ^ 2 + 4 * absF1)) / 2 := by rfl
 
-/-- General solution (`\ref{can}`, line 282) of `v''(ξ) + c v'(ξ) - absF1 v(ξ) = 0`:
+/-- General solution (`Eq. (31)`, line 282) of `v''(ξ) + c v'(ξ) - absF1 v(ξ) = 0`:
 `v(ξ) = A exp(s₁ ξ) + B exp(s₂ ξ)`. -/
 def leftLinearTail (c absF1 A B ξ : ℝ) : ℝ :=
   A * Real.exp (leftRootPos c absF1 * ξ) + B * Real.exp (leftRootNeg c absF1 * ξ)
@@ -518,7 +518,7 @@ private lemma leftLinearTail_hasDerivAt (c absF1 A B ξ : ℝ) :
   have h2 := (hasDerivAt_exp_mul (leftRootNeg c absF1) ξ).const_mul B
   exact (h1.add h2).congr_deriv (by ring)
 
-/-- `leftLinearTail` solves the linearized ODE `\ref{vvv}`:
+/-- `leftLinearTail` solves the linearized ODE `Eq. (30)`:
 `v''(ξ) + c v'(ξ) - absF1 v(ξ) = 0`. -/
 theorem leftLinearTail_ode (c : ℝ) {absF1 : ℝ} (habs : 0 ≤ absF1) (A B ξ : ℝ) :
     deriv (deriv (leftLinearTail c absF1 A B)) ξ +
@@ -557,7 +557,7 @@ private lemma tendsto_exp_mul_atBot_of_neg {r : ℝ} (hr : r < 0) :
     Tendsto (fun ξ : ℝ ↦ Real.exp (r * ξ)) atBot atTop :=
   Real.tendsto_exp_atTop.comp (Filter.Tendsto.const_mul_atBot_of_neg hr Filter.tendsto_id)
 
-/-- Justification of `\ref{cand}` (line 296–300): for `absF1 > 0`, `leftLinearTail c absF1 A B`
+/-- Justification of `Eq. (34)` (line 296–300): for `absF1 > 0`, `leftLinearTail c absF1 A B`
 tends to `0` as `ξ → -∞` if and only if `B = 0`. -/
 theorem leftLinearTail_tendsto_atBot_iff (c : ℝ) {absF1 : ℝ} (habs : 0 < absF1) (A B : ℝ) :
     Tendsto (leftLinearTail c absF1 A B) atBot (𝓝 0) ↔ B = 0 := by
@@ -578,7 +578,7 @@ theorem leftLinearTail_tendsto_atBot_iff (c : ℝ) {absF1 : ℝ} (habs : 0 < abs
     exact not_tendsto_atTop_of_tendsto_nhds hexp2 (tendsto_exp_mul_atBot_of_neg hs2)
   · rintro rfl; rw [leftLinearTail_def]; simpa using hA
 
-/-- Exact algebraic phase function from Section 2 (`\ref{pmx}`, line 220):
+/-- Exact algebraic phase function from Section 2 (`Eq. (24)`, line 220):
 `p₀(u) = (1 / √(n + 1)) u (u^n - 1)`. -/
 def exactAbelPhase (n u : ℝ) : ℝ := (1 / Real.sqrt (n + 1)) * u * (u ^ n - 1)
 
@@ -588,7 +588,7 @@ theorem exactAbelPhase_def (n : ℝ) :
 @[simp] theorem exactAbelPhase_apply (n u : ℝ) :
     exactAbelPhase n u = (1 / Real.sqrt (n + 1)) * u * (u ^ n - 1) := by rfl
 
-/-- Compiling counterexample to lines 286 and 292 (`\ref{12}`): the paper wrote the
+/-- Compiling counterexample to lines 286 and 292 (`Eq. (33)`): the paper wrote the
 characteristic equation for `v'' + c v' - |F'(1)| v = 0` with `-c s` instead of `+c s`, giving
 `s₁_paper = (c + √(c^2 + 4 |F'(1)|)) / 2`. For `n = 1`, `a = 1`, `c = 3 / √2`, `|F'(1)| = 2`,
 `s₁_paper = 4 / √2 ≠ 1 / √2 = p₀'(1)`. -/
@@ -624,7 +624,7 @@ theorem leftPaperRoot_counterexample :
 
 /-! ### Asymptotic Abel equations near `u = 1` and `u = 0` -/
 
-/-- Linear ansatz near `u = 1` (`\ref{pp7}`–`\ref{coco22}`, lines 340–359): `p(u) = s (u - 1)`
+/-- Linear ansatz near `u = 1` (`Eq. (40)`–`Eq. (42)`, lines 340–359): `p(u) = s (u - 1)`
 solves `p(u) p'(u) + c p(u) = absF1 (u - 1)` (since `-F(u) ≈ -F'(1)(u - 1) = |F'(1)|(u - 1)`) for
 all `u` if and only if `s^2 + c s - absF1 = 0`. -/
 theorem abelNearOne_linear_iff (s c absF1 : ℝ) :
@@ -644,7 +644,7 @@ theorem abelNearOne_linear_iff (s c absF1 : ℝ) :
     calc s * (u - 1) * s + c * (s * (u - 1)) = (s ^ 2 + c * s) * (u - 1) := by ring
       _ = absF1 * (u - 1) := by rw [hmul]
 
-/-- Linear ansatz near `u = 0` (`\ref{pp8}`, `\ref{tw}`, lines 364–375): `p(u) = s u` solves
+/-- Linear ansatz near `u = 0` (`Eq. (43)`, `Eq. (44)`, lines 364–375): `p(u) = s u` solves
 `p(u) p'(u) + c p(u) = -f0 u` for all `u` if and only if `s^2 + c s + f0 = 0`. -/
 theorem abelNearZero_linear_iff (s c f0 : ℝ) :
     (∀ u : ℝ, (s * u) * deriv (fun x : ℝ ↦ s * x) u + c * (s * u) = -f0 * u) ↔
@@ -671,7 +671,7 @@ theorem exactAbelPhase_deriv_one {n : ℝ} (_hn : 0 < n) :
     (hlin.mul hrpow).congr_deriv (by ring)
   rw [hmul.deriv, Real.one_rpow, Real.one_rpow]; ring
 
-/-- Slope matching at `u = 1` (`\ref{coco22}`, line 361): for `n > 0`, `a ≥ 0`,
+/-- Slope matching at `u = 1` (`Eq. (42)`, line 361): for `n > 0`, `a ≥ 0`,
 `c₀ = 1 / √(n + 1) + a √(n + 1)`, and `absF1 = n (1 + a)`, `p₀'(1)` equals the positive root
 `leftRootPos c₀ absF1`. -/
 theorem exactAbelPhase_deriv_one_eq_leftRootPos {n a : ℝ} (hn : 0 < n) (ha : 0 ≤ a) :
@@ -692,7 +692,7 @@ theorem exactAbelPhase_deriv_one_eq_leftRootPos {n a : ℝ} (hn : 0 < n) (ha : 0
   rw [hdisc, Real.sqrt_sq htarget_nonneg]; dsimp only [c0]
   change n / S = (-(1 / S + a * S) + ((2 * n + 1) / S + a * S)) / 2; ring
 
-/-- The exact roots (`\ref{tw}`, lines 382–383) at `u = 0` for `f0 = a` and
+/-- The exact roots (`Eq. (44)`, lines 382–383) at `u = 0` for `f0 = a` and
 `c₀ = 1 / √(n + 1) + a √(n + 1)` when `n > 0` and `a ≥ 0`, noting that
 `a √(n + 1) ≥ 1 / √(n + 1)` determines which of `s₃, s₄` equals `-1 / √(n + 1)` vs
 `-a √(n + 1)`. -/
@@ -740,7 +740,7 @@ theorem abelNearZero_exact_roots {n a : ℝ} (hn : 0 < n) (_ha : 0 ≤ a) :
       (-(1 / S + a * S) - (1 / S - a * S)) / 2 = -1 / S
     constructor <;> ring
 
-/-- Derivative of `exactAbelPhase n` at `u = 0` (`\ref{333}`, line 386):
+/-- Derivative of `exactAbelPhase n` at `u = 0` (`Eq. (44a)`, line 386):
 `HasDerivWithinAt (exactAbelPhase n) (-1 / √(n + 1)) (Ici 0) 0` for every `n > 0`. -/
 theorem exactAbelPhase_hasDerivWithinAt_zero {n : ℝ} (hn : 0 < n) :
     HasDerivWithinAt (exactAbelPhase n) (-1 / Real.sqrt (n + 1)) (Ici 0) 0 := by

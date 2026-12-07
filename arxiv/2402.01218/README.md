@@ -1,20 +1,22 @@
-# Lean 4 Formalization of `arXiv:2402.01218v1`
+# Lean 4 Formalization of `arXiv:2402.01218v3`
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 This directory contains a Lean 4 formalization of the paper:
 
 > **Double or nothing: a Kolmogorov extension theorem for multitime (bi)probabilities in quantum mechanics**
 > Davide Lonigro, Fattah Sakuldee, Łukasz Cywiński, Dariusz Chruściński, and Piotr Szańkowski
-> `arXiv:2402.01218v1` · *Quantum* 8, 1447 (2024)
+> `arXiv:2402.01218v3` · *Quantum* 8, 1447 (2024)
 
 ## Formalization Notes
 
 Source: Davide Lonigro, Fattah Sakuldee, Łukasz Cywiński, Dariusz Chruściński, and Piotr
 Szańkowski, *"Double or nothing: a Kolmogorov extension theorem for multitime (bi)probabilities in
-quantum mechanics"*, `arXiv:2402.01218v1` (*Quantum* 8, 1447 (2024)), compiled file
+quantum mechanics"*, `arXiv:2402.01218v3` (*Quantum* 8, 1447 (2024)), compiled file
 `manuscript.tex`.
 
 All numbered assumptions, definitions, lemmas, propositions, and theorems in Sections 2, 3, and
-Appendix A hold as stated in `arXiv:2402.01218v1` and are formalized faithfully without
+Appendix A hold as stated in `arXiv:2402.01218v3` and are formalized faithfully without
 modification. In the Section 4 discussion subsections, two minor normalization and matrix-indexing
 discrepancies appear in auxiliary formulas; both are recorded below together with two-dimensional
 Hilbert-space counterexamples and repairs.
@@ -109,7 +111,7 @@ Hilbert-space counterexamples and repairs.
 - **Title**: *Double or nothing: a Kolmogorov extension theorem for multitime (bi)probabilities in quantum mechanics*
 - **Author(s)**: Davide Lonigro, Fattah Sakuldee, Łukasz Cywiński, Dariusz Chruściński, Piotr Szańkowski
 - **Copyright**: Copyright © 2024 Davide Lonigro, Fattah Sakuldee, Łukasz Cywiński, Dariusz Chruściński, Piotr Szańkowski (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2402.01218 (`arXiv:2402.01218v1`); DOI: https://doi.org/10.22331/q-2024-08-27-1447; Quantum 8, 1447 (2024)
+- **Source**: https://arxiv.org/abs/2402.01218 (`arXiv:2402.01218v3`); DOI: https://doi.org/10.22331/q-2024-08-27-1447; Quantum 8, 1447 (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -117,7 +119,7 @@ Hilbert-space counterexamples and repairs.
 ## Mathematical Scope & Foundations
 
 Every theorem, proposition, lemma, definition, assumption, and mathematical remark across
-Sections 2, 3, 4, and Appendix A of `arXiv:2402.01218v1` is formalized inside
+Sections 2, 3, 4, and Appendix A of `arXiv:2402.01218v3` is formalized inside
 `namespace Papers.arxiv_2402_01218` and proved **under standard Lean axioms**
 (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry` declarations, zero external
 megatheorem axioms, and zero unproved conjecture hypotheses.
@@ -136,7 +138,7 @@ megatheorem axioms, and zero unproved conjecture hypotheses.
   the open questions posed for future work at the end of Section 4.2 (existence/uniqueness of a
   single infinite-length "grandmaster" path across all multi-observable tuples) and Section 5
   (infinite-dimensional unbounded/continuous-spectrum extensions)—are narrative discussion rather
-  than proved claims in `arXiv:2402.01218v1`.
+  than proved claims in `arXiv:2402.01218v3`.
 - **Statement discrepancies**: All numbered claims in Sections 2, 3, and Appendix A hold verbatim.
   Two minor normalization and matrix-index conventions in the Section 4 discussion (`manuscript.tex:728`
   and `manuscript.tex:805`) are documented with two-dimensional qubit counterexamples and repaired

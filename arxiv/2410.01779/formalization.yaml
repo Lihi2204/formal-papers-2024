@@ -22,7 +22,7 @@ sources:
     url: "https://arxiv.org/abs/2410.01779"
     source_category: "arxiv"
     arxiv: "2410.01779"
-    arxiv_version: "v1"
+    arxiv_version: "v4"
     venue: "arXiv cs.LG (2025)"
 
 related_formalizations:

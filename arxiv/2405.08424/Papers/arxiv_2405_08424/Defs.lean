@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Fanchen Bu, Hyeonsoo Jo, Soo Yong Lee, Sungsoo Ahn, and Kijung Shin, "Tackling Prevalent
 Conditions in Unsupervised Combinatorial Optimization: Cardinality, Minimum, Covering, and More",
-arXiv:2405.08424 (v1), https://arxiv.org/abs/2405.08424. Original paper copyright (c) 2024 the
+arXiv:2405.08424 (v2), https://arxiv.org/abs/2405.08424. Original paper copyright (c) 2024 the
 authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original authors is
@@ -57,7 +57,7 @@ All declarations reside in `namespace Papers.arxiv_2405_08424`:
 
 ## Source correspondence
 
-Compiled LaTeX source `arXiv:2405.08424v1`:
+Compiled LaTeX source `arXiv:2405.08424v2`:
 
 - `020prelm.tex`: `chosenSet`,
   `bernoulliProb`, `bernoulliExp`, `bernoulliEventProb`, `localDer`, `IsEntrywiseConcave`.

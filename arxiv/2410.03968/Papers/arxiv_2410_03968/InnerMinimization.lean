@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sijin Chen, Omar Hagrass, Jason M.
    Klusowski, "Decoding Game: On Minimax Optimality of Heuristic Text Generation Strategies",
-   arXiv:2410.03968 (v1), https://arxiv.org/abs/2410.03968. Original paper copyright (c) 2025
+   arXiv:2410.03968 (v3), https://arxiv.org/abs/2410.03968. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -13,13 +13,13 @@ public import Papers.arxiv_2410_03968.GameFormulation
 import Mathlib.Algebra.Order.Rearrangement
 
 /-!
-# Polytope Inner Minimization and Rearrangement Ordering (`arXiv:2410.03968v1`)
+# Polytope Inner Minimization and Rearrangement Ordering (`arXiv:2410.03968v3`)
 
 This module establishes the concavity difference-quotient inequalities, exact inner minimization of
 $\bm q^\top f(\bm p)$ over the total-variation polytope $N(\hat{\bm p})$ in both budget regimes,
 and descending-order rearrangement monotonicity for *Decoding Game: On Minimax Optimality of
 Heuristic Text Generation Strategies* by Sijin Chen, Omar Hagrass, and Jason M. Klusowski
-(`arXiv:2410.03968v1`), proved under standard Lean axioms.
+(`arXiv:2410.03968v3`), proved under standard Lean axioms.
 
 ## Main declarations
 

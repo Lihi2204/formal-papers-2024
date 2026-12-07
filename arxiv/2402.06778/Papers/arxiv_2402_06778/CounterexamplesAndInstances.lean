@@ -15,7 +15,7 @@ public import Papers.arxiv_2402_06778.QuasiNewtonWitnesses
 import Mathlib.Analysis.Matrix.PosDef
 
 /-!
-# Formalization Counterexamples for `arXiv:2402.06778v1`
+# Formalization Counterexamples for `arXiv:2402.06778v2`
 
 Proves explicit standard-Lean-axioms counterexamples justifying each repaired condition documented
 in `Papers/arxiv-2402.06778/README.md` (`## Formalization Notes`), while re-exporting all
@@ -57,7 +57,7 @@ private lemma isConsensusMixing_meanProjMatrix_two :
   exact (isConsensusMixing_iff _).mpr
     ⟨hds, by rw [mixingRate_def, sub_self, Matrix.spectralNorm_zero]; norm_num⟩
 
-/-- **Formalization Note 1 (`sections/problem.tex:48`, `arXiv:2402.06778v1`)**: if the
+/-- **Formalization Note 1 (`sections/problem.tex:48`, `arXiv:2402.06778v2`)**: if the
 Metropolis–Hastings diagonal literally sums over all vertices `r : Fin 2` including `r = i`, then
 on `⊤ : SimpleGraph (Fin 2)` with `ε = 1` the off-diagonal weight is `1 / 2`, the self-inclusive
 diagonal relation `w i i = 1 - ∑ r : Fin 2, w i r` forces `w 0 0 = 1 / 4`, and row sum `3 / 4 ≠ 1`,
@@ -88,7 +88,7 @@ theorem metropolisHastings_self_inclusive_diag_counterexample
   linarith
 
 /-- **Formalization Note 3 (`sections/convergence_analysis.tex:6,28` &
-`appendices/appendix.tex:115,159`, `arXiv:2402.06778v1`)**:
+`appendices/appendix.tex:115,159`, `arXiv:2402.06778v2`)**:
 1. On consensus `W = meanProjMatrix (Fin 2)`, `mixingRate W = 0`, making the printed denominator
    `λ ^ 3` vanish.
 2. On `W = !![5/8, 3/8; 3/8, 5/8]` (`mixingRate W = 1 / 4 < 1`), `α_const = 3` satisfies both
@@ -225,7 +225,7 @@ theorem dqn_printed_bound_diverges_counterexample :
     hrem_lt, by simpa only [show (2 : ℝ) * mixingRate W ^ 3 * 1 =
       mixingRate W ^ 3 * 1 * (1 + 1) by ring] using hrem_lt, x, v, z, d, hdqn, hnorm_x, hno_tend⟩
 
-/-- **Formalization Note 2 (`sections/distributed_algorithm.tex:49`, `arXiv:2402.06778v1`)**: if the
+/-- **Formalization Note 2 (`sections/distributed_algorithm.tex:49`, `arXiv:2402.06778v2`)**: if the
 inverse Hessian estimates `C k i` are merely pointwise positive definite and bounded above
 (`C k i ⪯ 1`) without a uniform positive lower bound `μ > 0`, DQN iterates can stall strictly
 bounded away from optimality (`‖aggAvgGrad g (agentMeanVec (x k))‖ ≥ 5` for all `k`). -/
@@ -340,7 +340,7 @@ theorem dqn_nonuniform_mu_stalling_counterexample :
     linarith [hgrad_ge K]
   exact ⟨hW, hf, hC, x, v, z, d, hdqn, hgrad_ge, hno_tend⟩
 
-/-- **Formalization Note 4 (`sections/convergence_analysis.tex:62`, `arXiv:2402.06778v1`)**:
+/-- **Formalization Note 4 (`sections/convergence_analysis.tex:62`, `arXiv:2402.06778v2`)**:
 Theorem 2 prints `lim_{k → ∞} f(x^{(k)}) = f⋆` where `jointObj f (x) = ∑ i, f i (x i)` while
 `aggAvgObj f x = (1 / N) ∑ i, f i x`. Under all standing assumptions on `Fin 2` with
 `f i x = (1 / 2) ‖x‖^2 + 1`, `aggAvgObj f xStar = 1`, whereas `jointObj f (x k)` converges to
@@ -418,7 +418,7 @@ theorem dqn_theorem2_normalization_counterexample :
     hdqn, isBoundedStepSchedule_const hα0, hα_lt, htend, hno⟩
 
 /-- **Formalization Note 5a (`sections/distributed_constrained_optimization.tex:149-154`,
-`arXiv:2402.06778v1`)**: under all standing assumptions (Assumptions 1–3, including solvable
+`arXiv:2402.06778v2`)**: under all standing assumptions (Assumptions 1–3, including solvable
 feasible set `{x | A x = b}` with global minimizer `xStar = 0`) and `B k i = 1`, omitting full
 row-rank of `A` (`A = !![1, 0; 1, 0]`, `b = 0`) causes `¬ Function.Injective Aᵀ.mulVec`, makes
 the local Schur complement `A * B⁻¹ * Aᵀ` singular (`det = 0`, breaking `kktSchurStep`), and
@@ -478,7 +478,7 @@ theorem ecdqn_rank_deficient_kkt_counterexample :
     hnot_inj, hdet, hkkt0, hkkt1⟩
 
 /-- **Formalization Note 5b (`sections/distributed_constrained_optimization.tex:149-154`,
-`arXiv:2402.06778v1`)**: even with consensus mixing `W = meanProjMatrix (Fin 2)`, full row-rank
+`arXiv:2402.06778v2`)**: even with consensus mixing `W = meanProjMatrix (Fin 2)`, full row-rank
 `A = !![1, 1]`, `b = 0`, `1`-strongly convex `1`-smooth coercive `f_i(x) = (1/2) ‖x‖^2`, and
 constant `B k i = 1`, omitting the step-size smallness bound (`α_const = 3`) causes the EC-DQN
 iterates `x k i = (-2)^k • e₀` to diverge exponentially. -/

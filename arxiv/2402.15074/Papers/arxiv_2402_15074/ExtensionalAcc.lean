@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuta Takahashi, "Interpretation of
-   Inaccessible Sets in Martin-Löf Type Theory with One Mahlo Universe", arXiv:2402.15074 (v1),
-   https://arxiv.org/abs/2402.15074v1, DOI: https://doi.org/10.46298/lmcs-21(4:16)2025. Original
+   Inaccessible Sets in Martin-Löf Type Theory with One Mahlo Universe", arXiv:2402.15074 (v5),
+   https://arxiv.org/abs/2402.15074v5, DOI: https://doi.org/10.46298/lmcs-21(4:16)2025. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2402_15074.IterativeSets
 
 This module formalizes Appendix B (`\label{sec:accproof}`, lines 1726–1882) of Yuta Takahashi,
 *Interpretation of Inaccessible Sets in Martin-Löf Type Theory with One Mahlo Universe*
-(`arXiv:2402.15074v1`), showing that in the extensional variant of Martin-Löf type theory (with
+(`arXiv:2402.15074v5`), showing that in the extensional variant of Martin-Löf type theory (with
 extensional identity types and function extensionality) the accessibility predicate `Acc` on
 Aczel's iterative sets `IterativeSet U` can be defined directly from `W`-types and `Π`-codes
 without adding `Acc` as a primitive inductive family to the core type theory:

@@ -17,7 +17,7 @@ public import Papers.arxiv_2403_18956.ConstrainedVolume
 
 This module formalizes Section 4.3, Appendices A–B, and Remark 1 of Lauren Conger, Yiheng Lin,
 Adam Wierman, and Eric Mazumdar, *Characterizing Controllability and Observability for Systems with
-Locality, Communication, and Actuation Constraints* (`arXiv:2403.18956v1`):
+Locality, Communication, and Actuation Constraints* (`arXiv:2403.18956v2`):
 
 1. **Particular and homogeneous SLS solution operators (`Z_p`, `Z_h`) and joint support matrix**:
    `slsParticularOperator` ($Z_p = Z_{AB0}^\dagger [I; 0]$), `slsHomogeneousOperator`
@@ -66,7 +66,7 @@ Locality, Communication, and Actuation Constraints* (`arXiv:2403.18956v1`):
 
 ## Source correspondence
 
-Formalizes `output.tex` (`arXiv:2403.18956v1`):
+Formalizes `output.tex` (`arXiv:2403.18956v2`):
 - Section 4.3 and Appendix A, Lemma 3: `slsParticularOperator`,
   `slsHomogeneousOperator`, `unconstrainedTrajectorySet`, `dim_unconstrainedTrajectorySet`.
 - Section 4.3 and Appendix B, Lemma 4: `slsJointSupportMatrix`,

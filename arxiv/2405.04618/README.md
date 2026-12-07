@@ -1,5 +1,7 @@
 # Underground Freight Transportation for Package Delivery in Urban Environments
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Underground Freight Transportation for Package Delivery in Urban Environments* by Sarah Powell, Ann Melissa Campbell, and Mojtaba Hosseini (`arXiv:2405.04618v1`, `template.tex`).
 
 ## Source & Attribution

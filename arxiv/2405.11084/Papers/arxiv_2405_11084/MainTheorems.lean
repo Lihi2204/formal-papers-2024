@@ -27,7 +27,7 @@ W. D. Banks, *Shifting the ordinates of zeros of the Riemann zeta function*
 (`arXiv:2405.11084v2`), under standard Lean axioms (with `RiemannHypothesis` passed explicitly):
 
 1. **`shiftedZetaZeroSum_prime_range_asymptotic`** (Theorem 1.2,
-   `\eqref{eq:super}`): combining the rectangular residue identity with the estimates for
+   eq. (1.3)): combining the rectangular residue identity with the estimates for
    `I₁`–`I₄` and `J₁`–`J₃` after a symmetric zero-avoidance perturbation of `(T₁, T₂)`.
 2. **`exists_prime_in_exp_range_norm_sub_one_gt`** (Lemma 2.1):
    unconditional existence of a prime `p ∈ (t, exp(π / |y|) * t)` with `‖p^(-iy) - 1‖ > 1 / √2`
@@ -45,11 +45,11 @@ W. D. Banks, *Shifting the ordinates of zeros of the Riemann zeta function*
 ## Source correspondence
 
 * `shiftzeta_v2.tex` (`arXiv:2405.11084v2`):
-  - Theorem `\label{thm:main2}` (`\eqref{eq:super}`), Section 3.6:
+  - Theorem 1.2 (eq. (1.3)), Section 3.6:
     `shiftedZetaZeroSum_prime_range_asymptotic`.
-  - Lemma `\label{lem:prime find}` (Lemma 2.1):
+  - Lemma 2.1:
     `exists_prime_in_exp_range_norm_sub_one_gt`.
-  - Theorem `\label{thm:main}` (Theorem 1.1), Section 2.1:
+  - Theorem 1.1, Section 2.1:
     `exists_critical_zero_nonvanishing_shift_short_interval`.
 
 ## Formalization Notes
@@ -242,7 +242,7 @@ private lemma le_log_log_of_exp_exp_le {c T : ℝ} (hT : Real.exp (Real.exp c) �
 /-! ### Section 2: Proof of Theorem 1.2 (`shiftedZetaZeroSum_prime_range_asymptotic`) -/
 
 /-- Asymptotic formula for the multiplicity-weighted shifted zeta zero sum (`Theorem 1.2`,
-`\eqref{eq:super}`). -/
+eq. (1.3)). -/
 theorem shiftedZetaZeroSum_prime_range_asymptotic (hRH : RiemannHypothesis) :
     ∀ A : ℝ, 0 < A → ∃ Theta : ℝ, 0 < Theta ∧ ∀ y : ℝ, y ≠ 0 →
       ∃ T₀ > 0, ∃ C > 0, ∀ (T₁ T₂ : ℝ) (p : ℕ),

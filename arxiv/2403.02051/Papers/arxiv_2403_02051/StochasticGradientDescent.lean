@@ -8,7 +8,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Umut Şimşekli, Mert Gürbüzbalaban, Sinan
    Yıldırım, Lingjiong Zhu, "Privacy of SGD under Gaussian or Heavy-Tailed Noise: Guarantees
-   without Gradient Clipping", arXiv:2403.02051 (v1), https://arxiv.org/abs/2403.02051. Original
+   without Gradient Clipping", arXiv:2403.02051 (v2), https://arxiv.org/abs/2403.02051. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ Formalizes the minibatch SGD Markov-chain stability bridge, the Appendix C small
 and one-step sensitivity lemmas (Lemma 18, Lemma 20), the $(0, \delta)$-DP bound for noisy
 minibatch SGD (Theorem 12), its $H_{1 + p} = O(d^{(\alpha + 1) / 2})$ dimension scaling, and a
 concrete $d = 2, n = 4, b = 2$ non-vacuity witness on realizable ridge regression for
-`arXiv:2403.02051v1`.
+`arXiv:2403.02051v2`.
 
 ## Main declarations
 
@@ -50,7 +50,7 @@ concrete $d = 2, n = 4, b = 2$ non-vacuity witness on realizable ridge regressio
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2403.02051v1`):
+`main.tex` (`arXiv:2403.02051v2`):
 * Lemma 18 (lines 1534–1545): `lem_erg_sgd`.
 * Lemma 20 (lines 1604–1623): `lem_tv_sgd`.
 * Theorem 12, Eq. (20) (lines 599–613): `sgdDPDelta`, `thm_dp_sgd`,

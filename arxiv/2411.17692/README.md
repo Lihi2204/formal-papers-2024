@@ -1,12 +1,14 @@
-# Formalization of `arXiv:2411.17692v1`
+# Formalization of `arXiv:2411.17692v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-All citations refer to the compiled source `manuscript.tex` of `arXiv:2411.17692v1`.
+All citations refer to the compiled source `manuscript.tex` of `arXiv:2411.17692v2`.
 
 ### 1. Summation Index in the Display for $M_{2/l}$ (Proof of Proposition 1.2)
 
-- **Source location**: Section 5.2 (`Methods` → `Proofs for propositions`), proof of Proposition 1.2, lines 699–701 (`arXiv:2411.17692v1`), compared with Section 2.1, line 171.
+- **Source location**: Section 5.2 (`Methods` → `Proofs for propositions`), proof of Proposition 1.2, lines 699–701 (`arXiv:2411.17692v2`), compared with Section 2.1, line 171.
 - **Note**: Section 2.1 (`manuscript.tex:171`) specifies that the leave-one-out Fenton–Wilkinson parameters $\mu_{w_{ij/l}}$ and $\sigma_{w_{ij/l}}^2$ are obtained from Equations `\ref{eq: mu, sig single w}` by removing the $l^{\mathrm{th}}$ pattern term from the sums defining $M_1$ and $M_2$. In Section 5.2, the display for $M_{1/l}$ (`manuscript.tex:697–698`) excludes $k = l$ ($\sum_{k \neq l}^N$), whereas the display for $M_{2/l}$ (`manuscript.tex:699–701`) writes $\sum_{k=1}^N$ instead of $\sum_{k \neq l}^N$. Summing over $k = 1, \dots, N$ reproduces the full-ensemble variance $M_2 = \mathrm{Var}[w_{ij}]$ rather than $\mathrm{Var}[w_{ij/l}]$.
 - **Lean counterexample**: `Papers.arxiv_2411_17692.errata_prop_1_2_weightM2_display_ne_variance` in [`SingleConnection.lean`](Papers/arxiv_2411_17692/SingleConnection.lean) constructs an independent multivariate log-normal ensemble with $N = 2$ patterns, $d = 2$ neurons, $\mu^k = 0$, and positive-definite covariance $\Sigma^k = I_2$, and proves that for $i = 0, j = 1, l = 0$:
   - `Var[hebbianWeightExcept X 0 0 1; P] = weightM2Except μ S 0 0 1`, while
@@ -25,18 +27,18 @@ All citations refer to the compiled source `manuscript.tex` of `arXiv:2411.17692
 - **Title**: *Quantifying information stored in synaptic connections rather than in firing activities of neural networks*
 - **Author(s)**: Xinhao Fan, Shreesh P Mysore
 - **Copyright**: Copyright © 2026 Xinhao Fan, Shreesh P Mysore (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2411.17692 (`arXiv:2411.17692v1`); arXiv q-bio.NC (2026)
+- **Source**: https://arxiv.org/abs/2411.17692 (`arXiv:2411.17692v2`); arXiv q-bio.NC (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This Lean 4 formalization establishes the analytical theorems, derivations, invariance properties, deterministic simulation-matrix validity conditions, qualitative coding results (monotonicity in pattern count and shared-neuron synergy), and supplementary error-control propositions of `arXiv:2411.17692v1` (`manuscript.tex` and its included `supplementary.pdf`) under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external axioms.
+This Lean 4 formalization establishes the analytical theorems, derivations, invariance properties, deterministic simulation-matrix validity conditions, qualitative coding results (monotonicity in pattern count and shared-neuron synergy), and supplementary error-control propositions of `arXiv:2411.17692v2` (`manuscript.tex` and its included `supplementary.pdf`) under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external axioms.
 
 **Scoped / unformalized parts**: Monte Carlo sampling, empirical regression slopes, approximate power-law scaling laws (`MI ~ N^{-1.2}`, `MI ~ n^{1.1}`, `P ~ d^{1.2}`) reported in Section 3 and Figures 2–4, and the qualitative scaling heuristics in Supplementary Section 4 are empirical/heuristic rather than formal mathematical theorems and are not formalized.
 
-**Discrepancies addressed**: Two verified statement discrepancies in `arXiv:2411.17692v1` — the leave-one-out summation index typo in the display for $M_{2/l}$ (`manuscript.tex:699`) and the non-positive-semidefinite regime of the pairwise moment-matched matrix $\Sigma_{\mathbf{w}}$ (`manuscript.tex:208–236`) requiring explicit `.PosSemidef`/`.PosDef` hypotheses in Propositions 2.1, 2.2, and 3 — are documented with compiling Lean counterexamples and amended statements in `## Formalization Notes`. For Supplementary Proposition S3, the formalization provides both the uniform-filter stability theorem (`tendsto_shannonDiffEntropy_of_L1_perturbation` / `tendsto_multivariateDiffEntropy_of_L1_perturbation`) and the fixed-direction $\delta \to 0^+$ corollary (`tendsto_multivariateDiffEntropy_add_smul`), where convexity supplies uniform moment and density bounds automatically.
+**Discrepancies addressed**: Two verified statement discrepancies in `arXiv:2411.17692v2` — the leave-one-out summation index typo in the display for $M_{2/l}$ (`manuscript.tex:699`) and the non-positive-semidefinite regime of the pairwise moment-matched matrix $\Sigma_{\mathbf{w}}$ (`manuscript.tex:208–236`) requiring explicit `.PosSemidef`/`.PosDef` hypotheses in Propositions 2.1, 2.2, and 3 — are documented with compiling Lean counterexamples and amended statements in `## Formalization Notes`. For Supplementary Proposition S3, the formalization provides both the uniform-filter stability theorem (`tendsto_shannonDiffEntropy_of_L1_perturbation` / `tendsto_multivariateDiffEntropy_of_L1_perturbation`) and the fixed-direction $\delta \to 0^+$ corollary (`tendsto_multivariateDiffEntropy_add_smul`), where convexity supplies uniform moment and density bounds automatically.
 
 ## Module Mapping
 

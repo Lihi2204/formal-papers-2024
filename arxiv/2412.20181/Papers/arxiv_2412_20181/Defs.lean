@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rhoslyn Coles, Myfanwy E. Evans, "Can
    solvents tie knots? Helical folds of biopolymers in liquid environments", arXiv:2412.20181
-   (v1), https://arxiv.org/abs/2412.20181. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2412.20181. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -16,7 +16,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import PaperLib.Geometry.Convex.Tomography.ConstantWidthApprox
 
 /-!
-# Morphometric Solvation Model and Simple-Tube Definitions (`arXiv:2412.20181v1`)
+# Morphometric Solvation Model and Simple-Tube Definitions (`arXiv:2412.20181v2`)
 
 Core definitions and structural valuation API (under standard Lean axioms) for the morphometric
 approach to solvation of open equilateral tubular solutes in `EuclideanSpace ℝ (Fin 3)`:

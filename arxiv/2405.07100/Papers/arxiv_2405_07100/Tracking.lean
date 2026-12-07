@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Basil M. Idrees, Shivangi Dubey Sharma,
    Ketan Rajawat, "Analysis of Decentralized Stochastic Successive Convex Approximation for
-   composite non-convex problems", arXiv:2405.07100 (v4), https://arxiv.org/abs/2405.07100.
+   composite non-convex problems", arXiv:2405.07100 (v2), https://arxiv.org/abs/2405.07100.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 Formalizes Lemma 4 (`lem:bndnss_y`), Lemma 7 (`lem:HSGD`), the corrected initial
 gradient-tracking bound (`eq:lem:ref6`: `2 \bar{σ}^2 / b₀ + 2 ‖ν(x^1)‖^2`), and Lemma 8
 (`lem:sumy`) for *Analysis of Decentralized Stochastic Successive Convex Approximation for
-composite non-convex problems* (`arXiv:2405.07100v4`).
+composite non-convex problems* (`arXiv:2405.07100v2`).
 
 ## Main declarations
 
@@ -1052,7 +1052,7 @@ theorem sum_upsilonSeq_le {Ω Ξ : Type*} [MeasurableSpace Ω] [MeasurableSpace 
 
 /-- Corrected initial gradient-tracking bound (`eq:lem:ref6`):
 `ε^1 ≤ 2 \bar{σ}^2 / b₀ + 2 ∑ i ‖∇u_i(x_1^1)‖^2`.
-Unlike `arXiv:2405.07100v4` (494), the variance term scales as `1 / b₀` (not `1 / b₀^2`) and the
+Unlike `arXiv:2405.07100v2` (494), the variance term scales as `1 / b₀` (not `1 / b₀^2`) and the
 initial gradient term sums local gradients `‖ν(x^1)‖^2` rather than `‖∇u(x^1)‖^2`. -/
 theorem epsilonSeq_init_le {Ω Ξ : Type*} [MeasurableSpace Ω] [MeasurableSpace Ξ]
     {n d b₀ : ℕ} [NeZero n] [NeZero b₀] {P : Measure Ω} [IsProbabilityMeasure P]

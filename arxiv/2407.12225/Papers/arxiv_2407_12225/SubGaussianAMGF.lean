@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Saber Jafarpour, Zishun Liu, Yongxin Chen,
-   "Probabilistic Reachability Analysis of Stochastic Control Systems", arXiv:2407.12225 (v1),
-   https://arxiv.org/abs/2407.12225v1. Original paper copyright (c) 2024 the author(s), licensed
+   "Probabilistic Reachability Analysis of Stochastic Control Systems", arXiv:2407.12225 (v2),
+   https://arxiv.org/abs/2407.12225v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,9 +23,9 @@ import Mathlib.MeasureTheory.Integral.Prod
 import TauCeti.Analysis.SpecialFunctions.Sqrt
 import TauCeti.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 /-!
-# Sub-Gaussian Norm Concentration and Averaged Moment Generating Function (`arXiv:2407.12225v1`)
+# Sub-Gaussian Norm Concentration and Averaged Moment Generating Function (`arXiv:2407.12225v2`)
 
-Section V and Appendices A–D of Jafarpour, Liu, and Chen (`arXiv:2407.12225v1`), covering
+Section V and Appendices A–D of Jafarpour, Liu, and Chen (`arXiv:2407.12225v2`), covering
 `\label{def: subG}`, and
 `amgfRadialProfile`. -/
 public section

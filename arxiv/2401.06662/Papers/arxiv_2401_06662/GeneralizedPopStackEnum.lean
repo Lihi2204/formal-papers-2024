@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Toufik Mansour, Howard Skogman, Rebecca
-   Smith, "Sorting inversion sequences", arXiv:2401.06662 (v2), https://arxiv.org/abs/2401.06662v2,
+   Smith, "Sorting inversion sequences", arXiv:2401.06662 (v6), https://arxiv.org/abs/2401.06662v6,
    DOI: https://doi.org/10.46298/dmtcs.14010. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Ring
 # Enumeration of Permutations and Words Sortable by a `(2, 1)`-Pop Stack of Depth `2`
 
 Formalizes the permutation and `k`-ary word enumeration results at the end of Section 3.2 of
-Mansour, Skogman, and Smith, *Sorting inversion sequences* (`arXiv:2401.06662v2`), under standard
+Mansour, Skogman, and Smith, *Sorting inversion sequences* (`arXiv:2401.06662v6`), under standard
 Lean axioms:
 1. The Simion–Schmidt Fibonacci enumeration `F_{n+1}` for permutations of length `n` sortable by a
    `(2, 1)`-pop stack of depth `2` (equivalently avoiding `231`, `312`, and `321`).
@@ -40,7 +40,7 @@ Lean axioms:
 
 ## Source correspondence
 
-Corresponds to `InvSeqFinal.tex` (arXiv:2401.06662v2), Section 3.2:
+Corresponds to `InvSeqFinal.tex` (arXiv:2401.06662v6), Section 3.2:
 - Simion–Schmidt Corollary (lines 714–717): `card_perm_genPopStackSortable_two_two_eq_fib`,
   `card_perm_avoids_231_312_321_eq_fib`.
 - Burstein Theorem (lines 719–723): `genPopStackTwoTwoWords`,

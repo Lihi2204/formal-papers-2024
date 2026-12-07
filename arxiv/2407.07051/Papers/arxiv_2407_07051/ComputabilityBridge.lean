@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Radu Curticapean, Daniel Neuen, "Counting
-   Small Induced Subgraphs: Hardness via Fourier Analysis", arXiv:2407.07051,
+   Small Induced Subgraphs: Hardness via Fourier Analysis", arXiv:2407.07051v3,
    https://arxiv.org/abs/2407.07051. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,8 +34,8 @@ import Mathlib.Tactic.Ring
 /-!
 # Computability Bridges and Vertex-Cover Homomorphism Factorization
 
-This module provides two reusable pillars used by both the algorithmic upper bounds (Theorem 3.8
-and Section 5.1) and the parameterized hardness reductions (Theorem 3.6):
+This module provides two reusable pillars used by both the algorithmic upper bounds (Theorem 3.9
+and Corollary 5.5) and the parameterized hardness reductions (Theorem 3.7):
 
 * **Computability bridges** (`isComputable_of_computable_enc`, `primrec_encNat`, `primrec_encUnary`,
   `IsComputable.exists_computable_bound`, `computable_eval_ratParts`): exact equivalence between
@@ -875,7 +875,7 @@ theorem card_hom_eq_sum_vertexCover {m : ℕ} {V : Type*} [Fintype V]
     Nat.card {x : V // ∀ u : C, F.Adj w u.1 → G.Adj x (α.1 u)}
 
 /-- The maximum vertex cover number `t(k)` among all `k`-vertex graphs `H` with `Φ↓(H) ≠ 0`
-(with `0` if no such graph exists), as in Theorem 3.8. -/
+(with `0` if no such graph exists), as in Theorem 3.9. -/
 noncomputable def maxActiveVertexCoverNum (Φ : GraphInvariant ℚ) (k : ℕ) : ℕ := by
   classical
   exact (Finset.univ.filter fun H : SimpleGraph (Fin k) => Φ.altEnum H ≠ 0).sup

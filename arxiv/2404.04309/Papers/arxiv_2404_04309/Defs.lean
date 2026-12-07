@@ -47,8 +47,8 @@ Hilbert spaces:
   `inertialTheta_nonneg`, `inertialTheta_le`, `inertialTheta_mul_norm_le`
 - `inertialExtrapolate`, `inertialExtrapolate_def`, `inertialExtrapolate_apply`
 - `adaptiveStepsize`, `adaptiveStepsize_def`, `adaptiveStepsize_apply`,
-  `adaptiveStepsize_nonneg`, `adaptiveStepsize_mul_norm_sq_eq`,
-  `adaptiveStepsize_of_sfpGrad_eq_zero`
+  `adaptiveStepsize_eq_div`, `adaptiveStepsize_nonneg`, `adaptiveStepsize_mul_norm_sq_eq`,
+  `adaptiveStepsize_of_sfpGrad_eq_zero`, `adaptiveStepsize_of_sfpGrad_ne_zero`
 - `hybridInertialStepY`, `hybridInertialStepY_def`, `hybridInertialStepY_apply`,
   `hybridInertialStepY_mem`
 - `hybridInertialPair`, `hybridInertialSeq`, `hybridInertialSeq_zero`, `hybridInertialSeq_one`,
@@ -59,17 +59,17 @@ Hilbert spaces:
 ## Source correspondence
 
 Anchored to `main.tex` (`arXiv:2404.04309v1`):
-- `\eqref{sfp}`, `\eqref{1.2}`: `sfpSet`, `sfpSet_def`, `mem_sfpSet_iff`,
+- Eq. (1), Eq. (2): `sfpSet`, `sfpSet_def`, `mem_sfpSet_iff`,
   `sfpSet_eq_inter_preimage`
-- `\eqref{norma}`, `\eqref{nabla}`: `sfpObjective`, `sfpObjective_def`, `sfpGrad`, `sfpGrad_def`
-- `\label{def1}`: `IsNonexpansiveMap`, `IsQuasiNonexpansiveMap`,
+- Eq. (5), Eq. (6): `sfpObjective`, `sfpObjective_def`, `sfpGrad`, `sfpGrad_def`
+- Definition 1: `IsNonexpansiveMap`, `IsQuasiNonexpansiveMap`,
   `IsStrictlyPseudocontractiveMap`, `IsDemicontractiveMap`
-- `\label{def2}`: `IsDemiclosedAtZero`
-- `\eqref{3.1}`, `\eqref{3.2}`, `\eqref{veul}`: `inertialTheta`, `inertialExtrapolate`,
+- Definition 2: `IsDemiclosedAtZero`
+- Eq. (18), Eq. (19), Eq. (24): `inertialTheta`, `inertialExtrapolate`,
   `adaptiveStepsize`, `hybridInertialStepY`, `hybridInertialSeq`, `hybridInertialAuxV`
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_04309
 
@@ -89,18 +89,21 @@ def sfpSet (C : Set H₁) (Q : Set H₂) (A : H₁ →L[ℝ] H₂) : Set H₁ :=
 
 /-- Definitional equality for `sfpSet`. -/
 theorem sfpSet_def (C : Set H₁) (Q : Set H₂) (A : H₁ →L[ℝ] H₂) :
-    sfpSet C Q A = {x ∈ C | A x ∈ Q} :=
+    sfpSet C Q A = {x ∈ C | A x ∈ Q} := by
+  unfold sfpSet
   rfl
 
 /-- Membership characterization for `sfpSet`. -/
 @[simp, grind =]
 theorem mem_sfpSet_iff {C : Set H₁} {Q : Set H₂} {A : H₁ →L[ℝ] H₂} {x : H₁} :
-    x ∈ sfpSet C Q A ↔ x ∈ C ∧ A x ∈ Q :=
-  Iff.rfl
+    x ∈ sfpSet C Q A ↔ x ∈ C ∧ A x ∈ Q := by
+  unfold sfpSet
+  rfl
 
 /-- Characterization of `sfpSet C Q A` as $C \cap A^{-1}(Q)$. -/
 theorem sfpSet_eq_inter_preimage (C : Set H₁) (Q : Set H₂) (A : H₁ →L[ℝ] H₂) :
-    sfpSet C Q A = C ∩ A ⁻¹' Q :=
+    sfpSet C Q A = C ∩ A ⁻¹' Q := by
+  unfold sfpSet
   rfl
 
 /-- The solution set $\mathrm{SFP}(C, Q)$ is closed whenever $C$ and $Q$ are closed. -/
@@ -124,7 +127,8 @@ theorem sfpObjective_def [CompleteSpace H₂] (Q : Set H₂) (hneQ : Q.Nonempty)
     (hconvQ : Convex ℝ Q) (A : H₁ →L[ℝ] H₂) (x : H₁) :
     sfpObjective Q hneQ hclQ hconvQ A x =
       (1 / 2 : ℝ) *
-        ‖A x - GameTheory.hilbertProjection Q hneQ hclQ.isComplete hconvQ (A x)‖ ^ 2 :=
+        ‖A x - GameTheory.hilbertProjection Q hneQ hclQ.isComplete hconvQ (A x)‖ ^ 2 := by
+  unfold sfpObjective
   rfl
 
 /-- Nonnegativity of `sfpObjective`. -/
@@ -158,7 +162,8 @@ noncomputable def sfpGrad [CompleteSpace H₁] [CompleteSpace H₂] (Q : Set H�
 theorem sfpGrad_def [CompleteSpace H₁] [CompleteSpace H₂] (Q : Set H₂) (hneQ : Q.Nonempty)
     (hclQ : IsClosed Q) (hconvQ : Convex ℝ Q) (A : H₁ →L[ℝ] H₂) (x : H₁) :
     sfpGrad Q hneQ hclQ hconvQ A x =
-      A.adjoint (A x - GameTheory.hilbertProjection Q hneQ hclQ.isComplete hconvQ (A x)) :=
+      A.adjoint (A x - GameTheory.hilbertProjection Q hneQ hclQ.isComplete hconvQ (A x)) := by
+  unfold sfpGrad
   rfl
 
 end SplitFeasibility
@@ -214,7 +219,8 @@ noncomputable def inertialTheta (θ : ℝ) (ε : ℕ → ℝ) (x : ℕ → H₁)
 theorem inertialTheta_def (θ : ℝ) (ε : ℕ → ℝ) (x : ℕ → H₁) (n : ℕ) :
     inertialTheta θ ε x n =
       @ite ℝ (x n ≠ x (n - 1)) (Classical.propDecidable _)
-        (min θ (ε n / ‖x n - x (n - 1)‖)) θ :=
+        (min θ (ε n / ‖x n - x (n - 1)‖)) θ := by
+  unfold inertialTheta
   rfl
 
 /-- Evaluation of `inertialTheta` when `x n ≠ x (n - 1)`. -/
@@ -274,13 +280,15 @@ noncomputable def inertialExtrapolate (θ : ℝ) (ε : ℕ → ℝ) (x : ℕ →
 
 /-- Definitional equality for `inertialExtrapolate`. -/
 theorem inertialExtrapolate_def (θ : ℝ) (ε : ℕ → ℝ) (x : ℕ → H₁) :
-    inertialExtrapolate θ ε x = fun n ↦ x n + inertialTheta θ ε x n • (x n - x (n - 1)) :=
+    inertialExtrapolate θ ε x = fun n ↦ x n + inertialTheta θ ε x n • (x n - x (n - 1)) := by
+  unfold inertialExtrapolate
   rfl
 
 /-- Pointwise evaluation for `inertialExtrapolate`. -/
 @[simp, grind =]
 theorem inertialExtrapolate_apply (θ : ℝ) (ε : ℕ → ℝ) (x : ℕ → H₁) (n : ℕ) :
-    inertialExtrapolate θ ε x n = x n + inertialTheta θ ε x n • (x n - x (n - 1)) :=
+    inertialExtrapolate θ ε x n = x n + inertialTheta θ ε x n • (x n - x (n - 1)) := by
+  unfold inertialExtrapolate
   rfl
 
 /-- The auxiliary convex combination $v_n = \frac{1}{1 - \alpha_n}(\beta_n u_n + \gamma_n y_n)$
@@ -290,13 +298,15 @@ noncomputable def hybridInertialAuxV (α β γ : ℕ → ℝ) (u y : ℕ → H�
 
 /-- Definitional equality for `hybridInertialAuxV`. -/
 theorem hybridInertialAuxV_def (α β γ : ℕ → ℝ) (u y : ℕ → H₁) :
-    hybridInertialAuxV α β γ u y = fun n ↦ (1 - α n)⁻¹ • (β n • u n + γ n • y n) :=
+    hybridInertialAuxV α β γ u y = fun n ↦ (1 - α n)⁻¹ • (β n • u n + γ n • y n) := by
+  unfold hybridInertialAuxV
   rfl
 
 /-- Pointwise evaluation for `hybridInertialAuxV`. -/
 @[simp, grind =]
 theorem hybridInertialAuxV_apply (α β γ : ℕ → ℝ) (u y : ℕ → H₁) (n : ℕ) :
-    hybridInertialAuxV α β γ u y n = (1 - α n)⁻¹ • (β n • u n + γ n • y n) :=
+    hybridInertialAuxV α β γ u y n = (1 - α n)⁻¹ • (β n • u n + γ n • y n) := by
+  unfold hybridInertialAuxV
   rfl
 
 end InertialDefs
@@ -307,20 +317,25 @@ variable {H₁ H₂ : Type*}
 variable [NormedAddCommGroup H₁] [InnerProductSpace ℝ H₁] [CompleteSpace H₁]
 variable [NormedAddCommGroup H₂] [InnerProductSpace ℝ H₂] [CompleteSpace H₂]
 
-/-- The self-adaptive step size
-$\tau_n = \frac{\rho_n f(u_n)}{\|\nabla f(u_n)\|^2}$ (with Lean division returning $0$ when
-$\nabla f(u_n) = 0$). -/
+/-- The self-adaptive step size $\tau_n$: explicitly $0$ when $\nabla f(u_n) = 0$, and
+$\frac{\rho_n f(u_n)}{\|\nabla f(u_n)\|^2}$ otherwise. Setting $\tau_n = 0$ when
+$\nabla f(u_n) = 0$ keeps Algorithm 1 total as an infinite sequence rather than halting at
+Step 3 (`main.tex:326`), matching the paper's infinite-sequence convergence analysis and avoiding
+premature termination outside $\mathrm{Fix}(S) \cap \mathrm{SFP}(C, Q)$. -/
 noncomputable def adaptiveStepsize (Q : Set H₂) (hneQ : Q.Nonempty) (hclQ : IsClosed Q)
     (hconvQ : Convex ℝ Q) (A : H₁ →L[ℝ] H₂) (ρ : ℕ → ℝ) (u : ℕ → H₁) (n : ℕ) : ℝ :=
-  ρ n * sfpObjective Q hneQ hclQ hconvQ A (u n) /
-    ‖sfpGrad Q hneQ hclQ hconvQ A (u n)‖ ^ 2
+  @ite ℝ (sfpGrad Q hneQ hclQ hconvQ A (u n) = 0) (Classical.propDecidable _) 0
+    (ρ n * sfpObjective Q hneQ hclQ hconvQ A (u n) /
+      ‖sfpGrad Q hneQ hclQ hconvQ A (u n)‖ ^ 2)
 
 /-- Definitional equality for `adaptiveStepsize`. -/
 theorem adaptiveStepsize_def (Q : Set H₂) (hneQ : Q.Nonempty) (hclQ : IsClosed Q)
     (hconvQ : Convex ℝ Q) (A : H₁ →L[ℝ] H₂) (ρ : ℕ → ℝ) (u : ℕ → H₁) (n : ℕ) :
     adaptiveStepsize Q hneQ hclQ hconvQ A ρ u n =
-      ρ n * sfpObjective Q hneQ hclQ hconvQ A (u n) /
-        ‖sfpGrad Q hneQ hclQ hconvQ A (u n)‖ ^ 2 :=
+      @ite ℝ (sfpGrad Q hneQ hclQ hconvQ A (u n) = 0) (Classical.propDecidable _) 0
+        (ρ n * sfpObjective Q hneQ hclQ hconvQ A (u n) /
+          ‖sfpGrad Q hneQ hclQ hconvQ A (u n)‖ ^ 2) := by
+  unfold adaptiveStepsize
   rfl
 
 /-- Pointwise evaluation for `adaptiveStepsize`. -/
@@ -328,15 +343,29 @@ theorem adaptiveStepsize_def (Q : Set H₂) (hneQ : Q.Nonempty) (hclQ : IsClosed
 theorem adaptiveStepsize_apply (Q : Set H₂) (hneQ : Q.Nonempty) (hclQ : IsClosed Q)
     (hconvQ : Convex ℝ Q) (A : H₁ →L[ℝ] H₂) (ρ : ℕ → ℝ) (u : ℕ → H₁) (n : ℕ) :
     adaptiveStepsize Q hneQ hclQ hconvQ A ρ u n =
-      ρ n * sfpObjective Q hneQ hclQ hconvQ A (u n) /
-        ‖sfpGrad Q hneQ hclQ hconvQ A (u n)‖ ^ 2 :=
+      @ite ℝ (sfpGrad Q hneQ hclQ hconvQ A (u n) = 0) (Classical.propDecidable _) 0
+        (ρ n * sfpObjective Q hneQ hclQ hconvQ A (u n) /
+          ‖sfpGrad Q hneQ hclQ hconvQ A (u n)‖ ^ 2) := by
+  unfold adaptiveStepsize
   rfl
+
+/-- Unconditional fraction form of `adaptiveStepsize` (equal to `0` when
+$\nabla f(u_n) = 0$). -/
+theorem adaptiveStepsize_eq_div (Q : Set H₂) (hneQ : Q.Nonempty) (hclQ : IsClosed Q)
+    (hconvQ : Convex ℝ Q) (A : H₁ →L[ℝ] H₂) (ρ : ℕ → ℝ) (u : ℕ → H₁) (n : ℕ) :
+    adaptiveStepsize Q hneQ hclQ hconvQ A ρ u n =
+      ρ n * sfpObjective Q hneQ hclQ hconvQ A (u n) /
+        ‖sfpGrad Q hneQ hclQ hconvQ A (u n)‖ ^ 2 := by
+  rw [adaptiveStepsize_def]
+  split_ifs with hgrad
+  · simp [hgrad]
+  · rfl
 
 /-- Nonnegativity of `adaptiveStepsize` when `0 ≤ ρ n`. -/
 theorem adaptiveStepsize_nonneg (Q : Set H₂) (hneQ : Q.Nonempty) (hclQ : IsClosed Q)
     (hconvQ : Convex ℝ Q) (A : H₁ →L[ℝ] H₂) {ρ : ℕ → ℝ} (hρ : ∀ n, 0 ≤ ρ n)
     (u : ℕ → H₁) (n : ℕ) : 0 ≤ adaptiveStepsize Q hneQ hclQ hconvQ A ρ u n := by
-  rw [adaptiveStepsize_def]
+  rw [adaptiveStepsize_eq_div]
   exact div_nonneg (mul_nonneg (hρ n) (sfpObjective_nonneg Q hneQ hclQ hconvQ A (u n)))
     (sq_nonneg _)
 
@@ -347,7 +376,7 @@ theorem adaptiveStepsize_mul_norm_sq_eq (Q : Set H₂) (hneQ : Q.Nonempty) (hclQ
     adaptiveStepsize Q hneQ hclQ hconvQ A ρ u n *
       ‖sfpGrad Q hneQ hclQ hconvQ A (u n)‖ ^ 2 =
       ρ n * sfpObjective Q hneQ hclQ hconvQ A (u n) := by
-  rw [adaptiveStepsize_def]
+  rw [adaptiveStepsize_eq_div]
   exact div_mul_cancel₀ _ (pow_ne_zero 2 (norm_ne_zero_iff.mpr hgrad))
 
 /-- When `sfpGrad ... = 0`, `adaptiveStepsize` evaluates to `0`. -/
@@ -355,6 +384,17 @@ theorem adaptiveStepsize_of_sfpGrad_eq_zero (Q : Set H₂) (hneQ : Q.Nonempty) (
     (hconvQ : Convex ℝ Q) (A : H₁ →L[ℝ] H₂) (ρ : ℕ → ℝ) (u : ℕ → H₁) (n : ℕ)
     (hgrad : sfpGrad Q hneQ hclQ hconvQ A (u n) = 0) :
     adaptiveStepsize Q hneQ hclQ hconvQ A ρ u n = 0 := by
+  rw [adaptiveStepsize_def]
+  simp [hgrad]
+
+/-- Evaluation of `adaptiveStepsize` when `sfpGrad ... ≠ 0`. -/
+theorem adaptiveStepsize_of_sfpGrad_ne_zero (Q : Set H₂) (hneQ : Q.Nonempty) (hclQ : IsClosed Q)
+    (hconvQ : Convex ℝ Q) (A : H₁ →L[ℝ] H₂) (ρ : ℕ → ℝ) (u : ℕ → H₁) (n : ℕ)
+    (hgrad : sfpGrad Q hneQ hclQ hconvQ A (u n) ≠ 0) :
+    adaptiveStepsize Q hneQ hclQ hconvQ A ρ u n =
+      ρ n * sfpObjective Q hneQ hclQ hconvQ A (u n) /
+        ‖sfpGrad Q hneQ hclQ hconvQ A (u n)‖ ^ 2 := by
+  rw [adaptiveStepsize_def]
   simp [hgrad]
 
 /-- The intermediate projected averaged point
@@ -377,7 +417,8 @@ theorem hybridInertialStepY_def (C : Set H₁) (hneC : C.Nonempty) (hclC : IsClo
       GameTheory.hilbertProjection C hneC hclC.isComplete hconvC
         ((1 - δ n) • (u n - adaptiveStepsize Q hneQ hclQ hconvQ A ρ u n •
             sfpGrad Q hneQ hclQ hconvQ A (u n)) +
-          δ n • krasnoselskiiAvg lam S (u n)) :=
+          δ n • krasnoselskiiAvg lam S (u n)) := by
+  unfold hybridInertialStepY
   rfl
 
 /-- Pointwise evaluation for `hybridInertialStepY`. -/
@@ -390,7 +431,8 @@ theorem hybridInertialStepY_apply (C : Set H₁) (hneC : C.Nonempty) (hclC : IsC
       GameTheory.hilbertProjection C hneC hclC.isComplete hconvC
         ((1 - δ n) • (u n - adaptiveStepsize Q hneQ hclQ hconvQ A ρ u n •
             sfpGrad Q hneQ hclQ hconvQ A (u n)) +
-          δ n • krasnoselskiiAvg lam S (u n)) :=
+          δ n • krasnoselskiiAvg lam S (u n)) := by
+  unfold hybridInertialStepY
   rfl
 
 /-- Every iterate $y_n$ belongs to $C$. -/
@@ -401,7 +443,9 @@ theorem hybridInertialStepY_mem (C : Set H₁) (hneC : C.Nonempty) (hclC : IsClo
     hybridInertialStepY C hneC hclC hconvC Q hneQ hclQ hconvQ A S lam ρ δ u n ∈ C :=
   GameTheory.hilbertProjection_mem C hneC hclC.isComplete hconvC _
 
-/-- Auxiliary consecutive-pair state `(x_n, x_{n+1})` for Algorithm 1. -/
+/-- Auxiliary consecutive-pair state `(x_n, x_{n+1})` for Algorithm 1. Continues as a total
+infinite sequence (setting $\tau_n = 0$ when $\nabla f(u_n) = 0$) rather than halting at Step 3
+(`main.tex:326`), matching the convergence proofs of Lemmas 6–7 and Theorem 1. -/
 noncomputable def hybridInertialPair (C : Set H₁) (hneC : C.Nonempty) (hclC : IsClosed C)
     (hconvC : Convex ℝ C) (Q : Set H₂) (hneQ : Q.Nonempty) (hclQ : IsClosed Q)
     (hconvQ : Convex ℝ Q) (A : H₁ →L[ℝ] H₂) (S : H₁ → H₁) (g : H₁ → H₁)
@@ -432,8 +476,9 @@ private theorem hybridInertialPair_snd (C : Set H₁) (hneC : C.Nonempty) (hclC 
       θ lam ε ρ α β γ δ (m + 1)).1 :=
   rfl
 
-/-- Two-step recursion generating the sequence $\{x_n\}_{n \ge 0}$ of Algorithm 1 from initial
-points $x_0, x_1 \in H_1$. -/
+/-- Two-step recursion generating the total infinite sequence $\{x_n\}_{n \ge 0}$ of Algorithm 1
+from initial points $x_0, x_1 \in H_1$ (continuing with $\tau_n = 0$ when $\nabla f(u_n) = 0$
+rather than stopping at Step 3, `main.tex:326`; see `README.md#formalization-notes`). -/
 noncomputable def hybridInertialSeq (C : Set H₁) (hneC : C.Nonempty) (hclC : IsClosed C)
     (hconvC : Convex ℝ C) (Q : Set H₂) (hneQ : Q.Nonempty) (hclQ : IsClosed Q)
     (hconvQ : Convex ℝ Q) (A : H₁ →L[ℝ] H₂) (S : H₁ → H₁) (g : H₁ → H₁)
@@ -448,7 +493,8 @@ theorem hybridInertialSeq_zero (C : Set H₁) (hneC : C.Nonempty) (hclC : IsClos
     (hconvQ : Convex ℝ Q) (A : H₁ →L[ℝ] H₂) (S : H₁ → H₁) (g : H₁ → H₁)
     (x₀ x₁ : H₁) (θ lam : ℝ) (ε ρ α β γ δ : ℕ → ℝ) :
     hybridInertialSeq C hneC hclC hconvC Q hneQ hclQ hconvQ A S g x₀ x₁
-      θ lam ε ρ α β γ δ 0 = x₀ :=
+      θ lam ε ρ α β γ δ 0 = x₀ := by
+  unfold hybridInertialSeq hybridInertialPair
   rfl
 
 /-- Second initial value $x_1$ of `hybridInertialSeq`. -/
@@ -458,7 +504,8 @@ theorem hybridInertialSeq_one (C : Set H₁) (hneC : C.Nonempty) (hclC : IsClose
     (hconvQ : Convex ℝ Q) (A : H₁ →L[ℝ] H₂) (S : H₁ → H₁) (g : H₁ → H₁)
     (x₀ x₁ : H₁) (θ lam : ℝ) (ε ρ α β γ δ : ℕ → ℝ) :
     hybridInertialSeq C hneC hclC hconvC Q hneQ hclQ hconvQ A S g x₀ x₁
-      θ lam ε ρ α β γ δ 1 = x₁ :=
+      θ lam ε ρ α β γ δ 1 = x₁ := by
+  unfold hybridInertialSeq hybridInertialPair
   rfl
 
 /-- Recurrence identity for $x_{n+1}$ ($n \ge 1$, written as $m + 2$ with $m + 1 = n$) in
@@ -474,7 +521,7 @@ theorem hybridInertialSeq_add_two (C : Set H₁) (hneC : C.Nonempty) (hclC : IsC
     x (m + 2) = α (m + 1) • g (x (m + 1)) + β (m + 1) • u (m + 1) +
       γ (m + 1) • y (m + 1) := by
   dsimp only [hybridInertialSeq, hybridInertialPair, inertialExtrapolate,
-    hybridInertialStepY, adaptiveStepsize]
+    hybridInertialStepY]
   rw [Nat.add_sub_cancel]
   set p := hybridInertialPair C hneC hclC hconvC Q hneQ hclQ hconvQ A S g x₀ x₁
     θ lam ε ρ α β γ δ
@@ -492,6 +539,7 @@ theorem hybridInertialSeq_add_two (C : Set H₁) (hneC : C.Nonempty) (hclC : IsC
       rw [ite_eq_right, inertialTheta_of_eq heq']
       exact hne
   rw [hθeq, hybridInertialPair_snd]
+  dsimp only [adaptiveStepsize]
   rfl
 
 /-- Identity $x_{m+2} = \alpha_{m+1} g(x_{m+1}) + (1 - \alpha_{m+1}) v_{m+1}$ when

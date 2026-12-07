@@ -44,7 +44,7 @@ in the formalization of `arXiv:2402.08288`.
   PSD projection with uniform operator-norm error control `opNorm_psdMatrixProject_sub_le`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory InformationTheory Matrix Set
 open scoped RealInnerProductSpace BigOperators ENNReal NNReal MatrixOrder
@@ -55,6 +55,7 @@ namespace Papers.arxiv_2402_08288
 
 /-- Catoni's odd logarithmic influence function `ψ(x)`: equals `log (1 + x + x² / 2)` for `x ≥ 0`
 and `-log (1 - x + x² / 2)` for `x < 0`. -/
+@[expose]
 noncomputable def catoniPsi (x : ℝ) : ℝ :=
   if 0 ≤ x then Real.log (1 + x + x ^ 2 / 2) else -Real.log (1 - x + x ^ 2 / 2)
 
@@ -172,6 +173,7 @@ theorem integral_exp_catoniPsi_le {Ω : Type*} [MeasurableSpace Ω] {P : Measure
 /-- 2-point Gaussian-smoothed Catoni covariance bilinear-form estimator
 `f̂_{α, β}(x; u, v) = (α N)⁻¹ ∑_{i=1}^N E_{g₁, g₂}[catoniPsi (α ⟨x_i, u + β g₁⟩ ⟨x_i, v + β g₂⟩)]`
 where `(g₁, g₂) ~ N(0, I_d) ⊗ N(0, I_d)`. -/
+@[expose]
 noncomputable def catoniTwoPointEst {d N : ℕ} (α β : ℝ)
     (x : Fin N → EuclideanSpace ℝ (Fin d))
     (u v : EuclideanSpace ℝ (Fin d)) : ℝ :=
@@ -1036,6 +1038,7 @@ theorem catoniTwoPointEst_pacBayes_bound {d N : ℕ} (hN : 0 < N)
 /-! ### 3. Countable Rational PSD Enumeration and Measurable PSD Matrix Projection -/
 
 /-- Surjective enumeration of `d × d` rational matrices. -/
+@[expose]
 noncomputable def enumRatMatrix (d : ℕ) : ℕ → Matrix (Fin d) (Fin d) ℚ :=
   have : Countable (Matrix (Fin d) (Fin d) ℚ) := inferInstanceAs (Countable (Fin d → Fin d → ℚ))
   Classical.choose (exists_surjective_nat (Matrix (Fin d) (Fin d) ℚ))
@@ -1050,6 +1053,7 @@ lemma surjective_enumRatMatrix (d : ℕ) : Function.Surjective (enumRatMatrix d)
   exact Classical.choose_spec (exists_surjective_nat (Matrix (Fin d) (Fin d) ℚ))
 
 /-- Countable enumeration of rational Gram positive semi-definite `d × d` real matrices `Aᵀ A`. -/
+@[expose]
 noncomputable def ratPsdMatrix (d k : ℕ) : Matrix (Fin d) (Fin d) ℝ :=
   let A : Matrix (Fin d) (Fin d) ℝ := (enumRatMatrix d k).map ((↑) : ℚ → ℝ)
   Aᵀ * A
@@ -1104,6 +1108,7 @@ lemma exists_ratPsdMatrix_opNorm_sub_lt {d : ℕ} {S : Matrix (Fin d) (Fin d) �
   exact hA
 
 /-- Fixed countable dense subset of the Euclidean unit sphere `unitSphere d`. -/
+@[expose]
 noncomputable def sphereDense (d : ℕ) : Set (EuclideanSpace ℝ (Fin d)) :=
   Subtype.val '' Classical.choose (TopologicalSpace.exists_countable_dense (unitSphere d))
 
@@ -1129,6 +1134,7 @@ lemma sphereDense_dense (d : ℕ) : unitSphere d ⊆ closure (sphereDense d) := 
     ((closure_mono (Set.subset_preimage_image Subtype.val _)) hmem)
 
 /-- Supremum discrepancy between `quadForm M` and `f` over `sphereDense d`. -/
+@[expose]
 noncomputable def quadFormSupDist {d : ℕ} (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (M : Matrix (Fin d) (Fin d) ℝ) : ℝ :=
   sSup ((fun u ↦ |quadForm M u - f u|) '' sphereDense d)
@@ -1138,6 +1144,7 @@ lemma quadFormSupDist_def {d : ℕ} (f : EuclideanSpace ℝ (Fin d) → ℝ)
     quadFormSupDist f M = sSup ((fun u ↦ |quadForm M u - f u|) '' sphereDense d) := rfl
 
 /-- Infimum of `quadFormSupDist f` over all rational Gram PSD matrices. -/
+@[expose]
 noncomputable def infQuadFormSupDist {d : ℕ} (f : EuclideanSpace ℝ (Fin d) → ℝ) : ℝ :=
   ⨅ k : ℕ, quadFormSupDist f (ratPsdMatrix d k)
 
@@ -1145,6 +1152,7 @@ lemma infQuadFormSupDist_def {d : ℕ} (f : EuclideanSpace ℝ (Fin d) → ℝ) 
     infQuadFormSupDist f = ⨅ k : ℕ, quadFormSupDist f (ratPsdMatrix d k) := rfl
 
 /-- First rational PSD matrix index achieving `quadFormSupDist ≤ infQuadFormSupDist + η`. -/
+@[expose]
 noncomputable def psdMatrixProjectIdx {d : ℕ} (f : EuclideanSpace ℝ (Fin d) → ℝ) (η : ℝ) : ℕ :=
   let _ := Classical.propDecidable
   if h : 0 < η ∧ ∃ k : ℕ, quadFormSupDist f (ratPsdMatrix d k) ≤ infQuadFormSupDist f + η then
@@ -1160,6 +1168,7 @@ lemma psdMatrixProjectIdx_def {d : ℕ} (f : EuclideanSpace ℝ (Fin d) → ℝ)
 
 /-- Measurable positive semi-definite matrix projection of a function `f : ℝ^d → ℝ` with additive
 tolerance `η > 0`. -/
+@[expose]
 noncomputable def psdMatrixProject {d : ℕ} (f : EuclideanSpace ℝ (Fin d) → ℝ) (η : ℝ) :
     Matrix (Fin d) (Fin d) ℝ :=
   if 0 < η then ratPsdMatrix d (psdMatrixProjectIdx f η) else 0

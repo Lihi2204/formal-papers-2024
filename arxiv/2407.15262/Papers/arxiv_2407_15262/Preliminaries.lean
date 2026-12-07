@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pablo Rocha, "A note about the discrete
-   Riesz potential on $\mathbb{Z}^n$", arXiv:2407.15262, https://arxiv.org/abs/2407.15262.
-   Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   Riesz potential on $\mathbb{Z}^n$", arXiv:2407.15262v2, https://arxiv.org/abs/2407.15262v2.
+   Original paper copyright (c) 2024-2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,30 +19,29 @@ import TauCeti.Analysis.MeanInequalities
 # Preliminaries on Multiple Series, Maximal Operators, and $J_\gamma$ on $\mathbb{Z}^n$
 
 Formalization (under standard Lean axioms) of Section 1 definitions and Section 2 preliminaries of
-Pablo Rocha, *A note about the discrete Riesz potential on $\mathbb{Z}^n$* (`arXiv:2407.15262`),
+Pablo Rocha, *A note about the discrete Riesz potential on $\mathbb{Z}^n$* (`arXiv:2407.15262v2`),
 `A_note_Riesz_pot_on_Zn.tex` (lines 100–301):
 
-1. **Section 1 carrier bridges**: Eq. `(\ref{Riesz potential})`
+1. **Section 1 carrier bridges**: Eq. `(1)`
    (`discreteRieszPotential_eq_tsum_ne`) and Definition 1.1 (`isDiscreteAtom_iff_paper`).
 2. **Section 2 multiple series**: `linfLatticeNorm`, `quadraticPartialSum`,
-   `IsQuadraticallyConvergent`, Remark 2.1 `(\ref{bound series})` (`iteratedCubeSum`,
+   `IsQuadraticallyConvergent`, Remark 2.1 (`iteratedCubeSum`,
    `sum_discreteSymmCube_zero_eq_iteratedCubeSum`, `remark_bound_series`), `circularBallFinset`,
    `circularPartialSum`, `IsCircularlyConvergent`, equivalence under absolute convergence
    (`isQuadraticallyConvergent_norm_iff_summable`, `isCircularlyConvergent_norm_iff_summable`,
    `tendsto_quadraticPartialSum_of_summable`, `tendsto_circularPartialSum_of_summable`), and
    non-equivalence without absolute convergence
    (`exists_quadraticallyConvergent_not_circularlyConvergent`).
-3. **Lemma 2.2 (`\ref{series}`) & Eqs. `(\ref{estimate norm})`–`(\ref{multinomial ineq})`**:
+3. **Lemma 2.2 & Eqs. `(3)`–`(5)`**:
    `estimate_norm_l1_le_mul_l2`, `multinomial_ineq_prod_max_le`,
    `quadraticPartialSum_inv_latticeNorm_le`, `summable_inv_latticeNorm_series`, and
    `tsum_inv_latticeNorm_series_le`.
-4. **Theorem 2.3 (`\ref{maximal}`), Eq. `(\ref{fract max})`, and Proposition 2.4
-   (`\ref{fract max 2}`)**: `discreteCenteredMaximalENorm`, `discreteCenteredMaximal`,
-   `discreteFractionalMaximal_zero_eq_centeredMaximal`, `discreteCenteredMaximal_weak_one_one`,
-   `discreteCenteredMaximal_lp_bound` ($1 < p \le \infty$),
+4. **Theorem 2.3, Eq. `(6)`, and Proposition 2.4**: `discreteCenteredMaximalENorm`,
+   `discreteCenteredMaximal`, `discreteFractionalMaximal_zero_eq_centeredMaximal`,
+   `discreteCenteredMaximal_weak_one_one`, `discreteCenteredMaximal_lp_bound` ($1 < p \le \infty$),
    `discreteCenteredMaximal_lp_bound_ofReal`, `discreteFractionalMaximal_pointwise_le`, and
    `discreteFractionalMaximal_lp_lq`.
-5. **Proposition 2.5 (`\ref{op J}`)**: `discreteUnitRieszOp`, `discreteUnitRieszOp_eq_tsum_max`,
+5. **Proposition 2.5**: `discreteUnitRieszOp`, `discreteUnitRieszOp_eq_tsum_max`,
    `discreteUnitRieszOp_eq_add_rieszPotential`, and `discreteUnitRieszOp_lp_lq`.
 
 ## Formalization Notes
@@ -181,7 +180,7 @@ theorem sum_discreteSymmCube_zero_eq_iteratedCubeSum {n : ℕ} (N : ℕ) (b : (F
       · exact mem_discreteSymmCube.mpr fun l ↦ by
           simpa [Fin.init] using mem_discreteSymmCube.mp hk l.castSucc
 
-/-- Remark 2.1 (`\ref{bound series}`): nonnegativity and iterated-sum bound for quadratic partial
+/-- Remark 2.1: nonnegativity and iterated-sum bound for quadratic partial
 sums of a nonnegative sequence. -/
 theorem remark_bound_series {n : ℕ} {b : (Fin n → ℤ) → ℝ} (hb : ∀ k, 0 ≤ b k) (N : ℕ) :
     0 ≤ ∑ k ∈ discreteSymmCube 0 N, b k ∧
@@ -614,7 +613,7 @@ theorem quadraticPartialSum_inv_latticeNorm_le {n : ℕ} (hn : 1 ≤ n) {ε : �
     _ = (2 : ℝ) ^ n * (n : ℝ) ^ ((n : ℝ) + ε) *
           (1 + ∑ k₁ ∈ Finset.Icc 1 N, (k₁ : ℝ) ^ (-p1)) ^ n := by rw [mul_pow]; ring
 
-/-- Lemma 2.2 (`\ref{series}`): convergence of
+/-- Lemma 2.2: convergence of
 $\sum_{k \in \mathbb{Z}^n \setminus \{0\}} |k|^{-(n + \varepsilon)}$ for every $\varepsilon > 0$,
 unconditionally on the punctured lattice and in the quadratic and circular partial-sum senses. -/
 theorem summable_inv_latticeNorm_series (n : ℕ) {ε : ℝ} (hε : 0 < ε) :
@@ -728,7 +727,7 @@ private lemma discreteCenteredMaximalENorm_le_eLpNorm {n : ℕ} {p : ℝ≥0∞}
     exact ENNReal.toReal_mono hb.ne (enorm_apply_le_eLpNorm_count hp b k)
   exact (discreteCubeMaximalENorm_le_of_bdd hle j).trans_eq (ENNReal.ofReal_toReal hb.ne)
 
-/-- Theorem 2.3(a) (`\ref{maximal}`): weak-type $(1, 1)$ inequality for $M$ on
+/-- Theorem 2.3(a): weak-type $(1, 1)$ inequality for $M$ on
 $\ell^1(\mathbb{Z}^n)$. -/
 theorem discreteCenteredMaximal_weak_one_one (n : ℕ) :
     ∃ C > (0 : ℝ), ∀ (b : (Fin n → ℤ) → ℂ),
@@ -758,7 +757,7 @@ theorem discreteCenteredMaximal_weak_one_one (n : ℕ) :
     ← ENNReal.ofReal_mul (inv_nonneg.mpr hα.le), inv_mul_eq_div] at hmul
   exact_mod_cast hmul
 
-/-- Theorem 2.3(b) (`\ref{maximal}`): strong-type $(p, p)$ boundedness of $M$ on
+/-- Theorem 2.3(b): strong-type $(p, p)$ boundedness of $M$ on
 $\ell^p(\mathbb{Z}^n)$ for all $1 < p \le \infty$ (`(1 : ℝ≥0∞) < p`). -/
 theorem discreteCenteredMaximal_lp_bound (n : ℕ) {p : ℝ≥0∞} (hp : 1 < p) :
     ∃ C > (0 : ℝ), ∀ (b : (Fin n → ℤ) → ℂ),
@@ -812,7 +811,7 @@ theorem discreteCenteredMaximal_lp_bound_ofReal (n : ℕ) {p : ℝ} (hp : 1 < p)
             ENNReal.ofReal C * eLpNorm b (ENNReal.ofReal p) Measure.count :=
   discreteCenteredMaximal_lp_bound n (ENNReal.one_lt_ofReal.mpr hp)
 
-/-- Eq. `(\ref{fract max})`: pointwise Hedberg domination of $M_\alpha$ by $M$ and the
+/-- Eq. `(6)`: pointwise Hedberg domination of $M_\alpha$ by $M$ and the
 $\ell^p(\mathbb{Z}^n)$ sum for $0 < \alpha < n$, $1 < p < n / \alpha$,
 $q^{-1} = p^{-1} - \alpha / n$, and $b \in \ell^p(\mathbb{Z}^n)$. -/
 theorem discreteFractionalMaximal_pointwise_le {n : ℕ} {α p q : ℝ}
@@ -881,7 +880,7 @@ theorem discreteFractionalMaximal_pointwise_le {n : ℕ} {α p q : ℝ}
       (∑' i : Fin n → ℤ, ‖b i‖ ^ p) ^ (α / (n : ℝ))
   rwa [hbPow_norm]
 
-/-- Proposition 2.4 (`\ref{fract max 2}`): strong-type $(p, q)$ boundedness of $M_\alpha$ from
+/-- Proposition 2.4: strong-type $(p, q)$ boundedness of $M_\alpha$ from
 $\ell^p(\mathbb{Z}^n)$ to $\ell^q(\mathbb{Z}^n)$ for $0 < \alpha < n$, $1 < p < n / \alpha$, and
 $q^{-1} = p^{-1} - \alpha / n$. -/
 theorem discreteFractionalMaximal_lp_lq {n : ℕ} {α p q : ℝ}
@@ -972,7 +971,7 @@ theorem discreteUnitRieszOp_eq_add_rieszPotential {γ p : ℝ} (hγ₀ : 0 < γ)
     have hsub : x - (fun _ : Fin 1 ↦ j) = fun _ ↦ x 0 - j := funext fun l ↦ by fin_cases l; rfl
     rw [show e x = x 0 from rfl, hsub]
 
-/-- Proposition 2.5 (`\ref{op J}`): strong-type $(p, q)$ boundedness of $J_\gamma$ on
+/-- Proposition 2.5: strong-type $(p, q)$ boundedness of $J_\gamma$ on
 $\ell^p(\mathbb{Z}) \to \ell^q(\mathbb{Z})$ for $0 < \gamma < 1$, $1 < p < \gamma^{-1}$, and
 $q^{-1} = p^{-1} - \gamma$, proved via $J_\gamma b = b + I_\gamma b$, continuous embedding
 $\ell^p(\mathbb{Z}) \hookrightarrow \ell^q(\mathbb{Z})$, and boundedness of $I_\gamma$ on

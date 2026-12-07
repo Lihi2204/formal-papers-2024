@@ -1,5 +1,7 @@
 # Hausdorff Dimension of the Parameters for $(\alpha,\beta)$-Transformations with the Specification Property
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 1. **Section 3, Hausdorff dimension of $\varphi(E_N)$ (`240321alpha_beta_Hausdorff.tex`, lines 418–420 and 433 of `arXiv:2403.14230v1`)**:

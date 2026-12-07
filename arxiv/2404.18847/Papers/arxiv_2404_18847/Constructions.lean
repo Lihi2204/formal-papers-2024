@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Victor Gonzalez Avella, Jakub Czartowski,
    Dardo Goyeneche, Karol Życzkowski, "Cyclic measurements and simplified quantum state
-   tomography", arXiv:2404.18847 (v1), https://arxiv.org/abs/2404.18847, DOI:
+   tomography", arXiv:2404.18847 (v4), https://arxiv.org/abs/2404.18847, DOI:
    https://doi.org/10.22331/q-2025-06-04-1763. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 
 This module formalizes the constructive results for cyclic quantum $2$-designs and robust complex
 Hadamard unistochasticity from Gonzalez Avella, Czartowski, Goyeneche, and Życzkowski,
-*"Cyclic measurements and simplified quantum state tomography"* (`arXiv:2404.18847v1`), under
+*"Cyclic measurements and simplified quantum state tomography"* (`arXiv:2404.18847v4`), under
 standard Lean axioms:
 
 1. **Two-valued circulant matrices from robust complex Hadamard matrices** (Lemma 10):
@@ -63,7 +63,7 @@ In `Papers.arxiv_2404_18847`: `twoValuedCirculantMat`, `twoValuedCirculantMat_eq
 
 ## Source correspondence
 
-- `Paper.tex` (`arXiv:2404.18847v1`): Section 2 (Lemma 10), Section 3.1 (`\label{res1}`,
+- `Paper.tex` (`arXiv:2404.18847v4`): Section 2 (Lemma 10), Section 3.1 (`\label{res1}`,
   Theorem 18 `\label{thm:cyclic_construction}`, Observation 19, canonical two-amplitude family,
   Theorem 20 `\label{thm:inf_dim}`), and Appendix E.
 
@@ -322,7 +322,7 @@ theorem twoValuedCirculantUnitary_mem_unitaryGroup {d : ℕ} {H : Matrix (Fin d)
   rw [Matrix.mem_unitaryGroup_iff, Matrix.star_eq_conjTranspose]
   exact twoValuedCirculantUnitary_mul_conjTranspose hH ha hb hsum
 
-/-- **Lemma 10** (`lem:rob_had` of `arXiv:2404.18847v1`): every two-valued bistochastic circulant
+/-- **Lemma 10** (`lem:rob_had` of `arXiv:2404.18847v4`): every two-valued bistochastic circulant
 matrix with $a, b \ge 0$ and $(d - 1)a + b = 1$ is unistochastic whenever a robust complex
 Hadamard matrix $H$ of order $d$ exists, explicitly witnessed by
 $U = \sqrt{b}\,\mathrm{diag}(H) + \sqrt{a}\,(H - \mathrm{diag}(H))$. -/
@@ -346,7 +346,7 @@ theorem isUnistochastic_twoValuedCirculant_of_robustComplexHadamard {d : ℕ}
       Real.sq_sqrt ha, hnorm α β, one_pow, mul_one]
 
 /-- Counterexample to the printed $a^2 + b^2 = 1$ condition in Lemma 10 (`lem:rob_had` of
-`arXiv:2404.18847v1`): at $d = 2$, $(a, b) = (3/5, 4/5)$ satisfies $a, b \ge 0$ and
+`arXiv:2404.18847v4`): at $d = 2$, $(a, b) = (3/5, 4/5)$ satisfies $a, b \ge 0$ and
 $a^2 + b^2 = 1$, yet $(2 - 1) a + b = 7/5 \ne 1$ and the resulting two-valued circulant matrix
 does not lie in `doublyStochastic ℝ (Fin 2)`. -/
 theorem not_mem_doublyStochastic_twoValuedCirculant_three_fifths :
@@ -368,7 +368,7 @@ private lemma paleyMatrixFin_isSkewHadamard {p : ℕ} [hp : Fact p.Prime] (hp3 :
   exact sq_eq_one_iff.mp (paleyMatrixFin_entry_sq α β)
 
 /-- Counterexample to the printed swapped unitary formula $U = \sqrt{a}\,\mathfrak{D} +
-\sqrt{b}\,(H - \mathfrak{D})$ in the proof of Lemma 10 (`lem:rob_had` of `arXiv:2404.18847v1`):
+\sqrt{b}\,(H - \mathfrak{D})$ in the proof of Lemma 10 (`lem:rob_had` of `arXiv:2404.18847v4`):
 at $d = 4$, using the Paley skew-Hadamard matrix `paleyMatrixFin 3` embedded as a genuine robust
 complex Hadamard matrix and valid bistochastic weights $(a, b) = (1/5, 2/5)$, the printed swapped
 formula gives $(U U^\dagger)_{0,0} = a + 3b = 7/5 \ne 1$, so $U \notin \mathcal{U}(4)$. -/
@@ -669,7 +669,7 @@ theorem isSimplexDesign_two_of_twoValuedCirculant_unitary {d : ℕ} (hd : 2 ≤ 
 
 /-- Witness at $d = 3$ showing that the expressions
 $a = \frac{-d + \sqrt{d + 1} + 1}{d\sqrt{d + 1}}$ and $b = \frac{1}{d - \sqrt{d + 1} + 1}$
-printed in Section 3.1 of `arXiv:2404.18847v1` fail the bistochasticity condition
+printed in Section 3.1 of `arXiv:2404.18847v4` fail the bistochasticity condition
 $(d - 1)a + b = 1$ (giving $2 \cdot 0 + \tfrac{1}{2} = \tfrac{1}{2} \ne 1$). -/
 theorem printed_amplitudes_not_sum_one_dim_three :
     let d : ℕ := 3
@@ -882,7 +882,7 @@ private lemma cyclicDesignFromDiffSet_pow {d k : ℕ} {V : Matrix (Fin d) (Fin d
       _ = V * (cyclicPhaseDiag d k N ^ m * cyclicPhaseDiag d k N) * Vᴴ := by
           rw [hV', Matrix.mul_one]; simp only [Matrix.mul_assoc]
 
-/-- **Observation 19** (Section 3.1 of `arXiv:2404.18847v1`): for $U = V \Lambda V^\dagger$ with
+/-- **Observation 19** (Section 3.1 of `arXiv:2404.18847v4`): for $U = V \Lambda V^\dagger$ with
 eigenphases $\frac{2\pi}{k+1} N_\alpha$, we have $U^{k+1} = \mathbb{I}_d$. -/
 theorem cyclicDesignFromDiffSet_pow_succ_eq_one {d k : ℕ} {V : Matrix (Fin d) (Fin d) ℂ}
     (hV : V ∈ Matrix.unitaryGroup (Fin d) ℂ) (N : Fin d → ZMod (k + 1)) :
@@ -1115,7 +1115,7 @@ private lemma sum_sidon_quad {k d : ℕ} {N : Fin d → ZMod (k + 1)}
       rw [ite_eq_right_iff.mpr (fun h ↦ absurd h hne), zero_mul]
     rw [hα_sum, hν_sum, hrest_sum, add_zero, mul_add]
 
-/-- **Theorem 18** (`thm:cyclic_construction` of `arXiv:2404.18847v1`): if $d \ge 1$,
+/-- **Theorem 18** (`thm:cyclic_construction` of `arXiv:2404.18847v4`): if $d \ge 1$,
 $V \in \mathcal{U}(d)$ has columns $V^\dagger$ decohering to a simplex $2$-design in $\Delta_d$,
 and $N : \mathrm{Fin}\,d \to \mathbb{Z}_{k + 1}$ is a $\lambda = 1$ modular difference set,
 then $U = V \Lambda V^\dagger$ generates a cyclic $2$-design of order $k$. -/
@@ -1401,7 +1401,7 @@ theorem isCyclicDesign_two_mianChowlaSeq {d k : ℕ} (hd : 1 ≤ d)
   isCyclicDesign_two_of_diffSet hd hV hSimp
     (isLambdaOneDifferenceSet_mianChowlaSeq d (k + 1) hd (by omega))
 
-/-- **Theorem 20** (`thm:inf_dim` of `arXiv:2404.18847v1`): cyclic $2$-designs exist in
+/-- **Theorem 20** (`thm:inf_dim` of `arXiv:2404.18847v4`): cyclic $2$-designs exist in
 infinitely many dimensions — for every $M \in \mathbb{N}$, there exist $d > M$, $k \in \mathbb{N}$,
 and $U \in \mathcal{U}(d)$ generating a cyclic $2$-design. -/
 theorem exists_gt_dim_isCyclicDesign_two (M : ℕ) :

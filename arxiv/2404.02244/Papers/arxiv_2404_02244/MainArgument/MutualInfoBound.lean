@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: W. T. Gowers, Ben Green, Freddie Manners,
    Terence Tao, "Marton's Conjecture in abelian groups with bounded torsion", arXiv:2404.02244,
-   https://arxiv.org/abs/2404.02244v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2404.02244v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ public import Papers.arxiv_2404_02244.Applications.CombinatorialPFR
 # Contrapositive Setup and Row-vs-Column Mutual Information Bound
 
 Formalization of the Section 5 contrapositive setup and Section 5.1 (`\eqref{main-contra}` through
-`Proposition \label{key}`) of `arXiv:2404.02244v1`:
+`Proposition \label{key}`) of `arXiv:2404.02244v2`:
 - `Papers.arxiv_2404_02244.NoMultidistDecrement` and
   `Papers.arxiv_2404_02244.noMultidistDecrement_cond_perm`: the contrapositive no-decrement
   hypothesis `\eqref{main-contra}` and its conditional permutation-invariant form

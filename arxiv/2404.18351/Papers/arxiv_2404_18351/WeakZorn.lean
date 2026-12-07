@@ -29,6 +29,8 @@ public import Mathlib.Data.Finset.Basic
 public import Mathlib.Order.Preorder.Chain
 public import Mathlib.RingTheory.Ideal.Maximal
 
+import PaperLib.Meta.Linter.ForbidAxioms
+
 /-!
 # Weak Zorn's Lemma, Zorn's Lemma, Choice, and Maximal Ideals
 
@@ -44,7 +46,7 @@ kernel axiom cones lie in `{propext, Quot.sound}`), both at the explicit witness
 and over classical first-order logic (`ExcludedMiddle`) in ZF.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_18351
 
@@ -54,7 +56,7 @@ universe u v
 
 /-- **Definition 2** (`main.tex:92`): A subset `Y` of a partially ordered set `X` is a *chain*
 if any two elements `x, y ∈ Y` are comparable (`x ≤ y ∨ y ≤ x`). -/
-def IsPosetChain {X : Type u} [LE X] (Y : Set X) : Prop :=
+@[expose] def IsPosetChain {X : Type u} [LE X] (Y : Set X) : Prop :=
   ∀ ⦃x : X⦄, x ∈ Y → ∀ ⦃y : X⦄, y ∈ Y → x ≤ y ∨ y ≤ x
 
 @[simp]
@@ -113,15 +115,18 @@ instance instPartialOrderPosetChain {X : Type u} [LE X] : PartialOrder (PosetCha
   le_antisymm _ _ hcd hdc := ext (Set.Subset.antisymm hcd hdc)
 
 /-- Empty chain `∅` in `PosetChain X`. -/
-def empty (X : Type u) [LE X] : PosetChain X where
+@[expose] def empty (X : Type u) [LE X] : PosetChain X where
   carrier := ∅
   isChain := isPosetChain_empty X
+
+@[simp]
+theorem carrier_empty (X : Type u) [LE X] : (empty X).carrier = ∅ := rfl
 
 end PosetChain
 
 /-- **Definition 3** (`main.tex:93`): An element `x : X` is an *upper bound* on `Y ⊆ X` if
 `y ≤ x` for all `y ∈ Y`. -/
-def IsPosetUpperBound {X : Type u} [LE X] (Y : Set X) (x : X) : Prop :=
+@[expose] def IsPosetUpperBound {X : Type u} [LE X] (Y : Set X) (x : X) : Prop :=
   ∀ ⦃y : X⦄, y ∈ Y → y ≤ x
 
 @[simp]
@@ -141,10 +146,10 @@ theorem isPosetUpperBound_singleton {X : Type u} [Preorder X] (x : X) :
   rcases Set.mem_singleton_iff.mp hy with rfl
   exact le_refl y
 
-/-- **Definition 4** (, `main.tex:94`): A subset `Y ⊆ X` of a poset `X`
+/-- **Definition 4** (`main.tex:94`): A subset `Y ⊆ X` of a poset `X`
 is *(upward) compatible* if every finite subset `F : Finset X` of `Y` has an upper bound in `X`.
 Uses `F.val` membership directly to avoid `SetLike` / `Finset.coeEmb`'s classical dependency. -/
-def IsUpwardCompatible {X : Type u} [LE X] (Y : Set X) : Prop :=
+@[expose] def IsUpwardCompatible {X : Type u} [LE X] (Y : Set X) : Prop :=
   ∀ F : Finset X, { z : X | z ∈ F.val } ⊆ Y → ∃ x : X, IsPosetUpperBound { z : X | z ∈ F.val } x
 
 @[simp]
@@ -160,6 +165,7 @@ theorem isUpwardCompatible_iff_finset_coe_bddAbove {X : Type u} [LE X] (Y : Set 
   Iff.rfl
 
 /-- `∅` is upward compatible in `X` if and only if `X` is `Nonempty` (`0` `Classical.choice`). -/
+@[constructive_zf]
 theorem isUpwardCompatible_empty_iff_nonempty (X : Type u) [LE X] :
     IsUpwardCompatible (∅ : Set X) ↔ Nonempty X := by
   constructor
@@ -174,6 +180,7 @@ theorem isUpwardCompatible_empty_iff_nonempty (X : Type u) [LE X] :
 
 /-- Any upward-compatible subset of `X` witnesses `Nonempty X` via `F = ∅`
 (`0` `Classical.choice`). -/
+@[constructive_zf]
 theorem IsUpwardCompatible.nonempty {X : Type u} [LE X] {Y : Set X}
     (hY : IsUpwardCompatible Y) : Nonempty X := by
   have hemp : { z : X | z ∈ (∅ : Finset X).val } ⊆ Y := fun _ hz =>
@@ -208,6 +215,7 @@ private theorem list_chain_has_max {X : Type u} [Preorder X] {Y : Set X}
 /-- **Line 95 Observation** (`main.tex:95`, sharp repaired form with `[Nonempty X]`):
 In any non-empty poset `X`, every chain `Y ⊆ X` is upward compatible.
 Proved completely constructively (`0` `Classical.choice`). -/
+@[constructive_zf]
 theorem IsPosetChain.isUpwardCompatible {X : Type u} [Preorder X] [Nonempty X] {Y : Set X}
     (hY : IsPosetChain Y) : IsUpwardCompatible Y := by
   intro F hFY
@@ -227,7 +235,7 @@ theorem IsPosetChain.isUpwardCompatible {X : Type u} [Preorder X] [Nonempty X] {
 
 /-- **Definition 5** (`main.tex:98`): An element `x : X` of a poset `X` is *maximal* if there is
 no `y : X` with `x < y`. -/
-def IsMaximalElem {X : Type u} [LT X] (x : X) : Prop :=
+@[expose] def IsMaximalElem {X : Type u} [LT X] (x : X) : Prop :=
   ¬ ∃ y : X, x < y
 
 @[simp]
@@ -255,7 +263,7 @@ theorem isMaximalElem_iff_isMax_of_em {X : Type u} [PartialOrder X]
 
 /-- **Zorn's Lemma (`ZL`)** (`main.tex:100`), an independent set-theoretic axiom over ZF:
 Every poset in which every chain has an upper bound contains a maximal element. -/
-def ZornPrinciple : Prop :=
+@[expose] def ZornPrinciple : Prop :=
   ∀ (X : Type u) [PartialOrder X],
     (∀ Y : Set X, IsPosetChain Y → ∃ x : X, IsPosetUpperBound Y x) →
       ∃ m : X, IsMaximalElem m
@@ -263,14 +271,14 @@ def ZornPrinciple : Prop :=
 /-- **Weak Zorn's Lemma (`WZL`)** (`main.tex:102`, sharp repaired set-theoretic axiom over ZF for
 non-empty posets `X`): Every non-empty poset in which every upward-compatible subset has an upper
 bound contains a maximal element. -/
-def WeakZornPrinciple : Prop :=
+@[expose] def WeakZornPrinciple : Prop :=
   ∀ (X : Type u) [PartialOrder X] [Nonempty X],
     (∀ Y : Set X, IsUpwardCompatible Y → ∃ x : X, IsPosetUpperBound Y x) →
       ∃ m : X, IsMaximalElem m
 
 /-- **Maximal Ideal Theorem (`MIT`)** (`main.tex:60`), an independent set-theoretic axiom over ZF:
 Every nontrivial commutative ring `R` has a maximal ideal. -/
-def MaximalIdealPrinciple : Prop :=
+@[expose] def MaximalIdealPrinciple : Prop :=
   ∀ (R : Type u) [CommRing R] [Nontrivial R], ∃ M : Ideal R, M.IsMaximal
 
 /-- A **partial choice graph** for a family `(A i)_{i : I}` (`main.tex:110`): a functional graph
@@ -284,7 +292,7 @@ structure PartialChoiceGraph {I : Type u} (A : I → Type v) where
 namespace PartialChoiceGraph
 
 /-- Domain `dom(f) ⊆ I` of a partial choice graph (`main.tex:110`). -/
-def dom {I : Type u} {A : I → Type v} (f : PartialChoiceGraph A) : Set I :=
+@[expose] def dom {I : Type u} {A : I → Type v} (f : PartialChoiceGraph A) : Set I :=
   { i : I | ∃ a : A i, ⟨i, a⟩ ∈ f.graph }
 
 @[ext]
@@ -319,21 +327,29 @@ theorem le_iff_dom_subset_and_agree {I : Type u} {A : I → Type v}
     exact hbg
 
 /-- The empty partial choice graph (`∅`). -/
-def empty {I : Type u} (A : I → Type v) : PartialChoiceGraph A where
+@[expose] def empty {I : Type u} (A : I → Type v) : PartialChoiceGraph A where
   graph := ∅
   singleValued := fun _ _ _ ha => False.elim ha
 
+@[simp]
+theorem graph_empty {I : Type u} (A : I → Type v) : (empty A).graph = ∅ := rfl
+
 /-- A partial choice graph `f` is a **total (full) choice graph** if `dom(f) = Set.univ`
 (`∀ i : I, ∃ a : A i, ⟨i, a⟩ ∈ f.graph`). -/
-def IsTotal {I : Type u} {A : I → Type v} (f : PartialChoiceGraph A) : Prop :=
+@[expose] def IsTotal {I : Type u} {A : I → Type v} (f : PartialChoiceGraph A) : Prop :=
   ∀ i : I, i ∈ f.dom
 
 /-- Total choice graph constructed directly from an explicit choice function `c : ∀ i, A i`. -/
-def ofChoiceFn {I : Type u} {A : I → Type v} (c : ∀ i : I, A i) : PartialChoiceGraph A where
+@[expose] def ofChoiceFn {I : Type u} {A : I → Type v} (c : ∀ i : I, A i) :
+    PartialChoiceGraph A where
   graph := { p : Sigma A | p.2 = c p.1 }
   singleValued := by
     intro i a b ha hb
     exact ha.trans hb.symm
+
+@[simp]
+theorem graph_ofChoiceFn {I : Type u} {A : I → Type v} (c : ∀ i : I, A i) :
+    (ofChoiceFn c).graph = { p : Sigma A | p.2 = c p.1 } := rfl
 
 theorem isTotal_ofChoiceFn {I : Type u} {A : I → Type v} (c : ∀ i : I, A i) :
     (ofChoiceFn c).IsTotal :=
@@ -344,25 +360,26 @@ end PartialChoiceGraph
 /-- **Set-theoretic Axiom of Choice (`AC` via functional graphs in ZF)** (`main.tex:64, 110–112`),
 an independent set-theoretic axiom over ZF: Every family `(A i)_{i : I}` of non-empty sets/types
 admits a total choice graph. -/
-def ChoiceGraphPrinciple : Prop :=
+@[expose] def ChoiceGraphPrinciple : Prop :=
   ∀ {I : Type u} (A : I → Type u),
     (∀ i : I, Nonempty (A i)) → ∃ f : PartialChoiceGraph A, f.IsTotal
 
 /-- **Axiom of Choice (`AC` for set-indexed families `A : I → Set U`)** (`main.tex:64` verbatim),
 an independent set-theoretic axiom over ZF: For every family `(A_i)_{i ∈ I}` of non-empty sets
 `A i ⊆ U`, there exists a function `f : I → ⋃ i, A i` such that `(f i : U) ∈ A i` for every `i`. -/
-def SetFamilyChoicePrinciple : Prop :=
+@[expose] def SetFamilyChoicePrinciple : Prop :=
   ∀ {I U : Type u} (A : I → Set U),
     (∀ i : I, (A i).Nonempty) →
       ∃ f : I → ↥(⋃ i : I, A i), ∀ i : I, (f i : U) ∈ A i
 
 /-- **Dependent Axiom of Choice (`AC` for type families `A : I → Type u`)**, an independent
 set-theoretic axiom over ZF: Every family of non-empty types admits a choice function. -/
-def DependentChoicePrinciple : Prop :=
+@[expose] def DependentChoicePrinciple : Prop :=
   ∀ {I : Type u} (A : I → Type u), (∀ i : I, Nonempty (A i)) → Nonempty (∀ i : I, A i)
 
 /-- Equivalence between `DependentChoicePrinciple` and `SetFamilyChoicePrinciple` (`0`
 `Classical.choice`). -/
+@[constructive_zf]
 theorem dependentChoice_iff_setFamilyChoice :
     DependentChoicePrinciple.{u} ↔ SetFamilyChoicePrinciple.{u} := by
   constructor
@@ -385,6 +402,7 @@ theorem dependentChoice_iff_setFamilyChoice :
     exact hi ▸ (f i).1.2
 
 /-- Every `DependentChoicePrinciple` yields `ChoiceGraphPrinciple` (`0` `Classical.choice`). -/
+@[constructive_zf]
 theorem dependentChoice_implies_choiceGraph :
     DependentChoicePrinciple.{u} → ChoiceGraphPrinciple.{u} := by
   intro hDC I A hne
@@ -392,29 +410,30 @@ theorem dependentChoice_implies_choiceGraph :
   exact ⟨PartialChoiceGraph.ofChoiceFn c, PartialChoiceGraph.isTotal_ofChoiceFn c⟩
 
 /-- Constructive `Type`-level **Choice Selector** operator (`Type (u + 1)`). -/
-def ChoiceSelector : Type (u + 1) :=
+@[expose] def ChoiceSelector : Type (u + 1) :=
   ∀ {I : Type u} (A : I → Type u), (∀ i : I, Nonempty (A i)) → ∀ i : I, A i
 
 /-- Constructive `Type`-level **Zorn Selector** operator (`Type (u + 1)`). -/
-def ZornSelector : Type (u + 1) :=
+@[expose] def ZornSelector : Type (u + 1) :=
   ∀ (X : Type u) [PartialOrder X],
     (∀ Y : Set X, IsPosetChain Y → ∃ x : X, IsPosetUpperBound Y x) →
       { m : X // IsMax m }
 
 /-- Constructive `Type`-level **Weak Zorn Selector** operator (`Type (u + 1)`). -/
-def WeakZornSelector : Type (u + 1) :=
+@[expose] def WeakZornSelector : Type (u + 1) :=
   ∀ (X : Type u) [PartialOrder X] [Nonempty X],
     (∀ Y : Set X, IsUpwardCompatible Y → ∃ x : X, IsPosetUpperBound Y x) →
       { m : X // IsMax m }
 
 /-- Constructive `Type`-level **Maximal Ideal Selector** operator (`Type (u + 1)`). -/
-def MaximalIdealSelector : Type (u + 1) :=
+@[expose] def MaximalIdealSelector : Type (u + 1) :=
   ∀ (R : Type u) [CommRing R] [Nontrivial R], { M : Ideal R // M.IsMaximal }
 
 /-! ### Choice-Free Helper: Finite Subsets Without `DecidableEq` via `ExcludedMiddle` -/
 
 /-- Over classical first-order logic (`ExcludedMiddle`, `0` `Classical.choice`), every list
 `L : List α` admits a `Finset α` with the exact same elements, without `[DecidableEq α]`. -/
+@[constructive_zf]
 theorem exists_finset_of_list_of_em {α : Type u} (hem : ∀ P : Prop, P ∨ ¬ P) :
     ∀ L : List α, ∃ F : Finset α, ∀ x : α, x ∈ F.val ↔ x ∈ L
   | [] => ⟨∅, fun x => ⟨fun hx => False.elim (Multiset.notMem_zero x hx),
@@ -431,6 +450,7 @@ theorem exists_finset_of_list_of_em {α : Type u} (hem : ∀ P : Prop, P ∨ ¬ 
 
 /-- Over classical logic (`ExcludedMiddle`, `0` `Classical.choice`), any two elements `x, y ∈ Y`
 of an upward-compatible subset `Y ⊆ X` admit a common upper bound in `X`. -/
+@[constructive_zf]
 theorem IsUpwardCompatible.exists_upperBound_pair_of_em {X : Type u} [LE X]
     (hem : ∀ P : Prop, P ∨ ¬ P) {Y : Set X} (hY : IsUpwardCompatible Y)
     {x y : X} (hx : x ∈ Y) (hy : y ∈ Y) :
@@ -447,23 +467,26 @@ theorem IsUpwardCompatible.exists_upperBound_pair_of_em {X : Type u} [LE X]
     hu ((hF x).mpr List.mem_cons_self),
     hu ((hF y).mpr (List.mem_cons_of_mem x (List.mem_singleton.mpr rfl)))⟩
 
-/-! ### Line 104 (`ZL ⇒ WZL`) & Proposition 6 (, `main.tex:106`) -/
+/-! ### Line 104 (`ZL ⇒ WZL`) & Proposition 6 (`main.tex:106`) -/
 
 /-- **Line 104 (`ZL ⇒ WZL`)** (`main.tex:104`): Zorn's Lemma implies Weak Zorn's Lemma.
 Proved completely constructively (`0` `Classical.choice`, not even `ExcludedMiddle`). -/
+@[constructive_zf]
 theorem zorn_implies_weakZorn : ZornPrinciple.{u} → WeakZornPrinciple.{u} := by
   intro hZL X _ _ hcompat
   exact hZL X (fun Y hchain => hcompat Y hchain.isUpwardCompatible)
 
 /-- Computable witness-to-witness reduction `ZornSelector → WeakZornSelector` (`0`
 `Classical.choice`). -/
+@[constructive_zf]
 def zornSelectorToWeakZornSelector (zornSel : ZornSelector.{u}) : WeakZornSelector.{u} :=
   fun X _ _ hcompat => zornSel X (fun Y hchain => hcompat Y hchain.isUpwardCompatible)
 
-/-- **Proposition 6(i) (`WZL ⇒ AC`)** (, `main.tex:106–112`, ZF choice-free):
+/-- **Proposition 6(i) (`WZL ⇒ AC`)** (`main.tex:106–112`, ZF choice-free):
 In ZF (classical logic `hem` without `Classical.choice`), Weak Zorn's Lemma implies the Axiom of
 Choice (`ChoiceGraphPrinciple`), proved via the poset of partial choice graphs ordered by
 inclusion (`⋃_{f ∈ Y} f` for compatible `Y`, extending a non-total `f` by `f ∪ {(i, a)}`). -/
+@[constructive_zf]
 theorem prop_wzl_implies_choiceGraph_zf (hem : ∀ P : Prop, P ∨ ¬ P) :
     WeakZornPrinciple.{u} → ChoiceGraphPrinciple.{u} := by
   intro hWZL I A hne
@@ -504,9 +527,10 @@ theorem prop_wzl_implies_choiceGraph_zf (hem : ∀ P : Prop, P ∨ ¬ P) :
       exact hni ⟨a, hgf (Set.mem_insert ⟨i, a⟩ f.graph)⟩
     exact False.elim (hfmax ⟨g, lt_of_le_not_ge hfg_le hgf_not_le⟩)
 
-/-- **Proposition 6(ii) (`WZL ⇒ ZL`)** (, `main.tex:106, 114`, ZF choice-free):
+/-- **Proposition 6(ii) (`WZL ⇒ ZL`)** (`main.tex:106, 114`, ZF choice-free):
 In ZF (classical logic `hem` without `Classical.choice`), Weak Zorn's Lemma implies Zorn's Lemma,
 proved by applying `WZL` to the poset `PosetChain X` of chains in `X` ordered by inclusion. -/
+@[constructive_zf]
 theorem prop_wzl_implies_zorn_zf (hem : ∀ P : Prop, P ∨ ¬ P) :
     WeakZornPrinciple.{u} → ZornPrinciple.{u} := by
   intro hWZL X _ hchains
@@ -554,6 +578,7 @@ theorem prop_wzl_implies_zorn_zf (hem : ∀ P : Prop, P ∨ ¬ P) :
 
 /-- **Combined Proposition 6** (`main.tex:106`, ZF choice-free):
 `(i)` `WZL ⇒ AC` (`ChoiceGraphPrinciple`) and `(ii)` `WZL ⇒ ZL` (`ZornPrinciple`). -/
+@[constructive_zf]
 theorem prop_wzl_zf (hem : ∀ P : Prop, P ∨ ¬ P) :
     (WeakZornPrinciple.{u} → ChoiceGraphPrinciple.{u}) ∧
       (WeakZornPrinciple.{u} → ZornPrinciple.{u}) :=
@@ -561,6 +586,7 @@ theorem prop_wzl_zf (hem : ∀ P : Prop, P ∨ ¬ P) :
 
 /-- **ZF Equivalence `WZL ↔ ZL`** (`main.tex:104–106`, `0` `Classical.choice`):
 Over classical first-order logic (`hem`), `WeakZornPrinciple` and `ZornPrinciple` are equivalent. -/
+@[constructive_zf]
 theorem weakZorn_iff_zorn_zf (hem : ∀ P : Prop, P ∨ ¬ P) :
     WeakZornPrinciple.{u} ↔ ZornPrinciple.{u} :=
   ⟨prop_wzl_implies_zorn_zf hem, zorn_implies_weakZorn⟩
@@ -569,6 +595,7 @@ theorem weakZorn_iff_zorn_zf (hem : ∀ P : Prop, P ∨ ¬ P) :
 
 /-- **Diaconescu's Theorem**: `DependentChoicePrinciple` implies Excluded Middle
 (`∀ P : Prop, P ∨ ¬ P`), proved using `propext` + `Quot.sound` alone (`0` `Classical.choice`). -/
+@[constructive_zf]
 theorem diaconescu_em_of_dependentChoice
     (hAC : DependentChoicePrinciple.{u}) : ∀ P : Prop, P ∨ ¬ P := by
   intro P
@@ -618,6 +645,7 @@ theorem diaconescu_em_of_dependentChoice
 
 /-- Extracting a `Type`-level `Decidable P` oracle from an explicit `ChoiceSelector` (`0`
 `Classical.choice`, via Diaconescu's theorem). -/
+@[constructive_zf]
 def choiceSelectorToDecidable (ch : ChoiceSelector.{u}) (P : Prop) : Decidable P :=
   let hem : P ∨ ¬ P :=
     diaconescu_em_of_dependentChoice (fun A hA => ⟨ch A hA⟩) P
@@ -643,6 +671,7 @@ def choiceSelectorToDecidable (ch : ChoiceSelector.{u}) (P : Prop) : Decidable P
 
 /-- Core Bourbaki–Witt fixed-point argument on `PosetChain X` (`0` `Classical.choice`),
 factored so both `choiceSelectorToZornSelector` and `dependentChoice_implies_zorn` share it. -/
+@[constructive_zf]
 def bourbakiWittChainMaximal {X : Type u} [PartialOrder X]
     (hem : ∀ P : Prop, P ∨ ¬ P)
     (decStrict : ∀ c : PosetChain X,
@@ -758,6 +787,7 @@ def bourbakiWittChainMaximal {X : Type u} [PartialOrder X]
 /-- **Bourbaki–Witt Reduction `ChoiceSelector → ZornSelector`** (`0` `Classical.choice`):
 Constructs an explicit Zorn maximal-element selector from an explicit `ChoiceSelector` via the
 Bourbaki–Witt tower of chains ordered by inclusion. -/
+@[constructive_zf]
 def choiceSelectorToZornSelector (ch : ChoiceSelector.{u}) : ZornSelector.{u} := by
   intro X _ hchains
   have hem : ∀ P : Prop, P ∨ ¬ P :=
@@ -774,6 +804,7 @@ def choiceSelectorToZornSelector (ch : ChoiceSelector.{u}) : ZornSelector.{u} :=
 
 /-- **Bourbaki–Witt (`AC ⇒ ZL`)** (`main.tex:62–66`, `0` `Classical.choice`):
 `DependentChoicePrinciple` implies `ZornPrinciple`. -/
+@[constructive_zf]
 theorem dependentChoice_implies_zorn :
     DependentChoicePrinciple.{u} → ZornPrinciple.{u} := by
   intro hDC X _ hchains
@@ -812,6 +843,7 @@ theorem dependentChoice_implies_zorn :
 
 /-- Helper (`0` `Classical.choice`): For an upward-compatible family `Y` of proper ideals of a
 commutative ring `R`, `Ideal.span (⋃ I ∈ Y, I.1)` remains a proper ideal. -/
+@[constructive_zf]
 theorem properIdeal_span_biUnion_proper {R : Type u} [CommRing R]
     (hem : ∀ P : Prop, P ∨ ¬ P)
     {Y : Set { I : Ideal R // (1 : R) ∉ I }} (hY : IsUpwardCompatible Y) :
@@ -863,6 +895,7 @@ theorem properIdeal_span_biUnion_proper {R : Type u} [CommRing R]
 In ZF (classical logic `hem` without `Classical.choice`), Weak Zorn's Lemma directly implies the
 Maximal Ideal Theorem (`MaximalIdealPrinciple`), proved via the poset of proper ideals of `R`
 ordered by inclusion (matching the remark on `main.tex:118`). -/
+@[constructive_zf]
 theorem weakZorn_implies_maximalIdeal_zf (hem : ∀ P : Prop, P ∨ ¬ P) :
     WeakZornPrinciple.{u} → MaximalIdealPrinciple.{u} := by
   intro hWZL R _ _
@@ -885,6 +918,7 @@ theorem weakZorn_implies_maximalIdeal_zf (hem : ∀ P : Prop, P ∨ ¬ P) :
 /-- **Constructive Selector Reduction `WeakZornSelector → MaximalIdealSelector`** (`0`
 `Classical.choice`): Given an explicit `WeakZornSelector` and classical excluded middle `hem`,
 selects a maximal ideal in every nontrivial commutative ring `R`. -/
+@[constructive_zf]
 def weakZornSelectorToMaximalIdealSelector (hem : ∀ P : Prop, P ∨ ¬ P)
     (wzlSel : WeakZornSelector.{u}) : MaximalIdealSelector.{u} := by
   intro R _ _
@@ -910,6 +944,7 @@ def weakZornSelectorToMaximalIdealSelector (hem : ∀ P : Prop, P ∨ ¬ P)
 Composes Diaconescu's theorem, Bourbaki–Witt (`ChoiceSelector → ZornSelector`),
 `ZornSelector → WeakZornSelector`, and `WeakZornSelector → MaximalIdealSelector` without touching
 Lean's `Classical.choice`. -/
+@[constructive_zf]
 def choiceSelectorToMaximalIdealSelector (ch : ChoiceSelector.{u}) : MaximalIdealSelector.{u} :=
   let hem : ∀ P : Prop, P ∨ ¬ P :=
     diaconescu_em_of_dependentChoice (fun A hA => ⟨ch A hA⟩)
@@ -920,6 +955,7 @@ def choiceSelectorToMaximalIdealSelector (ch : ChoiceSelector.{u}) : MaximalIdea
 /-- **Forward Implication `AC ⇒ MIT`** (`main.tex:66`, `0` `Classical.choice` in the kernel!):
 `DependentChoicePrinciple` implies `MaximalIdealPrinciple` via `dependentChoice_implies_zorn`,
 `zorn_implies_weakZorn`, and `weakZorn_implies_maximalIdeal_zf`. -/
+@[constructive_zf]
 theorem dependentChoice_implies_maximalIdeal :
     DependentChoicePrinciple.{u} → MaximalIdealPrinciple.{u} := by
   intro hDC

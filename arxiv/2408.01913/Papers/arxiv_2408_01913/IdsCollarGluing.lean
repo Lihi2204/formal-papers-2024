@@ -6,7 +6,7 @@ public import Papers.arxiv_2408_01913.Step23Theorems
 /-!
 # Off-Strip Resolvent and Right-Collar Elimination for the Integrated Density of States
 
-This module formalizes the first two components of Section 7 of `arXiv:2408.01913v1`
+This module formalizes the first two components of Section 7 of `arXiv:2408.01913v2`
 (`ShiWen-manuscript.tex`):
 
 1. **Off-strip resolvent estimate (`ids_off_strip_greenOp_lt`)**: when
@@ -26,7 +26,7 @@ This module formalizes the first two components of Section 7 of `arXiv:2408.0191
 
 ## Source correspondence
 
-Corresponds to `ShiWen-manuscript.tex` (`arXiv:2408.01913v1`), Section 7 (lines 2893–3025).
+Corresponds to `ShiWen-manuscript.tex` (`arXiv:2408.01913v2`), Section 7 (lines 2893–3025).
 -/
 
 public section

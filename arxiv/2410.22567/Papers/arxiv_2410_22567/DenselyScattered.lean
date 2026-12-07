@@ -11,7 +11,6 @@ See README.md. -/
 
 public import Papers.arxiv_2410_22567.Basic
 public import Papers.arxiv_2410_22567.NonBranching
-public import TauCeti.MeasureTheory.OptimalTransport.Wasserstein.Basic
 
 import Mathlib.MeasureTheory.Covering.Vitali
 import Mathlib.MeasureTheory.Measure.Decomposition.RadonNikodym
@@ -45,14 +44,16 @@ In namespace `Papers.arxiv_2410_22567`:
 - `IsDenselyScatteredOnSupport.isDenselyScattered`
 - `isAsymptoticallyDoubling_of_ac_locallyDoubling`
 - `isDenselyScattered_of_ac_locallyDoubling`
+- `IsLocallyDoublingMeasure.nullSingletonClass_of_isGeodesicSpace`
 
 ## Source correspondence
 
 - `main.tex` (`arXiv:2410.22567`):
-  - Section 3 (`\label{def:denselyscattered}`, lines 647–652): `IsDenselyScattered`,
+  - Section 3 (Definition 3.2, `def:denselyscattered`, lines 647–652): `IsDenselyScattered`,
     `IsDenselyScatteredOnSupport`.
-  - Section 3 (`\label{prop:doublingtoDS}`, lines 656–687):
-    `isAsymptoticallyDoubling_of_ac_locallyDoubling`, `isDenselyScattered_of_ac_locallyDoubling`.
+  - Section 3 (Proposition 3.3, `prop:doublingtoDS`, lines 656–687):
+    `isAsymptoticallyDoubling_of_ac_locallyDoubling`, `isDenselyScattered_of_ac_locallyDoubling`,
+    `IsLocallyDoublingMeasure.nullSingletonClass_of_isGeodesicSpace`.
 
 ## Formalization Notes
 
@@ -63,7 +64,7 @@ See `README.md#formalization-notes` for:
   `def:denselyscattered` and Proposition `prop:doublingtoDS`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -79,6 +80,7 @@ section DenselyScatteredDefs
 variable {X : Type*} [PseudoMetricSpace X]
 
 /-- The quadratic distance cost `c(x, y) = ENNReal.ofReal (dist x y ^ 2)` on `X × X`. -/
+@[expose]
 def sqDistCost (p : X × X) : ℝ≥0∞ :=
   ENNReal.ofReal (dist p.1 p.2 ^ 2)
 
@@ -110,6 +112,7 @@ probability measure `μ` on `(X, d)` is *densely scattered* if it is atomless
 and asymptotically gives positive lower density to every geodesic cone: for `μ`-almost every
 `x : X`, every constant-speed geodesic `γ ∈ geodesicPaths X` with `γ 0 = x`, and every `k > 0`,
 `0 < liminf_{r → 0⁺} μ (geodesicCone γ k ∩ ball x r) / μ (ball x r)`. -/
+@[expose]
 def IsDenselyScattered [MeasurableSpace X] (μ : Measure X) : Prop :=
   IsProbabilityMeasure μ ∧
   NullSingletonClass μ ∧
@@ -134,6 +137,7 @@ theorem isDenselyScattered_def [MeasurableSpace X] (μ : Measure X) :
 positive lower density to every geodesic cone at `μ`-a.e. point. (Note: this literal form omits
 `NullSingletonClass μ` and requires global doubling on `μ.support`; see
 `README.md#formalization-notes`.) -/
+@[expose]
 def IsDenselyScatteredOnSupport [MeasurableSpace X] (μ : Measure X) : Prop :=
   IsProbabilityMeasure μ ∧
   (∃ C > (0 : ℝ), ∀ x ∈ μ.support, ∀ r > (0 : ℝ),
@@ -759,5 +763,111 @@ theorem isDenselyScattered_of_ac_locallyDoubling
     _ ≤ μ (geodesicCone γ k ∩ ball x r) := hμ_cone_ge
 
 end DoublingToDS
+
+/-- **Automatic atomlessness of locally doubling measures on nontrivial geodesic spaces**:
+if `(X, d)` is a nontrivial geodesic metric space and `m` is a locally finite, locally doubling
+Borel measure, then `m` has no atoms (`NullSingletonClass m`). -/
+theorem IsLocallyDoublingMeasure.nullSingletonClass_of_isGeodesicSpace
+    {X : Type*} [MetricSpace X] [IsGeodesicSpace X] [Nontrivial X]
+    [MeasurableSpace X] [BorelSpace X]
+    {m : Measure X} [IsLocallyFiniteMeasure m] (hm : IsLocallyDoublingMeasure m) :
+    NullSingletonClass m := by
+  refine ⟨fun x₀ ↦ ?_⟩
+  obtain ⟨y, hy⟩ := exists_ne x₀
+  let L : ℝ := dist x₀ y
+  have hL_pos : 0 < L := dist_pos.mpr hy.symm
+  obtain ⟨V, hxV, hV_open, hV_fin⟩ := m.exists_isOpen_measure_lt_top x₀
+  obtain ⟨rV, hrV, hballV⟩ := Metric.isOpen_iff.mp hV_open x₀ hxV
+  obtain ⟨R₁, hR₁, C, hC, hdoub⟩ := hm x₀
+  let R : ℝ := min R₁ (min rV L)
+  have hR_pos : 0 < R := lt_min hR₁ (lt_min hrV hL_pos)
+  have hR_le_R₁ : R ≤ R₁ := min_le_left _ _
+  have hR_le_rV : R ≤ rV := (min_le_right _ _).trans (min_le_left _ _)
+  have hR_le_L : R ≤ L := (min_le_right _ _).trans (min_le_right _ _)
+  have hm_ballR_lt : m (ball x₀ R) < ∞ :=
+    lt_of_le_of_lt (measure_mono ((ball_subset_ball hR_le_rV).trans hballV)) hV_fin
+  obtain ⟨γ, hγ, hγ0, hγ1⟩ := IsGeodesicSpace.exists_mem_geodesicPaths x₀ y
+  have hγ' := mem_geodesicPaths_iff.mp hγ
+  let s : ℕ → ℝ := fun n ↦ R / (5 : ℝ) ^ (n + 2)
+  have hs_pos : ∀ n, 0 < s n := fun n ↦ div_pos hR_pos (by positivity)
+  have hs_lt_L : ∀ n, s n < L := fun n ↦ by
+    have hpow : (25 : ℝ) ≤ (5 : ℝ) ^ (n + 2) := by
+      have : (5 : ℝ) ^ 2 ≤ (5 : ℝ) ^ (n + 2) :=
+        pow_le_pow_right₀ (by norm_num) (by omega)
+      linarith
+    have hle : s n ≤ R / 25 := div_le_div_of_nonneg_left hR_pos.le (by norm_num) hpow
+    linarith
+  let t : ℕ → I := fun n ↦
+    ⟨s n / L, ⟨(div_pos (hs_pos n) hL_pos).le, (div_le_one hL_pos).mpr (hs_lt_L n).le⟩⟩
+  let x : ℕ → X := fun n ↦ γ (t n)
+  let r : ℕ → ℝ := fun n ↦ (2 / 3 : ℝ) * s n
+  have hr_pos : ∀ n, 0 < r n := fun n ↦ mul_pos (by norm_num) (hs_pos n)
+  have hdist_x : ∀ n, dist (x n) x₀ = s n := fun n ↦ by
+    dsimp only [x]
+    rw [← hγ0, hγ' (t n) 0, hγ0, hγ1]
+    simp only [Set.Icc.coe_zero, sub_zero, abs_of_nonneg (t n).2.1, L, t]
+    exact div_mul_cancel₀ _ hL_pos.ne'
+  have hx₀_mem : ∀ n, x₀ ∈ ball (x n) (2 * r n) := fun n ↦ by
+    rw [mem_ball, dist_comm, hdist_x n]
+    dsimp only [r]; linarith [hs_pos n]
+  have hsub_R : ∀ n, ball (x n) (2 * r n) ⊆ ball x₀ R := fun n z hz ↦ by
+    rw [mem_ball] at hz ⊢
+    have hs25 : s n ≤ R / 25 := by
+      have hpow : (25 : ℝ) ≤ (5 : ℝ) ^ (n + 2) := by
+        have : (5 : ℝ) ^ 2 ≤ (5 : ℝ) ^ (n + 2) :=
+          pow_le_pow_right₀ (by norm_num) (by omega)
+        linarith
+      exact div_le_div_of_nonneg_left hR_pos.le (by norm_num) hpow
+    have htri : dist z x₀ ≤ dist z (x n) + dist (x n) x₀ := dist_triangle _ _ _
+    rw [hdist_x n] at htri
+    dsimp only [r] at hz
+    linarith
+  have hdoub_n : ∀ n, m {x₀} ≤ ENNReal.ofReal C * m (ball (x n) (r n)) := fun n ↦
+    (measure_mono (singleton_subset_iff.mpr (hx₀_mem n))).trans
+      (hdoub (x n) (r n) (hr_pos n) ((hsub_R n).trans (ball_subset_ball hR_le_R₁)))
+  have hpair_disj : Pairwise fun i j ↦ Disjoint (ball (x i) (r i)) (ball (x j) (r j)) := by
+    have hdisj : ∀ {a b : ℕ}, a < b → Disjoint (ball (x a) (r a)) (ball (x b) (r b)) := by
+      intro i j hlt
+      rw [Set.disjoint_left]
+      intro z hzi hzj
+      rw [mem_ball] at hzi hzj
+      have h1 : s i / 3 < dist z x₀ := by
+        have htri : dist (x i) x₀ ≤ dist (x i) z + dist z x₀ := dist_triangle _ _ _
+        rw [hdist_x i, dist_comm (x i) z] at htri
+        dsimp only [r] at hzi
+        linarith
+      have h2 : dist z x₀ < (5 / 3 : ℝ) * s j := by
+        have htri : dist z x₀ ≤ dist z (x j) + dist (x j) x₀ := dist_triangle _ _ _
+        rw [hdist_x j] at htri
+        dsimp only [r] at hzj
+        linarith
+      have h5s : (5 / 3 : ℝ) * s j ≤ s i / 3 := by
+        have hpow : (5 : ℝ) ^ (i + 3) ≤ (5 : ℝ) ^ (j + 2) :=
+          pow_le_pow_right₀ (by norm_num) (by omega)
+        have hsj : s j ≤ s i / 5 := by
+          dsimp only [s]
+          calc R / (5 : ℝ) ^ (j + 2) ≤ R / (5 : ℝ) ^ (i + 3) :=
+                div_le_div_of_nonneg_left hR_pos.le (by positivity) hpow
+            _ = (R / (5 : ℝ) ^ (i + 2)) / 5 := by rw [pow_succ]; ring
+        linarith
+      linarith
+    intro i j hij
+    rcases lt_or_gt_of_ne hij with hlt | hlt
+    · exact hdisj hlt
+    · exact (hdisj hlt).symm
+  have hsum_lt : (∑' n : ℕ, m (ball (x n) (r n))) < ∞ := by
+    have hsub_small : ∀ n, ball (x n) (r n) ⊆ ball x₀ R := fun n ↦
+      (ball_subset_ball (by linarith [hr_pos n])).trans (hsub_R n)
+    have heq : (∑' n : ℕ, m (ball (x n) (r n))) = m (⋃ n : ℕ, ball (x n) (r n)) :=
+      (measure_iUnion hpair_disj (fun _ ↦ measurableSet_ball)).symm
+    rw [heq]
+    exact lt_of_le_of_lt (measure_mono (iUnion_subset hsub_small)) hm_ballR_lt
+  have h_tend : Tendsto (fun n ↦ m (ball (x n) (r n))) atTop (𝓝 0) :=
+    ENNReal.tendsto_atTop_zero_of_tsum_ne_top hsum_lt.ne
+  have h_tend_mul : Tendsto (fun n ↦ ENNReal.ofReal C * m (ball (x n) (r n))) atTop (𝓝 0) := by
+    simpa only [mul_zero] using ENNReal.Tendsto.const_mul h_tend (Or.inr ENNReal.ofReal_ne_top)
+  have hm0 : m {x₀} ≤ 0 := le_of_tendsto_of_tendsto tendsto_const_nhds h_tend_mul
+    (Eventually.of_forall hdoub_n)
+  exact le_antisymm hm0 bot_le
 
 end Papers.arxiv_2410_22567

@@ -30,7 +30,7 @@ factors"* (`arXiv:2406.01111v1`):
    $\alpha^{(d-1)}(n)$ and $\alpha^{(d-2)}(n)$.
 -/
 
-@[expose] public section
+public section
 
 open Filter Module NumberField NumberField.InfinitePlace NumberField.Units
 open Polynomial TauCeti.GlobalNumberFields TauCeti.NumberField TauCeti.NumberField.Units
@@ -45,12 +45,12 @@ variable {d : ℕ} (F : SplitRecurrenceFamily d)
 
 /-- The Cramer determinant $u_k(n, j)$ obtained by replacing column $k$ of $M_j(n)$ with the
 all-ones vector $\mathbf{1}$. -/
-noncomputable def cramerCoeffU (n : ℕ) (j : Fin d) (k : Fin (d - 1)) : ℝ :=
+@[expose] noncomputable def cramerCoeffU (n : ℕ) (j : Fin d) (k : Fin (d - 1)) : ℝ :=
   ((F.typeSubmatrix n j).updateCol k (fun _ ↦ 1)).det
 
 /-- The Cramer determinant $v_k(n, j)$ obtained by replacing column $k$ of $M_j(n)$ with the
 vector $(\log|\eta_j^{(i)}(n)|)_{i \ne j}$. -/
-noncomputable def cramerCoeffV (n : ℕ) (j : Fin d) (k : Fin (d - 1)) : ℝ :=
+@[expose] noncomputable def cramerCoeffV (n : ℕ) (j : Fin d) (k : Fin (d - 1)) : ℝ :=
   ((F.typeSubmatrix n j).updateCol k (fun r ↦ Real.log |F.eta n (F.skipIdx j r) j|)).det
 
 /-- Determinant bound when one column has entries bounded by `E` and all other columns have

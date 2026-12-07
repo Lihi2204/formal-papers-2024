@@ -53,7 +53,7 @@ $\mathcal{L}_2$ current energy, static resistive loads, and unified DC-bus power
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2407.14917v1`):
+In `main.tex` (`arXiv:2407.14917v2`):
 - Section 2 (`\label{sec:notations}`, lines 77–79): `oneVec`, `norm_oneVec_sq`, `norm_oneVec`,
   `inner_oneVec_right`, `inner_oneVec_left`, `inner_smul_oneVec_right`, `inner_smul_oneVec_left`,
   `VecLe`, `vecLe_refl`, `vecLe_trans`, `vecLe_antisymm`, `vecLe_add`, `vecLe_smul_of_nonneg`,

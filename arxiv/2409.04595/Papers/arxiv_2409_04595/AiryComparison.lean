@@ -34,7 +34,7 @@ and their first derivatives in the `ℂ`-linear span of Airy functions.
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -45,8 +45,8 @@ namespace Papers.arxiv_2409_04595
 /-! ### Paper Airy functions -/
 
 /-- Recursive power-series coefficients for solutions of the Airy equation $y'' - z y = 0$,
-corresponding to `\label{eq:RecurrenceRelationsAiryFunctions}` with `a₂ = 0`. -/
-def airyCoeff (a₀ a₁ : ℂ) : ℕ → ℂ
+corresponding to Eq. (51) with `a₂ = 0`. -/
+@[expose] def airyCoeff (a₀ a₁ : ℂ) : ℕ → ℂ
   | 0 => a₀
   | 1 => a₁
   | 2 => 0
@@ -83,8 +83,8 @@ theorem airyCoeff_three_mul_add_two_eq_zero (a₀ a₁ : ℂ) (m : ℕ) :
     rw [show 3 * (m + 1) + 2 = (3 * m + 2) + 3 by omega, airyCoeff_succ_add_two, ih, zero_div]
 
 /-- Abramowitz–Stegun §10.4 Airy solution `f(z) = Γ(2/3) ₀F̃₁(; 2/3; z³/9)`, denoted `Ai` in
-`\label{eq:OurAiryAi}`. -/
-def airyF (z : ℂ) : ℂ :=
+Eq. (53). -/
+@[expose] def airyF (z : ℂ) : ℂ :=
   Gamma (2 / 3 : ℂ) * regularizedHGFun 0 {(2 / 3 : ℂ)} (z ^ 3 / 9)
 
 /-- Definitional unfolding of `airyF`. -/
@@ -92,8 +92,8 @@ theorem airyF_def (z : ℂ) :
     airyF z = Gamma (2 / 3 : ℂ) * regularizedHGFun 0 {(2 / 3 : ℂ)} (z ^ 3 / 9) := rfl
 
 /-- Abramowitz–Stegun §10.4 Airy solution `g(z) = Γ(4/3) z ₀F̃₁(; 4/3; z³/9)`, denoted `Bi` in
-`\label{eq:OurAiryBi}`. -/
-def airyG (z : ℂ) : ℂ :=
+Eq. (54). -/
+@[expose] def airyG (z : ℂ) : ℂ :=
   Gamma (4 / 3 : ℂ) * z * regularizedHGFun 0 {(4 / 3 : ℂ)} (z ^ 3 / 9)
 
 /-- Definitional unfolding of `airyG`. -/
@@ -325,7 +325,7 @@ private lemma prod_pos_add_nat_ne_zero {b : ℝ} (hb : 0 < b) (n : ℕ) :
   simp only [add_re, ofReal_re, natCast_re, zero_re] at hre
   linarith [hb, Nat.cast_nonneg (α := ℝ) k]
 
-/-- Maclaurin series of `airyF` matching `\label{eq:OurAiryAi}`:
+/-- Maclaurin series of `airyF` matching Eq. (53):
 `f(z) = ∑' n, z^(3n) / ∏_{k < n} (3k + 3)(3k + 2)`. -/
 theorem hasSum_airyF_triple (z : ℂ) :
     HasSum (fun n : ℕ ↦
@@ -361,7 +361,7 @@ theorem hasSum_airyF (z : ℂ) :
     · rw [show m = 3 * (m / 3) + 1 by omega, (airyCoeff_R_three_mul (m / 3)).2.1, zero_mul]
     · rw [show m = 3 * (m / 3) + 2 by omega, (airyCoeff_R_three_mul (m / 3)).2.2, zero_mul]
 
-/-- Maclaurin series of `airyG` matching `\label{eq:OurAiryBi}`:
+/-- Maclaurin series of `airyG` matching Eq. (54):
 `g(z) = ∑' n, z^(3n+1) / ∏_{k < n} (3k + 4)(3k + 3)`. -/
 theorem hasSum_airyG_triple (z : ℂ) :
     HasSum (fun n : ℕ ↦
@@ -403,7 +403,7 @@ theorem hasSum_airyG (z : ℂ) :
 
 /-! ### Comparison at `(μ, ν, λ) = (0, 0, -1)` and non-reducibility to Airy functions -/
 
-/-- Simplified three-term recurrence `\label{eq:RecurrenceRelationsRVsimpl}` at
+/-- Simplified three-term recurrence Eq. (52) at
 `(μ, ν, λ) = (0, 0, -1)`. -/
 theorem rvCoeff_zero_zero_neg_one_rec (a₀ a₂ : ℂ) (n : ℕ) :
     rvCoeff 0 0 (-1) a₀ a₂ (n + 3) =
@@ -605,7 +605,7 @@ private lemma not_in_span_airy_of_not_in_span_airyFG_deriv {f : ℂ → ℂ}
       c₂ * ((3 : ℂ) ^ (-5 / 6 : ℂ) / Gamma (4 / 3 : ℂ)), fun z ↦ ?_⟩
   rw [h z, airyAi_eq_mul_airyF_sub_mul_airyG, airyBi_eq_mul_airyF_add_mul_airyG]; ring
 /-- The derivative `z ↦ deriv (fun w ↦ rvR w 0 0 (-1)) z` does not lie in the `ℂ`-linear span of
-`{airyF, airyG}` (`manuscript.tex`, Section III.C). -/
+`{airyF, airyG}` (`manuscript.tex`, Section III.D). -/
 theorem deriv_rvR_not_in_span_airyFG :
     ¬ ∃ c₁ c₂ : ℂ, ∀ z : ℂ,
       deriv (fun w ↦ rvR w 0 0 (-1)) z = c₁ * airyF z + c₂ * airyG z := by
@@ -632,7 +632,7 @@ theorem deriv_rvR_not_in_span_airyFG :
   change deriv (deriv (deriv (fun w ↦ rvR w 0 0 (-1)))) 0 = deriv (deriv (0 : ℂ → ℂ)) 0 at h3
   rw [hd3] at h3; simp at h3
 /-- The derivative `z ↦ deriv (fun w ↦ rvV w 0 0 (-1)) z` does not lie in the `ℂ`-linear span of
-`{airyF, airyG}` (`manuscript.tex`, Section III.C). -/
+`{airyF, airyG}` (`manuscript.tex`, Section III.D). -/
 theorem deriv_rvV_not_in_span_airyFG :
     ¬ ∃ c₁ c₂ : ℂ, ∀ z : ℂ,
       deriv (fun w ↦ rvV w 0 0 (-1)) z = c₁ * airyF z + c₂ * airyG z := by
@@ -686,12 +686,12 @@ theorem deriv_rvV_not_in_span_airyFG :
       ((hasDerivAt_id' (0 : ℂ)).fun_mul (hd2s 0).hasDerivAt)).deriv]; simp; norm_num
   rw [hd5_lhs] at hd5_rhs; norm_num at hd5_rhs
 /-- The derivative `z ↦ deriv (fun w ↦ rvR w 0 0 (-1)) z` does not lie in the `ℂ`-linear span of
-`{TauCeti.airyAi, TauCeti.airyBi}` (`manuscript.tex`, Sec. III.C). -/
+`{TauCeti.airyAi, TauCeti.airyBi}` (`manuscript.tex`, Sec. III.D). -/
 theorem deriv_rvR_not_in_span_airy : ¬ ∃ c₁ c₂ : ℂ, ∀ z : ℂ,
     deriv (fun w ↦ rvR w 0 0 (-1)) z = c₁ * TauCeti.airyAi z + c₂ * TauCeti.airyBi z :=
   not_in_span_airy_of_not_in_span_airyFG_deriv deriv_rvR_not_in_span_airyFG
 /-- The derivative `z ↦ deriv (fun w ↦ rvV w 0 0 (-1)) z` does not lie in the `ℂ`-linear span of
-`{TauCeti.airyAi, TauCeti.airyBi}` (`manuscript.tex`, Sec. III.C). -/
+`{TauCeti.airyAi, TauCeti.airyBi}` (`manuscript.tex`, Sec. III.D). -/
 theorem deriv_rvV_not_in_span_airy : ¬ ∃ c₁ c₂ : ℂ, ∀ z : ℂ,
     deriv (fun w ↦ rvV w 0 0 (-1)) z = c₁ * TauCeti.airyAi z + c₂ * TauCeti.airyBi z :=
   not_in_span_airy_of_not_in_span_airyFG_deriv deriv_rvV_not_in_span_airyFG

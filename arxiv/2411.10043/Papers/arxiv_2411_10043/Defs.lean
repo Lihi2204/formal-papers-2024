@@ -15,6 +15,7 @@ public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.Convex.Hull
 public import Mathlib.LinearAlgebra.AffineSpace.Independent
 public import PaperLib.Topology.JordanCurve.Enclosure
+public import TauCeti.Analysis.Fourier.Winding
 public import TauCeti.Geometry.Polygon.Simple
 
 import Mathlib.Analysis.Convex.Caratheodory
@@ -30,7 +31,6 @@ import TauCeti.Analysis.Convex.Caratheodory
 import TauCeti.Analysis.Contour.Winding.AbsolutelyContinuous.Jordan
 import TauCeti.Analysis.Contour.Winding.AbsolutelyContinuous.Reparam
 import TauCeti.Analysis.Contour.Winding.AbsolutelyContinuous.UnboundedComponent
-import TauCeti.Analysis.Fourier.Winding
 import TauCeti.Analysis.Normed.Module.FilledHull
 
 /-!
@@ -495,6 +495,13 @@ noncomputable def polyShiftedCircle {n : ℕ} [NeZero n] (poly : Polygon ℂ n) 
     C(AddCircle (n : ℝ), ℂ) :=
   ⟨fun x ↦ poly.boundaryParamCircle x - z, poly.continuous_boundaryParamCircle.sub continuous_const⟩
 
+/-- Evaluation formula for `polyShiftedCircle`. -/
+@[simp]
+theorem polyShiftedCircle_apply {n : ℕ} [NeZero n] (poly : Polygon ℂ n) (z : ℂ)
+    (x : AddCircle (n : ℝ)) :
+    polyShiftedCircle poly z x = poly.boundaryParamCircle x - z := by
+  unfold polyShiftedCircle; rfl
+
 /-- The shifted circle map vanishes nowhere when `z ∉ poly.boundary ℝ`. -/
 theorem polyShiftedCircle_ne_zero {n : ℕ} [NeZero n] (poly : Polygon ℂ n) {z : ℂ}
     (hz : z ∉ poly.boundary ℝ) (x : AddCircle (n : ℝ)) : polyShiftedCircle poly z x ≠ 0 := by
@@ -510,6 +517,14 @@ noncomputable def polyWindingNumber {n : ℕ} [NeZero n] (poly : Polygon ℂ n) 
     (hz : z ∉ poly.boundary ℝ) : ℤ :=
   have : Fact (0 < (n : ℝ)) := ⟨Nat.cast_pos.mpr (Nat.pos_of_neZero n)⟩
   (polyShiftedCircle poly z).windingNumber (polyShiftedCircle_ne_zero poly hz)
+
+/-- Unfolding formula for `polyWindingNumber`. -/
+theorem polyWindingNumber_eq {n : ℕ} [NeZero n] (poly : Polygon ℂ n) {z : ℂ}
+    (hz : z ∉ poly.boundary ℝ) :
+    have : Fact (0 < (n : ℝ)) := ⟨Nat.cast_pos.mpr (Nat.pos_of_neZero n)⟩
+    polyWindingNumber poly hz =
+      (polyShiftedCircle poly z).windingNumber (polyShiftedCircle_ne_zero poly hz) := by
+  unfold polyWindingNumber; rfl
 
 /-- Pointwise bound on `boundaryParamCircle` distance from vertex perturbation bounds. -/
 theorem dist_boundaryParamCircle_le {n : ℕ} [NeZero n] {p q : Polygon ℂ n} {ε : ℝ}
@@ -974,8 +989,7 @@ def ConstantWorkspaceMachine.Executes {I W O : Type*} (M : ConstantWorkspaceMach
 /-- Zero-fuel execution returns `none`. -/
 @[simp]
 theorem ConstantWorkspaceMachine.run_zero {I W O : Type*} (M : ConstantWorkspaceMachine I W O)
-    (input : I) (w : W) : M.run input 0 w = none := by
-  rfl
+    (input : I) (w : W) : M.run input 0 w = none := by rfl
 
 /-- One-step unfolding of `ConstantWorkspaceMachine.run`. -/
 theorem ConstantWorkspaceMachine.run_succ {I W O : Type*} (M : ConstantWorkspaceMachine I W O)
@@ -985,14 +999,13 @@ theorem ConstantWorkspaceMachine.run_succ {I W O : Type*} (M : ConstantWorkspace
       | (none, none) => some ([], 1)
       | (none, some o) => some ([o], 1)
       | (some w', none) => (M.run input fuel w').map fun ps ↦ (ps.1, ps.2 + 1)
-      | (some w', some o) => (M.run input fuel w').map fun ps ↦ (o :: ps.1, ps.2 + 1) := by
-  rfl
+      | (some w', some o) => (M.run input fuel w').map fun ps ↦ (o :: ps.1, ps.2 + 1) := by rfl
 
 /-- Characterization of `ConstantWorkspaceMachine.Executes`. -/
 theorem ConstantWorkspaceMachine.executes_iff {I W O : Type*} (M : ConstantWorkspaceMachine I W O)
     (input : I) (out : List O) (steps : ℕ) :
     M.Executes input out steps ↔ ∃ fuel : ℕ, M.run input fuel (M.init input) = some (out, steps) :=
-  Iff.rfl
+  by rfl
 
 /-- Characterization of `NoFourCocircular`. -/
 theorem noFourCocircular_iff {S : Set ℂ} :

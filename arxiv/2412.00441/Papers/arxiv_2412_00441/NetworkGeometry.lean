@@ -38,12 +38,12 @@ interference predicate, and interfering vehicle distance geometry from Shah, Gha
 ## Source correspondence
 
 - `main.tex` (`arXiv:2412.00441v1`):
-  - Section 2.1 (`\label{sec:sys}`): `mem_carrier_needleOrientedLine_iff`,
+  - Section 2.1 (`sec:sys`): `mem_carrier_needleOrientedLine_iff`,
     `param_needleOrientedLine_apply`.
-  - Section 2.2, Definition 1 (`\label{def:def_1}`): `radarSectorPlus`, `radarSectorMinus`,
+  - Section 2.2, Definition 1 (`def:def_1`): `radarSectorPlus`, `radarSectorMinus`,
     `mem_radarSectorPlus_iff_div`, `disjoint_radarSectorPlus_radarSectorMinus`, and Euclidean
     equivariance lemmas.
-  - Section 2.2, Definition 2 (`\label{def:def_2}`): `isMutuallyInterfering`,
+  - Section 2.2, Definition 2 (`def:def_2`): `isMutuallyInterfering`,
     `isMutuallyInterfering_symm`, `isMutuallyInterfering_iff_indicator_eq_one`.
   - Section 2.4 (`eq:eq_w_p`): `yAxisIntercept`, `intersectionOffset`, `linePointAtOffset`,
     `interferingDistance`, `mem_carrier_linePointAtOffset`, `dist_linePointAtOffset_ego_eq`.
@@ -87,7 +87,7 @@ end OrientedStreetLines
 section RadarSectors
 
 /-- Forward radar sector $\mathcal{R}^{+}_{x, a}(\Omega, R)$ centered at `x` with unit boresight
-`a`, half-beamwidth `Ω`, and operational range `R` (Definition 1, `\label{def:def_1}`). -/
+`a`, half-beamwidth `Ω`, and operational range `R` (Definition 1, `def:def_1`). -/
 def radarSectorPlus (x a : EuclideanSpace ℝ (Fin 2)) (Ω R : ℝ) :
     Set (EuclideanSpace ℝ (Fin 2)) :=
   {p | p ≠ x ∧ ⟪p - x, a⟫ > Real.cos Ω * ‖p - x‖ ∧ ‖p - x‖ ≤ R}
@@ -120,7 +120,7 @@ theorem mem_radarSectorMinus_iff {x a p : EuclideanSpace ℝ (Fin 2)} {Ω R : �
       p ≠ x ∧ -⟪p - x, a⟫ > Real.cos Ω * ‖p - x‖ ∧ ‖p - x‖ ≤ R := by
   simp [radarSectorMinus_def, inner_neg_right]
 
-/-- Ratio characterization of `radarSectorPlus` for `p ≠ x`, matching `\label{def:def_1}`. -/
+/-- Ratio characterization of `radarSectorPlus` for `p ≠ x`, matching Definition 1 (`def:def_1`). -/
 theorem mem_radarSectorPlus_iff_div {x a p : EuclideanSpace ℝ (Fin 2)} {Ω R : ℝ}
     (hpx : p ≠ x) :
     p ∈ radarSectorPlus x a Ω R ↔
@@ -257,7 +257,7 @@ end RadarSectors
 section MutualInterference
 
 /-- Mutual interference predicate between an ego radar at `(egoPos, egoDir)` and another radar
-at `(ptPos, ptDir)` with half-beamwidth `Ω` and range `R` (Definition 2, `\label{def:def_2}`). -/
+at `(ptPos, ptDir)` with half-beamwidth `Ω` and range `R` (Definition 2, `def:def_2`). -/
 def isMutuallyInterfering
     (egoPos egoDir ptPos ptDir : EuclideanSpace ℝ (Fin 2)) (Ω R : ℝ) : Prop :=
   (ptPos ∈ radarSectorPlus egoPos egoDir Ω R ∨ ptPos ∈ radarSectorMinus egoPos egoDir Ω R) ∧
@@ -297,7 +297,7 @@ private lemma indicator_union_add_eq_zero_iff {α : Type*} {A B : Set α} (hAB :
   · simp [hxA, hxB]
 
 /-- Indicator product characterization of `isMutuallyInterfering` for `0 ≤ Real.cos Ω`,
-matching Definition 2 (`\label{def:def_2}`). -/
+matching Definition 2 (`def:def_2`). -/
 theorem isMutuallyInterfering_iff_indicator_eq_one
     {egoPos egoDir ptPos ptDir : EuclideanSpace ℝ (Fin 2)} {Ω R : ℝ}
     (hcos : 0 ≤ Real.cos Ω) :

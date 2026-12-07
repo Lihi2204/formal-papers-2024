@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Polina Arsenteva, Mohamed Amine Benadjaoud,
    Hervé Cardot, "Bootstrap inference for linear regression between variables that are never
-   jointly observed: application in in vivo experiments", arXiv:2403.00140 (v1),
+   jointly observed: application in in vivo experiments", arXiv:2403.00140 (v4),
    https://arxiv.org/abs/2403.00140. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ This module formalizes Section 6 optimal-transport stratified bootstrap asymptot
 multivariate Kolmogorov consistency, and percentile confidence interval consistency for Polina
 Arsenteva, Mohamed Amine Benadjaoud, and Hervé Cardot, *"Bootstrap
 inference for linear regression between variables that are never jointly observed: application in in
-vivo experiments"*, `arXiv:2403.00140v1`, under standard Lean axioms.
+vivo experiments"*, `arXiv:2403.00140v4`, under standard Lean axioms.
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ vivo experiments"*, `arXiv:2403.00140v1`, under standard Lean axioms.
 
 ## Source correspondence
 
-Source: `Vivo_LR_11-24.tex` (`arXiv:2403.00140v1`).
+Source: `Vivo_LR_11-24.tex` (`arXiv:2403.00140v4`).
 
 - `\label{prop:bootW}` (`Vivo_LR_11-24.tex:332-338, 815-893`):
   `ae_tendstoInDistribution_bootstrap_otEstimator`, `prop_bootW_beta_kolmogorov`,

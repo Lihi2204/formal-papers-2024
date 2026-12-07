@@ -1,5 +1,7 @@
 # Examples in Discrete Iteration of Arbitrary Intervals of Slopes
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Manuel D. Contreras, Francisco J. Cruz-Zamorano, and Luis Rodríguez-Piazza, *Examples in Discrete Iteration of Arbitrary Intervals of Slopes* ([arXiv:2411.11975v1](https://arxiv.org/abs/2411.11975), 2024-11-18).
 
 ## Source & Attribution

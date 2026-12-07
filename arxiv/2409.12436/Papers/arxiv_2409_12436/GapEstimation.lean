@@ -58,7 +58,7 @@ Gerardo Berbeglia, *Approximate Resolution of Stochastic Choice-based Discrete P
 ## Source correspondence
 
 Corresponds to `Manuscript.tex` (`arXiv:2409.12436`), Section 4
-(`\label{sec:SAA}`, lines 592–646, Footnotes 2–5, and Eqs. `(36)`–`(43)`).
+(lines 592–646, Footnotes 2–5, and Eqs. `(36)`–`(43)`).
 
 ## Formalization Notes
 

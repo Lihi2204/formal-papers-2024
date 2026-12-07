@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ryan Martin, "Regularized e-processes:
-   Anytime valid inference with knowledge-based efficiency gains", arXiv:2410.01427 (v2),
+   Anytime valid inference with knowledge-based efficiency gains", arXiv:2410.01427 (v4),
    https://arxiv.org/abs/2410.01427, DOI: https://doi.org/10.3150/25-bej1939. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,7 +21,7 @@ import TauCeti.Probability.Process.StoppedValue
 
 Regularized Ville's inequality under induced upper joint distributions, anytime-valid composite
 hypothesis testing, canonical capped reciprocal e-possibilistic contours, and regularized
-confidence region non-coverage and coverage bounds (`arXiv:2410.01427v2`).
+confidence region non-coverage and coverage bounds (`arXiv:2410.01427v4`).
 
 ## Main declarations
 
@@ -40,7 +40,7 @@ confidence region non-coverage and coverage bounds (`arXiv:2410.01427v2`).
 
 ## Source correspondence
 
-Reference: `imeval.tex` (`arXiv:2410.01427v2`):
+Reference: `imeval.tex` (`arXiv:2410.01427v4`):
 - `\label{SS:reg.ville}`, `\eqref{eq:reg.ville0}`,
   `\eqref{eq:reg.ville}`, `\eqref{eq:reg.noncvg}`,
   `\eqref{eq:contour.reg}`, `\eqref{eq:strong.valid}`:

@@ -12,6 +12,7 @@ module
 public import Papers.arxiv_2407_08385.Defs
 public import Mathlib.Algebra.Polynomial.Degree.Defs
 import CslibFrontier.Computability.QueryComplexity.ApproximateDegree.Or
+import CslibFrontier.Foundations.BooleanAnalysis.Symmetrization
 import CslibFrontier.Foundations.LinearAlgebra.Matrix.Farkas
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Polynomial.Eval.Defs
@@ -35,7 +36,7 @@ Lean axioms:
   and sign degree via `Matrix.not_exists_mulVec_le_iff`, plus a counterexample at `d = 0`.
 * Folklore multilinear robustness (Theorem 2.9 / `folklorerobust`): unit-cube `(δ/n, δ)`-robustness
   of every multilinear extension of a Boolean function, an explicit `AND_2` counterexample to the
-  unrestricted `(δ/n, δ)` statement, and an unrestricted `(δ/(3n), δ)` repair for `δ ≤ 1`.
+  unrestricted `(δ/n, δ)` statement, and an unrestricted `(δ/(7n), δ)` repair for `δ ≤ 1`.
 
 ## Main definitions
 
@@ -946,5 +947,503 @@ theorem multilinearExt_isRobustApprox_unrestricted {n : ℕ} (hn : 1 ≤ n) {δ 
     _ ≤ (1 + 2 * r) ^ n + (1 + r) ^ n - 2 := hcompl_abs
     _ ≤ 6 * δ / 7 := by linarith
     _ < δ := by linarith
+
+/-! ### Unconditional dual witness and `Ω(2^d)` lower bound for `(AND_2 ∘ OR_2)^d` -/
+
+/-- Exact rational dual witness on 4 bits for `andOr2`: weight `1/8` on the four inputs with
+`(1, 1)` block weights (`1010, 1001, 0110, 0101`) and `-1/4` on `1100` and `0011`. -/
+private def dualAndOr2Q (x : BitString 4) : ℚ :=
+  let w1 := (x 0).toNat + (x 1).toNat
+  let w2 := (x 2).toNat + (x 3).toNat
+  if w1 = 1 ∧ w2 = 1 then 1 / 8
+  else if (w1 = 2 ∧ w2 = 0) ∨ (w1 = 0 ∧ w2 = 2) then -(1 / 4)
+  else 0
+
+private theorem sum_bitString4 {α : Type*} [AddCommMonoid α] (F : BitString 4 → α) :
+    ∑ x : BitString 4, F x =
+      ∑ b0 : Bool, ∑ b1 : Bool, ∑ b2 : Bool, ∑ b3 : Bool, F ![b0, b1, b2, b3] := by
+  let e : BitString 4 ≃ Bool × Bool × Bool × Bool :=
+    { toFun := fun x => (x 0, x 1, x 2, x 3)
+      invFun := fun p => ![p.1, p.2.1, p.2.2.1, p.2.2.2]
+      left_inv := fun x => by funext i; fin_cases i <;> rfl
+      right_inv := fun ⟨b0, b1, b2, b3⟩ => rfl }
+  rw [Fintype.sum_equiv e F (fun p => F ![p.1, p.2.1, p.2.2.1, p.2.2.2])
+    (fun x => congrArg F (e.left_inv x).symm)]
+  simp only [Fintype.sum_prod_type]
+
+private theorem dualAndOr2Q_norm : ∑ x : BitString 4, |dualAndOr2Q x| = 1 := by
+  rw [sum_bitString4]
+  simp only [Fintype.sum_bool, dualAndOr2Q, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val]
+  norm_num
+
+private theorem dualAndOr2Q_sum_zero : ∑ x : BitString 4, dualAndOr2Q x = 0 := by
+  rw [sum_bitString4]
+  simp only [Fintype.sum_bool, dualAndOr2Q, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val]
+  norm_num
+
+private theorem dualAndOr2Q_sum_coord (i : Fin 4) :
+    ∑ x : BitString 4, dualAndOr2Q x * (if x i then (1 : ℚ) else 0) = 0 := by
+  rw [sum_bitString4]
+  fin_cases i <;>
+  · simp only [Fintype.sum_bool, dualAndOr2Q, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val]
+    norm_num
+
+private theorem dualAndOr2Q_pos {x : BitString 4} (hx : 0 < dualAndOr2Q x) :
+    ((x 0 || x 1) && (x 2 || x 3)) = true := by
+  cases h0 : x 0 <;> cases h1 : x 1 <;> cases h2 : x 2 <;> cases h3 : x 3 <;>
+    simp_all [dualAndOr2Q] <;> norm_num at hx
+
+private theorem dualAndOr2Q_neg {x : BitString 4} (hx : dualAndOr2Q x < 0) :
+    ((x 0 || x 1) && (x 2 || x 3)) = false := by
+  cases h0 : x 0 <;> cases h1 : x 1 <;> cases h2 : x 2 <;> cases h3 : x 3 <;>
+    simp_all [dualAndOr2Q] <;> norm_num at hx
+
+private theorem dualAndOr2_spec :
+    ∃ ψ : BitString 4 → ℝ,
+      (∑ x, |ψ x| = 1) ∧
+      (∀ p ∈ lowDegree ℝ (Fin 4) 1, ∑ x, ψ x * p x = 0) ∧
+      (∀ x, 0 < ψ x → andOr2 x = true) ∧
+      (∀ x, ψ x < 0 → andOr2 x = false) := by
+  refine ⟨fun x => (dualAndOr2Q x : ℝ), ?_, ?_, ?_, ?_⟩
+  · have h : ∑ x : BitString 4, |(dualAndOr2Q x : ℝ)| =
+        ((∑ x : BitString 4, |dualAndOr2Q x| : ℚ) : ℝ) := by
+      push_cast; rfl
+    rw [h, dualAndOr2Q_norm, Rat.cast_one]
+  · intro p hp
+    induction hp using Submodule.span_induction with
+    | mem _ h =>
+      obtain ⟨S, hS, rfl⟩ := h
+      obtain ⟨i, hi⟩ := Finset.card_le_one_iff_subset_singleton.1 hS
+      rcases Finset.subset_singleton_iff.1 hi with rfl | rfl
+      · simp only [monomial_empty, Pi.one_apply, mul_one]
+        have hsum : ∑ x : BitString 4, (dualAndOr2Q x : ℝ) =
+            ((∑ x : BitString 4, dualAndOr2Q x : ℚ) : ℝ) := by push_cast; rfl
+        rw [hsum, dualAndOr2Q_sum_zero, Rat.cast_zero]
+      · simp only [monomial_singleton]
+        have hsum : ∑ x : BitString 4, (dualAndOr2Q x : ℝ) * bitVal ℝ (x i) =
+            ((∑ x : BitString 4, dualAndOr2Q x * (if x i then (1 : ℚ) else 0) : ℚ) : ℝ) := by
+          push_cast
+          refine sum_congr rfl fun x _ => ?_
+          cases x i <;> simp
+        rw [hsum, dualAndOr2Q_sum_coord i, Rat.cast_zero]
+    | zero => simp
+    | add p₁ p₂ _ _ ih₁ ih₂ =>
+      simp only [Pi.add_apply, mul_add, sum_add_distrib, ih₁, ih₂, add_zero]
+    | smul a p _ ih =>
+      simp only [Pi.smul_apply, smul_eq_mul, mul_left_comm, ← mul_sum, ih, mul_zero]
+  · intro x hx
+    dsimp only at hx
+    rw [andOr2_apply]
+    exact dualAndOr2Q_pos (by exact_mod_cast hx)
+  · intro x hx
+    dsimp only at hx
+    rw [andOr2_apply]
+    exact dualAndOr2Q_neg (by exact_mod_cast hx)
+
+/-- Composing the degree-2 zero-error dual witness of `andOr2` with any degree-`D` zero-error
+dual witness of `g` produces a degree-`2 * D` zero-error dual witness of `boolComp andOr2 g`. -/
+private theorem dual_compose_andOr2 {m D : ℕ} (hD : 1 ≤ D) {g : BooleanFunction m}
+    {ψg : BitString m → ℝ}
+    (hnorm : ∑ y, |ψg y| = 1)
+    (horth : ∀ p ∈ lowDegree ℝ (Fin m) (D - 1), ∑ y, ψg y * p y = 0)
+    (hpos : ∀ y, 0 < ψg y → g y = true)
+    (hneg : ∀ y, ψg y < 0 → g y = false) :
+    ∃ Φ : BitString (4 * m) → ℝ,
+      (∑ y, |Φ y| = 1) ∧
+      (∀ p ∈ lowDegree ℝ (Fin (4 * m)) (2 * D - 1), ∑ y, Φ y * p y = 0) ∧
+      (∀ y, 0 < Φ y → boolComp andOr2 g y = true) ∧
+      (∀ y, Φ y < 0 → boolComp andOr2 g y = false) := by
+  classical
+  obtain ⟨ψf, hf_norm, hf_orth, hf_pos, hf_neg⟩ := dualAndOr2_spec
+  let sgn : BitString m → Bool := fun y => decide (0 < ψg y)
+  let wPos : BitString m → ℝ := fun y => if 0 < ψg y then ψg y else 0
+  let wNeg : BitString m → ℝ := fun y => if ψg y < 0 then -ψg y else 0
+  have hw_add (y : BitString m) : wPos y + wNeg y = |ψg y| := by
+    rcases lt_trichotomy (ψg y) 0 with h | h | h
+    · simp [wPos, wNeg, h, not_lt.2 h.le, abs_of_neg h]
+    · simp [wPos, wNeg, h]
+    · simp [wPos, wNeg, h, not_lt.2 h.le, abs_of_pos h]
+  have hw_sub (y : BitString m) : wPos y - wNeg y = ψg y := by
+    rcases lt_trichotomy (ψg y) 0 with h | h | h
+    · simp [wPos, wNeg, h, not_lt.2 h.le]
+    · simp [wPos, wNeg, h]
+    · simp [wPos, wNeg, h, not_lt.2 h.le]
+  have hsum_ψg : ∑ y, ψg y = 0 := by
+    simpa using horth (fun _ => 1) (one_mem_lowDegree (D - 1))
+  have hsum_wPos : ∑ y, wPos y = 1 / 2 := by
+    have h1 : (∑ y, wPos y) + ∑ y, wNeg y = 1 := by
+      rw [← sum_add_distrib]
+      simpa only [hw_add] using hnorm
+    have h2 : (∑ y, wPos y) - ∑ y, wNeg y = 0 := by
+      rw [← sum_sub_distrib]
+      simpa only [hw_sub] using hsum_ψg
+    linarith
+  have hsum_wNeg : ∑ y, wNeg y = 1 / 2 := by
+    have h1 : (∑ y, wPos y) + ∑ y, wNeg y = 1 := by
+      rw [← sum_add_distrib]
+      simpa only [hw_add] using hnorm
+    linarith
+  have hind (y : BitString m) (b : Bool) :
+      (if sgn y = b then |ψg y| else 0) = (if b then wPos y else wNeg y) := by
+    dsimp only [sgn, wPos, wNeg]
+    rcases lt_trichotomy (ψg y) 0 with h | h | h
+    · cases b <;> simp [h, not_lt.2 h.le, abs_of_neg h]
+    · cases b <;> simp [h]
+    · cases b <;> simp [h, not_lt.2 h.le, abs_of_pos h]
+  let Φ : BitString (4 * m) → ℝ := fun y =>
+    (2 : ℝ) ^ 4 * ψf (fun i => sgn (splitBlock y i)) * ∏ i : Fin 4, |ψg (splitBlock y i)|
+  have hΦ_eq (ys : Fin 4 → BitString m) :
+      Φ (joinBlock ys) = (2 : ℝ) ^ 4 * ∑ z : BitString 4, ψf z *
+        ∏ i : Fin 4, if z i then wPos (ys i) else wNeg (ys i) := by
+    dsimp only [Φ]
+    simp only [splitBlock_joinBlock]
+    rw [mul_assoc]
+    congr 1
+    rw [Finset.sum_eq_single (fun i => sgn (ys i))]
+    · congr 1
+      refine prod_congr rfl fun i _ => ?_
+      have hi := hind (ys i) (sgn (ys i))
+      simp only [↓reduceIte] at hi
+      exact hi
+    · intro z _ hzne
+      have hex : ∃ i : Fin 4, z i ≠ sgn (ys i) := by
+        by_contra hall
+        push Not at hall
+        exact hzne (funext hall)
+      obtain ⟨i₀, hi₀⟩ := hex
+      have h0 : (if z i₀ then wPos (ys i₀) else wNeg (ys i₀)) = 0 := by
+        rw [← hind (ys i₀) (z i₀)]
+        simp [hi₀.symm]
+      have hprod0 : ∏ i : Fin 4, (if z i then wPos (ys i) else wNeg (ys i)) = 0 :=
+        Finset.prod_eq_zero (mem_univ i₀) h0
+      rw [hprod0, mul_zero]
+    · intro hmem; exact absurd (mem_univ _) hmem
+  refine ⟨Φ, ?_, ?_, ?_, ?_⟩
+  · have hΦ_abs (ys : Fin 4 → BitString m) :
+        |Φ (joinBlock ys)| = (2 : ℝ) ^ 4 * ∑ z : BitString 4, |ψf z| *
+          ∏ i : Fin 4, if z i then wPos (ys i) else wNeg (ys i) := by
+      dsimp only [Φ]
+      simp only [splitBlock_joinBlock, abs_mul, abs_prod, abs_abs]
+      have h2pow : |(2 : ℝ) ^ 4| = (2 : ℝ) ^ 4 := by norm_num
+      rw [h2pow, mul_assoc]
+      congr 1
+      rw [Finset.sum_eq_single (fun i => sgn (ys i))]
+      · congr 1
+        refine prod_congr rfl fun i _ => ?_
+        have hi := hind (ys i) (sgn (ys i))
+        simp only [↓reduceIte] at hi
+        exact hi
+      · intro z _ hzne
+        have hex : ∃ i : Fin 4, z i ≠ sgn (ys i) := by
+          by_contra hall; push Not at hall; exact hzne (funext hall)
+        obtain ⟨i₀, hi₀⟩ := hex
+        have h0 : (if z i₀ then wPos (ys i₀) else wNeg (ys i₀)) = 0 := by
+          rw [← hind (ys i₀) (z i₀)]; simp [hi₀.symm]
+        rw [Finset.prod_eq_zero (mem_univ i₀) h0, mul_zero]
+      · intro hmem; exact absurd (mem_univ _) hmem
+    rw [← (bitStringMulEquiv 4 m).symm.sum_comp (fun y => |Φ y|)]
+    simp_rw [bitStringMulEquiv_symm_apply, hΦ_abs, ← mul_sum]
+    rw [sum_comm]
+    have hfactor (z : BitString 4) :
+        ∑ ys : Fin 4 → BitString m, |ψf z| *
+          ∏ i : Fin 4, (if z i then wPos (ys i) else wNeg (ys i)) =
+          |ψf z| * ((1 / 2 : ℝ) ^ 4) := by
+      rw [← mul_sum, ← Fintype.prod_sum (fun (i : Fin 4) (y : BitString m) =>
+        if z i then wPos y else wNeg y)]
+      congr 1
+      have hfac (i : Fin 4) :
+          (∑ y : BitString m, if z i then wPos y else wNeg y) = 1 / 2 := by
+        cases z i <;> simp [hsum_wPos, hsum_wNeg]
+      simp_rw [hfac, prod_const, card_univ, Fintype.card_fin]
+    simp_rw [hfactor, ← sum_mul, hf_norm]
+    norm_num
+  · intro p hp
+    induction hp using Submodule.span_induction with
+    | mem _ h =>
+      obtain ⟨S, hS, rfl⟩ := h
+      change #S ≤ 2 * D - 1 at hS
+      let sub (i : Fin 4) : Finset (Fin m) :=
+        univ.filter fun j : Fin m => finProdFinEquiv (i, j) ∈ S
+      have hcard_sum : ∑ i : Fin 4, #(sub i) = #S := by
+        have h1 : #S = #{p : Fin 4 × Fin m | finProdFinEquiv p ∈ S} := by
+          refine card_bij (fun k _ => finProdFinEquiv.symm k) (fun k hk => ?_)
+            (fun _ _ _ _ h12 => finProdFinEquiv.symm.injective h12) (fun p hp => ?_)
+          · simp only [mem_filter, mem_univ, true_and, finProdFinEquiv.apply_symm_apply]; exact hk
+          · exact ⟨finProdFinEquiv p, (mem_filter.1 hp).2, finProdFinEquiv.symm_apply_apply p⟩
+        rw [h1]
+        simp only [card_filter, Fintype.sum_prod_type, sub]
+      have hmon_factor (ys : Fin 4 → BitString m) :
+          BitString.monomial ℝ S (joinBlock ys) =
+            ∏ i : Fin 4, BitString.monomial ℝ (sub i) (ys i) := by
+        unfold BitString.monomial
+        have hprodS : ∏ k ∈ S, bitVal ℝ (joinBlock ys k) =
+            ∏ p ∈ univ.filter (fun p : Fin 4 × Fin m => finProdFinEquiv p ∈ S),
+              bitVal ℝ (ys p.1 p.2) := by
+          refine prod_bij (fun k _ => finProdFinEquiv.symm k) (fun k hk => ?_)
+            (fun _ _ _ _ h12 => finProdFinEquiv.symm.injective h12) (fun p hp => ?_)
+            (fun k _ => by simp [joinBlock_apply])
+          · simp only [mem_filter, mem_univ, true_and, finProdFinEquiv.apply_symm_apply]; exact hk
+          · exact ⟨finProdFinEquiv p, (mem_filter.1 hp).2, finProdFinEquiv.symm_apply_apply p⟩
+        rw [hprodS, prod_filter, Fintype.prod_prod_type]
+        refine prod_congr rfl fun i _ => ?_
+        rw [prod_filter]
+      -- At most one block `i₀` can have `#(sub i₀) ≥ D`.
+      have hex_i0 : ∃ i₀ : Fin 4, ∀ i : Fin 4, i ≠ i₀ → #(sub i) ≤ D - 1 := by
+        by_cases hbig : ∃ i₀ : Fin 4, D ≤ #(sub i₀)
+        · obtain ⟨i₀, hi₀⟩ := hbig
+          refine ⟨i₀, fun i hne => ?_⟩
+          have hle2 : #(sub i) + #(sub i₀) ≤ #S := by
+            have hsub : ({i, i₀} : Finset (Fin 4)) ⊆ univ := subset_univ _
+            have hsum_pair : ∑ j ∈ ({i, i₀} : Finset (Fin 4)), #(sub j) =
+                #(sub i) + #(sub i₀) := sum_pair hne
+            rw [← hcard_sum, ← hsum_pair]
+            exact sum_le_univ_sum_of_nonneg fun _ => Nat.zero_le _
+          omega
+        · push Not at hbig
+          exact ⟨0, fun i _ => by have := hbig i; omega⟩
+      obtain ⟨i₀, hi₀⟩ := hex_i0
+      have hinactive (i : Fin 4) (hi : i ≠ i₀) :
+          ∑ y : BitString m, wPos y * BitString.monomial ℝ (sub i) y =
+            ∑ y : BitString m, wNeg y * BitString.monomial ℝ (sub i) y := by
+        have horth_i := horth (BitString.monomial ℝ (sub i)) (monomial_mem_lowDegree (hi₀ i hi))
+        have hsub : ∑ y : BitString m, wPos y * BitString.monomial ℝ (sub i) y -
+            ∑ y : BitString m, wNeg y * BitString.monomial ℝ (sub i) y =
+            ∑ y : BitString m, ψg y * BitString.monomial ℝ (sub i) y := by
+          rw [← sum_sub_distrib]
+          refine sum_congr rfl fun y _ => by rw [← sub_mul, hw_sub]
+        linarith
+      rw [← (bitStringMulEquiv 4 m).symm.sum_comp (fun y => Φ y * BitString.monomial ℝ S y)]
+      simp_rw [bitStringMulEquiv_symm_apply, hΦ_eq, hmon_factor, mul_assoc, ← mul_sum, sum_mul,
+        mul_assoc]
+      rw [sum_comm]
+      have hterm (z : BitString 4) :
+          ∑ ys : Fin 4 → BitString m,
+            ψf z * ((∏ i : Fin 4, if z i then wPos (ys i) else wNeg (ys i)) *
+              ∏ i : Fin 4, BitString.monomial ℝ (sub i) (ys i)) =
+            ψf z * ((∏ i ∈ univ.erase i₀,
+                ∑ y : BitString m, wPos y * BitString.monomial ℝ (sub i) y) *
+              (∑ y : BitString m,
+                (if z i₀ then wPos y else wNeg y) * BitString.monomial ℝ (sub i₀) y)) := by
+        rw [← mul_sum]
+        congr 1
+        simp_rw [← prod_mul_distrib]
+        rw [← Fintype.prod_sum (fun (i : Fin 4) (y : BitString m) =>
+          (if z i then wPos y else wNeg y) * BitString.monomial ℝ (sub i) y)]
+        rw [← mul_prod_erase univ _ (mem_univ i₀), mul_comm]
+        congr 1
+        refine prod_congr rfl fun i hi => ?_
+        have hne : i ≠ i₀ := (mem_erase.1 hi).1
+        cases z i
+        · simp [hinactive i hne]
+        · simp
+      simp_rw [hterm]
+      set C0 : ℝ := ∏ i ∈ univ.erase i₀, ∑ y : BitString m, wPos y * BitString.monomial ℝ (sub i) y
+      set aPos : ℝ := ∑ y : BitString m, wPos y * BitString.monomial ℝ (sub i₀) y
+      set aNeg : ℝ := ∑ y : BitString m, wNeg y * BitString.monomial ℝ (sub i₀) y
+      let q : BitString 4 → ℝ := fun z => C0 * (if z i₀ then aPos else aNeg)
+      have hq_mem : q ∈ lowDegree ℝ (Fin 4) 1 := by
+        have hq_eq : q = fun z => (C0 * aNeg) + (C0 * (aPos - aNeg)) * bitVal ℝ (z i₀) := by
+          funext z; cases hzi : z i₀ <;> simp [q, hzi]; ring
+        rw [hq_eq]
+        exact Submodule.add_mem _ (const_mem_lowDegree 1 _)
+          (Submodule.smul_mem _ _ (bitVal_mem_lowDegree i₀))
+      have hsum_q : ∑ z : BitString 4, ψf z * (C0 * (if z i₀ then aPos else aNeg)) = 0 :=
+        hf_orth q hq_mem
+      have hsplit_i0 (z : BitString 4) :
+          ∑ y : BitString m,
+            (if z i₀ then wPos y else wNeg y) * BitString.monomial ℝ (sub i₀) y =
+            if z i₀ then aPos else aNeg := by
+        cases z i₀ <;> rfl
+      simp_rw [hsplit_i0]
+      rw [hsum_q, mul_zero]
+    | zero => simp
+    | add p₁ p₂ _ _ ih₁ ih₂ =>
+      simp only [Pi.add_apply, mul_add, sum_add_distrib, ih₁, ih₂, add_zero]
+    | smul a p _ ih =>
+      simp only [Pi.smul_apply, smul_eq_mul, mul_left_comm, ← mul_sum, ih, mul_zero]
+  · intro y hy
+    have hnz : Φ y ≠ 0 := hy.ne'
+    have hblk_nz : ∀ i : Fin 4, ψg (splitBlock y i) ≠ 0 := fun i hi => by
+      apply hnz
+      dsimp only [Φ]
+      rw [Finset.prod_eq_zero (mem_univ i) (by simp [hi]), mul_zero]
+    have hprod_pos : 0 < (2 : ℝ) ^ 4 * ∏ i : Fin 4, |ψg (splitBlock y i)| :=
+      mul_pos (by positivity) (Finset.prod_pos fun i _ => abs_pos.2 (hblk_nz i))
+    have hzf : 0 < ψf (fun i => sgn (splitBlock y i)) := by
+      have hmul : Φ y = ((2 : ℝ) ^ 4 * ∏ i : Fin 4, |ψg (splitBlock y i)|) *
+          ψf (fun i => sgn (splitBlock y i)) := by dsimp only [Φ]; ring
+      rw [hmul] at hy
+      exact (mul_pos_iff_of_pos_left hprod_pos).1 hy
+    have hg_eq (i : Fin 4) : g (splitBlock y i) = sgn (splitBlock y i) := by
+      rcases lt_trichotomy (ψg (splitBlock y i)) 0 with h | h | h
+      · have hs : sgn (splitBlock y i) = false := decide_eq_false (not_lt.2 h.le)
+        rw [hs, hneg _ h]
+      · exact absurd h (hblk_nz i)
+      · have hs : sgn (splitBlock y i) = true := decide_eq_true h
+        rw [hs, hpos _ h]
+    change andOr2 (fun i => g (splitBlock y i)) = true
+    simp_rw [hg_eq]
+    exact hf_pos _ hzf
+  · intro y hy
+    have hnz : Φ y ≠ 0 := hy.ne
+    have hblk_nz : ∀ i : Fin 4, ψg (splitBlock y i) ≠ 0 := fun i hi => by
+      apply hnz
+      dsimp only [Φ]
+      rw [Finset.prod_eq_zero (mem_univ i) (by simp [hi]), mul_zero]
+    have hprod_pos : 0 < (2 : ℝ) ^ 4 * ∏ i : Fin 4, |ψg (splitBlock y i)| :=
+      mul_pos (by positivity) (Finset.prod_pos fun i _ => abs_pos.2 (hblk_nz i))
+    have hzf : ψf (fun i => sgn (splitBlock y i)) < 0 := by
+      have hmul : Φ y = ((2 : ℝ) ^ 4 * ∏ i : Fin 4, |ψg (splitBlock y i)|) *
+          ψf (fun i => sgn (splitBlock y i)) := by dsimp only [Φ]; ring
+      rw [hmul] at hy
+      rcases mul_neg_iff.1 hy with ⟨_, hb⟩ | ⟨ha, _⟩
+      · exact hb
+      · linarith
+    have hg_eq (i : Fin 4) : g (splitBlock y i) = sgn (splitBlock y i) := by
+      rcases lt_trichotomy (ψg (splitBlock y i)) 0 with h | h | h
+      · have hs : sgn (splitBlock y i) = false := decide_eq_false (not_lt.2 h.le)
+        rw [hs, hneg _ h]
+      · exact absurd h (hblk_nz i)
+      · have hs : sgn (splitBlock y i) = true := decide_eq_true h
+        rw [hs, hpos _ h]
+    change andOr2 (fun i => g (splitBlock y i)) = false
+    simp_rw [hg_eq]
+    exact hf_neg _ hzf
+
+/-- Outer-associative variant of `recBool andOr2 d` for inductive dual-witness composition. -/
+private def recAndOr2Outer : (d : ℕ) → BooleanFunction (4 ^ d)
+  | 0 => fun x => x ⟨0, Nat.one_pos⟩
+  | d + 1 => fun x =>
+      boolComp andOr2 (recAndOr2Outer d) (fun idx => x ((finCongr (pow_succ' 4 d)).symm idx))
+
+private theorem isProjection_recAndOr2Outer_recBool (d : ℕ) :
+    IsProjection (recAndOr2Outer d) (recBool andOr2 d) := by
+  induction d with
+  | zero => exact IsProjection.refl _
+  | succ d ih =>
+    have h1 : IsProjection (recAndOr2Outer (d + 1)) (boolComp andOr2 (recAndOr2Outer d)) :=
+      IsProjection.of_equiv (finCongr (pow_succ' 4 d)).symm fun _ => rfl
+    have h2 : IsProjection (boolComp andOr2 (recAndOr2Outer d))
+        (boolComp andOr2 (recBool andOr2 d)) :=
+      IsProjection.boolComp_right andOr2 ih
+    have hsurj : (∃ x₀ : BitString (4 ^ d), recBool andOr2 d x₀ = false) ∧
+        (∃ x₁ : BitString (4 ^ d), recBool andOr2 d x₁ = true) :=
+      exists_recBool_eq ⟨fun _ => false, by rw [andOr2_apply]; decide⟩
+        ⟨fun _ => true, by rw [andOr2_apply]; decide⟩ d
+    have h3 : IsProjection (boolComp andOr2 (recBool andOr2 d))
+        (boolComp (recBool andOr2 1) (recBool andOr2 d)) :=
+      IsProjection.boolComp_left _ (isProjection_recBool_one_right andOr2) hsurj.1 hsurj.2
+    have h4 : IsProjection (boolComp (recBool andOr2 1) (recBool andOr2 d))
+        (recBool andOr2 (d + 1)) := by
+      rw [Nat.add_comm d 1]
+      exact isProjection_comp_to_recBool_add andOr2 1 d
+    exact h1.trans (h2.trans (h3.trans h4))
+
+/-- Every `(AND_2 ∘ OR_2)^d` admits a zero-error dual witness of pure high degree `2^d`, giving
+`2^d ≤ adeg_ε((AND_2 ∘ OR_2)^d)` unconditionally for every `0 ≤ ε < 1/2`. -/
+theorem recBool_andOr2_approxDegree_ge (d : ℕ) {ε : ℝ≥0} (hε : (ε : ℝ) < 1 / 2) :
+    2 ^ d ≤ approxDegree ε (recBool andOr2 d) := by
+  have hex_outer : ∀ k : ℕ, ∃ ψ : BitString (4 ^ k) → ℝ,
+      (∑ x, |ψ x| = 1) ∧
+      (∀ p ∈ lowDegree ℝ (Fin (4 ^ k)) (2 ^ k - 1), ∑ x, ψ x * p x = 0) ∧
+      (∀ x, 0 < ψ x → recAndOr2Outer k x = true) ∧
+      (∀ x, ψ x < 0 → recAndOr2Outer k x = false) := by
+    intro k
+    induction k with
+    | zero =>
+      refine ⟨fun x => if x ⟨0, Nat.one_pos⟩ then 1 / 2 else -(1 / 2), ?_, ?_, ?_, ?_⟩
+      · have hsum : ∑ x : BitString (4 ^ 0),
+            |(if x ⟨0, Nat.one_pos⟩ then (1 / 2 : ℝ) else -(1 / 2))| =
+            ∑ _x : BitString 1, (1 / 2 : ℝ) := by
+          refine sum_congr rfl fun x _ => ?_
+          cases x ⟨0, Nat.one_pos⟩ <;> norm_num
+        rw [hsum, sum_const, card_univ, Fintype.card_fun, Fintype.card_fin, Fintype.card_bool]
+        norm_num
+      · intro p hp
+        induction hp using Submodule.span_induction with
+        | mem _ h =>
+          obtain ⟨S, hS, rfl⟩ := h
+          have hS0 : S = ∅ := Finset.card_eq_zero.1 (Nat.eq_zero_of_le_zero hS)
+          subst hS0
+          simp only [monomial_empty, Pi.one_apply, mul_one]
+          let e1 : BitString (4 ^ 0) ≃ Bool :=
+            { toFun := fun x => x ⟨0, Nat.one_pos⟩, invFun := fun b _ => b,
+              left_inv := fun x => by funext i; fin_cases i; rfl,
+              right_inv := fun _ => rfl }
+          rw [Fintype.sum_equiv e1
+            (fun x : BitString (4 ^ 0) =>
+              if x ⟨0, Nat.one_pos⟩ then (1 / 2 : ℝ) else -(1 / 2))
+            (fun b => if b then (1 / 2 : ℝ) else -(1 / 2)) (fun _ => rfl)]
+          simp
+        | zero => simp
+        | add p₁ p₂ _ _ ih₁ ih₂ =>
+          simp only [Pi.add_apply, mul_add, sum_add_distrib, ih₁, ih₂, add_zero]
+        | smul a p _ ih =>
+          simp only [Pi.smul_apply, smul_eq_mul, mul_left_comm, ← mul_sum, ih, mul_zero]
+      · intro x hx
+        dsimp only [recAndOr2Outer]
+        cases h0 : x ⟨0, Nat.one_pos⟩ <;> simp_all; norm_num at hx
+      · intro x hx
+        dsimp only [recAndOr2Outer]
+        cases h0 : x ⟨0, Nat.one_pos⟩ <;> simp_all; norm_num at hx
+    | succ k ih =>
+      obtain ⟨ψk, hnorm, horth, hpos, hneg⟩ := ih
+      have h2k : 1 ≤ 2 ^ k := Nat.one_le_pow k 2 (by decide)
+      obtain ⟨Φ, hΦ_norm, hΦ_orth, hΦ_pos, hΦ_neg⟩ :=
+        dual_compose_andOr2 h2k hnorm horth hpos hneg
+      let e : BitString (4 ^ (k + 1)) ≃ BitString (4 * 4 ^ k) :=
+        { toFun := fun x idx => x ((finCongr (pow_succ' 4 k)).symm idx)
+          invFun := fun y idx => y (finCongr (pow_succ' 4 k) idx)
+          left_inv := fun x => by funext idx; simp
+          right_inv := fun y => by funext idx; simp }
+      refine ⟨fun x => Φ (e x), ?_, ?_, ?_, ?_⟩
+      · rw [Fintype.sum_equiv e _ (fun y => |Φ y|) (fun _ => rfl), hΦ_norm]
+      · intro p hp
+        have hp' : (fun y => p (e.symm y)) ∈
+            lowDegree ℝ (Fin (4 * 4 ^ k)) (2 * 2 ^ k - 1) := by
+          rw [pow_succ' 2 k] at hp
+          exact comp_mem_lowDegree (φ := e.symm)
+            (fun i => bitVal_mem_lowDegree (finCongr (pow_succ' 4 k) i)) hp
+        rw [Fintype.sum_equiv e _ (fun y => Φ y * p (e.symm y)) (fun x => by simp)]
+        exact hΦ_orth _ hp'
+      · intro x hx
+        exact hΦ_pos (e x) hx
+      · intro x hx
+        exact hΦ_neg (e x) hx
+  obtain ⟨ψ, hnorm, horth, hpos, hneg⟩ := hex_outer d
+  have h1 : 1 ≤ 2 ^ d := Nat.one_le_pow d 2 (by decide)
+  have hsum0 : ∑ x, ψ x = 0 := by
+    simpa using horth (fun _ => 1) (one_mem_lowDegree (2 ^ d - 1))
+  have hcorr : (ε : ℝ) < ∑ x, ψ x * bitVal ℝ (recAndOr2Outer d x) := by
+    have hsplit : ∑ x : BitString (4 ^ d), ψ x * bitVal ℝ (recAndOr2Outer d x) =
+        ∑ x : BitString (4 ^ d), (if 0 < ψ x then ψ x else 0) := by
+      refine sum_congr rfl fun x _ => ?_
+      rcases lt_trichotomy (ψ x) 0 with h | h | h
+      · rw [hneg x h, bitVal_false, mul_zero]; simp [not_lt.2 h.le]
+      · simp [h]
+      · rw [hpos x h, bitVal_true, mul_one]; simp [h]
+    have hhalf : ∑ x : BitString (4 ^ d), (if 0 < ψ x then ψ x else 0) = 1 / 2 := by
+      have h_abs (x : BitString (4 ^ d)) :
+          (if 0 < ψ x then ψ x else 0) + (if ψ x < 0 then -ψ x else 0) = |ψ x| := by
+        rcases lt_trichotomy (ψ x) 0 with h | h | h <;>
+          simp [h, not_lt.2 h.le, abs_of_neg, abs_of_pos]
+      have h_sub (x : BitString (4 ^ d)) :
+          (if 0 < ψ x then ψ x else 0) - (if ψ x < 0 then -ψ x else 0) = ψ x := by
+        rcases lt_trichotomy (ψ x) 0 with h | h | h <;> simp [h, not_lt.2 h.le]
+      have hsum_add :
+          (∑ x, if 0 < ψ x then ψ x else 0) + (∑ x, if ψ x < 0 then -ψ x else 0) = 1 := by
+        rw [← sum_add_distrib]; simpa only [h_abs] using hnorm
+      have hsum_sub :
+          (∑ x, if 0 < ψ x then ψ x else 0) - (∑ x, if ψ x < 0 then -ψ x else 0) = 0 := by
+        rw [← sum_sub_distrib]; simpa only [h_sub] using hsum0
+      linarith
+    rw [hsplit, hhalf]
+    exact hε
+  have hdeg_outer : 2 ^ d ≤ approxDegree ε (recAndOr2Outer d) :=
+    (approxDegree_ge_iff_dual h1 ε (recAndOr2Outer d)).2 ⟨ψ, hnorm, hcorr, horth⟩
+  exact hdeg_outer.trans ((isProjection_recAndOr2Outer_recBool d).approxDegree_le ε)
 
 end Papers.arxiv_2407_08385

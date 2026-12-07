@@ -1,5 +1,7 @@
 # Are Two Hidden Layers Still Enough for the Physics-Informed Neural Networks? (`arXiv:2412.19235v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Vasiliy A. Es'kin, Alexey O. Malkhanov, and Mikhail E. Smorkalov
 - **Title**: *Are Two Hidden Layers Still Enough for the Physics-Informed Neural Networks?*
 - **Source**: `arXiv:2412.19235v1` (*Journal of Computational Physics*, 2025, DOI `10.1016/j.jcp.2025.114085`; `Eskin_tinyPINN_2024_arxiv.tex`)

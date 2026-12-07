@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuri Ashrafyan, Diogo Gomes, "A
-   Fully-discrete Semi-Lagrangian scheme for a price formation MFG model", arXiv:2403.02785 (v1),
+   Fully-discrete Semi-Lagrangian scheme for a price formation MFG model", arXiv:2403.02785 (v2),
    https://arxiv.org/abs/2403.02785. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 This module formalizes the exact analytical benchmark solutions, Legendre-Fenchel transforms,
 Riccati ODE reductions, closed-form equilibrium prices, and semi-Lagrangian discrete price-update
-specializations for the two numerical test cases in `arXiv:2403.02785v1`, proved in Lean with
+specializations for the two numerical test cases in `arXiv:2403.02785v2`, proved in Lean with
 standard axioms.
 
 ## Main declarations
@@ -92,7 +92,7 @@ standard axioms.
 
 ## Formalization Notes
 
-* In `arXiv:2403.02785v1`, `\eqref{eq:MFG_quadratic}` (lines 1719 and 1721) writes the continuity
+* In `arXiv:2403.02785v2`, `\eqref{eq:MFG_quadratic}` (lines 1719 and 1721) writes the continuity
   equation and market-clearing balance without the factor $1/c$ induced by
   $D_p H(x, p) = p / c$ for $H(x, p) = |p|^2 / (2 c) - V(x)$ ($c > 0$), whereas the explicit
   price formula (line 1736) and transport drift $b(t, x) = -(1/c)(\varpi(t) + a_1(t) + 2 a_2(t) x)$

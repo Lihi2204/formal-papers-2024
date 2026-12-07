@@ -23,8 +23,8 @@ sources:
     url: "https://arxiv.org/abs/2412.18640v1"
     note: "Manuscript dated 2024-11-01"
     source_category: "arxiv"
-    arxiv: "2412.18640v1"
-    arxiv_version: 1
+    arxiv: "2412.18640"
+    arxiv_version: "v1"
     submitted_date: "2024-12-23"
 
 classification:

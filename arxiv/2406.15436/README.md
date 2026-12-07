@@ -1,5 +1,7 @@
 # Stability of additive-quadratic functional equation in modular space (`arXiv:2406.15436v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Stability of additive-quadratic functional equation in modular space* by Abderrahman Baza, Mohamed Rossafi, and Choonkil Park (`arXiv:2406.15436v1`).
 
 ## Formalization Notes
@@ -31,7 +33,8 @@ The notes below record minor statement discrepancies and clarified hypotheses in
 
 - **Source statement**: Remark 1.4 observes that if a convex modular $\rho$ satisfies the $\Delta_2$-condition with constant $0 < \tau < 2$, then $\rho = 0$, and concludes that $\tau \geq 2$.
 - **Note**: On the trivial modular space $Y_\rho = \{0\}$, $\rho(u) = 0$ for all $u \in Y_\rho$, so $\rho(2u) \leq \tau \rho(u)$ holds for every $\tau > 0$ (including $0 < \tau < 2$). Ruling out $\rho = 0$ requires $Y_\rho$ to be nontrivial.
-- **Formalization**: `Papers.arxiv_2406_15436.modular_delta2_two_le` in [`Defs.lean`](Papers/arxiv_2406_15436/Defs.lean) includes the explicit typeclass hypothesis `[Nontrivial ρ.space]`. In Section 3 (`stability_delta2`, `stability_delta2_left`, `stability_delta2_right`, `stability_delta2_rpow`), the trivial `Subsingleton ρ.space` case is handled directly so those stability theorems require no nontriviality assumption.
+- **Counterexample**: `Papers.arxiv_2406_15436.erratum_remark1_4_delta2_trivial` in [`Examples.lean`](Papers/arxiv_2406_15436/Examples.lean) exhibits the trivial convex modular `FunctionModular.normModular ℝ PUnit`, which satisfies `HasDelta2 1` with `1 < 2`.
+- **Formalization**: `Papers.arxiv_2406_15436.modular_eq_zero_of_delta2_lt_two` in [`Defs.lean`](Papers/arxiv_2406_15436/Defs.lean) records the vanishing $\rho = 0$ on $Y_\rho$ for $0 < \tau < 2$, and `Papers.arxiv_2406_15436.modular_delta2_two_le` includes the explicit typeclass hypothesis `[Nontrivial ρ.space]`. In Section 3 (`stability_delta2`, `stability_delta2_left`, `stability_delta2_right`, `stability_delta2_rpow`), the trivial `Subsingleton ρ.space` case is handled directly so those stability theorems require no nontriviality assumption.
 
 ### 5. Exact solutions of Equation `(1.1)` on real vector spaces (`main.tex`, lines 41–43, 115–117, and Lemma 2.1, lines 120–126)
 
@@ -71,9 +74,8 @@ This formalization covers all definitions, preliminary properties, lemmas, theor
 
 ## Module Map
 
-- `Papers/arxiv_2406_15436.lean`: root export module re-exporting all submodules below.
-- [`Papers/arxiv_2406_15436/Defs.lean`](Papers/arxiv_2406_15436/Defs.lean): additive-quadratic operators (`addQuadDiff`, `IsAddQuadEq`, `IsAdditiveQuadratic`), `Lemma 2.1` (`IsAddQuadEq.isAdditiveQuadratic`), dyadic scaling lemmas, control series (`fatouPhi`, `fatouPsi`, `delta2Phi`, `delta2Psi`), and Section 1 modular-space preliminary propositions (`Proposition 1.3`, `Remark 1.4`).
+- [`Papers/arxiv_2406_15436/Defs.lean`](Papers/arxiv_2406_15436/Defs.lean): additive-quadratic operators (`addQuadDiff`, `IsAddQuadEq`, `IsAdditiveQuadratic`), `Lemma 2.1` (`IsAddQuadEq.isAdditiveQuadratic`), dyadic scaling lemmas, control series (`fatouPhi`, `fatouPsi`, `delta2Phi`, `delta2Psi`), and Section 1 modular-space preliminary propositions (`Proposition 1.3`, `Remark 1.4`, including `modular_eq_zero_of_delta2_lt_two`).
 - [`Papers/arxiv_2406_15436/FatouStability.lean`](Papers/arxiv_2406_15436/FatouStability.lean): left and right dyadic limit constructions (`stability_fatou_left`, `stability_fatou_right`), `Theorem 2.2` (`stability_fatou`), `Corollary 2.3` (`stability_fatou_rpow`), and `Corollary 2.4` (`stability_fatou_const`).
 - [`Papers/arxiv_2406_15436/Delta2Stability.lean`](Papers/arxiv_2406_15436/Delta2Stability.lean): left and right $\Delta_2$ dyadic limit constructions (`stability_delta2_left`, `stability_delta2_right`), `Theorem 3.1` (`stability_delta2`), and `Corollary 3.2` (`stability_delta2_rpow`).
-- [`Papers/arxiv_2406_15436/Examples.lean`](Papers/arxiv_2406_15436/Examples.lean): Remark 1.4 scaling non-continuity witness (`not_tendsto_smul_of_one_lt`), compiling counterexamples for the Section 1 statement discrepancies (`erratum_prop1_3_weights_empty`, `erratum_remark1_4_smul_bound`, `erratum_remark1_4_sum_bound`), and joint non-vacuity instantiations (`intended_domain_instantiation`).
+- [`Papers/arxiv_2406_15436/Examples.lean`](Papers/arxiv_2406_15436/Examples.lean): Remark 1.4 scaling non-continuity witness (`not_tendsto_smul_of_one_lt`), compiling counterexamples for the Section 1 statement discrepancies (`erratum_prop1_3_weights_empty`, `erratum_remark1_4_smul_bound`, `erratum_remark1_4_sum_bound`, `erratum_remark1_4_delta2_trivial`), and joint non-vacuity instantiations (`intended_domain_instantiation`).
 - `## Formalization Notes`: detailed documentation of the Section 1 statement discrepancies, clarified hypotheses in Remark 1.4 and Corollaries 2.3, 2.4, and 3.2, the Equation `(1.1)` exact-solution observation, and the `Corollary 3.2` proof route.

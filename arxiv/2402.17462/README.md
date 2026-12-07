@@ -1,5 +1,7 @@
 # On the Upper and Lower Covariances under Multiple Probabilities (`arXiv:2402.17462`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Xinpeng Li, Jingxu Niu, and Ke Zhou**, *"On the upper and lower covariances under multiple probabilities"* (`arXiv:2402.17462v1`, `main.tex`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Scope & Status

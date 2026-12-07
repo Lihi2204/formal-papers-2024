@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: P.K. Ratnakumar, Joachim Toft, Jasson
    Vindas, "Non-isometric translation and modulation invariant Hilbert spaces",
-   arXiv:2407.08435, https://arxiv.org/abs/2407.08435v1, DOI:
+   arXiv:2407.08435, https://arxiv.org/abs/2407.08435v3, DOI:
    https://doi.org/10.1016/j.jmaa.2025.129530. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ import TauCeti.Analysis.SpecialFunctions.Hermite.Function.Schwartz
 Formalization of the Pilipović test function space $\mathcal{H}_\flat(\mathbf{R}^d)$, its
 ultradistribution dual $\mathcal{H}_\flat'(\mathbf{R}^d)$, and Lemma 2.1 from P. K. Ratnakumar,
 J. Toft, and J. Vindas,
-*Non-isometric translation and modulation invariant Hilbert spaces* (`arXiv:2407.08435v1`,
+*Non-isometric translation and modulation invariant Hilbert spaces* (`arXiv:2407.08435v3`,
 Section 2), under standard Lean axioms.
 
 ## Main declarations

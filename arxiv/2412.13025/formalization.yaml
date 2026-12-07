@@ -24,6 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2412.13025"
     source_category: "arxiv"
     arxiv: "2412.13025"
+    arxiv_version: "v1"
     doi: "10.37236/13647"
     venue: "The Electronic Journal of Combinatorics"
 

@@ -88,24 +88,20 @@ All declarations live in `namespace Papers.arxiv_2405_08635`:
 
 ## Source correspondence
 
-- `COT_tem-_Rev_AFP_110524.tex` (`arXiv:2405.08635v1`), Section 2
-  (`\label{sect:1}`, lines 252–444):
-  - Problem 1 (`\label{prob:nonl-syst}`), Eq. (2.1) (`\label{e:absyst}`), and Condition 1
-    (`\label{cond:no-derivatives}`, modeled by imposing zero differentiability assumptions on
-    $\beta_k$): `IsNonlinearSystemSol`, `isNonlinearSystemSol_def`, `isNonlinearSystemSol_iff`.
-  - Eqs. (2.2)–(2.6) (`\label{eq:generic-prob}`, `\label{eq:operator-1}`, `\label{e:trick}`):
-    `coordOperator`, `forall_coord_eq_iff_coordOperator_eq`, `fixedPointShiftOp`,
-    `fixedPointShiftOp_eq_self_iff`, `mem_fixedPoints_fixedPointShiftOp_iff`,
+- `COT_tem-_Rev_AFP_110524.tex` (`arXiv:2405.08635v1`), Section 2 (lines 252–444):
+  - Problem 1, Eq. (2.1), and Condition 1 (modeled by imposing zero differentiability assumptions
+    on $\beta_k$): `IsNonlinearSystemSol`, `isNonlinearSystemSol_def`, `isNonlinearSystemSol_iff`.
+  - Eqs. (2.2)–(2.6): `coordOperator`, `forall_coord_eq_iff_coordOperator_eq`,
+    `fixedPointShiftOp`, `fixedPointShiftOp_eq_self_iff`,
+    `mem_fixedPoints_fixedPointShiftOp_iff`,
     `mem_fixedPoints_fixedPointShiftOp_coordOperator_iff`.
-  - Eqs. (2.7)–(2.12) (`\label{e:Tkdouble}`, `\label{e:CFFP}`): `doubledOp`,
-    `eq_iff_doubledOp_eq`, `doubledFixedPointOp`, `doubledFixedPointOp_fst`,
-    `doubledFixedPointOp_snd`, `doubledFixedPointOp_eq_self_iff`,
+  - Eqs. (2.7)–(2.12): `doubledOp`, `eq_iff_doubledOp_eq`, `doubledFixedPointOp`,
+    `doubledFixedPointOp_fst`, `doubledFixedPointOp_snd`, `doubledFixedPointOp_eq_self_iff`,
     `mem_fixedPoints_doubledFixedPointOp_iff`, `isNonlinearSystemSol_iff_mem_iInter_fixedPoints`.
-  - Algorithm 1 (`\label{alg:AFP-1}`) and Alternating Common Fixed Points Algorithm Eq. (2.13)
-    (`\label{eq:scheme0}`, plus lines 438–443 on identical block coordinates): `cyclicIndex`,
-    `csaStep`, `csaIter`, `csaStep_eq_self_of_mem_fixedPoints`,
-    `csaIter_eq_self_of_mem_iInter_fixedPoints`, `altCommonFixedPointStep`,
-    `altCommonFixedPointIter`, `altCommonFixedPointStep_eq_csaStep`,
+  - Algorithm 1 and Alternating Common Fixed Points Algorithm Eq. (2.13) (plus lines 438–443 on
+    identical block coordinates): `cyclicIndex`, `csaStep`, `csaIter`,
+    `csaStep_eq_self_of_mem_fixedPoints`, `csaIter_eq_self_of_mem_iInter_fixedPoints`,
+    `altCommonFixedPointStep`, `altCommonFixedPointIter`, `altCommonFixedPointStep_eq_csaStep`,
     `altCommonFixedPointIter_eq_csaIter`,
     `altCommonFixedPointStep_eq_self_of_isNonlinearSystemSol`,
     `altCommonFixedPointIter_eq_self_of_isNonlinearSystemSol`,
@@ -121,7 +117,7 @@ All declarations live in `namespace Papers.arxiv_2405_08635`:
 
 -/
 
-@[expose] public section
+public section
 
 open Filter Topology
 
@@ -135,6 +131,7 @@ section NonlinearSystem
 $\mathbb{R}^M \times \mathbb{R}^M$: a pair $(x, y) \in \mathbb{R}^M \times \mathbb{R}^M$ solves the
 system specified by $\beta_k : \mathbb{R}^M \times \mathbb{R}^M \to \mathbb{R}^M$ and target vectors
 $b^k \in \mathbb{R}^M$ ($k \in \mathrm{Fin}\,W$) if $\beta_k(x, y) = b^k$ for every $k$. -/
+@[expose]
 def IsNonlinearSystemSol {M W : ℕ}
     (β : Fin W → EuclideanSpace ℝ (Fin M) × EuclideanSpace ℝ (Fin M) → EuclideanSpace ℝ (Fin M))
     (b : Fin W → EuclideanSpace ℝ (Fin M)) (x y : EuclideanSpace ℝ (Fin M)) : Prop :=
@@ -161,6 +158,7 @@ section SelfMappingFixedPoint
 
 /-- Self-mapping $\Gamma : \mathbb{R}^M \to \mathbb{R}^M$ assembled from $M$ scalar component
 functions $\gamma_j : \mathbb{R}^M \to \mathbb{R}$ via $\Gamma(z)_j = \gamma_j(z)$. -/
+@[expose]
 def coordOperator {M : ℕ} (γ : Fin M → EuclideanSpace ℝ (Fin M) → ℝ)
     (z : EuclideanSpace ℝ (Fin M)) : EuclideanSpace ℝ (Fin M) :=
   (WithLp.equiv 2 (Fin M → ℝ)).symm fun j ↦ γ j z
@@ -187,6 +185,7 @@ theorem forall_coord_eq_iff_coordOperator_eq {M : ℕ}
 
 /-- Fixed-point shift operator $T(x) = c + (x - \Gamma(x))$ associated with an operator equation
 $\Gamma(x) = c$ on an additive commutative group $E$. -/
+@[expose]
 def fixedPointShiftOp {E : Type*} [AddCommGroup E] (c : E) (Γ : E → E) (x : E) : E :=
   c + (x - Γ x)
 
@@ -239,6 +238,7 @@ section DoubledOperators
 
 /-- Doubled product-space self-mapping $B_k : \mathbb{R}^M \times \mathbb{R}^M \to
 \mathbb{R}^M \times \mathbb{R}^M$ given by $B_k(p) = (\beta_k(p), \beta_k(p))$. -/
+@[expose]
 def doubledOp {M W : ℕ}
     (β : Fin W → EuclideanSpace ℝ (Fin M) × EuclideanSpace ℝ (Fin M) → EuclideanSpace ℝ (Fin M))
     (k : Fin W) (p : EuclideanSpace ℝ (Fin M) × EuclideanSpace ℝ (Fin M)) :
@@ -272,6 +272,7 @@ theorem eq_iff_doubledOp_eq {M W : ℕ}
 /-- Product-space fixed-point operator
 $T_k(p) = (b^k, b^k) + (p - B_k(p))$ on $\mathbb{R}^M \times \mathbb{R}^M$, obtained by applying
 `fixedPointShiftOp` to the doubled target $(b^k, b^k)$ and doubled operator `doubledOp β k`. -/
+@[expose]
 def doubledFixedPointOp {M W : ℕ}
     (β : Fin W → EuclideanSpace ℝ (Fin M) × EuclideanSpace ℝ (Fin M) → EuclideanSpace ℝ (Fin M))
     (b : Fin W → EuclideanSpace ℝ (Fin M)) (k : Fin W) :
@@ -354,6 +355,7 @@ section CyclicSequentialAlgorithm
 
 /-- Zero-indexed cyclic control sequence $i(\ell) = \ell \bmod W \in \mathrm{Fin}\,W$ for a
 nonempty finite family of $W$ operators. -/
+@[expose]
 def cyclicIndex (W : ℕ) [NeZero W] (ℓ : ℕ) : Fin W :=
   ⟨ℓ % W, Nat.mod_lt ℓ (NeZero.pos W)⟩
 
@@ -374,6 +376,7 @@ theorem cyclicIndex_add_right (W : ℕ) [NeZero W] (ℓ : ℕ) :
 
 /-- Single update step $x \mapsto x + \lambda_\ell (T_{i(\ell)}(x) - x)$ of the Cyclic Sequential
 Algorithm (CSA) at iteration $\ell$ on a real module $E$. -/
+@[expose]
 def csaStep {E : Type*} [AddCommGroup E] [Module ℝ E] {W : ℕ} [NeZero W]
     (T : Fin W → E → E) (lam : ℕ → ℝ) (ℓ : ℕ) (x : E) : E :=
   x + lam ℓ • (T (cyclicIndex W ℓ) x - x)
@@ -391,6 +394,7 @@ theorem csaStep_apply {E : Type*} [AddCommGroup E] [Module ℝ E] {W : ℕ} [NeZ
 
 /-- Trajectory of the Cyclic Sequential Algorithm (CSA) starting at $x_0 \in E$ and applying
 `csaStep T lam ℓ` at step $\ell$. -/
+@[expose]
 def csaIter {E : Type*} [AddCommGroup E] [Module ℝ E] {W : ℕ} [NeZero W]
     (T : Fin W → E → E) (lam : ℕ → ℝ) (x₀ : E) (ℓ : ℕ) : E :=
   Nat.rec x₀ (fun k x ↦ csaStep T lam k x) ℓ
@@ -435,6 +439,7 @@ theorem csaIter_eq_self_of_mem_iInter_fixedPoints {E : Type*} [AddCommGroup E] [
 $\mathbb{R}^M \times \mathbb{R}^M$:
 $(x, y) \mapsto (x + \lambda_\ell (b^{i(\ell)} - \beta_{i(\ell)}(x, y)),\,
 y + \lambda_\ell (b^{i(\ell)} - \beta_{i(\ell)}(x, y)))$. -/
+@[expose]
 noncomputable def altCommonFixedPointStep {M W : ℕ} [NeZero W]
     (β : Fin W → EuclideanSpace ℝ (Fin M) × EuclideanSpace ℝ (Fin M) → EuclideanSpace ℝ (Fin M))
     (b : Fin W → EuclideanSpace ℝ (Fin M)) (lam : ℕ → ℝ) (ℓ : ℕ)
@@ -478,6 +483,7 @@ theorem altCommonFixedPointStep_eq_add_smul_sub {M W : ℕ} [NeZero W]
 /-- Trajectory of the Alternating Common Fixed Points Algorithm starting at
 $z_0 \in \mathbb{R}^M \times \mathbb{R}^M$ and applying `altCommonFixedPointStep β b lam ℓ` at step
 $\ell$. -/
+@[expose]
 noncomputable def altCommonFixedPointIter {M W : ℕ} [NeZero W]
     (β : Fin W → EuclideanSpace ℝ (Fin M) × EuclideanSpace ℝ (Fin M) → EuclideanSpace ℝ (Fin M))
     (b : Fin W → EuclideanSpace ℝ (Fin M)) (lam : ℕ → ℝ)
@@ -622,6 +628,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 /-- An operator $T : H \to H$ on a real inner product space is a *cutter* (also called a *directed
 operator*) if $\|x - T(x)\|^2 \le \langle x - T(x), x - q \rangle$ for all $x \in H$ and every
 fixed point $q \in \mathrm{Fix}(T)$. -/
+@[expose]
 def IsCutter (T : H → H) : Prop :=
   ∀ x, ∀ q ∈ Function.fixedPoints T, ‖x - T x‖ ^ 2 ≤ inner ℝ (x - T x) (x - q)
 
@@ -710,6 +717,7 @@ section DiagonalSubspaceProjection
 $\{(x, y) \in \mathbb{R}^M \times \mathbb{R}^M \mid x = y\}$ of the $L^2$-product Hilbert space
 `WithLp 2 (EuclideanSpace ℝ (Fin M) × EuclideanSpace ℝ (Fin M))`, sending $(x, y)$ to
 $(\tfrac{1}{2}(x + y), \tfrac{1}{2}(x + y))$. -/
+@[expose]
 noncomputable def diagSubspaceProj {M : ℕ}
     (z : WithLp 2 (EuclideanSpace ℝ (Fin M) × EuclideanSpace ℝ (Fin M))) :
     WithLp 2 (EuclideanSpace ℝ (Fin M) × EuclideanSpace ℝ (Fin M)) :=

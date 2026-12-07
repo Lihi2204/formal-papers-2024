@@ -1,5 +1,7 @@
 # A Compositional Atlas for Algebraic Circuits (`arXiv:2412.05481`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 A complete Lean 4 (`v4.36.0`) formalization of **Benjie Wang, Denis Deratani Mauá, Guy Van den Broeck, and YooJung Choi**, *"A Compositional Atlas for Algebraic Circuits"* (`arXiv:2412.05481`).
 
 Every definition, algorithm, lemma, proposition, theorem, corollary, example, case study, and `#P`-hardness reduction in the paper (Theorems 1–10, Algorithms 1–5, Lemma 1, Proposition 1, Corollary 1, Appendix A Lemma and Corollary, Tables 1–3, Examples 1–4, Figures 1–3, and all 7 case studies) is formalized and proved unconditionally under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2412_05481`, with zero `sorry`s, zero custom axioms, and zero megatheorem axioms. Seven subtle boundary hypotheses in the source preprint are documented with compiling standard-Lean-axioms counterexamples and sharp repairs in [Formalization Notes](#formalization-notes).
@@ -9,7 +11,7 @@ Every definition, algorithm, lemma, proposition, theorem, corollary, example, ca
 - **Title**: *A Compositional Atlas for Algebraic Circuits*
 - **Author(s)**: Benjie Wang, Denis Deratani Mauá, Guy Van den Broeck, YooJung Choi
 - **Copyright**: Copyright © 2024 Benjie Wang, Denis Deratani Mauá, Guy Van den Broeck, YooJung Choi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2412.05481 (`arXiv:2412.05481`); arXiv:2412.05481
+- **Source**: https://arxiv.org/abs/2412.05481 (`arXiv:2412.05481v2`); arXiv:2412.05481
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

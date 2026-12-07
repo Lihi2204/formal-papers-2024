@@ -1,5 +1,7 @@
 # A divisor generating $q$-series identity and its applications to probability theory and random graphs
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Archit Agarwal, Subhash Chand Bhoria, Pramod Eyyunni, and Bibekananda Maji, *A divisor generating $q$-series identity and its applications to probability theory and random graphs* (`arXiv:2405.01877`).
 
 ## Formalization Notes

@@ -1,8 +1,10 @@
-# *$K$-frames for Super Hilbert Spaces* (`arXiv:2407.00857v1`)
+# *$K$-frames for Super Hilbert Spaces* (`arXiv:2407.00857v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-The items below record compiled claims in `main.tex` (`arXiv:2407.00857v1`) where the literal statement does not hold under the paper's standing assumptions, together with compiling Lean 4 counterexamples and the amended statements proved in this formalization.
+The items below record compiled claims in `main.tex` (`arXiv:2407.00857v2`) where the literal statement does not hold under the paper's standing assumptions, together with compiling Lean 4 counterexamples and the amended statements proved in this formalization.
 
 ### 1. Proposition 1.19 (, `main.tex:175–181`)
 
@@ -30,14 +32,14 @@ The items below record compiled claims in `main.tex` (`arXiv:2407.00857v1`) wher
 - **Title**: *$K-$frames for Super Hilbert Spaces*
 - **Author(s)**: Najib Khachiaa
 - **Copyright**: Copyright © 2024 Najib Khachiaa (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2407.00857 (`arXiv:2407.00857v1`); arXiv math.FA (2024)
+- **Source**: https://arxiv.org/abs/2407.00857 (`arXiv:2407.00857v2`); arXiv math.FA (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview
 
-This project formalizes the mathematical content of Najib Khachiaa's preprint *"$K-$frames for Super Hilbert Spaces"* (`arXiv:2407.00857v1`, `main.tex`) in Lean 4. Every definition, lemma, proposition, theorem, corollary, and constructed example across Sections 1 and 2.1–2.4 is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and no additional axioms.
+This project formalizes the mathematical content of Najib Khachiaa's preprint *"$K-$frames for Super Hilbert Spaces"* (`arXiv:2407.00857v2`, `main.tex`) in Lean 4. Every definition, lemma, proposition, theorem, corollary, and constructed example across Sections 1 and 2.1–2.4 is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and no additional axioms.
 
 Super Hilbert spaces $H_1 \oplus H_2$ are modeled directly on Mathlib's $L^2$-product Hilbert space `WithLp 2 (H₁ × H₂)`, sequence spaces on `lp (fun _ : ι ↦ 𝕜) 2` over arbitrary scalar fields `[RCLike 𝕜]`, and block operators $K \oplus L$ on `ContinuousLinearMap.blockOp K 0 0 L`, building directly on upstream `PaperLib` infrastructure for Douglas factorization (`DouglasFactorization`), frame synthesis/analysis operators (`FrameSynthesis`), minimal frames (`MinimalFrame`), and $2 \times 2$ block operators (`BlockOperator`).
 
@@ -59,4 +61,4 @@ Super Hilbert spaces $H_1 \oplus H_2$ are modeled directly on Mathlib's $L^2$-pr
   - Families are indexed over arbitrary types `{ι : Type*}` where the paper writes $n \ge 1$ (specializing to `ℕ` for separable existence and concrete $\ell^2(\mathbb{N}, \mathbb{C})$ witnesses).
   - Non-degeneracy hypotheses omitted tacitly in the paper are stated explicitly where mathematically required: `[Nontrivial H]` in Proposition 1.15 (`isKMinimalFrame_iff_existsUnique_isKDualFrame`), `[Nontrivial H₂]` in Corollary 2.15 (`not_isFrameSeq_directSumSeq_of_isRieszBasis`), and `[Nonempty ι]` in Proposition 2.22 (`not_orthonormal_directSumSeq`).
   - Redundant hypotheses in Proposition 2.16 (`IsKFrame (directSumOp K L) (directSumSeq x y)`) and Proposition 2.23(i),(ii),(iii)(a) ($L \neq 0$, $K \neq 0$) are dropped since the stated conclusions hold unconditionally.
-- **Source statement discrepancies**: Three statements in `arXiv:2407.00857v1` (Proposition 1.19, Lemma 2.19, and Proposition 2.26 / Corollary 2.27) require reformulation or an additional co-isometry hypothesis; compiling counterexamples on $\ell^2(\mathbb{N}, \mathbb{C})$ and repaired sharp theorems are documented in `## Formalization Notes`.
+- **Source statement discrepancies**: Three statements in `arXiv:2407.00857v2` (Proposition 1.19, Lemma 2.19, and Proposition 2.26 / Corollary 2.27) require reformulation or an additional co-isometry hypothesis; compiling counterexamples on $\ell^2(\mathbb{N}, \mathbb{C})$ and repaired sharp theorems are documented in `## Formalization Notes`.

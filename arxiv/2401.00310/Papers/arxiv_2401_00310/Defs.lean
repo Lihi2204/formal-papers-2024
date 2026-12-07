@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Zuyev, Peter Benner, "Iterative
    approximations of periodic trajectories for nonlinear systems with discontinuous inputs",
-   arXiv:2401.00310 (v1), https://arxiv.org/abs/2401.00310v1, DOI:
+   arXiv:2401.00310 (v4), https://arxiv.org/abs/2401.00310v4, DOI:
    https://doi.org/10.1109/LCSYS.2025.3579409. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,7 +26,7 @@ import PaperLib.Analysis.ODE.Caratheodory
 # Carriers, Carathéodory Boundary Value Problems, and Operator Setup
 
 This module formalizes Section 1 and the operator definitions of Section 2 of Zuyev and Benner
-(`arXiv:2401.00310v1`):
+(`arXiv:2401.00310v4`):
 
 - State space $\mathbb{R}^n$ equipped with the Euclidean norm (`StateVec n`), matrices with the
   induced Euclidean $2$-norm (`open scoped Matrix.Norms.L2Operator`), the trajectory Banach space

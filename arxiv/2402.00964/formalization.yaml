@@ -24,7 +24,8 @@ sources:
     year: 2024
     url: "https://arxiv.org/abs/2402.00964v1"
     source_category: "arxiv"
-    arxiv: "2402.00964v1"
+    arxiv: "2402.00964"
+    arxiv_version: "v1"
     submitted_date: "2024-02-01"
     doi: "10.1007/978-3-642-13464-7_18"
     venue: "Formal Techniques for Distributed Systems, Joint 12th IFIP WG 6.1 International Conference, FMOODS 2010 and 30th IFIP WG 6.1 International Conference, FORTE 2010. Lecture Notes in Computer Science 6117. Springer"

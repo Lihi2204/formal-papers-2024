@@ -1,5 +1,7 @@
 # Type-$B$ Analogue of Bell Numbers Using Rota's Umbral Calculus Approach (`arXiv:2406.16393v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Eli Bagno and David Garber, *"Type-B analogue of Bell numbers using Rota's Umbral calculus approach"*, EPTCS 403, 2024, pp. 43–48 (`arXiv:2406.16393v1`).
 
 ## Formalization Notes

@@ -19,7 +19,7 @@ import TauCeti.Combinatorics.Enumerative.Catalan
 # Narayana and Kreweras Refinements of Two-Row Rectangular Tableaux
 
 This module formalizes the Narayana and Kreweras enumerative refinements of $\alpha$ from Section 2
-of `arXiv:2410.04860v2`, proved under standard Lean
+of `arXiv:2410.04860v1`, proved under standard Lean
 axioms (while near-rectangular and skew two-row shapes `\label{cor:More shapes}` live in
 `NearRectSkewTableaux.lean`).
 
@@ -39,12 +39,12 @@ axioms (while near-rectangular and skew two-row shapes `\label{cor:More shapes}`
 
 ## Source correspondence
 
-Anchored to `Paper__Clean_for_ArXiv_.tex` (`arXiv:2410.04860v2`,
+Anchored to `Paper__Clean_for_ArXiv_.tex` (`arXiv:2410.04860v1`,
 Section 2, lines 273–296).
 
 ## Formalization Notes
 
-Three quantitative errata in Section 2 lines 280, 288, and 293 of `arXiv:2410.04860v2` are
+Three quantitative errata in Section 2 lines 280, 288, and 293 of `arXiv:2410.04860v1` are
 documented via genuine counterexamples and repaired theorems in this module.
 -/
 
@@ -264,7 +264,7 @@ theorem card_twoRowRectFixedTotal_topRowGapMultiset_eq_krewerasNumber {n : ℕ} 
   exact Nat.eq_div_of_mul_eq_left (Finset.prod_pos fun _ _ ↦ Nat.factorial_pos _).ne'
     (card_twoRowRectFixedTotal_topRowGapMultiset_mul_factorial hn μ hpos hsum)
 
-/-- Counterexample to the Kreweras formula in Section 2 line 280 (`arXiv:2410.04860v2`):
+/-- Counterexample to the Kreweras formula in Section 2 line 280 (`arXiv:2410.04860v1`):
 at $N = 3, m = 2, \mu = \{1, 2\}$, there are $3$ Dyck paths of semilength $3$ with peak-up-run
 type $\{1, 2\}$, whereas `N^{\underline{m}} / \prod_j \mu_j!` yields $3 \cdot 2 / 1 = 6$. -/
 theorem erratum_line_280_kreweras_counterexample :
@@ -281,7 +281,7 @@ theorem erratum_line_280_kreweras_counterexample :
   refine ⟨h, by rw [hprod]; decide⟩
 
 /-- Counterexample to the $k \ge 1$ restriction in `\label{cor:321_bij2}` (line 288 of
-`arXiv:2410.04860v2`): at $n = 4, m = 2$, requiring $1 \le T.\mathrm{extraCount}$ leaves only $1$
+`arXiv:2410.04860v1`): at $n = 4, m = 2$, requiring $1 \le T.\mathrm{extraCount}$ leaves only $1$
 tableau, whereas `Nat.narayanaNumber 3 2 = 3` (which equals the unrestricted $k \ge 0$ count). -/
 theorem erratum_line_288_cor321_bij2_counterexample :
     (Finset.univ.filter fun T : TwoRowRectFixedTotal 4 ↦
@@ -378,7 +378,7 @@ theorem erratum_line_288_cor321_bij2_counterexample :
       rw [card_rightToLeftMinValues, hpos]; decide
   rw [he, hfilt, Finset.card_singleton]; exact ⟨rfl, by decide⟩
 
-/-- Counterexample to Eq. (293) of `\label{cor:321_bij2}` (`arXiv:2410.04860v2`, lines 293–295):
+/-- Counterexample to Eq. (293) of `\label{cor:321_bij2}` (`arXiv:2410.04860v1`, lines 293–295):
 at $n = 5, m = 2$, the top-row entry sets `{0, 1}` and `{0, 3}` (0-indexed) both induce gap
 multiset `{1, 3}`, yet occur $3$ times and $1$ time respectively in `TwoRowRectFixedTotal 5`, while
 the repaired multiset count is `krewerasNumber 4 2 {1, 3} = 4` (paper formula yields $20$). -/

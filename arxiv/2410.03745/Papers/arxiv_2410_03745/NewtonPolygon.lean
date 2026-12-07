@@ -35,16 +35,15 @@ characterizations, Lemma 5.2, and Proposition 5.3 (1)--(3) in Section 5.2 of Dav
   $\Omega$, ceiling formula for $\tau_m$, and dimension / interior lattice-point count.
 
 ## Source correspondence
-- `\label{Abelminus1}` parameter-derivative bound (`main.tex:1224-1231`):
+- Equation (5.2) parameter-derivative bound (`main.tex:1224-1231`):
   `derivation_aeval_eq_mvMapCoeffsAlg`, `puiseuxHighestExp_derivation_aeval_div_le_zero`.
-- `\label{Pineq}` (`main.tex:1344-1362`): `curveNewtonPolygon`, `curveBoundaryVertex`,
+- Equation (5.8) (`main.tex:1344-1362`): `curveNewtonPolygon`, `curveBoundaryVertex`,
   `curveBoundaryVertex_mem_curveNewtonPolygon`, `mem_curveNewtonPolygon_iff_le`,
   `mem_curveNewtonPolygon_iff`, `mem_interior_curveNewtonPolygon_iff`.
-- Lemma 5.2 (`\label{NewtonLem}`, `main.tex:1363-1379`): `newton_lemma`.
-- Proposition 5.3 and Remark 5.4 (`\label{NewtonCor}`,
-  `main.tex:1381-1430`): `abelOmegaMonomials`, `abelOmegaPolySpace`, `abelTau`,
-  `newton_corollary_pi_zero`, `newton_corollary_pi_zero_theta`, `newton_corollary_tau`,
-  `newton_corollary_dim`.
+- Lemma 5.2 (`main.tex:1363-1379`): `newton_lemma`.
+- Proposition 5.3 and Remark 5.4 (`main.tex:1381-1430`): `abelOmegaMonomials`,
+  `abelOmegaPolySpace`, `abelTau`, `newton_corollary_pi_zero`, `newton_corollary_pi_zero_theta`,
+  `newton_corollary_tau`, `newton_corollary_dim`.
 
 ## Formalization Notes
 None.

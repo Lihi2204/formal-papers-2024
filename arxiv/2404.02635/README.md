@@ -1,13 +1,15 @@
 # Inexact Regularized Proximal Newton Method without Line Search (`arXiv:2404.02635`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Simeon vom Dahl and Christian Kanzow, *An Inexact Regularized Proximal
-Newton Method without Line Search* (`arXiv:2404.02635v1`), built on canonical `Mathlib`, `TauCeti`,
+Newton Method without Line Search* (`arXiv:2404.02635v2`), built on canonical `Mathlib`, `TauCeti`,
 and `PaperLib` carriers over `EuclideanSpace ℝ (Fin d)` and `EReal` under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-Source checked: `RegProxNewton_PP.tex` (`arXiv:2404.02635v1`, 2024-04-08,
+Source checked: `RegProxNewton_PP.tex` (`arXiv:2404.02635v2`, 2024-04-08,
 Simeon vom Dahl and Christian Kanzow, *An Inexact Regularized Proximal Newton Method without
 Line Search*).
 
@@ -15,7 +17,7 @@ Line Search*).
 
 ### Note 1 — Omitted `r(x^k) = 0` Stopping Condition in Algorithm 1
 
-**Compiled source locations** (`RegProxNewton_PP.tex`, `arXiv:2404.02635v1`):
+**Compiled source locations** (`RegProxNewton_PP.tex`, `arXiv:2404.02635v2`):
 - `Algorithm 1`, lines 410–437
 - `Remark 2`, lines 394–405
 - `Lemma 3(b)`, lines 476–484
@@ -81,7 +83,7 @@ The formalized statements explicitly add the non-stationarity guard (which match
 
 ### Note 2 — Singular Subproblem Hessian at Stationary Iterates under Assumption 2
 
-**Compiled source locations** (`RegProxNewton_PP.tex`, `arXiv:2404.02635v1`):
+**Compiled source locations** (`RegProxNewton_PP.tex`, `arXiv:2404.02635v2`):
 - `Lemma 14`, lines 1040–1043
 - `Lemma 16`, lines 1099–1106
 - `Lemma 17`, lines 1158–1175
@@ -134,7 +136,7 @@ The formalized local lemmas add the hypothesis `P.proxRes (run.x k) ≠ 0` to
 - **Title**: *An Inexact Regularized Proximal Newton Method without Line Search*
 - **Author(s)**: Simeon vom Dahl, Christian Kanzow
 - **Copyright**: Copyright © 2024 Simeon vom Dahl, Christian Kanzow (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2404.02635 (`arXiv:2404.02635v1`, submitted 2024-04-03, updated 2024-04-08); arXiv math.OC (2024)
+- **Source**: https://arxiv.org/abs/2404.02635 (`arXiv:2404.02635v2`, submitted 2024-04-03, updated 2024-04-08); arXiv math.OC (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Formalization Code Authors & License**: Google DeepMind; Apache License 2.0 (`Apache-2.0`)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -143,7 +145,7 @@ The formalized local lemmas add the hypothesis `P.proxRes (run.x k) ≠ 0` to
 ## Scope
 
 - **Mathematical scope**: Covers all definitions, assumptions, lemmas, theorems, and corollaries
-  in Sections 1–5 of `RegProxNewton_PP.tex` (`arXiv:2404.02635v1`):
+  in Sections 1–5 of `RegProxNewton_PP.tex` (`arXiv:2404.02635v2`):
   - Composite optimization setup (`CompositeProblem`), standing regularity and boundedness
     assumptions (`AssumptionGeneral`), gradient/Hessian chain rules, stationarity and strong
     stationarity (`S*`, `X*`), proximal mapping, and proximal residual `r(x)`.

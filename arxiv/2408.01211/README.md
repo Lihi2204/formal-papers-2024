@@ -1,6 +1,8 @@
-# Descents and Inversions in Powers of Permutations (`arXiv:2408.01211v1`)
+# Descents and Inversions in Powers of Permutations (`arXiv:2408.01211v2`)
 
-Lean 4 formalization of *Descents and inversions in powers of permutations* by Stijn Cambie and Jun Yan (`arXiv:2408.01211v1`, `math.CO`, 2024).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *Descents and inversions in powers of permutations* by Stijn Cambie and Jun Yan (`arXiv:2408.01211v2`, `math.CO`, 2024).
 
 ## Formalization Notes
 
@@ -13,14 +15,14 @@ Lean 4 formalization of *Descents and inversions in powers of permutations* by S
 - **Title**: *Descents and inversions in powers of permutations*
 - **Author(s)**: Stijn Cambie, Jun Yan
 - **Copyright**: Copyright © 2024 Stijn Cambie, Jun Yan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2408.01211 (`arXiv:2408.01211v1`); arXiv math.CO (2024)
+- **Source**: https://arxiv.org/abs/2408.01211 (`arXiv:2408.01211v2`); arXiv math.CO (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Foundations
 
-Every formalizable theorem, proposition, lemma, claim, remark, and concrete example across Sections 1–3 of `arXiv:2408.01211v1` is formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms, zero imported megatheorems, and zero `sorry`s:
+Every formalizable theorem, proposition, lemma, claim, remark, and concrete example across Sections 1–3 of `arXiv:2408.01211v2` is formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms, zero imported megatheorems, and zero `sorry`s:
 
 - **Section 1 & Section 2 (Expected descents and inversions in $\pi^k$)**:
   - Exact pair-image counts in $\mathfrak{S}_n$ for $\pi^k(i) = x$ and $\pi^k(j) = y$ across all seven incidence types: the symmetry lemmas (Lemma 2.1, Lemma 2.2), the Type-1 formula (`line 147`), and the four exact divisor-function formulas (Lemmas 2.3–2.6).

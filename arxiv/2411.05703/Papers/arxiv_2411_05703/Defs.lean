@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mithilesh Kumar, "On properties of Schmidt
-   Decomposition", arXiv:2411.05703 (v1), https://arxiv.org/abs/2411.05703. Original paper
+   Decomposition", arXiv:2411.05703 (v2), https://arxiv.org/abs/2411.05703. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Analysis.Complex.Order
 # Core Quantum State, Local Unitary, and Reduced Density Matrix Definitions
 
 Formalizes the pure-state, local-unitary, partial-trace, purification, and subsystem-matricization
-foundations of Mithilesh Kumar, *"On properties of Schmidt Decomposition"*, `arXiv:2411.05703v1`,
+foundations of Mithilesh Kumar, *"On properties of Schmidt Decomposition"*, `arXiv:2411.05703v2`,
 built on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers (`EuclideanSpace ℂ`,
 `QuantumInformation.IsNormalizedState`, `Matrix.IsDensityMatrix`, `Matrix.partialTraceRight`,
 `Matrix.partialTraceLeft`, `Matrix.piKronecker`, and `Matrix.unitaryGroup`).

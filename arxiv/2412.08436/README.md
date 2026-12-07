@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2412.08436`
 
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Piotr Pokora, *"On Poincaré polynomials for plane curves with
 quasi-homogeneous singularities"*.
 
@@ -50,7 +52,7 @@ below.
 ### Theorem 2.5: Missing `d₁ = mdr(f)` Hypothesis
 
 - **Compiled source location**: `source.tex`, lines 188–196
-  (Section 2, `arXiv:2412.08436v2`, Bull. London Math. Soc. 2025, DOI
+  (Section 2, `arXiv:2412.08436v5`, Bull. London Math. Soc. 2025, DOI
   `10.1112/blms.70112`).
 - **Discrepancy**: Theorem 2.5 is stated in the paper as:
   > Let $C : f = 0$ be a reduced curve in $\mathbb{P}^2_{\mathbb{C}}$. One has

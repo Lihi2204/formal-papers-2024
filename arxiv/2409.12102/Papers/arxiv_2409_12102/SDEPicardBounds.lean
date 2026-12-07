@@ -41,8 +41,7 @@ estimates on every compact horizon $[0, T]$:
 
 ## Source correspondence
 
-Corresponds to `Chapter2/ch2-preliminaries.tex`
-(`arXiv:2409.12102v1`, §2.4, Theorem 2.5, `\label{thm: SDE Solution Existence and Uniqueness}`).
+Corresponds to `Chapter2/ch2-preliminaries.tex` (`arXiv:2409.12102v1`, §2.4, Theorem 2.5).
 -/
 
 public section

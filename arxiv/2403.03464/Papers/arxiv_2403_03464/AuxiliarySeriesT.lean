@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Peter Bouwknegt, Shane Chern, Bolin Han,
-   "q-Identities for parafermion theories", arXiv:2403.03464 (v1),
+   "q-Identities for parafermion theories", arXiv:2403.03464 (v2),
    https://arxiv.org/abs/2403.03464. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2403_03464.AuxiliarySeries
 # Closed-Form Evaluations and Parity Specializations for $T_M$ and $\widetilde{T}_M$
 
 This module completes Appendix B (Lemma `\ref{le:T-Exp}`) of Bouwknegt, Chern, and Han,
-*"q-Identities for parafermion theories"* (`arXiv:2403.03464v1`), proving the closed-form product
+*"q-Identities for parafermion theories"* (`arXiv:2403.03464v2`), proving the closed-form product
 evaluations and even/odd parity specializations for the five-variable constrained auxiliary series
 $T_M$ and $\widetilde{T}_M$ in Lean with standard axioms.
 

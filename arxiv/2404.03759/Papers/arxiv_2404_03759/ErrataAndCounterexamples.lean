@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ege C. Kaya, Abolfazl Hashemi, "Localized
-   Distributional Robustness in Submodular Multi-Task Subset Selection", arXiv:2404.03759 (v1),
-   https://arxiv.org/abs/2404.03759v1, DOI: https://doi.org/10.1109/TSP.2024.3492165. Original
+   Distributional Robustness in Submodular Multi-Task Subset Selection", arXiv:2404.03759 (v3),
+   https://arxiv.org/abs/2404.03759v3, DOI: https://doi.org/10.1109/TSP.2024.3492165. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,10 +25,10 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Errata and Genuine-Carrier Counterexamples for `arXiv:2404.03759v1`
+# Errata and Genuine-Carrier Counterexamples for `arXiv:2404.03759v3`
 
 This module formalizes compiling genuine-carrier counterexamples (satisfying every standing
-assumption of `arXiv:2404.03759v1`: normalized monotone submodular tasks `IsPolymatroidFn`,
+assumption of `arXiv:2404.03759v3`: normalized monotone submodular tasks `IsPolymatroidFn`,
 reference distribution `IsProbDist Q`, regularization `0 < lam`, and cardinality bound `1 ≤ K`)
 for the KL-regularized DRO, algorithmic, and boundary errata (see `LpDroErrata.lean` for
 `\eqref{eq:equivalence}` and `L205`):
@@ -64,7 +64,7 @@ for the KL-regularized DRO, algorithmic, and boundary errata (see `LpDroErrata.l
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2404.03759v1`):
+* `main.tex` (`arXiv:2404.03759v3`):
   `L216` (Algorithm 1), `L398`, `L403`, `L502–531`, `L564`,
   `L601–613` (`\eqref{eq:therelation}`), and `L631–643`.
 -/

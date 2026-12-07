@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Younes Belkouchi, Jean-Christophe Pesquet,
    Audrey Repetti, Hugues Talbot, "Learning truly monotone operators with applications to
-   nonlinear inverse problems", arXiv:2404.00390 (v1), https://arxiv.org/abs/2404.00390v1.
+   nonlinear inverse problems", arXiv:2404.00390 (v2), https://arxiv.org/abs/2404.00390v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ Gâteaux-differentiable strongly monotone operators, bijectivity under positive 
 monotonicity, gradient-plus-skew-symmetric decompositions, monotonicity penalty equivalences,
 non-closure of monotone operators under composition, and a nonlinear non-gradient witness on
 `EuclideanSpace ℝ (Fin 2)` for Belkouchi, Pesquet, Repetti, and Talbot, *Learning truly monotone
-operators with applications to nonlinear inverse problems* (`arXiv:2404.00390v1`), Section 3.
+operators with applications to nonlinear inverse problems* (`arXiv:2404.00390v2`), Section 3.
 
 ## Main declarations
 
@@ -67,7 +67,7 @@ operators with applications to nonlinear inverse problems* (`arXiv:2404.00390v1`
 
 ## Source correspondence
 
-Corresponds to `arXiv:2404.00390v1`, Section 3 (`main_learning_monotone.tex`):
+Corresponds to `arXiv:2404.00390v2`, Section 3 (`main_learning_monotone.tex`):
 - Lemma 3.2 (`\label{lem:eigenvalues}`, `\eqref{e:lambdamin}`):
   `minEigenvalue_eq_sub_maxAbsEigenvalue`.
 - Proposition 3.3 (`\label{prop:jacobianmonotony}`, `\eqref{cor:mono-sym:def-lmin}`):

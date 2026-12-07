@@ -1,18 +1,20 @@
-# Formalization of `arXiv:2408.11651v2`: Boolean Basis, Formula Size, and Number of Modal Operators
+# Formalization of `arXiv:2408.11651v4`: Boolean Basis, Formula Size, and Number of Modal Operators
+
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Boolean basis, formula size, and number of modal operators*
 - **Author(s)**: Christoph Berkholz, Dietrich Kuske, Christian Schwarz
 - **Copyright**: Copyright © 2025 Christoph Berkholz, Dietrich Kuske, Christian Schwarz (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2408.11651 (`arXiv:2408.11651v2`); DOI: https://doi.org/10.46298/lmcs-21(3:10)2025; Logical Methods in Computer Science, Volume 21, Issue 3 (July 28, 2025) lmcs:14094
+- **Source**: https://arxiv.org/abs/2408.11651 (`arXiv:2408.11651v4`); DOI: https://doi.org/10.46298/lmcs-21(3:10)2025; Logical Methods in Computer Science, Volume 21, Issue 3 (July 28, 2025) lmcs:14094
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview and Formalization Scope
 
-This folder formalizes the compiled version `arXiv:2408.11651v2` (`final.tex`, published in *Logical Methods in Computer Science*, Vol. 21, Issue 3, July 28, 2025) completely under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and no additional axioms.
+This folder formalizes the compiled version `arXiv:2408.11651v4` (`final.tex`, published in *Logical Methods in Computer Science*, Vol. 21, Issue 3, July 28, 2025) completely under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and no additional axioms.
 
 All definitions, propositions, lemmas, theorems, corollaries, and examples in the compiled paper are formalized on shared modal-logic and Boolean-basis carriers (`PaperLib.Logic.Modal.{BooleanOp,PropBasis,ModalBasis}`), using the paper's assumption of an infinite variable type (`[Infinite V]`) where completeness or variable-freshness requires arbitrarily many propositional variables:
 
@@ -43,15 +45,15 @@ Two small proof-step discrepancies in the proofs of `Proposition 3.11(1)` and `L
 
 ## Formalization Notes
 
-**Source**: Christoph Berkholz, Dietrich Kuske, and Christian Schwarz, *Boolean basis, formula size, and number of modal operators*, `arXiv:2408.11651v2` (*Logical Methods in Computer Science*, Vol. 21, Issue 3, July 28, 2025, DOI `10.46298/lmcs-21(3:10)2025`), compiled file `final.tex`.
+**Source**: Christoph Berkholz, Dietrich Kuske, and Christian Schwarz, *Boolean basis, formula size, and number of modal operators*, `arXiv:2408.11651v4` (*Logical Methods in Computer Science*, Vol. 21, Issue 3, July 28, 2025, DOI `10.46298/lmcs-21(3:10)2025`), compiled file `final.tex`.
 
-All numbered theorems, propositions, lemmas, and corollaries in `arXiv:2408.11651v2` hold verbatim. Two intermediate displays/claims inside proofs require small corrections, documented below together with compiling counterexamples and repaired statements in Lean 4 under standard Lean axioms.
+All numbered theorems, propositions, lemmas, and corollaries in `arXiv:2408.11651v4` hold verbatim. Two intermediate displays/claims inside proofs require small corrections, documented below together with compiling counterexamples and repaired statements in Lean 4 under standard Lean axioms.
 
 ---
 
 ### 1. Boole--Shannon single-occurrence identity in the proof of Proposition 3.11(1)
 
-- **Compiled location**: `final.tex` (`arXiv:2408.11651v2`), Proposition 3.11, proof of part (1), lines 1218–1222.
+- **Compiled location**: `final.tex` (`arXiv:2408.11651v4`), Proposition 3.11, proof of part (1), lines 1218–1222.
 - **Discrepancy**: Starting from $(p_k \land \alpha) \lor (\lnot p_k \land \beta)$, the proof displays the formula
   $$(\alpha \land \beta) \lor \bigl(\lnot(\alpha \land \beta) \land (p_k \leftrightarrow (\alpha \land \lnot \beta))\bigr)$$
   as an equivalent $\mathrm{PL}[\mathrm{DMor}_\leftrightarrow]$-formula with at most one occurrence of $p_k$. However, under any valuation $I$ with $I(p_k) = \mathsf{false}$ and $\alpha = \bot$, $\beta = \bot$, the formula $(p_k \land \alpha) \lor (\lnot p_k \land \beta)$ evaluates to $\mathsf{false}$, whereas $(\alpha \land \beta) \lor (\lnot(\alpha \land \beta) \land (p_k \leftrightarrow (\alpha \land \lnot \beta)))$ evaluates to $(\bot \land \bot) \lor (\top \land (\mathsf{false} \leftrightarrow \bot)) = \mathsf{true}$.
@@ -64,7 +66,7 @@ All numbered theorems, propositions, lemmas, and corollaries in `arXiv:2408.1165
 
 ### 2. Odd-norm leaf-splitting bound in the proof of Lemma 4.5
 
-- **Compiled location**: `final.tex` (`arXiv:2408.11651v2`), Lemma 4.5, lines 2324–2330, 2336–2337, and 2343–2346.
+- **Compiled location**: `final.tex` (`arXiv:2408.11651v4`), Lemma 4.5, lines 2324–2330, 2336–2337, and 2343–2346.
 - **Discrepancy**: For a formula $\varphi \in \mathrm{ML}[\mathrm{DMor}_\leftrightarrow]$ with leaf count $m = \|\varphi\| \ge 2$, the proof argues from $\|\alpha\| = m - \|\beta\| + 1 < m - m/2 + 1 = m/2 + 1$ that $\|\alpha\| \le m/2$ (lines 2326 and 2346). Because $\|\alpha\|$ and $m$ are integers, $\|\alpha\| < m/2 + 1$ only implies $\|\alpha\| \le m/2$ when $m$ is even; when $m$ is odd it yields $2\|\alpha\| \le m + 1$. Specifically, for $m = 3$ and $\varphi = (p_1 \land p_2) \land p_3$, any single-occurrence split $\varphi = \alpha(\beta)$ with $\beta = f\langle \beta_1, \beta_2 \rangle$, $f \in \{\land, \lor, \leftrightarrow\}$, $\|\beta\| > 3/2$, and $\|\beta_1\|, \|\beta_2\| \le 3/2$ forces $\|\beta\| = 2$ and $\|\alpha\| = 2 > 3/2$. In addition, line 2336 writes that each child of $\beta$ has strictly fewer than $\|\varphi\|/2$ leaves, whereas at $m = 2$ both children have $1 \le 2/2$ (not $< 2/2$) leaves, and at odd $m \ge 3$ the induction step applies to $\|\alpha\| \le (m + 1)/2$ rather than $m/2$.
 - **Counterexample in Lean**: `Papers.arxiv_2408_11651.not_exists_half_leaf_split_three` in `Papers/arxiv_2408_11651/CollapseS5.lean`.
 - **Repair**: Using the exact integer bounds $2\|\alpha\| \le \|\varphi\| + 1$, $\|\varphi\| < 2\|\beta\|$, and $2\|\beta_1\|, 2\|\beta_2\| \le \|\varphi\|$ (`Papers.arxiv_2408_11651.exists_balanced_leaf_split`) together with an explicit inductive invariant covering $1 \le m \le 5$ and $(m + 1)^8 \le 4m^8$ for $m \ge 6$ (`exists_balanced_classS5_pow`), Lemma 4.5 (`exists_balanced_classS5`, depth $\le 8(1 + \log_2 \|\varphi\|)$) holds as stated.

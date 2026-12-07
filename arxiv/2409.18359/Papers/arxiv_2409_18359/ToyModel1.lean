@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Roberto Molinaro, Samuel Lanthaler, Bogdan
    Raonić, Tobias Rohner, Victor Armegioiu, Stephan Simonis, Dana Grund, Yannick Ramic, Zhong Yi
    Wan, Fei Sha, Siddhartha Mishra, Leonardo Zepeda-Núñez, "Generative AI for fast and accurate
-   statistical computation of fluids", arXiv:2409.18359 (v1), https://arxiv.org/abs/2409.18359.
+   statistical computation of fluids", arXiv:2409.18359 (v2), https://arxiv.org/abs/2409.18359.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ public import TauCeti.Probability.Distributions.Uniform.Basic
 # Toy Model 1: Input Sensitivity Mismatch and Statistical Convergence of Diffusion Denoisers
 
 This module formalizes Toy Model 1 from *Generative AI for fast and accurate statistical
-computation of fluids* (`arXiv:2409.18359v1`) in Lean with standard axioms.
+computation of fluids* (`arXiv:2409.18359v2`) in Lean with standard axioms.
 
 In Toy Model 1, a sequence of multi-scale one-dimensional maps
 $$\mathcal{S}^\Delta(\bar{u}) = m(\bar{u}) + s_N(\bar{u}), \qquad s_N(\bar{u}) = \Lambda(N\bar{u}),

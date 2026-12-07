@@ -46,11 +46,11 @@ approximations method for smooth constrained minimization problems* (`arXiv:2402
 ## Source correspondence
 
 Compiled TeX `ex_article_rev2.tex` (`arXiv:2402.15022`):
-- Lemma 4.1 (`\label{th:1}`, lines 390–435): `mta_descent_step`,
+- Lemma 4.1 (lines 390–435): `mta_descent_step`,
   `compositeObj_le_sub_of_isMTADescent`, `mtaSubproblemFeasibleSet_subset_feasibleSet`,
   `mem_feasibleSet_of_approxKKT_step`, `tendsto_step_norm_zero_of_summable`,
   `mta_iterates_feasible_bounded`, `mta_iterates_feasible_bounded_summable`.
-- Lemma 4.2 (`\label{lem:3}`, lines 440–473): `mta_multipliers_bounded`,
+- Lemma 4.2 (lines 440–473): `mta_multipliers_bounded`,
   `mta_multipliers_bounded_of_descent`.
 
 ## Formalization Notes

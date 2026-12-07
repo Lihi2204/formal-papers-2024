@@ -39,7 +39,7 @@ the closed centered unit cube $Q = [-\frac{1}{2}, \frac{1}{2}]^3$ with uniform d
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2410.12387v1`): §3 (`\label{sec:thick}`, lines
+* `main.tex` (`arXiv:2410.12387v2`): §3 (`\label{sec:thick}`, lines
   388–517, including `\label{lem:DBZ}` and `\label{thm:thick}`) and the uniform density $1$ remark
   in §4 (lines 530–537).
 -/

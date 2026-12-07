@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nataliya A. Balabanova, Manh Hong Duong,
    "Adaptive dynamics for individual payoff game-theoretic models of vaccination",
-   arXiv:2411.09519 (v1), https://arxiv.org/abs/2411.09519. Original paper copyright (c) 2024 the
+   arXiv:2411.09519 (v3), https://arxiv.org/abs/2411.09519. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -33,7 +33,7 @@ import TauCeti.Dynamics.Flow.OfLipschitz
 
 This module formalizes under standard Lean axioms the foundational objects and analytical
 infrastructure for the individual-payoff game-theoretic vaccination model and its adaptive
-dynamics studied by Balabanova and Duong (`arXiv:2411.09519v1`, Sections 2 and 3).
+dynamics studied by Balabanova and Duong (`arXiv:2411.09519v3`, Sections 2 and 3).
 
 ## Main declarations
 
@@ -68,7 +68,7 @@ dynamics studied by Balabanova and Duong (`arXiv:2411.09519v1`, Sections 2 and 3
 
 ## Formalization Notes
 
-* In `arXiv:2411.09519v1`, Section 2.1, Eq. (2.1) writes `-r p - π(p)(1 - P)` with lowercase `p`
+* In `arXiv:2411.09519v3`, Section 2.1, Eq. (2.1) writes `-r p - π(p)(1 - P)` with lowercase `p`
   in the first term, whereas substituting `p = ε P + (1 - ε) Q` in Eq. (2.3) gives
   `-r P - π(ε P + (1 - ε) Q)(1 - P)` matching Bauch and Earn (2004); `expectedPayoff` uses
   `-r * P - π p * (1 - P)` accordingly.

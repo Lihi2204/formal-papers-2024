@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yumeng Zhang, Xiaodan Shao, Hongyu Li,
    Bruno Clerckx, Rui Zhang, "Full-Space Wireless Sensing Enabled by Multi-Sector Intelligent
-   Surfaces", arXiv:2406.15945 (v1), https://arxiv.org/abs/2406.15945. Original paper copyright
+   Surfaces", arXiv:2406.15945 (v2), https://arxiv.org/abs/2406.15945. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.Probability.Distributions.Gaussian.ProperComplex.Moments
 /-!
 # Statistical Cramér–Rao Theory for Multi-Sector IS Self-Sensing
 
-This module grounds Section III.A of `arXiv:2406.15945v1` in canonical `TauCeti.Probability` and
+This module grounds Section III.A of `arXiv:2406.15945v2` in canonical `TauCeti.Probability` and
 `PaperLib.InformationTheory.FisherInformation` carriers under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -29,7 +29,7 @@ This module grounds Section III.A of `arXiv:2406.15945v1` in canonical `TauCeti.
 
 * Section III.A: `\label{eq_LogL}`,
   `\label{eq_CRB_conclusion}`.
-* Erratum 7 (`\label{eq_LogL}`, `arXiv:2406.15945v1`): the source prints
+* Erratum 7 (`\label{eq_LogL}`, `arXiv:2406.15945v2`): the source prints
   $-(N_{\mathrm{I}} N_{\mathrm{S}})^2 \log(\pi \sigma^2)$ (`printedLogLikelihoodSqTypo`) instead
   of $-N_{\mathrm{I}} N_{\mathrm{S}} \log(\pi \sigma^2)$ (`logLikelihood`).
 -/

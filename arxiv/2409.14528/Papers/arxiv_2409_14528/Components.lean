@@ -28,7 +28,7 @@ This module formalizes Section 4.1 after `thm:boom`:
   and path posets are isomorphic (`figIsoMA`, `figIsoMY`, `ex_figIsoM_not_iso`,
   `ex_figIsoM_not_iso_reverse`, `ex_figIsoM_matroid_iso`).
 
-All declarations live strictly inside `namespace Papers.«arxiv-2409.14528»`.
+All declarations live strictly inside `namespace Papers.arxiv_2409_14528`.
 -/
 
 public section
@@ -396,7 +396,7 @@ def transitiveTournament (n : ℕ) : MPDigraph (Fin n) {p : Fin n × Fin n // p.
   simple_nonloop _ _ hs ht _ := Subtype.ext (Prod.ext hs ht)
 
 /-- Example (Section 4.1, L1020): for `n > 2`, the transitive tournament `T_n` does not yield a
-multipath matroid (it contains Figure 4(A)). -/
+multipath matroid (it contains Figure 5(A), `subfig:avoidingA`). -/
 theorem ex_transitiveTournament_not_matroid {n : ℕ} (hn : 2 < n) :
     ¬ (transitiveTournament n).IsMultipathMatroid := by
   rw [thm_boom]

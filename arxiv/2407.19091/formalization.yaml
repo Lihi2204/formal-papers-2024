@@ -23,6 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2407.19091"
     source_category: "arxiv"
     arxiv: "2407.19091"
+    arxiv_version: "v2"
     venue: "RACSAM 119 (2025), no.1, Paper No. 13, 22 pp"
 
 related_formalizations:

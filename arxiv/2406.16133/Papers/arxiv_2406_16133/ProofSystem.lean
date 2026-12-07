@@ -37,7 +37,7 @@ $\mathcal{L}(\forall, \BOX)$, and derives the specific theses highlighted in the
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2406.16133v1`): Abstract (specific theses),
+- `main.tex` (`arXiv:2406.16133v2`): Abstract (specific theses),
   Section 3 (`\label{formal system}`, axioms `K`, `T`, `5`, `\forall 1`, `\forall 2`, `ID`, `=`,
   `mix`, `!`, and rules `RG`, `MP`), and Section 4 (`\label{satisfation}`, elementary disjunction
   and conjunctive form definitions, `1c`).

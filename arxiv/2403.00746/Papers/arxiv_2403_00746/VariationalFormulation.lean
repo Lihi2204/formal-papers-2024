@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antonis Papapantoleon, Jasper Rou, "A
    time-stepping deep gradient flow method for option pricing in (rough) diffusion models",
-   arXiv:2403.00746 (v1), https://arxiv.org/abs/2403.00746. Original paper copyright (c) 2025
+   arXiv:2403.00746 (v2), https://arxiv.org/abs/2403.00746. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
 /-!
 # Time-Stepping Variational Formulation and Deep Gradient Flow Algorithm
 
-This module formalizes Section 3 (`sec:TDGF`) of Papapantoleon and Rou (`arXiv:2403.00746v1`),
+This module formalizes Section 3 (`sec:TDGF`) of Papapantoleon and Rou (`arXiv:2403.00746v2`),
 introducing the backward-Euler time discretization with explicit convection, proving the
 equivalence between the time-step PDE and an elliptic energy minimization problem (Lemma 3.2),
 and formalizing the Monte Carlo empirical cost functional and Time Deep Gradient Flow (TDGF)

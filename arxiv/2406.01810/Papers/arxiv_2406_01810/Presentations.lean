@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Czesław Bagiński, Kamil Zabielski, "The
    Modular Isomorphism Problem – the alternative perspective on counterexamples",
-   arXiv:2406.01810 (v1), https://arxiv.org/abs/2406.01810, DOI:
+   arXiv:2406.01810 (v2), https://arxiv.org/abs/2406.01810, DOI:
    https://doi.org/10.1016/j.jpaa.2024.107826. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ import TauCeti.GroupTheory.PGroup
 # Three-Generator Presentations and Recognition of $G$ and $H$
 
 We formalize Lemma 2 (`\label{lem:group-relations}`) and Lemma 3
-(`arXiv:2406.01810v1`, `\label{lem:group-relations-reverse}`, lines 227–253) of Bagiński and
+(`arXiv:2406.01810v2`, `\label{lem:group-relations-reverse}`, lines 227–253) of Bagiński and
 Zabielski:
 
 1. Explicit three-generator presentations `PresentedGroupG k m n` and `PresentedGroupH k m n`
@@ -54,14 +54,14 @@ Zabielski:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2406.01810v1`):
+* `main.tex` (`arXiv:2406.01810v2`):
   * `\label{lem:group-relations}` (`\ref{relations}`): `PresentedGroupG`, `PresentedGroupH`,
     `presentedGroupG_mulEquiv_groupG`, `presentedGroupH_mulEquiv_groupH`.
   * `\label{lem:group-relations-reverse}`: `nonempty_mulEquiv_groupG_of_twoGroup`.
 
 ## Formalization notes
 
-* `\label{lem:group-relations-reverse}` (`arXiv:2406.01810v1`, lines 244–253): the literal
+* `\label{lem:group-relations-reverse}` (`arXiv:2406.01810v2`, lines 244–253): the literal
   statement omits the condition $\langle a^2 \rangle \cap \langle b^2 \rangle = 1$, which is
   refuted by `CounterexampleLitLemma3`.
 -/

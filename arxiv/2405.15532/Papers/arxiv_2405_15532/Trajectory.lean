@@ -40,8 +40,8 @@ together with global `[0, ∞)` strong trajectories and Lyapunov / local asympto
 ## Source correspondence
 
 - `paper.tex` (`arXiv:2405.15532v1`):
-  Section 2 (`\label{E2.1}`–`\label{E2.4}`), Section 3 (`\label{S3}`),
-  Section 5 (`\label{S5}`), Section 6 (`\label{S6}`), Section 7.1.
+  Section 2 (Eqs. (1)–(4)), Section 3,
+  Section 5, Section 6, Section 7.1.
 
 ## Formalization notes
 
@@ -284,7 +284,7 @@ theorem h2EquilibriumDist_nonneg
   Real.sqrt_nonneg _
 
 /-- Lyapunov stability in `(L²(𝒰))^m` of a spatially homogeneous equilibrium `eqPt` with respect
-to `(H²(𝒰))^m` initial perturbations over non-negative strong trajectories. -/
+to `(L²(𝒰))^m` perturbations of non-negative `H²(𝒰)` initial data over strong trajectories. -/
 def IsLyapunovStableL2
     (𝒰 : Opens (EuclideanSpace ℝ (Fin 2)))
     (hBdd : Bornology.IsBounded (𝒰 : Set (EuclideanSpace ℝ (Fin 2))))
@@ -294,7 +294,7 @@ def IsLyapunovStableL2
       ∀ (ψ₀ : Fin m → Wkp volume 𝒰 2 2) (u : Fin m → ℝ → W1p volume 𝒰 2),
         (∀ i, 0 ≤ᵐ[volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))]
           (Wkp.value 2 (ψ₀ i) : EuclideanSpace ℝ (Fin 2) → ℝ)) →
-        h2EquilibriumDist 𝒰 hBdd m ψ₀ eqPt < δ →
+        l2EquilibriumDist 𝒰 hBdd m (fun i ↦ Wkp.value 2 (ψ₀ i)) eqPt < δ →
         IsGlobalStrongReactionDiffusionSolution 𝒰 m d F (fun i ↦ Wkp.firstOrder 1 (ψ₀ i)) u →
         ∀ t : ℝ, 0 ≤ t → l2EquilibriumDist 𝒰 hBdd m (fun i ↦ W1p.value (u i t)) eqPt < ε
 
@@ -308,14 +308,14 @@ theorem isLyapunovStableL2_iff
           ∀ (ψ₀ : Fin m → Wkp volume 𝒰 2 2) (u : Fin m → ℝ → W1p volume 𝒰 2),
             (∀ i, 0 ≤ᵐ[volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))]
               (Wkp.value 2 (ψ₀ i) : EuclideanSpace ℝ (Fin 2) → ℝ)) →
-            h2EquilibriumDist 𝒰 hBdd m ψ₀ eqPt < δ →
+            l2EquilibriumDist 𝒰 hBdd m (fun i ↦ Wkp.value 2 (ψ₀ i)) eqPt < δ →
             IsGlobalStrongReactionDiffusionSolution 𝒰 m d F (fun i ↦ Wkp.firstOrder 1 (ψ₀ i)) u →
             ∀ t : ℝ, 0 ≤ t → l2EquilibriumDist 𝒰 hBdd m (fun i ↦ W1p.value (u i t)) eqPt < ε := by
   exact Iff.rfl
 
 /-- Local asymptotic stability in `(L²(𝒰))^m` of a spatially homogeneous equilibrium `eqPt`
-(Lyapunov stability together with convergence in `(L²(𝒰))^m` as `t → ∞` for `(H²(𝒰))^m`-close
-non-negative initial data). -/
+(Lyapunov stability together with convergence in `(L²(𝒰))^m` as `t → ∞` for `(L²(𝒰))^m`-close
+non-negative `H²(𝒰)` initial data). -/
 def IsLocallyAsymptoticallyStableL2
     (𝒰 : Opens (EuclideanSpace ℝ (Fin 2)))
     (hBdd : Bornology.IsBounded (𝒰 : Set (EuclideanSpace ℝ (Fin 2))))
@@ -325,7 +325,7 @@ def IsLocallyAsymptoticallyStableL2
     ∀ (ψ₀ : Fin m → Wkp volume 𝒰 2 2) (u : Fin m → ℝ → W1p volume 𝒰 2),
       (∀ i, 0 ≤ᵐ[volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))]
         (Wkp.value 2 (ψ₀ i) : EuclideanSpace ℝ (Fin 2) → ℝ)) →
-      h2EquilibriumDist 𝒰 hBdd m ψ₀ eqPt < δ₀ →
+      l2EquilibriumDist 𝒰 hBdd m (fun i ↦ Wkp.value 2 (ψ₀ i)) eqPt < δ₀ →
       IsGlobalStrongReactionDiffusionSolution 𝒰 m d F (fun i ↦ Wkp.firstOrder 1 (ψ₀ i)) u →
       Tendsto (fun t ↦ l2EquilibriumDist 𝒰 hBdd m (fun i ↦ W1p.value (u i t)) eqPt) atTop (𝓝 0)
 
@@ -339,7 +339,7 @@ theorem isLocallyAsymptoticallyStableL2_iff
         ∀ (ψ₀ : Fin m → Wkp volume 𝒰 2 2) (u : Fin m → ℝ → W1p volume 𝒰 2),
           (∀ i, 0 ≤ᵐ[volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))]
             (Wkp.value 2 (ψ₀ i) : EuclideanSpace ℝ (Fin 2) → ℝ)) →
-          h2EquilibriumDist 𝒰 hBdd m ψ₀ eqPt < δ₀ →
+          l2EquilibriumDist 𝒰 hBdd m (fun i ↦ Wkp.value 2 (ψ₀ i)) eqPt < δ₀ →
           IsGlobalStrongReactionDiffusionSolution 𝒰 m d F (fun i ↦ Wkp.firstOrder 1 (ψ₀ i)) u →
           Tendsto (fun t ↦ l2EquilibriumDist 𝒰 hBdd m (fun i ↦ W1p.value (u i t)) eqPt)
             atTop (𝓝 0) := by
@@ -374,8 +374,8 @@ theorem isGloballyAsymptoticallyStableL2_iff
   exact Iff.rfl
 
 /-- Global asymptotic stability in `(L²(𝒰))^m` of an endemic equilibrium `eqPt` over all
-non-negative `H²(𝒰)` initial data whose active infectious compartment `idx` is uniformly bounded
-away from zero (`c₀ ≤ ψ₀ idx` a.e. for some `c₀ > 0`), avoiding the invariant drug-free boundary. -/
+non-negative `H²(𝒰)` initial data whose active infectious compartment `idx` is non-vanishing
+(`¬ (ψ₀ idx =ᵐ[μ] 0)`), excluding the invariant drug-free boundary. -/
 def IsEndemicGloballyAsymptoticallyStableL2
     (𝒰 : Opens (EuclideanSpace ℝ (Fin 2)))
     (hBdd : Bornology.IsBounded (𝒰 : Set (EuclideanSpace ℝ (Fin 2))))
@@ -384,9 +384,8 @@ def IsEndemicGloballyAsymptoticallyStableL2
   ∀ (ψ₀ : Fin m → Wkp volume 𝒰 2 2) (u : Fin m → ℝ → W1p volume 𝒰 2),
     (∀ i, 0 ≤ᵐ[volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))]
       (Wkp.value 2 (ψ₀ i) : EuclideanSpace ℝ (Fin 2) → ℝ)) →
-    (∃ c₀ : ℝ, 0 < c₀ ∧ (fun _ : EuclideanSpace ℝ (Fin 2) ↦ c₀)
-      ≤ᵐ[volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))]
-      (Wkp.value 2 (ψ₀ idx) : EuclideanSpace ℝ (Fin 2) → ℝ)) →
+    ¬ ((Wkp.value 2 (ψ₀ idx) : EuclideanSpace ℝ (Fin 2) → ℝ)
+      =ᵐ[volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))] 0) →
     IsGlobalStrongReactionDiffusionSolution 𝒰 m d F (fun i ↦ Wkp.firstOrder 1 (ψ₀ i)) u →
     Tendsto (fun t ↦ l2EquilibriumDist 𝒰 hBdd m (fun i ↦ W1p.value (u i t)) eqPt) atTop (𝓝 0)
 
@@ -399,9 +398,8 @@ theorem isEndemicGloballyAsymptoticallyStableL2_iff
       ∀ (ψ₀ : Fin m → Wkp volume 𝒰 2 2) (u : Fin m → ℝ → W1p volume 𝒰 2),
         (∀ i, 0 ≤ᵐ[volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))]
           (Wkp.value 2 (ψ₀ i) : EuclideanSpace ℝ (Fin 2) → ℝ)) →
-        (∃ c₀ : ℝ, 0 < c₀ ∧ (fun _ : EuclideanSpace ℝ (Fin 2) ↦ c₀)
-          ≤ᵐ[volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))]
-          (Wkp.value 2 (ψ₀ idx) : EuclideanSpace ℝ (Fin 2) → ℝ)) →
+        ¬ ((Wkp.value 2 (ψ₀ idx) : EuclideanSpace ℝ (Fin 2) → ℝ)
+          =ᵐ[volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))] 0) →
         IsGlobalStrongReactionDiffusionSolution 𝒰 m d F (fun i ↦ Wkp.firstOrder 1 (ψ₀ i)) u →
         Tendsto (fun t ↦ l2EquilibriumDist 𝒰 hBdd m (fun i ↦ W1p.value (u i t)) eqPt)
           atTop (𝓝 0) := by

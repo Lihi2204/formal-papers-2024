@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Berfin Şimşek, Amire Bendjeddou, Daniel
    Hsu, "Learning Gaussian Multi-Index Models with Gradient Flow: Time Complexity and
-   Directional Convergence", arXiv:2411.08798 (v1), https://arxiv.org/abs/2411.08798v1. Original
+   Directional Convergence", arXiv:2411.08798 (v2), https://arxiv.org/abs/2411.08798v2. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 
 Formalizes the tensor-eigenvector characterization and complete fixed-point count for orthonormal
 multi-index models in Section 2.2 (`\label{prop:fixed-points}`, lines 312–336) of
-Şimşek–Bendjeddou–Hsu (`arXiv:2411.08798v1`):
+Şimşek–Bendjeddou–Hsu (`arXiv:2411.08798v2`):
 
 * `dualSphereLoss_normHermite_apply`, `hasGradientAt_dualSphereLoss_normHermite`,
   `gradient_dualSphereLoss_normHermite`: closed-form loss and gradient for $\sigma^* = h_p$.

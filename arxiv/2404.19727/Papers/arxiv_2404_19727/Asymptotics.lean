@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jorge M. Ramirez, Elaine Wong, Caio Alves,
    Sarah Chehade, Ryan Bennink, "Expressiveness of Commutative Quantum Circuits: A Probabilistic
-   Approach", arXiv:2404.19727, https://arxiv.org/abs/2404.19727, DOI:
+   Approach", arXiv:2404.19727v2, https://arxiv.org/abs/2404.19727, DOI:
    https://doi.org/10.1109/TQE.2024.3488518. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -15,6 +15,7 @@ public import Papers.arxiv_2404_19727.LocalLimitTheorem
 
 import Mathlib.Analysis.Matrix.PosDef
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Data.Nat.Choose.Vandermonde
 import Mathlib.LinearAlgebra.FreeModule.Finite.CardQuotient
 import Mathlib.LinearAlgebra.FreeModule.PID
 
@@ -923,15 +924,17 @@ end CommCircuit
 /-- Counterexample witness for Theorem 2 (`thm_CLTBound`, `main.tex:383-392`):
 on `n = 2` qubits with `N = 2` linearly independent commuting diagonal integer-eigenvalue
 Hamiltonians `H₁ = I₄` and `H₂ = Z ⊗ I₂` in the full-support state `|+⟩^{⊗ 2}`, `Var(K)` is
-singular (`det(Var(K)) = 0`), `ℱ̃_U(t) = 0`, and `ℱ_U(t) ≥ (2t + 1)⁻¹`, so no `c > 0` satisfies
-`|ℱ_U(t) - ℱ̃_U(t)| < c t^{-(N/2 + 1)}` for all `t ≥ 1`. -/
+singular (`det(Var(K)) = 0`), `ℱ̃_U(t) = 0`, and `ℱ_U(t) ≥ (2t).choose t / 4^t ≥ (4t + 1)^{-1/2}`,
+so for every constant `A : ℝ` no `c > 0` satisfies `|ℱ_U(t) - A / t| < c t^{-(N/2 + 1)}` for all
+`t ≥ 1`. -/
 theorem thm_CLTBound_without_posDef_false :
     ∃ C : CommCircuit 2 2,
       LinearIndependent ℂ C.hamiltonian ∧
       (∀ x : QubitBasis 2, 0 < C.basisWeight x) ∧
       C.covMatrixK.det = 0 ∧
-      ¬ ∃ c : ℝ, 0 < c ∧ ∀ t : ℕ, 1 ≤ t →
-        |framePotential C.unitary C.psi0 t - C.approxFramePotential t| <
+      (∀ t : ℕ, C.approxFramePotential t = 0) ∧
+      ∀ A : ℝ, ¬ ∃ c : ℝ, 0 < c ∧ ∀ t : ℕ, 1 ≤ t →
+        |framePotential C.unitary C.psi0 t - A / (t : ℝ)| <
           c * (t : ℝ) ^ (-((2 : ℝ) / 2 + 1)) := by
   let eig : QubitBasis 2 → Fin 2 → ℤ := fun x j ↦
     match j with
@@ -948,6 +951,10 @@ theorem thm_CLTBound_without_posDef_false :
   have hw_pos : ∀ x : QubitBasis 2, 0 < C.basisWeight x := fun x ↦ by
     rw [C.basisWeight_eq]
     change 0 < ‖((1 / 2 : ℝ) : ℂ)‖ ^ 2
+    norm_num
+  have hw_eq : ∀ x : QubitBasis 2, C.basisWeight x = 1 / 4 := fun x ↦ by
+    rw [C.basisWeight_eq]
+    change ‖((1 / 2 : ℝ) : ℂ)‖ ^ 2 = 1 / 4
     norm_num
   have hlin : LinearIndependent ℂ C.hamiltonian := by
     rw [Fintype.linearIndependent_iff]
@@ -982,107 +989,326 @@ theorem thm_CLTBound_without_posDef_false :
     ring
   have happrox0 : ∀ t : ℕ, C.approxFramePotential t = 0 := fun t ↦ by
     rw [C.approxFramePotential_eq, hdet0, Real.sqrt_zero, mul_zero, div_zero]
-  have hlower : ∀ t : ℕ, ((2 * t + 1 : ℕ) : ℝ)⁻¹ ≤ framePotential C.unitary C.psi0 t := by
+  have hbounds : ∀ (t : ℕ) (s : Fin 2 → ℤ), s ∈ (C.sumPMF t).support →
+      s 0 = (t : ℤ) ∧ -(t : ℤ) ≤ s 1 ∧ s 1 ≤ (t : ℤ) := by
+    intro t
+    induction t with
+    | zero =>
+      intro s hs
+      rw [C.sumPMF_zero, PMF.support_pure, Set.mem_singleton_iff] at hs
+      subst hs
+      simp
+    | succ k ih =>
+      intro s hs
+      rw [C.sumPMF_succ, PMF.support_bind] at hs
+      obtain ⟨a, ha, hb⟩ := Set.mem_iUnion₂.mp hs
+      rw [PMF.support_map] at hb
+      obtain ⟨b, hb', rfl⟩ := hb
+      have ⟨ha0, hal, hau⟩ := ih a ha
+      have hb_range : b ∈ Set.range C.eigval := by
+        rw [C.wavePMF_eq_map, PMF.support_map] at hb'
+        obtain ⟨x, _, rfl⟩ := hb'
+        exact ⟨x, rfl⟩
+      obtain ⟨x, rfl⟩ := hb_range
+      have hb0 : C.eigval x 0 = 1 := rfl
+      have hb1 : C.eigval x 1 = -1 ∨ C.eigval x 1 = 1 := by
+        change (if x 0 then (-1 : ℤ) else 1) = -1 ∨ (if x 0 then (-1 : ℤ) else 1) = 1
+        cases x 0 <;> simp
+      simp only [Pi.add_apply, hb0, Nat.cast_succ]
+      refine ⟨by omega, ?_, ?_⟩ <;> rcases hb1 with h1 | h1 <;> rw [h1] <;> omega
+  let vp : Fin 2 → ℤ := fun _ ↦ 1
+  let vm : Fin 2 → ℤ := fun j ↦ if j = 0 then 1 else -1
+  have hvpm_ne : vp ≠ vm := by
+    intro h
+    have h1 := congr_fun h 1
+    simp [vp, vm] at h1
+  have hsum_q2 : ∀ f : QubitBasis 2 → ℝ,
+      (∑ x : QubitBasis 2, f x) =
+        f (fun _ ↦ false) + f (fun i ↦ if i = 0 then false else true) +
+        f (fun i ↦ if i = 0 then true else false) + f (fun _ ↦ true) := by
+    intro f
+    let q0 : QubitBasis 2 := fun _ ↦ false
+    let q1 : QubitBasis 2 := fun i ↦ if i = 0 then false else true
+    let q2 : QubitBasis 2 := fun i ↦ if i = 0 then true else false
+    let q3 : QubitBasis 2 := fun _ ↦ true
+    have h01 : q0 ≠ q1 := by decide
+    have h02 : q0 ≠ q2 := by decide
+    have h03 : q0 ≠ q3 := by decide
+    have h12 : q1 ≠ q2 := by decide
+    have h13 : q1 ≠ q3 := by decide
+    have h23 : q2 ≠ q3 := by decide
+    have huniv : ({q0, q1, q2, q3} : Finset (QubitBasis 2)) = Finset.univ := by decide
+    rw [← huniv, Finset.sum_insert (by simp [h01, h02, h03]),
+      Finset.sum_insert (by simp [h12, h13]), Finset.sum_insert (by simp [h23]),
+      Finset.sum_singleton]
+    ring
+  have hwave_vp : (C.wavePMF vp).toReal = 1 / 2 := by
+    rw [C.wavePMF_toReal_eq_sum, hsum_q2]
+    have he0 : vp = C.eigval (fun _ ↦ false) := by funext j; fin_cases j <;> rfl
+    have he1 : vp = C.eigval (fun i ↦ if i = 0 then false else true) := by
+      funext j; fin_cases j <;> rfl
+    have he2 : vp ≠ C.eigval (fun i ↦ if i = 0 then true else false) := by
+      intro h; have h1 := congr_fun h 1; simp [vp, C, eig] at h1
+    have he3 : vp ≠ C.eigval (fun _ ↦ true) := by
+      intro h; have h1 := congr_fun h 1; simp [vp, C, eig] at h1
+    simp only [← he0, ← he1, ↓reduceIte, he2, he3, hw_eq]
+    norm_num
+  have hwave_vm : (C.wavePMF vm).toReal = 1 / 2 := by
+    rw [C.wavePMF_toReal_eq_sum, hsum_q2]
+    have he0 : vm ≠ C.eigval (fun _ ↦ false) := by
+      intro h; have h1 := congr_fun h 1; simp [vm, C, eig] at h1
+    have he1 : vm ≠ C.eigval (fun i ↦ if i = 0 then false else true) := by
+      intro h; have h1 := congr_fun h 1; simp [vm, C, eig] at h1
+    have he2 : vm = C.eigval (fun i ↦ if i = 0 then true else false) := by
+      funext j; fin_cases j <;> rfl
+    have he3 : vm = C.eigval (fun _ ↦ true) := by funext j; fin_cases j <;> rfl
+    simp only [he0, he1, ← he2, ← he3, ↓reduceIte, hw_eq]
+    norm_num
+  have hwave_zero : ∀ y : Fin 2 → ℤ, y ≠ vp → y ≠ vm → C.wavePMF y = 0 := by
+    intro y hyp hym
+    have htr : (C.wavePMF y).toReal = 0 := by
+      rw [C.wavePMF_toReal_eq_sum, hsum_q2]
+      have hcase : ∀ x : QubitBasis 2, y ≠ C.eigval x := fun x h ↦ by
+        have hx : C.eigval x = vp ∨ C.eigval x = vm := by
+          cases h0 : x 0
+          · left; funext j; fin_cases j <;> simp [C, eig, vp, h0]
+          · right; funext j; fin_cases j <;> simp [C, eig, vm, h0]
+        rcases hx with hxp | hxm
+        · exact hyp (h.trans hxp)
+        · exact hym (h.trans hxm)
+      simp only [hcase, ↓reduceIte, add_zero]
+    exact (ENNReal.ofReal_toReal (C.wavePMF.apply_ne_top y)).symm.trans
+      (by rw [htr, ENNReal.ofReal_zero])
+  have hsum_step : ∀ (k : ℕ) (s : Fin 2 → ℤ),
+      (C.sumPMF (k + 1) s).toReal =
+        (C.sumPMF k (s - vp)).toReal * (1 / 2) + (C.sumPMF k (s - vm)).toReal * (1 / 2) := by
+    intro k s
+    have hbind : C.sumPMF (k + 1) s =
+        ∑' a : Fin 2 → ℤ, C.sumPMF k a * C.wavePMF (s - a) := by
+      rw [C.sumPMF_succ, PMF.bind_apply]
+      refine tsum_congr fun a ↦ ?_
+      congr 1
+      rw [PMF.map_apply]
+      refine (tsum_eq_single (s - a) fun b hb ↦ ?_).trans (by simp)
+      split_ifs with heq
+      · exact absurd (eq_sub_of_add_eq' heq.symm) hb
+      · rfl
+    have hpair_ne : s - vp ≠ s - vm := fun h ↦ hvpm_ne (sub_right_inj.mp h)
+    have hfin_supp : ∀ a : Fin 2 → ℤ, a ∉ ({s - vp, s - vm} : Finset (Fin 2 → ℤ)) →
+        C.sumPMF k a * C.wavePMF (s - a) = 0 := by
+      intro a ha
+      simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at ha
+      have h1 : s - a ≠ vp := fun h ↦ ha.1 (by
+        funext j; have hj := congr_fun h j; dsimp at hj ⊢; omega)
+      have h2 : s - a ≠ vm := fun h ↦ ha.2 (by
+        funext j; have hj := congr_fun h j; dsimp at hj ⊢; omega)
+      rw [hwave_zero (s - a) h1 h2, mul_zero]
+    rw [hbind, tsum_eq_sum hfin_supp, Finset.sum_pair hpair_ne, ENNReal.toReal_add
+      (ENNReal.mul_ne_top ((C.sumPMF k).apply_ne_top _) (C.wavePMF.apply_ne_top _))
+      (ENNReal.mul_ne_top ((C.sumPMF k).apply_ne_top _) (C.wavePMF.apply_ne_top _)),
+      ENNReal.toReal_mul, ENNReal.toReal_mul]
+    have hsubp : s - (s - vp) = vp := sub_sub_cancel s vp
+    have hsubm : s - (s - vm) = vm := sub_sub_cancel s vm
+    rw [hsubp, hsubm, hwave_vp, hwave_vm]
+  let pt : ℕ → ℕ → (Fin 2 → ℤ) := fun t m j ↦
+    if j = 0 then (t : ℤ) else (t : ℤ) - 2 * (m : ℤ)
+  have hpt_prob : ∀ t m : ℕ,
+      (C.sumPMF t (pt t m)).toReal = (Nat.choose t m : ℝ) / (2 : ℝ) ^ t := by
+    intro t
+    induction t with
+    | zero =>
+      intro m
+      cases m with
+      | zero =>
+        have h0 : pt 0 0 = 0 := by funext j; fin_cases j <;> simp [pt]
+        rw [h0, C.sumPMF_zero, PMF.pure_apply]
+        simp
+      | succ m' =>
+        have hne : pt 0 (m' + 1) ≠ 0 := by
+          intro h
+          have h1 := congr_fun h 1
+          simp only [pt, one_ne_zero, ↓reduceIte, Nat.cast_zero, zero_sub,
+            Pi.zero_apply] at h1
+          omega
+        rw [C.sumPMF_zero, PMF.pure_apply]
+        simp [hne]
+    | succ k ih =>
+      intro m
+      rw [hsum_step k (pt (k + 1) m)]
+      have hsvp : pt (k + 1) m - vp = pt k m := by
+        funext j
+        fin_cases j
+        · simp [pt, vp]
+        · simp [pt, vp]; ring
+      cases m with
+      | zero =>
+        have hgt : C.sumPMF k (pt (k + 1) 0 - vm) = 0 := by
+          by_contra hne
+          have hmem : pt (k + 1) 0 - vm ∈ (C.sumPMF k).support :=
+            (PMF.mem_support_iff _ _).mpr hne
+          have ⟨_, _, hu⟩ := hbounds k (pt (k + 1) 0 - vm) hmem
+          simp only [Pi.sub_apply, pt, vm, one_ne_zero, ↓reduceIte, Nat.cast_succ,
+            Nat.cast_zero, mul_zero, sub_zero] at hu
+          omega
+        rw [hsvp, hgt, ENNReal.toReal_zero, zero_mul, add_zero, ih 0]
+        simp [pow_succ]
+        ring
+      | succ m' =>
+        have hsvm : pt (k + 1) (m' + 1) - vm = pt k m' := by
+          funext j
+          fin_cases j
+          · simp [pt, vm]
+          · simp [pt, vm]; ring
+        rw [hsvp, hsvm, ih (m' + 1), ih m']
+        rw [Nat.choose_succ_succ, Nat.cast_add, pow_succ]
+        ring
+  have hlower_choose : ∀ t : ℕ,
+      ((Nat.choose (2 * t) t : ℝ)) / (4 : ℝ) ^ t ≤ framePotential C.unitary C.psi0 t := by
     intro t
     rw [C.framePotential_eq_tsum_sumPMF_sq]
     let vals : Finset (Fin 2 → ℤ) :=
       (Finset.Icc (-(t : ℤ)) (t : ℤ)).image
         (fun m : ℤ ↦ fun j : Fin 2 ↦ if j = 0 then (t : ℤ) else m)
     have hsupp : ∀ s ∈ (C.sumPMF t).support, s ∈ vals := by
-      have hbounds : ∀ s ∈ (C.sumPMF t).support,
-          s 0 = (t : ℤ) ∧ -(t : ℤ) ≤ s 1 ∧ s 1 ≤ (t : ℤ) := by
-        induction t with
-        | zero =>
-          intro s hs
-          rw [C.sumPMF_zero, PMF.support_pure, Set.mem_singleton_iff] at hs
-          subst hs
-          simp
-        | succ k ih =>
-          intro s hs
-          rw [C.sumPMF_succ, PMF.support_bind] at hs
-          obtain ⟨a, ha, hb⟩ := Set.mem_iUnion₂.mp hs
-          rw [PMF.support_map] at hb
-          obtain ⟨b, hb', rfl⟩ := hb
-          have ⟨ha0, hal, hau⟩ := ih a ha
-          have hb_range : b ∈ Set.range C.eigval := by
-            rw [C.wavePMF_eq_map, PMF.support_map] at hb'
-            obtain ⟨x, _, rfl⟩ := hb'
-            exact ⟨x, rfl⟩
-          obtain ⟨x, rfl⟩ := hb_range
-          have hb0 : C.eigval x 0 = 1 := rfl
-          have hb1 : C.eigval x 1 = -1 ∨ C.eigval x 1 = 1 := by
-            change (if x 0 then (-1 : ℤ) else 1) = -1 ∨ (if x 0 then (-1 : ℤ) else 1) = 1
-            cases x 0 <;> simp
-          simp only [Pi.add_apply, hb0, Nat.cast_succ]
-          refine ⟨by omega, ?_, ?_⟩ <;> rcases hb1 with h1 | h1 <;> rw [h1] <;> omega
       intro s hs
-      have ⟨hs0, hsl, hsu⟩ := hbounds s hs
+      have ⟨hs0, hsl, hsu⟩ := hbounds t s hs
       rw [Finset.mem_image]
       refine ⟨s 1, Finset.mem_Icc.mpr ⟨hsl, hsu⟩, ?_⟩
       funext j
       fin_cases j
       · exact hs0.symm
       · rfl
-    have hcard : vals.card ≤ 2 * t + 1 := by
-      calc
-        vals.card ≤ (Finset.Icc (-(t : ℤ)) (t : ℤ)).card := Finset.card_image_le
-        _ = 2 * t + 1 := by
-          rw [Int.card_Icc]
-          omega
-    have hsum1 : ∑ s ∈ vals, (C.sumPMF t s).toReal = 1 := by
-      have hts := (C.sumPMF t).tsum_coe
-      have hfin : ∑ s ∈ vals, C.sumPMF t s = 1 := by
-        rw [← hts]
-        symm
-        refine tsum_eq_sum fun s hs ↦ ?_
-        by_contra hne
-        exact hs (hsupp s ((PMF.mem_support_iff _ _).mpr hne))
-      have hto := congr_arg ENNReal.toReal hfin
-      rw [ENNReal.toReal_sum (fun s _ ↦ (C.sumPMF t).apply_ne_top s), ENNReal.toReal_one] at hto
-      exact hto
-    have htsum_eq : ∑' s : Fin 2 → ℤ, ((C.sumPMF t s).toReal) ^ 2 =
-        ∑ s ∈ vals, ((C.sumPMF t s).toReal) ^ 2 := by
-      refine tsum_eq_sum fun s hs ↦ ?_
+    have hs_summable : Summable (fun s : Fin 2 → ℤ ↦ ((C.sumPMF t s).toReal) ^ 2) := by
+      refine summable_of_ne_finset_zero (s := vals) fun s hs ↦ ?_
       have h0 : C.sumPMF t s = 0 := by
         by_contra hne
         exact hs (hsupp s ((PMF.mem_support_iff _ _).mpr hne))
       simp [h0]
-    rw [htsum_eq]
-    have hcs := Finset.sum_mul_sq_le_sq_mul_sq vals (fun _ ↦ (1 : ℝ))
-      (fun s ↦ (C.sumPMF t s).toReal)
-    simp only [one_mul, one_pow, Finset.sum_const, nsmul_eq_mul, mul_one, hsum1] at hcs
-    have hcard_le : (vals.card : ℝ) ≤ ((2 * t + 1 : ℕ) : ℝ) := by exact_mod_cast hcard
-    have hpos_2t1 : (0 : ℝ) < ((2 * t + 1 : ℕ) : ℝ) := by positivity
-    rw [inv_le_iff_one_le_mul₀' hpos_2t1]
-    have hsum_nn : 0 ≤ ∑ s ∈ vals, (C.sumPMF t s).toReal ^ 2 :=
-      Finset.sum_nonneg fun s _ ↦ sq_nonneg _
-    nlinarith
-  refine ⟨C, hlin, hw_pos, hdet0, fun ⟨c, hc_pos, hbound⟩ ↦ ?_⟩
-  let t : ℕ := max 1 (Nat.ceil (3 * c))
+    let img : Finset (Fin 2 → ℤ) := (Finset.range (t + 1)).image (pt t)
+    have hpt_inj : Function.Injective (pt t) := by
+      intro m₁ m₂ hm
+      have h1 := congr_fun hm 1
+      simp only [pt, one_ne_zero, ↓reduceIte] at h1
+      omega
+    have hsum_img : ∑ s ∈ img, ((C.sumPMF t s).toReal) ^ 2 =
+        ((Nat.choose (2 * t) t : ℝ)) / (4 : ℝ) ^ t := by
+      rw [Finset.sum_image (fun a _ b _ hab ↦ hpt_inj hab)]
+      have hsq : ∑ m ∈ Finset.range (t + 1), ((C.sumPMF t (pt t m)).toReal) ^ 2 =
+          (∑ m ∈ Finset.range (t + 1), ((Nat.choose t m : ℝ)) ^ 2) / (4 : ℝ) ^ t := by
+        rw [Finset.sum_div]
+        refine Finset.sum_congr rfl fun m _ ↦ ?_
+        rw [hpt_prob t m, div_pow, ← pow_mul, mul_comm t 2, pow_mul]
+        norm_num
+      rw [hsq]
+      congr 1
+      exact_mod_cast Nat.sum_range_choose_sq t
+    rw [← hsum_img]
+    exact hs_summable.sum_le_tsum img (fun s _ ↦ sq_nonneg _)
+  have hchoose_lb : ∀ t : ℕ, 16 ^ t ≤ (Nat.choose (2 * t) t) ^ 2 * (4 * t + 1) := by
+    intro t
+    induction t with
+    | zero => norm_num
+    | succ k ih =>
+      have hsym : Nat.choose (2 * k + 1) (k + 1) = Nat.choose (2 * k + 1) k := by
+        have h := Nat.choose_succ_right_eq (2 * k + 1) k
+        rw [show 2 * k + 1 - k = k + 1 by omega] at h
+        exact Nat.eq_of_mul_eq_mul_right (Nat.succ_pos k) h
+      have hdouble : Nat.choose (2 * (k + 1)) (k + 1) = 2 * Nat.choose (2 * k + 1) (k + 1) := by
+        rw [show 2 * (k + 1) = (2 * k + 1) + 1 by omega, Nat.choose_succ_succ, hsym]
+        ring
+      have hstep_choose : (k + 1) * Nat.choose (2 * k + 1) (k + 1) =
+          (2 * k + 1) * Nat.choose (2 * k) k := by
+        have h := Nat.choose_succ_right_eq (2 * k) k
+        rw [show 2 * k - k = k by omega] at h
+        rw [Nat.choose_succ_succ]
+        nlinarith
+      have hmul_step : (k + 1) * Nat.choose (2 * (k + 1)) (k + 1) =
+          2 * (2 * k + 1) * Nat.choose (2 * k) k := by
+        rw [hdouble]
+        linear_combination 2 * hstep_choose
+      have hstep : (k + 1) ^ 2 * 16 ^ (k + 1) ≤
+          (k + 1) ^ 2 * ((Nat.choose (2 * (k + 1)) (k + 1)) ^ 2 * (4 * (k + 1) + 1)) := by
+        calc
+          (k + 1) ^ 2 * 16 ^ (k + 1)
+            = 16 * (k + 1) ^ 2 * 16 ^ k := by rw [pow_succ]; ring
+          _ ≤ 16 * (k + 1) ^ 2 * ((Nat.choose (2 * k) k) ^ 2 * (4 * k + 1)) := by
+              exact Nat.mul_le_mul_left _ ih
+          _ = 4 * (Nat.choose (2 * k) k) ^ 2 * ((2 * k + 2) ^ 2 * (4 * k + 1)) := by ring
+          _ ≤ 4 * (Nat.choose (2 * k) k) ^ 2 * ((2 * k + 1) ^ 2 * (4 * (k + 1) + 1)) := by
+              refine Nat.mul_le_mul_left _ ?_
+              have hdiff : (2 * k + 2) ^ 2 * (4 * k + 1) + 1 =
+                  (2 * k + 1) ^ 2 * (4 * (k + 1) + 1) := by ring
+              omega
+          _ = ((k + 1) * Nat.choose (2 * (k + 1)) (k + 1)) ^ 2 * (4 * (k + 1) + 1) := by
+              rw [hmul_step]; ring
+          _ = (k + 1) ^ 2 * ((Nat.choose (2 * (k + 1)) (k + 1)) ^ 2 * (4 * (k + 1) + 1)) := by
+              ring
+      exact Nat.le_of_mul_le_mul_left hstep (by positivity)
+  refine ⟨C, hlin, hw_pos, hdet0, happrox0, fun A ⟨c, hc_pos, hbound⟩ ↦ ?_⟩
+  let t : ℕ := max 1 (Nat.ceil (5 * (|A| + c) ^ 2 + 2))
   have ht1 : 1 ≤ t := le_max_left 1 _
-  have ht_ge : 3 * c ≤ (t : ℝ) := le_trans (Nat.le_ceil _) (by exact_mod_cast le_max_right 1 _)
+  have ht_ge : 5 * (|A| + c) ^ 2 + 2 ≤ (t : ℝ) :=
+    le_trans (Nat.le_ceil _) (by exact_mod_cast le_max_right 1 _)
+  have ht_pos : (0 : ℝ) < (t : ℝ) := by positivity
+  have ht_ge1 : (1 : ℝ) ≤ (t : ℝ) := by exact_mod_cast ht1
   have hbt := hbound t ht1
-  rw [happrox0 t, sub_zero, abs_of_pos (C.framePotential_pos t)] at hbt
-  have hlow := hlower t
   have hexp : (t : ℝ) ^ (-((2 : ℝ) / 2 + 1)) = ((t : ℝ) ^ 2)⁻¹ := by
-    have htpos : (0 : ℝ) < (t : ℝ) := by positivity
-    rw [show -((2 : ℝ) / 2 + 1) = -((2 : ℕ) : ℝ) by norm_num, Real.rpow_neg htpos.le,
+    rw [show -((2 : ℝ) / 2 + 1) = -((2 : ℕ) : ℝ) by norm_num, Real.rpow_neg ht_pos.le,
       Real.rpow_natCast]
   rw [hexp] at hbt
-  have hlt : ((2 * t + 1 : ℕ) : ℝ)⁻¹ < c * ((t : ℝ) ^ 2)⁻¹ := lt_of_le_of_lt hlow hbt
-  have hpos_a : (0 : ℝ) < ((2 * t + 1 : ℕ) : ℝ) := by positivity
-  have hpos_b : (0 : ℝ) < (t : ℝ) ^ 2 := by positivity
-  have hmul : (t : ℝ) ^ 2 < c * ((2 * t + 1 : ℕ) : ℝ) := by
-    have := (mul_lt_mul_iff_of_pos_left (mul_pos hpos_a hpos_b)).mpr hlt
-    have hL : ((2 * t + 1 : ℕ) : ℝ) * (t : ℝ) ^ 2 * ((2 * t + 1 : ℕ) : ℝ)⁻¹ = (t : ℝ) ^ 2 := by
-      field_simp [hpos_a.ne']
-    have hR : ((2 * t + 1 : ℕ) : ℝ) * (t : ℝ) ^ 2 * (c * ((t : ℝ) ^ 2)⁻¹) =
-        c * ((2 * t + 1 : ℕ) : ℝ) := by
-      field_simp [hpos_b.ne']
+  have hfp_lt : framePotential C.unitary C.psi0 t < (|A| + c) / (t : ℝ) := by
+    have htri : framePotential C.unitary C.psi0 t - |A| / (t : ℝ) ≤
+        |framePotential C.unitary C.psi0 t - A / (t : ℝ)| := by
+      have h1 : framePotential C.unitary C.psi0 t - A / (t : ℝ) ≤
+          |framePotential C.unitary C.psi0 t - A / (t : ℝ)| := le_abs_self _
+      have h2 : A / (t : ℝ) ≤ |A| / (t : ℝ) :=
+        div_le_div_of_nonneg_right (le_abs_self A) ht_pos.le
+      linarith
+    have hc_div : c * ((t : ℝ) ^ 2)⁻¹ ≤ c / (t : ℝ) := by
+      rw [mul_comm, ← div_eq_inv_mul]
+      have hsq : (t : ℝ) ≤ (t : ℝ) ^ 2 := by nlinarith
+      exact div_le_div_of_nonneg_left hc_pos.le ht_pos hsq
+    have hsum : (|A| + c) / (t : ℝ) = |A| / (t : ℝ) + c / (t : ℝ) := add_div _ _ _
     linarith
-  have hcast : ((2 * t + 1 : ℕ) : ℝ) = 2 * (t : ℝ) + 1 := by push_cast; ring
-  rw [hcast] at hmul
-  have ht_ge1 : (1 : ℝ) ≤ (t : ℝ) := by exact_mod_cast ht1
+  have hfp_pos : 0 < framePotential C.unitary C.psi0 t := C.framePotential_pos t
+  have hsq_lt : (framePotential C.unitary C.psi0 t) ^ 2 < ((|A| + c) / (t : ℝ)) ^ 2 := by
+    nlinarith [sq_nonneg (framePotential C.unitary C.psi0 t), sq_nonneg ((|A| + c) / (t : ℝ))]
+  have hsq_lb : (1 : ℝ) ≤ (framePotential C.unitary C.psi0 t) ^ 2 * (4 * (t : ℝ) + 1) := by
+    have hch_real : (16 : ℝ) ^ t ≤ ((Nat.choose (2 * t) t : ℝ)) ^ 2 * (4 * (t : ℝ) + 1) := by
+      exact_mod_cast hchoose_lb t
+    have h16_eq : (16 : ℝ) ^ t = ((4 : ℝ) ^ t) ^ 2 := by
+      rw [show (16 : ℝ) = 4 ^ 2 by norm_num, ← pow_mul, mul_comm 2 t, pow_mul]
+    have h4pos : (0 : ℝ) < (4 : ℝ) ^ t := by positivity
+    have hch_div :
+        (1 : ℝ) ≤ (((Nat.choose (2 * t) t : ℝ)) / (4 : ℝ) ^ t) ^ 2 * (4 * (t : ℝ) + 1) := by
+      rw [div_pow, ← h16_eq]
+      have hdiv :=
+        (div_le_div_iff_of_pos_right (by positivity : (0 : ℝ) < (16 : ℝ) ^ t)).mpr hch_real
+      rw [div_self (by positivity)] at hdiv
+      calc
+        (1 : ℝ) ≤ ((Nat.choose (2 * t) t : ℝ)) ^ 2 * (4 * (t : ℝ) + 1) / (16 : ℝ) ^ t := hdiv
+        _ = ((Nat.choose (2 * t) t : ℝ)) ^ 2 / (16 : ℝ) ^ t * (4 * (t : ℝ) + 1) := by ring
+    have hl := hlower_choose t
+    have hmul_sq : (((Nat.choose (2 * t) t : ℝ)) / (4 : ℝ) ^ t) ^ 2 ≤
+        (framePotential C.unitary C.psi0 t) ^ 2 := by
+      have hnn : 0 ≤ (Nat.choose (2 * t) t : ℝ) / (4 : ℝ) ^ t := by positivity
+      nlinarith
+    have h4t_nn : (0 : ℝ) ≤ 4 * (t : ℝ) + 1 := by positivity
+    exact hch_div.trans (mul_le_mul_of_nonneg_right hmul_sq h4t_nn)
+  have h4t_pos : (0 : ℝ) < 4 * (t : ℝ) + 1 := by positivity
+  have hcomb : (1 : ℝ) < ((|A| + c) / (t : ℝ)) ^ 2 * (4 * (t : ℝ) + 1) :=
+    lt_of_le_of_lt hsq_lb (mul_lt_mul_of_pos_right hsq_lt h4t_pos)
+  have ht2_lt : (t : ℝ) ^ 2 < (|A| + c) ^ 2 * (4 * (t : ℝ) + 1) := by
+    have hmul := (mul_lt_mul_iff_of_pos_left (by positivity : (0 : ℝ) < (t : ℝ) ^ 2)).mpr hcomb
+    have hr : (t : ℝ) ^ 2 * (((|A| + c) / (t : ℝ)) ^ 2 * (4 * (t : ℝ) + 1)) =
+        (|A| + c) ^ 2 * (4 * (t : ℝ) + 1) := by
+      field_simp [ht_pos.ne']
+    linarith
+  have h4t_le : 4 * (t : ℝ) + 1 ≤ 5 * (t : ℝ) := by linarith
+  have hnn_ac : 0 ≤ (|A| + c) ^ 2 := sq_nonneg _
+  have hbound2 : (|A| + c) ^ 2 * (4 * (t : ℝ) + 1) ≤ (|A| + c) ^ 2 * (5 * (t : ℝ)) :=
+    mul_le_mul_of_nonneg_left h4t_le hnn_ac
+  have ht2_lt2 : (t : ℝ) ^ 2 < 5 * (|A| + c) ^ 2 * (t : ℝ) := by linarith
   nlinarith
 
 end Papers.arxiv_2404_19727

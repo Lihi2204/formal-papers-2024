@@ -26,10 +26,10 @@ import TauCeti.Analysis.Sobolev.Poincare.W1p0
 /-!
 # Functional Embeddings and Existence of Nontrivial States (Section 2.3)
 
-Formalization of Section 2.3 (Lemma 2.5 embeddings and Propositions 2.6–2.7 existence of
+Formalization of Section 2.3 (Lemma 2.6 embeddings and Propositions 2.7–2.8 existence of
 nontrivial weak solutions to the nonlocal and local state equations) of Joshua M. Siktar,
 *Existence of Solutions for Fractional Optimal Control Problems with Superlinear-subcritical
-Controls* (`arXiv:2408.09586v1`), under standard Lean axioms.
+Controls* (`arXiv:2408.09586v2`), under standard Lean axioms.
 -/
 
 public section
@@ -42,7 +42,7 @@ open Bornology Filter MeasureTheory Metric Module Set TauCeti TopologicalSpace
 open scoped BoundedContinuousFunction ContDiff Distributions ENNReal InnerProductSpace Interval
 open scoped NNReal RealInnerProductSpace Topology
 
-/-! ### 1. Functional-Analytic Embeddings (Lemma 2.5) -/
+/-! ### 1. Functional-Analytic Embeddings (Lemma 2.6) -/
 
 section Embeddings
 
@@ -99,7 +99,7 @@ theorem hsNorm_le_two_mul_wspNorm_two {Ω : Set (EuclideanSpace ℝ (Fin n))} {s
     TauCeti.gagliardoSeminorm_le_wspNorm zero_lt_two s Ω (wsp_lp_ne_top hu) hmem.2
   rw [hsNorm_def]; linarith
 
-/-- **Lemma 2.5 (`P2`)**: on a bounded Lipschitz domain `Ω ⊂ ℝ^n` with `0 < s < 1` and `2 s < n`,
+/-- **Lemma 2.6 (`P1`)**: on a bounded Lipschitz domain `Ω ⊂ ℝ^n` with `0 < s < 1` and `2 s < n`,
 every `H^s(Ω)`-bounded sequence admits a subsequence converging in `L^q(Ω)` for every
 `q ∈ [1, 2^*_s)`. -/
 theorem hsSpace_compactEmbedding_lp (hn : 0 < n) {s : ℝ} (hs0 : 0 < s) (hs1 : s < 1)
@@ -115,7 +115,7 @@ theorem hsSpace_compactEmbedding_lp (hn : 0 < n) {s : ℝ} (hs0 : 0 < s) (hs1 : 
     (fun k ↦ mem_hsSpace_iff.mp (hu k)) (fun k ↦ (wspNorm_two_le_hsNorm (hu k)).trans (hM k))
     hq.1 hq.2
 
-/-- **Lemma 2.5 (`P4`)**: for `r > n + 1` and `M > 0`, `W^{1,r}(Ω × (-M, M))` embeds compactly
+/-- **Lemma 2.6 (`P2`)**: for `r > n + 1` and `M > 0`, `W^{1,r}(Ω × (-M, M))` embeds compactly
 and continuously into `C_b(Ω × (-M, M))`. -/
 theorem cylinderW1r_compactEmbedding_continuous (hn : 0 < n)
     {Ω : Opens (EuclideanSpace ℝ (Fin n))}
@@ -176,7 +176,7 @@ private lemma quasiMeasurePreserving_sub :
         (measurable_prodMk_left hS).nullMeasurableSet
   exact Measure.quasiMeasurePreserving_snd.comp he_mp.quasiMeasurePreserving
 
-/-- **Lemma 2.5 (`P5`)**: under `IsAdmissibleKernel n s K`, `X(Ω)` embeds continuously into
+/-- **Lemma 2.6 (`P3`)**: under `IsAdmissibleKernel n s K`, `X(Ω)` embeds continuously into
 `H^s(Ω)` with `hsNorm Ω s u ≤ C * xNorm K Ω u`. -/
 theorem xSpace_continuousEmbedding_hsSpace (hn : 0 < n) {s : ℝ}
     {K : EuclideanSpace ℝ (Fin n) → ℝ} (hK : IsAdmissibleKernel n s K)
@@ -503,7 +503,7 @@ theorem isCompactOperator_xZeroToLpCLM (hn : 2 < n) {s : ℝ} (hs0 : 0 < s) (hs1
 
 end Embeddings
 
-/-! ### 2. Existence of Nontrivial States (Propositions 2.6–2.7) -/
+/-! ### 2. Existence of Nontrivial States (Propositions 2.7–2.8) -/
 
 section StateExistence
 
@@ -801,7 +801,7 @@ theorem zero_mem_nonlocalAdmissiblePairs {Ω : Opens (EuclideanSpace ℝ (Fin n)
     with x hx hx0
   rw [XZeroSpace.val_zero, hx0, Pi.zero_apply, isControlCore_zero_right hg.2.2.2.1 hx, zero_mul]
 
-/-- **Proposition 2.6**: for any admissible control `g ∈ Z_{ad}`, there exists a nontrivial
+/-- **Proposition 2.7**: for any admissible control `g ∈ Z_{ad}`, there exists a nontrivial
 weak solution `u ≠ 0` in `XZeroSpace Ω K` to the nonlocal state equation. -/
 theorem exists_nontrivial_nonlocalState (hn : 2 < n) {s : ℝ} (hs0 : 0 < s) (hs1 : s < 1)
     {Ω : Opens (EuclideanSpace ℝ (Fin n))}
@@ -840,7 +840,7 @@ theorem exists_nontrivial_nonlocalState (hn : 2 < n) {s : ℝ} (hs0 : 0 < s) (hs
     xZeroToLpCLM_apply_ae hn hs0 hs1 hΩ hK ⟨by linarith, hqs⟩ v] with x hx hxu hxv
   simp only [hx, ↓reduceIte]; rw [hxu, hxv]
 
-/-- Corollary of Proposition 2.6: for any repaired admissible control `g`, there exists
+/-- Corollary of Proposition 2.7: for any repaired admissible control `g`, there exists
 `u ≠ 0` such that `(u, g) ∈ NonlocalAdmissiblePairs`. -/
 theorem exists_nontrivial_mem_nonlocalAdmissiblePairs (hn : 2 < n) {s : ℝ} (hs0 : 0 < s)
     (hs1 : s < 1) {Ω : Opens (EuclideanSpace ℝ (Fin n))}
@@ -1434,7 +1434,7 @@ private lemma exists_gradSubmodule_rightInverse (hn : 2 < n)
   exact ⟨G, instG, toH1, fun y ↦ (hgrad_apply (toH1 y)).trans (hinvG y),
     fun v ↦ LinearMap.mem_range.mpr ⟨v, (hgrad_apply v).symm⟩⟩
 
-/-- **Proposition 2.7**: for any admissible local control `g ∈ Z^{loc}_{ad}`, there exists a
+/-- **Proposition 2.8**: for any admissible local control `g ∈ Z^{loc}_{ad}`, there exists a
 nontrivial weak solution `u ≠ 0` in `H_0^1(Ω)` to the local state equation. -/
 theorem exists_nontrivial_localState (hn : 2 < n) {Ω : Opens (EuclideanSpace ℝ (Fin n))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin n))))
@@ -1447,7 +1447,7 @@ theorem exists_nontrivial_localState (hn : 2 < n) {Ω : Opens (EuclideanSpace �
     exists_gradSubmodule_rightInverse hn (isBoundedLipschitzDomain_iff.mp hΩ).1
   exact exists_nontrivial_localState_of_gradSubmodule hn hΩ hΩ_ne hg G toH1 htoH1 htr
 
-/-- Corollary of Proposition 2.7: for any repaired local admissible control `g`, there exists
+/-- Corollary of Proposition 2.8: for any repaired local admissible control `g`, there exists
 `u ≠ 0` such that `(u, g) ∈ LocalAdmissiblePairs`. -/
 theorem exists_nontrivial_mem_localAdmissiblePairs (hn : 2 < n)
     {Ω : Opens (EuclideanSpace ℝ (Fin n))}

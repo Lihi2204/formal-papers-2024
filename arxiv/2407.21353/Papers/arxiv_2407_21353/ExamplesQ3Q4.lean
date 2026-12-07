@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Takahilo Tanaka, Yu Nakayama, "Infinitely
    many new renormalization group flows between Virasoro minimal models from non-invertible
-   symmetries", arXiv:2407.21353 (v1), https://arxiv.org/abs/2407.21353. Original paper
+   symmetries", arXiv:2407.21353 (v3), https://arxiv.org/abs/2407.21353. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Tactic
 /-!
 # Explicit Examples for $q = 3$ and $q = 4$
 
-Formalizes Sections 4.1 and 4.2 of Tanaka--Nakayama (`arXiv:2407.21353v1`,
+Formalizes Sections 4.1 and 4.2 of Tanaka--Nakayama (`arXiv:2407.21353v3`,
 `minimalmodelRGflow.tex:381-560`), covering:
 
 - Section 4.1: $\mathcal{M}(3k + I, 3) \to \mathcal{M}(3k - I, 3)$ parity preservation,

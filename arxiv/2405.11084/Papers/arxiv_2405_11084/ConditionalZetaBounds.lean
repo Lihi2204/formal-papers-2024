@@ -67,15 +67,15 @@ truncated Perron and horizontal contour-avoidance estimates used in Banks,
 ## Source correspondence
 
 - `shiftzeta_v2.tex` (`arXiv:2405.11084v2`, Section 2):
-  - `\label{lem:MV}`: `logDeriv_riemannZeta_local_partial_fraction`.
-  - `\eqref{eq:vonKoch}`: `vonKoch_psi_bound`.
+  - Lemma 2.5: `logDeriv_riemannZeta_local_partial_fraction`.
+  - Eq. (2.3): `vonKoch_psi_bound`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Complex Real Filter Set Finset MeasureTheory Metric
 open scoped Topology ArithmeticFunction
@@ -480,7 +480,7 @@ private lemma exists_sum_zetaZeroOrder_div_norm_le :
 
 /-- Von Koch's conditional Chebyshev bound: under `RiemannHypothesis`,
 `|∑ n ∈ Finset.Icc 1 ⌊x⌋₊, Λ n - x| ≤ C * Real.sqrt x * (Real.log x) ^ 2` for all `2 ≤ x`
-(`arXiv:2405.11084v2`, `\eqref{eq:vonKoch}`). -/
+(`arXiv:2405.11084v2`, eq. (2.3)). -/
 theorem vonKoch_psi_bound :
     RiemannHypothesis → ∃ C > 0, ∀ (x : ℝ), 2 ≤ x →
       |∑ n ∈ Finset.Icc 1 ⌊x⌋₊, ArithmeticFunction.vonMangoldt n - x| ≤

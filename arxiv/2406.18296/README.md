@@ -1,31 +1,33 @@
-# Formalization of `arXiv:2406.18296v1`: Kink-Kink Solutions in BPS Impurity Models
+# Formalization of `arXiv:2406.18296v2`: Kink-Kink Solutions in BPS Impurity Models
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Kink-kink solutions in BPS impurity models*
 - **Author(s)**: Katarzyna Sławińska
 - **Copyright**: Copyright © 2024 Katarzyna Sławińska (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2406.18296 (`arXiv:2406.18296v1`); arXiv hep-th (2024)
+- **Source**: https://arxiv.org/abs/2406.18296 (`arXiv:2406.18296v2`); arXiv hep-th (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All compiled mathematical definitions, constructions, identities, and spectral theorems in Sections 2, 3, and 4 of `main.tex` (`arXiv:2406.18296v1`) are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external `megatheorem` axioms and no open-conjecture hypotheses.
+All compiled mathematical definitions, constructions, identities, and spectral theorems in Sections 2, 3, and 4 of `main.tex` (`arXiv:2406.18296v2`) are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external `megatheorem` axioms and no open-conjecture hypotheses.
 
 Illustrative plots (`sg_sol.pdf`, `sg_vef.pdf`, `sg_eta.pdf`, `p6_sol.pdf`, `cl_vef.pdf`, `cl_eta.pdf`, `kkcl_modes.pdf`) and outlook remarks in Section 4 (`main.tex:271-289`) are non-theorem prose/figures; their analytical mathematical content (two-kink profiles, double-well and plateau limits, odd zero modes, finite-energy parity obstruction forcing odd modes, uniqueness at threshold `a = 0`, and unbounded growth of odd `L²` bound states as `a → ∞` illustrated in `kkcl_modes.pdf`) is proved analytically in `SineGordon`, `SineGordonSpectral`, `PhiSix`, and `PhiSixSpectral`.
 
 ## Formalization Notes
 
-Two minor typographical discrepancies in `arXiv:2406.18296v1` (`main.tex:112, 164, 168` and `main.tex:186`) are refuted under standard Lean axioms and replaced by their sharp mathematical repairs so that all downstream results hold unconditionally:
+Two minor typographical discrepancies in `arXiv:2406.18296v2` (`main.tex:112, 164, 168` and `main.tex:186`) are refuted under standard Lean axioms and replaced by their sharp mathematical repairs so that all downstream results hold unconditionally:
 
-1. **Linearized mode equation right-hand side (`main.tex:112, 164, 168`, `arXiv:2406.18296v1`)**:
+1. **Linearized mode equation right-hand side (`main.tex:112, 164, 168`, `arXiv:2406.18296v2`)**:
    The compiled text prints $-\omega^2(a)\eta^2(x;a)$ on the right-hand side of the linearized perturbation equation (`main.tex:112`: $\left.\left(\frac{d^2}{dx^2} - \sigma_x W_\phi - \frac{\sigma^2}{2}(W^2)_{\phi\phi}\right)\right|_{\phi = \Phi(x;a)} \eta(x;a) = -\omega^2(a)\eta^2(x;a)$, and similarly `main.tex:164, 168`), whereas linearizing the Euler–Lagrange equation gives $-\omega^2(a)\eta(x;a)$. On the concrete $a = 1$ sine-Gordon Pöschl–Teller potential $V_{\mathrm{eff}}(x;1) = 1 - 6/\cosh^2 x$, the $\omega^2 = -3$ bound state $\eta(x) = 1/\cosh^2 x$ satisfies `ODE.schrodingerOp V η x = (-3) * η x` everywhere while `= (-3) * (η x)^2` fails at $x = 1$.
    - **Disproofs**: `Papers.arxiv_2406_18296.erratum_mode_rhs_sq_false` (`BpsFramework.lean`) and `Papers.arxiv_2406_18296.erratum_sg_mode_rhs_sq_false` (`SineGordonSpectral.lean`).
    - **Repaired declarations**: `Papers.arxiv_2406_18296.hasDerivAt_bpsEomResidual_perturb`, `Papers.arxiv_2406_18296.zeroMode_solves_schrodinger`, and `Papers.arxiv_2406_18296.IsSchrodingerEigenmode` (`ODE.schrodingerOp V η x = lam * η x`).
 
-2. **Exponent in the $a = 1$ sine-Gordon negative mode (`main.tex:186`, `arXiv:2406.18296v1`)**:
+2. **Exponent in the $a = 1$ sine-Gordon negative mode (`main.tex:186`, `arXiv:2406.18296v2`)**:
    For $V_{\mathrm{eff}}(x; a=1) = 1 - 6/\cosh^2 x$ (Pöschl–Teller $\lambda = 2$, `main.tex:184`), `main.tex:186` writes $\eta_{-1}(x) \sim 1/\cosh(x)$ at $\omega^2_{-1} = -3$. However, $(-\frac{d^2}{dx^2} + 1 - 6/\cosh^2 x)(1/\cosh x) = -4/\cosh^3 x$, which cannot equal $\omega^2(c/\cosh x)$ for any $c \neq 0$ and $\omega^2 \in \mathbb{R}$ (matching at $x = 0$ forces $\omega^2 = -4$, which fails at $x = 1$). The true $\omega^2_{-1} = -3$ ground-state eigenfunction is $1/\cosh^2 x$.
    - **Disproof**: `Papers.arxiv_2406_18296.erratum_sg_neg_mode_cosh_false` (`SineGordonSpectral.lean`).
    - **Repaired declarations**: `Papers.arxiv_2406_18296.sgNegMode` (`sgNegMode x = 1 / Real.cosh x ^ 2`), `Papers.arxiv_2406_18296.isSchrodingerEigenmode_sgNegMode`, and `Papers.arxiv_2406_18296.sgNegMode_infinite_energy`.

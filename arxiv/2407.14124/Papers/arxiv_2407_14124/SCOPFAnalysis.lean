@@ -11,8 +11,10 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
+public import PaperLib.Optimization.PiecewiseLinear.BoxMinCost
 public import Papers.arxiv_2407_14124.SCOPFFormulation
 
+import PaperLib.Optimization.Benders.Basic
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -51,7 +53,7 @@ Figs. 4--7, pp. 5--6) of Matias Vistnes, Vijay Venu Vadlamudi, and Oddbjørn Gje
 `arXiv:2407.14124v1`.
 -/
 
-@[expose] public section
+public section
 
 open Matrix
 
@@ -85,7 +87,7 @@ section LPSplitAndPiecewiseCost
 variable {V E Gen Dem K : Type*}
 
 /-- Projection of an LP split schedule `z` to a `CSCOPFSchedule` via `Δu = genPos - genNeg`. -/
-def CSCOPFSplitSchedule.toSchedule (z : CSCOPFSplitSchedule Gen Dem K) :
+@[expose] def CSCOPFSplitSchedule.toSchedule (z : CSCOPFSplitSchedule Gen Dem K) :
     CSCOPFSchedule Gen Dem K :=
   ⟨z.genBase, z.shedBase, z.genPosShort - z.genNegShort, z.shedShort,
     z.genPosLong - z.genNegLong, z.shedLong⟩
@@ -109,7 +111,7 @@ theorem CSCOPFSplitSchedule.toSchedule_def (z : CSCOPFSplitSchedule Gen Dem K) :
 
 /-- Canonical positive/negative part lifting `s ↦ (max Δu 0, max (-Δu) 0)` into
 `CSCOPFSplitSchedule`. -/
-def CSCOPFSchedule.toCanonicalSplit (s : CSCOPFSchedule Gen Dem K) :
+@[expose] def CSCOPFSchedule.toCanonicalSplit (s : CSCOPFSchedule Gen Dem K) :
     CSCOPFSplitSchedule Gen Dem K :=
   ⟨s.genBase, s.shedBase, fun k g ↦ max (s.genDeltaShort k g) 0,
     fun k g ↦ max (-s.genDeltaShort k g) 0, s.shedShort,
@@ -132,12 +134,11 @@ private lemma max_add_max_neg_eq_abs (x : ℝ) : max x 0 + max (-x) 0 = |x| := b
 
 /-- Projecting `s.toCanonicalSplit` recovers `s` identically. -/
 @[simp, grind =] theorem toSchedule_toCanonicalSplit (s : CSCOPFSchedule Gen Dem K) :
-    s.toCanonicalSplit.toSchedule = s := by
-  ext <;> simp [CSCOPFSchedule.toCanonicalSplit_def]
+    s.toCanonicalSplit.toSchedule = s := by ext <;> simp [CSCOPFSchedule.toCanonicalSplit_def]
 
 /-- Purely linear feasibility predicate on `CSCOPFSplitSchedule`: enforces `IsCSCOPFFeasible P
 z.toSchedule` together with `0 ≤ genPos`, `0 ≤ genNeg`, and `genPos + genNeg ≤ rampLimit`. -/
-def IsLPSplitFeasible [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem] [DecidableEq V]
+@[expose] def IsLPSplitFeasible [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem] [DecidableEq V]
     [DecidableEq E] (P : CSCOPFParams V E Gen Dem K) (z : CSCOPFSplitSchedule Gen Dem K) : Prop :=
   IsCSCOPFFeasible P z.toSchedule ∧
     (∀ k g, 0 ≤ z.genPosShort k g ∧ 0 ≤ z.genNegShort k g ∧
@@ -151,7 +152,7 @@ theorem IsLPSplitFeasible_def [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem
         z.genPosShort k g + z.genNegShort k g ≤ P.rampLimitShort k g) ∧
       (∀ k g, 0 ≤ z.genPosLong k g ∧ 0 ≤ z.genNegLong k g ∧
         z.genPosLong k g + z.genNegLong k g ≤ P.rampLimitLong k g)) := rfl
-@[simp, grind =] theorem isLPSplitFeasible_iff [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem]
+@[grind =] theorem isLPSplitFeasible_iff [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem]
     [DecidableEq V] [DecidableEq E] (P : CSCOPFParams V E Gen Dem K)
     (z : CSCOPFSplitSchedule Gen Dem K) :
     IsLPSplitFeasible P z ↔ IsCSCOPFFeasible P z.toSchedule ∧
@@ -165,8 +166,8 @@ theorem abs_sub_le_of_nonneg_add_le {a b r : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) 
     |a - b| ≤ r := abs_le.mpr ⟨by linarith, by linarith⟩
 
 /-- Purely linear objective on `CSCOPFSplitSchedule` replacing `|Δu_g|` with `genPos + genNeg`. -/
-def lpSplitObjective [Fintype Gen] [Fintype Dem] [Fintype K] (P : CSCOPFParams V E Gen Dem K)
-    (z : CSCOPFSplitSchedule Gen Dem K) : ℝ :=
+@[expose] def lpSplitObjective [Fintype Gen] [Fintype Dem] [Fintype K]
+    (P : CSCOPFParams V E Gen Dem K) (z : CSCOPFSplitSchedule Gen Dem K) : ℝ :=
   baseCost P z.toSchedule +
     ∑ k : K, P.prob k *
       ((∑ g : Gen, P.redispatchCostShort k g * (z.genPosShort k g + z.genNegShort k g) +
@@ -206,7 +207,7 @@ theorem isLPSplitFeasible_toCanonicalSplit [Fintype V] [Fintype E] [Fintype Gen]
 theorem lpSplitObjective_toCanonicalSplit [Fintype Gen] [Fintype Dem] [Fintype K]
     (P : CSCOPFParams V E Gen Dem K) (s : CSCOPFSchedule Gen Dem K) :
     lpSplitObjective P s.toCanonicalSplit = eocObjective P s := by
-  rw [lpSplitObjective_def, toSchedule_toCanonicalSplit]
+  rw [lpSplitObjective_def P, toSchedule_toCanonicalSplit s]
   simp [CSCOPFSchedule.toCanonicalSplit_def]
 
 /-- Every LP-split-feasible schedule projects via `toSchedule` to a C-SCOPF-feasible schedule. -/
@@ -237,8 +238,9 @@ theorem eocObjective_toSchedule_le_lpSplitObjective [Fintype V] [Fintype E] [Fin
 
 /-- Convex piecewise-linear generation cost curve of a physical generating plant modeled as finite
 generating segments `Seg` with marginal segment costs `segCost` and capacities `segCap`. -/
-noncomputable def plantPiecewiseCost {Seg : Type*} [Fintype Seg] (segCost segCap : Seg → ℝ)
-    (pTot : ℝ) : ℝ := Optimization.boxMinCost Finset.univ segCost segCap pTot
+@[expose] noncomputable def plantPiecewiseCost {Seg : Type*} [Fintype Seg]
+    (segCost segCap : Seg → ℝ) (pTot : ℝ) : ℝ :=
+  Optimization.boxMinCost Finset.univ segCost segCap pTot
 theorem plantPiecewiseCost_def {Seg : Type*} [Fintype Seg] (segCost segCap : Seg → ℝ) (pTot : ℝ) :
     plantPiecewiseCost segCost segCap pTot =
       Optimization.boxMinCost Finset.univ segCost segCap pTot := rfl
@@ -291,24 +293,24 @@ section CompactnessAndExistence
 variable {V E Gen Dem K : Type*}
 
 /-- Optimal objective value of pre-contingency-only Base SCOPF. -/
-noncomputable def optValBaseSCOPF [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem] [Fintype K]
-    [DecidableEq V] [DecidableEq E] (P : CSCOPFParams V E Gen Dem K) : ℝ :=
+@[expose] noncomputable def optValBaseSCOPF [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem]
+    [Fintype K] [DecidableEq V] [DecidableEq E] (P : CSCOPFParams V E Gen Dem K) : ℝ :=
   sInf (eocObjective P '' {s | IsBaseSCOPFFeasible P s})
 theorem optValBaseSCOPF_def [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem] [Fintype K]
     [DecidableEq V] [DecidableEq E] (P : CSCOPFParams V E Gen Dem K) :
     optValBaseSCOPF P = sInf (eocObjective P '' {s | IsBaseSCOPFFeasible P s}) := rfl
 
 /-- Optimal Expected Operational Cost of two-stage Corrective SCOPF (C-SCOPF). -/
-noncomputable def optValCSCOPF [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem] [Fintype K]
-    [DecidableEq V] [DecidableEq E] (P : CSCOPFParams V E Gen Dem K) : ℝ :=
+@[expose] noncomputable def optValCSCOPF [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem]
+    [Fintype K] [DecidableEq V] [DecidableEq E] (P : CSCOPFParams V E Gen Dem K) : ℝ :=
   sInf (eocObjective P '' {s | IsCSCOPFFeasible P s})
 theorem optValCSCOPF_def [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem] [Fintype K]
     [DecidableEq V] [DecidableEq E] (P : CSCOPFParams V E Gen Dem K) :
     optValCSCOPF P = sInf (eocObjective P '' {s | IsCSCOPFFeasible P s}) := rfl
 
 /-- Optimal objective value of Preventive SCOPF (P-SCOPF). -/
-noncomputable def optValPSCOPF [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem] [Fintype K]
-    [DecidableEq V] [DecidableEq E] (P : CSCOPFParams V E Gen Dem K) : ℝ :=
+@[expose] noncomputable def optValPSCOPF [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem]
+    [Fintype K] [DecidableEq V] [DecidableEq E] (P : CSCOPFParams V E Gen Dem K) : ℝ :=
   sInf (eocObjective P '' {s | IsPSCOPFFeasible P s})
 theorem optValPSCOPF_def [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem] [Fintype K]
     [DecidableEq V] [DecidableEq E] (P : CSCOPFParams V E Gen Dem K) :
@@ -323,8 +325,7 @@ theorem sInf_lpSplitObjective_eq_optValCSCOPF [Fintype V] [Fintype E] [Fintype G
   obtain ⟨s₀, hs₀⟩ := hfeas
   have hbddC : BddBelow (eocObjective P '' {s | IsCSCOPFFeasible P s}) := by
     refine ⟨0, ?_⟩; rintro _ ⟨s, hs, rfl⟩
-    have ⟨hb, _, hle⟩ := baseCost_and_recourse_nonneg_of_isCSCOPFFeasible hwf hs
-    linarith
+    have ⟨hb, _, hle⟩ := baseCost_and_recourse_nonneg_of_isCSCOPFFeasible hwf hs; linarith
   have hbddLP : BddBelow (lpSplitObjective P '' {z | IsLPSplitFeasible P z}) := by
     refine ⟨0, ?_⟩; rintro _ ⟨z, hz, rfl⟩
     have h1 := eocObjective_toSchedule_le_lpSplitObjective hwf hz
@@ -835,7 +836,7 @@ private lemma triangleGrid_flows_of_balanced {p : Fin 3 → ℝ} (hp : p 0 + p 1
 /-- Meshed three-bus benchmark parameters on `triangleGrid 1 1 1` exhibiting strict three-way
 separation between Base SCOPF (`2`), two-stage C-SCOPF (`17 / 5`), and Preventive SCOPF (`24 / 5`)
 under single-branch outage `0 : 1 → 0`. -/
-noncomputable def triangleHierarchyParams :
+@[expose] noncomputable def triangleHierarchyParams :
     CSCOPFParams (Fin 3) (Fin 3) (Fin 2) (Fin 1) (Fin 1) where
   grid := triangleGrid 1 1 1 (by norm_num) (by norm_num) (by norm_num)
   genBus := ![1, 0]; demBus := fun _ ↦ 0; outageBranch := fun _ ↦ 0
@@ -1032,11 +1033,11 @@ theorem baseCost_lt_of_expectedRecourseCost_lt [Fintype Gen] [Fintype Dem] [Fint
     (heoc : eocObjective P s₁ ≤ eocObjective P s₂)
     (hrec : expectedRecourseCost P s₂ < expectedRecourseCost P s₁) :
     baseCost P s₁ < baseCost P s₂ := by
-  rw [eocObjective_apply, eocObjective_apply] at heoc; linarith
+  rw [eocObjective_apply P, eocObjective_apply P] at heoc; linarith
 
 /-- Pointwise domination of objective probabilities and costs (`P₁ ≤ P₂`) with identical network
 and physical/policy limits. -/
-def HasCostDomination (P₁ P₂ : CSCOPFParams V E Gen Dem K) : Prop :=
+@[expose] def HasCostDomination (P₁ P₂ : CSCOPFParams V E Gen Dem K) : Prop :=
   P₁.grid = P₂.grid ∧ P₁.genBus = P₂.genBus ∧ P₁.demBus = P₂.demBus ∧
     P₁.outageBranch = P₂.outageBranch ∧ P₁.genMax = P₂.genMax ∧ P₁.demand = P₂.demand ∧
     P₁.branchLimitBase = P₂.branchLimitBase ∧ P₁.branchLimitShort = P₂.branchLimitShort ∧
@@ -1096,7 +1097,7 @@ theorem optValCSCOPF_mono_of_hasCostDomination [Fintype V] [Fintype E] [Fintype 
 
 /-- Pointwise relaxation of capacity, thermal, ramping, and load-shedding limits (`P₁ ≤ P₂`) with
 identical network and cost/probability parameters. -/
-def HasLimitRelaxation (P₁ P₂ : CSCOPFParams V E Gen Dem K) : Prop :=
+@[expose] def HasLimitRelaxation (P₁ P₂ : CSCOPFParams V E Gen Dem K) : Prop :=
   P₁.grid = P₂.grid ∧ P₁.genBus = P₂.genBus ∧ P₁.demBus = P₂.demBus ∧
     P₁.outageBranch = P₂.outageBranch ∧ P₁.genCost = P₂.genCost ∧ P₁.vollPre = P₂.vollPre ∧
     P₁.prob = P₂.prob ∧ P₁.redispatchCostShort = P₂.redispatchCostShort ∧
@@ -1150,6 +1151,7 @@ theorem optValCSCOPF_antitone_of_hasLimitRelaxation [Fintype V] [Fintype E] [Fin
   exact PaperLib.Optimization.csInf_le_csInf_of_relaxation hsub hne₁ (bddBelow_cscopf hwf₂)
 
 /-- Scale post-contingency VOLL parameters (`vollShort`, `vollLong`) uniformly by `α`. -/
+@[expose]
 def withScaledVOLL (P : CSCOPFParams V E Gen Dem K) (α : ℝ) : CSCOPFParams V E Gen Dem K :=
   { P with vollShort := fun k d ↦ α * P.vollShort k d, vollLong := fun k d ↦ α * P.vollLong k d }
 section ScaledVOLL
@@ -1168,7 +1170,7 @@ variable (P : CSCOPFParams V E Gen Dem K) (α : ℝ)
 end ScaledVOLL
 
 /-- Unit-scale expected post-contingency Cost of Energy Not Served (CENS). -/
-def expectedPostCENS [Fintype Dem] [Fintype K] (P : CSCOPFParams V E Gen Dem K)
+@[expose] def expectedPostCENS [Fintype Dem] [Fintype K] (P : CSCOPFParams V E Gen Dem K)
     (s : CSCOPFSchedule Gen Dem K) : ℝ :=
   ∑ k : K, P.prob k *
     (∑ d : Dem, P.vollShort k d * s.shedShort k d + ∑ d : Dem, P.vollLong k d * s.shedLong k d)
@@ -1179,7 +1181,7 @@ theorem expectedPostCENS_def [Fintype Dem] [Fintype K] (P : CSCOPFParams V E Gen
   rfl
 
 /-- Expected post-contingency generator redispatch cost across all contingencies. -/
-def expectedRedispatchCost [Fintype Gen] [Fintype K] (P : CSCOPFParams V E Gen Dem K)
+@[expose] def expectedRedispatchCost [Fintype Gen] [Fintype K] (P : CSCOPFParams V E Gen Dem K)
     (s : CSCOPFSchedule Gen Dem K) : ℝ :=
   ∑ k : K, P.prob k *
     (∑ g : Gen, P.redispatchCostShort k g * |s.genDeltaShort k g| +
@@ -1225,7 +1227,7 @@ theorem postCENS_antitone_and_baseCost_mono_voll [Fintype V] [Fintype E] [Fintyp
   exact ⟨by nlinarith, by nlinarith⟩
 
 /-- Set a uniform system policy load-shedding cap `Γ` across pre- and post-contingency stages. -/
-def withUniformLoadShedCap (P : CSCOPFParams V E Gen Dem K) (Γ : ℝ) :
+@[expose] def withUniformLoadShedCap (P : CSCOPFParams V E Gen Dem K) (Γ : ℝ) :
     CSCOPFParams V E Gen Dem K :=
   { P with maxLoadShedBase := Γ, maxLoadShedShort := fun _ ↦ Γ, maxLoadShedLong := fun _ ↦ Γ }
 @[simp, grind =] theorem withUniformLoadShedCap_maxLoadShedBase (P : CSCOPFParams V E Gen Dem K)
@@ -1274,7 +1276,7 @@ theorem cscopf_gamma_saturation_of_sum_demand_le [Fintype V] [Fintype E] [Fintyp
 
 /-- Parametric three-bus sensitivity benchmark on `triangleGrid 1 1 1` with load-shedding cap `Γ`
 and long-term VOLL `v`. -/
-noncomputable def triangleSensitivityParams (Γ v : ℝ) :
+@[expose] noncomputable def triangleSensitivityParams (Γ v : ℝ) :
     CSCOPFParams (Fin 3) (Fin 3) (Fin 2) (Fin 1) (Fin 1) where
   grid := triangleGrid 1 1 1 (by norm_num) (by norm_num) (by norm_num)
   genBus := ![0, 1]; demBus := fun _ ↦ 1; outageBranch := fun _ ↦ 0
@@ -1492,5 +1494,4 @@ theorem triangleSensitivity_voll_three_regimes :
       min_self]; ring
 
 end SensitivityAnalysis
-
 end Papers.arxiv_2407_14124

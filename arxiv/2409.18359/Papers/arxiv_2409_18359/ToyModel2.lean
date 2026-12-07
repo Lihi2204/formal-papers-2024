@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Roberto Molinaro, Samuel Lanthaler, Bogdan
    Raonić, Tobias Rohner, Victor Armegioiu, Stephan Simonis, Dana Grund, Yannick Ramic, Zhong Yi
    Wan, Fei Sha, Siddhartha Mishra, Leonardo Zepeda-Núñez, "Generative AI for fast and accurate
-   statistical computation of fluids", arXiv:2409.18359 (v1), https://arxiv.org/abs/2409.18359.
+   statistical computation of fluids", arXiv:2409.18359 (v2), https://arxiv.org/abs/2409.18359.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import TauCeti.Analysis.SpecialFunctions.BesselI
 # Toy Model 2: Spectral Toy Problem on the Unit Circle and Modified Bessel Formula
 
 This module formalizes the first part of the second solvable toy model (SI §2.3 and §2.4.5) of
-arXiv:2409.18359v1 in Lean with standard axioms (continued in
+arXiv:2409.18359v2 in Lean with standard axioms (continued in
 `Papers/arxiv_2409_18359/ToyModel2Bessel.lean`, `ToyModel2CircleMass.lean`, and
 `ToyModel2Convergence.lean`). The model captures the tension between
 high-wavenumber Fourier oscillations and energy-conserving physical constraints in

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: P. B. Wiegmann, "Multivalued
-   Wess-Zumino-Novikov Functional and Chiral Anomaly in Hydrodynamics", arXiv:2403.19909 (v1),
+   Wess-Zumino-Novikov Functional and Chiral Anomaly in Hydrodynamics", arXiv:2403.19909 (v4),
    https://arxiv.org/abs/2403.19909. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,11 +20,11 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# Core Definitions for Chiral Anomaly Hydrodynamics (`arXiv:2403.19909v1`)
+# Core Definitions for Chiral Anomaly Hydrodynamics (`arXiv:2403.19909v4`)
 
 This module sets up the coordinate calculus, Lorentz metric of signature `(-, +, +, +)`,
 Levi-Civita symbols, canonical and kinetic helicity currents, vorticity and dual tensors,
-and perfect-fluid stress-energy tensor used throughout `arXiv:2403.19909v1`.
+and perfect-fluid stress-energy tensor used throughout `arXiv:2403.19909v4`.
 
 ## Main declarations
 
@@ -40,7 +40,7 @@ and perfect-fluid stress-energy tensor used throughout `arXiv:2403.19909v1`.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2403.19909v1`), Secs. 1–2, 4, 10, App. A.
+- `main.tex` (`arXiv:2403.19909v4`), Secs. 1–2, 4, 10, App. A.
 
 ## Formalization Notes
 

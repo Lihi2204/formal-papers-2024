@@ -30,9 +30,9 @@ Assembles the main results of Mihailo Stojnic, *"Deep ReLU networks -- injectivi
 bounds"*, `arXiv:2412.19677v1` (Sections 2–4):
 1. Direct upper bounds on `injectivityCapacity` and admissible-prefix extension theorems for
    1-layer, 2-layer, 3-layer, and general `(d + 2)`-layer Gaussian ReLU networks across plain RDT
-   (`rdtObjective2`, `rdtObjective3`, `rdtObjectiveMulti`, `phi0_2Ball`, `phi0_3Ball`,
-   `phi0_MultiBall`) and partially lifted RDT (`plRdtObjective2`, `plRdtObjectiveMulti`,
-   `phiBar0_2ScaledBall`, `phiBar0_MultiScaledBall`), all unconditionally without convergence or
+   (`rdtObjective2`, `rdtObjective3`, `rdtObjectiveMulti`, `phi0TwoBall`, `phi0ThreeBall`,
+   `phi0MultiBall`) and partially lifted RDT (`plRdtObjective2`, `plRdtObjectiveMulti`,
+   `phiBar0TwoScaledBall`, `phiBar0MultiScaledBall`), all unconditionally without convergence or
    inner-supremum boundedness assumptions on the saddle-point formulations.
 2. Constructive analytic non-vacuity proved entirely under standard Lean axioms: a global
    lower bound on `gbar + α * fq1 gbar γ` via `fq1Bar`, strict positivity of
@@ -165,14 +165,14 @@ theorem isInjectivelyAdmissible_snoc_of_plRdtObjectiveMulti_pos {d : ℕ}
 
 /-- **Theorem 1 (`thm:thm1`, `(eq:ta17)`) capacity bound:** if `![α₁]` is injectively admissible,
 `0 < α₂`, and a proportional `(1, α₁, α₂)` regime with typically injective first-layer prefix has
-convergent `𝔼[fRd2Ball]` and `0 < phi0_2Ball`, then `injectivityCapacity ![α₁] ≤ α₂`. -/
+convergent `𝔼[fRd2Ball]` and `0 < phi0TwoBall`, then `injectivityCapacity ![α₁] ≤ α₂`. -/
 theorem injectivityCapacity_two_le_of_phi0_2Ball_pos {α₁ α₂ R₁ R₂ : ℝ}
     (hα₁ : 0 < α₁) (hα₂ : 0 < α₂) (hR₁ : 2 * (√α₁ + 1) < R₁) (hR₂ : 2 * R₁ * (√α₂ + √α₁) < R₂)
     {m : ℕ → Fin 3 → ℕ} (hprop : IsProportionalRegime m ![1, α₁, α₂])
     (hPrev : IsTypicallyInjective (fun n j ↦ m n j.castSucc))
     (hconv : ∃ L : ℝ, Tendsto (fun n ↦ ∫ G, fRd2Ball .strong R₁ R₂ G
       ∂gaussianDual2Measure (m n 0) (m n 1) (m n 2)) atTop (nhds L))
-    (hphi : 0 < phi0_2Ball .strong R₁ R₂ m) :
+    (hphi : 0 < phi0TwoBall .strong R₁ R₂ m) :
     injectivityCapacity ![α₁] ≤ α₂ := by
   have hm_snoc : IsProportionalRegime m (Fin.snoc (Fin.cons 1 ![α₁]) α₂) := by
     rwa [show Fin.snoc (Fin.cons (1 : ℝ) ![α₁]) α₂ = ![1, α₁, α₂] by ext i; fin_cases i <;> rfl]
@@ -217,9 +217,9 @@ theorem injectivityCapacity_two_le_of_plRdtObjective2_pos {α₁ α₂ : ℝ}
       (hm_prev.isTypicallyInjectiveByMode .strong) hpos
   exact injectivityCapacity_le_of_isTypicallyInjective hα₂ hm_prop hinj
 
-/-- **Theorem 3 (`thm:3laythm1`, `(eq:3layta17)`) capacity bound:** if a proportional `(1, α₁, α₂,
+/-- **Theorem 2 (`thm:3laythm1`, `(eq:3layta17)`) capacity bound:** if a proportional `(1, α₁, α₂,
 α₃)` regime with typically injective 2-layer prefix has convergent `𝔼[fRd3Ball]` and
-`0 < phi0_3Ball`, then `injectivityCapacity ![α₁, α₂] ≤ α₃`. -/
+`0 < phi0ThreeBall`, then `injectivityCapacity ![α₁, α₂] ≤ α₃`. -/
 theorem injectivityCapacity_three_le_of_phi0_3Ball_pos {α₁ α₂ α₃ R₁ R₂ R₃ : ℝ}
     (hα₁ : 0 < α₁) (hα₂ : 0 < α₂) (hα₃ : 0 < α₃)
     (hR₁ : 2 * (√α₁ + 1) < R₁) (hR₂ : 2 * R₁ * (√α₂ + √α₁) < R₂)
@@ -228,7 +228,7 @@ theorem injectivityCapacity_three_le_of_phi0_3Ball_pos {α₁ α₂ α₃ R₁ R
     (hPrev : IsTypicallyInjective (fun n j ↦ m n j.castSucc))
     (hconv : ∃ L : ℝ, Tendsto (fun n ↦ ∫ G, fRd3Ball .strong R₁ R₂ R₃ G
       ∂gaussianDual3Measure (m n 0) (m n 1) (m n 2) (m n 3)) atTop (nhds L))
-    (hphi : 0 < phi0_3Ball .strong R₁ R₂ R₃ m) :
+    (hphi : 0 < phi0ThreeBall .strong R₁ R₂ R₃ m) :
     injectivityCapacity ![α₁, α₂] ≤ α₃ := by
   have hm_snoc : IsProportionalRegime m (Fin.snoc (Fin.cons 1 ![α₁, α₂]) α₃) := by
     rwa [show Fin.snoc (Fin.cons (1 : ℝ) ![α₁, α₂]) α₃ = ![1, α₁, α₂, α₃] by
@@ -259,7 +259,7 @@ theorem injectivityCapacity_three_le_of_rdtObjective3_pos {α₁ α₂ α₃ : �
 
 /-- **Multi-layer random duality capacity bound (Section 3.2):** if a proportional regime with
 typically injective `(d + 1)`-layer prefix has convergent `𝔼[fRdMultiBall]` and
-`0 < phi0_MultiBall`, then `injectivityCapacity αHid ≤ αLast`. -/
+`0 < phi0MultiBall`, then `injectivityCapacity αHid ≤ αLast`. -/
 theorem injectivityCapacity_multi_le_of_phi0_MultiBall_pos {d : ℕ}
     {αHid : Fin (d + 1) → ℝ} {αLast : ℝ} {R : Fin (d + 2) → ℝ}
     (hαHid : ∀ i, 0 < αHid i) (hαLast : 0 < αLast) (hR0 : 2 * (√(αHid 0) + 1) < R 0)
@@ -273,7 +273,7 @@ theorem injectivityCapacity_multi_le_of_phi0_MultiBall_pos {d : ℕ}
     (hPrev : IsTypicallyInjective (fun n j ↦ m n j.castSucc))
     (hconv : ∃ L : ℝ, Tendsto (fun n ↦ ∫ G, fRdMultiBall .strong R (m n) G
       ∂gaussianDualMultiMeasure (m n)) atTop (nhds L))
-    (hphi : 0 < phi0_MultiBall .strong R m) :
+    (hphi : 0 < phi0MultiBall .strong R m) :
     injectivityCapacity αHid ≤ αLast := by
   let α : Fin (d + 3) → ℝ := Fin.snoc (Fin.cons 1 αHid) αLast
   have hα : ∀ j : Fin (d + 3), 0 < α j := fun j ↦
@@ -304,8 +304,8 @@ theorem injectivityCapacity_multi_le_of_rdtObjectiveMulti_pos {d : ℕ}
       (hm_prev.isTypicallyInjectiveByMode .strong) hpos
   exact injectivityCapacity_le_of_isTypicallyInjective hαLast hm_prop hinj
 
-/-- **Multi-layer Theorem 2 capacity bound (Section 4.2):** if `liftedDualPotMulti` converges for
-all normalized radii in `(0, R]` with `0 < phiBar0_MultiScaledBall`, then
+/-- **Multi-layer Theorem 3 capacity bound (Section 4.2):** if `liftedDualPotMulti` converges for
+all normalized radii in `(0, R]` with `0 < phiBar0MultiScaledBall`, then
 `injectivityCapacity αHid ≤ αLast`. -/
 theorem injectivityCapacity_multi_le_of_phiBar0_MultiScaledBall_pos {d : ℕ}
     {αHid : Fin (d + 1) → ℝ} {αLast c₃ : ℝ} {R : Fin (d + 2) → ℝ}
@@ -321,7 +321,7 @@ theorem injectivityCapacity_multi_le_of_phiBar0_MultiScaledBall_pos {d : ℕ}
     (hPrev : IsTypicallyInjective (fun n j ↦ m n j.castSucc))
     (hconv : ∀ rHid : Fin (d + 1) → ℝ, (∀ i, 0 < rHid i ∧ rHid i ≤ R i.castSucc) →
       ∃ L : ℝ, Tendsto (liftedDualPotMulti .strong R c₃ rHid m) atTop (𝓝 L))
-    (hphi : 0 < phiBar0_MultiScaledBall .strong R m c₃) :
+    (hphi : 0 < phiBar0MultiScaledBall .strong R m c₃) :
     injectivityCapacity αHid ≤ αLast := by
   let α : Fin (d + 3) → ℝ := Fin.snoc (Fin.cons 1 αHid) αLast
   have hα : ∀ j : Fin (d + 3), 0 < α j := fun j ↦

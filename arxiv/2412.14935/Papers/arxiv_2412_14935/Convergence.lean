@@ -253,7 +253,7 @@ theorem epoch_norm_finiteSumOp_sq_le
     {K : ℕ} (hK : 30 * ℓ * (1 + α / (n : ℝ)) / μ ≤ (K : ℝ))
     {z₀ : Ω₀ → H} (hz₀ : MemLp z₀ 2 P₀) :
     ∫ p : Ω₀ × ((ℕ × Fin n) → Ξ),
-        ‖finiteSumOp F (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) K).1‖ ^ 2
+        ‖finiteSumOp F (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) K).fst‖ ^ 2
       ∂(P₀.prod (marinaEpochMeasure μC n)) ≤
       (2⁻¹ : ℝ) * ∫ ω, ‖finiteSumOp F (z₀ ω)‖ ^ 2 ∂P₀ := by
   by_cases hnt : Nontrivial H
@@ -269,18 +269,19 @@ theorem epoch_norm_finiteSumOp_sq_le
     obtain ⟨-, hg_mem, hF_mem, -⟩ := memLp_marinaEpoch hℓ hFcoc hC hC_meas γ hz₀ K
     have herr_mem :
         MemLp (fun p : Ω₀ × ((ℕ × Fin n) → Ξ) ↦
-            finiteSumOp F (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) K).1 -
-              (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) K).2)
+            finiteSumOp F (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) K).fst -
+              (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) K).snd)
           2 P_prod :=
       hF_mem.sub hg_mem
     have hint_F := integrable_sq_norm_of_memLp hF_mem
     have hint_err := integrable_sq_norm_of_memLp herr_mem
     have hint_g := integrable_sq_norm_of_memLp hg_mem
     have hsplit :
-        ∫ p, ‖finiteSumOp F (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) K).1‖ ^ 2 ∂P_prod ≤
-          2 * ∫ p, ‖finiteSumOp F (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) K).1 -
-              (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) K).2‖ ^ 2 ∂P_prod +
-            2 * ∫ p, ‖(marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) K).2‖ ^ 2 ∂P_prod := by
+        ∫ p, ‖finiteSumOp F (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) K).fst‖ ^ 2
+            ∂P_prod ≤
+          2 * ∫ p, ‖finiteSumOp F (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) K).fst -
+              (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) K).snd‖ ^ 2 ∂P_prod +
+            2 * ∫ p, ‖(marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) K).snd‖ ^ 2 ∂P_prod := by
       rw [← integral_const_mul, ← integral_const_mul,
         ← integral_add (hint_err.const_mul 2) (hint_g.const_mul 2)]
       exact integral_mono hint_F ((hint_err.const_mul 2).add (hint_g.const_mul 2)) fun p ↦
@@ -292,7 +293,7 @@ theorem epoch_norm_finiteSumOp_sq_le
     have hI0_nonneg : 0 ≤ ∫ ω, ‖finiteSumOp F (z₀ ω)‖ ^ 2 ∂P₀ :=
       integral_nonneg fun _ ↦ sq_nonneg _
     have hg_exp :
-        ∫ p, ‖(marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) K).2‖ ^ 2 ∂P_prod ≤
+        ∫ p, ‖(marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) K).snd‖ ^ 2 ∂P_prod ≤
           Real.exp (-(5 / 2 : ℝ)) * ∫ ω, ‖finiteSumOp F (z₀ ω)‖ ^ 2 ∂P₀ :=
       hlem1.trans (mul_le_mul_of_nonneg_right hpow hI0_nonneg)
     have hnum :=
@@ -338,7 +339,7 @@ theorem theorem_1
     have hF_epoch_mem := memLp_marinaEpoch_finiteSumOp hℓ hFcoc hC hC_meas γ hz₀ K
     have hlhs :
         ∫ p : (Fin s × ℕ × Fin n → Ξ) × ((ℕ × Fin n) → Ξ),
-            ‖finiteSumOp F (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) K).1‖ ^ 2
+            ‖finiteSumOp F (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) K).fst‖ ^ 2
           ∂(P₀.prod (marinaEpochMeasure μC n)) =
           ∫ ω : (ℕ × ℕ × Fin n) → Ξ,
               ‖finiteSumOp F (marinaOuter F C γ K zInit (fun s' k i ↦ ω (s', k, i)) (s + 1))‖ ^ 2
@@ -738,7 +739,7 @@ theorem remark_1
         (mul_le_mul_of_nonneg_left hfactor (by norm_num : (0 : ℝ) ≤ 60))
         (by linarith : (0 : ℝ) ≤ Real.logb 2 (‖finiteSumOp F zInit‖ ^ 2 / ε ^ 2))
     linarith
-  have hbigO_cor := (corollary_1_isBigO hμ hF hstrong hC hC_meas hδ hf0).2
+  have hbigO_cor := (corollary_1_isBigO hμ hF hstrong hC hC_meas hδ hf0).right
   have hbigO_fac :
       Asymptotics.IsBigO (nhdsWithin (0 : ℝ) (Set.Ioi 0))
         (fun ε : ℝ ↦ (1 + δ * (ℓ / μ) * (1 + α / (n : ℝ))) *

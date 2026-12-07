@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pakanun Dokyeesun, Sandi Klavžar, Dorota
    Kuziak, Jing Tian, "General position problems in strong and lexicographic products of
-   graphs", arXiv:2408.15951, https://arxiv.org/abs/2408.15951, DOI:
+   graphs", arXiv:2408.15951v1, https://arxiv.org/abs/2408.15951v1, DOI:
    https://doi.org/10.1007/s40314-025-03547-7. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -16,12 +16,22 @@ public import PaperLib.Combinatorics.HereditaryGraph.SubdividedStar
 public import PaperLib.Combinatorics.SimpleGraph.DistancePower
 
 /-!
-# Outer, Dual, and Total General Position Sets (`arXiv:2408.15951`, Sections 2–3)
+# Outer, Dual, and Total General Position Sets (`arXiv:2408.15951v1`, Sections 2–3)
 
-Sections 2–3 of Dokyeesun, Klavžar, Kuziak, and Tian (2024): `thm:all` / `\eqref{eq:3}`,
-`lem:isometric`, `prop:outer-diam-2` (counterexample + repair), `prop:gpo-versus-alpka_k`,
-and sharpness families `SimpleGraph.uniformSubdividedStar` ($K_{1,s}^r$) and
-`cliqueAttachedPaths` ($K_n^t$).
+Sections 2–3 of Dokyeesun, Klavžar, Kuziak, and Tian (2024):
+
+- **Theorem 2.1 and Equation (1)**: characterizations `thm_all_total`, `thm_all_outer`,
+  `thm_all_dual`, and `outerGeneralPositionNumber_eq_cliqueNum_strongResolvingNonIsoGraph`.
+- **Lemma 3.1**: isometric subgraph inheritance `IsGeneralPositionSet.induce_of_isIsometric`,
+  `IsDualGeneralPositionSet.induce_of_isIsometric`,
+  `IsOuterGeneralPositionSet.induce_of_isIsometric`, and
+  `IsTotalGeneralPositionSet.induce_of_isIsometric`.
+- **Proposition 3.2**: diameter-`2` reduction, counterexample `prop_outer_diam_2_literal_false`,
+  repaired theorem `prop_outer_diam_2_repaired`, and true-twin-free corollary
+  `prop_outer_diam_2_no_trueTwin`.
+- **Proposition 3.3**: `(k - 1)`-independence lower bound (`prop_gpo_ge_distIndepNum`) and
+  sharpness families `SimpleGraph.uniformSubdividedStar` ($K_{1,s}^r$) and
+  `cliqueAttachedPaths` ($K_n^t$).
 -/
 
 public section
@@ -30,7 +40,7 @@ namespace Papers.arxiv_2408_15951
 
 open SimpleGraph
 
-/-! ### 1. Characterizations and Strong Resolving Equation (3) -/
+/-! ### 1. Characterizations (Theorem 2.1) and Strong Resolving Equation (1) -/
 
 /-- Characterization of total general position sets: they coincide with subsets of
 `G.simplicialVerts`, and `G.totalGeneralPositionNumber = G.simplicialNumber`. -/
@@ -66,7 +76,7 @@ theorem outerGeneralPositionNumber_eq_cliqueNum_strongResolvingNonIsoGraph
   rw [hG.outerGeneralPositionNumber_eq_cliqueNum_strongResolvingGraph,
     cliqueNum_strongResolvingNonIsoGraph hG]
 
-/-! ### 2. Isometric Subgraph Inheritance (`lem:isometric`) -/
+/-! ### 2. Isometric Subgraph Inheritance (Lemma 3.1) -/
 
 section IsometricInheritance
 
@@ -153,7 +163,7 @@ theorem IsTotalGeneralPositionSet.induce_of_isIsometricSet {S : Set V}
 
 end IsometricInheritance
 
-/-! ### 3. Diameter-Two Graphs, True-Twin Reduction, and Discrepancy Repair (`prop:outer-diam-2`) -/
+/-! ### 3. Diameter-Two Graphs, True-Twin Reduction, and Discrepancy Repair (Proposition 3.2) -/
 
 private lemma diam_eq_of_bounds {V : Type*} [Finite V] {G : SimpleGraph V} (hG : G.Connected)
     {k : ℕ} (hle : ∀ u v : V, G.dist u v ≤ k) (hge : ∃ a b : V, G.dist a b = k) :

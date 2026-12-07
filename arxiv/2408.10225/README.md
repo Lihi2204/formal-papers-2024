@@ -1,5 +1,7 @@
 # On the Stability of Radical Functional Equation in Modular Space (`arXiv:2408.10225v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Abderrahman Baza and Mohamed Rossafi**, *"On the stability of radical
 functional equation in modular space"* (`arXiv:2408.10225v1`). Every definition, proposition,
 remark, theorem, and corollary in the compiled source is formalized under standard Lean axioms

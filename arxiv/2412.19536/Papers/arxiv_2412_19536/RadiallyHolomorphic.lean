@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dmitry Bryukhov, "Potential Vector Fields
    in $\mathbb R^3$ and $\alpha$-Meridional Mappings of the Second Kind $(\alpha \in \mathbb R)$",
-   arXiv:2412.19536, https://arxiv.org/abs/2412.19536. Original paper copyright (c) 2024 the
+   arXiv:2412.19536v2, https://arxiv.org/abs/2412.19536. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -55,7 +55,7 @@ $\mathbb{R}^3$ and $\alpha$-Meridional Mappings of the Second Kind $(\alpha \in 
     harmonicity, and $C^\infty$ regularity.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open Matrix Polynomial Set
@@ -68,16 +68,16 @@ private def coordCLM3 (i : Fin 3) : Vec3 →L[ℝ] ℝ := EuclideanSpace.proj i
 
 /-- Meridian projection $(x_0, x_1, x_2) \mapsto (x_0, \rho(x))$ from $\mathbb{R}^3$ to
 $\mathbb{R}^2$. -/
-def meridianMap (x : Vec3) : Vec2 := vec2 (x 0) (cylRho x)
+@[expose] def meridianMap (x : Vec3) : Vec2 := vec2 (x 0) (cylRho x)
 
 /-- Unfolding lemma for `meridianMap`. -/
-theorem meridianMap_def (x : Vec3) : meridianMap x = vec2 (x 0) (cylRho x) := rfl
+theorem meridianMap_def (x : Vec3) : meridianMap x = vec2 (x 0) (cylRho x) := by rfl
 
 @[simp, grind =]
-theorem meridianMap_apply_zero (x : Vec3) : meridianMap x 0 = x 0 := rfl
+theorem meridianMap_apply_zero (x : Vec3) : meridianMap x 0 = x 0 := by rfl
 
 @[simp, grind =]
-theorem meridianMap_apply_one (x : Vec3) : meridianMap x 1 = cylRho x := rfl
+theorem meridianMap_apply_one (x : Vec3) : meridianMap x 1 = cylRho x := by rfl
 
 private theorem contDiffAt_cylRho_pos {x : Vec3} (hx : 0 < cylRho x) (k : ℕ∞) :
     ContDiffAt ℝ k cylRho x := by
@@ -183,7 +183,7 @@ private theorem partialDeriv_component_differentiableAt2 {f : Vec2 → ℝ} {p :
 /-- The $\alpha = 1$ meridian Cauchy–Riemann system
 $\partial_{x_0} u_0 - \partial_\rho u_\rho = 0$, $\partial_\rho u_0 = -\partial_{x_0} u_\rho$
 on `U ⊆ Vec2`. -/
-def IsMeridionalCRPairOn (u₀ uRho : Vec2 → ℝ) (U : Set Vec2) : Prop :=
+@[expose] def IsMeridionalCRPairOn (u₀ uRho : Vec2 → ℝ) (U : Set Vec2) : Prop :=
   ∀ p ∈ U,
     partialDeriv 0 u₀ p - partialDeriv 1 uRho p = 0 ∧
       partialDeriv 1 u₀ p = -partialDeriv 0 uRho p
@@ -192,12 +192,12 @@ def IsMeridionalCRPairOn (u₀ uRho : Vec2 → ℝ) (U : Set Vec2) : Prop :=
 theorem isMeridionalCRPairOn_def (u₀ uRho : Vec2 → ℝ) (U : Set Vec2) :
     IsMeridionalCRPairOn u₀ uRho U ↔
       ∀ p ∈ U, partialDeriv 0 u₀ p - partialDeriv 1 uRho p = 0 ∧
-        partialDeriv 1 u₀ p = -partialDeriv 0 uRho p := Iff.rfl
+        partialDeriv 1 u₀ p = -partialDeriv 0 uRho p := by exact Iff.rfl
 
 /-- The $\alpha = 1$ meridional velocity system
 $\partial_{x_0} V_0 + \partial_\rho V_\rho = 0$, $\partial_\rho V_0 = \partial_{x_0} V_\rho$
 on `U ⊆ Vec2`. -/
-def IsMeridionalVel1PairOn (V₀ VRho : Vec2 → ℝ) (U : Set Vec2) : Prop :=
+@[expose] def IsMeridionalVel1PairOn (V₀ VRho : Vec2 → ℝ) (U : Set Vec2) : Prop :=
   ∀ p ∈ U,
     partialDeriv 0 V₀ p + partialDeriv 1 VRho p = 0 ∧
       partialDeriv 1 V₀ p = partialDeriv 0 VRho p
@@ -206,7 +206,7 @@ def IsMeridionalVel1PairOn (V₀ VRho : Vec2 → ℝ) (U : Set Vec2) : Prop :=
 theorem isMeridionalVel1PairOn_def (V₀ VRho : Vec2 → ℝ) (U : Set Vec2) :
     IsMeridionalVel1PairOn V₀ VRho U ↔
       ∀ p ∈ U, partialDeriv 0 V₀ p + partialDeriv 1 VRho p = 0 ∧
-        partialDeriv 1 V₀ p = partialDeriv 0 VRho p := Iff.rfl
+        partialDeriv 1 V₀ p = partialDeriv 0 VRho p := by exact Iff.rfl
 
 /-- Under $(u_0, u_\rho) = (V_0, -V_\rho)$, the meridian Cauchy–Riemann system is equivalent to
 the $\alpha = 1$ meridional velocity system. -/
@@ -218,7 +218,7 @@ theorem isMeridionalCRPairOn_neg_iff (V₀ VRho : Vec2 → ℝ) (U : Set Vec2) :
 
 /-- 3D meridional vector field $\vec V = (V_0(x_0, \rho), (x_1/\rho) V_\rho(x_0, \rho),
 (x_2/\rho) V_\rho(x_0, \rho))$ lifted from `(V₀, VRho)` on the meridian plane. -/
-def meridional1Field3 (V₀ VRho : Vec2 → ℝ) (x : Vec3) : Vec3 :=
+@[expose] def meridional1Field3 (V₀ VRho : Vec2 → ℝ) (x : Vec3) : Vec3 :=
   vec3 (V₀ (vec2 (x 0) (cylRho x)))
     (x 1 / cylRho x * VRho (vec2 (x 0) (cylRho x)))
     (x 2 / cylRho x * VRho (vec2 (x 0) (cylRho x)))
@@ -228,19 +228,19 @@ theorem meridional1Field3_def (V₀ VRho : Vec2 → ℝ) (x : Vec3) :
     meridional1Field3 V₀ VRho x =
       vec3 (V₀ (vec2 (x 0) (cylRho x)))
         (x 1 / cylRho x * VRho (vec2 (x 0) (cylRho x)))
-        (x 2 / cylRho x * VRho (vec2 (x 0) (cylRho x))) := rfl
+        (x 2 / cylRho x * VRho (vec2 (x 0) (cylRho x))) := by rfl
 
 @[simp, grind =]
 theorem meridional1Field3_apply_zero (V₀ VRho : Vec2 → ℝ) (x : Vec3) :
-    meridional1Field3 V₀ VRho x 0 = V₀ (vec2 (x 0) (cylRho x)) := rfl
+    meridional1Field3 V₀ VRho x 0 = V₀ (vec2 (x 0) (cylRho x)) := by rfl
 
 @[simp, grind =]
 theorem meridional1Field3_apply_one (V₀ VRho : Vec2 → ℝ) (x : Vec3) :
-    meridional1Field3 V₀ VRho x 1 = x 1 / cylRho x * VRho (vec2 (x 0) (cylRho x)) := rfl
+    meridional1Field3 V₀ VRho x 1 = x 1 / cylRho x * VRho (vec2 (x 0) (cylRho x)) := by rfl
 
 @[simp, grind =]
 theorem meridional1Field3_apply_two (V₀ VRho : Vec2 → ℝ) (x : Vec3) :
-    meridional1Field3 V₀ VRho x 2 = x 2 / cylRho x * VRho (vec2 (x 0) (cylRho x)) := rfl
+    meridional1Field3 V₀ VRho x 2 = x 2 / cylRho x * VRho (vec2 (x 0) (cylRho x)) := by rfl
 
 /-- Explicit $\alpha = 1$ Jacobian matrix $\mathbf{J}(\vec V)$ at $(x_1, x_2)$ with
 $\rho = \sqrt{x_1^2 + x_2^2}$, $V_\rho = \mathrm{vr}$, $\partial_{x_0} V_\rho = d_0\mathrm{vr}$,
@@ -252,6 +252,17 @@ def meridional1JacobianMatrix (x₁ x₂ vr d₀vr d₁vr : ℝ) : Matrix (Fin 3
       (d₁vr - vr / ρ) * (x₁ * x₂ / ρ ^ 2)],
     ![d₀vr * (x₂ / ρ), (d₁vr - vr / ρ) * (x₁ * x₂ / ρ ^ 2),
       d₁vr * (x₂ ^ 2 / ρ ^ 2) + (vr / ρ) * (x₁ ^ 2 / ρ ^ 2)]]
+
+/-- Unfolding lemma for `meridional1JacobianMatrix`. -/
+theorem meridional1JacobianMatrix_def (x₁ x₂ vr d₀vr d₁vr : ℝ) :
+    meridional1JacobianMatrix x₁ x₂ vr d₀vr d₁vr =
+      let ρ : ℝ := Real.sqrt (x₁ ^ 2 + x₂ ^ 2)
+      ![![-d₁vr, d₀vr * (x₁ / ρ), d₀vr * (x₂ / ρ)],
+        ![d₀vr * (x₁ / ρ), d₁vr * (x₁ ^ 2 / ρ ^ 2) + (vr / ρ) * (x₂ ^ 2 / ρ ^ 2),
+          (d₁vr - vr / ρ) * (x₁ * x₂ / ρ ^ 2)],
+        ![d₀vr * (x₂ / ρ), (d₁vr - vr / ρ) * (x₁ * x₂ / ρ ^ 2),
+          d₁vr * (x₂ ^ 2 / ρ ^ 2) + (vr / ρ) * (x₁ ^ 2 / ρ ^ 2)]] := by
+  rfl
 
 /-- On open `U ⊆ {p : Vec2 | 0 < p 1}`, the lifted 3D meridional field `meridional1Field3 V₀ VRho`
 solves the $\alpha = 1$ cylindrically layered potential system on the preimage domain iff
@@ -524,7 +535,7 @@ theorem meridional1JacobianMatrix_det_eq_zero_iff {x₁ x₂ vr d₀vr d₁vr : 
 
 /-- Reduced-quaternion radial function $G(x) = g(x_0, \rho) + I(x) \hat{g}(x_0, \rho)$ on
 $\mathbb{R}^3$. -/
-def radialQuatFunc (g gHat : Vec2 → ℝ) (x : Vec3) : Quaternion ℝ :=
+@[expose] def radialQuatFunc (g gHat : Vec2 → ℝ) (x : Vec3) : Quaternion ℝ :=
   (g (vec2 (x 0) (cylRho x)) : Quaternion ℝ) +
     radialImagUnit x * (gHat (vec2 (x 0) (cylRho x)) : Quaternion ℝ)
 
@@ -532,7 +543,7 @@ def radialQuatFunc (g gHat : Vec2 → ℝ) (x : Vec3) : Quaternion ℝ :=
 theorem radialQuatFunc_def (g gHat : Vec2 → ℝ) (x : Vec3) :
     radialQuatFunc g gHat x =
       (g (vec2 (x 0) (cylRho x)) : Quaternion ℝ) +
-        radialImagUnit x * (gHat (vec2 (x 0) (cylRho x)) : Quaternion ℝ) := rfl
+        radialImagUnit x * (gHat (vec2 (x 0) (cylRho x)) : Quaternion ℝ) := by rfl
 
 /-- Quaternion conjugate $\overline{G}(x) = g(x_0, \rho) - I(x) \hat{g}(x_0, \rho)$ of
 `radialQuatFunc`. -/
@@ -587,7 +598,7 @@ def radialDerivPair (g gHat : Vec2 → ℝ) : (Vec2 → ℝ) × (Vec2 → ℝ) :
 theorem radialDerivPair_def (g gHat : Vec2 → ℝ) :
     radialDerivPair g gHat =
       (fun p ↦ (partialDeriv 0 g p + partialDeriv 1 gHat p) / 2,
-       fun p ↦ (partialDeriv 0 gHat p - partialDeriv 1 g p) / 2) := rfl
+       fun p ↦ (partialDeriv 0 gHat p - partialDeriv 1 g p) / 2) := by rfl
 
 /-- Meridian component pair of the radial Cauchy–Riemann operator
 $\overline{\partial}_{\mathrm{rad}}$:
@@ -601,7 +612,7 @@ def radialCauchyRiemannPair (g gHat : Vec2 → ℝ) : (Vec2 → ℝ) × (Vec2 �
 theorem radialCauchyRiemannPair_def (g gHat : Vec2 → ℝ) :
     radialCauchyRiemannPair g gHat =
       (fun p ↦ (partialDeriv 0 g p - partialDeriv 1 gHat p) / 2,
-       fun p ↦ (partialDeriv 0 gHat p + partialDeriv 1 g p) / 2) := rfl
+       fun p ↦ (partialDeriv 0 gHat p + partialDeriv 1 g p) / 2) := by rfl
 
 /-- Radial differential operator $\partial_{\mathrm{rad}}(g + I \hat{g}) =
 \frac{1}{2}(\partial_{x_0} - I \partial_\rho)(g + I \hat{g})$ evaluated at `x : Vec3`. -/
@@ -611,7 +622,7 @@ def radialDerivOp (g gHat : Vec2 → ℝ) (x : Vec3) : Quaternion ℝ :=
 /-- Unfolding lemma for `radialDerivOp`. -/
 theorem radialDerivOp_def (g gHat : Vec2 → ℝ) (x : Vec3) :
     radialDerivOp g gHat x =
-      radialQuatFunc (radialDerivPair g gHat).1 (radialDerivPair g gHat).2 x := rfl
+      radialQuatFunc (radialDerivPair g gHat).1 (radialDerivPair g gHat).2 x := by rfl
 
 /-- Radial Cauchy–Riemann operator $\overline{\partial}_{\mathrm{rad}}(g + I \hat{g}) =
 \frac{1}{2}(\partial_{x_0} + I \partial_\rho)(g + I \hat{g})$ evaluated at `x : Vec3`. -/
@@ -622,7 +633,7 @@ def radialCauchyRiemannOp (g gHat : Vec2 → ℝ) (x : Vec3) : Quaternion ℝ :=
 theorem radialCauchyRiemannOp_def (g gHat : Vec2 → ℝ) (x : Vec3) :
     radialCauchyRiemannOp g gHat x =
       radialQuatFunc (radialCauchyRiemannPair g gHat).1
-        (radialCauchyRiemannPair g gHat).2 x := rfl
+        (radialCauchyRiemannPair g gHat).2 x := by rfl
 
 private def quatCoeCLM : ℝ →L[ℝ] Quaternion ℝ :=
   LinearMap.toContinuousLinearMap
@@ -735,7 +746,7 @@ theorem radialDerivOp_and_radialCauchyRiemannOp_eq_ray_derivs {g gHat : Vec2 →
 $\Lambda$ is open, simply connected, avoids the $x_0$-axis ($\rho > 0$ on $\Lambda$),
 $(g, \hat{g})$ are $C^1$ on the meridian projection, and
 $\overline{\partial}_{\mathrm{rad}}(g + I\hat{g}) = 0$ on $\Lambda$. -/
-def IsRadiallyHolomorphicOn (g gHat : Vec2 → ℝ) (Λ : Set Vec3) : Prop :=
+@[expose] def IsRadiallyHolomorphicOn (g gHat : Vec2 → ℝ) (Λ : Set Vec3) : Prop :=
   IsOpen Λ ∧ IsSimplyConnected Λ ∧ (∀ x ∈ Λ, 0 < cylRho x) ∧
     ContDiffOn ℝ 1 g (meridianMap '' Λ) ∧ ContDiffOn ℝ 1 gHat (meridianMap '' Λ) ∧
     ∀ x ∈ Λ, radialCauchyRiemannOp g gHat x = 0
@@ -745,11 +756,11 @@ theorem isRadiallyHolomorphicOn_def (g gHat : Vec2 → ℝ) (Λ : Set Vec3) :
     IsRadiallyHolomorphicOn g gHat Λ ↔
       IsOpen Λ ∧ IsSimplyConnected Λ ∧ (∀ x ∈ Λ, 0 < cylRho x) ∧
         ContDiffOn ℝ 1 g (meridianMap '' Λ) ∧ ContDiffOn ℝ 1 gHat (meridianMap '' Λ) ∧
-        ∀ x ∈ Λ, radialCauchyRiemannOp g gHat x = 0 := Iff.rfl
+        ∀ x ∈ Λ, radialCauchyRiemannOp g gHat x = 0 := by exact Iff.rfl
 
 /-- Radially anti-holomorphic reduced-quaternion function $\overline{G}(x) = g - I \hat{g}$
 when $G = g + I \hat{g}$ is radially holomorphic on $\Lambda$. -/
-def IsRadiallyAntiHolomorphicOn (g gHat : Vec2 → ℝ) (Λ : Set Vec3) : Prop :=
+@[expose] def IsRadiallyAntiHolomorphicOn (g gHat : Vec2 → ℝ) (Λ : Set Vec3) : Prop :=
   IsRadiallyHolomorphicOn g (fun p ↦ -gHat p) Λ
 
 /-- `g - I gHat` is radially anti-holomorphic iff `g + I gHat` is radially holomorphic. -/

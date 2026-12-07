@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jean-François Marckert, Ludovic Morin, "The
-   Sylvester question in $\mathbb{R}^d$: convex sets with a flat floor", arXiv:2411.08456 (v1),
+   Sylvester question in $\mathbb{R}^d$: convex sets with a flat floor", arXiv:2411.08456 (v2),
    https://arxiv.org/abs/2411.08456, DOI: https://doi.org/10.1214/YY-TN. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -19,7 +19,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Integral
 # 2D Hypographs, Left/Right Sub-domains, and Normalized Top Functions
 
 This module provides the analytic foundations for Section 3.1 of Marckert and Morin
-(`arXiv:2411.08456v1`, lines 646–679):
+(`arXiv:2411.08456v2`, lines 646–679):
 
 - Volume and `SubPrism` membership of `hypograph G` for `G ∈ Conca`, together with the base cases
   `Q2D G 0 = 1` and `Q2D G 1 = 1`.

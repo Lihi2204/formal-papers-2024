@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joshua Brakensiek, Venkatesan Guruswami,
-   "Redundancy Is All You Need (for CSP Sparsification)", arXiv:2411.03451 (v1),
+   "Redundancy Is All You Need (for CSP Sparsification)", arXiv:2411.03451 (v2),
    https://arxiv.org/abs/2411.03451. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -23,26 +23,27 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Weighted Sparsification Applications (§8.4)
+# Weighted Sparsification Applications (§6.5)
 
-Formalization of the weighted sparsification applications in §8.4 of `arXiv:2411.03451v1`
+Formalization of the weighted sparsification applications in §6.5 of `arXiv:2411.03451v2`
 (*Redundancy Is All You Need (for CSP Sparsification)* by Joshua Brakensiek and Venkatesan
 Guruswami), proved under standard Lean axioms.
 
 ## Main declarations
 
-- `wsprCode_groupSupportCode_bound`, `exists_isWeightedGroupCodeSparsifier_bound` (§8.4.1):
-  weighted sparsifiers for non-Abelian group codes `H ≤ G^ι` of support size
+- `wsprCode_groupSupportCode_bound`, `exists_isWeightedGroupCodeSparsifier_bound` (§6.5.1, Theorem
+  6.8): weighted sparsifiers for non-Abelian group codes `H ≤ G^ι` of support size
   `≤ 4_000_000_000 * log_2 |H| * log_2^7(4m) / ε^2` for any non-negative weights `w₀ : ι → ℝ_{≥ 0}`.
-- `wsprCSP_dichotomy_carbonnel` (§8.4.2): maximum-size dichotomy for weighted CSP sparsification:
-  `wSPR(R, n, ε) = Ω(n^r)` iff `HasTwoCubeCopy Rᶜ` (equivalently `R` intersects some `2`-subcube
-  in a single tuple); otherwise `wSPR(R, n, ε) = O(n^{r - 2^{1 - r}} * (log_2(4n))^7 / ε^2)`
-  uniformly over `ε ∈ (0, 1)`.
-- `wsprCSP_maltsev_bound`, `wsprCSP_maltsev_isBigO` (§8.4.3): weighted sparsification of Mal'tsev
-  predicate complements in size `O_D(n * (r * log_2(4n))^7 / ε^2)` uniformly over `ε ∈ (0, 1)`.
+- `wsprCSP_dichotomy_carbonnel` (§6.5.2, Theorem 6.10): maximum-size dichotomy for weighted CSP
+  sparsification: `wSPR(R, n, ε) = Ω(n^r)` iff `HasTwoCubeCopy Rᶜ` (equivalently `R` intersects
+  some `2`-subcube in a single tuple); otherwise
+  `wSPR(R, n, ε) = O(n^{r - 2^{1 - r}} * (log_2(4n))^7 / ε^2)` uniformly over `ε ∈ (0, 1)`.
+- `wsprCSP_maltsev_bound`, `wsprCSP_maltsev_isBigO` (§6.5.3, Theorem 6.12): weighted sparsification
+  of Mal'tsev predicate complements in size `O_D(n * (r * log_2(4n))^7 / ε^2)` uniformly over
+  `ε ∈ (0, 1)`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_03451
 
@@ -51,7 +52,7 @@ open scoped BigOperators
 
 section WeightedGroupSparsifier
 
-/-- Weighted sparsity bound for finite non-Abelian group support codes (§8.4.1):
+/-- Weighted sparsity bound for finite non-Abelian group support codes (§6.5.1, Theorem 6.8):
 for any finite group `G`, subgroup `H ≤ G^ι`, and `ε ∈ (0, 1)`,
 `wSPR(C_H, ε) ≤ 4_000_000_000 * log_2 |H| * log_2^7(4 * |ι|) / ε^2`. -/
 theorem wsprCode_groupSupportCode_bound {G ι : Type*} [Group G] [Fintype G] [Fintype ι]
@@ -71,7 +72,7 @@ theorem wsprCode_groupSupportCode_bound {G ι : Type*} [Group G] [Fintype G] [Fi
   exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hcl (by norm_num)) hlog_nn
 
 /-- Existence of sparse weighted `(w₀, ε)`-sparsifiers for any finite group code `H ≤ G^ι` and
-non-negative input weight function `w₀ : ι → ℝ_{≥ 0}` (§8.4.1). -/
+non-negative input weight function `w₀ : ι → ℝ_{≥ 0}` (§6.5.1, Theorem 6.8). -/
 theorem exists_isWeightedGroupCodeSparsifier_bound {G ι : Type*} [Group G] [Finite G]
     [Fintype ι] (H : Subgroup (ι → G)) [Fintype H] {w₀ : ι → ℝ} (hw₀ : ∀ i, 0 ≤ w₀ i)
     {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1) :
@@ -108,7 +109,7 @@ private lemma log_le_inv_alpha_rpow_w {x α : ℝ} (hx : 1 ≤ x) (hα : 0 < α)
   calc Real.log x = α⁻¹ * (α * Real.log x) := by field_simp [hα.ne']
     _ ≤ α⁻¹ * x ^ α := mul_le_mul_of_nonneg_left h1 (inv_nonneg.mpr hα.le)
 
-/-- Carbonnel maximum-size dichotomy for weighted CSP sparsification (§8.4.2):
+/-- Carbonnel maximum-size dichotomy for weighted CSP sparsification (§6.5.2, Theorem 6.10):
 for `r ≥ 1`, for every `ε ∈ (0, 1)`, `wSPR(R, n, ε) = Ω(n^r)` iff `HasTwoCubeCopy Rᶜ`
 (equivalently `R` intersects some `2`-subcube in a single tuple); otherwise
 `wSPR(R, n, ε) = O(n^{r - 2^{1 - r}} * (log_2(4n))^7 / ε^2)` uniformly over `ε ∈ (0, 1)`. -/
@@ -266,8 +267,8 @@ end WeightedCarbonnelSparsifier
 
 section WeightedMaltsev
 
-/-- Weighted Mal'tsev sparsification (§8.4.3): for every Mal'tsev predicate `R ⊆ D^r` on a finite
-domain `D` (`1 ≤ r`, `1 ≤ n`, `ε ∈ (0, 1)`),
+/-- Weighted Mal'tsev sparsification (§6.5.3, Theorem 6.12): for every Mal'tsev predicate `R ⊆ D^r`
+on a finite domain `D` (`1 ≤ r`, `1 ≤ n`, `ε ∈ (0, 1)`),
 `wSPR(Rᶜ, n, ε) ≤ 4_000_000_000 * (|D| * (|D| - 1) * n + 2) * (r * log_2(4n))^7 / ε^2`. -/
 theorem wsprCSP_maltsev_bound {r n : ℕ} {D : Type*} [Fintype D] {φ : D → D → D → D}
     {R : Set (Fin r → D)} (hR : IsMaltsevPred φ R) (hr : 1 ≤ r) (hn : 1 ≤ n)
@@ -286,7 +287,7 @@ theorem wsprCSP_maltsev_bound {r n : ℕ} {D : Type*} [Fintype D] {φ : D → D 
   refine hwspr.trans (div_le_div_of_nonneg_right ?_ (sq_nonneg ε))
   exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hcl (by norm_num)) hlog_nn
 
-/-- Asymptotic weighted Mal'tsev sparsification (§8.4.3), uniform over `ε ∈ (0, 1)`:
+/-- Asymptotic weighted Mal'tsev sparsification (§6.5.3, Theorem 6.12), uniform over `ε ∈ (0, 1)`:
 `wSPR(Rᶜ, n, ε) = O_D(n * (r * log_2(4n))^7 / ε^2)`. -/
 theorem wsprCSP_maltsev_isBigO {r : ℕ} {D : Type*} [Finite D] {φ : D → D → D → D}
     {R : Set (Fin r → D)} (hR : IsMaltsevPred φ R) (hr : 1 ≤ r) :

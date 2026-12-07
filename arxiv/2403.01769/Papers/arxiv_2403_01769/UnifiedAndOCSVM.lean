@@ -16,7 +16,7 @@ public import Papers.arxiv_2403_01769.Model
 /-!
 # Unified Primal SVM Formulation, One-Class SVM, and SRBO-OC-SVM
 
-This module formalizes Section 4 (`\label{GeneralDiscussion}`, Eqs. `(28)`–`(29)`, and Table 2)
+This module formalizes Section 4 (Eqs. `(28)`–`(29)` and Table 2)
 of Zhiji Yang et al., *A Safe Screening Rule with Bi-level Optimization of $\nu$ Support Vector
 Machine* (`arXiv:2403.01769v1`), together with a concrete non-vacuity witness for SRBO screening:
 
@@ -31,8 +31,10 @@ Machine* (`arXiv:2403.01769v1`), together with a concrete non-vacuity witness fo
    sparsity (`ocsvm_alpha_eq_zero_of_gt`, `ocsvm_alpha_eq_inv_nu_card_of_lt`), and the OC-SVM
    $\nu$-property (`ocsvm_nu_property`).
 3. **SRBO-OC-SVM Safe Screening Rule** (Table 2):
-   spherical weight bound `ocsvm_mem_srboWeightRegion` and safe screening rules
-   `srbo_ocSVM_screen_zero` and `srbo_ocSVM_screen_upper`.
+   spherical weight bound `ocsvm_mem_srboWeightRegion`, safe screening rules
+   `srbo_ocSVM_screen_zero` and `srbo_ocSVM_screen_upper`, explicit order-statistic and
+   computable $\rho$ bounds (`ocsvmRhoUpper`, `ocsvmRhoLower`, `srbo_ocSVM_screen_*_computable*`),
+   and integer-boundary counterexample `exists_ocsvm_rhoBound_integer_boundary_counterexample`.
 4. **Joint Non-Vacuity Witness**:
    `exists_nonvacuous_srbo_nuSVM_witness`, exhibiting an explicit 2-sample instance where KKT
    optimality holds at two parameter values $\nu_0 < \nu_1$, the weight lies inside the spherical
@@ -40,7 +42,7 @@ Machine* (`arXiv:2403.01769v1`), together with a concrete non-vacuity witness fo
    actively screened to zero while the other remains a nonzero support vector.
 -/
 
-@[expose] public section
+public section
 
 open Matrix
 open scoped BigOperators InnerProductSpace
@@ -56,7 +58,7 @@ noncomputable def svmHingeLoss [Fintype ι] (h : ι → ℝ) (ρ : ℝ) : ℝ :=
   ∑ i : ι, max 0 (ρ - h i)
 
 lemma svmHingeLoss_def [Fintype ι] (h : ι → ℝ) (ρ : ℝ) :
-    svmHingeLoss h ρ = ∑ i : ι, max 0 (ρ - h i) := rfl
+    svmHingeLoss h ρ = ∑ i : ι, max 0 (ρ - h i) := by rfl
 
 lemma svmHingeLoss_nonneg [Fintype ι] (h : ι → ℝ) (ρ : ℝ) :
     0 ≤ svmHingeLoss h ρ :=
@@ -69,7 +71,7 @@ noncomputable def unifiedSVMObj [SeminormedAddCommGroup H] [Fintype ι]
 
 lemma unifiedSVMObj_def [SeminormedAddCommGroup H] [Fintype ι]
     (C v ρ : ℝ) (w : H) (h : ι → ℝ) :
-    unifiedSVMObj C v ρ w h = (1 / 2 : ℝ) * ‖w‖ ^ 2 + C * svmHingeLoss h ρ - v * ρ := rfl
+    unifiedSVMObj C v ρ w h = (1 / 2 : ℝ) * ‖w‖ ^ 2 + C * svmHingeLoss h ρ - v * ρ := by rfl
 
 /-- Specialization of the unified primal objective `(28)` to homogeneous $\nu$-SVM with
 $C = 1 / l$, $v = \nu$, and $h_i = y_i \langle w, \Phi(x_i) \rangle$. -/
@@ -135,11 +137,11 @@ def IsOCSVMPrimalFeasible (Φ : X → H) (x : ι → X) (w : H) (ξ : ι → ℝ
 
 lemma isOCSVMPrimalFeasible_def (Φ : X → H) (x : ι → X) (w : H) (ξ : ι → ℝ) (ρ : ℝ) :
     IsOCSVMPrimalFeasible Φ x w ξ ρ =
-      ((∀ i : ι, ρ - ξ i ≤ ⟪w, Φ (x i)⟫_ℝ) ∧ ∀ i : ι, 0 ≤ ξ i) := rfl
+      ((∀ i : ι, ρ - ξ i ≤ ⟪w, Φ (x i)⟫_ℝ) ∧ ∀ i : ι, 0 ≤ ξ i) := by rfl
 
 lemma isOCSVMPrimalFeasible_iff {Φ : X → H} {x : ι → X} {w : H} {ξ : ι → ℝ} {ρ : ℝ} :
     IsOCSVMPrimalFeasible Φ x w ξ ρ ↔
-      (∀ i : ι, ρ - ξ i ≤ ⟪w, Φ (x i)⟫_ℝ) ∧ ∀ i : ι, 0 ≤ ξ i := Iff.rfl
+      (∀ i : ι, ρ - ξ i ≤ ⟪w, Φ (x i)⟫_ℝ) ∧ ∀ i : ι, 0 ≤ ξ i := by rfl
 
 /-- The zero triple $(0, 0, 0)$ is primal feasible for OC-SVM. -/
 theorem isOCSVMPrimalFeasible_zero (Φ : X → H) (x : ι → X) :
@@ -155,7 +157,7 @@ noncomputable def ocSVMPrimalObj [Fintype ι] (ν : ℝ) (w : H) (ξ : ι → �
 omit [InnerProductSpace ℝ H] in
 lemma ocSVMPrimalObj_def [Fintype ι] (ν : ℝ) (w : H) (ξ : ι → ℝ) (ρ : ℝ) :
     ocSVMPrimalObj ν w ξ ρ =
-      (1 / 2 : ℝ) * ‖w‖ ^ 2 - ρ + (1 / (ν * (Fintype.card ι : ℝ))) * ∑ i : ι, ξ i := rfl
+      (1 / 2 : ℝ) * ‖w‖ ^ 2 - ρ + (1 / (ν * (Fintype.card ι : ℝ))) * ∑ i : ι, ξ i := by rfl
 
 /-- Exact match between the unified objective `(28)` at $C = 1 / (\nu l)$, $v = 1$,
 $h_i = \langle w, \Phi(x_i) \rangle$ and `ocSVMPrimalObj` with hinge slacks. -/
@@ -177,10 +179,10 @@ noncomputable def ocSVMGramMatrix (Φ : X → H) (x : ι → X) : Matrix ι ι �
   Matrix.of fun i j ↦ ⟪Φ (x i), Φ (x j)⟫_ℝ
 
 lemma ocSVMGramMatrix_def (Φ : X → H) (x : ι → X) :
-    ocSVMGramMatrix Φ x = Matrix.of fun i j ↦ ⟪Φ (x i), Φ (x j)⟫_ℝ := rfl
+    ocSVMGramMatrix Φ x = Matrix.of fun i j ↦ ⟪Φ (x i), Φ (x j)⟫_ℝ := by rfl
 
 @[simp] lemma ocSVMGramMatrix_apply (Φ : X → H) (x : ι → X) (i j : ι) :
-    ocSVMGramMatrix Φ x i j = ⟪Φ (x i), Φ (x j)⟫_ℝ := rfl
+    ocSVMGramMatrix Φ x i j = ⟪Φ (x i), Φ (x j)⟫_ℝ := by rfl
 
 /-- Primal weight vector $w(\alpha) = \sum_{i \in \iota} \alpha_i \Phi(x_i)$ recovered from
 OC-SVM dual variables $\alpha$. -/
@@ -188,7 +190,7 @@ noncomputable def ocSVMPrimalWeight [Fintype ι] (Φ : X → H) (x : ι → X) (
   ∑ i : ι, α i • Φ (x i)
 
 lemma ocSVMPrimalWeight_def [Fintype ι] (Φ : X → H) (x : ι → X) (α : ι → ℝ) :
-    ocSVMPrimalWeight Φ x α = ∑ i : ι, α i • Φ (x i) := rfl
+    ocSVMPrimalWeight Φ x α = ∑ i : ι, α i • Φ (x i) := by rfl
 
 lemma ocSVMPrimalWeight_add [Fintype ι] (Φ : X → H) (x : ι → X) (α β : ι → ℝ) :
     ocSVMPrimalWeight Φ x (α + β) =
@@ -222,21 +224,21 @@ def IsOCSVMDualFeasible [Fintype ι] (ν : ℝ) (α : ι → ℝ) : Prop :=
 
 lemma isOCSVMDualFeasible_def [Fintype ι] (ν : ℝ) (α : ι → ℝ) :
     IsOCSVMDualFeasible ν α =
-      (∑ i : ι, α i = 1 ∧ ∀ i : ι, 0 ≤ α i ∧ α i ≤ 1 / (ν * (Fintype.card ι : ℝ))) := rfl
+      (∑ i : ι, α i = 1 ∧ ∀ i : ι, 0 ≤ α i ∧ α i ≤ 1 / (ν * (Fintype.card ι : ℝ))) := by rfl
 
 lemma isOCSVMDualFeasible_iff [Fintype ι] {ν : ℝ} {α : ι → ℝ} :
     IsOCSVMDualFeasible ν α ↔
-      ∑ i : ι, α i = 1 ∧ ∀ i : ι, 0 ≤ α i ∧ α i ≤ 1 / (ν * (Fintype.card ι : ℝ)) := Iff.rfl
+      ∑ i : ι, α i = 1 ∧ ∀ i : ι, 0 ≤ α i ∧ α i ≤ 1 / (ν * (Fintype.card ι : ℝ)) := by rfl
 
 /-- Dual feasible set for One-Class SVM (Table 2). -/
 def ocSVMDualFeasibleSet (ι : Type*) [Fintype ι] (ν : ℝ) : Set (ι → ℝ) :=
   {α | IsOCSVMDualFeasible ν α}
 
 lemma ocSVMDualFeasibleSet_def (ι : Type*) [Fintype ι] (ν : ℝ) :
-    ocSVMDualFeasibleSet ι ν = {α | IsOCSVMDualFeasible ν α} := rfl
+    ocSVMDualFeasibleSet ι ν = {α | IsOCSVMDualFeasible ν α} := by rfl
 
 @[simp] lemma mem_ocSVMDualFeasibleSet_iff [Fintype ι] {ν : ℝ} {α : ι → ℝ} :
-    α ∈ ocSVMDualFeasibleSet ι ν ↔ IsOCSVMDualFeasible ν α := Iff.rfl
+    α ∈ ocSVMDualFeasibleSet ι ν ↔ IsOCSVMDualFeasible ν α := by rfl
 
 /-- Antitonicity of the OC-SVM dual feasible set in $\nu$: when $0 < \nu_0 \le \nu_1$,
 every $\nu_1$-feasible dual vector is also $\nu_0$-feasible. -/
@@ -273,7 +275,7 @@ noncomputable def ocSVMDualObj [Fintype ι] (Φ : X → H) (x : ι → X) (α : 
   (1 / 2 : ℝ) * (α ⬝ᵥ ((ocSVMGramMatrix Φ x) *ᵥ α))
 
 lemma ocSVMDualObj_def [Fintype ι] (Φ : X → H) (x : ι → X) (α : ι → ℝ) :
-    ocSVMDualObj Φ x α = (1 / 2 : ℝ) * (α ⬝ᵥ ((ocSVMGramMatrix Φ x) *ᵥ α)) := rfl
+    ocSVMDualObj Φ x α = (1 / 2 : ℝ) * (α ⬝ᵥ ((ocSVMGramMatrix Φ x) *ᵥ α)) := by rfl
 
 /-- Norm-squared representation $\frac{1}{2} \|w(\alpha)\|^2$ of the OC-SVM dual objective. -/
 theorem ocSVMDualObj_eq_half_norm_sq [Fintype ι] (Φ : X → H) (x : ι → X) (α : ι → ℝ) :
@@ -586,6 +588,20 @@ private lemma inner_bounds_of_sq_norm_sub_le {w₁ c : H} {r : ℝ}
   rw [abs_le] at habs
   constructor <;> linarith
 
+private lemma ocsvm_mem_srboWeightRegion_of_kkt [Fintype ι] {Φ : X → H} {x : ι → X} {ν₀ ν₁ : ℝ}
+    (hν₀ : 0 < ν₀) (hν : ν₀ ≤ ν₁)
+    {α₀ δ : ι → ℝ} (hopt₀ : IsOCSVMDualOpt Φ x ν₀ α₀)
+    {w₁ : H} {ξ₁ : ι → ℝ} {ρ₁Star : ℝ} {α₁ β₁ : ι → ℝ}
+    (hKKT₁ : IsOCSVMKKT Φ x ν₁ w₁ ξ₁ ρ₁Star α₁ β₁)
+    (hδ : α₀ + δ ∈ ocSVMDualFeasibleSet ι ν₁) :
+    let w₀ := ocSVMPrimalWeight Φ x α₀
+    let c := w₀ + (1 / 2 : ℝ) • ocSVMPrimalWeight Φ x δ
+    let r := ‖c‖ ^ 2 - ‖w₀‖ ^ 2
+    ‖w₁ - c‖ ^ 2 ≤ r := by
+  have hopt₁ := (isOCSVMPrimalOpt_and_dualOpt_of_kkt hKKT₁).2
+  rw [hKKT₁.stationarity_w]
+  exact ocsvm_mem_srboWeightRegion hν₀ hν hopt₀ hopt₁ hδ
+
 /-- Safe screening rule for $\alpha_i^1 = 0$ in SRBO-OC-SVM (Table 2):
 given $0 < \nu_0 \le \nu_1$, dual optimum $\alpha_0$ at $\nu_0$, KKT solution at $\nu_1$,
 feasible shift $\delta$ with $\alpha_0 + \delta \in \mathcal{A}^{\mathrm{OC}}_{\nu_1}$, and
@@ -606,13 +622,7 @@ theorem srbo_ocSVM_screen_zero [Fintype ι] {Φ : X → H} {x : ι → X} {ν₀
       ⟪Φ (x i), c⟫_ℝ - Real.sqrt |r| * ‖Φ (x i)‖ > ρUpper) :
     α₁ i = 0 := by
   dsimp only at hscreen
-  set w₀ := ocSVMPrimalWeight Φ x α₀
-  set c := w₀ + (1 / 2 : ℝ) • ocSVMPrimalWeight Φ x δ
-  set r := ‖c‖ ^ 2 - ‖w₀‖ ^ 2
-  have hopt₁ := (isOCSVMPrimalOpt_and_dualOpt_of_kkt hKKT₁).2
-  have hreg : ‖w₁ - c‖ ^ 2 ≤ r := by
-    rw [hKKT₁.stationarity_w]
-    exact ocsvm_mem_srboWeightRegion hν₀ hν hopt₀ hopt₁ hδ
+  have hreg := ocsvm_mem_srboWeightRegion_of_kkt hν₀ hν hopt₀ hKKT₁ hδ
   have hlow := (inner_bounds_of_sq_norm_sub_le hreg (Φ (x i))).1
   exact ocsvm_alpha_eq_zero_of_gt hKKT₁ (by linarith)
 
@@ -637,15 +647,460 @@ theorem srbo_ocSVM_screen_upper [Fintype ι] {Φ : X → H} {x : ι → X} {ν�
       ⟪Φ (x j), c⟫_ℝ + Real.sqrt |r| * ‖Φ (x j)‖ < ρLower) :
     α₁ j = 1 / (ν₁ * (Fintype.card ι : ℝ)) := by
   dsimp only at hscreen
-  set w₀ := ocSVMPrimalWeight Φ x α₀
-  set c := w₀ + (1 / 2 : ℝ) • ocSVMPrimalWeight Φ x δ
-  set r := ‖c‖ ^ 2 - ‖w₀‖ ^ 2
-  have hopt₁ := (isOCSVMPrimalOpt_and_dualOpt_of_kkt hKKT₁).2
-  have hreg : ‖w₁ - c‖ ^ 2 ≤ r := by
-    rw [hKKT₁.stationarity_w]
-    exact ocsvm_mem_srboWeightRegion hν₀ hν hopt₀ hopt₁ hδ
+  have hreg := ocsvm_mem_srboWeightRegion_of_kkt hν₀ hν hopt₀ hKKT₁ hδ
   have hup := (inner_bounds_of_sq_norm_sub_le hreg (Φ (x j))).2
   exact ocsvm_alpha_eq_inv_nu_card_of_lt hKKT₁ (by linarith)
+
+/-- Descending order predicate on OC-SVM functional margins $d(i') = \langle w^*, \Phi(x_{i'})
+\rangle$ indexed by `Fin (Fintype.card ι)`. -/
+def IsOCSVMDescendingMarginOrder [Fintype ι] (Φ : X → H) (x : ι → X) (wStar : H)
+    (σ : Fin (Fintype.card ι) ≃ ι) : Prop :=
+  ∀ ⦃k₁ k₂ : Fin (Fintype.card ι)⦄, k₁ ≤ k₂ →
+    ⟪wStar, Φ (x (σ k₂))⟫_ℝ ≤ ⟪wStar, Φ (x (σ k₁))⟫_ℝ
+
+lemma isOCSVMDescendingMarginOrder_def [Fintype ι] (Φ : X → H) (x : ι → X) (wStar : H)
+    (σ : Fin (Fintype.card ι) ≃ ι) :
+    IsOCSVMDescendingMarginOrder Φ x wStar σ =
+      (∀ ⦃k₁ k₂ : Fin (Fintype.card ι)⦄, k₁ ≤ k₂ →
+        ⟪wStar, Φ (x (σ k₂))⟫_ℝ ≤ ⟪wStar, Φ (x (σ k₁))⟫_ℝ) := by rfl
+
+lemma isOCSVMDescendingMarginOrder_iff [Fintype ι] {Φ : X → H} {x : ι → X} {wStar : H}
+    {σ : Fin (Fintype.card ι) ≃ ι} :
+    IsOCSVMDescendingMarginOrder Φ x wStar σ ↔
+      ∀ ⦃k₁ k₂ : Fin (Fintype.card ι)⦄, k₁ ≤ k₂ →
+        ⟪wStar, Φ (x (σ k₂))⟫_ℝ ≤ ⟪wStar, Φ (x (σ k₁))⟫_ℝ := by rfl
+
+/-- Properly separated sample set $\mathcal{R}^{\mathrm{OC}} = \{i \mid \langle w^*, \Phi(x_i)
+\rangle > \rho^*\}$ for OC-SVM. -/
+noncomputable def ocsvmProperlySeparatedSet [Fintype ι] (Φ : X → H) (x : ι → X)
+    (wStar : H) (ρStar : ℝ) : Finset ι :=
+  Finset.univ.filter fun i ↦ ρStar < ⟪wStar, Φ (x i)⟫_ℝ
+
+@[simp] lemma mem_ocsvmProperlySeparatedSet_iff [Fintype ι] {Φ : X → H} {x : ι → X}
+    {wStar : H} {ρStar : ℝ} {i : ι} :
+    i ∈ ocsvmProperlySeparatedSet Φ x wStar ρStar ↔ ρStar < ⟪wStar, Φ (x i)⟫_ℝ := by
+  simp [ocsvmProperlySeparatedSet]
+
+private lemma ocsvm_injOn_comp_clamp_fin {l : ℕ} (hl : 0 < l) (σ : Fin l ≃ ι)
+    (a m : ℕ) (ham : a + m ≤ l) :
+    Set.InjOn (fun r ↦ σ ⟨min (a + r) (l - 1), by omega⟩) (Finset.range m) := by
+  intro r₁ hr₁ r₂ hr₂ hEq
+  rw [Finset.coe_range, Set.mem_Iio] at hr₁ hr₂
+  have hfin := σ.injective hEq
+  have hval := congrArg Fin.val hfin
+  dsimp only at hval
+  omega
+
+private lemma ocsvm_card_properlySeparatedSet_add_supportVector_le [Fintype ι]
+    {Φ : X → H} {x : ι → X} {ν : ℝ}
+    {wStar : H} {ξStar : ι → ℝ} {ρStar : ℝ} {αStar βStar : ι → ℝ}
+    (h : IsOCSVMKKT Φ x ν wStar ξStar ρStar αStar βStar) :
+    (ocsvmProperlySeparatedSet Φ x wStar ρStar).card + (supportVectorIndexSet αStar).card ≤
+      Fintype.card ι := by
+  classical
+  have hdisj : Disjoint (ocsvmProperlySeparatedSet Φ x wStar ρStar)
+      (supportVectorIndexSet αStar) := by
+    rw [Finset.disjoint_left]
+    intro i hiR hiS
+    rw [mem_ocsvmProperlySeparatedSet_iff] at hiR
+    rw [mem_supportVectorIndexSet_iff] at hiS
+    exact hiS (ocsvm_alpha_eq_zero_of_gt h hiR)
+  calc (ocsvmProperlySeparatedSet Φ x wStar ρStar).card + (supportVectorIndexSet αStar).card
+      = (ocsvmProperlySeparatedSet Φ x wStar ρStar ∪ supportVectorIndexSet αStar).card :=
+          (Finset.card_union_of_disjoint hdisj).symm
+    _ ≤ (Finset.univ : Finset ι).card := Finset.card_le_univ _
+    _ = Fintype.card ι := Finset.card_univ
+
+/-- OC-SVM order-statistic upper bound (Table 2): with $i^* = l - \nu l$, for the 1-based rank
+$(k : \mathbb{N}) + 1 = \lfloor i^* \rfloor$, we have $\rho^* \le d(\sigma k)$. -/
+theorem ocsvm_rhoStar_le_descending_floor [Fintype ι] {Φ : X → H} {x : ι → X} {ν : ℝ}
+    (hν : 0 < ν)
+    {wStar : H} {ξStar : ι → ℝ} {ρStar : ℝ} {αStar βStar : ι → ℝ}
+    (h : IsOCSVMKKT Φ x ν wStar ξStar ρStar αStar βStar)
+    {σ : Fin (Fintype.card ι) ≃ ι}
+    (hord : IsOCSVMDescendingMarginOrder Φ x wStar σ)
+    {k : Fin (Fintype.card ι)}
+    (hk : (k : ℕ) + 1 = Int.toNat ⌊(Fintype.card ι : ℝ) - ν * (Fintype.card ι : ℝ)⌋) :
+    ρStar ≤ ⟪wStar, Φ (x (σ k))⟫_ℝ := by
+  classical
+  have : Nonempty ι := ⟨σ k⟩
+  let l : ℕ := Fintype.card ι
+  have hk_l : (k : ℕ) + 1 = Int.toNat ⌊(l : ℝ) - ν * (l : ℝ)⌋ := hk
+  have hl_pos : (0 : ℝ) < l := Nat.cast_pos.2 Fintype.card_pos
+  have hnu := (ocsvm_nu_property hν h).1
+  let M := ocSVMMarginErrorSet Φ x wStar ρStar
+  have hM_le : (M.card : ℝ) ≤ ν * (l : ℝ) := (div_le_iff₀ hl_pos).1 hnu
+  let m : ℕ := (k : ℕ) + 1
+  have hfl_pos : (0 : ℤ) < ⌊(l : ℝ) - ν * (l : ℝ)⌋ := by
+    by_contra hle
+    push Not at hle
+    have h0 : Int.toNat ⌊(l : ℝ) - ν * (l : ℝ)⌋ = 0 := Int.toNat_of_nonpos hle
+    omega
+  have hm_le_real : (m : ℝ) ≤ (l : ℝ) - ν * (l : ℝ) := by
+    have hm_eq : (m : ℤ) = ⌊(l : ℝ) - ν * (l : ℝ)⌋ := by
+      have := Int.toNat_of_nonneg hfl_pos.le
+      omega
+    have h1 : ((m : ℤ) : ℝ) ≤ (⌊(l : ℝ) - ν * (l : ℝ)⌋ : ℝ) := by exact_mod_cast hm_eq.le
+    exact le_trans h1 (Int.floor_le _)
+  have hM_add : M.card + m ≤ l := by
+    have hreal : ((M.card + m : ℕ) : ℝ) ≤ (l : ℝ) := by
+      push_cast
+      linarith
+    exact_mod_cast hreal
+  let tailMap : ℕ → ι := fun r ↦ σ ⟨min ((k : ℕ) + r) (l - 1), by omega⟩
+  let tailSet : Finset ι := (Finset.range (l - (k : ℕ))).image tailMap
+  have htailSet_card : tailSet.card = l - (k : ℕ) := by
+    rw [Finset.card_image_of_injOn
+        (ocsvm_injOn_comp_clamp_fin Fintype.card_pos σ (k : ℕ) (l - (k : ℕ)) (by omega)),
+      Finset.card_range]
+  have hnot_sub : ¬ tailSet ⊆ M := by
+    intro hsub
+    have hle := Finset.card_le_card hsub
+    rw [htailSet_card] at hle
+    omega
+  obtain ⟨i, hi_tail, hi_notM⟩ := Finset.not_subset.1 hnot_sub
+  obtain ⟨r, hr_mem, rfl⟩ := Finset.mem_image.1 hi_tail
+  rw [Finset.mem_range] at hr_mem
+  have hkj : k ≤ ⟨min ((k : ℕ) + r) (l - 1), by omega⟩ := by
+    change (k : ℕ) ≤ min ((k : ℕ) + r) (l - 1)
+    omega
+  have hρ_le : ρStar ≤ ⟪wStar, Φ (x (tailMap r))⟫_ℝ := by
+    rw [mem_ocSVMMarginErrorSet_iff, not_lt] at hi_notM
+    exact hi_notM
+  exact le_trans hρ_le (hord hkj)
+
+/-- OC-SVM order-statistic unconditional lower bound at rank $\lfloor i^* \rfloor + 1$:
+for $(k : \mathbb{N}) = \lfloor l - \nu l \rfloor$, we have $d(\sigma k) \le \rho^*$. -/
+theorem ocsvm_descending_succ_floor_le_rhoStar [Fintype ι] {Φ : X → H} {x : ι → X} {ν : ℝ}
+    (hν : 0 < ν)
+    {wStar : H} {ξStar : ι → ℝ} {ρStar : ℝ} {αStar βStar : ι → ℝ}
+    (h : IsOCSVMKKT Φ x ν wStar ξStar ρStar αStar βStar)
+    {σ : Fin (Fintype.card ι) ≃ ι}
+    (hord : IsOCSVMDescendingMarginOrder Φ x wStar σ)
+    {k : Fin (Fintype.card ι)}
+    (hk : (k : ℕ) = Int.toNat ⌊(Fintype.card ι : ℝ) - ν * (Fintype.card ι : ℝ)⌋) :
+    ⟪wStar, Φ (x (σ k))⟫_ℝ ≤ ρStar := by
+  classical
+  have : Nonempty ι := ⟨σ k⟩
+  let l : ℕ := Fintype.card ι
+  have hk_l : (k : ℕ) = Int.toNat ⌊(l : ℝ) - ν * (l : ℝ)⌋ := hk
+  have hl_pos : (0 : ℝ) < l := Nat.cast_pos.2 Fintype.card_pos
+  have hnu := (ocsvm_nu_property hν h).2
+  let S := supportVectorIndexSet αStar
+  let R := ocsvmProperlySeparatedSet Φ x wStar ρStar
+  have hS_ge : ν * (l : ℝ) ≤ (S.card : ℝ) := (le_div_iff₀ hl_pos).1 hnu
+  have hi_lt : (l : ℝ) - ν * (l : ℝ) < ((k : ℕ) : ℝ) + 1 := by
+    have hfl : (l : ℝ) - ν * (l : ℝ) < (⌊(l : ℝ) - ν * (l : ℝ)⌋ : ℝ) + 1 :=
+      Int.lt_floor_add_one _
+    have htoNat : (⌊(l : ℝ) - ν * (l : ℝ)⌋ : ℝ) ≤ ((k : ℕ) : ℝ) := by
+      have : ⌊(l : ℝ) - ν * (l : ℝ)⌋ ≤ ((k : ℕ) : ℤ) := by
+        rw [hk_l]
+        exact Int.self_le_toNat _
+      exact_mod_cast this
+    linarith
+  have hR_le_sdiff : R.card + S.card ≤ l :=
+    ocsvm_card_properlySeparatedSet_add_supportVector_le h
+  have hR_lt : R.card < (k : ℕ) + 1 := by
+    have hreal : (R.card : ℝ) < ((k : ℕ) + 1 : ℕ) := by
+      push_cast
+      have hRS : (R.card : ℝ) + (S.card : ℝ) ≤ (l : ℝ) := by exact_mod_cast hR_le_sdiff
+      linarith
+    exact_mod_cast hreal
+  let prefMap : ℕ → ι := fun r ↦ σ ⟨min (0 + r) (l - 1), by omega⟩
+  let prefSet : Finset ι := (Finset.range ((k : ℕ) + 1)).image prefMap
+  have hprefSet_card : prefSet.card = (k : ℕ) + 1 := by
+    rw [Finset.card_image_of_injOn
+        (ocsvm_injOn_comp_clamp_fin Fintype.card_pos σ 0 ((k : ℕ) + 1) (by omega)),
+      Finset.card_range]
+  have hnot_sub : ¬ prefSet ⊆ R := by
+    intro hsub
+    have hle := Finset.card_le_card hsub
+    rw [hprefSet_card] at hle
+    omega
+  obtain ⟨i, hi_pref, hi_notR⟩ := Finset.not_subset.1 hnot_sub
+  obtain ⟨r, hr_mem, rfl⟩ := Finset.mem_image.1 hi_pref
+  rw [Finset.mem_range] at hr_mem
+  have hjk : ⟨min (0 + r) (l - 1), by omega⟩ ≤ k := by
+    change min (0 + r) (l - 1) ≤ (k : ℕ)
+    omega
+  have hle_ρ : ⟪wStar, Φ (x (prefMap r))⟫_ℝ ≤ ρStar := by
+    rw [mem_ocsvmProperlySeparatedSet_iff, not_lt] at hi_notR
+    exact hi_notR
+  exact le_trans (hord hjk) hle_ρ
+
+/-- OC-SVM order-statistic lower bound at rank $\lceil i^* \rceil$ (Table 2):
+when $i^* = l - \nu l$ is non-integral or satisfies $\nu l < |\mathcal{S}|$, we have
+$d(\sigma k) \le \rho^*$ for $(k : \mathbb{N}) + 1 = \lceil i^* \rceil$. -/
+theorem ocsvm_descending_ceil_le_rhoStar [Fintype ι] {Φ : X → H} {x : ι → X} {ν : ℝ}
+    (hν : 0 < ν)
+    {wStar : H} {ξStar : ι → ℝ} {ρStar : ℝ} {αStar βStar : ι → ℝ}
+    (h : IsOCSVMKKT Φ x ν wStar ξStar ρStar αStar βStar)
+    {σ : Fin (Fintype.card ι) ≃ ι}
+    (hord : IsOCSVMDescendingMarginOrder Φ x wStar σ)
+    {k : Fin (Fintype.card ι)}
+    (hk : (k : ℕ) + 1 = Int.toNat ⌈(Fintype.card ι : ℝ) - ν * (Fintype.card ι : ℝ)⌉)
+    (hstrict : (∀ z : ℤ, (Fintype.card ι : ℝ) - ν * (Fintype.card ι : ℝ) ≠ z) ∨
+      ν * (Fintype.card ι : ℝ) < ((supportVectorIndexSet αStar).card : ℝ)) :
+    ⟪wStar, Φ (x (σ k))⟫_ℝ ≤ ρStar := by
+  classical
+  have : Nonempty ι := ⟨σ k⟩
+  let l : ℕ := Fintype.card ι
+  have hk_l : (k : ℕ) + 1 = Int.toNat ⌈(l : ℝ) - ν * (l : ℝ)⌉ := hk
+  have hl_pos : (0 : ℝ) < l := Nat.cast_pos.2 Fintype.card_pos
+  have hnu := (ocsvm_nu_property hν h).2
+  let S := supportVectorIndexSet αStar
+  let R := ocsvmProperlySeparatedSet Φ x wStar ρStar
+  have hS_ge : ν * (l : ℝ) ≤ (S.card : ℝ) := (le_div_iff₀ hl_pos).1 hnu
+  let c : ℕ := (k : ℕ) + 1
+  have hc_pos : (0 : ℤ) < ⌈(l : ℝ) - ν * (l : ℝ)⌉ := by
+    by_contra hle
+    push Not at hle
+    have h0 : Int.toNat ⌈(l : ℝ) - ν * (l : ℝ)⌉ = 0 := Int.toNat_of_nonpos hle
+    omega
+  have hc_eq : (c : ℤ) = ⌈(l : ℝ) - ν * (l : ℝ)⌉ := by
+    have := Int.toNat_of_nonneg hc_pos.le
+    omega
+  have hi_le_c : (l : ℝ) - ν * (l : ℝ) ≤ (c : ℝ) := by
+    have h1 : ((⌈(l : ℝ) - ν * (l : ℝ)⌉ : ℤ) : ℝ) = (c : ℝ) := by exact_mod_cast hc_eq.symm
+    rw [← h1]
+    exact Int.le_ceil _
+  have hR_le_sdiff : R.card + S.card ≤ l :=
+    ocsvm_card_properlySeparatedSet_add_supportVector_le h
+  have hR_lt : R.card < c := by
+    have hreal : (R.card : ℝ) < (c : ℝ) := by
+      have hRS : (R.card : ℝ) + (S.card : ℝ) ≤ (l : ℝ) := by exact_mod_cast hR_le_sdiff
+      rcases hstrict with hnonint | hS_strict
+      · have hne : (l : ℝ) - ν * (l : ℝ) ≠ (c : ℤ) := hnonint (c : ℤ)
+        have hlt_c : (l : ℝ) - ν * (l : ℝ) < (c : ℝ) :=
+          lt_of_le_of_ne hi_le_c (by exact_mod_cast hne)
+        linarith
+      · linarith
+    exact_mod_cast hreal
+  let prefMap : ℕ → ι := fun r ↦ σ ⟨min (0 + r) (l - 1), by omega⟩
+  let prefSet : Finset ι := (Finset.range c).image prefMap
+  have hprefSet_card : prefSet.card = c := by
+    rw [Finset.card_image_of_injOn
+        (ocsvm_injOn_comp_clamp_fin Fintype.card_pos σ 0 c (by omega)),
+      Finset.card_range]
+  have hnot_sub : ¬ prefSet ⊆ R := by
+    intro hsub
+    have hle := Finset.card_le_card hsub
+    rw [hprefSet_card] at hle
+    omega
+  obtain ⟨i, hi_pref, hi_notR⟩ := Finset.not_subset.1 hnot_sub
+  obtain ⟨r, hr_mem, rfl⟩ := Finset.mem_image.1 hi_pref
+  rw [Finset.mem_range] at hr_mem
+  have hjk : ⟨min (0 + r) (l - 1), by omega⟩ ≤ k := by
+    change min (0 + r) (l - 1) ≤ (k : ℕ)
+    omega
+  have hle_ρ : ⟪wStar, Φ (x (prefMap r))⟫_ℝ ≤ ρStar := by
+    rw [mem_ocsvmProperlySeparatedSet_iff, not_lt] at hi_notR
+    exact hi_notR
+  exact le_trans (hord hjk) hle_ρ
+
+/-- Computable OC-SVM upper bound
+$d_{\mathrm{upper}}(j_{\mathrm{up}}) = \langle \Phi(x_{j_{\mathrm{up}}}), c \rangle +
+|r|^{1/2} \|\Phi(x_{j_{\mathrm{up}}})\|$ on $\rho^*$ (Table 2). -/
+noncomputable def ocsvmRhoUpper (Φ : X → H) (x : ι → X) (c : H) (r : ℝ) (jUp : ι) : ℝ :=
+  ⟪Φ (x jUp), c⟫_ℝ + Real.sqrt |r| * ‖Φ (x jUp)‖
+
+lemma ocsvmRhoUpper_def (Φ : X → H) (x : ι → X) (c : H) (r : ℝ) (jUp : ι) :
+    ocsvmRhoUpper Φ x c r jUp = ⟪Φ (x jUp), c⟫_ℝ + Real.sqrt |r| * ‖Φ (x jUp)‖ := by rfl
+
+/-- Computable OC-SVM lower bound
+$d_{\mathrm{lower}}(j_{\mathrm{low}}) = \langle \Phi(x_{j_{\mathrm{low}}}), c \rangle -
+|r|^{1/2} \|\Phi(x_{j_{\mathrm{low}}})\|$ on $\rho^*$ (Table 2). -/
+noncomputable def ocsvmRhoLower (Φ : X → H) (x : ι → X) (c : H) (r : ℝ) (jLow : ι) : ℝ :=
+  ⟪Φ (x jLow), c⟫_ℝ - Real.sqrt |r| * ‖Φ (x jLow)‖
+
+lemma ocsvmRhoLower_def (Φ : X → H) (x : ι → X) (c : H) (r : ℝ) (jLow : ι) :
+    ocsvmRhoLower Φ x c r jLow = ⟪Φ (x jLow), c⟫_ℝ - Real.sqrt |r| * ‖Φ (x jLow)‖ := by rfl
+
+/-- Computable OC-SVM upper bound on $\rho^*$ (Table 2): if $\|w^* - c\|^2 \le r$ and
+$(k : \mathbb{N}) + 1 = \lfloor l - \nu l \rfloor$, then
+$\rho^* \le d_{\mathrm{upper}}(c, r, \sigma k)$. -/
+theorem ocsvm_rhoStar_le_ocsvmRhoUpper [Fintype ι] {Φ : X → H} {x : ι → X} {ν : ℝ}
+    (hν : 0 < ν)
+    {wStar c : H} {ξStar : ι → ℝ} {ρStar r : ℝ} {αStar βStar : ι → ℝ}
+    (h : IsOCSVMKKT Φ x ν wStar ξStar ρStar αStar βStar)
+    (hw : ‖wStar - c‖ ^ 2 ≤ r)
+    {σ : Fin (Fintype.card ι) ≃ ι}
+    (hord : IsOCSVMDescendingMarginOrder Φ x wStar σ)
+    {k : Fin (Fintype.card ι)}
+    (hk : (k : ℕ) + 1 = Int.toNat ⌊(Fintype.card ι : ℝ) - ν * (Fintype.card ι : ℝ)⌋) :
+    ρStar ≤ ocsvmRhoUpper Φ x c r (σ k) := by
+  have h1 := ocsvm_rhoStar_le_descending_floor hν h hord hk
+  have h2 := (inner_bounds_of_sq_norm_sub_le hw (Φ (x (σ k)))).2
+  rw [ocsvmRhoUpper_def]
+  exact le_trans h1 h2
+
+/-- Computable OC-SVM unconditional lower bound on $\rho^*$ at rank
+$\lfloor l - \nu l \rfloor + 1$: if $\|w^* - c\|^2 \le r$ and
+$(k : \mathbb{N}) = \lfloor l - \nu l \rfloor$, then
+$d_{\mathrm{lower}}(c, r, \sigma k) \le \rho^*$. -/
+theorem ocsvmRhoLower_le_rhoStar [Fintype ι] {Φ : X → H} {x : ι → X} {ν : ℝ}
+    (hν : 0 < ν)
+    {wStar c : H} {ξStar : ι → ℝ} {ρStar r : ℝ} {αStar βStar : ι → ℝ}
+    (h : IsOCSVMKKT Φ x ν wStar ξStar ρStar αStar βStar)
+    (hw : ‖wStar - c‖ ^ 2 ≤ r)
+    {σ : Fin (Fintype.card ι) ≃ ι}
+    (hord : IsOCSVMDescendingMarginOrder Φ x wStar σ)
+    {k : Fin (Fintype.card ι)}
+    (hk : (k : ℕ) = Int.toNat ⌊(Fintype.card ι : ℝ) - ν * (Fintype.card ι : ℝ)⌋) :
+    ocsvmRhoLower Φ x c r (σ k) ≤ ρStar := by
+  have h1 := ocsvm_descending_succ_floor_le_rhoStar hν h hord hk
+  have h2 := (inner_bounds_of_sq_norm_sub_le hw (Φ (x (σ k)))).1
+  rw [ocsvmRhoLower_def]
+  exact le_trans h2 h1
+
+/-- Computable OC-SVM guarded lower bound on $\rho^*$ at rank $\lceil l - \nu l \rceil$ (Table 2):
+if $\|w^* - c\|^2 \le r$, $(k : \mathbb{N}) + 1 = \lceil l - \nu l \rceil$, and either
+$l - \nu l \notin \mathbb{Z}$ or $\nu l < |\mathcal{S}|$, then
+$d_{\mathrm{lower}}(c, r, \sigma k) \le \rho^*$. -/
+theorem ocsvmRhoLower_le_rhoStar_ceil [Fintype ι] {Φ : X → H} {x : ι → X} {ν : ℝ}
+    (hν : 0 < ν)
+    {wStar c : H} {ξStar : ι → ℝ} {ρStar r : ℝ} {αStar βStar : ι → ℝ}
+    (h : IsOCSVMKKT Φ x ν wStar ξStar ρStar αStar βStar)
+    (hw : ‖wStar - c‖ ^ 2 ≤ r)
+    {σ : Fin (Fintype.card ι) ≃ ι}
+    (hord : IsOCSVMDescendingMarginOrder Φ x wStar σ)
+    {k : Fin (Fintype.card ι)}
+    (hk : (k : ℕ) + 1 = Int.toNat ⌈(Fintype.card ι : ℝ) - ν * (Fintype.card ι : ℝ)⌉)
+    (hstrict : (∀ z : ℤ, (Fintype.card ι : ℝ) - ν * (Fintype.card ι : ℝ) ≠ z) ∨
+      ν * (Fintype.card ι : ℝ) < ((supportVectorIndexSet αStar).card : ℝ)) :
+    ocsvmRhoLower Φ x c r (σ k) ≤ ρStar := by
+  have h1 := ocsvm_descending_ceil_le_rhoStar hν h hord hk hstrict
+  have h2 := (inner_bounds_of_sq_norm_sub_le hw (Φ (x (σ k)))).1
+  rw [ocsvmRhoLower_def]
+  exact le_trans h2 h1
+
+/-- Table 2 SRBO-OC-SVM screening rule for $\alpha_i^1 = 0$ instantiated with the explicit
+computable order-statistic bound `ocsvmRhoUpper` at 1-based rank
+$\lfloor l - \nu_1 l \rfloor$. -/
+theorem srbo_ocSVM_screen_zero_computable [Fintype ι] {Φ : X → H} {x : ι → X} {ν₀ ν₁ : ℝ}
+    (hν₀ : 0 < ν₀) (hν : ν₀ ≤ ν₁)
+    {α₀ δ : ι → ℝ} (hopt₀ : IsOCSVMDualOpt Φ x ν₀ α₀)
+    {w₁ : H} {ξ₁ : ι → ℝ} {ρ₁Star : ℝ} {α₁ β₁ : ι → ℝ}
+    (hKKT₁ : IsOCSVMKKT Φ x ν₁ w₁ ξ₁ ρ₁Star α₁ β₁)
+    (hδ : α₀ + δ ∈ ocSVMDualFeasibleSet ι ν₁)
+    {σ : Fin (Fintype.card ι) ≃ ι}
+    (hord : IsOCSVMDescendingMarginOrder Φ x w₁ σ)
+    {kUp : Fin (Fintype.card ι)}
+    (hkUp : (kUp : ℕ) + 1 = Int.toNat ⌊(Fintype.card ι : ℝ) - ν₁ * (Fintype.card ι : ℝ)⌋)
+    {i : ι}
+    (hscreen :
+      let w₀ := ocSVMPrimalWeight Φ x α₀
+      let c := w₀ + (1 / 2 : ℝ) • ocSVMPrimalWeight Φ x δ
+      let r := ‖c‖ ^ 2 - ‖w₀‖ ^ 2
+      ocsvmRhoUpper Φ x c r (σ kUp) < ⟪Φ (x i), c⟫_ℝ - Real.sqrt |r| * ‖Φ (x i)‖) :
+    α₁ i = 0 := by
+  dsimp only at hscreen
+  have hreg := ocsvm_mem_srboWeightRegion_of_kkt hν₀ hν hopt₀ hKKT₁ hδ
+  have hρ := ocsvm_rhoStar_le_ocsvmRhoUpper (lt_of_lt_of_le hν₀ hν) hKKT₁ hreg hord hkUp
+  exact srbo_ocSVM_screen_zero hν₀ hν hopt₀ hKKT₁ hδ hρ hscreen
+
+/-- Table 2 SRBO-OC-SVM screening rule for $\alpha_j^1 = \frac{1}{\nu_1 l}$ instantiated with
+the explicit computable order-statistic bound `ocsvmRhoLower` at the corrected unconditional
+1-based rank $\lfloor l - \nu_1 l \rfloor + 1$. -/
+theorem srbo_ocSVM_screen_upper_computable [Fintype ι] {Φ : X → H} {x : ι → X} {ν₀ ν₁ : ℝ}
+    (hν₀ : 0 < ν₀) (hν : ν₀ ≤ ν₁)
+    {α₀ δ : ι → ℝ} (hopt₀ : IsOCSVMDualOpt Φ x ν₀ α₀)
+    {w₁ : H} {ξ₁ : ι → ℝ} {ρ₁Star : ℝ} {α₁ β₁ : ι → ℝ}
+    (hKKT₁ : IsOCSVMKKT Φ x ν₁ w₁ ξ₁ ρ₁Star α₁ β₁)
+    (hδ : α₀ + δ ∈ ocSVMDualFeasibleSet ι ν₁)
+    {σ : Fin (Fintype.card ι) ≃ ι}
+    (hord : IsOCSVMDescendingMarginOrder Φ x w₁ σ)
+    {kLow : Fin (Fintype.card ι)}
+    (hkLow : (kLow : ℕ) = Int.toNat ⌊(Fintype.card ι : ℝ) - ν₁ * (Fintype.card ι : ℝ)⌋)
+    {j : ι}
+    (hscreen :
+      let w₀ := ocSVMPrimalWeight Φ x α₀
+      let c := w₀ + (1 / 2 : ℝ) • ocSVMPrimalWeight Φ x δ
+      let r := ‖c‖ ^ 2 - ‖w₀‖ ^ 2
+      ⟪Φ (x j), c⟫_ℝ + Real.sqrt |r| * ‖Φ (x j)‖ < ocsvmRhoLower Φ x c r (σ kLow)) :
+    α₁ j = 1 / (ν₁ * (Fintype.card ι : ℝ)) := by
+  dsimp only at hscreen
+  have hreg := ocsvm_mem_srboWeightRegion_of_kkt hν₀ hν hopt₀ hKKT₁ hδ
+  have hρ := ocsvmRhoLower_le_rhoStar (lt_of_lt_of_le hν₀ hν) hKKT₁ hreg hord hkLow
+  exact srbo_ocSVM_screen_upper hν₀ hν hopt₀ hKKT₁ hδ hρ hscreen
+
+/-- Table 2 SRBO-OC-SVM screening rule for $\alpha_j^1 = \frac{1}{\nu_1 l}$ instantiated with
+`ocsvmRhoLower` at rank $\lceil l - \nu_1 l \rceil$ under non-integrality or strict support
+cardinality $\nu_1 l < |\mathcal{S}|$. -/
+theorem srbo_ocSVM_screen_upper_computable_ceil [Fintype ι] {Φ : X → H} {x : ι → X} {ν₀ ν₁ : ℝ}
+    (hν₀ : 0 < ν₀) (hν : ν₀ ≤ ν₁)
+    {α₀ δ : ι → ℝ} (hopt₀ : IsOCSVMDualOpt Φ x ν₀ α₀)
+    {w₁ : H} {ξ₁ : ι → ℝ} {ρ₁Star : ℝ} {α₁ β₁ : ι → ℝ}
+    (hKKT₁ : IsOCSVMKKT Φ x ν₁ w₁ ξ₁ ρ₁Star α₁ β₁)
+    (hδ : α₀ + δ ∈ ocSVMDualFeasibleSet ι ν₁)
+    {σ : Fin (Fintype.card ι) ≃ ι}
+    (hord : IsOCSVMDescendingMarginOrder Φ x w₁ σ)
+    {kLow : Fin (Fintype.card ι)}
+    (hkLow : (kLow : ℕ) + 1 = Int.toNat ⌈(Fintype.card ι : ℝ) - ν₁ * (Fintype.card ι : ℝ)⌉)
+    (hstrict : (∀ z : ℤ, (Fintype.card ι : ℝ) - ν₁ * (Fintype.card ι : ℝ) ≠ z) ∨
+      ν₁ * (Fintype.card ι : ℝ) < ((supportVectorIndexSet α₁).card : ℝ))
+    {j : ι}
+    (hscreen :
+      let w₀ := ocSVMPrimalWeight Φ x α₀
+      let c := w₀ + (1 / 2 : ℝ) • ocSVMPrimalWeight Φ x δ
+      let r := ‖c‖ ^ 2 - ‖w₀‖ ^ 2
+      ⟪Φ (x j), c⟫_ℝ + Real.sqrt |r| * ‖Φ (x j)‖ < ocsvmRhoLower Φ x c r (σ kLow)) :
+    α₁ j = 1 / (ν₁ * (Fintype.card ι : ℝ)) := by
+  dsimp only at hscreen
+  have hreg := ocsvm_mem_srboWeightRegion_of_kkt hν₀ hν hopt₀ hKKT₁ hδ
+  have hρ :=
+    ocsvmRhoLower_le_rhoStar_ceil (lt_of_lt_of_le hν₀ hν) hKKT₁ hreg hord hkLow hstrict
+  exact srbo_ocSVM_screen_upper hν₀ hν hopt₀ hKKT₁ hδ hρ hscreen
+
+/-- Integer-boundary counterexample for Table 2's OC-SVM bound $d_{\mathrm{lower}}(\lceil l -
+\nu l \rceil) \le \rho^*$: on $\iota = \mathrm{Fin}\ 2$, $H = \mathbb{R}$, with
+$\Phi(x_0) = 2$, $\Phi(x_1) = 1$, $\nu = 1/2$, and $\delta = 0$, we have $r = 0$,
+$\rho^* = 1$, $i^* = 1 \in \mathbb{Z}$, and
+$d_{\mathrm{lower}}(\lceil i^* \rceil) = 2 > 1 = \rho^*$. -/
+theorem exists_ocsvm_rhoBound_integer_boundary_counterexample :
+    ∃ (Φ : ℝ → ℝ) (x : Fin 2 → ℝ) (ν : ℝ)
+      (wStar : ℝ) (ξStar : Fin 2 → ℝ) (ρStar : ℝ) (αStar βStar : Fin 2 → ℝ)
+      (δ : Fin 2 → ℝ) (σ : Fin (Fintype.card (Fin 2)) ≃ Fin 2)
+      (k : Fin (Fintype.card (Fin 2))),
+      0 < ν ∧
+      IsOCSVMKKT Φ x ν wStar ξStar ρStar αStar βStar ∧
+      αStar + δ ∈ ocSVMDualFeasibleSet (Fin 2) ν ∧
+      let c := wStar + (1 / 2 : ℝ) • ocSVMPrimalWeight Φ x δ
+      let r := ‖c‖ ^ 2 - ‖wStar‖ ^ 2
+      r = 0 ∧
+      ‖wStar - c‖ ^ 2 ≤ r ∧
+      IsOCSVMDescendingMarginOrder Φ x wStar σ ∧
+      (k : ℕ) + 1 = Int.toNat ⌈(Fintype.card (Fin 2) : ℝ) - ν * (Fintype.card (Fin 2) : ℝ)⌉ ∧
+      ρStar < ocsvmRhoLower Φ x c r (σ k) := by
+  let σ : Fin (Fintype.card (Fin 2)) ≃ Fin 2 := Equiv.refl (Fin (Fintype.card (Fin 2)))
+  have hσ0 : σ ⟨0, by decide⟩ = 0 := rfl
+  have hσ1 : σ ⟨1, by decide⟩ = 1 := rfl
+  refine ⟨id, ![2, 1], 1 / 2, 1, ![0, 0], 1, ![0, 1], ![1, 0], ![0, 0], σ, 0,
+    by norm_num, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · refine
+      { stationarity_w := by
+          simp [ocSVMPrimalWeight_def, Fin.sum_univ_two]
+        stationarity_ρ := by simp [Fin.sum_univ_two]
+        stationarity_ξ := fun i ↦ by fin_cases i <;> norm_num
+        primal_feas := ⟨fun i ↦ by fin_cases i <;> norm_num,
+          fun i ↦ by fin_cases i <;> norm_num⟩
+        alpha_nonneg := fun i ↦ by fin_cases i <;> norm_num
+        beta_nonneg := fun i ↦ by fin_cases i <;> norm_num
+        comp_margin := fun i ↦ by fin_cases i <;> simp
+        comp_ξ := fun i ↦ by fin_cases i <;> simp }
+  · refine ⟨by simp [Fin.sum_univ_two], fun i ↦ ?_⟩
+    fin_cases i <;> norm_num
+  · simp [ocSVMPrimalWeight_def, Fin.sum_univ_two]
+  · simp [ocSVMPrimalWeight_def, Fin.sum_univ_two]
+  · intro k₁ k₂ hle
+    fin_cases k₁ <;> fin_cases k₂
+    · exact le_rfl
+    · dsimp only; rw [hσ0, hσ1]; norm_num
+    · exact absurd hle (by decide)
+    · exact le_rfl
+  · norm_num
+  · rw [show (0 : Fin (Fintype.card (Fin 2))) = ⟨0, by decide⟩ from rfl, hσ0]
+    simp [ocsvmRhoLower_def, ocSVMPrimalWeight_def, Fin.sum_univ_two]
 
 end SRBOOneClassSVM
 

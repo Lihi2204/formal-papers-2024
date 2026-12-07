@@ -66,10 +66,10 @@ def inducedSubcircuit (G : WeightedCircuit V) (R : Set V) : WeightedCircuit {x :
   cost := fun x ↦ G.cost x.1
 
 theorem inducedSubcircuit_adj (G : WeightedCircuit V) (R : Set V) (x y : {z : V // z ∈ R}) :
-    (G.inducedSubcircuit R).graph.Adj x y ↔ G.graph.Adj x.1 y.1 := Iff.rfl
+    (G.inducedSubcircuit R).graph.Adj x y ↔ G.graph.Adj x.1 y.1 := by rfl
 
 theorem inducedSubcircuit_outputs (G : WeightedCircuit V) (R : Set V) (x : {z : V // z ∈ R}) :
-    x ∈ (G.inducedSubcircuit R).outputs ↔ x.1 ∈ G.outputs := Iff.rfl
+    x ∈ (G.inducedSubcircuit R).outputs ↔ x.1 ∈ G.outputs := by rfl
 
 theorem inducedSubcircuit_gate (G : WeightedCircuit V) (R : Set V) (x : {z : V // z ∈ R}) :
     (G.inducedSubcircuit R).gate x = G.gate x.1 := by cases G; rfl
@@ -82,10 +82,10 @@ def deleteVertex (G : WeightedCircuit V) (u : V) : WeightedCircuit {x : V // x �
   G.inducedSubcircuit {x : V | x ≠ u}
 
 theorem deleteVertex_adj (G : WeightedCircuit V) (u : V) (x y : {z : V // z ≠ u}) :
-    (G.deleteVertex u).graph.Adj x y ↔ G.graph.Adj x.1 y.1 := Iff.rfl
+    (G.deleteVertex u).graph.Adj x y ↔ G.graph.Adj x.1 y.1 := by rfl
 
 theorem deleteVertex_outputs (G : WeightedCircuit V) (u : V) (x : {z : V // z ≠ u}) :
-    x ∈ (G.deleteVertex u).outputs ↔ x.1 ∈ G.outputs := Iff.rfl
+    x ∈ (G.deleteVertex u).outputs ↔ x.1 ∈ G.outputs := by rfl
 
 theorem deleteVertex_gate (G : WeightedCircuit V) (u : V) (x : {z : V // z ≠ u}) :
     (G.deleteVertex u).gate x = G.gate x.1 := by cases G; rfl
@@ -98,7 +98,7 @@ def reachOutputs (G : WeightedCircuit V) : Set V :=
   {x : V | ∃ y ∈ G.outputs, Relation.ReflTransGen G.graph.Adj x y}
 
 theorem mem_reachOutputs_iff (G : WeightedCircuit V) {x : V} :
-    x ∈ G.reachOutputs ↔ ∃ y ∈ G.outputs, Relation.ReflTransGen G.graph.Adj x y := Iff.rfl
+    x ∈ G.reachOutputs ↔ ∃ y ∈ G.outputs, Relation.ReflTransGen G.graph.Adj x y := by rfl
 
 private theorem sum_subtype_eq_sum_filter [Fintype V] (P : V → Prop) [DecidablePred P]
     [Fintype {v : V // P v}] (f : V → ℝ) :
@@ -907,10 +907,10 @@ noncomputable def collectVariables (G : WeightedCircuit V) (u₁ u₂ : V) :
     exact fun x ↦ if x.1 = u₁ then G.cost u₁ + G.cost u₂ else G.cost x.1
 
 theorem collectVariables_adj (G : WeightedCircuit V) (u₁ u₂ : V) (x y : {z : V // z ≠ u₂}) :
-    (G.collectVariables u₁ u₂).graph.Adj x y ↔ G.graph.Adj x.1 y.1 := Iff.rfl
+    (G.collectVariables u₁ u₂).graph.Adj x y ↔ G.graph.Adj x.1 y.1 := by rfl
 
 theorem collectVariables_outputs (G : WeightedCircuit V) (u₁ u₂ : V) (x : {z : V // z ≠ u₂}) :
-    x ∈ (G.collectVariables u₁ u₂).outputs ↔ x.1 ∈ G.outputs := Iff.rfl
+    x ∈ (G.collectVariables u₁ u₂).outputs ↔ x.1 ∈ G.outputs := by rfl
 
 theorem collectVariables_gate (G : WeightedCircuit V) (u₁ u₂ : V) (x : {z : V // z ≠ u₂}) :
     (G.collectVariables u₁ u₂).gate x = G.gate x.1 := by cases G; rfl
@@ -920,6 +920,7 @@ theorem collectVariables_cost (G : WeightedCircuit V) (u₁ u₂ : V) (x : {z : 
     (G.collectVariables u₁ u₂).cost x =
       if x.1 = u₁ then G.cost u₁ + G.cost u₂ else G.cost x.1 := by
   classical
+  cases G
   dsimp only [collectVariables]
   split_ifs <;> rfl
 

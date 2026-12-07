@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pakanun Dokyeesun, Sandi Klavžar, Dorota
    Kuziak, Jing Tian, "General position problems in strong and lexicographic products of
-   graphs", arXiv:2408.15951, https://arxiv.org/abs/2408.15951, DOI:
+   graphs", arXiv:2408.15951v1, https://arxiv.org/abs/2408.15951v1, DOI:
    https://doi.org/10.1007/s40314-025-03547-7. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -18,25 +18,27 @@ import Papers.arxiv_2408_15951.OuterGeneralPosition
 import PaperLib.Combinatorics.SpectralGraph.ShannonPower
 
 /-!
-# Total and Outer General Position Numbers of Strong Products
+# Total and Outer General Position Numbers of Strong Products (`arXiv:2408.15951v1`, Section 4.1)
 
 This module formalizes the first half of the strong-product theory from Dokyeesun, Klavžar,
 Kuziak, and Tian (2024), *"General position problems in strong and lexicographic products of
 graphs"*:
 
-1. **Simplicial vertices and total general position**: exact product characterizations
-   `(G ⊠ H).simplicialVerts = G.simplicialVerts ×ˢ H.simplicialVerts` and
-   `(G ⊠ H).totalGeneralPositionNumber = G.simplicialNumber * H.simplicialNumber`.
-2. **Mutually maximally distant pairs in strong products**: full characterization of
+1. **Simplicial vertices and total general position** (Lemma 4.1, Corollary 4.2): exact product
+   characterizations `(G ⊠ H).simplicialVerts = G.simplicialVerts ×ˢ H.simplicialVerts`
+   (`simplicialVerts_strongProd`) and
+   `(G ⊠ H).totalGeneralPositionNumber = G.simplicialNumber * H.simplicialNumber`
+   (`totalGeneralPositionNumber_strongProd`, `totalGeneralPositionNumber_strongProd_eq_mul`).
+2. **Mutually maximally distant pairs in strong products** (Lemma 4.3): full characterization of
    `(G ⊠ H).IsMutuallyMaximallyDistant` for distinct pairs on connected graphs and for all pairs on
    connected nontrivial graphs.
-3. **Outer general position bounds and exact evaluations**: lower and upper bounds
+3. **Outer general position bounds and exact evaluations** (Theorem 4.4): lower and upper bounds
    `G.outerGeneralPositionNumber * H.outerGeneralPositionNumber ≤`
    `(G ⊠ H).outerGeneralPositionNumber ≤`
    `strongResolvingBoundaryNum G * strongResolvingBoundaryNum H`, block-graph sharpness, and the
    strict separation `4 < 5 < 25` on `cycleGraph 5 ⊠ cycleGraph 5`.
-4. **Diameter-two twin-free strong powers**: preservation of true-twin-freeness and diameter `2`
-   under strong products and strong powers, yielding
+4. **Diameter-two twin-free strong powers** (Proposition 4.5): preservation of true-twin-freeness
+   and diameter `2` under strong products and strong powers, yielding
    `(G.strongPow k).outerGeneralPositionNumber = (G.strongPow k).indepNum` for `k ≥ 1`.
 -/
 

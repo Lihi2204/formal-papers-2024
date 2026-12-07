@@ -486,7 +486,7 @@ theorem lemma_r_large
   exact lemma_r_large_of_trace hf hnonneg h0 htr hc_pos_u hB hε0 hε1
     hO_u.feasible hr_max hM_le hopt_le hr_large hsel.2.1 hsel.2.2.1
 
-/-- Case-1 explicit union bound from `main.tex:450-460`: when `c(X) + c(r) ≤ B`,
+/-- Case 1 explicit union bound from `main.tex:450-460`: when `c(X) + c(r) ≤ B`,
 `f (O ∪ X) ≤ 2 * S_val + \epsilon' (1 - \epsilon') f O` (matching item (e) and `main.tex:460`). -/
 theorem lemma_r_large_case1_union
     {f : Finset α → ℝ} (hf : IsSubmodular f) (h0 : f ∅ = 0)

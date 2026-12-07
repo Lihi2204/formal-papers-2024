@@ -22,7 +22,7 @@ import Mathlib.Probability.Moments.Variance
 
 This module applies the abstract master theorem (`MasterTheorem.lean`) and directional-derivative
 bump setup (`DirDerivBump.lean`) to classical nonparametric regression on `[0, R]^d`
-(`arXiv:2407.14993v1`, Appendix B.3 `\label{sec:nonparamreg}`): given design locations
+(`arXiv:2407.14993v1`, Appendix B.3): given design locations
 `x_1, …, x_n ∈ ℝ^d`, unknown `f⋆ ∈ Σ^{d → 1}(β; L_0, …, L_ℓ, L_β)`, and independent noise
 observations `Y_i = f⋆(x_i) + ε_i`, we establish minimax tail lower bounds for estimating `D^s_v f⋆`
 (`s < β`, `v ∈ 𝔻_d^s`) in pointwise, supremum, and normalized `L^p([0, R]^d)` losses, together

@@ -1,5 +1,7 @@
 # Random Search with Resetting in Heterogeneous Environments
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the analytical results in Luiz Menon Jr. and Celia Anteneodo, *Random search with resetting in heterogeneous environments* (`arXiv:2408.04726v1`). All formalized definitions and theorems live inside `namespace Papers.arxiv_2408_04726` and are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

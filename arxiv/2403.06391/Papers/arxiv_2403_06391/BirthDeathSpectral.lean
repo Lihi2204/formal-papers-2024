@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ryu Sasaki, "Towards verifications of
-   Krylov complexity", arXiv:2403.06391 (v1), https://arxiv.org/abs/2403.06391v1, DOI:
+   Krylov complexity", arXiv:2403.06391 (v2), https://arxiv.org/abs/2403.06391v2, DOI:
    https://doi.org/10.1093/ptep/ptae073. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -18,7 +18,7 @@ public import PaperLib.NumericalAnalysis.LinearAlgebra.Krylov.Lanczos
 # Birth-Death Hamiltonians and Orthonormal Eigenbasis Spectral Theory
 
 Formalizes Section 3 of Ryu Sasaki, *Towards verifications of Krylov
-complexity* (`arXiv:2403.06391v1`): tridiagonal birth-death Hamiltonians (`\eqref{Hdef}`,
+complexity* (`arXiv:2403.06391v2`): tridiagonal birth-death Hamiltonians (`\eqref{Hdef}`,
 `\eqref{bdcon}`), positive semi-definite factorization `H = A† A`, eigenvalue nonnegativity
 (`\eqref{ndef1}`), stationary birth-death weights, bridge from `Hypergeometric.secondOrderDiffOp`,
 and orthonormal eigenbasis diagonalization (`\eqref{ndef2}`).
@@ -34,7 +34,7 @@ and orthonormal eigenbasis diagonalization (`\eqref{ndef2}`).
 ## Source correspondence
 
 - `main.tex` `\label{sec:solvquant}` (`main.tex:432-547`), equations `\eqref{Hdef}`--`\eqref{bdcon}`
-  and `\eqref{ndef1}`--`\eqref{ndef2}` (`arXiv:2403.06391v1`).
+  and `\eqref{ndef1}`--`\eqref{ndef2}` (`arXiv:2403.06391v2`).
 
 ## Formalization Notes
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michela Mancini, John A. Christian, "On the
-   Intersection of Two Conics", arXiv:2403.08953, https://arxiv.org/abs/2403.08953v1. Original
+   Intersection of Two Conics", arXiv:2403.08953, https://arxiv.org/abs/2403.08953v2. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -50,7 +50,7 @@ Eqs. `\eqref{eq:c2Generic}`--`\eqref{eq:quartic-s}` (`canonicalQuarticPoly`,
 
 ## Formalization Notes
 
-Statement discrepancy in `arXiv:2403.08953v1`, Section 3.1 (line 247): the text remarks that if
+Statement discrepancy in `arXiv:2403.08953v2`, Section 3.1 (line 247): the text remarks that if
 any of $\mathbf{p}_0$, $\mathbf{p}_1$, $\mathbf{p}_2$ is an intersection point, Eq.
 `\eqref{eq:quartic}` has degree strictly less than $4$ and the missing solution is one of those
 reference points. Under nonsingular $\mathbf{C}_1$, however: (1) $\mathbf{p}_0 \notin \mathbf{C}_1$

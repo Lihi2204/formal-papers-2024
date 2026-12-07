@@ -1,5 +1,7 @@
 # Dynamic Thresholding Algorithm with Memory for Linear Inverse Problems (`arXiv:2411.08284`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Zhong-Feng Sun, Yun-Bin Zhao, Jin-Chuan Zhou, and Zheng-Hai Huang, *Dynamic Thresholding Algorithm with Memory for Linear Inverse Problems* (`arXiv:2411.08284`, DOI: `10.1088/1361-6420/ad9d73`, *Inverse Problems*).
 
 ## Formalization Notes

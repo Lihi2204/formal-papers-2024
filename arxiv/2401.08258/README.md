@@ -1,11 +1,13 @@
 # Formalization of *Time, Simultaneity, and Causality in Wireless Networks with Sensing and Communications*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Time, Simultaneity, and Causality in Wireless Networks with Sensing and Communications*
 - **Author(s)**: Petar Popovski
 - **Copyright**: Copyright © 2024 Petar Popovski (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2401.08258 (`arXiv:2401.08258v1`); arXiv cs.NI (2024)
+- **Source**: https://arxiv.org/abs/2401.08258 (`arXiv:2401.08258v2`); arXiv cs.NI (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -16,7 +18,7 @@ This repository entry formalizes all formalizable mathematical definitions, char
 probability identities, ordering bounds, discrete two-rate combinatorics, latency requirements,
 exponential-tail lower bounds, and source-discrepancy repairs of Petar Popovski, *"Time,
 Simultaneity, and Causality in Wireless Networks with Sensing and Communications"*
-(`arXiv:2401.08258v1`), from compiled Sections 2–6.1 and Appendices A–D of
+(`arXiv:2401.08258v2`), from compiled Sections 2–6.1 and Appendices A–D of
 `TimeSensingDigital_v4arxiv.tex` (plus `acronyms.tex`, stopping at
 `\end{document}`).
 
@@ -38,7 +40,7 @@ All declarations reside inside `namespace Papers.arxiv_2401_08258` and are built
 
 ## Formalization Notes
 
-All five items below concern compiled text (before `\end{document}`) in `arXiv:2401.08258v1`,
+All five items below concern compiled text (before `\end{document}`) in `arXiv:2401.08258v2`,
 file `TimeSensingDigital_v4arxiv.tex`, and are paired with explicit
 compiling counterexamples and repaired statements in
 [`ErrataCounterexamples.lean`](Papers/arxiv_2401_08258/ErrataCounterexamples.lean) and the main modules:

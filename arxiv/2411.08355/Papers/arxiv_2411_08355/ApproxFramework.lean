@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Neelkamal Bhuyan, Debankur Mukherjee, Adam
-   Wierman, "Optimal Decentralized Smoothed Online Convex Optimization", arXiv:2411.08355 (v1),
+   Wierman, "Optimal Decentralized Smoothed Online Convex Optimization", arXiv:2411.08355 (v2),
    https://arxiv.org/abs/2411.08355. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ quantifying the cumulative effect of per-round objective and iterate errors `(ε
 single-agent ROBD and coupled heterogeneous multi-agent ROBD from:
 
 * Neelkamal Bhuyan, Debankur Mukherjee, and Adam Wierman, *Optimal Decentralized Smoothed Online
-  Convex Optimization*, arXiv:2411.08355v1.
+  Convex Optimization*, arXiv:2411.08355v2.
 
 ## Main declarations
 
@@ -40,37 +40,36 @@ single-agent ROBD and coupled heterogeneous multi-agent ROBD from:
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2411.08355v1`):
+From `main.tex` (`arXiv:2411.08355v2`):
 
-* Section `\ref{sec: main_results}` / Subsection "SOCO Approximation framework", Theorem
-  `\ref{main_thm: approx_robd_cr}` (`main.tex:753-783`): `singleAgentRobdF`,
-  `singleAgentTotalCost`, `singleAgentOptCost`, `singleAgentTotalCost_approx_robd_le_totalCost`,
+* Appendix B.3 ("SOCO Approximation framework"), Theorem B.4 (`main.tex:753-783`):
+  `singleAgentRobdF`, `singleAgentTotalCost`, `singleAgentOptCost`,
+  `singleAgentTotalCost_approx_robd_le_totalCost`,
   `singleAgentTotalCost_approx_robd_le_optCost`, `hasAsymptoticCR_singleAgent_approx_robd`.
-* Appendix `\ref{appendix_sec: approx_robd}` (`\eqref{eqn29}`, `\eqref{eqn30}`,
-  `main.tex:1453-1498`): `crRobd`, `crRobdTight`,
+* Appendix E.1 (`main.tex:1453-1498`): `crRobd`, `crRobdTight`,
   `singleAgentTotalCost_approx_tight_le_totalCost_of_le_robdLambda`,
   `singleAgentTotalCost_approx_le_totalCost_of_le_robdLambda`,
   `singleAgentTotalCost_approx_le_optCost_of_le_robdLambda`,
   `singleAgentTotalCost_approx_stabilized_le_totalCost`,
   `singleAgentTotalCost_approx_stabilized_le_optCost`.
-* Appendix `\ref{appendix_ssec: ACORD_CR}` (`\eqref{eqn31}`, `main.tex:1606-1630`):
+* Appendix E.2 (`main.tex:1606-1630`):
   `totalCost_approx_coupledF_le_totalCost`, `totalCost_approx_coupledF_le_optTotalCost`,
   `hasAsymptoticCR_approx_coupledF`.
 
 ## Formalization Notes
 
-* In `main.tex:1490`, `CR_{ROBD}` is written with `\min\{1/\lambda_1, 1 + \lambda_1/\mu\}` instead
-  of `\max\{1/\lambda_1, 1 + \lambda_1/\mu\}` (compare `main.tex:916`).
+* In `main.tex:1490`, `CR_{ROBD}` is written with `min {1/λ_1, 1 + λ_1/μ}` instead of
+  `max {1/λ_1, 1 + λ_1/μ}` (compare `main.tex:916`).
 * In `main.tex:1473` and `1624`, the intermediate pointwise inequality
-  `((\mu + \lambda_1)/2) \|x_t - x_t^*\|_2^2 \le 2(H_t + \lambda_1 M_t + H_t^* + \lambda_1 M_t^*)`
-  need not hold when `x_t` is far from the minimizer of `f_t`. For `\lambda_1 = robdLambda \mu`
-  (and all `0 < \lambda_1 \le robdLambda \mu`), both Theorem `\ref{main_thm: approx_robd_cr}` and
-  `\eqref{eqn31}` hold verbatim by scaled-Lyapunov telescoping. For
-  `robdLambda \mu < \lambda_1 \le 1` in `main.tex:1486-1493`, the unstabilized condition
-  `2 \epsilon_2 \sqrt{\mu + \lambda_1} / \lambda_1 < 1` is insufficient, as witnessed by
+  `((μ + λ_1)/2) ‖x_t - x_t^*‖_2^2 ≤ 2(H_t + λ_1 M_t + H_t^* + λ_1 M_t^*)`
+  need not hold when `x_t` is far from the minimizer of `f_t`. For `λ_1 = robdLambda μ`
+  (and all `0 < λ_1 ≤ robdLambda μ`), both Theorem B.4 and the Appendix E.2 analysis
+  (`main.tex:1624-1630`) hold verbatim by scaled-Lyapunov telescoping. For
+  `robdLambda μ < λ_1 ≤ 1` in `main.tex:1486-1493`, the unstabilized condition
+  `2 ε_2 √(μ + λ_1) / λ_1 < 1` is insufficient, as witnessed by
   `singleAgent_approx_lam_one_counterexample`; replacing the perturbation ratio with
-  `2 \epsilon_2 \sqrt{\mu + \lambda_1} \max(1/\lambda_1, (\mu + \lambda_1)/\mu) < 1` repairs the
-  bound across all `\lambda_1 \in (0, 1]`.
+  `2 ε_2 √(μ + λ_1) max (1/λ_1) ((μ + λ_1)/μ) < 1` repairs the
+  bound across all `λ_1 ∈ (0, 1]`.
 -/
 
 public section

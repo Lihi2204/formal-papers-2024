@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chinedu Eleh, Masuzyo Mwanza, Ekene
    Aguegboh, Hans-Werner van Wyk, "GeoAdaLer: Geometric Insights into Adaptive Stochastic
-   Gradient Descent Algorithms", arXiv:2405.16255 (v1), https://arxiv.org/abs/2405.16255.
+   Gradient Descent Algorithms", arXiv:2405.16255 (v2), https://arxiv.org/abs/2405.16255.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ exponential moving average boundedness, momentum decay schedule inequalities, in
 integral-test bound, one-step `GeoAdaLer` inner-product identities, and non-increasing stepsize
 telescoping lemmas from Section 5.2 and Appendices B and C of Chinedu Eleh, Masuzyo Mwanza, Ekene
 Aguegboh, and Hans-Werner van Wyk, *"GeoAdaLer: Geometric Insights into Adaptive Stochastic Gradient
-Descent Algorithms"* (`arXiv:2405.16255v1`), under standard Lean axioms.
+Descent Algorithms"* (`arXiv:2405.16255v2`), under standard Lean axioms.
 
 ## Main declarations
 

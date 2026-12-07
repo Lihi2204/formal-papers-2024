@@ -15,7 +15,7 @@ This module constructs concrete, non-degenerate intended-domain objects in dimen
 explicit parameters `α₀ = 3 / 2`, `τ = 2`, `γ = 1 / 4`, `α₁ = 5000`, and `τ₁ = 7 / 4`, verifying
 every standing hypothesis of the multi-scale Green's function, arithmetic localization, dynamical
 localization, integrated density of states, and Aubry-dual absence-of-eigenvalues theorems in
-`arXiv:2408.01913v1`:
+`arXiv:2408.01913v2`:
 
 1. **Diophantine frequency (`amoOmega`)**: `ω = (√2 - 1) ∈ [0, 1]^1` satisfies
    `IsDiophantine 2 (1 / 4) amoOmega` via the quadratic Liouville lower bound
@@ -39,11 +39,11 @@ localization, integrated density of states, and Aubry-dual absence-of-eigenvalue
 Instantiates the model assumptions of Section 1 (`\eqref{model}`, `\eqref{wphi}`, `\eqref{vdefn}`,
 `\eqref{dc}`, Theorems `\ref{ge}`, `\ref{apl}`, `\ref{adl}`, `\ref{tids}`, `\ref{aps}`) of
 Yunfeng Shi and Li Wen, *Green's function estimates for quasi-periodic operators on $\mathbb{Z}^d$
-with power-law long-range hopping* (`arXiv:2408.01913v1`).
+with power-law long-range hopping* (`arXiv:2408.01913v2`).
 
 ## Formalization notes
 
-In `ShiWen-manuscript.tex` (`arXiv:2408.01913v1`), line 276 defines
+In `ShiWen-manuscript.tex` (`arXiv:2408.01913v2`), line 276 defines
 `Θ_{τ₁} = {θ ∈ 𝕋 : ‖2θ + n · ω‖_𝕋 ≤ 1 / ‖n‖^{τ₁} holds for finitely many n ∈ ℤ^d}` and line 279
 states Theorem `\ref{apl}` for `θ ∈ 𝕋 \ Θ_{τ₁}`, whereas line 2684 in the proof of Theorem
 `\ref{apl}` uses the existence of `s̃ ∈ ℕ` such that `‖2θ + n · ω‖_𝕋 > 1 / ‖n‖^{τ₁}` for all
@@ -592,7 +592,7 @@ theorem exists_diophantine_doublePhase_amoOmega :
 
 /-! ### 5. Joint Intended-Domain Summary -/
 
-/-- Joint intended-domain inhabitation of all standing model assumptions of `arXiv:2408.01913v1` in
+/-- Joint intended-domain inhabitation of all standing model assumptions of `arXiv:2408.01913v2` in
 dimension `d = 1` (`α₀ = 3 / 2`, `τ = 2`, `γ = 1 / 4`, `α₁ = 5000`, `τ₁ = 7 / 4`). -/
 theorem amo_intended_domain_summary :
     ((1 : ℕ) : ℝ) < 3 / 2 ∧

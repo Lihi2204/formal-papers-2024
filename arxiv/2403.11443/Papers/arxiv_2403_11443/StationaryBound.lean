@@ -35,7 +35,7 @@ Positive recurrence and total-variation ergodicity of `relChainKernel`, finite s
 absolute moment `∑_{x ∈ ℤ} |x| π_x < ∞`, exact geometric set-excursion occupation measure and
 identification of `(Z^T_τ)` with the partial-initial-job `M/D/1` departure-time chain `𝒬'`, and
 uniform expected absolute final inventory and regret bounds on and one unit below the `β`-line
-in Banerjee, Erera, and Toriello (`arXiv:2403.11443v1`, Sections 2.2–2.3 and Appendices A.2–A.3),
+in Banerjee, Erera, and Toriello (`arXiv:2403.11443v2`, Sections 2.2–2.3 and Appendices A.2–A.3),
 under standard Lean axioms.
 
 ## Main declarations
@@ -64,7 +64,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-- `_main.tex` (`arXiv:2403.11443v1`):
+- `_main.tex` (`arXiv:2403.11443v2`):
   - Section 2.2 & Appendix `\ref{queue_appendix}` (`_main.tex` lines 280–318, 705–725).
   - Proposition `\ref{MC_bound}` & Appendix `\ref{proof:MC_bound}` (`_main.tex` lines 321–329,
     728–760), Corollary `\ref{on_opt}` (lines 333–338), Lemma `\ref{unif_k_bound}` (lines 344–353).

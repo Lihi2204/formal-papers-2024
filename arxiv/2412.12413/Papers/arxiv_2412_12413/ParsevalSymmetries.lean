@@ -3,6 +3,7 @@ module
 public import Papers.arxiv_2412_12413.ParsevalCycles
 
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Data.Nat.Choose.Multinomial
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Positivity
 
@@ -58,16 +59,16 @@ polynomial expansions, and large-$T$ asymptotics).
 
 - Source TeX (`arXiv:2412.12413v1`),
   `Suboptimality-projective-measurements-restricted-low-rank-subspaces.tex`:
-  - Appendix A.3: `permIndexAct`, `PermOrbit`,
+  - Appendix A.3 (lines 2404–2534): `permIndexAct`, `PermOrbit`,
     `card_permOrbit_eq_multinomial`, `action_not_well_defined_example`,
     `diagonal_factor_mem_allAppearingFactors_perm_iff`, `blockPermAct`, `DoubleOrbit`,
     `allAppearingFactors_blockPermAct`, `permProb_appearsInForPerm_blockPermAct`,
     `card_doubleOrbit_eq`, `doubleOrbitCard`.
-  - Appendix A.4 (`\label{secappendix:combinatorial}`, Eq. `\eqref{eqn:multiplicity_sets}`):
+  - Appendix A.4 (lines 2536–2549, Eqs. (144)–(145) at lines 2539–2545):
     `multSet`, `allMultSet`, `biUnion_multSet_eq_allMultSet`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -176,7 +177,7 @@ section FirstGroupAction
 
 /-- Left action of $S_k$ on exponent-index tuples $\ell \in \mathfrak{L}(k) = [T]^k$ by
 permuting positions: $(g \cdot \ell)_j = \ell_{g^{-1}(j)}$. -/
-def permIndexAct {T k : ℕ} (g : Equiv.Perm (Fin k)) (ℓ : ExpIndex T k) : ExpIndex T k :=
+@[expose] def permIndexAct {T k : ℕ} (g : Equiv.Perm (Fin k)) (ℓ : ExpIndex T k) : ExpIndex T k :=
   fun j ↦ ℓ (g.symm j)
 
 theorem permIndexAct_def {T k : ℕ} (g : Equiv.Perm (Fin k)) (ℓ : ExpIndex T k) :
@@ -475,7 +476,7 @@ section SecondGroupAction
 
 /-- Left action of $S_T$ on exponent-index tuples $\ell \in \mathfrak{L}(k) = [T]^k$ by
 relabeling block indices: $(h \cdot \ell)_j = h(\ell_j)$. -/
-def blockPermAct {T k : ℕ} (h : Equiv.Perm (Fin T)) (ℓ : ExpIndex T k) : ExpIndex T k :=
+@[expose] def blockPermAct {T k : ℕ} (h : Equiv.Perm (Fin T)) (ℓ : ExpIndex T k) : ExpIndex T k :=
   fun j ↦ h (ℓ j)
 
 theorem blockPermAct_def {T k : ℕ} (h : Equiv.Perm (Fin T)) (ℓ : ExpIndex T k) :
@@ -629,7 +630,7 @@ theorem permProb_appearsInForPerm_blockPermAct {T r k : ℕ} (h : Equiv.Perm (Fi
 
 /-- Number $n(\Delta)$ of distinct block indices appearing in any representative of
 $\Delta \in G(k)$. -/
-def doubleOrbitNumDistinct {T k : ℕ} (Δ : DoubleOrbit T k) : ℕ :=
+@[expose] def doubleOrbitNumDistinct {T k : ℕ} (Δ : DoubleOrbit T k) : ℕ :=
   Quotient.liftOn' Δ
     (fun γ : PermOrbit T k ↦ Quotient.liftOn' γ expIndexCard
       fun ℓ₁ ℓ₂ ⟨g, hg⟩ ↦ hg ▸ expIndexCard_permIndexAct g ℓ₂)
@@ -662,7 +663,7 @@ theorem doubleOrbitNumDistinct_pos_of_pos {T k : ℕ} (hk : 0 < k) (Δ : DoubleO
 
 /-- Meta-multinomial $\binom{n(\Delta)}{\mathbf{z}(\Delta)}$ of any representative of
 $\Delta \in G(k)$. -/
-def doubleOrbitMetaMultinomial {T k : ℕ} (Δ : DoubleOrbit T k) : ℕ :=
+@[expose] def doubleOrbitMetaMultinomial {T k : ℕ} (Δ : DoubleOrbit T k) : ℕ :=
   Quotient.liftOn' Δ
     (fun γ : PermOrbit T k ↦ Quotient.liftOn' γ metaMultinomial
       fun ℓ₁ ℓ₂ ⟨g, hg⟩ ↦ hg ▸ metaMultinomial_permIndexAct g ℓ₂)
@@ -783,7 +784,7 @@ theorem card_doubleOrbit_eq {T k : ℕ} (ℓ : ExpIndex T k) :
 
 /-- Cardinality $|\Delta|$ of a double orbit $\Delta \in G(k)$ as an $S_T$-orbit in
 $\bar{\mathcal{G}}(k)$. -/
-def doubleOrbitCard (T : ℕ) {k : ℕ} (Δ : DoubleOrbit T k) : ℕ :=
+@[expose] def doubleOrbitCard (T : ℕ) {k : ℕ} (Δ : DoubleOrbit T k) : ℕ :=
   Fintype.card (MulAction.orbitRel.Quotient.orbit Δ)
 
 theorem doubleOrbitCard_def (T : ℕ) {k : ℕ} (Δ : DoubleOrbit T k) :
@@ -817,7 +818,8 @@ theorem doubleOrbitCard_eq_card_filter (T : ℕ) {k : ℕ} (Δ : DoubleOrbit T k
 
 /-- Canonical projection of `Γ : ExpFactorData T r k` into the double-orbit quotient
 `DoubleOrbit T k`. -/
-def ExpFactorData.toDoubleOrbit {T r k : ℕ} (Γ : ExpFactorData T r k) : DoubleOrbit T k :=
+@[expose] def ExpFactorData.toDoubleOrbit {T r k : ℕ} (Γ : ExpFactorData T r k) :
+    DoubleOrbit T k :=
   Quotient.mk'' (Quotient.mk'' Γ.index : PermOrbit T k)
 
 theorem ExpFactorData.toDoubleOrbit_def {T r k : ℕ} (Γ : ExpFactorData T r k) :
@@ -842,7 +844,7 @@ section MultiplicitySets
 
 /-- Multiplicity profile set $\mathcal{M}(k, l)$ of functions $\kappa : \mathrm{Fin}\, m \to
 \mathbb{N}$ summing to $k$ with exactly $l$ strictly positive entries. -/
-def multSet (m k l : ℕ) : Finset (Fin m → ℕ) :=
+@[expose] def multSet (m k l : ℕ) : Finset (Fin m → ℕ) :=
   (Fintype.piFinset fun _ : Fin m ↦ Finset.range (k + 1)).filter fun κ ↦
     ∑ i : Fin m, κ i = k ∧ (Finset.univ.filter fun i : Fin m ↦ 0 < κ i).card = l
 
@@ -863,7 +865,7 @@ theorem mem_multSet_iff {m k l : ℕ} {κ : Fin m → ℕ} :
 
 /-- Full multiplicity profile set $\mathcal{M}(k)$ of functions $\kappa : \mathrm{Fin}\, m \to
 \mathbb{N}$ summing to $k$. -/
-def allMultSet (m k : ℕ) : Finset (Fin m → ℕ) :=
+@[expose] def allMultSet (m k : ℕ) : Finset (Fin m → ℕ) :=
   (Fintype.piFinset fun _ : Fin m ↦ Finset.range (k + 1)).filter fun κ ↦
     ∑ i : Fin m, κ i = k
 

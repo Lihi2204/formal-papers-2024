@@ -1,5 +1,7 @@
 # Quantitative Convergence Rates for Stochastically Monotone Markov Chains (`arXiv:2409.19874`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Takashi Kamihigashi and John Stachurski, *"Quantitative Convergence Rates
 for Stochastically Monotone Markov Chains"* (`arXiv:2409.19874`, *Journal of Applied Probability*,
 DOI `10.1017/jpr.2025.10055`), verified under standard Lean axioms (`propext`, `Classical.choice`,
@@ -160,7 +162,7 @@ together with the corresponding sharp statement proved in the main formalization
 - **Title**: *Quantitative convergence rates for stochastically monotone Markov chains*
 - **Author(s)**: Takashi Kamihigashi, John Stachurski
 - **Copyright**: Copyright © 2024–2025 Takashi Kamihigashi, John Stachurski (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2409.19874 (`arXiv:2409.19874`); DOI: https://doi.org/10.1017/jpr.2025.10055; Journal of Applied Probability
+- **Source**: https://arxiv.org/abs/2409.19874 (`arXiv:2409.19874v1`); DOI: https://doi.org/10.1017/jpr.2025.10055; Journal of Applied Probability
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

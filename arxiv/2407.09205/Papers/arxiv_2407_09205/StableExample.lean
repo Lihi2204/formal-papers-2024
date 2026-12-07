@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vitaly Makogin, Evgeny Spodarev, "A short
-   memory condition for infinitely divisible random fields", arXiv:2407.09205 (v1),
+   memory condition for infinitely divisible random fields", arXiv:2407.09205 (v2),
    https://arxiv.org/abs/2407.09205. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ Formalization of the characteristic-function scale identity, Example 1 (symmetri
 average random fields with `α ∈ (0, 2)` on `TauCeti.Probability.stableLevyMeasure α 0`), and a
 concrete non-degenerate Gaussian moving average joint-satisfiability witness for Vitalii Makogin
 and Evgeny Spodarev, *A short memory condition for infinitely divisible random fields*
-(`arXiv:2407.09205v1`).
+(`arXiv:2407.09205v2`).
 
 All results in this module are proved under standard Lean axioms.
 
@@ -61,14 +61,14 @@ All results in this module are proved under standard Lean axioms.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2407.09205v1`):
-  * `\label{sect:Main}`, `\label{thm1:eq1}` — `sigmaSq_eq_neg_log_norm_charFun_zero`,
+* `main.tex` (`arXiv:2407.09205v2`):
+  * Section 3, Eq. (2) and Example 1 (Stable laws) — `sigmaSq_eq_neg_log_norm_charFun_zero`,
     `radial_integral_eq_charFun_zero`, `isLevyMeasure_symmetricAlphaStable`,
     `levyExponent_symmetricAlphaStable`, `sigmaSq_symmetricAlphaStable`, `rho_symmetricAlphaStable`,
     `rhoTilde_symmetricAlphaStable`, `exists_sublevel_finite_volume_symmetricAlphaStable`,
     `integrable_radial_symmetricAlphaStable`, `integrable_rhoTilde_symmetricAlphaStable_iff`,
     `isShortRangeDependent_symmetricAlphaStable`.
-  * `\label{thm:main}` — `exists_nondegenerate_idMovingAverage_srd`.
+  * Section 3, Theorem 1 — `exists_nondegenerate_idMovingAverage_srd`.
 
 ## Formalization Notes
 

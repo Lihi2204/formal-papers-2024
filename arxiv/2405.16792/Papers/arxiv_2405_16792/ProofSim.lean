@@ -11,8 +11,11 @@ module
    authors is implied. See README.md.
 -/
 
+public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Finset.Max
-public import Papers.arxiv_2405_16792.SeqSim
+public import Mathlib.Order.Interval.Set.Defs
+
+import Papers.arxiv_2405_16792.SeqSim
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -559,6 +562,7 @@ structure DemoExample (Ident Other : Type*) where
   context : ProofContext Ident Other
   /-- The target assertion repairing the proof. -/
   assertion : TokenLine Ident Other
+  deriving DecidableEq, Repr
 
 /-- Rename all identifiers throughout a demonstration example. -/
 def DemoExample.renameIdent (ρ : Ident → Ident') (ex : DemoExample Ident Other) :
@@ -578,13 +582,75 @@ theorem exampleSim_mem_Icc (target : ProofContext Ident Other)
     exampleSim target ex ∈ Set.Icc (0 : ℝ) 1 :=
   proofSim_mem_Icc target ex.context
 
-/-- Renaming identifiers in either the target context or the demonstration example
-preserves `exampleSim` identically. -/
-theorem exampleSim_rename (ρ : Ident → Ident') (target : ProofContext Ident Other)
+private theorem seqSimScore_map₂ {α β : Type*} (σ : α → α → ℝ) (τ : β → β → ℝ)
+    (f₁ f₂ : α → β) (hf : ∀ a₁ a₂, τ (f₁ a₁) (f₂ a₂) = σ a₁ a₂) (s₁ s₂ : List α) :
+    seqSimScore τ (s₁.map f₁) (s₂.map f₂) = seqSimScore σ s₁ s₂ := by
+  induction s₁ generalizing s₂ with
+  | nil => simp
+  | cons a x ihx =>
+    induction s₂ with
+    | nil => simp
+    | cons b y ihy =>
+      simp only [List.map_cons, seqSimScore_cons_cons, hf]
+      have h1 : seqSimScore τ (List.map f₁ x) (f₂ b :: List.map f₂ y) =
+          seqSimScore σ x (b :: y) := by
+        simpa [List.map_cons] using ihx (b :: y)
+      have h2 : seqSimScore τ (f₁ a :: List.map f₁ x) (List.map f₂ y) =
+          seqSimScore σ (a :: x) y := by
+        simpa [List.map_cons] using ihy
+      rw [h1, h2, ihx y]
+
+private theorem seqSim_map₂ {α β : Type*} (σ : α → α → ℝ) (τ : β → β → ℝ)
+    (f₁ f₂ : α → β) (hf : ∀ a₁ a₂, τ (f₁ a₁) (f₂ a₂) = σ a₁ a₂) (s₁ s₂ : List α) :
+    seqSim τ (s₁.map f₁) (s₂.map f₂) = seqSim σ s₁ s₂ := by
+  rw [seqSim_eq_div, seqSim_eq_div, seqSimScore_map₂ σ τ f₁ f₂ hf s₁ s₂,
+    List.length_map, List.length_map]
+
+private theorem tokenSim_rename₂ (ρ₁ ρ₂ : Ident → Ident') (t₁ t₂ : Token Ident Other) :
+    tokenSim (t₁.renameIdent ρ₁) (t₂.renameIdent ρ₂) = tokenSim t₁ t₂ := by
+  cases t₁ <;> cases t₂ <;> simp [Token.renameIdent, tokenSim, tokenEquivBool]
+
+private theorem lineSim_rename₂ (ρ₁ ρ₂ : Ident → Ident') (l₁ l₂ : TokenLine Ident Other) :
+    lineSim (l₁.map (Token.renameIdent ρ₁)) (l₂.map (Token.renameIdent ρ₂)) = lineSim l₁ l₂ :=
+  seqSim_map₂ tokenSim tokenSim (Token.renameIdent ρ₁) (Token.renameIdent ρ₂)
+    (tokenSim_rename₂ ρ₁ ρ₂) l₁ l₂
+
+private theorem proofSim_rename₂ (ρ₁ ρ₂ : Ident → Ident') (C₁ C₂ : ProofContext Ident Other) :
+    proofSim (C₁.map (List.map (Token.renameIdent ρ₁)))
+      (C₂.map (List.map (Token.renameIdent ρ₂))) = proofSim C₁ C₂ :=
+  seqSim_map₂ lineSim lineSim (List.map (Token.renameIdent ρ₁))
+    (List.map (Token.renameIdent ρ₂)) (lineSim_rename₂ ρ₁ ρ₂) C₁ C₂
+
+/-- Renaming identifiers independently in the target context (`ρ₁`) and in the demonstration
+example (`ρ₂`) preserves `exampleSim` identically. -/
+theorem exampleSim_rename (ρ₁ ρ₂ : Ident → Ident') (target : ProofContext Ident Other)
     (ex : DemoExample Ident Other) :
-    exampleSim (target.map (List.map (Token.renameIdent ρ))) (ex.renameIdent ρ) =
+    exampleSim (target.map (List.map (Token.renameIdent ρ₁))) (ex.renameIdent ρ₂) =
       exampleSim target ex :=
-  proofSim_rename ρ target ex.context
+  proofSim_rename₂ ρ₁ ρ₂ target ex.context
+
+/-- Renaming identifiers only in the target context preserves `exampleSim` identically. -/
+theorem exampleSim_rename_target (ρ : Ident → Ident) (target : ProofContext Ident Other)
+    (ex : DemoExample Ident Other) :
+    exampleSim (target.map (List.map (Token.renameIdent ρ))) ex = exampleSim target ex := by
+  have hid : (Token.renameIdent (id : Ident → Ident) : Token Ident Other → Token Ident Other) =
+      id := by
+    funext t
+    cases t <;> rfl
+  have hex : ex.renameIdent id = ex := by
+    cases ex
+    simp [DemoExample.renameIdent, hid]
+  simpa [hex] using exampleSim_rename ρ id target ex
+
+/-- Renaming identifiers only in the demonstration example preserves `exampleSim` identically. -/
+theorem exampleSim_rename_example (ρ : Ident → Ident) (target : ProofContext Ident Other)
+    (ex : DemoExample Ident Other) :
+    exampleSim target (ex.renameIdent ρ) = exampleSim target ex := by
+  have hid : (Token.renameIdent (id : Ident → Ident) : Token Ident Other → Token Ident Other) =
+      id := by
+    funext t
+    cases t <;> rfl
+  simpa [hid] using exampleSim_rename id ρ target ex
 
 /-- Any nonempty finite bank `ℰ` of demonstration examples contains an example maximizing
 `exampleSim target` (`main.tex:901, 906`). -/
@@ -593,19 +659,53 @@ theorem exists_max_exampleSim (target : ProofContext Ident Other)
     ∃ ex ∈ bank, ∀ ex' ∈ bank, exampleSim target ex' ≤ exampleSim target ex :=
   bank.exists_max_image (exampleSim target) hbank
 
-/-- Concrete non-degenerate joint non-vacuity witness for `proofSim_eq_one_iff` and
-`exists_max_exampleSim`: two distinct 2-line proof contexts differing by identifier
-renaming achieve `proofSim = 1`, while a structurally distinct context achieves `< 1`. -/
+/-- For any finite bank `ℰ` of demonstration examples and any `m ≤ |ℰ|`, there exists a
+top-`m` subset `selected ⊆ ℰ` of cardinality `m` whose `exampleSim` scores are at least those
+of all unselected examples in `ℰ` (`main.tex:901, 906`). -/
+theorem exists_topM_exampleSim (target : ProofContext Ident Other)
+    (bank : Finset (DemoExample Ident Other)) {m : ℕ} (hm : m ≤ bank.card) :
+    ∃ selected ⊆ bank, selected.card = m ∧
+      ∀ ex ∈ selected, ∀ ex' ∈ bank, ex' ∉ selected →
+        exampleSim target ex' ≤ exampleSim target ex := by
+  classical
+  induction m with
+  | zero =>
+    exact ⟨∅, Finset.empty_subset _, Finset.card_empty,
+      fun _ h ↦ False.elim (Finset.notMem_empty _ h)⟩
+  | succ k ih =>
+    obtain ⟨sel, hsub, hcard, hdom⟩ := ih (Nat.le_of_succ_le hm)
+    have hrem_pos : 0 < (bank \ sel).card := by
+      rw [Finset.card_sdiff_of_subset hsub]
+      omega
+    obtain ⟨exMax, hexMax_mem, hexMax_max⟩ :=
+      (bank \ sel).exists_max_image (exampleSim target) (Finset.card_pos.mp hrem_pos)
+    have hexMax_bank : exMax ∈ bank := (Finset.mem_sdiff.mp hexMax_mem).1
+    have hexMax_not_sel : exMax ∉ sel := (Finset.mem_sdiff.mp hexMax_mem).2
+    refine ⟨insert exMax sel, Finset.insert_subset_iff.mpr ⟨hexMax_bank, hsub⟩, ?_, ?_⟩
+    · rw [Finset.card_insert_of_notMem hexMax_not_sel, hcard]
+    · intro ex hex ex' hex'_bank hex'_not_ins
+      have hex'_not_sel : ex' ∉ sel := fun h ↦ hex'_not_ins (Finset.mem_insert_of_mem h)
+      have hex'_rem : ex' ∈ bank \ sel := Finset.mem_sdiff.mpr ⟨hex'_bank, hex'_not_sel⟩
+      rcases Finset.mem_insert.mp hex with rfl | hex_sel
+      · exact hexMax_max ex' hex'_rem
+      · exact hdom ex hex_sel ex' hex'_bank hex'_not_sel
+
+/-- Concrete non-degenerate joint non-vacuity witness for `proofSim_eq_one_iff`,
+`exists_max_exampleSim`, and `exists_topM_exampleSim` (`m = 2`): two distinct 2-line proof
+contexts differing by identifier renaming achieve `proofSim = 1`, while a structurally
+distinct context achieves `< 1`. -/
 theorem proofSim_nonvacuity :
     ∃ (C₁ C₂ C₃ : ProofContext String String),
-      C₁ ≠ C₂ ∧ proofSim C₁ C₂ = 1 ∧ proofSim C₁ C₃ < 1 := by
+      C₁ ≠ C₂ ∧ proofSim C₁ C₂ = 1 ∧ proofSim C₁ C₃ < 1 ∧
+      (∃ ex ∈ ({⟨C₂, []⟩, ⟨C₃, []⟩} : Finset (DemoExample String String)),
+        exampleSim C₁ ex = 1) := by
   let C₁ : ProofContext String String :=
     [[.other "if", .ident "s1", .other "=="], [.other "assert", .ident "s2"]]
   let C₂ : ProofContext String String :=
     [[.other "if", .ident "xs", .other "=="], [.other "assert", .ident "ys"]]
   let C₃ : ProofContext String String :=
     [[.other "while", .other ";"]]
-  refine ⟨C₁, C₂, C₃, by decide, ?_, ?_⟩
+  refine ⟨C₁, C₂, C₃, by decide, ?_, ?_, ?_⟩
   · rw [proofSim_eq_one_iff (Or.inl (by simp [C₁])) (by simp [C₁]) (by simp [C₂])]
     exact List.Forall₂.cons
       (List.Forall₂.cons rfl (List.Forall₂.cons trivial (List.Forall₂.cons rfl .nil)))
@@ -622,6 +722,13 @@ theorem proofSim_nonvacuity :
       rw [hmax]
       linarith
     linarith
+  · refine ⟨⟨C₂, []⟩, by simp, ?_⟩
+    rw [exampleSim]
+    rw [proofSim_eq_one_iff (Or.inl (by simp [C₁])) (by simp [C₁]) (by simp [C₂])]
+    exact List.Forall₂.cons
+      (List.Forall₂.cons rfl (List.Forall₂.cons trivial (List.Forall₂.cons rfl .nil)))
+      (List.Forall₂.cons
+        (List.Forall₂.cons rfl (List.Forall₂.cons trivial .nil)) .nil)
 
 end ExampleSelection
 

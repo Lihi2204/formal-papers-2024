@@ -1,5 +1,7 @@
 # A Study of Monogenity of Binomial Composition
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Anuj Jakhar, Ravi Kalwaniya, Prabhakar Yadav
 - **Title**: *A Study of monogenity of Binomial Composition*
 - **Source**: `arXiv:2402.10131v1` (*Acta Arithmetica*, 2025, DOI `10.4064/aa250406-17-6`)

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anastasios Tsiamis, Aren Karapetyan,
    Yueshan Li, Efe C. Balta, John Lygeros, "Predictive Linear Online Tracking for Unknown
-   Targets", arXiv:2402.10036 (v1), https://arxiv.org/abs/2402.10036. Original paper copyright
+   Targets", arXiv:2402.10036 (v3), https://arxiv.org/abs/2402.10036. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,10 +13,10 @@ module
 public import Papers.arxiv_2402_10036.Defs
 
 /-!
-# RLS & PLOT Algorithms, Path Lengths, and Regret Constants (`arXiv:2402.10036v1`, Sections 3–4)
+# RLS & PLOT Algorithms, Path Lengths, and Regret Constants (`arXiv:2402.10036v3`, Sections 3–4)
 
 Formalization of the learning and receding-horizon control algorithms and explicit dynamic-regret
-constants of `arXiv:2402.10036v1`:
+constants of `arXiv:2402.10036v3`:
 
 1. **One-step Recursive Least Squares (Algorithm 3)**: design/information matrix `rlsOneStepCov`,
    projected estimator `rlsOneStepEst`, and comparator-relative dynamic regret `rlsOneStepRegret`.
@@ -52,7 +52,7 @@ constants of `arXiv:2402.10036v1`:
 
 ## Source correspondence
 
-- `arXiv:2402.10036v1`, Sections 3–4 and Appendices D–E (`sections/algorithm.tex`,
+- `arXiv:2402.10036v3`, Sections 3–4 and Appendices D–E (`sections/algorithm.tex`,
   `sections/regret_analysis.tex`, `sections/appendices/proofs.tex`): `\label{alg:RLS}`,
   `\eqref{eq:mpc formulation}`, `\eqref{eq:mpc action}`,
   `\eqref{eq:path_length_dynamics}`, `\eqref{app_eq:betas}`,

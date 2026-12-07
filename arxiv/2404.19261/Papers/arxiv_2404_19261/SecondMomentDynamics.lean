@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Atish Agarwala, Jeffrey Pennington, "High
    dimensional analysis reveals conservative sharpening and a stochastic edge of stability",
-   arXiv:2404.19261 (v1), https://arxiv.org/abs/2404.19261. Original paper copyright (c) 2024
+   arXiv:2404.19261 (v2), https://arxiv.org/abs/2404.19261. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -28,7 +28,7 @@ import Mathlib.Probability.Independence.Integration
 
 Formalizes Section 2.2, Section 2.3 (diagonal restriction Eq. (8)), and Appendix A.2 of
 Atish Agarwala and Jeffrey Pennington, *High dimensional analysis reveals conservative sharpening
-and a stochastic edge of stability* (`arXiv:2404.19261v1`), proved under standard Lean axioms.
+and a stochastic edge of stability* (`arXiv:2404.19261v2`), proved under standard Lean axioms.
 
 ## Main results
 
@@ -1074,7 +1074,7 @@ theorem normalizedDiagVec_diagonal_nonzero {D : ℕ} (lam : Fin D → ℝ)
   · rw [hΛG]; exact Matrix.isHermitian_one
   · rw [hGΛ]; exact Matrix.isHermitian_one
 
-/-- Eq. (8) (`\label{eq:pvec_volt}`, one-step operator identity): when $\boldsymbol{\Lambda} =
+/-- Eq. (8) (one-step operator identity): when $\boldsymbol{\Lambda} =
 \mathrm{diag}(\lambda)$ has nonzero diagonal entries, the normalized diagonal vector satisfies
 $\boldsymbol{\Lambda}^+(\mathbf{D}\mathbf{p}) = (\mathbf{A} + \mathbf{B})
 (\boldsymbol{\Lambda}^+\mathbf{p})$. -/
@@ -1109,7 +1109,7 @@ theorem normalizedDiagVec_diagCovOperator_eq {D : ℕ} (η : ℝ) (B : ℕ)
     _ = (Λ.pinv * diagCovOperator η B V Λ * Λ) *ᵥ (Λ.pinv *ᵥ p) := by
       simp only [← Matrix.mulVec_mulVec, Matrix.mul_assoc]
 
-/-- Eq. (8) (`\label{eq:pvec_volt}`, iterated form): $\boldsymbol{\Lambda}^+
+/-- Eq. (8) (iterated form): $\boldsymbol{\Lambda}^+
 (\mathbf{D}^t \mathbf{p}_0) = (\mathbf{A} + \mathbf{B})^t (\boldsymbol{\Lambda}^+
 \mathbf{p}_0)$. -/
 theorem normalizedDiagVec_diagCovOperator_iterate {D : ℕ} (η : ℝ) (B : ℕ)

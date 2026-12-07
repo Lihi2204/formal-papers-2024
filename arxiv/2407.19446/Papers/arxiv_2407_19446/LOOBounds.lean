@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tianming Wang, Ke Wei, "Leave-One-Out
    Analysis for Nonconvex Robust Matrix Completion with General Thresholding Functions",
-   arXiv:2407.19446 (v1), https://arxiv.org/abs/2407.19446v1. Original paper copyright (c) 2025
+   arXiv:2407.19446 (v2), https://arxiv.org/abs/2407.19446v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ import PaperLib.Probability.Concentration.MatrixBernstein.Rectangular
 import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
-# Deterministic Consequences of `RMCGoodEvent` (`arXiv:2407.19446v1`)
+# Deterministic Consequences of `RMCGoodEvent` (`arXiv:2407.19446v2`)
 
 Reusable deterministic consequences of `RMCGoodEvent` shared across the base case (Section 4) and
 the induction step (Section 5):

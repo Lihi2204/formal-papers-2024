@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hong Sheng Tan, "Optimal Cosine Polynomials
-   for Riemann Zeta Zero-Free Region", arXiv:2411.01385v1, https://arxiv.org/abs/2411.01385v1.
+   for Riemann Zeta Zero-Free Region", arXiv:2411.01385v2, https://arxiv.org/abs/2411.01385v2.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -46,21 +46,21 @@ refutations of the Section 7 printed witness and proof value.
 
 ## Source correspondence
 
-* `arXiv:2411.01385v1`, Section 1 (Theorem 1.1, lines 189--192) and Section 7 (`\label{th7.1}`,
+* `arXiv:2411.01385v2`, Section 1 (Theorem 1.1, lines 189--192) and Section 7 (`\label{th7.1}`,
   `S_1`, `S_2`, `S_{2,1..4}`, lines 1623--1855): `x7WitnessVec`, `problemS2`, `problemS2_1..4`,
   `VConst_seven_eq_sInf_Icc`, `VConst_seven_bounds`, `VConst_seven_eq_sInf_s2Val`.
 
 ## Formalization Notes
 
-* `arXiv:2411.01385v1`, Section 1 (Theorem 1.1, lines 189--192) and Section 7 (lines 1696, 1852):
+* `arXiv:2411.01385v2`, Section 1 (Theorem 1.1, lines 189--192) and Section 7 (lines 1696, 1852):
   the paper states exact equality `V_7 = 34.6494874`, whereas the true extremal value lies in
   `[34.64948735, 34.64948739)`, strictly below `34.6494874` (`VConst_seven_bounds`,
   `VConst_seven_lt_paper`).
-* `arXiv:2411.01385v1`, Section 7 (lines 1699--1700, 1826--1827): the printed solution vector
+* `arXiv:2411.01385v2`, Section 7 (lines 1699--1700, 1826--1827): the printed solution vector
   `sec7PaperS` reports `0.1055656` for the final coordinate (in place of `0.01055656...`), which
   gives `fejerAutocorr 7 0 sec7PaperS > 1` so `sec7PaperS ∉ (problemS2 a).feasibleSet` for every
   `a` (`sec7PaperS_not_feasible`).
-* `arXiv:2411.01385v1`, Section 7 (line 1824): the proof reports the numerical infimum as
+* `arXiv:2411.01385v2`, Section 7 (line 1824): the proof reports the numerical infimum as
   `34.64948641`, which lies strictly below `VConst 7` (`paper_v7_proof_val_lt_VConst_seven`).
 -/
 
@@ -795,7 +795,7 @@ theorem VConst_seven_eq_sInf_s2Val :
 
 /-! ### Part 4: Section 7 Source Discrepancies Refutations -/
 
-/-- The printed solution vector `s` in Section 7 of `arXiv:2411.01385v1` (lines 1699--1700 and
+/-- The printed solution vector `s` in Section 7 of `arXiv:2411.01385v2` (lines 1699--1700 and
 1826--1827). -/
 noncomputable def sec7PaperS : EuclideanSpace ℝ (Fin 8) :=
   WithLp.toLp 2 ![1685903 / 10000000, 4506317 / 10000000, 6267577 / 10000000,

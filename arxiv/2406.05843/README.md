@@ -1,5 +1,7 @@
 # The Concept of Statistical Evidence: Historical Roots and Current Developments (`arXiv:2406.05843`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Reference source: `Evansarticle.tex` (Michael Evans, *The Concept of Statistical Evidence: Historical Roots and Current Developments*, `arXiv:2406.05843`, source dated `2024-06-09`).

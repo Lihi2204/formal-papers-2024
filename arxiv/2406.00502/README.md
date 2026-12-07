@@ -1,8 +1,10 @@
-# Non-Geodesically-Convex Optimization in the Wasserstein Space (`arXiv:2406.00502v1`)
+# Non-Geodesically-Convex Optimization in the Wasserstein Space (`arXiv:2406.00502v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Hoang Phuc Hau Luu, Hanlin Yu, Bernardo Williams, Petrus Mikkola,
 Marcelo Hartmann, Kai Puolamäki, and Arto Klami, *Non-geodesically-convex optimization in the
-Wasserstein space* (`arXiv:2406.00502v1`), proved **under standard Lean axioms** (`propext`,
+Wasserstein space* (`arXiv:2406.00502v3`), proved **under standard Lean axioms** (`propext`,
 `Classical.choice`, `Quot.sound`) with zero custom axioms.
 
 ---
@@ -10,7 +12,7 @@ Wasserstein space* (`arXiv:2406.00502v1`), proved **under standard Lean axioms**
 ## Formalization Notes
 
 This document records the statement discrepancies identified in the compiled LaTeX source
-(`plain.tex`, `arXiv:2406.00502v1`) of Hoang Phuc Hau Luu,
+(`plain.tex`, `arXiv:2406.00502v3`) of Hoang Phuc Hau Luu,
 Hanlin Yu, Bernardo Williams, Petrus Mikkola, Marcelo Hartmann, Kai Puolamäki, and Arto Klami,
 *Non-geodesically-convex optimization in the Wasserstein space*, together with formal
 counterexamples (all proved under standard Lean axioms) and the sharp amended statements
@@ -20,7 +22,7 @@ formalized in `Papers/arxiv-2406.00502/`.
 
 ### 1. Sub-Optimality Gap Threshold in the Wasserstein Łojasiewicz Inequality (Assumption 5 / `assump:lojaciewicz`, Theorem 4 / `thm:objKL`, Theorem 5 / `thm:wassKL`)
 
-- **Source location**: `plain.tex:414` (Assumption 5, `\label{assump:lojaciewicz}`), `plain.tex:430` (Theorem 4, `\label{thm:objKL}`), and `plain.tex:446` (Theorem 5, `\label{thm:wassKL}`) in `arXiv:2406.00502v1`.
+- **Source location**: `plain.tex:414` (Assumption 5, `\label{assump:lojaciewicz}`), `plain.tex:430` (Theorem 4, `\label{thm:objKL}`), and `plain.tex:446` (Theorem 5, `\label{thm:wassKL}`) in `arXiv:2406.00502v3`.
 - **Printed statement**: Assumption 5 (`assump:lojaciewicz`) takes $r_0 \in (\mathcal{F}^*, +\infty]$ and requires the Wasserstein Łojasiewicz inequality
   $$c(\mathcal{F}(\mu) - \mathcal{F}^*)^\theta \le \inf\{\|\xi\|_{L^2(\mu)} : \xi \in \partial_F^- \mathcal{F}(\mu)\}$$
   for all $\mu \in \mathcal{P}_2(\mathbb{R}^d)$ with $\mathcal{F}(\mu) - \mathcal{F}^* < r_0$, while Theorem 4 (`thm:objKL`) (and Theorem 5 (`thm:wassKL`), which invokes the same hypotheses) assumes a warm-started initialization $\mu_0 \in \mathcal{P}_{2,\mathrm{abs}}(\mathbb{R}^d)$ satisfying $\mathcal{F}(\mu_0) < r_0$.
@@ -32,7 +34,7 @@ formalized in `Papers/arxiv-2406.00502/`.
 
 ### 2. Effective-Domain Hypothesis for Local Minimizers (Lemma 5 / `lem:Frechetlocal`)
 
-- **Source location**: `plain.tex:676–678` (Lemma 5, `\label{lem:Frechetlocal}`) in `arXiv:2406.00502v1`.
+- **Source location**: `plain.tex:676–678` (Lemma 5, `\label{lem:Frechetlocal}`) in `arXiv:2406.00502v3`.
 - **Printed statement**: Let $\phi : \mathcal{P}_2(X) \to \mathbb{R} \cup \{+\infty\}$ be a proper function, and let $\mu^*$ be a local minimizer of $\phi$; then $\mu^*$ is a Fréchet stationary point of $\phi$ ($0 \in \partial_F^- \phi(\mu^*)$).
 - **Note**: Following Ambrosio, Gigli, and Savaré (*Gradient Flows in Metric Spaces and in the Space of Probability Measures*, Definition 10.1.1; `plain.tex:223`), the Fréchet subdifferential $\partial_F^- \phi(\mu^*)$ is defined only at points $\mu^* \in \mathrm{dom}(\phi)$ where $\phi(\mu^*) < +\infty$. If $\mu^* \notin \mathrm{dom}(\phi)$ is an isolated point of the effective domain (so $\phi(\mu^*) = +\infty$ while $\phi(\mu) = +\infty$ on a neighborhood of $\mu^*$), then $\mu^*$ is a local minimizer of $\phi$ with $\partial_F^- \phi(\mu^*) = \emptyset$.
 - **Formal counterexample**: `Papers.arxiv_2406_00502.exists_isLocalMinimizer_not_isFrechetStationaryPoint` in `Papers/arxiv-2406.00502/SubdiffCalculus.lean` exhibits the proper indicator functional $\varphi(\nu) = 0$ if $\nu = \delta_1$ and $+\infty$ otherwise on $\mathcal{P}_2(\mathbb{R})$, for which $\mu^* = \delta_0 \notin \mathrm{dom}(\varphi)$ is a local minimizer that is not a Fréchet stationary point.
@@ -42,7 +44,7 @@ formalized in `Papers/arxiv-2406.00502/`.
 
 ### 3. Strong vs. Weak Fréchet Subdifferential in the Generalized Geodesic Inequality (Lemma 10 / `lem:generalgeoineq`)
 
-- **Source location**: `plain.tex:782–788` (Lemma 10, `\label{lem:generalgeoineq}`) in `arXiv:2406.00502v1`.
+- **Source location**: `plain.tex:782–788` (Lemma 10, `\label{lem:generalgeoineq}`) in `arXiv:2406.00502v3`.
 - **Printed statement**: Let $\mathcal{G} : \mathcal{P}_2(X) \to \mathbb{R} \cup \{+\infty\}$ be proper, lower semicontinuous, and convex along generalized geodesics, and let $\nu \in \mathcal{P}_{2,\mathrm{abs}}(X)$ and $\mu, \pi \in \mathcal{P}_2(X)$. If $\xi \in \partial \mathcal{G}(\mu)$, then
   $$\int_X \langle \xi \circ T_\nu^\mu(x), T_\nu^\pi(x) - T_\nu^\mu(x) \rangle\,d\nu(x) \le \mathcal{G}(\pi) - \mathcal{G}(\mu),$$
   where the paper defines $\partial \mathcal{G}$ as the regular/weak Fréchet subdifferential $\partial_F^- \mathcal{G}$ (`plain.tex:228`).
@@ -55,7 +57,7 @@ formalized in `Papers/arxiv-2406.00502/`.
 
 ### 4. Lower Semicontinuity and Limit Absolute Continuity in Closedness of the Fréchet Subdifferential Graph (Theorem 8 / `thm:closesubdiff`)
 
-- **Source location**: `plain.tex:1137–1150` (Theorem 8, `\label{thm:closesubdiff}`) in `arXiv:2406.00502v1`.
+- **Source location**: `plain.tex:1137–1150` (Theorem 8, `\label{thm:closesubdiff}`) in `arXiv:2406.00502v3`.
 - **Printed statement**: Let $\phi$ be a geodesically convex functional satisfying $\mathrm{dom}(\partial \phi) \subset \mathcal{P}_{2,\mathrm{abs}}(X)$. Let $\{\mu_n\}_{n \in \mathbb{N}}$ converge in $W_2$ to $\mu \in \mathrm{dom}(\phi)$, and let $\xi_n \in \partial \phi(\mu_n)$ satisfy $\sup_{n \in \mathbb{N}} \int_X \|\xi_n(x)\|^2\,d\mu_n(x) < +\infty$ and converge weakly to $\xi \in L^2(X, X, \mu)$ against $C_c^\infty(X)$ test functions. Then $\xi \in \partial \phi(\mu)$.
 - **Note**: In Ambrosio, Gigli, and Savaré (*Gradient Flows*, Lemma 10.1.3 and Proposition 10.3.18), graph closedness requires $\phi$ to be proper and lower semicontinuous and requires the limit measure $\mu$ itself to belong to $\mathcal{P}_{2,\mathrm{abs}}(X)$ (the inclusion $\mathrm{dom}(\partial \phi) \subset \mathcal{P}_{2,\mathrm{abs}}(X)$ does not prevent $\mu \in \mathrm{dom}(\phi) \setminus \mathrm{dom}(\partial \phi)$ from being singular). Both hypotheses are essential:
   1. Without lower semicontinuity, a proper geodesically convex functional whose effective domain (hence subdifferential domain) is contained in $\mathcal{P}_{2,\mathrm{abs}}(\mathbb{R})$ can jump upward at $\mu \in \mathcal{P}_{2,\mathrm{abs}}(\mathbb{R})$ so that $\xi_n = 0 \in \partial_F^- \phi(\mu_n)$ converges weakly to $\xi = 0 \notin \partial_F^- \phi(\mu)$.
@@ -70,7 +72,7 @@ formalized in `Papers/arxiv-2406.00502/`.
 - **Title**: *Non-geodesically-convex optimization in the Wasserstein space*
 - **Author(s)**: Hoang Phuc Hau Luu, Hanlin Yu, Bernardo Williams, Petrus Mikkola, Marcelo Hartmann, Kai Puolamäki, Arto Klami
 - **Copyright**: Copyright © 2024 Hoang Phuc Hau Luu, Hanlin Yu, Bernardo Williams, Petrus Mikkola, Marcelo Hartmann, Kai Puolamäki, Arto Klami (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2406.00502 (`arXiv:2406.00502v1`); arXiv math.OC (2024)
+- **Source**: https://arxiv.org/abs/2406.00502 (`arXiv:2406.00502v3`); arXiv math.OC (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -81,7 +83,7 @@ formalized in `Papers/arxiv-2406.00502/`.
 
 This formalization covers the mathematical definitions, assumptions, lemmas, propositions,
 theorems, remarks, and appendix derivations in `plain.tex`
-(`arXiv:2406.00502v1`), built directly on canonical `Mathlib`, `TauCeti`, and `PaperLib`
+(`arXiv:2406.00502v3`), built directly on canonical `Mathlib`, `TauCeti`, and `PaperLib`
 carriers (`TauCeti.WassersteinSpace 2 (EuclideanSpace ℝ (Fin d))`, `TauCeti.optimalTransportMap`,
 `TauCeti.frechetSubdiff`, `TauCeti.strongFrechetSubdiff`, `TauCeti.wassersteinTangentSpace`,
 `TauCeti.ConvexAlongGeneralizedGeodesics`, `TauCeti.interactionEnergy`,
@@ -129,7 +131,7 @@ carriers (`TauCeti.WassersteinSpace 2 (EuclideanSpace ℝ (Fin d))`, `TauCeti.op
      witnesses on $\mathcal{P}_2(\mathbb{R}^d)$.
 
 **Notes on scope and source discrepancies**:
-- **Statement discrepancies**: Four minor statement discrepancies in `arXiv:2406.00502v1`
+- **Statement discrepancies**: Four minor statement discrepancies in `arXiv:2406.00502v3`
   (`assump:lojaciewicz`/`thm:objKL`, `lem:Frechetlocal`, `lem:generalgeoineq`, and
   `thm:closesubdiff`) are documented in `## Formalization Notes`, each accompanied by
   a formal counterexample on $\mathcal{P}_2(\mathbb{R})$ or $\mathcal{P}_2(\mathbb{R}^2)$ and a

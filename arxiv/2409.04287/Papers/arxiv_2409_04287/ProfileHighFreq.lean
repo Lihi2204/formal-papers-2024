@@ -38,7 +38,7 @@ high-frequency $L^2$ exponential decay bounds under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2409.04287v1`), Section 3.3
+Corresponds to `main.tex` (`arXiv:2409.04287v2`), Section 3.3
 (`lemma2.6`) and high-frequency profile bounds in Section 3.4 (`Relation2`).
 
 ## Formalization Notes

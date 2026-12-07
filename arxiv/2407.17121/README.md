@@ -1,5 +1,7 @@
 # Integer Powers Expressed as Nested Sums of Lower Powers modulo 2, 3 (`arXiv:2407.17121`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 (`v4.36.0`) formalization of Nikita Gurin,
 *Integer Powers Expressed as Nested Sums of Lower Powers modulo 2, 3* (`arXiv:2407.17121`, dated
 `2025-06-30`). All results—including an unconditional proof of Section 3's **Conjecture 3.1**—are
@@ -41,7 +43,7 @@ statement or overall proof validity:
 - **Title**: Integer Powers Expressed as Nested Sums of Lower Powers modulo 2, 3
 - **Author**: Nikita Gurin
 - **Copyright**: Copyright © 2025 Nikita Gurin (retained under CC BY 4.0)
-- **Source**: <https://arxiv.org/abs/2407.17121> (`arXiv:2407.17121`, dated `2025-06-30`; no `vN`
+- **Source**: <https://arxiv.org/abs/2407.17121> (`arXiv:2407.17121v2`, dated `2025-06-30`; no `vN`
   revision suffix is recorded locally in the source archive)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0),
   <https://creativecommons.org/licenses/by/4.0/> (legal code:

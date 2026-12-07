@@ -18,7 +18,7 @@ Kernel-verified (`by decide`, zero `native_decide`) Algorithm 1 range-search cer
 `3714 ≤ b ≤ 3969`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2406_06191
 

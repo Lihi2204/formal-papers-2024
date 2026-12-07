@@ -1,5 +1,7 @@
 # Formalization of arXiv:2412.15648
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Kaoru Yoneda and Tsuyoshi Yoneda, *A sufficient condition for local limit theorem* (`arXiv:2412.15648v1`, dated 2024-12-20; source file `main.tex`).
 
 ## Formalization Notes

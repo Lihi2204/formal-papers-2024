@@ -59,21 +59,21 @@ over an alphabet $\alpha$ with decidable equality, following Renard, Rigo, and W
 ## Source correspondence
 
 - `parikh.tex`:
-  - Section 2 (`\label{def:ourdef}`, lines 235–239):
+  - Section 2 (Definition 2.1, lines 235–239):
     `elemMatrixOver`, `elemMatrix`, `elemMatrixInt`, `parikhMatrixOver`, `parikhMatrix`,
     `parikhMatrixInt`, `parikhMatrixOver_eq_listProd`.
-  - Section 2 (`\label{exa:vfirst}`, lines 241–286): `parikhMatrix_exa_vfirst`.
-  - Section 2 (`\label{thm:first}`, lines 288–296):
+  - Section 2 (Example 2.2, lines 241–286): `parikhMatrix_exa_vfirst`.
+  - Section 2 (Theorem 2.3, lines 288–296):
     `parikhMatrixOver_apply_of_lt`, `parikhMatrixOver_apply_diag`,
     `parikhMatrixOver_apply_add`, `parikhMatrixOver_apply_of_lt_idx`,
     `parikhMatrix_apply_of_lt`, `parikhMatrixInt_apply_of_lt`.
-  - Section 2 (Hadamard factorization, lines 338–346):
+  - Section 2 (Definition 2.6, Hadamard factorization, lines 338–346):
     `qWeightMatrix`, `qBinomMatrix`, `parikhMatrixOver_eq_hadamard`.
-  - Section 2 (`\label{def:Ek}`, lines 353–355):
+  - Section 2 (Definition 2.8, lines 353–355):
     `egeciogluMatrix`, `egeciogluMatrixInt`, `egeciogluMatrix_apply_of_lt`.
-  - Section 2 (non-morphism and injectivity remark, lines 357–359):
+  - Section 2 (Remark 2.9, non-morphism and injectivity, lines 357–359):
     `parikhMatrix_not_morphism`, `parikhMatrix_injective`.
-  - Section 3.2 (`Pow_z(k)`, `H_{z,k}(u)`, lines 779–852):
+  - Section 3.2 (Definition 3.5 & Lemma 3.6, `Pow_z(k)`, `H_{z,k}(u)`, lines 779–852):
     `powMatrixOver`, `powMatrix`, `powMatrixInt`, `hMatrixOver`, `hMatrix`, `hMatrixInt`,
     `hMatrixOver_cons`, `hMatrixOver_eq_prod`, `parikhMatrixOver_append`, `parikhMatrix_append`,
     `parikhMatrixInt_append`, `hMatrixOver_append`.
@@ -83,7 +83,7 @@ over an alphabet $\alpha$ with decidable equality, following Renard, Rigo, and W
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2402_05657
 
@@ -135,12 +135,12 @@ def elemMatrixOver {R : Type*} [Semiring R] (q : R) (z : List α) (d : α) (j : 
 lemma elemMatrixOver_def {R : Type*} [Semiring R] (q : R) (z : List α) (d : α) (j : ℕ) :
     elemMatrixOver q z d j = Matrix.of fun r c : Fin (z.length + 1) ↦
       if r = c then 1
-      else if (c : ℕ) = (r : ℕ) + 1 ∧ z[(r : ℕ)]? = some d then q ^ j else 0 := rfl
+      else if (c : ℕ) = (r : ℕ) + 1 ∧ z[(r : ℕ)]? = some d then q ^ j else 0 := by rfl
 
 @[simp, grind =] lemma elemMatrixOver_apply {R : Type*} [Semiring R]
     (q : R) (z : List α) (d : α) (j : ℕ) (r c : Fin (z.length + 1)) :
     elemMatrixOver q z d j r c = if r = c then 1
-      else if (c : ℕ) = (r : ℕ) + 1 ∧ z[(r : ℕ)]? = some d then q ^ j else 0 := rfl
+      else if (c : ℕ) = (r : ℕ) + 1 ∧ z[(r : ℕ)]? = some d then q ^ j else 0 := by rfl
 
 /-- Diagonal entries of `elemMatrixOver` equal $1$. -/
 lemma elemMatrixOver_diag {R : Type*} [Semiring R]
@@ -192,10 +192,10 @@ noncomputable def elemMatrix (z : List α) (d : α) (j : ℕ) :
   elemMatrixOver Polynomial.X z d j
 /-- Definitional unfolding of `elemMatrix`. -/
 lemma elemMatrix_def (z : List α) (d : α) (j : ℕ) :
-    elemMatrix z d j = elemMatrixOver Polynomial.X z d j := rfl
+    elemMatrix z d j = elemMatrixOver Polynomial.X z d j := by rfl
 @[simp] lemma elemMatrix_apply (z : List α) (d : α) (j : ℕ) (r c : Fin (z.length + 1)) :
     elemMatrix z d j r c = if r = c then 1
-      else if (c : ℕ) = (r : ℕ) + 1 ∧ z[(r : ℕ)]? = some d then Polynomial.X ^ j else 0 := rfl
+      else if (c : ℕ) = (r : ℕ) + 1 ∧ z[(r : ℕ)]? = some d then Polynomial.X ^ j else 0 := by rfl
 
 /-- Elementary matrix $\mathcal{M}_{d,j}$ over $\mathbb{Z}[q]$. -/
 noncomputable def elemMatrixInt (z : List α) (d : α) (j : ℕ) :
@@ -203,10 +203,10 @@ noncomputable def elemMatrixInt (z : List α) (d : α) (j : ℕ) :
   elemMatrixOver Polynomial.X z d j
 /-- Definitional unfolding of `elemMatrixInt`. -/
 lemma elemMatrixInt_def (z : List α) (d : α) (j : ℕ) :
-    elemMatrixInt z d j = elemMatrixOver Polynomial.X z d j := rfl
+    elemMatrixInt z d j = elemMatrixOver Polynomial.X z d j := by rfl
 @[simp] lemma elemMatrixInt_apply (z : List α) (d : α) (j : ℕ) (r c : Fin (z.length + 1)) :
     elemMatrixInt z d j r c = if r = c then 1
-      else if (c : ℕ) = (r : ℕ) + 1 ∧ z[(r : ℕ)]? = some d then Polynomial.X ^ j else 0 := rfl
+      else if (c : ℕ) = (r : ℕ) + 1 ∧ z[(r : ℕ)]? = some d then Polynomial.X ^ j else 0 := by rfl
 
 /-- Casting coefficients from $\mathbb{N}[q]$ to $\mathbb{Z}[q]$ maps `elemMatrix` to
 `elemMatrixInt`. -/
@@ -264,10 +264,10 @@ lemma parikhMatrixOver_def {R : Type*} [Semiring R] (q : R) (z w : List α) :
       | a :: w' => elemMatrixOver q z a w'.length * parikhMatrixOver q z w' := by cases w <;> rfl
 
 @[simp] lemma parikhMatrixOver_nil {R : Type*} [Semiring R] (q : R) (z : List α) :
-    parikhMatrixOver q z [] = 1 := rfl
+    parikhMatrixOver q z [] = 1 := by rfl
 @[simp] lemma parikhMatrixOver_cons {R : Type*} [Semiring R]
     (q : R) (z : List α) (a : α) (w : List α) :
-    parikhMatrixOver q z (a :: w) = elemMatrixOver q z a w.length * parikhMatrixOver q z w := rfl
+    parikhMatrixOver q z (a :: w) = elemMatrixOver q z a w.length * parikhMatrixOver q z w := by rfl
 /-- Singleton evaluation of `parikhMatrixOver`. -/
 lemma parikhMatrixOver_singleton {R : Type*} [Semiring R] (q : R) (z : List α) (a : α) :
     parikhMatrixOver q z [a] = elemMatrixOver q z a 0 := by simp
@@ -321,11 +321,12 @@ noncomputable def parikhMatrix (z w : List α) :
   parikhMatrixOver Polynomial.X z w
 
 /-- Definitional unfolding of `parikhMatrix`. -/
-lemma parikhMatrix_def (z w : List α) : parikhMatrix z w = parikhMatrixOver Polynomial.X z w := rfl
+lemma parikhMatrix_def (z w : List α) : parikhMatrix z w = parikhMatrixOver Polynomial.X z w := by
+  rfl
 
-@[simp] lemma parikhMatrix_nil (z : List α) : parikhMatrix z [] = 1 := rfl
+@[simp] lemma parikhMatrix_nil (z : List α) : parikhMatrix z [] = 1 := by rfl
 @[simp] lemma parikhMatrix_cons (z : List α) (a : α) (w : List α) :
-    parikhMatrix z (a :: w) = elemMatrix z a w.length * parikhMatrix z w := rfl
+    parikhMatrix z (a :: w) = elemMatrix z a w.length * parikhMatrix z w := by rfl
 /-- Singleton evaluation of `parikhMatrix`. -/
 lemma parikhMatrix_singleton (z : List α) (a : α) :
     parikhMatrix z [a] = elemMatrix z a 0 := by simp
@@ -337,11 +338,11 @@ noncomputable def parikhMatrixInt (z w : List α) :
 
 /-- Definitional unfolding of `parikhMatrixInt`. -/
 lemma parikhMatrixInt_def (z w : List α) :
-    parikhMatrixInt z w = parikhMatrixOver Polynomial.X z w := rfl
+    parikhMatrixInt z w = parikhMatrixOver Polynomial.X z w := by rfl
 
-@[simp] lemma parikhMatrixInt_nil (z : List α) : parikhMatrixInt z [] = 1 := rfl
+@[simp] lemma parikhMatrixInt_nil (z : List α) : parikhMatrixInt z [] = 1 := by rfl
 @[simp] lemma parikhMatrixInt_cons (z : List α) (a : α) (w : List α) :
-    parikhMatrixInt z (a :: w) = elemMatrixInt z a w.length * parikhMatrixInt z w := rfl
+    parikhMatrixInt z (a :: w) = elemMatrixInt z a w.length * parikhMatrixInt z w := by rfl
 /-- Singleton evaluation of `parikhMatrixInt`. -/
 lemma parikhMatrixInt_singleton (z : List α) (a : α) :
     parikhMatrixInt z [a] = elemMatrixInt z a 0 := by simp
@@ -396,12 +397,12 @@ def qWeightMatrix {R : Type*} [Semiring R] (q : R) (n : ℕ) :
 /-- Definitional unfolding of `qWeightMatrix`. -/
 lemma qWeightMatrix_def {R : Type*} [Semiring R] (q : R) (n : ℕ) :
     qWeightMatrix q n = Matrix.of fun i j : Fin (n + 1) ↦
-      if j < i then 0 else if i = j then 1 else q ^ triNat ((j : ℕ) - (i : ℕ) - 1) := rfl
+      if j < i then 0 else if i = j then 1 else q ^ triNat ((j : ℕ) - (i : ℕ) - 1) := by rfl
 
 @[simp, grind =] lemma qWeightMatrix_apply {R : Type*} [Semiring R] (q : R) (n : ℕ)
     (i j : Fin (n + 1)) :
     qWeightMatrix q n i j =
-      if j < i then 0 else if i = j then 1 else q ^ triNat ((j : ℕ) - (i : ℕ) - 1) := rfl
+      if j < i then 0 else if i = j then 1 else q ^ triNat ((j : ℕ) - (i : ℕ) - 1) := by rfl
 
 section EntryTheorem
 
@@ -424,6 +425,7 @@ private lemma commute_qBinomialEval_pow {R : Type*} [Semiring R] (q : R) (u v : 
     Commute (qBinomialEval q u v) (q ^ t) := by
   let φ : Polynomial ℕ →+* R :=
     Polynomial.eval₂RingHom' (Nat.castRingHom R) q fun n ↦ Nat.cast_commute n q
+  rw [qBinomialEval_def]
   change Commute (φ (qBinomial u v)) (q ^ t)
   have h2 : φ (Polynomial.X ^ t) = q ^ t := by simp [φ]
   rw [← h2]
@@ -563,11 +565,11 @@ noncomputable def qBinomMatrix {R : Type*} [Semiring R] (q : R) (z w : List α) 
 lemma qBinomMatrix_def {R : Type*} [Semiring R] (q : R) (z w : List α) :
     qBinomMatrix q z w = Matrix.of fun i j : Fin (z.length + 1) ↦
       if j < i then 0 else if i = j then 1
-      else qBinomialEval q w ((z.drop (i : ℕ)).take ((j : ℕ) - (i : ℕ))) := rfl
+      else qBinomialEval q w ((z.drop (i : ℕ)).take ((j : ℕ) - (i : ℕ))) := by rfl
 @[simp, grind =] lemma qBinomMatrix_apply {R : Type*} [Semiring R] (q : R) (z w : List α)
     (i j : Fin (z.length + 1)) :
     qBinomMatrix q z w i j = if j < i then 0 else if i = j then 1
-      else qBinomialEval q w ((z.drop (i : ℕ)).take ((j : ℕ) - (i : ℕ))) := rfl
+      else qBinomialEval q w ((z.drop (i : ℕ)).take ((j : ℕ) - (i : ℕ))) := by rfl
 
 /-- Hadamard factorization of the $q$-Parikh matrix:
 $\mathcal{P}_z(w) = W_q \odot B_q(z, w)$. -/
@@ -593,7 +595,7 @@ noncomputable def egeciogluMatrix (k : ℕ) (w : List (Fin k)) :
   parikhMatrix (List.finRange k) w
 /-- Definitional unfolding of `egeciogluMatrix`. -/
 lemma egeciogluMatrix_def (k : ℕ) (w : List (Fin k)) :
-    egeciogluMatrix k w = parikhMatrix (List.finRange k) w := rfl
+    egeciogluMatrix k w = parikhMatrix (List.finRange k) w := by rfl
 
 /-- Eğecioğlu's $q$-Parikh matrix $\mathcal{E}_k(w)$ over $\mathbb{Z}[q]$. -/
 noncomputable def egeciogluMatrixInt (k : ℕ) (w : List (Fin k)) :
@@ -602,7 +604,7 @@ noncomputable def egeciogluMatrixInt (k : ℕ) (w : List (Fin k)) :
   parikhMatrixInt (List.finRange k) w
 /-- Definitional unfolding of `egeciogluMatrixInt`. -/
 lemma egeciogluMatrixInt_def (k : ℕ) (w : List (Fin k)) :
-    egeciogluMatrixInt k w = parikhMatrixInt (List.finRange k) w := rfl
+    egeciogluMatrixInt k w = parikhMatrixInt (List.finRange k) w := by rfl
 
 /-- Upper-triangular entry formula for Eğecioğlu's matrix `egeciogluMatrix k w`. -/
 theorem egeciogluMatrix_apply_of_lt (k : ℕ) (w : List (Fin k))
@@ -725,12 +727,12 @@ def powMatrixOver {R : Type*} [Semiring R] (q : R) (n k : ℕ) :
 /-- Definitional unfolding of `powMatrixOver`. -/
 lemma powMatrixOver_def {R : Type*} [Semiring R] (q : R) (n k : ℕ) :
     powMatrixOver q n k = Matrix.of fun i j : Fin (n + 1) ↦
-      if j < i then 0 else if i = j then 1 else q ^ (((j : ℕ) - (i : ℕ)) * k) := rfl
+      if j < i then 0 else if i = j then 1 else q ^ (((j : ℕ) - (i : ℕ)) * k) := by rfl
 
 @[simp, grind =] lemma powMatrixOver_apply {R : Type*} [Semiring R] (q : R) (n k : ℕ)
     (i j : Fin (n + 1)) :
     powMatrixOver q n k i j =
-      if j < i then 0 else if i = j then 1 else q ^ (((j : ℕ) - (i : ℕ)) * k) := rfl
+      if j < i then 0 else if i = j then 1 else q ^ (((j : ℕ) - (i : ℕ)) * k) := by rfl
 
 /-- Diagonal entries of `powMatrixOver` equal $1$. -/
 lemma powMatrixOver_diag {R : Type*} [Semiring R] (q : R) (n k : ℕ) (i : Fin (n + 1)) :
@@ -764,10 +766,10 @@ noncomputable def powMatrix {α : Type*} (z : List α) (k : ℕ) :
 
 /-- Definitional unfolding of `powMatrix`. -/
 lemma powMatrix_def {α : Type*} (z : List α) (k : ℕ) :
-    powMatrix z k = powMatrixOver Polynomial.X z.length k := rfl
+    powMatrix z k = powMatrixOver Polynomial.X z.length k := by rfl
 @[simp] lemma powMatrix_apply {α : Type*} (z : List α) (k : ℕ) (i j : Fin (z.length + 1)) :
     powMatrix z k i j =
-      if j < i then 0 else if i = j then 1 else Polynomial.X ^ (((j : ℕ) - (i : ℕ)) * k) := rfl
+      if j < i then 0 else if i = j then 1 else Polynomial.X ^ (((j : ℕ) - (i : ℕ)) * k) := by rfl
 @[simp] lemma powMatrix_zero {α : Type*} (z : List α) :
     powMatrix z 0 = Matrix.of fun i j : Fin (z.length + 1) ↦ if i ≤ j then 1 else 0 :=
   powMatrixOver_zero Polynomial.X z.length
@@ -779,10 +781,10 @@ noncomputable def powMatrixInt {α : Type*} (z : List α) (k : ℕ) :
 
 /-- Definitional unfolding of `powMatrixInt`. -/
 lemma powMatrixInt_def {α : Type*} (z : List α) (k : ℕ) :
-    powMatrixInt z k = powMatrixOver Polynomial.X z.length k := rfl
+    powMatrixInt z k = powMatrixOver Polynomial.X z.length k := by rfl
 @[simp] lemma powMatrixInt_apply {α : Type*} (z : List α) (k : ℕ) (i j : Fin (z.length + 1)) :
     powMatrixInt z k i j =
-      if j < i then 0 else if i = j then 1 else Polynomial.X ^ (((j : ℕ) - (i : ℕ)) * k) := rfl
+      if j < i then 0 else if i = j then 1 else Polynomial.X ^ (((j : ℕ) - (i : ℕ)) * k) := by rfl
 @[simp] lemma powMatrixInt_zero {α : Type*} (z : List α) :
     powMatrixInt z 0 = Matrix.of fun i j : Fin (z.length + 1) ↦ if i ≤ j then 1 else 0 :=
   powMatrixOver_zero Polynomial.X z.length
@@ -801,12 +803,12 @@ def hMatrixOver {R : Type*} [Semiring R] (q : R) (z u : List α) (k : ℕ) :
 
 /-- Definitional unfolding of `hMatrixOver`. -/
 lemma hMatrixOver_def {R : Type*} [Semiring R] (q : R) (z u : List α) (k : ℕ) :
-    hMatrixOver q z u k = parikhMatrixOver q z u ⊙ powMatrixOver q z.length k := rfl
+    hMatrixOver q z u k = parikhMatrixOver q z u ⊙ powMatrixOver q z.length k := by rfl
 
 /-- Entrywise unfolding of `hMatrixOver`. -/
 lemma hMatrixOver_apply {R : Type*} [Semiring R] (q : R) (z u : List α) (k : ℕ)
     (i j : Fin (z.length + 1)) :
-    hMatrixOver q z u k i j = parikhMatrixOver q z u i j * powMatrixOver q z.length k i j := rfl
+    hMatrixOver q z u k i j = parikhMatrixOver q z u i j * powMatrixOver q z.length k i j := by rfl
 
 /-- At shift $k = 0$, `hMatrixOver q z u 0` recovers `parikhMatrixOver q z u`. -/
 @[simp] lemma hMatrixOver_zero {R : Type*} [Semiring R] (q : R) (z u : List α) :
@@ -867,10 +869,11 @@ noncomputable def hMatrix (z u : List α) (k : ℕ) :
   parikhMatrix z u ⊙ powMatrix z k
 
 /-- Definitional unfolding of `hMatrix`. -/
-lemma hMatrix_def (z u : List α) (k : ℕ) : hMatrix z u k = parikhMatrix z u ⊙ powMatrix z k := rfl
+lemma hMatrix_def (z u : List α) (k : ℕ) : hMatrix z u k = parikhMatrix z u ⊙ powMatrix z k := by
+  rfl
 /-- Identification of `hMatrix` with `hMatrixOver Polynomial.X`. -/
 lemma hMatrix_eq_hMatrixOver (z u : List α) (k : ℕ) :
-    hMatrix z u k = hMatrixOver Polynomial.X z u k := rfl
+    hMatrix z u k = hMatrixOver Polynomial.X z u k := by rfl
 @[simp] lemma hMatrix_zero (z u : List α) : hMatrix z u 0 = parikhMatrix z u :=
   hMatrixOver_zero Polynomial.X z u
 @[simp] lemma hMatrix_nil (z : List α) (k : ℕ) : hMatrix z [] k = 1 :=
@@ -890,10 +893,10 @@ noncomputable def hMatrixInt (z u : List α) (k : ℕ) :
 
 /-- Definitional unfolding of `hMatrixInt`. -/
 lemma hMatrixInt_def (z u : List α) (k : ℕ) :
-    hMatrixInt z u k = parikhMatrixInt z u ⊙ powMatrixInt z k := rfl
+    hMatrixInt z u k = parikhMatrixInt z u ⊙ powMatrixInt z k := by rfl
 /-- Identification of `hMatrixInt` with `hMatrixOver Polynomial.X`. -/
 lemma hMatrixInt_eq_hMatrixOver (z u : List α) (k : ℕ) :
-    hMatrixInt z u k = hMatrixOver Polynomial.X z u k := rfl
+    hMatrixInt z u k = hMatrixOver Polynomial.X z u k := by rfl
 @[simp] lemma hMatrixInt_zero (z u : List α) : hMatrixInt z u 0 = parikhMatrixInt z u :=
   hMatrixOver_zero Polynomial.X z u
 @[simp] lemma hMatrixInt_nil (z : List α) (k : ℕ) : hMatrixInt z [] k = 1 :=

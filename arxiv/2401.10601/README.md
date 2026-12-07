@@ -1,11 +1,13 @@
 # Influential Slot and Tag Selection in Billboard Advertisement (`arXiv:2401.10601`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Influential Slot and Tag Selection in Billboard Advertisement*
 - **Author(s)**: Dildar Ali, Suman Banerjee, Yamuna Prasad
 - **Copyright**: Copyright © 2024 Dildar Ali, Suman Banerjee, Yamuna Prasad (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2401.10601 (`arXiv:2401.10601`)
+- **Source**: https://arxiv.org/abs/2401.10601 (`arXiv:2401.10601v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -31,27 +33,9 @@ in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound
 - **Theorem 2 (`Th:3`, `main.tex:201-203`)** is **formally refuted** under all standing and local
   hypotheses: neither Algorithm 1 nor Orthant-Wise Incremental Greedy nor exact global
   optimization of Equations (5)–(8) admits any positive constant approximation factor. See
-  `## Refuted Key Results` and `## Formalization Notes` below.
+  `## Formalization Notes` below.
 - Section 4 (`Sec:EE`, `main.tex:244-385`) consists solely of empirical Python experiments on NYC
   and LA datasets and contains no mathematical theorems to formalize.
-
-## Refuted Key Results
-
-- **Theorem 2 (`Th:3`, `main.tex:201-203`, `arXiv:2401.10601`)**: Refuted by
-  `Papers.arxiv_2401_10601.theorem_3_refuted_algorithm1` (every `ε ∈ (0, 1 - 1/e)`),
-  `Papers.arxiv_2401_10601.theorem_3_refuted_algorithm1_default_eps` (Algorithm 1's hardcoded
-  `ε = 0.01`, `main.tex:156`), and
-  `Papers.arxiv_2401_10601.theorem_3_refuted_algorithm1_any_factor` (every `c > 0` and
-  `ε ∈ (0, 1)`), with standing-hypothesis non-vacuity witnessed by
-  `Papers.arxiv_2401_10601.theorem_3_standing_hypotheses_nonvacuous`; the same construction
-  shows that even Orthant-Wise Incremental Greedy
-  (`Papers.arxiv_2401_10601.orthant_incremental_greedy_no_constant_approx`) and exact global
-  optimization of Equations (5)–(8) (`main.tex:130-143`,
-  `Papers.arxiv_2401_10601.orthant_exact_no_constant_approx`) admit no positive constant
-  approximation factor.
-
-Downstream results not formalized (depend on refuted Theorem 2): None (Section 4 consists solely
-of empirical experiments on NYC and LA datasets).
 
 ## Formalization Notes
 
@@ -79,13 +63,15 @@ of empirical experiments on NYC and LA datasets).
    pigeonhole that every random sample contains a decoy; thus **every** outcome in the support of
    Algorithm 1 (and hence its expectation) achieves at most `16δ`, whereas
    `Φ(S^OPT, H^OPT) = 2(1 - δ)`. This proves
-   `Papers.arxiv_2401_10601.theorem_3_refuted_algorithm1_any_factor`,
-   `Papers.arxiv_2401_10601.theorem_3_refuted_algorithm1`, and
-   `Papers.arxiv_2401_10601.theorem_3_refuted_algorithm1_default_eps`. The same counterexample
-   refutes Orthant-Wise Incremental Greedy
+   `Papers.arxiv_2401_10601.theorem_3_refuted_algorithm1_any_factor` (every `c > 0` and
+   `ε ∈ (0, 1)`), `Papers.arxiv_2401_10601.theorem_3_refuted_algorithm1` (every
+   `ε ∈ (0, 1 - 1/e)`), and `Papers.arxiv_2401_10601.theorem_3_refuted_algorithm1_default_eps`
+   (Algorithm 1's hardcoded `ε = 0.01`, `main.tex:156`). The same counterexample refutes
+   Orthant-Wise Incremental Greedy
    (`Papers.arxiv_2401_10601.orthant_incremental_greedy_no_constant_approx`) and even exact
-   global maximization of Equations (5)–(8)
-   (`Papers.arxiv_2401_10601.orthant_exact_no_constant_approx`).
+   global maximization of Equations (5)–(8) (`main.tex:130-143`,
+   `Papers.arxiv_2401_10601.orthant_exact_no_constant_approx`). No downstream results depend on
+   Theorem 2 (Section 4 consists solely of empirical experiments on NYC and LA datasets).
 
 2. **Coordinate-wise submodularity vs. joint bisubmodularity (`main.tex:61, 66, 388`,
    `arXiv:2401.10601`)**:

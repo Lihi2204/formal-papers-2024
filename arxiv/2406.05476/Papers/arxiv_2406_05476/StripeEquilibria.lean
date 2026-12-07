@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rabin Poudel, Yasemin Sengul, L. Angela
    Mihai, "Deformation localisation in stretched liquid crystal elastomers", arXiv:2406.05476
-   (v1), https://arxiv.org/abs/2406.05476v1, DOI: https://doi.org/10.1007/s42558-024-00063-2.
+   (v2), https://arxiv.org/abs/2406.05476v2, DOI: https://doi.org/10.1007/s42558-024-00063-2.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ import Mathlib.Tactic.Ring
 Closed-form striped equilibrium solutions `(±ε₀, ±θ₀)`, strict energy minimization relative to
 both uniform states, rank-one geometric compatibility `rank(F₊ - F₋) = 1`, and Frank-augmented
 optimal stripe width scaling laws following Section 3 and Section 3.1 of
-Poudel, Şengül, and Mihai (`arXiv:2406.05476v1`).
+Poudel, Şengül, and Mihai (`arXiv:2406.05476v2`).
 
 ## Main declarations
 
@@ -65,7 +65,7 @@ Poudel, Şengül, and Mihai (`arXiv:2406.05476v1`).
 
 ## Source correspondence
 
-- `LCE-localisation-2024.tex` (`arXiv:2406.05476v1`), Section 3
+- `LCE-localisation-2024.tex` (`arXiv:2406.05476v2`), Section 3
   (equations (32)–(33), line 328), Section 3.1 (equations (35)–(39)), and Section 4 (line 423).
 
 ## Formalization Notes

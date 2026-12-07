@@ -18,7 +18,7 @@ public import Mathlib.Topology.MetricSpace.Basic
 /-!
 # Cluster Trees, Hartigan Cluster Trees, Dendrograms, and Merge Distortion
 
-Core definitions and foundational results from Section 2 (`\ref{sec:prelim}`) of Ery
+Core definitions and foundational results from Section 2 of Ery
 Arias-Castro and Elizabeth Coda, *An Axiomatic Definition of Hierarchical Clustering*
 (`arXiv:2407.03574v1`):
 
@@ -49,21 +49,21 @@ Arias-Castro and Elizabeth Coda, *An Axiomatic Definition of Hierarchical Cluste
 
 ## Source correspondence (`main.tex`, `arXiv:2407.03574v1`)
 
-- `\label{def:cluster tree}`: `IsClusterTree`, `IsClusterTreeOf`
-- `\label{def:hartigan tree}`: `hartiganTree`, `isClusterTree_hartiganTree`
-- `\eqref{height}`: `Dendrogram`, `hartiganHeight`, `hartiganDendrogram`
-- `\eqref{merge height}`, `\eqref{merge height hartigan}`: `mergeHeight`, `mergeHeight_hartigan`
-- `\label{def:merge metric}`: `mergeDistortion`, `mergeDistortion_nonneg`,
+- Definition 1: `IsClusterTree`, `IsClusterTreeOf`
+- Definition 2: `hartiganTree`, `isClusterTree_hartiganTree`
+- Eq. (1): `Dendrogram`, `hartiganHeight`, `hartiganDendrogram`
+- Eqs. (2)–(3): `mergeHeight`, `mergeHeight_hartigan`
+- Definition 5: `mergeDistortion`, `mergeDistortion_nonneg`,
   `mergeDistortion_self`, `mergeDistortion_symm`, `mergeDistortion_triangle`
-- `\label{lem:th17}`: `supNormDiff`, `mergeDistortion_hartigan_le`
-- `\label{def:neighbors}`: `AreNeighbors`, `regionNeighborhood`
-- `\label{def:neighbor_property}`: `HasInternallyConnectedProperty`
+- Lemma 1: `supNormDiff`, `mergeDistortion_hartigan_le`
+- Definition 6: `AreNeighbors`, `regionNeighborhood`
+- Definition 7: `HasInternallyConnectedProperty`
 
 ## Formalization Notes
 None in Section 2.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_03574
 
@@ -77,7 +77,7 @@ variable {α : Type*}
 def upperLevelSet (f : α → ℝ) (lam : ℝ) : Set α := {x | lam ≤ f x}
 
 lemma upperLevelSet_def (f : α → ℝ) (lam : ℝ) :
-    upperLevelSet f lam = {x | lam ≤ f x} := rfl
+    upperLevelSet f lam = {x | lam ≤ f x} := by rfl
 
 @[simp, grind =]
 lemma mem_upperLevelSet {f : α → ℝ} {lam : ℝ} {x : α} :
@@ -92,7 +92,7 @@ lemma upperLevelSet_anti {f : α → ℝ} {lam₁ lam₂ : ℝ} (h : lam₁ ≤ 
 def strictUpperLevelSet (f : α → ℝ) (lam : ℝ) : Set α := {x | lam < f x}
 
 lemma strictUpperLevelSet_def (f : α → ℝ) (lam : ℝ) :
-    strictUpperLevelSet f lam = {x | lam < f x} := rfl
+    strictUpperLevelSet f lam = {x | lam < f x} := by rfl
 
 @[simp, grind =]
 lemma mem_strictUpperLevelSet {f : α → ℝ} {lam : ℝ} {x : α} :
@@ -102,7 +102,7 @@ lemma mem_strictUpperLevelSet {f : α → ℝ} {lam : ℝ} {x : α} :
 def levelSet (f : α → ℝ) (lam : ℝ) : Set α := {x | f x = lam}
 
 lemma levelSet_def (f : α → ℝ) (lam : ℝ) :
-    levelSet f lam = {x | f x = lam} := rfl
+    levelSet f lam = {x | f x = lam} := by rfl
 
 @[simp, grind =]
 lemma mem_levelSet {f : α → ℝ} {lam : ℝ} {x : α} :
@@ -133,9 +133,8 @@ def IsClusterTree (X : Set α) (𝒞 : Set (Set α)) : Prop :=
 lemma isClusterTree_def (X : Set α) (𝒞 : Set (Set α)) :
     IsClusterTree X 𝒞 =
       ((∀ C ∈ 𝒞, C ⊆ X ∧ IsConnected C) ∧
-        (∀ C₁ ∈ 𝒞, ∀ C₂ ∈ 𝒞, Disjoint C₁ C₂ ∨ C₁ ⊆ C₂ ∨ C₂ ⊆ C₁)) := rfl
+        (∀ C₁ ∈ 𝒞, ∀ C₂ ∈ 𝒞, Disjoint C₁ C₂ ∨ C₁ ⊆ C₂ ∨ C₂ ⊆ C₁)) := by rfl
 
-@[simp, grind =]
 lemma isClusterTree_iff {X : Set α} {𝒞 : Set (Set α)} :
     IsClusterTree X 𝒞 ↔
       (∀ C ∈ 𝒞, C ⊆ X ∧ IsConnected C) ∧
@@ -147,11 +146,27 @@ def IsClusterTreeOf (f : α → ℝ) (𝒞 : Set (Set α)) : Prop :=
   IsClusterTree (tsupport f) 𝒞
 
 lemma isClusterTreeOf_def (f : α → ℝ) (𝒞 : Set (Set α)) :
-    IsClusterTreeOf f 𝒞 = IsClusterTree (tsupport f) 𝒞 := rfl
+    IsClusterTreeOf f 𝒞 = IsClusterTree (tsupport f) 𝒞 := by rfl
 
 @[simp, grind =]
 lemma isClusterTreeOf_iff {f : α → ℝ} {𝒞 : Set (Set α)} :
     IsClusterTreeOf f 𝒞 ↔ IsClusterTree (tsupport f) 𝒞 := Iff.rfl
+
+/-- Every cluster in a cluster tree of $f$ is connected (and in particular nonempty). -/
+lemma IsClusterTreeOf.isConnected {f : α → ℝ} {𝒞 : Set (Set α)}
+    (h𝒞 : IsClusterTreeOf f 𝒞) {C : Set α} (hC : C ∈ 𝒞) : IsConnected C :=
+  (h𝒞.1 C hC).2
+
+/-- Every cluster in a cluster tree of $f$ is contained in $\mathrm{supp}(f)$. -/
+lemma IsClusterTreeOf.subset {f : α → ℝ} {𝒞 : Set (Set α)}
+    (h𝒞 : IsClusterTreeOf f 𝒞) {C : Set α} (hC : C ∈ 𝒞) : C ⊆ tsupport f :=
+  (h𝒞.1 C hC).1
+
+/-- Any two intersecting clusters in a cluster tree of $f$ are nested. -/
+lemma IsClusterTreeOf.nested_of_not_disjoint {f : α → ℝ} {𝒞 : Set (Set α)}
+    (h𝒞 : IsClusterTreeOf f 𝒞) {C₁ C₂ : Set α} (h₁ : C₁ ∈ 𝒞) (h₂ : C₂ ∈ 𝒞)
+    (hnd : ¬Disjoint C₁ C₂) : C₁ ⊆ C₂ ∨ C₂ ⊆ C₁ :=
+  (h𝒞.2 C₁ h₁ C₂ h₂).resolve_left hnd
 
 /-- Every cluster in a cluster tree is connected (and in particular nonempty). -/
 lemma IsClusterTree.isConnected {X : Set α} {𝒞 : Set (Set α)}
@@ -188,7 +203,7 @@ def hartiganTree (f : α → ℝ) : Set (Set α) :=
 lemma hartiganTree_def (f : α → ℝ) :
     hartiganTree f =
       {C | ∃ lam > (0 : ℝ), ∃ x ∈ upperLevelSet f lam,
-        C = connectedComponentIn (upperLevelSet f lam) x} := rfl
+        C = connectedComponentIn (upperLevelSet f lam) x} := by rfl
 
 @[simp, grind =]
 lemma mem_hartiganTree {f : α → ℝ} {C : Set α} :
@@ -247,7 +262,7 @@ noncomputable def hartiganHeight (f : α → ℝ) (C : Set α) : ℝ :=
   sInf (f '' C)
 
 lemma hartiganHeight_def (f : α → ℝ) (C : Set α) :
-    hartiganHeight f C = sInf (f '' C) := rfl
+    hartiganHeight f C = sInf (f '' C) := by rfl
 
 /-- For a non-negative function $f$, `hartiganHeight f C` is non-negative for every set $C$. -/
 lemma hartiganHeight_nonneg {f : α → ℝ} (hf : ∀ x, 0 ≤ f x) (C : Set α) :
@@ -281,7 +296,7 @@ noncomputable def supNormDiff (f g : α → ℝ) : ℝ :=
   sSup (Set.range fun x : α => |f x - g x|)
 
 lemma supNormDiff_def (f g : α → ℝ) :
-    supNormDiff f g = sSup (Set.range fun x : α => |f x - g x|) := rfl
+    supNormDiff f g = sSup (Set.range fun x : α => |f x - g x|) := by rfl
 
 /-- Non-negativity of `supNormDiff f g` when $f - g$ is bounded. -/
 lemma supNormDiff_nonneg {f g : α → ℝ} (hbdd : BddAbove (Set.range fun x => |f x - g x|)) :
@@ -327,6 +342,14 @@ noncomputable def hartiganDendrogram (f : α → ℝ) (hf : ∀ x, 0 ≤ f x) :
   antitoneOn := fun _ h₁ _ _ hsub =>
     hartiganHeight_anti hf ((isClusterTree_hartiganTree f).isConnected h₁).nonempty hsub
 
+@[simp]
+lemma hartiganDendrogram_clusters (f : α → ℝ) (hf : ∀ x, 0 ≤ f x) :
+    (hartiganDendrogram f hf).clusters = hartiganTree f := by rfl
+
+@[simp]
+lemma hartiganDendrogram_height (f : α → ℝ) (hf : ∀ x, 0 ≤ f x) :
+    (hartiganDendrogram f hf).height = hartiganHeight f := by rfl
+
 /-- The merge height
 $m_{(\mathcal{C}, h)}(x, y) = \sup \{h(C) \mid C \in \mathcal{C},\ x, y \in C\}$
 of two points $x, y$ in a dendrogram. -/
@@ -334,7 +357,7 @@ noncomputable def mergeHeight {X : Set α} (D : Dendrogram X) (x y : α) : ℝ :
   sSup {r : ℝ | ∃ C ∈ D.clusters, x ∈ C ∧ y ∈ C ∧ r = D.height C}
 
 lemma mergeHeight_def {X : Set α} (D : Dendrogram X) (x y : α) :
-    mergeHeight D x y = sSup {r : ℝ | ∃ C ∈ D.clusters, x ∈ C ∧ y ∈ C ∧ r = D.height C} := rfl
+    mergeHeight D x y = sSup {r : ℝ | ∃ C ∈ D.clusters, x ∈ C ∧ y ∈ C ∧ r = D.height C} := by rfl
 
 /-- Merge height is symmetric in $x$ and $y$. -/
 lemma mergeHeight_symm {X : Set α} (D : Dendrogram X) (x y : α) :
@@ -370,9 +393,11 @@ lemma mergeHeight_hartiganDendrogram_nonneg {f : α → ℝ} (hf : ∀ x, 0 ≤ 
     exact (hartiganHeight_nonneg hf C).trans
       (le_csSup (hartigan_height_set_bddAbove hf x y) ⟨C, hC, hx, hy, rfl⟩)
   · rw [Set.not_nonempty_iff_eq_empty] at hS
-    simp [mergeHeight_def, S, hS]
+    rw [mergeHeight_def]
+    change 0 ≤ sSup S
+    rw [hS, Real.sSup_empty]
 
-/-- Characterization `\eqref{merge height hartigan}`: for any non-negative function $f$,
+/-- Characterization (Eq. (3)): for any non-negative function $f$,
 $$m_{(\mathcal{H}_f, h_f)}(x, y) =
 \sup_{\substack{C \text{ connected} \\ x, y \in C}} \inf_{z \in C} f(z).$$ -/
 theorem mergeHeight_hartigan {f : α → ℝ} (hf : ∀ x, 0 ≤ f x) (x y : α) :
@@ -429,7 +454,7 @@ noncomputable def mergeDistortion {X Y : Set α} (D₁ : Dendrogram X) (D₂ : D
 
 lemma mergeDistortion_def {X Y : Set α} (D₁ : Dendrogram X) (D₂ : Dendrogram Y) :
     mergeDistortion D₁ D₂ =
-      sSup (Set.range fun p : α × α => |mergeHeight D₁ p.1 p.2 - mergeHeight D₂ p.1 p.2|) := rfl
+      sSup (Set.range fun p : α × α => |mergeHeight D₁ p.1 p.2 - mergeHeight D₂ p.1 p.2|) := by rfl
 
 /-- Merge distortion is non-negative whenever the pointwise differences are bounded above
 (or when $\alpha$ is empty). -/
@@ -484,7 +509,7 @@ theorem mergeDistortion_triangle {X Y Z : Set α}
   · rw [not_nonempty_iff] at hα
     simp [mergeDistortion_def, Set.range_eq_empty]
 
-/-- Stability of Hartigan merge heights under uniform perturbations (`\ref{lem:th17}`):
+/-- Stability of Hartigan merge heights under uniform perturbations (Lemma 1):
 for non-negative $f, g$ with bounded difference,
 $|m_f(x, y) - m_g(x, y)| \le \|f - g\|_\infty$. -/
 lemma abs_mergeHeight_hartigan_sub_le {f g : α → ℝ} (hf : ∀ x, 0 ≤ f x) (hg : ∀ x, 0 ≤ g x)
@@ -547,7 +572,7 @@ lemma abs_mergeHeight_hartigan_sub_le {f g : α → ℝ} (hf : ∀ x, 0 ≤ f x)
   rw [hη_symm] at h₂
   exact abs_sub_le_iff.mpr ⟨by linarith, by linarith⟩
 
-/-- Lemma `\ref{lem:th17}`: for any two non-negative functions $f, g$ with bounded difference,
+/-- Lemma 1: for any two non-negative functions $f, g$ with bounded difference,
 $$d_M((\mathcal{H}_f, h_f), (\mathcal{H}_g, h_g)) \le \|f - g\|_\infty.$$ -/
 theorem mergeDistortion_hartigan_le {f g : α → ℝ} (hf : ∀ x, 0 ≤ f x) (hg : ∀ x, 0 ≤ g x)
     (hbdd : BddAbove (Set.range fun x => |f x - g x|)) :
@@ -569,13 +594,13 @@ section Neighbors
 
 variable {α : Type*} [TopologicalSpace α]
 
-/-- Two sets $A, B \subseteq \alpha$ are neighbors ($A \sim B$, `\ref{def:neighbors}`) if
+/-- Two sets $A, B \subseteq \alpha$ are neighbors ($A \sim B$, Definition 6) if
 $\mathrm{int}(\overline{A} \cup \overline{B})$ is connected. -/
 def AreNeighbors (A B : Set α) : Prop :=
   IsConnected (interior (closure A ∪ closure B))
 
 lemma areNeighbors_def (A B : Set α) :
-    AreNeighbors A B = IsConnected (interior (closure A ∪ closure B)) := rfl
+    AreNeighbors A B = IsConnected (interior (closure A ∪ closure B)) := by rfl
 
 @[simp, grind =]
 lemma areNeighbors_iff {A B : Set α} :
@@ -643,19 +668,19 @@ lemma nonempty_closure_inter_of_areNeighbors {A B : Set α}
   exact Set.disjoint_left.mp hdisj (interior_subset hxA) (interior_subset hxB)
 
 /-- The neighborhood $\mathcal{N}_{\mathcal{A}}(A) = \bigcup \{B \in \mathcal{A} \mid A \sim B\}$
-of a set $A$ relative to a collection $\mathcal{A}$ (`\ref{def:neighbors}`). -/
+of a set $A$ relative to a collection $\mathcal{A}$ (Definition 6). -/
 def regionNeighborhood (𝒜 : Set (Set α)) (A : Set α) : Set α :=
   ⋃₀ {B ∈ 𝒜 | AreNeighbors A B}
 
 lemma regionNeighborhood_def (𝒜 : Set (Set α)) (A : Set α) :
-    regionNeighborhood 𝒜 A = ⋃₀ {B ∈ 𝒜 | AreNeighbors A B} := rfl
+    regionNeighborhood 𝒜 A = ⋃₀ {B ∈ 𝒜 | AreNeighbors A B} := by rfl
 
 @[simp, grind =]
 lemma mem_regionNeighborhood {𝒜 : Set (Set α)} {A : Set α} {x : α} :
     x ∈ regionNeighborhood 𝒜 A ↔ ∃ B ∈ 𝒜, AreNeighbors A B ∧ x ∈ B := by
   simp [regionNeighborhood_def, and_assoc]
 
-/-- A collection $\mathcal{A}$ has the internally connected property (`\ref{def:neighbor_property}`)
+/-- A collection $\mathcal{A}$ has the internally connected property (Definition 7)
 if whenever $\overline{A} \cup \overline{B}$ is connected for $A, B \in \mathcal{A}$,
 $\mathrm{int}(\overline{A} \cup \overline{B})$ is also connected. -/
 def HasInternallyConnectedProperty (𝒜 : Set (Set α)) : Prop :=
@@ -663,9 +688,8 @@ def HasInternallyConnectedProperty (𝒜 : Set (Set α)) : Prop :=
 
 lemma hasInternallyConnectedProperty_def (𝒜 : Set (Set α)) :
     HasInternallyConnectedProperty 𝒜 =
-      (∀ A ∈ 𝒜, ∀ B ∈ 𝒜, IsConnected (closure A ∪ closure B) → AreNeighbors A B) := rfl
+      (∀ A ∈ 𝒜, ∀ B ∈ 𝒜, IsConnected (closure A ∪ closure B) → AreNeighbors A B) := by rfl
 
-@[simp, grind =]
 lemma hasInternallyConnectedProperty_iff {𝒜 : Set (Set α)} :
     HasInternallyConnectedProperty 𝒜 ↔
       ∀ A ∈ 𝒜, ∀ B ∈ 𝒜, IsConnected (closure A ∪ closure B) → AreNeighbors A B := Iff.rfl

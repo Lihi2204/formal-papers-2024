@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gobinda Ghosh, Sachin Pathak, "Construction
-   of CCC and ZCCS Through Additive Characters Over Galois Field", arXiv:2402.09757 (v1),
+   of CCC and ZCCS Through Additive Characters Over Galois Field", arXiv:2402.09757 (v3),
    https://arxiv.org/abs/2402.09757. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.FieldTheory.Finite.GaloisField
 # Construction of Optimal Z-Complementary Code Sets Over Galois Fields
 
 This module formalizes Section 4 (*Constructions of ZCCS*) of Gobinda Ghosh and Sachin Pathak,
-*Construction of CCC and ZCCS Through Additive Characters Over Galois Field* (`arXiv:2402.09757v1`),
+*Construction of CCC and ZCCS Through Additive Characters Over Galois Field* (`arXiv:2402.09757v3`),
 covering:
 
 1. **Block-modulated ZCCS sequence family (`zccsBlockWeight`, `zccsSeq`, `zccsCode`,
@@ -49,7 +49,7 @@ covering:
 ## References
 
 * G. Ghosh and S. Pathak, *Construction of CCC and ZCCS Through Additive Characters Over Galois
-  Field*, `arXiv:2402.09757v1` (2024), Section 4.
+  Field*, `arXiv:2402.09757v3` (2024), Section 4.
 -/
 
 @[expose] public section
@@ -434,7 +434,7 @@ theorem codeSetACCS_zccsCode_at_q (p r L : ℕ) [Fact p.Prime] {F : Type*}
   rw [hccc, codeSetACCS_cccCode p r hcard hα k₁ k₂ 0]
   simp
 
-/-- **Theorem 2 (`arXiv:2402.09757v1`, Section 4, ZCCS verification)**: for prime $p$, $r \in
+/-- **Theorem 2 (`arXiv:2402.09757v3`, Section 4, ZCCS verification)**: for prime $p$, $r \in
 \mathbb{N}$, $L$ primes $P_0, \dots, P_{L-1}$ with product $n = \prod_{m = 0}^{L - 1} P_m$,
 finite field $F = GF(p^r)$, and primitive element $\alpha \in F^*$, the code set $T$ forms an
 aperiodic $(n p^r, p^r, n p^r, p^r)$-ZCCS. -/
@@ -468,7 +468,7 @@ theorem theorem2_zccs (p r L : ℕ) [Fact p.Prime] {F : Type*}
   · simp only [zccsCodeSet_def]
     exact codeSetACCS_zccsCode_of_abs_pos_lt p r L hcard P hPpos hα _ _ _ _ h1 hlt
 
-/-- **Theorem 2 (`arXiv:2402.09757v1`, Section 4, Repaired Optimality)**: the code set $T$ of
+/-- **Theorem 2 (`arXiv:2402.09757v3`, Section 4, Repaired Optimality)**: the code set $T$ of
 Theorem 2 achieves equality in the tight Liu–Guan–Ng–Chen bound and therefore forms an optimal
 aperiodic $(n p^r, p^r, n p^r, p^r)$-ZCCS (repaired from the transposed parameter tuple
 $(nq, q, q, nq)$ printed in `main.tex:319`). -/
@@ -622,7 +622,7 @@ noncomputable def example2CodeSet : Fin 18 → Matrix (Fin 9) (Fin 18) ℂ :=
 theorem example2CodeSet_def :
     example2CodeSet = zccsCodeSet 3 2 1 example2Primes example2Primes_pos example1Alpha := rfl
 
-/-- **Example 2 (Repaired, `arXiv:2402.09757v1`, Section 4)**: with $p_1 = 2$ and $q = 9$ over
+/-- **Example 2 (Repaired, `arXiv:2402.09757v3`, Section 4)**: with $p_1 = 2$ and $q = 9$ over
 `Example1Field`, the code set $T$ forms an optimal aperiodic $(18, 9, 18, 9)$-ZCCS (with code
 length $l = 18$ and ZCZ width $z = 9$, repaired from the transposed tuple $(18, 9, 9, 18)$ printed
 in `main.tex:367`). -/
@@ -667,7 +667,7 @@ private lemma example2_blockWeight_one (c : (m : Fin 1) → Fin (example2Primes 
       ring
     rw [harg, Complex.exp_pi_mul_I]
 
-/-- **Figure 3 / Boundary Auto-Correlation Verification (`arXiv:2402.09757v1`, Section 4)**:
+/-- **Figure 3 / Boundary Auto-Correlation Verification (`arXiv:2402.09757v3`, Section 4)**:
 for every user $u \in \mathrm{Fin}\,18$ in Example 2, the auto-correlation at shift $\tau = 9$
 equals $\pm 81$ (specifically $81$ for $c_1 = 0$ and $-81$ for $c_1 = 1$, hence norm $81 \neq 0$),
 confirming that the zero correlation zone has width $z = 9$ rather than $18$. -/
@@ -728,7 +728,7 @@ theorem example2_boundary_autocorr (u : Fin 18) :
     refine ⟨Or.inr rfl, ?_⟩
     norm_num
 
-/-- **Erratum 2 Disproof (General Theorem 2 Parameters, `arXiv:2402.09757v1`, `main.tex:319`)**:
+/-- **Erratum 2 Disproof (General Theorem 2 Parameters, `arXiv:2402.09757v3`, `main.tex:319`)**:
 for any $n \ge 2$ and $q \ge 1$, **no** $(nq, q, q, nq)$-ZCCS can exist, because the repaired
 aperiodic set-size bound (`lemma1_repaired`) yields
 $n q \le q \lfloor (q + n q - 1) / (n q) \rfloor = q \cdot 1 = q < n q$. -/
@@ -746,7 +746,7 @@ theorem erratum_theorem2_impossible {n q : ℕ} (hn : 2 ≤ n) (hq : 1 ≤ q)
   rw [hdiv, mul_one] at hle
   omega
 
-/-- **Erratum 2 Disproof (Example 2 Parameters, `arXiv:2402.09757v1`, `main.tex:367`)**:
+/-- **Erratum 2 Disproof (Example 2 Parameters, `arXiv:2402.09757v3`, `main.tex:367`)**:
 no $(18, 9, 9, 18)$-ZCCS exists. -/
 theorem erratum_example2_impossible :
     ¬ ∃ D : Fin 18 → Matrix (Fin 9) (Fin 9) ℂ, IsZCCS 18 9 9 18 D := by
@@ -769,7 +769,7 @@ end Example2AndErratum2
 
 section Remark1
 
-/-- **Remark 1 (`arXiv:2402.09757v1`, `main.tex:399-401`, first special case)**: choosing
+/-- **Remark 1 (`arXiv:2402.09757v3`, `main.tex:399-401`, first special case)**: choosing
 $L = 1$, $p = 2$, and $P_0 = 3$ yields an optimal $(3 \cdot 2^r, 2^r, 3 \cdot 2^r, 2^r)$-ZCCS
 for every $r \ge 1$. -/
 theorem remark1_three_mul_two_pow (r : ℕ) (hr : 1 ≤ r) :
@@ -778,7 +778,7 @@ theorem remark1_three_mul_two_pow (r : ℕ) (hr : 1 ≤ r) :
       IsOptimalZCCS (3 * 2 ^ r) (2 ^ r) (3 * 2 ^ r) (2 ^ r) D :=
   theorem2_exists_optimal_zccs_of_pos 2 r hr (by decide)
 
-/-- **Remark 1 (`arXiv:2402.09757v1`, `main.tex:399-401`, second special case)**: choosing $p = 2$
+/-- **Remark 1 (`arXiv:2402.09757v3`, `main.tex:399-401`, second special case)**: choosing $p = 2$
 and any prime tuple $P_0, \dots, P_{L-1}$ yields an optimal
 $((\prod_{m = 0}^{L - 1} P_m) 2^r, 2^r, (\prod_{m = 0}^{L - 1} P_m) 2^r, 2^r)$-ZCCS for every
 $r \ge 1$. -/
@@ -790,7 +790,7 @@ theorem remark1_prod_primes_mul_two_pow {L : ℕ} (P : Fin L → ℕ) (hP : ∀ 
       IsOptimalZCCS ((∏ m : Fin L, P m) * 2 ^ r) (2 ^ r) ((∏ m : Fin L, P m) * 2 ^ r) (2 ^ r) D :=
   theorem2_exists_optimal_zccs 2 r L hr P hP
 
-/-- **Remark 1 (`arXiv:2402.09757v1`, `main.tex:399-401`, general $R \cdot 2^r$ family)**:
+/-- **Remark 1 (`arXiv:2402.09757v3`, `main.tex:399-401`, general $R \cdot 2^r$ family)**:
 for any positive integer $R \ge 1$ and $r \ge 1$, there exists an optimal
 $(R \cdot 2^r, 2^r, R \cdot 2^r, 2^r)$-ZCCS. -/
 theorem remark1_pos_mul_two_pow {R : ℕ} (hR : 1 ≤ R) (r : ℕ) (hr : 1 ≤ r) :

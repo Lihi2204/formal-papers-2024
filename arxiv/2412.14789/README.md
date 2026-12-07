@@ -1,5 +1,7 @@
 # On the Spread of Graph-Related Matrices (`arXiv:2412.14789`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (proved under standard Lean axioms) of:
 
 > Lele Liu, Yi-Zheng Fan, Yi Wang, and Wenyan Wang, *On the Spread of Graph-Related Matrices*, `arXiv:2412.14789` (`arXiv math.CO (2025)`).
@@ -37,7 +39,7 @@ The notes below record statement discrepancies observed during the Lean 4 formal
 - **Title**: *On the Spread of Graph-Related Matrices*
 - **Author(s)**: Lele Liu, Yi-Zheng Fan, Yi Wang, Wenyan Wang
 - **Copyright**: Copyright © 2025 Lele Liu, Yi-Zheng Fan, Yi Wang, Wenyan Wang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2412.14789 (`arXiv:2412.14789`); arXiv math.CO (2025)
+- **Source**: https://arxiv.org/abs/2412.14789 (`arXiv:2412.14789v2`); arXiv math.CO (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -25,7 +25,7 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 
 This module develops the first-order spatial Sobolev pair space and the Kato smoothing evolution
 Banach space $\mathcal{B} = C([0, T], X_0) \cap L^2(0, T, [H^1(0, L)]^2)$ for the boundary
-feedback stabilization of the Hirota–Satsuma system (`arXiv:2408.15705v1`):
+feedback stabilization of the Hirota–Satsuma system (`arXiv:2408.15705v2`):
 
 1. **Spatial $H^1$ pair space**: `SpatialH1 L` ($H^1(0, L) = W^{1,2}(0, L)$) and `SpatialH1Pair L`
    ($[H^1(0, L)]^2$), equipped with continuous linear value and weak-gradient operators
@@ -73,7 +73,7 @@ feedback stabilization of the Hirota–Satsuma system (`arXiv:2408.15705v1`):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2408.15705v1`):
+* `main.tex` (`arXiv:2408.15705v2`):
   * Section 1.1: Kato smoothing space
     $\mathcal{B} = C([0, T], X_0) \cap L^2(0, T, [H^1(0, L)]^2)$ with norm
     $\|(u, v)\|_{\mathcal{B}} = \sup_{t \in [0, T]} \|(u(t), v(t))\|_{X_0} +

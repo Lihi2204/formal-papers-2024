@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Robert Christian Subroto, "Wedderburn decomposition of commutative semisimple group algebras using
-the Combinatorial Nullstellensatz", arXiv:2406.11436 (v1), https://arxiv.org/abs/2406.11436.
+the Combinatorial Nullstellensatz", arXiv:2406.11436 (v2), https://arxiv.org/abs/2406.11436.
 Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -30,7 +30,7 @@ $\langle \vec{q} \rangle$ on $\prod_{i=1}^n \mathbb{Z}/m_i\mathbb{Z}$ and its
 greatest-common-divisor strata $\mathbb{Z}_m(d)$, corresponding to Subsections 4.4 and 4.5
 (Lemma 4.8, Lemma 4.9, Proposition 4.10, Theorem 4.11, Remark 4.12, and the numerical verification
 for $m = (5, 5)$, $q = 2$) of Robert Christian Subroto, *Wedderburn decomposition of commutative
-semisimple group algebras using the Combinatorial Nullstellensatz* (`arXiv:2406.11436v1`).
+semisimple group algebras using the Combinatorial Nullstellensatz* (`arXiv:2406.11436v2`).
 
 Building on `Papers.arxiv_2406_11436.ModularStrata`:
 - Every $\langle \vec{q} \rangle$-orbit starting in $\mathbb{Z}_m(d)$ remains in $\mathbb{Z}_m(d)$
@@ -74,7 +74,7 @@ Building on `Papers.arxiv_2406_11436.ModularStrata`:
 
 ## Source correspondence
 
-- `CiA_paper4_v1.tex` (`arXiv:2406.11436v1`, lines 964–1128):
+- `CiA_paper4_v1.tex` (`arXiv:2406.11436v2`, lines 964–1128):
   - Lemma 4.8 (`\label{LEMMA:orbit_contained}`, lines 964–972): `orbit_subset_gcdStratum`,
     `instMulActionQSubgroupGcdStratum`.
   - Lemma 4.9 (`\label{LEMMA:congruence_relation_preservation}`, lines 983–1000): `qDivUnitTuple`,
@@ -92,7 +92,7 @@ Building on `Papers.arxiv_2406_11436.ModularStrata`:
 
 ## Formalization Notes
 
-In `arXiv:2406.11436v1`, Section 4.4 displays two divisor-quotient indexing discrepancies in the
+In `arXiv:2406.11436v2`, Section 4.4 displays two divisor-quotient indexing discrepancies in the
 totient numerators of the orbit-counting formulas (while Remark 4.4(2) and the worked table for
 $m = (5, 5)$, $q = 2$ in Subsection 4.5 evaluate the intended counts):
 1. In Proposition 4.10 (`\label{PROP:local_orbit_structure}`, lines 1008–1010 and 1019) and

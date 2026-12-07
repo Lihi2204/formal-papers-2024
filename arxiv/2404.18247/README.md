@@ -1,18 +1,20 @@
-# Classical Integrability in the Presence of a Cosmological Constant (`arXiv:2404.18247v1`)
+# Classical Integrability in the Presence of a Cosmological Constant (`arXiv:2404.18247v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Classical integrability in the presence of a cosmological constant: analytic and machine learning results*
 - **Author(s)**: Gabriel Lopes Cardoso, Damián Mayorga Peña, Suresh Nampuri
 - **Copyright**: Copyright © 2024 Gabriel Lopes Cardoso, Damián Mayorga Peña, Suresh Nampuri (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2404.18247 (`arXiv:2404.18247v1`); DOI: https://doi.org/10.1002/prop.202400267; Fortschr. Phys. 2025, 2400267
+- **Source**: https://arxiv.org/abs/2404.18247 (`arXiv:2404.18247v3`); DOI: https://doi.org/10.1002/prop.202400267; Fortschr. Phys. 2025, 2400267
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This formalization verifies all analytic definitions, derivations, Lax pair constructions, symplectic Hamilton–Lagrange reductions, asymptotic flat limits, and conserved-current theorems in `fortschr.tex` (`arXiv:2404.18247v1`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+This formalization verifies all analytic definitions, derivations, Lax pair constructions, symplectic Hamilton–Lagrange reductions, asymptotic flat limits, and conserved-current theorems in `fortschr.tex` (`arXiv:2404.18247v3`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - **2D Dimensional Reduction, Appendix A Variations, and Flat EOMs (Section 2, Appendix A)**: 2D Hodge star algebra (`lam^2 = 1`), Maurer–Cartan zero-curvature and variation identities, scalar target-space variation (`L₂ → ∇^μ(rhot A_μ) = rhot G`) and trace contraction, curved-2D metric variations (Appendix A) and specialization to flat-metric EOMs, independence of the `(v, v)` Einstein equation, 2D solvability and consistency identities, and reduction to the `rhot = h(ρ) g(v)` solution subspace with `V = 0` integration (`FieldEquations2D.lean`, `Subspace2D.lean`).
 - **Breitenlohner–Maison and Modified Linear Systems (Section 3)**: spectral parameter `τ` curve derivatives, dual-coordinate Hodge star Cauchy–Riemann and harmonicity equations (`λ ∂_ρ² rhot₀ + ∂_v² rhot₀ = 0`), `V = 0` Breitenlohner–Maison Lax pair compatibility, `V ≠ 0` modified Lax pair compatibility retaining the exact `[A_ρ, Ω]` commutator residual, and `SL(2, ℝ)/SO(2)` coset realizations for `AdS₄`-Schwarzschild and `AdS₄` alongside their `Filter.Tendsto` `L → +∞` and `m → 0⁺` flat limits (`ModifiedBMSystem.lean`, `CosetExamples2D.lean`).
@@ -21,7 +23,7 @@ This formalization verifies all analytic definitions, derivations, Lax pair cons
 
 **Scope Boundaries**:
 - **Empirical ML experiments (Sections 6–7, Appendix C)**: TensorFlow neural-network loss training runs and empirical Mathematica/TensorFlow polynomial regression weights are computational training experiments rather than mathematical theorems; the underlying mathematical Lax gauge-invariance statement (Eq. (132) in Section 6) is formalized in full in [`Papers/arxiv_2404_18247/AnalyticLax1D.lean`](Papers/arxiv_2404_18247/AnalyticLax1D.lean).
-- **Source Discrepancies**: Four mathematical statement discrepancies in `arXiv:2404.18247v1` are documented with machine-checked counterexamples and sharp repairs in [Formalization Notes](#formalization-notes) and [`Papers/arxiv_2404_18247/Errata.lean`](Papers/arxiv_2404_18247/Errata.lean).
+- **Source Discrepancies**: Four mathematical statement discrepancies in `arXiv:2404.18247v3` are documented with machine-checked counterexamples and sharp repairs in [Formalization Notes](#formalization-notes) and [`Papers/arxiv_2404_18247/Errata.lean`](Papers/arxiv_2404_18247/Errata.lean).
 
 ## Module Map
 
@@ -42,7 +44,7 @@ This formalization verifies all analytic definitions, derivations, Lax pair cons
 ## Formalization Notes
 
 This section records mathematical statement discrepancies identified in
-`arXiv:2404.18247v1` during formalization,
+`arXiv:2404.18247v3` during formalization,
 together with machine-checked counterexamples and repairs verified in
 [`Papers/arxiv_2404_18247/Errata.lean`](Papers/arxiv_2404_18247/Errata.lean),
 [`Papers/arxiv_2404_18247/Subspace2D.lean`](Papers/arxiv_2404_18247/Subspace2D.lean),

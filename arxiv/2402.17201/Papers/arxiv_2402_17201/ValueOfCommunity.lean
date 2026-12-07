@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ahmed S. Alahmed, Guido Cavraro, Andrey
    Bernstein, Lang Tong, "A Decentralized Market Mechanism for Energy Communities under
-   Operating Envelopes", arXiv:2402.17201 (v1), https://arxiv.org/abs/2402.17201v1. Original paper
+   Operating Envelopes", arXiv:2402.17201 (v3), https://arxiv.org/abs/2402.17201v3. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
 
 Value of community (VoC) metrics (`\eqref{eq:VoCdef}`), measurability and integrability of
 `benchOptSurplus` and `memberVoC`, and Corollary 1, formalizing
-Section IV.A (`VoC.tex:1-29`) and `appendixB_v2/VoCPve.tex` of `arXiv:2402.17201v1`. (Theorem 2
+Section IV.A (`VoC.tex:1-29`) and `appendixB_v2/VoCPve.tex` of `arXiv:2402.17201v3`. (Theorem 2
 appears in `MemberLevelOEs.lean`, and Proposition 2 comparative statics appear in
 `OEMonotonicity.lean`, `BuyRateComparativeStatics.lean`, and `SellRateComparativeStatics.lean`.)
 

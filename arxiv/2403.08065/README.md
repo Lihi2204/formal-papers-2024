@@ -1,11 +1,13 @@
 # System Design Approach for Control of Differentially Private Dynamical Systems (`arXiv:2403.08065v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Raman Goyal, Dhrubajit Chowdhury, and Shantanu Rane, *"System Design Approach for Control of Differentially Private Dynamical Systems"* (`arXiv:2403.08065v1`), developed under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2403_08065` on top of canonical carriers from `Mathlib`, `TauCeti`, and `PaperLib`.
 
 ## Scope
 
 - **Axiom profile**: Every theorem, lemma, corollary, and counterexample in `Papers/arxiv_2403_08065/` and its supporting `PaperLib` modules is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
-- **Theoretical coverage**: All 10 formalizable compiled items in `main.tex` (`arXiv:2403.08065v1`, compiled lines 1–754) are formalized:
+- **Theoretical coverage**: All 10 formalizable compiled items in `main.tex` (`arXiv:2403.08065v1`, 842 compiled lines with lines 761–840 commented out) are formalized:
   - **Section 2**: Definitions 1–3 and Lemma 1 (with a formal counterexample to the duplicate $\beta$ factor and repaired nonlinear and linear Gaussian mechanism guarantees; see [Formalization Notes](#formalization-notes)).
   - **Section 3**: LTI state-space plant, dynamic feedback controller, adversary estimators, Lemma 2 (shift-invariant LTI trajectory Gaussian mechanism on $\ell^2(\mathbb{N}; \mathbb{R}^n)$ and causal Schur-stable state-space realizations, under the standing high-privacy hypothesis $\delta \in (0, 1/2)$ from Definition 3), the dual privacy-maximization and performance-minimization optimization formulations, and Lemma 3 (repaired scalar trace lower bounds on *a posteriori* and *a priori* Kalman error covariances together with an explicit $2 \times 2$ counterexample to the matrix Loewner inequality; see [Formalization Notes](#formalization-notes)).
   - **Section 4**: Scherer–Gahinet–Chilali congruence linearization, Theorem 1 (full-order controller and estimator LMI co-design under a communication-channel adversary, Schur stability, and dynamic controller factorization), Theorem 2 (direct-sensor adversary LMI co-design and adversary comparison), Luenberger error-coordinate decoupling for unstable plants, and Corollaries 1–2 (unstable-system LMI co-design under both adversary models, output-noise dominance, and an explicit open-loop unstable double-integrator witness).
@@ -34,11 +36,11 @@ Lean 4 formalization of Raman Goyal, Dhrubajit Chowdhury, and Shantanu Rane, *"S
 
 ## Formalization Notes
 
-All citations below refer to compiled text in `main.tex` (`arXiv:2403.08065v1`, ending at `\end{document}` on line 754).
+All citations below refer to compiled text in `main.tex` (`arXiv:2403.08065v1`, ending at `\end{document}` on line 842).
 
 ### 1. Duplicate Adjacency Parameter $\beta$ in Lemma 1 (Section 2)
 
-- **Source location**: Section `\label{s:DP}`, Definition 2 (line 139) and Lemma 1 (lines 154–156) of `arXiv:2403.08065v1`.
+- **Source location**: Section 2 (Review of Differential Privacy), Definition 2 (line 139) and Lemma 1 (lines 154–156) of `arXiv:2403.08065v1`.
 - **Discrepancy**: Definition 2 defines the $p$-norm sensitivity of $\mathcal{G}$ as
   $$\Delta_p \mathcal{G} := \sup_{x, \tilde{x} \mid \operatorname{Adj}_\beta(x, \tilde{x}) = 1} \|\mathcal{G}(x) - \mathcal{G}(\tilde{x})\|_p,$$
   so $\Delta_2 \mathcal{G}$ already incorporates the adjacency radius $\beta$ (for instance, $\Delta_2 \mathcal{G} = \beta \|\mathcal{G}\|$ when $\mathcal{G}$ is bounded linear). Lemma 1 then states the sufficient noise standard deviation condition $\sigma \ge \Delta_2 \mathcal{G} \cdot \beta \cdot \kappa(\delta, \varepsilon)$, multiplying by $\beta$ a second time. Whenever $\beta < 1$, this relaxes $\sigma$ below $\Delta_2 \mathcal{G} \cdot \kappa(\delta, \varepsilon)$ and fails to guarantee $(\varepsilon, \delta)$-differential privacy.
@@ -49,7 +51,7 @@ All citations below refer to compiled text in `main.tex` (`arXiv:2403.08065v1`, 
 
 ### 2. Matrix Loewner Inequality in Lemma 3 and Proof Typography (Section 3)
 
-- **Source location**: Section `\label{s:prob}`, Lemma 3 (lines 220–233) of `arXiv:2403.08065v1`.
+- **Source location**: Section 3 (Problem Formulation), Lemma 3 (lines 220–233) of `arXiv:2403.08065v1`.
 - **Discrepancy**:
   1. Lemma 3 asserts that when $\delta \in [10^{-5}, 10^{-1}]$, $\sigma = \bar{S}(C)\,\beta\,\kappa(\delta, \varepsilon)$, and
      $$\varepsilon \le \left( \frac{\bar{S}(C)^2 \beta^2 \bigl(n_x - \operatorname{tr}(\underbar{E})\,\underline{\lambda}(\Psi)^{-1}\bigr)}{\operatorname{tr}(\underbar{E})\, C_u^2} \right)^{1/2},$$

@@ -46,7 +46,7 @@ intervals $H = \bigcup_{h \in S} [h, h+1) \subset \mathbb{R}$, proving $\Gamma =
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2410.12387v1`), §7 (`\label{sec:no-cube}`,
+* `main.tex` (`arXiv:2410.12387v2`), §7 (`\label{sec:no-cube}`,
   lines 972–1162): `\label{new-zeros}` and `\label{thm:intervals}`.
 -/
 

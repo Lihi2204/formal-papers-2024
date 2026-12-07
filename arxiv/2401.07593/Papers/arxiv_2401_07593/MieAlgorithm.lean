@@ -67,7 +67,11 @@ covering:
   `segmentSamplePoint_mem_segment`, `segmentSamplePoint_zero`, `segmentSamplePoint_last`,
   `LargestEmptySphere.segmentSampleCenters`, `segmentSampleCenters_def`,
   `mem_segmentSampleCenters_iff`, `segmentSampleCenters_nonempty`,
-  `segmentSampleCenters_subset_segment`
+  `segmentSampleCenters_subset_segment`, `LargestEmptySphere.dvSegmentSampleCenters`,
+  `dvSegmentSampleCenters_def`, `mem_dvSegmentSampleCenters_iff`,
+  `self_mem_dvSegmentSampleCenters`, `left_mem_dvSegmentSampleCenters`,
+  `right_mem_dvSegmentSampleCenters`, `dvSegmentSampleCenters_nonempty`,
+  `dvSegmentSampleCenters_subset_segment`, `card_dvSegmentSampleCenters_le`
 * `LargestEmptySphere.candidateSpheres`, `candidateSpheres_def`, `mem_candidateSpheres_iff`,
   `candidateSpheres_nonempty_iff`, `candidateSpheres_empty`, `candidateSpheres_singleton`,
   `LargestEmptySphere.selectMaxRadiusSphere`, `selectMaxRadiusSphere_def`,
@@ -75,30 +79,44 @@ covering:
   `selectMaxRadiusSphere_isFeasibleEmptySphere`, `selectMaxRadiusSphere_disjoint_ball`,
   `selectMaxRadiusSphere_le_largest`, `segmentSample_approx_clearanceRadius`,
   `selectMaxRadiusSphere_segmentSample_isFeasibleEmptySphere`,
+  `selectMaxRadiusSphere_mono_centers`,
+  `clearanceRadius_anchor_le_selectMaxRadiusSphere_dvSegmentSample`,
+  `dvSegmentSample_approx_clearanceRadius`, `three_le_card_of_interiorCloud_nonempty`,
+  `exists_dvSegmentSample_for_isBestHullSegment`,
+  `LargestEmptySphere.mieLoopCenters`, `mieLoopCenters_zero`, `mieLoopCenters_succ`,
+  `LargestEmptySphere.mieLoopContacts`, `mieLoopContacts_def`,
+  `LargestEmptySphere.mieLoopSpheres`, `mieLoopSpheres_def`,
+  `mieLoopCenters_mono`, `mieLoopContacts_mono`, `mieLoopContacts_subset`, `mieLoopSpheres_mono`,
+  `mieLoop_stabilizes_from`, `exists_mieLoop_termination`,
+  `selectMaxRadiusSphere_mieLoop_isFeasibleEmptySphere`,
   `selectMaxRadiusSphere_segmentSample_le_largest_finThree`
 
 ## Source correspondence
 
 * `Largest_Empty_Sphere_Problem_4.tex`:
   - Section 4 (lines 160--203), Void Shape Construction (lines 228--240), and Section 4.2 /
-    Table 1 (`\label{table:algorithm 1}`, lines 253--285):
+    Table 1 (lines 253--285):
     - Step 6 (DV point selection on `L^{best}_{ij}`): `IsDVPointOnSegment`,
       `exists_isDVPointOnSegment_of_mem`, `exists_isDVPointOnSegment_of_isBestHullSegment`,
       `exists_max_clearanceRadius_on_segment`, `two_le_card_contactSites_of_isMaxOn_openSegment`,
       `isDVPointOnSegment_of_isMaxOn_openSegment`.
-    - Step 7 (dynamic hypothetical sphere along `L^{best}_{ij}` with parameter $3 \le k \le n$):
-      `expandingSphere`, `segmentSamplePoint`, `segmentSampleCenters`,
-      `segmentSample_approx_clearanceRadius`.
-    - Steps 8 and 11--12 (MIE points $C^{\mathrm{MIE}} \subseteq P$ and termination, lines
-      277--281, 325--330): `mieContactPoints`, `mieContactPoints_subset`,
-      `exists_stabilization_of_monotone_mieChain`, `exists_stabilization_of_monotone_mieCenters`.
+    - Step 7 (dynamic hypothetical sphere along `L^{best}_{ij}` starting from a DV point with
+      parameter $3 \le k \le n$): `expandingSphere`, `segmentSamplePoint`, `segmentSampleCenters`,
+      `dvSegmentSampleCenters`, `segmentSample_approx_clearanceRadius`,
+      `dvSegmentSample_approx_clearanceRadius`, `three_le_card_of_interiorCloud_nonempty`,
+      `exists_dvSegmentSample_for_isBestHullSegment`.
+    - Steps 8 and 11--12 (MIE points $C^{\mathrm{MIE}} \subseteq P$ and iterative loop
+      termination, lines 277--281, 325--330): `mieContactPoints`, `mieContactPoints_subset`,
+      `exists_stabilization_of_monotone_mieChain`, `exists_stabilization_of_monotone_mieCenters`,
+      `mieLoopCenters`, `mieLoopContacts`, `mieLoopSpheres`, `exists_mieLoop_termination`.
     - Steps 9--10 and 13 (candidate set $S^{\mathrm{LES}}$ and maximal radius selection, lines
       180--181, 254--260, 278--282, 350--362): `candidateSpheres`, `selectMaxRadiusSphere`,
       `selectMaxRadiusSphere_isFeasibleEmptySphere`, `selectMaxRadiusSphere_disjoint_ball`,
-      `selectMaxRadiusSphere_le_largest`.
+      `selectMaxRadiusSphere_le_largest`,
+      `selectMaxRadiusSphere_mieLoop_isFeasibleEmptySphere`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2401_07593
 
@@ -124,10 +142,10 @@ lemma isDVPointOnSegment_def (P : Finset E) (u v c : E) :
       (c ∈ segment ℝ u v ∧
         ∃ p₁ ∈ P, ∃ p₂ ∈ P, p₁ ≠ p₂ ∧
           c ∈ Metric.voronoiCell (P : Set E) p₁ ∩ Metric.voronoiCell (P : Set E) p₂) :=
-  rfl
+  by rfl
 
 /-- Unfolding equivalence for `IsDVPointOnSegment`. -/
-@[simp, grind =]
+@[grind =]
 lemma isDVPointOnSegment_iff {P : Finset E} {u v c : E} :
     IsDVPointOnSegment P u v c ↔
       c ∈ segment ℝ u v ∧
@@ -435,19 +453,19 @@ noncomputable def expandingSphere (P : Finset X) (hP : P.Nonempty) (c : X) :
 /-- Definitional equality for `expandingSphere`. -/
 lemma expandingSphere_def (P : Finset X) (hP : P.Nonempty) (c : X) :
     expandingSphere P hP c = ⟨c, clearanceRadius P hP c⟩ :=
-  rfl
+  by rfl
 
 /-- The center of `expandingSphere P hP c` is `c`. -/
 @[simp]
 lemma expandingSphere_center (P : Finset X) (hP : P.Nonempty) (c : X) :
     (expandingSphere P hP c).center = c :=
-  rfl
+  by rfl
 
 /-- The radius of `expandingSphere P hP c` is `clearanceRadius P hP c`. -/
 @[simp]
 lemma expandingSphere_radius (P : Finset X) (hP : P.Nonempty) (c : X) :
     (expandingSphere P hP c).radius = clearanceRadius P hP c :=
-  rfl
+  by rfl
 
 /-- `expandingSphere P hP c` is an empty circle relative to `P`. -/
 theorem expandingSphere_isEmptyCircle (P : Finset X) (hP : P.Nonempty) (c : X) :
@@ -498,10 +516,10 @@ lemma mieContactPoints_def (P : Finset X) (hP : P.Nonempty) (centers : Finset X)
     mieContactPoints P hP centers = by
       classical
       exact centers.biUnion (fun c ↦ EuclideanGeometry.contactSites P c (clearanceRadius P hP c)) :=
-  rfl
+  by rfl
 
 /-- Membership characterization for `mieContactPoints`. -/
-@[simp, grind =]
+@[grind =]
 lemma mem_mieContactPoints_iff {P : Finset X} (hP : P.Nonempty) {centers : Finset X} {p : X} :
     p ∈ mieContactPoints P hP centers ↔
       ∃ c ∈ centers, p ∈ EuclideanGeometry.contactSites P c (clearanceRadius P hP c) := by
@@ -528,14 +546,14 @@ theorem mieContactPoints_mono (P : Finset X) (hP : P.Nonempty) {C₁ C₂ : Fins
 lemma mieContactPoints_empty (P : Finset X) (hP : P.Nonempty) :
     mieContactPoints P hP ∅ = ∅ := by
   ext p
-  simp
+  simp [mem_mieContactPoints_iff]
 
 /-- For a singleton center `{c}`, `mieContactPoints` equals the contact sites at `c`. -/
 @[simp]
 lemma mieContactPoints_singleton (P : Finset X) (hP : P.Nonempty) (c : X) :
     mieContactPoints P hP {c} = EuclideanGeometry.contactSites P c (clearanceRadius P hP c) := by
   ext p
-  simp
+  simp [mem_mieContactPoints_iff]
 
 end MIEContactPoints
 
@@ -588,17 +606,19 @@ variable {E : Type*} [AddCommGroup E] [Module ℝ E]
 /-- The `m`-th uniformly spaced sample point along `[u, v]` using `k` grid points
 (`m / (k - 1)` in affine coordinates). -/
 noncomputable def segmentSamplePoint (u v : E) (k : ℕ) (m : Fin k) : E :=
-  AffineMap.lineMap u v ((m : ℝ) / ((k - 1 : ℕ) : ℝ))
+  if k ≤ 1 then u else AffineMap.lineMap u v ((m : ℝ) / ((k - 1 : ℕ) : ℝ))
 
 /-- Definitional equality for `segmentSamplePoint`. -/
 lemma segmentSamplePoint_def (u v : E) (k : ℕ) (m : Fin k) :
-    segmentSamplePoint u v k m = AffineMap.lineMap u v ((m : ℝ) / ((k - 1 : ℕ) : ℝ)) :=
-  rfl
+    segmentSamplePoint u v k m =
+      if k ≤ 1 then u else AffineMap.lineMap u v ((m : ℝ) / ((k - 1 : ℕ) : ℝ)) :=
+  by rfl
 
 /-- For `2 ≤ k`, every sample point `segmentSamplePoint u v k m` belongs to `segment ℝ u v`. -/
 theorem segmentSamplePoint_mem_segment (u v : E) {k : ℕ} (hk : 2 ≤ k) (m : Fin k) :
     segmentSamplePoint u v k m ∈ segment ℝ u v := by
   rw [segmentSamplePoint_def]
+  simp only [show ¬ k ≤ 1 by omega, ↓reduceIte]
   have hk1 : (0 : ℝ) < ((k - 1 : ℕ) : ℝ) := Nat.cast_pos.mpr (by omega)
   have hm_le : (m : ℝ) ≤ ((k - 1 : ℕ) : ℝ) := by
     exact_mod_cast (by have := m.isLt; omega : (m : ℕ) ≤ k - 1)
@@ -609,13 +629,13 @@ theorem segmentSamplePoint_mem_segment (u v : E) {k : ℕ} (hk : 2 ≤ k) (m : F
 @[simp]
 lemma segmentSamplePoint_zero (u v : E) {k : ℕ} (hk : 0 < k) :
     segmentSamplePoint u v k ⟨0, hk⟩ = u := by
-  simp [segmentSamplePoint_def]
+  by_cases hk1 : k ≤ 1 <;> simp [segmentSamplePoint_def, hk1]
 
 /-- For `2 ≤ k`, the final sample point (`m = k - 1`) equals the ending endpoint `v`. -/
 lemma segmentSamplePoint_last (u v : E) {k : ℕ} (hk : 2 ≤ k) :
     segmentSamplePoint u v k ⟨k - 1, by omega⟩ = v := by
   have hk1 : ((k - 1 : ℕ) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-  simp [segmentSamplePoint_def, div_self hk1]
+  simp [segmentSamplePoint_def, show ¬ k ≤ 1 by omega, div_self hk1]
 
 /-- The finite set of `k` uniformly spaced sample centers along `[u, v]`. -/
 noncomputable def segmentSampleCenters (u v : E) (k : ℕ) : Finset E := by
@@ -627,10 +647,10 @@ lemma segmentSampleCenters_def (u v : E) (k : ℕ) :
     segmentSampleCenters u v k = by
       classical
       exact Finset.univ.image (segmentSamplePoint u v k) :=
-  rfl
+  by rfl
 
 /-- Membership characterization for `segmentSampleCenters`. -/
-@[simp, grind =]
+@[grind =]
 lemma mem_segmentSampleCenters_iff {u v : E} {k : ℕ} {c : E} :
     c ∈ segmentSampleCenters u v k ↔ ∃ m : Fin k, segmentSamplePoint u v k m = c := by
   classical
@@ -648,6 +668,77 @@ theorem segmentSampleCenters_subset_segment (u v : E) {k : ℕ} (hk : 2 ≤ k) :
   intro c hc
   rcases mem_segmentSampleCenters_iff.mp (Finset.mem_coe.mp hc) with ⟨m, rfl⟩
   exact segmentSamplePoint_mem_segment u v hk m
+
+/-- Bidirectional segment discretization anchored at `c₀` (typically a DV point on `[u, v]`):
+starts at `c₀` (`m = 0` on both branches) and steps toward both `u` and `v` in `k` uniform
+steps per half-segment. -/
+noncomputable def dvSegmentSampleCenters (u v c₀ : E) (k : ℕ) : Finset E := by
+  classical
+  exact segmentSampleCenters c₀ u k ∪ segmentSampleCenters c₀ v k
+
+/-- Definitional equality for `dvSegmentSampleCenters`. -/
+lemma dvSegmentSampleCenters_def (u v c₀ : E) (k : ℕ) :
+    dvSegmentSampleCenters u v c₀ k = by
+      classical
+      exact segmentSampleCenters c₀ u k ∪ segmentSampleCenters c₀ v k :=
+  by rfl
+
+/-- Membership characterization for `dvSegmentSampleCenters`. -/
+@[simp, grind =]
+lemma mem_dvSegmentSampleCenters_iff {u v c₀ : E} {k : ℕ} {c : E} :
+    c ∈ dvSegmentSampleCenters u v c₀ k ↔
+      c ∈ segmentSampleCenters c₀ u k ∨ c ∈ segmentSampleCenters c₀ v k := by
+  classical
+  rw [dvSegmentSampleCenters_def, Finset.mem_union]
+
+/-- For `0 < k`, the anchor point `c₀` belongs to `dvSegmentSampleCenters u v c₀ k`. -/
+lemma self_mem_dvSegmentSampleCenters (u v c₀ : E) {k : ℕ} (hk : 0 < k) :
+    c₀ ∈ dvSegmentSampleCenters u v c₀ k :=
+  mem_dvSegmentSampleCenters_iff.mpr
+    (Or.inl (mem_segmentSampleCenters_iff.mpr ⟨⟨0, hk⟩, segmentSamplePoint_zero c₀ u hk⟩))
+
+/-- For `2 ≤ k`, endpoint `u` belongs to `dvSegmentSampleCenters u v c₀ k`. -/
+lemma left_mem_dvSegmentSampleCenters (u v c₀ : E) {k : ℕ} (hk : 2 ≤ k) :
+    u ∈ dvSegmentSampleCenters u v c₀ k :=
+  mem_dvSegmentSampleCenters_iff.mpr
+    (Or.inl (mem_segmentSampleCenters_iff.mpr ⟨⟨k - 1, by omega⟩, segmentSamplePoint_last c₀ u hk⟩))
+
+/-- For `2 ≤ k`, endpoint `v` belongs to `dvSegmentSampleCenters u v c₀ k`. -/
+lemma right_mem_dvSegmentSampleCenters (u v c₀ : E) {k : ℕ} (hk : 2 ≤ k) :
+    v ∈ dvSegmentSampleCenters u v c₀ k :=
+  mem_dvSegmentSampleCenters_iff.mpr
+    (Or.inr (mem_segmentSampleCenters_iff.mpr ⟨⟨k - 1, by omega⟩, segmentSamplePoint_last c₀ v hk⟩))
+
+/-- For `0 < k`, `dvSegmentSampleCenters u v c₀ k` is nonempty. -/
+lemma dvSegmentSampleCenters_nonempty (u v c₀ : E) {k : ℕ} (hk : 0 < k) :
+    (dvSegmentSampleCenters u v c₀ k).Nonempty :=
+  ⟨c₀, self_mem_dvSegmentSampleCenters u v c₀ hk⟩
+
+/-- Whenever `c₀ ∈ segment ℝ u v` and `2 ≤ k`, all points of `dvSegmentSampleCenters u v c₀ k`
+lie on `segment ℝ u v`. -/
+theorem dvSegmentSampleCenters_subset_segment {u v c₀ : E} (hc₀ : c₀ ∈ segment ℝ u v)
+    {k : ℕ} (hk : 2 ≤ k) :
+    (dvSegmentSampleCenters u v c₀ k : Set E) ⊆ segment ℝ u v := by
+  intro c hc
+  rw [Finset.mem_coe, mem_dvSegmentSampleCenters_iff] at hc
+  rcases hc with hc | hc
+  · exact (convex_segment u v).segment_subset hc₀ (left_mem_segment ℝ u v)
+      (segmentSampleCenters_subset_segment c₀ u hk hc)
+  · exact (convex_segment u v).segment_subset hc₀ (right_mem_segment ℝ u v)
+      (segmentSampleCenters_subset_segment c₀ v hk hc)
+
+/-- Cardinality bound for `dvSegmentSampleCenters`. -/
+lemma card_dvSegmentSampleCenters_le (u v c₀ : E) (k : ℕ) :
+    (dvSegmentSampleCenters u v c₀ k).card ≤ 2 * k := by
+  classical
+  have h1 : (segmentSampleCenters c₀ u k).card ≤ k := by
+    rw [segmentSampleCenters_def]
+    exact Finset.card_image_le.trans (by simp)
+  have h2 : (segmentSampleCenters c₀ v k).card ≤ k := by
+    rw [segmentSampleCenters_def]
+    exact Finset.card_image_le.trans (by simp)
+  rw [dvSegmentSampleCenters_def]
+  exact (Finset.card_union_le _ _).trans (by omega)
 
 end SegmentDiscretization
 
@@ -667,10 +758,10 @@ lemma candidateSpheres_def (P : Finset X) (hP : P.Nonempty) (centers : Finset X)
     candidateSpheres P hP centers = by
       classical
       exact centers.image (expandingSphere P hP) :=
-  rfl
+  by rfl
 
 /-- Membership characterization for `candidateSpheres`. -/
-@[simp, grind =]
+@[grind =]
 lemma mem_candidateSpheres_iff {P : Finset X} (hP : P.Nonempty) {centers : Finset X}
     {s : EuclideanGeometry.Sphere X} :
     s ∈ candidateSpheres P hP centers ↔ ∃ c ∈ centers, expandingSphere P hP c = s := by
@@ -689,14 +780,14 @@ lemma candidateSpheres_nonempty_iff {P : Finset X} {hP : P.Nonempty} {centers : 
 lemma candidateSpheres_empty (P : Finset X) (hP : P.Nonempty) :
     candidateSpheres P hP ∅ = ∅ := by
   ext s
-  simp
+  simp [mem_candidateSpheres_iff]
 
 /-- For a singleton center `{c}`, `candidateSpheres` is `{expandingSphere P hP c}`. -/
 @[simp]
 lemma candidateSpheres_singleton (P : Finset X) (hP : P.Nonempty) (c : X) :
     candidateSpheres P hP {c} = {expandingSphere P hP c} := by
   ext s
-  simp [eq_comm]
+  simp [mem_candidateSpheres_iff, eq_comm]
 
 /-- Selects a sphere of maximum radius from a nonempty finite collection `S` of candidate
 spheres (Step 13). -/
@@ -711,7 +802,7 @@ lemma selectMaxRadiusSphere_def (S : Finset (EuclideanGeometry.Sphere X)) (hS : 
       by
         classical
         exact Classical.choose (Finset.exists_max_image S (fun s ↦ s.radius) hS) :=
-  rfl
+  by rfl
 
 /-- The selected sphere `selectMaxRadiusSphere S hS` belongs to `S`. -/
 theorem selectMaxRadiusSphere_mem (S : Finset (EuclideanGeometry.Sphere X)) (hS : S.Nonempty) :
@@ -811,7 +902,9 @@ theorem segmentSample_approx_clearanceRadius (P : Finset E) (hP : P.Nonempty) (u
     have hdiff : AffineMap.lineMap u v t - c_m =
         (t - (m_nat : ℝ) / (N : ℝ)) • (v - u) := by
       dsimp only [c_m, N]
-      rw [segmentSamplePoint_def, AffineMap.lineMap_apply_module', AffineMap.lineMap_apply_module']
+      rw [segmentSamplePoint_def]
+      simp only [show ¬ k ≤ 1 by omega, ↓reduceIte,
+        AffineMap.lineMap_apply_module', AffineMap.lineMap_apply_module']
       simp only [m]
       rw [sub_smul]
       abel
@@ -869,7 +962,373 @@ theorem selectMaxRadiusSphere_segmentSample_isFeasibleEmptySphere (P : Finset E)
   exact selectMaxRadiusSphere_isFeasibleEmptySphere P (hInt.mono (interiorCloud_subset P))
     (segmentSampleCenters_nonempty (by omega)) hsub
 
+/-- Any point on `[u, v]` lies on `[c₀, u]` or `[c₀, v]` whenever `c₀ ∈ segment ℝ u v`. -/
+private lemma mem_segment_split_at {u v c₀ c : E} (hc₀ : c₀ ∈ segment ℝ u v)
+    (hc : c ∈ segment ℝ u v) : c ∈ segment ℝ c₀ u ∨ c ∈ segment ℝ c₀ v := by
+  rw [segment_eq_image_lineMap] at hc₀ hc
+  rcases hc₀ with ⟨t₀, ⟨ht00, ht01⟩, rfl⟩
+  rcases hc with ⟨t, ⟨ht0, ht1⟩, rfl⟩
+  by_cases hle : t ≤ t₀
+  · left
+    by_cases ht0_zero : t₀ = 0
+    · have ht_zero : t = 0 := le_antisymm (hle.trans_eq ht0_zero) ht0
+      subst ht0_zero ht_zero
+      simp
+    · have ht0_pos : 0 < t₀ := lt_of_le_of_ne ht00 (Ne.symm ht0_zero)
+      rw [segment_eq_image_lineMap]
+      refine ⟨(t₀ - t) / t₀,
+        ⟨div_nonneg (sub_nonneg.mpr hle) ht0_pos.le,
+         (div_le_one ht0_pos).mpr (by linarith)⟩, ?_⟩
+      rw [AffineMap.lineMap_apply_module, AffineMap.lineMap_apply_module,
+        AffineMap.lineMap_apply_module]
+      have h1 : (1 - (t₀ - t) / t₀) * (1 - t₀) + (t₀ - t) / t₀ = 1 - t := by
+        field_simp [ht0_pos.ne']; ring
+      have h2 : (1 - (t₀ - t) / t₀) * t₀ = t := by
+        field_simp [ht0_pos.ne']; ring
+      calc (1 - (t₀ - t) / t₀) • ((1 - t₀) • u + t₀ • v) + ((t₀ - t) / t₀) • u
+          = ((1 - (t₀ - t) / t₀) * (1 - t₀) + (t₀ - t) / t₀) • u +
+            ((1 - (t₀ - t) / t₀) * t₀) • v := by module
+        _ = (1 - t) • u + t • v := by rw [h1, h2]
+  · right
+    have hge : t₀ ≤ t := le_of_not_ge hle
+    by_cases ht0_one : t₀ = 1
+    · have ht_one : t = 1 := le_antisymm ht1 (ht0_one ▸ hge)
+      subst ht0_one ht_one
+      simp
+    · have h1_pos : 0 < 1 - t₀ := sub_pos.mpr (lt_of_le_of_ne ht01 ht0_one)
+      rw [segment_eq_image_lineMap]
+      refine ⟨(t - t₀) / (1 - t₀),
+        ⟨div_nonneg (sub_nonneg.mpr hge) h1_pos.le,
+         (div_le_one h1_pos).mpr (by linarith)⟩, ?_⟩
+      rw [AffineMap.lineMap_apply_module, AffineMap.lineMap_apply_module,
+        AffineMap.lineMap_apply_module]
+      have h1 : (1 - (t - t₀) / (1 - t₀)) * (1 - t₀) = 1 - t := by
+        field_simp [h1_pos.ne']; ring
+      have h2 : (1 - (t - t₀) / (1 - t₀)) * t₀ + (t - t₀) / (1 - t₀) = t := by
+        field_simp [h1_pos.ne']; ring
+      calc (1 - (t - t₀) / (1 - t₀)) • ((1 - t₀) • u + t₀ • v) + ((t - t₀) / (1 - t₀)) • v
+          = ((1 - (t - t₀) / (1 - t₀)) * (1 - t₀)) • u +
+            ((1 - (t - t₀) / (1 - t₀)) * t₀ + (t - t₀) / (1 - t₀)) • v := by module
+        _ = (1 - t) • u + t • v := by rw [h1, h2]
+
+private lemma dist_anchor_le_dist_endpoints {u v c₀ : E} (hc₀ : c₀ ∈ segment ℝ u v) :
+    dist c₀ u ≤ dist u v ∧ dist c₀ v ≤ dist u v := by
+  rw [segment_eq_image_lineMap] at hc₀
+  rcases hc₀ with ⟨t₀, ⟨ht00, ht01⟩, rfl⟩
+  have hdu : dist (AffineMap.lineMap u v t₀) u = t₀ * dist u v := by
+    rw [AffineMap.lineMap_apply_module, dist_eq_norm, dist_comm, dist_eq_norm]
+    have heq : (1 - t₀) • u + t₀ • v - u = t₀ • (v - u) := by module
+    rw [heq, norm_smul, Real.norm_of_nonneg ht00]
+  have hdv : dist (AffineMap.lineMap u v t₀) v = (1 - t₀) * dist u v := by
+    rw [AffineMap.lineMap_apply_module, dist_eq_norm, dist_comm, dist_eq_norm]
+    have heq : (1 - t₀) • u + t₀ • v - v = (1 - t₀) • (u - v) := by module
+    rw [heq, norm_smul, Real.norm_of_nonneg (sub_nonneg.mpr ht01), norm_sub_rev]
+  rw [hdu, hdv]
+  exact ⟨mul_le_of_le_one_left dist_nonneg ht01,
+    mul_le_of_le_one_left dist_nonneg (by linarith)⟩
+
+omit [NormedSpace ℝ E] in
+/-- Selection from a superset of candidate centers yields at least as large a maximum radius. -/
+theorem selectMaxRadiusSphere_mono_centers (P : Finset E) (hP : P.Nonempty)
+    {C₁ C₂ : Finset E} (hC₁ : C₁.Nonempty) (hsub : C₁ ⊆ C₂) :
+    (selectMaxRadiusSphere (candidateSpheres P hP C₁)
+      (candidateSpheres_nonempty_iff.mpr hC₁)).radius ≤
+      (selectMaxRadiusSphere (candidateSpheres P hP C₂)
+        (candidateSpheres_nonempty_iff.mpr (hC₁.mono hsub))).radius := by
+  have hmem := selectMaxRadiusSphere_mem (candidateSpheres P hP C₁)
+    (candidateSpheres_nonempty_iff.mpr hC₁)
+  rcases (mem_candidateSpheres_iff hP).mp hmem with ⟨c, hc, hcs⟩
+  have hc₂ : expandingSphere P hP c ∈ candidateSpheres P hP C₂ :=
+    (mem_candidateSpheres_iff hP).mpr ⟨c, hsub hc, rfl⟩
+  rw [← hcs]
+  exact le_selectMaxRadiusSphere_radius (candidateSpheres P hP C₂)
+    (candidateSpheres_nonempty_iff.mpr (hC₁.mono hsub)) hc₂
+
+/-- The radius selected from the DV-anchored discretization `dvSegmentSampleCenters u v c₀ k`
+is at least the clearance radius at the anchor point `c₀`. -/
+theorem clearanceRadius_anchor_le_selectMaxRadiusSphere_dvSegmentSample (P : Finset E)
+    (hP : P.Nonempty) (u v c₀ : E) {k : ℕ} (hk : 0 < k) :
+    clearanceRadius P hP c₀ ≤
+      (selectMaxRadiusSphere (candidateSpheres P hP (dvSegmentSampleCenters u v c₀ k))
+        (candidateSpheres_nonempty_iff.mpr
+          (dvSegmentSampleCenters_nonempty u v c₀ hk))).radius := by
+  have hmem : expandingSphere P hP c₀ ∈
+      candidateSpheres P hP (dvSegmentSampleCenters u v c₀ k) :=
+    (mem_candidateSpheres_iff hP).mpr ⟨c₀, self_mem_dvSegmentSampleCenters u v c₀ hk, rfl⟩
+  simpa only [expandingSphere_radius] using
+    le_selectMaxRadiusSphere_radius (candidateSpheres P hP (dvSegmentSampleCenters u v c₀ k))
+      (candidateSpheres_nonempty_iff.mpr (dvSegmentSampleCenters_nonempty u v c₀ hk)) hmem
+
+/-- Approximation guarantee for the DV-anchored bidirectional segment discretization
+`dvSegmentSampleCenters u v c₀ k`: for `2 ≤ k` and `c₀ ∈ segment ℝ u v`, the selected sphere
+captures `clearanceRadius P hP c` for every `c ∈ segment ℝ u v` up to `dist u v / (2 * (k - 1))`. -/
+theorem dvSegmentSample_approx_clearanceRadius (P : Finset E) (hP : P.Nonempty)
+    {u v c₀ : E} (hc₀ : c₀ ∈ segment ℝ u v) {k : ℕ} (hk : 2 ≤ k) :
+    ∀ c ∈ segment ℝ u v,
+      clearanceRadius P hP c - dist u v / (2 * ((k - 1 : ℕ) : ℝ)) ≤
+        (selectMaxRadiusSphere (candidateSpheres P hP (dvSegmentSampleCenters u v c₀ k))
+          (candidateSpheres_nonempty_iff.mpr
+            (dvSegmentSampleCenters_nonempty u v c₀ (by omega)))).radius := by
+  intro c hc
+  have hk1_pos : (0 : ℝ) < ((k - 1 : ℕ) : ℝ) := Nat.cast_pos.mpr (by omega)
+  have hden_pos : (0 : ℝ) < 2 * ((k - 1 : ℕ) : ℝ) := by positivity
+  obtain ⟨hdu, hdv⟩ := dist_anchor_le_dist_endpoints hc₀
+  rcases mem_segment_split_at hc₀ hc with hc_u | hc_v
+  · have happrox := segmentSample_approx_clearanceRadius P hP c₀ u hk c hc_u
+    have hsub : segmentSampleCenters c₀ u k ⊆ dvSegmentSampleCenters u v c₀ k := by
+      intro x hx; exact mem_dvSegmentSampleCenters_iff.mpr (Or.inl hx)
+    have hmono := selectMaxRadiusSphere_mono_centers P hP
+      (segmentSampleCenters_nonempty (u := c₀) (v := u) (by omega)) hsub
+    have hdiv : dist c₀ u / (2 * ((k - 1 : ℕ) : ℝ)) ≤ dist u v / (2 * ((k - 1 : ℕ) : ℝ)) :=
+      div_le_div_of_nonneg_right hdu hden_pos.le
+    linarith
+  · have happrox := segmentSample_approx_clearanceRadius P hP c₀ v hk c hc_v
+    have hsub : segmentSampleCenters c₀ v k ⊆ dvSegmentSampleCenters u v c₀ k := by
+      intro x hx; exact mem_dvSegmentSampleCenters_iff.mpr (Or.inr hx)
+    have hmono := selectMaxRadiusSphere_mono_centers P hP
+      (segmentSampleCenters_nonempty (u := c₀) (v := v) (by omega)) hsub
+    have hdiv : dist c₀ v / (2 * ((k - 1 : ℕ) : ℝ)) ≤ dist u v / (2 * ((k - 1 : ℕ) : ℝ)) :=
+      div_le_div_of_nonneg_right hdv hden_pos.le
+    linarith
+
+/-- Whenever `interiorCloud P` is nonempty in a finite-dimensional real normed space, the cloud
+has cardinality at least `3` (justifying the parameter range `3 ≤ k ≤ n` in Section 4). -/
+theorem three_le_card_of_interiorCloud_nonempty [FiniteDimensional ℝ E]
+    (P : Finset E) (hInt : (interiorCloud P).Nonempty) : 3 ≤ P.card := by
+  have h1 : 1 ≤ (interiorCloud P).card := hInt.card_pos
+  have h2 : 2 ≤ (convexHullVertices P).card :=
+    two_le_card_convexHullVertices_of_interiorCloud_nonempty P hInt
+  have hsum := card_interiorCloud_add_card_convexHullVertices P
+  omega
+
+/-- Combined DV-anchored discretization theorem for an optimal hull segment (`3 ≤ k`):
+there exists a DV point `c_dv ∈ openSegment ℝ u v` such that the sphere selected from
+`dvSegmentSampleCenters u v c_dv k` is feasible inside `convexHull ℝ (P : Set E)`, dominates
+the DV-centered expanding sphere, and approximates `clearanceRadius` everywhere on `[u, v]`. -/
+theorem exists_dvSegmentSample_for_isBestHullSegment
+    (P : Finset E) (hInt : (interiorCloud P).Nonempty) {u v : E}
+    (hBest : IsBestHullSegment P hInt u v) {k : ℕ} (hk : 3 ≤ k) :
+    ∃ c_dv ∈ openSegment ℝ u v, IsDVPointOnSegment P u v c_dv ∧
+      let hP := hInt.mono (interiorCloud_subset P)
+      let centers := dvSegmentSampleCenters u v c_dv k
+      let s_sel := selectMaxRadiusSphere (candidateSpheres P hP centers)
+        (candidateSpheres_nonempty_iff.mpr (dvSegmentSampleCenters_nonempty u v c_dv (by omega)))
+      c_dv ∈ centers ∧
+      IsFeasibleEmptySphere P (convexHull ℝ (P : Set E)) s_sel ∧
+      (expandingSphere P hP c_dv).radius ≤ s_sel.radius ∧
+      (∀ c ∈ segment ℝ u v,
+        clearanceRadius P hP c - dist u v / (2 * ((k - 1 : ℕ) : ℝ)) ≤ s_sel.radius) := by
+  rcases exists_isDVPointOnSegment_of_isBestHullSegment P hInt hBest with ⟨c_dv, hc_open, hdv⟩
+  refine ⟨c_dv, hc_open, hdv, ?_⟩
+  have hk2 : 2 ≤ k := by omega
+  have hP := hInt.mono (interiorCloud_subset P)
+  have hc_seg : c_dv ∈ segment ℝ u v := openSegment_subset_segment ℝ u v hc_open
+  rcases (isBestHullSegment_iff P hInt u v).mp hBest with ⟨hu, hv, _, _⟩
+  have hsub : (dvSegmentSampleCenters u v c_dv k : Set E) ⊆ convexHull ℝ (P : Set E) := by
+    intro c hc
+    have hcs : c ∈ segment ℝ u v := dvSegmentSampleCenters_subset_segment hc_seg hk2 hc
+    exact (convex_convexHull ℝ (P : Set E)).segment_subset
+      (subset_convexHull ℝ (P : Set E) (convexHullVertices_subset P hu))
+      (subset_convexHull ℝ (P : Set E) (convexHullVertices_subset P hv)) hcs
+  exact ⟨self_mem_dvSegmentSampleCenters u v c_dv (by omega),
+    selectMaxRadiusSphere_isFeasibleEmptySphere P hP
+      (dvSegmentSampleCenters_nonempty u v c_dv (by omega)) hsub,
+    clearanceRadius_anchor_le_selectMaxRadiusSphere_dvSegmentSample P hP u v c_dv (by omega),
+    dvSegmentSample_approx_clearanceRadius P hP hc_seg hk2⟩
+
 end ApproximationAndHullBridge
+
+section IterativeMieLoop
+
+variable {X : Type*} [MetricSpace X]
+
+/-- Iterative candidate center chain for Table 1 Steps 8--12, parameterized over an external
+higher-order center update rule `nextCenters : Finset X → Finset X` applied to the current
+accumulated MIE contact points `mieContactPoints` (representing Step 11 higher-order segments
+cited to Moriya 2023b). -/
+noncomputable def mieLoopCenters (P : Finset X) (hP : P.Nonempty) (initCenters : Finset X)
+    (nextCenters : Finset X → Finset X) : ℕ → Finset X
+  | 0 => initCenters
+  | t + 1 => by
+    classical
+    exact mieLoopCenters P hP initCenters nextCenters t ∪
+      nextCenters (mieContactPoints P hP (mieLoopCenters P hP initCenters nextCenters t))
+
+/-- Base equation for `mieLoopCenters`. -/
+@[simp]
+lemma mieLoopCenters_zero (P : Finset X) (hP : P.Nonempty) (initCenters : Finset X)
+    (nextCenters : Finset X → Finset X) :
+    mieLoopCenters P hP initCenters nextCenters 0 = initCenters :=
+  by rfl
+
+/-- Step equation for `mieLoopCenters`. -/
+lemma mieLoopCenters_succ (P : Finset X) (hP : P.Nonempty) (initCenters : Finset X)
+    (nextCenters : Finset X → Finset X) (t : ℕ) :
+    mieLoopCenters P hP initCenters nextCenters (t + 1) = by
+      classical
+      exact mieLoopCenters P hP initCenters nextCenters t ∪
+        nextCenters (mieContactPoints P hP (mieLoopCenters P hP initCenters nextCenters t)) :=
+  by rfl
+
+/-- Accumulated MIE contact set $C^{\mathrm{MIE}}_t \subseteq P$ at iteration `t`. -/
+noncomputable def mieLoopContacts (P : Finset X) (hP : P.Nonempty) (initCenters : Finset X)
+    (nextCenters : Finset X → Finset X) (t : ℕ) : Finset X :=
+  mieContactPoints P hP (mieLoopCenters P hP initCenters nextCenters t)
+
+/-- Definitional equality for `mieLoopContacts`. -/
+lemma mieLoopContacts_def (P : Finset X) (hP : P.Nonempty) (initCenters : Finset X)
+    (nextCenters : Finset X → Finset X) (t : ℕ) :
+    mieLoopContacts P hP initCenters nextCenters t =
+      mieContactPoints P hP (mieLoopCenters P hP initCenters nextCenters t) :=
+  by rfl
+
+/-- Accumulated candidate sphere collection $S^{\mathrm{LES}}_t$ at iteration `t`. -/
+noncomputable def mieLoopSpheres (P : Finset X) (hP : P.Nonempty) (initCenters : Finset X)
+    (nextCenters : Finset X → Finset X) (t : ℕ) : Finset (EuclideanGeometry.Sphere X) :=
+  candidateSpheres P hP (mieLoopCenters P hP initCenters nextCenters t)
+
+/-- Definitional equality for `mieLoopSpheres`. -/
+lemma mieLoopSpheres_def (P : Finset X) (hP : P.Nonempty) (initCenters : Finset X)
+    (nextCenters : Finset X → Finset X) (t : ℕ) :
+    mieLoopSpheres P hP initCenters nextCenters t =
+      candidateSpheres P hP (mieLoopCenters P hP initCenters nextCenters t) :=
+  by rfl
+
+/-- `mieLoopCenters` is monotone in the iteration index. -/
+lemma mieLoopCenters_mono (P : Finset X) (hP : P.Nonempty) (initCenters : Finset X)
+    (nextCenters : Finset X → Finset X) (t : ℕ) :
+    mieLoopCenters P hP initCenters nextCenters t ⊆
+      mieLoopCenters P hP initCenters nextCenters (t + 1) := by
+  classical
+  rw [mieLoopCenters_succ]
+  exact Finset.subset_union_left
+
+/-- `mieLoopContacts` is monotone in the iteration index. -/
+lemma mieLoopContacts_mono (P : Finset X) (hP : P.Nonempty) (initCenters : Finset X)
+    (nextCenters : Finset X → Finset X) (t : ℕ) :
+    mieLoopContacts P hP initCenters nextCenters t ⊆
+      mieLoopContacts P hP initCenters nextCenters (t + 1) :=
+  mieContactPoints_mono P hP (mieLoopCenters_mono P hP initCenters nextCenters t)
+
+/-- Every MIE contact point generated by `mieLoopContacts` belongs to `P`. -/
+lemma mieLoopContacts_subset (P : Finset X) (hP : P.Nonempty) (initCenters : Finset X)
+    (nextCenters : Finset X → Finset X) (t : ℕ) :
+    mieLoopContacts P hP initCenters nextCenters t ⊆ P :=
+  mieContactPoints_subset P hP _
+
+/-- `mieLoopSpheres` ($S^{\mathrm{LES}}_t$) is monotone in the iteration index. -/
+lemma mieLoopSpheres_mono (P : Finset X) (hP : P.Nonempty) (initCenters : Finset X)
+    (nextCenters : Finset X → Finset X) (t : ℕ) :
+    mieLoopSpheres P hP initCenters nextCenters t ⊆
+      mieLoopSpheres P hP initCenters nextCenters (t + 1) := by
+  intro s hs
+  rw [mieLoopSpheres, mem_candidateSpheres_iff] at hs ⊢
+  rcases hs with ⟨c, hc, rfl⟩
+  exact ⟨c, mieLoopCenters_mono P hP initCenters nextCenters t hc, rfl⟩
+
+/-- Once `mieLoopContacts (t + 1) = mieLoopContacts t`, the center sequence stabilizes at step
+`t + 1`, and hence `mieLoopCenters`, `mieLoopContacts`, and `mieLoopSpheres` remain constant for
+all subsequent steps. -/
+theorem mieLoop_stabilizes_from (P : Finset X) (hP : P.Nonempty) (initCenters : Finset X)
+    (nextCenters : Finset X → Finset X) {t : ℕ}
+    (hstab : mieLoopContacts P hP initCenters nextCenters (t + 1) =
+      mieLoopContacts P hP initCenters nextCenters t) :
+    ∀ m, t + 1 ≤ m →
+      mieLoopCenters P hP initCenters nextCenters m =
+        mieLoopCenters P hP initCenters nextCenters (t + 1) ∧
+      mieLoopContacts P hP initCenters nextCenters m =
+        mieLoopContacts P hP initCenters nextCenters t ∧
+      mieLoopSpheres P hP initCenters nextCenters m =
+        mieLoopSpheres P hP initCenters nextCenters (t + 1) := by
+  classical
+  have hnext : nextCenters (mieLoopContacts P hP initCenters nextCenters t) ⊆
+      mieLoopCenters P hP initCenters nextCenters (t + 1) := by
+    rw [mieLoopCenters_succ]
+    exact Finset.subset_union_right
+  have hstep1 : mieLoopCenters P hP initCenters nextCenters (t + 2) =
+      mieLoopCenters P hP initCenters nextCenters (t + 1) := by
+    rw [mieLoopCenters_succ]
+    dsimp only [mieLoopContacts] at hstab
+    rw [hstab]
+    exact Finset.union_eq_left.mpr hnext
+  have hcenters : ∀ k, mieLoopCenters P hP initCenters nextCenters (t + 1 + k) =
+      mieLoopCenters P hP initCenters nextCenters (t + 1) := by
+    intro k
+    induction k with
+    | zero => rfl
+    | succ k ih =>
+      rw [show t + 1 + (k + 1) = (t + 1 + k) + 1 by omega]
+      rw [mieLoopCenters_succ, ih]
+      exact hstep1
+  intro m hm
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hm
+  have hc := hcenters k
+  refine ⟨hc, ?_, ?_⟩
+  · dsimp only [mieLoopContacts]
+    dsimp only [mieLoopContacts] at hstab
+    rw [hc, hstab]
+  · dsimp only [mieLoopSpheres]
+    rw [hc]
+
+/-- Finite termination of the iterative MIE loop (Table 1 Steps 8--12): within at most `P.card`
+steps, the MIE contact set `mieLoopContacts` ceases to grow and all three sequences
+(`mieLoopCenters`, `mieLoopContacts`, and `mieLoopSpheres`) stabilize permanently. -/
+theorem exists_mieLoop_termination (P : Finset X) (hP : P.Nonempty) (initCenters : Finset X)
+    (nextCenters : Finset X → Finset X) :
+    ∃ t ≤ P.card,
+      mieLoopContacts P hP initCenters nextCenters (t + 1) =
+        mieLoopContacts P hP initCenters nextCenters t ∧
+      ∀ m, t + 1 ≤ m →
+        mieLoopCenters P hP initCenters nextCenters m =
+          mieLoopCenters P hP initCenters nextCenters (t + 1) ∧
+        mieLoopContacts P hP initCenters nextCenters m =
+          mieLoopContacts P hP initCenters nextCenters t ∧
+        mieLoopSpheres P hP initCenters nextCenters m =
+          mieLoopSpheres P hP initCenters nextCenters (t + 1) := by
+  obtain ⟨t, ht, hstab⟩ := exists_stabilization_of_monotone_mieChain P
+    (mieLoopContacts P hP initCenters nextCenters)
+    (mieLoopContacts_mono P hP initCenters nextCenters)
+    (mieLoopContacts_subset P hP initCenters nextCenters)
+  exact ⟨t, ht, hstab, mieLoop_stabilizes_from P hP initCenters nextCenters hstab⟩
+
+/-- Whenever `initCenters` is nonempty, `mieLoopCenters` remains nonempty at every step `t`. -/
+lemma mieLoopCenters_nonempty (P : Finset X) (hP : P.Nonempty)
+    {initCenters : Finset X} (hInit_ne : initCenters.Nonempty)
+    (nextCenters : Finset X → Finset X) (t : ℕ) :
+    (mieLoopCenters P hP initCenters nextCenters t).Nonempty := by
+  induction t with
+  | zero => exact hInit_ne
+  | succ k ih => exact ih.mono (mieLoopCenters_mono P hP initCenters nextCenters k)
+
+/-- Whenever `initCenters` is nonempty, `mieLoopSpheres` remains nonempty at every step `t`. -/
+lemma mieLoopSpheres_nonempty (P : Finset X) (hP : P.Nonempty)
+    {initCenters : Finset X} (hInit_ne : initCenters.Nonempty)
+    (nextCenters : Finset X → Finset X) (t : ℕ) :
+    (mieLoopSpheres P hP initCenters nextCenters t).Nonempty :=
+  candidateSpheres_nonempty_iff.mpr (mieLoopCenters_nonempty P hP hInit_ne nextCenters t)
+
+/-- Feasibility of the max-radius sphere selected at any iteration `t` of `mieLoopSpheres` when
+`initCenters` and `nextCenters` remain inside `Ω`. -/
+theorem selectMaxRadiusSphere_mieLoop_isFeasibleEmptySphere (P : Finset X) (hP : P.Nonempty)
+    {Ω : Set X} {initCenters : Finset X} (hInit_ne : initCenters.Nonempty)
+    (hInit_sub : (initCenters : Set X) ⊆ Ω)
+    (nextCenters : Finset X → Finset X) (hNext_sub : ∀ C ⊆ P, (nextCenters C : Set X) ⊆ Ω)
+    (t : ℕ) :
+    IsFeasibleEmptySphere P Ω
+      (selectMaxRadiusSphere (mieLoopSpheres P hP initCenters nextCenters t)
+        (mieLoopSpheres_nonempty P hP hInit_ne nextCenters t)) := by
+  classical
+  have hsub : ∀ k, (mieLoopCenters P hP initCenters nextCenters k : Set X) ⊆ Ω := by
+    intro k
+    induction k with
+    | zero => exact hInit_sub
+    | succ k ih =>
+      rw [mieLoopCenters_succ, Finset.coe_union, Set.union_subset_iff]
+      exact ⟨ih, hNext_sub _ (mieContactPoints_subset P hP _)⟩
+  exact selectMaxRadiusSphere_isFeasibleEmptySphere P hP
+    (mieLoopCenters_nonempty P hP hInit_ne nextCenters t) (hsub t)
+
+end IterativeMieLoop
 
 section ThreeDimSpecializations
 

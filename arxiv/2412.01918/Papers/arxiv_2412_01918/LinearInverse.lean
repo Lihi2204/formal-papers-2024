@@ -103,45 +103,45 @@ private noncomputable def linearInverseDiagCLE {N : ℕ} (hN : N = 2 ∨ N = 3)
     DriftDiffusionState N Omega ≃L[ℝ] DriftDiffusionCodomain N Omega :=
   let E₁ := convexDirichletLaplacianCLE hN hne hbdd hconv
   let L₀ := dirichletLaplacianCLEOfBounded hN hbdd
-  { toFun := fun h' ↦ (E₁ h'.1, P.d_n • L₀ h'.2.1, P.d_p • L₀ h'.2.2)
-    invFun := fun g ↦ (E₁.symm g.1, L₀.symm (P.d_n⁻¹ • g.2.1), L₀.symm (P.d_p⁻¹ • g.2.2))
+  { toFun := fun h' ↦ (E₁ h'.1, P.dn • L₀ h'.2.1, P.dp • L₀ h'.2.2)
+    invFun := fun g ↦ (E₁.symm g.1, L₀.symm (P.dn⁻¹ • g.2.1), L₀.symm (P.dp⁻¹ • g.2.2))
     map_add' := fun x y ↦ Prod.ext (E₁.map_add x.1 y.1) (Prod.ext
-      ((congrArg (P.d_n • ·) (L₀.map_add x.2.1 y.2.1)).trans
-        (smul_add P.d_n (L₀ x.2.1) (L₀ y.2.1)))
-      ((congrArg (P.d_p • ·) (L₀.map_add x.2.2 y.2.2)).trans
-        (smul_add P.d_p (L₀ x.2.2) (L₀ y.2.2))))
+      ((congrArg (P.dn • ·) (L₀.map_add x.2.1 y.2.1)).trans
+        (smul_add P.dn (L₀ x.2.1) (L₀ y.2.1)))
+      ((congrArg (P.dp • ·) (L₀.map_add x.2.2 y.2.2)).trans
+        (smul_add P.dp (L₀ x.2.2) (L₀ y.2.2))))
     map_smul' := fun r x ↦ Prod.ext (E₁.map_smul r x.1) (Prod.ext
-      ((congrArg (P.d_n • ·) (L₀.map_smul r x.2.1)).trans
-        (smul_comm P.d_n r (L₀ x.2.1)))
-      ((congrArg (P.d_p • ·) (L₀.map_smul r x.2.2)).trans
-        (smul_comm P.d_p r (L₀ x.2.2))))
+      ((congrArg (P.dn • ·) (L₀.map_smul r x.2.1)).trans
+        (smul_comm P.dn r (L₀ x.2.1)))
+      ((congrArg (P.dp • ·) (L₀.map_smul r x.2.2)).trans
+        (smul_comm P.dp r (L₀ x.2.2))))
     left_inv := fun x ↦ Prod.ext (E₁.symm_apply_apply x.1) (Prod.ext
       ((congrArg (fun z ↦ L₀.symm z)
-        ((mul_smul P.d_n⁻¹ P.d_n (L₀ x.2.1)).symm.trans
+        ((mul_smul P.dn⁻¹ P.dn (L₀ x.2.1)).symm.trans
           ((congrArg (· • L₀ x.2.1) (inv_mul_cancel₀ P.hd_n.ne')).trans
             (one_smul ℝ (L₀ x.2.1))))).trans (L₀.symm_apply_apply x.2.1))
       ((congrArg (fun z ↦ L₀.symm z)
-        ((mul_smul P.d_p⁻¹ P.d_p (L₀ x.2.2)).symm.trans
+        ((mul_smul P.dp⁻¹ P.dp (L₀ x.2.2)).symm.trans
           ((congrArg (· • L₀ x.2.2) (inv_mul_cancel₀ P.hd_p.ne')).trans
             (one_smul ℝ (L₀ x.2.2))))).trans (L₀.symm_apply_apply x.2.2)))
     right_inv := fun g ↦ Prod.ext (E₁.apply_symm_apply g.1) (Prod.ext
-      ((congrArg (P.d_n • ·) (L₀.apply_symm_apply (P.d_n⁻¹ • g.2.1))).trans
-        ((mul_smul P.d_n P.d_n⁻¹ g.2.1).symm.trans
+      ((congrArg (P.dn • ·) (L₀.apply_symm_apply (P.dn⁻¹ • g.2.1))).trans
+        ((mul_smul P.dn P.dn⁻¹ g.2.1).symm.trans
           ((congrArg (· • g.2.1) (mul_inv_cancel₀ P.hd_n.ne')).trans (one_smul ℝ g.2.1))))
-      ((congrArg (P.d_p • ·) (L₀.apply_symm_apply (P.d_p⁻¹ • g.2.2))).trans
-        ((mul_smul P.d_p P.d_p⁻¹ g.2.2).symm.trans
+      ((congrArg (P.dp • ·) (L₀.apply_symm_apply (P.dp⁻¹ • g.2.2))).trans
+        ((mul_smul P.dp P.dp⁻¹ g.2.2).symm.trans
           ((congrArg (· • g.2.2) (mul_inv_cancel₀ P.hd_p.ne')).trans (one_smul ℝ g.2.2)))))
     continuous_toFun :=
       (E₁.continuous.comp continuous_fst).prodMk
-        (((continuous_const_smul P.d_n).comp (L₀.continuous.comp
+        (((continuous_const_smul P.dn).comp (L₀.continuous.comp
           (continuous_fst.comp continuous_snd))).prodMk
-          ((continuous_const_smul P.d_p).comp (L₀.continuous.comp
+          ((continuous_const_smul P.dp).comp (L₀.continuous.comp
             (continuous_snd.comp continuous_snd))))
     continuous_invFun :=
       (E₁.symm.continuous.comp continuous_fst).prodMk
-        ((L₀.symm.continuous.comp ((continuous_const_smul P.d_n⁻¹).comp
+        ((L₀.symm.continuous.comp ((continuous_const_smul P.dn⁻¹).comp
           (continuous_fst.comp continuous_snd))).prodMk
-          (L₀.symm.continuous.comp ((continuous_const_smul P.d_p⁻¹).comp
+          (L₀.symm.continuous.comp ((continuous_const_smul P.dp⁻¹).comp
             (continuous_snd.comp continuous_snd)))) }
 
 private lemma linearInverseDiagCLE_fst {N : ℕ} (hN : N = 2 ∨ N = 3)
@@ -167,15 +167,15 @@ private lemma linearInverseDiagCLE_snd_fst {N : ℕ} (hN : N = 2 ∨ N = 3)
     (φ : TauCeti.W1p0 volume Omega 2) :
     (linearInverseDiagCLE hN hne hbdd hconv P h').2.1 φ =
       ∫ x in (Omega : Set (EuclideanSpace ℝ (Fin N))),
-        ⟪P.d_n • TauCeti.W1p.gradient (h'.2.1 : TauCeti.W1p volume Omega 2) x,
+        ⟪P.dn • TauCeti.W1p.gradient (h'.2.1 : TauCeti.W1p volume Omega 2) x,
           TauCeti.W1p.gradient (φ : TauCeti.W1p volume Omega 2) x⟫_ℝ := by
   have hact : (linearInverseDiagCLE hN hne hbdd hconv P h').2.1 φ =
-      P.d_n * dirichletLaplacianCLEOfBounded hN hbdd h'.2.1 φ := rfl
-  refine (hact.trans ((congrArg (P.d_n * ·)
+      P.dn * dirichletLaplacianCLEOfBounded hN hbdd h'.2.1 φ := rfl
+  refine (hact.trans ((congrArg (P.dn * ·)
     (dirichletLaplacianCLEOfBounded_apply hN hbdd h'.2.1 φ)).trans
-    (integral_const_mul P.d_n _).symm)).trans ?_
+    (integral_const_mul P.dn _).symm)).trans ?_
   refine integral_congr_ae (Filter.Eventually.of_forall fun x ↦ ?_)
-  exact real_inner_smul_left_eq P.d_n _ _
+  exact real_inner_smul_left_eq P.dn _ _
 
 private lemma linearInverseDiagCLE_snd_snd {N : ℕ} (hN : N = 2 ∨ N = 3)
     {Omega : Opens (EuclideanSpace ℝ (Fin N))}
@@ -186,15 +186,15 @@ private lemma linearInverseDiagCLE_snd_snd {N : ℕ} (hN : N = 2 ∨ N = 3)
     (ψ : TauCeti.W1p0 volume Omega 2) :
     (linearInverseDiagCLE hN hne hbdd hconv P h').2.2 ψ =
       ∫ x in (Omega : Set (EuclideanSpace ℝ (Fin N))),
-        ⟪P.d_p • TauCeti.W1p.gradient (h'.2.2 : TauCeti.W1p volume Omega 2) x,
+        ⟪P.dp • TauCeti.W1p.gradient (h'.2.2 : TauCeti.W1p volume Omega 2) x,
           TauCeti.W1p.gradient (ψ : TauCeti.W1p volume Omega 2) x⟫_ℝ := by
   have hact : (linearInverseDiagCLE hN hne hbdd hconv P h').2.2 ψ =
-      P.d_p * dirichletLaplacianCLEOfBounded hN hbdd h'.2.2 ψ := rfl
-  refine (hact.trans ((congrArg (P.d_p * ·)
+      P.dp * dirichletLaplacianCLEOfBounded hN hbdd h'.2.2 ψ := rfl
+  refine (hact.trans ((congrArg (P.dp * ·)
     (dirichletLaplacianCLEOfBounded_apply hN hbdd h'.2.2 ψ)).trans
-    (integral_const_mul P.d_p _).symm)).trans ?_
+    (integral_const_mul P.dp _).symm)).trans ?_
   refine integral_congr_ae (Filter.Eventually.of_forall fun x ↦ ?_)
-  exact real_inner_smul_left_eq P.d_p _ _
+  exact real_inner_smul_left_eq P.dp _ _
 
 private lemma norm_inv_smul_dual_apply_le {E F : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F]
@@ -220,18 +220,18 @@ private lemma norm_linearInverseDiagCLE_symm_components_le {N : ℕ} (hN : N = 2
           Lp ℝ 2 (volume.restrict (Omega : Set (EuclideanSpace ℝ (Fin N)))) →L[ℝ]
           TauCeti.PDE.DirichletW2p.ZeroTraceW2p volume Omega 2)‖ * ‖g.1‖ ∧
       ‖((linearInverseDiagCLE hN hne hbdd hconv P).symm g).2.1‖ ≤
-        ((3 / 2) / P.d_n) * ‖g.2.1‖ ∧
+        ((3 / 2) / P.dn) * ‖g.2.1‖ ∧
       ‖((linearInverseDiagCLE hN hne hbdd hconv P).symm g).2.2‖ ≤
-        ((3 / 2) / P.d_p) * ‖g.2.2‖ := by
+        ((3 / 2) / P.dp) * ‖g.2.2‖ := by
   have hL₀ : ‖((dirichletLaplacianCLEOfBounded hN hbdd).symm :
       StrongDual ℝ (TauCeti.W1p0 volume Omega 2) →L[ℝ] TauCeti.W1p0 volume Omega 2)‖ ≤ 3 / 2 :=
     norm_dirichletLaplacianCLEOfBounded_symm_le hN hbdd hwidth hd
   have h1 : ((linearInverseDiagCLE hN hne hbdd hconv P).symm g).1 =
       (convexDirichletLaplacianCLE hN hne hbdd hconv).symm g.1 := rfl
   have h2 : ((linearInverseDiagCLE hN hne hbdd hconv P).symm g).2.1 =
-      (dirichletLaplacianCLEOfBounded hN hbdd).symm (P.d_n⁻¹ • g.2.1) := rfl
+      (dirichletLaplacianCLEOfBounded hN hbdd).symm (P.dn⁻¹ • g.2.1) := rfl
   have h3 : ((linearInverseDiagCLE hN hne hbdd hconv P).symm g).2.2 =
-      (dirichletLaplacianCLEOfBounded hN hbdd).symm (P.d_p⁻¹ • g.2.2) := rfl
+      (dirichletLaplacianCLEOfBounded hN hbdd).symm (P.dp⁻¹ • g.2.2) := rfl
   refine ⟨?_, ?_, ?_⟩
   · exact (congrArg norm h1).trans_le (((convexDirichletLaplacianCLE hN hne hbdd hconv).symm :
       Lp ℝ 2 (volume.restrict (Omega : Set (EuclideanSpace ℝ (Fin N)))) →L[ℝ]
@@ -257,7 +257,7 @@ def linearInverseNormBound {N : ℕ} (hN : N = 2 ∨ N = 3)
   2 * max ‖((convexDirichletLaplacianCLE hN hne hbdd hconv).symm :
       Lp ℝ 2 (volume.restrict (Omega : Set (EuclideanSpace ℝ (Fin N)))) →L[ℝ]
       TauCeti.PDE.DirichletW2p.ZeroTraceW2p volume Omega 2)‖
-    (max ((3 / 2) / P.d_n) ((3 / 2) / P.d_p))
+    (max ((3 / 2) / P.dn) ((3 / 2) / P.dp))
 
 /-- Positivity of `linearInverseNormBound`. -/
 theorem linearInverseNormBound_pos {N : ℕ} (hN : N = 2 ∨ N = 3)
@@ -268,26 +268,26 @@ theorem linearInverseNormBound_pos {N : ℕ} (hN : N = 2 ∨ N = 3)
     (P : DriftDiffusionParams N Omega) :
     0 < linearInverseNormBound hN hne hbdd hconv P := by
   dsimp only [linearInverseNormBound]
-  have h1 : 0 < (3 / 2) / P.d_n := div_pos (by norm_num) P.hd_n
-  have h2 : 0 < max ((3 / 2) / P.d_n) ((3 / 2) / P.d_p) := lt_max_of_lt_left h1
+  have h1 : 0 < (3 / 2) / P.dn := div_pos (by norm_num) P.hd_n
+  have h2 : 0 < max ((3 / 2) / P.dn) ((3 / 2) / P.dp) := lt_max_of_lt_left h1
   exact mul_pos (by norm_num) (lt_max_of_lt_right h2)
 
 /-- Explicit bound `linearInverseNormBound ≤ 4` on any narrow orthogonal box `polyhedronBox a b`
-of width `d ≤ 1` when `P.d_n ≥ 1` and `P.d_p ≥ 1`. -/
+of width `d ≤ 1` when `P.dn ≥ 1` and `P.dp ≥ 1`. -/
 theorem linearInverseNormBound_polyhedronBox_le_four {N : ℕ} (hN : N = 2 ∨ N = 3)
     {a b : Fin N → ℝ} (hab : ∀ m : Fin N, a m < b m) {d : ℝ}
     (hwidth : HasDomainWidth (TauCeti.polyhedronBox a b : Set (EuclideanSpace ℝ (Fin N))) d)
     (hd : d ≤ 1) (P : DriftDiffusionParams N (TauCeti.polyhedronBox a b))
-    (hd_n : 1 ≤ P.d_n) (hd_p : 1 ≤ P.d_p) :
+    (hd_n : 1 ≤ P.dn) (hd_p : 1 ≤ P.dp) :
     linearInverseNormBound hN (TauCeti.nonempty_polyhedronBox hab)
       (TauCeti.isBounded_polyhedronBox a b) (convex_polyhedronBox a b) P ≤ 4 := by
   dsimp only [linearInverseNormBound]
   have hbox := norm_convexDirichletLaplacianCLE_symm_polyhedronBox_le hN hab hwidth hd
-  have hn : (3 / 2) / P.d_n ≤ 2 :=
+  have hn : (3 / 2) / P.dn ≤ 2 :=
     (div_le_div_of_nonneg_left (by norm_num) one_pos hd_n).trans (by norm_num)
-  have hp : (3 / 2) / P.d_p ≤ 2 :=
+  have hp : (3 / 2) / P.dp ≤ 2 :=
     (div_le_div_of_nonneg_left (by norm_num) one_pos hd_p).trans (by norm_num)
-  have hmax : max _ (max ((3 / 2) / P.d_n) ((3 / 2) / P.d_p)) ≤ 2 :=
+  have hmax : max _ (max ((3 / 2) / P.dn) ((3 / 2) / P.dp)) ≤ 2 :=
     max_le hbox (max_le hn hp)
   linarith
 
@@ -301,10 +301,10 @@ private noncomputable def linearInverseOffDiagScale {N : ℕ} (hN : N = 2 ∨ N 
   let C_v4 := Classical.choose (exists_h1_l4_bound hN hbdd hconv)
   let C_g4 := Classical.choose (exists_grad_wkp2_l4_bound hN hbdd hconv)
   let C_Δ := ‖wkpLaplacianL N Omega‖
-  let K₂ := ((3 / 2) / P.d_n) * P.c_n * C₆ ^ ((3 : ℝ) / 4) *
-    (C_g4 * (max R 0 + ‖P.a_u‖) + (C_g4 + C_Δ * C_v4) * (max R 0 + ‖P.a_n‖))
-  let K₃ := ((3 / 2) / P.d_p) * P.c_p * C₆ ^ ((3 : ℝ) / 4) *
-    (C_g4 * (max R 0 + ‖P.a_u‖) + (C_g4 + C_Δ * C_v4) * (max R 0 + ‖P.a_p‖))
+  let K₂ := ((3 / 2) / P.dn) * P.cn * C₆ ^ ((3 : ℝ) / 4) *
+    (C_g4 * (max R 0 + ‖P.au‖) + (C_g4 + C_Δ * C_v4) * (max R 0 + ‖P.an‖))
+  let K₃ := ((3 / 2) / P.dp) * P.cp * C₆ ^ ((3 : ℝ) / 4) *
+    (C_g4 * (max R 0 + ‖P.au‖) + (C_g4 + C_Δ * C_v4) * (max R 0 + ‖P.ap‖))
   max K₂ K₃
 
 private lemma linearInverseOffDiagScale_nonneg {N : ℕ} (hN : N = 2 ∨ N = 3)
@@ -802,10 +802,10 @@ private lemma diff_diag_snd_fst_eval {N : ℕ} (hN : N = 2 ∨ N = 3)
     (linearInverseDiagCLE hN hne hbdd hconv P h' -
         driftDiffusionFh hN hbdd hconv P h lam h').2.1 φ =
       ∫ x in (Omega : Set (EuclideanSpace ℝ (Fin N))),
-        ⟪(1 : ℝ) • ((P.c_n * TauCeti.W1p.value (h'.2.1 : TauCeti.W1p volume Omega 2) x) •
+        ⟪(1 : ℝ) • ((P.cn * TauCeti.W1p.value (h'.2.1 : TauCeti.W1p volume Omega 2) x) •
             TauCeti.W1p.gradient (TauCeti.Wkp.firstOrder 1
-              ((h.1 : TauCeti.Wkp volume Omega 2 2) + P.a_u)) x +
-          (P.c_n * TauCeti.W1p.value ((h.2.1 : TauCeti.W1p volume Omega 2) + P.a_n) x) •
+              ((h.1 : TauCeti.Wkp volume Omega 2 2) + P.au)) x +
+          (P.cn * TauCeti.W1p.value ((h.2.1 : TauCeti.W1p volume Omega 2) + P.an) x) •
             TauCeti.W1p.gradient
               (TauCeti.Wkp.firstOrder 1 (h'.1 : TauCeti.Wkp volume Omega 2 2)) x),
           TauCeti.W1p.gradient (φ : TauCeti.W1p volume Omega 2) x⟫_ℝ := by
@@ -818,31 +818,31 @@ private lemma diff_diag_snd_fst_eval {N : ℕ} (hN : N = 2 ∨ N = 3)
   refine (hsub.trans (congrArg₂ HSub.hSub hA hB)).trans ?_
   have : ENNReal.HolderTriple 4 4 2 := holderTriple_four_four_two_LI
   let μ := volume.restrict (Omega : Set (EuclideanSpace ℝ (Fin N)))
-  let u : TauCeti.Wkp volume Omega 2 2 := (h.1 : TauCeti.Wkp volume Omega 2 2) + P.a_u
-  let n : TauCeti.W1p volume Omega 2 := (h.2.1 : TauCeti.W1p volume Omega 2) + P.a_n
+  let u : TauCeti.Wkp volume Omega 2 2 := (h.1 : TauCeti.Wkp volume Omega 2 2) + P.au
+  let n : TauCeti.W1p volume Omega 2 := (h.2.1 : TauCeti.W1p volume Omega 2) + P.an
   have hi_a : Integrable (fun x ↦
-      ⟪P.d_n • TauCeti.W1p.gradient (h'.2.1 : TauCeti.W1p volume Omega 2) x,
+      ⟪P.dn • TauCeti.W1p.gradient (h'.2.1 : TauCeti.W1p volume Omega 2) x,
         TauCeti.W1p.gradient (φ : TauCeti.W1p volume Omega 2) x⟫_ℝ) μ :=
-    integrable_inner_of_memLp_LI ((Lp.memLp _).const_smul P.d_n) (Lp.memLp _)
+    integrable_inner_of_memLp_LI ((Lp.memLp _).const_smul P.dn) (Lp.memLp _)
   have hm_b1 : MemLp (fun x ↦
-      (P.c_n * TauCeti.W1p.value (h'.2.1 : TauCeti.W1p volume Omega 2) x) •
+      (P.cn * TauCeti.W1p.value (h'.2.1 : TauCeti.W1p volume Omega 2) x) •
         TauCeti.W1p.gradient (TauCeti.Wkp.firstOrder 1 u) x) 2 μ :=
-    ((memLp_value_l4_of_convex hN hbdd hconv _).const_mul P.c_n).smul
+    ((memLp_value_l4_of_convex hN hbdd hconv _).const_mul P.cn).smul
       (memLp_grad_wkp2_l4 hN hbdd hconv u)
-  have hm_b2 : MemLp (fun x ↦ (P.c_n * TauCeti.W1p.value n x) •
+  have hm_b2 : MemLp (fun x ↦ (P.cn * TauCeti.W1p.value n x) •
       TauCeti.W1p.gradient
         (TauCeti.Wkp.firstOrder 1 (h'.1 : TauCeti.Wkp volume Omega 2 2)) x) 2 μ :=
-    ((memLp_value_l4_of_convex hN hbdd hconv n).const_mul P.c_n).smul
+    ((memLp_value_l4_of_convex hN hbdd hconv n).const_mul P.cn).smul
       (memLp_grad_wkp2_l4 hN hbdd hconv _)
   have hi_b : Integrable (fun x ↦
-      ⟪P.d_n • TauCeti.W1p.gradient (h'.2.1 : TauCeti.W1p volume Omega 2) x -
-        (P.c_n * TauCeti.W1p.value (h'.2.1 : TauCeti.W1p volume Omega 2) x) •
+      ⟪P.dn • TauCeti.W1p.gradient (h'.2.1 : TauCeti.W1p volume Omega 2) x -
+        (P.cn * TauCeti.W1p.value (h'.2.1 : TauCeti.W1p volume Omega 2) x) •
           TauCeti.W1p.gradient (TauCeti.Wkp.firstOrder 1 u) x -
-        (P.c_n * TauCeti.W1p.value n x) •
+        (P.cn * TauCeti.W1p.value n x) •
           TauCeti.W1p.gradient
             (TauCeti.Wkp.firstOrder 1 (h'.1 : TauCeti.Wkp volume Omega 2 2)) x,
         TauCeti.W1p.gradient (φ : TauCeti.W1p volume Omega 2) x⟫_ℝ) μ :=
-    integrable_inner_of_memLp_LI (((Lp.memLp _).const_smul P.d_n).sub hm_b1 |>.sub hm_b2)
+    integrable_inner_of_memLp_LI (((Lp.memLp _).const_smul P.dn).sub hm_b1 |>.sub hm_b2)
       (Lp.memLp _)
   rw [← integral_sub hi_a hi_b]
   refine integral_congr_ae (Filter.Eventually.of_forall fun x ↦ ?_)
@@ -861,19 +861,19 @@ private lemma diff_diag_snd_fst_norm_le {N : ℕ} (hN : N = 2 ∨ N = 3)
     (h' : DriftDiffusionState N Omega) :
     ‖(linearInverseDiagCLE hN hne hbdd hconv P h' -
         driftDiffusionFh hN hbdd hconv P h lam h').2.1‖ ≤
-      (d / Real.sqrt 2) ^ ((1 : ℝ) / 4) * P.c_n *
+      (d / Real.sqrt 2) ^ ((1 : ℝ) / 4) * P.cn *
         (Classical.choose (exists_h10_l6_bound hN hne hbdd hconv)) ^ ((3 : ℝ) / 4) *
-        (Classical.choose (exists_grad_wkp2_l4_bound hN hbdd hconv) * (max R 0 + ‖P.a_u‖) +
+        (Classical.choose (exists_grad_wkp2_l4_bound hN hbdd hconv) * (max R 0 + ‖P.au‖) +
           (Classical.choose (exists_grad_wkp2_l4_bound hN hbdd hconv) +
             ‖wkpLaplacianL N Omega‖ * Classical.choose (exists_h1_l4_bound hN hbdd hconv)) *
-            (max R 0 + ‖P.a_n‖)) * ‖h'‖ := by
+            (max R 0 + ‖P.an‖)) * ‖h'‖ := by
   have hd_pos : 0 < d := (hasDomainWidth_def _ _).1 hwidth |>.1
-  let u : TauCeti.Wkp volume Omega 2 2 := (h.1 : TauCeti.Wkp volume Omega 2 2) + P.a_u
-  let n : TauCeti.W1p volume Omega 2 := (h.2.1 : TauCeti.W1p volume Omega 2) + P.a_n
-  have hu_le : ‖u‖ ≤ max R 0 + ‖P.a_u‖ :=
+  let u : TauCeti.Wkp volume Omega 2 2 := (h.1 : TauCeti.Wkp volume Omega 2 2) + P.au
+  let n : TauCeti.W1p volume Omega 2 := (h.2.1 : TauCeti.W1p volume Omega 2) + P.an
+  have hu_le : ‖u‖ ≤ max R 0 + ‖P.au‖ :=
     (norm_add_le _ _).trans
       (add_le_add (((le_max_left ‖h.1‖ ‖h.2‖).trans hh).trans (le_max_left _ _)) le_rfl)
-  have hn_le : ‖n‖ ≤ max R 0 + ‖P.a_n‖ :=
+  have hn_le : ‖n‖ ≤ max R 0 + ‖P.an‖ :=
     (norm_add_le _ _).trans (add_le_add
       ((((le_max_left ‖h.2.1‖ ‖h.2.2‖).trans (le_max_right ‖h.1‖ ‖h.2‖)).trans hh).trans
         (le_max_left _ _)) le_rfl)
@@ -885,8 +885,8 @@ private lemma diff_diag_snd_fst_norm_le {N : ℕ} (hN : N = 2 ∨ N = 3)
     have hCv4_nn := (Classical.choose_spec (exists_h1_l4_bound hN hbdd hconv)).1.le
     have hcn_nn := P.hc_n.le
     have hR_nn : 0 ≤ max R 0 := le_max_right R 0
-    have hAu_nn : 0 ≤ ‖P.a_u‖ := norm_nonneg _
-    have hAn_nn : 0 ≤ ‖P.a_n‖ := norm_nonneg _
+    have hAu_nn : 0 ≤ ‖P.au‖ := norm_nonneg _
+    have hAn_nn : 0 ≤ ‖P.an‖ := norm_nonneg _
     have hΔ_nn : 0 ≤ ‖wkpLaplacianL N Omega‖ := norm_nonneg _
     positivity
   · rw [Real.norm_eq_abs, diff_diag_snd_fst_eval hN hne hbdd hconv P h lam h' φ]
@@ -921,38 +921,38 @@ private lemma norm_offDiag_comp2_le {N : ℕ} (hN : N = 2 ∨ N = 3)
   have hcn_nn := P.hc_n.le
   have hdn_nn := P.hd_n.le
   have hR_nn : 0 ≤ max R 0 := le_max_right R 0
-  have hAu_nn : 0 ≤ ‖P.a_u‖ := norm_nonneg _
-  have hAn_nn : 0 ≤ ‖P.a_n‖ := norm_nonneg _
+  have hAu_nn : 0 ≤ ‖P.au‖ := norm_nonneg _
+  have hAn_nn : 0 ≤ ‖P.an‖ := norm_nonneg _
   have hΔ_nn : 0 ≤ ‖wkpLaplacianL N Omega‖ := norm_nonneg _
-  have hK_eq : ((3 / 2) / P.d_n) * (P.c_n *
+  have hK_eq : ((3 / 2) / P.dn) * (P.cn *
         (Classical.choose (exists_h10_l6_bound hN hne hbdd hconv)) ^ ((3 : ℝ) / 4) *
-        (Classical.choose (exists_grad_wkp2_l4_bound hN hbdd hconv) * (max R 0 + ‖P.a_u‖) +
+        (Classical.choose (exists_grad_wkp2_l4_bound hN hbdd hconv) * (max R 0 + ‖P.au‖) +
           (Classical.choose (exists_grad_wkp2_l4_bound hN hbdd hconv) +
             ‖wkpLaplacianL N Omega‖ * Classical.choose (exists_h1_l4_bound hN hbdd hconv)) *
-            (max R 0 + ‖P.a_n‖))) =
-      ((3 / 2) / P.d_n) * P.c_n *
+            (max R 0 + ‖P.an‖))) =
+      ((3 / 2) / P.dn) * P.cn *
         (Classical.choose (exists_h10_l6_bound hN hne hbdd hconv)) ^ ((3 : ℝ) / 4) *
-        (Classical.choose (exists_grad_wkp2_l4_bound hN hbdd hconv) * (max R 0 + ‖P.a_u‖) +
+        (Classical.choose (exists_grad_wkp2_l4_bound hN hbdd hconv) * (max R 0 + ‖P.au‖) +
           (Classical.choose (exists_grad_wkp2_l4_bound hN hbdd hconv) +
             ‖wkpLaplacianL N Omega‖ * Classical.choose (exists_h1_l4_bound hN hbdd hconv)) *
-            (max R 0 + ‖P.a_n‖)) := by ring
+            (max R 0 + ‖P.an‖)) := by ring
   have hK_le : _ ≤ max 1 K₂₃ :=
     hK_eq.le.trans ((le_max_left _ _).trans (le_max_right 1 K₂₃))
   have hm_pos : 0 < max 1 K₂₃ := lt_max_of_lt_left one_pos
   have hdr_le := rpow_quarter_width_scale_le hd_pos.le hm_pos hd_le2
   have hconst : (d / Real.sqrt 2) ^ ((1 : ℝ) / 4) *
-      (((3 / 2) / P.d_n) * (P.c_n *
+      (((3 / 2) / P.dn) * (P.cn *
         (Classical.choose (exists_h10_l6_bound hN hne hbdd hconv)) ^ ((3 : ℝ) / 4) *
-        (Classical.choose (exists_grad_wkp2_l4_bound hN hbdd hconv) * (max R 0 + ‖P.a_u‖) +
+        (Classical.choose (exists_grad_wkp2_l4_bound hN hbdd hconv) * (max R 0 + ‖P.au‖) +
           (Classical.choose (exists_grad_wkp2_l4_bound hN hbdd hconv) +
             ‖wkpLaplacianL N Omega‖ * Classical.choose (exists_h1_l4_bound hN hbdd hconv)) *
-            (max R 0 + ‖P.a_n‖)))) ≤ 1 / 2 := by
-    have hK_nn : 0 ≤ ((3 / 2) / P.d_n) * (P.c_n *
+            (max R 0 + ‖P.an‖)))) ≤ 1 / 2 := by
+    have hK_nn : 0 ≤ ((3 / 2) / P.dn) * (P.cn *
         (Classical.choose (exists_h10_l6_bound hN hne hbdd hconv)) ^ ((3 : ℝ) / 4) *
-        (Classical.choose (exists_grad_wkp2_l4_bound hN hbdd hconv) * (max R 0 + ‖P.a_u‖) +
+        (Classical.choose (exists_grad_wkp2_l4_bound hN hbdd hconv) * (max R 0 + ‖P.au‖) +
           (Classical.choose (exists_grad_wkp2_l4_bound hN hbdd hconv) +
             ‖wkpLaplacianL N Omega‖ * Classical.choose (exists_h1_l4_bound hN hbdd hconv)) *
-            (max R 0 + ‖P.a_n‖))) := by positivity
+            (max R 0 + ‖P.an‖))) := by positivity
     have hM_nn : 0 ≤ 1 / (2 * max 1 K₂₃) := by positivity
     calc _ ≤ (1 / (2 * max 1 K₂₃)) * max 1 K₂₃ :=
           mul_le_mul hdr_le hK_le hK_nn hM_nn
@@ -960,21 +960,21 @@ private lemma norm_offDiag_comp2_le {N : ℕ} (hN : N = 2 ∨ N = 3)
   calc ‖((linearInverseDiagCLE hN hne hbdd hconv P).symm
           (linearInverseDiagCLE hN hne hbdd hconv P h' -
             driftDiffusionFh hN hbdd hconv P h lam h')).2.1‖
-      ≤ ((3 / 2) / P.d_n) * ‖(linearInverseDiagCLE hN hne hbdd hconv P h' -
+      ≤ ((3 / 2) / P.dn) * ‖(linearInverseDiagCLE hN hne hbdd hconv P h' -
           driftDiffusionFh hN hbdd hconv P h lam h').2.1‖ := hcomp
-    _ ≤ ((3 / 2) / P.d_n) * ((d / Real.sqrt 2) ^ ((1 : ℝ) / 4) * P.c_n *
+    _ ≤ ((3 / 2) / P.dn) * ((d / Real.sqrt 2) ^ ((1 : ℝ) / 4) * P.cn *
           (Classical.choose (exists_h10_l6_bound hN hne hbdd hconv)) ^ ((3 : ℝ) / 4) *
-          (Classical.choose (exists_grad_wkp2_l4_bound hN hbdd hconv) * (max R 0 + ‖P.a_u‖) +
+          (Classical.choose (exists_grad_wkp2_l4_bound hN hbdd hconv) * (max R 0 + ‖P.au‖) +
             (Classical.choose (exists_grad_wkp2_l4_bound hN hbdd hconv) +
               ‖wkpLaplacianL N Omega‖ * Classical.choose (exists_h1_l4_bound hN hbdd hconv)) *
-              (max R 0 + ‖P.a_n‖)) * ‖h'‖) :=
+              (max R 0 + ‖P.an‖)) * ‖h'‖) :=
         mul_le_mul_of_nonneg_left hdiff2 (by positivity)
-    _ = ((d / Real.sqrt 2) ^ ((1 : ℝ) / 4) * (((3 / 2) / P.d_n) * (P.c_n *
+    _ = ((d / Real.sqrt 2) ^ ((1 : ℝ) / 4) * (((3 / 2) / P.dn) * (P.cn *
           (Classical.choose (exists_h10_l6_bound hN hne hbdd hconv)) ^ ((3 : ℝ) / 4) *
-          (Classical.choose (exists_grad_wkp2_l4_bound hN hbdd hconv) * (max R 0 + ‖P.a_u‖) +
+          (Classical.choose (exists_grad_wkp2_l4_bound hN hbdd hconv) * (max R 0 + ‖P.au‖) +
             (Classical.choose (exists_grad_wkp2_l4_bound hN hbdd hconv) +
               ‖wkpLaplacianL N Omega‖ * Classical.choose (exists_h1_l4_bound hN hbdd hconv)) *
-              (max R 0 + ‖P.a_n‖))))) * ‖h'‖ := by ring
+              (max R 0 + ‖P.an‖))))) * ‖h'‖ := by ring
     _ ≤ (1 / 2) * ‖h'‖ := mul_le_mul_of_nonneg_right hconst (norm_nonneg h')
 
 private lemma diff_diag_snd_snd_eval {N : ℕ} (hN : N = 2 ∨ N = 3)
@@ -987,10 +987,10 @@ private lemma diff_diag_snd_snd_eval {N : ℕ} (hN : N = 2 ∨ N = 3)
     (linearInverseDiagCLE hN hne hbdd hconv P h' -
         driftDiffusionFh hN hbdd hconv P h lam h').2.2 ψ =
       ∫ x in (Omega : Set (EuclideanSpace ℝ (Fin N))),
-        ⟪(-1 : ℝ) • ((P.c_p * TauCeti.W1p.value (h'.2.2 : TauCeti.W1p volume Omega 2) x) •
+        ⟪(-1 : ℝ) • ((P.cp * TauCeti.W1p.value (h'.2.2 : TauCeti.W1p volume Omega 2) x) •
             TauCeti.W1p.gradient (TauCeti.Wkp.firstOrder 1
-              ((h.1 : TauCeti.Wkp volume Omega 2 2) + P.a_u)) x +
-          (P.c_p * TauCeti.W1p.value ((h.2.2 : TauCeti.W1p volume Omega 2) + P.a_p) x) •
+              ((h.1 : TauCeti.Wkp volume Omega 2 2) + P.au)) x +
+          (P.cp * TauCeti.W1p.value ((h.2.2 : TauCeti.W1p volume Omega 2) + P.ap) x) •
             TauCeti.W1p.gradient
               (TauCeti.Wkp.firstOrder 1 (h'.1 : TauCeti.Wkp volume Omega 2 2)) x),
           TauCeti.W1p.gradient (ψ : TauCeti.W1p volume Omega 2) x⟫_ℝ := by
@@ -1003,31 +1003,31 @@ private lemma diff_diag_snd_snd_eval {N : ℕ} (hN : N = 2 ∨ N = 3)
   refine (hsub.trans (congrArg₂ HSub.hSub hA hB)).trans ?_
   have : ENNReal.HolderTriple 4 4 2 := holderTriple_four_four_two_LI
   let μ := volume.restrict (Omega : Set (EuclideanSpace ℝ (Fin N)))
-  let u : TauCeti.Wkp volume Omega 2 2 := (h.1 : TauCeti.Wkp volume Omega 2 2) + P.a_u
-  let p : TauCeti.W1p volume Omega 2 := (h.2.2 : TauCeti.W1p volume Omega 2) + P.a_p
+  let u : TauCeti.Wkp volume Omega 2 2 := (h.1 : TauCeti.Wkp volume Omega 2 2) + P.au
+  let p : TauCeti.W1p volume Omega 2 := (h.2.2 : TauCeti.W1p volume Omega 2) + P.ap
   have hi_a : Integrable (fun x ↦
-      ⟪P.d_p • TauCeti.W1p.gradient (h'.2.2 : TauCeti.W1p volume Omega 2) x,
+      ⟪P.dp • TauCeti.W1p.gradient (h'.2.2 : TauCeti.W1p volume Omega 2) x,
         TauCeti.W1p.gradient (ψ : TauCeti.W1p volume Omega 2) x⟫_ℝ) μ :=
-    integrable_inner_of_memLp_LI ((Lp.memLp _).const_smul P.d_p) (Lp.memLp _)
+    integrable_inner_of_memLp_LI ((Lp.memLp _).const_smul P.dp) (Lp.memLp _)
   have hm_b1 : MemLp (fun x ↦
-      (P.c_p * TauCeti.W1p.value (h'.2.2 : TauCeti.W1p volume Omega 2) x) •
+      (P.cp * TauCeti.W1p.value (h'.2.2 : TauCeti.W1p volume Omega 2) x) •
         TauCeti.W1p.gradient (TauCeti.Wkp.firstOrder 1 u) x) 2 μ :=
-    ((memLp_value_l4_of_convex hN hbdd hconv _).const_mul P.c_p).smul
+    ((memLp_value_l4_of_convex hN hbdd hconv _).const_mul P.cp).smul
       (memLp_grad_wkp2_l4 hN hbdd hconv u)
-  have hm_b2 : MemLp (fun x ↦ (P.c_p * TauCeti.W1p.value p x) •
+  have hm_b2 : MemLp (fun x ↦ (P.cp * TauCeti.W1p.value p x) •
       TauCeti.W1p.gradient
         (TauCeti.Wkp.firstOrder 1 (h'.1 : TauCeti.Wkp volume Omega 2 2)) x) 2 μ :=
-    ((memLp_value_l4_of_convex hN hbdd hconv p).const_mul P.c_p).smul
+    ((memLp_value_l4_of_convex hN hbdd hconv p).const_mul P.cp).smul
       (memLp_grad_wkp2_l4 hN hbdd hconv _)
   have hi_b : Integrable (fun x ↦
-      ⟪P.d_p • TauCeti.W1p.gradient (h'.2.2 : TauCeti.W1p volume Omega 2) x +
-        (P.c_p * TauCeti.W1p.value (h'.2.2 : TauCeti.W1p volume Omega 2) x) •
+      ⟪P.dp • TauCeti.W1p.gradient (h'.2.2 : TauCeti.W1p volume Omega 2) x +
+        (P.cp * TauCeti.W1p.value (h'.2.2 : TauCeti.W1p volume Omega 2) x) •
           TauCeti.W1p.gradient (TauCeti.Wkp.firstOrder 1 u) x +
-        (P.c_p * TauCeti.W1p.value p x) •
+        (P.cp * TauCeti.W1p.value p x) •
           TauCeti.W1p.gradient
             (TauCeti.Wkp.firstOrder 1 (h'.1 : TauCeti.Wkp volume Omega 2 2)) x,
         TauCeti.W1p.gradient (ψ : TauCeti.W1p volume Omega 2) x⟫_ℝ) μ :=
-    integrable_inner_of_memLp_LI (((Lp.memLp _).const_smul P.d_p).add hm_b1 |>.add hm_b2)
+    integrable_inner_of_memLp_LI (((Lp.memLp _).const_smul P.dp).add hm_b1 |>.add hm_b2)
       (Lp.memLp _)
   rw [← integral_sub hi_a hi_b]
   refine integral_congr_ae (Filter.Eventually.of_forall fun x ↦ ?_)
@@ -1046,19 +1046,19 @@ private lemma diff_diag_snd_snd_norm_le {N : ℕ} (hN : N = 2 ∨ N = 3)
     (h' : DriftDiffusionState N Omega) :
     ‖(linearInverseDiagCLE hN hne hbdd hconv P h' -
         driftDiffusionFh hN hbdd hconv P h lam h').2.2‖ ≤
-      (d / Real.sqrt 2) ^ ((1 : ℝ) / 4) * P.c_p *
+      (d / Real.sqrt 2) ^ ((1 : ℝ) / 4) * P.cp *
         (Classical.choose (exists_h10_l6_bound hN hne hbdd hconv)) ^ ((3 : ℝ) / 4) *
-        (Classical.choose (exists_grad_wkp2_l4_bound hN hbdd hconv) * (max R 0 + ‖P.a_u‖) +
+        (Classical.choose (exists_grad_wkp2_l4_bound hN hbdd hconv) * (max R 0 + ‖P.au‖) +
           (Classical.choose (exists_grad_wkp2_l4_bound hN hbdd hconv) +
             ‖wkpLaplacianL N Omega‖ * Classical.choose (exists_h1_l4_bound hN hbdd hconv)) *
-            (max R 0 + ‖P.a_p‖)) * ‖h'‖ := by
+            (max R 0 + ‖P.ap‖)) * ‖h'‖ := by
   have hd_pos : 0 < d := (hasDomainWidth_def _ _).1 hwidth |>.1
-  let u : TauCeti.Wkp volume Omega 2 2 := (h.1 : TauCeti.Wkp volume Omega 2 2) + P.a_u
-  let p : TauCeti.W1p volume Omega 2 := (h.2.2 : TauCeti.W1p volume Omega 2) + P.a_p
-  have hu_le : ‖u‖ ≤ max R 0 + ‖P.a_u‖ :=
+  let u : TauCeti.Wkp volume Omega 2 2 := (h.1 : TauCeti.Wkp volume Omega 2 2) + P.au
+  let p : TauCeti.W1p volume Omega 2 := (h.2.2 : TauCeti.W1p volume Omega 2) + P.ap
+  have hu_le : ‖u‖ ≤ max R 0 + ‖P.au‖ :=
     (norm_add_le _ _).trans
       (add_le_add (((le_max_left ‖h.1‖ ‖h.2‖).trans hh).trans (le_max_left _ _)) le_rfl)
-  have hp_le : ‖p‖ ≤ max R 0 + ‖P.a_p‖ :=
+  have hp_le : ‖p‖ ≤ max R 0 + ‖P.ap‖ :=
     (norm_add_le _ _).trans (add_le_add
       ((((le_max_right ‖h.2.1‖ ‖h.2.2‖).trans (le_max_right ‖h.1‖ ‖h.2‖)).trans hh).trans
         (le_max_left _ _)) le_rfl)
@@ -1070,8 +1070,8 @@ private lemma diff_diag_snd_snd_norm_le {N : ℕ} (hN : N = 2 ∨ N = 3)
     have hCv4_nn := (Classical.choose_spec (exists_h1_l4_bound hN hbdd hconv)).1.le
     have hcp_nn := P.hc_p.le
     have hR_nn : 0 ≤ max R 0 := le_max_right R 0
-    have hAu_nn : 0 ≤ ‖P.a_u‖ := norm_nonneg _
-    have hAp_nn : 0 ≤ ‖P.a_p‖ := norm_nonneg _
+    have hAu_nn : 0 ≤ ‖P.au‖ := norm_nonneg _
+    have hAp_nn : 0 ≤ ‖P.ap‖ := norm_nonneg _
     have hΔ_nn : 0 ≤ ‖wkpLaplacianL N Omega‖ := norm_nonneg _
     positivity
   · rw [Real.norm_eq_abs, diff_diag_snd_snd_eval hN hne hbdd hconv P h lam h' ψ]
@@ -1106,38 +1106,38 @@ private lemma norm_offDiag_comp3_le {N : ℕ} (hN : N = 2 ∨ N = 3)
   have hcp_nn := P.hc_p.le
   have hdp_nn := P.hd_p.le
   have hR_nn : 0 ≤ max R 0 := le_max_right R 0
-  have hAu_nn : 0 ≤ ‖P.a_u‖ := norm_nonneg _
-  have hAn_nn : 0 ≤ ‖P.a_p‖ := norm_nonneg _
+  have hAu_nn : 0 ≤ ‖P.au‖ := norm_nonneg _
+  have hAn_nn : 0 ≤ ‖P.ap‖ := norm_nonneg _
   have hΔ_nn : 0 ≤ ‖wkpLaplacianL N Omega‖ := norm_nonneg _
-  have hK_eq : ((3 / 2) / P.d_p) * (P.c_p *
+  have hK_eq : ((3 / 2) / P.dp) * (P.cp *
         (Classical.choose (exists_h10_l6_bound hN hne hbdd hconv)) ^ ((3 : ℝ) / 4) *
-        (Classical.choose (exists_grad_wkp2_l4_bound hN hbdd hconv) * (max R 0 + ‖P.a_u‖) +
+        (Classical.choose (exists_grad_wkp2_l4_bound hN hbdd hconv) * (max R 0 + ‖P.au‖) +
           (Classical.choose (exists_grad_wkp2_l4_bound hN hbdd hconv) +
             ‖wkpLaplacianL N Omega‖ * Classical.choose (exists_h1_l4_bound hN hbdd hconv)) *
-            (max R 0 + ‖P.a_p‖))) =
-      ((3 / 2) / P.d_p) * P.c_p *
+            (max R 0 + ‖P.ap‖))) =
+      ((3 / 2) / P.dp) * P.cp *
         (Classical.choose (exists_h10_l6_bound hN hne hbdd hconv)) ^ ((3 : ℝ) / 4) *
-        (Classical.choose (exists_grad_wkp2_l4_bound hN hbdd hconv) * (max R 0 + ‖P.a_u‖) +
+        (Classical.choose (exists_grad_wkp2_l4_bound hN hbdd hconv) * (max R 0 + ‖P.au‖) +
           (Classical.choose (exists_grad_wkp2_l4_bound hN hbdd hconv) +
             ‖wkpLaplacianL N Omega‖ * Classical.choose (exists_h1_l4_bound hN hbdd hconv)) *
-            (max R 0 + ‖P.a_p‖)) := by ring
+            (max R 0 + ‖P.ap‖)) := by ring
   have hK_le : _ ≤ max 1 K₂₃ :=
     hK_eq.le.trans ((le_max_right _ _).trans (le_max_right 1 K₂₃))
   have hm_pos : 0 < max 1 K₂₃ := lt_max_of_lt_left one_pos
   have hdr_le := rpow_quarter_width_scale_le hd_pos.le hm_pos hd_le2
   have hconst : (d / Real.sqrt 2) ^ ((1 : ℝ) / 4) *
-      (((3 / 2) / P.d_p) * (P.c_p *
+      (((3 / 2) / P.dp) * (P.cp *
         (Classical.choose (exists_h10_l6_bound hN hne hbdd hconv)) ^ ((3 : ℝ) / 4) *
-        (Classical.choose (exists_grad_wkp2_l4_bound hN hbdd hconv) * (max R 0 + ‖P.a_u‖) +
+        (Classical.choose (exists_grad_wkp2_l4_bound hN hbdd hconv) * (max R 0 + ‖P.au‖) +
           (Classical.choose (exists_grad_wkp2_l4_bound hN hbdd hconv) +
             ‖wkpLaplacianL N Omega‖ * Classical.choose (exists_h1_l4_bound hN hbdd hconv)) *
-            (max R 0 + ‖P.a_p‖)))) ≤ 1 / 2 := by
-    have hK_nn : 0 ≤ ((3 / 2) / P.d_p) * (P.c_p *
+            (max R 0 + ‖P.ap‖)))) ≤ 1 / 2 := by
+    have hK_nn : 0 ≤ ((3 / 2) / P.dp) * (P.cp *
         (Classical.choose (exists_h10_l6_bound hN hne hbdd hconv)) ^ ((3 : ℝ) / 4) *
-        (Classical.choose (exists_grad_wkp2_l4_bound hN hbdd hconv) * (max R 0 + ‖P.a_u‖) +
+        (Classical.choose (exists_grad_wkp2_l4_bound hN hbdd hconv) * (max R 0 + ‖P.au‖) +
           (Classical.choose (exists_grad_wkp2_l4_bound hN hbdd hconv) +
             ‖wkpLaplacianL N Omega‖ * Classical.choose (exists_h1_l4_bound hN hbdd hconv)) *
-            (max R 0 + ‖P.a_p‖))) := by positivity
+            (max R 0 + ‖P.ap‖))) := by positivity
     have hM_nn : 0 ≤ 1 / (2 * max 1 K₂₃) := by positivity
     calc _ ≤ (1 / (2 * max 1 K₂₃)) * max 1 K₂₃ :=
           mul_le_mul hdr_le hK_le hK_nn hM_nn
@@ -1145,21 +1145,21 @@ private lemma norm_offDiag_comp3_le {N : ℕ} (hN : N = 2 ∨ N = 3)
   calc ‖((linearInverseDiagCLE hN hne hbdd hconv P).symm
           (linearInverseDiagCLE hN hne hbdd hconv P h' -
             driftDiffusionFh hN hbdd hconv P h lam h')).2.2‖
-      ≤ ((3 / 2) / P.d_p) * ‖(linearInverseDiagCLE hN hne hbdd hconv P h' -
+      ≤ ((3 / 2) / P.dp) * ‖(linearInverseDiagCLE hN hne hbdd hconv P h' -
           driftDiffusionFh hN hbdd hconv P h lam h').2.2‖ := hcomp
-    _ ≤ ((3 / 2) / P.d_p) * ((d / Real.sqrt 2) ^ ((1 : ℝ) / 4) * P.c_p *
+    _ ≤ ((3 / 2) / P.dp) * ((d / Real.sqrt 2) ^ ((1 : ℝ) / 4) * P.cp *
           (Classical.choose (exists_h10_l6_bound hN hne hbdd hconv)) ^ ((3 : ℝ) / 4) *
-          (Classical.choose (exists_grad_wkp2_l4_bound hN hbdd hconv) * (max R 0 + ‖P.a_u‖) +
+          (Classical.choose (exists_grad_wkp2_l4_bound hN hbdd hconv) * (max R 0 + ‖P.au‖) +
             (Classical.choose (exists_grad_wkp2_l4_bound hN hbdd hconv) +
               ‖wkpLaplacianL N Omega‖ * Classical.choose (exists_h1_l4_bound hN hbdd hconv)) *
-              (max R 0 + ‖P.a_p‖)) * ‖h'‖) :=
+              (max R 0 + ‖P.ap‖)) * ‖h'‖) :=
         mul_le_mul_of_nonneg_left hdiff3 (by positivity)
-    _ = ((d / Real.sqrt 2) ^ ((1 : ℝ) / 4) * (((3 / 2) / P.d_p) * (P.c_p *
+    _ = ((d / Real.sqrt 2) ^ ((1 : ℝ) / 4) * (((3 / 2) / P.dp) * (P.cp *
           (Classical.choose (exists_h10_l6_bound hN hne hbdd hconv)) ^ ((3 : ℝ) / 4) *
-          (Classical.choose (exists_grad_wkp2_l4_bound hN hbdd hconv) * (max R 0 + ‖P.a_u‖) +
+          (Classical.choose (exists_grad_wkp2_l4_bound hN hbdd hconv) * (max R 0 + ‖P.au‖) +
             (Classical.choose (exists_grad_wkp2_l4_bound hN hbdd hconv) +
               ‖wkpLaplacianL N Omega‖ * Classical.choose (exists_h1_l4_bound hN hbdd hconv)) *
-              (max R 0 + ‖P.a_p‖))))) * ‖h'‖ := by ring
+              (max R 0 + ‖P.ap‖))))) * ‖h'‖ := by ring
     _ ≤ (1 / 2) * ‖h'‖ := mul_le_mul_of_nonneg_right hconst (norm_nonneg h')
 
 private noncomputable def linearInversePerturbCLM {N : ℕ} (hN : N = 2 ∨ N = 3)
@@ -1337,15 +1337,15 @@ theorem norm_driftDiffusionFhCLE_symm_le {N : ℕ} (hN : N = 2 ∨ N = 3)
     have hM1_eq : M₁ = max ‖((convexDirichletLaplacianCLE hN hne hbdd hconv).symm :
         Lp ℝ 2 (volume.restrict (Omega : Set (EuclideanSpace ℝ (Fin N)))) →L[ℝ]
         TauCeti.PDE.DirichletW2p.ZeroTraceW2p volume Omega 2)‖
-        (max ((3 / 2) / P.d_n) ((3 / 2) / P.d_p)) := by
+        (max ((3 / 2) / P.dn) ((3 / 2) / P.dp)) := by
       dsimp only [M₁, linearInverseNormBound]; ring
     have hC1_le : ‖((convexDirichletLaplacianCLE hN hne hbdd hconv).symm :
         Lp ℝ 2 (volume.restrict (Omega : Set (EuclideanSpace ℝ (Fin N)))) →L[ℝ]
         TauCeti.PDE.DirichletW2p.ZeroTraceW2p volume Omega 2)‖ ≤ M₁ :=
       (le_max_left _ _).trans_eq hM1_eq.symm
-    have hn_le : (3 / 2) / P.d_n ≤ M₁ :=
+    have hn_le : (3 / 2) / P.dn ≤ M₁ :=
       ((le_max_left _ _).trans (le_max_right _ _)).trans_eq hM1_eq.symm
-    have hp_le : (3 / 2) / P.d_p ≤ M₁ :=
+    have hp_le : (3 / 2) / P.dp ≤ M₁ :=
       ((le_max_right _ _).trans (le_max_right _ _)).trans_eq hM1_eq.symm
     have h1 : ‖(D.symm g).1‖ ≤ M₁ * ‖g‖ :=
       hcomp.1.trans (mul_le_mul hC1_le hg1 (norm_nonneg _) hM1_nn)
@@ -1403,24 +1403,24 @@ theorem exists_pos_coeff_le_linearInverseWidthThreshold {N : ℕ} (hN : N = 2 �
   refine ⟨1 / B, div_pos one_pos hB_pos, fun c_n c_p hc_n hc_p hcn_le hcp_le ↦ ?_⟩
   let P : DriftDiffusionParams N Omega :=
     ⟨d_n, c_n, d_p, c_p, hd_n, hc_n, hd_p, hc_p, D, a_u, a_n, a_p⟩
-  have hK₂ : ((3 / 2) / P.d_n) * P.c_n * C₆ ^ ((3 : ℝ) / 4) *
-      (C_g4 * (max R 0 + ‖P.a_u‖) + (C_g4 + C_Δ * C_v4) * (max R 0 + ‖P.a_n‖)) ≤ 1 := by
-    have heq : ((3 / 2) / P.d_n) * P.c_n * C₆ ^ ((3 : ℝ) / 4) *
-        (C_g4 * (max R 0 + ‖P.a_u‖) + (C_g4 + C_Δ * C_v4) * (max R 0 + ‖P.a_n‖)) =
-        P.c_n * B₂ := by
+  have hK₂ : ((3 / 2) / P.dn) * P.cn * C₆ ^ ((3 : ℝ) / 4) *
+      (C_g4 * (max R 0 + ‖P.au‖) + (C_g4 + C_Δ * C_v4) * (max R 0 + ‖P.an‖)) ≤ 1 := by
+    have heq : ((3 / 2) / P.dn) * P.cn * C₆ ^ ((3 : ℝ) / 4) *
+        (C_g4 * (max R 0 + ‖P.au‖) + (C_g4 + C_Δ * C_v4) * (max R 0 + ‖P.an‖)) =
+        P.cn * B₂ := by
       dsimp only [B₂, P]; ring
     rw [heq]
-    calc P.c_n * B₂ ≤ (1 / B) * B := mul_le_mul hcn_le
+    calc P.cn * B₂ ≤ (1 / B) * B := mul_le_mul hcn_le
           ((le_max_left B₂ B₃).trans (le_max_right 1 _)) hB₂_nn (by positivity)
       _ = 1 := one_div_mul_cancel hB_pos.ne'
-  have hK₃ : ((3 / 2) / P.d_p) * P.c_p * C₆ ^ ((3 : ℝ) / 4) *
-      (C_g4 * (max R 0 + ‖P.a_u‖) + (C_g4 + C_Δ * C_v4) * (max R 0 + ‖P.a_p‖)) ≤ 1 := by
-    have heq : ((3 / 2) / P.d_p) * P.c_p * C₆ ^ ((3 : ℝ) / 4) *
-        (C_g4 * (max R 0 + ‖P.a_u‖) + (C_g4 + C_Δ * C_v4) * (max R 0 + ‖P.a_p‖)) =
-        P.c_p * B₃ := by
+  have hK₃ : ((3 / 2) / P.dp) * P.cp * C₆ ^ ((3 : ℝ) / 4) *
+      (C_g4 * (max R 0 + ‖P.au‖) + (C_g4 + C_Δ * C_v4) * (max R 0 + ‖P.ap‖)) ≤ 1 := by
+    have heq : ((3 / 2) / P.dp) * P.cp * C₆ ^ ((3 : ℝ) / 4) *
+        (C_g4 * (max R 0 + ‖P.au‖) + (C_g4 + C_Δ * C_v4) * (max R 0 + ‖P.ap‖)) =
+        P.cp * B₃ := by
       dsimp only [B₃, P]; ring
     rw [heq]
-    calc P.c_p * B₃ ≤ (1 / B) * B := mul_le_mul hcp_le
+    calc P.cp * B₃ ≤ (1 / B) * B := mul_le_mul hcp_le
           ((le_max_right B₂ B₃).trans (le_max_right 1 _)) hB₃_nn (by positivity)
       _ = 1 := one_div_mul_cancel hB_pos.ne'
   have hK₂₃ : linearInverseOffDiagScale hN hne hbdd hconv P R ≤ 1 := max_le hK₂ hK₃

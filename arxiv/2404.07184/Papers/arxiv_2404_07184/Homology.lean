@@ -12,6 +12,7 @@ without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). 
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
 original authors is implied. See README.md. -/
 
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import Papers.arxiv_2404_07184.Cosheaves
 
 import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
@@ -37,17 +38,24 @@ McRobie, Millar, and Schulze, *Homology of Moment Frames* (`arXiv:2404.07184v1`)
    `⋀^2 ℝ^n` at every vertex (automatically true in `ℝ^2` for every connected graph on `≥ 2`
    vertices, and in `ℝ^3` whenever every vertex has two non-collinear incident bars),
    `H_0(N) = 0`.
-4. **Reduced exact sequence and mechanism recovery (`mechanismLoadSubmodule`,
-   `mem_mechanismLoadSubmodule_iff`, `connectingToMechanism`, `mechanisms_from_anchored_frame`)**:
-   the kernel of `φ_* : H_0(F) → H_0(M)` is the space `M(F)` of self-equilibrated external
-   loads (orthogonal to infinitesimal rigid motions), yielding the reduced exact sequence
-   `0 → H_1(F) → H_1(M) → H_1(N) → M(F) → 0` and proving that every pin-jointed mechanism is
-   realized as the nodal shear resultant of an anchored-frame self-stress.
-5. **Anchored stress counting rule (`anchor_frame_stress_count`,
+4. **Long exact sequence, reduced sequence, mechanism recovery, and orthogonal splitting
+   (`forceMomentAnchored_sixTerm_exact`, `surjective_forceToMoment_h0Map_of_subsingleton`,
+   `mechanismLoadSubmodule`, `mem_mechanismLoadSubmodule_iff`, `connectingToMechanism`,
+   `mechanisms_from_anchored_frame`, `orthogonal_range_h1Map_eq_range_adjoint`,
+   `anchoredH1OrthogonalSplittingAdjoint`)**: establishes the full six-term homology sequence
+   `0 → H_1(F) → H_1(M) → H_1(N) → H_0(F) → H_0(M) → H_0(N) → 0`, surjectivity of
+   `φ_* : H_0(F) → H_0(M)` under `H_0(N) = 0`, the reduced exact sequence
+   `0 → H_1(F) → H_1(M) → H_1(N) → M(F) → 0`, recovery of every pin-jointed mechanism as the
+   nodal shear resultant of an anchored-frame self-stress, and the orthogonal decomposition
+   `H_1(N) ≃ im(π_*) ⊕ im(ϑᵀ)`.
+5. **Alternating sum and anchored stress counting rule
+   (`alternating_finrank_reduced_exact_sequence`,
+   `finrank_forceH1_sub_finrank_mechanismLoad`, `anchor_frame_stress_count`,
    `anchor_frame_stress_count_connected`, `anchor_frame_stress_count_two`,
-   `anchor_frame_stress_count_three`)**: proves `dim H_1(N) = 2|E| - |V|` in `ℝ^2`,
-   `dim H_1(N) = 5|E| - 3|V|` in `ℝ^3`, and the general-dimension identity uniting the circuit-rank
-   count with the reduced Maxwell--Calladine count.
+   `anchor_frame_stress_count_three`)**: proves `(|H_1(F)| - |M(F)|) + |H_1(N)| - |H_1(M)| = 0`,
+   `dim H_1(N) = 2|E| - |V|` in `ℝ^2`, `dim H_1(N) = 5|E| - 3|V|` in `ℝ^3`, and the
+   general-dimension identity uniting the circuit-rank count with the reduced Maxwell--Calladine
+   count.
 
 ## Main declarations
 
@@ -64,17 +72,28 @@ McRobie, Millar, and Schulze, *Homology of Moment Frames* (`arXiv:2404.07184v1`)
   `Papers.arxiv_2404_07184.isMomentSpanningAt_two_of_adj`,
   `Papers.arxiv_2404_07184.subsingleton_anchoredH0_two_of_connected`,
   `Papers.arxiv_2404_07184.isMomentSpanningAt_three_of_not_collinear`: vanishing of `H_0(N)`.
-* `Papers.arxiv_2404_07184.mechanismLoadSubmodule`,
+* `Papers.arxiv_2404_07184.forceMomentAnchored_sixTerm_exact`,
+  `Papers.arxiv_2404_07184.surjective_forceToMoment_h0Map_of_subsingleton`,
+  `Papers.arxiv_2404_07184.surjective_forceToMoment_h0Map`,
+  `Papers.arxiv_2404_07184.surjective_forceToMoment_h0Map_two_of_connected`,
+  `Papers.arxiv_2404_07184.forceH0QuotMechanismEquivMomentH0`,
+  `Papers.arxiv_2404_07184.mechanismLoadSubmodule`,
   `Papers.arxiv_2404_07184.mem_mechanismLoadSubmodule_iff`,
   `Papers.arxiv_2404_07184.connectingToMechanism`,
   `Papers.arxiv_2404_07184.surjective_connectingToMechanism`,
   `Papers.arxiv_2404_07184.mechanisms_from_anchored_frame`,
-  `Papers.arxiv_2404_07184.anchoredH1_orthogonal_splitting`: reduced exact sequence and
-  mechanism recovery from anchored-frame self-stresses.
-* `Papers.arxiv_2404_07184.anchor_frame_stress_count`,
+  `Papers.arxiv_2404_07184.anchoredH1OrthogonalSplitting`,
+  `Papers.arxiv_2404_07184.orthogonal_range_h1Map_eq_range_adjoint`,
+  `Papers.arxiv_2404_07184.anchoredH1OrthogonalSplittingAdjoint`,
+  `Papers.arxiv_2404_07184.exists_anchoredH1OrthogonalSplittingAdjoint`:
+  six-term and reduced exact sequences, mechanism recovery, and orthogonal splitting.
+* `Papers.arxiv_2404_07184.alternating_finrank_reduced_exact_sequence`,
+  `Papers.arxiv_2404_07184.finrank_forceH1_sub_finrank_mechanismLoad`,
+  `Papers.arxiv_2404_07184.anchor_frame_stress_count`,
   `Papers.arxiv_2404_07184.anchor_frame_stress_count_connected`,
   `Papers.arxiv_2404_07184.anchor_frame_stress_count_two`,
-  `Papers.arxiv_2404_07184.anchor_frame_stress_count_three`: anchored-frame stress counting rule.
+  `Papers.arxiv_2404_07184.anchor_frame_stress_count_three`: alternating Euler sum and
+  anchored-frame stress counting rule.
 
 ## Source correspondence
 
@@ -84,26 +103,28 @@ McRobie, Millar, and Schulze, *Homology of Moment Frames* (`arXiv:2404.07184v1`)
   - Section 3, Equation (8): `momentH0Equiv`, `momentH1Equiv`,
     `finrank_momentH0_eq`, `finrank_momentH1_eq_mul_cyclomaticNumber`, `finrank_momentH1_two_eq`,
     `finrank_momentH1_three_eq`.
-  - Section 5, Equations (11)–(12),
+  - Section 5, Equations (10)–(12),
     Theorem 9 (`Mechanisms from the anchor-frame`): `IsMomentSpanningAt`,
-    `subsingleton_anchoredH0_of_forall_isMomentSpanningAt`, `mechanismLoadSubmodule`,
+    `subsingleton_anchoredH0_of_forall_isMomentSpanningAt`, `forceMomentAnchored_sixTerm_exact`,
+    `surjective_forceToMoment_h0Map_of_subsingleton`, `mechanismLoadSubmodule`,
     `mem_mechanismLoadSubmodule_iff`, `connectingToMechanism`,
     `surjective_connectingToMechanism`, `mechanisms_from_anchored_frame`,
-    `anchoredH1_orthogonal_splitting`.
-  - Section 5.1, Equation (13), Theorem 10: `anchor_frame_stress_count`,
-    `anchor_frame_stress_count_connected`, `anchor_frame_stress_count_two`,
-    `anchor_frame_stress_count_three`.
+    `orthogonal_range_h1Map_eq_range_adjoint`, `anchoredH1OrthogonalSplittingAdjoint`.
+  - Section 5.1, Equations (13)–(15), Theorem 11:
+    `alternating_finrank_reduced_exact_sequence`, `finrank_forceH1_sub_finrank_mechanismLoad`,
+    `anchor_frame_stress_count`, `anchor_frame_stress_count_connected`,
+    `anchor_frame_stress_count_two`, `anchor_frame_stress_count_three`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_07184
 
-open SimpleGraph
+open SimpleGraph PaperLib.SimpleGraph
 
 /-! ### Maxwell--Calladine Counting Rule for the Force Cosheaf -/
 
@@ -405,8 +426,7 @@ theorem isMomentSpanningAt_two_of_adj (F : BarJointFramework V G 2) {u v : V} (h
   rcases hω with ⟨vec, rfl⟩
   have hvec : vec = ![vec 0, vec 1] := by
     ext i; fin_cases i <;> rfl
-  change wedge2 (vec 0) (vec 1) ∈ _
-  rw [wedge2_fin_two_eq]
+  rw [hvec, ← wedge2_eq_ιMulti, wedge2_fin_two_eq]
   exact Submodule.smul_mem _ _ hbasis_mem
 
 /-- In `ℝ^2`, `H_0(N) = 0` for every connected finite framework on at least `2` vertices. -/
@@ -525,7 +545,7 @@ theorem isMomentSpanningAt_three_of_not_collinear (F : BarJointFramework V G 3)
   rcases hω with ⟨vec, rfl⟩
   have hvec : vec = ![vec 0, vec 1] := by
     ext i; fin_cases i <;> rfl
-  change wedge2 (vec 0) (vec 1) ∈ _
+  rw [hvec, ← wedge2_eq_ιMulti]
   exact hwedge_all (vec 0) (vec 1)
 
 end AnchoredH0Vanishing
@@ -553,38 +573,47 @@ theorem mem_mechanismLoadSubmodule_iff [Fintype V] (F : BarJointFramework V G n)
   rw [mechanismLoadSubmodule, LinearMap.mem_ker, CellularCosheaf.Hom.h0Map_mk,
     Submodule.Quotient.mk_eq_zero]
   let ψ := momentCosheafIsoConstant F
+  let toHom : CellularCosheaf.Hom (momentCosheaf F) (constantCosheaf G ℝ (ForceCouple n)) :=
+    { onEdge := fun e ↦ (ψ.edgeEquiv e).toLinearMap
+      onVertex := fun v ↦ (ψ.vertexEquiv v).toLinearMap
+      comm_extend := ψ.comm_extend }
+  let invHom : CellularCosheaf.Hom (constantCosheaf G ℝ (ForceCouple n)) (momentCosheaf F) :=
+    { onEdge := fun e ↦ (ψ.edgeEquiv e).symm.toLinearMap
+      onVertex := fun v ↦ (ψ.vertexEquiv v).symm.toLinearMap
+      comm_extend := fun e v hv y ↦ by
+        apply (ψ.vertexEquiv v).injective
+        simp only [LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply]
+        rw [← ψ.comm_extend e v hv ((ψ.edgeEquiv e).symm y), LinearEquiv.apply_symm_apply] }
   have hiff : (forceToMomentCosheafMap F orient).chain0Map f ∈
       LinearMap.range ((momentCosheaf F).boundary orient) ↔
-      ψ.chain0Equiv ((forceToMomentCosheafMap F orient).chain0Map f) ∈
+      toHom.chain0Map ((forceToMomentCosheafMap F orient).chain0Map f) ∈
         LinearMap.range ((constantCosheaf G ℝ (ForceCouple n)).boundary orient) := by
     constructor
     · rintro ⟨w, hw⟩
-      refine ⟨ψ.chain1Equiv w, ?_⟩
-      have hcomm := LinearMap.congr_fun (ψ.toHom.boundary_comp_chain1Map orient) w
+      refine ⟨toHom.chain1Map w, ?_⟩
+      have hcomm := LinearMap.congr_fun (toHom.boundary_comp_chain1Map orient) w
       simp only [LinearMap.comp_apply, hw] at hcomm
       exact hcomm
     · rintro ⟨w', hw'⟩
-      refine ⟨ψ.chain1Equiv.symm w', ?_⟩
-      apply ψ.chain0Equiv.injective
-      have hcomm := LinearMap.congr_fun
-        (ψ.toHom.boundary_comp_chain1Map orient) (ψ.chain1Equiv.symm w')
-      change ((G.constantCosheaf ℝ (ForceCouple n)).boundary orient)
-        (ψ.chain1Equiv (ψ.chain1Equiv.symm w')) =
-        ψ.chain0Equiv (((momentCosheaf F).boundary orient) (ψ.chain1Equiv.symm w')) at hcomm
-      rw [ψ.chain1Equiv.apply_symm_apply, hw'] at hcomm
-      exact hcomm.symm
+      refine ⟨invHom.chain1Map w', ?_⟩
+      have hcomm := LinearMap.congr_fun (invHom.boundary_comp_chain1Map orient) w'
+      simp only [LinearMap.comp_apply, hw'] at hcomm
+      rw [hcomm]
+      funext v
+      simp only [CellularCosheaf.Hom.chain0Map_apply]
+      exact (ψ.vertexEquiv v).symm_apply_apply _
   rw [hiff, mem_range_boundary_constantCosheaf_iff hconn orient]
   simp only [Prod.ext_iff, Prod.fst_sum, Prod.snd_sum, Prod.fst_zero, Prod.snd_zero,
-    ψ, CellularCosheaf.Iso.chain0Equiv_apply, CellularCosheaf.Hom.chain0Map_apply]
+    toHom, CellularCosheaf.Hom.chain0Map_apply, LinearEquiv.coe_coe]
   have h1 : ∀ c : V,
-      (((momentCosheafIsoConstant F).vertexEquiv c)
+      ((ψ.vertexEquiv c)
         (((forceToMomentCosheafMap F orient).onVertex c) (f c))).1 =
         - wedge2 (f c) (F.pos c) := by
     intro c
     rw [forceToMomentCosheafMap_onVertex_apply, momentCosheafIsoConstant_vertexEquiv_apply,
       zero_sub]
   have h2 : ∀ c : V,
-      (((momentCosheafIsoConstant F).vertexEquiv c)
+      ((ψ.vertexEquiv c)
         (((forceToMomentCosheafMap F orient).onVertex c) (f c))).2 = f c := by
     intro c
     rw [forceToMomentCosheafMap_onVertex_apply, momentCosheafIsoConstant_vertexEquiv_apply]
@@ -602,6 +631,12 @@ noncomputable def connectingToMechanism (F : BarJointFramework V G n)
         ← (forceMomentAnchoredShortExact F orient).range_connectingHom_eq_ker_h0Map orient]
       exact LinearMap.mem_range_self _ z
 
+@[simp]
+theorem coe_connectingToMechanism_apply (F : BarJointFramework V G n)
+    (orient : G.EdgeOrientation) (z : (anchoredCosheaf F).H1 orient) :
+    (connectingToMechanism F orient z : (forceCosheaf F orient).H0 orient) =
+      (forceMomentAnchoredShortExact F orient).connectingHom orient z := by rfl
+
 /-- **Theorem 9 (`Mechanisms from the anchor-frame`)**: every pin-jointed truss mechanism in
 `M(F)` is the nodal shear resultant `ϑ(z)` of an anchored-frame self-stress `z ∈ H_1(N)`. -/
 theorem surjective_connectingToMechanism (F : BarJointFramework V G n)
@@ -613,6 +648,63 @@ theorem surjective_connectingToMechanism (F : BarJointFramework V G n)
     LinearMap.mem_range] at hu
   rcases hu with ⟨z, rfl⟩
   exact ⟨z, rfl⟩
+
+/-- **Six-term homology long exact sequence (`eq:les`, `eq:moment_les`)**: exactness of
+`0 → H_1(F) --φ_*--> H_1(M) --π_*--> H_1(N) --ϑ--> H_0(F) --φ_*--> H_0(M) --π_*--> H_0(N) → 0`. -/
+theorem forceMomentAnchored_sixTerm_exact (F : BarJointFramework V G n)
+    (orient : G.EdgeOrientation) :
+    Function.Injective ((forceToMomentCosheafMap F orient).h1Map orient) ∧
+      LinearMap.range ((forceToMomentCosheafMap F orient).h1Map orient) =
+        LinearMap.ker ((momentToAnchoredCosheafMap F).h1Map orient) ∧
+      LinearMap.range ((momentToAnchoredCosheafMap F).h1Map orient) =
+        LinearMap.ker ((forceMomentAnchoredShortExact F orient).connectingHom orient) ∧
+      LinearMap.range ((forceMomentAnchoredShortExact F orient).connectingHom orient) =
+        LinearMap.ker ((forceToMomentCosheafMap F orient).h0Map orient) ∧
+      LinearMap.range ((forceToMomentCosheafMap F orient).h0Map orient) =
+        LinearMap.ker ((momentToAnchoredCosheafMap F).h0Map orient) ∧
+      Function.Surjective ((momentToAnchoredCosheafMap F).h0Map orient) := by
+  have hse := forceMomentAnchoredShortExact F orient
+  exact ⟨hse.h1Map_injective orient, hse.range_h1Map_eq_ker orient,
+    hse.range_h1Map_pi_eq_ker_connectingHom orient,
+    hse.range_connectingHom_eq_ker_h0Map orient,
+    hse.range_h0Map_eq_ker orient, hse.h0Map_surjective orient⟩
+
+/-- **Equation (11)**: whenever `H_0(N) = 0` (`Subsingleton`), exactness at `H_0(M)` implies that
+`φ_* : H_0(F) → H_0(M)` is surjective. -/
+theorem surjective_forceToMoment_h0Map_of_subsingleton (F : BarJointFramework V G n)
+    (orient : G.EdgeOrientation) (hsub : Subsingleton ((anchoredCosheaf F).H0 orient)) :
+    Function.Surjective ((forceToMomentCosheafMap F orient).h0Map orient) := by
+  rw [← LinearMap.range_eq_top,
+    (forceMomentAnchoredShortExact F orient).range_h0Map_eq_ker orient,
+    LinearMap.ker_eq_top]
+  ext x
+  exact Subsingleton.elim _ _
+
+/-- Over a finite moment-spanning framework `(G, p)` in `ℝ^n`, `φ_* : H_0(F) → H_0(M)` is
+surjective. -/
+theorem surjective_forceToMoment_h0Map [Finite V] (F : BarJointFramework V G n)
+    (orient : G.EdgeOrientation) (hspan : ∀ v : V, IsMomentSpanningAt F v) :
+    Function.Surjective ((forceToMomentCosheafMap F orient).h0Map orient) :=
+  surjective_forceToMoment_h0Map_of_subsingleton F orient
+    (subsingleton_anchoredH0_of_forall_isMomentSpanningAt F orient hspan)
+
+/-- In `ℝ^2`, `φ_* : H_0(F) → H_0(M)` is surjective for every connected finite framework on at
+least `2` vertices. -/
+theorem surjective_forceToMoment_h0Map_two_of_connected [Fintype V]
+    (F : BarJointFramework V G 2) (hconn : G.Connected) (hcard : 2 ≤ Fintype.card V)
+    (orient : G.EdgeOrientation) :
+    Function.Surjective ((forceToMomentCosheafMap F orient).h0Map orient) :=
+  surjective_forceToMoment_h0Map_of_subsingleton F orient
+    (subsingleton_anchoredH0_two_of_connected F hconn hcard orient)
+
+/-- When `H_0(N) = 0`, quotienting `H_0(F)` by the mechanism subspace `M(F) = ker φ_*` yields
+the rigid-body DOF space isomorphic to `H_0(M)` (`eq:moment_les`). -/
+noncomputable def forceH0QuotMechanismEquivMomentH0 (F : BarJointFramework V G n)
+    (orient : G.EdgeOrientation) (hsub : Subsingleton ((anchoredCosheaf F).H0 orient)) :
+    ((forceCosheaf F orient).H0 orient ⧸ mechanismLoadSubmodule F orient) ≃ₗ[ℝ]
+      (momentCosheaf F).H0 orient :=
+  LinearMap.quotKerEquivOfSurjective ((forceToMomentCosheafMap F orient).h0Map orient)
+    (surjective_forceToMoment_h0Map_of_subsingleton F orient hsub)
 
 /-- **Reduced exact sequence (`eq:moment_les_reduced`)**: exactness of
 `0 → H_1(F) --φ_*--> H_1(M) --π_*--> H_1(N) --ϑ--> M(F) → 0`. -/
@@ -662,7 +754,7 @@ noncomputable def submoduleOrthogonalSplitting {H : Type*} [NormedAddCommGroup H
 /-- Orthogonal splitting `H_1(N) ≃ₗ[ℝ] im(π_*) × (im(π_*))⊥` (Section 5, bullet 2) transferred
 along any linear isomorphism `e : H_1(N) ≃ₗ[ℝ] H` into a finite-dimensional real inner product
 space `H`. -/
-noncomputable def anchoredH1_orthogonal_splitting (F : BarJointFramework V G n)
+noncomputable def anchoredH1OrthogonalSplitting (F : BarJointFramework V G n)
     (orient : G.EdgeOrientation)
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [FiniteDimensional ℝ H]
     (e : (anchoredCosheaf F).H1 orient ≃ₗ[ℝ] H) :
@@ -671,9 +763,81 @@ noncomputable def anchoredH1_orthogonal_splitting (F : BarJointFramework V G n)
         ((LinearMap.range ((momentToAnchoredCosheafMap F).h1Map orient)).map e.toLinearMap)ᗮ :=
   e.trans (submoduleOrthogonalSplitting _)
 
+/-- **Section 5, bullet 2**: under any inner product structures `e₁ : H_1(N) ≃ₗ[ℝ] H₁` and
+`e₂ : M(F) ≃ₗ[ℝ] H₂`, the orthogonal complement `(im π_*)⊥` in `H_1(N)` equals `im(ϑᵀ)` where
+`ϑᵀ` is the adjoint of the transferred connecting homomorphism `ϑ : H_1(N) → M(F)`. -/
+theorem orthogonal_range_h1Map_eq_range_adjoint (F : BarJointFramework V G n)
+    (orient : G.EdgeOrientation)
+    {H₁ H₂ : Type*} [NormedAddCommGroup H₁] [InnerProductSpace ℝ H₁] [FiniteDimensional ℝ H₁]
+    [NormedAddCommGroup H₂] [InnerProductSpace ℝ H₂] [FiniteDimensional ℝ H₂]
+    (e₁ : (anchoredCosheaf F).H1 orient ≃ₗ[ℝ] H₁)
+    (e₂ : mechanismLoadSubmodule F orient ≃ₗ[ℝ] H₂) :
+    ((LinearMap.range ((momentToAnchoredCosheafMap F).h1Map orient)).map e₁.toLinearMap)ᗮ =
+      LinearMap.range (LinearMap.adjoint
+        (e₂.toLinearMap.comp ((connectingToMechanism F orient).comp e₁.symm.toLinearMap))) := by
+  let θ : H₁ →ₗ[ℝ] H₂ :=
+    e₂.toLinearMap.comp ((connectingToMechanism F orient).comp e₁.symm.toLinearMap)
+  have hker : LinearMap.ker θ =
+      (LinearMap.range ((momentToAnchoredCosheafMap F).h1Map orient)).map e₁.toLinearMap := by
+    ext y
+    simp only [θ, LinearMap.mem_ker, LinearMap.comp_apply, Submodule.mem_map,
+      LinearEquiv.coe_coe, e₂.map_eq_zero_iff]
+    constructor
+    · intro hy
+      refine ⟨e₁.symm y, ?_, e₁.apply_symm_apply y⟩
+      rw [(mechanisms_from_anchored_frame F orient).2.2.1, LinearMap.mem_ker]
+      exact hy
+    · rintro ⟨z, hz, rfl⟩
+      rw [e₁.symm_apply_apply]
+      rw [(mechanisms_from_anchored_frame F orient).2.2.1, LinearMap.mem_ker] at hz
+      exact hz
+  rw [← hker]
+  exact θ.orthogonal_ker
+
+/-- **Section 5, bullet 2**: explicit orthogonal direct-sum decomposition
+`H_1(N) ≃ₗ[ℝ] im(π_*) × im(ϑᵀ)` identifying `(im π_*)⊥` with the range of `ϑᵀ`. -/
+noncomputable def anchoredH1OrthogonalSplittingAdjoint (F : BarJointFramework V G n)
+    (orient : G.EdgeOrientation)
+    {H₁ H₂ : Type*} [NormedAddCommGroup H₁] [InnerProductSpace ℝ H₁] [FiniteDimensional ℝ H₁]
+    [NormedAddCommGroup H₂] [InnerProductSpace ℝ H₂] [FiniteDimensional ℝ H₂]
+    (e₁ : (anchoredCosheaf F).H1 orient ≃ₗ[ℝ] H₁)
+    (e₂ : mechanismLoadSubmodule F orient ≃ₗ[ℝ] H₂) :
+    (anchoredCosheaf F).H1 orient ≃ₗ[ℝ]
+      (LinearMap.range ((momentToAnchoredCosheafMap F).h1Map orient)).map e₁.toLinearMap ×
+        LinearMap.range (LinearMap.adjoint (e₂.toLinearMap.comp
+          ((connectingToMechanism F orient).comp e₁.symm.toLinearMap))) :=
+  (anchoredH1OrthogonalSplitting F orient e₁).trans
+    (LinearEquiv.prodCongr (LinearEquiv.refl ℝ _)
+      (LinearEquiv.ofEq _ _ (orthogonal_range_h1Map_eq_range_adjoint F orient e₁ e₂)))
+
+/-- Concrete inner-product witness for `H_1(N) ≃ₗ[ℝ] im(π_*) × im(ϑᵀ)` over any finite
+framework. -/
+theorem exists_anchoredH1OrthogonalSplittingAdjoint [Finite V]
+    (F : BarJointFramework V G n) (orient : G.EdgeOrientation) :
+    ∃ (d₁ d₂ : ℕ)
+      (e₁ : (anchoredCosheaf F).H1 orient ≃ₗ[ℝ] EuclideanSpace ℝ (Fin d₁))
+      (e₂ : mechanismLoadSubmodule F orient ≃ₗ[ℝ] EuclideanSpace ℝ (Fin d₂)),
+      ((LinearMap.range ((momentToAnchoredCosheafMap F).h1Map orient)).map e₁.toLinearMap)ᗮ =
+        LinearMap.range (LinearMap.adjoint
+          (e₂.toLinearMap.comp ((connectingToMechanism F orient).comp e₁.symm.toLinearMap))) ∧
+      Nonempty ((anchoredCosheaf F).H1 orient ≃ₗ[ℝ]
+        (LinearMap.range ((momentToAnchoredCosheafMap F).h1Map orient)).map e₁.toLinearMap ×
+          LinearMap.range (LinearMap.adjoint (e₂.toLinearMap.comp
+            ((connectingToMechanism F orient).comp e₁.symm.toLinearMap)))) := by
+  let b₁ := Module.finBasis ℝ ((anchoredCosheaf F).H1 orient)
+  let b₂ := Module.finBasis ℝ (mechanismLoadSubmodule F orient)
+  let e₁ : (anchoredCosheaf F).H1 orient ≃ₗ[ℝ]
+      EuclideanSpace ℝ (Fin (Module.finrank ℝ ((anchoredCosheaf F).H1 orient))) :=
+    b₁.equivFun.trans (EuclideanSpace.equiv _ ℝ).symm.toLinearEquiv
+  let e₂ : mechanismLoadSubmodule F orient ≃ₗ[ℝ]
+      EuclideanSpace ℝ (Fin (Module.finrank ℝ (mechanismLoadSubmodule F orient))) :=
+    b₂.equivFun.trans (EuclideanSpace.equiv _ ℝ).symm.toLinearEquiv
+  exact ⟨_, _, e₁, e₂, orthogonal_range_h1Map_eq_range_adjoint F orient e₁ e₂,
+    ⟨anchoredH1OrthogonalSplittingAdjoint F orient e₁ e₂⟩⟩
+
 end ReducedExactSequence
 
-/-! ### Theorem 10: Anchored-Frame Self-Stress Counting Rule -/
+/-! ### Theorem 11: Anchored-Frame Self-Stress Counting Rule -/
 
 section AnchoredStressCount
 
@@ -688,9 +852,49 @@ private lemma finrank_anchoredEdgeStalk (F : BarJointFramework V G n) (e : G.edg
     rw [Nat.choose_succ_succ, Nat.choose_one_right, add_comm]
   omega
 
+/-- **Equation (13) (`eq:euler_moment_les`)**: alternating sum of homology dimensions along the
+reduced exact sequence `0 → H_1(F) → H_1(M) → H_1(N) → M(F) → 0`:
+`(|H_1(F)| - |M(F)|) + |H_1(N)| - |H_1(M)| = 0`. -/
+theorem alternating_finrank_reduced_exact_sequence [Fintype G.edgeSet]
+    (F : BarJointFramework V G n) (orient : G.EdgeOrientation) :
+    ((Module.finrank ℝ ((forceCosheaf F orient).H1 orient) : ℤ) -
+        (Module.finrank ℝ (mechanismLoadSubmodule F orient) : ℤ)) +
+      (Module.finrank ℝ ((anchoredCosheaf F).H1 orient) : ℤ) -
+      (Module.finrank ℝ ((momentCosheaf F).H1 orient) : ℤ) = 0 := by
+  have hex := mechanisms_from_anchored_frame F orient
+  have hφ_inj : LinearMap.ker ((forceToMomentCosheafMap F orient).h1Map orient) = ⊥ :=
+    LinearMap.ker_eq_bot.mpr hex.1
+  have hφ := LinearMap.finrank_range_add_finrank_ker
+    ((forceToMomentCosheafMap F orient).h1Map orient)
+  rw [hφ_inj, finrank_bot, add_zero, hex.2.1] at hφ
+  have hπ := LinearMap.finrank_range_add_finrank_ker
+    ((momentToAnchoredCosheafMap F).h1Map orient)
+  rw [hex.2.2.1] at hπ
+  have hϑ := LinearMap.finrank_range_add_finrank_ker (connectingToMechanism F orient)
+  have hϑ_top : LinearMap.range (connectingToMechanism F orient) = ⊤ :=
+    LinearMap.range_eq_top.mpr hex.2.2.2
+  rw [hϑ_top, finrank_top] at hϑ
+  omega
+
 variable [Fintype V] [Fintype G.edgeSet]
 
-/-- **Theorem 10 (`Anchor-frame stress count`, general dimension `n`)**: when `(G, p)` is
+/-- **Reduced Maxwell--Calladine count (`main2.tex:363`)**: over a connected finite framework
+`(G, p)` in `ℝ^n` with `H_0(N) = 0`,
+`|H_1(F)| - |M(F)| = |E| - n|V| + binom(n + 1, 2)`. -/
+theorem finrank_forceH1_sub_finrank_mechanismLoad (F : BarJointFramework V G n)
+    (hconn : G.Connected) (orient : G.EdgeOrientation)
+    (hsub : Subsingleton ((anchoredCosheaf F).H0 orient)) :
+    (Module.finrank ℝ ((forceCosheaf F orient).H1 orient) : ℤ) -
+        (Module.finrank ℝ (mechanismLoadSubmodule F orient) : ℤ) =
+      (Fintype.card G.edgeSet : ℤ) - (n : ℤ) * (Fintype.card V : ℤ) +
+        ((n + 1).choose 2 : ℤ) := by
+  have hmax := maxwell_calladine_count F orient
+  have hquot := (forceH0QuotMechanismEquivMomentH0 F orient hsub).finrank_eq
+  have hadd := Submodule.finrank_quotient_add_finrank (mechanismLoadSubmodule F orient)
+  have hm0 := finrank_momentH0_eq F hconn orient
+  omega
+
+/-- **Theorem 11 (`Anchor-frame stress count`, general dimension `n`)**: when `(G, p)` is
 moment-spanning at every vertex (`H_0(N) = 0`),
 `dim H_1(N) + binom(n, 2) * |V| = (binom(n + 1, 2) - 1) * |E|`. -/
 theorem anchor_frame_stress_count (F : BarJointFramework V G n) (orient : G.EdgeOrientation)
@@ -707,7 +911,7 @@ theorem anchor_frame_stress_count (F : BarJointFramework V G n) (orient : G.Edge
   rw [mul_comm (Fintype.card V), mul_comm (Fintype.card G.edgeSet)] at heuler
   omega
 
-/-- **Theorem 10 (difference of circuit-rank count and reduced Maxwell count in dimension `n`)**:
+/-- **Theorem 11 (difference of circuit-rank count and reduced Maxwell count in dimension `n`)**:
 for a moment-spanning framework `(G, p)` in `ℝ^n`,
 `dim H_1(N) = binom(n + 1, 2) * (|E| - |V| + 1) - (|E| - n * |V| + binom(n + 1, 2))`. -/
 theorem anchor_frame_stress_count_connected (F : BarJointFramework V G n)
@@ -739,8 +943,8 @@ theorem anchor_frame_stress_count_connected (F : BarJointFramework V G n)
     rw [hdim, hnc]
     ring
 
-/-- **Theorem 10 in `ℝ^2` (`eq:anchor_euler`)**: for a connected finite framework `(G, p)` in `ℝ^2`
-on `≥ 2` vertices, `dim H_1(N) = 3(|E| - |V| + 1) - (|E| - 2|V| + 3) = 2|E| - |V|`. -/
+/-- **Theorem 11 in `ℝ^2` (`thm:anchor_euler`)**: for a connected finite framework `(G, p)` in
+`ℝ^2` on `≥ 2` vertices, `dim H_1(N) = 3(|E| - |V| + 1) - (|E| - 2|V| + 3) = 2|E| - |V|`. -/
 theorem anchor_frame_stress_count_two (F : BarJointFramework V G 2) (hconn : G.Connected)
     (hcard : 2 ≤ Fintype.card V) (orient : G.EdgeOrientation) :
     (Module.finrank ℝ ((anchoredCosheaf F).H1 orient) : ℤ) =
@@ -767,8 +971,8 @@ theorem anchor_frame_stress_count_two (F : BarJointFramework V G 2) (hconn : G.C
   rw [hc0, hc1] at heuler
   constructor <;> omega
 
-/-- **Theorem 10 in `ℝ^3` (`eq:anchor_euler`)**: for a moment-spanning finite framework `(G, p)` in
-`ℝ^3`, `dim H_1(N) = 6(|E| - |V| + 1) - (|E| - 3|V| + 6) = 5|E| - 3|V|`. -/
+/-- **Theorem 11 in `ℝ^3` (`thm:anchor_euler`)**: for a moment-spanning finite framework `(G, p)`
+in `ℝ^3`, `dim H_1(N) = 6(|E| - |V| + 1) - (|E| - 3|V| + 6) = 5|E| - 3|V|`. -/
 theorem anchor_frame_stress_count_three (F : BarJointFramework V G 3) (orient : G.EdgeOrientation)
     (hspan : ∀ v : V, IsMomentSpanningAt F v) :
     (Module.finrank ℝ ((anchoredCosheaf F).H1 orient) : ℤ) =

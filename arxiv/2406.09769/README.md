@@ -1,6 +1,8 @@
 # Approximate Contraction of Arbitrary Tensor Networks with a Flexible and Efficient Density Matrix Algorithm
 
-Lean 4 formalization of *Approximate Contraction of Arbitrary Tensor Networks with a Flexible and Efficient Density Matrix Algorithm* by Linjian Ma, Matthew T. Fishman, E. M. Stoudenmire, and Edgar Solomonik (`arXiv:2406.09769v1`, published in *Quantum* 8, 1580 (2024)).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *Approximate Contraction of Arbitrary Tensor Networks with a Flexible and Efficient Density Matrix Algorithm* by Linjian Ma, Matthew T. Fishman, E. M. Stoudenmire, and Edgar Solomonik (`arXiv:2406.09769v3`, published in *Quantum* 8, 1580 (2024)).
 
 All declarations live in `namespace Papers.arxiv_2406_09769`, re-exported via `Papers/arxiv_2406_09769.lean`, and are proved with zero `sorry`s under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -8,7 +10,7 @@ All declarations live in `namespace Papers.arxiv_2406_09769`, re-exported via `P
 
 - **Title:** Approximate Contraction of Arbitrary Tensor Networks with a Flexible and Efficient Density Matrix Algorithm
 - **Authors:** Linjian Ma, Matthew T. Fishman, E. M. Stoudenmire, Edgar Solomonik
-- **Source:** https://arxiv.org/abs/2406.09769 (`arXiv:2406.09769v1`, published in *Quantum* 8, 1580 (2024), DOI: `10.22331/q-2024-12-27-1580`)
+- **Source:** https://arxiv.org/abs/2406.09769 (`arXiv:2406.09769v3`, published in *Quantum* 8, 1580 (2024), DOI: `10.22331/q-2024-12-27-1580`)
 - **Copyright:** Original paper copyright © 2024 the authors.
 - **License:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) ([legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)). The original work and this adaptation are provided as-is without warranties (CC BY 4.0 §5).
 - **Adaptation notice:** This directory is an AI-generated Lean 4 formalization adapting the mathematical definitions, algorithms, statements, and proofs of the source paper. No endorsement by the original authors is implied.
@@ -31,7 +33,7 @@ All declarations live in `namespace Papers.arxiv_2406_09769`, re-exported via `P
 
 ## Main Results
 
-| Source reference (`arXiv:2406.09769v1`) | Lean declaration (`Papers.arxiv_2406_09769.*`) |
+| Source reference (`arXiv:2406.09769v3`) | Lean declaration (`Papers.arxiv_2406_09769.*`) |
 |---|---|
 | Section 2: Definitions and computational cost model (`definition.tex:2-24`) | `TensorGraph`, `TensorNetwork`, `ofTreeTensor_eval_eq`, `denseContractCost`, `qrCost`, `lowRankCost`, `defs_tensorGraph_witness` |
 | Section 3.1: Survey of common tensor network structures (`2d.tex:15-17`) | `mpsTensorSize_isLittleO_treeTensorSize`, `RootedBinaryTree.degree_eq` |
@@ -60,13 +62,13 @@ The remaining subsections of the experimental results section (`exp.tex:16-30, 4
 
 ## Formalization Notes
 
-Three minor local discrepancies in compiled statements of `arXiv:2406.09769v1` were identified during formalization. In each case, we formalized a counterexample to the literal formulation together with the sharp repair and all downstream results:
+Three minor local discrepancies in compiled statements of `arXiv:2406.09769v3` were identified during formalization. In each case, we formalized a counterexample to the literal formulation together with the sharp repair and all downstream results:
 
-1. **Block-level vs. element-level reversal at ordered constraint-tree nodes (minimum Kendall tau ordering algorithm, `binary_tree.tex:53`, `arXiv:2406.09769v1`).**
+1. **Block-level vs. element-level reversal at ordered constraint-tree nodes (minimum Kendall tau ordering algorithm, `binary_tree.tex:53`, `arXiv:2406.09769v3`).**
    Line 53 of the minimum Kendall tau ordering algorithm forms $\mathcal{S} = \{\sigma_1, \mathrm{reverse}(\sigma_1)\}$ where $\sigma_1 = f(u_1) \oplus \cdots \oplus f(u_{n_v})$, reversing the entire concatenated sequence rather than reversing the order of the child blocks $f(u_{n_v}) \oplus \cdots \oplus f(u_1)$. On `T = node ordered [node unordered [leaf 0, leaf 1], leaf 2]` with reference ordering `τ = [2, 0, 1]`, element-level reversal produces `[2, 1, 0]` (Kendall tau distance `1`) whereas `[2, 0, 1]` is admissible with distance `0` (`Papers.arxiv_2406_09769.literal_alg_min_kdt_suboptimal`). Using block-level reversal (`Papers.arxiv_2406_09769.algMinKdt`) matches the proof of Theorem E.2 (`appendix_ordering.tex:35-70`) and achieves the exact minimum Kendall tau distance over all admissible orderings (`Papers.arxiv_2406_09769.ordering_under_constraint_optimal`).
 
-2. **Asymptotic regime for Row 1, Column 4 and Row 3, Column 4 of the MPO-MPS complexity comparison table (`2d.tex:158-159, 167-169, 253`, `arXiv:2406.09769v1`).**
+2. **Asymptotic regime for Row 1, Column 4 and Row 3, Column 4 of the MPO-MPS complexity comparison table (`2d.tex:158-159, 167-169, 253`, `arXiv:2406.09769v3`).**
    Under only $s = \Theta(a) \ll r$, the $s^2 a^2 r^2$ term in the zip-up cost and the middle term $N s^2 a^3 r^2$ in the density matrix MPO-MPS cost $\Theta(N(s a^2 r^3 + s^2 a^3 r^2 + s^2 a r^3))$ can dominate $N s^2 r^3$ and $N s^3 r^3$, respectively: taking $N(k) = 1$, $s(k) = a(k) = k^2$, and $r(k) = k^3$ satisfies $s = \Theta(a)$ and $s = o(r)$, yet the zip-up cost grows as $\Theta(k^{14})$ rather than $\Theta(N s^2 r^3) = \Theta(k^{13})$ (`Papers.arxiv_2406_09769.tab_compare_row1_col4_counterexample`) and the density matrix cost grows as $\Theta(k^{16})$ rather than $\Theta(N s^3 r^3) = \Theta(k^{15})$ (`Papers.arxiv_2406_09769.tab_compare_row3_col4_counterexample`). Strengthening the regime to $s = \Theta(a)$ and $s^2 = O(r)$ recovers the stated $\Theta(N s^2 r^3)$ zip-up cost (`Papers.arxiv_2406_09769.zipUpCost_regime2_repair`), $\Theta(N s^3 r^3)$ density matrix cost, and $\Theta(s)$ speedup over canonicalization with full environment (`Papers.arxiv_2406_09769.dmMpoMpsCost_regime2_repair`).
 
-3. **Branching condition in the density matrix algorithm, line 102 (`densitymatrix.tex:102`, `arXiv:2406.09769v1`).**
+3. **Branching condition in the density matrix algorithm, line 102 (`densitymatrix.tex:102`, `arXiv:2406.09769v3`).**
    Because edge-set weight is defined logarithmically as $w(E) = \log s(E)$ (`definition.tex:7-8`), the literal branch condition $w(A_v) = O(w(B_v))$ permits polynomial growth $a_v = b_v^2$ (for example $a_v(k) = k^2$, $b_v(k) = k$, where $w(A_v) = 2 w(B_v)$), for which the direct density-matrix branch costs $\Theta(k^5)$ rather than $\Theta(a_v b_v^2) = \Theta(k^4)$ (`Papers.arxiv_2406_09769.alg_dm_line102_counterexample`). Branching on mode size $a_v \le b_v$ (equivalently $w(A_v) \le w(B_v)$) yields the unconditional $\Theta(a_v b_v^2)$ step bound (`Papers.arxiv_2406_09769.alg_dm_step_cost_repair`), which feeds into `Papers.arxiv_2406_09769.same_cost_tree_approximation` (Lemma F.3) and `Papers.arxiv_2406_09769.dm_upper_bound` (Theorem 6.1).

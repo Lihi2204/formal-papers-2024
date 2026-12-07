@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yingru Li, "Simple, unified analysis of
-   Johnson-Lindenstrauss with applications", arXiv:2402.10232 (v1),
+   Johnson-Lindenstrauss with applications", arXiv:2402.10232 (v4),
    https://arxiv.org/abs/2402.10232. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,10 +21,10 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 import TauCeti.Analysis.Matrix.Eigenvalues.OperatorNorm
 
 /-!
-# Incremental Covariance Matrix Factorization Guarantees for `arXiv:2402.10232v1`
+# Incremental Covariance Matrix Factorization Guarantees for `arXiv:2402.10232v4`
 
 Section 5 (`\label{sec:streaming}`, `sections/cov-factor.tex`) of Yingru Li, *"Simple, unified
-analysis of Johnson-Lindenstrauss with applications"* (`arXiv:2402.10232v1`): sphere covering
+analysis of Johnson-Lindenstrauss with applications"* (`arXiv:2402.10232v4`): sphere covering
 (`lem:covering-sphere-1`), repaired spectral norm net bound (`lem:spectral-norm-eps-net`,
 `1 ≤ d`, `0 < ε < 1 / 2`), covariance factorization (`eq:factor`, `eq:approximation`,
 `eq:goal-approximation`, `eq:eps-delta`), statistics-computation tradeoff

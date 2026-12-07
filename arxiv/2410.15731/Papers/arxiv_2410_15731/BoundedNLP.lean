@@ -14,7 +14,7 @@ module
 public import PaperLib.Optimization.InteriorPoint.StandardFormQP
 public import PaperLib.Optimization.NonlinearProgramming.KarushKuhnTucker
 public import PaperLib.Optimization.NonlinearProgramming.SecondOrder
-public import Mathlib.Topology.Algebra.Module.FiniteDimension
+import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.ContDiff.WithLp
@@ -40,7 +40,7 @@ Formalization of Appendix A of Gao et al.
    concrete bound-violation counterexample `literalInitPrimal_violates_bounds_witness`, and the
    repaired bound-based initialization `repairedInitPrimal` / `repairedInitPoint` with strict
    interior feasibility `repairedInitPrimal_strictInterior`.
-4. **Fraction-to-boundary step lengths (`\label{f&b_eta}`–`\label{f&b_zu}`)**: supremum step rules
+4. **Fraction-to-boundary step lengths (`f&b_eta`–`f&b_zu`)**: supremum step rules
    `alphaNonneg`, `alphaBox`, and `boundedStepLength`, bridged to
    `Optimization.InteriorPoint.stepToBoundary`, with strict positivity and damped strict
    interiority preservation for `0 ≤ τ < 1`.
@@ -69,8 +69,8 @@ Formalization of Appendix A of Gao et al.
 ## Source correspondence
 
 Anchored to `main.tex` Appendix A
-(`\label{sec:appendix_implementation_detail}`, lines 716–841):
-`\label{prob:general}`, `\label{f&b_zu}`.
+(`sec:appendix_implementation_detail`, lines 716–841):
+`prob:general`, `f&b_zu`.
 
 ## Formalization Notes
 
@@ -80,7 +80,7 @@ constructs an explicit feasible `C^2` problem where this literal formula violate
 while `repairedInitPrimal` restores strict interior feasibility under `x^L < x^U`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Matrix
 open scoped Topology BigOperators Gradient InnerProductSpace
@@ -115,25 +115,25 @@ abbrev LowerIdx (P : BoundedNLP n mIneq mEq) : Type := {i : Fin n // (P.lb i).is
 abbrev UpperIdx (P : BoundedNLP n mIneq mEq) : Type := {i : Fin n // (P.ub i).isSome}
 
 /-- Finite lower bound `x_i^L` associated with `i : P.LowerIdx`. -/
-def lbVal (P : BoundedNLP n mIneq mEq) (i : P.LowerIdx) : ℝ := (P.lb i.1).get i.2
+@[expose] def lbVal (P : BoundedNLP n mIneq mEq) (i : P.LowerIdx) : ℝ := (P.lb i.1).get i.2
 theorem lbVal_def (P : BoundedNLP n mIneq mEq) (i : P.LowerIdx) :
     P.lbVal i = (P.lb i.1).get i.2 := rfl
 theorem lbVal_eq_of_eq_some (P : BoundedNLP n mIneq mEq) {i : P.LowerIdx} {l : ℝ}
     (hl : P.lb i.1 = some l) : P.lbVal i = l := by simp [lbVal_def, hl]
 
 /-- Finite upper bound `x_i^U` associated with `i : P.UpperIdx`. -/
-def ubVal (P : BoundedNLP n mIneq mEq) (i : P.UpperIdx) : ℝ := (P.ub i.1).get i.2
+@[expose] def ubVal (P : BoundedNLP n mIneq mEq) (i : P.UpperIdx) : ℝ := (P.ub i.1).get i.2
 theorem ubVal_def (P : BoundedNLP n mIneq mEq) (i : P.UpperIdx) :
     P.ubVal i = (P.ub i.1).get i.2 := rfl
 theorem ubVal_eq_of_eq_some (P : BoundedNLP n mIneq mEq) {i : P.UpperIdx} {u : ℝ}
     (hu : P.ub i.1 = some u) : P.ubVal i = u := by simp [ubVal_def, hu]
 
 /-- Second-order continuous differentiability (`C^2`) of `obj`, `ineqCon`, and `eqCon`. -/
-def IsC2 (P : BoundedNLP n mIneq mEq) : Prop :=
+@[expose] def IsC2 (P : BoundedNLP n mIneq mEq) : Prop :=
   ContDiff ℝ 2 P.obj ∧ ContDiff ℝ 2 P.ineqCon ∧ ContDiff ℝ 2 P.eqCon
 theorem isC2_def (P : BoundedNLP n mIneq mEq) :
     P.IsC2 = (ContDiff ℝ 2 P.obj ∧ ContDiff ℝ 2 P.ineqCon ∧ ContDiff ℝ 2 P.eqCon) := rfl
-@[simp, grind =] theorem isC2_iff (P : BoundedNLP n mIneq mEq) :
+@[grind =] theorem isC2_iff (P : BoundedNLP n mIneq mEq) :
     P.IsC2 ↔ ContDiff ℝ 2 P.obj ∧ ContDiff ℝ 2 P.ineqCon ∧ ContDiff ℝ 2 P.eqCon := Iff.rfl
 theorem IsC2.contDiff_obj {P : BoundedNLP n mIneq mEq} (h : P.IsC2) : ContDiff ℝ 2 P.obj := h.1
 theorem IsC2.contDiff_ineqCon_coord {P : BoundedNLP n mIneq mEq} (h : P.IsC2) (j : Fin mIneq) :
@@ -151,7 +151,7 @@ theorem IsC2.differentiableAt_eqCon {P : BoundedNLP n mIneq mEq} (h : P.IsC2)
   (h.2.2.differentiable (by norm_num)).differentiableAt
 
 /-- Primal-slack feasibility for `P`: `g(x) + s = 0`, `h(x) = 0`, `s ≥ 0`, and box bounds. -/
-def IsFeasible (P : BoundedNLP n mIneq mEq) (x : EuclideanSpace ℝ (Fin n))
+@[expose] def IsFeasible (P : BoundedNLP n mIneq mEq) (x : EuclideanSpace ℝ (Fin n))
     (s : EuclideanSpace ℝ (Fin mIneq)) : Prop :=
   P.ineqCon x + s = 0 ∧ P.eqCon x = 0 ∧ (∀ j, 0 ≤ s.ofLp j) ∧
     (∀ i : P.LowerIdx, P.lbVal i ≤ x.ofLp i.1) ∧ (∀ i : P.UpperIdx, x.ofLp i.1 ≤ P.ubVal i)
@@ -160,14 +160,14 @@ theorem isFeasible_def (P : BoundedNLP n mIneq mEq) (x : EuclideanSpace ℝ (Fin
     P.IsFeasible x s = (P.ineqCon x + s = 0 ∧ P.eqCon x = 0 ∧ (∀ j, 0 ≤ s.ofLp j) ∧
       (∀ i : P.LowerIdx, P.lbVal i ≤ x.ofLp i.1) ∧
       (∀ i : P.UpperIdx, x.ofLp i.1 ≤ P.ubVal i)) := rfl
-@[simp, grind =] theorem isFeasible_iff (P : BoundedNLP n mIneq mEq)
+@[grind =] theorem isFeasible_iff (P : BoundedNLP n mIneq mEq)
     (x : EuclideanSpace ℝ (Fin n)) (s : EuclideanSpace ℝ (Fin mIneq)) :
     P.IsFeasible x s ↔ P.ineqCon x + s = 0 ∧ P.eqCon x = 0 ∧ (∀ j, 0 ≤ s.ofLp j) ∧
       (∀ i : P.LowerIdx, P.lbVal i ≤ x.ofLp i.1) ∧
       (∀ i : P.UpperIdx, x.ofLp i.1 ≤ P.ubVal i) := Iff.rfl
 
 /-- Lagrangian function `L(x, η, λ, s, z^L, z^U)` associated with `P`. -/
-def lagrangian (P : BoundedNLP n mIneq mEq) (x : EuclideanSpace ℝ (Fin n))
+@[expose] def lagrangian (P : BoundedNLP n mIneq mEq) (x : EuclideanSpace ℝ (Fin n))
     (eta : EuclideanSpace ℝ (Fin mIneq)) (lam : EuclideanSpace ℝ (Fin mEq))
     (_s : EuclideanSpace ℝ (Fin mIneq)) (zL : EuclideanSpace ℝ P.LowerIdx)
     (zU : EuclideanSpace ℝ P.UpperIdx) : ℝ :=
@@ -285,14 +285,14 @@ structure BoundedKKTPoint (P : BoundedNLP n mIneq mEq) where
   zU : EuclideanSpace ℝ P.UpperIdx
 
 /-- Pack `BoundedKKTPoint P` into `EuclideanSpace ℝ (ColIdx P)`. -/
-def BoundedKKTPoint.toVec {P : BoundedNLP n mIneq mEq} (w : BoundedKKTPoint P) :
+@[expose] def BoundedKKTPoint.toVec {P : BoundedNLP n mIneq mEq} (w : BoundedKKTPoint P) :
     EuclideanSpace ℝ (ColIdx P) :=
   WithLp.toLp 2 (Sum.elim (Sum.elim w.x.ofLp (Sum.elim w.eta.ofLp w.lam.ofLp))
     (Sum.elim w.s.ofLp (Sum.elim w.zL.ofLp w.zU.ofLp)))
 
 /-- Unpack a flat vector `w : EuclideanSpace ℝ (ColIdx P)` into a `BoundedKKTPoint P`. -/
-def BoundedKKTPoint.ofVec (P : BoundedNLP n mIneq mEq) (w : EuclideanSpace ℝ (ColIdx P)) :
-    BoundedKKTPoint P where
+@[expose] def BoundedKKTPoint.ofVec (P : BoundedNLP n mIneq mEq)
+    (w : EuclideanSpace ℝ (ColIdx P)) : BoundedKKTPoint P where
   x := WithLp.toLp 2 fun k ↦ w.ofLp (Sum.inl (Sum.inl k))
   eta := WithLp.toLp 2 fun j ↦ w.ofLp (Sum.inl (Sum.inr (Sum.inl j)))
   lam := WithLp.toLp 2 fun l ↦ w.ofLp (Sum.inl (Sum.inr (Sum.inr l)))
@@ -307,13 +307,13 @@ def BoundedKKTPoint.ofVec (P : BoundedNLP n mIneq mEq) (w : EuclideanSpace ℝ (
   ext ((k | j | l) | (j | i | i)) <;> rfl
 
 /-- Zero-pad a vector on `P.LowerIdx` to `Fin n`. -/
-def padLower (P : BoundedNLP n mIneq mEq) (zL : P.LowerIdx → ℝ) (k : Fin n) : ℝ :=
+@[expose] def padLower (P : BoundedNLP n mIneq mEq) (zL : P.LowerIdx → ℝ) (k : Fin n) : ℝ :=
   if h : (P.lb k).isSome then zL ⟨k, h⟩ else 0
 theorem padLower_def (P : BoundedNLP n mIneq mEq) (zL : P.LowerIdx → ℝ) (k : Fin n) :
     padLower P zL k = if h : (P.lb k).isSome then zL ⟨k, h⟩ else 0 := rfl
 
 /-- Zero-pad a vector on `P.UpperIdx` to `Fin n`. -/
-def padUpper (P : BoundedNLP n mIneq mEq) (zU : P.UpperIdx → ℝ) (k : Fin n) : ℝ :=
+@[expose] def padUpper (P : BoundedNLP n mIneq mEq) (zU : P.UpperIdx → ℝ) (k : Fin n) : ℝ :=
   if h : (P.ub k).isSome then zU ⟨k, h⟩ else 0
 theorem padUpper_def (P : BoundedNLP n mIneq mEq) (zU : P.UpperIdx → ℝ) (k : Fin n) :
     padUpper P zU k = if h : (P.ub k).isSome then zU ⟨k, h⟩ else 0 := rfl
@@ -321,7 +321,7 @@ theorem padUpper_def (P : BoundedNLP n mIneq mEq) (zU : P.UpperIdx → ℝ) (k :
 namespace BoundedNLP
 
 /-- Row-wise formula for the 6-block perturbed KKT residual `F_μ`. -/
-noncomputable def boundedKKTResidualFun (P : BoundedNLP n mIneq mEq) (μ : ℝ)
+@[expose] noncomputable def boundedKKTResidualFun (P : BoundedNLP n mIneq mEq) (μ : ℝ)
     (w : EuclideanSpace ℝ (ColIdx P)) : RowIdx P → ℝ :=
   let st := BoundedKKTPoint.ofVec P w
   Sum.elim
@@ -337,7 +337,7 @@ noncomputable def boundedKKTResidualFun (P : BoundedNLP n mIneq mEq) (μ : ℝ)
         (fun i ↦ st.zU.ofLp i * (P.ubVal i - st.x.ofLp i.1) - μ)))
 
 /-- Perturbed 6-block KKT residual `F(x, η, λ, s, z^L, z^U)` for barrier parameter `μ`. -/
-noncomputable def boundedKKTResidual (P : BoundedNLP n mIneq mEq) (μ : ℝ)
+@[expose] noncomputable def boundedKKTResidual (P : BoundedNLP n mIneq mEq) (μ : ℝ)
     (w : EuclideanSpace ℝ (ColIdx P)) : EuclideanSpace ℝ (RowIdx P) :=
   WithLp.toLp 2 (P.boundedKKTResidualFun μ w)
 theorem boundedKKTResidual_def (P : BoundedNLP n mIneq mEq) (μ : ℝ)
@@ -377,7 +377,8 @@ theorem boundedKKTResidual_def (P : BoundedNLP n mIneq mEq) (μ : ℝ)
         (P.ubVal i - (BoundedKKTPoint.ofVec P w).x.ofLp i.1) - μ := rfl
 
 /-- Full perturbed KKT conditions (`F_μ = 0` with primal-dual bound and sign nonnegativity). -/
-def IsPerturbedKKT (P : BoundedNLP n mIneq mEq) (μ : ℝ) (w : BoundedKKTPoint P) : Prop :=
+@[expose] def IsPerturbedKKT (P : BoundedNLP n mIneq mEq) (μ : ℝ) (w : BoundedKKTPoint P) :
+    Prop :=
   P.boundedKKTResidual μ w.toVec = 0 ∧
     (∀ j, 0 ≤ w.eta.ofLp j) ∧ (∀ j, 0 ≤ w.s.ofLp j) ∧
     (∀ i, 0 ≤ w.zL.ofLp i) ∧ (∀ i, 0 ≤ w.zU.ofLp i) ∧
@@ -388,7 +389,7 @@ theorem isPerturbedKKT_def (P : BoundedNLP n mIneq mEq) (μ : ℝ) (w : BoundedK
         (∀ j, 0 ≤ w.s.ofLp j) ∧ (∀ i, 0 ≤ w.zL.ofLp i) ∧ (∀ i, 0 ≤ w.zU.ofLp i) ∧
         (∀ i : P.LowerIdx, P.lbVal i ≤ w.x.ofLp i.1) ∧
         (∀ i : P.UpperIdx, w.x.ofLp i.1 ≤ P.ubVal i)) := rfl
-@[simp, grind =] theorem isPerturbedKKT_iff (P : BoundedNLP n mIneq mEq) (μ : ℝ)
+@[grind =] theorem isPerturbedKKT_iff (P : BoundedNLP n mIneq mEq) (μ : ℝ)
     (w : BoundedKKTPoint P) :
     P.IsPerturbedKKT μ w ↔ P.boundedKKTResidual μ w.toVec = 0 ∧
       (∀ j, 0 ≤ w.eta.ofLp j) ∧ (∀ j, 0 ≤ w.s.ofLp j) ∧ (∀ i, 0 ≤ w.zL.ofLp i) ∧
@@ -618,7 +619,7 @@ namespace BoundedNLP
 
 /-- Hessian `∇² L(x, η, λ) = ∇² f(x) + ∑ η_j ∇² g_j(x) + ∑ λ_l ∇² h_l(x)` of the bounded
 NLP Lagrangian. -/
-noncomputable def boundedKKTLagrangianHessian (P : BoundedNLP n mIneq mEq)
+@[expose] noncomputable def boundedKKTLagrangianHessian (P : BoundedNLP n mIneq mEq)
     (x : EuclideanSpace ℝ (Fin n)) (eta : EuclideanSpace ℝ (Fin mIneq))
     (lam : EuclideanSpace ℝ (Fin mEq)) : Matrix (Fin n) (Fin n) ℝ :=
   Optimization.hessianMatrix P.obj x +
@@ -714,7 +715,7 @@ theorem boundedKKTLagrangianHessian_eq_hessianMatrix_lagrangian {P : BoundedNLP 
   simp [Matrix.sum_apply, Optimization.hessianMatrix_apply]
 
 /-- Entrywise specification of the 6×6 block Newton Jacobian `J(x, η, λ, s, z^L, z^U)`. -/
-noncomputable def boundedKKTJacobianEntry (P : BoundedNLP n mIneq mEq)
+@[expose] noncomputable def boundedKKTJacobianEntry (P : BoundedNLP n mIneq mEq)
     (w : EuclideanSpace ℝ (ColIdx P)) (r : RowIdx P) (c : ColIdx P) : ℝ :=
   let st := BoundedKKTPoint.ofVec P w
   match r, c with
@@ -746,7 +747,7 @@ noncomputable def boundedKKTJacobianEntry (P : BoundedNLP n mIneq mEq)
   | Sum.inr (Sum.inr (Sum.inr _)), _ => 0
 
 /-- 6×6 block Newton Jacobian matrix `J(x, η, λ, s, z^L, z^U)` of `boundedKKTResidual`. -/
-noncomputable def boundedKKTJacobian (P : BoundedNLP n mIneq mEq)
+@[expose] noncomputable def boundedKKTJacobian (P : BoundedNLP n mIneq mEq)
     (w : EuclideanSpace ℝ (ColIdx P)) : Matrix (RowIdx P) (ColIdx P) ℝ :=
   Matrix.of (P.boundedKKTJacobianEntry w)
 
@@ -758,7 +759,7 @@ theorem boundedKKTJacobian_def (P : BoundedNLP n mIneq mEq) (w : EuclideanSpace 
     P.boundedKKTJacobian w r c = P.boundedKKTJacobianEntry w r c := rfl
 
 /-- One-step primal-dual Newton linear system `J(w) y = -F_μ(w)`. -/
-def IsBoundedNewtonStep (P : BoundedNLP n mIneq mEq) (μ : ℝ)
+@[expose] def IsBoundedNewtonStep (P : BoundedNLP n mIneq mEq) (μ : ℝ)
     (w y : EuclideanSpace ℝ (ColIdx P)) : Prop :=
   Matrix.toEuclideanLin (P.boundedKKTJacobian w) y = -P.boundedKKTResidual μ w
 
@@ -1046,7 +1047,7 @@ def initZU (P : BoundedNLP n mIneq mEq) : EuclideanSpace ℝ P.UpperIdx := WithL
 
 /-- Literal dual-based primal initialization formula using `z_i^L, z_i^U` on each bound
 partition `I^L \ I^U`, `I^U \ I^L`, `I^L ∩ I^U`, and `(I^L ∪ I^U)ᶜ`. -/
-noncomputable def literalInitPrimal (P : BoundedNLP n mIneq mEq)
+@[expose] noncomputable def literalInitPrimal (P : BoundedNLP n mIneq mEq)
     (zL : EuclideanSpace ℝ P.LowerIdx) (zU : EuclideanSpace ℝ P.UpperIdx) :
     EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 fun i ↦
@@ -1067,7 +1068,8 @@ theorem literalInitPrimal_def (P : BoundedNLP n mIneq mEq)
 
 /-- Repaired primal initialization formula using primal bounds `x_i^L, x_i^U` instead of
 dual multipliers `z_i^L, z_i^U`. -/
-noncomputable def repairedInitPrimal (P : BoundedNLP n mIneq mEq) : EuclideanSpace ℝ (Fin n) :=
+@[expose] noncomputable def repairedInitPrimal (P : BoundedNLP n mIneq mEq) :
+    EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 fun i ↦
     match P.lb i, P.ub i with
     | some l, none => l + 1
@@ -1164,7 +1166,7 @@ theorem literalInitPrimal_violates_bounds_witness :
 section StepLengths
 
 /-- Fraction-to-boundary supremum step length enforcing `0 ≤ v i + α * dv i` on `(0, 1]`. -/
-noncomputable def alphaNonneg {ι : Type*} (v dv : ι → ℝ) : ℝ :=
+@[expose] noncomputable def alphaNonneg {ι : Type*} (v dv : ι → ℝ) : ℝ :=
   sSup {α : ℝ | α ∈ Set.Ioc 0 1 ∧ ∀ i, 0 ≤ v i + α * dv i}
 
 theorem alphaNonneg_def {ι : Type*} (v dv : ι → ℝ) :
@@ -1262,7 +1264,8 @@ def boxSlackDir (P : BoundedNLP n mIneq mEq) (dx : EuclideanSpace ℝ (Fin n)) :
 
 /-- Fraction-to-boundary step length for primal `x` (and equality dual `λ`) respecting box
 bounds `x_i^L ≤ x_i + α Δx_i ≤ x_i^U`. -/
-noncomputable def alphaBox (P : BoundedNLP n mIneq mEq) (x dx : EuclideanSpace ℝ (Fin n)) : ℝ :=
+@[expose] noncomputable def alphaBox (P : BoundedNLP n mIneq mEq)
+    (x dx : EuclideanSpace ℝ (Fin n)) : ℝ :=
   sSup {α : ℝ | α ∈ Set.Ioc 0 1 ∧
     (∀ i : P.LowerIdx, P.lbVal i ≤ x.ofLp i.1 + α * dx.ofLp i.1) ∧
     (∀ i : P.UpperIdx, x.ofLp i.1 + α * dx.ofLp i.1 ≤ P.ubVal i)}
@@ -1327,7 +1330,7 @@ theorem add_smul_box_strict_damped_alphaBox (P : BoundedNLP n mIneq mEq)
 /-- Primal and equality-dual step length `α^x, α^λ`: `alphaBox` when `x` has finite bounds,
 `alphaNonneg s ds` when `x` is unbounded and `0 < mIneq`, and `1` when `x` is unbounded and
 `mIneq = 0`. -/
-noncomputable def boundedStepLength (P : BoundedNLP n mIneq mEq)
+@[expose] noncomputable def boundedStepLength (P : BoundedNLP n mIneq mEq)
     (x dx : EuclideanSpace ℝ (Fin n)) (s ds : EuclideanSpace ℝ (Fin mIneq)) : ℝ :=
   if (∃ i : Fin n, (P.lb i).isSome) ∨ (∃ i : Fin n, (P.ub i).isSome) then P.alphaBox x dx
   else if 0 < mIneq then alphaNonneg s.ofLp ds.ofLp else 1

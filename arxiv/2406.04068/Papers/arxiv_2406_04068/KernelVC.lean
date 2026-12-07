@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Muthu Chidambaram, Rong Ge, "Reassessing
    How to Compare and Improve the Calibration of Machine Learning Models", arXiv:2406.04068
-   (v1), https://arxiv.org/abs/2406.04068v1. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2406.04068v2. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 # VC Dimension of Euclidean Balls, Kernel/Distributional Assumptions, and Volume Estimates
 
 This module develops the geometric and combinatorial ingredients needed for Section 4.2 and
-Appendix C (`sec:calsharpproofs`) of Chidambaram and Ge (2024) (`arXiv:2406.04068v1`):
+Appendix C (`sec:calsharpproofs`) of Chidambaram and Ge (2024) (`arXiv:2406.04068v2`):
 
 1. `allBalls` and `ratClosedBalls`: VC dimension at most `d + 2` for Euclidean open/closed balls
    in `EuclideanSpace ℝ (Fin d)` (via Radon's linear-dependence lifting to `Fin (d + 2) → ℝ`),
@@ -38,7 +38,7 @@ Appendix C (`sec:calsharpproofs`) of Chidambaram and Ge (2024) (`arXiv:2406.0406
    `IsPaperDist` (`distassumpt`), and `IsAhlforsRegularDist`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped BigOperators ENNReal NNReal Topology
@@ -48,13 +48,13 @@ namespace Papers.arxiv_2406_04068
 section BallVC
 
 /-- Family of all open and closed Euclidean balls in `EuclideanSpace ℝ (Fin d)`. -/
-def allBalls (d : ℕ) : Set (Set (EuclideanSpace ℝ (Fin d))) :=
+@[expose] def allBalls (d : ℕ) : Set (Set (EuclideanSpace ℝ (Fin d))) :=
   {B | ∃ (c : EuclideanSpace ℝ (Fin d)) (r : ℝ),
     B = Metric.closedBall c r ∨ B = Metric.ball c r}
 
 /-- Countable family of closed Euclidean balls in `EuclideanSpace ℝ (Fin d)` with rational center
 and nonnegative rational radius. -/
-def ratClosedBalls (d : ℕ) : Set (Set (EuclideanSpace ℝ (Fin d))) :=
+@[expose] def ratClosedBalls (d : ℕ) : Set (Set (EuclideanSpace ℝ (Fin d))) :=
   {B | ∃ (c : Fin d → ℚ) (r : ℚ), 0 ≤ r ∧
     B = Metric.closedBall (WithLp.toLp 2 (fun i ↦ (c i : ℝ))) (r : ℝ)}
 
@@ -328,7 +328,7 @@ end BallVC
 section ProductVC
 
 /-- Product cylinder set family `{B ×ˢ A | B ∈ ℬ}` on `α × β`. -/
-def prodSetFamily {α β : Type*} (ℬ : Set (Set α)) (A : Set β) : Set (Set (α × β)) :=
+@[expose] def prodSetFamily {α β : Type*} (ℬ : Set (Set α)) (A : Set β) : Set (Set (α × β)) :=
   {S | ∃ B ∈ ℬ, S = B ×ˢ A}
 
 lemma prodSetFamily_countable {α β : Type*} {ℬ : Set (Set α)} (hℬ : ℬ.Countable) (A : Set β) :
@@ -434,9 +434,9 @@ lemma volume_closedBall_diff_le {d : ℕ} (hd : 1 ≤ d) (x : EuclideanSpace ℝ
     _ ≤ ((d : ℝ) * R ^ (d - 1) * (r₂ - r₁)) * c_d := mul_le_mul_of_nonneg_right hpow_diff hcd_nn
     _ = (c_d * d * R ^ (d - 1)) * (r₂ - r₁) := by ring
 
-/-- Paper's stated **Assumption `kernelassumpt`** (`arXiv:2406.04068v1`, Appendix C):
+/-- Paper's stated **Assumption `kernelassumpt`** (`arXiv:2406.04068v2`, Appendix C):
 bounded radial antitone kernel `K(x) = L(‖x‖) ∈ [0, K*]` with `u * L(u) → 0` and `L(u*) > 0`. -/
-def IsPaperKernel (d : ℕ) (K : EuclideanSpace ℝ (Fin d) → ℝ) : Prop :=
+@[expose] def IsPaperKernel (d : ℕ) (K : EuclideanSpace ℝ (Fin d) → ℝ) : Prop :=
   ∃ (L : ℝ → ℝ) (Kstar : ℝ),
     (∀ x, K x ∈ Set.Icc 0 Kstar) ∧
     (∀ x, K x = L ‖x‖) ∧
@@ -446,7 +446,7 @@ def IsPaperKernel (d : ℕ) (K : EuclideanSpace ℝ (Fin d) → ℝ) : Prop :=
 
 /-- Repaired **Assumption `kernelassumpt`** for dimension `d` (Devroye 1978 Theorem 2):
 strengthens `u * L(u) → 0` to `u^d * L(u) → 0`. -/
-def IsRepairedKernel (d : ℕ) (K : EuclideanSpace ℝ (Fin d) → ℝ) : Prop :=
+@[expose] def IsRepairedKernel (d : ℕ) (K : EuclideanSpace ℝ (Fin d) → ℝ) : Prop :=
   ∃ (L : ℝ → ℝ) (Kstar : ℝ),
     (∀ x, K x ∈ Set.Icc 0 Kstar) ∧
     (∀ x, K x = L ‖x‖) ∧
@@ -490,11 +490,11 @@ lemma IsRepairedKernel.toIsPaperKernel {d : ℕ} (hd : 1 ≤ d) {K : EuclideanSp
     exact mul_le_mul_of_nonneg_right hpow (hLnn hu_nn)
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds htend hnn hle
 
-/-- Paper's stated **Assumption `distassumpt`** (`arXiv:2406.04068v1`, Appendix C) for a joint
+/-- Paper's stated **Assumption `distassumpt`** (`arXiv:2406.04068v2`, Appendix C) for a joint
 probability measure `P` on `ℝ^d × ℝ`: `X` has compact topological support `supp(P.map Prod.fst)`
 and Lebesgue density `p` bounded below by `c₀ > 0` on the support, `|Y - m(X)| ≤ B` a.s., and
 `m(x) = E[Y | X = x]` is bounded and continuous on the support. -/
-def IsPaperDist (d : ℕ) (P : Measure (EuclideanSpace ℝ (Fin d) × ℝ)) : Prop :=
+@[expose] def IsPaperDist (d : ℕ) (P : Measure (EuclideanSpace ℝ (Fin d) × ℝ)) : Prop :=
   IsCompact (P.map Prod.fst).support ∧
   ∃ (p : EuclideanSpace ℝ (Fin d) → ℝ) (m : EuclideanSpace ℝ (Fin d) → ℝ) (M B c₀ : ℝ),
     0 < c₀ ∧ 0 ≤ M ∧ 0 ≤ B ∧
@@ -509,7 +509,7 @@ def IsPaperDist (d : ℕ) (P : Measure (EuclideanSpace ℝ (Fin d) × ℝ)) : Pr
 /-- Repaired **Assumption `distassumpt`**: augments `IsPaperDist d P` with Ahlfors regularity
 (local volume lower bound `c₁ * r^d ≤ volume.real (supp ∩ closedBall x r)` on the support),
 ruling out cusps and thin islands accumulating at support points. -/
-def IsAhlforsRegularDist (d : ℕ) (P : Measure (EuclideanSpace ℝ (Fin d) × ℝ)) : Prop :=
+@[expose] def IsAhlforsRegularDist (d : ℕ) (P : Measure (EuclideanSpace ℝ (Fin d) × ℝ)) : Prop :=
   IsPaperDist d P ∧
   ∃ (c₁ r₀ : ℝ), 0 < c₁ ∧ 0 < r₀ ∧
     ∀ x ∈ (P.map Prod.fst).support, ∀ r ∈ Set.Ioc 0 r₀,

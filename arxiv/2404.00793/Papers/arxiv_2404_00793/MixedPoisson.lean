@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lourens Touwen, Doina Bucur, Remco van der
    Hofstad, Alessandro Garavaglia, Nelly Litvak, "Learning the mechanisms of network growth",
-   arXiv:2404.00793 (v1), https://arxiv.org/abs/2404.00793, DOI:
+   arXiv:2404.00793 (v3), https://arxiv.org/abs/2404.00793, DOI:
    https://doi.org/10.1038/s41598-024-61940-4 10.1038/s41598-024-61940-4. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -28,7 +28,7 @@ This module formalizes the mixed-Poisson limiting degree/offspring framework for
 continuous-time branching processes (CTBPs) without preferential attachment, connecting the
 offspring mixtures to `TauCeti.Probability.mixedPoissonMeasure` and the generative-model carriers
 (`GrowthClass`, `cumAging`, `logNormalAgingDensity`) from `Models.lean` for Touwen, Bucur, van der
-Hofstad, Garavaglia, and Litvak, *Learning the mechanisms of network growth* (`arXiv:2404.00793v1`),
+Hofstad, Garavaglia, and Litvak, *Learning the mechanisms of network growth* (`arXiv:2404.00793v3`),
 proved under standard Lean axioms.
 
 ## Main declarations
@@ -60,7 +60,7 @@ proved under standard Lean axioms.
 
 ## Source correspondence
 
-From `supplementary.tex` (`arXiv:2404.00793v1`):
+From `supplementary.tex` (`arXiv:2404.00793v3`):
 
 * Section A.3 (`\label{sup:supercritical}`): Malthusian identity for `F_exp A` and uniform
   attachment (`U`) benchmark (`ctbpFitnessAgingPMF_growthClass_U_eq_rpow`).
@@ -70,7 +70,7 @@ From `supplementary.tex` (`arXiv:2404.00793v1`):
 
 ## Formalization notes
 
-* In `supplementary.tex` (`arXiv:2404.00793v1`, Section A.5, Equation `(A.4)` / `(A.8)`), the
+* In `supplementary.tex` (`arXiv:2404.00793v3`, Section A.5, Equation `(A.4)` / `(A.8)`), the
   offspring PMF at `X ~ Exp(α)` is written as `p_k = E[e^{-γ η X} (γ η X)^k / k!]` with an
   independent aging variable `γ` having density `h`, rather than the inhomogeneous-Poisson mixture
   `E[e^{-η H(X)} (η H(X))^k / k!]` with `H(x) = cumAging h x`. On `sampleClassLaw .FexpA`

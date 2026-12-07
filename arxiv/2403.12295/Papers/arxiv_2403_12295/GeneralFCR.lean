@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ulysse Gazin, Ruth Heller, Ariane Marandon,
    Etienne Roquain, "Selecting informative conformal prediction sets with false coverage rate
-   control", arXiv:2403.12295 (v2), https://arxiv.org/abs/2403.12295, DOI:
+   control", arXiv:2403.12295 (v3), https://arxiv.org/abs/2403.12295, DOI:
    https://doi.org/10.1093/jrsssb/qkae120. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ import Mathlib.Probability.Kernel.Composition.MeasureCompProd
 
 Formalizes Sections C.1, C.2, and C.4 of Gazin, Heller, Marandon, and Roquain,
 *Selecting informative conformal prediction sets with false coverage rate control*
-(`arXiv:2403.12295v2`, `GHRM24_Rev.tex`):
+(`arXiv:2403.12295v3`, `GHRM24_Rev.tex`):
 
 1. **Leave-one-out minimal selection cardinality and concordance**:
    `selFeasibleSet`, `selMinCard`, and `IsConcordantSel`.

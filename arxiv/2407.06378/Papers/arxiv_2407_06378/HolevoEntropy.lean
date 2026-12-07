@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John E. Gough, Nina H. Amini, "An Exact
-   Formula for Quantum Entropy Production along Quantum Trajectories", arXiv:2407.06378 (v1),
+   Formula for Quantum Entropy Production along Quantum Trajectories", arXiv:2407.06378 (v2),
    https://arxiv.org/abs/2407.06378. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.LinearAlgebra.Matrix.PosSemidef
 # Holevo Information, Information Gain and Loss, and Entropy Production Inequalities
 
 Formalization of Section 3 (`main.tex`, ll. 393–552) of John E. Gough and Nina H. Amini, *An Exact
-Formula for Quantum Entropy Production along Quantum Trajectories* (`arXiv:2407.06378v1`):
+Formula for Quantum Entropy Production along Quantum Trajectories* (`arXiv:2407.06378v2`):
 - **Entropies & Holevo information** (`main.tex`, ll. 403–452): `uncondEntropy`, `avgCondEntropy`,
   `holevoInfoPred`, `holevoInfo`, support containment, relative-entropy identities, Klein
   nonnegativity, and vanishing characterization.

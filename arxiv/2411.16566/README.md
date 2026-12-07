@@ -1,13 +1,15 @@
-# Dampening Parameter Distributional Shifts Under Robust Control and Gain Scheduling (`arXiv:2411.16566v1`)
+# Dampening Parameter Distributional Shifts Under Robust Control and Gain Scheduling (`arXiv:2411.16566v2`)
 
-Lean 4 formalization of Mohammad S. Ramadan and Mihai Anitescu, *"Dampening parameter distributional shifts under robust control and gain scheduling"* (`arXiv:2411.16566v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Mohammad S. Ramadan and Mihai Anitescu, *"Dampening parameter distributional shifts under robust control and gain scheduling"* (`arXiv:2411.16566v2`).
 
 ## Source & Attribution
 
 - **Title**: *Dampening parameter distributional shifts under robust control and gain scheduling*
 - **Author(s)**: Mohammad Ramadan, Mihai Anitescu
 - **Copyright**: Copyright © 2026 Mohammad Ramadan, Mihai Anitescu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2411.16566 (`arXiv:2411.16566v1`); arXiv eess.SY (2026)
+- **Source**: https://arxiv.org/abs/2411.16566 (`arXiv:2411.16566v2`); arXiv eess.SY (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -25,7 +27,7 @@ All formal definitions, matrix inequalities, Schur complement equivalences, Jeff
 
 ## Modules & Correspondence
 
-| Source Location (`arXiv:2411.16566v1`) | Lean Module | Key Declarations (`Papers.arxiv_2411_16566`) |
+| Source Location (`arXiv:2411.16566v2`) | Lean Module | Key Declarations (`Papers.arxiv_2411_16566`) |
 |:--- |:--- |:--- |
 | Umbrella export | `Papers/arxiv-2411.16566.lean` | Imports all four formalization modules |
 | Sec. 2–3, Assumption 1, difference inclusion and Jacobian vertices (Eqs. (3)–(4)) | `Papers/arxiv-2411.16566/RobustLQR.lean` | `PolytopicSystem`, `PolytopicSystem.uncertaintySet`, `jacobianVertexSystem`, `IsQuadraticallyStabilizing`, `quadratic_stability_convexHull`, `quadratic_stability_switching_tendsto_zero` |

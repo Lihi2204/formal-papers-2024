@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Victor Peña, Michael Jauch, "Properties of
    the generalized inverse Gaussian with applications to Monte Carlo simulation and distribution
-   function evaluation", arXiv:2401.00749 (v1), https://arxiv.org/abs/2401.00749. Original paper
+   function evaluation", arXiv:2401.00749 (v3), https://arxiv.org/abs/2401.00749. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import TauCeti.Probability.Density
 # Half-Integer Recursion, Exact Sampling, and CDF Evaluation for the GIG Distribution
 
 This module formalizes Section 3, Appendix A.1 (Propositions 4 and 5), and Appendix A.2
-(Algorithms 2 and 3) of Peña and Jauch (`arXiv:2401.00749v1`), working under standard Lean axioms.
+(Algorithms 2 and 3) of Peña and Jauch (`arXiv:2401.00749v3`), working under standard Lean axioms.
 
 ## Main declarations
 
@@ -67,7 +67,7 @@ This module formalizes Section 3, Appendix A.1 (Propositions 4 and 5), and Appen
 
 ## Formalization notes
 
-* In Appendix A.2 (`alg:CDF`, line 659 of `arXiv:2401.00749v1`), the `p = 1/2` base case prints
+* In Appendix A.2 (`alg:CDF`, line 659 of `arXiv:2401.00749v3`), the `p = 1/2` base case prints
   `P[InvGauss(√(a/b), b) > 1/x]`, using shape parameter `b` instead of `a`. By parameter
   reciprocity `GIG(1/2, a, b) = (GIG(-1/2, b, a))⁻¹ = (InvGauss(√(a/b), a))⁻¹` (matching
   `alg:rgig.half`, line 633), the required shape parameter is `a`; `pgigHalf` uses the repaired

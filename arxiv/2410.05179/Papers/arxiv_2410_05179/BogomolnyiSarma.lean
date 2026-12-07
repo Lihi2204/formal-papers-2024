@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mia Kyler, Eugene B. Kolomeisky,
-   "Sarma-Bogomol'nyi equations in superconductivity", arXiv:2410.05179 (v1),
-   https://arxiv.org/abs/2410.05179v1, DOI: https://doi.org/10.1007/s10948-025-07071-x. Original
+   "Sarma-Bogomol'nyi equations in superconductivity", arXiv:2410.05179 (v2),
+   https://arxiv.org/abs/2410.05179v2, DOI: https://doi.org/10.1007/s10948-025-07071-x. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Mathlib.MeasureTheory.Integral.Prod
 Formalizes the cylindrical reduction at the end of Section V (`sarma4.tex:293–296`) and the
 complete Section VI ("Combined procedure: Bogomol'nyi's method employing Sarma's operators",
 `sarma4.tex:297–326`) of Kyler and Kolomeisky, *Sarma-Bogomol'nyi equations in superconductivity*
-(`arXiv:2410.05179v1`):
+(`arXiv:2410.05179v2`):
 
 * Cylindrical reduction (`sarma4.tex:293–295`): substituting the Abrikosov ansatz (Eqs. 14 and 16)
   into the general 2D Sarma-Bogomol'nyi equations (Eqs. 33–34) recovers the cylindrical SB

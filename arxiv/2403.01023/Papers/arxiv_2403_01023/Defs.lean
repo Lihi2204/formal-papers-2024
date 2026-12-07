@@ -65,7 +65,7 @@ Corresponds to `isit_arXiv2.tex` (`arXiv:2403.01023v1`):
   `coeffRelaxedSet`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function MeasureTheory Module PaperLib Set Submodule
 open scoped ENNReal Matrix NNReal Pointwise RealInnerProductSpace Topology
@@ -88,7 +88,7 @@ def fedAvgLocalIterate {s : ℕ} (grad : ℕ → EuclideanSpace ℝ (Fin s) → 
 theorem fedAvgLocalIterate_zero {s : ℕ}
     (grad : ℕ → EuclideanSpace ℝ (Fin s) → EuclideanSpace ℝ (Fin s))
     (μ : ℝ) (w0 : EuclideanSpace ℝ (Fin s)) :
-    fedAvgLocalIterate grad μ w0 0 = w0 := rfl
+    fedAvgLocalIterate grad μ w0 0 = w0 := by rfl
 
 /-- Definitional unfolding of `fedAvgLocalIterate` at `i + 1`. -/
 @[simp, grind =]
@@ -96,7 +96,7 @@ theorem fedAvgLocalIterate_succ {s : ℕ}
     (grad : ℕ → EuclideanSpace ℝ (Fin s) → EuclideanSpace ℝ (Fin s))
     (μ : ℝ) (w0 : EuclideanSpace ℝ (Fin s)) (i : ℕ) :
     fedAvgLocalIterate grad μ w0 (i + 1) =
-      fedAvgLocalIterate grad μ w0 i - μ • grad i (fedAvgLocalIterate grad μ w0 i) := rfl
+      fedAvgLocalIterate grad μ w0 i - μ • grad i (fedAvgLocalIterate grad μ w0 i) := by rfl
 
 /-- Local model update `Δw_{k,t} = w_{k,t,τ} - w_{k,t,0}` after `τ` local SGD steps. -/
 def fedAvgLocalUpdate {s : ℕ} (grad : ℕ → EuclideanSpace ℝ (Fin s) → EuclideanSpace ℝ (Fin s))
@@ -108,7 +108,7 @@ theorem fedAvgLocalUpdate_def {s : ℕ}
     (grad : ℕ → EuclideanSpace ℝ (Fin s) → EuclideanSpace ℝ (Fin s))
     (μ : ℝ) (w0 : EuclideanSpace ℝ (Fin s)) (τ : ℕ) :
     fedAvgLocalUpdate grad μ w0 τ =
-      fedAvgLocalIterate grad μ w0 τ - fedAvgLocalIterate grad μ w0 0 := rfl
+      fedAvgLocalIterate grad μ w0 τ - fedAvgLocalIterate grad μ w0 0 := by rfl
 
 /-- Ideal equal-weight global model update `Δw_{G,t+1} = (1 / K) ∑_{k=1}^K Δw_{k,t}`
 (Eq. (2)). Requires `0 < K` to avoid division-by-zero totalization. -/
@@ -118,7 +118,7 @@ def fedAvgIdealGlobalUpdate {K s : ℕ} (Δw : Fin K → EuclideanSpace ℝ (Fin
 
 /-- Definitional unfolding of `fedAvgIdealGlobalUpdate`. -/
 theorem fedAvgIdealGlobalUpdate_def {K s : ℕ} (Δw : Fin K → EuclideanSpace ℝ (Fin s)) :
-    fedAvgIdealGlobalUpdate Δw = ((K : ℝ)⁻¹) • ∑ k : Fin K, Δw k := rfl
+    fedAvgIdealGlobalUpdate Δw = ((K : ℝ)⁻¹) • ∑ k : Fin K, Δw k := by rfl
 
 /-- Global `FedAvg` model trajectory `w_{G,t}` under ideal aggregation and broadcast
 `w_{k,t+1,0} = w_{G,t+1}`. -/
@@ -135,7 +135,7 @@ def fedAvgGlobalModel {K s : ℕ}
 theorem fedAvgGlobalModel_zero {K s : ℕ}
     (grad : ℕ → Fin K → ℕ → EuclideanSpace ℝ (Fin s) → EuclideanSpace ℝ (Fin s))
     (μ : ℕ → ℝ) (τ : ℕ) (wG0 : EuclideanSpace ℝ (Fin s)) :
-    fedAvgGlobalModel grad μ τ wG0 0 = wG0 := rfl
+    fedAvgGlobalModel grad μ τ wG0 0 = wG0 := by rfl
 
 /-- Definitional unfolding of `fedAvgGlobalModel` at `t + 1`. -/
 @[simp, grind =]
@@ -145,7 +145,7 @@ theorem fedAvgGlobalModel_succ {K s : ℕ}
     fedAvgGlobalModel grad μ τ wG0 (t + 1) =
       fedAvgGlobalModel grad μ τ wG0 t +
         fedAvgIdealGlobalUpdate fun k ↦
-          fedAvgLocalUpdate (grad t k) (μ t) (fedAvgGlobalModel grad μ τ wG0 t) τ := rfl
+          fedAvgLocalUpdate (grad t k) (μ t) (fedAvgGlobalModel grad μ τ wG0 t) τ := by rfl
 
 end LearningAlgorithm
 
@@ -159,7 +159,7 @@ def generatorLattice {s : ℕ} (G : Matrix (Fin s) (Fin s) ℝ) :
 
 /-- Definitional unfolding of `generatorLattice`. -/
 theorem generatorLattice_def {s : ℕ} (G : Matrix (Fin s) (Fin s) ℝ) :
-    generatorLattice G = G.euclideanColLattice := rfl
+    generatorLattice G = G.euclideanColLattice := by rfl
 
 /-- Membership characterization of `generatorLattice G`. -/
 theorem mem_generatorLattice_iff {s : ℕ} (G : Matrix (Fin s) (Fin s) ℝ)
@@ -179,7 +179,7 @@ theorem latticeQuantizer_def {s : ℕ} (G : Matrix (Fin s) (Fin s) ℝ) (hG : G.
     (x : EuclideanSpace ℝ (Fin s)) :
     latticeQuantizer G hG x =
       @InformationTheory.lexVoronoiQuantizer s G.euclideanColLattice
-        (Matrix.discreteTopology_euclideanColLattice hG) x := rfl
+        (Matrix.discreteTopology_euclideanColLattice hG) x := by rfl
 
 /-- Definition 3 (`isit_arXiv2.tex:232-236`): closed fundamental Voronoi region
 `V = {x ∈ ℝ^s : ∀ λ ∈ Λ, ‖x‖ ≤ ‖x - λ‖}` around the origin. -/
@@ -188,7 +188,7 @@ def voronoiRegion {s : ℕ} (G : Matrix (Fin s) (Fin s) ℝ) : Set (EuclideanSpa
 
 /-- Definitional unfolding of `voronoiRegion`. -/
 theorem voronoiRegion_def {s : ℕ} (G : Matrix (Fin s) (Fin s) ℝ) :
-    voronoiRegion G = ZLattice.voronoiCell (generatorLattice G) := rfl
+    voronoiRegion G = ZLattice.voronoiCell (generatorLattice G) := by rfl
 
 /-- Tie-broken decision region `{x ∈ ℝ^s : Q_Λ(x) = 0}` of `latticeQuantizer G hG`, which agrees
 almost everywhere with `voronoiRegion G`. -/
@@ -198,7 +198,8 @@ def quantizerVoronoiRegion {s : ℕ} (G : Matrix (Fin s) (Fin s) ℝ) (hG : G.de
 
 /-- Definitional unfolding of `quantizerVoronoiRegion`. -/
 theorem quantizerVoronoiRegion_def {s : ℕ} (G : Matrix (Fin s) (Fin s) ℝ) (hG : G.det ≠ 0) :
-    quantizerVoronoiRegion G hG = InformationTheory.quantizerRegion (latticeQuantizer G hG) := rfl
+    quantizerVoronoiRegion G hG = InformationTheory.quantizerRegion (latticeQuantizer G hG) := by
+  rfl
 
 /-- Definition 4 (`isit_arXiv2.tex:238-241`): per-dimension second moment
 `σ_q^2 = (∫_V ‖x‖^2 dx) / (s * ∫_V dx)` of a lattice `L ⊆ ℝ^s` (`0 < s`). -/
@@ -207,7 +208,7 @@ def latticePerDimSecondMoment {s : ℕ} (L : Submodule ℤ (EuclideanSpace ℝ (
 
 /-- Definitional unfolding of `latticePerDimSecondMoment`. -/
 theorem latticePerDimSecondMoment_def {s : ℕ} (L : Submodule ℤ (EuclideanSpace ℝ (Fin s))) :
-    latticePerDimSecondMoment L = InformationTheory.voronoiSecondMoment L / (s : ℝ) := rfl
+    latticePerDimSecondMoment L = InformationTheory.voronoiSecondMoment L / (s : ℝ) := by rfl
 
 /-- Per-dimension second moment `σ_q^2(G)` of the lattice generated by `G ∈ ℝ^{s × s}`. -/
 def generatorPerDimSecondMoment {s : ℕ} (G : Matrix (Fin s) (Fin s) ℝ) : ℝ :=
@@ -215,7 +216,7 @@ def generatorPerDimSecondMoment {s : ℕ} (G : Matrix (Fin s) (Fin s) ℝ) : ℝ
 
 /-- Definitional unfolding of `generatorPerDimSecondMoment`. -/
 theorem generatorPerDimSecondMoment_def {s : ℕ} (G : Matrix (Fin s) (Fin s) ℝ) :
-    generatorPerDimSecondMoment G = latticePerDimSecondMoment (generatorLattice G) := rfl
+    generatorPerDimSecondMoment G = latticePerDimSecondMoment (generatorLattice G) := by rfl
 
 end LatticePreliminaries
 
@@ -228,7 +229,7 @@ def empiricalMean {s : ℕ} (Δw : EuclideanSpace ℝ (Fin s)) : ℝ :=
 
 /-- Definitional unfolding of `empiricalMean`. -/
 theorem empiricalMean_def {s : ℕ} (Δw : EuclideanSpace ℝ (Fin s)) :
-    empiricalMean Δw = (∑ i : Fin s, Δw i) / (s : ℝ) := rfl
+    empiricalMean Δw = (∑ i : Fin s, Δw i) / (s : ℝ) := by rfl
 
 /-- Empirical entrywise variance `σ_k^2 = (1 / s) ∑_{i=1}^s (δw_{k,i} - ϑ_k)^2`
 (`isit_arXiv2.tex:255`). -/
@@ -237,7 +238,7 @@ def empiricalVar {s : ℕ} (Δw : EuclideanSpace ℝ (Fin s)) : ℝ :=
 
 /-- Definitional unfolding of `empiricalVar`. -/
 theorem empiricalVar_def {s : ℕ} (Δw : EuclideanSpace ℝ (Fin s)) :
-    empiricalVar Δw = (∑ i : Fin s, (Δw i - empiricalMean Δw) ^ 2) / (s : ℝ) := rfl
+    empiricalVar Δw = (∑ i : Fin s, (Δw i - empiricalMean Δw) ^ 2) / (s : ℝ) := by rfl
 
 /-- Empirical entrywise standard deviation `σ_k = √(σ_k^2)` (`isit_arXiv2.tex:253-256`). -/
 def empiricalStd {s : ℕ} (Δw : EuclideanSpace ℝ (Fin s)) : ℝ :=
@@ -245,7 +246,7 @@ def empiricalStd {s : ℕ} (Δw : EuclideanSpace ℝ (Fin s)) : ℝ :=
 
 /-- Definitional unfolding of `empiricalStd`. -/
 theorem empiricalStd_def {s : ℕ} (Δw : EuclideanSpace ℝ (Fin s)) :
-    empiricalStd Δw = Real.sqrt (empiricalVar Δw) := rfl
+    empiricalStd Δw = Real.sqrt (empiricalVar Δw) := by rfl
 
 /-- Normalized model update `Δŵ_k = (Δw_k - ϑ_k 1) / σ_k` (`isit_arXiv2.tex:253`). Guarded by
 `0 < empiricalStd Δw` in downstream theorems. -/
@@ -255,7 +256,7 @@ def normalizeUpdate {s : ℕ} (Δw : EuclideanSpace ℝ (Fin s)) : EuclideanSpac
 /-- Coordinate evaluation of `normalizeUpdate`. -/
 @[simp, grind =]
 theorem normalizeUpdate_apply {s : ℕ} (Δw : EuclideanSpace ℝ (Fin s)) (i : Fin s) :
-    normalizeUpdate Δw i = (Δw i - empiricalMean Δw) / empiricalStd Δw := rfl
+    normalizeUpdate Δw i = (Δw i - empiricalMean Δw) / empiricalStd Δw := by rfl
 
 /-- Dithered lattice-quantized update `Δw̄_k = Q_Λ(Δŵ_k + d_k)` (`isit_arXiv2.tex:263`). -/
 def quantizedUpdate {s : ℕ} (Q : EuclideanSpace ℝ (Fin s) → EuclideanSpace ℝ (Fin s))
@@ -265,7 +266,7 @@ def quantizedUpdate {s : ℕ} (Q : EuclideanSpace ℝ (Fin s) → EuclideanSpace
 /-- Definitional unfolding of `quantizedUpdate`. -/
 theorem quantizedUpdate_def {s : ℕ} (Q : EuclideanSpace ℝ (Fin s) → EuclideanSpace ℝ (Fin s))
     (ΔwHat d : EuclideanSpace ℝ (Fin s)) :
-    quantizedUpdate Q ΔwHat d = Q (ΔwHat + d) := rfl
+    quantizedUpdate Q ΔwHat d = Q (ΔwHat + d) := by rfl
 
 /-- Subtractive quantization error `ε_k = Q_Λ(Δŵ_k + d_k) - d_k - Δŵ_k`
 (`isit_arXiv2.tex:265`). -/
@@ -276,7 +277,7 @@ def quantizationError {s : ℕ} (Q : EuclideanSpace ℝ (Fin s) → EuclideanSpa
 /-- Definitional unfolding of `quantizationError`. -/
 theorem quantizationError_def {s : ℕ} (Q : EuclideanSpace ℝ (Fin s) → EuclideanSpace ℝ (Fin s))
     (ΔwHat d : EuclideanSpace ℝ (Fin s)) :
-    quantizationError Q ΔwHat d = quantizedUpdate Q ΔwHat d - d - ΔwHat := rfl
+    quantizationError Q ΔwHat d = quantizedUpdate Q ΔwHat d - d - ΔwHat := by rfl
 
 /-- Power-scaled transmit signal `x_k = √(P / (1 + 2 σ_q^2)) Δw̄_k` (`isit_arXiv2.tex:269`). -/
 def transmitSignal {s : ℕ} (P sq : ℝ) (wBar : EuclideanSpace ℝ (Fin s)) :
@@ -285,7 +286,7 @@ def transmitSignal {s : ℕ} (P sq : ℝ) (wBar : EuclideanSpace ℝ (Fin s)) :
 
 /-- Definitional unfolding of `transmitSignal`. -/
 theorem transmitSignal_def {s : ℕ} (P sq : ℝ) (wBar : EuclideanSpace ℝ (Fin s)) :
-    transmitSignal P sq wBar = Real.sqrt (P / (1 + 2 * sq)) • wBar := rfl
+    transmitSignal P sq wBar = Real.sqrt (P / (1 + 2 * sq)) • wBar := by rfl
 
 end TransmissionScheme
 
@@ -340,7 +341,7 @@ def realReceivedSignal {M K s : ℕ} (H : Matrix (Fin (M + M)) (Fin K) ℝ)
 /-- Definitional unfolding of `realReceivedSignal`. -/
 theorem realReceivedSignal_def {M K s : ℕ} (H : Matrix (Fin (M + M)) (Fin K) ℝ)
     (X : Matrix (Fin K) (Fin s) ℝ) (Z : Matrix (Fin (M + M)) (Fin s) ℝ) :
-    realReceivedSignal H X Z = H * X + Z := rfl
+    realReceivedSignal H X Z = H * X + Z := by rfl
 
 /-- Equalized received vector `bᵀ Y ∈ ℝ^s` (`isit_arXiv2.tex:304`). -/
 def equalizeSignal {M s : ℕ} (b : Fin (M + M) → ℝ) (Y : Matrix (Fin (M + M)) (Fin s) ℝ) :
@@ -351,7 +352,7 @@ def equalizeSignal {M s : ℕ} (b : Fin (M + M) → ℝ) (Y : Matrix (Fin (M + M
 @[simp, grind =]
 theorem equalizeSignal_apply {M s : ℕ} (b : Fin (M + M) → ℝ)
     (Y : Matrix (Fin (M + M)) (Fin s) ℝ) (j : Fin s) :
-    equalizeSignal b Y j = (b ᵥ* Y) j := rfl
+    equalizeSignal b Y j = (b ᵥ* Y) j := by rfl
 
 /-- Scaled equalized signal `√((1 + 2 σ_q^2) / P) bᵀ Y ∈ ℝ^s` fed to `Q_Λ`
 (`isit_arXiv2.tex:316`). -/
@@ -362,7 +363,7 @@ def equalizedScaledSignal {M s : ℕ} (P sq : ℝ) (b : Fin (M + M) → ℝ)
 /-- Definitional unfolding of `equalizedScaledSignal`. -/
 theorem equalizedScaledSignal_def {M s : ℕ} (P sq : ℝ) (b : Fin (M + M) → ℝ)
     (Y : Matrix (Fin (M + M)) (Fin s) ℝ) :
-    equalizedScaledSignal P sq b Y = Real.sqrt ((1 + 2 * sq) / P) • equalizeSignal b Y := rfl
+    equalizedScaledSignal P sq b Y = Real.sqrt ((1 + 2 * sq) / P) • equalizeSignal b Y := by rfl
 
 /-- Layer-1 decoded lattice point `Q_Λ(√((1 + 2 σ_q^2) / P) bᵀ Y)` (`isit_arXiv2.tex:316`). -/
 def decodedLatticePoint {M s : ℕ} (Q : EuclideanSpace ℝ (Fin s) → EuclideanSpace ℝ (Fin s))
@@ -374,7 +375,7 @@ def decodedLatticePoint {M s : ℕ} (Q : EuclideanSpace ℝ (Fin s) → Euclidea
 theorem decodedLatticePoint_def {M s : ℕ}
     (Q : EuclideanSpace ℝ (Fin s) → EuclideanSpace ℝ (Fin s))
     (P sq : ℝ) (b : Fin (M + M) → ℝ) (Y : Matrix (Fin (M + M)) (Fin s) ℝ) :
-    decodedLatticePoint Q P sq b Y = Q (equalizedScaledSignal P sq b Y) := rfl
+    decodedLatticePoint Q P sq b Y = Q (equalizedScaledSignal P sq b Y) := by rfl
 
 /-- Effective decoding noise `√((1 + 2 σ_q^2)/P) (bᵀ H - aᵀ) X + √((1 + 2 σ_q^2)/P) bᵀ Z`
 (`isit_arXiv2.tex:329`). -/
@@ -390,7 +391,7 @@ theorem effectiveDecodingNoise_def {M K s : ℕ} (P sq : ℝ)
     (X : Matrix (Fin K) (Fin s) ℝ) (Z : Matrix (Fin (M + M)) (Fin s) ℝ) :
     effectiveDecodingNoise P sq H a b X Z =
       Real.sqrt ((1 + 2 * sq) / P) • WithLp.toLp 2 ((b ᵥ* H - a) ᵥ* X) +
-        Real.sqrt ((1 + 2 * sq) / P) • WithLp.toLp 2 (b ᵥ* Z) := rfl
+        Real.sqrt ((1 + 2 * sq) / P) • WithLp.toLp 2 (b ᵥ* Z) := by rfl
 
 /-- Decoding mean squared error `DMSE(a, b) = (1 + 2 σ_q^2) (‖bᵀ H - aᵀ‖^2 + (1 / SNR) ‖b‖^2)`
 (Eq. (8), `isit_arXiv2.tex:332-335`). Guarded by `0 < snr` in downstream theorems. -/
@@ -402,7 +403,8 @@ def dmse {M K : ℕ} (H : Matrix (Fin (M + M)) (Fin K) ℝ) (sq snr : ℝ)
 theorem dmse_def {M K : ℕ} (H : Matrix (Fin (M + M)) (Fin K) ℝ) (sq snr : ℝ)
     (a : Fin K → ℝ) (b : Fin (M + M) → ℝ) :
     dmse H sq snr a b =
-      (1 + 2 * sq) * ((∑ k : Fin K, ((b ᵥ* H) k - a k) ^ 2) + snr⁻¹ * ∑ r : Fin (M + M), b r ^ 2) :=
+      (1 + 2 * sq) *
+        ((∑ k : Fin K, ((b ᵥ* H) k - a k) ^ 2) + snr⁻¹ * ∑ r : Fin (M + M), b r ^ 2) := by
   rfl
 
 /-- Theorem 1 (Eq. (9), `isit_arXiv2.tex:337-343`): optimal MMSE equalization vector
@@ -415,7 +417,7 @@ def optimalEqualizer {M K : ℕ} (H : Matrix (Fin (M + M)) (Fin K) ℝ) (snr : �
 theorem optimalEqualizer_def {M K : ℕ} (H : Matrix (Fin (M + M)) (Fin K) ℝ) (snr : ℝ)
     (a : Fin K → ℝ) :
     optimalEqualizer H snr a =
-      (snr⁻¹ • (1 : Matrix (Fin (M + M)) (Fin (M + M)) ℝ) + H * Hᵀ)⁻¹ *ᵥ (H *ᵥ a) := rfl
+      (snr⁻¹ • (1 : Matrix (Fin (M + M)) (Fin (M + M)) ℝ) + H * Hᵀ)⁻¹ *ᵥ (H *ᵥ a) := by rfl
 
 /-- Layer-2 receiver global model update estimate (Eq. (13),
 `isit_arXiv2.tex:380-387`):
@@ -434,7 +436,7 @@ theorem globalUpdateEstimate_def {K s : ℕ} (uDec : EuclideanSpace ℝ (Fin s))
     globalUpdateEstimate uDec d ϑ a η =
       ((η * ∑ k : Fin K, a k)⁻¹) • (uDec - ∑ k : Fin K, a k • d k) +
         (((∑ k : Fin K, a k)⁻¹) * ∑ k : Fin K, a k * ϑ k) •
-          WithLp.toLp 2 (fun _ : Fin s ↦ (1 : ℝ)) := rfl
+          WithLp.toLp 2 (fun _ : Fin s ↦ (1 : ℝ)) := by rfl
 
 /-- Quantization mean squared error (Eq. (15), `isit_arXiv2.tex:400-406`):
 `QMSE(a, η) = (1 / (1ᵀ a)^2) (aᵀ ((1/η) I - diag(σ))^2 a + (1/η^2) ‖a‖^2 σ_q^2)`.
@@ -447,7 +449,7 @@ def qmse {K : ℕ} (sq : ℝ) (σ : Fin K → ℝ) (a : Fin K → ℝ) (η : ℝ
 theorem qmse_def {K : ℕ} (sq : ℝ) (σ : Fin K → ℝ) (a : Fin K → ℝ) (η : ℝ) :
     qmse sq σ a η =
       ((∑ k : Fin K, a k) ^ 2)⁻¹ *
-        ((∑ k : Fin K, a k ^ 2 * (η⁻¹ - σ k) ^ 2) + (η⁻¹) ^ 2 * (∑ k : Fin K, a k ^ 2) * sq) :=
+        ((∑ k : Fin K, a k ^ 2 * (η⁻¹ - σ k) ^ 2) + (η⁻¹) ^ 2 * (∑ k : Fin K, a k ^ 2) * sq) := by
   rfl
 
 /-- Theorem 2 (Eq. (16), `isit_arXiv2.tex:433-438`): optimal receiver normalizing factor
@@ -457,7 +459,7 @@ def optimalEta {K : ℕ} (sq : ℝ) (σ : Fin K → ℝ) (a : Fin K → ℝ) : �
 
 /-- Definitional unfolding of `optimalEta`. -/
 theorem optimalEta_def {K : ℕ} (sq : ℝ) (σ : Fin K → ℝ) (a : Fin K → ℝ) :
-    optimalEta sq σ a = ((1 + sq) * ∑ k : Fin K, a k ^ 2) / ∑ k : Fin K, a k ^ 2 * σ k := rfl
+    optimalEta sq σ a = ((1 + sq) * ∑ k : Fin K, a k ^ 2) / ∑ k : Fin K, a k ^ 2 * σ k := by rfl
 
 /-- Coefficient selection quadratic objective `aᵀ (I + SNR Hᵀ H)⁻¹ a` (`isit_arXiv2.tex:470-475`).
 -/
@@ -469,7 +471,7 @@ def coeffObjective {M K : ℕ} (H : Matrix (Fin (M + M)) (Fin K) ℝ) (snr : ℝ
 theorem coeffObjective_def {M K : ℕ} (H : Matrix (Fin (M + M)) (Fin K) ℝ) (snr : ℝ)
     (a : Fin K → ℝ) :
     coeffObjective H snr a =
-      a ⬝ᵥ (((1 : Matrix (Fin K) (Fin K) ℝ) + snr • (Hᵀ * H))⁻¹ *ᵥ a) := rfl
+      a ⬝ᵥ (((1 : Matrix (Fin K) (Fin K) ℝ) + snr • (Hᵀ * H))⁻¹ *ᵥ a) := by rfl
 
 /-- Convex relaxation feasible set `{a ∈ ℝ^K : ∀ k, 1 ≤ a_k}` (`isit_arXiv2.tex:473-475`). -/
 def coeffRelaxedSet (K : ℕ) : Set (Fin K → ℝ) :=
@@ -478,7 +480,7 @@ def coeffRelaxedSet (K : ℕ) : Set (Fin K → ℝ) :=
 /-- Membership characterization of `coeffRelaxedSet`. -/
 @[simp, grind =]
 theorem mem_coeffRelaxedSet_iff {K : ℕ} {a : Fin K → ℝ} :
-    a ∈ coeffRelaxedSet K ↔ ∀ k : Fin K, 1 ≤ a k := Iff.rfl
+    a ∈ coeffRelaxedSet K ↔ ∀ k : Fin K, 1 ≤ a k := by rfl
 
 end AggregationScheme
 

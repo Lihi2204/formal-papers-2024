@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Peter Bouwknegt, Shane Chern, Bolin Han,
-   "q-Identities for parafermion theories", arXiv:2403.03464 (v1),
+   "q-Identities for parafermion theories", arXiv:2403.03464 (v2),
    https://arxiv.org/abs/2403.03464. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Analysis.Normed.Ring.InfiniteSum
 This module formalizes Heine's third ${}_2\phi_1$ transformation, Sears--Hall's balanced
 ${}_3\phi_2$ transformation (Lemma 8, `\eqref{eq:3phi2-1}`, Gasper--Rahman (III.9)), and its
 confluent limit used in Section 3.4 of Bouwknegt, Chern, and Han,
-*"q-Identities for parafermion theories"* (`arXiv:2403.03464v1`), over $\mathbb{C}$ under
+*"q-Identities for parafermion theories"* (`arXiv:2403.03464v2`), over $\mathbb{C}$ under
 standard Lean axioms.
 
 ## Main declarations

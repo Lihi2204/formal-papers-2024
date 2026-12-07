@@ -59,15 +59,14 @@ goal `IG`, and the strict separation between order-selection JOSABPP and all-ord
   `Papers.arxiv_2401_04563.pcpi_eq_div_of_isFeasiblePlan`,
   `Papers.arxiv_2401_04563.isFeasiblePlan_mono_itemGoal`,
   `Papers.arxiv_2401_04563.optimal_cost_le_of_itemGoal_le`.
-- `sections/experiments.tex`, Section 5 ("Impact of Order Selection",
-  `\label{tab:results-comparison-item-goal}`):
+- `sections/experiments.tex`, Section 5 ("Impact of Order Selection", Table 5):
   `Papers.arxiv_2401_04563.isFeasiblePlan_of_isAllOrdersFeasiblePlan`,
   `Papers.arxiv_2401_04563.orderSelection_le_allOrders_optimalCost`,
   `Papers.arxiv_2401_04563.exists_allOrders_orderSelectionGap_feasible`,
   `Papers.arxiv_2401_04563.exists_strict_orderSelection_gain`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2401_04563
 
@@ -78,7 +77,7 @@ open scoped BigOperators
 section PlanNormalization
 
 /-- Filters a batch list `B` to retain only batches with nonempty order sets. -/
-def normalizePlan {Order Item : Type*} (B : List (Batch Order Item)) :
+@[expose] def normalizePlan {Order Item : Type*} (B : List (Batch Order Item)) :
     List (Batch Order Item) :=
   B.filter (fun b ↦ decide b.orders.Nonempty)
 

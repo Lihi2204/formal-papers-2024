@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Diyi Liu, Weijie Du, Lin Lin, James P.
    Vary, Chao Yang, "An Efficient Quantum Circuit for Block Encoding a Pairing Hamiltonian",
-   arXiv:2402.11205 (v1), https://arxiv.org/abs/2402.11205. Original paper copyright (c) 2024
+   arXiv:2402.11205 (v3), https://arxiv.org/abs/2402.11205. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,18 +17,18 @@ public import TauCeti.LinearAlgebra.ExteriorAlgebra.Coordinates
 import TauCeti.LinearAlgebra.ExteriorAlgebra.Contraction
 
 /-!
-# Shared Definitions, QSP Preliminaries, and Fermionic Pairing Algebra (`arXiv:2402.11205v1`)
+# Shared Definitions, QSP Preliminaries, and Fermionic Pairing Algebra (`arXiv:2402.11205v3`)
 
 This module formalizes Sections 1–3 and the fermionic/quasiparticle operator foundations of
 Section 4.1.1 of D. Liu, W. Du, L. Lin, J. P. Vary, and C. Yang, *"An Efficient Quantum Circuit
-for Block Encoding a Pairing Hamiltonian"* (`arXiv:2402.11205v1`):
+for Block Encoding a Pairing Hamiltonian"* (`arXiv:2402.11205v3`):
 
 1. **Circuit conventions, multi-qubit block encoding, and Quantum Signal Processing**
    (`intro.tex` Section 2, `blockencode.tex` Section 3):
    - Solid-circle and hollow-circle CNOT projector decompositions (Figure 2, Eqs. (4)–(5)).
    - Multi-qubit $(\alpha, m, \varepsilon)$- and $(\alpha, m)$-block-encodings (Definition 3.1)
      and ancilla post-selection norm-squared identity (`blockencode.tex:31-33`).
-   - Theorem 3.1 (`\label{thm:qsp}`): full scalar Quantum Signal Processing equivalence.
+   - Theorem 3.1 (`blockencode.tex:54-85`): full scalar Quantum Signal Processing equivalence.
 2. **Fermionic Fock space, CAR operators, and paired quasiparticle operators**
    (`intro.tex` Eqs. (1)–(3), `circuit.tex` Section 4.1.1):
    - Bijection `occFinsetEquiv : (Fin N → Bool) ≃ Finset (Fin N)` bridging the `N`-qubit Fock
@@ -132,8 +132,7 @@ private lemma list_ofFn_prod_snoc {M : Type*} [Monoid M] :
       List.ofFn_succ, List.prod_cons, mul_assoc]
     rfl
 
-/-- Explicit product-of-factors formula matching Eq. (8) (`\label{eq:Uphi}`,
-`blockencode.tex:66-76`):
+/-- Explicit product-of-factors formula matching Eq. (8) (`blockencode.tex:66-76`):
 `qspCircuitMatrix Φ t = (-i)^d • (e^{i φ_0 Z} * ∏_{j=1}^d [U(t) e^{i φ_j Z}])`. -/
 theorem qspCircuitMatrix_eq_prod_factors {d : ℕ} (Φ : Fin (d + 1) → ℝ) (t : ℝ) :
     qspCircuitMatrix Φ t =
@@ -155,7 +154,7 @@ theorem qspCircuitMatrix_eq_prod_factors {d : ℕ} (Φ : Fin (d + 1) → ℝ) (t
     rw [hlast] at hlist
     rw [hlist, pow_succ, Matrix.smul_mul, Matrix.mul_smul, smul_smul, mul_assoc]
 
-/-- **Theorem 3.1 (`\label{thm:qsp}`, `blockencode.tex:54-85`)**:
+/-- **Theorem 3.1 (`blockencode.tex:54-85`)**:
 Quantum Signal Processing characterization of achievable polynomial target matrices
 $U_{\Phi_d}(t) = (-i)^d e^{i\phi_0 Z} \prod_{j=1}^d [U(t) e^{i\phi_j Z}]$ on $t \in [-1, 1]$. -/
 theorem theorem_qsp (d : ℕ) (p q : Polynomial ℂ) :
@@ -423,7 +422,7 @@ theorem fermionAnnihilate_conjTranspose (N : ℕ) (r : Fin N) :
 
 /-- General second-quantized one- and two-body Hamiltonian
 $\mathcal{H} = \sum_{i,j} h_{ij} c_i^\dagger c_j + \sum_{i<j, k<l} h_{ijkl} c_i^\dagger c_j^\dagger
-c_l c_k$ (`Eq. (1)`, `\label{eq:h2quant}`, `intro.tex:10-13`). -/
+c_l c_k$ (`Eq. (1)`, `intro.tex:10-13`). -/
 noncomputable def secondQuantizedHamiltonian (N : ℕ)
     (h1 : Fin N → Fin N → ℂ) (h2 : Fin N → Fin N → Fin N → Fin N → ℂ) :
     Matrix (Fin N → Bool) (Fin N → Bool) ℂ :=
@@ -645,7 +644,7 @@ theorem pairCreate_mul_pairAnnihilate_mulVec_single (n : ℕ) (p q : Fin n)
       · simp [hp]
   · simp [hq]
 
-/-- Occupation validity condition `Eq. (11)` (`\label{eq:pqcond}`, `circuit.tex:103-107`) for the
+/-- Occupation validity condition `Eq. (11)` (`circuit.tex:103-107`) for the
 quasiparticle hopping operator $a_p^\dagger a_q$ on pair-occupation bitstring `j : Fin n → Bool`. -/
 @[expose]
 def pqCond {n : ℕ} (p q : Fin n) (j : Fin n → Bool) : Prop :=
@@ -806,7 +805,7 @@ theorem pairCreate_mul_pairAnnihilate_pairEmbed (n : ℕ) (p q : Fin n) (j : Fin
   · simp only [h, ↓reduceIte]
 
 /-- Quasiparticle pairing Hamiltonian $\mathcal{H}_{\mathrm{pair}} = \sum_{\ell=0}^{L-1} v_\ell
-\mathcal{H}_\ell$ on `Fin n → Bool` (`Eq. (6)`, `\label{eq:hpairnumber}`, `circuit.tex:8-10`). -/
+\mathcal{H}_\ell$ on `Fin n → Bool` (`Eq. (6)`, `circuit.tex:8-10`). -/
 def quasiPairingHamiltonian {n L : ℕ} (terms : Fin L → Fin n × Fin n) (v : Fin L → ℝ) :
     Matrix (Fin n → Bool) (Fin n → Bool) ℂ :=
   ∑ k : Fin L, (v k : ℂ) • quasiHopOp n (terms k).1 (terms k).2
@@ -892,7 +891,7 @@ theorem pairEmbed_injective {n : ℕ} : Function.Injective (@pairEmbed n) := by
   have hp := congrFun h (pairModeEven p)
   simpa only [pairEmbed_even] using hp
 
-/-- **Equation (10) (`\label{eq:binaryRepresentationOfFockState}`, `circuit.tex:91-95`)**:
+/-- **Equation (10) (`circuit.tex:91-95`)**:
 Every seniority-zero $m$-pair state $|j\rangle$ (`pairEmbed j`) equals the product
 $a_{f_0}^\dagger a_{f_1}^\dagger \cdots a_{f_{m-1}}^\dagger |\mathrm{vac}\rangle$ over any
 duplicate-free list `fs` enumerating its occupied pair indices `{p | j p = true}`. -/
@@ -955,8 +954,7 @@ theorem pairCreate_list_prod_mulVec_vac {n : ℕ} :
 /-- Full $2n$-spin-orbital fermionic pairing Hamiltonian
 $\mathcal{H}_{\mathrm{pair}}^{\mathrm{ferm}} = \sum_{k=0}^{L-1} v_k a_{p_k}^\dagger a_{q_k}
 = \sum_{k=0}^{L-1} v_k c_{2p_k}^\dagger c_{2p_k+1}^\dagger c_{2q_k+1} c_{2q_k}$ on
-`Fin (2 * n) → Bool` (`Eqs. (2)–(3)`, `\label{eq:pairingModel_fermions}`, `\label{eq:Ham1}`,
-`intro.tex:62-88`). -/
+`Fin (2 * n) → Bool` (`Eqs. (2)–(3)`, `intro.tex:62-88`). -/
 noncomputable def fermionPairingHamiltonian {n L : ℕ}
     (terms : Fin L → Fin n × Fin n) (v : Fin L → ℝ) :
     Matrix (Fin (2 * n) → Bool) (Fin (2 * n) → Bool) ℂ :=

@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Santiago Badia, Wei Li, Alberto F. Martín,
-   "Adaptive Finite Element Interpolated Neural Networks", arXiv:2403.14054 (v1),
-   https://arxiv.org/abs/2403.14054v1. Original paper copyright (c) 2024 the author(s), licensed
+   "Adaptive Finite Element Interpolated Neural Networks", arXiv:2403.14054 (v2),
+   https://arxiv.org/abs/2403.14054v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ public import Papers.arxiv_2403_14054.NeuralSpaces
 
 This module formalizes Sections 2.5–2.7, Section 4.1, and the global $L^2(\Omega)$ and
 $H^1(\Omega)$ error norms and elementwise partition identities of Section 5 of Badia, Li, and
-Martín (`arXiv:2403.14054v1`), covering the four-stage `TRAIN → ESTIMATE → MARK → ADAPT` loop,
+Martín (`arXiv:2403.14054v2`), covering the four-stage `TRAIN → ESTIMATE → MARK → ADAPT` loop,
 top/bottom quantile marking and its Dörfler bulk-marking guarantee, the forest-of-octrees
 `1 : 2^d` split/collapse leaf-cardinality law, the stage-coupled Algorithm 1 trajectory invariants,
 the gradient-conforming Poisson weak formulation on `gradient` and linearised test-space DOF
@@ -63,7 +63,7 @@ $H^1(\Omega)$ error decompositions.
 
 ## Source correspondence
 
-- `method.tex` (`arXiv:2403.14054v1`):
+- `method.tex` (`arXiv:2403.14054v2`):
   `\label{subsec:method-afeinn}`, Section 2.6 (`method.tex:140-151`), `\label{eq:nn_error}`.
 - `implmt.tex`: Section 4.1.
 - `numexp.tex`: Section 5 (`\label{sec:experiments}`,

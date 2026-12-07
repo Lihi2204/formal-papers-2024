@@ -30,7 +30,7 @@ Cost Information Set Selection (M-MCIS), Modified Minimum Penalty Information Se
 (M-MPIS), exact submodularity of $g_{\theta_p} = 1 - \rho_{\theta_p}$, $\gamma = 1$ greedy and
 Bayesian classification guarantees, and the equal-penalty zero-submodularity-ratio witness from
 Bhargav, Ghasemi, and Sundaram, *"Submodular Information Selection for Hypothesis Testing with
-Misclassification Penalties"* (`arXiv:2405.10930v1`), under standard Lean axioms.
+Misclassification Penalties"* (`arXiv:2405.10930v3`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -56,7 +56,7 @@ Misclassification Penalties"* (`arXiv:2405.10930v1`), under standard Lean axioms
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2405.10930v1`):
+* `main.tex` (`arXiv:2405.10930v3`):
   - Section 4 (`\label{sec:alt_form}`, `main.tex:389-434`): $\rho_{\theta_p}$ (`\label{eq:tot_pen}`,
     `main.tex:392-395`), Problem 3 / M-MCIS (`\label{prob:mmcis}`,
     `main.tex:399-409`), Problem 4 / M-MPIS (`\label{prob:mmpis}`,

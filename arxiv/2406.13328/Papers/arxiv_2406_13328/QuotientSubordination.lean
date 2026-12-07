@@ -58,7 +58,7 @@ In `maing.tex`:
 
 ## Formalization Notes
 
-In `maing.tex` (`arXiv:2406.13328v1`), Lemma 2.2(c) states $f(z)/z \prec q_\alpha(z)$ without an
+In `maing.tex` (`arXiv:2406.13328v2`), Lemma 2.2(c) states $f(z)/z \prec q_\alpha(z)$ without an
 upper bound on $\alpha > 0$.
 The subordination holds for $0 < \alpha \le 2$ (`isSubordinate_dslope_extremalTwo`; Section 3 uses
 $\alpha = 1$ in Theorem 3.4), while for $\alpha = 100$ the function with

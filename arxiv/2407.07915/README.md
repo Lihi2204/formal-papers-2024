@@ -1,7 +1,9 @@
 # Speed and Shape of Population Fronts with Density-Dependent Diffusion
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of the analytical results in Beth M. Stokes, Tim Rogers, and Richard James,
-*Speed and shape of population fronts with density-dependent diffusion* (`arXiv:2407.07915v1`,
+*Speed and shape of population fronts with density-dependent diffusion* (`arXiv:2407.07915v2`,
 Bull. Math. Biol. 86, 147 (2024)), proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
 
@@ -10,7 +12,7 @@ Bull. Math. Biol. 86, 147 (2024)), proved under standard Lean axioms (`propext`,
 - **Title**: *Speed and shape of population fronts with density-dependent diffusion*
 - **Author(s)**: Beth M. Stokes, Tim Rogers, Richard James
 - **Copyright**: Copyright © 2024 Beth M. Stokes, Tim Rogers, Richard James (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2407.07915 (`arXiv:2407.07915v1`); DOI: https://doi.org/10.1007/s11538-024-01381-2; Bull Math Biol 86, 147 (2024)
+- **Source**: https://arxiv.org/abs/2407.07915 (`arXiv:2407.07915v2`); DOI: https://doi.org/10.1007/s11538-024-01381-2; Bull Math Biol 86, 147 (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -59,7 +61,7 @@ Bull. Math. Biol. 86, 147 (2024)), proved under standard Lean axioms (`propext`,
 ## Scope & Notes
 
 - Every analytical equation, identity, variational bound, and exact or approximate profile in
-  Sections 1–3 of `arXiv:2407.07915v1` is formalized and proved under standard Lean axioms. Finite-difference
+  Sections 1–3 of `arXiv:2407.07915v2` is formalized and proved under standard Lean axioms. Finite-difference
   PDE simulations used in Figures 1–5 for numerical comparison are outside the formal scope.
 - In Section 3.3 (`main.tex` lines 295–302), the Mathematica expression for the threshold-diffusion
   variational bound involves fractional powers of negative quantities $\theta - 1$ and $\theta^2 - 1$

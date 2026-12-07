@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Sarah K. Schaumann, Abhishake Kundu, Juan
    C. Pina-Pardo, Matthias Winkenbach, Ricardo A. Gatica, Stephan M. Wagner, Timothy I. Matis,
    "The flying sidekick traveling salesman problem with multiple drops: A simple and effective
-   heuristic approach", arXiv:2403.18091 (v1), https://arxiv.org/abs/2403.18091. Original paper
+   heuristic approach", arXiv:2403.18091 (v4), https://arxiv.org/abs/2403.18091. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 
 Formalization of the Flying Sidekick Traveling Salesman Problem with Multiple Drops (FSTSP-MD)
 and the exponential arc-enumeration complexity of extending single-drop shortest-path split
-algorithms without partition nodes, from Schaumann et al. (`arXiv:2403.18091v1`).
+algorithms without partition nodes, from Schaumann et al. (`arXiv:2403.18091v4`).
 
 ## Main declarations
 
@@ -61,7 +61,7 @@ algorithms without partition nodes, from Schaumann et al. (`arXiv:2403.18091v1`)
 
 - **Depot-to-depot sortie endpoints (`\label{sec:problem_definition}` vs. `\label{alg:1}`)**
   (`02_Mainmatter/2_Literature_Review.tex`, lines 61–63, and `02_Mainmatter/3_Heuristic.tex`,
-  lines 172–204; `arXiv:2403.18091v1`): Section 3 states both that the vehicles may depart and
+  lines 172–204; `arXiv:2403.18091v4`): Section 3 states both that the vehicles may depart and
   return to the depot independently (line 61) and that launch and rendezvous locations must be
   different (line 63). In the re-indexed tour $\sigma = (0, 1, \dots, n, n+1)$, positions `0` and
   `n + 1` both denote depot `0`, and Algorithm 1 evaluates $(i, j) = (0, n + 1)$ including

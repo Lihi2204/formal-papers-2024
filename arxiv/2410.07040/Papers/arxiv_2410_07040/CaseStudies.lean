@@ -10,11 +10,11 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2410_07040.ModuleSetting
 public import PaperLib.Optimization.Control.Controllability.Basic
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
+import Papers.arxiv_2410_07040.ModuleSetting
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
@@ -28,22 +28,22 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 Formalization of Sections 5 and 6 of Join, Delaleau, and Fliess,
 *The Euler-Lagrange equation and optimal control: Preliminary results* (`arXiv:2410.07040`):
 
-1. **Simplified DC motor (Section 5.2, Eqs. 14–16)**:
+1. **Simplified DC motor (Section 5.2, Eqs. 13–15)**:
    - Physical-to-state parameter definitions `dcMotorA`, `dcMotorB`, `dcMotorC`, `dcMotorD`,
      `dcMotorE`, state-space matrices `dcMotorStateMatrix` and `dcMotorInputMatrix`, and nominal
      parameter positivity (`dcMotor_nominal_params_pos`).
    - Kalman controllability of the nominal DC motor (`dcMotor_isControllable`).
-   - Differential flatness parameterization `dcMotorFlatControl` of Eq. (15) and
+   - Differential flatness parameterization `dcMotorFlatControl` of Eq. (14) and
      two-way state-trajectory equivalence `dcMotor_flat_control_iff`.
    - Second-order Euler-Lagrange operator `eulerLagrangeOrder2` and exact derivation of the
      fourth-order linear Euler-Lagrange ODE (`dcMotor_eulerLagrange_iff`,
-     `dcMotor_eulerLagrange_ode`) associated with the quadratic criterion Eq. (16).
+     `dcMotor_eulerLagrange_ode`) associated with the quadratic criterion Eq. (15).
    - Disturbance load torque `dcMotorLoadTorque`, variational homeostat under parameter
      uncertainty `d_sys` and load torque `τ_l` (`dcMotor_perturbed_homeostat`), and closed-loop
      intelligent proportional (iP) error dynamics with $K_P = 5$ and $\alpha = 105$
      (`dcMotor_ip_closed_loop`, `dcMotor_ip_nominal_closed_loop`).
-2. **Nonlinear flat system (Section 6.2, Eq. 17)**:
-   - Flatness parameterization `nonlinearFlatControl` of Eq. (17), equivalence
+2. **Nonlinear flat system (Section 6.2, Eq. 16)**:
+   - Flatness parameterization `nonlinearFlatControl` of Eq. (16), equivalence
      `nonlinearFlatSystem_iff`, and nominal parameter check `nonlinear_nominal_params_ne_zero`.
    - First-order Euler-Lagrange operator `eulerLagrangeOrder1` comparing the energy-oriented
      Lagrangian `nonlinearEnergyLagrangian` (`nonlinearEnergy_eulerLagrange_iff`) with the
@@ -86,15 +86,15 @@ Formalization of Sections 5 and 6 of Join, Delaleau, and Fliess,
 ## Source correspondence
 
 Compiled `Conf_0.tex`, Sections 5 and 6:
-- Section 5.2, Eq. (14): `dcMotorA`, `dcMotorB`, `dcMotorC`, `dcMotorD`,
+- Section 5.2, Eq. (13): `dcMotorA`, `dcMotorB`, `dcMotorC`, `dcMotorD`,
   `dcMotorE`, `dcMotorStateMatrix`, `dcMotorInputMatrix`, `dcMotor_nominal_params_pos`,
   `dcMotor_isControllable`
-- Eq. (15): `dcMotorFlatControl`, `dcMotor_flat_control_iff`
-- Eq. (16): `dcMotorLagrangian`, `dcMotor_eulerLagrange_iff`,
+- Eq. (14): `dcMotorFlatControl`, `dcMotor_flat_control_iff`
+- Eq. (15): `dcMotorLagrangian`, `dcMotor_eulerLagrange_iff`,
   `dcMotor_eulerLagrange_ode`
 - Section 5.2 iP control (lines 456–464): `dcMotorLoadTorque`, `dcMotor_perturbed_homeostat`,
   `dcMotor_ip_closed_loop`, `dcMotor_ip_nominal_closed_loop`
-- Eq. (17): `nonlinearFlatControl`, `nonlinearFlatSystem_iff`,
+- Eq. (16): `nonlinearFlatControl`, `nonlinearFlatSystem_iff`,
   `nonlinear_nominal_params_ne_zero`
 - Section 6.2 Comparison between two Lagrangians (lines 636–645): `nonlinearEnergyLagrangian`,
   `nonlinearLinearLagrangian`, `nonlinearEnergy_eulerLagrange_iff`,
@@ -104,7 +104,7 @@ Compiled `Conf_0.tex`, Sections 5 and 6:
   `nonlinear_ip_closed_loop`
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2410_07040
 
@@ -190,12 +190,12 @@ noncomputable def dcMotorD (L_m : ℝ) : ℝ := 1 / L_m
 inertia. -/
 noncomputable def dcMotorE (J_m : ℝ) : ℝ := 1 / J_m
 
-/-- Equation (14): State transition matrix
+/-- Equation (13a–b): State transition matrix
 $A = \begin{pmatrix} 0 & a \\ -b & -c \end{pmatrix}$ of the simplified DC motor. -/
 def dcMotorStateMatrix (a b c : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ match i, j with | 0, 0 => 0 | 0, 1 => a | 1, 0 => -b | 1, 1 => -c
 
-/-- Equation (14): Input matrix
+/-- Equation (13b): Input matrix
 $B = \begin{pmatrix} 0 \\ d u_{\mathrm{dc}} \end{pmatrix}$ of the simplified DC motor with duty
 cycle input $u$. -/
 def dcMotorInputMatrix (d u_dc : ℝ) : Matrix (Fin 2) (Fin 1) ℝ :=
@@ -245,13 +245,13 @@ theorem dcMotor_isControllable {a b c d u_dc : ℝ} (ha : a ≠ 0) (hd : d ≠ 0
     apply Submodule.mem_iSup_of_mem (Finset.mem_range.mpr (by decide))
     exact ⟨e₀, by simp [c₀]⟩
 
-/-- Equation (15): Flatness parameterization expressing the duty-cycle input $u$ in
+/-- Equation (14): Flatness parameterization expressing the duty-cycle input $u$ in
 terms of the flat output $y = x_1$ and its first two derivatives $\dot{y}, \ddot{y}$:
 $u = \frac{1}{d u_{\mathrm{dc}}}\left(\frac{\ddot{y} + c \dot{y}}{a} + b y\right)$. -/
 noncomputable def dcMotorFlatControl (a b c d u_dc y dy ddy : ℝ) : ℝ :=
   (1 / (d * u_dc)) * ((ddy + c * dy) / a + b * y)
 
-/-- Equation (15): A state trajectory $(x_1, x_2)$ (with differentiable $x_2$)
+/-- Equation (14): A state trajectory $(x_1, x_2)$ (with differentiable $x_2$)
 and control $u$ solve the nominal DC motor ODE ($\tau_l \equiv 0$, $y = x_1$) if and only if
 $\dot{x}_1$ is differentiable, $x_2 = \dot{x}_1 / a$, and $u$ is given by `dcMotorFlatControl`
 applied to $(x_1, \dot{x}_1, \ddot{x}_1)$. -/
@@ -283,7 +283,7 @@ theorem dcMotor_flat_control_iff {a b c d u_dc : ℝ} (ha : a ≠ 0) (hd : d ≠
 
 end DCMotorModel
 
-/-! ### 2. Quadratic criterion and fourth-order Euler-Lagrange ODE (Section 5.2, Eq. 16) -/
+/-! ### 2. Quadratic criterion and fourth-order Euler-Lagrange ODE (Section 5.2, Eq. 15) -/
 
 section DCMotorEulerLagrange
 
@@ -298,7 +298,7 @@ noncomputable def eulerLagrangeOrder2 (L : ℝ → ℝ → ℝ → ℝ) (y : ℝ
     iteratedDeriv 2
       (fun s ↦ deriv (fun w ↦ L (y s) (deriv y s) w) (iteratedDeriv 2 y s)) t
 
-/-- Equation (16): Instantaneous quadratic Lagrangian
+/-- Equation (15): Instantaneous quadratic Lagrangian
 $\mathcal{L}_1(y, \dot{y}, \ddot{y}) = u(y, \dot{y}, \ddot{y})^2 + (y_f - y)^2 + \dot{y}^2 + y^2$
 for the DC motor horizon optimization problem. -/
 noncomputable def dcMotorLagrangian (a b c d u_dc y_f y dy ddy : ℝ) : ℝ :=
@@ -343,7 +343,7 @@ private lemma hasDerivAt_dcMotorLagrangian_ddy (a b c d u_dc y_f y dy ddy : ℝ)
     (hasDerivAt_const ddy (y ^ 2)) using 1
   ring
 
-/-- Equation (16): Exact equivalence between the Euler-Lagrange
+/-- Equation (15): Exact equivalence between the Euler-Lagrange
 stationarity condition for `dcMotorLagrangian` and the fourth-order constant-coefficient linear
 ODE in the flat output $y$. -/
 theorem dcMotor_eulerLagrange_iff {a b c d u_dc y_f : ℝ} (ha : a ≠ 0) (hd : d ≠ 0)
@@ -419,7 +419,7 @@ theorem dcMotor_eulerLagrange_iff {a b c d u_dc y_f : ℝ} (ha : a ≠ 0) (hd : 
   rw [hel]
   constructor <;> intro h <;> linarith
 
-/-- Equation (16): Fourth-order linear Euler-Lagrange differential
+/-- Equation (15): Fourth-order linear Euler-Lagrange differential
 equation satisfied by any $C^4$ extremal trajectory $y$ of `dcMotorLagrangian`. -/
 theorem dcMotor_eulerLagrange_ode {a b c d u_dc y_f : ℝ} (ha : a ≠ 0) (hd : d ≠ 0)
     (hu_dc : u_dc ≠ 0) {y : ℝ → ℝ} (hy : ContDiff ℝ 4 y) (t : ℝ)
@@ -508,13 +508,13 @@ end DCMotorClosedLoop
 
 section NonlinearSystem
 
-/-- Equation (17): Flatness parameterization
+/-- Equation (16): Flatness parameterization
 $u = \frac{\mathfrak{T} \dot{y} + y^3}{\mathfrak{K}}$ of the first-order nonlinear system
 $\mathfrak{T} \dot{y} + y^3 = \mathfrak{K} u$. -/
 noncomputable def nonlinearFlatControl (T_c K_c y dy : ℝ) : ℝ :=
   (T_c * dy + y ^ 3) / K_c
 
-/-- Equation (17): For $\mathfrak{K} \neq 0$, a state-control pair $(y, u)$
+/-- Equation (16): For $\mathfrak{K} \neq 0$, a state-control pair $(y, u)$
 satisfies $\mathfrak{T} \dot{y} + y^3 = \mathfrak{K} u$ if and only if
 $u = \mathrm{nonlinearFlatControl}\;\mathfrak{T}\;\mathfrak{K}\;y\;\dot{y}$. -/
 theorem nonlinearFlatSystem_iff {T_c K_c y u dy : ℝ} (hK : K_c ≠ 0) :

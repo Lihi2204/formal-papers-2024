@@ -28,27 +28,28 @@ and finite-element carriers of the formalization for typographical sign and scal
 in `main.tex`:
 
 1. **`errata_continuous_energy_sign_counterexample` (`main.tex`, lines 213, 235, 256)**:
-   In Lemma 2.1 (`\eqref{ebl}`) and Remark 2.2 (`\eqref{ec}`), the continuous energy balance is
+   In Lemma 2.1 (Eq. (2.3)) and Remark 2.2 (Eq. (2.7)), the continuous energy balance is
    printed with `+\frac{1}{4} q(t) \frac{d}{dt}\mathcal{E}_p(t)` instead of
    `-\frac{1}{4} q(t) \frac{d}{dt}\mathcal{E}_p(t)`. On $\Omega = (0, 2\pi)$ with periodic
    boundary conditions, we exhibit an explicit smooth solution of the focusing cubic NLS
    $\mathrm{i} u_t + u_{xx} + 2|u|^2 u = 0$ ($p_0 = 1, q_0 = 2, r_0 = 0$) satisfying the
-   corrected conservation identity $\frac{1}{2}\mathcal{E}_\kappa'(0) - \frac{1}{4}\mathcal{E}_p'(0)
-   = 0$ while $\frac{1}{2}\mathcal{E}_\kappa'(0) + \frac{1}{4}\mathcal{E}_p'(0) = 20\pi \ne 0$.
+   corrected conservation identity
+   $\frac{1}{2}\mathcal{E}_\kappa'(0) - \frac{1}{4}\cdot 2\,\mathcal{E}_p'(0) = 0$ while
+   $\frac{1}{2}\mathcal{E}_\kappa'(0) + \frac{1}{4}\cdot 2\,\mathcal{E}_p'(0) = 20\pi \ne 0$.
 2. **`errata_dfp_imaginary_damping_counterexample` (`main.tex`, lines 454, 460, 472)**:
-   In `\eqref{Delfour}`, the non-conservative term is printed with an imaginary factor
+   In Eq. (4.1), the non-conservative term is printed with an imaginary factor
    `+\mathrm{i} r_{n+1/2} U_h^{n+1/2}` instead of `+r_{n+1/2} U_h^{n+1/2}`. On a nontrivial
    complex Dirichlet finite element space, we exhibit a step `(U_curr, U_next)` solving the
-   literal `\eqref{Delfour}` equation with $r_{n+1/2} = 1, k_n = 1$ whose discrete mass is
-   unchanged (`‖U_next‖ ^ 2 = ‖U_curr‖ ^ 2`), refuting the discrete mass balance `\eqref{dmbl}`
+   literal Eq. (4.1) equation with $r_{n+1/2} = 1, k_n = 1$ whose discrete mass is
+   unchanged (`‖U_next‖ ^ 2 = ‖U_curr‖ ^ 2`), refuting the discrete mass balance Eq. (3.6)
    claimed at line 460.
 3. **`errata_rk_stage_rhs_factor_counterexample` (`main.tex`, lines 322, 514)**:
-   In `\eqref{FDrelax2}`, the right-hand side of the midpoint stage equation is printed as
+   In Eq. (5.1), the right-hand side of the midpoint stage equation is printed as
    `k U_h^n` rather than `U_h^n`. For $p = q = r = 0$ and $k = 2$, we exhibit a nontrivial step
-   solving the literal `\eqref{FDrelax2}` system with `‖U_next‖ ^ 2 = 9 * ‖U_curr‖ ^ 2`,
-   violating the discrete mass conservation of `\eqref{FDrelax1}`.
+   solving the literal Eq. (5.1) system with `‖U_next‖ ^ 2 = 9 * ‖U_curr‖ ^ 2`,
+   violating the discrete mass conservation of Eq. (3.5).
 4. **`errata_soliton_plus_sign_counterexample` (`main.tex`, lines 249, 545, 555)**:
-   In `\eqref{exact}`, the manufactured NCNLS bright soliton is printed with a positive gauge
+   In Eq. (5.2), the manufactured NCNLS bright soliton is printed with a positive gauge
    exponent $\exp\bigl(+\int_0^t r(s)\,ds\bigr)$ rather than $\exp\bigl(-\int_0^t r(s)\,ds\bigr)$.
    For $r \equiv 1$, $\omega = 0$, and $q(t) = 2\exp(2t)$, the formula with the positive exponent
    has nonzero NCNLS PDE residual `-2 ≠ 0` at `(x, t) = (0, 0)`, whereas `ncnlsSoliton1D 0 r`
@@ -64,7 +65,7 @@ noncomputable section
 namespace Papers.arxiv_2401_16835
 
 open MeasureTheory Filter Topology
-open scoped InnerProductSpace Interval
+open scoped InnerProductSpace Interval Laplacian
 
 /-! ### 1. Continuous Energy Balance Sign Discrepancy (`main.tex:213, 235, 256`) -/
 
@@ -360,17 +361,124 @@ private lemma ceIntegral_value :
     simp [ceAntideriv, Real.sin_two_pi]
   linarith
 
+private lemma ceMeasure1D_eq_euclideanVolume : ceMeasure1D = euclideanVolume 1 := by
+  rw [ceMeasure1D, euclideanVolume_def]
+  have hmp : Measure.pi (fun _ : Fin 1 ↦ (volume : Measure ℝ)) =
+      (volume : Measure ℝ).map (MeasurableEquiv.funUnique (Fin 1) ℝ).symm :=
+    (measurePreserving_funUnique (volume : Measure ℝ) (Fin 1)).symm.map_eq.symm
+  have hcoe : (WithLp.toLp 2 : (Fin 1 → ℝ) → EuclideanSpace ℝ (Fin 1)) =
+      MeasurableEquiv.toLp 2 (Fin 1 → ℝ) := rfl
+  rw [hmp, hcoe, Measure.map_map (MeasurableEquiv.toLp 2 (Fin 1 → ℝ)).measurable
+    (MeasurableEquiv.funUnique (Fin 1) ℝ).symm.measurable]
+  congr 1
+  funext y
+  exact (measurableEquiv_single1D_apply y).symm
+
+private lemma hasDerivAt_ceWave_time (x : EuclideanSpace ℝ (Fin 1)) (t : ℝ) :
+    HasDerivAt (fun s ↦ ceWave s x) (ceWaveTimeDeriv t x) t := by
+  have h1 : HasDerivAt (fun s : ℝ ↦ ceInitial (x.ofLp 0) + (s : ℂ) * ceTimeSlope (x.ofLp 0))
+      (ceTimeSlope (x.ofLp 0)) t := by
+    have h0 := ((hasDerivAt_id t).ofReal_comp.mul_const (ceTimeSlope (x.ofLp 0))).const_add
+      (ceInitial (x.ofLp 0))
+    simpa using h0
+  exact h1
+
+private lemma hasDerivAt_ceWave_space_second (x : EuclideanSpace ℝ (Fin 1)) :
+    HasDerivAt (fun y ↦ deriv (fun z ↦ ceWave 0 (EuclideanSpace.single 0 z)) y)
+      (ceWaveLaplacian 0 x) (x.ofLp 0) := by
+  have h1 : (fun y ↦ deriv (fun z ↦ ceWave 0 (EuclideanSpace.single 0 z)) y) = ceInitialDeriv := by
+    funext y
+    have hEq : (fun z ↦ ceWave 0 (EuclideanSpace.single 0 z)) = ceInitial := by
+      funext z
+      simp [ceWave]
+    rw [hEq]
+    exact (hasDerivAt_ceInitial y).deriv
+  rw [h1]
+  exact hasDerivAt_ceInitialDeriv (x.ofLp 0)
+
+private lemma ceWave_laplacian_zero (x : EuclideanSpace ℝ (Fin 1)) :
+    ceWaveLaplacian 0 x = Δ (ceWave 0) x := by
+  rw [InnerProductSpace.laplacian_eq_iteratedFDeriv_orthonormalBasis
+      (ceWave 0) (EuclideanSpace.basisFun (Fin 1) ℝ)]
+  dsimp only
+  rw [Fin.sum_univ_one, EuclideanSpace.basisFun_apply,
+    ← bilinearIteratedFDerivTwo_eq_iteratedFDeriv, bilinearIteratedFDerivTwo]
+  have hproj : HasFDerivAt (fun z : EuclideanSpace ℝ (Fin 1) ↦ z.ofLp 0)
+      (EuclideanSpace.proj (𝕜 := ℝ) (ι := Fin 1) 0) x :=
+    (EuclideanSpace.proj (𝕜 := ℝ) (ι := Fin 1) 0).hasFDerivAt
+  have hfderiv_eq : fderiv ℝ (ceWave 0) = fun z : EuclideanSpace ℝ (Fin 1) ↦
+      (ContinuousLinearMap.smulRight
+        (EuclideanSpace.proj (𝕜 := ℝ) (ι := Fin 1) 0) (ceInitialDeriv (z.ofLp 0))) := by
+    funext z
+    have heq : ceWave 0 = fun w : EuclideanSpace ℝ (Fin 1) ↦ ceInitial (w.ofLp 0) := by
+      ext w
+      simp [ceWave]
+    rw [heq]
+    have hcomp := (hasDerivAt_ceInitial (z.ofLp 0)).hasFDerivAt.comp z
+      (EuclideanSpace.proj (𝕜 := ℝ) (ι := Fin 1) 0).hasFDerivAt
+    change HasFDerivAt (fun w : EuclideanSpace ℝ (Fin 1) ↦ ceInitial (w.ofLp 0)) _ z at hcomp
+    rw [hcomp.fderiv]
+    ext v
+    simp
+  have h2 : HasFDerivAt (fderiv ℝ (ceWave 0))
+      ((ContinuousLinearMap.smulRightL ℝ (EuclideanSpace ℝ (Fin 1)) ℂ
+          (EuclideanSpace.proj (𝕜 := ℝ) (ι := Fin 1) 0)).comp
+        ((ContinuousLinearMap.toSpanSingleton ℝ (ceInitialSecondDeriv (x.ofLp 0))).comp
+          (EuclideanSpace.proj (𝕜 := ℝ) (ι := Fin 1) 0))) x := by
+    rw [hfderiv_eq]
+    have hg := (hasDerivAt_ceInitialDeriv (x.ofLp 0)).hasFDerivAt.comp x hproj
+    change HasFDerivAt (fun z : EuclideanSpace ℝ (Fin 1) ↦ ceInitialDeriv (z.ofLp 0)) _ x at hg
+    have hL : HasFDerivAt
+        (ContinuousLinearMap.smulRightL ℝ (EuclideanSpace ℝ (Fin 1)) ℂ
+          (EuclideanSpace.proj (𝕜 := ℝ) (ι := Fin 1) 0))
+        (ContinuousLinearMap.smulRightL ℝ (EuclideanSpace ℝ (Fin 1)) ℂ
+          (EuclideanSpace.proj (𝕜 := ℝ) (ι := Fin 1) 0))
+        (ceInitialDeriv (x.ofLp 0)) :=
+      ContinuousLinearMap.hasFDerivAt _
+    exact hL.comp x hg
+  change ceWaveLaplacian 0 x =
+    (fderiv ℝ (fderiv ℝ (ceWave 0)) x (EuclideanSpace.single 0 1)) (EuclideanSpace.single 0 1)
+  rw [h2.fderiv]
+  simp [ceWaveLaplacian]
+
+private lemma ceWave_periodic (x : EuclideanSpace ℝ (Fin 1)) (t : ℝ) :
+    ceWave t (x + EuclideanSpace.single 0 (2 * Real.pi)) = ceWave t x := by
+  have harg : (x + EuclideanSpace.single (0 : Fin 1) (2 * Real.pi)).ofLp 0 =
+      x.ofLp 0 + 2 * Real.pi := by simp
+  have hcos1 : Real.cos (x.ofLp 0 + 2 * Real.pi) = Real.cos (x.ofLp 0) :=
+    Real.cos_add_two_pi (x.ofLp 0)
+  have hcos2 : Real.cos (2 * (x.ofLp 0 + 2 * Real.pi)) = Real.cos (2 * x.ofLp 0) := by
+    have h : 2 * (x.ofLp 0 + 2 * Real.pi) = (2 * x.ofLp 0 + 2 * Real.pi) + 2 * Real.pi := by ring
+    rw [h, Real.cos_add_two_pi, Real.cos_add_two_pi]
+  have hinit : ceInitial (x.ofLp 0 + 2 * Real.pi) = ceInitial (x.ofLp 0) := by
+    simp [ceInitial, hcos1, hcos2]
+  have hinit2 :
+      ceInitialSecondDeriv (x.ofLp 0 + 2 * Real.pi) = ceInitialSecondDeriv (x.ofLp 0) := by
+    simp [ceInitialSecondDeriv, hcos1, hcos2]
+  have hslope : ceTimeSlope (x.ofLp 0 + 2 * Real.pi) = ceTimeSlope (x.ofLp 0) := by
+    simp [ceTimeSlope, hinit, hinit2]
+  simp [ceWave, harg, hinit, hslope]
+
 /-- **Erratum 1 (`main.tex`, lines 213, 235, 256)**:
-In Lemma 2.1 (`\eqref{ebl}`) and Remark 2.2 (`\eqref{ec}`), the printed energy balance has a `+`
+In Lemma 2.1 (Eq. (2.3)) and Remark 2.2 (Eq. (2.7)), the printed energy balance has a `+`
 sign on `\frac{1}{4} q(t) \frac{d}{dt}\mathcal{E}_p(t)` instead of `-`. For the explicit periodic
 solution `ceWave` of the classical focusing cubic NLS (`p₀ = 1, q₀ = 2, r₀ = 0`) on `(0, 2π)` at
 `t = 0`, the corrected conservation law `\frac{1}{2}\mathcal{E}_\kappa'(0) -
-\frac{1}{4}\mathcal{E}_p'(0) = 0` holds, whereas the printed left-hand side evaluates to
-`20π ≠ 0`. -/
+\frac{1}{4}\cdot 2\,\mathcal{E}_p'(0) = 0` holds, whereas the printed left-hand side
+evaluates to `20π ≠ 0`. -/
 theorem errata_continuous_energy_sign_counterexample :
     ∃ (μ : Measure (EuclideanSpace ℝ (Fin 1))) (Ω : Set (EuclideanSpace ℝ (Fin 1)))
       (u u_t lap_u : ℝ → EuclideanSpace ℝ (Fin 1) → ℂ) (dEκ dEp : ℝ),
+      μ = euclideanVolume 1 ∧
+      Ω = {x : EuclideanSpace ℝ (Fin 1) | x.ofLp 0 ∈ Set.Ioo (0 : ℝ) (2 * Real.pi)} ∧
       MeasurableSet Ω ∧
+      (∀ x : EuclideanSpace ℝ (Fin 1), ∀ t : ℝ, HasDerivAt (fun s ↦ u s x) (u_t t x) t) ∧
+      (∀ x : EuclideanSpace ℝ (Fin 1),
+        HasDerivAt (fun y ↦ deriv (fun z ↦ u 0 (EuclideanSpace.single 0 z)) y)
+          (lap_u 0 x) (x.ofLp 0)) ∧
+      (∀ x : EuclideanSpace ℝ (Fin 1), lap_u 0 x = Δ (u 0) x) ∧
+      (∀ x : EuclideanSpace ℝ (Fin 1), ∀ t : ℝ,
+        u t (x + EuclideanSpace.single 0 (2 * Real.pi)) = u t x) ∧
       (∀ x ∈ Ω, IsNCNLSPDEAt (fun _ ↦ 1) (fun _ ↦ 2) (fun _ ↦ 0) u u_t lap_u x 0) ∧
       HasDerivAt (continuousKineticEnergy μ Ω u) dEκ 0 ∧
       HasDerivAt (continuousPotentialEnergy μ Ω u) dEp 0 ∧
@@ -721,7 +829,9 @@ theorem errata_continuous_energy_sign_counterexample :
     ((hdEκ.const_mul ((1 / 2 : ℝ) * 1)).add (hdEp.const_mul ((1 / 4 : ℝ) * 2))).congr_deriv
       hsum_val
   exact ⟨ceMeasure1D, ceDomain1D, ceWave, ceWaveTimeDeriv, ceWaveLaplacian, dEκ, dEp,
-    measurableSet_ceDomain1D, hpde0, hdEκ, hdEp, hcons, hsum_deriv, by positivity⟩
+    ceMeasure1D_eq_euclideanVolume, rfl, measurableSet_ceDomain1D,
+    hasDerivAt_ceWave_time, hasDerivAt_ceWave_space_second, ceWave_laplacian_zero,
+    ceWave_periodic, hpde0, hdEκ, hdEp, hcons, hsum_deriv, by positivity⟩
 
 end ContinuousEnergyErratum
 
@@ -730,24 +840,25 @@ end ContinuousEnergyErratum
 section DFPErratum
 
 /-- **Erratum 2 (`main.tex`, lines 454, 460, 472)**:
-In `\eqref{Delfour}`, the non-conservative term is printed with `+\mathrm{i} r_{n+1/2} U_h^{n+1/2}`
+In Eq. (4.1), the non-conservative term is printed with `+\mathrm{i} r_{n+1/2} U_h^{n+1/2}`
 instead of `+r_{n+1/2} U_h^{n+1/2}`. On a nontrivial complex Dirichlet finite element space, the
-step `U_next = ((3/5 : ℝ) - (4/5 : ℝ) * i) • U_curr` solves the literal `\eqref{Delfour}`
+step `U_next = ((3/5 : ℝ) - (4/5 : ℝ) * i) • U_curr` solves the literal Eq. (4.1)
 equation with `p_{n+1/2} = q_{n+1/2} = 0`, `r_{n+1/2} = 1`, `k_n = 1`, yet preserves discrete
-mass (`‖U_next‖ ^ 2 = ‖U_curr‖ ^ 2`), refuting the discrete mass balance `\eqref{dmbl}` at line 460.
+mass (`‖U_next‖ ^ 2 = ‖U_curr‖ ^ 2`), refuting the discrete mass balance Eq. (3.6) at line 460.
 -/
 theorem errata_dfp_imaginary_damping_counterexample :
     ∃ (Ω : Set (EuclideanSpace ℝ (Fin 1)))
       (mesh : Finset (Affine.Simplex ℝ (EuclideanSpace ℝ (Fin 1)) 1))
       (σ Q : ℝ) (hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q)
-      (U_curr U_next : ComplexDirichletFESpace hmesh 2)
+      (U_curr U_next : ComplexDirichletFESpace (.simplicial hmesh) 2)
       (p_mid q_mid r_mid k_n : ℝ),
       0 < k_n ∧ 0 < r_mid ∧ U_curr ≠ 0 ∧
-      let U_half : ComplexDirichletFESpace hmesh 2 := ((1 / 2 : ℝ) : ℂ) • (U_next + U_curr)
-      (k_n⁻¹ : ℂ) • (U_next - U_curr) -
-          (Complex.I * (p_mid : ℂ)) • negDiscreteLaplacian_of_fe hmesh 2 U_half -
+      let U_half : ComplexDirichletFESpace (.simplicial hmesh) 2 :=
+        ((1 / 2 : ℝ) : ℂ) • (U_next + U_curr)
+      (k_n⁻¹ : ℂ) • (U_next - U_curr) +
+          (Complex.I * (p_mid : ℂ)) • negDiscreteLaplacianOfFE (.simplicial hmesh) 2 U_half -
           (Complex.I * ((q_mid / 2 : ℝ) : ℂ)) •
-            l2Projection hmesh 2
+            l2Projection (.simplicial hmesh) 2
               (fun x ↦ (((‖U_next x‖ ^ 2 + ‖U_curr x‖ ^ 2 : ℝ) : ℂ) * U_half x)) +
           (Complex.I * (r_mid : ℂ)) • U_half = 0 ∧
       ‖U_next‖ ^ 2 = ‖U_curr‖ ^ 2 ∧
@@ -755,12 +866,13 @@ theorem errata_dfp_imaginary_damping_counterexample :
   obtain ⟨Ω, mesh, σ, Q, hmesh, _, hcomplex⟩ := exists_nonempty_realDirichletFESpace_1d
   obtain ⟨U_curr, U_zero, hne⟩ := hcomplex
   have hU_ne : U_curr - U_zero ≠ 0 := sub_ne_zero.mpr hne
-  set U₀ : ComplexDirichletFESpace hmesh 2 := U_curr - U_zero
+  set U₀ : ComplexDirichletFESpace (.simplicial hmesh) 2 := U_curr - U_zero
   let ζ : ℂ := ((3 / 5 : ℝ) : ℂ) - ((4 / 5 : ℝ) : ℂ) * Complex.I
-  let U_next : ComplexDirichletFESpace hmesh 2 := ζ • U₀
+  let U_next : ComplexDirichletFESpace (.simplicial hmesh) 2 := ζ • U₀
   refine ⟨Ω, mesh, σ, Q, hmesh, U₀, U_next, 0, 0, 1, 1, zero_lt_one, zero_lt_one, hU_ne, ?_⟩
   dsimp only
-  set U_half : ComplexDirichletFESpace hmesh 2 := ((1 / 2 : ℝ) : ℂ) • (U_next + U₀)
+  set U_half : ComplexDirichletFESpace (.simplicial hmesh) 2 :=
+    ((1 / 2 : ℝ) : ℂ) • (U_next + U₀)
   have hU_half_eq : U_half = (((4 / 5 : ℝ) : ℂ) - ((2 / 5 : ℝ) : ℂ) * Complex.I) • U₀ := by
     calc
       U_half = ((1 / 2 : ℝ) : ℂ) • (ζ • U₀ + (1 : ℂ) • U₀) := by
@@ -791,8 +903,8 @@ theorem errata_dfp_imaginary_damping_counterexample :
     rw [hsc]
   have hU₀_norm_pos : 0 < ‖U₀‖ ^ 2 := sq_pos_of_pos (norm_pos_iff.mpr hU_ne)
   refine ⟨?_, hnext_norm, ?_⟩
-  · simp only [Complex.ofReal_zero, zero_div, mul_zero, zero_smul, sub_zero, Complex.ofReal_one,
-      inv_one, one_smul, mul_one]
+  · simp only [Complex.ofReal_zero, zero_div, mul_zero, zero_smul, add_zero, sub_zero,
+      Complex.ofReal_one, inv_one, one_smul, mul_one]
     calc
       U_next - U₀ + Complex.I • U_half
         = ζ • U₀ - (1 : ℂ) • U₀ +
@@ -818,22 +930,22 @@ end DFPErratum
 section RKStageErratum
 
 /-- **Erratum 3 (`main.tex`, lines 322, 514)**:
-In `\eqref{FDrelax2}`, the right-hand side of the midpoint stage equation is printed as `k U_h^n`
+In Eq. (5.1), the right-hand side of the midpoint stage equation is printed as `k U_h^n`
 rather than `U_h^n`. For `p = q = r = 0` and `k = 2`, the step `U_half = 2 • U_curr`,
-`U_next = 3 • U_curr` satisfies the literal `\eqref{FDrelax2}` system while inflating discrete
-mass by a factor of `9`, violating the discrete mass conservation of `\eqref{FDrelax1}`. -/
+`U_next = 3 • U_curr` satisfies the literal Eq. (5.1) system while inflating discrete
+mass by a factor of `9`, violating the discrete mass conservation of Eq. (3.5). -/
 theorem errata_rk_stage_rhs_factor_counterexample :
     ∃ (Ω : Set (EuclideanSpace ℝ (Fin 1)))
       (mesh : Finset (Affine.Simplex ℝ (EuclideanSpace ℝ (Fin 1)) 1))
       (σ Q : ℝ) (hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q)
-      (U_curr U_half U_next Φ_half : ComplexDirichletFESpace hmesh 2)
+      (U_curr U_half U_next Φ_half : ComplexDirichletFESpace (.simplicial hmesh) 2)
       (p_mid q_mid r_mid k : ℝ),
       0 < k ∧ r_mid = 0 ∧ U_curr ≠ 0 ∧
-      ((1 + (k / 2) * r_mid : ℝ) : ℂ) • U_half -
+      ((1 + (k / 2) * r_mid : ℝ) : ℂ) • U_half +
           (Complex.I * (((k / 2) * p_mid : ℝ) : ℂ)) •
-            negDiscreteLaplacian_of_fe hmesh 2 U_half -
+            negDiscreteLaplacianOfFE (.simplicial hmesh) 2 U_half -
           (Complex.I * (((k / 2) * q_mid : ℝ) : ℂ)) •
-            l2Projection hmesh 2 (fun x ↦ Φ_half x * U_half x) =
+            l2Projection (.simplicial hmesh) 2 (fun x ↦ Φ_half x * U_half x) =
         (k : ℂ) • U_curr ∧
       U_next = (2 : ℂ) • U_half - U_curr ∧
       ‖U_next‖ ^ 2 = 9 * ‖U_curr‖ ^ 2 ∧
@@ -841,9 +953,9 @@ theorem errata_rk_stage_rhs_factor_counterexample :
   obtain ⟨Ω, mesh, σ, Q, hmesh, _, hcomplex⟩ := exists_nonempty_realDirichletFESpace_1d
   obtain ⟨U_curr, U_zero, hne⟩ := hcomplex
   have hU_ne : U_curr - U_zero ≠ 0 := sub_ne_zero.mpr hne
-  set U₀ : ComplexDirichletFESpace hmesh 2 := U_curr - U_zero
-  let U_half : ComplexDirichletFESpace hmesh 2 := ((2 : ℝ) : ℂ) • U₀
-  let U_next : ComplexDirichletFESpace hmesh 2 := ((3 : ℝ) : ℂ) • U₀
+  set U₀ : ComplexDirichletFESpace (.simplicial hmesh) 2 := U_curr - U_zero
+  let U_half : ComplexDirichletFESpace (.simplicial hmesh) 2 := ((2 : ℝ) : ℂ) • U₀
+  let U_next : ComplexDirichletFESpace (.simplicial hmesh) 2 := ((3 : ℝ) : ℂ) • U₀
   have hnext_norm : ‖U_next‖ ^ 2 = 9 * ‖U₀‖ ^ 2 := by
     dsimp only [U_next]
     rw [norm_smul, mul_pow]
@@ -867,13 +979,13 @@ end RKStageErratum
 section SolitonErratum
 
 /-- **Erratum 4 (`main.tex`, lines 249, 545, 555)**:
-In `\eqref{exact}`, the manufactured NCNLS bright soliton is printed with a positive gauge
+In Eq. (5.2), the manufactured NCNLS bright soliton is printed with a positive gauge
 exponent `\exp\bigl(+\int_0^t r(s)\,ds\bigr)` rather than `\exp\bigl(-\int_0^t r(s)\,ds\bigr)`.
 For `r ≡ 1`, `ω = 0`, and `q(t) = 2 \exp(2t)`, evaluating the 1D NCNLS PDE residual of the
 formula with the positive exponent at `(x, t) = (0, 0)` yields `-2 ≠ 0`, whereas `ncnlsSoliton1D`
 (with the negative exponent) solves the NCNLS identically. -/
 theorem errata_soliton_plus_sign_counterexample :
-    let r : ℝ → ℝ := fun _ ↦ 1
+    (let r : ℝ → ℝ := fun _ ↦ 1
     let q : ℝ → ℝ := ncnlsGaugeNonlinearity 2 r
     let u_lit : ℝ → ℝ → ℂ := fun x t ↦
       classicalNLSSoliton1D 0 x t * Complex.exp ((∫ s in (0 : ℝ)..t, r s : ℝ) : ℂ)
@@ -885,7 +997,7 @@ theorem errata_soliton_plus_sign_counterexample :
         Complex.I * (r 0 : ℂ) * u_lit 0 0 = (-2 : ℂ) ∧
       Complex.I * u_t + u_xx +
         (q 0 : ℂ) * ((‖u_lit 0 0‖ ^ 2 : ℝ) : ℂ) * u_lit 0 0 +
-        Complex.I * (r 0 : ℂ) * u_lit 0 0 ≠ 0 := by
+        Complex.I * (r 0 : ℂ) * u_lit 0 0 ≠ 0) := by
   dsimp only
   obtain ⟨w_t, w_xx, hw_t, hw_xx, hpde⟩ := classicalNLSSoliton1D_solves_nls 0 0 0
   have hint_eq : ∀ s : ℝ, ((∫ τ in (0 : ℝ)..s, (1 : ℝ) : ℝ) : ℂ) = (s : ℂ) := by

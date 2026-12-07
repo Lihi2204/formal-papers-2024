@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Albrecht, Sebastian Reich, "Parameter
-   estimation for partially observed second-order diffusion processes", arXiv:2406.14738 (v1),
+   estimation for partially observed second-order diffusion processes", arXiv:2406.14738 (v2),
    https://arxiv.org/abs/2406.14738. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,19 +12,22 @@ module
 
 public import PaperLib.Probability.BrownianMotion.Integrated
 public import PaperLib.Probability.Diffusion.BakryEmery
+public import PaperLib.Probability.StochasticCalculus.ItoIntegral.Basic
 public import Papers.arxiv_2406_14738.Defs
 public import TauCeti.Probability.BrownianMotion.Martingale
 
 import Mathlib.Probability.Independence.Integration
+import PaperLib.Probability.Diffusion.OrnsteinUhlenbeckCovariance
+import PaperLib.Probability.StochasticCalculus.ItoIntegral.Elementary
 
 /-!
 # Linear Ornstein–Uhlenbeck Solutions and Exact-Velocity Innovations
 
 This module formalizes the explicit Ornstein–Uhlenbeck (OU) solution representations,
 continuous-time and discrete-time innovation martingale characterizations for exact velocity
-observations, and grid-based Brownian / integrated-Brownian helpers from Section 2 of Jan
-Albrecht and Sebastian Reich, *Parameter estimation for partially observed second-order diffusion
-processes* (`arXiv:2406.14738v1`).
+observations, velocity $L^2$-continuity helpers, and grid-based Brownian / integrated-Brownian
+helpers from Section 2 of Jan Albrecht and Sebastian Reich, *Parameter estimation for partially
+observed second-order diffusion processes* (`arXiv:2406.14738v2`).
 
 ## Main declarations
 
@@ -38,12 +41,20 @@ processes* (`arXiv:2406.14738v1`).
   `ProbabilityTheory.ornsteinUhlenbeckPathwise`.
 * `Papers.arxiv_2406_14738.continuousInnovation_eq_of_isLinearOU`,
   `Papers.arxiv_2406_14738.martingale_continuousInnovation_at_opt`,
-  `Papers.arxiv_2406_14738.integral_weightedInnovationDrift_eq_zero_iff`: continuous-time
-  innovation identity, martingale property at $\theta_\ast$, and weighted-drift uniqueness.
+  `Papers.arxiv_2406_14738.integral_weightedInnovationDrift_eq_zero_iff`,
+  `Papers.arxiv_2406_14738.weightedInnovationIntegral`,
+  `Papers.arxiv_2406_14738.martingale_weightedInnovationIntegral_iff`,
+  `Papers.arxiv_2406_14738.exists_wiener_filtered_ou_witness`: continuous-time innovation identity,
+  martingale property at $\theta_\ast$, weighted-drift uniqueness, full martingale characterization
+  of the weighted stochastic innovation integral, and canonical Wiener-space non-vacuity witness.
 * `Papers.arxiv_2406_14738.integral_trueVelSGDSum_eq`,
   `Papers.arxiv_2406_14738.integral_trueVelSGDSum_eq_zero_iff`,
-  `Papers.arxiv_2406_14738.tendsto_trueVelSGDSum`: exact finite-horizon expectation, zero-mean
-  characterization, and $\tau = T/N \to 0$ limit for discrete SGD with true velocity observations.
+  `Papers.arxiv_2406_14738.tendsto_trueVelSGDSum`: exact finite-horizon expectation and zero-drift
+  continuum limit of the discrete true-velocity SGD sum (see `TrueVelInnovationLimit` for the
+  general-$\theta_\ast$, general-$U_0$ $L^1$ limit and martingale characterization).
+* `Papers.arxiv_2406_14738.integral_sq_vel_sub_le`,
+  `Papers.arxiv_2406_14738.IsLinearOU.continuousOn_integral_sq`: quantitative $O(\tau)$
+  velocity increment second-moment bound and continuity of $t \mapsto \mathbb{E}[(U_t^\dagger)^2]$.
 * `Papers.arxiv_2406_14738.IsLinearOU.velHalfApprox_eq`,
   `Papers.arxiv_2406_14738.IsLinearOU.xiTilde_eq_brownian_decomp`,
   `Papers.arxiv_2406_14738.IsLinearOU.xiTilde_eq_integratedBrownian`: half-step velocity and
@@ -52,18 +63,20 @@ processes* (`arXiv:2406.14738v1`).
 ## Source correspondence
 
 * `draft_v1.tex`, Section 2:
-  * Eq. (9) (`\label{eq:OU}`, line 116) and Eqs. (10)–(11) (lines 122–128): `zeroDriftVel`,
+  * Eq. (9) (line 116) and Eqs. (10)–(11) (lines 122–128): `zeroDriftVel`,
     `zeroDriftPos`, `isLinearOU_zeroDrift`, `IsLinearOU.zero_drift_vel`,
     `IsLinearOU.zero_drift_pos`, `ouVel`, `ouPos`, `isLinearOU_ouProcess`.
-  * Eq. (12) (`\label{eq:continuous time SGD}`, line 132) & Eq. (13) (line 140):
+  * Eq. (12) (line 132) & Eq. (13) (line 140):
     `continuousInnovation_eq_of_isLinearOU`, `continuousInnovation_eq_of_eq_theta_star`,
     `martingale_continuousInnovation_at_opt`.
   * Eq. (14) (line 149): `weightedInnovationDrift_eq_zero_of_eq`,
-    `integral_weightedInnovationDrift_eq_zero_iff`.
-  * Eq. (15) (line 155) & Eq. (16) (`\label{eq:martingale_trueU}`, line 160):
-    `integral_trueVelSGDSum_eq`, `integral_trueVelSGDSum_eq_zero_iff`,
-    `tendsto_trueVelSGDSum`.
-  * Eq. (17) (line 167), Eq. (21) (line 191), and Eq. (25) (`\label{eq:Xi}`, line 219):
+    `integral_weightedInnovationDrift_eq_zero_iff`, `weightedInnovationIntegral`,
+    `martingale_weightedInnovationIntegral_iff`, `exists_wiener_filtered_ou_witness` (with dummy
+    index $\theta_t$ in the integrand on line 149 read as $\theta_s$ to match line 151).
+  * Eq. (15) (line 155) & Eq. (16) (line 160):
+    `integral_trueVelSGDSum_eq`, `integral_trueVelSGDSum_eq_zero_iff`, `tendsto_trueVelSGDSum`
+    (general case in `TrueVelInnovationLimit`).
+  * Eq. (17) (line 167), Eq. (21) (line 191), and Eq. (25) (line 219):
     `IsLinearOU.velHalfApprox_eq_timeAverage`, `IsLinearOU.velHalfApprox_eq`,
     `IsLinearOU.xiTilde_eq_brownian_decomp`, `IsLinearOU.xiTilde_eq_integratedBrownian`.
 -/
@@ -627,6 +640,133 @@ theorem integral_weightedInnovationDrift_eq_zero_iff {P : Measure Ω} [IsProbabi
     rw [uIcc_of_le ht.1] at hs
     exact hθ s ⟨hs.1, hs.2.trans ht.2⟩
 
+/-- Full weighted continuous-time innovation stochastic integral
+$\int_0^t \alpha_s U_s^\dagger (\mathrm{d}U_s^\dagger + \theta_s U_s^\dagger\,\mathrm{d}s) =
+\int_0^t \alpha_s (\theta_s - \theta_\ast) (U_s^\dagger)^2\,\mathrm{d}s +
+\sqrt{\sigma}\int_0^t \alpha_s U_s^\dagger\,\mathrm{d}B_s$
+for a linear Ornstein–Uhlenbeck process `IsLinearOU θ_star σ`. -/
+noncomputable def weightedInnovationIntegral {P : Measure Ω} {ℱ : Filtration ℝ≥0 mΩ}
+    {B : ℝ≥0 → Ω → ℝ} (hB : TauCeti.Probability.IsFilteredPreBrownianReal ℱ B P)
+    (α θ : ℝ → ℝ) (θ_star σ : ℝ) (U : ℝ → Ω → ℝ) (t : ℝ≥0) (ω : Ω) : ℝ :=
+  weightedInnovationDrift α θ θ_star (U · ω) (t : ℝ) +
+    Real.sqrt σ * hB.itoIntegral (fun s ω' ↦ α (s : ℝ) * U (s : ℝ) ω') t ω
+
+/-- Definitional expansion of `weightedInnovationIntegral`. -/
+theorem weightedInnovationIntegral_def {P : Measure Ω} {ℱ : Filtration ℝ≥0 mΩ}
+    {B : ℝ≥0 → Ω → ℝ} (hB : TauCeti.Probability.IsFilteredPreBrownianReal ℱ B P)
+    (α θ : ℝ → ℝ) (θ_star σ : ℝ) (U : ℝ → Ω → ℝ) (t : ℝ≥0) (ω : Ω) :
+    weightedInnovationIntegral hB α θ θ_star σ U t ω =
+      weightedInnovationDrift α θ θ_star (U · ω) (t : ℝ) +
+        Real.sqrt σ * hB.itoIntegral (fun s ω' ↦ α (s : ℝ) * U (s : ℝ) ω') t ω := by
+  rfl
+
+/-- Full martingale characterization of the weighted innovation stochastic integral (Section 2,
+Eq. (14)): for continuous $\alpha_s > 0$, continuous $\theta$, and $\mathbb{E}[(U_s^\dagger)^2] > 0$
+on $(0, T)$, the horizon-$T$-stopped process
+$t \mapsto \int_0^{t \wedge T} \alpha_s U_s^\dagger (\mathrm{d}U_s^\dagger +
+\theta_s U_s^\dagger\,\mathrm{d}s)$ is an `ℱ`-martingale if and only if
+$\theta_s = \theta_\ast$ for all $s \in [0, T]$. -/
+theorem martingale_weightedInnovationIntegral_iff {P : Measure Ω} {ℱ : Filtration ℝ≥0 mΩ}
+    {B : ℝ≥0 → Ω → ℝ} (hB : TauCeti.Probability.IsFilteredPreBrownianReal ℱ B P)
+    (hc : ∀ᵐ ω ∂P, Continuous (fun t ↦ B t ω))
+    {α θ : ℝ → ℝ} {θ_star σ T : ℝ} (hT : 0 < T)
+    (hα_cont : ContinuousOn α (Icc 0 T)) (hα_pos : ∀ s ∈ Icc 0 T, 0 < α s)
+    (hθ_cont : ContinuousOn θ (Icc 0 T)) {U : ℝ → Ω → ℝ}
+    (hH : TauCeti.BrownianIntegrable ℱ P (fun s ω ↦ α (s : ℝ) * U (s : ℝ) ω))
+    (hint : Integrable (fun p : Ω × ℝ ↦ α p.2 * U p.2 p.1 * ((θ p.2 - θ_star) * U p.2 p.1))
+      (P.prod (volume.restrict (Ioc 0 T))))
+    (hvar_cont : ContinuousOn (fun s ↦ ∫ ω, (U s ω) ^ 2 ∂P) (Icc 0 T))
+    (hvar_pos : ∀ s ∈ Ioo 0 T, 0 < ∫ ω, (U s ω) ^ 2 ∂P) :
+    Martingale (fun (t : ℝ≥0) ω ↦
+        weightedInnovationIntegral hB α θ θ_star σ U (min t T.toNNReal) ω) ℱ P ↔
+      ∀ s ∈ Icc 0 T, θ s = θ_star := by
+  have := (hB.toIsPreBrownianReal.hasLaw_eval 0).isProbabilityMeasure
+  let H : ℝ≥0 → Ω → ℝ := fun s ω ↦ α (s : ℝ) * U (s : ℝ) ω
+  let M : ℝ≥0 → Ω → ℝ := hB.itoIntegral H
+  have hM : Martingale M ℱ P := hB.martingale_itoIntegral hc hH
+  constructor
+  · intro hMart
+    have hdrift_zero : ∀ t ∈ Icc 0 T,
+        P[fun ω ↦ weightedInnovationDrift α θ θ_star (U · ω) t] = 0 := by
+      intro t ht
+      let t' : ℝ≥0 := t.toNNReal
+      have ht'_coe : (t' : ℝ) = t := Real.coe_toNNReal t ht.1
+      have hmin : min t' T.toNNReal = t' :=
+        min_eq_left (Real.toNNReal_le_toNNReal ht.2)
+      have hint_tot := hMart.integrable t'
+      have hint_ito : Integrable (fun ω ↦ Real.sqrt σ * M t' ω) P :=
+        ((hB.memLp_itoIntegral hc hH t').integrable one_le_two).const_mul _
+      have hint_drift : Integrable (fun ω ↦ weightedInnovationDrift α θ θ_star (U · ω) t) P := by
+        have heq : (fun ω ↦ weightedInnovationDrift α θ θ_star (U · ω) t) =
+            fun ω ↦ weightedInnovationIntegral hB α θ θ_star σ U (min t' T.toNNReal) ω -
+              Real.sqrt σ * M t' ω := by
+          ext ω
+          rw [hmin, weightedInnovationIntegral_def, ht'_coe]
+          ring
+        rw [heq]
+        exact hint_tot.sub hint_ito
+      have hce0 := hMart.condExp_ae_eq (zero_le : (0 : ℝ≥0) ≤ t')
+      have heq0 : P[fun ω ↦ weightedInnovationIntegral hB α θ θ_star σ U (min t' T.toNNReal) ω] =
+          P[fun ω ↦ weightedInnovationIntegral hB α θ θ_star σ U (min 0 T.toNNReal) ω] := by
+        rw [← MeasureTheory.integral_condExp (ℱ.le 0), integral_congr_ae hce0]
+      have h0_val : P[fun ω ↦ weightedInnovationIntegral hB α θ θ_star σ U (min 0 T.toNNReal) ω] =
+          0 := by
+        have hmin0 : min (0 : ℝ≥0) T.toNNReal = 0 := min_eq_left (zero_le : (0 : ℝ≥0) ≤ T.toNNReal)
+        simp_rw [hmin0, weightedInnovationIntegral_def, NNReal.coe_zero,
+          weightedInnovationDrift_def, intervalIntegral.integral_same, zero_add]
+        rw [integral_const_mul, hB.integral_itoIntegral_eq_zero hc hH 0, mul_zero]
+      rw [h0_val, hmin] at heq0
+      have hsplit : P[fun ω ↦ weightedInnovationIntegral hB α θ θ_star σ U t' ω] =
+          P[fun ω ↦ weightedInnovationDrift α θ θ_star (U · ω) t] +
+            P[fun ω ↦ Real.sqrt σ * M t' ω] := by
+        simp_rw [weightedInnovationIntegral_def, ht'_coe]
+        exact MeasureTheory.integral_add hint_drift hint_ito
+      rw [hsplit, integral_const_mul, hB.integral_itoIntegral_eq_zero hc hH t', mul_zero,
+        add_zero] at heq0
+      exact heq0
+    exact (integral_weightedInnovationDrift_eq_zero_iff hT hα_cont hα_pos hθ_cont hint
+      hvar_cont hvar_pos).mp hdrift_zero
+  · intro hθ
+    have heq : (fun (t : ℝ≥0) ω ↦
+        weightedInnovationIntegral hB α θ θ_star σ U (min t T.toNNReal) ω) =
+        fun (t : ℝ≥0) ω ↦ Real.sqrt σ * M (min t T.toNNReal) ω := by
+      ext t ω
+      rw [weightedInnovationIntegral_def]
+      have hzero : weightedInnovationDrift α θ θ_star (U · ω) ((min t T.toNNReal : ℝ≥0) : ℝ) =
+          0 := by
+        refine weightedInnovationDrift_eq_zero_of_eq fun s hs ↦ ?_
+        have hle : ((min t T.toNNReal : ℝ≥0) : ℝ) ≤ T := by
+          calc ((min t T.toNNReal : ℝ≥0) : ℝ) ≤ (T.toNNReal : ℝ) :=
+                NNReal.coe_le_coe.mpr (min_le_right _ _)
+            _ = T := Real.coe_toNNReal T hT.le
+        rw [uIcc_of_le (NNReal.coe_nonneg _)] at hs
+        exact hθ s ⟨hs.1, hs.2.trans hle⟩
+      rw [hzero, zero_add]
+    rw [heq]
+    refine ⟨fun t ↦ ?_, fun s t hst ↦ ?_⟩
+    · exact ((hM.stronglyAdapted (min t T.toNNReal)).mono (ℱ.mono (min_le_left _ _))).const_mul _
+    · have hsmul : P[Real.sqrt σ • M (min t T.toNNReal) | ℱ s] =ᵐ[P]
+          Real.sqrt σ • P[M (min t T.toNNReal) | ℱ s] :=
+        MeasureTheory.condExp_smul (μ := P) (Real.sqrt σ) (M (min t T.toNNReal)) (ℱ s)
+      have hmul_eq : (fun ω ↦ Real.sqrt σ * M (min t T.toNNReal) ω) =
+          Real.sqrt σ • M (min t T.toNNReal) := rfl
+      dsimp only
+      rw [hmul_eq]
+      by_cases hs : s ≤ T.toNNReal
+      · have hmin_s : min s T.toNNReal = s := min_eq_left hs
+        have hle_st : s ≤ min t T.toNNReal := le_min hst hs
+        filter_upwards [hsmul, hM.condExp_ae_eq hle_st] with ω h1 h2
+        rw [h1, Pi.smul_apply, h2, hmin_s, smul_eq_mul]
+      · have hTs : T.toNNReal ≤ s := le_of_not_ge hs
+        have hmin_s : min s T.toNNReal = T.toNNReal := min_eq_right hTs
+        have hmin_t : min t T.toNNReal = T.toNNReal := min_eq_right (hTs.trans hst)
+        have hmeas : StronglyMeasurable[ℱ s] (M T.toNNReal) :=
+          (hM.stronglyAdapted T.toNNReal).mono (ℱ.mono hTs)
+        have hce := condExp_of_stronglyMeasurable (ℱ.le s) hmeas (hM.integrable T.toNNReal)
+        filter_upwards [hsmul] with ω h1
+        rw [hmin_t] at h1 ⊢
+        rw [h1, Pi.smul_apply, hce, hmin_s, smul_eq_mul]
+
 private lemma trueVelSGDTerm_ae_eq {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ}
     (hB : IsBrownianReal B P) {σ τ : ℝ} (hσ : 0 ≤ σ) (hτ : 0 < τ)
     {W X U : ℝ → Ω → ℝ} (hW : ∀ r ω, W r ω = B r.toNNReal ω)
@@ -790,7 +930,555 @@ theorem tendsto_trueVelSGDSum {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ}
   simpa using ((tendsto_const_nhds (x := (1 : ℝ))).sub
     ((tendsto_const_nhds (x := (1 : ℝ))).div_atTop tendsto_natCast_atTop_atTop)).mul_const _
 
+/-- Cauchy–Schwarz inequality for interval integrals of continuous real functions. -/
+theorem sq_intervalIntegral_le_of_continuous {f : ℝ → ℝ} (hf : Continuous f)
+    {a b : ℝ} (hab : a ≤ b) :
+    (∫ u in a..b, f u) ^ 2 ≤ (b - a) * ∫ u in a..b, (f u) ^ 2 := by
+  rcases eq_or_lt_of_le hab with rfl | hlt
+  · simp
+  have hf1 : IntervalIntegrable f volume a b := hf.intervalIntegrable a b
+  have hf2 : IntervalIntegrable (fun u ↦ (f u) ^ 2) volume a b := (hf.pow 2).intervalIntegrable a b
+  have hl : 0 < b - a := sub_pos.mpr hlt
+  let c : ℝ := (∫ u in a..b, f u) / (b - a)
+  have hnn : 0 ≤ ∫ u in a..b, (f u - c) ^ 2 :=
+    intervalIntegral.integral_nonneg hab fun _ _ ↦ sq_nonneg _
+  rw [show (fun u : ℝ ↦ (f u - c) ^ 2) = fun u ↦ ((f u) ^ 2 - (2 * c) * f u) + c ^ 2 by
+        ext u; ring,
+    intervalIntegral.integral_add (hf2.sub (hf1.const_mul (2 * c))) intervalIntegrable_const,
+    intervalIntegral.integral_sub hf2 (hf1.const_mul (2 * c)), intervalIntegral.integral_const_mul,
+    intervalIntegral.integral_const, smul_eq_mul] at hnn
+  have hc : c * (b - a) = ∫ u in a..b, f u := div_mul_cancel₀ _ hl.ne'
+  have h1 := mul_nonneg hl.le hnn
+  have h2 : (b - a) * (((∫ u in a..b, (f u) ^ 2) - 2 * c * (∫ u in a..b, f u)) +
+      c ^ 2 * (b - a)) = (b - a) * (∫ u in a..b, (f u) ^ 2) - (∫ u in a..b, f u) ^ 2 := by
+    calc _ = (b - a) * (∫ u in a..b, (f u) ^ 2) - 2 * (c * (b - a)) * (∫ u in a..b, f u) +
+          (c * (b - a)) ^ 2 := by ring
+      _ = _ := by rw [hc]; ring
+  linarith
+
+/-- Quantitative $O(r - s)$ velocity increment second-moment bound for any `IsLinearOU θ_star σ`
+solution with uniformly bounded second moments on $(0, T]$. -/
+theorem integral_sq_vel_sub_le {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ}
+    (hB : IsBrownianReal B P) {θ_star σ T M_U : ℝ} (hσ : 0 ≤ σ) (_hT : 0 < T)
+    {W X U : ℝ → Ω → ℝ} (hW : ∀ r ω, W r ω = B r.toNNReal ω)
+    (hOU : IsLinearOU θ_star σ W X U) (hUc : ∀ ω, Continuous (U · ω))
+    (hU_int : Integrable (fun p : ℝ × Ω ↦ (U p.1 p.2) ^ 2) ((volume.restrict (Ioc 0 T)).prod P))
+    (hU_bound : ∀ u ∈ Ioc (0 : ℝ) T, ∫ ω, (U u ω) ^ 2 ∂P ≤ M_U)
+    {s r : ℝ} (hs : 0 ≤ s) (hsr : s ≤ r) (hr : r ≤ T)
+    (hUs_mem : MemLp (U s) 2 P) (hUr_mem : MemLp (U r) 2 P) :
+    ∫ ω, (U r ω - U s ω) ^ 2 ∂P ≤ 2 * θ_star ^ 2 * M_U * (r - s) ^ 2 + 2 * σ * (r - s) := by
+  have := (hB.hasLaw_eval 0).isProbabilityMeasure
+  have hBdiff_mem : MemLp (fun ω ↦ B r.toNNReal ω - B s.toNNReal ω) 2 P :=
+    memLp_eval_sub hB r.toNNReal s.toNNReal
+  have hBdiff_sq : ∫ ω, (B r.toNNReal ω - B s.toNNReal ω) ^ 2 ∂P = r - s := by
+    have h := hB.toIsPreBrownianReal.integral_sub_sq (Real.toNNReal_le_toNNReal hsr)
+    simpa [Real.coe_toNNReal r (hs.trans hsr), Real.coe_toNNReal s hs] using h
+  have hInt_Ioc : Integrable (fun p : ℝ × Ω ↦ (U p.1 p.2) ^ 2)
+      ((volume.restrict (Ioc s r)).prod P) :=
+    hU_int.mono_measure (Measure.prod_mono
+      (Measure.restrict_mono (Ioc_subset_Ioc hs hr) le_rfl) le_rfl)
+  have hint_fn : Integrable (fun ω ↦ ∫ u in s..r, (U u ω) ^ 2 ∂volume) P := by
+    simp_rw [intervalIntegral.integral_of_le hsr]
+    exact hInt_Ioc.integral_prod_right
+  have hpt : ∀ ω, (U r ω - U s ω) ^ 2 ≤
+      2 * θ_star ^ 2 * (r - s) * (∫ u in s..r, (U u ω) ^ 2 ∂volume) +
+        2 * σ * (B r.toNNReal ω - B s.toNNReal ω) ^ 2 := by
+    intro ω
+    have heq := ((isLinearOU_def _ _ _ _ _).mp hOU ω s r hs hsr).2
+    rw [hW, hW] at heq
+    have hcs := sq_intervalIntegral_le_of_continuous (hUc ω) hsr
+    have hsq2 : (U r ω - U s ω) ^ 2 ≤
+        2 * (θ_star * ∫ u in s..r, U u ω) ^ 2 +
+          2 * (Real.sqrt σ * (B r.toNNReal ω - B s.toNNReal ω)) ^ 2 := by
+      have hsub : U r ω - U s ω =
+          -(θ_star * ∫ u in s..r, U u ω) +
+            Real.sqrt σ * (B r.toNNReal ω - B s.toNNReal ω) := by
+        linarith
+      rw [hsub]
+      nlinarith [sq_nonneg (-(θ_star * ∫ u in s..r, U u ω) -
+        Real.sqrt σ * (B r.toNNReal ω - B s.toNNReal ω))]
+    have ht1 : (θ_star * ∫ u in s..r, U u ω) ^ 2 ≤
+        θ_star ^ 2 * (r - s) * ∫ u in s..r, (U u ω) ^ 2 := by
+      rw [mul_pow, mul_assoc]
+      exact mul_le_mul_of_nonneg_left hcs (sq_nonneg _)
+    have ht2 : (Real.sqrt σ * (B r.toNNReal ω - B s.toNNReal ω)) ^ 2 =
+        σ * (B r.toNNReal ω - B s.toNNReal ω) ^ 2 := by
+      rw [mul_pow, Real.sq_sqrt hσ]
+    linarith
+  have hint_lhs : Integrable (fun ω ↦ (U r ω - U s ω) ^ 2) P :=
+    (hUr_mem.sub hUs_mem).integrable_sq
+  have hint_rhs1 : Integrable (fun ω ↦ 2 * θ_star ^ 2 * (r - s) *
+      ∫ u in s..r, (U u ω) ^ 2 ∂volume) P :=
+    hint_fn.const_mul _
+  have hint_rhs2 : Integrable (fun ω ↦ 2 * σ * (B r.toNNReal ω - B s.toNNReal ω) ^ 2) P :=
+    hBdiff_mem.integrable_sq.const_mul _
+  have hle_int := MeasureTheory.integral_mono hint_lhs (hint_rhs1.add hint_rhs2) hpt
+  have hswap : ∫ ω, (∫ u in s..r, (U u ω) ^ 2 ∂volume) ∂P =
+      ∫ u in s..r, (∫ ω, (U u ω) ^ 2 ∂P) ∂volume := by
+    simp_rw [intervalIntegral.integral_of_le hsr]
+    exact MeasureTheory.integral_integral_swap hInt_Ioc.swap
+  have hbound_int : ∫ u in s..r, (∫ ω, (U u ω) ^ 2 ∂P) ∂volume ≤ M_U * (r - s) := by
+    rw [intervalIntegral.integral_of_le hsr]
+    have hset : ∫ u in Ioc s r, (∫ ω, (U u ω) ^ 2 ∂P) ∂volume ≤
+        ∫ _ in Ioc s r, M_U ∂volume := by
+      refine setIntegral_mono_on hInt_Ioc.integral_prod_left
+        (integrableOn_const (hs := by simp)) measurableSet_Ioc fun u hu ↦ ?_
+      exact hU_bound u ⟨lt_of_le_of_lt hs hu.1, hu.2.trans hr⟩
+    refine hset.trans ?_
+    simp [Real.volume_real_Ioc_of_le hsr, smul_eq_mul, mul_comm]
+  dsimp only [Pi.add_apply] at hle_int
+  rw [MeasureTheory.integral_add hint_rhs1 hint_rhs2, integral_const_mul,
+    integral_const_mul, hswap, hBdiff_sq] at hle_int
+  have hfac : 2 * θ_star ^ 2 * (r - s) * ∫ u in s..r, (∫ ω, (U u ω) ^ 2 ∂P) ∂volume ≤
+      2 * θ_star ^ 2 * (r - s) * (M_U * (r - s)) :=
+    mul_le_mul_of_nonneg_left hbound_int (by positivity [sub_nonneg.mpr hsr])
+  linarith
+
+private lemma sq_integral_mul_le_mul_sq_of_memLp {P : Measure Ω} {f g : Ω → ℝ}
+    (hf : MemLp f 2 P) (hg : MemLp g 2 P) :
+    |∫ ω, f ω * g ω ∂P| ^ 2 ≤ (∫ ω, (f ω) ^ 2 ∂P) * (∫ ω, (g ω) ^ 2 ∂P) := by
+  rw [sq_abs]
+  set A := ∫ ω, (f ω) ^ 2 ∂P
+  set B := ∫ ω, f ω * g ω ∂P
+  set C := ∫ ω, (g ω) ^ 2 ∂P
+  have hC_nn : 0 ≤ C := integral_nonneg fun _ ↦ sq_nonneg _
+  rcases eq_or_lt_of_le hC_nn with hC0 | hCpos
+  · have hg0 : (fun ω ↦ (g ω) ^ 2) =ᵐ[P] 0 :=
+      (integral_eq_zero_iff_of_nonneg (fun _ ↦ sq_nonneg _) hg.integrable_sq).mp hC0.symm
+    have hfg0 : (fun ω ↦ f ω * g ω) =ᵐ[P] 0 := by
+      filter_upwards [hg0] with ω hω
+      have hgω : g ω = 0 := sq_eq_zero_iff.mp hω
+      simp [hgω]
+    have hB0 : B = 0 := by
+      dsimp only [B]
+      rw [integral_congr_ae hfg0]
+      simp
+    rw [hB0, ← hC0]; norm_num
+  · have hint_f2 : Integrable (fun ω ↦ C ^ 2 * (f ω) ^ 2) P := hf.integrable_sq.const_mul _
+    have hint_fg : Integrable (fun ω ↦ 2 * B * C * (f ω * g ω)) P :=
+      (hf.integrable_mul hg).const_mul _
+    have hint_g2 : Integrable (fun ω ↦ B ^ 2 * (g ω) ^ 2) P := hg.integrable_sq.const_mul _
+    have hint_comb : ∫ ω, (C * f ω - B * g ω) ^ 2 ∂P = C * (A * C - B ^ 2) := by
+      have hexp : ∫ ω, (C * f ω - B * g ω) ^ 2 ∂P =
+          ∫ ω, (C ^ 2 * (f ω) ^ 2 - 2 * B * C * (f ω * g ω)) + B ^ 2 * (g ω) ^ 2 ∂P :=
+        integral_congr_ae (ae_of_all _ fun ω ↦ by ring)
+      rw [hexp, MeasureTheory.integral_add
+          (f := fun ω ↦ C ^ 2 * (f ω) ^ 2 - 2 * B * C * (f ω * g ω))
+          (g := fun ω ↦ B ^ 2 * (g ω) ^ 2) (hint_f2.sub hint_fg) hint_g2,
+        MeasureTheory.integral_sub (f := fun ω ↦ C ^ 2 * (f ω) ^ 2)
+          (g := fun ω ↦ 2 * B * C * (f ω * g ω)) hint_f2 hint_fg,
+        integral_const_mul, integral_const_mul, integral_const_mul]
+      change C ^ 2 * A - 2 * B * C * B + B ^ 2 * C = C * (A * C - B ^ 2)
+      ring
+    have hnn : 0 ≤ C * (A * C - B ^ 2) := by
+      rw [← hint_comb]
+      exact integral_nonneg fun _ ↦ sq_nonneg _
+    have hsub_nn : 0 ≤ A * C - B ^ 2 := nonneg_of_mul_nonneg_right hnn hCpos
+    linarith
+
+/-- Continuity of the velocity second-moment profile $t \mapsto \mathbb{E}[(U_t^\dagger)^2]$ on
+$[0, T]$ for any square-integrable solution of `IsLinearOU θ_star σ`. -/
+theorem IsLinearOU.continuousOn_integral_sq {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ}
+    (hB : IsBrownianReal B P) {θ_star σ T M_U : ℝ} (hσ : 0 ≤ σ) (hT : 0 < T)
+    {W X U : ℝ → Ω → ℝ} (hW : ∀ r ω, W r ω = B r.toNNReal ω)
+    (hOU : IsLinearOU θ_star σ W X U) (hUc : ∀ ω, Continuous (U · ω))
+    (hU_mem : ∀ t ∈ Icc 0 T, MemLp (U t) 2 P)
+    (hU_int : Integrable (fun p : ℝ × Ω ↦ (U p.1 p.2) ^ 2) ((volume.restrict (Ioc 0 T)).prod P))
+    (hU_bound : ∀ u ∈ Ioc (0 : ℝ) T, ∫ ω, (U u ω) ^ 2 ∂P ≤ M_U) :
+    ContinuousOn (fun t ↦ ∫ ω, (U t ω) ^ 2 ∂P) (Icc 0 T) := by
+  have := (hB.hasLaw_eval 0).isProbabilityMeasure
+  let M₀ : ℝ := max M_U (∫ ω, (U 0 ω) ^ 2 ∂P)
+  have hM₀_nonneg : 0 ≤ M₀ := le_trans (integral_nonneg fun _ ↦ sq_nonneg _) (le_max_right _ _)
+  have hU_bound' : ∀ t ∈ Icc 0 T, ∫ ω, (U t ω) ^ 2 ∂P ≤ M₀ := fun t ht ↦ by
+    rcases eq_or_lt_of_le ht.1 with rfl | hpos
+    · exact le_max_right _ _
+    · exact (hU_bound t ⟨hpos, ht.2⟩).trans (le_max_left _ _)
+  have hdiff_bound : ∀ s ∈ Icc 0 T, ∀ r ∈ Icc 0 T,
+      |∫ ω, (U r ω) ^ 2 ∂P - ∫ ω, (U s ω) ^ 2 ∂P| ≤
+        Real.sqrt (4 * M₀) * Real.sqrt (2 * θ_star ^ 2 * M_U * (r - s) ^ 2 + 2 * σ * |r - s|) := by
+    intro s hs r hr
+    have hcs_abs : |∫ ω, (U r ω) ^ 2 ∂P - ∫ ω, (U s ω) ^ 2 ∂P| ^ 2 ≤
+        (∫ ω, (U r ω - U s ω) ^ 2 ∂P) * (∫ ω, (U r ω + U s ω) ^ 2 ∂P) := by
+      have heq : ∫ ω, (U r ω) ^ 2 ∂P - ∫ ω, (U s ω) ^ 2 ∂P =
+          ∫ ω, (U r ω - U s ω) * (U r ω + U s ω) ∂P := by
+        rw [← MeasureTheory.integral_sub (hU_mem r hr).integrable_sq (hU_mem s hs).integrable_sq]
+        refine integral_congr_ae (ae_of_all _ fun ω ↦ by ring)
+      rw [heq]
+      exact (sq_integral_mul_le_mul_sq_of_memLp (hU_mem r hr |>.sub (hU_mem s hs))
+        (hU_mem r hr |>.add (hU_mem s hs)))
+    have hsum_bd : ∫ ω, (U r ω + U s ω) ^ 2 ∂P ≤ 4 * M₀ := by
+      have h2 := integral_add_two_sq_le (hU_mem r hr) (hU_mem s hs)
+      linarith [hU_bound' r hr, hU_bound' s hs]
+    have hsub_bd : ∫ ω, (U r ω - U s ω) ^ 2 ∂P ≤
+        2 * θ_star ^ 2 * M_U * (r - s) ^ 2 + 2 * σ * |r - s| := by
+      rcases le_total s r with hsr | hrs
+      · rw [abs_of_nonneg (sub_nonneg.mpr hsr)]
+        exact integral_sq_vel_sub_le hB hσ hT hW hOU hUc hU_int hU_bound hs.1 hsr hr.2
+          (hU_mem s hs) (hU_mem r hr)
+      · have heq : (fun ω ↦ (U r ω - U s ω) ^ 2) = fun ω ↦ (U s ω - U r ω) ^ 2 := by
+          ext ω; ring
+        rw [heq, abs_of_nonpos (sub_nonpos.mpr hrs), neg_sub]
+        have h := integral_sq_vel_sub_le hB hσ hT hW hOU hUc hU_int hU_bound hr.1 hrs hs.2
+          (hU_mem r hr) (hU_mem s hs)
+        simpa [sub_sq, show (s - r) ^ 2 = (r - s) ^ 2 by ring] using h
+    have hprod : |∫ ω, (U r ω) ^ 2 ∂P - ∫ ω, (U s ω) ^ 2 ∂P| ^ 2 ≤
+        (4 * M₀) * (2 * θ_star ^ 2 * M_U * (r - s) ^ 2 + 2 * σ * |r - s|) := by
+      calc |∫ ω, (U r ω) ^ 2 ∂P - ∫ ω, (U s ω) ^ 2 ∂P| ^ 2
+          ≤ (∫ ω, (U r ω - U s ω) ^ 2 ∂P) * (∫ ω, (U r ω + U s ω) ^ 2 ∂P) := hcs_abs
+        _ ≤ (2 * θ_star ^ 2 * M_U * (r - s) ^ 2 + 2 * σ * |r - s|) * (4 * M₀) := by
+            exact mul_le_mul hsub_bd hsum_bd (integral_nonneg fun _ ↦ sq_nonneg _)
+              (by have : 0 ≤ ∫ ω, (U r ω - U s ω) ^ 2 ∂P :=
+                    integral_nonneg fun _ ↦ sq_nonneg _
+                  linarith)
+        _ = _ := by ring
+    have hnn1 : 0 ≤ 4 * M₀ := by positivity
+    have hnn2 : 0 ≤ 2 * θ_star ^ 2 * M_U * (r - s) ^ 2 + 2 * σ * |r - s| := by
+      have : 0 ≤ ∫ ω, (U r ω - U s ω) ^ 2 ∂P := integral_nonneg fun _ ↦ sq_nonneg _
+      linarith
+    rw [← Real.sqrt_mul hnn1]
+    exact Real.le_sqrt_of_sq_le hprod
+  rw [Metric.continuousOn_iff]
+  intro s hs ε hε
+  have hcont_rhs : Continuous fun r : ℝ ↦
+      Real.sqrt (4 * M₀) * Real.sqrt (2 * θ_star ^ 2 * M_U * (r - s) ^ 2 + 2 * σ * |r - s|) := by
+    fun_prop
+  have hval_s : Real.sqrt (4 * M₀) *
+      Real.sqrt (2 * θ_star ^ 2 * M_U * (s - s) ^ 2 + 2 * σ * |s - s|) = 0 := by simp
+  obtain ⟨δ, hδ, hδ_lt⟩ := Metric.continuousAt_iff.mp (hcont_rhs.continuousAt) ε hε
+  refine ⟨δ, hδ, fun r hr hdist ↦ ?_⟩
+  have h1 := hdiff_bound s hs r hr
+  have h2 := hδ_lt hdist
+  rw [hval_s, Real.dist_eq, sub_zero, abs_of_nonneg (by positivity)] at h2
+  rw [Real.dist_eq]
+  exact lt_of_le_of_lt h1 h2
+
+/-- Product `AEStronglyMeasurable` on `Ioc 0 T × Ω` for a path-continuous adapted process. -/
+theorem aestronglyMeasurable_uncurry_Ioc {P : Measure Ω} [IsFiniteMeasure P]
+    {T : ℝ} (hT : 0 < T) {U : ℝ → Ω → ℝ} (hUc : ∀ ω, Continuous (U · ω))
+    (hUm : ∀ t ∈ Icc 0 T, AEStronglyMeasurable (U t) P) :
+    AEStronglyMeasurable (Function.uncurry U) ((volume.restrict (Ioc 0 T)).prod P) := by
+  let μ := (volume.restrict (Ioc 0 T)).prod P
+  let approx : ℕ → ℝ × Ω → ℝ := fun m p ↦
+    ∑ j ∈ Finset.range (m + 1),
+      let a := (j : ℝ) * T / ((m : ℝ) + 1)
+      let b := ((j : ℝ) + 1) * T / ((m : ℝ) + 1)
+      (Ioc a b).indicator (fun _ ↦ U a p.2) p.1
+  have hmeas_approx (m : ℕ) : AEStronglyMeasurable (approx m) μ := by
+    refine Finset.aestronglyMeasurable_fun_sum (Finset.range (m + 1)) fun j hj ↦ ?_
+    have hj' : j < m + 1 := Finset.mem_range.mp hj
+    let a := (j : ℝ) * T / ((m : ℝ) + 1)
+    let b := ((j : ℝ) + 1) * T / ((m : ℝ) + 1)
+    have ha : a ∈ Icc 0 T := by
+      refine ⟨by positivity, ?_⟩
+      dsimp only [a]
+      rw [div_le_iff₀ (by positivity)]
+      have : (j : ℝ) ≤ (m : ℝ) + 1 := by exact_mod_cast (by omega : j ≤ m + 1)
+      nlinarith
+    have hUa : AEStronglyMeasurable (fun p : ℝ × Ω ↦ U a p.2) μ :=
+      (hUm a ha).comp_quasiMeasurePreserving Measure.quasiMeasurePreserving_snd
+    exact hUa.indicator (measurableSet_Ioc.preimage measurable_fst)
+  have hlim : ∀ᵐ p ∂μ, Tendsto (fun m ↦ approx m p) atTop (𝓝 (Function.uncurry U p)) := by
+    have hmem : ∀ᵐ p ∂μ, p.1 ∈ Ioc 0 T := by
+      have hs : MeasurableSet (Ioc 0 T ×ˢ (univ : Set Ω)) :=
+        measurableSet_Ioc.prod MeasurableSet.univ
+      change μ {p : ℝ × Ω | p.1 ∈ Ioc 0 T}ᶜ = 0
+      rw [show {p : ℝ × Ω | p.1 ∈ Ioc 0 T}ᶜ = (Ioc 0 T)ᶜ ×ˢ (univ : Set Ω) by ext ⟨r, ω⟩; simp]
+      rw [Measure.prod_prod, Measure.restrict_apply measurableSet_Ioc.compl,
+        compl_inter_self, measure_empty, zero_mul]
+    filter_upwards [hmem] with p hp
+    have hcont : ContinuousAt (U · p.2) p.1 := (hUc p.2).continuousAt
+    rw [Metric.tendsto_atTop]
+    intro ε hε
+    obtain ⟨δ, hδ, hδ_lt⟩ := Metric.continuousAt_iff.mp hcont ε hε
+    obtain ⟨N, hN⟩ := exists_nat_gt (T / δ)
+    refine ⟨N, fun m hm ↦ ?_⟩
+    have hm1 : (0 : ℝ) < (m : ℝ) + 1 := by positivity
+    let q : ℝ := p.1 * ((m : ℝ) + 1) / T
+    let j : ℕ := Nat.ceil q - 1
+    have hq_pos : 0 < q := by positivity [hp.1]
+    have hq_le : q ≤ (m : ℝ) + 1 := by
+      dsimp only [q]
+      rw [div_le_iff₀ hT]
+      nlinarith [hp.2]
+    have hj_lt : j < m + 1 := by
+      have hceil_le : Nat.ceil q ≤ m + 1 := Nat.ceil_le.mpr (by push_cast; exact hq_le)
+      have hceil_pos : 1 ≤ Nat.ceil q := Nat.one_le_ceil_iff.mpr hq_pos
+      dsimp only [j]; omega
+    have hj_mem : p.1 ∈ Ioc ((j : ℝ) * T / ((m : ℝ) + 1))
+        (((j : ℝ) + 1) * T / ((m : ℝ) + 1)) := by
+      have hceil_pos : 1 ≤ Nat.ceil q := Nat.one_le_ceil_iff.mpr hq_pos
+      have hj_eq : (j : ℝ) + 1 = (Nat.ceil q : ℝ) := by
+        dsimp only [j]; rw [Nat.cast_sub hceil_pos, Nat.cast_one]; ring
+      have hj_lt_q : (j : ℝ) < q := by
+        by_contra! hle
+        have h1 : Nat.ceil q ≤ j := Nat.ceil_le.mpr hle
+        dsimp only [j] at h1; omega
+      have hq_le_j1 : q ≤ (j : ℝ) + 1 := by rw [hj_eq]; exact Nat.le_ceil q
+      constructor
+      · rw [div_lt_iff₀ hm1]
+        have : (j : ℝ) * T < p.1 * ((m : ℝ) + 1) := by
+          dsimp only [q] at hj_lt_q
+          exact (lt_div_iff₀ hT).mp hj_lt_q
+        linarith
+      · rw [le_div_iff₀ hm1]
+        have : p.1 * ((m : ℝ) + 1) ≤ ((j : ℝ) + 1) * T := by
+          dsimp only [q] at hq_le_j1
+          exact (div_le_iff₀ hT).mp hq_le_j1
+        linarith
+    have happrox_eq : approx m p = U ((j : ℝ) * T / ((m : ℝ) + 1)) p.2 := by
+      dsimp only [approx]
+      rw [Finset.sum_eq_single j]
+      · simp [hj_mem]
+      · intro k hk hkj
+        rw [Finset.mem_range] at hk
+        by_cases hkl : k < j
+        · have hk1 : ((k : ℝ) + 1) * T / ((m : ℝ) + 1) ≤ (j : ℝ) * T / ((m : ℝ) + 1) := by
+            gcongr; exact_mod_cast hkl
+          have hnot : p.1 ∉ Ioc ((k : ℝ) * T / ((m : ℝ) + 1))
+              (((k : ℝ) + 1) * T / ((m : ℝ) + 1)) := fun h ↦ by linarith [hj_mem.1, h.2]
+          simp [hnot]
+        · have hjk : j + 1 ≤ k := by omega
+          have hk0 : ((j : ℝ) + 1) * T / ((m : ℝ) + 1) ≤ (k : ℝ) * T / ((m : ℝ) + 1) := by
+            gcongr; exact_mod_cast hjk
+          have hnot : p.1 ∉ Ioc ((k : ℝ) * T / ((m : ℝ) + 1))
+              (((k : ℝ) + 1) * T / ((m : ℝ) + 1)) := fun h ↦ by linarith [hj_mem.2, h.1]
+          simp [hnot]
+      · intro hnot; exact absurd (Finset.mem_range.mpr hj_lt) hnot
+    rw [happrox_eq]
+    apply hδ_lt
+    rw [Real.dist_eq]
+    have hstep : T / ((m : ℝ) + 1) < δ := by
+      have hN' : (N : ℝ) < (m : ℝ) + 1 := by exact_mod_cast (by omega : N < m + 1)
+      rw [div_lt_iff₀ hm1]
+      have h1 := (div_lt_iff₀ hδ).mp (lt_trans hN hN')
+      linarith
+    have hsub1 : 0 < p.1 - (j : ℝ) * T / ((m : ℝ) + 1) := sub_pos.mpr hj_mem.1
+    have hsub2 : p.1 - (j : ℝ) * T / ((m : ℝ) + 1) ≤ T / ((m : ℝ) + 1) := by
+      have h2 := hj_mem.2
+      have heq : ((j : ℝ) + 1) * T / ((m : ℝ) + 1) - (j : ℝ) * T / ((m : ℝ) + 1) =
+          T / ((m : ℝ) + 1) := by ring
+      linarith
+    rw [abs_of_neg (by linarith), neg_sub]
+    linarith
+  exact aestronglyMeasurable_of_tendsto_ae atTop hmeas_approx hlim
+
+/-- `L²(P)` membership of an interval integral `ω ↦ ∫ r in a..b, U r ω`. -/
+theorem memLp_intervalIntegral_U {P : Measure Ω} [IsProbabilityMeasure P]
+    {T : ℝ} (hT : 0 < T) {U : ℝ → Ω → ℝ} (hUc : ∀ ω, Continuous (U · ω))
+    (hUm : ∀ t ∈ Icc 0 T, AEStronglyMeasurable (U t) P)
+    (hU_int : Integrable (fun p : ℝ × Ω ↦ (U p.1 p.2) ^ 2) ((volume.restrict (Ioc 0 T)).prod P))
+    {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) (hb : b ≤ T) :
+    MemLp (fun ω ↦ ∫ r in a..b, U r ω) 2 P := by
+  have hmeas_prod : AEStronglyMeasurable (Function.uncurry U)
+      ((volume.restrict (Ioc 0 T)).prod P) :=
+    aestronglyMeasurable_uncurry_Ioc hT hUc hUm
+  have hmeas_Ioc : AEStronglyMeasurable (Function.uncurry U)
+      ((volume.restrict (Ioc a b)).prod P) :=
+    hmeas_prod.mono_measure (Measure.prod_mono
+      (Measure.restrict_mono (Ioc_subset_Ioc ha hb) le_rfl) le_rfl)
+  have hInt_Ioc2 : Integrable (fun p : ℝ × Ω ↦ (U p.1 p.2) ^ 2)
+      ((volume.restrict (Ioc a b)).prod P) :=
+    hU_int.mono_measure (Measure.prod_mono
+      (Measure.restrict_mono (Ioc_subset_Ioc ha hb) le_rfl) le_rfl)
+  have hMemLp_Ioc : MemLp (Function.uncurry U) 2 ((volume.restrict (Ioc a b)).prod P) :=
+    memLp_two_iff_integrable_sq hmeas_Ioc |>.mpr hInt_Ioc2
+  have hInt_Ioc1 : Integrable (Function.uncurry U) ((volume.restrict (Ioc a b)).prod P) :=
+    hMemLp_Ioc.integrable one_le_two
+  have hmeas_int : AEStronglyMeasurable (fun ω ↦ ∫ r in a..b, U r ω) P := by
+    simp_rw [intervalIntegral.integral_of_le hab]
+    exact hInt_Ioc1.integral_prod_right.aestronglyMeasurable
+  refine memLp_two_iff_integrable_sq hmeas_int |>.mpr ?_
+  have hint_sq : Integrable (fun ω ↦ (b - a) * ∫ r in Ioc a b, (U r ω) ^ 2 ∂volume) P :=
+    hInt_Ioc2.integral_prod_right.const_mul _
+  refine hint_sq.mono' (hmeas_int.pow 2) (ae_of_all _ fun ω ↦ ?_)
+  rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
+  simpa [intervalIntegral.integral_of_le hab] using sq_intervalIntegral_le_of_continuous (hUc ω) hab
+
+/-- Cauchy–Schwarz bound `∫ |f * g| ≤ √(∫ f² * ∫ g²)` for `MemLp · 2 P`. -/
+theorem integral_mul_abs_le_sqrt_mul_sqrt {P : Measure Ω}
+    {f g : Ω → ℝ} (hf : MemLp f 2 P) (hg : MemLp g 2 P) :
+    ∫ ω, |f ω| * |g ω| ∂P ≤
+      Real.sqrt ((∫ ω, (f ω) ^ 2 ∂P) * (∫ ω, (g ω) ^ 2 ∂P)) := by
+  have hsq : |∫ ω, |f ω| * |g ω| ∂P| ^ 2 ≤
+      (∫ ω, (|f ω|) ^ 2 ∂P) * (∫ ω, (|g ω|) ^ 2 ∂P) :=
+    sq_integral_mul_le_mul_sq_of_memLp hf.abs hg.abs
+  have hnn : 0 ≤ ∫ ω, |f ω| * |g ω| ∂P := integral_nonneg fun _ ↦ by positivity
+  rw [abs_of_nonneg hnn] at hsq
+  simp_rw [sq_abs] at hsq
+  exact Real.le_sqrt_of_sq_le hsq
+
+/-- Canonical Wiener-space witness on `stdWienerInfinitePi` driven by `gluedWienerProcess`
+showing that all joint hypotheses of `martingale_weightedInnovationIntegral_iff` (and of the
+$L^1$ true-velocity limit theorem) are simultaneously inhabited at $\theta_\ast = 1, \sigma = 1$,
+$T = 1$, $M_U = 1$ with natural filtration `Filtration.natural gluedWienerProcess _`. -/
+theorem exists_wiener_filtered_ou_witness :
+    Nontrivial (ℕ → C(unitInterval, ℝ)) ∧
+      ∃ (ℱ : Filtration ℝ≥0 (inferInstance : MeasurableSpace (ℕ → C(unitInterval, ℝ))))
+        (B : ℝ≥0 → (ℕ → C(unitInterval, ℝ)) → ℝ)
+        (hB : TauCeti.Probability.IsFilteredPreBrownianReal ℱ B stdWienerInfinitePi)
+        (W X U : ℝ → (ℕ → C(unitInterval, ℝ)) → ℝ),
+        (∀ᵐ ω ∂stdWienerInfinitePi, Continuous (fun t ↦ B t ω)) ∧
+        (∀ r ω, W r ω = B r.toNNReal ω) ∧
+        IsLinearOU 1 1 W X U ∧
+        (∀ ω, Continuous (U · ω)) ∧
+        (∀ s ∈ Icc (0 : ℝ) 1, StronglyMeasurable[ℱ s.toNNReal] (U s)) ∧
+        (∀ s ∈ Icc (0 : ℝ) 1, MemLp (U s) 2 stdWienerInfinitePi) ∧
+        Integrable (fun p : ℝ × (ℕ → C(unitInterval, ℝ)) ↦ (U p.1 p.2) ^ 2)
+          ((volume.restrict (Ioc 0 1)).prod stdWienerInfinitePi) ∧
+        (∀ u ∈ Ioc (0 : ℝ) 1, ∫ ω, (U u ω) ^ 2 ∂stdWienerInfinitePi ≤ 1) ∧
+        (∀ s ∈ Ioo (0 : ℝ) 1, 0 < ∫ ω, (U s ω) ^ 2 ∂stdWienerInfinitePi) ∧
+        TauCeti.BrownianIntegrable ℱ stdWienerInfinitePi (fun s ω ↦ (1 : ℝ) * U (s : ℝ) ω) ∧
+        (∀ θ : ℝ → ℝ, ContinuousOn θ (Icc 0 1) →
+          (Martingale (fun (t : ℝ≥0) ω ↦
+            weightedInnovationIntegral hB (fun _ ↦ 1) θ 1 1 U (min t 1) ω)
+            ℱ stdWienerInfinitePi ↔ ∀ s ∈ Icc (0 : ℝ) 1, θ s = 1)) := by
+  let Ω := ℕ → C(unitInterval, ℝ)
+  let P : Measure Ω := stdWienerInfinitePi
+  let B := gluedWienerProcess
+  have hB : IsBrownianReal B P := isBrownianReal_gluedWienerProcess
+  have hB_sm : ∀ t, StronglyMeasurable (B t) := fun t ↦
+    (measurable_gluedWienerProcess t).stronglyMeasurable
+  let ℱ := Filtration.natural B hB_sm
+  have hBf : TauCeti.Probability.IsFilteredPreBrownianReal ℱ B P :=
+    hB.toIsPreBrownianReal.isFilteredPreBrownianReal_natural hB_sm
+  let W : ℝ → Ω → ℝ := fun r ω ↦ B r.toNNReal ω
+  let U := ouVel 1 1 0 B
+  let X := ouPos 1 1 0 0 B
+  have hBc : ∀ ω, Continuous (B · ω) := continuous_gluedWienerProcess
+  have hOU : IsLinearOU 1 1 W X U := isLinearOU_ouProcess 1 1 0 0 hBc
+  have hUc : ∀ ω, Continuous (U · ω) := fun ω ↦ continuous_ouVel 1 1 0 (hBc ω)
+  have hU_adapt : StronglyAdapted ℱ (fun s : ℝ≥0 ↦ U (s : ℝ)) := by
+    have hB_sa : StronglyAdapted ℱ B := fun s ↦ (hBf.adapted s).stronglyMeasurable
+    have h1 := ProbabilityTheory.stronglyAdapted_ornsteinUhlenbeckPathwise 1 0 (Real.sqrt 1) 0
+      hB_sa hBc
+    intro s
+    have h1s := h1 s
+    rw [Real.sqrt_one] at h1s
+    change StronglyMeasurable[ℱ s] (fun ω ↦
+      ornsteinUhlenbeckPathwise 1 0 (Real.sqrt 1) 0 B (s : ℝ).toNNReal ω)
+    rw [Real.sqrt_one, Real.toNNReal_coe]
+    exact h1s
+  have hU_pred : IsStronglyPredictable ℱ (fun s ω ↦ (1 : ℝ) * U (s : ℝ) ω) := by
+    have hcont : ∀ ω, Continuous (fun s : ℝ≥0 ↦ (1 : ℝ) * U (s : ℝ) ω) := fun ω ↦
+      continuous_const.mul ((hUc ω).comp continuous_subtype_val)
+    have had : StronglyAdapted ℱ (fun (s : ℝ≥0) ω ↦ (1 : ℝ) * U (s : ℝ) ω) := fun s ↦
+      (hU_adapt s).const_mul 1
+    exact had.isStronglyPredictable_of_continuous hcont
+  have hU_eq (r : ℝ) (ω : Ω) :
+      U r ω = ornsteinUhlenbeckPathwise 1 0 1 0 B r.toNNReal ω := by
+    dsimp only [U]; rw [ouVel_def, Real.sqrt_one]
+  have hOU_unit (u : ℝ) :
+      ∫ ω, (U u ω) ^ 2 ∂P = (1 / 2 : ℝ) * (1 - Real.exp (-2 * (u.toNNReal : ℝ))) := by
+    have hv := hB.variance_ornsteinUhlenbeckPathwise one_pos 0 1 0 u.toNNReal
+    have hm := hB.integral_ornsteinUhlenbeckPathwise 1 0 1 0 u.toNNReal
+    have hmem := hB.memLp_ornsteinUhlenbeckPathwise 1 0 1 0 u.toNNReal
+    rw [variance_eq_integral hmem.aemeasurable, hm, ornsteinUhlenbeckMean_apply] at hv
+    simp only [mul_zero, add_zero, sub_zero] at hv
+    rw [coe_ornsteinUhlenbeckVar one_pos u.toNNReal.coe_nonneg 1] at hv
+    simp_rw [funext (hU_eq u)]
+    rw [hv]; simp only [mul_one, one_pow]
+  have hU_mem_all (r : ℝ) : MemLp (U r) 2 P := by
+    simp_rw [funext (hU_eq r)]
+    exact hB.memLp_ornsteinUhlenbeckPathwise 1 0 1 0 r.toNNReal
+  have hU_int_T : ∀ {T : ℝ}, 0 < T →
+      Integrable (fun p : ℝ × Ω ↦ (U p.1 p.2) ^ 2) ((volume.restrict (Ioc 0 T)).prod P) := by
+    intro T hT
+    have hmeas : AEStronglyMeasurable (Function.uncurry U)
+        ((volume.restrict (Ioc 0 T)).prod P) :=
+      aestronglyMeasurable_uncurry_Ioc hT hUc fun s _ ↦ (hU_mem_all s).aestronglyMeasurable
+    refine integrable_prod_iff (f := fun p : ℝ × Ω ↦ (U p.1 p.2) ^ 2) (hmeas.pow 2) |>.mpr
+      ⟨Eventually.of_forall fun r ↦ (hU_mem_all r).integrable_sq, ?_⟩
+    simp_rw [Real.norm_of_nonneg (sq_nonneg _), hOU_unit]
+    have : Continuous (fun r : ℝ ↦ (r.toNNReal : ℝ)) :=
+      NNReal.continuous_coe.comp continuous_real_toNNReal
+    exact (by fun_prop : Continuous fun r : ℝ ↦
+      (1 / 2 : ℝ) * (1 - Real.exp (-2 * (r.toNNReal : ℝ)))).integrableOn_Ioc.integrable
+  have hH_bi : TauCeti.BrownianIntegrable ℱ P (fun s ω ↦ (1 : ℝ) * U (s : ℝ) ω) := by
+    refine ⟨hU_pred, fun T ↦ ?_⟩
+    have heq_f : Function.uncurry (fun (s : ℝ≥0) ω ↦ (1 : ℝ) * U (s : ℝ) ω) =
+        (Function.uncurry U) ∘ (fun p : ℝ≥0 × Ω ↦ ((p.1 : ℝ), p.2)) := by
+      ext ⟨s, ω⟩; simp
+    rw [heq_f]
+    rcases eq_or_lt_of_le (NNReal.coe_nonneg T) with hT0 | hTpos
+    · have hzero : Measure.comap NNReal.toReal (volume.restrict (Ioc (0 : ℝ) T)) = 0 := by
+        rw [← hT0, Ioc_self, Measure.restrict_empty, Measure.comap_zero]
+      rw [hzero, Measure.zero_prod]
+      simp
+    · have hmeas_R : AEStronglyMeasurable (Function.uncurry U)
+          ((volume.restrict (Ioc (0 : ℝ) T)).prod P) :=
+        aestronglyMeasurable_uncurry_Ioc hTpos hUc fun s _ ↦ (hU_mem_all s).aestronglyMeasurable
+      have hMemLp_R : MemLp (Function.uncurry U) 2
+          ((volume.restrict (Ioc (0 : ℝ) T)).prod P) :=
+        memLp_two_iff_integrable_sq hmeas_R |>.mpr (hU_int_T hTpos)
+      have hembNN : MeasurableEmbedding (NNReal.toReal) :=
+        MeasurableEmbedding.subtype_coe measurableSet_Ici
+      have hmpNN : MeasurePreserving NNReal.toReal
+          (Measure.comap NNReal.toReal (volume.restrict (Ioc (0 : ℝ) T)))
+          (volume.restrict (Ioc (0 : ℝ) T)) := by
+        refine ⟨hembNN.measurable, Measure.ext fun s hs ↦ ?_⟩
+        have hrange : range NNReal.toReal = Ici (0 : ℝ) := NNReal.range_coe
+        rw [Measure.map_apply hembNN.measurable hs, hembNN.comap_apply,
+          image_preimage_eq_inter_range, hrange, inter_comm,
+          Measure.restrict_apply (measurableSet_Ici.inter hs), Measure.restrict_apply hs,
+          inter_assoc]
+        congr 1
+        ext x
+        simp only [mem_inter_iff, mem_Ioc, mem_Ici]
+        exact ⟨fun h ↦ h.2, fun ⟨h1, h2, h3⟩ ↦ ⟨h2.le, h1, h2, h3⟩⟩
+      exact hMemLp_R.comp_measurePreserving (hmpNN.prod (MeasurePreserving.id P))
+  refine ⟨inferInstance, ℱ, B, hBf, W, X, U, hB.cont, fun _ _ ↦ rfl, hOU, hUc,
+    fun s hs ↦ ?_, fun s _ ↦ hU_mem_all s, hU_int_T one_pos, ?_, ?_, hH_bi, ?_⟩
+  · simpa [Real.coe_toNNReal s hs.1] using hU_adapt s.toNNReal
+  · intro u hu
+    rw [hOU_unit, Real.coe_toNNReal u hu.1.le]
+    nlinarith [Real.exp_pos (-2 * u)]
+  · intro s hs
+    rw [hOU_unit, Real.coe_toNNReal s hs.1.le]
+    have hexp : Real.exp (-2 * s) < 1 := Real.exp_lt_one_iff.mpr (by linarith [hs.1])
+    linarith
+  · intro θ hθ_cont
+    have hvar_pos : ∀ s ∈ Ioo (0 : ℝ) 1, 0 < ∫ ω, (U s ω) ^ 2 ∂P := fun s hs ↦ by
+      rw [hOU_unit, Real.coe_toNNReal s hs.1.le]
+      have hexp : Real.exp (-2 * s) < 1 := Real.exp_lt_one_iff.mpr (by linarith [hs.1])
+      linarith
+    have hvar_cont : ContinuousOn (fun s ↦ ∫ ω, (U s ω) ^ 2 ∂P) (Icc 0 1) := by
+      simp_rw [hOU_unit]
+      have : Continuous (fun s : ℝ ↦ (s.toNNReal : ℝ)) :=
+        NNReal.continuous_coe.comp continuous_real_toNNReal
+      exact (by fun_prop : Continuous fun s : ℝ ↦
+        (1 / 2 : ℝ) * (1 - Real.exp (-2 * (s.toNNReal : ℝ)))).continuousOn
+    have hmeas_prod : AEStronglyMeasurable (Function.uncurry U)
+        ((volume.restrict (Ioc (0 : ℝ) 1)).prod P) :=
+      aestronglyMeasurable_uncurry_Ioc one_pos hUc fun s _ ↦ (hU_mem_all s).aestronglyMeasurable
+    have hint_prod : Integrable (fun p : Ω × ℝ ↦ (1 : ℝ) * U p.2 p.1 * ((θ p.2 - 1) * U p.2 p.1))
+        (P.prod (volume.restrict (Ioc 0 1))) := by
+      obtain ⟨M_θ, hMθ⟩ : ∃ M_θ : ℝ, ∀ s ∈ Icc (0 : ℝ) 1, |θ s - 1| ≤ M_θ := by
+        rcases (isCompact_Icc.image_of_continuousOn (hθ_cont.sub continuousOn_const).abs).bddAbove
+          with ⟨M_θ, hM⟩
+        exact ⟨M_θ, fun s hs ↦ hM ⟨s, hs, rfl⟩⟩
+      have hswap : Integrable (fun p : ℝ × Ω ↦ (1 : ℝ) * U p.1 p.2 * ((θ p.1 - 1) * U p.1 p.2))
+          ((volume.restrict (Ioc (0 : ℝ) 1)).prod P) := by
+        refine ((hU_int_T one_pos).const_mul M_θ).mono' ?_ ?_
+        · have hθ_meas : AEStronglyMeasurable (fun p : ℝ × Ω ↦ θ p.1 - 1)
+              ((volume.restrict (Ioc (0 : ℝ) 1)).prod P) := by
+            have h1 : AEStronglyMeasurable (fun s : ℝ ↦ θ s - 1)
+                (volume.restrict (Ioc (0 : ℝ) 1)) :=
+              ((hθ_cont.sub continuousOn_const).mono Ioc_subset_Icc_self).aestronglyMeasurable
+                measurableSet_Ioc
+            exact h1.comp_quasiMeasurePreserving Measure.quasiMeasurePreserving_fst
+          exact (hmeas_prod.const_mul 1).mul (hθ_meas.mul hmeas_prod)
+        · rw [Measure.restrict_prod_eq_prod_univ,
+            ae_restrict_iff' (measurableSet_Ioc.prod MeasurableSet.univ)]
+          refine ae_of_all _ fun ⟨s, ω⟩ hmem ↦ ?_
+          have hsIcc : s ∈ Icc (0 : ℝ) 1 := Ioc_subset_Icc_self hmem.1
+          rw [Real.norm_eq_abs, show (1 : ℝ) * U s ω * ((θ s - 1) * U s ω) =
+              (θ s - 1) * (U s ω) ^ 2 by ring, abs_mul, abs_of_nonneg (sq_nonneg (U s ω))]
+          exact mul_le_mul_of_nonneg_right (hMθ s hsIcc) (sq_nonneg _)
+      exact hswap.swap.congr (ae_of_all _ fun ⟨_, _⟩ ↦ by simp)
+    simpa only [Real.toNNReal_one] using martingale_weightedInnovationIntegral_iff (σ := 1)
+      hBf hB.cont one_pos continuousOn_const (fun _ _ ↦ zero_lt_one) hθ_cont hH_bi hint_prod
+      hvar_cont hvar_pos
+
 end InnovationMartingales
 
 end Papers.arxiv_2406_14738
-

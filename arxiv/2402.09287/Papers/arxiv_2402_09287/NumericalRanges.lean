@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 # Numerical Ranges of Real and Imaginary Parts of Volterra Powers and Accretivity
 
 This module formalizes Section 4 (`\label{S:numranges}`) of Ransford and Tsedenbayar
-(`arXiv:2402.09287v4`), excluding Theorem `\ref{T:accretive}`:
+(`arXiv:2402.09287v1`), excluding Theorem `\ref{T:accretive}`:
 - Table `\ref{Tb:nr}`: exact numerical ranges of $\mathrm{Re}(V^n)$ and $\mathrm{Im}(V^n)$ for
   small powers ($n = 1, 2, 3, 4$).
 - Theorem `\ref{T:nr}`: general inclusions
@@ -51,7 +51,7 @@ This module formalizes Section 4 (`\label{S:numranges}`) of Ransford and Tsedenb
 
 ## Source correspondence
 
-- `paper_v4.tex` (`arXiv:2402.09287v4`), Section 4
+- `paper_v4.tex` (`arXiv:2402.09287v1`), Section 4
   (`\label{S:numranges}`):
   - Table `\ref{Tb:nr}` (lines 614–631):
     `numericalRange_realPart_volterra`, `numericalRange_imaginaryPart_volterra`,
@@ -310,7 +310,7 @@ end Helpers
 
 section TableNr
 
-/-- **Table `\ref{Tb:nr}` ($n = 1$, real part)** (`arXiv:2402.09287v4`, Section 4):
+/-- **Table `\ref{Tb:nr}` ($n = 1$, real part)** (`arXiv:2402.09287v1`, Section 4):
 $W(\mathrm{Re}(V)) = [0, 1/2]$. -/
 theorem numericalRange_realPart_volterra :
     (ℜ (volterraL2CLM ℂ) : Lp ℂ 2 unitIccMeasure →L[ℂ] Lp ℂ 2 unitIccMeasure).numericalRange =
@@ -345,7 +345,7 @@ theorem numericalRange_realPart_volterra :
     rw [nonZero_eigenvalues_realPart_volterra, Set.mem_singleton_iff] at hmem
     subst hmem; norm_num
 
-/-- **Table `\ref{Tb:nr}` ($n = 1$, imaginary part)** (`arXiv:2402.09287v4`, Section 4):
+/-- **Table `\ref{Tb:nr}` ($n = 1$, imaginary part)** (`arXiv:2402.09287v1`, Section 4):
 $W(\mathrm{Im}(V)) = [-1/\pi, 1/\pi]$. -/
 theorem numericalRange_imaginaryPart_volterra :
     (ℑ (volterraL2CLM ℂ) : Lp ℂ 2 unitIccMeasure →L[ℂ] Lp ℂ 2 unitIccMeasure).numericalRange =
@@ -409,7 +409,7 @@ theorem numericalRange_imaginaryPart_volterra :
       exact div_nonpos_of_nonneg_of_nonpos zero_le_one this
     exact ⟨hge, hneg.trans (by positivity)⟩
 
-/-- **Table `\ref{Tb:nr}` ($n = 2$, real part)** (`arXiv:2402.09287v4`, Section 4):
+/-- **Table `\ref{Tb:nr}` ($n = 2$, real part)** (`arXiv:2402.09287v1`, Section 4):
 $W(\mathrm{Re}(V^2)) = [-1/\pi^2, 1/(4\rho^2)]$ where $\rho > 0$ satisfies $\coth \rho = \rho$. -/
 theorem numericalRange_realPart_volterraSq {ρ : ℝ} (hρ : 0 < ρ)
     (hcoth : Real.cosh ρ / Real.sinh ρ = ρ) :
@@ -493,7 +493,7 @@ theorem numericalRange_realPart_volterraSq {ρ : ℝ} (hρ : 0 < ρ)
       div_nonpos_of_nonpos_of_nonneg (by norm_num) (by positivity)
     exact ⟨hge, hneg.trans (by positivity)⟩
 
-/-- **Table `\ref{Tb:nr}` ($n = 2$, imaginary part)** (`arXiv:2402.09287v4`, Section 4):
+/-- **Table `\ref{Tb:nr}` ($n = 2$, imaginary part)** (`arXiv:2402.09287v1`, Section 4):
 $W(\mathrm{Im}(V^2)) = [-\sqrt{3}/12, \sqrt{3}/12]$. -/
 theorem numericalRange_imaginaryPart_volterraSq :
     (ℑ (volterraL2CLM ℂ ^ 2) : Lp ℂ 2 unitIccMeasure →L[ℂ] Lp ℂ 2 unitIccMeasure).numericalRange =
@@ -529,7 +529,7 @@ theorem numericalRange_imaginaryPart_volterraSq :
     · exact ⟨hab, le_rfl⟩
     · exact ⟨le_rfl, hab⟩
 
-/-- **Table `\ref{Tb:nr}` ($n = 3$, real part)** (`arXiv:2402.09287v4`, Section 4):
+/-- **Table `\ref{Tb:nr}` ($n = 3$, real part)** (`arXiv:2402.09287v1`, Section 4):
 $W(\mathrm{Re}(V^3)) = [-1/24, 1/48 + \sqrt{5}/80]$. -/
 theorem numericalRange_realPart_volterraCube :
     (ℜ (volterraL2CLM ℂ ^ 3) : Lp ℂ 2 unitIccMeasure →L[ℂ] Lp ℂ 2 unitIccMeasure).numericalRange =
@@ -570,7 +570,7 @@ theorem numericalRange_realPart_volterraCube :
     · simp only [Complex.ofReal_re]; exact ⟨hab, le_rfl⟩
     · simp only [Complex.ofReal_re]; exact ⟨by linarith, by linarith⟩
 
-/-- **Table `\ref{Tb:nr}` ($n = 4$, imaginary part)** (`arXiv:2402.09287v4`, Section 4):
+/-- **Table `\ref{Tb:nr}` ($n = 4$, imaginary part)** (`arXiv:2402.09287v1`, Section 4):
 $W(\mathrm{Im}(V^4)) = [-\sqrt{1575 + 84\sqrt{345}}/5040, \sqrt{1575 + 84\sqrt{345}}/5040]$. -/
 theorem numericalRange_imaginaryPart_volterraPowFour :
     (ℑ (volterraL2CLM ℂ ^ 4) : Lp ℂ 2 unitIccMeasure →L[ℂ] Lp ℂ 2 unitIccMeasure).numericalRange =
@@ -627,7 +627,7 @@ end TableNr
 
 section TheoremNrAndAccretivity
 
-/-- **Theorem `\ref{T:nr}` (real part)** (`arXiv:2402.09287v4`, Section 4): for every $n \ge 1$,
+/-- **Theorem `\ref{T:nr}` (real part)** (`arXiv:2402.09287v1`, Section 4): for every $n \ge 1$,
 $[-(n - 1)/(3(n + 3)(n + 1)!), \|\mathrm{Re}(V^n)\|] \subseteq W(\mathrm{Re}(V^n))
 \subseteq [-\|\mathrm{Re}(V^n)\|, \|\mathrm{Re}(V^n)\|]$. -/
 theorem numericalRange_realPart_volterraPow_bounds {n : ℕ} (hn : 1 ≤ n) :
@@ -719,7 +719,7 @@ theorem numericalRange_realPart_volterraPow_bounds {n : ℕ} (hn : 1 ≤ n) :
       (Complex.abs_re_le_norm z).trans (S.norm_le_opNorm_of_mem_numericalRange hz)
     exact ⟨z.re, abs_le.mp habs, Complex.ext rfl hzim.symm⟩
 
-/-- **Theorem `\ref{T:nr}` (imaginary part)** (`arXiv:2402.09287v4`, Section 4):
+/-- **Theorem `\ref{T:nr}` (imaginary part)** (`arXiv:2402.09287v1`, Section 4):
 for every $n \ge 1$, $W(\mathrm{Im}(V^n)) = [-\|\mathrm{Im}(V^n)\|, \|\mathrm{Im}(V^n)\|]$. -/
 theorem numericalRange_imaginaryPart_volterraPow {n : ℕ} (hn : 1 ≤ n) :
     (ℑ (volterraL2CLM ℂ ^ n) : Lp ℂ 2 unitIccMeasure →L[ℂ] Lp ℂ 2 unitIccMeasure).numericalRange =
@@ -757,7 +757,7 @@ theorem numericalRange_imaginaryPart_volterraPow {n : ℕ} (hn : 1 ≤ n) :
   have hle : ‖ν‖ ≤ ‖S‖ := (eigenvalue_real_and_abs_le_opNorm_of_isSelfAdjoint hS_sa hν).2
   exact abs_le.mp ((Complex.abs_re_le_norm ν).trans hle)
 
-/-- **Accretivity of $V$** (`arXiv:2402.09287v4`, Section 4, line 674): the classical Volterra
+/-- **Accretivity of $V$** (`arXiv:2402.09287v1`, Section 4, line 674): the classical Volterra
 operator $V$ on $L^2([0, 1]; \mathbb{C})$ is accretive. -/
 theorem isAccretive_volterraL2CLM : isAccretive (volterraL2CLM ℂ) := by
   rw [isAccretive_iff_forall_re_inner_nonneg]
@@ -791,7 +791,7 @@ theorem isAccretive_volterraL2CLM : isAccretive (volterraL2CLM ℂ) := by
     rw [hscale, Complex.re_ofReal_mul]
     exact mul_nonneg (sq_nonneg ‖f‖) hre_u
 
-/-- **Corollary (failure of accretivity for $V^n$, $n \ge 2$)** (`arXiv:2402.09287v4`, Section 4):
+/-- **Corollary (failure of accretivity for $V^n$, $n \ge 2$)** (`arXiv:2402.09287v1`, Section 4):
 for every $n \ge 2$, the power $V^n$ is not accretive on $L^2([0, 1]; \mathbb{C})$. -/
 theorem not_isAccretive_volterraL2CLM_pow {n : ℕ} (hn : 2 ≤ n) :
     ¬ isAccretive (volterraL2CLM ℂ ^ n) := by
@@ -818,7 +818,7 @@ theorem not_isAccretive_volterraL2CLM_pow {n : ℕ} (hn : 2 ≤ n) :
     exact ha_neg
   exact not_le.mpr hre_neg ((isAccretive_iff_forall_re_inner_nonneg _).mp hacc u)
 
-/-- **Corollary (failure of dissipativity for $V^n$, $n \ge 2$)** (`arXiv:2402.09287v4`, Section 4):
+/-- **Corollary (failure of dissipativity for $V^n$, $n \ge 2$)** (`arXiv:2402.09287v1`, Section 4):
 for every $n \ge 2$, the power $V^n$ is not dissipative on $L^2([0, 1]; \mathbb{C})$. -/
 theorem not_isDissipative_volterraL2CLM_pow {n : ℕ} (hn : 2 ≤ n) :
     ¬ isDissipative (volterraL2CLM ℂ ^ n) := by

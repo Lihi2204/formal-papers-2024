@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Attila Joó, "Hindrance from a wasteful
-   partial linkage", arXiv:2410.19583v1, https://arxiv.org/abs/2410.19583. Original paper
+   partial linkage", arXiv:2410.19583v2, https://arxiv.org/abs/2410.19583. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2410_19583.UnpopularElimination
 # Section 3.2 (Part 2): Key Lemma and Corollaries for Unpopular Elimination
 
 Continuation of Section 3.2 of Attila Joó, *Hindrance from a wasteful partial linkage*
-(`arXiv:2410.19583v1`), formalized under standard Lean axioms. Building on the recursive sequence
+(`arXiv:2410.19583v2`), formalized under standard Lean axioms. Building on the recursive sequence
 `iterWeb` and `no_lot_trail_to_Un` (`clm: no lot trail to Un`) from `UnpopularElimination.lean`,
 this module establishes:
 
@@ -46,7 +46,7 @@ this module establishes:
 
 ## Source correspondence
 
-- Section 3.2 (`arXiv:2410.19583v1`): `lem: key lemma` (`iterWeb_key_no_kappa`),
+- Section 3.2 (`arXiv:2410.19583v2`): `lem: key lemma` (`iterWeb_key_no_kappa`),
   `cor: few arrives to A` (`card_hatB_inter_hatA_lt`), `cor: less than k lose`
   (`card_lose_augmenting_lt`), `cor: On grows` (`popularSet_mono`), and `cor: On small`
   (`card_popularSet_lt`). Note that regularity `(hreg : (#↥L.hatA).IsRegular)` alone already
@@ -55,7 +55,7 @@ this module establishes:
 
 ## Formalization Notes
 
-All five statements in this module hold verbatim as stated in `arXiv:2410.19583v1`. Two local
+All five statements in this module hold verbatim as stated in `arXiv:2410.19583v2`. Two local
 case-analysis steps in the paper's proofs (`lem: key lemma` lines 554–564, where an
 $\mathcal{L}_n$-alternating trail that is $\mathcal{L}_{n+1}$-augmenting but not
 $\mathcal{L}_n$-augmenting can also terminate in
@@ -88,7 +88,7 @@ def IsAlternatingTo (M : PartiallyLinkedWeb V) (W : Set V) (T : Trail V) : Prop 
 lemma isAlternatingTo_def (M : PartiallyLinkedWeb V) (W : Set V) (T : Trail V) :
     IsAlternatingTo M W T = (IsAlternatingTrail M T ∧ T.terVert ∈ W) := rfl
 
-/-- Key induction lemma (`arXiv:2410.19583v1`, Section 3.2, `lem: key lemma`):
+/-- Key induction lemma (`arXiv:2410.19583v2`, Section 3.2, `lem: key lemma`):
 if `κ := #↥L.hatA` is regular and `#↥L.hatB < κ`, then for every $n < \omega$:
 - `(i_n)` there is no `κ`-sized set of disjoint `(iterWeb L n)`-augmenting trails;
 - `(ii_n)` there is no `κ`-sized set of disjoint `(iterWeb L n)`-alternating
@@ -794,7 +794,7 @@ theorem iterWeb_key_no_kappa (L : PartiallyLinkedWeb V)
   exact ⟨h1n, hstep_ii n h1n⟩
 
 /-- `#↥((iterWeb L n).hatB ∩ L.hatA) < #↥L.hatA` for every $n < \omega$ when `#↥L.hatA` is regular
-and `#↥L.hatB < #↥L.hatA` (`arXiv:2410.19583v1`, Section 3.2, `cor: few arrives to A`). -/
+and `#↥L.hatB < #↥L.hatA` (`arXiv:2410.19583v2`, Section 3.2, `cor: few arrives to A`). -/
 theorem card_hatB_inter_hatA_lt (L : PartiallyLinkedWeb V)
     (hreg : (#↥L.hatA).IsRegular) (hBA : #↥L.hatB < #↥L.hatA)
     (n : ℕ) :
@@ -815,7 +815,7 @@ theorem card_hatB_inter_hatA_lt (L : PartiallyLinkedWeb V)
 
 /-- If `v ∈ (iterWeb L n).popularSet` and `𝒯` is a `v`-joint `#↥L.hatA`-set of
 `(iterWeb L n)`-augmenting trails, then strictly fewer than `#↥L.hatA` trails in `𝒯` fail to be
-`(iterWeb L (n + 1))`-augmenting (`arXiv:2410.19583v1`, Section 3.2, `cor: less than k lose`). -/
+`(iterWeb L (n + 1))`-augmenting (`arXiv:2410.19583v2`, Section 3.2, `cor: less than k lose`). -/
 theorem card_lose_augmenting_lt (L : PartiallyLinkedWeb V)
     (hreg : (#↥L.hatA).IsRegular) (hBA : #↥L.hatB < #↥L.hatA)
     (n : ℕ) {v : V} (hvO : v ∈ (iterWeb L n).popularSet)
@@ -1079,7 +1079,7 @@ theorem card_lose_augmenting_lt (L : PartiallyLinkedWeb V)
 
 /-- `(iterWeb L n).popularSet ⊆ (iterWeb L (n + 1)).popularSet` for every $n < \omega$ when
 `#↥L.hatA` is regular and `#↥L.hatB < #↥L.hatA`
-(`arXiv:2410.19583v1`, Section 3.2, `cor: On grows`). -/
+(`arXiv:2410.19583v2`, Section 3.2, `cor: On grows`). -/
 theorem popularSet_mono (L : PartiallyLinkedWeb V)
     (hreg : (#↥L.hatA).IsRegular) (hBA : #↥L.hatB < #↥L.hatA)
     (n : ℕ) :
@@ -1115,7 +1115,7 @@ theorem popularSet_mono (L : PartiallyLinkedWeb V)
     exact hT.2 ⟨hT.1, hnot⟩
 
 /-- `#↥(iterWeb L n).popularSet < #↥L.hatA` for every $n < \omega$ when `#↥L.hatA` is regular and
-`#↥L.hatB < #↥L.hatA` (`arXiv:2410.19583v1`, Section 3.2, `cor: On small`). -/
+`#↥L.hatB < #↥L.hatA` (`arXiv:2410.19583v2`, Section 3.2, `cor: On small`). -/
 theorem card_popularSet_lt (L : PartiallyLinkedWeb V)
     (hreg : (#↥L.hatA).IsRegular) (hBA : #↥L.hatB < #↥L.hatA) :
     ∀ n : ℕ, #↥(iterWeb L n).popularSet < #↥L.hatA

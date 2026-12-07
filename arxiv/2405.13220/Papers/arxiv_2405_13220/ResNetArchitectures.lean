@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matthias Chung, Emma Hart, Julianne Chung,
    Bas Peters, Eldad Haber, "Paired Autoencoders for Likelihood-free Estimation in Inverse
-   Problems", arXiv:2405.13220 (v1), https://arxiv.org/abs/2405.13220v1. Original paper copyright
+   Problems", arXiv:2405.13220 (v2), https://arxiv.org/abs/2405.13220v2. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Analysis.Calculus.ContDiff.WithLp
 This module formalizes the convolutional residual-network (ResNet) encoder and decoder
 architectures from Appendix 7.3 (`\label{sub:seismicdetails}`, Equations (19)–(21) and Tables 2–3)
 of Matthias Chung, Emma Hart, Julianne Chung, Bas Peters, and Eldad Haber, *Paired Autoencoders
-for Likelihood-free Estimation in Inverse Problems* (`arXiv:2405.13220v1`), under standard Lean
+for Likelihood-free Estimation in Inverse Problems* (`arXiv:2405.13220v2`), under standard Lean
 axioms, reusing `NeuralNetwork.*` convolutions, batch normalization, SiLU (`NeuralNetwork.swish`),
 average pooling, nearest-neighbor upsampling, and ResNet stability theorems.
 

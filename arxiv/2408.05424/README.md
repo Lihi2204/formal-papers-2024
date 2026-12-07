@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2408.05424` — *Bounds on the Inverse symmetric division deg index and the relation with other topological indices of graphs*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of all results in Kinkar Chandra Das,
 B. R. Rakshith, and Wojciech Macek, *Bounds on the Inverse symmetric division deg index and the
 relation with other topological indices of graphs* (`arXiv:2408.05424`, submitted 2024-08-09).
@@ -207,7 +209,7 @@ labels are listed briefly under [Formalization Notes](#formalization-notes).
 - **Authors**: Kinkar Chandra Das, B. R. Rakshith, Wojciech Macek
 - **Copyright**: Copyright © 2024 Kinkar Chandra Das, B. R. Rakshith, and Wojciech Macek (retained
   under the source paper license)
-- **Source**: [arXiv:2408.05424](https://arxiv.org/abs/2408.05424) (`arXiv:2408.05424`,
+- **Source**: [arXiv:2408.05424v1](https://arxiv.org/abs/2408.05424) (`arXiv:2408.05424`,
   submitted 2024-08-09; `main.tex`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0),
   [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/)

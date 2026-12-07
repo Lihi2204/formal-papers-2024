@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seyeon Kim, Joonhun Lee, Namhoon Cho,
    Sungjun Han, Wooseop Hwang, "Generalized Gaussian Temporal Difference Error for
-   Uncertainty-aware Reinforcement Learning", arXiv:2408.02295 (v1),
+   Uncertainty-aware Reinforcement Learning", arXiv:2408.02295 (v4),
    https://arxiv.org/abs/2408.02295. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -35,7 +35,7 @@ import TauCeti.Analysis.Bochner.BochnerTheorem
 This module formalizes the kernel positive-definiteness theorem, shape-dependent moment
 properties, and second-order stochastic dominance theorem for the Generalized Gaussian
 Distribution (GGD) in Section 3.1 (`ssec:ggd`, `sssec:theoretical`) and Appendix C
-(`apdx:proof:ggd-nll`, `apdx:proof:ssd`) of `arXiv:2408.02295v1`.
+(`apdx:proof:ggd-nll`, `apdx:proof:ssd`) of `arXiv:2408.02295v4`.
 
 ## Main declarations
 
@@ -66,7 +66,7 @@ Distribution (GGD) in Section 3.1 (`ssec:ggd`, `sssec:theoretical`) and Appendix
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2408.02295v1`):
+* `main.tex` (`arXiv:2408.02295v4`):
   - Section 3.1 (`\label{ssec:ggd}`), Remark `\label{rem:beta-head}` and
     `\label{rem:aleatoric-unc}`: leptokurticity, variance monotonicity on $(0, 2]$, and
     non-monotonicity on $(0, \infty)$.

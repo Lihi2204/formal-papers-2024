@@ -1,5 +1,7 @@
 # Beurling Density Theorems for Sampling and Interpolation on the Flat Cylinder
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Luís Daniel Abreu, Franz Luef, and Mohammed Ziyat, *"Beurling density
 theorems for sampling and interpolation on the flat cylinder"*, `arXiv:2412.21094v2`.
 

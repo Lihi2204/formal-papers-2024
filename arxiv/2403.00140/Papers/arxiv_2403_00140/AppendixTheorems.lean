@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Polina Arsenteva, Mohamed Amine Benadjaoud,
    Hervé Cardot, "Bootstrap inference for linear regression between variables that are never
-   jointly observed: application in in vivo experiments", arXiv:2403.00140 (v1),
+   jointly observed: application in in vivo experiments", arXiv:2403.00140 (v4),
    https://arxiv.org/abs/2403.00140. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import PaperLib.Statistics.Resampling.BootstrapCLTExt
 This module formalizes Appendix A (`\section{Some classical theorems in asymptotic statistics}`)
 of Polina Arsenteva, Mohamed Amine Benadjaoud, and Hervé Cardot, *"Bootstrap inference for linear
 regression between variables that are never jointly observed: application in in vivo
-experiments"*, `arXiv:2403.00140v1`, under standard Lean axioms:
+experiments"*, `arXiv:2403.00140v4`, under standard Lean axioms:
 
 1. **Continuous Mapping Theorem**: transfer of convergence in distribution, convergence in
    probability, and almost-sure convergence under maps continuous on a probability-`1` locus `C`.
@@ -66,7 +66,7 @@ experiments"*, `arXiv:2403.00140v1`, under standard Lean axioms:
 
 ## Source correspondence
 
-Source: `Vivo_LR_11-24.tex` (`arXiv:2403.00140v1`).
+Source: `Vivo_LR_11-24.tex` (`arXiv:2403.00140v4`).
 
 - Continuous mapping theorem (`Vivo_LR_11-24.tex:508-511`): `continuousMapping_inDistribution`,
   `continuousMapping_inProb`, `continuousMapping_ae`, `continuousMapping_inDistribution_real`,

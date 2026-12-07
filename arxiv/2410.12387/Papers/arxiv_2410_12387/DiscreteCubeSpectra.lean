@@ -46,7 +46,7 @@ the integer-lift Fourier zero-set restriction (`\label{few-zeros}`).
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2410.12387v1`), §7 (`\label{sec:no-cube}`,
+* `main.tex` (`arXiv:2410.12387v2`), §7 (`\label{sec:no-cube}`,
   lines 995–1146): `\label{eq:iso}`, `\label{eq:h0}`, $\Gamma_0$, $\Lambda_0$, $\phi(H_0)$,
   $\Gamma_0'$, $\Lambda_0'$, and `\label{few-zeros}`.
 -/

@@ -1,5 +1,7 @@
 # Boolean Logic as an Error feedback mechanism (`arXiv:2401.16418`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete Lean 4 formalization of Louis Leconte,
 *Boolean Logic as an Error feedback mechanism* (`arXiv:2401.16418`), proving all mathematical
 definitions, Section 2 algebraic equivalences, Lemmas 3.6 and 3.7, and Theorem 3.1 in full under
@@ -11,7 +13,7 @@ non-degenerate `d = 2` joint-hypothesis witness and compiling formalization-note
 - **Title**: *Boolean Logic as an Error feedback mechanism*
 - **Author(s)**: Louis Leconte
 - **Copyright**: Copyright © 2024 Louis Leconte (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2401.16418 (`arXiv:2401.16418`)
+- **Source**: https://arxiv.org/abs/2401.16418 (`arXiv:2401.16418v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:
   https://creativecommons.org/licenses/by/4.0/legalcode)

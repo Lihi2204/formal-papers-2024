@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniele Lotito, Miriam Aquaro, Chiara
    Marullo, "Learning in Associative Networks through Pavlovian Dynamics", arXiv:2405.03823
-   (v1), https://arxiv.org/abs/2405.03823. Original paper copyright (c) 2024 the author(s),
+   (v3), https://arxiv.org/abs/2405.03823. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecificLimits.Normed
 # Deterministic Continuous and Discrete Pavlovian Convergence
 
 Formalization of Sec. `\ref{sec:continuous}`, Sec. `\ref{sec:discrete}`, and App. `\ref{sec:appB}`
-of Lotito–Aquaro–Marullo (`arXiv:2405.03823v1`), with Case-1 repairs and counterexamples (lines
+of Lotito–Aquaro–Marullo (`arXiv:2405.03823v3`), with Case-1 repairs and counterexamples (lines
 316, 775, 788, 811, and 817). Main results: `pavlovContinuousSol`, `pavlovContinuousSol_unique`,
 `pavlovContinuousSol_tendsto`, `singlePattern_steadyState_tendsto_hebb`,
 `temporalAverage_piecewise_aligned`, `temporalAverage_uniform_tendsto_hebb`,

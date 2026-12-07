@@ -43,11 +43,11 @@ semi-discrete free-energy dissipation) of Rainey Lyons, Grigor Nika, and Adrian 
 
 ## Source correspondence
 
-- Section 3.4, Eq. (20) (`\label{Eq:NegativeInnerPotential}`, lines 376--392):
+- Section 3.4, Eq. (20) (`nonlocal_CHv2.tex:376-392`):
   `IsSchemeStep.discreteInner_sub_chemPot_eq`,
   `IsSchemeStep.discreteInner_sub_chemPot_le_neg_min_sq`,
   `IsSchemeStep.discreteInner_sub_chemPot_nonpos`.
-- Section 3.4, Theorem 3.2 and Eq. (21) (`\label{Eq:PsuEnergyDiff}`, lines 369--419):
+- Section 3.4, Theorem 3.2 and Eq. (21) (`nonlocal_CHv2.tex:369-419`):
   `IsSchemeStep.pseudoEnergy_sub_le_sharp`, `IsSchemeStep.pseudoEnergy_sub_le_on`,
   `IsSchemeStep.pseudoEnergy_sub_le`, `IsSchemeStep.pseudoEnergy_sub_le_of_cellAvg`.
 - Section 3.4, Remark 3.1 / Theorem 3.3 (lines 421--440):

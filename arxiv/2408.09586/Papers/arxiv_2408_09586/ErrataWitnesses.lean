@@ -18,12 +18,12 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 
 /-!
-# Counterexample Witnesses for Compiled-Source Discrepancies (`arXiv:2408.09586v1`)
+# Counterexample Witnesses for Compiled-Source Discrepancies (`arXiv:2408.09586v2`)
 
 Concrete counterexample theorems on `Ω = B_1(0) ⊂ ℝ^3` (`n = 3 > 2`, `s = 1 / 2`,
 `q = 5 / 2 ∈ (2, 2^*_s) = (2, 3)`, `r = 5 > n + 1 = 4`, `μ = 5 / 2`, `K(x) = ‖x‖^{-4}`) for the
 four mathematical discrepancies in `main.tex`
-(`arXiv:2408.09586v1`), under standard Lean axioms:
+(`arXiv:2408.09586v2`), under standard Lean axioms:
 
 1. `erratum_energy_primitive_mismatch`: directional derivatives of `nonlocalEnergyLiteral` and
    `localEnergyLiteral` differ from
@@ -33,15 +33,15 @@ four mathematical discrepancies in `main.tex`
    control sets `Z_{ad}` and `Z^{loc}_{ad}`, converges strongly in `W^{1,5}(B_1(0) × (-M, M))`
    and uniformly on
    `B_1(0) × (-M, M)` for every `M > 0` to `0`, yet `0 ∉ Z_{ad}` and `0 ∉ Z^{loc}_{ad}`, refuting
-   `\label{lem: closedAndConvex}` and `\label{lem: closedAndConvexL}`.
+   Lemmas 3.1 and 3.2.
 3. `erratum_local_lsc_global_min_vacuous`: for every `g ∈ Z^{loc}_{ad}` on `B_1(0) ⊂ ℝ^3`,
    `localEnergy` is unbounded below along `v = R • φ` as `R → ∞`, so the literal global-minimizer
-   hypothesis `\eqref{eq: EnergiesLgIneq}` of `\label{lem: theLSCLemmaLoc}` is vacuously empty.
+   hypothesis Eq. (3.11) of Lemma 3.4 is vacuously empty.
 4. `erratum_a3_not_closed`: `g_k(x, t) = (k+1)^2 t^3 / (1 + (k+1)^2 t^2) + 10 |t|^{1/2} t`
    satisfies all conditions `A1`–`A4` (even with fixed `ω = 4`, `c₀ = 1`) and converges strongly in
    `W^{1,5}(B_1(0) × (-M, M))` and uniformly on `B_1(0) × (-M, M)` for every `M > 0` to
    `g_∞(x, t) = t + 10 |t|^{1/2} t`, yet `g_∞` violates `A3` (`lim_{t → 0} g_∞(x, t) / t = 1 ≠ 0`),
-   refuting the Moore–Osgood claim `\eqref{eq: closedAndConvexUnifConvEq2}` in Lemmas 3.1–3.2.
+   refuting the Moore–Osgood claim Eq. (3.2) in Lemmas 3.1–3.2.
 -/
 
 public section
@@ -60,24 +60,24 @@ private abbrev E3 := EuclideanSpace ℝ (Fin 3)
 section Ball3Carriers
 
 /-- Open unit ball `Ω = B_1(0) ⊂ ℝ^3` (`n = 3 > 2`). -/
-@[expose] def Ω_ball3 : Opens (EuclideanSpace ℝ (Fin 3)) := ⟨Metric.ball 0 1, Metric.isOpen_ball⟩
+@[expose] def ball3 : Opens (EuclideanSpace ℝ (Fin 3)) := ⟨Metric.ball 0 1, Metric.isOpen_ball⟩
 
 @[simp, grind =]
-theorem coe_Ω_ball3 : (Ω_ball3 : Set (EuclideanSpace ℝ (Fin 3))) = Metric.ball 0 1 := rfl
+theorem coe_Ω_ball3 : (ball3 : Set (EuclideanSpace ℝ (Fin 3))) = Metric.ball 0 1 := rfl
 
 /-- Fractional Laplacian kernel `K(x) = ‖x‖^{-(3 + 2(1/2))} = ‖x‖^{-4}` on `ℝ^3`. -/
-@[expose] def K_frac3 : EuclideanSpace ℝ (Fin 3) → ℝ := fractionalKernel 3 (1 / 2)
+@[expose] def kFrac3 : EuclideanSpace ℝ (Fin 3) → ℝ := fractionalKernel 3 (1 / 2)
 
-private lemma K_frac3_def : K_frac3 = fractionalKernel 3 (1 / 2) := rfl
+private lemma kFrac3_def : kFrac3 = fractionalKernel 3 (1 / 2) := rfl
 
-theorem isAdmissibleKernel_K_frac3 : IsAdmissibleKernel 3 (1 / 2) K_frac3 :=
+theorem isAdmissibleKernel_K_frac3 : IsAdmissibleKernel 3 (1 / 2) kFrac3 :=
   isAdmissibleKernel_fractionalKernel (by decide) (by norm_num) (by norm_num)
 
-/-- Bundled Hilbert-space admissibility `Fact` for `XZeroSpace Ω_ball3 K_frac3`. -/
+/-- Bundled Hilbert-space admissibility `Fact` for `XZeroSpace ball3 kFrac3`. -/
 scoped instance instFactXZeroBall3 :
-    Fact (0 < 3 ∧ MeasurableSet (Ω_ball3 : Set (EuclideanSpace ℝ (Fin 3))) ∧
-      IsBounded (Ω_ball3 : Set (EuclideanSpace ℝ (Fin 3))) ∧
-      ∃ s : ℝ, 0 < s ∧ IsAdmissibleKernel 3 s K_frac3) :=
+    Fact (0 < 3 ∧ MeasurableSet (ball3 : Set (EuclideanSpace ℝ (Fin 3))) ∧
+      IsBounded (ball3 : Set (EuclideanSpace ℝ (Fin 3))) ∧
+      ∃ s : ℝ, 0 < s ∧ IsAdmissibleKernel 3 s kFrac3) :=
   XZeroSpace.fact_hilbert (by decide) measurableSet_ball Metric.isBounded_ball
     (by norm_num) isAdmissibleKernel_K_frac3
 
@@ -89,54 +89,54 @@ scoped instance instFactXZeroBall3 :
   rIn_pos := by norm_num
   rIn_lt_rOut := by norm_num
 
-private lemma bumpBall3_eq_zero_of_notMem {x : E3} (hx : x ∉ (Ω_ball3 : Set E3)) :
+private lemma bumpBall3_eq_zero_of_notMem {x : E3} (hx : x ∉ (ball3 : Set E3)) :
     bumpBall3 x = 0 := by
   rw [coe_Ω_ball3, Metric.mem_ball, not_lt] at hx
   exact bumpBall3.zero_of_le_dist (by dsimp [bumpBall3]; linarith)
 
 /-- Smooth test function `φ ∈ C_c^∞(B_1(0))` induced by `bumpBall3`. -/
-def bumpTestFun : 𝓓(Ω_ball3, ℝ) :=
+def bumpTestFun : 𝓓(ball3, ℝ) :=
   ⟨bumpBall3, bumpBall3.contDiff, bumpBall3.hasCompactSupport,
     bumpBall3.tsupport_eq.trans_subset
       (Metric.closedBall_subset_ball (by dsimp [bumpBall3]; norm_num))⟩
 
 /-- `H_0^1(B_1(0))` element represented by `bumpBall3`. -/
-def bumpH1Zero : H1ZeroSpace Ω_ball3 :=
-  ⟨TauCeti.W1p.ofTestFunctionₗ volume Ω_ball3 2 bumpTestFun,
+def bumpH1Zero : H1ZeroSpace ball3 :=
+  ⟨TauCeti.W1p.ofTestFunctionₗ volume ball3 2 bumpTestFun,
     TauCeti.W1p.ofTestFunctionₗ_mem_w1p0Submodule bumpTestFun⟩
 
 private lemma bumpH1Zero_value_ae :
-    TauCeti.W1p.value (bumpH1Zero : H1Space Ω_ball3) =ᵐ[volume.restrict (Ω_ball3 : Set _)]
+    TauCeti.W1p.value (bumpH1Zero : H1Space ball3) =ᵐ[volume.restrict (ball3 : Set _)]
       (bumpBall3 : E3 → ℝ) :=
   TauCeti.W1p.value_ofTestFunctionₗ_ae bumpTestFun
 
 private lemma bumpBall3_diff_memLp :
-    MemLp (fun z : E3 × E3 ↦ Real.sqrt (K_frac3 (z.1 - z.2)) * (bumpBall3 z.1 - bumpBall3 z.2))
+    MemLp (fun z : E3 × E3 ↦ Real.sqrt (kFrac3 (z.1 - z.2)) * (bumpBall3 z.1 - bumpBall3 z.2))
       2 (volume.prod volume) := by
   have _ : Nontrivial E3 := by
     rw [← Module.finrank_pos_iff (R := ℝ), finrank_euclideanSpace, Fintype.card_fin]; decide
   have hfin : Module.finrank ℝ E3 = 3 := by simp [finrank_euclideanSpace]
-  have hK_meas : Measurable K_frac3 := continuous_norm.measurable.pow_const _
+  have hK_meas : Measurable kFrac3 := continuous_norm.measurable.pow_const _
   have haesm : AEStronglyMeasurable
-      (fun z : E3 × E3 ↦ Real.sqrt (K_frac3 (z.1 - z.2)) * (bumpBall3 z.1 - bumpBall3 z.2))
+      (fun z : E3 × E3 ↦ Real.sqrt (kFrac3 (z.1 - z.2)) * (bumpBall3 z.1 - bumpBall3 z.2))
       (volume.prod volume) :=
     ((Real.continuous_sqrt.measurable.comp (hK_meas.comp (measurable_fst.sub measurable_snd))).mul
       ((bumpBall3.continuous.comp continuous_fst).sub
         (bumpBall3.continuous.comp continuous_snd)).measurable).aestronglyMeasurable
   rw [memLp_two_iff_integrable_sq haesm]
-  let F : E3 × E3 → ℝ := fun z ↦ K_frac3 (z.1 - z.2) * (bumpBall3 z.1 - bumpBall3 z.2) ^ 2
+  let F : E3 × E3 → ℝ := fun z ↦ kFrac3 (z.1 - z.2) * (bumpBall3 z.1 - bumpBall3 z.2) ^ 2
   rw [(show (fun z : E3 × E3 ↦
-      (Real.sqrt (K_frac3 (z.1 - z.2)) * (bumpBall3 z.1 - bumpBall3 z.2)) ^ 2) = F by
-    ext z; rw [mul_pow, Real.sq_sqrt (K_frac3_def ▸ fractionalKernel_nonneg 3 (1 / 2) _)])]
+      (Real.sqrt (kFrac3 (z.1 - z.2)) * (bumpBall3 z.1 - bumpBall3 z.2)) ^ 2) = F by
+    ext z; rw [mul_pow, Real.sq_sqrt (kFrac3_def ▸ fractionalKernel_nonneg 3 (1 / 2) _)])]
   have hF_meas : Measurable F := (hK_meas.comp (measurable_fst.sub measurable_snd)).mul
     (((bumpBall3.continuous.comp continuous_fst).sub
       (bumpBall3.continuous.comp continuous_snd)).measurable.pow_const 2)
   have hind_ae :
-      (Ω_ball3 : Set E3).indicator (TauCeti.W1p.value (bumpH1Zero : H1Space Ω_ball3)) =ᵐ[volume]
+      (ball3 : Set E3).indicator (TauCeti.W1p.value (bumpH1Zero : H1Space ball3)) =ᵐ[volume]
         (bumpBall3 : E3 → ℝ) := by
-    filter_upwards [(ae_restrict_iff' Ω_ball3.isOpen.measurableSet).mp bumpH1Zero_value_ae]
+    filter_upwards [(ae_restrict_iff' ball3.isOpen.measurableSet).mp bumpH1Zero_value_ae]
       with x hx
-    by_cases hxΩ : x ∈ (Ω_ball3 : Set E3)
+    by_cases hxΩ : x ∈ (ball3 : Set E3)
     · rw [Set.indicator_of_mem hxΩ, hx hxΩ]
     · rw [Set.indicator_of_notMem hxΩ, bumpBall3_eq_zero_of_notMem hxΩ]
   have hg_lt : TauCeti.gagliardoEnergy 2 (1 / 2) Set.univ (bumpBall3 : E3 → ℝ) < ⊤ := by
@@ -163,19 +163,19 @@ private lemma bumpBall3_diff_memLp :
         ← ENNReal.ofReal_rpow_of_pos hpos, ← Real.eNorm_eq_ofReal hpos.le, eNorm_norm,
         ENNReal.div_eq_inv_mul, mul_comm, ENNReal.rpow_neg]; norm_num; ring
   exact ((lintegral_congr fun z ↦ Real.eNorm_eq_ofReal
-    (mul_nonneg (K_frac3_def ▸ fractionalKernel_nonneg 3 (1 / 2) _) (sq_nonneg _))).trans
+    (mul_nonneg (kFrac3_def ▸ fractionalKernel_nonneg 3 (1 / 2) _) (sq_nonneg _))).trans
     hton).trans_lt hg_lt
 
 private lemma bumpBall3_val_memLp : MemLp (bumpBall3 : E3 → ℝ) 2 volume :=
   bumpBall3.continuous.memLp_of_hasCompactSupport bumpBall3.hasCompactSupport
 
 /-- `\widetilde{X}(ℝ^3)` element represented by `bumpBall3`. -/
-def bumpXZero : XZeroSpace (Ω_ball3 : Set (EuclideanSpace ℝ (Fin 3))) K_frac3 where
+def bumpXZero : XZeroSpace (ball3 : Set (EuclideanSpace ℝ (Fin 3))) kFrac3 where
   val := bumpBall3_val_memLp.toLp _
   diff := bumpBall3_diff_memLp.toLp _
   ae_zero_compl := by
     filter_upwards [ae_restrict_of_ae (MemLp.coeFn_toLp bumpBall3_val_memLp),
-      ae_restrict_mem (μ := volume) Ω_ball3.isOpen.measurableSet.compl] with x hx hcompl
+      ae_restrict_mem (μ := volume) ball3.isOpen.measurableSet.compl] with x hx hcompl
     rw [hx]; exact bumpBall3_eq_zero_of_notMem hcompl
   diff_ae := by
     have hval := MemLp.coeFn_toLp bumpBall3_val_memLp
@@ -186,7 +186,7 @@ private lemma bumpXZero_val_ae : bumpXZero.val =ᵐ[volume] (bumpBall3 : E3 → 
   MemLp.coeFn_toLp bumpBall3_val_memLp
 
 private lemma integral_bumpBall3_rpow_pos :
-    0 < ∫ x in (Ω_ball3 : Set E3), |(bumpBall3 : E3 → ℝ) x| ^ (5 / 2 : ℝ) := by
+    0 < ∫ x in (ball3 : Set E3), |(bumpBall3 : E3 → ℝ) x| ^ (5 / 2 : ℝ) := by
   have hcont : Continuous (fun x : E3 ↦ |(bumpBall3 : E3 → ℝ) x| ^ (5 / 2 : ℝ)) :=
     (bumpBall3.continuous.abs).rpow_const fun _ ↦ Or.inr (by norm_num)
   rw [coe_Ω_ball3, setIntegral_pos_iff_support_of_nonneg_ae
@@ -198,29 +198,29 @@ private lemma integral_bumpBall3_rpow_pos :
   rw [Function.mem_support, bumpBall3.one_of_mem_closedBall
     (Metric.mem_closedBall_self (by dsimp [bumpBall3]; norm_num))]; norm_num
 
-/-- Non-triviality `bumpH1Zero ≠ 0` in `H1ZeroSpace Ω_ball3`. -/
+/-- Non-triviality `bumpH1Zero ≠ 0` in `H1ZeroSpace ball3`. -/
 theorem bumpH1Zero_ne_zero : bumpH1Zero ≠ 0 := by
   intro h0
-  have hae : (bumpBall3 : E3 → ℝ) =ᵐ[volume.restrict (Ω_ball3 : Set E3)] 0 := by
-    have hval0 : TauCeti.W1p.value (bumpH1Zero : H1Space Ω_ball3) = 0 := by
+  have hae : (bumpBall3 : E3 → ℝ) =ᵐ[volume.restrict (ball3 : Set E3)] 0 := by
+    have hval0 : TauCeti.W1p.value (bumpH1Zero : H1Space ball3) = 0 := by
       rw [h0, ← TauCeti.W1p.valueL_apply, Submodule.coe_zero, map_zero]
     filter_upwards [bumpH1Zero_value_ae,
-      Lp.coeFn_zero ℝ 2 (volume.restrict (Ω_ball3 : Set E3))] with x hx1 hx2
+      Lp.coeFn_zero ℝ 2 (volume.restrict (ball3 : Set E3))] with x hx1 hx2
     rw [← hx1, hval0, hx2]
-  have hint0 : ∫ x in (Ω_ball3 : Set E3), |(bumpBall3 : E3 → ℝ) x| ^ (5 / 2 : ℝ) = 0 :=
+  have hint0 : ∫ x in (ball3 : Set E3), |(bumpBall3 : E3 → ℝ) x| ^ (5 / 2 : ℝ) = 0 :=
     integral_eq_zero_of_ae (hae.mono fun x hx ↦ by
       dsimp only; rw [hx, Pi.zero_apply, abs_zero, Real.zero_rpow (by norm_num)])
   linarith [integral_bumpBall3_rpow_pos]
 
-/-- Non-triviality `bumpXZero ≠ 0` in `XZeroSpace Ω_ball3 K_frac3`. -/
+/-- Non-triviality `bumpXZero ≠ 0` in `XZeroSpace ball3 kFrac3`. -/
 theorem bumpXZero_ne_zero : bumpXZero ≠ 0 := by
   intro h0
-  have hae : (bumpBall3 : E3 → ℝ) =ᵐ[volume.restrict (Ω_ball3 : Set E3)] 0 := by
+  have hae : (bumpBall3 : E3 → ℝ) =ᵐ[volume.restrict (ball3 : Set E3)] 0 := by
     have hval0 : bumpXZero.val = 0 := by rw [h0, XZeroSpace.val_zero]
     filter_upwards [ae_restrict_of_ae bumpXZero_val_ae,
       ae_restrict_of_ae (Lp.coeFn_zero ℝ 2 (volume : Measure E3))] with x hx1 hx2
     rw [← hx1, hval0, hx2]
-  have hint0 : ∫ x in (Ω_ball3 : Set E3), |(bumpBall3 : E3 → ℝ) x| ^ (5 / 2 : ℝ) = 0 :=
+  have hint0 : ∫ x in (ball3 : Set E3), |(bumpBall3 : E3 → ℝ) x| ^ (5 / 2 : ℝ) = 0 :=
     integral_eq_zero_of_ae (hae.mono fun x hx ↦ by
       dsimp only; rw [hx, Pi.zero_apply, abs_zero, Real.zero_rpow (by norm_num)])
   linarith [integral_bumpBall3_rpow_pos]
@@ -359,39 +359,39 @@ private lemma deriv_mismatch_of_scaling (fLit fPrim : ℝ → ℝ) (E I : ℝ)
       ((hasDerivAt_abs_one_add_rpow.const_mul (2 / 5 : ℝ)).mul_const I)).congr_of_eventuallyEq
       (Filter.Eventually.of_forall hPrim) |>.congr_deriv (by ring)⟩
 
-private lemma h1ZeroSpace_gradient_smul_norm_sq (c : ℝ) (u : H1ZeroSpace Ω_ball3) :
-    ‖TauCeti.W1p.gradient ((c • u : H1ZeroSpace Ω_ball3) : H1Space Ω_ball3)‖ ^ 2 =
-      c ^ 2 * ‖TauCeti.W1p.gradient (u : H1Space Ω_ball3)‖ ^ 2 := by
-  change ‖TauCeti.W1p.gradient (c • (u : H1Space Ω_ball3))‖ ^ 2 = _
+private lemma h1ZeroSpace_gradient_smul_norm_sq (c : ℝ) (u : H1ZeroSpace ball3) :
+    ‖TauCeti.W1p.gradient ((c • u : H1ZeroSpace ball3) : H1Space ball3)‖ ^ 2 =
+      c ^ 2 * ‖TauCeti.W1p.gradient (u : H1Space ball3)‖ ^ 2 := by
+  change ‖TauCeti.W1p.gradient (c • (u : H1Space ball3))‖ ^ 2 = _
   rw [← TauCeti.W1p.gradientL_apply, map_smul, TauCeti.W1p.gradientL_apply,
     norm_smul, Real.norm_eq_abs, mul_pow, sq_abs]
 
-private lemma h1ZeroSpace_value_smul_ae (c : ℝ) (φ : H1ZeroSpace Ω_ball3)
-    (hφ : TauCeti.W1p.value (φ : H1Space Ω_ball3) =ᵐ[volume.restrict (Ω_ball3 : Set _)]
+private lemma h1ZeroSpace_value_smul_ae (c : ℝ) (φ : H1ZeroSpace ball3)
+    (hφ : TauCeti.W1p.value (φ : H1Space ball3) =ᵐ[volume.restrict (ball3 : Set _)]
       (bumpBall3 : E3 → ℝ)) :
-    TauCeti.W1p.value ((c • φ : H1ZeroSpace Ω_ball3) : H1Space Ω_ball3) =ᵐ[
-      volume.restrict (Ω_ball3 : Set _)] fun x ↦ c * bumpBall3 x := by
-  change TauCeti.W1p.value (c • (φ : H1Space Ω_ball3)) =ᵐ[_] _
+    TauCeti.W1p.value ((c • φ : H1ZeroSpace ball3) : H1Space ball3) =ᵐ[
+      volume.restrict (ball3 : Set _)] fun x ↦ c * bumpBall3 x := by
+  change TauCeti.W1p.value (c • (φ : H1Space ball3)) =ᵐ[_] _
   rw [← TauCeti.W1p.valueL_apply, map_smul, TauCeti.W1p.valueL_apply]
-  filter_upwards [Lp.coeFn_smul c (TauCeti.W1p.value (φ : H1Space Ω_ball3)), hφ] with x hx1 hx2
+  filter_upwards [Lp.coeFn_smul c (TauCeti.W1p.value (φ : H1Space ball3)), hφ] with x hx1 hx2
   rw [hx1, Pi.smul_apply, smul_eq_mul, hx2]
 
-private lemma localEnergy_smul_eq (g : E3 → ℝ → ℝ) (c : ℝ) (u : H1ZeroSpace Ω_ball3) :
+private lemma localEnergy_smul_eq (g : E3 → ℝ → ℝ) (c : ℝ) (u : H1ZeroSpace ball3) :
     localEnergy g (c • u) =
-      (1 / 2 : ℝ) * c ^ 2 * ‖TauCeti.W1p.gradient (u : H1Space Ω_ball3)‖ ^ 2 -
-        ∫ x in (Ω_ball3 : Set E3), antiderivG g x
-          (TauCeti.W1p.value ((c • u : H1ZeroSpace Ω_ball3) : H1Space Ω_ball3) x) := by
+      (1 / 2 : ℝ) * c ^ 2 * ‖TauCeti.W1p.gradient (u : H1Space ball3)‖ ^ 2 -
+        ∫ x in (ball3 : Set E3), antiderivG g x
+          (TauCeti.W1p.value ((c • u : H1ZeroSpace ball3) : H1Space ball3) x) := by
   change (1 / 2 : ℝ) *
-      ‖TauCeti.W1p.gradient ((c • u : H1ZeroSpace Ω_ball3) : H1Space Ω_ball3)‖ ^ 2 -
-    ∫ x in (Ω_ball3 : Set E3), antiderivG g x
-      (TauCeti.W1p.value ((c • u : H1ZeroSpace Ω_ball3) : H1Space Ω_ball3) x) = _
+      ‖TauCeti.W1p.gradient ((c • u : H1ZeroSpace ball3) : H1Space ball3)‖ ^ 2 -
+    ∫ x in (ball3 : Set E3), antiderivG g x
+      (TauCeti.W1p.value ((c • u : H1ZeroSpace ball3) : H1Space ball3) x) = _
   exact (congrArg (· - _)
     (congrArg ((1 / 2 : ℝ) * ·) (h1ZeroSpace_gradient_smul_norm_sq c u))).trans
     (congrArg (· - _) (by ring))
 
 private lemma nonlocal_energy_deriv_mismatch (g : E3 → ℝ → ℝ) (I : ℝ)
     (hg : g = fun _ t ↦ |t| ^ (1 / 2 : ℝ) * t)
-    (hI : I = ∫ x in (Ω_ball3 : Set E3), |(bumpBall3 : E3 → ℝ) x| ^ (5 / 2 : ℝ)) :
+    (hI : I = ∫ x in (ball3 : Set E3), |(bumpBall3 : E3 → ℝ) x| ^ (5 / 2 : ℝ)) :
     HasDerivAt (fun h : ℝ ↦ nonlocalEnergyLiteral g ((1 + h) • bumpXZero))
       (‖bumpXZero‖ ^ 2 - (5 / 2 : ℝ) * I) 0 ∧
     HasDerivAt (fun h : ℝ ↦ nonlocalEnergy g ((1 + h) • bumpXZero))
@@ -402,7 +402,7 @@ private lemma nonlocal_energy_deriv_mismatch (g : E3 → ℝ → ℝ) (I : ℝ)
   have hnl_lit : ∀ h : ℝ, nonlocalEnergyLiteral g ((1 + h) • bumpXZero) =
       (1 / 2 : ℝ) * (1 + h) ^ 2 * ‖bumpXZero‖ ^ 2 - |1 + h| ^ (5 / 2 : ℝ) * I := fun h ↦ by
     change (1 / 2 : ℝ) * ‖(1 + h) • bumpXZero‖ ^ 2 -
-      ∫ x in (Ω_ball3 : Set E3),
+      ∫ x in (ball3 : Set E3),
         g x (((1 + h) • bumpXZero).val x) * ((1 + h) • bumpXZero).val x = _
     rw [hnl_norm, mul_assoc, hI, hg]; congr 1
     rw [← integral_const_mul]; refine integral_congr_ae ?_
@@ -414,7 +414,7 @@ private lemma nonlocal_energy_deriv_mismatch (g : E3 → ℝ → ℝ) (I : ℝ)
       (1 / 2 : ℝ) * (1 + h) ^ 2 * ‖bumpXZero‖ ^ 2 - (2 / 5 : ℝ) * |1 + h| ^ (5 / 2 : ℝ) * I :=
       fun h ↦ by
     change (1 / 2 : ℝ) * ‖(1 + h) • bumpXZero‖ ^ 2 -
-      ∫ x in (Ω_ball3 : Set E3), antiderivG g x (((1 + h) • bumpXZero).val x) = _
+      ∫ x in (ball3 : Set E3), antiderivG g x (((1 + h) • bumpXZero).val x) = _
     rw [hnl_norm, mul_assoc, hI, hg]; congr 1
     rw [← integral_const_mul]; refine integral_congr_ae ?_
     filter_upwards [ae_restrict_of_ae (Lp.coeFn_smul (1 + h) bumpXZero.val),
@@ -423,7 +423,7 @@ private lemma nonlocal_energy_deriv_mismatch (g : E3 → ℝ → ℝ) (I : ℝ)
     exact antiderivG_powerNonlin_smul x (1 + h) (bumpBall3 x)
   have hnl_fr : nonlocalEnergyFrechet g bumpXZero bumpXZero = ‖bumpXZero‖ ^ 2 - I := by
     change inner ℝ bumpXZero bumpXZero -
-      ∫ x in (Ω_ball3 : Set E3), g x (bumpXZero.val x) * bumpXZero.val x = _
+      ∫ x in (ball3 : Set E3), g x (bumpXZero.val x) * bumpXZero.val x = _
     rw [real_inner_self_eq_norm_sq, hI, hg]; congr 1
     refine integral_congr_ae ?_
     filter_upwards [ae_restrict_of_ae bumpXZero_val_ae] with x hx
@@ -433,15 +433,15 @@ private lemma nonlocal_energy_deriv_mismatch (g : E3 → ℝ → ℝ) (I : ℝ)
     (fun h : ℝ ↦ nonlocalEnergy g ((1 + h) • bumpXZero)) (‖bumpXZero‖ ^ 2) I hnl_lit hnl_prim
   exact ⟨hd1, hd2.congr_deriv hnl_fr.symm, hnl_fr⟩
 
-private lemma inner_gradient_self (u : H1Space Ω_ball3) :
+private lemma inner_gradient_self (u : H1Space ball3) :
     inner ℝ (TauCeti.W1p.gradient u) (TauCeti.W1p.gradient u) = ‖TauCeti.W1p.gradient u‖ ^ 2 :=
   real_inner_self_eq_norm_sq (TauCeti.W1p.gradient u)
 
 private lemma local_energy_deriv_mismatch_of_ae (g : E3 → ℝ → ℝ) (I E : ℝ)
     (hg : g = fun _ t ↦ |t| ^ (1 / 2 : ℝ) * t)
-    (hI : I = ∫ x in (Ω_ball3 : Set E3), |(bumpBall3 : E3 → ℝ) x| ^ (5 / 2 : ℝ))
-    (φ : H1ZeroSpace Ω_ball3) (hE : E = ‖TauCeti.W1p.gradient (φ : H1Space Ω_ball3)‖ ^ 2)
-    (hφ : TauCeti.W1p.value (φ : H1Space Ω_ball3) =ᵐ[volume.restrict (Ω_ball3 : Set _)]
+    (hI : I = ∫ x in (ball3 : Set E3), |(bumpBall3 : E3 → ℝ) x| ^ (5 / 2 : ℝ))
+    (φ : H1ZeroSpace ball3) (hE : E = ‖TauCeti.W1p.gradient (φ : H1Space ball3)‖ ^ 2)
+    (hφ : TauCeti.W1p.value (φ : H1Space ball3) =ᵐ[volume.restrict (ball3 : Set _)]
       (bumpBall3 : E3 → ℝ))
     (fLit fPrim : ℝ → ℝ)
     (hfLit : ∀ h : ℝ, fLit h = localEnergyLiteral g ((1 + h) • φ))
@@ -451,7 +451,7 @@ private lemma local_energy_deriv_mismatch_of_ae (g : E3 → ℝ → ℝ) (I E : 
     localEnergyFrechet g φ φ = E - I := by
   have hquad : ∀ c : ℝ,
       (1 / 2 : ℝ) *
-        ‖TauCeti.W1p.gradient ((c • φ : H1ZeroSpace Ω_ball3) : H1Space Ω_ball3)‖ ^ 2 =
+        ‖TauCeti.W1p.gradient ((c • φ : H1ZeroSpace ball3) : H1Space ball3)‖ ^ 2 =
         (1 / 2 : ℝ) * c ^ 2 * E := fun c ↦ by
     rw [hE]
     exact (congrArg ((1 / 2 : ℝ) * ·) (h1ZeroSpace_gradient_smul_norm_sq c φ)).trans (by ring)
@@ -459,10 +459,10 @@ private lemma local_energy_deriv_mismatch_of_ae (g : E3 → ℝ → ℝ) (I E : 
       fun h ↦ by
     rw [hfLit h]
     change (1 / 2 : ℝ) *
-        ‖TauCeti.W1p.gradient (((1 + h) • φ : H1ZeroSpace Ω_ball3) : H1Space Ω_ball3)‖ ^ 2 -
-      ∫ x in (Ω_ball3 : Set E3),
-        g x (TauCeti.W1p.value (((1 + h) • φ : H1ZeroSpace Ω_ball3) : H1Space Ω_ball3) x) *
-          TauCeti.W1p.value (((1 + h) • φ : H1ZeroSpace Ω_ball3) : H1Space Ω_ball3) x = _
+        ‖TauCeti.W1p.gradient (((1 + h) • φ : H1ZeroSpace ball3) : H1Space ball3)‖ ^ 2 -
+      ∫ x in (ball3 : Set E3),
+        g x (TauCeti.W1p.value (((1 + h) • φ : H1ZeroSpace ball3) : H1Space ball3) x) *
+          TauCeti.W1p.value (((1 + h) • φ : H1ZeroSpace ball3) : H1Space ball3) x = _
     refine (congrArg (· - _) (hquad (1 + h))).trans
       (congrArg (((1 / 2 : ℝ) * (1 + h) ^ 2 * E) - ·) ?_)
     rw [hI, hg, ← integral_const_mul]; refine integral_congr_ae ?_
@@ -473,9 +473,9 @@ private lemma local_energy_deriv_mismatch_of_ae (g : E3 → ℝ → ℝ) (I E : 
       fun h ↦ by
     rw [hfPrim h]
     change (1 / 2 : ℝ) *
-        ‖TauCeti.W1p.gradient (((1 + h) • φ : H1ZeroSpace Ω_ball3) : H1Space Ω_ball3)‖ ^ 2 -
-      ∫ x in (Ω_ball3 : Set E3), antiderivG g x
-        (TauCeti.W1p.value (((1 + h) • φ : H1ZeroSpace Ω_ball3) : H1Space Ω_ball3) x) = _
+        ‖TauCeti.W1p.gradient (((1 + h) • φ : H1ZeroSpace ball3) : H1Space ball3)‖ ^ 2 -
+      ∫ x in (ball3 : Set E3), antiderivG g x
+        (TauCeti.W1p.value (((1 + h) • φ : H1ZeroSpace ball3) : H1Space ball3) x) = _
     refine (congrArg (· - _) (hquad (1 + h))).trans
       (congrArg (((1 / 2 : ℝ) * (1 + h) ^ 2 * E) - ·) ?_)
     rw [hI, hg, ← integral_const_mul]; refine integral_congr_ae ?_
@@ -483,19 +483,19 @@ private lemma local_energy_deriv_mismatch_of_ae (g : E3 → ℝ → ℝ) (I E : 
     rw [hx]; exact antiderivG_powerNonlin_smul x (1 + h) (bumpBall3 x)
   have hloc_fr : localEnergyFrechet g φ φ = E - I := by
     rw [hE]
-    change inner ℝ (TauCeti.W1p.gradient (φ : H1Space Ω_ball3))
-        (TauCeti.W1p.gradient (φ : H1Space Ω_ball3)) -
-      ∫ x in (Ω_ball3 : Set E3),
-        g x (TauCeti.W1p.value (φ : H1Space Ω_ball3) x) *
-          TauCeti.W1p.value (φ : H1Space Ω_ball3) x = _
-    refine (congrArg (· - _) (inner_gradient_self (φ : H1Space Ω_ball3))).trans
+    change inner ℝ (TauCeti.W1p.gradient (φ : H1Space ball3))
+        (TauCeti.W1p.gradient (φ : H1Space ball3)) -
+      ∫ x in (ball3 : Set E3),
+        g x (TauCeti.W1p.value (φ : H1Space ball3) x) *
+          TauCeti.W1p.value (φ : H1Space ball3) x = _
+    refine (congrArg (· - _) (inner_gradient_self (φ : H1Space ball3))).trans
       (congrArg (fun y ↦ _ - y) ?_)
     rw [hI, hg]; refine integral_congr_ae ?_
     filter_upwards [hφ] with x hx; rw [hx]; exact powerNonlin_mul_self _
   obtain ⟨hd3, hd4⟩ := deriv_mismatch_of_scaling fLit fPrim E I hloc_lit hloc_prim
   exact ⟨hd3, hd4.congr_deriv hloc_fr.symm, hloc_fr⟩
 
-/-- **Erratum 1 (`\label{eq: NLEnergy}` & `\label{eq: LEnergy}`, `main.tex:440, 459`)**:
+/-- **Erratum 1 (Eqs. (2.18) and (2.22), `main.tex:440, 459`)**:
 for `g(x, t) = |t|^{1/2} t` (`q = 5 / 2`) on `Ω = B_1(0) ⊂ ℝ^3` and the smooth radial bump `φ`,
 the directional derivatives of `nonlocalEnergyLiteral` and `localEnergyLiteral` along `φ` at `φ`
 equal `[φ]^2 - (5 / 2) ∫_Ω |φ|^{5/2} dx`, differing strictly from `nonlocalEnergyFrechet` and
@@ -503,9 +503,9 @@ equal `[φ]^2 - (5 / 2) ∫_Ω |φ|^{5/2} dx`, differing strictly from `nonlocal
 have directional derivatives matching the Fréchet derivatives. -/
 theorem erratum_energy_primitive_mismatch :
     let g : EuclideanSpace ℝ (Fin 3) → ℝ → ℝ := fun _ t ↦ |t| ^ (1 / 2 : ℝ) * t
-    let I : ℝ := ∫ x in (Ω_ball3 : Set (EuclideanSpace ℝ (Fin 3))),
+    let I : ℝ := ∫ x in (ball3 : Set (EuclideanSpace ℝ (Fin 3))),
       |(bumpBall3 : EuclideanSpace ℝ (Fin 3) → ℝ) x| ^ (5 / 2 : ℝ)
-    let E_loc : ℝ := ‖TauCeti.W1p.gradient (bumpH1Zero : H1Space Ω_ball3)‖ ^ 2
+    let E_loc : ℝ := ‖TauCeti.W1p.gradient (bumpH1Zero : H1Space ball3)‖ ^ 2
     0 < I ∧
     HasDerivAt (fun h : ℝ ↦ nonlocalEnergyLiteral g ((1 + h) • bumpXZero))
       (‖bumpXZero‖ ^ 2 - (5 / 2 : ℝ) * I) 0 ∧
@@ -532,12 +532,12 @@ end Erratum1
 
 section Erratum2
 
-/-- **Erratum 2 (`\label{lem: closedAndConvex}` & `\label{lem: closedAndConvexL}`,
-`main.tex:577, 599`)**: for `g_k(x, t) := (k + 1)⁻¹ |t|^{1/2} t` on `Ω = B_1(0) ⊂ ℝ^3` (`s = 1 / 2`,
-`q = 5 / 2`, `r = 5`, `μ = 5 / 2`, `a₁ = 1`, `a₂ = 1`), every `g_k` satisfies both literal
-admissibility predicates `IsAdmissibleControl` and `IsLocalAdmissibleControl`, `g_k → 0` strongly in
+/-- **Erratum 2 (Lemmas 3.1 and 3.2, `main.tex:577, 599`)**: for
+`g_k(x, t) := (k + 1)⁻¹ |t|^{1/2} t` on `Ω = B_1(0) ⊂ ℝ^3` (`s = 1 / 2`, `q = 5 / 2`, `r = 5`,
+`μ = 5 / 2`, `a₁ = 1`, `a₂ = 1`), every `g_k` satisfies both literal admissibility predicates
+`IsAdmissibleControl` and `IsLocalAdmissibleControl`, `g_k → 0` strongly in
 `W^{1,5}(B_1(0) × (-M, M))` and uniformly on `B_1(0) × (-M, M)` for every `M > 0`, yet `0` fails
-the strict positivity `0 < μ G(x, t)` in `A4` (`\eqref{Eq: GGG}`), so `0 ∉ Z_{ad}` and
+the strict positivity `0 < μ G(x, t)` in `A4` (Eq. (2.16)), so `0 ∉ Z_{ad}` and
 `0 ∉ Z^{loc}_{ad}`. -/
 theorem erratum_literal_zad_not_closed :
     let _ : Fact (1 ≤ ENNReal.ofReal 5) := ⟨ENNReal.one_le_ofReal.mpr (by norm_num)⟩
@@ -545,26 +545,26 @@ theorem erratum_literal_zad_not_closed :
       fun k _ t ↦ ((k : ℝ) + 1)⁻¹ * (|t| ^ (1 / 2 : ℝ) * t)
     ∃ C : ℝ → ℝ,
       (∀ M > 0, 0 < C M) ∧
-      (∀ k : ℕ, IsAdmissibleControl Ω_ball3 (1 / 2) 1 1 (5 / 2) 5 (5 / 2) C (gSeq k)) ∧
-      (∀ k : ℕ, IsLocalAdmissibleControl Ω_ball3 1 1 (5 / 2) 5 (5 / 2) C (gSeq k)) ∧
+      (∀ k : ℕ, IsAdmissibleControl ball3 (1 / 2) 1 1 (5 / 2) 5 (5 / 2) C (gSeq k)) ∧
+      (∀ k : ℕ, IsLocalAdmissibleControl ball3 1 1 (5 / 2) 5 (5 / 2) C (gSeq k)) ∧
       (∀ M > 0, ∃ wSeq : ℕ →
-          TauCeti.W1p volume (MeasureTheory.cylinderOpen Ω_ball3 M) (ENNReal.ofReal 5),
+          TauCeti.W1p volume (MeasureTheory.cylinderOpen ball3 M) (ENNReal.ofReal 5),
         (∀ k : ℕ, ‖wSeq k‖ ≤ C M ∧ TauCeti.W1p.value (wSeq k) =ᵐ[volume.restrict
-            (MeasureTheory.cylinderOpen Ω_ball3 M : Set _)]
+            (MeasureTheory.cylinderOpen ball3 M : Set _)]
             fun z ↦ gSeq k z.fst z.snd) ∧
         Tendsto wSeq atTop (𝓝 0)) ∧
       (∀ M > 0, TendstoUniformlyOn (fun k (p : EuclideanSpace ℝ (Fin 3) × ℝ) ↦ gSeq k p.1 p.2)
-        (fun _ ↦ 0) atTop ((Ω_ball3 : Set (EuclideanSpace ℝ (Fin 3))) ×ˢ Set.Ioo (-M) M)) ∧
-      ¬ IsAdmissibleControl Ω_ball3 (1 / 2) 1 1 (5 / 2) 5 (5 / 2) C (fun _ _ ↦ 0) ∧
-      ¬ IsLocalAdmissibleControl Ω_ball3 1 1 (5 / 2) 5 (5 / 2) C (fun _ _ ↦ 0) := by
+        (fun _ ↦ 0) atTop ((ball3 : Set (EuclideanSpace ℝ (Fin 3))) ×ˢ Set.Ioo (-M) M)) ∧
+      ¬ IsAdmissibleControl ball3 (1 / 2) 1 1 (5 / 2) 5 (5 / 2) C (fun _ _ ↦ 0) ∧
+      ¬ IsLocalAdmissibleControl ball3 1 1 (5 / 2) 5 (5 / 2) C (fun _ _ ↦ 0) := by
   let _ : Fact (1 ≤ ENNReal.ofReal 5) := ⟨ENNReal.one_le_ofReal.mpr (by norm_num)⟩
   let gSeq : ℕ → E3 → ℝ → ℝ := fun k _ t ↦ ((k : ℝ) + 1)⁻¹ * powerNonlin t
   have hex_w0 : ∀ M : ℝ, 0 < M →
-      ∃ w : TauCeti.W1p volume (MeasureTheory.cylinderOpen Ω_ball3 M) (ENNReal.ofReal 5),
-        TauCeti.W1p.value w =ᵐ[volume.restrict (MeasureTheory.cylinderOpen Ω_ball3 M : Set _)]
+      ∃ w : TauCeti.W1p volume (MeasureTheory.cylinderOpen ball3 M) (ENNReal.ofReal 5),
+        TauCeti.W1p.value w =ᵐ[volume.restrict (MeasureTheory.cylinderOpen ball3 M : Set _)]
           fun z ↦ powerNonlin z.snd := fun M _ ↦
     MeasureTheory.exists_w1p_cylinder_of_contDiff
-      (Ω := Ω_ball3) (M := M) (r := 5) (g := fun p ↦ powerNonlin p.2)
+      (Ω := ball3) (M := M) (r := 5) (g := fun p ↦ powerNonlin p.2)
       Metric.isBounded_ball contDiff_cylinder_powerNonlin
   let C : ℝ → ℝ := fun M ↦ if hM : 0 < M then ‖Classical.choose (hex_w0 M hM)‖ + 1 else 1
   have hC_pos : ∀ M > 0, 0 < C M := fun M hM ↦ by
@@ -572,9 +572,9 @@ theorem erratum_literal_zad_not_closed :
   have hk_le_one : ∀ k : ℕ, ((k : ℝ) + 1)⁻¹ ≤ 1 := fun k ↦
     inv_le_one_of_one_le₀ (by linarith [Nat.cast_nonneg (α := ℝ) k] : (1 : ℝ) ≤ (k : ℝ) + 1)
   have hwSeq_prop : ∀ M > 0, ∃ wSeq : ℕ →
-      TauCeti.W1p volume (MeasureTheory.cylinderOpen Ω_ball3 M) (ENNReal.ofReal 5),
+      TauCeti.W1p volume (MeasureTheory.cylinderOpen ball3 M) (ENNReal.ofReal 5),
       (∀ k : ℕ, ‖wSeq k‖ ≤ C M ∧ TauCeti.W1p.value (wSeq k) =ᵐ[volume.restrict
-          (MeasureTheory.cylinderOpen Ω_ball3 M : Set _)]
+          (MeasureTheory.cylinderOpen ball3 M : Set _)]
           fun z ↦ gSeq k z.fst z.snd) ∧
       Tendsto wSeq atTop (𝓝 0) := fun M hM ↦ by
     let w0 := Classical.choose (hex_w0 M hM)
@@ -589,7 +589,7 @@ theorem erratum_literal_zad_not_closed :
       rw [hz1, Pi.smul_apply, smul_eq_mul, hz2]
     · simpa using (tendsto_inv_atTop_zero.comp
         ((tendsto_natCast_atTop_atTop (R := ℝ)).atTop_add tendsto_const_nhds)).smul_const w0
-  have hcore : ∀ k : ℕ, IsControlCore Ω_ball3 1 1 (5 / 2) 5 (5 / 2) C (gSeq k) := fun k ↦ by
+  have hcore : ∀ k : ℕ, IsControlCore ball3 1 1 (5 / 2) 5 (5 / 2) C (gSeq k) := fun k ↦ by
     refine ⟨by norm_num, by norm_num, by norm_num, by norm_num, by norm_num, hC_pos,
       (continuous_const.mul (continuous_powerNonlin.comp continuous_snd)).continuousOn,
       fun _ M hM ↦ ?_, fun x _ t ↦ ?_, fun ε hε ↦ ?_⟩
@@ -614,7 +614,7 @@ theorem erratum_literal_zad_not_closed :
       refine (mul_le_of_le_one_left (Real.rpow_nonneg habs_pos.le _) (hk_le_one k)).trans_lt ?_
       exact (Real.rpow_lt_rpow (abs_nonneg t) (lt_of_lt_of_le ht_lt (min_le_right _ _))
         (by norm_num)).trans_eq (by rw [← Real.rpow_natCast ε 2, ← Real.rpow_mul hε.le]; norm_num)
-  have har_k : ∀ k : ℕ, ∃ ω : ℝ, 0 < ω ∧ ∀ x ∈ (Ω_ball3 : Set E3), ∀ t : ℝ, ω ≤ |t| →
+  have har_k : ∀ k : ℕ, ∃ ω : ℝ, 0 < ω ∧ ∀ x ∈ (ball3 : Set E3), ∀ t : ℝ, ω ≤ |t| →
       0 < (5 / 2 : ℝ) * antiderivG (gSeq k) x t ∧
         (5 / 2 : ℝ) * antiderivG (gSeq k) x t ≤ t * gSeq k x t := fun k ↦ by
     refine ⟨1, zero_lt_one, fun x _ t ht ↦ ?_⟩
@@ -626,7 +626,7 @@ theorem erratum_literal_zad_not_closed :
     refine ⟨mul_pos (by positivity) (Real.rpow_pos_of_pos (lt_of_lt_of_le zero_lt_one ht) _), ?_⟩
     dsimp [gSeq]; rw [mul_left_comm, mul_comm t (powerNonlin t), powerNonlin_mul_self]
   have hunif : ∀ M > 0, TendstoUniformlyOn (fun k (p : E3 × ℝ) ↦ gSeq k p.1 p.2)
-      (fun _ ↦ 0) atTop ((Ω_ball3 : Set E3) ×ˢ Set.Ioo (-M) M) := fun M hM ↦ by
+      (fun _ ↦ 0) atTop ((ball3 : Set E3) ×ˢ Set.Ioo (-M) M) := fun M hM ↦ by
     rw [Metric.tendstoUniformlyOn_iff]; intro ε hε
     have hlim : Tendsto (fun k : ℕ ↦ ((k : ℝ) + 1)⁻¹ * M ^ (3 / 2 : ℝ)) atTop (𝓝 0) := by
       simpa using (tendsto_inv_atTop_zero.comp
@@ -645,7 +645,7 @@ theorem erratum_literal_zad_not_closed :
       (Real.rpow_le_rpow (abs_nonneg p.2) (abs_lt.mpr hp.2).le (by norm_num))
       (by positivity)).trans_lt hk
   have hzero_fail : ∀ (ω : ℝ), 0 < ω →
-      ¬ ∀ x ∈ (Ω_ball3 : Set E3), ∀ t : ℝ, ω ≤ |t| →
+      ¬ ∀ x ∈ (ball3 : Set E3), ∀ t : ℝ, ω ≤ |t| →
         0 < (5 / 2 : ℝ) * antiderivG (fun _ _ ↦ 0) x t ∧
           (5 / 2 : ℝ) * antiderivG (fun _ _ ↦ 0) x t ≤ t * (0 : ℝ) := fun ω _ h ↦ by
     have h0 := (h 0 (Metric.mem_ball_self zero_lt_one) ω (le_abs_self ω)).1
@@ -658,20 +658,20 @@ theorem erratum_literal_zad_not_closed :
 
 end Erratum2
 
-/-! ### 5. Erratum 3: Vacuous Global-Minimizer Hypothesis in `\label{lem: theLSCLemmaLoc}` -/
+/-! ### 5. Erratum 3: Vacuous Global-Minimizer Hypothesis in Lemma 3.4 -/
 
 section Erratum3
 
 private lemma continuousOn_antiderivG_comp {a₁ a₂ q M : ℝ} (ha₁ : 0 < a₁) (ha₂ : 0 < a₂)
     (hq : 2 < q) (hM : 0 ≤ M) {g : E3 → ℝ → ℝ}
-    (hg_cont : ContinuousOn (fun p : E3 × ℝ ↦ g p.1 p.2) ((Ω_ball3 : Set E3) ×ˢ Set.univ))
-    (hg_growth : ∀ x ∈ (Ω_ball3 : Set E3), ∀ t : ℝ, |g x t| ≤ a₁ + a₂ * |t| ^ (q - 1))
+    (hg_cont : ContinuousOn (fun p : E3 × ℝ ↦ g p.1 p.2) ((ball3 : Set E3) ×ˢ Set.univ))
+    (hg_growth : ∀ x ∈ (ball3 : Set E3), ∀ t : ℝ, |g x t| ≤ a₁ + a₂ * |t| ^ (q - 1))
     {ψ : E3 → ℝ} (hψ_cont : Continuous ψ)
-    (hψ_bounds : ∀ x ∈ (Ω_ball3 : Set E3), 0 ≤ ψ x ∧ ψ x ≤ M) :
-    ContinuousOn (fun x : E3 ↦ antiderivG g x (ψ x)) (Ω_ball3 : Set E3) := by
+    (hψ_bounds : ∀ x ∈ (ball3 : Set E3), 0 ≤ ψ x ∧ ψ x ≤ M) :
+    ContinuousOn (fun x : E3 ↦ antiderivG g x (ψ x)) (ball3 : Set E3) := by
   rw [continuousOn_iff_continuous_domRestrict]
-  have heq : ((Ω_ball3 : Set E3).domRestrict (fun x ↦ antiderivG g x (ψ x))) =
-      fun y : ↥(Ω_ball3 : Set _) ↦ ∫ τ in Set.Ioc (0 : ℝ) 1, g y.1 (τ * ψ y.1) * ψ y.1 := by
+  have heq : ((ball3 : Set E3).domRestrict (fun x ↦ antiderivG g x (ψ x))) =
+      fun y : ↥(ball3 : Set _) ↦ ∫ τ in Set.Ioc (0 : ℝ) 1, g y.1 (τ * ψ y.1) * ψ y.1 := by
     ext y; rw [Set.domRestrict_apply, antiderivG_def]
     have hmul : (∫ τ in (0 : ℝ)..1, g y.1 (τ * ψ y.1)) * ψ y.1 =
         ∫ τ in (0 : ℝ)..ψ y.1, g y.1 τ := by
@@ -721,17 +721,17 @@ private lemma tendsto_quad_sub_rpow_atBot {A B D μ : ℝ} (hB : 0 < B) (hμ : 2
     rw [hpow]; ring
   linarith [le_abs_self D, neg_abs_le M]
 
-private lemma local_lsc_global_min_vacuous_of_ae (φ : H1ZeroSpace Ω_ball3)
-    (hφ : TauCeti.W1p.value (φ : H1Space Ω_ball3) =ᵐ[volume.restrict (Ω_ball3 : Set _)]
+private lemma local_lsc_global_min_vacuous_of_ae (φ : H1ZeroSpace ball3)
+    (hφ : TauCeti.W1p.value (φ : H1Space ball3) =ᵐ[volume.restrict (ball3 : Set _)]
       (bumpBall3 : E3 → ℝ))
     {a₁ a₂ μ r q : ℝ} {C : ℝ → ℝ} {g : E3 → ℝ → ℝ}
-    (hg : IsLocalAdmissibleControl Ω_ball3 a₁ a₂ μ r q C g) :
-    (∀ u : H1ZeroSpace Ω_ball3,
-      ¬ ∀ v : H1ZeroSpace Ω_ball3, localEnergy g u ≤ localEnergy g v) ∧
-    (∀ u : H1ZeroSpace Ω_ball3, (u, g) ∉ LocalAdmissiblePairsLiteral Ω_ball3 a₁ a₂ μ r q C) := by
+    (hg : IsLocalAdmissibleControl ball3 a₁ a₂ μ r q C g) :
+    (∀ u : H1ZeroSpace ball3,
+      ¬ ∀ v : H1ZeroSpace ball3, localEnergy g u ≤ localEnergy g v) ∧
+    (∀ u : H1ZeroSpace ball3, (u, g) ∉ LocalAdmissiblePairsLiteral ball3 a₁ a₂ μ r q C) := by
   rcases hg with ⟨_, ⟨ha₁, ha₂, hμ, _, hq, _, hg_cont, _, hg_growth, _⟩, ⟨ω, hω, hg_ar⟩⟩
   let B_in : Set E3 := Metric.closedBall 0 (1 / 4)
-  have hBin_sub : B_in ⊆ (Ω_ball3 : Set E3) := Metric.closedBall_subset_ball (by norm_num)
+  have hBin_sub : B_in ⊆ (ball3 : Set E3) := Metric.closedBall_subset_ball (by norm_num)
   obtain ⟨x₀, hx₀_in, hx₀_min⟩ :=
     (isCompact_closedBall (x := (0 : E3)) (r := 1 / 4)).exists_isMinOn
       ⟨0, Metric.mem_closedBall_self (by norm_num)⟩
@@ -742,7 +742,7 @@ private lemma local_lsc_global_min_vacuous_of_ae (φ : H1ZeroSpace Ω_ball3)
   let c₀ : ℝ := antiderivG g x₀ ω * ω ^ (-μ)
   have hG_superquad : ∀ x ∈ B_in, ∀ t : ℝ, ω ≤ t → c₀ * t ^ μ ≤ antiderivG g x t := by
     intro x hx t ht
-    have hxΩ : x ∈ (Ω_ball3 : Set E3) := hBin_sub hx; have ht_pos : 0 < t := lt_of_lt_of_le hω ht
+    have hxΩ : x ∈ (ball3 : Set E3) := hBin_sub hx; have ht_pos : 0 < t := lt_of_lt_of_le hω ht
     have hg_cont_t : Continuous (fun τ : ℝ ↦ g x τ) :=
       hg_cont.comp_continuous (continuous_const.prodMk continuous_id) fun τ ↦ ⟨hxΩ, Set.mem_univ τ⟩
     have hh_deriv : ∀ τ ∈ Icc ω t, HasDerivAt (fun s : ℝ ↦ s ^ (-μ) * antiderivG g x s)
@@ -773,7 +773,7 @@ private lemma local_lsc_global_min_vacuous_of_ae (φ : H1ZeroSpace Ω_ball3)
   let M₀ : ℝ := ω * (a₁ + a₂ * ω ^ (q - 1))
   have hM₀_nonneg : 0 ≤ M₀ :=
     mul_nonneg hω.le (add_nonneg ha₁.le (mul_nonneg ha₂.le (Real.rpow_nonneg hω.le _)))
-  have hG_abs_le : ∀ x ∈ (Ω_ball3 : Set E3),
+  have hG_abs_le : ∀ x ∈ (ball3 : Set E3),
       ∀ t : ℝ, 0 ≤ t → |antiderivG g x t| ≤ t * (a₁ + a₂ * t ^ (q - 1)) := fun x hx t ht ↦ by
     have habs := intervalIntegral.norm_integral_le_of_norm_le_const (C := a₁ + a₂ * t ^ (q - 1))
       fun τ hτ ↦ by
@@ -783,7 +783,7 @@ private lemma local_lsc_global_min_vacuous_of_ae (φ : H1ZeroSpace Ω_ball3)
         · linarith
         · exact hτ.2
     rwa [Real.norm_eq_abs, sub_zero, abs_of_nonneg ht, mul_comm] at habs
-  have hG_lower_nonneg : ∀ x ∈ (Ω_ball3 : Set E3), ∀ t : ℝ, 0 ≤ t → -M₀ ≤ antiderivG g x t :=
+  have hG_lower_nonneg : ∀ x ∈ (ball3 : Set E3), ∀ t : ℝ, 0 ≤ t → -M₀ ≤ antiderivG g x t :=
       fun x hx t ht ↦ by
     by_cases htw : ω ≤ t
     · linarith [pos_of_mul_pos_right (hg_ar x hx t (htw.trans (le_abs_self t))).1
@@ -794,45 +794,45 @@ private lemma local_lsc_global_min_vacuous_of_ae (φ : H1ZeroSpace Ω_ball3)
       have h2 : t * (a₁ + a₂ * t ^ (q - 1)) ≤ M₀ := mul_le_mul htw.le (by gcongr)
           (add_nonneg ha₁.le (mul_nonneg ha₂.le (Real.rpow_nonneg ht _))) hω.le
       linarith
-  let A : ℝ := (1 / 2 : ℝ) * ‖TauCeti.W1p.gradient (φ : H1Space Ω_ball3)‖ ^ 2
-  let B : ℝ := c₀ * volume.real B_in; let D : ℝ := M₀ * volume.real (Ω_ball3 : Set E3)
+  let A : ℝ := (1 / 2 : ℝ) * ‖TauCeti.W1p.gradient (φ : H1Space ball3)‖ ^ 2
+  let B : ℝ := c₀ * volume.real B_in; let D : ℝ := M₀ * volume.real (ball3 : Set E3)
   have hB_pos : 0 < B := mul_pos (mul_pos hm₀_pos (Real.rpow_pos_of_pos hω _)) <| by
     rw [measureReal_def]; exact ENNReal.toReal_pos
       (Metric.measure_closedBall_pos volume (0 : E3) (by norm_num)).ne' measure_closedBall_lt_top.ne
   have hE_upper : ∀ R : ℝ, ω ≤ R → localEnergy g (R • φ) ≤ A * R ^ 2 - B * R ^ μ + D := by
     intro R hR; have hR_pos : 0 < R := lt_of_lt_of_le hω hR
     let Φ : E3 → ℝ := fun x ↦ antiderivG g x (R * bumpBall3 x)
-    have hΦ_contOn : ContinuousOn Φ (Ω_ball3 : Set E3) :=
+    have hΦ_contOn : ContinuousOn Φ (ball3 : Set E3) :=
       continuousOn_antiderivG_comp ha₁ ha₂ hq hR_pos.le hg_cont hg_growth
         (continuous_const.mul bumpBall3.continuous) fun _ _ ↦
         ⟨mul_nonneg hR_pos.le bumpBall3.nonneg, mul_le_of_le_one_right hR_pos.le bumpBall3.le_one⟩
-    have hΦ_intOn : IntegrableOn Φ (Ω_ball3 : Set E3) volume := by
-      have hΦ_ind : (Ω_ball3 : Set E3).indicator Φ = Φ := by
-        ext x; by_cases hx : x ∈ (Ω_ball3 : Set E3)
+    have hΦ_intOn : IntegrableOn Φ (ball3 : Set E3) volume := by
+      have hΦ_ind : (ball3 : Set E3).indicator Φ = Φ := by
+        ext x; by_cases hx : x ∈ (ball3 : Set E3)
         · exact Set.indicator_of_mem hx Φ
         · rw [Set.indicator_of_notMem hx]; dsimp [Φ]
           rw [bumpBall3_eq_zero_of_notMem hx, mul_zero, antiderivG_zero]
       refine Measure.integrableOn_of_bounded measure_ball_lt_top.ne
-        (hΦ_ind ▸ (aestronglyMeasurable_indicator_iff Ω_ball3.isOpen.measurableSet).mpr
-          (hΦ_contOn.aestronglyMeasurable Ω_ball3.isOpen.measurableSet))
+        (hΦ_ind ▸ (aestronglyMeasurable_indicator_iff ball3.isOpen.measurableSet).mpr
+          (hΦ_contOn.aestronglyMeasurable ball3.isOpen.measurableSet))
         (M := R * (a₁ + a₂ * R ^ (q - 1)))
-        (ae_restrict_of_forall_mem Ω_ball3.isOpen.measurableSet fun x hx ↦ ?_)
+        (ae_restrict_of_forall_mem ball3.isOpen.measurableSet fun x hx ↦ ?_)
       have ht0 : 0 ≤ R * bumpBall3 x := mul_nonneg hR_pos.le bumpBall3.nonneg
       have htR : R * bumpBall3 x ≤ R := mul_le_of_le_one_right hR_pos.le bumpBall3.le_one
       have hpow := Real.rpow_le_rpow ht0 htR (by linarith : 0 ≤ q - 1)
       rw [Real.norm_eq_abs]
       exact (hG_abs_le x hx (R * bumpBall3 x) ht0).trans (mul_le_mul htR (by gcongr)
         (add_nonneg ha₁.le (mul_nonneg ha₂.le (Real.rpow_nonneg ht0 _))) hR_pos.le)
-    have hint_eq : ∫ x in (Ω_ball3 : Set _),
-        antiderivG g x (TauCeti.W1p.value ((R • φ : H1ZeroSpace Ω_ball3) : H1Space Ω_ball3) x) =
-        ∫ x in (Ω_ball3 : Set _), Φ x := by
+    have hint_eq : ∫ x in (ball3 : Set _),
+        antiderivG g x (TauCeti.W1p.value ((R • φ : H1ZeroSpace ball3) : H1Space ball3) x) =
+        ∫ x in (ball3 : Set _), Φ x := by
       refine integral_congr_ae ?_
       filter_upwards [h1ZeroSpace_value_smul_ae R φ hφ] with x hx; rw [hx]
-    have hint_split : ∫ x in (Ω_ball3 : Set _), Φ x =
-        (∫ x in B_in, Φ x) + (∫ x in ((Ω_ball3 : Set _) \ B_in), Φ x) := by
+    have hint_split : ∫ x in (ball3 : Set _), Φ x =
+        (∫ x in B_in, Φ x) + (∫ x in ((ball3 : Set _) \ B_in), Φ x) := by
       conv_lhs => rw [(Set.union_sdiff_cancel hBin_sub).symm]
       exact setIntegral_union disjoint_sdiff_self_right
-        (Ω_ball3.isOpen.measurableSet.diff isClosed_closedBall.measurableSet)
+        (ball3.isOpen.measurableSet.diff isClosed_closedBall.measurableSet)
         (hΦ_intOn.mono_set hBin_sub) (hΦ_intOn.mono_set Set.sdiff_subset)
     have hint_in : B * R ^ μ ≤ ∫ x in B_in, Φ x := by
       have hconst1 : B * R ^ μ = ∫ _ in B_in, c₀ * R ^ μ := by
@@ -841,24 +841,24 @@ private lemma local_lsc_global_min_vacuous_of_ae (φ : H1ZeroSpace Ω_ball3)
       refine setIntegral_mono_on (integrableOn_const (hs := measure_closedBall_lt_top.ne))
         (hΦ_intOn.mono_set hBin_sub) isClosed_closedBall.measurableSet fun x hx ↦ by
           dsimp [Φ]; rw [bumpBall3.one_of_mem_closedBall hx, mul_one]; exact hG_superquad x hx R hR
-    have hint_out : -D ≤ ∫ x in ((Ω_ball3 : Set _) \ B_in), Φ x := by
-      have hdiff_le : -M₀ * volume.real ((Ω_ball3 : Set _) \ B_in) ≤
-          ∫ x in ((Ω_ball3 : Set _) \ B_in), Φ x := by
-        have hconst2 : -M₀ * volume.real ((Ω_ball3 : Set _) \ B_in) =
-            ∫ _ in ((Ω_ball3 : Set _) \ B_in), (-M₀) := by
+    have hint_out : -D ≤ ∫ x in ((ball3 : Set _) \ B_in), Φ x := by
+      have hdiff_le : -M₀ * volume.real ((ball3 : Set _) \ B_in) ≤
+          ∫ x in ((ball3 : Set _) \ B_in), Φ x := by
+        have hconst2 : -M₀ * volume.real ((ball3 : Set _) \ B_in) =
+            ∫ _ in ((ball3 : Set _) \ B_in), (-M₀) := by
           rw [setIntegral_const, smul_eq_mul, mul_comm]
         rw [hconst2]; refine setIntegral_mono_on
           (integrableOn_const (hs := ((measure_mono Set.sdiff_subset).trans_lt
             measure_ball_lt_top).ne)) (hΦ_intOn.mono_set Set.sdiff_subset)
-          (Ω_ball3.isOpen.measurableSet.diff isClosed_closedBall.measurableSet) fun x hx ↦
+          (ball3.isOpen.measurableSet.diff isClosed_closedBall.measurableSet) fun x hx ↦
           hG_lower_nonneg x hx.1 (R * bumpBall3 x) (mul_nonneg hR_pos.le bumpBall3.nonneg)
-      have hprod_le : M₀ * volume.real ((Ω_ball3 : Set _) \ B_in) ≤ D :=
+      have hprod_le : M₀ * volume.real ((ball3 : Set _) \ B_in) ≤ D :=
         mul_le_mul_of_nonneg_left
           (measureReal_mono Set.sdiff_subset measure_ball_lt_top.ne) hM₀_nonneg
       linarith
     rw [localEnergy_smul_eq, hint_eq, hint_split]; dsimp [A]; rw [coe_Ω_ball3] at hint_out; linarith
-  have hno_min : ∀ u : H1ZeroSpace Ω_ball3,
-      ¬ ∀ v : H1ZeroSpace Ω_ball3, localEnergy g u ≤ localEnergy g v := fun u hu ↦ by
+  have hno_min : ∀ u : H1ZeroSpace ball3,
+      ¬ ∀ v : H1ZeroSpace ball3, localEnergy g u ≤ localEnergy g v := fun u hu ↦ by
     let E_u : ℝ := localEnergy g u
     have hbot := tendsto_atBot.mp
       (tendsto_quad_sub_rpow_atBot (A := A) (B := B) (D := D) hB_pos hμ) (E_u - 1)
@@ -868,17 +868,17 @@ private lemma local_lsc_global_min_vacuous_of_ae (φ : H1ZeroSpace Ω_ball3)
     exact not_lt_of_ge (hu (R • φ)) ((hE_upper R hR).trans_lt hlt)
   exact ⟨hno_min, fun u hmem ↦ hno_min u hmem.2⟩
 
-/-- **Erratum 3 (`\label{lem: theLSCLemmaLoc}`, `main.tex:668-675`)**: for every local admissible
+/-- **Erratum 3 (Lemma 3.4, `main.tex:668-675`)**: for every local admissible
 control `g` on `Ω = B_1(0) ⊂ ℝ^3` (including `q = 5 / 2`, `μ = 5 / 2`), the superquadratic
 Ambrosetti–Rabinowitz growth `G(x, t) ≥ c₀ |t|^μ` (`μ > 2`) implies `localEnergy g (R • φ) → -∞`
 as `R → ∞` for the smooth radial bump `φ`, so no `u ∈ H_0^1(B_1(0))` can ever be a global minimizer
 of `localEnergy` (`LocalAdmissiblePairsLiteral` is empty). -/
 theorem erratum_local_lsc_global_min_vacuous
     {a₁ a₂ μ r q : ℝ} {C : ℝ → ℝ} {g : EuclideanSpace ℝ (Fin 3) → ℝ → ℝ}
-    (hg : IsLocalAdmissibleControl Ω_ball3 a₁ a₂ μ r q C g) :
-    (∀ u : H1ZeroSpace Ω_ball3,
-      ¬ ∀ v : H1ZeroSpace Ω_ball3, localEnergy g u ≤ localEnergy g v) ∧
-    (∀ u : H1ZeroSpace Ω_ball3, (u, g) ∉ LocalAdmissiblePairsLiteral Ω_ball3 a₁ a₂ μ r q C) :=
+    (hg : IsLocalAdmissibleControl ball3 a₁ a₂ μ r q C g) :
+    (∀ u : H1ZeroSpace ball3,
+      ¬ ∀ v : H1ZeroSpace ball3, localEnergy g u ≤ localEnergy g v) ∧
+    (∀ u : H1ZeroSpace ball3, (u, g) ∉ LocalAdmissiblePairsLiteral ball3 a₁ a₂ μ r q C) :=
   local_lsc_global_min_vacuous_of_ae bumpH1Zero bumpH1Zero_value_ae hg
 
 end Erratum3
@@ -1044,9 +1044,9 @@ private lemma exists_a3Bump_w1p_seq (M : ℝ) (hM : 0 < M) :
     let sndL : WithLp 2 (E3 × ℝ) →L[ℝ] ℝ := WithLp.sndL 2 ℝ E3 ℝ
     let e_t : WithLp 2 (E3 × ℝ) := (InnerProductSpace.toDual ℝ (WithLp 2 (E3 × ℝ))).symm sndL
     let muCyl : Measure (WithLp 2 (E3 × ℝ)) :=
-      volume.restrict (MeasureTheory.cylinderOpen Ω_ball3 M : Set (WithLp 2 (E3 × ℝ)))
-    ∃ uSeq : ℕ → TauCeti.W1p volume (MeasureTheory.cylinderOpen Ω_ball3 M) (ENNReal.ofReal 5),
-      ∃ uLin : TauCeti.W1p volume (MeasureTheory.cylinderOpen Ω_ball3 M) (ENNReal.ofReal 5),
+      volume.restrict (MeasureTheory.cylinderOpen ball3 M : Set (WithLp 2 (E3 × ℝ)))
+    ∃ uSeq : ℕ → TauCeti.W1p volume (MeasureTheory.cylinderOpen ball3 M) (ENNReal.ofReal 5),
+      ∃ uLin : TauCeti.W1p volume (MeasureTheory.cylinderOpen ball3 M) (ENNReal.ofReal 5),
         (∀ k : ℕ, ‖uSeq k‖ ≤
             (M + (9 / 8) * ‖e_t‖) * (muCyl Set.univ).toReal ^ (1 / 5 : ℝ) ∧
           TauCeti.W1p.value (uSeq k) =ᵐ[muCyl]
@@ -1057,17 +1057,17 @@ private lemma exists_a3Bump_w1p_seq (M : ℝ) (hM : 0 < M) :
   let sndL : WithLp 2 (E3 × ℝ) →L[ℝ] ℝ := WithLp.sndL 2 ℝ E3 ℝ
   let e_t : WithLp 2 (E3 × ℝ) := (InnerProductSpace.toDual ℝ (WithLp 2 (E3 × ℝ))).symm sndL
   let muCyl : Measure (WithLp 2 (E3 × ℝ)) :=
-    volume.restrict (MeasureTheory.cylinderOpen Ω_ball3 M : Set (WithLp 2 (E3 × ℝ)))
+    volume.restrict (MeasureTheory.cylinderOpen ball3 M : Set (WithLp 2 (E3 × ℝ)))
   have hfin_cyl : IsFiniteMeasure muCyl := by
     refine isFiniteMeasure_restrict.2 ?_
     rw [MeasureTheory.coe_cylinderOpen]
     exact (MeasureTheory.isBounded_truncatedCylinderSet Metric.isBounded_ball M).measure_lt_top.ne
-  have hK_comp : IsCompact (closure (MeasureTheory.cylinderOpen Ω_ball3 M :
+  have hK_comp : IsCompact (closure (MeasureTheory.cylinderOpen ball3 M :
       Set (WithLp 2 (E3 × ℝ)))) := by
     rw [MeasureTheory.coe_cylinderOpen]
     exact (MeasureTheory.isBounded_truncatedCylinderSet Metric.isBounded_ball M).isCompact_closure
   have hex_uSeq : ∀ k : ℕ,
-      ∃ u : TauCeti.W1p volume (MeasureTheory.cylinderOpen Ω_ball3 M) (ENNReal.ofReal 5),
+      ∃ u : TauCeti.W1p volume (MeasureTheory.cylinderOpen ball3 M) (ENNReal.ofReal 5),
         TauCeti.W1p.value u =ᵐ[muCyl]
           (fun z : WithLp 2 (E3 × ℝ) ↦ a3Bump ((k : ℝ) + 1) (sndL z)) ∧
         TauCeti.W1p.gradient u =ᵐ[muCyl]
@@ -1076,7 +1076,7 @@ private lemma exists_a3Bump_w1p_seq (M : ℝ) (hM : 0 < M) :
       ((contDiff_a3Bump ((k : ℝ) + 1)).comp sndL.contDiff).contDiffOn
       hK_comp subset_closure (Set.subset_univ _)
   have hex_uLin :
-      ∃ u : TauCeti.W1p volume (MeasureTheory.cylinderOpen Ω_ball3 M) (ENNReal.ofReal 5),
+      ∃ u : TauCeti.W1p volume (MeasureTheory.cylinderOpen ball3 M) (ENNReal.ofReal 5),
         TauCeti.W1p.value u =ᵐ[muCyl] (fun z : WithLp 2 (E3 × ℝ) ↦ sndL z) ∧
         TauCeti.W1p.gradient u =ᵐ[muCyl]
           _root_.gradient (fun z : WithLp 2 (E3 × ℝ) ↦ sndL z) :=
@@ -1092,7 +1092,7 @@ private lemma exists_a3Bump_w1p_seq (M : ℝ) (hM : 0 < M) :
   have hgrad_uLin : ∀ z : WithLp 2 (E3 × ℝ),
       _root_.gradient (fun w : WithLp 2 (E3 × ℝ) ↦ sndL w) z = e_t := fun z ↦ by
     rw [_root_.gradient, sndL.fderiv]
-  let uSeq : ℕ → TauCeti.W1p volume (MeasureTheory.cylinderOpen Ω_ball3 M) (ENNReal.ofReal 5) :=
+  let uSeq : ℕ → TauCeti.W1p volume (MeasureTheory.cylinderOpen ball3 M) (ENNReal.ofReal 5) :=
     fun k ↦ Classical.choose (hex_uSeq k)
   let uLin := Classical.choose hex_uLin
   refine ⟨uSeq, uLin, fun k ↦ ⟨?_, (Classical.choose_spec (hex_uSeq k)).1⟩,
@@ -1101,7 +1101,7 @@ private lemma exists_a3Bump_w1p_seq (M : ℝ) (hM : 0 < M) :
     have hval_le : ‖TauCeti.W1p.value (uSeq k)‖ ≤ M * (muCyl Set.univ).toReal ^ (1 / 5 : ℝ) := by
       have hae : ∀ᵐ z ∂muCyl, ‖TauCeti.W1p.value (uSeq k) z‖ ≤ M := by
         filter_upwards [hu_val,
-          ae_restrict_mem (MeasureTheory.cylinderOpen Ω_ball3 M).isOpen.measurableSet]
+          ae_restrict_mem (MeasureTheory.cylinderOpen ball3 M).isOpen.measurableSet]
           with z hz1 hz2
         rw [hz1, Real.norm_eq_abs]
         have hz_snd : |z.snd| ≤ M := (abs_lt.mpr (MeasureTheory.mem_cylinderOpen.mp hz2).2).le
@@ -1165,7 +1165,7 @@ private lemma exists_a3Bump_w1p_seq (M : ℝ) (hM : 0 < M) :
         (integrable_const _) (fun k ↦ ?_) ?_
       · filter_upwards [Lp.coeFn_sub (TauCeti.W1p.value (uSeq k)) (TauCeti.W1p.value uLin),
           (Classical.choose_spec (hex_uSeq k)).1, (Classical.choose_spec hex_uLin).1,
-          ae_restrict_mem (MeasureTheory.cylinderOpen Ω_ball3 M).isOpen.measurableSet]
+          ae_restrict_mem (MeasureTheory.cylinderOpen ball3 M).isOpen.measurableSet]
           with z hz0 hz1 hz2 hz3
         rw [hz0, Pi.sub_apply, Real.norm_eq_abs,
           abs_of_nonneg (Real.rpow_nonneg (norm_nonneg _) _), hz1, hz2, Real.norm_eq_abs]
@@ -1237,13 +1237,13 @@ private lemma exists_a3Bump_w1p_seq (M : ℝ) (hM : 0 < M) :
         exact ((Real.continuous_rpow_const (by norm_num : (0 : ℝ) ≤ 5)).tendsto 0).comp
           (by simpa using hlim_der.mul_const ‖e_t‖)
 
-/-- **Erratum 4 (`\label{eq: closedAndConvexUnifConvEq2}`, `main.tex:590, 603`)**: for
+/-- **Erratum 4 (Eq. (3.2), `main.tex:590, 599`)**: for
 `g_k(x, t) := (k + 1)^2 t^3 / (1 + (k + 1)^2 t^2) + 10 |t|^{1/2} t` on `Ω = B_1(0) ⊂ ℝ^3`
 (`s = 1 / 2`, `q = 5 / 2`, `r = 5`, `μ = 9 / 4`, `a₁ = 1`, `a₂ = 11`), every `g_k` satisfies all
 conditions `A1`–`A4` (even with fixed `ω₀ = 4` and `c₀ = 1`) and converges strongly in
 `W^{1,5}(B_1(0) × (-M, M))` and uniformly on `B_1(0) × (-M, M)` for every `M > 0` to
 `g_∞(x, t) := t + 10 |t|^{1/2} t`, yet `g_∞` violates `A3` (`lim_{t → 0} g_∞(x, t) / t = 1 ≠ 0`),
-refuting the Moore–Osgood limit interchange `\eqref{eq: closedAndConvexUnifConvEq2}` in Lemmas 3.1
+refuting the Moore–Osgood limit interchange Eq. (3.2) in Lemmas 3.1
 and 3.2. -/
 theorem erratum_a3_not_closed :
     let _ : Fact (1 ≤ ENNReal.ofReal 5) := ⟨ENNReal.one_le_ofReal.mpr (by norm_num)⟩
@@ -1254,40 +1254,40 @@ theorem erratum_a3_not_closed :
       fun _ t ↦ t + 10 * (|t| ^ (1 / 2 : ℝ) * t)
     ∃ C : ℝ → ℝ,
       (∀ M > 0, 0 < C M) ∧
-      (∀ k : ℕ, IsAdmissibleControl Ω_ball3 (1 / 2) 1 11 (9 / 4) 5 (5 / 2) C (gSeq k)) ∧
-      (∀ k : ℕ, IsLocalAdmissibleControl Ω_ball3 1 11 (9 / 4) 5 (5 / 2) C (gSeq k)) ∧
+      (∀ k : ℕ, IsAdmissibleControl ball3 (1 / 2) 1 11 (9 / 4) 5 (5 / 2) C (gSeq k)) ∧
+      (∀ k : ℕ, IsLocalAdmissibleControl ball3 1 11 (9 / 4) 5 (5 / 2) C (gSeq k)) ∧
       (∀ M > 0, ∃ wSeq : ℕ →
-          TauCeti.W1p volume (MeasureTheory.cylinderOpen Ω_ball3 M) (ENNReal.ofReal 5),
+          TauCeti.W1p volume (MeasureTheory.cylinderOpen ball3 M) (ENNReal.ofReal 5),
         ∃ wLim :
-          TauCeti.W1p volume (MeasureTheory.cylinderOpen Ω_ball3 M) (ENNReal.ofReal 5),
+          TauCeti.W1p volume (MeasureTheory.cylinderOpen ball3 M) (ENNReal.ofReal 5),
         (∀ k : ℕ, ‖wSeq k‖ ≤ C M ∧ TauCeti.W1p.value (wSeq k) =ᵐ[volume.restrict
-            (MeasureTheory.cylinderOpen Ω_ball3 M : Set _)]
+            (MeasureTheory.cylinderOpen ball3 M : Set _)]
             fun z ↦ gSeq k z.fst z.snd) ∧
         (‖wLim‖ ≤ C M ∧ TauCeti.W1p.value wLim =ᵐ[volume.restrict
-            (MeasureTheory.cylinderOpen Ω_ball3 M : Set _)]
+            (MeasureTheory.cylinderOpen ball3 M : Set _)]
             fun z ↦ gLim z.fst z.snd) ∧
         Tendsto wSeq atTop (𝓝 wLim)) ∧
       (∀ M > 0, TendstoUniformlyOn (fun k (p : EuclideanSpace ℝ (Fin 3) × ℝ) ↦ gSeq k p.1 p.2)
         (fun p ↦ gLim p.1 p.2) atTop
-        ((Ω_ball3 : Set (EuclideanSpace ℝ (Fin 3))) ×ˢ Set.Ioo (-M) M)) ∧
-      ¬ IsAdmissibleControl Ω_ball3 (1 / 2) 1 11 (9 / 4) 5 (5 / 2) C gLim ∧
-      ¬ IsLocalAdmissibleControl Ω_ball3 1 11 (9 / 4) 5 (5 / 2) C gLim ∧
+        ((ball3 : Set (EuclideanSpace ℝ (Fin 3))) ×ˢ Set.Ioo (-M) M)) ∧
+      ¬ IsAdmissibleControl ball3 (1 / 2) 1 11 (9 / 4) 5 (5 / 2) C gLim ∧
+      ¬ IsLocalAdmissibleControl ball3 1 11 (9 / 4) 5 (5 / 2) C gLim ∧
       (∀ δ : ℝ → ℝ,
-        ¬ IsAdmissibleControlRepaired Ω_ball3 (1 / 2) 1 11 (9 / 4) 5 (5 / 2) 4 1 δ C gLim) ∧
+        ¬ IsAdmissibleControlRepaired ball3 (1 / 2) 1 11 (9 / 4) 5 (5 / 2) 4 1 δ C gLim) ∧
       (∀ δ : ℝ → ℝ,
-        ¬ IsLocalAdmissibleControlRepaired Ω_ball3 1 11 (9 / 4) 5 (5 / 2) 4 1 δ C gLim) := by
+        ¬ IsLocalAdmissibleControlRepaired ball3 1 11 (9 / 4) 5 (5 / 2) 4 1 δ C gLim) := by
   let _ : Fact (1 ≤ ENNReal.ofReal 5) := ⟨ENNReal.one_le_ofReal.mpr (by norm_num)⟩
   let gSeq : ℕ → E3 → ℝ → ℝ := fun k _ t ↦ a3Bump ((k : ℝ) + 1) t + 10 * powerNonlin t
   let gLim : E3 → ℝ → ℝ := fun _ t ↦ t + 10 * powerNonlin t
   let sndL : WithLp 2 (E3 × ℝ) →L[ℝ] ℝ := WithLp.sndL 2 ℝ E3 ℝ
   let e_t : WithLp 2 (E3 × ℝ) := (InnerProductSpace.toDual ℝ (WithLp 2 (E3 × ℝ))).symm sndL
   let muCyl : ℝ → Measure (WithLp 2 (E3 × ℝ)) := fun M ↦
-    volume.restrict (MeasureTheory.cylinderOpen Ω_ball3 M : Set (WithLp 2 (E3 × ℝ)))
+    volume.restrict (MeasureTheory.cylinderOpen ball3 M : Set (WithLp 2 (E3 × ℝ)))
   have hex_wPow : ∀ M : ℝ, 0 < M →
-      ∃ w : TauCeti.W1p volume (MeasureTheory.cylinderOpen Ω_ball3 M) (ENNReal.ofReal 5),
+      ∃ w : TauCeti.W1p volume (MeasureTheory.cylinderOpen ball3 M) (ENNReal.ofReal 5),
         TauCeti.W1p.value w =ᵐ[muCyl M] fun z ↦ 10 * powerNonlin z.snd := fun M _ ↦
     MeasureTheory.exists_w1p_cylinder_of_contDiff
-      (Ω := Ω_ball3) (M := M) (r := 5) (g := fun p ↦ 10 * powerNonlin p.2)
+      (Ω := ball3) (M := M) (r := 5) (g := fun p ↦ 10 * powerNonlin p.2)
       Metric.isBounded_ball (contDiff_const.mul contDiff_cylinder_powerNonlin)
   let C : ℝ → ℝ := fun M ↦
     if hM : 0 < M then
@@ -1298,9 +1298,9 @@ theorem erratum_a3_not_closed :
   have hC_pos : ∀ M > 0, 0 < C M := fun M hM ↦ by
     dsimp [C]; rw [dite_eq_left hM]; positivity
   have hwSeq_prop : ∀ M > 0, ∃ wSeq : ℕ →
-      TauCeti.W1p volume (MeasureTheory.cylinderOpen Ω_ball3 M) (ENNReal.ofReal 5),
+      TauCeti.W1p volume (MeasureTheory.cylinderOpen ball3 M) (ENNReal.ofReal 5),
       ∃ wLim :
-        TauCeti.W1p volume (MeasureTheory.cylinderOpen Ω_ball3 M) (ENNReal.ofReal 5),
+        TauCeti.W1p volume (MeasureTheory.cylinderOpen ball3 M) (ENNReal.ofReal 5),
       (∀ k : ℕ, ‖wSeq k‖ ≤ C M ∧ TauCeti.W1p.value (wSeq k) =ᵐ[muCyl M]
           fun z ↦ gSeq k z.fst z.snd) ∧
       (‖wLim‖ ≤ C M ∧ TauCeti.W1p.value wLim =ᵐ[muCyl M]
@@ -1331,7 +1331,7 @@ theorem erratum_a3_not_closed :
         huLin_val, Classical.choose_spec (hex_wPow M hM)] with z hz1 hz2 hz3
       rw [hz1, Pi.add_apply, hz2, hz3]
     · exact hu_tendsto.add_const wPow
-  have hcore : ∀ k : ℕ, IsControlCore Ω_ball3 1 11 (9 / 4) 5 (5 / 2) C (gSeq k) := fun k ↦ by
+  have hcore : ∀ k : ℕ, IsControlCore ball3 1 11 (9 / 4) 5 (5 / 2) C (gSeq k) := fun k ↦ by
     refine ⟨by norm_num, by norm_num, by norm_num, by norm_num, by norm_num, hC_pos,
       (((contDiff_a3Bump ((k : ℝ) + 1)).continuous.comp continuous_snd).add
         (continuous_const.mul (continuous_powerNonlin.comp continuous_snd))).continuousOn,
@@ -1381,7 +1381,7 @@ theorem erratum_a3_not_closed :
             (by rw [← Real.rpow_natCast (ε / 20) 2, ← Real.rpow_mul (by positivity)]; norm_num)
         linarith
       exact (abs_add_le _ _).trans_lt (by linarith)
-  have har_k : ∀ k : ℕ, ∃ ω : ℝ, 0 < ω ∧ ∀ x ∈ (Ω_ball3 : Set E3), ∀ t : ℝ, ω ≤ |t| →
+  have har_k : ∀ k : ℕ, ∃ ω : ℝ, 0 < ω ∧ ∀ x ∈ (ball3 : Set E3), ∀ t : ℝ, ω ≤ |t| →
       0 < (9 / 4 : ℝ) * antiderivG (gSeq k) x t ∧
         (9 / 4 : ℝ) * antiderivG (gSeq k) x t ≤ t * gSeq k x t := fun k ↦ by
     refine ⟨4, by norm_num, fun x _ t ht ↦ ?_⟩
@@ -1417,7 +1417,7 @@ theorem erratum_a3_not_closed :
       rw [mul_add, mul_left_comm, mul_comm t (powerNonlin t), powerNonlin_mul_self]
     rw [hmul_eq]; linarith
   have hunif : ∀ M > 0, TendstoUniformlyOn (fun k (p : E3 × ℝ) ↦ gSeq k p.1 p.2)
-      (fun p ↦ gLim p.1 p.2) atTop ((Ω_ball3 : Set E3) ×ˢ Set.Ioo (-M) M) := fun M _ ↦ by
+      (fun p ↦ gLim p.1 p.2) atTop ((ball3 : Set E3) ×ˢ Set.Ioo (-M) M) := fun M _ ↦ by
     rw [Metric.tendstoUniformlyOn_iff]; intro ε hε
     have hlim : Tendsto (fun k : ℕ ↦ 1 / (2 * ((k : ℝ) + 1))) atTop (𝓝 0) := by
       simpa using (tendsto_const_nhds (x := (1 : ℝ))).div_atTop
@@ -1430,7 +1430,7 @@ theorem erratum_a3_not_closed :
         a3Bump ((k : ℝ) + 1) p.2 - p.2 := by ring
     rw [hsub]
     exact (abs_a3Bump_sub_self_le (by positivity) p.2).trans_lt hk
-  have ha3_fail : ¬ ∀ ε > 0, ∃ δ > 0, ∀ x ∈ (Ω_ball3 : Set E3), ∀ t : ℝ, t ≠ 0 →
+  have ha3_fail : ¬ ∀ ε > 0, ∃ δ > 0, ∀ x ∈ (ball3 : Set E3), ∀ t : ℝ, t ≠ 0 →
       |t| < δ → |gLim x t / t| < ε := fun ha3 ↦ by
     obtain ⟨δ, hδ, hbound⟩ := ha3 (1 / 2) (by norm_num)
     let t : ℝ := min (δ / 2) (1 / 2)

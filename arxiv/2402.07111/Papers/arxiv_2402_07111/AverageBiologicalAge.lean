@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Serik Sagitov, Lotta Eriksson, and Marija Cvijovic, "A multitype Galton-Watson model for
-rejuvenating cells", arXiv:2402.07111, https://arxiv.org/abs/2402.07111v1. Original paper
+rejuvenating cells", arXiv:2402.07111, https://arxiv.org/abs/2402.07111v2. Original paper
 copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -55,7 +55,7 @@ $a = \sum_{i=1}^{n-1} i v_i$, and Proposition `\ref{aou}`) of `arXiv:2402.07111`
 
 ## Formalization Notes
 
-* In Proposition `\ref{aou}` (Section `\ref{PAA}`, lines 425–427 of `arXiv:2402.07111v1`), the
+* In Proposition `\ref{aou}` (Section `\ref{PAA}`, lines 425–427 of `arXiv:2402.07111v2`), the
   paper states that for a fixed triplet $(n, m, p)$, the average biological age $a = a(\alpha)$
   satisfies $a(\alpha) > a(\alpha + \epsilon)$ for every $\epsilon > 0$. While this holds for
   $(n, m) = (2, 1)$ (`avgBiologicalAge_two_one_strictAnti`) and for moderate $\alpha$, as

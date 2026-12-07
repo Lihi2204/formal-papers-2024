@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adittya Chaudhuri, Ralf Köhl, Olaf
    Wolkenhauer, "A mathematical framework to study organising principles in graphical
-   representations of biochemical processes", arXiv:2410.18024 (v1),
-   https://arxiv.org/abs/2410.18024v1. Original paper copyright (c) 2026 the author(s), licensed
+   representations of biochemical processes", arXiv:2410.18024 (v2),
+   https://arxiv.org/abs/2410.18024v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -29,7 +29,7 @@ public import Mathlib.Data.Finsupp.Fintype
 
 This module formalizes the core definitions and categorical results of Section 3 and Subsection 4.1
 of Chaudhuri, Köhl, and Wolkenhauer, *A mathematical framework to study organising principles in
-graphical representations of biochemical processes* (`arXiv:2410.18024v1`), under standard Lean
+graphical representations of biochemical processes* (`arXiv:2410.18024v2`), under standard Lean
 axioms. Concrete examples and Remark 4.6 (Petri nets with links) live in
 `Papers.arxiv_2410_18024.ProcessNetworkExamples`.
 

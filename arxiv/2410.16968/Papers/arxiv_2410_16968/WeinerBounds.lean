@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 
 Formalizes the global $O(w + k)$ space and $O(k \sigma^{w + k})$ time bounds for `dfsPrefixTree`
 and `computeRandStats` from the proof of Theorem `\label{t:compute_rand}` in Section 2 of Shay
-Golan and Arseny M. Shur, *Expected Density of Random Minimizers* (`arXiv:2410.16968v1`,
+Golan and Arseny M. Shur, *Expected Density of Random Minimizers* (`arXiv:2410.16968v2`,
 `CC BY 4.0`), under standard Lean axioms.
 
 ## Main declarations
@@ -38,7 +38,7 @@ Golan and Arseny M. Shur, *Expected Density of Random Minimizers* (`arXiv:2410.1
 ## Source correspondence
 
 Corresponds to the space and running-time analysis of Theorem `\label{t:compute_rand}`
-(Section 2, lines 199–235) of `arxiv.tex` (`arXiv:2410.16968v1`).
+(Section 2, lines 199–235) of `arxiv.tex` (`arXiv:2410.16968v2`).
 
 ## Formalization Notes
 

@@ -1,5 +1,7 @@
 # Formalization of *Efficient Continual Finite-Sum Minimization* (`arXiv:2406.04731v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All items below refer to compiled LaTeX files in the source archive (`arXiv:2406.04731v1`). Every discrepancy has a compiling counterexample on genuine `IsContinualComponent`-regular objectives in `EuclideanSpace ℝ (Fin 1)` or `EuclideanSpace ℝ (Fin 2)` and a proved repair under standard Lean axioms.

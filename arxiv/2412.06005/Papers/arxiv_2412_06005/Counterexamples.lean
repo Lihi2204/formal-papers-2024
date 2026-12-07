@@ -15,7 +15,7 @@ public import Papers.arxiv_2412_06005.GaussImage
 import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
-# Explicit Counterexamples to Three Erroneous Claims in `arXiv:2412.06005v1`
+# Explicit Counterexamples to Three Erroneous Claims in `arXiv:2412.06005v4`
 
 Explicit $\mathbb{R}^2$ (`EuclideanSpace ℝ (Fin 2)`) counterexamples for the three false claims in
 `main.tex` on `C := nonnegQuadrantFinTwo` and
@@ -32,7 +32,7 @@ Explicit $\mathbb{R}^2$ (`EuclideanSpace ℝ (Fin 2)`) counterexamples for the t
 
 ## Source correspondence & errata
 
-`main.tex` (`arXiv:2412.06005v1`): `L157–161` (`Theorem \ref{T1.1}`),
+`main.tex` (`arXiv:2412.06005v4`): `L157–161` (`Theorem \ref{T1.1}`),
 `L323–326` (missing `convexHull ℝ`), and `L362–368` (`Lemma \ref{4.0a}` proof, missing $\omega_K$).
 -/
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Neelkamal Bhuyan, Debankur Mukherjee, Adam
-   Wierman, "Optimal Decentralized Smoothed Online Convex Optimization", arXiv:2411.08355 (v1),
+   Wierman, "Optimal Decentralized Smoothed Online Convex Optimization", arXiv:2411.08355 (v2),
    https://arxiv.org/abs/2411.08355. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ per-round computational complexity bounds for Localized Predictive Control (LPC)
 regular-graph diameter bounds and counterexamples from:
 
 * Neelkamal Bhuyan, Debankur Mukherjee, and Adam Wierman, *Optimal Decentralized Smoothed Online
-  Convex Optimization*, arXiv:2411.08355v1.
+  Convex Optimization*, arXiv:2411.08355v2.
 
 ## Main declarations
 
@@ -41,25 +41,23 @@ regular-graph diameter bounds and counterexamples from:
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2411.08355v1`):
+From `main.tex` (`arXiv:2411.08355v2`):
 
-* Section `\ref{sec:lpc_comparison}` (`main.tex:301, 314-326`) and Appendix
-  `\ref{proof: resource_comp}` (`main.tex:1968-1975`): `rHopBall`, `card_rHopBall_cycleGraph`,
-  `lpcRoundOps`, `acordRoundOps`, `lpc_vs_acord_resource_comparison`,
+* Section 4 (`main.tex:301, 314-326`) and Appendix H.1 (`main.tex:1968-1975`): `rHopBall`,
+  `card_rHopBall_cycleGraph`, `lpcRoundOps`, `acordRoundOps`, `lpc_vs_acord_resource_comparison`,
   `lpc_acord_ratio_cycleGraph_counterexample`.
-* Section `\ref{sec:num_exp}`, Remark `\ref{rem: D_and_r}` (`main.tex:384-386`):
+* Section 5, Remark 5.1 (`main.tex:384-386`):
   `cycleGraph_diam_eq_div`, `completeGraph_dist_le_one`, `petersenGraph`, `circulantTen`,
   `petersen_vs_circulant_diam_counterexample`.
 
 ## Formalization Notes
 
-* In Corollary `\ref{corr: resource_utlization}` (`main.tex:316-318`, `1970-1974`), the paper
-  claims LPC is `\Omega(|\mathcal{N}^r(\mathcal{D})|^3 k^3 / \mathcal{D})` times more expensive
-  than ACORD; the actual ratio includes the factor `1 / \log(N \mathcal{D}^2 T^4)` coming from
-  ACORD's `\Theta(\mathcal{D} \log(N \mathcal{D}^2 T^4))` iteration bound
+* In Corollary 4.2 (`main.tex:316-318`, `1970-1974`), the paper claims LPC is
+  `Ω(|N^r(D)|^3 k^3 / D)` times more expensive than ACORD; the actual ratio includes the factor
+  `1 / log(N D^2 T^4)` coming from ACORD's `Θ(D log(N D^2 T^4))` iteration bound
   (`lpc_acord_ratio_cycleGraph_counterexample` shows that on `cycleGraph N` with `D = 2, r = 1,
   k = 1`, this ratio decays to `0` as `N → ∞` or `T → ∞`).
-* In Remark `\ref{rem: D_and_r}` (`main.tex:384-386`), diameter `d_max` need not decrease
+* In Remark 5.1 (`main.tex:384-386`), diameter `d_max` need not decrease
   monotonically with degree `D` at fixed `N`: `petersen_vs_circulant_diam_counterexample` exhibits
   the `3`-regular connected Petersen graph on `10` vertices (diameter `2`) alongside the
   `4`-regular connected circulant graph `C_10(1, 2)` (diameter `3`).

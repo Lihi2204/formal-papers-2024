@@ -23,14 +23,14 @@ import TauCeti.Probability.Distributions.Poisson.Mixed.Basic
 /-!
 # Online Acceptance Proportions in the High- and Low-Inventory Regimes (Section 2.5)
 
-Formalizes Section 2.5 of Banerjee, Erera, and Toriello (`arXiv:2403.11443v1`) under standard Lean
+Formalizes Section 2.5 of Banerjee, Erera, and Toriello (`arXiv:2403.11443v2`) under standard Lean
 axioms: `acceptedOnline`, `expectedOnlineAcceptProportion`, Poisson moments, pathwise accept-all
 and reject-all characterizations, and convergence to DLP optima `z₂* = 1` (`α > λ₁ + λ₂`) and
 `z₂* = 0` (`0 < α < λ₁ < β`).
 
 ## Source correspondence
 
-- `_main.tex` (`arXiv:2403.11443v1`), Section 2.5 (lines 445–446)
+- `_main.tex` (`arXiv:2403.11443v2`), Section 2.5 (lines 445–446)
   and `\eqref{baseDLP}` (line 157): all declarations in this module.
 -/
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ahmad Y. Al-Dweik, Abdallah Sayyed-Ahmad,
    "Efficient tensor-based approach to solving linear systems involving Kronecker sum of
-   matrices", arXiv:2410.04026 (v1), https://arxiv.org/abs/2410.04026. Original paper copyright
+   matrices", arXiv:2410.04026 (v2), https://arxiv.org/abs/2410.04026. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ This module formalizes the upper-triangular splitting `T = diagPart T + strictUp
 column-major strict upper-triangularity, nilpotency bound `d ≤ n₁ * n₂ * n₃`, and finite-series
 Neumann inversion formula for Kronecker sums of upper-triangular matrices from Ahmad Y. Al-Dweik
 and Abdallah Sayyed-Ahmad, *"Efficient tensor-based approach to solving linear systems involving
-Kronecker sum of matrices"* (`arXiv:2410.04026v1`).
+Kronecker sum of matrices"* (`arXiv:2410.04026v2`).
 
 ## Main declarations
 
@@ -45,7 +45,7 @@ Kronecker sum of matrices"* (`arXiv:2410.04026v1`).
 
 ## Source correspondence
 
-* Section 4.2, Lemma `\label{lemma3}` (`arXiv:2410.04026v1`, lines 262–306).
+* Section 4.2, Lemma 4.4 (`arXiv:2410.04026v2`, lines 262–306).
 
 ## Formalization Notes
 

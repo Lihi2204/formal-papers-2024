@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marianna Euler, Norbert Euler, "On
    2nd-order fully-nonlinear equations with links to 3rd-order fully-nonlinear equations",
-   arXiv:2406.07425 (v1), https://arxiv.org/abs/2406.07425v1, DOI:
+   arXiv:2406.07425 (v2), https://arxiv.org/abs/2406.07425v2, DOI:
    https://doi.org/10.46298/ocnmp.13765. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -27,7 +27,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 # General Third-Order Lie-Bäcklund Generator and Subcase 1.3a Witness
 
 This module completes Proposition 1 item 2 and the Subcase 1.3a
-intended-domain verification of `arXiv:2406.07425v1` under standard
+intended-domain verification of `arXiv:2406.07425v2` under standard
 Lean axioms:
 
 - **General generator form**: on any connected open product domain where $A, B, C \in C^4$,
@@ -52,7 +52,7 @@ Lean axioms:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2406.07425v1`):
+- `main.tex` (`arXiv:2406.07425v2`):
   - Section 2, Proposition 1, item 2 (`\label{LB-Gen3}`, lines 470–498);
   - Section 3, Subcase 1.3a (`\label{vt-2nd-case13}`, lines 730–760).
 

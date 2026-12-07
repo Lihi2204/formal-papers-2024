@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2407.05730"
-  description: "Lean 4 formalization of \"Multi-Colouring of Kneser Graphs: Notes on Stahl's Conjecture\" (arXiv:2407.05730v1)."
+  description: "Lean 4 formalization of \"Multi-Colouring of Kneser Graphs: Notes on Stahl's Conjecture\" (arXiv:2407.05730v2)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -14,18 +14,19 @@ sources:
     authors:
       - "Jan van den Heuvel"
       - "Xinyi Xu"
-    id: "https://arxiv.org/abs/2407.05730v1"
+    id: "https://arxiv.org/abs/2407.05730v2"
     type: "article"
     relationship: "formalizes"
     license: "CC-BY-4.0"
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2024
-    url: "https://arxiv.org/abs/2407.05730v1"
+    url: "https://arxiv.org/abs/2407.05730v2"
     source_category: "arxiv"
-    arxiv: "2407.05730v1"
+    arxiv: "2407.05730"
+    arxiv_version: "v2"
     submitted_date: "2024-07-08"
-    updated_date: "2024-07-08"
+    updated_date: "2025-01-09"
 
 classification:
   arxiv:
@@ -47,9 +48,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

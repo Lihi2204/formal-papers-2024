@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Naveen Gupta, Medha Sawhney, Arka Daw,
    Youzuo Lin, Anuj Karpatne, "A Unified Framework for Forward and Inverse Problems in
-   Subsurface Imaging using Latent Space Translations", arXiv:2410.11247 (v1),
-   https://arxiv.org/abs/2410.11247v1. Original paper copyright (c) 2025 the author(s), licensed
+   Subsurface Imaging using Latent Space Translations", arXiv:2410.11247 (v3),
+   https://arxiv.org/abs/2410.11247v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -50,13 +50,13 @@ U-Net objectives, and bijective Invertible X-Net with cycle-consistency risks an
 
 ## Source correspondence
 
-* `arXiv:2410.11247v1`, Section 3.2, Table 1, and Appendix Section C: `inversionNetPair`,
+* `arXiv:2410.11247v3`, Section 3.2, Table 1, and Appendix Section C: `inversionNetPair`,
   `velocityGANPair`, `waveformNetPair`, `not_exists_linearEquiv_of_finrank_ne`, and
   `AutoLinearBridge`.
-* `arXiv:2410.11247v1`, Section 3.3, Sections 5.1.2–5.1.3, and Appendix Sections D.3, F.2, and
+* `arXiv:2410.11247v3`, Section 3.3, Sections 5.1.2–5.1.3, and Appendix Sections D.3, F.2, and
   F.3: `skipResidualOp`, `unetSkipStage`, `LatentUNetBridge`, `latentUNetManifoldForwardRisk`, and
   `latentUNetManifoldInverseRisk`.
-* `arXiv:2410.11247v1`, Section 3.4, Eqs. (6)–(9), and Appendix Sections D.1 and D.3:
+* `arXiv:2410.11247v3`, Section 3.4, Eqs. (6)–(9), and Appendix Sections D.1 and D.3:
   `InvertibleXNetBridge`,
   `cycleWaveform`, `cycleVelocity`, `cycleConsistencyRisk`, `xnetCycleJointRisk`, and cycle
   consistency and distortion theorems.

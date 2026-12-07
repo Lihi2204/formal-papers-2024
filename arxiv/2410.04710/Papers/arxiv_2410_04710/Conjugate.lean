@@ -6,7 +6,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nguyen Van Tuyen, Liguo Jiao, Vu Hong Quan,
    Duong Thi Viet An, "Approximate optimality conditions and sensitivity analysis in nearly
-   convex optimization", arXiv:2410.04710, https://arxiv.org/abs/2410.04710. Original paper
+   convex optimization", arXiv:2410.04710v1, https://arxiv.org/abs/2410.04710. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,16 +25,16 @@ import Mathlib.Analysis.InnerProductSpace.ProdL2
 
 This module formalizes the exact infimal convolution formula for the Legendre–Fenchel conjugate
 of a sum of two proper nearly convex functions on a finite-dimensional real inner product space
-(Huy–Nam–Yen [15], Theorem 6.6), cited in Theorem 2.1 (`\label{sum-rule}`) of arXiv:2410.04710:
+(Huy–Nam–Yen [15], Theorem 6.6), cited in Theorem 2.1 of arXiv:2410.04710v1:
 
-* `Papers.«arxiv-2410.04710».exists_fenchelConjugate_add_eq`: if `φ₁, φ₂ : E → EReal` are proper
+* `Papers.arxiv_2410_04710.exists_fenchelConjugate_add_eq`: if `φ₁, φ₂ : E → EReal` are proper
   nearly convex functions satisfying `ri (dom φ₁) ∩ ri (dom φ₂) ≠ ∅`, then for every `ξ : E` with
   `(φ₁ + φ₂)⋆(ξ) ≠ ⊤`, there exist `ξ₁, ξ₂ : E` with `ξ₁ + ξ₂ = ξ` and
   `(φ₁ + φ₂)⋆(ξ) = φ₁⋆(ξ₁) + φ₂⋆(ξ₂)`.
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2410.04710`):
+Read against `main.tex` (`arXiv:2410.04710v1`):
 
 * Theorem 2.1 (lines 338–340): `exists_fenchelConjugate_add_eq`.
 -/

@@ -25,6 +25,7 @@ sources:
     url: "https://arxiv.org/abs/2401.03556"
     source_category: "arxiv"
     arxiv: "2401.03556"
+    arxiv_version: "v2"
     submitted_date: "2024-01-07"
     updated_date: "2024-04-26"
     venue: "23rd Power Systems Computation Conference, PSCC2024"

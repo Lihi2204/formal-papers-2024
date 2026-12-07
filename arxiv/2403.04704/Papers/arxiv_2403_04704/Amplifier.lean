@@ -22,9 +22,8 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the general duality-based amplitude amplifier $\mathcal{A}(U)$ and the
 tunable fixed-point amplifier $\mathcal{A}_{\alpha,\theta}(U)$ of `arXiv:2403.04704`, proving
-Lemma S4 (`\label{lem:oracle_d}`, `main.tex:945-977`), Corollary S5 (`\label{cor:C^m}`,
-`main.tex:1035-1040`), Lemma S6 (`\label{lem:mod}`, `main.tex:1094-1115`), Remark 3
-(`main.tex:1158-1160`), and Theorem S7 (`\label{thm:conclusion}`, `main.tex:1165-1171`).
+Lemma S4 (`main.tex:945-977`), Corollary S5 (`main.tex:1035-1040`), Lemma S6 (`main.tex:1094-1115`),
+Remark 3 (`main.tex:1158-1160`), and Theorem S7 (`main.tex:1165-1171`).
 
 ## Main definitions
 
@@ -1160,7 +1159,7 @@ theorem lem_oracle_d_psiPerp (hd : 2 ≤ d)
   rw [amp, psiZero, psiPerp, h, cos_deltaAngle_eq_sqrt_div (by omega), sin_deltaAngle (by omega)]
   simp
 
-/-- **Lemma S4 (2×2 rotation form, Eq. (S29), `main.tex:964-975`)**:
+/-- **Lemma S4 (2×2 rotation form, `main.tex:964-975`)**:
 $\mathcal{A}(U)$ acts on $(\ket{\Psi_0}, \ket{\Psi_\perp})$ by rotation through $\Delta_d$. -/
 theorem lem_oracle_d_rotation (hd : 2 ≤ d)
     {U : Matrix (ZMod d) (ZMod d) ℂ} (hU : U ∈ unitaryGroup (ZMod d) ℂ)
@@ -1177,7 +1176,7 @@ theorem lem_oracle_d_rotation (hd : 2 ≤ d)
     cos_deltaAngle_eq_sqrt_div (by omega), sin_deltaAngle (by omega)]
   simp
 
-/-- **Corollary S5 (`\label{cor:C^m}`, `main.tex:1035-1040`)**:
+/-- **Corollary S5 (`main.tex:1035-1040`)**:
 For any $d \ge 2$, any $d$-dimensional unitary $U$, and any positive integer $m \ge 1$,
 $$\mathcal{A}(U)^{m-1} \cdot (\mathbbm{1} \otimes E(U)) \cdot
 (\ket{0} \otimes \ket{0}_{d^2} \otimes \mathbbm{1}) =
@@ -1261,7 +1260,7 @@ theorem rem_mod_alpha_one (F : Matrix (ZMod d × ZMod d) (ZMod d × ZMod d) ℂ)
     rw [modAngle_one hcos, gateGDoublePrime_neg_pi]
     rfl
 
-/-- **Theorem S7 (`\label{thm:conclusion}`, `main.tex:1165-1171`)**:
+/-- **Theorem S7 (`main.tex:1165-1171`)**:
 For any $d \ge 2$ and any $d$-dimensional unitary $U$, setting
 $m = \lceil \pi / (2 \Delta_d) \rceil - 1$ and $\alpha = \cos\Delta_d / \sin(m\Delta_d)$,
 $$\mathcal{A}_{\alpha, m\Delta_d}(U) \cdot \mathcal{A}(U)^{m-1} \cdot (\mathbbm{1} \otimes E(U))

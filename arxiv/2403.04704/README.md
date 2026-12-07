@@ -1,8 +1,10 @@
 # Quantum Algorithm for Reversing Unknown Unitary Evolutions (`arXiv:2403.04704`)
 
-Lean 4 (`v4.36.0`) formalization of **Quantum Algorithm for Reversing Unknown Unitary Evolutions** (LaTeX title: *Quantum Advantage in Reversing Unknown Unitary Evolutions*) by Yu-Ao Chen, Yin Mo, Yingjian Liu, Lei Zhang, and Xin Wang (`arXiv:2403.04704`).
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
-All definitions, lemmas, propositions, theorems, corollaries, resource bounds, and algorithm invariants in the compiled paper are formalized in `namespace Papers.arxiv_2403_04704` and proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s, including a self-contained proof of Miyazaki et al.'s (2019) parallel complex conjugation circuit. Two statement-level repairs to Lemma S6 are documented with compiling counterexample witnesses in [Formalization Notes](#formalization-notes).
+Lean 4 (`v4.36.0`) formalization of **Quantum Advantage in Reversing Unknown Unitary Evolutions** (later titled *Quantum Algorithm for Reversing Unknown Unitary Evolutions* on arXiv) by Yu-Ao Chen, Yin Mo, Yingjian Liu, Lei Zhang, and Xin Wang (`arXiv:2403.04704`).
+
+All definitions, lemmas, propositions, theorems, corollaries, resource bounds, and algorithm invariants in the formalized 2024 manuscript (Main Text and Appendices A–C) are formalized in `namespace Papers.arxiv_2403_04704` and proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s, including a self-contained proof of Miyazaki et al.'s (2019) parallel complex conjugation circuit. Two statement-level repairs to Lemma S6 are documented with compiling counterexample witnesses in [Formalization Notes](#formalization-notes).
 
 ## Source & Attribution
 
@@ -35,7 +37,6 @@ The Quantum Unitary Reversal Algorithm (QURA) deterministically reverses an arbi
 
 | Module | Contents |
 | :--- | :--- |
-| `Papers/arxiv_2403_04704.lean` | Root re-export module `Papers.arxiv_2403_04704` |
 | `Papers/arxiv_2403_04704/ClockShift.lean` | Clock/shift operators $Z, X$, `statePrepUnitary`, QFT identities, Lemma S1 |
 | `Papers/arxiv_2403_04704/QubitGates.lean` | `ketBool`, `projBool`, `ryGate`, smooth two-argument `modAngle` |
 | `Papers/arxiv_2403_04704/DualRelations.lean` | `Bicharacter`, `selectEncoderFT`, `selectDecoder`, `encoder`, Lemma S2, Remark 2, Corollary S3 |
@@ -44,33 +45,33 @@ The Quantum Unitary Reversal Algorithm (QURA) deterministically reverses an arbi
 | `Papers/arxiv_2403_04704/Counterexamples.lean` | Compiling witnesses for the two Lemma S6 formalization notes |
 | `Papers/arxiv_2403_04704/OracleCircuit.lean` | Parallel-oracle circuit model (`QuditOracleCircuit`), QURA ancilla split (`2 * d ^ d`) |
 | `Papers/arxiv_2403_04704/QuraCircuit.lean` | `quraCircuit`, Theorem 1 (`thm_unitary_inv_cir_exist`), Remark 1, Algorithm 1 |
-| `Papers/arxiv_2403_04704/Extensions.lean` | Appendix B (Corollary S8), Appendix C (Lemma S9, Eq. (S55)), non-vacuity witnesses |
+| `Papers/arxiv_2403_04704/Extensions.lean` | Appendix B (Corollary S8), Appendix C (Lemma S9, multi-qudit QURA), non-vacuity witnesses |
 
 ## Theorem & Result Correspondence
 
 | Paper item (`main.tex`) | Lean declaration (`Papers.arxiv_2403_04704.*`) |
 | :--- | :--- |
-| Theorem 1 (`\label{thm:unitary inv cir exist}`, L591–593) | `thm_unitary_inv_cir_exist` |
+| Theorem 1 (L591–593) | `thm_unitary_inv_cir_exist` |
 | Remark 1: query count, depth $O(d)$, ancilla $O(d \log d)$ (L595–598, L634, L645) | `queryCount_quraCircuit`, `rem_qura_queryCount_two`, `rem_qura_queryCount_one`, `rem_qura_queryCount_bound`, `rem_qura_oracleDepth_eq`, `rem_qura_oracleDepth_bound`, `rem_qura_ancilla_card`, `rem_thm_s7_query_conversion` |
-| Section 2 duality equations (Eqs. (3)–(4), L622–626) | `decoder_mul_encoder_zero`, `encoder_mul_decoder_plus` |
-| Algorithm 1 (`\label{alg:qura}`, L647–660) | `alg_qura_init`, `alg_qura_loop_invariant`, `alg_qura_correct` |
+| Section 2 duality equations (Eqs. (4)–(5), L622–626) | `decoder_mul_encoder_zero`, `encoder_mul_decoder_plus` |
+| Algorithm 1 (L647–660) | `alg_qura_init`, `alg_qura_loop_invariant`, `alg_qura_correct` |
 | Miyazaki et al. (2019) parallel complex conjugation (L637, L800, L1186) | `exists_miyazaki_conj_unitary`, `exists_miyazaki_conj_unitary_specialUnitary` |
-| Lemma S1 (`\label{lem:T}`, L804–811) | `transpose_eq_clock_shift_avg`, `conjTranspose_eq_clock_shift_avg`, `transpose_eq_clock_shift_range_avg` |
-| Lemma S2 (`\label{lem:Q1Q2}`, L829–852) | `lem_dual_relations_encoderFT`, `lem_dual_relations_decoder` |
+| Lemma S1 (L804–811) | `transpose_eq_clock_shift_avg`, `conjTranspose_eq_clock_shift_avg`, `transpose_eq_clock_shift_range_avg` |
+| Lemma S2 (L829–852) | `lem_dual_relations_encoderFT`, `lem_dual_relations_decoder` |
 | Remark 2 (gate decompositions of $E_{\mathrm{FT}}$ and $D$, L897–900) | `selectEncoderFT_eq_gate_prod`, `selectDecoder_eq_gate_prod` |
-| Corollary S3 (`\label{cor:O1}`, L907–919) & Eq. (S25) (L940) | `cor_simplified_dual_encoder`, `cor_simplified_dual_decoder`, `cor_encoder_init`, `selectDecoder_conjTranspose_zero` |
-| Lemma S4 (`\label{lem:oracle_d}`, L945–977) | `lem_oracle_d_psiZero`, `lem_oracle_d_psiPerp`, `lem_oracle_d_rotation` |
-| Corollary S5 (`\label{cor:C^m}`, L1035–1040) | `cor_amp_pow` |
-| Lemma S6 (`\label{lem:mod}`, L1094–1115) | `lem_mod`, `lem_mod_paper_arctan` (see [Formalization Notes](#formalization-notes)) |
+| Corollary S3 (L906–923) & decoder identity (L940) | `cor_simplified_dual_encoder`, `cor_simplified_dual_decoder`, `cor_encoder_init`, `selectDecoder_conjTranspose_zero` |
+| Lemma S4 (L945–977) | `lem_oracle_d_psiZero`, `lem_oracle_d_psiPerp`, `lem_oracle_d_rotation` |
+| Corollary S5 (L1035–1040) | `cor_amp_pow` |
+| Lemma S6 (L1094–1115) | `lem_mod`, `lem_mod_paper_arctan` (see [Formalization Notes](#formalization-notes)) |
 | Remark 3 ($\alpha = 1$ degeneration, L1158–1160) | `rem_mod_alpha_one` |
-| Theorem S7 (`\label{thm:conclusion}`, L1165–1171) | `thm_conclusion` |
+| Theorem S7 (L1165–1171) | `thm_conclusion` |
 | Appendix B Corollary S8 (control gates $\mathrm{SEL}_{U_\cdot}$, L1191–1205) | `cor_control_gate`, `selectEncoder_eq_one_call`, `selectDecoder_eq_one_call`, `selectAmpMod_eq_prod` |
-| Appendix C Lemma S9 & Eq. (S55) (multi-qudit QURA, L1208–1246) | `lem_multi_qudit_dual_relations`, `thm_multi_qudit_conclusion` |
+| Appendix C Lemma S9 & multi-qudit inversion (L1208–1246) | `lem_multi_qudit_dual_relations`, `thm_multi_qudit_conclusion` |
 | Non-vacuity witnesses ($SU(2)$, $U(3)$, control gate, two-qubit) | `witness_thm1_su2`, `witness_thm1_u3`, `witness_cor_control_gate`, `witness_multi_qudit_two_qubits` |
 
 ## Formalization Notes
 
-During formalization of `arXiv:2403.04704`, two minor statement-level discrepancies in Lemma S6 (`\label{lem:mod}`, `main.tex:1094-1115`) were identified and resolved so that Lemma S6, Remark 3, and Theorem S7 all hold unconditionally.
+During formalization of `arXiv:2403.04704`, two minor statement-level discrepancies in Lemma S6 (`main.tex:1094-1115`) were identified and resolved so that Lemma S6, Remark 3, and Theorem S7 all hold unconditionally.
 
 1. **Parenthesization of $G_\alpha''$ in Lemma S6 (`main.tex:1102`, `1143`)**:
    The printed definition writes

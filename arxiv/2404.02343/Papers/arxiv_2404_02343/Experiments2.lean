@@ -20,33 +20,43 @@ import Mathlib.Tactic.FinCases
 /-!
 # Six-Asset Basket Option Benchmark and Experiment 2
 
-This module formalizes the six-asset Gaussian benchmark model, positive semidefiniteness of the
-six-asset correlation and covariance matrices, the nine option-implied information cases of
-Experiment 2 (call-on-min, call-on-max, five-asset sub-basket calls, and two-asset put-on-min
-options), the complete Experiment 2 superhedging bound lattice comparing additional versus
-relevant option information, and a solved six-asset market witness where five-asset sub-basket
-calls alone recover the exact reference price while strictly improving on the marginal-only bound,
-in Lean 4 under standard Lean axioms.
+This module formalizes the six-asset Black–Scholes log-normal benchmark model, positive
+semidefiniteness of the six-asset correlation and covariance matrices, the nine option-implied
+information cases of Experiment 2 (call-on-min, call-on-max, five-asset sub-basket calls, and
+two-asset put-on-min options), both bounded capped and uncapped Experiment 2 superhedging bound
+lattices comparing additional versus relevant option information, cap-removal convergence under
+finite first moments and the Black–Scholes benchmark, and a solved six-asset market witness where
+five-asset sub-basket calls alone recover the exact reference price while strictly improving on the
+marginal-only bound, in Lean 4 under standard Lean axioms.
 
 ## Main declarations
 
 * `Papers.arxiv_2404_02343.exp2InitialPrices`, `exp2Maturity`, `exp2Volatilities`,
-  `exp2CorrelationMatrix`, `exp2CovarianceMatrix`, `exp2GaussianMeasure`, and
-  `instIsProbabilityMeasureExp2Gaussian`.
+  `exp2CorrelationMatrix`, `exp2CovarianceMatrix`, `exp2LogReturnMeasure`,
+  `exp2BlackScholesMeasure`, `exp2GaussianMeasure`, and `instIsProbabilityMeasureExp2Gaussian`.
 * `Papers.arxiv_2404_02343.posSemidef_exp2CorrelationMatrix`,
-  `posSemidef_exp2CovarianceMatrix`, and `covariance_and_variance_eval_exp2`.
+  `posSemidef_exp2CovarianceMatrix`, `covariance_and_variance_eval_exp2`,
+  `covariance_and_variance_eval_exp2LogReturn`, `ae_pos_exp2GaussianMeasure`,
+  `integrable_eval_exp2GaussianMeasure`, and `integral_eval_exp2GaussianMeasure`.
 * `Papers.arxiv_2404_02343.Exp2Instrument`, `exp2OptionPayoff`, `exp2TargetPayoff`,
-  `exp2CaseOptions`, `card_exp2CaseOptions`, and `exp2CaseBound`.
-* `Papers.arxiv_2404_02343.exp2CaseBound_zero_eq_base`,
+  `exp2CaseOptions`, `card_exp2CaseOptions`, `exp2CaseBound`, `exp2CaseBound_zero_eq_base`,
   `exp2CaseBound_chain_additional`, `exp2CaseBound_chain_relevant`, and
   `exp2CaseBound_cross_lattice`.
+* `Papers.arxiv_2404_02343.exp2UnboundedOptionPayoff`, `exp2UnboundedTargetPayoff`,
+  `exp2UnboundedCaseBound`, `exp2UnboundedCaseBound_zero_eq_base`,
+  `exp2UnboundedCaseBound_chain_additional`, `exp2UnboundedCaseBound_chain_relevant`,
+  `exp2UnboundedCaseBound_cross_lattice`, `exp2UnboundedCaseBound_exp2Gaussian_chain_additional`,
+  `exp2UnboundedCaseBound_exp2Gaussian_chain_relevant`,
+  `exp2UnboundedCaseBound_exp2Gaussian_cross_lattice`, and
+  `tendsto_integral_exp2TargetPayoff_exp2GaussianMeasure`.
 * `Papers.arxiv_2404_02343.sixAssetRefMeasure`, `sixAssetTargetPayoff`, and
   `sixAssetRelevantBasketWitness`.
 
 ## Source correspondence
 
-Formalizes Subsection 5.2 (`\label{E20}`–`\label{E23}`, `\label{E24}`–`\label{E28}`) of
-`main.tex` (`arXiv:2404.02343v1`).
+Formalizes the Black–Scholes benchmark setup (`main.tex:884`) and Subsection 5.2
+(`main.tex:1019–1135`, cases `E2.0`–`E2.3` at `main.tex:1074–1085` and `E2.0`, `E2.4`–`E2.8` at
+`main.tex:1104–1122`) of `main.tex` (`arXiv:2404.02343v1`).
 
 ## Formalization Notes
 
@@ -62,7 +72,7 @@ noncomputable section
 
 namespace Papers.arxiv_2404_02343
 
-/-! ### Six-Asset Gaussian Benchmark Parameters and Positive Semidefiniteness -/
+/-! ### Six-Asset Black–Scholes Benchmark Parameters and Positive Semidefiniteness -/
 
 /-- Initial asset price vector `S_0 = (10, 10, 10, 10, 10, 10)` in Experiment 2. -/
 def exp2InitialPrices : Fin 6 → ℝ := fun _ ↦ 10
@@ -129,14 +139,30 @@ theorem posSemidef_exp2CovarianceMatrix : exp2CovarianceMatrix.PosSemidef :=
   posSemidef_covariance_of_correlation (by norm_num [exp2Maturity]) exp2Volatilities
     posSemidef_exp2CorrelationMatrix
 
-/-- Six-asset Gaussian benchmark measure for Experiment 2 centered at `exp2InitialPrices`. -/
-def exp2GaussianMeasure : Measure (Fin 6 → ℝ) :=
-  gaussianBenchmarkMeasure ((EuclideanSpace.equiv (Fin 6) ℝ).symm exp2InitialPrices)
-    exp2CovarianceMatrix
+/-- Six-asset Gaussian log-return measure for Experiment 2. -/
+def exp2LogReturnMeasure : Measure (Fin 6 → ℝ) :=
+  blackScholesLogReturnMeasure exp2Maturity exp2Volatilities exp2CorrelationMatrix
+
+/-- Six-asset Black–Scholes log-normal benchmark measure for Experiment 2. -/
+def exp2BlackScholesMeasure : Measure (Fin 6 → ℝ) :=
+  blackScholesBenchmarkMeasure exp2InitialPrices exp2Maturity exp2Volatilities
+    exp2CorrelationMatrix
+
+/-- Six-asset Black–Scholes log-normal benchmark measure for Experiment 2 (`S_T = S_0 exp(Z)`). -/
+def exp2GaussianMeasure : Measure (Fin 6 → ℝ) := exp2BlackScholesMeasure
+
+/-- `exp2LogReturnMeasure` is a Borel probability measure on `Fin 6 → ℝ`. -/
+instance instIsProbabilityMeasureExp2LogReturn : IsProbabilityMeasure exp2LogReturnMeasure :=
+  instIsProbabilityMeasureBlackScholesLogReturn _ _ _
+
+/-- `exp2BlackScholesMeasure` is a Borel probability measure on `Fin 6 → ℝ`. -/
+instance instIsProbabilityMeasureExp2BlackScholes :
+    IsProbabilityMeasure exp2BlackScholesMeasure :=
+  instIsProbabilityMeasureBlackScholesBenchmark _ _ _ _
 
 /-- `exp2GaussianMeasure` is a Borel probability measure on `Fin 6 → ℝ`. -/
 instance instIsProbabilityMeasureExp2Gaussian : IsProbabilityMeasure exp2GaussianMeasure :=
-  instIsProbabilityMeasureGaussianBenchmark _ _
+  instIsProbabilityMeasureBlackScholesBenchmark _ _ _ _
 
 /-- `exp2GaussianMeasure` belongs to `consistentMeasures` for its generated marginals and prices. -/
 theorem exp2GaussianMeasure_mem_consistentMeasures {ι : Type*} (φ : ι → (Fin 6 → ℝ) →ᵇ ℝ) :
@@ -144,6 +170,13 @@ theorem exp2GaussianMeasure_mem_consistentMeasures {ι : Type*} (φ : ι → (Fi
       consistentMeasures (benchmarkMarginals exp2GaussianMeasure) φ
         (fun i ↦ ∫ x, φ i x ∂exp2GaussianMeasure) :=
   mem_consistentMeasures_benchmarkMarginals exp2GaussianMeasure φ
+
+/-- `exp2GaussianMeasure` belongs to `integrableConsistentMeasures` for integrable payoffs. -/
+theorem exp2GaussianMeasure_mem_integrableConsistentMeasures {ι : Type*}
+    (φ : ι → (Fin 6 → ℝ) → ℝ) (hφ : ∀ i, Integrable (φ i) exp2GaussianMeasure) :
+    exp2GaussianMeasure ∈ integrableConsistentMeasures (benchmarkMarginals exp2GaussianMeasure) φ
+      (fun i ↦ ∫ x, φ i x ∂exp2GaussianMeasure) :=
+  mem_integrableConsistentMeasures_benchmarkMarginals exp2GaussianMeasure φ hφ
 
 /-- Coordinate covariances and variances of `multivariateGaussian` for Experiment 2. -/
 theorem covariance_and_variance_eval_exp2 (μ : EuclideanSpace ℝ (Fin 6)) (i j : Fin 6) :
@@ -160,6 +193,42 @@ theorem covariance_and_variance_eval_exp2 (μ : EuclideanSpace ℝ (Fin 6)) (i j
   rw [ProbabilityTheory.variance_eval_multivariateGaussian posSemidef_exp2CovarianceMatrix i]
   have hdiag : exp2CorrelationMatrix i i = 1 := by fin_cases i <;> rfl
   simp only [exp2CovarianceMatrix, Matrix.of_apply, hdiag, mul_one]; ring
+
+/-- Coordinate covariances and variances of `exp2LogReturnMeasure`. -/
+theorem covariance_and_variance_eval_exp2LogReturn (i j : Fin 6) :
+    cov[fun x ↦ x i, fun x ↦ x j; exp2LogReturnMeasure] =
+      blackScholesCovarianceMatrix exp2Maturity exp2Volatilities exp2CorrelationMatrix i j ∧
+    Var[fun x ↦ x i; exp2LogReturnMeasure] = exp2Maturity * exp2Volatilities i ^ 2 := by
+  have hT : 0 ≤ exp2Maturity := by norm_num [exp2Maturity]
+  refine ⟨covariance_eval_blackScholesLogReturnMeasure hT exp2Volatilities
+    posSemidef_exp2CorrelationMatrix i j, ?_⟩
+  have hvar : Var[id; exp2LogReturnMeasure.map (Function.eval i)] =
+      Var[fun x ↦ x i; exp2LogReturnMeasure] :=
+    ProbabilityTheory.variance_map measurable_id.aemeasurable
+      (measurable_pi_apply i).aemeasurable
+  rw [← hvar, exp2LogReturnMeasure, map_eval_blackScholesLogReturnMeasure hT exp2Volatilities
+    posSemidef_exp2CorrelationMatrix i, ProbabilityTheory.variance_id_gaussianReal]
+  have hdiag : exp2CorrelationMatrix i i = 1 := by fin_cases i <;> rfl
+  rw [hdiag, mul_one, Real.coe_toNNReal _ (mul_nonneg hT (sq_nonneg _))]
+
+/-- Terminal asset prices under `exp2GaussianMeasure` are almost surely strictly positive. -/
+theorem ae_pos_exp2GaussianMeasure : ∀ᵐ x ∂exp2GaussianMeasure, ∀ j, 0 < x j :=
+  ae_pos_blackScholesBenchmarkMeasure (fun j ↦ by norm_num [exp2InitialPrices]) _ _ _
+
+/-- Each coordinate price is integrable under `exp2GaussianMeasure`. -/
+theorem integrable_eval_exp2GaussianMeasure (j : Fin 6) :
+    Integrable (fun x ↦ x j) exp2GaussianMeasure :=
+  integrable_eval_blackScholesBenchmarkMeasure exp2InitialPrices (by norm_num [exp2Maturity])
+    exp2Volatilities posSemidef_exp2CorrelationMatrix j
+
+/-- Expected terminal price of every asset under `exp2GaussianMeasure` equals `10`. -/
+theorem integral_eval_exp2GaussianMeasure (j : Fin 6) :
+    ∫ x, x j ∂exp2GaussianMeasure = 10 := by
+  rw [exp2GaussianMeasure, exp2BlackScholesMeasure,
+    integral_eval_blackScholesBenchmarkMeasure exp2InitialPrices (by norm_num [exp2Maturity])
+      exp2Volatilities posSemidef_exp2CorrelationMatrix
+      (fun k ↦ by fin_cases k <;> rfl) j]
+  rfl
 
 /-! ### Experiment 2 Option Families, Information Hierarchies, and Bound Lattice -/
 
@@ -313,6 +382,270 @@ theorem exp2CaseBound_cross_lattice (μ_ref : Measure (Fin 6 → ℝ)) [IsProbab
     exp2CaseBound_le_of_subset μ_ref M hM (fun _ hx ↦ by simp [exp2CaseOptions] at hx ⊢; tauto) f,
     exp2CaseBound_le_of_subset μ_ref M hM (fun _ hx ↦ by simp [exp2CaseOptions] at hx ⊢; tauto) f,
     exp2CaseBound_le_of_subset μ_ref M hM (Finset.empty_subset _) f⟩
+
+/-! ### Uncapped Experiment 2 Payoffs, Cap-Removal Convergence, and Bound Lattices -/
+
+/-- Uncapped payoff `(Fin 6 → ℝ) → ℝ` for an Experiment 2 derivative instrument. -/
+def exp2UnboundedOptionPayoff : Exp2Instrument → (Fin 6 → ℝ) → ℝ
+  | .callOnMin6 k => callOnMinPayoff Finset.univ ⟨0, by decide⟩ (exp2CallMinMaxStrike k)
+  | .callOnMax6 k => callOnMaxPayoff Finset.univ ⟨0, by decide⟩ (exp2CallMinMaxStrike k)
+  | .basket5 g k => basketCallPayoff (exp2Basket5Assets g) (exp2Basket5Strike k)
+  | .putOnMin2 g k => putOnMinPayoff (exp2PutMin2Assets g) (exp2PutMin2Assets_nonempty g)
+      (exp2PutMin2Strike k)
+
+/-- Uncapped target 6-asset basket call payoff `((1/6) ∑_{j=0}^5 x_j - K)^+` in Experiment 2. -/
+def exp2UnboundedTargetPayoff (K : ℝ) : (Fin 6 → ℝ) → ℝ :=
+  basketCallPayoff Finset.univ K
+
+/-- Linear coordinate bound `|exp2UnboundedTargetPayoff K x| ≤ |K| + ∑ j, |x j|`. -/
+theorem abs_exp2UnboundedTargetPayoff_le (K : ℝ) (x : Fin 6 → ℝ) :
+    |exp2UnboundedTargetPayoff K x| ≤ |K| + ∑ j : Fin 6, |x j| :=
+  abs_basketCallPayoff_le Finset.univ K x
+
+/-- Linear coordinate bound `|exp2UnboundedOptionPayoff opt x| ≤ 14 + ∑ j, |x j|`. -/
+theorem abs_exp2UnboundedOptionPayoff_le (opt : Exp2Instrument) (x : Fin 6 → ℝ) :
+    |exp2UnboundedOptionPayoff opt x| ≤ 14 + ∑ j : Fin 6, |x j| := by
+  cases opt with
+  | callOnMin6 k =>
+    refine (abs_callOnMinPayoff_le Finset.univ ⟨0, by decide⟩ _ x).trans (add_le_add ?_ le_rfl)
+    have hk : (k : ℝ) ≤ 7 := by exact_mod_cast Nat.le_of_lt_succ k.isLt
+    rw [abs_of_nonneg (by unfold exp2CallMinMaxStrike; positivity)]
+    unfold exp2CallMinMaxStrike; linarith
+  | callOnMax6 k =>
+    refine (abs_callOnMaxPayoff_le Finset.univ ⟨0, by decide⟩ _ x).trans (add_le_add ?_ le_rfl)
+    have hk : (k : ℝ) ≤ 7 := by exact_mod_cast Nat.le_of_lt_succ k.isLt
+    rw [abs_of_nonneg (by unfold exp2CallMinMaxStrike; positivity)]
+    unfold exp2CallMinMaxStrike; linarith
+  | basket5 g k =>
+    refine (abs_basketCallPayoff_le (exp2Basket5Assets g) _ x).trans (add_le_add ?_ le_rfl)
+    have hk : (k : ℝ) ≤ 7 := by exact_mod_cast Nat.le_of_lt_succ k.isLt
+    rw [abs_of_nonneg (by unfold exp2Basket5Strike; positivity)]
+    unfold exp2Basket5Strike; linarith
+  | putOnMin2 g k =>
+    refine (abs_putOnMinPayoff_le (exp2PutMin2Assets g) (exp2PutMin2Assets_nonempty g) _ x).trans
+      (add_le_add ?_ le_rfl)
+    have hk : (k : ℝ) ≤ 7 := by exact_mod_cast Nat.le_of_lt_succ k.isLt
+    rw [abs_of_nonneg (by unfold exp2PutMin2Strike; positivity)]
+    unfold exp2PutMin2Strike; linarith
+
+/-- Integrability of `exp2UnboundedOptionPayoff` under finite coordinate-integrable measures. -/
+theorem integrable_exp2UnboundedOptionPayoff_of_integrable_eval (μ : Measure (Fin 6 → ℝ))
+    [IsFiniteMeasure μ] (h_eval : ∀ j, Integrable (fun x ↦ x j) μ)
+    (opt : Exp2Instrument) : Integrable (exp2UnboundedOptionPayoff opt) μ := by
+  cases opt with
+  | callOnMin6 k => exact integrable_callOnMinPayoff_of_integrable_eval μ h_eval _ _ _
+  | callOnMax6 k => exact integrable_callOnMaxPayoff_of_integrable_eval μ h_eval _ _ _
+  | basket5 g k => exact integrable_basketCallPayoff_of_integrable_eval μ h_eval _ _
+  | putOnMin2 g k => exact integrable_putOnMinPayoff_of_integrable_eval μ h_eval _ _ _
+
+/-- Integrability of `exp2UnboundedTargetPayoff` under finite coordinate-integrable measures. -/
+theorem integrable_exp2UnboundedTargetPayoff_of_integrable_eval (μ : Measure (Fin 6 → ℝ))
+    [IsFiniteMeasure μ] (h_eval : ∀ j, Integrable (fun x ↦ x j) μ) (K : ℝ) :
+    Integrable (exp2UnboundedTargetPayoff K) μ :=
+  integrable_basketCallPayoff_of_integrable_eval μ h_eval Finset.univ K
+
+/-- Integrability of `exp2UnboundedOptionPayoff` under `exp2GaussianMeasure`. -/
+theorem integrable_exp2UnboundedOptionPayoff_exp2GaussianMeasure (opt : Exp2Instrument) :
+    Integrable (exp2UnboundedOptionPayoff opt) exp2GaussianMeasure :=
+  integrable_exp2UnboundedOptionPayoff_of_integrable_eval _ integrable_eval_exp2GaussianMeasure opt
+
+/-- Integrability of `exp2UnboundedTargetPayoff` under `exp2GaussianMeasure`. -/
+theorem integrable_exp2UnboundedTargetPayoff_exp2GaussianMeasure (K : ℝ) :
+    Integrable (exp2UnboundedTargetPayoff K) exp2GaussianMeasure :=
+  integrable_exp2UnboundedTargetPayoff_of_integrable_eval _ integrable_eval_exp2GaussianMeasure K
+
+/-- Cap-removal convergence for `exp2TargetPayoff` under finite coordinate-integrable measures. -/
+theorem tendsto_integral_exp2TargetPayoff_of_integrable_eval (μ : Measure (Fin 6 → ℝ))
+    [IsFiniteMeasure μ] (h_eval : ∀ j, Integrable (fun x ↦ x j) μ) (K : ℝ) :
+    Tendsto (fun M : ℕ ↦ ∫ x, exp2TargetPayoff K (M : ℝ) (Nat.cast_nonneg M) x ∂μ)
+      atTop (𝓝 (∫ x, exp2UnboundedTargetPayoff K x ∂μ)) :=
+  tendsto_integral_cappedBasketCall μ h_eval Finset.univ K
+
+/-- Cap-removal convergence for `exp2TargetPayoff` under `exp2GaussianMeasure`. -/
+theorem tendsto_integral_exp2TargetPayoff_exp2GaussianMeasure (K : ℝ) :
+    Tendsto (fun M : ℕ ↦
+        ∫ x, exp2TargetPayoff K (M : ℝ) (Nat.cast_nonneg M) x ∂exp2GaussianMeasure)
+      atTop (𝓝 (∫ x, exp2UnboundedTargetPayoff K x ∂exp2GaussianMeasure)) :=
+  tendsto_integral_exp2TargetPayoff_of_integrable_eval _ integrable_eval_exp2GaussianMeasure K
+
+/-- Cap-removal convergence for `exp2OptionPayoff` under finite coordinate-integrable measures. -/
+theorem tendsto_integral_exp2OptionPayoff_of_integrable_eval (μ : Measure (Fin 6 → ℝ))
+    [IsFiniteMeasure μ] (h_eval : ∀ j, Integrable (fun x ↦ x j) μ) (opt : Exp2Instrument) :
+    Tendsto (fun M : ℕ ↦ ∫ x, exp2OptionPayoff (M : ℝ) (Nat.cast_nonneg M) opt x ∂μ)
+      atTop (𝓝 (∫ x, exp2UnboundedOptionPayoff opt x ∂μ)) := by
+  cases opt with
+  | callOnMin6 k => exact tendsto_integral_cappedCallOnMin μ h_eval Finset.univ ⟨0, by decide⟩ _
+  | callOnMax6 k => exact tendsto_integral_cappedCallOnMax μ h_eval Finset.univ ⟨0, by decide⟩ _
+  | basket5 g k => exact tendsto_integral_cappedBasketCall μ h_eval (exp2Basket5Assets g) _
+  | putOnMin2 g k =>
+    exact tendsto_integral_cappedPutOnMin μ h_eval (exp2PutMin2Assets g)
+      (exp2PutMin2Assets_nonempty g) _
+
+/-- Cap-removal convergence for `exp2OptionPayoff` under `exp2GaussianMeasure`. -/
+theorem tendsto_integral_exp2OptionPayoff_exp2GaussianMeasure (opt : Exp2Instrument) :
+    Tendsto (fun M : ℕ ↦
+        ∫ x, exp2OptionPayoff (M : ℝ) (Nat.cast_nonneg M) opt x ∂exp2GaussianMeasure)
+      atTop (𝓝 (∫ x, exp2UnboundedOptionPayoff opt x ∂exp2GaussianMeasure)) :=
+  tendsto_integral_exp2OptionPayoff_of_integrable_eval _ integrable_eval_exp2GaussianMeasure opt
+
+/-- Uncapped model-free upper bound in Experiment 2 case `c : Fin 9` under `μ_ref`. -/
+def exp2UnboundedCaseBound (μ_ref : Measure (Fin 6 → ℝ)) (c : Fin 9)
+    (f : (Fin 6 → ℝ) → ℝ) : ℝ :=
+  unboundedModelFreeBound (benchmarkMarginals μ_ref)
+    (fun i : ↥(exp2CaseOptions c) ↦ exp2UnboundedOptionPayoff i.1)
+    (fun i : ↥(exp2CaseOptions c) ↦ ∫ x, exp2UnboundedOptionPayoff i.1 x ∂μ_ref) f
+
+/-- Case `0` of `exp2UnboundedCaseBound` coincides with the marginal-only unbounded base bound. -/
+theorem exp2UnboundedCaseBound_zero_eq_base (μ_ref : Measure (Fin 6 → ℝ)) (f : (Fin 6 → ℝ) → ℝ) :
+    exp2UnboundedCaseBound μ_ref 0 f = unboundedModelFreeBound (benchmarkMarginals μ_ref)
+      (Empty.elim : Empty → (Fin 6 → ℝ) → ℝ) Empty.elim f :=
+  unboundedModelFreeBound_empty_finset_eq _ exp2UnboundedOptionPayoff
+    (fun i ↦ ∫ x, exp2UnboundedOptionPayoff i x ∂μ_ref) f
+
+/-- Reference price lower bound for `exp2UnboundedCaseBound` under a coordinate `L¹(ν)` bound. -/
+theorem ref_le_exp2UnboundedCaseBound (μ_ref : Measure (Fin 6 → ℝ))
+    [IsProbabilityMeasure μ_ref] (h_eval : ∀ j, Integrable (fun x ↦ x j) μ_ref)
+    (c : Fin 9) {f : (Fin 6 → ℝ) → ℝ} (hf_int : Integrable f μ_ref) {C : ℝ}
+    {g : Fin 6 → ℝ → ℝ} (hg_int : ∀ j, Integrable (g j) (benchmarkMarginals μ_ref j))
+    (hf_bound : ∀ x, |f x| ≤ C + ∑ j, g j (x j)) :
+    ∫ x, f x ∂μ_ref ≤ exp2UnboundedCaseBound μ_ref c f :=
+  reference_le_unboundedModelFreeBound_of_bound _ _ _ f μ_ref
+    (mem_integrableConsistentMeasures_benchmarkMarginals μ_ref _ fun i ↦
+      integrable_exp2UnboundedOptionPayoff_of_integrable_eval μ_ref h_eval i.1)
+    hf_int hg_int hf_bound
+
+private lemma exp2UnboundedCaseBound_le_of_subset (μ_ref : Measure (Fin 6 → ℝ))
+    [IsProbabilityMeasure μ_ref] (h_eval : ∀ j, Integrable (fun x ↦ x j) μ_ref)
+    {c₁ c₂ : Fin 9} (hsub : exp2CaseOptions c₁ ⊆ exp2CaseOptions c₂)
+    {f : (Fin 6 → ℝ) → ℝ} (hf_int : Integrable f μ_ref) {C : ℝ} {g : Fin 6 → ℝ → ℝ}
+    (hg_int : ∀ j, Integrable (g j) (benchmarkMarginals μ_ref j))
+    (hf_bound : ∀ x, |f x| ≤ C + ∑ j, g j (x j)) :
+    exp2UnboundedCaseBound μ_ref c₂ f ≤ exp2UnboundedCaseBound μ_ref c₁ f :=
+  unboundedModelFreeBound_anti_of_subset_of_bound hsub (benchmarkMarginals μ_ref)
+    exp2UnboundedOptionPayoff (fun i ↦ ∫ x, exp2UnboundedOptionPayoff i x ∂μ_ref) f μ_ref
+    (mem_integrableConsistentMeasures_benchmarkMarginals μ_ref _ fun i ↦
+      integrable_exp2UnboundedOptionPayoff_of_integrable_eval μ_ref h_eval i.1)
+    hf_int hg_int hf_bound
+
+/-- Uncapped additional-information monotonicity chain `ref ≤ Case 3 ≤ Case 2 ≤ Case 1 ≤ Base`
+for `μ_ref` in Experiment 2. -/
+theorem exp2UnboundedCaseBound_chain_additional (μ_ref : Measure (Fin 6 → ℝ))
+    [IsProbabilityMeasure μ_ref] (h_eval : ∀ j, Integrable (fun x ↦ x j) μ_ref)
+    {f : (Fin 6 → ℝ) → ℝ} (hf_int : Integrable f μ_ref) {C : ℝ} {g : Fin 6 → ℝ → ℝ}
+    (hg_int : ∀ j, Integrable (g j) (benchmarkMarginals μ_ref j))
+    (hf_bound : ∀ x, |f x| ≤ C + ∑ j, g j (x j)) :
+    ∫ x, f x ∂μ_ref ≤ exp2UnboundedCaseBound μ_ref 3 f ∧
+    exp2UnboundedCaseBound μ_ref 3 f ≤ exp2UnboundedCaseBound μ_ref 2 f ∧
+    exp2UnboundedCaseBound μ_ref 2 f ≤ exp2UnboundedCaseBound μ_ref 1 f ∧
+    exp2UnboundedCaseBound μ_ref 1 f ≤ exp2UnboundedCaseBound μ_ref 0 f := by
+  have h {c₁ c₂} (hs : exp2CaseOptions c₁ ⊆ exp2CaseOptions c₂) :=
+    exp2UnboundedCaseBound_le_of_subset μ_ref h_eval hs hf_int hg_int hf_bound
+  exact ⟨ref_le_exp2UnboundedCaseBound μ_ref h_eval 3 hf_int hg_int hf_bound,
+    h (fun _ hx ↦ by simp [exp2CaseOptions] at hx ⊢; tauto),
+    h (fun _ hx ↦ by simp [exp2CaseOptions] at hx ⊢; tauto),
+    h (Finset.empty_subset _)⟩
+
+/-- Uncapped gradual-information monotonicity chain
+`ref ≤ Case 7 ≤ Case 6 ≤ Case 5 ≤ Case 4 ≤ Base` for `μ_ref` in Experiment 2. -/
+theorem exp2UnboundedCaseBound_chain_relevant (μ_ref : Measure (Fin 6 → ℝ))
+    [IsProbabilityMeasure μ_ref] (h_eval : ∀ j, Integrable (fun x ↦ x j) μ_ref)
+    {f : (Fin 6 → ℝ) → ℝ} (hf_int : Integrable f μ_ref) {C : ℝ} {g : Fin 6 → ℝ → ℝ}
+    (hg_int : ∀ j, Integrable (g j) (benchmarkMarginals μ_ref j))
+    (hf_bound : ∀ x, |f x| ≤ C + ∑ j, g j (x j)) :
+    ∫ x, f x ∂μ_ref ≤ exp2UnboundedCaseBound μ_ref 7 f ∧
+    exp2UnboundedCaseBound μ_ref 7 f ≤ exp2UnboundedCaseBound μ_ref 6 f ∧
+    exp2UnboundedCaseBound μ_ref 6 f ≤ exp2UnboundedCaseBound μ_ref 5 f ∧
+    exp2UnboundedCaseBound μ_ref 5 f ≤ exp2UnboundedCaseBound μ_ref 4 f ∧
+    exp2UnboundedCaseBound μ_ref 4 f ≤ exp2UnboundedCaseBound μ_ref 0 f := by
+  have h {c₁ c₂} (hs : exp2CaseOptions c₁ ⊆ exp2CaseOptions c₂) :=
+    exp2UnboundedCaseBound_le_of_subset μ_ref h_eval hs hf_int hg_int hf_bound
+  exact ⟨ref_le_exp2UnboundedCaseBound μ_ref h_eval 7 hf_int hg_int hf_bound,
+    h (fun _ hx ↦ by simp [exp2CaseOptions] at hx ⊢; tauto),
+    h (fun _ hx ↦ by simp [exp2CaseOptions] at hx ⊢; tauto),
+    h (fun _ hx ↦ by simp [exp2CaseOptions] at hx ⊢; tauto),
+    h (Finset.empty_subset _)⟩
+
+/-- Uncapped cross-chain ordering in Experiment 2 for `μ_ref`, including `Case 5 ≤ Case 1`,
+`Case 6 ≤ Case 2`, and `ref ≤ Case 7 ≤ Case 3 ≤ Case 8 ≤ Base`. -/
+theorem exp2UnboundedCaseBound_cross_lattice (μ_ref : Measure (Fin 6 → ℝ))
+    [IsProbabilityMeasure μ_ref] (h_eval : ∀ j, Integrable (fun x ↦ x j) μ_ref)
+    {f : (Fin 6 → ℝ) → ℝ} (hf_int : Integrable f μ_ref) {C : ℝ} {g : Fin 6 → ℝ → ℝ}
+    (hg_int : ∀ j, Integrable (g j) (benchmarkMarginals μ_ref j))
+    (hf_bound : ∀ x, |f x| ≤ C + ∑ j, g j (x j)) :
+    exp2UnboundedCaseBound μ_ref 5 f ≤ exp2UnboundedCaseBound μ_ref 1 f ∧
+    exp2UnboundedCaseBound μ_ref 6 f ≤ exp2UnboundedCaseBound μ_ref 2 f ∧
+    ∫ x, f x ∂μ_ref ≤ exp2UnboundedCaseBound μ_ref 7 f ∧
+    exp2UnboundedCaseBound μ_ref 7 f ≤ exp2UnboundedCaseBound μ_ref 3 f ∧
+    exp2UnboundedCaseBound μ_ref 3 f ≤ exp2UnboundedCaseBound μ_ref 8 f ∧
+    exp2UnboundedCaseBound μ_ref 8 f ≤ exp2UnboundedCaseBound μ_ref 0 f := by
+  have h {c₁ c₂} (hs : exp2CaseOptions c₁ ⊆ exp2CaseOptions c₂) :=
+    exp2UnboundedCaseBound_le_of_subset μ_ref h_eval hs hf_int hg_int hf_bound
+  exact ⟨h (fun _ hx ↦ by simp [exp2CaseOptions] at hx ⊢; tauto),
+    h (fun _ hx ↦ by simp [exp2CaseOptions] at hx ⊢; tauto),
+    ref_le_exp2UnboundedCaseBound μ_ref h_eval 7 hf_int hg_int hf_bound,
+    h (fun _ hx ↦ by simp [exp2CaseOptions] at hx ⊢; tauto),
+    h (fun _ hx ↦ by simp [exp2CaseOptions] at hx ⊢; tauto),
+    h (Finset.empty_subset _)⟩
+
+private lemma integrable_abs_benchmarkMarginals {d : ℕ} (μ_ref : Measure (Fin d → ℝ))
+    (h_eval : ∀ j, Integrable (fun x ↦ x j) μ_ref) (j : Fin d) :
+    Integrable (fun y : ℝ ↦ |y|) (benchmarkMarginals μ_ref j) := by
+  rw [benchmarkMarginals_apply]
+  exact (integrable_map_measure continuous_abs.aestronglyMeasurable
+    (measurable_pi_apply j).aemeasurable).mpr (h_eval j).abs
+
+/-- Uncapped additional-information monotonicity chain for `exp2GaussianMeasure` and
+`exp2UnboundedTargetPayoff K`. -/
+theorem exp2UnboundedCaseBound_exp2Gaussian_chain_additional (K : ℝ) :
+    ∫ x, exp2UnboundedTargetPayoff K x ∂exp2GaussianMeasure ≤
+      exp2UnboundedCaseBound exp2GaussianMeasure 3 (exp2UnboundedTargetPayoff K) ∧
+    exp2UnboundedCaseBound exp2GaussianMeasure 3 (exp2UnboundedTargetPayoff K) ≤
+      exp2UnboundedCaseBound exp2GaussianMeasure 2 (exp2UnboundedTargetPayoff K) ∧
+    exp2UnboundedCaseBound exp2GaussianMeasure 2 (exp2UnboundedTargetPayoff K) ≤
+      exp2UnboundedCaseBound exp2GaussianMeasure 1 (exp2UnboundedTargetPayoff K) ∧
+    exp2UnboundedCaseBound exp2GaussianMeasure 1 (exp2UnboundedTargetPayoff K) ≤
+      exp2UnboundedCaseBound exp2GaussianMeasure 0 (exp2UnboundedTargetPayoff K) :=
+  exp2UnboundedCaseBound_chain_additional exp2GaussianMeasure integrable_eval_exp2GaussianMeasure
+    (integrable_exp2UnboundedTargetPayoff_exp2GaussianMeasure K)
+    (integrable_abs_benchmarkMarginals exp2GaussianMeasure integrable_eval_exp2GaussianMeasure)
+    (abs_exp2UnboundedTargetPayoff_le K)
+
+/-- Uncapped gradual-information monotonicity chain for `exp2GaussianMeasure` and
+`exp2UnboundedTargetPayoff K`. -/
+theorem exp2UnboundedCaseBound_exp2Gaussian_chain_relevant (K : ℝ) :
+    ∫ x, exp2UnboundedTargetPayoff K x ∂exp2GaussianMeasure ≤
+      exp2UnboundedCaseBound exp2GaussianMeasure 7 (exp2UnboundedTargetPayoff K) ∧
+    exp2UnboundedCaseBound exp2GaussianMeasure 7 (exp2UnboundedTargetPayoff K) ≤
+      exp2UnboundedCaseBound exp2GaussianMeasure 6 (exp2UnboundedTargetPayoff K) ∧
+    exp2UnboundedCaseBound exp2GaussianMeasure 6 (exp2UnboundedTargetPayoff K) ≤
+      exp2UnboundedCaseBound exp2GaussianMeasure 5 (exp2UnboundedTargetPayoff K) ∧
+    exp2UnboundedCaseBound exp2GaussianMeasure 5 (exp2UnboundedTargetPayoff K) ≤
+      exp2UnboundedCaseBound exp2GaussianMeasure 4 (exp2UnboundedTargetPayoff K) ∧
+    exp2UnboundedCaseBound exp2GaussianMeasure 4 (exp2UnboundedTargetPayoff K) ≤
+      exp2UnboundedCaseBound exp2GaussianMeasure 0 (exp2UnboundedTargetPayoff K) :=
+  exp2UnboundedCaseBound_chain_relevant exp2GaussianMeasure integrable_eval_exp2GaussianMeasure
+    (integrable_exp2UnboundedTargetPayoff_exp2GaussianMeasure K)
+    (integrable_abs_benchmarkMarginals exp2GaussianMeasure integrable_eval_exp2GaussianMeasure)
+    (abs_exp2UnboundedTargetPayoff_le K)
+
+/-- Uncapped cross-chain ordering for `exp2GaussianMeasure` and `exp2UnboundedTargetPayoff K`. -/
+theorem exp2UnboundedCaseBound_exp2Gaussian_cross_lattice (K : ℝ) :
+    exp2UnboundedCaseBound exp2GaussianMeasure 5 (exp2UnboundedTargetPayoff K) ≤
+      exp2UnboundedCaseBound exp2GaussianMeasure 1 (exp2UnboundedTargetPayoff K) ∧
+    exp2UnboundedCaseBound exp2GaussianMeasure 6 (exp2UnboundedTargetPayoff K) ≤
+      exp2UnboundedCaseBound exp2GaussianMeasure 2 (exp2UnboundedTargetPayoff K) ∧
+    ∫ x, exp2UnboundedTargetPayoff K x ∂exp2GaussianMeasure ≤
+      exp2UnboundedCaseBound exp2GaussianMeasure 7 (exp2UnboundedTargetPayoff K) ∧
+    exp2UnboundedCaseBound exp2GaussianMeasure 7 (exp2UnboundedTargetPayoff K) ≤
+      exp2UnboundedCaseBound exp2GaussianMeasure 3 (exp2UnboundedTargetPayoff K) ∧
+    exp2UnboundedCaseBound exp2GaussianMeasure 3 (exp2UnboundedTargetPayoff K) ≤
+      exp2UnboundedCaseBound exp2GaussianMeasure 8 (exp2UnboundedTargetPayoff K) ∧
+    exp2UnboundedCaseBound exp2GaussianMeasure 8 (exp2UnboundedTargetPayoff K) ≤
+      exp2UnboundedCaseBound exp2GaussianMeasure 0 (exp2UnboundedTargetPayoff K) :=
+  exp2UnboundedCaseBound_cross_lattice exp2GaussianMeasure integrable_eval_exp2GaussianMeasure
+    (integrable_exp2UnboundedTargetPayoff_exp2GaussianMeasure K)
+    (integrable_abs_benchmarkMarginals exp2GaussianMeasure integrable_eval_exp2GaussianMeasure)
+    (abs_exp2UnboundedTargetPayoff_le K)
 
 /-! ### Solved Six-Asset Relevant-Information Basket Witness -/
 

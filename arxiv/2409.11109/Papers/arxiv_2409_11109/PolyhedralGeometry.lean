@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Iñaki Garay, Etera R. Livine, "Geometric
-   Formula for 2d Ising Zeros: Examples & Numerics", arXiv:2409.11109v2,
-   https://arxiv.org/abs/2409.11109v2, DOI: https://doi.org/10.1016/j.geomphys.2024.105406.
+   Formula for 2d Ising Zeros: Examples & Numerics", arXiv:2409.11109v4,
+   https://arxiv.org/abs/2409.11109v4, DOI: https://doi.org/10.1016/j.geomphys.2024.105406.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.LinearAlgebra.CrossProduct
 This module develops the three-dimensional Euclidean vector, triangle-normal, and dihedral-angle
 geometry underlying the polyhedral formula for zeros of the two-dimensional inhomogeneous Ising
 partition function in Iñaki Garay and Etera R. Livine, *Geometric Formula for 2d Ising Zeros:
-Examples & Numerics* (`arXiv:2409.11109v2`).
+Examples & Numerics* (`arXiv:2409.11109v4`).
 
 Given oriented triangles embedded in `EuclideanSpace ℝ (Fin 3)`, we construct outward area-weighted
 normal vectors via `InnerProductGeometry.cross3`, establish their cyclic and permutation
@@ -60,7 +60,7 @@ All results in this module hold under standard Lean axioms (`propext`, `Classica
 
 ## Source correspondence
 
-In `IsingCheck-arxiv-vf.tex` (`arXiv:2409.11109v2`):
+In `IsingCheck-arxiv-vf.tex` (`arXiv:2409.11109v4`):
 * Section I.A (`\label{sec:orientation}`, lines 561–716) and `\label{fig:normals}`:
   `Papers.arxiv_2409_11109.vec3`, `Papers.arxiv_2409_11109.cross3_vec3`,
   `Papers.arxiv_2409_11109.triangleNormal`, `Papers.arxiv_2409_11109.triangleNormal_vec3`,

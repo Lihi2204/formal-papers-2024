@@ -27,15 +27,15 @@ import Mathlib.Tactic.FinCases
 
 Formalization of Example 4.4, Remark 4.6(1), and the literal counterexample to Lemma 4.7 of
 *Distributive decomposition of near-vector spaces* (`arXiv:2407.17134v1`) inside
-`Papers.«arxiv-2407.17134»` under standard Lean axioms:
+`Papers.arxiv_2407_17134` under standard Lean axioms:
 
-1. **Example 4.4 (`F52NearField` and `(F_{5^2})^2`, `\label{5^2}`)**: distributive subring
+1. **Example 4.4 (`F52NearField` and `(F_{5^2})^2`)**: distributive subring
    `ZMod 5`, basis `{1, γ}` (`f52FieldBasis`, `f52RightBasis`), coset representatives `f52Reps`,
    fibers `Q_1`, `Q_{d+γ}`, disjoint union partitions, direct sums, and erratum witnessing
    non-closure of `Q((F_{5^2})^2)` under addition (`draft20june2024.tex:772`).
-2. **Remark 4.6(1) (`\label{rem}`)**: `RealCubicTwist` with `nearDim = 3`, failure of
+2. **Remark 4.6(1)**: `RealCubicTwist` with `nearDim = 3`, failure of
    regularity, `Q_{(1,0,0)} = ℝ × {0} × {0}` of dimension `1`, and `remark_4_6_1_counterexample`.
-3. **Lemma 4.7 (`\label{spanfamily}`)**: `lemma_4_7_literal_counterexample` on `RealCubicTwist`.
+3. **Lemma 4.7**: `lemma_4_7_literal_counterexample` on `RealCubicTwist`.
 -/
 
 public section

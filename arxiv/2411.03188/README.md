@@ -1,5 +1,7 @@
 # On Exponentially Accurate Approximation of a Near the Identity Map by an Autonomous Flow
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of V. Gelfreich and A. Vieiro, *"On exponentially accurate approximation of a near the identity map by an autonomous flow"*, `arXiv:2411.03188v1` (`math.DS`, 2024), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

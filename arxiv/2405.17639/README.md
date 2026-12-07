@@ -1,5 +1,7 @@
 # Formalization of arXiv:2405.17639v2 — *Some new Bollobás-type inequalities*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Paper**: Erfei Yue, *Some new Bollobás-type inequalities*, *Discrete Mathematics* (2026), DOI: `10.1016/j.disc.2025.114948` ([arXiv:2405.17639v2](https://arxiv.org/abs/2405.17639))
 - **Source**: `main.tex`
 - **Root umbrella**: `Papers/arxiv_2405_17639.lean` (`Papers.arxiv_2405_17639`)

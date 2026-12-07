@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Konstantin Burlachenko, Peter Richtárik,
-   "Unlocking FedNL: Self-Contained Compute-Optimized Implementation", arXiv:2410.08760 (v1),
+   "Unlocking FedNL: Self-Contained Compute-Optimized Implementation", arXiv:2410.08760 (v2),
    https://arxiv.org/abs/2410.08760. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -38,7 +38,7 @@ Lipschitzness via `Matrix.l2OpNorm`, Frobenius `Matrix.Norms.Frobenius`, and `Ma
 spectral clamping `[H]_μ`, Option 2(b) regularization, and baseline algorithms `FedNL`
 (Algorithm 1), `FedNL-LS` (Algorithm 2), and `FedNL-PP` (Algorithm 3) from Konstantin Burlachenko
 and Peter Richtárik, *"Unlocking FedNL: Self-Contained Compute-Optimized Implementation"*
-(`arXiv:2410.08760v1`).
+(`arXiv:2410.08760v2`).
 
 ## Main declarations
 
@@ -62,7 +62,7 @@ and Peter Richtárik, *"Unlocking FedNL: Self-Contained Compute-Optimized Implem
 
 ## Source correspondence
 
-Anchored to `fednl-in-practice.tex` (`arXiv:2410.08760v1`):
+Anchored to `fednl-in-practice.tex` (`arXiv:2410.08760v2`):
 Section 1 (Eq. (1), Assumptions 1.1–1.2), Section 2 (Algorithm 1, `FedNL`), and Appendix A
 (Algorithm 2, `FedNL-LS`; Algorithm 3, `FedNL-PP`). See `README.md` (`Formalization Notes`)
 for the Algorithm 2 search-direction sign repair (`fedNLLSDir`, `alg_FedNL_LS_unnegated_dir_fails`).

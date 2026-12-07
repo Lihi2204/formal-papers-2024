@@ -30,8 +30,8 @@ import Papers.arxiv_2410_10824.ClassicalFunctions
 # Semiprime (Radical) Non-Prime Ideals $P_{m, k}$ in $\mathcal{A}$
 
 This module formalizes the family of semiprime (radical) ideals $P_{m, k}$ from the end of
-Section 2 (lines 549–588) of Goswami, Kleyn, and Porrill, *"On structures of the ring of
-arithmetical functions: prime ideals and beyond"* (`arXiv:2410.10824`) on the complex Dirichlet
+Section 3 (lines 578–618) of Goswami, Kleyn, and Porrill, *"Some structural aspects of the ring of
+arithmetical functions: prime ideals and beyond"* (`arXiv:2410.10824v2`) on the complex Dirichlet
 convolution ring $\mathcal{A} = \mathrm{ArithmeticFunction}\;\mathbb{C}$:
 
 * **Semiprime (radical) ideals $P_{m, k}$**: for $m, k \in \mathbb{N}$, the ideal
@@ -61,13 +61,13 @@ convolution ring $\mathcal{A} = \mathrm{ArithmeticFunction}\;\mathbb{C}$:
 
 ## Source correspondence
 
-* Source file: `saar.tex` (`arXiv:2410.10824`, lines 549–588):
-  * `\label{P_mk}` (lines 549–576): `gcdFactorIdeal`, `gcdFactorIdeal_ne_top`,
+* Source file: `saar.tex` (`arXiv:2410.10824v2`, Section 3, lines 578–618):
+  * Proposition 3.25 (lines 578–606): `gcdFactorIdeal`, `gcdFactorIdeal_ne_top`,
     `gcdFactorIdeal_antitone_right`, `isRadical_gcdFactorIdeal`,
     `isRadical_gcdFactorIdeal_of_moebius_ne_zero`, `pow_le_gcdFactorIdeal_iff`.
-  * Lines 578–584 (non-primality corollary): `not_isPrime_gcdFactorIdeal`,
+  * Corollary 3.26 (lines 608–614, non-primality corollary): `not_isPrime_gcdFactorIdeal`,
     `not_isPrime_gcdFactorIdeal_of_moebius_ne_zero`.
-  * Lines 586–588 (boundary cases remark): `gcdFactorIdeal_zero_right`,
+  * Remark 3.27 (lines 616–618, boundary cases remark): `gcdFactorIdeal_zero_right`,
     `gcdFactorIdeal_eq_bot_of_le`, `thirty_benchmark`.
 
 ## Formalization Notes
@@ -78,7 +78,7 @@ convolution ring $\mathcal{A} = \mathrm{ArithmeticFunction}\;\mathbb{C}$:
   `gcdFactorIdeal 0 0 = coprimeVanishingIdeal 0 = maximalIdeal ≠ ⊥` while `ω 0 = 0`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2410_10824
 
@@ -101,7 +101,7 @@ private lemma prime_dvd_finset_prod_semi {ι : Type*} {s : Finset ι} {g : ι �
 
 /-- For `m, k : ℕ`, the ideal $P_{m, k} = \{f \in \mathcal{A} \mid \forall n \ne 0,\;
 \omega(\gcd(m, n)) \le k \implies f(n) = 0\}$ in `ArithmeticFunction ℂ`. -/
-def gcdFactorIdeal (m k : ℕ) : Ideal (ArithmeticFunction ℂ) where
+@[expose] def gcdFactorIdeal (m k : ℕ) : Ideal (ArithmeticFunction ℂ) where
   carrier := {f | ∀ n : ℕ, n ≠ 0 → ω (m.gcd n) ≤ k → f n = 0}
   zero_mem' _ _ _ := rfl
   add_mem' hf hg n hn hk := by simp [hf n hn hk, hg n hn hk]

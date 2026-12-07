@@ -1,19 +1,9 @@
 module
 
-/- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Jay Jorgenson, Anders Karlsson, Lejla
-   Smajlović, "Constructing heat kernels on infinite graphs", arXiv:2404.11535,
-   https://arxiv.org/abs/2404.11535. Original paper copyright (c) 2024 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
--/
-
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Jay Jorgenson, Anders Karlsson, and Lejla
-Smajlović, "Constructing heat kernels on infinite graphs", arXiv:2404.11535 (v1),
+Smajlović, "Constructing heat kernels on infinite graphs", arXiv:2404.11535 (v2),
 https://arxiv.org/abs/2404.11535. Original paper copyright (c) 2024 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/, legalcode:
 https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties (Section 5).
@@ -27,15 +17,15 @@ import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
-# Dilated Gaussian Parametrix (Proposition 7 and Volume Doubling)
+# Dilated Gaussian Parametrix (Proposition 12 and Volume Doubling)
 
-Formalizes Section 6.2 (`\label{sec: ex of param}`, `main.tex:1045–1151`), Section 7.3
-(`main.tex:1207–1234`), and Section 1.2.3 (`main.tex:284–291`) of `arXiv:2404.11535v1`:
+Formalizes Section 6.2 (`main.tex:1045–1151`), Section 7.3
+(`main.tex:1207–1234`), and Section 1.2.3 (`main.tex:284–291`) of `arXiv:2404.11535v2`:
 
-- **Dilated Gaussian parametrix (`\eqref{eq. defn param exp}`)**: `gaussianParametrix` and its
+- **Dilated Gaussian parametrix (Eq. (24), `main.tex:1051`)**: `gaussianParametrix` and its
   kernel/regularity API (`gaussianParametrix_of_pos`, `gaussianParametrix_zero`,
   `gaussianParametrix_nonneg`, `gaussianParametrix_symm`).
-- **Proposition 7 (`\label{prop. Gaussian parametrix}`)**:
+- **Proposition 12 (`main.tex:1049–1059`)**:
   `isParametrix_gaussianParametrix_of_combLowerBound` under `(G1)`, `(G2)`, and `(G3')`, with
   specializations to `combGraphDist`, `normalizedCombGraphDist`, `degenerateConductanceDist`,
   `laplacianAdaptedDist`, and `edgeWeightedGraphDist`.
@@ -45,7 +35,7 @@ Formalizes Section 6.2 (`\label{sec: ex of param}`, `main.tex:1045–1151`), Sec
   `gaussianHeatKernel_eq_of_combLowerBound`.
 -/
 
-@[expose] public section
+public section
 
 open scoped ENNReal NNReal Topology Filter Interval
 
@@ -53,11 +43,11 @@ namespace Papers.arxiv_2404_11535
 
 open WeightedGraph
 
-/-! ### 1. Dilated Gaussian Parametrix (`\eqref{eq. defn param exp}`, Proposition 7, `(V1)`) -/
+/-! ### 1. Dilated Gaussian Parametrix (Eq. (24), Proposition 12, `(V1)`) -/
 
 section GaussianParametrix
 
-/-- **Dilated Gaussian kernel** $H_d$ (`\eqref{eq. defn param exp}`, `main.tex:1051–1057`). -/
+/-- **Dilated Gaussian kernel** $H_d$ (Eq. (24), `main.tex:1051–1057`). -/
 noncomputable def gaussianParametrix {V : Type*} (θ : V → ℝ) (d : V → V → ℝ)
     (x y : V) (t : ℝ) : ℝ := by
   classical
@@ -68,7 +58,7 @@ lemma gaussianParametrix_def {V : Type*} (θ : V → ℝ) (d : V → V → ℝ) 
     gaussianParametrix θ d x y t = by
       classical
       exact if t ≤ 0 then (if x = y then (θ x)⁻¹ else 0)
-        else (Real.sqrt (θ x * θ y))⁻¹ * Real.exp (-(θ x * θ y * d x y ^ 2) / t) := rfl
+        else (Real.sqrt (θ x * θ y))⁻¹ * Real.exp (-(θ x * θ y * d x y ^ 2) / t) := by rfl
 
 lemma gaussianParametrix_of_nonpos {V : Type*} (θ : V → ℝ) (d : V → V → ℝ)
     (x y : V) {t : ℝ} (ht : t ≤ 0) :
@@ -424,7 +414,7 @@ private theorem isParametrix_gaussianParametrix_of_l1_bdd {V : Type*} {w : V →
     exact ⟨summable_of_ne_finset_zero h0, tsum_eq_sum h0⟩
   set K_d : ℝ := 16 / (η ^ 2 * d.delta ^ 2)
   have hKd_nn : 0 ≤ K_d := by positivity
-  refine ⟨h_cont, h_smooth, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨h_cont, fun x y ↦ (h_smooth x y).of_le le_top, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro x t ht; rw [inLpTheta_one_iff hθ_nn]
     exact (h_l1_right_t x ht).congr fun y ↦ by rw [Real.norm_eq_abs, abs_of_nonneg (hH_nn x y t)]
   · intro y t ht; rw [inLpTheta_one_iff hθ_nn]
@@ -441,11 +431,6 @@ private theorem isParametrix_gaussianParametrix_of_l1_bdd {V : Type*} {w : V →
         (gaussianParametrix_mono_time hθ d x y hs.1.le hs.2.le) (hθ_nn y)
     exact ((Summable.of_nonneg_of_le (fun y ↦ mul_nonneg (norm_nonneg _) (hθ_nn y)) h_le
       (hspec x).1).tsum_le_tsum h_le (hspec x).1).trans (hspec x).2
-  · intro _ _; exact ⟨η⁻¹, fun x y t _ ↦ by
-      rw [abs_of_nonneg (hH_nn x y t)]; exact gaussianParametrix_le_inv_eta d x y t⟩
-  · intro x T hT
-    exact ⟨fun z ↦ gaussianParametrix θ d.dist x z T, h_l1_right_t x hT, fun z s hs ↦ by
-      rw [abs_of_nonneg (hH_nn x z s)]; exact gaussianParametrix_mono_time hθ d x z hs.1 hs.2⟩
   · exact gaussianParametrix_zero θ d.dist
   · intro x y
     let g_deriv : ℝ → ℝ := fun t ↦ if t ≤ 0 then 0 else
@@ -570,14 +555,6 @@ private theorem isParametrix_gaussianParametrix_of_l1_bdd {V : Type*} {w : V →
           hs_sum.tsum_le_tsum h_le ((hspec x).1.mul_left K_d)
       _ = K_d * ∑' y : V, gaussianParametrix θ d.dist x y (2 * t₀) * θ y := tsum_mul_left
       _ ≤ K_d * C₁ := mul_le_mul_of_nonneg_left (hspec x).2 hKd_nn
-  · intro x s hs
-    refine ⟨s / 2, fun z ↦ K_d * gaussianParametrix θ d.dist x z (2 * (2 * s)),
-      half_pos hs, ((h_l1_right_t x (t := 2 * (2 * s)) (by linarith)).mul_left K_d).congr
-        fun z ↦ by ring,
-      fun z v hv ↦ ?_⟩
-    rw [abs_lt] at hv
-    exact ⟨by linarith [hv.1], abs_deriv_gaussianParametrix_le (η := η) d x z (2 * s)
-      (by linarith [hv.1]) (by linarith [hv.2])⟩
   · intro t₀ ht₀
     obtain ⟨C₁, _, hspec⟩ := h_l1 t₀ ht₀
     obtain ⟨C₂, _, hspec₂⟩ := h_l1 (2 * t₀) (by linarith)
@@ -759,7 +736,7 @@ private lemma sq_le_four_pow (n : ℕ) : (n : ℝ) ^ 2 ≤ (4 : ℝ) ^ n := by
         _ ≤ 4 * (4 : ℝ) ^ n := mul_le_mul_of_nonneg_left ih (by norm_num)
         _ = (4 : ℝ) ^ (n + 1) := by rw [pow_succ]; ring
 
-/-- **Proposition 7 under Volume Doubling (`main.tex:1207–1234`, Section 7.3)**: on a locally
+/-- **Proposition 12 under Volume Doubling (`main.tex:1207–1234`, Section 7.3)**: on a locally
 finite infinite weighted graph satisfying `(G1)`, `(G2)`, and `(V1)` for a lower-bounded metric
 $d$, the dilated Gaussian $H_d$ is a parametrix of order $k = 0$. -/
 theorem isParametrix_gaussianParametrix_of_volumeDoubling {V : Type*} (w : V → V → ℝ)
@@ -950,7 +927,7 @@ private lemma card_combBallFinset_le {V : Type*} {G : SimpleGraph V} [G.LocallyF
       _ = (combBallFinset G x m).card * (N + 1) := by ring
       _ ≤ (N + 1) ^ (m + 1) := (Nat.mul_le_mul_right _ ih).trans_eq (pow_succ _ m).symm
 
-/-- **Proposition 7 (`\label{prop. Gaussian parametrix}`, `main.tex:1049–1151`)**: on an
+/-- **Proposition 12** (`main.tex:1049–1151`): on an
 infinite weighted graph satisfying `(G1)`, `(G2)`, and `(G3')`, for any lower-bounded graph
 metric $d$ bounded below by a positive multiple $c_0 d_G$ of the combinatorial distance, the
 dilated Gaussian $H_d$ is a parametrix of order $k = 0$. -/
@@ -1120,7 +1097,7 @@ theorem isParametrix_gaussianParametrix_of_combLowerBound {V : Type*} (w : V →
     rw [gaussianParametrix_diag_eq hθ d.dist_self, inv_mul_cancel₀ (hθ x).ne']
   exact ⟨hpart.1, hpart.2.trans (by rw [h0])⟩
 
-/-- Specialization of Proposition 7 to the **combinatorial graph distance** $d_G$. -/
+/-- Specialization of Proposition 12 to the **combinatorial graph distance** $d_G$. -/
 theorem isParametrix_gaussianParametrix_combGraphDist {V : Type*} (w : V → V → ℝ)
     {θ : V → ℝ} {M η : ℝ} (N : ℕ) [hG : IsInfiniteWeightedGraph V w θ]
     [IsLaplacianBounded w θ M] [HasVertexWeightLowerBound θ η]
@@ -1130,7 +1107,7 @@ theorem isParametrix_gaussianParametrix_combGraphDist {V : Type*} (w : V → V �
   isParametrix_gaussianParametrix_of_combLowerBound w (M := M) (η := η) N
     (combGraphDist w hG.graphWeight hG.connected) zero_lt_one (fun x y ↦ by rw [one_mul])
 
-/-- Specialization of Proposition 7 to the **normalized combinatorial graph distance** $\rho_G$. -/
+/-- Specialization of Proposition 12 to the **normalized combinatorial graph distance** $\rho_G$. -/
 theorem isParametrix_gaussianParametrix_normalizedCombGraphDist {V : Type*} (w : V → V → ℝ)
     {θ : V → ℝ} {M η : ℝ} (N : ℕ) [hG : IsInfiniteWeightedGraph V w θ]
     [IsLaplacianBounded w θ M] [HasVertexWeightLowerBound θ η]
@@ -1141,7 +1118,7 @@ theorem isParametrix_gaussianParametrix_normalizedCombGraphDist {V : Type*} (w :
     (inv_pos.mpr (Real.sqrt_pos.mpr (laplacianSupRatio_pos M)))
     (fun _ _ ↦ by rw [normalizedCombGraphDist_dist])
 
-/-- Specialization of Proposition 7 to the **degenerate conductance intrinsic metric**
+/-- Specialization of Proposition 12 to the **degenerate conductance intrinsic metric**
 $d_\theta^w$. -/
 theorem isParametrix_gaussianParametrix_degenerateConductanceDist {V : Type*} (w : V → V → ℝ)
     {θ : V → ℝ} {M η : ℝ} (N : ℕ) [hG : IsInfiniteWeightedGraph V w θ]
@@ -1151,10 +1128,12 @@ theorem isParametrix_gaussianParametrix_degenerateConductanceDist {V : Type*} (w
   isParametrix_gaussianParametrix_of_combLowerBound w (M := M) (η := η) N
     (degenerateConductanceDist w θ M)
     (Real.sqrt_pos.mpr (lt_min zero_lt_one (inv_pos.mpr hbd.bound_pos)))
-    (mul_combGraphDist_le_weightedDist hG.graphWeight hG.connected
-      (Real.sqrt_nonneg _) (degenerateConductanceEdgeCost_ge M))
+    fun x y ↦ by
+      rw [degenerateConductanceDist_dist w θ M]
+      exact mul_combGraphDist_le_weightedDist hG.graphWeight hG.connected
+        (Real.sqrt_nonneg _) (degenerateConductanceEdgeCost_ge M) x y
 
-/-- Specialization of Proposition 7 to the **Laplacian-adapted path metric** $\tilde{d}_G$. -/
+/-- Specialization of Proposition 12 to the **Laplacian-adapted path metric** $\tilde{d}_G$. -/
 theorem isParametrix_gaussianParametrix_laplacianAdaptedDist {V : Type*} (w : V → V → ℝ)
     {θ : V → ℝ} {M η : ℝ} (N : ℕ) [hG : IsInfiniteWeightedGraph V w θ]
     [hbd : IsLaplacianBounded w θ M] [HasVertexWeightLowerBound θ η]
@@ -1163,10 +1142,12 @@ theorem isParametrix_gaussianParametrix_laplacianAdaptedDist {V : Type*} (w : V 
   isParametrix_gaussianParametrix_of_combLowerBound w (M := M) (η := η) N
     (laplacianAdaptedDist w θ M)
     (lt_min zero_lt_one (Real.sqrt_pos.mpr (inv_pos.mpr hbd.bound_pos)))
-    (mul_combGraphDist_le_weightedDist hG.graphWeight hG.connected
-      (le_min zero_le_one (Real.sqrt_nonneg _)) (laplacianAdaptedEdgeCost_ge M))
+    fun x y ↦ by
+      rw [laplacianAdaptedDist_dist w θ M]
+      exact mul_combGraphDist_le_weightedDist hG.graphWeight hG.connected
+        (le_min zero_le_one (Real.sqrt_nonneg _)) (laplacianAdaptedEdgeCost_ge M) x y
 
-/-- Specialization of Proposition 7 to the **edge-weighted graph distance** $\tilde{d}_G$
+/-- Specialization of Proposition 12 to the **edge-weighted graph distance** $\tilde{d}_G$
 under `(E1)` (`main.tex:1204–1205`). -/
 theorem isParametrix_gaussianParametrix_edgeWeightedGraphDist {V : Type*} (w : V → V → ℝ)
     {θ : V → ℝ} {M η δ_tilde : ℝ} (N : ℕ) [hG : IsInfiniteWeightedGraph V w θ]
@@ -1178,8 +1159,11 @@ theorem isParametrix_gaussianParametrix_edgeWeightedGraphDist {V : Type*} (w : V
   isParametrix_gaussianParametrix_of_combLowerBound w (M := M) (η := η) N
     (edgeWeightedGraphDist w δ_tilde hG.graphWeight hG.connected)
     hE1.lower_pos
-    (mul_combGraphDist_le_weightedDist hG.graphWeight hG.connected hE1.lower_pos.le
-      fun u v hadj ↦ hE1.lower_le u v ((supportGraph_adj w hG.graphWeight u v).mp hadj).ne')
+    fun x y ↦ by
+      rw [edgeWeightedGraphDist_dist]
+      exact mul_combGraphDist_le_weightedDist hG.graphWeight hG.connected hE1.lower_pos.le
+        (fun u v hadj ↦ hE1.lower_le u v ((supportGraph_adj w hG.graphWeight u v).mp hadj).ne')
+        x y
 
 end GaussianParametrix
 
@@ -1191,8 +1175,9 @@ section GaussianHeatKernelExpansion
 order $0$, the heat kernel $H_G$ on $G$ admits the exact expansion
 $H_G(x, y; t) = (\theta(x)\theta(y))^{-1/2} \exp(-\theta(x)\theta(y) d(x, y)^2 / t) +
 (H_d * F_d)(x, y; t)$ for all $t > 0$. -/
-theorem gaussianHeatKernel_eq {V : Type*} {w : V → V → ℝ} {θ : V → ℝ} {M : ℝ}
+theorem gaussianHeatKernel_eq {V : Type*} {w : V → V → ℝ} {θ : V → ℝ} {M η : ℝ}
     [hG : IsInfiniteWeightedGraph V w θ] [IsLaplacianBounded w θ M]
+    [HasVertexWeightLowerBound θ η]
     (d : LowerBoundedGraphMetric V) {H_G : V → V → ℝ → ℝ}
     (h_param : IsParametrix w θ 0 (gaussianParametrix θ d.dist))
     (hHG : IsHeatKernel w θ H_G) (x y : V) {t : ℝ} (ht : 0 < t) :
@@ -1200,10 +1185,10 @@ theorem gaussianHeatKernel_eq {V : Type*} {w : V → V → ℝ} {θ : V → ℝ}
       (Real.sqrt (θ x * θ y))⁻¹ * Real.exp (-(θ x * θ y * d.dist x y ^ 2) / t) +
         graphConv θ (gaussianParametrix θ d.dist)
           (parametrixNeumannSeries w θ (gaussianParametrix θ d.dist)) x y t := by
-  rw [heatKernel_eq_parametrixHeatKernel (M := M) h_param hHG x y ht,
+  rw [heatKernel_eq_parametrixHeatKernel (M := M) (η := η) h_param hHG x y ht,
     gaussianParametrix_of_pos θ d.dist x y ht]
 
-/-- **Section 1.2.3 & Proposition 7 combined**: under `(G1)`, `(G2)`, `(G3')`, and a
+/-- **Section 1.2.3 & Proposition 12 combined**: under `(G1)`, `(G2)`, `(G3')`, and a
 combinatorial lower bound $c_0 d_G \le d$, the heat kernel $H_G$ expands around $H_d$. -/
 theorem gaussianHeatKernel_eq_of_combLowerBound {V : Type*} (w : V → V → ℝ) {θ : V → ℝ}
     {M η c₀ : ℝ} (N : ℕ) [hG : IsInfiniteWeightedGraph V w θ]
@@ -1216,7 +1201,7 @@ theorem gaussianHeatKernel_eq_of_combLowerBound {V : Type*} (w : V → V → ℝ
       (Real.sqrt (θ x * θ y))⁻¹ * Real.exp (-(θ x * θ y * d.dist x y ^ 2) / t) +
         graphConv θ (gaussianParametrix θ d.dist)
           (parametrixNeumannSeries w θ (gaussianParametrix θ d.dist)) x y t :=
-  gaussianHeatKernel_eq (M := M) d
+  gaussianHeatKernel_eq (M := M) (η := η) d
     (isParametrix_gaussianParametrix_of_combLowerBound w (M := M) (η := η) N d hc₀_pos hc₀_le)
     hHG x y ht
 
@@ -1393,7 +1378,7 @@ theorem intLine_isVolumeDoubling :
     rw [hball_r]
     linarith [hball_2r, (Nat.cast_nonneg (α := ℝ) m)]
 
-/-- Concrete instantiation of Proposition 7 under `(E1)` (`edgeWeightedGraphDist`) on $\mathbb{Z}$
+/-- Concrete instantiation of Proposition 12 under `(E1)` (`edgeWeightedGraphDist`) on $\mathbb{Z}$
 with unit edge and vertex weights. -/
 theorem isParametrix_gaussianParametrix_intLine_edgeWeighted :
     let _ := intLine_isInfiniteWeightedGraph
@@ -1412,7 +1397,7 @@ theorem isParametrix_gaussianParametrix_intLine_edgeWeighted :
     (WeightedGraph.simpleGraphWeight SimpleGraph.intLineGraph) (M := 2) (η := 1 / 2)
     (δ_tilde := 1 / 2) 2
 
-/-- Concrete instantiation of Proposition 7 under volume doubling `(V1)` on $\mathbb{Z}$ with unit
+/-- Concrete instantiation of Proposition 12 under volume doubling `(V1)` on $\mathbb{Z}$ with unit
 edge and vertex weights. -/
 theorem isParametrix_gaussianParametrix_intLine_volumeDoubling :
     let _ := intLine_isInfiniteWeightedGraph

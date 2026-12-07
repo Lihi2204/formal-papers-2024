@@ -51,7 +51,7 @@ concrete non-zero 2D band-limited joint witness, under standard Lean axioms.
 
 ## Formalization Notes
 
-* In Lemma 3.7(ii) (`arXiv:2409.08734v1`, Section 3, p. 10), the statement writes
+* In Lemma 3.7(ii) (`arXiv:2409.08734v5`, Section 3, p. 10), the statement writes
   $\mathrm{sgn}(\hat u_{n+1}) = \mathrm{sgn}(\hat f)$ while its proof establishes the invariant on
   the cumulative iterate $\hat U_n$. Whenever $0 < |\hat f(x)| \le \sqrt{a_0(x)b_0(x)}$, the
   initial increment vanishes so $\mathrm{sgn}(\hat u_0(x)) = 0 \ne \mathrm{sgn}(\hat f(x))$.

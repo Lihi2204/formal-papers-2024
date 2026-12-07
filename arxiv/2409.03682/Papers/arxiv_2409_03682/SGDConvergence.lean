@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: El Mahdi Chayti, Martin Jaggi, "A New
-   First-Order Meta-Learning Algorithm with Convergence Guarantees", arXiv:2409.03682 (v1),
+   First-Order Meta-Learning Algorithm with Convergence Guarantees", arXiv:2409.03682 (v2),
    https://arxiv.org/abs/2409.03682. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,7 +15,7 @@ public import Papers.arxiv_2409_03682.OuterEstimators
 /-!
 # Convergence of Algorithm 1 (FO-B-MAML) with SGD under Classical Smoothness (Theorem 2)
 
-This module proves Theorem 2 (`Th2`) of `arXiv:2409.03682v1` under standard Lean axioms, combining
+This module proves Theorem 2 (`Th2`) of `arXiv:2409.03682v2` under standard Lean axioms, combining
 biased SGD convergence under canonical `TauCeti.HasLipschitzGrad` smoothness with the classical
 smoothness bridges and bias-variance decompositions in `Papers.arxiv_2409_03682.OuterEstimators`:
 
@@ -35,7 +35,7 @@ smoothness bridges and bias-variance decompositions in `Papers.arxiv_2409_03682.
 
 ## Source correspondence
 
-* `arXiv:2409.03682v1`, Section 5.3 (`Th2`, `main.tex:437-439`): `foBmaml_sgd_*`.
+* `arXiv:2409.03682v2`, Section 5.3 (`Th2`, `main.tex:437-439`): `foBmaml_sgd_*`.
 
 ## Formalization Notes
 

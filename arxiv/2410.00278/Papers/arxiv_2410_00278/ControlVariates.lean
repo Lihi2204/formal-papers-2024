@@ -19,7 +19,7 @@ public import Papers.arxiv_2410_00278.HalfEinsteinVariance
 Formalization of the half-Einstein control-variate results in Section 3 (`main.tex` lines
 1311–1451, `\label{corollary:he_time}`, `\label{corollary:he_zero}`,
 `\label{corollary:he_combined}`) and their Section 4.1 PINN residual loss bounds
-(`\eqref{eq:loss_continuous}`) from `arXiv:2410.00278v1` under standard Lean axioms.
+(`\eqref{eq:loss_continuous}`) from `arXiv:2410.00278v2` under standard Lean axioms.
 
 ## Main declarations
 

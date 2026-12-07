@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Petr Blaschke, "Coval description of the
-   boundary of a numerical range and the secondary values of a matrix", arXiv:2410.03744 (v1),
+   boundary of a numerical range and the secondary values of a matrix", arXiv:2410.03744 (v3),
    https://arxiv.org/abs/2410.03744. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Tactic.FinCases
 # Ovals and the Principle of Triangulation
 
 Formalization of Section 2 ("Ovals") of Petr Blaschke's *Coval description of the boundary of a
-numerical range and the secondary values of a matrix* (`arXiv:2410.03744v1`).
+numerical range and the secondary values of a matrix* (`arXiv:2410.03744v3`).
 
 ## Main declarations
 
@@ -51,7 +51,7 @@ numerical range and the secondary values of a matrix* (`arXiv:2410.03744v1`).
 
 ## Source correspondence
 
-- `covalnumrange3rev.tex` §2 (`arXiv:2410.03744v1`): Definitions (L285–290), Examples (L296–321),
+- `covalnumrange3rev.tex` §2 (`arXiv:2410.03744v3`): Definitions (L285–290), Examples (L296–321),
   Remark `\label{Cartesiantooval}` (L323–329), Lemma `\label{triangp}` (L331–346),
   Corollary `\label{C1}` (L350–352), Example $A_0$ (L356–376).
 

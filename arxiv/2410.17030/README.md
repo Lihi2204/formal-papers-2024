@@ -1,6 +1,8 @@
 # Collective Order Boundedness of Sets of Operators Between Ordered Vector Spaces
 
-Lean 4 formalization of `arXiv:2410.17030v1`, covering every definition, theorem, proposition, corollary, and example in Sections 1–3 (`Definition 1.1` through `Example 3.8`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2410.17030v4`, covering every definition, theorem, proposition, corollary, and example in Sections 1–3 (`Definition 1.1` through `Example 3.8`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
@@ -19,16 +21,16 @@ Lean 4 formalization of `arXiv:2410.17030v1`, covering every definition, theorem
 - **Title**: *Collective order boundedness of sets of operators between ordered vector spaces*
 - **Author(s)**: Eduard Emelyanov, Nazife Erkurşun-Özcan, Svetlana Gorokhova
 - **Copyright**: Copyright © 2024 Eduard Emelyanov, Nazife Erkurşun-Özcan, Svetlana Gorokhova (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.17030 (`arXiv:2410.17030v1`); arXiv math.FA (2024)
+- **Source**: https://arxiv.org/abs/2410.17030 (`arXiv:2410.17030v4`); arXiv math.FA (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- All definitions, theorems, propositions, corollaries, and examples from `arXiv:2410.17030v1` are formalized inside `namespace Papers.arxiv_2410_17030` across the modules in `Papers/arxiv_2410_17030/`.
+- All definitions, theorems, propositions, corollaries, and examples from `arXiv:2410.17030v4` are formalized inside `namespace Papers.arxiv_2410_17030` across the modules in `Papers/arxiv_2410_17030/`.
 - Every theorem and lemma is proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
-- Implicit hypotheses omitted in `Example 3.8` of `arXiv:2410.17030v1`—closedness of the domain positive cone $X_+$ in parts (a)–(d) and normality of both $X_+$ and $Y_+$ in part (d)—are explicitly included in the amended statements and accompanied by compiling counterexamples documented in `## Formalization Notes`.
+- Implicit hypotheses omitted in `Example 3.8` of `arXiv:2410.17030v4`—closedness of the domain positive cone $X_+$ in parts (a)–(d) and normality of both $X_+$ and $Y_+$ in part (d)—are explicitly included in the amended statements and accompanied by compiling counterexamples documented in `## Formalization Notes`.
 
 ## Module Map
 

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Li Wan, Wenyi Zhang, "Approaching Maximum
-   Likelihood Decoding Performance via Reshuffling ORBGRAND", arXiv:2401.15946 (v1),
-   https://arxiv.org/abs/2401.15946v1. Original paper copyright (c) 2024 the author(s), licensed
+   Likelihood Decoding Performance via Reshuffling ORBGRAND", arXiv:2401.15946 (v3),
+   https://arxiv.org/abs/2401.15946v3. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,7 +17,7 @@ public import Papers.arxiv_2401_15946.MonotonicityAndSGRAND
 # Reshuffled Querying (RS-ORBGRAND), Excess Query Formula, and Pairwise Excess Matrix
 
 This module formalizes Section III.C, Proposition 2, and the pairwise excess-query matrix `ℛ` of
-`arXiv:2401.15946v1`.
+`arXiv:2401.15946v3`.
 
 ## Main declarations
 
@@ -50,7 +50,7 @@ This module formalizes Section III.C, Proposition 2, and the pairwise excess-que
 
 * Section III.C, Proposition 2, and equation `\label{eq:m_ij}` of Li Wan and Wenyi Zhang,
   *Approaching Maximum Likelihood Decoding Performance via Reshuffling ORBGRAND*,
-  `arXiv:2401.15946v1`.
+  `arXiv:2401.15946v3`.
 
 ## Formalization Notes
 

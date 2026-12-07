@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mudit Aggarwal, Manuj Mukherjee, "Improved
-   bounds on the interactive capacity via error pattern analysis", arXiv:2401.15355 (v1),
+   bounds on the interactive capacity via error pattern analysis", arXiv:2401.15355 (v2),
    https://arxiv.org/abs/2401.15355. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.Probability.MarkovChain.MarkovProperty
 
 Formalization of the reward-on-edges analysis for the three-state error-pattern Markov chain
 $(Z_i, R_i)$ from Section 4.2 (`\label{sec:errorpattern}`) of Aggarwal and Mukherjee
-(`arXiv:2401.15355v1`), culminating in Theorem 5 (`\label{th:choice}`): for every integer
+(`arXiv:2401.15355v2`), culminating in Theorem 5 (`\label{th:choice}`): for every integer
 $k > \frac{2}{(1 - \varepsilon)^2} - 1$, running Algorithm 1 for $N = k n_0$ rounds over
 $\mathrm{BEC}(\varepsilon)$ drives the simulation failure probability to $0$ exponentially fast
 as $n_0 \to \infty$.
@@ -70,7 +70,7 @@ as $n_0 \to \infty$.
 
 Corresponds to the second half of Section `\label{sec:errorpattern}` of Mudit Aggarwal and Manuj
 Mukherjee, *Improved bounds on the interactive capacity via error pattern analysis*
-(`arXiv:2401.15355v1`, `Output.tex` lines 436–593):
+(`arXiv:2401.15355v2`, `Output.tex` lines 436–593):
 
 - `Lemma 6` (`\label{lem:timehomogeneity}`): `edgeRewardSum`,
   `markovChainLaw_cond_map_shift_iterate`, `expectedEdgeReward_cond_eq_of_le`.

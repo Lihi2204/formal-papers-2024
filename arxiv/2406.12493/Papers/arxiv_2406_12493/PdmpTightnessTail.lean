@@ -676,6 +676,36 @@ def modThreshold {M d m : ℕ} (sys : PdmpSystem M d m) (L : ℝ) (T k : ℕ) : 
   Nat.ceil (Real.log (4 * (max M 1 : ℝ) * (modGridSize sys L T k : ℝ) *
     (2 : ℝ) ^ (T + 1) * (2 : ℝ) ^ (k + 1)) / (L + 1)) + 1
 
+@[simp]
+theorem fluxGrowthBound_withInit {M d m : ℕ} (sys : PdmpSystem M d m) (x₀ : Fin d → ℝ)
+    (hx₀ : ∀ i, 0 ≤ x₀ i) (u₀ : Fin m → ℝ) (L : ℝ) (T : ℕ) :
+    fluxGrowthBound (sys.withInit x₀ hx₀ u₀) L T = fluxGrowthBound sys L T := by
+  dsimp only [fluxGrowthBound]
+  simp only [PdmpSystem.withInit_rateBound]
+
+@[simp]
+theorem modStep_withInit {M d m : ℕ} (sys : PdmpSystem M d m) (x₀ : Fin d → ℝ)
+    (hx₀ : ∀ i, 0 ≤ x₀ i) (u₀ : Fin m → ℝ) (L : ℝ) (k : ℕ) :
+    modStep (sys.withInit x₀ hx₀ u₀) L k = modStep sys L k := by
+  dsimp only [modStep]
+  simp only [PdmpSystem.withInit_rateBound]
+
+@[simp]
+theorem modGridSize_withInit {M d m : ℕ} (sys : PdmpSystem M d m) (x₀ : Fin d → ℝ)
+    (hx₀ : ∀ i, 0 ≤ x₀ i) (u₀ : Fin m → ℝ) (L : ℝ) (T k : ℕ) :
+    modGridSize (sys.withInit x₀ hx₀ u₀) L T k = modGridSize sys L T k := by
+  let _ := sys.rateBound
+  dsimp only [modGridSize]
+  rw [modStep_withInit]
+
+@[simp]
+theorem modThreshold_withInit {M d m : ℕ} (sys : PdmpSystem M d m) (x₀ : Fin d → ℝ)
+    (hx₀ : ∀ i, 0 ≤ x₀ i) (u₀ : Fin m → ℝ) (L : ℝ) (T k : ℕ) :
+    modThreshold (sys.withInit x₀ hx₀ u₀) L T k = modThreshold sys L T k := by
+  let _ := sys.rateBound
+  dsimp only [modThreshold]
+  rw [modGridSize_withInit]
+
 /-- Per-channel jump count cap $J(N, T)$ on $[0, T + 1]$ under $G_1$. -/
 def jumpCountCap {M d m : ℕ} (sys : PdmpSystem M d m) (L : ℝ) (N T : ℕ) : ℕ :=
   Nat.floor ((N : ℝ) * fluxGrowthBound sys L T) + 1

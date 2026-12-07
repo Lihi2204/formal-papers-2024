@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gourab Ghatak, "Target Tracking: Statistics
    of Successive Successful Target Detection in Automotive Radar Networks", arXiv:2411.18252
-   (v1), https://arxiv.org/abs/2411.18252. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2411.18252. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -23,7 +23,7 @@ import Mathlib.Tactic
 
 Planar street geometry on `EuclideanSpace ℝ (Fin 2)`, directional radar sectors (Definition 1),
 the double-conic region $\mathcal{DC}(r_0)$ (Equations (2)–(3)), Lemma 1 / Appendix A limits, and
-the geometric bridge between Definition 1 and Lemma 1 from Gourab Ghatak (`arXiv:2411.18252v1`),
+the geometric bridge between Definition 1 and Lemma 1 from Gourab Ghatak (`arXiv:2411.18252v2`),
 proved under standard Lean axioms.
 
 ## Main declarations
@@ -626,7 +626,7 @@ theorem benchmark_counterexample_lemma1_neg :
       (by norm_num) (by linarith) (by linarith) (by linarith)⟩
 
 /-- Explicit refutation of the unrestricted `0 < θ ≤ π / 2` ordering in Lemma 1
-(`\label{le:lemma1}`, `main.tex:243`, `arXiv:2411.18252v1`): for `d = 15`, `Ω = π / 18`, and
+(`\label{le:lemma1}`, `main.tex:243`, `arXiv:2411.18252v2`): for `d = 15`, `Ω = π / 18`, and
 `θ = π / 4 ∈ (0, π / 2]`, the claimed lower bound `a = minInterferenceDist d θ Ω` exceeds the
 claimed upper bound `b = maxInterferenceDist d θ Ω`. -/
 theorem lemma1_unrestricted_counterexample :

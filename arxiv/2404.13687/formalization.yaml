@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2404.13687"
     source_category: "arxiv"
     arxiv: "2404.13687"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     doi: "10.4204/EPTCS.435.6"
     language: "en"
     note: "arXiv open-access preprint (2024, FICS 2024; EPTCS 435, DOI 10.4204/EPTCS.435.6) under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/)."

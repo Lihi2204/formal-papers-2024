@@ -44,7 +44,7 @@ Corresponds to `Chapter4/ch4-cyclicouprocess.tex`
   d = 1`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -64,11 +64,11 @@ def lastSensor {N L : ℕ} (hL : L ≤ N) (ℓ : Fin L) : Fin N :=
 
 /-- Definitional unfolding of `lastSensor`. -/
 theorem lastSensor_def {N L : ℕ} (hL : L ≤ N) (ℓ : Fin L) :
-    lastSensor hL ℓ = ⟨N - 1 - (ℓ : ℕ), by omega⟩ := rfl
+    lastSensor hL ℓ = ⟨N - 1 - (ℓ : ℕ), by omega⟩ := by rfl
 
 @[simp, grind =]
 theorem lastSensor_val {N L : ℕ} (hL : L ≤ N) (ℓ : Fin L) :
-    ((lastSensor hL ℓ : Fin N) : ℕ) = N - 1 - (ℓ : ℕ) := rfl
+    ((lastSensor hL ℓ : Fin N) : ℕ) = N - 1 - (ℓ : ℕ) := by rfl
 
 /-- `lastSensor hL` is injective. -/
 theorem lastSensor_injective {N L : ℕ} (hL : L ≤ N) : Function.Injective (lastSensor hL) := by
@@ -85,7 +85,7 @@ def multiSensorDiffDiag (N L : ℕ) (d : ℝ) : Matrix (Fin N) (Fin N) ℝ :=
 /-- Definitional unfolding of `multiSensorDiffDiag`. -/
 theorem multiSensorDiffDiag_def (N L : ℕ) (d : ℝ) :
     multiSensorDiffDiag N L d =
-      Matrix.diagonal fun j : Fin N ↦ if N - L ≤ (j : ℕ) then d else 0 := rfl
+      Matrix.diagonal fun j : Fin N ↦ if N - L ≤ (j : ℕ) then d else 0 := by rfl
 
 @[simp, grind =]
 theorem multiSensorDiffDiag_apply (N L : ℕ) (d : ℝ) (i j : Fin N) :
@@ -100,7 +100,8 @@ def multiSensorVolatility (N L : ℕ) (d : ℝ) : Matrix (Fin N) (Fin N) ℝ :=
 /-- Definitional unfolding of `multiSensorVolatility`. -/
 theorem multiSensorVolatility_def (N L : ℕ) (d : ℝ) :
     multiSensorVolatility N L d =
-      Matrix.diagonal fun j : Fin N ↦ if N - L ≤ (j : ℕ) then Real.sqrt (2 * d) else 0 := rfl
+      Matrix.diagonal fun j : Fin N ↦ if N - L ≤ (j : ℕ) then Real.sqrt (2 * d) else 0 := by
+  rfl
 
 @[simp, grind =]
 theorem multiSensorVolatility_apply (N L : ℕ) (d : ℝ) (i j : Fin N) :
@@ -305,7 +306,7 @@ theorem multiSensorFirstRegimeCoeff_def (N L : ℕ) (hL : L ≤ N) (p : Fin N) (
       Matrix.of fun j k : Fin N ↦
         ∑ ℓ : Fin L,
           ((if j = lastSensor hL ℓ - p ∧ k = lastSensor hL ℓ then b_p * d / 2 else 0) -
-           (if k = lastSensor hL ℓ - p ∧ j = lastSensor hL ℓ then b_p * d / 2 else 0)) := rfl
+           (if k = lastSensor hL ℓ - p ∧ j = lastSensor hL ℓ then b_p * d / 2 else 0)) := by rfl
 
 @[simp, grind =]
 theorem multiSensorFirstRegimeCoeff_apply (N L : ℕ) (hL : L ≤ N) (p : Fin N) (b_p d : ℝ)
@@ -313,7 +314,7 @@ theorem multiSensorFirstRegimeCoeff_apply (N L : ℕ) (hL : L ≤ N) (p : Fin N)
     multiSensorFirstRegimeCoeff N L hL p b_p d j k =
       ∑ ℓ : Fin L,
         ((if j = lastSensor hL ℓ - p ∧ k = lastSensor hL ℓ then b_p * d / 2 else 0) -
-         (if k = lastSensor hL ℓ - p ∧ j = lastSensor hL ℓ then b_p * d / 2 else 0)) := rfl
+         (if k = lastSensor hL ℓ - p ∧ j = lastSensor hL ℓ then b_p * d / 2 else 0)) := by rfl
 
 /-- `multiSensorFirstRegimeCoeff` is skew-symmetric. -/
 @[simp, grind =]
@@ -330,13 +331,13 @@ def multiSensorFirstRegimeApprox (N L : ℕ) (hL : L ≤ N) (p : Fin N) (b_p d �
 /-- Definitional unfolding of `multiSensorFirstRegimeApprox`. -/
 theorem multiSensorFirstRegimeApprox_def (N L : ℕ) (hL : L ≤ N) (p : Fin N) (b_p d ε : ℝ) :
     multiSensorFirstRegimeApprox N L hL p b_p d ε =
-      ε⁻¹ • multiSensorFirstRegimeCoeff N L hL p b_p d := rfl
+      ε⁻¹ • multiSensorFirstRegimeCoeff N L hL p b_p d := by rfl
 
 @[simp, grind =]
 theorem multiSensorFirstRegimeApprox_apply (N L : ℕ) (hL : L ≤ N) (p : Fin N) (b_p d ε : ℝ)
     (j k : Fin N) :
     multiSensorFirstRegimeApprox N L hL p b_p d ε j k =
-      ε⁻¹ * multiSensorFirstRegimeCoeff N L hL p b_p d j k := rfl
+      ε⁻¹ * multiSensorFirstRegimeCoeff N L hL p b_p d j k := by rfl
 
 /-- `multiSensorFirstRegimeApprox` is skew-symmetric. -/
 @[simp, grind =]
@@ -565,7 +566,7 @@ theorem multiSensorFirstRegimeLiteral_def (N L : ℕ) (hL : L ≤ N) (p : Fin N)
           ((if j = ⟨(ℓ : ℕ), by omega⟩ - p ∧ k = ⟨(ℓ : ℕ), by omega⟩
             then b_p * d / (2 * ε) else 0) -
            (if k = ⟨(ℓ : ℕ), by omega⟩ - p ∧ j = ⟨(ℓ : ℕ), by omega⟩
-            then b_p * d / (2 * ε) else 0)) := rfl
+            then b_p * d / (2 * ε) else 0)) := by rfl
 
 @[simp, grind =]
 theorem multiSensorFirstRegimeLiteral_apply (N L : ℕ) (hL : L ≤ N) (p : Fin N) (b_p d ε : ℝ)
@@ -575,7 +576,7 @@ theorem multiSensorFirstRegimeLiteral_apply (N L : ℕ) (hL : L ≤ N) (p : Fin 
         ((if j = ⟨(ℓ : ℕ), by omega⟩ - p ∧ k = ⟨(ℓ : ℕ), by omega⟩
           then b_p * d / (2 * ε) else 0) -
          (if k = ⟨(ℓ : ℕ), by omega⟩ - p ∧ j = ⟨(ℓ : ℕ), by omega⟩
-          then b_p * d / (2 * ε) else 0)) := rfl
+          then b_p * d / (2 * ε) else 0)) := by rfl
 
 /-- Counterexample to literal eq. (4.49) (`arXiv:2409.12102v1`, lines 657–660): for `N = 3`,
 `L = 1`, `p = 1`, `b_p = -1`, `d = 1`, and `S = multiSensorVolatility 3 1 1`, the true leading

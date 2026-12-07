@@ -39,21 +39,26 @@ groups, and the `L²` lower bound on open boxes for finite trigonometric polynom
   `Papers.«arxiv-2410.12282».torusIrrepClassEquiv`: Pontryagin bijection on `CompactTorus k`.
 * `Papers.«arxiv-2410.12282».infinite_irrepClass_of_infinite_compact`: infinite dual of infinite
   compact Hausdorff groups.
-* `Papers.«arxiv-2410.12282».tendsto_frobeniusCharSum_compactTorus_one`,
-  `Papers.«arxiv-2410.12282».tendsto_frobeniusCharSum_compactTorus_ne_one`,
-  `Papers.«arxiv-2410.12282».torusIrrepBallOn`,
-  `Papers.«arxiv-2410.12282».prop37_connected_compact_abelian_lie`: Proposition 3.7.
-* `Papers.«arxiv-2410.12282».two_le_finrank_sub_rank_of_nonabelian`: rank gap `2 ≤ d - r`.
-* `Papers.«arxiv-2410.12282».exists_pos_sum_norm_sq_le_setIntegral_trigPoly`: `L²` lower bound
+* `Papers.arxiv_2410_12282.tendsto_frobeniusCharSum_compactTorus_one`,
+  `Papers.arxiv_2410_12282.tendsto_frobeniusCharSum_compactTorus_ne_one`,
+  `Papers.arxiv_2410_12282.tendsto_frobeniusCharSum_compactTorus_one_l1`,
+  `Papers.arxiv_2410_12282.tendsto_frobeniusCharSum_compactTorus_ne_one_l1`,
+  `Papers.arxiv_2410_12282.torusIrrepBallOn`, `Papers.arxiv_2410_12282.torusIrrepL1BallOn`,
+  `Papers.arxiv_2410_12282.prop37_connected_compact_abelian_lie`,
+  `Papers.arxiv_2410_12282.prop37_connected_compact_abelian_lie_l1`: Proposition 3.7 (`ℓ^∞`, `ℓ¹`).
+* `Papers.arxiv_2410_12282.two_le_finrank_sub_rank_of_nonabelian`: rank gap `2 ≤ d - r`.
+* `Papers.arxiv_2410_12282.exists_pos_sum_norm_sq_le_setIntegral_trigPoly`: `L²` lower bound
   on open boxes for finite trigonometric polynomials.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2410.12282`):
+* `main.tex` (`arXiv:2410.12282v1`):
   * Section 3, lines 302–303: `two_le_finrank_sub_rank_of_nonabelian`.
   * Section 3, Proposition 3.7 (`lines 307–334`): `nonempty_continuousMulEquiv_compactTorus`,
     `tendsto_frobeniusCharSum_compactTorus_one`, `tendsto_frobeniusCharSum_compactTorus_ne_one`,
-    `prop37_connected_compact_abelian_lie`.
+    `tendsto_frobeniusCharSum_compactTorus_one_l1`,
+    `tendsto_frobeniusCharSum_compactTorus_ne_one_l1`, `prop37_connected_compact_abelian_lie`,
+    `prop37_connected_compact_abelian_lie_l1`.
 
 -/
 
@@ -314,6 +319,39 @@ theorem tendsto_frobeniusCharSum_compactTorus_one (k : ℕ) :
     rw [frobeniusCharSum_one, one_div_mul_cancel
       (by rw [card_torusIrrepBall]; exact Nat.cast_ne_zero.mpr (by positivity))]
 
+private lemma norm_sum_Icc_fourier_le {z : Multiplicative (AddCircle (1 : ℝ))} (hz : z ≠ 1) :
+    let ζ : ℂ := fourier (T := (1 : ℝ)) 1 (Multiplicative.toAdd z)
+    0 < ‖ζ - 1‖ ∧
+      ∀ M : ℕ, ‖∑ a ∈ Finset.Icc (-(M : ℤ)) (M : ℤ),
+        fourier (T := (1 : ℝ)) a (Multiplicative.toAdd z)‖ ≤ 2 / ‖ζ - 1‖ := by
+  intro ζ
+  have hζ_norm : ‖ζ‖ = 1 := by simp [ζ, fourier_apply, Circle.norm_coe]
+  have hζ_sub_pos : 0 < ‖ζ - 1‖ := norm_pos_iff.mpr <| sub_ne_zero.mpr fun h ↦ hz <|
+    toAdd_eq_zero.mp <| AddCircle.injective_toCircle one_ne_zero <|
+      (Subtype.ext (by simpa [ζ, fourier_apply] using h)).trans AddCircle.toCircle_zero.symm
+  have hζ_ne0 : ζ ≠ 0 := fun h ↦ by simp [h] at hζ_norm
+  refine ⟨hζ_sub_pos, fun M ↦ ?_⟩
+  have hpow : ∀ a ∈ Finset.Icc (-(M : ℤ)) (M : ℤ),
+      fourier (T := (1 : ℝ)) a (Multiplicative.toAdd z) = ζ ^ a := fun _ _ ↦ by
+    simp [ζ, fourier_apply, AddCircle.toCircle_zsmul, Circle.coe_zpow]
+  have hsum_eq : ∑ a ∈ Finset.Icc (-(M : ℤ)) (M : ℤ),
+      fourier (T := (1 : ℝ)) a (Multiplicative.toAdd z) =
+      ζ ^ (-(M : ℤ)) * ∑ i ∈ Finset.range (2 * M + 1), ζ ^ i := by
+    rw [Finset.sum_congr rfl hpow, Finset.mul_sum]
+    exact (Finset.sum_nbij' (s := Finset.range (2 * M + 1))
+      (t := Finset.Icc (-(M : ℤ)) (M : ℤ)) (fun i ↦ -(M : ℤ) + (i : ℤ)) (fun a ↦ (a + M).toNat)
+      (fun _ hi ↦ by rw [Finset.mem_range] at hi; rw [Finset.mem_Icc]; omega)
+      (fun _ ha ↦ by rw [Finset.mem_Icc] at ha; rw [Finset.mem_range]; omega)
+      (fun _ hi ↦ by rw [Finset.mem_range] at hi; omega)
+      (fun _ ha ↦ by rw [Finset.mem_Icc] at ha; omega)
+      (fun _ _ ↦ by rw [← zpow_natCast, ← zpow_add₀ hζ_ne0])).symm
+  have hmul : (ζ - 1) * ∑ i ∈ Finset.range (2 * M + 1), ζ ^ i = ζ ^ (2 * M + 1) - 1 := by
+    rw [mul_comm]; exact geom_sum_mul ζ (2 * M + 1)
+  refine (le_div_iff₀' hζ_sub_pos).mpr ?_
+  rw [hsum_eq, ← norm_mul, ← mul_assoc, mul_comm (ζ - 1) (ζ ^ (-(M : ℤ))), mul_assoc, hmul,
+    norm_mul, norm_zpow, hζ_norm, one_zpow, one_mul]
+  exact (norm_sub_le _ _).trans_eq (by rw [norm_pow, hζ_norm, one_pow, norm_one]; norm_num)
+
 /-- **Proposition 3.7 (`arXiv:2410.12282`, Section 3) on `CompactTorus k`:** for `t ≠ 1`,
 `(1 / |Irr(T)_n|) * ∑_{χ ∈ Irr(T)_n} χ(t) / χ(1) → 0` as `n → ∞`. -/
 theorem tendsto_frobeniusCharSum_compactTorus_ne_one (k : ℕ) {t : CompactTorus k} (ht : t ≠ 1) :
@@ -321,37 +359,11 @@ theorem tendsto_frobeniusCharSum_compactTorus_ne_one (k : ℕ) {t : CompactTorus
         frobeniusCharSum (torusIrrepBall k n) t) atTop (𝓝 0) := by
   obtain ⟨j₀, hj₀⟩ : ∃ j₀ : Fin k, t j₀ ≠ 1 := by
     by_contra hall; push Not at hall; exact ht (funext hall)
-  let ζ : ℂ := fourier (T := (1 : ℝ)) 1 (Multiplicative.toAdd (t j₀))
-  have hζ_norm : ‖ζ‖ = 1 := by simp [ζ, fourier_apply, Circle.norm_coe]
-  have hζ_sub_pos : 0 < ‖ζ - 1‖ := norm_pos_iff.mpr <| sub_ne_zero.mpr fun h ↦ hj₀ <|
-    toAdd_eq_zero.mp <| AddCircle.injective_toCircle one_ne_zero <|
-      (Subtype.ext (by simpa [ζ, fourier_apply] using h)).trans AddCircle.toCircle_zero.symm
-  have hζ_ne0 : ζ ≠ 0 := fun h ↦ by simp [h] at hζ_norm
-  have hdirichlet : ∀ n : ℕ, ‖∑ m ∈ Finset.Icc (-(n : ℤ)) (n : ℤ),
-      fourier (T := (1 : ℝ)) m (Multiplicative.toAdd (t j₀))‖ ≤ 2 / ‖ζ - 1‖ := fun n ↦ by
-    have hpow : ∀ m ∈ Finset.Icc (-(n : ℤ)) (n : ℤ),
-        fourier (T := (1 : ℝ)) m (Multiplicative.toAdd (t j₀)) = ζ ^ m := fun _ _ ↦ by
-      simp [ζ, fourier_apply, AddCircle.toCircle_zsmul, Circle.coe_zpow]
-    have hsum_eq : ∑ m ∈ Finset.Icc (-(n : ℤ)) (n : ℤ),
-        fourier (T := (1 : ℝ)) m (Multiplicative.toAdd (t j₀)) =
-        ζ ^ (-(n : ℤ)) * ∑ i ∈ Finset.range (2 * n + 1), ζ ^ i := by
-      rw [Finset.sum_congr rfl hpow, Finset.mul_sum]
-      exact (Finset.sum_nbij' (s := Finset.range (2 * n + 1))
-        (t := Finset.Icc (-(n : ℤ)) (n : ℤ)) (fun i ↦ -(n : ℤ) + (i : ℤ)) (fun m ↦ (m + n).toNat)
-        (fun _ hi ↦ by rw [Finset.mem_range] at hi; rw [Finset.mem_Icc]; omega)
-        (fun _ hm ↦ by rw [Finset.mem_Icc] at hm; rw [Finset.mem_range]; omega)
-        (fun _ hi ↦ by rw [Finset.mem_range] at hi; omega)
-        (fun _ hm ↦ by rw [Finset.mem_Icc] at hm; omega)
-        (fun _ _ ↦ by rw [← zpow_natCast, ← zpow_add₀ hζ_ne0])).symm
-    have hmul : (ζ - 1) * ∑ i ∈ Finset.range (2 * n + 1), ζ ^ i = ζ ^ (2 * n + 1) - 1 := by
-      rw [mul_comm]; exact geom_sum_mul ζ (2 * n + 1)
-    refine (le_div_iff₀' hζ_sub_pos).mpr ?_
-    rw [hsum_eq, ← norm_mul, ← mul_assoc, mul_comm (ζ - 1) (ζ ^ (-(n : ℤ))), mul_assoc, hmul,
-      norm_mul, norm_zpow, hζ_norm, one_zpow, one_mul]
-    exact (norm_sub_le _ _).trans_eq (by rw [norm_pow, hζ_norm, one_pow, norm_one]; norm_num)
+  obtain ⟨hζ_sub_pos, hdirichlet⟩ := norm_sum_Icc_fourier_le hj₀
   have hbound : ∀ n : ℕ,
       ‖(1 / ((torusIrrepBall k n).card : ℂ)) * frobeniusCharSum (torusIrrepBall k n) t‖ ≤
-        (2 / ‖ζ - 1‖) / ((2 * n + 1 : ℕ) : ℝ) := fun n ↦ by
+        (2 / ‖fourier (T := (1 : ℝ)) 1 (Multiplicative.toAdd (t j₀)) - 1‖) /
+          ((2 * n + 1 : ℕ) : ℝ) := fun n ↦ by
     rw [frobeniusCharSum_torusIrrepBall, torusWeightBox_def,
       ← Finset.prod_univ_sum (fun _ ↦ Finset.Icc (-(n : ℤ)) (n : ℤ))
         (fun j a ↦ fourier (T := (1 : ℝ)) a (Multiplicative.toAdd (t j))),
@@ -368,7 +380,9 @@ theorem tendsto_frobeniusCharSum_compactTorus_ne_one (k : ℕ) {t : CompactTorus
       rw [Finset.sum_congr rfl h1, Finset.sum_const, nsmul_eq_mul, mul_one, Int.card_Icc]
       exact le_of_eq (congrArg Nat.cast (by omega : ((n : ℤ) + 1 - -(n : ℤ)).toNat = 2 * n + 1))
     have hk_pos : 1 ≤ k := Nat.one_le_iff_ne_zero.mpr (by rintro rfl; exact Fin.elim0 j₀)
-    have hsplit : ∏ j : Fin k, gNorm j ≤ (2 / ‖ζ - 1‖) * ((2 * n + 1 : ℕ) : ℝ) ^ (k - 1) := by
+    have hsplit : ∏ j : Fin k, gNorm j ≤
+        (2 / ‖fourier (T := (1 : ℝ)) 1 (Multiplicative.toAdd (t j₀)) - 1‖) *
+          ((2 * n + 1 : ℕ) : ℝ) ^ (k - 1) := by
       rw [← Finset.mul_prod_erase Finset.univ gNorm (Finset.mem_univ j₀)]
       refine mul_le_mul (hdirichlet n) ?_
         (Finset.prod_nonneg fun _ _ ↦ norm_nonneg _) (by positivity)
@@ -384,6 +398,150 @@ theorem tendsto_frobeniusCharSum_compactTorus_ne_one (k : ℕ) {t : CompactTorus
   refine squeeze_zero (fun _ ↦ norm_nonneg _) hbound (tendsto_const_nhds.div_atTop ?_)
   exact (((tendsto_natCast_atTop_atTop (R := ℝ)).const_mul_atTop zero_lt_two).atTop_add
     tendsto_const_nhds).congr fun _ ↦ by push_cast; rfl
+
+/-- Limit of normalized Frobenius character sums at `1 : CompactTorus k` over the `ℓ¹` weight-sum
+ball `torusIrrepL1Ball k n`. -/
+theorem tendsto_frobeniusCharSum_compactTorus_one_l1 (k : ℕ) :
+    Tendsto (fun n ↦ (1 / ((torusIrrepL1Ball k n).card : ℂ)) *
+        frobeniusCharSum (torusIrrepL1Ball k n) (1 : CompactTorus k)) atTop (𝓝 1) :=
+  tendsto_const_nhds.congr fun n ↦ by
+    rw [frobeniusCharSum_one, one_div_mul_cancel
+      (Nat.cast_ne_zero.mpr (card_torusIrrepL1Ball_pos k n).ne')]
+
+/-- **Proposition 3.7 (`arXiv:2410.12282`, Section 3) on `CompactTorus k` for `ℓ¹` weight-sum
+balls:** for `t ≠ 1`, `(1 / |Irr(T)_n^{ℓ¹}|) * ∑_{χ ∈ Irr(T)_n^{ℓ¹}} χ(t) / χ(1) → 0` as
+`n → ∞`. -/
+theorem tendsto_frobeniusCharSum_compactTorus_ne_one_l1 (k : ℕ) {t : CompactTorus k}
+    (ht : t ≠ 1) :
+    Tendsto (fun n ↦ (1 / ((torusIrrepL1Ball k n).card : ℂ)) *
+        frobeniusCharSum (torusIrrepL1Ball k n) t) atTop (𝓝 0) := by
+  obtain ⟨j₀, hj₀⟩ : ∃ j₀ : Fin k, t j₀ ≠ 1 := by
+    by_contra hall; push Not at hall; exact ht (funext hall)
+  have hk_ne : k ≠ 0 := by rintro rfl; exact Fin.elim0 j₀
+  obtain ⟨k', rfl⟩ := Nat.exists_eq_succ_of_ne_zero hk_ne
+  obtain ⟨hζ_sub_pos, hdirichlet⟩ := norm_sum_Icc_fourier_le hj₀
+  let C : ℝ := 2 / ‖fourier (T := (1 : ℝ)) 1 (Multiplicative.toAdd (t j₀)) - 1‖
+  have hC_nonneg : 0 ≤ C := by positivity
+  let M : (Fin k' → ℤ) → ℕ → ℕ := fun m' n ↦ ((n : ℤ) - ∑ l : Fin k', |m' l|).toNat
+  have hbound : ∀ n : ℕ,
+      ‖(1 / ((torusIrrepL1Ball (k' + 1) n).card : ℂ)) *
+          frobeniusCharSum (torusIrrepL1Ball (k' + 1) n) t‖ ≤
+        (C * ((2 * (k' + 1) : ℕ) : ℝ) ^ k') / ((2 * (n / (k' + 1)) + 1 : ℕ) : ℝ) := by
+    intro n
+    have hsplit_sum :
+        frobeniusCharSum (torusIrrepL1Ball (k' + 1) n) t =
+          ∑ m' ∈ torusWeightL1Ball k' n,
+            (∏ l : Fin k',
+                fourier (T := (1 : ℝ)) (m' l) (Multiplicative.toAdd (t (j₀.succAbove l)))) *
+              ∑ a ∈ Finset.Icc (-(M m' n : ℤ)) (M m' n : ℤ),
+                fourier (T := (1 : ℝ)) a (Multiplicative.toAdd (t j₀)) := by
+      rw [frobeniusCharSum_torusIrrepL1Ball]
+      let S := (torusWeightL1Ball k' n).sigma fun m' ↦
+        Finset.Icc (-(M m' n : ℤ)) (M m' n : ℤ)
+      have hbij :
+          ∑ m ∈ torusWeightL1Ball (k' + 1) n,
+              ∏ j : Fin (k' + 1), fourier (T := (1 : ℝ)) (m j) (Multiplicative.toAdd (t j)) =
+            ∑ p ∈ S,
+              (∏ l : Fin k',
+                  fourier (T := (1 : ℝ)) (p.1 l) (Multiplicative.toAdd (t (j₀.succAbove l)))) *
+                fourier (T := (1 : ℝ)) p.2 (Multiplicative.toAdd (t j₀)) := by
+        refine Finset.sum_nbij'
+          (fun m ↦ (⟨fun l ↦ m (j₀.succAbove l), m j₀⟩ : Σ _ : Fin k' → ℤ, ℤ))
+          (fun p ↦ j₀.insertNth p.2 p.1)
+          (fun m hm ↦ ?_) (fun p hp ↦ ?_) (fun m _ ↦ ?_) (fun p _ ↦ ?_) (fun m _ ↦ ?_)
+        · rw [mem_torusWeightL1Ball_iff, Fin.sum_univ_succAbove _ j₀] at hm
+          have hsub : (∑ l : Fin k', |m (j₀.succAbove l)|) ≤ (n : ℤ) :=
+            le_trans (le_add_of_nonneg_left (abs_nonneg _)) hm
+          have hM : (M (fun l ↦ m (j₀.succAbove l)) n : ℤ) =
+              (n : ℤ) - ∑ l : Fin k', |m (j₀.succAbove l)| :=
+            Int.toNat_of_nonneg (sub_nonneg.mpr hsub)
+          refine Finset.mem_sigma.mpr ⟨mem_torusWeightL1Ball_iff.mpr hsub,
+            Finset.mem_Icc.mpr ?_⟩
+          rw [hM]; constructor <;> linarith [le_abs_self (m j₀), neg_le_abs (m j₀)]
+        · rw [Finset.mem_sigma, mem_torusWeightL1Ball_iff, Finset.mem_Icc] at hp
+          have hM : (M p.1 n : ℤ) = (n : ℤ) - ∑ l : Fin k', |p.1 l| :=
+            Int.toNat_of_nonneg (sub_nonneg.mpr hp.1)
+          rw [mem_torusWeightL1Ball_iff, Fin.sum_univ_succAbove _ j₀, Fin.insertNth_apply_same]
+          simp only [Fin.insertNth_apply_succAbove]
+          have hab : |p.2| ≤ (M p.1 n : ℤ) := abs_le.mpr hp.2
+          linarith
+        · ext j
+          by_cases hj : j = j₀
+          · subst hj; exact Fin.insertNth_apply_same _ _ _
+          · obtain ⟨l, rfl⟩ := Fin.exists_succAbove_eq hj
+            exact Fin.insertNth_apply_succAbove _ _ _ l
+        · refine Sigma.ext
+            (funext fun l ↦ by dsimp only; exact Fin.insertNth_apply_succAbove _ _ _ l)
+            (heq_of_eq (by dsimp only; exact Fin.insertNth_apply_same _ _ _))
+        · rw [Fin.prod_univ_succAbove _ j₀, mul_comm]
+      rw [hbij, Finset.sum_sigma]
+      exact Finset.sum_congr rfl fun m' _ ↦ by dsimp only; rw [Finset.mul_sum]
+    have hnum_le : ‖frobeniusCharSum (torusIrrepL1Ball (k' + 1) n) t‖ ≤
+        C * ((2 * n + 1 : ℕ) : ℝ) ^ k' := by
+      rw [hsplit_sum]
+      refine (norm_sum_le _ _).trans ?_
+      have hterm : ∀ m' ∈ torusWeightL1Ball k' n,
+          ‖(∏ l : Fin k',
+              fourier (T := (1 : ℝ)) (m' l) (Multiplicative.toAdd (t (j₀.succAbove l)))) *
+            ∑ a ∈ Finset.Icc (-(M m' n : ℤ)) (M m' n : ℤ),
+              fourier (T := (1 : ℝ)) a (Multiplicative.toAdd (t j₀))‖ ≤ C := fun m' _ ↦ by
+        rw [norm_mul, norm_prod, Finset.prod_eq_one (fun l _ ↦ by
+          simp [fourier_apply, Circle.norm_coe]), one_mul]
+        exact hdirichlet (M m' n)
+      calc (∑ m' ∈ torusWeightL1Ball k' n,
+              ‖(∏ l : Fin k',
+                  fourier (T := (1 : ℝ)) (m' l) (Multiplicative.toAdd (t (j₀.succAbove l)))) *
+                ∑ a ∈ Finset.Icc (-(M m' n : ℤ)) (M m' n : ℤ),
+                  fourier (T := (1 : ℝ)) a (Multiplicative.toAdd (t j₀))‖)
+          ≤ ∑ _m' ∈ torusWeightL1Ball k' n, C := Finset.sum_le_sum hterm
+        _ = ((torusWeightL1Ball k' n).card : ℝ) * C := by rw [Finset.sum_const, nsmul_eq_mul]
+        _ ≤ ((torusWeightBox k' n).card : ℝ) * C :=
+            mul_le_mul_of_nonneg_right
+              (Nat.cast_le.mpr (Finset.card_le_card (torusWeightL1Ball_subset_torusWeightBox k' n)))
+              hC_nonneg
+        _ = C * ((2 * n + 1 : ℕ) : ℝ) ^ k' := by
+            rw [card_torusWeightBox, Nat.cast_pow, mul_comm]
+    have hden_ge : ((2 * (n / (k' + 1)) + 1 : ℕ) : ℝ) ^ (k' + 1) ≤
+        ((torusIrrepL1Ball (k' + 1) n).card : ℝ) := by
+      rw [card_torusIrrepL1Ball, ← Nat.cast_pow, ← card_torusWeightBox]
+      exact Nat.cast_le.mpr
+        (Finset.card_le_card (torusWeightBox_div_subset_torusWeightL1Ball (k' + 1) n))
+    have hden_pos : (0 : ℝ) < ((2 * (n / (k' + 1)) + 1 : ℕ) : ℝ) := by positivity
+    have hden_pow_pos : (0 : ℝ) < ((2 * (n / (k' + 1)) + 1 : ℕ) : ℝ) ^ (k' + 1) := by positivity
+    have hcard_pos : (0 : ℝ) < ((torusIrrepL1Ball (k' + 1) n).card : ℝ) :=
+      Nat.cast_pos.mpr (card_torusIrrepL1Ball_pos (k' + 1) n)
+    have hnat_le : 2 * n + 1 ≤ (2 * (k' + 1)) * (2 * (n / (k' + 1)) + 1) := by
+      have hlt : n < (k' + 1) * (n / (k' + 1) + 1) := Nat.lt_mul_div_succ n (Nat.succ_pos k')
+      have hmul : (k' + 1) * (n / (k' + 1) + 1) ≤ (k' + 1) * (2 * (n / (k' + 1)) + 1) :=
+        Nat.mul_le_mul_left (k' + 1) (by omega)
+      calc 2 * n + 1 ≤ 2 * ((k' + 1) * (n / (k' + 1) + 1)) := by omega
+        _ ≤ 2 * ((k' + 1) * (2 * (n / (k' + 1)) + 1)) := by omega
+        _ = (2 * (k' + 1)) * (2 * (n / (k' + 1)) + 1) := (Nat.mul_assoc _ _ _).symm
+    have hrhs_le : ((2 * n + 1 : ℕ) : ℝ) ^ k' ≤
+        ((2 * (k' + 1) : ℕ) : ℝ) ^ k' * ((2 * (n / (k' + 1)) + 1 : ℕ) : ℝ) ^ k' := by
+      rw [← mul_pow, ← Nat.cast_mul]
+      exact pow_le_pow_left₀ (by positivity) (Nat.cast_le.mpr hnat_le) k'
+    rw [norm_mul, one_div, norm_inv, Complex.norm_natCast]
+    calc ((torusIrrepL1Ball (k' + 1) n).card : ℝ)⁻¹ *
+            ‖frobeniusCharSum (torusIrrepL1Ball (k' + 1) n) t‖
+        ≤ ((torusIrrepL1Ball (k' + 1) n).card : ℝ)⁻¹ * (C * ((2 * n + 1 : ℕ) : ℝ) ^ k') :=
+          mul_le_mul_of_nonneg_left hnum_le (by positivity)
+      _ ≤ (((2 * (n / (k' + 1)) + 1 : ℕ) : ℝ) ^ (k' + 1))⁻¹ *
+            (C * ((2 * n + 1 : ℕ) : ℝ) ^ k') :=
+          mul_le_mul_of_nonneg_right ((inv_le_inv₀ hcard_pos hden_pow_pos).mpr hden_ge)
+            (by positivity)
+      _ ≤ (((2 * (n / (k' + 1)) + 1 : ℕ) : ℝ) ^ (k' + 1))⁻¹ *
+            (C * (((2 * (k' + 1) : ℕ) : ℝ) ^ k' * ((2 * (n / (k' + 1)) + 1 : ℕ) : ℝ) ^ k')) :=
+          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hrhs_le hC_nonneg) (by positivity)
+      _ = (C * ((2 * (k' + 1) : ℕ) : ℝ) ^ k') / ((2 * (n / (k' + 1)) + 1 : ℕ) : ℝ) := by
+          rw [pow_succ]; field_simp
+  rw [tendsto_zero_iff_norm_tendsto_zero]
+  refine squeeze_zero (fun _ ↦ norm_nonneg _) hbound (tendsto_const_nhds.div_atTop ?_)
+  have hdiv_top : Tendsto (fun n : ℕ ↦ n / (k' + 1)) atTop atTop :=
+    tendsto_atTop_atTop.mpr fun b ↦ ⟨b * (k' + 1), fun n hn ↦
+      (Nat.le_div_iff_mul_le (Nat.succ_pos k')).mpr hn⟩
+  exact ((((tendsto_natCast_atTop_atTop (R := ℝ)).comp hdiv_top).const_mul_atTop
+    zero_lt_two).atTop_add tendsto_const_nhds).congr fun _ ↦ by push_cast; rfl
 
 section Pullback
 variable {G H : Type*} [Group G] [TopologicalSpace G] [Group H] [TopologicalSpace H] (e : G ≃ₜ* H)
@@ -506,6 +664,50 @@ theorem prop37_connected_compact_abelian_lie {G : Type*} [Group G] [TopologicalS
   · refine (tendsto_frobeniusCharSum_compactTorus_ne_one k
       (fun h ↦ hg (e.injective (h.trans (map_one e).symm)))).congr fun n ↦ ?_
     rw [card_torusIrrepBallOn, ← card_torusIrrepBall, frobeniusCharSum_torusIrrepBallOn]
+
+/-- `ℓ¹` weight-sum irreducible ball on `G` induced via `e : G ≃ₜ* CompactTorus k`. -/
+noncomputable def torusIrrepL1BallOn {G : Type*} [Group G] [TopologicalSpace G] {k : ℕ}
+    (e : G ≃ₜ* CompactTorus k) (n : ℕ) : Finset (IrrepClass ℂ G) :=
+  (torusIrrepL1Ball k n).map (pullbackIrrepClassEquiv e).toEmbedding
+
+/-- Cardinality of `torusIrrepL1BallOn e n`. -/
+@[simp] theorem card_torusIrrepL1BallOn {G : Type*} [Group G] [TopologicalSpace G] {k : ℕ}
+    (e : G ≃ₜ* CompactTorus k) (n : ℕ) :
+    (torusIrrepL1BallOn e n).card = (torusIrrepL1Ball k n).card := by
+  rw [torusIrrepL1BallOn, Finset.card_map]
+
+/-- Transport of `frobeniusCharSum (torusIrrepL1BallOn e n) g` to `CompactTorus k`. -/
+theorem frobeniusCharSum_torusIrrepL1BallOn {G : Type*} [Group G] [TopologicalSpace G] {k : ℕ}
+    (e : G ≃ₜ* CompactTorus k) (n : ℕ) (g : G) :
+    frobeniusCharSum (torusIrrepL1BallOn e n) g =
+      frobeniusCharSum (torusIrrepL1Ball k n) (e g) := by
+  rw [frobeniusCharSum_def, torusIrrepL1BallOn, Finset.sum_map, frobeniusCharSum_def]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  change ContRepresentation.character (IrrepClass.model (pullbackIrrepClass e i)).rep
+      (IrrepClass.model (pullbackIrrepClass e i)).continuous_rep g /
+    ((IrrepClass.model (pullbackIrrepClass e i)).dim : ℂ) = _
+  rw [character_pullbackIrrepClass, dim_pullbackIrrepClass]
+
+/-- **Proposition 3.7 (`arXiv:2410.12282`, Section 3) for `ℓ¹` weight-sum balls:** on any
+connected compact abelian finite-dimensional real Lie group `G`, there exists
+`e : G ≃ₜ* CompactTorus k` such that the normalized Frobenius character sum over
+`torusIrrepL1BallOn e n` converges to `1` at `g = 1` and to `0` at every `g ≠ 1`. -/
+theorem prop37_connected_compact_abelian_lie_l1 {G : Type*} [Group G] [TopologicalSpace G]
+    [CompactSpace G] [ConnectedSpace G] [IsMulCommutative G]
+    (hG : TopologicalGroup.IsFiniteDimRealLieGroup G) :
+    ∃ (k : ℕ) (e : G ≃ₜ* CompactTorus k),
+      (∀ g : G, g = 1 → Tendsto (fun n ↦ (1 / ((torusIrrepL1BallOn e n).card : ℂ)) *
+          frobeniusCharSum (torusIrrepL1BallOn e n) g) atTop (𝓝 1)) ∧
+      (∀ g : G, g ≠ 1 → Tendsto (fun n ↦ (1 / ((torusIrrepL1BallOn e n).card : ℂ)) *
+          frobeniusCharSum (torusIrrepL1BallOn e n) g) atTop (𝓝 0)) := by
+  obtain ⟨k, ⟨e⟩⟩ := nonempty_continuousMulEquiv_compactTorus hG
+  refine ⟨k, e, fun _ hg ↦ ?_, fun g hg ↦ ?_⟩
+  · subst hg
+    refine (tendsto_frobeniusCharSum_compactTorus_one_l1 k).congr fun n ↦ ?_
+    rw [card_torusIrrepL1BallOn, frobeniusCharSum_torusIrrepL1BallOn, map_one]
+  · refine (tendsto_frobeniusCharSum_compactTorus_ne_one_l1 k
+      (fun h ↦ hg (e.injective (h.trans (map_one e).symm)))).congr fun n ↦ ?_
+    rw [card_torusIrrepL1BallOn, frobeniusCharSum_torusIrrepL1BallOn]
 
 /-- **Rank gap (`arXiv:2410.12282`, Section 3, lines 302–303):** if `G` is a connected compact
 nonabelian Lie group of dimension `d` with maximal torus `T` of rank `r = dim Lie(T)`, then

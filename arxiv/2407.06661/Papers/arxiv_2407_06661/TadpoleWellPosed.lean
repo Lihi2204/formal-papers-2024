@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kaïs Ammari, Eric Bonnetier, Alessandro
    Duca, "Networks of sign-changing metamaterials: existence and spectral properties",
-   arXiv:2407.06661 (v1), https://arxiv.org/abs/2407.06661. Original paper copyright (c) 2024
+   arXiv:2407.06661 (v2), https://arxiv.org/abs/2407.06661. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (Section 5; see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.MeasureTheory.Function.Lp.CompMeasurePreservingEquiv
 
 This module formalizes the stationary conductivity problem on two-edge tadpole-shaped metric
 graphs under standard Lean axioms, covering Section 4.1 of Ammari--Bonnetier--Duca
-(`arXiv:2407.06661v1`):
+(`arXiv:2407.06661v2`):
 
 * Single-edge and loop-reflection symmetries `R(ψ₁, ψ₂)(x, y) = (ψ₁(L₁ - x), ψ₂(y))` on
   `EdgeL2`, `EdgeH1`, `TadpoleL2`, and `TadpoleH10`, together with the antisymmetric/symmetric
@@ -60,7 +60,7 @@ graphs under standard Lean axioms, covering Section 4.1 of Ammari--Bonnetier--Du
 
 ## Formalization Notes
 
-* In Section 4.1 (`arXiv:2407.06661v1`, p. 13, display below `\eqref{mainxT}`), the third summand
+* In Section 4.1 (`arXiv:2407.06661v2`, p. 13, display below `\eqref{mainxT}`), the third summand
   of the vertex flux condition is printed as `+ k₁ ∂_x ψ₁(L₁)` rather than the tail flux
   `+ k₂ ∂_x ψ₂(L₂)` coming from integration by parts on `TadpoleH10` (and used in the symmetric
   star reduction at the end of the proof of Theorem 4.1). Under the literal printed flux condition,

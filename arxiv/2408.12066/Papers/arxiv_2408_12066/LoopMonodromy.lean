@@ -19,15 +19,16 @@ import Mathlib.Data.Fintype.Sort
 import Mathlib.GroupTheory.Perm.Fin
 import Mathlib.Order.Hom.PowersetCard
 import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.NormNum
 import TauCeti.GroupTheory.Perm.Basic
 import TauCeti.LinearAlgebra.ExteriorPower.Basis
 import TauCeti.LinearAlgebra.Matrix.Determinant.ComplementaryMinor
 import TauCeti.Order.Hom.PowersetCard
 
 /-!
-# Loop-$k$ Multiweb Trace and Exterior-Power Monodromy (Eq. (14))
+# Loop-$k$ Multiweb Trace and Exterior-Power Monodromy (Eq. (15))
 
-Formalizes Eq. (14) (`main.tex:339–359`) of Sri Tata, *Rank-$N$ Dimer Models on Surfaces*
+Formalizes Eqs. (14)–(15) (`main.tex:339–359`) of Sri Tata, *Rank-$N$ Dimer Models on Surfaces*
 (`arXiv:2408.12066v1`):
 
 1. **Spanning simple loop multiweb (`BipartiteLoop.loopMultiweb`)**: multiplicity `k` on forward
@@ -37,7 +38,9 @@ Formalizes Eq. (14) (`main.tex:339–359`) of Sri Tata, *Rank-$N$ Dimer Models o
    `tr(loop_k, Φ) = ± (∏ r, det(Φ(backwardEdge r))) * tr(⋀^k mon(loop))` over any `R`, and
    `± tr(⋀^k mon(loop))` when backward edges lie in `SL_N`.
 3. **Bipartite cycle graph (`cycleRibbonGraph`)**: canonical `2n`-edge bipartite cycle witnessing
-   non-vacuity of `BipartiteLoop.IsSpanningSimple`.
+   non-vacuity of `BipartiteLoop.IsSpanningSimple`, together with the `GL_2(ℚ)` backward-edge
+   counterexample (`blowupMultiwebTrace_loopMultiweb_ne_unit_mul_trace_of_non_slN`) showing why
+   `hSL : ∀ r, (Φ (L.backwardEdge r)).1.det = 1` is necessary for Eq. (15).
 
 ## Main declarations
 
@@ -48,6 +51,9 @@ Formalizes Eq. (14) (`main.tex:339–359`) of Sri Tata, *Rank-$N$ Dimer Models o
 - `Papers.arxiv_2408_12066.blowupMultiwebTrace_loopMultiweb_slN`
 - `Papers.arxiv_2408_12066.multiwebTrace_loopMultiweb_slN`
 - `Papers.arxiv_2408_12066.cycleRibbonGraph`, `Papers.arxiv_2408_12066.cycleLoop`
+- `Papers.arxiv_2408_12066.nonSL2BackwardConnection`,
+  `Papers.arxiv_2408_12066.blowupMultiwebTrace_loopMultiweb_ne_unit_mul_trace_of_non_slN`,
+  `Papers.arxiv_2408_12066.multiwebTrace_loopMultiweb_ne_unit_mul_trace_of_non_slN`
 -/
 
 public section
@@ -211,7 +217,7 @@ theorem blockSwapPerm_def (N k : ℕ) (hk : k ≤ N) :
             (finCongr ((Nat.add_comm (N - k) k).trans (Nat.add_sub_of_le hk))))) := by rfl
 
 /-- Canonical ciliation-dependent sign `±1 ∈ ℤˣ` relating the `loop_k` multiweb trace to
-`tr(⋀^k mon(loop))` (Eq. (14), `main.tex:345`). -/
+`tr(⋀^k mon(loop))` (Eq. (15), `main.tex:345`). -/
 noncomputable def BipartiteLoop.loopSign {Γ : BipartiteRibbonGraph.{u}} {n : ℕ}
     (L : BipartiteLoop Γ n) (cil : Ciliation Γ) (N k : ℕ) (hk : k ≤ N) : ℤˣ :=
   (∏ r : Fin n,
@@ -562,7 +568,7 @@ private lemma existsUnique_two_blocks {E V : Type*} [DecidableEq E] {n N k : ℕ
         ((congrArg endOf (hb_fst s' c')).symm.trans (hvx.trans hvr.symm)))).trans hbs.symm)
       subst hs'; exact congrArg (bEdge s) (hb_inj s c' c (hix.trans hc.symm))
 
-/-- **Loop-$k$ multiweb trace equals exterior-power monodromy trace** (Eq. (14),
+/-- **Loop-$k$ multiweb trace equals exterior-power monodromy trace** (Eq. (15),
 `main.tex:345`) for any `GL_N` connection along a spanning simple bipartite loop `L`. -/
 theorem blowupMultiwebTrace_loopMultiweb {Γ : BipartiteRibbonGraph.{u}}
     {n N k : ℕ} (L : BipartiteLoop Γ n) (hL : L.IsSpanningSimple) (hk : k ≤ N)
@@ -1019,7 +1025,7 @@ theorem blowupMultiwebTrace_loopMultiweb {Γ : BipartiteRibbonGraph.{u}}
             (pcard (I (nextIdx n L.pos r))))).det)) := by ac_rfl
     _ = _ := by rw [hshift, hsq I, hsq J, mul_one, mul_one]
 
-/-- Specialization of `blowupMultiwebTrace_loopMultiweb` to `SL_N` backward edges (Eq. (14),
+/-- Specialization of `blowupMultiwebTrace_loopMultiweb` to `SL_N` backward edges (Eq. (15),
 `main.tex:345`). -/
 theorem blowupMultiwebTrace_loopMultiweb_slN {Γ : BipartiteRibbonGraph.{u}}
     {n N k : ℕ} (L : BipartiteLoop Γ n) (hL : L.IsSpanningSimple) (hk : k ≤ N)
@@ -1029,10 +1035,11 @@ theorem blowupMultiwebTrace_loopMultiweb_slN {Γ : BipartiteRibbonGraph.{u}}
       (L.loopSign cil N k hk : R) *
         LinearMap.trace R (⋀[R]^k (EdgeSpace N R))
           (exteriorPower.map k (Φ.monodromyMatrix L).mulVecLin) := by
-  rw [blowupMultiwebTrace_loopMultiweb, Finset.prod_eq_one (fun r _ ↦ hSL r), mul_one]
+  rw [blowupMultiwebTrace_loopMultiweb L hL hk cil Φ, Finset.prod_eq_one (fun r _ ↦ hSL r),
+    mul_one]
 
-/-- Field-level `multiwebTrace` formula for `loop_k` with `SL_N` backward edges (Eq. (8) = Eq. (14),
-`main.tex:345`). -/
+/-- Field-level `multiwebTrace` formula for `loop_k` with `SL_N` backward edges
+(Eq. (10) = Eq. (15), `main.tex:345`). -/
 theorem multiwebTrace_loopMultiweb_slN {K : Type v} [Field K] [CharZero K]
     {Γ : BipartiteRibbonGraph.{u}} {n N k : ℕ}
     (L : BipartiteLoop Γ n) (hL : L.IsSpanningSimple) (hN : 0 < N) (hk : k ≤ N)
@@ -1097,6 +1104,81 @@ theorem cycleLoop_isSpanningSimple (n : ℕ) (hn : 0 < n) : (cycleLoop n hn).IsS
   ⟨Function.bijective_id, Function.bijective_id, fun _ _ ↦ Sum.inl_ne_inr⟩
 
 end LoopMultiwebMonodromy
+
+section NonSLNCounterexample
+
+/-- Explicit `GL_2(ℚ)` connection on `cycleRibbonGraph 1` assigning `I_2` to the forward edge and
+`2 • I_2` (`det = 4`) to the backward edge. -/
+def nonSL2BackwardConnection : GLConnection (cycleRibbonGraph 1 (by decide)) 2 ℚ :=
+  Sum.elim (fun _ ↦ 1)
+    (fun _ ↦ ⟨(2 : ℚ) • (1 : Matrix (Fin 2) (Fin 2) ℚ),
+      (2⁻¹ : ℚ) • (1 : Matrix (Fin 2) (Fin 2) ℚ),
+      by simp [Algebra.smul_def, ← map_mul],
+      by simp [Algebra.smul_def, ← map_mul]⟩)
+
+/-- **Sharpness / counterexample to literal Eq. (15) without `hSL` (`main.tex:345`)**: on
+`cycleRibbonGraph 1` (`N = 2, k = 1`) with `nonSL2BackwardConnection` (`Φ_fwd = I_2`,
+`Φ_back = 2 • I_2`, `det = 4`), `blowupMultiwebTrace` equals `±4` whereas `tr(⋀^1 mon(loop)) = 1`,
+so no sign `u : ℤˣ` reconciles `blowupMultiwebTrace` with `u * tr(⋀^k mon(loop))`. -/
+theorem blowupMultiwebTrace_loopMultiweb_ne_unit_mul_trace_of_non_slN :
+    let L := cycleLoop 1 (by decide)
+    let cil := cycleCiliation 1 (by decide)
+    let m₀ := L.loopMultiweb (cycleLoop_isSpanningSimple 1 (by decide)) (by decide : 1 ≤ 2)
+    ∀ u : ℤˣ,
+      blowupMultiwebTrace m₀ cil nonSL2BackwardConnection.toGraphConnection ≠
+        (u : ℚ) *
+          LinearMap.trace ℚ (⋀[ℚ]^1 (EdgeSpace 2 ℚ))
+            (exteriorPower.map 1 (nonSL2BackwardConnection.monodromyMatrix L).mulVecLin) := by
+  intro L cil m₀ u
+  have htr_1 : ∀ M : Matrix (Fin 2) (Fin 2) ℚ,
+      LinearMap.trace ℚ (⋀[ℚ]^1 (EdgeSpace 2 ℚ)) (exteriorPower.map 1 M.mulVecLin) = M.trace := by
+    intro M
+    rw [LinearMap.trace_eq_matrix_trace ℚ ((Pi.basisFun ℚ (Fin 2)).exteriorPower 1), Matrix.trace]
+    simp_rw [Matrix.diag_apply, ← det_submatrix_eq_toMatrix_exteriorPower]
+    let e1 : Fin 2 ≃ Set.powersetCard (Fin 2) 1 :=
+      ⟨fun i ↦ ⟨{i}, Finset.card_singleton i⟩, fun s ↦ s.1.orderEmbOfFin s.2 0,
+       fun i ↦ Finset.mem_singleton.mp (Finset.orderEmbOfFin_mem _ _ 0),
+       fun s ↦ Subtype.ext <| Finset.eq_of_subset_of_card_le
+         (fun x hx ↦ by rw [Finset.mem_singleton.mp hx]; exact Finset.orderEmbOfFin_mem _ _ 0)
+         (by rw [s.2, Finset.card_singleton])⟩
+    rw [← Equiv.sum_comp e1, Matrix.trace]; refine Finset.sum_congr rfl fun i _ ↦ ?_
+    rw [Matrix.det_unique, Matrix.submatrix_apply, Matrix.diag_apply, Fin.default_eq_zero,
+      show (e1 i).1.orderEmbOfFin (e1 i).2 0 = i from e1.left_inv i]
+  have hmon : nonSL2BackwardConnection.monodromyMatrix L =
+      (2⁻¹ : ℚ) • (1 : Matrix (Fin 2) (Fin 2) ℚ) := by
+    rw [GLConnection.monodromyMatrix_def, GLConnection.monodromy_def]
+    dsimp only [L]
+    simp [List.ofFn_succ, nonSL2BackwardConnection]
+  have htr_mon : LinearMap.trace ℚ (⋀[ℚ]^1 (EdgeSpace 2 ℚ))
+      (exteriorPower.map 1 (nonSL2BackwardConnection.monodromyMatrix L).mulVecLin) = 1 := by
+    rw [htr_1, hmon, Matrix.trace]
+    simp
+  have hdet : (∏ r : Fin 1, (nonSL2BackwardConnection (L.backwardEdge r)).1.det) = (4 : ℚ) := by
+    rw [Fintype.prod_unique]
+    dsimp [L, nonSL2BackwardConnection]
+    rw [Matrix.det_smul, Fintype.card_fin, Matrix.det_one]
+    norm_num
+  rw [blowupMultiwebTrace_loopMultiweb L (cycleLoop_isSpanningSimple 1 (by decide))
+      (by decide : 1 ≤ 2) cil nonSL2BackwardConnection, hdet, htr_mon]
+  rcases Int.units_eq_one_or (L.loopSign cil 2 1 (by decide)) with hs | hs <;>
+    rcases Int.units_eq_one_or u with hu | hu <;> rw [hs, hu] <;> norm_num
+
+/-- Field-level `multiwebTrace` counterexample to literal Eq. (15) without `hSL`
+(`main.tex:345`). -/
+theorem multiwebTrace_loopMultiweb_ne_unit_mul_trace_of_non_slN :
+    let L := cycleLoop 1 (by decide)
+    let cil := cycleCiliation 1 (by decide)
+    let m₀ := L.loopMultiweb (cycleLoop_isSpanningSimple 1 (by decide)) (by decide : 1 ≤ 2)
+    ∀ u : ℤˣ,
+      multiwebTrace m₀ (by decide : 0 < 2) cil nonSL2BackwardConnection.toGraphConnection ≠
+        (u : ℚ) *
+          LinearMap.trace ℚ (⋀[ℚ]^1 (EdgeSpace 2 ℚ))
+            (exteriorPower.map 1 (nonSL2BackwardConnection.monodromyMatrix L).mulVecLin) := by
+  intro L cil m₀ u
+  rw [multiwebTrace_eq_blowupMultiwebTrace]
+  exact blowupMultiwebTrace_loopMultiweb_ne_unit_mul_trace_of_non_slN u
+
+end NonSLNCounterexample
 
 end Papers.arxiv_2408_12066
 end

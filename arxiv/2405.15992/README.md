@@ -1,18 +1,20 @@
-# Formalization of Kovachki, Lanthaler & Mhaskar (`arXiv:2405.15992v1`)
+# Formalization of Kovachki, Lanthaler & Mhaskar (`arXiv:2405.15992v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 - **Title**: *Data Complexity Estimates for Operator Learning*
 - **Authors**: Nikola B. Kovachki, Samuel Lanthaler, Hrushikesh Mhaskar
-- **Source**: `paper.tex` (`arXiv:2405.15992v1`)
+- **Source**: `paper.tex` (`arXiv:2405.15992v2`)
 - **Formalization entry point**: [`Papers/arxiv-2405.15992.lean`](Papers/arxiv_2405_15992/)
 - **Namespace**: `Papers.arxiv_2405_15992`
 
 ## Formalization Notes
 
-The notes below record verified mathematical discrepancies encountered in the compiled LaTeX source (`paper.tex`, `arXiv:2405.15992v1`), together with compiling Lean 4 counterexamples on genuine mathematical objects and the amended theorems proved in `Papers/arxiv-2405.15992/`.
+The notes below record verified mathematical discrepancies encountered in the compiled LaTeX source (`paper.tex`, `arXiv:2405.15992v2`), together with compiling Lean 4 counterexamples on genuine mathematical objects and the amended theorems proved in `Papers/arxiv-2405.15992/`.
 
 ### 1. Infinite-Dimensional Failure of Norm Equivalence and Continuity Over Bounded Sets (Appendix B, Lemmas B.1–B.2)
 
-- **Source location**: `paper.tex` (`arXiv:2405.15992v1`), Appendix B (`sec:cont_lin_func`), Lemma B.1 (`lemma:compact_embedding`, lines 915–933) and Lemma B.2 (`lemma:cont_linear_map`, lines 934–948).
+- **Source location**: `paper.tex` (`arXiv:2405.15992v2`), Appendix B (`sec:cont_lin_func`), Lemma B.1 (`lemma:compact_embedding`, lines 915–933) and Lemma B.2 (`lemma:cont_linear_map`, lines 934–948).
 - **Description**: Lemma B.1 assumes two normed vector spaces $(X, \|\cdot\|_X)$ and $(Y, \|\cdot\|_Y)$ with a compact embedding $Y \hookrightarrow X$ and asserts that on any bounded set $K \subset Y$, $\|f\|_Y \le C \|f\|_X$ for all $f \in K$. The proof writes that the sphere $\partial \tilde{K} = \{f \in Y : \|f\|_Y = C_1\}$ is closed and bounded in $Y$ and therefore compact in $X$. In an infinite-dimensional normed space $Y$, the unit sphere is never precompact in $Y$, and the image $\iota(\partial \tilde{K})$ under a compact operator $\iota : Y \to X$ is only precompact in $X$ (its $X$-closure contains $0$ as a limit point of orthogonal or sparse unit vectors). Consequently, the $Y$-norm and $X$-norm cannot be uniformly equivalent on bounded subsets of $Y$, and Lemma B.2's conclusion—that every $Y$-continuous linear map $E : Y \to \mathbb{R}^n$ is $X$-Lipschitz on $K$ and continuous on $K$ with respect to the $X$-norm—also fails in general when $Y$ is non-reflexive.
 - **Lean counterexamples** (`Papers/arxiv-2405.15992/CompactEmbedding.lean`):
   - `not_exists_norm_le_mul_of_isCompactOperator`: for every infinite-dimensional normed space `Y` and every compact continuous linear map `ι : Y →L[ℝ] X`, there is no constant `C` such that `∀ f ∈ Metric.closedBall 0 1, ‖f‖ ≤ C * ‖ι f‖`.
@@ -23,7 +25,7 @@ The notes below record verified mathematical discrepancies encountered in the co
 
 ### 2. Unboundedness of $\mathcal{U}(W^{k,q})$ in $L^p$ Outside $p \le q$ and the Sobolev Embedding Regime (Theorems 2.2, 2.6, and 2.7)
 
-- **Source location**: `paper.tex` (`arXiv:2405.15992v1`), Theorem 2.2 (`thm:continous_width`, lines 181–185), Theorem 2.6 (`thm:sampling_width_gaussian`, lines 231–235), and Theorem 2.7 (`thm:continous_width_gaussian`, lines 238–242).
+- **Source location**: `paper.tex` (`arXiv:2405.15992v2`), Theorem 2.2 (`thm:continous_width`, lines 181–185), Theorem 2.6 (`thm:sampling_width_gaussian`, lines 231–235), and Theorem 2.7 (`thm:continous_width_gaussian`, lines 238–242).
 - **Description**: Theorems 2.2, 2.6, and 2.7 assume $K = \mathcal{U}(W^{k,q}([0,1]^d))$ (resp. $\mathcal{U}(W^{k,q}_{\rho_d}(\mathbb{R}^d))$ or $\mathcal{U}(W^{k,q}_{\rho_d}(\mathbb{R}^d)) \cap C(\mathbb{R}^d)$) for arbitrary $1 \le q \le \infty$ and $k \in \mathbb{N}$, and state lower bounds for the real-valued continuous $n$-width $d_n(K)_{L^p}$ (or sampling $n$-width $s_n(K)_{L^p_{\rho_d}}$). When $q < p < \infty$ outside the Sobolev embedding regime on $[0, 1]^d$, or for any $1 \le q < p < \infty$ in the Gaussian-weighted space $\mathbb{R}^d$ (where there is no Sobolev embedding $W^{k,q}_{\rho_d} \hookrightarrow L^p_{\rho_d}$), elements of $\mathcal{U}(W^{k,q})$ need not belong to $L^p$, and $\mathcal{U}(W^{k,q}) \cap L^p$ is unbounded in $L^p$ (and similarly `gaussianWkpContUnitBallLp` for $p > q$). In the formalization's definition of `contNonlinearWidth K n` and `samplingNonlinearWidth K eval n` (`ENNReal.toReal` of the `ℝ≥0∞` infimum), an unbounded `K` has infinite width `⊤`, whose `.toReal` value defaults to `0`.
 - **Lean counterexamples**:
   - `erratum2_cube_w01_not_memLp_two` (`Papers/arxiv-2405.15992/CubeWidths.lean`): on $(0, 1)$ ($d = 1, k = 0, q = 1, p = 2$), the function $f(x) = \frac{1}{2} x^{-1/2}$ lies in `wkpMultiUnitBall 1 0 1` ($\|f\|_{L^1} = 1$) yet fails `MemLp f 2` on $(0, 1)$.
@@ -35,7 +37,7 @@ The notes below record verified mathematical discrepancies encountered in the co
 
 ### 3. Right-Tail Discontinuity in the Literal Formula for $\sigma_\gamma$ (Appendix C.1.1)
 
-- **Source location**: `paper.tex` (`arXiv:2405.15992v1`), Appendix C.1.1 (`subsec:partition_cube`), lines 964–976.
+- **Source location**: `paper.tex` (`arXiv:2405.15992v2`), Appendix C.1.1 (`subsec:partition_cube`), lines 964–976.
 - **Description**: In the piecewise definition of $\sigma_\gamma(x)$ (`paper.tex` lines 965–972), the fourth branch writes $e \cdot \varphi\bigl(\frac{2}{1-\gamma} x - \frac{\gamma - 1}{1-\gamma}\bigr)$ on $\frac{1+\gamma}{2} < x < 1$, which simplifies to $e \cdot \varphi\bigl(\frac{2}{1-\gamma} x + 1\bigr)$ instead of the intended shift supported on $[\gamma, 1]$ with midpoint $\frac{1+\gamma}{2}$. Since $\frac{2}{1-\gamma} x + 1 > 1$ for $x > 0$, $\varphi$ vanishes identically on that branch, producing a jump from $1$ to $0$ at $x = \frac{1+\gamma}{2}$. (Additionally, multiplying $\varphi(x) = \exp(-1/(1 - x^2))$ by $e$ gives second derivative $-2 \ne 0$ at $x = 0$, preventing direct $C^2$-gluing to the constant plateau `1`.)
 - **Lean counterexample** (`Papers/arxiv-2405.15992/PlateauBump.lean`):
   - `not_continuousAt_literalPaperSigmaGamma`: for every $\gamma \in (0, 1)$, the literal five-branch function `literalPaperSigmaGamma γ` is not continuous at $(1 + \gamma)/2$.
@@ -44,7 +46,7 @@ The notes below record verified mathematical discrepancies encountered in the co
 
 ### 4. Covariance Alignment Requirement in Gaussian Operator Embeddings (Section 2.3 & Appendix D, Lemma D.1, Theorem 2.12, Theorem D.2)
 
-- **Source location**: `paper.tex` (`arXiv:2405.15992v1`), Section 2.3 (`thm:ol-gaussian`, lines 410–417) and Appendix D (`sec:ol-gaussian`), Lemma D.1 (`lemma:embed_ck_gaussian`, lines 1446–1480) and Theorem D.2 (`thm:lp-gauss`, lines 1483–1505).
+- **Source location**: `paper.tex` (`arXiv:2405.15992v2`), Section 2.3 (`thm:ol-gaussian`, lines 410–417) and Appendix D (`sec:ol-gaussian`), Lemma D.1 (`lemma:embed_ck_gaussian`, lines 1446–1480) and Theorem D.2 (`thm:lp-gauss`, lines 1483–1505).
 - **Description**: Lemma D.1 assumes a Banach space $\mathcal{X}$ carrying a bounded biorthogonal system $(\phi_j, \phi^*_j)$ and a non-degenerate Radon Gaussian measure $\mu$ whose covariance eigenvalues satisfy $\sqrt{\lambda_j} \asymp j^{-\alpha}$, without coupling the biorthogonal functionals $\phi^*_j$ to the eigenspaces of $\Gamma$. The proof defines $\Phi^*_d = (\phi^*_1, \dots, \phi^*_d)$ with pushforward covariance $\Gamma_d$ and asserts that $|\Gamma_d^{-1/2}|_2$ is bounded polynomially in $d$. When $(\phi_j, \phi^*_j)$ only spans a sparse subsequence of eigenvectors of $\Gamma$, $\Gamma_d$ can have exponentially small eigenvalues in $d$.
 - **Lean counterexample** (`Papers/arxiv-2405.15992/GaussianOperatorModel.lean`):
   - `erratum3_uncoupled_biorthogonal_gaussian`: on $\mathcal{H} = \ell^2(\mathbb{N}, \mathbb{R})$ with the genuine centered Gaussian Borel probability measure `lp2GaussianMeasure 2` ($\lambda_m = (m + 1)^{-4}$, so $\sqrt{\lambda_m} = (m + 1)^{-2}$, $\alpha = 2$), the $1$-bounded orthonormal system $\phi_j = e_{2^{j+1}-1}$ has pushforward covariance $\Gamma_d = \mathrm{diag}\bigl((2^{j+1})^{-4}\bigr)_{j=0}^{d-1}$, so the whitening matrix $\Gamma_d^{-1/2}$ satisfies $\|\Gamma_d^{-1/2}\| \ge 2^{2d}$ (and its composition with $\Phi^*_d$ has operator norm $\ge 2^{2d}$), growing exponentially rather than polynomially in $d$.
@@ -54,7 +56,7 @@ The notes below record verified mathematical discrepancies encountered in the co
 
 ### 5. Missing $\mathcal{K}$-Dependence and Logarithmic Lower-Tail Offset in FNO Covering Bounds (Section 3.0.3, Proposition 3.9 and Corollary 3.10)
 
-- **Source location**: `paper.tex` (`arXiv:2405.15992v1`), Section 3.0.3, Proposition 3.9 (`prop:fno-covering`, lines 730–738) and Corollary 3.10 (`cor:sigmam-covering`, lines 742–750).
+- **Source location**: `paper.tex` (`arXiv:2405.15992v2`), Section 3.0.3, Proposition 3.9 (`prop:fno-covering`, lines 730–738) and Corollary 3.10 (`cor:sigmam-covering`, lines 742–750).
 - **Description**: Proposition 3.9 states that the constant $C = C(d) > 0$ depends only on the spatial dimension $d$, omitting its dependence on $\mathcal{K}$ (specifically on $M = \sup_{u \in \mathcal{K}} \|u\|_{L^2(D)}$ appearing in Lemma E.6, line 1741). Moreover, both Proposition 3.9 and Corollary 3.10 write $\log(B L d_c \kappa / \varepsilon)$ and $\log(m \varepsilon^{-1})$ without an additive $+e$ or $\max(1, \varepsilon^{-1})$ clamp, making the right-hand side zero at $\varepsilon = B L d_c \kappa$ (resp. $\varepsilon = m$) and negative for larger $\varepsilon$, while the metric entropy $\log \mathcal{N}$ can be strictly positive.
 - **Lean counterexamples** (`Papers/arxiv-2405.15992/FNOArchitecture.lean`):
   - `not_prop_fno_covering_independent_of_compact`: using 1D linear FNOs $\Psi(u; p, q) = (q p) u$ with $d = d_{\mathrm{in}} = d_{\mathrm{out}} = d_c = \kappa = L = B = 1$ on $\mathcal{K}_R = \{0, R e_0\} \subset L^2((0, 1))$ as $R \to \infty$, the $\varepsilon$-covering entropy at $\varepsilon = 1$ grows arbitrarily large while the RHS with $C = C(d)$ and $\log(e + 1)$ remains bounded.
@@ -76,7 +78,7 @@ The notes below record verified mathematical discrepancies encountered in the co
 - **Title**: *Data Complexity Estimates for Operator Learning*
 - **Author(s)**: Nikola B. Kovachki, Samuel Lanthaler, Hrushikesh Mhaskar
 - **Copyright**: Copyright © 2024 Nikola B. Kovachki, Samuel Lanthaler, Hrushikesh Mhaskar (retained under CC BY 4.0).
-- **Source**: <https://arxiv.org/abs/2405.15992> (`arXiv:2405.15992v1`); arXiv cs.LG (2024)
+- **Source**: <https://arxiv.org/abs/2405.15992> (`arXiv:2405.15992v2`); arXiv cs.LG (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (<https://creativecommons.org/licenses/by/4.0/>, legal code: <https://creativecommons.org/licenses/by/4.0/legalcode>)
 - **Disclaimer of Warranties**: Provided without warranties of any kind (Section 5 of CC BY 4.0; see <https://creativecommons.org/licenses/by/4.0/legalcode>).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -93,7 +95,7 @@ This directory formalizes the finite-dimensional sampling and continuous nonline
 
 ### Clarifying Scope & Formalization Notes
 
-Five literal mathematical statements in `arXiv:2405.15992v1` admit counterexamples on genuine objects and are formalized both via explicit Lean counterexamples and via their amended statements (detailed in `## Formalization Notes`):
+Five literal mathematical statements in `arXiv:2405.15992v2` admit counterexamples on genuine objects and are formalized both via explicit Lean counterexamples and via their amended statements (detailed in `## Formalization Notes`):
 
 1. **Appendix B (Lemmas B.1–B.2)**: Norm equivalence and linear-functional continuity over bounded sets require finite dimensionality in general (`not_exists_norm_le_mul_of_isCompactOperator`, `not_continuousOn_ell1SumFunctional_image`); the finite-dimensional versions and the infinite-dimensional compact-closure width bridge $d_n \le s_n$ are proved in `CompactEmbedding.lean`.
 2. **Theorems 2.2 & 2.7 ($q < p$)**: Unboundedness of $\mathcal{U}(W^{k,q})$ in $L^p$ outside $p \le q$ and Sobolev embedding is demonstrated on $(0, 1)$ and on $(\mathbb{R}^d, \rho_d)$ (`erratum2_cube_w01_not_memLp_two`, `erratum2_gaussian_wkp_not_memLp`). Extended-real `ℝ≥0∞` bounds (`*_ebound`) and bounded-ball intersections (`*_ball`) hold for all $1 \le q \le p \le \infty$, while real-valued unintersected bounds hold for $p = q$, in the Sobolev embedding regime, and on $C^k$ spaces.
@@ -103,7 +105,7 @@ Five literal mathematical statements in `arXiv:2405.15992v1` admit counterexampl
 
 ## Module & Theorem Correspondence
 
-| Paper Reference (`arXiv:2405.15992v1`) | Lean File | Key Declarations |
+| Paper Reference (`arXiv:2405.15992v2`) | Lean File | Key Declarations |
 |---|---|---|
 | Section 2.1, Appendix A (`sec:notation`, Borsuk–Ulam) | [`Defs.lean`](Papers/arxiv_2405_15992/Defs.lean) | `eContNonlinearWidth`, `contNonlinearWidth`, `eSamplingNonlinearWidth`, `samplingNonlinearWidth`, `bernstein_le_contNonlinearWidth`, `ckCubeUnitBall`, `ckZeroCubeUnitBall`, `ckRdUnitBall`, `wkpMultiUnitBall`, `MemGaussianWkpUnitBall`, `ckTraceUnitBall`, `IsBoundedBiorthogonalSystem`, `ContainsAlphaHypercubes` |
 | Multi-index calculus & smooth weak derivatives | [`MultiIndexCalculus.lean`](Papers/arxiv_2405_15992/MultiIndexCalculus.lean) | `volume_unitCube`, `volume_unitOpenCube`, `multiPartialDeriv_sepProd`, `hasWeakMultiDeriv_of_contDiff` |

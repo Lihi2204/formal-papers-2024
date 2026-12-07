@@ -20,9 +20,10 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 /-!
 # Condition-Number Descent Step, Regularized Optimization, and Joint Witnesses
 
-Formalization of Theorem 3.2 (proof in Appendix C), the rank-1 counterexample to the
-unamended theorem statement, Section 4 regularized objectives (Equations (4.1) and (4.3)),
-Appendix D Tikhonov regularization analysis, and `2 × 3` rectangular witnesses
+Formalization of Theorem 3.2 (proof in Appendix C, using the positive-rank singular-value
+characterization `minPosSingularValue_eq_singularValuesVec_rank_sub_one`), the rank-1
+counterexample to the unamended theorem statement, Section 4 regularized objectives (Equations
+(4.1) and (4.3)), Appendix D Tikhonov regularization analysis, and `2 × 3` rectangular witnesses
 for Nenov, Haider, and Balazs (`arXiv:2410.00169v1`), proved under standard Lean axioms.
 -/
 

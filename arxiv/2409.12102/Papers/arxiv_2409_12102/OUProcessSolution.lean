@@ -20,9 +20,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Ornstein–Uhlenbeck Process SDE Solution and Explicit Representation (Theorem 3.2)
 
-This module formalizes Chapter 3, Section 3.1, Theorem 3.2 (`\label{thm: OU Process Explicit
-Representation Theorem}`) of Vivek Kaushik, *Cyclicity Analysis of the Ornstein-Uhlenbeck Process*
-(`arXiv:2409.12102v1`):
+This module formalizes Chapter 3, Section 3.1, Theorem 3.2 of Vivek Kaushik, *Cyclicity Analysis of
+the Ornstein-Uhlenbeck Process* (`arXiv:2409.12102v1`):
 
 1. **OU SDE coefficients and regularity**: defines `ouDrift` and `ouVol` and establishes joint
    measurability, Lipschitz continuity (`hasSDELipschitz_ou` with constant `matFrobNorm B`), and
@@ -49,8 +48,7 @@ Representation Theorem}`) of Vivek Kaushik, *Cyclicity Analysis of the Ornstein-
 ## Source correspondence
 
 Corresponds to `Chapter3/ch3-ouprocess.tex` (`arXiv:2409.12102v1`,
-§3.1, eqs. (3.1), (3.6)–(3.10), and Theorem 3.2 `\label{thm: OU Process Explicit Representation
-Theorem}`).
+§3.1, eqs. (3.1), (3.6)–(3.10), and Theorem 3.2).
 
 ## Formalization notes
 

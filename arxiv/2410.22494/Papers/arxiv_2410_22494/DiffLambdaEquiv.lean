@@ -37,8 +37,11 @@ appendix proof on `main.tex` lines 1109–1112) of Davide Barbarossa,
   `main_witness_of_kpTheorem410`, `dial_rev_cor_of_kpTheorem410`, `main_counter_of_kpTheorem410`).
 * **Section 4**: Non-vacuous concrete instantiation of Proposition 2.10 on `RelCat.{0}` with
   ground object `⟨Bool⟩` (`rel_pm_to_me_witness`).
-* **Section 5**: Direct counterexample to Theorem 2.6(2) and Corollary 2.7 without
-  `BowtieFstIrrel` under all rules of `GroundRules` (`main_logical_relations_counterexample`).
+* **Section 5**: Direct counterexamples in `RelCat.{0}` without `BowtieFstIrrel` under all
+  rules of `GroundRules`: to Theorem 2.6(2) & Corollary 2.7
+  (`main_logical_relations_counterexample`), to Theorem 2.6(1)
+  (`main_logical_relations_part1_counterexample`), and to parameterized Remark 2.8
+  (`dial_rev_single_var_ctx_counterexample`).
 
 All proofs use standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 -/
@@ -84,8 +87,8 @@ def STerm.toDTerm {G : Type w₁} {Const : SType G → Type w₃} :
     {A : SType G} (x : Var Γ A) : (STerm.var x).toDTerm (Const := Const) = .var x := by rfl
 
 @[simp] theorem STerm.toDTerm_lam {G : Type w₁} {Const : SType G → Type w₃} {Γ : List (SType G)}
-    {A B : SType G} (M : STerm (A :: Γ) B) :
-    (STerm.lam M).toDTerm (Const := Const) = .lam M.toDTerm := by rfl
+    {A B : SType G} (M : STerm (A :: Γ) B) : (STerm.lam M).toDTerm (Const := Const) =
+      .lam M.toDTerm := by rfl
 
 @[simp] theorem STerm.toDTerm_app {G : Type w₁} {Const : SType G → Type w₃} {Γ : List (SType G)}
     {A B : SType G} (P : STerm Γ (.arr A B)) (Q : STerm Γ A) :
@@ -103,9 +106,8 @@ def DTerm.ren {G : Type w₁} {Const : SType G → Type w₃} :
   | _, _, _, ρ, .dapp P U => .dapp (P.ren ρ) (U.ren ρ)
 
 /-- Single-step context weakening for `DTerm`. -/
-def DTerm.wk {G : Type w₁} {Const : SType G → Type w₃}
-    {Γ : List (SType G)} {A B : SType G} (M : DTerm Const Γ A) : DTerm Const (B :: Γ) A :=
-  M.ren .there
+def DTerm.wk {G : Type w₁} {Const : SType G → Type w₃} {Γ : List (SType G)} {A B : SType G}
+    (M : DTerm Const Γ A) : DTerm Const (B :: Γ) A := M.ren .there
 
 /-- Context substitution for `DTerm`. -/
 abbrev DSubst {G : Type w₁} (Const : SType G → Type w₃) (Γ Δ : List (SType G)) :=
@@ -131,21 +133,20 @@ def DTerm.subst {G : Type w₁} {Const : SType G → Type w₃} :
 @[simp] theorem DTerm.subst_var {G : Type w₁} {Const : SType G → Type w₃} {Γ Δ : List (SType G)}
     {A : SType G} (σ : DSubst Const Γ Δ) (x : Var Γ A) : (DTerm.var x).subst σ = σ x := by rfl
 
-@[simp] theorem DTerm.subst_lam {G : Type w₁} {Const : SType G → Type w₃}
-    {Γ Δ : List (SType G)} {A B : SType G} (σ : DSubst Const Γ Δ) (M : DTerm Const (A :: Γ) B) :
+@[simp] theorem DTerm.subst_lam {G : Type w₁} {Const : SType G → Type w₃} {Γ Δ : List (SType G)}
+    {A B : SType G} (σ : DSubst Const Γ Δ) (M : DTerm Const (A :: Γ) B) :
     (DTerm.lam M).subst σ = .lam (M.subst (liftDSubst σ)) := by rfl
 
-@[simp] theorem DTerm.subst_app {G : Type w₁} {Const : SType G → Type w₃}
-    {Γ Δ : List (SType G)} {A B : SType G} (σ : DSubst Const Γ Δ)
-    (P : DTerm Const Γ (.arr A B)) (Q : DTerm Const Γ A) :
+@[simp] theorem DTerm.subst_app {G : Type w₁} {Const : SType G → Type w₃} {Γ Δ : List (SType G)}
+    {A B : SType G} (σ : DSubst Const Γ Δ) (P : DTerm Const Γ (.arr A B)) (Q : DTerm Const Γ A) :
     (DTerm.app P Q).subst σ = .app (P.subst σ) (Q.subst σ) := by rfl
 
 /-- Tuple of closed `ST∂λC` terms matching a typing context `Γ`. -/
 inductive DTermTuple {G : Type w₁} (Const : SType G → Type w₃) :
     List (SType G) → Type (max w₁ w₃) where
   | nil : DTermTuple Const []
-  | cons {A : SType G} {Γ : List (SType G)}
-      (T : DTerm Const [] A) (Ts : DTermTuple Const Γ) : DTermTuple Const (A :: Γ)
+  | cons {A : SType G} {Γ : List (SType G)} (T : DTerm Const [] A) (Ts : DTermTuple Const Γ) :
+      DTermTuple Const (A :: Γ)
 
 /-- Lookup the `j`-th closed term in a `DTermTuple`. -/
 def DTermTuple.get {G : Type w₁} {Const : SType G → Type w₃} :
@@ -157,15 +158,14 @@ def DTermTuple.get {G : Type w₁} {Const : SType G → Type w₃} :
     {A : SType G} (T : DTerm Const [] A) (Ts : DTermTuple Const Γ) :
     (DTermTuple.cons T Ts).get .here = T := by rfl
 
-@[simp] theorem DTermTuple.get_there {G : Type w₁} {Const : SType G → Type w₃}
-    {Γ : List (SType G)} {A B : SType G} (T : DTerm Const [] B) (Ts : DTermTuple Const Γ)
-    (x : Var Γ A) : (DTermTuple.cons T Ts).get (.there x) = Ts.get x := by rfl
+@[simp] theorem DTermTuple.get_there {G : Type w₁} {Const : SType G → Type w₃} {Γ : List (SType G)}
+    {A B : SType G} (T : DTerm Const [] B) (Ts : DTermTuple Const Γ) (x : Var Γ A) :
+    (DTermTuple.cons T Ts).get (.there x) = Ts.get x := by rfl
 
 /-- Closed substitution `toDSubst Ts : DSubst Const Γ []` sending each variable `i` to `Ts.get i`.
 -/
 def toDSubst {G : Type w₁} {Const : SType G → Type w₃} {Γ : List (SType G)}
-    (Ts : DTermTuple Const Γ) : DSubst Const Γ [] :=
-  fun x => Ts.get x
+    (Ts : DTermTuple Const Γ) : DSubst Const Γ [] := fun x => Ts.get x
 
 /-- Substitution fixing every context variable except `j` to `Ts`, while leaving `j` bound as
 variable `0` in `[A]`. -/
@@ -186,8 +186,7 @@ def fixDTerm {G : Type w₁} {Const : SType G → Type w₃} {Γ : List (SType G
 $A \multimap B$ in $\mathcal{C}$, including the syntactic pushforward
 `pushfwd P T` ($\lambda v.\, D[P, v]\, T$ from `main.tex` line 131). -/
 inductive DLinTerm {G : Type w₁} (Const : SType G → Type w₃)
-    (LinConst : SType G → SType G → Type w₄) :
-    SType G → SType G → Type (max w₁ w₃ w₄) where
+    (LinConst : SType G → SType G → Type w₄) : SType G → SType G → Type (max w₁ w₃ w₄) where
   | id {A : SType G} : DLinTerm Const LinConst A A
   | const {A B : SType G} : LinConst A B → DLinTerm Const LinConst A B
   | zero {A B : SType G} : DLinTerm Const LinConst A B
@@ -197,8 +196,8 @@ inductive DLinTerm {G : Type w₁} (Const : SType G → Type w₃)
       DLinTerm Const LinConst A B → DLinTerm Const LinConst B D → DLinTerm Const LinConst A D
   | app {A E F : SType G} :
       DLinTerm Const LinConst A (.arr E F) → DTerm Const [] E → DLinTerm Const LinConst A F
-  | pushfwd {E F : SType G} : DTerm Const [] (.arr E F) → DTerm Const [] E →
-      DLinTerm Const LinConst E F
+  | pushfwd {E F : SType G} :
+      DTerm Const [] (.arr E F) → DTerm Const [] E → DLinTerm Const LinConst E F
 
 end DiffLambdaSyntax
 
@@ -215,9 +214,8 @@ variable {G : Type w₁} {Const : SType G → Type w₃} {LinConst : SType G →
 
 /-- Categorical differential application in `CoKl C`: given `p : !Γ ⟶ (!A ⊸ B)` and `u : !Γ ⟶ A`,
 produces the directional derivative morphism `!Γ ⟶ (!A ⊸ B)`. -/
-def evalDApp {Γ : List C} {A B : C}
-    (p : (bang (C := C)).obj (ctxObj Γ) ⟶ ((bang (C := C)).obj A ⟶[C] B))
-    (u : (bang (C := C)).obj (ctxObj Γ) ⟶ A) :
+def evalDApp {Γ : List C} {A B : C} (p : (bang (C := C)).obj (ctxObj Γ) ⟶
+      ((bang (C := C)).obj A ⟶[C] B)) (u : (bang (C := C)).obj (ctxObj Γ) ⟶ A) :
     (bang (C := C)).obj (ctxObj Γ) ⟶ ((bang (C := C)).obj A ⟶[C] B) :=
   MonoidalClosed.curry <| (𝟙 ((bang (C := C)).obj A) ⊗ₘ ctr (ctxObj Γ)) ≫
     (𝟙 ((bang (C := C)).obj A) ⊗ₘ (u ⊗ₘ 𝟙 ((bang (C := C)).obj (ctxObj Γ)))) ≫
@@ -227,8 +225,7 @@ def evalDApp {Γ : List C} {A B : C}
 
 /-- Canonical interpretation $\llbracket \Gamma \vdash_{\mathrm{ST}\partial\lambda\mathrm{C}} S : B
 \rrbracket : !(\mathrm{ctxObj}\,\Gamma) \to B$ of `ST∂λC` terms in `CoKl C`. -/
-def evalDTerm :
-    ∀ {Γ : List (SType G)} {B : SType G},
+def evalDTerm : ∀ {Γ : List (SType G)} {B : SType G},
       DTerm Const Γ B → ((bang (C := C)).obj (ctxObj (semCtx semG Γ)) ⟶ semType semG B)
   | _, _, .var x => ctxProj (varToCtxVar semG x)
   | Γ, _, .const c => wkn (ctxObj (semCtx semG Γ)) ≫ (seelyUnit (C := C)).hom ≫ semC c
@@ -242,9 +239,8 @@ def evalDTerm :
     evalDTerm semG semC (.var x) = ctxProj (varToCtxVar semG x) := by rw [evalDTerm]
 
 @[simp] theorem evalDTerm_const_nil {A : SType G} (c : Const A) :
-    evalDTerm semG semC (Γ := []) (.const c) = semC c := by
-  change wkn (0 : C) ≫ (seelyUnit (C := C)).hom ≫ semC c = semC c
-  exact wkn_zero_comp_seelyUnit_hom_assoc (semC c)
+    evalDTerm semG semC (Γ := []) (.const c) = semC c :=
+  wkn_zero_comp_seelyUnit_hom_assoc (semC c)
 
 @[simp] theorem evalDTerm_lam {Γ : List (SType G)} {A B : SType G} (M : DTerm Const (A :: Γ) B) :
     evalDTerm semG semC (.lam M) = ctxLam (evalDTerm semG semC M) := by rw [evalDTerm]
@@ -273,8 +269,7 @@ theorem evalDTerm_app_closed {E F : SType G} (P : DTerm Const [] (.arr E F))
 
 /-- Linear interpretation $\llbracket x : A \vdash_{\mathrm{lin}} S : B \rrbracket : A \multimap B$
 in $\mathcal{C}$ of linear `ST∂λC` terms. -/
-def evalDLin :
-    ∀ {A B : SType G}, DLinTerm Const LinConst A B → (semType semG A ⟶ semType semG B)
+def evalDLin : ∀ {A B : SType G}, DLinTerm Const LinConst A B → (semType semG A ⟶ semType semG B)
   | _, _, .id => 𝟙 _
   | _, _, .const c => semLC c
   | _, _, .zero => 0
@@ -306,13 +301,11 @@ def evalDLin :
       restr (evalDLin semG semC semLC S) (bangPt (evalDTerm semG semC T)) := by rw [evalDLin]
 
 @[simp] theorem evalDLin_pushfwd {E F : SType G} (P : DTerm Const [] (.arr E F))
-    (T : DTerm Const [] E) : evalDLin semG semC semLC (.pushfwd P T) =
-      pushforwardAt (uncurryElem (evalDTerm semG semC P)) (evalDTerm semG semC T) := by
-  rw [evalDLin]
+    (T : DTerm Const [] E) : evalDLin semG semC semLC (.pushfwd P T) = pushforwardAt
+      (uncurryElem (evalDTerm semG semC P)) (evalDTerm semG semC T) := by rw [evalDLin]
 
 /-- Evaluate a tuple of closed `DTerm`s into a categorical `ElemTuple`. -/
-def evalDTermTuple :
-    ∀ {Γ : List (SType G)}, DTermTuple Const Γ → ElemTuple (semCtx semG Γ)
+def evalDTermTuple : ∀ {Γ : List (SType G)}, DTermTuple Const Γ → ElemTuple (semCtx semG Γ)
   | [], .nil => .nil
   | _ :: _, .cons T Ts => .cons (evalDTerm semG semC T) (evalDTermTuple Ts)
 
@@ -331,15 +324,15 @@ private def ctxRenLin :
     ∀ {Γ Δ : List (SType G)}, Ren Γ Δ → (ctxObj (semCtx semG Δ) ⟶ ctxObj (semCtx semG Γ))
   | [], _, _ => 0
   | _ :: _, _, ρ => biprod.lift (ctxProjLin (varToCtxVar semG (ρ .here)))
-      (ctxRenLin (fun x => ρ (.there x)))
+      (ctxRenLin fun x => ρ (.there x))
 
-private theorem ctxRenLin_comp_ctxProjLin {Γ Δ : List (SType G)} {A : SType G}
-    (ρ : Ren Γ Δ) (x : Var Γ A) :
-    ctxRenLin semG ρ ≫ ctxProjLin (varToCtxVar semG x) = ctxProjLin (varToCtxVar semG (ρ x)) := by
+private theorem ctxRenLin_comp_ctxProjLin {Γ Δ : List (SType G)} {A : SType G} (ρ : Ren Γ Δ)
+    (x : Var Γ A) : ctxRenLin semG ρ ≫ ctxProjLin (varToCtxVar semG x) =
+      ctxProjLin (varToCtxVar semG (ρ x)) := by
   induction x with
   | here => simp [ctxRenLin]
-  | there _ ih => simp only [ctxRenLin, varToCtxVar_there, ctxProjLin_there, biprod.lift_snd_assoc,
-      ih]
+  | there _ ih =>
+    simp only [ctxRenLin, varToCtxVar_there, ctxProjLin_there, biprod.lift_snd_assoc, ih]
 
 private theorem liftRen_here_eq {α : Type w₁} {Γ Δ : List α} {A : α} (ρ : Ren Γ Δ) :
     liftRen (A := A) ρ .here = .here := rfl
@@ -354,11 +347,8 @@ private theorem ctxRenLin_lift {Γ Δ : List (SType G)} {E : SType G} (ρ : Ren 
   · simp only [ctxRenLin, biprod.lift_snd, biprod.map_snd]
     induction Γ with
     | nil => simp [ctxRenLin]
-    | cons _ _ ih =>
-      apply biprod.hom_ext
-      · simp [ctxRenLin, liftRen_there_eq]
-      · simp only [ctxRenLin, liftRen_there_eq, biprod.lift_snd, Category.assoc]
-        exact ih (fun x => ρ (.there x))
+    | cons _ _ ih => apply biprod.hom_ext <;> first | (simp [ctxRenLin, liftRen_there_eq]; done) |
+        (simp only [ctxRenLin, liftRen_there_eq, biprod.lift_snd, Category.assoc]; exact ih _)
 
 private theorem bang_map_ctxRenLin_evalDApp {Γ Δ : List (SType G)} {A B : SType G} (ρ : Ren Γ Δ)
     (p : (bang (C := C)).obj (ctxObj (semCtx semG Γ)) ⟶
@@ -367,17 +357,16 @@ private theorem bang_map_ctxRenLin_evalDApp {Γ Δ : List (SType G)} {A B : STyp
     (bang (C := C)).map (ctxRenLin semG ρ) ≫ evalDApp p u =
       evalDApp ((bang (C := C)).map (ctxRenLin semG ρ) ≫ p)
         ((bang (C := C)).map (ctxRenLin semG ρ) ≫ u) := by
-  let f := (bang (C := C)).map (ctxRenLin semG ρ)
-  let bangA := (bang (C := C)).obj (semType semG A)
+  let f := (bang (C := C)).map (ctxRenLin semG ρ); let bangA := (bang (C := C)).obj (semType semG A)
   rw [evalDApp, evalDApp, ← MonoidalClosed.curry_natural_left]; congr 1
   have hctr : f ≫ ctr (ctxObj (semCtx semG Γ)) = ctr (ctxObj (semCtx semG Δ)) ≫ (f ⊗ₘ f) := by
     dsimp only [f]; rw [← prom_d_comp, prom_ctr, prom_d_comp]
-  have h1 : (𝟙 bangA ⊗ₘ f) ≫ (𝟙 bangA ⊗ₘ ctr (ctxObj (semCtx semG Γ))) =
-      (𝟙 bangA ⊗ₘ ctr (ctxObj (semCtx semG Δ))) ≫ (𝟙 bangA ⊗ₘ (f ⊗ₘ f)) := by
+  have h1 : (𝟙 bangA ⊗ₘ f) ≫ (𝟙 bangA ⊗ₘ ctr (ctxObj (semCtx semG Γ))) = (𝟙 bangA ⊗ₘ
+      ctr (ctxObj (semCtx semG Δ))) ≫ (𝟙 bangA ⊗ₘ (f ⊗ₘ f)) := by
     simp only [tensorHom_comp_tensorHom, Category.id_comp, hctr]
-  have h2 : (𝟙 bangA ⊗ₘ (f ⊗ₘ f)) ≫
-      (𝟙 bangA ⊗ₘ (u ⊗ₘ 𝟙 ((bang (C := C)).obj (ctxObj (semCtx semG Γ))))) =
-      (𝟙 bangA ⊗ₘ ((f ≫ u) ⊗ₘ 𝟙 _)) ≫ (𝟙 bangA ⊗ₘ (𝟙 (semType semG A) ⊗ₘ f)) := by
+  have h2 : (𝟙 bangA ⊗ₘ (f ⊗ₘ f)) ≫ (𝟙 bangA ⊗ₘ (u ⊗ₘ 𝟙 ((bang (C := C)).obj
+      (ctxObj (semCtx semG Γ))))) = (𝟙 bangA ⊗ₘ ((f ≫ u) ⊗ₘ 𝟙 _)) ≫ (𝟙 bangA ⊗ₘ
+      (𝟙 (semType semG A) ⊗ₘ f)) := by
     simp only [tensorHom_comp_tensorHom, Category.id_comp, Category.comp_id]
   have h3 : (𝟙 bangA ⊗ₘ (𝟙 (semType semG A) ⊗ₘ f)) ≫
       (α_ bangA (semType semG A) ((bang (C := C)).obj (ctxObj (semCtx semG Γ)))).inv =
@@ -388,22 +377,21 @@ private theorem bang_map_ctxRenLin_evalDApp {Γ Δ : List (SType G)} {A B : STyp
     simp only [tensorHom_comp_tensorHom, Category.id_comp, Category.comp_id]
   have h4b : (𝟙 (semType semG A ⊗ bangA) ⊗ₘ f) ≫ (derivingTrans (semType semG A) ⊗ₘ 𝟙 _) =
       (derivingTrans (semType semG A) ⊗ₘ 𝟙 _) ≫ (𝟙 bangA ⊗ₘ f) := by
-    simp only [tensorHom_comp_tensorHom, Category.id_comp, Category.comp_id]; rw [Category.comp_id]
+    dsimp only [bangA]; simp only [tensorHom_comp_tensorHom, Category.id_comp, Category.comp_id]
   rw [← id_tensorHom, ← Category.assoc, h1, Category.assoc, ← Category.assoc (𝟙 bangA ⊗ₘ (f ⊗ₘ f)),
     h2, Category.assoc, ← Category.assoc (𝟙 bangA ⊗ₘ (𝟙 _ ⊗ₘ f)), h3, Category.assoc,
     ← Category.assoc (𝟙 (bangA ⊗ semType semG A) ⊗ₘ f), h4a, Category.assoc,
     ← Category.assoc (𝟙 (semType semG A ⊗ bangA) ⊗ₘ f), h4b, Category.assoc,
     MonoidalClosed.uncurry_natural_left, ← id_tensorHom]
 
-private theorem evalDTerm_ren {Γ Δ : List (SType G)} {B : SType G}
-    (ρ : Ren Γ Δ) (M : DTerm Const Γ B) :
-    evalDTerm semG semC (M.ren ρ) =
+private theorem evalDTerm_ren {Γ Δ : List (SType G)} {B : SType G} (ρ : Ren Γ Δ)
+    (M : DTerm Const Γ B) : evalDTerm semG semC (M.ren ρ) =
       (bang (C := C)).map (ctxRenLin semG ρ) ≫ evalDTerm semG semC M := by
   induction M generalizing Δ with
   | var x =>
-    simp only [DTerm.ren, evalDTerm_var, ctxProj_def]
-    rw [← Category.assoc, (bang (C := C)).ε.naturality (ctxRenLin semG ρ),
-      Functor.id_map, Category.assoc, ctxRenLin_comp_ctxProjLin]
+    simp only [DTerm.ren, evalDTerm_var, ctxProj_def]; rw [← Category.assoc,
+      (bang (C := C)).ε.naturality (ctxRenLin semG ρ), Functor.id_map, Category.assoc,
+      ctxRenLin_comp_ctxProjLin]
   | const c =>
     change wkn _ ≫ (seelyUnit (C := C)).hom ≫ semC c =
       (bang (C := C)).map (ctxRenLin semG ρ) ≫ wkn _ ≫ (seelyUnit (C := C)).hom ≫ semC c
@@ -411,10 +399,9 @@ private theorem evalDTerm_ren {Γ Δ : List (SType G)} {B : SType G}
   | lam M ih =>
     simp only [DTerm.ren, evalDTerm_lam, ctxLam_def]
     rw [ih (liftRen ρ), ctxRenLin_lift, ← MonoidalClosed.curry_natural_left]; congr 1
-    rw [← Category.assoc, ← id_tensorHom,
-      show (𝟙 ((bang (C := C)).obj (semType semG _)) ⊗ₘ (bang (C := C)).map (ctxRenLin semG ρ)) =
-        ((bang (C := C)).map (𝟙 (semType semG _)) ⊗ₘ (bang (C := C)).map (ctxRenLin semG ρ)) by
-          rw [(bang (C := C)).toFunctor.map_id],
+    rw [← Category.assoc, ← id_tensorHom, show (𝟙 ((bang (C := C)).obj (semType semG _)) ⊗ₘ
+        (bang (C := C)).map (ctxRenLin semG ρ)) = ((bang (C := C)).map (𝟙 (semType semG _)) ⊗ₘ
+        (bang (C := C)).map (ctxRenLin semG ρ)) by rw [(bang (C := C)).toFunctor.map_id],
       ← Category.assoc ((bang (C := C)).map _ ⊗ₘ _), seelyIso_natural]
   | app P Q ihP ihQ =>
     simp only [DTerm.ren, evalDTerm_app, evalApp_def, ihP ρ, ihQ ρ]
@@ -430,54 +417,43 @@ private theorem ctxRenLin_comp_there {Γ Δ : List (SType G)} {E : SType G} (ρ 
       biprod.snd ≫ ctxRenLin semG ρ := by
   induction Γ with
   | nil => exact @Subsingleton.elim (ctxObj (semCtx semG (E :: Δ)) ⟶ (0 : C)) inferInstance _ _
-  | cons _ _ ih =>
-    apply biprod.hom_ext
-    · simp [ctxRenLin]
-    · simp only [ctxRenLin, biprod.lift_snd, Category.assoc]; exact ih (fun x => ρ (.there x))
+  | cons _ _ ih => apply biprod.hom_ext <;> first | (simp [ctxRenLin]; done) |
+      (simp only [ctxRenLin, biprod.lift_snd, Category.assoc]; exact ih _)
 
 private theorem ctxRenLin_id {Γ : List (SType G)} :
     ctxRenLin semG (fun {A} (x : Var Γ A) => x) = 𝟙 (ctxObj (semCtx semG Γ)) := by
   induction Γ with
   | nil => exact @Subsingleton.elim ((0 : C) ⟶ (0 : C)) inferInstance _ _
-  | cons _ _ ih =>
-    apply biprod.hom_ext
-    · simp [ctxRenLin]
-    · simp only [ctxRenLin, biprod.lift_snd, Category.id_comp]
-      exact (ctxRenLin_comp_there semG (fun x => x)).trans (by rw [ih, Category.comp_id])
+  | cons _ _ ih => apply biprod.hom_ext <;> first | (simp [ctxRenLin]; done) |
+      (simp only [ctxRenLin, biprod.lift_snd, Category.id_comp]; exact
+        (ctxRenLin_comp_there semG fun x => x).trans (by rw [ih, Category.comp_id]))
 
 private theorem evalDTerm_wk {Γ : List (SType G)} {A E : SType G} (M : DTerm Const Γ A) :
-    evalDTerm semG semC (M.wk (B := E)) =
-      (bang (C := C)).map (biprod.snd (X := semType semG E) (Y := ctxObj (semCtx semG Γ))) ≫
-        evalDTerm semG semC M := by
+    evalDTerm semG semC (M.wk (B := E)) = (bang (C := C)).map (biprod.snd (X := semType semG E)
+      (Y := ctxObj (semCtx semG Γ))) ≫ evalDTerm semG semC M := by
   rw [DTerm.wk, evalDTerm_ren]; congr 2
-  exact (ctxRenLin_comp_there semG (fun x => x)).trans (by rw [ctxRenLin_id, Category.comp_id])
+  exact (ctxRenLin_comp_there semG fun x => x).trans (by rw [ctxRenLin_id, Category.comp_id])
 
 /-- CoKleisli morphism `!(ctxObj (semCtx semG Δ)) ⟶ ctxObj (semCtx semG Γ)` interpreting a
 `DTerm` substitution `σ : DSubst Const Γ Δ`. -/
-def evalDSubst :
-    ∀ {Γ Δ : List (SType G)}, DSubst Const Γ Δ →
+def evalDSubst : ∀ {Γ Δ : List (SType G)}, DSubst Const Γ Δ →
       ((bang (C := C)).obj (ctxObj (semCtx semG Δ)) ⟶ ctxObj (semCtx semG Γ))
   | [], _, _ => 0
-  | _ :: _, _, σ => biprod.lift (evalDTerm semG semC (σ .here))
-      (evalDSubst (fun x => σ (.there x)))
+  | _ :: _, _, σ => biprod.lift (evalDTerm semG semC (σ .here)) (evalDSubst fun x => σ (.there x))
 
 private theorem evalDSubst_ext {Γ Δ : List (SType G)} {σ₁ σ₂ : DSubst Const Γ Δ}
     (h : ∀ {A : SType G} (x : Var Γ A), σ₁ x = σ₂ x) :
-    evalDSubst semG semC σ₁ = evalDSubst semG semC σ₂ := by
-  have heq : @σ₁ = @σ₂ := by funext A x; exact h x
-  subst heq; rfl
+    evalDSubst semG semC σ₁ = evalDSubst semG semC σ₂ :=
+  congrArg (evalDSubst semG semC) (funext fun _ => funext fun x => h x)
 
 private theorem evalDSubst_comp_ctxProjLin {Γ Δ : List (SType G)} {A : SType G}
     (σ : DSubst Const Γ Δ) (x : Var Γ A) :
     evalDSubst semG semC σ ≫ ctxProjLin (varToCtxVar semG x) = evalDTerm semG semC (σ x) := by
-  induction x with
-  | here => simp [evalDSubst]
-  | there _ ih => simp only [evalDSubst, varToCtxVar_there, ctxProjLin_there, biprod.lift_snd_assoc,
-      ih]
+  induction x with | here => simp [evalDSubst] | there _ ih =>
+    simp only [evalDSubst, varToCtxVar_there, ctxProjLin_there, biprod.lift_snd_assoc, ih]
 
-private theorem seelyIso_inv_eq_ctr_map (A B : C) :
-    (seelyIso A B).inv =
-      ctr (A ⊞ B) ≫ ((bang (C := C)).map biprod.fst ⊗ₘ (bang (C := C)).map biprod.snd) := by
+private theorem seelyIso_inv_eq_ctr_map (A B : C) : (seelyIso A B).inv =
+    ctr (A ⊞ B) ≫ ((bang (C := C)).map biprod.fst ⊗ₘ (bang (C := C)).map biprod.snd) := by
   rw [← cancel_mono (seelyIso A B).hom, Iso.inv_hom_id, Category.assoc,
     ← prom_d_comp biprod.fst, ← prom_d_comp biprod.snd, prom_biprod_lift_eq,
     show biprod.lift (d (A ⊞ B) ≫ biprod.fst) (d (A ⊞ B) ≫ biprod.snd) = d (A ⊞ B) by
@@ -493,28 +469,19 @@ private theorem evalDSubst_lift {Γ Δ : List (SType G)} {E : SType G} (σ : DSu
         evalDSubst semG semC σ := by
     induction Γ with
     | nil => simp [evalDSubst]
-    | cons _ _ ih =>
-      apply biprod.hom_ext
-      · simp [evalDSubst, liftDSubst, evalDTerm_wk]
-      · simp only [evalDSubst, liftDSubst, biprod.lift_snd, Category.assoc]
-        exact (evalDSubst_ext semG semC fun _ => rfl).trans (ih (fun x => σ (.there x)))
-  have h1 : evalDSubst semG semC (liftDSubst (E := E) σ) =
-      biprod.lift (d (semType semG E ⊞ ctxObj (semCtx semG Δ)) ≫ biprod.fst)
-        ((bang (C := C)).map (biprod.snd (X := semType semG E) (Y := ctxObj (semCtx semG Δ))) ≫
-          evalDSubst semG semC σ) := by
+    | cons _ _ ih => apply biprod.hom_ext <;> first |
+        (simp [evalDSubst, liftDSubst, evalDTerm_wk]; done) |
+        (simp only [evalDSubst, liftDSubst, biprod.lift_snd, Category.assoc]; exact
+          (evalDSubst_ext semG semC fun _ => rfl).trans (ih fun x => σ (.there x)))
+  have h1 : evalDSubst semG semC (liftDSubst (E := E) σ) = biprod.lift (d (semType semG E ⊞
+      ctxObj (semCtx semG Δ)) ≫ biprod.fst) ((bang (C := C)).map (biprod.snd (X := semType semG E)
+      (Y := ctxObj (semCtx semG Δ))) ≫ evalDSubst semG semC σ) := by
     simp only [evalDSubst, liftDSubst, evalDTerm_var, ctxProj_def, varToCtxVar_here,
       ctxProjLin_here]; exact congrArg (biprod.lift _) htail
-  have hfst : prom (d (semType semG E ⊞ ctxObj (semCtx semG Δ)) ≫ biprod.fst) =
-      (bang (C := C)).map (biprod.fst (X := semType semG E) (Y := ctxObj (semCtx semG Δ))) :=
-    prom_d_comp _
-  have hsnd : prom ((bang (C := C)).map
-        (biprod.snd (X := semType semG E) (Y := ctxObj (semCtx semG Δ))) ≫
-        evalDSubst semG semC σ) =
-      (bang (C := C)).map (biprod.snd (X := semType semG E) (Y := ctxObj (semCtx semG Δ))) ≫
-        prom (evalDSubst semG semC σ) := by
-    rw [← prom_d_comp (biprod.snd (X := semType semG E) (Y := ctxObj (semCtx semG Δ))),
-      prom_comp_prom, prom_d_comp]
-  rw [h1, ← prom_biprod_lift_eq, hfst, hsnd, seelyIso_inv_eq_ctr_map]
+  rw [h1, ← prom_biprod_lift_eq, prom_d_comp (biprod.fst (X := semType semG E)
+      (Y := ctxObj (semCtx semG Δ))), ← prom_d_comp (biprod.snd (X := semType semG E)
+      (Y := ctxObj (semCtx semG Δ))), ← prom_comp_prom, prom_d_comp (biprod.snd
+      (X := semType semG E) (Y := ctxObj (semCtx semG Δ))), seelyIso_inv_eq_ctr_map]
   simp only [Category.assoc, tensorHom_comp_tensorHom_assoc, Category.comp_id]; rfl
 
 /-- Semantic substitution theorem for `STLC` terms embedded into `ST∂λC`:
@@ -551,9 +518,9 @@ theorem evalDTerm_toDTerm_subst_tuple {Γ : List (SType G)} {B : SType G}
   rw [evalDTerm_toDTerm_subst, evalDSubst_toDSubst, evalAt_def]
 
 private theorem evalDTerm_wk_closed {A E : SType G} (T : DTerm Const [] A) :
-    evalDTerm semG semC (T.wk (B := E)) =
-      (bang (C := C)).map (biprod.fst (X := semType semG E) (Y := (0 : C))) ≫
-        wkn (semType semG E) ≫ (seelyUnit (C := C)).hom ≫ evalDTerm semG semC T := by
+    evalDTerm semG semC (T.wk (B := E)) = (bang (C := C)).map (biprod.fst (X := semType semG E)
+      (Y := (0 : C))) ≫ wkn (semType semG E) ≫ (seelyUnit (C := C)).hom ≫
+        evalDTerm semG semC T := by
   rw [evalDTerm_wk]
   have h1 : (bang (C := C)).map (biprod.snd (X := semType semG E) (Y := (0 : C))) =
       wkn (semType semG E ⊞ (0 : C)) ≫ (seelyUnit (C := C)).hom := by
@@ -563,8 +530,7 @@ private theorem evalDTerm_wk_closed {A E : SType G} (T : DTerm Const [] A) :
   rw [h1, ← Category.assoc ((bang (C := C)).map _), wkn_natural, Category.assoc]
 
 private theorem evalDSubst_fixDSubst {Γ : List (SType G)} {A : SType G}
-    (Ts : DTermTuple Const Γ) (j : Var Γ A) :
-    evalDSubst semG semC (fixDSubst Ts j) =
+    (Ts : DTermTuple Const Γ) (j : Var Γ A) : evalDSubst semG semC (fixDSubst Ts j) =
       (bang (C := C)).map (biprod.fst (X := semType semG A) (Y := (0 : C))) ≫
         insCtxMap (evalDTermTuple semG semC Ts) (varToCtxVar semG j) := by
   induction j with
@@ -577,13 +543,12 @@ private theorem evalDSubst_fixDSubst {Γ : List (SType G)} {A : SType G}
     · simp only [biprod.lift_snd, Category.assoc]; clear T
       induction Ts with
       | nil => simp [evalDSubst, evalDTermTuple]
-      | cons T' Ts' ih =>
-        apply biprod.hom_ext
-        · simp only [evalDSubst, biprod.lift_fst, evalDTermTuple, ctxTupleMap_cons,
-            Category.assoc, evalDTerm_wk_closed, DTermTuple.get_here]
-        · simp only [evalDSubst, biprod.lift_snd, evalDTermTuple, ctxTupleMap_cons,
-            Category.assoc]; exact ih
-  | there j ih => cases Ts with | cons T Ts =>
+      | cons _ _ ih => apply biprod.hom_ext <;> first |
+          (simp only [evalDSubst, biprod.lift_fst, evalDTermTuple, ctxTupleMap_cons, Category.assoc,
+            evalDTerm_wk_closed, DTermTuple.get_here]; done) |
+          (simp only [evalDSubst, biprod.lift_snd, evalDTermTuple, ctxTupleMap_cons,
+            Category.assoc]; exact ih)
+  | there j ih => cases Ts with | cons _ Ts =>
     simp only [evalDSubst, fixDSubst, evalDTermTuple, varToCtxVar_there, insCtxMap_there]
     apply biprod.hom_ext
     · simp only [biprod.lift_fst, Category.assoc, evalDTerm_wk_closed]
@@ -594,22 +559,20 @@ theorem uncurryElem_evalDTerm_fixDTerm {Γ : List (SType G)} {A B : SType G}
     (M : STerm Γ B) (Ts : DTermTuple Const Γ) (j : Var Γ A) :
     uncurryElem (evalDTerm semG semC (fixDTerm M Ts j)) =
       fixOthers (evalSTerm semG M) (evalDTermTuple semG semC Ts) (varToCtxVar semG j) := by
+  have hproj : (ρ_ ((bang (C := C)).obj (semType semG A))).inv ≫ (𝟙 ((bang (C := C)).obj
+      (semType semG A)) ⊗ₘ (seelyUnit (C := C)).hom) ≫ (seelyIso (semType semG A) (0 : C)).hom ≫
+      (bang (C := C)).map (biprod.fst (X := semType semG A) (Y := (0 : C))) = 𝟙 _ := by
+    rw [seelyIso_hom_bang_fst, tensorHom_comp_tensorHom_assoc, Category.id_comp,
+      seelyUnit_wkn, id_tensorHom_id, Category.id_comp, Iso.inv_hom_id]
   have hprom : prom ((bang (C := C)).map (biprod.fst (X := semType semG A) (Y := (0 : C))) ≫
         insCtxMap (evalDTermTuple semG semC Ts) (varToCtxVar semG j)) =
       (bang (C := C)).map (biprod.fst (X := semType semG A) (Y := (0 : C))) ≫
         prom (insCtxMap (evalDTermTuple semG semC Ts) (varToCtxVar semG j)) := by
-    rw [← prom_d_comp (biprod.fst (X := semType semG A) (Y := (0 : C))),
-      prom_comp_prom, prom_d_comp]
-  have hproj : (ρ_ ((bang (C := C)).obj (semType semG A))).inv ≫
-      (𝟙 ((bang (C := C)).obj (semType semG A)) ⊗ₘ (seelyUnit (C := C)).hom) ≫
-      (seelyIso (semType semG A) (0 : C)).hom ≫
-      (bang (C := C)).map (biprod.fst (X := semType semG A) (Y := (0 : C))) =
-      𝟙 ((bang (C := C)).obj (semType semG A)) := by
-    rw [seelyIso_hom_bang_fst, tensorHom_comp_tensorHom_assoc, Category.id_comp,
-      seelyUnit_wkn, id_tensorHom_id, Category.id_comp, Iso.inv_hom_id]
+    rw [← prom_d_comp (biprod.fst (X := semType semG A) (Y := (0 : C))), prom_comp_prom,
+      prom_d_comp]
   rw [fixDTerm, evalDTerm_lam, evalDTerm_toDTerm_subst, evalDSubst_fixDSubst, hprom,
-    uncurryElem_def, ctxLam_def, MonoidalClosed.uncurry_natural_left,
-    MonoidalClosed.uncurry_curry, ← id_tensorHom, ← insCtx_def, Category.assoc, ← fixOthers_def]
+    uncurryElem_def, ctxLam_def, MonoidalClosed.uncurry_natural_left, MonoidalClosed.uncurry_curry,
+    ← id_tensorHom, ← insCtx_def, Category.assoc, ← fixOthers_def]
   have h := congrArg
     (· ≫ fixOthers (evalSTerm semG M) (evalDTermTuple semG semC Ts) (varToCtxVar semG j)) hproj
   simp only [Category.assoc, Category.id_comp] at h; exact h
@@ -652,13 +615,11 @@ def kpSimRel (kpSimBase : KPSimBase (Const := Const) αW αC Δ₀)
     (kpBowtieBase : KPBowtieBase (Const := Const) (LinConst := LinConst) αW αC Δ₀) :
     ∀ B : SType G, PTerm Δ₀ (WType αW αC B) → DTerm Const [] B → Prop
   | .base α, M, S => kpSimBase α M S
-  | .arr E F, M, S =>
-      ∀ (H : PTerm Δ₀ (WType αW αC E)) (T : DTerm Const [] E),
-        kpSimRel kpSimBase kpBowtieBase E H T →
-          kpSimRel kpSimBase kpBowtieBase F (.app (.fst M) H) (.app S T) ∧
-          kpBowtieRel kpSimBase kpBowtieBase F E
-            (.lam (.app (.snd M.wk) (.pair H.wk (.var .here))))
-            (.pushfwd S T)
+  | .arr E F, M, S => ∀ (H : PTerm Δ₀ (WType αW αC E)) (T : DTerm Const [] E),
+      kpSimRel kpSimBase kpBowtieBase E H T →
+      kpSimRel kpSimBase kpBowtieBase F (.app (.fst M) H) (.app S T) ∧
+      kpBowtieRel kpSimBase kpBowtieBase F E (.lam (.app (.snd M.wk) (.pair H.wk (.var .here))))
+        (.pushfwd S T)
 
 /-- Syntactic counter logical relation $M \overset{\partial\lambda_A}{\bowtie}_B S$ of
 [KerjeanPedrot24, Def. 4.8] (Figure `fig:PM_to_me`, Proposition 2.10). -/
@@ -668,12 +629,9 @@ def kpBowtieRel (kpSimBase : KPSimBase (Const := Const) αW αC Δ₀)
       PTerm Δ₀ (.arr (CType αW αC B) (.mon (CType αW αC A))) →
       DLinTerm Const LinConst A B → Prop
   | .base α, A, M, S => kpBowtieBase α A M S
-  | .arr E F, A, M, S =>
-      ∀ (H : PTerm Δ₀ (WType αW αC E)) (T : DTerm Const [] E),
-        kpSimRel kpSimBase kpBowtieBase E H T →
-          kpBowtieRel kpSimBase kpBowtieBase F A
-            (.lam (.app M.wk (.pair H.wk (.var .here))))
-            (.app S T)
+  | .arr E F, A, M, S => ∀ (H : PTerm Δ₀ (WType αW αC E)) (T : DTerm Const [] E),
+      kpSimRel kpSimBase kpBowtieBase E H T → kpBowtieRel kpSimBase kpBowtieBase F A
+        (.lam (.app M.wk (.pair H.wk (.var .here)))) (.app S T)
 end
 
 @[simp] theorem kpSimRel_base {kpSimBase : KPSimBase (Const := Const) αW αC Δ₀}
@@ -682,8 +640,8 @@ end
     kpSimRel αW αC Δ₀ kpSimBase kpBowtieBase (.base α) M S ↔ kpSimBase α M S := by rw [kpSimRel]
 
 @[simp] theorem kpSimRel_arr {kpSimBase : KPSimBase (Const := Const) αW αC Δ₀}
-    {kpBowtieBase : KPBowtieBase (Const := Const) (LinConst := LinConst) αW αC Δ₀}
-    (E F : SType G) (M : PTerm Δ₀ (WType αW αC (.arr E F))) (S : DTerm Const [] (.arr E F)) :
+    {kpBowtieBase : KPBowtieBase (Const := Const) (LinConst := LinConst) αW αC Δ₀} (E F : SType G)
+    (M : PTerm Δ₀ (WType αW αC (.arr E F))) (S : DTerm Const [] (.arr E F)) :
     kpSimRel αW αC Δ₀ kpSimBase kpBowtieBase (.arr E F) M S ↔
       ∀ (H : PTerm Δ₀ (WType αW αC E)) (T : DTerm Const [] E),
         kpSimRel αW αC Δ₀ kpSimBase kpBowtieBase E H T →
@@ -694,19 +652,18 @@ end
 @[simp] theorem kpBowtieRel_base {kpSimBase : KPSimBase (Const := Const) αW αC Δ₀}
     {kpBowtieBase : KPBowtieBase (Const := Const) (LinConst := LinConst) αW αC Δ₀} (α : G)
     (A : SType G) (M : PTerm Δ₀ (.arr (CType αW αC (.base α)) (.mon (CType αW αC A))))
-    (S : DLinTerm Const LinConst A (.base α)) :
-    kpBowtieRel αW αC Δ₀ kpSimBase kpBowtieBase (.base α) A M S ↔ kpBowtieBase α A M S := by
-  rw [kpBowtieRel]
+    (S : DLinTerm Const LinConst A (.base α)) : kpBowtieRel αW αC Δ₀ kpSimBase kpBowtieBase
+      (.base α) A M S ↔ kpBowtieBase α A M S := by rw [kpBowtieRel]
 
 @[simp] theorem kpBowtieRel_arr {kpSimBase : KPSimBase (Const := Const) αW αC Δ₀}
-    {kpBowtieBase : KPBowtieBase (Const := Const) (LinConst := LinConst) αW αC Δ₀}
-    (E F A : SType G) (M : PTerm Δ₀ (.arr (CType αW αC (.arr E F)) (.mon (CType αW αC A))))
+    {kpBowtieBase : KPBowtieBase (Const := Const) (LinConst := LinConst) αW αC Δ₀} (E F A : SType G)
+    (M : PTerm Δ₀ (.arr (CType αW αC (.arr E F)) (.mon (CType αW αC A))))
     (S : DLinTerm Const LinConst A (.arr E F)) :
     kpBowtieRel αW αC Δ₀ kpSimBase kpBowtieBase (.arr E F) A M S ↔
       ∀ (H : PTerm Δ₀ (WType αW αC E)) (T : DTerm Const [] E),
-        kpSimRel αW αC Δ₀ kpSimBase kpBowtieBase E H T →
-          kpBowtieRel αW αC Δ₀ kpSimBase kpBowtieBase F A
-            (.lam (.app M.wk (.pair H.wk (.var .here)))) (.app S T) := by rw [kpBowtieRel]
+        kpSimRel αW αC Δ₀ kpSimBase kpBowtieBase E H T → kpBowtieRel αW αC Δ₀ kpSimBase
+          kpBowtieBase F A (.lam (.app M.wk (.pair H.wk (.var .here)))) (.app S T) := by
+  rw [kpBowtieRel]
 
 end KerjeanPedrotRelations
 
@@ -717,24 +674,20 @@ variable {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C] [SymmetricCatego
   [ClassicalDiLLCategory C]
 
 variable {G : Type w₁} {G_P : Type w₂} {Const : SType G → Type w₃}
-  {LinConst : SType G → SType G → Type w₄}
-  (semG : G → C)
+  {LinConst : SType G → SType G → Type w₄} (semG : G → C)
   (semC : ∀ {A : SType G}, Const A → ((bang (C := C)).obj (0 : C) ⟶ semType semG A))
   (semLC : ∀ {A B : SType G}, LinConst A B → (semType semG A ⟶ semType semG B))
   (αW αC : G → G_P) {Δ₀ : List (PType G_P)}
 
 /-- Full completeness of the `ST∂λC` interpretation on closed-term homsets
 $\mathcal{C}_!(\top, E)$ (Proposition 2.10, `prop:Pm_to_me`). -/
-abbrev FullComplete : Prop :=
-  ∀ (E : SType G) (e : (bang (C := C)).obj (0 : C) ⟶ semType semG E),
-    ∃ T : DTerm Const [] E, evalDTerm semG semC T = e
+abbrev FullComplete : Prop := ∀ (E : SType G) (e : (bang (C := C)).obj (0 : C) ⟶ semType semG E),
+  ∃ T : DTerm Const [] E, evalDTerm semG semC T = e
 
 /-- Ground-type hypotheses of **Proposition 2.10** (`prop:Pm_to_me`, Figure `fig:PM_to_me`):
 rules `(1)`, `(2)`, `(3)`, and `(4)` hold whenever `B = .base α` is a ground type. -/
-structure PMToMeGroundRules
-    (simBase : SimBase semG αW αC Δ₀)
-    (bowtieBase : BowtieBase semG αW αC Δ₀)
-    (kpSimBase : KPSimBase (Const := Const) αW αC Δ₀)
+structure PMToMeGroundRules (simBase : SimBase semG αW αC Δ₀)
+    (bowtieBase : BowtieBase semG αW αC Δ₀) (kpSimBase : KPSimBase (Const := Const) αW αC Δ₀)
     (kpBowtieBase : KPBowtieBase (Const := Const) (LinConst := LinConst) αW αC Δ₀) : Prop where
   /-- Rule `(1)` at ground types: $M \sim_\alpha \llbracket S \rrbracket \Rightarrow
   M \overset{\partial\lambda}{\sim}_\alpha S$. -/
@@ -744,8 +697,7 @@ structure PMToMeGroundRules
   \Rightarrow M \overset{\partial\lambda_A}{\bowtie}_\alpha S$. -/
   rule2 : ∀ (α : G) (A : SType G)
       (M : PTerm Δ₀ (.arr (CType αW αC (.base α)) (.mon (CType αW αC A))))
-      (f : (bang (C := C)).obj (semType semG A) ⟶ semG α)
-      (S : DLinTerm Const LinConst A (.base α)),
+      (f : (bang (C := C)).obj (semType semG A) ⟶ semG α) (S : DLinTerm Const LinConst A (.base α)),
       bowtieBase α A M f (dualMap (evalDLin semG semC semLC S)) → kpBowtieBase α A M S
   /-- Rule `(3)` at ground types: $M \overset{\partial\lambda}{\sim}_\alpha S \Rightarrow
   M \sim_\alpha \llbracket S \rrbracket$. -/
@@ -757,8 +709,7 @@ structure PMToMeGroundRules
   rule4 : ∀ (α : G) (A : SType G)
       (M : PTerm Δ₀ (.arr (CType αW αC (.base α)) (.mon (CType αW αC A))))
       (f : (bang (C := C)).obj (semType semG A) ⟶ semG α)
-      (a : (bang (C := C)).obj (0 : C) ⟶ semType semG A)
-      (S : DLinTerm Const LinConst A (.base α)),
+      (a : (bang (C := C)).obj (0 : C) ⟶ semType semG A) (S : DLinTerm Const LinConst A (.base α)),
       kpBowtieBase α A M S → evalDLin semG semC semLC S = pushforwardAt f a →
       bowtieBase α A M f (dualMap (evalDLin semG semC semLC S))
 
@@ -777,8 +728,7 @@ theorem pm_to_me_lift (hfc : FullComplete semG semC)
       simRel semG αW αC simBase bowtieBase B M (evalDTerm semG semC S) →
       kpSimRel αW αC Δ₀ kpSimBase kpBowtieBase B M S) ∧
     (∀ (A : SType G) (M : PTerm Δ₀ (.arr (CType αW αC B) (.mon (CType αW αC A))))
-      (f : (bang (C := C)).obj (semType semG A) ⟶ semType semG B)
-      (S : DLinTerm Const LinConst A B),
+      (f : (bang (C := C)).obj (semType semG A) ⟶ semType semG B) (S : DLinTerm Const LinConst A B),
       bowtieRel semG αW αC simBase bowtieBase B A M f (dualMap (evalDLin semG semC semLC S)) →
       kpBowtieRel αW αC Δ₀ kpSimBase kpBowtieBase B A M S) ∧
     (∀ (M : PTerm Δ₀ (WType αW αC B)) (S : DTerm Const [] B),
@@ -786,19 +736,17 @@ theorem pm_to_me_lift (hfc : FullComplete semG semC)
       simRel semG αW αC simBase bowtieBase B M (evalDTerm semG semC S)) ∧
     (∀ (A : SType G) (M : PTerm Δ₀ (.arr (CType αW αC B) (.mon (CType αW αC A))))
       (f : (bang (C := C)).obj (semType semG A) ⟶ semType semG B)
-      (a : (bang (C := C)).obj (0 : C) ⟶ semType semG A)
-      (S : DLinTerm Const LinConst A B),
+      (a : (bang (C := C)).obj (0 : C) ⟶ semType semG A) (S : DLinTerm Const LinConst A B),
       kpBowtieRel αW αC Δ₀ kpSimBase kpBowtieBase B A M S →
       evalDLin semG semC semLC S = pushforwardAt f a →
       bowtieRel semG αW αC simBase bowtieBase B A M f
         (dualMap (evalDLin semG semC semLC S))) := by
   induction B with
-  | base α =>
-    refine ⟨fun M S h => (kpSimRel_base ..).mpr (hgr.rule1 α M S ((simRel_base ..).mp h)),
+  | base α => exact ⟨fun M S h => (kpSimRel_base ..).mpr (hgr.rule1 α M S ((simRel_base ..).mp h)),
       fun A M f S h => (kpBowtieRel_base ..).mpr (hgr.rule2 α A M f S ((bowtieRel_base ..).mp h)),
       fun M S h => (simRel_base ..).mpr (hgr.rule3 α M S ((kpSimRel_base ..).mp h)),
-      fun A M f a S h hs =>
-        (bowtieRel_base ..).mpr (hgr.rule4 α A M f a S ((kpBowtieRel_base ..).mp h) hs)⟩
+      fun A M f a S h hs => (bowtieRel_base ..).mpr
+        (hgr.rule4 α A M f a S ((kpBowtieRel_base ..).mp h) hs)⟩
   | arr E F ihE ihF =>
     rcases ihE with ⟨ihE1, _, ihE3, _⟩; rcases ihF with ⟨ihF1, ihF2, ihF3, ihF4⟩
     refine ⟨fun M S hM => (kpSimRel_arr ..).mpr fun H T hHT => ?_,
@@ -810,8 +758,7 @@ theorem pm_to_me_lift (hfc : FullComplete semG semC)
         ihF2 E _ _ (.pushfwd S T) (by rw [evalDLin_pushfwd]; exact h2)⟩
     · have hF := (bowtieRel_arr ..).mp hM H _ (ihE3 H T hHT); rw [dualHom_dualMap] at hF
       exact ihF2 A _ _ (.app S T) (by rw [evalDLin_app]; exact hF)
-    · rcases hfc E e with ⟨T, rfl⟩
-      rcases (kpSimRel_arr ..).mp hM H T (ihE1 H T hHe) with ⟨h1, h2⟩
+    · rcases hfc E e with ⟨T, rfl⟩; rcases (kpSimRel_arr ..).mp hM H T (ihE1 H T hHe) with ⟨h1, h2⟩
       exact ⟨by simpa only [evalDTerm_app_closed] using ihF3 _ _ h1,
         by simpa only [evalDLin_pushfwd] using ihF4 E _ _ _ (.pushfwd S T) h2 (evalDLin_pushfwd ..)⟩
     · rcases hfc E e with ⟨T, rfl⟩
@@ -833,8 +780,7 @@ theorem pm_to_me_rule1 (hfc : FullComplete semG semC)
 theorem pm_to_me_rule2 (hfc : FullComplete semG semC)
     (hgr : PMToMeGroundRules semG semC semLC αW αC simBase bowtieBase kpSimBase kpBowtieBase)
     {B A : SType G} {M : PTerm Δ₀ (.arr (CType αW αC B) (.mon (CType αW αC A)))}
-    {f : (bang (C := C)).obj (semType semG A) ⟶ semType semG B}
-    {S : DLinTerm Const LinConst A B}
+    {f : (bang (C := C)).obj (semType semG A) ⟶ semType semG B} {S : DLinTerm Const LinConst A B}
     (h : bowtieRel semG αW αC simBase bowtieBase B A M f (dualMap (evalDLin semG semC semLC S))) :
     kpBowtieRel αW αC Δ₀ kpSimBase kpBowtieBase B A M S :=
   (pm_to_me_lift semG semC semLC αW αC hfc hgr B).2.1 A M f S h
@@ -852,8 +798,7 @@ theorem pm_to_me_rule4 (hfc : FullComplete semG semC)
     (hgr : PMToMeGroundRules semG semC semLC αW αC simBase bowtieBase kpSimBase kpBowtieBase)
     {B A : SType G} {M : PTerm Δ₀ (.arr (CType αW αC B) (.mon (CType αW αC A)))}
     {f : (bang (C := C)).obj (semType semG A) ⟶ semType semG B}
-    {a : (bang (C := C)).obj (0 : C) ⟶ semType semG A}
-    {S : DLinTerm Const LinConst A B}
+    {a : (bang (C := C)).obj (0 : C) ⟶ semType semG A} {S : DLinTerm Const LinConst A B}
     (h : kpBowtieRel αW αC Δ₀ kpSimBase kpBowtieBase B A M S)
     (hS : evalDLin semG semC semLC S = pushforwardAt f a) :
     bowtieRel semG αW αC simBase bowtieBase B A M f (dualMap (evalDLin semG semC semLC S)) :=
@@ -870,26 +815,22 @@ variable {C : Type u} [Category.{v} C] [MonoidalCategory.{v} C] [SymmetricCatego
   [ClassicalDiLLCategory C]
 
 variable {G : Type w₁} {G_P : Type w₂} {Const : SType G → Type w₃}
-  {LinConst : SType G → SType G → Type w₄}
-  (semG : G → C)
+  {LinConst : SType G → SType G → Type w₄} (semG : G → C)
   (semC : ∀ {A : SType G}, Const A → ((bang (C := C)).obj (0 : C) ⟶ semType semG A))
   (semLC : ∀ {A B : SType G}, LinConst A B → (semType semG A ⟶ semType semG B))
-  (αW αC : G → G_P) {Δ₀ : List (PType G_P)}
-  {simBase : SimBase semG αW αC Δ₀} {bowtieBase : BowtieBase semG αW αC Δ₀}
-  {kpSimBase : KPSimBase (Const := Const) αW αC Δ₀}
+  (αW αC : G → G_P) {Δ₀ : List (PType G_P)} {simBase : SimBase semG αW αC Δ₀}
+  {bowtieBase : BowtieBase semG αW αC Δ₀} {kpSimBase : KPSimBase (Const := Const) αW αC Δ₀}
   {kpBowtieBase : KPBowtieBase (Const := Const) (LinConst := LinConst) αW αC Δ₀}
 
 /-- Pointwise syntactic witness relation $N_i \overset{\partial\lambda}{\sim}_{A_i} T_i$ across a
 context `Γ`. -/
-def kpSimTuple {Γ : List (SType G)}
-    (σ : ∀ {A : SType G}, Var Γ A → PTerm Δ₀ (WType αW αC A))
+def kpSimTuple {Γ : List (SType G)} (σ : ∀ {A : SType G}, Var Γ A → PTerm Δ₀ (WType αW αC A))
     (Ts : DTermTuple Const Γ) : Prop :=
   ∀ {A : SType G} (x : Var Γ A), kpSimRel αW αC Δ₀ kpSimBase kpBowtieBase A (σ x) (Ts.get x)
 
 /-- Statement of **[KerjeanPedrot24, Theorem 4.10]** in our `ST∂λC` formulation: witness adequacy
 (Part 1) and counter adequacy (Part 2) for `kpSimRel` and `kpBowtieRel`. -/
-structure KPTheorem410
-    (kpSimBase : KPSimBase (Const := Const) αW αC Δ₀)
+structure KPTheorem410 (kpSimBase : KPSimBase (Const := Const) αW αC Δ₀)
     (kpBowtieBase : KPBowtieBase (Const := Const) (LinConst := LinConst) αW αC Δ₀) : Prop where
   /-- Witness part: $M^\bullet\{\vec N/\vec x\} \overset{\partial\lambda}{\sim}_B
   M\{\vec T/\vec x\}$. -/
@@ -915,8 +856,7 @@ structure KPTheorem410
       kpBowtieRel αW αC Δ₀ kpSimBase kpBowtieBase B A
         ((M.dialC αW αC j).subst (toWSubst αW αC σ)) (.pushfwd (fixDTerm M Ts j) (Ts.get j))
 
-private theorem simTuple_of_kpSimTuple
-    (hfc : FullComplete semG semC)
+private theorem simTuple_of_kpSimTuple (hfc : FullComplete semG semC)
     (hgr : PMToMeGroundRules semG semC semLC αW αC simBase bowtieBase kpSimBase kpBowtieBase)
     {Γ : List (SType G)} {σ : ∀ {A : SType G}, Var Γ A → PTerm Δ₀ (WType αW αC A)}
     {Ts : DTermTuple Const Γ}
@@ -927,13 +867,12 @@ private theorem simTuple_of_kpSimTuple
 
 /-- **Proposition 2.10 ("Moreover", forward witness direction)**: [KerjeanPedrot24, Theorem 4.10]
 (witness part) follows from Theorem 2.6 using lifted rules `(1)` and `(3)`. -/
-theorem kpTheorem410_witness_of_main
-    (hfc : FullComplete semG semC)
+theorem kpTheorem410_witness_of_main (hfc : FullComplete semG semC)
     (hgr : PMToMeGroundRules semG semC semLC αW αC simBase bowtieBase kpSimBase kpBowtieBase)
     (rules : GroundRules semG αW αC simBase bowtieBase)
-    (hfst : BowtieFstIrrel semG αW αC bowtieBase)
-    {Γ : List (SType G)} {B : SType G} (M : STerm Γ B)
-    (σ : ∀ {A : SType G}, Var Γ A → PTerm Δ₀ (WType αW αC A)) (Ts : DTermTuple Const Γ)
+    (hfst : BowtieFstIrrel semG αW αC bowtieBase) {Γ : List (SType G)} {B : SType G}
+    (M : STerm Γ B) (σ : ∀ {A : SType G}, Var Γ A → PTerm Δ₀ (WType αW αC A))
+    (Ts : DTermTuple Const Γ)
     (hσ : kpSimTuple αW αC (kpSimBase := kpSimBase) (kpBowtieBase := kpBowtieBase) σ Ts) :
     kpSimRel αW αC Δ₀ kpSimBase kpBowtieBase B
       ((M.dialW αW αC).subst (toWSubst αW αC σ)) (M.toDTerm.subst (toDSubst Ts)) := by
@@ -944,13 +883,12 @@ theorem kpTheorem410_witness_of_main
 
 /-- **Proposition 2.10 ("Moreover", forward counter corollary)**: the counter corollary of
 [KerjeanPedrot24, Theorem 4.10] follows from Corollary 2.7 using lifted rules `(2)` and `(3)`. -/
-theorem kpTheorem410_counter_cor_of_main
-    (hfc : FullComplete semG semC)
+theorem kpTheorem410_counter_cor_of_main (hfc : FullComplete semG semC)
     (hgr : PMToMeGroundRules semG semC semLC αW αC simBase bowtieBase kpSimBase kpBowtieBase)
     (rules : GroundRules semG αW αC simBase bowtieBase)
-    (hfst : BowtieFstIrrel semG αW αC bowtieBase)
-    {Γ : List (SType G)} {B A : SType G} (M : STerm Γ B) (j : Var Γ A)
-    (σ : ∀ {D : SType G}, Var Γ D → PTerm Δ₀ (WType αW αC D)) (Ts : DTermTuple Const Γ)
+    (hfst : BowtieFstIrrel semG αW αC bowtieBase) {Γ : List (SType G)} {B A : SType G}
+    (M : STerm Γ B) (j : Var Γ A) (σ : ∀ {D : SType G}, Var Γ D → PTerm Δ₀ (WType αW αC D))
+    (Ts : DTermTuple Const Γ)
     (hσ : kpSimTuple αW αC (kpSimBase := kpSimBase) (kpBowtieBase := kpBowtieBase) σ Ts) :
     kpBowtieRel αW αC Δ₀ kpSimBase kpBowtieBase B A
       ((M.dialC αW αC j).subst (toWSubst αW αC σ)) (.pushfwd (fixDTerm M Ts j) (Ts.get j)) := by
@@ -961,16 +899,14 @@ theorem kpTheorem410_counter_cor_of_main
 
 /-- **Proposition 2.10 ("Moreover", forward counter direction)**: [KerjeanPedrot24, Theorem 4.10]
 (general counter rule) follows from Theorem 2.6(2) using lifted rules `(2)`, `(3)`, and `(4)`. -/
-theorem kpTheorem410_counter_of_main
-    (hfc : FullComplete semG semC)
+theorem kpTheorem410_counter_of_main (hfc : FullComplete semG semC)
     (hgr : PMToMeGroundRules semG semC semLC αW αC simBase bowtieBase kpSimBase kpBowtieBase)
     (rules : GroundRules semG αW αC simBase bowtieBase)
-    (hfst : BowtieFstIrrel semG αW αC bowtieBase)
-    {Γ : List (SType G)} {B A Y : SType G} (M : STerm Γ B) (j : Var Γ A)
-    (σ : ∀ {D : SType G}, Var Γ D → PTerm Δ₀ (WType αW αC D)) (Ts : DTermTuple Const Γ)
+    (hfst : BowtieFstIrrel semG αW αC bowtieBase) {Γ : List (SType G)} {B A Y : SType G}
+    (M : STerm Γ B) (j : Var Γ A) (σ : ∀ {D : SType G}, Var Γ D → PTerm Δ₀ (WType αW αC D))
+    (Ts : DTermTuple Const Γ)
     (hσ : kpSimTuple αW αC (kpSimBase := kpSimBase) (kpBowtieBase := kpBowtieBase) σ Ts)
-    {K : PTerm Δ₀ (.arr (CType αW αC A) (.mon (CType αW αC Y)))}
-    {S_K : DLinTerm Const LinConst Y A}
+    {K : PTerm Δ₀ (.arr (CType αW αC A) (.mon (CType αW αC Y)))} {S_K : DLinTerm Const LinConst Y A}
     (hK : kpBowtieRel αW αC Δ₀ kpSimBase kpBowtieBase A Y K S_K) :
     kpBowtieRel αW αC Δ₀ kpSimBase kpBowtieBase B Y
       (.lam (.bind (.app ((M.dialC αW αC j).subst (toWSubst αW αC σ)).wk (.var .here)) K.wk))
@@ -985,10 +921,8 @@ theorem kpTheorem410_counter_of_main
   exact pm_to_me_rule2 semG semC semLC αW αC hfc hgr hM
 
 /-- **Proposition 2.10 ("Moreover", forward direction)**: [KerjeanPedrot24, Theorem 4.10]
-(`KPTheorem410`) follows in full from Theorem 2.6 and Corollary 2.7 using lifted rules `(1)`–`(4)`.
--/
-theorem kpTheorem410_of_main
-    (hfc : FullComplete semG semC)
+(`KPTheorem410`) follows in full from Theorem 2.6 and Corollary 2.7 using rules `(1)`–`(4)`. -/
+theorem kpTheorem410_of_main (hfc : FullComplete semG semC)
     (hgr : PMToMeGroundRules semG semC semLC αW αC simBase bowtieBase kpSimBase kpBowtieBase)
     (rules : GroundRules semG αW αC simBase bowtieBase)
     (hfst : BowtieFstIrrel semG αW αC bowtieBase) :
@@ -1005,66 +939,56 @@ private theorem lift_elemTuple_of_fullComplete (hfc : FullComplete semG semC) :
     rcases hfc A a with ⟨T, rfl⟩; rcases lift_elemTuple_of_fullComplete hfc as with ⟨Ts, rfl⟩
     exact ⟨.cons T Ts, rfl⟩
 
-private theorem lift_simTuple_of_fullComplete
-    (hfc : FullComplete semG semC)
+private theorem lift_simTuple_of_fullComplete (hfc : FullComplete semG semC)
     (hgr : PMToMeGroundRules semG semC semLC αW αC simBase bowtieBase kpSimBase kpBowtieBase)
     {Γ : List (SType G)} {σ : ∀ {D : SType G}, Var Γ D → PTerm Δ₀ (WType αW αC D)}
     {as : ElemTuple (semCtx semG Γ)} (hσ : simTuple semG αW αC simBase bowtieBase σ as) :
     ∃ Ts : DTermTuple Const Γ, evalDTermTuple semG semC Ts = as ∧
       kpSimTuple αW αC (kpSimBase := kpSimBase) (kpBowtieBase := kpBowtieBase) σ Ts := by
   rcases lift_elemTuple_of_fullComplete semG semC hfc as with ⟨Ts, rfl⟩
-  rw [simTuple_def] at hσ
-  refine ⟨Ts, rfl, fun x => ?_⟩
-  have hx := hσ x; rw [evalDTermTuple_get] at hx
-  exact pm_to_me_rule1 semG semC semLC αW αC hfc hgr hx
+  rw [simTuple_def] at hσ; refine ⟨Ts, rfl, fun x => pm_to_me_rule1 semG semC semLC αW αC hfc
+    hgr (by have hx := hσ x; rwa [evalDTermTuple_get] at hx)⟩
 
 /-- **Proposition 2.10 ("Moreover", reverse witness direction)**: Theorem 2.6(1) follows from
 [KerjeanPedrot24, Theorem 4.10] using lifted rules `(1)` and `(3)` and full completeness. -/
-theorem main_witness_of_kpTheorem410
-    (hfc : FullComplete semG semC)
+theorem main_witness_of_kpTheorem410 (hfc : FullComplete semG semC)
     (hgr : PMToMeGroundRules semG semC semLC αW αC simBase bowtieBase kpSimBase kpBowtieBase)
     (hKP : KPTheorem410 (Const := Const) (LinConst := LinConst) αW αC kpSimBase kpBowtieBase)
     {Γ : List (SType G)} {B : SType G} (M : STerm Γ B)
-    (σ : ∀ {A : SType G}, Var Γ A → PTerm Δ₀ (WType αW αC A))
-    (as : ElemTuple (semCtx semG Γ)) (hσ : simTuple semG αW αC simBase bowtieBase σ as) :
+    (σ : ∀ {A : SType G}, Var Γ A → PTerm Δ₀ (WType αW αC A)) (as : ElemTuple (semCtx semG Γ))
+    (hσ : simTuple semG αW αC simBase bowtieBase σ as) :
     simRel semG αW αC simBase bowtieBase B
       ((M.dialW αW αC).subst (toWSubst αW αC σ)) (evalAt (evalSTerm semG M) as) := by
   rcases lift_simTuple_of_fullComplete semG semC semLC αW αC hfc hgr hσ with ⟨Ts, rfl, hσ'⟩
-  have hM := pm_to_me_rule3 semG semC semLC αW αC hfc hgr (hKP.witness M σ Ts hσ')
-  rw [evalDTerm_toDTerm_subst_tuple] at hM; exact hM
+  simpa only [evalDTerm_toDTerm_subst_tuple] using
+    pm_to_me_rule3 semG semC semLC αW αC hfc hgr (hKP.witness M σ Ts hσ')
 
-/-- **Proposition 2.10 ("Moreover", reverse counter corollary)**: Corollary 2.7 follows directly
-from [KerjeanPedrot24, Theorem 4.10] using lifted rules `(1)`, `(4)`, and full completeness
-(without requiring `BowtieFstIrrel`). -/
-theorem dial_rev_cor_of_kpTheorem410
-    (hfc : FullComplete semG semC)
+/-- **Proposition 2.10 ("Moreover", reverse counter corollary)**: Corollary 2.7 follows from
+[KerjeanPedrot24, Theorem 4.10] via rules `(1)`, `(4)`, full completeness (no `BowtieFstIrrel`). -/
+theorem dial_rev_cor_of_kpTheorem410 (hfc : FullComplete semG semC)
     (hgr : PMToMeGroundRules semG semC semLC αW αC simBase bowtieBase kpSimBase kpBowtieBase)
     (hKP : KPTheorem410 (Const := Const) (LinConst := LinConst) αW αC kpSimBase kpBowtieBase)
     {Γ : List (SType G)} {B A : SType G} (M : STerm Γ B) (j : Var Γ A)
-    (σ : ∀ {D : SType G}, Var Γ D → PTerm Δ₀ (WType αW αC D))
-    (as : ElemTuple (semCtx semG Γ)) (hσ : simTuple semG αW αC simBase bowtieBase σ as) :
-    bowtieRel semG αW αC simBase bowtieBase B A
-      ((M.dialC αW αC j).subst (toWSubst αW αC σ))
+    (σ : ∀ {D : SType G}, Var Γ D → PTerm Δ₀ (WType αW αC D)) (as : ElemTuple (semCtx semG Γ))
+    (hσ : simTuple semG αW αC simBase bowtieBase σ as) :
+    bowtieRel semG αW αC simBase bowtieBase B A ((M.dialC αW αC j).subst (toWSubst αW αC σ))
       (fixOthers (evalSTerm semG M) as (varToCtxVar semG j))
       (dualMap (pushforwardAt (fixOthers (evalSTerm semG M) as (varToCtxVar semG j))
         (as.get (varToCtxVar semG j)))) := by
   rcases lift_simTuple_of_fullComplete semG semC semLC αW αC hfc hgr hσ with ⟨Ts, rfl, hσ'⟩
-  have hres := pm_to_me_rule4 semG semC semLC αW αC hfc hgr (hKP.counter_cor M j σ Ts hσ')
-    (evalDLin_pushfwd_fixDTerm semG semC semLC M Ts j)
-  rw [evalDLin_pushfwd_fixDTerm] at hres; exact hres
+  simpa only [evalDLin_pushfwd_fixDTerm] using pm_to_me_rule4 semG semC semLC αW αC hfc hgr
+    (hKP.counter_cor M j σ Ts hσ') (evalDLin_pushfwd_fixDTerm semG semC semLC M Ts j)
 
 /-- **Proposition 2.10 ("Moreover", reverse counter direction)**: Theorem 2.6(2) follows in full
-generality from [KerjeanPedrot24, Theorem 4.10] and the standing ground closure rules
-(`GroundRules`) via `dial_rev_cor_of_kpTheorem410` and `bowtieRel_bind`, using lifted rules `(1)`,
-`(4)`, and full completeness (without requiring `BowtieFstIrrel`). -/
-theorem main_counter_of_kpTheorem410
-    (hfc : FullComplete semG semC)
+from [KerjeanPedrot24, Theorem 4.10] and `GroundRules` via `dial_rev_cor_of_kpTheorem410` and
+`bowtieRel_bind`, using rules `(1)`, `(4)`, and full completeness (no `BowtieFstIrrel`). -/
+theorem main_counter_of_kpTheorem410 (hfc : FullComplete semG semC)
     (hgr : PMToMeGroundRules semG semC semLC αW αC simBase bowtieBase kpSimBase kpBowtieBase)
     (rules : GroundRules semG αW αC simBase bowtieBase)
     (hKP : KPTheorem410 (Const := Const) (LinConst := LinConst) αW αC kpSimBase kpBowtieBase)
     {Γ : List (SType G)} {B A Y : SType G} (M : STerm Γ B) (j : Var Γ A)
-    (σ : ∀ {D : SType G}, Var Γ D → PTerm Δ₀ (WType αW αC D))
-    (as : ElemTuple (semCtx semG Γ)) (hσ : simTuple semG αW αC simBase bowtieBase σ as)
+    (σ : ∀ {D : SType G}, Var Γ D → PTerm Δ₀ (WType αW αC D)) (as : ElemTuple (semCtx semG Γ))
+    (hσ : simTuple semG αW αC simBase bowtieBase σ as)
     {K : PTerm Δ₀ (.arr (CType αW αC A) (.mon (CType αW αC Y)))}
     {h : (bang (C := C)).obj (semType semG Y) ⟶ semType semG A}
     {g : (dual (C := C)).obj (.op (semType semG A)) ⟶
@@ -1087,59 +1011,54 @@ section RelCatProp210Witness
 open scoped RelCatProdMonoidal Papers.arxiv_2410_22494
 
 /-- Canonical constant signature realizing every closed homset in `RelCat.{0}` over `⟨Bool⟩`. -/
-abbrev relBoolConst (B : SType PUnit) : Type :=
+abbrev relBoolConst (B : SType Bool) : Type :=
   (bang (C := RelCat.{0})).obj (0 : RelCat.{0}) ⟶ semType relBoolSemG B
 
-/-- Canonical linear constant signature realizing every linear homset in `RelCat.{0}` over
-`⟨Bool⟩`. -/
-abbrev relBoolLinConst (A B : SType PUnit) : Type :=
-  semType relBoolSemG A ⟶ semType relBoolSemG B
+/-- Canonical linear constant signature realizing every linear homset in `RelCat.{0}`. -/
+abbrev relBoolLinConst (A B : SType Bool) : Type := semType relBoolSemG A ⟶ semType relBoolSemG B
 
 /-- Full completeness of `relBoolConst` on closed homsets of `RelCat.{0}`. -/
-theorem relBool_fullComplete :
-    FullComplete (Const := relBoolConst) relBoolSemG (fun {_} c => c) :=
+theorem relBool_fullComplete : FullComplete (Const := relBoolConst) relBoolSemG (fun {_} c => c) :=
   fun _ e => ⟨.const e, evalDTerm_const_nil relBoolSemG (fun {_} c => c) e⟩
 
 /-- Ground syntactic witness relation on `RelCat.{0}` matching `relSimBase`. -/
-def relKPSimBase : KPSimBase (Const := relBoolConst) id id ([.base ()] : List (PType PUnit))
+def relKPSimBase : KPSimBase (Const := relBoolConst) id id ([.base true] : List (PType Bool))
   | α, M, S => relSimBase α M (evalDTerm relBoolSemG (fun {_} c => c) S)
 
 /-- Ground syntactic counter relation on `RelCat.{0}` matching `relBowtieBase`. -/
 def relKPBowtieBase :
     KPBowtieBase (Const := relBoolConst) (LinConst := relBoolLinConst) id id
-      ([.base ()] : List (PType PUnit))
+      ([.base true] : List (PType Bool))
   | α, A, M, S => ∀ f : (bang (C := RelCat.{0})).obj (semType relBoolSemG A) ⟶ relBoolSemG α,
       relBowtieBase α A M f (dualMap (evalDLin relBoolSemG (fun {_} c => c) (fun {_ _} c => c) S))
 
 /-- The ground rules of Figure `fig:PM_to_me` hold for `(relSimBase, relBowtieBase)` and
 `(relKPSimBase, relKPBowtieBase)`. -/
-theorem relBool_pmToMeGroundRules :
-    PMToMeGroundRules (Const := relBoolConst) (LinConst := relBoolLinConst)
-      relBoolSemG (fun {_} c => c) (fun {_ _} c => c) id id
-      relSimBase relBowtieBase relKPSimBase relKPBowtieBase where
+theorem relBool_pmToMeGroundRules : PMToMeGroundRules (Const := relBoolConst)
+    (LinConst := relBoolLinConst) relBoolSemG (fun {_} c => c) (fun {_ _} c => c) id id
+    relSimBase relBowtieBase relKPSimBase relKPBowtieBase where
   rule1 _ _ _ h := h
   rule2 α A M f _ h := fun f' => relBowtieBase_fst_irrel α A M f f' _ h
   rule3 _ _ _ h := h
   rule4 _ _ _ f _ _ h _ := h f
 
-/-- Non-vacuous witness of Proposition 2.10 on `RelCat.{0}` (`⟨Bool⟩`): for the nontrivial
-closed function term `S = const aFun` supported on `({true}, true)` and `M = x (x y)`,
-both the lifted comparison rules (`pm_to_me_rule1`) and `kpTheorem410_witness_of_main` hold
-simultaneously on nonzero morphisms. -/
+/-- Non-vacuous witness of Proposition 2.10 on `RelCat.{0}` (`⟨Bool⟩`) for `S = const aFun`
+and `M = x (x y)`: both `pm_to_me_rule1` and `kpTheorem410_witness_of_main` hold on nonzero
+morphisms. -/
 theorem rel_pm_to_me_witness :
-    let B0 : SType PUnit := .base ()
-    let Arr : SType PUnit := .arr B0 B0
+    let B0 : SType Bool := .base true
+    let Arr : SType Bool := .arr B0 B0
     let M : STerm [Arr, B0] B0 := .app (.var .here) (.app (.var .here) (.var (.there .here)))
     let aFun : relBoolConst Arr :=
       RelCat.Hom.ofRel { mp | mp.2 = (({true} : Multiset Bool), true) }
     let aVal : relBoolConst B0 := RelCat.Hom.ofRel { mb | mb.2 = true }
     let Ts : DTermTuple relBoolConst [Arr, B0] := .cons (.const aFun) (.cons (.const aVal) .nil)
-    let σ : ∀ {A : SType PUnit}, Var [Arr, B0] A →
-        PTerm ([.base ()] : List (PType PUnit)) (WType id id A) := fun
+    let σ : ∀ {A : SType Bool}, Var [Arr, B0] A →
+        PTerm ([.base true] : List (PType Bool)) (WType id id A) := fun
       | .here => .pair (.lam (.var .here)) (.lam (.ret (.snd (.var .here))))
       | .there .here => .var .here
     aFun ≠ 0 ∧ aVal ≠ 0 ∧
-      kpSimRel id id ([.base ()] : List (PType PUnit)) relKPSimBase relKPBowtieBase B0
+      kpSimRel id id ([.base true] : List (PType Bool)) relKPSimBase relKPBowtieBase B0
         ((M.dialW id id).subst (toWSubst id id σ))
         (M.toDTerm.subst (toDSubst Ts)) := by
   intro B0 Arr M aFun aVal Ts σ
@@ -1154,7 +1073,7 @@ theorem rel_pm_to_me_witness :
 
 end RelCatProp210Witness
 
-/-! ### 5. Counterexample to Theorem 2.6(2) and Corollary 2.7 without `BowtieFstIrrel` -/
+/-! ### 5. Counterexamples to Theorem 2.6, Corollary 2.7, and Remark 2.8 without `BowtieFstIrrel` -/
 
 section MainTheoremCounterexample
 
@@ -1166,8 +1085,7 @@ private def stypeSize : SType Unit → ℕ
 
 private abbrev CtrArgs : SType Unit → Type
   | .base _ => Unit
-  | .arr E F =>
-      ((bang (C := RelCat.{0})).obj (0 : RelCat.{0}) ⟶ semType errSemG E) × CtrArgs F
+  | .arr E F => ((bang (C := RelCat.{0})).obj (0 : RelCat.{0}) ⟶ semType errSemG E) × CtrArgs F
 
 private def ctrEvalVecLin :
     ∀ (A : SType Unit), CtrArgs A → (semType errSemG A ⟶ semType errSemG errBase)
@@ -1189,8 +1107,7 @@ private def ctrBowtieBase (A : SType Unit)
     (f : (bang (C := RelCat.{0})).obj (semType errSemG A) ⟶ semType errSemG errBase)
     (g : (dual (C := RelCat.{0})).obj (.op (semType errSemG errBase)) ⟶
       (dual (C := RelCat.{0})).obj (.op (semType errSemG A))) : Prop :=
-  g = 0 ∨
-    ∃ as : CtrArgs A, ctrArgsOk A as ∧ f = ctrEvalVec A as ∧ g = dualMap (ctrEvalVecLin A as)
+  g = 0 ∨ ∃ as : CtrArgs A, ctrArgsOk A as ∧ f = ctrEvalVec A as ∧ g = dualMap (ctrEvalVecLin A as)
 termination_by (stypeSize A, 1)
 decreasing_by exact Prod.Lex.right _ (by omega)
 
@@ -1208,8 +1125,7 @@ decreasing_by
   · by_cases h : max (stypeSize F) (stypeSize A) < max (stypeSize (.arr E F)) (stypeSize A)
     · exact Prod.Lex.left _ _ h
     · rw [show max (stypeSize F) (stypeSize A) = max (stypeSize (.arr E F)) (stypeSize A) by
-        dsimp [stypeSize] at h ⊢; omega]
-      exact Prod.Lex.right _ (by dsimp [stypeSize]; omega)
+        dsimp [stypeSize] at h ⊢; omega]; exact Prod.Lex.right _ (by dsimp [stypeSize]; omega)
 
 private def ctrSim : ∀ (B : SType Unit),
     ((bang (C := RelCat.{0})).obj (0 : RelCat.{0}) ⟶ semType errSemG B) → Prop
@@ -1238,8 +1154,8 @@ private theorem ctrRel_iff (B : SType Unit) : let Δ₀ : List (PType Unit) := [
         let h' := h (ctrInhabW E) e ((ihE.1 _ e).mpr he)
         ⟨(ihF.1 _ _).mp h'.1, (ihF.2 _ _ _ _).mp h'.2⟩, fun h H e hHe =>
         let h' := h e ((ihE.1 H e).mp hHe); ⟨(ihF.1 _ _).mpr h'.1, (ihF.2 _ _ _ _).mpr h'.2⟩⟩
-    · rw [bowtieRel_arr, ctrBowtie]
-      exact ⟨fun h e he => (ihF.2 _ _ _ _).mp (h (ctrInhabW E) e ((ihE.1 _ e).mpr he)),
+    · rw [bowtieRel_arr, ctrBowtie]; exact ⟨fun h e he =>
+        (ihF.2 _ _ _ _).mp (h (ctrInhabW E) e ((ihE.1 _ e).mpr he)),
         fun h H e hHe => (ihF.2 _ _ _ _).mpr (h e ((ihE.1 H e).mp hHe))⟩
 
 private def toCtrArgs :
@@ -1262,13 +1178,12 @@ private theorem ctrArgsOk_toCtrArgs : ∀ {As : List (SType Unit)}
     rcases (simWTermTuple_cons ..).mp h with ⟨h1, h2⟩
     rw [ctrArgsOk]; exact ⟨(ctrRel_iff E).1 M a |>.mp h1, ctrArgsOk_toCtrArgs Ms as h2⟩
 
-private theorem ctrBowtie_bind_evalVec :
-    ∀ {D A : SType Unit}
-      {h : (bang (C := RelCat.{0})).obj (semType errSemG A) ⟶ semType errSemG D}
-      {g : (dual (C := RelCat.{0})).obj (.op (semType errSemG D)) ⟶
-        (dual (C := RelCat.{0})).obj (.op (semType errSemG A))}
-      (as : CtrArgs D), ctrBowtie D A h g → ctrArgsOk D as →
-      ctrBowtieBase A (prom h ≫ ctrEvalVec D as) (dualMap (ctrEvalVecLin D as) ≫ g)
+private theorem ctrBowtie_bind_evalVec : ∀ {D A : SType Unit}
+    {h : (bang (C := RelCat.{0})).obj (semType errSemG A) ⟶ semType errSemG D}
+    {g : (dual (C := RelCat.{0})).obj (.op (semType errSemG D)) ⟶
+      (dual (C := RelCat.{0})).obj (.op (semType errSemG A))} (as : CtrArgs D),
+    ctrBowtie D A h g → ctrArgsOk D as →
+    ctrBowtieBase A (prom h ≫ ctrEvalVec D as) (dualMap (ctrEvalVecLin D as) ≫ g)
   | .base u, _, _, _, _, hK, _ => by cases u; rw [ctrBowtie] at hK; simpa
       [ctrEvalVec, ctrEvalVecLin, prom_comp_d, dualMap_id] using hK
   | .arr E F, _, h, g, (a, as), hK, hok => by
@@ -1284,9 +1199,8 @@ private theorem ctrBowtie_bind_evalVec :
         Category.assoc, dualMap_comp, dualMap_dualHom]
     rwa [hf, hg] at hIH
 
-private theorem ctrGroundRules :
-    GroundRules errSemG id id (Δ₀ := [.base ()]) (fun _ _ _ => True)
-      (fun _ A _ f g => ctrBowtieBase A f g) where
+private theorem ctrGroundRules : GroundRules errSemG id id (Δ₀ := [.base ()])
+    (fun _ _ _ => True) (fun _ A _ f g => ctrBowtieBase A f g) where
   sim_eqv _ _ _ _ _ _ := trivial
   bowtie_eqv _ _ _ _ _ _ _ h := h
   bowtie_zero _ _ _ := by rw [ctrBowtieBase]; exact Or.inl rfl
@@ -1298,13 +1212,12 @@ private theorem ctrGroundRules :
       let x' : @id (Type 0) (semType (C := RelCat.{0}) errSemG A) := x
       have hEq := congrArg (fun u : (bang (C := RelCat.{0})).obj (semType errSemG A) ⟶ _ =>
         (({x'} : Multiset _), y) ∈ u.rel) (hf₁.symm.trans hf₂)
-      simp only [ctrEvalVec] at hEq
       have hd (l : semType errSemG A ⟶ semType errSemG errBase) :
           (({x'} : Multiset _), y) ∈ (d (semType errSemG A) ≫ l).rel ↔ (x, y) ∈ l.rel :=
         (RelCat.Hom.rel_comp_apply₂ _ _ _ _).trans ⟨fun ⟨a, ha, hly⟩ => by
           have ha' : ({x'} : Multiset _) = {a} := ha
-          have hax : a = x :=
-            (Multiset.mem_singleton.mp (ha' ▸ Multiset.mem_singleton_self x')).symm
+          have hax : a = x := (Multiset.mem_singleton.mp
+            (ha' ▸ Multiset.mem_singleton_self x')).symm
           exact hax ▸ hly, fun h => ⟨x', rfl, h⟩⟩
       exact ⟨fun h => (hd _).mp (hEq.mp ((hd _).mpr h)),
         fun h => (hd _).mp (hEq.mpr ((hd _).mpr h))⟩
@@ -1318,22 +1231,18 @@ private theorem ctrGroundRules :
   bowtie_d u := by cases u; rw [ctrBowtieBase]; exact Or.inr ⟨(), by rw [ctrArgsOk]; trivial,
     by simp [ctrEvalVec, ctrEvalVecLin], by simp [ctrEvalVecLin, dualMap_id]⟩
   bowtie_eval u A₁ As M₁ Ms a₁ as h1 hs := by
-    cases u; rw [ctrBowtieBase]
-    refine Or.inr ⟨(a₁, toCtrArgs as), by rw [ctrArgsOk]; exact ⟨(ctrRel_iff A₁).1 M₁ a₁ |>.mp h1,
-      ctrArgsOk_toCtrArgs Ms as hs⟩, ?_, ?_⟩
-    · rw [evalVecST_def]
-      exact congrArg (d _ ≫ ·) (ctrEvalVecLin_toCtrArgs (As := A₁ :: As) (.cons a₁ as)).symm
-    · rw [pushforwardAt_evalVecST]
-      exact congrArg dualMap (ctrEvalVecLin_toCtrArgs (As := A₁ :: As) (.cons a₁ as)).symm
+    cases u; rw [ctrBowtieBase]; refine Or.inr ⟨(a₁, toCtrArgs as), by rw [ctrArgsOk]; exact
+      ⟨(ctrRel_iff A₁).1 M₁ a₁ |>.mp h1, ctrArgsOk_toCtrArgs Ms as hs⟩, ?_, ?_⟩
+    · rw [evalVecST_def, ← ctrEvalVecLin_toCtrArgs (As := A₁ :: As) (.cons a₁ as)]; rfl
+    · rw [pushforwardAt_evalVecST, ← ctrEvalVecLin_toCtrArgs (As := A₁ :: As) (.cons a₁ as)]; rfl
 
 private abbrev relZero0 : Multiset (@id (Type 0) (0 : RelCat.{0})) := 0
 
 private theorem rel_eq_zero0 (k : Multiset (@id (Type 0) (0 : RelCat.{0}))) : k = relZero0 :=
   Multiset.eq_zero_iff_forall_notMem.mpr fun x _ => isEmpty_zero_relCat.false x
 
-private theorem rel_uncurryElem_rel {E F : RelCat.{0}}
-    (f : (bang (C := RelCat.{0})).obj (0 : RelCat.{0}) ⟶
-      ((bang (C := RelCat.{0})).obj E ⟶[RelCat.{0}] F))
+private theorem rel_uncurryElem_rel {E F : RelCat.{0}} (f : (bang (C := RelCat.{0})).obj
+      (0 : RelCat.{0}) ⟶ ((bang (C := RelCat.{0})).obj E ⟶[RelCat.{0}] F))
     (m : (bang (C := RelCat.{0})).obj E) (y : F) :
     (m, y) ∈ (uncurryElem f).rel ↔ (relZero0, (m, y)) ∈ f.rel := by
   rw [uncurryElem_def]; constructor
@@ -1343,27 +1252,128 @@ private theorem rel_uncurryElem_rel {E F : RelCat.{0}}
   · exact fun hf => ⟨(m, ULift.up PUnit.unit), rfl,
       (relCat_uncurry_rel _ (m, ULift.up PUnit.unit) y).mpr ⟨relZero0, rfl, hf⟩⟩
 
-private theorem rel_coKlRestr_rel {A E F : RelCat.{0}}
-    (f : (bang (C := RelCat.{0})).obj A ⟶ ((bang (C := RelCat.{0})).obj E ⟶[RelCat.{0}] F))
+private theorem rel_coKlRestr_rel {A E F : RelCat.{0}} (f : (bang (C := RelCat.{0})).obj A ⟶
+      ((bang (C := RelCat.{0})).obj E ⟶[RelCat.{0}] F))
     (e : (bang (C := RelCat.{0})).obj (0 : RelCat.{0}) ⟶ E)
-    (m : (bang (C := RelCat.{0})).obj A) (y : F) :
-    (m, y) ∈ (coKlRestr f e).rel ↔
+    (m : (bang (C := RelCat.{0})).obj A) (y : F) : (m, y) ∈ (coKlRestr f e).rel ↔
       ∃ n : (bang (C := RelCat.{0})).obj E, (relZero0, n) ∈ (prom e).rel ∧ (m, (n, y)) ∈ f.rel := by
   rw [coKlRestr_def, restr_def, bangPt_def]; constructor
   · rintro ⟨⟨⟨⟨⟩⟩, m'⟩, hm, ⟨n, m''⟩, ⟨⟨k, _, hpe⟩, hm'⟩, hunc⟩
     have hm1 : m = m' := congrArg Prod.snd hm
     have hm2 : m' = m'' := (RelCat.Hom.rel_id_apply₂ m' m'').mp hm'; subst hm1; subst hm2
     exact ⟨n, rel_eq_zero0 k ▸ hpe, (relCat_uncurry_rel f (n, m) y).mp hunc⟩
-  · exact fun ⟨n, hpe, hf⟩ => ⟨(ULift.up PUnit.unit, m), rfl,
-      (n, m), ⟨⟨relZero0, rfl, hpe⟩, rfl⟩, (relCat_uncurry_rel f (n, m) y).mpr hf⟩
+  · exact fun ⟨n, hpe, hf⟩ => ⟨(ULift.up PUnit.unit, m), rfl, (n, m), ⟨⟨relZero0, rfl, hpe⟩, rfl⟩,
+      (relCat_uncurry_rel f (n, m) y).mpr hf⟩
+
+private abbrev ctrU1 : Multiset Unit := {()}
+
+private def ctrAZ : (bang (C := RelCat.{0})).obj (0 : RelCat.{0}) ⟶
+    semType errSemG (.arr errBase (.arr errBase errBase)) :=
+  RelCat.Hom.ofRel { mp | mp.2 = (ctrU1, (ctrU1, ())) }
+
+private def ctrAY : (bang (C := RelCat.{0})).obj (0 : RelCat.{0}) ⟶ semType errSemG errBase :=
+  RelCat.Hom.ofRel { _p | True }
+
+private def ctrM : STerm [.arr errBase (.arr errBase errBase), errBase] errBase :=
+  .app (.app (.var .here) (.var (.there .here))) (.var (.there .here))
+
+private def ctrF :
+    (bang (C := RelCat.{0})).obj (semType errSemG errBase) ⟶ semType errSemG errBase :=
+  fixOthers (evalSTerm errSemG ctrM) (.cons ctrAZ (.cons ctrAY .nil)) (.there .here)
+
+private theorem ctrProm1 (e : (bang (C := RelCat.{0})).obj (0 : RelCat.{0}) ⟶
+    semType errSemG errBase) : (relZero0, ctrU1) ∈ (prom e).rel ↔ (relZero0, ()) ∈ e.rel := by
+  rw [prom_def]; refine (RelCat.Hom.rel_comp_apply₂ _ _ _ _).trans ⟨fun ⟨M, _, hr⟩ => ?_,
+    fun he => ⟨({relZero0} : Multiset (Multiset (@id (Type 0) (0 : RelCat.{0})))),
+      (Multiset.sum_singleton relZero0).symm, Multiset.Rel.cons (r := fun
+        (k : Multiset (@id (Type 0) (0 : RelCat.{0}))) b => (k, b) ∈ e.rel) he .zero⟩⟩
+  change Multiset.Rel (fun k b => (k, b) ∈ e.rel) M (() ::ₘ 0) at hr
+  rcases Multiset.rel_cons_right.mp hr with ⟨k, _, hk, _, _⟩; exact rel_eq_zero0 k ▸ hk
+
+private theorem ctrDOr0 (u : (bang (C := RelCat.{0})).obj (semType errSemG errBase) ⟶
+      semType errSemG errBase) (e : (bang (C := RelCat.{0})).obj (0 : RelCat.{0}) ⟶
+      semType errSemG errBase) : (u = d (semType errSemG errBase) ∨ u = 0) →
+      ctrBowtieBase errBase u (dualMap (pushforwardAt u e)) := by
+  rintro (rfl | rfl) <;> rw [ctrBowtieBase]
+  · exact Or.inr ⟨(), by rw [ctrArgsOk]; trivial, by simp [ctrEvalVec, ctrEvalVecLin],
+      by simp [ctrEvalVecLin, pushforwardAt_d, dualMap_id]⟩
+  · left; simp [pushforwardAt_def, partialDeriv_def]
+
+private theorem ctrAZ_sim : ctrSim (.arr errBase (.arr errBase errBase)) ctrAZ := by
+  rw [ctrSim]; intro e₁ _; refine ⟨?_, ?_⟩
+  · rw [ctrSim]; intro e₂ _; refine ⟨by rw [ctrSim]; trivial, ?_⟩
+    rw [ctrBowtie]; refine ctrDOr0 _ e₂ ?_; by_cases he₁ : (relZero0, ()) ∈ e₁.rel
+    · left; refine relHom_ext fun m ⟨⟩ => (rel_uncurryElem_rel _ _ _).trans ⟨fun h => by
+        rcases (rel_coKlRestr_rel ctrAZ e₁ relZero0 (m, ())).mp h with ⟨_, _, ha⟩
+        exact congrArg (fun p => p.2.1) ha, fun hm => (rel_coKlRestr_rel ctrAZ e₁ relZero0
+          (m, ())).mpr ⟨ctrU1, (ctrProm1 e₁).mpr he₁, congrArg (ctrU1, ·, ()) hm⟩⟩
+    · right; refine relHom_ext fun m ⟨⟩ => ⟨fun h => by
+        rcases (rel_coKlRestr_rel ctrAZ e₁ relZero0 (m, ())).mp
+          ((rel_uncurryElem_rel _ _ _).mp h) with ⟨n, hpn, ha⟩
+        have hn : n = ctrU1 := congrArg Prod.fst ha; exact he₁ ((ctrProm1 e₁).mp (hn ▸ hpn)),
+        fun h => ((relHom_zero_rel m ()).mp h).elim⟩
+  · rw [ctrBowtie]; intro e₂ _; rw [ctrBowtie, dualHom_dualMap, pushforwardAt_coKlRestr]
+    refine ctrDOr0 _ e₁ ?_; by_cases he₂ : (relZero0, ()) ∈ e₂.rel
+    · left; refine relHom_ext fun m ⟨⟩ => (rel_coKlRestr_rel _ _ _ _).trans
+        ⟨fun ⟨_, _, ha⟩ => congrArg Prod.fst ((rel_uncurryElem_rel ctrAZ _ _).mp ha),
+         fun hm => ⟨ctrU1, (ctrProm1 e₂).mpr he₂, (rel_uncurryElem_rel ctrAZ _ _).mpr
+           (by change (m, (ctrU1, ())) = _; exact congrArg (·, (ctrU1, ())) hm)⟩⟩
+    · right; refine relHom_ext fun m ⟨⟩ => ⟨fun h => by
+        rcases (rel_coKlRestr_rel _ _ _ _).mp h with ⟨n, hpn, ha⟩
+        have hn : n = ctrU1 := congrArg (fun p => p.2.1) ((rel_uncurryElem_rel ctrAZ _ _).mp ha)
+        exact he₂ ((ctrProm1 e₂).mp (hn ▸ hpn)), fun h => ((relHom_zero_rel m ()).mp h).elim⟩
+
+private abbrev ctrFExpr :=
+  let X := (bang (C := RelCat.{0})).obj (semType errSemG errBase)
+  ctr (semType errSemG errBase) ≫ (𝟙 X ⊗ₘ (ctr (semType errSemG errBase) ≫
+    (𝟙 X ⊗ₘ (wkn (semType errSemG errBase) ≫ (seelyUnit (C := RelCat.{0})).hom ≫ ctrAZ)) ≫
+    (ihom.ev X).app (semType errSemG (.arr errBase errBase)))) ≫
+    (ihom.ev X).app (semType errSemG errBase)
+
+private theorem ctrF_eq : ctrF = ctrFExpr := by
+  dsimp only [ctrF, ctrM, ctrFExpr]; rw [evalSTerm_app, evalSTerm_app, evalSTerm_var, evalSTerm_var,
+    varToCtxVar_here, varToCtxVar_there, varToCtxVar_here, fixOthers_evalApp, fixOthers_evalApp,
+    fixOthers_ctxProj_self, fixOthers_ctxProj_ne _ .here (.there .here) (by simp), prom_d,
+    ElemTuple.get_here]
+
+private theorem ctrF_not_bowtie :
+    ¬ ctrBowtieBase errBase ctrF (dualMap (pushforwardAt ctrF ctrAY)) := by
+  let X := (bang (C := RelCat.{0})).obj (semType errSemG errBase)
+  have hev (Y : RelCat.{0}) p y : (p, y) ∈ ((ihom.ev X).app Y).rel ↔ p.2 = (p.1, y) := by
+    have h := relCat_uncurry_rel (𝟙 (X ⟶[RelCat.{0}] Y)) p y
+    rw [MonoidalClosed.uncurry_id_eq_ev] at h; exact h.trans (RelCat.Hom.rel_id_apply₂ p.2 _)
+  have hf_rel : ∀ m : Multiset Unit, (m, ()) ∈ ctrF.rel ↔ m = ctrU1 + ctrU1 := fun m => by
+    rw [ctrF_eq]; constructor
+    · rintro ⟨⟨(m₁ : Multiset Unit), (m₂ : Multiset Unit)⟩, hm, ⟨(m₁' : Multiset Unit), p⟩,
+        ⟨hm1, ⟨⟨(k₁ : Multiset Unit), (k₂ : Multiset Unit)⟩, hk, ⟨(k₁' : Multiset Unit), q⟩,
+          ⟨hk1, ⟨⟨⟨⟩⟩, hk2, ⟨_, _, haZ⟩⟩⟩, hev1⟩⟩, hev2⟩
+      change m = m₁ + m₂ at hm; change m₂ = k₁ + k₂ at hk; change k₂ = 0 at hk2
+      have hq : (k₁', p) = (ctrU1, (ctrU1, ())) := ((hev _ _ _).mp hev1).symm.trans haZ
+      have hp : (m₁', ()) = (ctrU1, ()) := ((hev _ _ _).mp hev2).symm.trans (congrArg Prod.snd hq)
+      rw [hm, (RelCat.Hom.rel_id_apply₂ m₁ m₁').mp hm1, hk, (RelCat.Hom.rel_id_apply₂ k₁ k₁').mp
+        hk1, hk2, add_zero, (by exact congrArg Prod.fst hp : m₁' = ctrU1),
+        (by exact congrArg Prod.fst hq : k₁' = ctrU1)]
+    · rintro rfl; exact ⟨(ctrU1, ctrU1), rfl, (ctrU1, (ctrU1, ())), ⟨rfl, ⟨(ctrU1,
+        (0 : Multiset Unit)), (add_zero ctrU1).symm, (ctrU1, (ctrU1, (ctrU1, ()))),
+        ⟨rfl, ⟨ULift.up PUnit.unit, rfl, relZero0, rfl, rfl⟩⟩, (hev _ _ _).mpr rfl⟩⟩,
+        (hev _ _ _).mpr rfl⟩
+  have hpf : ((), ()) ∈ (pushforwardAt ctrF ctrAY).rel := by
+    rw [pushforwardAt_def, partialDeriv_def, derivingTrans_def, bangPt_def]
+    exact ⟨((), ULift.up PUnit.unit), rfl, ((), ctrU1), ⟨rfl, relZero0, rfl,
+      (ctrProm1 ctrAY).mpr trivial⟩, ctrU1 + ctrU1, ⟨(ctrU1, ctrU1), ⟨rfl, rfl⟩, rfl⟩,
+      (hf_rel _).mpr rfl⟩
+  rw [ctrBowtieBase]; rintro (h0 | ⟨w, _, hd, _⟩)
+  · exact (relHom_zero_rel.{0} () ()).mp
+      ((congrArg (fun u => ((), ()) ∈ u.rel) h0).mp (by rw [dualMap_def]; exact hpf))
+  · have h1 : (ctrU1, ()) ∈ ctrF.rel := (congrArg (fun u => (ctrU1, ()) ∈ u.rel) hd).mpr
+      (by simp only [ctrEvalVec, ctrEvalVecLin, Category.comp_id]; rfl)
+    exact absurd (congrArg Multiset.card ((hf_rel ctrU1).mp h1)) (by decide)
 
 /-- **Erratum counterexample to Theorem 2.6(2) and Corollary 2.7 without `BowtieFstIrrel`**
-(`main.tex` lines 473–489, 550–552): in `RelCat.{0}` over `⟨Unit⟩` with the bilinear term
-`M = z y y` in `Γ = [α → α → α, α]` and `j = y`, there exist ground relations `(simBase,
-bowtieBase)` satisfying ALL standing closure rules of `GroundRules` (Figure `fig:rules`), a
-related substitution `simTuple σ as`, and a related continuation `bowtieRel K h g`, for which
-BOTH the conclusion of Corollary 2.7 (`dial_rev_cor`) AND the conclusion of Theorem 2.6(2)
-(`main_logical_relations_counter`) fail. -/
+(`main.tex` lines 473–489, 550–552): in `RelCat.{0}` over `⟨Unit⟩` with `M = z y y` and `j = y`,
+there exist `simBase`, `bowtieBase` satisfying `GroundRules` (Figure `fig:rules`), `simTuple σ
+as`, and `bowtieRel K h g`, for which BOTH `dial_rev_cor` AND `main_logical_relations_counter`
+fail. -/
 theorem main_logical_relations_counterexample :
     let B0 : SType Unit := errBase
     let Bin : SType Unit := .arr B0 (.arr B0 B0)
@@ -1392,105 +1402,92 @@ theorem main_logical_relations_counterexample :
           (prom h ≫ fixOthers (evalSTerm errSemG M) as (varToCtxVar errSemG j))
           (dualMap (pushforwardAt (fixOthers (evalSTerm errSemG M) as (varToCtxVar errSemG j))
             (as.get (varToCtxVar errSemG j))) ≫ g) := by
-  intro B0 Bin Γ M j Δ₀
-  let u1 : Multiset Unit := {()}
-  let aZ : (bang (C := RelCat.{0})).obj (0 : RelCat.{0}) ⟶ semType errSemG Bin :=
-    RelCat.Hom.ofRel { mp | mp.2 = (u1, (u1, ())) }
-  let aY : (bang (C := RelCat.{0})).obj (0 : RelCat.{0}) ⟶ semType errSemG B0 :=
-    RelCat.Hom.ofRel { _p | True }
-  let as : ElemTuple (semCtx errSemG Γ) := .cons aZ (.cons aY .nil)
-  let σ : ∀ {D : SType Unit}, Var Γ D → PTerm Δ₀ (WType id id D) := fun {D} _ => ctrInhabW D
-  let f := fixOthers (evalSTerm errSemG M) as (varToCtxVar errSemG j)
-  let X := (bang (C := RelCat.{0})).obj (semType errSemG B0)
-  have hprom1 : ∀ (e : (bang (C := RelCat.{0})).obj (0 : RelCat.{0}) ⟶ semType errSemG B0),
-      (relZero0, u1) ∈ (prom e).rel ↔ (relZero0, ()) ∈ e.rel := fun e => by
-    rw [prom_def]; refine (RelCat.Hom.rel_comp_apply₂ _ _ _ _).trans ⟨fun ⟨M, _, hr⟩ => ?_,
-      fun he => ⟨({relZero0} : Multiset (Multiset (@id (Type 0) (0 : RelCat.{0})))),
-        (Multiset.sum_singleton relZero0).symm, ?_⟩⟩
-    · change Multiset.Rel (fun k b => (k, b) ∈ e.rel) M (() ::ₘ 0) at hr
-      rcases Multiset.rel_cons_right.mp hr with ⟨k, _, hk, _, _⟩; exact rel_eq_zero0 k ▸ hk
-    · exact Multiset.Rel.cons (r := fun (k : Multiset (@id (Type 0) (0 : RelCat.{0}))) b =>
-        (k, b) ∈ e.rel) he .zero
-  have hD_or_0 : ∀ (u : X ⟶ semType errSemG B0)
-      (e : (bang (C := RelCat.{0})).obj (0 : RelCat.{0}) ⟶ semType errSemG B0),
-      (u = d (semType errSemG B0) ∨ u = 0) →
-      ctrBowtieBase B0 u (dualMap (pushforwardAt u e)) := by
-    rintro u e (rfl | rfl) <;> rw [ctrBowtieBase]
-    · dsimp only [B0]; exact Or.inr ⟨(), by rw [ctrArgsOk]; trivial, by simp [ctrEvalVec,
-        ctrEvalVecLin], by simp [ctrEvalVecLin, pushforwardAt_d, dualMap_id]⟩
-    · left; simp [pushforwardAt_def, partialDeriv_def]
-  have hnot : ¬ ctrBowtieBase B0 f (dualMap (pushforwardAt f aY)) := by
-    have hf_eq : f = ctr (semType errSemG B0) ≫ (𝟙 X ⊗ₘ (ctr (semType errSemG B0) ≫
-        (𝟙 X ⊗ₘ (wkn (semType errSemG B0) ≫ (seelyUnit (C := RelCat.{0})).hom ≫ aZ)) ≫
-        (ihom.ev X).app (semType errSemG (.arr B0 B0)))) ≫
-        (ihom.ev X).app (semType errSemG B0) := by
-      dsimp only [f, M, X, j, as]; rw [evalSTerm_app, evalSTerm_app, evalSTerm_var, evalSTerm_var,
-        varToCtxVar_here, varToCtxVar_there, varToCtxVar_here, fixOthers_evalApp, fixOthers_evalApp,
-        fixOthers_ctxProj_self, fixOthers_ctxProj_ne _ .here (.there .here) (by simp), prom_d,
-        ElemTuple.get_here]
-    have hev : ∀ (Y : RelCat.{0}) (p : @id (Type 0) X × (@id (Type 0) X × @id (Type 0) Y))
-        (y : @id (Type 0) Y), (p, y) ∈ ((ihom.ev X).app Y).rel ↔ p.2 = (p.1, y) := by
-      intro Y p y; have h := relCat_uncurry_rel (𝟙 (X ⟶[RelCat.{0}] Y)) p y
-      rw [MonoidalClosed.uncurry_id_eq_ev] at h; exact h.trans (RelCat.Hom.rel_id_apply₂ p.2 _)
-    have hf_rel : ∀ m : Multiset Unit, (m, ()) ∈ f.rel ↔ m = u1 + u1 := fun m => by
-      rw [hf_eq]; constructor
-      · rintro ⟨⟨(m₁ : Multiset Unit), (m₂ : Multiset Unit)⟩, hm, ⟨(m₁' : Multiset Unit), p⟩,
-          ⟨hm1, ⟨⟨(k₁ : Multiset Unit), (k₂ : Multiset Unit)⟩, hk, ⟨(k₁' : Multiset Unit), q⟩,
-            ⟨hk1, ⟨⟨⟨⟩⟩, hk2, ⟨_, _, haZ⟩⟩⟩, hev1⟩⟩, hev2⟩
-        change m = m₁ + m₂ at hm; change m₂ = k₁ + k₂ at hk; change k₂ = 0 at hk2
-        have hq : (k₁', p) = (u1, (u1, ())) := ((hev _ _ _).mp hev1).symm.trans haZ
-        have hp : (m₁', ()) = (u1, ()) := ((hev _ _ _).mp hev2).symm.trans (congrArg Prod.snd hq)
-        rw [hm, (RelCat.Hom.rel_id_apply₂ m₁ m₁').mp hm1, hk,
-          (RelCat.Hom.rel_id_apply₂ k₁ k₁').mp hk1, hk2, add_zero,
-          (by exact congrArg Prod.fst hp : m₁' = u1), (by exact congrArg Prod.fst hq : k₁' = u1)]
-      · rintro rfl; exact ⟨(u1, u1), rfl, (u1, (u1, ())), ⟨rfl, ⟨(u1, (0 : Multiset Unit)),
-          (add_zero u1).symm, (u1, (u1, (u1, ()))), ⟨rfl, ⟨ULift.up PUnit.unit, rfl, relZero0,
-            rfl, rfl⟩⟩, (hev _ _ _).mpr rfl⟩⟩, (hev _ _ _).mpr rfl⟩
-    have hpf : ((), ()) ∈ (pushforwardAt f aY).rel := by
-      rw [pushforwardAt_def, partialDeriv_def, derivingTrans_def, bangPt_def]
-      exact ⟨((), ULift.up PUnit.unit), rfl, ((), u1),
-        ⟨rfl, relZero0, rfl, (hprom1 aY).mpr trivial⟩, u1 + u1, ⟨(u1, u1), ⟨rfl, rfl⟩, rfl⟩,
-        (hf_rel _).mpr rfl⟩
-    rw [ctrBowtieBase]; rintro (h0 | ⟨w, _, hd, _⟩)
-    · exact (relHom_zero_rel.{0} () ()).mp
-        ((congrArg (fun u => ((), ()) ∈ u.rel) h0).mp (by rw [dualMap_def]; exact hpf))
-    · have h1 : (u1, ()) ∈ f.rel := (congrArg (fun u => (u1, ()) ∈ u.rel) hd).mpr
-        (by dsimp only [B0]; simp only [ctrEvalVec, ctrEvalVecLin, Category.comp_id]; rfl)
-      exact absurd (congrArg Multiset.card ((hf_rel u1).mp h1)) (by decide)
-  refine ⟨fun _ _ _ => True, fun _ A _ f g => ctrBowtieBase A f g, σ, as,
-    .lam (.ret (.var .here)), d (semType errSemG B0), 𝟙 _, ctrGroundRules, ?_,
-    bowtieRel_d errSemG id id ctrGroundRules B0, ?_, ?_⟩
-  · have haZ : ctrSim Bin aZ := by
-      rw [ctrSim]; intro e₁ _; refine ⟨?_, ?_⟩
-      · rw [ctrSim]; intro e₂ _; refine ⟨by rw [ctrSim]; trivial, ?_⟩
-        rw [ctrBowtie]; refine hD_or_0 _ e₂ ?_; by_cases he₁ : (relZero0, ()) ∈ e₁.rel
-        · left; refine relHom_ext fun m ⟨⟩ => (rel_uncurryElem_rel _ _ _).trans ⟨fun h => ?_,
-            fun hm => (rel_coKlRestr_rel aZ e₁ relZero0 (m, ())).mpr ⟨u1, (hprom1 e₁).mpr he₁,
-              by change (u1, (m, ())) = _; exact congrArg (u1, ·, ()) hm⟩⟩
-          rcases (rel_coKlRestr_rel aZ e₁ relZero0 (m, ())).mp h with ⟨_, _, ha⟩
-          have hm : m = u1 := congrArg (fun p => p.2.1) ha; exact hm
-        · right; refine relHom_ext fun m ⟨⟩ =>
-            ⟨fun h => ?_, fun h => ((relHom_zero_rel m ()).mp h).elim⟩
-          rcases (rel_coKlRestr_rel aZ e₁ relZero0 (m, ())).mp
-            ((rel_uncurryElem_rel _ _ _).mp h) with ⟨n, hpn, ha⟩
-          have hn : n = u1 := congrArg Prod.fst ha; exact he₁ ((hprom1 e₁).mp (hn ▸ hpn))
-      · rw [ctrBowtie]; intro e₂ _
-        rw [ctrBowtie, dualHom_dualMap, pushforwardAt_coKlRestr]; refine hD_or_0 _ e₁ ?_
-        by_cases he₂ : (relZero0, ()) ∈ e₂.rel
-        · left; refine relHom_ext fun m ⟨⟩ => (rel_coKlRestr_rel _ _ _ _).trans
-            ⟨fun ⟨_, _, ha⟩ => congrArg Prod.fst ((rel_uncurryElem_rel aZ _ _).mp ha),
-             fun hm => ⟨u1, (hprom1 e₂).mpr he₂, (rel_uncurryElem_rel aZ _ _).mpr
-               (by change (m, (u1, ())) = _; exact congrArg (·, (u1, ())) hm)⟩⟩
-        · right; refine relHom_ext fun m ⟨⟩ =>
-            ⟨fun h => ?_, fun h => ((relHom_zero_rel m ()).mp h).elim⟩
-          rcases (rel_coKlRestr_rel _ _ _ _).mp h with ⟨n, hpn, ha⟩
-          have hn : n = u1 := congrArg (fun p => p.2.1) ((rel_uncurryElem_rel aZ _ _).mp ha)
-          exact he₂ ((hprom1 e₂).mp (hn ▸ hpn))
-    rw [simTuple_def]; intro D x; dsimp only [Γ] at x; cases x with
-    | here => rw [varToCtxVar_here, ElemTuple.get_here]; exact ((ctrRel_iff Bin).1 _ aZ).mpr haZ
+  refine ⟨fun _ _ _ => True, fun _ A _ f g => ctrBowtieBase A f g, fun {D} _ => ctrInhabW D,
+    .cons ctrAZ (.cons ctrAY .nil), .lam (.ret (.var .here)), d (semType errSemG errBase), 𝟙 _,
+    ctrGroundRules, ?_, bowtieRel_d errSemG id id ctrGroundRules errBase, ?_, ?_⟩
+  · rw [simTuple_def]; intro D x; cases x with
+    | here =>
+      rw [varToCtxVar_here, ElemTuple.get_here]; exact ((ctrRel_iff _).1 _ ctrAZ).mpr ctrAZ_sim
     | there x => cases x with | here => exact (simRel_base ..).mpr trivial | there x => nomatch x
-  · intro hbot; rw [bowtieRel_base] at hbot; exact hnot (by simpa [f, as, j] using hbot)
-  · intro hbot; rw [bowtieRel_base] at hbot; exact hnot (by simpa [f, as, j, prom_d] using hbot)
+  · intro hbot; exact ctrF_not_bowtie (by simpa [ctrF, ctrM] using (bowtieRel_base ..).mp hbot)
+  · intro hbot
+    exact ctrF_not_bowtie (by simpa [ctrF, ctrM, prom_d] using (bowtieRel_base ..).mp hbot)
+
+private theorem ctrM1_eq :
+    let M1 : STerm [.arr errBase (.arr errBase errBase)] (.arr errBase errBase) :=
+      .lam (.app (.app (.var (.there .here)) (.var .here)) (.var .here))
+    uncurryElem (evalAt (evalSTerm errSemG M1) (.cons ctrAZ .nil)) = ctrF := by
+  intro M1; rw [evalSTerm_lam, uncurryElem_evalAt_ctxLam _ _ ctrAY, ctrF_eq]; dsimp only [M1,
+    ctrFExpr]; rw [evalSTerm_app, evalSTerm_app, evalSTerm_var, evalSTerm_var, varToCtxVar_here,
+    varToCtxVar_there, varToCtxVar_here, fixOthers_evalApp, fixOthers_evalApp,
+    fixOthers_ctxProj_self, fixOthers_ctxProj_ne _ (.there .here) .here (by simp), prom_d,
+    ElemTuple.get_there, ElemTuple.get_here]
+
+/-- **Counterexample to Theorem 2.6(1) without `BowtieFstIrrel`** (`main.tex` line 456) on
+`M = λ w. z w w` in `RelCat.{0}` under `ctrGroundRules`. -/
+theorem main_logical_relations_part1_counterexample :
+    let B0 : SType Unit := errBase
+    let Bin : SType Unit := .arr B0 (.arr B0 B0)
+    let Γ : List (SType Unit) := [Bin]
+    let M : STerm Γ (.arr B0 B0) :=
+      .lam (.app (.app (.var (.there .here)) (.var .here)) (.var .here))
+    let Δ₀ : List (PType Unit) := [.base ()]
+    ∃ (simBase : SimBase errSemG id id Δ₀) (bowtieBase : BowtieBase errSemG id id Δ₀)
+      (σ : ∀ {D : SType Unit}, Var Γ D → PTerm Δ₀ (WType id id D))
+      (as : ElemTuple (semCtx errSemG Γ)),
+      GroundRules errSemG id id simBase bowtieBase ∧
+      simTuple errSemG id id simBase bowtieBase σ as ∧
+      ¬ simRel errSemG id id simBase bowtieBase (.arr B0 B0)
+          ((M.dialW id id).subst (toWSubst id id σ)) (evalAt (evalSTerm errSemG M) as) := by
+  refine ⟨fun _ _ _ => True, fun _ A _ f g => ctrBowtieBase A f g, fun {D} _ => ctrInhabW D,
+    .cons ctrAZ .nil, ctrGroundRules, ?_, ?_⟩
+  · rw [simTuple_def]; intro D x; cases x with
+    | here =>
+      rw [varToCtxVar_here, ElemTuple.get_here]; exact ((ctrRel_iff _).1 _ ctrAZ).mpr ctrAZ_sim
+    | there x => nomatch x
+  · intro hsim; have hsim' := ((ctrRel_iff _).1 _ _).mp hsim; rw [ctrSim] at hsim'
+    have hbow := (hsim' ctrAY (by rw [ctrSim]; trivial)).2
+    rw [ctrM1_eq, ctrBowtie] at hbow; exact ctrF_not_bowtie hbow
+
+/-- **Counterexample to parameterized Remark 2.8 without `BowtieFstIrrel`**: both Part 1 and
+Part 2 of `dial_rev_single_var_ctx` fail on `RelCat.{0}` under `ctrGroundRules`. -/
+theorem dial_rev_single_var_ctx_counterexample :
+    let B0 : SType Unit := errBase
+    let Bin : SType Unit := .arr B0 (.arr B0 B0)
+    let M₁ : STerm [Bin] (.arr B0 B0) :=
+      .lam (.app (.app (.var (.there .here)) (.var .here)) (.var .here))
+    let M₂ : STerm [B0] (.arr Bin B0) :=
+      .lam (.app (.app (.var .here) (.var (.there .here))) (.var (.there .here)))
+    let Δ₀ : List (PType Unit) := [.base ()]
+    ∃ (simBase : SimBase errSemG id id Δ₀) (bowtieBase : BowtieBase errSemG id id Δ₀)
+      (N₂ : PTerm Δ₀ (WType id id B0))
+      (a₂ : (bang (C := RelCat.{0})).obj (0 : RelCat.{0}) ⟶ semType errSemG B0),
+      GroundRules errSemG id id simBase bowtieBase ∧
+      simRel errSemG id id simBase bowtieBase B0 N₂ a₂ ∧
+      ¬ simRel errSemG id id simBase bowtieBase (.arr Bin (.arr B0 B0))
+          (((STerm.lam M₁).dialW id id).ren nilPRen) (evalSTerm errSemG (.lam M₁)) ∧
+      ¬ bowtieRel errSemG id id simBase bowtieBase (.arr Bin B0) B0
+          (.app (.lam ((M₂.dialC id id .here).ren (liftRen nilPRen))) N₂)
+          (evalSingle errSemG M₂) (dualMap (pushforwardAt (evalSingle errSemG M₂) a₂)) := by
+  refine ⟨fun _ _ _ => True, fun _ A _ f g => ctrBowtieBase A f g, ctrInhabW errBase, ctrAY,
+    ctrGroundRules, (simRel_base ..).mpr trivial, ?_, ?_⟩
+  · intro hsim
+    let M₁ : STerm [.arr errBase (.arr errBase errBase)] (.arr errBase errBase) :=
+      .lam (.app (.app (.var (.there .here)) (.var .here)) (.var .here))
+    have hsim' := ((ctrRel_iff _).1 _ _).mp hsim; rw [ctrSim] at hsim'
+    have h1 := (hsim' ctrAZ ctrAZ_sim).1
+    rw [evalSTerm_lam, ← evalAt_nil (ctxLam (evalSTerm errSemG M₁)), coKlRestr_evalAt_ctxLam,
+      ctrSim] at h1
+    have hbow := (h1 ctrAY (by rw [ctrSim]; trivial)).2
+    rw [ctrM1_eq, ctrBowtie] at hbow; exact ctrF_not_bowtie hbow
+  · intro hbow; have hbow' := ((ctrRel_iff _).2 _ _ _ _).mp hbow; rw [ctrBowtie] at hbow'
+    have h0 := hbow' ctrAZ ctrAZ_sim
+    rw [show (((STerm.var .here).app (.var (.there .here))).app (.var (.there .here))) =
+      ctrM from rfl, dualHom_dualMap, evalSingle_eq_fixOthers, evalSTerm_lam,
+      coKlRestr_fixOthers_ctxLam, ← ElemTuple.get_here ctrAY .nil,
+      restr_pushforwardAt_fixOthers_ctxLam, ElemTuple.get_here] at h0
+    change ctrBowtie _ _ ctrF (dualMap (pushforwardAt ctrF ctrAY)) at h0
+    rw [ctrBowtie] at h0; exact ctrF_not_bowtie h0
 
 end MainTheoremCounterexample
 

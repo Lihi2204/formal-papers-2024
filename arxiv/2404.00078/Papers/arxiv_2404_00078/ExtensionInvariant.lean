@@ -247,8 +247,8 @@ private lemma measurableSet_infSkyscraper_piece {Sq : Type*} [Finite Sq] [Measur
 
 lemma infSkyscraper_subset_Ico {Sq : Type*} (P : DissipativeSystem Sq) (α : ℝ) :
     infSkyscraper P α ⊆ univ ×ˢ Ico 0 1 := by
-  rw [infSkyscraper_def]; refine iUnion_subset fun p ↦ ?_
-  rw [infSkyscraper_piece_eq]; exact inter_subset_right
+  rw [infSkyscraper_def P α]; refine iUnion_subset fun p ↦ ?_
+  rw [infSkyscraper_piece_eq P α]; exact inter_subset_right
 
 private lemma not_mem_returnLevelSet_of_lt {Sq : Type*} {P : DissipativeSystem Sq} {α : ℝ}
     {q₁ q₂ : Sq × ℝ} {n₁ n₂ k₁ k₂ : ℕ}

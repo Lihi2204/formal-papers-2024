@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shikhamoni Nath, Arpan Chandra Mazumder,
    Dhiren Kumar Basnet, "Primitive normal pairs with prescribed traces over finite fields",
-   arXiv:2405.19068 (v1), https://arxiv.org/abs/2405.19068. Original paper copyright (c) 2024 the
+   arXiv:2405.19068 (v4), https://arxiv.org/abs/2405.19068. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the square-free divisor-count bounds $W(t)$, $W(q^m - 1)$, and $W(g)$ from
 Section 5 of *Primitive normal pairs with prescribed traces over finite fields*
-(`arXiv:2405.19068v1`), together with a counterexample to the strict inequality in the $W(t)$
+(`arXiv:2405.19068v4`), together with a counterexample to the strict inequality in the $W(t)$
 theorem and its sharp $\le$ repair, under standard Lean axioms.
 
 ## Main declarations
@@ -40,7 +40,7 @@ theorem and its sharp $\le$ repair, under standard Lean axioms.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2405.19068v1`):
+* `main.tex` (`arXiv:2405.19068v4`):
   * Divisor-count theorem (`main.tex:356-358`): `not_sqfreeDivCount_strict_lt`,
     `sqfreeDivCount_le_D_mul_rpow`.
   * Remark on $W(q^m - 1)$, $D(5^{km} - 1)$, and $W(x^m - 1)$ (`main.tex:360-402`):

@@ -34,7 +34,7 @@ sign and Kasteleyn blowup sign factorization arguments of Section IV.B in Sri Ta
      (main text line 784, showing wires in the same slot never cross).
    - Edge, black-ramp, and white-ramp crossing finsets `racetrackEdgeCrossings`,
      `racetrackBlackRampCrossings`, `racetrackWhiteRampCrossings`, and total crossing count
-     `racetrackTotalCrossings`, proving `\label{item:blowup_loop_projection}`:
+     `racetrackTotalCrossings`, proving item 4(c)(iii) (`main.tex:786`):
      `racetrackTotalCrossings M R = M.totalInversions R.ciliation` and
      `(-1 : ℤˣ) ^ racetrackTotalCrossings M R = M.blowupSignUnits R.ciliation`.
 2. **Algebraic Kasteleyn blowup sign factorization (`main.tex:817-836`)**:
@@ -45,8 +45,7 @@ sign and Kasteleyn blowup sign factorization arguments of Section IV.B in Sri Ta
      racetrack crossing sign `M.blowupSignUnits R.ciliation`, and the discrete spin quadratic
      refinement sign
      `(-1) ^ (kasteleynQuadRefinement R ε (toSurfaceHomology Γ (blowupDiffCycle M R))).val`.
-3. **Crossing-resolution spin sign theorem (`main.tex:919-958`, Lemma
-   `\ref{lem:resolving_intersection}`)**:
+3. **Crossing-resolution spin sign theorem (`main.tex:919-958`, Lemma 6 & Lemma 10)**:
    - Builds on `RacetrackLoops` (`racetrackLoops`, `racetrackLoopWinding`,
      `prod_racetrackLoops_loopSpinSign_eq_canonical`, `prod_loopSpinSign_after_resolutions`) and
      `RacetrackResolution` (`exists_racetrack_crossingResolutionTrace`) to prove
@@ -87,9 +86,8 @@ sign and Kasteleyn blowup sign factorization arguments of Section IV.B in Sri Ta
 
 ## Source correspondence
 
-- `main.tex`, `arXiv:2408.12066v1`, Section IV.A (lines 738–790,
-  item `\label{item:blowup_loop_projection}`, Figs. `racetrack.pdf`, `racetrack_and_examples.pdf`)
-  and Section IV.B (lines 817–836 and 919–958).
+- `main.tex`, `arXiv:2408.12066v1`, Section IV.A (lines 738–790, item 4(c)(iii) at line 786,
+  Figs. `racetrack.pdf`, `racetrack_and_examples.pdf`) and Section IV.B (lines 817–836, 919–958).
 -/
 
 public section
@@ -295,8 +293,7 @@ def racetrackEdgeCrossings {Γ : BipartiteRibbonGraph.{u}} {N : ℕ} (M : Blowup
 theorem racetrackEdgeCrossings_def {Γ : BipartiteRibbonGraph.{u}} {N : ℕ}
     (M : BlowupMatching Γ N) (e : Γ.E) :
     racetrackEdgeCrossings M e =
-      (M.edgePairs e ×ˢ M.edgePairs e).filter fun p ↦ EdgeSegmentCrosses p.1 p.2 := by
-  rfl
+      (M.edgePairs e ×ˢ M.edgePairs e).filter fun p ↦ EdgeSegmentCrosses p.1 p.2 := by rfl
 
 /-- Membership characterization for `racetrackEdgeCrossings`. -/
 @[simp]
@@ -304,7 +301,7 @@ theorem mem_racetrackEdgeCrossings {Γ : BipartiteRibbonGraph.{u}} {N : ℕ}
     (M : BlowupMatching Γ N) (e : Γ.E) (p : RacetrackEdgeSegment N × RacetrackEdgeSegment N) :
     p ∈ racetrackEdgeCrossings M e ↔
       p.1 ∈ M.edgePairs e ∧ p.2 ∈ M.edgePairs e ∧ EdgeSegmentCrosses p.1 p.2 := by
-  simp [racetrackEdgeCrossings_def, and_assoc]
+  simp [racetrackEdgeCrossings_def M e, and_assoc]
 
 /-- Edge crossings in the racetrack above `e` equal `M.edgeInversions e`. -/
 theorem card_racetrackEdgeCrossings {Γ : BipartiteRibbonGraph.{u}} {N : ℕ}
@@ -323,8 +320,7 @@ noncomputable def racetrackBlackRamps {Γ : BipartiteRibbonGraph.{u}} {N : ℕ}
 theorem racetrackBlackRamps_def {Γ : BipartiteRibbonGraph.{u}} {N : ℕ}
     (M : BlowupMatching Γ N) (R : DimerCover Γ) (b : Γ.B) :
     racetrackBlackRamps M R b =
-      Finset.univ.image fun i : Fin N ↦ (M.blackSlot R.ciliation b i, i) := by
-  rfl
+      Finset.univ.image fun i : Fin N ↦ (M.blackSlot R.ciliation b i, i) := by rfl
 
 /-- Membership characterization for `racetrackBlackRamps`. -/
 @[simp]
@@ -349,8 +345,7 @@ theorem racetrackBlackRampCrossings_def {Γ : BipartiteRibbonGraph.{u}} {N : ℕ
     (M : BlowupMatching Γ N) (R : DimerCover Γ) (b : Γ.B) :
     racetrackBlackRampCrossings M R b =
       (racetrackBlackRamps M R b ×ˢ racetrackBlackRamps M R b).filter fun p ↦
-        RampCrosses p.1 p.2 := by
-  rfl
+        RampCrosses p.1 p.2 := by rfl
 
 /-- Membership characterization for `racetrackBlackRampCrossings`. -/
 @[simp]
@@ -360,7 +355,7 @@ theorem mem_racetrackBlackRampCrossings {Γ : BipartiteRibbonGraph.{u}} {N : ℕ
     p ∈ racetrackBlackRampCrossings M R b ↔
       p.1 ∈ racetrackBlackRamps M R b ∧ p.2 ∈ racetrackBlackRamps M R b ∧
         RampCrosses p.1 p.2 := by
-  simp [racetrackBlackRampCrossings_def, and_assoc]
+  simp [racetrackBlackRampCrossings_def M R b, and_assoc]
 
 /-- Black-ramp crossings at `b` equal `M.blackVertexInversions R.ciliation b`. -/
 theorem card_racetrackBlackRampCrossings {Γ : BipartiteRibbonGraph.{u}} {N : ℕ}
@@ -401,8 +396,7 @@ noncomputable def racetrackWhiteRamps {Γ : BipartiteRibbonGraph.{u}} {N : ℕ}
 theorem racetrackWhiteRamps_def {Γ : BipartiteRibbonGraph.{u}} {N : ℕ}
     (M : BlowupMatching Γ N) (R : DimerCover Γ) (w : Γ.W) :
     racetrackWhiteRamps M R w =
-      Finset.univ.image fun j : Fin N ↦ (M.whiteSlot R.ciliation w j, j) := by
-  rfl
+      Finset.univ.image fun j : Fin N ↦ (M.whiteSlot R.ciliation w j, j) := by rfl
 
 /-- Membership characterization for `racetrackWhiteRamps`. -/
 @[simp]
@@ -427,8 +421,7 @@ theorem racetrackWhiteRampCrossings_def {Γ : BipartiteRibbonGraph.{u}} {N : ℕ
     (M : BlowupMatching Γ N) (R : DimerCover Γ) (w : Γ.W) :
     racetrackWhiteRampCrossings M R w =
       (racetrackWhiteRamps M R w ×ˢ racetrackWhiteRamps M R w).filter fun p ↦
-        RampCrosses p.1 p.2 := by
-  rfl
+        RampCrosses p.1 p.2 := by rfl
 
 /-- Membership characterization for `racetrackWhiteRampCrossings`. -/
 @[simp]
@@ -438,7 +431,7 @@ theorem mem_racetrackWhiteRampCrossings {Γ : BipartiteRibbonGraph.{u}} {N : ℕ
     p ∈ racetrackWhiteRampCrossings M R w ↔
       p.1 ∈ racetrackWhiteRamps M R w ∧ p.2 ∈ racetrackWhiteRamps M R w ∧
         RampCrosses p.1 p.2 := by
-  simp [racetrackWhiteRampCrossings_def, and_assoc]
+  simp [racetrackWhiteRampCrossings_def M R w, and_assoc]
 
 /-- White-ramp crossings at `w` equal `M.whiteVertexInversions R.ciliation w`. -/
 theorem card_racetrackWhiteRampCrossings {Γ : BipartiteRibbonGraph.{u}} {N : ℕ}
@@ -483,14 +476,13 @@ theorem racetrackTotalCrossings_def {Γ : BipartiteRibbonGraph.{u}} {N : ℕ}
     racetrackTotalCrossings M R =
       (∑ e : Γ.E, (racetrackEdgeCrossings M e).card) +
         (∑ b : Γ.B, (racetrackBlackRampCrossings M R b).card) +
-        (∑ w : Γ.W, (racetrackWhiteRampCrossings M R w).card) := by
-  rfl
+        (∑ w : Γ.W, (racetrackWhiteRampCrossings M R w).card) := by rfl
 
 /-- Total crossings in the racetrack projection equal `M.totalInversions R.ciliation`. -/
 theorem racetrackTotalCrossings_eq_totalInversions {Γ : BipartiteRibbonGraph.{u}} {N : ℕ}
     (M : BlowupMatching Γ N) (R : DimerCover Γ) :
     racetrackTotalCrossings M R = M.totalInversions R.ciliation := by
-  rw [racetrackTotalCrossings_def, M.totalInversions_def]
+  rw [racetrackTotalCrossings_def M R, M.totalInversions_def R.ciliation]
   simp_rw [card_racetrackEdgeCrossings, card_racetrackBlackRampCrossings,
     card_racetrackWhiteRampCrossings]
 
@@ -499,14 +491,15 @@ theorem racetrackTotalCrossings_eq_totalInversions {Γ : BipartiteRibbonGraph.{u
 theorem neg_one_pow_racetrackTotalCrossings_units {Γ : BipartiteRibbonGraph.{u}} {N : ℕ}
     (M : BlowupMatching Γ N) (R : DimerCover Γ) :
     (-1 : ℤˣ) ^ racetrackTotalCrossings M R = M.blowupSignUnits R.ciliation := by
-  rw [racetrackTotalCrossings_eq_totalInversions, M.blowupSignUnits_eq_neg_one_pow]
+  rw [racetrackTotalCrossings_eq_totalInversions M R,
+    M.blowupSignUnits_eq_neg_one_pow R.ciliation]
 
 /-- Integer crossing sign `(-1 : ℤ) ^ racetrackTotalCrossings M R` equals
 `M.blowupSign R.ciliation`. -/
 theorem neg_one_pow_racetrackTotalCrossings {Γ : BipartiteRibbonGraph.{u}} {N : ℕ}
     (M : BlowupMatching Γ N) (R : DimerCover Γ) :
     (-1 : ℤ) ^ racetrackTotalCrossings M R = M.blowupSign R.ciliation := by
-  rw [racetrackTotalCrossings_eq_totalInversions, M.blowupSign_eq_neg_one_pow]
+  rw [racetrackTotalCrossings_eq_totalInversions M R, M.blowupSign_eq_neg_one_pow R.ciliation]
 
 /-- The lifted reference matching `R.liftBlowup N` has zero racetrack crossings. -/
 @[simp]
@@ -583,8 +576,8 @@ theorem neg_one_pow_kasteleynQuadRefinement_blowupDiff {Γ : BipartiteRibbonGrap
         (kasteleynQuadRefinement R ε (toSurfaceHomology Γ (blowupDiffCycle M R))).val =
       (-1 : ℤˣ) ^ (invQuadForm R.ciliation (blowupDiffCycle M R)).val *
         (∏ x ∈ M.edges, ε.sign x.1) * (∏ e ∈ R.edges, ε.sign e) ^ N := by
-  rw [kasteleynQuadRefinement_apply, coe_blowupDiffCycle, neg_one_pow_zmod2_val_add_rt,
-    neg_one_pow_sum_blowupDiffChain_bit, mul_assoc]
+  rw [kasteleynQuadRefinement_apply R ε (blowupDiffCycle M R), coe_blowupDiffCycle,
+    neg_one_pow_zmod2_val_add_rt, neg_one_pow_sum_blowupDiffChain_bit, mul_assoc]
 
 /-- **Kasteleyn blowup sign factorization**: expresses the sign contribution
 `(M.matchingPerm bIdx wIdx).sign * ∏ x ∈ M.edges, ε.sign x.1` of a blowup matching `M` as the
@@ -654,7 +647,8 @@ theorem kasteleyn_blowupMatching_sign_eq_racetrack {Γ : BipartiteRibbonGraph.{u
         (-1 : ℤˣ) ^ racetrackTotalCrossings M R *
         (-1 : ℤˣ) ^
           (kasteleynQuadRefinement R ε (toSurfaceHomology Γ (blowupDiffCycle M R))).val := by
-  rw [kasteleyn_blowupMatching_sign_eq, neg_one_pow_racetrackTotalCrossings_units]
+  rw [kasteleyn_blowupMatching_sign_eq bIdx wIdx M R ε,
+    neg_one_pow_racetrackTotalCrossings_units M R]
 
 /-- Gauge-fixed specialization of `kasteleyn_blowupMatching_sign_eq` when `ε` equals `+1` on all
 edges of the reference dimer cover `R`. -/
@@ -696,8 +690,8 @@ theorem blowupDiffCycle_eq_of_toMultiweb_eq {Γ : BipartiteRibbonGraph.{u}} {N :
   refine Subtype.ext (funext fun e ↦ ?_)
   have hmult : M₁.multiplicity e = M₂.multiplicity e := by
     simp only [← BlowupMatching.toMultiweb_mult, h]
-  rw [coe_blowupDiffCycle, coe_blowupDiffCycle, blowupDiffChain_apply, blowupDiffChain_apply,
-    hmult]
+  rw [coe_blowupDiffCycle M₁ R, coe_blowupDiffCycle M₂ R, blowupDiffChain_apply,
+    blowupDiffChain_apply, hmult]
 
 /-- For an uncrossed blowup matching `M_res` (`M_res.totalInversions R.ciliation = 0`), the
 product of `PoincareHopf.loopSpinSign` over `racetrackLoops M_res R` equals

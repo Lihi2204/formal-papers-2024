@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kaïs Ammari, Eric Bonnetier, Alessandro
    Duca, "Networks of sign-changing metamaterials: existence and spectral properties",
-   arXiv:2407.06661 (v1), https://arxiv.org/abs/2407.06661. Original paper copyright (c) 2024
+   arXiv:2407.06661 (v2), https://arxiv.org/abs/2407.06661. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (Section 5; see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ This module develops the one-dimensional Sobolev spaces `L²(0, L)`, `H¹(0, L)`
 bounded open intervals `(0, L)`, continuous representatives and endpoint value/derivative traces,
 Poincaré inequalities, one-dimensional integration by parts, and the affine rescaling equivalence
 `(0, L) ≃ (0, 1)` used across the metric-graph analysis of Ammari--Bonnetier--Duca
-(`arXiv:2407.06661v1`).
+(`arXiv:2407.06661v2`).
 
 ## Main declarations
 

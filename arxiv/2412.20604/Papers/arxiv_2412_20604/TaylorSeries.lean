@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sarah Chehade, Andrea Delgado, Shuzhou
    Wang, Zhenhua Wang, "Error estimates and higher order Trotter product formulas in
-   Jordan-Banach algebras", arXiv:2412.20604, https://arxiv.org/abs/2412.20604, DOI:
-   https://doi.org/10.1016/j.laa.2025.10.032. Original paper copyright (c) 2026 the author(s),
+   Jordan-Banach algebras", arXiv:2412.20604v3, https://arxiv.org/abs/2412.20604, DOI:
+   https://doi.org/10.1016/j.laa.2025.10.032. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -24,7 +24,7 @@ import Mathlib.Analysis.SpecialFunctions.Exponential
 One-dimensional formal power series infrastructure, normalized exponential coefficient
 majorizations (valid without assuming `‖(1 : A)‖ ≤ 1`), unconditional multiplication-operator norm
 bounds, and global analyticity for all Jordan–Trotter product approximants of
-Chehade, Delgado, S. Wang, and Z. Wang (`arXiv:2412.20604`):
+Chehade, Delgado, S. Wang, and Z. Wang (`arXiv:2412.20604v3`):
 
 1. **Entire 1D power series (`oneDimSeries`, `HasEntireCoeffSeries`)**: bridges coefficient
    sequences `a : ℕ → E` to `HasFPowerSeriesOnBall f (oneDimSeries 𝕜 a) 0 ⊤` and `AnalyticAt`,
@@ -60,14 +60,14 @@ Chehade, Delgado, S. Wang, and Z. Wang (`arXiv:2412.20604`):
 
 ## Source correspondence
 
-* `main_20251030.tex` (`arXiv:2412.20604`):
-  - `\label{ineq:E-T2:error}`, `\label{eqt:notion:W1}` —
+* `main_20251030.tex` (`arXiv:2412.20604v3`):
+  - Eq. (3.8), Eq. (3.12) —
     `hasEntireCoeffSeries_trotterTarget`, `hasEntireCoeffSeries_trotterJ2`,
     `isNormalizedExpMajorized_trotterQS2Prefix`, `isNormalizedExpMajorized_trotterS2`
-  - `\label{inqt:T3o}`, `\label{inqt:tT3s}` —
+  - Eq. (4.6), Eq. (4.10) —
     `isNormalizedExpMajorized_trotterJ2Pair`, `isNormalizedExpMajorized_trotterS2Pair`,
     `isNormalizedExpMajorized_trotterS2Tilde`
-  - `\label{eqt:taylor:qn-1}`, `\label{eqt:taylor:smqn-1}` — `analyticAt_nonsymmTrotter`,
+  - Eq. (4.19), Eq. (4.25) — `analyticAt_nonsymmTrotter`,
     `analyticAt_symmTrotter`
 
 ## Formalization Notes

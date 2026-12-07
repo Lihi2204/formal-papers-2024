@@ -1,6 +1,8 @@
-# Affine Relationships Between Steady Currents (`arXiv:2412.05019v1`)
+# Affine Relationships Between Steady Currents (`arXiv:2412.05019v2`)
 
-Lean 4 formalization of Faezeh Khodabandehlou, Christian Maes, and Karel Netočný, *Affine relationships between steady currents*, `arXiv:2412.05019v1` (2025 *J. Phys. A: Math. Theor.* **58** 155002).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Faezeh Khodabandehlou, Christian Maes, and Karel Netočný, *Affine relationships between steady currents*, `arXiv:2412.05019v2` (2025 *J. Phys. A: Math. Theor.* **58** 155002).
 
 ## Formalization Notes
 
@@ -21,14 +23,14 @@ Lean 4 formalization of Faezeh Khodabandehlou, Christian Maes, and Karel Netočn
 - **Title**: *Affine relationships between steady currents*
 - **Author(s)**: Faezeh Khodabandehlou, Christian Maes, Karel Netočný
 - **Copyright**: Copyright © 2024 Faezeh Khodabandehlou, Christian Maes, Karel Netočný (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2412.05019 (`arXiv:2412.05019v1`); DOI: https://doi.org/10.1088/1751-8121/adc8ea; 2025 J. Phys. A: Math. Theor. 58 155002
+- **Source**: https://arxiv.org/abs/2412.05019 (`arXiv:2412.05019v2`); DOI: https://doi.org/10.1088/1751-8121/adc8ea; 2025 J. Phys. A: Math. Theor. 58 155002
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Foundations
 
-All definitions, intermediate identities, main theorems, and worked examples in the compiled manuscript `current_main.tex` (`arXiv:2412.05019v1`) are formalized in `namespace Papers.arxiv_2412_05019` and verified unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). No custom axioms are introduced.
+All definitions, intermediate identities, main theorems, and worked examples in the compiled manuscript `current_main.tex` (`arXiv:2412.05019v2`) are formalized in `namespace Papers.arxiv_2412_05019` and verified unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). No custom axioms are introduced.
 
 ## Module Overview
 

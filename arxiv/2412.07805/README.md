@@ -1,5 +1,7 @@
 # The distilled Vietoris-Rips filtration for persistent homology and a new memory-efficient algorithm
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Overview
 
 Lean 4 formalization of *The distilled Vietoris-Rips filtration for persistent homology and a new memory-efficient algorithm* (`arXiv:2412.07805v1`) by Musashi Ayrton Koyama, Vanessa Robins, and Katharine Turner (2024). Every numbered definition, remark, example, lemma, theorem, conjecture, and algorithm of the source paper (`arxiv_copy.tex`, lines 1–1040) is formalized under `namespace Papers.arxiv_2412_07805` using only standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

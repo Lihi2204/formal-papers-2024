@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antonio Padilla, Robert G. C. Smith,
-   "Smoothed asymptotics: from number theory to QFT", arXiv:2401.10981 (v1),
+   "Smoothed asymptotics: from number theory to QFT", arXiv:2401.10981 (v2),
    https://arxiv.org/abs/2401.10981. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -35,8 +35,8 @@ import TauCeti.MeasureTheory.Integral.Exp.Decay
 /-!
 # Formalization Notes Counterexamples, Stability Failure, and Joint Pipeline Witness
 
-This module formalizes all remaining Case-1 errata counterexamples, Hardy-stability failure, and
-the unified joint non-vacuity witness for Padilla and Smith (`arXiv:2401.10981v1`):
+This module formalizes all remaining source discrepancy counterexamples, Hardy-stability failure,
+and the unified joint non-vacuity witness for Padilla and Smith (`arXiv:2401.10981v2`):
 
 1. **Line 156**: failure of Hardy's stability property for `ramanujanApprox` on the constant
    function `1` and on `id` at `a = 0` (`-1/12 ≠ 5/12`).
@@ -45,7 +45,7 @@ the unified joint non-vacuity witness for Padilla and Smith (`arXiv:2401.10981v1
 3. **Lines 304–306**: failure of `IsRegulator (lambdaIntegral n ρ)` (`0 ≠ 1`), together with the
    cutoff `expInvCutoff` satisfying every literal condition stated in the source while failing $C^2$
    regularity and `IsHalfLineSchwartz` at `x = 0` for `lambdaIntegral 1 expInvCutoff`.
-4. **Appendix A (`\eqref{VacpolILI}`, `\eqref{VacpolILIreg}`, `\eqref{Vacpolarisationfunct}`)**:
+4. **Appendix A (line 597, line 603, line 593)**:
    unphysical $\mathcal{O}(\Lambda^2)$ divergence when $I_0$ is misprinted as $I_2$, exact prefactor
    $-16 N_f C_2 g^2$ versus $-4 N_f C_2 g^2$, and counterexamples to the `-` sign in `line 598`
    ($\mathcal{M} = m^2 - x(1-x)p^2$) under mostly-positive signature.
@@ -56,10 +56,10 @@ the unified joint non-vacuity witness for Padilla and Smith (`arXiv:2401.10981v1
 
 ## Source correspondence
 
-- `QFT1PRDv1revised.tex` (`arXiv:2401.10981v1`):
+- `QFT1PRDv1revised.tex` (`arXiv:2401.10981v2`):
   Section 2 (line 156), Section 2.2 (lines 284, 304–306), Section 3.1.2, Section 3.2.1, and
-  Appendix A (`\eqref{Vacpolarisationfunct}`, `\eqref{VacpolILI}`, `line 598`,
-  `\eqref{VacpolILIreg}`).
+  Appendix A (line 593, line 597, `line 598`,
+  line 603).
 -/
 
 public section
@@ -84,8 +84,8 @@ private lemma iteratedDeriv_eq_zero_of_le' {f : ℝ → ℝ} {n m : ℕ} (hnm : 
 /-- Failure of Hardy's stability property for `ramanujanApprox` (`line 156`) on `f(x) = 1`:
 for every `m ≥ 2` and `a : ℝ`, `C_m(1, a)` differs from `1 + C_m(1, a)` by `1`. -/
 theorem ramanujanApprox_not_stable {m : ℕ} (hm : 2 ≤ m) (a : ℝ) :
-    let f : ℝ → ℝ := fun _ ↦ 1
-    ramanujanApprox m f a ≠ f 1 + ramanujanApprox m (fun x ↦ f (x + 1)) a := by
+    (let f : ℝ → ℝ := fun _ ↦ 1
+    ramanujanApprox m f a ≠ f 1 + ramanujanApprox m (fun x ↦ f (x + 1)) a) := by
   intro f
   have h0 := ramanujanApprox_monomial 0 (by omega : 0 + 1 ≤ m) a
   simp only [pow_zero] at h0
@@ -97,8 +97,8 @@ theorem ramanujanApprox_not_stable {m : ℕ} (hm : 2 ≤ m) (a : ℝ) :
 /-- Failure of Hardy's stability property for `ramanujanApprox` (`line 156`) on `f(x) = x` at
 `a = 0`: `C_m(id, 0) = -1/12 ≠ 5/12 = 1 + C_m(x ↦ x + 1, 0)` for every `m ≥ 2`. -/
 theorem ramanujanApprox_not_stable_id {m : ℕ} (hm : 2 ≤ m) :
-    let f : ℝ → ℝ := fun x ↦ x
-    ramanujanApprox m f 0 ≠ f 1 + ramanujanApprox m (fun x ↦ f (x + 1)) 0 := by
+    (let f : ℝ → ℝ := fun x ↦ x
+    ramanujanApprox m f 0 ≠ f 1 + ramanujanApprox m (fun x ↦ f (x + 1)) 0) := by
   intro f
   have hf0 : ramanujanApprox m f 0 = -1 / 12 := by
     have h := ramanujanApprox_monomial 1 (by omega : 1 + 1 ≤ m) 0
@@ -213,7 +213,7 @@ end ZeroIndexDiscrepancy
 
 section SchwingerCutoffErrata
 
-/-- Literal `\eqref{lambdan}` fails `IsRegulator` for every `n ≥ 1` and every `ρ`, because
+/-- Literal Eq. (28) fails `IsRegulator` for every `n ≥ 1` and every `ρ`, because
 `lambdaIntegral n ρ 0 = 0 ≠ 1`. -/
 theorem not_isRegulator_lambdaIntegral {n : ℕ} (hn : 1 ≤ n) (ρ : ℝ → ℝ) :
     ¬ IsRegulator (lambdaIntegral n ρ) := fun h ↦ by
@@ -601,11 +601,11 @@ theorem not_isRegulator_extension_lambdaIntegral_expInvCutoff {f : ℝ → ℝ}
 
 end SchwingerCutoffErrata
 
-/-! ### 4. Appendix A: `\eqref{VacpolILI}` vs `\eqref{VacpolILIreg}` and Prefactor -/
+/-! ### 4. Appendix A: line 597 vs line 603 and Prefactor -/
 
 section AppendixAErrata
 
-/-- Integrand of literal misprinted `\eqref{VacpolILI}` (`line 597`) with `scalarILI (-1)` ($I_2$)
+/-- Integrand of literal misprinted line 597 (`line 597`) with `scalarILI (-1)` ($I_2$)
 instead of `scalarILI 0` ($I_0$) in the third term. -/
 noncomputable def vacPolFermionErratumIntegrand (η₂ θ₂ η₀ : ℝ → ℝ) (Λ m : ℝ) (p : Fin 4 → ℝ)
     (μ ν : Fin 4) (x : ℝ) : ℂ :=
@@ -639,7 +639,7 @@ theorem vacPolFermionErratumIntegrand_def :
                 minkowskiLower p μ * minkowskiLower p ν) *
               scalarILI (-1) η₀ Λ (feynmanMassSq m p x) : ℝ) : ℂ)) := by rfl
 
-/-- Regularized literal `\eqref{VacpolILI}` using the misprinted `I_2` third term. -/
+/-- Regularized literal line 597 using the misprinted `I_2` third term. -/
 noncomputable def vacPolFermionErratum (η₂ θ₂ η₀ : ℝ → ℝ) (Λ m : ℝ) (p : Fin 4 → ℝ)
     (μ ν : Fin 4) : ℂ :=
   ∫ x in (0 : ℝ)..1, vacPolFermionErratumIntegrand η₂ θ₂ η₀ Λ m p μ ν x
@@ -766,8 +766,8 @@ private lemma continuousOn_scalarILI_exp_neg {α : ℤ} (hα : -2 ≤ α) {Λ : 
       fun Msq hMsq ↦ Or.inl (ne_of_gt (by dsimp; linarith [hMsq.1, sq_nonneg r])))).mul
         continuousOn_const
 
-/-- Unphysical quadratic divergence of literal `\eqref{VacpolILI}` (`vacPolFermionErratum`) vs
-`\eqref{VacpolILIreg}` (`vacPolFermionReg`) when $I_0$ is misprinted as $I_2$ at
+/-- Unphysical quadratic divergence of literal line 597 (`vacPolFermionErratum`) vs
+line 603 (`vacPolFermionReg`) when $I_0$ is misprinted as $I_2$ at
 `η = exp(-x)`, `m = 1`, `p = ![0, 0, 1, 0]`, `μ = 1`, `ν = 1`. -/
 theorem not_tendsto_vacPolFermionErratum_atTop :
     Tendsto (fun Λ : ℝ ↦
@@ -895,7 +895,7 @@ theorem not_tendsto_vacPolFermionErratum_atTop :
     rw [intervalIntegral.integral_mul_const, hint_poly]
   linarith
 
-/-- Exact prefactor identity for `\eqref{Vacpolarisationfunct}` (`line 593`): the color-charge and
+/-- Exact prefactor identity for line 593 (`line 593`): the color-charge and
 coupling prefactor times the Dirac trace equals `-16 * N_f * C_2 * g^2` times the normalized
 tensor polynomial. -/
 theorem vacPol_prefactor_eq_neg_sixteen {γ : Fin 4 → Matrix (Fin 4) (Fin 4) ℂ}
@@ -914,7 +914,7 @@ theorem vacPol_prefactor_eq_neg_sixteen {γ : Fin 4 → Matrix (Fin 4) (Fin 4) �
   ring
 
 /-- Counterexample showing the literal prefactor `-4 * N_f * C_2 * g^2` printed in
-`\eqref{VacpolILI}` differs from `\eqref{Vacpolarisationfunct}` at `N_f = C_2 = g = m = 1`,
+line 597 differs from line 593 at `N_f = C_2 = g = m = 1`,
 `k = p = 0`, `μ = ν = 0`. -/
 theorem not_eq_neg_four_vacPol_prefactor :
     ∃ γ : Fin 4 → Matrix (Fin 4) (Fin 4) ℂ, IsDiracGamma γ ∧

@@ -1,14 +1,16 @@
 # Neural Context Flows for Meta-Learning of Dynamical Systems
 
-Lean 4 formalization of Roussel Desmond Nzoyem, David A. W. Barton, and Tom Deakin, *Neural Context Flows for Meta-Learning of Dynamical Systems* (`arXiv:2405.02154v1`, 2025), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero external megatheorems.
+> This formalization is of v6 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Roussel Desmond Nzoyem, David A. W. Barton, and Tom Deakin, *Neural Context Flows for Meta-Learning of Dynamical Systems* (`arXiv:2405.02154v6`, 2025), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero external megatheorems.
 
 ## Formalization Notes
 
-This file documents mathematical statement discrepancies identified while formalizing Roussel Desmond Nzoyem, David A. W. Barton, and Tom Deakin, *Neural Context Flows for Meta-Learning of Dynamical Systems* (`arXiv:2405.02154v1`, `main.tex`).
+This file documents mathematical statement discrepancies identified while formalizing Roussel Desmond Nzoyem, David A. W. Barton, and Tom Deakin, *Neural Context Flows for Meta-Learning of Dynamical Systems* (`arXiv:2405.02154v6`, `main.tex`).
 
 ### 1. Full Column Rank vs. Full Row Rank and Finite-Pool Zero Loss in Affine System Identifiability (`main.tex`, lines 1031–1034, 1237–1283)
 
-- **Source location**: Section 5.1 / Appendix A.2 (`\label{prop:linearsystems}` and proof lines 1245–1283, `arXiv:2405.02154v1`).
+- **Source location**: Section 5.1 / Appendix A.2 (`\label{prop:linearsystems}` and proof lines 1245–1283, `arXiv:2405.02154v6`).
 - **Discrepancies**:
   1. The proposition requires $d_\xi \ge d_c$ and "that $P$ is full-rank," while line 1279 states that $P \in \mathbb{R}^{d \times d_c}$ has linearly independent *rows* to justify the left pseudo-inverse $(P^T P)^{-1} P^T$. In fact, $(P^T P)^{-1}$ exists if and only if $P$ has full *column* rank (`Function.Injective P.mulVec`, requiring $d_c \le d$), whereas full row rank when $d < d_c$ leaves a nontrivial kernel in $P$ so distinct parameters $c$ produce identical vector fields.
   2. The proof infers from zero empirical training loss over the $m$ environments in $\mathcal{D}_{\mathrm{tr}}$ that $f_\theta$ coincides with its first-order Taylor expansion on open neighborhoods $U(\xi^e)$ containing all $\{\xi^j\}_{j=1}^m$. Zero empirical loss over finitely many contexts enforces first-order Taylor agreement only at the finite set $\{\xi^e\}_{e=1}^m$, not on open neighborhoods.
@@ -19,7 +21,7 @@ This file documents mathematical statement discrepancies identified while formal
 
 ### 2. Initialization, Proximity/Step-Size Bounds, Exact-PAM Idealization, $C^2$ Regularity, and $L^1$ Non-Smoothness in Proximal Alternating Minimization (`main.tex`, lines 503–580, 611–613, 1319–1325)
 
-- **Source location**: Section 3.1 / Appendix A.3 (`\label{the:convergence}` and `\label{alg:ncf_proximal}`, `arXiv:2405.02154v1`).
+- **Source location**: Section 3.1 / Appendix A.3 (`\label{the:convergence}` and `\label{alg:ncf_proximal}`, `arXiv:2405.02154v6`).
 - **Discrepancies**:
   1. Line 557 (`alg:ncf_proximal`, line 3) initializes all context vectors deterministically to $\xi_0^{1:m} = \mathbf{0}$ and randomizes only $\theta_0$, whereas convergence to a second-order stationary point with probability $1$ requires joint initialization $(\theta_0, \xi_0^{1:m})$ from a measure absolutely continuous with respect to Lebesgue measure on the full product space $\mathbb{R}^{d_\theta} \times \mathbb{R}^{d_\xi \times m}$ (consistent with Li, Zhu, and Tang, ICML 2019).
   2. Line 558 (`alg:ncf_proximal`, line 4) specifies $\beta \ge L$ instead of strict $\beta > L$, and allows arbitrary $\eta_\theta, \eta_\xi > 0$ without an upper step-size bound $\eta < 2 / (\beta + L)$.
@@ -35,7 +37,7 @@ This file documents mathematical statement discrepancies identified while formal
 
 ### 3. Ensemble Standard Deviation Denominator (`N` vs. `p`) in Uncertainty Estimation (`main.tex`, line 1504)
 
-- **Source location**: Appendix B.2 (`\label{eq:meanstd}`, line 1504, `arXiv:2405.02154v1`).
+- **Source location**: Appendix B.2 (`\label{eq:meanstd}`, line 1504, `arXiv:2405.02154v6`).
 - **Note**: Equation (`\ref{eq:meanstd}`) prints the ensemble standard deviation over $p$ candidate contexts $\{\hat x^{e,j}_i(t_n)\}_{j=1}^p$ as
   $$\hat\sigma^e_i(t_n) = \sqrt{\frac{1}{N} \sum_{j=1}^p \bigl(\hat x^{e,j}_i(t_n) - \hat\mu^e_i(t_n)\bigr)^2},$$
   dividing by the trajectory time-step count $N$ rather than the ensemble size $p$.
@@ -44,7 +46,7 @@ This file documents mathematical statement discrepancies identified while formal
 
 ### 4. Brusselator Oscillatory Regime Condition (`main.tex`, line 1846)
 
-- **Source location**: Appendix B.7 (`main.tex`, line 1846, `arXiv:2405.02154v1`).
+- **Source location**: Appendix B.7 (`main.tex`, line 1846, `arXiv:2405.02154v6`).
 - **Note**: Line 1846 writes the Brusselator oscillatory regime as $B^2 > 1 + A^2$, whereas linear Hopf instability of the homogeneous equilibrium $(A, B / A)$ (positive trace of the state Jacobian) occurs at $B > 1 + A^2$.
 - **Lean verification**:
   - `Papers.arxiv_2405_02154.brusselator_trace_pos_iff` (`Papers/arxiv_2405_02154/Benchmarks.lean`) proves `0 < LinearMap.trace ℝ _ J ↔ 1 + c 0 ^ 2 < c 1`, and `exists_brusselator_sq_gt_and_trace_neg` proves that $(A, B) = (1, 3 / 2)$ satisfies $B^2 = 9 / 4 > 2 = 1 + A^2$ while its Jacobian trace equals $-1 / 2 < 0$.
@@ -54,14 +56,14 @@ This file documents mathematical statement discrepancies identified while formal
 - **Title**: *Neural Context Flows for Meta-Learning of Dynamical Systems*
 - **Author(s)**: Roussel Desmond Nzoyem, David A. W. Barton, Tom Deakin
 - **Copyright**: Copyright © 2025 Roussel Desmond Nzoyem, David A. W. Barton, Tom Deakin (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.02154 (`arXiv:2405.02154v1`); arXiv cs.LG (2025)
+- **Source**: https://arxiv.org/abs/2405.02154 (`arXiv:2405.02154v6`); arXiv cs.LG (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-This formalization covers the mathematical architecture, theoretical guarantees, optimization procedures, uncertainty metrics, and dynamical-system benchmarks of `arXiv:2405.02154v1` under standard Lean axioms:
+This formalization covers the mathematical architecture, theoretical guarantees, optimization procedures, uncertainty metrics, and dynamical-system benchmarks of `arXiv:2405.02154v6` under standard Lean axioms:
 
 - **Section 3 (Section 3.1) & Appendix A.4–A.6 (Neural Context Flow Formulation, Taylor JVPs, and Algorithms 1–4)**: Multi-environment trajectory datasets (`TrajectoryDataset`), the 3-networks vector field (`ThreeNetworksField`), first- and second-order JVP context Taylor surrogates (`taylor1Field`, `jvpCtx`, `taylor2Field`, `taylorSurrogate`), integral-form Neural ODE trajectories (`IsCandidateTrajectory`, `IsTrueTrajectory`), regularized inner and meta-losses (`innerLoss`, `metaLoss`, `metaLossOnDataset` using `EuclideanSpace.l1Norm`), context pool strategies (`RA`, `NF`, `SF`), and the iterative updates for Proximal Alternating Minimization, Sequential Adaptation, Ordinary Alternating Minimization, and Bulk Adaptation (`IsProxStep`, `IsExactPamSeq`, `IsInnerGdPamSeq`, `IsSeqAdaptSeq`, `IsOrdinaryAltMinSeq`, `IsBulkAdaptSeq`).
 - **Proposition 1 & Appendix A.1 (Second-Order Taylor Expansion with JVPs)**: Schwarz-symmetry derivative identity for `g(y) = Dφ(y)(x - y)`, integral remainder formulas, and `o(‖x - x₀‖²)` second-order JVP expansion in both moving-center and moving-evaluation limits (`proposition_t2_center`, `proposition_t2_eval`, `threeNetworksField_taylor2_isLittleO`), together with exactness on quadratic context maps and a `C¹` sharpness counterexample (`t * |t|`).

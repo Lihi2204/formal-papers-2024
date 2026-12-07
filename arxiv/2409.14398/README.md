@@ -1,8 +1,10 @@
 # Minimum degree $k$ and $k$-connectedness usually arrive together
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete formalization in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`) of Sahar Diskin and Anna Geisler, *Minimum degree $k$ and $k$-connectedness usually
-arrive together* (`arXiv:2409.14398v1`).
+arrive together* (`arXiv:2409.14398v2`).
 
 ## Formalization Notes
 
@@ -28,8 +30,8 @@ All statements in the source paper are formalized faithfully under standard Lean
 
 - **Title**: *Minimum degree $k$ and $k$-connectedness usually arrive together*
 - **Author(s)**: Sahar Diskin, Anna Geisler
-- **Copyright**: Copyright © 2024 Sahar Diskin, Anna Geisler (`arXiv:2409.14398v1` preprint; published in *Discrete Mathematics*, 2025; retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2409.14398 (`arXiv:2409.14398v1`, September 2024); subsequently published in *Discrete Mathematics* (2025), DOI: https://doi.org/10.1016/j.disc.2025.114453
+- **Copyright**: Copyright © 2024 Sahar Diskin, Anna Geisler (`arXiv:2409.14398v2` preprint; published in *Discrete Mathematics*, 2025; retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2409.14398 (`arXiv:2409.14398v2`, September 2024); subsequently published in *Discrete Mathematics* (2025), DOI: https://doi.org/10.1016/j.disc.2025.114453
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

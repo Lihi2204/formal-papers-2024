@@ -35,7 +35,7 @@ transitivity, pairwise non-conjugacy, even-shift conjugation invariants, and `2`
 
 ## Source correspondence
 
-Corresponds to `dodecics-v2.tex` (`arXiv:2410.00870v2`),
+Corresponds to `dodecics-v2.tex` (`arXiv:2410.00870v3`),
 Sections `\label{G12a}` and `\label{G12b}` (`\label{lem1}`, Tables
 `\label{tabley1}`–`\label{tabley3}`).
 

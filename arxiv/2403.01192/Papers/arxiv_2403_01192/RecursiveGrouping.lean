@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maojiang Tian, Minyang Chen, Wei Du, Yang
    Tang, Yaochu Jin, Gary G. Yen, "A Composite Decomposition Method for Large-Scale Global
-   Optimization", arXiv:2403.01192 (v1), https://arxiv.org/abs/2403.01192v1. Original paper
+   Optimization", arXiv:2403.01192 (v2), https://arxiv.org/abs/2403.01192v2. Original paper
    copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 
 Formalization of Stage 3 (GSVD), Stage 4 (RGD and NVG), the Composite Separability Grouping (CSG)
 pipeline, and complexity / golden-section bounds from Tian, Chen, Du, Tang, Jin, and Yen,
-*"A Composite Decomposition Method for Large-Scale Global Optimization"* (`arXiv:2403.01192v1`,
+*"A Composite Decomposition Method for Large-Scale Global Optimization"* (`arXiv:2403.01192v2`,
 Section III.A, III.C–D): `\label{algorithm_CSG}` (lines 502–563), `\label{algorithm_GSVD}`
 (lines 577–603), `\label{algorithm_NVG}` (lines 694–731), `\label{algorithm_RGD}` (lines 735–781),
 and Section III.D / `\label{com}` (lines 785–866). Source discrepancies documented via

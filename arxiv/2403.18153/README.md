@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2403.18153`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, module system) formalization of David J. Aldous, Madelyn Cruz, and Shi Feng, *Markov chains and mappings of distributions on compact spaces II: Numerics and Conjectures* (`arXiv:2403.18153`, 2024-03-26; LaTeX source in `mappings_long.tex`).
 
 All declarations are packaged inside `namespace Papers.arxiv_2403_18153` and exported via `Papers/arxiv_2403_18153.lean`.
@@ -61,7 +63,7 @@ Source paper: David J. Aldous, Madelyn Cruz, Shi Feng, *Markov chains and mappin
 - **Title**: *Markov chains and mappings of distributions on compact spaces II: Numerics and Conjectures*
 - **Author(s)**: David J. Aldous, Madelyn Cruz, Shi Feng
 - **Copyright**: Copyright © 2024 David J. Aldous, Madelyn Cruz, Shi Feng (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2403.18153 (`arXiv:2403.18153`); arXiv math.PR (2024)
+- **Source**: https://arxiv.org/abs/2403.18153 (`arXiv:2403.18153v1`); arXiv math.PR (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

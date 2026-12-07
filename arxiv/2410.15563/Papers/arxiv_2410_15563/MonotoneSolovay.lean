@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ivan Titov, "Variants of Solovay
-   reducibility", arXiv:2410.15563, https://arxiv.org/abs/2410.15563v1. Original paper copyright
+   reducibility", arXiv:2410.15563, https://arxiv.org/abs/2410.15563v3. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.Computability.RE
 # Monotone Solovay Reducibility and Separation from Solovay Reducibility
 
 This module formalizes Section 1.2 of Ivan Titov's preprint *Variants of Solovay reducibility*
-(`arXiv:2410.15563v1`) under standard Lean axioms, building on `QTranslation.lean`:
+(`arXiv:2410.15563v3`) under standard Lean axioms, building on `QTranslation.lean`:
 
 - Monotone $\mathbb{Q}$-translation lower bounds and left-limit convergence
   (`monotoneQTranslation_ge_of_le`, `counterexample_monotoneQTranslation_ge_beta`,
@@ -59,12 +59,12 @@ This module formalizes Section 1.2 of Ivan Titov's preprint *Variants of Solovay
 
 ## Source correspondence
 
-- `Artikel.tex` (`arXiv:2410.15563v1`), Section 1.2:
+- `Artikel.tex` (`arXiv:2410.15563v3`), Section 1.2:
   `\label{monotone-function-left-and-right-to-limit}`, `\label{monotone-is-strictly-stronger}`.
 
 ## Formalization Notes
 
-- In Section 1.2 of `arXiv:2410.15563v1` (`\label{monotone-function-left-and-right-to-limit}`,
+- In Section 1.2 of `arXiv:2410.15563v3` (`\label{monotone-function-left-and-right-to-limit}`,
   part (a), line 230), the bound for $q \ge \beta$ in $\mathrm{dom}(g)$ is stated as
   $g(q) \ge \beta$, which fails when $\alpha < \beta$
   (`counterexample_monotoneQTranslation_ge_beta`); the valid bound is $g(q) \ge \alpha$

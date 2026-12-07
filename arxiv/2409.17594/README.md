@@ -1,5 +1,7 @@
 # Fractional $\alpha$-Bernstein-Kantorovich Operators of Order $\beta$: A New Construction and Approximation Results
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Jaspreet Kaur, Meenu Goyal, and Khursheed J. Ansari, *"Fractional $\alpha$-Bernstein-Kantorovich operators of order $\beta$: A new construction and approximation results"*, `arXiv:2409.17594v1` (`https://arxiv.org/abs/2409.17594`).
 
 ## Source & Attribution

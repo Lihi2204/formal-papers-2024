@@ -1,5 +1,7 @@
 # Edge-Coloring Sparse Graphs with $\Delta$ Colors in Quasilinear Time
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of all 19 compiled claims and Appendix A of Łukasz Kowalik,
 *Edge-coloring sparse graphs with $\Delta$ colors in quasilinear time* (`arXiv:2401.13839`).
 All definitions, algorithms, lemmas, and theorems are proved unconditionally under standard
@@ -11,7 +13,7 @@ zero custom or megatheorem axioms.
 - **Title**: *Edge-coloring sparse graphs with $\Delta$ colors in quasilinear time*
 - **Author(s)**: Lukasz Kowalik
 - **Copyright**: Copyright © 2024 Lukasz Kowalik (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2401.13839 (`arXiv:2401.13839`)
+- **Source**: https://arxiv.org/abs/2401.13839 (`arXiv:2401.13839v4`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

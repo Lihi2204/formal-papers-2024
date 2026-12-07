@@ -25,80 +25,87 @@ import Mathlib.Tactic.FinCases
 /-!
 # Matrix Inverse Formulas, Bell Polynomials, and Derivative Identities
 
-This module formalizes Sections 3 and 4 (`\label{section3}` and `\label{section4}`, lines
-384--594) of Ezgi Polat and Yilmaz Simsek, *"Formulas of special polynomials involving Bernoulli
-polynomials derived from matrix equations and Laplace transform"* (`arXiv:2406.08503v1`), over an
-arbitrary commutative $\mathbb{Q}$-algebra $R$.
+This module formalizes Sections 3 and 4 (`main.tex:384–594`) of Ezgi Polat and Yilmaz Simsek,
+*"Formulas of special polynomials involving Bernoulli polynomials derived from matrix equations and
+Laplace transform"* (`arXiv:2406.08503v1`), over an arbitrary commutative $\mathbb{Q}$-algebra $R$.
 
 ## Main declarations
 
-- `Papers.«arxiv-2406.08503».unitStepOpMatrix`: the $(n + 1) \times (n + 1)$ unit-step matrix
+- `Papers.arxiv_2406_08503.unitStepOpMatrix`: the $(n + 1) \times (n + 1)$ unit-step matrix
   $M_{\mathcal{E}}(P_n; a, b, a, b + 1)$ (`unitStepOpMatrix_def`, `unitStepOpMatrix_apply`,
   `unitStepOpMatrix_diag`, `det_unitStepOpMatrix`, `isUnit_det_unitStepOpMatrix_iff`), together
   with `integralOp_sum_range_unitStep` and `errata_corollary1_bottom_row_denom`.
-- `Papers.«arxiv-2406.08503».charpolyCoeffPartition`: power-series exponential of traces
+- `Papers.arxiv_2406_08503.charpolyCoeffPartition`: power-series exponential of traces
   representing characteristic polynomial coefficients via Newton's identity
   (`charpoly_coeff_eq_charpolyCoeffPartition`) and partition sum
   (`charpolyCoeffPartition_eq_sum_partitions`).
-- `Papers.«arxiv-2406.08503».inv_eq_sum_tracePartition`,
-  `Papers.«arxiv-2406.08503».inv_squareOpMatrix_eq_sum_tracePartition`: Cayley--Hamilton trace
+- `Papers.arxiv_2406_08503.inv_eq_sum_tracePartition`,
+  `Papers.arxiv_2406_08503.inv_squareOpMatrix_eq_sum_tracePartition`: Cayley--Hamilton trace
   partition formula for $A^{-1}$ and $(M_{\mathcal{E}}(P_n; a, b, a, d))^{-1}$ (Lemma 1,
-  `\label{im-1}`), with errata witness `errata_lemma1_not_diagonal`.
-- `Papers.«arxiv-2406.08503».completeBellPoly`: the $m$-th complete exponential Bell polynomial
+  Eq. `(3.8)`, `main.tex:446–468`), with errata witness `errata_lemma1_not_diagonal`.
+- `Papers.arxiv_2406_08503.completeBellPoly`: the $m$-th complete exponential Bell polynomial
   $B_m(w_1, \dots, w_m)$, its partition expansion (`completeBellPoly_eq_sum_partitions`), and the
   Bell-polynomial matrix inverse formulas `inv_eq_sum_completeBellPoly` and
-  `inv_squareOpMatrix_eq_sum_completeBellPoly` (Lemma 2, `\label{im-2}`), with
+  `inv_squareOpMatrix_eq_sum_completeBellPoly` (Lemma 2, Eq. `(3.9)`, `main.tex:470–490`), with
   `errata_lemma2_dimension_sign`.
-- `Papers.«arxiv-2406.08503».hPolySeq`, `Papers.«arxiv-2406.08503».hPoly`: the inverse polynomial
+- `Papers.arxiv_2406_08503.hPolySeq`, `Papers.arxiv_2406_08503.hPoly`: the inverse polynomial
   family $H_k(X; a, b)$ (`integralOp_hPoly`, `hPolySeq_eq_qPolySeq`, `hPoly_eq_qPoly`,
-  `hPolySeq_eq_hPoly`, Theorem 2 `\label{AC-MT2}`), and its specialization at $(a, b) = (1, 0)$
-  to the Bernoulli polynomials (`hPoly_one_zero_eq_bernoulli`,
-  `hPolySeq_one_zero_eq_bernoulli`, `integralOp_one_zero_one_one_eq_iff_eq_bernoulli`, Corollary 2
-  `\label{AC-MT1}` and Remark 2).
-- `Papers.«arxiv-2406.08503».derivative_integralOp`,
-  `Papers.«arxiv-2406.08503».derivative_integralOp_sum_range`,
-  `Papers.«arxiv-2406.08503».derivative_integralOp_one_zero_one_one`,
-  `Papers.«arxiv-2406.08503».derivative_bernoulli_of_integralOp`: Section 4 derivative identities
+  `hPolySeq_eq_hPoly`, Theorem 2 / Eq. `(3.10)`, `main.tex:495–514`), and its specialization at
+  $(a, b) = (1, 0)$ to the Bernoulli polynomials (`hPoly_one_zero_eq_bernoulli`,
+  `hPolySeq_one_zero_eq_bernoulli`, `integralOp_one_zero_one_one_eq_iff_eq_bernoulli`, Corollary 2 /
+  Eq. `(3.11)`, `main.tex:519–547`, and Remark 2, `main.tex:549–555`).
+- `Papers.arxiv_2406_08503.derivative_integralOp`,
+  `Papers.arxiv_2406_08503.derivative_integralOp_sum_range`,
+  `Papers.arxiv_2406_08503.derivative_integralOp_one_zero_one_one`,
+  `Papers.arxiv_2406_08503.derivative_bernoulli_of_integralOp`: Section 4 derivative identities
   for $\mathcal{E}[g; a, b, c, d]$ and the deduction $\frac{d}{dx} B_n(x) = n B_{n-1}(x)$.
 
 ## Source correspondence
 
-- `main.tex` (`\label{section3}` and `\label{section4}`,
-  `arXiv:2406.08503v1`):
-  - Eq. `(3.1)` (`\label{AEf}`) & Corollary 1 (`\label{AC-MT}`): `unitStepOpMatrix`,
-    `integralOp_sum_range_unitStep`, `errata_corollary1_bottom_row_denom`
-  - Lemma 1 (`\label{im-1}`): `charpolyCoeffPartition`, `charpoly_coeff_eq_charpolyCoeffPartition`,
-    `inv_eq_sum_tracePartition`, `inv_squareOpMatrix_eq_sum_tracePartition`,
-    `errata_lemma1_not_diagonal`
-  - Lemma 2 (`\label{im-2}`): `completeBellPoly`, `completeBellPoly_eq_sum_partitions`,
-    `inv_eq_sum_completeBellPoly`, `inv_squareOpMatrix_eq_sum_completeBellPoly`,
-    `errata_lemma2_dimension_sign`
-  - Theorem 2 (`\label{AC-MT2}`), Corollary 2 (`\label{AC-MT1}`), Remark 2: `hPolySeq`, `hPoly`,
-    `integralOp_hPoly`, `hPoly_one_zero_eq_bernoulli`, `hPolySeq_one_zero_eq_bernoulli`,
+- `main.tex` (Sections 3–4, lines 384–594, `arXiv:2406.08503v1`):
+  - Eq. `(3.1)` (`main.tex:405–414`) & Corollary 1 / Eq. `(3.3)` (`main.tex:423–439`):
+    `unitStepOpMatrix`, `integralOp_sum_range_unitStep`, `errata_corollary1_bottom_row_denom`
+  - Lemma 1 / Eq. `(3.8)` (`main.tex:446–468`): `charpolyCoeffPartition`,
+    `charpoly_coeff_eq_charpolyCoeffPartition`, `inv_eq_sum_tracePartition`,
+    `inv_squareOpMatrix_eq_sum_tracePartition`, `errata_lemma1_not_diagonal`
+  - Lemma 2 / Eq. `(3.9)` (`main.tex:470–490`): `completeBellPoly`,
+    `completeBellPoly_eq_sum_partitions`, `inv_eq_sum_completeBellPoly`,
+    `inv_squareOpMatrix_eq_sum_completeBellPoly`, `errata_lemma2_dimension_sign`
+  - Theorem 2 / Eq. `(3.10)` (`main.tex:495–514`), Corollary 2 / Eq. `(3.11)`
+    (`main.tex:519–547`), Remark 2 (`main.tex:549–555`): `hPolySeq`, `hPoly`, `integralOp_hPoly`,
+    `hPoly_one_zero_eq_bernoulli`, `hPolySeq_one_zero_eq_bernoulli`,
     `integralOp_one_zero_one_one_eq_iff_eq_bernoulli`
-  - Section 4 (`\label{section4}`): `derivative_integralOp`, `derivative_integralOp_sum_range`,
+  - Section 4 (`main.tex:557–594`): `derivative_integralOp`, `derivative_integralOp_sum_range`,
     `derivative_integralOp_one_zero_one_one`, `derivative_integralOp_one_zero_one_one_sum_range`,
     `derivative_bernoulli_of_integralOp`
 
 ## Formalization notes
 
-- **Corollary 1 (`\label{AC-MT}`) bottom-row denominators**: in the last row of
+- **Corollary 1 (`main.tex:423–439`) bottom-row denominators**: in the last row of
   $M_{\mathcal{E}}(P_n(x); a, b, a, b + 1)$, `main.tex` prints denominator $n$ instead of $n + 1$
-  for columns $j \ge 1$ (`errata_corollary1_bottom_row_denom` at $n = 1, a = 1, b = 0$).
-- **Lemma 1 (`\label{im-1}`) diagonal claim and overall sign**: Lemma 1 states that
+  for columns $j \ge 1$ (`errata_corollary1_bottom_row_denom` at $n = 2, a = 1, b = 0$, entry
+  `(2, 1)` equals $1$ whereas the printed expression evaluates to $3/2$).
+- **Lemma 1 (`main.tex:446–468`) diagonal claim and overall sign**: Lemma 1 states that
   $M_{\mathcal{E}}(P_n(x); a, b, c, d)$ is diagonal when $c = a$, whereas it is lower triangular
   (`errata_lemma1_not_diagonal`); additionally, the partition expansion of characteristic
   polynomial coefficients carries an overall sign $(-1)^n$ (formalized in
   `charpoly_coeff_eq_charpolyCoeffPartition` and `inv_eq_sum_tracePartition`).
-- **Lemma 2 (`\label{im-2}`) summation range and sign**: `main.tex` sums over $j = 1, \dots, n$
-  with factor $(-1)^{n-1}/(n-j)!$ instead of $j = 0, \dots, n$ with factor $(-1)^n/(n-j)!$
-  (`errata_lemma2_dimension_sign` at $n = 1$).
-- **Section 4 generic coefficient index**: in the generic $x^k$ term of
-  $\frac{d}{dx}\mathcal{E}[P_n(x); a, b, c, d]$, `main.tex` repeats the typo $\binom{j+1}{k-1}$ in
-  place of $\binom{j+1}{k+1}$ (`derivative_integralOp_sum_range`).
+- **Lemma 2 (`main.tex:470–490`) dimension, indexing, and sign**: `main.tex` prints the
+  $n \times n$ sum $\sum_{j=1}^n M_{\mathcal{E}}^{j-1} \frac{(-1)^{n-1}}{(n-j)!} B_{n-j}$ rather
+  than the $(n + 1) \times (n + 1)$ sum over $j = 1, \dots, n + 1$ with
+  $\frac{(-1)^n}{(n+1-j)!} B_{n+1-j}$ (equivalently $j' = j - 1 = 0, \dots, n$ with
+  $M_{\mathcal{E}}^{j'}$ and $\frac{(-1)^n}{(n-j')!} B_{n-j'}$); even on the literally diagonal
+  $2 \times 2$ matrix `squareOpMatrix 1 (1 : ℚ) (-1) 1 = diag(2, 2)`, the printed $n = 1$ sum
+  evaluates to $\frac{1}{4} I \ne \frac{1}{2} I$ (`errata_lemma2_dimension_sign`).
+- **Section 4 derivative formula discrepancies (`main.tex:573–587`)**: in the general formula,
+  `main.tex:573` prints $\binom{j+1}{k-1}$ for $\binom{j+1}{k+1}$ and `main.tex:575` prints
+  $(c^n d - a^n b)\alpha_{n-1} x^{n-1}$ for $(c^n - a^n)\alpha_{n-1} x^{n-1} +
+  n(c^n d - a^n b)\alpha_n x^{n-1}$; in the $(1, 0, 1, 1)$ case, `main.tex:582–587` starts sums at
+  $j = k$ instead of $j = k + 1$ (`errata_section4_lower_index`) and omits $n\alpha_n x^{n-1}$
+  (`errata_section4_derivative_omitted_term`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2406_08503
 
@@ -116,8 +123,7 @@ def unitStepOpMatrix (n : ℕ) (a b : R) : Matrix (Fin (n + 1)) (Fin (n + 1)) R 
 
 /-- Definitional unfolding of `unitStepOpMatrix`. -/
 theorem unitStepOpMatrix_def (n : ℕ) (a b : R) :
-    unitStepOpMatrix n a b = squareOpMatrix n a b (b + 1) :=
-  rfl
+    unitStepOpMatrix n a b = squareOpMatrix n a b (b + 1) := by rfl
 
 /-- Entry formula for `unitStepOpMatrix n a b i j`. -/
 @[simp] theorem unitStepOpMatrix_apply (n : ℕ) (a b : R) (i j : Fin (n + 1)) :
@@ -126,8 +132,8 @@ theorem unitStepOpMatrix_def (n : ℕ) (a b : R) :
         algebraMap ℚ R ((((i : ℕ) + 1).choose (j : ℕ) : ℚ) / ((i : ℕ) + 1 : ℚ)) *
           (a ^ (j : ℕ) * (b + 1) ^ ((i : ℕ) + 1 - (j : ℕ)) -
             a ^ (j : ℕ) * b ^ ((i : ℕ) + 1 - (j : ℕ)))
-      else 0 :=
-  rfl
+      else 0 := by
+  rw [unitStepOpMatrix_def, squareOpMatrix_apply, opMatrix_apply, Fin.val_castSucc]
 
 /-- Diagonal entries of `unitStepOpMatrix n a b`: the $(i, i)$ entry is $a^i$. -/
 theorem unitStepOpMatrix_diag (n : ℕ) (a b : R) (i : Fin (n + 1)) :
@@ -145,7 +151,7 @@ theorem isUnit_det_unitStepOpMatrix_iff (n : ℕ) (a b : R) :
     IsUnit (unitStepOpMatrix n a b).det ↔ n = 0 ∨ IsUnit a := by
   simp [unitStepOpMatrix_def, isUnit_det_squareOpMatrix_iff]
 
-/-- Polynomial expansion Eq. `(3.1)` (`\label{AEf}`) for
+/-- Polynomial expansion Eq. `(3.1)` (`main.tex:405–414`) for
 $\mathcal{E}\bigl[\sum_{i=0}^n \alpha_i X^i; a, b, a, b + 1\bigr]$. -/
 theorem integralOp_sum_range_unitStep (a b : R) (n : ℕ) (α : ℕ → R) :
     integralOp a b a (b + 1) (∑ i ∈ Finset.range (n + 1), α i • X ^ i) =
@@ -156,13 +162,16 @@ theorem integralOp_sum_range_unitStep (a b : R) (n : ℕ) (α : ℕ → R) :
   rw [integralOp_sum_range]
   exact Finset.sum_congr rfl fun k _ ↦ congrArg (· • X ^ k) (Finset.sum_congr rfl fun i _ ↦ by ring)
 
-/-- Errata witness for Corollary 1 (`\label{AC-MT}`): at $n = 1, a = 1, b = 0$, the bottom-left
-entry of `unitStepOpMatrix 1 (1 : ℚ) 0` is $1/2$, whereas the literal denominator $n$ printed in
-Corollary 1 gives $\binom{2}{1}/1 \cdot 1 \cdot (1^1 - 0^1) = 2$. -/
+/-- Counterexample for Corollary 1 (`main.tex:423–439`): at $n = 2, a = 1, b = 0$, the column-1
+bottom-row entry `(2, 1)` of `unitStepOpMatrix 2 (1 : ℚ) 0` is $1$, whereas the literal
+denominator $n$ printed in Corollary 1 gives $\binom{3}{1}/2 \cdot 1 \cdot (1^2 - 0^2) = 3/2$. -/
 theorem errata_corollary1_bottom_row_denom :
-    unitStepOpMatrix 1 (1 : ℚ) 0 1 0 = 1 / 2 ∧
-      ((2 : ℕ).choose 1 : ℚ) / (1 : ℚ) * (1 : ℚ) * ((1 : ℚ) ^ 1 - (0 : ℚ) ^ 1) = 2 :=
-  ⟨by rw [unitStepOpMatrix_apply]; norm_num, by norm_num⟩
+    unitStepOpMatrix 2 (1 : ℚ) 0 2 1 = 1 ∧
+      ((3 : ℕ).choose 1 : ℚ) / (2 : ℚ) * (1 : ℚ) * ((1 : ℚ) ^ 2 - (0 : ℚ) ^ 2) = 3 / 2 ∧
+      unitStepOpMatrix 2 (1 : ℚ) 0 2 1 ≠
+        ((3 : ℕ).choose 1 : ℚ) / (2 : ℚ) * (1 : ℚ) * ((1 : ℚ) ^ 2 - (0 : ℚ) ^ 2) :=
+  ⟨by rw [unitStepOpMatrix_apply]; norm_num, by norm_num,
+    by rw [unitStepOpMatrix_apply]; norm_num⟩
 
 end UnitStepMatrix
 
@@ -183,8 +192,7 @@ theorem charpolyCoeffPartition_def {n : ℕ} {R : Type*} [CommRing R] [Algebra �
     charpolyCoeffPartition m A =
       PowerSeries.coeff m ((PowerSeries.exp R).subst
         (-∑ v ∈ Finset.Icc 1 (n + 1),
-          (algebraMap ℚ R (1 / (v : ℚ)) * Matrix.trace (A ^ v)) • PowerSeries.X ^ v)) :=
-  rfl
+          (algebraMap ℚ R (1 / (v : ℚ)) * Matrix.trace (A ^ v)) • PowerSeries.X ^ v)) := by rfl
 
 private lemma hasSubst_sum_Icc_smul_X_pow {R : Type*} [CommRing R]
     (k : ℕ) (c : ℕ → R) :
@@ -198,6 +206,23 @@ private lemma hasSubst_sum_Icc_smul_X_pow {R : Type*} [CommRing R]
 private lemma hasSubst_neg_of_hasSubst {R : Type*} [CommRing R]
     {f : PowerSeries R} (hf : PowerSeries.HasSubst f) : PowerSeries.HasSubst (-f) := by
   simpa [PowerSeries.HasSubst] using hf.neg
+
+private lemma coeff_neg_sum_Icc_eq {R : Type*} [CommRing R]
+    (c : ℕ → R) {N M u : ℕ} (hN : u ≤ N) (hM : u ≤ M) :
+    PowerSeries.coeff u (-∑ v ∈ Finset.Icc 1 N, c v • (PowerSeries.X : PowerSeries R) ^ v) =
+      PowerSeries.coeff u (-∑ v ∈ Finset.Icc 1 M, c v • (PowerSeries.X : PowerSeries R) ^ v) := by
+  have hsingle : ∀ K : ℕ, u ≤ K →
+      PowerSeries.coeff u (-∑ v ∈ Finset.Icc 1 K, c v • (PowerSeries.X : PowerSeries R) ^ v) =
+        if u = 0 then 0 else -c u := by
+    intro K huK
+    simp only [map_neg, map_sum, PowerSeries.coeff_smul, PowerSeries.coeff_X_pow]
+    rcases eq_or_ne u 0 with rfl | hu0
+    · simp
+    · rw [ite_eq_right (fun h ↦ absurd h hu0), Finset.sum_eq_single u]
+      · simp
+      · intro v _ hvu; simp [hvu.symm]
+      · intro hnot; exact absurd (Finset.mem_Icc.mpr ⟨Nat.pos_of_ne_zero hu0, huK⟩) hnot
+  rw [hsingle N hN, hsingle M hM]
 
 private lemma coeff_subst_exp_eq_of_coeff_le {R : Type*} [CommRing R] [Algebra ℚ R]
     {f1 f2 : PowerSeries R} (hf1 : PowerSeries.HasSubst f1) (hf2 : PowerSeries.HasSubst f2)
@@ -487,8 +512,7 @@ private lemma coeff_subst_exp_sum_Icc {R : Type*} [CommRing R] [Algebra ℚ R]
           have hlt := (q.2 ⟨(v : ℕ), hv_mem⟩).2; omega⟩
     refine Finset.sum_bij fwd ?_ ?_ ?_ ?_
     · intro q hq
-      have hq' := hq
-      simp only [Dom, Finset.mem_sigma, Finset.mem_antidiagonal] at hq'
+      have hq' := hq; simp only [Dom, Finset.mem_sigma, Finset.mem_antidiagonal] at hq'
       split_ifs at hq' with hd
       · simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hq' ⊢
         rw [sum_Icc_succ]
@@ -499,8 +523,7 @@ private lemma coeff_subst_exp_sum_Icc {R : Type*} [CommRing R] [Algebra ℚ R]
           Finset.sum_congr rfl fun x _ ↦ by
             have hxne : (x : ℕ) ≠ k + 1 := by have := (Finset.mem_Icc.mp x.2).2; omega
             simp [fwd, hxne]
-        simp only [coe_iccCastEmb]
-        rw [htop, hrest, hq'.2, Nat.mul_div_cancel' hd, hq'.1]
+        simp only [coe_iccCastEmb]; rw [htop, hrest, hq'.2, Nat.mul_div_cancel' hd, hq'.1]
       · simp at hq'
     · intro q₁ hq₁ q₂ hq₂ heq
       have hq₁' := hq₁; have hq₂' := hq₂
@@ -527,8 +550,7 @@ private lemma coeff_subst_exp_sum_Icc {R : Type*} [CommRing R] [Algebra ℚ R]
       · simp at hq₁'
     · intro a ha
       simp only [Finset.mem_filter, Finset.mem_univ, true_and] at ha
-      let r := (a ⟨k + 1, by simp⟩ : ℕ)
-      let p1 := (k + 1) * r
+      let r := (a ⟨k + 1, by simp⟩ : ℕ); let p1 := (k + 1) * r
       let p2 := ∑ v : Finset.Icc 1 k, (v : ℕ) * (a (iccCastEmb k v) : ℕ)
       have hsum_split : p1 + p2 = m := by have h := ha; rw [sum_Icc_succ] at h; exact h
       let b : Finset.Icc 1 k → Fin (p2 + 1) := fun v ↦
@@ -549,11 +571,9 @@ private lemma coeff_subst_exp_sum_Icc {R : Type*} [CommRing R] [Algebra ℚ R]
         exact congrArg (fun u : Finset.Icc 1 (k + 1) ↦ (a u : ℕ)) (Subtype.ext hv.symm)
       · simp only [fwd, hv, dite_false, b]; rfl
     · intro q hq
-      have hq' := hq
-      simp only [Dom, Finset.mem_sigma, Finset.mem_antidiagonal] at hq'
+      have hq' := hq; simp only [Dom, Finset.mem_sigma, Finset.mem_antidiagonal] at hq'
       split_ifs at hq' with hd
-      · rw [prod_Icc_succ]
-        simp only [fwd, coe_iccCastEmb, dite_true]
+      · rw [prod_Icc_succ]; simp only [fwd, coe_iccCastEmb, dite_true]
         refine congrArg _ (Finset.prod_congr rfl fun x _ ↦ ?_)
         have hxne : (x : ℕ) ≠ k + 1 := by have := (Finset.mem_Icc.mp x.2).2; omega
         simp [hxne]
@@ -620,14 +640,9 @@ private lemma coeff_subst_exp_log_neg_smul_X {R : Type*} [CommRing R] [Algebra �
           rw [neg_pow r v]
           have hsign : (-1 : R) ^ (v + 1) * (-1 : R) ^ v = -1 := by
             rw [← pow_add, show v + 1 + v = 2 * v + 1 by omega, pow_add, pow_mul]; norm_num
-          calc
-            algebraMap ℚ R ((-1 : ℚ) ^ (v + 1) / (v : ℚ)) * ((-1 : R) ^ v * r ^ v)
-              = (algebraMap ℚ R (-1 : ℚ)) ^ (v + 1) * (-1 : R) ^ v *
-                  (algebraMap ℚ R (1 / (v : ℚ)) * r ^ v) := by
-                rw [div_eq_mul_inv, map_mul, map_pow, one_div]; ring
-            _ = (-1 : R) ^ (v + 1) * (-1 : R) ^ v *
-                  (algebraMap ℚ R (1 / (v : ℚ)) * r ^ v) := by simp
-            _ = -(algebraMap ℚ R (1 / (v : ℚ)) * r ^ v) := by rw [hsign]; ring
+          rw [div_eq_mul_inv, map_mul, map_pow, one_div, map_neg, map_one, ← mul_assoc,
+            mul_comm _ ((-1 : R) ^ v), ← mul_assoc, mul_comm ((-1 : R) ^ v) _, hsign, neg_one_mul]
+          ring
         · intro u _ huv; simp [huv.symm]
         · intro hnot; exact absurd hmem hnot
     · intro d hd
@@ -794,30 +809,10 @@ private lemma charpoly_coeff_eq_charpolyCoeffPartition_of_isUpperTriangular
     have hp1 : p.1 ≤ r := by omega
     rw [ih p.2 (by omega)]
     congr 1
-    have hg_coeff : ∀ u ≤ p.1,
-        PowerSeries.coeff u (-∑ v ∈ Finset.Icc 1 (n + 1),
-          (algebraMap ℚ K (1 / (v : ℚ)) * (T a a) ^ v) • (PowerSeries.X : PowerSeries K) ^ v) =
-        PowerSeries.coeff u (-∑ v ∈ Finset.Icc 1 (p.1 + 1),
-          (algebraMap ℚ K (1 / (v : ℚ)) * (T a a) ^ v) • (PowerSeries.X : PowerSeries K) ^ v) := by
-      intro u hu
-      simp only [map_neg, map_sum, PowerSeries.coeff_smul, PowerSeries.coeff_X_pow]
-      rcases eq_or_ne u 0 with rfl | hu0
-      · simp
-      · have hsum_single : ∀ N : ℕ, u ≤ N →
-            ∑ v ∈ Finset.Icc 1 N,
-              (algebraMap ℚ K (1 / (v : ℚ)) * (T a a) ^ v) • (if u = v then (1 : K) else 0) =
-            algebraMap ℚ K (1 / (u : ℚ)) * (T a a) ^ u := by
-          intro N huN
-          have hmem : u ∈ Finset.Icc 1 N := Finset.mem_Icc.mpr ⟨Nat.pos_of_ne_zero hu0, huN⟩
-          rw [Finset.sum_eq_single u]
-          · simp
-          · intro v _ hvu; simp [hvu.symm]
-          · intro hnot; exact absurd hmem hnot
-        rw [hsum_single (n + 1) (by omega), hsum_single (p.1 + 1) (by omega)]
     rw [coeff_subst_exp_eq_of_coeff_le
       (hasSubst_neg_of_hasSubst (hasSubst_sum_Icc_smul_X_pow (n + 1) _))
       (hasSubst_neg_of_hasSubst (hasSubst_sum_Icc_smul_X_pow (p.1 + 1) _))
-      p.1 hg_coeff p.1 le_rfl,
+      p.1 (fun u hu ↦ coeff_neg_sum_Icc_eq _ (by omega) (by omega)) p.1 le_rfl,
       coeff_subst_exp_log_neg_smul_X, map_sub, PowerSeries.coeff_one, PowerSeries.coeff_smul,
       PowerSeries.coeff_X]
     rcases eq_or_ne p.1 0 with hp0 | hp0
@@ -1014,9 +1009,9 @@ theorem charpoly_coeff_eq_charpolyCoeffPartition {n : ℕ} {R : Type*} [CommRing
   rw [hchar_T, hpart_T]
   exact charpoly_coeff_eq_charpolyCoeffPartition_of_isUpperTriangular T hT_tri hm
 
-/-- Lemma 1 (`\label{im-1}`): Cayley--Hamilton trace-partition inverse formula for any
-$(n + 1) \times (n + 1)$ matrix $A$ with unit determinant over a commutative $\mathbb{Q}$-algebra
-$R$:
+/-- Lemma 1 (Eq. `(3.8)`, `main.tex:446–468`): Cayley--Hamilton trace-partition inverse formula
+for any $(n + 1) \times (n + 1)$ matrix $A$ with unit determinant over a commutative
+$\mathbb{Q}$-algebra $R$:
 $A^{-1} = (\det A)^{-1} \sum_{j=0}^n (-1)^n c_{n-j}(A) A^j$. -/
 theorem inv_eq_sum_tracePartition {n : ℕ} {R : Type*} [CommRing R] [Algebra ℚ R]
     (A : Matrix (Fin (n + 1)) (Fin (n + 1)) R) (hdet : IsUnit A.det) :
@@ -1030,11 +1025,8 @@ theorem inv_eq_sum_tracePartition {n : ℕ} {R : Type*} [CommRing R] [Algebra �
     have hcoeff0 : A.charpoly.coeff 0 = (-1 : R) ^ (n + 1) * A.det := by
       have h := Matrix.det_eq_sign_charpoly_coeff A
       rw [Fintype.card_fin] at h
-      calc
-        A.charpoly.coeff 0 = (-1 : R) ^ (n + 1) * ((-1 : R) ^ (n + 1) * A.charpoly.coeff 0) := by
-          rw [← mul_assoc, ← pow_add, show n + 1 + (n + 1) = 2 * (n + 1) by omega, pow_mul]
-          norm_num
-        _ = (-1 : R) ^ (n + 1) * A.det := by rw [← h]
+      rw [h, ← mul_assoc, ← pow_add, show n + 1 + (n + 1) = 2 * (n + 1) by omega, pow_mul]
+      norm_num
     simp only [pow_zero, hcoeff0] at hch
     have hsum_shift :
         ∑ k ∈ Finset.range (n + 1), A.charpoly.coeff (k + 1) • A ^ (k + 1) =
@@ -1073,7 +1065,7 @@ theorem inv_eq_sum_tracePartition {n : ℕ} {R : Type*} [CommRing R] [Algebra �
       rw [hstep, smul_smul, Ring.inverse_mul_cancel _ hdet, one_smul]
     exact Matrix.inv_eq_right_inv hmul_one
 
-/-- Specialization of Lemma 1 (`\label{im-1}`) to `squareOpMatrix n a b d`. -/
+/-- Specialization of Lemma 1 (`main.tex:446–468`) to `squareOpMatrix n a b d`. -/
 theorem inv_squareOpMatrix_eq_sum_tracePartition {n : ℕ} {R : Type*} [CommRing R] [Algebra ℚ R]
     (a b d : R) (hdet : IsUnit (squareOpMatrix n a b d).det) :
     (squareOpMatrix n a b d)⁻¹ =
@@ -1082,7 +1074,7 @@ theorem inv_squareOpMatrix_eq_sum_tracePartition {n : ℕ} {R : Type*} [CommRing
           (squareOpMatrix n a b d) ^ (j : ℕ) :=
   inv_eq_sum_tracePartition (squareOpMatrix n a b d) hdet
 
-/-- Errata witness for Lemma 1 (`\label{im-1}`): `squareOpMatrix 1 (1 : ℚ) 0 1` is lower
+/-- Counterexample for Lemma 1 (`main.tex:447`): `squareOpMatrix 1 (1 : ℚ) 0 1` is lower
 triangular rather than diagonal (`(1, 0)` entry is `1 / 2 ≠ 0`). -/
 theorem errata_lemma1_not_diagonal :
     squareOpMatrix 1 (1 : ℚ) 0 1 1 0 = 1 / 2 ∧ squareOpMatrix 1 (1 : ℚ) 0 1 1 0 ≠ 0 := by
@@ -1106,8 +1098,7 @@ theorem completeBellPoly_def {R : Type*} [CommRing R] [Algebra ℚ R]
       (m.factorial : R) *
         PowerSeries.coeff m ((PowerSeries.exp R).subst
           (∑ j ∈ Finset.Icc 1 m,
-            (algebraMap ℚ R (1 / (j.factorial : ℚ)) * w j) • PowerSeries.X ^ j)) :=
-  rfl
+            (algebraMap ℚ R (1 / (j.factorial : ℚ)) * w j) • PowerSeries.X ^ j)) := by rfl
 
 /-- Partition-sum formula for the $m$-th complete exponential Bell polynomial:
 $B_m(w_1, \dots, w_m) = m! \sum_{\sum_{j=1}^m j k_j = m}
@@ -1153,35 +1144,23 @@ theorem charpolyCoeffPartition_eq_completeBellPoly {n : ℕ} {R : Type*} [CommRi
       | succ j => simp [Nat.factorial_succ]
     rw [hfj]; field_simp
   rw [Finset.sum_congr rfl hterm]
-  have hf_coeff : ∀ u ≤ m,
-      PowerSeries.coeff u (-∑ v ∈ Finset.Icc 1 (n + 1),
-        (algebraMap ℚ R (1 / (v : ℚ)) * Matrix.trace (A ^ v)) •
-          (PowerSeries.X : PowerSeries R) ^ v) =
-      PowerSeries.coeff u (∑ j ∈ Finset.Icc 1 m,
+  have hsum_neg :
+      ∑ j ∈ Finset.Icc 1 m,
         (-(algebraMap ℚ R (1 / (j : ℚ)) * Matrix.trace (A ^ j))) •
-          (PowerSeries.X : PowerSeries R) ^ j) := by
-    intro u hu
-    simp only [map_neg, map_sum, PowerSeries.coeff_smul, PowerSeries.coeff_X_pow]
-    rcases eq_or_ne u 0 with rfl | hu0
-    · simp
-    · have hsingle : ∀ N : ℕ, u ≤ N →
-          ∑ v ∈ Finset.Icc 1 N,
-            (algebraMap ℚ R (1 / (v : ℚ)) * Matrix.trace (A ^ v)) • (if u = v then (1 : R) else 0) =
-          algebraMap ℚ R (1 / (u : ℚ)) * Matrix.trace (A ^ u) := by
-        intro N huN
-        have hmem : u ∈ Finset.Icc 1 N := Finset.mem_Icc.mpr ⟨Nat.pos_of_ne_zero hu0, huN⟩
-        rw [Finset.sum_eq_single u]
-        · simp
-        · intro v _ hvu; simp [hvu.symm]
-        · intro hnot; exact absurd hmem hnot
-      simp_rw [neg_smul]
-      rw [hsingle (n + 1) (by omega), Finset.sum_neg_distrib, neg_inj, hsingle m hu]
+          (PowerSeries.X : PowerSeries R) ^ j =
+      -∑ j ∈ Finset.Icc 1 m,
+        (algebraMap ℚ R (1 / (j : ℚ)) * Matrix.trace (A ^ j)) •
+          (PowerSeries.X : PowerSeries R) ^ j := by
+    rw [← Finset.sum_neg_distrib]
+    exact Finset.sum_congr rfl fun j _ ↦ by rw [neg_smul]
+  rw [hsum_neg]
   exact coeff_subst_exp_eq_of_coeff_le
     (hasSubst_neg_of_hasSubst (hasSubst_sum_Icc_smul_X_pow (n + 1) _))
-    (hasSubst_sum_Icc_smul_X_pow m _) m hf_coeff m le_rfl
+    (hasSubst_neg_of_hasSubst (hasSubst_sum_Icc_smul_X_pow m _))
+    m (fun u hu ↦ coeff_neg_sum_Icc_eq _ (by omega) hu) m le_rfl
 
-/-- Lemma 2 (`\label{im-2}`): complete exponential Bell polynomial formula for the inverse of an
-$(n + 1) \times (n + 1)$ matrix $A$ with unit determinant:
+/-- Lemma 2 (Eq. `(3.9)`, `main.tex:470–490`): complete exponential Bell polynomial formula for the
+inverse of an $(n + 1) \times (n + 1)$ matrix $A$ with unit determinant:
 $A^{-1} = (\det A)^{-1} \sum_{j=0}^n \frac{(-1)^n}{(n - j)!} B_{n-j}(w_1, \dots, w_{n-j}) A^j$,
 where $w_k = -(k - 1)! \mathrm{tr}(A^k)$. -/
 theorem inv_eq_sum_completeBellPoly {n : ℕ} {R : Type*} [CommRing R] [Algebra ℚ R]
@@ -1196,7 +1175,7 @@ theorem inv_eq_sum_completeBellPoly {n : ℕ} {R : Type*} [CommRing R] [Algebra 
   have hj : (j : ℕ) ≤ n := Nat.lt_succ_iff.mp j.2
   rw [charpolyCoeffPartition_eq_completeBellPoly A (by omega), mul_assoc]
 
-/-- Specialization of Lemma 2 (`\label{im-2}`) to `squareOpMatrix n a b d`. -/
+/-- Specialization of Lemma 2 (`main.tex:470–490`) to `squareOpMatrix n a b d`. -/
 theorem inv_squareOpMatrix_eq_sum_completeBellPoly {n : ℕ} {R : Type*} [CommRing R] [Algebra ℚ R]
     (a b d : R) (hdet : IsUnit (squareOpMatrix n a b d).det) :
     (squareOpMatrix n a b d)⁻¹ =
@@ -1208,32 +1187,37 @@ theorem inv_squareOpMatrix_eq_sum_completeBellPoly {n : ℕ} {R : Type*} [CommRi
           (squareOpMatrix n a b d) ^ (j : ℕ) :=
   inv_eq_sum_completeBellPoly (squareOpMatrix n a b d) hdet
 
-/-- Errata witness for Lemma 2 (`\label{im-2}`): at $n = 1$ on $A = \text{squareOpMatrix } 1\
-(1 : \mathbb{Q})\ 0\ 1$, summing over $j = 1, \dots, n$ with factor $(-1)^{n-1}/(n-j)!$ yields
-$I$, whereas $A^{-1} = 2 I - A \ne I$. -/
+/-- Counterexample for Lemma 2 (`main.tex:470–490`): at $n = 1$ on the literally diagonal matrix
+$A = \text{squareOpMatrix } 1\ (1 : \mathbb{Q})\ (-1)\ 1 = \mathrm{diag}(2, 2)$ (with unit
+determinant), summing over $j = 1, \dots, n$ with factor $(-1)^{n-1}/(n-j)!$ yields
+$\frac{1}{4} I$, whereas $A^{-1} = \frac{1}{2} I$. -/
 theorem errata_lemma2_dimension_sign :
-    let A := squareOpMatrix 1 (1 : ℚ) 0 1
+    let A := squareOpMatrix 1 (1 : ℚ) (-1) 1
+    (∀ i j : Fin 2, i ≠ j → A i j = 0) ∧
+    IsUnit A.det ∧
     A.det⁻¹ • (((-1 : ℚ) ^ (1 - 1) / ((1 - 1).factorial : ℚ) *
       completeBellPoly (1 - 1) (fun k ↦ -(((k - 1).factorial : ℚ) * Matrix.trace (A ^ k)))) •
         A ^ (1 - 1)) ≠ A⁻¹ := by
-  intro A hEq
+  intro A
+  have hdiag : ∀ i j : Fin 2, i ≠ j → A i j = 0 := fun i j hij ↦ by
+    fin_cases i <;> fin_cases j <;> simp_all [A, squareOpMatrix_apply, opMatrix_apply]
   have hdet : IsUnit A.det := isUnit_det_squareOpMatrix_of_isUnit 1 isUnit_one (by norm_num)
+  refine ⟨hdiag, hdet, fun hEq ↦ ?_⟩
   have hmul := congrArg (fun M ↦ A * M) hEq
   rw [Matrix.mul_nonsing_inv _ hdet] at hmul
+  have hdet4 : A.det = 4 := by simp [A, det_squareOpMatrix]; norm_num
+  have hbell0 :
+      completeBellPoly 0 (fun k ↦ -(((k - 1).factorial : ℚ) * Matrix.trace (A ^ k))) = 1 := by
+    simp [completeBellPoly_def, PowerSeries.subst_zero_eq_C_constantCoeff]
   have hlhs :
       A * (A.det⁻¹ • (((-1 : ℚ) ^ (1 - 1) / ((1 - 1).factorial : ℚ) *
         completeBellPoly (1 - 1) (fun k ↦ -(((k - 1).factorial : ℚ) * Matrix.trace (A ^ k)))) •
-          A ^ (1 - 1))) = A := by
-    have hdet1 : A.det = 1 := by simp [A, det_squareOpMatrix]
-    have hbell0 :
-        completeBellPoly 0 (fun k ↦ -(((k - 1).factorial : ℚ) * Matrix.trace (A ^ k))) = 1 := by
-      simp [completeBellPoly_def, PowerSeries.subst_zero_eq_C_constantCoeff]
-    simp [hdet1, hbell0]
+          A ^ (1 - 1))) = (1 / 4 : ℚ) • A := by simp [hdet4, hbell0]
   rw [hlhs] at hmul
-  have h10 := congrFun (congrFun hmul 1) 0
-  rw [Matrix.one_apply_ne (by decide)] at h10
-  have hA10 : A 1 0 = 1 / 2 := by simp [A, squareOpMatrix_apply, opMatrix_apply]; norm_num
-  linarith
+  have h00 := congrFun (congrFun hmul 0) 0
+  have hA00 : A 0 0 = 2 := by simp [A, squareOpMatrix_apply, opMatrix_apply]; norm_num
+  simp [hA00] at h00
+  norm_num at h00
 
 end CayleyHamiltonPartition
 
@@ -1241,16 +1225,15 @@ section HPolynomialsAndBernoulli
 
 variable {R : Type*} [CommRing R] [Algebra ℚ R]
 
-/-- Theorem 2 (`\label{AC-MT2}`): the $i$-th polynomial in the $(n + 1)$-truncated inverse family
-defined by the $i$-th row of $(M_{\mathcal{E}}(P_n; a, b, a, b + 1))^{-1}$. -/
+/-- Theorem 2 (Eq. `(3.10)`, `main.tex:495–514`): the $i$-th polynomial in the $(n + 1)$-truncated
+inverse family defined by the $i$-th row of $(M_{\mathcal{E}}(P_n; a, b, a, b + 1))^{-1}$. -/
 noncomputable def hPolySeq (n : ℕ) (a b : R) (i : Fin (n + 1)) : R[X] :=
   ∑ j : Fin (n + 1), (unitStepOpMatrix n a b)⁻¹ i j • X ^ (j : ℕ)
 
 /-- Definitional unfolding of `hPolySeq`. -/
 theorem hPolySeq_def (n : ℕ) (a b : R) (i : Fin (n + 1)) :
     hPolySeq n a b i =
-      ∑ j : Fin (n + 1), (unitStepOpMatrix n a b)⁻¹ i j • X ^ (j : ℕ) :=
-  rfl
+      ∑ j : Fin (n + 1), (unitStepOpMatrix n a b)⁻¹ i j • X ^ (j : ℕ) := by rfl
 
 /-- The $k$-th polynomial $H_k(X; a, b)$ in the unit-step inverse family. -/
 noncomputable def hPoly (k : ℕ) (a b : R) : R[X] :=
@@ -1258,31 +1241,33 @@ noncomputable def hPoly (k : ℕ) (a b : R) : R[X] :=
 
 /-- Definitional unfolding of `hPoly`. -/
 theorem hPoly_def (k : ℕ) (a b : R) :
-    hPoly k a b = hPolySeq k a b (Fin.last k) :=
-  rfl
+    hPoly k a b = hPolySeq k a b (Fin.last k) := by rfl
 
 /-- Identification of `hPolySeq n a b` with `qPolySeq n a b (b + 1)`. -/
 theorem hPolySeq_eq_qPolySeq (n : ℕ) (a b : R) (i : Fin (n + 1)) :
-    hPolySeq n a b i = qPolySeq n a b (b + 1) i :=
-  rfl
+    hPolySeq n a b i = qPolySeq n a b (b + 1) i := by
+  rw [hPolySeq_def, qPolySeq_def, unitStepOpMatrix_def]
 
 /-- Identification of `hPoly k a b` with `qPoly k a b (b + 1)`. -/
 theorem hPoly_eq_qPoly (k : ℕ) (a b : R) :
-    hPoly k a b = qPoly k a b (b + 1) :=
-  rfl
+    hPoly k a b = qPoly k a b (b + 1) := by
+  rw [hPoly_def, qPoly_def, hPolySeq_eq_qPolySeq]
 
 /-- Truncation stability for `hPolySeq`: `hPolySeq n a b i = hPoly (i : ℕ) a b` whenever
 `unitStepOpMatrix n a b` has unit determinant. -/
 theorem hPolySeq_eq_hPoly (n : ℕ) {a b : R}
     (hdet : IsUnit (unitStepOpMatrix n a b).det) (i : Fin (n + 1)) :
-    hPolySeq n a b i = hPoly (i : ℕ) a b :=
-  qPolySeq_eq_qPoly n hdet i
+    hPolySeq n a b i = hPoly (i : ℕ) a b := by
+  rw [unitStepOpMatrix_def] at hdet
+  rw [hPolySeq_eq_qPolySeq, hPoly_eq_qPoly]
+  exact qPolySeq_eq_qPoly n hdet i
 
 /-- Right-inverse property $\mathcal{E}[H_k(X; a, b); a, b, a, b + 1] = X^k$ whenever $a$ is a
 unit. -/
 theorem integralOp_hPoly (k : ℕ) {a b : R} (ha : IsUnit a) :
-    integralOp a b a (b + 1) (hPoly k a b) = X ^ k :=
-  integralOp_qPoly k ha (by simp)
+    integralOp a b a (b + 1) (hPoly k a b) = X ^ k := by
+  rw [hPoly_eq_qPoly]
+  exact integralOp_qPoly k ha (by simp)
 
 private lemma natDegree_hPoly_le (k : ℕ) (a b : R) : (hPoly k a b).natDegree ≤ k := by
   rw [hPoly_def, hPolySeq_def]
@@ -1324,8 +1309,9 @@ private lemma eq_of_integralOp_one_zero_one_one_eq {k : ℕ} {p q : R[X]}
   rw [hpoly_sum p hp, hpoly_sum q hq]
   exact Finset.sum_congr rfl fun j _ ↦ by rw [congrFun hcoeff j]
 
-/-- Corollary 2 (`\label{AC-MT1}`) & Remark 2: at $(a, b) = (1, 0)$, the $k$-th polynomial
-$H_k(X; 1, 0)$ equals the $k$-th Bernoulli polynomial $B_k(X)$. -/
+/-- Corollary 2 (Eq. `(3.11)`, `main.tex:519–547`) & Remark 2 (`main.tex:549–555`): at
+$(a, b) = (1, 0)$, the $k$-th polynomial $H_k(X; 1, 0)$ equals the $k$-th Bernoulli polynomial
+$B_k(X)$. -/
 theorem hPoly_one_zero_eq_bernoulli (k : ℕ) :
     hPoly k (1 : R) 0 = (Polynomial.bernoulli k).map (algebraMap ℚ R) := by
   refine eq_of_integralOp_one_zero_one_one_eq (natDegree_hPoly_le k 1 0)
@@ -1333,20 +1319,39 @@ theorem hPoly_one_zero_eq_bernoulli (k : ℕ) :
   have h1 := integralOp_hPoly k (isUnit_one : IsUnit (1 : R)) (b := 0)
   rw [zero_add] at h1; rw [h1, integralOp_one_zero_one_one_bernoulli]
 
-/-- Corollary 2 (`\label{AC-MT1}`): every entry `hPolySeq n (1 : R) 0 i` of the matrix-inverse
-polynomial vector equals the Bernoulli polynomial $B_i(X)$. -/
+/-- Corollary 2 (Eq. `(3.11)`, `main.tex:519–547`): every entry `hPolySeq n (1 : R) 0 i` of the
+matrix-inverse polynomial vector equals the Bernoulli polynomial $B_i(X)$. -/
 theorem hPolySeq_one_zero_eq_bernoulli (n : ℕ) (i : Fin (n + 1)) :
     hPolySeq n (1 : R) 0 i = (Polynomial.bernoulli (i : ℕ)).map (algebraMap ℚ R) := by
   have hdet : IsUnit (unitStepOpMatrix n (1 : R) 0).det := by
     rw [isUnit_det_unitStepOpMatrix_iff]; exact Or.inr isUnit_one
   rw [hPolySeq_eq_hPoly n hdet i, hPoly_one_zero_eq_bernoulli]
 
-/-- Remark 2: uniqueness of the Bernoulli polynomial as the preimage of $X^k$ under
-$\mathcal{E}[\cdot; 1, 0, 1, 1]$ on polynomials of degree $\le k$. -/
-theorem integralOp_one_zero_one_one_eq_iff_eq_bernoulli {k : ℕ} {g : R[X]} (hg : g.natDegree ≤ k) :
+/-- Remark 2 (`main.tex:549–555`): uniqueness of the Bernoulli polynomial as the preimage of $X^k$
+under $\mathcal{E}[\cdot; 1, 0, 1, 1]$ in $R[X]$. -/
+theorem integralOp_one_zero_one_one_eq_iff_eq_bernoulli {k : ℕ} {g : R[X]} :
     integralOp (1 : R) 0 1 1 g = X ^ k ↔ g = (Polynomial.bernoulli k).map (algebraMap ℚ R) := by
   constructor
   · intro heq
+    have hg : g.natDegree ≤ k := by
+      by_contra hlt
+      have hgt : k < g.natDegree := Nat.lt_of_not_ge hlt
+      have hg0 : g ≠ 0 := by rintro rfl; simp at hgt
+      have hcoeff_lhs : (integralOp (1 : R) 0 1 1 g).coeff g.natDegree = g.coeff g.natDegree := by
+        rw [coeff_integralOp, Finset.sum_eq_single g.natDegree]
+        · rw [Nat.choose_succ_self_right, Nat.cast_add, Nat.cast_one,
+            div_self (by positivity : (g.natDegree : ℚ) + 1 ≠ 0)]
+          simp
+        · intro i hi hne
+          rw [Finset.mem_Ico] at hi
+          have hzero : i + 1 - g.natDegree = 0 := by omega
+          simp [hzero]
+        · intro hmem
+          exact absurd (Finset.mem_Ico.mpr ⟨by omega, by omega⟩) hmem
+      have hcoeff := congrArg (fun p : R[X] ↦ p.coeff g.natDegree) heq
+      rw [hcoeff_lhs, Polynomial.coeff_X_pow, ite_eq_right (Nat.ne_of_lt hgt).symm,
+        Polynomial.coeff_natDegree] at hcoeff
+      exact g.leadingCoeff_ne_zero.mpr hg0 hcoeff
     refine eq_of_integralOp_one_zero_one_one_eq hg
       (Polynomial.natDegree_map_le.trans (natDegree_bernoulli_le k)) ?_
     rw [heq, integralOp_one_zero_one_one_bernoulli]
@@ -1358,7 +1363,7 @@ section DerivativeFormulas
 
 variable {R : Type*} [CommRing R] [Algebra ℚ R]
 
-/-- Section 4 (`\label{section4}`): general derivative formula
+/-- Section 4 (`main.tex:557–577`): general derivative formula
 $\frac{d}{dX}\mathcal{E}[g(X); a, b, c, d] = c\,g(cX + d) - a\,g(aX + b)$. -/
 theorem derivative_integralOp (a b c d : R) (g : R[X]) :
     Polynomial.derivative (integralOp a b c d g) =
@@ -1398,7 +1403,7 @@ private lemma integralOp_derivative (a b c d : R) (g : R[X]) :
       rw [← mul_assoc, ← map_mul C, mul_assoc r, ← map_mul, mul_inv_cancel₀ (by positivity),
         map_one, mul_one, mul_sub]
 
-/-- Section 4 (`\label{section4}`): coefficient expansion of
+/-- Section 4 (`main.tex:565–577`): coefficient expansion of
 $\frac{d}{dX}\mathcal{E}\bigl[\sum_{i=0}^n \alpha_i X^i; a, b, c, d\bigr]$. -/
 theorem derivative_integralOp_sum_range (a b c d : R) (n : ℕ) (α : ℕ → R) :
     Polynomial.derivative (integralOp a b c d (∑ i ∈ Finset.range (n + 1), α i • X ^ i)) =
@@ -1415,20 +1420,19 @@ theorem derivative_integralOp_sum_range (a b c d : R) (n : ℕ) (α : ℕ → R)
   rw [Finset.smul_sum]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   have hcast : ((k + 1 : ℕ) : R) = algebraMap ℚ R ((k + 1 : ℕ) : ℚ) := by simp
-  rw [hcast, smul_eq_mul]
   have hmul : algebraMap ℚ R (((i + 1).choose (k + 1) : ℚ) / (i + 1 : ℚ)) *
       algebraMap ℚ R ((k + 1 : ℕ) : ℚ) =
       algebraMap ℚ R (((i + 1).choose (k + 1) * (k + 1) : ℚ) / (i + 1 : ℚ)) := by
     rw [← map_mul, div_mul_eq_mul_div, Nat.cast_add_one k]
-  rw [← hmul]; simp only [Nat.add_sub_add_right]; ring
+  rw [hcast, smul_eq_mul, ← hmul]; simp only [Nat.add_sub_add_right]; ring
 
-/-- Section 4 (`\label{section4}`): specialization $\frac{d}{dX}\mathcal{E}[g(X); 1, 0, 1, 1] =
+/-- Section 4 (`main.tex:579–588`): specialization $\frac{d}{dX}\mathcal{E}[g(X); 1, 0, 1, 1] =
 g(X + 1) - g(X)$. -/
 theorem derivative_integralOp_one_zero_one_one (g : R[X]) :
     Polynomial.derivative (integralOp (1 : R) 0 1 1 g) = g.comp (X + 1) - g := by
   rw [derivative_integralOp]; simp
 
-/-- Section 4 (`\label{section4}`): coefficient expansion of
+/-- Section 4 (`main.tex:579–588`): coefficient expansion of
 $\frac{d}{dX}\mathcal{E}\bigl[\sum_{i=0}^n \alpha_i X^i; 1, 0, 1, 1\bigr]$. -/
 theorem derivative_integralOp_one_zero_one_one_sum_range (n : ℕ) (α : ℕ → R) :
     Polynomial.derivative (integralOp (1 : R) 0 1 1 (∑ i ∈ Finset.range (n + 1), α i • X ^ i)) =
@@ -1436,18 +1440,16 @@ theorem derivative_integralOp_one_zero_one_one_sum_range (n : ℕ) (α : ℕ →
         (∑ i ∈ Finset.Ico (k + 1) (n + 1),
           α i * algebraMap ℚ R (((i + 1).choose (k + 1) * (k + 1) : ℚ) / (i + 1 : ℚ))) • X ^ k := by
   rw [derivative_integralOp_sum_range]
-  refine Finset.sum_congr rfl fun k hk ↦ ?_
+  refine Finset.sum_congr rfl fun k hk ↦ congrArg (· • X ^ k) ?_
   have hk' : k < n + 1 := Finset.mem_range.mp hk
   have hIco : Finset.Ico k (n + 1) = insert k (Finset.Ico (k + 1) (n + 1)) := by
     ext i; simp only [Finset.mem_Ico, Finset.mem_insert]; omega
-  refine congrArg (· • X ^ k) ?_
   rw [hIco, Finset.sum_insert (by simp)]
   simp only [one_pow, Nat.sub_self, pow_zero, mul_one, sub_self, mul_zero, zero_add]
   refine Finset.sum_congr rfl fun i hi ↦ ?_
-  have hik : i - k ≠ 0 := by have := (Finset.mem_Ico.mp hi).1; omega
-  simp [zero_pow hik]
+  simp [zero_pow (by have := (Finset.mem_Ico.mp hi).1; omega : i - k ≠ 0)]
 
-/-- Section 4 (`\label{section4}`): derivation of the Bernoulli derivative identity
+/-- Section 4 (`main.tex:589–593`): derivation of the Bernoulli derivative identity
 $\frac{d}{dX} B_n(X) = n B_{n-1}(X)$ via $\mathcal{E}[\cdot; 1, 0, 1, 1]$. -/
 theorem derivative_bernoulli_of_integralOp : ∀ n : ℕ,
     (Polynomial.bernoulli n).derivative = (n : ℚ) • Polynomial.bernoulli (n - 1)
@@ -1464,29 +1466,32 @@ theorem derivative_bernoulli_of_integralOp : ∀ n : ℕ,
       rw [h1, hbern (n + 1), Polynomial.derivative_X_pow, Nat.add_sub_cancel,
         ← Polynomial.smul_eq_C_mul]
     have hdeg1 : (Polynomial.bernoulli (n + 1)).derivative.natDegree ≤ n :=
-      (Polynomial.natDegree_derivative_le _).trans
-        (Nat.sub_le_of_le_add (natDegree_bernoulli_le (n + 1)))
+      (Polynomial.natDegree_derivative_le _).trans (Nat.sub_le_of_le_add (natDegree_bernoulli_le _))
     have hdeg2 : (((n + 1 : ℕ) : ℚ) • Polynomial.bernoulli n).natDegree ≤ n :=
       (Polynomial.natDegree_smul_le _ _).trans (natDegree_bernoulli_le n)
     rw [Nat.add_sub_cancel]
     exact eq_of_integralOp_one_zero_one_one_eq hdeg1 hdeg2
       (hlhs.trans (by rw [LinearMap.map_smul, hbern n]))
 
-/-- Counterexample showing that omitting the $j = n$ summand $n \alpha_n x^{n-1}$ in the
-$x^{n-1}$ term of the $(1, 0, 1, 1)$ derivative formula of Section 4 (`main.tex`, line 587) fails
-for $n = 2, P_2(X) = X^2$, where $\frac{d}{dX}\mathcal{E}[X^2; 1, 0, 1, 1] = 2 X + 1$ has
-$X^1$ coefficient $2 \neq 0$. -/
+/-- Counterexample showing that in the $(1, 0, 1, 1)$ derivative formula of Section 4
+(`main.tex:582`), starting the constant-term sum at $j = 0$ rather than $j = 1$ disagrees with
+$\frac{d}{dX}\mathcal{E}[1; 1, 0, 1, 1] = 0$ at $n = 0, P_0(X) = 1$. -/
+theorem errata_section4_lower_index :
+    (Polynomial.derivative (integralOp (1 : ℚ) 0 1 1 1)).coeff 0 = 0 ∧
+      (∑ j ∈ Finset.range 1, ((j + 1).choose 1 : ℚ) * 1 / (j + 1 : ℚ)) = 1 := by
+  rw [derivative_integralOp_one_zero_one_one]; simp
+
+/-- Counterexample showing that writing $\alpha_{n-1} x^{n-1}$ instead of $n \alpha_n x^{n-1}$ in
+the $x^{n-1}$ term of the $(1, 0, 1, 1)$ derivative formula (`main.tex:587`) fails for $n = 2,
+P_2(X) = X^2$, where $\frac{d}{dX}\mathcal{E}[X^2; 1, 0, 1, 1] = 2 X + 1$ has $X^1$ coefficient
+$2 \ne 0$. -/
 theorem errata_section4_derivative_omitted_term :
     (Polynomial.derivative (integralOp (1 : ℚ) 0 1 1 (X ^ 2))).coeff 1 = 2 ∧
       (Polynomial.derivative (integralOp (1 : ℚ) 0 1 1 (X ^ 2))).coeff 1 ≠ 0 := by
-  have hcoeff : (Polynomial.derivative (integralOp (1 : ℚ) 0 1 1 (X ^ 2))).coeff 1 = 2 := by
-    rw [derivative_integralOp_one_zero_one_one]
-    simp only [Polynomial.coeff_sub, Polynomial.pow_comp, Polynomial.X_comp, Polynomial.coeff_X_pow]
-    have hpoly : (X + 1 : ℚ[X]) ^ 2 = X ^ 2 + C (2 : ℚ) * X + 1 := by
-      rw [C_ofNat 2]; ring
-    rw [hpoly]
-    simp [coeff_X_pow, coeff_one]
-  exact ⟨hcoeff, by rw [hcoeff]; norm_num⟩
+  have hp : (X + 1 : ℚ[X]) ^ 2 - X ^ 2 = C (2 : ℚ) * X + 1 := by rw [C_ofNat 2]; ring
+  have h : (Polynomial.derivative (integralOp (1 : ℚ) 0 1 1 (X ^ 2))).coeff 1 = 2 := by
+    rw [derivative_integralOp_one_zero_one_one]; simp [hp, coeff_one]
+  exact ⟨h, by rw [h]; norm_num⟩
 
 end DerivativeFormulas
 end Papers.arxiv_2406_08503

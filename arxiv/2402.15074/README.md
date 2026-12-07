@@ -1,6 +1,8 @@
 # Interpretation of Inaccessible Sets in Martin-Löf Type Theory with One Mahlo Universe
 
-Lean 4 formalization of Yuta Takahashi, *Interpretation of Inaccessible Sets in Martin-Löf Type Theory with One Mahlo Universe* (`arXiv:2402.15074v1`).
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Yuta Takahashi, *Interpretation of Inaccessible Sets in Martin-Löf Type Theory with One Mahlo Universe* (`arXiv:2402.15074v5`).
 
 All results in this formalization hold unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s, zero external axioms, and zero unproved hypotheses. Every compiled definition, example, lemma, proposition, and theorem in Sections 1–3 and Appendices A–B of `mahlo_czf_final.tex` is formalized inside `namespace Papers.arxiv_2402_15074`.
 
@@ -9,7 +11,7 @@ All results in this formalization hold unconditionally under standard Lean axiom
 - **Title**: *Interpretation of Inaccessible Sets in Martin-Löf Type Theory with One Mahlo Universe*
 - **Author(s)**: Yuta Takahashi
 - **Copyright**: Copyright © 2025 Yuta Takahashi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2402.15074 (`arXiv:2402.15074v1`); DOI: https://doi.org/10.46298/lmcs-21(4:16)2025; Logical Methods in Computer Science, Volume 21, Issue 4 (October 30, 2025) lmcs:13122
+- **Source**: https://arxiv.org/abs/2402.15074 (`arXiv:2402.15074v5`); DOI: https://doi.org/10.46298/lmcs-21(4:16)2025; Logical Methods in Computer Science, Volume 21, Issue 4 (October 30, 2025) lmcs:13122
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

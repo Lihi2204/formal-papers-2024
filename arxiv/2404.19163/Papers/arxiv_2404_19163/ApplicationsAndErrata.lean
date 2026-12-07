@@ -39,8 +39,9 @@ counterexamples for the three typographical discrepancies in Habib, Finkelstein,
 - `Papers.arxiv_2404_19163.syntheticPreOverlapRaw`,
   `Papers.arxiv_2404_19163.syntheticPreOverlapSymm`,
   `Papers.arxiv_2404_19163.isSymm_syntheticPreOverlapSymm`: the raw synthetic pre-overlap
-  matrix $\tilde{S}_{ij} = e^{-|i-j|/2}\sin(i+1)$ from Eq. (39) and its symmetrized form
-  $e^{-|i-j|/2}\sin(i+1)\sin(j+1)$.
+  matrix $\tilde{S}_{ij} = e^{-|i-j|/2}\sin(i+1)$ ($1 \le i, j \le N$) from Eq. (39) and its
+  symmetrized form $e^{-|i-j|/2}\sin(i+1)\sin(j+1)$ (represented on 0-based `i, j : Fin N` via
+  $i + 1, j + 1$).
 - `Papers.arxiv_2404_19163.spectralShiftOverlap`,
   `Papers.arxiv_2404_19163.posDef_spectralShiftOverlap`: spectral shift
   $S = \tilde{S} + (\gamma - \varepsilon_1) I$ (Section 5.1) and proof of positive definiteness
@@ -87,43 +88,47 @@ open scoped Matrix
 section SyntheticOverlap
 
 /-- As-printed synthetic pre-overlap matrix $\tilde{S}_{i,j} = e^{-|i-j|/2} \sin(i + 1)$
-from Section 5.1 (Eq. (39)) of `arXiv:2404.19163v1`. -/
+($1 \le i, j \le N$) from Section 5.1 (Eq. (39)) of `arXiv:2404.19163v1`, indexed in Lean by
+0-based `i, j : Fin N` (representing $1$-based indices $i + 1$ and $j + 1$, so the sine factor
+is $\sin((i : \mathbb{R}) + 2)$). -/
 noncomputable def syntheticPreOverlapRaw (N : ℕ) : Matrix (Fin N) (Fin N) ℝ :=
-  Matrix.of fun (i j : Fin N) ↦ Real.exp (-|(i : ℝ) - (j : ℝ)| / 2) * Real.sin ((i : ℝ) + 1)
+  Matrix.of fun (i j : Fin N) ↦ Real.exp (-|(i : ℝ) - (j : ℝ)| / 2) * Real.sin ((i : ℝ) + 2)
 
 /-- Definitional formula for `syntheticPreOverlapRaw`. -/
 theorem syntheticPreOverlapRaw_def (N : ℕ) :
     syntheticPreOverlapRaw N =
       Matrix.of fun (i j : Fin N) ↦
-        Real.exp (-|(i : ℝ) - (j : ℝ)| / 2) * Real.sin ((i : ℝ) + 1) := by
+        Real.exp (-|(i : ℝ) - (j : ℝ)| / 2) * Real.sin ((i : ℝ) + 2) := by
   rfl
 
 /-- Entrywise evaluation of `syntheticPreOverlapRaw`. -/
 @[simp]
 theorem syntheticPreOverlapRaw_apply (N : ℕ) (i j : Fin N) :
     syntheticPreOverlapRaw N i j =
-      Real.exp (-|(i : ℝ) - (j : ℝ)| / 2) * Real.sin ((i : ℝ) + 1) := by
+      Real.exp (-|(i : ℝ) - (j : ℝ)| / 2) * Real.sin ((i : ℝ) + 2) := by
   rfl
 
 /-- Symmetrized synthetic pre-overlap matrix
-$\tilde{S}^{\mathrm{sym}}_{i,j} = e^{-|i-j|/2} \sin(i + 1) \sin(j + 1)$ restoring the
-symmetry intended in Section 5.1 of `arXiv:2404.19163v1`. -/
+$\tilde{S}^{\mathrm{sym}}_{i,j} = e^{-|i-j|/2} \sin(i + 1) \sin(j + 1)$ ($1 \le i, j \le N$)
+restoring the symmetry intended in Section 5.1 of `arXiv:2404.19163v1`, indexed in Lean by
+0-based `i, j : Fin N` (evaluating the sine factors at $(i : \mathbb{R}) + 2$ and
+$(j : \mathbb{R}) + 2$). -/
 noncomputable def syntheticPreOverlapSymm (N : ℕ) : Matrix (Fin N) (Fin N) ℝ :=
   Matrix.of fun (i j : Fin N) ↦
-    Real.exp (-|(i : ℝ) - (j : ℝ)| / 2) * Real.sin ((i : ℝ) + 1) * Real.sin ((j : ℝ) + 1)
+    Real.exp (-|(i : ℝ) - (j : ℝ)| / 2) * Real.sin ((i : ℝ) + 2) * Real.sin ((j : ℝ) + 2)
 
 /-- Definitional formula for `syntheticPreOverlapSymm`. -/
 theorem syntheticPreOverlapSymm_def (N : ℕ) :
     syntheticPreOverlapSymm N =
       Matrix.of fun (i j : Fin N) ↦
-        Real.exp (-|(i : ℝ) - (j : ℝ)| / 2) * Real.sin ((i : ℝ) + 1) * Real.sin ((j : ℝ) + 1) := by
+        Real.exp (-|(i : ℝ) - (j : ℝ)| / 2) * Real.sin ((i : ℝ) + 2) * Real.sin ((j : ℝ) + 2) := by
   rfl
 
 /-- Entrywise evaluation of `syntheticPreOverlapSymm`. -/
 @[simp]
 theorem syntheticPreOverlapSymm_apply (N : ℕ) (i j : Fin N) :
     syntheticPreOverlapSymm N i j =
-      Real.exp (-|(i : ℝ) - (j : ℝ)| / 2) * Real.sin ((i : ℝ) + 1) * Real.sin ((j : ℝ) + 1) := by
+      Real.exp (-|(i : ℝ) - (j : ℝ)| / 2) * Real.sin ((i : ℝ) + 2) * Real.sin ((j : ℝ) + 2) := by
   rfl
 
 /-- The symmetrized synthetic pre-overlap matrix `syntheticPreOverlapSymm N` is symmetric. -/
@@ -408,8 +413,10 @@ theorem erratum_delta_form_lhs_counterexample :
   norm_num at h00
 
 /-- Counterexample to Section 5.1, Eq. (39) (`main.tex`, line 397), which defines
-$\tilde{S}_{i,j} := \exp(-|i-j|/2)\sin(i+1)$ without the factor $\sin(j+1)$: for $N = 2$,
-$\tilde{S}_{1,0} \neq \tilde{S}_{0,1}$, so `syntheticPreOverlapRaw 2` is not symmetric. -/
+$\tilde{S}_{i,j} := \exp(-|i-j|/2)\sin(i+1)$ ($1 \le i, j \le N$) without the factor
+$\sin(j+1)$: for $N = 2$ (comparing 0-based entries $(1,0)$ and $(0,1)$, i.e., $1$-based $(2,1)$
+and $(1,2)$), $e^{-1/2}\sin 3 \neq e^{-1/2}\sin 2$, so `syntheticPreOverlapRaw 2` is not
+symmetric. -/
 theorem erratum_synthetic_preoverlap_not_symm :
     ¬ (syntheticPreOverlapRaw 2).IsSymm := by
   intro h
@@ -420,15 +427,15 @@ theorem erratum_synthetic_preoverlap_not_symm :
   have habs : -|(1 : ℝ) - 0| / 2 = -|(0 : ℝ) - 1| / 2 := by
     rw [abs_sub_comm]
   rw [habs] at h01
-  have hsin : Real.sin ((1 : ℝ) + 1) = Real.sin ((0 : ℝ) + 1) :=
+  have hsin : Real.sin ((1 : ℝ) + 2) = Real.sin ((0 : ℝ) + 2) :=
     mul_left_cancel₀ (Real.exp_ne_zero _) h01
   norm_num at hsin
-  have hsin_lt : Real.sin 1 < Real.sin 2 := by
-    rw [← Real.sin_pi_sub 2]
+  have hsin_lt : Real.sin 3 < Real.sin 2 := by
+    rw [← Real.sin_pi_sub 3, ← Real.sin_pi_sub 2]
     exact Real.sin_lt_sin_of_lt_of_le_pi_div_two
-      (by linarith [Real.pi_pos])
-      (by linarith [Real.pi_lt_four])
       (by linarith [Real.pi_gt_three])
+      (by linarith [Real.pi_lt_four])
+      (by linarith)
   linarith
 
 /-- Counterexample to `main.tex`, line 643 (Appendix A), which prints $6 a_1^2$ instead of

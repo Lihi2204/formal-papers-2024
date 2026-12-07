@@ -1,10 +1,12 @@
 # Understanding Adam Optimizer via Online Learning of Updates: Adam is FTRL in Disguise
 
-Lean 4 formalization of the mathematical theory in **Kwangjun Ahn, Zhiyu Zhang, Yunbum Kook, and Yan Dai**, *"Understanding Adam Optimizer via Online Learning of Updates: Adam is FTRL in Disguise"*, `arXiv:2402.01567v1` (ICML 2024, PMLR 235).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical theory in **Kwangjun Ahn, Zhiyu Zhang, Yunbum Kook, and Yan Dai**, *"Understanding Adam Optimizer via Online Learning of Updates: Adam is FTRL in Disguise"*, `arXiv:2402.01567v2` (ICML 2024, PMLR 235).
 
 ## Formalization Notes
 
-The notes below record three mathematical statement discrepancies identified while formalizing the compiled source `main_ICML.tex` of Kwangjun Ahn, Zhiyu Zhang, Yunbum Kook, and Yan Dai, *"Understanding Adam Optimizer via Online Learning of Updates: Adam is FTRL in Disguise"* (`arXiv:2402.01567v1`). Each item below cites the exact compiled location in `arXiv:2402.01567v1`, pairs the literal statement with a compiling counterexample on canonical carriers under all standing assumptions, and points to the amended theorem proved in `namespace Papers.arxiv_2402_01567`.
+The notes below record three mathematical statement discrepancies identified while formalizing the compiled source `main_ICML.tex` of Kwangjun Ahn, Zhiyu Zhang, Yunbum Kook, and Yan Dai, *"Understanding Adam Optimizer via Online Learning of Updates: Adam is FTRL in Disguise"* (`arXiv:2402.01567v2`). Each item below cites the exact compiled location in `arXiv:2402.01567v2`, pairs the literal statement with a compiling counterexample on canonical carriers under all standing assumptions, and points to the amended theorem proved in `namespace Papers.arxiv_2402_01567`.
 
 ### 1. Coordinate-Wise Comparator Path Length in the 2D Lower Bound (Theorem 3.3)
 
@@ -32,17 +34,17 @@ The notes below record three mathematical statement discrepancies identified whi
 - **Title**: *Understanding Adam Optimizer via Online Learning of Updates: Adam is FTRL in Disguise*
 - **Author(s)**: Kwangjun Ahn, Zhiyu Zhang, Yunbum Kook, Yan Dai
 - **Copyright**: Copyright © 2024 Kwangjun Ahn, Zhiyu Zhang, Yunbum Kook, Yan Dai ("*Proceedings of the 41st International Conference on Machine Learning*, Vienna, Austria. PMLR 235, 2024. Copyright 2024 by the author(s)."; retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2402.01567 (`arXiv:2402.01567v1`); *Proceedings of the 41st International Conference on Machine Learning* (ICML 2024), PMLR 235, and arXiv `cs.LG` / `math.OC` (2024)
+- **Source**: https://arxiv.org/abs/2402.01567 (`arXiv:2402.01567v2`); *Proceedings of the 41st International Conference on Machine Learning* (ICML 2024), PMLR 235, and arXiv `cs.LG` / `math.OC` (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All mathematical definitions, lemmas, propositions, theorems, and corollaries compiled in `arXiv:2402.01567v1` (`main_ICML.tex` and `command.tex`) are formalized inside `namespace Papers.arxiv_2402_01567` and verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero external megatheorems and zero conditional conjecture hypotheses.
+All mathematical definitions, lemmas, propositions, theorems, and corollaries compiled in `arXiv:2402.01567v2` (`main_ICML.tex` and `command.tex`) are formalized inside `namespace Papers.arxiv_2402_01567` and verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero external megatheorems and zero conditional conjecture hypotheses.
 
 - **Empirical simulation plots**: The empirical training-loss curves in Section 4.2 (Figure 2, `figs/adam_0.25.pdf`) are numerical illustrations rather than mathematical theorems; the analytical landscape of the regularized sparse hinge-loss objective (Figure 1) and the 1D sparse non-stationary gradient model (Eqs. (19) and (20)) from Section 4.2 are formalized in `Optimization.lean` and `BaselineComparison.lean`.
-- **Statement repairs**: Three statement discrepancies in `arXiv:2402.01567v1` are documented with compiling genuine-carrier counterexamples and amended formulations in `## Formalization Notes`.
+- **Statement repairs**: Three statement discrepancies in `arXiv:2402.01567v2` are documented with compiling genuine-carrier counterexamples and amended formulations in `## Formalization Notes`.
 
 ## Canonical Mathematical Carriers
 

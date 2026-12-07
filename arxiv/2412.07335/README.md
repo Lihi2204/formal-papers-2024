@@ -1,5 +1,7 @@
 # `arxiv-2412.07335` — Fast Online $\ell_0$ Elastic Net Subspace Clustering via A Novel Dictionary Update Strategy
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record statement and proof discrepancies identified while formalizing Wentao Qu, Lingchen Kong, Linglong Kong, and Bei Jiang, *Fast Online $L_0$ Elastic Net Subspace Clustering via A Novel Dictionary Update Strategy*, Pattern Recognition **173** (2026), 112829 (`arXiv:2412.07335v2`, `OENSC.tex`), together with compiling Lean 4 counterexamples and amended theorems.

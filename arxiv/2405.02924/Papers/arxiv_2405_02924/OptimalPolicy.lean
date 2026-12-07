@@ -15,7 +15,7 @@ Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from:
 Xiaomeng Chen, Aimin Li, Shaohua Wu,
 "Optimal Sampling for Uncertainty-of-Information Minimization in a Remote Monitoring System",
-arXiv:2405.02924 (v1), https://arxiv.org/abs/2405.02924.
+arXiv:2405.02924 (v3), https://arxiv.org/abs/2405.02924.
 Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -40,7 +40,7 @@ import Mathlib.Topology.Order.IntermediateValue
 This module proves the unrestricted repaired optimality theorem for the semi-Markov decision
 process (SMDP) of Section III-B, Appendix B, and Appendix D of Xiaomeng Chen, Aimin Li, and
 Shaohua Wu, *"Optimal Sampling for Uncertainty-of-Information Minimization in a Remote Monitoring
-System"* (`arXiv:2405.02924v1`), under standard Lean axioms (`propext`, `Classical.choice`,
+System"* (`arXiv:2405.02924v3`), under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
 
 For every Markov source satisfying `IsValidMarkovSource p q`, every delay distribution satisfying

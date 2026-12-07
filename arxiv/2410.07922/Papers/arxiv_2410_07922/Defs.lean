@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. R. Mane, "Solutions for $k$-generalized
-   Fibonacci numbers using Fuss-Catalan numbers", arXiv:2410.07922 (v1),
-   https://arxiv.org/abs/2410.07922v1. Original paper copyright (c) 2025 the author(s), licensed
+   Fibonacci numbers using Fuss-Catalan numbers", arXiv:2410.07922 (v4),
+   https://arxiv.org/abs/2410.07922v4. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ public import Mathlib.Data.Nat.Fib.Basic
 # Core Definitions for $k$-Generalized Fibonacci Numbers and Fuss-Catalan Root Series
 
 Foundational definitions and unfolding lemmas for S. R. Mane, *Solutions for $k$-generalized
-Fibonacci numbers using Fuss-Catalan numbers* (`arXiv:2410.07922v1`), Sections 1–2, under
+Fibonacci numbers using Fuss-Catalan numbers* (`arXiv:2410.07922v4`), Sections 1–2, under
 standard Lean axioms: `fibRecurrence`, `fibSeq`, `fibSeqInt`, `bernoulliRunRecurrence`, `auxPoly`,
 `trinomialPoly`, `fussCatalanCoeff`, `fussCatalanNum`, `wolframEpsilon`, `principalRoot`,
 `secondaryRoot`, and `fibRoot`.

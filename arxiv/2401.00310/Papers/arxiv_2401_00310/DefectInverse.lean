@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Zuyev, Peter Benner, "Iterative
    approximations of periodic trajectories for nonlinear systems with discontinuous inputs",
-   arXiv:2401.00310 (v1), https://arxiv.org/abs/2401.00310v1, DOI:
+   arXiv:2401.00310 (v4), https://arxiv.org/abs/2401.00310v4, DOI:
    https://doi.org/10.1109/LCSYS.2025.3579409. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Section 3 Explicit Inverse of the Defect Derivative and Lemma 3.3
 
 This module formalizes equations (3.5), (3.7), (3.8), (3.12), and (3.13) and **Lemma 3.3** of
-Zuyev and Benner (`arXiv:2401.00310v1`):
+Zuyev and Benner (`arXiv:2401.00310v4`):
 
 - The inner variational integral $\int_0^t \Phi_x^{-1}(s) g'(x(s)) \delta y(s)\,ds$
   (`variationalInnerIntegral`) and the integration constant functional $C_x(\delta y)$ in equation

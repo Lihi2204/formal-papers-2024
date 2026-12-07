@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ha Pham, Florian Faucher, Damien Fournier,
    Hélène Barucq, Laurent Gizon, "Assembling algorithm for Green's tensors and absorbing
-   boundary conditions for Galbrun's equation in radial symmetry", arXiv:2401.17080 (v1),
+   boundary conditions for Galbrun's equation in radial symmetry", arXiv:2401.17080 (v2),
    https://arxiv.org/abs/2401.17080. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -36,7 +36,7 @@ tangential projection, the original and conjugated (Schrödinger) modal ODEs, th
 conjugation theorem, the Dirichlet boundary value problem conjugation, the Wronskian and Abel's
 identity, and the outgoing modal Green's kernel gluing formula of Ha Pham, Florian Faucher,
 Damien Fournier, Hélène Barucq, and Laurent Gizon, *Assembling algorithm for Green's tensors and
-absorbing boundary conditions for Galbrun's equation in radial symmetry* (`arXiv:2401.17080v1`),
+absorbing boundary conditions for Galbrun's equation in radial symmetry* (`arXiv:2401.17080v2`),
 under standard Lean axioms.
 
 ## Main declarations

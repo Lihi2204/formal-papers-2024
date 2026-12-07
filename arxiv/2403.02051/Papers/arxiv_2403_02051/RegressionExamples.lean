@@ -8,7 +8,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Umut Şimşekli, Mert Gürbüzbalaban, Sinan
    Yıldırım, Lingjiong Zhu, "Privacy of SGD under Gaussian or Heavy-Tailed Noise: Guarantees
-   without Gradient Clipping", arXiv:2403.02051 (v1), https://arxiv.org/abs/2403.02051. Original
+   without Gradient Clipping", arXiv:2403.02051 (v2), https://arxiv.org/abs/2403.02051. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.MeasureTheory.Measure.Real
 /-!
 # Regularity and Dissipativity Constants for Ridge and Logistic Regression
 
-This module formalizes Appendix A of `arXiv:2403.02051v1`, deriving explicit pseudo-Lipschitz
+This module formalizes Appendix A of `arXiv:2403.02051v2`, deriving explicit pseudo-Lipschitz
 gradient and uniform dissipativity constants for ridge regression (Proposition 13) and
 $\ell_2$-regularized logistic regression (Proposition 14), together with concrete non-degenerate
 realizable linear-regression models satisfying `IsPseudoLipschitzGrad`, `IsDissipativeLoss`, and
@@ -56,7 +56,7 @@ realizable linear-regression models satisfying `IsPseudoLipschitzGrad`, `IsDissi
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2403.02051v1`):
+`main.tex` (`arXiv:2403.02051v2`):
 * Proposition 13 (lines 719–750): `RidgeData`, `ridgeLoss`, `gradient_ridgeLoss`,
   `prop_ridge_regression_bounded`, `prop_ridge_regression_prob`.
 * Proposition 14 (lines 756–820): `logisticLoss`, `logisticLoss_feature_label`,

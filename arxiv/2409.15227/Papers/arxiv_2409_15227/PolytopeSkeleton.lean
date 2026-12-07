@@ -31,7 +31,7 @@ import TauCeti.Combinatorics.Graph.Connectivity.Component
 
 Polyhedral geometry and graph-theoretic foundations for Section 3 (*Steinitz Graphs and Triple
 Duality*) of Eleon Bach, Matthias Beck, and Sophie Rehberg, *Acyclotopes and Tocyclotopes*
-(`arXiv:2409.15227v1`, lines 561–633) in Lean 4 with standard axioms.
+(`arXiv:2409.15227v2`, lines 561–633) in Lean 4 with standard axioms.
 
 ## Main declarations
 

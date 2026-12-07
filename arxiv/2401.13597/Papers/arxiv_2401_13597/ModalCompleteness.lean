@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Timo Eckhardt, David J. Pym,
-   "Base-extension Semantics for Modal Logic", arXiv:2401.13597 (v1),
+   "Base-extension Semantics for Modal Logic", arXiv:2401.13597 (v2),
    https://arxiv.org/abs/2401.13597. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ Formalization of completeness of the modal Hilbert systems `K`, `KT`, `K4`, and 
 to modal base-extension semantics (`ModalTheorem.modalBESValid`) under standard Lean axioms,
 together with the direct classical Hilbert soundness proof from the Appendix, following Section 5
 and the Appendix of Eckhardt and Pym, *Base-extension Semantics for Modal Logic*
-(`arXiv:2401.13597v1`).
+(`arXiv:2401.13597v2`).
 
 ## Main declarations
 
@@ -65,7 +65,7 @@ and the Appendix of Eckhardt and Pym, *Base-extension Semantics for Modal Logic*
 
 ## Source correspondence
 
-Corresponds to `modalPTS.tex` (`arXiv:2401.13597v1`):
+Corresponds to `modalPTS.tex` (`arXiv:2401.13597v2`):
 
 - Section 5 (`\label{sec:Completeness}`, lines 752–912):
   - `\label{NDHilbert}` (lines 808–814): `ClassicalHilbert.modalEntailsAt`,

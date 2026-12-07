@@ -28,11 +28,11 @@ nested finite-set enlargement, and sufficient criteria for multiscale `s`-goodne
 
 ## Source correspondence
 
-Corresponds to `ShiWen-manuscript.tex` (`arXiv:2408.01913v1`), Section 1 (Theorem `\ref{ge}`,
+Corresponds to `ShiWen-manuscript.tex` (`arXiv:2408.01913v2`), Section 1 (Theorem `\ref{ge}`,
 `\eqref{tl}`, line 250), Section 4.2 (Remark `\ref{dsq1}`, lines 875–904, 974–1038, 1218–1257),
 and Section 4.3 (Remark on line 1636, `\eqref{dqs1+}`, lines 1630–1695, 1905–2002) of Yunfeng Shi
 and Li Wen, *Green's function estimates for quasi-periodic operators on `ℤ^d` with power-law
-long-range hopping* (`arXiv:2408.01913v1`).
+long-range hopping* (`arXiv:2408.01913v2`).
 -/
 
 public section

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Cyprien Tamekue, Ruiqi Chen, ShiNung Ching,
-   "On the control of recurrent neural networks using constant inputs", arXiv:2410.17199 (v1),
+   "On the control of recurrent neural networks using constant inputs", arXiv:2410.17199 (v2),
    https://arxiv.org/abs/2410.17199, DOI: https://doi.org/10.1109/TAC.2025.3615934. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -40,7 +40,7 @@ This file constructs non-trivial `Real.tanh`-activated `HopfieldNetwork` witness
 (`coupledTanhNetwork` and `tanhScalarNetwork`), verifies joint non-vacuity of the forward and
 backward nominal-state synthesis theorems on `coupledTanhNetwork`, and provides genuine-carrier
 counterexamples disproving five erroneous statements in
-`tamekue2024control.tex` (`arXiv:2410.17199v1`) under standard
+`tamekue2024control.tex` (`arXiv:2410.17199v2`) under standard
 Lean axioms:
 
 * **Erratum 1 (`pro:control synthesis in small time 1`, L513)**:

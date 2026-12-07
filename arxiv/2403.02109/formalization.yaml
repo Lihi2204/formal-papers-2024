@@ -27,7 +27,8 @@ sources:
     year: 2024
     url: "https://arxiv.org/abs/2403.02109v1"
     source_category: "arxiv"
-    arxiv: "2403.02109v1"
+    arxiv: "2403.02109"
+    arxiv_version: "v1"
     language: "en"
     note: "arXiv open-access under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)."
 

@@ -1,20 +1,22 @@
-# Formalization of `arXiv:2411.14043v1`
+# Formalization of `arXiv:2411.14043v2`
 
-Lean 4 formalization of *From classical probability densities to quantum states: quantization of Gaussians for arbitrary orderings* (`arXiv:2411.14043v1`), compiled and verified **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *From classical probability densities to quantum states: quantization of Gaussians for arbitrary orderings* (`arXiv:2411.14043v2`), compiled and verified **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
 
 ## Source & Attribution
 
 - **Title**: *From classical probability densities to quantum states: quantization of Gaussians for arbitrary orderings*
 - **Author(s)**: Giorgio Lo Giudice, Lorenzo Leone, Fedele Lizzi
 - **Copyright**: Copyright © 2024 Giorgio Lo Giudice, Lorenzo Leone, Fedele Lizzi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2411.14043 (`arXiv:2411.14043v1`); arXiv quant-ph (2024)
+- **Source**: https://arxiv.org/abs/2411.14043 (`arXiv:2411.14043v2`); arXiv quant-ph (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Scope**: Formalizes all mathematical definitions, constructions, calculations, and theorems from the main text and Appendices A–C of `submission.tex` (`arXiv:2411.14043v1`) on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers (`SymFock ℂ`, `weylOp`, `numberOp`, `annihilOp`, `createOp`, `traceClass ℂ`, `operatorTrace`, `IsPositive`, `gaussianPlanarMeasure`). Formal distributional Dirac-delta remarks (e.g., `δ(p, q)` as a point-mass functional in the introduction and `Tr D̂(z) Û(z') = δ(z - z')`) and heuristic formal polynomial ordering expressions are represented through smooth Gaussian limit convergence (`tendsto_cgQuantize_neg_one_vacuumProj`, `norm_cgQuantize_neg_one_sub_vacuumProj`) and the exact convergent integral quantizer/dequantizer definitions (`weylQuantize`, `cgQuantize`, `quantizerOp`, `dequantizerOp`) rather than introducing tempered distributions.
+- **Scope**: Formalizes all mathematical definitions, constructions, calculations, and theorems from the main text and Appendices A–C of `submission.tex` (`arXiv:2411.14043v2`) on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers (`SymFock ℂ`, `weylOp`, `numberOp`, `annihilOp`, `createOp`, `traceClass ℂ`, `operatorTrace`, `IsPositive`, `gaussianPlanarMeasure`). Formal distributional Dirac-delta remarks (e.g., `δ(p, q)` as a point-mass functional in the introduction and `Tr D̂(z) Û(z') = δ(z - z')`) and heuristic formal polynomial ordering expressions are represented through smooth Gaussian limit convergence (`tendsto_cgQuantize_neg_one_vacuumProj`, `norm_cgQuantize_neg_one_sub_vacuumProj`) and the exact convergent integral quantizer/dequantizer definitions (`weylQuantize`, `cgQuantize`, `quantizerOp`, `dequantizerOp`) rather than introducing tempered distributions.
 - **Discrepancies repaired**: Six minor mathematical discrepancies in `submission.tex` (reversed `λ ≥ λ_c` conclusions in the summary, the Weyl BCH ordering sign `γ ↔ -γ` and missing `π⁻¹` / `2` prefactors on `D̂_s`, the false general Fock-diagonality claim in Appendices B.2 and C.4 refuted by a displaced Gaussian counterexample while proving the uncertainty bounds in full generality via mean-shift conjugation, minor factor/symbol typos in temperature and covariance expressions, non-integrability/unboundedness of `Ω_s(ρ_λ)` when `0 < s ≤ 1` and `s λ ≥ 1`, and a conjugation typo `\bar{ξ}^k` in Appendix C.2) are documented with compiling Lean counterexamples and sharp repairs in [Formalization Notes](#formalization-notes).
 
 ## Module Map
@@ -31,7 +33,7 @@ Lean 4 formalization of *From classical probability densities to quantum states:
 
 ## Formalization Notes
 
-All discrepancies listed below are verified against `submission.tex` (`arXiv:2411.14043v1`), accompanied by compiling Lean 4 counterexamples and repaired statements in `Papers.arxiv_2411_14043`.
+All discrepancies listed below are verified against `submission.tex` (`arXiv:2411.14043v2`), accompanied by compiling Lean 4 counterexamples and repaired statements in `Papers.arxiv_2411_14043`.
 
 ### 1. Reversed Critical-Line Inequalities in the Summary (`submission.tex:401, 403`)
 

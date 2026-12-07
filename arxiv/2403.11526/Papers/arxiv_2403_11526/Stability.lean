@@ -23,7 +23,7 @@ This module establishes the quantitative $1$-Wasserstein stability estimate betw
 Follow-the-Leader (FtL) Eulerian discrete densities on $[0, T]$, the conditional $L^1$ stability
 estimates in terms of the time-supremum of the $1$-Wasserstein distance (under either a uniform
 initial discrete total variation bound or the Oleinik condition `(V2)`), and the full Discrete
-Eulerian Stability Theorem (Theorem 1.3).
+Eulerian Stability Theorem (Theorem 1.2).
 
 ## Main declarations
 
@@ -41,7 +41,7 @@ Eulerian Stability Theorem (Theorem 1.3).
   `Papers.arxiv_2403_11526.discrete_eulerian_stability_subseq_of_isVelocityV2`,
   `Papers.arxiv_2403_11526.discrete_eulerian_stability`: uniform-in-time $L^1$ stability
   (for bounded initial discrete TV) and diagonal-subsequence uniform-on-$[1/(k+1), T]$ $L^1$
-  stability (under `IsVelocityV2`), completing Theorem 1.3.
+  stability (under `IsVelocityV2`), completing Theorem 1.2.
 
 ## Source correspondence (`arXiv:2403.11526v1`)
 
@@ -512,7 +512,7 @@ theorem sSup_wasserstein1_eulerianMeasure_le_init_add {v : ℝ → ℝ} {L : ℝ
     mul_nonneg (by positivity) hsum_nonneg
   nlinarith [ht.2, hcoeff]
 
-/-- Proposition 5.2 (family form) and Theorem 1.3 Wasserstein stability inequality: under
+/-- Proposition 5.2 (family form) and Theorem 1.2 Wasserstein stability inequality: under
 `IsVelocityV1`, for any $T > 0$ and any $N > 0$,
 $\sup_{t \in [0, T]} W_1(\rho^{E,N}(t), \tilde{\rho}^{E,N}(t)) \le
   W_1(\rho^{E,N}(0), \tilde{\rho}^{E,N}(0)) +
@@ -776,7 +776,7 @@ theorem l1_eulerianDensity_sub_sq_le_of_isVelocityV2 {v : ℝ → ℝ} {L : ℝ�
     exact l1_sq_eulerianDensity_sub_le_of_tv hv1 (hx N hN) (hxTilde N hN) hT hR₀_nonneg ht_0T
       hsupp₁ hsupp₂ hTV₁ hTV₂
 
-/-! ### Theorem 1.3: Discrete Eulerian Stability Theorem -/
+/-! ### Theorem 1.2: Discrete Eulerian Stability Theorem -/
 
 private lemma tendsto_sSup_wasserstein1_eulerianMeasure {v : ℝ → ℝ} {L : ℝ≥0}
     (hv1 : IsVelocityV1 v L) {x xTilde : (N : ℕ) → ℝ → Fin (N + 1) → ℝ}
@@ -804,7 +804,7 @@ private lemma tendsto_sSup_wasserstein1_eulerianMeasure {v : ℝ → ℝ} {L : �
     have hwT := discrete_eulerian_wasserstein_stability hv1 hx hxTilde T hT N hN
     linarith
 
-/-- Theorem 1.3(i): under `IsVelocityV1`, uniformly bounded initial
+/-- Theorem 1.2(i): under `IsVelocityV1`, uniformly bounded initial
 support, common initial leader position, vanishing initial $\ell^1$ gap difference, and a uniform
 initial discrete total variation bound, for every $T > 0$,
 $\lim_{N \to +\infty} \sup_{t \in [0, T]} \|\rho^{E,N}(t) -
@@ -887,7 +887,7 @@ theorem discrete_eulerian_stability_delta_of_isVelocityV2 {v : ℝ → ℝ} {L :
   · have hemp : (Icc δ T : Set ℝ) = ∅ := Icc_eq_empty hδT
     simp [hemp]
 
-/-- Theorem 1.3(ii): under `IsVelocityV1`, `IsVelocityV2`, uniformly
+/-- Theorem 1.2(ii): under `IsVelocityV1`, `IsVelocityV2`, uniformly
 bounded initial support, common initial leader position, and vanishing initial $\ell^1$ gap
 difference, for every $T > 0$ there exist strictly increasing indices $(N_k)$ with $N_k > 0$
 such that
@@ -952,7 +952,7 @@ theorem discrete_eulerian_stability_subseq_of_isVelocityV2 {v : ℝ → ℝ} {L 
   refine ⟨φ, hφ_strict, hφ_pos, tendsto_of_tendsto_of_tendsto_of_le_of_le
     tendsto_const_nhds hlim_rhs (fun k ↦ hf_nonneg (φ k) (hφ_pos k) _ (by positivity)) hφ_bd⟩
 
-/-- Theorem 1.3 (Discrete Eulerian Stability Theorem):
+/-- Theorem 1.2 (Discrete Eulerian Stability Theorem):
 under `IsVelocityV1`, for two families of FtL solutions with uniformly bounded initial support:
 1. For every $T > 0$ and $N > 0$,
    $\sup_{t \in [0, T]} W_1(\rho^{E,N}(t), \tilde{\rho}^{E,N}(t)) \le

@@ -18,7 +18,7 @@ import Mathlib.FieldTheory.Finite.Basic
 # Condition Predicates and Modular Helpers for Theorem 1.2
 
 This module defines the arithmetic and modular conditions appearing in Cases (1)–(6) of
-Theorem 1.2 of Chatterjee and Kumar (`arXiv:2408.14524v1`), together with the
+Theorem 1.2 of Chatterjee and Kumar (`arXiv:2408.14524v2`), together with the
 shared finite-field and algebraic-closure helper lemmas used in proving each regime.
 
 ## Main declarations
@@ -42,7 +42,7 @@ shared finite-field and algebraic-closure helper lemmas used in proving each reg
 
 ## Formalization Notes
 
-* `thm12Case3` omits the extraneous condition $p^2 \nmid (ab - c)$ from `arXiv:2408.14524v1`
+* `thm12Case3` omits the extraneous condition $p^2 \nmid (ab - c)$ from `arXiv:2408.14524v2`
   line 169.
 * `thm12Case6OddSub1` uses $p^{r_0}$ ($p^{r_0} \parallel n - 1$) in $v_0 = (c + a(-b)^{p^{r_0}})/p$
   and tests $(-v_0)^{n-1} + b v_1^{n-1}$ rather than the degree-$n$ product containing the

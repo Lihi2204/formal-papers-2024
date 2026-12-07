@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yingru Li, "Simple, unified analysis of
-   Johnson-Lindenstrauss with applications", arXiv:2402.10232 (v1),
+   Johnson-Lindenstrauss with applications", arXiv:2402.10232 (v4),
    https://arxiv.org/abs/2402.10232. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,10 +17,10 @@ import TauCeti.Analysis.Matrix.Eigenvalues.OperatorNorm
 import TauCeti.Analysis.Matrix.EuclideanLin
 
 /-!
-# Unit-Sphere Covering Numbers and Spectral Norm `ε`-Net Bounds for `arXiv:2402.10232v1`
+# Unit-Sphere Covering Numbers and Spectral Norm `ε`-Net Bounds for `arXiv:2402.10232v4`
 
 Section 5 (`\label{sec:streaming}`, `sections/cov-factor.tex`) of Yingru Li, *"Simple, unified
-analysis of Johnson-Lindenstrauss with applications"* (`arXiv:2402.10232v1`): unit-sphere covering
+analysis of Johnson-Lindenstrauss with applications"* (`arXiv:2402.10232v4`): unit-sphere covering
 number bound (`lem:covering-sphere-1`) and repaired spectral norm `ε`-net bound
 (`lem:spectral-norm-eps-net`, `1 ≤ d`, `0 < ε < 1 / 2`).
 

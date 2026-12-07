@@ -51,12 +51,11 @@ counterexample (`lines 754–826` of `arXiv:2411.08796v1`).
 
 ## Source correspondence
 
-* `crocce_mordecki_OSP_jumps.tex` (`arXiv:2411.08796v1`,
-  `\label{section:application}`):
+* `crocce_mordecki_OSP_jumps.tex` (`arXiv:2411.08796v1`, Section 4):
   * Driving Lévy process $L_t = \sigma B_t + J_t$ (`lines 754–759`):
     `expJumpLevyMeasure`, `levyOUNoiseMeasure`, `levyOUDriver`,
     `isSpectrallyPositiveLevyProcess_levyOUDriver`, `levyOUProcess`.
-  * `\label{eq:itoO-U}`, `\label{eq:defPoissRandMeasure}`, `\label{eq:itoO-U-expectation}`
+  * `Eq. (17)`, `Eq. (18)`, `Eq. (19)`
     (`lines 766–807`): `integral_exp_neg_mul_jump_levyOUNoiseMeasure`,
     `integral_levyOUCompensatedJumpMartingale`, `integral_levyOUProcess`,
     `integral_abs_levyOUProcess_le`, `not_forall_integral_abs_levyOUProcess_le_without_init`.
@@ -77,7 +76,7 @@ counterexample (`lines 754–826` of `arXiv:2411.08796v1`).
   typo $\sigma\,dJ_s$, corrected on line 804.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open Filter Function MeasureTheory ProbabilityTheory Set TopologicalSpace
@@ -96,11 +95,13 @@ noncomputable def expJumpLevyMeasure (lam β : ℝ) : Measure ℝ :=
 
 /-- Definitional unfolding of `ProbabilityTheory.expJumpLevyMeasure`. -/
 theorem expJumpLevyMeasure_def (lam β : ℝ) :
-    expJumpLevyMeasure lam β = ENNReal.ofReal lam • ProbabilityTheory.expMeasure β := rfl
+    expJumpLevyMeasure lam β = ENNReal.ofReal lam • ProbabilityTheory.expMeasure β := by
+  rw [expJumpLevyMeasure]
 
 @[simp, grind =]
 theorem expJumpLevyMeasure_apply (lam β : ℝ) (s : Set ℝ) :
-    expJumpLevyMeasure lam β s = ENNReal.ofReal lam * ProbabilityTheory.expMeasure β s := rfl
+    expJumpLevyMeasure lam β s = ENNReal.ofReal lam * ProbabilityTheory.expMeasure β s := by
+  rw [expJumpLevyMeasure]; rfl
 
 /-- `expJumpLevyMeasure lam β` is a finite Borel measure on `ℝ` for all real parameters. -/
 instance instIsFiniteMeasureExpJumpLevyMeasure (lam β : ℝ) :
@@ -157,7 +158,8 @@ noncomputable def levyOUNoiseMeasure (lam β : ℝ) : Measure LevyOUNoiseSpace :
 theorem levyOUNoiseMeasure_def (lam β : ℝ) :
     levyOUNoiseMeasure lam β =
       canonicalWienerMeasure.prod
-        (((volume.restrict (Ioi (0 : ℝ))).prod (expJumpLevyMeasure lam β)).poissonLaw) := rfl
+        (((volume.restrict (Ioi (0 : ℝ))).prod (expJumpLevyMeasure lam β)).poissonLaw) := by
+  rw [levyOUNoiseMeasure]
 
 /-- `levyOUNoiseMeasure lam β` is a probability measure on `LevyOUNoiseSpace`. -/
 instance instIsProbabilityMeasureLevyOUNoiseMeasure (lam β : ℝ) :
@@ -171,11 +173,13 @@ def levyOUBrownian (t : ℝ) (ω : LevyOUNoiseSpace) : ℝ :=
 
 /-- Definitional unfolding of `ProbabilityTheory.levyOUBrownian`. -/
 theorem levyOUBrownian_def (t : ℝ) (ω : LevyOUNoiseSpace) :
-    levyOUBrownian t ω = ω.1 t.toNNReal - ω.1 0 := rfl
+    levyOUBrownian t ω = ω.1 t.toNNReal - ω.1 0 := by
+  rw [levyOUBrownian]
 
 @[simp, grind =]
 theorem levyOUBrownian_apply (t : ℝ) (ω : LevyOUNoiseSpace) :
-    levyOUBrownian t ω = ω.1 t.toNNReal - ω.1 0 := rfl
+    levyOUBrownian t ω = ω.1 t.toNNReal - ω.1 0 := by
+  rw [levyOUBrownian]
 
 private lemma isLevyProcess_centeredWiener :
     IsLevyProcess canonicalWienerMeasure (fun (t : ℝ) (w : C(ℝ≥0, ℝ)) ↦ w t.toNNReal - w 0) := by
@@ -274,11 +278,13 @@ noncomputable def levyOUCompoundPoisson (lam β t : ℝ) (ω : LevyOUNoiseSpace)
 
 /-- Definitional unfolding of `ProbabilityTheory.levyOUCompoundPoisson`. -/
 theorem levyOUCompoundPoisson_def (lam β t : ℝ) (ω : LevyOUNoiseSpace) :
-    levyOUCompoundPoisson lam β t ω = prmSubordinator (expJumpLevyMeasure lam β) t ω.2 := rfl
+    levyOUCompoundPoisson lam β t ω = prmSubordinator (expJumpLevyMeasure lam β) t ω.2 := by
+  rw [levyOUCompoundPoisson]
 
 @[simp, grind =]
 theorem levyOUCompoundPoisson_apply (lam β t : ℝ) (ω : LevyOUNoiseSpace) :
-    levyOUCompoundPoisson lam β t ω = prmSubordinator (expJumpLevyMeasure lam β) t ω.2 := rfl
+    levyOUCompoundPoisson lam β t ω = prmSubordinator (expJumpLevyMeasure lam β) t ω.2 := by
+  rw [levyOUCompoundPoisson]
 
 /-- `levyOUCompoundPoisson lam β` is a càdlàg subordinator under `levyOUNoiseMeasure lam β`. -/
 theorem isSubordinator_levyOUCompoundPoisson (lam β : ℝ) :
@@ -293,11 +299,13 @@ noncomputable def levyOUDriver (σ lam β t : ℝ) (ω : LevyOUNoiseSpace) : ℝ
 
 /-- Definitional unfolding of `ProbabilityTheory.levyOUDriver`. -/
 theorem levyOUDriver_def (σ lam β t : ℝ) (ω : LevyOUNoiseSpace) :
-    levyOUDriver σ lam β t ω = σ * levyOUBrownian t ω + levyOUCompoundPoisson lam β t ω := rfl
+    levyOUDriver σ lam β t ω = σ * levyOUBrownian t ω + levyOUCompoundPoisson lam β t ω := by
+  rw [levyOUDriver]
 
 @[simp, grind =]
 theorem levyOUDriver_apply (σ lam β t : ℝ) (ω : LevyOUNoiseSpace) :
-    levyOUDriver σ lam β t ω = σ * levyOUBrownian t ω + levyOUCompoundPoisson lam β t ω := rfl
+    levyOUDriver σ lam β t ω = σ * levyOUBrownian t ω + levyOUCompoundPoisson lam β t ω := by
+  rw [levyOUDriver]
 
 /-- `levyOUDriver σ lam β` is a spectrally positive càdlàg Lévy process under
 `levyOUNoiseMeasure lam β`. -/
@@ -333,12 +341,14 @@ noncomputable def levyOUProcess (γ σ lam β x t : ℝ) (ω : LevyOUNoiseSpace)
 /-- Definitional unfolding of `ProbabilityTheory.levyOUProcess`. -/
 theorem levyOUProcess_def (γ σ lam β x t : ℝ) (ω : LevyOUNoiseSpace) :
     levyOUProcess γ σ lam β x t ω =
-      ornsteinUhlenbeckDrivenPath γ x (fun s ↦ levyOUDriver σ lam β s ω) t := rfl
+      ornsteinUhlenbeckDrivenPath γ x (fun s ↦ levyOUDriver σ lam β s ω) t := by
+  rw [levyOUProcess]
 
 @[simp, grind =]
 theorem levyOUProcess_apply (γ σ lam β x t : ℝ) (ω : LevyOUNoiseSpace) :
     levyOUProcess γ σ lam β x t ω =
-      ornsteinUhlenbeckDrivenPath γ x (fun s ↦ levyOUDriver σ lam β s ω) t := rfl
+      ornsteinUhlenbeckDrivenPath γ x (fun s ↦ levyOUDriver σ lam β s ω) t := by
+  rw [levyOUProcess]
 
 /-- Every sample path of `levyOUProcess` is spectrally positive (and hence càdlàg on `[0, ∞)`). -/
 theorem isSpectrallyPositivePath_levyOUProcess (γ σ lam β x : ℝ) (ω : LevyOUNoiseSpace) :
@@ -510,13 +520,15 @@ noncomputable def levyOUCompensatedJumpMartingale (lam β α t : ℝ) (ω : Levy
 theorem levyOUCompensatedJumpMartingale_def (lam β α t : ℝ) (ω : LevyOUNoiseSpace) :
     levyOUCompensatedJumpMartingale lam β α t ω =
       (∫ p in Ioc (0 : ℝ) t ×ˢ Ioi (0 : ℝ), Real.exp (-α * p.1) * p.2 ∂ω.2) -
-        ∫ s in Ioc (0 : ℝ) t, Real.exp (-α * s) * (lam / β) := rfl
+        ∫ s in Ioc (0 : ℝ) t, Real.exp (-α * s) * (lam / β) := by
+  rw [levyOUCompensatedJumpMartingale]
 
 @[simp, grind =]
 theorem levyOUCompensatedJumpMartingale_apply (lam β α t : ℝ) (ω : LevyOUNoiseSpace) :
     levyOUCompensatedJumpMartingale lam β α t ω =
       (∫ p in Ioc (0 : ℝ) t ×ˢ Ioi (0 : ℝ), Real.exp (-α * p.1) * p.2 ∂ω.2) -
-        ∫ s in Ioc (0 : ℝ) t, Real.exp (-α * s) * (lam / β) := rfl
+        ∫ s in Ioc (0 : ℝ) t, Real.exp (-α * s) * (lam / β) := by
+  rw [levyOUCompensatedJumpMartingale]
 
 /-- The compensated jump process `levyOUCompensatedJumpMartingale` has expectation `0`
 (`lines 789–791`). -/
@@ -558,13 +570,15 @@ def jumpDrivenOU (γ lam β t : ℝ) (ν : Measure (ℝ × ℝ)) : ℝ :=
 
 theorem jumpDrivenOU_def (γ lam β t : ℝ) (ν : Measure (ℝ × ℝ)) :
     jumpDrivenOU γ lam β t ν =
-      ornsteinUhlenbeckDrivenPath γ 0 (fun s ↦ prmSubordinator (expJumpLevyMeasure lam β) s ν) t :=
-  rfl
+      ornsteinUhlenbeckDrivenPath γ 0
+        (fun s ↦ prmSubordinator (expJumpLevyMeasure lam β) s ν) t := by
+  rw [jumpDrivenOU]
 
 @[simp, grind =] theorem jumpDrivenOU_apply (γ lam β t : ℝ) (ν : Measure (ℝ × ℝ)) :
     jumpDrivenOU γ lam β t ν =
-      ornsteinUhlenbeckDrivenPath γ 0 (fun s ↦ prmSubordinator (expJumpLevyMeasure lam β) s ν) t :=
-  rfl
+      ornsteinUhlenbeckDrivenPath γ 0
+        (fun s ↦ prmSubordinator (expJumpLevyMeasure lam β) s ν) t := by
+  rw [jumpDrivenOU]
 
 lemma levyOUProcess_eq_wiener_add_jump (γ σ lam β x : ℝ) {t : ℝ} (ht : 0 ≤ t)
     (ω : LevyOUNoiseSpace) :

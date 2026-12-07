@@ -1,5 +1,7 @@
 # Sparse Sub-Gaussian Random Projections for Semidefinite Programming Relaxations
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the theoretical results in Monse Guedes-Ayala, Pierre-Louis Poirion, Lars Schewe, and Akiko Takeda, *"Sparse Sub-gaussian Random Projections for Semidefinite Programming Relaxations"* (`arXiv:2406.14249v1`, 2024).
 
 ## Source & Attribution

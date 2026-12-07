@@ -18,7 +18,7 @@ public import Papers.arxiv_2406_08193.StreamORCGeneralization
 
 This module re-exports the PAC-Bayes exponential moment and Theorem 1 Part ii generalization bounds
 from `PACBayesBound` and `StreamORCGeneralization`, and proves repaired Remark 4 Eq. (7)
-(`remark_original_genError_expectation`), its Case-1 counterexample
+(`remark_original_genError_expectation`), its counterexample
 (`errata_remark4_counterexample`), the combined Theorem 1 (`theorem_expectation`, lines
 127–164), and the joint non-vacuous witness
 (`exists_nonvacuous_in_expectation_witness`) of `arXiv:2406.08193v1`.
@@ -34,14 +34,17 @@ from `PACBayesBound` and `StreamORCGeneralization`, and proves repaired Remark 4
 
 ## Source correspondence
 
-* `main.tex`, Section III (`\label{th:expectation}`, lines 127–188,
-  Eqs. (5)–(7)) and Section V (`\label{pr:expectation}`, lines 295–329).
+* `main.tex`, Section III (Theorem 1 and Remark 4, lines 127–188,
+  Eqs. (5)–(7)) and Section V (Proof of Theorem 1, lines 295–329).
 
 ## Formalization notes
 
 * The stream ORC scheme uses variable codebook size $M_w = \lceil e^{L_w + t} \rceil$
-  (`orcStreamSize`), adding $\log 2 / (2n - 1)$ inside the square root in `thm1_part_ii_genError`
-  and `thm1_part_ii_genError_noPrecision` via $\log \lceil e^{L_w + t} \rceil \le L_w + t + \log 2$.
+  (`orcStreamSize`). By the KL-contraction theorem `klDiv_orcOutputLaw_le`, the pushforward law
+  `orcOutputLaw` satisfies $D_{\mathrm{KL}}(\mathrm{Law}(\tilde{W}_{\mathbf{U}}[K_{\mathrm{ORC}}])
+  \| Q) \le D_{\mathrm{KL}}(P_{\hat{W}|W=w} \| Q)$ for every $M \ge 1$, so `thm1_part_ii_genError`,
+  `thm1_part_ii_genError_noPrecision`, and `theorem_expectation` match Eq. (6) with **no**
+  ceiling-rounding $\log 2 / (2n - 1)$ penalty.
 * Theorem 1 Part ii (`thm1_part_ii_genError`) and Remark 4 Eq. (7)
   (`remark_original_genError_expectation`) retain the mean quantization distance terms
   $+ 4 \mathfrak{L} \sup_{\nu_W \in \mathcal{G}_\delta(W)} \mathbb{E}_{\nu_W}[\mathfrak{I}(W)]$
@@ -59,7 +62,7 @@ namespace Papers.arxiv_2406_08193
 open MeasureTheory ProbabilityTheory Real Set InformationTheory
 open scoped BigOperators ENNReal NNReal ProbabilityTheory Papers.arxiv_2406_08193
 
-/-! ### 3. Remark 4 and Case-1 Counterexample -/
+/-! ### 3. Remark 4 and Counterexample -/
 
 section Remark4AndCounterexample
 
@@ -150,11 +153,12 @@ theorem remark_original_genError_expectation (μ : Measure Z) [IsProbabilityMeas
       have hmono := integral_mono (integrable_const (genError μ ℓ s w ^ 2))
         (hPw_sq_int.fun_add (hw_dist.const_mul (4 * L))) hpt_lip
       rw [integral_const, probReal_univ, one_smul,
-        integral_add hPw_sq_int (hw_dist.const_mul (4 * L)), integral_const_mul] at hmono
+        integral_add hPw_sq_int (hw_dist.const_mul (4 * L)), integral_const_mul,
+        ← quantizationMeanDist_def] at hmono
       exact hmono
     have hdv := integral_sq_genError_le_of_pacBayesExpMoment_le μ hn Q (P w) hℓ hL hL_nn hℓ_meas s
       (not_lt.mp hs) (hkl w)
-    have hkl_le : (klDiv (P w) Q).toReal ≤ pointwiseKL P Q w := le_rfl
+    have hkl_le : (klDiv (P w) Q).toReal ≤ pointwiseKL P Q w := by rw [pointwiseKL_def]
     have hdiv_le : ((klDiv (P w) Q).toReal + Real.log (Real.sqrt (2 * (n : ℝ)) / δ)) /
           (2 * (n : ℝ) - 1) ≤
         (pointwiseKL P Q w + Real.log (Real.sqrt (2 * (n : ℝ)) / δ)) / (2 * (n : ℝ) - 1) :=
@@ -224,7 +228,7 @@ private lemma cex_rhs_lt_four_fifths (C R M V J : ℝ) (hC : C = 0) (hR : R = 4)
   norm_num at hexp10_lt hsqrt_exp10
   exact Real.sqrt_lt_sqrt (by positivity) (by norm_num at hlog_lt ⊢; linarith)
 
-/-- **Case-1 Counterexample to Unshifted Remark 4 Eq. (7) (`main.tex`, line 175)** when
+/-- **Counterexample to Unshifted Remark 4 Eq. (7) (`main.tex`, line 175)** when
 $\mathfrak{I}(W) > 0$: with $Z = \mathrm{Fin}\, 50$, uniform $\mu$, $n = 10$, $W = \mathrm{Fin}\, 50
 \to \mathbb{R}$, $\ell(z, w) = \max(0, \min(1, w_z))$, $P_{W\mid S}(s) = \delta_{\mathbf{1}_{z
 \notin
@@ -276,8 +280,9 @@ theorem errata_remark4_counterexample :
     rw [show μ Set.univ = (50 : ℝ≥0∞)⁻¹ * Measure.count (Set.univ : Set (Fin 50)) from rfl,
       ← Finset.coe_univ, Measure.count_apply_finset, Finset.card_univ, Fintype.card_fin]
     exact ENNReal.inv_mul_cancel (by norm_num) (by norm_num)⟩
-  have hℓ : IsUnitBoundedLoss ℓ := fun z w ↦ ⟨le_max_left 0 _, max_le zero_le_one (min_le_left 1 _)⟩
-  have hL : IsHypothesisLipschitzLoss ℓ 1 := fun z w w' ↦ by
+  have hℓ : IsUnitBoundedLoss ℓ :=
+    isUnitBoundedLoss_iff.mpr fun z w ↦ ⟨le_max_left 0 _, max_le zero_le_one (min_le_left 1 _)⟩
+  have hL : IsHypothesisLipschitzLoss ℓ 1 := isHypothesisLipschitzLoss_iff.mpr fun z w w' ↦ by
     have hnorm := abs_le.mp (show |w z - w' z| ≤ ‖w - w'‖ from norm_le_pi_norm (w - w') z)
     dsimp [ℓ]; simp only [one_mul, max_def, min_def]; split_ifs <;>
       simp only [abs_le] <;> constructor <;> linarith
@@ -295,11 +300,9 @@ theorem errata_remark4_counterexample :
     exact measurable_const.max (measurable_const.min heval)
   have hPW : ∀ w, P w = Q := fun w ↦ Kernel.const_apply Q w
   have hKL : ∀ w, pointwiseKL P Q w = 0 := fun w ↦ by
-    have h : pointwiseKL P Q w = (klDiv (P w) Q).toReal := rfl
-    rw [h, hPW, klDiv_self, ENNReal.toReal_zero]
+    rw [pointwiseKL_def, hPW, klDiv_self, ENNReal.toReal_zero]
   have hrn0 : ∀ w, rnDensity P Q w 0 = 1 := fun w ↦ by
-    have h : rnDensity P Q w 0 = ((P w).rnDeriv Q 0).toReal := rfl
-    rw [h, hPW]
+    rw [rnDensity_def, hPW]
     have hself := Measure.rnDeriv_self Q
     simp only [Q, Filter.EventuallyEq, ae_dirac_eq, Filter.eventually_pure] at hself
     rw [hself, ENNReal.toReal_one]
@@ -308,9 +311,7 @@ theorem errata_remark4_counterexample :
         Real.log (rnDensity P Q w x)} = 0 := by
       rw [hPW, measureReal_def, Measure.dirac_apply, indicator_of_notMem, ENNReal.toReal_zero]
       simp only [mem_ofPred_eq, hrn0 w, hKL w, Real.log_one, zero_add, not_lt]; positivity
-    have h : orcErrorParam P Q 40 w = Real.exp (-(40 : ℝ) / 4) + 2 * Real.sqrt ((P w).real
-        {x | pointwiseKL P Q w + (40 : ℝ) / 2 < Real.log (rnDensity P Q w x)}) := rfl
-    rw [h, htail, Real.sqrt_zero, mul_zero, add_zero]; norm_num
+    rw [orcErrorParam_def, htail, Real.sqrt_zero, mul_zero, add_zero]; norm_num
   have hnorm_w : ∀ s : Fin 10 → Fin 50, ‖w_of s‖ = 1 := fun s ↦ by
     refine le_antisymm ((pi_norm_le_iff_of_nonneg zero_le_one).mpr fun z ↦ by
       dsimp [w_of]; split_ifs <;> norm_num) ?_
@@ -323,11 +324,9 @@ theorem errata_remark4_counterexample :
       rw [show w_of s z₀ = 1 from ite_eq_right_iff.mpr fun h ↦ absurd h hz₀']; exact norm_one
     exact h1 ▸ norm_le_pi_norm (w_of s) z₀
   have hI_val : ∀ s : Fin 10 → Fin 50, quantizationMeanDist P (w_of s) = 1 := fun s ↦ by
-    have h : quantizationMeanDist P (w_of s) = ∫ x, ‖w_of s - x‖ ∂(P (w_of s)) := rfl
-    rw [h, hPW, integral_dirac, sub_zero, hnorm_w s]
+    rw [quantizationMeanDist_def, hPW, integral_dirac, sub_zero, hnorm_w s]
   have hRMS_val : ∀ s : Fin 10 → Fin 50, quantizationRMS P (w_of s) = 1 := fun s ↦ by
-    have h : quantizationRMS P (w_of s) = Real.sqrt (∫ x, ‖w_of s - x‖ ^ 2 ∂(P (w_of s))) := rfl
-    rw [h, hPW, integral_dirac, sub_zero, hnorm_w s, one_pow, Real.sqrt_one]
+    rw [quantizationRMS_def, hPW, integral_dirac, sub_zero, hnorm_w s, one_pow, Real.sqrt_one]
   have hPWS_apply : ∀ s, P_W_S s = Measure.dirac (w_of s) := fun s ↦
     Kernel.deterministic_apply hw_meas s
   refine ⟨hμ_prob, hℓ, hL, hℓ_meas, fun w ↦ by rw [hPW, klDiv_self]; exact ENNReal.zero_ne_top,
@@ -353,7 +352,8 @@ theorem errata_remark4_counterexample :
               (Finset.mem_sdiff.mp hz).2 (Finset.mem_image.mpr ⟨i, Finset.mem_univ _, hi⟩)
             dsimp [ℓ, w_of]; rw [ite_eq_right_iff.mpr fun h ↦ absurd h hz']; norm_num
         _ ≤ ∑ z : Fin 50, ℓ z (w_of s) :=
-            Finset.sum_le_sum_of_subset_of_nonneg Finset.sdiff_subset fun z _ _ ↦ (hℓ z _).1
+            Finset.sum_le_sum_of_subset_of_nonneg Finset.sdiff_subset fun z _ _ ↦
+              (isUnitBoundedLoss_iff.mp hℓ z _).1
       linarith
     linarith
   have hrhs_lt : ∀ s : Fin 10 → Fin 50,
@@ -367,9 +367,7 @@ theorem errata_remark4_counterexample :
     have hIerr : ∫ w, orcErrorParam P Q 40 w ∂(P_W_S s) = Real.exp (-10) := by
       rw [show orcErrorParam P Q 40 = _ from funext hb_eq, hPWS_apply, integral_dirac]
     have hJRMS : jointQuantizationRMS P (P_W_S s) = 1 := by
-      have h : jointQuantizationRMS P (P_W_S s) =
-          Real.sqrt (∫ w, quantizationRMS P w ^ 2 ∂(P_W_S s)) := rfl
-      rw [h, hPWS_apply, integral_dirac, hRMS_val s, one_pow, Real.sqrt_one]
+      rw [jointQuantizationRMS_def, hPWS_apply, integral_dirac, hRMS_val s, one_pow, Real.sqrt_one]
     exact cex_rhs_lt_four_fifths (condKLMean P_W_S P Q s) (condRateParam P_W_S P Q 40 s)
       (∫ w, orcErrorParam P Q 40 w ∂(P_W_S s)) (∫ w, orcErrorParam P Q 40 w ∂(P_W_S s))
       (jointQuantizationRMS P (P_W_S s)) hC0 ht4 hIerr hIerr hJRMS
@@ -407,9 +405,11 @@ private theorem aemeasurable_orcStreamSize (P : Kernel W W) (Q : Measure W) (t :
     · rw [show g ⁻¹' {m + 1} = (fun x ↦ Real.exp (x + t)) ⁻¹' Ioc (m : ℝ) (m + 1 : ℝ) from by
         ext x; simp [g, Nat.ceil_eq_iff (Nat.succ_ne_zero m)]]
       exact (Real.measurable_exp.comp (measurable_id.add measurable_const)) measurableSet_Ioc
+  rw [show orcStreamSize P Q t = fun w ↦ ⌈Real.exp (pointwiseKL P Q w + t)⌉₊ from
+    funext fun w ↦ by rw [orcStreamSize_def, orcCodebookScale_def]]
   exact hg_meas.comp_aemeasurable hKL_int.aemeasurable
 
-/-- **Combined Theorem 1 (`\label{th:expectation}`, `main.tex`, lines 127–164)**:
+/-- **Combined Theorem 1 (`main.tex`, lines 127–164)**:
 unifies Parts i, ii, and iii under the single $P_{W|S}$-agnostic stream ORC encoder using
 `streamCodebookMeasure Q`, codebook prefix length `orcStreamSize P Q t w`, `orcEncoder`, and the
 constructive universal binary prefix-free code `natZetaBinaryCode`. -/
@@ -417,7 +417,7 @@ theorem theorem_expectation [MeasurableSpace.CountableOrCountablyGenerated W W]
     (μ : Measure Z) [IsProbabilityMeasure μ] {n : ℕ} (hn : 1 ≤ n)
     (P_W_S : Kernel (Fin n → Z) W) [IsMarkovKernel P_W_S] (P : Kernel W W) [IsMarkovKernel P]
     (Q : Measure W) [IsProbabilityMeasure Q] {ℓ : Z → W → ℝ} {L : ℝ} (hℓ : IsUnitBoundedLoss ℓ)
-    (hL : IsHypothesisLipschitzLoss ℓ L) (hL_pos : 0 < L)
+    (hL : IsHypothesisLipschitzLoss ℓ L) (hL_nn : 0 ≤ L)
     (hℓ_meas : Measurable (Function.uncurry ℓ)) {W_e : ∀ m : ℕ, W → (Fin m → W) → Fin m → W}
     (hW_eps : ∀ m, IsValidPrecision (W_e m)) (hW_perm : IsPermEquivariantPrecision W_e)
     (hW_dec : ∀ (m : ℕ) (w : W) (k : Fin m),
@@ -470,8 +470,8 @@ theorem theorem_expectation [MeasurableSpace.CountableOrCountablyGenerated W W]
          ∂(codebookMeasure Q M_w))) ∧
     (1 - δ ≤ (jointSampleModelMeasure μ n P_W_S).real {p : (Fin n → Z) × W |
       orcStreamGenError μ ℓ P Q t W_e p.1 p.2 ≤
-        Real.sqrt ((pointwiseKL P Q p.2 + t + Real.log 2 +
-            Real.log (Real.sqrt (2 * (n : ℝ)) / δ)) / (2 * (n : ℝ) - 1) +
+        Real.sqrt ((pointwiseKL P Q p.2 + t + Real.log (Real.sqrt (2 * (n : ℝ)) / δ)) /
+            (2 * (n : ℝ) - 1) +
           (orcDistortionEnvelope P Q P_W L t δ +
             4 * L * sSup ((fun ν_W ↦ ∫ w, quantizationMeanDist P w ∂ν_W) '' klBall P_W δ)))}) ∧
     (InformationTheory.IsPrefixFreeCode c_bin ∧
@@ -484,7 +484,7 @@ theorem theorem_expectation [MeasurableSpace.CountableOrCountablyGenerated W W]
         commRateBound C) := by
   refine ⟨fun s w hw_ac hb hm2 ↦ ⟨?_, ?_⟩, ?_, ?_⟩
   · set M_w := orcStreamSize P Q t w
-    have hpart1 := thm1_part_i_empiricalRisk (one_le_orcStreamSize P Q t w) hL hL_pos.le P Q ht s
+    have hpart1 := thm1_part_i_empiricalRisk (one_le_orcStreamSize P Q t w) hL hL_nn P Q ht s
       w (W_e M_w) hw_ac (orcCodebookScale_le_orcStreamSize P Q t w) hb hm2
     let G' : Set (Fin M_w → W) := {c' | mrcExpectation P Q w c'
       (fun k ↦ empiricalRisk ℓ s (decodeModel c' k (W_e M_w w c' k))) ≤
@@ -502,8 +502,9 @@ theorem theorem_expectation [MeasurableSpace.CountableOrCountablyGenerated W W]
       exact ((continuous_const.sub continuous_id).norm.measurable.comp (measurable_pi_apply k)).sub
         ((continuous_const.sub continuous_id).norm.measurable.comp (hW_dec M_w w k))
     have hlhs_m : Measurable (fun c' : Fin M_w → W ↦ mrcExpectation P Q w c'
-        (fun k ↦ empiricalRisk ℓ s (decodeModel c' k (W_e M_w w c' k)))) :=
-      (Finset.measurable_sum Finset.univ fun k _ ↦
+        (fun k ↦ empiricalRisk ℓ s (decodeModel c' k (W_e M_w w c' k)))) := by
+      simp_rw [mrcExpectation_def]
+      exact (Finset.measurable_sum Finset.univ fun k _ ↦
         (hemp_m.comp (hW_dec M_w w k)).mul
           ((measurable_rnDensity P Q w).comp (measurable_pi_apply k))).div
         (measurable_sum_rnDensity P Q w)
@@ -511,8 +512,9 @@ theorem theorem_expectation [MeasurableSpace.CountableOrCountablyGenerated W W]
         empiricalRisk ℓ s w + L * quantizationMeanDist P w +
           2 * L * quantizationRMS P w * Real.sqrt (orcErrorParam P Q t w) /
             (1 - Real.sqrt (orcErrorParam P Q t w)) -
-          L * mrcExpectation P Q w c' (fun k ↦ precisionGain w c' k (W_e M_w w c' k))) :=
-      measurable_const.sub (measurable_const.mul ((Finset.measurable_sum Finset.univ fun k _ ↦
+          L * mrcExpectation P Q w c' (fun k ↦ precisionGain w c' k (W_e M_w w c' k))) := by
+      simp_rw [mrcExpectation_def]
+      exact measurable_const.sub (measurable_const.mul ((Finset.measurable_sum Finset.univ fun k _ ↦
         (hgain_m k).mul ((measurable_rnDensity P Q w).comp (measurable_pi_apply k))).div
         (measurable_sum_rnDensity P Q w)))
     have hG'_meas : MeasurableSet G' := measurableSet_le hlhs_m hrhs_m
@@ -536,7 +538,7 @@ theorem theorem_expectation [MeasurableSpace.CountableOrCountablyGenerated W W]
       (fun c' σ k ↦ by
         simp only [decodeModel_def, Function.comp_apply,
           (isPermEquivariantPrecision_iff W_e).mp hW_perm M_w w c' σ k])
-  · exact thm1_part_ii_genError μ hn P_W_S P Q hℓ hL hL_pos hℓ_meas hW_eps hW_perm hW_dec
+  · exact thm1_part_ii_genError μ hn P_W_S P Q hℓ hL hL_nn hℓ_meas hW_eps hW_perm hW_dec
       hW_norm ht hδ₀ hδ₁ hkl hac h2 hB_int hb_int hσ2 hI_int hD_bdd hI_bdd
   · set P_W := marginalModelMeasure μ n P_W_S; set C := ∫ w, pointwiseKL P Q w ∂P_W
     set c_bin := natZetaBinaryCode (C + (1 + Real.exp (-1)))
@@ -691,37 +693,31 @@ theorem exists_nonvacuous_in_expectation_witness :
   obtain ⟨hkl_eq, hrn0⟩ := klDiv_dirac_zero_twoPoint
   have ht_pos : 0 < witnessT := mul_pos (by norm_num) (Real.log_pos (by norm_num))
   have hKL : ∀ w' : ℝ, pointwiseKL witnessP twoPointMeasure w' = Real.log 2 := fun w' ↦ by
-    change (klDiv (witnessP w') twoPointMeasure).toReal = Real.log 2
-    rw [Kernel.const_apply, hkl_eq, ENNReal.toReal_ofReal (Real.log_nonneg one_le_two)]
+    rw [pointwiseKL_def, Kernel.const_apply, hkl_eq,
+      ENNReal.toReal_ofReal (Real.log_nonneg one_le_two)]
   have hb_eq : ∀ w' : ℝ, orcErrorParam witnessP twoPointMeasure witnessT w' = 1 / 100 :=
     fun w' ↦ by
       have hPW' : witnessP w' = Measure.dirac 0 := Kernel.const_apply _ w'
       have hrn' : rnDensity witnessP twoPointMeasure w' 0 = 2 := by
-        change ((witnessP w').rnDeriv twoPointMeasure 0).toReal = 2; rw [hPW']; exact hrn0
+        rw [rnDensity_def, hPW']; exact hrn0
       have htail : (witnessP w').real {x | pointwiseKL witnessP twoPointMeasure w' + witnessT / 2 <
           Real.log (rnDensity witnessP twoPointMeasure w' x)} = 0 := by
         rw [hPW', measureReal_def, Measure.dirac_apply, indicator_of_notMem, ENNReal.toReal_zero]
         simp only [mem_ofPred_eq, hrn', hKL w', not_lt]; linarith [ht_pos]
-      have h : orcErrorParam witnessP twoPointMeasure witnessT w' =
-          Real.exp (-witnessT / 4) + 2 * Real.sqrt ((witnessP w').real {x |
-            pointwiseKL witnessP twoPointMeasure w' + witnessT / 2 <
-              Real.log (rnDensity witnessP twoPointMeasure w' x)}) := rfl
-      rw [h, htail, Real.sqrt_zero, mul_zero, add_zero,
+      rw [orcErrorParam_def, htail, Real.sqrt_zero, mul_zero, add_zero,
         show Real.exp (-witnessT / 4) = 1 / 100 by
           rw [show -witnessT / 4 = -((2 : ℕ) * Real.log 10) by dsimp [witnessT]; ring,
             Real.exp_neg, Real.exp_nat_mul, Real.exp_log (by norm_num)]; norm_num]
   have hI_eq : ∀ w' : ℝ, quantizationMeanDist witnessP w' = |w'| := fun w' ↦ by
-    have h : quantizationMeanDist witnessP w' = ∫ x, ‖w' - x‖ ∂(witnessP w') := rfl
-    rw [h, Kernel.const_apply, integral_dirac, sub_zero, Real.norm_eq_abs]
+    rw [quantizationMeanDist_def, Kernel.const_apply, integral_dirac, sub_zero, Real.norm_eq_abs]
   have hRMS_eq : ∀ w' : ℝ, quantizationRMS witnessP w' = |w'| := fun w' ↦ by
-    have h : quantizationRMS witnessP w' = Real.sqrt (∫ x, ‖w' - x‖ ^ 2 ∂(witnessP w')) := rfl
-    rw [h, Kernel.const_apply, integral_dirac, sub_zero, Real.norm_eq_abs,
+    rw [quantizationRMS_def, Kernel.const_apply, integral_dirac, sub_zero, Real.norm_eq_abs,
       Real.sqrt_sq (abs_nonneg w')]
   have h_ae_Icc : ∀ ν_W ∈ klBall P_W (1 / 2 : ℝ), ∀ᵐ w' ∂ν_W, w' ∈ Icc (0 : ℝ) 1 := by
-    intro ν_W hν; have : IsProbabilityMeasure ν_W := hν.1
+    intro ν_W hν; have : IsProbabilityMeasure ν_W := (mem_klBall_iff.mp hν).1
     have hac_ν : ν_W ≪ P_W := by
       by_contra hnot
-      exact (ne_top_of_le_ne_top ENNReal.ofReal_ne_top hν.2)
+      exact (ne_top_of_le_ne_top ENNReal.ofReal_ne_top (mem_klBall_iff.mp hν).2)
         (InformationTheory.klDiv_eq_top_iff.mpr fun h ↦ absurd h hnot)
     exact ae_iff.mpr (hac_ν (ae_iff.mp ae_marginal_twoPoint_mem_Icc'))
   have hB_eq : ∀ w' : ℝ, orcStreamDistortionBound witnessP twoPointMeasure 1 witnessT witnessWe
@@ -742,14 +738,8 @@ theorem exists_nonvacuous_in_expectation_witness :
         Real.sqrt (4 * 1 * |w'|))) / (1 - Real.sqrt (1 / 100) / (Real.sqrt (1 / 100) +
         Real.sqrt (4 * 1 * |w'|)))) := by
     ext w'; rw [hB_eq w']
-    have hthr : orcBalancingThreshold witnessP twoPointMeasure 1 witnessT w' =
-        quantizationMeanDist witnessP w' + 2 * quantizationRMS witnessP w' *
-          orcBalancingEps witnessP twoPointMeasure 1 witnessT w' /
-          (1 - orcBalancingEps witnessP twoPointMeasure 1 witnessT w') := rfl
-    have heps : orcBalancingEps witnessP twoPointMeasure 1 witnessT w' =
-        Real.sqrt (orcErrorParam witnessP twoPointMeasure witnessT w') /
-          (Real.sqrt (orcErrorParam witnessP twoPointMeasure witnessT w') +
-            Real.sqrt (4 * 1 * quantizationRMS witnessP w')) := rfl
+    have hthr := orcBalancingThreshold_def witnessP twoPointMeasure 1 witnessT w'
+    have heps := orcBalancingEps_def witnessP twoPointMeasure 1 witnessT w'
     rw [hthr, heps, hI_eq, hRMS_eq, hb_eq]
   have hB_meas : Measurable (orcStreamDistortionBound witnessP twoPointMeasure 1 witnessT witnessWe
       (orcBalancingThreshold witnessP twoPointMeasure 1 witnessT)) := by
@@ -804,38 +794,33 @@ theorem exists_nonvacuous_in_expectation_witness :
       (continuous_const.sub continuous_id).norm.aestronglyMeasurable).mpr
       (by rw [Kernel.const_apply]; exact integrable_dirac eNorm_lt_top),
     fun ν_W hν ↦ by
-      have : IsProbabilityMeasure ν_W := hν.1
+      have : IsProbabilityMeasure ν_W := (mem_klBall_iff.mp hν).1
       exact Integrable.of_mem_Icc 0 5 hB_meas.aemeasurable ((h_ae_Icc ν_W hν).mono hB_bound),
     fun ν_W hν ↦ by
-      have : IsProbabilityMeasure ν_W := hν.1
+      have : IsProbabilityMeasure ν_W := (mem_klBall_iff.mp hν).1
       rw [show orcErrorParam witnessP twoPointMeasure witnessT = _ from funext hb_eq]
       exact integrable_const _,
     fun ν_W hν ↦ by
-      have : IsProbabilityMeasure ν_W := hν.1
+      have : IsProbabilityMeasure ν_W := (mem_klBall_iff.mp hν).1
       rw [show quantizationRMS witnessP = _ from funext hRMS_eq]
       exact (memLp_two_iff_integrable_sq continuous_abs.measurable.aestronglyMeasurable).mpr
         (Integrable.of_mem_Icc 0 1 (continuous_abs.measurable.pow_const 2).aemeasurable
           ((h_ae_Icc ν_W hν).mono fun w' hw' ↦ ⟨sq_nonneg _, by
             have := abs_le.mpr ⟨by linarith [hw'.1], hw'.2⟩; nlinarith [abs_nonneg w']⟩)),
     fun ν_W hν ↦ by
-      have : IsProbabilityMeasure ν_W := hν.1
+      have : IsProbabilityMeasure ν_W := (mem_klBall_iff.mp hν).1
       rw [show quantizationMeanDist witnessP = _ from funext hI_eq]
       exact Integrable.of_mem_Icc 0 1 continuous_abs.measurable.aemeasurable
         ((h_ae_Icc ν_W hν).mono fun w' hw' ↦
           ⟨abs_nonneg _, abs_le.mpr ⟨by linarith [hw'.1], hw'.2⟩⟩),
     ⟨1, by
       rintro _ ⟨ν_W, hν, rfl⟩
-      have : IsProbabilityMeasure ν_W := hν.1
-      have hterm : orcDistortionTerm witnessP twoPointMeasure 1 witnessT ν_W =
-          2 * ∫ w', orcErrorParam witnessP twoPointMeasure witnessT w' ∂ν_W +
-            8 * Real.sqrt (1 * jointQuantizationRMS witnessP ν_W *
-              ∫ w', orcErrorParam witnessP twoPointMeasure witnessT w' ∂ν_W) := rfl
+      have : IsProbabilityMeasure ν_W := (mem_klBall_iff.mp hν).1
+      have hterm := orcDistortionTerm_def witnessP twoPointMeasure 1 witnessT ν_W
       have hb_int_v : ∫ w', orcErrorParam witnessP twoPointMeasure witnessT w' ∂ν_W = 1 / 100 :=
         by rw [show orcErrorParam witnessP twoPointMeasure witnessT = _ from funext hb_eq]; simp
       have hj_le : jointQuantizationRMS witnessP ν_W ≤ 1 := by
-        have hjdef : jointQuantizationRMS witnessP ν_W =
-            Real.sqrt (∫ w', quantizationRMS witnessP w' ^ 2 ∂ν_W) := rfl
-        rw [hjdef, ← Real.sqrt_one]; refine Real.sqrt_le_sqrt ?_
+        rw [jointQuantizationRMS_def, ← Real.sqrt_one]; refine Real.sqrt_le_sqrt ?_
         have hint_le : ∫ w', quantizationRMS witnessP w' ^ 2 ∂ν_W ≤ ∫ _w' : ℝ, (1 : ℝ) ∂ν_W := by
           refine integral_mono_ae ?_ (integrable_const 1) ((h_ae_Icc ν_W hν).mono fun w' hw' ↦ ?_)
           · rw [show quantizationRMS witnessP = _ from funext hRMS_eq]
@@ -853,7 +838,7 @@ theorem exists_nonvacuous_in_expectation_witness :
         exact Real.sqrt_le_sqrt (by nlinarith [jointQuantizationRMS_nonneg witnessP ν_W])
       linarith⟩,
     ⟨1, by
-      rintro _ ⟨ν_W, hν, rfl⟩; have : IsProbabilityMeasure ν_W := hν.1
+      rintro _ ⟨ν_W, hν, rfl⟩; have : IsProbabilityMeasure ν_W := (mem_klBall_iff.mp hν).1
       have hint_le : ∫ w', quantizationMeanDist witnessP w' ∂ν_W ≤ ∫ _w' : ℝ, (1 : ℝ) ∂ν_W := by
         refine integral_mono_ae ?_ (integrable_const 1) ((h_ae_Icc ν_W hν).mono fun w' hw' ↦ ?_)
         · rw [show quantizationMeanDist witnessP = _ from funext hI_eq]

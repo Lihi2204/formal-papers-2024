@@ -16,8 +16,8 @@ import TauCeti.Probability.Process.TimeMeasure
 # Epstein–Zin Markovian Recursive Utility and BSDE Verification (`Proposition 2.1`)
 
 This module formalizes the Markovian recursive utility representation
-(`\label{main2-prop:well-RU}`), backward stochastic differential equation (`\label{M-BSDE}`), and
-CRRA specialization (`\label{ASAU}`, `\label{ASAU-CRRA}`) of Section 2 (`\label{sec:model}`) of
+(eq. (2.7)), backward stochastic differential equation (eq. (2.3)), and
+CRRA specialization (eq. (2.4), eq. (2.5)) of Section 2 of
 Hanxiao Wang and Chao Zhou, *Dynamic Coalition Portfolio Selection with Recursive Utility*
 (`arXiv:2402.04895v1`):
 
@@ -26,12 +26,12 @@ Hanxiao Wang and Chao Zhou, *Dynamic Coalition Portfolio Selection with Recursiv
    `recursiveUtilityObj` $J_i(t_0, x; \pi, c) = Y_i(t_0)$ (`recursiveUtility_initial_ae`),
    positivity `one_sub_gamma_mul_recursiveUtility_pos`, and terminal condition $Y_i(T) = h_i(X(T))$
    (`recursiveUtility_terminal_ae`).
-2. **BSDE verification (`Proposition 2.1`, `\label{main2-prop:well-RU}`, `\label{M-BSDE}`)**:
+2. **BSDE verification (`Proposition 2.1`, eq. (2.7), eq. (2.3))**:
    `recursiveUtility_bsde_condExp` proves that whenever $\theta_i$ solves
-   `\label{main1-prop:well-RU}`, $Y_i$ satisfies the conditional expectation BSDE
+   eq. (2.6), $Y_i$ satisfies the conditional expectation BSDE
    $$Y_i(t) = \mathbb{E}_t\left[\int_t^s g_i(c_i(r)X(r), Y_i(r))\,dr + Y_i(s)\right]$$
    for all $t_0 \le t \le s \le T$.
-3. **CRRA specialization (`\label{ASAU}`, `\label{ASAU-CRRA}`)**:
+3. **CRRA specialization (eq. (2.4), eq. (2.5))**:
    when $\alpha = 1 - \gamma$, `recursiveUtility_crra_bsde` and `recursiveUtility_crra_reduction`
    establish the additively separable linear BSDE and closed-form discounted CRRA expectation
    formula.
@@ -50,13 +50,13 @@ Hanxiao Wang and Chao Zhou, *Dynamic Coalition Portfolio Selection with Recursiv
 ## Source correspondence
 
 * `ES-SP-arxiv.tex` (`arXiv:2402.04895v1`, Section 2):
-  * `Proposition 2.1` (`\label{prop:well-RU}`), `\label{main2-prop:well-RU}`, `\label{M-BSDE}`:
+  * `Proposition 2.1`, eq. (2.7), eq. (2.3):
     `recursiveUtilityProcess`, `recursiveUtility_bsde_condExp`.
-  * `\label{ASAU}`, `\label{ASAU-CRRA}`: `recursiveUtility_crra_bsde`,
+  * eq. (2.4), eq. (2.5): `recursiveUtility_crra_bsde`,
     `recursiveUtility_crra_reduction`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -65,19 +65,19 @@ open scoped NNReal ENNReal Topology
 
 namespace Papers.arxiv_2402_04895
 
-/-- Markovian Epstein–Zin recursive utility process (`\label{main2-prop:well-RU}`):
+/-- Markovian Epstein–Zin recursive utility process (eq. (2.7)):
 `Y_i(s, ω) = (θ_i(s) / (1 - γ)) * X(s, ω)^{1 - γ}`. -/
-def recursiveUtilityProcess {N : ℕ} {Ω : Type*} {mΩ : MeasurableSpace Ω}
-    {ℱ : Filtration ℝ≥0 mΩ} {W : ℝ≥0 → Ω → ℝ} {P : Measure Ω}
+@[expose, nolint defsWithUnderscore] def recursiveUtilityProcess {N : ℕ} {Ω : Type*}
+    {mΩ : MeasurableSpace Ω} {ℱ : Filtration ℝ≥0 mΩ} {W : ℝ≥0 → Ω → ℝ} {P : Measure Ω}
     (hW : IsFilteredPreBrownianReal ℱ W P) (mkt : MarketParams) (pref : CoalitionParams N)
     (π c : Fin N → ℝ≥0 → ℝ) (t₀ : ℝ≥0) (x : ℝ) (θ : ℝ → ℝ) (_ : Fin N)
     (s : ℝ≥0) (ω : Ω) : ℝ :=
   (θ (s : ℝ) / (1 - pref.gamma)) * (wealthProcess hW mkt π c t₀ x s ω) ^ (1 - pref.gamma)
 
 /-- Agent `i`'s initial utility functional `J_i(t₀, x; π, c) = (θ_i(t₀) / (1 - γ)) x^{1 - γ}`
-(`\label{utility}`), matching `Y_i(t₀)` almost surely (`recursiveUtility_initial_ae`). -/
-def recursiveUtilityObj {N : ℕ} (pref : CoalitionParams N) (t₀ : ℝ≥0) (x : ℝ)
-    (θ : ℝ → ℝ) : ℝ :=
+(eq. (2.2)), matching `Y_i(t₀)` almost surely (`recursiveUtility_initial_ae`). -/
+@[expose, nolint defsWithUnderscore] def recursiveUtilityObj {N : ℕ} (pref : CoalitionParams N)
+    (t₀ : ℝ≥0) (x : ℝ) (θ : ℝ → ℝ) : ℝ :=
   (θ (t₀ : ℝ) / (1 - pref.gamma)) * x ^ (1 - pref.gamma)
 
 /-- Function-level unfolding of `recursiveUtilityObj`. -/
@@ -101,7 +101,7 @@ theorem one_sub_gamma_mul_recursiveUtility_pos {N : ℕ} {Ω : Type*} {mΩ : Mea
   exact mul_pos hθs (Real.rpow_pos_of_pos (wealthProcess_pos hW mkt π c t₀ hx s ω) _)
 
 /-- Almost-sure initial identity `Y_i(t₀, ω) = recursiveUtilityObj pref t₀ x θ`
-(`\label{utility}`). -/
+(eq. (2.2)). -/
 theorem recursiveUtility_initial_ae {N : ℕ} {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℝ≥0 mΩ} {W : ℝ≥0 → Ω → ℝ} {P : Measure Ω}
     (hW : IsFilteredPreBrownianReal ℱ W P) (hc : ∀ᵐ ω ∂P, Continuous (fun t ↦ W t ω))
@@ -110,9 +110,10 @@ theorem recursiveUtility_initial_ae {N : ℕ} {Ω : Type*} {mΩ : MeasurableSpac
     recursiveUtilityProcess hW mkt pref π c t₀ x θ i t₀ =ᵐ[P]
       fun _ ↦ recursiveUtilityObj pref t₀ x θ := by
   filter_upwards [wealthProcess_initial hW hc mkt hadm t₀ x] with ω hX0
-  simp only [recursiveUtilityProcess, recursiveUtilityObj, hX0]
+  unfold recursiveUtilityProcess
+  rw [recursiveUtilityObj_def pref t₀ x θ, hX0]
 
-/-- Almost-sure terminal condition `Y_i(T, ω) = h_i(X(T, ω))` (`\label{M-BSDE}`). -/
+/-- Almost-sure terminal condition `Y_i(T, ω) = h_i(X(T, ω))` (eq. (2.3)). -/
 theorem recursiveUtility_terminal_ae {N : ℕ} {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℝ≥0 mΩ} {W : ℝ≥0 → Ω → ℝ} {P : Measure Ω}
     (hW : IsFilteredPreBrownianReal ℱ W P) (mkt : MarketParams) (pref : CoalitionParams N)
@@ -121,56 +122,74 @@ theorem recursiveUtility_terminal_ae {N : ℕ} {Ω : Type*} {mΩ : MeasurableSpa
     recursiveUtilityProcess hW mkt pref π c t₀ x θ i mkt.T =
       fun ω ↦ terminalUtility pref.gamma (wealthProcess hW mkt π c t₀ x mkt.T ω) := by
   ext ω
-  dsimp only [recursiveUtilityProcess]
+  have _ := pref.gamma
+  unfold recursiveUtilityProcess
   rw [terminalUtility_def, hθT, one_div]
   ring
 
-/-- Helper: `L²(P)` integrability of `hW.stochasticExp Hp u` for bounded predictable `Hp`. -/
-private lemma integrable_sq_stochasticExp_of_bdd {Ω : Type*} {mΩ : MeasurableSpace Ω}
-    {ℱ : Filtration ℝ≥0 mΩ} {W : ℝ≥0 → Ω → ℝ} {P : Measure Ω}
-    (hW : IsFilteredPreBrownianReal ℱ W P) (hc : ∀ᵐ ω ∂P, Continuous (fun t ↦ W t ω))
-    {Hp : ℝ≥0 → Ω → ℝ} (hHp_loc : LocallyBrownianIntegrable ℱ P Hp)
-    {B : ℝ} (hB0 : 0 ≤ B) (hHp_bdd : ∀ u ω, |Hp u ω| ≤ B) (u : ℝ≥0) :
-    Integrable (fun ω ↦ (hW.stochasticExp Hp u ω) ^ 2) P := by
-  have hM := hW.martingale_stochasticExp_of_bdd hc hHp_loc.isStronglyPredictable hB0 hHp_bdd
-  have hM2 := hW.martingale_stochasticExp_of_bdd hc (hHp_loc.isStronglyPredictable.const_mul 2)
-    (mul_nonneg zero_le_two hB0) (fun r ω ↦ by
-      rw [abs_mul, abs_of_pos zero_lt_two]
-      exact mul_le_mul_of_nonneg_left (hHp_bdd r ω) zero_le_two)
-  refine ((hM2.1.integrable u).const_mul (Real.exp (B ^ 2 * (u : ℝ)))).mono'
-    (((hM.1.stronglyAdapted u).mono (ℱ.le u)).aestronglyMeasurable.pow 2) ?_
-  filter_upwards [((hW.stochasticExp_rpow_indist hc hHp_loc 2).ae_eq_eval u)] with ω h
-  have hHp_meas : Measurable (fun r : ℝ≥0 ↦ Hp r ω) :=
-    ((hHp_loc.isStronglyPredictable.mono ℱ.predictable_le_prod).measurable.comp
-      (measurable_id.prodMk (measurable_const (a := ω))))
-  have hqv : itoQuadVar Hp u ω ≤ B ^ 2 * (u : ℝ) := by
-    rw [itoQuadVar_apply]
-    calc ∫ r in Set.Ioc 0 u, (Hp r ω) ^ 2 ∂nnvolume
-        ≤ ∫ _ in Set.Ioc 0 u, B ^ 2 ∂nnvolume :=
-          setIntegral_mono_on (g := fun _ : ℝ≥0 ↦ B ^ 2)
-            (((integrableOn_const (by simp) :
-                IntegrableOn (fun _ : ℝ≥0 ↦ B ^ 2) (Set.Ioc 0 u) nnvolume)).mono'
-              (hHp_meas.pow_const 2).aestronglyMeasurable
-              (.of_forall fun r ↦ by
-                rw [Real.norm_of_nonneg (sq_nonneg _)]
-                exact sq_le_sq.mpr (by rw [abs_of_nonneg hB0]; exact hHp_bdd r ω)))
-            (integrableOn_const (by simp)) measurableSet_Ioc
-            (fun r _ ↦ sq_le_sq.mpr (by rw [abs_of_nonneg hB0]; exact hHp_bdd r ω))
-      _ = B ^ 2 * (u : ℝ) := by
-          rw [setIntegral_const, Measure.real, nnvolume_apply, NNReal.image_coe_Ioc,
-            Real.volume_Ioc, NNReal.coe_zero, sub_zero, ENNReal.toReal_ofReal u.coe_nonneg,
-            smul_eq_mul, mul_comm]
-  have hnonneg : 0 ≤ hW.stochasticExp (fun s ω' ↦ 2 * Hp s ω') u ω :=
-    (hW.stochasticExp_pos _ u ω).le
-  rw [Real.norm_of_nonneg (sq_nonneg _)]
-  have heq2 : (hW.stochasticExp Hp u ω) ^ 2 =
-      hW.stochasticExp (fun s ω' ↦ 2 * Hp s ω') u ω * Real.exp (itoQuadVar Hp u ω) := by
-    have h' : hW.stochasticExp (fun s ω' ↦ 2 * Hp s ω') u ω *
-        Real.exp (2 * (2 - 1) / 2 * itoQuadVar Hp u ω) = (hW.stochasticExp Hp u ω) ^ 2 := by
-      simpa only [Pi.pow_apply, Real.rpow_two] using h.symm
-    simpa [show (2 : ℝ) * (2 - 1) / 2 = 1 by norm_num] using h'.symm
-  rw [heq2, mul_comm]
-  exact mul_le_mul_of_nonneg_right (Real.exp_le_exp.mpr hqv) hnonneg
+private lemma itoQuadVar_const_mul_le {Ω : Type*} {H : ℝ≥0 → Ω → ℝ} {T : ℝ≥0} {K : ℝ}
+    (hHq : ∀ (u : ℝ≥0) (ω : Ω), itoQuadVar H u ω ≤ K ^ 2 * (min u T : ℝ))
+    (c : ℝ) (u : ℝ≥0) (ω : Ω) :
+    itoQuadVar (fun r ω' ↦ c * H r ω') u ω ≤ (c * K) ^ 2 * (T : ℝ) := by
+  rw [itoQuadVar_apply]
+  have heq : (∫ r in Set.Ioc 0 u, (c * H r ω) ^ 2 ∂nnvolume) =
+      c ^ 2 * itoQuadVar H u ω := by
+    rw [itoQuadVar_apply, ← integral_const_mul]
+    refine setIntegral_congr_fun measurableSet_Ioc fun r _ ↦ by ring
+  rw [heq]
+  calc c ^ 2 * itoQuadVar H u ω
+      ≤ c ^ 2 * (K ^ 2 * (min u T : ℝ)) := mul_le_mul_of_nonneg_left (hHq u ω) (sq_nonneg c)
+    _ ≤ c ^ 2 * (K ^ 2 * (T : ℝ)) := by
+        gcongr; exact NNReal.coe_le_coe.mpr (min_le_right u T)
+    _ = (c * K) ^ 2 * (T : ℝ) := by ring
+
+private lemma continuous_integral_shiftedDriftRate {N : ℕ} (mkt : MarketParams)
+    {π c : Fin N → ℝ≥0 → ℝ} (hadm : IsAdmissibleStrategy N mkt.T π c) (t₀ : ℝ≥0)
+    {K₀ : ℝ} (hK₀0 : 0 ≤ K₀)
+    (hK₀ : ∀ᵐ s ∂(volume.restrict (Icc (0 : ℝ) (mkt.T : ℝ))),
+      |portfolioDrift mkt π c s.toNNReal| ≤ K₀ ∧
+      |portfolioVolatility mkt π s.toNNReal| ≤ K₀) :
+    Continuous (fun r : ℝ ↦ ∫ u in (0 : ℝ)..r, shiftedDriftRate mkt π c t₀ u.toNNReal) := by
+  have hdr_m : Measurable (fun r : ℝ ↦ shiftedDriftRate mkt π c t₀ r.toNNReal) :=
+    Measurable.ite
+      (((measurableSet_Ioi (a := t₀)).inter (measurableSet_Iic (a := mkt.T))).preimage
+        continuous_real_toNNReal.measurable)
+      ((measurable_portfolioDrift mkt hadm).comp continuous_real_toNNReal.measurable)
+      measurable_const
+  have hK₀_all := (ae_restrict_iff' measurableSet_Icc).mp hK₀
+  rw [continuous_iff_continuousAt]
+  intro r
+  have hle_r : -(|r| + 1) ≤ |r| + 1 := by linarith [abs_nonneg r]
+  have hdr_int (a b : ℝ) :
+      IntervalIntegrable (fun u : ℝ ↦ shiftedDriftRate mkt π c t₀ u.toNNReal) volume a b := by
+    refine IntervalIntegrable.mono_fun' (intervalIntegrable_const (c := K₀))
+      hdr_m.aestronglyMeasurable (ae_restrict_of_ae (hK₀_all.mono fun u hKu ↦ ?_))
+    dsimp only
+    rw [Real.norm_eq_abs, shiftedDriftRate_def]
+    split_ifs with h
+    · have hu0 : 0 ≤ u := by
+        by_contra hlt
+        have h0 : u.toNNReal = 0 := Real.toNNReal_of_nonpos (not_le.mp hlt).le
+        exact not_lt.mpr (h0 ▸ (by positivity : (0 : ℝ≥0) ≤ t₀)) h.1
+      exact (hKu ⟨hu0, (Real.coe_toNNReal u hu0) ▸ NNReal.coe_le_coe.mpr h.2⟩).1
+    · simpa using hK₀0
+  have hint_on : IntegrableOn (fun u : ℝ ↦ shiftedDriftRate mkt π c t₀ u.toNNReal)
+      (uIcc (-(|r| + 1)) (|r| + 1)) volume := by
+    rw [Set.uIcc_of_le hle_r]
+    exact (intervalIntegrable_iff_integrableOn_Icc_of_le hle_r).mp (hdr_int (-(|r| + 1)) (|r| + 1))
+  have h_ivl := intervalIntegral.continuousOn_primitive_interval hint_on
+  rw [Set.uIcc_of_le hle_r] at h_ivl
+  have hcat : ContinuousAt (fun z ↦
+      (∫ u in (0 : ℝ)..(-(|r| + 1)), shiftedDriftRate mkt π c t₀ u.toNNReal) +
+        ∫ u in -(|r| + 1)..z, shiftedDriftRate mkt π c t₀ u.toNNReal) r :=
+    continuousAt_const.add (h_ivl.continuousAt
+      (Icc_mem_nhds (a := -(|r| + 1)) (b := |r| + 1) (x := r)
+        (by linarith [neg_abs_le r]) (by linarith [le_abs_self r])))
+  refine hcat.congr (Filter.Eventually.mono
+    (Icc_mem_nhds (a := -(|r| + 1)) (b := |r| + 1) (x := r)
+      (by linarith [neg_abs_le r]) (by linarith [le_abs_self r])) fun z _ ↦ ?_)
+  exact intervalIntegral.integral_add_adjacent_intervals
+    (hdr_int 0 (-(|r| + 1))) (hdr_int (-(|r| + 1)) z)
 
 private lemma ac_mul {f g : ℝ → ℝ} {a b : ℝ}
     (hf : AbsolutelyContinuousOnInterval f a b) (hg : AbsolutelyContinuousOnInterval g a b) :
@@ -195,21 +214,22 @@ private lemma measurable_indicator_of_continuousOn {f : ℝ → ℝ} {a b : ℝ}
   exact Measurable.dite hf.domRestrict.measurable measurable_const measurableSet_Icc
 
 /-- Helper: Fubini martingale identity for deterministic `L¹` weights on `[t, s]`:
-for `t ≤ s`, bounded measurable `w : ℝ → ℝ`, and `A ∈ ℱ t`,
+for `t ≤ s`, essentially bounded measurable `w : ℝ → ℝ`, and `A ∈ ℱ t`,
 `∫ ω in A, (∫ r in t..s, w r * Zp r.toNNReal ω) ∂P = (∫ r in t..s, w r) * ∫ ω in A, Zp t ω ∂P`. -/
 private lemma setIntegral_intervalIntegral_mul_stochasticExp {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℝ≥0 mΩ} {W : ℝ≥0 → Ω → ℝ} {P : Measure Ω}
     (hW : IsFilteredPreBrownianReal ℱ W P) (hc : ∀ᵐ ω ∂P, Continuous (fun t ↦ W t ω))
     {Hp : ℝ≥0 → Ω → ℝ} (hHp_loc : LocallyBrownianIntegrable ℱ P Hp)
-    {B : ℝ} (hB0 : 0 ≤ B) (hHp_bdd : ∀ u ω, |Hp u ω| ≤ B)
+    {M : ℝ} (hQM : ∀ u : ℝ≥0, ∀ᵐ ω ∂P, itoQuadVar Hp u ω ≤ M)
     {t s : ℝ≥0} (hts : t ≤ s) {w : ℝ → ℝ} (hw_meas : Measurable w)
-    {Cw : ℝ} (hCw0 : 0 ≤ Cw) (hw_bdd : ∀ r ∈ Icc (t : ℝ) (s : ℝ), |w r| ≤ Cw)
+    {Cw : ℝ} (hCw0 : 0 ≤ Cw)
+    (hw_bdd : ∀ᵐ r ∂(volume.restrict (Icc (t : ℝ) (s : ℝ))), |w r| ≤ Cw)
     {A : Set Ω} (hA : MeasurableSet[ℱ t] A) :
     ∫ ω in A, (∫ r in (t : ℝ)..(s : ℝ), w r * hW.stochasticExp Hp r.toNNReal ω) ∂P =
       (∫ r in (t : ℝ)..(s : ℝ), w r) * ∫ ω in A, hW.stochasticExp Hp t ω ∂P := by
   have : IsProbabilityMeasure P := (hW.hasLaw_eval 0).isProbabilityMeasure
   let Zp : ℝ≥0 → Ω → ℝ := hW.stochasticExp Hp
-  have hZp_mart := hW.martingale_stochasticExp_of_bdd hc hHp_loc.isStronglyPredictable hB0 hHp_bdd
+  have hZp_mart := hW.martingale_stochasticExp_of_itoQuadVar_le hc hHp_loc hQM
   have hts_real : (t : ℝ) ≤ (s : ℝ) := NNReal.coe_le_coe.mpr hts
   obtain ⟨Zpred, hZpred, hindZ⟩ :=
     hZp_mart.1.stronglyAdapted.exists_isStronglyPredictable_indist_of_ae_isLeftContinuous
@@ -238,23 +258,20 @@ private lemma setIntegral_intervalIntegral_mul_stochasticExp {Ω : Type*} {mΩ :
     · have hdom_aem : AEStronglyMeasurable
           (fun r : ℝ ↦ ∫ ω, ‖w r * Zpred r.toNNReal ω‖ ∂PA) μR :=
         hf_meas.aestronglyMeasurable.norm.integral_prod_right'
-      refine Integrable.mono' (integrable_const (Cw * (1 + Real.exp (B ^ 2 * (s : ℝ)))))
+      refine Integrable.mono' (integrable_const (Cw * (1 + Real.exp M)))
         hdom_aem ?_
-      dsimp only [μR]
-      rw [ae_restrict_iff' measurableSet_Ioc]
-      refine .of_forall fun r hr ↦ ?_
-      have hr_mem : r ∈ Icc (t : ℝ) (s : ℝ) := ⟨hr.1.le, hr.2⟩
-      have hrT : (r.toNNReal : ℝ) ≤ (s : ℝ) := by
-        rw [Real.coe_toNNReal r (t.coe_nonneg.trans hr.1.le)]; exact hr.2
+      filter_upwards [ae_restrict_of_ae_restrict_of_subset Ioc_subset_Icc_self hw_bdd] with r hwr
       rw [Real.norm_of_nonneg (integral_nonneg fun _ ↦ norm_nonneg _)]
       have hcongr_norm : (fun ω ↦ ‖w r * Zpred r.toNNReal ω‖) =ᵐ[PA]
           fun ω ↦ |w r| * |Zp r.toNNReal ω| := by
         filter_upwards [ae_restrict_of_ae hindZ] with ω hω
         simp only [Real.norm_eq_abs, Zp, hω r.toNNReal, abs_mul]
       rw [integral_congr_ae hcongr_norm, integral_const_mul]
-      have h2 : ∫ ω, |Zp r.toNNReal ω| ∂PA ≤ 1 + Real.exp (B ^ 2 * (s : ℝ)) := by
-        have hsqP : Integrable (fun ω ↦ Zp r.toNNReal ω ^ 2) P :=
-          integrable_sq_stochasticExp_of_bdd hW hc hHp_loc hB0 hHp_bdd r.toNNReal
+      have h2 : ∫ ω, |Zp r.toNNReal ω| ∂PA ≤ 1 + Real.exp M := by
+        have hmem2 := (hW.memLp_stochasticExp_of_itoQuadVar_le hc hHp_loc (T := r.toNNReal)
+          (M := M) (hQM r.toNNReal) (by norm_num : (1 : ℝ) ≤ 2)).1
+        rw [show ENNReal.ofReal (2 : ℝ) = 2 by norm_num] at hmem2
+        have hsqP : Integrable (fun ω ↦ Zp r.toNNReal ω ^ 2) P := hmem2.integrable_sq
         have hle_P : ∫ ω, |Zp r.toNNReal ω| ∂PA ≤ ∫ ω, (1 + Zp r.toNNReal ω ^ 2) ∂P := by
           calc ∫ ω, |Zp r.toNNReal ω| ∂PA
               ≤ ∫ ω, (1 + Zp r.toNNReal ω ^ 2) ∂PA :=
@@ -265,11 +282,8 @@ private lemma setIntegral_intervalIntegral_mul_stochasticExp {Ω : Type*} {mΩ :
                   (.of_forall fun ω ↦ by positivity)
         rw [integral_add (integrable_const 1) hsqP, integral_const, Measure.real,
           measure_univ, ENNReal.toReal_one, one_smul] at hle_P
-        have hbound_exp : ∫ ω, Zp r.toNNReal ω ^ 2 ∂P ≤ Real.exp (B ^ 2 * (s : ℝ)) :=
-          (hZp_mart.2.2 r.toNNReal).trans
-            (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left hrT (sq_nonneg B)))
-        linarith
-      exact mul_le_mul (hw_bdd r hr_mem) h2 (integral_nonneg fun _ ↦ abs_nonneg _) hCw0
+        linarith [hZp_mart.2.2 r.toNNReal]
+      exact mul_le_mul hwr h2 (integral_nonneg fun _ ↦ abs_nonneg _) hCw0
   have h_ae_omega : ∀ᵐ ω ∂PA,
       (∫ r in (t : ℝ)..(s : ℝ), w r * Zp r.toNNReal ω) =
         ∫ r in (t : ℝ)..(s : ℝ), w r * Zpred r.toNNReal ω := by
@@ -296,8 +310,8 @@ private lemma setIntegral_intervalIntegral_mul_stochasticExp {Ω : Type*} {mΩ :
     exact (hZp_mart.1.setIntegral_eq htr hA).symm
   rw [integral_congr_ae hcongr, integral_mul_const]
 
-/-- **BSDE conditional expectation verification (`Proposition 2.1`, `\label{main2-prop:well-RU}`,
-`\label{M-BSDE}`)**: for `t₀ ≤ t ≤ s ≤ T`, `0 < x`, and `IsValueOdeSol mkt pref π c i t₀ θ`,
+/-- **BSDE conditional expectation verification (`Proposition 2.1`, eq. (2.7),
+eq. (2.3))**: for `t₀ ≤ t ≤ s ≤ T`, `0 < x`, and `IsValueOdeSol mkt pref π c i t₀ θ`,
 `Y_i(t) = P[∫_t^s g_i(c_i(r) X(r), Y_i(r)) dr + Y_i(s) | ℱ t]` almost surely under `P`. -/
 theorem recursiveUtility_bsde_condExp {N : ℕ} {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℝ≥0 mΩ} {W : ℝ≥0 → Ω → ℝ} {P : Measure Ω}
@@ -314,22 +328,23 @@ theorem recursiveUtility_bsde_condExp {N : ℕ} {Ω : Type*} {mΩ : MeasurableSp
       recursiveUtilityProcess hW mkt pref π c t₀ x θ i s ω | ℱ t] =ᵐ[P]
     recursiveUtilityProcess hW mkt pref π c t₀ x θ i t := by
   have : IsProbabilityMeasure P := (hW.hasLaw_eval 0).isProbabilityMeasure
-  obtain ⟨K, hK0, hH_bdd, hH_bi⟩ :=
+  obtain ⟨K, hK0, _, hHq, hH_bi⟩ :=
     exists_bound_and_brownianIntegrable_shiftedVolatility (ℱ := ℱ) (P := P) mkt hadm t₀
   obtain ⟨K₀, hK₀0, hK₀⟩ := exists_bound_portfolio_coeffs mkt hadm
+  have hK₀_all := (ae_restrict_iff' measurableSet_Icc).mp hK₀
   obtain ⟨K_d, K_c, hKd0, hKc0, hcoeff⟩ := exists_bound_valueOdeCoeffs mkt pref hadm i
+  have hcoeff_all := (ae_restrict_iff' measurableSet_Icc).mp hcoeff
   let H : ℝ≥0 → Ω → ℝ := shiftedVolatilityProcess mkt π t₀
   let p : ℝ := 1 - pref.gamma
   have hp_pos : 0 < p := pref.one_sub_gamma_pos
   let Hp : ℝ≥0 → Ω → ℝ := fun u ω' ↦ p * H u ω'
   have hHp_bi : BrownianIntegrable ℱ P Hp := hH_bi.const_mul p
   have hHp_loc := hHp_bi.locallyBrownianIntegrable
-  have hHp_bdd : ∀ u ω, |Hp u ω| ≤ p * K := fun u ω ↦ by
-    dsimp [Hp]; rw [abs_mul, abs_of_pos hp_pos]
-    exact mul_le_mul_of_nonneg_left (hH_bdd u ω) hp_pos.le
+  have hHp_qv : ∀ u : ℝ≥0, ∀ᵐ ω ∂P,
+      itoQuadVar Hp u ω ≤ (p * K) ^ 2 * (mkt.T : ℝ) :=
+    fun u ↦ .of_forall fun ω ↦ itoQuadVar_const_mul_le hHq p u ω
   let Zp : ℝ≥0 → Ω → ℝ := hW.stochasticExp Hp
-  have hZp_mart := hW.martingale_stochasticExp_of_bdd hc hHp_bi.isStronglyPredictable
-    (mul_nonneg hp_pos.le hK0) hHp_bdd
+  have hZp_mart := hW.martingale_stochasticExp_of_itoQuadVar_le hc hHp_loc hHp_qv
   let a₀ : ℝ → ℝ := fun r ↦ p * (portfolioDrift mkt π c r.toNNReal -
     (pref.gamma / 2) * (portfolioVolatility mkt π r.toNNReal) ^ 2)
   have ha₀_meas : Measurable a₀ :=
@@ -337,10 +352,10 @@ theorem recursiveUtility_bsde_condExp {N : ℕ} {Ω : Type*} {mΩ : MeasurableSp
       continuous_real_toNNReal.measurable).sub (measurable_const.mul
       (((measurable_portfolioVolatility mkt hadm).comp
         continuous_real_toNNReal.measurable).pow_const 2)))
-  have ha₀_bdd : ∀ r ∈ Icc (t₀ : ℝ) (mkt.T : ℝ),
+  have ha₀_bdd : ∀ᵐ r : ℝ, r ∈ Icc (0 : ℝ) (mkt.T : ℝ) →
       |a₀ r| ≤ p * (K₀ + (pref.gamma / 2) * K₀ ^ 2) := by
-    intro r hr
-    have hrT : r.toNNReal ≤ mkt.T := Real.toNNReal_le_iff_le_coe.mpr hr.2
+    filter_upwards [hK₀_all] with r hKr hr
+    have hKr' := hKr hr
     dsimp [a₀]
     rw [abs_mul, abs_of_pos hp_pos]
     refine mul_le_mul_of_nonneg_left ?_ hp_pos.le
@@ -354,15 +369,16 @@ theorem recursiveUtility_bsde_condExp {N : ℕ} {Ω : Type*} {mΩ : MeasurableSp
             abs_of_nonneg (sq_nonneg (portfolioVolatility mkt π r.toNNReal))]
       _ ≤ K₀ + (pref.gamma / 2) * K₀ ^ 2 := by
           have hσ2 : (portfolioVolatility mkt π r.toNNReal) ^ 2 ≤ K₀ ^ 2 :=
-            sq_le_sq.mpr (by rw [abs_of_nonneg hK₀0]; exact (hK₀ r.toNNReal hrT).2)
+            sq_le_sq.mpr (by rw [abs_of_nonneg hK₀0]; exact hKr'.2)
           have hγ0 : 0 ≤ pref.gamma := pref.gamma_pos.le
-          nlinarith [(hK₀ r.toNNReal hrT).1]
+          nlinarith [hKr'.1]
   have ht₀T : (t₀ : ℝ) ≤ (mkt.T : ℝ) := NNReal.coe_le_coe.mpr (ht₀t.trans (hts.trans hsT))
-  have ha₀_int : IntegrableOn a₀ (Icc (t₀ : ℝ) (mkt.T : ℝ)) volume :=
-    ((integrableOn_const (by simp) :
+  have ha₀_int : IntegrableOn a₀ (Icc (t₀ : ℝ) (mkt.T : ℝ)) volume := by
+    refine ((integrableOn_const (by simp) :
         IntegrableOn (fun _ : ℝ ↦ p * (K₀ + (pref.gamma / 2) * K₀ ^ 2))
-          (Icc (t₀ : ℝ) (mkt.T : ℝ)) volume)).mono' ha₀_meas.aestronglyMeasurable
-      ((ae_restrict_mem measurableSet_Icc).mono fun r hr ↦ ha₀_bdd r hr)
+          (Icc (t₀ : ℝ) (mkt.T : ℝ)) volume)).mono' ha₀_meas.aestronglyMeasurable ?_
+    filter_upwards [ae_restrict_mem measurableSet_Icc, ae_restrict_of_ae ha₀_bdd] with r hr hbr
+    exact hbr ⟨t₀.coe_nonneg.trans hr.1, hr.2⟩
   let Ef : ℝ → ℝ := fun r ↦ Real.exp (∫ u in (t₀ : ℝ)..r, a₀ u)
   let Di : ℝ → ℝ := fun r ↦ (θ r / p) * x ^ p * Ef r
   have hY_fact : ∀ u ∈ Icc t₀ mkt.T,
@@ -412,10 +428,10 @@ theorem recursiveUtility_bsde_condExp {N : ℕ} {Ω : Type*} {mΩ : MeasurableSp
         (volume.restrict (Icc (t₀ : ℝ) (mkt.T : ℝ))) :=
       (hθ.1.rpow_const fun r hr ↦ Or.inl (hθ.2.2.1 r hr).ne').aestronglyMeasurable measurableSet_Icc
     exact ((ha_m.aestronglyMeasurable.mul hθ_aem).add (hb_m.aestronglyMeasurable.mul hpow_m)).neg
-  have hrhs_bdd : ∀ r ∈ Icc (t₀ : ℝ) (mkt.T : ℝ),
+  have hrhs_bdd : ∀ᵐ r ∂(volume.restrict (Icc (t₀ : ℝ) (mkt.T : ℝ))),
       |valueOdeRhs mkt pref π c i r (θ r)| ≤ C_rhs := by
-    intro r hr
-    have hrT : r.toNNReal ≤ mkt.T := Real.toNNReal_le_iff_le_coe.mpr hr.2
+    filter_upwards [ae_restrict_mem measurableSet_Icc, ae_restrict_of_ae hcoeff_all] with r hr hcr
+    have hcr' := hcr ⟨t₀.coe_nonneg.trans hr.1, hr.2⟩
     have hθpos : 0 < θ r := hθ.2.2.1 r hr
     have hθ_le_M : θ r ≤ max Mθ 0 :=
       (le_abs_self (θ r)).trans
@@ -429,20 +445,19 @@ theorem recursiveUtility_bsde_condExp {N : ℕ} {Ω : Type*} {mΩ : MeasurableSp
       _ = |valueOdeDrift mkt pref π c i r.toNNReal| * θ r +
             valueOdeConsCoeff pref c i r.toNNReal * (θ r) ^ q := by
           rw [abs_mul, abs_of_pos hθpos, abs_mul,
-            abs_of_nonneg (hcoeff r.toNNReal hrT).2.1,
+            abs_of_nonneg hcr'.2.1,
             abs_of_nonneg (Real.rpow_nonneg hθpos.le _)]
       _ ≤ K_d * max Mθ 0 + K_c * C_pow := by
           gcongr
-          · exact (hcoeff r.toNNReal hrT).1
-          · exact (hcoeff r.toNNReal hrT).2.2
+          · exact hcr'.1
+          · exact hcr'.2.2
           · exact hθ_pow_le r hr
   have hrhs_int_all : IntervalIntegrable (fun r ↦ valueOdeRhs mkt pref π c i r (θ r))
       volume (t₀ : ℝ) (mkt.T : ℝ) := by
     rw [intervalIntegrable_iff_integrableOn_Icc_of_le ht₀T]
-    refine ((integrableOn_const (by simp) :
-        IntegrableOn (fun _ : ℝ ↦ C_rhs) (Icc (t₀ : ℝ) (mkt.T : ℝ)) volume)).mono' hrhs_aem ?_
-    filter_upwards [ae_restrict_mem measurableSet_Icc] with r hr
-    exact hrhs_bdd r hr
+    exact ((integrableOn_const (by simp) :
+        IntegrableOn (fun _ : ℝ ↦ C_rhs) (Icc (t₀ : ℝ) (mkt.T : ℝ)) volume)).mono'
+      hrhs_aem hrhs_bdd
   have hrhs_int_on : IntegrableOn (fun r ↦ valueOdeRhs mkt pref π c i r (θ r))
       (Icc (t : ℝ) (s : ℝ)) volume :=
     ((intervalIntegrable_iff_integrableOn_Icc_of_le ht₀T).mp hrhs_int_all).mono_set hsub_ts
@@ -555,8 +570,10 @@ theorem recursiveUtility_bsde_condExp {N : ℕ} {Ω : Type*} {mΩ : MeasurableSp
     have : 0 ≤ max MEf 0 := le_max_right MEf 0
     have : 0 ≤ pref.gamma := pref.gamma_pos.le
     positivity
-  have hw_bdd : ∀ r ∈ Icc (t : ℝ) (s : ℝ), |w r| ≤ Cw := by
-    intro r hr
+  have hw_bdd : ∀ᵐ r ∂(volume.restrict (Icc (t : ℝ) (s : ℝ))), |w r| ≤ Cw := by
+    have hrhs_all := (ae_restrict_iff' measurableSet_Icc).mp hrhs_bdd
+    filter_upwards [ae_restrict_mem measurableSet_Icc, ae_restrict_of_ae hrhs_all,
+      ae_restrict_of_ae ha₀_bdd] with r hr hrb hab
     simp only [w, Set.indicator_of_mem hr, abs_neg]
     dsimp only [dDi, Cw]
     rw [abs_mul, abs_mul, abs_div, abs_of_pos hp_pos,
@@ -577,9 +594,9 @@ theorem recursiveUtility_bsde_condExp {N : ℕ} {Ω : Type*} {mΩ : MeasurableSp
       _ = |valueOdeRhs mkt pref π c i r (θ r)| + |a₀ r| * θ r := by
           rw [abs_mul, abs_of_pos (hθ.2.2.1 r (hsub_ts hr))]
       _ ≤ C_rhs + (p * (K₀ + (pref.gamma / 2) * K₀ ^ 2)) * max Mθ 0 :=
-          add_le_add (hrhs_bdd r (hsub_ts hr))
-            (mul_le_mul (ha₀_bdd r (hsub_ts hr)) hθ_le_M
-              (hθ.2.2.1 r (hsub_ts hr)).le (by positivity))
+          add_le_add (hrb (hsub_ts hr))
+            (mul_le_mul (hab ⟨t₀.coe_nonneg.trans (hsub_ts hr).1, (hsub_ts hr).2⟩)
+              hθ_le_M (hθ.2.2.1 r (hsub_ts hr)).le (by positivity))
   have hg_id : ∀ r ∈ Icc (t : ℝ) (s : ℝ),
       (fun ω ↦ epsteinZinAggregator pref.gamma pref.alpha (pref.rho i)
         (c i r.toNNReal * wealthProcess hW mkt π c t₀ x r.toNNReal ω)
@@ -683,7 +700,10 @@ theorem recursiveUtility_bsde_condExp {N : ℕ} {Ω : Type*} {mΩ : MeasurableSp
     exact stronglyMeasurable_const.mul
       ((continuous_id.rpow_const fun _ ↦ Or.inr pref.one_sub_gamma_pos.le).comp_stronglyMeasurable
         hXt)
-  have hZH_mart := hW.martingale_stochasticExp_of_bdd hc hH_loc.isStronglyPredictable hK0 hH_bdd
+  have hZH_mart := hW.martingale_stochasticExp_of_itoQuadVar_le hc hH_loc
+    (M := K ^ 2 * (mkt.T : ℝ)) fun u ↦ .of_forall fun ω ↦
+      (hHq u ω).trans (mul_le_mul_of_nonneg_left (NNReal.coe_le_coe.mpr (min_le_right u mkt.T))
+        (sq_nonneg K))
   obtain ⟨ZH_pred, hZH_pred, hind_ZH⟩ :=
     hZH_mart.1.stronglyAdapted.exists_isStronglyPredictable_indist_of_ae_isLeftContinuous
       ((hW.ae_continuous_stochasticExp hc hH_loc).mono fun _ hω ↦ hω.isLeftContinuous)
@@ -695,50 +715,12 @@ theorem recursiveUtility_bsde_condExp {N : ℕ} {Ω : Type*} {mΩ : MeasurableSp
       ZH_pred r.toNNReal ω
   let Y_pred : ℝ → Ω → ℝ := fun r ω ↦
     ((Icc (t : ℝ) (s : ℝ)).indicator θ r / (1 - pref.gamma)) * (X_pred r ω) ^ (1 - pref.gamma)
-  have hX_pred_meas : Measurable (Function.uncurry X_pred) := by
-    have hdr_m : Measurable (fun r : ℝ ↦ shiftedDriftRate mkt π c t₀ r.toNNReal) :=
-      Measurable.ite
-        (((measurableSet_Ioi (a := t₀)).inter (measurableSet_Iic (a := mkt.T))).preimage
-          continuous_real_toNNReal.measurable)
-        ((measurable_portfolioDrift mkt hadm).comp continuous_real_toNNReal.measurable)
-        measurable_const
-    have hp_cont : Continuous (fun r : ℝ ↦
-        ∫ u in (0 : ℝ)..r, shiftedDriftRate mkt π c t₀ u.toNNReal) := by
-      rw [continuous_iff_continuousAt]
-      intro r
-      have hle_r : -(|r| + 1) ≤ |r| + 1 := by linarith [abs_nonneg r]
-      have hdr_int (a b : ℝ) :
-          IntervalIntegrable (fun u : ℝ ↦ shiftedDriftRate mkt π c t₀ u.toNNReal) volume a b :=
-        IntervalIntegrable.mono_fun' (intervalIntegrable_const (c := K₀))
-          hdr_m.aestronglyMeasurable (.of_forall fun u ↦ by
-            dsimp only
-            rw [Real.norm_eq_abs, shiftedDriftRate_def]
-            split_ifs with h
-            · exact (hK₀ u.toNNReal h.2).1
-            · simpa using hK₀0)
-      have hint_on : IntegrableOn (fun u : ℝ ↦ shiftedDriftRate mkt π c t₀ u.toNNReal)
-          (uIcc (-(|r| + 1)) (|r| + 1)) volume := by
-        rw [Set.uIcc_of_le hle_r]
-        exact (intervalIntegrable_iff_integrableOn_Icc_of_le hle_r).mp
-          (hdr_int (-(|r| + 1)) (|r| + 1))
-      have h_ivl := intervalIntegral.continuousOn_primitive_interval hint_on
-      rw [Set.uIcc_of_le hle_r] at h_ivl
-      have hcat : ContinuousAt (fun z ↦
-          (∫ u in (0 : ℝ)..(-(|r| + 1)), shiftedDriftRate mkt π c t₀ u.toNNReal) +
-            ∫ u in -(|r| + 1)..z, shiftedDriftRate mkt π c t₀ u.toNNReal) r :=
-        continuousAt_const.add (h_ivl.continuousAt
-          (Icc_mem_nhds (a := -(|r| + 1)) (b := |r| + 1) (x := r)
-            (by linarith [neg_abs_le r]) (by linarith [le_abs_self r])))
-      refine hcat.congr (Filter.Eventually.mono
-        (Icc_mem_nhds (a := -(|r| + 1)) (b := |r| + 1) (x := r)
-          (by linarith [neg_abs_le r]) (by linarith [le_abs_self r])) fun z _ ↦ ?_)
-      exact intervalIntegral.integral_add_adjacent_intervals
-        (hdr_int 0 (-(|r| + 1))) (hdr_int (-(|r| + 1)) z)
-    have hZH_m : Measurable (fun q : ℝ × Ω ↦ ZH_pred q.1.toNNReal q.2) :=
-      (hZH_pred.mono ℱ.predictable_le_prod).measurable.comp
-        ((continuous_real_toNNReal.measurable.comp measurable_fst).prodMk measurable_snd)
-    exact ((measurable_const.mul (Real.continuous_exp.measurable.comp
-      (hp_cont.measurable.comp measurable_fst)))).mul hZH_m
+  have hX_pred_meas : Measurable (Function.uncurry X_pred) :=
+    ((measurable_const.mul (Real.continuous_exp.measurable.comp
+      ((continuous_integral_shiftedDriftRate mkt hadm t₀ hK₀0 hK₀).measurable.comp
+        measurable_fst)))).mul
+      ((hZH_pred.mono ℱ.predictable_le_prod).measurable.comp
+        ((continuous_real_toNNReal.measurable.comp measurable_fst).prodMk measurable_snd))
   have hθ_ind : Measurable ((Icc (t : ℝ) (s : ℝ)).indicator θ) := by
     have heq_ind : (Icc (t : ℝ) (s : ℝ)).indicator θ =
         fun r : ℝ ↦ if hr : r ∈ Icc (t : ℝ) (s : ℝ) then
@@ -836,36 +818,29 @@ theorem recursiveUtility_bsde_condExp {N : ℕ} {Ω : Type*} {mΩ : MeasurableSp
       · have hdom_aem : AEStronglyMeasurable
             (fun r : ℝ ↦ ∫ ω, ‖w r * Zp_pred r.toNNReal ω‖ ∂P) μR :=
           hR_meas.aestronglyMeasurable.norm.integral_prod_right'
-        refine Integrable.mono' (integrable_const (Cw * (1 + Real.exp ((p * K) ^ 2 * (s : ℝ)))))
-          hdom_aem ?_
-        dsimp only [μR]
-        rw [ae_restrict_iff' measurableSet_Ioc]
-        refine .of_forall fun r hr ↦ ?_
-        have hr_mem : r ∈ Icc (t : ℝ) (s : ℝ) := Ioc_subset_Icc_self hr
-        have hrT : (r.toNNReal : ℝ) ≤ (s : ℝ) := by
-          rw [Real.coe_toNNReal r (t.coe_nonneg.trans hr.1.le)]; exact hr.2
+        refine Integrable.mono'
+          (integrable_const (Cw * (1 + Real.exp ((p * K) ^ 2 * (mkt.T : ℝ))))) hdom_aem ?_
+        filter_upwards [ae_restrict_of_ae_restrict_of_subset Ioc_subset_Icc_self hw_bdd] with r hwr
         rw [Real.norm_of_nonneg (integral_nonneg fun _ ↦ norm_nonneg _)]
         have hcongr_norm : (fun ω ↦ ‖w r * Zp_pred r.toNNReal ω‖) =ᵐ[P]
             fun ω ↦ |w r| * |Zp r.toNNReal ω| := by
           filter_upwards [hind_Zp] with ω hω
           simp only [Real.norm_eq_abs, abs_mul, Zp, hω r.toNNReal]
         rw [integral_congr_ae hcongr_norm, integral_const_mul]
-        have hsqP : Integrable (fun ω ↦ Zp r.toNNReal ω ^ 2) P :=
-          integrable_sq_stochasticExp_of_bdd hW hc hHp_loc (mul_nonneg hp_pos.le hK0) hHp_bdd
-            r.toNNReal
+        have hmem2 := (hW.memLp_stochasticExp_of_itoQuadVar_le hc hHp_loc (T := r.toNNReal)
+          (M := (p * K) ^ 2 * (mkt.T : ℝ)) (hHp_qv r.toNNReal) (by norm_num : (1 : ℝ) ≤ 2)).1
+        rw [show ENNReal.ofReal (2 : ℝ) = 2 by norm_num] at hmem2
+        have hsqP : Integrable (fun ω ↦ Zp r.toNNReal ω ^ 2) P := hmem2.integrable_sq
         have habs_le_sq (y : ℝ) : |y| ≤ 1 + y ^ 2 := by
           nlinarith [sq_nonneg (|y| - 1), sq_abs y]
-        have h2 : ∫ ω, |Zp r.toNNReal ω| ∂P ≤ 1 + Real.exp ((p * K) ^ 2 * (s : ℝ)) := by
+        have h2 : ∫ ω, |Zp r.toNNReal ω| ∂P ≤ 1 + Real.exp ((p * K) ^ 2 * (mkt.T : ℝ)) := by
           have hle_P : ∫ ω, |Zp r.toNNReal ω| ∂P ≤ ∫ ω, (1 + Zp r.toNNReal ω ^ 2) ∂P :=
             integral_mono_ae (hZp_mart.1.integrable r.toNNReal).norm
               ((integrable_const 1).add hsqP) (.of_forall fun ω ↦ habs_le_sq _)
           rw [integral_add (integrable_const 1) hsqP, integral_const, Measure.real,
             measure_univ, ENNReal.toReal_one, one_smul] at hle_P
-          have hbound_exp : ∫ ω, Zp r.toNNReal ω ^ 2 ∂P ≤ Real.exp ((p * K) ^ 2 * (s : ℝ)) :=
-            (hZp_mart.2.2 r.toNNReal).trans
-              (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left hrT (sq_nonneg (p * K))))
-          linarith
-        exact mul_le_mul (hw_bdd r hr_mem) h2 (integral_nonneg fun _ ↦ abs_nonneg _) hCw0
+          linarith [hZp_mart.2.2 r.toNNReal]
+        exact mul_le_mul hwr h2 (integral_nonneg fun _ ↦ abs_nonneg _) hCw0
     have h_pred_int :
         Integrable (fun ω ↦ ∫ r in (t : ℝ)..(s : ℝ), w r * Zp_pred r.toNNReal ω) P := by
       simpa only [μR, intervalIntegral.integral_of_le hts_real] using hf_int.integral_prod_right
@@ -897,8 +872,8 @@ theorem recursiveUtility_bsde_condExp {N : ℕ} {Ω : Type*} {mΩ : MeasurableSp
     rw [h1, h2]
   rw [hcongr_A, integral_add h_ivl_int.integrableOn
     ((hZp_mart.1.integrable s).const_mul (Di (s : ℝ))).integrableOn]
-  have h1 := setIntegral_intervalIntegral_mul_stochasticExp hW hc hHp_loc
-    (mul_nonneg hp_pos.le hK0) hHp_bdd hts hw_meas hCw0 hw_bdd hA
+  have h1 := setIntegral_intervalIntegral_mul_stochasticExp hW hc hHp_loc hHp_qv
+    hts hw_meas hCw0 hw_bdd hA
   have hw_int_eq : (∫ r in (t : ℝ)..(s : ℝ), w r) = Di (t : ℝ) - Di (s : ℝ) := by
     rw [intervalIntegral.integral_of_le hts_real]
     have hcongr_w : (∫ r in Ioc (t : ℝ) (s : ℝ), w r) = ∫ r in Ioc (t : ℝ) (s : ℝ), -dDi r :=
@@ -914,7 +889,7 @@ theorem recursiveUtility_bsde_condExp {N : ℕ} {Ω : Type*} {mΩ : MeasurableSp
   rw [hYt_eq]
   ring
 
-/-- **CRRA linear BSDE specialization (`\label{ASAU}`)**: when `α = 1 - γ`, `Y_i` satisfies the
+/-- **CRRA linear BSDE specialization (eq. (2.4))**: when `α = 1 - γ`, `Y_i` satisfies the
 additively separable linear conditional expectation BSDE
 `Y_i(t) = P[∫_t^s α⁻¹ ((c_i(r) X(r))^α - ρ_i (1 - γ) Y_i(r)) dr + Y_i(s) | ℱ t]`. -/
 theorem recursiveUtility_crra_bsde {N : ℕ} {Ω : Type*} {mΩ : MeasurableSpace Ω}
@@ -939,7 +914,7 @@ theorem recursiveUtility_crra_bsde {N : ℕ} {Ω : Type*} {mΩ : MeasurableSpace
   refine intervalIntegral.integral_congr fun r _ ↦ ?_
   exact (epsteinZinAggregator_crra hcrra pref.gamma_lt_one).symm
 
-/-- **CRRA discounted expected utility reduction (`\label{ASAU-CRRA}`)**: when `α = 1 - γ`,
+/-- **CRRA discounted expected utility reduction (eq. (2.5))**: when `α = 1 - γ`,
 the value function `Y_i(t)` equals the standard time-separable discounted CRRA conditional
 expectation
 `α⁻¹ P[(∫_t^T exp(-ρ_i (r - t)) (c_i(r) X(r))^α dr) + exp(-ρ_i (T - t)) X(T)^α | ℱ t]`. -/
@@ -959,10 +934,12 @@ theorem recursiveUtility_crra_reduction {N : ℕ} {Ω : Type*} {mΩ : Measurable
           (wealthProcess hW mkt π c t₀ x mkt.T ω) ^ pref.alpha) | ℱ t] =ᵐ[P]
     recursiveUtilityProcess hW mkt pref π c t₀ x θ i t := by
   have : IsProbabilityMeasure P := (hW.hasLaw_eval 0).isProbabilityMeasure
-  obtain ⟨K, hK0, hH_bdd, hH_bi⟩ :=
+  obtain ⟨K, hK0, _, hHq, hH_bi⟩ :=
     exists_bound_and_brownianIntegrable_shiftedVolatility (ℱ := ℱ) (P := P) mkt hadm t₀
   obtain ⟨K₀, hK₀0, hK₀⟩ := exists_bound_portfolio_coeffs mkt hadm
+  have hK₀_all := (ae_restrict_iff' measurableSet_Icc).mp hK₀
   obtain ⟨B_c, hBc0, hB⟩ := hadm.exists_uniform_bound
+  have hB_all := (ae_restrict_iff' measurableSet_Icc).mp hB
   let H : ℝ≥0 → Ω → ℝ := shiftedVolatilityProcess mkt π t₀
   let p : ℝ := 1 - pref.gamma
   have hp_pos : 0 < p := pref.one_sub_gamma_pos
@@ -970,12 +947,11 @@ theorem recursiveUtility_crra_reduction {N : ℕ} {Ω : Type*} {mΩ : Measurable
   let Hp : ℝ≥0 → Ω → ℝ := fun u ω' ↦ p * H u ω'
   have hHp_bi : BrownianIntegrable ℱ P Hp := hH_bi.const_mul p
   have hHp_loc := hHp_bi.locallyBrownianIntegrable
-  have hHp_bdd : ∀ u ω, |Hp u ω| ≤ p * K := fun u ω ↦ by
-    dsimp [Hp]; rw [abs_mul, abs_of_pos hp_pos]
-    exact mul_le_mul_of_nonneg_left (hH_bdd u ω) hp_pos.le
+  have hHp_qv : ∀ u : ℝ≥0, ∀ᵐ ω ∂P,
+      itoQuadVar Hp u ω ≤ (p * K) ^ 2 * (mkt.T : ℝ) :=
+    fun u ↦ .of_forall fun ω ↦ itoQuadVar_const_mul_le hHq p u ω
   let Zp : ℝ≥0 → Ω → ℝ := hW.stochasticExp Hp
-  have hZp_mart := hW.martingale_stochasticExp_of_bdd hc hHp_bi.isStronglyPredictable
-    (mul_nonneg hp_pos.le hK0) hHp_bdd
+  have hZp_mart := hW.martingale_stochasticExp_of_itoQuadVar_le hc hHp_loc hHp_qv
   let a₀ : ℝ → ℝ := fun r ↦ p * (portfolioDrift mkt π c r.toNNReal -
     (pref.gamma / 2) * (portfolioVolatility mkt π r.toNNReal) ^ 2)
   have ha₀_meas : Measurable a₀ :=
@@ -984,10 +960,10 @@ theorem recursiveUtility_crra_reduction {N : ℕ} {Ω : Type*} {mΩ : Measurable
       (((measurable_portfolioVolatility mkt hadm).comp
         continuous_real_toNNReal.measurable).pow_const 2)))
   have ht₀T : (t₀ : ℝ) ≤ (mkt.T : ℝ) := NNReal.coe_le_coe.mpr (ht₀t.trans htT)
-  have ha₀_bdd : ∀ r ∈ Icc (t₀ : ℝ) (mkt.T : ℝ),
+  have ha₀_bdd : ∀ᵐ r : ℝ, r ∈ Icc (0 : ℝ) (mkt.T : ℝ) →
       |a₀ r| ≤ p * (K₀ + (pref.gamma / 2) * K₀ ^ 2) := by
-    intro r hr
-    have hrT : r.toNNReal ≤ mkt.T := Real.toNNReal_le_iff_le_coe.mpr hr.2
+    filter_upwards [hK₀_all] with r hKr hr
+    have hKr' := hKr hr
     dsimp [a₀]
     rw [abs_mul, abs_of_pos hp_pos]
     refine mul_le_mul_of_nonneg_left ?_ hp_pos.le
@@ -1000,15 +976,15 @@ theorem recursiveUtility_crra_reduction {N : ℕ} {Ω : Type*} {mΩ : Measurable
           rw [abs_mul, abs_of_nonneg (div_nonneg pref.gamma_pos.le zero_le_two),
             abs_of_nonneg (sq_nonneg (portfolioVolatility mkt π r.toNNReal))]
       _ ≤ K₀ + (pref.gamma / 2) * K₀ ^ 2 := by
-          have h1 : |portfolioDrift mkt π c r.toNNReal| ≤ K₀ := (hK₀ r.toNNReal hrT).1
           have hσ2 : (portfolioVolatility mkt π r.toNNReal) ^ 2 ≤ K₀ ^ 2 :=
-            sq_le_sq.mpr (by rw [abs_of_nonneg hK₀0]; exact (hK₀ r.toNNReal hrT).2)
-          nlinarith [h1, hσ2, pref.gamma_pos]
-  have ha₀_int : IntegrableOn a₀ (Icc (t₀ : ℝ) (mkt.T : ℝ)) volume :=
-    ((integrableOn_const (by simp) :
+            sq_le_sq.mpr (by rw [abs_of_nonneg hK₀0]; exact hKr'.2)
+          nlinarith [hKr'.1, hσ2, pref.gamma_pos]
+  have ha₀_int : IntegrableOn a₀ (Icc (t₀ : ℝ) (mkt.T : ℝ)) volume := by
+    refine ((integrableOn_const (by simp) :
         IntegrableOn (fun _ : ℝ ↦ p * (K₀ + (pref.gamma / 2) * K₀ ^ 2))
-          (Icc (t₀ : ℝ) (mkt.T : ℝ)) volume)).mono' ha₀_meas.aestronglyMeasurable
-      ((ae_restrict_mem measurableSet_Icc).mono fun r hr ↦ ha₀_bdd r hr)
+          (Icc (t₀ : ℝ) (mkt.T : ℝ)) volume)).mono' ha₀_meas.aestronglyMeasurable ?_
+    filter_upwards [ae_restrict_mem measurableSet_Icc, ae_restrict_of_ae ha₀_bdd] with r hr hbr
+    exact hbr ⟨t₀.coe_nonneg.trans hr.1, hr.2⟩
   let Ef : ℝ → ℝ := fun r ↦ Real.exp (∫ u in (t₀ : ℝ)..r, a₀ u)
   let Eρ : ℝ → ℝ := fun r ↦ Real.exp (-pref.rho i * (r - (t : ℝ)))
   let Φ : ℝ → ℝ := fun r ↦ Eρ r * θ r * Ef r
@@ -1017,6 +993,7 @@ theorem recursiveUtility_crra_reduction {N : ℕ} {Ω : Type*} {mΩ : Measurable
   have hsub_tT : Icc (t : ℝ) (mkt.T : ℝ) ⊆ Icc (t₀ : ℝ) (mkt.T : ℝ) :=
     Icc_subset_Icc_left ht₀t_real
   obtain ⟨K_d, K_c, hKd0, hKc0, hcoeff⟩ := exists_bound_valueOdeCoeffs mkt pref hadm i
+  have hcoeff_all := (ae_restrict_iff' measurableSet_Icc).mp hcoeff
   obtain ⟨Mθ, hMθ⟩ := isCompact_Icc.exists_bound_of_continuousOn hθ.1
   have hq0 : valueOdeExponent pref = 0 := by
     have hp_ne : 1 - pref.gamma ≠ 0 := hp_pos.ne'
@@ -1050,11 +1027,11 @@ theorem recursiveUtility_crra_reduction {N : ℕ} {Ω : Type*} {mΩ : Measurable
           ((hθ_uIoc.rpow_const (p := valueOdeExponent pref)
             fun r hr ↦ Or.inl (hθ.2.2.1 r (hsub_uIoc hr)).ne').aestronglyMeasurable
             measurableSet_uIoc))).neg
-      ((ae_restrict_mem measurableSet_uIoc).mono fun r hr ↦ ?_)
+      ?_
+    filter_upwards [ae_restrict_mem measurableSet_uIoc, ae_restrict_of_ae hcoeff_all] with r hr hcr
     rw [uIoc_of_le ht₀T] at hr
-    dsimp only
     have hrI : r ∈ Icc (t₀ : ℝ) (mkt.T : ℝ) := ⟨hr.1.le, hr.2⟩
-    have hrT : r.toNNReal ≤ mkt.T := Real.toNNReal_le_iff_le_coe.mpr hr.2
+    have hcr' := hcr ⟨t₀.coe_nonneg.trans hr.1.le, hr.2⟩
     have hθpos : 0 < θ r := hθ.2.2.1 r hrI
     rw [Real.norm_eq_abs, abs_neg, hq0, Real.rpow_zero, mul_one]
     calc |valueOdeDrift mkt pref π c i r.toNNReal * θ r +
@@ -1063,13 +1040,13 @@ theorem recursiveUtility_crra_reduction {N : ℕ} {Ω : Type*} {mΩ : Measurable
             |valueOdeConsCoeff pref c i r.toNNReal| := abs_add_le _ _
       _ = |valueOdeDrift mkt pref π c i r.toNNReal| * θ r +
             valueOdeConsCoeff pref c i r.toNNReal := by
-          rw [abs_mul, abs_of_pos hθpos, abs_of_nonneg (hcoeff r.toNNReal hrT).2.1]
+          rw [abs_mul, abs_of_pos hθpos, abs_of_nonneg hcr'.2.1]
       _ ≤ K_d * max Mθ 0 + K_c := by
           gcongr
-          · exact (hcoeff r.toNNReal hrT).1
+          · exact hcr'.1
           · exact (le_abs_self (θ r)).trans
               ((Real.norm_eq_abs (θ r)).symm ▸ (hMθ r hrI).trans (le_max_left Mθ 0))
-          · exact (hcoeff r.toNNReal hrT).2.2
+          · exact hcr'.2.2
   have hθ_fwd : ∀ r ∈ Icc (t : ℝ) (mkt.T : ℝ),
       θ r = θ (t : ℝ) + ∫ u in (t : ℝ)..r, valueOdeRhs mkt pref π c i u (θ u) := by
     intro r hr
@@ -1178,8 +1155,9 @@ theorem recursiveUtility_crra_reduction {N : ℕ} {Ω : Type*} {mΩ : Measurable
     have : 0 ≤ B_c ^ pref.alpha := Real.rpow_nonneg hBc0 pref.alpha
     have : 0 ≤ pref.alpha⁻¹ := inv_nonneg.mpr pref.alpha_pos.le
     positivity
-  have hw_bdd : ∀ r ∈ Icc (t : ℝ) (mkt.T : ℝ), |w r| ≤ Cw := by
-    intro r hr
+  have hw_bdd : ∀ᵐ r ∂(volume.restrict (Icc (t : ℝ) (mkt.T : ℝ))), |w r| ≤ Cw := by
+    filter_upwards [ae_restrict_mem measurableSet_Icc, ae_restrict_of_ae hB_all] with r hr hBr
+    have hr0T : r ∈ Icc (0 : ℝ) (mkt.T : ℝ) := ⟨t.coe_nonneg.trans hr.1, hr.2⟩
     have hrT : r.toNNReal ≤ mkt.T := Real.toNNReal_le_iff_le_coe.mpr hr.2
     simp only [w, Set.indicator_of_mem hr, dΦ, neg_neg]
     dsimp only [Cw]
@@ -1190,8 +1168,7 @@ theorem recursiveUtility_crra_reduction {N : ℕ} {Ω : Type*} {mΩ : Measurable
     have h1 : Real.exp (-pref.rho i * (r - (t : ℝ))) ≤ max MEρ 0 :=
       (le_abs_self _).trans ((Real.norm_eq_abs _).symm ▸ (hMEρ r hr).trans (le_max_left MEρ 0))
     have h2 : (c i r.toNNReal) ^ pref.alpha ≤ B_c ^ pref.alpha :=
-      Real.rpow_le_rpow ((hadm.2 i).2.1 r.toNNReal hrT) (hB i r.toNNReal hrT).2.2.2
-        pref.alpha_pos.le
+      Real.rpow_le_rpow ((hadm.2 i).2.1 r.toNNReal hrT) (hBr hr0T i).2.2.2 pref.alpha_pos.le
     have h3 : Real.exp (∫ u in (t₀ : ℝ)..r, a₀ u) ≤ max MEf 0 :=
       (le_abs_self _).trans ((Real.norm_eq_abs _).symm ▸ (hMEf r hr).trans (le_max_left MEf 0))
     refine mul_le_mul_of_nonneg_left
@@ -1231,7 +1208,10 @@ theorem recursiveUtility_crra_reduction {N : ℕ} {Ω : Type*} {mΩ : Measurable
     exact stronglyMeasurable_const.mul
       ((continuous_id.rpow_const fun _ ↦ Or.inr pref.one_sub_gamma_pos.le).comp_stronglyMeasurable
         hXt)
-  have hZH_mart := hW.martingale_stochasticExp_of_bdd hc hH_loc.isStronglyPredictable hK0 hH_bdd
+  have hZH_mart := hW.martingale_stochasticExp_of_itoQuadVar_le hc hH_loc
+    (M := K ^ 2 * (mkt.T : ℝ)) fun u ↦ .of_forall fun ω ↦
+      (hHq u ω).trans (mul_le_mul_of_nonneg_left (NNReal.coe_le_coe.mpr (min_le_right u mkt.T))
+        (sq_nonneg K))
   obtain ⟨ZH_pred, hZH_pred, hind_ZH⟩ :=
     hZH_mart.1.stronglyAdapted.exists_isStronglyPredictable_indist_of_ae_isLeftContinuous
       ((hW.ae_continuous_stochasticExp hc hH_loc).mono fun _ hω ↦ hω.isLeftContinuous)
@@ -1241,50 +1221,12 @@ theorem recursiveUtility_crra_reduction {N : ℕ} {Ω : Type*} {mΩ : Measurable
   let X_pred : ℝ → Ω → ℝ := fun r ω ↦
     x * Real.exp (∫ u in (0 : ℝ)..r, shiftedDriftRate mkt π c t₀ u.toNNReal) *
       ZH_pred r.toNNReal ω
-  have hX_pred_meas : Measurable (Function.uncurry X_pred) := by
-    have hdr_m : Measurable (fun r : ℝ ↦ shiftedDriftRate mkt π c t₀ r.toNNReal) :=
-      Measurable.ite
-        (((measurableSet_Ioi (a := t₀)).inter (measurableSet_Iic (a := mkt.T))).preimage
-          continuous_real_toNNReal.measurable)
-        ((measurable_portfolioDrift mkt hadm).comp continuous_real_toNNReal.measurable)
-        measurable_const
-    have hp_cont :
-        Continuous (fun r : ℝ ↦ ∫ u in (0 : ℝ)..r, shiftedDriftRate mkt π c t₀ u.toNNReal) := by
-      rw [continuous_iff_continuousAt]
-      intro r
-      have hle_r : -(|r| + 1) ≤ |r| + 1 := by linarith [abs_nonneg r]
-      have hdr_int (a b : ℝ) :
-          IntervalIntegrable (fun u : ℝ ↦ shiftedDriftRate mkt π c t₀ u.toNNReal) volume a b :=
-        IntervalIntegrable.mono_fun' (intervalIntegrable_const (c := K₀))
-          hdr_m.aestronglyMeasurable (.of_forall fun u ↦ by
-            dsimp only
-            rw [Real.norm_eq_abs, shiftedDriftRate_def]
-            split_ifs with h
-            · exact (hK₀ u.toNNReal h.2).1
-            · simpa using hK₀0)
-      have hint_on : IntegrableOn (fun u : ℝ ↦ shiftedDriftRate mkt π c t₀ u.toNNReal)
-          (uIcc (-(|r| + 1)) (|r| + 1)) volume := by
-        rw [Set.uIcc_of_le hle_r]
-        exact (intervalIntegrable_iff_integrableOn_Icc_of_le hle_r).mp
-          (hdr_int (-(|r| + 1)) (|r| + 1))
-      have h_ivl := intervalIntegral.continuousOn_primitive_interval hint_on
-      rw [Set.uIcc_of_le hle_r] at h_ivl
-      have hcat : ContinuousAt (fun z ↦
-          (∫ u in (0 : ℝ)..(-(|r| + 1)), shiftedDriftRate mkt π c t₀ u.toNNReal) +
-            ∫ u in -(|r| + 1)..z, shiftedDriftRate mkt π c t₀ u.toNNReal) r :=
-        continuousAt_const.add (h_ivl.continuousAt
-          (Icc_mem_nhds (a := -(|r| + 1)) (b := |r| + 1) (x := r)
-            (by linarith [neg_abs_le r]) (by linarith [le_abs_self r])))
-      refine hcat.congr (Filter.Eventually.mono
-        (Icc_mem_nhds (a := -(|r| + 1)) (b := |r| + 1) (x := r)
-          (by linarith [neg_abs_le r]) (by linarith [le_abs_self r])) fun z _ ↦ ?_)
-      exact intervalIntegral.integral_add_adjacent_intervals
-        (hdr_int 0 (-(|r| + 1))) (hdr_int (-(|r| + 1)) z)
-    have hZH_m : Measurable (fun q : ℝ × Ω ↦ ZH_pred q.1.toNNReal q.2) :=
-      (hZH_pred.mono ℱ.predictable_le_prod).measurable.comp
-        ((continuous_real_toNNReal.measurable.comp measurable_fst).prodMk measurable_snd)
-    exact ((measurable_const.mul (Real.continuous_exp.measurable.comp
-      (hp_cont.measurable.comp measurable_fst)))).mul hZH_m
+  have hX_pred_meas : Measurable (Function.uncurry X_pred) :=
+    ((measurable_const.mul (Real.continuous_exp.measurable.comp
+      ((continuous_integral_shiftedDriftRate mkt hadm t₀ hK₀0 hK₀).measurable.comp
+        measurable_fst)))).mul
+      ((hZH_pred.mono ℱ.predictable_le_prod).measurable.comp
+        ((continuous_real_toNNReal.measurable.comp measurable_fst).prodMk measurable_snd))
   let μR : Measure ℝ := volume.restrict (Ioc (t : ℝ) (mkt.T : ℝ))
   have hL_meas : Measurable (fun q : ℝ × Ω ↦
       pref.alpha⁻¹ * (Real.exp (-pref.rho i * (q.1 - (t : ℝ))) *
@@ -1356,21 +1298,17 @@ theorem recursiveUtility_crra_reduction {N : ℕ} {Ω : Type*} {mΩ : Measurable
           hR_meas.aestronglyMeasurable.norm.integral_prod_right'
         refine Integrable.mono'
           (integrable_const (Cw * (1 + Real.exp ((p * K) ^ 2 * (mkt.T : ℝ))))) hdom_aem ?_
-        dsimp only [μR]
-        rw [ae_restrict_iff' measurableSet_Ioc]
-        refine .of_forall fun r hr ↦ ?_
-        have hr_mem : r ∈ Icc (t : ℝ) (mkt.T : ℝ) := Ioc_subset_Icc_self hr
-        have hrT : (r.toNNReal : ℝ) ≤ (mkt.T : ℝ) := by
-          rw [Real.coe_toNNReal r (t.coe_nonneg.trans hr.1.le)]; exact hr.2
+        filter_upwards [ae_restrict_of_ae_restrict_of_subset Ioc_subset_Icc_self hw_bdd] with r hwr
         rw [Real.norm_of_nonneg (integral_nonneg fun _ ↦ norm_nonneg _)]
         have hcongr_norm : (fun ω ↦ ‖w r * Zp_pred r.toNNReal ω‖) =ᵐ[P]
             fun ω ↦ |w r| * |Zp r.toNNReal ω| := by
           filter_upwards [hind_Zp] with ω hω
           simp only [Real.norm_eq_abs, abs_mul, Zp, hω r.toNNReal]
         rw [integral_congr_ae hcongr_norm, integral_const_mul]
-        have hsqP : Integrable (fun ω ↦ Zp r.toNNReal ω ^ 2) P :=
-          integrable_sq_stochasticExp_of_bdd hW hc hHp_loc (mul_nonneg hp_pos.le hK0) hHp_bdd
-            r.toNNReal
+        have hmem2 := (hW.memLp_stochasticExp_of_itoQuadVar_le hc hHp_loc (T := r.toNNReal)
+          (M := (p * K) ^ 2 * (mkt.T : ℝ)) (hHp_qv r.toNNReal) (by norm_num : (1 : ℝ) ≤ 2)).1
+        rw [show ENNReal.ofReal (2 : ℝ) = 2 by norm_num] at hmem2
+        have hsqP : Integrable (fun ω ↦ Zp r.toNNReal ω ^ 2) P := hmem2.integrable_sq
         have habs_le_sq (y : ℝ) : |y| ≤ 1 + y ^ 2 := by
           nlinarith [sq_nonneg (|y| - 1), sq_abs y]
         have h2 : ∫ ω, |Zp r.toNNReal ω| ∂P ≤ 1 + Real.exp ((p * K) ^ 2 * (mkt.T : ℝ)) := by
@@ -1379,11 +1317,8 @@ theorem recursiveUtility_crra_reduction {N : ℕ} {Ω : Type*} {mΩ : Measurable
               ((integrable_const 1).add hsqP) (.of_forall fun ω ↦ habs_le_sq _)
           rw [integral_add (integrable_const 1) hsqP, integral_const, Measure.real,
             measure_univ, ENNReal.toReal_one, one_smul] at hle_P
-          have hbound_exp : ∫ ω, Zp r.toNNReal ω ^ 2 ∂P ≤ Real.exp ((p * K) ^ 2 * (mkt.T : ℝ)) :=
-            (hZp_mart.2.2 r.toNNReal).trans
-              (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left hrT (sq_nonneg (p * K))))
-          linarith
-        exact mul_le_mul (hw_bdd r hr_mem) h2 (integral_nonneg fun _ ↦ abs_nonneg _) hCw0
+          linarith [hZp_mart.2.2 r.toNNReal]
+        exact mul_le_mul hwr h2 (integral_nonneg fun _ ↦ abs_nonneg _) hCw0
     have h_pred_int :
         Integrable (fun ω ↦ ∫ r in (t : ℝ)..(mkt.T : ℝ), w r * Zp_pred r.toNNReal ω) P := by
       simpa only [μR, intervalIntegral.integral_of_le htT_real] using hf_int.integral_prod_right
@@ -1448,8 +1383,8 @@ theorem recursiveUtility_crra_reduction {N : ℕ} {Ω : Type*} {mΩ : Measurable
   intro A hA _
   rw [setIntegral_congr_ae (ℱ.le t A hA) (hLHS_eq_ae.mono fun _ h _ ↦ h),
     integral_add h_ivl_int.integrableOn ((hZp_mart.1.integrable mkt.T).const_mul cT).integrableOn]
-  have h1 := setIntegral_intervalIntegral_mul_stochasticExp hW hc hHp_loc
-    (mul_nonneg hp_pos.le hK0) hHp_bdd htT hw_meas hCw0 hw_bdd hA
+  have h1 := setIntegral_intervalIntegral_mul_stochasticExp hW hc hHp_loc hHp_qv
+    htT hw_meas hCw0 hw_bdd hA
   have hw_int_eq : (∫ r in (t : ℝ)..(mkt.T : ℝ), w r) =
       pref.alpha⁻¹ * x ^ p * (Φ (t : ℝ) - Φ (mkt.T : ℝ)) := by
     rw [intervalIntegral.integral_of_le htT_real]

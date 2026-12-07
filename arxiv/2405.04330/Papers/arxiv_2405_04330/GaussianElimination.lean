@@ -29,7 +29,7 @@ Anil Damle, Silke Glas, Alex Townsend, and Annan Yu, *"How to reveal the rank of
 None for the declarations in this module.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

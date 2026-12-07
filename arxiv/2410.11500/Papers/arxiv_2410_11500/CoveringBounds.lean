@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lan V. Truong, "On Generalization Error
    Bounds for Transformers" ("On Generalisation Error Bounds for Transformers"),
-   arXiv:2410.11500 (IT2026_Transformerv6.tex; metadata v1),
+   arXiv:2410.11500v2 (IT2026_Transformerv6.tex),
    https://arxiv.org/abs/2410.11500. Original paper copyright (c) 2026 Lan V. Truong,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -17,7 +17,7 @@ public import Papers.arxiv_2410_11500.Defs
 # Rank-Dependent Covering Number Bounds for Linear Function Classes
 
 Formalization of Section III (and Appendices A–B) of Lan V. Truong,
-*"On Generalization Error Bounds for Transformers"* (`arXiv:2410.11500v1`,
+*"On Generalization Error Bounds for Transformers"* (`arXiv:2410.11500v2`,
 `IT2026_Transformerv6.tex`), under standard Lean axioms:
 
 1. **Subspace-constrained operator-norm covering (`thm_main0_sample`, `thm_main0`)**:
@@ -49,51 +49,51 @@ Formalization of Section III (and Appendices A–B) of Lan V. Truong,
 
 ## Main declarations
 
-- `Papers.«arxiv-2410.11500».thm_main0_sample`, `Papers.«arxiv-2410.11500».thm_main0`.
-- `Papers.«arxiv-2410.11500».lem_maurey`,
-  `Papers.«arxiv-2410.11500».subspaceL21LinearClass_empSupCoveringNumber_eq`,
-  `Papers.«arxiv-2410.11500».subspaceL21LinearClass_empVecL2CoveringNumber_eq`,
-  `Papers.«arxiv-2410.11500».subspaceL21LinearClass_worstCaseEmpSupL1CoveringNumber_eq`,
-  `Papers.«arxiv-2410.11500».thm_main1_empVecL2`, `Papers.«arxiv-2410.11500».thm_main1_empSup`,
-  `Papers.«arxiv-2410.11500».thm_main1_worstCase`,
-  `Papers.«arxiv-2410.11500».thm_main1_worstCase_quadratic`.
-- `Papers.«arxiv-2410.11500».lem_aux2`, `Papers.«arxiv-2410.11500».lem_aux2_quadratic`,
-  `Papers.«arxiv-2410.11500».lem_small_epsilon_cutoff`,
-  `Papers.«arxiv-2410.11500».lem_small_epsilon_rank_entropy`,
-  `Papers.«arxiv-2410.11500».lem_small_epsilon_rank_entropy_at_cutoff`,
-  `Papers.«arxiv-2410.11500».lem_small_epsilon_rank_entropy_repaired`.
-- `Papers.«arxiv-2410.11500».thm_main0b_sample`, `Papers.«arxiv-2410.11500».thm_main0b`,
-  `Papers.«arxiv-2410.11500».lem_aux2b`, `Papers.«arxiv-2410.11500».lem_aux2b_quadratic`,
-  `Papers.«arxiv-2410.11500».lem_small_epsilon_rank_entropyb`,
-  `Papers.«arxiv-2410.11500».lem_small_epsilon_rank_entropyb_at_cutoff`,
-  `Papers.«arxiv-2410.11500».lem_small_epsilon_rank_entropyb_repaired`.
+- `Papers.arxiv_2410_11500.thm_main0_sample`, `Papers.arxiv_2410_11500.thm_main0`.
+- `Papers.arxiv_2410_11500.lem_maurey`,
+  `Papers.arxiv_2410_11500.subspaceL21LinearClass_empSupCoveringNumber_eq`,
+  `Papers.arxiv_2410_11500.subspaceL21LinearClass_empVecL2CoveringNumber_eq`,
+  `Papers.arxiv_2410_11500.subspaceL21LinearClass_worstCaseEmpSupL1CoveringNumber_eq`,
+  `Papers.arxiv_2410_11500.thm_main1_empVecL2`, `Papers.arxiv_2410_11500.thm_main1_empSup`,
+  `Papers.arxiv_2410_11500.thm_main1_worstCase`,
+  `Papers.arxiv_2410_11500.thm_main1_worstCase_quadratic`.
+- `Papers.arxiv_2410_11500.lem_aux2`, `Papers.arxiv_2410_11500.lem_aux2_quadratic`,
+  `Papers.arxiv_2410_11500.lem_small_epsilon_cutoff`,
+  `Papers.arxiv_2410_11500.lem_small_epsilon_rank_entropy`,
+  `Papers.arxiv_2410_11500.lem_small_epsilon_rank_entropy_at_cutoff`,
+  `Papers.arxiv_2410_11500.lem_small_epsilon_rank_entropy_repaired`.
+- `Papers.arxiv_2410_11500.thm_main0b_sample`, `Papers.arxiv_2410_11500.thm_main0b`,
+  `Papers.arxiv_2410_11500.lem_aux2b`, `Papers.arxiv_2410_11500.lem_aux2b_quadratic`,
+  `Papers.arxiv_2410_11500.lem_small_epsilon_rank_entropyb`,
+  `Papers.arxiv_2410_11500.lem_small_epsilon_rank_entropyb_at_cutoff`,
+  `Papers.arxiv_2410_11500.lem_small_epsilon_rank_entropyb_repaired`.
 
 ## Source correspondence
 
 - `IT2026_Transformerv6.tex`:
-  - Section III-A (`\label{thm:main0}`): `thm_main0_sample`, `thm_main0`.
-  - Section III-A (`\label{lem:maurey}`): `lem_maurey`.
-  - Section III-A & Appendix A (`\label{thm:main1}`):
+  - Section III-A (`thm:main0`): `thm_main0_sample`, `thm_main0`.
+  - Section III-A (`lem:maurey`): `lem_maurey`.
+  - Section III-A & Appendix A (`thm:main1`):
     `subspaceL21LinearClass_empSupCoveringNumber_eq`,
     `subspaceL21LinearClass_empVecL2CoveringNumber_eq`,
     `subspaceL21LinearClass_worstCaseEmpSupL1CoveringNumber_eq`,
     `thm_main1_empVecL2`, `thm_main1_empSup`, `thm_main1_worstCase`,
     `thm_main1_worstCase_quadratic`.
-  - Section III-A (`\label{lem:aux2}`): `lem_aux2`, `lem_aux2_quadratic`.
-  - Section III-A & Appendix B (`\label{lem:small-epsilon-rank-entropy}`):
+  - Section III-A (`lem:aux2`): `lem_aux2`, `lem_aux2_quadratic`.
+  - Section III-A & Appendix B (`lem:small-epsilon-rank-entropy`):
     `lem_small_epsilon_cutoff`, `lem_small_epsilon_rank_entropy`,
     `lem_small_epsilon_rank_entropy_at_cutoff`, `lem_small_epsilon_rank_entropy_repaired`.
-  - Section III-B (`\label{thm:main0b}`): `thm_main0b_sample`, `thm_main0b`.
-  - Section III-B (`\label{lem:aux2b}`): `lem_aux2b`, `lem_aux2b_quadratic`.
-  - Section III-B (`\label{lem:small-epsilon-rank-entropyb}`):
+  - Section III-B (`thm:main0b`): `thm_main0b_sample`, `thm_main0b`.
+  - Section III-B (`lem:aux2b`): `lem_aux2b`, `lem_aux2b_quadratic`.
+  - Section III-B (`lem:small-epsilon-rank-entropyb`):
     `lem_small_epsilon_rank_entropyb`, `lem_small_epsilon_rank_entropyb_at_cutoff`,
     `lem_small_epsilon_rank_entropyb_repaired`.
 
 ## Formalization Notes
 
-See `Papers/arxiv-2410.11500/README.md` (`## Formalization Notes`) for compiled-source
-discrepancies documented with counterexamples and sharp repaired statements (`thm:main1`,
-`lem:aux2`, `lem:aux2b`, and `lem:small-epsilon-rank-entropyb`).
+See `README.md` (`## Formalization Notes`) for compiled-source discrepancies documented with
+counterexamples and sharp repaired statements (`thm:main1`, `lem:aux2`, `lem:aux2b`, and
+`lem:small-epsilon-rank-entropyb`).
 -/
 
 public section

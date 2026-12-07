@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Masahiro Yukawa, "Continuous Relaxation of
-   Discontinuous Shrinkage Operator: Proximal Inclusion and Conversion", arXiv:2409.05316 (v1),
+   Discontinuous Shrinkage Operator: Proximal Inclusion and Conversion", arXiv:2409.05316 (v4),
    https://arxiv.org/abs/2409.05316, DOI: https://doi.org/10.1109/OJSP.2025.3579646. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -18,8 +18,9 @@ import TauCeti.Analysis.Convex.EffectiveDomain
 # Extended ROWL Asymptotics, Surjectivity, Convex-Gradient Structure, and Reparameterization
 
 This module formalizes the second half of Section IV-B of Masahiro Yukawa, *"Continuous Relaxation
-of Discontinuous Shrinkage Operator: Proximal Inclusion and Conversion"*, arXiv:2409.05316v1,
-under standard Lean axioms:
+of Discontinuous Shrinkage Operator: Proximal Inclusion and Conversion"*, `arXiv:2409.05316v4`
+(`paper_ojsp_accept.tex`, *IEEE Open Journal of Signal Processing*, 2025), under standard Lean
+axioms:
 
 - **Pointwise $\delta \downarrow 0$ limit and diagonal threshold**:
   `erowlZeroLimitPos`, `erowlZeroLimit`, `tendsto_erowlShrinkage`, `erowlZeroLimit_diag_eq`,
@@ -52,13 +53,13 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-`weaklyconvex.tex` (arXiv:2409.05316v1, lines 1722–1793):
-`\label{subsec:ordered_weighted_L1}`, Corollary 2 (lines 1752–1758), Figure 4, and Figure 5.
+Read against `paper_ojsp_accept.tex` (`arXiv:2409.05316v4`, Section IV-B, lines 2182–2432):
+Corollary 2 (lines 2211–2218), Remark 4 (lines 2411–2432), Figure 6, and Figure 7.
 
 ## Formalization Notes
 
-- Diagonal $\delta \downarrow 0$ limit (`weaklyconvex.tex`, lines 1725–1728, arXiv:2409.05316v1):
-  for $0 \le w_1 < w_2$ and $\mathbf{x} = [t, t]^\top \in \mathbb{R}_+^2$,
+- Diagonal $\delta \downarrow 0$ limit (`paper_ojsp_accept.tex`, lines 2182–2189,
+  `arXiv:2409.05316v4`): for $0 \le w_1 < w_2$ and $\mathbf{x} = [t, t]^\top \in \mathbb{R}_+^2$,
   $\lim_{\delta \downarrow 0} R_\delta(\mathbf{x}) =
   \frac{1}{2}((\mathbf{x} - \mathbf{w})_+ + (\mathbf{x} - \mathbf{w}_\downarrow)_+) \in
   \mathsf{R}(\mathbf{x})$ (`tendsto_erowlShrinkage`, `erowlZeroLimit_diag_eq`), which equals
@@ -77,11 +78,17 @@ namespace Papers.arxiv_2409_05316
 
 open VariationalAnalysis (InGamma0 IsProperPotential halfNormSq)
 
-private lemma if_true_eq {α : Type*} {p : Prop} [Decidable p] (hp : p) (a b : α) :
-    (if p then a else b) = a := ite_eq_left_iff.mpr fun h ↦ absurd hp h
+private lemma if_true_eq {α : Type*} {p : Prop} {inst : Decidable p} (hp : p) (a b : α) :
+    (@ite α p inst a b) = a := by
+  cases inst with
+  | isTrue _ => rfl
+  | isFalse h => exact absurd hp h
 
-private lemma if_false_eq {α : Type*} {p : Prop} [Decidable p] (hp : ¬ p) (a b : α) :
-    (if p then a else b) = b := ite_eq_right_iff.mpr fun h ↦ absurd h hp
+private lemma if_false_eq {α : Type*} {p : Prop} {inst : Decidable p} (hp : ¬ p) (a b : α) :
+    (@ite α p inst a b) = b := by
+  cases inst with
+  | isTrue h => exact absurd h hp
+  | isFalse _ => rfl
 
 /-! ### 1. Pointwise $\delta \downarrow 0$ limit and diagonal threshold characterization -/
 

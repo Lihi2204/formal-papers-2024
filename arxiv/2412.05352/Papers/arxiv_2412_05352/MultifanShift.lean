@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuping Gao, Songling Shan, Guanghui Wang,
    "Vertex‐Distinguishing and Sum‐Distinguishing Edge Coloring of Regular Graphs",
-   arXiv:2412.05352v1, https://arxiv.org/abs/2412.05352, DOI: https://doi.org/10.1002/jgt.70049.
+   arXiv:2412.05352v2, https://arxiv.org/abs/2412.05352, DOI: https://doi.org/10.1002/jgt.70049.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import PaperLib.Combinatorics.EdgeColoring.MultigraphEquitable
 
 This module formalizes under standard Lean axioms the partial-extension multifan machinery,
 linear-sequence shifting, and the two structural claims (`\label{claim1}` and `\label{claim2}`)
-inside the proof of Lemma 2.6 (`\label{lem2.2}`) of Gao, Shan, and Wang (`arXiv:2412.05352v1`).
+inside the proof of Lemma 2.6 (`\label{lem2.2}`) of Gao, Shan, and Wang (`arXiv:2412.05352v2`).
 
 ## Main declarations
 

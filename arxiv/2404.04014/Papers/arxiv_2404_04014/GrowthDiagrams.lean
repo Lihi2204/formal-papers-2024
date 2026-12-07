@@ -388,31 +388,38 @@ theorem weight_readStraightDualQ {n m : ℕ} (Λ : Fin (n + 1) → Fin (m + 1) �
 /-! ### Unified Grid Fill, Backward Reconstruction, and Chain Equivalences -/
 
 private structure GridRule (validA : ℕ → Prop) where
-  V : YoungDiagram → YoungDiagram → Prop
-  H : YoungDiagram → YoungDiagram → Prop
+  V : Set (YoungDiagram × YoungDiagram)
+  H : Set (YoungDiagram × YoungDiagram)
   D : YoungDiagram → YoungDiagram → ℕ → Finset YoungDiagram
   U : YoungDiagram → YoungDiagram → ℕ → Finset YoungDiagram
   rule : ∀ lam rho k, {μ // μ ∈ D lam rho k} ≃ {ν // ν ∈ U lam rho k}
-  V_le : ∀ {a b}, V a b → b ≤ a
-  H_le : ∀ {a b}, H a b → b ≤ a
+  V_le : ∀ {a b}, (a, b) ∈ V → b ≤ a
+  H_le : ∀ {a b}, (a, b) ∈ H → b ≤ a
   mem_D : ∀ {lam rho μ k},
-    μ ∈ D lam rho k ↔ V lam μ ∧ H rho μ ∧ ∃ a, validA a ∧ μ.card + k = (lam ⊓ rho).card + a
+    μ ∈ D lam rho k ↔
+      (lam, μ) ∈ V ∧ (rho, μ) ∈ H ∧ ∃ a, validA a ∧ μ.card + k = (lam ⊓ rho).card + a
   mk_D : ∀ {lam rho μ a},
-    V lam μ → H rho μ → validA a → μ ∈ D lam rho ((lam ⊓ rho).card - μ.card + a)
+    (lam, μ) ∈ V → (rho, μ) ∈ H → validA a → μ ∈ D lam rho ((lam ⊓ rho).card - μ.card + a)
   mem_U : ∀ {lam rho ν k},
-    ν ∈ U lam rho k ↔ H ν lam ∧ V ν rho ∧ ν.card = (lam ⊔ rho).card + k
+    ν ∈ U lam rho k ↔ (ν, lam) ∈ H ∧ (ν, rho) ∈ V ∧ ν.card = (lam ⊔ rho).card + k
 
 section GridEngine
+
+private abbrev GridRule.VRel {validA : ℕ → Prop} (G : GridRule validA)
+    (a b : YoungDiagram) : Prop := (a, b) ∈ G.V
+
+private abbrev GridRule.HRel {validA : ℕ → Prop} (G : GridRule validA)
+    (a b : YoungDiagram) : Prop := (a, b) ∈ G.H
 
 private abbrev GridRule.VChain {validA : ℕ → Prop} (G : GridRule validA)
     (n : ℕ) (inner outer : YoungDiagram) : Type :=
   {c : Fin (n + 1) → YoungDiagram //
-    c 0 = inner ∧ c (Fin.last n) = outer ∧ ∀ i : Fin n, G.V (c i.succ) (c i.castSucc)}
+    c 0 = inner ∧ c (Fin.last n) = outer ∧ ∀ i : Fin n, G.VRel (c i.succ) (c i.castSucc)}
 
 private abbrev GridRule.HChain {validA : ℕ → Prop} (G : GridRule validA)
     (m : ℕ) (inner outer : YoungDiagram) : Type :=
   {c : Fin (m + 1) → YoungDiagram //
-    c 0 = inner ∧ c (Fin.last m) = outer ∧ ∀ j : Fin m, G.H (c j.succ) (c j.castSucc)}
+    c 0 = inner ∧ c (Fin.last m) = outer ∧ ∀ j : Fin m, G.HRel (c j.succ) (c j.castSucc)}
 
 private def GridRule.IsSq {validA : ℕ → Prop} (G : GridRule validA)
     (μ rho lam ν : YoungDiagram) (a : ℕ) : Prop :=
@@ -421,14 +428,14 @@ private def GridRule.IsSq {validA : ℕ → Prop} (G : GridRule validA)
 
 private def GridRule.IsGrid {validA : ℕ → Prop} (G : GridRule validA) {n m : ℕ}
     (A : Fin n → Fin m → ℕ) (Λ : Fin (n + 1) → Fin (m + 1) → YoungDiagram) : Prop :=
-  (∀ i j, validA (A i j)) ∧ (∀ i : Fin n, G.V (Λ i.succ 0) (Λ i.castSucc 0)) ∧
-  (∀ j : Fin m, G.H (Λ 0 j.succ) (Λ 0 j.castSucc)) ∧
+  (∀ i j, validA (A i j)) ∧ (∀ i : Fin n, G.VRel (Λ i.succ 0) (Λ i.castSucc 0)) ∧
+  (∀ j : Fin m, G.HRel (Λ 0 j.succ) (Λ 0 j.castSucc)) ∧
   ∀ (i : Fin n) (j : Fin m), G.IsSq (Λ i.castSucc j.castSucc) (Λ i.castSucc j.succ)
     (Λ i.succ j.castSucc) (Λ i.succ j.succ) (A i j)
 
 private theorem GridRule.isSq_edges {validA : ℕ → Prop} (G : GridRule validA)
     {μ rho lam ν : YoungDiagram} {a : ℕ} (h : G.IsSq μ rho lam ν a) :
-    validA a ∧ G.V lam μ ∧ G.H rho μ ∧ G.H ν lam ∧ G.V ν rho ∧
+    validA a ∧ G.VRel lam μ ∧ G.HRel rho μ ∧ G.HRel ν lam ∧ G.VRel ν rho ∧
       ν.card + μ.card = lam.card + rho.card + a := by
   rcases h with ⟨ha, hμ, rfl⟩; obtain ⟨hV, hH, _⟩ := G.mem_D.mp hμ
   obtain ⟨hH', hV', _⟩ := G.mem_U.mp (G.rule lam rho _ ⟨μ, hμ⟩).2
@@ -454,12 +461,12 @@ private theorem GridRule.isSq_symm {validA : ℕ → Prop} (G : GridRule validA)
 
 private theorem GridRule.isGrid_V {validA : ℕ → Prop} (G : GridRule validA) {n m : ℕ}
     {A : Fin n → Fin m → ℕ} {Λ : Fin (n + 1) → Fin (m + 1) → YoungDiagram} (h : G.IsGrid A Λ)
-    (i : Fin n) (j : Fin (m + 1)) : G.V (Λ i.succ j) (Λ i.castSucc j) :=
+    (i : Fin n) (j : Fin (m + 1)) : G.VRel (Λ i.succ j) (Λ i.castSucc j) :=
   Fin.cases (h.2.1 i) (fun j' ↦ (G.isSq_edges (h.2.2.2 i j')).2.2.2.2.1) j
 
 private theorem GridRule.isGrid_H {validA : ℕ → Prop} (G : GridRule validA) {n m : ℕ}
     {A : Fin n → Fin m → ℕ} {Λ : Fin (n + 1) → Fin (m + 1) → YoungDiagram} (h : G.IsGrid A Λ)
-    (i : Fin (n + 1)) (j : Fin m) : G.H (Λ i j.succ) (Λ i j.castSucc) :=
+    (i : Fin (n + 1)) (j : Fin m) : G.HRel (Λ i j.succ) (Λ i j.castSucc) :=
   Fin.cases (h.2.2.1 j) (fun i' ↦ (G.isSq_edges (h.2.2.2 i' j)).2.2.2.1) i
 
 private theorem GridRule.isGrid_card {validA : ℕ → Prop} (G : GridRule validA) {n m : ℕ}
@@ -470,9 +477,9 @@ private theorem GridRule.isGrid_card {validA : ℕ → Prop} (G : GridRule valid
   grid_card_eq_sum A Λ (fun i' j' ↦ (G.isSq_edges (h.2.2.2 i' j')).2.2.2.2.2) i j
 
 private def GridRule.fillRow {validA : ℕ → Prop} (G : GridRule validA) {m : ℕ}
-    (row : Fin (m + 1) → YoungDiagram) (hrow : ∀ j : Fin m, G.H (row j.succ) (row j.castSucc))
-    (a : Fin m → ℕ) (ha : ∀ j, validA (a j)) (lam0 : YoungDiagram) (hlam0 : G.V lam0 (row 0)) :
-    (j : ℕ) → (hj : j ≤ m) → {ν : YoungDiagram // G.V ν (row ⟨j, Nat.lt_succ_of_le hj⟩)}
+    (row : Fin (m + 1) → YoungDiagram) (hrow : ∀ j : Fin m, G.HRel (row j.succ) (row j.castSucc))
+    (a : Fin m → ℕ) (ha : ∀ j, validA (a j)) (lam0 : YoungDiagram) (hlam0 : G.VRel lam0 (row 0)) :
+    (j : ℕ) → (hj : j ≤ m) → {ν : YoungDiagram // G.VRel ν (row ⟨j, Nat.lt_succ_of_le hj⟩)}
   | 0, _ => ⟨lam0, hlam0⟩
   | j + 1, hj =>
     let prev := G.fillRow row hrow a ha lam0 hlam0 j (Nat.le_of_succ_le hj)
@@ -483,12 +490,12 @@ private def GridRule.fillRow {validA : ℕ → Prop} (G : GridRule validA) {m : 
       (G.mem_U.mp (G.rule prev.1 (row jF.succ) k ⟨row jF.castSucc, hμ⟩).2).2.1⟩
 
 private theorem GridRule.fillRow_spec {validA : ℕ → Prop} (G : GridRule validA) {m : ℕ}
-    (row : Fin (m + 1) → YoungDiagram) (hrow : ∀ j : Fin m, G.H (row j.succ) (row j.castSucc))
-    (a : Fin m → ℕ) (ha : ∀ j, validA (a j)) (lam0 : YoungDiagram) (hlam0 : G.V lam0 (row 0))
+    (row : Fin (m + 1) → YoungDiagram) (hrow : ∀ j : Fin m, G.HRel (row j.succ) (row j.castSucc))
+    (a : Fin m → ℕ) (ha : ∀ j, validA (a j)) (lam0 : YoungDiagram) (hlam0 : G.VRel lam0 (row 0))
     (j : Fin m) :
     let ν0 := (G.fillRow row hrow a ha lam0 hlam0 j.1 (Nat.le_of_lt j.2)).1
     let ν1 := (G.fillRow row hrow a ha lam0 hlam0 (j.1 + 1) j.2).1
-    G.H ν1 ν0 ∧ G.IsSq (row j.castSucc) (row j.succ) ν0 ν1 (a j) := by
+    G.HRel ν1 ν0 ∧ G.IsSq (row j.castSucc) (row j.succ) ν0 ν1 (a j) := by
   dsimp only [GridRule.fillRow]; set prev := G.fillRow row hrow a ha lam0 hlam0 j.1 _
   set hμ := G.mk_D prev.2 (hrow j) (ha j)
   exact ⟨(G.mem_U.mp (G.rule prev.1 (row j.succ) _ ⟨row j.castSucc, hμ⟩).2).1, ha j, hμ, rfl⟩
@@ -496,13 +503,13 @@ private def GridRule.fillGridRows {validA : ℕ → Prop} (G : GridRule validA) 
     {μ0 lam0 ρ0 : YoungDiagram} (S_chain : G.VChain n μ0 lam0) (T_chain : G.HChain m μ0 ρ0)
     (A : Fin n → Fin m → ℕ) (hA : ∀ i j, validA (A i j)) :
     (i : ℕ) → (hi : i ≤ n) → { row : Fin (m + 1) → YoungDiagram //
-      (∀ j : Fin m, G.H (row j.succ) (row j.castSucc)) ∧
+      (∀ j : Fin m, G.HRel (row j.succ) (row j.castSucc)) ∧
       row 0 = S_chain.1 ⟨i, Nat.lt_succ_of_le hi⟩ }
   | 0, _ => ⟨T_chain.1, T_chain.2.2.2, T_chain.2.1.trans S_chain.2.1.symm⟩
   | i + 1, hi =>
     let prev := G.fillGridRows S_chain T_chain A hA i (Nat.le_of_succ_le hi)
     let iF : Fin n := ⟨i, hi⟩
-    let hlam0 : G.V (S_chain.1 iF.succ) (prev.1 0) := by
+    let hlam0 : G.VRel (S_chain.1 iF.succ) (prev.1 0) := by
       rw [prev.2.2]; exact S_chain.2.2.2 iF
     ⟨fun j ↦ (G.fillRow prev.1 prev.2.1 (A iF) (hA iF) (S_chain.1 iF.succ) hlam0
         j.1 (Nat.le_of_lt_succ j.2)).1,
@@ -529,8 +536,8 @@ private theorem GridRule.fillGrid_spec {validA : ℕ → Prop} (G : GridRule val
   · exact (G.fillRow_spec _ _ (A i) (hA i) (S_chain.1 i.succ) _ j).2
 
 private def GridRule.unfillStep {validA : ℕ → Prop} (G : GridRule validA)
-    {lam rho ν : YoungDiagram} (hH : G.H ν lam) (hV : G.V ν rho) :
-    { p : YoungDiagram × ℕ // G.V lam p.1 ∧ G.IsSq p.1 rho lam ν p.2 } :=
+    {lam rho ν : YoungDiagram} (hH : G.HRel ν lam) (hV : G.VRel ν rho) :
+    { p : YoungDiagram × ℕ // G.VRel lam p.1 ∧ G.IsSq p.1 rho lam ν p.2 } :=
   let k := ν.card - (lam ⊔ rho).card
   have hsup : lam ⊔ rho ≤ ν := sup_le (G.H_le hH) (G.V_le hV)
   have hν : ν ∈ G.U lam rho k := G.mem_U.mpr ⟨hH, hV, by have := card_mono_yd hsup; omega⟩
@@ -554,14 +561,14 @@ private def GridRule.unfillStep {validA : ℕ → Prop} (G : GridRule validA)
 
 private theorem GridRule.unfillStep_congr {validA : ℕ → Prop} (G : GridRule validA)
     {lam₁ lam₂ rho₁ rho₂ ν₁ ν₂ : YoungDiagram} (hl : lam₁ = lam₂) (hr : rho₁ = rho₂)
-    (hν : ν₁ = ν₂) (hH₁ : G.H ν₁ lam₁) (hV₁ : G.V ν₁ rho₁)
-    (hH₂ : G.H ν₂ lam₂) (hV₂ : G.V ν₂ rho₂) :
+    (hν : ν₁ = ν₂) (hH₁ : G.HRel ν₁ lam₁) (hV₁ : G.VRel ν₁ rho₁)
+    (hH₂ : G.HRel ν₂ lam₂) (hV₂ : G.VRel ν₂ rho₂) :
     (G.unfillStep hH₁ hV₁).1 = (G.unfillStep hH₂ hV₂).1 := by subst hl; subst hr; subst hν; rfl
 
 private def GridRule.unfillRowAt {validA : ℕ → Prop} (G : GridRule validA) {m : ℕ}
-    (row : Fin (m + 1) → YoungDiagram) (hrow : ∀ j : Fin m, G.H (row j.succ) (row j.castSucc))
-    (νm : YoungDiagram) (hνm : G.V (row (Fin.last m)) νm) :
-    (d : ℕ) → (hd : d ≤ m) → { μ : YoungDiagram // G.V (row ⟨m - d, by omega⟩) μ }
+    (row : Fin (m + 1) → YoungDiagram) (hrow : ∀ j : Fin m, G.HRel (row j.succ) (row j.castSucc))
+    (νm : YoungDiagram) (hνm : G.VRel (row (Fin.last m)) νm) :
+    (d : ℕ) → (hd : d ≤ m) → { μ : YoungDiagram // G.VRel (row ⟨m - d, by omega⟩) μ }
   | 0, _ => ⟨νm, hνm⟩
   | d + 1, hd =>
     let prev := G.unfillRowAt row hrow νm hνm d (Nat.le_of_succ_le hd)
@@ -572,15 +579,15 @@ private def GridRule.unfillRowAt {validA : ℕ → Prop} (G : GridRule validA) {
     ⟨step.1.1, by rw [hjc]; exact step.2.1⟩
 
 private theorem GridRule.unfillRowAt_congr {validA : ℕ → Prop} (G : GridRule validA) {m : ℕ}
-    (row : Fin (m + 1) → YoungDiagram) (hrow : ∀ j : Fin m, G.H (row j.succ) (row j.castSucc))
-    (νm : YoungDiagram) (hνm : G.V (row (Fin.last m)) νm) {d₁ d₂ : ℕ}
+    (row : Fin (m + 1) → YoungDiagram) (hrow : ∀ j : Fin m, G.HRel (row j.succ) (row j.castSucc))
+    (νm : YoungDiagram) (hνm : G.VRel (row (Fin.last m)) νm) {d₁ d₂ : ℕ}
     (hd : d₁ = d₂) (h₁ : d₁ ≤ m) (h₂ : d₂ ≤ m) :
     (G.unfillRowAt row hrow νm hνm d₁ h₁).1 = (G.unfillRowAt row hrow νm hνm d₂ h₂).1 := by
   subst hd; rfl
 
 private def GridRule.unfillRow {validA : ℕ → Prop} (G : GridRule validA) {m : ℕ}
-    (row : Fin (m + 1) → YoungDiagram) (hrow : ∀ j : Fin m, G.H (row j.succ) (row j.castSucc))
-    (νm : YoungDiagram) (hνm : G.V (row (Fin.last m)) νm) :
+    (row : Fin (m + 1) → YoungDiagram) (hrow : ∀ j : Fin m, G.HRel (row j.succ) (row j.castSucc))
+    (νm : YoungDiagram) (hνm : G.VRel (row (Fin.last m)) νm) :
     (Fin (m + 1) → YoungDiagram) × (Fin m → ℕ) :=
   (fun j ↦ (G.unfillRowAt row hrow νm hνm (m - j.1) (Nat.sub_le m j.1)).1,
    fun j ↦
@@ -591,10 +598,10 @@ private def GridRule.unfillRow {validA : ℕ → Prop} (G : GridRule validA) {m 
      (G.unfillStep (hrow j) (by rw [hj]; exact prev.2)).1.2)
 
 private theorem GridRule.unfillRow_spec {validA : ℕ → Prop} (G : GridRule validA) {m : ℕ}
-    (row : Fin (m + 1) → YoungDiagram) (hrow : ∀ j : Fin m, G.H (row j.succ) (row j.castSucc))
-    (νm : YoungDiagram) (hνm : G.V (row (Fin.last m)) νm) :
+    (row : Fin (m + 1) → YoungDiagram) (hrow : ∀ j : Fin m, G.HRel (row j.succ) (row j.castSucc))
+    (νm : YoungDiagram) (hνm : G.VRel (row (Fin.last m)) νm) :
     let res := G.unfillRow row hrow νm hνm
-    res.1 (Fin.last m) = νm ∧ (∀ j : Fin (m + 1), G.V (row j) (res.1 j)) ∧
+    res.1 (Fin.last m) = νm ∧ (∀ j : Fin (m + 1), G.VRel (row j) (res.1 j)) ∧
       ∀ j : Fin m, G.IsSq (res.1 j.castSucc) (res.1 j.succ) (row j.castSucc) (row j.succ)
         (res.2 j) := by
   dsimp only [GridRule.unfillRow]; refine ⟨?_, fun j ↦ ?_, fun j ↦ ?_⟩
@@ -602,7 +609,7 @@ private theorem GridRule.unfillRow_spec {validA : ℕ → Prop} (G : GridRule va
   · have hjm : j.1 ≤ m := Nat.le_of_lt_succ j.isLt
     have hrow_eq : row ⟨m - (m - j.1), by omega⟩ = row j :=
       congrArg row (Fin.ext (by dsimp; omega))
-    exact Eq.mp (congrArg (fun r ↦ G.V r _) hrow_eq)
+    exact Eq.mp (congrArg (fun r ↦ G.VRel r _) hrow_eq)
       (G.unfillRowAt row hrow νm hνm (m - j.1) (Nat.sub_le m j.1)).2
   · have hjm : j.1 < m := j.isLt
     have hd : m - j.castSucc.1 = (m - j.succ.1) + 1 := by
@@ -620,10 +627,10 @@ private theorem GridRule.unfillRow_spec {validA : ℕ → Prop} (G : GridRule va
       Fin.ext (by simp only [d, Fin.val_succ]; omega)
     have hj'_succ : j'.succ = ⟨m - d, by simp only [d, Fin.val_succ]; omega⟩ :=
       Fin.ext (by simp only [j', d, Fin.val_succ]; omega)
-    have hVj' : G.V (row j'.succ) prev.1 :=
-      Eq.mp (congrArg (fun r ↦ G.V r prev.1) (congrArg row hj'_succ.symm)) prev.2
-    have hVj : G.V (row j.succ) prev.1 :=
-      Eq.mp (congrArg (fun r ↦ G.V r prev.1) (congrArg row hj_succ.symm)) prev.2
+    have hVj' : G.VRel (row j'.succ) prev.1 :=
+      Eq.mp (congrArg (fun r ↦ G.VRel r prev.1) (congrArg row hj'_succ.symm)) prev.2
+    have hVj : G.VRel (row j.succ) prev.1 :=
+      Eq.mp (congrArg (fun r ↦ G.VRel r prev.1) (congrArg row hj_succ.symm)) prev.2
     have hstep := G.unfillStep_congr (congrArg (fun x : Fin m ↦ row x.castSucc) hj') rfl
       (congrArg (fun x : Fin m ↦ row x.succ) hj') (hrow j') hVj' (hrow j) hVj
     have heq1 : (G.unfillRowAt row hrow νm hνm (m - j.castSucc.1)
@@ -634,14 +641,14 @@ private theorem GridRule.unfillRow_spec {validA : ℕ → Prop} (G : GridRule va
 private def GridRule.unfillGridRows {validA : ℕ → Prop} (G : GridRule validA) {n m : ℕ}
     {lam0 ρ0 ν : YoungDiagram} (P_chain : G.VChain n ρ0 ν) (Q_chain : G.HChain m lam0 ν) :
     (d : ℕ) → (hd : d ≤ n) → { row : Fin (m + 1) → YoungDiagram //
-      (∀ j : Fin m, G.H (row j.succ) (row j.castSucc)) ∧
+      (∀ j : Fin m, G.HRel (row j.succ) (row j.castSucc)) ∧
       row (Fin.last m) = P_chain.1 ⟨n - d, by omega⟩ }
   | 0, _ => ⟨Q_chain.1, Q_chain.2.2.2, Q_chain.2.2.1.trans P_chain.2.2.1.symm⟩
   | d + 1, hd =>
     let prev := G.unfillGridRows P_chain Q_chain d (Nat.le_of_succ_le hd)
     let i : Fin n := ⟨n - (d + 1), by omega⟩
     have hi : i.succ = ⟨n - d, by omega⟩ := Fin.ext (by simp [i]; omega)
-    have hVi : G.V (prev.1 (Fin.last m)) (P_chain.1 i.castSucc) := by
+    have hVi : G.VRel (prev.1 (Fin.last m)) (P_chain.1 i.castSucc) := by
       rw [prev.2.2, ← hi]; exact P_chain.2.2.2 i
     let ur := G.unfillRow prev.1 prev.2.1 (P_chain.1 i.castSucc) hVi
     ⟨ur.1, fun j ↦ (G.isSq_edges ((G.unfillRow_spec prev.1 prev.2.1 _ hVi).2.2 j)).2.2.1,
@@ -655,10 +662,10 @@ private theorem GridRule.unfillGridRows_congr {validA : ℕ → Prop} (G : GridR
 
 private theorem GridRule.unfillRow_congr {validA : ℕ → Prop} (G : GridRule validA) {m : ℕ}
     {row₁ row₂ : Fin (m + 1) → YoungDiagram} (hr : row₁ = row₂)
-    (hrow₁ : ∀ j : Fin m, G.H (row₁ j.succ) (row₁ j.castSucc))
-    (hrow₂ : ∀ j : Fin m, G.H (row₂ j.succ) (row₂ j.castSucc))
+    (hrow₁ : ∀ j : Fin m, G.HRel (row₁ j.succ) (row₁ j.castSucc))
+    (hrow₂ : ∀ j : Fin m, G.HRel (row₂ j.succ) (row₂ j.castSucc))
     {ν₁ ν₂ : YoungDiagram} (hν : ν₁ = ν₂)
-    (hν₁ : G.V (row₁ (Fin.last m)) ν₁) (hν₂ : G.V (row₂ (Fin.last m)) ν₂) :
+    (hν₁ : G.VRel (row₁ (Fin.last m)) ν₁) (hν₂ : G.VRel (row₂ (Fin.last m)) ν₂) :
     G.unfillRow row₁ hrow₁ ν₁ hν₁ = G.unfillRow row₂ hrow₂ ν₂ hν₂ := by subst hr; subst hν; rfl
 
 private def GridRule.unfillGrid {validA : ℕ → Prop} (G : GridRule validA) {n m : ℕ}
@@ -669,7 +676,7 @@ private def GridRule.unfillGrid {validA : ℕ → Prop} (G : GridRule validA) {n
      have hi : i.succ = ⟨n - (n - i.succ.1), by
          have := i.isLt; simp only [Fin.val_succ]; omega⟩ :=
        Fin.ext (by have := i.isLt; simp only [Fin.val_succ]; omega)
-     have hVi : G.V (prev.1 (Fin.last m)) (P_chain.1 i.castSucc) := by
+     have hVi : G.VRel (prev.1 (Fin.last m)) (P_chain.1 i.castSucc) := by
        rw [prev.2.2, ← hi]; exact P_chain.2.2.2 i
      (G.unfillRow prev.1 prev.2.1 (P_chain.1 i.castSucc) hVi).2,
    fun i j ↦ (G.unfillGridRows P_chain Q_chain (n - i.1) (Nat.sub_le n i.1)).1 j)
@@ -691,7 +698,7 @@ private theorem GridRule.unfillGrid_spec {validA : ℕ → Prop} (G : GridRule v
       have hi : i.succ = ⟨n - (n - i.succ.1), by
           have := i.isLt; simp only [Fin.val_succ]; omega⟩ :=
         Fin.ext (by have := i.isLt; simp only [Fin.val_succ]; omega)
-      have hVi : G.V (prev.1 (Fin.last m)) (P_chain.1 i.castSucc) := by
+      have hVi : G.VRel (prev.1 (Fin.last m)) (P_chain.1 i.castSucc) := by
         rw [prev.2.2, ← hi]; exact P_chain.2.2.2 i
       (res.2 i.castSucc = (G.unfillRow prev.1 prev.2.1 (P_chain.1 i.castSucc) hVi).1) ∧
       (res.2 i.succ = prev.1) ∧
@@ -705,11 +712,11 @@ private theorem GridRule.unfillGrid_spec {validA : ℕ → Prop} (G : GridRule v
     set prev := G.unfillGridRows P_chain Q_chain d (Nat.sub_le n i.succ.1)
     let i' : Fin n := ⟨n - (d + 1), by simp only [d, Fin.val_succ]; omega⟩
     have hi' : i' = i := Fin.ext (by simp only [i', d, Fin.val_succ]; omega)
-    have hVi' : G.V (prev.1 (Fin.last m)) (P_chain.1 i'.castSucc) := by
+    have hVi' : G.VRel (prev.1 (Fin.last m)) (P_chain.1 i'.castSucc) := by
       have hi's : i'.succ = ⟨n - d, by simp only [d, Fin.val_succ]; omega⟩ :=
         Fin.ext (by simp only [i', d, Fin.val_succ]; omega)
       rw [prev.2.2, ← hi's]; exact P_chain.2.2.2 i'
-    have hVi : G.V (prev.1 (Fin.last m)) (P_chain.1 i.castSucc) := by
+    have hVi : G.VRel (prev.1 (Fin.last m)) (P_chain.1 i.castSucc) := by
       have his : i.succ = ⟨n - d, by simp only [d, Fin.val_succ]; omega⟩ :=
         Fin.ext (by simp only [d, Fin.val_succ]; omega)
       rw [prev.2.2, ← his]; exact P_chain.2.2.2 i
@@ -723,7 +730,7 @@ private theorem GridRule.unfillGrid_spec {validA : ℕ → Prop} (G : GridRule v
         (res.2 i.succ j.castSucc) (res.2 i.succ j.succ) (res.1 i j) := fun i j ↦ by
     rcases hrow_step i with ⟨h1, h2, h3⟩; rw [h1, h2, h3]
     exact (G.unfillRow_spec _ _ _ _).2.2 j
-  have hV0 : ∀ i : Fin n, G.V (res.2 i.succ 0) (res.2 i.castSucc 0) := fun i ↦ by
+  have hV0 : ∀ i : Fin n, G.VRel (res.2 i.succ 0) (res.2 i.castSucc 0) := fun i ↦ by
     rcases hrow_step i with ⟨h1, h2, _⟩; rw [h1, h2]; exact (G.unfillRow_spec _ _ _ _).2.1 0
   refine ⟨⟨fun i j ↦ (hsq i j).1, hV0,
       (G.unfillGridRows P_chain Q_chain (n - 0) (Nat.sub_le n 0)).2.1, hsq⟩,
@@ -927,8 +934,8 @@ end GridEngine
 /-! ### Primal and Dual Growth Diagram Instantiations -/
 
 private def primalGridRule (F : LocalGrowthRules) : GridRule (fun _ ↦ True) where
-  V a b := a.InterlacedBy b
-  H a b := a.InterlacedBy b
+  V := {p | p.1.InterlacedBy p.2}
+  H := {p | p.1.InterlacedBy p.2}
   D := downSetUpTo
   U := upSet
   rule := F.rule
@@ -943,8 +950,8 @@ private def primalGridRule (F : LocalGrowthRules) : GridRule (fun _ ↦ True) wh
   mem_U := mem_upSet
 
 private def dualGridRule (Fstar : LocalDualGrowthRules) : GridRule (· ≤ 1) where
-  V a b := a.InterlacedBy b
-  H a b := a.IsVerticalStrip b
+  V := {p | p.1.InterlacedBy p.2}
+  H := {p | p.1.IsVerticalStrip p.2}
   D := downDualSetPair
   U := upDualSet
   rule := Fstar.rule
@@ -959,6 +966,7 @@ private def dualGridRule (Fstar : LocalDualGrowthRules) : GridRule (· ≤ 1) wh
       rcases Nat.le_one_iff_eq_zero_or_eq_one.mp ha with rfl | rfl <;>
         [exact ⟨h1, h2, Or.inl (by omega)⟩; exact ⟨h1, h2, Or.inr (by omega)⟩]
   mk_D hV hH ha := mem_downDualSetPair_iff_card.mpr ⟨hV, hH, by
+    simp only [Set.mem_ofPred_eq] at hV hH
     have := card_mono_yd (le_inf hV.le hH.le)
     rcases Nat.le_one_iff_eq_zero_or_eq_one.mp ha with rfl | rfl <;> [left; right] <;> omega⟩
   mem_U := mem_upDualSet

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Czesław Bagiński, Kamil Zabielski, "The
    Modular Isomorphism Problem – the alternative perspective on counterexamples",
-   arXiv:2406.01810 (v1), https://arxiv.org/abs/2406.01810, DOI:
+   arXiv:2406.01810 (v2), https://arxiv.org/abs/2406.01810, DOI:
    https://doi.org/10.1016/j.jpaa.2024.107826. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -57,7 +57,7 @@ z)$ at $k = 3$.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2406.01810v1`):
+* `main.tex` (`arXiv:2406.01810v2`):
   * `\label{lem:group-in-group-algebra}` (i)–(ii) (lines 255–309): `betaElem`, `betaUnit`,
     `betaElem_sq_mem_center`, `orderOf_betaUnit`, `nonempty_mulEquiv_tildeGroupG_groupG`,
     `span_tildeGroupG_eq_top`, `groupAlgebraAlgEquiv`.
@@ -69,7 +69,7 @@ z)$ at $k = 3$.
 
 ## Formalization notes
 
-* `\label{lem:group-in-group-algebra}` (i) (`arXiv:2406.01810v1`, line 259): states that $\beta$
+* `\label{lem:group-in-group-algebra}` (i) (`arXiv:2406.01810v2`, line 259): states that $\beta$
   has order $2^k$, whereas lines 279–284 compute $\beta^{2^{m-1}} \ne 1$ and $\beta^{2^m} = 1$, so
   the true order is $2^m$ (`orderOf_betaUnit`), refuted for $3 \le k < m < n$ by
   `orderOf_betaUnit_ne_two_pow_k` and `counterexample_literal_lemma4_part1`.

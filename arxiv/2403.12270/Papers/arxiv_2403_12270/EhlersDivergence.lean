@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marc Basquens, Antonio Lasanta, Emanuel
    Mompó, Valle Varo, Eduardo J. S. Villaseñor, "Spacetime symmetries and geometric diffusion",
-   arXiv:2403.12270 (v1), https://arxiv.org/abs/2403.12270, DOI:
+   arXiv:2403.12270 (v2), https://arxiv.org/abs/2403.12270, DOI:
    https://doi.org/10.1088/1751-8121/ad5a57. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -15,6 +15,7 @@ public import PaperLib.Geometry.PseudoRiemannian.VolumeDensity
 public import Papers.arxiv_2403_12270.DeSitterDiffusion
 
 import Mathlib.Analysis.Calculus.ParametricIntegral
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
@@ -28,21 +29,22 @@ import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 # Ehlers' Transport Divergence Identities on Lorentzian Mass-Shell Bundles
 
 This module proves the genuine Levi-Civita divergence identities (Ehlers' transport identities)
-used in Section 3.3 (Theorems 11–13 and Corollary 14) of Basquens, Lasanta, Mompó, Varo, and
-Villaseñor (`arXiv:2403.12270v1`, *Spacetime symmetries and geometric diffusion*):
+used in Section 3.3 (Theorems 13–15 and Corollary 16) of Basquens, Lasanta, Mompó, Varo, and
+Villaseñor (`arXiv:2403.12270v2`, *Spacetime symmetries and geometric diffusion*):
 
 1. **Spacetime Levi-Civita divergence & global divergence**: `spacetimeDivergence`,
    `spacetimeDivergence_smul_const`, and `integral_spacetimeDivergence_eq_zero`.
 2. **Parallel section vs. spray derivative & chain rules**: `chartTrivializedScalar`,
    `mvfderiv_comp_parallelSection_eq_sprayDeriv`, and `massShellGeodesicSprayDeriv_mul_log`.
 3. **Lorentzian energy bounds & local-frame differentiation**:
-   `massShellTimeCoord_le_timeOrientation_pair` and `mvfderiv_integral_massShellFrameSection`.
+   `integrable_massShellTimeCoord_rpow`, `massShellTimeCoord_le_timeOrientation_pair`, and
+   `mvfderiv_integral_massShellFrameSection`.
 4. **Vector Ehlers transport divergence theorem**: `spacetimeDivergence_fiberMomentVec` proving
    both `MDiffAt (T% X) x₀` and `(div_g X_Φ)(x₀) = m⁻¹ ∫ (𝓛_{L_m} Φ) dσ^m_{x₀}`.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2403.12270v1`, Section 3.3, lines 776–854).
+* `main.tex` (`arXiv:2403.12270v2`, Section 3.3, lines 776–854).
 -/
 
 public section
@@ -365,36 +367,20 @@ theorem massShellGeodesicSprayDeriv_const_mul
   rw [massShellGeodesicSprayDeriv_def, massShellGeodesicSprayDeriv_def,
     observerDirectionalDeriv_def, observerDirectionalDeriv_def]
   dsimp only
-  have h1 :
-      mvfderiv I (fun y : M ↦ c * Φ ⟨y, (trivializationAt E (TangentSpace I) v.1).symmL ℝ y
-          ((trivializationAt E (TangentSpace I) v.1).continuousLinearMapAt ℝ v.1 v.2)⟩)
-        v.1 (geodesicSprayVec v).baseVec =
-      c * mvfderiv I (fun y : M ↦ Φ ⟨y, (trivializationAt E (TangentSpace I) v.1).symmL ℝ y
-          ((trivializationAt E (TangentSpace I) v.1).continuousLinearMapAt ℝ v.1 v.2)⟩)
-        v.1 (geodesicSprayVec v).baseVec := by
-    change mvfderiv I (c • fun y : M ↦ Φ ⟨y, (trivializationAt E (TangentSpace I) v.1).symmL ℝ y
-        ((trivializationAt E (TangentSpace I) v.1).continuousLinearMapAt ℝ v.1 v.2)⟩)
-      v.1 (geodesicSprayVec v).baseVec = _
+  let f₀ : M → ℝ := fun y ↦ Φ ⟨y, (trivializationAt E (TangentSpace I) v.1).symmL ℝ y
+    ((trivializationAt E (TangentSpace I) v.1).continuousLinearMapAt ℝ v.1 v.2)⟩
+  have h1 : mvfderiv I (fun y ↦ c * f₀ y) v.1 (geodesicSprayVec v).baseVec =
+      c * mvfderiv I f₀ v.1 (geodesicSprayVec v).baseVec := by
+    change mvfderiv I (c • f₀) v.1 (geodesicSprayVec v).baseVec = _
     rw [mvfderiv_const_smul_field, smul_apply, smul_eq_mul]
-  have h2 :
-      fderiv ℝ (fun z : E ↦ c * Φ ⟨v.1, z⟩) (tangentToModel v.2) =
-        c • fderiv ℝ (fun z : E ↦ Φ ⟨v.1, z⟩) (tangentToModel v.2) :=
-    congrFun (fderiv_const_smul_field (𝕜 := ℝ) (f := fun z : E ↦ Φ ⟨v.1, z⟩) c)
-      (tangentToModel v.2)
-  change mvfderiv I (fun y : M ↦ c * Φ ⟨y, (trivializationAt E (TangentSpace I) v.1).symmL ℝ y
-        ((trivializationAt E (TangentSpace I) v.1).continuousLinearMapAt ℝ v.1 v.2)⟩)
-      v.1 (geodesicSprayVec v).baseVec +
-      fderiv ℝ (fun z : E ↦ c * Φ ⟨v.1, z⟩) (tangentToModel v.2)
-        (tangentToModel ((geodesicSprayVec v).connVec -
-          (trivializationAt E (TangentSpace I) v.1).symmL ℝ v.1 _)) =
-    c * (mvfderiv I (fun y : M ↦ Φ ⟨y, (trivializationAt E (TangentSpace I) v.1).symmL ℝ y
-        ((trivializationAt E (TangentSpace I) v.1).continuousLinearMapAt ℝ v.1 v.2)⟩)
-      v.1 (geodesicSprayVec v).baseVec +
-      fderiv ℝ (fun z : E ↦ Φ ⟨v.1, z⟩) (tangentToModel v.2)
-        (tangentToModel ((geodesicSprayVec v).connVec -
-          (trivializationAt E (TangentSpace I) v.1).symmL ℝ v.1 _)))
-  rw [h1, h2, smul_apply, smul_eq_mul]
-  ring
+  have h2 : fderiv ℝ (fun z : E ↦ c * Φ ⟨v.1, z⟩) (tangentToModel v.2) =
+      c • fderiv ℝ (fun z : E ↦ Φ ⟨v.1, z⟩) (tangentToModel v.2) :=
+    congrFun (fderiv_const_smul_field (𝕜 := ℝ) (f := fun z : E ↦ Φ ⟨v.1, z⟩) c) _
+  change mvfderiv I (fun y ↦ c * f₀ y) v.1 (geodesicSprayVec v).baseVec +
+      fderiv ℝ (fun z : E ↦ c * Φ ⟨v.1, z⟩) (tangentToModel v.2) (tangentToModel _) =
+    c * (mvfderiv I f₀ v.1 (geodesicSprayVec v).baseVec +
+      fderiv ℝ (fun z : E ↦ Φ ⟨v.1, z⟩) (tangentToModel v.2) (tangentToModel _))
+  rw [h1, h2, smul_apply, smul_eq_mul]; ring
 
 /-- Entropy chain rule for the geodesic spray derivative:
 `𝓛_{L_m}(f log f)(v) = (𝓛_{L_m} f)(v) · (log f(v) + 1)` whenever `f(v) > 0` and `f` is
@@ -484,6 +470,42 @@ end ParallelSectionSpray
 
 /-! ### 3. Lorentzian Energy Bounds & Master Parametric Integral Differentiation -/
 
+/-- **Optimal polynomial `L¹` integrability on `U^m_x M`**:
+`w ↦ (massShellTimeCoord m w) ^ (-p)` is integrable on `(Fin n → ℝ, volume)` for every `m > 0`
+and every real exponent `p > n`. -/
+theorem integrable_massShellTimeCoord_rpow (n : ℕ) {m p : ℝ} (hm : 0 < m) (hp : (n : ℝ) < p) :
+    Integrable (fun w : Fin n → ℝ ↦ (massShellTimeCoord m w) ^ (-p)) volume := by
+  have hc_pos : 0 < min (m ^ 2) 1 := lt_min (sq_pos_of_pos hm) one_pos
+  have hnorm_sq : ∀ w : Fin n → ℝ, ‖w‖ ^ 2 ≤ ∑ i : Fin n, (w i) ^ 2 := fun w ↦ by
+    have hsqrt : ‖w‖ ≤ Real.sqrt (∑ i : Fin n, (w i) ^ 2) :=
+      (pi_norm_le_iff_of_nonneg (Real.sqrt_nonneg _)).mpr fun i ↦ by
+        rw [Real.norm_eq_abs, ← Real.sqrt_sq_eq_abs]
+        exact Real.sqrt_le_sqrt
+          (Finset.single_le_sum (fun j _ ↦ sq_nonneg (w j)) (Finset.mem_univ i))
+    exact (pow_le_pow_left₀ (norm_nonneg _) hsqrt 2).trans_eq
+      (Real.sq_sqrt (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _))
+  have hdom : Integrable (fun w : Fin n → ℝ ↦
+      (min (m ^ 2) 1) ^ (-p / 2) * (1 + ‖w‖ ^ 2) ^ (-p / 2)) volume :=
+    (integrable_rpow_neg_one_add_norm_sq (by simpa using hp)).const_mul _
+  have hcont : Continuous (fun w : Fin n → ℝ ↦ (massShellTimeCoord m w) ^ (-p)) :=
+    (contDiff_massShellTimeCoord hm).continuous.rpow_const fun w ↦
+      Or.inl (massShellTimeCoord_pos hm w).ne'
+  refine hdom.mono' hcont.aestronglyMeasurable (Filter.Eventually.of_forall fun w ↦ ?_)
+  set R := massShellTimeCoord m w
+  have hR_pos : 0 < R := massShellTimeCoord_pos hm w
+  rw [Real.norm_of_nonneg (Real.rpow_nonneg hR_pos.le _)]
+  have hR_sq : R ^ 2 = m ^ 2 + ∑ i : Fin n, (w i) ^ 2 := massShellTimeCoord_sq w
+  have hbase_le : min (m ^ 2) 1 * (1 + ‖w‖ ^ 2) ≤ R ^ 2 := by
+    rw [hR_sq, mul_add, mul_one]
+    have h1 : min (m ^ 2) 1 ≤ m ^ 2 := min_le_left _ _
+    have h2 : min (m ^ 2) 1 * ‖w‖ ^ 2 ≤ 1 * ∑ i : Fin n, (w i) ^ 2 :=
+      mul_le_mul (min_le_right _ _) (hnorm_sq w) (sq_nonneg _) zero_le_one
+    linarith
+  have hpow_eq : R ^ (-p) = (R ^ 2) ^ (-p / 2) := by
+    rw [← Real.rpow_natCast R 2, ← Real.rpow_mul hR_pos.le]; ring_nf
+  rw [hpow_eq, ← Real.mul_rpow hc_pos.le (by positivity)]
+  exact Real.rpow_le_rpow_of_nonpos (mul_pos hc_pos (by positivity)) hbase_le (by linarith)
+
 section MasterParametricIntegral
 
 variable {n : ℕ}
@@ -499,49 +521,46 @@ lemma abs_prependCoord_massShellTimeCoord_le {m : ℝ} (hm : 0 < m) (w : Fin n �
     (K : Fin (1 + n)) :
     |prependCoord (massShellTimeCoord m w) w K| ≤ massShellTimeCoord m w := by
   rcases K with ⟨_ | i, hi⟩
-  · have h0 : (⟨0, hi⟩ : Fin (1 + n)) = 0 := rfl
-    rw [h0, prependCoord_zero, abs_of_pos (massShellTimeCoord_pos hm w)]
-  · have hK : (⟨i + 1, hi⟩ : Fin (1 + n)) = Fin.natAdd 1 ⟨i, by omega⟩ :=
-      Fin.ext (Nat.add_comm i 1)
-    rw [hK, prependCoord_natAdd]
+  · rw [show (⟨0, hi⟩ : Fin (1 + n)) = 0 from rfl, prependCoord_zero,
+      abs_of_pos (massShellTimeCoord_pos hm w)]
+  · rw [show (⟨i + 1, hi⟩ : Fin (1 + n)) = Fin.natAdd 1 ⟨i, by omega⟩ from
+      Fin.ext (Nat.add_comm i 1), prependCoord_natAdd]
     exact abs_coord_le_massShellTimeCoord hm w ⟨i, by omega⟩
 
 omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
 lemma continuous_prependCoord_massShellTimeCoord {m : ℝ} (hm : 0 < m) (K : Fin (1 + n)) :
     Continuous (fun w : Fin n → ℝ ↦ prependCoord (massShellTimeCoord m w) w K) := by
   rcases K with ⟨_ | i, hi⟩
-  · have h0 : (⟨0, hi⟩ : Fin (1 + n)) = 0 := rfl
-    simpa [h0, prependCoord_zero] using (contDiff_massShellTimeCoord hm).continuous
-  · let j : Fin n := ⟨i, by omega⟩
-    have hL : (⟨i + 1, hi⟩ : Fin (1 + n)) = Fin.natAdd 1 j := Fin.ext (Nat.add_comm i 1)
-    have hc : Continuous (fun w : Fin n → ℝ ↦ w j) := continuous_apply j
-    simpa [hL, prependCoord_natAdd] using hc
+  · simpa [show (⟨0, hi⟩ : Fin (1 + n)) = 0 from rfl, prependCoord_zero] using
+      (contDiff_massShellTimeCoord hm).continuous
+  · rw [show (fun w : Fin n → ℝ ↦ prependCoord (massShellTimeCoord m w) w ⟨i + 1, hi⟩) =
+        fun w ↦ w ⟨i, by omega⟩ from funext fun w ↦ by
+      rw [show (⟨i + 1, hi⟩ : Fin (1 + n)) = Fin.natAdd 1 ⟨i, by omega⟩ from
+        Fin.ext (Nat.add_comm i 1), prependCoord_natAdd]]
+    exact (continuous_apply (⟨i, by omega⟩ : Fin n) :
+      Continuous fun w : Fin n → ℝ ↦ w ⟨i, by omega⟩)
 
 omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
 private lemma continuous_sum_finset {α β ι : Type*} [TopologicalSpace α] [TopologicalSpace β]
     [AddCommMonoid β] [ContinuousAdd β] (s : Finset ι) {f : ι → α → β}
-    (hf : ∀ i ∈ s, Continuous (f i)) :
-    Continuous (fun a ↦ ∑ i ∈ s, f i a) := by
+    (hf : ∀ i ∈ s, Continuous (f i)) : Continuous (fun a ↦ ∑ i ∈ s, f i a) := by
   classical
   induction s using Finset.induction_on with
   | empty => simpa using continuous_const
   | insert i s hi ih =>
     simp_rw [Finset.sum_insert hi]
-    exact (hf i (Finset.mem_insert_self i s)).add
-      (ih fun j hj ↦ hf j (Finset.mem_insert_of_mem hj))
+    exact (hf i (Finset.mem_insert_self i s)).add (ih fun j hj ↦ hf j (Finset.mem_insert_of_mem hj))
 
 omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
 private lemma continuousAt_sum_finset {α β ι : Type*} [TopologicalSpace α] [TopologicalSpace β]
     [AddCommMonoid β] [ContinuousAdd β] (s : Finset ι) {f : ι → α → β} {a₀ : α}
-    (hf : ∀ i ∈ s, ContinuousAt (f i) a₀) :
-    ContinuousAt (fun a ↦ ∑ i ∈ s, f i a) a₀ := by
+    (hf : ∀ i ∈ s, ContinuousAt (f i) a₀) : ContinuousAt (fun a ↦ ∑ i ∈ s, f i a) a₀ := by
   classical
   induction s using Finset.induction_on with
   | empty => simpa using continuousAt_const
   | insert i s hi ih =>
     simp_rw [Finset.sum_insert hi]
-    exact (hf i (Finset.mem_insert_self i s)).add
-      (ih fun j hj ↦ hf j (Finset.mem_insert_of_mem hj))
+    exact (hf i (Finset.mem_insert_self i s)).add (ih fun j hj ↦ hf j (Finset.mem_insert_of_mem hj))
 
 omit [FiniteDimensional ℝ E] in
 /-- **Lorentzian Cauchy–Schwarz Energy Comparison on `U^m_y M`**:
@@ -667,9 +686,9 @@ theorem massShellTimeCoord_le_timeOrientation_pair
 For any smooth local orthochronous frame `(E_vec K)` on an open neighborhood `U` of `x₀` in a
 boundaryless Lorentzian manifold, any continuous weight `κ : (Fin n → ℝ) → ℝ` of polynomial growth
 `|κ w| ≤ C_κ * v⁰(w)^d_κ`, and any scalar `Φ` on `TM` whose chart derivative along `MassShellFiber`
-is bounded by `C_dom * (-g(τ, v))^k_deg * exp(-c_exp * (-g(τ, v)))` (`c_exp > 0`), the fiber
-integral `I_κ(y) = ∫_{ℝ^n} κ(w) Φ(y, V(w, y)) dw` is differentiable at `x₀` and differentiates
-under the integral sign. -/
+satisfies the optimal polynomial decay bound `‖D(Φ_chart)‖ ≤ C_dom * (-g(τ, v))^(-p_dom)` with
+`p_dom > n + d_κ + 1`, the fiber integral `I_κ(y) = ∫_{ℝ^n} κ(w) Φ(y, V(w, y)) dw` is
+differentiable at `x₀` and differentiates under the integral sign. -/
 theorem mvfderiv_integral_massShellFrameSection [I.Boundaryless]
     {hg : IsLorentzianMetric n g} {τ_or : TimeOrientation g}
     {m : ℝ} (hm : 0 < m) {x₀ : M}
@@ -689,14 +708,14 @@ theorem mvfderiv_integral_massShellFrameSection [I.Boundaryless]
           prependCoord (massShellTimeCoord m w) w L • E_vec L x₀⟩)
       volume)
     {U_dom : Set M} (hU_dom_nhds : U_dom ∈ 𝓝 x₀)
-    {C_dom c_exp : ℝ} {k_deg : ℕ} (hc_exp : 0 < c_exp)
+    {C_dom p_dom : ℝ} (hp_dom : (n : ℝ) + (d_κ : ℝ) + 1 < p_dom)
     (hΦ_c1 : ∀ y ∈ U_dom, ∀ v : MassShellFiber τ_or m y,
       ContDiffAt ℝ 1 (chartTrivializedScalar (I := I) x₀ Φ)
         (extChartAt I x₀ y, (trivializationAt E (TangentSpace I) x₀ ⟨y, v.1⟩).2))
     (hΦ_dom : ∀ y ∈ U_dom, ∀ v : MassShellFiber τ_or m y,
       ‖fderiv ℝ (chartTrivializedScalar (I := I) x₀ Φ)
           (extChartAt I x₀ y, (trivializationAt E (TangentSpace I) x₀ ⟨y, v.1⟩).2)‖ ≤
-        C_dom * (-g y (τ_or y) v.1) ^ k_deg * Real.exp (-c_exp * (-g y (τ_or y) v.1))) :
+        C_dom * (-g y (τ_or y) v.1) ^ (-p_dom)) :
     let V : (Fin n → ℝ) → (y : M) → TangentSpace I y :=
       fun w y ↦ ∑ L : Fin (1 + n), prependCoord (massShellTimeCoord m w) w L • E_vec L y
     MDiffAt (fun y : M ↦ ∫ w : Fin n → ℝ, κ w * Φ ⟨y, V w y⟩ ∂volume) x₀ ∧
@@ -960,14 +979,11 @@ theorem mvfderiv_integral_massShellFrameSection [I.Boundaryless]
         (continuous_prependCoord_massShellTimeCoord hm L).smul continuous_const)
     exact hκ_cont.smul (hcont_dΦ.clm_comp hcont_rhs)
   let C_tot : ℝ :=
-    (|C_κ| + 1) * (|C_dom| + 1) * M_τ ^ k_deg * (m⁻¹ + M_dE)
+    (|C_κ| + 1) * (|C_dom| + 1) * c₀ ^ (-p_dom) * (m⁻¹ + M_dE)
   let bound : (Fin n → ℝ) → ℝ :=
-    fun w ↦ C_tot * (massShellTimeCoord m w) ^ (d_κ + k_deg + 1) *
-      Real.exp (-(c_exp * c₀) * massShellTimeCoord m w)
+    fun w ↦ C_tot * (massShellTimeCoord m w) ^ (-(p_dom - (d_κ : ℝ) - 1))
   have hbound_int : Integrable bound volume :=
-    (integrable_pow_massShellTimeCoord_mul_exp n hm (mul_pos hc_exp hc₀_pos)
-      (d_κ + k_deg + 1)).const_mul C_tot |>.congr
-        (Filter.Eventually.of_forall fun w ↦ (mul_assoc _ _ _).symm)
+    (integrable_massShellTimeCoord_rpow n hm (by linarith)).const_mul C_tot
   have hF'_le : ∀ w : Fin n → ℝ, ∀ z ∈ ball z₀ δ, ‖F'_z z w‖ ≤ bound w := by
     intro w z hz
     set R := massShellTimeCoord m w
@@ -981,7 +997,6 @@ theorem mvfderiv_integral_massShellFrameSection [I.Boundaryless]
     have hy_dom : ψ₀.symm z ∈ U_dom := (hδ z hz).2.1.1.1.1.2
     have hq_y : q_fn x₀ / 2 < q_fn (ψ₀.symm z) := (hδ z hz).2.1.1.1.2
     have hτ0_y : 0 < τ0_fn (ψ₀.symm z) ∧ τ0_fn (ψ₀.symm z) < 2 * τ0_fn x₀ := (hδ z hz).2.1.1.2
-    have hτsum_y : τsum_fn (ψ₀.symm z) < M_τ := (hδ z hz).2.1.2
     have hdE_z := (hδ z hz).2.2
     let v_mem : MassShellFiber τ_or m (ψ₀.symm z) :=
       massShellCoordHomeomorph hg (hb_ortho (ψ₀.symm z) hy_U) hm w
@@ -1024,21 +1039,13 @@ theorem mvfderiv_integral_massShellFrameSection [I.Boundaryless]
                 (‖fderiv ℝ (fun z' ↦ E_z z' L) z₀‖ + 1 / ((1 + n : ℕ) : ℝ))) * ‖u‖) := by
               rw [← Finset.mul_sum, ← Finset.sum_mul]
           _ = (M_dE * R) * ‖u‖ := by
-              have hsum_const :
-                  (∑ _ : Fin (1 + n), (1 / ((1 + n : ℕ) : ℝ))) = 1 := by
-                have hne : ((1 + n : ℕ) : ℝ) ≠ 0 := by positivity
-                rw [Finset.sum_const, Finset.card_fin, nsmul_eq_mul]
-                exact mul_one_div_cancel hne
-              rw [Finset.sum_add_distrib, hsum_const]
-              dsimp only [M_dE]
-              ring
+              have hsum_const : (∑ _ : Fin (1 + n), (1 / ((1 + n : ℕ) : ℝ))) = 1 := by
+                rw [Finset.sum_const, Finset.card_fin, nsmul_eq_mul,
+                  mul_one_div_cancel (by positivity)]
+              rw [Finset.sum_add_distrib, hsum_const]; dsimp only [M_dE]; ring
       refine max_le ?_ ?_
-      · have hextra : 0 ≤ (M_dE * R) * ‖u‖ :=
-          mul_nonneg (mul_nonneg hMdE_pos.le hR_pos.le) (norm_nonneg u)
-        linarith
-      · have hextra : 0 ≤ (m⁻¹ * R) * ‖u‖ :=
-          mul_nonneg (mul_nonneg (inv_pos.mpr hm).le hR_pos.le) (norm_nonneg u)
-        linarith
+      · linarith [mul_nonneg (mul_nonneg hMdE_pos.le hR_pos.le) (norm_nonneg u)]
+      · linarith [mul_nonneg (mul_nonneg (inv_pos.mpr hm).le hR_pos.le) (norm_nonneg u)]
     have henergy :=
       massShellTimeCoord_le_timeOrientation_pair (hb_ortho (ψ₀.symm z) hy_U) hm w
     have hV_vmem : v_mem.1 = b_loc (ψ₀.symm z) (prependCoord R w) :=
@@ -1057,41 +1064,29 @@ theorem mvfderiv_integral_massShellFrameSection [I.Boundaryless]
     have hE_low : c₀ * R ≤ -g (ψ₀.symm z) (τ_or (ψ₀.symm z)) v_mem.1 := by
       rw [hV_vmem]
       exact (mul_le_mul_of_nonneg_right hq_ratio hR_pos.le).trans henergy.2.2.1
-    have hE_high : -g (ψ₀.symm z) (τ_or (ψ₀.symm z)) v_mem.1 ≤ M_τ * R := by
-      rw [hV_vmem]
-      have hsum_eq :
-          (∑ K : Fin (1 + n),
-            |g (ψ₀.symm z) (τ_or (ψ₀.symm z)) (b_loc (ψ₀.symm z) (Pi.single K 1))|) =
-          τsum_fn (ψ₀.symm z) :=
-        Finset.sum_congr rfl fun K _ ↦ by rw [hb_single (ψ₀.symm z) hy_U K]
-      rw [hsum_eq] at henergy
-      exact henergy.2.2.2.trans (mul_le_mul_of_nonneg_right hτsum_y.le hR_pos.le)
-    have hE_nn : 0 ≤ -g (ψ₀.symm z) (τ_or (ψ₀.symm z)) v_mem.1 :=
-      le_trans (mul_nonneg hc₀_pos.le hR_pos.le) hE_low
+    have hE_pos : 0 < -g (ψ₀.symm z) (τ_or (ψ₀.symm z)) v_mem.1 :=
+      lt_of_lt_of_le (mul_pos hc₀_pos hR_pos) hE_low
+    have hrpow_le : (-g (ψ₀.symm z) (τ_or (ψ₀.symm z)) v_mem.1) ^ (-p_dom) ≤
+        c₀ ^ (-p_dom) * R ^ (-p_dom) := by
+      calc (-g (ψ₀.symm z) (τ_or (ψ₀.symm z)) v_mem.1) ^ (-p_dom)
+          ≤ (c₀ * R) ^ (-p_dom) :=
+            Real.rpow_le_rpow_of_nonpos (mul_pos hc₀_pos hR_pos) hE_low (by linarith)
+        _ = c₀ ^ (-p_dom) * R ^ (-p_dom) := Real.mul_rpow hc₀_pos.le hR_pos.le
     have hdΦ_le :
         ‖fderiv ℝ (chartTrivializedScalar (I := I) x₀ Φ) (z, v_z w z)‖ ≤
-          (|C_dom| + 1) * (M_τ * R) ^ k_deg * Real.exp (-(c_exp * c₀) * R) := by
+          (|C_dom| + 1) * (c₀ ^ (-p_dom) * R ^ (-p_dom)) := by
       rw [hpt]
       have hdom1 := hΦ_dom (ψ₀.symm z) hy_dom v_mem
       have hC : C_dom ≤ |C_dom| + 1 := by linarith [le_abs_self C_dom]
-      have hpow : (-g (ψ₀.symm z) (τ_or (ψ₀.symm z)) v_mem.1) ^ k_deg ≤ (M_τ * R) ^ k_deg :=
-        pow_le_pow_left₀ hE_nn hE_high k_deg
-      have hexp_le :
-          Real.exp (-c_exp * (-g (ψ₀.symm z) (τ_or (ψ₀.symm z)) v_mem.1)) ≤
-            Real.exp (-(c_exp * c₀) * R) :=
-        Real.exp_le_exp.mpr (by nlinarith [hc_exp, hE_low])
+      have hrpow_nn : 0 ≤ (-g (ψ₀.symm z) (τ_or (ψ₀.symm z)) v_mem.1) ^ (-p_dom) :=
+        Real.rpow_nonneg hE_pos.le _
       calc ‖fderiv ℝ (chartTrivializedScalar (I := I) x₀ Φ)
               (ψ₀ (ψ₀.symm z), (e₀ ⟨ψ₀.symm z, v_mem.1⟩).2)‖
-          ≤ C_dom * (-g (ψ₀.symm z) (τ_or (ψ₀.symm z)) v_mem.1) ^ k_deg *
-              Real.exp (-c_exp * (-g (ψ₀.symm z) (τ_or (ψ₀.symm z)) v_mem.1)) := hdom1
-        _ ≤ (|C_dom| + 1) * (-g (ψ₀.symm z) (τ_or (ψ₀.symm z)) v_mem.1) ^ k_deg *
-              Real.exp (-c_exp * (-g (ψ₀.symm z) (τ_or (ψ₀.symm z)) v_mem.1)) := by
-            have hnn_rhs : 0 ≤ (-g (ψ₀.symm z) (τ_or (ψ₀.symm z)) v_mem.1) ^ k_deg *
-                Real.exp (-c_exp * (-g (ψ₀.symm z) (τ_or (ψ₀.symm z)) v_mem.1)) :=
-              mul_nonneg (pow_nonneg hE_nn k_deg) (Real.exp_pos _).le
-            nlinarith
-        _ ≤ (|C_dom| + 1) * (M_τ * R) ^ k_deg * Real.exp (-(c_exp * c₀) * R) := by
-            gcongr
+          ≤ C_dom * (-g (ψ₀.symm z) (τ_or (ψ₀.symm z)) v_mem.1) ^ (-p_dom) := hdom1
+        _ ≤ (|C_dom| + 1) * (-g (ψ₀.symm z) (τ_or (ψ₀.symm z)) v_mem.1) ^ (-p_dom) :=
+            mul_le_mul_of_nonneg_right hC hrpow_nn
+        _ ≤ (|C_dom| + 1) * (c₀ ^ (-p_dom) * R ^ (-p_dom)) :=
+            mul_le_mul_of_nonneg_left hrpow_le (by positivity)
     have hκ_bound : |κ w| ≤ (|C_κ| + 1) * R ^ d_κ := by
       have h1 := hκ_le w
       have hC : C_κ ≤ |C_κ| + 1 := by linarith [le_abs_self C_κ]
@@ -1112,13 +1107,19 @@ theorem mvfderiv_integral_massShellFrameSection [I.Boundaryless]
                     ((ContinuousLinearMap.inr ℝ E E).comp (fderiv ℝ (fun z' ↦ E_z z' L) z))‖) :=
           mul_le_mul_of_nonneg_left (ContinuousLinearMap.opNorm_comp_le _ _) (abs_nonneg _)
       _ ≤ ((|C_κ| + 1) * R ^ d_κ) *
-            (((|C_dom| + 1) * (M_τ * R) ^ k_deg * Real.exp (-(c_exp * c₀) * R)) *
-              ((m⁻¹ + M_dE) * R)) := by
+            (((|C_dom| + 1) * (c₀ ^ (-p_dom) * R ^ (-p_dom))) * ((m⁻¹ + M_dE) * R)) := by
           gcongr
       _ = bound w := by
-          dsimp only [bound, C_tot, R]
-          rw [mul_pow, pow_add, pow_add, pow_one]
-          ring
+          dsimp only [bound, C_tot]
+          have hR_pow : R ^ d_κ * R ^ (-p_dom) * R = R ^ (-(p_dom - (d_κ : ℝ) - 1)) := by
+            rw [← Real.rpow_natCast R d_κ]
+            conv_lhs => rhs; rw [← Real.rpow_one R]
+            rw [← Real.rpow_add hR_pos, ← Real.rpow_add hR_pos]
+            ring_nf
+          calc ((|C_κ| + 1) * R ^ d_κ) *
+                (((|C_dom| + 1) * (c₀ ^ (-p_dom) * R ^ (-p_dom))) * ((m⁻¹ + M_dE) * R))
+              = C_tot * (R ^ d_κ * R ^ (-p_dom) * R) := by dsimp only [C_tot]; ring
+            _ = C_tot * R ^ (-(p_dom - (d_κ : ℝ) - 1)) := by rw [hR_pow]
   have hInt_hd :
       HasFDerivAt (fun z : E ↦ ∫ w : Fin n → ℝ, F_z z w ∂volume)
         (∫ w : Fin n → ℝ, F'_z z₀ w ∂volume) z₀ :=
@@ -1218,7 +1219,8 @@ lemma orthochronous_frame_expand {τ_or : TimeOrientation g} {y : M}
 Let `X` be a vector field on a boundaryless time-oriented Lorentzian manifold `(M, g, τ_or)`
 defined near `x₀` by the fiber first moment
 `g_y(X_y, u) = m⁻¹ ∫_{U^m_y M} g_y(u, v) Φ(y, v) dσ^m_y(v)`.
-Under local `C¹` regularity and exponential decay of `fderiv (chartTrivializedScalar x₀ Φ)` along
+Under local `C¹` regularity and optimal polynomial decay
+`‖fderiv (chartTrivializedScalar x₀ Φ)‖ ≤ C_dom * (-g(τ, v))^(-p_dom)` (`p_dom > n + 1`) along
 `MassShellFiber`, `X` is differentiable at `x₀` and its Levi-Civita divergence satisfies
 `spacetimeDivergence g X x₀ = m⁻¹ ∫_{U^m_{x₀} M} (𝓛_{L_m} Φ)(x₀, v) dσ^m_{x₀}(v)`. -/
 theorem spacetimeDivergence_fiberMomentVec [I.Boundaryless] [MeasurableSpace E] [BorelSpace E]
@@ -1234,14 +1236,14 @@ theorem spacetimeDivergence_fiberMomentVec [I.Boundaryless] [MeasurableSpace E] 
       Integrable (fun v : MassShellFiber τ_or m x₀ ↦ g x₀ u v.1 * Φ ⟨x₀, v.1⟩)
         (massShellHyperbolicMeasure hg τ_or hm x₀))
     {U_dom : Set M} (hU_dom_nhds : U_dom ∈ 𝓝 x₀)
-    {C_dom c_exp : ℝ} {k_deg : ℕ} (hc_exp : 0 < c_exp)
+    {C_dom p_dom : ℝ} (hp_dom : (n : ℝ) + 1 < p_dom)
     (hΦ_c1 : ∀ y ∈ U_dom, ∀ v : MassShellFiber τ_or m y,
       ContDiffAt ℝ 1 (chartTrivializedScalar (I := I) x₀ Φ)
         (extChartAt I x₀ y, (trivializationAt E (TangentSpace I) x₀ ⟨y, v.1⟩).2))
     (hΦ_dom : ∀ y ∈ U_dom, ∀ v : MassShellFiber τ_or m y,
       ‖fderiv ℝ (chartTrivializedScalar (I := I) x₀ Φ)
           (extChartAt I x₀ y, (trivializationAt E (TangentSpace I) x₀ ⟨y, v.1⟩).2)‖ ≤
-        C_dom * (-g y (τ_or y) v.1) ^ k_deg * Real.exp (-c_exp * (-g y (τ_or y) v.1))) :
+        C_dom * (-g y (τ_or y) v.1) ^ (-p_dom)) :
     MDiffAt (T% X) x₀ ∧
       spacetimeDivergence g X x₀ =
         m⁻¹ * ∫ v : MassShellFiber τ_or m x₀,
@@ -1349,7 +1351,8 @@ theorem spacetimeDivergence_fiberMomentVec [I.Boundaryless] [MeasurableSpace E] 
           mvfderiv I (fun y : M ↦ ∫ w : Fin n → ℝ, κ K w * Φ ⟨y, V w y⟩ ∂volume) x₀ u =
             ∫ w : Fin n → ℝ, κ K w * mvfderiv I (fun y ↦ Φ ⟨y, V w y⟩) x₀ u ∂volume :=
     fun K ↦ mvfderiv_integral_massShellFrameSection (hg := hg) hm hU_open hx₀_U hU_sub hE_smooth
-      hb_single hb_ortho (hκ_cont K) (hκ_le K) (hκ_int K) hU_dom_nhds hc_exp hΦ_c1 hΦ_dom
+      hb_single hb_ortho (hκ_cont K) (hκ_le K) (hκ_int K) hU_dom_nhds (by simpa using hp_dom)
+      hΦ_c1 hΦ_dom
   have hpair_mdiff : ∀ K : Fin (1 + n), MDiffAt (fun y : M ↦ g y (X y) (E_vec K y)) x₀ := by
     intro K
     exact (MDifferentiableAt.const_smul (hmaster K).1 m⁻¹).congr_of_eventuallyEq (hpair_ev K)
@@ -1438,12 +1441,12 @@ theorem spacetimeDivergence_fiberMomentVec [I.Boundaryless] [MeasurableSpace E] 
         Integrable (fun w ↦ ∑ K ∈ s, g_fn K w) volume ∧
         (∑ K ∈ s, ∫ w, g_fn K w ∂volume) = ∫ w, (∑ K ∈ s, g_fn K w) ∂volume from
       (this Finset.univ).2
-    intro s
-    induction s using Finset.induction_on with
+    intro s; induction s using Finset.induction_on with
     | empty => simp
     | insert K s hKs ih =>
+      refine ⟨((hg_int K).add ih.1).congr (Filter.Eventually.of_forall fun _ ↦ by
+        simp [Finset.sum_insert hKs]), ?_⟩
       simp_rw [Finset.sum_insert hKs]
-      refine ⟨((hg_int K).add ih.1).congr (Filter.Eventually.of_forall fun _ ↦ rfl), ?_⟩
       rw [ih.2, ← integral_add (hg_int K) ih.1]
   rw [hpull, hsum_int, integral_massShellHyperbolicMeasure_eq hg (hb_ortho x₀ hx₀_U) hm]
   congr 1
@@ -1458,22 +1461,16 @@ theorem spacetimeDivergence_fiberMomentVec [I.Boundaryless] [MeasurableSpace E] 
         minkowskiSign n K * (κ K w * mvfderiv I (fun y ↦ Φ ⟨y, V w y⟩) x₀ (E_vec K x₀)) =
           (m / massShellTimeCoord m w) *
             mvfderiv I (fun y ↦ Φ ⟨y, V w y⟩) x₀
-              (prependCoord (massShellTimeCoord m w) w K • E_vec K x₀) := by
-      intro K
+              (prependCoord (massShellTimeCoord m w) w K • E_vec K x₀) := fun K ↦ by
       rw [map_smul, smul_eq_mul]
       dsimp only [κ]
-      calc minkowskiSign n K *
-            ((m / massShellTimeCoord m w *
-                (minkowskiSign n K * prependCoord (massShellTimeCoord m w) w K)) *
-              mvfderiv I (fun y ↦ Φ ⟨y, V w y⟩) x₀ (E_vec K x₀))
-          = (m / massShellTimeCoord m w) *
-              ((minkowskiSign n K * minkowskiSign n K) *
-                prependCoord (massShellTimeCoord m w) w K *
-                mvfderiv I (fun y ↦ Φ ⟨y, V w y⟩) x₀ (E_vec K x₀)) := by ring
-        _ = (m / massShellTimeCoord m w) *
-              (prependCoord (massShellTimeCoord m w) w K *
-                mvfderiv I (fun y ↦ Φ ⟨y, V w y⟩) x₀ (E_vec K x₀)) := by
-            rw [minkowskiSign_mul_self, one_mul]
+      rw [show minkowskiSign n K * ((m / massShellTimeCoord m w *
+              (minkowskiSign n K * prependCoord (massShellTimeCoord m w) w K)) *
+            mvfderiv I (fun y ↦ Φ ⟨y, V w y⟩) x₀ (E_vec K x₀)) =
+          (m / massShellTimeCoord m w) * ((minkowskiSign n K * minkowskiSign n K) *
+            (prependCoord (massShellTimeCoord m w) w K *
+              mvfderiv I (fun y ↦ Φ ⟨y, V w y⟩) x₀ (E_vec K x₀))) from by ring,
+        minkowskiSign_mul_self, one_mul]
     simp_rw [hk_eq, ← Finset.mul_sum, ← map_sum]
     rfl
   rw [hsum_w]

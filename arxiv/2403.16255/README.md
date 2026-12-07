@@ -1,5 +1,7 @@
 # `arxiv-2403.16255`: *Phase retrieval on circles and lines*
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of I. Chalendar and J. R. Partington, *Phase retrieval on circles and lines* (`arXiv:2403.16255v3`), proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

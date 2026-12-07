@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: David Kalaj, "Minimization of Dirichlet
    energy of j−degree mappings between annuli", arXiv:2405.08902,
-   https://arxiv.org/abs/2405.08902v1, DOI: https://doi.org/10.1016/j.na.2024.113671. Original
+   https://arxiv.org/abs/2405.08902v2, DOI: https://doi.org/10.1016/j.na.2024.113671. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,9 +33,9 @@ import TauCeti.MeasureTheory.Function.Lp.ApproximateIdentity
 
 This module formalizes the admissibility and exact Dirichlet energy identities for the stationary
 radial harmonic mapping $g^\circ$ and the critical squeezing-harmonic mapping $g^\diamond$
-(`arXiv:2405.08902v1`, Section 2.1), together with the first two
+(`arXiv:2405.08902v2`, Section 2.1), together with the first two
 free-Lagrangian integral identities on $\mathcal{H}_j(\mathbb{A}(r_1, r_2), \mathbb{A}(R_1, R_2))$
-(`arXiv:2405.08902v1`, Section 3, `\label{simpli}` and `\label{easi}`).
+(`arXiv:2405.08902v2`, Section 3, `\label{simpli}` and `\label{easi}`).
 
 ## Main declarations
 
@@ -56,7 +56,7 @@ free-Lagrangian integral identities on $\mathcal{H}_j(\mathbb{A}(r_1, r_2), \mat
 
 ## Source correspondence
 
-Corresponds to `arXiv:2405.08902v1` (`DegreeJEnergy.tex`), Sections 2.1 and 3:
+Corresponds to `arXiv:2405.08902v2` (`DegreeJEnergy.tex`), Sections 2.1 and 3:
 
 * Section 2.1:
   `Papers.arxiv_2405_08902.stationaryHarmonicMap_mem_degreeJSobolevAnnulusClass`,

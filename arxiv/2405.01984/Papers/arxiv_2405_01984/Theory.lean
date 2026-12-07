@@ -71,11 +71,11 @@ Complete formalization of the theoretical propositions in Section 4 of `arXiv:24
 
 - Unlabelled Proposition (`ecai.tex:190-192`): `MonotoneTimeProblem.monotoneOn_penaltyObj_feasible`,
   `MonotoneTimeProblem.strictMonoOn_penaltyObj_feasible`.
-- `\label{prop:infeasibility}` (`ecai.tex:197-217`):
+- Proposition 2 (`ecai.tex:197-217`):
   `MonotoneTimeProblem.last_partial_deriv_eq_of_isLocalMin`,
   `MonotoneTimeProblem.last_constraint_violated_of_isLocalMin`,
   `MonotoneTimeProblem.exists_constraint_violated_of_isLocalMin`.
-- `\label{prop:guardrail}` (`ecai.tex:223-241`):
+- Proposition 3 (`ecai.tex:223-241`):
   `MonotoneTimeProblem.guardrailPenaltyObj_expansion`,
   `MonotoneTimeProblem.guardrailPenaltyGrad_eq_sub`,
   `MonotoneTimeProblem.guardrailPenaltyGrad_nonpos_of_isLocalMin`,
@@ -88,7 +88,7 @@ Complete formalization of the theoretical propositions in Section 4 of `arXiv:24
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2405_01984
 

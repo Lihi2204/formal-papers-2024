@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Li-Chen Zhao, "Note on Dirac monopole
-   theory and Berry geometric phase", arXiv:2409.02144 (v1), https://arxiv.org/abs/2409.02144.
+   theory and Berry geometric phase", arXiv:2409.02144 (v2), https://arxiv.org/abs/2409.02144.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -38,7 +38,7 @@ import Papers.arxiv_2409_02144.DiracStringEigenstates
 # Geometric Phase Circuits, Non-Integrability, Regularized Paths, and Multi-Monopoles
 
 Formalization of Section 4 and Figs. 1, 3, and 4 of Li-Chen Zhao, *Note on Dirac monopole theory
-and Berry geometric phase* (`arXiv:2409.02144v1`), under standard Lean axioms.
+and Berry geometric phase* (`arXiv:2409.02144v2`), under standard Lean axioms.
 
 ## Main results
 
@@ -84,7 +84,7 @@ and Berry geometric phase* (`arXiv:2409.02144v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `Dirac_and_Berry_MS.tex` (`arXiv:2409.02144v1`):
+Corresponds to `Dirac_and_Berry_MS.tex` (`arXiv:2409.02144v2`):
 * Sec. 4 (line 132): three-segment path protocol (`pathProtocolPhasePos*`) and two-path
   non-integrability (`nonintegrable_phase_two_paths`, `liftedPath_strict_gt_direct`).
 * Sec. 4 & Fig. 1 (`\label{Fig1}`, lines 134–136, 145): five $S^2$ latitude circuits

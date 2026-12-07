@@ -41,7 +41,7 @@ This module formalizes the distributional preliminaries, the uniqueness theorem 
 supported tempered distributions on Landau multi-interval domains, the flat Schwartz subspace
 $I_0(\mathbb{R})$ and its dense subspace $J_0(\mathbb{R})$, and the zero-free entire approximation
 step from Nir Lev, *Completeness of uniformly discrete translates in $L^p(\mathbb{R})$*
-(`arXiv:2401.15588v1`), under standard Lean axioms.
+(`arXiv:2401.15588v2`), under standard Lean axioms.
 
 ## Main declarations
 

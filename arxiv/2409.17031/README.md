@@ -1,13 +1,15 @@
-# Formalization of `arXiv:2409.17031v1`
+# Formalization of `arXiv:2409.17031v2`
 
-Lean 4 formalization of Mohsen Fathi, J. R. Villanueva, Thiago R. P. Caramês, and Alejandro Morales-Díaz, *"Null geodesics around a black hole with weakly coupled global monopole charge"* (`arXiv:2409.17031v1`, Annals of Physics **472** (2025) 169863, DOI: `10.1016/j.aop.2024.169863`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Mohsen Fathi, J. R. Villanueva, Thiago R. P. Caramês, and Alejandro Morales-Díaz, *"Null geodesics around a black hole with weakly coupled global monopole charge"* (`arXiv:2409.17031v2`, Annals of Physics **472** (2025) 169863, DOI: `10.1016/j.aop.2024.169863`).
 
 ## Source & Attribution
 
 - **Title**: *Null geodesics around a black hole with weakly coupled global monopole charge*
 - **Author(s)**: Mohsen Fathi, J. R. Villanueva, Thiago R. P. Caramês, Alejandro Morales-Díaz
 - **Copyright**: Copyright © 2024 Mohsen Fathi, J. R. Villanueva, Thiago R. P. Caramês, Alejandro Morales-Díaz (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2409.17031 (`arXiv:2409.17031v1`); DOI: https://doi.org/10.1016/j.aop.2024.169863; arXiv gr-qc (2024)
+- **Source**: https://arxiv.org/abs/2409.17031 (`arXiv:2409.17031v2`); DOI: https://doi.org/10.1016/j.aop.2024.169863; arXiv gr-qc (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -15,8 +17,8 @@ Lean 4 formalization of Mohsen Fathi, J. R. Villanueva, Thiago R. P. Caramês, a
 ## Verification Scope
 
 - **Kernel footprint**: Every theorem in `Papers.arxiv_2409_17031` and its supporting `PaperLib` module [`PaperLib.Analysis.SpecialFunctions.Hypergeometric.LauricellaD`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Analysis/SpecialFunctions/Hypergeometric/LauricellaD.lean) is proved strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms and zero `sorry`s.
-- **Analytical Scope**: The formalization covers the metric ansatz of Section 2 (`arXiv:2409.17031v1`, taken from the weak-coupling perturbative field-equation solution cited in the paper), the full horizon and infinite-redshift cubic classification, the `(3, 1)` Lorentzian metric and Lagrangian geodesic formalism of Section 3, radial null geodesics and Lauricella Euler integral formulas of Section 3.1, photon sphere / circular periods / effective potential turning points / OFK & OSK angular trajectories / gravitational light deflection `\hat{υ}` / critical orbit divergence of Section 3.2, and EHT M87* and Sgr A* shadow diameter constraints of Section 4. Numerical curve plotting and numerical root-inversion interpolation for Figures 1–11 are outside theorem scope, while the underlying analytical inequalities, monotonicities, asymptotic comparisons, and parameter exclusions are proved formally.
-- **Discrepancies**: Several algebraic misprints, absolute-value/domain assumptions, and normalization discrepancies in `arXiv:2409.17031v1` are repaired cleanly in the main theorems and refuted with compiling counterexamples in [`ErrataCounterexamples.lean`](Papers/arxiv_2409_17031/ErrataCounterexamples.lean); see [Formalization Notes](#formalization-notes).
+- **Analytical Scope**: The formalization covers the metric ansatz of Section 2 (`arXiv:2409.17031v2`, taken from the weak-coupling perturbative field-equation solution cited in the paper), the full horizon and infinite-redshift cubic classification, the `(3, 1)` Lorentzian metric and Lagrangian geodesic formalism of Section 3, radial null geodesics and Lauricella Euler integral formulas of Section 3.1, photon sphere / circular periods / effective potential turning points / OFK & OSK angular trajectories / gravitational light deflection `\hat{υ}` / critical orbit divergence of Section 3.2, and EHT M87* and Sgr A* shadow diameter constraints of Section 4. Numerical curve plotting and numerical root-inversion interpolation for Figures 1–11 are outside theorem scope, while the underlying analytical inequalities, monotonicities, asymptotic comparisons, and parameter exclusions are proved formally.
+- **Discrepancies**: Several algebraic misprints, absolute-value/domain assumptions, and normalization discrepancies in `arXiv:2409.17031v2` are repaired cleanly in the main theorems and refuted with compiling counterexamples in [`ErrataCounterexamples.lean`](Papers/arxiv_2409_17031/ErrataCounterexamples.lean); see [Formalization Notes](#formalization-notes).
 
 ## Module Map
 
@@ -45,7 +47,7 @@ Lean 4 formalization of Mohsen Fathi, J. R. Villanueva, Thiago R. P. Caramês, a
 
 ## Formalization Notes
 
-This document records algebraic misprints, sign/normalization slips, and overbroad boundary statements observed during the Lean 4 formalization of Mohsen Fathi, J. R. Villanueva, Thiago R. P. Caramês, and Alejandro Morales-Díaz, *"Null geodesics around a black hole with weakly coupled global monopole charge"* (`arXiv:2409.17031v1`, `Article_main.tex`). Each item below is accompanied by a compiling formal counterexample on `MonopoleBHParams` (verified under standard Lean axioms) and the corresponding repaired statement in `Papers.arxiv_2409_17031`.
+This document records algebraic misprints, sign/normalization slips, and overbroad boundary statements observed during the Lean 4 formalization of Mohsen Fathi, J. R. Villanueva, Thiago R. P. Caramês, and Alejandro Morales-Díaz, *"Null geodesics around a black hole with weakly coupled global monopole charge"* (`arXiv:2409.17031v2`, `Article_main.tex`). Each item below is accompanied by a compiling formal counterexample on `MonopoleBHParams` (verified under standard Lean axioms) and the corresponding repaired statement in `Papers.arxiv_2409_17031`.
 
 ---
 

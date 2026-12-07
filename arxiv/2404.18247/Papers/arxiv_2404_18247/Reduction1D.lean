@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gabriel Lopes Cardoso, Damián Mayorga Peña,
    Suresh Nampuri, "Classical integrability in the presence of a cosmological constant: analytic
-   and machine learning results", arXiv:2404.18247 (v1), https://arxiv.org/abs/2404.18247, DOI:
+   and machine learning results", arXiv:2404.18247 (v3), https://arxiv.org/abs/2404.18247, DOI:
    https://doi.org/10.1002/prop.202400267. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
-# 1D Effective Action, 4D-to-2D Consistency, and Field Equations (`arXiv:2404.18247v1`)
+# 1D Effective Action, 4D-to-2D Consistency, and Field Equations (`arXiv:2404.18247v3`)
 
 Formalization of the one-dimensional reduction of 4D Einstein–Maxwell-scalar theory, boundary and
 constant-shift invariance, Euler–Lagrange equations and energy constancy `H = β`, and the
@@ -32,7 +32,7 @@ standard Lean axioms; see `Integrability1D` for canonical Lax pairs and `Π_I` c
 
 ## Source correspondence
 
-- `fortschr.tex` (`arXiv:2404.18247v1`), Section `\ref{sec:red1d}`
+- `fortschr.tex` (`arXiv:2404.18247v3`), Section `\ref{sec:red1d}`
   (lines `862-951`).
 
 ## Formalization Notes

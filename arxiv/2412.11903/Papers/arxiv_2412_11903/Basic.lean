@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Valentin Vankov Iliev, "On the Protection
-   Against Noise for Measurement-Based Quantum Computation", arXiv:2412.11903 (v1),
+   Against Noise for Measurement-Based Quantum Computation", arXiv:2412.11903 (v2),
    https://arxiv.org/abs/2412.11903. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Section 1 (`\label{1}`, `\label{1.1}`, `\label{1.5}`) of
 Valentin Vankov Iliev, *On the Protection Against Noise for Measurement-Based Quantum Computation*
-(`arXiv:2412.11903v1`):
+(`arXiv:2412.11903v2`):
 
 1. The index group $\mathbb{Z}_2 = \{0, 1\}$ (`ZMod 2`), eigenvalue signs $\lambda_k = (-1)^k$
    (`spinEigenvalue`), Kronecker delta (`kroneckerDelta`), indexed trigonometric functions
@@ -64,7 +64,7 @@ Valentin Vankov Iliev, *On the Protection Against Noise for Measurement-Based Qu
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2412.11903v1`, `\label{1}`, `\label{1.1}`,
+- `main.tex` (`arXiv:2412.11903v2`, `\label{1}`, `\label{1.1}`,
   `\label{1.5}`):
   - Kronecker delta, $\mathbb{Z}_2$, $\lambda_k$: `kroneckerDelta`, `spinEigenvalue`
   - $\mathcal{H}$, $\{|0\rangle, |1\rangle\}$, $\sigma_1, \sigma_2, \sigma_3, H$:

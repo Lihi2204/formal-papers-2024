@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "Papers.arxiv_2411_19152"
-  description: "Lean 4 formalization of \"Universal approximation of continuous functions with minimal quantum circuits\" (arXiv:2411.19152v1)."
+  description: "Lean 4 formalization of \"Universal approximation of continuous functions with minimal quantum circuits\" (arXiv:2411.19152v3)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -23,10 +23,10 @@ sources:
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2024
-    url: "https://arxiv.org/abs/2411.19152v1"
+    url: "https://arxiv.org/abs/2411.19152v3"
     source_category: "arxiv"
     arxiv: "2411.19152"
-    arxiv_version: "v1"
+    arxiv_version: "v3"
     doi: "10.1103/t49h-jmty"
     language: "en"
     note: "Formalized from the 2024 arXiv preprint (arXiv:2411.19152v1, open-access under CC-BY-4.0: https://creativecommons.org/licenses/by/4.0/); published in Physical Review A in 2025 (DOI: 10.1103/t49h-jmty)."

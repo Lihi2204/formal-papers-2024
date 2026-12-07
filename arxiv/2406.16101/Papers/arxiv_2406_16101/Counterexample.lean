@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zejun Huang and Zhenhua Lyu, "Extremal
    digraphs containing at most $t$ paths of length 2 with the same endpoints", arXiv:2406.16101
-   (v1), https://arxiv.org/abs/2406.16101v1. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2406.16101v2. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4 (licensed under
@@ -19,7 +19,7 @@ public import Papers.arxiv_2406_16101.Defs
 This module establishes a sharp missing-arc lower bound for loopless $P_{t+1, 2}$-free digraphs of
 order $n = t + 6$ and uses it to refute the literal parameter range $n \ge t + 6$ stated in Lemma 3
 (`\label{lemma03}`) of Zejun Huang and Zhenhua Lyu, *Extremal digraphs containing at most $t$ paths
-of length 2 with the same endpoints* (`arXiv:2406.16101v1`), for every integer $t \ge 7$ (with
+of length 2 with the same endpoints* (`arXiv:2406.16101v2`), for every integer $t \ge 7$ (with
 smallest witness $t = 7, n = 13$):
 
 1. **Boundary evaluations at $n = t + 6$**:
@@ -69,7 +69,7 @@ smallest witness $t = 7, n = 13$):
 
 ## Source correspondence
 
-- `pk20240623.tex` (`arXiv:2406.16101v1`):
+- `pk20240623.tex` (`arXiv:2406.16101v2`):
   - Section 2, Lemma 3 (`\label{lemma03}`, Eq. (2.2) `\label{equ666}`, lines 186–225):
     counterexample analysis for the boundary order $n = t + 6$ ($t \ge 7$) and concrete witness
     $(t, n) = (7, 13)$ (see `Papers/arxiv_2406_16101/README.md` for details).

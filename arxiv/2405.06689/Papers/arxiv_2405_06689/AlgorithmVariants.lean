@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mikoto Kudo, Youhei Akimoto, "Policy
-   Iteration for Two-Player General-Sum Stochastic Stackelberg Games", arXiv:2405.06689 (v1),
-   https://arxiv.org/abs/2405.06689v1. Original paper copyright (c) 2026 the author(s), licensed
+   Iteration for Two-Player General-Sum Stochastic Stackelberg Games", arXiv:2405.06689 (v2),
+   https://arxiv.org/abs/2405.06689v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,7 +18,7 @@ import Mathlib.Tactic.Linarith
 # Practical Policy Iteration, Backtracking, and Policy Teaching Application
 
 Formalization of Appendices G, H, and J of Kudo and Akimoto,
-*Policy Iteration for Two-Player General-Sum Stochastic Stackelberg Games* (`arXiv:2405.06689v1`):
+*Policy Iteration for Two-Player General-Sum Stochastic Stackelberg Games* (`arXiv:2405.06689v2`):
 best-response region splitting and Algorithm 2, backtracking
 policy iteration Algorithm 3, and single-agent follower MDP / weighted
 scalarization analysis for Policy Teaching.
@@ -48,7 +48,7 @@ scalarization analysis for Policy Teaching.
 
 ## Formalization Notes
 
-In `arXiv:2405.06689v1`, line `\label{algo:l9}` of Algorithm 3 invokes
+In `arXiv:2405.06689v2`, line `\label{algo:l9}` of Algorithm 3 invokes
 `\label{thrm:lemma_impliesPO}`; `satisfiesPOSufficientCond` unconditionally certifies
 undominatedness in `reachableValues G` and certifies `IsPOPolicy G` under
 `IsClosed (reachableValues G)`. See `README.md#formalization-notes`.

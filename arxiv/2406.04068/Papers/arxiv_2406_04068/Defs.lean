@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Muthu Chidambaram, Rong Ge, "Reassessing
    How to Compare and Improve the Calibration of Machine Learning Models", arXiv:2406.04068
-   (v1), https://arxiv.org/abs/2406.04068v1. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2406.04068v2. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
 
 This module formalizes Section 2 (`sec:prelim`) and Section 3 (`sec:pitfalls`) of
 Chidambaram and Ge (2024), *"Reassessing How to Compare and Improve the Calibration of Machine
-Learning Models"* (`arXiv:2406.04068v1`):
+Learning Models"* (`arXiv:2406.04068v2`):
 
 1. Canonical simplex carriers `simplexSet`, one-hot label vectors `oneHotSimplex`, marginal
    distributions `marginalVec`, and regular conditional probability vectors `condProbVec`.
@@ -37,7 +37,7 @@ Learning Models"* (`arXiv:2406.04068v1`):
    `mrr_isConfCalibrated`, `mrr_ece_eq_zero`, `mrrSimplexPredictor`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped BigOperators ENNReal NNReal Topology
@@ -48,7 +48,7 @@ section Simplex
 
 /-- The $(k - 1)$-dimensional probability simplex $\Delta^{k - 1} \subset \mathbb{R}^k$,
 represented inside `EuclideanSpace ℝ (Fin k)` via `ProbabilityTheory.IsProbDist`. -/
-def simplexSet (k : ℕ) : Set (EuclideanSpace ℝ (Fin k)) :=
+@[expose] def simplexSet (k : ℕ) : Set (EuclideanSpace ℝ (Fin k)) :=
   {v | IsProbDist (WithLp.ofLp v)}
 
 @[simp]
@@ -148,7 +148,7 @@ section MarginalAndConditionalVectors
 variable {Ω α : Type*} [MeasurableSpace Ω] [MeasurableSpace α]
 
 /-- Marginal label distribution vector $\pi_Y \in \Delta^{k - 1}$. -/
-noncomputable def marginalVec (μ : Measure Ω) {k : ℕ} (Y : Ω → Fin k) :
+@[expose] noncomputable def marginalVec (μ : Measure Ω) {k : ℕ} (Y : Ω → Fin k) :
     EuclideanSpace ℝ (Fin k) :=
   WithLp.toLp 2 (fun i : Fin k ↦ (μ.map Y).real {i})
 
@@ -192,7 +192,7 @@ lemma integral_oneHotSimplex_eq_marginalVec (μ : Measure Ω) [IsFiniteMeasure �
 
 /-- Regular conditional label distribution vector $\pi_{Y \mid X = x} \in \Delta^{k - 1}$ for
 nonempty label space `[NeZero k]`. -/
-noncomputable def condProbVec (μ : Measure Ω) [IsFiniteMeasure μ] (X : Ω → α)
+@[expose] noncomputable def condProbVec (μ : Measure Ω) [IsFiniteMeasure μ] (X : Ω → α)
     {k : ℕ} [NeZero k] (Y : Ω → Fin k) (x : α) : EuclideanSpace ℝ (Fin k) :=
   WithLp.toLp 2 (fun i : Fin k ↦ (condDistrib Y X μ x).real {i})
 
@@ -274,11 +274,13 @@ end MarginalAndConditionalVectors
 section StandardConfidenceAndClassifier
 
 /-- Maximum predicted probability $\max_i z_i$ for standard confidence calibration. -/
+@[expose]
 noncomputable def standardConfidence {k : ℕ} [NeZero k] (z : EuclideanSpace ℝ (Fin k)) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty (fun i ↦ z i)
 
 /-- Deterministic tie-broken top-class predictor $\arg\max_i z_i$ choosing the smallest
 maximizing index. -/
+@[expose]
 noncomputable def standardClassifier {k : ℕ} [NeZero k] (z : EuclideanSpace ℝ (Fin k)) : Fin k :=
   (Finset.univ.filter (fun i : Fin k ↦ z i = standardConfidence z)).min' <| by
     obtain ⟨i, _, hi⟩ := Finset.exists_mem_eq_sup' Finset.univ_nonempty (fun i : Fin k ↦ z i)
@@ -356,8 +358,8 @@ section CalibrationDefinitions
 
 variable {Ω α : Type*} [MeasurableSpace Ω] [MeasurableSpace α]
 
-/-- Full calibration (`\eqref{calcondition}`): $\mathbb{P}(Y \mid g(X) = v) = v$. -/
-def IsFullCalibrated (μ : Measure Ω) [IsFiniteMeasure μ] (X : Ω → α)
+/-- Full calibration (Eq. (2.1)): $\mathbb{P}(Y \mid g(X) = v) = v$. -/
+@[expose] def IsFullCalibrated (μ : Measure Ω) [IsFiniteMeasure μ] (X : Ω → α)
     {k : ℕ} [NeZero k] (Y : Ω → Fin k) (g : α → EuclideanSpace ℝ (Fin k)) : Prop :=
   ∀ᵐ ω ∂μ, condProbVec μ (fun ω' ↦ g (X ω')) Y (g (X ω)) = g (X ω)
 
@@ -384,9 +386,9 @@ lemma isFullCalibrated_iff_map_ae (μ : Measure Ω) [IsFiniteMeasure μ] {X : Ω
     measurableSet_eq_fun (measurable_condProbVec _ _ _) measurable_id
   exact (ae_map_iff hgX hset (p := fun v ↦ condProbVec μ (fun ω' ↦ g (X ω')) Y v = v)).symm
 
-/-- Confidence calibration (`\eqref{confcal}`):
+/-- Confidence calibration (Eq. (2.2)):
 $\mathbb{P}(Y = c(g(X)) \mid h(g(X)) = p) = p$. -/
-def IsConfCalibrated (μ : Measure Ω) [IsFiniteMeasure μ] (X : Ω → α)
+@[expose] def IsConfCalibrated (μ : Measure Ω) [IsFiniteMeasure μ] (X : Ω → α)
     {k : ℕ} (Y : Ω → Fin k) (g : α → EuclideanSpace ℝ (Fin k))
     (c : EuclideanSpace ℝ (Fin k) → Fin k) (h : EuclideanSpace ℝ (Fin k) → ℝ) : Prop :=
   ∀ᵐ ω ∂μ,
@@ -394,7 +396,7 @@ def IsConfCalibrated (μ : Measure Ω) [IsFiniteMeasure μ] (X : Ω → α)
       (h (g (X ω)))).real {true} = h (g (X ω))
 
 /-- Indicator random variable $\mathbf{1}_{Y = c(g(X))}$ valued in $\mathbb{R}$. -/
-noncomputable def accuracyIndicator {k : ℕ} (X : Ω → α) (Y : Ω → Fin k)
+@[expose] noncomputable def accuracyIndicator {k : ℕ} (X : Ω → α) (Y : Ω → Fin k)
     (g : α → EuclideanSpace ℝ (Fin k)) (c : EuclideanSpace ℝ (Fin k) → Fin k) (ω : Ω) : ℝ :=
   if Y ω = c (g (X ω)) then 1 else 0
 
@@ -459,9 +461,9 @@ lemma isConfCalibrated_iff_condExp (μ : Measure Ω) [IsFiniteMeasure μ] {X : �
   · exact hcd.symm.trans H
   · exact hcd.trans H
 
-/-- $L^q$ Expected Calibration Error (`\eqref{ecedef}`), raised to power $q$:
+/-- $L^q$ Expected Calibration Error (Eq. (2.3)), raised to power $q$:
 $\mathbb{E}[|\mathbb{P}(Y = c(X) \mid h(X)) - h(X)|^q]$. -/
-noncomputable def confLqECE (q : ℕ) (μ : Measure Ω) (X : Ω → α) {k : ℕ} (Y : Ω → Fin k)
+@[expose] noncomputable def confLqECE (q : ℕ) (μ : Measure Ω) (X : Ω → α) {k : ℕ} (Y : Ω → Fin k)
     (g : α → EuclideanSpace ℝ (Fin k)) (c : EuclideanSpace ℝ (Fin k) → Fin k)
     (h : EuclideanSpace ℝ (Fin k) → ℝ) : ℝ :=
   ∫ ω, |μ[accuracyIndicator X Y g c |
@@ -476,9 +478,9 @@ lemma confLqECE_def (q : ℕ) (μ : Measure Ω) (X : Ω → α) {k : ℕ} (Y : �
           MeasurableSpace.comap (fun ω' ↦ h (g (X ω'))) inferInstance] ω - h (g (X ω))| ^ q ∂μ :=
   rfl
 
-/-- $L^1$ Expected Calibration Error (`\eqref{ecedef}`):
+/-- $L^1$ Expected Calibration Error (Eq. (2.3)):
 $\mathrm{ECE}_\pi(c, h, g) = \mathbb{E}[|\mathbb{P}(Y = c(X) \mid h(X)) - h(X)|]$. -/
-noncomputable def ece (μ : Measure Ω) (X : Ω → α) {k : ℕ} (Y : Ω → Fin k)
+@[expose] noncomputable def ece (μ : Measure Ω) (X : Ω → α) {k : ℕ} (Y : Ω → Fin k)
     (g : α → EuclideanSpace ℝ (Fin k)) (c : EuclideanSpace ℝ (Fin k) → Fin k)
     (h : EuclideanSpace ℝ (Fin k) → ℝ) : ℝ :=
   confLqECE 1 μ X Y g c h
@@ -505,7 +507,7 @@ lemma confLqECE_eq_integral_condDistrib (q : ℕ) (μ : Measure Ω) [IsFiniteMea
 
 /-- Full multi-class $L^q$ Expected Calibration Error (raised to power $q$, Proposition `lpece`):
 $\mathbb{E}[\|\mathbb{E}[e_Y \mid g(X)] - g(X)\|_q^q]$. -/
-noncomputable def fullLqECE (q : ℕ) (μ : Measure Ω) (X : Ω → α) {k : ℕ} (Y : Ω → Fin k)
+@[expose] noncomputable def fullLqECE (q : ℕ) (μ : Measure Ω) (X : Ω → α) {k : ℕ} (Y : Ω → Fin k)
     (g : α → EuclideanSpace ℝ (Fin k)) : ℝ :=
   ∫ ω, ∑ i : Fin k,
     |μ[fun ω' ↦ oneHotSimplex (Y ω') |
@@ -544,18 +546,19 @@ section ProperScoringRules
 
 /-- A real-valued scoring rule `S : Δ^{k-1} × Δ^{k-1} → ℝ` is proper on `simplexSet k` if
 $S(u, u) \ge S(u, v)$ for all $u, v \in \Delta^{k-1}$. -/
-def IsProperScoringRule (k : ℕ) (S : EuclideanSpace ℝ (Fin k) → EuclideanSpace ℝ (Fin k) → ℝ) :
-    Prop :=
+@[expose] def IsProperScoringRule (k : ℕ)
+    (S : EuclideanSpace ℝ (Fin k) → EuclideanSpace ℝ (Fin k) → ℝ) : Prop :=
   ∀ u ∈ simplexSet k, ∀ v ∈ simplexSet k, S u v ≤ S u u
 
 /-- A scoring rule `S` is strictly proper on `simplexSet k` if it is proper and $S(u, v) = S(u, u)$
 implies $v = u$ for $u, v \in \Delta^{k-1}$. -/
-def IsStrictlyProperScoringRule (k : ℕ)
+@[expose] def IsStrictlyProperScoringRule (k : ℕ)
     (S : EuclideanSpace ℝ (Fin k) → EuclideanSpace ℝ (Fin k) → ℝ) : Prop :=
   IsProperScoringRule k S ∧ ∀ u ∈ simplexSet k, ∀ v ∈ simplexSet k, S u v = S u u → v = u
 
 /-- Divergence $d_S(u, v) = S(u, u) - S(u, v)$ associated with a scoring rule $S$. -/
-def scoreDivergence {k : ℕ} (S : EuclideanSpace ℝ (Fin k) → EuclideanSpace ℝ (Fin k) → ℝ)
+@[expose] def scoreDivergence {k : ℕ}
+    (S : EuclideanSpace ℝ (Fin k) → EuclideanSpace ℝ (Fin k) → ℝ)
     (u v : EuclideanSpace ℝ (Fin k)) : ℝ :=
   S u u - S u v
 
@@ -572,6 +575,16 @@ lemma scoreDivergence_eq_zero_iff {k : ℕ}
     (hu : u ∈ simplexSet k) (hv : v ∈ simplexSet k) :
     scoreDivergence S u v = 0 ↔ v = u :=
   ⟨fun h ↦ hS.2 u hu v hv (sub_eq_zero.mp h).symm, fun h ↦ by simp [scoreDivergence, h]⟩
+
+/-- The negative squared Euclidean distance (negative Brier score) $S(u, v) = -\|u - v\|^2$ is a
+strictly proper scoring rule on `simplexSet k`. -/
+lemma negSqNorm_isStrictlyProperScoringRule (k : ℕ) :
+    IsStrictlyProperScoringRule k (fun u v ↦ -‖u - v‖ ^ 2) := by
+  refine ⟨fun u _ v _ ↦ ?_, fun u _ v _ h ↦ ?_⟩
+  · simp
+  · simp only [sub_self, norm_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow,
+      neg_zero, neg_eq_zero, sq_eq_zero_iff, norm_eq_zero, sub_eq_zero] at h
+    exact h.symm
 
 end ProperScoringRules
 
@@ -591,13 +604,13 @@ theorem constPredictor_isFullCalibrated (μ : Measure Ω) [IsProbabilityMeasure 
     hm_const, condExp_bot, integral_oneHotSimplex_eq_marginalVec μ hY]
 
 /-- Mean Replacement Recalibration (MRR) confidence function $h(z) = \mathbb{P}(Y = c(g(X)))$. -/
-noncomputable def mrrConfidence (μ : Measure Ω) {k : ℕ} (X : Ω → α) (Y : Ω → Fin k)
+@[expose] noncomputable def mrrConfidence (μ : Measure Ω) {k : ℕ} (X : Ω → α) (Y : Ω → Fin k)
     (g : α → EuclideanSpace ℝ (Fin k)) (c : EuclideanSpace ℝ (Fin k) → Fin k) :
     EuclideanSpace ℝ (Fin k) → ℝ :=
   fun _ ↦ μ.real {ω | Y ω = c (g (X ω))}
 
 omit [MeasurableSpace α] in
-/-- MRR achieves exact confidence calibration (`\eqref{trivialcal}`). -/
+/-- MRR achieves exact confidence calibration (Eq. (3.1)). -/
 theorem mrr_isConfCalibrated (μ : Measure Ω) [IsProbabilityMeasure μ] {X : Ω → α}
     {k : ℕ} {Y : Ω → Fin k} (hY : Measurable Y) {g : α → EuclideanSpace ℝ (Fin k)}
     {c : EuclideanSpace ℝ (Fin k) → Fin k} (hcX : Measurable (fun ω ↦ c (g (X ω)))) :
@@ -617,7 +630,7 @@ theorem mrr_isConfCalibrated (μ : Measure Ω) [IsProbabilityMeasure μ] {X : Ω
   rfl
 
 omit [MeasurableSpace α] in
-/-- MRR has zero Expected Calibration Error (`\eqref{trivialcal}`). -/
+/-- MRR has zero Expected Calibration Error (Eq. (3.1)). -/
 theorem mrr_ece_eq_zero (μ : Measure Ω) [IsProbabilityMeasure μ] {X : Ω → α}
     {k : ℕ} {Y : Ω → Fin k} (hY : Measurable Y) {g : α → EuclideanSpace ℝ (Fin k)}
     {c : EuclideanSpace ℝ (Fin k) → Fin k} (hcX : Measurable (fun ω ↦ c (g (X ω)))) :
@@ -631,7 +644,7 @@ theorem mrr_ece_eq_zero (μ : Measure Ω) [IsProbabilityMeasure μ] {X : Ω → 
 
 /-- Simplex embedding of an MRR predictor (Section 3): predicted class gets confidence $p$,
 and every other class gets $(1 - p)/(k - 1)$. -/
-noncomputable def mrrSimplexPredictor {k : ℕ} (c : EuclideanSpace ℝ (Fin k) → Fin k)
+@[expose] noncomputable def mrrSimplexPredictor {k : ℕ} (c : EuclideanSpace ℝ (Fin k) → Fin k)
     (p : ℝ) (z : EuclideanSpace ℝ (Fin k)) : EuclideanSpace ℝ (Fin k) :=
   WithLp.toLp 2 (fun i : Fin k ↦ if i = c z then p else (1 - p) / ((k : ℝ) - 1))
 

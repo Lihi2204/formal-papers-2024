@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ingvar Ziemann, "A Vector Bernstein
    Inequality for Self-Normalized Martingales", arXiv:2412.20949 (v1, 2024-12-30),
-   https://arxiv.org/abs/2412.20949v1. Original paper copyright (c) 2024 Ingvar Ziemann, licensed
+   https://arxiv.org/abs/2412.20949v2. Original paper copyright (c) 2024 Ingvar Ziemann, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ import TauCeti.Analysis.SpecialFunctions.Exp.QuadraticBound
 
 This file constructs finite discrete probability spaces and bounded centered martingale difference
 processes under standard Lean axioms witnessing two parameter-scaling discrepancies in
-arXiv:2412.20949v1 while satisfying all standing and local assumptions of the source paper.
+arXiv:2412.20949v2 while satisfying all standing and local assumptions of the source paper.
 
 ## Main declarations
 
@@ -58,7 +58,7 @@ arXiv:2412.20949v1 while satisfying all standing and local assumptions of the so
 ## Formalization Notes
 
 1. **Missing $\sigma_{\mathrm{var},\varepsilon}$ rescaling in `\label{thm:selfnormalizedbernstein}`
-   (arXiv:2412.20949v1, Section 1.1, lines 33–40, and Section 2.2, line 166):** Section 2.2 proves
+   (arXiv:2412.20949v2, Section 1.1, lines 33–40, and Section 2.2, line 166):** Section 2.2 proves
    the inequality under the normalization $\sigma_{\mathrm{var},\varepsilon}^2 = 1$ and notes that
    the general case follows by rescaling. Dividing the noise sequence $W_k$ (and hence $S_\tau$) by
    $\sigma_{\mathrm{var},\varepsilon} > 0$ rescales the almost-sure noise bound to
@@ -68,7 +68,7 @@ arXiv:2412.20949v1 while satisfying all standing and local assumptions of the so
    $0 < \sigma_{\mathrm{var}}^2 \ll B_W^2$, the stated probability bound can fall strictly below
    $1 - \delta$, as shown in `exists_counterexample_unrescaled_selfNormalized_bernstein` (and even
    with $\varepsilon^{-2}$ in `exists_counterexample_unrescaled_bernstein_inv_eps_sq`).
-2. **Exponent of $\varepsilon$ in the prior-ellipsoid lower bound on $V$ (arXiv:2412.20949v1,
+2. **Exponent of $\varepsilon$ in the prior-ellipsoid lower bound on $V$ (arXiv:2412.20949v2,
    Section 2.2, line 186, and Section 1.1, line 36):** Applying `\label{lem:emartingale}` across the
    prior ellipsoid $\{x \in \mathbb{R}^d : x^\top V x \le e^{-1}(d + 2)\}$ requires
    $\|\lambda\|_{B_W^2 B_X^2}^2 \le \varepsilon^2$, which corresponds to

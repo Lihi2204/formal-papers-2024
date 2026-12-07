@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nicholas P. Nurre, Saeid Tafazzol, Ehsan
    Taheri, "Expanding the Class of Quadratic Control-Lyapunov Functions for Low-Thrust
-   Trajectory Optimization", arXiv:2408.14412 (v1), https://arxiv.org/abs/2408.14412v1. Original
+   Trajectory Optimization", arXiv:2408.14412 (v2), https://arxiv.org/abs/2408.14412v2. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 # Spectral Parameterization of Symmetric Positive-Definite Weighting Matrices
 
 This module formalizes the minimal-parameter spectral construction of symmetric and symmetric
-positive-definite `N × N` weighting matrices from `arXiv:2408.14412v1`, together with surjectivity
+positive-definite `N × N` weighting matrices from `arXiv:2408.14412v2`, together with surjectivity
 under simple box constraints, non-redundancy of degrees of freedom, strict enlargement over the
 standard diagonal weighting family for `2 ≤ N`, and verification of the concrete `6 × 6` benchmark
 weighting matrices from Case E, Run 5, under standard Lean axioms.

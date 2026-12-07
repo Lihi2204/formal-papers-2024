@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Edith J. Zhang, James Scott, Qiang Du, Mason A. Porter,
-"Ginzburg--Landau Functionals in the Large-Graph Limit", arXiv:2408.00422 (v8),
+"Ginzburg--Landau Functionals in the Large-Graph Limit", arXiv:2408.00422 (v2),
 https://arxiv.org/abs/2408.00422. Original paper copyright (c) 2025 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -20,7 +20,7 @@ This module establishes narrow precompactness (Prohorov's theorem)
 for uniformly $L^\infty$-bounded Young measures and uniformly $L^1$-bounded sequences of measurable
 and step graph functions, corresponding to Lemma `\label{prohorov's theorem}` in
 Zhang--Scott--Du--Porter (*Ginzburg--Landau Functionals in the Large-Graph Limit*,
-`arXiv:2408.00422v8`).
+`arXiv:2408.00422v2`).
 
 ## Main declarations
 
@@ -38,7 +38,7 @@ Zhang--Scott--Du--Porter (*Ginzburg--Landau Functionals in the Large-Graph Limit
 ## Source correspondence
 
 Corresponds to `GL-reformatted-v8-clean-arXiv.tex`
-(`arXiv:2408.00422v8`), Section 4.4, Lemma `\label{prohorov's theorem}`.
+(`arXiv:2408.00422v2`), Section 4.4, Lemma `\label{prohorov's theorem}`.
 
 ## Formalization Notes
 

@@ -35,9 +35,8 @@ for `arXiv:2412.15142v1` under standard Lean axioms.
 
 ## Source correspondence
 
-- `SSP_MDRKreview.tex` (`arXiv:2412.15142v1`, Appendix A
-  `\label{OC-MDRK}`): `MDRKMethod.HasBSeriesOrder`, `MDRKMethod.IsOrderOne`–`Five`,
-  `MDRKMethod.printedOrderFiveTree4`.
+- `SSP_MDRKreview.tex` (`arXiv:2412.15142v1`, Appendix A): `MDRKMethod.HasBSeriesOrder`,
+  `MDRKMethod.IsOrderOne`–`Five`, `MDRKMethod.printedOrderFiveTree4`.
 
 ## Formalization Notes
 
@@ -557,27 +556,27 @@ abbrev t4_1 : ButcherTree := .node [t1, t1, t1]
 /-- The mixed 4-vertex tree `[τ, [τ]]` (order 4). -/
 abbrev t4_2 : ButcherTree := .node [t1, t2]
 /-- The 4-vertex tree `[[τ, τ]]` (order 4). -/
-abbrev t4_3 : ButcherTree := .node [t3_1]
+abbrev t43 : ButcherTree := .node [t3_1]
 /-- The tall 4-vertex tree `[[[τ]]]` (order 4). -/
-abbrev t4_4 : ButcherTree := .node [t3_2]
+abbrev t44 : ButcherTree := .node [t3_2]
 /-- The bushy 5-vertex tree `[τ, τ, τ, τ]` (order 5). -/
 abbrev t5_1 : ButcherTree := .node [t1, t1, t1, t1]
 /-- The 5-vertex tree `[τ, τ, [τ]]` (order 5). -/
 abbrev t5_2 : ButcherTree := .node [t1, t1, t2]
 /-- The 5-vertex tree `[τ, [τ, τ]]` (order 5). -/
-abbrev t5_3 : ButcherTree := .node [t1, t3_1]
+abbrev t53 : ButcherTree := .node [t1, t3_1]
 /-- The 5-vertex tree `[τ, [[τ]]]` (order 5). -/
-abbrev t5_4 : ButcherTree := .node [t1, t3_2]
+abbrev t54 : ButcherTree := .node [t1, t3_2]
 /-- The 5-vertex tree `[[τ], [τ]]` (order 5). -/
-abbrev t5_5 : ButcherTree := .node [t2, t2]
+abbrev t55 : ButcherTree := .node [t2, t2]
 /-- The 5-vertex tree `[[τ, τ, τ]]` (order 5). -/
-abbrev t5_6 : ButcherTree := .node [t4_1]
+abbrev t56 : ButcherTree := .node [t4_1]
 /-- The 5-vertex tree `[[τ, [τ]]]` (order 5). -/
-abbrev t5_7 : ButcherTree := .node [t4_2]
+abbrev t57 : ButcherTree := .node [t4_2]
 /-- The 5-vertex tree `[[[τ, τ]]]` (order 5). -/
-abbrev t5_8 : ButcherTree := .node [t4_3]
+abbrev t58 : ButcherTree := .node [t43]
 /-- The tall 5-vertex tree `[[[[τ]]]]` (order 5). -/
-abbrev t5_9 : ButcherTree := .node [t4_4]
+abbrev t59 : ButcherTree := .node [t44]
 
 /-- Closed-form `treeWeight` on the bushy tree `ButcherTreeOps.bushyTree n`. -/
 theorem treeWeight_bushyTree (M : MDRKMethod s) (n : ℕ) :
@@ -627,20 +626,20 @@ lemma stageTreeWeight_t4_2 (M : MDRKMethod s) :
   · rw [t1, ButcherTreeOps.derivProdSum_leaf_cons]
     simp [stageTreeWeight_t2, t2, sq]; ring
 
-/-- Formula for `stageTreeWeight` on `t4_3`. -/
+/-- Formula for `stageTreeWeight` on `t43`. -/
 lemma stageTreeWeight_t4_3 (M : MDRKMethod s) :
-    M.stageTreeWeight t4_3 =
+    M.stageTreeWeight t43 =
       M.A *ᵥ (M.A *ᵥ (M.c ^ 2) + (2 : ℝ) • (M.Adot *ᵥ M.c)) + M.Adot *ᵥ (M.c ^ 2) := by
-  rw [t4_3, stageTreeWeight_node]; congr 1 <;> congr 1 <;> ext j
+  rw [t43, stageTreeWeight_node]; congr 1 <;> congr 1 <;> ext j
   · simp [stageTreeWeight_t3_1]
   · simp [t3_1, t1, sq]
 
-/-- Formula for `stageTreeWeight` on the order-4 tall tree `t4_4`. -/
+/-- Formula for `stageTreeWeight` on the order-4 tall tree `t44`. -/
 lemma stageTreeWeight_t4_4 (M : MDRKMethod s) :
-    M.stageTreeWeight t4_4 =
+    M.stageTreeWeight t44 =
       M.A *ᵥ (M.A *ᵥ (M.A *ᵥ M.c + M.cdot) + M.Adot *ᵥ M.c) +
         M.Adot *ᵥ (M.A *ᵥ M.c + M.cdot) := by
-  rw [t4_4, stageTreeWeight_node]; congr 1 <;> congr 1 <;> ext j
+  rw [t44, stageTreeWeight_node]; congr 1 <;> congr 1 <;> ext j
   · simp [stageTreeWeight_t3_2]
   · rw [t3_2, ButcherTreeOps.derivProdSum_cons, ButcherTreeOps.derivProdSum_nil]
     simp [stageTreeWeight_t2]
@@ -689,11 +688,11 @@ theorem treeWeight_t4_2 (M : MDRKMethod s) :
     simp [stageTreeWeight_t2, t2, sq]; ring
   rw [h1, h2, dotProduct_add, dotProduct_add, dotProduct_add]; ring
 
-/-- Closed-form `treeWeight` on `t4_3`. -/
+/-- Closed-form `treeWeight` on `t43`. -/
 theorem treeWeight_t4_3 (M : MDRKMethod s) :
-    M.treeWeight t4_3 =
+    M.treeWeight t43 =
       M.b ⬝ᵥ (M.A *ᵥ (M.c ^ 2)) + 2 * (M.b ⬝ᵥ (M.Adot *ᵥ M.c)) + M.bdot ⬝ᵥ (M.c ^ 2) := by
-  rw [t4_3, treeWeight_node]
+  rw [t43, treeWeight_node]
   have h1 : (fun j : Fin s ↦ ([t3_1].map (fun c ↦ M.stageTreeWeight c j)).prod) =
       M.A *ᵥ (M.c ^ 2) + (2 : ℝ) • (M.Adot *ᵥ M.c) := by ext j; simp [stageTreeWeight_t3_1]
   have h2 : (fun j : Fin s ↦
@@ -701,11 +700,11 @@ theorem treeWeight_t4_3 (M : MDRKMethod s) :
       M.c ^ 2 := by ext j; simp [t3_1, t1, sq]
   rw [h1, h2, dotProduct_add, dotProduct_smul, smul_eq_mul]
 
-/-- Closed-form `treeWeight` on `t4_4`. -/
+/-- Closed-form `treeWeight` on `t44`. -/
 theorem treeWeight_t4_4 (M : MDRKMethod s) :
-    M.treeWeight t4_4 = M.b ⬝ᵥ (M.A *ᵥ (M.A *ᵥ M.c)) + M.b ⬝ᵥ (M.A *ᵥ M.cdot) +
+    M.treeWeight t44 = M.b ⬝ᵥ (M.A *ᵥ (M.A *ᵥ M.c)) + M.b ⬝ᵥ (M.A *ᵥ M.cdot) +
       M.b ⬝ᵥ (M.Adot *ᵥ M.c) + M.bdot ⬝ᵥ (M.A *ᵥ M.c) + M.bdot ⬝ᵥ M.cdot := by
-  rw [t4_4, treeWeight_node]
+  rw [t44, treeWeight_node]
   have h1 : (fun j : Fin s ↦ ([t3_2].map (fun c ↦ M.stageTreeWeight c j)).prod) =
       M.A *ᵥ (M.A *ᵥ M.c) + M.A *ᵥ M.cdot + M.Adot *ᵥ M.c := by
     ext j; simp [stageTreeWeight_t3_2, Matrix.mulVec_add]
@@ -741,11 +740,11 @@ theorem treeWeight_t5_2 (M : MDRKMethod s) :
     simp [t2, pow_succ]; ring
   rw [h1, h2]; simp only [dotProduct_add, dotProduct_smul, smul_eq_mul]; ring
 
-/-- Closed-form `treeWeight` on `t5_3`. -/
+/-- Closed-form `treeWeight` on `t53`. -/
 theorem treeWeight_t5_3 (M : MDRKMethod s) :
-    M.treeWeight t5_3 = M.b ⬝ᵥ (M.c * (M.A *ᵥ (M.c ^ 2))) + 2 * (M.b ⬝ᵥ (M.c * (M.Adot *ᵥ M.c))) +
+    M.treeWeight t53 = M.b ⬝ᵥ (M.c * (M.A *ᵥ (M.c ^ 2))) + 2 * (M.b ⬝ᵥ (M.c * (M.Adot *ᵥ M.c))) +
       M.bdot ⬝ᵥ (M.c ^ 3) + M.bdot ⬝ᵥ (M.A *ᵥ (M.c ^ 2)) + 2 * (M.bdot ⬝ᵥ (M.Adot *ᵥ M.c)) := by
-  rw [t5_3, treeWeight_node]
+  rw [t53, treeWeight_node]
   have h1 : (fun j : Fin s ↦ ([t1, t3_1].map (fun c ↦ M.stageTreeWeight c j)).prod) =
       M.c * (M.A *ᵥ (M.c ^ 2)) + (2 : ℝ) • (M.c * (M.Adot *ᵥ M.c)) := by
     ext j; simp [t1, stageTreeWeight_t3_1, mul_add]; ring
@@ -760,9 +759,9 @@ theorem treeWeight_t5_3 (M : MDRKMethod s) :
     simp [t3_1, pow_succ]; ring
   rw [h1, h2]; simp only [dotProduct_add, dotProduct_smul, smul_eq_mul]; ring
 
-/-- Closed-form `treeWeight` on `t5_4`. -/
-theorem treeWeight_t5_4 (M : MDRKMethod s) : M.treeWeight t5_4 = M.trueOrderFiveTree4 := by
-  rw [t5_4, treeWeight_node, trueOrderFiveTree4]
+/-- Closed-form `treeWeight` on `t54`. -/
+theorem treeWeight_t5_4 (M : MDRKMethod s) : M.treeWeight t54 = M.trueOrderFiveTree4 := by
+  rw [t54, treeWeight_node, trueOrderFiveTree4]
   have h1 : (fun j : Fin s ↦ ([t1, t3_2].map (fun c ↦ M.stageTreeWeight c j)).prod) =
       M.c * (M.A *ᵥ (M.A *ᵥ M.c)) + M.c * (M.A *ᵥ M.cdot) + M.c * (M.Adot *ᵥ M.c) := by
     ext j; simp [t1, stageTreeWeight_t3_2, Matrix.mulVec_add]; ring
@@ -778,12 +777,12 @@ theorem treeWeight_t5_4 (M : MDRKMethod s) : M.treeWeight t5_4 = M.trueOrderFive
     simp [stageTreeWeight_t2, Matrix.mulVec_add]; ring
   rw [h1, h2]; simp only [dotProduct_add]; ring
 
-/-- Closed-form `treeWeight` on `t5_5`. -/
+/-- Closed-form `treeWeight` on `t55`. -/
 theorem treeWeight_t5_5 (M : MDRKMethod s) :
-    M.treeWeight t5_5 = M.b ⬝ᵥ ((M.A *ᵥ M.c) ^ 2) + 2 * (M.b ⬝ᵥ (M.cdot * (M.A *ᵥ M.c))) +
+    M.treeWeight t55 = M.b ⬝ᵥ ((M.A *ᵥ M.c) ^ 2) + 2 * (M.b ⬝ᵥ (M.cdot * (M.A *ᵥ M.c))) +
       M.b ⬝ᵥ (M.cdot ^ 2) + 2 * (M.bdot ⬝ᵥ (M.c * (M.A *ᵥ M.c))) +
       2 * (M.bdot ⬝ᵥ (M.c * M.cdot)) := by
-  rw [t5_5, treeWeight_node]
+  rw [t55, treeWeight_node]
   have h1 : (fun j : Fin s ↦ ([t2, t2].map (fun c ↦ M.stageTreeWeight c j)).prod) =
       (M.A *ᵥ M.c) ^ 2 + (2 : ℝ) • (M.cdot * (M.A *ᵥ M.c)) + M.cdot ^ 2 := by
     ext j; simp [stageTreeWeight_t2, sq]; ring
@@ -797,11 +796,11 @@ theorem treeWeight_t5_5 (M : MDRKMethod s) :
     rw [← t2, stageTreeWeight_t2]; simp; ring
   rw [h1, h2]; simp only [dotProduct_add, dotProduct_smul, smul_eq_mul]; ring
 
-/-- Closed-form `treeWeight` on `t5_6`. -/
+/-- Closed-form `treeWeight` on `t56`. -/
 theorem treeWeight_t5_6 (M : MDRKMethod s) :
-    M.treeWeight t5_6 =
+    M.treeWeight t56 =
       M.b ⬝ᵥ (M.A *ᵥ (M.c ^ 3)) + 3 * (M.b ⬝ᵥ (M.Adot *ᵥ (M.c ^ 2))) + M.bdot ⬝ᵥ (M.c ^ 3) := by
-  rw [t5_6, treeWeight_node]
+  rw [t56, treeWeight_node]
   have h1 : (fun j : Fin s ↦ ([t4_1].map (fun c ↦ M.stageTreeWeight c j)).prod) =
       M.A *ᵥ (M.c ^ 3) + (3 : ℝ) • (M.Adot *ᵥ (M.c ^ 2)) := by ext j; simp [stageTreeWeight_t4_1]
   have h2 : (fun j : Fin s ↦
@@ -809,12 +808,12 @@ theorem treeWeight_t5_6 (M : MDRKMethod s) :
       M.c ^ 3 := by ext j; simp [t4_1, t1]; ring
   rw [h1, h2, dotProduct_add, dotProduct_smul, smul_eq_mul]
 
-/-- Closed-form `treeWeight` on `t5_7`. -/
+/-- Closed-form `treeWeight` on `t57`. -/
 theorem treeWeight_t5_7 (M : MDRKMethod s) :
-    M.treeWeight t5_7 = M.b ⬝ᵥ (M.A *ᵥ (M.c * (M.A *ᵥ M.c))) + M.b ⬝ᵥ (M.A *ᵥ (M.c * M.cdot)) +
+    M.treeWeight t57 = M.b ⬝ᵥ (M.A *ᵥ (M.c * (M.A *ᵥ M.c))) + M.b ⬝ᵥ (M.A *ᵥ (M.c * M.cdot)) +
       M.b ⬝ᵥ (M.Adot *ᵥ (M.c ^ 2)) + M.b ⬝ᵥ (M.Adot *ᵥ (M.A *ᵥ M.c)) +
       M.b ⬝ᵥ (M.Adot *ᵥ M.cdot) + M.bdot ⬝ᵥ (M.c * (M.A *ᵥ M.c)) + M.bdot ⬝ᵥ (M.c * M.cdot) := by
-  rw [t5_7, treeWeight_node]
+  rw [t57, treeWeight_node]
   have h1 : (fun j : Fin s ↦ ([t4_2].map (fun c ↦ M.stageTreeWeight c j)).prod) =
       M.A *ᵥ (M.c * (M.A *ᵥ M.c)) + M.A *ᵥ (M.c * M.cdot) + M.Adot *ᵥ (M.c ^ 2) +
         M.Adot *ᵥ (M.A *ᵥ M.c) + M.Adot *ᵥ M.cdot := by
@@ -830,42 +829,42 @@ theorem treeWeight_t5_7 (M : MDRKMethod s) :
     rw [stageTreeWeight_t2]; simp [mul_add]
   rw [h1, h2]; simp only [dotProduct_add]; ring
 
-/-- Closed-form `treeWeight` on `t5_8`. -/
+/-- Closed-form `treeWeight` on `t58`. -/
 theorem treeWeight_t5_8 (M : MDRKMethod s) :
-    M.treeWeight t5_8 = M.b ⬝ᵥ (M.A *ᵥ (M.A *ᵥ (M.c ^ 2))) + 2 * (M.b ⬝ᵥ (M.A *ᵥ (M.Adot *ᵥ M.c))) +
+    M.treeWeight t58 = M.b ⬝ᵥ (M.A *ᵥ (M.A *ᵥ (M.c ^ 2))) + 2 * (M.b ⬝ᵥ (M.A *ᵥ (M.Adot *ᵥ M.c))) +
       M.b ⬝ᵥ (M.Adot *ᵥ (M.c ^ 2)) + M.bdot ⬝ᵥ (M.A *ᵥ (M.c ^ 2)) +
       2 * (M.bdot ⬝ᵥ (M.Adot *ᵥ M.c)) := by
-  rw [t5_8, treeWeight_node]
-  have h1 : (fun j : Fin s ↦ ([t4_3].map (fun c ↦ M.stageTreeWeight c j)).prod) =
+  rw [t58, treeWeight_node]
+  have h1 : (fun j : Fin s ↦ ([t43].map (fun c ↦ M.stageTreeWeight c j)).prod) =
       M.A *ᵥ (M.A *ᵥ (M.c ^ 2)) + (2 : ℝ) • (M.A *ᵥ (M.Adot *ᵥ M.c)) + M.Adot *ᵥ (M.c ^ 2) := by
     ext j; simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one,
       stageTreeWeight_t4_3, Matrix.mulVec_add, Matrix.mulVec_smul, Pi.add_apply, Pi.smul_apply]
   have h2 : (fun j : Fin s ↦
-      ButcherTreeOps.derivProdSum (fun d ↦ M.stageTreeWeight d j) [t4_3]) =
+      ButcherTreeOps.derivProdSum (fun d ↦ M.stageTreeWeight d j) [t43]) =
       M.A *ᵥ (M.c ^ 2) + (2 : ℝ) • (M.Adot *ᵥ M.c) := by
     ext j
-    simp only [t4_3, ButcherTreeOps.derivProdSum_cons, List.map_cons, List.map_nil,
+    simp only [t43, ButcherTreeOps.derivProdSum_cons, List.map_cons, List.map_nil,
       List.prod_cons, List.prod_nil, mul_one, ButcherTreeOps.derivProdSum_nil, mul_zero, add_zero]
     rw [stageTreeWeight_t3_1]
   rw [h1, h2]; simp only [dotProduct_add, dotProduct_smul, smul_eq_mul]; ring
 
-/-- Closed-form `treeWeight` on `t5_9`. -/
+/-- Closed-form `treeWeight` on `t59`. -/
 theorem treeWeight_t5_9 (M : MDRKMethod s) :
-    M.treeWeight t5_9 = M.b ⬝ᵥ (M.A *ᵥ (M.A *ᵥ (M.A *ᵥ M.c))) + M.b ⬝ᵥ (M.A *ᵥ (M.A *ᵥ M.cdot)) +
+    M.treeWeight t59 = M.b ⬝ᵥ (M.A *ᵥ (M.A *ᵥ (M.A *ᵥ M.c))) + M.b ⬝ᵥ (M.A *ᵥ (M.A *ᵥ M.cdot)) +
       M.b ⬝ᵥ (M.A *ᵥ (M.Adot *ᵥ M.c)) + M.b ⬝ᵥ (M.Adot *ᵥ (M.A *ᵥ M.c)) +
       M.b ⬝ᵥ (M.Adot *ᵥ M.cdot) + M.bdot ⬝ᵥ (M.A *ᵥ (M.A *ᵥ M.c)) +
       M.bdot ⬝ᵥ (M.A *ᵥ M.cdot) + M.bdot ⬝ᵥ (M.Adot *ᵥ M.c) := by
-  rw [t5_9, treeWeight_node]
-  have h1 : (fun j : Fin s ↦ ([t4_4].map (fun c ↦ M.stageTreeWeight c j)).prod) =
+  rw [t59, treeWeight_node]
+  have h1 : (fun j : Fin s ↦ ([t44].map (fun c ↦ M.stageTreeWeight c j)).prod) =
       M.A *ᵥ (M.A *ᵥ (M.A *ᵥ M.c)) + M.A *ᵥ (M.A *ᵥ M.cdot) + M.A *ᵥ (M.Adot *ᵥ M.c) +
         M.Adot *ᵥ (M.A *ᵥ M.c) + M.Adot *ᵥ M.cdot := by
     ext j; simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one,
       stageTreeWeight_t4_4, Matrix.mulVec_add, Pi.add_apply]; ring
   have h2 : (fun j : Fin s ↦
-      ButcherTreeOps.derivProdSum (fun d ↦ M.stageTreeWeight d j) [t4_4]) =
+      ButcherTreeOps.derivProdSum (fun d ↦ M.stageTreeWeight d j) [t44]) =
       M.A *ᵥ (M.A *ᵥ M.c) + M.A *ᵥ M.cdot + M.Adot *ᵥ M.c := by
     ext j
-    simp only [t4_4, ButcherTreeOps.derivProdSum_cons, List.map_cons, List.map_nil,
+    simp only [t44, ButcherTreeOps.derivProdSum_cons, List.map_cons, List.map_nil,
       List.prod_cons, List.prod_nil, mul_one, ButcherTreeOps.derivProdSum_nil, mul_zero, add_zero]
     rw [stageTreeWeight_t3_2, Matrix.mulVec_add]
   rw [h1, h2]; simp only [dotProduct_add]; ring
@@ -943,7 +942,7 @@ private lemma forall₂_isTreeIso_refl (l : List ButcherTree) :
   | cons x _ ih => exact .cons (ButcherTree.IsTreeIso.refl x) ih
 
 private lemma order_eq_four_iso {τ : ButcherTree} (h : τ.order = 4) :
-    τ.IsTreeIso t4_1 ∨ τ.IsTreeIso t4_2 ∨ τ.IsTreeIso t4_3 ∨ τ.IsTreeIso t4_4 := by
+    τ.IsTreeIso t4_1 ∨ τ.IsTreeIso t4_2 ∨ τ.IsTreeIso t43 ∨ τ.IsTreeIso t44 := by
   obtain ⟨a, cs1, rfl, ha, hsum⟩ := exists_cons_of_two_le_order h (by decide)
   cases cs1 with
   | nil =>
@@ -976,9 +975,9 @@ private lemma order_eq_four_iso {τ : ButcherTree} (h : τ.order = 4) :
       exact Or.inl (ButcherTree.IsTreeIso.refl _)
 
 private lemma order_eq_five_iso {τ : ButcherTree} (h : τ.order = 5) :
-    τ.IsTreeIso t5_1 ∨ τ.IsTreeIso t5_2 ∨ τ.IsTreeIso t5_3 ∨ τ.IsTreeIso t5_4 ∨
-      τ.IsTreeIso t5_5 ∨ τ.IsTreeIso t5_6 ∨ τ.IsTreeIso t5_7 ∨ τ.IsTreeIso t5_8 ∨
-      τ.IsTreeIso t5_9 := by
+    τ.IsTreeIso t5_1 ∨ τ.IsTreeIso t5_2 ∨ τ.IsTreeIso t53 ∨ τ.IsTreeIso t54 ∨
+      τ.IsTreeIso t55 ∨ τ.IsTreeIso t56 ∨ τ.IsTreeIso t57 ∨ τ.IsTreeIso t58 ∨
+      τ.IsTreeIso t59 := by
   obtain ⟨a, cs1, rfl, ha, hsum⟩ := exists_cons_of_two_le_order h (by decide)
   cases cs1 with
   | nil =>
@@ -1093,29 +1092,29 @@ theorem hasBSeriesOrder_four_iff (M : MDRKMethod s) :
     simp [t4_1, t1, ButcherTree.order_node, ButcherTree.order_leaf]
   have ho2 : t4_2.order = 4 := by
     simp [t4_2, t2, t1, ButcherTree.order_node, ButcherTree.order_leaf]
-  have ho3 : t4_3.order = 4 := by
-    simp [t4_3, t3_1, t1, ButcherTree.order_node, ButcherTree.order_leaf]
-  have ho4 : t4_4.order = 4 := by
-    simp [t4_4, t3_2, t2, t1, ButcherTree.order_node, ButcherTree.order_leaf]
+  have ho3 : t43.order = 4 := by
+    simp [t43, t3_1, t1, ButcherTree.order_node, ButcherTree.order_leaf]
+  have ho4 : t44.order = 4 := by
+    simp [t44, t3_2, t2, t1, ButcherTree.order_node, ButcherTree.order_leaf]
   have hd1 : t4_1.density = 4 := by
     simp [t4_1, t1, ButcherTree.density_node, ButcherTree.order_node, ButcherTree.order_leaf,
       ButcherTree.density_leaf]
   have hd2 : t4_2.density = 8 := by
     simp [t4_2, t2, t1, ButcherTree.density_node, ButcherTree.order_node, ButcherTree.order_leaf,
       ButcherTree.density_leaf]
-  have hd3 : t4_3.density = 12 := by
-    simp [t4_3, t3_1, t1, ButcherTree.density_node, ButcherTree.order_node, ButcherTree.order_leaf,
+  have hd3 : t43.density = 12 := by
+    simp [t43, t3_1, t1, ButcherTree.density_node, ButcherTree.order_node, ButcherTree.order_leaf,
       ButcherTree.density_leaf]
-  have hd4 : t4_4.density = 24 := by
-    simp [t4_4, t3_2, t2, t1, ButcherTree.density_node, ButcherTree.order_node,
+  have hd4 : t44.density = 24 := by
+    simp [t44, t3_2, t2, t1, ButcherTree.density_node, ButcherTree.order_node,
       ButcherTree.order_leaf, ButcherTree.density_leaf]
   rw [hasBSeriesOrder_succ_order_iff, hasBSeriesOrder_three_iff, isOrderFour_iff]
   refine ⟨fun ⟨h3, ht⟩ ↦ ⟨h3, ?_, ?_, ?_, ?_⟩,
       fun ⟨h3, eq1, eq2, eq3, eq4⟩ ↦ ⟨h3, fun τ hτ ↦ ?_⟩⟩
   · simpa [treeWeight_t4_1, hd1] using ht t4_1 ho1
   · simpa [treeWeight_t4_2, hd2] using ht t4_2 ho2
-  · simpa [treeWeight_t4_3, hd3] using ht t4_3 ho3
-  · simpa [treeWeight_t4_4, hd4] using ht t4_4 ho4
+  · simpa [treeWeight_t4_3, hd3] using ht t43 ho3
+  · simpa [treeWeight_t4_4, hd4] using ht t44 ho4
   · rcases order_eq_four_iso hτ with hi | hi | hi | hi <;>
       rw [M.treeWeight_iso hi, hi.density_eq]
     · simpa [treeWeight_t4_1, hd1] using eq1
@@ -1130,59 +1129,59 @@ theorem hasBSeriesOrder_five_iff (M : MDRKMethod s) :
     simp [t5_1, t1, ButcherTree.order_node, ButcherTree.order_leaf]
   have ho2 : t5_2.order = 5 := by
     simp [t5_2, t2, t1, ButcherTree.order_node, ButcherTree.order_leaf]
-  have ho3 : t5_3.order = 5 := by
-    simp [t5_3, t3_1, t1, ButcherTree.order_node, ButcherTree.order_leaf]
-  have ho4 : t5_4.order = 5 := by
-    simp [t5_4, t3_2, t2, t1, ButcherTree.order_node, ButcherTree.order_leaf]
-  have ho5 : t5_5.order = 5 := by
-    simp [t5_5, t2, t1, ButcherTree.order_node, ButcherTree.order_leaf]
-  have ho6 : t5_6.order = 5 := by
-    simp [t5_6, t4_1, t1, ButcherTree.order_node, ButcherTree.order_leaf]
-  have ho7 : t5_7.order = 5 := by
-    simp [t5_7, t4_2, t2, t1, ButcherTree.order_node, ButcherTree.order_leaf]
-  have ho8 : t5_8.order = 5 := by
-    simp [t5_8, t4_3, t3_1, t1, ButcherTree.order_node, ButcherTree.order_leaf]
-  have ho9 : t5_9.order = 5 := by
-    simp [t5_9, t4_4, t3_2, t2, t1, ButcherTree.order_node, ButcherTree.order_leaf]
+  have ho3 : t53.order = 5 := by
+    simp [t53, t3_1, t1, ButcherTree.order_node, ButcherTree.order_leaf]
+  have ho4 : t54.order = 5 := by
+    simp [t54, t3_2, t2, t1, ButcherTree.order_node, ButcherTree.order_leaf]
+  have ho5 : t55.order = 5 := by
+    simp [t55, t2, t1, ButcherTree.order_node, ButcherTree.order_leaf]
+  have ho6 : t56.order = 5 := by
+    simp [t56, t4_1, t1, ButcherTree.order_node, ButcherTree.order_leaf]
+  have ho7 : t57.order = 5 := by
+    simp [t57, t4_2, t2, t1, ButcherTree.order_node, ButcherTree.order_leaf]
+  have ho8 : t58.order = 5 := by
+    simp [t58, t43, t3_1, t1, ButcherTree.order_node, ButcherTree.order_leaf]
+  have ho9 : t59.order = 5 := by
+    simp [t59, t44, t3_2, t2, t1, ButcherTree.order_node, ButcherTree.order_leaf]
   have hd1 : t5_1.density = 5 := by
     simp [t5_1, t1, ButcherTree.density_node, ButcherTree.order_node, ButcherTree.order_leaf,
       ButcherTree.density_leaf]
   have hd2 : t5_2.density = 10 := by
     simp [t5_2, t2, t1, ButcherTree.density_node, ButcherTree.order_node, ButcherTree.order_leaf,
       ButcherTree.density_leaf]
-  have hd3 : t5_3.density = 15 := by
-    simp [t5_3, t3_1, t1, ButcherTree.density_node, ButcherTree.order_node, ButcherTree.order_leaf,
+  have hd3 : t53.density = 15 := by
+    simp [t53, t3_1, t1, ButcherTree.density_node, ButcherTree.order_node, ButcherTree.order_leaf,
       ButcherTree.density_leaf]
-  have hd4 : t5_4.density = 30 := by
-    simp [t5_4, t3_2, t2, t1, ButcherTree.density_node, ButcherTree.order_node,
+  have hd4 : t54.density = 30 := by
+    simp [t54, t3_2, t2, t1, ButcherTree.density_node, ButcherTree.order_node,
       ButcherTree.order_leaf, ButcherTree.density_leaf]
-  have hd5 : t5_5.density = 20 := by
-    simp [t5_5, t2, t1, ButcherTree.density_node, ButcherTree.order_node, ButcherTree.order_leaf,
+  have hd5 : t55.density = 20 := by
+    simp [t55, t2, t1, ButcherTree.density_node, ButcherTree.order_node, ButcherTree.order_leaf,
       ButcherTree.density_leaf]
-  have hd6 : t5_6.density = 20 := by
-    simp [t5_6, t4_1, t1, ButcherTree.density_node, ButcherTree.order_node, ButcherTree.order_leaf,
+  have hd6 : t56.density = 20 := by
+    simp [t56, t4_1, t1, ButcherTree.density_node, ButcherTree.order_node, ButcherTree.order_leaf,
       ButcherTree.density_leaf]
-  have hd7 : t5_7.density = 40 := by
-    simp [t5_7, t4_2, t2, t1, ButcherTree.density_node, ButcherTree.order_node,
+  have hd7 : t57.density = 40 := by
+    simp [t57, t4_2, t2, t1, ButcherTree.density_node, ButcherTree.order_node,
       ButcherTree.order_leaf, ButcherTree.density_leaf]
-  have hd8 : t5_8.density = 60 := by
-    simp [t5_8, t4_3, t3_1, t1, ButcherTree.density_node, ButcherTree.order_node,
+  have hd8 : t58.density = 60 := by
+    simp [t58, t43, t3_1, t1, ButcherTree.density_node, ButcherTree.order_node,
       ButcherTree.order_leaf, ButcherTree.density_leaf]
-  have hd9 : t5_9.density = 120 := by
-    simp [t5_9, t4_4, t3_2, t2, t1, ButcherTree.density_node, ButcherTree.order_node,
+  have hd9 : t59.density = 120 := by
+    simp [t59, t44, t3_2, t2, t1, ButcherTree.density_node, ButcherTree.order_node,
       ButcherTree.order_leaf, ButcherTree.density_leaf]
   rw [hasBSeriesOrder_succ_order_iff, hasBSeriesOrder_four_iff, isOrderFive_iff]
   refine ⟨fun ⟨h4, ht⟩ ↦ ⟨h4, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩,
       fun ⟨h4, eq1, eq2, eq3, eq4, eq5, eq6, eq7, eq8, eq9⟩ ↦ ⟨h4, fun τ hτ ↦ ?_⟩⟩
   · simpa [treeWeight_t5_1, hd1] using ht t5_1 ho1
   · simpa [treeWeight_t5_2, hd2] using ht t5_2 ho2
-  · simpa [treeWeight_t5_3, hd3] using ht t5_3 ho3
-  · simpa [treeWeight_t5_4, hd4] using ht t5_4 ho4
-  · simpa [treeWeight_t5_5, hd5] using ht t5_5 ho5
-  · simpa [treeWeight_t5_6, hd6] using ht t5_6 ho6
-  · simpa [treeWeight_t5_7, hd7] using ht t5_7 ho7
-  · simpa [treeWeight_t5_8, hd8] using ht t5_8 ho8
-  · simpa [treeWeight_t5_9, hd9] using ht t5_9 ho9
+  · simpa [treeWeight_t5_3, hd3] using ht t53 ho3
+  · simpa [treeWeight_t5_4, hd4] using ht t54 ho4
+  · simpa [treeWeight_t5_5, hd5] using ht t55 ho5
+  · simpa [treeWeight_t5_6, hd6] using ht t56 ho6
+  · simpa [treeWeight_t5_7, hd7] using ht t57 ho7
+  · simpa [treeWeight_t5_8, hd8] using ht t58 ho8
+  · simpa [treeWeight_t5_9, hd9] using ht t59 ho9
   · rcases order_eq_five_iso hτ with hi | hi | hi | hi | hi | hi | hi | hi | hi <;>
       rw [M.treeWeight_iso hi, hi.density_eq]
     · simpa [treeWeight_t5_1, hd1] using eq1

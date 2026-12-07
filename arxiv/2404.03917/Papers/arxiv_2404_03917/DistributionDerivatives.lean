@@ -21,10 +21,10 @@ import Papers.arxiv_2404_03917.FractionalDerivativeLp
 
 Connection between the Fourier-multiplier operators $D^\alpha$ and $\Lambda_2$ and classical
 distributional derivatives on $\mathcal{S}'(\mathbb{R}^d, \mathbb{C})$, plus the explicit
-supremum form of `\eqref{eq1.1}` and the integer-order rewrites (`main.tex` lines 113–115, 191,
+supremum form of Eq. (3) and the integer-order rewrites (`main.tex` lines 113–115, 191,
 476–479, 720–726), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
-1. **Supremum symmetry bound (`\eqref{eq1.1}`)**: `iSup_norm_opLambda_le_optimalRecoveryError`.
+1. **Supremum symmetry bound (Eq. (3))**: `iSup_norm_opLambda_le_optimalRecoveryError`.
 2. **Non-unitary Fourier transform of directional and coordinate derivatives**:
    `nonUnitaryFourierTD_lineDerivOp`, `iteratedCoordDeriv`,
    `nonUnitaryFourierTD_iteratedCoordDeriv`, and `nonUnitaryFourierTD_neg_laplacian`.
@@ -49,7 +49,7 @@ supremum form of `\eqref{eq1.1}` and the integer-order rewrites (`main.tex` line
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2404.03917`, Section 2, `\eqref{eq1.1}`,
+- `main.tex` (`arXiv:2404.03917`, Section 2, Eq. (3),
   lines 113–115): `iSup_norm_opLambda_le_optimalRecoveryError`.
 - `main.tex` (`arXiv:2404.03917`, Section 3, line 191,
   $\Lambda_2 = -\Delta$): `nonUnitaryFourierTD_neg_laplacian`,
@@ -71,11 +71,11 @@ open scoped ENNReal
 
 namespace Papers.arxiv_2404_03917
 
-/-! ### Explicit Supremum Symmetry Bound `\eqref{eq1.1}` -/
+/-! ### Explicit Supremum Symmetry Bound (Eq. (3)) -/
 
 section SymmetrySupremum
 
-/-- Explicit supremum formulation of `\eqref{eq1.1}` (`main.tex` lines 113–115):
+/-- Explicit supremum formulation of Eq. (3) (`main.tex` lines 113–115):
 $\sup_{x \in W_p,\ \|Fx\|_{L^p} \le \delta} \|\Lambda x\|_{L^2} \le E_p(\Lambda, D)$. -/
 theorem iSup_norm_opLambda_le_optimalRecoveryError {d : ℕ}
     (φ ψ : EuclideanSpace ℝ (Fin d) → ℂ) (p : ℝ≥0∞) [Fact (1 ≤ p)] (δ : ℝ) :
@@ -399,7 +399,7 @@ theorem norm_opLambda_nat_coord_eq {d : ℕ}
   rw [hker]
 
 /-- **Integer-order rewrite of Corollary 2 (`main.tex` lines 476–479)**: for integer
-$\nu = k \in \mathbb{N}$ ($k \ge 1$), the Sobolev constraint in `\eqref{Sl2a}` is expressed
+$\nu = k \in \mathbb{N}$ ($k \ge 1$), the Sobolev constraint in Eq. (16) is expressed
 directly via the $L^2$ norms of the distributional partial derivatives
 $\partial^k x / \partial t_j^k$. -/
 theorem corollary_2_integer_order_rewrite {d : ℕ} [NeZero d] {θ η : ℝ} {k : ℕ}
@@ -450,7 +450,7 @@ theorem corollary_2_integer_order_rewrite {d : ℕ} [NeZero d] {θ η : ℝ} {k 
   exact norm_opLambda_genLaplace_le_sum_partial hη hηk hθ hθμ hx hfx
 
 /-- **Integer-order rewrite of Corollary 4 (`main.tex` lines 720–726)**: for integer
-$\nu = k \in \mathbb{N}$ ($k \ge 1$), the Sobolev constraint in `\eqref{Sl2aaa}` is expressed
+$\nu = k \in \mathbb{N}$ ($k \ge 1$), the Sobolev constraint in Eq. (25) is expressed
 directly via the $L^2$ norms of the distributional partial derivatives
 $\partial^k x / \partial t_j^k$. -/
 theorem corollary_4_integer_order_rewrite {d : ℕ} {α : Fin d → ℝ} {k : ℕ}

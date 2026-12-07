@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ege C. Kaya, Abolfazl Hashemi, "Localized
-   Distributional Robustness in Submodular Multi-Task Subset Selection", arXiv:2404.03759 (v1),
-   https://arxiv.org/abs/2404.03759v1, DOI: https://doi.org/10.1109/TSP.2024.3492165. Original
+   Distributional Robustness in Submodular Multi-Task Subset Selection", arXiv:2404.03759 (v3),
+   https://arxiv.org/abs/2404.03759v3, DOI: https://doi.org/10.1109/TSP.2024.3492165. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 
 Formalization of the Kullback–Leibler variational duality, Lagrangian stationarity, and upstream
 `entropicRisk` / `gibbsPosterior` bridges from Section 4 (`L288–360`) of *Localized Distributional
-Robustness in Submodular Multi-Task Subset Selection* (`arXiv:2404.03759v1`).
+Robustness in Submodular Multi-Task Subset Selection* (`arXiv:2404.03759v3`).
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ Robustness in Submodular Multi-Task Subset Selection* (`arXiv:2404.03759v1`).
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2404.03759v1`):
+* `main.tex` (`arXiv:2404.03759v3`):
   Section 4, `\eqref{eq:novel-objective}`–`\eqref{eq:novel-clean}` (`L288–360`) and
   `\eqref{eq:optmalPi}`.
 

@@ -1,5 +1,7 @@
 # On the characterization of chordal graphs using Horn hypergeometric series
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Dipnit Biswas, Irfan Habib, and R. Venkatesh,
 *On the characterization of chordal graphs using Horn hypergeometric series*
 (`arXiv:2406.02244v2`, published in *Research in Number Theory*, 2025,

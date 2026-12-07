@@ -32,12 +32,12 @@ Glas, Alex Townsend, and Annan Yu, *"How to reveal the rank of a matrix?"* (`arX
 
 - In Section 5.1.2, the path-length bound omits the outer factor `k` inherited from the
   exponent `k` in `lem:GECPvolume`; `gecp_nearMaxVol_pathLength_le` proves the repaired bound.
-- In Section 5.2, the path-length formula `k log_γ(2) + log_γ(n - k)/2` follows Gu and Eisenstat
-  (1996, Thm. 7.2) without exponent `k`, whereas the paper's self-contained bound gives outer factor
-  `k` and constant `2^(k + 1) √((k + 1)(n - k))` as proved in `cpqr_nearMaxVol_pathLength_le`.
+- In Section 5.2, the path-length formula `k log_γ(2) + log_γ(n - k)/2` omits the outer factor
+  `k` inherited from the exponent `k` in the CPQR volume lower bound;
+  `cpqr_nearMaxVol_pathLength_le` proves the repaired bound `k * (k log_γ(2) + log_γ(n - k)/2)`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -51,6 +51,7 @@ section VolumePaths
 
 /-- A single volume-improving swap step in `volumeSubmatrixGraph` (`alg:localMaxVol` for `γ = 1`,
 `alg:NearLocalMaxVol` for `γ > 1`): `v` is adjacent to `u` and `γ * vol(A[u]) < vol(A[v])`. -/
+@[expose]
 def IsVolumeImprovingStep {m n p q : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (γ : ℝ)
     (u v : SubmatrixNode m n p q) : Prop :=
   (volumeSubmatrixGraph m n p q).Adj u v ∧
@@ -356,7 +357,7 @@ theorem gecp_nearMaxVol_pathLength_le {m n k : ℕ} {γ : ℝ} (hγ : 1 < γ) (h
 
 /-- **CPQR-initialized near-local max-volume path-length bound (`§5.2`)**: starting from any CPQR
 pivot `F : PartialQR A k` (`k < n`) with `1 < γ`, any `γ`-improving path has at most
-`k * ((k + 1) log_γ(2) + (log_γ(k + 1) + log_γ(n - k)) / 2)` steps. -/
+`k * (k * log_γ(2) + log_γ(n - k) / 2)` steps. -/
 theorem cpqr_nearMaxVol_pathLength_le {m n k : ℕ} {γ : ℝ} (hγ : 1 < γ) (hk_n : k < n)
     {A : Matrix (Fin m) (Fin n) ℝ} (F : PartialQR A k) (hC : IsCPQRPivot F)
     {path : List (SubmatrixNode m n m k)} (hne : path ≠ [])
@@ -364,8 +365,7 @@ theorem cpqr_nearMaxVol_pathLength_le {m n k : ℕ} {γ : ℝ} (hγ : 1 < γ) (h
       ((headEmb F.hk_n).trans F.colPerm.symm.toEmbedding))
     (hchain : path.IsChain (IsVolumeImprovingStep A γ)) :
     ((path.length - 1 : ℕ) : ℝ) ≤ (k : ℝ) *
-      (((k + 1 : ℕ) : ℝ) * Real.logb γ 2 +
-        (Real.logb γ ((k + 1 : ℕ) : ℝ) + Real.logb γ ((n - k : ℕ) : ℝ)) / 2) := by
+      ((k : ℝ) * Real.logb γ 2 + Real.logb γ ((n - k : ℕ) : ℝ) / 2) := by
   let J0 : Fin k ↪ Fin n := (headEmb F.hk_n).trans F.colPerm.symm.toEmbedding
   let u0 : SubmatrixNode m n m k := nodeOfEmb (Function.Embedding.refl (Fin m)) J0
   have hsel_eq : A.submatrix id J0 = F.selectedCols := by
@@ -403,7 +403,7 @@ theorem cpqr_nearMaxVol_pathLength_le {m n k : ℕ} {γ : ℝ} (hγ : 1 < γ) (h
   rw [hhead] at hamp
   have hlast_le : Matrix.matrixVolume (submatrixOf A (path.getLast hne)) ≤ P :=
     matrixVolume_submatrixOf_mk_le_prod_sv F.hk_m A (path.getLast hne)
-  let C : ℝ := (2 : ℝ) ^ (k + 1) * Real.sqrt (((k + 1 : ℕ) : ℝ) * ((n - k : ℕ) : ℝ))
+  let C : ℝ := (2 : ℝ) ^ k * Real.sqrt ((n - k : ℕ) : ℝ)
   have hnk_pos : 0 < n - k := by omega
   have hC_pos : 0 < C := by positivity
   have hcpqr := cpqr_volume_lower_bound_repaired hk_n F hC
@@ -424,15 +424,11 @@ theorem cpqr_nearMaxVol_pathLength_le {m n k : ℕ} {γ : ℝ} (hγ : 1 < γ) (h
     Real.logb_le_logb_of_le hγ (pow_pos (zero_lt_one.trans hγ) _) hpow_le
   rw [Real.logb_pow, Real.logb_self_eq_one hγ, mul_one, Real.logb_pow] at hlog
   have hlogC : Real.logb γ C =
-      ((k + 1 : ℕ) : ℝ) * Real.logb γ 2 +
-        (Real.logb γ ((k + 1 : ℕ) : ℝ) + Real.logb γ ((n - k : ℕ) : ℝ)) / 2 := by
-    have h2_ne : (2 : ℝ) ^ (k + 1) ≠ 0 := by positivity
-    have hsqrt_ne : Real.sqrt (((k + 1 : ℕ) : ℝ) * ((n - k : ℕ) : ℝ)) ≠ 0 := by positivity
-    have hk1_ne : ((k + 1 : ℕ) : ℝ) ≠ 0 := by positivity
-    have hnk_ne : ((n - k : ℕ) : ℝ) ≠ 0 := by positivity
+      (k : ℝ) * Real.logb γ 2 + Real.logb γ ((n - k : ℕ) : ℝ) / 2 := by
+    have h2_ne : (2 : ℝ) ^ k ≠ 0 := by positivity
+    have hsqrt_ne : Real.sqrt ((n - k : ℕ) : ℝ) ≠ 0 := by positivity
     dsimp only [C]
-    rw [Real.logb_mul h2_ne hsqrt_ne, Real.logb_pow, logb_sqrt_of_nonneg (by positivity),
-      Real.logb_mul hk1_ne hnk_ne]
+    rw [Real.logb_mul h2_ne hsqrt_ne, Real.logb_pow, logb_sqrt_of_nonneg (Nat.cast_nonneg _)]
   rwa [hlogC] at hlog
 
 end PathLengthBounds

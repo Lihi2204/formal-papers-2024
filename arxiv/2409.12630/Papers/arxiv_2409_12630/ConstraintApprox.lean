@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jannis Kurtz, "Bounding the Optimal Number
-   of Policies for Robust K-Adaptability", arXiv:2409.12630, https://arxiv.org/abs/2409.12630v2.
+   of Policies for Robust K-Adaptability", arXiv:2409.12630, https://arxiv.org/abs/2409.12630v3.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,34 +23,34 @@ import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
 
 Formalization of Section 4.1 tightness examples (`main.tex`,
 lines 592--631) and the constraint-uncertainty approximation bound
-`\label{thm:approximation_bound_constr}` (`main.tex:750-811`) from Jannis Kurtz,
-*"Bounding the Optimal Number of Policies for Robust K-Adaptability"*, `arXiv:2409.12630v2`.
+Theorem 26 (`main.tex:750-811`) from Jannis Kurtz,
+*"Bounding the Optimal Number of Policies for Robust K-Adaptability"*, `arXiv:2409.12630v3`.
 
 ## Main declarations
 
-- **Tightness Example 1 (`main.tex:592-619`, Case 1 Errata + Sharp Repair)**:
+- **Tightness Example 1 (`main.tex:592-619`, Counterexamples + Sharp Repair)**:
   `tightExBoxU`, `tightExBinaryY`, `tightEx1Sys`, `tightEx1Sys_isFixedRecourse`,
   `tightEx1Sys_isFeasible_iff`, `tightEx1HalfOpen`, `tightEx1Open`,
   `tightEx1_sign_typo_disproof`, `tightEx1_halfOpen_not_isRecourseStable_of_ge_two`,
   `tightEx1_halfOpen_two_not_isRecourseStable`, `tightEx1_open_isRecourseStable`,
   `tightEx1_boxU_subset_iUnion_closure_open`, `tightEx1_twoStage_eq_zero`,
   `tightEx1_kAdapt_ny_eq_zero`, `tightEx1_kAdapt_lt_ny_eq_top`, `tightEx1_sharp_threshold`.
-- **Tightness Example 2 (`main.tex:620-631`, Case 1 Erratum)**:
+- **Tightness Example 2 (`main.tex:620-631`, Repaired Domain & Sharp Threshold)**:
   `tightEx2U`, `tightEx2Y`, `tightEx2Sys`, `tightEx2Sys_isFixedRecourse`,
   `tightEx2Sys_isFeasible_iff`, `tightEx2Obj`, `tightEx2_twoStage_eq`,
   `tightEx2_kAdapt_mul_eq`, `tightEx2_kAdapt_lt_mul_gt`.
-- **Approximation Bound (`\label{thm:approximation_bound_constr}`, `main.tex:752-811`)**:
+- **Approximation Bound (Theorem 26, `main.tex:752-811`)**:
   `kAdaptConstrInnerVal_mul_le_twoStageConstrInnerVal_add_log`,
   `kAdaptConstrOptVal_mul_le_twoStageConstrOptVal_add_log`,
   `kAdaptConstrOptVal_le_twoStageConstrOptVal_add_log_of_ge`.
 
 ## Source correspondence
 
-- `main.tex:592-619`: Tightness Example 1 for `rem:bound_k_constraint_rank` (uncertainty-independent
+- `main.tex:592-619`: Tightness Example 1 for Remark 19 (`main.tex:580`, uncertainty-independent
   objective `g ≡ 0`, rank `ω = 1`).
-- `main.tex:620-631`: Tightness Example 2 for `rem:bound_k_constraint_rank` (`ξ`-dependent
-  objective combining Example 1's `n_y` slices with `ex:bound_k_tight_objective`).
-- `main.tex:750-811` (`\label{thm:approximation_bound_constr}` and following monotonicity remark):
+- `main.tex:620-631`: Tightness Example 2 for Remark 19 (`ξ`-dependent
+  objective combining Example 1's `n_y` slices with Example 4, `main.tex:192-206`).
+- `main.tex:750-811` (Theorem 26 and following monotonicity remark):
   additive logarithmic approximation bound `opt(R * s) - opt(2RO) ≤ L diam(Y₀) ln((n_ξ + 1) / s)`
   for `1 ≤ s ≤ n_ξ + 1`, and monotonicity extension to `R * s ≤ k`.
 
@@ -77,7 +77,7 @@ namespace Papers.arxiv_2409_12630
 open scoped BigOperators Finset Matrix RealInnerProductSpace
 open Filter Topology
 
-/-! ### 1. Tightness Example 1 (`main.tex:592-619`, Case 1 Errata + Sharp Repair) -/
+/-! ### 1. Tightness Example 1 (`main.tex:592-619`, Counterexamples + Sharp Repair) -/
 
 section TightnessExample1
 
@@ -260,7 +260,7 @@ private lemma eq_of_le_half_le_succ {m j : ℕ} {z : ℝ} (hz : z = (j : ℝ) + 
   have hm2 : j ≤ m := Nat.lt_succ_iff.mp (by exact_mod_cast (by linarith : (j : ℝ) < (m : ℝ) + 1))
   omega
 
-/-- **Case 1 Erratum Disproof 1a (`main.tex:607`)**: the printed inequality
+/-- **Sign Typo Counterexample (`main.tex:607`)**: the printed inequality
 `-ξ_1 ≥ -∑ y_i + 1` is not equivalent to `ξ_1 ≤ ∑ y_i + 1` (witnessed by `ξ = (1, ..., 1)`,
 `y = 0`). -/
 theorem tightEx1_sign_typo_disproof {n_y n_ξ : ℕ} (hny : 1 ≤ n_y) (hnξ : 1 ≤ n_ξ) :
@@ -273,10 +273,10 @@ theorem tightEx1_sign_typo_disproof {n_y n_ξ : ℕ} (hny : 1 ≤ n_y) (hnξ : 1
   have hξ : ξ ∈ tightExBoxU n_y n_ξ := fun _ ↦ ⟨by norm_num, h1⟩
   refine ⟨ξ, hξ, y, (fun _ ↦ Or.inl rfl), by simp [ξ, y], by simp [ξ, y]⟩
 
-/-- **Case 1 Erratum Disproof 1b (`main.tex:611`)**: for `n_y ≥ 2` and `2 ≤ j ≤ n_y`, the
-half-open slice `tightEx1HalfOpen n_y n_ξ hnξ j` (`[j - 1, j)`) is NOT recourse-stable,
-witnessed by `y` with `∑ y_i = j - 2` which is feasible at `ξ_0 = j - 1` and infeasible at
-`ξ_0 = j - 1 / 2`. -/
+/-- **Half-Open Interval Non-Stability Counterexample (`main.tex:611`)**: for `n_y ≥ 2` and
+`2 ≤ j ≤ n_y`, the half-open slice `tightEx1HalfOpen n_y n_ξ hnξ j` (`[j - 1, j)`) is NOT
+recourse-stable, witnessed by `y` with `∑ y_i = j - 2` which is feasible at `ξ_0 = j - 1` and
+infeasible at `ξ_0 = j - 1 / 2`. -/
 theorem tightEx1_halfOpen_not_isRecourseStable_of_ge_two {n_y n_ξ j : ℕ}
     (hnξ : 1 ≤ n_ξ) (hj2 : 2 ≤ j) (hjy : j ≤ n_y) :
     ¬ IsRecourseStable (tightEx1Sys n_y n_ξ) (tightExBoxU n_y n_ξ)
@@ -457,8 +457,8 @@ theorem tightEx1_twoStage_eq_zero {n_y n_ξ : ℕ} (hny : 1 ≤ n_y) (hnξ : 1 �
     · rw [constrObj_of_not_isFeasible hfeas]; exact le_top
   exact le_antisymm hle hge
 
-/-- **Case 1 Erratum Disproof 1c (`main.tex:618`)**: `k = n_y` policies already achieve optimal
-value `0` in Tightness Example 1 (refuting the claim `k^* = n_y + 1`). -/
+/-- **Sharp Policy-Count Counterexample (`main.tex:618`)**: `k = n_y` policies already achieve
+optimal value `0` in Tightness Example 1 (refuting the claim `k^* = n_y + 1`). -/
 theorem tightEx1_kAdapt_ny_eq_zero {n_y n_ξ : ℕ} (hny : 1 ≤ n_y) (hnξ : 1 ≤ n_ξ) :
     kAdaptConstrInnerVal (tightExBoxU n_y n_ξ) (tightExBinaryY n_y)
       (constrObj (fun _ _ _ ↦ (0 : ℝ)) (tightEx1Sys n_y n_ξ) 0) n_y = 0 := by
@@ -538,7 +538,7 @@ theorem tightEx1_sharp_threshold {n_y n_ξ k : ℕ} (hny : 1 ≤ n_y) (hnξ : 1 
 
 end TightnessExample1
 
-/-! ### 2. Tightness Example 2 (`main.tex:620-631`, Case 1 Erratum) -/
+/-! ### 2. Tightness Example 2 (`main.tex:620-631`, Repaired Domain & Sharp Threshold) -/
 
 section TightnessExample2
 
@@ -969,7 +969,7 @@ theorem tightEx2_kAdapt_lt_mul_gt {n_y n_ξ k : ℕ} (hny : 1 ≤ n_y) (hnξ : 3
 
 end TightnessExample2
 
-/-! ### 3. Constraint-Uncertainty Approximation Bound (`thm:approximation_bound_constr`) -/
+/-! ### 3. Constraint-Uncertainty Approximation Bound (Theorem 26, `main.tex:752`) -/
 
 section ConstraintApproximation
 
@@ -1051,7 +1051,7 @@ private lemma iInf₂_le_iInf₂_add_coe {α : Type*} (X : Set α) (K V : α →
             ring
 
 /-- Inner per-`x` logarithmic approximation bound for `(k-ARO-C)`
-(`thm:approximation_bound_constr`): for fixed `x`, an `R`-element recourse-stable cover `D` of
+(Theorem 26, `main.tex:752`): for fixed `x`, an `R`-element recourse-stable cover `D` of
 `U`, and `1 ≤ s ≤ n_ξ + 1`, `kAdaptConstrInnerVal ... (R * s) ≤ twoStageConstrInnerVal ... +
 L * diam(Y₀) * ln((n_ξ + 1) / s)`. -/
 theorem kAdaptConstrInnerVal_mul_le_twoStageConstrInnerVal_add_log {n_x n_y n_ξ m R s : ℕ}
@@ -1235,7 +1235,7 @@ theorem kAdaptConstrInnerVal_mul_le_twoStageConstrInnerVal_add_log {n_x n_y n_ξ
       EReal.top_add_of_ne_bot (EReal.coe_ne_bot C)]
     exact le_top
 
-/-- **Theorem (`\label{thm:approximation_bound_constr}`, `main.tex:752-810`)**: under compact `U`,
+/-- **Theorem 26 (`main.tex:752-810`)**: under compact `U`,
 bounded `Y₀`, continuous concave-in-`ξ` and `L`-Lipschitz-in-`y` objective `g`, and `R`-element
 recourse-stable covers for every `x ∈ X`, for any `1 ≤ s ≤ n_ξ + 1`:
 `opt(R * s) ≤ opt(2RO-C) + L * diam(Y₀) * ln((n_ξ + 1) / s)`. -/
@@ -1264,7 +1264,7 @@ theorem kAdaptConstrOptVal_mul_le_twoStageConstrOptVal_add_log {n_x n_y n_ξ m R
     (hYx x hx) (hg_cont x hx) (hg_conc x hx) hL (hLip x hx) D hD hcov hs1 hsn
 
 /-- **Monotonicity Remark (`main.tex:811`)**: the approximation guarantee of
-`thm:approximation_bound_constr` extends to every `k ≥ R * s` by antitonicity of
+Theorem 26 extends to every `k ≥ R * s` by antitonicity of
 `kAdaptConstrOptVal`. -/
 theorem kAdaptConstrOptVal_le_twoStageConstrOptVal_add_log_of_ge {n_x n_y n_ξ m R s k : ℕ}
     (X : Set (EuclidVec n_x)) {sys : AffineConstrSystem n_x n_y n_ξ m}

@@ -1,5 +1,7 @@
 # On the Boolean Closure of Deterministic Top-Down Tree Automata (`arXiv:2401.06596`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, unconditional Lean 4 formalization of Christof Löding and Wolfgang Thomas, *On the Boolean Closure of Deterministic Top-Down Tree Automata* (`arXiv:2401.06596v1`, DOI: `10.1142/S0129054123480015`), proving all 9 numbered results (Theorems 1–3, Propositions 1–3, Lemma 1, Remarks 1–2) and supporting remarks under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

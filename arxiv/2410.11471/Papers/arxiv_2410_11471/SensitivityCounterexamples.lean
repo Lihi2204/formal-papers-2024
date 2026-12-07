@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Quentin Badolle, Ankit Gupta, Mustafa
    Khammash, "Unbiased Estimation of Second-Order Parameter Sensitivities for Stochastic
-   Reaction Networks", arXiv:2410.11471, https://arxiv.org/abs/2410.11471, DOI:
+   Reaction Networks", arXiv:2410.11471v1, https://arxiv.org/abs/2410.11471, DOI:
    https://doi.org/10.1137/24m1710097. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,13 +27,13 @@ import TauCeti.Probability.Process.PathLaw.Filtration
 # Divergent Second-Order Path Functional Under Literal Sensitivity Regularity
 
 Genuine-carrier counterexample on `ReactionNetwork` for Badolle–Gupta–Khammash
-(`arXiv:2410.11471`, `main.tex`, Section 3) under standard Lean
+(`arXiv:2410.11471v1`, `main.tex`, Section 2) under standard Lean
 axioms:
 
 1. **Invariant-set intertwining for pure-jump path laws**: Markov-chain pushforward and
    restriction lemmas relating `jumpChainLaw` on invariant state-space subsets to finite
    quotients.
-2. **Divergent trajectory integral under literal Assumption 3.2**: `unboundedFirstPartialNet`
+2. **Divergent trajectory integral under literal Assumption 2.2**: `unboundedFirstPartialNet`
    satisfies `SatisfiesPropensityDynkinOn` on all of $\mathbb{R}^2$, is globally non-explosive at
    every parameter and initial state, and satisfies `SatisfiesPropensityRegularityLiteral` for
    $(0, 1)$, yet `secondOrderPathFunctional` fails to be integrable for the polynomial-growth
@@ -56,7 +56,7 @@ axioms:
 ## Source correspondence
 
 * `main.tex`:
-  * `\label{assumption:propensity_regularity}` and `\label{eq:thm}` (lines 227–258):
+  * Section 2, Assumption 2.2 and Theorem 2.1, Eq. (10) (`main.tex:227-258`):
     `unboundedFirstPartialNet` shows omitting polynomial growth of $\partial_i \lambda_k$ allows
     $\mathbb{E}_{x_0}[\lvert s_\theta^{(i,j)}(f, T)\rvert] = +\infty$.
 -/

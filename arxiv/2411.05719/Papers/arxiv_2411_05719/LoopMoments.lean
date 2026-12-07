@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Allan McRobie, "A Complete Graphic Statics
-   for Rigid-Jointed 3D Frames. Part 1: Legendre Transforms for Moments", arXiv:2411.05719,
-   https://arxiv.org/abs/2411.05719. Original paper copyright (c) 2024 the author(s), licensed
+   for Rigid-Jointed 3D Frames. Part 1: Legendre Transforms for Moments", arXiv:2411.05719v1,
+   https://arxiv.org/abs/2411.05719. Original paper copyright (c) 2024 Allan McRobie, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 # Corsican Sum, Discrete Loops, Internal Moments, and Single-Loop Frame Examples
 
 Formalizes Sections 4, 5, and 6 of Allan McRobie, *"A Complete Graphic Statics for Rigid-Jointed
-3D Frames. Part 1: Legendre Transforms for Moments"* (`arXiv:2411.05719`):
+3D Frames. Part 1: Legendre Transforms for Moments"* (`arXiv:2411.05719v1`):
 
 * **Section 4 (Relation to the Corsican Sum)**:
   - `corsicanLinearStress`, `corsicanBodyPoint`, `corsicanDualNode`, and
@@ -78,7 +78,7 @@ Formalizes Sections 4, 5, and 6 of Allan McRobie, *"A Complete Graphic Statics f
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2411.05719`):
+* `main.tex` (`arXiv:2411.05719v1`):
   - Section 3 (lines 205–218): discrete 4D loops and shoelace formula.
   - Section 4 (lines 220–246): relation to Corsican sum (`a₀ = -φ`).
   - Section 5 (lines 248–345): internal moments.
@@ -86,12 +86,12 @@ Formalizes Sections 4, 5, and 6 of Allan McRobie, *"A Complete Graphic Statics f
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` for the missing `p` factor in Eq. `\label{Eqn:bwedgeP}`
-and the `+ z [\zeta\xi]` sign on `main.tex` line 313 of Section 5 (both formalized with
+See `README.md#formalization-notes` for the missing `p` factor in Eq. (15)
+and the `+ z [ζξ]` sign in Eq. (22) (`main.tex` line 313) of Section 5 (both formalized with
 counterexamples and repaired identities above).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -111,7 +111,7 @@ def corsicanLinearStress (a0 : ℝ) (ξ x : Space3) : ℝ :=
 
 /-- Definitional unfolding of `corsicanLinearStress`. -/
 theorem corsicanLinearStress_def (a0 : ℝ) (ξ x : Space3) :
-    corsicanLinearStress a0 ξ x = a0 + ⟪ξ, x⟫_ℝ := rfl
+    corsicanLinearStress a0 ξ x = a0 + ⟪ξ, x⟫_ℝ := by rfl
 
 /-- The 4D projective body point `(1, x)` in `Space4` from the Corsican sum construction. -/
 def corsicanBodyPoint (x : Space3) : Space4 :=
@@ -160,7 +160,7 @@ def loopShoelaceBivector {N : ℕ} (poly : Polygon Space4 N) : Bivector4 :=
 /-- Definitional unfolding of `loopShoelaceBivector`. -/
 theorem loopShoelaceBivector_def {N : ℕ} (poly : Polygon Space4 N) :
     loopShoelaceBivector poly =
-      (1 / 2 : ℝ) • ∑ K : Fin N, wedge4 (poly (finRotate N K)) (poly K) := rfl
+      (1 / 2 : ℝ) • ∑ K : Fin N, wedge4 (poly (finRotate N K)) (poly K) := by rfl
 
 /-- Connection to `PaperLib.Geometry.Polygon.SignedArea`: `loopShoelaceBivector poly` equals
 `(-1 / 2 : ℝ) • poly.shoelaceAt wedge4 0` and also `(-1 / 2 : ℝ) • poly.shoelace wedge4`. -/
@@ -439,8 +439,8 @@ theorem errata_bwedgeP_missing_p_counterexample :
       ((1 / 2 : ℝ) * ∑ K : Fin 3,
         (x.ofLp 0 * ((ξ K).ofLp 2 * (ξ (finRotate 3 K)).ofLp 0 -
             (ξ (finRotate 3 K)).ofLp 2 * (ξ K).ofLp 0) -
-          x.ofLp 1 * ((ξ K).ofLp 0 * (ξ (finRotate 3 K)).ofLp 1 -
-            (ξ (finRotate 3 K)).ofLp 0 * (ξ K).ofLp 1))) := by
+          x.ofLp 1 * ((ξ K).ofLp 1 * (ξ (finRotate 3 K)).ofLp 2 -
+            (ξ (finRotate 3 K)).ofLp 1 * (ξ K).ofLp 2))) := by
   dsimp
   rw [dualLoopForceVec, Fin.sum_univ_three]
   have h0 : finRotate 3 0 = 1 := by decide
@@ -502,6 +502,7 @@ theorem dualLoopTotalMomentVec_eq_cross_add_internal {N : ℕ} (p : ℝ) (x : Sp
   congr 1
   rw [← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun K _ ↦ ?_
+  simp only [φ, legendreDualAt_def]
   exact legendre_bracket_decomp x (fVals K) (fVals (finRotate N K)) (ξ K) (ξ (finRotate N K))
 
 /-- **Main Bivector Decomposition Theorem**: in `Bivector4`,

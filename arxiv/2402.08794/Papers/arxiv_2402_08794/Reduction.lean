@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John C. Duchi, Saminul Haque, "An
-   information-theoretic lower bound in time-uniform estimation", arXiv:2402.08794 (v1),
+   information-theoretic lower bound in time-uniform estimation", arXiv:2402.08794 (v2),
    https://arxiv.org/abs/2402.08794. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,8 +18,8 @@ import Mathlib.Topology.MetricSpace.Basic
 # Reduction from Time-Uniform Estimation to Sequential Testing
 
 This module formalizes the reduction from an `(α, t)` time-uniform estimator sequence to a
-deterministic (and randomized) `(α, {n_k})` sequential test sequence (`Proposition 1` /
-`\label{prop:reduction}` of the paper).
+deterministic (and randomized) `(α, {n_k})` sequential test sequence (Proposition 1 of
+`sections/reduction.tex`).
 
 ## Main declarations
 
@@ -32,7 +32,7 @@ deterministic (and randomized) `(α, {n_k})` sequential test sequence (`Proposit
 
 ## Source correspondence
 
-- `arXiv:2402.08794v1`:
+- `arXiv:2402.08794v2`:
   - `sections/reduction.tex`: `reductionSampleSize`,
     `reduction_to_det_test`, `reduction_to_test`.
 
@@ -52,7 +52,7 @@ open scoped ENNReal
 namespace Papers.arxiv_2402_08794
 
 /-- Sample-size schedule `n_k = inf {n ≥ 1 | t n < δ k / 2}` from
-Proposition `\ref{prop:reduction}`. -/
+Proposition 1 (`sections/reduction.tex`). -/
 noncomputable def reductionSampleSize (t δ : ℕ → ℝ) (k : ℕ) : ℕ :=
   sInf {n : ℕ | 1 ≤ n ∧ t n < δ k / 2}
 

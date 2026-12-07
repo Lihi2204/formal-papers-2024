@@ -1,5 +1,7 @@
 # From exponential to finite/fixed-time stability: Applications to optimization (`arXiv:2409.11713v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ibrahim K. Ozaslan and Mihailo R. Jovanović,
 *"From exponential to finite/fixed-time stability: Applications to optimization"* (`arXiv:2409.11713v1`).
 
@@ -20,6 +22,11 @@ Lean 4 formalization of Ibrahim K. Ozaslan and Mihailo R. Jovanović,
   - **Unsimplified Bound for All $k_2 > 0$ (`Papers.arxiv_2409_11713.theorem_fxd_unsimplified`)**: Proves global fixed-time stability for every $k_2 > 0$ with the exact settling-time bound $\bar{T}_{\mathrm{exact}}$ retaining $k_2^{\alpha_1}$ and $k_2^{\alpha_2}$.
   - **Simplified Bound under $1 \le k_2$ (`Papers.arxiv_2409_11713.theorem_fxd`)**: Proves equation `(16)` verbatim under the explicit normalization condition $1 \le k_2$.
 
+### 2. Lemma 1: $C^1$ Regularity vs. Footnote 1
+
+- **Compiled Location**: `CDC24_arXiv.tex`, Section 2.1, Lemma 1 (citing Haddad–Chellaboina 2008, Theorem 3.11) and Footnote 1.
+- **Scope Detail**: Lemma 1 (`Papers.arxiv_2409_11713.lemma_exp`) formalizes Haddad–Chellaboina Theorem 3.11 under the stated hypothesis that $F$ is globally Lipschitz and continuously differentiable (`ContDiff ℝ 1 F`) with $F(0) = 0$. Footnote 1 remarks that $C^1$ regularity of $F$ can be relaxed to local Lipschitz continuity for non-smooth $F$; this non-$C^1$ converse is not needed downstream in Sections 3–4, since Theorems 1–2 explicitly take a quadratic Lyapunov certificate $(V, k_1, k_2, k_3)$ and Lemma 4 (`lemma_exst_uni_fin`, `lemma_exst_uni_fxd`) directly assumes global exponential stability (`IsGloballyExpStable F`) together with global Lipschitz continuity of $F$ without requiring `ContDiff ℝ 1 F`.
+
 ## Source & Attribution
 
 - **Title**: From exponential to finite/fixed-time stability: Applications to optimization
@@ -35,11 +42,9 @@ Lean 4 formalization of Ibrahim K. Ozaslan and Mihailo R. Jovanović,
 
 ### Paper Modules (`Papers.arxiv_2409_11713`)
 
-- [`Papers/arxiv_2409_11713.lean`](Papers/arxiv_2409_11713/): Public root module re-exporting all formalization components.
-- [`Papers/arxiv_2409_11713/StabilityDefs.lean`](Papers/arxiv_2409_11713/StabilityDefs.lean): Section 2 stability definitions (`IsGloballyExpStable`, `IsQuadraticLyapunov`, `IsGloballyFiniteTimeStable`, `IsGloballyFixedTimeStable`) and Lyapunov comparison lemmas (`lemma_exp`, `lemma_fin`, `lemma_fxd`).
-- [`Papers/arxiv_2409_11713/NormalizedFlows.lean`](Papers/arxiv_2409_11713/NormalizedFlows.lean): Section 3 state-dependent scaling laws (`normalizedField`, `finScaling`, `HasLowerGrowthBound`, `fxdScaling`), finite- and fixed-time stabilization theorems (`theorem_fin`, `theorem_fxd_unsimplified`, `theorem_fxd`, `theorem_fxd_counterexample_small_k2`), Remark 2 (`grad_lower_of_lipschitzGrad_lyapunov`), and existence/uniqueness of continuous trajectories (`lemma_exst_uni_fin`, `lemma_exst_uni_fxd`).
-- [`Papers/arxiv_2409_11713/OptimizationFlows.lean`](Papers/arxiv_2409_11713/OptimizationFlows.lean): Section 4 applications to primal–dual gradient flows: Corollary 1 (`cor_pal_fxd`), Corollary 2 (`cor_gen_lag_fxd`), Remark 5 (`remark_eq_ineq_constraints`), and positive-orthant invariance of dual multipliers (`genLag_dual_orthant_invariant`).
-- `## Formalization Notes`: Mathematical note on the $1 \le k_2$ scaling condition in Theorem 2, equation `(16)`.
+- [`Papers/arxiv_2409_11713/StabilityDefs.lean`](Papers/arxiv_2409_11713/StabilityDefs.lean): Section 2 stability definitions (`IsGloballyExpStable`, `IsQuadraticLyapunov`, `IsGloballyFiniteTimeStable`, `IsGloballyFixedTimeStable`), Lyapunov comparison lemmas (`lemma_exp`, `lemma_fin`, `lemma_fxd`), and non-vacuity/nonzero witnesses (`settlingTime_pos_witness`, `stabilityDefs_fin2_witness`).
+- [`Papers/arxiv_2409_11713/NormalizedFlows.lean`](Papers/arxiv_2409_11713/NormalizedFlows.lean): Section 3 state-dependent scaling laws (`normalizedField`, `finScaling`, `HasLowerGrowthBound`, `fxdScaling`), finite- and fixed-time stabilization theorems (`theorem_fin`, `theorem_fxd_unsimplified`, `theorem_fxd`, `theorem_fxd_counterexample_small_k2`), Remark 2 (`grad_lower_of_lipschitzGrad_lyapunov`), existence/uniqueness of continuous trajectories (`lemma_exst_uni_fin`, `lemma_exst_uni_fxd`), and `Fin 2`/nonzero evaluation witnesses (`normalizedFlows_fin2_witness`).
+- [`Papers/arxiv_2409_11713/OptimizationFlows.lean`](Papers/arxiv_2409_11713/OptimizationFlows.lean): Section 4 applications to primal–dual gradient flows: Corollary 1 (`cor_pal_fxd`), Corollary 2 (`cor_gen_lag_fxd`), Remark 5 (`remark_eq_ineq_constraints`), positive-orthant invariance of dual multipliers (`genLag_dual_orthant_invariant`), and non-vacuity witnesses (`optimizationFlows_fin2_witness`, `theorem_fxd_counterexample_small_k2_nonvacuous`).
 
 ### Reusable Library Modules (`PaperLib`)
 
@@ -66,5 +71,5 @@ Lean 4 formalization of Ibrahim K. Ozaslan and Mihailo R. Jovanović,
 
 ## Scope
 
-- Every mathematical definition, lemma, proposition, theorem, corollary, and remark in Sections 1–4 of `arXiv:2409.11713v1` is formalized and proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero custom axioms.
+- All mathematical definitions, lemmas, theorems, corollaries, and substantive remarks (Remarks 2 and 5, plus Section 4.2 dual positive-orthant invariance) in Sections 1–4 of `arXiv:2409.11713v1` are formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero custom axioms (see `## Formalization Notes` for the $1 \le k_2$ condition in Theorem 2 eq. `(16)` and the `ContDiff ℝ 1 F` hypothesis in Lemma 1; Remarks 1, 3, and 4 consist of background commentary and literature comparisons without separate formal claims).
 - Section 5 consists solely of numerical simulations illustrating Corollaries 1 and 2 on total variation denoising and constrained quadratic programming examples and contains no formal mathematical claims.

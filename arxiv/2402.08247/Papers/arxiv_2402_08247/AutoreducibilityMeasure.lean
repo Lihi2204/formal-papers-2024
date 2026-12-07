@@ -11,12 +11,13 @@ module
 -/
 
 public import Mathlib.MeasureTheory.Constructions.Polish.Basic
+public import PaperLib.Computability.TuringDegree.Enumeration.HyperEnumeration
 public import Papers.arxiv_2402_08247.Defs
-public import TauCeti.MeasureTheory.MeasurableSpace.Analytic
 
 import Mathlib.MeasureTheory.Measure.Regular
 import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
 import Papers.arxiv_2402_08247.DegreeRelations
+import TauCeti.MeasureTheory.MeasurableSpace.Analytic
 
 /-!
 # Measure of Classes with Autoreduction
@@ -52,18 +53,17 @@ Formalization of Section 2 of Ang Li, *Introenumerability, Autoreducibility, and
   axioms that hyper-cototal sets, hyper-cototal enumeration degrees, and cototal enumeration
   degrees have fair-coin measure `0`. (The remaining two clauses of Lemma 2.6, for
   uniformly introenumerable and introenumerable enumeration degrees, are proved unconditionally
-  in `Papers.arxiv_2402_08247.IntroenumerableRandomness` without
-  `IntroenumerableToHyperCototalHypothesis`.)
+  in `Papers.arxiv_2402_08247.IntroenumerableRandomness`.)
 
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2402.08247v1`), Section 2
 (lines 166–216):
-- Theorem 2.2 (`\label{Thm_auto}`, lines 175–181)
+- Theorem 2.2 (lines 175–181)
 - Remark 2.3 (lines 183–185)
-- Lemma 2.4 (`\label{Lem_hypauto}`, lines 189–195)
+- Lemma 2.4 (lines 189–195)
 - Lemma 2.5 & coanalytic measurability argument (lines 197–207)
-- Lemma 2.6 (`\label{Cor_mea}`, lines 209–216): hyper-cototal sets, hyper-cototal e-degrees,
+- Lemma 2.6 (lines 209–216): hyper-cototal sets, hyper-cototal e-degrees,
   and cototal e-degrees proved here unconditionally; uniformly introenumerable and introenumerable
   e-degrees proved unconditionally in `IntroenumerableRandomness`.
 
@@ -72,7 +72,7 @@ Corresponds to `main.tex` (`arXiv:2402.08247v1`), Section 2
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2402_08247
 
@@ -100,7 +100,7 @@ private lemma fairCoinBitMeasure_map_not :
   rw [hpre, fairCoinBitMeasure_singleton, fairCoinBitMeasure_singleton]
 
 /-- Flipping coordinates in a finite set `F : Finset ℕ` of a binary sequence `X : ℕ → Bool`. -/
-def flipFinset (F : Finset ℕ) (X : ℕ → Bool) : ℕ → Bool :=
+@[expose] def flipFinset (F : Finset ℕ) (X : ℕ → Bool) : ℕ → Bool :=
   fun i ↦ if i ∈ F then !X i else X i
 
 /-- Definitional unfolding of `flipFinset`. -/
@@ -558,7 +558,7 @@ theorem nullMeasurableSet_setOf_seqToSet_eq_ceHyperEnumOp_compl (e : ℕ) :
     simpa using hcompl.compl
   exact (htrue.inter hmem).union (hfalse.inter hcompl)
 
-/-- **Lemma 2.6 (`\label{Cor_mea}`, hyper-cototal sets)**: The class of hyper-cototal sets in
+/-- **Lemma 2.6 (hyper-cototal sets)**: The class of hyper-cototal sets in
 Cantor space has fair-coin measure `0`. -/
 theorem fairCoinMeasure_hyperCototal_eq_zero :
     fairCoinMeasure {X : ℕ → Bool | IsHyperCototal (seqToSet X)} = 0 := by
@@ -600,7 +600,7 @@ theorem setMeasure_hyperCototal_eq_zero :
   rw [setMeasure_def, image_setToSeq_eq_preimage_seqToSet]
   exact fairCoinMeasure_hyperCototal_eq_zero
 
-/-- **Lemma 2.6 (`\label{Cor_mea}`, hyper-cototal e-degrees)**: The class of sets of hyper-cototal
+/-- **Lemma 2.6 (hyper-cototal e-degrees)**: The class of sets of hyper-cototal
 enumeration degree has fair-coin measure `0`. -/
 theorem fairCoinMeasure_hyperCototalEDegree_eq_zero :
     fairCoinMeasure {X : ℕ → Bool | HasHyperCototalEDegree (seqToSet X)} = 0 :=
@@ -608,7 +608,7 @@ theorem fairCoinMeasure_hyperCototalEDegree_eq_zero :
     (fun _ hX ↦ isHyperCototal_of_hasHyperCototalEDegree hX)
     fairCoinMeasure_hyperCototal_eq_zero
 
-/-- **Lemma 2.6 (`\label{Cor_mea}`, cototal e-degrees)**: Unconditionally under standard Lean
+/-- **Lemma 2.6 (cototal e-degrees)**: Unconditionally under standard Lean
 axioms, the class of sets of cototal enumeration degree has fair-coin measure `0`. -/
 theorem fairCoinMeasure_cototalEDegree_eq_zero :
     fairCoinMeasure {X : ℕ → Bool | HasCototalEDegree (seqToSet X)} = 0 :=

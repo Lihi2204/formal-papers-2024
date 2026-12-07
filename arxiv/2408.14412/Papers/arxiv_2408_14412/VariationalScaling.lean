@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nicholas P. Nurre, Saeid Tafazzol, Ehsan
    Taheri, "Expanding the Class of Quadratic Control-Lyapunov Functions for Low-Thrust
-   Trajectory Optimization", arXiv:2408.14412 (v1), https://arxiv.org/abs/2408.14412v1. Original
+   Trajectory Optimization", arXiv:2408.14412 (v2), https://arxiv.org/abs/2408.14412v2. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -47,7 +47,7 @@ $\ell^\infty$ orbit insertion tolerance $\|\bm{w}\|_\infty \le \epsilon$, the ca
 velocity gradient `quadraticCLFVelocityGrad`, box-constrained eigenvalue families on $(0, M)$,
 variational infimal closed-loop time-of-flight bounds over genuine `IsUnitSteering` closed-loop
 trajectories, and a physical 3D Picard--Lindelöf existence witness of positive-duration closed-loop
-orbit insertion from Nicholas P. Nurre, Saeid Tafazzol, and Ehsan Taheri (`arXiv:2408.14412v1`).
+orbit insertion from Nicholas P. Nurre, Saeid Tafazzol, and Ehsan Taheri (`arXiv:2408.14412v2`).
 
 ## Main declarations
 

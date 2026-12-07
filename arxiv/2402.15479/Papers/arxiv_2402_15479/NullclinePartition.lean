@@ -11,7 +11,9 @@ module
 -/
 
 public import PaperLib.Dynamics.FixedPoint.MonotoneMap.OrthantOrder
-public import Papers.arxiv_2402_15479.LimitPoints
+public import Papers.arxiv_2402_15479.OffDiagDynamics
+
+import Papers.arxiv_2402_15479.LimitPoints
 
 /-!
 # Nullcline Partition and South-East Basin Invariance
@@ -25,7 +27,7 @@ standard Lean axioms:
   four-cone partition $\mathbb{R}^2_+ = A_{se}^< \cup A_{se}^> \cup A_{ne}^< \cup A_{ne}^>$
   (`nullclinePsi`, `nullclineSEBelow`, `nullclineSEAbove`, `nullclineNEBelow`,
   `nullclineNEAbove`, `r2Pos_eq_union_nullcline`, and `proposition6_part1`–`proposition6_part5`,
-  Proposition 6 `\label{psi}`).
+  Proposition 6).
 - South-East order-interval basin/repulsion subsets $B^<(p), B^>(p), R^<(p), R^>(p)$ in $M_-$ and
   their forward-invariance (`basinSEBelow`, `basinSEAbove`, `repelSEBelow`, `repelSEAbove`,
   `lemma9_invariant`, Lemma 9).
@@ -176,7 +178,7 @@ private lemma opWSym_snd_le_iff_nullclinePsi_le {θ L x y : ℝ} (hθ : 0 < θ) 
   have hsw : (opWSym θ L (x, y)).2 = (opWSym θ L (y, x)).1 := by rw [opWSym_swap]
   rw [hsw]; exact opWSym_fst_le_iff_nullclinePsi_le hθ hL hy hx
 
-/-- Proposition 6(1) (`\label{psi}`, line 1019):
+/-- Proposition 6(1) (line 1019):
 $A_{se}^< = \{(x, y) \in \mathbb{R}^2_+ \mid (x, y) \preceq_{se} W(x, y)\}$. -/
 theorem proposition6_part1 {θ L : ℝ} (hθ : 0 < θ) (hL : 0 < L) :
     nullclineSEBelow θ L = {z ∈ R2Pos | Dynamics.SouthEastLE z (opWSym θ L z)} := by
@@ -187,7 +189,7 @@ theorem proposition6_part1 {θ L : ℝ} (hθ : 0 < θ) (hL : 0 < L) :
   rw [le_opWSym_fst_iff_le_nullclinePsi hθ hL hx hy,
     opWSym_snd_le_iff_nullclinePsi_le hθ hL hx hy, and_comm]
 
-/-- Proposition 6(2) (`\label{psi}`, line 1020):
+/-- Proposition 6(2) (line 1020):
 $A_{se}^> = \{(x, y) \in \mathbb{R}^2_+ \mid W(x, y) \preceq_{se} (x, y)\}$. -/
 theorem proposition6_part2 {θ L : ℝ} (hθ : 0 < θ) (hL : 0 < L) :
     nullclineSEAbove θ L = {z ∈ R2Pos | Dynamics.SouthEastLE (opWSym θ L z) z} := by
@@ -198,7 +200,7 @@ theorem proposition6_part2 {θ L : ℝ} (hθ : 0 < θ) (hL : 0 < L) :
   rw [opWSym_fst_le_iff_nullclinePsi_le hθ hL hx hy,
     le_opWSym_snd_iff_le_nullclinePsi hθ hL hx hy, and_comm]
 
-/-- Proposition 6(3) (`\label{psi}`, line 1021):
+/-- Proposition 6(3) (line 1021):
 $\mathrm{Fix}(W) \cap \mathbb{R}^2_+ = \{(x, y) \in \mathbb{R}^2_+ \mid x = \psi(y), y = \psi(x)\}$.
 -/
 theorem proposition6_part3 {θ L : ℝ} (hθ : 0 < θ) (hL : 0 < L) :
@@ -216,7 +218,7 @@ theorem proposition6_part3 {θ L : ℝ} (hθ : 0 < θ) (hL : 0 < L) :
       le_opWSym_snd_iff_le_nullclinePsi hθ hL hx hy, le_antisymm_iff, and_comm]
   rw [h1, h2, and_comm]
 
-/-- Proposition 6(4) (`\label{psi}`, line 1022):
+/-- Proposition 6(4) (line 1022):
 $A_{ne}^< = \{(x, y) \in \mathbb{R}^2_+ \mid (x, y) \preceq_{ne} W(x, y)\}$. -/
 theorem proposition6_part4 {θ L : ℝ} (hθ : 0 < θ) (hL : 0 < L) :
     nullclineNEBelow θ L = {z ∈ R2Pos | Dynamics.NorthEastLE z (opWSym θ L z)} := by
@@ -227,7 +229,7 @@ theorem proposition6_part4 {θ L : ℝ} (hθ : 0 < θ) (hL : 0 < L) :
   rw [le_opWSym_fst_iff_le_nullclinePsi hθ hL hx hy,
     le_opWSym_snd_iff_le_nullclinePsi hθ hL hx hy, and_comm]
 
-/-- Proposition 6(5) (`\label{psi}`, line 1023):
+/-- Proposition 6(5) (line 1023):
 $A_{ne}^> = \{(x, y) \in \mathbb{R}^2_+ \mid W(x, y) \preceq_{ne} (x, y)\}$. -/
 theorem proposition6_part5 {θ L : ℝ} (hθ : 0 < θ) (hL : 0 < L) :
     nullclineNEAbove θ L = {z ∈ R2Pos | Dynamics.NorthEastLE (opWSym θ L z) z} := by

@@ -63,11 +63,11 @@ of Cooperband, McRobie, Millar, and Schulze, *Homology of Moment Frames* (`arXiv
   See `README.md#formalization-notes` and `Papers.arxiv_2404_07184.Errata`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_07184
 
-open SimpleGraph
+open SimpleGraph PaperLib.SimpleGraph
 
 /-! ### Axial Force Cosheaf, Moment Cosheaf, and Anchored Cosheaf -/
 
@@ -78,8 +78,8 @@ variable {V : Type*} {G : SimpleGraph V} {n : ℕ}
 /-- The axial force cosheaf `F` over a framework `(G, p)` in `ℝ^n`, with edge stalks `ℝ`,
 vertex stalks `ℝ^n`, and extension maps embedding scalar axial loads along each bar's direction
 vector `p(dst e) - p(src e)`. -/
-@[reducible] noncomputable def forceCosheaf (F : BarJointFramework V G n)
-    (orient : G.EdgeOrientation) : G.CellularCosheaf ℝ where
+@[expose, reducible] noncomputable def forceCosheaf (F : BarJointFramework V G n)
+    (orient : G.EdgeOrientation) : CellularCosheaf G ℝ where
   vertexStalk _ := EuclideanSpace ℝ (Fin n)
   edgeStalk _ := ℝ
   extendMap e _ _ := LinearMap.toSpanSingleton ℝ _ (edgeDirection F orient e)
@@ -87,16 +87,16 @@ vector `p(dst e) - p(src e)`. -/
 @[simp]
 theorem forceCosheaf_vertexStalk (F : BarJointFramework V G n) (orient : G.EdgeOrientation)
     (v : V) :
-    (forceCosheaf F orient).vertexStalk v = EuclideanSpace ℝ (Fin n) := rfl
+    (forceCosheaf F orient).vertexStalk v = EuclideanSpace ℝ (Fin n) := by rfl
 
 @[simp]
 theorem forceCosheaf_edgeStalk (F : BarJointFramework V G n) (orient : G.EdgeOrientation)
     (e : G.edgeSet) :
-    (forceCosheaf F orient).edgeStalk e = ℝ := rfl
+    (forceCosheaf F orient).edgeStalk e = ℝ := by rfl
 
 theorem forceCosheaf_extendMap_apply (F : BarJointFramework V G n) (orient : G.EdgeOrientation)
     (e : G.edgeSet) (v : V) (hv : v ∈ e.1) (t : ℝ) :
-    (forceCosheaf F orient).extendMap e v hv t = t • edgeDirection F orient e := rfl
+    (forceCosheaf F orient).extendMap e v hv t = t • edgeDirection F orient e := by rfl
 
 /-- A force-couple `(M, F) ∈ ⋀^2 ℝ^n × ℝ^n` representing a moment bivector `M` and force `F`. -/
 abbrev ForceCouple (n : ℕ) : Type :=
@@ -120,8 +120,8 @@ noncomputable def momentExtendLinear (F : BarJointFramework V G n)
 
 /-- The moment cosheaf `M` over a framework `(G, p)` in `ℝ^n`, with stalks `⋀^2 ℝ^n × ℝ^n` at
 every edge and vertex and lever-arm extension maps `momentExtendLinear`. -/
-@[reducible] noncomputable def momentCosheaf (F : BarJointFramework V G n) :
-    G.CellularCosheaf ℝ where
+@[expose, reducible] noncomputable def momentCosheaf (F : BarJointFramework V G n) :
+    CellularCosheaf G ℝ where
   vertexStalk _ := ForceCouple n
   edgeStalk _ := ForceCouple n
   extendMap := momentExtendLinear F
@@ -130,7 +130,7 @@ every edge and vertex and lever-arm extension maps `momentExtendLinear`. -/
 theorem momentCosheaf_extendMap_apply (F : BarJointFramework V G n)
     (e : G.edgeSet) (v : V) (hv : v ∈ e.1) (mf : ForceCouple n) :
     (momentCosheaf F).extendMap e v hv mf =
-      (mf.1 + wedge2 mf.2 ((1 / 2 : ℝ) • (F.pos v - F.pos (Sym2.Mem.other hv))), mf.2) := rfl
+      (mf.1 + wedge2 mf.2 ((1 / 2 : ℝ) • (F.pos v - F.pos (Sym2.Mem.other hv))), mf.2) := by rfl
 
 /-- Linear equivalence translating a force-couple `(M, F)` by a spatial lever arm `a ∈ ℝ^n`. -/
 noncomputable def shiftForceCoupleEquiv (a : EuclideanSpace ℝ (Fin n)) :
@@ -153,7 +153,7 @@ noncomputable def shiftForceCoupleEquiv (a : EuclideanSpace ℝ (Fin n)) :
 
 @[simp]
 theorem shiftForceCoupleEquiv_apply (a : EuclideanSpace ℝ (Fin n)) (mf : ForceCouple n) :
-    shiftForceCoupleEquiv a mf = (mf.1 - wedge2 mf.2 a, mf.2) := rfl
+    shiftForceCoupleEquiv a mf = (mf.1 - wedge2 mf.2 a, mf.2) := by rfl
 
 /-- Canonical cosheaf isomorphism `M ≃ constantCosheaf G ℝ (⋀^2 ℝ^n × ℝ^n)` translating
 force-couples at vertex `p_v` and edge midpoint `(p_u + p_v)/2` to the origin. -/
@@ -197,14 +197,15 @@ noncomputable def momentCosheafIsoConstant (F : BarJointFramework V G n) :
 @[simp]
 theorem momentCosheafIsoConstant_vertexEquiv_apply (F : BarJointFramework V G n)
     (v : V) (mf : ForceCouple n) :
-    (momentCosheafIsoConstant F).vertexEquiv v mf = (mf.1 - wedge2 mf.2 (F.pos v), mf.2) := rfl
+    (momentCosheafIsoConstant F).vertexEquiv v mf =
+      (mf.1 - wedge2 mf.2 (F.pos v), mf.2) := by rfl
 
 @[simp]
 theorem momentCosheafIsoConstant_edgeEquiv_apply (F : BarJointFramework V G n)
     (e : G.edgeSet) (mf : ForceCouple n) :
     (momentCosheafIsoConstant F).edgeEquiv e mf =
       (mf.1 - wedge2 mf.2 ((1 / 2 : ℝ) •
-        (F.pos (G.defaultOrientation.src e) + F.pos (G.defaultOrientation.dst e))), mf.2) := rfl
+        (F.pos (G.defaultOrientation.src e) + F.pos (G.defaultOrientation.dst e))), mf.2) := by rfl
 
 /-- The injective cosheaf embedding `φ : F → M` mapping axial bar forces into force-couples with
 zero moment component. -/
@@ -246,12 +247,12 @@ noncomputable def forceToMomentCosheafMap (F : BarJointFramework V G n)
 @[simp]
 theorem forceToMomentCosheafMap_onEdge_apply (F : BarJointFramework V G n)
     (orient : G.EdgeOrientation) (e : G.edgeSet) (t : ℝ) :
-    (forceToMomentCosheafMap F orient).onEdge e t = (0, t • edgeDirection F orient e) := rfl
+    (forceToMomentCosheafMap F orient).onEdge e t = (0, t • edgeDirection F orient e) := by rfl
 
 @[simp]
 theorem forceToMomentCosheafMap_onVertex_apply (F : BarJointFramework V G n)
     (orient : G.EdgeOrientation) (v : V) (f : EuclideanSpace ℝ (Fin n)) :
-    (forceToMomentCosheafMap F orient).onVertex v f = (0, f) := rfl
+    (forceToMomentCosheafMap F orient).onVertex v f = (0, f) := by rfl
 
 /-- The quotient linear map `ℝ^n ⧸ e →ₗ[ℝ] ⋀^2 ℝ^n` induced by `f ↦ f ∧ (p_v - p_u)/2` on an
 edge `e` incident to `v`. -/
@@ -271,8 +272,8 @@ noncomputable def anchoredEdgeMomentMap (F : BarJointFramework V G n)
 /-- The anchored cosheaf `N = M / φ(F)` over `(G, p)` in `ℝ^n`, with edge stalks
 `⋀^2 ℝ^n × (ℝ^n ⧸ e)` (bending/torsion moments and transverse shears) and vertex stalks
 `⋀^2 ℝ^n` (nodal moments). -/
-@[reducible] noncomputable def anchoredCosheaf (F : BarJointFramework V G n) :
-    G.CellularCosheaf ℝ where
+@[expose, reducible] noncomputable def anchoredCosheaf (F : BarJointFramework V G n) :
+    CellularCosheaf G ℝ where
   vertexStalk _ := Bivector n
   edgeStalk e := Bivector n × (EuclideanSpace ℝ (Fin n) ⧸ edgeLineSubmodule F e)
   extendMap e v hv :=
@@ -285,18 +286,18 @@ noncomputable def anchoredEdgeMomentMap (F : BarJointFramework V G n)
 
 @[simp]
 theorem anchoredCosheaf_vertexStalk (F : BarJointFramework V G n) (v : V) :
-    (anchoredCosheaf F).vertexStalk v = Bivector n := rfl
+    (anchoredCosheaf F).vertexStalk v = Bivector n := by rfl
 
 @[simp]
 theorem anchoredCosheaf_edgeStalk (F : BarJointFramework V G n) (e : G.edgeSet) :
     (anchoredCosheaf F).edgeStalk e =
-      (Bivector n × (EuclideanSpace ℝ (Fin n) ⧸ edgeLineSubmodule F e)) := rfl
+      (Bivector n × (EuclideanSpace ℝ (Fin n) ⧸ edgeLineSubmodule F e)) := by rfl
 
 theorem anchoredCosheaf_extendMap_apply (F : BarJointFramework V G n)
     (e : G.edgeSet) (v : V) (hv : v ∈ e.1) (M : Bivector n)
     (f : EuclideanSpace ℝ (Fin n)) :
     (anchoredCosheaf F).extendMap e v hv (M, Submodule.Quotient.mk f) =
-      M + wedge2 f ((1 / 2 : ℝ) • (F.pos v - F.pos (Sym2.Mem.other hv))) := rfl
+      M + wedge2 f ((1 / 2 : ℝ) • (F.pos v - F.pos (Sym2.Mem.other hv))) := by rfl
 
 /-- The quotient cosheaf projection `π : M → N` eliminating axial bar forces and nodal
 translational reactions. -/
@@ -315,12 +316,12 @@ noncomputable def momentToAnchoredCosheafMap (F : BarJointFramework V G n) :
 @[simp]
 theorem momentToAnchoredCosheafMap_onEdge_apply (F : BarJointFramework V G n)
     (e : G.edgeSet) (mf : ForceCouple n) :
-    (momentToAnchoredCosheafMap F).onEdge e mf = (mf.1, Submodule.Quotient.mk mf.2) := rfl
+    (momentToAnchoredCosheafMap F).onEdge e mf = (mf.1, Submodule.Quotient.mk mf.2) := by rfl
 
 @[simp]
 theorem momentToAnchoredCosheafMap_onVertex_apply (F : BarJointFramework V G n)
     (v : V) (mf : ForceCouple n) :
-    (momentToAnchoredCosheafMap F).onVertex v mf = mf.1 := rfl
+    (momentToAnchoredCosheafMap F).onVertex v mf = mf.1 := by rfl
 
 /-- Short exactness of `0 → F --φ--> M --π--> N → 0` at every vertex and edge stalk for any
 non-degenerate bar-joint framework `(G, p)` in `ℝ^n`. -/

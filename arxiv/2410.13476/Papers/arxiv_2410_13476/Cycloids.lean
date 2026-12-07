@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: C. L. Dinkova, R. P. Encheva, A. A. Ali,
-   "Focal Curves of Closed Toroidal Curves", arXiv:2410.13476 (v1),
+   "Focal Curves of Closed Toroidal Curves", arXiv:2410.13476 (v2),
    https://arxiv.org/abs/2410.13476. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 /-!
 # Toroidal Epicycloids and Hypocycloids (Cardioid, Nephroid, Deltoid, Astroid)
 
-This module formalizes Sections 5.3 and 5.4 of Dinkova, Encheva, and Ali (`arXiv:2410.13476v1`),
+This module formalizes Sections 5.3 and 5.4 of Dinkova, Encheva, and Ali (`arXiv:2410.13476v2`),
 constructing toroidal space curves over epicycloid and hypocycloid base curves and proving their
 annular containment, closed-form vertical profiles, and planar cusp/contact loci:
 

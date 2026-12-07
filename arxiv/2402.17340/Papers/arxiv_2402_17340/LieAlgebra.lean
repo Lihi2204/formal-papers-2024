@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hiroyuki Ochiai, "A D-module approach to
-   invariant distributions with finitely many orbits", arXiv:2402.17340 (v1),
+   invariant distributions with finitely many orbits", arXiv:2402.17340 (v2),
    https://arxiv.org/abs/2402.17340. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.LinearAlgebra.Dimension.Constructions
 # Complex Lie Subalgebras and Upper-Triangular Conjugation for $n = 2$
 
 Formalization of Section 2.1 (and complex dimensions from Section 2.2) of Hiroyuki Ochiai,
-*A D-module approach to invariant distributions with finitely many orbits* (`arXiv:2402.17340v1`),
+*A D-module approach to invariant distributions with finitely many orbits* (`arXiv:2402.17340v2`),
 under standard Lean axioms:
 
 - The solvable complex Lie subalgebras

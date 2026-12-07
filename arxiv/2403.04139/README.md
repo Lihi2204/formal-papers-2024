@@ -1,5 +1,7 @@
 # Snevily's Conjecture about $\mathcal{L}$-Intersecting Families on Set Systems and its Analogue on Vector Spaces (`arXiv:2403.04139v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the definitions, lemmas, claims, theorems, and corollaries of Jiuqiang Liu, Guihai Yu, Lihua Feng, and Yongjiang Wu, *"Snevily's Conjecture about $\mathcal{L}$-intersecting Families on Set Systems and its Analogue on Vector Spaces"* (`arXiv:2403.04139v1`, 2024).
 
 ## Formalization Notes

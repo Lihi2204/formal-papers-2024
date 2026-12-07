@@ -28,25 +28,29 @@ cluster-expansion and SSR negativity bounds for `Thermal_area_main.tex` (`arXiv:
   (`Eq. decomp_cl_and_cl-co`), avoiding overcounting requires excluding `X ∪ V_{w_cl}`
   (`clusterSpan X f₁`), yet the Golden–Thompson trace bound omits `|X|` in
   `2 β g u |V_{w_cl}| ≤ 2 β g u k s`, failing when `|X| > k s` (`256 > 256 exp (-2)`).
-- `Papers.«arxiv-2404.04172».l1102_chain_factorial_counterexample`: in `v3` SM Section `sec3`
-  (`Eq. rhocl1wclsr`), the printed chain bound divides by `s'!` when collapsing to ordered site
-  chains on a 3-site chain at `s' = 2` (`4 > 2`).
+- `Papers.«arxiv-2404.04172».l1102_chain_factorial_counterexample`: witnesses why omitting `1/s'!`
+  on the ordered site-chain upper bound (`Thermal_area_main.tex:1012–1015`, following
+  `Eq. rhocl1wclsr`, where `v3` already drops `1/s'!` on the RHS) is strictly necessary:
+  retaining `1/s'!` on the ordered site-chain sum undercounts at `s' = 2` (`4 > 2`).
 - `Papers.«arxiv-2404.04172».l1109_remainder_tree_counterexample`: witnesses why a naive
   sequential remainder sum without BFS layer factorials fails on a 3-site chain at `n = 2`
   (`42 > 24`), motivating the BFS layered decomposition (`v3` `Eq. wclr` and `bfsLayerBound`).
-- `Papers.«arxiv-2404.04172».l1286_missing_sign_counterexample`: in `v3` SM Section VI (Step 4),
-  dropping `(-1)^{n^2}` under the square root flips a positive single-mode radicand `1/2 > 0` to
-  `-1/2 < 0`.
+- `Papers.«arxiv-2404.04172».l1286_missing_sign_counterexample`: in `v3` SM Section VI (Step 4,
+  `Thermal_area_main.tex:1333`), dropping `(-1)^{n^2}` under the square root flips a positive
+  single-mode radicand `1/2 > 0` to `-1/2 < 0`.
 
 ## Source correspondence
 
 `Thermal_area_main.tex` (`v3`):
-- Eq. `derivation_2`: `l629_operator_schmidt_scaling_counterexample`.
-- SM Section `sec3` complement cluster trace bound (`Eq. decomp_cl_and_cl-co`):
+- Eq. `derivation_2` (L588): `l629_operator_schmidt_scaling_counterexample`.
+- SM Section `sec3` complement cluster trace bound (`Eq. decomp_cl_and_cl-co`, L951–958):
   `l1047_complement_support_counterexample`.
-- SM Section `sec3` chain bound (`Eq. rhocl1wclsr`): `l1102_chain_factorial_counterexample`.
-- SM Section `sec3` BFS remainder bound (`Eq. wclr`): `l1109_remainder_tree_counterexample`.
-- SM Section VI Step 4 SSR negativity prefactor: `l1286_missing_sign_counterexample`.
+- SM Section `sec3` chain bound (`Eq. rhocl1wclsr`, L968, L1012–1015):
+  `l1102_chain_factorial_counterexample`.
+- SM Section `sec3` BFS remainder bound (`Eq. wclr`, L1033–1048):
+  `l1109_remainder_tree_counterexample`.
+- SM Section VI Step 4 SSR negativity prefactor (L1333, `SSR,60`–`SSR,61` L1338–1339):
+  `l1286_missing_sign_counterexample`.
 -/
 
 public section
@@ -373,11 +377,12 @@ theorem l1047_complement_support_counterexample :
   · rw [hLHS_eq, hZ_eq, hV_card]; norm_num at hlt_exp ⊢; linarith
   · rw [hLHS_eq, hZ_eq]; norm_num at hlt_exp ⊢; linarith
 
-/-- **Chain factorial counterexample** (`Eq. rhocl1wclsr` in SM Section `sec3` of
-`Thermal_area_main.tex`): at `s' = 2` on a 3-site chain `X = {0}`, `Y = {2}`, `Λ = {0, 1, 2}`
-with unit terms on `{0, 1}` and `{1, 2}`, the exact unordered-set LHS
-(`∑_P ‖h^{(+)}_{Z_{P_1}}‖ ‖h^{(+)}_{Z_{P_2}}‖ / 2! = 4`) strictly exceeds the printed RHS
-(`2^2 / 2! * 1 = 2`). -/
+/-- **Chain factorial witness** (motivating the absence of `1/s'!` on the ordered site-chain
+RHS at `Thermal_area_main.tex:1012–1015` following `Eq. rhocl1wclsr`): at `s' = 2` on a 3-site
+chain `X = {0}`, `Y = {2}`, `Λ = {0, 1, 2}` with unit terms on `{0, 1}` and `{1, 2}`, the
+exact unordered-set LHS (`∑_P ‖h^{(+)}_{Z_{P_1}}‖ ‖h^{(+)}_{Z_{P_2}}‖ / 2! = 4`) strictly
+exceeds the naive `2^2 / 2! * 1 = 2` expression obtained if `1/s'!` were retained on the ordered
+site-chain sum. -/
 theorem l1102_chain_factorial_counterexample :
     let Λ : Finset (Site 1) := {fun _ ↦ 0, fun _ ↦ 1, fun _ ↦ 2}
     let X : Finset (Site 1) := {fun _ ↦ 0}
@@ -788,11 +793,12 @@ theorem l1109_remainder_tree_counterexample :
 radicand `(1/2 : ℝ) > 0`, whereas omitting `(-1)^{n^2}` in the intermediate equality yields a
 strictly negative radicand `(-1/2 : ℝ) < 0`. -/
 theorem l1286_missing_sign_counterexample :
-    let Γ : Matrix (Fin (2 * (1 + 0))) (Fin (2 * (1 + 0))) ℂ := !![0, 2; -2, 0]
-    ∃ (hΓ : Γ.IsAlternating) (hB : (ssrB 1 0 Γ).IsAlternating)
-      (hΓ' : (ssrGammaPrime 1 0 Γ).IsAlternating),
-      0 < (((-1 : ℂ) ^ (1 ^ 2) * hB.pfaffian * hΓ'.pfaffian) / hΓ.pfaffian ^ 2).re ∧
-      ((hB.pfaffian * hΓ'.pfaffian) / hΓ.pfaffian ^ 2).re < 0 := by
+    ∃ (Γ : Matrix (Fin (2 * (1 + 0))) (Fin (2 * (1 + 0))) ℂ),
+      Γ = !![0, 2; -2, 0] ∧
+      ∃ (hΓ : Γ.IsAlternating) (hB : (ssrB 1 0 Γ).IsAlternating)
+        (hΓ' : (ssrGammaPrime 1 0 Γ).IsAlternating),
+        0 < (((-1 : ℂ) ^ (1 ^ 2) * hB.pfaffian * hΓ'.pfaffian) / hΓ.pfaffian ^ 2).re ∧
+        ((hB.pfaffian * hΓ'.pfaffian) / hΓ.pfaffian ^ 2).re < 0 := by
   let Γ : Matrix (Fin (2 * (1 + 0))) (Fin (2 * (1 + 0))) ℂ := !![0, 2; -2, 0]
   have hΓ : Γ.IsAlternating := Matrix.isAlternating_iff.mpr
     ⟨by ext i j; fin_cases i <;> fin_cases j <;> simp [Γ], fun i ↦ by fin_cases i <;> simp [Γ]⟩
@@ -809,7 +815,7 @@ theorem l1286_missing_sign_counterexample :
     have h01 := congrFun (congrFun h_eq 0) 1
     simpa using h01.trans
       (by simp only [Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one]; norm_num)
-  refine ⟨hΓ, hB, hΓ', ?_, ?_⟩
+  refine ⟨Γ, rfl, hΓ, hB, hΓ', ?_, ?_⟩
   · rw [hpfΓ, hpfB, hpfΓ']; norm_num
   · rw [hpfΓ, hpfB, hpfΓ']; norm_num
 

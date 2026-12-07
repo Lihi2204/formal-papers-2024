@@ -397,8 +397,8 @@ def edgeInversions (M : BlowupMatching Γ N) (e : Γ.E) : ℕ :=
 /-- Definitional unfolding of `BlowupMatching.edgeInversions`. -/
 theorem edgeInversions_def (M : BlowupMatching Γ N) (e : Γ.E) :
     M.edgeInversions e =
-      ((M.edgePairs e ×ˢ M.edgePairs e).filter fun p ↦ p.1.1 < p.2.1 ∧ p.2.2 < p.1.2).card := by
-  rfl
+      ((M.edgePairs e ×ˢ M.edgePairs e).filter fun p ↦ p.1.1 < p.2.1 ∧ p.2.2 < p.1.2).card :=
+  by rfl
 
 /-- Black indices `{i : Fin N | ∃ j, (e, i, j) ∈ M}` matched above `e`. -/
 def blackIndicesAbove (M : BlowupMatching Γ N) (e : Γ.E) : Finset (Fin N) :=
@@ -483,8 +483,8 @@ theorem sigmaEdgePerm_def (M : BlowupMatching Γ N) (e : Γ.E) :
     M.sigmaEdgePerm e =
       ((M.blackIndicesAbove e).orderIsoOfFin (M.card_blackIndicesAbove e)).toEquiv.trans
         ((M.indicesAboveEquiv e).trans
-          ((M.whiteIndicesAbove e).orderIsoOfFin (M.card_whiteIndicesAbove e)).toEquiv.symm) := by
-  rfl
+          ((M.whiteIndicesAbove e).orderIsoOfFin (M.card_whiteIndicesAbove e)).toEquiv.symm) :=
+  by rfl
 
 /-- Sign of `sigmaEdgePerm` equals `(-1) ^ M.edgeInversions e` (Eq. (12)). -/
 theorem sign_sigmaEdgePerm (M : BlowupMatching Γ N) (e : Γ.E) :
@@ -739,13 +739,13 @@ theorem blowupSign_def (M : BlowupMatching Γ N) (cil : Ciliation Γ) :
 /-- `blowupSignUnits` equals `(-1) ^ M.totalInversions cil`. -/
 theorem blowupSignUnits_eq_neg_one_pow (M : BlowupMatching Γ N) (cil : Ciliation Γ) :
     M.blowupSignUnits cil = (-1 : ℤˣ) ^ M.totalInversions cil := by
-  simp only [blowupSignUnits, totalInversions, sign_sigmaEdgePerm, sign_sigmaBlackPerm,
-    sign_sigmaWhitePerm, Finset.prod_pow_eq_pow_sum, pow_add]
+  simp only [blowupSignUnits, totalInversions, sign_sigmaEdgePerm M, sign_sigmaBlackPerm M cil,
+    sign_sigmaWhitePerm M cil, Finset.prod_pow_eq_pow_sum, pow_add]
 
 /-- `blowupSign` equals `(-1 : ℤ) ^ M.totalInversions cil`. -/
 theorem blowupSign_eq_neg_one_pow (M : BlowupMatching Γ N) (cil : Ciliation Γ) :
     M.blowupSign cil = (-1 : ℤ) ^ M.totalInversions cil := by
-  simp [blowupSign, blowupSignUnits_eq_neg_one_pow]
+  simp [blowupSign, blowupSignUnits_eq_neg_one_pow M cil]
 
 end BlowupMatching
 
@@ -838,13 +838,15 @@ theorem DimerCover.totalInversions_liftBlowup {Γ : BipartiteRibbonGraph.{u}} (R
 theorem DimerCover.blowupSignUnits_liftBlowup {Γ : BipartiteRibbonGraph.{u}} (R : DimerCover Γ)
     (N : ℕ) (cil : Ciliation Γ) :
     (R.liftBlowup N).blowupSignUnits cil = 1 := by
-  rw [BlowupMatching.blowupSignUnits_eq_neg_one_pow, R.totalInversions_liftBlowup, pow_zero]
+  rw [BlowupMatching.blowupSignUnits_eq_neg_one_pow (R.liftBlowup N) cil,
+    R.totalInversions_liftBlowup, pow_zero]
 
 @[simp]
 theorem DimerCover.blowupSign_liftBlowup {Γ : BipartiteRibbonGraph.{u}} (R : DimerCover Γ)
     (N : ℕ) (cil : Ciliation Γ) :
     (R.liftBlowup N).blowupSign cil = 1 := by
-  rw [BlowupMatching.blowupSign_eq_neg_one_pow, R.totalInversions_liftBlowup, pow_zero]
+  rw [BlowupMatching.blowupSign_eq_neg_one_pow (R.liftBlowup N) cil,
+    R.totalInversions_liftBlowup, pow_zero]
 
 end MultiwebsAndBlowup
 

@@ -51,9 +51,8 @@ This module formalizes the first half of Section 4.3 of Chávez and Quiñones Hu
 
 ## Source correspondence
 
-* `main.tex` lines 1208–1322: Equations `\ref{DEPCA}`,
-  `\ref{DEPCALin}`, `\ref{GenDEPCA}`, Proposition `\ref{propUC}`, Equations `\ref{2222Int}` and
-  `\ref{Coeffn}`, and the linear DEPCA theorem.
+* `main.tex` lines 1208–1322: Equations (20), (21), and (22), Proposition 4.6,
+  Equations (25) and (27), and Theorem 4.7 (linear DEPCA).
 -/
 
 public section
@@ -149,7 +148,7 @@ theorem isDEPCASolution_iff_Ioo {E : Type*} [NormedAddCommGroup E] [NormedSpace 
   · simpa [Int.floor_eq_iff.mpr ⟨ht.1.le, ht.2⟩] using hne t (notMem_range_intCast_of_mem_Ioo ht)
   · exact hioo ⌊t⌋ t ⟨lt_of_le_of_ne (Int.floor_le t) fun h ↦ ht ⟨⌊t⌋, h⟩, Int.lt_floor_add_one t⟩
 
-/-- Right-hand side `g(t, u, v) = A(t) u + B(t) v + f(t)` of the linear DEPCA `(\ref{DEPCALin})`. -/
+/-- Right-hand side `g(t, u, v) = A(t) u + B(t) v + f(t)` of the linear DEPCA, Equation (21). -/
 def linearDEPCARhs {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     (A B : ℝ → (E →L[ℂ] E)) (f : ℝ → E) (t : ℝ) (u v : E) : E :=
   A t u + B t v + f t
@@ -293,7 +292,7 @@ section VariationOfConstants
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
 
-/-- Discrete homogeneous coefficient operator `C(n)` in `(\ref{Coeffn})`:
+/-- Discrete homogeneous coefficient operator `C(n)` in Equation (27):
 `C(n) = Φ(n + 1, n) + ∫ u in n..n + 1, Φ(n + 1, u) ∘ B(u)`. -/
 noncomputable def depcaDiscreteCoeff (A B : ℝ → (E →L[ℂ] E)) (n : ℤ) : E →L[ℂ] E :=
   propagator A ((n : ℝ) + 1) (n : ℝ) +
@@ -305,7 +304,7 @@ theorem depcaDiscreteCoeff_def (A B : ℝ → (E →L[ℂ] E)) (n : ℤ) :
       propagator A ((n : ℝ) + 1) (n : ℝ) +
         ∫ u in (n : ℝ)..((n : ℝ) + 1), (propagator A ((n : ℝ) + 1) u).comp (B u) := by rfl
 
-/-- Discrete forcing term `h(n)` in `(\ref{Coeffn})`:
+/-- Discrete forcing term `h(n)` in Equation (27):
 `h(n) = ∫ u in n..n + 1, Φ(n + 1, u) f(u)`. -/
 noncomputable def depcaDiscreteForcing (A : ℝ → (E →L[ℂ] E)) (f : ℝ → E) (n : ℤ) : E :=
   ∫ u in (n : ℝ)..((n : ℝ) + 1), propagator A ((n : ℝ) + 1) u (f u)
@@ -315,7 +314,7 @@ theorem depcaDiscreteForcing_def (A : ℝ → (E →L[ℂ] E)) (f : ℝ → E) (
     depcaDiscreteForcing A f n =
       ∫ u in (n : ℝ)..((n : ℝ) + 1), propagator A ((n : ℝ) + 1) u (f u) := by rfl
 
-/-- Piecewise variation-of-constants extension `(\ref{2222Int})` constructed from a discrete
+/-- Piecewise variation-of-constants extension from Equation (25) constructed from a discrete
 sequence `yseq : ℤ → E` on each unit interval `[n, n + 1)`. -/
 noncomputable def depcaPiecewiseMap (A B : ℝ → (E →L[ℂ] E)) (f : ℝ → E)
     (yseq : ℤ → E) (t : ℝ) : E :=
@@ -400,7 +399,7 @@ private lemma eq_depca_on_Icc_of_isDEPCASolution_linear {A B : ℝ → (E →L[�
   rw [hvoc, integral_propagator_B_add_f hA hB hf n (y n) ht]
   simp [add_assoc]
 
-/-- **Forward variation-of-constants identity (`\ref{2222Int}`)**: every solution `y` of the
+/-- **Forward variation-of-constants identity (Equation (25))**: every solution `y` of the
 linear DEPCA `y'(t) = A(t) y(t) + B(t) y(⌊t⌋) + f(t)` with continuous `A, B` and
 `f ∈ PC_ℤ(ℝ; E)` satisfies `y t = depcaPiecewiseMap A B f (fun k ↦ y k) t` for all `t : ℝ`. -/
 theorem eq_depcaPiecewiseMap_of_isDEPCASolution_linear {A B : ℝ → (E →L[ℂ] E)}

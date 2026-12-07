@@ -1,8 +1,10 @@
-# Formalization of `arXiv:2405.06261v1`
+# Formalization of `arXiv:2405.06261v4`
+
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 (`v4.36.0`, `module` system) formalization of V. Arvind Rameshwar and Anshoo Tandon,
 *On Improving the Composition Privacy Loss in Differential Privacy for Fixed Estimation Error*
-(`arXiv:2405.06261v1`, submitted 2025-03-25), strictly inside `namespace Papers.arxiv_2405_06261`
+(`arXiv:2405.06261v4`, submitted 2025-03-25), strictly inside `namespace Papers.arxiv_2405_06261`
 with zero `sorry`s under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
@@ -10,7 +12,7 @@ with zero `sorry`s under **standard Lean axioms** (`propext`, `Classical.choice`
 - **Title**: *On Improving the Composition Privacy Loss in Differential Privacy for Fixed Estimation Error*
 - **Authors / Creators**: V. Arvind Rameshwar, Anshoo Tandon
 - **Copyright**: Copyright © 2025 V. Arvind Rameshwar, Anshoo Tandon (retained under CC BY 4.0)
-- **Source**: [arXiv:2405.06261v1](https://arxiv.org/abs/2405.06261) (`https://arxiv.org/abs/2405.06261`),
+- **Source**: [arXiv:2405.06261v4](https://arxiv.org/abs/2405.06261) (`https://arxiv.org/abs/2405.06261`),
   arXiv `cs.CR` / `cs.IT` / `math.IT` (2025-03-25)
 - **License**: Creative Commons Attribution 4.0 International (CC BY 4.0),
   [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/)
@@ -18,7 +20,7 @@ with zero `sorry`s under **standard Lean axioms** (`propext`, `Classical.choice`
 - **Warranty disclaimer**: Per CC BY 4.0 §5, the original work and this adaptation are provided
   "as-is" without warranties of any kind.
 - **Adaptation notice**: AI-generated Lean 4 formalization and accompanying documentation adapted from
-  the LaTeX source of `arXiv:2405.06261v1`; modifications translate definitions, theorem statements,
+  the LaTeX source of `arXiv:2405.06261v4`; modifications translate definitions, theorem statements,
   and proofs into Lean 4, supply explicit boundary hypotheses where needed, and document verified
   source discrepancies and repairs in [Formalization Notes](#formalization-notes).
 - **Non-endorsement notice**: No endorsement of this formalization by the original authors or arXiv is
@@ -103,7 +105,7 @@ and Section 7 (`conclusion.tex`) contains prose conclusions; neither contains fo
 
 This section records verified mathematical discrepancies found in the compiled LaTeX source of
 V. Arvind Rameshwar and Anshoo Tandon, *On Improving the Composition Privacy Loss in Differential
-Privacy for Fixed Estimation Error* (`arXiv:2405.06261v1`, submitted 2025-03-25), together with
+Privacy for Fixed Estimation Error* (`arXiv:2405.06261v4`, submitted 2025-03-25), together with
 public counterexample theorems (proved under standard Lean axioms inside
 `namespace Papers.arxiv_2405_06261`) and sharp repairs used in the downstream formalization.
 
@@ -111,7 +113,7 @@ public counterexample theorems (proved under standard Lean axioms inside
 
 ### 1. Multidimensional `ℓ₁` Tail Bound in Proposition 2.1 (`prelim.tex:96-103`)
 
-- **Source location**: `prelim.tex:96-103` (`arXiv:2405.06261v1`, Proposition 2.1).
+- **Source location**: `prelim.tex:96-103` (`arXiv:2405.06261v4`, Proposition 2.1).
 - **Discrepancy**: The compiled statement asserts that for any $d$-dimensional query $\theta$ with
   $\ell_1$-sensitivity $\Delta$, $\varepsilon > 0$, and $\delta \in (0, 1]$, the independent
   Laplace mechanism $\mathcal{M}^{\mathrm{Lap}}(D)$ satisfies
@@ -141,7 +143,7 @@ public counterexample theorems (proved under standard Lean axioms inside
 ### 2. Reversed Regime Inequalities in Theorem 4.2 (`var.tex:29-40`, `varworst.tex:8`)
 
 - **Source location**: `var.tex:29-40` (Theorem 4.2) and `varworst.tex:8`
-  (`arXiv:2405.06261v1`).
+  (`arXiv:2405.06261v4`).
 - **Discrepancy**: In `var.tex:35-37`, the two branches of $\Delta^{\mathrm{Var}}_{\mathrm{worst}}$
   when $\sum_\ell \Gamma_\ell < \sum_\ell m_\ell$ are swapped: the expression
   $U^2 (\sum_\ell \Gamma_\ell)\sum_\ell (m_\ell - \Gamma_\ell) / (\sum_\ell m_\ell)^2$ is stated
@@ -172,7 +174,7 @@ public counterexample theorems (proved under standard Lean axioms inside
 
 - **Source location**: `alg-clip.tex:40`, with related notes at `alg-clip.tex:67`,
   `alg-clip.tex:111` (Algorithm 1), and `alg-clip.tex:151-154` (Proposition 5.1,
-  `arXiv:2405.06261v1`).
+  `arXiv:2405.06261v4`).
 - **Discrepancy**: The baseline error display at `alg-clip.tex:40` writes the baseline grid error
   $E_g^{\mathrm{base}}$ unconditionally as
   $$\frac{2 U m_g^\star}{\varepsilon \sum_\ell m_{g,\ell}} + \frac{2 U^2 m_g^\star (\sum_\ell m_{g,\ell} - m_g^\star)}{\varepsilon (\sum_\ell m_{g,\ell})^2},$$
@@ -199,7 +201,7 @@ public counterexample theorems (proved under standard Lean axioms inside
 ### 4. Uniform-Cap Minimizer Fails for `L = 2` (Appendix D, `app-array-av.tex:39, 45-51, 103-143`)
 
 - **Source location**: `app-array-av.tex:45-51` (and surrounding lines `39` and `103-143`,
-  `arXiv:2405.06261v1`).
+  `arXiv:2405.06261v4`).
 - **Discrepancy**: Appendix D (`app-array-av.tex:45-51`) concludes from Lemma 11.2 that for
   uniform clipping caps $\Gamma_\ell = \min(k, m_\ell)$ with $k \in [\min_\ell m_\ell, \max_\ell m_\ell]$,
   a minimizer of variance sensitivity $\Delta_{\mathrm{Var}_{\mathrm{clip}}}$ always lies in

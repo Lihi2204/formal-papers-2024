@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jerzy Dydak, "Splitting of homotopy
-   idempotents revisited", arXiv:2408.02785 (v1), https://arxiv.org/abs/2408.02785v1. Original paper
+   idempotents revisited", arXiv:2408.02785 (v2), https://arxiv.org/abs/2408.02785v2. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import TauCeti.AlgebraicTopology.UniversalCover.Circle.EilenbergMacLane
 
 This module formalizes the homological dimension bound in Section 5 (`\label{DimensionLemma}`,
 `main.tex` lines 373–387) of Jerzy Dydak, *Splitting of homotopy idempotents revisited*,
-`arXiv:2408.02785v1`, together with a self-contained elementary chain-complex proof resolving the
+`arXiv:2408.02785v2`, together with a self-contained elementary chain-complex proof resolving the
 question posed immediately afterwards (`main.tex` lines 389–391) without appealing to spectral
 sequences.
 

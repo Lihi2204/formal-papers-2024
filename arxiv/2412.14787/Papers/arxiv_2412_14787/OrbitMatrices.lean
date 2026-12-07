@@ -85,21 +85,21 @@ via their orbit matrices and genetic algorithm* (`arXiv:2412.14787`), built on
 ## Source correspondence
 
 - `main.tex`:
-  - Section `\label{prelim}`: `dsrg_adjMatrix_equation`, `dsrg_t_eq_k_iff_srg`.
-  - Section `\label{orb-mat}`:
+  - Section 2 (Preliminaries): `dsrg_adjMatrix_equation`, `dsrg_t_eq_k_iff_srg`.
+  - Section 3 (Orbit matrices of directed strongly regular graphs):
     - Equitable partitions: `EquitablePartition`, `EquitablePartition.matrixEquitable`,
       `EquitablePartition.charpoly_dvd`.
     - Group actions and orbit matrices (`r_{ij} n_i = c_{ij} n_j`): `AutAction`, `orbitLen`,
       `rowOrbitMat`, `colOrbitMat`, `rowOrbitMat_apply`, `colOrbitMat_apply`,
       `row_col_orbit_reciprocity`.
-    - Two-walk sums and equations `\eqref{eq-row-prod-1}` and `\eqref{eq-row-prod-2}`:
+    - Two-walk sums and Equations (1) and (2):
       `sum_rowOrbitMat_mul_eq_sum_ncard`, `sum_rowOrbitMat_mul_of_ne`,
       `sum_rowOrbitMat_mul_self`.
-    - `\label{thm-row-om}`: `rowOrbitMat_spec`.
-    - `\label{cor-col-om}`: `colOrbitMat_spec`.
-    - `\label{defi-row-om}`: `IsRowOrbitMatrix`, `isRowOrbitMatrix_def`, `isRowOrbitMatrix_iff`,
+    - Theorem 3.1: `rowOrbitMat_spec`.
+    - Corollary 3.2: `colOrbitMat_spec`.
+    - Definition 3.3: `IsRowOrbitMatrix`, `isRowOrbitMatrix_def`, `isRowOrbitMatrix_iff`,
       `isRowOrbitMatrix_iff_digraphIsRowOrbitMatrix`, `rowOrbitMat_isRowOrbitMatrix`.
-    - `\label{defi-col-om}`: `IsColOrbitMatrix`, `isColOrbitMatrix_def`, `isColOrbitMatrix_iff`,
+    - Definition 3.4: `IsColOrbitMatrix`, `isColOrbitMatrix_def`, `isColOrbitMatrix_iff`,
       `isColOrbitMatrix_iff_digraphIsColOrbitMatrix`, `colOrbitMat_isColOrbitMatrix`,
       `row_col_orbit_matrix_reciprocity`.
 
@@ -119,7 +119,7 @@ via their orbit matrices and genetic algorithm* (`arXiv:2412.14787`), built on
    intended universal quantifier `∀ i`.
 -/
 
-@[expose] public section
+public section
 
 open Finset Function PaperLib
 open scoped Matrix
@@ -197,8 +197,9 @@ structure AutAction (G V : Type*) [Group G] (digraph : Digraph V) where
 
 /-- The cardinality `|O_i|` of the `i`-th vertex orbit under an automorphism group action `A`
 and orbit numbering `orb`. -/
-noncomputable def orbitLen {G V : Type*} [Group G] {D : Digraph V} (A : AutAction G V D)
-    {b : ℕ} (orb : Fin b ≃ @MulAction.orbitRel.Quotient G V _ A.mulAction) (i : Fin b) : ℕ :=
+@[expose] noncomputable def orbitLen {G V : Type*} [Group G] {D : Digraph V}
+    (A : AutAction G V D) {b : ℕ} (orb : Fin b ≃ @MulAction.orbitRel.Quotient G V _ A.mulAction)
+    (i : Fin b) : ℕ :=
   (@Digraph.orbitSet G V _ A.mulAction (orb i)).ncard
 
 /-- Definitional unfolding of `orbitLen`. -/
@@ -208,8 +209,8 @@ lemma orbitLen_def {G V : Type*} [Group G] {D : Digraph V} (A : AutAction G V D)
 
 /-- The `b × b` row orbit matrix `R = [r_{ij}]` of `D` with respect to an automorphism group
 action `A` and orbit numbering `orb`. -/
-noncomputable def rowOrbitMat {G V : Type*} [Group G] {D : Digraph V} (A : AutAction G V D)
-    {b : ℕ} (orb : Fin b ≃ @MulAction.orbitRel.Quotient G V _ A.mulAction) :
+@[expose] noncomputable def rowOrbitMat {G V : Type*} [Group G] {D : Digraph V}
+    (A : AutAction G V D) {b : ℕ} (orb : Fin b ≃ @MulAction.orbitRel.Quotient G V _ A.mulAction) :
     Matrix (Fin b) (Fin b) ℕ :=
   Matrix.of fun i j ↦ @Digraph.rowOrbitMatrix G V _ A.mulAction D (orb i) (orb j)
 
@@ -221,8 +222,8 @@ lemma rowOrbitMat_def {G V : Type*} [Group G] {D : Digraph V} (A : AutAction G V
 
 /-- The `b × b` column orbit matrix `C = [c_{ij}]` of `D` with respect to an automorphism group
 action `A` and orbit numbering `orb`. -/
-noncomputable def colOrbitMat {G V : Type*} [Group G] {D : Digraph V} (A : AutAction G V D)
-    {b : ℕ} (orb : Fin b ≃ @MulAction.orbitRel.Quotient G V _ A.mulAction) :
+@[expose] noncomputable def colOrbitMat {G V : Type*} [Group G] {D : Digraph V}
+    (A : AutAction G V D) {b : ℕ} (orb : Fin b ≃ @MulAction.orbitRel.Quotient G V _ A.mulAction) :
     Matrix (Fin b) (Fin b) ℕ :=
   Matrix.of fun i j ↦ @Digraph.colOrbitMatrix G V _ A.mulAction D (orb i) (orb j)
 
@@ -256,7 +257,7 @@ theorem colOrbitMat_apply {G V : Type*} [Group G] {D : Digraph V} (A : AutAction
 
 /-- Equitable partition of `D` induced by the vertex orbits of an automorphism group action `A`
 numbered by `orb`. -/
-noncomputable def AutAction.equitablePartition {G V : Type*} [Group G] {D : Digraph V}
+@[expose] noncomputable def AutAction.equitablePartition {G V : Type*} [Group G] {D : Digraph V}
     (A : AutAction G V D) {b : ℕ}
     (orb : Fin b ≃ @MulAction.orbitRel.Quotient G V _ A.mulAction) :
     EquitablePartition V (Fin b) where
@@ -513,7 +514,7 @@ theorem colOrbitMat_spec {G V : Type*} [Group G] [Fintype V] {D : Digraph V}
 with orbit lengths distribution `n : Fin b → ℕ` if every `n i > 0`, `∑ i, n i = v`,
 `R i j ≤ n j`, `R i i ≤ n i - 1`, every row sum of `R` equals `k`, every `n`-weighted column sum
 `∑ i, (n i / n j) * R i j` equals `k`, and `R` satisfies the quadratic DSRG orbit equation. -/
-def IsRowOrbitMatrix {b : ℕ} (R : Matrix (Fin b) (Fin b) ℕ) (n : Fin b → ℕ)
+@[expose] def IsRowOrbitMatrix {b : ℕ} (R : Matrix (Fin b) (Fin b) ℕ) (n : Fin b → ℕ)
     (v k t l μ : ℕ) : Prop :=
   (∀ i, 0 < n i) ∧
     ∑ i, n i = v ∧
@@ -601,7 +602,7 @@ theorem rowOrbitMat_isRowOrbitMatrix {G V : Type*} [Group G] [Fintype V] {D : Di
 with orbit lengths distribution `n : Fin b → ℕ` if every `n i > 0`, `∑ i, n i = v`,
 `C i j ≤ n i`, `C i i ≤ n i - 1`, every column sum of `C` equals `k`, every `n`-weighted row sum
 `∑ j, (n j / n i) * C i j` equals `k`, and `C` satisfies the quadratic DSRG orbit equation. -/
-def IsColOrbitMatrix {b : ℕ} (C : Matrix (Fin b) (Fin b) ℕ) (n : Fin b → ℕ)
+@[expose] def IsColOrbitMatrix {b : ℕ} (C : Matrix (Fin b) (Fin b) ℕ) (n : Fin b → ℕ)
     (v k t l μ : ℕ) : Prop :=
   (∀ i, 0 < n i) ∧
     ∑ i, n i = v ∧

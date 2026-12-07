@@ -84,8 +84,7 @@ def classRow {k t : ℕ} (P : GridCompParams k t) : GridClass P → Fin k :=
 
 /-- Row projection of a `gridClass`. -/
 @[simp] theorem classRow_mk {k t : ℕ} (P : GridCompParams k t) (u : GridPos k P.totalLen) :
-    classRow P (gridClass P u) = u.row := by
-  rfl
+    classRow P (gridClass P u) = u.row := by rfl
 
 /-- The column residue of a `gridComp P`-equivalence class modulo its row period `P.rowPeriod`. -/
 def classMod {k t : ℕ} (P : GridCompParams k t) : GridClass P → ℕ :=
@@ -97,8 +96,7 @@ def classMod {k t : ℕ} (P : GridCompParams k t) : GridClass P → ℕ :=
 
 /-- Residue projection of a `gridClass`. -/
 @[simp] theorem classMod_mk {k t : ℕ} (P : GridCompParams k t) (u : GridPos k P.totalLen) :
-    classMod P (gridClass P u) = u.col.val % P.rowPeriod u.row := by
-  rfl
+    classMod P (gridClass P u) = u.col.val % P.rowPeriod u.row := by rfl
 
 /-- `classMod P C < P.rowPeriod (classRow P C)`. -/
 theorem classMod_lt {k t : ℕ} (P : GridCompParams k t) (C : GridClass P) :
@@ -129,7 +127,7 @@ theorem sum_card_rowClasses {k t : ℕ} (P : GridCompParams k t) (W : Finset (Gr
 theorem rowClasses_subset_of_subset {k t : ℕ} (P : GridCompParams k t)
     {W₁ W₂ : Finset (GridClass P)} (hsub : W₁ ⊆ W₂) (i : Fin k) :
     rowClasses P W₁ i ⊆ rowClasses P W₂ i :=
-  Finset.filter_subset_filter _ hsub
+  Finset.filter_subset_filter (fun C ↦ classRow P C = i) hsub
 
 /-- Cyclic row shift `i + d (mod k)`. -/
 def rowShift {k : ℕ} (hk : 0 < k) (i : Fin k) (d : ℕ) : Fin k :=

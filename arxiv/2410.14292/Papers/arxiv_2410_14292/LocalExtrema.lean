@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rémi Abgrall, Miaosen Jiao, Yongle Liu,
    Kailiang Wu, "Bound-preserving Point-Average-Moment PolynomiAl-interpreted (PAMPA) scheme:
-   One-dimensional case", arXiv:2410.14292 (v2), https://arxiv.org/abs/2410.14292. Original paper
+   One-dimensional case", arXiv:2410.14292 (v4), https://arxiv.org/abs/2410.14292. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 
 Formalization of the local maximum principle, parabolic smooth-extrema relaxation detector,
 coupled forward-Euler scalar BP-PAMPA evolution, MOOD-type relaxed global maximum principle, and
-three-stage Gottlieb–Shu–Osher SSP-RK3 time integration of `arXiv:2410.14292v2` in Lean with
+three-stage Gottlieb–Shu–Osher SSP-RK3 time integration of `arXiv:2410.14292v4` in Lean with
 standard axioms:
 
 1. **Local maximum principle**: cell-local bounds `localCellMin`, `localCellMax`, blending factor

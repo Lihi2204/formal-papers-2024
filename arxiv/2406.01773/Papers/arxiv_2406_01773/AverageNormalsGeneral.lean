@@ -24,7 +24,7 @@ import TauCeti.Analysis.Convex.Intrinsic
 
 Formalization of the general polytope results of Section 6 (`\label{SecAverage}`, lines 882–910)
 of Nasonov–Panina–Siersma, *Concurrent normals problem for convex polytopes and Euclidean distance
-degree* (`arXiv:2406.01773v1`), under standard Lean axioms:
+degree* (`arXiv:2406.01773v2`), under standard Lean axioms:
 
 - **Average normal count and active-region sum** (lines 892–893): `averageNormalCount`,
   `integrableOn_normalCount`, `averageNormalCount_eq_sum_volume_activeRegion_div`.

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Nozomi Nakatsuyama, Masatomo Takahashi, "Bertrand types of regular curves and Bertrand framed
-curves in the Euclidean 3-space", arXiv:2403.19138 (v1), https://arxiv.org/abs/2403.19138v1.
+curves in the Euclidean 3-space", arXiv:2403.19138 (v2), https://arxiv.org/abs/2403.19138v2.
 Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 Formalization of the Mannheim curve portion of Section 2.2 of Nakatsuyama and Takahashi,
 *Bertrand types of regular curves and Bertrand framed curves in the Euclidean 3-space*
-(`arXiv:2403.19138v1`), characterizing Mannheim mates among non-degenerate unit-speed space curves
+(`arXiv:2403.19138v2`), characterizing Mannheim mates among non-degenerate unit-speed space curves
 on nontrivial intervals $I \subseteq \mathbb{R}$ without assuming nonvanishing torsion a priori,
 and computing the curvature and torsion of Mannheim mates under standard Lean axioms.
 
@@ -35,7 +35,7 @@ and computing the curvature and torsion of Mannheim mates under standard Lean ax
 
 ## Source correspondence
 
-Corresponds to `main.tex`, Section 2.2 (`arXiv:2403.19138v1`):
+Corresponds to `main.tex`, Section 2.2 (`arXiv:2403.19138v2`):
 - `\label{regular-Mannheim}`: `AreMannheimMatesOn`, `IsMannheimCurveOn` (in `Defs.lean`).
 - `\label{regular-Mannheim-equivalent}`: `mannheim_iff_relation`.
 - Unlabelled Proposition (`main.tex`, lines 595–600): `mannheimMate_curvature_torsion`.

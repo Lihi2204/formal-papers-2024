@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hiroyuki Ochiai, "A D-module approach to
-   invariant distributions with finitely many orbits", arXiv:2402.17340 (v1),
+   invariant distributions with finitely many orbits", arXiv:2402.17340 (v2),
    https://arxiv.org/abs/2402.17340. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import Mathlib.RingTheory.MvPolynomial.Homogeneous
 
 Formalization of the algebraic $\mathcal{D}$-module constructions and structural theorems in
 Section 2.4 of Hiroyuki Ochiai, *A D-module approach to invariant distributions with finitely
-many orbits* (`arXiv:2402.17340v1`), under standard Lean axioms:
+many orbits* (`arXiv:2402.17340v2`), under standard Lean axioms:
 
 - On $\mathcal{D} = \mathbb{C}[z_1, \dots, z_4, \partial_1, \dots, \partial_4]$
   (`WeylAlgebra ℂ (Fin 4)`), the coordinate-subspace left $\mathcal{D}$-module

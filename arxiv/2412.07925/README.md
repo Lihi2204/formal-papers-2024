@@ -1,5 +1,7 @@
 # Hermite-Type Interpolation in Terms of Exponential Polynomials (`arXiv:2412.07925v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All references below are to the compiled text of `main.tex` (`arXiv:2412.07925v1`, 2024-12-10).

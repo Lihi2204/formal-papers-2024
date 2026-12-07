@@ -1,5 +1,7 @@
 # Formalization of *Annealed Sinkhorn for Optimal Transport: convergence, regularization path and debiasing* (`arXiv:2408.11620v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Paper**: Lénaïc Chizat, *Annealed Sinkhorn for Optimal Transport: convergence, regularization path and debiasing*, `arXiv:2408.11620v1` (2024)
 - **Root module**: `Papers.arxiv_2408_11620` ([`Papers/arxiv_2408_11620.lean`](Papers/arxiv_2408_11620/))
 - **Namespace**: `Papers.arxiv_2408_11620`

@@ -24,6 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2403.20123"
     source_category: "arxiv"
     arxiv: "2403.20123"
+    arxiv_version: "v3"
     doi: "10.4230/LIPIcs.SoCG.2024.84"
     language: "en"
     note: "arXiv open-access under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)."

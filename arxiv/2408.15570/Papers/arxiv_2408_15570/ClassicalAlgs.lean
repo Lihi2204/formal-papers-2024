@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daiki Suruga, "Direct sum theorems beyond
-   query complexity", arXiv:2408.15570, https://arxiv.org/abs/2408.15570, DOI:
+   query complexity", arXiv:2408.15570v1, https://arxiv.org/abs/2408.15570, DOI:
    https://doi.org/10.1109/ISIT63088.2025.11195428. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -291,7 +291,8 @@ theorem expectedCost_le_worstCost [MeasurableSpace Θ] (π : ClassicalAlg.{w} X 
 theorem expectedCost_dirac [MeasurableSpace Θ] [MeasurableSingletonClass Θ]
     (π : ClassicalAlg.{w} X Y Out) (N : ClassicalOracle Θ X Y) (θ₀ : Θ) :
     π.expectedCost N (diracProb θ₀) = π.expectedCostAt N θ₀ := by
-  simp [expectedCost]
+  rw [expectedCost_eq_integral, coe_diracProb]
+  exact integral_dirac (π.expectedCostAt N) θ₀
 
 theorem sum_stepProb_alg (π : ClassicalAlg.{w} X Y Out) (N : ClassicalOracle Θ X Y) (θ : Θ) :
     ∑ k ∈ range (π.bound + 1), π.stepProb N θ k = 1 := by
@@ -857,7 +858,8 @@ theorem expectedCost_mixTwo [CompactSpace Θ] [MeasurableSpace Θ] [BorelSpace �
     (N : ClassicalOracle Θ X Y) (μ : ProbabilityMeasure Θ) :
     (mixTwo π₁ π₂ hp0 hp1).expectedCost N μ =
       p * π₁.expectedCost N μ + (1 - p) * π₂.expectedCost N μ := by
-  simp [mixTwo, expectedCost_mixFin, Fin.sum_univ_two]
+  rw [mixTwo, expectedCost_mixFin _ _ _ _ N μ]
+  simp [Fin.sum_univ_two]
 
 omit [Fintype X] in
 theorem errorProbAt_mixTwo [Finite X] [MeasurableSpace Θ] [BorelSpace Θ] [Nonempty Out]
@@ -866,7 +868,8 @@ theorem errorProbAt_mixTwo [Finite X] [MeasurableSpace Θ] [BorelSpace Θ] [None
     (hF : MeasurableSet {p : Θ × Out | p.2 ∈ F p.1}) (θ : Θ) :
     (mixTwo π₁ π₂ hp0 hp1).errorProbAt N F θ =
       p * π₁.errorProbAt N F θ + (1 - p) * π₂.errorProbAt N F θ := by
-  simp [mixTwo, errorProbAt_mixFin, hF, Fin.sum_univ_two]
+  rw [mixTwo, errorProbAt_mixFin _ _ _ _ N hF θ]
+  simp [Fin.sum_univ_two]
 
 omit [Fintype X] in
 theorem distErrorProb_mixTwo [Finite X] [MeasurableSpace Θ] [BorelSpace Θ] [Nonempty Out]
@@ -875,7 +878,8 @@ theorem distErrorProb_mixTwo [Finite X] [MeasurableSpace Θ] [BorelSpace Θ] [No
     (hF : MeasurableSet {p : Θ × Out | p.2 ∈ F p.1}) (μ : ProbabilityMeasure Θ) :
     (mixTwo π₁ π₂ hp0 hp1).distErrorProb N F μ =
       p * π₁.distErrorProb N F μ + (1 - p) * π₂.distErrorProb N F μ := by
-  simp [mixTwo, distErrorProb_mixFin, hF, Fin.sum_univ_two]
+  rw [mixTwo, distErrorProb_mixFin _ _ _ _ N hF μ]
+  simp [Fin.sum_univ_two]
 
 /-- Truncate a classical algorithm after at most `B` oracle queries, returning `o₀` if aborted. -/
 private def isOrigLeaf {X Y : Type*} : ℕ → OracleTree X Y Unit → List Y → Bool

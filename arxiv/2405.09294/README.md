@@ -1,5 +1,7 @@
 # Strong Forms of Weakly $e$-continuous Functions (`arXiv:2405.09294v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of **B. S. Ayhan**, *Strong Forms of Weakly
 $e$-continuous Functions* (`arXiv:2405.09294v1`, `sample-BSPM.tex`).
 
@@ -22,8 +24,8 @@ standing-hypothesis non-vacuity theorem
 (`Papers.arxiv_2405_09294.exists_family_isWeaklyERContinuous`), and two adjusted formulations
 (`Papers.arxiv_2405_09294.isWeaklyERContinuous_piMap_of_subsingleton` for subsingleton index sets
 and `Papers.arxiv_2405_09294.isWeaklyERContinuous_piMap_of_isWeaklyClopen` for families of weakly
-clopen maps). No downstream theorem in the paper depends on Theorem 4.5. See `## Refuted Key
-Results` below and `## Formalization Notes` for details.
+clopen maps). No downstream theorem in the paper depends on Theorem 4.5. See `## Formalization
+Notes` for details.
 
 ## Formalization Notes
 
@@ -147,34 +149,6 @@ counterexample and repair declarations in `namespace Papers.arxiv_2405_09294`.
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-- **Theorem 4.5** (`sample-BSPM.tex:748-750`, `arXiv:2405.09294v1`) — disproved by `Papers.arxiv_2405_09294.not_forall_isWeaklyERContinuous_piMap`, `Papers.arxiv_2405_09294.exists_family_isERContinuous_not_isWeaklyERContinuous_piMap`, and `Papers.arxiv_2405_09294.not_forall_isEOpen_prod_of_isERegular`:
-  - **Claimed statement**: If $f_\alpha : X_\alpha \to Y_\alpha$ is weakly $eR$-continuous for each
-    $\alpha \in I$, then the product map $f : \prod_{\alpha \in I} X_\alpha \to
-    \prod_{\alpha \in I} Y_\alpha$ defined by $f((x_\alpha)) = (f_\alpha(x_\alpha))$ is weakly
-    $eR$-continuous.
-  - **Disproof declarations**:
-    - `Papers.arxiv_2405_09294.not_forall_isEOpen_prod_of_isERegular`: disproves the key step on
-      `sample-BSPM.tex:780` by constructing spaces $X_1, X_2$ and $e$-regular subsets
-      $U_1 \in eR(X_1)$, $U_2 \in eR(X_2)$ whose Cartesian product $U_1 \times U_2$ is not $e$-open
-      (and hence not $e$-regular) in $X_1 \times X_2$.
-    - `Papers.arxiv_2405_09294.not_forall_isWeaklyERContinuous_piMap` and
-      `Papers.arxiv_2405_09294.exists_family_isERContinuous_not_isWeaklyERContinuous_piMap`:
-      disprove Theorem 4.5 on $I = \mathrm{Bool}$ by exhibiting a two-factor family of
-      $eR$-continuous (hence weakly $eR$-continuous) functions whose product map `Pi.map f` is
-      not weakly $eR$-continuous.
-  - **Standing-hypothesis non-vacuity declaration**:
-    - `Papers.arxiv_2405_09294.exists_family_isWeaklyERContinuous`: witnesses that the hypotheses
-      of Theorem 4.5 are non-vacuously satisfied on $I = \mathrm{Bool}$.
-  - **Sharp amended theorems**:
-    - `Papers.arxiv_2405_09294.isWeaklyERContinuous_piMap_of_subsingleton`: proves Theorem 4.5
-      when `[Subsingleton I]`.
-    - `Papers.arxiv_2405_09294.IsWeaklyClopen.piMap` and
-      `Papers.arxiv_2405_09294.isWeaklyERContinuous_piMap_of_isWeaklyClopen`: prove that any
-      arbitrary product of weakly clopen maps is weakly clopen and hence weakly $eR$-continuous.
-  - **Omitted dependent labels**: None (no result in `sample-BSPM.tex` depends on Theorem 4.5).
 
 ## Module Structure
 

@@ -29,11 +29,11 @@ Orozco López, *Deformed homogeneous polynomials and the deformed $q$-exponentia
    $\mathrm{r}_n(x, y \mid q)$, $\mathrm{P}_n(x, y)$, $\mathrm{S}_n(x, y; q)$, and
    $\mathrm{E}_n(x, y; q)$.
 3. Corollary 10 (`coro10`, $v = 1$, $w = q$, $s \mapsto -s$) and all four specializations,
-   including standard-axiom disproofs and repairs for the sign errata in the $\mathrm{P}_n$ and
-   $\mathrm{E}_n$ formulas.
+   including standard-axiom disproofs and repairs for the sign discrepancies in the
+   $\mathrm{P}_n$ and $\mathrm{E}_n$ formulas.
 4. Corollary 24 (`coro24`, $v = w = q$, $t \mapsto -t$, $s \mapsto -s$) and all four
    specializations, including a standard-axiom disproof and repair for the exponent and sign
-   errata in the $\mathrm{P}_n$ formula.
+   discrepancies in the $\mathrm{P}_n$ formula.
 
 ## Main declarations
 

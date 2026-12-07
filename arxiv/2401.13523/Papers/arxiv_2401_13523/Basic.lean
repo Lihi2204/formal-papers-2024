@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Kristen Mazur, Angelica M. Osorno,
    Constanze Roitzheim, Rekha Santhanam, Danika Van Niel, Valentina Zapata Castro, "Uniquely
    compatible transfer systems for cyclic groups of order $p^rq^s$", arXiv:2401.13523,
-   https://arxiv.org/abs/2401.13523v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2401.13523v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -15,7 +15,7 @@ public import PaperLib.AlgebraicTopology.Equivariant.TransferSystem
 /-!
 # Connected Components, Saturated Hulls, Compatible Pairs, and First Main Theorem
 
-Foundational group-level definitions and theorems for `arXiv:2401.13523v1` (*Uniquely compatible
+Foundational group-level definitions and theorems for `arXiv:2401.13523v2` (*Uniquely compatible
 transfer systems for cyclic groups of order $p^r q^s$*), covering Section 2, the general
 group-level results of Section 3,
 and the first main theorem of the Introduction, proved under standard Lean axioms on the

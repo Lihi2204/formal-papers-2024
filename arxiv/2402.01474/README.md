@@ -1,18 +1,20 @@
-# Formalization of `arXiv:2402.01474v1`: Eigenvalues of the Magnetic Dirichlet Laplacian on Disks in the Strong Field Limit
+# Formalization of `arXiv:2402.01474v3`: Eigenvalues of the Magnetic Dirichlet Laplacian on Disks in the Strong Field Limit
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Eigenvalues of the magnetic Dirichlet Laplacian with constant magnetic field on disks in the strong field limit*
 - **Author(s)**: Matthias Baur, Timo Weidl
 - **Copyright**: Copyright © 2024 Matthias Baur, Timo Weidl (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2402.01474 (`arXiv:2402.01474v1`, submitted 2024-02-02); DOI: https://doi.org/10.1007/s13324-024-01008-8; arXiv math.SP
+- **Source**: https://arxiv.org/abs/2402.01474 (`arXiv:2402.01474v3`, submitted 2024-02-02); DOI: https://doi.org/10.1007/s13324-024-01008-8; arXiv math.SP
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Original language**: English (`sn-article.tex`, `arXiv:2402.01474v1`).
+- **Original language**: English (`sn-article.tex`, `arXiv:2402.01474v3`).
 - **Formalization notes**: None (`## Formalization Notes`).
 - **Paper coverage**: Every proved mathematical definition, lemma, proposition, theorem, corollary, and proof argument in `sn-article.tex` is formalized in `namespace Papers.arxiv_2402_01474`. Numerical eigenvalue and Kummer-root plots (Figures 1 and 2, with the unit-area disk domain `D_{1/√π}` from Figure 1 instantiated via `unitAreaDisk`) and the authors' explicit unproved future-work convergence-rate remark Eq. (9) (`sn-article.tex:381-385`) are noted as non-proved remarks/illustrations in the source paper.
 

@@ -20,7 +20,7 @@ public import Mathlib.Combinatorics.SimpleGraph.Hall
 # Core Definitions, Hall Near-Perfect Matchings, and Deterministic Chromatic Sandwich
 
 This module establishes the foundational graph-theoretic definitions and deterministic reductions
-for the chromatic number of very dense random graphs `G(Fin n, p)` (`arXiv:2405.13914v1`):
+for the chromatic number of very dense random graphs `G(Fin n, p)` (`arXiv:2405.13914v2`):
 
 1. **Finite chromatic number bridge (`chromaticNum`)**:
    `ℕ`-valued chromatic number on finite simple graphs, exact cast bridge to Mathlib's

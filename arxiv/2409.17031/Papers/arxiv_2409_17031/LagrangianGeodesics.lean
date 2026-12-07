@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohsen Fathi, J. R. Villanueva, Thiago R.
    P. Caramês, Alejandro Morales-Díaz, "Null geodesics around a black hole with weakly coupled
-   global monopole charge", arXiv:2409.17031 (v1), https://arxiv.org/abs/2409.17031v1, DOI:
+   global monopole charge", arXiv:2409.17031 (v2), https://arxiv.org/abs/2409.17031v2, DOI:
    https://doi.org/10.1016/j.aop.2024.169863. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -57,7 +57,7 @@ hole with weakly coupled global monopole charge.
 
 ## Source correspondence
 
-Formalized from `arXiv:2409.17031v1` (`Article_main.tex`, `sec:overview` Eq. (255),
+Formalized from `arXiv:2409.17031v2` (`Article_main.tex`, `sec:overview` Eq. (255),
 `sec:dynamics` Eqs. (346)–(375), and `subsec:angular` Eq. (444)).
 
 ## Formalization Notes

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhengyang Tang, Shuqiang Zhu, "On the
    Nonexistence of Centered Co-Circular Central Configurations With Three Unequal masses",
-   arXiv:2407.04702 (v1), https://arxiv.org/abs/2407.04702v1. Original paper copyright (c) 2024
+   arXiv:2407.04702 (v2), https://arxiv.org/abs/2407.04702v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -16,7 +16,7 @@ public import Papers.arxiv_2407_04702.KeyQuadri
 /-!
 # Symmetric-Ordering Criteria and Structural Lemmas for Three Special Masses
 
-Formalization of Section `\label{sec:main}` (L270–505) of `arXiv:2407.04702v1`: special-mass and
+Formalization of Section `\label{sec:main}` (L270–505) of `arXiv:2407.04702v2`: special-mass and
 symmetric-ordering definitions, `ZMod n` and dihedral-reflection criteria, dihedral and scaling
 invariance, `(l, s, n - 1)` normal-form reduction, rotated cyclic quadrilateral inequality,
 antipodal obstruction (`prop:threesp`), sign lemmas (`lemma:one-side`, `rmk:one-side`,
@@ -39,7 +39,7 @@ antipodal obstruction (`prop:threesp`), sign lemmas (`lemma:one-side`, `rmk:one-
 
 ## Source correspondence
 
-From `n+3_20241009.tex` (`arXiv:2407.04702v1`):
+From `n+3_20241009.tex` (`arXiv:2407.04702v2`):
 - Section `\label{sec:main}` (L270–505): `\label{fig:symmetric}`, and
   `\label{prp:two-equal-masses}`.
 

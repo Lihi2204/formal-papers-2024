@@ -14,8 +14,8 @@ public import Mathlib.FieldTheory.RatFunc.Basic
 public import Mathlib.LinearAlgebra.QuadraticForm.Basic
 public import Mathlib.LinearAlgebra.QuadraticForm.Radical
 public import PaperLib.FieldTheory.Finite.QuadraticInvolution
-public import PaperLib.FieldTheory.Finite.SubfieldLattice
 
+import PaperLib.FieldTheory.Finite.SubfieldLattice
 import TauCeti.LinearAlgebra.QuadraticForm.Radical
 
 /-!
@@ -34,9 +34,9 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 2. **Nonsingular quadratic forms in odd and even characteristic** (`IsNonsingularQuadraticForm`):
    Definition 2.1, proving equivalence with nondegeneracy of the polar bilinear form both in odd
    characteristic and in even dimension over perfect (in particular, finite) fields of even
-   characteristic, together with the imperfect characteristic-$2$ counterexample
-   $Q(x) = X x^2$ on $\mathbb{F}_2(X)$.
-3. **Trace-norm elliptic quadratic form** (`ellipticTraceNormForm`, Lemma 2.3 / `\label{QF}`,
+   characteristic, together with the $2$-dimensional imperfect characteristic-$2$ counterexample
+   $Q(x, y) = x^2 + X y^2$ on $\mathbb{F}_2(X)^2$.
+3. **Trace-norm elliptic quadratic form** (`ellipticTraceNormForm`, Lemma 2.3,
    parts 1–2): for a finite field tower $K \subset F \subset E$ with $[F:K] = m$ and $[E:F] = 2$,
    $Q(x) = \mathrm{Tr}_{F/K}(\mathrm{N}_{E/F}(x)) = \mathrm{Tr}_{q^m/q}(x^{q^m+1})$ is a
    nonsingular quadratic form on $E$ with $(q^m + 1)(q^{m-1} - 1)$ nonzero zeros.
@@ -50,7 +50,7 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
   `isNonsingular_iff_polar_nondegenerate_of_even_finrank`,
   `ratFuncCharTwoCounterexampleForm`: Definition 2.1 and its odd/even characteristic criteria.
 * `ellipticTraceNormForm`, `isNonsingular_ellipticTraceNormForm`,
-  `card_zeros_ellipticTraceNormForm`: Lemma 2.3 (`\label{QF}`, parts 1–2).
+  `card_zeros_ellipticTraceNormForm`: Lemma 2.3 (parts 1–2).
 
 ## Source correspondence
 
@@ -60,12 +60,12 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
   `IsNonsingularQuadraticForm`, `isNonsingular_iff_polar_nondegenerate_of_ringChar_ne_two`,
   `isNonsingular_iff_polar_nondegenerate_of_even_finrank`,
   `ratFuncCharTwoCounterexampleForm`.
-* `main.tex` lines 195–199 (Lemma 2.3, `\label{QF}`):
+* `main.tex` lines 195–199 (Lemma 2.3):
   `ellipticTraceNormForm`, `isNonsingular_ellipticTraceNormForm`,
   `card_zeros_ellipticTraceNormForm`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_15632
 
@@ -82,12 +82,12 @@ noncomputable def canonicalAddChar (F : Type*) [Field F] [Finite F] : AddChar F 
 
 /-- Defining equation of `canonicalAddChar`. -/
 theorem canonicalAddChar_def (F : Type*) [Field F] [Finite F] :
-    canonicalAddChar F = AddChar.FiniteField.stdAddChar F := rfl
+    canonicalAddChar F = AddChar.FiniteField.stdAddChar F := by rfl
 
 /-- Evaluation of `canonicalAddChar F` at `x`. -/
 @[simp, grind =]
 theorem canonicalAddChar_apply (F : Type*) [Field F] [Finite F] (x : F) :
-    canonicalAddChar F x = AddChar.FiniteField.stdAddChar F x := rfl
+    canonicalAddChar F x = AddChar.FiniteField.stdAddChar F x := by rfl
 
 /-- The multiplicative-shift additive character `ψ_a(x) = ψ_F(a * x)` on a finite field `F`. -/
 noncomputable def mulAddChar (F : Type*) [Field F] [Finite F] (a : F) : AddChar F ℂ :=
@@ -96,7 +96,7 @@ noncomputable def mulAddChar (F : Type*) [Field F] [Finite F] (a : F) : AddChar 
 /-- Evaluation of `mulAddChar F a` at `x`. -/
 @[simp, grind =]
 theorem mulAddChar_apply (F : Type*) [Field F] [Finite F] (a x : F) :
-    mulAddChar F a x = canonicalAddChar F (a * x) := rfl
+    mulAddChar F a x = canonicalAddChar F (a * x) := by rfl
 
 /-- `mulAddChar F 0` is the principal character `1`. -/
 @[simp]
@@ -129,7 +129,7 @@ noncomputable def primitiveRootAddChar (F : Type*) [Field F]
 theorem primitiveRootAddChar_apply (F : Type*) [Field F]
     [NeZero (ringChar F)] [Algebra (ZMod (ringChar F)) F]
     {ξ : ℂ} (hξ : IsPrimitiveRoot ξ (ringChar F)) (x : F) :
-    primitiveRootAddChar F hξ x = ξ ^ (Algebra.trace (ZMod (ringChar F)) F x).val := rfl
+    primitiveRootAddChar F hξ x = ξ ^ (Algebra.trace (ZMod (ringChar F)) F x).val := by rfl
 
 /-- The additive character induced by any complex primitive `p`-th root of unity is primitive. -/
 theorem isPrimitive_primitiveRootAddChar (F : Type*) [Field F] [Finite F]
@@ -229,7 +229,7 @@ section NonsingularQuadraticForms
 
 /-- Definition 2.1: A quadratic form `Q : QuadraticForm F V` is *nonsingular* if the subspace of
 vectors `w` with `Q w = 0` and `B(w, v) = 0` for all `v` is `{0}`. -/
-def IsNonsingularQuadraticForm {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
+@[expose] def IsNonsingularQuadraticForm {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
     (Q : QuadraticForm F V) : Prop :=
   ∀ w : V, Q w = 0 → (∀ v : V, QuadraticMap.polar Q w v = 0) → w = 0
 
@@ -422,37 +422,87 @@ theorem isNonsingular_iff_polar_nondegenerate_of_even_finrank_of_finite {F V : T
     IsNonsingularQuadraticForm Q ↔ (QuadraticMap.polarBilin Q).Nondegenerate :=
   isNonsingular_iff_polar_nondegenerate_of_even_finrank Q heven
 
-/-- Concrete characteristic-`2` counterexample on `RatFunc (ZMod 2)`: `Q(x) = X * x ^ 2` is
-nonsingular (`IsNonsingularQuadraticForm Q`) while its polar bilinear form vanishes identically
-and is therefore degenerate. -/
+/-- Concrete `2`-dimensional characteristic-`2` counterexample on
+`RatFunc (ZMod 2) × RatFunc (ZMod 2)`: `Q(x, y) = x ^ 2 + X * y ^ 2` is nonsingular
+(`IsNonsingularQuadraticForm Q`) on an even-dimensional (`finrank = 2`) vector space over an
+imperfect field of characteristic `2`, while its polar bilinear form vanishes identically and is
+therefore degenerate. -/
 noncomputable def ratFuncCharTwoCounterexampleForm :
-    QuadraticForm (RatFunc (ZMod 2)) (RatFunc (ZMod 2)) where
-  toFun x := RatFunc.X * x ^ 2
-  toFun_smul a x := by simp only [smul_eq_mul]; ring
-  exists_companion' := ⟨0, fun x y ↦ by
+    QuadraticForm (RatFunc (ZMod 2)) (RatFunc (ZMod 2) × RatFunc (ZMod 2)) where
+  toFun p := p.1 ^ 2 + RatFunc.X * p.2 ^ 2
+  toFun_smul a p := by simp only [Prod.smul_fst, Prod.smul_snd, smul_eq_mul]; ring
+  exists_companion' := ⟨0, fun p q ↦ by
     have h2 : (2 : RatFunc (ZMod 2)) = 0 := CharP.cast_eq_zero _ 2
-    simp only [LinearMap.zero_apply, add_zero]; linear_combination (RatFunc.X * x * y) * h2⟩
+    simp only [LinearMap.zero_apply, add_zero, Prod.fst_add, Prod.snd_add]
+    linear_combination (p.1 * q.1 + RatFunc.X * p.2 * q.2) * h2⟩
 
-/-- `Q(x) = X * x ^ 2` on `RatFunc (ZMod 2)` is nonsingular. -/
+/-- The ambient space `RatFunc (ZMod 2) × RatFunc (ZMod 2)` has even dimension `2` over
+`RatFunc (ZMod 2)`, which has characteristic `2`. -/
+theorem even_finrank_ratFuncCharTwoCounterexample :
+    Even (Module.finrank (RatFunc (ZMod 2)) (RatFunc (ZMod 2) × RatFunc (ZMod 2))) ∧
+      ringChar (RatFunc (ZMod 2)) = 2 := by
+  refine ⟨⟨1, ?_⟩, ?_⟩
+  · simp [Module.finrank_prod]
+  · exact ringChar.eq_iff.mpr (inferInstance : CharP (RatFunc (ZMod 2)) 2)
+
+private theorem ratFunc_sq_ne_X (z : RatFunc (ZMod 2)) : z ^ 2 ≠ RatFunc.X := by
+  intro hsq
+  have hz : algebraMap (Polynomial (ZMod 2)) (RatFunc (ZMod 2)) z.num /
+      algebraMap (Polynomial (ZMod 2)) (RatFunc (ZMod 2)) z.denom = z := RatFunc.num_div_denom z
+  have hden0 : (algebraMap (Polynomial (ZMod 2)) (RatFunc (ZMod 2)) z.denom) ≠ 0 :=
+    IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors
+      (mem_nonZeroDivisors_of_ne_zero (RatFunc.denom_ne_zero z))
+  have halg : algebraMap (Polynomial (ZMod 2)) (RatFunc (ZMod 2)) (z.num ^ 2) =
+      algebraMap (Polynomial (ZMod 2)) (RatFunc (ZMod 2)) (Polynomial.X * z.denom ^ 2) := by
+    rw [map_pow, map_mul, map_pow, RatFunc.algebraMap_X]
+    rw [← hz, div_pow, div_eq_iff (pow_ne_zero 2 hden0)] at hsq
+    linear_combination hsq
+  have hpoly : z.num ^ 2 = Polynomial.X * z.denom ^ 2 :=
+    IsFractionRing.injective (Polynomial (ZMod 2)) (RatFunc (ZMod 2)) halg
+  have hnum0 : z.num ≠ 0 := by
+    intro h0
+    rw [h0, zero_pow two_ne_zero] at hpoly
+    exact absurd hpoly.symm
+      (mul_ne_zero Polynomial.X_ne_zero (pow_ne_zero 2 (RatFunc.denom_ne_zero z)))
+  have hdeg := congrArg Polynomial.natDegree hpoly
+  rw [Polynomial.natDegree_pow,
+    Polynomial.natDegree_X_mul (pow_ne_zero 2 (RatFunc.denom_ne_zero z)),
+    Polynomial.natDegree_pow] at hdeg
+  omega
+
+/-- `Q(x, y) = x ^ 2 + X * y ^ 2` on `RatFunc (ZMod 2) × RatFunc (ZMod 2)` is nonsingular. -/
 theorem isNonsingular_ratFuncCharTwoCounterexampleForm :
     IsNonsingularQuadraticForm ratFuncCharTwoCounterexampleForm := by
-  intro w hQw _; change RatFunc.X * w ^ 2 = 0 at hQw
-  rw [mul_eq_zero, sq_eq_zero_iff] at hQw; exact hQw.resolve_left RatFunc.X_ne_zero
+  intro w hQw _
+  change w.1 ^ 2 + RatFunc.X * w.2 ^ 2 = 0 at hQw
+  have h2 : (2 : RatFunc (ZMod 2)) = 0 := CharP.cast_eq_zero _ 2
+  have hw2 : w.2 = 0 := by
+    by_contra hy
+    have hsq : (w.1 / w.2) ^ 2 = RatFunc.X := by
+      rw [div_pow, div_eq_iff (pow_ne_zero 2 hy)]
+      linear_combination hQw - (RatFunc.X * w.2 ^ 2) * h2
+    exact ratFunc_sq_ne_X (w.1 / w.2) hsq
+  have hw1 : w.1 = 0 := by
+    rw [hw2, zero_pow two_ne_zero, mul_zero, add_zero, sq_eq_zero_iff] at hQw
+    exact hQw
+  exact Prod.ext hw1 hw2
 
-/-- The polar bilinear form of `Q(x) = X * x ^ 2` on `RatFunc (ZMod 2)` is degenerate. -/
+/-- The polar bilinear form of `Q(x, y) = x ^ 2 + X * y ^ 2` on
+`RatFunc (ZMod 2) × RatFunc (ZMod 2)` is degenerate. -/
 theorem not_polar_nondegenerate_ratFuncCharTwoCounterexampleForm :
     ¬ (QuadraticMap.polarBilin ratFuncCharTwoCounterexampleForm).Nondegenerate := by
   intro hnd
-  have h1 : (1 : RatFunc (ZMod 2)) = 0 := by
-    apply hnd.1 1; intro y
-    change RatFunc.X * (1 + y) ^ 2 - RatFunc.X * 1 ^ 2 - RatFunc.X * y ^ 2 = 0
+  have h1 : ((1, 0) : RatFunc (ZMod 2) × RatFunc (ZMod 2)) = 0 := by
+    apply hnd.1 (1, 0); intro y
+    change ((1 + y.1) ^ 2 + RatFunc.X * (0 + y.2) ^ 2) -
+      (1 ^ 2 + RatFunc.X * 0 ^ 2) - (y.1 ^ 2 + RatFunc.X * y.2 ^ 2) = 0
     have h2 : (2 : RatFunc (ZMod 2)) = 0 := CharP.cast_eq_zero _ 2
-    linear_combination (RatFunc.X * y) * h2
-  exact one_ne_zero h1
+    linear_combination y.1 * h2
+  exact one_ne_zero (congrArg Prod.fst h1)
 
 end NonsingularQuadraticForms
 
-/-! ### 3. The Elliptic Trace-Norm Quadratic Form (Lemma 2.3 / `\label{QF}`) -/
+/-! ### 3. The Elliptic Trace-Norm Quadratic Form (Lemma 2.3) -/
 
 section EllipticTraceNormForm
 
@@ -532,7 +582,7 @@ noncomputable def ellipticTraceNormForm (K F E : Type*) [Field K] [Field F] [Fin
 theorem ellipticTraceNormForm_def (K F E : Type*) [Field K] [Field F] [Fintype F]
     [Field E] [Fintype E] [Algebra K F] [Algebra F E] [Algebra K E] [IsScalarTower K F E]
     (hEF : Module.finrank F E = 2) (x : E) :
-    ellipticTraceNormForm K F E hEF x = Algebra.trace K F (Algebra.norm F x) := rfl
+    ellipticTraceNormForm K F E hEF x = Algebra.trace K F (Algebra.norm F x) := by rfl
 
 /-- Frobenius-power norm identity: `algebraMap F E (Algebra.norm F x) = x ^ (q ^ m + 1)`. -/
 theorem algebraMap_norm_eq_pow_card_pow_add_one {K F E : Type*} [Field K] [Fintype K]
@@ -554,7 +604,7 @@ theorem polar_ellipticTraceNormForm (K F E : Type*) [Field K] [Field F] [Fintype
     ellipticTraceNormForm_def, ← map_sub, ← map_sub, norm_polar_eq_trace_mul_pow hEF,
     Algebra.trace_trace (R := K) (S := F) (T := E)]
 
-/-- Lemma 2.3 (`\label{QF}`, part 1): `ellipticTraceNormForm K F E hEF` is nonsingular in both
+/-- Lemma 2.3 (part 1): `ellipticTraceNormForm K F E hEF` is nonsingular in both
 odd and even characteristic. -/
 theorem isNonsingular_ellipticTraceNormForm (K F E : Type*) [Field K]
     [Field F] [Fintype F] [Field E] [Fintype E] [Algebra K F] [Algebra F E]
@@ -569,7 +619,7 @@ theorem isNonsingular_ellipticTraceNormForm (K F E : Type*) [Field K]
   rw [polar_ellipticTraceNormForm, hypow, ← mul_assoc, mul_inv_cancel₀ hw0, one_mul, hu] at h0
   exact one_ne_zero h0
 
-/-- Lemma 2.3 (`\label{QF}`, part 2): the nonzero zero-locus of `ellipticTraceNormForm` in `E`
+/-- Lemma 2.3 (part 2): the nonzero zero-locus of `ellipticTraceNormForm` in `E`
 has cardinality `(q ^ m + 1) * (q ^ (m - 1) - 1)`. -/
 theorem card_zeros_ellipticTraceNormForm (K F E : Type*) [Field K] [Fintype K] [DecidableEq K]
     [Field F] [Fintype F] [Field E] [Fintype E] [DecidableEq E]

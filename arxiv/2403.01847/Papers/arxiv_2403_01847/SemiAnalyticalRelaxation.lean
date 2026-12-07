@@ -47,18 +47,18 @@ the Hyperbolic Godunov-Peshkov-Romenski Model* (`arXiv:2403.01847v1`).
 ## Source correspondence
 
 Corresponds to `gpr_paper_23.tex` (`arXiv:2403.01847v1`),
-Section 3.3 (lines 428–479): `\label{subsec:SourceTermTreatment}`, and `\label{eq:HPR_ODE_exac}`.
+Section 3.3 (lines 428–479, Eqs. (32)–(35)).
 
 ## Formalization Notes
 
-**Modified ODE initial condition (`\label{eq:HPR_ODE_Mod}`, line 455)**: the modified ODE for
+**Modified ODE initial condition (Eq. (34), line 455)**: the modified ODE for
 `\mathbf{J}` prints the initial condition `\mathbf{J}(\mathbf{x}, t^n) = \mathbf{J}^*`, whereas
-the exact semi-analytical update (`\label{eq:HPR_ODE_exac}`, line 461) solves the same ODE
+the exact semi-analytical update (Eq. (35), line 461) solves the same ODE
 starting from `\mathbf{J}(\mathbf{x}, t^n) = \mathbf{J}^n`; see `README.md#formalization-notes`
 (Item 6).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2403_01847
 
@@ -83,7 +83,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- Exact time-continuous trajectory $\mathbf{J}(t) = \exp(-(t - t_0)/\tau_H)
 (\mathbf{J}^n - \tau_H \mathbf{P}^*) + \tau_H \mathbf{P}^*$ of the modified relaxation ODE
 $\mathbf{J}' = \mathbf{P}^* - \tau_H^{-1} \mathbf{J}$ with $\mathbf{J}(t_0) = \mathbf{J}^n$. -/
-noncomputable def semiAnalyticalTrajectory (Jn PStar : E) (τH t0 t : ℝ) : E :=
+@[expose] noncomputable def semiAnalyticalTrajectory (Jn PStar : E) (τH t0 t : ℝ) : E :=
   Real.exp (-(t - t0) / τH) • (Jn - τH • PStar) + τH • PStar
 
 /-- Definitional equality for `semiAnalyticalTrajectory`. -/
@@ -94,7 +94,7 @@ theorem semiAnalyticalTrajectory_def (Jn PStar : E) (τH t0 t : ℝ) :
 /-- Discrete semi-analytical update $\mathbf{J}^{n+1} = \exp(-\Delta t / \tau_H)
 (\mathbf{J}^n - \frac{\tau_H}{\Delta t}(\mathbf{J}^* - \mathbf{J}^n)) +
 \frac{\tau_H}{\Delta t}(\mathbf{J}^* - \mathbf{J}^n)$. -/
-noncomputable def semiAnalyticalStep (Jn JStar : E) (Δt τH : ℝ) : E :=
+@[expose] noncomputable def semiAnalyticalStep (Jn JStar : E) (Δt τH : ℝ) : E :=
   Real.exp (-Δt / τH) • (Jn - (τH / Δt) • (JStar - Jn)) + (τH / Δt) • (JStar - Jn)
 
 /-- Definitional equality for `semiAnalyticalStep`. -/
@@ -185,7 +185,7 @@ theorem literalModifiedODE_init_ne_semiAnalyticalStep
 /-- Naive operator-splitting ODE update $\mathbf{J}^{n+1}_{\mathrm{split}} =
 \exp(-\Delta t / \tau_H) \mathbf{J}^*$ solving $\mathbf{J}' = -\tau_H^{-1} \mathbf{J}$ from
 $\mathbf{J}^*$. -/
-noncomputable def naiveSplittingStep (JStar : E) (Δt τH : ℝ) : E :=
+@[expose] noncomputable def naiveSplittingStep (JStar : E) (Δt τH : ℝ) : E :=
   Real.exp (-Δt / τH) • JStar
 
 /-- Definitional equality for `naiveSplittingStep`. -/

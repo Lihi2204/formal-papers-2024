@@ -57,7 +57,7 @@ standard Lean axioms:
 - `examplePi_extend_second`, `examplePi_extend_thirtyFirst`
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2408_05984
 
@@ -281,13 +281,13 @@ smaller than `b` remain unchanged, while entries `≥ b` increase by `1`. -/
 def rowBump (b x : ℕ) : ℕ :=
   if x < b then x else x + 1
 
-lemma rowBump_def (b x : ℕ) : rowBump b x = if x < b then x else x + 1 := rfl
+lemma rowBump_def (b x : ℕ) : rowBump b x = if x < b then x else x + 1 := by rfl
 
-lemma rowBump_of_lt {b x : ℕ} (h : x < b) : rowBump b x = x :=
-  ite_eq_left_iff.mpr fun hnot ↦ absurd h hnot
+lemma rowBump_of_lt {b x : ℕ} (h : x < b) : rowBump b x = x := by
+  exact ite_eq_left_iff.mpr fun hnot ↦ absurd h hnot
 
-lemma rowBump_of_ge {b x : ℕ} (h : b ≤ x) : rowBump b x = x + 1 :=
-  ite_eq_right_iff.mpr fun hlt ↦ absurd hlt (Nat.not_lt.mpr h)
+lemma rowBump_of_ge {b x : ℕ} (h : b ≤ x) : rowBump b x = x + 1 := by
+  exact ite_eq_right_iff.mpr fun hlt ↦ absurd hlt (Nat.not_lt.mpr h)
 
 theorem rowBump_ne_self (b x : ℕ) : rowBump b x ≠ b := by
   dsimp [rowBump]
@@ -312,12 +312,12 @@ noncomputable def WordMatrix.extendCol {r m : ℕ} (M : WordMatrix r m ℕ) (idx
   fun j ↦ rowInsertVal (M j) (lexTupleEquiv r m idx j)
 
 lemma WordMatrix.extendCol_def {r m : ℕ} (M : WordMatrix r m ℕ) (idx : Fin ((m + 1) ^ r)) :
-    M.extendCol idx = fun j ↦ rowInsertVal (M j) (lexTupleEquiv r m idx j) := rfl
+    M.extendCol idx = fun j ↦ rowInsertVal (M j) (lexTupleEquiv r m idx j) := by rfl
 
 @[simp, grind =]
 theorem WordMatrix.extendCol_apply {r m : ℕ} (M : WordMatrix r m ℕ) (idx : Fin ((m + 1) ^ r))
     (j : Fin r) :
-    M.extendCol idx j = rowInsertVal (M j) (lexTupleEquiv r m idx j) := rfl
+    M.extendCol idx j = rowInsertVal (M j) (lexTupleEquiv r m idx j) := by rfl
 
 /-- The matrix $C_B(M)B$ obtained from `M` by bumping entries `≥ B j` in each row `j` and
 appending column `B` on the right. -/
@@ -326,7 +326,7 @@ def WordMatrix.extendWith {r m : ℕ} (M : WordMatrix r m ℕ) (B : Fin r → �
   fun j i ↦ if h : i.1 < m then rowBump (B j) (M j ⟨i.1, h⟩) else B j
 
 lemma WordMatrix.extendWith_def {r m : ℕ} (M : WordMatrix r m ℕ) (B : Fin r → ℕ) :
-    M.extendWith B = fun j i ↦ if h : i.1 < m then rowBump (B j) (M j ⟨i.1, h⟩) else B j := rfl
+    M.extendWith B = fun j i ↦ if h : i.1 < m then rowBump (B j) (M j ⟨i.1, h⟩) else B j := by rfl
 
 @[simp, grind =]
 theorem WordMatrix.extendWith_apply_castSucc {r m : ℕ} (M : WordMatrix r m ℕ) (B : Fin r → ℕ)
@@ -346,19 +346,19 @@ noncomputable def WordMatrix.extend {r m : ℕ} (M : WordMatrix r m ℕ) (idx : 
   M.extendWith (M.extendCol idx)
 
 lemma WordMatrix.extend_def {r m : ℕ} (M : WordMatrix r m ℕ) (idx : Fin ((m + 1) ^ r)) :
-    M.extend idx = M.extendWith (M.extendCol idx) := rfl
+    M.extend idx = M.extendWith (M.extendCol idx) := by rfl
 
 @[simp, grind =]
 theorem WordMatrix.extend_apply_castSucc {r m : ℕ} (M : WordMatrix r m ℕ)
     (idx : Fin ((m + 1) ^ r)) (j : Fin r) (i : Fin m) :
-    M.extend idx j i.castSucc = rowBump (M.extendCol idx j) (M j i) :=
-  M.extendWith_apply_castSucc (M.extendCol idx) j i
+    M.extend idx j i.castSucc = rowBump (M.extendCol idx j) (M j i) := by
+  exact M.extendWith_apply_castSucc (M.extendCol idx) j i
 
 @[simp, grind =]
 theorem WordMatrix.extend_apply_last {r m : ℕ} (M : WordMatrix r m ℕ)
     (idx : Fin ((m + 1) ^ r)) (j : Fin r) :
-    M.extend idx j (Fin.last m) = M.extendCol idx j :=
-  M.extendWith_apply_last (M.extendCol idx) j
+    M.extend idx j (Fin.last m) = M.extendCol idx j := by
+  exact M.extendWith_apply_last (M.extendCol idx) j
 
 /-- Appending any column `B` via `WordMatrix.extendWith` preserves row distinctness. -/
 theorem WordMatrix.hasDistinctRows_extendWith {r m : ℕ} {M : WordMatrix r m ℕ}
@@ -549,16 +549,16 @@ end RowInsertionAndWordMatrixExtension
 section MultiDimPermExtension
 
 /-- View a $d$-dimensional permutation `P` as a $(d - 1) \times n$ word matrix over `ℕ`. -/
-def MultiDimPerm.toWordMatrix {d n : ℕ} (P : MultiDimPerm d n) : WordMatrix (d - 1) n ℕ :=
+@[expose] def MultiDimPerm.toWordMatrix {d n : ℕ} (P : MultiDimPerm d n) : WordMatrix (d - 1) n ℕ :=
   fun j i ↦ (P j i : ℕ)
 
 lemma MultiDimPerm.toWordMatrix_def {d n : ℕ} (P : MultiDimPerm d n) :
-    P.toWordMatrix = fun j i ↦ (P j i : ℕ) := rfl
+    P.toWordMatrix = fun j i ↦ (P j i : ℕ) := by rfl
 
 @[simp, grind =]
 theorem MultiDimPerm.toWordMatrix_apply {d n : ℕ} (P : MultiDimPerm d n) (j : Fin (d - 1))
     (i : Fin n) :
-    P.toWordMatrix j i = (P j i : ℕ) := rfl
+    P.toWordMatrix j i = (P j i : ℕ) := by rfl
 
 theorem MultiDimPerm.hasDistinctRows_toWordMatrix {d n : ℕ} (P : MultiDimPerm d n) :
     P.toWordMatrix.HasDistinctRows :=
@@ -571,12 +571,12 @@ theorem MultiDimPerm.red_toWordMatrix {d n : ℕ} (P : MultiDimPerm d n) :
 
 /-- The `idx`-th right extension of a $d$-dimensional $m$-permutation `P`, producing a
 $d$-dimensional $(m + 1)$-permutation. -/
-noncomputable def MultiDimPerm.extend {d m : ℕ} (P : MultiDimPerm d m)
+@[expose] noncomputable def MultiDimPerm.extend {d m : ℕ} (P : MultiDimPerm d m)
     (idx : Fin ((m + 1) ^ (d - 1))) : MultiDimPerm d (m + 1) :=
   (WordMatrix.extend (MultiDimPerm.toWordMatrix P) idx).red
 
 lemma MultiDimPerm.extend_def {d m : ℕ} (P : MultiDimPerm d m) (idx : Fin ((m + 1) ^ (d - 1))) :
-    P.extend idx = (WordMatrix.extend (MultiDimPerm.toWordMatrix P) idx).red := rfl
+    P.extend idx = (WordMatrix.extend (MultiDimPerm.toWordMatrix P) idx).red := by rfl
 
 theorem WordMatrix.red_extend_eq_red_extend {d m : ℕ} {M : WordMatrix (d - 1) m ℕ}
     (hM : M.HasDistinctRows) (idx : Fin ((m + 1) ^ (d - 1))) :
@@ -813,17 +813,17 @@ end MultiDimPermExtension
 section PaperExtensionExamples
 
 /-- The $3 \times 3$ matrix $\Pi$ from the Section 2 extension example. -/
-def examplePi : WordMatrix 3 3 ℕ :=
+@[expose] def examplePi : WordMatrix 3 3 ℕ :=
   ![![4, 2, 5], ![2, 6, 1], ![4, 1, 2]]
 
 /-- The expected $2$-nd extension of `examplePi` (given by tuple $(1, 1, 2)^T$, i.e.,
 0-indexed `(0, 0, 1)`). -/
-def examplePiExt2 : WordMatrix 3 4 ℕ :=
+@[expose] def examplePiExt2 : WordMatrix 3 4 ℕ :=
   ![![5, 3, 6, 2], ![3, 7, 2, 1], ![5, 1, 3, 2]]
 
 /-- The expected $31$-st extension of `examplePi` (given by tuple $(2, 4, 3)^T$, i.e.,
 0-indexed `(1, 3, 2)`). -/
-def examplePiExt31 : WordMatrix 3 4 ℕ :=
+@[expose] def examplePiExt31 : WordMatrix 3 4 ℕ :=
   ![![5, 2, 6, 4], ![2, 6, 1, 7], ![5, 1, 2, 4]]
 
 private lemma rowInsertVal_eq_of_perm_monotone {m : ℕ} (row : Fin m → ℕ)

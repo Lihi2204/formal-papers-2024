@@ -870,7 +870,7 @@ private theorem eval_ket_zero_of_hadamard {W : ℕ} (g : PlacedGate W)
 
 /-- No coherent XOR query gate can equal a single-qubit Hadamard gate (their `(0, 0)` matrix
 entries lie in `{0, 1}` vs. `1 / √2`). -/
-private theorem xorQuery_ne_hadamard {a b W : ℕ} (F : BitString a → BitString b)
+theorem xorQuery_ne_hadamard {a b W : ℕ} (F : BitString a → BitString b)
     (A : Fin (a + b) ↪ Fin W) :
     (⟨(xorQuery F A).arity, (xorQuery F A).gate⟩ : Σ k, Gate k) ≠ ⟨1, Gate.hadamard⟩ := by
   intro h
@@ -901,7 +901,7 @@ private theorem xorQuery_ne_hadamard {a b W : ℕ} (F : BitString a → BitStrin
 /-- No gate in `cnotLayer` can equal `findStructOracleGate F`: the CNOT gate has its control
 wire in register 2 (a workspace wire of `findStructOracleWires n m`), whereas
 `findStructOracleGate F` acts independently of register 2. -/
-private theorem cnotPlacedGate_ne_findStructOracleGate {n m : ℕ} (F : BitString n → BitString m)
+theorem cnotPlacedGate_ne_findStructOracleGate {n m : ℕ} (F : BitString n → BitString m)
     (j : ℕ) (hj : j < m)
     (hne : (⟨n + j, by omega⟩ : Fin (n + m + m)) ≠ ⟨n + m + j, by omega⟩) :
     cnotPlacedGate ⟨n + j, by omega⟩ ⟨n + m + j, by omega⟩ hne ≠ findStructOracleGate F := by
@@ -1142,6 +1142,237 @@ theorem findStructCircuit_oracle_count {n m : ℕ} (F : BitString n → BitStrin
   rw [hsplit, cnotLayer, countOracle_cnotLayerAux, findStructOracleGate,
     countOracle_hadamardLayer_xorQuery]
   simp [countOracle]
+
+/-- `countHadamard` of the empty circuit is `0`. -/
+theorem countHadamard_nil {W : ℕ} : countHadamard ([] : Circuit W) = 0 := by
+  classical simp [countHadamard]
+
+/-- `countHadamard` distributes over circuit concatenation. -/
+theorem countHadamard_append {W : ℕ} (C₁ C₂ : Circuit W) :
+    countHadamard (C₁ ++ C₂) = countHadamard C₁ + countHadamard C₂ := by
+  classical
+  simp only [countHadamard, List.countP_append]
+
+/-- `countOracle` of the empty circuit is `0`. -/
+theorem countOracle_nil {W : ℕ} (oracle : PlacedGate W) :
+    countOracle oracle ([] : Circuit W) = 0 := by
+  classical simp [countOracle]
+
+/-- `countOracle` distributes over circuit concatenation. -/
+theorem countOracle_append {W : ℕ} (oracle : PlacedGate W) (C₁ C₂ : Circuit W) :
+    countOracle oracle (C₁ ++ C₂) = countOracle oracle C₁ + countOracle oracle C₂ := by
+  classical
+  simp only [countOracle, List.countP_append]
+
+/-- Exact number of non-oracle two-qubit CNOT gates in a composite `FindStruct`-register circuit
+(excluding every `findStructOracleGate F` for `F : 𝔽₂^{n'} → 𝔽₂^{m'}`). -/
+noncomputable def countCircuitElementaryCnot (n' m' : ℕ)
+    (C : Circuit (n' + m' + m')) : ℕ :=
+  @List.countP (PlacedGate (n' + m' + m'))
+    (fun g => @decide ((¬∃ F : BitString n' → BitString m', g = findStructOracleGate F) ∧
+      (⟨g.arity, g.gate⟩ : Σ k, Gate k) = ⟨2, Gate.cnot⟩) (Classical.propDecidable _))
+    C
+
+theorem countCircuitElementaryCnot_def (n' m' : ℕ) (C : Circuit (n' + m' + m')) :
+    countCircuitElementaryCnot n' m' C =
+      @List.countP (PlacedGate (n' + m' + m'))
+        (fun g => @decide ((¬∃ F : BitString n' → BitString m', g = findStructOracleGate F) ∧
+          (⟨g.arity, g.gate⟩ : Σ k, Gate k) = ⟨2, Gate.cnot⟩) (Classical.propDecidable _))
+        C := by rfl
+
+theorem countCircuitElementaryCnot_nil (n' m' : ℕ) :
+    countCircuitElementaryCnot n' m' ([] : Circuit (n' + m' + m')) = 0 := by
+  simp [countCircuitElementaryCnot]
+
+theorem countCircuitElementaryCnot_append (n' m' : ℕ) (C₁ C₂ : Circuit (n' + m' + m')) :
+    countCircuitElementaryCnot n' m' (C₁ ++ C₂) =
+      countCircuitElementaryCnot n' m' C₁ + countCircuitElementaryCnot n' m' C₂ := by
+  simp only [countCircuitElementaryCnot, List.countP_append]
+
+private theorem countCircuitElementaryCnot_hadamardLayer (n' m' : ℕ) :
+    ∀ (k : ℕ) (hk : k ≤ n' + m' + m'),
+      countCircuitElementaryCnot n' m' (hadamardLayer (n' + m' + m') k hk) = 0
+  | 0, _ => by simp [countCircuitElementaryCnot, hadamardLayer]
+  | k + 1, hk => by
+    simp only [countCircuitElementaryCnot, hadamardLayer, List.countP_append, List.countP_cons,
+      List.countP_nil, hadamardPlacedGate]
+    have hne : (⟨1, Gate.hadamard⟩ : Σ k, Gate k) ≠ ⟨2, Gate.cnot⟩ := by
+      intro h; cases h
+    simp only [hne, and_false, decide_false, Bool.false_eq_true, ↓reduceIte, Nat.add_zero]
+    exact countCircuitElementaryCnot_hadamardLayer n' m' k (Nat.le_of_succ_le hk)
+
+private theorem countCircuitElementaryCnot_cnotLayerAux (n' m' : ℕ) :
+    ∀ (j : ℕ) (hj : j ≤ m'),
+      countCircuitElementaryCnot n' m' (cnotLayerAux n' m' j hj) = j
+  | 0, _ => by simp [countCircuitElementaryCnot, cnotLayerAux]
+  | j + 1, hj => by
+    classical
+    simp only [countCircuitElementaryCnot, cnotLayerAux, List.countP_append, List.countP_cons,
+      List.countP_nil, Nat.zero_add]
+    let g : PlacedGate (n' + m' + m') :=
+      cnotPlacedGate ⟨n' + j, by omega⟩ ⟨n' + m' + j, by omega⟩
+        (by intro h; simp only [Fin.mk.injEq] at h; omega)
+    have hpred : (¬∃ F : BitString n' → BitString m', g = findStructOracleGate F) ∧
+        (⟨g.arity, g.gate⟩ : Σ k, Gate k) = ⟨2, Gate.cnot⟩ :=
+      ⟨fun ⟨F, h⟩ => cnotPlacedGate_ne_findStructOracleGate F j hj _ h, rfl⟩
+    change List.countP _ (cnotLayerAux n' m' j (Nat.le_of_succ_le hj)) +
+      (if @decide _ (Classical.propDecidable _) = true then 1 else 0) = j + 1
+    split_ifs with h
+    · exact congrArg (· + 1)
+        (countCircuitElementaryCnot_cnotLayerAux n' m' j (Nat.le_of_succ_le hj))
+    · exact absurd (@decide_eq_true _ (Classical.propDecidable _) hpred) h
+
+/-- Every `findStructCircuit F` contains exactly `m'` elementary non-oracle CNOT gates. -/
+theorem countCircuitElementaryCnot_findStructCircuit {n' m' : ℕ}
+    (F : BitString n' → BitString m') :
+    countCircuitElementaryCnot n' m' (findStructCircuit F) = m' := by
+  have hsplit : countCircuitElementaryCnot n' m' (findStructCircuit F) =
+      countCircuitElementaryCnot n' m'
+          (hadamardLayer (n' + m' + m') (n' + m') (Nat.le_add_right (n' + m') m')) +
+        countCircuitElementaryCnot n' m' [findStructOracleGate F] +
+        countCircuitElementaryCnot n' m' (cnotLayer n' m') +
+        countCircuitElementaryCnot n' m'
+          (hadamardLayer (n' + m' + m') (n' + m') (Nat.le_add_right (n' + m') m')) := by
+    simp only [findStructCircuit, countCircuitElementaryCnot, List.countP_append,
+      List.countP_cons, List.countP_nil]
+  have hor : countCircuitElementaryCnot n' m' [findStructOracleGate F] = 0 := by
+    simp only [countCircuitElementaryCnot, List.countP_cons, List.countP_nil, Nat.zero_add]
+    split_ifs with h
+    · exact absurd ⟨F, rfl⟩ (@of_decide_eq_true _ (Classical.propDecidable _) h).1
+    · rfl
+  rw [hsplit, countCircuitElementaryCnot_hadamardLayer, hor, cnotLayer,
+    countCircuitElementaryCnot_cnotLayerAux]
+  ring
+
+/-- Gate-level oracle implementation cost on a `FindStruct` register: assigns `uCost F` to
+`findStructOracleGate F` and `0` to all elementary gates. -/
+noncomputable def gateOracleCost {n' m' : ℕ} (uCost : (BitString n' → BitString m') → ℕ)
+    (g : PlacedGate (n' + m' + m')) : ℕ :=
+  @dite ℕ (∃ F : BitString n' → BitString m', g = findStructOracleGate F)
+    (Classical.propDecidable _) (fun h => uCost h.choose) (fun _ => 0)
+
+theorem gateOracleCost_def {n' m' : ℕ} (uCost : (BitString n' → BitString m') → ℕ)
+    (g : PlacedGate (n' + m' + m')) :
+    gateOracleCost uCost g =
+      @dite ℕ (∃ F : BitString n' → BitString m', g = findStructOracleGate F)
+        (Classical.propDecidable _) (fun h => uCost h.choose) (fun _ => 0) := by rfl
+
+/-- Total oracle gate cost across a composite `FindStruct`-register circuit. -/
+noncomputable def circuitOracleCost {n' m' : ℕ} (uCost : (BitString n' → BitString m') → ℕ)
+    (C : Circuit (n' + m' + m')) : ℕ :=
+  (C.map (gateOracleCost uCost)).sum
+
+theorem circuitOracleCost_def {n' m' : ℕ} (uCost : (BitString n' → BitString m') → ℕ)
+    (C : Circuit (n' + m' + m')) :
+    circuitOracleCost uCost C = (C.map (gateOracleCost uCost)).sum := by rfl
+
+theorem circuitOracleCost_nil {n' m' : ℕ}
+    (uCost : (BitString n' → BitString m') → ℕ) :
+    circuitOracleCost uCost ([] : Circuit (n' + m' + m')) = 0 := by
+  simp [circuitOracleCost]
+
+theorem circuitOracleCost_append {n' m' : ℕ} (uCost : (BitString n' → BitString m') → ℕ)
+    (C₁ C₂ : Circuit (n' + m' + m')) :
+    circuitOracleCost uCost (C₁ ++ C₂) =
+      circuitOracleCost uCost C₁ + circuitOracleCost uCost C₂ := by
+  simp only [circuitOracleCost, List.map_append, List.sum_append]
+
+private theorem findStructOracleGate_injective {n' m' : ℕ} :
+    Function.Injective (findStructOracleGate (n := n') (m := m')) := by
+  intro F₁ F₂ heq
+  ext x i
+  let A := findStructOracleWires n' m'
+  let w0 : {k : Fin (n' + m' + m') // ¬∃ j, A j = k} → Bool := fun _ => false
+  have h1 := congrArg (fun g : PlacedGate (n' + m' + m') =>
+    (g.eval (ket ((queryRegisters A).symm (x, 0, w0)))).ofLp
+      ((queryRegisters A).symm (x, F₁ x, w0))) heq
+  change ((findStructOracleGate F₁).eval _).ofLp _ =
+    ((findStructOracleGate F₂).eval _).ofLp _ at h1
+  unfold findStructOracleGate at h1
+  rw [xorQuery_eval_ket, xorQuery_eval_ket, zero_add, zero_add, ket_apply, ket_apply] at h1
+  have hstr : (queryRegisters A).symm (x, F₁ x, w0) =
+      (queryRegisters A).symm (x, F₂ x, w0) := by
+    split_ifs at h1 with h_1 h_2
+    · exact h_2
+    · exact absurd h1 one_ne_zero
+    · exact absurd rfl h_1
+    · exact absurd rfl h_1
+  have hi := congrFun hstr (A (Fin.natAdd n' i))
+  rw [queryRegisters_symm_response, queryRegisters_symm_response] at hi
+  exact hi
+
+private theorem gateOracleCost_findStructOracleGate {n' m' : ℕ}
+    (uCost : (BitString n' → BitString m') → ℕ) (F : BitString n' → BitString m') :
+    gateOracleCost uCost (findStructOracleGate F) = uCost F := by
+  rw [gateOracleCost]
+  split_ifs with h
+  · exact congrArg uCost (findStructOracleGate_injective h.choose_spec).symm
+  · exact absurd ⟨F, rfl⟩ h
+
+private theorem gateOracleCost_hadamardPlacedGate {n' m' : ℕ}
+    (uCost : (BitString n' → BitString m') → ℕ) (q : Fin (n' + m' + m')) :
+    gateOracleCost uCost (hadamardPlacedGate q) = 0 := by
+  rw [gateOracleCost]
+  split_ifs with h
+  · exfalso
+    rcases h with ⟨F, h⟩
+    apply xorQuery_ne_hadamard F (findStructOracleWires n' m')
+    exact congrArg (fun g : PlacedGate (n' + m' + m') =>
+      (⟨g.arity, g.gate⟩ : Σ k, Gate k)) h.symm
+  · rfl
+
+private theorem circuitOracleCost_hadamardLayer {n' m' : ℕ}
+    (uCost : (BitString n' → BitString m') → ℕ) :
+    ∀ (k : ℕ) (hk : k ≤ n' + m' + m'),
+      circuitOracleCost uCost (hadamardLayer (n' + m' + m') k hk) = 0
+  | 0, _ => by simp [circuitOracleCost, hadamardLayer]
+  | k + 1, hk => by
+    simp only [circuitOracleCost, hadamardLayer, List.map_append, List.sum_append,
+      List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, Nat.add_zero]
+    change circuitOracleCost uCost (hadamardLayer (n' + m' + m') k (Nat.le_of_succ_le hk)) +
+      gateOracleCost uCost (hadamardPlacedGate ⟨k, hk⟩) = 0
+    rw [gateOracleCost_hadamardPlacedGate,
+      circuitOracleCost_hadamardLayer uCost k (Nat.le_of_succ_le hk)]
+
+private theorem circuitOracleCost_cnotLayerAux {n' m' : ℕ}
+    (uCost : (BitString n' → BitString m') → ℕ) :
+    ∀ (j : ℕ) (hj : j ≤ m'),
+      circuitOracleCost uCost (cnotLayerAux n' m' j hj) = 0
+  | 0, _ => by simp [circuitOracleCost, cnotLayerAux]
+  | j + 1, hj => by
+    simp only [circuitOracleCost, cnotLayerAux, List.map_append, List.sum_append,
+      List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, Nat.add_zero]
+    have hnex : ¬∃ F : BitString n' → BitString m',
+        cnotPlacedGate ⟨n' + j, by omega⟩ ⟨n' + m' + j, by omega⟩
+          (by intro h; simp only [Fin.mk.injEq] at h; omega) = findStructOracleGate F := by
+      rintro ⟨F, h⟩
+      exact cnotPlacedGate_ne_findStructOracleGate F j hj _ h
+    change circuitOracleCost uCost (cnotLayerAux n' m' j (Nat.le_of_succ_le hj)) +
+      gateOracleCost uCost _ = 0
+    rw [gateOracleCost]
+    split_ifs with h
+    · exact absurd h hnex
+    · rw [Nat.add_zero]
+      exact circuitOracleCost_cnotLayerAux uCost j (Nat.le_of_succ_le hj)
+
+/-- The oracle gate cost of `findStructCircuit F` equals `uCost F`. -/
+theorem circuitOracleCost_findStructCircuit {n' m' : ℕ}
+    (uCost : (BitString n' → BitString m') → ℕ) (F : BitString n' → BitString m') :
+    circuitOracleCost uCost (findStructCircuit F) = uCost F := by
+  have hsplit : circuitOracleCost uCost (findStructCircuit F) =
+      circuitOracleCost uCost
+          (hadamardLayer (n' + m' + m') (n' + m') (Nat.le_add_right (n' + m') m')) +
+        circuitOracleCost uCost [findStructOracleGate F] +
+        circuitOracleCost uCost (cnotLayer n' m') +
+        circuitOracleCost uCost
+          (hadamardLayer (n' + m' + m') (n' + m') (Nat.le_add_right (n' + m') m')) := by
+    simp only [circuitOracleCost, findStructCircuit, List.map_append, List.sum_append]
+  have hor : circuitOracleCost uCost [findStructOracleGate F] = uCost F := by
+    simp only [circuitOracleCost, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil,
+      Nat.add_zero]
+    exact gateOracleCost_findStructOracleGate uCost F
+  rw [hsplit, circuitOracleCost_hadamardLayer, hor, cnotLayer, circuitOracleCost_cnotLayerAux]
+  ring
 
 /-! ### Section 3.3, Section 4.2, and Table 1 Resource Complexity Formulas -/
 

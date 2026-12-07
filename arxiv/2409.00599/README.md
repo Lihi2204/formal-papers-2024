@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2409.00599v1` (Lee–Lee)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Jihyun Lee and Kyungyong Lee, *"An unexpected property of $\mathbf{g}$-vectors for rank 3 mutation-cyclic quivers"* (`arXiv:2409.00599v1`, submitted 2024-08-31; source file `rank3_g_vec.tex`).
 
 ## Formalization Notes

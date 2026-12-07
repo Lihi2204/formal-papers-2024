@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julia Liebert, Federico Castillo,
    Jean-Philippe Labbé, Tomasz Maciazek, Christian Schilling, "Solving one-body ensemble
-   N-representability problems with spin", arXiv:2412.01805 (v1),
-   https://arxiv.org/abs/2412.01805v1, DOI: https://doi.org/10.22331/q-2025-12-02-1921. Original
+   N-representability problems with spin", arXiv:2412.01805 (v2),
+   https://arxiv.org/abs/2412.01805v2, DOI: https://doi.org/10.22331/q-2025-12-02-1921. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ Formalization of the lowest single-particle excitations (`moveOne`, `hwExc`, `ex
 `excA2`, `excA3`, `excB3`, `excB4`, `mkSpinState`), poset covering bounds
 (`exists_min_exc1_le`, `exists_min_exc2_le`), and normal-cone ray toolkit (`dualFromDiff`,
 `score_sub_hwExc`, `ray_decomp_le`, `two_mul_prefixSum_add_Ico_eq`, `mkSixCoeff`) from
-Sections 4.2–4.3 and Appendix A.1 of `arXiv:2412.01805v1`, under standard Lean axioms
+Sections 4.2–4.3 and Appendix A.1 of `arXiv:2412.01805v2`, under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`).
 -/
 
@@ -78,14 +78,15 @@ theorem moveOne_occ {N d : ℕ} (c : OrbitalConfig N d) (a b : Fin d)
     (ha : 1 ≤ c.occ a) (hb : c.occ b ≤ 1) (hab : a ≠ b) (i : Fin d) :
     (moveOne c a b ha hb hab).occ i =
       if i = a then c.occ a - 1 else if i = b then c.occ b + 1 else c.occ i := by
-  rw [moveOne_def]; exact OrbitalConfig.occ_ofOcc _ _ _ i
+  rw [moveOne_def c a b ha hb hab]
+  exact OrbitalConfig.occ_ofOcc _ _ _ i
 
 /-- Real occupation vector coordinates of `moveOne c a b`. -/
 theorem moveOne_occVec {N d : ℕ} (c : OrbitalConfig N d) (a b : Fin d)
     (ha : 1 ≤ c.occ a) (hb : c.occ b ≤ 1) (hab : a ≠ b) (i : Fin d) :
     (moveOne c a b ha hb hab).occVec i =
       c.occVec i - (if i = a then 1 else 0) + (if i = b then 1 else 0) := by
-  simp only [OrbitalConfig.occVec_apply, moveOne_occ]
+  simp only [OrbitalConfig.occVec_apply, moveOne_occ c a b ha hb hab]
   rcases eq_or_ne i a with rfl | hia <;> rcases eq_or_ne i b with rfl | hib
   · exact absurd rfl hab
   · simp only [↓reduceIte, hib, Nat.cast_sub ha]; push_cast; ring
@@ -410,13 +411,15 @@ theorem mkSpinState_def {N twoS d : ℕ} (c : OrbitalConfig N d) (hu : c.unpaire
         ⟨0, by
           rw [spinMultiplicity_eq_choose_sub (by rw [OrbitalConfig.isSpinValid_def, hu]; simp),
             hu, ite_eq_left_iff.mpr (fun h ↦ absurd rfl h)]; exact Nat.one_pos⟩⟩ := by
-  delta mkSpinState; rfl
+  show mkSpinState c hu = _
+  delta mkSpinState
+  rfl
 
 /-- Underlying orbital configuration of `mkSpinState c hu`. -/
 @[simp]
 theorem mkSpinState_cfg {N twoS d : ℕ} (c : OrbitalConfig N d)
     (hu : c.unpairedCount = twoS) : (mkSpinState c hu).1.1 = c := by
-  rw [mkSpinState_def]
+  rw [mkSpinState_def c hu]
 
 /-- Uniqueness of `highestWeightConfig` from prefix saturation up to `J`. -/
 theorem eq_hw_of_prefixSum_J_eq {N twoS d : ℕ} (hle : twoS ≤ N) (heven : Even (N - twoS))

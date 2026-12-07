@@ -12,7 +12,6 @@ module
 -/
 
 public import Papers.arxiv_2402_08288.Defs
-public import Papers.arxiv_2402_08288.DirectionLowerBound
 public import Papers.arxiv_2402_08288.GaussianMeanAux
 public import Papers.arxiv_2402_08288.LowerBoundMinimax
 
@@ -20,6 +19,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 import Mathlib.Probability.Distributions.Gaussian.Fernique
+import Papers.arxiv_2402_08288.DirectionLowerBound
 import Papers.arxiv_2402_08288.Spectral
 import TauCeti.Analysis.Matrix.EuclideanLin
 import TauCeti.Probability.Distributions.Gaussian.Multivariate
@@ -44,7 +44,7 @@ Formalizes Theorem `thm:second_main_result` (`main.tex:235-253`) of Abdalla & Me
   standing-hypothesis non-vacuity witnesses on concrete `2 × 2` diagonal covariance matrices.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2402_08288
 

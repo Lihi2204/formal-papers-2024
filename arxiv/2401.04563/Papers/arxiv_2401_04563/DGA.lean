@@ -60,7 +60,7 @@ articles) always terminates and produces a feasible JOSABPP solution (`dga_feasi
   `Papers.arxiv_2401_04563.computePicklistsAux`, `Papers.arxiv_2401_04563.computePicklists`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2401_04563
 
@@ -73,7 +73,7 @@ section SortingRelations
 variable {Article Zone Order Item : Type*}
 
 /-- Lexicographic sorting relation on `(aisle, rack, item)` used by `compute_picklists`. -/
-def aisleRackRel (W : Warehouse Article Zone Order Item) [LinearOrder Item]
+@[expose] def aisleRackRel (W : Warehouse Article Zone Order Item) [LinearOrder Item]
     (i j : Item) : Prop :=
   W.aisleOf i < W.aisleOf j ∨
     (W.aisleOf i = W.aisleOf j ∧
@@ -131,7 +131,7 @@ instance instTotalAisleRackRel (W : Warehouse Article Zone Order Item) [LinearOr
     · exact Or.inr (Or.inl ha)
 
 /-- Lexicographic linear ordering on coordinate pairs `ℤ × ℤ`. -/
-def intPairLexRel (p q : ℤ × ℤ) : Prop :=
+@[expose] def intPairLexRel (p q : ℤ × ℤ) : Prop :=
   p.1 < q.1 ∨ (p.1 = q.1 ∧ p.2 ≤ q.2)
 
 /-- Definitional formula for `intPairLexRel`. -/
@@ -165,7 +165,7 @@ section ComputePicklists
 variable {Article Zone Order Item : Type*}
 
 /-- Accumulator pass splitting an aisle-rack-sorted zone list into volume-bounded picklists. -/
-noncomputable def chunkByVolume (W : Warehouse Article Zone Order Item) (V : ℝ)
+@[expose] noncomputable def chunkByVolume (W : Warehouse Article Zone Order Item) (V : ℝ)
     (cur : List Item) (curVol : ℝ) : List Item → List (List Item)
   | [] => if cur.isEmpty then [] else [cur.reverse]
   | i :: rest =>
@@ -293,7 +293,7 @@ private lemma chunkByVolume_vol_le (W : Warehouse Article Zone Order Item) (V : 
         exact ⟨rfl, hi⟩
 
 /-- Helper executing `compute_picklists` across a list of zones. -/
-noncomputable def computePicklistsAux (W : Warehouse Article Zone Order Item)
+@[expose] noncomputable def computePicklistsAux (W : Warehouse Article Zone Order Item)
     [DecidableEq Zone] [LinearOrder Item] (V : ℝ) (S : Finset Item) :
     List Zone → List (List Item)
   | [] => []
@@ -316,7 +316,7 @@ theorem computePicklistsAux_cons (W : Warehouse Article Zone Order Item)
 
 /-- Heuristic `compute_picklists(S)` partitioning each zone's aisle-rack-sorted items into
 volume-bounded picklists. -/
-noncomputable def computePicklists (W : Warehouse Article Zone Order Item)
+@[expose] noncomputable def computePicklists (W : Warehouse Article Zone Order Item)
     [Fintype Zone] [LinearOrder Zone] [LinearOrder Item] (V : ℝ) (S : Finset Item) :
     Finset (List Item) :=
   (computePicklistsAux W V S (Finset.univ.sort (· ≤ ·))).toFinset
@@ -328,7 +328,7 @@ theorem computePicklists_def (W : Warehouse Article Zone Order Item)
       (computePicklistsAux W V S (Finset.univ.sort (· ≤ ·))).toFinset := rfl
 
 /-- Operation count for sorting a list of length `n` and scanning it once. -/
-def sortScanCost (n : ℕ) : ℕ :=
+@[expose] def sortScanCost (n : ℕ) : ℕ :=
   n * (Nat.log 2 (n + 1) + 1) + n + 1
 
 /-- Definitional formula for `sortScanCost`. -/
@@ -336,7 +336,7 @@ theorem sortScanCost_def (n : ℕ) : sortScanCost n = n * (Nat.log 2 (n + 1) + 1
 
 /-- Step count for `computePicklistsAux` over zone list `zs` (`S.card` filter scan plus
 `sortScanCost I_z.card` per zone). -/
-def computePicklistsStepsAux (W : Warehouse Article Zone Order Item) [DecidableEq Zone]
+@[expose] def computePicklistsStepsAux (W : Warehouse Article Zone Order Item) [DecidableEq Zone]
     (S : Finset Item) : List Zone → ℕ
   | [] => 0
   | z :: zs =>
@@ -355,7 +355,7 @@ theorem computePicklistsStepsAux_cons (W : Warehouse Article Zone Order Item) [D
         computePicklistsStepsAux W S zs := rfl
 
 /-- Operation count of `computePicklists W V S`. -/
-def computePicklistsSteps (W : Warehouse Article Zone Order Item)
+@[expose] def computePicklistsSteps (W : Warehouse Article Zone Order Item)
     [Fintype Zone] [LinearOrder Zone] (S : Finset Item) : ℕ :=
   computePicklistsStepsAux W S (Finset.univ.sort (· ≤ ·))
 
@@ -560,7 +560,7 @@ variable {Article Zone Order Item : Type*}
 /-- Candidate same-zone target locations `{loc(j) | j ∈ s ∪ S, zone(j) = zone(i)} ∪ {C_{zone(i)}}`
 for item `i`, sorted lexicographically. Always nonempty because `W.depot (W.zoneOf i)` belongs
 to it. -/
-def candLocsSameZone (W : Warehouse Article Zone Order Item) [DecidableEq Zone]
+@[expose] def candLocsSameZone (W : Warehouse Article Zone Order Item) [DecidableEq Zone]
     [DecidableEq Item] (S s : Finset Item) (i : Item) : List (ℤ × ℤ) :=
   ((((s ∪ S).filter (fun j ↦ W.zoneOf j = W.zoneOf i)).image W.coords) ∪
     {W.depot (W.zoneOf i)}).sort intPairLexRel
@@ -587,13 +587,13 @@ theorem candLocsSameZone_ne_nil (W : Warehouse Article Zone Order Item) [Decidab
 theorem candLocsSameZone_length_le (W : Warehouse Article Zone Order Item) [DecidableEq Zone]
     [DecidableEq Item] (S s : Finset Item) (i : Item) :
     (candLocsSameZone W S s i).length ≤ (s ∪ S).card + 1 := by
-  rw [candLocsSameZone_def, Finset.length_sort]
+  rw [candLocsSameZone_def W S s i, Finset.length_sort]
   refine (Finset.card_union_le _ _).trans (Nat.add_le_add ?_ (by simp))
   exact Finset.card_image_le.trans (Finset.card_filter_le _ _)
 
 /-- Repaired distance-greedy item choice for a single article `a` in `best_order`, returning
 `(best?, evalCount)` where `evalCount` is the exact number of `(i, j)` pairs examined. -/
-noncomputable def bestItemForArticle (W : Warehouse Article Zone Order Item)
+@[expose] noncomputable def bestItemForArticle (W : Warehouse Article Zone Order Item)
     [DecidableEq Zone] [DecidableEq Article] [LinearOrder Item]
     (S s avail : Finset Item) (a : Article) :
     Option (ℝ × Item) × ℕ :=
@@ -692,7 +692,7 @@ theorem bestItemForArticle_spec (W : Warehouse Article Zone Order Item)
 
 /-- Sequential item allocation across the sorted article list of an order `o`, returning
 `(allocated?, distEvals, scanSteps)`. -/
-noncomputable def allocOrderItems (W : Warehouse Article Zone Order Item)
+@[expose] noncomputable def allocOrderItems (W : Warehouse Article Zone Order Item)
     [DecidableEq Zone] [DecidableEq Article] [LinearOrder Item] (S avail : Finset Item) :
     List Article → Finset Item → ℝ → Option (Finset Item × ℝ) × ℕ × ℕ
   | [], s, d => (some (s, d), 0, 0)
@@ -799,7 +799,7 @@ theorem allocOrderItems_spec (W : Warehouse Article Zone Order Item)
       abel
 
 /-- Auxiliary fold over remaining orders for `bestOrder`. -/
-noncomputable def bestOrderAux (W : Warehouse Article Zone Order Item)
+@[expose] noncomputable def bestOrderAux (W : Warehouse Article Zone Order Item)
     [DecidableEq Zone] [LinearOrder Article] [LinearOrder Item]
     (S avail : Finset Item) : List Order → Option (Order × Finset Item × ℝ) →
     Option (Order × Finset Item) × ℕ × ℕ
@@ -901,7 +901,7 @@ private lemma bestOrderAux_spec (W : Warehouse Article Zone Order Item)
 
 /-- Repaired greedy order selection `best_order(O, S, I)`: returns `(bestOrder?, distEvals,
 scanSteps)` where `bestOrder?` picks `o ∈ O` and disjoint warehouse items `s ⊆ I`. -/
-noncomputable def bestOrder (W : Warehouse Article Zone Order Item)
+@[expose] noncomputable def bestOrder (W : Warehouse Article Zone Order Item)
     [DecidableEq Zone] [LinearOrder Article] [LinearOrder Order] [LinearOrder Item]
     (O : Finset Order) (S avail : Finset Item) :
     Option (Order × Finset Item) × ℕ × ℕ :=
@@ -940,7 +940,7 @@ theorem bestOrder_spec (W : Warehouse Article Zone Order Item)
 /-! ### Literal `best_order` from Algorithm 1 (for Errata counterexamples) -/
 
 /-- Literal candidate locations `{loc(j) | j ∈ s ∪ S} ∪ C` without zone filtering. -/
-def candLocsLiteral (W : Warehouse Article Zone Order Item) [Fintype Zone]
+@[expose] def candLocsLiteral (W : Warehouse Article Zone Order Item) [Fintype Zone]
     [DecidableEq Zone] [DecidableEq Item] (S s : Finset Item) :
     Finset (WarehouseLocation Zone) :=
   ((s ∪ S).image W.loc) ∪ (Finset.univ.image W.conveyor)
@@ -951,15 +951,16 @@ theorem candLocsLiteral_def (W : Warehouse Article Zone Order Item) [Fintype Zon
     candLocsLiteral W S s = ((s ∪ S).image W.loc) ∪ (Finset.univ.image W.conveyor) := rfl
 
 /-- Literal item selection for article `a`: filters `avail` without excluding `s`, and queries
-`W.walkDist` over all locations in `candLocsLiteral` (returning `none` for cross-zone pairs). -/
-noncomputable def bestItemForArticleLiteral (W : Warehouse Article Zone Order Item)
+`W.walkDist` over all locations in `candLocsLiteral`, scoring cross-zone `none` as `+∞`
+(`⊤ : WithTop ℝ`) per Table 1. -/
+@[expose] noncomputable def bestItemForArticleLiteral (W : Warehouse Article Zone Order Item)
     [Fintype Zone] [DecidableEq Zone] [DecidableEq Article] [LinearOrder Item]
     (S s avail : Finset Item) (a : Article) : Option (Option ℝ × Item) :=
   let candItems := (avail.filter (fun i ↦ W.art i = a)).sort (· ≤ ·)
   let candLocs := (candLocsLiteral W S s).toList
   let pairs := candItems.flatMap (fun i ↦ candLocs.map (fun l ↦ (i, l)))
-  let score : Item × WarehouseLocation Zone → ℝ ×ₗ Item := fun p ↦
-    toLex ((W.walkDist (W.loc p.1) p.2).getD 0, p.1)
+  let score : Item × WarehouseLocation Zone → WithTop ℝ ×ₗ Item := fun p ↦
+    toLex (Option.elim (W.walkDist (W.loc p.1) p.2) ⊤ WithTop.some, p.1)
   (pairs.argmin score).map fun p ↦ (W.walkDist (W.loc p.1) p.2, p.1)
 
 /-- Definitional formula for `bestItemForArticleLiteral`. -/
@@ -970,49 +971,52 @@ theorem bestItemForArticleLiteral_def (W : Warehouse Article Zone Order Item)
       let candItems := (avail.filter (fun i ↦ W.art i = a)).sort (· ≤ ·)
       let candLocs := (candLocsLiteral W S s).toList
       let pairs := candItems.flatMap (fun i ↦ candLocs.map (fun l ↦ (i, l)))
-      let score : Item × WarehouseLocation Zone → ℝ ×ₗ Item := fun p ↦
-        toLex ((W.walkDist (W.loc p.1) p.2).getD 0, p.1)
+      let score : Item × WarehouseLocation Zone → WithTop ℝ ×ₗ Item := fun p ↦
+        toLex (Option.elim (W.walkDist (W.loc p.1) p.2) ⊤ WithTop.some, p.1)
       (pairs.argmin score).map fun p ↦ (W.walkDist (W.loc p.1) p.2, p.1) := rfl
 
 /-- Literal sequential allocation across an order's article list without excluding `s` or
-filtering candidate locations by zone. -/
-noncomputable def allocOrderItemsLiteral (W : Warehouse Article Zone Order Item)
+filtering candidate locations by zone (scoring cross-zone `none` as `⊤ : WithTop ℝ` per
+Table 1). -/
+@[expose] noncomputable def allocOrderItemsLiteral (W : Warehouse Article Zone Order Item)
     [Fintype Zone] [DecidableEq Zone] [DecidableEq Article] [LinearOrder Item]
-    (S avail : Finset Item) : List Article → Finset Item → ℝ → Option (Finset Item × ℝ)
+    (S avail : Finset Item) : List Article → Finset Item → WithTop ℝ →
+    Option (Finset Item × WithTop ℝ)
   | [], s, d => some (s, d)
   | a :: as, s, d =>
     match bestItemForArticleLiteral W S s avail a with
     | none => none
     | some (d?, i') =>
-      allocOrderItemsLiteral W S avail as (insert i' s) (d + d?.getD 0)
+      allocOrderItemsLiteral W S avail as (insert i' s) (d + Option.elim d? ⊤ WithTop.some)
 
 @[simp, grind =]
 theorem allocOrderItemsLiteral_nil (W : Warehouse Article Zone Order Item)
     [Fintype Zone] [DecidableEq Zone] [DecidableEq Article] [LinearOrder Item]
-    (S avail : Finset Item) (s : Finset Item) (d : ℝ) :
+    (S avail : Finset Item) (s : Finset Item) (d : WithTop ℝ) :
     allocOrderItemsLiteral W S avail [] s d = some (s, d) := rfl
 
 @[simp, grind =]
 theorem allocOrderItemsLiteral_cons (W : Warehouse Article Zone Order Item)
     [Fintype Zone] [DecidableEq Zone] [DecidableEq Article] [LinearOrder Item]
-    (S avail : Finset Item) (a : Article) (as : List Article) (s : Finset Item) (d : ℝ) :
+    (S avail : Finset Item) (a : Article) (as : List Article) (s : Finset Item) (d : WithTop ℝ) :
     allocOrderItemsLiteral W S avail (a :: as) s d =
       match bestItemForArticleLiteral W S s avail a with
       | none => none
       | some (d?, i') =>
-        allocOrderItemsLiteral W S avail as (insert i' s) (d + d?.getD 0) := rfl
+        allocOrderItemsLiteral W S avail as (insert i' s)
+          (d + Option.elim d? ⊤ WithTop.some) := rfl
 
 /-- Literal greedy order selection over a candidate order set without excluding `s` or filtering
 candidate locations by zone. -/
-noncomputable def bestOrderLiteral (W : Warehouse Article Zone Order Item)
+@[expose] noncomputable def bestOrderLiteral (W : Warehouse Article Zone Order Item)
     [Fintype Zone] [DecidableEq Zone] [LinearOrder Article] [LinearOrder Order] [LinearOrder Item]
     (O : Finset Order) (S avail : Finset Item) : Option (Order × Finset Item) :=
-  let foldStep (acc : Option (Order × Finset Item × ℝ)) (o : Order) :
-      Option (Order × Finset Item × ℝ) :=
+  let foldStep (acc : Option (Order × Finset Item × WithTop ℝ)) (o : Order) :
+      Option (Order × Finset Item × WithTop ℝ) :=
     match allocOrderItemsLiteral W S avail ((W.orderArticles o).sort (· ≤ ·)) ∅ 0 with
     | none => acc
     | some (s, d) =>
-      let r := if s.card = 0 then 0 else d / (s.card : ℝ)
+      let r : WithTop ℝ := if s.card = 0 then 0 else d.map (· / (s.card : ℝ))
       match acc with
       | none => some (o, s, r)
       | some (o', s', r') => if r < r' then some (o, s, r) else some (o', s', r')
@@ -1023,12 +1027,12 @@ theorem bestOrderLiteral_def (W : Warehouse Article Zone Order Item)
     [Fintype Zone] [DecidableEq Zone] [LinearOrder Article] [LinearOrder Order] [LinearOrder Item]
     (O : Finset Order) (S avail : Finset Item) :
     bestOrderLiteral W O S avail =
-      let foldStep (acc : Option (Order × Finset Item × ℝ)) (o : Order) :
-          Option (Order × Finset Item × ℝ) :=
+      let foldStep (acc : Option (Order × Finset Item × WithTop ℝ)) (o : Order) :
+          Option (Order × Finset Item × WithTop ℝ) :=
         match allocOrderItemsLiteral W S avail ((W.orderArticles o).sort (· ≤ ·)) ∅ 0 with
         | none => acc
         | some (s, d) =>
-          let r := if s.card = 0 then 0 else d / (s.card : ℝ)
+          let r : WithTop ℝ := if s.card = 0 then 0 else d.map (· / (s.card : ℝ))
           match acc with
           | none => some (o, s, r)
           | some (o', s', r') => if r < r' then some (o, s, r) else some (o', s', r')
@@ -1071,8 +1075,8 @@ theorem dgaInner_of_not (J : Josabpp Article Zone Order Item)
     {O_b : Finset Order} {S : Finset Item}
     (h : ¬ (O_b.card < J.maxOrdersPerBatch ∧ O_rem.Nonempty ∧ S.card < remIG)) :
     dgaInner J O_rem I_rem remIG O_b S = ((O_b, S, O_rem, I_rem), 0, 0) := by
-  conv_lhs => rw [dgaInner]
-  split_ifs; rfl
+  have hnot : ¬ (O_b.card < J.maxOrdersPerBatch ∧ O_rem.Nonempty ∧ S.card < remIG) := h
+  conv_lhs => rw [dgaInner]; simp only [hnot, ↓reduceIte]
 
 /-- Step equation for `dgaInner` when `bestOrder` selects `o ∈ O_rem`. -/
 theorem dgaInner_step (J : Josabpp Article Zone Order Item)
@@ -1122,8 +1126,8 @@ theorem dgaOuter_of_not (J : Josabpp Article Zone Order Item)
     {O_rem : Finset Order} {I_rem : Finset Item} {remIG : ℕ}
     (h : ¬ (0 < J.maxOrdersPerBatch ∧ 0 < remIG ∧ O_rem.Nonempty)) :
     dgaOuter J O_rem I_rem remIG = ([], 0, 0) := by
-  conv_lhs => rw [dgaOuter]
-  split_ifs; rfl
+  have hnot : ¬ (0 < J.maxOrdersPerBatch ∧ 0 < remIG ∧ O_rem.Nonempty) := h
+  conv_lhs => rw [dgaOuter]; simp only [hnot, ↓reduceIte]
 
 /-- Recursive step equation for `dgaOuter` when `inner` strictly shrinks `O_rem`. -/
 theorem dgaOuter_step_rec (J : Josabpp Article Zone Order Item)
@@ -1157,7 +1161,7 @@ theorem dgaOuter_step_stop (J : Josabpp Article Zone Order Item)
   split_ifs; rfl
 
 /-- Complete instrumented execution of `DGA`, returning `((O, I, B), distEvals, totalSteps)`. -/
-noncomputable def dgaRun (J : Josabpp Article Zone Order Item)
+@[expose] noncomputable def dgaRun (J : Josabpp Article Zone Order Item)
     [Fintype Zone] [Fintype Order] [Fintype Item]
     [LinearOrder Zone] [LinearOrder Article] [LinearOrder Order] [LinearOrder Item] :
     (Finset Order × Finset Item × List (Batch Order Item)) × ℕ × ℕ :=
@@ -1173,7 +1177,7 @@ theorem dgaRun_def (J : Josabpp Article Zone Order Item)
       ((unionBatchOrders res.1, unionBatchItems res.1, res.1), res.2.1, res.2.2) := rfl
 
 /-- Solution `(O, I, B)` computed by the distance greedy algorithm `DGA`. -/
-noncomputable def dga (J : Josabpp Article Zone Order Item)
+@[expose] noncomputable def dga (J : Josabpp Article Zone Order Item)
     [Fintype Zone] [Fintype Order] [Fintype Item]
     [LinearOrder Zone] [LinearOrder Article] [LinearOrder Order] [LinearOrder Item] :
     Finset Order × Finset Item × List (Batch Order Item) :=
@@ -1186,7 +1190,7 @@ theorem dga_def (J : Josabpp Article Zone Order Item)
     dga J = (dgaRun J).1 := rfl
 
 /-- Total inner-loop `(i, j)` distance evaluations performed by `dga J`. -/
-noncomputable def dgaDistEvals (J : Josabpp Article Zone Order Item)
+@[expose] noncomputable def dgaDistEvals (J : Josabpp Article Zone Order Item)
     [Fintype Zone] [Fintype Order] [Fintype Item]
     [LinearOrder Zone] [LinearOrder Article] [LinearOrder Order] [LinearOrder Item] : ℕ :=
   (dgaRun J).2.1
@@ -1198,7 +1202,7 @@ theorem dgaDistEvals_def (J : Josabpp Article Zone Order Item)
     dgaDistEvals J = (dgaRun J).2.1 := rfl
 
 /-- Total elementary operations (distance evaluations plus scans/sorts) performed by `dga J`. -/
-noncomputable def dgaSteps (J : Josabpp Article Zone Order Item)
+@[expose] noncomputable def dgaSteps (J : Josabpp Article Zone Order Item)
     [Fintype Zone] [Fintype Order] [Fintype Item]
     [LinearOrder Zone] [LinearOrder Article] [LinearOrder Order] [LinearOrder Item] : ℕ :=
   (dgaRun J).2.1 + (dgaRun J).2.2
@@ -1214,7 +1218,7 @@ theorem dgaDistEvals_le_dgaSteps (J : Josabpp Article Zone Order Item)
     [Fintype Zone] [Fintype Order] [Fintype Item]
     [LinearOrder Zone] [LinearOrder Article] [LinearOrder Order] [LinearOrder Item] :
     dgaDistEvals J ≤ dgaSteps J :=
-  Nat.le_add_right _ _
+  Nat.le_add_right (dgaRun J).2.1 (dgaRun J).2.2
 
 private lemma dgaInner_invariant (J : Josabpp Article Zone Order Item)
     [DecidableEq Zone] [LinearOrder Article] [LinearOrder Order] [LinearOrder Item]

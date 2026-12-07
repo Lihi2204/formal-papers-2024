@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Valery V. Ryzhikov,
 "Around Krygin-Atkinson, Shneiberg theorems, the recurrence with zero integrals",
-arXiv:2411.13486 (v1), https://arxiv.org/abs/2411.13486.
+arXiv:2411.13486 (v2), https://arxiv.org/abs/2411.13486.
 Original paper copyright (c) 2024 Valery V. Ryzhikov, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Measure.Prokhorov
 
 This module formalizes the multiple-mixing inheritance part of Section 3,
 Theorem (\cite{97},\cite{23}) of Valery V. Ryzhikov, *Around Krygin-Atkinson, Shneiberg theorems,
-the recurrence with zero integrals* (`arXiv:2411.13486v1`): if $R(x, y) = (S(x), T^{n(x)}(y))$ is
+the recurrence with zero integrals* (`arXiv:2411.13486v2`): if $R(x, y) = (S(x), T^{n(x)}(y))$ is
 a strongly mixing integer-cocycle skew product with $\int n(x)\,d\mu = 0$, $T$ is strongly mixing,
 and $S$ mixes with multiplicity $k$, then $R$ inherits mixing of multiplicity $k$. It also
 instantiates the theorem on a concrete two-sided Bernoulli skew product over the fair coin-toss
@@ -40,7 +40,7 @@ shift with $\pm 1$ jump cocycle (`bernoulliSkewProduct_isMultipleMixing`).
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2411.13486v1`), Section 3:
+Corresponds to `main.tex` (`arXiv:2411.13486v2`), Section 3:
 - Inheritance of mixing of multiplicity $k$ for the skew product
   $R(x, y) = (S(x), T^{n(x)}(y))$ with $\int n(x)\,d\mu = 0$ (`main.tex` lines 175–179;
   Russian lines 392–396):

@@ -24,9 +24,9 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# Dlogtime-Uniform `TC₀` Circuits on SLP-Encoded Integers (Appendix B, `app:altproof`)
+# Dlogtime-Uniform `TC₀` Circuits on SLP-Encoded Integers (Appendix B)
 
-Formalization of Appendix B of *PosSLP and Sum of Squares* (`arXiv:2403.00115`):
+Formalization of Appendix B of *PosSLP and Sum of Squares* (`arXiv:2403.00115v1`):
 
 - `TC0GateKind`, `DlogtimeUniformTC0Family`: layered constant-depth threshold circuits with
   unbounded fan-in `AND`, `OR`, `MAJ`, input, negated-input, and constant gates, whose gate-type
@@ -36,15 +36,15 @@ Formalization of Appendix B of *PosSLP and Sum of Squares* (`arXiv:2403.00115`):
   showing that evaluating any dlogtime-uniform `TC₀` circuit family on any `CH`-accessible
   input-bit oracle stays in `CH`, adding one counting-hierarchy level per circuit layer via
   `CountingFunction.sum_range`.
-- `slpLanguage_mem_CH_of_bitSLP` (Lemma in Appendix B): if `BitSLP` lies in `CH_c`, then for
-  every dlogtime-uniform `TC₀` circuit family `F`, the SLP language `slpLanguage F` lies in
-  `CountingLevel (c + F.depth + 1)` (hence in `CH`).
+- `slpLanguage_mem_CH_of_bitSLP` (Lemma B.1, conditional on `BitSLP ∈ CH`, Allender et al. 2009
+  Theorem 4.1): if `BitSLP` lies in `CH_c`, then for every dlogtime-uniform `TC₀` circuit family
+  `F`, the SLP language `slpLanguage F` lies in `CountingLevel (c + F.depth + 1)` (hence in `CH`).
 - `tc0_mem_CH`: unconditional specialization to binary natural numbers (`c = 0`), showing every
   dlogtime-uniform `TC₀` language on binary inputs lies in `CH`.
 - `lsbZeroTC0Family` and `div2SLP_mem_CH_of_bitSLP`: explicit depth-1 dlogtime-uniform `TC₀`
   circuit family testing whether the `ℓ` least significant bits are `0` (`2 ^ ℓ ∣ N`), giving
-  Appendix B's alternative proof of `Div2SLP ∈ CH` alongside the unconditional proof
-  `div2SLP_mem_CH` in `Div2SLPCH.lean`.
+  Appendix B's conditional alternative proof of Lemma 2.7 (`Div2SLP ∈ CH`) alongside the
+  unconditional proof `div2SLP_mem_CH` in `Div2SLPCH.lean`.
 -/
 
 public section
@@ -372,8 +372,9 @@ theorem eval_mem_CH {α : Type} {enc : α ↪ List Bool} (D : Decoder enc)
     CountingFunction.preprocess (g := fun a => (a, F.outputGate (len a))) htop hout
   exact ⟨c + F.depth + 1, CountingFunction.decision heval⟩
 
-/-- **Lemma (Appendix B)**: If `BitSLP` lies in `CH_c` (`CountingFunction c`), then for every
-dlogtime-uniform `TC₀` circuit family `F`, `SLP(F) ∈ CH`. -/
+/-- **Lemma B.1 (Appendix B, conditional on `BitSLP ∈ CH`, Allender et al. 2009 Theorem 4.1)**:
+If `BitSLP` lies in `CH_c` (`CountingFunction c`), then for every dlogtime-uniform `TC₀` circuit
+family `F`, `SLP(F) ∈ CH`. -/
 theorem slpLanguage_mem_CH_of_bitSLP (F : DlogtimeUniformTC0Family) {c : ℕ}
     (hBitSLP : bitSLPFunc ∈
       CountingFunction c (encPair encIntSLP (encPair encNat encNat)) encBool) :
@@ -546,7 +547,7 @@ theorem two_pow_dvd_iff_forall_testBit_false (N ℓ : ℕ) :
       rw [pow_succ']
       exact mul_dvd_mul_left 2 hm
 
-/-- **Appendix B Alternative Proof of `lem:divslpinch`**: Assuming `BitSLP ∈ CH_c`, evaluating
+/-- **Appendix B Alternative Proof of Lemma 2.7**: Assuming `BitSLP ∈ CH_c`, evaluating
 `lsbZeroTC0Family` at input length `ℓ` places `Div2SLP ∈ CH`. (An unconditional proof under
 standard Lean axioms is given in `Div2SLPCH.div2SLP_mem_CH`.) -/
 theorem div2SLP_mem_CH_of_bitSLP {c : ℕ}

@@ -1,5 +1,7 @@
 # Chain Conditions and Optimal Elements in Generalized Union-Closed Families of Sets (`arXiv:2412.18740`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Cory H. Colbert, *Chain Conditions and Optimal Elements in Generalized Union-Closed Families of Sets* (`arXiv:2412.18740`, DOI: `10.1007/s11083-025-09717-w`, *Order*, 2025), compiled from `ManuscriptOrder-3.tex`.
 
 ## Formalization Notes
@@ -28,7 +30,7 @@ Reference source: Cory H. Colbert, *Chain Conditions and Optimal Elements in Gen
 - **Title**: *Chain Conditions and Optimal Elements in Generalized Union-Closed Families of Sets*
 - **Author(s)**: Cory H. Colbert
 - **Copyright**: Copyright © 2025 Cory H. Colbert (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2412.18740 (`arXiv:2412.18740`); DOI: https://doi.org/10.1007/s11083-025-09717-w; Order (Rank #210)
+- **Source**: https://arxiv.org/abs/2412.18740 (`arXiv:2412.18740v3`); DOI: https://doi.org/10.1007/s11083-025-09717-w; Order (Rank #210)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

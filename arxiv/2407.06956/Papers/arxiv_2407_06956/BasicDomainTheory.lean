@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tom de Jong, Martín Hötzel Escardó,
-   "Continuous and algebraic domains in univalent foundations", arXiv:2407.06956,
+   "Continuous and algebraic domains in univalent foundations", arXiv:2407.06956v5,
    https://arxiv.org/abs/2407.06956, DOI: https://doi.org/10.1016/j.jpaa.2025.108072. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -14,60 +14,60 @@ module
 public import Papers.arxiv_2407_06956.Foundations
 
 /-!
-# Basic Domain Theory in Univalent Foundations (Sections 3.1–3.4)
+# Basic Domain Theory in Univalent Foundations (Sections 3.1–3.5)
 
-Formalization of basic constructive and predicative domain theory from Sections 3.1–3.4 of
+Formalization of basic constructive and predicative domain theory from Sections 3.1–3.5 of
 Tom de Jong and Martín Hötzel Escardó, *Continuous and algebraic domains in univalent foundations*
 (`submission.tex`, lines 798–1372).
 
 ## Main declarations
 
 - **Preorders, posets, and directed completeness** (Sec. 3.1–3.2): `Preorder`, `Poset`,
-  `posets_are_sets` (`\label{posets-are-sets}`), `IsUpperBound`, `IsSupremum`, `IsSemidirected`,
-  `IsDirected` (`\label{def:directed-family}`), `DCPO` (`\label{def:DCPO}`),
-  `directed_completeness_is_prop` (`\label{directed-completeness-is-prop}`), `PointedDCPO`,
-  `LocalSmall` (`\label{def:local-smallness}`), `local_smallness_alt`
-  (`\label{local-smallness-alt}`).
-- **Fundamental dcpo examples** (Sec. 3.2): `omegaDCPO` (`\label{Omega-as-pointed-dcpo}`),
-  `powersetDCPO` (`\label{powersets-as-pointed-dcpos}`), `omegaDCPO_iso_powersetOne`,
+  `posets_are_sets` (Lemma 3.2), `IsUpperBound`, `IsSupremum`, `IsSemidirected`,
+  `IsDirected` (Definition 3.3), `DCPO` (Definition 3.7),
+  `directed_completeness_is_prop` (Remark 3.6), `PointedDCPO`,
+  `LocalSmall` (Definition 3.9), `localSmallnessAlt`
+  (Lemma 3.10).
+- **Fundamental dcpo examples** (Sec. 3.2): `omegaDCPO` (Example 3.11),
+  `powersetDCPO` (Example 3.12), `omegaDCPOIsoPowersetOne`,
   `discreteDCPO`.
 - **Scott continuous maps, strictness, and retracts** (Sec. 3.3): `ScottContinuous`,
   `ScottContinuousHom`, `IsStrict`, `SemidirectedComplete`,
-  `semidirectedComplete_iff_nonempty_pointedDCPO` (`\label{pointed-dcpos-sups}`),
-  `pointed_dcpo_semidirected_sup`, `pointed_dcpo_prop_sup`, `pointed_dcpos_sups_strict`,
-  `DCPOIso`, `ContinuousRetract` (`\label{def:continuous-retract}`),
-  `locally_small_retract` (`\label{locally-small-retract}`), `not_monotone_omega_not`.
-- **Lifting, products, and exponentials** (Sec. 3.4): `Lifting`, `Lifting.eta`, `Lifting.bot`
-  (`\label{def:lifting-bot}`), `Lifting.leRel`, `Lifting.leAlt`, `lifting_order_equiv`,
-  `liftingPoset` (`\label{lifting-order}`), `liftingPoset_le_iff_eq`, `liftingDCPO`
-  (`\label{lifting-is-pointed-dcpo}`), `liftingOne_iso_omega`, `dcpoExp`
-  (`\label{sec:exponentials}`), `dcpoProd`, `exponential_universal_property`
-  (`\label{exponential-universal-property}`).
+  `semidirectedComplete_iff_nonempty_pointedDCPO` (Lemma 3.17),
+  `pointedDcpoSemidirectedSup`, `pointedDcpoPropSup`, `pointed_dcpos_sups_strict`,
+  `DCPOIso`, `ContinuousRetract` (Definition 3.19),
+  `locallySmallRetract` (Lemma 3.20), `not_monotone_omega_not`.
+- **Lifting, products, and exponentials** (Sec. 3.4–3.5): `Lifting`, `Lifting.eta`, `Lifting.bot`
+  (Definition 3.23), `Lifting.leRel`, `Lifting.leAlt`, `liftingOrderEquiv`,
+  `liftingPoset` (Proposition 3.24), `liftingPoset_le_iff_eq`, `liftingDCPO`
+  (Proposition 3.25), `liftingOneIsoOmega`, `dcpoExp`
+  (Section 3.5), `dcpoProd`, `exponential_universal_property`
+  (Proposition 3.28).
 
 ## Source correspondence
 
 - Section 3.1 (ll. 811–876): `twoPoset`, `two_left_one_right_zero_implies_wlem`,
   `two_left_zero_right_one_has_sup_one`.
-- Section 3.2 (ll. 877–1071): `Preorder`, `Poset`, `\label{posets-are-sets}` ->
-  `posets_are_sets`, `\label{def:directed-family}` -> `IsSemidirected`/`IsDirected`,
-  `\label{directed-completeness-is-prop}` -> `directed_completeness_is_prop`, `\label{def:DCPO}` ->
-  `DCPO`, `\label{def:local-smallness}` -> `LocalSmall`, `\label{local-smallness-alt}` ->
-  `local_smallness_alt`, `\label{Omega-as-pointed-dcpo}` -> `omegaDCPO`,
-  `\label{powersets-as-pointed-dcpos}` -> `powersetDCPO`.
-- Section 3.3 (`\label{sec:Scott-continuous-maps}`, ll. 1072–1187): `ScottContinuous`,
-  `ScottContinuousHom`, `IsStrict`, `\label{pointed-dcpos-sups}` ->
+- Section 3.2 (ll. 877–1071): `Preorder`, `Poset`, Lemma 3.2 ->
+  `posets_are_sets`, Definition 3.3 -> `IsSemidirected`/`IsDirected`,
+  Remark 3.6 -> `directed_completeness_is_prop`, Definition 3.7 ->
+  `DCPO`, Definition 3.9 -> `LocalSmall`, Lemma 3.10 ->
+  `localSmallnessAlt`, Example 3.11 -> `omegaDCPO`,
+  Example 3.12 -> `powersetDCPO`.
+- Section 3.3 (ll. 1072–1187): `ScottContinuous`,
+  `ScottContinuousHom`, `IsStrict`, Lemma 3.17 ->
   `semidirectedComplete_iff_nonempty_pointedDCPO`, `DCPOIso`,
-  `\label{def:continuous-retract}` -> `ContinuousRetract`, `\label{locally-small-retract}` ->
-  `locally_small_retract`.
-- Section 3.4 (`\label{sec:lifting}`, `\label{sec:exponentials}`, ll. 1188–1372): `Lifting`,
-  `Lifting.eta`, `\label{def:lifting-bot}` -> `Lifting.bot`, `\label{lifting-order}` ->
-  `liftingPoset`, `\label{lifting-is-pointed-dcpo}` -> `liftingDCPO`, `dcpoExp`, `dcpoProd`,
-  `\label{exponential-universal-property}` -> `exponential_universal_property`.
+  Definition 3.19 -> `ContinuousRetract`, Lemma 3.20 ->
+  `locallySmallRetract`.
+- Sections 3.4–3.5 (ll. 1188–1372): `Lifting`,
+  `Lifting.eta`, Definition 3.23 -> `Lifting.bot`, Proposition 3.24 ->
+  `liftingPoset`, Proposition 3.25 -> `liftingDCPO`, `dcpoExp`, `dcpoProd`,
+  Proposition 3.28 -> `exponential_universal_property`.
 -/
 
 namespace Papers.arxiv_2407_06956
 
-@[expose] public section
+public section
 
 universe v u t u' t' u'' t'' w
 
@@ -115,7 +115,7 @@ abbrev Poset.LeWitness (P : Poset.{u, t}) (x y : P.carrier) : Type t :=
 
 theorem Poset.leWitness_isProp (P : Poset.{u, t}) (x y : P.carrier) :
     IsProp (P.LeWitness x y) :=
-  Omega.Witness.isProp _
+  Omega.Witness.isProp (P.toPreorder.le x y)
 
 theorem Poset.le_iff_witness (P : Poset.{u, t}) {x y : P.carrier} :
     P.Le x y ↔ Nonempty (P.LeWitness x y) :=
@@ -132,7 +132,7 @@ theorem Poset.le_antisymm (P : Poset.{u, t}) {x y : P.carrier}
     (hxy : P.Le x y) (hyx : P.Le y x) : x = y :=
   (P.leAntisymm x y (Omega.witnessOfHolds hxy) (Omega.witnessOfHolds hyx)).down
 
-/-- Lemma `\label{posets-are-sets}` (Sec. 3.2, line 891): every poset carrier is a set
+/-- Lemma 3.2 (Sec. 3.2, line 891): every poset carrier is a set
 (established both via Lean proof irrelevance and the Kraus–Escardó constant-endomorphism
 argument through `P.LeWitness x y × P.LeWitness y x`). -/
 theorem posets_are_sets (P : Poset.{u, t}) : IsSet P.carrier := by
@@ -148,36 +148,43 @@ theorem posets_are_sets (P : Poset.{u, t}) : IsSet P.carrier := by
 /-! ### Directed families, suprema, and `DCPO` (Sec. 3.2) -/
 
 /-- Upper bound predicate for a family `α : I → P.carrier`. -/
+@[expose]
 def IsUpperBound (P : Poset.{u, t}) {I : Type*} (α : I → P.carrier) (x : P.carrier) : Prop :=
   ∀ i : I, P.Le (α i) x
 
 /-- Supremum (least upper bound) predicate for a family `α : I → P.carrier`. -/
+@[expose]
 def IsSupremum (P : Poset.{u, t}) {I : Type*} (α : I → P.carrier) (x : P.carrier) : Prop :=
   IsUpperBound P α x ∧ ∀ y : P.carrier, IsUpperBound P α y → P.Le x y
 
 theorem isSupremum_isProp (P : Poset.{u, t}) {I : Type*} (α : I → P.carrier) (x : P.carrier) :
     IsProp (IsSupremum P α x) :=
-  isProp_of_prop _
+  isProp_of_prop (IsSupremum P α x)
 
 theorem isSupremum_unique (P : Poset.{u, t}) {I : Type*} {α : I → P.carrier} {x y : P.carrier}
     (hx : IsSupremum P α x) (hy : IsSupremum P α y) : x = y :=
   P.le_antisymm (hx.2 y hy.1) (hy.2 x hx.1)
 
-/-- Definition `\label{def:directed-family}` (Sec. 3.2, line 911): a family `α : I → P.carrier`
+/-- Definition 3.3 (Sec. 3.2, line 911): a family `α : I → P.carrier`
 is semidirected if any two indices have a common upper bound in the family. -/
+@[expose]
 def IsSemidirected (P : Poset.{u, t}) {I : Type*} (α : I → P.carrier) : Prop :=
   ∀ i j : I, ∃ k : I, P.Le (α i) (α k) ∧ P.Le (α j) (α k)
 
 /-- A family `α : I → P.carrier` is directed if it is semidirected and its index type is
 inhabited (`PropTrunc I`). -/
+@[expose]
 def IsDirected (P : Poset.{u, t}) {I : Type*} (α : I → P.carrier) : Prop :=
   Nonempty (PropTrunc I) ∧ IsSemidirected P α
 
 theorem isDirected_iff (P : Poset.{u, t}) {I : Type*} {α : I → P.carrier} :
     IsDirected P α ↔ Nonempty I ∧ IsSemidirected P α := by
-  simp only [IsDirected, propTrunc_iff_nonempty]
+  constructor
+  · rintro ⟨hi, hs⟩; exact ⟨propTrunc_iff_nonempty.mp hi, (hs : IsSemidirected P α)⟩
+  · rintro ⟨hi, hs⟩; exact ⟨propTrunc_iff_nonempty.mpr hi, (hs : IsSemidirected P α)⟩
 
 /-- Truncated constructive form matching Sec. 3.2 remarks (ll. 929–933). -/
+@[expose]
 def IsDirectedTrunc (P : Poset.{u, t}) {I : Type v} (α : I → P.carrier) : Type (max v t) :=
   PropTrunc I ×
     ((i j : I) → ExistsTrunc I (fun k ↦ P.LeWitness (α i) (α k) × P.LeWitness (α j) (α k)))
@@ -197,7 +204,7 @@ theorem isDirected_iff_trunc (P : Poset.{u, t}) {I : Type v} {α : I → P.carri
       (fun ⟨k, w1, w2⟩ ↦ ⟨k, Omega.holdsOfWitness w1, Omega.holdsOfWitness w2⟩) (hs i j)
 
 /-- A `v`-directed complete poset (`DCPO.{v, u, t}`) with carrier in `Type u`, order truth values
-in `Omega.{t}`, and directed suprema for `Type v`-indexed families (`\label{def:DCPO}`, l. 944). -/
+in `Omega.{t}`, and directed suprema for `Type v`-indexed families (Definition 3.7, l. 944). -/
 structure DCPO : Type (max (v + 1) (u + 1) (t + 1)) where
   /-- Underlying poset structure. -/
   toPoset : Poset.{u, t}
@@ -218,6 +225,7 @@ abbrev DCPO.Le (D : DCPO.{v, u, t}) (x y : D.carrier) : Prop := D.toPoset.Le x y
 abbrev DCPO.LeWitness (D : DCPO.{v, u, t}) (x y : D.carrier) : Type t := D.toPoset.LeWitness x y
 
 /-- Directed supremum `⊔ α` in a `DCPO` for a `Type v`-indexed directed family `α`. -/
+@[expose]
 def DCPO.sup (D : DCPO.{v, u, t}) {I : Type v} (α : I → D.carrier)
     (h : IsDirected D.toPoset α) : D.carrier :=
   D.dirSup I α (PLift.up h)
@@ -246,7 +254,7 @@ theorem DCPO.sup_le (D : DCPO.{v, u, t}) {I : Type v} {α : I → D.carrier}
     D.Le (D.sup α h) y :=
   (D.isSup_sup α h).2 y hy
 
-/-- Remark `\label{directed-completeness-is-prop}` (Sec. 3.2, line 953): the type asserting that
+/-- Remark 3.6 (Sec. 3.2, line 953): the type asserting that
 every `Type v`-directed family in a poset `P` has a supremum `Σ x, PLift (IsSupremum P α x)` is
 a proposition (`IsProp`). -/
 theorem directed_completeness_is_prop (P : Poset.{u, t}) :
@@ -271,14 +279,16 @@ theorem PointedDCPO.bot_le (D : PointedDCPO.{v, u, t}) (x : D.toDCPO.carrier) :
     D.toDCPO.Le D.bot x :=
   Omega.holdsOfWitness (D.botLe x)
 
-/-- Definition `\label{def:local-smallness}` (Sec. 3.2, line 998): a `v`-dcpo `D` is locally small
+/-- Definition 3.9 (Sec. 3.2, line 998): a `v`-dcpo `D` is locally small
 if `D.LeWitness x y` is `v`-small for every `x, y : D.carrier`. -/
+@[expose]
 def LocalSmall (D : DCPO.{v, u, t}) : Type (max u (v + 1) t) :=
   (x y : D.carrier) → IsSmall.{t, v} (D.LeWitness x y)
 
-/-- Lemma `\label{local-smallness-alt}` (Sec. 3.2, line 1003): local smallness is equivalent to
+/-- Lemma 3.10 (Sec. 3.2, line 1003): local smallness is equivalent to
 having a `Type v`-valued relation equivalent pointwise to `D.LeWitness`. -/
-def local_smallness_alt (D : DCPO.{v, u, t}) :
+@[expose]
+def localSmallnessAlt (D : DCPO.{v, u, t}) :
     LocalSmall.{v, u, t} D ≃
       (Σ R : D.carrier → D.carrier → Type v, ∀ x y, R x y ≃ D.LeWitness x y) where
   toFun h := ⟨fun x y ↦ (h x y).1, fun x y ↦ (h x y).2⟩
@@ -288,8 +298,9 @@ def local_smallness_alt (D : DCPO.{v, u, t}) :
 
 /-! ### Overarching motivation: booleans vs WLEM, `Omega`, powersets, discrete dcpos -/
 
-/-- The discrete-vs-two poset `TwoU.{0}` with `false ≤ true` (`\label{sec:basic-domain-theory}`,
+/-- The discrete-vs-two poset `TwoU.{0}` with `false ≤ true` (Section 3,
 ll. 834–840). -/
+@[expose]
 def twoPoset : Poset.{0, 0} where
   toPreorder :=
     { carrier := Bool
@@ -389,9 +400,10 @@ theorem two_left_one_right_zero_isDirected (A : Prop) :
       twoPoset.le_refl true⟩
   · exact ⟨Sum.inr PUnit.unit, twoPoset.le_refl false, twoPoset.le_refl false⟩
 
-/-- Example `\label{Omega-as-pointed-dcpo}` (Sec. 3.2, line 1024): `Omega.{v}` ordered by
+/-- Example 3.11 (Sec. 3.2, line 1024): `Omega.{v}` ordered by
 implication is a locally small pointed `v`-dcpo (`DCPO.{v, v + 1, v}`) admitting arbitrary
 `Type v`-indexed suprema. -/
+@[expose]
 noncomputable def omegaDCPO : PointedDCPO.{v, v + 1, v} where
   toDCPO :=
     { toPoset :=
@@ -428,7 +440,8 @@ noncomputable def omegaDCPO : PointedDCPO.{v, v + 1, v} where
   Omega.holds_ofProp (p.Holds → q.Holds)
 
 /-- Local smallness witness for `omegaDCPO`. -/
-def omegaDCPO_locallySmall : LocalSmall.{v, v + 1, v} omegaDCPO.{v}.toDCPO :=
+@[expose]
+def omegaDCPOLocallySmall : LocalSmall.{v, v + 1, v} omegaDCPO.{v}.toDCPO :=
   fun _ _ ↦ IsSmall.self _
 
 theorem omegaDCPO_hasAllSups {I : Type v} (α : I → Omega.{v}) :
@@ -440,8 +453,9 @@ theorem omegaDCPO_hasAllSups {I : Type v} (α : I → Omega.{v}) :
     rcases (Omega.holds_exists α).mp h with ⟨i, hi⟩
     exact (omegaDCPO_le_iff (α i) y).mp (hy i) hi
 
-/-- Example `\label{powersets-as-pointed-dcpos}` (Sec. 3.2, line 1039): `Powerset.{u, v} X`
+/-- Example 3.12 (Sec. 3.2, line 1039): `Powerset.{u, v} X`
 ordered by subset inclusion is a pointed `v`-dcpo admitting arbitrary `Type v`-indexed unions. -/
+@[expose]
 noncomputable def powersetDCPO (X : Type u) : PointedDCPO.{v, max u (v + 1), max u v} where
   toDCPO :=
     { toPoset :=
@@ -484,7 +498,8 @@ noncomputable def powersetDCPO (X : Type u) : PointedDCPO.{v, max u (v + 1), max
   Omega.holds_ofProp _
 
 /-- Local smallness witness for `powersetDCPO.{v, v} X`. -/
-def powersetDCPO_locallySmall (X : Type v) :
+@[expose]
+def powersetDCPOLocallySmall (X : Type v) :
     LocalSmall.{v, v + 1, v} (powersetDCPO.{v, v} X).toDCPO :=
   fun _ _ ↦ IsSmall.self _
 
@@ -501,6 +516,7 @@ theorem powersetDCPO_hasAllSups {X : Type u} {I : Type v}
     exact (powersetDCPO_le_iff (α i) B).mp (hB i) x hi
 
 /-- Any set `X : Type u` is a `v`-dcpo when discretely ordered (`x ≤ y ↔ x = y`) (Sec. 3.4). -/
+@[expose]
 noncomputable def discreteDCPO (X : Type u) : DCPO.{v, u, u} where
   toPoset :=
     { toPreorder :=
@@ -535,6 +551,7 @@ noncomputable def discreteDCPO (X : Type u) : DCPO.{v, u, u} where
 
 /-- A function `f : D → E` between `v`-dcpos is Scott continuous if it preserves directed suprema
 (Sec. 3.3, l. 1074). -/
+@[expose]
 def ScottContinuous (D : DCPO.{v, u, t}) (E : DCPO.{v, u', t'})
     (f : D.carrier → E.carrier) : Prop :=
   ∀ {I : Type v} (α : I → D.carrier) (h : IsDirected D.toPoset α),
@@ -595,13 +612,14 @@ theorem not_monotone_omega_not :
   rw [omegaDCPO_le_iff, Omega.holds_ofProp, Omega.holds_ofProp] at hle
   exact hle Omega.holds_zero Omega.holds_one_intro
 
-/-- Bundled Scott continuous homomorphism between two `v`-dcpos. -/
+/-- Bundled Scott continuous homomorphism between two `v`-dcpos
+(living in the predicative exponential universe `max (v + 1) u t u' t'`, Remark 3.27). -/
 structure ScottContinuousHom (D : DCPO.{v, u, t}) (E : DCPO.{v, u', t'}) :
-    Type (max 1 u u') where
+    Type (max (v + 1) u t u' t') where
   /-- Underlying function between dcpo carriers. -/
   toFun : D.carrier → E.carrier
   /-- Proof that `toFun` preserves `Type v`-indexed directed suprema. -/
-  continuous' : PLift (ScottContinuous D E toFun)
+  continuous' : ULift.{max (v + 1) u t u' t'} (PLift (ScottContinuous D E toFun))
 
 @[ext]
 theorem ScottContinuousHom.ext {D : DCPO.{v, u, t}} {E : DCPO.{v, u', t'}}
@@ -617,7 +635,7 @@ theorem ScottContinuousHom.ext {D : DCPO.{v, u, t}} {E : DCPO.{v, u', t'}}
 
 theorem ScottContinuousHom.continuous {D : DCPO.{v, u, t}} {E : DCPO.{v, u', t'}}
     (f : ScottContinuousHom D E) : ScottContinuous D E f.toFun :=
-  f.continuous'.down
+  f.continuous'.down.down
 
 theorem ScottContinuousHom.monotone {D : DCPO.{v, u, t}} {E : DCPO.{v, u', t'}}
     (f : ScottContinuousHom D E) {x y : D.carrier} (hxy : D.Le x y) :
@@ -625,29 +643,32 @@ theorem ScottContinuousHom.monotone {D : DCPO.{v, u, t}} {E : DCPO.{v, u', t'}}
   ScottContinuous.monotone f.continuous hxy
 
 /-- Identity Scott continuous homomorphism. -/
+@[expose]
 def ScottContinuousHom.id (D : DCPO.{v, u, t}) : ScottContinuousHom D D where
   toFun := fun x ↦ x
-  continuous' := PLift.up (fun α h ↦ D.isSup_sup α h)
+  continuous' := ULift.up (PLift.up (fun α h ↦ D.isSup_sup α h))
 
 /-- Composition of Scott continuous homomorphisms. -/
+@[expose]
 def ScottContinuousHom.comp {D : DCPO.{v, u, t}} {E : DCPO.{v, u', t'}} {F : DCPO.{v, u'', t''}}
     (g : ScottContinuousHom E F) (f : ScottContinuousHom D E) :
     ScottContinuousHom D F where
   toFun := g.toFun ∘ f.toFun
-  continuous' := PLift.up (fun α h ↦ by
+  continuous' := ULift.up (PLift.up (fun α h ↦ by
     have hdir := ScottContinuous.isDirected_image f.continuous h
     have hg := g.continuous (f.toFun ∘ α) hdir
     change IsSupremum F.toPoset (g.toFun ∘ f.toFun ∘ α) (g.toFun (f.toFun (D.sup α h)))
     rw [ScottContinuous.map_sup f.continuous α h]
-    exact hg)
+    exact hg))
 
 /-- Constant Scott continuous homomorphism. -/
+@[expose]
 def ScottContinuousHom.const (D : DCPO.{v, u, t}) {E : DCPO.{v, u', t'}} (e : E.carrier) :
     ScottContinuousHom D E where
   toFun := fun _ ↦ e
-  continuous' := PLift.up (fun _ h ↦ by
+  continuous' := ULift.up (PLift.up (fun _ h ↦ by
     rcases (isDirected_iff D.toPoset).mp h with ⟨⟨i₀⟩, _⟩
-    exact ⟨fun _ ↦ E.le_refl e, fun _ hy ↦ hy i₀⟩)
+    exact ⟨fun _ ↦ E.le_refl e, fun _ hy ↦ hy i₀⟩))
 
 @[simp] theorem ScottContinuousHom.id_apply (D : DCPO.{v, u, t}) (x : D.carrier) :
     (ScottContinuousHom.id D).toFun x = x := rfl
@@ -662,15 +683,17 @@ def ScottContinuousHom.const (D : DCPO.{v, u, t}) {E : DCPO.{v, u', t'}} (e : E.
     (ScottContinuousHom.const D e).toFun x = e := rfl
 
 /-- Strictness of a Scott continuous homomorphism between pointed dcpos (Sec. 3.3, l. 1111). -/
+@[expose]
 def IsStrict {D : PointedDCPO.{v, u, t}} {E : PointedDCPO.{v, u', t'}}
     (f : ScottContinuousHom D.toDCPO E.toDCPO) : Prop :=
   f.toFun D.bot = E.bot
 
 /-- Completeness for all semidirected families indexed by `Type v`. -/
+@[expose]
 def SemidirectedComplete (P : Poset.{u, t}) : Prop :=
   ∀ {I : Type v} (α : I → P.carrier), IsSemidirected P α → ∃ x : P.carrier, IsSupremum P α x
 
-/-- Lemma `\label{pointed-dcpos-sups}` (Sec. 3.3, line 1116), part 1: a poset admits suprema for
+/-- Lemma 3.17 (Sec. 3.3, line 1116), part 1: a poset admits suprema for
 all semidirected `Type v`-families iff it extends to a pointed `v`-dcpo. -/
 theorem semidirectedComplete_iff_nonempty_pointedDCPO (P : Poset.{u, t}) :
     SemidirectedComplete.{v, u, t} P ↔
@@ -710,9 +733,10 @@ theorem semidirectedComplete_iff_nonempty_pointedDCPO (P : Poset.{u, t}) :
     · exact hy i
     · exact D.bot_le y
 
-/-- Lemma `\label{pointed-dcpos-sups}`, part 2: construct the supremum of any semidirected family
+/-- Lemma 3.17, part 2: construct the supremum of any semidirected family
 in a pointed `v`-dcpo. -/
-noncomputable def pointed_dcpo_semidirected_sup (D : PointedDCPO.{v, u, t}) {I : Type v}
+@[expose]
+noncomputable def pointedDcpoSemidirectedSup (D : PointedDCPO.{v, u, t}) {I : Type v}
     (α : I → D.toDCPO.carrier) (hsemi : IsSemidirected D.toDCPO.toPoset α) :
     Σ x : D.toDCPO.carrier, PLift (IsSupremum D.toDCPO.toPoset α x) :=
   let α' : I ⊕ OneU.{v} → D.toDCPO.carrier := fun s ↦
@@ -736,10 +760,11 @@ noncomputable def pointed_dcpo_semidirected_sup (D : PointedDCPO.{v, u, t}) {I :
        · exact D.bot_le y)⟩⟩
 
 /-- Every pointed `v`-dcpo admits suprema of all `Type v`-proposition-indexed families. -/
-noncomputable def pointed_dcpo_prop_sup (D : PointedDCPO.{v, u, t}) {P : Type v} (hP : IsProp P)
+@[expose]
+noncomputable def pointedDcpoPropSup (D : PointedDCPO.{v, u, t}) {P : Type v} (hP : IsProp P)
     (α : P → D.toDCPO.carrier) :
     Σ x : D.toDCPO.carrier, PLift (IsSupremum D.toDCPO.toPoset α x) :=
-  pointed_dcpo_semidirected_sup D α fun i j ↦
+  pointedDcpoSemidirectedSup D α fun i j ↦
     ⟨i, hP i j ▸ D.toDCPO.le_refl _, hP i j ▸ D.toDCPO.le_refl _⟩
 
 theorem pointed_dcpos_sups_strict {D : PointedDCPO.{v, u, t}} {E : PointedDCPO.{v, u', t'}}
@@ -778,7 +803,7 @@ theorem pointed_dcpos_sups_strict {D : PointedDCPO.{v, u, t}} {E : PointedDCPO.{
 
 /-- Isomorphism of `v`-dcpos (Sec. 3.3, l. 1163). -/
 structure DCPOIso (D : DCPO.{v, u, t}) (E : DCPO.{v, u', t'}) :
-    Type (max 1 u u') where
+    Type (max (v + 1) u t u' t') where
   /-- Forward Scott continuous homomorphism `D → E`. -/
   toHom : ScottContinuousHom D E
   /-- Inverse Scott continuous homomorphism `E → D`. -/
@@ -788,10 +813,10 @@ structure DCPOIso (D : DCPO.{v, u, t}) (E : DCPO.{v, u', t'}) :
   /-- Right-inverse law `toHom (invHom y) = y`. -/
   rightInv : ∀ y : E.carrier, PLift (toHom.toFun (invHom.toFun y) = y)
 
-/-- Definition `\label{def:continuous-retract}` (Sec. 3.3, line 1168): Scott continuous retract
+/-- Definition 3.19 (Sec. 3.3, line 1168): Scott continuous retract
 `D ◁ E`. -/
 structure ContinuousRetract (D : DCPO.{v, u, t}) (E : DCPO.{v, u', t'}) :
-    Type (max 1 u u') where
+    Type (max (v + 1) u t u' t') where
   /-- Section Scott continuous homomorphism `s : D → E`. -/
   sectionHom : ScottContinuousHom D E
   /-- Retraction Scott continuous homomorphism `r : E → D`. -/
@@ -804,9 +829,10 @@ theorem ContinuousRetract.retract {D : DCPO.{v, u, t}} {E : DCPO.{v, u', t'}}
     R.retractionHom.toFun (R.sectionHom.toFun x) = x :=
   (R.retractSpec x).down
 
-/-- Lemma `\label{locally-small-retract}` (Sec. 3.3, line 1174): a retract of a locally small dcpo
+/-- Lemma 3.20 (Sec. 3.3, line 1174): a retract of a locally small dcpo
 is locally small. -/
-def locally_small_retract {D : DCPO.{v, u, t}} {E : DCPO.{v, u', t'}}
+@[expose]
+def locallySmallRetract {D : DCPO.{v, u, t}} {E : DCPO.{v, u', t'}}
     (R : ContinuousRetract D E) (hE : LocalSmall E) : LocalSmall D :=
   fun x y ↦
     let e : D.LeWitness x y ≃ E.LeWitness (R.sectionHom.toFun x) (R.sectionHom.toFun y) :=
@@ -817,14 +843,15 @@ def locally_small_retract {D : DCPO.{v, u, t}} {E : DCPO.{v, u', t'}}
           exact h)
         left_inv := fun _ ↦ D.toPoset.leWitness_isProp _ _ _ _
         right_inv := fun _ ↦ E.toPoset.leWitness_isProp _ _ _ _ }
-    IsSmall.of_equiv e (hE _ _)
+    IsSmall.ofEquiv e (hE _ _)
 
 /-- Equivalence between `omegaDCPO.{v}` and `powersetDCPO.{v, v} OneU.{v}` (Sec. 3.2, l. 1067). -/
-noncomputable def omegaDCPO_iso_powersetOne :
+@[expose]
+noncomputable def omegaDCPOIsoPowersetOne :
     DCPOIso omegaDCPO.{v}.toDCPO (powersetDCPO.{v, v} OneU.{v}).toDCPO where
   toHom :=
     { toFun := fun p _ ↦ p
-      continuous' := PLift.up (fun {I} α h ↦ by
+      continuous' := ULift.up (PLift.up (fun {I} α h ↦ by
         have hsup := omegaDCPO.{v}.toDCPO.isSup_sup α h
         have heq : omegaDCPO.{v}.toDCPO.sup α h = Omega.exists α :=
           isSupremum_unique omegaDCPO.{v}.toDCPO.toPoset hsup (omegaDCPO_hasAllSups α)
@@ -838,10 +865,10 @@ noncomputable def omegaDCPO_iso_powersetOne :
         · refine (powersetDCPO_le_iff (X := OneU.{v}) (fun _ ↦ Omega.exists α) B).mpr ?_
           intro x hx
           rcases (Omega.holds_exists α).mp hx with ⟨i, hi⟩
-          exact (powersetDCPO_le_iff (X := OneU.{v}) (fun _ ↦ α i) B).mp (hB i) x hi) }
+          exact (powersetDCPO_le_iff (X := OneU.{v}) (fun _ ↦ α i) B).mp (hB i) x hi)) }
   invHom :=
     { toFun := fun A ↦ A.eval OneU.star
-      continuous' := PLift.up (fun {I} α h ↦ by
+      continuous' := ULift.up (PLift.up (fun {I} α h ↦ by
         have hsup := (powersetDCPO.{v, v} OneU.{v}).toDCPO.isSup_sup α h
         have heq : (powersetDCPO.{v, v} OneU.{v}).toDCPO.sup α h = Powerset.iUnion α :=
           isSupremum_unique _ hsup (powersetDCPO_hasAllSups α)
@@ -857,7 +884,7 @@ noncomputable def omegaDCPO_iso_powersetOne :
         · refine (omegaDCPO_le_iff ((Powerset.iUnion α).eval OneU.star) q).mpr ?_
           intro hx
           rcases (Powerset.mem_iUnion α OneU.star).mp hx with ⟨i, hi⟩
-          exact (omegaDCPO_le_iff ((α i).eval OneU.star) q).mp (hq i) hi) }
+          exact (omegaDCPO_le_iff ((α i).eval OneU.star) q).mp (hq i) hi)) }
   leftInv _ := PLift.up rfl
   rightInv A := PLift.up (by
     apply Powerset.eq_iff.mpr
@@ -891,24 +918,29 @@ theorem Lifting.ext {X : Type lu} {a b : Lifting.{lu, lv} X}
   exact hval w w
 
 /-- Canonical total-element embedding `η : X → Lifting.{u, v} X` (Sec. 3.4, l. 1231). -/
+@[expose]
 def Lifting.eta {X : Type lu} (x : X) : Lifting.{lu, lv} X where
   dom := Omega.one
   val _ := x
 
-/-- Least element `⊥ : Lifting.{u, v} X` (`\label{def:lifting-bot}`, l. 1243). -/
+/-- Least element `⊥ : Lifting.{u, v} X` (Definition 3.23, l. 1243). -/
+@[expose]
 def Lifting.bot {X : Type lu} : Lifting.{lu, lv} X where
   dom := Omega.zero.{lv}
   val w := False.elim (Omega.holds_zero (Omega.holdsOfWitness w))
 
 /-- Primary order relation on `Lifting.{u, v} X`: `a.dom.Holds → a = b` (Sec. 3.4, l. 1255). -/
+@[expose]
 def Lifting.leRel {X : Type lu} (a b : Lifting.{lu, lv} X) : Prop :=
   a.dom.Holds → a = b
 
 /-- Small alternative order relation
 `Σ f : a.dom.Witness → b.dom.Witness, ∀ u, a.val u = b.val (f u)`
-living in `Type v` (Sec. 3.4, l. 1261). -/
-def Lifting.leAlt {X : Type lu} (a b : Lifting.{lu, lv} X) : Type lv :=
-  Σ (f : a.dom.Witness → b.dom.Witness), ∀ u : a.dom.Witness, PLift (a.val u = b.val (f u))
+living in `Type (max lu lv)` (Sec. 3.4, l. 1261; Proposition 3.24, l. 1264). -/
+@[expose]
+def Lifting.leAlt {X : Type lu} (a b : Lifting.{lu, lv} X) : Type (max lu lv) :=
+  Σ (f : a.dom.Witness → b.dom.Witness),
+    ∀ u : a.dom.Witness, ULift.{lu} (PLift (a.val u = b.val (f u)))
 
 theorem Lifting.leAlt_isProp {X : Type lu} (a b : Lifting.{lu, lv} X) :
     IsProp (Lifting.leAlt.{lu, lv} a b) := by
@@ -919,69 +951,77 @@ theorem Lifting.leAlt_isProp {X : Type lu} (a b : Lifting.{lu, lv} X) :
   subst hfun
   rfl
 
-/-- Equivalence `(PLift (a.dom.Holds → a = b)) ≃ Lifting.leAlt a b` (`\label{lifting-order}`,
+/-- Equivalence `(PLift (a.dom.Holds → a = b)) ≃ Lifting.leAlt a b` (Proposition 3.24,
 l. 1251). -/
-noncomputable def lifting_order_equiv {X : Type lu} (a b : Lifting.{lu, lv} X) :
+@[expose]
+noncomputable def liftingOrderEquiv {X : Type lu} (a b : Lifting.{lu, lv} X) :
     PLift (Lifting.leRel.{lu, lv} a b) ≃ Lifting.leAlt.{lu, lv} a b where
   toFun h :=
-    ⟨fun w ↦ by
+    ⟨fun w ↦ Omega.witnessOfHolds (by
        have heq : a = b := h.down (Omega.holdsOfWitness w)
-       rw [← heq]
-       exact w,
-     fun w ↦ PLift.up (by
+       exact heq ▸ Omega.holdsOfWitness w),
+     fun w ↦ ULift.up (PLift.up (by
        have heq : a = b := h.down (Omega.holdsOfWitness w)
        rcases a with ⟨da, va⟩
        rcases b with ⟨db, vb⟩
-       have heq_dom : da = db := congrArg Lifting.dom heq
        dsimp only
        cases heq
-       rfl)⟩
+       rfl))⟩
   invFun p := PLift.up (fun ha ↦ by
     refine Lifting.ext ?_ ?_
     · exact ⟨fun h ↦ Omega.holdsOfWitness (p.1 (Omega.witnessOfHolds h)), fun _ ↦ ha⟩
     · intro wa wb
       have hwb : p.1 wa = wb := Omega.Witness.isProp _ _ _
       rw [← hwb]
-      exact (p.2 wa).down)
+      exact (p.2 wa).down.down)
   left_inv _ := rfl
   right_inv _ := Lifting.leAlt_isProp _ _ _ _
 
-/-- Proposition `\label{lifting-order}` (Sec. 3.4, l. 1251): `Lifting.{u, v} X` is a poset. -/
-noncomputable def liftingPoset (X : Type lu) : Poset.{max lu (lv + 1), lv} where
+/-- Proposition 3.24 (Sec. 3.4, l. 1251): `Lifting.{u, v} X` is a poset with
+`(V^+ ⊔ U)`-valued order. -/
+@[expose]
+noncomputable def liftingPoset (X : Type lu) : Poset.{max lu (lv + 1), max lu (lv + 1)} where
   toPreorder :=
     { carrier := Lifting.{lu, lv} X
-      le := fun a b ↦ Omega.mk (Lifting.leAlt_isProp.{lu, lv} a b)
-      leRefl := fun _ ↦ Omega.witnessOfHolds ((Omega.holds_mk _).mpr ⟨⟨id, fun _ ↦ PLift.up rfl⟩⟩)
+      le := fun a b ↦ Omega.mk (P := ULift.{max lu (lv + 1)} (Lifting.leAlt.{lu, lv} a b))
+        (fun ⟨x⟩ ⟨y⟩ ↦ congrArg ULift.up (Lifting.leAlt_isProp.{lu, lv} a b x y))
+      leRefl := fun _ ↦ Omega.witnessOfHolds
+        ((Omega.holds_mk _).mpr ⟨ULift.up ⟨id, fun _ ↦ ULift.up (PLift.up rfl)⟩⟩)
       leTrans := fun a b c hab hbc ↦ Omega.witnessOfHolds ((Omega.holds_mk _).mpr (by
-        have ha : Nonempty (Lifting.leAlt a b) := (Omega.holds_mk _).mp (Omega.holdsOfWitness hab)
-        have hb : Nonempty (Lifting.leAlt b c) := (Omega.holds_mk _).mp (Omega.holdsOfWitness hbc)
-        rcases ha with ⟨⟨f, hf⟩⟩
-        rcases hb with ⟨⟨g, hg⟩⟩
-        exact ⟨⟨g ∘ f, fun w ↦ PLift.up ((hf w).down.trans (hg (f w)).down)⟩⟩)) }
+        have ha : Nonempty (ULift.{max lu (lv + 1)} (Lifting.leAlt a b)) :=
+          (Omega.holds_mk _).mp (Omega.holdsOfWitness hab)
+        have hb : Nonempty (ULift.{max lu (lv + 1)} (Lifting.leAlt b c)) :=
+          (Omega.holds_mk _).mp (Omega.holdsOfWitness hbc)
+        rcases ha with ⟨⟨⟨f, hf⟩⟩⟩
+        rcases hb with ⟨⟨⟨g, hg⟩⟩⟩
+        exact ⟨ULift.up ⟨g ∘ f, fun w ↦
+          ULift.up (PLift.up ((hf w).down.down.trans (hg (f w)).down.down))⟩⟩)) }
   leAntisymm := fun a b hab hba ↦ PLift.up (by
-    have ha : Nonempty (Lifting.leAlt a b) := (Omega.holds_mk _).mp (Omega.holdsOfWitness hab)
-    have hb : Nonempty (Lifting.leAlt b a) := (Omega.holds_mk _).mp (Omega.holdsOfWitness hba)
-    rcases ha with ⟨⟨f, hf⟩⟩
-    rcases hb with ⟨⟨g, _⟩⟩
+    have ha : Nonempty (ULift.{max lu (lv + 1)} (Lifting.leAlt a b)) :=
+      (Omega.holds_mk _).mp (Omega.holdsOfWitness hab)
+    have hb : Nonempty (ULift.{max lu (lv + 1)} (Lifting.leAlt b a)) :=
+      (Omega.holds_mk _).mp (Omega.holdsOfWitness hba)
+    rcases ha with ⟨⟨⟨f, hf⟩⟩⟩
+    rcases hb with ⟨⟨⟨g, _⟩⟩⟩
     refine Lifting.ext ?_ ?_
     · exact ⟨fun h ↦ Omega.holdsOfWitness (f (Omega.witnessOfHolds h)),
              fun h ↦ Omega.holdsOfWitness (g (Omega.witnessOfHolds h))⟩
     · intro wa wb
       have hwb : f wa = wb := Omega.Witness.isProp _ _ _
       rw [← hwb]
-      exact (hf wa).down)
+      exact (hf wa).down.down)
 
 end LiftingSection
 
 @[simp] theorem liftingPoset_le_iff {X : Type u} (a b : Lifting.{u, v} X) :
     (liftingPoset.{u, v} X).Le a b ↔ Nonempty (Lifting.leAlt.{u, v} a b) :=
-  Omega.holds_mk _
+  (Omega.holds_mk _).trans ⟨fun ⟨u⟩ ↦ ⟨u.down⟩, fun ⟨p⟩ ↦ ⟨ULift.up p⟩⟩
 
 theorem liftingPoset_le_iff_eq {X : Type u} {a b : Lifting.{u, v} X} :
     (liftingPoset.{u, v} X).Le a b ↔ Lifting.leRel.{u, v} a b := by
   rw [liftingPoset_le_iff]
-  exact ⟨fun ⟨p⟩ ↦ ((lifting_order_equiv a b).symm p).down,
-    fun h ↦ ⟨(lifting_order_equiv a b) (PLift.up h)⟩⟩
+  exact ⟨fun ⟨p⟩ ↦ ((liftingOrderEquiv a b).symm p).down,
+    fun h ↦ ⟨(liftingOrderEquiv a b) (PLift.up h)⟩⟩
 
 theorem lifting_dirSup_aux {X : Type u} {I : Type v} (α : I → Lifting.{u, v} X)
     (hdir : IsDirected (liftingPoset.{u, v} X) α) :
@@ -1011,15 +1051,17 @@ theorem lifting_dirSup_aux {X : Type u} {I : Type v} (α : I → Lifting.{u, v} 
       Omega.witnessOfHolds (heq2 ▸ Omega.holdsOfWitness w₂) := Omega.Witness.isProp _ _ _
   exact hv1.trans ((congrArg (α k).val hw).trans hv2.symm)
 
-/-- Proposition `\label{lifting-is-pointed-dcpo}` (Sec. 3.4, l. 1271): `Lifting.{u, v} X` is a
-pointed `v`-dcpo, locally small in every universe (`Le` lives in `Omega.{v}`). -/
-noncomputable def liftingDCPO (X : Type u) : PointedDCPO.{v, max u (v + 1), v} where
+/-- Proposition 3.25 (Sec. 3.4, ll. 1271–1278): `Lifting.{u, v} X` is a
+pointed `v`-dcpo in `PointedDCPO.{v, max u (v + 1), max u (v + 1)}`. -/
+@[expose]
+noncomputable def liftingDCPO (X : Type u) :
+    PointedDCPO.{v, max u (v + 1), max u (v + 1)} where
   toDCPO :=
     { toPoset := liftingPoset.{u, v} X
       dirSup := fun I α hdir ↦
         let dom := Omega.exists (fun i ↦ (α i).dom)
         let f : PropTrunc (Σ i : I, (α i).dom.Witness) → X :=
-          (constant_map_to_set_factors_through_truncation
+          (constantMapToSetFactorsThroughTruncation
             (fun (p : Σ i : I, (α i).dom.Witness) ↦ (α p.1).val p.2)
             (lifting_dirSup_aux α hdir.down)).1
         { dom := dom
@@ -1033,7 +1075,7 @@ noncomputable def liftingDCPO (X : Type u) : PointedDCPO.{v, max u (v + 1), v} w
         let fn : (Σ i : I, (α i).dom.Witness) → X := fun p ↦ (α p.1).val p.2
         have hconst := lifting_dirSup_aux α hdir.down
         have hf_eq :=
-          (constant_map_to_set_factors_through_truncation fn hconst).2.1
+          (constantMapToSetFactorsThroughTruncation fn hconst).2.1
         let supEl : Lifting.{u, v} X :=
           { dom := Omega.exists (fun i ↦ (α i).dom)
             val := fun w ↦ by
@@ -1041,14 +1083,14 @@ noncomputable def liftingDCPO (X : Type u) : PointedDCPO.{v, max u (v + 1), v} w
                 (Omega.holds_exists _).mp (Omega.holdsOfWitness w)
               have hne : Nonempty (PropTrunc (Σ i : I, (α i).dom.Witness)) :=
                 let ⟨i, hi⟩ := hex; ⟨PropTrunc.mk ⟨i, Omega.witnessOfHolds hi⟩⟩
-              exact (constant_map_to_set_factors_through_truncation fn hconst).1
+              exact (constantMapToSetFactorsThroughTruncation fn hconst).1
                 (Classical.choice hne) }
         change IsSupremum (liftingPoset.{u, v} X) α supEl
         refine ⟨fun i ↦ ?_, fun y hy ↦ ?_⟩
         · refine (liftingPoset_le_iff (α i) supEl).mpr ?_
           refine ⟨⟨fun w ↦ Omega.witnessOfHolds ((Omega.holds_exists _).mpr
             ⟨i, Omega.holdsOfWitness w⟩),
-            fun w ↦ PLift.up (by
+            fun w ↦ ULift.up (PLift.up (by
               dsimp only [supEl]
               have hch : Classical.choice (α := PropTrunc (Σ i : I, (α i).dom.Witness))
                   (let ⟨j, hj⟩ := (Omega.holds_exists _).mp (Omega.holdsOfWitness
@@ -1056,7 +1098,7 @@ noncomputable def liftingDCPO (X : Type u) : PointedDCPO.{v, max u (v + 1), v} w
                       ⟨i, Omega.holdsOfWitness w⟩)))
                   ⟨PropTrunc.mk ⟨j, Omega.witnessOfHolds hj⟩⟩) =
                   PropTrunc.mk ⟨i, w⟩ := PropTrunc.isProp _ _ _
-              exact ((congrArg _ hch).trans (hf_eq ⟨i, w⟩)).symm)⟩⟩
+              exact ((congrArg _ hch).trans (hf_eq ⟨i, w⟩)).symm))⟩⟩
         · refine (liftingPoset_le_iff_eq (X := X) (a := supEl) (b := y)).mpr ?_
           intro hdom
           rcases (Omega.holds_exists _).mp hdom with ⟨i, hi⟩
@@ -1069,7 +1111,7 @@ noncomputable def liftingDCPO (X : Type u) : PointedDCPO.{v, max u (v + 1), v} w
                 (let ⟨j, hj⟩ := (Omega.holds_exists _).mp (Omega.holdsOfWitness wa)
                 ⟨PropTrunc.mk ⟨j, Omega.witnessOfHolds hj⟩⟩) =
                 PropTrunc.mk ⟨i, Omega.witnessOfHolds hi⟩ := PropTrunc.isProp _ _ _
-            have hleft : (constant_map_to_set_factors_through_truncation fn hconst).1
+            have hleft : (constantMapToSetFactorsThroughTruncation fn hconst).1
                 (Classical.choice (α := PropTrunc (Σ j : I, (α j).dom.Witness))
                   (let ⟨j, hj⟩ := (Omega.holds_exists _).mp (Omega.holdsOfWitness wa)
                   ⟨PropTrunc.mk ⟨j, Omega.witnessOfHolds hj⟩⟩)) =
@@ -1079,14 +1121,22 @@ noncomputable def liftingDCPO (X : Type u) : PointedDCPO.{v, max u (v + 1), v} w
             cases heqy
             congr 1) }
   bot := Lifting.bot.{u, v}
-  botLe := fun y ↦ Omega.witnessOfHolds ((Omega.holds_mk _).mpr ⟨⟨fun w ↦
+  botLe := fun y ↦ Omega.witnessOfHolds ((Omega.holds_mk _).mpr ⟨ULift.up ⟨fun w ↦
     False.elim (Omega.holds_zero (Omega.holdsOfWitness w)),
     fun w ↦ False.elim (Omega.holds_zero (Omega.holdsOfWitness w))⟩⟩)
 
-/-- Local smallness witness for `liftingDCPO.{v, u} X`. -/
-def liftingDCPO_locallySmall (X : Type u) :
-    LocalSmall.{v, max u (v + 1), v} (liftingDCPO.{v, u} X).toDCPO :=
-  fun _ _ ↦ IsSmall.self _
+/-- Local smallness witness for `liftingDCPO.{v, v} X` when `X : Type v`
+(Proposition 3.25, l. 1277: "if `X : V`, then `lifting_V(X)` is locally small"). -/
+@[expose]
+noncomputable def liftingDCPOLocallySmall (X : Type v) :
+    LocalSmall.{v, v + 1, v + 1} (liftingDCPO.{v, v} X).toDCPO :=
+  fun a b ↦
+    ⟨Lifting.leAlt.{v, v} a b,
+     { toFun := fun p ↦ Omega.witnessOfHolds ((liftingPoset_le_iff a b).mpr ⟨p⟩)
+       invFun := fun w ↦
+         liftingOrderEquiv a b (PLift.up (liftingPoset_le_iff_eq.mp (Omega.holdsOfWitness w)))
+       left_inv := fun _ ↦ Lifting.leAlt_isProp _ _ _ _
+       right_inv := fun _ ↦ (liftingDCPO.{v, v} X).toDCPO.toPoset.leWitness_isProp _ _ _ _ }⟩
 
 @[simp] theorem liftingDCPO_bot_dom {X : Type u} :
     (liftingDCPO.{v, u} X).bot.dom = Omega.zero := rfl
@@ -1099,11 +1149,12 @@ theorem liftingDCPO_isBot {X : Type u} (a : Lifting.{u, v} X) :
   (liftingDCPO.{v, u} X).bot_le a
 
 /-- Isomorphism `Lifting.{v, v} OneU.{v} ≃ Omega.{v}` (used for Scott `D_0 ≃ Ω` in Sec. 9). -/
-noncomputable def liftingOne_iso_omega :
+@[expose]
+noncomputable def liftingOneIsoOmega :
     DCPOIso (liftingDCPO.{v, v} OneU.{v}).toDCPO omegaDCPO.{v}.toDCPO where
   toHom :=
     { toFun := fun a ↦ a.dom
-      continuous' := PLift.up (fun α _ ↦ by
+      continuous' := ULift.up (PLift.up (fun α _ ↦ by
         refine ⟨fun i ↦ ?_, fun q hq ↦ ?_⟩
         · refine (omegaDCPO_le_iff ((α i).dom) _).mpr ?_
           intro hi
@@ -1111,27 +1162,28 @@ noncomputable def liftingOne_iso_omega :
         · refine (omegaDCPO_le_iff _ q).mpr ?_
           intro hdom
           rcases (Omega.holds_exists _).mp hdom with ⟨i, hi⟩
-          exact (omegaDCPO_le_iff ((α i).dom) q).mp (hq i) hi) }
+          exact (omegaDCPO_le_iff ((α i).dom) q).mp (hq i) hi)) }
   invHom :=
     { toFun := fun p ↦ ⟨p, fun _ ↦ OneU.star⟩
-      continuous' := PLift.up (fun α _ ↦ by
+      continuous' := ULift.up (PLift.up (fun α _ ↦ by
         refine ⟨fun i ↦ ?_, fun y hy ↦ ?_⟩
         · refine (liftingPoset_le_iff (⟨α i, fun _ ↦ OneU.star⟩ : Lifting.{v, v} OneU.{v}) _).mpr ?_
           refine ⟨⟨fun w ↦ Omega.witnessOfHolds ((Omega.holds_exists _).mpr
             ⟨i, Omega.holdsOfWitness w⟩),
-            fun _ ↦ PLift.up rfl⟩⟩
+            fun _ ↦ ULift.up (PLift.up rfl)⟩⟩
         · refine (liftingPoset_le_iff _ y).mpr ?_
           refine ⟨⟨fun w ↦ Omega.witnessOfHolds (by
             rcases (Omega.holds_exists _).mp (Omega.holdsOfWitness w) with ⟨i, hi⟩
             rcases (liftingPoset_le_iff _ y).mp (hy i) with ⟨⟨f, _⟩⟩
             exact Omega.holdsOfWitness (f (Omega.witnessOfHolds hi))),
-            fun _ ↦ PLift.up (OneU.eq_star _).symm⟩⟩) }
+            fun _ ↦ ULift.up (PLift.up (OneU.eq_star _).symm)⟩⟩)) }
   leftInv a := PLift.up (Lifting.ext Iff.rfl (fun _ _ ↦ (OneU.eq_star _).symm))
   rightInv _ := PLift.up rfl
 
-/-! ### Products and exponentials of dcpos (Sec. 3.4, ll. 1281–1372) -/
+/-! ### Products and exponentials of dcpos (Sec. 3.5, ll. 1281–1372) -/
 
-/-- Cartesian product `D × E` of two `v`-dcpos ordered pointwise (Sec. 3.4, l. 1346). -/
+/-- Cartesian product `D × E` of two `v`-dcpos ordered pointwise (Sec. 3.5, l. 1346). -/
+@[expose]
 def dcpoProd (D : DCPO.{v, u, t}) (E : DCPO.{v, u', t'}) :
     DCPO.{v, max u u', max t t'} where
   toPoset :=
@@ -1184,9 +1236,10 @@ def dcpoProd (D : DCPO.{v, u, t}) (E : DCPO.{v, u', t'}) :
   Omega.holds_ofProp _
 
 /-- Exponential dcpo `E^D` of Scott continuous homomorphisms ordered pointwise
-(`\label{sec:exponentials}`, ll. 1286–1344). -/
+(Section 3.5, ll. 1286–1344; Remark 3.27, ll. 1311–1320). -/
+@[expose]
 def dcpoExp (D : DCPO.{v, u, t}) (E : DCPO.{v, u', t'}) :
-    DCPO.{v, max 1 u u', max u t'} where
+    DCPO.{v, max (v + 1) u t u' t', max u t'} where
   toPoset :=
     { toPreorder :=
         { carrier := ScottContinuousHom D E
@@ -1208,13 +1261,13 @@ def dcpoExp (D : DCPO.{v, u, t}) (E : DCPO.{v, u', t'}) :
       exact ⟨k, ((Omega.holds_ofProp _).mp hik) x, ((Omega.holds_ofProp _).mp hjk) x⟩
     let supFn : D.carrier → E.carrier := fun x ↦ E.sup (fun i ↦ (α i).toFun x) (hpt x)
     { toFun := supFn
-      continuous' := PLift.up (fun {J} β hβ ↦ by
+      continuous' := ULift.up (PLift.up (fun {J} β hβ ↦ by
         refine ⟨fun j ↦ E.sup_le (hpt _) fun i ↦ ?_, fun y hy ↦ E.sup_le (hpt _) fun i ↦ ?_⟩
         · exact E.le_trans ((α i).monotone (D.le_sup β hβ j))
             (E.le_sup (fun k ↦ (α k).toFun _) (hpt _) i)
         · have hsc := (α i).continuous β hβ
           refine hsc.2 y fun j ↦
-            E.le_trans (E.le_sup (fun k ↦ (α k).toFun (β j)) (hpt (β j)) i) (hy j)) }
+            E.le_trans (E.le_sup (fun k ↦ (α k).toFun (β j)) (hpt (β j)) i) (hy j))) }
   isSupDirSup := fun _ α hdir ↦ PLift.up (by
     refine ⟨fun i ↦ (Omega.holds_ofProp _).mpr fun x ↦ ?_,
       fun g hg ↦ (Omega.holds_ofProp _).mpr fun x ↦ ?_⟩
@@ -1226,20 +1279,22 @@ def dcpoExp (D : DCPO.{v, u, t}) (E : DCPO.{v, u', t'}) :
     (dcpoExp D E).Le f g ↔ ∀ x : D.carrier, E.Le (f.toFun x) (g.toFun x) :=
   Omega.holds_ofProp _
 
-/-- Pointed exponential `E^D` when `E` is pointed (Sec. 3.4, l. 1294). -/
+/-- Pointed exponential `E^D` when `E` is pointed (Sec. 3.5, l. 1294). -/
+@[expose]
 def pointedDcpoExp (D : DCPO.{v, u, t}) (E : PointedDCPO.{v, u', t'}) :
-    PointedDCPO.{v, max 1 u u', max u t'} where
+    PointedDCPO.{v, max (v + 1) u t u' t', max u t'} where
   toDCPO := dcpoExp D E.toDCPO
   bot := ScottContinuousHom.const D E.bot
   botLe := fun _ ↦ Omega.witnessOfHolds ((Omega.holds_ofProp _).mpr fun _ ↦ E.bot_le _)
 
-/-- Universal property of exponentials (`\label{exponential-universal-property}`, l. 1355):
+/-- Universal property of exponentials (Proposition 3.28, l. 1355):
 evaluation `ev : E^D × D → E` is Scott continuous and every Scott continuous `f : D' × D → E`
 factors uniquely through a Scott continuous `curry f : D' → E^D`. -/
+@[expose]
 def dcpoEval (D : DCPO.{v, u, t}) (E : DCPO.{v, u', t'}) :
     ScottContinuousHom (dcpoProd (dcpoExp D E) D) E where
   toFun p := p.1.toFun p.2
-  continuous' := PLift.up (fun {I} α hdir ↦ by
+  continuous' := ULift.up (PLift.up (fun {I} α hdir ↦ by
     have hd1 : IsDirected (dcpoExp D E).toPoset (fun i ↦ (α i).1) := by
       rw [isDirected_iff]
       refine ⟨(isDirected_iff _).mp hdir |>.1, fun i j ↦ ?_⟩
@@ -1270,7 +1325,7 @@ def dcpoEval (D : DCPO.{v, u, t}) (E : DCPO.{v, u', t'}) :
         exact E.le_trans (E.le_trans ((dcpoExp_le_iff _ _).mp h1.1 (α j).2)
           ((α k).1.monotone h2.2)) (hy k)
       change E.Le (fsup.toFun (α j).2) y
-      exact E.sup_le _ hsc_ev)
+      exact E.sup_le _ hsc_ev))
 
 theorem exponential_universal_property {D : DCPO.{v, u, t}} {E : DCPO.{v, u', t'}}
     {D' : DCPO.{v, u'', t''}} (f : ScottContinuousHom (dcpoProd D' D) E) :
@@ -1279,7 +1334,7 @@ theorem exponential_universal_property {D : DCPO.{v, u, t}} {E : DCPO.{v, u', t'
         (dcpoEval D E).toFun (g.toFun x, y) = f.toFun (x, y) := by
   let slice : D'.carrier → ScottContinuousHom D E := fun x ↦
     { toFun := fun y ↦ f.toFun (x, y)
-      continuous' := PLift.up (fun {I} β hβ ↦ by
+      continuous' := ULift.up (PLift.up (fun {I} β hβ ↦ by
         let α : I → (dcpoProd D' D).carrier := fun i ↦ (x, β i)
         have hdir : IsDirected (dcpoProd D' D).toPoset α := by
           rw [isDirected_iff]
@@ -1297,10 +1352,10 @@ theorem exponential_universal_property {D : DCPO.{v, u, t}} {E : DCPO.{v, u', t'
               D.sup_le hβ (fun i ↦ ((dcpoProd_le_iff _ _).mp (hz i)).2)⟩
         have hsc := f.continuous α hdir
         rw [hsup_eq] at hsc
-        exact hsc) }
+        exact hsc)) }
   let g : ScottContinuousHom D' (dcpoExp D E) :=
     { toFun := slice
-      continuous' := PLift.up (fun {I} α hα ↦ by
+      continuous' := ULift.up (PLift.up (fun {I} α hα ↦ by
         refine ⟨fun i ↦ (dcpoExp_le_iff _ _).mpr fun y ↦ ?_,
           fun h hh ↦ (dcpoExp_le_iff _ _).mpr fun y ↦ ?_⟩
         · exact f.monotone ((dcpoProd_le_iff _ _).mpr ⟨D'.le_sup α hα i, D.le_refl y⟩)
@@ -1321,7 +1376,7 @@ theorem exponential_universal_property {D : DCPO.{v, u, t}} {E : DCPO.{v, u', t'
                 ((dcpoProd_le_iff _ _).mp (hz i₀)).2⟩
           have hsc := f.continuous γ hdir
           rw [hsup_eq] at hsc
-          exact hsc.2 (h.toFun y) (fun i ↦ (dcpoExp_le_iff _ _).mp (hh i) y)) }
+          exact hsc.2 (h.toFun y) (fun i ↦ (dcpoExp_le_iff _ _).mp (hh i) y))) }
   refine ⟨g, fun _ _ ↦ rfl, fun g' hg' ↦ ?_⟩
   exact ScottContinuousHom.ext fun x ↦ ScottContinuousHom.ext fun y ↦ hg' x y
 

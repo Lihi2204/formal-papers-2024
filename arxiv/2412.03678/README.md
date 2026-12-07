@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2412.03678` — Robust Control Barrier Function Design for High Relative Degree Systems
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record four statement discrepancies identified in the compiled LaTeX source
@@ -95,7 +97,7 @@ together with machine-checked counterexamples and amended formulations.
 - **Title**: *Robust Control Barrier Function Design for High Relative Degree Systems: Application to Unknown Moving Obstacle Collision Avoidance*
 - **Authors**: Kwang Hak Kim, Mamadou Diagne, and Miroslav Krstić
 - **Copyright**: Copyright © 2024 Kwang Hak Kim, Mamadou Diagne, and Miroslav Krstić (retained under CC BY 4.0)
-- **Source**: [https://arxiv.org/abs/2412.03678](https://arxiv.org/abs/2412.03678) (`arXiv:2412.03678`, 2024-12-04; staged TeX source at `root.tex`)
+- **Source**: [https://arxiv.org/abs/2412.03678](https://arxiv.org/abs/2412.03678) (`arXiv:2412.03678v1`, 2024-12-04; staged TeX source at `root.tex`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0), [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) ([legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The source work and this adaptation are provided as-is without warranties (see Section 5 of CC BY 4.0 at [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv-2412.03678.lean` and `Papers/arxiv-2412.03678/*.lean`), and `README.md` constitute an AI-generated formalization adapted from the source preprint, translating its definitions, backstepping chains, QP-KKT controllers, safety theorems, and kinematic obstacle-avoidance formulas into Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.

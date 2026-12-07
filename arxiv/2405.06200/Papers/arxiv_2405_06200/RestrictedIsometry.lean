@@ -64,7 +64,7 @@ compression of sparse datasets into low-dimensional varieties"* (`arXiv:2405.062
 None for Definition 1.15 and Theorems 1.16–1.17.
 -/
 
-@[expose] public section
+public section
 
 open Finset Real
 open scoped BigOperators Matrix
@@ -88,7 +88,7 @@ lemma isRestrictedIsometryConstant_def (A : Matrix (Fin m) (Fin N) 𝕜) (s : �
     IsRestrictedIsometryConstant A s δ =
       (0 ≤ δ ∧ ∀ x : Fin N → 𝕜, IsSparseVec s x →
         (1 - δ) * vecL2Norm x ^ 2 ≤ vecL2Norm (A *ᵥ x) ^ 2 ∧
-          vecL2Norm (A *ᵥ x) ^ 2 ≤ (1 + δ) * vecL2Norm x ^ 2) := rfl
+          vecL2Norm (A *ᵥ x) ^ 2 ≤ (1 + δ) * vecL2Norm x ^ 2) := by rfl
 
 /-- Equivalence unfolding `IsRestrictedIsometryConstant`. -/
 @[simp, grind =]
@@ -643,7 +643,7 @@ noncomputable def ripRecoveryConstC (δ : ℝ) : ℝ :=
 /-- Definitional equation for `ripRecoveryConstC`. -/
 lemma ripRecoveryConstC_def (δ : ℝ) :
     ripRecoveryConstC δ =
-      4 * (δ + Real.sqrt ((1 - (3 / 2 : ℝ) * δ) * δ / 2)) / (1 - (3 / 2 : ℝ) * δ) + 2 := rfl
+      4 * (δ + Real.sqrt ((1 - (3 / 2 : ℝ) * δ) * δ / 2)) / (1 - (3 / 2 : ℝ) * δ) + 2 := by rfl
 
 /-- Explicit `ℓ₂`-noise constant `D(δ) = 4 √(1 + δ) / (1 - 3δ/2)`
 for noisy and compressible sparse recovery under the restricted isometry property. -/
@@ -652,7 +652,7 @@ noncomputable def ripRecoveryConstD (δ : ℝ) : ℝ :=
 
 /-- Definitional equation for `ripRecoveryConstD`. -/
 lemma ripRecoveryConstD_def (δ : ℝ) :
-    ripRecoveryConstD δ = 4 * Real.sqrt (1 + δ) / (1 - (3 / 2 : ℝ) * δ) := rfl
+    ripRecoveryConstD δ = 4 * Real.sqrt (1 + δ) / (1 - (3 / 2 : ℝ) * δ) := by rfl
 
 /-- Positivity of `ripRecoveryConstC δ` for `0 ≤ δ < 2 / 3`. -/
 lemma ripRecoveryConstC_pos {δ : ℝ} (hδ0 : 0 ≤ δ) (hδ : δ < 2 / 3) :

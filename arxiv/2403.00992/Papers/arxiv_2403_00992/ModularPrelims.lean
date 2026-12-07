@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luis Adrián Lizama-Pérez, "Introducing a
-   Novel Quantum-Resistant Secret Key Establishment Method", arXiv:2403.00992 (v1),
+   Novel Quantum-Resistant Secret Key Establishment Method", arXiv:2403.00992 (v2),
    https://arxiv.org/abs/2403.00992. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -44,7 +44,7 @@ correctness of the Diffie–Hellman key exchange and ElGamal public-key cryptosy
 ## Source correspondence
 
 Formalizes the modular arithmetic, Diffie–Hellman key exchange, and ElGamal cryptosystem
-preliminaries in `SECRET.tex` (`arXiv:2403.00992v1`).
+preliminaries in `SECRET.tex` (`arXiv:2403.00992v2`).
 -/
 
 @[expose] public section

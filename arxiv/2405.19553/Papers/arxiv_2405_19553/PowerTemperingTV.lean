@@ -19,7 +19,7 @@ import Mathlib.MeasureTheory.Measure.Tilted
 # Power Tempering for Gaussian Mixtures: Mixture Decomposition and TV Bounds (§3.2.1)
 
 This module formalizes the second half of Section 3.2.1 (`main.tex:788–815`) of Holden Lee &
-Matheau Santana-Gijzen (`arXiv:2405.19553v1`), building on
+Matheau Santana-Gijzen (`arXiv:2405.19553v2`), building on
 `Papers.arxiv_2405_19553.PowerTempering`:
 
 1. **Power Tempering `Proposition`, Part 3 (`main.tex:740–746, 776–795`)**:

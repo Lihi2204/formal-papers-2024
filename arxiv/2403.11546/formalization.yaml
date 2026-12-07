@@ -25,6 +25,7 @@ sources:
     url: "https://arxiv.org/abs/2403.11546"
     source_category: "arxiv"
     arxiv: "2403.11546"
+    arxiv_version: "v3"
     updated_date: "2026-02-11"
     doi: "10.1007/s10898-025-01563-9"
     venue: "Journal of Global Optimization, Volume 94, pp. 35-63 (2026)"

@@ -34,6 +34,8 @@ tree edit distance `d_E` (`main.tex:218-223, 293-298`) of Lyu, Sridharamurthy, P
 * `Papers.arxiv_2409_08519.FinRootedTree.relabel`,
   `Papers.arxiv_2409_08519.FinRootedTree.subtreeMove`,
   `Papers.arxiv_2409_08519.FinRootedTree.insertLeaf`,
+  `Papers.arxiv_2409_08519.FinRootedTree.insertNode`,
+  `Papers.arxiv_2409_08519.FinRootedTree.insertRoot`,
   `Papers.arxiv_2409_08519.FinRootedTree.reindex`: primitive unit-cost edit operations and
   0-cost vertex isomorphism.
 * `Papers.arxiv_2409_08519.TreeEditReach` and `Papers.arxiv_2409_08519.treeEditDist`:
@@ -41,9 +43,10 @@ tree edit distance `d_E` (`main.tex:218-223, 293-298`) of Lyu, Sridharamurthy, P
 
 ## Main results
 
-* `Papers.arxiv_2409_08519.TreeEditReach.symm` and
-  `Papers.arxiv_2409_08519.TreeEditReach.exists_reach`: reversibility and universal reachability
-  of edit sequences.
+* `Papers.arxiv_2409_08519.TreeEditReach.symm`,
+  `Papers.arxiv_2409_08519.TreeEditReach.exists_delete_node`, and
+  `Papers.arxiv_2409_08519.TreeEditReach.exists_reach`: reversibility, unit-cost internal-node
+  deletion with reparenting, and universal reachability of edit sequences.
 * `Papers.arxiv_2409_08519.treeEditDist_self`, `Papers.arxiv_2409_08519.treeEditDist_comm`,
   `Papers.arxiv_2409_08519.treeEditDist_triangle`: pseudometric axioms for `d_E`.
 -/
@@ -312,13 +315,11 @@ instance instDecidableIsAncestor (T : FinRootedTree α) (u v : Fin T.size) :
 
 /-- Parent pointer in `T.reindex e`. -/
 theorem reindex_parent (T : FinRootedTree α) (e : Fin T.size ≃ Fin T.size) (w : Fin T.size) :
-    (T.reindex e).parent w = (T.parent (e.symm w)).map e := by
-  rfl
+    (T.reindex e).parent w = (T.parent (e.symm w)).map e := rfl
 
 /-- Vertex label in `T.reindex e`. -/
 theorem reindex_label (T : FinRootedTree α) (e : Fin T.size ≃ Fin T.size) (w : Fin T.size) :
-    (T.reindex e).label w = T.label (e.symm w) := by
-  rfl
+    (T.reindex e).label w = T.label (e.symm w) := rfl
 
 /-- **Subtree move** (unit cost `1`, `main.tex:294`): re-parent a non-root vertex `v` (carrying its
 entire subtree) beneath a target vertex `p` that is not a descendant of `v`. -/
@@ -447,6 +448,123 @@ theorem subtreeMove_undo {T : FinRootedTree α} {v p p₀ : Fin T.size}
       rcases hq' with ⟨r, hr, rfl⟩
       simpa using T.depth_of_parent i r hr
 
+/-- Insert a new vertex with label `a` as a child of existing vertex `p`, reparenting every child
+`w` of `p` in `reparent` to become a child of the newly inserted vertex (unit cost `1`,
+Zhang-Shasha internal-node insertion; `insertLeaf` is the special case `reparent = ∅`). -/
+@[expose] def insertNode (T : FinRootedTree α) (p : Fin T.size) (a : α)
+    (reparent : Finset (Fin T.size)) : FinRootedTree α where
+  size := T.size + 1
+  root := T.root.castSucc
+  parent := Fin.lastCases (some p.castSucc) fun i =>
+    if T.parent i = some p ∧ i ∈ reparent then some (Fin.last T.size)
+    else (T.parent i).map Fin.castSucc
+  label := Fin.lastCases a T.label
+  depth := Fin.lastCases (T.depth p + 1) fun i =>
+    if ∃ w ∈ reparent, T.parent w = some p ∧ T.IsAncestor w i then T.depth i + 1
+    else T.depth i
+  parent_root := by
+    simp [T.parent_root]
+  parent_isSome_of_ne_root := fun w hw => by
+    refine Fin.lastCases ?_ (fun i hi => ?_) w hw
+    · simp
+    · have hne : i ≠ T.root := fun h => hi (by rw [h])
+      by_cases hrep : T.parent i = some p ∧ i ∈ reparent
+      · simp [hrep]
+      · simpa [hrep, Option.isSome_map] using T.parent_isSome_of_ne_root i hne
+  depth_root := by
+    have hno : ¬ ∃ w ∈ reparent, T.parent w = some p ∧ T.IsAncestor w T.root := by
+      rintro ⟨w, _, hwp, hanc⟩
+      have hd := T.depth_of_parent w p hwp
+      have hle := depth_le_of_isAncestor hanc
+      rw [T.depth_root] at hle
+      omega
+    simp [hno, T.depth_root]
+  depth_of_parent := fun w q hq => by
+    refine Fin.lastCases (fun hq' => ?_) (fun i hq' => ?_) w hq
+    · simp only [Fin.lastCases_last, Option.some.injEq] at hq'
+      subst hq'
+      have hno : ¬ ∃ u ∈ reparent, T.parent u = some p ∧ T.IsAncestor u p := by
+        rintro ⟨u, _, hup, hanc⟩
+        have hd := T.depth_of_parent u p hup
+        have hle := depth_le_of_isAncestor hanc
+        omega
+      simp [hno]
+    · simp only [Fin.lastCases_castSucc] at hq'
+      by_cases hrep : T.parent i = some p ∧ i ∈ reparent
+      · simp only [hrep.1, hrep.2, and_self, ↓reduceIte, Option.some.injEq] at hq'
+        subst hq'
+        have hex : ∃ u ∈ reparent, T.parent u = some p ∧ T.IsAncestor u i :=
+          ⟨i, hrep.2, hrep.1, IsAncestor.refl i⟩
+        have hd := T.depth_of_parent i p hrep.1
+        simp [hex, hd]
+      · simp only [hrep, ↓reduceIte, Option.map_eq_some_iff] at hq'
+        rcases hq' with ⟨r, hr, rfl⟩
+        have heq_iff : (∃ u ∈ reparent, T.parent u = some p ∧ T.IsAncestor u i) ↔
+            (∃ u ∈ reparent, T.parent u = some p ∧ T.IsAncestor u r) := by
+          constructor
+          · rintro ⟨u, hu, hup, hanc⟩
+            have hne : u ≠ i := by
+              rintro rfl
+              exact hrep ⟨hup, hu⟩
+            exact ⟨u, hu, hup, isAncestor_parent_of_ne hanc hne hr⟩
+          · rintro ⟨u, hu, hup, hanc⟩
+            exact ⟨u, hu, hup, IsAncestor.step hr hanc⟩
+        have hd := T.depth_of_parent i r hr
+        by_cases hex : ∃ u ∈ reparent, T.parent u = some p ∧ T.IsAncestor u r
+        · have hex' : ∃ u ∈ reparent, T.parent u = some p ∧ T.IsAncestor u i := heq_iff.mpr hex
+          simp only [Fin.lastCases_castSucc, hex, hex', ↓reduceIte]
+          omega
+        · have hex' : ¬ ∃ u ∈ reparent, T.parent u = some p ∧ T.IsAncestor u i :=
+            fun h => hex (heq_iff.mp h)
+          simp only [Fin.lastCases_castSucc, hex, hex', ↓reduceIte]
+          omega
+
+/-- `insertLeaf` is the special case `reparent = ∅` of `insertNode`. -/
+theorem insertNode_empty (T : FinRootedTree α) (p : Fin T.size) (a : α) :
+    T.insertNode p a ∅ = T.insertLeaf p a := by
+  refine eq_of_same_size (n := T.size + 1) rfl rfl rfl (fun i₁ i₂ hi => ?_) (fun i₁ i₂ hi => ?_)
+  · have h12 : i₁ = i₂ := Fin.ext hi
+    subst h12
+    refine Fin.lastCases ?_ (fun i => ?_) i₁ <;> simp [insertNode, insertLeaf]
+  · have h12 : i₁ = i₂ := Fin.ext hi
+    subst h12
+    refine Fin.lastCases ?_ (fun i => ?_) i₁ <;> simp [insertNode, insertLeaf]
+
+/-- Insert a new root vertex with label `a` directly above the current root `T.root`
+(unit cost `1`). -/
+@[expose] def insertRoot (T : FinRootedTree α) (a : α) : FinRootedTree α where
+  size := T.size + 1
+  root := Fin.last T.size
+  parent := Fin.lastCases none fun i =>
+    match T.parent i with
+    | none => some (Fin.last T.size)
+    | some p => some p.castSucc
+  label := Fin.lastCases a T.label
+  depth := Fin.lastCases 0 fun i => T.depth i + 1
+  parent_root := by simp
+  parent_isSome_of_ne_root := fun w hw => by
+    refine Fin.lastCases (fun h => absurd rfl h) (fun i _ => ?_) w hw
+    simp only [Fin.lastCases_castSucc]
+    cases T.parent i <;> simp
+  depth_root := by simp
+  depth_of_parent := fun w q hq => by
+    refine Fin.lastCases (fun hq' => ?_) (fun i hq' => ?_) w hq
+    · simp at hq'
+    · simp only [Fin.lastCases_castSucc] at hq'
+      cases hpi : T.parent i with
+      | none =>
+        rw [hpi] at hq'
+        simp only [Option.some.injEq] at hq'
+        subst hq'
+        have hir : i = T.root := T.eq_root_of_parent_none hpi
+        simp [hir, T.depth_root]
+      | some p =>
+        rw [hpi] at hq'
+        simp only [Option.some.injEq] at hq'
+        subst hq'
+        have hd := T.depth_of_parent i p hpi
+        simp [hd]
+
 /-- A 1-node tree with root label `a`. -/
 @[expose] def singleton (a : α) : FinRootedTree α where
   size := 1
@@ -464,8 +582,9 @@ end FinRootedTree
 /-! ### Edit Reachability and Tree Edit Distance `d_E` -/
 
 /-- Inductive cost-accumulating edit reachability between finite rooted trees under unit-cost
-relabeling, subtree move, leaf insertion, and leaf deletion (plus 0-cost vertex isomorphism),
-modeling `Q ∈ Q(T₁, T₂)` with total cost `γ(Q)` (`main.tex:218-223, 294`). -/
+relabeling, subtree move, leaf and internal-node insertion/deletion with Zhang-Shasha reparenting,
+and root insertion/deletion (plus 0-cost vertex isomorphism), modeling `Q ∈ Q(T₁, T₂)` with total
+cost `γ(Q)` (`main.tex:218-223, 294`). -/
 inductive TreeEditReach {α : Type*} : FinRootedTree α → FinRootedTree α → ℕ → Prop
   | refl (T : FinRootedTree α) : TreeEditReach T T 0
   | iso (T : FinRootedTree α) (e : Fin T.size ≃ Fin T.size) :
@@ -479,6 +598,16 @@ inductive TreeEditReach {α : Type*} : FinRootedTree α → FinRootedTree α →
       TreeEditReach T (T.insertLeaf p a) 1
   | deleteLeaf (T : FinRootedTree α) (p : Fin T.size) (a : α) :
       TreeEditReach (T.insertLeaf p a) T 1
+  | insertNode (T : FinRootedTree α) (p : Fin T.size) (a : α)
+      (reparent : Finset (Fin T.size)) :
+      TreeEditReach T (T.insertNode p a reparent) 1
+  | deleteNode (T : FinRootedTree α) (p : Fin T.size) (a : α)
+      (reparent : Finset (Fin T.size)) :
+      TreeEditReach (T.insertNode p a reparent) T 1
+  | insertRoot (T : FinRootedTree α) (a : α) :
+      TreeEditReach T (T.insertRoot a) 1
+  | deleteRoot (T : FinRootedTree α) (a : α) :
+      TreeEditReach (T.insertRoot a) T 1
   | trans {T₁ T₂ T₃ : FinRootedTree α} {c₁ c₂ : ℕ} :
       TreeEditReach T₁ T₂ c₁ → TreeEditReach T₂ T₃ c₂ → TreeEditReach T₁ T₃ (c₁ + c₂)
 
@@ -523,6 +652,10 @@ theorem symm {T₁ T₂ : FinRootedTree α} {c : ℕ} (h : TreeEditReach T₁ T�
     exact hstep
   | insertLeaf T p a => exact deleteLeaf T p a
   | deleteLeaf T p a => exact insertLeaf T p a
+  | insertNode T p a reparent => exact deleteNode T p a reparent
+  | deleteNode T p a reparent => exact insertNode T p a reparent
+  | insertRoot T a => exact deleteRoot T a
+  | deleteRoot T a => exact insertRoot T a
   | trans _ _ ih₁ ih₂ =>
     rw [Nat.add_comm]
     exact trans ih₂ ih₁
@@ -713,10 +846,498 @@ theorem exists_reach (T₁ T₂ : FinRootedTree α) : ∃ c : ℕ, TreeEditReach
     exact relabel _ _ _
   exact ⟨c₁ + 1 + c₂, trans (trans h₁ hmid) h₂.symm⟩
 
+/-- **Unit-cost internal-node deletion with Zhang-Shasha reparenting**: deleting any non-root
+vertex `v` (with parent `p₀`) yields a tree `T'` of size `T.size - 1` embedded into `V(T) \ {v}`
+via `ι` in which every child of `v` is reparented to `p₀` and all other parent pointers, root,
+and labels are preserved, with `TreeEditReach T T' 1`. -/
+theorem exists_delete_node (T : FinRootedTree α) {v p₀ : Fin T.size} (hv : v ≠ T.root)
+    (hp₀ : T.parent v = some p₀) :
+    ∃ (T' : FinRootedTree α) (ι : Fin T'.size ↪ Fin T.size),
+      T'.size + 1 = T.size ∧
+      (∀ i, ι i ≠ v) ∧
+      ι T'.root = T.root ∧
+      (∀ i, T'.label i = T.label (ι i)) ∧
+      (∀ i, (T'.parent i).map ι =
+        if T.parent (ι i) = some v then some p₀ else T.parent (ι i)) ∧
+      TreeEditReach T T' 1 := by
+  rcases T with ⟨sz, r, par, lbl, dep, hpr, hs, hdr, hd⟩
+  dsimp only at hv hp₀ ⊢
+  cases sz with
+  | zero => exact absurd r.isLt (by omega)
+  | succ m =>
+    classical
+    let T : FinRootedTree α := ⟨m + 1, r, par, lbl, dep, hpr, hs, hdr, hd⟩
+    let lastV : Fin (m + 1) := Fin.last m
+    let e : Fin (m + 1) ≃ Fin (m + 1) := Equiv.swap v lastV
+    let T₁ := T.reindex e
+    let par₁ : Fin (m + 1) → Option (Fin (m + 1)) := T₁.parent
+    have hlast_ne_root : lastV ≠ T₁.root := by
+      intro h
+      have h1 : e.symm lastV = r := by
+        rw [h]
+        simp [T₁, FinRootedTree.reindex, T]
+      simp only [e, Equiv.symm_swap, Equiv.swap_apply_right] at h1
+      exact hv h1
+    let p₁ : Fin (m + 1) := e p₀
+    have hp₁ : par₁ lastV = some p₁ := by
+      change (par (e.symm lastV)).map e = some (e p₀)
+      simp only [e, Equiv.symm_swap, Equiv.swap_apply_right]
+      rw [hp₀]
+      rfl
+    have hp₀_ne_v : p₀ ≠ v := by
+      intro h
+      subst h
+      have hdv := hd p₀ p₀ hp₀
+      omega
+    have hp₁_ne_last : p₁ ≠ lastV := by
+      intro h
+      have h1 : p₀ = v := by
+        have h2 := congrArg e.symm h
+        simpa [p₁, e] using h2
+      exact hp₀_ne_v h1
+    let shrink : ∀ x : Fin (m + 1), x ≠ lastV → Fin m := fun x hx =>
+      ⟨x.val, by
+        have hlt := x.isLt
+        have hne : x.val ≠ m := fun h => hx (Fin.ext h)
+        omega⟩
+    have hcast_shrink : ∀ (x : Fin (m + 1)) (hx : x ≠ lastV), (shrink x hx).castSucc = x := by
+      intro x hx
+      exact Fin.ext rfl
+    let shrinkOr (p : Fin m) (x : Fin (m + 1)) : Fin m :=
+      if hx : x = lastV then p else shrink x hx
+    have hshrinkOr_self : ∀ p, shrinkOr p lastV = p := fun p => by
+      simp [shrinkOr]
+    have hshrinkOr_ne : ∀ p {x : Fin (m + 1)} (hx : x ≠ lastV),
+        shrinkOr p x = shrink x hx := fun p x hx => by
+      simp [shrinkOr, hx]
+    let p_pre : Fin m := shrink p₁ hp₁_ne_last
+    let root_pre : Fin m := shrink T₁.root hlast_ne_root.symm
+    let parent_pre : Fin m → Option (Fin m) := fun i =>
+      (par₁ i.castSucc).map (shrinkOr p_pre)
+    let depth_pre : Fin m → ℕ := fun i =>
+      if T₁.IsAncestor lastV i.castSucc then T₁.depth i.castSucc - 1 else T₁.depth i.castSucc
+    let T' : FinRootedTree α :=
+      { size := m
+        root := root_pre
+        parent := parent_pre
+        label := fun i => T₁.label i.castSucc
+        depth := depth_pre
+        parent_root := by
+          dsimp only [parent_pre]
+          change (T₁.parent root_pre.castSucc).map (shrinkOr p_pre) = none
+          rw [hcast_shrink T₁.root hlast_ne_root.symm, T₁.parent_root]
+          rfl
+        parent_isSome_of_ne_root := fun i hi => by
+          have hne : i.castSucc ≠ T₁.root := by
+            intro h
+            apply hi
+            apply Fin.ext
+            simpa [root_pre, shrink] using congrArg Fin.val h
+          obtain ⟨q, hq⟩ := Option.isSome_iff_exists.mp (T₁.parent_isSome_of_ne_root _ hne)
+          dsimp only [parent_pre]
+          change ((T₁.parent i.castSucc).map (shrinkOr p_pre)).isSome = true
+          rw [hq]
+          rfl
+        depth_root := by
+          dsimp only [depth_pre]
+          rw [hcast_shrink T₁.root hlast_ne_root.symm]
+          have hnot : ¬ T₁.IsAncestor lastV T₁.root := by
+            intro h
+            have h1 := T₁.depth_le_of_isAncestor h
+            have h2 := T₁.depth_pos_of_ne_root hlast_ne_root
+            rw [T₁.depth_root] at h1
+            omega
+          simp [hnot, T₁.depth_root]
+        depth_of_parent := fun i q hq => by
+          dsimp only [parent_pre] at hq
+          cases hpar_i : par₁ i.castSucc with
+          | none =>
+            rw [hpar_i] at hq
+            simp at hq
+          | some q₁ =>
+            rw [hpar_i] at hq
+            simp only [Option.map_some, Option.some.injEq] at hq
+            by_cases hlast : q₁ = lastV
+            · subst hlast
+              rw [hshrinkOr_self] at hq
+              subst hq
+              have hpar_i' : T₁.parent i.castSucc = some lastV := hpar_i
+              have hanc_i : T₁.IsAncestor lastV i.castSucc :=
+                FinRootedTree.IsAncestor.step hpar_i' (FinRootedTree.IsAncestor.refl (T := T₁) _)
+              have hnot_p : ¬ T₁.IsAncestor lastV p₁ := by
+                intro h
+                have h1 := T₁.depth_le_of_isAncestor h
+                have h2 := T₁.depth_of_parent lastV p₁ hp₁
+                omega
+              have hdi := T₁.depth_of_parent i.castSucc lastV hpar_i
+              have hdl := T₁.depth_of_parent lastV p₁ hp₁
+              dsimp only [depth_pre]
+              rw [hcast_shrink p₁ hp₁_ne_last]
+              simp only [hanc_i, hnot_p, ↓reduceIte]
+              omega
+            · rw [hshrinkOr_ne p_pre hlast] at hq
+              have hqcast : q.castSucc = q₁ := by
+                rw [← hq]
+                exact hcast_shrink q₁ hlast
+              have hne_i : lastV ≠ i.castSucc := (Fin.castSucc_lt_last i).ne.symm
+              have hiff : T₁.IsAncestor lastV i.castSucc ↔ T₁.IsAncestor lastV q.castSucc := by
+                rw [hqcast]
+                exact ⟨fun h => FinRootedTree.isAncestor_parent_of_ne h hne_i hpar_i,
+                  fun h => FinRootedTree.IsAncestor.step hpar_i h⟩
+              have hd_i := T₁.depth_of_parent i.castSucc q₁ hpar_i
+              rw [← hqcast] at hd_i
+              dsimp only [depth_pre]
+              by_cases hanc : T₁.IsAncestor lastV q.castSucc
+              · have hanc_i : T₁.IsAncestor lastV i.castSucc := hiff.mpr hanc
+                have hdl := T₁.depth_pos_of_ne_root hlast_ne_root
+                have hle := T₁.depth_le_of_isAncestor hanc
+                simp only [hanc, hanc_i, ↓reduceIte]
+                omega
+              · have hanc_i : ¬ T₁.IsAncestor lastV i.castSucc := fun h => hanc (hiff.mp h)
+                simp only [hanc, hanc_i, ↓reduceIte]
+                omega }
+    let reparent : Finset (Fin m) :=
+      Finset.univ.filter fun i => par₁ i.castSucc = some lastV
+    have hT1_eq : T'.insertNode p_pre (T₁.label lastV) reparent = T₁ := by
+      refine FinRootedTree.eq_of_same_size (n := m + 1) rfl rfl ?_ ?_ ?_
+      · exact congrArg Fin.val (hcast_shrink T₁.root hlast_ne_root.symm)
+      · intro i₁ i₂ hi
+        have h12 : i₁ = i₂ := Fin.ext hi
+        subst h12
+        refine Fin.lastCases ?_ (fun i => ?_) i₁
+        · simp only [FinRootedTree.insertNode, Fin.lastCases_last]
+          change (some p_pre.castSucc).map Fin.val = (par₁ lastV).map Fin.val
+          rw [hp₁, hcast_shrink p₁ hp₁_ne_last]
+        · simp only [FinRootedTree.insertNode, Fin.lastCases_castSucc]
+          change Option.map Fin.val
+              (if T'.parent i = some p_pre ∧ i ∈ reparent then some (Fin.last m)
+               else (T'.parent i).map Fin.castSucc) =
+            Option.map Fin.val (par₁ i.castSucc)
+          cases hpar_i : par₁ i.castSucc with
+          | none =>
+            have hpi : T'.parent i = none := by
+              dsimp [T', parent_pre]
+              rw [hpar_i]
+              rfl
+            have hnmem : i ∉ reparent := by
+              simp [reparent, hpar_i]
+            simp [hpi, hnmem]
+          | some q₁ =>
+            by_cases hlast : q₁ = lastV
+            · subst hlast
+              have hpi : T'.parent i = some p_pre := by
+                dsimp [T', parent_pre]
+                rw [hpar_i]
+                simp [hshrinkOr_self]
+              have hmem : i ∈ reparent := by
+                simp [reparent, hpar_i]
+              simp [hpi, hmem, lastV]
+            · have hpi : T'.parent i = some (shrink q₁ hlast) := by
+                dsimp [T', parent_pre]
+                rw [hpar_i]
+                simp [hshrinkOr_ne _ hlast]
+              have hnmem : i ∉ reparent := by
+                simp [reparent, hpar_i, hlast]
+              simp [hpi, hnmem, shrink]
+      · intro i₁ i₂ hi
+        have h12 : i₁ = i₂ := Fin.ext hi
+        subst h12
+        refine Fin.lastCases ?_ (fun i => ?_) i₁
+        · simp only [FinRootedTree.insertNode, Fin.lastCases_last]
+          exact congrArg T₁.label (Fin.ext rfl)
+        · simp only [FinRootedTree.insertNode, Fin.lastCases_castSucc]
+          rfl
+    have hdel : TreeEditReach T₁ T' 1 := by
+      rw [← hT1_eq]
+      exact deleteNode T' p_pre (T₁.label lastV) reparent
+    let ι : Fin T'.size ↪ Fin T.size :=
+      { toFun := fun i => e.symm i.castSucc
+        inj' := fun i j hij => Fin.ext (by
+          exact congrArg Fin.val (Fin.castSucc_injective _ (e.symm.injective hij))) }
+    refine ⟨T', ι, rfl, fun i => ?_, ?_, fun i => rfl, fun i => ?_, ?_⟩
+    · intro h
+      have h1 : i.castSucc = lastV := by
+        simpa [ι, e] using congrArg e h
+      exact (Fin.castSucc_lt_last i).ne h1
+    · change e.symm root_pre.castSucc = r
+      rw [hcast_shrink T₁.root hlast_ne_root.symm]
+      simp [T₁, FinRootedTree.reindex, T]
+    · by_cases hvi : T.parent (ι i) = some v
+      · have hlast : par₁ i.castSucc = some lastV := by
+          change (T.parent (e.symm i.castSucc)).map e = some lastV
+          rw [show e.symm i.castSucc = ι i from rfl, hvi]
+          simp [e]
+        have hpi : T'.parent i = some p_pre := by
+          dsimp [T', parent_pre]
+          rw [hlast]
+          simp [hshrinkOr_self]
+        split_ifs with h
+        · rw [hpi]
+          change some (e.symm p_pre.castSucc) = some p₀
+          rw [hcast_shrink p₁ hp₁_ne_last]
+          simp [p₁]
+        · exact absurd hvi h
+      · split_ifs with h
+        · exact absurd h hvi
+        · cases hpar0 : T.parent (ι i) with
+          | none =>
+            have hpar1 : par₁ i.castSucc = none := by
+              change (T.parent (ι i)).map e = none
+              rw [hpar0]
+              rfl
+            have hpi : T'.parent i = none := by
+              dsimp [T', parent_pre]
+              rw [hpar1]
+              rfl
+            change (T'.parent i).map ι = T.parent (ι i)
+            rw [hpi, hpar0]
+            rfl
+          | some q₀ =>
+            have hq₀_ne : q₀ ≠ v := fun heq => hvi (heq ▸ hpar0)
+            have hpar1 : par₁ i.castSucc = some (e q₀) := by
+              change (T.parent (ι i)).map e = some (e q₀)
+              rw [hpar0]
+              rfl
+            have heq_ne : e q₀ ≠ lastV := by
+              intro heq
+              have h1 : q₀ = v := by
+                have h2 := congrArg e.symm heq
+                simpa [e] using h2
+              exact hq₀_ne h1
+            have hpi : T'.parent i = some (shrink (e q₀) heq_ne) := by
+              dsimp [T', parent_pre]
+              rw [hpar1]
+              simp [hshrinkOr_ne _ heq_ne]
+            change (T'.parent i).map ι = T.parent (ι i)
+            rw [hpi, hpar0]
+            change some (e.symm (shrink (e q₀) heq_ne).castSucc) = some q₀
+            rw [hcast_shrink (e q₀) heq_ne]
+            simp
+    · simpa using trans (iso T e) hdel
+
+/-- **Unit-cost deletion of a root with a unique child**: if `T.root` has a single child `c`,
+deleting `T.root` promotes `c` to the root of a tree `T'` of size `T.size - 1` with
+`TreeEditReach T T' 1`. -/
+theorem exists_delete_root (T : FinRootedTree α) {c : Fin T.size}
+    (hc : T.parent c = some T.root) (huniq : ∀ w, T.parent w = some T.root → w = c) :
+    ∃ (T' : FinRootedTree α) (ι : Fin T'.size ↪ Fin T.size),
+      T'.size + 1 = T.size ∧
+      (∀ i, ι i ≠ T.root) ∧
+      ι T'.root = c ∧
+      (∀ i, T'.label i = T.label (ι i)) ∧
+      (∀ i, i ≠ T'.root → (T'.parent i).map ι = T.parent (ι i)) ∧
+      TreeEditReach T T' 1 := by
+  rcases T with ⟨sz, r, par, lbl, dep, hpr, hs, hdr, hd⟩
+  dsimp only at hc huniq ⊢
+  cases sz with
+  | zero => exact absurd r.isLt (by omega)
+  | succ m =>
+    classical
+    let T : FinRootedTree α := ⟨m + 1, r, par, lbl, dep, hpr, hs, hdr, hd⟩
+    let lastV : Fin (m + 1) := Fin.last m
+    let e : Fin (m + 1) ≃ Fin (m + 1) := Equiv.swap r lastV
+    let T₁ := T.reindex e
+    let par₁ : Fin (m + 1) → Option (Fin (m + 1)) := T₁.parent
+    have hT1_root : T₁.root = lastV := by
+      simp [T₁, FinRootedTree.reindex, T, e]
+    let c₁ : Fin (m + 1) := e c
+    have hc_ne_r : c ≠ r := by
+      intro h
+      rw [h] at hc
+      rw [hpr] at hc
+      simp at hc
+    have hc₁_ne_last : c₁ ≠ lastV := by
+      intro h
+      exact hc_ne_r (by simpa [c₁, e] using congrArg e.symm h)
+    have hc₁_par : par₁ c₁ = some lastV := by
+      change (par (e.symm (e c))).map e = some lastV
+      simp only [Equiv.symm_apply_apply]
+      rw [hc]
+      simp [e]
+    let shrink : ∀ x : Fin (m + 1), x ≠ lastV → Fin m := fun x hx =>
+      ⟨x.val, by
+        have hlt := x.isLt
+        have hne : x.val ≠ m := fun h => hx (Fin.ext h)
+        omega⟩
+    have hcast_shrink : ∀ (x : Fin (m + 1)) (hx : x ≠ lastV), (shrink x hx).castSucc = x := by
+      intro x hx
+      exact Fin.ext rfl
+    let c_pre : Fin m := shrink c₁ hc₁_ne_last
+    have hpar_last_eq : ∀ i : Fin m, par₁ i.castSucc = some lastV → i = c_pre := by
+      intro i hi
+      have hpar0 : T.parent (e.symm i.castSucc) = some r := by
+        change (par (e.symm i.castSucc)).map e = some lastV at hi
+        cases hq : par (e.symm i.castSucc) with
+        | none => rw [hq] at hi; simp at hi
+        | some q₀ =>
+          rw [hq] at hi
+          simp only [Option.map_some, Option.some.injEq] at hi
+          have hq₀ : q₀ = r := by simpa [e] using congrArg e.symm hi
+          change par (e.symm i.castSucc) = some r
+          rw [hq, hq₀]
+      have hwc : e.symm i.castSucc = c := huniq _ hpar0
+      have hi1 : i.castSucc = c₁ := by simpa [c₁] using congrArg e hwc
+      exact Fin.ext (by
+        have := congrArg Fin.val hi1
+        simpa [c_pre, shrink] using this)
+    let parent_pre : Fin m → Option (Fin m) := fun i =>
+      (par₁ i.castSucc).bind fun q =>
+        if hq : q = lastV then none else some (shrink q hq)
+    let T' : FinRootedTree α :=
+      { size := m
+        root := c_pre
+        parent := parent_pre
+        label := fun i => T₁.label i.castSucc
+        depth := fun i => T₁.depth i.castSucc - 1
+        parent_root := by
+          dsimp only [parent_pre]
+          rw [hcast_shrink c₁ hc₁_ne_last, hc₁_par]
+          simp
+        parent_isSome_of_ne_root := fun i hi => by
+          have hnot_last : par₁ i.castSucc ≠ some lastV :=
+            fun h => hi (hpar_last_eq i h)
+          have hne_root : i.castSucc ≠ T₁.root := by
+            rw [hT1_root]
+            exact (Fin.castSucc_lt_last i).ne
+          have his : (par₁ i.castSucc).isSome = true := T₁.parent_isSome_of_ne_root _ hne_root
+          obtain ⟨q, hq⟩ := Option.isSome_iff_exists.mp his
+          have hq_ne : q ≠ lastV := fun h => hnot_last (h ▸ hq)
+          dsimp only [parent_pre]
+          rw [hq]
+          simp [hq_ne]
+        depth_root := by
+          rw [hcast_shrink c₁ hc₁_ne_last]
+          have hd_c := T₁.depth_of_parent c₁ lastV hc₁_par
+          rw [← hT1_root, T₁.depth_root] at hd_c
+          omega
+        depth_of_parent := fun i q hq => by
+          dsimp only [parent_pre] at hq
+          cases hpar : par₁ i.castSucc with
+          | none =>
+            rw [hpar] at hq
+            simp at hq
+          | some q₁ =>
+            rw [hpar] at hq
+            by_cases hlast : q₁ = lastV
+            · simp [hlast] at hq
+            · simp only [Option.bind_some, hlast, ↓reduceDIte, Option.some.injEq] at hq
+              have hqcast : q.castSucc = q₁ := by
+                rw [← hq]
+                exact hcast_shrink q₁ hlast
+              have hq_ne_root : q₁ ≠ T₁.root := hT1_root ▸ hlast
+              have hpos_q : 0 < T₁.depth q₁ := T₁.depth_pos_of_ne_root hq_ne_root
+              have hd_i := T₁.depth_of_parent i.castSucc q₁ hpar
+              rw [hqcast]
+              omega }
+    have hT1_eq : T'.insertRoot (T₁.label lastV) = T₁ := by
+      refine FinRootedTree.eq_of_same_size (n := m + 1) rfl rfl ?_ ?_ ?_
+      · exact hT1_root.symm ▸ rfl
+      · intro i₁ i₂ hi
+        have h12 : i₁ = i₂ := Fin.ext hi
+        subst h12
+        refine Fin.lastCases ?_ (fun i => ?_) i₁
+        · simp only [FinRootedTree.insertRoot, Fin.lastCases_last]
+          change Option.map Fin.val none = Option.map Fin.val (T₁.parent lastV)
+          rw [← hT1_root, T₁.parent_root]
+          rfl
+        · simp only [FinRootedTree.insertRoot, Fin.lastCases_castSucc]
+          change Option.map Fin.val
+              (match T'.parent i with
+               | none => some (Fin.last m)
+               | some p => some p.castSucc) =
+            Option.map Fin.val (par₁ i.castSucc)
+          by_cases hlast : par₁ i.castSucc = some lastV
+          · have hpi : T'.parent i = none := by
+              dsimp [T', parent_pre]
+              rw [hlast]
+              simp
+            rw [hpi, hlast]
+          · have hne_root : i.castSucc ≠ T₁.root := by
+              rw [hT1_root]
+              exact (Fin.castSucc_lt_last i).ne
+            have his : (par₁ i.castSucc).isSome = true := T₁.parent_isSome_of_ne_root _ hne_root
+            obtain ⟨q, hq⟩ := Option.isSome_iff_exists.mp his
+            have hq_ne_last : q ≠ lastV := fun h => hlast (h ▸ hq)
+            have hpi : T'.parent i = some (shrink q hq_ne_last) := by
+              dsimp [T', parent_pre]
+              rw [hq]
+              simp [hq_ne_last]
+            rw [hpi, hq]
+            simp [shrink]
+      · intro i₁ i₂ hi
+        have h12 : i₁ = i₂ := Fin.ext hi
+        subst h12
+        refine Fin.lastCases ?_ (fun i => ?_) i₁
+        · simp only [FinRootedTree.insertRoot, Fin.lastCases_last]
+          exact congrArg T₁.label (Fin.ext rfl)
+        · simp only [FinRootedTree.insertRoot, Fin.lastCases_castSucc]
+          rfl
+    have hdel : TreeEditReach T₁ T' 1 := by
+      rw [← hT1_eq]
+      exact deleteRoot T' (T₁.label lastV)
+    let ι : Fin T'.size ↪ Fin T.size :=
+      { toFun := fun i => e.symm i.castSucc
+        inj' := fun i j hij => Fin.ext (by
+          exact congrArg Fin.val (Fin.castSucc_injective _ (e.symm.injective hij))) }
+    refine ⟨T', ι, rfl, fun i => ?_, ?_, fun i => rfl, fun i hi => ?_, ?_⟩
+    · intro h
+      have h1 : i.castSucc = lastV := by
+        simpa [ι, e] using congrArg e h
+      exact (Fin.castSucc_lt_last i).ne h1
+    · change e.symm c_pre.castSucc = c
+      rw [hcast_shrink c₁ hc₁_ne_last]
+      simp [c₁]
+    · have hne_last : par₁ i.castSucc ≠ some lastV := fun h => hi (hpar_last_eq i h)
+      have hne_root : i.castSucc ≠ T₁.root := by
+        rw [hT1_root]
+        exact (Fin.castSucc_lt_last i).ne
+      have his : (par₁ i.castSucc).isSome = true := T₁.parent_isSome_of_ne_root _ hne_root
+      obtain ⟨q, hq⟩ := Option.isSome_iff_exists.mp his
+      have hq_ne_last : q ≠ lastV := fun h => hne_last (h ▸ hq)
+      have hpi : T'.parent i = some (shrink q hq_ne_last) := by
+        dsimp [T', parent_pre]
+        rw [hq]
+        simp [hq_ne_last]
+      rw [hpi]
+      change some (e.symm (shrink q hq_ne_last).castSucc) = T.parent (e.symm i.castSucc)
+      rw [hcast_shrink q hq_ne_last]
+      have hq_map : (T.parent (e.symm i.castSucc)).map e = some q := hq
+      cases hpar0 : (T.parent (e.symm i.castSucc) : Option (Fin (m + 1))) with
+      | none => rw [hpar0] at hq_map; simp at hq_map
+      | some q₀ =>
+        rw [hpar0] at hq_map
+        simp only [Option.map_some, Option.some.injEq] at hq_map
+        have hq_symm : e.symm q = q₀ := by
+          rw [← hq_map, Equiv.symm_apply_apply]
+        rw [hq_symm]
+    · simpa using trans (iso T e) hdel
+
+/-- Any 0-cost edit sequence preserves tree vertex count `size`. -/
+theorem size_eq_of_treeEditReach_zero {T₁ T₂ : FinRootedTree α}
+    (h : TreeEditReach T₁ T₂ 0) : T₁.size = T₂.size := by
+  suffices key : ∀ {A B : FinRootedTree α} {c : ℕ},
+      TreeEditReach A B c → c = 0 → A.size = B.size from key h rfl
+  intro A B c hc
+  induction hc with
+  | refl => intro _; rfl
+  | iso => intro _; rfl
+  | relabel => intro h0; omega
+  | subtreeMove => intro h0; omega
+  | insertLeaf => intro h0; omega
+  | deleteLeaf => intro h0; omega
+  | insertNode => intro h0; omega
+  | deleteNode => intro h0; omega
+  | insertRoot => intro h0; omega
+  | deleteRoot => intro h0; omega
+  | trans _ _ ih₁ ih₂ =>
+    intro h0
+    exact (ih₁ (by omega)).trans (ih₂ (by omega))
+
 end TreeEditReach
 
-/-- **Unit-cost tree edit distance `d_E(T₁, T₂)`** (`main.tex:218-223, 294`) under insertion,
-deletion, relabeling, and subtree-move operations. -/
+/-- **Unit-cost tree edit distance `d_E(T₁, T₂)`** (`main.tex:218-223, 294`) under insertion
+(leaf, internal node with Zhang-Shasha reparenting, and root), deletion (leaf, internal node,
+and unique-child root), relabeling, and subtree-move operations. -/
 noncomputable def treeEditDist {α : Type*} (T₁ T₂ : FinRootedTree α) : ℕ :=
   sInf { c : ℕ | TreeEditReach T₁ T₂ c }
 
@@ -748,5 +1369,73 @@ theorem treeEditDist_triangle {α : Type*} (T₁ T₂ T₃ : FinRootedTree α) :
     treeEditDist T₁ T₃ ≤ treeEditDist T₁ T₂ + treeEditDist T₂ T₃ :=
   treeEditDist_le_of_reach
     (TreeEditReach.trans (treeEditDist_mem_reach T₁ T₂) (treeEditDist_mem_reach T₂ T₃))
+
+/-- Inserting a node (leaf or internal node with reparenting) incurs exact edit distance `1`. -/
+theorem treeEditDist_insertNode_eq_one {α : Type*} (T : FinRootedTree α) (p : Fin T.size)
+    (a : α) (reparent : Finset (Fin T.size)) :
+    treeEditDist T (T.insertNode p a reparent) = 1 := by
+  have hle : treeEditDist T (T.insertNode p a reparent) ≤ 1 :=
+    treeEditDist_le_of_reach (TreeEditReach.insertNode T p a reparent)
+  have hne0 : treeEditDist T (T.insertNode p a reparent) ≠ 0 := by
+    intro h0
+    have hreach := treeEditDist_mem_reach T (T.insertNode p a reparent)
+    rw [h0] at hreach
+    have hsz := TreeEditReach.size_eq_of_treeEditReach_zero hreach
+    change T.size = T.size + 1 at hsz
+    omega
+  omega
+
+/-- Inserting a new root above `T.root` incurs exact edit distance `1`. -/
+theorem treeEditDist_insertRoot_eq_one {α : Type*} (T : FinRootedTree α) (a : α) :
+    treeEditDist T (T.insertRoot a) = 1 := by
+  have hle : treeEditDist T (T.insertRoot a) ≤ 1 :=
+    treeEditDist_le_of_reach (TreeEditReach.insertRoot T a)
+  have hne0 : treeEditDist T (T.insertRoot a) ≠ 0 := by
+    intro h0
+    have hreach := treeEditDist_mem_reach T (T.insertRoot a)
+    rw [h0] at hreach
+    have hsz := TreeEditReach.size_eq_of_treeEditReach_zero hreach
+    change T.size = T.size + 1 at hsz
+    omega
+  omega
+
+/-- Concrete non-vacuity witness for internal-node insertion/deletion with Zhang-Shasha
+reparenting: inserting an internal node with label `10` beneath the root `0` of a 3-node tree
+(reparenting both leaf children `1` and `2` beneath the new node) produces a 4-node tree at exact
+unit edit distance `treeEditDist = 1`. -/
+theorem treeEditDist_internalNode_witness :
+    ∃ (T : FinRootedTree ℕ) (p : Fin T.size) (reparent : Finset (Fin T.size)),
+      T.size = 3 ∧
+      (T.insertNode p 10 reparent).size = 4 ∧
+      reparent.card = 2 ∧
+      (∀ w ∈ reparent,
+        (T.insertNode p 10 reparent).parent w.castSucc = some (Fin.last T.size)) ∧
+      (T.insertNode p 10 reparent).parent (Fin.last T.size) = some p.castSucc ∧
+      treeEditDist T (T.insertNode p 10 reparent) = 1 := by
+  let T : FinRootedTree ℕ :=
+    { size := 3
+      root := 0
+      parent := fun v => if v = 0 then none else some 0
+      label := fun v => v.val
+      depth := fun v => if v = 0 then 0 else 1
+      parent_root := rfl
+      parent_isSome_of_ne_root := fun v hv => by simp [hv]
+      depth_root := rfl
+      depth_of_parent := fun v p hp => by
+        by_cases h0 : v = 0
+        · simp [h0] at hp
+        · simp only [h0, ↓reduceIte, Option.some.injEq] at hp
+          subst hp
+          simp [h0] }
+  let reparent : Finset (Fin T.size) := {(1 : Fin 3), (2 : Fin 3)}
+  refine ⟨T, (0 : Fin 3), reparent, rfl, rfl, rfl, ?_, ?_,
+    treeEditDist_insertNode_eq_one T (0 : Fin 3) 10 reparent⟩
+  · intro w hw
+    simp only [reparent, Finset.mem_insert, Finset.mem_singleton] at hw
+    rcases hw with rfl | rfl <;>
+      · dsimp only [FinRootedTree.insertNode]
+        rw [Fin.lastCases_castSucc]
+        simp [T, reparent]
+  · simp [FinRootedTree.insertNode]
 
 end Papers.arxiv_2409_08519

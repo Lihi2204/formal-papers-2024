@@ -1,5 +1,7 @@
 # Barycentric Interpolation Formulas for the Sphere and the Disk (`arXiv:2410.05439`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 In `paper.tex` (`arXiv:2410.05439v1`, Michael Chiwere and Grady B. Wright, *Barycentric interpolation formulas for the sphere and the disk*), three typographical index typos appear in the piecewise block definitions of the doubled-up Double Fourier Sphere (DFS) extensions in Section 2:

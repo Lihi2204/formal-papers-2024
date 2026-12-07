@@ -1,5 +1,7 @@
 # Formalization of *On the phenomenon of topological chaos and statistical triviality* (`arXiv:2408.00285`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All compiled mathematical statements in `main.tex` (`arXiv:2408.00285`, published in *Journal of Mathematical Analysis and Applications*, 2025, DOI `10.1016/j.jmaa.2025.129229`) have been verified in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Below are the three mathematical statement discrepancies identified against the literal compiled TeX, together with compiling Lean counterexamples and adjusted formulations.
@@ -42,7 +44,7 @@ All compiled mathematical statements in `main.tex` (`arXiv:2408.00285`, publishe
 - **Title**: *On the phenomenon of topological chaos and statistical triviality*
 - **Author(s)**: Chao Liang, Xiankun Ren, Wenxiang Sun, Edson Vargas
 - **Copyright**: Copyright © 2025 Chao Liang, Xiankun Ren, Wenxiang Sun, Edson Vargas (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2408.00285 (`arXiv:2408.00285`); DOI: https://doi.org/10.1016/j.jmaa.2025.129229; Journal of Mathematical Analysis and Applications
+- **Source**: https://arxiv.org/abs/2408.00285 (`arXiv:2408.00285v1`); DOI: https://doi.org/10.1016/j.jmaa.2025.129229; Journal of Mathematical Analysis and Applications
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

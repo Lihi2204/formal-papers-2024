@@ -1,5 +1,7 @@
 # On PI Controllers for Updating Lagrange Multipliers in Constrained Optimization
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Motahareh Sohrabi, Juan Ramirez, Tianyue H. Zhang, Simon Lacoste-Julien, and Jose Gallego-Posada, *On PI Controllers for Updating Lagrange Multipliers in Constrained Optimization*, [`arXiv:2406.04558v1`](https://arxiv.org/abs/2406.04558) (2024).
 
 All definitions, algorithms, spectral analyses, application formulations, and sharp repairs of minor source typographical discrepancies are formalized in `namespace Papers.arxiv_2406_04558` with zero `sorry`s under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

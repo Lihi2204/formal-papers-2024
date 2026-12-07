@@ -12,13 +12,14 @@ module
 -/
 
 public import PaperLib.Geometry.Riemannian.PositiveSpaceForm
+public import PaperLib.Geometry.Riemannian.SpaceForm
 public import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
 public import Mathlib.Probability.Distributions.Gaussian.Real
 public import Mathlib.Probability.Independence.Basic
-public import Papers.arxiv_2405_06200.RiemannianProjection
 public import TauCeti.Probability.Distributions.MarchenkoPastur.Basic
 
 import Mathlib.Probability.Independence.Integration
+import Papers.arxiv_2405_06200.RiemannianProjection
 import TauCeti.AlgebraicTopology.UniversalCover.Classification.Pointed
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 import TauCeti.Geometry.Manifold.Riemannian.Geodesic.ConstantSpeed
@@ -85,7 +86,7 @@ varieties"* (`arXiv:2405.06200v1`).
 See `README.md#formalization-notes` for full details on Theorem 2.3 (`main.tex:664–710`).
 -/
 
-@[expose] public section
+public section
 
 open Bundle CovariantDerivative Function Manifold MeasureTheory Metric ProbabilityTheory Set
 open scoped BigOperators ContDiff ENNReal EuclideanSpace InnerProductSpace Manifold Matrix

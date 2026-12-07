@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dorje C. Brody, Lane P. Hughston,
-   "Decoherence Implies Information Gain", arXiv:2402.16740 (v1),
-   https://arxiv.org/abs/2402.16740v1, DOI: https://doi.org/10.1103/PhysRevResearch.7.L012040.
+   "Decoherence Implies Information Gain", arXiv:2402.16740 (v2),
+   https://arxiv.org/abs/2402.16740v2, DOI: https://doi.org/10.1103/PhysRevResearch.7.L012040.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Probability.ConditionalExpectation
 # Conditional Probabilities and Main Decoherence / Information-Gain Propositions
 
 Formalization of the conditional-probability setup and Propositions 1--4 of Brody and Hughston,
-"Decoherence Implies Information Gain" (`arXiv:2402.16740v1`), proved under standard Lean axioms.
+"Decoherence Implies Information Gain" (`arXiv:2402.16740v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -45,7 +45,7 @@ Formalization of the conditional-probability setup and Propositions 1--4 of Brod
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2402.16740v1`):
+In `main.tex` (`arXiv:2402.16740v2`):
 - Conditional probabilities and tower property (lines 254--266):
   `condProbRV`, `ae_isProbDist_condProbRV`, `integral_condProbRV_eq`.
 - Proposition 1 (lines 237--292): `proposition1`,

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kananart Kuwaranancharoen, Lei Xin, Shreyas
    Sundaram, "Scalable Distributed Optimization of Multi-Dimensional Functions Despite Byzantine
-   Adversaries", arXiv:2403.06502 (v1), https://arxiv.org/abs/2403.06502v1, DOI:
+   Adversaries", arXiv:2403.06502 (v2), https://arxiv.org/abs/2403.06502v2, DOI:
    https://doi.org/10.1109/TSIPN.2024.3379844. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -17,7 +17,7 @@ import TauCeti.Analysis.Convex.SubgradientImage
 /-!
 # Constructive Trajectory Existence, Eight-Agent Example, and Joint Non-Vacuity Witness
 
-Formalizes for Kuwaranancharoen, Xin, and Sundaram (`arXiv:2403.06502v1`):
+Formalizes for Kuwaranancharoen, Xin, and Sundaram (`arXiv:2403.06502v2`):
 1. Constructive existence of trims, filtered sets, uniform weights (`(Fintype.card V)⁻¹`), and
    trajectories of `alg: DMM_filter` and `alg: D_filter` under arbitrary Byzantine schedules.
 2. Every step of the eight-agent planar example on `Fin 8` in `EuclideanSpace ℝ (Fin 2)`.

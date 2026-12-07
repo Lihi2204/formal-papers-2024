@@ -1,5 +1,7 @@
 # Application of Stochastic Control Algorithms for the Improvement of the Electron Injection Efficiency of BESSY II
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, theorems, algorithms, physical derivations, and stochastic control models from Alexander Schuett's Master's thesis preprint *Application of Stochastic Control Algorithms for the Improvement of the Electron Injection Efficiency of BESSY II* (`arXiv:2405.08824v1`).
 
 ## Formalization Notes

@@ -21,7 +21,7 @@ import TauCeti.Analysis.Normed.Lp.Basic
 # Equilateral Pseudo-Eigenfunction Spectral Theory on Mixed Star Networks
 
 This module formalizes Section 6.3 (`ammari_bonnetier_duca.tex:1324-1346`) of
-Ammari--Bonnetier--Duca (`arXiv:2407.06661v1`) for the alternative mixed operator
+Ammari--Bonnetier--Duca (`arXiv:2407.06661v2`) for the alternative mixed operator
 `starMixedAltOperator` (`Ã_mix : ψ ↦ -ψ''` on `D(Ã_mix) = D(A_mix)`) on equilateral star
 networks (`L_j = 1`) under standard Lean axioms, including exact Dirichlet-group, Neumann-group,
 and coupled cotangent-tangent pseudo-eigenmode families and `0`-`sorry` refutations of Section 6.3

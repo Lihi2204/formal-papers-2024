@@ -1,5 +1,7 @@
 # Gelation and Localization in Multicomponent Coagulation with Multiplicative Kernel Through Branching Processes
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `arXiv:2401.12844v1` by Jochem Hoogendijk, Ivan Kryven, and Camillo
 Schenone, proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -134,14 +136,21 @@ the verified repairs and genuine-carrier counterexamples formalized under standa
   PDE alone cannot constrain the evolution of $w_{\mathbf{0}}(t)$.
 - **Counterexample**:
   - `Papers.arxiv_2401_12844.coagGFVec_pde_converse_zero_mode_counterexample`: for $m = 1$,
-    $A = (1)$, $w_0 \equiv 0$, and $w_{\mathbf{n}}(t) = t \mathbf{1}_{\{\mathbf{n} = \mathbf{0}\}}$
-    on $[0, 1)$, $\mathrm{coagGFVec}\, w$ vanishes identically and satisfies the Burgers PDE
-    together with all local and boundary Weierstrass M-test majorants on $(0, 1) \times (0, \infty)$,
-    yet $w(1/2, \mathbf{0}) = 1/2 \neq w_0(\mathbf{0})$ and $w$ fails
+    $A = (1)$, monodisperse initial data $w_0 = \mathrm{monodisperseInit}\,(1)$ satisfying all
+    Section 2 standing assumptions, and $w_{\mathbf{n}}(t) = w^{\mathrm{red}}_{\mathbf{n}}(t) +
+    t \mathbf{1}_{\{\mathbf{n} = \mathbf{0}\}}$ on $[0, 1)$, $\mathrm{coagGFVec}\, w$ is
+    nonzero and satisfies the Burgers PDE together with all local Weierstrass M-test majorants on
+    $(0, 1) \times (0, \infty)$, yet $w(1/2, \mathbf{0}) = 1/2 \neq w_0(\mathbf{0})$ and $w$ fails
     `IsReducedSmoluchowskiSolution`.
-- **Formalization**: `isReducedSmoluchowskiSolution_of_coagGFVec_solvesCoagulationPDE` includes
+- **Formalization**: Both directions of Theorem 2.2 (`solvesCoagulationPDE_coagGFVec` and
+  `isReducedSmoluchowskiSolution_of_coagGFVec_solvesCoagulationPDE`) make the uniform-convergence
+  step of Section 3.2 (`multicomponent_smoluchowski_through_pde.tex:341`) explicit via minimal
+  local Weierstrass M-test majorants (for $|w(s, \mathbf{n})| e^{-\mathbf{y}\cdot\mathbf{n}}$ in
+  the forward PDE, and for $|w'(s, \mathbf{n})| e^{-\mathbf{y}\cdot\mathbf{n}}$ and
+  $|w(s, \mathbf{n})| e^{-\mathbf{y}\cdot\mathbf{n}}$ on $(0, T) \times (0, \infty)^m$ in the
+  converse). In addition, `isReducedSmoluchowskiSolution_of_coagGFVec_solvesCoagulationPDE` includes
   the explicit zero-mode invariance hypothesis `hw_zero : ∀ t ∈ Set.Ico 0 T, w t 0 = w₀ 0` (which
-  holds trivially when $w_{\mathbf{n}}(0) = 0$ and $w_{\mathbf{0}}(t) = 0$, as for
+  holds trivially when $w_{\mathbf{0}}(0) = 0$ and $w_{\mathbf{0}}(t) = 0$, as for
   monodisperse initial data).
 
 ## Source & Attribution
@@ -157,10 +166,10 @@ the verified repairs and genuine-carrier counterexamples formalized under standa
   https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided without warranties of any kind as set forth in Section 5
   of CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv-2401.12844.lean` and
-  `Papers/arxiv-2401.12844/*.lean`) and companion documentation (`README.md`) are an
-  AI-generated mathematical formalization adapted from `arXiv:2401.12844v1`. No endorsement by or
-  affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2401_12844/*.lean`)
+  and companion documentation (`README.md`) are an AI-generated mathematical formalization adapted
+  from `arXiv:2401.12844v1`. No endorsement by or affiliation with the original authors or
+  copyright holders is implied.
 
 ## Mathematical Scope
 
@@ -182,10 +191,11 @@ spectral bounds and principal minors, and multitype Galton–Watson total progen
 - **Dirichlet-series uniqueness and converse PDE transform (`GeneratingPDEConverse.lean`)**:
   multivariate Laplace–Dirichlet uniqueness on $[1, \infty)^m$ and the converse direction of
   Theorem 2.2.
-- **Multitype Poisson branching process and Lagrange–Good formula (`LagrangeFormula.lean`)**:
-  multitype Poisson offspring family, functional fixed-point system for the total progeny PGF, and
-  Lemma 3.2 expressing $\mathbb{P}_t(\mathbf{T}^{(i)} =
-  \mathbf{n})$ via Good's multivariate Lagrange inversion theorem.
+- **Multitype branching process and Lagrange–Good formula (`LagrangeFormula.lean`)**:
+  general multitype offspring-to-progeny Lagrange–Good series and coefficient identity
+  (`multitypeProgenyProb_eq_coeff_lagrange`, Lemma 3.2), plus the multitype Poisson
+  offspring family, functional fixed-point system for the total progeny PGF, and
+  $\mathbb{P}_t(\mathbf{T}^{(i)} = \mathbf{n})$ specialization.
 - **Subset-sum closed form and real-analyticity (`ProgenyClosedForm.lean`)**:
   subset-sum Poisson factorization of $\mathbb{P}_t(\mathbf{T}^{(i)} = \mathbf{n})$, real-analyticity
   in $t \in \mathbb{R}$, and linear-in-$\lvert \mathbf{n} \rvert$ derivative bounds.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Aamir Sohail, Mohsen Heidari, S.
    Sandeep Pradhan, "Quantum Natural Stochastic Pairwise Coordinate Descent", arXiv:2407.13858
-   (v1), https://arxiv.org/abs/2407.13858v1. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2407.13858v2. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -24,13 +24,13 @@ public import Papers.arxiv_2407_13858.UpdateEquiv
 public import Papers.arxiv_2407_13858.WitnessTrajectories
 
 /-!
-# Quantum Natural Stochastic Pairwise Coordinate Descent (`arXiv:2407.13858v1`)
+# Quantum Natural Stochastic Pairwise Coordinate Descent (`arXiv:2407.13858v2`)
 
 Umbrella module exporting the complete Lean 4 formalization of:
 
 > Mohammad Aamir Sohail, Mohsen Heidari, S. Sandeep Pradhan,
 > *Quantum Natural Stochastic Pairwise Coordinate Descent*,
-> `arXiv:2407.13858v1` (quant-ph / cs.LG / math.OC, submitted 2025-06-03, updated 2025-06-05),
+> `arXiv:2407.13858v2` (quant-ph / cs.LG / math.OC, submitted 2025-06-03, updated 2025-06-05),
 > CC BY 4.0 (`https://creativecommons.org/licenses/by/4.0/`).
 
 All results are proved inside `namespace Papers.arxiv_2407_13858` under standard Lean axioms only
@@ -92,15 +92,9 @@ theory in `PaperLib.InformationTheory.QuantumChannel.Fidelity` alongside canonic
 ## Formalization Notes
 
 See `README.md#formalization-notes` for the five verified statement discrepancies in
-`arXiv:2407.13858v1` (repaired Eq. (5) via root fidelity, squared quadratic norm in Eq. (A.5) and
+`arXiv:2407.13858v2` (repaired Eq. (5) via root fidelity, squared quadratic norm in Eq. (A.5) and
 attainment of `μ/L = 1`, VQE saddle-point limit `4` and subrectangle QGI restriction, repaired
 sample-complexity threshold `(1/σ) ln(r₀/(ε-Δ))`, and global Assumption 2 obstructions for
 `4π`-periodic PQC losses and uniformly bounded gradient moments together with bounded-basin
 escape).
 -/
-
-public section
-
-namespace Papers.arxiv_2407_13858
-
-end Papers.arxiv_2407_13858

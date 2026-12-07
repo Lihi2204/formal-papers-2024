@@ -38,7 +38,7 @@ Super-left-symmetric and Super-right-symmetric superalgebra structures, and the 
   Example 3.2.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_00618
 
@@ -55,6 +55,7 @@ variable (ℳ : ZMod 2 → Submodule R M)
 on `(M, br)` of parity `γ : ZMod 2` is a homogeneous linear map `Rop : M →ₗ[R] M` of degree `δ`
 satisfying `[R(x), R(y)] = R([R(x), y] + (-1)^(δ(j + δ + γ)) [x, R(y)])` for `x ∈ ℳ i`,
 `y ∈ ℳ j`. -/
+@[expose]
 def IsLeftRotaBaxterSuper (γ : ZMod 2) (br : M →ₗ[R] M →ₗ[R] M)
     (δ : ZMod 2) (Rop : M →ₗ[R] M) : Prop :=
   TauCeti.LinearMap.IsHomogeneous Rop ℳ ℳ δ ∧
@@ -77,8 +78,8 @@ theorem isLeftRotaBaxterSuper_iff {γ : ZMod 2} {br : M →ₗ[R] M →ₗ[R] M}
   ⟨fun ⟨h₁, h₂⟩ ↦ ⟨h₁, fun _ _ _ _ hx hy ↦ h₂ hx hy⟩,
    fun ⟨h₁, h₂⟩ ↦ ⟨h₁, fun _ _ _ _ hx hy ↦ h₂ _ _ _ _ hx hy⟩⟩
 
-/-- Left Rota-Baxter multiplication `x ▷ y = [R(x), y]` (Eq.
-`\eqref{grad-Lie-superalg-to-left-symm}`). -/
+/-- Left Rota-Baxter multiplication `x ▷ y = [R(x), y]` (Eq. (3.2)). -/
+@[expose]
 def leftRotaBaxterMul (br : M →ₗ[R] M →ₗ[R] M) (Rop : M →ₗ[R] M) : M →ₗ[R] M →ₗ[R] M :=
   br.comp Rop
 
@@ -93,6 +94,7 @@ theorem leftRotaBaxterMul_apply (br : M →ₗ[R] M →ₗ[R] M) (Rop : M →ₗ
 `δ : ZMod 2` on `(M, br)` of parity `γ : ZMod 2` is a homogeneous linear map `Rop : M →ₗ[R] M`
 of degree `δ` satisfying `[R(x), R(y)] = R((-1)^(δ(i + δ + γ)) [R(x), y] + [x, R(y)])` for
 `x ∈ ℳ i`, `y ∈ ℳ j`. -/
+@[expose]
 def IsRightRotaBaxterSuper (γ : ZMod 2) (br : M →ₗ[R] M →ₗ[R] M)
     (δ : ZMod 2) (Rop : M →ₗ[R] M) : Prop :=
   TauCeti.LinearMap.IsHomogeneous Rop ℳ ℳ δ ∧
@@ -115,8 +117,8 @@ theorem isRightRotaBaxterSuper_iff {γ : ZMod 2} {br : M →ₗ[R] M →ₗ[R] M
   ⟨fun ⟨h₁, h₂⟩ ↦ ⟨h₁, fun _ _ _ _ hx hy ↦ h₂ hx hy⟩,
    fun ⟨h₁, h₂⟩ ↦ ⟨h₁, fun _ _ _ _ hx hy ↦ h₂ _ _ _ _ hx hy⟩⟩
 
-/-- Right Rota-Baxter multiplication `x ◁ y = [x, R(y)]` (Eq.
-`\eqref{grad-Lie-superalg-to-right-symm}`). -/
+/-- Right Rota-Baxter multiplication `x ◁ y = [x, R(y)]` (Eq. (3.4)). -/
+@[expose]
 def rightRotaBaxterMul (br : M →ₗ[R] M →ₗ[R] M) (Rop : M →ₗ[R] M) : M →ₗ[R] M →ₗ[R] M :=
   br.compl₂ Rop
 

@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuandong Tian, "Composing Global Solutions
-   to Reasoning Tasks via Algebraic Objects in Neural Nets", arXiv:2410.01779 (v1),
-   https://arxiv.org/abs/2410.01779v1. Original paper copyright (c) 2025 the author(s), licensed
+   to Reasoning Tasks via Algebraic Objects in Neural Nets", arXiv:2410.01779 (v4),
+   https://arxiv.org/abs/2410.01779v4. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,7 +18,7 @@ public import Papers.arxiv_2410_01779.PartialSolutions
 # Composed Global Solutions, Perfect Memorization, and Mixed Order-4/6 Minimizers
 
 This module formalizes the composed global and partial solutions for modular addition on
-$\mathbb{Z}_d$ from Section 5 and Appendix D.2 of `arXiv:2410.01779v1` under standard Lean axioms,
+$\mathbb{Z}_d$ from Section 5 and Appendix D.2 of `arXiv:2410.01779v4` under standard Lean axioms,
 connecting `PartialSolutions` to the spectral loss in `WeightSemiring` and spatial loss in
 `LossDecoupling`:
 
@@ -72,7 +72,7 @@ connecting `PartialSolutions` to the spectral loss in `WeightSemiring` and spati
 
 ## Formalization Notes
 
-* Section 4, Corollary 1 (`co:algebraoptimizer`, `neurips2025.tex:341-344` in `arXiv:2410.01779v1`):
+* Section 4, Corollary 1 (`co:algebraoptimizer`, `neurips2025.tex:341-344` in `arXiv:2410.01779v4`):
   claims $\mathbf{z} * \mathbf{y}$ is a global solution whenever $\mathbf{z}$ is a global
   solution and $\mathbf{y}$ is a unit weight. For the non-sufficient zero-loss solution
   $\mathbf{z} = \mathbf{z}_{F4/6}$ on $\mathbb{Z}_5$ (`solF46Real`), multiplying by the unit
@@ -81,7 +81,7 @@ connecting `PartialSolutions` to the spectral loss in `WeightSemiring` and spati
   (`cor1_non_sufficient_mul_unit_counterexample`). The sharp repair requires
   `SatisfiesSufficientGlobalCond z` (`satisfiesSufficientGlobalCond_mul_unit` in
   `WeightSemiring.lean`).
-* Appendix D.2 (`proofs2.tex:289` in `arXiv:2410.01779v1`): the bank-$c$ bias
+* Appendix D.2 (`proofs2.tex:289` in `arXiv:2410.01779v4`): the bank-$c$ bias
   $[\hat{\mathbf{z}}^{(k_0)}_{F6}]_{cmj} = -\frac{1}{3}(1 + i)$ is derived from the unscaled
   $R_{\mathrm{n}}$ sums (`solF6PerturbedWith_unscaled_sum_rn_eq_zero`), omitting the cubic scales
   $(6^{-1/3})^3 = 1/6$ and $(4^{-1/3})^3 = 1/4$ in `co:foursixsol` (`neurips2025.tex:503`). With

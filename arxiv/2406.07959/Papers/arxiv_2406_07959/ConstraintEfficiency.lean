@@ -87,23 +87,23 @@ Anchored to Section 4.2 (`lines 616–739`, plus the `line 860` weak-efficiency 
   `IsConstraintMaroEfficient`, `IsWeaklyConstraintMaroEfficient`,
   `isStrictlyConstraintMaroEfficient_iff_lt`, `isConstraintMaroEfficient_iff_eq_iInf`,
   `isStrictlyConstraintMaroEfficient_iff_isConstraintMaroEfficient_and_eq`.
-- `\label{switchlem}` (`lines 636–648`): `maroConstraintObj_update_le_of_eq_coe`,
+- Theorem 17 (`lines 636–648`): `maroConstraintObj_update_le_of_eq_coe`,
   `IsStrictlyConstraintMaroEfficient.of_update_guarantee`,
   `IsStrictlyConstraintMaroEfficient.switch_index`,
   `exists_isConstraintMaroEfficient_not_switch_index`.
-- `\label{constraintbound}` (`lines 652–657`): `exists_mem_le_of_maroConstraintObj_ne_top`,
+- Remark 18 (`lines 652–657`): `exists_mem_le_of_maroConstraintObj_ne_top`,
   `exists_mem_le_toReal_of_maroConstraintObj_ne_top`, `IsConstraintMaroEfficient.exists_mem_le`,
   `IsConstraintMaroEfficient.exists_mem_le_toReal`,
   `IsStrictlyConstraintMaroEfficient.exists_mem_le`,
   `IsStrictlyConstraintMaroEfficient.exists_mem_le_toReal`,
   `remark18_infeasible_bound_counterexample`.
-- Objective image & `\label{constraintfront}` (`lines 661–685`): `maroConstraintMinVal`,
+- Objective image & Lemma 20 (`lines 661–685`): `maroConstraintMinVal`,
   `maroConstraintPointEReal`, `maroConstraintImageEReal`,
   `isWeaklyEfficient_of_mem_maroConstraintImageEReal`, `weakParetoSet_maroConstraintImageEReal`,
   `maroConstraintPoint`, `maroConstraintImage`, `isWeaklyEfficient_of_mem_maroConstraintImage`,
   `weakParetoSet_maroConstraintImage`, `maroConstraintImage_infeasible_toReal_counterexample`,
   `exists_mem_maroConstraintImage_not_isEfficient`.
-- `\label{theostrictconst}` (`lines 690–738`):
+- Theorem 21 (`lines 690–738`):
   `IsStrictlyConstraintMaroEfficient.isStrictlyMultiScenarioMaroEfficient_lower`,
   `exists_isConstraintMaroEfficient_not_multiScenario_lower`,
   `exists_strictlyMultiScenario_lower_not_constraint`,
@@ -113,10 +113,10 @@ Anchored to Section 4.2 (`lines 616–739`, plus the `line 860` weak-efficiency 
 
 1. **Bracket order and quantifier domain (`lines 627–632`)**: the displayed condition writes
    $f_{\varepsilon, j}(x') \; [< / \leq] \; f_{\varepsilon, j}(x)$ opposite `[strictly / -]` without
-   restricting $x'$ to $\mathcal{X} \setminus \{x\}$. As confirmed in `\label{switchlem}` (`line
-   641`) and `\label{theostrictconst}` (`lines 694–700`), strict efficiency negates $\leq$ on
+   restricting $x'$ to $\mathcal{X} \setminus \{x\}$. As confirmed in Theorem 17 (`line 641`) and
+   Theorem 21 (`lines 694–700`), strict efficiency negates $\leq$ on
    $\mathcal{X} \setminus \{x\}$ while non-strict efficiency negates $<$ on $\mathcal{X}$.
-2. **Extended-real codomain and feasibility in `\label{constraintbound}` (`lines 619, 624,
+2. **Extended-real codomain and feasibility in Remark 18 (`lines 619, 624,
    652–657`)**: if $\varepsilon$ is infeasible for all $x' \in \mathcal{X}$, then $f_{\varepsilon,
    j} \equiv +\infty$, making every $x \in \mathcal{X}$ non-strictly efficient (and strictly so on
    singletons) while violating the off-$j$ scenario bounds
@@ -129,7 +129,7 @@ Anchored to Section 4.2 (`lines 616–739`, plus the `line 860` weak-efficiency 
    nondominance (`maroConstraintImage_infeasible_toReal_counterexample`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2406_07959
 
@@ -146,6 +146,7 @@ variable {X Ω W ι : Type*}
 
 /-- Inner wait-and-see $\varepsilon$-constraint value
 `⨅ y ∈ epsilonConstraintSet (Y x u) (f x u) j ε, (f x u y j : EReal)` (`⊤` when empty). -/
+@[expose]
 noncomputable def maroConstraintInnerVal (Y : X → Ω → Set W) (f : X → Ω → W → ι → ℝ)
     (ε : ι → ℝ) (j : ι) (x : X) (u : Ω) : EReal :=
   ⨅ y ∈ epsilonConstraintSet (Y x u) (f x u) j ε, (f x u y j : EReal)
@@ -288,6 +289,7 @@ theorem maroConstraintInnerVal_le_coe_iff [TopologicalSpace W] {Y : X → Ω →
 /-- Three-stage $\varepsilon$-constraint MARO objective
 `f_{ε, j}(x) = ⨆ u ∈ U, maroConstraintInnerVal Y f ε j x u` in `EReal` (`⊥` when `U = ∅`, and
 serving as the guarantee `𝒢_{ε, j} := f_{ε, j}(x)` at an efficient `x`). -/
+@[expose]
 noncomputable def maroConstraintObj (U : Set Ω) (Y : X → Ω → Set W) (f : X → Ω → W → ι → ℝ)
     (ε : ι → ℝ) (j : ι) (x : X) : EReal :=
   ⨆ u ∈ U, maroConstraintInnerVal Y f ε j x u
@@ -426,6 +428,7 @@ variable {X Ω W ι : Type*}
 
 /-- `x` is strictly constraint MARO-efficient for `(ε, j)` on `(S, U, Y, f)` if `x ∈ S` and no
 distinct `x' ∈ S` satisfies `maroConstraintObj U Y f ε j x' ≤ maroConstraintObj U Y f ε j x`. -/
+@[expose]
 def IsStrictlyConstraintMaroEfficient (ε : ι → ℝ) (j : ι) (S : Set X) (U : Set Ω)
     (Y : X → Ω → Set W) (f : X → Ω → W → ι → ℝ) (x : X) : Prop :=
   x ∈ S ∧ ∀ x' ∈ S, x' ≠ x → ¬ maroConstraintObj U Y f ε j x' ≤ maroConstraintObj U Y f ε j x
@@ -509,6 +512,7 @@ theorem IsStrictlyConstraintMaroEfficient.maroConstraintObj_ne_bot [TopologicalS
 
 /-- `x` is (non-strictly) constraint MARO-efficient for `(ε, j)` on `(S, U, Y, f)` if `x ∈ S`
 and no `x' ∈ S` satisfies `maroConstraintObj U Y f ε j x' < maroConstraintObj U Y f ε j x`. -/
+@[expose]
 def IsConstraintMaroEfficient (ε : ι → ℝ) (j : ι) (S : Set X) (U : Set Ω)
     (Y : X → Ω → Set W) (f : X → Ω → W → ι → ℝ) (x : X) : Prop :=
   x ∈ S ∧ ∀ x' ∈ S, ¬ maroConstraintObj U Y f ε j x' < maroConstraintObj U Y f ε j x
@@ -603,6 +607,7 @@ theorem isStrictlyConstraintMaroEfficient_iff_isConstraintMaroEfficient_and_eq {
 
 /-- Weak constraint MARO-efficiency (`line 860`): on `EReal`, coincides with
 `IsConstraintMaroEfficient`. -/
+@[expose]
 def IsWeaklyConstraintMaroEfficient (ε : ι → ℝ) (j : ι) (S : Set X) (U : Set Ω)
     (Y : X → Ω → Set W) (f : X → Ω → W → ι → ℝ) (x : X) : Prop :=
   IsConstraintMaroEfficient ε j S U Y f x
@@ -785,6 +790,7 @@ section MinVal
 variable {X Ω W ι : Type*}
 
 /-- Optimal three-stage $\varepsilon$-constraint value `⨅ x ∈ S, maroConstraintObj U Y f ε j x`. -/
+@[expose]
 noncomputable def maroConstraintMinVal (S : Set X) (U : Set Ω) (Y : X → Ω → Set W)
     (f : X → Ω → W → ι → ℝ) (ε : ι → ℝ) (j : ι) : EReal :=
   ⨅ x ∈ S, maroConstraintObj U Y f ε j x
@@ -842,6 +848,7 @@ section Decidable
 variable {X Ω W ι : Type*} [DecidableEq ι]
 
 /-- Extended-real constraint objective-space image point `im_j^f(ε) : ι → EReal`. -/
+@[expose]
 noncomputable def maroConstraintPointEReal (S : Set X) (U : Set Ω) (Y : X → Ω → Set W)
     (f : X → Ω → W → ι → ℝ) (j : ι) (ε : ι → ℝ) : ι → EReal :=
   Function.update (fun i ↦ (ε i : EReal)) j (maroConstraintMinVal S U Y f ε j)
@@ -862,6 +869,7 @@ theorem maroConstraintPointEReal_apply_of_ne (S : Set X) (U : Set Ω) (Y : X →
   Function.update_of_ne hij _ _
 
 /-- Extended-real constraint MARO-efficiency objective-space image `im_j^f(E)`. -/
+@[expose]
 noncomputable def maroConstraintImageEReal (S : Set X) (U : Set Ω) (Y : X → Ω → Set W)
     (f : X → Ω → W → ι → ℝ) (j : ι) (E : Set (ι → ℝ)) : Set (ι → EReal) :=
   maroConstraintPointEReal S U Y f j '' E
@@ -920,6 +928,7 @@ theorem weakParetoSet_maroConstraintImageEReal (S : Set X) (U : Set Ω) (Y : X �
 
 /-- Real-valued constraint objective-space image point `im_j^f(ε) : ι → ℝ`, replacing `ε j` with
 `(maroConstraintMinVal S U Y f ε j).toReal` (faithful when `maroConstraintMinVal ≠ ⊥, ⊤`). -/
+@[expose]
 noncomputable def maroConstraintPoint (S : Set X) (U : Set Ω) (Y : X → Ω → Set W)
     (f : X → Ω → W → ι → ℝ) (j : ι) (ε : ι → ℝ) : ι → ℝ :=
   Function.update ε j (maroConstraintMinVal S U Y f ε j).toReal
@@ -954,6 +963,7 @@ theorem maroConstraintPoint_coe_eq {S : Set X} {U : Set Ω} {Y : X → Ω → Se
       maroConstraintPointEReal_apply_of_ne S U Y f hij]
 
 /-- Real-valued constraint MARO-efficiency objective-space image `im_j^f(E) ⊆ ι → ℝ`. -/
+@[expose]
 noncomputable def maroConstraintImage (S : Set X) (U : Set Ω) (Y : X → Ω → Set W)
     (f : X → Ω → W → ι → ℝ) (j : ι) (E : Set (ι → ℝ)) : Set (ι → ℝ) :=
   maroConstraintPoint S U Y f j '' E

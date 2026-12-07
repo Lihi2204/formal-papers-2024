@@ -27,15 +27,15 @@ classical `RH` pillar from `GeneralizedRiemannHypothesis` and from the $0$-axiom
 
 - `isZeroFreeRectZeta`: zero-free rectangle $(\sigma_0, 1] \times [t - Y - 2, t + Y + 2]$ for
   $\zeta(s)$ when $\sigma_0 \ge 1 / 2$ and $t \ge Y + 3$.
-- `volume_largeLogDerivSet_ge`: **Theorem 1.2 (`\label{thm2}`, classical-RH headline)** —
+- `volume_largeLogDerivSet_ge`: **Theorem 1.2 (classical-RH headline)** —
   for every `A > 0`, `β ∈ (0, 1)`, `x > 0`, and `ε > 0`, for all sufficiently large `T`,
   `volume (largeLogDerivSet A β T x) ≥ ENNReal.ofReal (T ^ (1 - (1 - β) * exp (-x) - ε))`.
 
 ## Source correspondence
 
 - `PNMLB.tex` (`arXiv:2404.17250v1`):
-  - Theorem 1.2 (`\label{thm2}`, lines 197–203: `"Assuming RH."`) and Section 4
-    (`\label{proofthm2}`, line 478: `"Assuming RH, we can neglect the contribution from ..."`).
+  - Theorem 1.2 (lines 197–203: `"Assuming RH."`) and Section 4
+    (line 478: `"Assuming RH, we can neglect the contribution from ..."`).
 
 ## Formalization Notes
 
@@ -61,7 +61,7 @@ theorem isZeroFreeRectZeta {σ₀ t Y : ℝ} (hσ₀ : 1 / 2 ≤ σ₀) (ht : Y 
     IsZeroFreeRectZeta σ₀ t Y :=
   isZeroFreeRectZeta_of_riemannHypothesis PaperLib.RiemannZeta.riemannHypothesis hσ₀ ht
 
-/-- **Theorem 1.2 (`\label{thm2}`, classical-RH headline)**: for every `A > 0`, `β ∈ (0, 1)`,
+/-- **Theorem 1.2 (classical-RH headline)**: for every `A > 0`, `β ∈ (0, 1)`,
 `x > 0`, and `ε > 0`, for all sufficiently large `T`,
 `volume (largeLogDerivSet A β T x) ≥ ENNReal.ofReal (T ^ (1 - (1 - β) * exp (-x) - ε))`.
 

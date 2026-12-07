@@ -32,9 +32,9 @@ import Mathlib.Data.Nat.PrimeFin
 /-!
 # Non-Noetherianity, Infinite Krull Dimension, and Weakly Associated Primes in $\mathcal{A}$
 
-This module formalizes Section 2 (lines 496–520 and 530–545) of Goswami, Kleyn, and Porrill,
-*"On structures of the ring of arithmetical functions: prime ideals and beyond"*
-(`arXiv:2410.10824`) on the complex Dirichlet convolution ring
+This module formalizes Section 3 (lines 534–562 and commented lines 568–574) of Goswami, Kleyn,
+and Porrill, *"Some structural aspects of the ring of arithmetical functions: prime ideals and
+beyond"* (`arXiv:2410.10824v2`) on the complex Dirichlet convolution ring
 $\mathcal{A} = \mathrm{ArithmeticFunction}\;\mathbb{C}$:
 
 * **Non-prime ascending chain $K_n$ and non-Noetherianity**: the $1$-indexed prime enumeration
@@ -78,31 +78,31 @@ $\mathcal{A} = \mathrm{ArithmeticFunction}\;\mathbb{C}$:
 
 ## Source correspondence
 
-* Source file: `saar.tex` (`arXiv:2410.10824`, lines 496–520 and
-  530–545):
-  * `\label{nnd}` (lines 496–507): `nthPrimeOne`, `nthPrimeOne_one`, `prime_nthPrimeOne`,
+* Source file: `saar.tex` (`arXiv:2410.10824v2`, Section 3, lines 534–562 and commented lines
+  568–574):
+  * Proposition 3.21 (lines 534–545): `nthPrimeOne`, `nthPrimeOne_one`, `prime_nthPrimeOne`,
     `nthPrimeOne_strictMonoOn`, `primeTailIdeal`, `mem_primeTailIdeal_iff_of_one_le`,
     `not_isPrime_primeTailIdeal`, `primeTailIdeal_monotone`, `primeTailIdeal_lt_of_lt`,
     `primeTailIdeal_lt_succ`, `not_isNoetherianRing_complex`.
-  * Lines 509–516 (infinite Krull dimension): `primorialOne`, `primorialOne_ne_zero`,
-    `coprimeVanishingIdeal_primorialOne_strictMono`, `firstPrimesSet`,
+  * Proposition 3.22 (lines 547–554, infinite Krull dimension): `primorialOne`,
+    `primorialOne_ne_zero`, `coprimeVanishingIdeal_primorialOne_strictMono`, `firstPrimesSet`,
     `prime_of_mem_firstPrimesSet`, `primeClosureIdeal_firstPrimesSet_strictAnti`,
     `primeClosureIdeal_firstPrimesSet_succ_lt`, `ringKrullDim_complex`.
-  * Lines 518–520 (principal prime non-units and maximal ideal remark):
+  * Remark 3.24 (lines 560–562, principal prime non-units and maximal ideal):
     `not_isPrime_span_singleton_of_isUnit`, `not_isUnit_of_isPrime_span_singleton`,
     `not_fg_maximalIdeal_complex`.
-  * `\label{assp}` (lines 530–545): `isWeaklyAssociatedPrime_complex_iff`,
-    `nonempty_weaklyAssociatedPrimes_complex`.
+  * Commented-out proposition on weakly associated primes (lines 568–574):
+    `isWeaklyAssociatedPrime_complex_iff`, `nonempty_weaklyAssociatedPrimes_complex`.
 
 ## Formalization Notes
 
-* **Formalization note on $1$-indexed primes**: On line 497, $\pi_k$ denotes the $k$-th prime with
+* **Formalization note on $1$-indexed primes**: On line 535, $\pi_k$ denotes the $k$-th prime with
   $\pi_1 = 2$; `nthPrimeOne` guards $k = 0$ explicitly (`nthPrimeOne 0 = 0`,
   `nthPrimeOne k = Nat.nth Nat.Prime (k - 1)` for $k \ge 1$) so truncated subtraction on `ℕ` never
   conflates $k = 0$ with $k = 1$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2410_10824
 
@@ -112,7 +112,7 @@ open ArithmeticFunction Finset Nat
 
 /-- The $1$-indexed $k$-th rational prime ($\pi_1 = 2, \pi_2 = 3, \pi_3 = 5, \dots$), returning `0`
 at the unused index `k = 0` so natural subtraction is guarded. -/
-noncomputable def nthPrimeOne (k : ℕ) : ℕ :=
+@[expose] noncomputable def nthPrimeOne (k : ℕ) : ℕ :=
   if k = 0 then 0 else Nat.nth Nat.Prime (k - 1)
 
 theorem nthPrimeOne_def (k : ℕ) :
@@ -146,7 +146,7 @@ theorem nthPrimeOne_strictMonoOn : StrictMonoOn nthPrimeOne (Set.Ici 1) := by
 
 /-- For `n : ℕ`, the ideal $K_n = \{f \in \mathcal{A} \mid f(1) = 0 \text{ and } \forall k \ge
 \max(1, n),\; f(\pi_k) = 0\}$ in `ArithmeticFunction ℂ`. -/
-def primeTailIdeal (n : ℕ) : Ideal (ArithmeticFunction ℂ) where
+@[expose] def primeTailIdeal (n : ℕ) : Ideal (ArithmeticFunction ℂ) where
   carrier := {f | f 1 = 0 ∧ ∀ k : ℕ, 1 ≤ k → n ≤ k → f (nthPrimeOne k) = 0}
   zero_mem' := ⟨rfl, fun _ _ _ ↦ rfl⟩
   add_mem' hf hg := ⟨by simp [hf.1, hg.1],
@@ -241,7 +241,7 @@ private lemma prime_dvd_finset_prod_dim {ι : Type*} {s : Finset ι} {g : ι →
     simp
 
 /-- The $1$-indexed primorial $\prod_{k = 1}^{n} \pi_k$ (equal to `1` at `n = 0`). -/
-noncomputable def primorialOne (n : ℕ) : ℕ :=
+@[expose] noncomputable def primorialOne (n : ℕ) : ℕ :=
   ∏ k ∈ Finset.Icc 1 n, nthPrimeOne k
 
 theorem primorialOne_def (n : ℕ) :
@@ -276,7 +276,7 @@ theorem coprimeVanishingIdeal_primorialOne_strictMono :
   exact (nthPrimeOne_strictMonoOn hk1 hn1 (lt_of_le_of_lt hkm hmn)).ne heq_p.symm
 
 /-- The set $\{\pi_1, \dots, \pi_n\}$ of the first `n` rational primes (`∅` when `n = 0`). -/
-noncomputable def firstPrimesSet (n : ℕ) : Set ℕ :=
+@[expose] noncomputable def firstPrimesSet (n : ℕ) : Set ℕ :=
   nthPrimeOne '' Set.Icc 1 n
 
 theorem firstPrimesSet_def (n : ℕ) : firstPrimesSet n = nthPrimeOne '' Set.Icc 1 n := rfl

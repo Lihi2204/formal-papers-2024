@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Unique Subedi, Ambuj Tewari, "Controlling
    Statistical, Discretization, and Truncation Errors in Learning Fourier Linear Operators",
-   arXiv:2408.09004 (v1), https://arxiv.org/abs/2408.09004v1. Original paper copyright (c) 2024
+   arXiv:2408.09004 (v2), https://arxiv.org/abs/2408.09004v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -15,7 +15,7 @@ public import Papers.arxiv_2408_09004.LowerBoundSetup
 # Excess Risk Lower Bound for Empirical DFT Least-Squares Learning
 
 This module formalizes Section 3.3 (`\label{thm:lowerbounds}`, `main.tex:423-426`) and Appendix E
-(`\label{appdx:proof_lower}`, `main.tex:1087-1194`) of `arXiv:2408.09004v1`, proving the expected
+(`\label{appdx:proof_lower}`, `main.tex:1087-1194`) of `arXiv:2408.09004v2`, proving the expected
 excess risk lower bound for the constrained empirical DFT least-squares estimator $\widehat{T}_K^N$
 over $\mathcal{H}^s(\mathbb{T}^d, \mathbb{R}) \times \mathcal{H}^s(\mathbb{T}^d, \mathbb{R})$ with
 $C = 1$, building on `Papers.arxiv_2408_09004.LowerBoundSetup`.
@@ -29,7 +29,7 @@ $C = 1$, building on `Papers.arxiv_2408_09004.LowerBoundSetup`.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2408.09004v1`), Section 3.3
+* `main.tex` (`arXiv:2408.09004v2`), Section 3.3
   (`\label{thm:lowerbounds}`, `main.tex:423-426`) and Appendix E (`\label{appdx:proof_lower}`,
   `main.tex:1087-1194`).
 

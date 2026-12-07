@@ -1,9 +1,9 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Mario Carneiro, "Lean4Lean: Verifying a
-   Typechecker for Lean, in Lean", arXiv:2403.14064, https://arxiv.org/abs/2403.14064. Original
-   paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
+   Adapted (AI-generated Lean 4 formalization) from: Mario Carneiro, "Lean4Lean: Towards a
+   Verified Typechecker for Lean, in Lean", arXiv:2403.14064, https://arxiv.org/abs/2403.14064.
+   Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ public import Papers.arxiv_2403_14064.Syntax
 This module formalizes the global environment structures of Section 4 (`main.tex:535-563`) and
 the single-inductive typing and definitional equality judgment of Section 2.2 (`fig:typing`,
 `main.tex:186-221`) of Mario Carneiro,
-*Lean4Lean: Verifying a Typechecker for Lean, in Lean* (`arXiv:2403.14064`):
+*Lean4Lean: Towards a Verified Typechecker for Lean, in Lean* (`arXiv:2403.14064`):
 
 - `VConstant`, `VDefEq`, `VEnv`: global environment representation (`constants` and `defeqs`),
   environment extension operations (`empty`, `addConst`, `blockConst`, `addDefEq`), and
@@ -420,10 +420,7 @@ def WF (E : VEnv) : VDecl → Prop
   | .axiomDecl c n α => E.constants c = none ∧ E.IsType n [] α
   | .opaqueDecl c n α e => E.constants c = none ∧ E.IsType n [] α ∧ E.HasType n [] e α
   | .defDecl c n α e =>
-      E.constants c = none ∧
-      E.IsType n [] α ∧
-      E.HasType n [] e α ∧
-      α.instL (VEnv.paramList n) = α
+      E.constants c = none ∧ E.IsType n [] α ∧ E.HasType n [] e α
   | .exampleDecl n α e => E.HasType n [] e α
 
 /-- Characterization of `VDecl.WF` for `block`. -/
@@ -442,8 +439,7 @@ theorem wf_opaqueDecl_iff (E : VEnv) (c : Lean.Name) (n : ℕ) (α e : VExpr) :
 /-- Characterization of `VDecl.WF` for `defDecl`. -/
 theorem wf_defDecl_iff (E : VEnv) (c : Lean.Name) (n : ℕ) (α e : VExpr) :
     WF E (.defDecl c n α e) ↔
-      E.constants c = none ∧ E.IsType n [] α ∧ E.HasType n [] e α ∧
-      α.instL (VEnv.paramList n) = α := by rfl
+      E.constants c = none ∧ E.IsType n [] α ∧ E.HasType n [] e α := by rfl
 
 /-- Characterization of `VDecl.WF` for `exampleDecl`. -/
 @[simp] theorem wf_exampleDecl (E : VEnv) (n : ℕ) (α e : VExpr) :
@@ -470,6 +466,191 @@ def add (E : VEnv) : VDecl → VEnv
 @[simp] theorem add_exampleDecl (E : VEnv) (n : ℕ) (α e : VExpr) :
     add E (.exampleDecl n α e) = E := by rfl
 
+private def ExprLevelWF (n : ℕ) : VExpr → Prop
+  | .bvar _ => True
+  | .sort u => u.WF n
+  | .const _ ls => ∀ l ∈ ls, l.WF n
+  | .app f a => ExprLevelWF n f ∧ ExprLevelWF n a
+  | .lam A e => ExprLevelWF n A ∧ ExprLevelWF n e
+  | .forallE A B => ExprLevelWF n A ∧ ExprLevelWF n B
+
+private theorem exprLevelWF_liftN {n m k : ℕ} {e : VExpr} (h : ExprLevelWF n e) :
+    ExprLevelWF n (e.liftN m k) := by
+  induction e generalizing k with
+  | bvar _ => simp only [VExpr.liftN_bvar]; split <;> trivial
+  | sort _ => simpa only [VExpr.liftN_sort] using h
+  | const _ _ => simpa only [VExpr.liftN_const] using h
+  | app _ _ ihf iha =>
+    simp only [VExpr.liftN_app]
+    exact ⟨ihf h.1, iha h.2⟩
+  | lam _ _ ihA ihe =>
+    simp only [VExpr.liftN_lam]
+    exact ⟨ihA h.1, ihe h.2⟩
+  | forallE _ _ ihA ihB =>
+    simp only [VExpr.liftN_forallE]
+    exact ⟨ihA h.1, ihB h.2⟩
+
+private theorem exprLevelWF_inst {n k : ℕ} {e e₀ : VExpr}
+    (he : ExprLevelWF n e) (he₀ : ExprLevelWF n e₀) :
+    ExprLevelWF n (e.inst e₀ k) := by
+  induction e generalizing k with
+  | bvar _ =>
+    simp only [VExpr.inst_bvar]
+    split
+    · trivial
+    · split
+      · exact exprLevelWF_liftN he₀
+      · trivial
+  | sort _ => simpa only [VExpr.inst_sort] using he
+  | const _ _ => simpa only [VExpr.inst_const] using he
+  | app _ _ ihf iha =>
+    simp only [VExpr.inst_app]
+    exact ⟨ihf he.1, iha he.2⟩
+  | lam _ _ ihA ihe =>
+    simp only [VExpr.inst_lam]
+    exact ⟨ihA he.1, ihe he.2⟩
+  | forallE _ _ ihA ihB =>
+    simp only [VExpr.inst_forallE]
+    exact ⟨ihA he.1, ihB he.2⟩
+
+private theorem exprLevelWF_instL {n : ℕ} (e : VExpr) {ls : List VLevel}
+    (hls : ∀ l ∈ ls, l.WF n) : ExprLevelWF n (e.instL ls) := by
+  induction e with
+  | bvar _ => simp only [VExpr.instL_bvar]; trivial
+  | sort _ => simp only [VExpr.instL_sort]; exact VLevel.wf_inst hls
+  | const _ _ =>
+    simp only [VExpr.instL_const]
+    intro l hl
+    rcases List.mem_map.mp hl with ⟨l₀, _, rfl⟩
+    exact VLevel.wf_inst hls
+  | app _ _ ihf iha =>
+    simp only [VExpr.instL_app]
+    exact ⟨ihf, iha⟩
+  | lam _ _ ihA ihe =>
+    simp only [VExpr.instL_lam]
+    exact ⟨ihA, ihe⟩
+  | forallE _ _ ihA ihB =>
+    simp only [VExpr.instL_forallE]
+    exact ⟨ihA, ihB⟩
+
+private theorem lookup_exprLevelWF {n i : ℕ} {Γ : List VExpr} {A : VExpr}
+    (hΓ : ∀ T ∈ Γ, ExprLevelWF n T) (hL : Lookup Γ i A) : ExprLevelWF n A := by
+  induction hL with
+  | @zero A' Γ' =>
+    exact exprLevelWF_liftN (hΓ A' (by simp))
+  | @succ B' _ _ _ _ ih =>
+    exact exprLevelWF_liftN (ih (fun T hT ↦ hΓ T (by simp [hT])))
+
+private theorem isDefEq_exprLevelWF {E : VEnv} {n : ℕ} {Γ : List VExpr} {e₁ e₂ A : VExpr}
+    (hΓ : ∀ T ∈ Γ, ExprLevelWF n T) (h : E.IsDefEq n Γ e₁ e₂ A) :
+    ExprLevelWF n e₁ ∧ ExprLevelWF n e₂ ∧ ExprLevelWF n A := by
+  induction h with
+  | bvar hL => exact ⟨trivial, trivial, lookup_exprLevelWF hΓ hL⟩
+  | symm _ ih =>
+    rcases ih hΓ with ⟨h1, h2, hA⟩
+    exact ⟨h2, h1, hA⟩
+  | trans _ _ ih₁ ih₂ =>
+    rcases ih₁ hΓ with ⟨h1, _, hA⟩
+    rcases ih₂ hΓ with ⟨_, h3, _⟩
+    exact ⟨h1, h3, hA⟩
+  | sortDF h₁ h₂ _ => exact ⟨h₁, h₂, (VLevel.wf_succ n _).mpr h₁⟩
+  | constDF _ h₁ h₂ _ _ => exact ⟨h₁, h₂, exprLevelWF_instL _ h₁⟩
+  | @lamDF Γ' A' _ _ _ _ _ _ _ ih₁ ih₂ =>
+    rcases ih₁ hΓ with ⟨hA, hA', _⟩
+    have hΓ' : ∀ T ∈ (A' :: Γ'), ExprLevelWF n T := by
+      intro T hT
+      rcases List.mem_cons.mp hT with rfl | hT'
+      · exact hA
+      · exact hΓ T hT'
+    rcases ih₂ hΓ' with ⟨he₁, he₂, hB⟩
+    exact ⟨⟨hA, he₁⟩, ⟨hA', he₂⟩, ⟨hA, hB⟩⟩
+  | @forallEDF Γ' A' _ _ _ _ _ _ _ ih₁ ih₂ =>
+    rcases ih₁ hΓ with ⟨hA, hA', hl₁⟩
+    have hΓ' : ∀ T ∈ (A' :: Γ'), ExprLevelWF n T := by
+      intro T hT
+      rcases List.mem_cons.mp hT with rfl | hT'
+      · exact hA
+      · exact hΓ T hT'
+    rcases ih₂ hΓ' with ⟨hB, hB', hl₂⟩
+    exact ⟨⟨hA, hB⟩, ⟨hA', hB'⟩, VLevel.WF.imax hl₁ hl₂⟩
+  | appDF _ _ ih₁ ih₂ =>
+    rcases ih₁ hΓ with ⟨hf₁, hf₂, hAB⟩
+    rcases ih₂ hΓ with ⟨ha₁, ha₂, _⟩
+    exact ⟨⟨hf₁, ha₁⟩, ⟨hf₂, ha₂⟩, exprLevelWF_inst hAB.2 ha₁⟩
+  | defeqDF _ _ ih₁ ih₂ =>
+    rcases ih₁ hΓ with ⟨_, hB, _⟩
+    rcases ih₂ hΓ with ⟨he₁, he₂, _⟩
+    exact ⟨he₁, he₂, hB⟩
+  | @beta Γ' A' _ _ _ _ _ ih₁ ih₂ =>
+    rcases ih₂ hΓ with ⟨he', _, hA⟩
+    have hΓ' : ∀ T ∈ (A' :: Γ'), ExprLevelWF n T := by
+      intro T hT
+      rcases List.mem_cons.mp hT with rfl | hT'
+      · exact hA
+      · exact hΓ T hT'
+    rcases ih₁ hΓ' with ⟨he, _, hB⟩
+    exact ⟨⟨⟨hA, he⟩, he'⟩, exprLevelWF_inst he he', exprLevelWF_inst hB he'⟩
+  | eta _ ih =>
+    rcases ih hΓ with ⟨he, _, hAB⟩
+    exact ⟨⟨hAB.1, ⟨exprLevelWF_liftN he, trivial⟩⟩, he, hAB⟩
+  | proofIrrel _ _ _ _ ih₂ ih₃ =>
+    rcases ih₂ hΓ with ⟨hh, _, hp⟩
+    rcases ih₃ hΓ with ⟨hh', _, _⟩
+    exact ⟨hh, hh', hp⟩
+  | extra _ hls _ =>
+    exact ⟨exprLevelWF_instL _ hls, exprLevelWF_instL _ hls, exprLevelWF_instL _ hls⟩
+
+private theorem level_inst_paramList {n : ℕ} {l : VLevel} (hl : l.WF n) :
+    l.inst (VEnv.paramList n) = l := by
+  induction l with
+  | zero => simp only [VLevel.inst_zero]
+  | succ _ ih =>
+    simp only [VLevel.inst_succ]
+    exact congrArg VLevel.succ (ih ((VLevel.wf_succ n _).mp hl))
+  | max _ _ ih₁ ih₂ =>
+    rcases (VLevel.wf_max_iff n _ _).mp hl with ⟨h1, h2⟩
+    simp only [VLevel.inst_max]
+    exact congrArg₂ VLevel.max (ih₁ h1) (ih₂ h2)
+  | imax _ _ ih₁ ih₂ =>
+    rcases (VLevel.wf_imax_iff n _ _).mp hl with ⟨h1, h2⟩
+    simp only [VLevel.inst_imax]
+    exact congrArg₂ VLevel.imax (ih₁ h1) (ih₂ h2)
+  | param i =>
+    have hi : i < n := (VLevel.wf_param n i).mp hl
+    simp only [VLevel.inst_param, VEnv.paramList, List.getD_eq_getElem?_getD,
+      List.getElem?_map, List.getElem?_range hi, Option.map_some, Option.getD_some]
+
+private theorem expr_instL_paramList {n : ℕ} {e : VExpr} (he : ExprLevelWF n e) :
+    e.instL (VEnv.paramList n) = e := by
+  induction e with
+  | bvar _ => simp only [VExpr.instL_bvar]
+  | sort _ =>
+    simp only [VExpr.instL_sort]
+    exact congrArg VExpr.sort (level_inst_paramList he)
+  | const c ls =>
+    simp only [VExpr.instL_const]
+    congr 1
+    induction ls with
+    | nil => rfl
+    | cons l ls ih =>
+      exact congrArg₂ List.cons (level_inst_paramList (he l (by simp)))
+        (ih (fun l' hl' ↦ he l' (by simp [hl'])))
+  | app _ _ ihf iha =>
+    simp only [VExpr.instL_app]
+    exact congrArg₂ VExpr.app (ihf he.1) (iha he.2)
+  | lam _ _ ihA ihe =>
+    simp only [VExpr.instL_lam]
+    exact congrArg₂ VExpr.lam (ihA he.1) (ihe he.2)
+  | forallE _ _ ihA ihB =>
+    simp only [VExpr.instL_forallE]
+    exact congrArg₂ VExpr.forallE (ihA he.1) (ihB he.2)
+
+private theorem isType_empty_instL_paramList {E : VEnv} {n : ℕ} {α : VExpr}
+    (h : E.IsType n [] α) : α.instL (VEnv.paramList n) = α := by
+  rcases (VEnv.isType_iff).mp h with ⟨_, hl⟩
+  have hwf := (isDefEq_exprLevelWF (fun _ h ↦ by cases h) ((VEnv.hasType_iff).mp hl)).1
+  exact expr_instL_paramList hwf
+
 /-- Adding a well-formed declaration extends the global environment monotonically. -/
 theorem le_add {E : VEnv} {d : VDecl} (hd : d.WF E) : E.LE (d.add E) := by
   cases d with
@@ -488,7 +669,8 @@ theorem add_ordered {E : VEnv} {d : VDecl} (hE : E.Ordered) (hd : d.WF E) :
   | axiomDecl c n α => exact .const hE hd.1 hd.2
   | opaqueDecl c n α e => exact .const hE hd.1 hd.2.1
   | defDecl c n α e =>
-    rcases hd with ⟨hnone, hty, hval, hinst⟩
+    rcases hd with ⟨hnone, hty, hval⟩
+    have hinst : α.instL (VEnv.paramList n) = α := isType_empty_instL_paramList hty
     have hE1 : (E.addConst c ⟨n, α⟩).Ordered := .const hE hnone hty
     have hLE : E.LE (E.addConst c ⟨n, α⟩) := VEnv.le_addConst ⟨n, α⟩ hnone
     have hc : (E.addConst c ⟨n, α⟩).HasType n [] (.const c (VEnv.paramList n)) α := by

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ittetsu Uchiyama, Chihiro Tsutake, Keita
    Takahashi, Toshiaki Fujii, "Holographic Phase Retrieval via Wirtinger Flow: Cartesian Form
-   with Auxiliary Amplitude", arXiv:2403.10560 (v1), https://arxiv.org/abs/2403.10560, DOI:
+   with Auxiliary Amplitude", arXiv:2403.10560 (v3), https://arxiv.org/abs/2403.10560, DOI:
    https://doi.org/10.1364/OE.523855. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Topology.Algebra.Order.LiminfLimsup
 # Geometrical Analysis, Gradient Bounds, and FFT Implementation of WFCF
 
 This module formalizes Section 3.2, Algorithm 1, and Appendix B of Uchiyama, Tsutake, Takahashi,
-and Fujii (`arXiv:2403.10560v1`):
+and Fujii (`arXiv:2403.10560v3`):
 
 1. **WFCF iteration (`\eqref{eq:WFCF}`)**: `wfcfStep` and `wfcfIter` defining
    $c_n[\tau+1] = c_n[\tau] - \alpha \frac{\partial L}{\partial \bar{c}_n}(\boldsymbol{c}[\tau])$.

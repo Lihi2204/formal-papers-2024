@@ -437,13 +437,7 @@ theorem nonVacuity_gaussian_crra_joint :
       hIndep hU_conc hU_mono (by linarith) (le_refl 27) (by norm_num : (1 / 2 : ℝ) ∈ Icc 0 1)
       (by norm_num : (1 / 2 : ℝ) < 1) hβ₁_le hR_nn (fun _ ↦ integrable_const 27)
       (fun _ _ ↦ by simp [probReal_univ]) (fun _ _ ↦ by simp [probReal_univ])
-      hint hint₀ hint₁
-      (by
-        change (1 / 2 : ℝ) * (U (25 + 27 - 16) - U (25 - 16)) ≤ Δdeny
-        rw [show (25 : ℝ) + 27 - 16 = 36 by norm_num, show (25 : ℝ) - 16 = 9 by norm_num,
-          hU36, hU9, hΔdeny]
-        norm_num)
-      hq₀ hopt
+      hint hint₀ hint₁ hq₀ hopt
     exact ⟨1 / 6, hq₀, by norm_num, hopt, hq_le, hfdr_pos, hfdr_lt, hcor⟩
   · exact thmBound_sharpness hQ₀ hQ₁ measurable_gaussianMeanPValue measurable_const hStoch hIndep
       hU_mono (1 / 2) hR_nn hint hint₀ hint₁ hcov₀ hcov₁ hpow (by linarith)
@@ -658,7 +652,7 @@ theorem nonVacuity_stochasticReward_joint :
       (by norm_num : (1 / 2 : ℝ) < 1) hβ₁_le hR_nn hR_int
       (fun θ hθ ↦ by obtain rfl : θ = false := (by simpa [H] using hθ); exact hmean₀.le)
       (fun θ hθ ↦ by obtain rfl : θ = true := (by simpa [H] using hθ); exact hmean₁.le)
-      hU_int hint₀ hint₁ (le_of_lt hjensen_lt) hq₀ hopt
+      hU_int hint₀ hint₁ hq₀ hopt
     exact ⟨1 / 4, hq₀, by norm_num, hopt, hq_le, hfdr_pos, hfdr_lt, hcor⟩
   · exact thmBound_sharpness hQ₀ hQ₁ hX_meas hR_meas hStoch hIndep hU_mono (1 / 2) hR_nn hU_int
       hint₀ hint₁ hcov₀ hcov₁ hpow (by linarith) (le_of_lt hideal_lt) (le_of_lt hnondeg_lt)

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daiki Suruga, "Direct sum theorems beyond
-   query complexity", arXiv:2408.15570, https://arxiv.org/abs/2408.15570, DOI:
+   query complexity", arXiv:2408.15570v1, https://arxiv.org/abs/2408.15570, DOI:
    https://doi.org/10.1109/ISIT63088.2025.11195428. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -126,7 +126,7 @@ noncomputable def fin3NoisyDistProblem : DistProblem (DFin 3) (Option (DFin 3)) 
     simp [herr, hε.le]
 
 /-- **Counterexample to literal `Lem_conti_0_CD` for stochastic classical oracles**
-(`Proof_continuity.tex:44–53`, `arXiv:2408.15570`): `fin3NoisyDistProblem` satisfies all standing
+(`Proof_continuity.tex:44–53`, `arXiv:2408.15570v1`): `fin3NoisyDistProblem` satisfies all standing
 hypotheses (`|Θ| = 3`, non-trivial uniform prior with `μ_min = 1 / 3`, `[P_D, 0] ≠ ∅`), and at
 `α = 0`, `ε = 1 / 100` obeys `0 < ε`, `√ε = 1 / 10 < 1 / 3 = μ_min`, yet
 `D̄([P_D, 0]) = 5 / 3 > 7 / 6 ≥ D̄([P_D, ε]) + √ε · D̄([P_D, α / √ε])`. -/
@@ -876,7 +876,7 @@ theorem noisyReveal_specs (m : ℕ) [NeZero m] {η : ℝ} (hη0 : 0 < η) (hη1 
   exact ⟨hnontriv, ⟨_, hπ₀_R⟩, ⟨_, hπ₀_D⟩, hPR0, hPD0, hPRη, hPDη, hPRJ, hPDJ⟩
 
 /-- **Counterexample to literal `Lem_conti_0_CR` for stochastic classical oracles**
-(`Proof_continuity.tex:116–126`, `arXiv:2408.15570`): the `3`-bit problem
+(`Proof_continuity.tex:116–126`, `arXiv:2408.15570v1`): the `3`-bit problem
 `noisyRevealRandProblem 3` (`|Θ| = 8`) satisfies `[P_R, 0] ≠ ∅`, and at `δ = 1 / 2 ∈ (0, 1)`,
 `ε = 1 / 10000 ∈ (0, (δ / (4 |Θ|))^2)` obeys `(1 - δ) · R̄([P_R, 0]) = 3 / 2 > 1 ≥ R̄([P_R, ε])`. -/
 theorem not_lem_conti_0_cr_stochastic :

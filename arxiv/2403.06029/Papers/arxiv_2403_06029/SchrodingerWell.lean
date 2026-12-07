@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Zuyev, Lihong Feng, Peter Benner,
    "Estimates of the Kolmogorov n-width for nonlinear transformations with application to
-   distributed-parameter control systems", arXiv:2403.06029 (v1),
+   distributed-parameter control systems", arXiv:2403.06029 (v2),
    https://arxiv.org/abs/2403.06029, DOI: https://doi.org/10.1109/LCSYS.2024.3418314. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -16,6 +16,7 @@ public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.InnerProductSpace.l2Space
 public import Mathlib.MeasureTheory.Function.L2Space
+public import PaperLib.Analysis.Sobolev.IntervalComplexH2
 public import Papers.arxiv_2403_06029.BilinearReachable
 public import TauCeti.Analysis.Semigroups.Group.Unitary
 
@@ -32,7 +33,7 @@ import TauCeti.MeasureTheory.Function.LocallyIntegrable
 
 This module formalizes Section 6 (`sec_schrodinger`, lines 607–665) of Alexander Zuyev, Lihong Feng,
 and Peter Benner, *Estimates of the Kolmogorov n-width for nonlinear transformations with
-application to distributed-parameter control systems* (`arXiv:2403.06029v1`).
+application to distributed-parameter control systems* (`arXiv:2403.06029v2`).
 
 We work on the complex Hilbert space $H = L^2((0, 1); \mathbb{C})$ (`SchrodingerState`), construct
 the Dirichlet eigenvalues $\lambda_k = \pi^2 (k + 1)^2$ and orthonormal eigenbasis
@@ -42,36 +43,39 @@ $A\phi = i \phi''$ on $H^2((0, 1); \mathbb{C}) \cap H^1_0((0, 1); \mathbb{C})$, 
 bounded $L^\infty((0, 1); \mathbb{C})$ multiplication control operator $B\phi = i\mu\phi$ with
 exact operator norm $\|B\| = \|\mu\|_{L^\infty(0, 1)}$, and establish the repaired Corollary 2
 (`dn_schrodinger`) estimating the Kolmogorov $n$-width of the bilinear reachable set
-$\mathcal{R}_T(\phi_0)$. All results are proved under standard Lean axioms.
+$\mathcal{R}_T(\phi_0)$ for both real and complex affine widths. All results are proved under
+standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2403.06029».SchrodingerState`: complex Hilbert space $L^2((0, 1); \mathbb{C})$.
-* `Papers.«arxiv-2403.06029».schrodingerEigVal`,
-  `Papers.«arxiv-2403.06029».schrodingerEigFun`,
-  `Papers.«arxiv-2403.06029».schrodingerEigVec`,
-  `Papers.«arxiv-2403.06029».orthonormal_schrodingerEigVec`,
-  `Papers.«arxiv-2403.06029».schrodingerHilbertBasis`: Dirichlet eigenvalues and complete
+* `Papers.arxiv_2403_06029.SchrodingerState`: complex Hilbert space $L^2((0, 1); \mathbb{C})$.
+* `Papers.arxiv_2403_06029.schrodingerEigVal`,
+  `Papers.arxiv_2403_06029.schrodingerEigFun`,
+  `Papers.arxiv_2403_06029.schrodingerEigVec`,
+  `Papers.arxiv_2403_06029.orthonormal_schrodingerEigVec`,
+  `Papers.arxiv_2403_06029.schrodingerHilbertBasis`: Dirichlet eigenvalues and complete
   orthonormal eigenbasis of $H$.
-* `Papers.«arxiv-2403.06029».schrodingerGroup`,
-  `Papers.«arxiv-2403.06029».schrodingerGroup_series`,
-  `Papers.«arxiv-2403.06029».schrodingerGroup_isUnitary`,
-  `Papers.«arxiv-2403.06029».norm_schrodingerGroup`,
-  `Papers.«arxiv-2403.06029».schrodingerGroup_hasGrowthBound`: unitary $C_0$-group
+* `Papers.arxiv_2403_06029.schrodingerGroup`,
+  `Papers.arxiv_2403_06029.schrodingerGroup_series`,
+  `Papers.arxiv_2403_06029.schrodingerGroup_isUnitary`,
+  `Papers.arxiv_2403_06029.norm_schrodingerGroup`,
+  `Papers.arxiv_2403_06029.schrodingerGroup_hasGrowthBound`: unitary $C_0$-group
   $\{e^{tA}\}_{t \in \mathbb{R}}$, spectral series expansion, unitarity, and growth bound $(0, 1)$.
-* `Papers.«arxiv-2403.06029».IsSchrodingerDomain`,
-  `Papers.«arxiv-2403.06029».schrodingerDiffOp`,
-  `Papers.«arxiv-2403.06029».schrodingerDiffOp_schrodingerEigFun`,
-  `Papers.«arxiv-2403.06029».hasDerivAt_schrodingerGroup_eigVec`: differential operator
-  $A\phi = i\phi''$ and eigenfunction generator action.
-* `Papers.«arxiv-2403.06029».schrodingerControlOp`,
-  `Papers.«arxiv-2403.06029».norm_schrodingerControlOp`,
-  `Papers.«arxiv-2403.06029».affineKolmogorovWidth_schrodingerReachableSet_le`: bounded control
-  operator $B\phi = i\mu\phi$ with $\|B\| = \|\mu\|_{L^\infty(0, 1)}$ and repaired Corollary 2
-  (`dn_schrodinger`).
+* `Papers.arxiv_2403_06029.IsSchrodingerDomain`,
+  `Papers.arxiv_2403_06029.schrodingerDiffOp`,
+  `Papers.arxiv_2403_06029.schrodingerDiffOp_schrodingerEigFun`,
+  `Papers.arxiv_2403_06029.hasDerivAt_schrodingerGroup_of_isSchrodingerDomain`:
+  Sobolev domain $D(A) = H^2((0, 1); \mathbb{C}) \cap H^1_0((0, 1); \mathbb{C})$, differential
+  operator $A\phi = i\phi''$, eigenmode eigenvalues, and full infinitesimal generator proof.
+* `Papers.arxiv_2403_06029.schrodingerControlOp`,
+  `Papers.arxiv_2403_06029.norm_schrodingerControlOp`,
+  `Papers.arxiv_2403_06029.affineKolmogorovWidth_schrodingerReachableSet_le`,
+  `Papers.arxiv_2403_06029.affineKolmogorovWidth_complex_schrodingerReachableSet_le`: bounded
+  control operator $B\phi = i\mu\phi$ with $\|B\| = \|\mu\|_{L^\infty(0, 1)}$ and repaired
+  Corollary 2 (`dn_schrodinger`) for real and complex affine Kolmogorov widths.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -88,6 +92,7 @@ abbrev SchrodingerState :=
   MeasureTheory.Lp ℂ 2 (MeasureTheory.volume.restrict (Set.Ioo (0 : ℝ) 1))
 
 /-- Dirichlet Laplacian eigenvalues $\lambda_{k+1} = \pi^2 (k + 1)^2$ (0-indexed by `k : ℕ`). -/
+@[expose]
 def schrodingerEigVal (k : ℕ) : ℝ :=
   (Real.pi * (k + 1 : ℕ)) ^ 2
 
@@ -105,6 +110,7 @@ private def schrodingerRealEigFun (k : ℕ) (z : ℝ) : ℝ :=
 
 /-- Normalized Dirichlet eigenfunctions $\phi_{k+1}(z) = \sqrt{2} \sin(\pi (k + 1) z)$ viewed as
 complex-valued functions on `ℝ` (0-indexed by `k : ℕ`). -/
+@[expose]
 def schrodingerEigFun (k : ℕ) (z : ℝ) : ℂ :=
   Real.sqrt 2 * Real.sin (Real.pi * (k + 1 : ℕ) * z)
 
@@ -128,6 +134,7 @@ theorem memLp_schrodingerEigFun (k : ℕ) :
     isCompact_Icc measurableSet_Ioo Set.Ioo_subset_Icc_self 2
 
 /-- The `k`-th normalized Dirichlet eigenfunction embedded into `SchrodingerState`. -/
+@[expose]
 def schrodingerEigVec (k : ℕ) : SchrodingerState :=
   (memLp_schrodingerEigFun k).toLp (schrodingerEigFun k)
 
@@ -422,6 +429,7 @@ theorem continuousAt_schrodingerUnitary_zero (φ : SchrodingerState) :
 /-- Strongly continuous unitary group $\{e^{tA}\}_{t \in \mathbb{R}}$ on
 $H = L^2((0, 1); \mathbb{C})$ governing the free Schrödinger evolution
 $i \partial_t \psi = -\partial_z^2 \psi$. -/
+@[expose]
 def schrodingerGroup : TauCeti.Semigroups.StronglyContinuousGroup SchrodingerState where
   toFun t := (schrodingerUnitary t).restrictScalars ℝ
   map_zero' := by
@@ -468,24 +476,46 @@ $\omega = 0$, $M = 1$. -/
 theorem schrodingerGroup_hasGrowthBound : schrodingerGroup.toSemigroup.HasGrowthBound 0 1 :=
   schrodingerGroup_isUnitary.hasGrowthBound_zero_one.toSemigroup
 
-/-- Smooth core/domain $H^2((0, 1); \mathbb{C}) \cap H^1_0((0, 1); \mathbb{C})$ of $C^2$ functions
-vanishing at the boundary points $z = 0$ and $z = 1$. -/
-def IsSchrodingerDomain (φ : ℝ → ℂ) : Prop :=
-  ContDiff ℝ 2 φ ∧ φ 0 = 0 ∧ φ 1 = 0
+/-- Sobolev domain $D(A) = H^2((0, 1); \mathbb{C}) \cap H^1_0((0, 1); \mathbb{C})$ viewed as a
+complex `Submodule` of `SchrodingerState = L²((0, 1); ℂ)` (line 642). -/
+@[expose]
+def IsSchrodingerDomain (φ : SchrodingerState) : Prop :=
+  φ ∈ MeasureTheory.h2DirichletLpSubmodule 0 1
 
-@[simp]
-theorem isSchrodingerDomain_iff (φ : ℝ → ℂ) :
-    IsSchrodingerDomain φ ↔ ContDiff ℝ 2 φ ∧ φ 0 = 0 ∧ φ 1 = 0 :=
-  Iff.rfl
+theorem isSchrodingerDomain_iff (φ : SchrodingerState) :
+    IsSchrodingerDomain φ ↔
+      ∃ w : ℝ → ℂ, MeasureTheory.IsInH2Interval 0 1 w ∧ w 0 = 0 ∧ w 1 = 0 ∧
+        (φ : ℝ → ℂ) =ᵐ[MeasureTheory.volume.restrict (Set.Ioo (0 : ℝ) 1)] w :=
+  MeasureTheory.mem_h2DirichletLpSubmodule_iff_of_lt zero_lt_one
 
-/-- Spatial differential operator $(A\phi)(z) = i \frac{d^2 \phi}{dz^2}(z)$ of the free
-Schrödinger equation (line 643). -/
-def schrodingerDiffOp (φ : ℝ → ℂ) (z : ℝ) : ℂ :=
-  Complex.I * deriv^[2] φ z
+/-- Spatial differential operator $A : D(A) \to L^2((0, 1); \mathbb{C})$,
+$(A\phi)(z) = i \frac{d^2 \phi}{dz^2}(z)$ defined via the weak second derivative on
+$H^2((0, 1); \mathbb{C}) \cap H^1_0((0, 1); \mathbb{C})$ (lines 642–643). -/
+@[expose]
+def schrodingerDiffOp :
+    ↥(MeasureTheory.h2DirichletLpSubmodule 0 1) →ₗ[ℂ] SchrodingerState where
+  toFun φ := Complex.I • MeasureTheory.h2SecondDerivLp 0 1
+    ⟨φ.1, MeasureTheory.h2DirichletLpSubmodule_le_h2IntervalLpSubmodule 0 1 φ.2⟩
+  map_add' φ ψ := by
+    have hadd := (MeasureTheory.h2SecondDerivLp 0 1).map_add
+      ⟨φ.1, MeasureTheory.h2DirichletLpSubmodule_le_h2IntervalLpSubmodule 0 1 φ.2⟩
+      ⟨ψ.1, MeasureTheory.h2DirichletLpSubmodule_le_h2IntervalLpSubmodule 0 1 ψ.2⟩
+    change Complex.I • MeasureTheory.h2SecondDerivLp 0 1
+      (⟨φ.1, MeasureTheory.h2DirichletLpSubmodule_le_h2IntervalLpSubmodule 0 1 φ.2⟩ +
+       ⟨ψ.1, MeasureTheory.h2DirichletLpSubmodule_le_h2IntervalLpSubmodule 0 1 ψ.2⟩) = _
+    rw [hadd, smul_add]
+  map_smul' c φ := by
+    have hsm := (MeasureTheory.h2SecondDerivLp 0 1).map_smul c
+      ⟨φ.1, MeasureTheory.h2DirichletLpSubmodule_le_h2IntervalLpSubmodule 0 1 φ.2⟩
+    change Complex.I • MeasureTheory.h2SecondDerivLp 0 1
+      (c • ⟨φ.1, MeasureTheory.h2DirichletLpSubmodule_le_h2IntervalLpSubmodule 0 1 φ.2⟩) = _
+    rw [hsm, smul_comm]
+    rfl
 
-@[simp]
-theorem schrodingerDiffOp_apply (φ : ℝ → ℂ) (z : ℝ) :
-    schrodingerDiffOp φ z = Complex.I * deriv^[2] φ z :=
+theorem schrodingerDiffOp_apply (φ : SchrodingerState) (hφ : IsSchrodingerDomain φ) :
+    schrodingerDiffOp ⟨φ, hφ⟩ =
+      Complex.I • MeasureTheory.h2SecondDerivLp 0 1
+        ⟨φ, MeasureTheory.h2DirichletLpSubmodule_le_h2IntervalLpSubmodule 0 1 hφ⟩ :=
   rfl
 
 private theorem deriv_schrodingerEigFun (k : ℕ) (z : ℝ) :
@@ -524,28 +554,93 @@ private theorem deriv2_schrodingerEigFun (k : ℕ) (z : ℝ) :
   push_cast
   ring
 
-/-- Every Dirichlet eigenfunction `schrodingerEigFun k` lies in the domain $D(A)$. -/
-theorem isSchrodingerDomain_schrodingerEigFun (k : ℕ) :
-    IsSchrodingerDomain (schrodingerEigFun k) := by
-  refine ⟨?_, by simp [schrodingerEigFun], ?_⟩
-  · have hreal : ContDiff ℝ 2 (schrodingerRealEigFun k) := by
-      unfold schrodingerRealEigFun
-      fun_prop
-    have heq : schrodingerEigFun k = ⇑Complex.ofRealCLM ∘ schrodingerRealEigFun k :=
-      funext (schrodingerEigFun_eq_ofReal k)
-    rw [heq]
-    exact Complex.ofRealCLM.contDiff.comp hreal
-  · simp only [schrodingerEigFun_apply, mul_one]
-    have hsin : Real.sin (Real.pi * ((k + 1 : ℕ) : ℝ)) = 0 := by
-      simpa [mul_comm] using Real.sin_nat_mul_pi (k + 1)
-    rw [hsin, Complex.ofReal_zero, mul_zero]
+/-- Boundary values $\phi_k(0) = \phi_k(1) = 0$ for every Dirichlet eigenfunction. -/
+theorem schrodingerEigFun_boundary (k : ℕ) :
+    schrodingerEigFun k 0 = 0 ∧ schrodingerEigFun k 1 = 0 := by
+  refine ⟨by simp [schrodingerEigFun], ?_⟩
+  simp only [schrodingerEigFun_apply, mul_one]
+  have hsin : Real.sin (Real.pi * ((k + 1 : ℕ) : ℝ)) = 0 := by
+    simpa [mul_comm] using Real.sin_nat_mul_pi (k + 1)
+  rw [hsin, Complex.ofReal_zero, mul_zero]
 
-/-- Eigenvalue equation $A \phi_k = -i \lambda_k \phi_k$ for the differential operator
-$A\phi = i\phi''$. -/
-theorem schrodingerDiffOp_schrodingerEigFun (k : ℕ) (z : ℝ) :
-    schrodingerDiffOp (schrodingerEigFun k) z =
-      (-Complex.I * schrodingerEigVal k) * schrodingerEigFun k z := by
-  rw [schrodingerDiffOp_apply, deriv2_schrodingerEigFun]
+/-- Classical $C^2([0, 1])$ lifting into the Sobolev domain
+$D(A) = H^2((0, 1); \mathbb{C}) \cap H^1_0((0, 1); \mathbb{C})$: any $C^2([0, 1]; \mathbb{C})$
+function vanishing at $0$ and $1$ belongs to `h2DirichletLpSubmodule 0 1`, with
+`schrodingerDiffOp` equal almost everywhere on `(0, 1)` to `i * iteratedDerivWithin 2 f [0, 1]`. -/
+theorem isSchrodingerDomain_of_contDiffOn {f : ℝ → ℂ}
+    (hf : ContDiffOn ℝ 2 f (Set.Icc 0 1)) (hf0 : f 0 = 0) (hf1 : f 1 = 0) :
+    ∃ (hf_mem : MeasureTheory.MemLp f 2 (MeasureTheory.volume.restrict (Set.Ioo (0 : ℝ) 1)))
+      (hdom : IsSchrodingerDomain (hf_mem.toLp f)),
+      (schrodingerDiffOp ⟨hf_mem.toLp f, hdom⟩ : ℝ → ℂ) =ᵐ[
+        MeasureTheory.volume.restrict (Set.Ioo (0 : ℝ) 1)]
+        fun z ↦ Complex.I * iteratedDerivWithin 2 f (Set.Icc 0 1) z := by
+  have hf_mem : MeasureTheory.MemLp f 2 (MeasureTheory.volume.restrict (Set.Ioo (0 : ℝ) 1)) :=
+    hf.continuousOn.memLp_restrict_of_subset_isCompact isCompact_Icc measurableSet_Ioo
+      Set.Ioo_subset_Icc_self 2
+  have hw : MeasureTheory.IsInH2Interval 0 1 f := MeasureTheory.isInH2Interval_of_contDiffOn hf
+  have hdom : IsSchrodingerDomain (hf_mem.toLp f) :=
+    (isSchrodingerDomain_iff _).mpr ⟨f, hw, hf0, hf1, hf_mem.coeFn_toLp⟩
+  refine ⟨hf_mem, hdom, ?_⟩
+  have h2 := MeasureTheory.coeFn_h2SecondDerivLp
+    (MeasureTheory.h2DirichletLpSubmodule_le_h2IntervalLpSubmodule 0 1 hdom) hw hf_mem.coeFn_toLp
+  have hsm := Lp.coeFn_smul Complex.I (MeasureTheory.h2SecondDerivLp 0 1
+    ⟨hf_mem.toLp f, MeasureTheory.h2DirichletLpSubmodule_le_h2IntervalLpSubmodule 0 1 hdom⟩)
+  filter_upwards [hsm, h2, ae_restrict_mem measurableSet_Ioo] with z hzsm hz2 hmem_z
+  rw [schrodingerDiffOp_apply, hzsm, Pi.smul_apply, smul_eq_mul, hz2]
+  have hud : UniqueDiffOn ℝ (Set.Icc (0 : ℝ) 1) := uniqueDiffOn_Icc zero_lt_one
+  have hcf : ContDiffAt ℝ 2 f z :=
+    hf.contDiffAt (Filter.mem_of_superset (isOpen_Ioo.mem_nhds hmem_z) Set.Ioo_subset_Icc_self)
+  have hiter2 : iteratedDerivWithin 2 f (Set.Icc 0 1) z = deriv (deriv f) z := by
+    rw [iteratedDerivWithin_eq_iteratedDeriv hud hcf (Set.Ioo_subset_Icc_self hmem_z),
+      iteratedDeriv_eq_iterate]
+    rfl
+  have hderiv_eq : deriv f =ᶠ[𝓝 z] hw.derivRep := by
+    filter_upwards [isOpen_Ioo.mem_nhds hmem_z] with y hy
+    exact hw.deriv_eq_derivRep zero_lt_one hy
+  rw [hiter2, hderiv_eq.deriv_eq]
+
+/-- Every Dirichlet eigenfunction `schrodingerEigFun k` (embedded as `schrodingerEigVec k`) lies in
+the Sobolev domain $D(A) = H^2((0, 1); \mathbb{C}) \cap H^1_0((0, 1); \mathbb{C})$. -/
+theorem isSchrodingerDomain_schrodingerEigFun (k : ℕ) :
+    IsSchrodingerDomain (schrodingerEigVec k) := by
+  have hreal : ContDiff ℝ 2 (schrodingerRealEigFun k) := by
+    unfold schrodingerRealEigFun
+    fun_prop
+  have hcd : ContDiff ℝ 2 (schrodingerEigFun k) := by
+    rw [show schrodingerEigFun k = ⇑Complex.ofRealCLM ∘ schrodingerRealEigFun k from
+      funext (schrodingerEigFun_eq_ofReal k)]
+    exact Complex.ofRealCLM.contDiff.comp hreal
+  have hb := schrodingerEigFun_boundary k
+  obtain ⟨_, hdom, _⟩ := isSchrodingerDomain_of_contDiffOn hcd.contDiffOn hb.1 hb.2
+  simpa [schrodingerEigVec_def] using hdom
+
+/-- Eigenvalue equation $A \phi_k = -i \lambda_k \phi_k$ in $L^2((0, 1); \mathbb{C})$ for
+$A\phi = i\phi''$ on $H^2((0, 1); \mathbb{C}) \cap H^1_0((0, 1); \mathbb{C})$. -/
+theorem schrodingerDiffOp_schrodingerEigFun (k : ℕ) :
+    schrodingerDiffOp ⟨schrodingerEigVec k, isSchrodingerDomain_schrodingerEigFun k⟩ =
+      (-Complex.I * schrodingerEigVal k) • schrodingerEigVec k := by
+  have hreal : ContDiff ℝ 2 (schrodingerRealEigFun k) := by
+    unfold schrodingerRealEigFun
+    fun_prop
+  have hcd : ContDiff ℝ 2 (schrodingerEigFun k) := by
+    rw [show schrodingerEigFun k = ⇑Complex.ofRealCLM ∘ schrodingerRealEigFun k from
+      funext (schrodingerEigFun_eq_ofReal k)]
+    exact Complex.ofRealCLM.contDiff.comp hreal
+  have hb := schrodingerEigFun_boundary k
+  obtain ⟨hmem, hdom, hdiff⟩ := isSchrodingerDomain_of_contDiffOn hcd.contDiffOn hb.1 hb.2
+  apply Lp.ext
+  filter_upwards [hdiff, schrodingerEigVec_coeFn k,
+    Lp.coeFn_smul (-Complex.I * (schrodingerEigVal k : ℂ)) (schrodingerEigVec k),
+    ae_restrict_mem measurableSet_Ioo] with z hzd hcoe hsm hmem_z
+  have hud : UniqueDiffOn ℝ (Set.Icc (0 : ℝ) 1) := uniqueDiffOn_Icc zero_lt_one
+  have hiter2 : iteratedDerivWithin 2 (schrodingerEigFun k) (Set.Icc 0 1) z =
+      deriv^[2] (schrodingerEigFun k) z := by
+    rw [iteratedDerivWithin_eq_iteratedDeriv hud hcd.contDiffAt (Set.Ioo_subset_Icc_self hmem_z),
+      iteratedDeriv_eq_iterate]
+  have h1 : (schrodingerDiffOp ⟨schrodingerEigVec k, isSchrodingerDomain_schrodingerEigFun k⟩ :
+      ℝ → ℂ) z = Complex.I * iteratedDerivWithin 2 (schrodingerEigFun k) (Set.Icc 0 1) z := by
+    simpa [schrodingerEigVec_def] using hzd
+  rw [h1, hiter2, deriv2_schrodingerEigFun, hsm, Pi.smul_apply, smul_eq_mul, hcoe]
   ring
 
 theorem schrodingerGroup_eigVec (t : ℝ) (k : ℕ) :
@@ -576,6 +671,155 @@ theorem hasDerivAt_schrodingerGroup_eigVec (k : ℕ) :
   have hd_exp := (Complex.hasDerivAt_exp _).comp (0 : ℝ) hd_arg
   have hd_smul := hd_exp.smul_const (schrodingerEigVec k)
   simpa using hd_smul
+
+private theorem schrodingerHilbertBasis_repr_schrodingerDiffOp
+    {φ : SchrodingerState} (hφ : IsSchrodingerDomain φ) (k : ℕ) :
+    schrodingerHilbertBasis.repr (schrodingerDiffOp ⟨φ, hφ⟩) k =
+      (-Complex.I * schrodingerEigVal k) * schrodingerHilbertBasis.repr φ k := by
+  rw [schrodingerHilbertBasis.repr_apply_apply, schrodingerHilbertBasis_apply,
+    schrodingerDiffOp_apply, inner_smul_right]
+  have hsymm := MeasureTheory.inner_neg_h2SecondDerivLp_symm zero_le_one
+    (isSchrodingerDomain_schrodingerEigFun k) hφ
+  simp only [inner_neg_left, inner_neg_right, neg_inj] at hsymm
+  rw [← hsymm]
+  have heig : -Complex.I • schrodingerDiffOp
+      ⟨schrodingerEigVec k, isSchrodingerDomain_schrodingerEigFun k⟩ =
+      MeasureTheory.h2SecondDerivLp 0 1
+        ⟨schrodingerEigVec k,
+          MeasureTheory.h2DirichletLpSubmodule_le_h2IntervalLpSubmodule 0 1
+            (isSchrodingerDomain_schrodingerEigFun k)⟩ := by
+    rw [schrodingerDiffOp_apply, smul_smul]
+    simp
+  rw [← heig, schrodingerDiffOp_schrodingerEigFun, smul_smul, inner_smul_left]
+  have hval : (-Complex.I * (-Complex.I * (schrodingerEigVal k : ℂ))) =
+      (-(schrodingerEigVal k : ℝ) : ℂ) := by
+    calc
+      -Complex.I * (-Complex.I * (schrodingerEigVal k : ℂ)) =
+          (Complex.I * Complex.I) * (schrodingerEigVal k : ℂ) := by ring
+      _ = (-1) * (schrodingerEigVal k : ℂ) := by rw [Complex.I_mul_I]
+      _ = (-(schrodingerEigVal k : ℝ) : ℂ) := by ring
+  rw [hval, map_neg, Complex.conj_ofReal, schrodingerHilbertBasis.repr_apply_apply,
+    schrodingerHilbertBasis_apply]
+  ring
+
+/-- Infinitesimal generator differentiability: for every state $\phi \in D(A) =
+H^2((0, 1); \mathbb{C}) \cap H^1_0((0, 1); \mathbb{C})$, the unitary group orbit
+$t \mapsto e^{tA}\phi$ is differentiable at $t = 0$ with derivative $A\phi = i\phi''$. -/
+theorem hasDerivAt_schrodingerGroup_of_isSchrodingerDomain
+    {φ : SchrodingerState} (hφ : IsSchrodingerDomain φ) :
+    HasDerivAt (fun t : ℝ ↦ schrodingerGroup t φ) (schrodingerDiffOp ⟨φ, hφ⟩) 0 := by
+  rw [hasDerivAt_iff_tendsto_slope_zero, Metric.tendsto_nhds]
+  intro ε hε
+  let Aφ := schrodingerDiffOp ⟨φ, hφ⟩
+  let c : ℕ → ℂ := fun k ↦ schrodingerHilbertBasis.repr φ k
+  let d : ℕ → ℂ := fun k ↦ schrodingerHilbertBasis.repr Aφ k
+  have hsum_d : Summable fun k : ℕ ↦ ‖d k‖ ^ 2 := by
+    simpa [d, Real.rpow_two] using
+      (lp.memℓp (schrodingerHilbertBasis.repr Aφ)).summable
+        (by norm_num : (0 : ℝ) < (2 : ℝ≥0∞).toReal)
+  have hdom : Summable fun k : ℕ ↦ 4 * ‖d k‖ ^ 2 := hsum_d.mul_left 4
+  let q : ℝ → ℕ → ℂ := fun t k ↦
+    ((t⁻¹ : ℂ) * (schrodingerPhase t k - 1) - (-Complex.I * schrodingerEigVal k)) * c k
+  have htend_sq : Tendsto (fun t : ℝ ↦ ∑' k : ℕ, ‖q t k‖ ^ 2) (𝓝[≠] 0) (𝓝 0) := by
+    have h0 : (∑' _ : ℕ, (0 : ℝ)) = 0 := tsum_zero
+    conv_rhs => rw [← h0]
+    refine tendsto_tsum_of_dominated_convergence (G := ℝ) (𝓕 := 𝓝[≠] (0 : ℝ)) hdom
+      (fun k ↦ ?_) ?_
+    · have hd_exp : HasDerivAt (fun t : ℝ ↦ schrodingerPhase t k)
+          (-Complex.I * schrodingerEigVal k) 0 := by
+        have hd_arg : HasDerivAt (fun t : ℝ ↦ -Complex.I * (schrodingerEigVal k : ℂ) * (t : ℂ))
+            (-Complex.I * (schrodingerEigVal k : ℂ) * 1) 0 :=
+          (Complex.ofRealCLM.hasDerivAt (x := (0 : ℝ))).const_mul _
+        convert (Complex.hasDerivAt_exp _).comp (0 : ℝ) hd_arg using 1
+        · ext t; simp [schrodingerPhase]
+        · simp
+      have hslope := hasDerivAt_iff_tendsto_slope_zero.mp hd_exp
+      have hq_eq : (fun t : ℝ ↦ q t k) = fun t ↦
+          (t⁻¹ • (schrodingerPhase t k - 1) - (-Complex.I * schrodingerEigVal k)) * c k := by
+        ext t; simp [q, Complex.real_smul]
+      have htend_k : Tendsto (fun t : ℝ ↦ q t k) (𝓝[≠] 0) (𝓝 0) := by
+        rw [hq_eq]
+        simpa [schrodingerPhase_zero, sub_self] using
+          ((hslope.sub_const (-Complex.I * (schrodingerEigVal k : ℂ))).mul_const (c k))
+      simpa using (htend_k.norm.pow 2)
+    · filter_upwards [self_mem_nhdsWithin] with t ht k
+      have hphase_bound : ‖schrodingerPhase t k - 1‖ ≤ schrodingerEigVal k * |t| := by
+        have hd_all : ∀ s : ℝ, HasDerivAt (fun r : ℝ ↦ schrodingerPhase r k)
+            (schrodingerPhase s k * (-Complex.I * (schrodingerEigVal k : ℂ) * 1)) s := by
+          intro s
+          have hd_arg : HasDerivAt
+              (fun r : ℝ ↦ -Complex.I * (schrodingerEigVal k : ℂ) * (r : ℂ))
+              (-Complex.I * (schrodingerEigVal k : ℂ) * 1) s :=
+            (Complex.ofRealCLM.hasDerivAt (x := s)).const_mul _
+          convert (Complex.hasDerivAt_exp _).comp s hd_arg using 1
+          · ext r; simp [schrodingerPhase]
+          · simp [schrodingerPhase]
+        have hmvt := Convex.norm_image_sub_le_of_norm_deriv_le (𝕜 := ℝ)
+          (f := fun s : ℝ ↦ schrodingerPhase s k)
+          (C := schrodingerEigVal k)
+          (fun s _ ↦ (hd_all s).differentiableAt)
+          (fun s _ ↦ by
+            rw [(hd_all s).deriv, norm_mul, norm_mul, norm_one, mul_one, norm_mul, norm_neg,
+              Complex.norm_I, one_mul, Complex.norm_real,
+              Real.norm_of_nonneg (schrodingerEigVal_pos k).le,
+              norm_schrodingerPhase s k, one_mul])
+          convex_univ (Set.mem_univ 0) (Set.mem_univ t)
+        simpa [schrodingerPhase_zero, Real.norm_eq_abs] using hmvt
+      have hmul_bound : ‖(t⁻¹ : ℂ) * (schrodingerPhase t k - 1) -
+          (-Complex.I * schrodingerEigVal k)‖ ≤ 2 * schrodingerEigVal k := by
+        calc
+          ‖(t⁻¹ : ℂ) * (schrodingerPhase t k - 1) - (-Complex.I * schrodingerEigVal k)‖ ≤
+              ‖(t⁻¹ : ℂ) * (schrodingerPhase t k - 1)‖ + ‖-Complex.I * schrodingerEigVal k‖ :=
+            norm_sub_le _ _
+          _ = |t|⁻¹ * ‖schrodingerPhase t k - 1‖ + schrodingerEigVal k := by
+            rw [norm_mul, norm_inv, Complex.norm_real, Real.norm_eq_abs, norm_mul,
+              norm_neg, Complex.norm_I, one_mul, Complex.norm_real,
+              Real.norm_of_nonneg (schrodingerEigVal_pos k).le]
+          _ ≤ |t|⁻¹ * (schrodingerEigVal k * |t|) + schrodingerEigVal k := by
+            gcongr
+          _ = 2 * schrodingerEigVal k := by
+            have htabs : |t| ≠ 0 := abs_ne_zero.mpr ht
+            field_simp [htabs]
+            ring
+      have hd_norm : ‖d k‖ = schrodingerEigVal k * ‖c k‖ := by
+        dsimp [d, c]
+        rw [schrodingerHilbertBasis_repr_schrodingerDiffOp hφ k, norm_mul, norm_mul,
+          norm_neg, Complex.norm_I, one_mul, Complex.norm_real,
+          Real.norm_of_nonneg (schrodingerEigVal_pos k).le, schrodingerEigVal_def]
+      rw [Real.norm_of_nonneg (sq_nonneg _), show ‖q t k‖ =
+        ‖(t⁻¹ : ℂ) * (schrodingerPhase t k - 1) - (-Complex.I * schrodingerEigVal k)‖ * ‖c k‖ from
+          norm_mul _ _]
+      calc
+        (‖(t⁻¹ : ℂ) * (schrodingerPhase t k - 1) -
+            (-Complex.I * schrodingerEigVal k)‖ * ‖c k‖) ^ 2 ≤
+            ((2 * schrodingerEigVal k) * ‖c k‖) ^ 2 := by
+          gcongr
+        _ = 4 * ‖d k‖ ^ 2 := by
+          rw [hd_norm]
+          ring
+  have hnorm_eq : ∀ t : ℝ, t ≠ 0 →
+      ‖t⁻¹ • (schrodingerGroup t φ - φ) - Aφ‖ ^ 2 = ∑' k : ℕ, ‖q t k‖ ^ 2 := by
+    intro t _
+    have H : 0 < (2 : ℝ≥0∞).toReal := by simp
+    have h2 : (2 : ℝ≥0∞).toReal = (2 : ℝ) := by norm_num
+    rw [← schrodingerHilbertBasis.repr.norm_map, map_sub, ← algebraMap_smul ℂ t⁻¹, map_smul,
+      map_sub, ← Real.rpow_two, ← h2, lp.norm_rpow_eq_tsum H]
+    refine tsum_congr fun k ↦ ?_
+    rw [lp.coeFn_sub, Pi.sub_apply, lp.coeFn_smul, Pi.smul_apply, lp.coeFn_sub, Pi.sub_apply,
+      h2, Real.rpow_two, schrodingerGroup_apply, schrodingerHilbertBasis_repr_schrodingerUnitary,
+      ← schrodingerPhase, schrodingerHilbertBasis_repr_schrodingerDiffOp hφ k]
+    congr 2
+    simp only [q, c, smul_eq_mul, Complex.coe_algebraMap, Complex.ofReal_inv]
+    ring
+  have hev := (Metric.tendsto_nhds.mp htend_sq) (ε ^ 2) (sq_pos_of_pos hε)
+  filter_upwards [hev, self_mem_nhdsWithin] with t ht hne
+  rw [Real.dist_eq, sub_zero, abs_of_nonneg (tsum_nonneg fun _ ↦ sq_nonneg _),
+    ← hnorm_eq t hne] at ht
+  rw [dist_eq_norm]
+  simp only [zero_add, schrodingerGroup_apply, schrodingerUnitary_zero,
+    ContinuousLinearMap.id_apply]
+  change ‖t⁻¹ • (schrodingerGroup t φ - φ) - Aφ‖ < ε
+  nlinarith [norm_nonneg (t⁻¹ • (schrodingerGroup t φ - φ) - Aφ)]
 
 /-! ### 3. $L^\infty$ Multiplication Control Operator $B\phi = i\mu\phi$ and Corollary 2 -/
 
@@ -779,6 +1023,79 @@ theorem affineKolmogorovWidth_schrodingerReachableSet_le
   have hthm3 := affineKolmogorovWidth_bilinearReachableSet_le
     schrodingerGroup_hasGrowthBound φ₀ hT hr hKne hKr hq_lt n
   simpa [B, hB_norm] using hthm3
+
+/-- Complex-scalar Corollary 2 of Theorem 3 (`dn_schrodinger`, lines 657–664, repaired with
+$\|B\| = \|\mu\|_{L^\infty(0, 1)}$): on the complex Hilbert space `SchrodingerState`,
+$d_n(\mathcal{R}_T(\phi_0))_{\mathbb{C}} \le d_n(\mathcal{R}_T(\phi_0))_{\mathbb{R}}$, so the
+same upper bound holds for the complex affine Kolmogorov $n$-width. -/
+theorem affineKolmogorovWidth_complex_schrodingerReachableSet_le
+    (μ : ℝ → ℂ)
+    (hμ : MeasureTheory.MemLp μ ⊤ (MeasureTheory.volume.restrict (Set.Ioo (0 : ℝ) 1)))
+    {T r : ℝ} (hT : 0 ≤ T) (hr : 0 ≤ r) (φ₀ : SchrodingerState)
+    {K : Set (MeasureTheory.Lp ℝ 2 (MeasureTheory.volume.restrict (Set.Ioo (0 : ℝ) T)))}
+    (hKne : K.Nonempty) (hKr : ∀ u ∈ K, ‖u‖ ≤ r)
+    (hsmall : T < 1 / (‖schrodingerControlOp μ hμ‖ ^ 2 * r ^ 2)) (n : ℕ) :
+    affineKolmogorovWidth ℂ
+        (bilinearReachableSet schrodingerGroup.toSemigroup
+          ((schrodingerControlOp μ hμ).restrictScalars ℝ) φ₀ T K) n ≤
+      ‖schrodingerControlOp μ hμ‖ * ‖φ₀‖ * Real.sqrt T * affineKolmogorovWidth ℝ K n +
+        (‖schrodingerControlOp μ hμ‖ ^ 2 * ‖φ₀‖ * T * r ^ 2) /
+          (1 - ‖schrodingerControlOp μ hμ‖ * Real.sqrt T * r) := by
+  let B := (schrodingerControlOp μ hμ).restrictScalars ℝ
+  have hB_norm : ‖B‖ = ‖schrodingerControlOp μ hμ‖ := ContinuousLinearMap.norm_restrictScalars _
+  have hdenom_pos : 0 < ‖schrodingerControlOp μ hμ‖ ^ 2 * r ^ 2 :=
+    one_div_pos.mp (hT.trans_lt hsmall)
+  have hTr_lt : T * (‖schrodingerControlOp μ hμ‖ ^ 2 * r ^ 2) < 1 :=
+    (lt_div_iff₀ hdenom_pos).mp hsmall
+  have hq_nn : 0 ≤ 1 * ‖B‖ * Real.sqrt T * r := by positivity
+  have hq_sq : (1 * ‖B‖ * Real.sqrt T * r) ^ 2 =
+      T * (‖schrodingerControlOp μ hμ‖ ^ 2 * r ^ 2) := by
+    rw [hB_norm]
+    calc
+      (1 * ‖schrodingerControlOp μ hμ‖ * Real.sqrt T * r) ^ 2 =
+          (Real.sqrt T) ^ 2 * (‖schrodingerControlOp μ hμ‖ ^ 2 * r ^ 2) := by ring
+      _ = T * (‖schrodingerControlOp μ hμ‖ ^ 2 * r ^ 2) := by rw [Real.sq_sqrt hT]
+  have hq_lt : 1 * ‖B‖ * Real.sqrt T * r < 1 := by
+    by_contra hge
+    push Not at hge
+    have : 1 ≤ (1 * ‖B‖ * Real.sqrt T * r) ^ 2 := by nlinarith
+    linarith [hq_sq]
+  have hreach_bdd : Bornology.IsBounded
+      (bilinearReachableSet schrodingerGroup.toSemigroup B φ₀ T K) := by
+    refine isBounded_iff_forall_norm_le.mpr
+      ⟨‖φ₀‖ + ‖bilinearLinearTermCLM schrodingerGroup.toSemigroup B φ₀ T‖ * r +
+        (1 ^ 3 * ‖B‖ ^ 2 * T * Real.exp (0 * T) * r ^ 2 / (1 - 1 * ‖B‖ * Real.sqrt T * r)) *
+          ‖φ₀‖, ?_⟩
+    rintro y ⟨u, huK, rfl⟩
+    rw [bilinearEndpointMap_eq_decomp schrodingerGroup.toSemigroup B φ₀ hT u]
+    have hlin : ‖bilinearLinearTermCLM schrodingerGroup.toSemigroup B φ₀ T u‖ ≤
+        ‖bilinearLinearTermCLM schrodingerGroup.toSemigroup B φ₀ T‖ * r :=
+      ((bilinearLinearTermCLM schrodingerGroup.toSemigroup B φ₀ T).le_opNorm u).trans
+        (mul_le_mul_of_nonneg_left (hKr u huK) (norm_nonneg _))
+    have hnonlin := norm_bilinearNonlinearPart_le schrodingerGroup_hasGrowthBound φ₀ hT hr
+      (hKr u huK) hq_lt
+    have hfree : ‖schrodingerGroup.toSemigroup.realOperator T φ₀‖ ≤ ‖φ₀‖ := by
+      rw [TauCeti.Semigroups.StronglyContinuousSemigroup.realOperator_def,
+        schrodingerGroup.toSemigroup_apply, Real.coe_toNNReal T hT,
+        schrodingerGroup_apply, norm_schrodingerUnitary_apply]
+    calc
+      ‖schrodingerGroup.toSemigroup.realOperator T φ₀ +
+          bilinearLinearTermCLM schrodingerGroup.toSemigroup B φ₀ T u +
+          bilinearNonlinearPart schrodingerGroup.toSemigroup B φ₀ T u‖ ≤
+          ‖schrodingerGroup.toSemigroup.realOperator T φ₀ +
+            bilinearLinearTermCLM schrodingerGroup.toSemigroup B φ₀ T u‖ +
+          ‖bilinearNonlinearPart schrodingerGroup.toSemigroup B φ₀ T u‖ := norm_add_le _ _
+      _ ≤ ‖schrodingerGroup.toSemigroup.realOperator T φ₀‖ +
+            ‖bilinearLinearTermCLM schrodingerGroup.toSemigroup B φ₀ T u‖ +
+            ‖bilinearNonlinearPart schrodingerGroup.toSemigroup B φ₀ T u‖ := by
+          gcongr
+          exact norm_add_le _ _
+      _ ≤ ‖φ₀‖ + ‖bilinearLinearTermCLM schrodingerGroup.toSemigroup B φ₀ T‖ * r +
+            (1 ^ 3 * ‖B‖ ^ 2 * T * Real.exp (0 * T) * r ^ 2 /
+              (1 - 1 * ‖B‖ * Real.sqrt T * r)) * ‖φ₀‖ := by
+          gcongr
+  exact (affineKolmogorovWidth_complex_le_real hreach_bdd n).trans
+    (affineKolmogorovWidth_schrodingerReachableSet_le μ hμ hT hr φ₀ hKne hKr hsmall n)
 
 end Papers.arxiv_2403_06029
 

@@ -295,7 +295,7 @@ theorem example_2_5 :
   exact ⟨lam, μ0, μ1, μ2, μ3, μ4, h0, h1, h2, hc1, hc2, hm0, hm10, hm11, hm20, hm21, hm30, hm31,
     hm40, hm41⟩
 
-/-! ### Example 2.7 (`\label{ex:growths}`, `L628–894`) -/
+/-! ### Example 2.7 (`L628–894`) -/
 
 /-- `3 × 2` matrix `A = [[0, 1], [1, 0], [1, 1]]` of Example 2.7 (`L630–632`). -/
 def ex27Matrix : Fin 3 → Fin 2 → ℕ := ![![0, 1], ![1, 0], ![1, 1]]

@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 This module formalizes $2$-prepartitions of finite sets, contractible determinant-zero edges, the
 contraction operation on decorated trees, and the invariance of cell multiplicities $N_w$, global
 multiplicity $M(\mathcal{T})$, and $F(\mathcal{T})$ under determinant-zero edge contraction under
-standard Lean axioms, following Cassou-Noguès and Daigle (`arXiv:2409.11559v1`).
+standard Lean axioms, following Cassou-Noguès and Daigle (`arXiv:2409.11559v3`).
 
 ## Main declarations
 

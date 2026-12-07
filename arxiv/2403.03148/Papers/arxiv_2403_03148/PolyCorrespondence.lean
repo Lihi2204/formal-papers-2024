@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrea De Domenico, Ali Farjami, Krishna
    Manoorkar, Alessandra Palmigiano, Mattia Panettiere, Xiaolong Wang, "Obligations and
-   permissions, algebraically", arXiv:2403.03148 (v1), https://arxiv.org/abs/2403.03148. Original
+   permissions, algebraically", arXiv:2403.03148 (v2), https://arxiv.org/abs/2403.03148. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_2403_03148.RelationalSlantedBridge
 
 This module formalizes Propositions 5.5 (`prop:poly correspondence`) and 5.6
 (`prop:poly correspondence permission`) of *Obligations and permissions, algebraically*
-(`arXiv:2403.03148v1`), characterizing interaction conditions on bi-subordination algebras
+(`arXiv:2403.03148v2`), characterizing interaction conditions on bi-subordination algebras
 `(A, ≺₁, ≺₂)`, subordination-precontact (sp-)algebras `(A, ≺, C)`, and
 subordination-dual-precontact (sdp-)algebras `(A, ≺, D)`.
 
@@ -48,7 +48,7 @@ without `(⊤)` the inequality `■ a ≤ ▷ a` is strictly independent of `(IN
 
 ## Source correspondence
 
-- `manuscript.tex` (`arXiv:2403.03148v1`), Section 5
+- `manuscript.tex` (`arXiv:2403.03148v2`), Section 5
   (`sec: modal charact`): Propositions 5.5 (`prop:poly correspondence`) and 5.6
   (`prop:poly correspondence permission`).
 

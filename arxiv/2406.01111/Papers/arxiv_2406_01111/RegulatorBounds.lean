@@ -13,7 +13,6 @@ module
 public import PaperLib.LinearAlgebra.Matrix.GershgorinDisc
 public import PaperLib.NumberTheory.MahlerMeasure.MahlerDiscriminant
 public import Mathlib.NumberTheory.NumberField.Units.DirichletTheorem
-public import Papers.arxiv_2406_01111.OrderRegulatorBound
 public import Papers.arxiv_2406_01111.RootAsymptotics
 public import TauCeti.NumberTheory.EffectiveBounds.Regulator
 public import TauCeti.NumberTheory.NumberField.Global.Orders.Discriminant
@@ -24,6 +23,7 @@ import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Data.Fin.Tuple.Sort
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 import Mathlib.MeasureTheory.Constructions.Pi
+import Papers.arxiv_2406_01111.OrderRegulatorBound
 import TauCeti.Algebra.Module.ZLattice.AdaptedBasis
 import TauCeti.Algebra.Module.ZLattice.GaugeBasis
 import TauCeti.LinearAlgebra.Dimension.Submodule
@@ -57,7 +57,7 @@ equations with linear recurrence sequences as factors"* (`arXiv:2406.01111v1`):
    $I_n = [\mathcal{O}_n^\times : G_n] = R_{G_n} / R_{\mathcal{O}_n} = O(n^{d-2})$.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Module NumberField NumberField.InfinitePlace NumberField.Units
 open NumberField.Units.dirichletUnitTheorem Polynomial TauCeti.GlobalNumberFields
@@ -203,7 +203,7 @@ variable {d : ℕ} (F : SplitRecurrenceFamily d)
 
 /-- The $k \times k$ leading principal submatrix
 $B_k(n) = (\log|\eta_j^{(i)}(n)|)_{0 \le i, j < k}$ for $k \le d$. -/
-noncomputable def etaLogSubmatrix (n k : ℕ) (hk : k ≤ d) : Matrix (Fin k) (Fin k) ℝ :=
+@[expose] noncomputable def etaLogSubmatrix (n k : ℕ) (hk : k ≤ d) : Matrix (Fin k) (Fin k) ℝ :=
   Matrix.of fun (i j : Fin k) ↦
     Real.log |F.eta n ⟨i.1, lt_of_lt_of_le i.2 hk⟩ ⟨j.1, lt_of_lt_of_le j.2 hk⟩|
 

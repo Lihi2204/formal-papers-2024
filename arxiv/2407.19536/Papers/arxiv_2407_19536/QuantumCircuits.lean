@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: L. L. Salcedo, "Reduction of unitary
-   operators, quantum graphs and quantum channels", arXiv:2407.19536 (v1),
-   https://arxiv.org/abs/2407.19536v1, DOI: https://doi.org/10.1088/1751-8121/ada2c8. Original
+   operators, quantum graphs and quantum channels", arXiv:2407.19536 (v2),
+   https://arxiv.org/abs/2407.19536v2, DOI: https://doi.org/10.1088/1751-8121/ada2c8. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -44,7 +44,7 @@ Section 5 of the paper:
   2716-2756), Figure 5 (`FIG5.pdf`, `fig:5`, lines 2770-2788), `C(V)` phase-covariance
   obstruction (lines 2790-2805), Figure 6 (`FIG6.pdf`, `fig:6`, lines 2813-2838) and equations
   `(2.48)` / `(2.51)` (`eq:1.38a` / `eq:1.40`), Figure 7 (`FIG7.pdf`, `fig:7`, lines 2840-2863),
-  and Figure 8 (`FIG8.pdf`, `fig:8`, lines 2865-2900), `arXiv:2407.19536v1`.
+  and Figure 8 (`FIG8.pdf`, `fig:8`, lines 2865-2900), `arXiv:2407.19536v2`.
 
 ## Formalization Notes
 

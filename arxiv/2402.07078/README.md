@@ -1,5 +1,7 @@
 # Quantum Pair State Transfer on Isomorphic Branches
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete, `sorry`-free Lean 4 formalization of:
 
 > Hiranmoy Pal and Sarojini Mohapatra, *"Quantum pair state transfer on isomorphic branches"*,
@@ -14,7 +16,7 @@ re-exported through `Papers/arxiv_2402_07078.lean`, and proved entirely under **
 - **Title**: *Quantum pair state transfer on isomorphic branches*
 - **Author(s)**: Hiranmoy Pal, Sarojini Mohapatra
 - **Copyright**: Copyright © 2026 Hiranmoy Pal, Sarojini Mohapatra (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2402.07078 (`arXiv:2402.07078`); DOI: https://doi.org/10.1016/j.laa.2026.03.026; Linear Algebra and its Applications
+- **Source**: https://arxiv.org/abs/2402.07078 (`arXiv:2402.07078v3`); DOI: https://doi.org/10.1016/j.laa.2026.03.026; Linear Algebra and its Applications
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

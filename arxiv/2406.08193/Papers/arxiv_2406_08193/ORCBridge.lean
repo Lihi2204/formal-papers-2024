@@ -20,7 +20,7 @@ import TauCeti.Probability.Distributions.Exponential.Basic
 /-!
 # Ordered Random Coding (ORC) and Exact ORC-to-MRC Bridge
 
-This module formalizes the Ordered Random Coding (ORC) encoder (`\label{eq:orc}`, Section V,
+This module formalizes the Ordered Random Coding (ORC) encoder (Eq. (10), Section V,
 lines 240–254) and the exact ORC-to-MRC distributional identity (`Theis & Yosri 2022`, Theorem 3.1)
 for `arXiv:2406.08193v1`:
 
@@ -54,11 +54,10 @@ for `arXiv:2406.08193v1`:
 
 ## Source correspondence
 
-* `main.tex`, Section V Eq. (10) (`\label{eq:orc}`,
-  lines 240–254).
+* `main.tex`, Section V Eq. (10) (lines 240–254).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -81,7 +80,7 @@ def orcScore (P : Kernel W W) (Q : Measure W) (w x : W) (g : ℝ) : WithBot ℝ 
 /-- Definitional unfolding of `orcScore`. -/
 theorem orcScore_def (P : Kernel W W) (Q : Measure W) (w x : W) (g : ℝ) :
     orcScore P Q w x g =
-      if rnDensity P Q w x = 0 then ⊥ else ↑(Real.log (rnDensity P Q w x) + g) := rfl
+      if rnDensity P Q w x = 0 then ⊥ else ↑(Real.log (rnDensity P Q w x) + g) := by rfl
 
 private lemma orcScore_mono_g (P : Kernel W W) (Q : Measure W) (w x : W) {g₁ g₂ : ℝ}
     (hg : g₁ ≤ g₂) : orcScore P Q w x g₁ ≤ orcScore P Q w x g₂ := by
@@ -131,6 +130,9 @@ theorem measurableSet_orcScore_le {Ω : Type*} [MeasurableSpace Ω] {N : ℕ}
 /-- Standard unit-scale Gumbel distribution (`main.tex`, Section V, line 240). -/
 def orcGumbelLaw : Measure ℝ := TauCeti.Probability.gumbelMeasure 0 1
 
+/-- Definitional unfolding of `orcGumbelLaw`. -/
+theorem orcGumbelLaw_def : orcGumbelLaw = TauCeti.Probability.gumbelMeasure 0 1 := by rfl
+
 /-- `orcGumbelLaw` is a probability measure. -/
 scoped instance isProbabilityMeasure_orcGumbelLaw : IsProbabilityMeasure orcGumbelLaw :=
   TauCeti.Probability.isProbabilityMeasure_gumbelMeasure zero_lt_one 0
@@ -152,7 +154,7 @@ def orderedGumbel {N : ℕ} (g : Fin N → ℝ) : Fin N → ℝ :=
   g ∘ Tuple.sortDesc g
 
 /-- Definitional unfolding of `orderedGumbel`. -/
-theorem orderedGumbel_def {N : ℕ} (g : Fin N → ℝ) : orderedGumbel g = g ∘ Tuple.sortDesc g := rfl
+theorem orderedGumbel_def {N : ℕ} (g : Fin N → ℝ) : orderedGumbel g = g ∘ Tuple.sortDesc g := by rfl
 
 /-- The ordered Gumbel tuple satisfies $\tilde{G}_k \ge \tilde{G}_m$ whenever $k \le m$. -/
 theorem orderedGumbel_antitone {N : ℕ} (g : Fin N → ℝ) : Antitone (orderedGumbel g) :=
@@ -249,7 +251,7 @@ theorem measurable_firstArgmax {Ω α : Type*} [MeasurableSpace Ω] [LinearOrder
   exact (MeasurableSet.iInter fun j ↦ hle j k).inter
     (MeasurableSet.iInter fun j ↦ MeasurableSet.iInter fun _ ↦ (hle k j).compl)
 
-/-- **Ordered Random Coding (ORC) encoder** (`\label{eq:orc}`, `main.tex`, Section V, line 242):
+/-- **Ordered Random Coding (ORC) encoder** (Eq. (10), `main.tex`, Section V, line 242):
 selects $K = \arg\max_{n \in [N]} \{\log \rho_w(\tilde{W}_{\mathbf{U}}[n]) + \tilde{G}_n\}$ with
 smallest-index tie-breaking. -/
 def orcEncoder {N : ℕ} [NeZero N] (P : Kernel W W) (Q : Measure W) (w : W)
@@ -260,7 +262,7 @@ def orcEncoder {N : ℕ} [NeZero N] (P : Kernel W W) (Q : Measure W) (w : W)
 theorem orcEncoder_def {N : ℕ} [NeZero N] (P : Kernel W W) (Q : Measure W) (w : W)
     (c : Fin N → W) (g : Fin N → ℝ) :
     orcEncoder P Q w c g =
-      firstArgmax (fun i : Fin N ↦ orcScore P Q w (c i) (orderedGumbel g i)) := rfl
+      firstArgmax (fun i : Fin N ↦ orcScore P Q w (c i) (orderedGumbel g i)) := by rfl
 
 /-- Unordered Gumbel-Max encoder maximizing $\log \rho_w(\tilde{W}_{\mathbf{U}}[n]) + G_n$
 (`main.tex`, Section V, line 254). -/
@@ -349,8 +351,8 @@ def orcIndexLaw {N : ℕ} [NeZero N] (P : Kernel W W) (Q : Measure W) (w : W) : 
 /-- Definitional unfolding of `orcIndexLaw`. -/
 theorem orcIndexLaw_def {N : ℕ} [NeZero N] (P : Kernel W W) (Q : Measure W) (w : W) :
     orcIndexLaw (N := N) P Q w =
-      ((codebookMeasure Q N).prod (orcGumbelTupleLaw N)).map (fun p ↦ orcEncoder P Q w p.1 p.2) :=
-  rfl
+      ((codebookMeasure Q N).prod (orcGumbelTupleLaw N)).map
+        (fun p ↦ orcEncoder P Q w p.1 p.2) := by rfl
 
 /-- `orcIndexLaw P Q w` is a probability measure whenever `Q` is a probability measure. -/
 scoped instance isProbabilityMeasure_orcIndexLaw {N : ℕ} [NeZero N] (P : Kernel W W)
@@ -482,7 +484,7 @@ def expTimeScore (ρ e : ℝ) : WithTop ℝ :=
 
 /-- Definitional unfolding of `expTimeScore`. -/
 theorem expTimeScore_def (ρ e : ℝ) :
-    expTimeScore ρ e = if ρ = 0 then ⊤ else ↑(e / ρ) := rfl
+    expTimeScore ρ e = if ρ = 0 then ⊤ else ↑(e / ρ) := by rfl
 
 /-- Equivalence between `orcScore` under $-\log E$ and `expTimeScore`. -/
 theorem orcScore_neg_log_le_iff {ρ₁ ρ₂ e₁ e₂ : ℝ} (hρ₁ : 0 ≤ ρ₁) (hρ₂ : 0 ≤ ρ₂)
@@ -998,15 +1000,16 @@ theorem integral_orcEncoder_permEquiv_eq_mrcExpectation {N : ℕ} [NeZero N] (P 
         rw [measureReal_def, measureReal_def, Measure.map_apply hJ_meas (measurableSet_singleton k)]
         rfl
       rw [hmeas_k, expRace_prob_eq (fun i ↦ rnDensity_nonneg P Q w (c i)) hc_sum k]; ring
-    · rfl
+    · rw [mrcExpectation_def]
   rw [← hsplit, hzero_term, hpos_term]
   have hB₀_compl_meas : MeasurableSet {c : Fin N → W | ∑ i : Fin N, rnDensity P Q w (c i) = 0} :=
     (show B₀ᶜ = {c : Fin N → W | ∑ i : Fin N, rnDensity P Q w (c i) = 0} by
       ext c; simp [B₀]) ▸ hB₀_meas.compl
   have hrhs_meas : Measurable (fun c : Fin N → W ↦
       if ∑ i : Fin N, rnDensity P Q w (c i) = 0 then F c 0
-      else mrcExpectation P Q w c (F c)) :=
-    Measurable.ite hB₀_compl_meas (hF_meas 0)
+      else mrcExpectation P Q w c (F c)) := by
+    simp_rw [mrcExpectation_def]
+    exact Measurable.ite hB₀_compl_meas (hF_meas 0)
       ((Finset.measurable_sum Finset.univ fun k _ ↦ (hF_meas k).mul
         ((measurable_rnDensity P Q w).comp (measurable_pi_apply k))).div
         (Finset.measurable_sum Finset.univ fun k _ ↦
@@ -1061,6 +1064,12 @@ under $Q^{\otimes N} \otimes \mathrm{Gumbel}(0, 1)^{\otimes N}$ (`main.tex`, lin
 def orcOutputLaw {N : ℕ} [NeZero N] (P : Kernel W W) (Q : Measure W) (w : W) : Measure W :=
   ((codebookMeasure Q N).prod (orcGumbelTupleLaw N)).map
     (fun p ↦ p.1 (orcEncoder P Q w p.1 p.2))
+
+/-- Definitional unfolding of `orcOutputLaw`. -/
+theorem orcOutputLaw_def {N : ℕ} [NeZero N] (P : Kernel W W) (Q : Measure W) (w : W) :
+    orcOutputLaw (N := N) P Q w =
+      ((codebookMeasure Q N).prod (orcGumbelTupleLaw N)).map
+        (fun p ↦ p.1 (orcEncoder P Q w p.1 p.2)) := by rfl
 
 /-- `orcOutputLaw` is a probability measure whenever `Q` is a probability measure. -/
 scoped instance isProbabilityMeasure_orcOutputLaw {N : ℕ} [NeZero N] (P : Kernel W W)

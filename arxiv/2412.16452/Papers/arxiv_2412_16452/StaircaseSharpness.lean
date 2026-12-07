@@ -198,7 +198,7 @@ theorem mixtureAgentFDR_of_denom_eq_zero {Θ : Type u} [MeasurableSpace Θ] {Ω 
     (X R : Ω → ℝ) (θ₀ θ₁ : Θ) {K : ℕ} {q₀ π : Fin K → ℝ} {τ : ℝ}
     (hdenom : (∑ i : Fin K, π i * agentOptInIndicator P θ₀ θ₁ U W₀ C X R (q₀ i) τ) = 0) :
     mixtureAgentFDR H P U W₀ C X R θ₀ θ₁ q₀ π τ = 0 := by
-  rw [mixtureAgentFDR_def]
+  rw [mixtureAgentFDR_def H P U W₀ C X R θ₀ θ₁ q₀ π τ]
   simp [hdenom]
 
 theorem mixtureAgentFDR_eq_sum_div {Θ : Type u} [MeasurableSpace Θ] {Ω : Type v}
@@ -209,7 +209,7 @@ theorem mixtureAgentFDR_eq_sum_div {Θ : Type u} [MeasurableSpace Θ] {Ω : Type
       (∑ i : Fin K,
         π i * agentOptInIndicator P θ₀ θ₁ U W₀ C X R (q₀ i) τ * agentFDR H P θ₀ θ₁ X (q₀ i) τ) /
         (∑ i : Fin K, π i * agentOptInIndicator P θ₀ θ₁ U W₀ C X R (q₀ i) τ) := by
-  rw [mixtureAgentFDR_def]
+  rw [mixtureAgentFDR_def H P U W₀ C X R θ₀ θ₁ q₀ π τ]
   dsimp
   rw [ite_eq_right_iff.mpr (fun h ↦ absurd h hdenom), Finset.sum_div]
   refine Finset.sum_congr rfl fun i _ ↦ ?_

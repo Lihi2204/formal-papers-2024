@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Evan Randles, "A note on the completeness
-   of Fourier-based metrics on measures", arXiv:2402.03983, https://arxiv.org/abs/2402.03983v1.
+   of Fourier-based metrics on measures", arXiv:2402.03983, https://arxiv.org/abs/2402.03983v2.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ import TauCeti.MeasureTheory.VectorMeasure.WithDensity
 Construction and analytic verification under standard Lean axioms of the family of Schwartz
 functions $\phi_\delta$ and complex finite Borel measures $\mu_{1/\delta} \in \mathcal{M}_m^M$
 used to establish incompleteness of $(\mathcal{M}_m^M, d_m)$ in Evan Randles, *A note on the
-completeness of Fourier-based metrics on measures* (`arXiv:2402.03983v1`):
+completeness of Fourier-based metrics on measures* (`arXiv:2402.03983v2`):
 
 1. **Moment polynomial**: $P(\xi) = \sum_{|\gamma| \le m} \frac{M_\gamma}{\gamma!}
    (-i\xi)^\gamma$ (`momentPoly`), smoothness, temperate growth, and multi-index derivative
@@ -75,7 +75,7 @@ completeness of Fourier-based metrics on measures* (`arXiv:2402.03983v1`):
 
 ## Formalization Notes
 
-* In `\label{lem:Lipshitz}` (`arXiv:2402.03983v1`), the displayed bound is printed as
+* In `\label{lem:Lipshitz}` (`arXiv:2402.03983v2`), the displayed bound is printed as
   $d_m(\mu_{1/\delta_1}, \mu_{1/\delta_2}) \le |\delta_2 - \delta_2|$ instead of
   $|\delta_1 - \delta_2|$. Both the repaired inequality (`fourierDist_phiMeasure_le`) and
   a counterexample to the literal printed formula (`not_fourierDist_phiMeasure_le_self_sub`)

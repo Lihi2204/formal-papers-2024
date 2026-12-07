@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zih-Syuan Huang, Ching-pei Lee,
    "Regularized Adaptive Momentum Dual Averaging with an Efficient Inexact Subproblem Solver for
-   Training Structured Neural Network", arXiv:2403.14398 (v1), https://arxiv.org/abs/2403.14398.
+   Training Structured Neural Network", arXiv:2403.14398 (v2), https://arxiv.org/abs/2403.14398.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 This module formalizes the Appendix E matrix nuclear-norm proximal characterization and
 constant-rank active manifold, finite-dimensional non-vacuity witnesses for
 the convex, nonconvex, and matrix proximal subproblems, and standard-Lean-axioms counterexample
-theorems for Case-1 errata in Algorithms 1 and 3 and Appendix B of `arXiv:2403.14398v1`.
+theorems for Case-1 errata in Algorithms 1 and 3 and Appendix B of `arXiv:2403.14398v2`.
 
 All declarations reside in `namespace Papers.arxiv_2403_14398` and are proved under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

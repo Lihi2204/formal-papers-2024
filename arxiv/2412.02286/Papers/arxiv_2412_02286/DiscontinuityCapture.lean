@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: David Levin, José M. Ramón, Juan
    Ruiz-Alvarez, Dionisio F. Yáñez, "Weighted Essentially Non-Oscillatory Shepard method",
-   arXiv:2412.02286, https://arxiv.org/abs/2412.02286v3. Original paper copyright (c) 2024 the
+   arXiv:2412.02286, https://arxiv.org/abs/2412.02286v1. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -54,7 +54,7 @@ the contrasting $O(1)$ diffusion lower bound for the linear Shepard method:
 
 ## Source correspondence
 
-`nonlinearshepard_v3.tex` (`arXiv:2412.02286v3`):
+`nonlinearshepard_v3.tex` (`arXiv:2412.02286v1`):
 * Section 3, Remark 3.1 (Diffusion in Shepard's method): `linearShepardWeight_ge_of_near_jump`,
   `linearShepardInterp_piecewise_const_error_ge`.
 * Section 3, Theorem 3.3 (`\label{teo3new}`, both $\Omega^+$ and $\Omega^-$):
@@ -68,7 +68,7 @@ the contrasting $O(1)$ diffusion lower bound for the linear Shepard method:
 
 ## Formalization Notes
 
-Statement discrepancies in `arXiv:2412.02286v3` are documented with standing-assumption
+Statement discrepancies in `arXiv:2412.02286v1` are documented with standing-assumption
 counterexamples and sharp repairs in `README.md#formalization-notes`. In particular, the
 discontinuity-capture estimate requires the distance from $x_0$ to $\Gamma$
 to be strictly greater than $2h$ (specifically $\ge (2 + 2\varepsilon_0)h$)

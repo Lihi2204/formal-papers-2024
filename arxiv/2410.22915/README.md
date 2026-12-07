@@ -1,5 +1,7 @@
 # Investigation of Determinants of Fibonacci-Hessenberg-Lorentz Matrices and Special Number Sequences
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The following discrepancies appear in the compiled LaTeX source of Gokcan and Deger, *Investigation of Determinants of Fibonacci-Hessenberg-Lorentz Matrices and Special Number Sequences*, `arXiv:2410.22915v1` (`sn-article.tex`). Each item is witnessed by a compiling disproof on `Matrix (Fin n) (Fin n) ℤ` in [`ErrataCounterexamples.lean`](Papers/arxiv_2410_22915/ErrataCounterexamples.lean) and proved in sharp form in the main modules.

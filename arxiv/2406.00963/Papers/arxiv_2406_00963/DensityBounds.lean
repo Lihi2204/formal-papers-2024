@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mark Skandera, Daniel Soskin, "Permanental
    Inequalities for Totally Positive Matrices", arXiv:2406.00963,
-   https://arxiv.org/abs/2406.00963v2, DOI: https://doi.org/10.37236/13098. Original paper
+   https://arxiv.org/abs/2406.00963v1, DOI: https://doi.org/10.37236/13098. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ Section 1 density equivalences (`TP_n ↔ TNN_n`) for polynomial nonnegativity a
 classical Fischer–Fan, Lieb, and Koteljanskii inequalities plus permanental counterexamples on
 `TNN_3 ∩ HPS_3` and `TP_3`, Section 3 ratio images and tightness families (including `A(ε)` and
 its source erratum), and Proposition 3.6 (`1/2 ≤ per(x_{12,12}) per(x_{23,23}) / (per(x) x_{2,2})
-≤ 2`) for `arXiv:2406.00963` (`arXiv:2406.00963v2`).
+≤ 2`) for `arXiv:2406.00963` (`arXiv:2406.00963v1`).
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ its source erratum), and Proposition 3.6 (`1/2 ≤ per(x_{12,12}) per(x_{23,23})
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2406.00963v2`):
+* `main.tex` (`arXiv:2406.00963v1`):
   - `\label{eq:fischer}`, `\label{eq:kotelperm}` ->
     `fischer_fan_and_lieb_tnn`, `koteljanskii_det_tnn`,
     `not_koteljanskii_permanent_tnn_and_posSemidef`, `not_koteljanskii_permanent_isTotallyPositive`
@@ -69,7 +69,7 @@ its source erratum), and Proposition 3.6 (`1/2 ≤ per(x_{12,12}) per(x_{23,23})
 
 ## Formalization Notes
 
-* Section 3, p. 12 (`main.tex` ll. 1898–1900, `arXiv:2406.00963v2`): `main.tex` writes
+* Section 3, p. 12 (`main.tex` ll. 1898–1900, `arXiv:2406.00963v1`): `main.tex` writes
   `R(A(ε)) = (ε^2 - ε^3)^2 / ε^4 = 1 - 2ε + ε^2`, substituting `det(A(ε)_{12,34})` for
   `per(A(ε)_{12,34}) = ε^2 + ε^3`. For `ε ≠ 0`, `R(A(ε)) = (1 + ε)^2`
   (`fourByFourExampleRatio_tightnessMatrix`, `erratum_fourByFourExampleRatio_ne_displayed`),

@@ -61,13 +61,17 @@ Framework for VNF Caching and Placement Optimization over Low Earth Orbit Satell
   yielding contradictory values at $(v=2, k=1)$ and $(v=1, k=3)$ on Example 2
   (`ex2_literalTransition_inconsistent`); line 476 also misprints $r_{1,3} - 1 = 2 - 1 = 2$
   (`ex2_line476_arith_discrepancy`).
-- Section IV-A (`arXiv:2409.05025v1`, Eq. (6) `\label{eq:DP}` and Eq. (5)
-  `\label{eq:longterm_cost_DP}` at $\gamma = 1$, lines 496–502): Eq. (6) omits the summation over
+- Section IV-A (`arXiv:2409.05025v1`, Eq. (6) and Eq. (5) at $\gamma = 1$, lines 496–502):
+  Eq. (6) omits the summation over
   next states $\tilde{\mathbf{x}}$ (`literalSingleBranchBellmanValue`), strictly underestimating
   the expected Bellman continuation value (`literalSingleBranch_lt_bellmanQ_ex1`,
   `literalSingleBranch_lt_bellmanQ_ex2`); Eq. (5) permits $\gamma = 1$, where positive stage
-  costs render the infinite sum non-summable (`not_summable_mdpStrategyValue_ex1_at_one`).
-- Section IV-A (`arXiv:2409.05025v1`, Eq. (9) `\label{constraint:resource2}`, lines 510 and 514):
+  costs render the infinite sum non-summable (`not_summable_mdpStrategyValue_ex1_at_one`),
+  and indexes the discounted sum from $t = 1$ ($\sum_{t=1}^\infty \gamma^t \mathbb{E}[\cdot]$)
+  rather than the $t = 0$ convention $\sum_{t=0}^\infty \gamma^t \mathbb{E}[\cdot]$ used by
+  Eq. (6) and `dpPolicyValue`/`dpStrategyValue` (which differ by a factor of $\gamma$ and at
+  $\gamma = 0$).
+- Section IV-A (`arXiv:2409.05025v1`, Eq. (9), lines 510 and 514):
   even with the line-514 exemption $k \notin [1, \max(1, m_1 - 1)]$, requiring
   $g^h_f \le z_{\phi_k, k}$ for all $k \notin [m_f, m_f + d^h_{f,\phi_k} - 1]$ demands output
   storage of VNF $f$ at slots outside its holding window, rejecting feasible placements at
@@ -76,7 +80,7 @@ Framework for VNF Caching and Placement Optimization over Low Earth Orbit Satell
   same-satellite chaining at $k = 2 \notin \{1\}$ (`zeroStorage_selfChain_feasible`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2409_05025
 
@@ -99,16 +103,17 @@ lemma dpArrivalProb_def (spec : LSNSpec)
     dpArrivalProb spec req =
       match req with
       | none => 1 - spec.reqProb
-      | some (h, n) => spec.reqProb * spec.requesterProb n * spec.sfcProb h := rfl
+      | some (h, n) => spec.reqProb * spec.requesterProb n * spec.sfcProb h := by rfl
 
 /-- Evaluation of `dpArrivalProb` on the idle outcome `none`. -/
 @[simp, grind =]
-lemma dpArrivalProb_none (spec : LSNSpec) : dpArrivalProb spec none = 1 - spec.reqProb := rfl
+lemma dpArrivalProb_none (spec : LSNSpec) : dpArrivalProb spec none = 1 - spec.reqProb := by rfl
 
 /-- Evaluation of `dpArrivalProb` on an arriving request `some (h, n)`. -/
 @[simp, grind =]
 lemma dpArrivalProb_some (spec : LSNSpec) (h : Fin spec.sfcCount) (n : Fin spec.satCount) :
-    dpArrivalProb spec (some (h, n)) = spec.reqProb * spec.requesterProb n * spec.sfcProb h := rfl
+    dpArrivalProb spec (some (h, n)) =
+      spec.reqProb * spec.requesterProb n * spec.sfcProb h := by rfl
 
 /-- Under `IsArrivalDist spec`, `dpArrivalProb spec` is a finite probability distribution. -/
 theorem isProbDist_dpArrivalProb {spec : LSNSpec} (hdist : IsArrivalDist spec) :
@@ -151,7 +156,7 @@ lemma dpTransProb_def (spec : LSNSpec) (x : DPState spec) (a : BoundedPlacement 
         if x'.compAvail = (dpNextResources spec x a).1 ∧
             x'.storAvail = (dpNextResources spec x a).2 then
           dpArrivalProb spec x'.request
-        else 0) := rfl
+        else 0) := by rfl
 
 /-- Evaluation of `dpTransProb` at the canonical next state `dpNextState spec x a req`. -/
 @[simp, grind =]
@@ -159,7 +164,7 @@ lemma dpTransProb_dpNextState (spec : LSNSpec) (x : DPState spec) (a : BoundedPl
     (req : Option (Fin spec.sfcCount × Fin spec.satCount)) :
     dpTransProb spec x a (dpNextState spec x a req) = dpArrivalProb spec req := by
   classical
-  simp [dpTransProb]
+  simp [dpTransProb_def spec x a]
 
 /-- `dpTransProb` vanishes whenever `x'` disagrees with `dpNextResources spec x a`. -/
 lemma dpTransProb_of_ne (spec : LSNSpec) (x : DPState spec) (a : BoundedPlacement spec)
@@ -178,7 +183,8 @@ lemma dpTransProb_some_of_not_feasible (spec : LSNSpec) (x : DPState spec)
     (x' : DPState spec) :
     dpTransProb spec x (some b) x' = dpTransProb spec x none x' := by
   classical
-  simp [dpTransProb, dpNextResources_some_of_not_feasible spec x b hnot]
+  rcases x' with ⟨c', s', r'⟩
+  simp [dpTransProb_def, dpNextResources_some_of_not_feasible spec x b hnot]
 
 /-- Under `IsArrivalDist spec`, `dpTransProb spec` is a finite-state MDP transition kernel. -/
 theorem isMDPTransitionKernel_dpTransProb {spec : LSNSpec} (hdist : IsArrivalDist spec) :
@@ -241,16 +247,16 @@ noncomputable def dpStageCost (spec : LSNSpec) (x : DPState spec)
 /-- Unfolding formula for `dpStageCost` on `none`. -/
 @[simp, grind =]
 lemma dpStageCost_none (spec : LSNSpec) (x : DPState spec) :
-    dpStageCost spec x none = if x.request.isNone then 0 else spec.penaltyCost := rfl
+    dpStageCost spec x none = if x.request.isNone then 0 else spec.penaltyCost := by rfl
 
 /-- Evaluation of `dpStageCost` on `none` when no request is present. -/
 lemma dpStageCost_none_of_none (spec : LSNSpec) {x : DPState spec} (hx : x.request = none) :
-    dpStageCost spec x none = 0 := by simp [hx]
+    dpStageCost spec x none = 0 := by simp [dpStageCost_none spec, hx]
 
 /-- Evaluation of `dpStageCost` on `none` when a request is present. -/
 lemma dpStageCost_none_of_some (spec : LSNSpec) {x : DPState spec}
     {req : Fin spec.sfcCount × Fin spec.satCount} (hx : x.request = some req) :
-    dpStageCost spec x none = spec.penaltyCost := by simp [hx]
+    dpStageCost spec x none = spec.penaltyCost := by simp [dpStageCost_none spec, hx]
 
 /-- Evaluation of `dpStageCost` on a feasible active placement `some b`. -/
 @[grind =]
@@ -258,6 +264,7 @@ lemma dpStageCost_some_of_feasible (spec : LSNSpec) {x : DPState spec}
     {b : BoundedActivePlacement spec} (hfeas : PlacementFeasible spec x b.toActivePlacement) :
     dpStageCost spec x (some b) = (b.delaySub.val + 1 : ℝ) := by
   dsimp only [dpStageCost]
+  have _ := spec.penaltyCost
   exact ite_eq_left hfeas
 
 /-- Evaluation of `dpStageCost` on an infeasible active placement `some b`. -/
@@ -266,6 +273,7 @@ lemma dpStageCost_some_of_not_feasible (spec : LSNSpec) {x : DPState spec}
     {b : BoundedActivePlacement spec} (hnot : ¬ PlacementFeasible spec x b.toActivePlacement) :
     dpStageCost spec x (some b) = max spec.penaltyCost (spec.maxDelayTol : ℝ) + 1 := by
   dsimp only [dpStageCost]
+  have _ := spec.penaltyCost
   exact ite_eq_right hnot
 
 /-- Whenever `0 ≤ spec.penaltyCost`, every stage cost is nonnegative. -/
@@ -343,7 +351,7 @@ noncomputable def dpGreedyRule (spec : LSNSpec) (γ : ℝ) : DPState spec → Bo
 /-- Unfolding formula for `dpBellmanOp`. -/
 lemma dpBellmanOp_def (spec : LSNSpec) (γ : ℝ) (V : DPState spec → ℝ) (x : DPState spec) :
     dpBellmanOp spec γ V x = Finset.univ.inf' Finset.univ_nonempty
-      (fun a ↦ dpStageCost spec x a + γ * ∑ x', dpTransProb spec x a x' * V x') := rfl
+      (fun a ↦ dpStageCost spec x a + γ * ∑ x', dpTransProb spec x a x' * V x') := by rfl
 
 /-- Contraction property of `dpBellmanOp spec γ` for $0 \le \gamma < 1$ under `IsArrivalDist`. -/
 theorem contractingWith_dpBellmanOp {spec : LSNSpec} (hdist : IsArrivalDist spec)
@@ -468,8 +476,11 @@ lemma maxDelayTol_ex1LSNSpec : ex1LSNSpec.maxDelayTol = 4 := by
   · simpa [ex1LSNSpec_chains_delayTol] using ex1LSNSpec.delayTol_le_maxDelayTol 0
 
 /-- Initial DP state on `ex1LSNSpec` with full capacities and requester `0` requesting SFC `0`. -/
-noncomputable def ex1InitState : DPState ex1LSNSpec :=
+@[expose] noncomputable def ex1InitState : DPState ex1LSNSpec :=
   fullCapacityState ex1LSNSpec (some (0, 0))
+
+/-- Unfolding formula for `ex1InitState`. -/
+lemma ex1InitState_def : ex1InitState = fullCapacityState ex1LSNSpec (some (0, 0)) := rfl
 
 /-- Two-satellite worked placement $\mathbf{p} = (\{0, 0, 1, 1\}, \{1, 3\})$ on `ex1LSNSpec`. -/
 noncomputable def ex1Placement : ActivePlacement ex1LSNSpec 0 where
@@ -478,7 +489,7 @@ noncomputable def ex1Placement : ActivePlacement ex1LSNSpec 0 where
   execSlots f := if f.val = 0 then 1 else 3
 
 /-- Bounded DP action wrapper for `ex1Placement`. -/
-noncomputable def ex1BoundedPlacement : BoundedActivePlacement ex1LSNSpec where
+@[expose] noncomputable def ex1BoundedPlacement : BoundedActivePlacement ex1LSNSpec where
   sfc := 0
   delaySub := ⟨3, by have := maxDelayTol_ex1LSNSpec; omega⟩
   path i := if i.val < 2 then 0 else 1
@@ -496,7 +507,7 @@ lemma ex1BoundedPlacement_toActivePlacement :
   · funext f; rfl
 
 /-- Length of `ex1Placement` is $4$. -/
-lemma ex1Placement_length : ex1Placement.path.length = 4 := rfl
+lemma ex1Placement_length : ex1Placement.path.length = 4 := by rfl
 
 private lemma ex1Placement_execSlots_zero (f : Fin (ex1LSNSpec.chains 0).vnfs.length)
     (hf : f.val = 0) : ex1Placement.execSlots f = 1 := by simp [ex1Placement, hf]
@@ -512,7 +523,7 @@ private lemma ex1Placement_feasible_of (x : DPState ex1LSNSpec) (hx : x.request 
     PlacementFeasible ex1LSNSpec x ex1Placement := by
   have hlen : (ex1LSNSpec.chains 0).vnfs.length = 2 := ex1LSNSpec_chains_length 0
   refine ⟨0, hx, rfl, by rw [ex1LSNSpec_chains_delayTol]; decide, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
-    ?_, ?_⟩
+    ?_, ?_, ?_⟩
   · intro f; rcases (by omega : f.val = 0 ∨ f.val = 1) with hf | hf <;>
       simp [outputStorageStart_def, ex1Placement, ex1LSNSpec_chains_execTime, hf]
   · intro f hf
@@ -532,6 +543,18 @@ private lemma ex1Placement_feasible_of (x : DPState ex1LSNSpec) (hx : x.request 
     · rw [outputStorageStart_def, ex1Placement_execSlots_one f hf,
         ex1LSNSpec_chains_execTime] at hk2
       rw [ex1Placement_execSlots_one f hf] at hk1 ⊢
+      obtain rfl : k = 3 := by omega
+      rfl
+  · intro f k hk1 hk2 hlt
+    rcases (by omega : f.val = 0 ∨ f.val = 1) with hf | hf
+    · rw [outputStorageStart_def, ex1Placement_execSlots_zero f hf,
+        ex1LSNSpec_chains_execTime] at hk2
+      rw [ex1Placement_execSlots_zero f hf] at hk1
+      obtain rfl : k = 1 := by omega
+      rfl
+    · rw [outputStorageStart_def, ex1Placement_execSlots_one f hf,
+        ex1LSNSpec_chains_execTime] at hk2
+      rw [ex1Placement_execSlots_one f hf] at hk1
       obtain rfl : k = 3 := by omega
       rfl
   · intro f k hk1 hk2 hkK hlo hhi
@@ -596,6 +619,31 @@ theorem dpStageCost_ex1Placement :
   rw [dpStageCost_some_of_feasible ex1LSNSpec hfeas]
   norm_num [ex1BoundedPlacement]
 
+/-- Simultaneous execute-and-forward shortcut `path = [0, 1, 1]`, `execSlots = ![1, 2]` on
+`ex1LSNSpec` is infeasible because VNF `0` cannot both execute on satellite `0` and forward to
+satellite `1` in slot `1`. -/
+theorem ex1_simultaneous_exec_fwd_not_feasible (x : DPState ex1LSNSpec) :
+    ¬ PlacementFeasible ex1LSNSpec x
+      ({ path := [0, 1, 1]
+         path_nonempty := by decide
+         execSlots := fun f ↦ if f.val = 0 then 1 else 2 } : ActivePlacement ex1LSNSpec 0) := by
+  intro hfeas
+  rcases hfeas with ⟨_, _, _, _, _, _, _, _, hnoov, _, _, _, _, _⟩
+  let p : ActivePlacement ex1LSNSpec 0 :=
+    { path := [0, 1, 1]
+      path_nonempty := by decide
+      execSlots := fun f ↦ if f.val = 0 then 1 else 2 }
+  let f0 : Fin (ex1LSNSpec.chains 0).vnfs.length := ⟨0, (ex1LSNSpec.chains 0).length_pos⟩
+  have hst : outputStorageStart ex1LSNSpec p f0 = 2 := by
+    simp [outputStorageStart_def, p, f0, ex1LSNSpec_chains_execTime]
+  have heq : p.satAt 1 = p.satAt 2 :=
+    hnoov f0 1 (by simp [f0]) (by rw [hst]; decide) (by decide)
+  have h01 : (0 : Fin ex1LSNSpec.satCount) = 1 := by simpa [p] using heq
+  have hval := congr_arg Fin.val h01
+  have hlt : 1 < ex1LSNSpec.satCount := by rw [ex1LSNSpec_satCount]; omega
+  rw [Fin.val_zero, fin_val_one_of_one_lt hlt] at hval
+  omega
+
 /-- Counterexample showing `LiteralConstraint9` (even with the pre-execution exemption
 $k \notin [1, \max(1, m_1 - 1)]$) rejects a feasible placement on a $2$-satellite LSN
 (`ex1LSNSpec`) at slot $k = 3 \notin \{1\}$ when $z_{\phi_3, 3} = 0 < g_1 = 1$. -/
@@ -653,7 +701,7 @@ theorem zeroStorage_selfChain_feasible :
   let p : ActivePlacement spec 0 :=
     { path := [0, 0], path_nonempty := by decide, execSlots f := f.val + 1 }
   refine ⟨spec, 0, x, p, fun _ ↦ rfl,
-    ⟨0, rfl, rfl, le_rfl, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, ?_⟩
+    ⟨0, rfl, rfl, le_rfl, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, ?_⟩
   · intro f; have hf : f.val < 2 := f.isLt
     rcases (by omega : f.val = 0 ∨ f.val = 1) with h0 | h1
     · simp [outputStorageStart_def, p, spec, h0]
@@ -669,6 +717,7 @@ theorem zeroStorage_selfChain_feasible :
     rw [hp] at hk1 ⊢
     obtain rfl : k = f.val + 1 := by omega
     rfl
+  · intro _ _ _ _ _; exact Subsingleton.elim _ _
   · intro _ _ _ _ _ _ _; simp [spec, x]
   · intro f k _ _ _ hlo hhi
     have hf : f.val < 2 := f.isLt
@@ -697,8 +746,11 @@ theorem zeroStorage_selfChain_feasible :
     omega
 
 /-- Initial DP state on `ex2LSNSpec` with full capacities and requester `1` requesting SFC `0`. -/
-noncomputable def ex2InitState : DPState ex2LSNSpec :=
+@[expose] noncomputable def ex2InitState : DPState ex2LSNSpec :=
   fullCapacityState ex2LSNSpec (some (0, 1))
+
+/-- Unfolding formula for `ex2InitState`. -/
+lemma ex2InitState_def : ex2InitState = fullCapacityState ex2LSNSpec (some (0, 1)) := rfl
 
 /-- Two-satellite worked placement $\mathbf{p} = (\{2, 2, 1, 1\}, \{1, 3\})$ (`[1, 1, 0, 0]`) on
 `ex2LSNSpec`. -/
@@ -708,7 +760,7 @@ noncomputable def ex2Placement : ActivePlacement ex2LSNSpec 0 where
   execSlots f := if f.val = 0 then 1 else 3
 
 /-- Bounded DP action wrapper for `ex2Placement`. -/
-noncomputable def ex2BoundedPlacement : BoundedActivePlacement ex2LSNSpec where
+@[expose] noncomputable def ex2BoundedPlacement : BoundedActivePlacement ex2LSNSpec where
   sfc := 0
   delaySub := ⟨3, by have := maxDelayTol_ex2LSNSpec; omega⟩
   path i := if i.val < 2 then 1 else 0
@@ -726,12 +778,12 @@ lemma ex2BoundedPlacement_toActivePlacement :
   · funext f; rfl
 
 /-- Length of `ex2Placement` is $4$. -/
-lemma ex2Placement_length : ex2Placement.path.length = 4 := rfl
+lemma ex2Placement_length : ex2Placement.path.length = 4 := by rfl
 
-private lemma ex2Placement_satAt_one : ex2Placement.satAt 1 = 1 := rfl
-private lemma ex2Placement_satAt_two : ex2Placement.satAt 2 = 1 := rfl
-private lemma ex2Placement_satAt_three : ex2Placement.satAt 3 = 0 := rfl
-private lemma ex2Placement_satAt_four : ex2Placement.satAt 4 = 0 := rfl
+private lemma ex2Placement_satAt_one : ex2Placement.satAt 1 = 1 := by rfl
+private lemma ex2Placement_satAt_two : ex2Placement.satAt 2 = 1 := by rfl
+private lemma ex2Placement_satAt_three : ex2Placement.satAt 3 = 0 := by rfl
+private lemma ex2Placement_satAt_four : ex2Placement.satAt 4 = 0 := by rfl
 
 private lemma ex2Placement_execSlots_zero (f : Fin (ex2LSNSpec.chains 0).vnfs.length)
     (hf : f.val = 0) : ex2Placement.execSlots f = 1 := by simp [ex2Placement, hf]
@@ -758,7 +810,7 @@ private lemma ex2_sat_cases (v : Fin ex2LSNSpec.satCount) : v = 0 ∨ v = 1 := b
 theorem ex2Placement_feasible : PlacementFeasible ex2LSNSpec ex2InitState ex2Placement := by
   have hlen : (ex2LSNSpec.chains 0).vnfs.length = 2 := ex2LSNSpec_chains_zero_length
   refine ⟨1, rfl, rfl, by rw [ex2LSNSpec_chains_zero_delayTol]; decide, ?_, ?_, ?_, ?_, ?_, ?_,
-    ?_, ?_, ?_⟩
+    ?_, ?_, ?_, ?_⟩
   · intro f; rcases (by omega : f.val = 0 ∨ f.val = 1) with hf | hf <;>
       simp [outputStorageStart_def, ex2Placement, ex2LSNSpec_chains_zero_execTime, hf]
   · intro f hf
@@ -778,6 +830,18 @@ theorem ex2Placement_feasible : PlacementFeasible ex2LSNSpec ex2InitState ex2Pla
     · rw [outputStorageStart_def, ex2Placement_execSlots_one f hf,
         ex2LSNSpec_chains_zero_execTime] at hk2
       rw [ex2Placement_execSlots_one f hf] at hk1 ⊢
+      obtain rfl : k = 3 := by omega
+      rfl
+  · intro f k hk1 hk2 hlt
+    rcases (by omega : f.val = 0 ∨ f.val = 1) with hf | hf
+    · rw [outputStorageStart_def, ex2Placement_execSlots_zero f hf,
+        ex2LSNSpec_chains_zero_execTime] at hk2
+      rw [ex2Placement_execSlots_zero f hf] at hk1
+      obtain rfl : k = 1 := by omega
+      rfl
+    · rw [outputStorageStart_def, ex2Placement_execSlots_one f hf,
+        ex2LSNSpec_chains_zero_execTime] at hk2
+      rw [ex2Placement_execSlots_one f hf] at hk1
       obtain rfl : k = 3 := by omega
       rfl
   · intro f k _ _ _ _ _; simp [ex2LSNSpec_chains_zero_compReq, ex2InitState, ex2LSNSpec_compCap]
@@ -1013,7 +1077,7 @@ noncomputable def literalSingleBranchBellmanValue (spec : LSNSpec) (γ : ℝ)
 lemma literalSingleBranchBellmanValue_def (spec : LSNSpec) (γ : ℝ) (V : DPState spec → ℝ)
     (x : DPState spec) (a : BoundedPlacement spec) (x' : DPState spec) :
     literalSingleBranchBellmanValue spec γ V x a x' =
-      dpStageCost spec x a + γ * dpTransProb spec x a x' * V x' := rfl
+      dpStageCost spec x a + γ * dpTransProb spec x a x' * V x' := by rfl
 
 private lemma dpOptimalValue_nonneg {spec : LSNSpec} (hdist : IsArrivalDist spec)
     (hpen : 0 ≤ spec.penaltyCost) {γ : ℝ} (hγ₀ : 0 ≤ γ) (hγ₁ : γ < 1)

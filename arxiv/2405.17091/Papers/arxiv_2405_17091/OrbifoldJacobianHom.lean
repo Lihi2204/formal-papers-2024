@@ -17,7 +17,7 @@ public import Papers.arxiv_2405_17091.OrbifoldJacobian
 # Forward Homomorphism $\mathrm{Jac}(\bar{f}) \to_k \mathrm{Jac}(f, G)$
 
 This module constructs the exponent halving map `halveEvenVar`, variable squaring `doubleVar`,
-and the forward $k$-algebra homomorphism `orbifoldJacobianHom` for Proposition `\label{HHJ}`
+and the forward $k$-algebra homomorphism `orbifoldJacobianHom` for Proposition 34
 (`main.tex`, lines 1050--1096) of Anton Rarovskii, *Non-invertible quasihomogeneous singularities
 and their Landau-Ginzburg orbifolds* (`arXiv:2405.17091v2`, updated 2025-07-18), under standard
 Lean axioms.
@@ -545,7 +545,7 @@ theorem orbifoldJacobianHomAux_of_hasNoVar {i₀ i₁ : Fin n} (hi : i₀ < i₁
   · simp [OrbifoldJacobianZ2.mul_twisted]
 
 /-- Forward $k$-algebra homomorphism $\psi : \mathrm{Jac}(\bar{f}) \to_k \mathrm{Jac}(f, G)$ of
-Proposition `\label{HHJ}`. -/
+Proposition 34. -/
 noncomputable def orbifoldJacobianHom {i₀ i₁ : Fin n} (hi : i₀ < i₁)
     {f₀ : MvPolynomial (Fin n) k} (hf₀_no : pderiv i₁ f₀ = 0)
     (hf₀_even : rescale (Function.update 1 i₀ (-1)) f₀ = f₀) :

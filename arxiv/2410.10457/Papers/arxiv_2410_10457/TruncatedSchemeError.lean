@@ -147,10 +147,10 @@ end PrivateHelpers
 
 /-! ### Section 2: Standalone Section 4 Lemmas (`Lem_app_X` and `Lem_theta_0`) -/
 
-/-- **Lemma `Lem_app_X`** (`\ref{Lem_app_X}`, lines 2195–2212 of `main.tex`):
+/-- **Lemma 4.3** (`Lem_app_X`, lines 2195–2212 of `main.tex`):
 under `Assump1`, if $p_* > 4$, then for any $p \in [2, p_*/2)$ there exists $C_p > 0$ such that
 for all $\varepsilon > 0$ and every strong solution $X_\varepsilon$ of the $\varepsilon$-truncated
-radial Dunkl SDE \eqref{SDE_app},
+radial Dunkl SDE Eq. (16),
 $\mathbb{E}[\sup_{0 \le t \le T} |X(t) - X_\varepsilon(t)|^p]^{1/p} \le C_p \varepsilon$. -/
 theorem lemma_Lem_app_X
     {Ω : Type*} [MeasurableSpace Ω] {ℱ : Filtration ℝ≥0 ‹MeasurableSpace Ω›}
@@ -174,7 +174,7 @@ theorem lemma_Lem_app_X
   lemma_Lem_app_X_of_bounds hB hc hA hX hp2
     (theorem_Thm_negative_pointwise hB hc hR hpos hne hA hξ hX (by linarith : 0 < 2 * p) hp_lt)
 
-/-- **Lemma `Lem_theta_0`** (`\ref{Lem_theta_0}`, lines 2308–2324 of `main.tex`):
+/-- **Lemma 4.4** (`Lem_theta_0`, lines 2308–2324 of `main.tex`):
 under `Assump1`, if $p_* > 2$, then for any $p \in (0, p_* - 2)$ there exists $C_p > 0$ such that
 for all $\varepsilon > 0$, $n \ge 1$, and $\ell \in \{1, \ldots, n\}$,
 $\mathbb{P}(\exists \alpha \in R_+,\, \exists s \le t_\ell,\, \langle \alpha, X(s) \rangle \le
@@ -204,7 +204,7 @@ theorem lemma_Lem_theta_0
 
 /-- Instantiation of `Assump2` on `D = Set.univ` with `g = fKEps Rpos k ε` and
 `h₀ = ε ^ 2 / LK Rpos T k`, with Lipschitz/Hölder constant `Lbs > 0` independent of `ε` and
-`Xε`. -/
+`Xε`, under global $1/2$-Hölder time-regularity of `(b, σ)`. -/
 theorem assump2_truncatedRadialDunkl
     {Ω : Type*} [MeasurableSpace Ω] {ℱ : Filtration ℝ≥0 ‹MeasurableSpace Ω›}
     {P : Measure Ω} {B : Fin r → ℝ≥0 → Ω → ℝ}
@@ -214,7 +214,11 @@ theorem assump2_truncatedRadialDunkl
     {σ : ℝ≥0 → EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin r) ℝ}
     {k : ℝ≥0 → EuclideanSpace ℝ (Fin d) → ℝ}
     {ξ : EuclideanSpace ℝ (Fin d)}
-    (hne : Rpos.Nonempty) (hA : Assump1 Rpos T b σ k) (hH : HolderHalf Rpos T b σ k)
+    (hne : Rpos.Nonempty) (hA : Assump1 Rpos T b σ k)
+    (hb_all : ∃ Cb ≥ 0, ∀ s ≤ T, ∀ t ≤ T, ∀ x,
+      ‖b t x - b s x‖ ≤ Cb * Real.sqrt |(t : ℝ) - (s : ℝ)|)
+    (hσ_all : ∃ Cσ ≥ 0, ∀ s ≤ T, ∀ t ≤ T, ∀ x,
+      frobNorm (σ t x - σ s x) ≤ Cσ * Real.sqrt |(t : ℝ) - (s : ℝ)|)
     (hξ : ξ ∈ openWeylChamber Rpos) :
     ∃ Lbs > 0, ∀ {ε : ℝ}, 0 < ε → ∀ {Xε : ℝ≥0 → Ω → EuclideanSpace ℝ (Fin d)},
       IsTruncatedRadialDunklSolution hB Rpos T b σ k ε ξ Xε →
@@ -222,8 +226,8 @@ theorem assump2_truncatedRadialDunkl
   rcases hA.b_lip with ⟨Lb, _, hLb⟩
   rcases hA.sigma_lip with ⟨Lσ, _, hLσ⟩
   rcases hA.frobNorm_sigma_bdd hne with ⟨Mσ, _, hMσ⟩
-  rcases hH.b_holder with ⟨Cb, _, hCb⟩
-  rcases hH.sigma_holder with ⟨Cσ, hCσ_nn, hCσ⟩
+  rcases hb_all with ⟨Cb, _, hCb⟩
+  rcases hσ_all with ⟨Cσ, hCσ_nn, hCσ⟩
   let Lbs : ℝ := max (max (max Lb Lσ) (max Mσ Cb)) Cσ + 1
   have hLbs_pos : 0 < Lbs := by
     have : 0 ≤ Cσ := hCσ_nn
@@ -261,7 +265,7 @@ theorem assump2_truncatedRadialDunkl
   }⟩
 
 /-- **Stopped coincidence / pathwise localization** for the truncated radial Dunkl SDE
-\eqref{SDE_app}: up to any deterministic time $t_1 \le T$, on the event where $\langle \alpha,
+Eq. (16): up to any deterministic time $t_1 \le T$, on the event where $\langle \alpha,
 X(s) \rangle > \varepsilon$ for all $\alpha \in R_+$ and $s \in [0, t_1]$ (i.e.
 $\tau_\varepsilon > t_1$), $X$ and $X_\varepsilon$ agree pathwise on $[0, t_1]$ $P$-a.s. -/
 theorem truncatedRadialDunkl_eq_radialDunkl_of_chamber_gt
@@ -1204,8 +1208,8 @@ end IncrementAndTruncationHelpers
 
 /-! ### Section 5: Core Truncated-Scheme Truncation-Error and Increment Bounds (`main_2`) -/
 
-/-- Combined local truncation error bound `\eqref{need to prove: main 2: eq1}` and $L^2$
-increment bound `\eqref{need to prove: main 2: eq2}` (`main.tex` lines 2365–2596) for the
+/-- Combined local truncation error bound Eq. (43) and the $L^2$
+increment bound (`main.tex` lines 2365–2596) for the
 $\varepsilon_n$-truncated radial Dunkl SDE with $\varepsilon_n = c \sqrt{L_k \Delta t}$ ($c > 1$),
 under $p_* > 8$ and `HolderHalf`. -/
 theorem truncatedRadialDunkl_rg_and_incr_bounds

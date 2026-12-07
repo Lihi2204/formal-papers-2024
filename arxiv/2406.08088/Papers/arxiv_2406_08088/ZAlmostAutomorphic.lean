@@ -41,9 +41,10 @@ axioms:
    restriction `IsZAlmostAutomorphic.restrict_int`, boundedness on $\mathbb{Z}$, jump boundedness
    under boundedness (`IsBoundedZAlmostAutomorphic.bddAbove_norm_jump`), closure under
    pointwise vector-space and normed-ring operations, and completeness
-   (`completeSpace_boundedZAA`, `boundedZAA_submodule`).
+   (`completeSpace_boundedZAA`, `boundedZAAClosedSubmodule`).
 4. **Banach algebra and multivariable polynomials**:
-   Unital subalgebra `boundedZAA_subalgebra` and invariance under `MvPolynomial.aeval`.
+   Non-unital and unital subalgebras `boundedZAANonUnitalSubalgebra` and
+   `boundedZAASubalgebra`, and invariance under `MvPolynomial.aeval`.
 5. **Characterization of compact almost automorphic functions**:
    `isCompactAlmostAutomorphic_iff_isZAlmostAutomorphic_and_uniformContinuous`, proved
    unconditionally on `IsZAlmostAutomorphic` without assuming boundedness.
@@ -1109,7 +1110,7 @@ theorem mem_boundedZAASubmodule {𝕜 E : Type*} [NormedField 𝕜] [NormedAddCo
 
 /-- The closed submodule of bounded `ℤ`-almost automorphic functions inside `BoundedPCZ E`
 (Theorem `BanachZAA`). -/
-def boundedZAA_submodule (𝕜 E : Type*) [NormedField 𝕜] [NormedAddCommGroup E]
+def boundedZAAClosedSubmodule (𝕜 E : Type*) [NormedField 𝕜] [NormedAddCommGroup E]
     [NormedSpace 𝕜 E] [CompleteSpace E] : ClosedSubmodule 𝕜 (BoundedPCZ E) where
   toSubmodule := boundedZAASubmodule 𝕜 E
   isClosed' := boundedZAA_isClosed (E := E)
@@ -1117,22 +1118,56 @@ def boundedZAA_submodule (𝕜 E : Type*) [NormedField 𝕜] [NormedAddCommGroup
 @[simp]
 theorem mem_boundedZAA_submodule {𝕜 E : Type*} [NormedField 𝕜] [NormedAddCommGroup E]
     [NormedSpace 𝕜 E] [CompleteSpace E] (f : BoundedPCZ E) :
-    f ∈ boundedZAA_submodule 𝕜 E ↔ IsZAlmostAutomorphic (f : ℝ → E) := by rfl
+    f ∈ boundedZAAClosedSubmodule 𝕜 E ↔ IsZAlmostAutomorphic (f : ℝ → E) := by rfl
 
-/-- Completeness of `boundedZAA_submodule 𝕜 E` under the supremum norm when `E` is a Banach space
-(Theorem `BanachZAA`). -/
+/-- Completeness of `boundedZAAClosedSubmodule 𝕜 E` under the supremum norm when `E` is a Banach
+space (Theorem `BanachZAA`). -/
 theorem completeSpace_boundedZAA (𝕜 E : Type*) [NormedField 𝕜] [NormedAddCommGroup E]
     [NormedSpace 𝕜 E] [CompleteSpace E] :
-    CompleteSpace (boundedZAA_submodule 𝕜 E) :=
+    CompleteSpace (boundedZAAClosedSubmodule 𝕜 E) :=
   inferInstance
 
 end CompletenessAndSubmodule
 
 section BanachAlgebraAndPolynomials
 
+/-- Non-unital `𝕜`-subalgebra of bounded `ℤ`-almost automorphic functions inside `BoundedPCZ E`
+(Theorem `thm001`). -/
+def boundedZAANonUnitalSubalgebra (𝕜 E : Type*) [NormedField 𝕜] [NonUnitalNormedRing E]
+    [NormedSpace 𝕜 E] : NonUnitalSubalgebra 𝕜 (BoundedPCZ E) where
+  carrier := {f | IsZAlmostAutomorphic (f : ℝ → E)}
+  mul_mem' {f g} hf hg := by
+    change IsZAlmostAutomorphic (⇑(f * g))
+    rw [show (⇑(f * g)) = (⇑f) * (⇑g) from funext (BoundedPCZ.mul_apply f g)]
+    exact hf.mul hg
+  add_mem' {f g} hf hg := by
+    change IsZAlmostAutomorphic (⇑(f + g))
+    rw [show (⇑(f + g)) = (⇑f) + (⇑g) from funext (BoundedPCZ.add_apply f g)]
+    exact hf.add hg
+  zero_mem' := by
+    change IsZAlmostAutomorphic (⇑(0 : BoundedPCZ E))
+    rw [show (⇑(0 : BoundedPCZ E)) = fun _ ↦ 0 from funext BoundedPCZ.zero_apply]
+    exact isZAlmostAutomorphic_const (0 : E)
+  smul_mem' c {f} hf := by
+    change IsZAlmostAutomorphic (⇑(c • f))
+    rw [show (⇑(c • f)) = c • (⇑f) from funext (BoundedPCZ.smul_apply c f)]
+    exact hf.smul c
+
+@[simp]
+theorem mem_boundedZAANonUnitalSubalgebra {𝕜 E : Type*} [NormedField 𝕜] [NonUnitalNormedRing E]
+    [NormedSpace 𝕜 E] (f : BoundedPCZ E) :
+    f ∈ boundedZAANonUnitalSubalgebra 𝕜 E ↔ IsZAlmostAutomorphic (f : ℝ → E) := by rfl
+
+/-- Completeness of the non-unital Banach algebra `boundedZAANonUnitalSubalgebra 𝕜 E` when `E`
+is complete (Theorem `thm001`). -/
+theorem completeSpace_boundedZAANonUnitalSubalgebra (𝕜 E : Type*) [NormedField 𝕜]
+    [NonUnitalNormedRing E] [NormedSpace 𝕜 E] [CompleteSpace E] :
+    CompleteSpace (boundedZAANonUnitalSubalgebra 𝕜 E) :=
+  (boundedZAA_isClosed (E := E)).isComplete.completeSpace_coe
+
 /-- Unital `𝕜`-subalgebra of bounded `ℤ`-almost automorphic functions inside `BoundedPCZ E`
 (Theorem `thm001` and Remark `Rem001`). -/
-def boundedZAA_subalgebra (𝕜 E : Type*) [NormedField 𝕜] [NormedRing E] [NormedAlgebra 𝕜 E] :
+def boundedZAASubalgebra (𝕜 E : Type*) [NormedField 𝕜] [NormedRing E] [NormedAlgebra 𝕜 E] :
     Subalgebra 𝕜 (BoundedPCZ E) where
   carrier := {f | IsZAlmostAutomorphic (f : ℝ → E)}
   mul_mem' {f g} hf hg := by
@@ -1160,13 +1195,13 @@ def boundedZAA_subalgebra (𝕜 E : Type*) [NormedField 𝕜] [NormedRing E] [No
 @[simp]
 theorem mem_boundedZAA_subalgebra {𝕜 E : Type*} [NormedField 𝕜] [NormedRing E]
     [NormedAlgebra 𝕜 E] (f : BoundedPCZ E) :
-    f ∈ boundedZAA_subalgebra 𝕜 E ↔ IsZAlmostAutomorphic (f : ℝ → E) := by rfl
+    f ∈ boundedZAASubalgebra 𝕜 E ↔ IsZAlmostAutomorphic (f : ℝ → E) := by rfl
 
-/-- Completeness of the unital Banach algebra `boundedZAA_subalgebra 𝕜 E` when `E` is complete
+/-- Completeness of the unital Banach algebra `boundedZAASubalgebra 𝕜 E` when `E` is complete
 (Theorem `thm001`). -/
 theorem completeSpace_boundedZAA_subalgebra (𝕜 E : Type*) [NormedField 𝕜] [NormedRing E]
     [NormedAlgebra 𝕜 E] [CompleteSpace E] :
-    CompleteSpace (boundedZAA_subalgebra 𝕜 E) :=
+    CompleteSpace (boundedZAASubalgebra 𝕜 E) :=
   (boundedZAA_isClosed (E := E)).isComplete.completeSpace_coe
 
 /-- Evaluating a multivariable polynomial `P : MvPolynomial σ 𝕜` on `ℤ`-almost automorphic

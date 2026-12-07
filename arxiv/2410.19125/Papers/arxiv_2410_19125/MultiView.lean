@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Renat Sergazinov, Armeen Taeb, Irina
    Gaynanova, "A spectral method for multi-view subspace learning using the product of
-   projections", arXiv:2410.19125 (v1), https://arxiv.org/abs/2410.19125. Original paper
+   projections", arXiv:2410.19125 (v2), https://arxiv.org/abs/2410.19125. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.Analysis.InnerProductSpace.Projection.SpectralPerturbation
 # Multi-View Subspace Estimation Error for Product of Projections
 
 Formalizes the multi-view (`K ≥ 1`) spectral decomposition and subspace estimation error analysis
-(`Theorem thm:subspace_est_multiview`) for `arXiv:2410.19125v1`:
+(`Theorem thm:subspace_est_multiview`) for `arXiv:2410.19125v2`:
 
 * `Papers.«arxiv-2410.19125».multiViewJointResidual`,
   `Papers.«arxiv-2410.19125».multiViewSymmProdProj_sub_eq_jointResidual`: exact algebraic

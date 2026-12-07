@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Radu Curticapean, Daniel Neuen, "Counting
-   Small Induced Subgraphs: Hardness via Fourier Analysis", arXiv:2407.07051,
+   Small Induced Subgraphs: Hardness via Fourier Analysis", arXiv:2407.07051v3,
    https://arxiv.org/abs/2407.07051. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -78,8 +78,7 @@ def encColoredGraph : EncColoredGraph ↪ List Bool :=
 theorem encColoredGraph_apply (G : EncColoredGraph) :
     encColoredGraph G =
       encPair (encList (encPair encNat encNat)) (encList (encPair encNat encNat))
-        (G.coloredVertices, G.edges) := by
-  rfl
+        (G.coloredVertices, G.edges) := by rfl
 
 private theorem encColoredGraph_toProd_polyTime :
     ComputableInPolyTime (fun G : EncColoredGraph => (G.coloredVertices, G.edges))
@@ -118,12 +117,10 @@ def toGraph (G : EncColoredGraph) : Cslib.Complexity.Graph :=
   ⟨G.coloredVertices.map Prod.fst, G.edges⟩
 
 @[simp] theorem toGraph_vertices (G : EncColoredGraph) :
-    G.toGraph.vertices = G.coloredVertices.map Prod.fst := by
-  rfl
+    G.toGraph.vertices = G.coloredVertices.map Prod.fst := by rfl
 
 @[simp] theorem toGraph_edges (G : EncColoredGraph) :
-    G.toGraph.edges = G.edges := by
-  rfl
+    G.toGraph.edges = G.edges := by rfl
 
 @[fun_prop]
 theorem computableInPolyTime_toGraph :
@@ -189,21 +186,18 @@ def toColoredGraphFin (G : EncColoredGraph) (k : ℕ) :
 
 @[simp] theorem toColoredGraphFin_adj (G : EncColoredGraph) (k : ℕ)
     (u v : {v : ℕ // v ∈ G.toGraph.vertices ∧ G.colorOf v < k}) :
-    (G.toColoredGraphFin k).graph.Adj u v ↔ G.toGraph.toSimpleGraph.Adj u.1 v.1 := by
-  rfl
+    (G.toColoredGraphFin k).graph.Adj u v ↔ G.toGraph.toSimpleGraph.Adj u.1 v.1 := by rfl
 
 @[simp] theorem toColoredGraphFin_color (G : EncColoredGraph) (k : ℕ)
     (v : {v : ℕ // v ∈ G.toGraph.vertices ∧ G.colorOf v < k}) :
-    ((G.toColoredGraphFin k).color v).1 = G.colorOf v.1 := by
-  rfl
+    ((G.toColoredGraphFin k).color v).1 = G.colorOf v.1 := by rfl
 
 /-- Number of distinct declared vertices of `G`. -/
 def numVertices (G : EncColoredGraph) : ℕ :=
   G.toGraph.distinctVertices.length
 
 theorem numVertices_eq (G : EncColoredGraph) :
-    G.numVertices = G.toGraph.distinctVertices.length := by
-  rfl
+    G.numVertices = G.toGraph.distinctVertices.length := by rfl
 
 theorem numVertices_le_encColoredGraph (G : EncColoredGraph) :
     G.numVertices ≤ (encColoredGraph G).length := by
@@ -247,8 +241,7 @@ def encDecColSub {k : ℕ} (H : SimpleGraph (Fin k)) : Set EncColoredGraph :=
   {G | 0 < encColSubCount H G}
 
 theorem mem_encDecColSub_iff {k : ℕ} (H : SimpleGraph (Fin k)) (G : EncColoredGraph) :
-    G ∈ encDecColSub H ↔ 0 < encColSubCount H G := by
-  rfl
+    G ∈ encDecColSub H ↔ 0 < encColSubCount H G := by rfl
 
 /-- Exact color-preserving homomorphism characterization of `encColSubCount`. -/
 theorem encColSubCount_eq_card_hom {k : ℕ} (H : SimpleGraph (Fin k)) (G : EncColoredGraph) :
@@ -475,7 +468,7 @@ def encGraphOfFin {k : ℕ} (H : SimpleGraph (Fin k)) [DecidableRel H.Adj] :
   ⟨List.range k, encEdgesOfFin H⟩
 
 /-- The induced simple graph of `encGraphOfFin H` is canonically isomorphic to `H`. -/
-def encGraphOfFin_induced_iso {k : ℕ} (H : SimpleGraph (Fin k)) [DecidableRel H.Adj] :
+def encGraphOfFinInducedIso {k : ℕ} (H : SimpleGraph (Fin k)) [DecidableRel H.Adj] :
     (encGraphOfFin H).induced ≃g H where
   toFun v := ⟨v.1, List.mem_range.mp v.2⟩
   invFun i := ⟨i.1, List.mem_range.mpr i.2⟩
@@ -589,7 +582,7 @@ theorem EncColoredGraph.restrictToH_props {k : ℕ} (H : SimpleGraph (Fin k)) [D
 
 /-- When all declared vertices of `G` have color `< k`, `G.deleteColorsAndColorEdges X Y` has
 induced graph isomorphic to `(G.toColoredGraphFin k |>.deleteColors X' Y').graph`. -/
-def EncColoredGraph.deleteColorsAndColorEdges_iso {k : ℕ} (G : EncColoredGraph)
+def EncColoredGraph.deleteColorsAndColorEdgesIso {k : ℕ} (G : EncColoredGraph)
     (hcol_lt : ∀ v ∈ G.toGraph.vertices, G.colorOf v < k)
     (X : List ℕ) (Y : List (ℕ × ℕ))
     (Xset : Set (Fin k)) (Yset : Set (Sym2 (Fin k)))
@@ -636,7 +629,7 @@ def EncColoredGraph.deleteColorsAndColorEdges_iso {k : ℕ} (G : EncColoredGraph
 
 /-! ### Inclusion-Exclusion Identity for `#IndSub(Φ → ⋆)` and `#Sub(H → G)` -/
 
-/-- Combined Corollary 3.5 (`cor:phi=sub`) + Lemma A.3 (`lem:sub-monotonicity`) + Fact A.5:
+/-- Combined Corollary 3.6 (`cor:phi=sub`) + Lemma A.3 (`lem:sub-monotonicity`) + Fact A.4:
 for any `k`-vertex graph invariant `Φ` over a commutative ring `R`, any `H : SimpleGraph (Fin k)`,
 and any `H`-colored finite graph `G`:
 `Φ↓(H) · #Sub(H^{can} → G) = ∑_{X ⊆ Fin k, Y ⊆ E(H)} (-1)^{|X|+|Y|} · #IndSub(Φ →

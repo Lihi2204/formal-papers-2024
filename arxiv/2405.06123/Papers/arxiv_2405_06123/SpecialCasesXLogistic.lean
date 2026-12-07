@@ -29,12 +29,12 @@ import TauCeti.Analysis.SpecialFunctions.Exp.Limits
 # Special Cases for `m_X(t; j)`: Logistic & Extended Logistic (`arXiv:2405.06123v1`)
 
 Formalizes Section 7 Case (iii) (Classical Logistic) and Case (iv) (Extended Logistic) of
-Di Crescenzo and Paraggio (`arXiv:2405.06123v1`), the corresponding entries of Tables 3, 5, and 6
-(`\label{tab:Tabella7}`, `\label{tab:Tabella8}`, `\label{tab:Tabella10}`), and canonical
-`canonicalMeasure` errata counterexamples and sharp repairs under standard Lean axioms.
+Di Crescenzo and Paraggio (`arXiv:2405.06123v1`), the corresponding entries of Tables 3, 5, and 6,
+and canonical `canonicalMeasure` errata counterexamples and sharp repairs under standard Lean
+axioms.
 
 ## Source correspondence
-* `Paper-MMAS-arXiv.tex`, Section 7 (`\label{Sec:special-cases}`):
+* `Paper-MMAS-arXiv.tex`, Section 7:
   - Case (iii) Logistic (L1137, L1166, L1183, L1201, L1296–L1299, L1328, L1340–L1341, L1349–L1350):
     repairs Table 3 L1166 (`m_X > m_Y`), L1183 (underdispersion), L1201/L1296/L1298/L1299 (`Var_Y`
     limits), Table 6 L1328 (`𝒱_{3,1}`), and L1349 (`ℛ_{3,1}`).

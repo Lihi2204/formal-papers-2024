@@ -15,7 +15,7 @@ public import Papers.arxiv_2401_07266.AlphaForbiddenForest
 # Alpha Spectral Bounds, Eigenvector Equations, and Perron Weight Structure
 
 Second part of Section 3 (`\label{Section SPEX ALPHA SPEX}`, lines 622–755) of Byrne, Desai, and
-Tait, *A general theorem in spectral extremal graph theory* (`arXiv:2401.07266v1`, `main2.tex`):
+Tait, *A general theorem in spectral extremal graph theory* (`arXiv:2401.07266v2`, `main2.tex`):
 
 1. **Lemma 3.2 (`\label{bounds for alpha spectral radius of any graph}`, lines 622–627)**:
    Nikiforov's bounds `α Δ(G) ≤ λ_α(G) ≤ α Δ(G) + (1 - α) λ(G)`.
@@ -59,7 +59,7 @@ SPEX}`), lines 622–755.
 
 ## Formalization notes
 
-In `arXiv:2401.07266v1` (`main2.tex`, Lemma 3.4, line 642), the third displayed equation writes
+In `arXiv:2401.07266v2` (`main2.tex`, Lemma 3.4, line 642), the third displayed equation writes
 `(1 - α) ∑_{uv ∈ E(G)} y_u y_v` inside the Rayleigh quotient for `λ_α(G)`. Interpreting `E(G)` as
 the set of unordered edges (`G.edgeFinset`, per Section 1.1 notation) omits a factor of `2`: on the
 connected graph `K₂` (`(⊤ : SimpleGraph (Fin 2))`) at `α = 1 / 2` with positive Perron vector

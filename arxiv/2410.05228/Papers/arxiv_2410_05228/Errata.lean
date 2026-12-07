@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Bruno Galvan, "Cournot's principle for measure-theoretic probability", arXiv:2410.05228v2
+Bruno Galvan, "Cournot's principle for measure-theoretic probability", arXiv:2410.05228v4
 (submitted 2024-10-07, revised 2025-01-27), https://arxiv.org/abs/2410.05228v2. Original paper
 copyright (c) 2024 Bruno Galvan, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -18,7 +18,7 @@ import Papers.arxiv_2410_05228.Uniqueness
 # Vague Typicality Threshold Discrepancy and Repair
 
 Formalization of the Section 2.3 vague-typicality upper-bound discrepancy in Bruno Galvan's
-*Cournot's principle for measure-theoretic probability* (`arXiv:2410.05228v2`), concrete
+*Cournot's principle for measure-theoretic probability* (`arXiv:2410.05228v4`), concrete
 counterexamples on discrete and continuous probability spaces, the repaired `ε ≤ 1 / 3` bound
 restoring properties `(a)`–`(c)`, and the Section 2.3 exclusion of `1 - 10⁻⁴⁰`.
 

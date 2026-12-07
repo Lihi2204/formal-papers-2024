@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maurizio Ceseri, Roberto Natalini, Mario
    Pezzella, "An Integro-Differential Model of Cadmium Yellow Photodegradation",
-   arXiv:2411.06997v2, https://arxiv.org/abs/2411.06997v2, DOI: https://doi.org/10.1137/24m1709704.
+   arXiv:2411.06997v1, https://arxiv.org/abs/2411.06997v1, DOI: https://doi.org/10.1137/24m1709704.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -62,10 +62,9 @@ quadrature and discrete Lipschitz bounds, and the $C^2$ space-time regularity bo
 
 ## Source correspondence
 
-- Section 3 (`\label{sec:Num_Method}`, `lines 219–262`), Theorem `\ref{thm:convergence}`
-  (`lines 254–260`), and solo predictor `\eqref{eq:solo_predictor}` (`lines 275–277`) of
-  Maurizio Ceseri, Roberto Natalini, and Mario Pezzella, *An Integro-differential Model of
-  Cadmium Yellow Photodegradation*
+- Section 3 (`lines 219–262`), Theorem 3.2 (`lines 254–260`), and Equation (3.13) solo predictor
+  (`lines 275–277`) of Maurizio Ceseri, Roberto Natalini, and Mario Pezzella,
+  *An Integro-differential Model of Cadmium Yellow Photodegradation*
   (`Ceseri_Natalini_Pezzella_Preprint.tex`).
 
 ## Formalization notes
@@ -77,7 +76,7 @@ quadrature and discrete Lipschitz bounds, and the $C^2$ space-time regularity bo
   `wavelengthRate` in $(z, m)$).
 -/
 
-@[expose] public section
+public section
 
 open Set MeasureTheory Filter intervalIntegral
 open scoped Topology ContDiff
@@ -91,7 +90,7 @@ noncomputable section
 /-- First derivative $F'(x) = 2 (1 - x^2) / (x^2 + 1)^2$ of `eilersPeeters`. -/
 def eilersPeetersDeriv1 (x : ℝ) : ℝ := 2 * (1 - x ^ 2) / (x ^ 2 + 1) ^ 2
 theorem eilersPeetersDeriv1_def (x : ℝ) :
-    eilersPeetersDeriv1 x = 2 * (1 - x ^ 2) / (x ^ 2 + 1) ^ 2 := rfl
+    eilersPeetersDeriv1 x = 2 * (1 - x ^ 2) / (x ^ 2 + 1) ^ 2 := by rfl
 @[simp, grind =] theorem eilersPeetersDeriv1_zero : eilersPeetersDeriv1 0 = 2 := by
   norm_num [eilersPeetersDeriv1_def]
 @[simp, grind =] theorem eilersPeetersDeriv1_one : eilersPeetersDeriv1 1 = 0 := by
@@ -100,7 +99,7 @@ theorem eilersPeetersDeriv1_def (x : ℝ) :
 /-- Second derivative $F''(x) = 4 x (x^2 - 3) / (x^2 + 1)^3$ of `eilersPeeters`. -/
 def eilersPeetersDeriv2 (x : ℝ) : ℝ := 4 * x * (x ^ 2 - 3) / (x ^ 2 + 1) ^ 3
 theorem eilersPeetersDeriv2_def (x : ℝ) :
-    eilersPeetersDeriv2 x = 4 * x * (x ^ 2 - 3) / (x ^ 2 + 1) ^ 3 := rfl
+    eilersPeetersDeriv2 x = 4 * x * (x ^ 2 - 3) / (x ^ 2 + 1) ^ 3 := by rfl
 @[simp, grind =] theorem eilersPeetersDeriv2_zero : eilersPeetersDeriv2 0 = 0 := by
   norm_num [eilersPeetersDeriv2_def]
 @[simp, grind =] theorem eilersPeetersDeriv2_one : eilersPeetersDeriv2 1 = -1 := by

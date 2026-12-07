@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Naveen Gupta, Medha Sawhney, Arka Daw,
    Youzuo Lin, Anuj Karpatne, "A Unified Framework for Forward and Inverse Problems in
-   Subsurface Imaging using Latent Space Translations", arXiv:2410.11247 (v1),
-   https://arxiv.org/abs/2410.11247v1. Original paper copyright (c) 2025 the author(s), licensed
+   Subsurface Imaging using Latent Space Translations", arXiv:2410.11247 (v3),
+   https://arxiv.org/abs/2410.11247v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -55,12 +55,12 @@ imaging benchmarks under standard Lean axioms.
 
 ## Source correspondence
 
-* `arXiv:2410.11247v1`, Section 1: continuous 2D+t acoustic wave equation
+* `arXiv:2410.11247v3`, Section 1: continuous 2D+t acoustic wave equation
   governing subsurface velocity maps `v(x, z)`, seismic waveforms `p(x, z, t)`, and source `s`.
-* `arXiv:2410.11247v1`, Section 4.1, Appendix Section A (`\label{tab:openfwi_dataset}`, Table 2),
+* `arXiv:2410.11247v3`, Section 4.1, Appendix Section A (`\label{tab:openfwi_dataset}`, Table 2),
   and Appendix Section B: OpenFWI velocity tensor shape
   `(1, 70, 70)` and seismic waveform tensor shape `(5, 1000, 70)`.
-* `arXiv:2410.11247v1`, Sections 3.2–3.4 and Appendix Section D.3
+* `arXiv:2410.11247v3`, Sections 3.2–3.4 and Appendix Section D.3
   (`\label{tab:enc_dec_arch_detail}`, Table 3): spatial latent space shape `(128, 70, 70)` and
   bottleneck latent space shape `(512, 1, 1)`.
 

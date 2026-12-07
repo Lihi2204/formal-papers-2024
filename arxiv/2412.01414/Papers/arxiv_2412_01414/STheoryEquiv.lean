@@ -22,7 +22,7 @@ This module formalizes the remaining results of Section 3.1 of Andrzej Indrzejcz
 
 1. **Theorem 2** (`main.tex`, lines 448–484): deductive equivalence of the pure parameter-witness
    calculi `GS := GPCI + {(Ext), (AV), (a⇒)}` and `GS' := GPCI + {(ExtAV), (a⇒)}` (with locally
-   closed witness terms) with `GCI_ExtAV` and `GCI_ExtAVCombined`, respectively (`theorem_2_gs`,
+   closed witness terms) with `GCIExtAV` and `GCIExtAVCombined`, respectively (`theorem_2_gs`,
    `theorem_2_gs'`), via derivability of `(a⇒)` in `GCI` (`witnessParam_derivable_in_gci`) and
    derivability of unrestricted `(∀⇒)` and `(⇒∃)` in `GPC + {(a⇒)}`
    (`unrestricted_allL_in_pure_witness`, `unrestricted_exR_in_pure_witness`).
@@ -39,7 +39,7 @@ This module formalizes the remaining results of Section 3.1 of Andrzej Indrzejcz
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2412_01414
 
@@ -145,7 +145,7 @@ private theorem isAtomic_instBVar {x : ℕ} {t : TFOTerm P ar} {φ : TFOFormula 
   | pred _ _ | eq _ _ => trivial
   | neg _ | and _ _ | or _ _ | imp _ _ | iff _ _ | all _ _ | ex _ _ => exact False.elim h
 
-/-! ### 1. Theorem 2: Equivalence of `GS` and `GS'` with `GCI_ExtAV` and `GCI_ExtAVCombined` -/
+/-! ### 1. Theorem 2: Equivalence of `GS` and `GS'` with `GCIExtAV` and `GCIExtAVCombined` -/
 
 private theorem embedNoWitness {spec : CalcSpec P ar}
     (hbase : IsBasicSTheorySpec spec) {s : Sequent P ar}
@@ -180,6 +180,9 @@ private theorem embedNoWitness {spec : CalcSpec P ar}
   | twoLL h x t₁ t₂ ht₁ ht₂ ha _ _ ih₁ ih₂ =>
     obtain ⟨d₁⟩ := ih₁; obtain ⟨d₂⟩ := ih₂
     exact ⟨.twoLL (spec := spec) h x t₁ t₂ ht₁ ht₂ ha d₁ d₂⟩
+  | twoLLRestricted h x t₁ t₂ ht₁ ht₂ hr _ _ ih₁ ih₂ =>
+    obtain ⟨d₁⟩ := ih₁; obtain ⟨d₂⟩ := ih₂
+    exact ⟨.twoLLRestricted (spec := spec) h x t₁ t₂ ht₁ ht₂ hr d₁ d₂⟩
   | oneLL h x t₁ t₂ ht₁ ht₂ hc _ ih =>
     obtain ⟨d⟩ := ih; exact ⟨.oneLL (spec := spec) h x t₁ t₂ ht₁ ht₂ hc d⟩
   | ext h x a htφ htψ hf _ _ ih₁ ih₂ =>
@@ -302,6 +305,7 @@ private theorem gci_to_gs_aux {spec₁ spec₂ : CalcSpec P ar}
     (hex₁ : spec₁.extraAxioms = ∅ := by rfl)
     (hrefP₁ : spec₁.hasRefPrime = false := by rfl)
     (h1ll₁ : spec₁.has1LL = false := by rfl)
+    (h2llr₁ : spec₁.has2LLRestricted = false := by rfl)
     (hwit₁ : spec₁.hasWitnessParam = false := by rfl)
     (hbase₂ : IsBasicSTheorySpec spec₂ := by exact isBasicSTheorySpec_rfl)
     (hfree₂ : spec₂.freeLogic = false := by rfl)
@@ -355,6 +359,7 @@ private theorem gci_to_gs_aux {spec₁ spec₂ : CalcSpec P ar}
   | strict h => simp [hstr] at h
   | refPrime h => simp [hrefP₁] at h
   | refN h => simp [hrefN] at h
+  | twoLLRestricted h => simp [h2llr₁] at h
   | oneLL h => simp [h1ll₁] at h
   | tennantFreeR h | tennantFreeE1 h | tennantFreeE2 h | tennantFreeE3 h
   | tennantFreeL1 h | tennantFreeL2 h | tennantFreeL3 h => simp [hft] at h
@@ -372,6 +377,7 @@ private theorem gs_to_gci_aux {spec₁ spec₂ : CalcSpec P ar}
     (hex₁ : spec₁.extraAxioms = ∅ := by rfl)
     (hrefP₁ : spec₁.hasRefPrime = false := by rfl)
     (h1ll₁ : spec₁.has1LL = false := by rfl)
+    (h2llr₁ : spec₁.has2LLRestricted = false := by rfl)
     (hcut : spec₁.allowCut = true → spec₂.allowCut = true := by intro h; exact h)
     (hcut₂ : spec₂.allowCut = true := by rfl)
     (hfree : spec₂.freeLogic = false := by rfl)
@@ -422,6 +428,7 @@ private theorem gs_to_gci_aux {spec₁ spec₂ : CalcSpec P ar}
   | strict h => simp [hstr] at h
   | refPrime h => simp [hrefP₁] at h
   | refN h => simp [hrefN] at h
+  | twoLLRestricted h => simp [h2llr₁] at h
   | oneLL h => simp [h1ll₁] at h
   | tennantFreeR h | tennantFreeE1 h | tennantFreeE2 h | tennantFreeE3 h
   | tennantFreeL1 h | tennantFreeL2 h | tennantFreeL3 h => simp [hft] at h
@@ -433,25 +440,25 @@ private theorem gs_to_gci_aux {spec₁ spec₂ : CalcSpec P ar}
   | eRule h => simp [he] at h
   | threeLLPrimeRestricted h => simp [h3pr] at h
 
-/-- **Theorem 2** (part 1): `GCI + {(Ext), (AV)}` (`GCI_ExtAV`) is deductively equivalent to
+/-- **Theorem 2** (part 1): `GCI + {(Ext), (AV)}` (`GCIExtAV`) is deductively equivalent to
 `GS := GPCI + {(Ext), (AV), (a⇒)}`. -/
 theorem theorem_2_gs (s : Sequent P ar) :
-    Proves (GCI_ExtAV (P := P) (ar := ar)) s ↔ Proves (GS (P := P) (ar := ar)) s :=
+    Proves (GCIExtAV (P := P) (ar := ar)) s ↔ Proves (GS (P := P) (ar := ar)) s :=
   ⟨fun ⟨d⟩ ↦
-      gci_to_gs_aux (spec₁ := GCI_ExtAV (P := P) (ar := ar)) (spec₂ := GS (P := P) (ar := ar)) d,
+      gci_to_gs_aux (spec₁ := GCIExtAV (P := P) (ar := ar)) (spec₂ := GS (P := P) (ar := ar)) d,
    fun ⟨d⟩ ↦
-      gs_to_gci_aux (spec₁ := GS (P := P) (ar := ar)) (spec₂ := GCI_ExtAV (P := P) (ar := ar)) d⟩
+      gs_to_gci_aux (spec₁ := GS (P := P) (ar := ar)) (spec₂ := GCIExtAV (P := P) (ar := ar)) d⟩
 
-/-- **Theorem 2** (part 2): `GCI + {(ExtAV)}` (`GCI_ExtAVCombined`) is deductively equivalent to
+/-- **Theorem 2** (part 2): `GCI + {(ExtAV)}` (`GCIExtAVCombined`) is deductively equivalent to
 `GS' := GPCI + {(ExtAV), (a⇒)}`. -/
 theorem theorem_2_gs' (s : Sequent P ar) :
-    Proves (GCI_ExtAVCombined (P := P) (ar := ar)) s ↔ Proves (GS' (P := P) (ar := ar)) s :=
+    Proves (GCIExtAVCombined (P := P) (ar := ar)) s ↔ Proves (GS' (P := P) (ar := ar)) s :=
   ⟨fun ⟨d⟩ ↦
-      gci_to_gs_aux (spec₁ := GCI_ExtAVCombined (P := P) (ar := ar))
+      gci_to_gs_aux (spec₁ := GCIExtAVCombined (P := P) (ar := ar))
         (spec₂ := GS' (P := P) (ar := ar)) d,
    fun ⟨d⟩ ↦
       gs_to_gci_aux (spec₁ := GS' (P := P) (ar := ar))
-        (spec₂ := GCI_ExtAVCombined (P := P) (ar := ar)) d⟩
+        (spec₂ := GCIExtAVCombined (P := P) (ar := ar)) d⟩
 
 /-! ### 2. Proof-Search Refinements: `(1LL)` and Parameter-Restricted `(Ref')` -/
 
@@ -485,6 +492,19 @@ private theorem lift_gs_variant {spec₁ spec₂ : CalcSpec P ar}
     (hrefPC : spec₁.hasRefPrime = true → ∀ (b : ℕ) {Γ Δ : Multiset (TFOFormula P ar)},
       Proves spec₂ ⟨.eq (.param b) (.param b) ::ₘ Γ, Δ⟩ → Proves spec₂ ⟨Γ, Δ⟩ := by
       intro h; nomatch h)
+    (h2llC : spec₁.has2LL = true → ∀ (x : ℕ) (t₁ t₂ : TFOTerm P ar),
+      LocallyClosedTerm t₁ → LocallyClosedTerm t₂ → ∀ {φ : TFOFormula P ar}, IsAtomic φ →
+      ∀ {Γ Δ : Multiset (TFOFormula P ar)},
+      Proves spec₂ ⟨Γ, .eq t₁ t₂ ::ₘ Δ⟩ → Proves spec₂ ⟨Γ, instBVarFormula x t₁ φ ::ₘ Δ⟩ →
+      Proves spec₂ ⟨Γ, instBVarFormula x t₂ φ ::ₘ Δ⟩ :=
+      fun h _ _ _ ht₁ ht₂ _ ha _ _ ih₁ ih₂ ↦ by
+        rcases ih₁, ih₂ with ⟨⟨d₁'⟩, ⟨d₂'⟩⟩
+        exact ⟨.twoLL (h2ll h) _ _ _ ht₁ ht₂ ha d₁' d₂'⟩)
+    (h2llrC : spec₁.has2LLRestricted = true → ∀ (x : ℕ) (t₁ t₂ : TFOTerm P ar),
+      LocallyClosedTerm t₁ → LocallyClosedTerm t₂ → ∀ {φ : TFOFormula P ar},
+      IsTwoLLRestricted x t₁ t₂ φ → ∀ {Γ Δ : Multiset (TFOFormula P ar)},
+      Proves spec₂ ⟨Γ, .eq t₁ t₂ ::ₘ Δ⟩ → Proves spec₂ ⟨Γ, instBVarFormula x t₁ φ ::ₘ Δ⟩ →
+      Proves spec₂ ⟨Γ, instBVarFormula x t₂ φ ::ₘ Δ⟩ := by intro h; nomatch h)
     (h1llC : spec₁.has1LL = true → ∀ (x : ℕ) (t₁ t₂ : TFOTerm P ar),
       LocallyClosedTerm t₁ → LocallyClosedTerm t₂ → ∀ (φ : TFOFormula P ar),
       IsOneLLAllowed x t₁ t₂ φ → ∀ {Γ Δ : Multiset (TFOFormula P ar)},
@@ -525,8 +545,9 @@ private theorem lift_gs_variant {spec₁ spec₂ : CalcSpec P ar}
     rcases ih with ⟨d'⟩; exact ⟨.exR (hfree ▸ h) x t ht (fun h₂ ↦ hp (hpure h₂)) d'⟩
   | ref h t ht _ ih => exact hrefC h t ht ih
   | refPrime h b _ ih => exact hrefPC h b ih
-  | twoLL h x t₁ t₂ ht₁ ht₂ ha _ _ ih₁ ih₂ =>
-    rcases ih₁ with ⟨d₁'⟩; rcases ih₂ with ⟨d₂'⟩; exact ⟨.twoLL (h2ll h) x t₁ t₂ ht₁ ht₂ ha d₁' d₂'⟩
+  | twoLL h x t₁ t₂ ht₁ ht₂ ha _ _ ih₁ ih₂ => exact h2llC h x t₁ t₂ ht₁ ht₂ ha ih₁ ih₂
+  | twoLLRestricted h x t₁ t₂ ht₁ ht₂ hr _ _ ih₁ ih₂ =>
+    exact h2llrC h x t₁ t₂ ht₁ ht₂ hr ih₁ ih₂
   | oneLL h x t₁ t₂ ht₁ ht₂ hc _ ih => exact h1llC h x t₁ t₂ ht₁ ht₂ _ hc ih
   | ext h x a htφ htψ hf _ _ ih₁ ih₂ =>
     rcases ih₁ with ⟨d₁'⟩; rcases ih₂ with ⟨d₂'⟩; exact ⟨.ext (hext h) x a htφ htψ hf d₁' d₂'⟩
@@ -551,22 +572,22 @@ private theorem lift_gs_variant {spec₁ spec₂ : CalcSpec P ar}
 
 /-- Adding `(1LL)` to `GS` yields a deductively equivalent calculus (`main.tex`, line 522). -/
 theorem gs_oneLL_iff_gs (s : Sequent P ar) :
-    Proves (GS_oneLL (P := P) (ar := ar)) s ↔ Proves (GS (P := P) (ar := ar)) s :=
-  ⟨lift_gs_variant (spec₁ := GS_oneLL (P := P) (ar := ar)) (spec₂ := GS (P := P) (ar := ar))
+    Proves (GSOneLL (P := P) (ar := ar)) s ↔ Proves (GS (P := P) (ar := ar)) s :=
+  ⟨lift_gs_variant (spec₁ := GSOneLL (P := P) (ar := ar)) (spec₂ := GS (P := P) (ar := ar))
       (hrefC := fun _ t ht {_ _} ih ↦ by rcases ih with ⟨d'⟩; exact ⟨.ref rfl t ht d'⟩)
       (h1llC := fun _ x t₁ t₂ ht₁ ht₂ φ _ {_ _} ih ↦ by
         rcases ih with ⟨d'⟩; exact oneLL_derivable_of_leibniz rfl rfl rfl x t₁ t₂ ht₁ ht₂ φ d'),
-   lift_gs_variant (spec₁ := GS (P := P) (ar := ar)) (spec₂ := GS_oneLL (P := P) (ar := ar))
+   lift_gs_variant (spec₁ := GS (P := P) (ar := ar)) (spec₂ := GSOneLL (P := P) (ar := ar))
       (hrefC := fun _ t ht {_ _} ih ↦ by rcases ih with ⟨d'⟩; exact ⟨.ref rfl t ht d'⟩)⟩
 
 /-- Adding `(1LL)` to `GS'` yields a deductively equivalent calculus (`main.tex`, line 522). -/
 theorem gs'_oneLL_iff_gs' (s : Sequent P ar) :
-    Proves (GS'_oneLL (P := P) (ar := ar)) s ↔ Proves (GS' (P := P) (ar := ar)) s :=
-  ⟨lift_gs_variant (spec₁ := GS'_oneLL (P := P) (ar := ar)) (spec₂ := GS' (P := P) (ar := ar))
+    Proves (GS'OneLL (P := P) (ar := ar)) s ↔ Proves (GS' (P := P) (ar := ar)) s :=
+  ⟨lift_gs_variant (spec₁ := GS'OneLL (P := P) (ar := ar)) (spec₂ := GS' (P := P) (ar := ar))
       (hrefC := fun _ t ht {_ _} ih ↦ by rcases ih with ⟨d'⟩; exact ⟨.ref rfl t ht d'⟩)
       (h1llC := fun _ x t₁ t₂ ht₁ ht₂ φ _ {_ _} ih ↦ by
         rcases ih with ⟨d'⟩; exact oneLL_derivable_of_leibniz rfl rfl rfl x t₁ t₂ ht₁ ht₂ φ d'),
-   lift_gs_variant (spec₁ := GS' (P := P) (ar := ar)) (spec₂ := GS'_oneLL (P := P) (ar := ar))
+   lift_gs_variant (spec₁ := GS' (P := P) (ar := ar)) (spec₂ := GS'OneLL (P := P) (ar := ar))
       (hrefC := fun _ t ht {_ _} ih ↦ by rcases ih with ⟨d'⟩; exact ⟨.ref rfl t ht d'⟩)⟩
 
 private theorem extract_target_ant {ψ₂ : TFOFormula P ar}
@@ -723,6 +744,7 @@ private theorem oneLL_elim_cutFree_aux {spec : CalcSpec P ar}
     (hcut : spec.allowCut = false) (hex : spec.extraAxioms = ∅)
     (hrefP : spec.hasRefPrime = false) (h1ll : spec.has1LL = false)
     (h2ll : spec.has2LL = true) (hclosed : ParamSubstClosed spec)
+    (h2llr : spec.has2LLRestricted = false)
     (x : ℕ) (t₁ t₂ : TFOTerm P ar) (ht₁ : LocallyClosedTerm t₁) (ht₂ : LocallyClosedTerm t₂)
     {φ : TFOFormula P ar} (hatom : IsAtomic φ) :
     ∀ (n k : ℕ) {Γ Δ : Multiset (TFOFormula P ar)}
@@ -1001,6 +1023,7 @@ private theorem oneLL_elim_cutFree_aux {spec : CalcSpec P ar}
         rcases ih d₁'.height (by omega) (k + 1) (Γ := Γ) d₁' le_rfl with ⟨d₁''⟩
         rcases ih d₂'.height (by omega) (k + 1) (Γ := Γ) d₂' le_rfl with ⟨d₂''⟩
         exact ⟨.twoLL h y u₁ u₂ hu₁ hu₂ hat d₁'' d₂''⟩
+      | twoLLRestricted h _ _ _ _ _ _ _ _ => simp [h2llr] at h
       | oneLL h _ _ _ _ _ _ _ => simp [h1ll] at h
       | @ext _ y a A B htA htB Γ₀ Δ₀ hfresh d₁' d₂' =>
         obtain ⟨rfl, rfl⟩ := Sequent.mk.inj hs
@@ -1112,37 +1135,39 @@ private theorem oneLL_elim_cutFree {spec : CalcSpec P ar}
     (hcut : spec.allowCut = false) (hex : spec.extraAxioms = ∅)
     (hrefP : spec.hasRefPrime = false) (h1ll : spec.has1LL = false)
     (h2ll : spec.has2LL = true) (hclosed : ParamSubstClosed spec)
+    (h2llr : spec.has2LLRestricted = false)
     (x : ℕ) (t₁ t₂ : TFOTerm P ar) (ht₁ : LocallyClosedTerm t₁) (ht₂ : LocallyClosedTerm t₂)
     {φ : TFOFormula P ar} (hatom : IsAtomic φ) {Γ Δ : Multiset (TFOFormula P ar)}
     (d : TFODeriv spec ⟨instBVarFormula x t₂ φ ::ₘ Γ, Δ⟩) :
     Proves spec ⟨.eq t₁ t₂ ::ₘ instBVarFormula x t₁ φ ::ₘ Γ, Δ⟩ :=
-  oneLL_elim_cutFree_aux hbase hcut hex hrefP h1ll h2ll hclosed x t₁ t₂ ht₁ ht₂ hatom
-    d.height 1 (TFODeriv.castAnt (by rw [Multiset.replicate_one, Multiset.singleton_add]) d)
+  oneLL_elim_cutFree_aux hbase hcut hex hrefP h1ll h2ll hclosed h2llr x t₁ t₂ ht₁ ht₂
+    hatom d.height 1
+    (TFODeriv.castAnt (by rw [Multiset.replicate_one, Multiset.singleton_add]) d)
     (by rw [height_castAnt])
 
 /-- Cut-free admissibility of `(1LL)` in `GS` (`main.tex`, lines 522–540). -/
 theorem gs_oneLL_cutFree_iff_gs_cutFree (s : Sequent P ar) :
-    CutFreeProves (GS_oneLL (P := P) (ar := ar)) s ↔
+    CutFreeProves (GSOneLL (P := P) (ar := ar)) s ↔
       CutFreeProves (GS (P := P) (ar := ar)) s :=
   ⟨lift_gs_variant (hcut := by intro h; nomatch h)
       (hrefC := fun _ t ht {_ _} ih ↦ by rcases ih with ⟨d'⟩; exact ⟨.ref rfl t ht d'⟩)
       (h1llC := fun _ x t₁ t₂ ht₁ ht₂ φ hc {_ _} ih ↦ by
         rcases ih with ⟨d'⟩
         exact oneLL_elim_cutFree isBasicSTheorySpec_rfl rfl rfl rfl rfl rfl
-          gs_cutFree_paramSubstClosed x t₁ t₂ ht₁ ht₂ hc.1 d'),
+          gs_cutFree_paramSubstClosed rfl x t₁ t₂ ht₁ ht₂ hc.1 d'),
    lift_gs_variant (hcut := by intro h; nomatch h)
       (hrefC := fun _ t ht {_ _} ih ↦ by rcases ih with ⟨d'⟩; exact ⟨.ref rfl t ht d'⟩)⟩
 
 /-- Cut-free admissibility of `(1LL)` in `GS'` (`main.tex`, lines 522–540). -/
 theorem gs'_oneLL_cutFree_iff_gs'_cutFree (s : Sequent P ar) :
-    CutFreeProves (GS'_oneLL (P := P) (ar := ar)) s ↔
+    CutFreeProves (GS'OneLL (P := P) (ar := ar)) s ↔
       CutFreeProves (GS' (P := P) (ar := ar)) s :=
   ⟨lift_gs_variant (hcut := by intro h; nomatch h)
       (hrefC := fun _ t ht {_ _} ih ↦ by rcases ih with ⟨d'⟩; exact ⟨.ref rfl t ht d'⟩)
       (h1llC := fun _ x t₁ t₂ ht₁ ht₂ φ hc {_ _} ih ↦ by
         rcases ih with ⟨d'⟩
         exact oneLL_elim_cutFree isBasicSTheorySpec_rfl rfl rfl rfl rfl rfl
-          gs'_cutFree_paramSubstClosed x t₁ t₂ ht₁ ht₂ hc.1 d'),
+          gs'_cutFree_paramSubstClosed rfl x t₁ t₂ ht₁ ht₂ hc.1 d'),
    lift_gs_variant (hcut := by intro h; nomatch h)
       (hrefC := fun _ t ht {_ _} ih ↦ by rcases ih with ⟨d'⟩; exact ⟨.ref rfl t ht d'⟩)⟩
 
@@ -1333,9 +1358,9 @@ private theorem leibniz_law_param_of_refPrime {spec : CalcSpec P ar}
             (.exR hfree y (.param c) (locallyClosedTerm_param c)
               (fun _ ↦ trivial) (TFODeriv.castAnt (Multiset.pair_comm _ _) d₁₂)))⟩
 
-/-- Reflexivity `⇒ t = t` is provable cut-free in `GS_refPrime` (`main.tex`, line 552). -/
+/-- Reflexivity `⇒ t = t` is provable cut-free in `GSRefPrime` (`main.tex`, line 552). -/
 theorem refl_eq_in_gs_refPrime (t : TFOTerm P ar) (ht : LocallyClosedTerm t) :
-    Proves (GS_refPrime (P := P) (ar := ar)) ⟨0, {.eq t t}⟩ := by
+    Proves (GSRefPrime (P := P) (ar := ar)) ⟨0, {.eq t t}⟩ := by
   cases t with
   | bvar z => rw [locallyClosedTerm_def] at ht; change ({z} : Finset ℕ) = ∅ at ht; simp at ht
   | param b => exact ⟨.refPrime rfl b (.ax (.eq (.param b) (.param b)) 0 0)⟩
@@ -1344,9 +1369,9 @@ theorem refl_eq_in_gs_refPrime (t : TFOTerm P ar) (ht : LocallyClosedTerm t) :
     exact ⟨.ext rfl x a ht ht (by simpa using freshParam_not_mem (paramsFormula φ))
       (.ax _ 0 0) (.ax _ 0 0)⟩
 
-/-- Reflexivity `⇒ t = t` is provable cut-free in `GS'_refPrime` (`main.tex`, line 552). -/
+/-- Reflexivity `⇒ t = t` is provable cut-free in `GS'RefPrime` (`main.tex`, line 552). -/
 theorem refl_eq_in_gs'_refPrime (t : TFOTerm P ar) (ht : LocallyClosedTerm t) :
-    Proves (GS'_refPrime (P := P) (ar := ar)) ⟨0, {.eq t t}⟩ := by
+    Proves (GS'RefPrime (P := P) (ar := ar)) ⟨0, {.eq t t}⟩ := by
   cases t with
   | bvar z => rw [locallyClosedTerm_def] at ht; change ({z} : Finset ℕ) = ∅ at ht; simp at ht
   | param b => exact ⟨.refPrime rfl b (.ax (.eq (.param b) (.param b)) 0 0)⟩
@@ -1356,13 +1381,13 @@ theorem refl_eq_in_gs'_refPrime (t : TFOTerm P ar) (ht : LocallyClosedTerm t) :
     let b := freshParam (paramsFormula φ ∪ {a})
     have hb : b ∉ paramsFormula φ ∪ {a} := freshParam_not_mem (paramsFormula φ ∪ {a})
     simp only [Finset.mem_union, Finset.mem_singleton, not_or] at hb
-    rcases leibniz_law_param_of_refPrime (spec := GS'_refPrime (P := P) (ar := ar))
+    rcases leibniz_law_param_of_refPrime (spec := GS'RefPrime (P := P) (ar := ar))
       rfl rfl rfl rfl x a b φ with ⟨⟨dll₁⟩, ⟨dll₂⟩⟩
     exact ⟨.extAV rfl x x a b ht ht (Ne.symm hb.2) (by simp [ha]) (by simp [hb.1]) dll₁ dll₂⟩
 
 /-- Replacing `(Ref)` by `(Ref')` in `GS` preserves provability (`main.tex`, line 542). -/
 theorem gs_refPrime_iff_gs (s : Sequent P ar) :
-    Proves (GS_refPrime (P := P) (ar := ar)) s ↔ Proves (GS (P := P) (ar := ar)) s :=
+    Proves (GSRefPrime (P := P) (ar := ar)) s ↔ Proves (GS (P := P) (ar := ar)) s :=
   ⟨lift_gs_variant (hrefPC := fun _ b {_ _} ih ↦ by
      rcases ih with ⟨d'⟩; exact ⟨.ref rfl (.param b) (locallyClosedTerm_param b) d'⟩),
    lift_gs_variant (hrefC := fun _ t ht {_ _} ih ↦ by
@@ -1372,7 +1397,7 @@ theorem gs_refPrime_iff_gs (s : Sequent P ar) :
 
 /-- Replacing `(Ref)` by `(Ref')` in `GS'` preserves provability (`main.tex`, line 542). -/
 theorem gs'_refPrime_iff_gs' (s : Sequent P ar) :
-    Proves (GS'_refPrime (P := P) (ar := ar)) s ↔ Proves (GS' (P := P) (ar := ar)) s :=
+    Proves (GS'RefPrime (P := P) (ar := ar)) s ↔ Proves (GS' (P := P) (ar := ar)) s :=
   ⟨lift_gs_variant (hrefPC := fun _ b {_ _} ih ↦ by
      rcases ih with ⟨d'⟩; exact ⟨.ref rfl (.param b) (locallyClosedTerm_param b) d'⟩),
    lift_gs_variant (hrefC := fun _ t ht {_ _} ih ↦ by

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yingru Li, "Simple, unified analysis of
-   Johnson-Lindenstrauss with applications", arXiv:2402.10232 (v1),
+   Johnson-Lindenstrauss with applications", arXiv:2402.10232 (v4),
    https://arxiv.org/abs/2402.10232. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import TauCeti.Probability.Moments.Basic
 Core algebraic, logarithmic, Gaussian quadratic-form, and Bourgain selector-decoupling lemmas
 supporting the high-dimensional Hanson-Wright inequalities (`sections/hanson-wright.tex`,
 `appendix/general-hdhw.tex`) in Yingru Li, *"Simple, unified analysis of Johnson-Lindenstrauss with
-applications"* (`arXiv:2402.10232v1`):
+applications"* (`arXiv:2402.10232v4`):
 
 1. **Hadamard setup**: `hadamardMat`, `vecQuadFormOffDiag_neg`, `vecQuadForm_eq_diag_add_offDiag`.
 2. **Logarithmic bounds & Gaussian quadratic-form MGF**: `neg_half_log_one_sub_le_of_endpoint`,

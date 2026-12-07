@@ -26,7 +26,7 @@ the Ornstein-Uhlenbeck Process* (`arXiv:2409.12102v1`), analyzing the lead matri
 eigenvector of the cyclic OU process with one nonzero propagation coefficient `b_p` and noise in
 one sensor `s`.
 
-## Source correspondence & errata
+## Source correspondence and formalization notes
 
 Corresponds to `Chapter4/ch4-cyclicouprocess.tex`
 (`arXiv:2409.12102v1`, §§4.2–4.3, Theorems 4.3–4.7). In Theorem 4.7, relative to
@@ -36,7 +36,7 @@ sign (`-1 / 2` vs `+1 / 2` at `N = 2`); (3) the dropped `(u, v) ≠ (2, 1)` tail
 `ε`, not `O(ε)` (at `N = 3`, the `(1, 2)` entry is `-4 / 9`, differing from `-1 / 2` by `1 / 18`).
 -/
 
-@[expose] public section
+public section
 noncomputable section
 namespace Papers.arxiv_2409_12102
 
@@ -83,8 +83,9 @@ private lemma fourierRoot_neg_pow_mul (N : ℕ) [NeZero N] (m n s : Fin N) :
     _root_.zpow_neg, zpow_natCast]
 
 private lemma fourierRoot_zpow_mul (N : ℕ) (m : Fin N) (a b : ℤ) :
-    fourierRoot N m ^ a * fourierRoot N m ^ b = fourierRoot N m ^ (a + b) :=
-  (zpow_add₀ (Complex.exp_ne_zero _) a b).symm
+    fourierRoot N m ^ a * fourierRoot N m ^ b = fourierRoot N m ^ (a + b) := by
+  rw [fourierRoot_def]
+  exact (zpow_add₀ (Complex.exp_ne_zero _) a b).symm
 
 private lemma isBigO_doubleSum_mul {N : ℕ} {l : Filter ℝ} {g : ℝ → ℝ} (c : ℂ)
     {f : Fin N → Fin N → ℝ → ℂ} (hf : ∀ m n, Asymptotics.IsBigO l (f m n) g) :
@@ -97,9 +98,9 @@ private lemma isBigO_doubleSum_mul {N : ℕ} {l : Filter ℝ} {g : ℝ → ℝ} 
 def singlePropRow {N : ℕ} (p : Fin N) (bp : ℝ) : Fin N → ℝ := fun q ↦ if q = p then bp else 0
 /-- Definitional unfolding of `singlePropRow`. -/
 theorem singlePropRow_def {N : ℕ} (p : Fin N) (bp : ℝ) :
-    singlePropRow p bp = fun q ↦ if q = p then bp else 0 := rfl
+    singlePropRow p bp = fun q ↦ if q = p then bp else 0 := by rfl
 @[simp, grind =] theorem singlePropRow_apply {N : ℕ} (p : Fin N) (bp : ℝ) (q : Fin N) :
-    singlePropRow p bp q = if q = p then bp else 0 := rfl
+    singlePropRow p bp q = if q = p then bp else 0 := by rfl
 /-- Evaluating `singlePropRow p bp` at `p` yields `bp`. -/
 theorem singlePropRow_apply_self {N : ℕ} (p : Fin N) (bp : ℝ) :
     singlePropRow p bp p = bp := by simp
@@ -176,11 +177,11 @@ def singleSensorFirstRegimeApprox (N : ℕ) (p s : Fin N) (bp ds ε : ℝ) : Mat
 theorem singleSensorFirstRegimeApprox_def (N : ℕ) (p s : Fin N) (bp ds ε : ℝ) :
     singleSensorFirstRegimeApprox N p s bp ds ε = Matrix.of fun j k ↦
       if j = s - p ∧ k = s then ds * bp / (2 * ε)
-      else if j = s ∧ k = s - p then -(ds * bp / (2 * ε)) else 0 := rfl
+      else if j = s ∧ k = s - p then -(ds * bp / (2 * ε)) else 0 := by rfl
 @[simp, grind =] theorem singleSensorFirstRegimeApprox_apply (N : ℕ) (p s : Fin N) (bp ds ε : ℝ)
     (j k : Fin N) : singleSensorFirstRegimeApprox N p s bp ds ε j k =
       if j = s - p ∧ k = s then ds * bp / (2 * ε)
-      else if j = s ∧ k = s - p then -(ds * bp / (2 * ε)) else 0 := rfl
+      else if j = s ∧ k = s - p then -(ds * bp / (2 * ε)) else 0 := by rfl
 
 /-- When `p ≠ 0`, `singleSensorFirstRegimeApprox` equals a scaled `Matrix.skewOuter`. -/
 theorem singleSensorFirstRegimeApprox_eq_smul_skewOuter {N : ℕ} [NeZero N] {p : Fin N}
@@ -304,11 +305,11 @@ def singleSensorFirstRegimeEigenvec (N : ℕ) (p s : Fin N) : EuclideanSpace ℂ
 theorem singleSensorFirstRegimeEigenvec_def (N : ℕ) (p s : Fin N) :
     singleSensorFirstRegimeEigenvec N p s = WithLp.toLp 2 fun k : Fin N ↦
       (Complex.I * (if k = s then 1 else 0) + (if k = s - p then 1 else 0)) /
-        (Real.sqrt 2 : ℂ) := rfl
+        (Real.sqrt 2 : ℂ) := by rfl
 @[simp, grind =] theorem singleSensorFirstRegimeEigenvec_apply (N : ℕ) (p s k : Fin N) :
     singleSensorFirstRegimeEigenvec N p s k =
       (Complex.I * (if k = s then 1 else 0) + (if k = s - p then 1 else 0)) /
-        (Real.sqrt 2 : ℂ) := rfl
+        (Real.sqrt 2 : ℂ) := by rfl
 
 /-- When `p ≠ 0`, `singleSensorFirstRegimeEigenvec N p s` is a unit vector. -/
 theorem norm_singleSensorFirstRegimeEigenvec {N : ℕ} [NeZero N] {p : Fin N} (hp : p ≠ 0)
@@ -575,7 +576,7 @@ theorem singleSensorSecondRegimeLimit_def (N : ℕ) [NeZero N] (p s : Fin N) (ds
          else ((fourierRoot N m ^ (p : ℕ) - fourierRoot N n ^ (p : ℕ)) *
              fourierRoot N (m + n) ^ (-(s : ℤ))) /
            (fourierRoot N m ^ (p : ℕ) + fourierRoot N n ^ (p : ℕ) - 2)) •
-          Matrix.vecMulVec (circulantMode N m) (circulantMode N n) := rfl
+          Matrix.vecMulVec (circulantMode N m) (circulantMode N n) := by rfl
 
 private lemma singleSensorSecondRegimeLimit_apply (N : ℕ) [NeZero N] (p s : Fin N) (ds : ℝ)
     (j k : Fin N) : singleSensorSecondRegimeLimit N p s ds j k =
@@ -704,7 +705,7 @@ theorem singleSensorSecondRegimeTerm_def (N : ℕ) (j k : Fin N) (r : ℕ) :
         ((if ((r : ℤ) + (j : ℕ) + 1) ≡ (q : ℤ) [ZMOD N] ∧
               ((q : ℤ) + (k : ℕ) + 2) ≡ 0 [ZMOD N] then (1 : ℝ) else 0) -
          (if ((r : ℤ) + (j : ℕ) + 2) ≡ (q : ℤ) [ZMOD N] ∧
-              ((q : ℤ) + (k : ℕ) + 1) ≡ 0 [ZMOD N] then (1 : ℝ) else 0)) := rfl
+              ((q : ℤ) + (k : ℕ) + 1) ≡ 0 [ZMOD N] then (1 : ℝ) else 0)) := by rfl
 
 private lemma ite_mul_ite_complex (P Q : Prop) [Decidable P] [Decidable Q] :
     (if P then (1 : ℂ) else 0) * (if Q then (1 : ℂ) else 0) = if P ∧ Q then 1 else 0 := by

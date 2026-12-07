@@ -16,12 +16,12 @@ import PaperLib.Probability.LogSobolev.Gaussian
 import Mathlib.Probability.Moments.IntegrableExpMul
 
 /-!
-# Partially Lifted Random Duality Comparison and Asymptotic Injectivity (Theorem 2)
+# Partially Lifted Random Duality Comparison and Asymptotic Injectivity (Theorem 3)
 
 Formalizes the finite-grid Euclidean-ReLU norm perturbation lemma, the constant-radius slice
 domains and lifted Gordon MGF comparison (`integral_exp_neg_fRpLifted2AtRBall_le`), the finite-`n`
 to asymptotic lifted probability transfer (`tendsto_measureReal_fRp2Ball_gt_of_liftedDualPot2`),
-**Theorem 2 (`thm:thm2`, `(eq:plta16)`–`(eq:plta17)`)** on `phiBar0_2ScaledBall`, and the
+**Theorem 3 (`thm:thm2`, `(eq:plta16)`–`(eq:plta17)`)** on `phiBar0TwoScaledBall`, and the
 unconditional lifted saddle-point theorems (`isTypicallyInjectiveByMode_two_of_plRdtObjective2_pos`,
 `isTypicallyInjectiveByMode_two_of_plRdtObjective2AtC3_pos`, and
 `isTypicallyInjectiveByMode_two_of_plRdtObjective2BallAtC3_pos`) without external convergence or
@@ -31,8 +31,8 @@ capacity upper bounds"*, `arXiv:2412.19677v1` (Section 4.1).
 ## Source Correspondence
 
 - Constant-radius lifted Gordon MGF comparison (`integral_exp_neg_fRpLifted2AtRBall_le`) and
-  Theorem 2 (`tendsto_measureReal_fRp2_pos_of_phiBar0_2ScaledBall_pos`,
-  `isTypicallyInjectiveByMode_two_of_phiBar0_2ScaledBall_pos`): Theorem 2 (`thm:thm2`,
+  Theorem 3 (`tendsto_measureReal_fRp2_pos_of_phiBar0_2ScaledBall_pos`,
+  `isTypicallyInjectiveByMode_two_of_phiBar0_2ScaledBall_pos`): Theorem 3 (`thm:thm2`,
   `(eq:plta16)`–`(eq:plta17)`).
 - Unconditional lifted saddle-point injectivity bounds (`fq1Lift_half_le`,
   `plRdtObjective2AtC3_le_plRdtObjective2BallAtC3`,
@@ -1076,10 +1076,10 @@ theorem isTypicallyInjectiveByMode_two_of_liftedDualPot2_pos (mode : Injectivity
   exact (measurePreserving_two_matrixChainMeasure (m n)).measureReal_preimage
     (measurableSet_fRp2_pos mode (m n 0) (m n 1) (m n 2)).nullMeasurableSet |>.symm
 
-/-! ### Part 3: Theorem 2 (`phiBar0_2ScaledBall`) and Unconditional Lifted Saddle-Point Bounds -/
+/-! ### Part 3: Theorem 3 (`phiBar0TwoScaledBall`) and Unconditional Lifted Saddle-Point Bounds -/
 
-/-- **Theorem 2 (`thm:thm2`, `(eq:plta16)`–`(eq:plta17)`), primal probability implication:** if
-`0 < phiBar0_2ScaledBall mode R₁ R₂ m c₃` and `liftedDualPot2` converges along `n → ∞` for each
+/-- **Theorem 3 (`thm:thm2`, `(eq:plta16)`–`(eq:plta17)`), primal probability implication:** if
+`0 < phiBar0TwoScaledBall mode R₁ R₂ m c₃` and `liftedDualPot2` converges along `n → ∞` for each
 `r ∈ (0, R₁]`, then `ℙ(0 < fRp2 mode A₁ A₂) → 1`. -/
 theorem tendsto_measureReal_fRp2_pos_of_phiBar0_2ScaledBall_pos (mode : InjectivityMode)
     {α₁ α₂ R₁ R₂ c₃ : ℝ} (hα₁ : 0 < α₁) (hα₂ : 0 < α₂) (hc₃ : 0 < c₃)
@@ -1087,11 +1087,11 @@ theorem tendsto_measureReal_fRp2_pos_of_phiBar0_2ScaledBall_pos (mode : Injectiv
     {m : ℕ → Fin 3 → ℕ} (hprop : IsProportionalRegime m ![1, α₁, α₂])
     (hconv : ∀ r : ℝ, 0 < r → r ≤ R₁ →
       ∃ L : ℝ, Tendsto (liftedDualPot2 mode R₁ R₂ c₃ r m) atTop (𝓝 L))
-    (hphi : 0 < phiBar0_2ScaledBall mode R₁ R₂ m c₃) :
+    (hphi : 0 < phiBar0TwoScaledBall mode R₁ R₂ m c₃) :
     Tendsto (fun n ↦ ((stdGaussianMatrix (m n 1) (m n 0)).prod
         (stdGaussianMatrix (m n 2) (m n 1))).real
       {A | 0 < fRp2 mode A.1 A.2}) atTop (nhds 1) := by
-  let φ := phiBar0_2ScaledBall mode R₁ R₂ m c₃
+  let φ := phiBar0TwoScaledBall mode R₁ R₂ m c₃
   let S : Set ℝ := {val : ℝ | ∃ r : ℝ, 0 < r ∧ r ≤ R₁ ∧
     val = limUnder atTop (liftedDualPot2 mode R₁ R₂ c₃ r m)}
   have hS_bdd : BddBelow S := by
@@ -1113,9 +1113,10 @@ theorem tendsto_measureReal_fRp2_pos_of_phiBar0_2ScaledBall_pos (mode : Injectiv
   exact tendsto_measureReal_fRp2_pos_of_ball mode (by positivity : 0 < φ / 4)
     hα₁ hα₂ hR₁ hR₂ hprop hball
 
-/-- **Theorem 2 (`thm:thm2`, `(eq:plta16)`–`(eq:plta17)`):** if
-`0 < phiBar0_2ScaledBall mode R₁ R₂ m c₃` with convergent `liftedDualPot2` and a typically injective
-first-layer prefix, then the 2-layer Gaussian ReLU network is typically injective in `mode`. -/
+/-- **Theorem 3 (`thm:thm2`, `(eq:plta16)`–`(eq:plta17)`):** if
+`0 < phiBar0TwoScaledBall mode R₁ R₂ m c₃` with convergent `liftedDualPot2` and a typically
+injective first-layer prefix, then the 2-layer Gaussian ReLU network is typically injective in
+`mode`. -/
 theorem isTypicallyInjectiveByMode_two_of_phiBar0_2ScaledBall_pos (mode : InjectivityMode)
     {α₁ α₂ R₁ R₂ c₃ : ℝ} (hα₁ : 0 < α₁) (hα₂ : 0 < α₂) (hc₃ : 0 < c₃)
     (hR₁ : 2 * (√α₁ + 1) < R₁) (hR₂ : 2 * R₁ * (√α₂ + √α₁) < R₂)
@@ -1123,7 +1124,7 @@ theorem isTypicallyInjectiveByMode_two_of_phiBar0_2ScaledBall_pos (mode : Inject
     (hPrev : IsTypicallyInjectiveByMode mode (fun n j ↦ m n j.castSucc))
     (hconv : ∀ r : ℝ, 0 < r → r ≤ R₁ →
       ∃ L : ℝ, Tendsto (liftedDualPot2 mode R₁ R₂ c₃ r m) atTop (𝓝 L))
-    (hphi : 0 < phiBar0_2ScaledBall mode R₁ R₂ m c₃) :
+    (hphi : 0 < phiBar0TwoScaledBall mode R₁ R₂ m c₃) :
     IsTypicallyInjectiveByMode mode m := by
   obtain ⟨hm0, _, _⟩ := (isProportionalRegime_iff m ![1, α₁, α₂]).mp hprop
   have hprod := tendsto_measureReal_fRp2_pos_of_phiBar0_2ScaledBall_pos mode hα₁ hα₂ hc₃ hR₁ hR₂
@@ -1253,6 +1254,45 @@ theorem fq1Lift_half_le {c₃ gbar1 : ℝ} (hc₃ : 0 < c₃) (hgbar1 : 0 < gbar
   rw [fq1Lift_def]
   exact (integral_mono hint_fq1 hdom_int hpt).trans_eq hdom_val
 
+/-- Uniform lower bound on `gbar * r - (α / c₃) * log(fq1Lift (c₃ * r) gbar ((c₃ * r) / 2))`. -/
+theorem neg_mul_log_fq1Lift_half_ge {α c₃ gbar r : ℝ} (hα : 0 < α) (hc₃ : 0 < c₃)
+    (hgbar : 0 < gbar) (hr : 0 < r) :
+    -((α / c₃) * Real.log 2 +
+        (α / (2 * c₃)) * (Real.log (max 1 α) + (max 1 α)⁻¹ - 1)) ≤
+      gbar * r - (α / c₃) * Real.log (fq1Lift (c₃ * r) gbar ((c₃ * r) / 2)) := by
+  let c' := c₃ * r
+  have hc' : 0 < c' := mul_pos hc₃ hr
+  obtain ⟨_, hden, hb, hquad, _⟩ :=
+    (isValidPlDual2_iff _ _ _ _ _ _).mp (isValidPlDual2_zero_half hc' one_pos hgbar one_pos)
+  have hfq1_pos := fq1Lift_pos hc' hgbar hden hb hquad
+  have hfq1_le := fq1Lift_half_le hc' hgbar
+  have hu_pos : 0 < 1 + 2 * c' * gbar := by positivity
+  have hu_ge : 1 ≤ √(1 + 2 * c' * gbar) := Real.one_le_sqrt.mpr (by linarith [mul_pos hc' hgbar])
+  have hlog_le : Real.log (fq1Lift c' gbar (c' / 2)) ≤
+      Real.log 2 + (1 / 2) * Real.log (1 + 2 * c' * gbar) := by
+    have h1 := Real.log_le_log hfq1_pos (by linarith : fq1Lift c' gbar (c' / 2) ≤
+      2 * √(1 + 2 * c' * gbar))
+    rw [Real.log_mul two_pos.ne' (by linarith : (0 : ℝ) < √(1 + 2 * c' * gbar)).ne',
+      Real.sqrt_eq_rpow, Real.log_rpow hu_pos] at h1
+    linarith
+  let β : ℝ := max 1 α
+  have hβ_pos : 0 < β := by positivity
+  have hlog_u : Real.log (1 + 2 * c' * gbar) ≤
+      Real.log β + β⁻¹ - 1 + 2 * c' * gbar / β := by
+    have hlin := Real.log_le_sub_one_of_pos (div_pos hu_pos hβ_pos)
+    rw [show Real.log (1 + 2 * c' * gbar) =
+        Real.log β + Real.log ((1 + 2 * c' * gbar) / β) by
+      rw [Real.log_div hu_pos.ne' hβ_pos.ne']; ring]
+    linarith [show (1 + 2 * c' * gbar) / β = β⁻¹ + 2 * c' * gbar / β by ring]
+  have h1 := mul_le_mul_of_nonneg_left hlog_le (div_nonneg hα.le hc₃.le)
+  have h2 := mul_le_mul_of_nonneg_left hlog_u (by positivity : 0 ≤ α / (2 * c₃))
+  have hα_div_β : (α / (2 * c₃)) * (2 * c' * gbar / β) = (α / β) * (gbar * r) := by
+    dsimp [c']; field_simp [hc₃.ne', hβ_pos.ne']
+  have hle_g : (α / β) * (gbar * r) ≤ gbar * r :=
+    mul_le_of_le_one_left (mul_pos hgbar hr).le ((div_le_one hβ_pos).mpr (le_max_right 1 α))
+  linarith [show (α / c₃) * (Real.log 2 + 1 / 2 * Real.log (1 + 2 * c' * gbar)) =
+    (α / c₃) * Real.log 2 + (α / (2 * c₃)) * Real.log (1 + 2 * c' * gbar) by ring]
+
 /-- Unconditional uniform lower bound on `plRdtKernel2` along `(ν, γ) = (0, c₃ / 2)`, independent
 of `r > 0`, `gbar1 > 0`, and `gbar2 > 0`. -/
 theorem lower_bound_plRdtKernel2_zero_half (mode : InjectivityMode)
@@ -1262,55 +1302,83 @@ theorem lower_bound_plRdtKernel2_zero_half (mode : InjectivityMode)
         (α₁ / (2 * c₃)) * (Real.log (max 1 α₁) + (max 1 α₁)⁻¹ - 1) +
         sphSaddleObj c₃ (gammaSphHat c₃) ≤
       plRdtKernel2 mode α₁ α₂ c₃ r gbar1 gbar2 0 (c₃ / 2) := by
-  have hval := isValidPlDual2_zero_half hc₃ hr hgbar1 hgbar2
-  obtain ⟨_, hden, hb, hquad, hs2⟩ := (isValidPlDual2_iff _ _ _ _ _ _).mp hval
-  have hfq1_pos := fq1Lift_pos hc₃ hgbar1 hden hb hquad
-  have hfq1_le := fq1Lift_half_le hc₃ hgbar1
-  have hu_ge : 1 ≤ √(1 + 2 * c₃ * gbar1) := by
-    have : (1 : ℝ) ≤ 1 + 2 * c₃ * gbar1 := by linarith [mul_pos hc₃ hgbar1]
-    exact Real.one_le_sqrt.mpr this
-  have h2_le : fq1Lift c₃ gbar1 (c₃ / 2) ≤ 2 * √(1 + 2 * c₃ * gbar1) := by linarith
-  have hlog_le : Real.log (fq1Lift c₃ gbar1 (c₃ / 2)) ≤
-      Real.log 2 + (1 / 2) * Real.log (1 + 2 * c₃ * gbar1) := by
-    have h1 := Real.log_le_log hfq1_pos h2_le
-    have hsqrt_pos : 0 < √(1 + 2 * c₃ * gbar1) := by linarith
-    have hu_pos : 0 < 1 + 2 * c₃ * gbar1 := by linarith [mul_pos hc₃ hgbar1]
-    rw [Real.log_mul two_pos.ne' hsqrt_pos.ne', Real.sqrt_eq_rpow, Real.log_rpow hu_pos] at h1
-    linarith
-  let β : ℝ := max 1 α₁
-  have hβ_pos : 0 < β := by positivity
-  have hα₁_le_β : α₁ ≤ β := le_max_right 1 α₁
-  have hlog_u : Real.log (1 + 2 * c₃ * gbar1) ≤
-      Real.log β + β⁻¹ - 1 + 2 * c₃ * gbar1 / β := by
-    have hu_pos : 0 < 1 + 2 * c₃ * gbar1 := by linarith [mul_pos hc₃ hgbar1]
-    have hdiv_pos : 0 < (1 + 2 * c₃ * gbar1) / β := div_pos hu_pos hβ_pos
-    have hlin := Real.log_le_sub_one_of_pos hdiv_pos
-    have hsplit : Real.log (1 + 2 * c₃ * gbar1) =
-        Real.log β + Real.log ((1 + 2 * c₃ * gbar1) / β) := by
-      rw [Real.log_div hu_pos.ne' hβ_pos.ne']; ring
-    rw [hsplit]
-    have hadd : (1 + 2 * c₃ * gbar1) / β = β⁻¹ + 2 * c₃ * gbar1 / β := by ring
-    linarith
-  have hmul_log : (α₁ / c₃) * Real.log (fq1Lift c₃ gbar1 (c₃ / 2)) ≤
-      (α₁ / c₃) * Real.log 2 + (α₁ / (2 * c₃)) * (Real.log β + β⁻¹ - 1) + gbar1 := by
-    have h1 := mul_le_mul_of_nonneg_left hlog_le (div_nonneg hα₁.le hc₃.le)
-    have h2 := mul_le_mul_of_nonneg_left hlog_u (by positivity : 0 ≤ α₁ / (2 * c₃))
-    have hα_div_β : (α₁ / (2 * c₃)) * (2 * c₃ * gbar1 / β) = (α₁ / β) * gbar1 := by
-      field_simp [hc₃.ne', hβ_pos.ne']
-    have hle_g : (α₁ / β) * gbar1 ≤ gbar1 :=
-      mul_le_of_le_one_left hgbar1.le ((div_le_one hβ_pos).mpr hα₁_le_β)
-    have hrew : (α₁ / c₃) * (Real.log 2 + 1 / 2 * Real.log (1 + 2 * c₃ * gbar1)) =
-        (α₁ / c₃) * Real.log 2 + (α₁ / (2 * c₃)) * Real.log (1 + 2 * c₃ * gbar1) := by ring
-    linarith
-  rw [plRdtKernel2_def]
-  have hfq2 : fq2Lift c₃ r gbar2 (4 * gbar2 * 0 / r ^ 2) = 1 := by
-    rw [mul_zero, zero_div]; exact fq2Lift_zero_eq_one hs2
-  rw [hfq2, Real.log_one, mul_zero, sub_zero, zero_mul, sub_zero]
+  obtain ⟨_, _, _, _, hs2⟩ := (isValidPlDual2_iff _ _ _ _ _ _).mp
+    (isValidPlDual2_zero_half hc₃ hr hgbar1 hgbar2)
+  have h1 := neg_mul_log_fq1Lift_half_ge hα₁ hc₃ hgbar1 one_pos
+  simp only [mul_one] at h1
+  rw [plRdtKernel2_def, show 4 * gbar2 * 0 / r ^ 2 = 0 by ring, fq2Lift_zero_eq_one hs2,
+    Real.log_one, mul_zero, sub_zero, zero_mul, sub_zero]
   have hcan : c₃ / 2 + c₃ / 2 * r ^ 2 + gbar1 - (α₁ / c₃) * Real.log (fq1Lift c₃ gbar1 (c₃ / 2)) -
       c₃ / 2 * r ^ 2 + gbar2 + sphSaddleObj c₃ (gammaSphHat c₃) =
       c₃ / 2 + (gbar1 - (α₁ / c₃) * Real.log (fq1Lift c₃ gbar1 (c₃ / 2))) + gbar2 +
         sphSaddleObj c₃ (gammaSphHat c₃) := by ring
   rw [hcan]; linarith
+
+/-- Uniform upper bound on the `ν`-dependent terms of `plRdtKernel2` and `plRdtKernelMulti` for
+`ν ≥ 0`. -/
+theorem plRdtNuTerm_le (mode : InjectivityMode) {α₂ c₃ r gbar2 ν : ℝ}
+    (hc₃ : 0 < c₃) (hr : 0 < r) (hgbar2 : 0 < gbar2) (hν : 0 ≤ ν) :
+    -ν * (2 * (mode.threshold 1 : ℝ) - α₂) -
+        (α₂ / c₃) * Real.log (fq2Lift c₃ r gbar2 (4 * gbar2 * ν / r ^ 2)) ≤
+      max ((α₂ / c₃) * Real.log 2) 0 := by
+  let ν₁ : ℝ := 4 * gbar2 * ν / r ^ 2
+  have hν₁ : 0 ≤ ν₁ := by dsimp [ν₁]; positivity
+  have hfq2_ge := fq2Lift_ge_half_exp ν₁ hc₃ hr hgbar2
+  have hfq2_le := fq2Lift_le_exp hc₃ hr hgbar2 hν₁
+  have hfq2_pos : 0 < fq2Lift c₃ r gbar2 ν₁ :=
+    lt_of_lt_of_le (div_pos (Real.exp_pos _) two_pos) hfq2_ge
+  have hsν : c₃ * (r ^ 2 / (4 * gbar2)) * ν₁ = c₃ * ν := by
+    dsimp [ν₁]; field_simp [hr.ne', hgbar2.ne']
+  have hlog2_ge : c₃ * ν - Real.log 2 ≤ Real.log (fq2Lift c₃ r gbar2 ν₁) := by
+    have h1 := Real.log_le_log (div_pos (Real.exp_pos _) two_pos) hfq2_ge
+    rwa [Real.log_div (Real.exp_pos _).ne' two_pos.ne', Real.log_exp, hsν] at h1
+  have hlog2_le : Real.log (fq2Lift c₃ r gbar2 ν₁) ≤ c₃ * ν := by
+    have h1 := Real.log_le_log hfq2_pos hfq2_le
+    rwa [Real.log_exp, hsν] at h1
+  have hthr : 0 ≤ 2 * ν * (mode.threshold 1 : ℝ) := by positivity
+  have hsplit : -ν * (2 * (mode.threshold 1 : ℝ) - α₂) =
+      -2 * ν * (mode.threshold 1 : ℝ) + α₂ * ν := by ring
+  rcases le_or_gt 0 α₂ with hα₂_nn | hα₂_neg
+  · have hm := mul_le_mul_of_nonpos_left hlog2_ge (neg_nonpos.mpr (div_nonneg hα₂_nn hc₃.le))
+    have hrew : -(α₂ / c₃) * (c₃ * ν - Real.log 2) = -α₂ * ν + (α₂ / c₃) * Real.log 2 := by
+      field_simp [hc₃.ne']; ring
+    linarith [le_max_left ((α₂ / c₃) * Real.log 2) 0]
+  · have hm := mul_le_mul_of_nonneg_left hlog2_le
+      (by linarith [div_neg_of_neg_of_pos hα₂_neg hc₃] : 0 ≤ -(α₂ / c₃))
+    have hrew : -(α₂ / c₃) * (c₃ * ν) = -α₂ * ν := by field_simp [hc₃.ne']
+    linarith [le_max_right ((α₂ / c₃) * Real.log 2) 0]
+
+private lemma bddBelow_of_zero_lt_sInf {S : Set ℝ} (hpos : 0 < sInf S) : BddBelow S := by
+  by_contra hnb
+  have h0 : sInf S = 0 := Real.sInf_of_not_bddBelow hnb
+  linarith
+
+private lemma bddAbove_plRdtKernel2_set (mode : InjectivityMode)
+    {α₁ α₂ c₃ r gbar1 gbar2 : ℝ} (hα₁ : 0 < α₁) (hc₃ : 0 < c₃)
+    (hr : 0 < r) (hgbar1 : 0 < gbar1) (hgbar2 : 0 < gbar2) :
+    BddAbove {w : ℝ | ∃ ν γ : ℝ, IsValidPlDual2 c₃ r gbar1 gbar2 ν γ ∧
+      w = plRdtKernel2 mode α₁ α₂ c₃ r gbar1 gbar2 ν γ} := by
+  let C₁ : ℝ := c₃ / 2 + c₃ / 2 * r ^ 2 + gbar1 -
+    (α₁ / c₃) * Real.log ((1 + c₃ / (2 * gbar1)) ^ (-(1 / 2 : ℝ))) +
+    r ^ 2 / (4 * gbar1) + gbar2 + max ((α₂ / c₃) * Real.log 2) 0 +
+    sphSaddleObj c₃ (gammaSphHat c₃)
+  refine ⟨C₁, ?_⟩
+  rintro w ⟨ν, γ, hvalid, rfl⟩
+  obtain ⟨hν, hden, hb, hquad, _⟩ := (isValidPlDual2_iff _ _ _ _ _ _).mp hvalid
+  have hlog1 : -(α₁ / c₃) * Real.log (fq1Lift c₃ gbar1 γ) ≤
+      -(α₁ / c₃) * Real.log ((1 + c₃ / (2 * gbar1)) ^ (-(1 / 2 : ℝ))) :=
+    mul_le_mul_of_nonpos_left
+      (Real.log_le_log (Real.rpow_pos_of_pos (by positivity) _)
+        (fq1Lift_ge_inv_sqrt hc₃ hgbar1 hden hb hquad))
+      (neg_nonpos.mpr (div_nonneg hα₁.le hc₃.le))
+  have hgam : -γ * r ^ 2 ≤ r ^ 2 / (4 * gbar1) := by
+    have hpos : 0 < (1 + 4 * γ * gbar1) / (4 * gbar1) := div_pos hden (by positivity)
+    have heq : (1 + 4 * γ * gbar1) / (4 * gbar1) = 1 / (4 * gbar1) + γ := by
+      field_simp [hgbar1.ne']
+    have hmul := mul_le_mul_of_nonneg_right (by linarith : -γ ≤ 1 / (4 * gbar1)) (sq_nonneg r)
+    linarith [show (1 / (4 * gbar1)) * r ^ 2 = r ^ 2 / (4 * gbar1) by ring]
+  have hν_term := plRdtNuTerm_le mode (α₂ := α₂) hc₃ hr hgbar2 hν
+  rw [plRdtKernel2_def]; dsimp [C₁]; linarith
 
 /-- Monotonicity `plRdtObjective2AtC3 ≤ plRdtObjective2BallAtC3` for all `α₁, α₂, c₃, R₁ > 0`
 (no boundedness assumption on the inner supremum). -/
@@ -1327,16 +1395,11 @@ theorem plRdtObjective2AtC3_le_plRdtObjective2BallAtC3 (mode : InjectivityMode)
     (α₁ / (2 * c₃)) * (Real.log (max 1 α₁) + (max 1 α₁)⁻¹ - 1) +
     sphSaddleObj c₃ (gammaSphHat c₃)
   have hS_bdd : BddBelow S_full := by
-    refine ⟨min 0 L₀, ?_⟩
+    refine ⟨L₀, ?_⟩
     rintro val ⟨r, gbar1, gbar2, hr, hg1, hg2, rfl⟩
-    let W : Set ℝ := {w : ℝ | ∃ ν γ : ℝ, IsValidPlDual2 c₃ r gbar1 gbar2 ν γ ∧
-      w = plRdtKernel2 mode α₁ α₂ c₃ r gbar1 gbar2 ν γ}
-    by_cases hW_bdd : BddAbove W
-    · refine (min_le_right 0 L₀).trans ?_
-      exact (lower_bound_plRdtKernel2_zero_half mode hα₁ hc₃ hr hg1 hg2).trans
-        (le_csSup hW_bdd ⟨0, c₃ / 2, isValidPlDual2_zero_half hc₃ hr hg1 hg2, rfl⟩)
-    · rw [Real.sSup_of_not_bddAbove hW_bdd]
-      exact min_le_left 0 L₀
+    exact (lower_bound_plRdtKernel2_zero_half mode hα₁ hc₃ hr hg1 hg2).trans
+      (le_csSup (bddAbove_plRdtKernel2_set mode hα₁ hc₃ hr hg1 hg2)
+        ⟨0, c₃ / 2, isValidPlDual2_zero_half hc₃ hr hg1 hg2, rfl⟩)
   have hS_ball_ne : S_ball.Nonempty := ⟨_, R₁, 1, 1, hR₁, le_rfl, one_pos, one_pos, rfl⟩
   rw [plRdtObjective2AtC3_def, plRdtObjective2BallAtC3_def]
   exact csInf_le_csInf hS_bdd hS_ball_ne fun val ⟨r, g1, g2, hr, _, hg1, hg2, hv⟩ ↦
@@ -1359,11 +1422,8 @@ theorem isTypicallyInjectiveByMode_two_of_plRdtObjective2BallAtC3_pos (mode : In
   let S : Set ℝ := {val : ℝ | ∃ r gbar1 gbar2 : ℝ, 0 < r ∧ r ≤ R₁ ∧ 0 < gbar1 ∧ 0 < gbar2 ∧
     val = sSup {w : ℝ | ∃ ν γ : ℝ, IsValidPlDual2 c₃ r gbar1 gbar2 ν γ ∧
       w = plRdtKernel2 mode α₁ α₂ c₃ r gbar1 gbar2 ν γ}}
-  have hS_bdd : BddBelow S := by
-    by_contra hnb
-    have h0 : φ = 0 := by
-      dsimp [φ]; rw [plRdtObjective2BallAtC3_def]; exact Real.sInf_of_not_bddBelow hnb
-    linarith
+  have hS_bdd : BddBelow S :=
+    bddBelow_of_zero_lt_sInf (show (0 : ℝ) < sInf S by rwa [← plRdtObjective2BallAtC3_def])
   have hlift : ∀ r : ℝ, 0 < r → r ≤ R₁ →
       ∀ᶠ n : ℕ in atTop, 3 * φ / 4 ≤ liftedDualPot2 mode R₁ R₂ c₃ r m n := by
     intro r hr hrR₁
@@ -1373,18 +1433,14 @@ theorem isTypicallyInjectiveByMode_two_of_plRdtObjective2BallAtC3_pos (mode : In
     · intro gbar1 gbar2 hgbar1 hgbar2
       let W : Set ℝ := {w : ℝ | ∃ ν γ : ℝ, IsValidPlDual2 c₃ r gbar1 gbar2 ν γ ∧
         w = plRdtKernel2 mode α₁ α₂ c₃ r gbar1 gbar2 ν γ}
-      by_cases hW_bdd : BddAbove W
-      · have hW_ne : W.Nonempty :=
-          ⟨_, 0, c₃ / 2, isValidPlDual2_zero_half hc₃ hr hgbar1 hgbar2, rfl⟩
-        have hinf_le : φ ≤ sSup W := by
-          dsimp [φ]; rw [plRdtObjective2BallAtC3_def]
-          exact csInf_le hS_bdd ⟨r, gbar1, gbar2, hr, hrR₁, hgbar1, hgbar2, rfl⟩
-        obtain ⟨w, ⟨ν, γ, hvalid, rfl⟩, hw⟩ :=
-          exists_lt_of_lt_csSup hW_ne (by linarith : 7 * φ / 8 < sSup W)
-        exact ⟨ν, γ, hvalid, hw.le⟩
-      · rw [not_bddAbove_iff] at hW_bdd
-        obtain ⟨w, ⟨ν, γ, hvalid, rfl⟩, hw⟩ := hW_bdd (7 * φ / 8)
-        exact ⟨ν, γ, hvalid, hw.le⟩
+      have hW_ne : W.Nonempty :=
+        ⟨_, 0, c₃ / 2, isValidPlDual2_zero_half hc₃ hr hgbar1 hgbar2, rfl⟩
+      have hinf_le : φ ≤ sSup W := by
+        dsimp [φ]; rw [plRdtObjective2BallAtC3_def]
+        exact csInf_le hS_bdd ⟨r, gbar1, gbar2, hr, hrR₁, hgbar1, hgbar2, rfl⟩
+      obtain ⟨w, ⟨ν, γ, hvalid, rfl⟩, hw⟩ :=
+        exists_lt_of_lt_csSup hW_ne (by linarith : 7 * φ / 8 < sSup W)
+      exact ⟨ν, γ, hvalid, hw.le⟩
   exact isTypicallyInjectiveByMode_two_of_liftedDualPot2_pos mode hα₁ hα₂ hc₃ hR₁ hR₂ hprop hPrev
     hpos hlift
 

@@ -39,7 +39,7 @@ splitting factorization for `g₆(x) = x⁶ + a x³ + b ∈ ℚ[x]`.
 
 ## Source correspondence
 
-Corresponds to `dodecics-v2.tex` (`arXiv:2410.00870v2`),
+Corresponds to `dodecics-v2.tex` (`arXiv:2410.00870v3`),
 Section `\label{prelim}`, Propositions `\label{g4}` and `\label{g6}`, lines 108–126.
 
 ## Formalization Notes

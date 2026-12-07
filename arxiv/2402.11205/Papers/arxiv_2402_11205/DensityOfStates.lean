@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Diyi Liu, Weijie Du, Lin Lin, James P.
    Vary, Chao Yang, "An Efficient Quantum Circuit for Block Encoding a Pairing Hamiltonian",
-   arXiv:2402.11205 (v1), https://arxiv.org/abs/2402.11205. Original paper copyright (c) 2024
+   arXiv:2402.11205 (v3), https://arxiv.org/abs/2402.11205. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -13,14 +13,15 @@ module
 public import PaperLib.LinearAlgebra.QuantumInformation.HermitianQSVT
 public import Papers.arxiv_2402_11205.ThreeNucleonPairing
 
+import Papers.arxiv_2402_11205.QSPRealization
 import TauCeti.Analysis.Matrix.FunctionalCalculus
 
 /-!
-# Density of States via QSVT and Thermofield-Double Preparation (`arXiv:2402.11205v1`)
+# Density of States via QSVT and Thermofield-Double Preparation (`arXiv:2402.11205v3`)
 
 This module formalizes Section 5.3 (`examples.tex:387-566`) of D. Liu, W. Du, L. Lin, J. P. Vary,
 and C. Yang, *"An Efficient Quantum Circuit for Block Encoding a Pairing Hamiltonian"*
-(`arXiv:2402.11205v1`), proved under standard Lean axioms.
+(`arXiv:2402.11205v3`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -44,31 +45,34 @@ and C. Yang, *"An Efficient Quantum Circuit for Block Encoding a Pairing Hamilto
   $|\chi\rangle$, matching-pair CNOT synthesis, and exact trace-norm identity.
 - `dosQuantumCircuit`, `dosSuccessProb`, `dosQuantumCircuit_mem_unitaryGroup`,
   `dosQuantumCircuit_postselect_state`, `dosSuccessProb_eq_sum_eigenvalues`,
-  `abs_dosSuccessProb_sub_symmGaussianDOS_le`, `exists_dosQuantumCircuit_realPoly_approx`:
+  `abs_dosSuccessProb_sub_symmGaussianDOS_le`, `exists_dosQuantumCircuit_realPoly_approx`,
+  `exists_dosQuantumCircuit_complex_qsp_approx`, `exists_dosQuantumCircuit_symmGaussianDOS_approx`:
   complete Hadamard-sandwiched QSVT + thermofield-double unitary DOS circuit, post-selected
-  eigenvalue-sum probability formula, and uniform $2\varepsilon_{\mathrm{qsp}}$ error bound.
+  eigenvalue-sum probability formula, real-part QSP lifting under `|f(t)| ≤ 1`, and unconditional
+  Weierstrass + QSP error bounds.
 - `dosAncillaCompressCNOT`, `dosFlagCircuit`, `dosFlagProbOne_eq_dosSuccessProb`,
-  `threeNucleonDOSCircuit`, `threeNucleonDOS_approx_gaussianDOS`,
-  `threeNucleonDOSFlag_approx_gaussianDOS`: single-flag ancilla measurement compression and
-  concrete 18-qubit / 19-qubit instantiation on `threeNucleonCircuit5`.
+  `threeNucleonDOSCircuit`, `threeNucleonDOS6_approx_gaussianDOS`,
+  `exists_threeNucleonDOSCircuit_approx`, `exists_threeNucleonDOSCircuit6_approx`:
+  single-flag ancilla measurement compression and concrete 18/19-qubit (`threeNucleonCircuit5`)
+  and 19/20-qubit (`threeNucleonCircuit6`) instantiations.
 
 ## Source correspondence
 
-- `Eq. (30)–(31)` (`\label{eq:tracedos}`, `examples.tex:389-402`):
+- `Eq. (30)–(31)` (`examples.tex:389-402`):
   `gaussianKernel`, `matrixKernelDOS`, `gaussianDOS`, `gaussianDOS_eq_sum_eigenvalues`.
-- `Eq. (32)` (`\label{eq:psinorm2}`, `examples.tex:405-415`):
+- `Eq. (32)` (`examples.tex:405-415`):
   `thermofieldDoubleState`, `thermofield_norm_sq_eq_re_trace`,
   `thermofield_sqrtGaussian_norm_sq_eq_gaussianDOS`,
   `thermofield_sqrtSymmGaussian_norm_sq_eq_symmGaussianDOS`.
-- `Figures 15 & 16` (`\label{fig:doscircuit}`, `\label{fig:multiCNOT}`, `examples.tex:423-459,
-  507`): `cnotChain_diffusion_eq_thermofieldDoubleState`, `matchingPairCNOT`,
+- `Figures 15 & 16` (`examples.tex:423-459, 507`):
+  `cnotChain_diffusion_eq_thermofieldDoubleState`, `matchingPairCNOT`,
   `matchingPairCNOT_three_prod_eq_cnotChain`, `dosQuantumCircuit`, `dosAncillaCompressCNOT`,
   `dosFlagCircuit`, `dosFlagProbOne_eq_dosSuccessProb`.
-- `Figure 17` (`\label{fig:QSP_example}`, `examples.tex:437-441, 461-472`):
+- `Figure 17` (`examples.tex:437-441, 461-472`):
   `symmGaussianKernel`, `sqrtSymmGaussianKernel`, `qsvtRealResponse`,
   `dosSuccessProb_eq_sum_eigenvalues`, `abs_dosSuccessProb_sub_symmGaussianDOS_le`,
   `exists_dosQuantumCircuit_realPoly_approx`.
-- `Figure 18` (`\label{fig:dos}`, `examples.tex:511-520, 555-566`):
+- `Figure 18` (`examples.tex:511-520, 555-566`):
   `scaledThreeNucleonHamiltonian`, `threeNucleonHamiltonian_eq_conjTranspose_mul_self`,
   `symmGaussianDOS_scaledThreeNucleon_eq_gaussianDOS`, `threeNucleonDOSCircuit`,
   `threeNucleonDOS_approx_gaussianDOS`, `threeNucleonDOSFlag_approx_gaussianDOS`.
@@ -974,8 +978,9 @@ theorem abs_dosSuccessProb_sub_symmGaussianDOS_le {d : ℕ} (m n : ℕ)
     (eigenvalue_mem_Icc_of_isExactQubitBlockEncoding hBE hH)
     (qsvtRealResponse Φ) (fun _ ht ↦ abs_qsvtRealResponse_le_one Φ ht) σ ω ε_qsp hσ h_approx
 
-/-- Complex QSP polynomial form of the DOS error bound: for `0 < σ`, if `i^d P_Φ(t)` approximates
-`sqrtSymmGaussianKernel σ ω t` in `ℂ` within `ε_qsp` on `[-1, 1]`, then
+/-- Real-part complex QSP polynomial form of the DOS error bound: for `0 < σ`, if
+`Re(i^d P_Φ(t))` approximates `sqrtSymmGaussianKernel σ ω t` within `ε_qsp` on `[-1, 1]` (only
+requiring QSP unitarity `|Re(i^d P_Φ(t))| ≤ 1`, not `|P_Φ(±1)| = 1`), then
 `|dosSuccessProb m n U_B Φ - symmGaussianDOS σ ω H'| ≤ 2 * ε_qsp`. -/
 theorem abs_dosSuccessProb_sub_symmGaussianDOS_le_of_complex_qsp {d : ℕ} (m n : ℕ)
     {U_B : Matrix ((Fin m → Bool) × (Fin n → Bool)) ((Fin m → Bool) × (Fin n → Bool)) ℂ}
@@ -983,22 +988,18 @@ theorem abs_dosSuccessProb_sub_symmGaussianDOS_le_of_complex_qsp {d : ℕ} (m n 
     (hBE : IsExactQubitBlockEncoding m n 1 U_B H') (hH : H'.IsHermitian)
     (Φ : Fin (d + 1) → ℝ) (σ ω ε_qsp : ℝ) (hσ : 0 < σ)
     (h_approx : ∀ t ∈ Set.Icc (-1 : ℝ) 1,
-      ‖Complex.I ^ d * (qspPolyPair Φ).1.eval (t : ℂ) -
-        ((sqrtSymmGaussianKernel σ ω t : ℝ) : ℂ)‖ ≤ ε_qsp) :
-    |dosSuccessProb m n U_B Φ - symmGaussianDOS σ ω H'| ≤ 2 * ε_qsp := by
-  refine abs_dosSuccessProb_sub_symmGaussianDOS_le m n hBE hH Φ σ ω ε_qsp hσ fun t ht ↦ ?_
-  have hre : |qsvtRealResponse Φ t - sqrtSymmGaussianKernel σ ω t| =
-      |(Complex.I ^ d * (qspPolyPair Φ).1.eval (t : ℂ) -
-        ((sqrtSymmGaussianKernel σ ω t : ℝ) : ℂ)).re| := by
-    simp [qsvtRealResponse_def]
-  rw [hre]
-  exact (Complex.abs_re_le_norm _).trans (h_approx t ht)
+      |(Complex.I ^ d * (qspPolyPair Φ).1.eval (t : ℂ)).re -
+        sqrtSymmGaussianKernel σ ω t| ≤ ε_qsp) :
+    |dosSuccessProb m n U_B Φ - symmGaussianDOS σ ω H'| ≤ 2 * ε_qsp :=
+  abs_dosSuccessProb_sub_symmGaussianDOS_le m n hBE hH Φ σ ω ε_qsp hσ fun t ht ↦ by
+    simpa only [qsvtRealResponse_def] using h_approx t ht
 
-/-- **QSVT Phase-Angle Realization for Real Polynomial Surrogates**:
-for `0 < σ`, given any real polynomial `f : Polynomial ℝ` of degree `≤ d` and parity `d mod 2`
-admitting a complementary QSP polynomial `q : Polynomial ℂ` on `[-1, 1]` and approximating
-`sqrtSymmGaussianKernel σ ω` within `ε_qsp` on `[-1, 1]`, there exists a phase sequence
-`Φ : Fin (d + 1) → ℝ` whose unitary DOS circuit `dosQuantumCircuit m n U_B Φ` realizes
+/-- **QSVT Phase-Angle Realization for Real Polynomial Surrogates** (`examples.tex:437-512`):
+for `0 < σ`, given ANY real polynomial `f : Polynomial ℝ` of degree `≤ d`, parity `d mod 2`,
+satisfying only the sharp QSP contraction bound `|f(t)| ≤ 1` on `[-1, 1]` (without forcing
+`|f(±1)| = 1`) and approximating `sqrtSymmGaussianKernel σ ω` within `ε_qsp` on `[-1, 1]`, there
+exists a phase sequence `Φ : Fin (d + 1) → ℝ` whose unitary DOS circuit
+`dosQuantumCircuit m n U_B Φ` realizes
 `dosSuccessProb m n U_B Φ = 2^{-n} ∑ i, (f.eval (hH.eigenvalues i)) ^ 2` and approximates
 `symmGaussianDOS σ ω H'` within `2 * ε_qsp`. -/
 theorem exists_dosQuantumCircuit_realPoly_approx {m n d : ℕ}
@@ -1007,11 +1008,7 @@ theorem exists_dosQuantumCircuit_realPoly_approx {m n d : ℕ}
     (hBE : IsExactQubitBlockEncoding m n 1 U_B H') (hH : H'.IsHermitian)
     (f : Polynomial ℝ) (hf_deg : f.natDegree ≤ d)
     (hf_par : HasParity (f.map (algebraMap ℝ ℂ)) d)
-    (hq_exists : ∃ q : Polynomial ℂ,
-      (d = 0 → q = 0) ∧
-      (0 < d → q.natDegree ≤ d - 1 ∧ HasParity q (d - 1)) ∧
-      (∀ t : ℝ, |t| ≤ 1 →
-        f.eval t ^ 2 + (1 - t ^ 2) * ‖q.eval (t : ℂ)‖ ^ 2 = 1))
+    (hf_bound : ∀ t ∈ Set.Icc (-1 : ℝ) 1, |f.eval t| ≤ 1)
     (σ ω ε_qsp : ℝ) (hσ : 0 < σ)
     (hf_approx : ∀ t ∈ Set.Icc (-1 : ℝ) 1, |f.eval t - sqrtSymmGaussianKernel σ ω t| ≤ ε_qsp) :
     ∃ Φ : Fin (d + 1) → ℝ,
@@ -1023,7 +1020,7 @@ theorem exists_dosQuantumCircuit_realPoly_approx {m n d : ℕ}
     ((isExactQubitBlockEncoding_iff m n 1 U_B H').mp hBE).2.1
   have hBE_entry := qubit_blockEncoding_entry_eq hBE
   obtain ⟨Φ, hΦ_cfc⟩ :=
-    qsvtHermitian_exists_realPoly_cfc U_B hU H' hH hBE_entry f hf_deg hf_par hq_exists
+    qsvtHermitian_exists_realPart_cfc U_B hU H' hH hBE_entry f hf_deg hf_par hf_bound
   have hcfc_eq : cfc (qsvtRealResponse Φ) H' = cfc (fun x ↦ f.eval x) H' := by
     have hfun : qsvtRealResponse Φ =
         fun x : ℝ ↦ (Complex.I ^ d * (qspPolyPair Φ).1.eval (x : ℂ)).re := rfl
@@ -1042,17 +1039,104 @@ theorem exists_dosQuantumCircuit_realPoly_approx {m n d : ℕ}
     rw [thermofield_norm_sq_eq_re_trace, cfc_conjTranspose_mul_self_eq_cfc_sq H',
       ← matrixKernelDOS_def, matrixKernelDOS_eq_sum_eigenvalues _ hH]
   refine ⟨Φ, dosQuantumCircuit_mem_unitaryGroup m n hU Φ, hprob, ?_⟩
-  rcases hq_exists with ⟨q, _, _, hnorm_q⟩
-  have hf_le : ∀ t ∈ Set.Icc (-1 : ℝ) 1, |f.eval t| ≤ 1 := fun t ht ↦ by
-    have htabs : |t| ≤ 1 := abs_le.mpr ⟨ht.1, ht.2⟩
-    have h1mt2 : 0 ≤ 1 - t ^ 2 := by nlinarith [ht.1, ht.2]
-    have hsq : (f.eval t) ^ 2 ≤ 1 := by
-      nlinarith [hnorm_q t htabs, mul_nonneg h1mt2 (sq_nonneg ‖q.eval (t : ℂ)‖)]
-    exact (sq_le_one_iff_abs_le_one _).mp hsq
   rw [hprob]
   exact abs_sq_avg_sub_symmGaussianDOS_le hH
     (eigenvalue_mem_Icc_of_isExactQubitBlockEncoding hBE hH)
-    (fun t ↦ f.eval t) hf_le σ ω ε_qsp hσ hf_approx
+    (fun t ↦ f.eval t) hf_bound σ ω ε_qsp hσ hf_approx
+
+/-- **Complex QSP Real-Part Lifting for Arbitrary Bounded Real Polynomials**:
+given `f : Polynomial ℝ` of degree `≤ d`, parity `d mod 2`, and `|f(t)| ≤ 1` on `[-1, 1]`,
+explicitly constructs both the complementary complex QSP pair `(p, q)` with
+`Re(i^d p(t)) = f(t)` and the unitary phase angles `Φ : Fin (d + 1) → ℝ`. -/
+theorem exists_dosQuantumCircuit_complex_qsp_approx {m n d : ℕ}
+    {U_B : Matrix ((Fin m → Bool) × (Fin n → Bool)) ((Fin m → Bool) × (Fin n → Bool)) ℂ}
+    {H' : Matrix (Fin n → Bool) (Fin n → Bool) ℂ}
+    (hBE : IsExactQubitBlockEncoding m n 1 U_B H') (hH : H'.IsHermitian)
+    (f : Polynomial ℝ) (hf_deg : f.natDegree ≤ d)
+    (hf_par : HasParity (f.map (algebraMap ℝ ℂ)) d)
+    (hf_bound : ∀ t ∈ Set.Icc (-1 : ℝ) 1, |f.eval t| ≤ 1)
+    (σ ω ε_qsp : ℝ) (hσ : 0 < σ)
+    (hf_approx : ∀ t ∈ Set.Icc (-1 : ℝ) 1, |f.eval t - sqrtSymmGaussianKernel σ ω t| ≤ ε_qsp) :
+    ∃ (Φ : Fin (d + 1) → ℝ) (p q : Polynomial ℂ),
+      p.natDegree ≤ d ∧
+      (d = 0 → q = 0) ∧
+      (0 < d → q.natDegree ≤ d - 1 ∧ HasParity q (d - 1)) ∧
+      HasParity p d ∧
+      (∀ t : ℝ, |t| ≤ 1 → (Complex.I ^ d * p.eval (t : ℂ)).re = f.eval t) ∧
+      (∀ t : ℝ, |t| ≤ 1 →
+        ‖p.eval (t : ℂ)‖ ^ 2 + (1 - t ^ 2) * ‖q.eval (t : ℂ)‖ ^ 2 = 1) ∧
+      dosQuantumCircuit m n U_B Φ ∈ Matrix.unitaryGroup (DOSReg m n) ℂ ∧
+      dosSuccessProb m n U_B Φ =
+        (2 ^ n : ℝ)⁻¹ * ∑ i : Fin n → Bool, (f.eval (hH.eigenvalues i)) ^ 2 ∧
+      |dosSuccessProb m n U_B Φ - symmGaussianDOS σ ω H'| ≤ 2 * ε_qsp := by
+  have hU : U_B ∈ Matrix.unitaryGroup ((Fin m → Bool) × (Fin n → Bool)) ℂ :=
+    ((isExactQubitBlockEncoding_iff m n 1 U_B H').mp hBE).2.1
+  have hBE_entry := qubit_blockEncoding_entry_eq hBE
+  obtain ⟨p, q, hpdeg, hq0, hqdeg, hppar, hre, hnorm⟩ :=
+    exists_qspPolyPair_realPart_eq_of_abs_le_one d f hf_deg hf_par hf_bound
+  obtain ⟨Φ, hΦ_cfc⟩ :=
+    qsvtHermitian_exists_poly_cfc U_B hU H' hH hBE_entry p q hpdeg hq0 hqdeg hppar hnorm
+  have hcfc_eq : cfc (qsvtRealResponse Φ) H' = cfc (fun x ↦ f.eval x) H' := by
+    have hfun : qsvtRealResponse Φ =
+        fun x : ℝ ↦ (Complex.I ^ d * (qspPolyPair Φ).1.eval (x : ℂ)).re := rfl
+    refine Matrix.ext fun i j ↦ ?_
+    rw [hfun, ← qsvtHermitianCircuit_block_eq_cfc U_B hU H' hH hBE_entry Φ i j, hΦ_cfc i j]
+    have hcongr : cfc (fun x : ℝ ↦ (Complex.I ^ d * p.eval (x : ℂ)).re) H' =
+        cfc (fun x : ℝ ↦ f.eval x) H' := by
+      refine cfc_congr fun x hx ↦ ?_
+      obtain ⟨k, _, rfl⟩ := by simpa [hH.spectrum_real_eq_range_eigenvalues] using hx
+      have hmem := eigenvalue_mem_Icc_of_isExactQubitBlockEncoding hBE hH k
+      exact hre (hH.eigenvalues k) (abs_le.mpr hmem)
+    exact congrFun (congrFun hcongr i) j
+  have hprob : dosSuccessProb m n U_B Φ =
+      (2 ^ n : ℝ)⁻¹ * ∑ i : Fin n → Bool, (f.eval (hH.eigenvalues i)) ^ 2 := by
+    rw [dosSuccessProb_def]
+    have hpt : ∀ r : (Fin n → Bool) × (Fin n → Bool),
+        (dosQuantumCircuit m n U_B Φ *ᵥ dosZeroState m n)
+          ((false, (fun _ : Fin m ↦ false, r.1)), r.2) =
+        ((cfc (fun x ↦ f.eval x) H' ⊗ₖ (1 : Matrix (Fin n → Bool) (Fin n → Bool) ℂ)) *ᵥ
+          thermofieldDoubleState n) r := fun ⟨x, y⟩ ↦ by
+      rw [dosQuantumCircuit_postselect_state m n hBE hH Φ x y, hcfc_eq]
+    simp_rw [hpt]
+    rw [thermofield_norm_sq_eq_re_trace, cfc_conjTranspose_mul_self_eq_cfc_sq H',
+      ← matrixKernelDOS_def, matrixKernelDOS_eq_sum_eigenvalues _ hH]
+  refine ⟨Φ, p, q, hpdeg, hq0, hqdeg, hppar, hre, hnorm,
+    dosQuantumCircuit_mem_unitaryGroup m n hU Φ, hprob, ?_⟩
+  rw [hprob]
+  exact abs_sq_avg_sub_symmGaussianDOS_le hH
+    (eigenvalue_mem_Icc_of_isExactQubitBlockEncoding hBE hH)
+    (fun t ↦ f.eval t) hf_bound σ ω ε_qsp hσ hf_approx
+
+private lemma sqrtSymmGaussianKernel_continuous {σ : ℝ} (hσ : 0 < σ) (ω : ℝ) :
+    Continuous (sqrtSymmGaussianKernel σ ω) := by
+  have hfun : sqrtSymmGaussianKernel σ ω =
+      fun x : ℝ ↦ Real.exp (-((|x| - ω) ^ 2) / (4 * σ ^ 2)) := by
+    ext x; simp [sqrtSymmGaussianKernel_def, sqrtGaussianKernel_def_of_pos hσ]
+  rw [hfun]
+  exact Real.continuous_exp.comp
+    (((continuous_abs.sub continuous_const).pow 2).neg.div_const _)
+
+/-- **Unconditional Weierstrass + QSP Density-of-States Approximation Theorem**:
+for ANY `(1, m)` exact qubit block-encoding `U_B` of a Hermitian matrix `H'`, and EVERY `σ > 0`,
+`ω : ℝ`, `ε > 0`, there exists an even-degree QSVT phase sequence `Φ : Fin (2 * d + 1) → ℝ`
+such that the unitary DOS circuit `dosQuantumCircuit m n U_B Φ` estimates `symmGaussianDOS σ ω H'`
+within `ε` unconditionally (no external polynomial hypothesis required). -/
+theorem exists_dosQuantumCircuit_symmGaussianDOS_approx (m n : ℕ)
+    {U_B : Matrix ((Fin m → Bool) × (Fin n → Bool)) ((Fin m → Bool) × (Fin n → Bool)) ℂ}
+    {H' : Matrix (Fin n → Bool) (Fin n → Bool) ℂ}
+    (hBE : IsExactQubitBlockEncoding m n 1 U_B H') (hH : H'.IsHermitian)
+    (σ ω ε : ℝ) (hσ : 0 < σ) (hε : 0 < ε) :
+    ∃ (d : ℕ) (Φ : Fin (2 * d + 1) → ℝ),
+      dosQuantumCircuit m n U_B Φ ∈ Matrix.unitaryGroup (DOSReg m n) ℂ ∧
+      |dosSuccessProb m n U_B Φ - symmGaussianDOS σ ω H'| ≤ ε := by
+  obtain ⟨d, f, hf_deg, hf_par, hf_bound, hf_approx⟩ :=
+    exists_even_realPoly_approx_of_abs_le_one (sqrtSymmGaussianKernel σ ω)
+      (sqrtSymmGaussianKernel_continuous hσ ω).continuousOn (sqrtSymmGaussianKernel_even σ ω)
+      (fun t _ ↦ sqrtSymmGaussianKernel_nonneg σ ω t)
+      (fun t _ ↦ sqrtSymmGaussianKernel_le_one σ ω t) (half_pos hε)
+  obtain ⟨Φ, hunit, _, herr⟩ := exists_dosQuantumCircuit_realPoly_approx hBE hH f hf_deg hf_par
+    hf_bound σ ω (ε / 2) hσ hf_approx
+  exact ⟨d, Φ, hunit, herr.trans (by linarith)⟩
 
 /-! ### 5. Single-flag ancilla compression and concrete 6-qubit pairing instantiation -/
 
@@ -1289,5 +1373,84 @@ theorem threeNucleonDOS_exists_chebyshev_two :
     ← matrixKernelDOS_def,
     matrixKernelDOS_eq_sum_eigenvalues _ scaledThreeNucleonHamiltonian_isHermitian]
   norm_num
+
+/-- **Unconditional 6-Qubit Pairing DOS Approximation Theorem**:
+for EVERY `σ > 0`, `ω : ℝ`, and `ε > 0` (including the paper's `σ = 0.01`, `ω ∈ [-0.05, 0.2]`),
+there exists an even-degree QSVT phase sequence `Φ : Fin (2 * d + 1) → ℝ` whose 18-qubit
+unitary circuit `threeNucleonDOSCircuit Φ` estimates `gaussianDOS σ ω scaledThreeNucleonHamiltonian`
+within `ε`. -/
+theorem exists_threeNucleonDOSCircuit_approx (σ ω ε : ℝ) (hσ : 0 < σ) (hε : 0 < ε) :
+    ∃ (d : ℕ) (Φ : Fin (2 * d + 1) → ℝ),
+      threeNucleonDOSCircuit Φ ∈ Matrix.unitaryGroup (DOSReg 5 6) ℂ ∧
+      |dosSuccessProb 5 6 threeNucleonCircuit5 Φ -
+          gaussianDOS σ ω scaledThreeNucleonHamiltonian| ≤ ε := by
+  obtain ⟨d, Φ, hunit, herr⟩ := exists_dosQuantumCircuit_symmGaussianDOS_approx 5 6
+    threeNucleonCircuit5_isExactQubitBlockEncoding_scaled
+    scaledThreeNucleonHamiltonian_isHermitian σ ω ε hσ hε
+  refine ⟨d, Φ, hunit, ?_⟩
+  rwa [← symmGaussianDOS_scaledThreeNucleon_eq_gaussianDOS σ ω hσ]
+
+/-- Concrete 19-qubit (`1 + 6 + 6 + 6`) QSVT density-of-states quantum circuit instantiated with
+the full 4-slice gate-level Figure 14 6-ancilla block-encoding circuit `threeNucleonCircuit6`. -/
+noncomputable def threeNucleonDOSCircuit6 {d : ℕ} (Φ : Fin (d + 1) → ℝ) :
+    Matrix (DOSReg 6 6) (DOSReg 6 6) ℂ :=
+  dosQuantumCircuit 6 6 threeNucleonCircuit6 Φ
+
+/-- `threeNucleonDOSCircuit6 Φ` is unitary on `DOSReg 6 6` (`19` qubits) for every phase sequence
+`Φ : Fin (d + 1) → ℝ`. -/
+theorem threeNucleonDOSCircuit6_mem_unitaryGroup {d : ℕ} (Φ : Fin (d + 1) → ℝ) :
+    threeNucleonDOSCircuit6 Φ ∈ Matrix.unitaryGroup (DOSReg 6 6) ℂ :=
+  dosQuantumCircuit_mem_unitaryGroup 6 6
+    ((isExactQubitBlockEncoding_iff 6 6 1 threeNucleonCircuit6
+      scaledThreeNucleonHamiltonian).mp threeNucleonCircuit6_isExactQubitBlockEncoding_scaled).2.1 Φ
+
+/-- Exact post-selected output probability of `threeNucleonDOSCircuit6 Φ` matches the 5-ancilla
+circuit `dosSuccessProb 5 6 threeNucleonCircuit5 Φ` identically. -/
+theorem threeNucleonDOSSuccessProb6_eq_five {d : ℕ} (Φ : Fin (d + 1) → ℝ) :
+    dosSuccessProb 6 6 threeNucleonCircuit6 Φ =
+      dosSuccessProb 5 6 threeNucleonCircuit5 Φ := by
+  rw [dosSuccessProb_eq_sum_eigenvalues 6 6 threeNucleonCircuit6_isExactQubitBlockEncoding_scaled
+      scaledThreeNucleonHamiltonian_isHermitian Φ,
+    dosSuccessProb_eq_sum_eigenvalues 5 6 threeNucleonCircuit5_isExactQubitBlockEncoding_scaled
+      scaledThreeNucleonHamiltonian_isHermitian Φ]
+
+/-- **End-to-End Figure 14 6-Ancilla Pairing Hamiltonian Density-of-States Theorem**:
+for `0 < σ`, any QSVT phase sequence `Φ` approximating `sqrtSymmGaussianKernel σ ω` within `ε_qsp`
+on `[-1, 1]` yields a unitary 19-qubit `threeNucleonDOSCircuit6 Φ` estimating both `symmGaussianDOS`
+and `gaussianDOS` within `2 * ε_qsp`. -/
+theorem threeNucleonDOS6_approx_gaussianDOS {d : ℕ} (Φ : Fin (d + 1) → ℝ)
+    (σ ω ε_qsp : ℝ) (hσ : 0 < σ)
+    (h_approx : ∀ t ∈ Set.Icc (-1 : ℝ) 1,
+      |qsvtRealResponse Φ t - sqrtSymmGaussianKernel σ ω t| ≤ ε_qsp) :
+    |dosSuccessProb 6 6 threeNucleonCircuit6 Φ -
+        symmGaussianDOS σ ω scaledThreeNucleonHamiltonian| ≤ 2 * ε_qsp ∧
+      |dosSuccessProb 6 6 threeNucleonCircuit6 Φ -
+        gaussianDOS σ ω scaledThreeNucleonHamiltonian| ≤ 2 * ε_qsp := by
+  rw [threeNucleonDOSSuccessProb6_eq_five]
+  exact threeNucleonDOS_approx_gaussianDOS Φ σ ω ε_qsp hσ h_approx
+
+/-- Single-qubit flag measurement form of the Figure 14 6-ancilla pairing DOS theorem on
+`DOSFlagReg 6 6` (`20` qubits). -/
+theorem threeNucleonDOSFlag6_approx_gaussianDOS {d : ℕ} (Φ : Fin (d + 1) → ℝ)
+    (σ ω ε_qsp : ℝ) (hσ : 0 < σ)
+    (h_approx : ∀ t ∈ Set.Icc (-1 : ℝ) 1,
+      |qsvtRealResponse Φ t - sqrtSymmGaussianKernel σ ω t| ≤ ε_qsp) :
+    |dosFlagProbOne 6 6 threeNucleonCircuit6 Φ -
+        gaussianDOS σ ω scaledThreeNucleonHamiltonian| ≤ 2 * ε_qsp := by
+  rw [dosFlagProbOne_eq_dosSuccessProb]
+  exact (threeNucleonDOS6_approx_gaussianDOS Φ σ ω ε_qsp hσ h_approx).2
+
+/-- **Unconditional Figure 14 6-Ancilla Pairing DOS Approximation Theorem**:
+for every `σ > 0`, `ω : ℝ`, and `ε > 0`, there exists an even-degree QSVT phase sequence
+`Φ : Fin (2 * d + 1) → ℝ` whose 19-qubit unitary circuit `threeNucleonDOSCircuit6 Φ` estimates
+`gaussianDOS σ ω scaledThreeNucleonHamiltonian` within `ε`. -/
+theorem exists_threeNucleonDOSCircuit6_approx (σ ω ε : ℝ) (hσ : 0 < σ) (hε : 0 < ε) :
+    ∃ (d : ℕ) (Φ : Fin (2 * d + 1) → ℝ),
+      threeNucleonDOSCircuit6 Φ ∈ Matrix.unitaryGroup (DOSReg 6 6) ℂ ∧
+      |dosSuccessProb 6 6 threeNucleonCircuit6 Φ -
+          gaussianDOS σ ω scaledThreeNucleonHamiltonian| ≤ ε := by
+  obtain ⟨d, Φ, _, herr⟩ := exists_threeNucleonDOSCircuit_approx σ ω ε hσ hε
+  refine ⟨d, Φ, threeNucleonDOSCircuit6_mem_unitaryGroup Φ, ?_⟩
+  rwa [threeNucleonDOSSuccessProb6_eq_five]
 
 end Papers.arxiv_2402_11205

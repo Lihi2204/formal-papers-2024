@@ -1,10 +1,12 @@
 # Asymptotically Optimal Change Detection for Unnormalized Pre- and Post-Change Distributions
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Reference version: Arman Adibi, Sanjeev Kulkarni, H. Vincent Poor, Taposh Banerjee, and Vahid
 Tarokh, *Asymptotically Optimal Change Detection for Unnormalized Pre- and Post-Change
-Distributions*, `arXiv:2410.14615v1` (`main.tex`).
+Distributions*, `arXiv:2410.14615v2` (`main.tex`).
 
 The following three statements in the compiled preprint do not hold literally as printed under the
 paper's standing assumptions. Each entry records the exact location, a formalized counterexample on
@@ -79,7 +81,7 @@ a non-degenerate statistical model, and the corresponding sharp amended statemen
 - **Title**: *Asymptotically Optimal Change Detection for Unnormalized Pre- and Post-Change Distributions*
 - **Author(s)**: Arman Adibi, Sanjeev Kulkarni, H. Vincent Poor, Taposh Banerjee, Vahid Tarokh
 - **Copyright**: Copyright © 2024 Arman Adibi, Sanjeev Kulkarni, H. Vincent Poor, Taposh Banerjee, Vahid Tarokh (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.14615 (`arXiv:2410.14615v1`); arXiv stat.ML (2024)
+- **Source**: https://arxiv.org/abs/2410.14615 (`arXiv:2410.14615v2`); arXiv stat.ML (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -87,14 +89,14 @@ a non-degenerate statistical model, and the corresponding sharp amended statemen
 ## Overview & Scope
 
 This directory formalizes the mathematical definitions, algorithm, lemmas, and theorems of
-`arXiv:2410.14615v1` in Lean 4 inside `namespace Papers.arxiv_2410_14615`, using canonical
+`arXiv:2410.14615v2` in Lean 4 inside `namespace Papers.arxiv_2410_14615`, using canonical
 `Mathlib` and `PaperLib` carriers (`InformationTheory.klDiv`, `MeasureTheory.Supermartingale`,
 `ProbabilityTheory.cusumProcess`, `ProbabilityTheory.cusumStoppingTime`, `ProbabilityTheory.mgf`,
 `ProbabilityTheory.cgf`, `ProbabilityTheory.variance`, `MeasureTheory.Measure.tilted`).
 
 Every theoretical result in Sections 3–5 and Appendices A–I is proved under **standard Lean
 axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero custom axioms
-or megatheorems. Three minor statements in `arXiv:2410.14615v1` (Theorem 1's threshold convention,
+or megatheorems. Three minor statements in `arXiv:2410.14615v2` (Theorem 1's threshold convention,
 the sign at $\beta = 0$ in Lemma 5 of Section 5.4.4, and a spurious
 $+2 \log(Z_1/Z_0)$ term in Lemma 6) do not hold literally as printed; for each, the
 formalization includes both a concrete counterexample on a non-degenerate Bernoulli model and the

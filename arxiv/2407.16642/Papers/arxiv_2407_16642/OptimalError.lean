@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aryeh Kontorovich, Ariel Avital, "Sharp
-   bounds on aggregate expert error", arXiv:2407.16642 (v1), https://arxiv.org/abs/2407.16642v1.
+   bounds on aggregate expert error", arXiv:2407.16642 (v4), https://arxiv.org/abs/2407.16642v4.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import PaperLib.Probability.ProbabilityMassFunction.SimplexRounding
 
 Formalizes Scheffé's identity (`eq:lecam-scheffe`), the Neyman–Pearson / Bayes-optimality
 principle (`eq:NP`), tie-breaking invariance (`rem:ties`), and the exact optimal error
-probability formula (`thm:errp`) from Kontorovich and Avital (`arXiv:2407.16642v1`, Sections 1,
+probability formula (`thm:errp`) from Kontorovich and Avital (`arXiv:2407.16642v4`, Sections 1,
 3, and 4.1).
 
 ## Main declarations

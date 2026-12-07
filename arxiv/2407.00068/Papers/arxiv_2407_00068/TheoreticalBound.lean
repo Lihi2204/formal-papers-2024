@@ -15,17 +15,17 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Probability.Distributions.Uniform
 public import Mathlib.Probability.IdentDistrib
 public import Mathlib.Probability.Independence.Basic
-public import Mathlib.Probability.Moments.SubGaussian
 public import Papers.arxiv_2407_00068.DivideAndAllocate
-public import Papers.arxiv_2407_00068.ProblemAndSampleSize
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
+import Mathlib.Probability.Moments.SubGaussian
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2407_00068.ProblemAndSampleSize
 import TauCeti.MeasureTheory.Measure.Tail
 
 /-!
@@ -38,44 +38,44 @@ and Chunbo Li), using only standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2407.00068».sampleMeanTime`: The sample mean processing time
+* `Papers.arxiv_2407_00068.sampleMeanTime`: The sample mean processing time
   $\bar{t_k} = \frac{1}{k} \sum_{i=1}^k t_i$ across $k$ sample queries.
-* `Papers.«arxiv-2407.00068».hoeffdingTailBound` and
-  `Papers.«arxiv-2407.00068».hoeffdingTailBound_eq`: The two-sided Hoeffding tail bound
+* `Papers.arxiv_2407_00068.hoeffdingTailBound` and
+  `Papers.arxiv_2407_00068.hoeffdingTailBound_eq`: The two-sided Hoeffding tail bound
   $2 \exp \left(-\frac{2 k^2 \lambda^2}{k \hat{t}^2}\right) =
   2 \exp \left(-\frac{2 k \lambda^2}{\hat{t}^2}\right)$ from the proof of Lemma 2.
-* `Papers.«arxiv-2407.00068».measureReal_abs_sampleMeanTime_sub_ge_le_hoeffdingTailBound`:
+* `Papers.arxiv_2407_00068.measureReal_abs_sampleMeanTime_sub_ge_le_hoeffdingTailBound`:
   Measure-theoretic two-sided Hoeffding inequality
   $P(\lvert \bar{t_k} - E[t] \rvert \ge \lambda) \le
   2 \exp \left(-\frac{2 k^2 \lambda^2}{k \hat{t}^2}\right)$ for $k$ independent query times
   bounded in $[0, \hat{t}]$ with common expectation $E[t]$.
-* `Papers.«arxiv-2407.00068».hoeffdingRadius` and
-  `Papers.«arxiv-2407.00068».hoeffdingCoreBound`: The Hoeffding deviation radius
+* `Papers.arxiv_2407_00068.hoeffdingRadius` and
+  `Papers.arxiv_2407_00068.hoeffdingCoreBound`: The Hoeffding deviation radius
   $\sqrt{\frac{\hat{t}^2 \ln(2 / p_f)}{2 k}}$ and theoretical baseline core formula
   $\frac{\mathcal{X}}{\mathcal{T}} \left(\bar{t_k} +
   \sqrt{\frac{\hat{t}^2 \ln(2 / p_f)}{2 k}}\right)$ from Lemma 2, Equation (5).
-* `Papers.«arxiv-2407.00068».hoeffdingTailBound_le_iff_radius_le` and
-  `Papers.«arxiv-2407.00068».lemma_hoeffdings_inequality_algebraic_iff`: The step-by-step
+* `Papers.arxiv_2407_00068.hoeffdingTailBound_le_iff_radius_le` and
+  `Papers.arxiv_2407_00068.lemma_hoeffdings_inequality_algebraic_iff`: The step-by-step
   equivalence in lines 261–266 of the proof of Lemma 2 equating
   $2 \exp \left(-\frac{2 k (\frac{\mathcal{T} \mathcal{C}}{\mathcal{X}} - \bar{t_k})^2}
   {\hat{t}^2}\right) \le p_f$ (with $\bar{t_k} \le \frac{\mathcal{T} \mathcal{C}}{\mathcal{X}}$)
   to Equation (5), $\mathcal{C} \ge \frac{\mathcal{X}}{\mathcal{T}} \left(\bar{t_k} +
   \sqrt{\frac{\hat{t}^2 \ln(2 / p_f)}{2 k}}\right)$.
-* `Papers.«arxiv-2407.00068».lemma_hoeffdings_inequality_confidence_guarantee`: The probabilistic
+* `Papers.arxiv_2407_00068.lemma_hoeffdings_inequality_confidence_guarantee`: The probabilistic
   confidence guarantee showing that any random core allocation $\mathcal{C}(\omega)$ satisfying
   Equation (5) meets the workload constraint $\frac{\mathcal{X} \cdot E[t]}{\mathcal{C}(\omega)}
   \le \mathcal{T}$ of Equation (6) (`eqn:constraint`) with probability at least $1 - p_f$.
-* `Papers.«arxiv-2407.00068».lemma_hoeffdings_inequality_not_necessary_counterexample`: Genuine
+* `Papers.arxiv_2407_00068.lemma_hoeffdings_inequality_not_necessary_counterexample`: Genuine
   non-constant i.i.d. product probability-space counterexample on `Fin 2 → Bool` showing that
   Problem 1's minimum feasible core count `C = 1` satisfies Equation (6) with probability $1$
   while violating Equation (5) strictly at every sample outcome.
-* `Papers.«arxiv-2407.00068».lemma_hoeffdings_inequality_nonvacuous_witness`: Non-vacuity witness
+* `Papers.arxiv_2407_00068.lemma_hoeffdings_inequality_nonvacuous_witness`: Non-vacuity witness
   on the same non-constant i.i.d. product probability space showing that all hypotheses of
   `lemma_hoeffdings_inequality_confidence_guarantee` hold jointly and yield Equation (6).
-* `Papers.«arxiv-2407.00068».hoeffdingRadius_mono_upperBound`,
-  `Papers.«arxiv-2407.00068».hoeffdingCoreBound_mono_upperBound`,
-  `Papers.«arxiv-2407.00068».hoeffdingCoreBound_le_of_smaller_upperBound`, and
-  `Papers.«arxiv-2407.00068».hoeffdingCoreBound_nonmonotone_queries_example`: Analytical
+* `Papers.arxiv_2407_00068.hoeffdingRadius_mono_upperBound`,
+  `Papers.arxiv_2407_00068.hoeffdingCoreBound_mono_upperBound`,
+  `Papers.arxiv_2407_00068.hoeffdingCoreBound_le_of_smaller_upperBound`, and
+  `Papers.arxiv_2407_00068.hoeffdingCoreBound_nonmonotone_queries_example`: Analytical
   sensitivity of Equation (5) to the query-time upper bound $\hat{t}$ in Section IV.B.
 
 ## Source correspondence
@@ -109,7 +109,7 @@ inequality in line 262 (`lemma_hoeffdings_inequality_algebraic_iff`), rather tha
 lower bound on every $\mathcal{C}$ satisfying Equation (6) or on Problem 1's minimum feasible
 core count (`lemma_hoeffdings_inequality_not_necessary_counterexample`). In addition, line 256
 writes $\bar{t_k} = \frac{1}{k} \sum_{i=0}^k t_i$ for the $k$ sample times $t_1, t_2, \dots, t_k$
-($k$ summands indexed over `Fin k`). See `Papers/arxiv-2407.00068/README.md`.
+($k$ summands indexed over `Fin k`). See `README.md`.
 -/
 
 public section

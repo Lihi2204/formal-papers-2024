@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jurgis Kemeklis, "Fertility Numbers of
-   Consecutive $S_3$ Pattern-Avoiding Stack-Sorting maps", arXiv:2408.05378 (v1),
-   https://arxiv.org/abs/2408.05378v1. Original paper copyright (c) 2024 the author(s), licensed
+   Consecutive $S_3$ Pattern-Avoiding Stack-Sorting maps", arXiv:2408.05378 (v2),
+   https://arxiv.org/abs/2408.05378v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -13,12 +13,12 @@ public import PaperLib.Combinatorics.PermutationPattern.BursteinConjecture
 public import PaperLib.Combinatorics.PermutationPattern.ConsecutiveStackSort
 
 /-!
-# Preliminaries, `CRO`, Stack Combination, and Section 2 Examples (`arXiv:2408.05378v1`, Section 2)
+# Preliminaries, `CRO`, Stack Combination, and Section 2 Examples (`arXiv:2408.05378v2`, Section 2)
 
 Formalizes the preliminary definitions, concrete examples, and Figure 1–2 execution traces from
 Section 2 (`nutsandbolts.tex`) and Figure 1
 (`introduction.tex`) of Jurgis Kemeklis, *Fertility Numbers of Consecutive $S_3$
-Pattern-Avoiding Stack-Sorting maps* (`arXiv:2408.05378v1`).
+Pattern-Avoiding Stack-Sorting maps* (`arXiv:2408.05378v2`).
 
 ## Main declarations
 
@@ -35,7 +35,7 @@ Pattern-Avoiding Stack-Sorting maps* (`arXiv:2408.05378v1`).
 
 Corresponds to `introduction.tex` and
 `nutsandbolts.tex` in
-`arXiv:2408.05378v1`:
+`arXiv:2408.05378v2`:
 - `nutsandbolts.tex:5-11`: `Equiv.Perm (Fin n)` / `IsOrderIsomorphic`,
   `standardization_4829_example`.
 - `nutsandbolts.tex:12-17`: `permRev`, `rev_3412_example`.

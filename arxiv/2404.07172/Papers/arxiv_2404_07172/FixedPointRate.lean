@@ -68,29 +68,28 @@ strictly larger rate constants $r > \rho(F'(\bar{p}))$ in the presence of defect
 ## Source correspondence
 
 * Specification file: `main.tex`
-* Section 3, Proposition 1 (`\label{prop:fixedpoint}`, lines
-  329–340): `Papers.arxiv_2404_07172.tendsto_iterate_of_isFixedPt_of_eigenvalues_norm_lt_one`,
+* Section 3, Proposition 1 (lines 329–340):
+  `Papers.arxiv_2404_07172.tendsto_iterate_of_isFixedPt_of_eigenvalues_norm_lt_one`,
   `Papers.arxiv_2404_07172.exists_ball_mapsTo_and_norm_iterate_sub_le`, and
   `Papers.arxiv_2404_07172.exists_open_mapsTo_and_norm_iterate_sub_le`.
 
 ## Formalization Notes
 
-* In `main.tex` (`arXiv:2404.07172v1`), Proposition 1
-  (`\label{prop:fixedpoint}`, lines 329–340) states that when all eigenvalues of $F'(\bar{p})$
-  have modulus strictly less than $1$, the error $\|F^{(k)}(p_0) - \bar{p}\|$ is
-  $\mathcal{O}(|\lambda_{\max}|^k)$ as $k \to \infty$ without assuming that $F'(\bar{p})$ is
-  diagonalizable (semisimple). When $F'(\bar{p})$ has a non-trivial Jordan block of size $m \ge 2$
-  at an eigenvalue of modulus $|\lambda_{\max}| \in (0, 1)$, the error decays at rate
-  $\Theta(k^{m-1} |\lambda_{\max}|^k)$ and fails to be $\mathcal{O}(|\lambda_{\max}|^k)$
-  (`not_isBigO_jordanDefectMap_iterate`), whereas $\mathcal{O}(r^k)$ holds for every
-  $r \in (\rho(F'(\bar{p})), 1)$. In addition, when $\|F'(\bar{p})\| \ge 1$ (as for
-  `jordanDefectMap`), Euclidean balls $B(\bar{p}, \delta)$ need not be forward-invariant under
-  $F$ (`not_exists_ball_mapsTo_self_jordanDefectMap`), so forward-invariance $F(U) \subseteq U$
-  holds on an adapted open neighborhood $U$ while small Euclidean balls satisfy
-  $F^{[k]}(B(\bar{p}, \delta)) \subseteq \Omega$ for all $k \ge 0$.
+* In `main.tex` (`arXiv:2404.07172v1`), Proposition 1 (lines 329–340) states that when all
+  eigenvalues of $F'(\bar{p})$ have modulus strictly less than $1$, the error
+  $\|F^{(k)}(p_0) - \bar{p}\|$ is $\mathcal{O}(|\lambda_{\max}|^k)$ as $k \to \infty$ without
+  assuming that $F'(\bar{p})$ is diagonalizable (semisimple). When $F'(\bar{p})$ has a non-trivial
+  Jordan block of size $m \ge 2$ at an eigenvalue of modulus $|\lambda_{\max}| \in (0, 1)$, the
+  error decays at rate $\Theta(k^{m-1} |\lambda_{\max}|^k)$ and fails to be
+  $\mathcal{O}(|\lambda_{\max}|^k)$ (`not_isBigO_jordanDefectMap_iterate`), whereas
+  $\mathcal{O}(r^k)$ holds for every $r \in (\rho(F'(\bar{p})), 1)$. In addition, when
+  $\|F'(\bar{p})\| \ge 1$ (as for `jordanDefectMap`), Euclidean balls $B(\bar{p}, \delta)$ need not
+  be forward-invariant under $F$ (`not_exists_ball_mapsTo_self_jordanDefectMap`), so
+  forward-invariance $F(U) \subseteq U$ holds on an adapted open neighborhood $U$ while small
+  Euclidean balls satisfy $F^{[k]}(B(\bar{p}, \delta)) \subseteq \Omega$ for all $k \ge 0$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_07172
 
@@ -106,7 +105,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- The spectral radius $\rho(L) \in \mathbb{R}$ of a bounded $\mathbb{R}$-linear endomorphism
 $L \colon E \to E$, defined via the complexified spectrum of $\mathrm{id}_{\mathbb{C}}
 \otimes_{\mathbb{R}} L$. -/
-noncomputable def spectralRadiusCLM (L : E →L[ℝ] E) : ℝ :=
+@[expose] noncomputable def spectralRadiusCLM (L : E →L[ℝ] E) : ℝ :=
   (spectralRadius ℂ ((L : E →ₗ[ℝ] E).baseChange ℂ)).toReal
 
 /-- Definitional equality for `spectralRadiusCLM`. -/
@@ -564,6 +563,7 @@ private noncomputable def jordanDefectCLM :
 
 /-- Planar linear map $F(x, y) = (x / 2 + y, y / 2)$ with a defective $2 \times 2$ Jordan block
 at eigenvalue $\lambda_{\max} = 1/2$. -/
+@[expose]
 noncomputable def jordanDefectMap (p : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![p.ofLp 0 / 2 + p.ofLp 1, p.ofLp 1 / 2]
 

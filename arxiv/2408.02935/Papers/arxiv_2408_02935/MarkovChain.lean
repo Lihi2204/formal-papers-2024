@@ -2,9 +2,9 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhihui Liu, "Numerical Ergodicity of
-   Stochastic Allen--Cahn Equation driven by Multiplicative White Noise", arXiv:2408.02935,
-   https://arxiv.org/abs/2408.02935, DOI: https://doi.org/10.4208/cmr.2024-0042. Original paper
-   copyright (c) 2025 the author(s), licensed under CC BY 4.0
+   Stochastic Allen--Cahn Equation driven by Multiplicative White Noise", arXiv:2408.02935v2,
+   https://arxiv.org/abs/2408.02935v2, DOI: https://doi.org/10.4208/cmr.2024-0042. Original paper
+   copyright (c) 2024-2025 Zhihui Liu, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,19 +20,19 @@ import Mathlib.Probability.Kernel.Composition.MapComap
 import Mathlib.Probability.Kernel.Composition.MeasureCompProd
 
 /-!
-# Canonical DIEG Markov Chain Path Law and Section 4 Benchmark (`arXiv:2408.02935`)
+# Canonical DIEG Markov Chain Path Law and Section 4 Benchmark (`arXiv:2408.02935v2`)
 
 Connects the Markov-kernel construction (`Solvability.lean`, `Ergodicity.lean`) with the
 stochastic-convolution Lyapunov theory (`StochConv.lean`, `Lyapunov.lean`), and completes the
 Section 4 numerical-experiment benchmark verification of Zhihui Liu, *"Numerical Ergodicity of
-Stochastic Allen--Cahn Equation driven by Multiplicative White Noise"* (`arXiv:2408.02935`):
+Stochastic Allen--Cahn Equation driven by Multiplicative White Noise"* (`arXiv:2408.02935v2`):
 
 1. **Canonical path-space verification of `IsCondGaussianNoise`**:
    - `hasCondGaussianNoise_diegMarkovChain` proves that on the canonical Ionescu–Tulcea path space
      `(ℕ → GalerkinSpace N, markovChainLaw ν₀ κ, Filtration.piLE)`, the coordinate chain
      `X j ω = ω j` and implicit-residual noise increments
      `η j ω = implicitDriftOp f τ (ω (j + 1)) - ω j` satisfy `IsCondGaussianNoise g τ ℱ X η μ`.
-   - `diegMarkovChain_lyapunov_moment_bound` applies Proposition 3.2 unconditionally to any initial
+   - `diegMarkovChain_lyapunov_moment_bound` applies Proposition 3.1 unconditionally to any initial
      probability law `ν₀` with finite second moment, yielding both the $\tau$-uniform geometric
      bound and the literal factor-1 eq. (3.3) exponential decay bound for `markovChainLaw ν₀ κ`.
 2. **Complete Section 4 Allen–Cahn Benchmark Verification** (Section 4, lines 626–644):
@@ -47,7 +47,7 @@ Stochastic Allen--Cahn Equation driven by Multiplicative White Noise"* (`arXiv:2
 public section
 
 open Filter MeasureTheory ProbabilityTheory Set
-open scoped ENNReal InnerProductSpace Matrix NNReal Real Topology
+open scoped ENNReal InnerProductSpace Matrix NNReal Real Topology Papers.arxiv_2408_02935
 
 namespace Papers.arxiv_2408_02935
 
@@ -170,8 +170,8 @@ theorem hasCondGaussianNoise_diegMarkovChain {f : ℝ → ℝ} (hf : Continuous 
             ∫⁻ z, φ z ∂(multivariateGaussian 0 (τ • galerkinDiffusionCov g (ω j))) ∂μ := by
           rw [hBA, hRHS_eq]
 
-/-- **Unconditional Proposition 3.2 on the DIEG Markov Chain Path Law** (`\label{prop-lya}`,
-eq. (3.3) `\label{lya}`): for any initial probability measure $\nu_0$ on $V_N$ with finite second
+/-- **Unconditional Proposition 3.1 on the DIEG Markov Chain Path Law** (eq. (3.3)):
+for any initial probability measure $\nu_0$ on $V_N$ with finite second
 moment, the canonical DIEG Markov chain path measure `markovChainLaw ν₀ κ` satisfies both the
 $\tau$-uniform Lyapunov second-moment bound with factor $2$ and the literal factor-1 eq. (3.3)
 exponential decay bound in terms of $\int_{V_N} \|x_0\|^2\,\nu_0(\mathrm{d}x_0)$. -/
@@ -343,7 +343,7 @@ theorem benchmark_allenCahn_testFun_cesaro_limit :
 /-- **Section 4 Benchmark Lyapunov Second-Moment Bound** (lines 626–644): for every deterministic
 initial state $x_0 \in V_{10}$ (in particular each of the three Section 4 initial data
 `benchmarkInit₁`, `benchmarkInit₂`, `benchmarkInit₃`), the Section 4 Allen–Cahn DIEG Markov chain
-path measure `markovChainLaw (Measure.dirac x₀) κ` satisfies Proposition 3.2 unconditionally on
+path measure `markovChainLaw (Measure.dirac x₀) κ` satisfies Proposition 3.1 unconditionally on
 the test function $\phi_3(x) = \|x\|^2$. -/
 theorem benchmark_dieg_lyapunov_moment_bound (x₀ : GalerkinSpace 10) :
     let κ := diegTransitionKernel (continuous_allenCahnDrift (1 / 2)) benchmarkDiffusion

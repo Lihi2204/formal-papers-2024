@@ -20,10 +20,9 @@ import TauCeti.Probability.Independence.InfinitePi
 /-!
 # Sample Splitting for Feature-Dependent Selection (Appendix E.4, Proposition 8)
 
-Formalization of Appendix E.4 (`\label{app:splitting}`,
-**Proposition 8**, `appendix.tex:2668-2716`) of Jin and Ren, *Confidence on the Focal:
-Conformal Prediction with Selection-Conditional Coverage* (`arXiv:2403.03868v3`), under standard
-Lean axioms:
+Formalization of Appendix E.4 (**Proposition 8**, `appendix.tex:2668-2716`) of Jin and Ren,
+*Confidence on the Focal: Conformal Prediction with Selection-Conditional Coverage*
+(`arXiv:2403.03868v3`), under standard Lean axioms:
 
 - `splittingSelection`, `splittingRefSet`, `splittingPredictionSet`, `splittingRandPredictionSet`.
 - JOMI reductions (`refSet_splittingSelection_eq`, `jomiPredictionSet_splittingSelection_eq`, ...).
@@ -62,7 +61,7 @@ theorem isCalibPermInvariant_splittingSelection (f : (Fin n₁ → 𝒳 × 𝒴)
   intro _ _ _; ext j; simp
 
 /-- **Closed-form sample-splitting reference set** `\widehat{\mathcal{R}}`
-(`\label{eq:splitting_ps}`, `appendix.tex:2698`): indices `i : Fin n₂` with
+(Appendix E.4, `appendix.tex:2694-2698`): indices `i : Fin n₂` with
 `f dc₁ (dc₂ i).1 = true`. -/
 def splittingRefSet (f : (Fin n₁ → 𝒳 × 𝒴) → 𝒳 → Bool) (dc₁ : Fin n₁ → 𝒳 × 𝒴)
     (dc₂ : Fin n₂ → 𝒳 × 𝒴) : Finset (Fin n₂) :=
@@ -73,8 +72,8 @@ theorem mem_splittingRefSet_iff (f : (Fin n₁ → 𝒳 × 𝒴) → 𝒳 → Bo
     (dc₂ : Fin n₂ → 𝒳 × 𝒴) (i : Fin n₂) :
     i ∈ splittingRefSet f dc₁ dc₂ ↔ f dc₁ (dc₂ i).1 = true := by simp [splittingRefSet]
 
-/-- **Sample-splitting prediction set** `\widehat{C}_{\alpha,n+j}` (`\label{eq:splitting_ps}`,
-`appendix.tex:2696-2697`). -/
+/-- **Sample-splitting prediction set** `\widehat{C}_{\alpha,n+j}`
+(Appendix E.4, `appendix.tex:2696-2697`). -/
 def splittingPredictionSet (V : 𝒳 → 𝒴 → ℝ) (f : (Fin n₁ → 𝒳 × 𝒴) → 𝒳 → Bool)
     (dc₁ : Fin n₁ → 𝒳 × 𝒴) (dc₂ : Fin n₂ → 𝒳 × 𝒴) (dt : Fin m → 𝒳) (α : ℝ)
     (j : Fin m) : Set 𝒴 :=
@@ -151,7 +150,7 @@ theorem refSet_splittingSelection_eq_of_mem (f : (Fin n₁ → 𝒳 × 𝒴) →
   exact hswap ▸ ⟨hj, h𝔖⟩
 
 /-- Deterministic JOMI at `𝔖 = Set.univ` agrees with `splittingPredictionSet`
-(`\eqref{eq:splitting_ps}`, `appendix.tex:2712-2714`). -/
+(Appendix E.4, `appendix.tex:2712-2714`). -/
 theorem jomiPredictionSet_splittingSelection_eq (V : 𝒳 → 𝒴 → ℝ)
     (f : (Fin n₁ → 𝒳 × 𝒴) → 𝒳 → Bool) (dc₁ : Fin n₁ → 𝒳 × 𝒴) (dc₂ : Fin n₂ → 𝒳 × 𝒴)
     (dt : Fin m → 𝒳) (α : ℝ) (j : Fin m) :

@@ -47,7 +47,7 @@ bounds of Theorems 2.1 and 2.2 under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2409.04287v1`), Section 3.1
+Corresponds to `main.tex` (`arXiv:2409.04287v2`), Section 3.1
 (`Main.Eq.1_Fourier`) and Section 3.4 (the $J_1 - J_2 - J_3 - J_4$ decomposition,
 Young $L^2 \cdot L^\infty$, `lemma2.8`, and leading-term scaling arguments in the proofs
 of `LowerEs2.1` and `LowerEs2.2`), formalized under standard Lean axioms.

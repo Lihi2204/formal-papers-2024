@@ -1,5 +1,7 @@
 # Synchronization of High-Dimensional Linear Networks over Finite Fields
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (with standard axioms `propext`, `Classical.choice`, and `Quot.sound`) of:
 
 > Siyu Zou, Ting Li, and Jiandong Zhu, *Synchronization of High-Dimensional Linear Networks over Finite Fields*, `arXiv:2405.07558` (2024).
@@ -71,7 +73,7 @@ Without an explicit hypothesis that $A$ is not nilpotent, two nilpotent regimes 
 - **Title**: *Synchronization of High-Dimensional Linear Networks over Finite Fields*
 - **Author(s)**: Siyu Zou, Ting Li, Jiandong Zhu
 - **Copyright**: Copyright © 2024 Siyu Zou, Ting Li, Jiandong Zhu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.07558 (`arXiv:2405.07558`); arXiv math.OC (2024)
+- **Source**: https://arxiv.org/abs/2405.07558 (`arXiv:2405.07558v1`); arXiv math.OC (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

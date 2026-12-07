@@ -11,8 +11,10 @@ module
 -/
 
 public import PaperLib.AlgebraicGeometry.AbelianVariety.MordellWeilRank
-public import Papers.arxiv_2404_03970.ReductionOrder
+public import Papers.arxiv_2404_03970.PowerfulNumbers
+public import Papers.arxiv_2404_03970.WeierstrassDenominators
 
+import Papers.arxiv_2404_03970.ReductionOrder
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
@@ -30,7 +32,7 @@ Ankeny-Artin-Chowla conjecture* (`arXiv:2404.03970`):
    coprime integer solutions $(x, y, z)$ to $x^3 + y^3 = p^4 z^3$ and pairwise coprime
    $3$-powerful numbers.
 2. **Squarefree gluing (`walsh_squarefree_solutions`, `walsh_squarefree_thirty_five`)**: for any
-   odd squarefree $m > 1$ (and specifically $m = 35$) for which $E_{m,2}$ has positive rank,
+   squarefree $m > 1$ (and specifically $m = 35$) for which $E_{m,2}$ has positive rank,
    multiples $(3mk) P$ ($k \ge 1$) yield infinitely many pairwise coprime integer solutions to
    $x^3 + y^3 = m^4 z^3$.
 
@@ -42,7 +44,7 @@ Ankeny-Artin-Chowla conjecture* (`arXiv:2404.03970`):
 - `Papers.arxiv_2404_03970.walsh_theorem_1_1`: full statement of Theorem 1.1 assuming positive
   Mordell--Weil rank.
 - `Papers.arxiv_2404_03970.walsh_squarefree_solutions` and
-  `Papers.arxiv_2404_03970.walsh_squarefree_thirty_five`: Section 2 squarefree gluing for odd
+  `Papers.arxiv_2404_03970.walsh_squarefree_thirty_five`: Section 2 squarefree gluing for
   squarefree `m > 1` and the explicit case `m = 35`.
 
 ## Source correspondence
@@ -58,7 +60,7 @@ Ankeny-Artin-Chowla conjecture* (`arXiv:2404.03970`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_03970
 
@@ -127,7 +129,7 @@ and `z_k = z₀ / (p : ℤ)`. Then:
 theorem walsh_theorem_1_1_from_point {p : ℕ} (hp : p.Prime) (hp_odd : p ≠ 2)
     {P : (shortWeierstrassCurve ((-432 * (p : ℤ) ^ 2 : ℤ) : ℚ)).toAffine.Point}
     (hP_inf : ∀ n : ℤ, n ≠ 0 → n • P ≠ 0) :
-    let sol : ℤ → ℤ × ℤ × ℤ := fun k =>
+    (let sol : ℤ → ℤ × ℤ × ℤ := fun k =>
       let Q := (3 * (p : ℤ) * k) • P
       let t := walshTriple p (pointNumX Q) (pointNumY Q) (pointDenom Q : ℤ)
       (t.1, t.2.1, t.2.2 / (p : ℤ))
@@ -141,7 +143,7 @@ theorem walsh_theorem_1_1_from_point {p : ℕ} (hp : p.Prime) (hp_odd : p ≠ 2)
         PaperLib.Int.IsRFull 3 (x ^ 3) ∧
         PaperLib.Int.IsRFull 3 (y ^ 3) ∧
         PaperLib.Int.IsRFull 3 ((p : ℤ) ^ 4 * z ^ 3)) ∧
-    (∀ k₁ k₂ : ℤ, 1 ≤ k₁ → 1 ≤ k₂ → sol k₁ = sol k₂ → k₁ = k₂) := by
+    (∀ k₁ k₂ : ℤ, 1 ≤ k₁ → 1 ≤ k₂ → sol k₁ = sol k₂ → k₁ = k₂)) := by
   dsimp only
   have hp_ne : (p : ℤ) ≠ 0 := Int.natCast_ne_zero.mpr hp.ne_zero
   have hc_neg : -432 * (p : ℤ) ^ 2 < 0 := by
@@ -250,7 +252,7 @@ theorem walsh_theorem_1_1 {p : ℕ} (hp : p.Prime) (hp_odd : p ≠ 2)
     (hrk : 0 < mordellWeilRank
       (@WeierstrassCurve.toAbelianVariety ℚ _ (walshCurve2 (p : ℚ))
         (walshCurve2_isElliptic (Nat.cast_ne_zero.mpr hp.ne_zero)))) :
-    ∃ sol : ℕ → ℤ × ℤ × ℤ,
+    (∃ sol : ℕ → ℤ × ℤ × ℤ,
       Function.Injective sol ∧
       ∀ n : ℕ,
         let (x, y, z) := sol n
@@ -261,7 +263,7 @@ theorem walsh_theorem_1_1 {p : ℕ} (hp : p.Prime) (hp_odd : p ≠ 2)
           Nat.Coprime x.natAbs z.natAbs ∧
           PaperLib.Int.IsRFull 3 (x ^ 3) ∧
           PaperLib.Int.IsRFull 3 (y ^ 3) ∧
-          PaperLib.Int.IsRFull 3 ((p : ℤ) ^ 4 * z ^ 3) := by
+          PaperLib.Int.IsRFull 3 ((p : ℤ) ^ 4 * z ^ 3)) := by
   have hcurve := walshCurve2_nat_eq p
   have : (walshCurve2 (p : ℚ)).IsElliptic :=
     walshCurve2_isElliptic (Nat.cast_ne_zero.mpr hp.ne_zero)
@@ -280,14 +282,14 @@ theorem walsh_theorem_1_1 {p : ℕ} (hp : p.Prime) (hp_odd : p ≠ 2)
     exact hsol_prop ((n : ℤ) + 1) (by omega)
 
 /-- **Section 2 squarefree gluing theorem** (`arXiv:2404.03970`, Section 2):
-for any odd squarefree integer `m > 1` for which `E_{m,2} : Y ^ 2 = X ^ 3 - 432 * m ^ 2` has
+for any squarefree integer `m > 1` for which `E_{m,2} : Y ^ 2 = X ^ 3 - 432 * m ^ 2` has
 positive Mordell--Weil rank, multiples `(3 * m * k) • P` (`k ≥ 1`) yield infinitely many pairwise
 coprime integer solutions `(x, y, z)` to `x ^ 3 + y ^ 3 = m ^ 4 * z ^ 3`. -/
-theorem walsh_squarefree_solutions {m : ℕ} (hm_gt : 1 < m) (hm_odd : Odd m) (hm_sq : Squarefree m)
+theorem walsh_squarefree_solutions {m : ℕ} (hm_gt : 1 < m) (hm_sq : Squarefree m)
     (hrk : 0 < mordellWeilRank
       (@WeierstrassCurve.toAbelianVariety ℚ _ (walshCurve2 (m : ℚ))
         (walshCurve2_isElliptic (Nat.cast_ne_zero.mpr (by omega))))) :
-    ∃ sol : ℕ → ℤ × ℤ × ℤ,
+    (∃ sol : ℕ → ℤ × ℤ × ℤ,
       Function.Injective sol ∧
       ∀ n : ℕ,
         let (x, y, z) := sol n
@@ -295,7 +297,7 @@ theorem walsh_squarefree_solutions {m : ℕ} (hm_gt : 1 < m) (hm_odd : Odd m) (h
           0 < z ∧
           Nat.Coprime x.natAbs y.natAbs ∧
           Nat.Coprime y.natAbs z.natAbs ∧
-          Nat.Coprime x.natAbs z.natAbs := by
+          Nat.Coprime x.natAbs z.natAbs) := by
   have hm_ne_nat : m ≠ 0 := by omega
   have hm_ne : (m : ℤ) ≠ 0 := Int.natCast_ne_zero.mpr hm_ne_nat
   have hc_neg : -432 * (m : ℤ) ^ 2 < 0 := by
@@ -329,7 +331,7 @@ theorem walsh_squarefree_solutions {m : ℕ} (hm_gt : 1 < m) (hm_odd : Odd m) (h
         dsimp only [Q]
         rw [← mul_smul]
       have hkP0 : (3 * (m : ℤ)) • (k • P) ≠ 0 := by rw [← hcomm]; exact hQ_ne k hk
-      have h1 := squarefree_dvd_pointDenom_three_mul_smul hm_odd hm_sq (k • P) hkP0
+      have h1 := squarefree_dvd_pointDenom_three_mul_smul hm_sq (k • P) hkP0
       rwa [← hcomm] at h1
     obtain ⟨h1, h2, _, _, h5, h6, h7, h8⟩ :=
       walshTriple_squarefree_pow_four hm_sq hm_gt hd_zpos hu_ne hcop
@@ -388,7 +390,7 @@ theorem walsh_squarefree_solutions {m : ℕ} (hm_gt : 1 < m) (hm_odd : Odd m) (h
     exact ⟨h2, h3, h4, h5, h6⟩
 
 /-- **Concrete example `m = 35`** (`arXiv:2404.03970`, Section 2):
-since `35 = 5 * 7` is odd and squarefree (`1 < 35`), `105 • P = (3 * 35) • P` lies in `E₁(ℚ, 5)`
+since `35 = 5 * 7` is squarefree (`1 < 35`), `105 • P = (3 * 35) • P` lies in `E₁(ℚ, 5)`
 and `E₁(ℚ, 7)` for every rational point `P` on `E_{35,2} : Y ^ 2 = X ^ 3 - 529200`, and if
 `E_{35,2}` has positive Mordell--Weil rank, there exist infinitely many pairwise coprime integer
 solutions `(x, y, z)` to `x ^ 3 + y ^ 3 = 35 ^ 4 * z ^ 3`. -/
@@ -408,17 +410,16 @@ theorem walsh_squarefree_thirty_five :
             Nat.Coprime x.natAbs y.natAbs ∧
             Nat.Coprime y.natAbs z.natAbs ∧
             Nat.Coprime x.natAbs z.natAbs) := by
-  have h35_odd : Odd 35 := by decide
   have h35_sq : Squarefree 35 := by
     rw [Nat.squarefree_iff_prime_squarefree]
     intro q hq hq2
     have hle : q * q ≤ 35 := Nat.le_of_dvd (by decide) hq2
     have hq_le : q ≤ 5 := by nlinarith [hq.two_le]
     interval_cases q <;> first | exact absurd hq (by decide) | norm_num at hq2
-  refine ⟨fun P => ?_, walsh_squarefree_solutions (by decide) h35_odd h35_sq⟩
-  have h5 := inKernelOfReduction_three_mul_squarefree_smul h35_odd h35_sq
+  refine ⟨fun P => ?_, walsh_squarefree_solutions (by decide) h35_sq⟩
+  have h5 := inKernelOfReduction_three_mul_squarefree_smul h35_sq
     (by decide : Nat.Prime 5) (by decide : 5 ∣ 35) P
-  have h7 := inKernelOfReduction_three_mul_squarefree_smul h35_odd h35_sq
+  have h7 := inKernelOfReduction_three_mul_squarefree_smul h35_sq
     (by decide : Nat.Prime 7) (by decide : 7 ∣ 35) P
   have h105_5 : (105 : ℤ) • P = (7 : ℤ) • ((3 * (5 : ℤ)) • P) := by
     rw [← mul_smul]; norm_num

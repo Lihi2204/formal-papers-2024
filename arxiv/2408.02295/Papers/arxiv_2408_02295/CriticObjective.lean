@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seyeon Kim, Joonhun Lee, Namhoon Cho,
    Sungjun Han, Wooseop Hwang, "Generalized Gaussian Temporal Difference Error for
-   Uncertainty-aware Reinforcement Learning", arXiv:2408.02295 (v1),
+   Uncertainty-aware Reinforcement Learning", arXiv:2408.02295 (v4),
    https://arxiv.org/abs/2408.02295. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Topology.Order.IntermediateValue
 # Critic Objective, Risk-Averse Weighting, GGD Surrogate, and BIEV Stabilization
 
 This module formalizes the critic training objective and numerical stabilization heuristics of
-`arXiv:2408.02295v1` on canonical upstream carriers `Real.softplus`,
+`arXiv:2408.02295v4` on canonical upstream carriers `Real.softplus`,
 `ProbabilityTheory.sampleVariance`, `ProbabilityTheory.sampleExcessKurtosis`,
 `ProbabilityTheory.normalizeWeights`, and `ProbabilityTheory.effectiveSampleSize`.
 
@@ -56,7 +56,7 @@ This module formalizes the critic training objective and numerical stabilization
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2408.02295v1`):
+* `main.tex` (`arXiv:2408.02295v4`):
   - Section 2.1 (`\label{eq:mai-loss}`): BIV weight `bivRawWeight`.
   - Section 3.1 (`\label{ssec:ggd}`) and Appendix D.1 (`\label{apdx:abl:raw}`): `betaHat`,
     risk-averse normalization `ProbabilityTheory.normalizeWeights (betaHat qBeta)`, and

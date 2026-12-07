@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luis Adrián Lizama-Pérez, "Introducing a
-   Novel Quantum-Resistant Secret Key Establishment Method", arXiv:2403.00992 (v1),
+   Novel Quantum-Resistant Secret Key Establishment Method", arXiv:2403.00992 (v2),
    https://arxiv.org/abs/2403.00992. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Tactic.NormNum.Prime
 
 This module formalizes the bit-length definitions, residue-ring bit-width bounds, and concrete
 bit and byte key-size instantiations for the key establishment scheme of Luis Adrián
-Lizama-Pérez (`arXiv:2403.00992v1`).
+Lizama-Pérez (`arXiv:2403.00992v2`).
 
 ## Main declarations
 
@@ -39,7 +39,7 @@ Lizama-Pérez (`arXiv:2403.00992v1`).
 ## Source correspondence
 
 * Key-size formulas and parametric/concrete bit and byte evaluations: Section "Key Sizes" of
-  `SECRET.tex` (`arXiv:2403.00992v1`).
+  `SECRET.tex` (`arXiv:2403.00992v2`).
 -/
 
 @[expose] public section

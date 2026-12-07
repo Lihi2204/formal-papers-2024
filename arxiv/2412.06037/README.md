@@ -1,6 +1,8 @@
 # Formalization of `arXiv:2412.06037`: The Emergence of Chaos in Population Game Dynamics Induced by Comparisons
 
-Lean 4 (`v4.36.0`) formalization of Jakub Bielawski, Łukasz Cholewa, and Fryderyk Falniowski, *The emergence of chaos in population game dynamics induced by comparisons* (`arXiv:2412.06037`, staged TeX source `revchaos-rev2.tex`, dated 2025-04-21).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 (`v4.36.0`) formalization of Jakub Bielawski, Łukasz Cholewa, and Fryderyk Falniowski, *The emergence of chaos in population game dynamics induced by comparisons* (`arXiv:2412.06037v2`, staged TeX source `revchaos-rev2.tex`, dated 2025-04-21).
 
 ## Formalization Notes
 

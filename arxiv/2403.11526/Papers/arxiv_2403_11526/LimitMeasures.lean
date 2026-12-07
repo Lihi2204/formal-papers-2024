@@ -41,7 +41,7 @@ import TauCeti.Probability.Cdf
 This module completes Section 3 of `arXiv:2403.11526v1`:
 
 * `Papers.arxiv_2403_11526.not_tsupport_eulerianDensity_subset_supportSetKT_isFtLSolution`:
-  full sequence-level Follow-the-Leader counterexample for Proposition 3.6(ii)
+  full sequence-level Follow-the-Leader counterexample for Proposition 3.7(ii)
   with disconnected bounded initial support $K = [-1, 0] \cup [2, 3]$.
 * `Papers.arxiv_2403_11526.limitDensity`,
   `Papers.arxiv_2403_11526.limitDensity_props`,
@@ -50,21 +50,21 @@ This module completes Section 3 of `arXiv:2403.11526v1`:
   spatial derivative $\rho(t, \xi) = \partial_\xi F(t, \xi)$ of the limit cumulative distribution,
   membership $\rho(t) \in \mathcal{P}_c(\mathbb{R})$, pointwise bounds $0 \le \rho \le 1$, and
   $L^1_{\mathrm{loc}}([0, +\infty); W_1(\mathcal{P}_c(\mathbb{R})))$ convergence of $\rho^{E,N}$
-  and $\rho^{D,N}$ (Proposition 3.8).
+  and $\rho^{D,N}$ (Proposition 3.10).
 * `Papers.arxiv_2403_11526.exists_const_ae_eq_sub_cumulDist_of_distributional_deriv`,
   `Papers.arxiv_2403_11526.cumulDist_ae_eq_of_distributional_deriv`:
   distributional identification $F_{\rho(t)} = F(t, \cdot)$ almost everywhere when
   $F(t, \cdot) : \mathbb{R} \to [0, 1]$ has distributional derivative
-  $\rho(t) \in \mathcal{P}_c(\mathbb{R})$ (Remark 3.9).
+  $\rho(t) \in \mathcal{P}_c(\mathbb{R})$ (Remark 3.11).
 * `Papers.arxiv_2403_11526.TendstoWeakStarLagrangian`,
   `Papers.arxiv_2403_11526.exists_subsubseq_tendstoWeakStar_lagrangianDensity`,
   `Papers.arxiv_2403_11526.exists_subseq_tendstoWeakStar_lagrangianDensity`:
   subsequence weak-star $L^\infty([0, +\infty) \times [0, 1])$ compactness of the Lagrangian
-  discrete density $\rho^{L,N}$ (Lemma 3.10).
+  discrete density $\rho^{L,N}$ (Lemma 3.12).
 
 ## Formalization Notes
 
-* Proposition 3.6(ii): for disconnected bounded $K$ (e.g.
+* Proposition 3.7(ii): for disconnected bounded $K$ (e.g.
   $K = [-1, 0] \cup [2, 3]$), genuine FtL solutions satisfy
   $\mathrm{supp}(\rho^{E,N}(t)) \not\subseteq K_T$ across all $N > 0$ because the vehicle gap
   $[x_0^N(t), x_1^N(t))$ bridges the gap $(0, 2)$ between components of $K$.
@@ -79,9 +79,9 @@ namespace Papers.arxiv_2403_11526
 open MeasureTheory ProbabilityTheory Set Filter
 open scoped ContDiff NNReal ENNReal Topology InnerProductSpace
 
-/-! ### Full FtL-sequence counterexample for Proposition 3.6(ii) -/
+/-! ### Full FtL-sequence counterexample for Proposition 3.7(ii) -/
 
-/-- Sequence-level Follow-the-Leader counterexample for Proposition 3.6(ii):
+/-- Sequence-level Follow-the-Leader counterexample for Proposition 3.7(ii):
 for $v(\rho) = 1 - \rho$ (`IsVelocityV1 v 1`) and disconnected compact set
 $K = [-1, 0] \cup [2, 3]$, there exists a family of genuine FtL solutions $x^N$ satisfying
 `HasUniformBoundedInitialSupport x K` such that at $t = 0$ ($T = 0$),
@@ -158,11 +158,11 @@ theorem not_tsupport_eulerianDensity_subset_supportSetKT_isFtLSolution :
   rw [hz, add_zero] at heq
   rcases ha with ⟨ha1, ha2⟩ | ⟨ha1, ha2⟩ <;> linarith
 
-/-! ### Limit density and $L^1_{\mathrm{loc}}([0, +\infty); W_1)$ convergence (Prop. 3.8) -/
+/-! ### Limit density and $L^1_{\mathrm{loc}}([0, +\infty); W_1)$ convergence (Prop. 3.10) -/
 
 /-- Spatial derivative $\rho(t, \xi) := \partial_\xi F(t, \xi)$ (for $t \ge 0$, and $0$ for $t < 0$)
 representing the limit density associated with a cumulative distribution $F$
-(Proposition 3.8). -/
+(Proposition 3.10). -/
 def limitDensity (F : ℝ → ℝ → ℝ) (t ξ : ℝ) : ℝ :=
   if 0 ≤ t then deriv (F t) ξ else 0
 
@@ -213,7 +213,7 @@ private lemma continuous_limitCDF_max_zero {v : ℝ → ℝ} {L : ℝ≥0} (hv :
     fun p ↦ ⟨le_max_left 0 p.1, mem_univ _⟩
 
 /-- Regularity, support, mass, and cumulative-distribution properties of
-`limitDensity (limitCDF X)` (Proposition 3.8(i)--(ii)). -/
+`limitDensity (limitCDF X)` (Proposition 3.10(i)--(ii)). -/
 theorem limitDensity_props {v : ℝ → ℝ} {L : ℝ≥0} (hv : IsVelocityV1 v L)
     {K : Set ℝ} {X : ℝ → ℝ → ℝ}
     (hX_time : ∀ t ≥ 0, ∀ s ≥ 0, ∀ z ∈ Icc (0 : ℝ) 1, |X t z - X s z| ≤ vmax v * |t - s|)
@@ -467,7 +467,7 @@ private lemma integrableOn_abs_cumulDist_sub_limitCDF {T a b : ℝ} {F₁ F₂ :
 /-- Subsequence compactness along an arbitrary strictly increasing positive index sequence
 $\sigma$ yielding the limit density $\rho = \partial_\xi F$ and convergence in
 $L^1_{\mathrm{loc}}([0, +\infty); W_1(\mathcal{P}_c(\mathbb{R})))$ of both $\rho^{E,N}$ and
-$\rho^{D,N}$ (Propositions 3.7 and 3.8). -/
+$\rho^{D,N}$ (Propositions 3.8 and 3.10). -/
 theorem exists_subsubseq_tendsto_wasserstein1_l1 {v : ℝ → ℝ} {L : ℝ≥0}
     (hv : IsVelocityV1 v L) {x : (N : ℕ) → ℝ → Fin (N + 1) → ℝ} {K : Set ℝ}
     (hK : HasUniformBoundedInitialSupport x K)
@@ -558,7 +558,7 @@ theorem exists_subsubseq_tendsto_wasserstein1_l1 {v : ℝ → ℝ} {L : ℝ≥0}
 
 /-- Subsequence compactness for $\rho^{E,N}$ and $\rho^{D,N}$ in
 $L^1_{\mathrm{loc}}([0, +\infty); W_1(\mathcal{P}_c(\mathbb{R})))$ towards `densityMeasure (ρ t)`
-(Proposition 3.8). -/
+(Proposition 3.10). -/
 theorem exists_subseq_tendsto_wasserstein1_l1 {v : ℝ → ℝ} {L : ℝ≥0}
     (hv : IsVelocityV1 v L) {x : (N : ℕ) → ℝ → Fin (N + 1) → ℝ} {K : Set ℝ}
     (hK : HasUniformBoundedInitialSupport x K)
@@ -589,7 +589,7 @@ theorem exists_subseq_tendsto_wasserstein1_l1 {v : ℝ → ℝ} {L : ℝ≥0}
   exact ⟨fun k ↦ τ k + 1, X, fun _ _ hab ↦ Nat.add_lt_add_right (hτ hab) 1,
     fun _ ↦ Nat.succ_pos _, hrest⟩
 
-/-! ### Distributional derivative of `cumulDist` (Remark 3.9) -/
+/-! ### Distributional derivative of `cumulDist` (Remark 3.11) -/
 
 private lemma integral_cumulDist_mul_deriv_eq {μ : Measure ℝ} (hμ : IsCompactProbMeasure μ)
     {φ : ℝ → ℝ} (hφ : ContDiff ℝ ∞ φ) (hφ_cs : HasCompactSupport φ) :
@@ -805,7 +805,7 @@ theorem exists_const_ae_eq_sub_cumulDist_of_distributional_deriv {μ : Measure �
   dsimp only [g] at hξ
   linarith
 
-/-- Remark 3.9: if $F : \mathbb{R} \to \mathbb{R}$ is locally integrable,
+/-- Remark 3.11: if $F : \mathbb{R} \to \mathbb{R}$ is locally integrable,
 takes values in $[0, 1]$ almost everywhere, and has distributional derivative
 $\mu \in \mathcal{P}_c(\mathbb{R})$, then $F = F_\mu$ almost everywhere on $\mathbb{R}$. -/
 theorem cumulDist_ae_eq_of_distributional_deriv {μ : Measure ℝ}
@@ -846,10 +846,10 @@ theorem cumulDist_ae_eq_of_distributional_deriv {μ : Measure ℝ}
   have hc_zero : c = 0 := by linarith [hξ₁_p.1.1, hξ₁_p.2, h0_1, hξ₂_p.1.2, hξ₂_p.2, h1_2]
   exact hc_ae.mono fun ξ hξ ↦ by dsimp only at hξ; linarith [hc_zero]
 
-/-! ### Weak-star $L^\infty([0, +\infty) \times [0, 1])$ compactness of $\rho^{L,N}$ (Lem. 3.10) -/
+/-! ### Weak-star $L^\infty([0, +\infty) \times [0, 1])$ compactness of $\rho^{L,N}$ (Lem. 3.12) -/
 
 /-- Weak-star convergence in $L^\infty([0, +\infty) \times [0, 1])$ of a sequence of space-time
-functions $(u_n)$ to $u_{\mathrm{lim}}$ (Lemma 3.10). -/
+functions $(u_n)$ to $u_{\mathrm{lim}}$ (Lemma 3.12). -/
 def TendstoWeakStarLagrangian (u : ℕ → ℝ → ℝ → ℝ) (uLim : ℝ → ℝ → ℝ) : Prop :=
   (∀ᶠ n in atTop, MemLp (fun p : ℝ × ℝ ↦ u n p.1 p.2) ∞
     (volume.restrict (Ici (0 : ℝ) ×ˢ Icc (0 : ℝ) 1))) ∧
@@ -918,7 +918,7 @@ private lemma measurable_if_lagrangianDensity {v : ℝ → ℝ}
 
 /-- Subsequence weak-star $L^\infty([0, +\infty) \times [0, 1])$ compactness of `lagrangianDensity`
 along an arbitrary strictly increasing positive index sequence $\sigma$
-(Lemma 3.10). -/
+(Lemma 3.12). -/
 theorem exists_subsubseq_tendstoWeakStar_lagrangianDensity {v : ℝ → ℝ}
     {x : (N : ℕ) → ℝ → Fin (N + 1) → ℝ} (hx : ∀ N, 0 < N → IsFtLSolution v N (x N 0) (x N))
     {σ : ℕ → ℕ} (hσ_mono : StrictMono σ) (hσ_pos : ∀ k, 0 < σ k) :
@@ -1280,7 +1280,7 @@ theorem exists_subsubseq_tendstoWeakStar_lagrangianDensity {v : ℝ → ℝ}
     linarith
 
 /-- Subsequence weak-star $L^\infty([0, +\infty) \times [0, 1])$ compactness of `lagrangianDensity`
-(Lemma 3.10). -/
+(Lemma 3.12). -/
 theorem exists_subseq_tendstoWeakStar_lagrangianDensity {v : ℝ → ℝ}
     {x : (N : ℕ) → ℝ → Fin (N + 1) → ℝ} (hx : ∀ N, 0 < N → IsFtLSolution v N (x N 0) (x N)) :
     ∃ (φ : ℕ → ℕ) (ρL : ℝ → ℝ → ℝ),

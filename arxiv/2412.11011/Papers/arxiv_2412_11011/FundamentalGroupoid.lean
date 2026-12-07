@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rodrigo Santos Monteiro, "Algebraic
    Topology Without Open Sets: A Net Approach to Homotopy Theory in Limit Spaces",
-   arXiv:2412.11011 (v1), https://arxiv.org/abs/2412.11011v1. Original paper copyright (c) 2024
+   arXiv:2412.11011 (v2), https://arxiv.org/abs/2412.11011v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ comparison, Monteiro's `[0, 3]` three-fold path-pasting construction for associa
 explicit unit/inverse homotopies, the fundamental groupoid `Π(X)` and functor `ConvCat ⥤ Grpd`
 extending `TopCat ⥤ Grpd`, local uncountability of non-constant real paths and discreteness of
 `Π(SeqReal)`, the fundamental group `π₁(X, x₀)`, and product isomorphisms for Section 3.3 of
-`arXiv:2412.11011v1` (Rodrigo Santos Monteiro).
+`arXiv:2412.11011v2` (Rodrigo Santos Monteiro).
 
 ## Main declarations
 
@@ -51,7 +51,7 @@ extending `TopCat ⥤ Grpd`, local uncountability of non-constant real paths and
 
 ## Source correspondence
 
-- Preprint: Rodrigo Santos Monteiro, `arXiv:2412.11011v1` (`TCC-Arxiv.tex`, Section 3.3):
+- Preprint: Rodrigo Santos Monteiro, `arXiv:2412.11011v2` (`TCC-Arxiv.tex`, Section 3.3):
   `\label{sec3.3}`, `\label{gprod}`.
 
 ## Formalization Notes

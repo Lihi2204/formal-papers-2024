@@ -1,5 +1,7 @@
 # Information Theory in a Darwinian Evolution Population Dynamics Model
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Eddy Kwessi, *Information Theory in a Darwinian Evolution Population
 Dynamics Model* (`arXiv:2403.05044v1`), proved with zero `sorry`s under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`).
@@ -44,8 +46,9 @@ counterexamples.
   $b'(\theta)$ equals $1$ in the linear special case $b(\theta) = \theta$ (`Paper1_edited.tex:480`),
   but is not identically $1$ for the Gaussian birth function $b(\theta) = b_0 e^{-\theta^2/(2w^2)}$.
 - **Lean counterexample & repair** (`Papers/arxiv_2403_05044/SingleTrait.lean`):
-  - Counterexample: `oneTrait_cond_missing_deriv_counterexample` (at $b_0 = c_0 = \kappa = w = 1$,
-    $u = 0$, $\theta = 0$).
+  - Counterexample: `oneTrait_cond_missing_deriv_counterexample` (at `paperExampleParams`,
+    namely $w = 3, \kappa = 3, b_0 = 10, c_0 = 0.5, u = 1, \sigma = 5$, at the positive
+    nontrivial fixed point $(x_{*+}, \theta_{*+})$ with $x_{*+} > 0$).
   - Sharp repaired equivalence & special-case verification: `oneTraitStep_eq_self_iff` and
     `expSpecial_cond_holds`.
 
@@ -120,12 +123,12 @@ counterexamples.
   minimizing $\ln G(x, \theta)$.
 - **Lean counterexample & repair** (`Papers/arxiv_2403_05044/SingleTrait.lean`):
   - Counterexample: `discussion_argmin_log_counterexample` (for $G(x, \theta) = \theta e^{-\theta x}$
-    at $x = 1$, $\theta = 1$ maximizes $\ln G(1, \theta) = \ln \theta - \theta$ rather than
-    minimizing it).
+    at $x = 1$, proves $\theta = 1$ maximizes both $\theta e^{-\theta}$ and $\ln(\theta e^{-\theta})$
+    on $(0, \infty)$ while failing to minimize $\ln(\theta e^{-\theta})$).
   - Sharp repaired equivalences: `isMaxOn_iff_isMaxOn_log` and
     `deriv_log_eq_zero_iff_isMaxOn_of_concaveOn`.
 
-### 7. Proposition 3.7 & Corollary 3.8 (`Paper1_edited.tex:587–646` vs. `806–887`): Row vs. Column Normalization, Rank-1 Sufficiency, and Zero-Discriminant Uniqueness
+### 7. Proposition 3.7 & Corollary 3.8 (`Paper1_edited.tex:587–658` vs. `807–881`): Row vs. Column Normalization, Rank-1 Sufficiency, Non-Degeneracy $\nu \neq 0$, and Zero-Discriminant Equilibrium
 
 - **Source statement**: Line 589 defines $\mu_{ij} = \frac{\sigma_{ij}}{\sigma_{ii}}$, whereas
   Appendix C (`Paper1_edited.tex:869–872`) divides the $j$-th row equation
@@ -142,42 +145,101 @@ counterexamples.
      simultaneously (automatic when $\mathrm{rank}(\Sigma) = 1$, including $n = 2$ with
      $\sigma_{11}, \sigma_{22} \neq 0$ and $\det(\Sigma) = 0$).
   2. In the zero-discriminant branch ($\xi_{nj} = 0$ in Proposition 3.7 and $\xi_2 = 0$ in
-     Corollary 3.8), `nontrivial_fixedPoint_trichotomy_zero` and `twoTrait_trichotomy_zero` prove
-     **uniqueness** of the fixed point (assuming a nontrivial fixed point $s = (x, \Theta)$ with
-     $x \neq 0$ and `multiTraitStep p s = s`, they conclude $\theta_i = -\tilde{\mu}_{ji}/\nu_j$
-     and $x = x_*(\Theta)$) rather than unconditional existence. For general $n \ge 3$ with
-     $\mathrm{rank}(\Sigma) > 1$, the remaining rows of $\Sigma g = 0$ need not vanish at the row-$j$
-     center; in the rank-1 case (including $n = 2$ with $\sigma_{11} \neq 0$ and $\det \Sigma = 0$),
-     `nontrivial_fixedPoint_of_rankOne_row` establishes the fixed-point equation
-     `multiTraitStep p (multiTraitEquilX p Θ, Θ) = (multiTraitEquilX p Θ, Θ)` on the ellipsoid,
-     noting that at $\xi_{nj} = 0$ (resp. $\xi_2 = 0$) the equilibrium density $x_*(\Theta_*)$ is
-     strictly negative ($-\nu_j^{-2}(\sum_i \tilde{\mu}_{ji}^2 w_i^{-2})/c_{\mathbf{U}}(\Theta_*) < 0$).
-- **Lean repair** (`Papers/arxiv_2403_05044/MultiTrait.lean`):
-  Formalized using row-normalized ratios `rowRatio p j i = p.Σ j i / p.Σ j j` in
+     Corollary 3.8), `nontrivial_fixedPoint_trichotomy_zero` and `twoTrait_trichotomy_zero` establish
+     uniqueness of any nontrivial fixed point, while `nontrivial_fixedPoint_zero_iff_of_rankOne` and
+     `twoTrait_fixedPoint_zero_iff` combine this with `nontrivial_fixedPoint_of_rankOne_row` to prove
+     full existence and uniqueness (`↔`) in the rank-1 and 2-trait cases. Moreover, at $\xi_{nj} = 0$
+     (resp. $\xi_2 = 0$, or $\xi_1 = 0$ in Proposition 3.3), the unique equilibrium density satisfies
+     $x_*(\Theta_*) < 0$ (hence $x_*(\Theta_*) \neq 0$), so it is a genuine fixed point in
+     $\mathbb{R} \times \mathbb{R}^n$ rather than a positive population density.
+  3. Both Proposition 3.7 and Corollary 3.8 also require the non-degeneracy hypothesis
+     $\nu_j \neq 0$ (`rowNu p j ≠ 0`)—respectively $\nu \neq 0$ (`twoTraitNu p ≠ 0`)—to divide
+     by $\nu_j$ / $\nu$ in $\xi_{nj}$ / $\xi_2$ and the ellipsoid center. This condition is omitted
+     in `Paper1_edited.tex:588, 637` and can fail even when all $\kappa_i > 0$,
+     $\sigma_{ii} \neq 0$, and $\det(\Sigma) = 0$ (e.g. $\kappa = (1, 1)$ and
+     $\Sigma = \begin{pmatrix} 1 & -1 \\ -1 & 1 \end{pmatrix}$), in which case the equilibrium locus
+     degenerates into an unbounded line of fixed points (`twoTrait_nu_zero_counterexample`).
+- **Lean repair** (`Papers/arxiv_2403_05044/MultiTrait.lean`, `Papers/arxiv_2403_05044/SingleTrait.lean`):
+  Formalized using row-normalized ratios `rowRatio p j i = p.Σ j i / p.Σ j j` and explicit
+  non-degeneracy `rowNu p j ≠ 0` / `twoTraitNu p ≠ 0` in
   `nontrivial_fixedPoint_ellipsoid`, `nontrivial_fixedPoint_trichotomy_neg`,
   `nontrivial_fixedPoint_trichotomy_zero`, `nontrivial_fixedPoint_trichotomy_pos`,
-  `nontrivial_fixedPoint_of_rankOne_row`, and the two-trait specializations `twoTrait_trichotomy_neg`,
-  `twoTrait_trichotomy_zero`, `twoTrait_trichotomy_pos`, and `twoTrait_row1_row2_ellipse_invariance`.
+  `nontrivial_fixedPoint_of_rankOne_row`, `nontrivial_fixedPoint_zero_iff_of_rankOne`, and the
+  two-trait specializations `twoTrait_trichotomy_neg`, `twoTrait_trichotomy_zero`,
+  `twoTrait_fixedPoint_zero_iff`, `twoTrait_trichotomy_pos`,
+  `twoTrait_row1_row2_ellipse_invariance`, and `twoTrait_nu_zero_counterexample` (with
+  `oneTraitEquilX_neg_of_discriminant_zero` in `SingleTrait.lean`).
 
-### 8. Section 3.2 Discussion (`Paper1_edited.tex:691–702`, Equation (3.16)): Maximizers of $f(u, v)$ vs. $f_*(u, v)$
+### 8. Section 3.2 Discussion (`Paper1_edited.tex:690–703`, Equation (3.16)): Constrained Maximizers of $f(u, v)$ vs. $f_*(u, v)$ on the Equilibrium Ellipse
 
-- **Source statement**: After factoring
+- **Source statement**: For the constrained optimization problem $\max_{(u, v)} f(u, v)$ subject
+  to $(u, v)$ lying on the Corollary 3.8 equilibrium ellipse (`Paper1_edited.tex:690`), after
+  factoring
   $f(u, v) = c_0^{-1}\left(\ln(b_0) - \frac{u^2}{2w_1^2} - \frac{v^2}{2w_2^2}\right)e^{\kappa_1(u - u_1) + \kappa_2(v - u_2)}$
   (with $u_1, u_2$ in place of the repeated $u_i$ in the source display), the discussion states
   that for $\kappa_1, \kappa_2 > 0$, maximizing $f(u, v)$ amounts to maximizing
   $f_*(u, v) = \ln(b_0) - \frac{u^2}{2w_1^2} - \frac{v^2}{2w_2^2}$ (Equation (3.16)).
 - **Note**: Although $c_0^{-1} e^{\kappa_1(u - u_1) + \kappa_2(v - u_2)} > 0$ is strictly
   increasing in each coordinate when $\kappa_1, \kappa_2 > 0$ (so $f$ and $f_*$ have identical sign),
-  multiplying the downward paraboloid $f_*(u, v)$ by this positive non-constant exponential factor
-  shifts critical points and shifts the unconstrained maximizer away from $(0, 0)$ whenever
-  $\kappa_1, \kappa_2 > 0$ and $b_0 > 1$.
+  maximizing $f_*$ and maximizing $f$ on the equilibrium ellipse coincide only in special cases
+  such as $(w_1^{-2}, \mu_2 w_2^{-2}) \propto (\kappa_1, \kappa_2)$ (where $f_*$ restricts on the
+  ellipse to a positive affine function of $\kappa_1 u + \kappa_2 v$). Whenever
+  $(w_1^{-2}, \mu_2 w_2^{-2}) \not\propto (\kappa_1, \kappa_2)$, the non-constant exponential
+  factor shifts the constrained maximizer along the ellipse away from the constrained maximizer
+  of $f_*$.
 - **Lean counterexample & repair** (`Papers/arxiv_2403_05044/MultiTrait.lean`):
-  - Counterexample: `discussion_fstar_maximizer_counterexample` (for $b_0 = e$, $c_0 = w_1 = w_2 = \kappa_1 = \kappa_2 = 1$,
-    $u_1 = u_2 = 0$, $(0, 0)$ is the unique global maximizer of $f_*$, yet $f(1/2, 0) > f(0, 0)$).
+  - Counterexample: `discussion_fstar_maximizer_counterexample` (for $b_0 = e^{24/25}$, $c_0 = 1$,
+    $w_1 = w_2 = 1$, $\kappa = (4, 1)$, $u = (0, 0)$, and
+    $\Sigma = \begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix}$, $(4/5, 4/5)$ is the unique
+    constrained maximizer of $f_*$ on the valid Corollary 3.8 ellipse
+    $(u + 1/5)^2 + (v + 1/5)^2 = 2$, yet $(6/5, 0)$ lies on the same ellipse and gives strictly
+    larger equilibrium density $f(6/5, 0) > f(4/5, 4/5) > 0$).
   - Exact factorization & monotonicity lemmas: `twoTraitEquilDensity_eq_factorization`,
     `twoTraitExpFactor_pos`, `twoTraitExpFactor_strictMono_left`,
     `twoTraitExpFactor_strictMono_right`, `twoTraitParaboloid_le_zero_zero`, and
     `twoTraitParaboloid_lt_zero_zero_of_ne`.
+
+### 9. Section 2, Equations (2.2)–(2.4) (`Paper1_edited.tex:383–404`): Multivariate Fisher Information Sign, Positive Definiteness, and Unbiased Cramér–Rao Bound
+
+- **Source statement**: Equation (2.2) writes $I_{kl} = \mathbb{E}_X\left[\frac{\partial^2 \lambda(X, \Theta)}{\partial \theta_k \partial \theta_l}\right]$
+  and describes $I(\Theta)$ as positive definite; Equation (2.4) states that for an unbiased
+  estimator $T$ of $\Theta \in \mathbb{R}^n$, $\nabla_\Theta \mathbb{E}[T] = \mathbf{1}$ (a vector of
+  ones in $\mathbb{R}^n$) and $\mathrm{Var}(T) = I_n(\Theta)^{-1}$.
+- **Note**:
+  1. Differentiating $\int G(x, \Theta)\,dx = 1$ twice gives
+     $\mathbb{E}_X[g_k g_l] = -\mathbb{E}_X\left[\frac{\partial^2 \lambda(X, \Theta)}{\partial \theta_k \partial \theta_l}\right]$,
+     so Equation (2.2) omits the minus sign present in Definition 2.1 (Equation (2.1)) and
+     Appendix B (`Paper1_edited.tex:380, 796, 803`); without the minus sign the expectation is
+     negative even for the 1D rate-exponential density at $\theta = 1$. Moreover, $I(\Theta)$ is
+     positive semidefinite in general and positive definite if and only if the score operator $S$ is
+     injective.
+  2. For a locally unbiased vector estimator $\mathbb{E}_{P_\Theta}[T] = \Theta \in \mathbb{R}^n$,
+     the Jacobian matrix of $\Theta \mapsto \mathbb{E}[T]$ is the identity matrix $I_n$ (rather than
+     the vector $\mathbf{1}$, which corresponds to the gradient of a scalar estimator of $\sum_i \theta_i$
+     in Equation (2.3)), and unbiasedness yields the Cramér–Rao Loewner inequality
+     $w^T I_n(\Theta)^{-1} w \le \mathrm{Var}(w \cdot T)$ for all $w \in \mathbb{R}^n$, with equality
+     holding if and only if $T$ is efficient ($w \cdot (T - \Theta) = S(I_n(\Theta)^{-1} w)$ a.e.).
+- **Lean counterexamples & repairs** (`Papers/arxiv_2403_05044/FisherReview.lean`):
+  - Counterexamples: `eq22_missing_minus_counterexample` and `eq24_unbiased_ne_efficient_counterexample`.
+  - Sharp repaired multivariate theorems: `integral_mvScoreFun_mul_eq_neg_integral_mvHessianLogDensity`,
+    `mvFisherMatrix_isSymm`, `mvFisherMatrix_posSemidef`, `mvFisherMatrix_posDef_iff_injective`,
+    `fisherMatrix_mvSampleScoreOp`, `mv_cramerRao_scalar_bound`, `mv_cramerRao_scalar_bound_pi`,
+    `mv_cramerRao_matrix_bound`, `mv_cramerRao_matrix_bound_pi`, `mv_cramerRao_unbiased_bound`,
+    `mv_cramerRao_unbiased_bound_pi`, and `mv_isEfficient_iff_cramerRao_eq`.
+
+### 10. Section 3.1 Special Case (`Paper1_edited.tex:491`): Singularity at $\theta = 0$
+
+- **Source statement**: Line 491 lists $E_0 = (0, 0)$ alongside $E_1 = (e^{-1}, e)$ as an
+  equilibrium of the exponential special-case system $x_{t+1} = x_t \theta_t e^{-\theta_t x_t}$,
+  $\theta_{t+1} = \theta_t + \sigma^2(\theta_t^{-1} - x_t)$.
+- **Note**: While $(0, 0)$ is a genuine singularity-free extinction fixed point in the Gaussian
+  birth-rate model (`oneTraitStep_extinction_equilibrium`), in the special case $b(\theta) = c_u(\theta) = \theta$,
+  the score function $g(x, \theta) = \theta^{-1} - x$ has a pole at $\theta = 0$, and for $\sigma \neq 0$
+  the trait update $\theta + \sigma^2 \theta^{-1}$ diverges to $+\infty$ as $\theta \to 0^+$. Thus
+  $x_{t+1} = 0$ holds at $(0, \theta)$ for $\theta > 0$, while $(0, 0)$ lies at the $\theta = 0$
+  singularity.
+- **Lean formalization** (`Papers/arxiv_2403_05044/SingleTrait.lean`):
+  `oneTraitStep_extinction_equilibrium`, `expSpecialStep_equilibria`, and `expSpecialStep_pole_tendsto_atTop`.
 
 ## Source & Attribution
 
@@ -200,31 +262,40 @@ counterexamples.
 
 ## Module Map
 
-- **`Papers/arxiv_2403_05044.lean`** (`Papers.arxiv_2403_05044`):
-  Root umbrella exporting all modules of the formalization.
 - **`Papers/arxiv_2403_05044/FisherReview.lean`**:
   Section 2 — regularity conditions $A_1, A_2, A_3$ (`RegularDensityFamily`),
   Definition 2.1 (Equation (2.1)) equivalence
   $\mathbb{E}_X[(g(X, \theta))^2] = -\mathbb{E}_X[h(X, \theta)]$, i.i.d. product sample Fisher
   information $I_n(\theta) = n\,I(\theta)$ via `InformationTheory.HasScoreAt.fisherInfo_pi`,
-  Definition 2.2 unbiased/efficient estimators and Cramér–Rao bounds (Equations (2.3)–(2.4)),
-  and Example 1 (rate-parametrized exponential distribution `expMeasure θ`, sample mean Cramér–Rao
-  equality for $\theta^{-1}$, and counterexample at $\theta = 2, n = 1$ to the paper's
-  rate-vs.-scale formula).
+  Definition 2.2 unbiased/efficient estimators and scalar Cramér–Rao bounds, multivariate matrix
+  Fisher information and $m$-sample scaling (`mvScoreFun`, `mvHessianLogDensity`, `mvSampleScoreOp`,
+  `fisherMatrix_mvSampleScoreOp`), scalar-estimator matrix quadratic form and vector Loewner
+  Cramér–Rao bounds (Equations (2.2)–(2.4), `mv_cramerRao_scalar_bound`,
+  `mv_cramerRao_matrix_bound`, `mv_cramerRao_unbiased_bound`, `mv_isEfficient_iff_cramerRao_eq`),
+  Example 1 (rate-parametrized exponential distribution `expMeasure θ`, sample mean Cramér–Rao
+  equality for $\theta^{-1}$), and counterexamples `eq22_missing_minus_counterexample`,
+  `eq24_unbiased_ne_efficient_counterexample`, and `example1_rate_vs_scale_counterexample`.
 - **`Papers/arxiv_2403_05044/SingleTrait.lean`**:
   Section 3.1 & Appendices $A_1, A_2$ — 1-trait Darwinian dynamical system (Equation (3.1)),
-  equilibrium characterization (Equations (3.2)–(3.3)), Theorem 3.1 (Equation (3.4)),
-  Corollary 3.2 (Equation (3.5)), Proposition 3.3 discriminant trichotomy in
-  $\xi_1 = \kappa^{-2} + 2w^2\ln b_0$, exponential special case $b(\theta) = c_u(\theta) = \theta$
-  (Equation (3.6), Remark 3.4 on $\sigma$ stability) with equilibria $(0, 0)$ and $(e^{-1}, e)$,
-  and Section 3.1 Discussion $\operatorname{Argmax}$ equivalence.
+  equilibrium characterization and extinction fixed point $(0, 0)$ (`oneTraitStep_eq_self_iff`,
+  `oneTraitStep_extinction_equilibrium`), Theorem 3.1 (Equation (3.4)), Corollary 3.2 (Equation (3.5)),
+  Proposition 3.3 discriminant trichotomy in $\xi_1 = \kappa^{-2} + 2w^2\ln b_0$ (including
+  `oneTraitEquilX_neg_of_discriminant_zero`), exponential special case $b(\theta) = c_u(\theta) = \theta$
+  (Equation (3.6), Remark 3.4 on $\sigma$ stability) with equilibrium $(e^{-1}, e)$, $\theta = 0$
+  pole divergence, and Jacobian/oscillatory instability threshold $|\sigma| > e\sqrt{2}$
+  (`expSpecialStep_equilibria`, `expSpecialStep_pole_tendsto_atTop`,
+  `expSpecialStep_hasFDerivAt_equil`, `expSpecialStep_instability_threshold`,
+  `expSpecialStep_local_oscillation`), and Section 3.1 Discussion $\operatorname{Argmax}$ equivalence.
 - **`Papers/arxiv_2403_05044/MultiTrait.lean`**:
   Section 3.2 & Appendices B, C — $n$-trait Darwinian dynamical system (Equations (3.7)–(3.8))
   under $H_1, H_2, H_3$, Remark 3.5 ($\Theta = \mathbf{U}$), Theorem 3.6 (Equation (3.9)) Fisher
   information matrix and positive definiteness, Proposition 3.7 (Equations (3.10)–(3.11))
-  singular-$\Sigma$ row-wise discriminant trichotomy and ellipsoid localization, Corollary 3.8
-  (Equations (3.12)–(3.15)) 2-trait ellipse geometry and row invariance, and Section 3.2
-  Discussion equilibrium density factorization (Equation (3.16)).
+  singular-$\Sigma$ row-wise discriminant trichotomy, ellipsoid localization, and rank-1
+  zero-discriminant existence/uniqueness (`nontrivial_fixedPoint_zero_iff_of_rankOne`),
+  Corollary 3.8 (Equations (3.12)–(3.15)) 2-trait zero-discriminant existence/uniqueness
+  (`twoTrait_fixedPoint_zero_iff`), ellipse geometry, row invariance, and $\nu = 0$ sharpness
+  (`twoTrait_nu_zero_counterexample`), and Section 3.2 Discussion equilibrium density factorization
+  (Equation (3.16)) with constrained counterexample (`discussion_fstar_maximizer_counterexample`).
 - **`## Formalization Notes`**:
   Statement discrepancies and formalization notes for `arXiv:2403.05044v1`, with references to
   compiling Lean counterexamples and amended statements.

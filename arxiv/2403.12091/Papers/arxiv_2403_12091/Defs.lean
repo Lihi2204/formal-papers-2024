@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ken Yamamoto, Takashi Bando, Hirokazu
    Yanagawa, Yoshihiro Yamazaki, "Deformation of power law in the double Pareto distribution
-   using uniformly distributed observation time", arXiv:2403.12091 (v1),
+   using uniformly distributed observation time", arXiv:2403.12091 (v2),
    https://arxiv.org/abs/2403.12091, DOI: https://doi.org/10.1088/1742-5468/ad3a5c. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,7 +21,7 @@ Core definitions and basic evaluation lemmas for the probability density functio
 $f_{\mathrm{uni}}$, one-sided derivatives $f_{\mathrm{uni}}'(S_0^\pm)$, complementary cumulative
 distribution function $F_{\mathrm{uni}}$, moments $E[S_T^k]$, mean $E[S_T]$, variance $V[S_T]$,
 and the convex log-complementary-error function $Q(w) = \log(e^{w^2}\mathrm{erfc}(w))$ studied by
-Yamamoto, Bando, Yanagawa, and Yamazaki (`arXiv:2403.12091v1`, Sections 2–4 and Appendix A).
+Yamamoto, Bando, Yanagawa, and Yamazaki (`arXiv:2403.12091v2`, Sections 2–4 and Appendix A).
 
 ## Main declarations
 
@@ -51,7 +51,7 @@ Yamamoto, Bando, Yanagawa, and Yamazaki (`arXiv:2403.12091v1`, Sections 2–4 an
 
 ## Source correspondence
 
-`manuscript.tex` (`arXiv:2403.12091v1`):
+`manuscript.tex` (`arXiv:2403.12091v2`):
 - Section 2, Eq. (4): `uniformTimeGBMUnscaledPDF`,
   `uniformTimeGBMScaledIntegralPDF`.
 - Section 2, Eqs. (7)–(8): `uniformTimeGBMPDF`.

@@ -429,7 +429,7 @@ def IsPeriodicChainOfOffsets {N : ℕ} (P : ℝ) (φ : ℝ → ℝ) (c α : Fin 
     (x : ℝ → Fin N → ℝ) : Prop :=
   0 < P ∧ Function.Periodic φ P ∧ (∀ n, 0 < c n) ∧ ∀ t n, x t n = c n * φ (t - α n)
 
-@[simp, grind =]
+@[grind =]
 theorem isPeriodicChainOfOffsets_iff {N : ℕ} (P : ℝ) (φ : ℝ → ℝ) (c α : Fin N → ℝ)
     (x : ℝ → Fin N → ℝ) :
     IsPeriodicChainOfOffsets P φ c α x ↔
@@ -444,7 +444,7 @@ def IsCyclicChainOfOffsets {N : ℕ} (P : ℝ) (φ : ℝ → ℝ) (c α : Fin N 
   0 < P ∧ Function.Periodic φ P ∧ (∀ n, 0 < c n) ∧ StrictMono r ∧
     ∀ t n, x t n = c n * φ (r t - α n)
 
-@[simp, grind =]
+@[grind =]
 theorem isCyclicChainOfOffsets_iff {N : ℕ} (P : ℝ) (φ : ℝ → ℝ) (c α : Fin N → ℝ) (r : ℝ ≃ₜ ℝ)
     (x : ℝ → Fin N → ℝ) :
     IsCyclicChainOfOffsets P φ c α r x ↔
@@ -548,7 +548,7 @@ def IsGreedyCyclicOrderPerm {N : ℕ} (P : ℝ) (hP : 0 < P) (α : Fin N → ℝ
           modOffset P hP α (σ ⟨k, Nat.lt_of_succ_lt hk⟩) (σ ⟨k + 1, hk⟩) →
             σ ⟨k + 1, hk⟩ ≤ m)
 
-@[simp, grind =]
+@[grind =]
 theorem isGreedyCyclicOrderPerm_iff {N : ℕ} (P : ℝ) (hP : 0 < P) (α : Fin N → ℝ)
     (σ : Equiv.Perm (Fin N)) :
     IsGreedyCyclicOrderPerm P hP α σ ↔

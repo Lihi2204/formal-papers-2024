@@ -10,6 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2402_15479.Defs
 public import Papers.arxiv_2402_15479.SymmetricFixedPoints
 
 /-!
@@ -509,7 +510,7 @@ private lemma asym4_coords_ne {θ L : ℝ} (hθ : 5 < θ) (h4L : 4 * (θ - 1) < 
   simp only [List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp, forall_eq,
     asymFixedPt1, asymFixedPt2, asymFixedPt3, asymFixedPt4]
   exact ⟨by linarith, by linarith, by linarith, by linarith⟩
-/-- Lemma 3 (`\label{lfp}`, lines 313–364): complete classification of
+/-- Lemma 3 (lines 313–364): complete classification of
 `{z ∈ R2Pos | IsFixedPt (opWSym θ L) z}` across all seven regions `A_{1,0}` through `A_{3,4}`,
 including positivity (`∈ R2Pos`) and pairwise distinctness (`List.Nodup`) of all listed points. -/
 theorem fixedPoints_opWSym {θ L : ℝ} (hθ : 0 < θ) (hL : 0 < L)
@@ -676,7 +677,7 @@ lemma fixedPt_ordering_regionA34 {θ L : ℝ} (hp : (θ, L) ∈ regionA34) :
   obtain ⟨ht4, ht4_1, ht3_1, ht31, ht24, _, _, _⟩ := asym_pair34_props (by linarith) h4L hLsq
   exact ⟨hx2, hx23, hx31, (asym_pair12_props hL h4L.le (Or.inl (by linarith))).1,
     ht24, ht4_1, ht3_1, ht31⟩
-/-- Theorem 2 (`\label{tfp}`, lines 368–386): complete characterization of fixed points of the
+/-- Theorem 2 (lines 368–386): complete characterization of fixed points of the
 infinite-dimensional operator `opF hθ lam` on `l1Pos` in the symmetric regime
 `oddSum lam.1 = L` and `evenSum lam.1 = L`. -/
 theorem fixedPoints_opF {θ L : ℝ} (hθ : 0 < θ) (lam : l1Pos)
@@ -697,5 +698,180 @@ lemma liftToL1Pos_injective (lam : l1Pos) {a₁ b₁ a₂ b₂ : ℝ}
     a₁ = a₂ ∧ b₁ = b₂ :=
   ⟨by simpa only [oddSum_liftToL1Pos] using congr_arg (fun x : l1Pos ↦ oddSum x.1) heq,
    by simpa only [evenSum_liftToL1Pos] using congr_arg (fun x : l1Pos ↦ evenSum x.1) heq⟩
+private lemma fixedPoints_opF_lift_set {θ L : ℝ} (hθ : 0 < θ) (lam : l1Pos)
+    (hodd : oddSum lam.1 = L) (heven : evenSum lam.1 = L)
+    (S : Set (ℝ × ℝ)) (hfixS : {z ∈ R2Pos | IsFixedPt (opWSym θ L) z} = S) :
+    {x : l1Pos | IsFixedPt (opF hθ lam) x} =
+      {x : l1Pos | ∃ z ∈ S, ∃ (ha : 0 < z.1) (hb : 0 < z.2), x = liftToL1Pos lam ha hb} := by
+  rw [fixedPoints_opF hθ lam hodd heven, hfixS]
+  ext x
+  simp only [Set.mem_ofPred_eq]
+  constructor
+  · rintro ⟨a, b, ha, hb, hz, rfl⟩
+    exact ⟨(a, b), hz, ha, hb, rfl⟩
+  · rintro ⟨⟨a, b⟩, hz, ha, hb, rfl⟩
+    exact ⟨a, b, ha, hb, hz, rfl⟩
+
+/-- Theorem 2 (lines 368–386): explicit region-by-region enumeration of
+`{x : l1Pos | IsFixedPt (opF hθ lam) x}` across `A_{1,0}` through `A_{3,4}` as lifted fixed
+points `P₁, ..., P₇` with pairwise distinctness (`List.Nodup`). -/
+theorem fixedPoints_opF_regions {θ L : ℝ} (hθ : 0 < θ) (hL : 0 < L)
+    (hne : ¬(17 < θ ∧ L = 6 + 6 * θ)) (lam : l1Pos)
+    (hodd : oddSum lam.1 = L) (heven : evenSum lam.1 = L) :
+    ((θ, L) ∈ regionA10 →
+      ∃ h1 : symFixedPt1 θ L ∈ R2Pos,
+        let P₁ := liftToL1Pos lam ((mem_r2Pos_iff _).mp h1).1 ((mem_r2Pos_iff _).mp h1).2
+        {x : l1Pos | IsFixedPt (opF hθ lam) x} = {P₁}) ∧
+    ((θ, L) ∈ regionA12 →
+      ∃ (h1 : symFixedPt1 θ L ∈ R2Pos) (h4 : asymFixedPt1 θ L ∈ R2Pos)
+        (h5 : asymFixedPt2 θ L ∈ R2Pos),
+        let P₁ := liftToL1Pos lam ((mem_r2Pos_iff _).mp h1).1 ((mem_r2Pos_iff _).mp h1).2
+        let P₄ := liftToL1Pos lam ((mem_r2Pos_iff _).mp h4).1 ((mem_r2Pos_iff _).mp h4).2
+        let P₅ := liftToL1Pos lam ((mem_r2Pos_iff _).mp h5).1 ((mem_r2Pos_iff _).mp h5).2
+        {x : l1Pos | IsFixedPt (opF hθ lam) x} = {P₁, P₄, P₅} ∧ [P₁, P₄, P₅].Nodup) ∧
+    ((θ, L) ∈ regionA22 →
+      ∃ (h1 : symFixedPt1 θ L ∈ R2Pos) (h2 : symFixedPt2 θ L ∈ R2Pos)
+        (h4 : asymFixedPt1 θ L ∈ R2Pos) (h5 : asymFixedPt2 θ L ∈ R2Pos),
+        let P₁ := liftToL1Pos lam ((mem_r2Pos_iff _).mp h1).1 ((mem_r2Pos_iff _).mp h1).2
+        let P₂ := liftToL1Pos lam ((mem_r2Pos_iff _).mp h2).1 ((mem_r2Pos_iff _).mp h2).2
+        let P₄ := liftToL1Pos lam ((mem_r2Pos_iff _).mp h4).1 ((mem_r2Pos_iff _).mp h4).2
+        let P₅ := liftToL1Pos lam ((mem_r2Pos_iff _).mp h5).1 ((mem_r2Pos_iff _).mp h5).2
+        {x : l1Pos | IsFixedPt (opF hθ lam) x} = {P₁, P₂, P₄, P₅} ∧ [P₁, P₂, P₄, P₅].Nodup) ∧
+    ((θ, L) ∈ regionA14 →
+      ∃ (h1 : symFixedPt1 θ L ∈ R2Pos) (h4 : asymFixedPt1 θ L ∈ R2Pos)
+        (h5 : asymFixedPt2 θ L ∈ R2Pos) (h6 : asymFixedPt3 θ L ∈ R2Pos)
+        (h7 : asymFixedPt4 θ L ∈ R2Pos),
+        let P₁ := liftToL1Pos lam ((mem_r2Pos_iff _).mp h1).1 ((mem_r2Pos_iff _).mp h1).2
+        let P₄ := liftToL1Pos lam ((mem_r2Pos_iff _).mp h4).1 ((mem_r2Pos_iff _).mp h4).2
+        let P₅ := liftToL1Pos lam ((mem_r2Pos_iff _).mp h5).1 ((mem_r2Pos_iff _).mp h5).2
+        let P₆ := liftToL1Pos lam ((mem_r2Pos_iff _).mp h6).1 ((mem_r2Pos_iff _).mp h6).2
+        let P₇ := liftToL1Pos lam ((mem_r2Pos_iff _).mp h7).1 ((mem_r2Pos_iff _).mp h7).2
+        {x : l1Pos | IsFixedPt (opF hθ lam) x} = {P₁, P₄, P₅, P₆, P₇} ∧
+          [P₁, P₄, P₅, P₆, P₇].Nodup) ∧
+    ((θ, L) ∈ regionA32 →
+      ∃ (h1 : symFixedPt1 θ L ∈ R2Pos) (h2 : symFixedPt2 θ L ∈ R2Pos)
+        (h3 : symFixedPt3 θ L ∈ R2Pos) (h4 : asymFixedPt1 θ L ∈ R2Pos)
+        (h5 : asymFixedPt2 θ L ∈ R2Pos),
+        let P₁ := liftToL1Pos lam ((mem_r2Pos_iff _).mp h1).1 ((mem_r2Pos_iff _).mp h1).2
+        let P₂ := liftToL1Pos lam ((mem_r2Pos_iff _).mp h2).1 ((mem_r2Pos_iff _).mp h2).2
+        let P₃ := liftToL1Pos lam ((mem_r2Pos_iff _).mp h3).1 ((mem_r2Pos_iff _).mp h3).2
+        let P₄ := liftToL1Pos lam ((mem_r2Pos_iff _).mp h4).1 ((mem_r2Pos_iff _).mp h4).2
+        let P₅ := liftToL1Pos lam ((mem_r2Pos_iff _).mp h5).1 ((mem_r2Pos_iff _).mp h5).2
+        {x : l1Pos | IsFixedPt (opF hθ lam) x} = {P₁, P₂, P₃, P₄, P₅} ∧
+          [P₁, P₂, P₃, P₄, P₅].Nodup) ∧
+    ((θ, L) ∈ regionA24 →
+      ∃ (h1 : symFixedPt1 θ L ∈ R2Pos) (h2 : symFixedPt2 θ L ∈ R2Pos)
+        (h4 : asymFixedPt1 θ L ∈ R2Pos) (h5 : asymFixedPt2 θ L ∈ R2Pos)
+        (h6 : asymFixedPt3 θ L ∈ R2Pos) (h7 : asymFixedPt4 θ L ∈ R2Pos),
+        let P₁ := liftToL1Pos lam ((mem_r2Pos_iff _).mp h1).1 ((mem_r2Pos_iff _).mp h1).2
+        let P₂ := liftToL1Pos lam ((mem_r2Pos_iff _).mp h2).1 ((mem_r2Pos_iff _).mp h2).2
+        let P₄ := liftToL1Pos lam ((mem_r2Pos_iff _).mp h4).1 ((mem_r2Pos_iff _).mp h4).2
+        let P₅ := liftToL1Pos lam ((mem_r2Pos_iff _).mp h5).1 ((mem_r2Pos_iff _).mp h5).2
+        let P₆ := liftToL1Pos lam ((mem_r2Pos_iff _).mp h6).1 ((mem_r2Pos_iff _).mp h6).2
+        let P₇ := liftToL1Pos lam ((mem_r2Pos_iff _).mp h7).1 ((mem_r2Pos_iff _).mp h7).2
+        {x : l1Pos | IsFixedPt (opF hθ lam) x} = {P₁, P₂, P₄, P₅, P₆, P₇} ∧
+          [P₁, P₂, P₄, P₅, P₆, P₇].Nodup) ∧
+    ((θ, L) ∈ regionA34 →
+      ∃ (h1 : symFixedPt1 θ L ∈ R2Pos) (h2 : symFixedPt2 θ L ∈ R2Pos)
+        (h3 : symFixedPt3 θ L ∈ R2Pos) (h4 : asymFixedPt1 θ L ∈ R2Pos)
+        (h5 : asymFixedPt2 θ L ∈ R2Pos) (h6 : asymFixedPt3 θ L ∈ R2Pos)
+        (h7 : asymFixedPt4 θ L ∈ R2Pos),
+        let P₁ := liftToL1Pos lam ((mem_r2Pos_iff _).mp h1).1 ((mem_r2Pos_iff _).mp h1).2
+        let P₂ := liftToL1Pos lam ((mem_r2Pos_iff _).mp h2).1 ((mem_r2Pos_iff _).mp h2).2
+        let P₃ := liftToL1Pos lam ((mem_r2Pos_iff _).mp h3).1 ((mem_r2Pos_iff _).mp h3).2
+        let P₄ := liftToL1Pos lam ((mem_r2Pos_iff _).mp h4).1 ((mem_r2Pos_iff _).mp h4).2
+        let P₅ := liftToL1Pos lam ((mem_r2Pos_iff _).mp h5).1 ((mem_r2Pos_iff _).mp h5).2
+        let P₆ := liftToL1Pos lam ((mem_r2Pos_iff _).mp h6).1 ((mem_r2Pos_iff _).mp h6).2
+        let P₇ := liftToL1Pos lam ((mem_r2Pos_iff _).mp h7).1 ((mem_r2Pos_iff _).mp h7).2
+        {x : l1Pos | IsFixedPt (opF hθ lam) x} = {P₁, P₂, P₃, P₄, P₅, P₆, P₇} ∧
+          [P₁, P₂, P₃, P₄, P₅, P₆, P₇].Nodup) := by
+  have hW := fixedPoints_opWSym hθ hL hne
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro hp
+    obtain ⟨hfix, h1⟩ := hW.1 hp
+    refine ⟨h1, ?_⟩
+    rw [fixedPoints_opF_lift_set hθ lam hodd heven _ hfix]
+    ext x
+    simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
+    constructor
+    · rintro ⟨z, rfl, ha, hb, rfl⟩; rfl
+    · rintro rfl; exact ⟨_, rfl, _, _, rfl⟩
+  · intro hp
+    obtain ⟨hfix, hpos, hnd⟩ := hW.2.1 hp
+    refine ⟨hpos _ (by simp), hpos _ (by simp), hpos _ (by simp), ?_, ?_⟩
+    · rw [fixedPoints_opF_lift_set hθ lam hodd heven _ hfix]
+      ext x; simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff]
+      constructor
+      · rintro ⟨z, hz, ha, hb, rfl⟩
+        rcases hz with rfl | rfl | rfl <;> simp only [true_or, or_true]
+      · rintro (rfl | rfl | rfl) <;> refine ⟨_, ?_, _, _, rfl⟩ <;> simp
+    · exact List.Nodup.of_map (fun x : l1Pos ↦ (oddSum x.1, evenSum x.1)) (by
+        simpa only [List.map_cons, List.map_nil, oddSum_liftToL1Pos, evenSum_liftToL1Pos,
+          Prod.mk.eta] using hnd)
+  · intro hp
+    obtain ⟨hfix, hpos, hnd⟩ := hW.2.2.1 hp
+    refine ⟨hpos _ (by simp), hpos _ (by simp), hpos _ (by simp), hpos _ (by simp), ?_, ?_⟩
+    · rw [fixedPoints_opF_lift_set hθ lam hodd heven _ hfix]
+      ext x; simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff]
+      constructor
+      · rintro ⟨z, hz, ha, hb, rfl⟩
+        rcases hz with rfl | rfl | rfl | rfl <;> simp only [true_or, or_true]
+      · rintro (rfl | rfl | rfl | rfl) <;> refine ⟨_, ?_, _, _, rfl⟩ <;> simp
+    · exact List.Nodup.of_map (fun x : l1Pos ↦ (oddSum x.1, evenSum x.1)) (by
+        simpa only [List.map_cons, List.map_nil, oddSum_liftToL1Pos, evenSum_liftToL1Pos,
+          Prod.mk.eta] using hnd)
+  · intro hp
+    obtain ⟨hfix, hpos, hnd⟩ := hW.2.2.2.1 hp
+    refine ⟨hpos _ (by simp), hpos _ (by simp), hpos _ (by simp), hpos _ (by simp),
+      hpos _ (by simp), ?_, ?_⟩
+    · rw [fixedPoints_opF_lift_set hθ lam hodd heven _ hfix]
+      ext x; simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff]
+      constructor
+      · rintro ⟨z, hz, ha, hb, rfl⟩
+        rcases hz with rfl | rfl | rfl | rfl | rfl <;> simp only [true_or, or_true]
+      · rintro (rfl | rfl | rfl | rfl | rfl) <;> refine ⟨_, ?_, _, _, rfl⟩ <;> simp
+    · exact List.Nodup.of_map (fun x : l1Pos ↦ (oddSum x.1, evenSum x.1)) (by
+        simpa only [List.map_cons, List.map_nil, oddSum_liftToL1Pos, evenSum_liftToL1Pos,
+          Prod.mk.eta] using hnd)
+  · intro hp
+    obtain ⟨hfix, hpos, hnd⟩ := hW.2.2.2.2.1 hp
+    refine ⟨hpos _ (by simp), hpos _ (by simp), hpos _ (by simp), hpos _ (by simp),
+      hpos _ (by simp), ?_, ?_⟩
+    · rw [fixedPoints_opF_lift_set hθ lam hodd heven _ hfix]
+      ext x; simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff]
+      constructor
+      · rintro ⟨z, hz, ha, hb, rfl⟩
+        rcases hz with rfl | rfl | rfl | rfl | rfl <;> simp only [true_or, or_true]
+      · rintro (rfl | rfl | rfl | rfl | rfl) <;> refine ⟨_, ?_, _, _, rfl⟩ <;> simp
+    · exact List.Nodup.of_map (fun x : l1Pos ↦ (oddSum x.1, evenSum x.1)) (by
+        simpa only [List.map_cons, List.map_nil, oddSum_liftToL1Pos, evenSum_liftToL1Pos,
+          Prod.mk.eta] using hnd)
+  · intro hp
+    obtain ⟨hfix, hpos, hnd⟩ := hW.2.2.2.2.2.1 hp
+    refine ⟨hpos _ (by simp), hpos _ (by simp), hpos _ (by simp), hpos _ (by simp),
+      hpos _ (by simp), hpos _ (by simp), ?_, ?_⟩
+    · rw [fixedPoints_opF_lift_set hθ lam hodd heven _ hfix]
+      ext x; simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff]
+      constructor
+      · rintro ⟨z, hz, ha, hb, rfl⟩
+        rcases hz with rfl | rfl | rfl | rfl | rfl | rfl <;> simp only [true_or, or_true]
+      · rintro (rfl | rfl | rfl | rfl | rfl | rfl) <;> refine ⟨_, ?_, _, _, rfl⟩ <;> simp
+    · exact List.Nodup.of_map (fun x : l1Pos ↦ (oddSum x.1, evenSum x.1)) (by
+        simpa only [List.map_cons, List.map_nil, oddSum_liftToL1Pos, evenSum_liftToL1Pos,
+          Prod.mk.eta] using hnd)
+  · intro hp
+    obtain ⟨hfix, hpos, hnd⟩ := hW.2.2.2.2.2.2 hp
+    refine ⟨hpos _ (by simp), hpos _ (by simp), hpos _ (by simp), hpos _ (by simp),
+      hpos _ (by simp), hpos _ (by simp), hpos _ (by simp), ?_, ?_⟩
+    · rw [fixedPoints_opF_lift_set hθ lam hodd heven _ hfix]
+      ext x; simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff]
+      constructor
+      · rintro ⟨z, hz, ha, hb, rfl⟩
+        rcases hz with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+          simp only [true_or, or_true]
+      · rintro (rfl | rfl | rfl | rfl | rfl | rfl | rfl) <;> refine ⟨_, ?_, _, _, rfl⟩ <;> simp
+    · exact List.Nodup.of_map (fun x : l1Pos ↦ (oddSum x.1, evenSum x.1)) (by
+        simpa only [List.map_cons, List.map_nil, oddSum_liftToL1Pos, evenSum_liftToL1Pos,
+          Prod.mk.eta] using hnd)
 end Classification
 end Papers.arxiv_2402_15479

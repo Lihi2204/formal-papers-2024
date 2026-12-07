@@ -44,7 +44,7 @@ between additive bases of `ZMod m₁` and `ZMod m₂`, and the main asymptotic u
 
 ## Source correspondence
 
-Corresponds to Section 2 of `main.tex` (`arXiv:2407.02344v1`):
+Corresponds to Section 2 of `main.tex` (`arXiv:2407.02344v2`):
 
 * Section 2, `Q_k` and `B = Q_{m + 1} ∪ Q_{m(m + 1)} ∪ Q_{2m}`:
   `Papers.arxiv_2407_02344.chenQuadSet`, `Papers.arxiv_2407_02344.chenQuadUnion`.

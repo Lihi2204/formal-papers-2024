@@ -1,5 +1,7 @@
 # Utilizing Redundancies in Qubit Hilbert Space to Reduce Entangling Gate Counts in the Unitary Vibrational Coupled-Cluster Method
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Michal Szczepanik and Emil Zak, *"Utilizing redundancies in Qubit Hilbert Space to reduce entangling gate counts in the Unitary Vibrational Coupled-Cluster Method"* (`arXiv:2412.03955v1`), built on `Mathlib`, `Cslib`, and `CslibFrontier` in `namespace Papers.arxiv_2412_03955`.
 
 ## Source & Attribution

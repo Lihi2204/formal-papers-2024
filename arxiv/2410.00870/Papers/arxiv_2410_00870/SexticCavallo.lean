@@ -42,7 +42,7 @@ dodecic discriminant criterion, the degree-4/6 order upper bound, and the mutual
 
 ## Source correspondence
 
-Corresponds to `dodecics-v2.tex` (`arXiv:2410.00870v2`),
+Corresponds to `dodecics-v2.tex` (`arXiv:2410.00870v3`),
 Section `\label{prelim}`, Proposition `\label{g6}`, lines 117–126, and Section `\label{proof}`,
 Lemmas `\label{lem1}` and `\label{lem4}`, lines 142–225.
 

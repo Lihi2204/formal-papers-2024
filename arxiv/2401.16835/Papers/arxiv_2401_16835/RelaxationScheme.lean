@@ -35,8 +35,9 @@ conditions (`main.tex`, Sections 3.1–3.3 and 5.1):
 2. **Time-discrete and fully-discrete relaxation schemes (`IsTimeDiscreteRelaxationStep`,
    `IsFullyDiscreteRelaxationStep`, `fdRelaxation_constStep_iff`,
    `phi_isRealValued_of_fdRelaxation`)**: coupled updates for $(U_h^n, \Phi_h^{n-1/2})$ on
-   `ComplexDirichletFESpace hmesh ℓ`, specialization to constant time steps, and preservation of
-   real-valuedness for the auxiliary relaxation field $\Phi_h^{n+1/2}$.
+   `ComplexDirichletFESpace T ℓ` (for any conforming simplicial $\mathbb{P}^\ell$ or cube
+   $\mathbb{Q}^\ell$ partition `T : ConformingPartition Ω`), specialization to constant time steps,
+   and preservation of real-valuedness for the auxiliary relaxation field $\Phi_h^{n+1/2}$.
 3. **Local discrete mass balance (`discreteMass`, `fdRelaxation_local_mass_balance`,
    `fdRelaxation_mass_backward_diff`, `fdRelaxation_mass_conserved`)**: exact step-by-step mass
    balance $\mathcal{M}_h^{n+1} = \mathcal{M}_h^n - 2 k_n r_{n+1/2} \|U_h^{n+1/2}\|_{L^2}^2$
@@ -54,10 +55,10 @@ conditions (`main.tex`, Sections 3.1–3.3 and 5.1):
 
 ## Formalization Notes
 
-1. **Energy balance signs (`\eqref{debl}`)**: In `arXiv:2401.16835`, display equation
-   `\eqref{debl}` writes $+\frac{1}{4} q_{n+1/2} \bar{\partial}(\mathcal{E}_{p,h}^n)$ on the
+1. **Energy balance signs (Eq. (3.9))**: In `arXiv:2401.16835`, display Eq. (3.9)
+   writes $+\frac{1}{4} q_{n+1/2} \bar{\partial}(\mathcal{E}_{p,h}^n)$ on the
    left-hand side and $+r_{n+1/2}(\dots)$ on the right-hand side, propagating the sign slip from
-   the continuous energy balance `\eqref{ebl}` (`ContinuousBalance.lean`). Taking imaginary parts
+   the continuous energy balance Eq. (2.3) (`ContinuousBalance.lean`). Taking imaginary parts
    of the tested relaxation scheme yields
    $-\mathrm{Im}(\mathrm{i} q_{n+1/2} \int_\Omega \Phi_h^{n+1/2} U_h^{n+1/2}
    \bar{\partial}\bar{U}_h^n \, dx) = -\frac{1}{4} q_{n+1/2} \bar{\partial}(\mathcal{E}_{p,h}^n)$
@@ -70,15 +71,15 @@ conditions (`main.tex`, Sections 3.1–3.3 and 5.1):
    -r_{n+1/2}\bigl(p_{n+1/2}\|\nabla U_h^{n+1/2}\|^2 -
    q_{n+1/2}\int_\Omega \Phi_h^{n+1/2}|U_h^{n+1/2}|^2\,dx\bigr)$, matching the continuous
    balance law `continuous_energy_balance` in `ContinuousBalance.lean`.
-2. **Equal-step condition in `\eqref{debl}`**: Substituting the relaxation update for
-   $\Phi_h^{n-1/2} - \Phi_h^{n+1/2}$ into `\eqref{debl}` requires equal consecutive time steps
+2. **Equal-step condition in Eq. (3.9)**: Substituting the relaxation update for
+   $\Phi_h^{n-1/2} - \Phi_h^{n+1/2}$ into Eq. (3.9) requires equal consecutive time steps
    $k_{n-1} = k_n$; for general steps $k_{n-1}, k_n$, the identity carries the additional
    remainder $-\frac{q_{n+1/2}(k_n - k_{n-1})}{4 k_n (k_n + k_{n-1})}
    \|\Phi_h^{n+1/2} - \Phi_h^{n-1/2}\|_{L^2}^2$ (`fdRelaxation_local_energy_balance_varStep`),
    which vanishes when $k_{n-1} = k_n$ (`fdRelaxation_local_energy_balance`).
-3. **Runge–Kutta stage right-hand side (`\eqref{FDrelax2}`)**: Display equation `\eqref{FDrelax2}`
+3. **Runge–Kutta stage right-hand side (Eq. (5.1))**: Display Eq. (5.1)
    prints $k U_h^n$ on the right-hand side of the stage equation for $U_h^{n+1/2}$. Multiplying
-   $\bar{\partial} U_h^n = \frac{2}{k}(U_h^{n+1/2} - U_h^n)$ in `\eqref{FDrelax1}` by
+   $\bar{\partial} U_h^n = \frac{2}{k}(U_h^{n+1/2} - U_h^n)$ in Eq. (3.5) by
    $\frac{k}{2}$ produces $U_h^n$ (without the factor $k$); `IsRelaxationRKStageStep` uses the
    consistent right-hand side $U_h^n$.
 
@@ -216,9 +217,9 @@ end TimeGridAndOperators
 
 section RelaxationSchemes
 
-variable {d : ℕ} [NeZero d] {Ω : Set Euc[d]} {mesh : Finset MeshSimplex[d]} {σ Q : ℝ}
+variable {d : ℕ} [NeZero d] {Ω : Set Euc[d]}
 
-/-- Single time step of the semi-discrete relaxation scheme (`\eqref{TDrelax}`) on `Ω`. -/
+/-- Single time step of the semi-discrete relaxation scheme (Eq. (3.2)) on `Ω`. -/
 @[expose]
 def IsTimeDiscreteRelaxationStep (Ω : Set Euc[d])
     (k_prev k p_mid q_mid r_mid : ℝ)
@@ -245,68 +246,68 @@ theorem isTimeDiscreteRelaxationStep_def (Ω : Set Euc[d]) :
             Complex.I * (q_mid : ℂ) * (Φ_next x : ℂ) * discreteMidpoint (U_curr x) (U_next x) +
             (r_mid : ℂ) * discreteMidpoint (U_curr x) (U_next x) = 0) := rfl
 
-/-- Single time step of the fully-discrete relaxation scheme (`\eqref{FDrelax}`), relating
+/-- Single time step of the fully-discrete relaxation scheme (Eq. (3.4)), relating
 `(U_curr, Φ_curr) = (U_h^n, Φ_h^{n-1/2})` and `(U_next, Φ_next) = (U_h^{n+1}, Φ_h^{n+1/2})`. -/
 @[expose]
 def IsFullyDiscreteRelaxationStep
-    (hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q) (ℓ : ℕ)
+    (T : ConformingPartition Ω) (ℓ : ℕ)
     (k_prev k p_mid q_mid r_mid : ℝ)
-    (U_curr U_next Φ_curr Φ_next : ComplexDirichletFESpace hmesh ℓ) : Prop :=
+    (U_curr U_next Φ_curr Φ_next : ComplexDirichletFESpace T ℓ) : Prop :=
   ((k_prev / (k + k_prev)) : ℂ) • Φ_next + ((k / (k + k_prev)) : ℂ) • Φ_curr =
-      l2Projection hmesh ℓ (fun x ↦ ((‖U_curr x‖ ^ 2 : ℝ) : ℂ)) ∧
+      l2Projection T ℓ (fun x ↦ ((‖U_curr x‖ ^ 2 : ℝ) : ℂ)) ∧
     discreteBackwardDiff k U_curr U_next +
       Complex.I • ((p_mid : ℂ) •
-        negDiscreteLaplacian_of_fe hmesh ℓ (discreteMidpoint U_curr U_next)) -
+        negDiscreteLaplacianOfFE T ℓ (discreteMidpoint U_curr U_next)) -
       Complex.I • ((q_mid : ℂ) •
-        l2Projection hmesh ℓ (fun x ↦ Φ_next x * discreteMidpoint U_curr U_next x)) +
+        l2Projection T ℓ (fun x ↦ Φ_next x * discreteMidpoint U_curr U_next x)) +
       ((r_mid : ℂ) • discreteMidpoint U_curr U_next) = 0
 
 theorem isFullyDiscreteRelaxationStep_def
-    (hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q) (ℓ : ℕ) :
-    IsFullyDiscreteRelaxationStep hmesh ℓ =
+    (T : ConformingPartition Ω) (ℓ : ℕ) :
+    IsFullyDiscreteRelaxationStep T ℓ =
       fun (k_prev k p_mid q_mid r_mid : ℝ)
-        (U_curr U_next Φ_curr Φ_next : ComplexDirichletFESpace hmesh ℓ) ↦
+        (U_curr U_next Φ_curr Φ_next : ComplexDirichletFESpace T ℓ) ↦
         ((k_prev / (k + k_prev)) : ℂ) • Φ_next + ((k / (k + k_prev)) : ℂ) • Φ_curr =
-            l2Projection hmesh ℓ (fun x ↦ ((‖U_curr x‖ ^ 2 : ℝ) : ℂ)) ∧
+            l2Projection T ℓ (fun x ↦ ((‖U_curr x‖ ^ 2 : ℝ) : ℂ)) ∧
           discreteBackwardDiff k U_curr U_next +
             Complex.I • ((p_mid : ℂ) •
-              negDiscreteLaplacian_of_fe hmesh ℓ (discreteMidpoint U_curr U_next)) -
+              negDiscreteLaplacianOfFE T ℓ (discreteMidpoint U_curr U_next)) -
             Complex.I • ((q_mid : ℂ) •
-              l2Projection hmesh ℓ (fun x ↦ Φ_next x * discreteMidpoint U_curr U_next x)) +
+              l2Projection T ℓ (fun x ↦ Φ_next x * discreteMidpoint U_curr U_next x)) +
             ((r_mid : ℂ) • discreteMidpoint U_curr U_next) = 0 := rfl
 
 /-- Multi-step solution predicate for the fully-discrete relaxation scheme on a `TimeGrid`
 for `0 ≤ n < N`. -/
 @[expose]
 def IsFullyDiscreteRelaxationSol
-    (hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q) (ℓ : ℕ)
+    (T : ConformingPartition Ω) (ℓ : ℕ)
     (G : TimeGrid) (p q r : ℝ → ℝ) (N : ℕ)
-    (U Φ : ℕ → ComplexDirichletFESpace hmesh ℓ) : Prop :=
-  ∀ n < N, IsFullyDiscreteRelaxationStep hmesh ℓ (G.prevStep n) (G.step n)
+    (U Φ : ℕ → ComplexDirichletFESpace T ℓ) : Prop :=
+  ∀ n < N, IsFullyDiscreteRelaxationStep T ℓ (G.prevStep n) (G.step n)
     (p (G.midpoint n)) (q (G.midpoint n)) (r (G.midpoint n))
     (U n) (U (n + 1)) (Φ n) (Φ (n + 1))
 
 theorem isFullyDiscreteRelaxationSol_def
-    (hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q) (ℓ : ℕ) :
-    IsFullyDiscreteRelaxationSol hmesh ℓ =
-      fun G p q r N U Φ ↦ ∀ n < N, IsFullyDiscreteRelaxationStep hmesh ℓ
+    (T : ConformingPartition Ω) (ℓ : ℕ) :
+    IsFullyDiscreteRelaxationSol T ℓ =
+      fun G p q r N U Φ ↦ ∀ n < N, IsFullyDiscreteRelaxationStep T ℓ
         (G.prevStep n) (G.step n) (p (G.midpoint n)) (q (G.midpoint n)) (r (G.midpoint n))
         (U n) (U (n + 1)) (Φ n) (Φ (n + 1)) := rfl
 
-/-- Constant-timestep equivalence (`\eqref{FDrelax1}`): when `k_prev = k ≠ 0`, the relaxation
+/-- Constant-timestep equivalence (Eq. (3.5)): when `k_prev = k ≠ 0`, the relaxation
 weight equation reduces to `Φ_next = 2 • 𝒫_h(|U_curr|^2) - Φ_curr`. -/
 theorem fdRelaxation_constStep_iff
-    {hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q} {ℓ : ℕ}
+    {T : ConformingPartition Ω} {ℓ : ℕ}
     {k p_mid q_mid r_mid : ℝ} (hk : k ≠ 0)
-    {U_curr U_next Φ_curr Φ_next : ComplexDirichletFESpace hmesh ℓ} :
-    IsFullyDiscreteRelaxationStep hmesh ℓ k k p_mid q_mid r_mid
+    {U_curr U_next Φ_curr Φ_next : ComplexDirichletFESpace T ℓ} :
+    IsFullyDiscreteRelaxationStep T ℓ k k p_mid q_mid r_mid
       U_curr U_next Φ_curr Φ_next ↔
-    Φ_next = (2 : ℂ) • l2Projection hmesh ℓ (fun x ↦ ((‖U_curr x‖ ^ 2 : ℝ) : ℂ)) - Φ_curr ∧
+    Φ_next = (2 : ℂ) • l2Projection T ℓ (fun x ↦ ((‖U_curr x‖ ^ 2 : ℝ) : ℂ)) - Φ_curr ∧
     discreteBackwardDiff k U_curr U_next +
       Complex.I • ((p_mid : ℂ) •
-        negDiscreteLaplacian_of_fe hmesh ℓ (discreteMidpoint U_curr U_next)) -
+        negDiscreteLaplacianOfFE T ℓ (discreteMidpoint U_curr U_next)) -
       Complex.I • ((q_mid : ℂ) •
-        l2Projection hmesh ℓ (fun x ↦ Φ_next x * discreteMidpoint U_curr U_next x)) +
+        l2Projection T ℓ (fun x ↦ Φ_next x * discreteMidpoint U_curr U_next x)) +
       ((r_mid : ℂ) • discreteMidpoint U_curr U_next) = 0 := by
   have hk2 : k + k ≠ 0 := by
     intro h
@@ -334,15 +335,15 @@ theorem fdRelaxation_constStep_iff
 
 /-- Preservation of real-valuedness of `Φ` across a single relaxation step. -/
 theorem phi_next_isRealValued_of_step
-    {hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q} {ℓ : ℕ}
+    {T : ConformingPartition Ω} {ℓ : ℕ}
     {k_prev k p_mid q_mid r_mid : ℝ} (hk_prev : k_prev ≠ 0) (hk_sum : k + k_prev ≠ 0)
-    {U_curr U_next Φ_curr Φ_next : ComplexDirichletFESpace hmesh ℓ}
-    (hstep : IsFullyDiscreteRelaxationStep hmesh ℓ k_prev k p_mid q_mid r_mid
+    {U_curr U_next Φ_curr Φ_next : ComplexDirichletFESpace T ℓ}
+    (hstep : IsFullyDiscreteRelaxationStep T ℓ k_prev k p_mid q_mid r_mid
       U_curr U_next Φ_curr Φ_next)
     (hΦ_curr : Φ_curr.isRealValued) :
     Φ_next.isRealValued := by
-  have hproj : (l2Projection hmesh ℓ (fun x ↦ ((‖U_curr x‖ ^ 2 : ℝ) : ℂ))).isRealValued :=
-    l2Projection_isRealValued hmesh ℓ (.of_forall fun _ ↦ Complex.ofReal_im _)
+  have hproj : (l2Projection T ℓ (fun x ↦ ((‖U_curr x‖ ^ 2 : ℝ) : ℂ))).isRealValued :=
+    l2Projection_isRealValued T ℓ (.of_forall fun _ ↦ Complex.ofReal_im _)
   have him := congrArg ComplexDirichletFESpace.im hstep.1
   rw [← Complex.ofReal_add, ← Complex.ofReal_div, ← Complex.ofReal_div] at him
   simp only [ComplexDirichletFESpace.im_add, ComplexDirichletFESpace.im_smul,
@@ -355,10 +356,10 @@ theorem phi_next_isRealValued_of_step
 /-- Preservation of real-valuedness of `Φ n` for all `n ≤ N` along a fully-discrete relaxation
 solution starting from a real-valued `Φ 0`. -/
 theorem phi_isRealValued_of_fdRelaxation
-    {hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q} {ℓ : ℕ}
+    {T : ConformingPartition Ω} {ℓ : ℕ}
     {G : TimeGrid} {p q r : ℝ → ℝ} {N : ℕ}
-    {U Φ : ℕ → ComplexDirichletFESpace hmesh ℓ}
-    (hsol : IsFullyDiscreteRelaxationSol hmesh ℓ G p q r N U Φ)
+    {U Φ : ℕ → ComplexDirichletFESpace T ℓ}
+    (hsol : IsFullyDiscreteRelaxationSol T ℓ G p q r N U Φ)
     (hΦ0 : (Φ 0).isRealValued) :
     ∀ n ≤ N, (Φ n).isRealValued := by
   intro n hn
@@ -375,50 +376,50 @@ end RelaxationSchemes
 
 section DiscreteMassBalance
 
-variable {d : ℕ} [NeZero d] {Ω : Set Euc[d]} {mesh : Finset MeshSimplex[d]} {σ Q : ℝ}
+variable {d : ℕ} [NeZero d] {Ω : Set Euc[d]}
 
 omit [NeZero d] in
 private lemma memLp_two_of_continuousOn_closure
-    (hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q)
+    (T : ConformingPartition Ω)
     {v : Euc[d] → ℂ} (hv : ContinuousOn v (closure Ω)) :
     MemLp v 2 (volume.restrict Ω) := by
-  have hfin : IsFiniteMeasure (volume.restrict Ω) := ⟨by simp [hmesh.isBounded.measure_lt_top]⟩
-  exact (TauCeti.memLp_top_of_continuousOn_closure (Ω := ⟨Ω, hmesh.isOpen⟩) volume
-    hmesh.isBounded hv).mono_exponent (μ := volume.restrict Ω) le_top
+  have hfin : IsFiniteMeasure (volume.restrict Ω) := ⟨by simp [T.isBounded.measure_lt_top]⟩
+  exact (TauCeti.memLp_top_of_continuousOn_closure (Ω := ⟨Ω, T.isOpen⟩) volume
+    T.isBounded hv).mono_exponent (μ := volume.restrict Ω) le_top
 
 omit [NeZero d] in
 private lemma integrableOn_of_continuousOn_closure
-    (hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q)
+    (T : ConformingPartition Ω)
     {f : Euc[d] → ℝ} (hf : ContinuousOn f (closure Ω)) :
     IntegrableOn f Ω volume :=
-  (hf.integrableOn_compact hmesh.isCompact_closure).mono_set subset_closure
+  (hf.integrableOn_compact T.isCompact_closure).mono_set subset_closure
 
 /-- Discrete mass functional `\mathcal{M}_h^n = \|U_h^n\|_{L^2(\Omega)}^2`. -/
 @[expose]
-def discreteMass {hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q} {ℓ : ℕ}
-    (u : ComplexDirichletFESpace hmesh ℓ) : ℝ :=
+def discreteMass {T : ConformingPartition Ω} {ℓ : ℕ}
+    (u : ComplexDirichletFESpace T ℓ) : ℝ :=
   ‖u‖ ^ 2
 
-theorem discreteMass_def {hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q} {ℓ : ℕ} :
-    @discreteMass d _ Ω mesh σ Q hmesh ℓ = fun u ↦ ‖u‖ ^ 2 := rfl
+theorem discreteMass_def {T : ConformingPartition Ω} {ℓ : ℕ} :
+    @discreteMass d _ Ω T ℓ = fun u ↦ ‖u‖ ^ 2 := rfl
 
 @[simp, grind =]
-theorem discreteMass_apply {hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q} {ℓ : ℕ}
-    (u : ComplexDirichletFESpace hmesh ℓ) :
+theorem discreteMass_apply {T : ConformingPartition Ω} {ℓ : ℕ}
+    (u : ComplexDirichletFESpace T ℓ) :
     discreteMass u = ‖u‖ ^ 2 := rfl
 
-theorem discreteMass_nonneg {hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q} {ℓ : ℕ}
-    (u : ComplexDirichletFESpace hmesh ℓ) : 0 ≤ discreteMass u :=
-  sq_nonneg _
+theorem discreteMass_nonneg {T : ConformingPartition Ω} {ℓ : ℕ}
+    (u : ComplexDirichletFESpace T ℓ) : 0 ≤ discreteMass u :=
+  sq_nonneg ‖u‖
 
-theorem discreteMass_eq_setIntegral {hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q} {ℓ : ℕ}
-    (u : ComplexDirichletFESpace hmesh ℓ) :
+theorem discreteMass_eq_setIntegral {T : ConformingPartition Ω} {ℓ : ℕ}
+    (u : ComplexDirichletFESpace T ℓ) :
     discreteMass u = ∫ x in Ω, ‖u x‖ ^ 2 :=
   ComplexDirichletFESpace.norm_sq_eq_setIntegral u
 
 private lemma re_inner_midpoint_backwardDiff
-    {hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q} {ℓ : ℕ}
-    (k : ℝ) (U_curr U_next : ComplexDirichletFESpace hmesh ℓ) :
+    {T : ConformingPartition Ω} {ℓ : ℕ}
+    (k : ℝ) (U_curr U_next : ComplexDirichletFESpace T ℓ) :
     (⟪discreteMidpoint U_curr U_next, discreteBackwardDiff k U_curr U_next⟫_ℂ).re =
       (1 / (2 * k)) * (‖U_next‖ ^ 2 - ‖U_curr‖ ^ 2) := by
   have hm : discreteMidpoint U_curr U_next = ((1 / 2 : ℝ) : ℂ) • (U_next + U_curr) := by
@@ -449,20 +450,20 @@ private lemma re_inner_midpoint_backwardDiff
   ring
 
 private lemma inner_midpoint_proj_phi_mul_midpoint
-    {hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q} {ℓ : ℕ}
-    (Φ_next U_half : ComplexDirichletFESpace hmesh ℓ) (hΦ : Φ_next.isRealValued) :
-    ⟪U_half, l2Projection hmesh ℓ (fun x ↦ Φ_next x * U_half x)⟫_ℂ =
+    {T : ConformingPartition Ω} {ℓ : ℕ}
+    (Φ_next U_half : ComplexDirichletFESpace T ℓ) (hΦ : Φ_next.isRealValued) :
+    ⟪U_half, l2Projection T ℓ (fun x ↦ Φ_next x * U_half x)⟫_ℂ =
       ((∫ x in Ω, (Φ_next x).re * ‖U_half x‖ ^ 2 : ℝ) : ℂ) := by
   have hv : MemLp (fun x ↦ Φ_next x * U_half x) 2 (volume.restrict Ω) :=
-    memLp_two_of_continuousOn_closure hmesh
+    memLp_two_of_continuousOn_closure T
       (Φ_next.continuousOn_closure.mul U_half.continuousOn_closure)
   rw [ComplexDirichletFESpace.inner_def]
   have hcomm : (∫ x in Ω, starRingEnd ℂ (U_half x) *
-      l2Projection hmesh ℓ (fun x ↦ Φ_next x * U_half x) x) =
-      ∫ x in Ω, l2Projection hmesh ℓ (fun x ↦ Φ_next x * U_half x) x *
+      l2Projection T ℓ (fun x ↦ Φ_next x * U_half x) x) =
+      ∫ x in Ω, l2Projection T ℓ (fun x ↦ Φ_next x * U_half x) x *
         starRingEnd ℂ (U_half x) :=
-    setIntegral_congr_fun hmesh.isOpen.measurableSet fun x _ ↦ mul_comm _ _
-  rw [hcomm, l2Projection_spec_complex hmesh ℓ hv U_half]
+    setIntegral_congr_fun T.isOpen.measurableSet fun x _ ↦ mul_comm _ _
+  rw [hcomm, l2Projection_spec_complex T ℓ hv U_half]
   have hΦ_real : ∀ x : Euc[d], Φ_next x = ((Φ_next x).re : ℂ) := by
     intro x
     apply Complex.ext
@@ -474,20 +475,20 @@ private lemma inner_midpoint_proj_phi_mul_midpoint
     rw [mul_assoc, Complex.mul_conj', ← Complex.ofReal_pow, hΦ_real x, ← Complex.ofReal_mul]
     rfl
   have hint : IntegrableOn (fun x ↦ (Φ_next x).re * ‖U_half x‖ ^ 2) Ω volume :=
-    integrableOn_of_continuousOn_closure hmesh
+    integrableOn_of_continuousOn_closure T
       ((Complex.continuous_re.comp_continuousOn Φ_next.continuousOn_closure).mul
         (U_half.continuousOn_closure.norm.pow 2))
   rw [hpt, Complex.ofRealCLM.integral_comp_comm hint]
   rfl
 
-/-- **Lemma 3.1** (Local Discrete Mass Balance, `\eqref{dmbl}`): a step of the fully-discrete
+/-- **Lemma 3.1** (Local Discrete Mass Balance, Eq. (3.6)): a step of the fully-discrete
 relaxation scheme with real-valued `Φ_next` satisfies
 `\mathcal{M}_h^{n+1} = \mathcal{M}_h^n - 2 k_n r_{n+1/2} \|U_h^{n+1/2}\|^2`. -/
 theorem fdRelaxation_local_mass_balance
-    {hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q} {ℓ : ℕ}
+    {T : ConformingPartition Ω} {ℓ : ℕ}
     {k_prev k p_mid q_mid r_mid : ℝ} (hk : k ≠ 0)
-    {U_curr U_next Φ_curr Φ_next : ComplexDirichletFESpace hmesh ℓ}
-    (hstep : IsFullyDiscreteRelaxationStep hmesh ℓ k_prev k p_mid q_mid r_mid
+    {U_curr U_next Φ_curr Φ_next : ComplexDirichletFESpace T ℓ}
+    (hstep : IsFullyDiscreteRelaxationStep T ℓ k_prev k p_mid q_mid r_mid
       U_curr U_next Φ_curr Φ_next)
     (hΦ_next : Φ_next.isRealValued) :
     discreteMass U_next =
@@ -495,19 +496,19 @@ theorem fdRelaxation_local_mass_balance
   set U_half := discreteMidpoint U_curr U_next
   set dU := discreteBackwardDiff k U_curr U_next
   have hinner0 : ⟪U_half, dU +
-      Complex.I • ((p_mid : ℂ) • negDiscreteLaplacian_of_fe hmesh ℓ U_half) -
-      Complex.I • ((q_mid : ℂ) • l2Projection hmesh ℓ (fun x ↦ Φ_next x * U_half x)) +
+      Complex.I • ((p_mid : ℂ) • negDiscreteLaplacianOfFE T ℓ U_half) -
+      Complex.I • ((q_mid : ℂ) • l2Projection T ℓ (fun x ↦ Φ_next x * U_half x)) +
       ((r_mid : ℂ) • U_half)⟫_ℂ = 0 := by
     rw [hstep.2, inner_zero_right]
   rw [inner_add_right, inner_sub_right, inner_add_right,
     inner_smul_right, inner_smul_right, inner_smul_right, inner_smul_right, inner_smul_right]
     at hinner0
-  have hlap : ⟪U_half, negDiscreteLaplacian_of_fe hmesh ℓ U_half⟫_ℂ = (U_half.gradNormSq : ℂ) := by
+  have hlap : ⟪U_half, negDiscreteLaplacianOfFE T ℓ U_half⟫_ℂ = (U_half.gradNormSq : ℂ) := by
     rw [ComplexDirichletFESpace.inner_def]
     have hcomm : (∫ x in Ω, starRingEnd ℂ (U_half x) *
-        negDiscreteLaplacian_of_fe hmesh ℓ U_half x) =
-        ∫ x in Ω, negDiscreteLaplacian_of_fe hmesh ℓ U_half x * starRingEnd ℂ (U_half x) :=
-      setIntegral_congr_fun hmesh.isOpen.measurableSet fun x _ ↦ mul_comm _ _
+        negDiscreteLaplacianOfFE T ℓ U_half x) =
+        ∫ x in Ω, negDiscreteLaplacianOfFE T ℓ U_half x * starRingEnd ℂ (U_half x) :=
+      setIntegral_congr_fun T.isOpen.measurableSet fun x _ ↦ mul_comm _ _
     rw [hcomm, negDiscreteLaplacian_of_fe_self]
   have hproj := inner_midpoint_proj_phi_mul_midpoint Φ_next U_half hΦ_next
   have hself : ⟪U_half, U_half⟫_ℂ = ((‖U_half‖ ^ 2 : ℝ) : ℂ) := by
@@ -535,10 +536,10 @@ theorem fdRelaxation_local_mass_balance
 /-- Backward difference form of Lemma 3.1 (Remark 3.2):
 `\bar{\partial} \mathcal{M}_h^n = -2 r_{n+1/2} \|U_h^{n+1/2}\|^2`. -/
 theorem fdRelaxation_mass_backward_diff
-    {hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q} {ℓ : ℕ}
+    {T : ConformingPartition Ω} {ℓ : ℕ}
     {k_prev k p_mid q_mid r_mid : ℝ} (hk : k ≠ 0)
-    {U_curr U_next Φ_curr Φ_next : ComplexDirichletFESpace hmesh ℓ}
-    (hstep : IsFullyDiscreteRelaxationStep hmesh ℓ k_prev k p_mid q_mid r_mid
+    {U_curr U_next Φ_curr Φ_next : ComplexDirichletFESpace T ℓ}
+    (hstep : IsFullyDiscreteRelaxationStep T ℓ k_prev k p_mid q_mid r_mid
       U_curr U_next Φ_curr Φ_next)
     (hΦ_next : Φ_next.isRealValued) :
     discreteBackwardDiff k (discreteMass U_curr) (discreteMass U_next) =
@@ -550,10 +551,10 @@ theorem fdRelaxation_mass_backward_diff
 /-- Global discrete mass conservation in the conservative limit `r ≡ 0` (Remark 3.1):
 `\mathcal{M}_h^n = \mathcal{M}_h^0` for all `n ≤ N`. -/
 theorem fdRelaxation_mass_conserved
-    {hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q} {ℓ : ℕ}
+    {T : ConformingPartition Ω} {ℓ : ℕ}
     {G : TimeGrid} {p q r : ℝ → ℝ} {N : ℕ}
-    {U Φ : ℕ → ComplexDirichletFESpace hmesh ℓ}
-    (hsol : IsFullyDiscreteRelaxationSol hmesh ℓ G p q r N U Φ)
+    {U Φ : ℕ → ComplexDirichletFESpace T ℓ}
+    (hsol : IsFullyDiscreteRelaxationSol T ℓ G p q r N U Φ)
     (hΦ0 : (Φ 0).isRealValued)
     {n : ℕ} (hn : n ≤ N) (hr : ∀ m < n, r (G.midpoint m) = 0) :
     discreteMass (U n) = discreteMass (U 0) := by
@@ -573,70 +574,70 @@ end DiscreteMassBalance
 
 section DiscreteEnergyBalance
 
-variable {d : ℕ} [NeZero d] {Ω : Set Euc[d]} {mesh : Finset MeshSimplex[d]} {σ Q : ℝ}
+variable {d : ℕ} [NeZero d] {Ω : Set Euc[d]}
 
 /-- Discrete kinetic energy `\mathcal{E}_{\kappa,h}^n = \|\nabla_h U_h^n\|_{L^2(\Omega)}^2`. -/
 @[expose]
-def discreteKineticEnergy {hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q} {ℓ : ℕ}
-    (u : ComplexDirichletFESpace hmesh ℓ) : ℝ :=
+def discreteKineticEnergy {T : ConformingPartition Ω} {ℓ : ℕ}
+    (u : ComplexDirichletFESpace T ℓ) : ℝ :=
   u.gradNormSq
 
-theorem discreteKineticEnergy_def {hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q} {ℓ : ℕ} :
-    @discreteKineticEnergy d _ Ω mesh σ Q hmesh ℓ = fun u ↦ u.gradNormSq := rfl
+theorem discreteKineticEnergy_def {T : ConformingPartition Ω} {ℓ : ℕ} :
+    @discreteKineticEnergy d _ Ω T ℓ = fun u ↦ u.gradNormSq := rfl
 
 @[simp, grind =]
-theorem discreteKineticEnergy_apply {hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q} {ℓ : ℕ}
-    (u : ComplexDirichletFESpace hmesh ℓ) :
+theorem discreteKineticEnergy_apply {T : ConformingPartition Ω} {ℓ : ℕ}
+    (u : ComplexDirichletFESpace T ℓ) :
     discreteKineticEnergy u = u.gradNormSq := rfl
 
 /-- First discrete potential energy term
 `\mathcal{E}_{p_1,h}^n = \int_\Omega |\Phi_h^{n-1/2}|^2`. -/
 @[expose]
-def discretePotentialEnergy1 {hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q} {ℓ : ℕ}
-    (Φ_prev : ComplexDirichletFESpace hmesh ℓ) : ℝ :=
+def discretePotentialEnergy1 {T : ConformingPartition Ω} {ℓ : ℕ}
+    (Φ_prev : ComplexDirichletFESpace T ℓ) : ℝ :=
   ∫ x in Ω, ‖Φ_prev x‖ ^ 2
 
-theorem discretePotentialEnergy1_def {hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q} {ℓ : ℕ} :
-    @discretePotentialEnergy1 d _ Ω mesh σ Q hmesh ℓ =
+theorem discretePotentialEnergy1_def {T : ConformingPartition Ω} {ℓ : ℕ} :
+    @discretePotentialEnergy1 d _ Ω T ℓ =
       fun Φ_prev ↦ ∫ x in Ω, ‖Φ_prev x‖ ^ 2 := rfl
 
 @[simp, grind =]
-theorem discretePotentialEnergy1_apply {hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q} {ℓ : ℕ}
-    (Φ_prev : ComplexDirichletFESpace hmesh ℓ) :
+theorem discretePotentialEnergy1_apply {T : ConformingPartition Ω} {ℓ : ℕ}
+    (Φ_prev : ComplexDirichletFESpace T ℓ) :
     discretePotentialEnergy1 Φ_prev = ∫ x in Ω, ‖Φ_prev x‖ ^ 2 := rfl
 
 /-- Second discrete potential energy term
 `\mathcal{E}_{p_2,h}^n = \int_\Omega \mathrm{Re}(\Phi_h^{n-1/2}) |U_h^n|^2`. -/
 @[expose]
-def discretePotentialEnergy2 {hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q} {ℓ : ℕ}
-    (Φ_prev u : ComplexDirichletFESpace hmesh ℓ) : ℝ :=
+def discretePotentialEnergy2 {T : ConformingPartition Ω} {ℓ : ℕ}
+    (Φ_prev u : ComplexDirichletFESpace T ℓ) : ℝ :=
   ∫ x in Ω, (Φ_prev x).re * ‖u x‖ ^ 2
 
-theorem discretePotentialEnergy2_def {hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q} {ℓ : ℕ} :
-    @discretePotentialEnergy2 d _ Ω mesh σ Q hmesh ℓ =
+theorem discretePotentialEnergy2_def {T : ConformingPartition Ω} {ℓ : ℕ} :
+    @discretePotentialEnergy2 d _ Ω T ℓ =
       fun Φ_prev u ↦ ∫ x in Ω, (Φ_prev x).re * ‖u x‖ ^ 2 := rfl
 
 @[simp, grind =]
-theorem discretePotentialEnergy2_apply {hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q} {ℓ : ℕ}
-    (Φ_prev u : ComplexDirichletFESpace hmesh ℓ) :
+theorem discretePotentialEnergy2_apply {T : ConformingPartition Ω} {ℓ : ℕ}
+    (Φ_prev u : ComplexDirichletFESpace T ℓ) :
     discretePotentialEnergy2 Φ_prev u = ∫ x in Ω, (Φ_prev x).re * ‖u x‖ ^ 2 := rfl
 
 /-- Discrete relaxation potential energy
 `\mathcal{E}_{p,h}^n = 2 \mathcal{E}_{p_2,h}^n - \mathcal{E}_{p_1,h}^n`. -/
 @[expose]
-def relaxationDiscretePotentialEnergy {hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q} {ℓ : ℕ}
-    (Φ_prev u : ComplexDirichletFESpace hmesh ℓ) : ℝ :=
+def relaxationDiscretePotentialEnergy {T : ConformingPartition Ω} {ℓ : ℕ}
+    (Φ_prev u : ComplexDirichletFESpace T ℓ) : ℝ :=
   2 * discretePotentialEnergy2 Φ_prev u - discretePotentialEnergy1 Φ_prev
 
 theorem relaxationDiscretePotentialEnergy_def
-    {hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q} {ℓ : ℕ} :
-    @relaxationDiscretePotentialEnergy d _ Ω mesh σ Q hmesh ℓ =
+    {T : ConformingPartition Ω} {ℓ : ℕ} :
+    @relaxationDiscretePotentialEnergy d _ Ω T ℓ =
       fun Φ_prev u ↦ 2 * discretePotentialEnergy2 Φ_prev u - discretePotentialEnergy1 Φ_prev := rfl
 
 @[simp, grind =]
 theorem relaxationDiscretePotentialEnergy_apply
-    {hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q} {ℓ : ℕ}
-    (Φ_prev u : ComplexDirichletFESpace hmesh ℓ) :
+    {T : ConformingPartition Ω} {ℓ : ℕ}
+    (Φ_prev u : ComplexDirichletFESpace T ℓ) :
     relaxationDiscretePotentialEnergy Φ_prev u =
       2 * discretePotentialEnergy2 Φ_prev u - discretePotentialEnergy1 Φ_prev := rfl
 
@@ -644,22 +645,22 @@ theorem relaxationDiscretePotentialEnergy_apply
 `\mathcal{E}_h^n(p_0, q_0) = \frac{1}{2} p_0 \mathcal{E}_{\kappa,h}^n -
 \frac{1}{4} q_0 \mathcal{E}_{p,h}^n`. -/
 @[expose]
-def relaxationDiscreteTotalEnergy {hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q} {ℓ : ℕ}
-    (p₀ q₀ : ℝ) (Φ_prev u : ComplexDirichletFESpace hmesh ℓ) : ℝ :=
+def relaxationDiscreteTotalEnergy {T : ConformingPartition Ω} {ℓ : ℕ}
+    (p₀ q₀ : ℝ) (Φ_prev u : ComplexDirichletFESpace T ℓ) : ℝ :=
   (1 / 2 : ℝ) * p₀ * discreteKineticEnergy u -
     (1 / 4 : ℝ) * q₀ * relaxationDiscretePotentialEnergy Φ_prev u
 
 theorem relaxationDiscreteTotalEnergy_def
-    {hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q} {ℓ : ℕ} :
-    @relaxationDiscreteTotalEnergy d _ Ω mesh σ Q hmesh ℓ =
+    {T : ConformingPartition Ω} {ℓ : ℕ} :
+    @relaxationDiscreteTotalEnergy d _ Ω T ℓ =
       fun p₀ q₀ Φ_prev u ↦
         (1 / 2 : ℝ) * p₀ * discreteKineticEnergy u -
           (1 / 4 : ℝ) * q₀ * relaxationDiscretePotentialEnergy Φ_prev u := rfl
 
 @[simp, grind =]
 theorem relaxationDiscreteTotalEnergy_apply
-    {hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q} {ℓ : ℕ}
-    (p₀ q₀ : ℝ) (Φ_prev u : ComplexDirichletFESpace hmesh ℓ) :
+    {T : ConformingPartition Ω} {ℓ : ℕ}
+    (p₀ q₀ : ℝ) (Φ_prev u : ComplexDirichletFESpace T ℓ) :
     relaxationDiscreteTotalEnergy p₀ q₀ Φ_prev u =
       (1 / 2 : ℝ) * p₀ * discreteKineticEnergy u -
         (1 / 4 : ℝ) * q₀ * relaxationDiscretePotentialEnergy Φ_prev u := rfl
@@ -670,8 +671,8 @@ theorem inner_two_normSq_sub_self (u : ℂ) :
   ring
 
 private lemma gradFE_backwardDiff
-    {hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q} {ℓ : ℕ}
-    (k : ℝ) (U_curr U_next : ComplexDirichletFESpace hmesh ℓ) (x : Euc[d]) :
+    {T : ConformingPartition Ω} {ℓ : ℕ}
+    (k : ℝ) (U_curr U_next : ComplexDirichletFESpace T ℓ) (x : Euc[d]) :
     (discreteBackwardDiff k U_curr U_next).gradFE x =
       ((k⁻¹ : ℝ) : ℂ) • (U_next.gradFE x - U_curr.gradFE x) := by
   rw [discreteBackwardDiff_apply, ← IsScalarTower.algebraMap_smul ℂ,
@@ -679,8 +680,8 @@ private lemma gradFE_backwardDiff
   rfl
 
 private lemma gradFE_midpoint
-    {hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q} {ℓ : ℕ}
-    (U_curr U_next : ComplexDirichletFESpace hmesh ℓ) (x : Euc[d]) :
+    {T : ConformingPartition Ω} {ℓ : ℕ}
+    (U_curr U_next : ComplexDirichletFESpace T ℓ) (x : Euc[d]) :
     (discreteMidpoint U_curr U_next).gradFE x =
       ((1 / 2 : ℝ) : ℂ) • (U_next.gradFE x + U_curr.gradFE x) := by
   rw [discreteMidpoint_apply, ← IsScalarTower.algebraMap_smul ℂ,
@@ -688,15 +689,13 @@ private lemma gradFE_midpoint
   rfl
 
 private lemma aestronglyMeasurable_gradFE
-    {hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q} {ℓ : ℕ}
-    (u : ComplexDirichletFESpace hmesh ℓ) :
+    {T : ConformingPartition Ω} {ℓ : ℕ}
+    (u : ComplexDirichletFESpace T ℓ) :
     AEStronglyMeasurable (fun x ↦ u.gradFE x) (volume.restrict Ω) := by
-  have hre := (FiniteElement.memLp_piecewiseGrad hmesh
-    (FiniteElement.ConformingFE.toSubmoduleLM
-      (u.re : FiniteElement.ConformingScalarFE hmesh ℓ))).aestronglyMeasurable
-  have him := (FiniteElement.memLp_piecewiseGrad hmesh
-    (FiniteElement.ConformingFE.toSubmoduleLM
-      (u.im : FiniteElement.ConformingScalarFE hmesh ℓ))).aestronglyMeasurable
+  have hre :=
+    (ConformingScalarSpace.memLp_grad (u.re : ConformingScalarSpace T ℓ)).aestronglyMeasurable
+  have him :=
+    (ConformingScalarSpace.memLp_grad (u.im : ConformingScalarSpace T ℓ)).aestronglyMeasurable
   have hdecomp : (fun x : Euc[d] ↦ u.gradFE x) =
       fun x ↦ ∑ j : Fin d, ((u.gradFE x).ofLp j) • EuclideanSpace.single j (1 : ℂ) := by
     ext x j
@@ -704,33 +703,33 @@ private lemma aestronglyMeasurable_gradFE
   rw [hdecomp]
   refine Finset.aestronglyMeasurable_fun_sum _ fun j _ ↦ ?_
   have hj_re : AEStronglyMeasurable
-      (fun x : Euc[d] ↦ (((u.re : FiniteElement.ConformingScalarFE hmesh ℓ).grad x).ofLp j : ℂ))
+      (fun x : Euc[d] ↦ (((u.re : ConformingScalarSpace T ℓ).grad x).ofLp j : ℂ))
       (volume.restrict Ω) :=
     Complex.continuous_ofReal.comp_aestronglyMeasurable
       (((EuclideanSpace.proj j).continuous).comp_aestronglyMeasurable hre)
   have hj_im : AEStronglyMeasurable
       (fun x : Euc[d] ↦
-        Complex.I * (((u.im : FiniteElement.ConformingScalarFE hmesh ℓ).grad x).ofLp j : ℂ))
+        Complex.I * (((u.im : ConformingScalarSpace T ℓ).grad x).ofLp j : ℂ))
       (volume.restrict Ω) :=
     (Complex.continuous_ofReal.comp_aestronglyMeasurable
       (((EuclideanSpace.proj j).continuous).comp_aestronglyMeasurable him)).const_mul Complex.I
   exact (hj_re.add hj_im).smul_const _
 
 private lemma re_inner_backwardDiff_negLaplacian_midpoint
-    {hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q} {ℓ : ℕ}
-    (k : ℝ) (U_curr U_next : ComplexDirichletFESpace hmesh ℓ) :
+    {T : ConformingPartition Ω} {ℓ : ℕ}
+    (k : ℝ) (U_curr U_next : ComplexDirichletFESpace T ℓ) :
     (⟪discreteBackwardDiff k U_curr U_next,
-      negDiscreteLaplacian_of_fe hmesh ℓ (discreteMidpoint U_curr U_next)⟫_ℂ).re =
+      negDiscreteLaplacianOfFE T ℓ (discreteMidpoint U_curr U_next)⟫_ℂ).re =
       (1 / (2 * k)) * (U_next.gradNormSq - U_curr.gradNormSq) := by
   set U_half := discreteMidpoint U_curr U_next
   set dU := discreteBackwardDiff k U_curr U_next
   rw [← inner_conj_symm, Complex.conj_re, ComplexDirichletFESpace.inner_def]
   have hconj_int :
-      (∫ x in Ω, starRingEnd ℂ (negDiscreteLaplacian_of_fe hmesh ℓ U_half x) * dU x).re =
-      (∫ x in Ω, negDiscreteLaplacian_of_fe hmesh ℓ U_half x * starRingEnd ℂ (dU x)).re := by
+      (∫ x in Ω, starRingEnd ℂ (negDiscreteLaplacianOfFE T ℓ U_half x) * dU x).re =
+      (∫ x in Ω, negDiscreteLaplacianOfFE T ℓ U_half x * starRingEnd ℂ (dU x)).re := by
     rw [← Complex.conj_re, ← integral_conj]
     congr 1
-    refine setIntegral_congr_fun hmesh.isOpen.measurableSet fun x _ ↦ ?_
+    refine setIntegral_congr_fun T.isOpen.measurableSet fun x _ ↦ ?_
     simp [mul_comm]
   rw [hconj_int, negDiscreteLaplacian_of_fe_spec_complex]
   have hint : IntegrableOn (fun x ↦ ⟪dU.gradFE x, U_half.gradFE x⟫_ℂ) Ω volume := by
@@ -778,16 +777,16 @@ private lemma re_inner_backwardDiff_negLaplacian_midpoint
     ComplexDirichletFESpace.gradNormSq_def, ComplexDirichletFESpace.gradNormSq_def]
 
 private lemma integral_phi_diff_mul_norm_sq
-    {hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q} {ℓ : ℕ}
+    {T : ConformingPartition Ω} {ℓ : ℕ}
     {k_prev k p_mid q_mid r_mid : ℝ} (hk_sum : k + k_prev ≠ 0)
-    {U_curr U_next Φ_curr Φ_next : ComplexDirichletFESpace hmesh ℓ}
-    (hstep : IsFullyDiscreteRelaxationStep hmesh ℓ k_prev k p_mid q_mid r_mid
+    {U_curr U_next Φ_curr Φ_next : ComplexDirichletFESpace T ℓ}
+    (hstep : IsFullyDiscreteRelaxationStep T ℓ k_prev k p_mid q_mid r_mid
       U_curr U_next Φ_curr Φ_next)
     (hΦ_curr : Φ_curr.isRealValued) (hΦ_next : Φ_next.isRealValued) :
     (∫ x in Ω, ((Φ_curr x).re - (Φ_next x).re) * ‖U_curr x‖ ^ 2) =
       -(1 / 2 : ℝ) * (discretePotentialEnergy1 Φ_next - discretePotentialEnergy1 Φ_curr) +
         ((k - k_prev) / (2 * (k + k_prev))) * discreteMass (Φ_next - Φ_curr) := by
-  let ψ : ComplexDirichletFESpace hmesh ℓ := Φ_curr - Φ_next
+  let ψ : ComplexDirichletFESpace T ℓ := Φ_curr - Φ_next
   have hΦc_real : ∀ x : Euc[d], Φ_curr x = ((Φ_curr x).re : ℂ) := fun x ↦ by
     apply Complex.ext
     · rfl
@@ -803,9 +802,9 @@ private lemma integral_phi_diff_mul_norm_sq
         ← Complex.ofReal_sub, Complex.conj_ofReal]
       simp only [Complex.ofReal_re]
   have hv : MemLp (fun x ↦ ((‖U_curr x‖ ^ 2 : ℝ) : ℂ)) 2 (volume.restrict Ω) :=
-    memLp_two_of_continuousOn_closure hmesh
+    memLp_two_of_continuousOn_closure T
       (Complex.continuous_ofReal.comp_continuousOn (U_curr.continuousOn_closure.norm.pow 2))
-  have hproj := l2Projection_spec_complex hmesh ℓ hv ψ
+  have hproj := l2Projection_spec_complex T ℓ hv ψ
   rw [← hstep.1] at hproj
   have hlhs_pt : (fun x : Euc[d] ↦
       (((k_prev / (k + k_prev)) : ℂ) • Φ_next + ((k / (k + k_prev)) : ℂ) • Φ_curr) x *
@@ -830,7 +829,7 @@ private lemma integral_phi_diff_mul_norm_sq
   have hint_l : IntegrableOn (fun x ↦
       ((k_prev / (k + k_prev)) * (Φ_next x).re + (k / (k + k_prev)) * (Φ_curr x).re) *
         ((Φ_curr x).re - (Φ_next x).re)) Ω volume :=
-    integrableOn_of_continuousOn_closure hmesh
+    integrableOn_of_continuousOn_closure T
       (((continuousOn_const.mul
           (Complex.continuous_re.comp_continuousOn Φ_next.continuousOn_closure)).add
         (continuousOn_const.mul
@@ -838,7 +837,7 @@ private lemma integral_phi_diff_mul_norm_sq
         ((Complex.continuous_re.comp_continuousOn Φ_curr.continuousOn_closure).sub
           (Complex.continuous_re.comp_continuousOn Φ_next.continuousOn_closure)))
   have hint_r : IntegrableOn (fun x ↦ ((Φ_curr x).re - (Φ_next x).re) * ‖U_curr x‖ ^ 2) Ω volume :=
-    integrableOn_of_continuousOn_closure hmesh
+    integrableOn_of_continuousOn_closure T
       (((Complex.continuous_re.comp_continuousOn Φ_curr.continuousOn_closure).sub
         (Complex.continuous_re.comp_continuousOn Φ_next.continuousOn_closure)).mul
         (U_curr.continuousOn_closure.norm.pow 2))
@@ -847,7 +846,7 @@ private lemma integral_phi_diff_mul_norm_sq
   have hreal_eq := congrArg Complex.re hproj
   simp only [Complex.ofRealCLM_apply, Complex.ofReal_re] at hreal_eq
   rw [← hreal_eq]
-  have hnorm_fn : ∀ u : ComplexDirichletFESpace hmesh ℓ, u.isRealValued →
+  have hnorm_fn : ∀ u : ComplexDirichletFESpace T ℓ, u.isRealValued →
       ∀ x : Euc[d], ‖u x‖ ^ 2 = (u x).re ^ 2 := fun u hu x ↦ by
     rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply]
     simp [(ComplexDirichletFESpace.isRealValued_iff_im_eq_zero u).mp hu, sq]
@@ -857,23 +856,23 @@ private lemma integral_phi_diff_mul_norm_sq
       (ComplexDirichletFESpace.isRealValued_iff_im_eq_zero Φ_curr).mp hΦ_curr, sub_zero]
   rw [discretePotentialEnergy1_apply, discretePotentialEnergy1_apply, discreteMass_eq_setIntegral]
   have h1 : (∫ x in Ω, ‖Φ_next x‖ ^ 2) = ∫ x in Ω, (Φ_next x).re ^ 2 :=
-    setIntegral_congr_fun hmesh.isOpen.measurableSet fun x _ ↦ hnorm_fn Φ_next hΦ_next x
+    setIntegral_congr_fun T.isOpen.measurableSet fun x _ ↦ hnorm_fn Φ_next hΦ_next x
   have h2 : (∫ x in Ω, ‖Φ_curr x‖ ^ 2) = ∫ x in Ω, (Φ_curr x).re ^ 2 :=
-    setIntegral_congr_fun hmesh.isOpen.measurableSet fun x _ ↦ hnorm_fn Φ_curr hΦ_curr x
+    setIntegral_congr_fun T.isOpen.measurableSet fun x _ ↦ hnorm_fn Φ_curr hΦ_curr x
   have h3 : (∫ x in Ω, ‖(Φ_next - Φ_curr) x‖ ^ 2) =
       ∫ x in Ω, ((Φ_next x).re - (Φ_curr x).re) ^ 2 :=
-    setIntegral_congr_fun hmesh.isOpen.measurableSet fun x _ ↦ by
+    setIntegral_congr_fun T.isOpen.measurableSet fun x _ ↦ by
       rw [hnorm_fn (Φ_next - Φ_curr) hdiff_real x]
       simp
   rw [h1, h2, h3]
   have hint_n2 : IntegrableOn (fun x ↦ (Φ_next x).re ^ 2) Ω volume :=
-    integrableOn_of_continuousOn_closure hmesh
+    integrableOn_of_continuousOn_closure T
       ((Complex.continuous_re.comp_continuousOn Φ_next.continuousOn_closure).pow 2)
   have hint_c2 : IntegrableOn (fun x ↦ (Φ_curr x).re ^ 2) Ω volume :=
-    integrableOn_of_continuousOn_closure hmesh
+    integrableOn_of_continuousOn_closure T
       ((Complex.continuous_re.comp_continuousOn Φ_curr.continuousOn_closure).pow 2)
   have hint_diff2 : IntegrableOn (fun x ↦ ((Φ_next x).re - (Φ_curr x).re) ^ 2) Ω volume :=
-    integrableOn_of_continuousOn_closure hmesh
+    integrableOn_of_continuousOn_closure T
       (((Complex.continuous_re.comp_continuousOn Φ_next.continuousOn_closure).sub
         (Complex.continuous_re.comp_continuousOn Φ_curr.continuousOn_closure)).pow 2)
   rw [← integral_sub hint_n2 hint_c2, ← integral_const_mul, ← integral_const_mul]
@@ -884,19 +883,19 @@ private lemma integral_phi_diff_mul_norm_sq
         ((k - k_prev) / (2 * (k + k_prev))) * ((Φ_next x).re - (Φ_curr x).re) ^ 2) :=
     (integral_add ((hint_n2.sub hint_c2).const_mul _) (hint_diff2.const_mul _)).symm
   rw [hcomb_int]
-  refine setIntegral_congr_fun hmesh.isOpen.measurableSet fun x _ ↦ ?_
+  refine setIntegral_congr_fun T.isOpen.measurableSet fun x _ ↦ ?_
   field_simp [hk_sum]
   ring
 
 private lemma re_inner_backwardDiff_proj_phi_mul_midpoint
-    {hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q} {ℓ : ℕ}
+    {T : ConformingPartition Ω} {ℓ : ℕ}
     {k_prev k p_mid q_mid r_mid : ℝ} (hk : k ≠ 0) (hk_sum : k + k_prev ≠ 0)
-    {U_curr U_next Φ_curr Φ_next : ComplexDirichletFESpace hmesh ℓ}
-    (hstep : IsFullyDiscreteRelaxationStep hmesh ℓ k_prev k p_mid q_mid r_mid
+    {U_curr U_next Φ_curr Φ_next : ComplexDirichletFESpace T ℓ}
+    (hstep : IsFullyDiscreteRelaxationStep T ℓ k_prev k p_mid q_mid r_mid
       U_curr U_next Φ_curr Φ_next)
     (hΦ_curr : Φ_curr.isRealValued) (hΦ_next : Φ_next.isRealValued) :
     (⟪discreteBackwardDiff k U_curr U_next,
-      l2Projection hmesh ℓ
+      l2Projection T ℓ
         (fun x ↦ Φ_next x * discreteMidpoint U_curr U_next x)⟫_ℂ).re =
       (1 / 4 : ℝ) *
         discreteBackwardDiff k
@@ -907,19 +906,19 @@ private lemma re_inner_backwardDiff_proj_phi_mul_midpoint
   set U_half := discreteMidpoint U_curr U_next
   set dU := discreteBackwardDiff k U_curr U_next
   have hv : MemLp (fun x ↦ Φ_next x * U_half x) 2 (volume.restrict Ω) :=
-    memLp_two_of_continuousOn_closure hmesh
+    memLp_two_of_continuousOn_closure T
       (Φ_next.continuousOn_closure.mul U_half.continuousOn_closure)
   rw [ComplexDirichletFESpace.inner_def]
   have hcomm : (∫ x in Ω, starRingEnd ℂ (dU x) *
-      l2Projection hmesh ℓ (fun x ↦ Φ_next x * U_half x) x) =
-      ∫ x in Ω, l2Projection hmesh ℓ (fun x ↦ Φ_next x * U_half x) x *
+      l2Projection T ℓ (fun x ↦ Φ_next x * U_half x) x) =
+      ∫ x in Ω, l2Projection T ℓ (fun x ↦ Φ_next x * U_half x) x *
         starRingEnd ℂ (dU x) :=
-    setIntegral_congr_fun hmesh.isOpen.measurableSet fun x _ ↦ mul_comm _ _
-  rw [hcomm, l2Projection_spec_complex hmesh ℓ hv dU]
+    setIntegral_congr_fun T.isOpen.measurableSet fun x _ ↦ mul_comm _ _
+  rw [hcomm, l2Projection_spec_complex T ℓ hv dU]
   have hint_c : IntegrableOn (fun x ↦ Φ_next x * U_half x * starRingEnd ℂ (dU x)) Ω volume :=
     (((Φ_next.continuousOn_closure.mul U_half.continuousOn_closure).mul
       (Complex.continuous_conj.comp_continuousOn dU.continuousOn_closure)).integrableOn_compact
-        hmesh.isCompact_closure).mono_set subset_closure
+        T.isCompact_closure).mono_set subset_closure
   have hre_int : (∫ x in Ω, Φ_next x * U_half x * starRingEnd ℂ (dU x)).re =
       ∫ x in Ω, (Φ_next x * U_half x * starRingEnd ℂ (dU x)).re := by
     change Complex.reCLM (∫ x in Ω, Φ_next x * U_half x * starRingEnd ℂ (dU x)) = _
@@ -983,22 +982,22 @@ private lemma re_inner_backwardDiff_proj_phi_mul_midpoint
   rw [hpt, integral_const_mul]
   have hint1 : IntegrableOn
       (fun x ↦ (Φ_next x).re * ‖U_next x‖ ^ 2 - (Φ_curr x).re * ‖U_curr x‖ ^ 2) Ω volume :=
-    integrableOn_of_continuousOn_closure hmesh
+    integrableOn_of_continuousOn_closure T
       (((Complex.continuous_re.comp_continuousOn Φ_next.continuousOn_closure).mul
           (U_next.continuousOn_closure.norm.pow 2)).sub
         ((Complex.continuous_re.comp_continuousOn Φ_curr.continuousOn_closure).mul
           (U_curr.continuousOn_closure.norm.pow 2)))
   have hint2 : IntegrableOn (fun x ↦ ((Φ_curr x).re - (Φ_next x).re) * ‖U_curr x‖ ^ 2) Ω volume :=
-    integrableOn_of_continuousOn_closure hmesh
+    integrableOn_of_continuousOn_closure T
       (((Complex.continuous_re.comp_continuousOn Φ_curr.continuousOn_closure).sub
           (Complex.continuous_re.comp_continuousOn Φ_next.continuousOn_closure)).mul
         (U_curr.continuousOn_closure.norm.pow 2))
   have hint_n : IntegrableOn (fun x ↦ (Φ_next x).re * ‖U_next x‖ ^ 2) Ω volume :=
-    integrableOn_of_continuousOn_closure hmesh
+    integrableOn_of_continuousOn_closure T
       ((Complex.continuous_re.comp_continuousOn Φ_next.continuousOn_closure).mul
         (U_next.continuousOn_closure.norm.pow 2))
   have hint_c_norm : IntegrableOn (fun x ↦ (Φ_curr x).re * ‖U_curr x‖ ^ 2) Ω volume :=
-    integrableOn_of_continuousOn_closure hmesh
+    integrableOn_of_continuousOn_closure T
       ((Complex.continuous_re.comp_continuousOn Φ_curr.continuousOn_closure).mul
         (U_curr.continuousOn_closure.norm.pow 2))
   rw [integral_add hint1 hint2, integral_sub hint_n hint_c_norm,
@@ -1010,10 +1009,10 @@ private lemma re_inner_backwardDiff_proj_phi_mul_midpoint
   ring
 
 private lemma im_inner_backwardDiff_midpoint
-    {hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q} {ℓ : ℕ}
+    {T : ConformingPartition Ω} {ℓ : ℕ}
     {k_prev k p_mid q_mid r_mid : ℝ}
-    {U_curr U_next Φ_curr Φ_next : ComplexDirichletFESpace hmesh ℓ}
-    (hstep : IsFullyDiscreteRelaxationStep hmesh ℓ k_prev k p_mid q_mid r_mid
+    {U_curr U_next Φ_curr Φ_next : ComplexDirichletFESpace T ℓ}
+    (hstep : IsFullyDiscreteRelaxationStep T ℓ k_prev k p_mid q_mid r_mid
       U_curr U_next Φ_curr Φ_next)
     (hΦ_next : Φ_next.isRealValued) :
     (⟪discreteBackwardDiff k U_curr U_next, discreteMidpoint U_curr U_next⟫_ℂ).im =
@@ -1022,31 +1021,31 @@ private lemma im_inner_backwardDiff_midpoint
   set U_half := discreteMidpoint U_curr U_next
   set dU := discreteBackwardDiff k U_curr U_next
   have hdU_eq : dU =
-      -(Complex.I • ((p_mid : ℂ) • negDiscreteLaplacian_of_fe hmesh ℓ U_half)) +
-        Complex.I • ((q_mid : ℂ) • l2Projection hmesh ℓ (fun x ↦ Φ_next x * U_half x)) -
+      -(Complex.I • ((p_mid : ℂ) • negDiscreteLaplacianOfFE T ℓ U_half)) +
+        Complex.I • ((q_mid : ℂ) • l2Projection T ℓ (fun x ↦ Φ_next x * U_half x)) -
         ((r_mid : ℂ) • U_half) := by
     have h0 := hstep.2
-    calc dU = (dU + Complex.I • ((p_mid : ℂ) • negDiscreteLaplacian_of_fe hmesh ℓ U_half) -
-          Complex.I • ((q_mid : ℂ) • l2Projection hmesh ℓ (fun x ↦ Φ_next x * U_half x)) +
+    calc dU = (dU + Complex.I • ((p_mid : ℂ) • negDiscreteLaplacianOfFE T ℓ U_half) -
+          Complex.I • ((q_mid : ℂ) • l2Projection T ℓ (fun x ↦ Φ_next x * U_half x)) +
           ((r_mid : ℂ) • U_half)) -
-          Complex.I • ((p_mid : ℂ) • negDiscreteLaplacian_of_fe hmesh ℓ U_half) +
-          Complex.I • ((q_mid : ℂ) • l2Projection hmesh ℓ (fun x ↦ Φ_next x * U_half x)) -
+          Complex.I • ((p_mid : ℂ) • negDiscreteLaplacianOfFE T ℓ U_half) +
+          Complex.I • ((q_mid : ℂ) • l2Projection T ℓ (fun x ↦ Φ_next x * U_half x)) -
           ((r_mid : ℂ) • U_half) := by abel
-      _ = 0 - Complex.I • ((p_mid : ℂ) • negDiscreteLaplacian_of_fe hmesh ℓ U_half) +
-          Complex.I • ((q_mid : ℂ) • l2Projection hmesh ℓ (fun x ↦ Φ_next x * U_half x)) -
+      _ = 0 - Complex.I • ((p_mid : ℂ) • negDiscreteLaplacianOfFE T ℓ U_half) +
+          Complex.I • ((q_mid : ℂ) • l2Projection T ℓ (fun x ↦ Φ_next x * U_half x)) -
           ((r_mid : ℂ) • U_half) := by rw [h0]
-      _ = -(Complex.I • ((p_mid : ℂ) • negDiscreteLaplacian_of_fe hmesh ℓ U_half)) +
-          Complex.I • ((q_mid : ℂ) • l2Projection hmesh ℓ (fun x ↦ Φ_next x * U_half x)) -
+      _ = -(Complex.I • ((p_mid : ℂ) • negDiscreteLaplacianOfFE T ℓ U_half)) +
+          Complex.I • ((q_mid : ℂ) • l2Projection T ℓ (fun x ↦ Φ_next x * U_half x)) -
           ((r_mid : ℂ) • U_half) := by abel
   rw [← inner_conj_symm, Complex.conj_im, hdU_eq,
     inner_sub_right, inner_add_right, inner_neg_right,
     inner_smul_right, inner_smul_right, inner_smul_right, inner_smul_right, inner_smul_right]
-  have hlap : ⟪U_half, negDiscreteLaplacian_of_fe hmesh ℓ U_half⟫_ℂ = (U_half.gradNormSq : ℂ) := by
+  have hlap : ⟪U_half, negDiscreteLaplacianOfFE T ℓ U_half⟫_ℂ = (U_half.gradNormSq : ℂ) := by
     rw [ComplexDirichletFESpace.inner_def]
     have hcomm : (∫ x in Ω, starRingEnd ℂ (U_half x) *
-        negDiscreteLaplacian_of_fe hmesh ℓ U_half x) =
-        ∫ x in Ω, negDiscreteLaplacian_of_fe hmesh ℓ U_half x * starRingEnd ℂ (U_half x) :=
-      setIntegral_congr_fun hmesh.isOpen.measurableSet fun x _ ↦ mul_comm _ _
+        negDiscreteLaplacianOfFE T ℓ U_half x) =
+        ∫ x in Ω, negDiscreteLaplacianOfFE T ℓ U_half x * starRingEnd ℂ (U_half x) :=
+      setIntegral_congr_fun T.isOpen.measurableSet fun x _ ↦ mul_comm _ _
     rw [hcomm, negDiscreteLaplacian_of_fe_self]
   have hproj := inner_midpoint_proj_phi_mul_midpoint Φ_next U_half hΦ_next
   have hself : ⟪U_half, U_half⟫_ℂ = ((‖U_half‖ ^ 2 : ℝ) : ℂ) := by
@@ -1058,7 +1057,7 @@ private lemma im_inner_backwardDiff_midpoint
     zero_mul, one_mul, zero_add, discreteKineticEnergy_apply]
   ring
 
-/-- Variable-timestep local discrete energy balance law: for any step of `\eqref{FDrelax}` with
+/-- Variable-timestep local discrete energy balance law: for any step of Eq. (3.4) with
 `k ≠ 0`, `k_prev ≠ 0`, `k + k_prev ≠ 0`, and real-valued `Φ_curr`,
 `\frac{1}{2} p_{n+1/2} \bar{\partial}(\mathcal{E}_{\kappa,h}^n) -
 \frac{1}{4} q_{n+1/2} \bar{\partial}(\mathcal{E}_{p,h}^n) -
@@ -1066,11 +1065,11 @@ private lemma im_inner_backwardDiff_midpoint
 -r_{n+1/2}(p_{n+1/2}\|\nabla_h U_h^{n+1/2}\|^2 -
 q_{n+1/2}\int_\Omega \Phi_h^{n+1/2}|U_h^{n+1/2}|^2 dx)`. -/
 theorem fdRelaxation_local_energy_balance_varStep
-    {hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q} {ℓ : ℕ}
+    {T : ConformingPartition Ω} {ℓ : ℕ}
     {k_prev k p_mid q_mid r_mid : ℝ}
     (hk : k ≠ 0) (hk_prev : k_prev ≠ 0) (hk_sum : k + k_prev ≠ 0)
-    {U_curr U_next Φ_curr Φ_next : ComplexDirichletFESpace hmesh ℓ}
-    (hstep : IsFullyDiscreteRelaxationStep hmesh ℓ k_prev k p_mid q_mid r_mid
+    {U_curr U_next Φ_curr Φ_next : ComplexDirichletFESpace T ℓ}
+    (hstep : IsFullyDiscreteRelaxationStep T ℓ k_prev k p_mid q_mid r_mid
       U_curr U_next Φ_curr Φ_next)
     (hΦ_curr : Φ_curr.isRealValued) :
     (1 / 2 : ℝ) * p_mid *
@@ -1089,9 +1088,9 @@ theorem fdRelaxation_local_energy_balance_varStep
   have hinner0 : ⟪discreteBackwardDiff k U_curr U_next,
       discreteBackwardDiff k U_curr U_next +
       Complex.I • ((p_mid : ℂ) •
-        negDiscreteLaplacian_of_fe hmesh ℓ (discreteMidpoint U_curr U_next)) -
+        negDiscreteLaplacianOfFE T ℓ (discreteMidpoint U_curr U_next)) -
       Complex.I • ((q_mid : ℂ) •
-        l2Projection hmesh ℓ
+        l2Projection T ℓ
           (fun x ↦ Φ_next x * discreteMidpoint U_curr U_next x)) +
       ((r_mid : ℂ) • discreteMidpoint U_curr U_next)⟫_ℂ = 0 := by
     rw [hstep.2, inner_zero_right]
@@ -1120,17 +1119,17 @@ theorem fdRelaxation_local_energy_balance_varStep
   ring_nf at him ⊢
   linear_combination him
 
-/-- **Lemma 3.2** (Local Discrete Energy Balance, `\eqref{debl}`): for equal consecutive steps
+/-- **Lemma 3.2** (Local Discrete Energy Balance, Eq. (3.9)): for equal consecutive steps
 `k_prev = k ≠ 0` and real-valued `Φ_curr`,
 `\frac{1}{2} p_{n+1/2} \bar{\partial}(\mathcal{E}_{\kappa,h}^n) -
 \frac{1}{4} q_{n+1/2} \bar{\partial}(\mathcal{E}_{p,h}^n) =
 -r_{n+1/2}(p_{n+1/2}\|\nabla_h U_h^{n+1/2}\|^2 -
 q_{n+1/2}\int_\Omega \Phi_h^{n+1/2}|U_h^{n+1/2}|^2 dx)`. -/
 theorem fdRelaxation_local_energy_balance
-    {hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q} {ℓ : ℕ}
+    {T : ConformingPartition Ω} {ℓ : ℕ}
     {k p_mid q_mid r_mid : ℝ} (hk : k ≠ 0)
-    {U_curr U_next Φ_curr Φ_next : ComplexDirichletFESpace hmesh ℓ}
-    (hstep : IsFullyDiscreteRelaxationStep hmesh ℓ k k p_mid q_mid r_mid
+    {U_curr U_next Φ_curr Φ_next : ComplexDirichletFESpace T ℓ}
+    (hstep : IsFullyDiscreteRelaxationStep T ℓ k k p_mid q_mid r_mid
       U_curr U_next Φ_curr Φ_next)
     (hΦ_curr : Φ_curr.isRealValued) :
     (1 / 2 : ℝ) * p_mid *
@@ -1153,11 +1152,11 @@ theorem fdRelaxation_local_energy_balance
 /-- Global discrete energy conservation for a uniform-timestep relaxation solution in the
 conservative constant-coefficient limit (`p ≡ p₀`, `q ≡ q₀`, `r ≡ 0`). -/
 theorem fdRelaxation_energy_conserved
-    {hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q} {ℓ : ℕ}
+    {T : ConformingPartition Ω} {ℓ : ℕ}
     {G : TimeGrid} {p q r : ℝ → ℝ} {N : ℕ} {k p₀ q₀ : ℝ}
-    {U Φ : ℕ → ComplexDirichletFESpace hmesh ℓ}
+    {U Φ : ℕ → ComplexDirichletFESpace T ℓ}
     (hG : ∀ n, G.step n = k)
-    (hsol : IsFullyDiscreteRelaxationSol hmesh ℓ G p q r N U Φ)
+    (hsol : IsFullyDiscreteRelaxationSol T ℓ G p q r N U Φ)
     (hΦ0 : (Φ 0).isRealValued)
     {n : ℕ} (hn : n ≤ N)
     (hp : ∀ m < n, p (G.midpoint m) = p₀)
@@ -1173,7 +1172,7 @@ theorem fdRelaxation_energy_conserved
       cases m with
       | zero => exact hG 0
       | succ j => exact hG j
-    have hstep_m : IsFullyDiscreteRelaxationStep hmesh ℓ k k p₀ q₀ 0
+    have hstep_m : IsFullyDiscreteRelaxationStep T ℓ k k p₀ q₀ 0
         (U m) (U (m + 1)) (Φ m) (Φ (m + 1)) := by
       have hs := hsol m hm
       rwa [hprev, hG m, hp m (Nat.lt_succ_self m), hq m (Nat.lt_succ_self m),
@@ -1213,51 +1212,51 @@ end DiscreteEnergyBalance
 
 section StageReformulationAndInit
 
-variable {d : ℕ} [NeZero d] {Ω : Set Euc[d]} {mesh : Finset MeshSimplex[d]} {σ Q : ℝ}
+variable {d : ℕ} [NeZero d] {Ω : Set Euc[d]}
 
-/-- Runge–Kutta stage reformulation (`\eqref{FDrelax2}`, with consistent RHS `U_curr`) of the
+/-- Runge–Kutta stage reformulation (Eq. (5.1), with consistent RHS `U_curr`) of the
 constant-timestep fully-discrete relaxation scheme. -/
 @[expose]
 def IsRelaxationRKStageStep
-    (hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q) (ℓ : ℕ)
+    (T : ConformingPartition Ω) (ℓ : ℕ)
     (k p_mid q_mid r_mid : ℝ)
-    (U_curr U_half U_next Φ_curr Φ_next : ComplexDirichletFESpace hmesh ℓ) : Prop :=
-  Φ_next = (2 : ℂ) • l2Projection hmesh ℓ (fun x ↦ ((‖U_curr x‖ ^ 2 : ℝ) : ℂ)) - Φ_curr ∧
+    (U_curr U_half U_next Φ_curr Φ_next : ComplexDirichletFESpace T ℓ) : Prop :=
+  Φ_next = (2 : ℂ) • l2Projection T ℓ (fun x ↦ ((‖U_curr x‖ ^ 2 : ℝ) : ℂ)) - Φ_curr ∧
   ((1 + (k / 2) * r_mid : ℝ) : ℂ) • U_half +
-    Complex.I • (((k / 2) * p_mid : ℝ) • negDiscreteLaplacian_of_fe hmesh ℓ U_half) -
+    Complex.I • (((k / 2) * p_mid : ℝ) • negDiscreteLaplacianOfFE T ℓ U_half) -
     Complex.I • (((k / 2) * q_mid : ℝ) •
-      l2Projection hmesh ℓ (fun x ↦ Φ_next x * U_half x)) = U_curr ∧
+      l2Projection T ℓ (fun x ↦ Φ_next x * U_half x)) = U_curr ∧
   U_next = (2 : ℂ) • U_half - U_curr
 
 theorem isRelaxationRKStageStep_def
-    (hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q) (ℓ : ℕ) :
-    IsRelaxationRKStageStep hmesh ℓ =
+    (T : ConformingPartition Ω) (ℓ : ℕ) :
+    IsRelaxationRKStageStep T ℓ =
       fun (k p_mid q_mid r_mid : ℝ)
-        (U_curr U_half U_next Φ_curr Φ_next : ComplexDirichletFESpace hmesh ℓ) ↦
-        Φ_next = (2 : ℂ) • l2Projection hmesh ℓ (fun x ↦ ((‖U_curr x‖ ^ 2 : ℝ) : ℂ)) - Φ_curr ∧
+        (U_curr U_half U_next Φ_curr Φ_next : ComplexDirichletFESpace T ℓ) ↦
+        Φ_next = (2 : ℂ) • l2Projection T ℓ (fun x ↦ ((‖U_curr x‖ ^ 2 : ℝ) : ℂ)) - Φ_curr ∧
         ((1 + (k / 2) * r_mid : ℝ) : ℂ) • U_half +
-          Complex.I • (((k / 2) * p_mid : ℝ) • negDiscreteLaplacian_of_fe hmesh ℓ U_half) -
+          Complex.I • (((k / 2) * p_mid : ℝ) • negDiscreteLaplacianOfFE T ℓ U_half) -
           Complex.I • (((k / 2) * q_mid : ℝ) •
-            l2Projection hmesh ℓ (fun x ↦ Φ_next x * U_half x)) = U_curr ∧
+            l2Projection T ℓ (fun x ↦ Φ_next x * U_half x)) = U_curr ∧
         U_next = (2 : ℂ) • U_half - U_curr := rfl
 
-/-- Equivalence between the constant-timestep fully-discrete relaxation step (`\eqref{FDrelax1}`)
-and the Runge–Kutta stage step (`\eqref{FDrelax2}`) for `k ≠ 0`. -/
+/-- Equivalence between the constant-timestep fully-discrete relaxation step (Eq. (3.5))
+and the Runge–Kutta stage step (Eq. (5.1)) for `k ≠ 0`. -/
 theorem fdRelaxation_constStep_iff_rkStage
-    {hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q} {ℓ : ℕ}
+    {T : ConformingPartition Ω} {ℓ : ℕ}
     {k p_mid q_mid r_mid : ℝ} (hk : k ≠ 0)
-    {U_curr U_next Φ_curr Φ_next : ComplexDirichletFESpace hmesh ℓ} :
-    IsFullyDiscreteRelaxationStep hmesh ℓ k k p_mid q_mid r_mid
+    {U_curr U_next Φ_curr Φ_next : ComplexDirichletFESpace T ℓ} :
+    IsFullyDiscreteRelaxationStep T ℓ k k p_mid q_mid r_mid
       U_curr U_next Φ_curr Φ_next ↔
-    ∃ U_half : ComplexDirichletFESpace hmesh ℓ,
-      IsRelaxationRKStageStep hmesh ℓ k p_mid q_mid r_mid
+    ∃ U_half : ComplexDirichletFESpace T ℓ,
+      IsRelaxationRKStageStep T ℓ k p_mid q_mid r_mid
         U_curr U_half U_next Φ_curr Φ_next := by
   rw [fdRelaxation_constStep_iff hk]
   constructor
   · rintro ⟨hΦ, hU⟩
     set U_half := discreteMidpoint U_curr U_next
     refine ⟨U_half, hΦ, ?_, ?_⟩
-    · have hU_pt := fun x : Euc[d] ↦ congrArg (fun u : ComplexDirichletFESpace hmesh ℓ ↦ u x) hU
+    · have hU_pt := fun x : Euc[d] ↦ congrArg (fun u : ComplexDirichletFESpace T ℓ ↦ u x) hU
       apply DFunLike.coe_injective
       ext x
       have hx := hU_pt x
@@ -1273,9 +1272,9 @@ theorem fdRelaxation_constStep_iff_rkStage
       push_cast at hx ⊢
       have hmul : ((k : ℂ) / 2) *
           ((k : ℂ)⁻¹ * (U_next x - U_curr x) +
-            Complex.I * ((p_mid : ℂ) * negDiscreteLaplacian_of_fe hmesh ℓ U_half x) -
+            Complex.I * ((p_mid : ℂ) * negDiscreteLaplacianOfFE T ℓ U_half x) -
             Complex.I * ((q_mid : ℂ) *
-              l2Projection hmesh ℓ (fun y ↦ Φ_next y * U_half y) x) +
+              l2Projection T ℓ (fun y ↦ Φ_next y * U_half y) x) +
             (r_mid : ℂ) * ((1 / 2) * (U_next x + U_curr x))) = 0 := by
         rw [hx, mul_zero]
       have hk_c : (k : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hk
@@ -1294,7 +1293,7 @@ theorem fdRelaxation_constStep_iff_rkStage
     have hmid : discreteMidpoint U_curr U_next = U_half := by
       apply DFunLike.coe_injective
       ext x
-      have hnx := congrArg (fun u : ComplexDirichletFESpace hmesh ℓ ↦ u x) hnext
+      have hnx := congrArg (fun u : ComplexDirichletFESpace T ℓ ↦ u x) hnext
       simp only [discreteMidpoint_apply, ComplexDirichletFESpace.coe_smul_real,
         ComplexDirichletFESpace.coe_add, ComplexDirichletFESpace.coe_sub,
         ComplexDirichletFESpace.coe_smul, Pi.smul_apply, Pi.add_apply, Pi.sub_apply,
@@ -1303,8 +1302,8 @@ theorem fdRelaxation_constStep_iff_rkStage
       push_cast
       ring
     rw [hmid]
-    have hst_pt := fun x : Euc[d] ↦ congrArg (fun u : ComplexDirichletFESpace hmesh ℓ ↦ u x) hstage
-    have hnx_pt := fun x : Euc[d] ↦ congrArg (fun u : ComplexDirichletFESpace hmesh ℓ ↦ u x) hnext
+    have hst_pt := fun x : Euc[d] ↦ congrArg (fun u : ComplexDirichletFESpace T ℓ ↦ u x) hstage
+    have hnx_pt := fun x : Euc[d] ↦ congrArg (fun u : ComplexDirichletFESpace T ℓ ↦ u x) hnext
     apply DFunLike.coe_injective
     ext x
     have hsx := hst_pt x
@@ -1319,9 +1318,9 @@ theorem fdRelaxation_constStep_iff_rkStage
     have hk_c : (k : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hk
     have hmul : (2 / (k : ℂ)) *
         ((1 + (k : ℂ) / 2 * (r_mid : ℂ)) * U_half x +
-          Complex.I * ((k : ℂ) / 2 * (p_mid : ℂ) * negDiscreteLaplacian_of_fe hmesh ℓ U_half x) -
+          Complex.I * ((k : ℂ) / 2 * (p_mid : ℂ) * negDiscreteLaplacianOfFE T ℓ U_half x) -
           Complex.I * ((k : ℂ) / 2 * (q_mid : ℂ) *
-            l2Projection hmesh ℓ (fun y ↦ Φ_next y * U_half y) x) - U_curr x) = 0 := by
+            l2Projection T ℓ (fun y ↦ Φ_next y * U_half y) x) - U_curr x) = 0 := by
       rw [sub_eq_zero.mpr hsx, mul_zero]
     field_simp [hk_c] at hmul ⊢
     linear_combination hmul
@@ -1335,46 +1334,46 @@ relaxation scheme:
 4. advance from `U 0` to `U 1` using `Φ 1`. -/
 @[expose]
 def ImprovedRelaxationInit
-    (hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q) (ℓ : ℕ)
+    (T : ConformingPartition Ω) (ℓ : ℕ)
     (k p_quarter q_quarter r_quarter p_half q_half r_half : ℝ)
     (u₀ : Euc[d] → ℂ)
-    (U Φ : ℕ → ComplexDirichletFESpace hmesh ℓ) : Prop :=
-  U 0 = l2Projection hmesh ℓ u₀ ∧
-  ∃ (Φ_quarter U_quarter U_half U_stage : ComplexDirichletFESpace hmesh ℓ),
-    IsRelaxationRKStageStep hmesh ℓ (k / 2) p_quarter q_quarter r_quarter
+    (U Φ : ℕ → ComplexDirichletFESpace T ℓ) : Prop :=
+  U 0 = l2Projection T ℓ u₀ ∧
+  ∃ (Φ_quarter U_quarter U_half U_stage : ComplexDirichletFESpace T ℓ),
+    IsRelaxationRKStageStep T ℓ (k / 2) p_quarter q_quarter r_quarter
       (U 0) U_quarter U_half
-      (l2Projection hmesh ℓ (fun x ↦ ((‖u₀ x‖ ^ 2 : ℝ) : ℂ))) Φ_quarter ∧
-    Φ 1 = l2Projection hmesh ℓ (fun x ↦ ((‖U_half x‖ ^ 2 : ℝ) : ℂ)) ∧
+      (l2Projection T ℓ (fun x ↦ ((‖u₀ x‖ ^ 2 : ℝ) : ℂ))) Φ_quarter ∧
+    Φ 1 = l2Projection T ℓ (fun x ↦ ((‖U_half x‖ ^ 2 : ℝ) : ℂ)) ∧
     ((1 + (k / 2) * r_half : ℝ) : ℂ) • U_stage +
-      Complex.I • (((k / 2) * p_half : ℝ) • negDiscreteLaplacian_of_fe hmesh ℓ U_stage) -
+      Complex.I • (((k / 2) * p_half : ℝ) • negDiscreteLaplacianOfFE T ℓ U_stage) -
       Complex.I • (((k / 2) * q_half : ℝ) •
-        l2Projection hmesh ℓ (fun x ↦ Φ 1 x * U_stage x)) = U 0 ∧
+        l2Projection T ℓ (fun x ↦ Φ 1 x * U_stage x)) = U 0 ∧
     U 1 = (2 : ℂ) • U_stage - U 0
 
 /-- Under `ImprovedRelaxationInit`, `Φ 1` (`\Phi_h^{1/2}`) is automatically real-valued. -/
 theorem improvedRelaxationInit_phi_one_isRealValued
-    {hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q} {ℓ : ℕ}
+    {T : ConformingPartition Ω} {ℓ : ℕ}
     {k p_quarter q_quarter r_quarter p_half q_half r_half : ℝ}
-    {u₀ : Euc[d] → ℂ} {U Φ : ℕ → ComplexDirichletFESpace hmesh ℓ}
-    (hinit : ImprovedRelaxationInit hmesh ℓ k p_quarter q_quarter r_quarter
+    {u₀ : Euc[d] → ℂ} {U Φ : ℕ → ComplexDirichletFESpace T ℓ}
+    (hinit : ImprovedRelaxationInit T ℓ k p_quarter q_quarter r_quarter
       p_half q_half r_half u₀ U Φ) :
     (Φ 1).isRealValued := by
   obtain ⟨_, _, _, U_half, _, _, hΦ1, _, _⟩ := hinit
   rw [hΦ1]
-  exact l2Projection_isRealValued hmesh ℓ (.of_forall fun _ ↦ Complex.ofReal_im _)
+  exact l2Projection_isRealValued T ℓ (.of_forall fun _ ↦ Complex.ofReal_im _)
 
 /-- Under `ImprovedRelaxationInit` followed by constant-timestep relaxation steps for
 `1 ≤ n < N`, `Φ n` is real-valued for all `1 ≤ n ≤ N`, so Lemmas 3.1 and 3.2 apply at every
 step `n ≥ 1`. -/
 theorem improvedRelaxationInit_phi_isRealValued
-    {hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q} {ℓ : ℕ}
+    {T : ConformingPartition Ω} {ℓ : ℕ}
     {k p_quarter q_quarter r_quarter p_half q_half r_half : ℝ} (hk : k ≠ 0)
     {u₀ : Euc[d] → ℂ} {p q r : ℝ → ℝ} {N : ℕ}
-    {U Φ : ℕ → ComplexDirichletFESpace hmesh ℓ}
-    (hinit : ImprovedRelaxationInit hmesh ℓ k p_quarter q_quarter r_quarter
+    {U Φ : ℕ → ComplexDirichletFESpace T ℓ}
+    (hinit : ImprovedRelaxationInit T ℓ k p_quarter q_quarter r_quarter
       p_half q_half r_half u₀ U Φ)
     (hsteps : ∀ n, 1 ≤ n → n < N →
-      IsFullyDiscreteRelaxationStep hmesh ℓ k k (p n) (q n) (r n)
+      IsFullyDiscreteRelaxationStep T ℓ k k (p n) (q n) (r n)
         (U n) (U (n + 1)) (Φ n) (Φ (n + 1))) :
     ∀ n, 1 ≤ n → n ≤ N → (Φ n).isRealValued := by
   have hk2 : k + k ≠ 0 := by
@@ -1393,32 +1392,35 @@ theorem improvedRelaxationInit_phi_isRealValued
       exact phi_next_isRealValued_of_step hk hk2 (hsteps m hm1 hmN) (ih hm1 (Nat.le_of_lt hmN))
 
 /-- **Non-vacuity witness**: constructs a nontrivial damped step of the fully-discrete relaxation
-scheme on `ComplexDirichletFESpace hmesh 2` in `1D` (`U_curr ≠ 0`, `U_next ≠ 0`, `k = 1`, `r = 1`),
+scheme on `ComplexDirichletFESpace (.simplicial hmesh) 2` in `1D`
+(`U_curr ≠ 0`, `U_next ≠ 0`, `k = 1`, `r = 1`),
 jointly satisfying all hypotheses of Lemmas 3.1 and 3.2 together with nontrivial mass decay. -/
 theorem exists_nontrivial_fdRelaxation_step :
     ∃ (Ω : Set Euc[1]) (mesh : Finset MeshSimplex[1]) (σ Q : ℝ)
       (hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q)
-      (U_curr U_next Φ_curr Φ_next : ComplexDirichletFESpace hmesh 2),
+      (U_curr U_next Φ_curr Φ_next : ComplexDirichletFESpace (.simplicial hmesh) 2),
       U_curr ≠ 0 ∧ U_next ≠ 0 ∧
       Φ_curr.isRealValued ∧ Φ_next.isRealValued ∧
-      IsFullyDiscreteRelaxationStep hmesh 2 1 1 0 0 1 U_curr U_next Φ_curr Φ_next ∧
+      IsFullyDiscreteRelaxationStep (.simplicial hmesh) 2 1 1 0 0 1
+        U_curr U_next Φ_curr Φ_next ∧
       discreteMass U_next < discreteMass U_curr := by
   obtain ⟨Ω, mesh, σ, Q, hmesh, _, hcomplex⟩ := exists_nonempty_realDirichletFESpace_1d
   obtain ⟨a, b, hne⟩ := hcomplex
-  obtain ⟨U_curr, hU_curr⟩ : ∃ u : ComplexDirichletFESpace hmesh 2, u ≠ 0 := by
+  obtain ⟨U_curr, hU_curr⟩ : ∃ u : ComplexDirichletFESpace (.simplicial hmesh) 2, u ≠ 0 := by
     by_cases ha : a = 0
     · exact ⟨b, fun hb ↦ hne (ha.trans hb.symm)⟩
     · exact ⟨a, ha⟩
-  let U_next : ComplexDirichletFESpace hmesh 2 := ((1 / 3 : ℝ) : ℂ) • U_curr
-  let Φ_curr : ComplexDirichletFESpace hmesh 2 :=
-    l2Projection hmesh 2 (fun x ↦ ((‖U_curr x‖ ^ 2 : ℝ) : ℂ))
+  let U_next : ComplexDirichletFESpace (.simplicial hmesh) 2 := ((1 / 3 : ℝ) : ℂ) • U_curr
+  let Φ_curr : ComplexDirichletFESpace (.simplicial hmesh) 2 :=
+    l2Projection (.simplicial hmesh) 2 (fun x ↦ ((‖U_curr x‖ ^ 2 : ℝ) : ℂ))
   have hU_next : U_next ≠ 0 := by
     intro h0
     have hcoeff : ((1 / 3 : ℝ) : ℂ) ≠ 0 := by norm_num
     exact hU_curr ((smul_eq_zero.mp h0).resolve_left hcoeff)
   have hΦ : Φ_curr.isRealValued :=
-    l2Projection_isRealValued hmesh 2 (.of_forall fun _ ↦ Complex.ofReal_im _)
-  have hstep : IsFullyDiscreteRelaxationStep hmesh 2 1 1 0 0 1 U_curr U_next Φ_curr Φ_curr := by
+    l2Projection_isRealValued (.simplicial hmesh) 2 (.of_forall fun _ ↦ Complex.ofReal_im _)
+  have hstep : IsFullyDiscreteRelaxationStep (.simplicial hmesh) 2 1 1 0 0 1
+      U_curr U_next Φ_curr Φ_curr := by
     refine ⟨?_, ?_⟩
     · apply DFunLike.coe_injective
       ext x

@@ -24,7 +24,8 @@ sources:
     url: "https://arxiv.org/abs/2402.05657"
     source_category: "arxiv"
     arxiv: "2402.05657"
-    doi: "10.1016/j"
+    arxiv_version: "v1"
+    doi: "10.1016/j.disc.2024.114381"
 
 related_formalizations:
   - id: "https://github.com/leanprover-community/mathlib4"
@@ -40,9 +41,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

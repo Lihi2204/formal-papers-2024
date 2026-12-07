@@ -1,5 +1,7 @@
 # Formalization of *Dynamical system describing cloud of particles in relativistic and non-relativistic framework* (`arXiv:2412.20791v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record statement discrepancies identified while formalizing Robert Stańczy and Dorota Bors, *Dynamical system describing cloud of particles in relativistic and non-relativistic framework* (`arXiv:2412.20791v1`, `pde04-arxiv.tex`). All counterexamples referenced below are formalized on genuine planar ODE and real-analytic carriers in [`Papers/arxiv_2412_20791/Errata.lean`](Papers/arxiv_2412_20791/Errata.lean).

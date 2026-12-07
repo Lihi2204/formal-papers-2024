@@ -1,5 +1,7 @@
 # Formalization of *Joseph Wolstenholme and the Trigonometry of Tetrahedra* (`arXiv:2401.13188v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory formalizes in Lean 4 the mathematical results from Daniil Rudenko's paper *Joseph Wolstenholme and the Trigonometry of Tetrahedra* (`arXiv:2401.13188v1`), including the cross-ratio identities, Wolstenholme's theorem (with a typographical index discrepancy in the third denominator repaired and documented in [Formalization Notes](#formalization-notes)), and *Educational Times* Problems 7425, 7509, 13521, and 13605.
 
 The cleared-denominator polynomial/trigonometric identities (`cos_edgeDihedralAngle_add_sub_eq_linear`, `theoremWolstenholme_proportional`, `problem13521_cleared`, `problem13605_identity`, `problem13605_cleared`) hold unconditionally for every nondegenerate Euclidean tetrahedron `T : Affine.Simplex ℝ P 3`; the fraction forms include the sharp non-vanishing denominator hypotheses (nonzero sum/difference cosines in `theoremWolstenholme`, distinct opposite dihedral angles in `problem13521`, and distinct opposite edge lengths in `problem13605`), and the field cross-ratio lemma `paperCrossRatioInf_half_add_inv_eq` includes `(2 : K) ≠ 0`.

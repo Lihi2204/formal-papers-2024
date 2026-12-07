@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dmitry Bryukhov, "Potential Vector Fields
    in $\mathbb R^3$ and $\alpha$-Meridional Mappings of the Second Kind $(\alpha \in \mathbb R)$",
-   arXiv:2412.19536, https://arxiv.org/abs/2412.19536. Original paper copyright (c) 2024 the
+   arXiv:2412.19536v2, https://arxiv.org/abs/2412.19536. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -53,7 +53,7 @@ $(\alpha \in \mathbb{R})$"* (`arXiv:2412.19536v2`, `Bryukhov-arXiv-15Sep26-3D.te
   `radiallyHolomorphic_nonvacuity_witness`: primitives, GASPT potentials, anti-holomorphic
   characterization via $\partial_{\mathrm{rad}}$, reversed functions $I G = -\hat{g} + I g$
   (Proposition 7) and their radial derivatives, orthogonality of streamlines and equipotential
-  lines, linear superpositions (Corollary 1), the reduced-quaternion ODE $\dot{x} = \overline{F(x)}$
+  lines, linear superpositions (Corollary 8), the reduced-quaternion ODE $\dot{x} = \overline{F(x)}$
   (`Petr-4`), and a concrete non-vacuity witness.
 
 ## Source correspondence
@@ -66,11 +66,11 @@ $(\alpha \in \mathbb{R})$"* (`arXiv:2412.19536v2`, `Bryukhov-arXiv-15Sep26-3D.te
   - Primitives, potentials, reversed functions, orthogonality, superpositions & quaternion ODE
     (lines 1756–1842): Definitions 27–28 (`primitive`),
     `isRadiallyAntiHolomorphicOn_iff_radialDerivOp_eq_zero`, Proposition 7 (`L1791`),
-    `radialDerivOp_reversed`, streamline–equipotential orthogonality (`L1820–1821`), Corollary 1
+    `radialDerivOp_reversed`, streamline–equipotential orthogonality (`L1820–1821`), Corollary 8
     (`L1823`, `invar`, conjugate velocity fields), and `Petr-4` (`L1832–1842`).
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open Matrix Polynomial Set
@@ -97,12 +97,13 @@ private theorem contDiff_complexEmbed2 :
 
 /-- The real $\mathbb{R}$-algebra embedding $\mathbb{C} \to \mathbb{H}$ sending $a + b i \mapsto
 a + b I(x)$ for any fixed unit imaginary direction $I(x)$ ($I(x)^2 = -1$). -/
-def embedComplexToQuat (x : Vec3) (z : ℂ) : Quaternion ℝ :=
+@[expose] def embedComplexToQuat (x : Vec3) (z : ℂ) : Quaternion ℝ :=
   (z.re : Quaternion ℝ) + radialImagUnit x * (z.im : Quaternion ℝ)
 
 /-- Unfolding lemma for `embedComplexToQuat`. -/
 theorem embedComplexToQuat_def (x : Vec3) (z : ℂ) :
-    embedComplexToQuat x z = (z.re : Quaternion ℝ) + radialImagUnit x * (z.im : Quaternion ℝ) := rfl
+    embedComplexToQuat x z =
+      (z.re : Quaternion ℝ) + radialImagUnit x * (z.im : Quaternion ℝ) := by rfl
 
 @[simp, grind =]
 theorem embedComplexToQuat_zero (x : Vec3) : embedComplexToQuat x 0 = 0 := by
@@ -229,31 +230,31 @@ theorem complexHolomorphic_radialQuat_and_deriv (f : ℂ → ℂ) {p : Vec2}
   simp [embedComplexToQuat, z]
 
 /-- Meridian complex coordinate $z(x) = x_0 + i \rho$ as a function on `Vec3`. -/
-def radialComplexZ (x : Vec3) : ℂ := (x 0 : ℂ) + (cylRho x : ℂ) * Complex.I
+@[expose] def radialComplexZ (x : Vec3) : ℂ := (x 0 : ℂ) + (cylRho x : ℂ) * Complex.I
 
 /-- Radial power function $x^n = r^n(\cos n\varphi + I \sin n\varphi)$ (equivalently
 $(\mathrm{reducedQuat}\,x)^n$) on `Vec3`. -/
-def radialPow (n : ℕ) (x : Vec3) : Quaternion ℝ := (reducedQuat x) ^ n
+@[expose] def radialPow (n : ℕ) (x : Vec3) : Quaternion ℝ := (reducedQuat x) ^ n
 
 /-- Integer radial power function $x^n = r^n(\cos n\varphi + I \sin n\varphi)$ (equivalently
 $(\mathrm{reducedQuat}\,x)^n$ for $n \in \mathbb{Z}$) on `Vec3`. -/
-def radialZPow (n : ℤ) (x : Vec3) : Quaternion ℝ := (reducedQuat x) ^ n
+@[expose] def radialZPow (n : ℤ) (x : Vec3) : Quaternion ℝ := (reducedQuat x) ^ n
 
 /-- Radial exponential function $e^x = e^{x_0}(\cos \rho + I \sin \rho)$ on `Vec3`. -/
-def radialExp (x : Vec3) : Quaternion ℝ :=
+@[expose] def radialExp (x : Vec3) : Quaternion ℝ :=
   embedComplexToQuat x (Complex.exp (radialComplexZ x))
 
 /-- Radial cosine $\cos x = \frac{1}{2}(e^{Ix} + e^{-Ix})$ on `Vec3`. -/
-def radialCos (x : Vec3) : Quaternion ℝ :=
+@[expose] def radialCos (x : Vec3) : Quaternion ℝ :=
   embedComplexToQuat x (Complex.cos (radialComplexZ x))
 
 /-- Radial sine $\sin x = -\frac{I}{2}(e^{Ix} - e^{-Ix})$ on `Vec3`. -/
-def radialSin (x : Vec3) : Quaternion ℝ :=
+@[expose] def radialSin (x : Vec3) : Quaternion ℝ :=
   embedComplexToQuat x (Complex.sin (radialComplexZ x))
 
 /-- Radial logarithm $\ln x = \ln r + I \varphi$ on `Vec3` off the nonpositive axis
 (via principal complex log of $x_0 + i \rho$). -/
-def radialLog (x : Vec3) : Quaternion ℝ :=
+@[expose] def radialLog (x : Vec3) : Quaternion ℝ :=
   embedComplexToQuat x (Complex.log (radialComplexZ x))
 
 private theorem embedComplexToQuat_radialComplexZ {x : Vec3} (hx : 0 < cylRho x) :
@@ -562,7 +563,8 @@ theorem elementary_radial_zpow_holomorphic_and_deriv {Λ : Set Vec3}
 
 /-- Radially holomorphic primitive $G = g + I \hat{g}$ of $F = u_0 + I u_\rho$ in $\Lambda$:
 both are radially holomorphic in $\Lambda$ and $\partial_{\mathrm{rad}} G = F$. -/
-def IsRadiallyHolomorphicPrimitiveOn (g gHat u₀ uRho : Vec2 → ℝ) (Λ : Set Vec3) : Prop :=
+@[expose] def IsRadiallyHolomorphicPrimitiveOn (g gHat u₀ uRho : Vec2 → ℝ) (Λ : Set Vec3) :
+    Prop :=
   IsRadiallyHolomorphicOn g gHat Λ ∧ IsRadiallyHolomorphicOn u₀ uRho Λ ∧
     ∀ x ∈ Λ, radialDerivOp g gHat x = radialQuatFunc u₀ uRho x
 
@@ -570,12 +572,13 @@ def IsRadiallyHolomorphicPrimitiveOn (g gHat u₀ uRho : Vec2 → ℝ) (Λ : Set
 theorem isRadiallyHolomorphicPrimitiveOn_def (g gHat u₀ uRho : Vec2 → ℝ) (Λ : Set Vec3) :
     IsRadiallyHolomorphicPrimitiveOn (g := g) (gHat := gHat) (u₀ := u₀) (uRho := uRho) Λ ↔
       IsRadiallyHolomorphicOn g gHat Λ ∧ IsRadiallyHolomorphicOn u₀ uRho Λ ∧
-        ∀ x ∈ Λ, radialDerivOp g gHat x = radialQuatFunc u₀ uRho x := Iff.rfl
+        ∀ x ∈ Λ, radialDerivOp g gHat x = radialQuatFunc u₀ uRho x := by exact Iff.rfl
 
 /-- Radially holomorphic potential $G = g + I \hat{g}$ in $\Lambda$ associated with the $\alpha = 1$
 meridional velocity field $(V_0, V_\rho)$ (`IsMeridionalVel1PairOn` with $u_0 = V_0$,
 $u_\rho = -V_\rho$). -/
-def IsRadiallyHolomorphicPotentialOn (g gHat V₀ VRho : Vec2 → ℝ) (Λ : Set Vec3) : Prop :=
+@[expose] def IsRadiallyHolomorphicPotentialOn (g gHat V₀ VRho : Vec2 → ℝ) (Λ : Set Vec3) :
+    Prop :=
   IsRadiallyHolomorphicPrimitiveOn (g := g) (gHat := gHat)
     (u₀ := V₀) (uRho := fun p ↦ -VRho p) Λ ∧
     IsMeridionalVel1PairOn V₀ VRho (meridianMap '' Λ)
@@ -585,18 +588,18 @@ theorem isRadiallyHolomorphicPotentialOn_def (g gHat V₀ VRho : Vec2 → ℝ) (
     IsRadiallyHolomorphicPotentialOn (g := g) (gHat := gHat) (V₀ := V₀) (VRho := VRho) Λ ↔
       IsRadiallyHolomorphicPrimitiveOn (g := g) (gHat := gHat)
         (u₀ := V₀) (uRho := fun p ↦ -VRho p) Λ ∧
-        IsMeridionalVel1PairOn V₀ VRho (meridianMap '' Λ) := Iff.rfl
+        IsMeridionalVel1PairOn V₀ VRho (meridianMap '' Λ) := by exact Iff.rfl
 
 /-- Derivative relation: $F = u_0 + I u_\rho$ is the first derivative of $G = g + I \hat{g}$ on
 $\Lambda$. -/
-def IsRadiallyHolomorphicDerivOn (u₀ uRho g gHat : Vec2 → ℝ) (Λ : Set Vec3) : Prop :=
+@[expose] def IsRadiallyHolomorphicDerivOn (u₀ uRho g gHat : Vec2 → ℝ) (Λ : Set Vec3) : Prop :=
   IsRadiallyHolomorphicPrimitiveOn (g := g) (gHat := gHat) (u₀ := u₀) (uRho := uRho) Λ
 
 /-- Unfolding lemma for `IsRadiallyHolomorphicDerivOn`. -/
 theorem isRadiallyHolomorphicDerivOn_def (u₀ uRho g gHat : Vec2 → ℝ) (Λ : Set Vec3) :
     IsRadiallyHolomorphicDerivOn (u₀ := u₀) (uRho := uRho) (g := g) (gHat := gHat) Λ ↔
       IsRadiallyHolomorphicPrimitiveOn (g := g) (gHat := gHat) (u₀ := u₀) (uRho := uRho) Λ :=
-  Iff.rfl
+  by exact Iff.rfl
 
 /-- Every radially holomorphic function $G = g + I \hat{g}$ on $\Lambda$ has first radial
 derivative $F = \partial_{x_0} g + I \partial_{x_0} \hat{g}$ and is a radially holomorphic
@@ -661,6 +664,10 @@ theorem isRadiallyAntiHolomorphicOn_iff_radialDerivOp_eq_zero
 /-- Reversed pair $(-\hat{g}, g)$ corresponding to $\Theta = I G = -\hat{g} + I g$. -/
 def reversedRadialPair (g gHat : Vec2 → ℝ) : (Vec2 → ℝ) × (Vec2 → ℝ) :=
   (fun p ↦ -gHat p, g)
+
+/-- Unfolding lemma for `reversedRadialPair`. -/
+theorem reversedRadialPair_def (g gHat : Vec2 → ℝ) :
+    reversedRadialPair g gHat = (fun p ↦ -gHat p, g) := by rfl
 
 /-- Algebraic identity $I(x) \cdot G(x) = -\hat{g}(x_0, \rho) + I(x)\, g(x_0, \rho)$ off the
 $x_0$-axis. -/
@@ -796,7 +803,7 @@ theorem isRadiallyHolomorphicOn_linear_superposition
       pd_lin 0 hp_mem hgHat1_c1 hgHat2_c1, pd_lin 1 hp_mem hg1_c1 hg2_c1]
     ext <;> simp [div_eq_mul_inv] <;> ring
 
-/-- Corollary 1 (`Bryukhov-arXiv-15Sep26-3D.tex` lines 1823–1830): any linear superposition
+/-- Corollary 8 (`Bryukhov-arXiv-15Sep26-3D.tex` lines 1823–1830): any linear superposition
 $c_1 G + c_2 (I G)$ of a radially holomorphic function $G = g + I \hat{g}$ and its reversed
 function $I G = -\hat{g} + I g$ yields a radially holomorphic GASPT potential on $\Lambda$. -/
 theorem isRadiallyHolomorphicPotentialOn_superposition_reversed

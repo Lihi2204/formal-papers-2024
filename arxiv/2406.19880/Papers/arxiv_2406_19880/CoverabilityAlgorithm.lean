@@ -479,12 +479,12 @@ theorem lem_constructCE {L : Type u} {Γ : Type v} {P : Type w} {d : ℕ}
   exact isNonSpuriousCover_iff.mpr
     ⟨w, fun l => le_trans ((AbsConfig.le_iff.mp hτₘ_le).1 l) (hcov_k l)⟩
 
-/-- **Combined Soundness and Completeness of Algorithm 1**: under unit updates and unit-separated
-thresholds, `CS(A)` covers `ERR` if and only if `errGraph` contains a non-spurious error path. -/
+/-- **Combined Soundness and Completeness of Algorithm 1**: under unit updates and interval
+integer-nonemptiness, `CS(A)` covers `ERR` iff `errGraph` has a non-spurious error path. -/
 theorem paramCC_sound_and_complete {L : Type u} {Γ : Type v} {P : Type w} {d : ℕ}
     [Fintype L] [DecidableEq L] [Fintype Γ] [DecidableEq Γ] [Fintype P]
     {A : ThresholdAutomaton L Γ P} {N : (P → ℕ) → ℕ} {D : ThresholdDomain P d}
-    (hcov : D.CoversTA A) (hsep : D.UnitSeparated A.resilience) (hunit : A.UnitUpdates)
+    (hcov : D.CoversTA A) (hnonempty : D.IntervalsNonempty A.resilience) (hunit : A.UnitUpdates)
     (ERR : Finset (AbsConfig L Γ d)) :
     (∃ σ : Config L Γ P, ReachableCS A N σ ∧
       σ.toAbsConfig D ∈ (upperClosure (ERR : Set (AbsConfig L Γ d)) : Set _)) ↔
@@ -495,14 +495,14 @@ theorem paramCC_sound_and_complete {L : Type u} {Γ : Type v} {P : Type w} {d : 
   constructor
   · rintro ⟨σ, hreach, herr⟩
     obtain ⟨σ₀, rs, ss, hcs⟩ := reachableCS_iff_exists_path.mp hreach
-    obtain ⟨hacs, w, hw_last⟩ := cs_path_to_acs_nonspurious hcov hsep hunit hcs
+    obtain ⟨hacs, w, hw_last⟩ := cs_path_to_acs_nonspurious hcov hnonempty hunit hcs
     have hns : IsNonSpuriousCover A N D (rs.map D.absRule)
         ((ss.map (Config.toAbsConfig D)).map AbsConfig.g) (σ.toAbsConfig D).k :=
       isNonSpuriousCover_iff.mpr ⟨w, fun l => by rw [hw_last]; exact le_rfl⟩
     obtain ⟨τ₀, τₘ, τs, hpath, _, hns'⟩ := lem_constructCE hacs herr hns
     exact ⟨τ₀, rs.map D.absRule, τₘ, τs, hpath, hns'⟩
   · rintro ⟨σ₀, rs, σₘ, ss, hpath, hns⟩
-    exact cor_paramCC_sound hcov hsep.strictlyOrdered hpath hns
+    exact cor_paramCC_sound hcov hnonempty.strictlyOrdered hpath hns
 
 /-! ### Termination Properties & Repaired Theorem 1 (`th:ParamCC-Term`) -/
 
@@ -1211,22 +1211,19 @@ private lemma exec_append {S : Type u} {Lab : Type v} {lts : Cslib.LTS S Lab}
     (h₁ : lts.Execution s₁ rs₁ s₂ ss₁) (h₂ : lts.Execution s₂ rs₂ s₃ ss₂) :
     lts.Execution s₁ (rs₁ ++ rs₂) s₃ (ss₁ ++ ss₂.tail) := by
   induction h₁ with
-  | refl =>
-    cases h₂ with
-    | refl => exact .refl _
-    | stepL htr h' => exact .stepL htr h'
+  | refl => cases h₂ with | refl => exact .refl _ | stepL htr h' => exact .stepL htr h'
   | stepL htr _ ih => exact .stepL htr (ih h₂)
 
 /-- **Repaired Theorem 1 (`th:ParamCC-Term`)**: for every monotone (`uv ≥ 0, τ = ∅`) control-flow
-acyclic threshold automaton with unit updates and unit-separated thresholds, `CS(A)` covers `ERR`
-if and only if `paramCCErrGraph` contains a non-spurious error path of length at most
+acyclic threshold automaton with unit updates and interval integer-nonemptiness, `CS(A)` covers
+`ERR` if and only if `paramCCErrGraph` contains a non-spurious error path of length at most
 `monotoneAcyclicBound A d * |(paramCCVisitedConfigs (A.toAbsTA D) ERR)|`.
 Consequently, bounded-depth exploration of `errGraph` up to this explicit bound is a terminating,
 sound, and complete decision procedure for general parameterized coverability. -/
 theorem th_paramCC_term_repaired {L : Type u} {Γ : Type v} {P : Type w} {d : ℕ}
     [Fintype L] [DecidableEq L] [Fintype Γ] [DecidableEq Γ] [Fintype P]
     {A : ThresholdAutomaton L Γ P} {N : (P → ℕ) → ℕ} {D : ThresholdDomain P d}
-    (hcov : D.CoversTA A) (hsep : D.UnitSeparated A.resilience) (hunit : A.UnitUpdates)
+    (hcov : D.CoversTA A) (hnonempty : D.IntervalsNonempty A.resilience) (hunit : A.UnitUpdates)
     (hmono : A.IsMonotone) (hacyc : A.ControlFlowAcyclic)
     (ERR : Finset (AbsConfig L Γ d)) :
     (∃ σ : Config L Γ P, ReachableCS A N σ ∧
@@ -1239,12 +1236,12 @@ theorem th_paramCC_term_repaired {L : Type u} {Γ : Type v} {P : Type w} {d : �
       IsNonSpuriousCover A N D rs (ss.map AbsConfig.g) σₘ.k := by
   constructor
   · rintro ⟨σₘ, hreach, herr⟩
-    have hord := hsep.strictlyOrdered
+    have hord := hnonempty.strictlyOrdered
     obtain ⟨σ₀, crs0, css0, hcs0⟩ := reachableCS_iff_exists_path.mp hreach
     obtain ⟨hinit, hex0⟩ := csPath_iff.mp hcs0
     have hadm : A.Admissible σ₀.p := (isInitialConfig_iff.mp hinit).1
     obtain ⟨run, hrun_len⟩ :=
-      monotone_acyclic_compress hcov hsep hunit hmono hacyc hadm hex0
+      monotone_acyclic_compress hcov hnonempty hunit hmono hacyc hadm hex0
     obtain ⟨τₘ, hτₘ_err, hτₘ_le⟩ := mem_upperClosure.mp herr
     have hτₘ_v : τₘ ∈ paramCCVisitedConfigs (A.toAbsTA D) ERR :=
       (paramCCIter_invariants (A.toAbsTA D) ERR _).2.1 hτₘ_err
@@ -1493,6 +1490,6 @@ theorem th_paramCC_term_repaired {L : Type u} {Γ : Type v} {P : Type w} {d : �
     refine ⟨τ₀, rs, τₘ, ss, ?_, errGraphPath_iff.mpr ⟨hτ₀_init, hτₘ_err, hexEG⟩, hns⟩
     exact le_trans hlen_rs (Nat.mul_le_mul_right _ hrun_len)
   · rintro ⟨σ₀, rs, σₘ, ss, _, hpath, hns⟩
-    exact cor_paramCC_sound hcov hsep.strictlyOrdered hpath hns
+    exact cor_paramCC_sound hcov hnonempty.strictlyOrdered hpath hns
 
 end Papers.arxiv_2406_19880

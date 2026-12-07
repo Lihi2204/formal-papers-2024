@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anastasios Tsiamis, Aren Karapetyan,
    Yueshan Li, Efe C. Balta, John Lygeros, "Predictive Linear Online Tracking for Unknown
-   Targets", arXiv:2402.10036 (v1), https://arxiv.org/abs/2402.10036. Original paper copyright
+   Targets", arXiv:2402.10036 (v3), https://arxiv.org/abs/2402.10036. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,10 +20,10 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import TauCeti.Analysis.Matrix.L2OpNorm
 
 /-!
-# Counterexamples for Source Discrepancies (`arXiv:2402.10036v1`)
+# Counterexamples for Source Discrepancies (`arXiv:2402.10036v3`)
 
 Genuine-carrier counterexamples on canonical `Matrix` / `Fin` types under all standing and local
-assumptions of `arXiv:2402.10036v1` (proved under standard Lean axioms), witnessing every item in
+assumptions of `arXiv:2402.10036v3` (proved under standard Lean axioms), witnessing every item in
 `README.md#formalization-notes`: Prop. B.1 (`counterexample_propRho_not_pos`), App. B.2
 (`counterexample_disturbedLQR_converse_sign`), Lem. 4.4 (`counterexample_pdl_sign_and_truncation`),
 Lem. D.2 (`counterexample_lemmaD2_sqrt_p`), Thm. D.1 at $T=0$ (`counterexample_thmD1_T_zero`),

@@ -1,14 +1,16 @@
-# Maximal Number of Skew Lines on Fermat Surfaces (`arXiv:2403.15666v1`)
+# Maximal Number of Skew Lines on Fermat Surfaces (`arXiv:2403.15666v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-All notes below pertain strictly to the compiled text of Sally Andria, Jacqueline Rojas, and Wállace Mangueira, *Maximal number of Skew lines on Fermat Surfaces*, `arXiv:2403.15666v1` (`main.tex`, lines 1–1475). None of these typographical discrepancies affect the main classification theorem (Theorem 4.7), which holds exactly as stated.
+All notes below pertain strictly to the compiled text of Sally Andria, Jacqueline Rojas, and Wállace Mangueira, *Maximal number of Skew lines on Fermat Surfaces*, `arXiv:2403.15666v2` (`main.tex`, lines 1–1475). None of these typographical discrepancies affect the main classification theorem (Theorem 4.7), which holds exactly as stated.
 
 ---
 
 ### 1. Difference-Index Orientation in Proposition 1.2(a) (`s = 1`) and Downstream `C⁰` Tables
 
-- **Compiled source location (`arXiv:2403.15666v1`)**:
+- **Compiled source location (`arXiv:2403.15666v2`)**:
   - Section 1, Proposition 1.2 (item `(a)` for `s = 1`, `main.tex` line 241), where the incidence condition under equation `(1.0.1)` (`main.tex` lines 156–168) is written as $L^0_{a,b} \cap L^1_{k,i} \ne \emptyset \iff b - a \equiv_d k$.
   - Downstream uses of $\varphi_{d,-}(k,i) = r_d(i - k)$ for $L^0 \cap L^1$ disjointness in Section 2, Corollary 2.6(a) (`main.tex` lines 386–387), Example 2.8 (`main.tex` lines 408–421), Section 4, Example 4.2 (`main.tex` lines 718–732), and Section 4, Example 4.3 for $d = 11$ (`main.tex` lines 791–804).
 - **Mathematical explanation**:
@@ -39,7 +41,7 @@ All notes below pertain strictly to the compiled text of Sally Andria, Jacquelin
 
 ### 2. Displayed Index Formulas for `C⁰` and `C¹` in Proposition 4.5 (`d = 4k + 3`, `k ≥ 3`)
 
-- **Compiled source location (`arXiv:2403.15666v1`)**:
+- **Compiled source location (`arXiv:2403.15666v2`)**:
   - Section 4, Proposition 4.5 (`main.tex` lines 1208–1233), for $d = 2n + 1$ with $n = 2k + 1$ ($d = 4k + 3$) and $k \ge 3$.
 - **Mathematical explanation**:
   In the displayed formulas of Proposition 4.5:
@@ -71,7 +73,7 @@ All notes below pertain strictly to the compiled text of Sally Andria, Jacquelin
 - **Title**: Maximal number of Skew lines on Fermat Surfaces
 - **Authors**: Sally Andria, Jacqueline Rojas, and Wállace Mangueira
 - **Copyright**: Copyright © 2024 Sally Andria, Jacqueline Rojas, and Wállace Mangueira (retained under the Creative Commons Attribution 4.0 International License)
-- **Source**: [https://arxiv.org/abs/2403.15666v1](https://arxiv.org/abs/2403.15666v1) (`arXiv:2403.15666v1`, 2024-03-22)
+- **Source**: [https://arxiv.org/abs/2403.15666v2](https://arxiv.org/abs/2403.15666v2) (`arXiv:2403.15666v2`, 2024-03-22)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The original preprint is licensed without warranties of any kind, as set forth in Section 5 (Disclaimer of Warranties and Limitation of Liability) of the CC BY 4.0 legal code ([https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv-2403.15666.lean` and `Papers/arxiv-2403.15666/`, together with `README.md`, constitute an AI-generated formalization adapted from `arXiv:2403.15666v1` in which the mathematical definitions, lemmas, propositions, examples, corollaries, and theorems are translated and machine-checked in Lean 4 (including statement repairs documented in `## Formalization Notes`). No endorsement by, or affiliation with, the original authors or copyright holders is implied.
@@ -80,7 +82,7 @@ All notes below pertain strictly to the compiled text of Sally Andria, Jacquelin
 
 ## Mathematical Scope
 
-This directory provides a `sorry`-free formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of the entire compiled text of `arXiv:2403.15666v1`. No external `megatheorem` axioms or unproven conjecture hypotheses are used.
+This directory provides a `sorry`-free formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of the entire compiled text of `arXiv:2403.15666v2`. No external `megatheorem` axioms or unproven conjecture hypotheses are used.
 
 For each integer degree $d \ge 3$, the complex projective Fermat surface
 $$
@@ -102,13 +104,13 @@ The formalization establishes:
    \end{cases}
    $$
 
-See `## Formalization Notes` for two statement discrepancies in `arXiv:2403.15666v1` (the sign orientation $a - b \equiv k \pmod d$ vs. $b - a \equiv k \pmod d$ in Proposition 1.2(a) for $s = 1$, and the displayed index formulas for $\mathrm{C}^0$ and $\mathrm{C}^1$ in Proposition 4.5), each accompanied by compiling Lean counterexamples and amended statements.
+See `## Formalization Notes` for two statement discrepancies in `arXiv:2403.15666v2` (the sign orientation $a - b \equiv k \pmod d$ vs. $b - a \equiv k \pmod d$ in Proposition 1.2(a) for $s = 1$, and the displayed index formulas for $\mathrm{C}^0$ and $\mathrm{C}^1$ in Proposition 4.5), each accompanied by compiling Lean counterexamples and amended statements.
 
 ---
 
 ## Module Structure & Source Mapping
 
-| Module | Source Sections & Items (`arXiv:2403.15666v1`) | Key Declarations |
+| Module | Source Sections & Items (`arXiv:2403.15666v2`) | Key Declarations |
 |:--- |:--- |:--- |
 | `Papers/arxiv_2403_15666/Defs.lean` | Section 1 eq. (1.0.1); Section 2 definitions & Proposition 2.2 carriers | `IsProjectiveLine`, `fermatSurfacePoly`, `isSmoothHypersurfaceForm_fermatSurfacePoly`, `fermatSurface`, `fermatLines`, `fermatLine0`, `fermatLine1`, `fermatLine2`, `fermatFamily`, `fermatColumn`, `IsSkewFamily`, `IsSkewFamilyIn`, `fermatMaxSkew`, `psiMap`, `phiPlusMap`, `phiMinusMap`, `phiRevMinusMap`, `diagFamily12`, `diagFamily0Plus`, `diagFamily0Minus`, `linePairs` |
 | `Papers/arxiv_2403_15666/LineClassification.lean` | Section 1, Proposition 1.1 | `fermatFamily0_eq_setOf_inter_refLineXY`, `fermatFamily1_union_fermatFamily2_eq_setOf_disjoint_refLineXY`, `pairwiseDisjoint_fermatFamily`, `fermatLines_eq_union`, `finite_fermatLines`, `ncard_fermatLines` |

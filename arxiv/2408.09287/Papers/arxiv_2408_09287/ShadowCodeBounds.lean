@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Amir Tasbihi, Frank R. Kschischang, "On
-   Binary Shadow Codes", arXiv:2408.09287 (v1), https://arxiv.org/abs/2408.09287. Original paper
+   Binary Shadow Codes", arXiv:2408.09287 (v3), https://arxiv.org/abs/2408.09287. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.FieldTheory.Finite.Basic
 
 This module formalizes Theorem 3(c)–(d)
 and Subsection 3.2 (shadow codes of degree 2) of Amir Tasbihi and Frank R. Kschischang,
-*"On Binary Shadow Codes"* (`arXiv:2408.09287v1`).
+*"On Binary Shadow Codes"* (`arXiv:2408.09287v3`).
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ and Subsection 3.2 (shadow codes of degree 2) of Amir Tasbihi and Frank R. Kschi
 
 ## Source correspondence
 - Subsection 3.1, Theorem 3(c)–(d) (`main.tex` lines 310–367) and Subsection 3.2 (`main.tex`
-  lines 369–390), `arXiv:2408.09287v1`.
+  lines 369–390), `arXiv:2408.09287v3`.
 
 ## Formalization Notes
 None.

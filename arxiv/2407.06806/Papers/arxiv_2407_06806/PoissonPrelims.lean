@@ -27,7 +27,7 @@ import TauCeti.Probability.PointProcess.Poisson.Law
 
 Poisson stochastic integral utilities (`integral_add_const_prob`, `integrable_cexp_I_mul`,
 `poissonIntegral_ae_eq_of_integrable`, `shiftKernel_integrable`, `drift_add_shotNoise_gen`),
-`\eqref{eqCharFLambda}`, equivalence of Rajput–Rosiński conditions `(ii)`–`(iii)` with
+Eq. (3) (`main.tex` L133), equivalence of Rajput–Rosiński conditions `(ii)`–`(iii)` with
 `IsPoissonIntegrable`, general Rosiński characteristic function (`main.tex` L170–175), and
 jointly measurable modification `idMovingAverageJoint` / `idMovingAverageRealJoint`.
 -/
@@ -415,7 +415,7 @@ theorem drift_add_shotNoise_gen {E : Type*} [AddGroup E] [MeasurableSpace E]
 
 end Utilities
 
-/-! ### Characteristic function of `Λ(B)` (`\eqref{eqCharFLambda}`) -/
+/-! ### Characteristic function of `Λ(B)` (Eq. (3)) -/
 
 section LevyCharacteristic
 
@@ -444,7 +444,7 @@ private lemma charFun_levyMeasure_indicator_gen {E : Type*} [MeasurableSpace E]
         by_cases hs : s ∈ B <;> [by_cases hy : |y| ≤ 1 <;> simp [g, ψ, hs, hy]; simp [g, ψ, hs]],
     integral_prod_mul, integral_indicator hB, setIntegral_const, Complex.real_smul, mul_one]
 
-/-- **Lévy–Khintchine characteristic function of `Λ(B)`** (`\eqref{eqCharFLambda}`). -/
+/-- **Lévy–Khintchine characteristic function of `Λ(B)`** (Eq. (3)). -/
 theorem charFun_levyMeasure_indicator {d : ℕ} {ν : Measure ℝ} [SigmaFinite ν]
     (hν : IsLevyMeasureReal ν) {B : Set (EuclideanSpace ℝ (Fin d))}
     (hB : MeasurableSet B) (hBvol : volume B < ⊤) (z : ℝ) :

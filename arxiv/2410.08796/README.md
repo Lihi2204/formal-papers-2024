@@ -1,14 +1,16 @@
-# Calibrated Computation-Aware Gaussian Processes (`arXiv:2410.08796v1`)
+# Calibrated Computation-Aware Gaussian Processes (`arXiv:2410.08796v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical theory from *Calibrated Computation-Aware Gaussian
-Processes* (`arXiv:2410.08796v1`), proved under **standard Lean axioms** (`propext`,
+Processes* (`arXiv:2410.08796v2`), proved under **standard Lean axioms** (`propext`,
 `Classical.choice`, `Quot.sound`) with zero custom axioms and zero megatheorem axioms.
 
 ## Formalization Notes
 
 The notes below record a mathematical statement discrepancy and minor proof display typos encountered
 while formalizing Disha Hegde, Mohamed Adil, and Jon Cockayne, *Calibrated Computation-Aware
-Gaussian Processes* (`arXiv:2410.08796v1`, latest arXiv version `v1`). Every item below refers
+Gaussian Processes* (`arXiv:2410.08796v2`, latest arXiv version `v1`). Every item below refers
 strictly to the compiled LaTeX source (`main.tex` and
 `supplement.tex`) and is accompanied by amended theorems and machine-checked GP-Gramian
 counterexamples under standard Lean axioms inside `namespace Papers.arxiv_2410_08796`.
@@ -17,7 +19,7 @@ counterexamples under standard Lean axioms inside `namespace Papers.arxiv_2410_0
 
 ### Note 1: Off-Diagonal Nonvanishing Hypotheses in Proposition 4.2
 
-- **Location (`arXiv:2410.08796v1`)**: `main.tex:393–395` and
+- **Location (`arXiv:2410.08796v2`)**: `main.tex:393–395` and
   `supplement.tex:367–389` (specifically lines 372 and 384).
 - **Source statement**: For a symmetric positive-definite GP Gramian $G = K(X, X) + \sigma^2 I \in
   \mathbb{R}^{d \times d}$ with forward Gauss–Seidel splitting $G = L + U$, the covariance matrix
@@ -82,11 +84,11 @@ $\varepsilon = f(X') - \bar{m}(X')$ is Gaussian and independent of $y$. While fo
 supplementary proof (`supplement.tex:148–322`), two harmless cancelling display typos and a sharp
 boundary for non-data-only random vectors were noted:
 
-1. **Cross-term sign typo (`supplement.tex:234–235`, `arXiv:2410.08796v1`)**: writes
+1. **Cross-term sign typo (`supplement.tex:234–235`, `arXiv:2410.08796v2`)**: writes
    $- 2 \mathrm{Cov}(\tilde{C}^{-1}(\bar{m} - f), \tilde{C}^{-1} k(X', X)(\bar{v} - v))$ for the
    variance of a sum (`\label{eq:calib_split}` has a $+$ sign), where the cross-term coefficient is
    $+2$; the cross-covariance vanishes identically in the subsequent lines.
-2. **Transposed factor order (`supplement.tex:305`, `arXiv:2410.08796v1`)**: writes
+2. **Transposed factor order (`supplement.tex:305`, `arXiv:2410.08796v2`)**: writes
    $- G^{-1} k(X', X) + G^{-1} k(X', X)$ in place of $- k(X', X) G^{-1} + k(X', X) G^{-1}$
    (omitting $\mathrm{Cov}(y, v)$, which equals $I$, and cancelling identically on line 306).
 3. **Extension beyond data-only PLS learning procedures (`supplement.tex:203`)**: when $\bar{v}:
@@ -106,14 +108,14 @@ boundary for non-data-only random vectors were noted:
 - **Title**: *Calibrated Computation-Aware Gaussian Processes*
 - **Author(s)**: Disha Hegde, Mohamed Adil, Jon Cockayne
 - **Copyright**: Copyright © 2025 Disha Hegde, Mohamed Adil, Jon Cockayne (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.08796 (`arXiv:2410.08796v1`); arXiv stat.ML (2025)
+- **Source**: https://arxiv.org/abs/2410.08796 (`arXiv:2410.08796v2`); arXiv stat.ML (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Formalized arXiv version**: `arXiv:2410.08796v1` (latest available version).
+- **Formalized arXiv version**: `arXiv:2410.08796v2` (latest available version).
 - **Namespace**: all paper-specific declarations reside inside `namespace Papers.arxiv_2410_08796`
   and are exported via `Papers/arxiv_2410_08796.lean`.
 - **Reusable shared theory**: general strong calibration of rank-deficient Gaussian approximations,
@@ -127,7 +129,7 @@ boundary for non-data-only random vectors were noted:
 - **Non-formalized empirical sections**: Sections 4.2.1 (asymptotic big-$O$ flop prose discussion)
   and Section 5 / Appendix C (synthetic, UCI benchmark, and ERA5 regression experiments and figures)
   contain empirical evaluations without additional mathematical theorems.
-- **Formalization notes**: one statement discrepancy in `arXiv:2410.08796v1` — implicit off-diagonal
+- **Formalization notes**: one statement discrepancy in `arXiv:2410.08796v2` — implicit off-diagonal
   nonvanishing conditions in Proposition 4.2 — is repaired and paired
   with machine-checked GP-Gramian counterexamples in `## Formalization Notes` (which also notes two cancelling
   display typos in the supplementary proof of Theorem 3).

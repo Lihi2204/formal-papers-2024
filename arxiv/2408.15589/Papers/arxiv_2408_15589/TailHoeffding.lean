@@ -28,9 +28,9 @@ import PaperLib.Probability.StochasticApproximation.RobbinsSiegmund
 
 This module formalizes Sections 2.4 and 2.5 of `arXiv:2408.15589v3`
 (`sign_changes_III_revision.tex`): the Rademacher--Menshov almost-sure convergence theorem for
-weighted sums of Rademacher random multiplicative functions, Lemma 2.1 for tail suprema (both for
-`tsum` tails and for almost-sure partial-sum limits), prime reciprocal square series bounds, and
-Hoeffding's sub-Gaussian tail inequality (Lemma 2.2) for prime random Dirichlet series.
+weighted sums of Rademacher random multiplicative functions, Lemma 2.1 for tail suprema of
+almost-sure partial-sum limits, prime reciprocal square series bounds, and Hoeffding's
+sub-Gaussian tail inequality (Lemma 2.2) for prime random Dirichlet series.
 
 ## Main declarations
 
@@ -59,12 +59,12 @@ Hoeffding's sub-Gaussian tail inequality (Lemma 2.2) for prime random Dirichlet 
 
 - When `\sigma \in (1/2, 1)`, the series `\sum_n \mu(n)^2 n^{-\sigma}` and `\sum_p p^{-\sigma}`
   diverge in absolute value (so Mathlib's unconditional `tsum` totalizes to `0`). Accordingly,
-  `lemma_maximal_inequality_rpow_of_three_le_tendsto`, `lemma_hoeffding`, `lemma_hoeffding_neg`,
-  and `lemma_hoeffding_abs_tendsto` are stated directly for the non-degenerate almost-sure limits
-  of ordered partial sums (`Filter.Tendsto`).
+  all Lemma 2.1 and Lemma 2.2 declarations (`lemma_maximal_inequality*`, `lemma_hoeffding`,
+  `lemma_hoeffding_neg`, and `lemma_hoeffding_abs_tendsto`) are stated directly for the
+  non-degenerate limits of ordered partial sums (`Filter.Tendsto`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2408_15589
 
@@ -687,13 +687,15 @@ private lemma finite_billingsley_tail_bound {Ω : Type*} [MeasurableSpace Ω] {�
     simpa [Measure.real] using h_div
 
 /-- Lemma 2.1 (`sign_changes_III_revision.tex`, Section 2.4): tail supremum
-probability bound for a Rademacher random multiplicative function. -/
+probability bound for the ordered partial-sum limit `L` of `\sum_{n=1}^N a(n) f(n)`. -/
 theorem lemma_maximal_inequality {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     [IsProbabilityMeasure μ] {f : ℕ → Ω → ℝ} (hf : IsRademacherRMF μ f) (a : ℕ → ℝ)
     {x m lam : ℝ} (hx : 1 ≤ x) (hm : 2 < m) (hlam : 0 < lam) (hu_summ : Summable (fun n : ℕ =>
       (ArithmeticFunction.moebius n : ℝ) ^ 2 * (a n) ^ 2 *
         (m - 1) ^ ArithmeticFunction.cardDistinctFactors n)) :
-    μ {ω | ∃ y > x, lam ≤ |∑' n : ℕ, if y < (n : ℝ) then a n * f n ω else 0|} ≤
+    μ {ω | ∃ L : ℝ,
+        Tendsto (fun N : ℕ => ∑ n ∈ Finset.Icc 1 N, a n * f n ω) atTop (𝓝 L) ∧
+        ∃ y > x, lam ≤ |L - ∑ n ∈ Finset.Icc 1 ⌊y⌋₊, a n * f n ω|} ≤
       ENNReal.ofReal (billingsleyConst (m / 4) * (2 : ℝ) ^ m / lam ^ m *
         (∑' n : ℕ, if x < (n : ℝ) then (ArithmeticFunction.moebius n : ℝ) ^ 2 * (a n) ^ 2 *
             (m - 1) ^ ArithmeticFunction.cardDistinctFactors n else 0) ^ (m / 2)) := by
@@ -702,44 +704,34 @@ theorem lemma_maximal_inequality {Ω : Type*} [MeasurableSpace Ω] {μ : Measure
   let E : ℕ → Set Ω := fun K =>
     {ω | ∃ k ≤ K, δ ≤ |∑ r ∈ Finset.range k, a (N₀ + r) * f (N₀ + r) ω|}
   have hE_mono : Monotone E := fun _ _ hK _ ⟨k, hk, h⟩ => ⟨k, hk.trans hK, h⟩
-  have hsub : {ω | ∃ y > x, lam ≤ |∑' n : ℕ, if y < (n : ℝ) then a n * f n ω else 0|} ⊆
-      ⋃ K : ℕ, E K := by
-    rintro ω ⟨y, hyx, hy⟩
-    have hy_pos : 0 < y := by linarith
-    have htsum_ne : (∑' n : ℕ, if y < (n : ℝ) then a n * f n ω else 0) ≠ 0 := fun h0 => by
-      rw [h0, abs_zero] at hy
-      linarith
-    have hsumm_y : Summable (fun n : ℕ => if y < (n : ℝ) then a n * f n ω else 0) :=
-      by_contra fun hnot => htsum_ne (tsum_eq_zero_of_not_summable hnot)
-    have htend := hsumm_y.hasSum.tendsto_sum_nat
-    rw [Metric.tendsto_atTop] at htend
-    obtain ⟨M₁, hM₁⟩ := htend (lam - 2 * δ) (by linarith)
+  have hsub : {ω | ∃ L : ℝ,
+        Tendsto (fun N : ℕ => ∑ n ∈ Finset.Icc 1 N, a n * f n ω) atTop (𝓝 L) ∧
+        ∃ y > x, lam ≤ |L - ∑ n ∈ Finset.Icc 1 ⌊y⌋₊, a n * f n ω|} ⊆ ⋃ K : ℕ, E K := by
+    rintro ω ⟨L, hL, y, hyx, hy⟩
+    rw [Metric.tendsto_atTop] at hL
+    obtain ⟨M₁, hM₁⟩ := hL (lam - 2 * δ) (by linarith)
     let My : ℕ := ⌊y⌋₊ + 1
     have hN₀_le_My : N₀ ≤ My := Nat.add_le_add_right (Nat.floor_le_floor hyx.le) 1
-    let K : ℕ := max M₁ My - N₀
+    have hMy_ge1 : 1 ≤ My := Nat.succ_pos _
+    let K : ℕ := max (M₁ + 1) My - N₀
     have hMy_le_NK : My ≤ N₀ + K := by dsimp only [K]; omega
-    have hpart := hM₁ (N₀ + K) (by dsimp only [K]; omega)
-    rw [Real.dist_eq] at hpart
-    have hsum_Ico : ∑ n ∈ Finset.range (N₀ + K), (if y < (n : ℝ) then a n * f n ω else 0) =
+    let N : ℕ := N₀ + K - 1
+    have hpart := hM₁ N (by dsimp only [N, K]; omega)
+    rw [Real.dist_eq, abs_sub_comm] at hpart
+    have hdiff_partial :
+        (∑ n ∈ Finset.Icc 1 N, a n * f n ω) - (∑ n ∈ Finset.Icc 1 ⌊y⌋₊, a n * f n ω) =
         ∑ n ∈ Finset.Ico My (N₀ + K), a n * f n ω := by
-      rw [Finset.range_eq_Ico, ← Finset.Ico_union_Ico_eq_Ico (Nat.zero_le My) hMy_le_NK,
-        Finset.sum_union (Finset.Ico_disjoint_Ico_consecutive 0 My (N₀ + K))]
-      have hzero : ∑ n ∈ Finset.Ico 0 My, (if y < (n : ℝ) then a n * f n ω else 0) = 0 :=
-        Finset.sum_eq_zero fun n hn => by
-          simp only [Finset.mem_Ico, My, Nat.lt_add_one_iff] at hn
-          have hn_le : (n : ℝ) ≤ y := le_trans (by exact_mod_cast hn.2) (Nat.floor_le hy_pos.le)
-          by_cases hlt : y < (n : ℝ)
-          · linarith
-          · simp [hlt]
-      rw [hzero, zero_add]
-      refine Finset.sum_congr rfl fun n hn => ?_
-      simp only [Finset.mem_Ico, My, Nat.add_one_le_iff, Nat.floor_lt hy_pos.le] at hn
-      simp [hn.1]
-    rw [hsum_Ico] at hpart
+      have hN1 : N + 1 = N₀ + K := by dsimp only [N, K]; omega
+      rw [← Finset.Ico_add_one_right_eq_Icc, hN1, ← Finset.Ico_add_one_right_eq_Icc]
+      change (∑ n ∈ Finset.Ico 1 (N₀ + K), a n * f n ω) -
+          (∑ n ∈ Finset.Ico 1 My, a n * f n ω) = _
+      rw [← Finset.Ico_union_Ico_eq_Ico hMy_ge1 hMy_le_NK,
+        Finset.sum_union (Finset.Ico_disjoint_Ico_consecutive 1 My (N₀ + K))]
+      ring
     have h2δ : 2 * δ ≤ |∑ n ∈ Finset.Ico My (N₀ + K), a n * f n ω| := by
-      have htri := abs_sub_abs_le_abs_sub (∑' n : ℕ, if y < (n : ℝ) then a n * f n ω else 0)
-        (∑ n ∈ Finset.Ico My (N₀ + K), a n * f n ω)
-      rw [abs_sub_comm] at htri
+      have htri := abs_add_le (L - ∑ n ∈ Finset.Icc 1 N, a n * f n ω)
+        ((∑ n ∈ Finset.Icc 1 N, a n * f n ω) - (∑ n ∈ Finset.Icc 1 ⌊y⌋₊, a n * f n ω))
+      rw [sub_add_sub_cancel, hdiff_partial] at htri
       linarith
     exact Set.mem_iUnion.mpr ⟨K, exists_range_ge_of_Ico_ge (fun n => a n * f n ω)
       hN₀_le_My hMy_le_NK h2δ⟩
@@ -752,7 +744,9 @@ theorem lemma_maximal_inequality_of_three_le {Ω : Type*} [MeasurableSpace Ω] {
     {x m lam : ℝ} (hx : 1 ≤ x) (hm : 3 ≤ m) (hlam : 0 < lam) (hu_summ : Summable (fun n : ℕ =>
       (ArithmeticFunction.moebius n : ℝ) ^ 2 * (a n) ^ 2 *
         (m - 1) ^ ArithmeticFunction.cardDistinctFactors n)) :
-    μ {ω | ∃ y > x, lam ≤ |∑' n : ℕ, if y < (n : ℝ) then a n * f n ω else 0|} ≤
+    μ {ω | ∃ L : ℝ,
+        Tendsto (fun N : ℕ => ∑ n ∈ Finset.Icc 1 N, a n * f n ω) atTop (𝓝 L) ∧
+        ∃ y > x, lam ≤ |L - ∑ n ∈ Finset.Icc 1 ⌊y⌋₊, a n * f n ω|} ≤
       ENNReal.ofReal ((64 : ℝ) ^ (2 * m) / lam ^ m * (∑' n : ℕ, if x < (n : ℝ) then
           (ArithmeticFunction.moebius n : ℝ) ^ 2 * (a n) ^ 2 *
             (m - 1) ^ ArithmeticFunction.cardDistinctFactors n else 0) ^ (m / 2)) := by
@@ -878,11 +872,12 @@ private lemma billingsley_to_sixty_four_bound {P : ℝ≥0∞} {σ x m lam : ℝ
       · simp only [hn, ↓reduceIte, le_rfl]) _)))
 
 /-- Specialization of Lemma 2.1 (`lemma_maximal_inequality`) to `a(n) = n^{-\sigma}` for
-`\sigma > 1/2`, expressed directly in terms of `tailSum`. -/
+`\sigma > 1/2`, expressed via ordered partial-sum limits `partialSum`. -/
 theorem lemma_maximal_inequality_rpow {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     [IsProbabilityMeasure μ] {f : ℕ → Ω → ℝ} (hf : IsRademacherRMF μ f)
     {σ x m lam : ℝ} (hσ : 1 / 2 < σ) (hx : 1 ≤ x) (hm : 2 < m) (hlam : 0 < lam) :
-    μ {ω | ∃ y > x, lam ≤ |tailSum f σ y ω|} ≤
+    μ {ω | ∃ L : ℝ, Tendsto (fun N : ℕ => partialSum f σ N ω) atTop (𝓝 L) ∧
+        ∃ y > x, lam ≤ |L - partialSum f σ y ω|} ≤
       ENNReal.ofReal (billingsleyConst (m / 4) * (2 : ℝ) ^ m / lam ^ m *
         (∑' n : ℕ, if x < (n : ℝ) then
           (ArithmeticFunction.moebius n : ℝ) ^ 2 * (n : ℝ) ^ (-(2 * σ)) *
@@ -890,18 +885,23 @@ theorem lemma_maximal_inequality_rpow {Ω : Type*} [MeasurableSpace Ω] {μ : Me
   let a : ℕ → ℝ := fun n => if 1 ≤ n then (n : ℝ) ^ (-σ) else 0
   have hbase := lemma_maximal_inequality hf a hx hm hlam
     (summable_moebius_rpow_cardDistinctFactors hσ hm)
-  have hset : {ω | ∃ y > x, lam ≤ |tailSum f σ y ω|} =
-      {ω | ∃ y > x, lam ≤ |∑' n : ℕ, if y < (n : ℝ) then a n * f n ω else 0|} := by
+  have hsum_eq : ∀ (ω : Ω) (M : ℕ),
+      (∑ n ∈ Finset.Icc 1 M, a n * f n ω) =
+        ∑ n ∈ Finset.Icc 1 M, f n ω / (n : ℝ) ^ σ := fun ω M =>
+    Finset.sum_congr rfl fun n hn => by
+      have hn1 : 1 ≤ n := (Finset.mem_Icc.mp hn).1
+      simp only [a, hn1, ↓reduceIte, div_eq_mul_inv, ← Real.rpow_neg (Nat.cast_nonneg n)]
+      ring
+  have hset : {ω | ∃ L : ℝ, Tendsto (fun N : ℕ => partialSum f σ N ω) atTop (𝓝 L) ∧
+        ∃ y > x, lam ≤ |L - partialSum f σ y ω|} =
+      {ω | ∃ L : ℝ,
+        Tendsto (fun N : ℕ => ∑ n ∈ Finset.Icc 1 N, a n * f n ω) atTop (𝓝 L) ∧
+        ∃ y > x, lam ≤ |L - ∑ n ∈ Finset.Icc 1 ⌊y⌋₊, a n * f n ω|} := by
     ext ω
-    refine exists_congr fun y => and_congr_right fun hy => ?_
-    rw [tailSum_def]
-    refine iff_of_eq (congrArg (lam ≤ ·) (congrArg (abs : ℝ → ℝ) (tsum_congr fun n => ?_)))
-    dsimp only [a]
-    by_cases hyn : y < (n : ℝ)
-    · have hn1 : 1 ≤ n := Nat.one_le_iff_ne_zero.mpr fun h0 => by subst h0; simp at hyn; linarith
-      simp only [hyn, hn1, ↓reduceIte]
-      rw [div_eq_mul_inv, ← Real.rpow_neg (Nat.cast_nonneg n)]; ring
-    · simp [hyn]
+    refine exists_congr fun L => and_congr ?_ (exists_congr fun y => and_congr_right fun _ => ?_)
+    · refine iff_of_eq (congrArg (fun g => Tendsto g atTop (𝓝 L)) (funext fun N => ?_))
+      rw [partialSum_def, Nat.floor_natCast, hsum_eq]
+    · rw [partialSum_def, hsum_eq]
   rw [hset]; refine hbase.trans_eq ?_; rw [moebius_rpow_tail_eq hx]
 
 /-- Specialization of Lemma 2.1 (`lemma_maximal_inequality_of_three_le`) to `a(n) = n^{-\sigma}`
@@ -909,7 +909,9 @@ for `\sigma > 1/2` and `3 \le m`, with constant `(64 : ℝ) ^ (2 * m)`. -/
 theorem lemma_maximal_inequality_rpow_of_three_le {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     [IsProbabilityMeasure μ] {f : ℕ → Ω → ℝ} (hf : IsRademacherRMF μ f)
     {σ x m lam : ℝ} (hσ : 1 / 2 < σ) (hx : 1 ≤ x) (hm : 3 ≤ m) (hlam : 0 < lam) :
-    μ {ω | ∃ y > x, lam ≤ |tailSum f σ y ω|} ≤ ENNReal.ofReal ((64 : ℝ) ^ (2 * m) / lam ^ m *
+    μ {ω | ∃ L : ℝ, Tendsto (fun N : ℕ => partialSum f σ N ω) atTop (𝓝 L) ∧
+        ∃ y > x, lam ≤ |L - partialSum f σ y ω|} ≤
+      ENNReal.ofReal ((64 : ℝ) ^ (2 * m) / lam ^ m *
         (∑' n : ℕ, if x < (n : ℝ) then
           (ArithmeticFunction.moebius n : ℝ) ^ 2 * (n : ℝ) ^ (-(2 * σ)) *
             (m - 1) ^ ArithmeticFunction.cardDistinctFactors n else 0) ^ (m / 2)) :=
@@ -926,56 +928,8 @@ theorem lemma_maximal_inequality_rpow_of_three_le_tendsto {Ω : Type*} [Measurab
       ENNReal.ofReal ((64 : ℝ) ^ (2 * m) / lam ^ m *
         (∑' n : ℕ, if x < (n : ℝ) then
           (ArithmeticFunction.moebius n : ℝ) ^ 2 * (n : ℝ) ^ (-(2 * σ)) *
-            (m - 1) ^ ArithmeticFunction.cardDistinctFactors n else 0) ^ (m / 2)) := by
-  let a : ℕ → ℝ := fun n => if 1 ≤ n then (n : ℝ) ^ (-σ) else 0
-  have hu_summ := summable_moebius_rpow_cardDistinctFactors hσ (by linarith : 2 < m)
-  let N₀ : ℕ := ⌊x⌋₊ + 1
-  have hN₀_ge2 : 2 ≤ N₀ := by
-    have : 1 ≤ ⌊x⌋₊ := Nat.le_floor (by exact_mod_cast hx)
-    dsimp only [N₀]; omega
-  refine billingsley_to_sixty_four_bound hm hlam ?_
-  rw [← moebius_rpow_tail_eq (σ := σ) (m := m) hx]
-  refine billingsley_half_lim hlam fun δ hδ0 hδ_lt => ?_
-  let E : ℕ → Set Ω := fun K =>
-    {ω | ∃ k ≤ K, δ ≤ |∑ r ∈ Finset.range k, a (N₀ + r) * f (N₀ + r) ω|}
-  have hE_mono : Monotone E := fun _ _ hK _ ⟨k, hk, h⟩ => ⟨k, hk.trans hK, h⟩
-  have hsub : {ω | ∃ L : ℝ, Tendsto (fun N : ℕ => partialSum f σ N ω) atTop (𝓝 L) ∧
-        ∃ y > x, lam ≤ |L - partialSum f σ y ω|} ⊆ ⋃ K : ℕ, E K := by
-    rintro ω ⟨L, hL, y, hyx, hy⟩
-    have hpartial_eq : ∀ z : ℝ,
-        partialSum f σ z ω = ∑ n ∈ Finset.Ico 1 (⌊z⌋₊ + 1), a n * f n ω := by
-      intro z
-      rw [partialSum_def, ← Finset.Ico_add_one_right_eq_Icc]
-      refine Finset.sum_congr rfl fun n hn => ?_
-      have hn1 : 1 ≤ n := (Finset.mem_Ico.mp hn).1
-      simp only [a, hn1, ↓reduceIte, div_eq_mul_inv, ← Real.rpow_neg (Nat.cast_nonneg n)]
-      ring
-    rw [Metric.tendsto_atTop] at hL
-    obtain ⟨M₁, hM₁⟩ := hL (lam - 2 * δ) (by linarith)
-    let My : ℕ := ⌊y⌋₊ + 1
-    have hN₀_le_My : N₀ ≤ My := Nat.add_le_add_right (Nat.floor_le_floor hyx.le) 1
-    let K : ℕ := max (M₁ + 1) My - N₀
-    have hMy_le_NK : My ≤ N₀ + K := by dsimp only [K]; omega
-    let N : ℕ := N₀ + K - 1
-    have hpart := hM₁ N (by dsimp only [N, K]; omega)
-    rw [Real.dist_eq, abs_sub_comm] at hpart
-    have hdiff_partial : partialSum f σ (N : ℝ) ω - partialSum f σ y ω =
-        ∑ n ∈ Finset.Ico My (N₀ + K), a n * f n ω := by
-      rw [hpartial_eq (N : ℝ), Nat.floor_natCast, show N + 1 = N₀ + K by dsimp only [N, K]; omega,
-        hpartial_eq y]
-      change (∑ n ∈ Finset.Ico 1 (N₀ + K), a n * f n ω) - (∑ n ∈ Finset.Ico 1 My, a n * f n ω) = _
-      rw [← Finset.Ico_union_Ico_eq_Ico (show 1 ≤ My by omega) hMy_le_NK,
-        Finset.sum_union (Finset.Ico_disjoint_Ico_consecutive 1 My (N₀ + K))]
-      ring
-    have h2δ : 2 * δ ≤ |∑ n ∈ Finset.Ico My (N₀ + K), a n * f n ω| := by
-      have htri := abs_add_le (L - partialSum f σ (N : ℝ) ω)
-        (partialSum f σ (N : ℝ) ω - partialSum f σ y ω)
-      rw [sub_add_sub_cancel, hdiff_partial] at htri
-      linarith
-    exact Set.mem_iUnion.mpr ⟨K, exists_range_ge_of_Ico_ge (fun n => a n * f n ω)
-      hN₀_le_My hMy_le_NK h2δ⟩
-  exact (measure_mono hsub).trans (le_of_tendsto' (tendsto_measure_iUnion_atTop hE_mono) fun K =>
-    finite_billingsley_tail_bound hf a (by linarith) (by linarith) hu_summ K hδ0)
+            (m - 1) ^ ArithmeticFunction.cardDistinctFactors n else 0) ^ (m / 2)) :=
+  lemma_maximal_inequality_rpow_of_three_le hf hσ hx hm hlam
 
 end RademacherMenshovAndLemma21
 

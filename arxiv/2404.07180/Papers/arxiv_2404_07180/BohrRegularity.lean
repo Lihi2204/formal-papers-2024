@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luka Milićević, "Good bounds for sets
-   lacking skew corners", arXiv:2404.07180, https://arxiv.org/abs/2404.07180v1. Original paper
+   lacking skew corners", arXiv:2404.07180, https://arxiv.org/abs/2404.07180v2. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 # Regularity, Doubling, and Change-of-Variables Theory for Chordal Bohr Sets
 
 This module develops the Bohr-set infrastructure for Luka Milićević's paper
-*Good bounds for sets lacking skew corners* (`arXiv:2404.07180v1`) in Lean with standard axioms:
+*Good bounds for sets lacking skew corners* (`arXiv:2404.07180v2`) in Lean with standard axioms:
 
 1. **Elementary properties of Bohr sets (`BohrSet.carrier_dilate_add_subset`,
    `BohrSet.card_carrier_ge_min`, `BohrSet.card_carrier_ge`, `BohrSet.card_dilate_two_le`,

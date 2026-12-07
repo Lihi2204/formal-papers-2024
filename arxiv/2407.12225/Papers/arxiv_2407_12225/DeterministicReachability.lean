@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Saber Jafarpour, Zishun Liu, Yongxin Chen,
-   "Probabilistic Reachability Analysis of Stochastic Control Systems", arXiv:2407.12225 (v1),
-   https://arxiv.org/abs/2407.12225v1. Original paper copyright (c) 2024 the author(s), licensed
+   "Probabilistic Reachability Analysis of Stochastic Control Systems", arXiv:2407.12225 (v2),
+   https://arxiv.org/abs/2407.12225v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,7 +24,7 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 import TauCeti.Topology.MetricSpace.Lipschitz.Basic
 
 /-!
-# Contraction/Interval Reachability & Inverted Pendulum LMI (`arXiv:2407.12225v1`)
+# Contraction/Interval Reachability & Inverted Pendulum LMI (`arXiv:2407.12225v2`)
 Sections VII–VIII-B (`normedBall`, `HasContractionInputBounds`, `contractionDetRadius`,
 `norm_sub_traj_contraction_input_le`, `vecInterval`, `IsInclusionFunction`, `IsEmbeddingTrajectory`,
 `mem_vecInterval_of_isEmbeddingTrajectory`, `pendulumDrift`, `weightedLogNorm_le_of_lmi_pair`).

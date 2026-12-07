@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Georgios Grekas, Charalambos G. Makridakis,
    "Deep Ritz-Finite Element methods: Neural Network Methods trained with Finite Elements",
-   arXiv:2409.08362 (v1), https://arxiv.org/abs/2409.08362, DOI:
+   arXiv:2409.08362 (v4), https://arxiv.org/abs/2409.08362, DOI:
    https://doi.org/10.1016/j.cma.2025.117798. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 Concrete 1D `P_1` verification on `unitIntervalOpen = (0, 1)` (`unitIntervalLagrangeFE N`) of the
 nodal-to-`L^2` stability and shrinking-support hypotheses of Proposition 2.1 and Theorem 2.1 in
-Section 2.2 of `DeepRitz_FE.tex` (`arXiv:2409.08362v1`):
+Section 2.2 of `DeepRitz_FE.tex` (`arXiv:2409.08362v4`):
 
 - `integral_unitIntervalLagrangeFE_basis`: exact integral `1 / (N + 1)` of each interior hat basis
   function on `(0, 1)`.

@@ -1,13 +1,15 @@
-# Formalization of `arXiv:2410.17595v1`
+# Formalization of `arXiv:2410.17595v3`
 
-Lean 4 formalization of Florian J. Hindenlang, Gabriel G. Plunk, and Omar Maj, *"Computing MHD equilibria of stellarators with a flexible coordinate frame"* (`arXiv:2410.17595v1`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Florian J. Hindenlang, Gabriel G. Plunk, and Omar Maj, *"Computing MHD equilibria of stellarators with a flexible coordinate frame"* (`arXiv:2410.17595v3`).
 
 ## Formalization Notes
 
 The notes below record mathematical discrepancies identified in the compiled LaTeX source
 (`Hindenlang_Plunk_Maj_varenna2024_frenet.tex`) of Florian J.
 Hindenlang, Gabriel G. Plunk, and Omar Maj, *"Computing MHD equilibria of stellarators with a
-flexible coordinate frame"* (`arXiv:2410.17595v1`), together with compiling counterexamples in
+flexible coordinate frame"* (`arXiv:2410.17595v3`), together with compiling counterexamples in
 `Papers/arxiv_2410_17595/ErrataCounterexamples.lean` and the amended statements formalized in
 `Papers/arxiv_2410_17595/`.
 
@@ -60,7 +62,7 @@ flexible coordinate frame"* (`arXiv:2410.17595v1`), together with compiling coun
 - **Title**: *Computing MHD equilibria of stellarators with a flexible coordinate frame*
 - **Author(s)**: Florian J. Hindenlang, Gabriel G. Plunk, Omar Maj
 - **Copyright**: Copyright © 2024 Florian J. Hindenlang, Gabriel G. Plunk, Omar Maj (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.17595 (`arXiv:2410.17595v1`); arXiv physics.plasm-ph (2024)
+- **Source**: https://arxiv.org/abs/2410.17595 (`arXiv:2410.17595v3`); arXiv physics.plasm-ph (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

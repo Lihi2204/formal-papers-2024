@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Philippe Malbos, Tanguy Massacrier, Georg
    Struth, "Single-set cubical categories and their formalisation with a proof assistant
-   (extended version)", arXiv:2401.10553 (v1), https://arxiv.org/abs/2401.10553. Original paper
+   (extended version)", arXiv:2401.10553 (v3), https://arxiv.org/abs/2401.10553. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ Using left inverse normalization `(a.val (singleBool i0 α))⁻¹ * a.val (inser
 with left composition multiplication `a.val (singleBool i0 true) * b.val v`, all $15$ axioms of
 `ClassCubOmegaCat` hold for arbitrary non-abelian `G` (including `interchange'` for $i \neq j$).
 Whenever `G` is non-abelian, `groupCubicalNerve G` refutes the $i = j$ interchange law
-omitted from `SSS:DefClassCubCat` (v) (`arXiv:2401.10553v1`, L1688; Erratum 4 in
+omitted from `SSS:DefClassCubCat` (v) (`arXiv:2401.10553v3`, L1688; Erratum 4 in
 `ErrataWitnesses.lean` and `README.md#formalization-notes`).
 
 ## Main declarations
@@ -38,7 +38,7 @@ omitted from `SSS:DefClassCubCat` (v) (`arXiv:2401.10553v1`, L1688; Erratum 4 in
 ## Source correspondence
 
 Supports Erratum 4 for `\label{SSS:DefClassCubCat}` (v) in
-`formal_arXiv_ExtendedVersion_V1.tex` (`arXiv:2401.10553v1`, L1688).
+`formal_arXiv_ExtendedVersion_V1.tex` (`arXiv:2401.10553v3`, L1688).
 
 ## Formalization Notes
 

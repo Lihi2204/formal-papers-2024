@@ -1,5 +1,7 @@
 # Ruled Surfaces and Hyper-Dual Tangent Sphere Bundle (`arXiv:2412.01727v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record formalization clarifications and verified statement or coordinate
@@ -158,10 +160,11 @@ numbers below follow the compiled preprint counters.
 ## Scope & Overview
 
 This directory formalizes `arXiv:2412.01727v1` under standard Lean axioms (`propext`,
-`Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2412_01727`, exported via
-`Papers/arxiv_2412_01727.lean`. Every formalizable definition, theorem, proposition, corollary,
-higher-order remark, and differential-geometric example from Sections 2–5 of the preprint is
-covered on canonical Euclidean, Riemannian manifold, and dual/hyper-dual algebraic carriers:
+`Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2412_01727` across the five
+concrete modules under `Papers/arxiv_2412_01727/`. Every formalizable definition, theorem,
+proposition, corollary, higher-order remark, and differential-geometric example from Sections 2–5
+of the preprint is covered on canonical Euclidean, Riemannian manifold, and dual/hyper-dual
+algebraic carriers:
 
 - Euclidean `3`-space `EuclideanSpace ℝ (Fin 3)` and the round unit `2`-sphere
   `Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1`, together with its smooth `TangentBundle`,
@@ -185,6 +188,6 @@ documented with compiling Lean theorems and counterexamples in `## Formalization
 | Paper section (`arXiv:2412.01727v1`) | Lean module | Main formalized results |
 |:--- |:--- |:--- |
 | **Section 2 & 2.1**: Sphere tangent bundles, ruled surfaces in $\mathbb{R}^3$, dual vectors $\mathbb{D}$, unit dual sphere $\mathbb{S}_{\mathbb{D}}^2$, E. Study map (Eqs. (1)–(5), Notation 1, Theorem 2) | `Papers/arxiv_2412_01727/DualHyperDualFoundations.lean` | `TangentSphere2`, `UnitTangentSphere2`, `intrinsicTangentSphereEquiv`, `intrinsicUnitTangentSphereEquiv`, `realRuledSurface`, `gaussCurvature_realRuledPatch_eq_zero_iff`, `dualVecNorm`, `unitDualSphereEquivTangentSphere`, `studyMapEquiv` |
-| **Section 3**: Hyper-dual numbers $D_2$, hyper-dual vectors $\mathbb{D}_2$, unit spheres $\mathbb{S}_{\mathbb{D}_2}^2$ and $U\mathbb{S}_{\mathbb{D}_2}^2$, $T\mathbb{S}_{\mathbb{D}}^2 \simeq TT\mathbb{S}^2$, E. Study Hyper-Map, higher-order $\mathbb{D}_n$ (Eqs. (6)–(14), Theorems 3–4, Corollary 5, Remark 6) | `Papers/arxiv_2412_01727/DualHyperDualFoundations.lean`, `Papers/arxiv_2412_01727/HyperDualTangentBundle.lean` | `hyperDualVecNorm`, `isUnitHyperDualVec_iff_four_components`, `isUnitHyperDualUnitVec_iff_four_components`, `unitHyperDualSphereEquivTangentDualSphere`, `unitHyperDualSphereEquivDoubleTangentSphere`, `studyHyperMapEquiv`, `unitHyperDualUnitSphereEquivDualUnitTangent`, `unitIteratedDualSphereStepEquiv`, `iteratedStudyMapEquiv`, `unitIteratedDualSphereEquivIntrinsicIterated` |
-| **Section 4**: Dual ruled surfaces in $\mathbb{D}$, curve correspondence, developability, arc-length parameters, real/dual congruence and shifted pairs (Definition 7, Theorem 8, Propositions 9, 11–12, Corollary 10, Eqs. (15)–(17)) | `Papers/arxiv_2412_01727/DualRuledSurfaces.lean` | `dualRuledSurface`, `hyperDualSphereCurveEquivCanonicalDualRuled`, `hyperDualSphereCurveEquivOrientedDualLineCongruence`, `isDevelopableDual_hyperDualCurve_iff`, `isDevelopableDual_iff_same_dual_arcLength`, `isDevelopableDual_and_real_iff_same_real_arcLength`, `prop2_real_surface_and_orthogonal_congruence`, `prop3_common_base_iff`, `prop3_infinite_family` |
+| **Section 3**: Hyper-dual numbers $D_2$, hyper-dual vectors $\mathbb{D}_2$, unit spheres $\mathbb{S}_{\mathbb{D}_2}^2$ and $U\mathbb{S}_{\mathbb{D}_2}^2$, $T\mathbb{S}_{\mathbb{D}}^2 \simeq TT\mathbb{S}^2$, E. Study Hyper-Map, higher-order $\mathbb{D}_n$ (Eqs. (6)–(13), Theorems 3–4, Corollary 5, Remark 6) | `Papers/arxiv_2412_01727/DualHyperDualFoundations.lean`, `Papers/arxiv_2412_01727/HyperDualTangentBundle.lean` | `hyperDualVecNorm`, `isUnitHyperDualVec_iff_four_components`, `isUnitHyperDualUnitVec_iff_four_components`, `unitHyperDualSphereEquivTangentDualSphere`, `unitHyperDualSphereEquivDoubleTangentSphere`, `studyHyperMapEquiv`, `unitHyperDualUnitSphereEquivDualUnitTangent`, `unitIteratedDualSphereStepEquiv`, `iteratedStudyMapEquiv`, `unitIteratedDualSphereEquivIntrinsicIterated` |
+| **Section 4**: Dual ruled surfaces in $\mathbb{D}$, curve correspondence, developability, arc-length parameters, real/dual congruence and shifted pairs (Definition 7, Theorem 8, Propositions 9, 11–12, Corollary 10, Eqs. (14)–(17)) | `Papers/arxiv_2412_01727/DualRuledSurfaces.lean` | `dualRuledSurface`, `hyperDualSphereCurveEquivCanonicalDualRuled`, `hyperDualSphereCurveEquivOrientedDualLineCongruence`, `isDevelopableDual_hyperDualCurve_iff`, `isDevelopableDual_iff_same_dual_arcLength`, `isDevelopableDual_and_real_iff_same_real_arcLength`, `prop2_real_surface_and_orthogonal_congruence`, `prop3_common_base_iff`, `prop3_infinite_family` |
 | **Section 5**: Curves on $U\mathbb{S}_{\mathbb{D}_2}^2$, perpendicular ruled surface pairs with common base curve, Frenet frame, adapted Darboux frame & slant helices, converse lift, circular helix (Propositions 13, 16, Examples 14, 15, 17) | `Papers/arxiv_2412_01727/AdaptedFrames.lean`, `Papers/arxiv_2412_01727/UnitSphereRuledPairs.lean` | `prop4BasePoint1_eq_prop4BasePoint2`, `existsUnique_mem_studyLines`, `prop4_unitSphere_curve_ruled_pair`, `example1_frenet_unitSphere_ruled_pair`, `adaptedDarboux_eq_inv_norm_smul_darbouxVector`, `example2_adapted_unitSphere_ruled_pair`, `prop5_perp_unit_ruled_pair_roundTrip`, `unitSphereCurveEquivPerpRuledPair`, `example3_circular_helix_ruled_pair` |

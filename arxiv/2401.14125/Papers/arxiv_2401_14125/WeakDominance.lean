@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted from: Hongnan Chen, Fenglin Huang, Sihui Zhang, "On the length of an
-   arithmetic progression of the form 3^x+2^y", arXiv:2401.14125 (2024-01-25),
-   https://arxiv.org/abs/2401.14125. Copyright (c) 2024 the authors, licensed
+   arithmetic progression of the form 3^x+2^y", arXiv:2401.14125v1 (2024-01-25),
+   https://arxiv.org/abs/2401.14125v1. Copyright (c) 2024 the authors, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/, legalcode:
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without
    warranties (Section 5). Modifications: AI-generated Lean 4 formalization
@@ -20,11 +20,11 @@ import Papers.arxiv_2401_14125.TermTypes
 /-!
 # Weak-Dominance Exclusions for the Fourth Largest Term
 
-Exclusion of both weak-dominance possibilities (`Nat.IsTwoWeakDominated` and
-`Nat.IsThreeWeakDominated`) for the fourth largest term `a + 3 * d` of a strictly increasing
-length-`7` arithmetic progression of integers of the form `3 ^ x + 2 ^ y` satisfying
-`9 ≤ Nat.log 3 (a + 6 * d)`, together with concrete witnesses and repaired bounds for two
-arithmetical discrepancies in Case 3(2) of the `2`-weak-dominance exclusion.
+Exclusion of both weak-dominance possibilities (`Papers.arxiv_2401_14125.IsTwoWeakDominated` and
+`Papers.arxiv_2401_14125.IsThreeWeakDominated`) for the fourth largest term `a + 3 * d` of a
+strictly increasing length-`7` arithmetic progression of integers of the form `3 ^ x + 2 ^ y`
+satisfying `9 ≤ Nat.log 3 (a + 6 * d)`, together with concrete witnesses and repaired bounds for
+two arithmetical discrepancies in Case 3(2) of the `2`-weak-dominance exclusion.
 
 ## Main declarations
 
@@ -45,7 +45,7 @@ arithmetical discrepancies in Case 3(2) of the `2`-weak-dominance exclusion.
 ## Source correspondence
 
 * `On-the-length-of-an-arithmetic-progression.tex`
-  (`arXiv:2401.14125`), Section 2.3:
+  (`arXiv:2401.14125v1`), Section 2.3:
   * Proposition 2.12: `Papers.arxiv_2401_14125.fourth_ne_three_pred_add_two_pred_of_ap7`,
     `Papers.arxiv_2401_14125.prop2_8_of_ap7`.
   * Proposition 2.13: `Papers.arxiv_2401_14125.prop2_9_of_ap7`.

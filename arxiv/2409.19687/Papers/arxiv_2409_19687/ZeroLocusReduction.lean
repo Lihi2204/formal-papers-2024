@@ -58,7 +58,7 @@ coordinates everywhere, and intertwines `manyLociOp A` with `manyLociOp (reduced
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2409_19687
 
@@ -73,7 +73,7 @@ noncomputable def zeroLocus {m : ℕ} (c : Fin m → ℝ) : Finset (Fin m) :=
   univ.filter (fun i ↦ c i = 0)
 
 theorem zeroLocus_def {m : ℕ} (c : Fin m → ℝ) :
-    zeroLocus c = univ.filter (fun i ↦ c i = 0) := rfl
+    zeroLocus c = univ.filter (fun i ↦ c i = 0) := by rfl
 
 @[simp, grind =]
 theorem mem_zeroLocus_iff {m : ℕ} {c : Fin m → ℝ} {i : Fin m} :
@@ -161,12 +161,12 @@ def reducedMatrix {m r : ℕ} {c : Fin m → ℝ} (A : Matrix (Fin m) (Fin m) �
 
 theorem reducedMatrix_def {m r : ℕ} {c : Fin m → ℝ} (A : Matrix (Fin m) (Fin m) ℝ)
     (e : Fin r ≃ {i : Fin m // i ∉ zeroLocus c}) :
-    reducedMatrix A e = A.submatrix (Subtype.val ∘ e) (Subtype.val ∘ e) := rfl
+    reducedMatrix A e = A.submatrix (Subtype.val ∘ e) (Subtype.val ∘ e) := by rfl
 
 @[simp, grind =]
 theorem reducedMatrix_apply {m r : ℕ} {c : Fin m → ℝ} (A : Matrix (Fin m) (Fin m) ℝ)
     (e : Fin r ≃ {i : Fin m // i ∉ zeroLocus c}) (j k : Fin r) :
-    reducedMatrix A e j k = A (e j).1 (e k).1 := rfl
+    reducedMatrix A e j k = A (e j).1 (e k).1 := by rfl
 
 /-- Principal submatrix reduction preserves matrix symmetry. -/
 theorem isSymm_reducedMatrix {m r : ℕ} {c : Fin m → ℝ} {A : Matrix (Fin m) (Fin m) ℝ}
@@ -194,7 +194,7 @@ theorem restrictFiberVec_def {m r : ℕ} {c : Fin m → ℝ}
     (e : Fin r ≃ {i : Fin m // i ∉ zeroLocus c}) (x : Fin (2 * m) → ℝ) :
     restrictFiberVec e x = fun k ↦
       let j : Fin r := ⟨k.val / 2, by omega⟩
-      if k.val % 2 = 0 then x (oddIdx (e j).1) else x (evenIdx (e j).1) := rfl
+      if k.val % 2 = 0 then x (oddIdx (e j).1) else x (evenIdx (e j).1) := by rfl
 
 @[simp, grind =]
 theorem restrictFiberVec_oddIdx {m r : ℕ} {c : Fin m → ℝ}

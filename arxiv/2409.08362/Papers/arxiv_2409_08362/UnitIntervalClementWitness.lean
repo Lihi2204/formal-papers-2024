@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Georgios Grekas, Charalambos G. Makridakis,
    "Deep Ritz-Finite Element methods: Neural Network Methods trained with Finite Elements",
-   arXiv:2409.08362 (v1), https://arxiv.org/abs/2409.08362, DOI:
+   arXiv:2409.08362 (v4), https://arxiv.org/abs/2409.08362, DOI:
    https://doi.org/10.1016/j.cma.2025.117798. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ import TauCeti.MeasureTheory.Integral.Bochner.CauchySchwarz
 
 Concrete 1D finite-element verification on `unitIntervalOpen = (0, 1)` for the Clément stability
 ingredients of Theorem 2.1 Case 2 (`\label{Thrm:Gamma_funct}`) in Section 2.2 of
-`DeepRitz_FE.tex` (`arXiv:2409.08362v1`):
+`DeepRitz_FE.tex` (`arXiv:2409.08362v4`):
 
 - `unitIntervalFullNodalSupport` and `unitIntervalFullCellCover`: nodal patch family and cell
   cover on `(0, 1)` for `unitIntervalFullLagrangeFE N`.

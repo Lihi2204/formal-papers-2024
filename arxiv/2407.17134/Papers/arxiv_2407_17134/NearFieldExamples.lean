@@ -35,10 +35,10 @@ near-vector spaces* (`arXiv:2407.17134v1`) under standard Lean axioms:
 
 ## Source correspondence (`draft20june2024.tex`)
 
-- Example 4.4 (`\label{5^2}`): `F52`, `f52Squares`, `f52Coupling`, `F52NearField`,
+- Example 4.4: `F52`, `f52Squares`, `f52Coupling`, `F52NearField`,
   `f52NearField_mul_eq`, `f52NearField_isDistributiveElem_iff`, `f52NearField_addAt_one_ne_omega`,
   and line 772 witnesses (`f52NearField_{finsupp,prod}_quasiKernel_not_add_closed`).
-- Table 1 (`\label{table1}`, lines 788–814): `table1_sound_cells_verified` (619 entries),
+- Table 1 (lines 788–814): `table1_sound_cells_verified` (619 entries),
   `table1_erratum_L802..L813` (6 misprints). Lemma 3.6(3) (line 470): `QuatNearField`,
   `quatNearField_isDistributiveElem_iff`, `quatGamma`, `quatLambda`,
   `quatNearField_addAt_non_normal_witness`.

@@ -30,7 +30,7 @@ of Intuitionistic Modal Logic with an Application to the Logic of Branching Spac
 - `DenseBranchingWorld` has exactly two distinct histories (`denseHistory false` and
   `denseHistory true`), which are obviously undivided at every strictly negative past event
   `past ⟨t, ht⟩` (`t < 0`) and apparently diverge at the choice point `past ⟨0, le_rfl⟩`.
-- Consequently, `historiesPresheaf_maoCouple DenseBranchingWorld` instantiates Theorem 3.26 on a
+- Consequently, `historiesPresheafMaoCouple DenseBranchingWorld` instantiates Theorem 3.26 on a
   nontrivially branching continuous spacetime.
 
 ## Main declarations
@@ -41,14 +41,13 @@ of Intuitionistic Modal Logic with an Application to the Logic of Branching Spac
   `Papers.arxiv_2410_13078.DenseBranchingWorld.instHasPriorChoice`
 - `Papers.arxiv_2410_13078.DenseBranchingWorld.denseHistory`,
   `Papers.arxiv_2410_13078.DenseBranchingWorld.denseBranchingWorld_nontrivial_branching`,
-  `Papers.arxiv_2410_13078.DenseBranchingWorld.denseBranchingWorld_maoCouple`
+  `Papers.arxiv_2410_13078.DenseBranchingWorld.denseBranchingWorldMaoCouple`
 
 ## Source correspondence
 
 - Compiled source `main.tex` (`arXiv:2410.13078v1`):
-  - `\label{lemma:obviouslyundividedisanequivalencerelation}` (Lemma 3.24, L1678–1686) and
-    `\label{theorem:historiespresheafmodelsIS5}` (Theorem 3.26, L1716–1728): intended-domain
-    joint non-vacuity witness `DenseBranchingWorld` and `denseBranchingWorld_maoCouple`.
+  - Lemma 3.24 (`main.tex` L1678–1686) and Theorem 3.26 (`main.tex` L1716–1728): intended-domain
+    joint non-vacuity witness `DenseBranchingWorld` and `denseBranchingWorldMaoCouple`.
 
 ## Formalization Notes
 
@@ -346,11 +345,11 @@ theorem denseBranchingWorld_nontrivial_branching :
 
 /-- Canonical `MaoCouple` on the power object of `historiesPresheaf DenseBranchingWorld` induced
 by `obviouslyUndividedRel DenseBranchingWorld`. -/
-noncomputable def denseBranchingWorld_maoCouple :
+noncomputable def denseBranchingWorldMaoCouple :
     let 𝒞 := Presheaf.classifier DenseBranchingWorld
     let H := historiesPresheaf.{0} DenseBranchingWorld
     MaoCouple (DenseBranchingWorldᵒᵖ ⥤ Type 0) (𝒞.powerObject H).obj :=
-  historiesPresheaf_maoCouple DenseBranchingWorld
+  historiesPresheafMaoCouple DenseBranchingWorld
 
 end DenseBranchingWorld
 

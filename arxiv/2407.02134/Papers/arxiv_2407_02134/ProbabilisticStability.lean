@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Leon Lang, Clélia de Mulatier, Rick Quax,
-   Patrick Forré, "Abstract Markov Random Fields", arXiv:2407.02134 (v1),
-   https://arxiv.org/abs/2407.02134v1, DOI: https://doi.org/10.46298/compositionality-8-1.
+   Patrick Forré, "Abstract Markov Random Fields", arXiv:2407.02134 (v3),
+   https://arxiv.org/abs/2407.02134v3, DOI: https://doi.org/10.46298/compositionality-8-1.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,12 +29,12 @@ import Mathlib.Tactic.Ring
 
 Formalization of Sections 5.2 and 5.3 (`eq:absolutely_continuous_restriction` through
 `thm:get_mrf_for_free_with_restriction`) of Leon Lang, Clélia de Mulatier, Rick Quax, and
-Patrick Forré, *Abstract Markov Random Fields* (`arXiv:2407.02134v1`,
+Patrick Forré, *Abstract Markov Random Fields* (`arXiv:2407.02134v3`,
 DOI `10.46298/compositionality-8-1`).
 
 ## Main declarations & source correspondence
 
-From `markov_random_fields.tex` (`arXiv:2407.02134v1`):
+From `markov_random_fields.tex` (`arXiv:2407.02134v3`):
 - `eq:absolutely_continuous_restriction`, `eq:my_ab_group`: `PMFTuple`, `pmfTupleMeasurableSpace`,
   `acSet`, `measurableSet_acSet`, `condTuple`, `MeasACFun`.
 - `eq:general_conditioning_formula`, `eq:monoid_action_KL`: `acKernelAction`,

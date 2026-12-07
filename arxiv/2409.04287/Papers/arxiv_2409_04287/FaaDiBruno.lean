@@ -42,7 +42,7 @@ homogeneous scaling corollaries for parameter-dependent compositions and exponen
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2409.04287v1`), Section 3.1
+Corresponds to `main.tex` (`arXiv:2409.04287v2`), Section 3.1
 Lemma `FadiBruno'sformula` and the repeated Faà di Bruno scaling arguments in Section 3.2,
 formalized under standard Lean axioms.
 

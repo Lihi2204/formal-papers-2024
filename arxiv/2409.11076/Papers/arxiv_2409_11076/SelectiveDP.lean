@@ -80,6 +80,13 @@ and `s_y = 0`, record `y` as newly computed; otherwise ignore `y` as duplicate/o
   else
     st1
 
+theorem processCandidate_of_firstIdx_pos {cfg : BinConfig} (stepIdx : ℕ)
+    (st : SelectiveState cfg) {y : ℕ} (hy : 0 < st.firstIdx y) :
+    processCandidate stepIdx st y = { st with totalConsidered := st.totalConsidered + 1 } := by
+  unfold processCandidate
+  have hne : st.firstIdx y ≠ 0 := Nat.ne_of_gt hy
+  simp [hne]
+
 /-- Record a newly computed sum without incrementing `totalConsidered` (used when `totalConsidered`
 has already been charged for the inspected SDP uncomputed sums). -/
 @[expose] def recordIfNew {cfg : BinConfig} (stepIdx : ℕ) (st : SelectiveState cfg)
@@ -93,6 +100,9 @@ has already been charged for the inspected SDP uncomputed sums). -/
 @[expose] def processCandidates {cfg : BinConfig} (stepIdx : ℕ) (st : SelectiveState cfg)
     (cands : List ℕ) : SelectiveState cfg :=
   cands.foldl (processCandidate stepIdx) st
+
+theorem processCandidates_nil {cfg : BinConfig} (stepIdx : ℕ) (st : SelectiveState cfg) :
+    processCandidates stepIdx st [] = st := rfl
 
 /-- Fold `recordIfNew` over a list of verified candidate sums. -/
 @[expose] def recordIfNewList {cfg : BinConfig} (stepIdx : ℕ) (st : SelectiveState cfg)
@@ -300,26 +310,30 @@ theorem processCandidate_midStepValid {cfg : BinConfig} {v : List ℕ} {k : ℕ}
 theorem processCandidate_totalConsidered {cfg : BinConfig} (stepIdx : ℕ)
     (st : SelectiveState cfg) (y : ℕ) :
     (processCandidate stepIdx st y).totalConsidered = st.totalConsidered + 1 := by
-  unfold processCandidate
-  split_ifs <;> rfl
+  by_cases h : 1 ≤ y ∧ y ≤ cfg.target ∧ st.firstIdx y = 0
+  · simp [processCandidate, recordNewSum, h]
+  · simp [processCandidate, h]
 
 theorem processCandidate_binOps {cfg : BinConfig} (stepIdx : ℕ)
     (st : SelectiveState cfg) (y : ℕ) :
     (processCandidate stepIdx st y).binOps = st.binOps := by
-  unfold processCandidate
-  split_ifs <;> rfl
+  by_cases h : 1 ≤ y ∧ y ≤ cfg.target ∧ st.firstIdx y = 0
+  · simp [processCandidate, recordNewSum, h]
+  · simp [processCandidate, h]
 
 theorem recordIfNew_totalConsidered {cfg : BinConfig} (stepIdx : ℕ)
     (st : SelectiveState cfg) (y : ℕ) :
     (recordIfNew stepIdx st y).totalConsidered = st.totalConsidered := by
-  unfold recordIfNew
-  split_ifs <;> rfl
+  by_cases h : 1 ≤ y ∧ y ≤ cfg.target ∧ st.firstIdx y = 0
+  · simp [recordIfNew, recordNewSum, h]
+  · simp [recordIfNew, h]
 
 theorem recordIfNew_binOps {cfg : BinConfig} (stepIdx : ℕ)
     (st : SelectiveState cfg) (y : ℕ) :
     (recordIfNew stepIdx st y).binOps = st.binOps := by
-  unfold recordIfNew
-  split_ifs <;> rfl
+  by_cases h : 1 ≤ y ∧ y ≤ cfg.target ∧ st.firstIdx y = 0
+  · simp [recordIfNew, recordNewSum, h]
+  · simp [recordIfNew, h]
 
 theorem processCandidates_totalConsidered {cfg : BinConfig} (stepIdx : ℕ)
     (st : SelectiveState cfg) (cands : List ℕ) :
@@ -465,6 +479,92 @@ theorem mem_sdpCandidates_of_mem_sdpExactCandidates {cfg : BinConfig}
     rw [hmax] at h
     exact (List.mem_filter.1 h).1
 
+theorem mem_dpCandidates_iff {cfg : BinConfig} {st₀ : SelectiveState cfg} {vi : ℕ}
+    {j : Fin cfg.numBins} {y : ℕ} :
+    y ∈ dpCandidates st₀ vi j ↔ ∃ x ∈ (st₀.bins j).computed, x + vi = y := by
+  simp [dpCandidates]
+
+theorem sdpInspected_eq_nil_of_target_lt {cfg : BinConfig} {st₀ : SelectiveState cfg}
+    {vi c₁ c₂ : ℕ} {j : Fin cfg.numBins}
+    (hmin : (st₀.bins j).minComputed = some c₁)
+    (hmax : (st₀.bins j).maxComputed = some c₂) (hgt : cfg.target < c₁ + vi) :
+    sdpInspected st₀ vi j = [] := by
+  unfold sdpInspected
+  rw [hmin, hmax]
+  simp [hgt]
+
+theorem sdpCandidates_eq_nil_of_inspected_nil {cfg : BinConfig} {st₀ : SelectiveState cfg}
+    {vi : ℕ} {j : Fin cfg.numBins} (h : sdpInspected st₀ vi j = []) :
+    sdpCandidates st₀ vi j = [] := by
+  simp [sdpCandidates, h]
+
+theorem sdpExactCandidates_eq_nil_of_candidates_nil {cfg : BinConfig} {st₀ : SelectiveState cfg}
+    {vi : ℕ} {j : Fin cfg.numBins} (h : sdpCandidates st₀ vi j = []) :
+    sdpExactCandidates st₀ vi j = [] := by
+  unfold sdpExactCandidates
+  cases (st₀.bins j).maxComputed <;> simp [h]
+
+theorem mem_sdpInspected_of_mem_sdpCandidates {cfg : BinConfig} {st₀ : SelectiveState cfg}
+    {vi : ℕ} {j : Fin cfg.numBins} {y : ℕ} (h : y ∈ sdpCandidates st₀ vi j) :
+    y ∈ sdpInspected st₀ vi j := by
+  unfold sdpCandidates at h
+  exact (List.mem_filter.1 h).1
+
+theorem sdpInspected_mem_binRange {cfg : BinConfig} {v : List ℕ} {k vi c₁ c₂ y : ℕ}
+    {st : SelectiveState cfg} (hst : st.Valid v k (Finset.Icc 1 cfg.target))
+    {j : Fin cfg.numBins} (hmin : (st.bins j).minComputed = some c₁)
+    (hmax : (st.bins j).maxComputed = some c₂) (ha₁T : c₁ + vi ≤ cfg.target)
+    (hy : y ∈ sdpInspected st vi j) :
+    y ∈ cfg.binRange (cfg.binOf (c₁ + vi)) ∨
+      (cfg.binOf (min (c₂ + vi) cfg.target) ≠ cfg.binOf (c₁ + vi) ∧
+        y ∈ cfg.binRange (cfg.binOf (min (c₂ + vi) cfg.target))) := by
+  have hminSpec := (hst.bins_consistent j).minComputed_spec
+  have hmaxSpec := (hst.bins_consistent j).maxComputed_spec
+  rw [hmin] at hminSpec
+  rw [hmax] at hmaxSpec
+  have hc₁_pos : 1 ≤ c₁ :=
+    (Finset.mem_Icc.1 (cfg.binRange_subset_Icc j (Finset.mem_inter.1 hminSpec.1).2)).1
+  have hc₁₂ : c₁ ≤ c₂ := hminSpec.2 c₂ hmaxSpec.1
+  set a₁ := c₁ + vi
+  set a₂ := min (c₂ + vi) cfg.target
+  set b₁ := cfg.binOf a₁
+  set b₂ := cfg.binOf a₂
+  have ha₁B : a₁ ∈ cfg.binRange b₁ := cfg.mem_binRange_binOf (by omega) ha₁T
+  have ha₂B : a₂ ∈ cfg.binRange b₂ := cfg.mem_binRange_binOf (by omega) (min_le_right _ _)
+  unfold sdpInspected at hy
+  rw [hmin, hmax] at hy
+  dsimp only at hy
+  have hnotGt : ¬ cfg.target < c₁ + vi := by omega
+  simp only [hnotGt, ↓reduceIte] at hy
+  rcases List.mem_append.1 hy with h1 | h2
+  · left
+    have hb₁Spec := (hst.bins_consistent b₁).maxUncomputed_spec
+    cases hu : (st.bins b₁).maxUncomputed with
+    | none => rw [hu] at h1; simp at h1
+    | some u₁ =>
+      rw [hu] at h1 hb₁Spec
+      have huU := (Finset.mem_inter.1 hb₁Spec.1).1
+      have huB := (Finset.mem_inter.1 hb₁Spec.1).2
+      obtain ⟨_, hya₁, hyu₁⟩ :=
+        ((st.uncomp.walkDown_nodup_and_mem hst.uncomp_consistent (lo := a₁) huU).2 y).1 h1
+      rw [cfg.mem_binRange_iff] at ha₁B huB ⊢
+      exact ⟨le_trans ha₁B.1 hya₁, le_trans hyu₁ huB.2⟩
+  · split_ifs at h2 with hbEq
+    · simp at h2
+    · right
+      refine ⟨Ne.symm hbEq, ?_⟩
+      have hb₂Spec := (hst.bins_consistent b₂).minUncomputed_spec
+      cases hu : (st.bins b₂).minUncomputed with
+      | none => rw [hu] at h2; simp at h2
+      | some u₂ =>
+        rw [hu] at h2 hb₂Spec
+        have huU := (Finset.mem_inter.1 hb₂Spec.1).1
+        have huB := (Finset.mem_inter.1 hb₂Spec.1).2
+        obtain ⟨_, huy, hya₂⟩ :=
+          ((st.uncomp.walkUp_nodup_and_mem hst.uncomp_consistent (hi := a₂) huU).2 y).1 h2
+        rw [cfg.mem_binRange_iff] at ha₂B huB ⊢
+        exact ⟨le_trans huB.1 huy, le_trans hya₂ ha₂B.2⟩
+
 /-- DP work estimate `c1`: number of computed sums in bin `j` (`main.tex:122`). -/
 @[expose] def estimateDP {cfg : BinConfig} (st₀ : SelectiveState cfg)
     (j : Fin cfg.numBins) : ℕ :=
@@ -522,6 +622,11 @@ uncomputed sum. -/
 /-- RVDP candidate generator (`main.tex:113-118`): adds `vi` to each sum in `h` (`st₀.recent`). -/
 @[expose] def rvdpCandidates {cfg : BinConfig} (st₀ : SelectiveState cfg) (vi : ℕ) : List ℕ :=
   st₀.recent.map (· + vi)
+
+theorem rvdpCandidates_eq_nil {cfg : BinConfig} {st₀ : SelectiveState cfg} {vi : ℕ}
+    (h : st₀.recent = []) : rvdpCandidates st₀ vi = [] := by
+  unfold rvdpCandidates
+  simp [h]
 
 /-! ### Exactness theorems for DP, SDP, Heuristic, Estimator & RVDP -/
 
@@ -592,6 +697,24 @@ theorem sdpInspected_length_le_estimateSDP_add_two {cfg : BinConfig} {v : List �
               split_ifs at hle <;> omega
         rw [List.length_append]
         omega
+
+/-- When `c₁ + vi ≤ cfg.target` and `(st₀.bins b₁).maxUncomputed = some u₁`, `sdpInspected`
+starts with `st₀.uncomp.walkDown u₁ (c₁ + vi)`. -/
+theorem sdpInspected_eq_walkDown_append {cfg : BinConfig} {st₀ : SelectiveState cfg}
+    {vi c₁ c₂ u₁ : ℕ} {j : Fin cfg.numBins}
+    (hmin : (st₀.bins j).minComputed = some c₁)
+    (hmax : (st₀.bins j).maxComputed = some c₂)
+    (hle : c₁ + vi ≤ cfg.target)
+    (hmaxU : (st₀.bins (cfg.binOf (c₁ + vi))).maxUncomputed = some u₁) :
+    ∃ part2, sdpInspected st₀ vi j = st₀.uncomp.walkDown u₁ (c₁ + vi) ++ part2 := by
+  unfold sdpInspected
+  rw [hmin, hmax]
+  dsimp only
+  split_ifs with hlt
+  · exact absurd hlt (Nat.not_lt.2 hle)
+  all_goals
+    rw [hmaxU]
+    exact ⟨_, rfl⟩
 
 /-- Every element in `sdpInspected` lies in the uncomputed set `activeUniv \ S₀` and satisfies
 `vi < y`. -/

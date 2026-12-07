@@ -17,12 +17,12 @@ module
 
 public import PaperLib.Analysis.PDE.NormalizedPLaplace.Defs
 public import PaperLib.Analysis.PDE.NormalizedPLaplace.WeakJacobian
-public import Papers.arxiv_2403_03784.Defs
 public import TauCeti.Analysis.Normed.Module.Dual.Reflexive.WeakCompact
 
-import PaperLib.Analysis.PDE.NormalizedPLaplace.Sigma2IBP
 import Mathlib.Analysis.InnerProductSpace.Dual
+import PaperLib.Analysis.PDE.NormalizedPLaplace.Sigma2IBP
 import Papers.arxiv_2403_03784.Approximation
+import Papers.arxiv_2403_03784.Defs
 import TauCeti.Analysis.Sobolev.W1p.Restriction
 import TauCeti.Analysis.Sobolev.WeakDeriv.Local
 import TauCeti.Analysis.Sobolev.Wkp.Classical
@@ -59,8 +59,8 @@ reflexivity, and uniform convergence lemmas for Section 2 and Section 4 of Wang�
 
 ## Source correspondence
 
-* Lemma 2.4 (`\label{id2.4-1}`, `main.tex` L833–916) and Section 4 (`\label{vepsupper}`,
-  `\label{conf}`, `main.tex` L1626–1685) of `arXiv:2403.03784v1`.
+* Lemma 2.4 (eq. (2.5), `main.tex` L833–916) and Section 4 (eqs. (4.6), (4.8), `main.tex`
+  L1626–1685) of `arXiv:2403.03784v1`.
 
 ## Formalization notes
 

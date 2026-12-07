@@ -21,7 +21,7 @@ import Papers.arxiv_2408_02453.ProjectionMinorantIntegral
 /-!
 # Sharp Reverse Riesz-Type Inequalities for Analytic and Co-Analytic Projections
 
-Proves the main results of Petar Melentijević (`arXiv:2408.02453v1`) on `AddCircle T` (`0 < T`,
+Proves the main results of Petar Melentijević (`arXiv:2408.02453v3`) on `AddCircle T` (`0 < T`,
 normalized Haar measure `haarAddCircle`) under standard Lean axioms:
 
 1. **Small-exponent sharp reverse Riesz inequality (`1 < p ≤ 2`, `p ≤ s`)**:
@@ -51,7 +51,7 @@ normalized Haar measure `haarAddCircle`) under standard Lean axioms:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2408.02453v1`):
+* `main.tex` (`arXiv:2408.02453v3`):
   * Section 1, Theorem 1.1(1) (lines 108–110) and Section 3, Proof of the First Part (lines
     247–268): `norm_le_two_rpow_mul_sin_mul_rieszProjPairNorm`,
     `bestReverseRieszConst_eq_two_rpow_mul_sin`.

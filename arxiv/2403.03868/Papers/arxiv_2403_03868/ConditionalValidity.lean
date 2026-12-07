@@ -32,16 +32,15 @@ Coverage* (`arXiv:2403.03868v3`), under standard Lean axioms.
   `scp_marginal_coverage_ge`, `jomi_cond_coverage_le`, `scp_marginal_coverage_le`,
   `exists_jomi_cond_coverage_gt_unconditional_bound`, `jomiRand_cond_coverage_eq`,
   `jomiRand_cond_coverage_eq_of_indep_family`.
-- **Source correspondence**: `\label{eq:equiv_ref}` and `\label{eq:representation}`
-  (`appendix.tex:813-857`) via `tildeRefSet`; `\label{thm:PI_cond_set}`(a)
-  (`general.tex:246-265`, `appendix.tex:769-946`) via `jomi_hasStrongSelectionCoverage`,
-  `jomi_cond_coverage_ge`, and `jomi_cond_coverage_le`; `\label{thm:PI_cond_set}`(b)
-  (`general.tex:266-273`, `appendix.tex:948-1014`) via `jomiRand_cond_coverage_eq`.
-- **Formalization note**: In Theorem 1(a) (`\label{eq:def_cond_cov_set_upper}`,
-  `general.tex:261-265`), the upper bound prints unconditioned `1 - \alpha + \mathbb{E}[1 / (1 +
-  |\hat{R}|)]`, whereas `appendix.tex:936-945` conditions on `\{j \in \hat{\mathcal{S}},
-  \hat{\mathcal{S}} \in \mathfrak{S}\}`; see `jomi_cond_coverage_le`,
-  `exists_jomi_cond_coverage_gt_unconditional_bound`, and `Papers/arxiv_2403_03868/README.md`.
+- **Source correspondence**: Appendix D.4 representation (`appendix.tex:813-857`) via
+  `tildeRefSet`; **Theorem 1(a)** (`general.tex:246-265`, `appendix.tex:769-946`) via
+  `jomi_hasStrongSelectionCoverage`, `jomi_cond_coverage_ge`, and `jomi_cond_coverage_le`;
+  **Theorem 1(b)** (`general.tex:266-273`, `appendix.tex:948-1014`) via
+  `jomiRand_cond_coverage_eq`.
+- **Formalization note**: In **Theorem 1(a)** (`general.tex:261-265`), the upper bound prints
+  unconditioned `1 - \alpha + \mathbb{E}[1 / (1 + |\hat{R}|)]`, whereas `appendix.tex:936-945`
+  conditions on `\{j \in \hat{\mathcal{S}}, \hat{\mathcal{S}} \in \mathfrak{S}\}`; see
+  `jomi_cond_coverage_le`, `exists_jomi_cond_coverage_gt_unconditional_bound`, and `README.md`.
 -/
 public section
 open MeasureTheory ProbabilityTheory Set
@@ -465,8 +464,8 @@ private theorem cond_measureReal_eq_div {μ : Measure Ω}
     (μ[|E]).real C = μ.real (E ∩ C) / μ.real E := by
   simp [measureReal_def, cond_apply hE, ENNReal.toReal_inv, div_eq_inv_mul]
 
-/-- **Theorem 1(a), strong selection-conditional coverage** (`\label{thm:PI_cond_set}`,
-`general.tex:246-259`, proof in `appendix.tex:754-935`). -/
+/-- **Theorem 1(a), strong selection-conditional coverage** (`general.tex:246-259`, proof in
+`appendix.tex:754-935`). -/
 theorem jomi_hasStrongSelectionCoverage {μ : Measure Ω} [IsFiniteMeasure μ] {V : 𝒳 → 𝒴 → ℝ}
     (hMeasV : Measurable (Function.uncurry V))
     {S : (Fin n → 𝒳 × 𝒴) → (Fin m → 𝒳) → Finset (Fin m)} (hPerm : IsCalibPermInvariant S)

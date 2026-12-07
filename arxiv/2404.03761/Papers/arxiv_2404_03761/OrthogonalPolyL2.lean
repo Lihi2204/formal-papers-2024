@@ -18,30 +18,30 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 /-!
 # `L^2_ϱ(U; V)` Legendre Convergence and Non-Hilbert Parseval Counterexample
 
-Companion module to `Papers.«arxiv-2404.03761».OrthogonalPoly` formalizing:
+Companion module to `Papers.arxiv_2404_03761.OrthogonalPoly` formalizing:
 
-1. **`L^2_ϱ(U; V)` convergent Legendre expansion (`\label{f_exp}`)**:
+1. **`L^2_ϱ(U; V)` convergent Legendre expansion (Eq. (4.7))**:
    `tendsto_l2BochnerNorm_sub_legendrePartialSum` (and its continuous specialization
    `tendsto_l2BochnerNorm_sub_legendrePartialSum_of_continuous`), proving that for any
    `f ∈ L^2_ϱ(U; V)` into a real Hilbert space `V`, the finite partial sums
    `legendrePartialSum S (legendreCoeff f)` converge to `f` in `L^2_ϱ(U; V)` along
    `Filter.atTop : Filter (Finset (ℕ →₀ ℕ))`.
-2. **Banach-space counterexample refuting `\label{Parseval}` outside Hilbert spaces**:
+2. **Banach-space counterexample refuting Eq. (4.11) outside Hilbert spaces**:
    `parseval_banach_counterexample`, showing on `PiLp 1 (fun _ : Fin 2 ↦ ℝ)` that Parseval's
-   identity and the tail-error formula `\label{Parseval}` fail for non-Hilbert Banach spaces.
+   identity and the tail-error formula Eq. (4.11) fail for non-Hilbert Banach spaces.
 
 All results hold strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
 
-* `tendsto_l2BochnerNorm_sub_legendrePartialSum` (`\label{f_exp}`)
+* `tendsto_l2BochnerNorm_sub_legendrePartialSum` (Eq. (4.7))
 * `tendsto_l2BochnerNorm_sub_legendrePartialSum_of_continuous`
-* `parseval_banach_counterexample` (refuting `\label{Parseval}` on non-Hilbert Banach spaces)
+* `parseval_banach_counterexample` (refuting Eq. (4.11) on non-Hilbert Banach spaces)
 
 ## Source correspondence
 
 * `adcock-smooth-high-dim-arXiv.tex` (`arXiv:2404.03761v1`):
-  Section 4.2 (`\label{f_exp}`) and Section 4.3 (`\label{Parseval}`).
+  Section 4.2 (Eq. (4.7)) and Section 4.3 (Eq. (4.11)).
 -/
 
 public section
@@ -51,7 +51,7 @@ open scoped BigOperators ENNReal NNReal Real
 
 namespace Papers.arxiv_2404_03761
 
-/-- Convergent `L^2_ϱ(U; V)` Legendre expansion (`\label{f_exp}`): for any
+/-- Convergent `L^2_ϱ(U; V)` Legendre expansion (Eq. (4.7)): for any
 `f ∈ L^2_ϱ(U; V)` into a real Hilbert space `V`, the finite partial sums
 `legendrePartialSum S (legendreCoeff f)` converge to `f` in `L^2_ϱ(U; V)` along
 `Filter.atTop : Filter (Finset (ℕ →₀ ℕ))`. -/
@@ -147,7 +147,7 @@ private lemma integral_abs_coord_zero :
   rw [hsplit, hleft, hright]
   norm_num
 
-/-- Explicit counterexample refuting Parseval's identity (`\label{Parseval}`) on non-Hilbert
+/-- Explicit counterexample refuting Parseval's identity (Eq. (4.11)) on non-Hilbert
 Banach spaces: in `V = PiLp 1 (fun _ : Fin 2 ↦ ℝ)`, the continuous (hence `L^2_ϱ(U; V)`)
 function `f y = WithLp.toLp 1 ![1, Real.sqrt 3 * (y 0 : ℝ)]` has Legendre coefficients
 `c 0 = WithLp.toLp 1 ![1, 0]`, `c (Finsupp.single 0 1) = WithLp.toLp 1 ![0, 1]`, and `c ν = 0`

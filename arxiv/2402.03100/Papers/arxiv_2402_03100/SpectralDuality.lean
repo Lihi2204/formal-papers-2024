@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Viktor Bezborodov, Tyll Krueger, Cornelia
    Pokalyuk, Piotr Szymański, Aurélien Velleret, "Inter-city infections and the role of size
-   heterogeneity in containment strategies", arXiv:2402.03100 (v1),
-   https://arxiv.org/abs/2402.03100v1. Original paper copyright (c) 2025 the author(s), licensed
+   heterogeneity in containment strategies", arXiv:2402.03100 (v4),
+   https://arxiv.org/abs/2402.03100v4. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ import TauCeti.MeasureTheory.Measure.Weighted
 
 This module establishes the backward--forward spectral duality under proportional containment
 `(P)` and contrasts it with explicit counterexamples showing non-duality under uniform containment
-`(U)` on `twoPointCityMeasure` for `arXiv:2402.03100v1` under standard Lean axioms.
+`(U)` on `twoPointCityMeasure` for `arXiv:2402.03100v4` under standard Lean axioms.
 
 ## Main declarations
 
@@ -35,7 +35,7 @@ This module establishes the backward--forward spectral duality under proportiona
 
 ## Source correspondence
 
-* `arXiv:2402.03100v1`, `JTB_Supplementary_material.tex`:
+* `arXiv:2402.03100v4`, `JTB_Supplementary_material.tex`:
   `\label{sec_r0_spec}`, `\label{sec_eig_cent}`.
 
 ## Formalization Notes

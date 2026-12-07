@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikola B. Kovachki, Samuel Lanthaler,
-   Hrushikesh Mhaskar, "Data Complexity Estimates for Operator Learning", arXiv:2405.15992 (v1),
+   Hrushikesh Mhaskar, "Data Complexity Estimates for Operator Learning", arXiv:2405.15992 (v2),
    https://arxiv.org/abs/2405.15992. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,7 +14,7 @@ public import Mathlib.Topology.MetricSpace.CoveringNumbers
 public import Papers.arxiv_2405_15992.FNOLayers
 
 /-!
-# Realified Hermitian FNO Parameter Flattening and Covering Helpers (`arXiv:2405.15992v1`)
+# Realified Hermitian FNO Parameter Flattening and Covering Helpers (`arXiv:2405.15992v2`)
 
 This module embeds the Hermitian-symmetric complex FNO parameter space `FNOParams arch`
 linearly and homeomorphically into `Fin (paramDim arch) → ℝ` and derives the covering and
@@ -34,7 +34,7 @@ and `eq:cube-covering`).
 
 ## Source correspondence
 
-* `paper.tex` (`arXiv:2405.15992v1`):
+* `paper.tex` (`arXiv:2405.15992v2`):
   - Section 3.0.1 (lines 480–537): real parameter dimension of Hermitian-symmetric Fourier
     multipliers $\hat{P}_{-k} = \overline{\hat{P}_k}$ and biases
     $\hat{b}_{-k} = \overline{\hat{b}_k}$.

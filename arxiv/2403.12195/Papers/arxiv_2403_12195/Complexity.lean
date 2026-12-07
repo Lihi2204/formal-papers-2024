@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thomas Garrison, Marijn J. H. Heule,
-   Bernardo Subercaseaux, "PackIt! Gamified Rectangle Packing", arXiv:2403.12195 (v1),
-   https://arxiv.org/abs/2403.12195v1. Original paper copyright (c) 2024 the author(s), licensed
+   Bernardo Subercaseaux, "PackIt! Gamified Rectangle Packing", arXiv:2403.12195 (v2),
+   https://arxiv.org/abs/2403.12195v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# Correctness of Gadget Reduction and NP-Completeness of Solitaire PackIt! (`arXiv:2403.12195v1`)
+# Correctness of Gadget Reduction and NP-Completeness of Solitaire PackIt! (`arXiv:2403.12195v2`)
 
 Completes Section 6 (`complexity.tex:249-369`) under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`):
@@ -41,7 +41,7 @@ Completes Section 6 (`complexity.tex:249-369`) under standard Lean axioms (`prop
 
 ## Formalization Notes
 
-1. `complexity.tex` (line 352, `arXiv:2403.12195v1`): typographically reverses inequality signs as
+1. `complexity.tex` (line 352, `arXiv:2403.12195v2`): typographically reverses inequality signs as
    `$T/2 < \alpha_t < T/4$` instead of $T/4 < \alpha_t < T/2$; formalized via
    `RestrictedThreePartition.IsWellFormed` (`T < 4 * a ∧ 2 * a < T`).
 -/

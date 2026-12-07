@@ -16,7 +16,7 @@ public import Papers.arxiv_2403_11443.RegimeBounds
 /-!
 # Multi-Class Linear Threshold Policies and Uniform Constant Regret
 
-Completes Section 3 of Banerjee, Erera, and Toriello (`arXiv:2403.11443v1`, `_main.tex`
+Completes Section 3 of Banerjee, Erera, and Toriello (`arXiv:2403.11443v2`, `_main.tex`
 lines 449–476, using the repaired threshold index `β_{K - 1}` from
 `Errata.erratum_line471_repaired`) for `K > 2` customer classes under standard Lean axioms.
 
@@ -31,7 +31,7 @@ lines 449–476, using the repaired threshold index `β_{K - 1}` from
 
 ## Source correspondence
 
-- `_main.tex` (`arXiv:2403.11443v1`, Section 3, lines 449–476). Line 471 is formalized using the
+- `_main.tex` (`arXiv:2403.11443v2`, Section 3, lines 449–476). Line 471 is formalized using the
   repaired threshold index `β_{K - 1}` (`β ⟨K - 2, _⟩` in 0-based indexing) from
   `Errata.erratum_line471_repaired`.
 -/

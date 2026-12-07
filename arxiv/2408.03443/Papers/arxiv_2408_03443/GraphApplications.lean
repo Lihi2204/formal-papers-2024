@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel L. Freed, "Combinatorial
-   Nullstellensatz Techniques", arXiv:2408.03443 (v1), https://arxiv.org/abs/2408.03443v1.
+   Nullstellensatz Techniques", arXiv:2408.03443 (v2), https://arxiv.org/abs/2408.03443v2.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.FieldTheory.Finite.Basic
 # Graph Applications of Boolean-Cube Parity and Exclusion Polynomials
 
 This module formalizes the graph-theoretic section ("2. Expressions in $F_p$", lines 189–224) of
-Daniel L. Freed's preprint *Combinatorial Nullstellensatz Techniques* (`arXiv:2408.03443v1`) in
+Daniel L. Freed's preprint *Combinatorial Nullstellensatz Techniques* (`arXiv:2408.03443v2`) in
 standard Lean axioms.
 
 Applying the Boolean-cube subset-parity corollary of Theorem 6 (`theorem6_corollary_subsets`)
@@ -82,7 +82,7 @@ inclusion-exclusion over `d`-cliques, we establish:
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2408.03443v1`), Section
+Corresponds to `main.tex` (`arXiv:2408.03443v2`), Section
 "2. Expressions in $F_p$" (lines 189–224):
 - Theorem 9 (lines 195–205): `subgraphEdgeDegree`, `subgraphEdgeDegree_eq_degree_fromEdgeSet`,
   `edgeDegreePoly`, `theorem9_graph_edge_degree_parity`, and
@@ -98,7 +98,7 @@ Corresponds to `main.tex` (`arXiv:2408.03443v1`), Section
 ## Formalization Notes
 
 - **Footnote 7 to Proposition 6.2 (`main.tex`, line 220,
-  `arXiv:2408.03443v1`)**: Footnote 7 asserts that in Proposition 6.2 (`|V| > d(p - 1)`),
+  `arXiv:2408.03443v2`)**: Footnote 7 asserts that in Proposition 6.2 (`|V| > d(p - 1)`),
   equality `|V| = d(p - 1)` is permitted "provided `|V| ≠ d` or `V` is not complete". While
   that condition characterizes the equality case for `p = 2` (where `d(p - 1) = d`), it fails
   for `p > 2`. For `p = 3`, `d = 2`, `V = Fin 4`, and `G = K_2 ⊔ K_2` with edges `{0, 1}` and
@@ -106,7 +106,7 @@ Corresponds to `main.tex` (`arXiv:2408.03443v1`), Section
   subset `U ⊆ Fin 4` intersects either `1` or `2` edges of `G`, so no nonempty subset has
   intersecting `2`-clique count divisible by `3` (`erratum_prop62_footnote_counterexample`).
 - **Extra-subset count in the `k = 0` parity comment (`main.tex`,
-  line 224, `arXiv:2408.03443v1`)**: Line 224 states that for `k = 0`, given a nonempty even
+  line 224, `arXiv:2408.03443v2`)**: Line 224 states that for `k = 0`, given a nonempty even
   subset `U₀ ⊆ V` whose intersecting `d`-clique count is `0` modulo `p`, excluding `∅` and
   `U₀` yields "at least two more subsets satisfying it". Because the parity congruence only
   equates even and odd counts modulo `p`, having `≥ 2` even subsets guarantees at least `2`

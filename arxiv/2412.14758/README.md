@@ -1,5 +1,7 @@
 # Semantic Foundations of Reductive Reasoning (`arXiv:2412.14758`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Semantic Foundations of Reductive Reasoning* by Alexander V. Gheorghiu and
 David J. Pym (`arXiv:2412.14758`, *Topoi* 2024, Special issue *'Meaning and Understanding via
 Proofs'*).
@@ -132,7 +134,7 @@ source in Lean 4, together with their compiling counterexamples and amended stat
 - **Title**: *Semantic Foundations of Reductive Reasoning*
 - **Author(s)**: Alexander V. Gheorghiu, David J. Pym
 - **Copyright**: Copyright © 2025 Alexander V. Gheorghiu, David J. Pym (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2412.14758 (`arXiv:2412.14758`); Topoi 2024, Special issue 'Meaning and Understanding via Proofs'
+- **Source**: https://arxiv.org/abs/2412.14758 (`arXiv:2412.14758v3`); Topoi 2024, Special issue 'Meaning and Understanding via Proofs'
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -165,8 +167,6 @@ external `megatheorem` axioms and no unproved conjecture hypotheses.
 
 ### Paper Modules (`Papers/arxiv_2412_14758/`)
 
-- [`Papers/arxiv_2412_14758.lean`](Papers/arxiv_2412_14758/): Top-level umbrella re-exporting all
-  five paper modules.
 - [`Denotational.lean`](Papers/arxiv_2412_14758/Denotational.lean):
   - **Section 1**: Inductive string predicate `NoConsecB`, monotone
     operator `noConsecBOp`, Kleene $\omega$-chain convergence (`mem_lfp_noConsecBOp_iff`,
@@ -194,7 +194,7 @@ external `megatheorem` axioms and no unproved conjecture hypotheses.
     coinductive and well-founded reduction trees (`RedTree`, `IsReductionTree`, `FinReductionTree`,
     `nonempty_finReductionTree_iff_reducesTo_empty`), Figures 3–4 (`ex_fig_reduction_space`,
     `figReductionTree`, `ex_fig_reduction_tree`), Worrell stage-$2\omega$ approximants `redNabla`,
-    and Theorem 10 (`\label{thm:coherence}`, `redNabla_eq_reductionSpace`).
+    and Theorem 10 (`redNabla_eq_reductionSpace`).
 - [`Tactical.lean`](Papers/arxiv_2412_14758/Tactical.lean):
   - **Section 4.1 (Compositions) & Section 4.2**: List-valued
     reduction operators `ListRedOp`, Milner `Procedure`s and `Tactic`s, `Tactic.IsValid` and
@@ -202,9 +202,14 @@ external `megatheorem` axioms and no unproved conjecture hypotheses.
     `Set.univ`), reduction-operator compositions `RedOpComposition` and sequential tacticals
     (`tacticThen`, `listRedOpSeq`, `seqComposition`), Alice–Bob timestamped arrival/wait models
     (`AliceBobEvent`, `waitProcedure`, `aliceBobTactic_isValidAt_iff`,
-    `aliceBobEvening_not_isValid`), and Milner's proof-search machine (`\label{ex:tacticsofcalculus}`,
+    `aliceBobEvening_not_isValid`), and Milner's proof-search machine (Example 19,
     `TarskianConsequence`, `milner_isValid_listRedOp_iff_admissible`, `lkConsequence`,
     `impRightTactic_isValid`).
+- [`Bialgebra.lean`](Papers/arxiv_2412_14758/Bialgebra.lean):
+  - **Section 4.1 (Bialgebra bridge)**: Local compatibility aliases (`FunctorDistributiveLaw`,
+    `Bialgebra`, `MonadFunctorDistributiveLaw` with monad unit/multiplication coherence laws,
+    `listFinsetDistributiveLaw`, `listFinsetFreeCoalg`, `listFinsetFreeBialgebra`) delegating to
+    `PaperLib.CategoryTheory.Monad.Endofunctor.Bialgebra` in support of `Operational.lean`.
 - [`Operational.lean`](Papers/arxiv_2412_14758/Operational.lean):
   - **Section 4.1**: GSOS small-step and large-step operational
     semantics (`OpSmallStep`, `OpLargeStep`), Turi–Plotkin bialgebra model (`opDestructor`,
@@ -217,26 +222,33 @@ external `megatheorem` axioms and no unproved conjecture hypotheses.
     reduction-operator composition (`seqComposition_realizes_seq`, `exists_redOpComposition_seq`)
     versus impossibility of realizing nondeterministic choice (`+`) by any binary
     `RedOpComposition` (`not_exists_redOpComposition_choice`); multiplicative conjunction splitting
-    (`MultForm`, `MultProves`, `tensorSplitOp`, `multAxOp`, `opLargeStep_multSplitAct_iff_multProves`,
-    `ex_multiplicative_split_choice`); and Hodas–Miller input/output slack-context threading
+    both in the commutative multiset setting with exchange (`CommMultSequent`, `CommMultProves`,
+    `commTensorSplitOp`, `commMultAxOp`, `opLargeStep_commMultSplitAct_iff_commMultProves`,
+    `ex_commMultiplicative_split_choice`) and in the ordered non-commutative fragment (`MultForm`,
+    `MultProves`, `tensorSplitOp`, `multAxOp`, `opLargeStep_multSplitAct_iff_multProves`,
+    `ex_multiplicative_split_choice`); and Hodas–Miller input/output resource threading in both
+    the commutative multiset (`CommIOProves`, `commIORun`, `CommIOProves.out_unique`,
+    `commIOProves_zero_iff_commMultProves`, `ex_commIOProves_multiplicative`) and ordered
     (`IOProves`, `ioRun`, `IOProves.out_unique`, `ioProves_nil_iff_multProves`,
-    `ex_ioProves_multiplicative`).
+    `ex_ioProves_multiplicative`) settings.
 
 ### Shared Library Prerequisites (`PaperLib/`)
 
-- `PaperLib/CategoryTheory/Endofunctor/FinalSequence.lean`: Finitary set endofunctors
+- `PaperLib/CategoryTheory/Monad/Endofunctor/FinalSequence.lean`: Finitary set endofunctors
   (`finsetFunctor`, `listFunctor`, `Endofunctor.prodFunctor`), ordinal final sequence up to
   $2\omega$, Trnková's finite-intersection lemma, and Worrell's stage-$2\omega$ terminal coalgebra
   theorem (`terminalCoalgebraOfHasFiniteSupport`), plus $\omega$-non-stabilization and powerset
   non-stabilization sharpness witnesses.
-- `PaperLib/CategoryTheory/Endofunctor/CofreeComonad.lean`: Cofree comonad `cofreeComonad` and
-  forgetful–cofree adjunction `cofreeCoalgebraAdjunction` on finitary set endofunctors via stage
-  $2\omega$, together with `cofreeNabla` and specialization to
+- `PaperLib/CategoryTheory/Monad/Endofunctor/CofreeComonad.lean`: Cofree comonad `cofreeComonad`
+  and forgetful–cofree adjunction `cofreeCoalgebraAdjunction` on finitary set endofunctors via
+  stage $2\omega$, together with `cofreeNabla` and specialization to
   $\mathcal{P}_{<\omega} \circ \mathcal{P}_{<\omega}$.
-- `PaperLib/CategoryTheory/Endofunctor/Bialgebra.lean`: Functorial and monad–endofunctor
-  distributive laws, $(T, S, \lambda)$-bialgebras, Turi–Plotkin's free bialgebra theorem
-  (`freeBialgebra`, `freeBialgebraHomEquiv`), and the Cartesian product distributive law
-  `listFinsetDistributiveLaw : List ∘ ℘_fin ⇒ ℘_fin ∘ List`.
+- `PaperLib/CategoryTheory/Monad/Endofunctor/Bialgebra.lean`: Functorial distributive laws
+  (`FunctorDistributiveLaw`), monad–endofunctor distributive laws
+  (`MonadEndofunctorDistributiveLaw` with `unit_law` and `mul_law`), $(T, S, \lambda)$-bialgebras
+  (`Bialgebra`), Turi–Plotkin's free bialgebra theorem (`freeBialgebra`, `freeBialgebraHomEquiv`),
+  and the Cartesian product distributive law
+  `listFinsetDistributiveLaw : listMonad ∘ finsetFunctor ⇒ finsetFunctor ∘ listMonad`.
 - Upstream `PaperLib.Logic.ProofTheory.SequentCalculus.Defs` and
   `PaperLib.Logic.ProofTheory.HilbertCompleteness`: Propositional formulas `PropForm` and
   Gentzen `LK`/`LI` sequent calculi reused in the proof-search instantiations of Sections 3.3 and

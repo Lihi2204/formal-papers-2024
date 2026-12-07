@@ -33,19 +33,18 @@ triviality of all `86` Type II pairs with `≤ 2` crossings, concrete examples, 
 ## Source correspondence
 
 * `main.tex`:
-  * `\label{problem1}` and Solution: `card_perfectMatching_fin6`,
+  * Problem 1 and Solution 1: `card_perfectMatching_fin6`,
     `card_perfectMatching_fin6_prod`, `card_connectedMatching_fiber`,
     `card_all_connectedMatchingPairs`, `yaglom_connected_probability`.
-  * `\label{crosscases}` and Figures `\label{c4c1a}`–`\label{c4c1d}`: `c4c1A`–`c4c1D`,
-    `example_crosscases`, `example_crosscases_four`.
-  * Section 2 examples: `example_a1c5`,
-    `example_a1d1`, `example_c3d3`.
-  * `\label{samecolumn}`: `lemma_samecolumn`.
-  * `\label{separate}` and Figure `\label{leel}` (`table1.eps`): `theoremSeparateList`,
-    `theorem_separate`, `theorem_separate_exhaustive`, `table1_exhaustive`, `card_typeI_endPairs`,
+  * Example 1.1 and Figures 7–10: `c4c1A`–`c4c1D`, `example_crosscases`,
+    `example_crosscases_four`.
+  * Section 2 examples (Example 1.2): `example_a1c5`, `example_a1d1`, `example_c3d3`.
+  * Lemma 1: `lemma_samecolumn`.
+  * Theorem 1 and Figure 30 (`table1.eps`): `theoremSeparateList`, `theorem_separate`,
+    `theorem_separate_exhaustive`, `table1_exhaustive`, `card_typeI_endPairs`,
     `card_typeII_endPairs`.
-  * `\label{cross12}`: `theorem_cross12`.
-  * `\label{trivial}` and remaining `25` pairs: `theoremTrivialPartI`, `theoremTrivialPartII`,
+  * Theorem 2: `theorem_cross12`.
+  * Theorem 3 and remaining `25` pairs: `theoremTrivialPartI`, `theoremTrivialPartII`,
     `omittedB3TrivialPairs`, `theorem_trivial_part_i`, `theorem_trivial_part_ii`,
     `theorem_trivial_omitted_B3`, `all_typeII_le_two_isTrivial`, `remaining25List`,
     `card_typeII_ge_three_endPairs`.
@@ -54,10 +53,10 @@ triviality of all `86` Type II pairs with `≤ 2` crossings, concrete examples, 
 
 * Problem 1 solution prints `15 × 15 / (15 × 15) = 8/15`; the true ratio is `120 / 225 = 8 / 15`
   (`yaglom_connected_probability`).
-* Theorem `\label{separate}` includes `C3C5` (which is Type II: `not_isTypeI_C3_C5`,
-  `isTypeII_C3_C5`), includes non-existent `C5C7`, and omits `B3D2` (which is Type I:
-  `isTypeI_B3_D2`, matching `(D2, B3) = N` rather than `(B3, D2) = C` in `table1.eps`).
-* Theorem `\label{trivial}` part `(i)` omits the `6` Type II `B3` pairs (`omittedB3TrivialPairs`).
+* Theorem 1 includes `C3C5` (which is Type II: `not_isTypeI_C3_C5`, `isTypeII_C3_C5`), includes
+  non-existent `C5C7`, and omits `B3D2` (which is Type I: `isTypeI_B3_D2`, matching `(D2, B3) = N`
+  rather than `(B3, D2) = C` in `table1.eps`).
+* Theorem 3 part `(i)` omits the `6` Type II `B3` pairs (`omittedB3TrivialPairs`).
 
 All declarations stay strictly inside `namespace Papers.arxiv_2409_02932`, under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`).

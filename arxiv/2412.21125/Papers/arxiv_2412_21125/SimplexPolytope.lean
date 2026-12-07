@@ -25,7 +25,7 @@ import Papers.arxiv_2412_21125.FiniteDomain
 
 This module formalizes the finite-polytope vertex representation and finite-domain simplex
 correspondence used in Section 6 (`sec:finite`) and Appendix C (`app:loose`) of Eugenio Clerico,
-*Optimal e-value testing for properly constrained hypotheses* (`arXiv:2412.21125v2`), under
+*Optimal e-value testing for properly constrained hypotheses* (`arXiv:2412.21125v3`), under
 standard Lean axioms:
 
 - Closedness (`isClosed_polyhedron`), finiteness of extreme points

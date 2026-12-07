@@ -40,7 +40,7 @@ This module establishes the foundational mathematical definitions for `arXiv:240
   `slopeStrip`, `IsSlopePolygonUnion`, `IsExactSlopePolygonUnion`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_00078
 
@@ -53,6 +53,7 @@ variable {Sq : Type*}
 /-- Discretized left-edge geodesic map `f_α(c, y)` for ordinary slope-`α` flow on an origami `O`.
 Starting from `(c, y)` on the left edge of square `c` with `y ∈ [0, 1)`, the unit horizontal step
 crosses `⌊y + α⌋.toNat` horizontal boundaries (`O.σb`) and then one vertical right edge (`O.σa`). -/
+@[expose]
 noncomputable def origamiEdgeMap (O : Dynamics.Origami Sq) (α : ℝ) (p : Sq × ℝ) : Sq × ℝ :=
   (O.σa ((O.σb ^ ⌊p.2 + α⌋.toNat) p.1), Int.fract (p.2 + α))
 
@@ -61,6 +62,7 @@ lemma origamiEdgeMap_def (O : Dynamics.Origami Sq) (α : ℝ) (p : Sq × ℝ) :
     origamiEdgeMap O α p = (O.σa ((O.σb ^ ⌊p.2 + α⌋.toNat) p.1), Int.fract (p.2 + α)) := rfl
 
 /-- Explicit inverse of `origamiEdgeMap` on `Sq × [0, 1)` for `α ≥ 0`. -/
+@[expose]
 noncomputable def origamiEdgeInv (O : Dynamics.Origami Sq) (α : ℝ) (p : Sq × ℝ) : Sq × ℝ :=
   ((O.σb ^ (-⌊p.2 - α⌋).toNat)⁻¹ (O.σa⁻¹ p.1), Int.fract (p.2 - α))
 
@@ -127,6 +129,7 @@ theorem origamiEdgeMap_origamiEdgeInv (O : Dynamics.Origami Sq) (α : ℝ)
   · simp only [origamiEdgeMap_def, origamiEdgeInv_def, hfr]
 
 /-- Discretized left-edge map with a general vertical-edge transition map `edgeTarget`. -/
+@[expose]
 noncomputable def edgeMapWith (O : Dynamics.Origami Sq) (edgeTarget : Sq → ℝ → Sq) (α : ℝ)
     (p : Sq × ℝ) : Sq × ℝ :=
   let c' := (O.σb ^ ⌊p.2 + α⌋.toNat) p.1
@@ -151,6 +154,7 @@ section DissipativeSystemDef
 
 /-- A finite union of intervals in `[0, 1)`: existence of a finite family of `Set.OrdConnected`
 subsets of `Set.Ico 0 1` whose union is `B`. -/
+@[expose]
 def IsFiniteIntervalUnion (B : Set ℝ) : Prop :=
   ∃ (n : ℕ) (I : Fin n → Set ℝ), (∀ k, (I k).OrdConnected ∧ I k ⊆ Ico 0 1) ∧ B = ⋃ k, I k
 
@@ -233,6 +237,7 @@ structure DissipativeSystem (Sq : Type*) where
 namespace DissipativeSystem
 
 /-- Construct a `DissipativeSystem` from a planar perpendicular-translation `PolysquareRegion`. -/
+@[expose]
 def ofPolysquareRegion (region : Dynamics.PolysquareRegion) (connected : region.IsConnected)
     (barrierSquare : region.squares) (jumpTargetSquare : region.squares)
     (sameHorizStreet : jumpTargetSquare ∈ region.toOrigami.horizStreet barrierSquare)
@@ -279,6 +284,7 @@ lemma two_le_card_sq [Fintype Sq] (P : DissipativeSystem Sq) : 2 ≤ Fintype.car
   exact h2 ▸ Finset.card_le_univ _
 
 /-- Left-edge square receiving trajectories after crossing or jumping at a vertical edge. -/
+@[expose]
 noncomputable def edgeTarget (P : DissipativeSystem Sq) (c : Sq) (y : ℝ) : Sq :=
   by classical
      exact if c = P.barrierSquare ∧ y ∈ P.barrierSet then P.jumpTargetSquare else P.origami.σa c
@@ -299,9 +305,10 @@ lemma edgeTarget_of_not_and (P : DissipativeSystem Sq) {c : Sq} {y : ℝ}
     (h : ¬ (c = P.barrierSquare ∧ y ∈ P.barrierSet)) :
     P.edgeTarget c y = P.origami.σa c := by
   classical
-  rw [edgeTarget_def, ite_eq_right h]
+  rw [P.edgeTarget_def, ite_eq_right h]
 
 /-- Discretized left-edge map `f_α` for the dissipative system `P`. -/
+@[expose]
 noncomputable def dissipativeEdgeMap (P : DissipativeSystem Sq) (α : ℝ) :
     Sq × ℝ → Sq × ℝ :=
   edgeMapWith P.origami P.edgeTarget α
@@ -313,6 +320,7 @@ lemma dissipativeEdgeMap_def (P : DissipativeSystem Sq) (α : ℝ) :
 abbrev PhaseSpace (_P : DissipativeSystem Sq) : Type _ := Sq × ℝ × ℝ
 
 /-- The phase domain `Sq × [0, 1) × [0, 1)` of the dissipative system `P`. -/
+@[expose]
 def systemDomain (P : DissipativeSystem Sq) : Set P.PhaseSpace :=
   univ ×ˢ (Ico 0 1 ×ˢ Ico 0 1)
 
@@ -330,6 +338,7 @@ lemma mem_systemDomain_iff {P : DissipativeSystem Sq} {p : P.PhaseSpace} :
 
 /-- Planar coordinate projection `(c, x, y) ↦ (c.1.1 + x, c.1.2 + y)` into `ℝ × ℝ` for a
 planar `PolysquareRegion`-backed system. -/
+@[expose]
 def toPlanar {R : Dynamics.PolysquareRegion} {P : DissipativeSystem R.squares}
     (p : P.PhaseSpace) : ℝ × ℝ :=
   ((p.1.1.1 : ℝ) + p.2.1, (p.1.1.2 : ℝ) + p.2.2)
@@ -339,6 +348,7 @@ lemma toPlanar_def {R : Dynamics.PolysquareRegion} {P : DissipativeSystem R.squa
     toPlanar p = ((p.1.1.1 : ℝ) + p.2.1, (p.1.1.2 : ℝ) + p.2.2) := rfl
 
 /-- Unit-torus `[0, 1)²` modulo-`1` projection `(x, y)` of a phase point. -/
+@[expose]
 noncomputable def toUnitTorus {P : DissipativeSystem Sq} (p : P.PhaseSpace) : ℝ × ℝ :=
   (Int.fract p.2.1, Int.fract p.2.2)
 
@@ -346,6 +356,7 @@ lemma toUnitTorus_def {P : DissipativeSystem Sq} (p : P.PhaseSpace) :
     toUnitTorus p = (Int.fract p.2.1, Int.fract p.2.2) := rfl
 
 /-- Open barrier set `B° = interior P.barrierSet` (as a subset of `ℝ`). -/
+@[expose]
 def openBarrierSet (P : DissipativeSystem Sq) : Set ℝ := interior P.barrierSet
 
 lemma openBarrierSet_def (P : DissipativeSystem Sq) : P.openBarrierSet = interior P.barrierSet :=
@@ -356,6 +367,7 @@ lemma openBarrierSet_subset_Ioo (P : DissipativeSystem Sq) : P.openBarrierSet �
   exact (interior_mono hsub).trans (by rw [interior_Ico])
 
 /-- Canonical normalized Lebesgue measure on `P.SystemDomain` with total mass `Fintype.card Sq`. -/
+@[expose]
 noncomputable def phaseMeasure [MeasurableSpace Sq] (P : DissipativeSystem Sq) :
     Measure P.SystemDomain :=
   (Measure.count.prod volume).comap Subtype.val
@@ -380,6 +392,7 @@ section FlowSemiflow
 
 /-- Local flow progression across horizontal displacement `h ≥ 0` on `Origami` with vertical-edge
 jump map `edgeTarget` and slope `α ≥ 0`. -/
+@[expose]
 noncomputable def flowWithHoriz {Sq : Type*} (O : Dynamics.Origami Sq)
     (edgeTarget : Sq → ℝ → Sq) (α : ℝ) (h : ℝ) (p : Sq × ℝ × ℝ) : Sq × ℝ × ℝ :=
   let c := p.1
@@ -400,6 +413,7 @@ noncomputable def flowWithHoriz {Sq : Type*} (O : Dynamics.Origami Sq)
 
 /-- Unit-speed continuous-time dissipative flow `T_α^{(t)}` at Euclidean arc-length time `t ≥ 0`
 and slope `α`, using horizontal displacement `h = t / √(1 + α²)`. -/
+@[expose]
 noncomputable def flowWithTime {Sq : Type*} (O : Dynamics.Origami Sq)
     (edgeTarget : Sq → ℝ → Sq) (α t : ℝ) (p : Sq × ℝ × ℝ) : Sq × ℝ × ℝ :=
   flowWithHoriz O edgeTarget α (t / √(1 + α ^ 2)) p
@@ -662,6 +676,7 @@ namespace DissipativeSystem
 variable {Sq : Type*}
 
 /-- Continuous-time dissipative semiflow `T_α^{(t)}` on a `DissipativeSystem P`. -/
+@[expose]
 noncomputable def dissipativeFlow (P : DissipativeSystem Sq) (α t : ℝ) :
     P.PhaseSpace → P.PhaseSpace :=
   flowWithTime P.origami P.edgeTarget α t
@@ -700,6 +715,7 @@ lemma dissipativeFlow_mem_systemDomain (P : DissipativeSystem Sq) (α : ℝ) {t 
   exact mem_systemDomain_iff.mpr ⟨hm.1.1, hm.1.2, hm.2.1, hm.2.2⟩
 
 /-- Restricted semiflow `T_α^{(t)} : P.SystemDomain → P.SystemDomain` on `P.SystemDomain`. -/
+@[expose]
 noncomputable def dissipativeFlowDom (P : DissipativeSystem Sq) (α t : ℝ)
     (ht : 0 ≤ t) (p : P.SystemDomain) : P.SystemDomain :=
   ⟨P.dissipativeFlow α t p.1, P.dissipativeFlow_mem_systemDomain α ht p.2⟩
@@ -725,6 +741,7 @@ variable {Sq : Type*}
 /-- Flat-surface local `r`-ball neighborhood around `p : P.SystemDomain`: an open ball on sheet
 `p.1.1`, glued across horizontal seams `y = 0 ↔ y = 1` (`σb⁻¹`) and unblocked vertical seams
 `x = 0 ↔ x = 1` (`σa⁻¹`) away from the one-sided barrier `B`. -/
+@[expose]
 def surfaceBall (P : DissipativeSystem Sq) (p : P.SystemDomain) (r : ℝ) : Set P.SystemDomain :=
   { q |
     (q.1.1 = p.1.1 ∧ dist q.1.2 p.1.2 < r) ∨
@@ -766,7 +783,7 @@ lemma surfaceBall_mono {P : DissipativeSystem Sq} (p : P.SystemDomain) {r₁ r�
   · exact Or.inr (Or.inr ⟨h1, h2, h3, h4, h5.trans_le h⟩)
 
 /-- Flat-surface topology on `P.SystemDomain` generated by `surfaceBall`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def systemTopology (P : DissipativeSystem Sq) : TopologicalSpace P.SystemDomain where
   IsOpen U := ∀ p ∈ U, ∃ r > 0, surfaceBall P p r ⊆ U
   isOpen_univ := fun _ _ ↦ ⟨1, one_pos, fun _ _ ↦ mem_univ _⟩
@@ -855,6 +872,7 @@ theorem phaseMeasure_pos_of_isOpen_nonempty [MeasurableSpace Sq] [MeasurableSing
 
 /-- Single-square backward step `(x, y) ↦ (0, y - α x) mod 1` onto the left edge along `(-1, -α)`.
 -/
+@[expose]
 noncomputable def origamiBackwardStep {Sq : Type*} (O : Dynamics.Origami Sq) (α : ℝ)
     (p : Sq × ℝ × ℝ) : Sq × ℝ :=
   ((O.σb ^ (-⌊p.2.2 - α * p.2.1⌋).toNat)⁻¹ p.1, Int.fract (p.2.2 - α * p.2.1))
@@ -867,6 +885,7 @@ namespace DissipativeSystem
 
 /-- Equation (2.1) wandering-point predicate: `p ∈ P.SystemDomain` is wandering if there exists an
 open neighborhood `D` of `p` and `t₀ ≥ 0` such that `D ∩ T_α^{(t)}(D) = ∅` for all `t > t₀`. -/
+@[expose]
 def IsWanderingPoint (P : DissipativeSystem Sq) (α : ℝ) (p : P.SystemDomain) : Prop :=
   ∃ D : Set P.SystemDomain, IsOpen D ∧ p ∈ D ∧
     ∃ t₀ : ℝ, 0 ≤ t₀ ∧ ∀ t : ℝ, ∀ ht : 0 ≤ t, t₀ < t →
@@ -876,9 +895,10 @@ lemma isWanderingPoint_def (P : DissipativeSystem Sq) (α : ℝ) (p : P.SystemDo
     P.IsWanderingPoint α p ↔
       ∃ D : Set P.SystemDomain, IsOpen D ∧ p ∈ D ∧
         ∃ t₀ : ℝ, 0 ≤ t₀ ∧ ∀ t : ℝ, ∀ ht : 0 ≤ t, t₀ < t →
-          Disjoint D ((fun q ↦ P.dissipativeFlowDom α t ht q) '' D) := Iff.rfl
+          Disjoint D ((fun q ↦ P.dissipativeFlowDom α t ht q) '' D) := by rfl
 
 /-- The transient set `W(P; α)` of all wandering points of `P` under slope `α`. -/
+@[expose]
 def transientSet (P : DissipativeSystem Sq) (α : ℝ) : Set P.SystemDomain :=
   { p | P.IsWanderingPoint α p }
 
@@ -890,6 +910,7 @@ lemma mem_transientSet_iff {P : DissipativeSystem Sq} {α : ℝ} {p : P.SystemDo
     p ∈ P.transientSet α ↔ P.IsWanderingPoint α p := Iff.rfl
 
 /-- The recurrent set (or attractor) `R(P; α) = P \ W(P; α)` of all non-wandering points of `P`. -/
+@[expose]
 def recurrentSet (P : DissipativeSystem Sq) (α : ℝ) : Set P.SystemDomain :=
   (P.transientSet α)ᶜ
 
@@ -910,6 +931,7 @@ lemma recurrentSet_isClosed (P : DissipativeSystem Sq) (α : ℝ) : IsClosed (P.
 
 /-- The open no-go zone `N(P; α)` swept immediately from `B°` across the square `σa bSq` toward
 its right edge. -/
+@[expose]
 def noGoZone (P : DissipativeSystem Sq) (α : ℝ) : Set P.SystemDomain :=
   { p | 0 < p.1.2.1 ∧
     (origamiBackwardStep P.origami α p.1).1 = P.origami.σa P.barrierSquare ∧
@@ -928,6 +950,7 @@ lemma mem_noGoZone_iff {P : DissipativeSystem Sq} {α : ℝ} {p : P.SystemDomain
       (origamiBackwardStep P.origami α p.1).2 ∈ P.openBarrierSet := Iff.rfl
 
 /-- The `k`-th left-edge hit along ordinary backward geodesic flow `(-1, -α)` from `p`. -/
+@[expose]
 noncomputable def backwardHit (P : DissipativeSystem Sq) (α : ℝ) (k : ℕ) (p : P.PhaseSpace) :
     Sq × ℝ :=
   (origamiEdgeInv P.origami α)^[k] (origamiBackwardStep P.origami α p)
@@ -939,6 +962,7 @@ lemma backwardHit_def (P : DissipativeSystem Sq) (α : ℝ) (k : ℕ) (p : P.Pha
 /-- Equation (2.3) reverse-flow zone `M(P; B; α)`: points `p` whose ordinary `(-1, -α)` geodesic
 trajectory hits `B°` before hitting `closure B` or `closure A` (and without hitting `y = 0` prior
 to `B°`). -/
+@[expose]
 def reverseFlowZone (P : DissipativeSystem Sq) (α : ℝ) : Set P.SystemDomain :=
   { p | 0 < p.1.2.1 ∧ ∃ k : ℕ,
     (P.backwardHit α k p.1).1 = P.origami.σa P.barrierSquare ∧
@@ -975,6 +999,7 @@ lemma mem_reverseFlowZone_iff {P : DissipativeSystem Sq} {α : ℝ} {p : P.Syste
               (P.backwardHit α j p.1).2 ∈ closure P.barrierSet) := Iff.rfl
 
 /-- Complement `M^c(P; B; α) = P \ M(P; B; α)` of the reverse-flow zone. -/
+@[expose]
 def reverseFlowComplement (P : DissipativeSystem Sq) (α : ℝ) : Set P.SystemDomain :=
   (P.reverseFlowZone α)ᶜ
 
@@ -996,6 +1021,7 @@ points `p ∈ P.SystemDomain` with `x ∈ Ix` whose backward slope-`α` ray
 Because `origamiBackwardStep` glues `y = 1` on any square seamlessly to `y = 0` on `σb`, every
 `slopeStrip` has only vertical and slope-`α` boundary edges on the flat translation surface (zero
 horizontal boundary seams). -/
+@[expose]
 def slopeStrip (P : DissipativeSystem Sq) (α : ℝ) (c : Sq) (Ix Iy : Set ℝ) :
     Set P.SystemDomain :=
   { p | p.1.2.1 ∈ Ix ∧
@@ -1019,6 +1045,7 @@ lemma mem_slopeStrip_iff {P : DissipativeSystem Sq} {α : ℝ} {c : Sq} {Ix Iy :
 
 /-- A set `S ⊆ P.SystemDomain` is (up to `phaseMeasure`-null boundaries) a finite union of
 horizontal-seam-glued polygons with boundary edges that are vertical or of slope `α`. -/
+@[expose]
 def IsSlopePolygonUnion [MeasurableSpace Sq] (P : DissipativeSystem Sq) (α : ℝ)
     (S : Set P.SystemDomain) : Prop :=
   ∃ (m : ℕ) (c : Fin m → Sq) (Ix Iy : Fin m → Set ℝ),
@@ -1030,9 +1057,10 @@ lemma isSlopePolygonUnion_def [MeasurableSpace Sq] (P : DissipativeSystem Sq) (�
     P.IsSlopePolygonUnion α S ↔
       ∃ (m : ℕ) (c : Fin m → Sq) (Ix Iy : Fin m → Set ℝ),
         (∀ k, (Ix k).OrdConnected ∧ (Iy k).OrdConnected) ∧
-        S =ᵐ[P.phaseMeasure] ⋃ k, P.slopeStrip α (c k) (Ix k) (Iy k) := Iff.rfl
+        S =ᵐ[P.phaseMeasure] ⋃ k, P.slopeStrip α (c k) (Ix k) (Iy k) := by rfl
 
 /-- Exact finite union of horizontal-seam-glued slope-`α` polygons (without null-set slack). -/
+@[expose]
 def IsExactSlopePolygonUnion (P : DissipativeSystem Sq) (α : ℝ) (S : Set P.SystemDomain) : Prop :=
   ∃ (m : ℕ) (c : Fin m → Sq) (Ix Iy : Fin m → Set ℝ),
     (∀ k, (Ix k).OrdConnected ∧ (Iy k).OrdConnected) ∧
@@ -1042,7 +1070,7 @@ lemma isExactSlopePolygonUnion_def (P : DissipativeSystem Sq) (α : ℝ) (S : Se
     P.IsExactSlopePolygonUnion α S ↔
       ∃ (m : ℕ) (c : Fin m → Sq) (Ix Iy : Fin m → Set ℝ),
         (∀ k, (Ix k).OrdConnected ∧ (Iy k).OrdConnected) ∧
-        S = ⋃ k, P.slopeStrip α (c k) (Ix k) (Iy k) := Iff.rfl
+        S = ⋃ k, P.slopeStrip α (c k) (Ix k) (Iy k) := by rfl
 
 lemma IsExactSlopePolygonUnion.isSlopePolygonUnion [MeasurableSpace Sq]
     {P : DissipativeSystem Sq} {α : ℝ} {S : Set P.SystemDomain}

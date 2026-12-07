@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yumeng Zhang, Xiaodan Shao, Hongyu Li,
    Bruno Clerckx, Rui Zhang, "Full-Space Wireless Sensing Enabled by Multi-Sector Intelligent
-   Surfaces", arXiv:2406.15945 (v1), https://arxiv.org/abs/2406.15945. Original paper copyright
+   Surfaces", arXiv:2406.15945 (v2), https://arxiv.org/abs/2406.15945. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2406_15945.ScalingExpectationsAndErrata
 /-!
 # Fluctuation Bounds on the Nuisance-Projection Factor $\Gamma(\theta)$
 
-This module formalizes Appendix A.3 of `arXiv:2406.15945v1`, proving that
+This module formalizes Appendix A.3 of `arXiv:2406.15945v2`, proving that
 the asymptotic correlation loss $1 - \Gamma(\theta)$ (`1 - gammaAsympDerived L F θ`) vanishes
 identically for $L = 2$ and satisfies the explicit uniform upper bounds $\le 1 / 4$ for $L = 3$
 (across both Phase 1 and Phase 2 under isotropic and directive antenna patterns), $\le 3 / 8$ for
@@ -52,13 +52,13 @@ half-space directive antenna pattern.
 
 ## Formalization Notes
 
-* In Appendix A.3 (arXiv:2406.15945v1, line 750), the $L = 4$ isotropic numerator display for
+* In Appendix A.3 (arXiv:2406.15945v2, line 750), the $L = 4$ isotropic numerator display for
   $\|\dot{\mathbf{a}}^{\mathrm{p}}(\theta)^H \mathbf{a}^{\mathrm{p}}(\theta)\|^2$ prints the
   denominator expression $8 M^4 \pi^2 \sum_l [\cos^2(\theta - \phi_l) / 12 +
   \sin^2(\theta - \phi_l) / 4] = \frac{8 M^4 \pi^2}{3}$ instead of the exact leading numerator
   $2 \pi^2 M^4 \cos^2(\theta)$ (`gammaNumL4Iso_exact`, `gammaNumL4Iso_ne_printed_counterexample`,
   which evaluates to $0 \ne 8 \pi^2 / 3$ at $\theta = \pi / 2$, $M = 1$).
-* In Appendix A.3 (arXiv:2406.15945v1, line 750), the $L = 4$ directive numerator display writes
+* In Appendix A.3 (arXiv:2406.15945v2, line 750), the $L = 4$ directive numerator display writes
   $\frac{3\pi^2 M^4}{8} [\sum_{l \in \{1, 4\}} \sin(2\theta - \phi_l)]^2$ instead of the exact
   leading numerator $\frac{9}{4} \pi^2 M^4 \cos^2(2\theta)(1 + \cos(2\theta))$
   (`gammaNumL4Dir_exact`). This printed expression disagrees with the exact numerator both under

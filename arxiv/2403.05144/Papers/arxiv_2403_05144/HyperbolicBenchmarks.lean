@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Daniel Doehring, Michael
    Schlottke-Lakemper, Gregor J. Gassner, Manuel Torrilhon, "Multirate Time-Integration based on
    Dynamic ODE Partitioning through Adaptively Refined Meshes for Compressible Fluid Dynamics",
-   arXiv:2403.05144, https://arxiv.org/abs/2403.05144v1, DOI:
+   arXiv:2403.05144, https://arxiv.org/abs/2403.05144v2, DOI:
    https://doi.org/10.1016/j.jcp.2024.113223. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,7 +26,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 Formalizes Section 7.2 and Appendices A–B of
 Daniel Doehring, Michael Schlottke-Lakemper, Gregor J. Gassner, and Manuel Torrilhon, *Multirate
 Time-Integration based on Dynamic ODE Partitioning through Adaptively Refined Meshes for
-Compressible Fluid Dynamics* (`arXiv:2403.05144v1`, DOI `10.1016/j.jcp.2024.113223`) in Lean with
+Compressible Fluid Dynamics* (`arXiv:2403.05144v2`, DOI `10.1016/j.jcp.2024.113223`) in Lean with
 standard axioms.
 
 ## Main declarations
@@ -58,7 +58,7 @@ standard axioms.
 ## Formalization notes
 
 - **Statement discrepancy in Appendix B (`\label{sec:MHDRotorIC}`, line 2361,
-  `arXiv:2403.05144v1`)**: The printed taper $f(r) \coloneqq (r_1 - r) / r_1$ gives
+  `arXiv:2403.05144v2`)**: The printed taper $f(r) \coloneqq (r_1 - r) / r_1$ gives
   $f(r_0) = 3/23 \ne 1$ and $1 + 9 f(r_0) = 50/23 \ne 10$ at $r_0 = 1/10, r_1 = 23/200$, creating a
   jump discontinuity on $r = r_0$ (`not_continuous_mhdRotorRhoPaper_benchmark`); the Derigs et al.
   taper $(r_1 - r) / (r_1 - r_0)$ (`rotorTaperRepaired`) restores continuity on $\mathbb{R}^2$.

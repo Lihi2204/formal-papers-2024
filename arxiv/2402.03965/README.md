@@ -1,5 +1,7 @@
 # Cyclic and BCH Codes whose Minimum Distance Equals their Maximum BCH Bound
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization (under standard Lean axioms) of the preprint
 *Cyclic and BCH Codes whose Minimum Distance Equals their Maximum BCH bound* (`arXiv:2402.03965v1`)
 by José Joaquín Bernal, Diana H. Bueno-Carreño, and Juan Jacobo Simón.

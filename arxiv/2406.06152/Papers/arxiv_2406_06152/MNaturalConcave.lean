@@ -929,12 +929,24 @@ def IsInverseMNaturalOptimalL1 (Φ : ℤ) (g f : ℤ × ℤ → ℝ) : Prop :=
   IsMNaturalConcave Φ f ∧
     ∀ f' : ℤ × ℤ → ℝ, IsMNaturalConcave Φ f' → l1Dist Φ f g ≤ l1Dist Φ f' g
 
+lemma isInverseMNaturalOptimalL1_def (Φ : ℤ) (g f : ℤ × ℤ → ℝ) :
+    IsInverseMNaturalOptimalL1 Φ g f =
+      (IsMNaturalConcave Φ f ∧
+        ∀ f' : ℤ × ℤ → ℝ, IsMNaturalConcave Φ f' → l1Dist Φ f g ≤ l1Dist Φ f' g) := by
+  rfl
+
 /-- Optimality predicate for `Inverse-M^\natural-concave-Function` under the $\ell_\infty$-norm
 (Section 3.3, line 418): $f : T_\Phi \to \mathbb{R}$ is $M^\natural$-concave and minimizes
 $\|f - g\|_\infty$ over all $M^\natural$-concave functions on $T_\Phi$. -/
 def IsInverseMNaturalOptimalLinf (Φ : ℤ) (g f : ℤ × ℤ → ℝ) : Prop :=
   IsMNaturalConcave Φ f ∧
     ∀ f' : ℤ × ℤ → ℝ, IsMNaturalConcave Φ f' → linfDist Φ f g ≤ linfDist Φ f' g
+
+lemma isInverseMNaturalOptimalLinf_def (Φ : ℤ) (g f : ℤ × ℤ → ℝ) :
+    IsInverseMNaturalOptimalLinf Φ g f =
+      (IsMNaturalConcave Φ f ∧
+        ∀ f' : ℤ × ℤ → ℝ, IsMNaturalConcave Φ f' → linfDist Φ f g ≤ linfDist Φ f' g) := by
+  rfl
 
 /-- Index type of the $3|T_{\Phi - 2}|$ linear inequality constraints encoding $M^\natural$-
 concavity in Theorem 3.5 (lines 428–430). -/

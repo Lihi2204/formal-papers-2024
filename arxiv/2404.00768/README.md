@@ -1,5 +1,7 @@
 # Adversarially-Robust Inference on Trees via Belief Propagation (`arXiv:2404.00768v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Samuel B. Hopkins and Anqi Li, *"Adversarially-Robust Inference on Trees via Belief Propagation"*, [`arXiv:2404.00768v1`](https://arxiv.org/abs/2404.00768).
 
 All results in this formalization are verified with zero `sorry`s under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero external `megatheorem` axioms. Three mathematical discrepancies in the compiled source (`\label{lem:var-majority}`, and `\label{thm:semi-random-info}`) are accompanied by formal counterexamples and verified repairs in [Formalization Notes](#formalization-notes).

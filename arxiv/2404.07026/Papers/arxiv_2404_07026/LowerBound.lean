@@ -16,7 +16,6 @@ public import CslibFrontier.Probability.Product
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Papers.arxiv_2404_07026.BiasedIndex
 public import Papers.arxiv_2404_07026.Model
-public import Papers.arxiv_2404_07026.Prelims
 import CslibFrontier.Probability.PMF.Bind
 import CslibFrontier.Probability.PMF.Coin
 import CslibFrontier.Probability.PMF.Event
@@ -29,6 +28,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2404_07026.Prelims
 
 /-!
 # Communication Complexity Lower Bounds for `chain_{n,k}` and `aug-chain_{n,k}` (Section 3)
@@ -36,9 +36,9 @@ import Mathlib.Tactic.Ring
 This module formalizes Section 3 (`lb.tex` and `augchain.tex`) of Janani Sundaresan,
 *Optimal Communication Complexity of Chained Index* (`arXiv:2404.07026`), proving the optimal
 `Ω(n - k log n)` randomized blackboard communication complexity lower bounds for both
-`aug-chain_{n,k}` (**Theorem 3.12**, `thm:aug-chain-lb`) and `chain_{n,k}` (**Theorem 1.3**,
-`thm:main`), together with **Observation 3.3** (`obs:indep-sigma-Z`), **Claim 3.4**
-(`clm:entropy-low`), and **Lemma 3.5** (`lem:dist-ub`).
+`aug-chain_{n,k}` (**Theorem 2**, `thm:aug-chain-lb`) and `chain_{n,k}` (**Theorem 1**,
+`thm:main`), together with **Observation 3.2** (`obs:indep-sigma-Z`), **Claim 3.3**
+(`clm:entropy-low`), and **Lemma 3.4** (`lem:dist-ub`).
 
 ## Main definitions
 
@@ -50,17 +50,17 @@ This module formalizes Section 3 (`lb.tex` and `augchain.tex`) of Janani Sundare
 
 ## Main results
 
-* `Papers.arxiv_2404_07026.chainHardDist_cond_indep`: **Observation 3.3** (`obs:indep-sigma-Z`),
+* `Papers.arxiv_2404_07026.chainHardDist_cond_indep`: **Observation 3.2** (`obs:indep-sigma-Z`),
   conditional independence of `(X_i, σ_i)` from the preceding transcript `Γ_{< i}` given `Z`.
-* `Papers.arxiv_2404_07026.chainHardDist_entropy_low`: **Claim 3.4** (`clm:entropy-low`),
+* `Papers.arxiv_2404_07026.chainHardDist_entropy_low`: **Claim 3.3** (`clm:entropy-low`),
   `H(Z | Γ) ≤ 24 / 25` for any deterministic protocol succeeding with probability `≥ 2 / 3`.
 * `Papers.arxiv_2404_07026.augChain_dist_entropy_lower_bound`,
-  `Papers.arxiv_2404_07026.chain_dist_entropy_lower_bound`: **Lemma 3.5** (`lem:dist-ub`),
+  `Papers.arxiv_2404_07026.chain_dist_entropy_lower_bound`: **Lemma 3.4** (`lem:dist-ub`),
   establishing both the sharp `2 / n` bound (in terms of `∑ H(M_j | Γ_{< j})` and `H(M)`) and
   the literal `12 / n` bound stated in `lb.tex:121`.
-* `Papers.arxiv_2404_07026.augChain_comm_lower_bound`: **Theorem 3.12** (`thm:aug-chain-lb`),
+* `Papers.arxiv_2404_07026.augChain_comm_lower_bound`: **Theorem 2** (`thm:aug-chain-lb`),
   proving `n / 75 - k log₂ n ≤ s` (and `1 ≤ s`) for all `n, k ≥ 1`.
-* `Papers.arxiv_2404_07026.chain_comm_lower_bound`: **Theorem 1.3** (`thm:main`), proving
+* `Papers.arxiv_2404_07026.chain_comm_lower_bound`: **Theorem 1** (`thm:main`), proving
   `n / 75 - k log₂ n ≤ s` (and `1 ≤ s`) for all `n, k ≥ 1`, plus non-vacuity witnesses.
 -/
 
@@ -118,9 +118,9 @@ theorem mem_support_chainHardDist {n k : ℕ} {hn : 2 ≤ n} {heven : Even n}
   have ⟨hprom, hall⟩ := mem_support_augChainHardDistBiased hu
   exact ⟨mem_chainPromise_iff.mpr ⟨u.1, hall⟩, hall⟩
 
-/-! ### Observation 3.3: Conditional independence given `Z` (`obs:indep-sigma-Z`) -/
+/-! ### Observation 3.2: Conditional independence given `Z` (`obs:indep-sigma-Z`) -/
 
-/-- **Observation 3.3** (`obs:indep-sigma-Z`, `lb.tex:84-89`): under `chainHardDist`, for any
+/-- **Observation 3.2** (`obs:indep-sigma-Z`, `lb.tex:84-89`): under `chainHardDist`, for any
 fixed bit `z : Bool` and any round `i : Fin k`, the pair `(X_i, σ_i)` is independent of all other
 inputs (hence of the preceding blackboard transcript `Γ_{< i}`) conditioned on `Z = z`. -/
 theorem chainHardDist_cond_indep {n k : ℕ} (hn : 2 ≤ n) (heven : Even n) (z : Bool)
@@ -324,9 +324,9 @@ theorem chainHardDist_cond_indep {n k : ℕ} (hn : 2 ≤ n) (heven : Even n) (z 
       show (fun x : (Fin n → Bool) × Fin n => x) = id from rfl, PMF.map_id]
   rw [hfst, hsnd, bind_map_prodMk_apply]
 
-/-! ### Claim 3.4: Successful protocols reduce target entropy (`clm:entropy-low`) -/
+/-! ### Claim 3.3: Successful protocols reduce target entropy (`clm:entropy-low`) -/
 
-/-- **Claim 3.4** (`clm:entropy-low`, `lb.tex:104-115`, augmented version): if a deterministic
+/-- **Claim 3.3** (`clm:entropy-low`, `lb.tex:104-115`, augmented version): if a deterministic
 protocol `π` for `aug-chain_{n,k}` has distributional error at most `1 / 3` under
 `augChainHardDist`, then `H(Z | Γ) ≤ 24 / 25`. -/
 theorem augChainHardDist_entropy_low {n k : ℕ} (hn : 2 ≤ n) (heven : Even n) (hk : 1 ≤ k)
@@ -374,7 +374,7 @@ theorem augChainHardDist_entropy_low {n k : ℕ} (hn : 2 ≤ n) (heven : Even n)
   exact (fano_binary D Prod.fst (fun t => π.boundedTranscript t.2.1 t.2.2) π.decodeOut
     (by norm_num) (by norm_num) hsucc).trans binEntropyBits_one_third_le
 
-/-- **Claim 3.4** (`clm:entropy-low`, `lb.tex:104-115`): if a deterministic protocol `π` for
+/-- **Claim 3.3** (`clm:entropy-low`, `lb.tex:104-115`): if a deterministic protocol `π` for
 `chain_{n,k}` has distributional error at most `1 / 3` under `chainHardDist`, then
 `H(Z | Γ) ≤ 24 / 25`. -/
 theorem chainHardDist_entropy_low {n k : ℕ} (hn : 2 ≤ n) (heven : Even n) (hk : 1 ≤ k)
@@ -422,7 +422,7 @@ theorem chainHardDist_entropy_low {n k : ℕ} (hn : 2 ≤ n) (heven : Even n) (h
   exact (fano_binary D Prod.fst (fun t => π.boundedTranscript t.2.1 t.2.2) π.decodeOut
     (by norm_num) (by norm_num) hsucc).trans binEntropyBits_one_third_le
 
-/-! ### Lemma 3.5 (`lem:dist-ub`): Structural induction peeling round 0 off `aug-chain` -/
+/-! ### Lemma 3.4 (`lem:dist-ub`): Structural induction peeling round 0 off `aug-chain` -/
 
 private theorem pmf_bind_congr_support {α β : Type*} (p : PMF α) (f g : α → PMF β)
     (h : ∀ a ∈ p.support, f a = g a) : p.bind f = p.bind g := by
@@ -442,7 +442,7 @@ private theorem pmf_map_congr_support {α β : Type*} (p : PMF α) (f g : α →
   · rw [h a ha]
   · simp [(PMF.apply_eq_zero_iff p a).mpr ha]
 
-/-- Biased-prior structural induction for **Lemma 3.5** (`lem:dist-ub`) and **Theorem 3.12**
+/-- Biased-prior structural induction for **Lemma 3.4** (`lem:dist-ub`) and **Theorem 2**
 (`thm:aug-chain-lb`): for any even `n ≥ 2`, any `k`, any deterministic `aug-chain_{n,k}` protocol
 `π` with `π.worstCaseCost ≤ bound`, and any prior `pZ : PMF Bool` on `Z`,
 `H(Z) - (2 / n) * (∑ j, H(M_j | Γ_{< j}) + k log₂ n) ≤ H(Z | Γ)`. -/
@@ -931,7 +931,7 @@ theorem augChain_dist_entropy_lower_bound_biased :
     rw [Fin.sum_univ_succ, Nat.cast_add, Nat.cast_one]
     linarith
 
-/-- **Lemma 3.5** (`lem:dist-ub`, sharp `aug-chain` version): for any even `n ≥ 2` and any
+/-- **Lemma 3.4** (`lem:dist-ub`, sharp `aug-chain` version): for any even `n ≥ 2` and any
 deterministic protocol `π` for `aug-chain_{n,k}`,
 `1 - (2 / n) * (∑ j, H(M_j | Γ_{< j}) + k log₂ n) ≤ H(Z | Γ)` and
 `1 - (2 / n) * (H(M) + k log₂ n) ≤ H(Z | Γ)`. -/
@@ -977,7 +977,7 @@ theorem augChain_dist_entropy_lower_bound {n k : ℕ} (hn : 2 ≤ n) (heven : Ev
   have h2n_nonneg : (0 : ℝ) ≤ 2 / (n : ℝ) := by positivity
   nlinarith
 
-/-- **Lemma 3.5** (`lem:dist-ub`, `lb.tex:119-123`, `chain_{n,k}` version): for any even `n ≥ 2`
+/-- **Lemma 3.4** (`lem:dist-ub`, `lb.tex:119-123`, `chain_{n,k}` version): for any even `n ≥ 2`
 and any deterministic protocol `π` for `chain_{n,k}`, BOTH the sharp `2 / n` bound and the literal
 `12 / n` bound of `lb.tex:121` hold:
 `1 - (12 / n) * (H(M) + k log₂ n) ≤ 1 - (2 / n) * (H(M) + k log₂ n) ≤ H(Z | Γ)`. -/
@@ -1196,7 +1196,7 @@ theorem augChain_comm_ge_one {n k : ℕ} (hn : 1 ≤ n) (hk : 1 ≤ k)
       blackboardRandomizedCost_eval] using hsol p1 hp1
   linarith
 
-/-- Even-`n` sharp version of **Theorem 3.12** (`thm:aug-chain-lb`): for every even `n ≥ 2` and
+/-- Even-`n` sharp version of **Theorem 2** (`thm:aug-chain-lb`): for every even `n ≥ 2` and
 every `k ≥ 1`, any public-coin randomized protocol solving `aug-chain_{n,k}` with error `≤ 1 / 3`
 and worst-case cost `≤ s` satisfies `(n : ℝ) / 50 - k * log₂ n ≤ s`. -/
 theorem augChain_comm_lower_bound_even {n k : ℕ} (hn : 2 ≤ n) (heven : Even n) (hk : 1 ≤ k)
@@ -1305,7 +1305,7 @@ theorem augChain_solves_pred {n k : ℕ}
     simp only [blackboardRandomizedCost_cost] at h1 ⊢
     exact (Nat.cast_le.mpr hle).trans h1
 
-/-- **Theorem 3.12** (`thm:aug-chain-lb`, `augchain.tex:35-37`): for ALL `n ≥ 1` and ALL `k ≥ 1`,
+/-- **Theorem 2** (`thm:aug-chain-lb`, `augchain.tex:35-37`): for ALL `n ≥ 1` and ALL `k ≥ 1`,
 every public-coin randomized protocol solving `aug-chain_{n,k}` with probability of success at
 least `2 / 3` (error `≤ 1 / 3`) and worst-case cost `≤ s` requires
 `n / 75 - k * log₂ n ≤ s` (and `1 ≤ s`) bits of communication. -/
@@ -1341,7 +1341,7 @@ theorem augChain_comm_lower_bound {n k : ℕ} (hn : 1 ≤ n) (hk : 1 ≤ k)
     have hk_nonneg : (0 : ℝ) ≤ k := Nat.cast_nonneg k
     nlinarith
 
-/-- **Theorem 1.3** (`thm:main`, `intro.tex:41-44` & `lb.tex:41-43`): for ALL `n ≥ 1` and ALL
+/-- **Theorem 1** (`thm:main`, `intro.tex:41-44` & `lb.tex:41-43`): for ALL `n ≥ 1` and ALL
 `k ≥ 1`, every public-coin randomized protocol solving `chain_{n,k}` with probability of success at
 least `2 / 3` (error `≤ 1 / 3`) and worst-case cost `≤ s` requires
 `n / 75 - k * log₂ n ≤ s` (and `1 ≤ s`) bits of communication. -/
@@ -1385,7 +1385,7 @@ theorem chain_comm_lower_bound {n k : ℕ} (hn : 1 ≤ n) (hk : 1 ≤ k)
     exact (Nat.cast_le.mpr hle).trans h1
   exact augChain_comm_lower_bound hn hk (μ.map lift) hsol' hcost'
 
-/-- `ℕ∞` complexity form of **Theorem 1.3** (`thm:main`) and **Theorem 3.12** (`thm:aug-chain-lb`):
+/-- `ℕ∞` complexity form of **Theorem 1** (`thm:main`) and **Theorem 2** (`thm:aug-chain-lb`):
 for `n, k ≥ 1` with `k * log₂ n ≤ n / 150`, both `augChainRandCC n k (1/3)` and
 `chainRandCC n k (1/3)` are at least `⌈n / 150⌉` (`Ω(n)`). -/
 theorem augChainRandCC_ge_linear {n k : ℕ} (hn : 1 ≤ n) (hk : 1 ≤ k)

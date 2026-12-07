@@ -1,10 +1,12 @@
 # Differentiability and Approximation of Probability Functions under Gaussian Mixture Models
 
-Lean 4 formalization of the mathematical definitions, propositions, lemmas, theorems, corollaries, and numerical example from Gonzalo Contador, Pedro Pérez-Aros, and Emilio Vilches, *Differentiability and Approximation of Probability Functions under Gaussian Mixture Models* (`arXiv:2411.02721v1`, 2024).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical definitions, propositions, lemmas, theorems, corollaries, and numerical example from Gonzalo Contador, Pedro Pérez-Aros, and Emilio Vilches, *Differentiability and Approximation of Probability Functions under Gaussian Mixture Models* (`arXiv:2411.02721v2`, 2024).
 
 ## Formalization Notes
 
-The notes below record minor statement discrepancies and scope adjustments identified while formalizing Gonzalo Contador, Pedro Pérez-Aros, and Emilio Vilches, *Differentiability and Approximation of Probability Functions under Gaussian Mixture Models* (`arXiv:2411.02721v1`, 2024; `Differentiability_Gaussian_Mixture_Models.tex`). Each discrepancy item below is accompanied by a compiling genuine-carrier counterexample and verified repair in `Papers/arxiv-2411.02721/Errata.lean`.
+The notes below record minor statement discrepancies and scope adjustments identified while formalizing Gonzalo Contador, Pedro Pérez-Aros, and Emilio Vilches, *Differentiability and Approximation of Probability Functions under Gaussian Mixture Models* (`arXiv:2411.02721v2`, 2024; `Differentiability_Gaussian_Mixture_Models.tex`). Each discrepancy item below is accompanied by a compiling genuine-carrier counterexample and verified repair in `Papers/arxiv_2411_02721/Errata.lean`.
 
 ### 1. Cholesky Factorization Convention (Section 2.3 vs. Section 2.1)
 
@@ -47,28 +49,26 @@ The notes below record minor statement discrepancies and scope adjustments ident
 - **Location**: `Differentiability_Gaussian_Mixture_Models.tex`, Appendix B, Theorem B.1 and Proof of Theorem 3.1.
 - **Note**: Theorem B.1 establishes $C^1$ smoothness and the gradient formula for $x \mapsto e_c(x, v)$ on $\mathbb{B}_\varepsilon(\bar{x}) \times \mathbb{S}^{m-1} \times \tilde{\mathcal{C}}$ (where $\tilde{\mathcal{C}} \subseteq \mathcal{C}$ is the full-measure $\mathfrak{z}$-uniform Slater locus), and states the uniform bound $\|\nabla_x e_c(x, v)\| \le \hat{\kappa}$ for all $c \in \mathcal{C}$. As noted in the proof of Theorem 3.1, $\nabla_x e_c(x, v)$ is extended by $0$ for $c \notin \tilde{\mathcal{C}}$. In Lean, `theorem01` makes this zero-extension explicit via `if c ∈ C_sl then radialProbGrad z L g c x v else 0` for all `c : C`, while proving the $C^1$, Lipschitz, and unextended gradient norm bounds for all `c ∈ C_sl`.
 
-### 7. Domain Restrictions (`1 < δ` and `Icc (-1) 1`) in `NumericalExample.lean`
+### 7. Parameter Domain Restriction (`Icc (-1) 1`) in `NumericalExample.lean`
 
 - **Location**: `Differentiability_Gaussian_Mixture_Models.tex`, Section 5 (`NumericalExample.lean`).
-- **Note**:
-  1. `section5_gradient_probFun_eq` assumes `1 < δ` so that $(1 - c^2)^{\delta - 2}$ is integrable on $(-1, 1)$ when differentiating under the integral sign via dominated convergence; the probability representation `section5_probFun_eq_integral_noncentralChiSquared` holds for all `0 < δ`.
-  2. `boundedMixtureParams_numMean_numChol_Icc` restricts the parameter type to `Icc (-1) 1` (the closed support $[-1, 1]$ of the Beta mixing measure `betaMixMeasure δ`), since `numMean c = (0, c)ᵀ` is unbounded on all of `ℝ`.
+- **Note**: `boundedMixtureParams_numMean_numChol_Icc` restricts the parameter type to `Icc (-1) 1` (the closed support $[-1, 1]$ of the Beta mixing measure `betaMixMeasure δ`), since `numMean c = (0, c)ᵀ` is unbounded on all of `ℝ`. Both `section5_probFun_eq_integral_noncentralChiSquared` and `section5_gradient_probFun_eq` hold for all $\delta > 0$.
 
 ## Source & Attribution
 
 - **Title**: *Differentiability and Approximation of Probability Functions under Gaussian Mixture Models*
 - **Author(s)**: Gonzalo Contador, Pedro Pérez-Aros, Emilio Vilches
 - **Copyright**: Copyright © 2024 Gonzalo Contador, Pedro Pérez-Aros, Emilio Vilches (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2411.02721 (`arXiv:2411.02721v1`); arXiv math.OC (2024)
+- **Source**: https://arxiv.org/abs/2411.02721 (`arXiv:2411.02721v2`); arXiv math.OC (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
 - Every mathematical definition, proposition, lemma, theorem, corollary, and analytical identity in the compiled source manuscript (`Differentiability_Gaussian_Mixture_Models.tex`, lines 1–671) is formalized under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero custom axioms.
 - Empirical simulation tables (`Tables 1–2`) and plots (`Figures 1–2`) reporting numerical Monte Carlo experiments in Section 5 are not formalized as theorems; all analytical formulas in Section 5 are formalized in `NumericalExample.lean`.
-- Five minor statement discrepancies and two scope adjustments in the source preprint are documented with genuine-carrier counterexamples and verified repairs in `## Formalization Notes` and `Papers/arxiv-2411.02721/Errata.lean`.
+- Five minor statement discrepancies and two scope adjustments in the source preprint are documented with genuine-carrier counterexamples and verified repairs in `## Formalization Notes` and `Papers/arxiv_2411_02721/Errata.lean`.
 
 ## Module Map
 
@@ -81,4 +81,3 @@ The notes below record minor statement discrepancies and scope adjustments ident
 | `Papers/arxiv_2411_02721/MonteCarlo.lean` | Section 4 & Appendix C (Theorem 4.1, Corollaries 1–2) | `naiveMCProb`, `sphericalMCProb`, `sphericalMCGrad`, Theorem 4.1 (uniform SLLN on compact sets), Corollary 1 (CLT), Corollary 2 (convergence in probability), variance inequality `σ_x² ≤ \tilde{σ}_x²` |
 | `Papers/arxiv_2411_02721/NumericalExample.lean` | Section 5 | Symmetric Beta mixing measure on `(-1, 1)`, marginal density `f_ξ`, non-central `χ²` representation of `Φ(x)` and `∇Φ(x)`, uniform Slater and exponential growth verification, closed-form `ρ_c`, `e_c`, and `∇_x e_c` |
 | `Papers/arxiv_2411_02721/Errata.lean` | Sections 2.3, 3, 5 & Appendix B | Genuine-carrier counterexamples and verified repairs for the five source discrepancies |
-| `Papers/arxiv_2411_02721.lean` | Umbrella | Publicly re-exports all six paper modules |

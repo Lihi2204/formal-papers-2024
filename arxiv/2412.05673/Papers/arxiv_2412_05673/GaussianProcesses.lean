@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Saptarshi Chakraborty, Kshitij Khare,
    George Michailidis, "A generalized Bayesian approach for high-dimensional robust regression
-   with serially correlated errors and predictors", arXiv:2412.05673 (v1),
+   with serially correlated errors and predictors", arXiv:2412.05673 (v3),
    https://arxiv.org/abs/2412.05673. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import TauCeti.Probability.Distributions.Gaussian.Basic
 
 Shared infinite i.i.d. standard Gaussian sequence spaces, logarithmic dimension/tuning schedules,
 i.i.d. predictor laws, tail bounds for `sphLoss`, and triangular-array setup lemmas used by the
-joint non-vacuity witness and errata counterexamples for `arXiv:2412.05673v1`.
+joint non-vacuity witness and errata counterexamples for `arXiv:2412.05673v3`.
 
 ## Main declarations
 
@@ -50,7 +50,7 @@ joint non-vacuity witness and errata counterexamples for `arXiv:2412.05673v1`.
 
 ## Source correspondence
 
-* `paper_arxiv.tex` (`arXiv:2412.05673v1`): setup for Section 3
+* `paper_arxiv.tex` (`arXiv:2412.05673v3`): setup for Section 3
   (`Assumptions` A1–A4, B1–B4, and `\label{sph}`) supporting the non-vacuity witness and
   triangular-array counterexamples.
 -/

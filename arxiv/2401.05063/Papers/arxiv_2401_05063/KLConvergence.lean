@@ -27,21 +27,21 @@ import Mathlib.Topology.MetricSpace.HausdorffDistance
 /-!
 # Kurdyka–Łojasiewicz Convergence and Rates for Algorithm HO-DC
 
-Formalization of Definition 2 (`\label{def:kl}`, `\eqref{eq:kl_0}`–`\eqref{eq:kl}`) and Section 5
-(`\label{lemma:kl}`, `\eqref{eq:kl1}`–`\eqref{eq:kl6}`) of Ion
+Formalization of Definition 2 (Eqs. (7)–(8)) and Section 5
+(Lemma 1, Eqs. (22)–(28)) of Ion
 Necoara, *"Higher-order tensor methods for minimizing difference of convex functions"*
 (`arXiv:2401.05063v1`) under standard Lean axioms:
 
-1. **Kurdyka–Łojasiewicz Predicates and Bridges** (`\label{def:kl}`, `\eqref{eq:kl_0}`,
-   `\eqref{eq:kl}`): `SatisfiesPaperKLOn`, `SatisfiesSemiAlgebraicKLOn`,
+1. **Kurdyka–Łojasiewicz Predicates and Bridges** (Definition 2, Eq. (7),
+   Eq. (8)): `SatisfiesPaperKLOn`, `SatisfiesSemiAlgebraicKLOn`,
    `satisfiesPaperKLOn_of_satisfiesSemiAlgebraicKLOn`, and
    `satisfiesPaperKLOn_of_uniform_subdiffKL`.
 2. **Cluster Set Properties and Ostrowski Connectedness**:
    `lemma1_clusterSet_properties`.
-3. **Finite Length and Whole-Sequence Convergence** (`\label{th:3}`, `\eqref{eq:kl1}`–
-   `\eqref{eq:kl55}`): `theorem3_finite_length_and_convergence`.
-4. **Sublinear and Linear Convergence Rates under Semi-Algebraic KL** (`\label{th:4}`,
-   `\eqref{eq:kl6}`): `theorem4_convergence_and_rates` and `theorem4_of_isSemialgebraicEReal`.
+3. **Finite Length and Whole-Sequence Convergence** (Theorem 5.1,
+   Eqs. (22)–(27)): `theorem3_finite_length_and_convergence`.
+4. **Sublinear and Linear Convergence Rates under Semi-Algebraic KL** (Theorem 5.2,
+   Eq. (28)): `theorem4_convergence_and_rates` and `theorem4_of_isSemialgebraicEReal`.
 
 ## Main declarations
 
@@ -56,12 +56,12 @@ Necoara, *"Higher-order tensor methods for minimizing difference of convex funct
 ## Source correspondence
 
 `higherorderDC_0.tex` (`arXiv:2401.05063v1`):
-- Section 2 (`\label{def:kl}`, `\eqref{eq:kl_0}`, `\eqref{eq:kl}`, lines 193–209):
+- Section 2 (Definition 2, Eq. (7), Eq. (8), lines 193–209):
   `SatisfiesPaperKLOn`, `SatisfiesSemiAlgebraicKLOn`,
   `satisfiesPaperKLOn_of_satisfiesSemiAlgebraicKLOn`, `satisfiesPaperKLOn_of_uniform_subdiffKL`.
-- Section 5 (`\label{lemma:kl}`, lines 433–445): `lemma1_clusterSet_properties`.
-- Section 5 (`\label{th:3}`, lines 448–497): `theorem3_finite_length_and_convergence`.
-- Section 5 (`\label{th:4}`, lines 501–541): `theorem4_convergence_and_rates`,
+- Section 5 (Lemma 1, lines 433–445): `lemma1_clusterSet_properties`.
+- Section 5 (Theorem 5.1, lines 448–497): `theorem3_finite_length_and_convergence`.
+- Section 5 (Theorem 5.2, lines 501–541): `theorem4_convergence_and_rates`,
   `theorem4_of_isSemialgebraicEReal`.
 
 ## Formalization Notes
@@ -69,7 +69,7 @@ Necoara, *"Higher-order tensor methods for minimizing difference of convex funct
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped Topology
@@ -82,13 +82,15 @@ section KLDefinitions
 
 /-- Kurdyka–Łojasiewicz property of `φ : E → EReal` on `Ω` at level `φ_star` with neighborhood
 radius `δ`, value window `ε`, and concave desingularizing function `κ : ℝ → ℝ`:
-`1 ≤ deriv κ ((φ x).toReal - φ_star) * stationarityResidual φ x` whenever `Metric.infDist x Ω ≤ δ`
-and `(φ x).toReal ∈ Set.Ioo φ_star (φ_star + ε)`. -/
+`1 ≤ deriv κ ((φ x).toReal - φ_star) * stationarityResidual φ x` whenever `Metric.infDist x Ω ≤ δ`,
+`∂φ(x)` is nonempty, and `(φ x).toReal ∈ Set.Ioo φ_star (φ_star + ε)`. -/
+@[expose, nolint defsWithUnderscore]
 def SatisfiesPaperKLOn {E : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E]
     (φ : E → EReal) (Ω : Set E) (φ_star δ ε : ℝ) (κ : ℝ → ℝ) : Prop :=
   0 < δ ∧ 0 < ε ∧ ConcaveOn ℝ (Set.Icc 0 ε) κ ∧ κ 0 = 0 ∧
     (∀ t ∈ Set.Ioo 0 ε, DifferentiableAt ℝ κ t ∧ 0 < deriv κ t) ∧
-    ∀ x : E, Metric.infDist x Ω ≤ δ → φ x ≠ ⊥ → φ x ≠ ⊤ →
+    ∀ x : E, Metric.infDist x Ω ≤ δ →
+      (VariationalAnalysis.limitingSubdiff φ x).Nonempty → φ x ≠ ⊥ → φ x ≠ ⊤ →
       φ_star < (φ x).toReal → (φ x).toReal < φ_star + ε →
       1 ≤ deriv κ ((φ x).toReal - φ_star) * stationarityResidual φ x
 
@@ -98,7 +100,8 @@ theorem satisfiesPaperKLOn_def {E : Type*} [SeminormedAddCommGroup E] [NormedSpa
     SatisfiesPaperKLOn φ Ω φ_star δ ε κ =
       (0 < δ ∧ 0 < ε ∧ ConcaveOn ℝ (Set.Icc 0 ε) κ ∧ κ 0 = 0 ∧
         (∀ t ∈ Set.Ioo 0 ε, DifferentiableAt ℝ κ t ∧ 0 < deriv κ t) ∧
-        ∀ x : E, Metric.infDist x Ω ≤ δ → φ x ≠ ⊥ → φ x ≠ ⊤ →
+        ∀ x : E, Metric.infDist x Ω ≤ δ →
+          (VariationalAnalysis.limitingSubdiff φ x).Nonempty → φ x ≠ ⊥ → φ x ≠ ⊤ →
           φ_star < (φ x).toReal → (φ x).toReal < φ_star + ε →
           1 ≤ deriv κ ((φ x).toReal - φ_star) * stationarityResidual φ x) := rfl
 
@@ -109,16 +112,20 @@ theorem satisfiesPaperKLOn_iff {E : Type*} [SeminormedAddCommGroup E] [NormedSpa
     SatisfiesPaperKLOn φ Ω φ_star δ ε κ ↔
       0 < δ ∧ 0 < ε ∧ ConcaveOn ℝ (Set.Icc 0 ε) κ ∧ κ 0 = 0 ∧
         (∀ t ∈ Set.Ioo 0 ε, DifferentiableAt ℝ κ t ∧ 0 < deriv κ t) ∧
-        ∀ x : E, Metric.infDist x Ω ≤ δ → φ x ≠ ⊥ → φ x ≠ ⊤ →
+        ∀ x : E, Metric.infDist x Ω ≤ δ →
+          (VariationalAnalysis.limitingSubdiff φ x).Nonempty → φ x ≠ ⊥ → φ x ≠ ⊤ →
           φ_star < (φ x).toReal → (φ x).toReal < φ_star + ε →
           1 ≤ deriv κ ((φ x).toReal - φ_star) * stationarityResidual φ x := Iff.rfl
 
 /-- Semi-algebraic Kurdyka–Łojasiewicz inequality of `φ : E → EReal` on `Ω` at level `φ_star`:
-`(φ x).toReal - φ_star ≤ σ_r * stationarityResidual φ x ^ r` with `1 < r` and `0 < σ_r`. -/
+`(φ x).toReal - φ_star ≤ σ_r * stationarityResidual φ x ^ r` with `1 < r` and `0 < σ_r` whenever
+`∂φ(x)` is nonempty. -/
+@[expose, nolint defsWithUnderscore]
 def SatisfiesSemiAlgebraicKLOn {E : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E]
     (φ : E → EReal) (Ω : Set E) (φ_star r σ_r δ ε : ℝ) : Prop :=
   1 < r ∧ 0 < σ_r ∧ 0 < δ ∧ 0 < ε ∧
-    ∀ x : E, Metric.infDist x Ω ≤ δ → φ x ≠ ⊥ → φ x ≠ ⊤ →
+    ∀ x : E, Metric.infDist x Ω ≤ δ →
+      (VariationalAnalysis.limitingSubdiff φ x).Nonempty → φ x ≠ ⊥ → φ x ≠ ⊤ →
       φ_star < (φ x).toReal → (φ x).toReal < φ_star + ε →
       (φ x).toReal - φ_star ≤ σ_r * stationarityResidual φ x ^ r
 
@@ -127,7 +134,8 @@ theorem satisfiesSemiAlgebraicKLOn_def {E : Type*} [SeminormedAddCommGroup E] [N
     (φ : E → EReal) (Ω : Set E) (φ_star r σ_r δ ε : ℝ) :
     SatisfiesSemiAlgebraicKLOn φ Ω φ_star r σ_r δ ε =
       (1 < r ∧ 0 < σ_r ∧ 0 < δ ∧ 0 < ε ∧
-        ∀ x : E, Metric.infDist x Ω ≤ δ → φ x ≠ ⊥ → φ x ≠ ⊤ →
+        ∀ x : E, Metric.infDist x Ω ≤ δ →
+          (VariationalAnalysis.limitingSubdiff φ x).Nonempty → φ x ≠ ⊥ → φ x ≠ ⊤ →
           φ_star < (φ x).toReal → (φ x).toReal < φ_star + ε →
           (φ x).toReal - φ_star ≤ σ_r * stationarityResidual φ x ^ r) := rfl
 
@@ -137,7 +145,8 @@ theorem satisfiesSemiAlgebraicKLOn_iff {E : Type*} [SeminormedAddCommGroup E] [N
     {φ : E → EReal} {Ω : Set E} {φ_star r σ_r δ ε : ℝ} :
     SatisfiesSemiAlgebraicKLOn φ Ω φ_star r σ_r δ ε ↔
       1 < r ∧ 0 < σ_r ∧ 0 < δ ∧ 0 < ε ∧
-        ∀ x : E, Metric.infDist x Ω ≤ δ → φ x ≠ ⊥ → φ x ≠ ⊤ →
+        ∀ x : E, Metric.infDist x Ω ≤ δ →
+          (VariationalAnalysis.limitingSubdiff φ x).Nonempty → φ x ≠ ⊥ → φ x ≠ ⊤ →
           φ_star < (φ x).toReal → (φ x).toReal < φ_star + ε →
           (φ x).toReal - φ_star ≤ σ_r * stationarityResidual φ x ^ r := Iff.rfl
 
@@ -201,8 +210,9 @@ theorem satisfiesPaperKLOn_of_satisfiesSemiAlgebraicKLOn {E : Type*}
       (fun t ↦ σ_r ^ (1 / r) * (r / (r - 1)) * t ^ ((r - 1) / r)) := by
   rcases h with ⟨hr, hσ, hδ, hε, hkl⟩
   obtain ⟨hconc, h0, hdiff, hpoint⟩ := paperPowerDesing_props (ε := ε) hr hσ
-  exact ⟨hδ, hε, hconc, h0, hdiff, fun x hx hbot htop hgt hlt ↦
-    hpoint _ _ (sub_pos.mpr hgt) (stationarityResidual_nonneg φ x) (hkl x hx hbot htop hgt hlt)⟩
+  exact ⟨hδ, hε, hconc, h0, hdiff, fun x hx hne hbot htop hgt hlt ↦
+    hpoint _ _ (sub_pos.mpr hgt) (stationarityResidual_nonneg φ x)
+      (hkl x hx hne hbot htop hgt hlt)⟩
 
 /-- Bridge from `VariationalAnalysis.SatisfiesSubdiffKLOn` on `{x | Metric.infDist x Ω ≤ δ}` to
 `SatisfiesPaperKLOn` on `(φ_star, φ_star + ε / 2)`. -/
@@ -211,10 +221,7 @@ theorem satisfiesPaperKLOn_of_uniform_subdiffKL {E : Type*}
     {φ : E → EReal} {Ω : Set E} {φ_star δ ε : ℝ} {κ : ℝ → ℝ}
     (hδ : 0 < δ)
     (hkl : VariationalAnalysis.SatisfiesSubdiffKLOn φ
-      {x : E | Metric.infDist x Ω ≤ δ} φ_star ε κ)
-    (hne : ∀ x : E, Metric.infDist x Ω ≤ δ → φ x ≠ ⊥ → φ x ≠ ⊤ →
-      φ_star < (φ x).toReal → (φ x).toReal < φ_star + ε / 2 →
-      (VariationalAnalysis.limitingSubdiff φ x).Nonempty) :
+      {x : E | Metric.infDist x Ω ≤ δ} φ_star ε κ) :
     SatisfiesPaperKLOn φ Ω φ_star δ (ε / 2) κ := by
   have hε2 : 0 < ε / 2 := half_pos hkl.1.eta_pos
   have hsub_ico : Set.Icc 0 (ε / 2) ⊆ Set.Ico 0 ε :=
@@ -223,12 +230,12 @@ theorem satisfiesPaperKLOn_of_uniform_subdiffKL {E : Type*}
     Set.Ioo_subset_Ioo_right (half_lt_self hkl.1.eta_pos).le
   refine ⟨hδ, hε2, hkl.1.concaveOn.subset hsub_ico (convex_Icc 0 (ε / 2)), hkl.1.map_zero,
     fun t ht ↦ ⟨hkl.1.differentiableAt (hsub_ioo ht), hkl.1.deriv_pos (hsub_ioo ht)⟩,
-    fun x hx hbot htop hgt hlt ↦ ?_⟩
+    fun x hx hne hbot htop hgt hlt ↦ ?_⟩
   have ht_mem : (φ x).toReal - φ_star ∈ Set.Ioo 0 ε :=
     ⟨sub_pos.mpr hgt, by linarith [hkl.1.eta_pos]⟩
   rw [stationarityResidual_def,
     ← VariationalAnalysis.infDist_zero_limitingSubdiff_iff_forall_le
-      (hne x hx hbot htop hgt hlt) (hkl.1.deriv_pos ht_mem).le]
+      hne (hkl.1.deriv_pos ht_mem).le]
   exact hkl.2 x hx hbot htop ⟨hgt, by linarith [hkl.1.eta_pos]⟩
 
 end KLDefinitions
@@ -407,28 +414,6 @@ private lemma isConnected_clusterSet {x : ℕ → E}
     · exact False.elim (hA_empty ⟨y, hy, hyU⟩)
     · exact hyV
 
-omit [ProperSpace E] in
-private lemma continuous_hoDcSmoothModel_fst {f g : E → ℝ} {p q : ℕ}
-    (hf : ContDiff ℝ p f) (hg : ContDiff ℝ q g) (M_p M_q : ℝ) (y : E) :
-    Continuous (fun z : E ↦ hoDcSmoothModel f g p q M_p M_q z y) := by
-  have hT : ∀ {h : E → ℝ} {r : ℕ}, ContDiff ℝ r h →
-      Continuous (fun z : E ↦ Optimization.highOrderTaylorPoly h r z y) := by
-    intro h r hh
-    simp_rw [Optimization.highOrderTaylorPoly_def, Optimization.iteratedDirectionalDeriv_def]
-    refine hh.continuous.add (continuous_finsetSum (Finset.Icc 1 r) fun i hi ↦ ?_)
-    have hir : (i : WithTop ℕ∞) ≤ r := by
-      exact_mod_cast (Finset.mem_Icc.mp hi).2
-    have hit : Continuous (fun z : E ↦ iteratedFDeriv ℝ i h z) :=
-      hh.continuous_iteratedFDeriv hir
-    have hev : Continuous (fun z : E ↦
-        iteratedFDeriv ℝ i h z (fun _ : Fin i ↦ y - z)) :=
-      continuous_eval.comp (hit.prodMk (continuous_pi fun _ ↦ continuous_const.sub continuous_id))
-    exact continuous_const.mul hev
-  simp_rw [hoDcSmoothModel_def]
-  exact (((hT hf).add
-    (continuous_const.mul ((continuous_const.sub continuous_id).norm.pow (p + 1)))).sub
-    (hT hg)).add (continuous_const.mul ((continuous_const.sub continuous_id).norm.pow (q + 1)))
-
 omit [InnerProductSpace ℝ E] [ProperSpace E] in
 private lemma exists_strictMono_succ_of_mapClusterPt
     {x : ℕ → E} {xbar : E} (hxbar : MapClusterPt xbar atTop x) :
@@ -456,6 +441,110 @@ private lemma exists_strictMono_succ_of_mapClusterPt
   obtain ⟨N, hN⟩ := exists_nat_one_div_lt hε
   refine ⟨N, fun j hj ↦ (hφ_dist j).trans_le (le_trans ?_ hN.le)⟩
   gcongr
+
+omit [ProperSpace E] in
+private lemma clusterSet_const_and_tendsto {f g : E → ℝ} {ψ : E → EReal} {p q : ℕ}
+    {L_p L_q M_p M_q : ℝ} {x : ℕ → E}
+    (h : Assumption1 f ψ g p q L_p L_q) (hMp : L_p < M_p) (hMq : L_q < M_q)
+    (hx : IsHODCSequence f ψ g p q M_p M_q x) :
+    ∃ F_star : ℝ,
+      (∀ y ∈ {y : E | MapClusterPt y atTop x}, (dcObj f ψ g y).toReal = F_star) ∧
+      Tendsto (fun k ↦ (dcObj f ψ g (x k)).toReal) atTop (𝓝 F_star) := by
+  let a : ℕ → ℝ := fun k ↦ (dcObj f ψ g (x k)).toReal
+  have ha_anti : Antitone a := theorem1_antitone_dcObj h hMp hMq hx
+  obtain ⟨F_lb, hF_lb⟩ := h.exists_lowerBound
+  have ha_bdd : BddBelow (Set.range a) := ⟨F_lb, by
+    rintro _ ⟨k, rfl⟩
+    exact hF_lb (x k) (hx.psi_ne_top k)⟩
+  let F_star : ℝ := ⨅ k, a k
+  have ha_lim : Tendsto a atTop (𝓝 F_star) := tendsto_atTop_ciInf ha_anti ha_bdd
+  refine ⟨F_star, fun y hy ↦ ?_, ha_lim⟩
+  obtain ⟨φ, hφ_mono, hφ_lim⟩ := exists_strictMono_succ_of_mapClusterPt hy
+  have hψy_ne_top : ψ y ≠ ⊤ :=
+    h.hψ_dom_closed.mem_of_tendsto hφ_lim
+      (Filter.Eventually.of_forall fun j ↦ hx.psi_ne_top (φ j + 1))
+  have hψy_ne_bot : ψ y ≠ ⊥ := h.hψ_ne_bot y
+  have hsub_lim : Tendsto (fun j ↦ a (φ j + 1)) atTop (𝓝 F_star) :=
+    ha_lim.comp ((tendsto_add_atTop_nat 1).comp hφ_mono.tendsto_atTop)
+  have hle_Fstar : (dcObj f ψ g y).toReal ≤ F_star := by
+    refine le_of_forall_pos_le_add fun ε hε ↦ ?_
+    have hlt_ψ : (((ψ y).toReal - ε / 2 : ℝ) : EReal) < ψ y := by
+      conv_rhs => rw [← EReal.coe_toReal hψy_ne_top hψy_ne_bot]
+      exact EReal.coe_lt_coe_iff.mpr (by linarith)
+    have hev_lsc : ∀ᶠ j in atTop,
+        (ψ y).toReal - ε / 2 < (ψ (x (φ j + 1))).toReal := by
+      filter_upwards [hφ_lim.eventually (h.hψ_lsc y _ hlt_ψ)] with j hj
+      rw [← EReal.coe_toReal (hx.psi_ne_top (φ j + 1)) (h.hψ_ne_bot _)] at hj
+      exact EReal.coe_lt_coe_iff.mp hj
+    have hfg_lim : Tendsto (fun j ↦ f (x (φ j + 1)) - g (x (φ j + 1))) atTop
+        (𝓝 (f y - g y)) :=
+      ((h.hf_contDiff.continuous.sub h.hg_contDiff.continuous).tendsto y).comp hφ_lim
+    have hev_fg : ∀ᶠ j in atTop,
+        (f y - g y) - ε / 2 < f (x (φ j + 1)) - g (x (φ j + 1)) :=
+      hfg_lim.eventually (Ioi_mem_nhds (by linarith))
+    have hev_tot : ∀ᶠ j in atTop, (dcObj f ψ g y).toReal - ε ≤ a (φ j + 1) := by
+      filter_upwards [hev_lsc, hev_fg] with j h1 h2
+      dsimp [a]
+      rw [toReal_dcObj hψy_ne_bot hψy_ne_top,
+        toReal_dcObj (h.hψ_ne_bot _) (hx.psi_ne_top (φ j + 1))]
+      linarith
+    have hlim_le := ge_of_tendsto hsub_lim hev_tot
+    linarith
+  have hge_Fstar : F_star ≤ (dcObj f ψ g y).toReal := by
+    have hstep := (theorem1_summable_and_tendsto h hMp hMq hx).2
+    have hφ_step_zero : Tendsto (fun j ↦ x (φ j + 1) - x (φ j)) atTop (𝓝 0) :=
+      tendsto_zero_iff_norm_tendsto_zero.mpr (hstep.comp hφ_mono.tendsto_atTop)
+    have hφ_prev_lim : Tendsto (fun j ↦ x (φ j)) atTop (𝓝 y) := by
+      simpa using hφ_lim.sub hφ_step_zero
+    let ξ : ℕ → E →L[ℝ] ℝ :=
+      fun j ↦ -fderiv ℝ (hoDcSmoothModel f g p q M_p M_q (x (φ j))) (x (φ j + 1))
+    have hξ_mem : ∀ j, ξ j ∈ VariationalAnalysis.limitingSubdiff ψ (x (φ j + 1)) := fun j ↦ by
+      have hm_fun : hoDcModel f ψ g p q M_p M_q (x (φ j)) =
+          fun z ↦ ψ z + ((hoDcSmoothModel f g p q M_p M_q (x (φ j)) z : ℝ) : EReal) :=
+        funext fun z ↦ by rw [hoDcModel_def, add_comm]
+      have hm_cd : ContDiffAt ℝ 1 (hoDcSmoothModel f g p q M_p M_q (x (φ j))) (x (φ j + 1)) :=
+        (contDiff_hoDcSmoothModel f g h.hp h.hq M_p M_q (x (φ j))).contDiffAt
+      have hst := hx.2.1 (φ j)
+      rw [isStationaryPoint_iff, hm_fun,
+        VariationalAnalysis.mem_limitingSubdiff_add_coe_iff_of_contDiffAt hm_cd, zero_sub] at hst
+      exact hst
+    have hineq : ∀ j : ℕ,
+        a (φ j + 1) + ξ j (y - x (φ j + 1)) ≤
+          f (x (φ j + 1)) - g (x (φ j + 1)) + (ψ y).toReal := fun j ↦ by
+      have hmem_sub : ξ j ∈
+          TauCeti.subdifferential (VariationalAnalysis.evalPairing E) ψ (x (φ j + 1)) := by
+        rw [← VariationalAnalysis.limitingSubdiff_eq_subdifferential_of_convex_epigraph h.hψ_convex]
+        exact hξ_mem j
+      have hsub := TauCeti.toReal_add_le_toReal_of_mem_subdifferential
+        (VariationalAnalysis.evalPairing E) hmem_sub hψy_ne_top
+      simp only [VariationalAnalysis.evalPairing_apply] at hsub
+      dsimp [a]
+      rw [toReal_dcObj (h.hψ_ne_bot _) (hx.psi_ne_top (φ j + 1))]
+      linarith
+    have hξ_lim :
+        Tendsto ξ atTop (𝓝 (-fderiv ℝ (hoDcSmoothModel f g p q M_p M_q y) y)) := by
+      have hcont := continuous_fderiv_hoDcSmoothModel_uncurry h.hp h.hq M_p M_q
+        h.hf_contDiff h.hg_contDiff
+      have hpair : Tendsto (fun j ↦ (x (φ j + 1), x (φ j))) atTop (𝓝 (y, y)) :=
+        hφ_lim.prodMk_nhds hφ_prev_lim
+      exact ((hcont.tendsto (y, y)).comp hpair).neg
+    have hpair_lim : Tendsto (fun j ↦ ξ j (y - x (φ j + 1))) atTop (𝓝 0) := by
+      have hnorm : Tendsto (fun j ↦ ‖ξ j‖ * ‖y - x (φ j + 1)‖) atTop (𝓝 0) := by
+        simpa using hξ_lim.norm.mul ((tendsto_const_nhds (x := y)).sub hφ_lim).norm
+      exact tendsto_zero_iff_norm_tendsto_zero.mpr
+        (squeeze_zero (fun _ ↦ norm_nonneg _) (fun j ↦ (ξ j).le_opNorm _) hnorm)
+    have hlhs_lim :
+        Tendsto (fun j ↦ a (φ j + 1) + ξ j (y - x (φ j + 1))) atTop (𝓝 F_star) := by
+      simpa using hsub_lim.add hpair_lim
+    have hrhs_lim :
+        Tendsto (fun j ↦ f (x (φ j + 1)) - g (x (φ j + 1)) + (ψ y).toReal) atTop
+          (𝓝 (dcObj f ψ g y).toReal) := by
+      have hfg : Tendsto (fun j ↦ f (x (φ j + 1)) - g (x (φ j + 1))) atTop (𝓝 (f y - g y)) :=
+        ((h.hf_contDiff.continuous.sub h.hg_contDiff.continuous).tendsto y).comp hφ_lim
+      rw [toReal_dcObj hψy_ne_bot hψy_ne_top]
+      exact hfg.add tendsto_const_nhds
+    exact le_of_tendsto_of_tendsto hlhs_lim hrhs_lim (Filter.Eventually.of_forall hineq)
+  exact le_antisymm hle_Fstar hge_Fstar
 
 /-- Properties of the cluster set `Ω = {y : E | MapClusterPt y atTop x}` of a bounded HO-DC
 sequence:
@@ -504,85 +593,8 @@ theorem lemma1_clusterSet_properties {f g : E → ℝ} {ψ : E → EReal} {p q :
   have hΩ_conn : IsConnected Ω := isConnected_clusterSet hΩ_ne hΩ_comp hinf hstep
   have hΩ_stat : Ω ⊆ {y : E | IsStationaryPoint (dcObj f ψ g) y} := fun y hy ↦
     theorem2_limit_point_stationary h hMp hMq hx hy
-  refine ⟨⟨hΩ_ne, hΩ_comp, hΩ_conn, hΩ_stat, hinf⟩, fun hcond ↦ ?_⟩
-  let a : ℕ → ℝ := fun k ↦ (dcObj f ψ g (x k)).toReal
-  have ha_anti : Antitone a := theorem1_antitone_dcObj h hMp hMq hx
-  obtain ⟨F_lb, hF_lb⟩ := h.exists_lowerBound
-  have ha_bdd : BddBelow (Set.range a) := ⟨F_lb, by
-    rintro _ ⟨k, rfl⟩
-    exact hF_lb (x k) (hx.psi_ne_top k)⟩
-  let F_star : ℝ := ⨅ k, a k
-  have ha_lim : Tendsto a atTop (𝓝 F_star) := tendsto_atTop_ciInf ha_anti ha_bdd
-  refine ⟨F_star, fun y hy ↦ ?_, ha_lim⟩
-  obtain ⟨φ, hφ_mono, hφ_lim⟩ := exists_strictMono_succ_of_mapClusterPt hy
-  have hψy_ne_top : ψ y ≠ ⊤ :=
-    h.hψ_dom_closed.mem_of_tendsto hφ_lim
-      (Filter.Eventually.of_forall fun j ↦ hx.psi_ne_top (φ j + 1))
-  have hψy_ne_bot : ψ y ≠ ⊥ := h.hψ_ne_bot y
-  have hsub_lim : Tendsto (fun j ↦ a (φ j + 1)) atTop (𝓝 F_star) :=
-    ha_lim.comp (tendsto_add_atTop_nat 1 |>.comp hφ_mono.tendsto_atTop)
-  rcases hcond with hcont | hglob
-  · have hlim_y : Tendsto (fun j ↦ a (φ j + 1)) atTop (𝓝 (dcObj f ψ g y).toReal) :=
-      (hcont y hψy_ne_top).tendsto.comp
-        (tendsto_nhdsWithin_iff.mpr ⟨hφ_lim,
-          Filter.Eventually.of_forall fun j ↦ hx.psi_ne_top (φ j + 1)⟩)
-    exact tendsto_nhds_unique hlim_y hsub_lim
-  · have hle_Fstar : (dcObj f ψ g y).toReal ≤ F_star := by
-      refine le_of_forall_pos_le_add fun ε hε ↦ ?_
-      have hlt_ψ : (((ψ y).toReal - ε / 2 : ℝ) : EReal) < ψ y := by
-        conv_rhs => rw [← EReal.coe_toReal hψy_ne_top hψy_ne_bot]
-        exact EReal.coe_lt_coe_iff.mpr (by linarith)
-      have hev_lsc : ∀ᶠ j in atTop,
-          (ψ y).toReal - ε / 2 < (ψ (x (φ j + 1))).toReal := by
-        filter_upwards [hφ_lim.eventually (h.hψ_lsc y _ hlt_ψ)] with j hj
-        rw [← EReal.coe_toReal (hx.psi_ne_top (φ j + 1)) (h.hψ_ne_bot _)] at hj
-        exact EReal.coe_lt_coe_iff.mp hj
-      have hfg_lim : Tendsto (fun j ↦ f (x (φ j + 1)) - g (x (φ j + 1))) atTop
-          (𝓝 (f y - g y)) :=
-        ((h.hf_contDiff.continuous.sub h.hg_contDiff.continuous).tendsto y).comp hφ_lim
-      have hev_fg : ∀ᶠ j in atTop,
-          (f y - g y) - ε / 2 < f (x (φ j + 1)) - g (x (φ j + 1)) :=
-        hfg_lim.eventually (Ioi_mem_nhds (by linarith))
-      have hev_tot : ∀ᶠ j in atTop, (dcObj f ψ g y).toReal - ε ≤ a (φ j + 1) := by
-        filter_upwards [hev_lsc, hev_fg] with j h1 h2
-        dsimp [a]
-        rw [toReal_dcObj hψy_ne_bot hψy_ne_top,
-          toReal_dcObj (h.hψ_ne_bot _) (hx.psi_ne_top (φ j + 1))]
-        linarith
-      have hlim_le := ge_of_tendsto hsub_lim hev_tot
-      linarith
-    have hge_Fstar : F_star ≤ (dcObj f ψ g y).toReal := by
-      have hφ_step_zero : Tendsto (fun j ↦ x (φ j + 1) - x (φ j)) atTop (𝓝 0) :=
-        tendsto_zero_iff_norm_tendsto_zero.mpr (hstep.comp hφ_mono.tendsto_atTop)
-      have hφ_prev_lim : Tendsto (fun j ↦ x (φ j)) atTop (𝓝 y) := by
-        simpa using hφ_lim.sub hφ_step_zero
-      have hmaj : ∀ j : ℕ, a (φ j + 1) ≤
-          hoDcSmoothModel f g p q M_p M_q (x (φ j)) y + (ψ y).toReal := by
-        intro j
-        have h1 : dcObj f ψ g (x (φ j + 1)) ≤
-            hoDcModel f ψ g p q M_p M_q (x (φ j)) (x (φ j + 1)) :=
-          dcObj_le_hoDcModel h.hp h.hq h.hf_contDiff h.hg_contDiff h.hf_lip h.hg_lip
-            hMp.le hMq.le (x (φ j)) (x (φ j + 1))
-        have h2 := h1.trans (hglob (φ j) y)
-        have htr := EReal.toReal_le_toReal h2 (dcObj_ne_bot (h.hψ_ne_bot _))
-          ((hoDcModel_ne_top_iff f ψ g p q M_p M_q (x (φ j)) y).mpr hψy_ne_top)
-        have hmod : (hoDcModel f ψ g p q M_p M_q (x (φ j)) y).toReal =
-            hoDcSmoothModel f g p q M_p M_q (x (φ j)) y + (ψ y).toReal := by
-          conv_lhs =>
-            rw [hoDcModel_def, ← EReal.coe_toReal hψy_ne_top hψy_ne_bot,
-              ← EReal.coe_add, EReal.toReal_coe]
-        rwa [hmod] at htr
-      have hrhs_lim : Tendsto
-          (fun j ↦ hoDcSmoothModel f g p q M_p M_q (x (φ j)) y + (ψ y).toReal)
-          atTop (𝓝 ((dcObj f ψ g y).toReal)) := by
-        have h1 :=
-          ((continuous_hoDcSmoothModel_fst h.hf_contDiff h.hg_contDiff M_p M_q y).tendsto y).comp
-            hφ_prev_lim
-        rw [hoDcSmoothModel_self] at h1
-        rw [toReal_dcObj hψy_ne_bot hψy_ne_top]
-        exact h1.add tendsto_const_nhds
-      exact le_of_tendsto_of_tendsto hsub_lim hrhs_lim (Filter.Eventually.of_forall hmaj)
-    exact le_antisymm hle_Fstar hge_Fstar
+  exact ⟨⟨hΩ_ne, hΩ_comp, hΩ_conn, hΩ_stat, hinf⟩,
+    fun _ ↦ clusterSet_const_and_tendsto h hMp hMq hx⟩
 
 end ClusterSet
 
@@ -807,13 +819,11 @@ private lemma theorem3_core {f g : E → ℝ} {ψ : E → EReal} {p q : ℕ}
     (h : Assumption1 f ψ g p q L_p L_q) (hMp : L_p < M_p) (hMq : L_q < M_q)
     (hx : IsHODCSequence f ψ g p q M_p M_q x)
     (hbdd : Bornology.IsBounded (Set.range x))
-    (hlim_cond : ContinuousOn (fun y ↦ (dcObj f ψ g y).toReal) {y | ψ y ≠ ⊤} ∨
-      ∀ k y, hoDcModel f ψ g p q M_p M_q (x k) (x (k + 1)) ≤
-        hoDcModel f ψ g p q M_p M_q (x k) y)
     (hconst : ∀ y ∈ {y : E | MapClusterPt y atTop x}, (dcObj f ψ g y).toReal = F_star)
     (hδ : 0 < δ) (hε : 0 < ε) (hκ_conc : ConcaveOn ℝ (Set.Icc 0 ε) κ) (hκ0 : κ 0 = 0)
     (hκ_diff : ∀ t ∈ Set.Ioo 0 ε, DifferentiableAt ℝ κ t ∧ 0 < deriv κ t)
     (hkl_seq : ∀ k ≥ 1, Metric.infDist (x k) {y : E | MapClusterPt y atTop x} ≤ δ →
+      (VariationalAnalysis.limitingSubdiff (dcObj f ψ g) (x k)).Nonempty →
       dcObj f ψ g (x k) ≠ ⊥ → dcObj f ψ g (x k) ≠ ⊤ →
       F_star < (dcObj f ψ g (x k)).toReal → (dcObj f ψ g (x k)).toReal < F_star + ε →
       1 ≤ deriv κ ((dcObj f ψ g (x k)).toReal - F_star) *
@@ -821,8 +831,8 @@ private lemma theorem3_core {f g : E → ℝ} {ψ : E → EReal} {p q : ℕ}
     Summable (fun k ↦ ‖x (k + 1) - x k‖) ∧
       ∃ x_star : E, Tendsto x atTop (𝓝 x_star) ∧ IsStationaryPoint (dcObj f ψ g) x_star := by
   let Ω : Set E := {y : E | MapClusterPt y atTop x}
-  obtain ⟨⟨hΩ_ne, _, _, _, hinf⟩, hpart2⟩ := lemma1_clusterSet_properties h hMp hMq hx hbdd
-  obtain ⟨F_lim, hF_lim_const, hF_lim_tendsto⟩ := hpart2 hlim_cond
+  obtain ⟨⟨hΩ_ne, _, _, _, hinf⟩, _⟩ := lemma1_clusterSet_properties h hMp hMq hx hbdd
+  obtain ⟨F_lim, hF_lim_const, hF_lim_tendsto⟩ := clusterSet_const_and_tendsto h hMp hMq hx
   obtain ⟨y₀, hy₀⟩ := hΩ_ne
   rw [(hF_lim_const y₀ hy₀).symm.trans (hconst y₀ hy₀)] at hF_lim_tendsto
   let F : ℕ → ℝ := fun k ↦ (dcObj f ψ g (x k)).toReal
@@ -861,7 +871,12 @@ private lemma theorem3_core {f g : E → ℝ} {ψ : E → EReal} {p q : ℕ}
         have hd := hN₁ k ((le_max_left N₁ N₂).trans (by omega))
         rw [Real.dist_eq, sub_zero, abs_of_nonneg Metric.infDist_nonneg] at hd
         have hlt_ε : F k < F_star + ε := hN₂ k ((le_max_right N₁ N₂).trans (by omega))
-        refine ⟨by linarith, hkl_seq k (by omega) hd.le (dcObj_ne_bot (h.hψ_ne_bot _))
+        have heq_k : (k - 1) + 1 = k := by omega
+        have hne_k : (VariationalAnalysis.limitingSubdiff (dcObj f ψ g) (x k)).Nonempty := by
+          rw [← heq_k]
+          exact hx.nonempty_limitingSubdiff_dcObj_succ h.hp h.hq h.hf_contDiff h.hg_contDiff
+            (k - 1)
+        refine ⟨by linarith, hkl_seq k (by omega) hd.le hne_k (dcObj_ne_bot (h.hψ_ne_bot _))
           ((dcObj_ne_top_iff _ _ _ _).mpr (hx.psi_ne_top k)) (hstrict k) hlt_ε⟩
     have hsum_shift : Summable (fun j ↦ ‖x ((k₀ + 1) + j + 1) - x ((k₀ + 1) + j)‖) :=
       summable_of_sum_range_le (fun _ ↦ norm_nonneg _) (hbound (k₀ + 1) le_rfl)
@@ -869,7 +884,7 @@ private lemma theorem3_core {f g : E → ℝ} {ψ : E → EReal} {p q : ℕ}
       (by simpa [Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using hsum_shift))
 
 /-- Finite-length property and whole-sequence convergence of Algorithm HO-DC under the
-Kurdyka–Łojasiewicz inequality (`\label{th:3}`, `\eqref{eq:kl1}`–`\eqref{eq:kl55}`), handling
+Kurdyka–Łojasiewicz inequality (Theorem 5.1, Eqs. (22)–(27)), handling
 both `p ≤ q` and `q < p`. -/
 theorem theorem3_finite_length_and_convergence {f g : E → ℝ} {ψ : E → EReal} {p q : ℕ}
     {L_p L_q M_p M_q F_star δ ε : ℝ} {κ : ℝ → ℝ} {x : ℕ → E}
@@ -877,15 +892,12 @@ theorem theorem3_finite_length_and_convergence {f g : E → ℝ} {ψ : E → ERe
     (hx : IsHODCSequence f ψ g p q M_p M_q x)
     (hbdd : Bornology.IsBounded (Set.range x))
     (hconst : ∀ y ∈ {y : E | MapClusterPt y atTop x}, (dcObj f ψ g y).toReal = F_star)
-    (hlim_cond : ContinuousOn (fun y ↦ (dcObj f ψ g y).toReal) {y | ψ y ≠ ⊤} ∨
-      ∀ k y, hoDcModel f ψ g p q M_p M_q (x k) (x (k + 1)) ≤
-        hoDcModel f ψ g p q M_p M_q (x k) y)
     (hkl : SatisfiesPaperKLOn (dcObj f ψ g)
       {y : E | MapClusterPt y atTop x} F_star δ ε κ) :
     Summable (fun k ↦ ‖x (k + 1) - x k‖) ∧
       ∃ x_star : E, Tendsto x atTop (𝓝 x_star) ∧ IsStationaryPoint (dcObj f ψ g) x_star := by
   rcases hkl with ⟨hδ, hε, hκ_conc, hκ0, hκ_diff, hkl_pt⟩
-  exact theorem3_core h hMp hMq hx hbdd hlim_cond hconst hδ hε hκ_conc hκ0 hκ_diff
+  exact theorem3_core h hMp hMq hx hbdd hconst hδ hε hκ_conc hκ0 hκ_diff
     fun k _ ↦ hkl_pt (x k)
 
 end Theorem3
@@ -950,9 +962,8 @@ private lemma sublinear_rate_of_rpow_recurrence {ζ : ℕ → ℝ} {α C₁ : �
         rwa [← Real.rpow_mul (sub_nonneg.mpr hk_le), mul_one_div_cancel hα_pos.ne',
           Real.rpow_one] at h2
       have hprod_eq : (2 * ζ k) ^ (-1 / α) * (ζ k / C₁) ^ (1 / α) = (2 * C₁) ^ (-1 / α) := by
-        have h2pos : (0 : ℝ) < 2 := two_pos
         have hζk_pos := hζ_pos k
-        rw [Real.mul_rpow h2pos.le hζk_pos.le, Real.div_rpow hζk_pos.le hC₁_pos.le]
+        rw [Real.mul_rpow two_pos.le hζk_pos.le, Real.div_rpow hζk_pos.le hC₁_pos.le]
         have hcancel : ζ k ^ (-1 / α) * ζ k ^ (1 / α) = 1 := by
           rw [← Real.rpow_add hζk_pos, show (-1 / α + 1 / α : ℝ) = 0 by ring, Real.rpow_zero]
         have hC₁_eq : (C₁ ^ (1 / α))⁻¹ = C₁ ^ (-1 / α) := by
@@ -960,15 +971,13 @@ private lemma sublinear_rate_of_rpow_recurrence {ζ : ℕ → ℝ} {α C₁ : �
         calc (2 : ℝ) ^ (-1 / α) * ζ k ^ (-1 / α) * (ζ k ^ (1 / α) / C₁ ^ (1 / α))
             = (2 : ℝ) ^ (-1 / α) * (ζ k ^ (-1 / α) * ζ k ^ (1 / α)) * (C₁ ^ (1 / α))⁻¹ := by
               rw [div_eq_mul_inv]; ring
-          _ = (2 : ℝ) ^ (-1 / α) * C₁ ^ (-1 / α) := by rw [hcancel, mul_one, hC₁_eq]
-          _ = (2 * C₁) ^ (-1 / α) := (Real.mul_rpow h2pos.le hC₁_pos.le).symm
+          _ = (2 * C₁) ^ (-1 / α) := by
+              rw [hcancel, mul_one, hC₁_eq, ← Real.mul_rpow two_pos.le hC₁_pos.le]
       refine (min_le_left μ₁ μ₂).trans ?_
-      rw [hdiff_eq]
-      dsimp [μ₁]
-      rw [← hprod_eq, mul_assoc]
-      refine mul_le_mul_of_nonneg_left ?_ hγ_pos.le
-      exact mul_le_mul hξ_pow hstep_rpow (Real.rpow_nonneg (div_nonneg (hζ_pos k).le hC₁_pos.le) _)
-        (Real.rpow_nonneg (by positivity) _)
+      rw [hdiff_eq, show μ₁ = γ * ((2 * C₁) ^ (-1 / α)) from rfl, ← hprod_eq, mul_assoc]
+      exact mul_le_mul_of_nonneg_left (mul_le_mul hξ_pow hstep_rpow
+        (Real.rpow_nonneg (div_nonneg (hζ_pos k).le hC₁_pos.le) _)
+        (Real.rpow_nonneg (by positivity) _)) hγ_pos.le
     · push Not at hdouble
       have h1 : ζ (k - 1) ^ (-γ) ≤ (2 * ζ k) ^ (-γ) :=
         Real.rpow_le_rpow_of_nonpos (mul_pos two_pos (hζ_pos k)) hdouble.le
@@ -1131,9 +1140,6 @@ private lemma theorem4_core {E : Type*}
     (hx : IsHODCSequence f ψ g p q M_p M_q x)
     (hbdd : Bornology.IsBounded (Set.range x))
     (hconst : ∀ y ∈ {y : E | MapClusterPt y atTop x}, (dcObj f ψ g y).toReal = F_star)
-    (hlim_cond : ContinuousOn (fun y ↦ (dcObj f ψ g y).toReal) {y | ψ y ≠ ⊤} ∨
-      ∀ k y, hoDcModel f ψ g p q M_p M_q (x k) (x (k + 1)) ≤
-        hoDcModel f ψ g p q M_p M_q (x k) y)
     (hr : 1 < r) (hσ : 0 < σ_r) (hδ : 0 < δ) (hε : 0 < ε)
     (hkl_pt : ∀ x_pt : E, Metric.infDist x_pt {y : E | MapClusterPt y atTop x} ≤ δ →
       (VariationalAnalysis.limitingSubdiff (dcObj f ψ g) x_pt).Nonempty →
@@ -1165,13 +1171,13 @@ private lemma theorem4_core {E : Type*}
     have hne := hx.nonempty_limitingSubdiff_dcObj_succ h.hp h.hq h.hf_contDiff h.hg_contDiff k
     exact hκ_point _ _ (sub_pos.mpr hgt) (stationarityResidual_nonneg _ _)
       (hkl_pt (x (k + 1)) hdist hne hbot htop hgt hlt)
-  obtain ⟨⟨hΩ_ne, _, _, _, hinf⟩, hpart2⟩ := lemma1_clusterSet_properties h hMp hMq hx hbdd
-  obtain ⟨F_lim, hF_lim_const, hF_lim_tendsto⟩ := hpart2 hlim_cond
+  obtain ⟨⟨hΩ_ne, _, _, _, hinf⟩, _⟩ := lemma1_clusterSet_properties h hMp hMq hx hbdd
+  obtain ⟨F_lim, hF_lim_const, hF_lim_tendsto⟩ := clusterSet_const_and_tendsto h hMp hMq hx
   obtain ⟨y₀, hy₀⟩ := hΩ_ne
   have hF_eq : F_lim = F_star := (hF_lim_const y₀ hy₀).symm.trans (hconst y₀ hy₀)
   rw [hF_eq] at hF_lim_tendsto
-  obtain ⟨hsum, x_star, hx_lim, hx_stat⟩ := theorem3_core h hMp hMq hx hbdd hlim_cond hconst
-    hδ hε hκ_conc hκ0 hκ_diff fun k _ hdist hbot htop hgt hlt ↦ by
+  obtain ⟨hsum, x_star, hx_lim, hx_stat⟩ := theorem3_core h hMp hMq hx hbdd hconst
+    hδ hε hκ_conc hκ0 hκ_diff fun k _ hdist _ hbot htop hgt hlt ↦ by
       have heq : (k - 1) + 1 = k := by omega
       rw [← heq] at hdist hbot htop hgt hlt ⊢
       exact hkl_seq_pt (k - 1) hdist hbot htop hgt hlt
@@ -1323,9 +1329,6 @@ theorem theorem4_convergence_and_rates {E : Type*}
     (hx : IsHODCSequence f ψ g p q M_p M_q x)
     (hbdd : Bornology.IsBounded (Set.range x))
     (hconst : ∀ y ∈ {y : E | MapClusterPt y atTop x}, (dcObj f ψ g y).toReal = F_star)
-    (hlim_cond : ContinuousOn (fun y ↦ (dcObj f ψ g y).toReal) {y | ψ y ≠ ⊤} ∨
-      ∀ k y, hoDcModel f ψ g p q M_p M_q (x k) (x (k + 1)) ≤
-        hoDcModel f ψ g p q M_p M_q (x k) y)
     (hkl : SatisfiesSemiAlgebraicKLOn (dcObj f ψ g)
       {y : E | MapClusterPt y atTop x} F_star r σ_r δ ε) :
     ∃ x_star : E, Tendsto x atTop (𝓝 x_star) ∧ IsStationaryPoint (dcObj f ψ g) x_star ∧
@@ -1338,8 +1341,7 @@ theorem theorem4_convergence_and_rates {E : Type*}
           ∃ c₀ > (0 : ℝ), ∃ ρ ∈ Set.Ioo (0 : ℝ) 1, ∃ K₀ : ℕ, ∀ k ≥ K₀,
             ‖x k - x_star‖ ≤ c₀ * ρ ^ k)) := by
   rcases hkl with ⟨hr, hσ, hδ, hε, hkl_pt⟩
-  exact theorem4_core h hMp hMq hx hbdd hconst hlim_cond hr hσ hδ hε
-    fun x_pt hdist _ hbot htop hgt hlt ↦ hkl_pt x_pt hdist hbot htop hgt hlt
+  exact theorem4_core h hMp hMq hx hbdd hconst hr hσ hδ hε hkl_pt
 
 /-- Unconditional whole-sequence convergence and explicit sublinear/linear convergence rates on
 `EuclideanSpace ℝ (Fin n)` when the composite DC objective is semialgebraic, deduced via the
@@ -1350,14 +1352,15 @@ theorem theorem4_of_isSemialgebraicEReal {n : ℕ}
     (h : Assumption1 f ψ g p q L_p L_q) (hMp : L_p < M_p) (hMq : L_q < M_q)
     (hx : IsHODCSequence f ψ g p q M_p M_q x)
     (hbdd : Bornology.IsBounded (Set.range x))
-    (hlim_cond : ContinuousOn (fun y ↦ (dcObj f ψ g y).toReal) {y | ψ y ≠ ⊤} ∨
-      ∀ k y, hoDcModel f ψ g p q M_p M_q (x k) (x (k + 1)) ≤
-        hoDcModel f ψ g p q M_p M_q (x k) y)
     (hsa : VariationalAnalysis.IsSemialgebraicEReal
       (fun z : Fin n → ℝ ↦ dcObj f ψ g (WithLp.toLp 2 z))) :
     ∃ x_star : EuclideanSpace ℝ (Fin n),
       Tendsto x atTop (𝓝 x_star) ∧ IsStationaryPoint (dcObj f ψ g) x_star ∧
-      ∃ r > (1 : ℝ),
+      ∃ F_star r σ_r δ ε : ℝ,
+        (∀ y ∈ {y : EuclideanSpace ℝ (Fin n) | MapClusterPt y atTop x},
+          (dcObj f ψ g y).toReal = F_star) ∧
+        SatisfiesSemiAlgebraicKLOn (dcObj f ψ g)
+          {y : EuclideanSpace ℝ (Fin n) | MapClusterPt y atTop x} F_star r σ_r δ ε ∧
         (((r - 1) * (Nat.min p q : ℝ) < 1 →
             ∃ c₁ > (0 : ℝ), ∃ K₀ : ℕ, ∀ k ≥ K₀,
               ‖x k - x_star‖ ≤
@@ -1367,8 +1370,8 @@ theorem theorem4_of_isSemialgebraicEReal {n : ℕ}
             ∃ c₀ > (0 : ℝ), ∃ ρ ∈ Set.Ioo (0 : ℝ) 1, ∃ K₀ : ℕ, ∀ k ≥ K₀,
               ‖x k - x_star‖ ≤ c₀ * ρ ^ k)) := by
   let Ω : Set (EuclideanSpace ℝ (Fin n)) := {y | MapClusterPt y atTop x}
-  obtain ⟨⟨hΩ_ne, hΩ_comp, _, _, _⟩, hpart2⟩ := lemma1_clusterSet_properties h hMp hMq hx hbdd
-  obtain ⟨F_star, hconst, _⟩ := hpart2 hlim_cond
+  obtain ⟨⟨hΩ_ne, hΩ_comp, _, _, _⟩, _⟩ := lemma1_clusterSet_properties h hMp hMq hx hbdd
+  obtain ⟨F_star, hconst, _⟩ := clusterSet_const_and_tendsto h hMp hMq hx
   let e : (Fin n → ℝ) ≃L[ℝ] EuclideanSpace ℝ (Fin n) :=
     (WithLp.linearEquiv 2 ℝ (Fin n → ℝ)).symm.toContinuousLinearEquiv
   have hsa_comp : VariationalAnalysis.IsSemialgebraicEReal (dcObj f ψ g ∘ e) := hsa
@@ -1434,56 +1437,55 @@ theorem theorem4_of_isSemialgebraicEReal {n : ℕ}
   have hr_pos : 0 < r := zero_lt_one.trans hr_gt_one
   let σ_r : ℝ := c_max ^ r
   have hσ_pos : 0 < σ_r := Real.rpow_pos_of_pos hcmax_pos _
-  obtain ⟨x_star, hx_lim, hx_stat, hrate⟩ := theorem4_core h hMp hMq hx hbdd hconst hlim_cond
-    hr_gt_one hσ_pos hδ_pos hε_pos fun z hdist hne hbot htop hgt hlt ↦ by
-      obtain ⟨y_Ω, hy_Ω, hzy_dist⟩ :=
-        (Metric.infDist_lt_iff hΩ_ne).mp (hdist.trans_lt (lt_add_of_pos_right δ hδ_pos))
-      obtain ⟨y_s, hy_s, hy_ball⟩ := Set.mem_iUnion₂.mp (hs_cover hy_Ω)
-      have hz_ball : z ∈ Metric.ball y_s.1 (rad y_s) := by
-        rw [Metric.mem_ball] at hy_ball ⊢
-        have hle : δ ≤ rad y_s / 4 := Finset.inf'_le (fun u ↦ rad u / 4) hy_s
-        calc dist z y_s.1 ≤ dist z y_Ω + dist y_Ω y_s.1 := dist_triangle _ _ _
-          _ < (δ + δ) + rad y_s / 2 := add_lt_add hzy_dist hy_ball
-          _ ≤ (rad y_s / 4 + rad y_s / 4) + rad y_s / 2 := by linarith
-          _ = rad y_s := by ring
-      have hε_le : ε ≤ η y_s := (min_le_right _ _).trans (Finset.inf'_le η hy_s)
-      have hz_val : (dcObj f ψ g z).toReal ∈ Set.Ioo F_star (F_star + η y_s) :=
-        ⟨hgt, by linarith⟩
-      set t : ℝ := (dcObj f ψ g z).toReal - F_star
-      have ht_pos : 0 < t := sub_pos.mpr hgt
-      have ht_le1 : t ≤ 1 := by
-        have h1 : ε ≤ 1 := min_le_left _ _
-        dsimp [t]; linarith
-      have hθs_le : θ y_s ≤ θ₀ := (Finset.le_sup' θ hy_s).trans (le_max_left _ _)
-      have hcs_le : c y_s * C_e ≤ c_max := Finset.le_sup' (fun u ↦ c u * C_e) hy_s
-      have h_all_ξ : ∀ ξ ∈ VariationalAnalysis.limitingSubdiff (dcObj f ψ g) z,
-          1 ≤ (c_max * t ^ (-θ₀)) * ‖ξ‖ := by
-        intro ξ hξ
-        have h1 := hloc_bound y_s z hz_ball hbot htop hz_val ξ hξ
-        have hpow_le : t ^ (-θ y_s) ≤ t ^ (-θ₀) :=
-          Real.rpow_le_rpow_of_exponent_ge ht_pos ht_le1 (neg_le_neg hθs_le)
-        have hmul1 : (c y_s * C_e) * t ^ (-θ y_s) ≤ c_max * t ^ (-θ₀) :=
-          mul_le_mul hcs_le hpow_le (Real.rpow_nonneg ht_pos.le _) hcmax_pos.le
-        exact h1.trans (mul_le_mul_of_nonneg_right hmul1 (norm_nonneg ξ))
-      have hcmax_t_pos : 0 < c_max * t ^ (-θ₀) :=
-        mul_pos hcmax_pos (Real.rpow_pos_of_pos ht_pos _)
-      have h_infDist : 1 ≤ (c_max * t ^ (-θ₀)) * stationarityResidual (dcObj f ψ g) z := by
-        rw [stationarityResidual_def,
-          ← VariationalAnalysis.infDist_zero_limitingSubdiff_iff_forall_le hne hcmax_t_pos.le]
-        exact h_all_ξ
-      set S : ℝ := stationarityResidual (dcObj f ψ g) z
-      have ht_theta : t ^ θ₀ ≤ c_max * S := by
-        have hmul := mul_le_mul_of_nonneg_left h_infDist (Real.rpow_pos_of_pos ht_pos θ₀).le
-        have hcancel : t ^ θ₀ * (c_max * t ^ (-θ₀) * S) = c_max * S := by
-          have : t ^ θ₀ * t ^ (-θ₀) = 1 := by
-            rw [← Real.rpow_add ht_pos, add_neg_cancel, Real.rpow_zero]
-          calc t ^ θ₀ * (c_max * t ^ (-θ₀) * S) = c_max * (t ^ θ₀ * t ^ (-θ₀)) * S := by ring
-            _ = c_max * S := by rw [this]; ring
-        linarith
-      have hrpow_r := Real.rpow_le_rpow (Real.rpow_nonneg ht_pos.le _) ht_theta hr_pos.le
-      rwa [← Real.rpow_mul ht_pos.le, mul_inv_cancel₀ hθ₀_pos.ne', Real.rpow_one,
-        Real.mul_rpow hcmax_pos.le (stationarityResidual_nonneg _ _)] at hrpow_r
-  exact ⟨x_star, hx_lim, hx_stat, r, hr_gt_one, hrate⟩
+  have hkl_pt : ∀ z : EuclideanSpace ℝ (Fin n), Metric.infDist z Ω ≤ δ →
+      (VariationalAnalysis.limitingSubdiff (dcObj f ψ g) z).Nonempty →
+      dcObj f ψ g z ≠ ⊥ → dcObj f ψ g z ≠ ⊤ →
+      F_star < (dcObj f ψ g z).toReal → (dcObj f ψ g z).toReal < F_star + ε →
+      (dcObj f ψ g z).toReal - F_star ≤ σ_r * stationarityResidual (dcObj f ψ g) z ^ r := by
+    intro z hdist hne hbot htop hgt hlt
+    obtain ⟨y_Ω, hy_Ω, hzy_dist⟩ :=
+      (Metric.infDist_lt_iff hΩ_ne).mp (hdist.trans_lt (lt_add_of_pos_right δ hδ_pos))
+    obtain ⟨y_s, hy_s, hy_ball⟩ := Set.mem_iUnion₂.mp (hs_cover hy_Ω)
+    have hz_ball : z ∈ Metric.ball y_s.1 (rad y_s) := by
+      rw [Metric.mem_ball] at hy_ball ⊢
+      have hle : δ ≤ rad y_s / 4 := Finset.inf'_le (fun u ↦ rad u / 4) hy_s
+      calc dist z y_s.1 ≤ dist z y_Ω + dist y_Ω y_s.1 := dist_triangle _ _ _
+        _ < (δ + δ) + rad y_s / 2 := add_lt_add hzy_dist hy_ball
+        _ ≤ rad y_s := by linarith
+    have hε_le : ε ≤ η y_s := (min_le_right _ _).trans (Finset.inf'_le η hy_s)
+    have hz_val : (dcObj f ψ g z).toReal ∈ Set.Ioo F_star (F_star + η y_s) := ⟨hgt, by linarith⟩
+    set t : ℝ := (dcObj f ψ g z).toReal - F_star
+    have ht_pos : 0 < t := sub_pos.mpr hgt
+    have ht_le1 : t ≤ 1 := by linarith [min_le_left (1 : ℝ) (s.inf' hs_ne fun y ↦ η y)]
+    have hθs_le : θ y_s ≤ θ₀ := (Finset.le_sup' θ hy_s).trans (le_max_left _ _)
+    have hcs_le : c y_s * C_e ≤ c_max := Finset.le_sup' (fun u ↦ c u * C_e) hy_s
+    have h_all_ξ : ∀ ξ ∈ VariationalAnalysis.limitingSubdiff (dcObj f ψ g) z,
+        1 ≤ (c_max * t ^ (-θ₀)) * ‖ξ‖ := fun ξ hξ ↦ by
+      have h1 := hloc_bound y_s z hz_ball hbot htop hz_val ξ hξ
+      have hpow_le := Real.rpow_le_rpow_of_exponent_ge ht_pos ht_le1 (neg_le_neg hθs_le)
+      exact h1.trans (mul_le_mul_of_nonneg_right
+        (mul_le_mul hcs_le hpow_le (Real.rpow_nonneg ht_pos.le _) hcmax_pos.le) (norm_nonneg ξ))
+    have hcmax_t_pos : 0 < c_max * t ^ (-θ₀) := mul_pos hcmax_pos (Real.rpow_pos_of_pos ht_pos _)
+    have h_infDist : 1 ≤ (c_max * t ^ (-θ₀)) * stationarityResidual (dcObj f ψ g) z := by
+      rw [stationarityResidual_def,
+        ← VariationalAnalysis.infDist_zero_limitingSubdiff_iff_forall_le hne hcmax_t_pos.le]
+      exact h_all_ξ
+    set S : ℝ := stationarityResidual (dcObj f ψ g) z
+    have ht_theta : t ^ θ₀ ≤ c_max * S := by
+      have hmul := mul_le_mul_of_nonneg_left h_infDist (Real.rpow_pos_of_pos ht_pos θ₀).le
+      have h1 : t ^ θ₀ * t ^ (-θ₀) = 1 := by
+        rw [← Real.rpow_add ht_pos, add_neg_cancel, Real.rpow_zero]
+      have hcancel : t ^ θ₀ * (c_max * t ^ (-θ₀) * S) = c_max * S := by
+        calc t ^ θ₀ * (c_max * t ^ (-θ₀) * S) = c_max * (t ^ θ₀ * t ^ (-θ₀)) * S := by ring
+          _ = c_max * S := by rw [h1]; ring
+      linarith
+    have hrpow_r := Real.rpow_le_rpow (Real.rpow_nonneg ht_pos.le _) ht_theta hr_pos.le
+    rwa [← Real.rpow_mul ht_pos.le, mul_inv_cancel₀ hθ₀_pos.ne', Real.rpow_one,
+      Real.mul_rpow hcmax_pos.le (stationarityResidual_nonneg _ _)] at hrpow_r
+  obtain ⟨x_star, hx_lim, hx_stat, hrate⟩ := theorem4_core h hMp hMq hx hbdd hconst
+    hr_gt_one hσ_pos hδ_pos hε_pos hkl_pt
+  exact ⟨x_star, hx_lim, hx_stat, F_star, r, σ_r, δ, ε, hconst,
+    ⟨hr_gt_one, hσ_pos, hδ_pos, hε_pos, hkl_pt⟩, hrate⟩
 
 end Theorem4
 end Papers.arxiv_2401_05063

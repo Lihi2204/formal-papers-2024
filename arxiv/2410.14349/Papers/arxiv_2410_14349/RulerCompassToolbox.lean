@@ -42,7 +42,7 @@ quadratic equations, complex arithmetic, and folding segments onto the Bernoulli
   `Papers.arxiv_2410_14349.constructibleReal_sqrt`,
   `Papers.arxiv_2410_14349.constructibleReal_mul`,
   `Papers.arxiv_2410_14349.constructibleReal_div`,
-  `Papers.arxiv_2410_14349.constructibleComplex_csqrt`,
+  `Papers.arxiv_2410_14349.constructibleComplex_complexSqrt`,
   `Papers.arxiv_2410_14349.constructiblePoint_fold_onto_lemniscate`:
   field operations, square roots, the RAT quadratic root method, complex square roots, and
   folding a radius onto the Bernoulli lemniscate.
@@ -64,7 +64,7 @@ quadratic equations, complex arithmetic, and folding segments onto the Bernoulli
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2410_14349
 
@@ -73,7 +73,7 @@ open EuclideanGeometry Metric Real Set
 /-! ### Standard reference points and finite-step constructibility -/
 
 /-- The origin $O = (0, 0) \in \mathbb{R}^2$. -/
-def originPoint : EuclideanSpace ℝ (Fin 2) :=
+@[expose] def originPoint : EuclideanSpace ℝ (Fin 2) :=
   planarPoint 0 0
 
 /-- Definitional unfolding of `originPoint`. -/
@@ -82,7 +82,7 @@ lemma originPoint_def : originPoint = planarPoint 0 0 :=
   rfl
 
 /-- The unit point $I = (1, 0) \in \mathbb{R}^2$. -/
-def unitXPoint : EuclideanSpace ℝ (Fin 2) :=
+@[expose] def unitXPoint : EuclideanSpace ℝ (Fin 2) :=
   planarPoint 1 0
 
 /-- Definitional unfolding of `unitXPoint`. -/
@@ -91,7 +91,7 @@ lemma unitXPoint_def : unitXPoint = planarPoint 1 0 :=
   rfl
 
 /-- The opposite unit point $I^* = (-1, 0) \in \mathbb{R}^2$. -/
-def negUnitXPoint : EuclideanSpace ℝ (Fin 2) :=
+@[expose] def negUnitXPoint : EuclideanSpace ℝ (Fin 2) :=
   planarPoint (-1) 0
 
 /-- Definitional unfolding of `negUnitXPoint`. -/
@@ -100,7 +100,7 @@ lemma negUnitXPoint_def : negUnitXPoint = planarPoint (-1) 0 :=
   rfl
 
 /-- The vertical unit point $J = (0, 1) \in \mathbb{R}^2$. -/
-def unitYPoint : EuclideanSpace ℝ (Fin 2) :=
+@[expose] def unitYPoint : EuclideanSpace ℝ (Fin 2) :=
   planarPoint 0 1
 
 /-- Definitional unfolding of `unitYPoint`. -/
@@ -110,7 +110,7 @@ lemma unitYPoint_def : unitYPoint = planarPoint 0 1 :=
 
 /-- Finite-step ruler-and-compass constructibility of a point `p` from a seed point set `P₀`
 with empty background curves, defined via `EuclideanGeometry.ConstructibleWithinSteps`. -/
-def ConstructibleFrom (P₀ : Set (EuclideanSpace ℝ (Fin 2)))
+@[expose] def ConstructibleFrom (P₀ : Set (EuclideanSpace ℝ (Fin 2)))
     (p : EuclideanSpace ℝ (Fin 2)) : Prop :=
   ∃ k : ℕ, ConstructibleWithinSteps ∅ P₀ k {p}
 
@@ -128,7 +128,7 @@ lemma constructibleFrom_iff {P₀ : Set (EuclideanSpace ℝ (Fin 2))}
   Iff.rfl
 
 /-- A planar point `p` is ruler-and-compass constructible from `{O, I}`. -/
-def ConstructiblePoint (p : EuclideanSpace ℝ (Fin 2)) : Prop :=
+@[expose] def ConstructiblePoint (p : EuclideanSpace ℝ (Fin 2)) : Prop :=
   ConstructibleFrom {originPoint, unitXPoint} p
 
 /-- Definitional unfolding of `ConstructiblePoint`. -/
@@ -143,7 +143,7 @@ lemma constructiblePoint_iff {p : EuclideanSpace ℝ (Fin 2)} :
   Iff.rfl
 
 /-- A real number `x` is ruler-and-compass constructible when `(x, 0)` is constructible. -/
-def ConstructibleReal (x : ℝ) : Prop :=
+@[expose] def ConstructibleReal (x : ℝ) : Prop :=
   ConstructiblePoint (planarPoint x 0)
 
 /-- Definitional unfolding of `ConstructibleReal`. -/
@@ -159,7 +159,7 @@ lemma constructibleReal_iff {x : ℝ} :
 
 /-- A complex number `z` is ruler-and-compass constructible when `(z.re, z.im)` is
 constructible. -/
-def ConstructibleComplex (z : ℂ) : Prop :=
+@[expose] def ConstructibleComplex (z : ℂ) : Prop :=
   ConstructiblePoint (planarPoint z.re z.im)
 
 /-- Definitional unfolding of `ConstructibleComplex`. -/
@@ -438,20 +438,28 @@ theorem constructiblePoint_origin : ConstructiblePoint originPoint :=
 theorem constructiblePoint_unitX : ConstructiblePoint unitXPoint :=
   ConstructibleFrom.of_mem (by simp)
 
-/-- The opposite unit point `I* = (-1, 0)` is constructible. -/
-theorem constructiblePoint_negUnitX : ConstructiblePoint negUnitXPoint := by
+/-- The opposite unit point `I* = (-1, 0)` is constructible from any seed set containing `O` and
+`I`. -/
+theorem constructibleFrom_negUnitX {P₀ : Set (EuclideanSpace ℝ (Fin 2))}
+    (hO : ConstructibleFrom P₀ originPoint) (hI : ConstructibleFrom P₀ unitXPoint) :
+    ConstructibleFrom P₀ negUnitXPoint := by
   have hO_ne_I : originPoint ≠ unitXPoint := planarPoint_ne_of_fst (by norm_num)
-  refine ConstructibleFrom.inter_line_circle
-    constructiblePoint_origin constructiblePoint_unitX
-    constructiblePoint_origin constructiblePoint_unitX
-    hO_ne_I hO_ne_I ⟨?_, ?_⟩
+  refine ConstructibleFrom.inter_line_circle hO hI hO hI hO_ne_I hO_ne_I ⟨?_, ?_⟩
   · rw [mem_rulerLine_iff_det hO_ne_I]
     simp
   · rw [mem_compassCircle_iff_dist_sq, dist_sq_eq, dist_sq_eq]
     simp
 
-/-- The vertical unit point `J = (0, 1)` is constructible. -/
-theorem constructiblePoint_unitY : ConstructiblePoint unitYPoint := by
+/-- The opposite unit point `I* = (-1, 0)` is constructible. -/
+theorem constructiblePoint_negUnitX : ConstructiblePoint negUnitXPoint :=
+  constructibleFrom_negUnitX constructiblePoint_origin constructiblePoint_unitX
+
+/-- The vertical unit point `J = (0, 1)` is constructible from any seed set containing `O` and
+`I`. -/
+theorem constructibleFrom_unitY {P₀ : Set (EuclideanSpace ℝ (Fin 2))}
+    (hO : ConstructibleFrom P₀ originPoint) (hI : ConstructibleFrom P₀ unitXPoint) :
+    ConstructibleFrom P₀ unitYPoint := by
+  have hIstar : ConstructibleFrom P₀ negUnitXPoint := constructibleFrom_negUnitX hO hI
   have hIstar_ne_I : negUnitXPoint ≠ unitXPoint := planarPoint_ne_of_fst (by norm_num)
   have hC_ne : compassCircle negUnitXPoint unitXPoint ≠ compassCircle unitXPoint negUnitXPoint := by
     intro heq
@@ -462,11 +470,9 @@ theorem constructiblePoint_unitY : ConstructiblePoint unitYPoint := by
     simp at hp
     norm_num at hp
   let topY : EuclideanSpace ℝ (Fin 2) := planarPoint 0 (√3)
-  have htopY : ConstructiblePoint topY := by
+  have htopY : ConstructibleFrom P₀ topY := by
     refine ConstructibleFrom.inter_circle_circle
-      constructiblePoint_negUnitX constructiblePoint_unitX
-      constructiblePoint_unitX constructiblePoint_negUnitX
-      hIstar_ne_I hIstar_ne_I.symm hC_ne ⟨?_, ?_⟩
+      hIstar hI hI hIstar hIstar_ne_I hIstar_ne_I.symm hC_ne ⟨?_, ?_⟩
     · rw [mem_compassCircle_iff_dist_sq, dist_sq_eq, dist_sq_eq]
       simp [topY, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)]
       norm_num
@@ -476,33 +482,33 @@ theorem constructiblePoint_unitY : ConstructiblePoint unitYPoint := by
   have hO_ne_topY : originPoint ≠ topY :=
     planarPoint_ne_of_snd (by have : 0 < √3 := Real.sqrt_pos.mpr (by norm_num); linarith)
   have hO_ne_I : originPoint ≠ unitXPoint := planarPoint_ne_of_fst (by norm_num)
-  refine ConstructibleFrom.inter_line_circle
-    constructiblePoint_origin htopY
-    constructiblePoint_origin constructiblePoint_unitX
-    hO_ne_topY hO_ne_I ⟨?_, ?_⟩
+  refine ConstructibleFrom.inter_line_circle hO htopY hO hI hO_ne_topY hO_ne_I ⟨?_, ?_⟩
   · rw [mem_rulerLine_iff_det hO_ne_topY]
     simp [topY]
   · rw [mem_compassCircle_iff_dist_sq, dist_sq_eq, dist_sq_eq]
     simp
 
-/-- Construction of `(a + b, 0)` from `(a, 0)` and `(b, 0)` via the perpendicular bisector
-midpoint reflection in the plane. -/
-theorem constructibleReal_add {a b : ℝ} (ha : ConstructibleReal a) (hb : ConstructibleReal b) :
-    ConstructibleReal (a + b) := by
+/-- The vertical unit point `J = (0, 1)` is constructible. -/
+theorem constructiblePoint_unitY : ConstructiblePoint unitYPoint :=
+  constructibleFrom_unitY constructiblePoint_origin constructiblePoint_unitX
+
+/-- Construction of `(a + b, 0)` from `(a, 0)` and `(b, 0)` relative to `P₀`. -/
+theorem constructibleFrom_real_add {P₀ : Set (EuclideanSpace ℝ (Fin 2))}
+    (hO : ConstructibleFrom P₀ originPoint) (hI : ConstructibleFrom P₀ unitXPoint)
+    {a b : ℝ} (ha : ConstructibleFrom P₀ (planarPoint a 0))
+    (hb : ConstructibleFrom P₀ (planarPoint b 0)) :
+    ConstructibleFrom P₀ (planarPoint (a + b) 0) := by
   by_cases hb0 : b = 0
   · simpa [hb0] using ha
   by_cases ha0 : a = 0
   · simpa [ha0] using hb
   by_cases hab : a = -b
   · have : a + b = 0 := by linarith
-    simpa [this] using constructiblePoint_origin
+    simpa [this] using hO
   have hO_ne_I : originPoint ≠ unitXPoint := planarPoint_ne_of_fst (by norm_num)
   have hb_ne_O : planarPoint b 0 ≠ originPoint := planarPoint_ne_of_fst hb0
-  have h2b : ConstructibleReal (2 * b) := by
-    refine ConstructibleFrom.inter_line_circle
-      constructiblePoint_origin constructiblePoint_unitX
-      hb constructiblePoint_origin
-      hO_ne_I hb_ne_O ⟨?_, ?_⟩
+  have h2b : ConstructibleFrom P₀ (planarPoint (2 * b) 0) := by
+    refine ConstructibleFrom.inter_line_circle hO hI hb hO hO_ne_I hb_ne_O ⟨?_, ?_⟩
     · rw [mem_rulerLine_iff_det hO_ne_I]
       simp
     · rw [mem_compassCircle_iff_dist_sq, dist_sq_eq, dist_sq_eq]
@@ -527,7 +533,7 @@ theorem constructibleReal_add {a b : ℝ} (ha : ConstructibleReal a) (hb : Const
     have hy₀_ne : y₀ ≠ 0 := mul_ne_zero (by positivity) (sub_ne_zero.mpr (Ne.symm heq_ab))
     let M₁ : EuclideanSpace ℝ (Fin 2) := planarPoint ((a + b) / 2) y₀
     let M₂ : EuclideanSpace ℝ (Fin 2) := planarPoint ((a + b) / 2) (-y₀)
-    have hM₁ : ConstructiblePoint M₁ := by
+    have hM₁ : ConstructibleFrom P₀ M₁ := by
       refine ConstructibleFrom.inter_circle_circle ha hb hb ha hPQ hPQ.symm hCPQ_ne ⟨?_, ?_⟩
       · rw [mem_compassCircle_iff_dist_sq, dist_sq_eq, dist_sq_eq]
         simp only [M₁, y₀, planarPoint_apply_zero, planarPoint_apply_one, sub_zero]
@@ -543,7 +549,7 @@ theorem constructibleReal_add {a b : ℝ} (ha : ConstructibleReal a) (hb : Const
             = ((b - a) / 2) ^ 2 + (√3 : ℝ) ^ 2 / 4 * (b - a) ^ 2 := by ring
           _ = ((b - a) / 2) ^ 2 + 3 / 4 * (b - a) ^ 2 := by rw [h3]
           _ = (b - a) ^ 2 + 0 ^ 2 := by ring
-    have hM₂ : ConstructiblePoint M₂ := by
+    have hM₂ : ConstructibleFrom P₀ M₂ := by
       refine ConstructibleFrom.inter_circle_circle ha hb hb ha hPQ hPQ.symm hCPQ_ne ⟨?_, ?_⟩
       · rw [mem_compassCircle_iff_dist_sq, dist_sq_eq, dist_sq_eq]
         simp only [M₂, y₀, planarPoint_apply_zero, planarPoint_apply_one, sub_zero]
@@ -562,98 +568,125 @@ theorem constructibleReal_add {a b : ℝ} (ha : ConstructibleReal a) (hb : Const
     have hM12 : M₁ ≠ M₂ := planarPoint_ne_of_snd (by intro h; apply hy₀_ne; linarith)
     have hperp_ne : rulerLine M₁ M₂ ≠ rulerLine originPoint unitXPoint := by
       intro heq
-      have hO : originPoint ∈ rulerLine M₁ M₂ := heq ▸ left_mem_rulerLine _ _
-      rw [mem_rulerLine_iff_det hM12] at hO
+      have hO' : originPoint ∈ rulerLine M₁ M₂ := heq ▸ left_mem_rulerLine _ _
+      rw [mem_rulerLine_iff_det hM12] at hO'
       simp only [M₁, M₂, originPoint_def, planarPoint_apply_zero, planarPoint_apply_one,
-        zero_sub] at hO
-      have hprod : (a + b) * y₀ = 0 := by linear_combination hO
+        zero_sub] at hO'
+      have hprod : (a + b) * y₀ = 0 := by linear_combination hO'
       rcases mul_eq_zero.mp hprod with hab' | hy0
       · exact hab (by linarith)
       · exact hy₀_ne hy0
-    have hmid : ConstructibleReal ((a + b) / 2) := by
-      refine ConstructibleFrom.inter_line_line hM₁ hM₂
-        constructiblePoint_origin constructiblePoint_unitX hM12 hO_ne_I hperp_ne ⟨?_, ?_⟩
+    have hmid : ConstructibleFrom P₀ (planarPoint ((a + b) / 2) 0) := by
+      refine ConstructibleFrom.inter_line_line hM₁ hM₂ hO hI hM12 hO_ne_I hperp_ne ⟨?_, ?_⟩
       · rw [mem_rulerLine_iff_det hM12]
         simp [M₁, M₂]
       · rw [mem_rulerLine_iff_det hO_ne_I]
         simp
     have hmid_ne_O : planarPoint ((a + b) / 2) 0 ≠ originPoint :=
       planarPoint_ne_of_fst (by intro h; apply hab; linarith)
-    refine ConstructibleFrom.inter_line_circle
-      constructiblePoint_origin constructiblePoint_unitX
-      hmid constructiblePoint_origin
-      hO_ne_I hmid_ne_O ⟨?_, ?_⟩
+    refine ConstructibleFrom.inter_line_circle hO hI hmid hO hO_ne_I hmid_ne_O ⟨?_, ?_⟩
     · rw [mem_rulerLine_iff_det hO_ne_I]
       simp
     · rw [mem_compassCircle_iff_dist_sq, dist_sq_eq, dist_sq_eq]
       simp
       ring
 
-/-- Negation `-a` of a constructible real number `a` is constructible. -/
-theorem constructibleReal_neg {a : ℝ} (ha : ConstructibleReal a) : ConstructibleReal (-a) := by
+/-- Construction of `(a + b, 0)` from `(a, 0)` and `(b, 0)` via the perpendicular bisector
+midpoint reflection in the plane. -/
+theorem constructibleReal_add {a b : ℝ} (ha : ConstructibleReal a) (hb : ConstructibleReal b) :
+    ConstructibleReal (a + b) :=
+  constructibleFrom_real_add constructiblePoint_origin constructiblePoint_unitX ha hb
+
+/-- Negation `(-a, 0)` from `(a, 0)` relative to `P₀`. -/
+theorem constructibleFrom_real_neg {P₀ : Set (EuclideanSpace ℝ (Fin 2))}
+    (hO : ConstructibleFrom P₀ originPoint) (hI : ConstructibleFrom P₀ unitXPoint)
+    {a : ℝ} (ha : ConstructibleFrom P₀ (planarPoint a 0)) :
+    ConstructibleFrom P₀ (planarPoint (-a) 0) := by
   by_cases ha0 : a = 0
-  · simpa [ha0] using constructiblePoint_origin
+  · simpa [ha0] using hO
   have hO_ne_I : originPoint ≠ unitXPoint := planarPoint_ne_of_fst (by norm_num)
   refine ConstructibleFrom.inter_line_circle
-    constructiblePoint_origin constructiblePoint_unitX
-    constructiblePoint_origin ha
-    hO_ne_I (planarPoint_ne_of_fst (Ne.symm ha0)) ⟨?_, ?_⟩
+    hO hI hO ha hO_ne_I (planarPoint_ne_of_fst (Ne.symm ha0)) ⟨?_, ?_⟩
   · rw [mem_rulerLine_iff_det hO_ne_I]
     simp
   · rw [mem_compassCircle_iff_dist_sq, dist_sq_eq, dist_sq_eq]
     simp
 
+/-- Negation `-a` of a constructible real number `a` is constructible. -/
+theorem constructibleReal_neg {a : ℝ} (ha : ConstructibleReal a) : ConstructibleReal (-a) :=
+  constructibleFrom_real_neg constructiblePoint_origin constructiblePoint_unitX ha
+
+/-- Subtraction `(a - b, 0)` from `(a, 0)` and `(b, 0)` relative to `P₀`. -/
+theorem constructibleFrom_real_sub {P₀ : Set (EuclideanSpace ℝ (Fin 2))}
+    (hO : ConstructibleFrom P₀ originPoint) (hI : ConstructibleFrom P₀ unitXPoint)
+    {a b : ℝ} (ha : ConstructibleFrom P₀ (planarPoint a 0))
+    (hb : ConstructibleFrom P₀ (planarPoint b 0)) :
+    ConstructibleFrom P₀ (planarPoint (a - b) 0) := by
+  rw [sub_eq_add_neg]
+  exact constructibleFrom_real_add hO hI ha (constructibleFrom_real_neg hO hI hb)
+
 /-- Subtraction `a - b` of constructible real numbers is constructible. -/
 theorem constructibleReal_sub {a b : ℝ} (ha : ConstructibleReal a) (hb : ConstructibleReal b) :
-    ConstructibleReal (a - b) := by
-  rw [sub_eq_add_neg]
-  exact constructibleReal_add ha (constructibleReal_neg hb)
+    ConstructibleReal (a - b) :=
+  constructibleFrom_real_sub constructiblePoint_origin constructiblePoint_unitX ha hb
 
 /-! ### Coordinate projections, RAT quadratic roots, square roots, and Thales field operations -/
 
-/-- Lifting a constructible real `y` to `(0, y)` on the vertical axis. -/
-theorem constructiblePoint_zero_y {y : ℝ} (hy : ConstructibleReal y) :
-    ConstructiblePoint (planarPoint 0 y) := by
+/-- Lifting `(y, 0)` to `(0, y)` on the vertical axis relative to `P₀`. -/
+theorem constructibleFrom_zero_y {P₀ : Set (EuclideanSpace ℝ (Fin 2))}
+    (hO : ConstructibleFrom P₀ originPoint) (hI : ConstructibleFrom P₀ unitXPoint)
+    {y : ℝ} (hy : ConstructibleFrom P₀ (planarPoint y 0)) :
+    ConstructibleFrom P₀ (planarPoint 0 y) := by
   by_cases hy0 : y = 0
-  · simpa [hy0] using constructiblePoint_origin
+  · simpa [hy0] using hO
+  have hJ : ConstructibleFrom P₀ unitYPoint := constructibleFrom_unitY hO hI
   have hO_ne_J : originPoint ≠ unitYPoint := planarPoint_ne_of_snd (by norm_num)
   refine ConstructibleFrom.inter_line_circle
-    constructiblePoint_origin constructiblePoint_unitY
-    constructiblePoint_origin hy
-    hO_ne_J (planarPoint_ne_of_fst (Ne.symm hy0)) ⟨?_, ?_⟩
+    hO hJ hO hy hO_ne_J (planarPoint_ne_of_fst (Ne.symm hy0)) ⟨?_, ?_⟩
   · rw [mem_rulerLine_iff_det hO_ne_J]
+    simp
+  · rw [mem_compassCircle_iff_dist_sq, dist_sq_eq, dist_sq_eq]
+    simp
+
+/-- Lifting a constructible real `y` to `(0, y)` on the vertical axis. -/
+theorem constructiblePoint_zero_y {y : ℝ} (hy : ConstructibleReal y) :
+    ConstructiblePoint (planarPoint 0 y) :=
+  constructibleFrom_zero_y constructiblePoint_origin constructiblePoint_unitX hy
+
+/-- Projecting `(0, y)` on the vertical axis to `(y, 0)` relative to `P₀`. -/
+theorem constructibleFrom_real_of_zero_y {P₀ : Set (EuclideanSpace ℝ (Fin 2))}
+    (hO : ConstructibleFrom P₀ originPoint) (hI : ConstructibleFrom P₀ unitXPoint)
+    {y : ℝ} (hy : ConstructibleFrom P₀ (planarPoint 0 y)) :
+    ConstructibleFrom P₀ (planarPoint y 0) := by
+  by_cases hy0 : y = 0
+  · simpa [hy0] using hO
+  have hO_ne_I : originPoint ≠ unitXPoint := planarPoint_ne_of_fst (by norm_num)
+  refine ConstructibleFrom.inter_line_circle
+    hO hI hO hy hO_ne_I (planarPoint_ne_of_snd (Ne.symm hy0)) ⟨?_, ?_⟩
+  · rw [mem_rulerLine_iff_det hO_ne_I]
     simp
   · rw [mem_compassCircle_iff_dist_sq, dist_sq_eq, dist_sq_eq]
     simp
 
 /-- Projecting a point `(0, y)` on the vertical axis to `(y, 0)` on the horizontal axis. -/
 theorem constructibleReal_of_zero_y {y : ℝ} (hy : ConstructiblePoint (planarPoint 0 y)) :
-    ConstructibleReal y := by
-  by_cases hy0 : y = 0
-  · simpa [hy0] using constructiblePoint_origin
-  have hO_ne_I : originPoint ≠ unitXPoint := planarPoint_ne_of_fst (by norm_num)
-  refine ConstructibleFrom.inter_line_circle
-    constructiblePoint_origin constructiblePoint_unitX
-    constructiblePoint_origin hy
-    hO_ne_I (planarPoint_ne_of_snd (Ne.symm hy0)) ⟨?_, ?_⟩
-  · rw [mem_rulerLine_iff_det hO_ne_I]
-    simp
-  · rw [mem_compassCircle_iff_dist_sq, dist_sq_eq, dist_sq_eq]
-    simp
+    ConstructibleReal y :=
+  constructibleFrom_real_of_zero_y constructiblePoint_origin constructiblePoint_unitX hy
 
-/-- Combining constructible coordinates `(x, 0)` and `(0, y)` into `(x, y)` by intersecting
-the vertical line through `(x, 0)` and the horizontal line through `(0, y)`. -/
-theorem constructiblePoint_of_coords {x y : ℝ}
-    (hx : ConstructibleReal x) (hy : ConstructibleReal y) :
-    ConstructiblePoint (planarPoint x y) := by
+/-- Combining `(x, 0)` and `(0, y)` into `(x, y)` relative to `P₀`. -/
+theorem constructibleFrom_of_coords {P₀ : Set (EuclideanSpace ℝ (Fin 2))}
+    (hO : ConstructibleFrom P₀ originPoint) (hI : ConstructibleFrom P₀ unitXPoint)
+    {x y : ℝ} (hx : ConstructibleFrom P₀ (planarPoint x 0))
+    (hy : ConstructibleFrom P₀ (planarPoint y 0)) :
+    ConstructibleFrom P₀ (planarPoint x y) := by
   by_cases hx0 : x = 0
-  · simpa [hx0] using constructiblePoint_zero_y hy
+  · simpa [hx0] using constructibleFrom_zero_y hO hI hy
   by_cases hy0 : y = 0
   · simpa [hy0] using hx
   have h3 : (√3 : ℝ) ^ 2 = 3 := Real.sq_sqrt (by norm_num)
   have h3_pos : 0 < √3 := Real.sqrt_pos.mpr (by norm_num)
-  have hxm1 : ConstructibleReal (x - 1) := constructibleReal_sub hx constructiblePoint_unitX
-  have hxp1 : ConstructibleReal (x + 1) := constructibleReal_add hx constructiblePoint_unitX
+  have hxm1 : ConstructibleFrom P₀ (planarPoint (x - 1) 0) := constructibleFrom_real_sub hO hI hx hI
+  have hxp1 : ConstructibleFrom P₀ (planarPoint (x + 1) 0) := constructibleFrom_real_add hO hI hx hI
   have hxm_ne : planarPoint (x - 1) 0 ≠ planarPoint (x + 1) 0 :=
     planarPoint_ne_of_fst (by linarith)
   have hCx_ne : compassCircle (planarPoint (x - 1) 0) (planarPoint (x + 1) 0) ≠
@@ -668,7 +701,7 @@ theorem constructiblePoint_of_coords {x y : ℝ}
       ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, add_zero] at hp
     have : x - 1 - (x + 1) = 0 := sq_eq_zero_iff.mp hp.symm
     linarith
-  have hx_top : ConstructiblePoint (planarPoint x (√3)) := by
+  have hx_top : ConstructibleFrom P₀ (planarPoint x (√3)) := by
     refine ConstructibleFrom.inter_circle_circle hxm1 hxp1 hxp1 hxm1
       hxm_ne hxm_ne.symm hCx_ne ⟨?_, ?_⟩
     · rw [mem_compassCircle_iff_dist_sq, dist_sq_eq, dist_sq_eq]
@@ -679,7 +712,7 @@ theorem constructiblePoint_of_coords {x y : ℝ}
       simp only [planarPoint_apply_zero, planarPoint_apply_one, sub_zero]
       calc (x - (x + 1)) ^ 2 + (√3) ^ 2 = 1 + 3 := by rw [h3]; ring
         _ = (x + 1 - (x - 1)) ^ 2 + 0 ^ 2 := by ring
-  have hx_bot : ConstructiblePoint (planarPoint x (-√3)) := by
+  have hx_bot : ConstructibleFrom P₀ (planarPoint x (-√3)) := by
     refine ConstructibleFrom.inter_circle_circle hxm1 hxp1 hxp1 hxm1
       hxm_ne hxm_ne.symm hCx_ne ⟨?_, ?_⟩
     · rw [mem_compassCircle_iff_dist_sq, dist_sq_eq, dist_sq_eq]
@@ -690,10 +723,10 @@ theorem constructiblePoint_of_coords {x y : ℝ}
       simp only [planarPoint_apply_zero, planarPoint_apply_one, sub_zero]
       calc (x - (x + 1)) ^ 2 + (-√3) ^ 2 = 1 + 3 := by linear_combination h3
         _ = (x + 1 - (x - 1)) ^ 2 + 0 ^ 2 := by ring
-  have hym1 : ConstructiblePoint (planarPoint 0 (y - 1)) :=
-    constructiblePoint_zero_y (constructibleReal_sub hy constructiblePoint_unitX)
-  have hyp1 : ConstructiblePoint (planarPoint 0 (y + 1)) :=
-    constructiblePoint_zero_y (constructibleReal_add hy constructiblePoint_unitX)
+  have hym1 : ConstructibleFrom P₀ (planarPoint 0 (y - 1)) :=
+    constructibleFrom_zero_y hO hI (constructibleFrom_real_sub hO hI hy hI)
+  have hyp1 : ConstructibleFrom P₀ (planarPoint 0 (y + 1)) :=
+    constructibleFrom_zero_y hO hI (constructibleFrom_real_add hO hI hy hI)
   have hym_ne : planarPoint 0 (y - 1) ≠ planarPoint 0 (y + 1) :=
     planarPoint_ne_of_snd (by linarith)
   have hCy_ne : compassCircle (planarPoint 0 (y - 1)) (planarPoint 0 (y + 1)) ≠
@@ -708,7 +741,7 @@ theorem constructiblePoint_of_coords {x y : ℝ}
       ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_add] at hp
     have : y - 1 - (y + 1) = 0 := sq_eq_zero_iff.mp hp.symm
     linarith
-  have hy_right : ConstructiblePoint (planarPoint (√3) y) := by
+  have hy_right : ConstructibleFrom P₀ (planarPoint (√3) y) := by
     refine ConstructibleFrom.inter_circle_circle hym1 hyp1 hyp1 hym1
       hym_ne hym_ne.symm hCy_ne ⟨?_, ?_⟩
     · rw [mem_compassCircle_iff_dist_sq, dist_sq_eq, dist_sq_eq]
@@ -719,7 +752,7 @@ theorem constructiblePoint_of_coords {x y : ℝ}
       simp only [planarPoint_apply_zero, planarPoint_apply_one, sub_zero]
       calc (√3) ^ 2 + (y - (y + 1)) ^ 2 = 3 + 1 := by rw [h3]; ring
         _ = 0 ^ 2 + (y + 1 - (y - 1)) ^ 2 := by ring
-  have hy_left : ConstructiblePoint (planarPoint (-√3) y) := by
+  have hy_left : ConstructibleFrom P₀ (planarPoint (-√3) y) := by
     refine ConstructibleFrom.inter_circle_circle hym1 hyp1 hyp1 hym1
       hym_ne hym_ne.symm hCy_ne ⟨?_, ?_⟩
     · rw [mem_compassCircle_iff_dist_sq, dist_sq_eq, dist_sq_eq]
@@ -760,15 +793,24 @@ theorem constructiblePoint_of_coords {x y : ℝ}
   · rw [mem_rulerLine_iff_det hh_ne]
     simp
 
-/-- The first coordinate of a constructible planar point is a constructible real. -/
-theorem constructibleReal_fst {p : EuclideanSpace ℝ (Fin 2)} (hp : ConstructiblePoint p) :
-    ConstructibleReal (p 0) := by
+/-- Combining constructible coordinates `(x, 0)` and `(0, y)` into `(x, y)` by intersecting
+the vertical line through `(x, 0)` and the horizontal line through `(0, y)`. -/
+theorem constructiblePoint_of_coords {x y : ℝ}
+    (hx : ConstructibleReal x) (hy : ConstructibleReal y) :
+    ConstructiblePoint (planarPoint x y) :=
+  constructibleFrom_of_coords constructiblePoint_origin constructiblePoint_unitX hx hy
+
+/-- First coordinate projection `(p 0, 0)` of a point constructible from `P₀`. -/
+theorem constructibleFrom_real_fst {P₀ : Set (EuclideanSpace ℝ (Fin 2))}
+    (hO : ConstructibleFrom P₀ originPoint) (hI : ConstructibleFrom P₀ unitXPoint)
+    {p : EuclideanSpace ℝ (Fin 2)} (hp : ConstructibleFrom P₀ p) :
+    ConstructibleFrom P₀ (planarPoint (p 0) 0) := by
   by_cases hy0 : p 1 = 0
   · have heq : planarPoint (p 0) 0 = p := by
       ext i
       fin_cases i <;> simp [hy0]
-    simpa [constructibleReal_def, heq] using hp
-  have hp_refl : ConstructiblePoint (planarPoint (p 0) (-p 1)) := by
+    simpa [heq] using hp
+  have hp_refl : ConstructibleFrom P₀ (planarPoint (p 0) (-p 1)) := by
     have hO_ne_p : originPoint ≠ p := by
       intro h
       have h1 := congr_arg (fun q ↦ q 1) h
@@ -782,9 +824,7 @@ theorem constructibleReal_fst {p : EuclideanSpace ℝ (Fin 2)} (hp : Constructib
     have hO_ne_I : originPoint ≠ unitXPoint := planarPoint_ne_of_fst (by norm_num)
     have hC_ne : compassCircle originPoint p ≠ compassCircle unitXPoint p :=
       compassCircle_ne_of_center_ne hO_ne_I hO_ne_p
-    refine ConstructibleFrom.inter_circle_circle
-      constructiblePoint_origin hp constructiblePoint_unitX hp
-      hO_ne_p hI_ne_p hC_ne ⟨?_, ?_⟩
+    refine ConstructibleFrom.inter_circle_circle hO hp hI hp hO_ne_p hI_ne_p hC_ne ⟨?_, ?_⟩
     · rw [mem_compassCircle_iff_dist_sq, dist_sq_eq, dist_sq_eq]
       simp
     · rw [mem_compassCircle_iff_dist_sq, dist_sq_eq, dist_sq_eq]
@@ -802,22 +842,29 @@ theorem constructibleReal_fst {p : EuclideanSpace ℝ (Fin 2)} (hp : Constructib
     rw [mem_rulerLine_iff_det hO_ne_I] at hp_on
     simp at hp_on
     exact hy0 hp_on.symm
-  refine ConstructibleFrom.inter_line_line hp hp_refl
-    constructiblePoint_origin constructiblePoint_unitX hp_ne_refl hO_ne_I hL_ne ⟨?_, ?_⟩
+  refine ConstructibleFrom.inter_line_line hp hp_refl hO hI hp_ne_refl hO_ne_I hL_ne ⟨?_, ?_⟩
   · rw [mem_rulerLine_iff_det hp_ne_refl]
     simp
   · rw [mem_rulerLine_iff_det hO_ne_I]
     simp
 
-/-- The second coordinate of a constructible planar point is a constructible real. -/
-theorem constructibleReal_snd {p : EuclideanSpace ℝ (Fin 2)} (hp : ConstructiblePoint p) :
-    ConstructibleReal (p 1) := by
+/-- The first coordinate of a constructible planar point is a constructible real. -/
+theorem constructibleReal_fst {p : EuclideanSpace ℝ (Fin 2)} (hp : ConstructiblePoint p) :
+    ConstructibleReal (p 0) :=
+  constructibleFrom_real_fst constructiblePoint_origin constructiblePoint_unitX hp
+
+/-- Second coordinate projection `(p 1, 0)` of a point constructible from `P₀`. -/
+theorem constructibleFrom_real_snd {P₀ : Set (EuclideanSpace ℝ (Fin 2))}
+    (hO : ConstructibleFrom P₀ originPoint) (hI : ConstructibleFrom P₀ unitXPoint)
+    {p : EuclideanSpace ℝ (Fin 2)} (hp : ConstructibleFrom P₀ p) :
+    ConstructibleFrom P₀ (planarPoint (p 1) 0) := by
   by_cases hx0 : p 0 = 0
   · have heq : planarPoint 0 (p 1) = p := by
       ext i
       fin_cases i <;> simp [hx0]
-    exact constructibleReal_of_zero_y (by convert hp using 1)
-  have hp_refl : ConstructiblePoint (planarPoint (-p 0) (p 1)) := by
+    exact constructibleFrom_real_of_zero_y hO hI (by convert hp using 1)
+  have hJ : ConstructibleFrom P₀ unitYPoint := constructibleFrom_unitY hO hI
+  have hp_refl : ConstructibleFrom P₀ (planarPoint (-p 0) (p 1)) := by
     have hO_ne_p : originPoint ≠ p := by
       intro h
       have h0 := congr_arg (fun q ↦ q 0) h
@@ -831,9 +878,7 @@ theorem constructibleReal_snd {p : EuclideanSpace ℝ (Fin 2)} (hp : Constructib
     have hO_ne_J : originPoint ≠ unitYPoint := planarPoint_ne_of_snd (by norm_num)
     have hC_ne : compassCircle originPoint p ≠ compassCircle unitYPoint p :=
       compassCircle_ne_of_center_ne hO_ne_J hO_ne_p
-    refine ConstructibleFrom.inter_circle_circle
-      constructiblePoint_origin hp constructiblePoint_unitY hp
-      hO_ne_p hJ_ne_p hC_ne ⟨?_, ?_⟩
+    refine ConstructibleFrom.inter_circle_circle hO hp hJ hp hO_ne_p hJ_ne_p hC_ne ⟨?_, ?_⟩
     · rw [mem_compassCircle_iff_dist_sq, dist_sq_eq, dist_sq_eq]
       simp
     · rw [mem_compassCircle_iff_dist_sq, dist_sq_eq, dist_sq_eq]
@@ -851,85 +896,100 @@ theorem constructibleReal_snd {p : EuclideanSpace ℝ (Fin 2)} (hp : Constructib
     rw [mem_rulerLine_iff_det hO_ne_J] at hp_on
     have hx0' : p 0 = 0 := by simpa using hp_on
     exact hx0 hx0'
-  have h0y : ConstructiblePoint (planarPoint 0 (p 1)) := by
-    refine ConstructibleFrom.inter_line_line hp hp_refl
-      constructiblePoint_origin constructiblePoint_unitY hp_ne_refl hO_ne_J hL_ne ⟨?_, ?_⟩
+  have h0y : ConstructibleFrom P₀ (planarPoint 0 (p 1)) := by
+    refine ConstructibleFrom.inter_line_line hp hp_refl hO hJ hp_ne_refl hO_ne_J hL_ne ⟨?_, ?_⟩
     · rw [mem_rulerLine_iff_det hp_ne_refl]
       simp
     · rw [mem_rulerLine_iff_det hO_ne_J]
       simp
-  exact constructibleReal_of_zero_y h0y
+  exact constructibleFrom_real_of_zero_y hO hI h0y
 
-/-- Characterization of `ConstructiblePoint` in terms of its two Cartesian coordinates. -/
-theorem constructiblePoint_iff_coords {p : EuclideanSpace ℝ (Fin 2)} :
-    ConstructiblePoint p ↔ ConstructibleReal (p 0) ∧ ConstructibleReal (p 1) := by
-  refine ⟨fun hp ↦ ⟨constructibleReal_fst hp, constructibleReal_snd hp⟩, fun ⟨hx, hy⟩ ↦ ?_⟩
+/-- The second coordinate of a constructible planar point is a constructible real. -/
+theorem constructibleReal_snd {p : EuclideanSpace ℝ (Fin 2)} (hp : ConstructiblePoint p) :
+    ConstructibleReal (p 1) :=
+  constructibleFrom_real_snd constructiblePoint_origin constructiblePoint_unitX hp
+
+/-- Characterization of `ConstructibleFrom P₀ p` in terms of Cartesian coordinates. -/
+theorem constructibleFrom_iff_coords {P₀ : Set (EuclideanSpace ℝ (Fin 2))}
+    (hO : ConstructibleFrom P₀ originPoint) (hI : ConstructibleFrom P₀ unitXPoint)
+    {p : EuclideanSpace ℝ (Fin 2)} :
+    ConstructibleFrom P₀ p ↔
+      ConstructibleFrom P₀ (planarPoint (p 0) 0) ∧
+        ConstructibleFrom P₀ (planarPoint (p 1) 0) := by
+  refine ⟨fun hp ↦ ⟨constructibleFrom_real_fst hO hI hp, constructibleFrom_real_snd hO hI hp⟩,
+    fun ⟨hx, hy⟩ ↦ ?_⟩
   have heq : planarPoint (p 0) (p 1) = p := by
     ext i
     fin_cases i <;> simp
-  exact heq ▸ constructiblePoint_of_coords hx hy
+  exact heq ▸ constructibleFrom_of_coords hO hI hx hy
 
-/-- **Right-Angled Trapezium (RAT) quadratic root construction** (Section 2, Fig. 2):
-if $p, q \in \mathbb{R}$ are constructible and $p^2 - 4q \ge 0$, then every real root $x$ of
-$x^2 + p x + q = 0$ is constructible. -/
-theorem constructibleReal_rat_roots {p q x : ℝ}
-    (hp : ConstructibleReal p) (hq : ConstructibleReal q)
-    (hroot : x ^ 2 + p * x + q = 0) :
-    ConstructibleReal x := by
-  suffices hy : ConstructibleReal (-x) by
-    simpa using constructibleReal_neg hy
+/-- Characterization of `ConstructiblePoint` in terms of its two Cartesian coordinates. -/
+theorem constructiblePoint_iff_coords {p : EuclideanSpace ℝ (Fin 2)} :
+    ConstructiblePoint p ↔ ConstructibleReal (p 0) ∧ ConstructibleReal (p 1) :=
+  constructibleFrom_iff_coords constructiblePoint_origin constructiblePoint_unitX
+
+/-- **Right-Angled Trapezium (RAT) quadratic root construction** relative to `P₀`:
+if `(p, 0), (q, 0)` are constructible from `P₀`, then every real root `x` of `x^2 + p x + q = 0`
+is constructible from `P₀`. -/
+theorem constructibleFrom_real_rat_roots {P₀ : Set (EuclideanSpace ℝ (Fin 2))}
+    (hO : ConstructibleFrom P₀ originPoint) (hI : ConstructibleFrom P₀ unitXPoint)
+    {p q x : ℝ} (hp : ConstructibleFrom P₀ (planarPoint p 0))
+    (hq : ConstructibleFrom P₀ (planarPoint q 0)) (hroot : x ^ 2 + p * x + q = 0) :
+    ConstructibleFrom P₀ (planarPoint x 0) := by
+  suffices hy : ConstructibleFrom P₀ (planarPoint (-x) 0) by
+    simpa using constructibleFrom_real_neg hO hI hy
   set y : ℝ := -x
   have hy_root : y ^ 2 - p * y + q = 0 := by
     dsimp [y]
     linear_combination hroot
-  have hhalf_any : ∀ a : ℝ, ConstructibleReal a → ConstructibleReal (a / 2) := by
+  have hJ : ConstructibleFrom P₀ unitYPoint := constructibleFrom_unitY hO hI
+  have hhalf_any : ∀ a : ℝ, ConstructibleFrom P₀ (planarPoint a 0) →
+      ConstructibleFrom P₀ (planarPoint (a / 2) 0) := by
     intro a ha
     by_cases ha0 : a = 0
     · have h0 : a / 2 = 0 := by simp [ha0]
       rw [h0]
-      exact constructiblePoint_origin
-    have ha1 : ConstructiblePoint (planarPoint a 1) :=
-      constructiblePoint_of_coords ha constructiblePoint_unitX
+      exact hO
+    have ha1 : ConstructibleFrom P₀ (planarPoint a 1) :=
+      constructibleFrom_of_coords hO hI ha hI
     have hJ_ne_a0 : unitYPoint ≠ planarPoint a 0 := planarPoint_ne_of_snd (by norm_num)
     have hO_ne_a1 : originPoint ≠ planarPoint a 1 := planarPoint_ne_of_snd (by norm_num)
     have hL1_ne : rulerLine unitYPoint (planarPoint a 0) ≠
         rulerLine originPoint (planarPoint a 1) := by
       intro heq
-      have hO : originPoint ∈ rulerLine unitYPoint (planarPoint a 0) :=
+      have hO' : originPoint ∈ rulerLine unitYPoint (planarPoint a 0) :=
         heq ▸ left_mem_rulerLine _ _
-      rw [mem_rulerLine_iff_det hJ_ne_a0] at hO
-      have ha0' : a = 0 := by simpa using hO
+      rw [mem_rulerLine_iff_det hJ_ne_a0] at hO'
+      have ha0' : a = 0 := by simpa using hO'
       exact ha0 ha0'
-    have hmid_pt : ConstructiblePoint (planarPoint (a / 2) (1 / 2)) := by
+    have hmid_pt : ConstructibleFrom P₀ (planarPoint (a / 2) (1 / 2)) := by
       refine ConstructibleFrom.inter_line_line
-        constructiblePoint_unitY ha constructiblePoint_origin ha1
-        hJ_ne_a0 hO_ne_a1 hL1_ne ⟨?_, ?_⟩
+        hJ ha hO ha1 hJ_ne_a0 hO_ne_a1 hL1_ne ⟨?_, ?_⟩
       · rw [mem_rulerLine_iff_det hJ_ne_a0]
         simp
         ring
       · rw [mem_rulerLine_iff_det hO_ne_a1]
         simp
         ring
-    have hneg1 : ConstructibleReal (-1) := by
-      simpa using constructibleReal_neg constructiblePoint_unitX
-    have haneg1 : ConstructiblePoint (planarPoint a (-1)) :=
-      constructiblePoint_of_coords ha hneg1
-    have h0neg1 : ConstructiblePoint (planarPoint 0 (-1)) :=
-      constructiblePoint_zero_y hneg1
+    have hneg1 : ConstructibleFrom P₀ (planarPoint (-1) 0) := by
+      simpa using constructibleFrom_real_neg hO hI hI
+    have haneg1 : ConstructibleFrom P₀ (planarPoint a (-1)) :=
+      constructibleFrom_of_coords hO hI ha hneg1
+    have h0neg1 : ConstructibleFrom P₀ (planarPoint 0 (-1)) :=
+      constructibleFrom_zero_y hO hI hneg1
     have h0n1_ne_a0 : planarPoint 0 (-1) ≠ planarPoint a 0 := planarPoint_ne_of_snd (by norm_num)
     have hO_ne_an1 : originPoint ≠ planarPoint a (-1) := planarPoint_ne_of_snd (by norm_num)
     have hL2_ne : rulerLine (planarPoint 0 (-1)) (planarPoint a 0) ≠
         rulerLine originPoint (planarPoint a (-1)) := by
       intro heq
-      have hO : originPoint ∈ rulerLine (planarPoint 0 (-1)) (planarPoint a 0) :=
+      have hO' : originPoint ∈ rulerLine (planarPoint 0 (-1)) (planarPoint a 0) :=
         heq ▸ left_mem_rulerLine _ _
-      rw [mem_rulerLine_iff_det h0n1_ne_a0] at hO
-      have ha0' : 0 = a := by simpa using hO
+      rw [mem_rulerLine_iff_det h0n1_ne_a0] at hO'
+      have ha0' : 0 = a := by simpa using hO'
       exact ha0 ha0'.symm
-    have hmid_neg : ConstructiblePoint (planarPoint (a / 2) (-1 / 2)) := by
+    have hmid_neg : ConstructibleFrom P₀ (planarPoint (a / 2) (-1 / 2)) := by
       refine ConstructibleFrom.inter_line_line
-        h0neg1 ha constructiblePoint_origin haneg1
-        h0n1_ne_a0 hO_ne_an1 hL2_ne ⟨?_, ?_⟩
+        h0neg1 ha hO haneg1 h0n1_ne_a0 hO_ne_an1 hL2_ne ⟨?_, ?_⟩
       · rw [mem_rulerLine_iff_det h0n1_ne_a0]
         simp
         ring
@@ -947,16 +1007,15 @@ theorem constructibleReal_rat_roots {p q x : ℝ}
       rw [mem_rulerLine_iff_det hO_ne_I] at htop
       simp at htop
     refine ConstructibleFrom.inter_line_line hmid_pt hmid_neg
-      constructiblePoint_origin constructiblePoint_unitX
-      hm1_ne_m2 hO_ne_I hvert_ne ⟨?_, ?_⟩
+      hO hI hm1_ne_m2 hO_ne_I hvert_ne ⟨?_, ?_⟩
     · rw [mem_rulerLine_iff_det hm1_ne_m2]
       simp
     · rw [mem_rulerLine_iff_det hO_ne_I]
       simp
   let M : EuclideanSpace ℝ (Fin 2) := planarPoint (p / 2) ((1 + q) / 2)
-  have hM : ConstructiblePoint M :=
-    constructiblePoint_of_coords (hhalf_any p hp)
-      (hhalf_any (1 + q) (constructibleReal_add constructiblePoint_unitX hq))
+  have hM : ConstructibleFrom P₀ M :=
+    constructibleFrom_of_coords hO hI (hhalf_any p hp)
+      (hhalf_any (1 + q) (constructibleFrom_real_add hO hI hI hq))
   by_cases hM_eq_J : M = unitYPoint
   · have hp0 : p / 2 = 0 := (planarPoint_inj.mp hM_eq_J).1
     have hq1 : (1 + q) / 2 = 1 := (planarPoint_inj.mp hM_eq_J).2
@@ -965,85 +1024,114 @@ theorem constructibleReal_rat_roots {p q x : ℝ}
     rw [hp', hq'] at hy_root
     nlinarith [sq_nonneg y]
   have hO_ne_I : originPoint ≠ unitXPoint := planarPoint_ne_of_fst (by norm_num)
-  refine ConstructibleFrom.inter_line_circle
-    constructiblePoint_origin constructiblePoint_unitX
-    hM constructiblePoint_unitY hO_ne_I hM_eq_J ⟨?_, ?_⟩
+  refine ConstructibleFrom.inter_line_circle hO hI hM hJ hO_ne_I hM_eq_J ⟨?_, ?_⟩
   · rw [mem_rulerLine_iff_det hO_ne_I]
     simp
   · rw [mem_compassCircle_iff_dist_sq, dist_sq_eq, dist_sq_eq]
     simp only [M, unitYPoint_def, planarPoint_apply_zero, planarPoint_apply_one, zero_sub]
     linear_combination hy_root
 
-/-- **Square root construction** (Section 2 & Section 3.2): if $r \ge 0$ is constructible, then
-$\sqrt{r}$ is constructible. -/
-theorem constructibleReal_sqrt {r : ℝ} (hr0 : 0 ≤ r) (hr : ConstructibleReal r) :
-    ConstructibleReal (√r) := by
-  refine constructibleReal_rat_roots constructiblePoint_origin (constructibleReal_neg hr) ?_
+/-- **Right-Angled Trapezium (RAT) quadratic root construction** (Section 2, Fig. 2):
+if $p, q \in \mathbb{R}$ are constructible and $p^2 - 4q \ge 0$, then every real root $x$ of
+$x^2 + p x + q = 0$ is constructible. -/
+theorem constructibleReal_rat_roots {p q x : ℝ}
+    (hp : ConstructibleReal p) (hq : ConstructibleReal q)
+    (hroot : x ^ 2 + p * x + q = 0) :
+    ConstructibleReal x :=
+  constructibleFrom_real_rat_roots constructiblePoint_origin constructiblePoint_unitX hp hq hroot
+
+/-- **Square root construction** relative to `P₀`. -/
+theorem constructibleFrom_real_sqrt {P₀ : Set (EuclideanSpace ℝ (Fin 2))}
+    (hO : ConstructibleFrom P₀ originPoint) (hI : ConstructibleFrom P₀ unitXPoint)
+    {r : ℝ} (hr0 : 0 ≤ r) (hr : ConstructibleFrom P₀ (planarPoint r 0)) :
+    ConstructibleFrom P₀ (planarPoint (√r) 0) := by
+  refine constructibleFrom_real_rat_roots hO hI hO (constructibleFrom_real_neg hO hI hr) ?_
   rw [Real.sq_sqrt hr0]
   ring
 
-/-- **Thales multiplication** (Section 2 & Section 3.2): the product $a b$ of constructible real
-numbers is constructible. -/
-theorem constructibleReal_mul {a b : ℝ} (ha : ConstructibleReal a) (hb : ConstructibleReal b) :
-    ConstructibleReal (a * b) := by
+/-- **Square root construction** (Section 2 & Section 3.2): if $r \ge 0$ is constructible, then
+$\sqrt{r}$ is constructible. -/
+theorem constructibleReal_sqrt {r : ℝ} (hr0 : 0 ≤ r) (hr : ConstructibleReal r) :
+    ConstructibleReal (√r) :=
+  constructibleFrom_real_sqrt constructiblePoint_origin constructiblePoint_unitX hr0 hr
+
+/-- **Thales multiplication** relative to `P₀`. -/
+theorem constructibleFrom_real_mul {P₀ : Set (EuclideanSpace ℝ (Fin 2))}
+    (hO : ConstructibleFrom P₀ originPoint) (hI : ConstructibleFrom P₀ unitXPoint)
+    {a b : ℝ} (ha : ConstructibleFrom P₀ (planarPoint a 0))
+    (hb : ConstructibleFrom P₀ (planarPoint b 0)) :
+    ConstructibleFrom P₀ (planarPoint (a * b) 0) := by
   by_cases ha0 : a = 0
-  · simpa [ha0] using constructiblePoint_origin
+  · simpa [ha0] using hO
   by_cases hb0 : b = 0
-  · simpa [hb0] using constructiblePoint_origin
-  have ha1 : ConstructiblePoint (planarPoint a 1) :=
-    constructiblePoint_of_coords ha constructiblePoint_unitX
-  have h0b : ConstructiblePoint (planarPoint 0 b) := constructiblePoint_zero_y hb
-  have h1b : ConstructiblePoint (planarPoint 1 b) :=
-    constructiblePoint_of_coords constructiblePoint_unitX hb
+  · simpa [hb0] using hO
+  have ha1 : ConstructibleFrom P₀ (planarPoint a 1) :=
+    constructibleFrom_of_coords hO hI ha hI
+  have h0b : ConstructibleFrom P₀ (planarPoint 0 b) := constructibleFrom_zero_y hO hI hb
+  have h1b : ConstructibleFrom P₀ (planarPoint 1 b) :=
+    constructibleFrom_of_coords hO hI hI hb
   have hO_ne_a1 : originPoint ≠ planarPoint a 1 := planarPoint_ne_of_snd (by norm_num)
   have h0b_ne_1b : planarPoint 0 b ≠ planarPoint 1 b := planarPoint_ne_of_fst (by norm_num)
   have hL_ne : rulerLine originPoint (planarPoint a 1) ≠
       rulerLine (planarPoint 0 b) (planarPoint 1 b) := by
     intro heq
-    have hO : originPoint ∈ rulerLine (planarPoint 0 b) (planarPoint 1 b) :=
+    have hO' : originPoint ∈ rulerLine (planarPoint 0 b) (planarPoint 1 b) :=
       heq ▸ left_mem_rulerLine _ _
-    rw [mem_rulerLine_iff_det h0b_ne_1b] at hO
-    have hb0' : b = 0 := by simpa using hO
+    rw [mem_rulerLine_iff_det h0b_ne_1b] at hO'
+    have hb0' : b = 0 := by simpa using hO'
     exact hb0 hb0'
-  have hab_pt : ConstructiblePoint (planarPoint (a * b) b) := by
+  have hab_pt : ConstructibleFrom P₀ (planarPoint (a * b) b) := by
     refine ConstructibleFrom.inter_line_line
-      constructiblePoint_origin ha1 h0b h1b
-      hO_ne_a1 h0b_ne_1b hL_ne ⟨?_, ?_⟩
+      hO ha1 h0b h1b hO_ne_a1 h0b_ne_1b hL_ne ⟨?_, ?_⟩
     · rw [mem_rulerLine_iff_det hO_ne_a1]
       simp
       ring
     · rw [mem_rulerLine_iff_det h0b_ne_1b]
       simp
-  simpa using constructibleReal_fst hab_pt
+  simpa using constructibleFrom_real_fst hO hI hab_pt
 
-/-- **Thales division** (Section 2 & Section 3.2): for constructible reals $a, b$ with $b \ne 0$,
-the quotient $a / b$ is constructible. -/
-theorem constructibleReal_div {a b : ℝ} (ha : ConstructibleReal a) (hb : ConstructibleReal b)
-    (hb0 : b ≠ 0) : ConstructibleReal (a / b) := by
+/-- **Thales multiplication** (Section 2 & Section 3.2): the product $a b$ of constructible real
+numbers is constructible. -/
+theorem constructibleReal_mul {a b : ℝ} (ha : ConstructibleReal a) (hb : ConstructibleReal b) :
+    ConstructibleReal (a * b) :=
+  constructibleFrom_real_mul constructiblePoint_origin constructiblePoint_unitX ha hb
+
+/-- **Thales division** relative to `P₀` (`b ≠ 0`). -/
+theorem constructibleFrom_real_div {P₀ : Set (EuclideanSpace ℝ (Fin 2))}
+    (hO : ConstructibleFrom P₀ originPoint) (hI : ConstructibleFrom P₀ unitXPoint)
+    {a b : ℝ} (ha : ConstructibleFrom P₀ (planarPoint a 0))
+    (hb : ConstructibleFrom P₀ (planarPoint b 0)) (hb0 : b ≠ 0) :
+    ConstructibleFrom P₀ (planarPoint (a / b) 0) := by
   by_cases ha0 : a = 0
-  · simpa [ha0] using constructiblePoint_origin
-  have hab : ConstructiblePoint (planarPoint a b) := constructiblePoint_of_coords ha hb
-  have h11 : ConstructiblePoint (planarPoint 1 1) :=
-    constructiblePoint_of_coords constructiblePoint_unitX constructiblePoint_unitX
+  · simpa [ha0] using hO
+  have hJ : ConstructibleFrom P₀ unitYPoint := constructibleFrom_unitY hO hI
+  have hab : ConstructibleFrom P₀ (planarPoint a b) := constructibleFrom_of_coords hO hI ha hb
+  have h11 : ConstructibleFrom P₀ (planarPoint 1 1) :=
+    constructibleFrom_of_coords hO hI hI hI
   have hO_ne_ab : originPoint ≠ planarPoint a b := planarPoint_ne_of_snd (Ne.symm hb0)
   have hJ_ne_11 : unitYPoint ≠ planarPoint 1 1 := planarPoint_ne_of_fst (by norm_num)
   have hL_ne : rulerLine originPoint (planarPoint a b) ≠
       rulerLine unitYPoint (planarPoint 1 1) := by
     intro heq
-    have hO : originPoint ∈ rulerLine unitYPoint (planarPoint 1 1) :=
+    have hO' : originPoint ∈ rulerLine unitYPoint (planarPoint 1 1) :=
       heq ▸ left_mem_rulerLine _ _
-    rw [mem_rulerLine_iff_det hJ_ne_11] at hO
-    simp at hO
-  have hdiv_pt : ConstructiblePoint (planarPoint (a / b) 1) := by
+    rw [mem_rulerLine_iff_det hJ_ne_11] at hO'
+    simp at hO'
+  have hdiv_pt : ConstructibleFrom P₀ (planarPoint (a / b) 1) := by
     refine ConstructibleFrom.inter_line_line
-      constructiblePoint_origin hab constructiblePoint_unitY h11
-      hO_ne_ab hJ_ne_11 hL_ne ⟨?_, ?_⟩
+      hO hab hJ h11 hO_ne_ab hJ_ne_11 hL_ne ⟨?_, ?_⟩
     · rw [mem_rulerLine_iff_det hO_ne_ab]
       simp only [originPoint_def, planarPoint_apply_zero, planarPoint_apply_one, sub_zero, one_mul]
       exact div_mul_cancel₀ _ hb0
     · rw [mem_rulerLine_iff_det hJ_ne_11]
       simp
-  simpa using constructibleReal_fst hdiv_pt
+  simpa using constructibleFrom_real_fst hO hI hdiv_pt
+
+/-- **Thales division** (Section 2 & Section 3.2): for constructible reals $a, b$ with $b \ne 0$,
+the quotient $a / b$ is constructible. -/
+theorem constructibleReal_div {a b : ℝ} (ha : ConstructibleReal a) (hb : ConstructibleReal b)
+    (hb0 : b ≠ 0) : ConstructibleReal (a / b) :=
+  constructibleFrom_real_div constructiblePoint_origin constructiblePoint_unitX ha hb hb0
 
 /-- Every rational number is a constructible real number. -/
 theorem constructibleReal_rat (q : ℚ) : ConstructibleReal (q : ℝ) := by
@@ -1156,7 +1244,7 @@ theorem constructibleComplex_norm {z : ℂ} (hz : ConstructibleComplex z) :
   exact constructibleReal_sqrt (by positivity) hsq
 
 /-- Principal complex square root of `z : ℂ` in the closed right half-plane. -/
-noncomputable def complexSqrt (z : ℂ) : ℂ :=
+@[expose] noncomputable def complexSqrt (z : ℂ) : ℂ :=
   ⟨√((‖z‖ + z.re) / 2),
     if 0 ≤ z.im then √((‖z‖ - z.re) / 2) else -√((‖z‖ - z.re) / 2)⟩
 

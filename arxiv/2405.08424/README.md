@@ -1,11 +1,13 @@
-# Tackling Prevalent Conditions in Unsupervised Combinatorial Optimization (`arXiv:2405.08424v1`)
+# Tackling Prevalent Conditions in Unsupervised Combinatorial Optimization (`arXiv:2405.08424v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
 The notes below record mathematical discrepancies identified in the compiled LaTeX source of
 Fanchen Bu, Hyeonsoo Jo, Soo Yong Lee, Sungsoo Ahn, and Kijung Shin,
 *Tackling Prevalent Conditions in Unsupervised Combinatorial Optimization: Cardinality, Minimum,
-Covering, and More* (`arXiv:2405.08424v1`). Each entry cites the exact compiled source location,
+Covering, and More* (`arXiv:2405.08424v2`). Each entry cites the exact compiled source location,
 points to a machine-checked counterexample in `namespace Papers.arxiv_2405_08424`, and identifies
 the corresponding amended theorem proved under standard Lean axioms.
 
@@ -94,7 +96,7 @@ the corresponding amended theorem proved under standard Lean axioms.
 - **Title**: *Tackling Prevalent Conditions in Unsupervised Combinatorial Optimization: Cardinality, Minimum, Covering, and More*
 - **Author(s)**: Fanchen Bu, Hyeonsoo Jo, Soo Yong Lee, Sungsoo Ahn, Kijung Shin
 - **Copyright**: Copyright © 2024 Fanchen Bu, Hyeonsoo Jo, Soo Yong Lee, Sungsoo Ahn, Kijung Shin (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.08424 (`arXiv:2405.08424v1`); arXiv cs.LG (2024)
+- **Source**: https://arxiv.org/abs/2405.08424 (`arXiv:2405.08424v2`); arXiv cs.LG (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -102,7 +104,7 @@ the corresponding amended theorem proved under standard Lean axioms.
 ## Overview
 
 This directory contains a Lean 4 formalization of the mathematical theory, condition derivations,
-incremental difference formulas, and combinatorial optimization applications in `arXiv:2405.08424v1`
+incremental difference formulas, and combinatorial optimization applications in `arXiv:2405.08424v2`
 (published at ICML 2024). All declarations reside strictly inside `namespace Papers.arxiv_2405_08424`
 and are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero
 additional axioms and zero `sorry`s.
@@ -117,7 +119,7 @@ The formalization builds on canonical shared carriers from `Mathlib`, `TauCeti`,
 ## Scope
 
 All mathematical definitions, theorems, lemmas, proofs, and problem formulations in Sections 2–5
-and Appendices A–E of `arXiv:2405.08424v1` are formalized. Empirical benchmarks, plots, timing
+and Appendices A–E of `arXiv:2405.08424v2` are formalized. Empirical benchmarks, plots, timing
 tables, and training discussions in Section 6, Appendix F, and Appendix G are experimental rather
 than mathematical theorems and are outside the theorem scope. Where the source preprint contains
 verbatim formula or statement discrepancies (9 items across Appendices B, D, E and Section 4),

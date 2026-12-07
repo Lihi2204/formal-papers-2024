@@ -39,7 +39,7 @@ import TauCeti.Computability.SingleOracle.Universal
 
 This module provides paper-specific computability and graph-theoretic predicates on canonical
 `Mathlib`, `TauCeti`, and `PaperLib` carriers for the formalization of
-*Paths, Ends and The Separation Problem for Infinite Graphs* (`arXiv:2409.03113v1`,
+*Paths, Ends and The Separation Problem for Infinite Graphs* (`arXiv:2409.03113v2`,
 `main.tex`, Section 2 and Section 3.1).
 
 ## Main declarations

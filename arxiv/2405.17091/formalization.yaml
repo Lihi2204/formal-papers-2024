@@ -36,10 +36,10 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
-    - "RingTheory.MatrixFactorization.baranovskyPecharich_ionov_crepant_orbifold_equivalence"
+    - propext
+    - Classical.choice
+    - Quot.sound
+    - RingTheory.MatrixFactorization.baranovskyPecharich_ionov_crepant_orbifold_equivalence
   sorry_count: 0
   sorry_in_definitions: 0
 

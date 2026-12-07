@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gabriel Lopes Cardoso, Damián Mayorga Peña,
    Suresh Nampuri, "Classical integrability in the presence of a cosmological constant: analytic
-   and machine learning results", arXiv:2404.18247 (v1), https://arxiv.org/abs/2404.18247, DOI:
+   and machine learning results", arXiv:2404.18247 (v3), https://arxiv.org/abs/2404.18247, DOI:
    https://doi.org/10.1002/prop.202400267. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,11 +25,11 @@ import Mathlib.Analysis.Calculus.FDeriv.Mul
 Formalization of Lax pair gauge invariance (Section `\ref{sec:ML}`), the no-scalar 1D model
 (Section `\ref{sec:nosc}`), and the 1D parametric `2 × 2` Lax pair families and rescaled
 `4 × 4` decoupling construction (Appendix `\ref{sec:A}`) of Cardoso–Mayorga Peña–Nampuri
-(`arXiv:2404.18247v1`), proved under standard Lean axioms.
+(`arXiv:2404.18247v3`), proved under standard Lean axioms.
 
 ## Source correspondence
 
-- `fortschr.tex` (`arXiv:2404.18247v1`):
+- `fortschr.tex` (`arXiv:2404.18247v3`):
   Section `\ref{sec:nosc}`, Section `\ref{sec:ML}`, and Appendix `\ref{sec:A}`.
 -/
 

@@ -19,9 +19,8 @@ import Mathlib.Tactic.Positivity
 /-!
 # Nodewise Error Trajectories, Gain Matrix, and Small-Gain Cycle Condition
 
-Formalization of Lemma 11 (`\label{le:trajectory}`, Eqs. (45)–(46) `\label{eq:fors}` and
-`\label{eq:forns}`), the gain matrix and induced max-plus / diagonal operators Eqs. (47)–(51), and
-Lemma 12 from Section IV and the Appendix of
+Formalization of Lemma 11 (Eqs. (45)–(46)), the gain matrix and induced max-plus / diagonal
+operators Eqs. (47)–(51), and Lemma 12 from Section IV and the Appendix of
 Yuanqiu Mo and He Wang, *"The distributed biased min-consensus protocol revisited: pre-specified
 finite time control strategies and small-gain based analysis"* (`arXiv:2405.08599v1`), under
 standard Lean axioms, together with counterexamples and repairs for Section IV statement and
@@ -45,7 +44,7 @@ typographical discrepancies.
   `Papers.arxiv_2405_08599.lemma11_trajectory_implication`,
   `Papers.arxiv_2405_08599.lemma11_trajectory_implication_of_isCaratheodorySol`,
   `Papers.arxiv_2405_08599.lemma11_trajectory`: nodewise upper right Dini derivative bounds and
-  full Lemma 11 (`\label{le:trajectory}`, Eqs. (45)–(46)) for all $i \in V$, including $e_i(t) = 0$.
+  full Lemma 11 (Eqs. (45)–(46)) for all $i \in V$, including $e_i(t) = 0$.
 - `Papers.arxiv_2405_08599.rawGainMatrix`, `Papers.arxiv_2405_08599.gainMatrix`,
   `Papers.arxiv_2405_08599.gainAdjacencyMatrix`,
   `Papers.arxiv_2405_08599.gainAdjacencyMatrix_eq_one`,
@@ -65,8 +64,8 @@ typographical discrepancies.
 Corresponds to `manuscript.tex`:
 - Non-parent gain ratio Eq. (44): lines 781–784 (defined in
   `ParentLayers.lean`).
-- Lemma 11 (`\label{le:trajectory}`, Eqs. (45)–(46) `\label{eq:fors}`):
-  lines 788–798 and Appendix lines 1137–1157 (`\label{eq:inp}`–`\label{eq:c2}`). Note that
+- Lemma 11 (Eqs. (45)–(46)):
+  lines 788–798 and Appendix lines 1137–1157 (Eqs. (93)–(97)). Note that
   Eq. (46) holds unconditionally for all $i \in V \setminus S$, including at $e_i(t) = 0$, by
   selecting the true-parent disjunct when $\dot{e}_i(t) \ge 0$ and the current-parent disjunct
   when $\dot{e}_i(t) < 0$.
@@ -81,7 +80,7 @@ Corresponds to `manuscript.tex`:
    relative to Lemma 11 (line 797) and Lemma 12's proof (line 1162); Eq. (48)
    prints $a_{ij} = 0$ otherwise instead of $1$ (contradicting line 818); and Eq. (49) repeats
    $V_1(e_1(t))$ at the end of the maximum instead of $V_n(e_n(t))$.
-2. **Lemma 12 (`\label{le:D}`, line 840) cycle condition**: $1 < \eta < 1/\zeta$ is insufficient
+2. **Lemma 12 (line 840) cycle condition**: $1 < \eta < 1/\zeta$ is insufficient
    for mixed cycles combining true-parent and non-parent edges; a counterexample is proved in
    `lemma12_le_D_counterexample` and a sharp repair under $\zeta \eta^{\mathcal{D}(G)-1} < 1$ is
    proved in `lemma12_le_D_repaired`.
@@ -205,7 +204,7 @@ theorem source_abs_error_eq_zero_of_isCaratheodorySol [Fintype V] (G : SimpleGra
   rw [source_error_eq_zero_of_isCaratheodorySol G w S η he hi he₀ ht, abs_zero]
 
 /-- Pointwise coordinate upper bound for `perturbedErrorVecField` when `i ∉ S` and
-`j ∈ trueParents G w S i` (Appendix `\label{eq:inp}`–`\label{eq:c1}`, lines 1139–1144). -/
+`j ∈ trueParents G w S i` (Appendix Eqs. (93)–(95), lines 1139–1144). -/
 theorem perturbedErrorVecField_le_of_mem_trueParents [Fintype V] {G : SimpleGraph V}
     [DecidableRel G.Adj] {w : V → V → ℝ} {S : Set V} [DecidablePred (· ∈ S)]
     {η : ℝ} (hη : 0 < η) (e : V → ℝ) {u₀ : G.Dart → ℝ} {uNorm : ℝ}
@@ -241,7 +240,7 @@ theorem neg_perturbedErrorVecField_le_of_mem_curParents_of_mem_trueParents [Fint
 
 /-- Pointwise negated coordinate upper bound for `perturbedErrorVecField` when `i ∉ S` and
 `j ∈ curParents G (deviatedWeight G w u₀) S (fun k ↦ sourceDist G w S k + e k) i \
-trueParents G w S i` (Appendix `\label{eq:hj}`–`\label{eq:c2}`, lines 1150–1155). -/
+trueParents G w S i` (Appendix Eqs. (96)–(97), lines 1150–1155). -/
 theorem neg_perturbedErrorVecField_le_of_mem_curParents_of_notMem_trueParents [Fintype V]
     {G : SimpleGraph V} [DecidableRel G.Adj] {w : V → V → ℝ} {S : Set V}
     [DecidablePred (· ∈ S)] (hG : IsDBMCGraph G w S)
@@ -266,7 +265,7 @@ theorem neg_perturbedErrorVecField_le_of_mem_curParents_of_notMem_trueParents [F
   nlinarith
 
 /-- Nodewise upper right Dini derivative bound when `e_i(t) > 0` and `j ∈ trueParents G w S i`
-(Appendix lines 1138–1144, `\label{eq:inp}`–`\label{eq:c1}`). -/
+(Appendix lines 1138–1144, Eqs. (93)–(95)). -/
 theorem abs_errorVec_dini_le_of_pos [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
     {w : V → V → ℝ} {wPert : ℝ → V → V → ℝ} {S : Set V} [DecidablePred (· ∈ S)]
     {η : ℝ} (hη : 0 < η) {x : ℝ → V → ℝ} {t : ℝ} (ht : 0 ≤ t)
@@ -431,7 +430,7 @@ theorem abs_error_trajectory_implication_of_hasDerivWithinAt_Ioi [Fintype V]
     have hej : e t j ≤ |e t j| := le_abs_self _
     change d ≤ -((η - 1) * |e t i|); nlinarith
 
-/-- **Lemma 11 (`\label{le:trajectory}`, Eq. (46) `\label{eq:forns}`)**: for every non-source
+/-- **Lemma 11 (Eq. (46))**: for every non-source
 node `i ∉ S` along a solution to Eq. (34) with nonnegative state `0 ≤ x t k` across all nodes
 (including at `e_i(t) = 0`), either there exists a true parent `j ∈ trueParents G w S i` with
 gain `η`, or a current parent `j ∈ curParents G (wPert t) S (x t) i` with gain `ζ * η`, such that
@@ -464,7 +463,7 @@ theorem lemma11_trajectory_implication [Fintype V] {G : SimpleGraph V} [Decidabl
     (fun k ↦ by simpa [errorVec_apply] using hx_nonneg k) hi
   rwa [hsum, hu_eq, curParents_deviatedWeight_edgeWeightDeviation] at hcore
 
-/-- Complete **Lemma 11 (`\label{le:trajectory}`, Eqs. (45)–(46) `\label{eq:fors}`)**: combining
+/-- Complete **Lemma 11 (Eqs. (45)–(46))**: combining
 source-node error vanishing `|e_i(t)| = 0` (`i ∈ S`) and the
 non-source trajectory implication (`i ∉ S`) for all `t ≥ 0`. -/
 theorem lemma11_trajectory [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
@@ -765,7 +764,7 @@ private lemma isNonParentGainRatio_path4 :
   all_goals try norm_num at hnot
   all_goals norm_num
 
-/-- **Counterexample to Lemma 12 (`\label{le:D}`, line 840)**:
+/-- **Counterexample to Lemma 12 (line 840)**:
 Even after repairing Eq. (47), the hypothesis `1 < η < 1 / ζ` in Lemma 12
 is insufficient because cycles mixing true-parent and non-parent edges can have gain product `≥ 1`.
 On the unit-weight 4-vertex path `0 - 1 - 2 - 3` (`S = {0}`, `effectiveDiameter = 4`,
@@ -995,7 +994,7 @@ private lemma pow_le_one_add_mul {d : ℝ} (hd1 : 1 ≤ d) (hd2 : d ≤ 2) (k : 
         2 ^ k * 2 * (d - 1) + (k : ℝ) * 2 ^ k * 2 * (d - 1) := by ring
     push_cast; rw [pow_succ 2 k, hexp2]; linarith
 
-/-- **Repaired Lemma 12 (`\label{le:D}`, line 840)**: under `IsDBMCGraph G w S`,
+/-- **Repaired Lemma 12 (line 840)**: under `IsDBMCGraph G w S`,
 `IsNonParentGainRatio G w S ζ`, `1 < η`, and `ζ * η ^ (effectiveDiameter G w S - 1) < 1`, there
 exists a diagonal scaling factor `d > 1` such that `D(Γ_⊕(s)) ≱ s` for every nonzero vector
 `s ≥ 0`. -/

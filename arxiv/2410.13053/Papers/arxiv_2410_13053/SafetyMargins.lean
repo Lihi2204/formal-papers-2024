@@ -23,7 +23,7 @@ import Mathlib.Topology.MetricSpace.ProperSpace.Real
 This module establishes the geometric and logical backbone for Section 4 (Proof of Theorem 1)
 of Karimov (`arXiv:2410.13053`):
 
-1. **Case-1 Disproofs**:
+1. **Counterexamples**:
    * `mu3_literal_ne_mu2_counterexample`: refutes the literal expression on line 819 of `main.tex`
      (`mu3Literal`, which omitted `"does not"`), witnessed by `d = 1`, `M = C = D = 1`,
      `S = {0}`, `T = {1}` (`mu2 = 1`, `mu3Literal = ⊤`).
@@ -39,8 +39,8 @@ of Karimov (`arXiv:2410.13053`):
 
 ## Main results
 
-* `Papers.arxiv_2410_13053.mu3_literal_ne_mu2_counterexample`: Case-1 disproof of `mu3Literal`.
-* `Papers.arxiv_2410_13053.thm_main_mu1_infinite_of_empty_target`: Case-1 disproof for `T = ∅`.
+* `Papers.arxiv_2410_13053.mu3_literal_ne_mu2_counterexample`: counterexample to `mu3Literal`.
+* `Papers.arxiv_2410_13053.thm_main_mu1_infinite_of_empty_target`: counterexample for `T = ∅`.
 * `Papers.arxiv_2410_13053.claim_mu2_eq_mu3`: Claim `μ₂ = μ₃` (Section 4).
 * `Papers.arxiv_2410_13053.mu1_eq_iInf_stepMargin`: `μ₁ = ⨅ n, ε_n`.
 -/
@@ -432,14 +432,15 @@ theorem eventually_disjoint_rotClosure_thickening {d : ℕ} {C D : Matrix (Fin d
   obtain ⟨A, hA, x, hx, rfl⟩ := hy
   exact ⟨A, hA, x, subset_closure hx, rfl⟩
 
-/-! ### Case-1 disproofs for Section 4 line 819 (`mu3Literal`) and Theorem 1 (`T = ∅`) -/
+/-! ### Counterexamples for Section 4 line 819 (`mu3Literal`) and Theorem 1 (`T = ∅`) -/
 
-/-- **Case-1 counterexample to `main.tex:819` (`mu3Literal`)**: For `d = 1`, `M = C = D = 1`,
+/-- **Counterexample to `main.tex:819` (`mu3Literal`)**: For `d = 1`, `M = C = D = 1`,
 `S = {0}`, `T = {1}`, `(C, D)` is a decomposition of `M`, `L = {1}` is the limit shape of
 `(C^{-n} · T)`, `μ₂ = 1`, yet `mu3Literal D S L = ⊤ ≠ 1`. -/
 theorem mu3_literal_ne_mu2_counterexample :
     ∃ (d : ℕ) (M C D : Matrix (Fin d) (Fin d) ℝ) (S T : Set (EuclideanSpace ℝ (Fin d))),
-      IsDecomposition M C D ∧ S.Nonempty ∧ Bornology.IsBounded S ∧
+      IsDecomposition M C D ∧ IsRealAlgMatrix M ∧ IsRealAlgMatrix C ∧ IsRealAlgMatrix D ∧
+      S.Nonempty ∧ Bornology.IsBounded S ∧
       IsSemialgebraicZero S ∧ IsSemialgebraicZero T ∧
       IsLimitShape (fun n ↦ matPreimage (C ^ n) T)
         (kuratowskiLimsup (fun n ↦ matPreimage (C ^ n) T)) ∧
@@ -552,14 +553,18 @@ theorem mu3_literal_ne_mu2_counterexample :
         (lt_of_lt_of_le (by linarith) (le_max_right _ _))
     rw [ENNReal.ofReal_toReal hc_ne] at h1
     exact lt_of_lt_of_le h1 hle
-  refine ⟨1, M, M, M, S, T, hCD, ⟨s₀, Set.mem_singleton _⟩, Bornology.isBounded_singleton,
-    hS_semi, hT_semi, hL, ?_⟩
+  have hM_alg : IsRealAlgMatrix M := fun i j ↦ by
+    fin_cases i; fin_cases j
+    change IsAlgebraic ℚ (1 : ℝ)
+    exact isAlgebraic_one
+  refine ⟨1, M, M, M, S, T, hCD, hM_alg, hM_alg, hM_alg, ⟨s₀, Set.mem_singleton _⟩,
+    Bornology.isBounded_singleton, hS_semi, hT_semi, hL, ?_⟩
   rw [hlim_eq, hlit_top]
   intro heq
   rw [heq] at hmu2_le
   exact (ENNReal.ofReal_lt_top (r := 2)).not_ge hmu2_le
 
-/-- **Case-1 counterexample to `main.tex:236` (`μ₁ ∈ ℝ ∩ ℚ̄` without `T.Nonempty`)**: For `d = 1`,
+/-- **Counterexample to `main.tex:236` (`μ₁ ∈ ℝ ∩ ℚ̄` without `T.Nonempty`)**: For `d = 1`,
 `M = 1`, `S = {0}`, `T = ∅`, all hypotheses of Theorem 1 hold, yet `mu1 M S T = ⊤`. -/
 theorem thm_main_mu1_infinite_of_empty_target :
     ∃ (d : ℕ) (M : Matrix (Fin d) (Fin d) ℝ) (S T : Set (EuclideanSpace ℝ (Fin d))),

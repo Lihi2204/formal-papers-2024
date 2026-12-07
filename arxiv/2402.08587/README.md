@@ -1,5 +1,7 @@
 # Cauchy–Schwarz-Type Inequalities for Additive Functions
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Zsolt Páles and Mahmood Kamil Shihab, *Cauchy--Schwarz-type inequalities for additive functions* (`arXiv:2402.08587v1`).
 
 ## Formalization Notes

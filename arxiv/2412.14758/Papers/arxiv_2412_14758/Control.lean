@@ -25,13 +25,16 @@ Formalization of control régimes in reductive proof-search (Section 5) from Ghe
    first steps, and unconditionally via `strictSeqComposition`), whereas nondeterministic choice
    (`+`) cannot be realized by any `RedOpComposition Goals 2`.
 2. **Substructural multiplicative conjunction splitting and backtracking**: multiplicative
-   formulas `MultForm`, ordered resource sequents `MultSequent`, substructural derivability
-   `MultProves`, context-splitting reduction operators `tensorSplitOp` and `multAxOp`, operational
-   soundness and completeness of `multSplitAct`, and a concrete choice-sensitivity witness showing
-   that valid vs dead-end split choices determine proof-search success.
-3. **Hodas–Miller input/output resource management**: deterministic residual-context threading
-   `IOProves` and its executable evaluator `ioRun`, slack uniqueness (`O = Γ.drop φ.atomCount`),
-   and soundness and completeness with respect to `MultProves`.
+   formulas `MultForm`, ordered resource sequents `MultSequent` (`MultProves`, `tensorSplitOp`,
+   `multAxOp`, `multSplitAct`, `opLargeStep_multSplitAct_iff_multProves`,
+   `ex_multiplicative_split_choice`), and commutative multiset resource sequents with exchange
+   `CommMultSequent` (`CommMultProves`, `commTensorSplitOp`, `commMultAxOp`, `commMultSplitAct`,
+   `opLargeStep_commMultSplitAct_iff_commMultProves`, `ex_commMultiplicative_split_choice`)
+   matching linear logic and BI.
+3. **Hodas–Miller input/output resource management**: deterministic ordered residual-context
+   threading `IOProves` / `ioRun` (`O = Γ.drop φ.atomCount`, `ioProves_nil_iff_multProves`) and
+   commutative multiset input/output resource threading `CommIOProves` / `commIORun`
+   (`O = Γ - φ.atoms`, `commIOProves_zero_iff_commMultProves`, `ex_commIOProves_multiplicative`).
 
 ## Main declarations
 
@@ -42,15 +45,22 @@ Formalization of control régimes in reductive proof-search (Section 5) from Ghe
   `strictSeqComposition_isValid`, `exists_redOpComposition_seq`,
   `not_exists_redOpComposition_choice`.
 - **Multiplicative conjunction splitting and choice sensitivity**:
-  `MultForm`, `MultForm.atomCount`, `MultSequent`, `MultProves`, `MultProves.length_eq_atomCount`,
-  `tensorSplitOp`, `multAxOp`, `multSplitAct`, `MultSplitRule`, `multSplitCalculus`,
-  `isOpFaithful_multSplitAct`, `isOpAdequate_multSplitAct`, `isOpSound_multSplitAct`,
-  `isOpComplete_multSplitAct`, `opLargeStep_multSplitAct_iff_multProves`,
-  `ex_multiplicative_split_choice`.
+  `MultForm`, `MultForm.atomCount`, `MultForm.atoms`, `MultSequent`, `MultProves`,
+  `MultProves.length_eq_atomCount`, `tensorSplitOp`, `multAxOp`, `multSplitAct`, `MultSplitRule`,
+  `multSplitCalculus`, `isOpFaithful_multSplitAct`, `isOpAdequate_multSplitAct`,
+  `isOpSound_multSplitAct`, `isOpComplete_multSplitAct`, `opLargeStep_multSplitAct_iff_multProves`,
+  `ex_multiplicative_split_choice`, `CommMultSequent`, `CommMultProves`,
+  `commMultProves_iff_eq_atoms`, `MultProves.toCommMultProves`, `commTensorSplitOp`,
+  `commMultAxOp`, `commMultSplitAct`, `CommMultSplitRule`, `commMultSplitCalculus`,
+  `opLargeStep_commMultSplitAct_iff_commMultProves`, `ex_commMultiplicative_split_choice`.
 - **Hodas–Miller input/output method**:
   `IOProves`, `ioProves_iff_exists_append`, `IOProves.out_eq_drop`, `IOProves.multProves_take`,
   `IOProves.out_unique`, `ioRun`, `ioRun_eq_some_iff`, `ioRun_eq_none_iff`,
-  `ioProves_nil_iff_multProves`, `ioRun_eq_some_nil_iff_multProves`, `ex_ioProves_multiplicative`.
+  `ioProves_nil_iff_multProves`, `ioRun_eq_some_nil_iff_multProves`, `ex_ioProves_multiplicative`,
+  `CommIOProves`, `commIOProves_iff_exists_add`, `commIOProves_iff_eq_atoms_add`,
+  `CommIOProves.out_eq_sub`, `CommIOProves.out_unique`, `commIORun`, `commIORun_eq_some_iff`,
+  `commIOProves_zero_iff_commMultProves`, `commIORun_eq_some_zero_iff_commMultProves`,
+  `ex_commIOProves_multiplicative`.
 
 ## Source correspondence
 
@@ -58,20 +68,27 @@ Formalization of control régimes in reductive proof-search (Section 5) from Ghe
   comparison of sequential composition `;` vs nondeterministic choice `+`):
   `twoOpAct`, `opSmallStep_listRedOpSeq_iff_actionStep_seq`, `seqComposition_realizes_seq`,
   `strictSeqComposition`, `exists_redOpComposition_seq`, `not_exists_redOpComposition_choice`.
-- `main.tex`:
+- `main.tex` (Example 20, lines 823–834, multiplicative conjunction splitting):
   `MultForm`, `MultSequent`, `MultProves`, `tensorSplitOp`, `multAxOp`, `multSplitAct`,
-  `multSplitCalculus`, `opLargeStep_multSplitAct_iff_multProves`, `ex_multiplicative_split_choice`.
-- `main.tex` (`\label{fig:in/out}`, Hodas–Miller input/output
-  method):
+  `multSplitCalculus`, `opLargeStep_multSplitAct_iff_multProves`, `ex_multiplicative_split_choice`,
+  `CommMultSequent`, `CommMultProves`, `commTensorSplitOp`, `commMultAxOp`, `commMultSplitAct`,
+  `commMultSplitCalculus`, `opLargeStep_commMultSplitAct_iff_commMultProves`,
+  `ex_commMultiplicative_split_choice`.
+- `main.tex` (Example 21, lines 858–873, Hodas–Miller input/output method):
   `IOProves`, `ioProves_iff_exists_append`, `IOProves.out_eq_drop`, `IOProves.out_unique`,
-  `ioRun`, `ioRun_eq_some_iff`, `ioProves_nil_iff_multProves`, `ex_ioProves_multiplicative`.
+  `ioRun`, `ioRun_eq_some_iff`, `ioProves_nil_iff_multProves`, `ex_ioProves_multiplicative`,
+  `CommIOProves`, `commIOProves_iff_exists_add`, `CommIOProves.out_eq_sub`,
+  `CommIOProves.out_unique`, `commIORun`, `commIORun_eq_some_iff`,
+  `commIOProves_zero_iff_commMultProves`, `ex_commIOProves_multiplicative`.
 
 ## Formalization Notes
 
-None.
+- Section 5 Examples 20–21 are formalized both for commutative multiset contexts with exchange
+  (`CommMultProves`, `CommIOProves`, matching linear logic / multiplicative BI) and for ordered
+  list contexts without exchange (`MultProves`, `IOProves`).
 -/
 
-@[expose] public section
+public section
 
 universe u v
 
@@ -82,6 +99,7 @@ namespace Papers.arxiv_2412_14758
 section ProcessVsComposition
 
 /-- Binary action family indexing two list-valued reduction operators `ρ₀` and `ρ₁` by `Fin 2`. -/
+@[expose]
 def twoOpAct {Goals : Type u} (ρ₀ ρ₁ : ListRedOp Goals) : Fin 2 → ListRedOp Goals
   | 0 => ρ₀
   | 1 => ρ₁
@@ -188,6 +206,7 @@ theorem not_actionStep_seq_of_eq_some_nil {Goals : Type u}
 
 /-- Nonempty-intermediate sequential operator composition matching two-stage small-step process
 execution even when `ρ₀ G = some []`. -/
+@[expose]
 def strictListRedOpSeq {Goals : Type u} (ρ₀ ρ₁ : ListRedOp Goals) : ListRedOp Goals :=
   fun G ↦
     match ρ₀ G with
@@ -204,6 +223,7 @@ lemma strictListRedOpSeq_def {Goals : Type u} (ρ₀ ρ₁ : ListRedOp Goals) (G
       | some (_ :: _) => listRedOpSeq ρ₀ ρ₁ G := rfl
 
 /-- Binary reduction-operator composition packaging `strictListRedOpSeq`. -/
+@[expose]
 def strictSeqComposition (Goals : Type u) : RedOpComposition Goals 2 :=
   fun ρs ↦ some (strictListRedOpSeq (ρs 0) (ρs 1))
 
@@ -328,6 +348,7 @@ inductive MultForm (α : Type u) : Type u
 instance {α : Type u} [Inhabited α] : Inhabited (MultForm α) := ⟨.atom default⟩
 
 /-- Number of atomic proposition occurrences in a multiplicative formula. -/
+@[expose]
 def MultForm.atomCount {α : Type u} : MultForm α → ℕ
   | .atom _ => 1
   | .tensor φ₁ φ₂ => φ₁.atomCount + φ₂.atomCount
@@ -406,6 +427,7 @@ theorem MultProves.length_eq_atomCount {α : Type u} {Γ : List (MultForm α)} {
 
 /-- Context-splitting reduction operator at prefix length `k`: reduces `⟨Γ, φ₁.tensor φ₂⟩` to
 `[⟨Γ.take k, φ₁⟩, ⟨Γ.drop k, φ₂⟩]` whenever `k ≤ Γ.length`. -/
+@[expose]
 def tensorSplitOp {α : Type u} (k : ℕ) : ListRedOp (MultSequent α)
   | ⟨Γ, .tensor φ₁ φ₂⟩ =>
     if k ≤ Γ.length then some [⟨Γ.take k, φ₁⟩, ⟨Γ.drop k, φ₂⟩] else none
@@ -432,6 +454,7 @@ theorem tensorSplitOp_tensor {α : Type u} (k : ℕ) (Γ : List (MultForm α))
       if k ≤ Γ.length then some [⟨Γ.take k, φ₁⟩, ⟨Γ.drop k, φ₂⟩] else none := rfl
 
 /-- Atomic identity reduction operator closing `⟨[.atom a], .atom b⟩` to `[]` iff `a = b`. -/
+@[expose]
 def multAxOp {α : Type u} [DecidableEq α] : ListRedOp (MultSequent α)
   | ⟨[.atom a], .atom b⟩ => if a = b then some [] else none
   | _ => none
@@ -490,6 +513,7 @@ theorem multAxOp_eq_some_iff {α : Type u} [DecidableEq α] {G : MultSequent α}
 
 /-- Indexed family of multiplicative reduction operators: `none` applies `multAxOp`, and `some k`
 applies the `k`-prefix context split `tensorSplitOp k`. -/
+@[expose]
 def multSplitAct (α : Type u) [DecidableEq α] : Option ℕ → ListRedOp (MultSequent α)
   | none => multAxOp
   | some k => tensorSplitOp k
@@ -518,6 +542,7 @@ inductive MultSplitRule {α : Type u} : List (MultSequent α) → MultSequent α
       MultSplitRule [⟨Γ₁, φ₁⟩, ⟨Γ₂, φ₂⟩] ⟨Γ₁ ++ Γ₂, .tensor φ₁ φ₂⟩
 
 /-- List-based deductive system on `MultSequent α` generated by `MultSplitRule`. -/
+@[expose]
 def multSplitCalculus (α : Type u) : ListDeductiveSystem (MultSequent α) :=
   ⟨{ p | MultSplitRule p.1 p.2 }⟩
 
@@ -749,6 +774,7 @@ theorem IOProves.out_unique {α : Type u} {Γ O₁ O₂ : List (MultForm α)} {�
 
 /-- Executable input/output reduction function computing the unique residual context `some O`
 satisfying `IOProves Γ φ O` when one exists, and `none` otherwise. -/
+@[expose]
 def ioRun {α : Type u} [DecidableEq α] (Γ : List (MultForm α)) :
     MultForm α → Option (List (MultForm α))
   | .atom a =>
@@ -869,5 +895,572 @@ theorem ex_ioProves_multiplicative :
   cases hs
 
 end InputOutputMethod
+
+/-! ### Commutative (Multiset) Multiplicative Conjunction Splitting and I/O Method -/
+
+section CommutativeMultiplicativeSplitting
+
+/-- Multiset of atomic propositions occurring in a multiplicative formula `φ`. -/
+@[expose]
+def MultForm.atoms {α : Type u} : MultForm α → Multiset (MultForm α)
+  | .atom a => {.atom a}
+  | .tensor φ₁ φ₂ => φ₁.atoms + φ₂.atoms
+
+/-- Evaluation of `MultForm.atoms` on an atomic formula. -/
+@[simp, grind =]
+theorem MultForm.atoms_atom {α : Type u} (a : α) :
+    (MultForm.atom a).atoms = {.atom a} := rfl
+
+/-- Evaluation of `MultForm.atoms` on a multiplicative conjunction. -/
+@[simp, grind =]
+theorem MultForm.atoms_tensor {α : Type u} (φ₁ φ₂ : MultForm α) :
+    (φ₁.tensor φ₂).atoms = φ₁.atoms + φ₂.atoms := rfl
+
+/-- Cardinality of `φ.atoms` equals `φ.atomCount`. -/
+@[simp, grind =]
+theorem MultForm.card_atoms {α : Type u} (φ : MultForm α) :
+    φ.atoms.card = φ.atomCount := by
+  induction φ with
+  | atom _ => rfl
+  | tensor _ _ ih₁ ih₂ =>
+    rw [MultForm.atoms_tensor, Multiset.card_add, ih₁, ih₂, MultForm.atomCount_tensor]
+
+/-- Single-succedent substructural sequent `Γ ⊢ φ` over a commutative multiset context `Γ`
+(with exchange, without weakening or contraction), as in linear logic and multiplicative BI. -/
+@[ext]
+structure CommMultSequent (α : Type u) : Type u where
+  /-- Multiset antecedent context `Γ`. -/
+  antecedent : Multiset (MultForm α)
+  /-- Succedent formula `φ`. -/
+  succedent : MultForm α
+  deriving DecidableEq
+
+/-- `CommMultSequent α` is inhabited whenever `α` is inhabited. -/
+instance {α : Type u} [Inhabited α] : Inhabited (CommMultSequent α) := ⟨⟨0, default⟩⟩
+
+/-- Commutative multiplicative-conjunction derivability `CommMultProves Γ φ` over multiset
+antecedent contexts `Γ`. -/
+inductive CommMultProves {α : Type u} : Multiset (MultForm α) → MultForm α → Prop
+  /-- Atomic identity rule deriving `{.atom a} ⊢ .atom a`. -/
+  | ax (a : α) : CommMultProves {.atom a} (.atom a)
+  /-- Multiplicative conjunction introduction combining `Γ₁ ⊢ φ₁` and `Γ₂ ⊢ φ₂` into
+  `(Γ₁ + Γ₂) ⊢ φ₁.tensor φ₂`. -/
+  | tensorIntro {Γ₁ Γ₂ : Multiset (MultForm α)} {φ₁ φ₂ : MultForm α} :
+      CommMultProves Γ₁ φ₁ → CommMultProves Γ₂ φ₂ → CommMultProves (Γ₁ + Γ₂) (.tensor φ₁ φ₂)
+
+/-- Inversion of `CommMultProves` on an atomic succedent `.atom a`. -/
+@[simp, grind =]
+theorem commMultProves_atom_iff {α : Type u} {Γ : Multiset (MultForm α)} {a : α} :
+    CommMultProves Γ (.atom a) ↔ Γ = {.atom a} := by
+  constructor
+  · intro h
+    cases h
+    rfl
+  · rintro rfl
+    exact CommMultProves.ax a
+
+/-- Inversion of `CommMultProves` on a multiplicative conjunction `.tensor φ₁ φ₂`. -/
+@[simp, grind =]
+theorem commMultProves_tensor_iff {α : Type u} {Γ : Multiset (MultForm α)}
+    {φ₁ φ₂ : MultForm α} :
+    CommMultProves Γ (.tensor φ₁ φ₂) ↔
+      ∃ Γ₁ Γ₂ : Multiset (MultForm α),
+        Γ = Γ₁ + Γ₂ ∧ CommMultProves Γ₁ φ₁ ∧ CommMultProves Γ₂ φ₂ := by
+  constructor
+  · intro h
+    cases h with
+    | tensorIntro h₁ h₂ => exact ⟨_, _, rfl, h₁, h₂⟩
+  · rintro ⟨Γ₁, Γ₂, rfl, h₁, h₂⟩
+    exact CommMultProves.tensorIntro h₁ h₂
+
+/-- Exact multiset characterization: `CommMultProves Γ φ` holds iff `Γ = φ.atoms`. -/
+theorem commMultProves_iff_eq_atoms {α : Type u} {Γ : Multiset (MultForm α)} {φ : MultForm α} :
+    CommMultProves Γ φ ↔ Γ = φ.atoms := by
+  induction φ generalizing Γ with
+  | atom a =>
+    simp [commMultProves_atom_iff]
+  | tensor φ₁ φ₂ ih₁ ih₂ =>
+    rw [commMultProves_tensor_iff, MultForm.atoms_tensor]
+    constructor
+    · rintro ⟨Γ₁, Γ₂, rfl, h₁, h₂⟩
+      rw [ih₁.mp h₁, ih₂.mp h₂]
+    · intro h
+      exact ⟨φ₁.atoms, φ₂.atoms, h, ih₁.mpr rfl, ih₂.mpr rfl⟩
+
+/-- Exact resource-count invariant: every commutative derivation `CommMultProves Γ φ` uses a
+multiset context `Γ` of cardinality `φ.atomCount`. -/
+theorem CommMultProves.card_eq_atomCount {α : Type u} {Γ : Multiset (MultForm α)}
+    {φ : MultForm α} (h : CommMultProves Γ φ) : Γ.card = φ.atomCount := by
+  rw [commMultProves_iff_eq_atoms.mp h, MultForm.card_atoms]
+
+/-- Every ordered derivation `MultProves Γ φ` projects to a commutative derivation
+`CommMultProves (Γ : Multiset (MultForm α)) φ`. -/
+theorem MultProves.toCommMultProves {α : Type u} {Γ : List (MultForm α)} {φ : MultForm α}
+    (h : MultProves Γ φ) : CommMultProves (Γ : Multiset (MultForm α)) φ := by
+  induction h with
+  | ax a => exact CommMultProves.ax a
+  | tensorIntro _ _ ih₁ ih₂ =>
+    rw [← Multiset.coe_add]
+    exact CommMultProves.tensorIntro ih₁ ih₂
+
+/-- Commutative context-splitting reduction operator choosing submultiset `Γ₁`: reduces
+`⟨Γ, φ₁.tensor φ₂⟩` to `[⟨Γ₁, φ₁⟩, ⟨Γ - Γ₁, φ₂⟩]` whenever `Γ₁ ≤ Γ`. -/
+@[expose]
+def commTensorSplitOp {α : Type u} [DecidableEq α] (Γ₁ : Multiset (MultForm α)) :
+    ListRedOp (CommMultSequent α)
+  | ⟨Γ, .tensor φ₁ φ₂⟩ => if Γ₁ ≤ Γ then some [⟨Γ₁, φ₁⟩, ⟨Γ - Γ₁, φ₂⟩] else none
+  | ⟨_, .atom _⟩ => none
+
+/-- Definitional expansion of `commTensorSplitOp`. -/
+lemma commTensorSplitOp_def {α : Type u} [DecidableEq α] (Γ₁ : Multiset (MultForm α))
+    (G : CommMultSequent α) :
+    commTensorSplitOp Γ₁ G =
+      match G with
+      | ⟨Γ, .tensor φ₁ φ₂⟩ => if Γ₁ ≤ Γ then some [⟨Γ₁, φ₁⟩, ⟨Γ - Γ₁, φ₂⟩] else none
+      | ⟨_, .atom _⟩ => none := rfl
+
+/-- Evaluation of `commTensorSplitOp Γ₁` on an atomic succedent. -/
+@[simp, grind =]
+theorem commTensorSplitOp_atom {α : Type u} [DecidableEq α] (Γ₁ Γ : Multiset (MultForm α))
+    (a : α) :
+    commTensorSplitOp Γ₁ ⟨Γ, .atom a⟩ = none := rfl
+
+/-- Evaluation of `commTensorSplitOp Γ₁` on a multiplicative conjunction succedent. -/
+@[simp, grind =]
+theorem commTensorSplitOp_tensor {α : Type u} [DecidableEq α] (Γ₁ Γ : Multiset (MultForm α))
+    (φ₁ φ₂ : MultForm α) :
+    commTensorSplitOp Γ₁ ⟨Γ, .tensor φ₁ φ₂⟩ =
+      if Γ₁ ≤ Γ then some [⟨Γ₁, φ₁⟩, ⟨Γ - Γ₁, φ₂⟩] else none := rfl
+
+/-- Atomic identity reduction operator closing `⟨{.atom a}, .atom a⟩` to `[]`. -/
+@[expose]
+def commMultAxOp {α : Type u} [DecidableEq α] : ListRedOp (CommMultSequent α)
+  | ⟨Γ, .atom b⟩ => if Γ = {.atom b} then some [] else none
+  | ⟨_, .tensor _ _⟩ => none
+
+/-- Definitional expansion of `commMultAxOp`. -/
+lemma commMultAxOp_def {α : Type u} [DecidableEq α] (G : CommMultSequent α) :
+    commMultAxOp G =
+      match G with
+      | ⟨Γ, .atom b⟩ => if Γ = {.atom b} then some [] else none
+      | ⟨_, .tensor _ _⟩ => none := rfl
+
+/-- Evaluation of `commMultAxOp` on an atomic succedent. -/
+@[simp, grind =]
+theorem commMultAxOp_atom {α : Type u} [DecidableEq α] (Γ : Multiset (MultForm α)) (b : α) :
+    commMultAxOp ⟨Γ, .atom b⟩ = if Γ = {.atom b} then some [] else none := rfl
+
+/-- Evaluation of `commMultAxOp` on a multiplicative conjunction succedent. -/
+@[simp, grind =]
+theorem commMultAxOp_tensor {α : Type u} [DecidableEq α] (Γ : Multiset (MultForm α))
+    (φ₁ φ₂ : MultForm α) :
+    commMultAxOp ⟨Γ, .tensor φ₁ φ₂⟩ = none := rfl
+
+/-- Characterization of `commMultAxOp G = some L`. -/
+theorem commMultAxOp_eq_some_iff {α : Type u} [DecidableEq α] {G : CommMultSequent α}
+    {L : List (CommMultSequent α)} :
+    commMultAxOp G = some L ↔ ∃ a : α, G = ⟨{.atom a}, .atom a⟩ ∧ L = [] := by
+  rcases G with ⟨Γ, ψ⟩
+  cases ψ with
+  | tensor φ₁ φ₂ =>
+    simp [commMultAxOp_tensor]
+  | atom b =>
+    rw [commMultAxOp_atom]
+    split_ifs with hΓ
+    · subst hΓ
+      simp [eq_comm]
+    · constructor
+      · intro h
+        cases h
+      · rintro ⟨a, hG, _⟩
+        cases hG
+        exact hΓ rfl
+
+/-- Indexed family of commutative multiplicative reduction operators: `none` applies
+`commMultAxOp`, and `some Γ₁` applies the submultiset split `commTensorSplitOp Γ₁`. -/
+@[expose]
+def commMultSplitAct (α : Type u) [DecidableEq α] :
+    Option (Multiset (MultForm α)) → ListRedOp (CommMultSequent α)
+  | none => commMultAxOp
+  | some Γ₁ => commTensorSplitOp Γ₁
+
+/-- Evaluation of `commMultSplitAct α` at `none`. -/
+@[simp, grind =]
+theorem commMultSplitAct_none (α : Type u) [DecidableEq α] :
+    commMultSplitAct α none = commMultAxOp := rfl
+
+/-- Evaluation of `commMultSplitAct α` at `some Γ₁`. -/
+@[simp, grind =]
+theorem commMultSplitAct_some (α : Type u) [DecidableEq α] (Γ₁ : Multiset (MultForm α)) :
+    commMultSplitAct α (some Γ₁) = commTensorSplitOp Γ₁ := rfl
+
+/-- List-based inference rules for commutative multiplicative conjunction over multisets. -/
+inductive CommMultSplitRule {α : Type u} :
+    List (CommMultSequent α) → CommMultSequent α → Prop
+  /-- Atomic identity rule deriving `⟨{.atom a}, .atom a⟩` from `[]`. -/
+  | ax (a : α) : CommMultSplitRule [] ⟨{.atom a}, .atom a⟩
+  /-- Multiplicative conjunction rule deriving `⟨Γ₁ + Γ₂, φ₁.tensor φ₂⟩` from
+  `[⟨Γ₁, φ₁⟩, ⟨Γ₂, φ₂⟩]`. -/
+  | tensorIntro (Γ₁ Γ₂ : Multiset (MultForm α)) (φ₁ φ₂ : MultForm α) :
+      CommMultSplitRule [⟨Γ₁, φ₁⟩, ⟨Γ₂, φ₂⟩] ⟨Γ₁ + Γ₂, .tensor φ₁ φ₂⟩
+
+/-- List-based deductive system on `CommMultSequent α` generated by `CommMultSplitRule`. -/
+@[expose]
+def commMultSplitCalculus (α : Type u) : ListDeductiveSystem (CommMultSequent α) :=
+  ⟨{ p | CommMultSplitRule p.1 p.2 }⟩
+
+/-- Characterization of `(commMultSplitCalculus α).HasRule`. -/
+@[simp, grind =]
+theorem commMultSplitCalculus_hasRule_iff {α : Type u} {P : List (CommMultSequent α)}
+    {G : CommMultSequent α} :
+    (commMultSplitCalculus α).HasRule P G ↔ CommMultSplitRule P G := Iff.rfl
+
+/-- `commMultSplitCalculus α` is sound with respect to `CommMultProves`. -/
+theorem isSound_commMultSplitCalculus {α : Type u} :
+    (commMultSplitCalculus α).IsSound (fun G ↦ CommMultProves G.antecedent G.succedent) := by
+  rw [ListDeductiveSystem.isSound_iff]
+  intro G hp
+  induction hp with
+  | step hrule _ ih =>
+    rw [commMultSplitCalculus_hasRule_iff] at hrule
+    cases hrule with
+    | ax a => exact CommMultProves.ax a
+    | tensorIntro Γ₁ Γ₂ φ₁ φ₂ =>
+      exact CommMultProves.tensorIntro
+        (ih ⟨Γ₁, φ₁⟩ List.mem_cons_self)
+        (ih ⟨Γ₂, φ₂⟩ (List.mem_cons_of_mem _ List.mem_cons_self))
+
+private theorem provable_commMultSplitCalculus_of_commMultProves {α : Type u}
+    {Γ : Multiset (MultForm α)} {φ : MultForm α} (hm : CommMultProves Γ φ) :
+    (commMultSplitCalculus α).Provable ⟨Γ, φ⟩ := by
+  induction hm with
+  | ax a => exact ListDeductiveSystem.provable_of_nil_rule (.ax a)
+  | @tensorIntro Γ₁ Γ₂ φ₁ φ₂ _ _ ih₁ ih₂ =>
+    refine .step (.tensorIntro Γ₁ Γ₂ φ₁ φ₂) (fun G' hmem ↦ ?_)
+    rcases List.mem_cons.mp hmem with rfl | hmem'
+    · exact ih₁
+    · rw [List.mem_singleton.mp hmem']
+      exact ih₂
+
+/-- `commMultSplitCalculus α` is complete with respect to `CommMultProves`. -/
+theorem isComplete_commMultSplitCalculus {α : Type u} :
+    (commMultSplitCalculus α).IsComplete (fun G ↦ CommMultProves G.antecedent G.succedent) := by
+  rw [ListDeductiveSystem.isComplete_iff]
+  intro ⟨Γ, φ⟩ hm
+  exact provable_commMultSplitCalculus_of_commMultProves hm
+
+/-- `commMultSplitAct α` is operationally faithful for `commMultSplitCalculus α`. -/
+theorem isOpFaithful_commMultSplitAct {α : Type u} [DecidableEq α] :
+    IsOpFaithful (commMultSplitAct α) (commMultSplitCalculus α) := by
+  rw [isOpFaithful_iff]
+  intro ρ G L' hGL'
+  rw [commMultSplitCalculus_hasRule_iff]
+  cases ρ with
+  | none =>
+    rw [commMultSplitAct_none, commMultAxOp_eq_some_iff] at hGL'
+    rcases hGL' with ⟨a, rfl, rfl⟩
+    exact .ax a
+  | some Γ₁ =>
+    rw [commMultSplitAct_some] at hGL'
+    rcases G with ⟨Γ, ψ⟩
+    cases ψ with
+    | atom a => simp at hGL'
+    | tensor φ₁ φ₂ =>
+      rw [commTensorSplitOp_tensor] at hGL'
+      split_ifs at hGL' with hle
+      cases hGL'
+      have h : CommMultSplitRule [⟨Γ₁, φ₁⟩, ⟨Γ - Γ₁, φ₂⟩]
+          ⟨Γ₁ + (Γ - Γ₁), .tensor φ₁ φ₂⟩ :=
+        .tensorIntro Γ₁ (Γ - Γ₁) φ₁ φ₂
+      rwa [Multiset.add_comm, Multiset.sub_add_cancel hle] at h
+
+/-- `commMultSplitAct α` is operationally adequate for `commMultSplitCalculus α`. -/
+theorem isOpAdequate_commMultSplitAct {α : Type u} [DecidableEq α] :
+    IsOpAdequate (commMultSplitAct α) (commMultSplitCalculus α) := by
+  rw [isOpAdequate_iff]
+  intro G L' hrule
+  rw [commMultSplitCalculus_hasRule_iff] at hrule
+  cases hrule with
+  | ax a => exact ⟨none, by simp⟩
+  | tensorIntro Γ₁ Γ₂ φ₁ φ₂ =>
+    refine ⟨some Γ₁, ?_⟩
+    simp only [commMultSplitAct_some, commTensorSplitOp_tensor,
+      Multiset.le_add_right, ↓reduceIte]
+    rw [Multiset.add_comm Γ₁ Γ₂, Multiset.add_sub_cancel_right]
+
+/-- Operational soundness of `commMultSplitAct α` relative to `CommMultProves`. -/
+theorem isOpSound_commMultSplitAct {α : Type u} [DecidableEq α] :
+    IsOpSound (commMultSplitAct α) (fun G ↦ CommMultProves G.antecedent G.succedent) :=
+  opSound_of_isOpFaithful isSound_commMultSplitCalculus isOpFaithful_commMultSplitAct
+
+/-- Operational completeness of `commMultSplitAct α` relative to `CommMultProves`. -/
+theorem isOpComplete_commMultSplitAct {α : Type u} [DecidableEq α] :
+    IsOpComplete (commMultSplitAct α) (fun G ↦ CommMultProves G.antecedent G.succedent) :=
+  opComplete_of_isOpAdequate isComplete_commMultSplitCalculus isOpAdequate_commMultSplitAct
+
+/-- Operational soundness and completeness equivalence for commutative multiset contexts:
+`OpLargeStep (commMultSplitAct α) [⟨Γ, φ⟩] []` holds if and only if `CommMultProves Γ φ`. -/
+theorem opLargeStep_commMultSplitAct_iff_commMultProves {α : Type u} [DecidableEq α]
+    {Γ : Multiset (MultForm α)} {φ : MultForm α} :
+    OpLargeStep (commMultSplitAct α) [⟨Γ, φ⟩] [] ↔ CommMultProves Γ φ :=
+  ⟨isOpSound_commMultSplitAct ⟨Γ, φ⟩, isOpComplete_commMultSplitAct ⟨Γ, φ⟩⟩
+
+private theorem opLargeStep_commMultSplitAct_nil_of_mem {α : Type u} [DecidableEq α]
+    {S : List (CommMultSequent α)} (hred : OpLargeStep (commMultSplitAct α) S [])
+    {G : CommMultSequent α} (hG : G ∈ S) :
+    CommMultProves G.antecedent G.succedent :=
+  isSound_commMultSplitCalculus G
+    (provable_of_opLargeStep_nil isOpFaithful_commMultSplitAct hred G hG)
+
+/-- Concrete commutative split-choice sensitivity witness on the swapped multiset context
+`Γ = ↑[.atom 1, .atom 0]` and `φ = (.atom 0).tensor (.atom 1)`: choosing `Γ₁ = {.atom 0}` yields a
+valid derivation closing to `[]`, whereas choosing `Γ₁ = {.atom 1}` or `Γ₁ = 0` yields dead-end
+subgoals requiring backtracking. -/
+theorem ex_commMultiplicative_split_choice :
+    let Γ : Multiset (MultForm ℕ) := ↑[MultForm.atom 1, .atom 0]
+    let G : CommMultSequent ℕ := ⟨Γ, (MultForm.atom 0).tensor (.atom 1)⟩
+    let S₁ : List (CommMultSequent ℕ) := [⟨{.atom 0}, .atom 0⟩, ⟨{.atom 1}, .atom 1⟩]
+    let Sbad : List (CommMultSequent ℕ) := [⟨{.atom 1}, .atom 0⟩, ⟨{.atom 0}, .atom 1⟩]
+    let S₀ : List (CommMultSequent ℕ) := [⟨0, .atom 0⟩, ⟨Γ, .atom 1⟩]
+    commTensorSplitOp ({.atom 0} : Multiset (MultForm ℕ)) G = some S₁ ∧
+      OpLargeStep (commMultSplitAct ℕ) S₁ [] ∧
+      OpLargeStep (commMultSplitAct ℕ) [G] [] ∧
+      commTensorSplitOp ({.atom 1} : Multiset (MultForm ℕ)) G = some Sbad ∧
+      ¬ OpLargeStep (commMultSplitAct ℕ) Sbad [] ∧
+      commTensorSplitOp (0 : Multiset (MultForm ℕ)) G = some S₀ ∧
+      ¬ OpLargeStep (commMultSplitAct ℕ) S₀ [] := by
+  intro Γ G S₁ Sbad S₀
+  have hle0 : ({.atom 0} : Multiset (MultForm ℕ)) ≤ Γ := by
+    change ({.atom 0} : Multiset (MultForm ℕ)) ≤ .atom 1 ::ₘ {.atom 0}
+    exact Multiset.le_cons_self _ _
+  have hsub0 : Γ - ({.atom 0} : Multiset (MultForm ℕ)) = {.atom 1} := by
+    change (MultForm.atom 1 ::ₘ ({.atom 0} : Multiset (MultForm ℕ))) - {.atom 0} = {.atom 1}
+    rw [Multiset.sub_singleton, Multiset.erase_cons_tail _ (by decide), Multiset.erase_singleton]
+    rfl
+  have hsplit1 : commTensorSplitOp ({.atom 0} : Multiset (MultForm ℕ)) G = some S₁ := by
+    simp only [G, S₁, commTensorSplitOp_tensor, hle0, ↓reduceIte, hsub0]
+  have hle1 : ({.atom 1} : Multiset (MultForm ℕ)) ≤ Γ := by
+    change ({.atom 1} : Multiset (MultForm ℕ)) ≤ .atom 1 ::ₘ {.atom 0}
+    rw [← Multiset.singleton_add]
+    exact Multiset.le_add_right _ _
+  have hsub1 : Γ - ({.atom 1} : Multiset (MultForm ℕ)) = {.atom 0} := by
+    change (MultForm.atom 1 ::ₘ ({.atom 0} : Multiset (MultForm ℕ))) - {.atom 1} = {.atom 0}
+    rw [Multiset.sub_singleton, Multiset.erase_cons_head]
+  have hsplitBad : commTensorSplitOp ({.atom 1} : Multiset (MultForm ℕ)) G = some Sbad := by
+    simp only [G, Sbad, commTensorSplitOp_tensor, hle1, ↓reduceIte, hsub1]
+  have hsplit0 : commTensorSplitOp (0 : Multiset (MultForm ℕ)) G = some S₀ := by
+    simp [G, S₀, Multiset.zero_le]
+  have hclose : OpSmallStep (commMultSplitAct ℕ) S₁ [] :=
+    OpSmallStep.append
+      (S₁ := ([⟨{.atom 0}, .atom 0⟩] : List (CommMultSequent ℕ))) (S₁' := [])
+      (S₂ := ([⟨{.atom 1}, .atom 1⟩] : List (CommMultSequent ℕ))) (S₂' := [])
+      (OpSmallStep.single (ρ := none) (by simp))
+      (OpSmallStep.single (ρ := none) (by simp))
+  have hS₁ : OpLargeStep (commMultSplitAct ℕ) S₁ [] := OpLargeStep.single hclose
+  have hG : OpLargeStep (commMultSplitAct ℕ) [G] [] :=
+    OpLargeStep.head
+      (OpSmallStep.single (ρ := some ({MultForm.atom 0} : Multiset (MultForm ℕ)))
+        (by simpa [commMultSplitAct_some] using hsplit1))
+      hS₁
+  refine ⟨hsplit1, hS₁, hG, hsplitBad, ?_, hsplit0, ?_⟩
+  · intro hbad
+    have hp : CommMultProves ({.atom 1} : Multiset (MultForm ℕ)) (.atom 0) :=
+      opLargeStep_commMultSplitAct_nil_of_mem hbad List.mem_cons_self
+    rw [commMultProves_atom_iff] at hp
+    have hmem : MultForm.atom 1 ∈ ({.atom 0} : Multiset (MultForm ℕ)) := by
+      rw [← hp]
+      exact Multiset.mem_singleton_self _
+    simp at hmem
+  · intro h0
+    have hp : CommMultProves (0 : Multiset (MultForm ℕ)) (.atom 0) :=
+      opLargeStep_commMultSplitAct_nil_of_mem h0 List.mem_cons_self
+    have hcard := hp.card_eq_atomCount
+    simp at hcard
+
+end CommutativeMultiplicativeSplitting
+
+section CommutativeInputOutputMethod
+
+/-- Commutative Hodas–Miller input/output proof-search relation `CommIOProves Γ φ O`: given
+input multiset context `Γ` and formula `φ`, consumes a submultiset deriving `φ` and outputs the
+residual multiset `O`. -/
+inductive CommIOProves {α : Type u} :
+    Multiset (MultForm α) → MultForm α → Multiset (MultForm α) → Prop
+  /-- Atomic step consuming `.atom a` from `{.atom a} + Δ` and outputting slack `Δ`. -/
+  | ax (a : α) (Δ : Multiset (MultForm α)) : CommIOProves ({.atom a} + Δ) (.atom a) Δ
+  /-- Multiplicative conjunction step sending all of `Γ` into `φ₁` to obtain intermediate slack
+  `Δ`, then passing `Δ` into `φ₂` to obtain final slack `O`. -/
+  | tensorIntro {Γ Δ O : Multiset (MultForm α)} {φ₁ φ₂ : MultForm α} :
+      CommIOProves Γ φ₁ Δ → CommIOProves Δ φ₂ O → CommIOProves Γ (.tensor φ₁ φ₂) O
+
+/-- Inversion of `CommIOProves` on an atomic formula `.atom a`. -/
+@[simp, grind =]
+theorem commIOProves_atom_iff {α : Type u} {Γ O : Multiset (MultForm α)} {a : α} :
+    CommIOProves Γ (.atom a) O ↔ Γ = {.atom a} + O := by
+  constructor
+  · intro h
+    cases h
+    rfl
+  · rintro rfl
+    exact CommIOProves.ax a O
+
+/-- Inversion of `CommIOProves` on a multiplicative conjunction `.tensor φ₁ φ₂`. -/
+@[simp, grind =]
+theorem commIOProves_tensor_iff {α : Type u} {Γ O : Multiset (MultForm α)}
+    {φ₁ φ₂ : MultForm α} :
+    CommIOProves Γ (.tensor φ₁ φ₂) O ↔
+      ∃ Δ : Multiset (MultForm α), CommIOProves Γ φ₁ Δ ∧ CommIOProves Δ φ₂ O := by
+  constructor
+  · intro h
+    cases h with
+    | tensorIntro h₁ h₂ => exact ⟨_, h₁, h₂⟩
+  · rintro ⟨Δ, h₁, h₂⟩
+    exact CommIOProves.tensorIntro h₁ h₂
+
+/-- Exact slack decomposition in commutative contexts: `CommIOProves Γ φ O` holds iff `Γ` splits as
+`Γ₁ + O` where `CommMultProves Γ₁ φ`. -/
+theorem commIOProves_iff_exists_add {α : Type u} {Γ O : Multiset (MultForm α)} {φ : MultForm α} :
+    CommIOProves Γ φ O ↔ ∃ Γ₁ : Multiset (MultForm α), Γ = Γ₁ + O ∧ CommMultProves Γ₁ φ := by
+  constructor
+  · intro h
+    induction h with
+    | ax a Δ => exact ⟨{.atom a}, rfl, CommMultProves.ax a⟩
+    | tensorIntro _ _ ih₁ ih₂ =>
+      rcases ih₁ with ⟨Γ₁, rfl, hm₁⟩
+      rcases ih₂ with ⟨Γ₂, rfl, hm₂⟩
+      exact ⟨Γ₁ + Γ₂, (Multiset.add_assoc Γ₁ Γ₂ _).symm, CommMultProves.tensorIntro hm₁ hm₂⟩
+  · rintro ⟨Γ₁, rfl, hm⟩
+    induction hm generalizing O with
+    | ax a => exact CommIOProves.ax a O
+    | @tensorIntro Δ₁ Δ₂ φ₁ φ₂ _ _ ih₁ ih₂ =>
+      rw [Multiset.add_assoc]
+      exact CommIOProves.tensorIntro (ih₁ (O := Δ₂ + O)) (ih₂ (O := O))
+
+/-- Exact atomic-multiset characterization of `CommIOProves`: `CommIOProves Γ φ O` holds iff
+`Γ = φ.atoms + O`. -/
+theorem commIOProves_iff_eq_atoms_add {α : Type u} {Γ O : Multiset (MultForm α)}
+    {φ : MultForm α} :
+    CommIOProves Γ φ O ↔ Γ = φ.atoms + O := by
+  rw [commIOProves_iff_exists_add]
+  constructor
+  · rintro ⟨Γ₁, rfl, hm⟩
+    rw [commMultProves_iff_eq_atoms.mp hm]
+  · intro h
+    exact ⟨φ.atoms, h, commMultProves_iff_eq_atoms.mpr rfl⟩
+
+/-- Explicit residual-slack formula: whenever `CommIOProves Γ φ O` holds, `O = Γ - φ.atoms`. -/
+theorem CommIOProves.out_eq_sub {α : Type u} [DecidableEq α] {Γ O : Multiset (MultForm α)}
+    {φ : MultForm α} (h : CommIOProves Γ φ O) : O = Γ - φ.atoms := by
+  have hEq := commIOProves_iff_eq_atoms_add.mp h
+  exact Multiset.eq_sub_of_add_eq ((Multiset.add_comm O φ.atoms).trans hEq.symm)
+
+/-- Deterministic slack uniqueness in commutative contexts: `O` is uniquely determined by `Γ` and
+`φ`. -/
+theorem CommIOProves.out_unique {α : Type u} {Γ O₁ O₂ : Multiset (MultForm α)} {φ : MultForm α}
+    (h₁ : CommIOProves Γ φ O₁) (h₂ : CommIOProves Γ φ O₂) : O₁ = O₂ := by
+  have e₁ := commIOProves_iff_eq_atoms_add.mp h₁
+  have e₂ := commIOProves_iff_eq_atoms_add.mp h₂
+  exact Multiset.add_right_inj.mp (e₁.symm.trans e₂)
+
+/-- Executable commutative Hodas–Miller input/output evaluator: consumes a matching atom anywhere
+in the multiset `Γ` via `Multiset.erase` and threads the remaining multiset across `.tensor`. -/
+@[expose]
+def commIORun {α : Type u} [DecidableEq α] (Γ : Multiset (MultForm α)) :
+    MultForm α → Option (Multiset (MultForm α))
+  | .atom a => if .atom a ∈ Γ then some (Γ.erase (.atom a)) else none
+  | .tensor φ₁ φ₂ => (commIORun Γ φ₁).bind (fun Δ ↦ commIORun Δ φ₂)
+
+/-- Definitional expansion of `commIORun`. -/
+lemma commIORun_def {α : Type u} [DecidableEq α] (Γ : Multiset (MultForm α)) (φ : MultForm α) :
+    commIORun Γ φ =
+      match φ with
+      | .atom a => if .atom a ∈ Γ then some (Γ.erase (.atom a)) else none
+      | .tensor φ₁ φ₂ => (commIORun Γ φ₁).bind (fun Δ ↦ commIORun Δ φ₂) := by
+  cases φ <;> rfl
+
+/-- Evaluation of `commIORun` on an atomic formula `.atom a`. -/
+@[simp, grind =]
+theorem commIORun_atom {α : Type u} [DecidableEq α] (Γ : Multiset (MultForm α)) (a : α) :
+    commIORun Γ (.atom a) = if .atom a ∈ Γ then some (Γ.erase (.atom a)) else none := rfl
+
+/-- Evaluation of `commIORun` on a multiplicative conjunction `.tensor φ₁ φ₂`. -/
+@[simp, grind =]
+theorem commIORun_tensor {α : Type u} [DecidableEq α] (Γ : Multiset (MultForm α))
+    (φ₁ φ₂ : MultForm α) :
+    commIORun Γ (.tensor φ₁ φ₂) = (commIORun Γ φ₁).bind (fun Δ ↦ commIORun Δ φ₂) := rfl
+
+/-- Exact correctness of `commIORun`: `commIORun Γ φ = some O` holds iff `CommIOProves Γ φ O`. -/
+@[simp, grind =]
+theorem commIORun_eq_some_iff {α : Type u} [DecidableEq α] {Γ O : Multiset (MultForm α)}
+    {φ : MultForm α} :
+    commIORun Γ φ = some O ↔ CommIOProves Γ φ O := by
+  induction φ generalizing Γ O with
+  | atom a =>
+    rw [commIORun_atom, commIOProves_atom_iff]
+    split_ifs with hmem
+    · simp only [Option.some.injEq]
+      rw [Multiset.add_comm {.atom a} O]
+      constructor
+      · intro h
+        subst h
+        rw [Multiset.add_comm, Multiset.singleton_add]
+        exact (Multiset.cons_erase hmem).symm
+      · intro h
+        exact (Multiset.add_singleton_eq_iff.mp h.symm).2.symm
+    · constructor
+      · intro h
+        cases h
+      · intro h
+        have hm : MultForm.atom a ∈ Γ := by
+          rw [h]
+          exact Multiset.mem_add.mpr (Or.inl (Multiset.mem_singleton_self _))
+        exact False.elim (hmem hm)
+  | tensor φ₁ φ₂ ih₁ ih₂ =>
+    rw [commIORun_tensor, Option.bind_eq_some_iff, commIOProves_tensor_iff]
+    constructor
+    · rintro ⟨Δ, h₁, h₂⟩
+      exact ⟨Δ, ih₁.mp h₁, ih₂.mp h₂⟩
+    · rintro ⟨Δ, h₁, h₂⟩
+      exact ⟨Δ, ih₁.mpr h₁, ih₂.mpr h₂⟩
+
+/-- Soundness and completeness of commutative Hodas–Miller input/output proof search:
+`CommIOProves Γ φ 0` holds iff `CommMultProves Γ φ`. -/
+@[simp, grind =]
+theorem commIOProves_zero_iff_commMultProves {α : Type u} {Γ : Multiset (MultForm α)}
+    {φ : MultForm α} :
+    CommIOProves Γ φ 0 ↔ CommMultProves Γ φ := by
+  rw [commIOProves_iff_eq_atoms_add, Multiset.add_zero, commMultProves_iff_eq_atoms]
+
+/-- Decision equivalence for `commIORun`: `commIORun Γ φ = some 0` holds iff
+`CommMultProves Γ φ`. -/
+theorem commIORun_eq_some_zero_iff_commMultProves {α : Type u} [DecidableEq α]
+    {Γ : Multiset (MultForm α)} {φ : MultForm α} :
+    commIORun Γ φ = some 0 ↔ CommMultProves Γ φ :=
+  commIORun_eq_some_iff.trans commIOProves_zero_iff_commMultProves
+
+/-- Concrete commutative Hodas–Miller witness on the swapped context `↑[.atom 1, .atom 0]` and
+`(.atom 0).tensor (.atom 1)`: unlike the ordered fragment (`ex_ioProves_multiplicative`), exchange
+allows the first branch to consume `.atom 0` leaving slack `{.atom 1}`, and the second branch to
+consume `.atom 1` leaving `0`. -/
+theorem ex_commIOProves_multiplicative :
+    let Γ : Multiset (MultForm ℕ) := ↑[MultForm.atom 1, .atom 0]
+    let φ : MultForm ℕ := (MultForm.atom 0).tensor (.atom 1)
+    CommIOProves Γ (.atom 0) {.atom 1} ∧
+      CommIOProves {.atom 1} (.atom 1) 0 ∧
+      CommIOProves Γ φ 0 ∧
+      commIORun Γ φ = some 0 ∧
+      CommMultProves Γ φ := by
+  intro Γ φ
+  have hEq : Γ = ({.atom 0} : Multiset (MultForm ℕ)) + {.atom 1} := by
+    change (MultForm.atom 1 ::ₘ ({.atom 0} : Multiset (MultForm ℕ))) = .atom 0 ::ₘ {.atom 1}
+    rw [← Multiset.singleton_add, ← Multiset.singleton_add, Multiset.add_comm]
+  have h₁ : CommIOProves Γ (.atom 0) {.atom 1} := hEq ▸ CommIOProves.ax 0 {.atom 1}
+  have h₂ : CommIOProves {.atom 1} (.atom 1) 0 := by
+    simpa only [Multiset.add_zero] using CommIOProves.ax 1 (0 : Multiset (MultForm ℕ))
+  have h₁₂ : CommIOProves Γ φ 0 := CommIOProves.tensorIntro h₁ h₂
+  have hrun : commIORun Γ φ = some 0 := commIORun_eq_some_iff.mpr h₁₂
+  exact ⟨h₁, h₂, h₁₂, hrun, commIOProves_zero_iff_commMultProves.mp h₁₂⟩
+
+end CommutativeInputOutputMethod
 
 end Papers.arxiv_2412_14758

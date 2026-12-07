@@ -1,8 +1,10 @@
-# Obligations and Permissions, Algebraically (`arXiv:2403.03148v1`)
+# Obligations and Permissions, Algebraically (`arXiv:2403.03148v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 This directory contains a Lean 4 formalization of the preprint *Obligations and permissions,
 algebraically* by Andrea De Domenico, Ali Farjami, Krishna Manoorkar, Alessandra Palmigiano, Mattia
-Panettiere, and Xiaolong Wang (`arXiv:2403.03148v1`). All definitions, lemmas, propositions,
+Panettiere, and Xiaolong Wang (`arXiv:2403.03148v2`). All definitions, lemmas, propositions,
 theorems, corollaries, and counterexample witnesses in `Papers.arxiv_2403_03148` are verified
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no custom axioms or
 external megatheorems.
@@ -11,9 +13,9 @@ external megatheorems.
 
 The notes below record statement discrepancies identified while formalizing *Obligations and
 permissions, algebraically* by Andrea De Domenico, Ali Farjami, Krishna Manoorkar, Alessandra
-Palmigiano, Mattia Panettiere, and Xiaolong Wang (`arXiv:2403.03148v1`,
+Palmigiano, Mattia Panettiere, and Xiaolong Wang (`arXiv:2403.03148v2`,
 `manuscript.tex`). Each item below cites the compiled location in
-`arXiv:2403.03148v1`, gives a counterexample verified in Lean 4 under all standing and local
+`arXiv:2403.03148v2`, gives a counterexample verified in Lean 4 under all standing and local
 assumptions of the paper, and points to the amended theorem proved in `Papers/arxiv_2403_03148/`.
 
 ---
@@ -228,14 +230,14 @@ assumptions of the paper, and points to the amended theorem proved in `Papers/ar
 - **Title**: *Obligations and permissions, algebraically*
 - **Author(s)**: Andrea De Domenico, Ali Farjami, Krishna Manoorkar, Alessandra Palmigiano, Mattia Panettiere, Xiaolong Wang
 - **Copyright**: Copyright © 2024 Andrea De Domenico, Ali Farjami, Krishna Manoorkar, Alessandra Palmigiano, Mattia Panettiere, Xiaolong Wang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2403.03148 (`arXiv:2403.03148`, version `arXiv:2403.03148v1`, submitted 2024-03-05); arXiv math.LO (2024)
+- **Source**: https://arxiv.org/abs/2403.03148 (`arXiv:2403.03148`, version `arXiv:2403.03148v2`, submitted 2024-03-05); arXiv math.LO (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope & Architecture
 
-The formalization covers Sections 2–6 and Appendix A of `arXiv:2403.03148v1`, building on upstream
+The formalization covers Sections 2–6 and Appendix A of `arXiv:2403.03148v2`, building on upstream
 carriers in `Mathlib` and `PaperLib` (`FirstOrder.Language.Term`, `FirstOrder.Language.Congruence`,
 `FirstOrder.Language.classHSP`, `MatrixLogic.SetFmlaRelation`,
 `BooleanContactAlgebra.IsContactRelation`, `TopologicalSpace.RegularCloseds.contact`,
@@ -261,5 +263,5 @@ extension theory in `PaperLib.Order.Lattice.CanonicalExtension.{Defs,Basic,Negat
 | `LogicErrataCounterexamples.lean` | §2.1–§3.4, App. A | Counterexamples accompanying `## Formalization Notes` for Cor. A.12, Prop. 2.3 (even cases without `¬_Il`), and Cor. 3.14 (without involutive negation). |
 | `ErrataCounterexamples.lean` | §3.1, §4–§6.3 | Counterexamples accompanying `## Formalization Notes` for literal `(SL2)`, Cor. 4.6 under definedness alone, Prop. 5.1(4)(i)/5.1(5)(i) without involutivity, Prop. 6.1(5)–(6) without `(AND)`, and Prop. 6.13(ii)–(iii). |
 
-See `## Formalization Notes` for detailed formalization notes on statement discrepancies in `arXiv:2403.03148v1`,
+See `## Formalization Notes` for detailed formalization notes on statement discrepancies in `arXiv:2403.03148v2`,
 their amended statements, and the corresponding counterexample declarations.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Serena Dipierro, Enrico Valdinoci, Glen
    Wheeler, Valentina-Mira Wheeler, "A simple but effective bushfire model: analysis and
-   real-time simulations", arXiv:2402.15753 (v1), https://arxiv.org/abs/2402.15753. Original
+   real-time simulations", arXiv:2402.15753 (v2), https://arxiv.org/abs/2402.15753. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_2402_15753.Model
 
 Formalization of the main hybrid geometric front-velocity formula in Section 3 (and Section 4)
 of Serena Dipierro, Enrico Valdinoci, Glen Wheeler, and Valentina-Mira Wheeler, *A simple but
-effective bushfire model: analysis and real-time simulations* (`arXiv:2402.15753v1`), together
+effective bushfire model: analysis and real-time simulations* (`arXiv:2402.15753v2`), together
 with:
 1. the sharp normal-velocity theorem proving the normalized formula deduced on lines 403–407 of
    `paper1b.tex`,
@@ -49,7 +49,7 @@ with:
   which `-∂_t γ(0, 0) ≠ displayedFrontVelocity ...`.
 
 ## Source correspondence
-- `paper1b.tex` (`arXiv:2402.15753v1`, Sections 3–4):
+- `paper1b.tex` (`arXiv:2402.15753v2`, Sections 3–4):
   - Equation (3.1) and lines 401–408: `extUnitNormal`, `frontNormalVelocity`,
     `displayedFrontVelocity`, `windConvectionTerm_div_norm_gradient`,
     `neg_partialT_gamma_eq_frontNormalVelocity`,

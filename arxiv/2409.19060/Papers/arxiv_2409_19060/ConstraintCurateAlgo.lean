@@ -28,7 +28,7 @@ public section
 # Full Dynamic Constraint-Based CURATE Algorithm (`online_CURATE_algo`)
 
 Formalizes the two-phase PC workflow (`main.tex:205–206`, Figure 1) and dynamic Algorithm 1
-(`\label{online_CURATE_algo}`, `main.tex:285–311`) of Bhattacharjee and Tandon (2024),
+(`main.tex:285–311`) of Bhattacharjee and Tandon (2024),
 *CURATE: Scaling-up Differentially Private Causal Graph Discovery* (`arXiv:2409.19060v1`).
 -/
 
@@ -69,6 +69,12 @@ noncomputable def pcSkeletonChain {d : ℕ}
 @[simp] theorem pcSkeletonChain_zero {d : ℕ}
     (stepKeep : (i : ℕ) → SimpleGraph (Fin d) → Sym2 (Fin d) × Finset (Fin d) → Bool) :
     pcSkeletonChain stepKeep 0 = ⊤ := by rfl
+
+theorem pcSkeletonChain_succ {d : ℕ}
+    (stepKeep : (i : ℕ) → SimpleGraph (Fin d) → Sym2 (Fin d) × Finset (Fin d) → Bool) (i : ℕ) :
+    pcSkeletonChain stepKeep (i + 1) =
+      let G := pcSkeletonChain stepKeep i; let _ := Classical.decRel G.Adj
+      pcSkeletonUpdateStep G i (stepKeep i G) := by rfl
 
 theorem pcSkeletonChain_succ_le {d : ℕ}
     (stepKeep : (i : ℕ) → SimpleGraph (Fin d) → Sym2 (Fin d) × Finset (Fin d) → Bool) (i : ℕ) :
@@ -113,11 +119,22 @@ def IsPCVStructureWing {d : ℕ} (G : SimpleGraph (Fin d))
   ∃ w : Fin d, G.Adj w v ∧ u ≠ w ∧ ¬ G.Adj u w ∧
     ∃ S : Finset (Fin d), sep s(u, w) = some S ∧ v ∉ S
 
+lemma isPCVStructureWing_iff {d : ℕ} (G : SimpleGraph (Fin d))
+    (sep : Sym2 (Fin d) → Option (Finset (Fin d))) (u v : Fin d) :
+    IsPCVStructureWing G sep u v ↔
+      ∃ w : Fin d, G.Adj w v ∧ u ≠ w ∧ ¬ G.Adj u w ∧
+        ∃ S : Finset (Fin d), sep s(u, w) = some S ∧ v ∉ S := by rfl
+
 /-- Deterministic PC orientation phase (`main.tex:206`, Figure 1): orients unshielded triples
 `a - c - b` with `c ∉ sep s(a, b)` into `a → c ← b` and leaves other edges bidirected. -/
 def pcOrientSkeleton {d : ℕ} (G : SimpleGraph (Fin d))
     (sep : Sym2 (Fin d) → Option (Finset (Fin d))) : Digraph (Fin d) where
   Adj u v := G.Adj u v ∧ (IsPCVStructureWing G sep u v ∨ ¬ IsPCVStructureWing G sep v u)
+
+lemma pcOrientSkeleton_adj {d : ℕ} (G : SimpleGraph (Fin d))
+    (sep : Sym2 (Fin d) → Option (Finset (Fin d))) (u v : Fin d) :
+    (pcOrientSkeleton G sep).Adj u v ↔
+      G.Adj u v ∧ (IsPCVStructureWing G sep u v ∨ ¬ IsPCVStructureWing G sep v u) := by rfl
 
 theorem pcOrientSkeleton_le_toDigraph {d : ℕ} (G : SimpleGraph (Fin d))
     (sep : Sym2 (Fin d) → Option (Finset (Fin d))) :
@@ -158,7 +175,7 @@ end PCSkeletonAndOrientation
 
 section OPTMinimizerViaEdgeCount
 
-/-- **Existence of an `OPT` Minimizer via Surviving Edge Count** (`\label{prberreq}`,
+/-- **Existence of an `OPT` Minimizer via Surviving Edge Count** (Equation `(3)`,
 `main.tex:256–264`): derives `0 < edgeAwareTestBound (e i) d i` from `0 < e i ∧ i ≤ d - 2`. -/
 theorem exists_curateOpt_minimizer_of_edgeCount
     {i d : ℕ} {e : ℕ → ℕ} {c₁ c₂ : ℕ → ℝ} {T β₁ β₂ Δ₁ εTot δ' : ℝ}
@@ -187,6 +204,10 @@ abbrev OnlineCurateOrderOut (W : Type*) (d j : ℕ) := Bool × (Fin (agnosticTes
 def padOrderOutcomes {W : Type*} {t : ℕ} (M : ℕ) (w₀ : W) (v : Fin t → W) :
     Bool × (Fin M → W) := (true, fun idx ↦ if h : idx.1 < t then v ⟨idx.1, h⟩ else w₀)
 
+lemma padOrderOutcomes_def {W : Type*} {t : ℕ} (M : ℕ) (w₀ : W) (v : Fin t → W) :
+    padOrderOutcomes M w₀ v =
+      (true, fun idx ↦ if h : idx.1 < t then v ⟨idx.1, h⟩ else w₀) := by rfl
+
 lemma measurable_padOrderOutcomes {W : Type*} [MeasurableSpace W] (t M : ℕ) (w₀ : W) :
     Measurable (padOrderOutcomes (t := t) M w₀) := by
   refine Measurable.prodMk measurable_const (measurable_pi_iff.mpr fun idx ↦ ?_)
@@ -199,24 +220,32 @@ def curatePrefixHistory {Y : ℕ → Type*} {m : ℕ} (hist : OrderHistory Y m)
     {j : ℕ} (hj : j ≤ m) : OrderHistory Y j :=
   fun r : Fin j ↦ hist ⟨r.1, Nat.lt_of_lt_of_le r.2 hj⟩
 
+lemma curatePrefixHistory_def {Y : ℕ → Type*} {m : ℕ} (hist : OrderHistory Y m)
+    {j : ℕ} (hj : j ≤ m) :
+    curatePrefixHistory hist hj =
+      fun r : Fin j ↦ hist ⟨r.1, Nat.lt_of_lt_of_le r.2 hj⟩ := by rfl
+
 section FilterDefs
 
 variable {W : Type*} {d : ℕ} (tNat : (j : ℕ) → OrderHistory (OnlineCurateOrderOut W d) j → ℕ)
   (εSched : (j : ℕ) → OrderHistory (OnlineCurateOrderOut W d) j → ℝ) (δ δ' εTot δTot : ℝ)
 
-/-- Recursive privacy-filter state `(stepEps, stepDelta, canRun)` at order `j` (`main.tex:305–309`).
--/
+/-- Recursive latching privacy-filter state `(stepEps, stepDelta, canRun)` at order `j`
+(`main.tex:305–309`). Once any earlier order halts (`false`), all subsequent orders remain
+halted (`false`). -/
 noncomputable def onlineCurateBudgetState :
     (j : ℕ) → OrderHistory (OnlineCurateOrderOut W d) j → ℝ × ℝ × Bool
   | j, prevO =>
+    let prevCanRun := ∀ r : Fin j,
+      (onlineCurateBudgetState r.1 (curatePrefixHistory prevO (Nat.le_of_lt r.2))).2.2 = true
     let usedEps := ∑ r : Fin j,
       (onlineCurateBudgetState r.1 (curatePrefixHistory prevO (Nat.le_of_lt r.2))).1
     let usedDelta := ∑ r : Fin j,
       (onlineCurateBudgetState r.1 (curatePrefixHistory prevO (Nat.le_of_lt r.2))).2.1
     let sEps := orderCurateEps (tNat j prevO : ℝ) (εSched j prevO) δ'
     let sDelta := orderCurateDelta (tNat j prevO : ℝ) δ δ'
-    @ite _ (usedEps + sEps ≤ εTot ∧ usedDelta + sDelta < δTot) (Classical.propDecidable _)
-      (sEps, sDelta, true) (0, 0, false)
+    @ite _ (prevCanRun ∧ usedEps + sEps ≤ εTot ∧ usedDelta + sDelta < δTot)
+      (Classical.propDecidable _) (sEps, sDelta, true) (0, 0, false)
 termination_by j => j
 decreasing_by all_goals simp_wf
 
@@ -224,14 +253,26 @@ decreasing_by all_goals simp_wf
 noncomputable def onlineCurateStepEps (j : ℕ) (prevO : OrderHistory (OnlineCurateOrderOut W d) j) :
     ℝ := (onlineCurateBudgetState tNat εSched δ δ' εTot δTot j prevO).1
 
+lemma onlineCurateStepEps_def (j : ℕ) (prevO : OrderHistory (OnlineCurateOrderOut W d) j) :
+    onlineCurateStepEps tNat εSched δ δ' εTot δTot j prevO =
+      (onlineCurateBudgetState tNat εSched δ δ' εTot δTot j prevO).1 := by rfl
+
 /-- Executed `δ` cost at order `j` (`0` if halted early). -/
 noncomputable def onlineCurateStepDelta (j : ℕ) (prevO : OrderHistory (OnlineCurateOrderOut W d) j)
     :
     ℝ := (onlineCurateBudgetState tNat εSched δ δ' εTot δTot j prevO).2.1
 
+lemma onlineCurateStepDelta_def (j : ℕ) (prevO : OrderHistory (OnlineCurateOrderOut W d) j) :
+    onlineCurateStepDelta tNat εSched δ δ' εTot δTot j prevO =
+      (onlineCurateBudgetState tNat εSched δ δ' εTot δTot j prevO).2.1 := by rfl
+
 /-- Early-stopping flag at order `j` (`true` = execute order `j`, `false` = halt). -/
 noncomputable def onlineCurateCanRun (j : ℕ) (prevO : OrderHistory (OnlineCurateOrderOut W d) j) :
     Bool := (onlineCurateBudgetState tNat εSched δ δ' εTot δTot j prevO).2.2
+
+lemma onlineCurateCanRun_def (j : ℕ) (prevO : OrderHistory (OnlineCurateOrderOut W d) j) :
+    onlineCurateCanRun tNat εSched δ δ' εTot δTot j prevO =
+      (onlineCurateBudgetState tNat εSched δ δ' εTot δTot j prevO).2.2 := by rfl
 
 /-- Per-order kernel of dynamic Algorithm 1 (`online_CURATE_algo`, `main.tex:293–309`). -/
 noncomputable def onlineCurateOrderStep {Z : Type*} [MeasurableSpace W] {n : ℕ}
@@ -246,6 +287,17 @@ noncomputable def onlineCurateOrderStep {Z : Type*} [MeasurableSpace W] {n : ℕ
       (padOrderOutcomes (agnosticTestBound d j) w₀)
   else Measure.dirac (false, fun _ ↦ w₀)
 
+lemma onlineCurateOrderStep_def {Z : Type*} [MeasurableSpace W] {n : ℕ}
+    (K : (j r : ℕ) → (Fin n → Z) →
+      OrderHistory (OnlineCurateOrderOut W d) j → (Fin r → W) → Measure W)
+    (w₀ : W) (j : ℕ) (D : Fin n → Z) (prevO : OrderHistory (OnlineCurateOrderOut W d) j) :
+    onlineCurateOrderStep tNat εSched δ δ' εTot δTot K w₀ j D prevO =
+      @ite _ (onlineCurateCanRun tNat εSched δ δ' εTot δTot j prevO = true ∧
+          tNat j prevO ≤ agnosticTestBound d j) (Classical.propDecidable _)
+        ((composeAdaptiveK (tNat j prevO) (fun r D' prevT ↦ K j r D' prevO prevT) D).map
+          (padOrderOutcomes (agnosticTestBound d j) w₀))
+        (Measure.dirac (false, fun _ ↦ w₀)) := by rfl
+
 /-- Full dynamic Algorithm 1 (`online_CURATE_algo`, `main.tex:285–311`) across orders `0..d-2`. -/
 noncomputable def onlineCurateMechanism {Z : Type*} [MeasurableSpace W] {n : ℕ}
     (K : (j r : ℕ) → (Fin n → Z) →
@@ -254,19 +306,55 @@ noncomputable def onlineCurateMechanism {Z : Type*} [MeasurableSpace W] {n : ℕ
   composeAdaptiveOrders (OnlineCurateOrderOut W d) (d - 1)
     (onlineCurateOrderStep tNat εSched δ δ' εTot δTot K w₀) D
 
-private lemma onlineCurateBudgetState_unfold (j : ℕ)
+lemma onlineCurateMechanism_def {Z : Type*} [MeasurableSpace W] {n : ℕ}
+    (K : (j r : ℕ) → (Fin n → Z) →
+      OrderHistory (OnlineCurateOrderOut W d) j → (Fin r → W) → Measure W)
+    (w₀ : W) (D : Fin n → Z) :
+    onlineCurateMechanism tNat εSched δ δ' εTot δTot K w₀ D =
+      composeAdaptiveOrders (OnlineCurateOrderOut W d) (d - 1)
+        (onlineCurateOrderStep tNat εSched δ δ' εTot δTot K w₀) D := by rfl
+
+lemma onlineCurateBudgetState_unfold (j : ℕ)
     (prevO : OrderHistory (OnlineCurateOrderOut W d) j) :
     onlineCurateBudgetState tNat εSched δ δ' εTot δTot j prevO =
+      let prevCanRun := ∀ r : Fin j, onlineCurateCanRun tNat εSched δ δ' εTot δTot r.1
+        (curatePrefixHistory prevO (Nat.le_of_lt r.2)) = true
       let usedEps := ∑ r : Fin j, onlineCurateStepEps tNat εSched δ δ' εTot δTot r.1
         (curatePrefixHistory prevO (Nat.le_of_lt r.2))
       let usedDelta := ∑ r : Fin j, onlineCurateStepDelta tNat εSched δ δ' εTot δTot r.1
         (curatePrefixHistory prevO (Nat.le_of_lt r.2))
       let sEps := orderCurateEps (tNat j prevO : ℝ) (εSched j prevO) δ'
       let sDelta := orderCurateDelta (tNat j prevO : ℝ) δ δ'
-      @ite _ (usedEps + sEps ≤ εTot ∧ usedDelta + sDelta < δTot) (Classical.propDecidable _)
-        (sEps, sDelta, true) (0, 0, false) := by
+      @ite _ (prevCanRun ∧ usedEps + sEps ≤ εTot ∧ usedDelta + sDelta < δTot)
+        (Classical.propDecidable _) (sEps, sDelta, true) (0, 0, false) := by
   conv_lhs => rw [onlineCurateBudgetState]
   rfl
+
+theorem onlineCurateCanRun_of_le {j k : ℕ} (hjk : j ≤ k)
+    (hist : OrderHistory (OnlineCurateOrderOut W d) k)
+    (hrun : onlineCurateCanRun tNat εSched δ δ' εTot δTot k hist = true) :
+    onlineCurateCanRun tNat εSched δ δ' εTot δTot j (curatePrefixHistory hist hjk) = true := by
+  rcases Nat.eq_or_lt_of_le hjk with rfl | hlt
+  · have hpref : curatePrefixHistory hist hjk = hist := by
+      funext r
+      rw [curatePrefixHistory_def]
+    rwa [hpref]
+  · rw [onlineCurateCanRun_def, onlineCurateBudgetState_unfold] at hrun
+    dsimp only at hrun
+    split_ifs at hrun with hcond
+    exact hcond.1 ⟨j, hlt⟩
+
+theorem onlineCurateCanRun_eq_false_of_le {j k : ℕ} (hjk : j ≤ k)
+    (hist : OrderHistory (OnlineCurateOrderOut W d) k)
+    (hhalt : onlineCurateCanRun tNat εSched δ δ' εTot δTot j
+      (curatePrefixHistory hist hjk) = false) :
+    onlineCurateCanRun tNat εSched δ δ' εTot δTot k hist = false := by
+  by_contra hne
+  have htrue : onlineCurateCanRun tNat εSched δ δ' εTot δTot k hist = true :=
+    Bool.eq_true_of_not_eq_false hne
+  have hpref := onlineCurateCanRun_of_le tNat εSched δ δ' εTot δTot hjk hist htrue
+  rw [hpref] at hhalt
+  exact Bool.noConfusion hhalt
 
 private lemma onlineCurateBudgetState_nonneg (hδ : 0 ≤ δ) (hδ'0 : 0 < δ')
     (j : ℕ) (prevO : OrderHistory (OnlineCurateOrderOut W d) j) :
@@ -300,7 +388,7 @@ private lemma onlineCurateBudgetState_sum_le (hεTot : 0 ≤ εTot) (hδTot : 0 
       onlineCurateStepDelta tNat εSched δ δ' εTot δTot k prev at hD
     rw [hE, hD, onlineCurateStepEps, onlineCurateStepDelta, onlineCurateBudgetState_unfold]
     dsimp only; split_ifs with hcond
-    · exact ⟨hcond.1, hcond.2.le⟩
+    · exact ⟨hcond.2.1, hcond.2.2.le⟩
     · simpa using ih
 
 end FilterDefs
@@ -318,6 +406,13 @@ private lemma measurable_onlineCurateBudgetState {W : Type*} [MeasurableSpace W]
     have hpref : ∀ r : Fin j, Measurable (fun prevO : OrderHistory (OnlineCurateOrderOut W d) j ↦
         curatePrefixHistory prevO (Nat.le_of_lt r.2)) := fun r ↦
       measurable_pi_iff.mpr fun i ↦ measurable_pi_apply (⟨i.1, Nat.lt_trans i.2 r.2⟩ : Fin j)
+    have hcanPrev : MeasurableSet {prevO : OrderHistory (OnlineCurateOrderOut W d) j |
+        ∀ r : Fin j, onlineCurateCanRun tNat εSched δ δ' εTot δTot r.1
+          (curatePrefixHistory prevO (Nat.le_of_lt r.2)) = true} := by
+      rw [Set.ofPred_forall]
+      exact MeasurableSet.iInter fun r ↦
+        ((ih r.1 r.2 (Nat.lt_trans r.2 hj)).2.2.comp (hpref r))
+          (MeasurableSpace.measurableSet_top : MeasurableSet ({true} : Set Bool))
     have husedEps := Finset.measurable_sum (Finset.univ : Finset (Fin j)) fun r _ ↦
       (ih r.1 r.2 (Nat.lt_trans r.2 hj)).1.comp (hpref r)
     have husedDelta := Finset.measurable_sum (Finset.univ : Finset (Fin j)) fun r _ ↦
@@ -336,6 +431,8 @@ private lemma measurable_onlineCurateBudgetState {W : Type*} [MeasurableSpace W]
           δ' + (tNat j prevO : ℝ) * δ by ext prevO; rw [orderCurateDelta_def]]
       exact measurable_const.add (ht_real.mul measurable_const)
     let cond : OrderHistory (OnlineCurateOrderOut W d) j → Prop := fun prevO ↦
+      (∀ r : Fin j, onlineCurateCanRun tNat εSched δ δ' εTot δTot r.1
+          (curatePrefixHistory prevO (Nat.le_of_lt r.2)) = true) ∧
       (∑ r : Fin j, onlineCurateStepEps tNat εSched δ δ' εTot δTot r.1
           (curatePrefixHistory prevO (Nat.le_of_lt r.2))) +
         orderCurateEps (tNat j prevO : ℝ) (εSched j prevO) δ' ≤ εTot ∧
@@ -343,8 +440,8 @@ private lemma measurable_onlineCurateBudgetState {W : Type*} [MeasurableSpace W]
           (curatePrefixHistory prevO (Nat.le_of_lt r.2))) +
         orderCurateDelta (tNat j prevO : ℝ) δ δ' < δTot
     have hcond : MeasurableSet {prevO | cond prevO} :=
-      (measurableSet_le (husedEps.add hsEps) measurable_const).inter
-        (measurableSet_lt (husedDelta.add hsDelta) measurable_const)
+      hcanPrev.inter ((measurableSet_le (husedEps.add hsEps) measurable_const).inter
+        (measurableSet_lt (husedDelta.add hsDelta) measurable_const))
     classical
     refine ⟨?_, ?_, ?_⟩
     · rw [show onlineCurateStepEps tNat εSched δ δ' εTot δTot j = fun prevO ↦
@@ -744,8 +841,8 @@ theorem subsampled_onlineCurate_dpCITest_isApproxDP {Z : Type*} [MeasurableSpace
       (hεNonneg j hj prevO) (hfSens j hj prevO r hr prevT)) hMeasD
 
 /-- **Joint-Hypothesis Non-Vacuity Witness for Dynamic Algorithm 1 and Subsampling**
-(`d = 3`, `m = 2 ≤ n = 4`, `Z = ℝ`, `Δ₁ = 1`, `δ = 1 / 100`, `δ' = 1 / 4`, `εTot = 1`, `δTot = 1`).
--/
+(`d = 3`, `m = 2 ≤ n = 4`, `Z = ℝ`, `Δ₁ = 1`, `δ = 1 / 100`, `δ' = 1 / 4`, `εTot = 1`,
+`δTot = 3 / 4 < 1`, `tNat 0 = 3`, `tNat 1 = 1`, `onlineCurateCanRun = true`, non-constant `f`). -/
 theorem exists_onlineCurate_nonvacuous_witness :
     ∃ (G : (j : ℕ) → OrderHistory (OnlineCurateOrderOut Bool 3) j → SimpleGraph (Fin 3))
       (hDec : ∀ j prevO, DecidableRel (G j prevO).Adj)
@@ -754,24 +851,30 @@ theorem exists_onlineCurate_nonvacuous_witness :
         OrderHistory (OnlineCurateOrderOut Bool 3) j → (Fin r → Bool) → ℝ)
       (εSched : (j : ℕ) → OrderHistory (OnlineCurateOrderOut Bool 3) j → ℝ),
       (∀ prevO, G 0 prevO = ⊤) ∧
-      (∀ j < 3 - 1, ∀ prevO, @tNat j prevO ≤ (@pcOrderTests 3 (G j prevO) (hDec j prevO) j).card) ∧
+      (∀ j < 3 - 1, ∀ prevO,
+        0 < tNat j prevO ∧ @tNat j prevO ≤ (@pcOrderTests 3 (G j prevO) (hDec j prevO) j).card) ∧
       (∀ j < 3 - 1, ∀ prevO, 0 < εSched j prevO) ∧
+      (∀ j < 3 - 1, ∀ prevO,
+        onlineCurateCanRun tNat εSched (1 / 100) (1 / 4) 1 (3 / 4) j prevO = true) ∧
       (∀ j < 3 - 1, ∀ prevO, ∀ r < tNat j prevO, ∀ prevT,
         Measurable (fun D ↦ f j r D prevO prevT)) ∧
       (∀ j < 3 - 1, ∀ prevO, ∀ r < tNat j prevO, ∀ prevT,
         HasScalarL1Sensitivity (fun D ↦ f j r D prevO prevT) 1) ∧
+      (∃ D D', f 0 0 D (fun r : Fin 0 ↦ Fin.elim0 r) Fin.elim0 ≠
+        f 0 0 D' (fun r : Fin 0 ↦ Fin.elim0 r) Fin.elim0) ∧
       IsApproxDPMechanism (onlineCurateMechanism (Z := ℝ) (n := 2) (d := 3) tNat εSched
-        (1 / 100) (1 / 4) 1 1 (dpCIOnlineCurateTestK f (1 / 2) (1 / 10) (1 / 10) 1 εSched)
-        true) 1 1 ∧
+        (1 / 100) (1 / 4) 1 (3 / 4)
+        (dpCIOnlineCurateTestK f (1 / 2) (1 / 10) (1 / 10) 1 εSched) true) 1 (3 / 4) ∧
       IsApproxDPMechanism (subsampledMechanism (Z := ℝ) (n := 4) 2 (onlineCurateMechanism (n := 2)
-          (d := 3) tNat εSched (1 / 100) (1 / 4) 1 1
+          (d := 3) tNat εSched (1 / 100) (1 / 4) 1 (3 / 4)
           (dpCIOnlineCurateTestK f (1 / 2) (1 / 10) (1 / 10) 1 εSched) true))
-        (Real.log (1 + ((2 : ℝ) / (4 : ℝ)) * (Real.exp 1 - 1))) (((2 : ℝ) / (4 : ℝ)) * 1) := by
+        (Real.log (1 + ((2 : ℝ) / (4 : ℝ)) * (Real.exp 1 - 1)))
+        (((2 : ℝ) / (4 : ℝ)) * (3 / 4)) := by
   let G : (j : ℕ) → OrderHistory (OnlineCurateOrderOut Bool 3) j → SimpleGraph (Fin 3) :=
     fun _ _ ↦ ⊤
   let hDec : ∀ j prevO, DecidableRel (G j prevO).Adj := fun _ _ ↦ inferInstance
   let tNat : (j : ℕ) → OrderHistory (OnlineCurateOrderOut Bool 3) j → ℕ :=
-    fun j prevO ↦ (@pcOrderTests 3 (G j prevO) (hDec j prevO) j).card
+    fun j _ ↦ if j = 0 then 3 else 1
   let clip1 : ℝ → ℝ := fun x ↦ max (-1) (min 1 x)
   let f : (j r : ℕ) → (Fin 2 → ℝ) →
       OrderHistory (OnlineCurateOrderOut Bool 3) j → (Fin r → Bool) → ℝ :=
@@ -779,6 +882,101 @@ theorem exists_onlineCurate_nonvacuous_witness :
   let εSched : (j : ℕ) → OrderHistory (OnlineCurateOrderOut Bool 3) j → ℝ := fun _ _ ↦ 1 / 10
   have hclip : ∀ x : ℝ, clip1 x ∈ Set.Icc (-1 : ℝ) 1 := fun x ↦
     ⟨le_max_left _ _, max_le (by norm_num) (min_le_left _ _)⟩
+  have htBound : ∀ j < 3 - 1, ∀ prevO,
+      0 < tNat j prevO ∧ @tNat j prevO ≤ (@pcOrderTests 3 (G j prevO) (hDec j prevO) j).card := by
+    intro j hj prevO
+    have hcard : (@pcOrderTests 3 (G j prevO) (hDec j prevO) j).card =
+        Nat.choose 3 2 * Nat.choose (3 - 2) j := by
+      dsimp only [G]
+      rw [pcOrderTests_top_eq_orderCondTests, card_orderCondTests_eq, edgeAwareTestBound_def,
+        SimpleGraph.card_edgeFinset_top_eq_card_choose_two, Fintype.card_fin]
+    interval_cases j
+    · exact ⟨by norm_num [tNat], by norm_num [tNat, hcard]⟩
+    · exact ⟨by norm_num [tNat], by norm_num [tNat, hcard]⟩
+  have hlog4 : Real.log (1 / (1 / 4 : ℝ)) ≤ 2 := by
+    have h2 : Real.log 2 ≤ 1 := by linarith [Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)]
+    rw [show (1 / (1 / 4 : ℝ) : ℝ) = (2 : ℝ) ^ (2 : ℕ) by norm_num, Real.log_pow]
+    norm_num; linarith
+  have hsEps0 : orderCurateEps 3 (1 / 10) (1 / 4) ≤ 43 / 100 := by
+    rw [orderCurateEps_def]
+    have hsq : Real.sqrt (2 * Real.log (1 / (1 / 4 : ℝ)) * 3 * (1 / 10 : ℝ) ^ 2) ≤ 4 / 10 :=
+      Real.sqrt_le_iff.mpr ⟨by norm_num, by nlinarith⟩
+    linarith
+  have hsEps1 : orderCurateEps 1 (1 / 10) (1 / 4) ≤ 21 / 100 := by
+    rw [orderCurateEps_def]
+    have hsq : Real.sqrt (2 * Real.log (1 / (1 / 4 : ℝ)) * 1 * (1 / 10 : ℝ) ^ 2) ≤ 2 / 10 :=
+      Real.sqrt_le_iff.mpr ⟨by norm_num, by nlinarith⟩
+    linarith
+  have hsDelta0 : orderCurateDelta 3 (1 / 100) (1 / 4) = 28 / 100 := by
+    rw [orderCurateDelta_def]; norm_num
+  have hsDelta1 : orderCurateDelta 1 (1 / 100) (1 / 4) = 26 / 100 := by
+    rw [orderCurateDelta_def]; norm_num
+  have hcan0 : ∀ prevO,
+      onlineCurateCanRun tNat εSched (1 / 100) (1 / 4) 1 (3 / 4) 0 prevO = true := by
+    intro prevO
+    rw [onlineCurateCanRun_def, onlineCurateBudgetState_unfold]
+    dsimp only
+    have hcond : (∀ r : Fin 0, onlineCurateCanRun tNat εSched (1 / 100) (1 / 4) 1 (3 / 4) r.1
+          (curatePrefixHistory prevO (Nat.le_of_lt r.2)) = true) ∧
+        (∑ r : Fin 0, onlineCurateStepEps tNat εSched (1 / 100) (1 / 4) 1 (3 / 4) r.1
+            (curatePrefixHistory prevO (Nat.le_of_lt r.2))) +
+          orderCurateEps (tNat 0 prevO : ℝ) (εSched 0 prevO) (1 / 4) ≤ 1 ∧
+        (∑ r : Fin 0, onlineCurateStepDelta tNat εSched (1 / 100) (1 / 4) 1 (3 / 4) r.1
+            (curatePrefixHistory prevO (Nat.le_of_lt r.2))) +
+          orderCurateDelta (tNat 0 prevO : ℝ) (1 / 100) (1 / 4) < 3 / 4 := by
+      refine ⟨fun r ↦ Fin.elim0 r, ?_, ?_⟩
+      · simp only [Finset.univ_eq_empty, Finset.sum_empty, zero_add, tNat, ↓reduceIte, εSched]
+        norm_num at *; linarith
+      · simp only [Finset.univ_eq_empty, Finset.sum_empty, zero_add, tNat, ↓reduceIte]
+        norm_num; rw [hsDelta0]; norm_num
+    split_ifs; simp_all
+  have hstepEps0 : ∀ prevO,
+      onlineCurateStepEps tNat εSched (1 / 100) (1 / 4) 1 (3 / 4) 0 prevO =
+        orderCurateEps 3 (1 / 10) (1 / 4) := by
+    intro prevO
+    rw [onlineCurateStepEps_def, onlineCurateBudgetState_unfold]
+    dsimp only; split_ifs with hcond
+    · simp [tNat, εSched]
+    · exfalso
+      have h0 := hcan0 prevO
+      rw [onlineCurateCanRun_def, onlineCurateBudgetState_unfold] at h0
+      dsimp only at h0; split_ifs at h0
+  have hstepDelta0 : ∀ prevO,
+      onlineCurateStepDelta tNat εSched (1 / 100) (1 / 4) 1 (3 / 4) 0 prevO = 28 / 100 := by
+    intro prevO
+    rw [onlineCurateStepDelta_def, onlineCurateBudgetState_unfold]
+    dsimp only; split_ifs with hcond
+    · simpa [tNat] using hsDelta0
+    · exfalso
+      have h0 := hcan0 prevO
+      rw [onlineCurateCanRun_def, onlineCurateBudgetState_unfold] at h0
+      dsimp only at h0; split_ifs at h0
+  have hcan : ∀ j < 3 - 1, ∀ prevO,
+      onlineCurateCanRun tNat εSched (1 / 100) (1 / 4) 1 (3 / 4) j prevO = true := by
+    intro j hj prevO
+    interval_cases j
+    · exact hcan0 prevO
+    · rw [onlineCurateCanRun_def, onlineCurateBudgetState_unfold]
+      dsimp only
+      have hcond : (∀ r : Fin 1, onlineCurateCanRun tNat εSched (1 / 100) (1 / 4) 1 (3 / 4) r.1
+            (curatePrefixHistory prevO (Nat.le_of_lt r.2)) = true) ∧
+          (∑ r : Fin 1, onlineCurateStepEps tNat εSched (1 / 100) (1 / 4) 1 (3 / 4) r.1
+              (curatePrefixHistory prevO (Nat.le_of_lt r.2))) +
+            orderCurateEps (tNat 1 prevO : ℝ) (εSched 1 prevO) (1 / 4) ≤ 1 ∧
+          (∑ r : Fin 1, onlineCurateStepDelta tNat εSched (1 / 100) (1 / 4) 1 (3 / 4) r.1
+              (curatePrefixHistory prevO (Nat.le_of_lt r.2))) +
+            orderCurateDelta (tNat 1 prevO : ℝ) (1 / 100) (1 / 4) < 3 / 4 := by
+        refine ⟨fun r ↦ ?_, ?_, ?_⟩
+        · fin_cases r; exact hcan0 _
+        · rw [Fin.sum_univ_one]
+          simp only [Fin.coe_ofNat_eq_mod, Nat.zero_mod, hstepEps0, tNat, one_ne_zero,
+            ↓reduceIte, Nat.cast_one, εSched]
+          linarith
+        · rw [Fin.sum_univ_one]
+          simp only [Fin.coe_ofNat_eq_mod, Nat.zero_mod, hstepDelta0, tNat, one_ne_zero,
+            ↓reduceIte, Nat.cast_one]
+          rw [hsDelta1]; norm_num
+      split_ifs; simp_all
   have hfMeas : ∀ j < 3 - 1, ∀ prevO, ∀ r < tNat j prevO, ∀ prevT,
       Measurable (fun D ↦ f j r D prevO prevT) := fun _ _ _ _ _ _ ↦
     ((measurable_const.max (measurable_const.min (measurable_pi_apply 0))).add
@@ -792,14 +990,19 @@ theorem exists_onlineCurate_nonvacuous_witness :
     dsimp only [f]; fin_cases i₀
     · rw [hi₀ 1 (by decide), abs_le]; constructor <;> linarith [h0.1, h0.2, h0'.1, h0'.2]
     · rw [hi₀ 0 (by decide), abs_le]; constructor <;> linarith [h1.1, h1.2, h1'.1, h1'.2]
-  refine ⟨G, hDec, tNat, f, εSched, fun _ ↦ rfl, fun _ _ _ ↦ le_rfl,
-    fun _ _ _ ↦ by norm_num, hfMeas, hfSens, ?_, ?_⟩
+  have hfNonConst : ∃ D D', f 0 0 D (fun r : Fin 0 ↦ Fin.elim0 r) Fin.elim0 ≠
+      f 0 0 D' (fun r : Fin 0 ↦ Fin.elim0 r) Fin.elim0 :=
+    ⟨fun _ ↦ 0, fun _ ↦ 1, by norm_num [f, clip1]⟩
+  refine ⟨G, hDec, tNat, f, εSched, fun _ ↦ rfl, htBound, fun _ _ _ ↦ by norm_num, hcan,
+    hfMeas, hfSens, hfNonConst, ?_, ?_⟩
   · exact onlineCurate_dpCITest_cumulative_privacy G tNat f εSched
       (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num) (by norm_num) (fun _ _ _ ↦ le_rfl) (fun _ _ _ ↦ by norm_num) hfSens
+      (by norm_num) (by norm_num) (fun j hj prevO ↦ (htBound j hj prevO).2)
+      (fun _ _ _ ↦ by norm_num) hfSens
   · exact subsampled_onlineCurate_dpCITest_isApproxDP (n := 4) (m := 2) (by norm_num : 2 ≤ 4)
       G tNat f εSched (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num) (by norm_num) (fun _ _ _ ↦ le_rfl) (fun _ _ _ ↦ by norm_num) hfMeas hfSens
+      (by norm_num) (by norm_num) (fun j hj prevO ↦ (htBound j hj prevO).2)
+      (fun _ _ _ ↦ by norm_num) hfMeas hfSens
 
 end DynamicAlgorithm1
 

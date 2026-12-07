@@ -23,7 +23,7 @@ import TauCeti.MeasureTheory.Measure.Decomposition.Lebesgue
 # Log-Utility Maximization, Reverse Information Projection, and Finite Loose Optimality
 
 This module formalizes Appendix C (`app:loose`) of Eugenio Clerico, *Optimal e-value testing for
-properly constrained hypotheses* (`arXiv:2412.21125v2`), under standard Lean axioms:
+properly constrained hypotheses* (`arXiv:2412.21125v3`), under standard Lean axioms:
 
 - Expected extended logarithmic utility `expectELog` and existence and `supp Q`-uniqueness of
   log-optimal e-variables (`lemma_logE`, `lemma:logE`).
@@ -51,7 +51,7 @@ properly constrained hypotheses* (`arXiv:2412.21125v2`), under standard Lean axi
 
 ## Formalization Notes
 
-- In `lemma:gru` (`main.tex:865–868`, `arXiv:2412.21125v2`), for a general `Q ∈ 𝒫_X` whose
+- In `lemma:gru` (`main.tex:865–868`, `arXiv:2412.21125v3`), for a general `Q ∈ 𝒫_X` whose
   support is a proper subset of `X`, the minimiser `P_Q ∈ H` of `P ↦ KL(Q | P)` need not be
   globally unique on `X`: `KL(Q | P)` depends on `P({x})` only for `x ∈ supp Q` once
   `supp Q ⊆ supp P`. This is witnessed on a three-point subset of `ℝ¹` by
@@ -840,7 +840,7 @@ theorem lemma_gru_unique_of_fullSupport {n : ℕ} {X : Set (EuclideanSpace ℝ (
   simp [probToSimplex_apply, hpt (e.symm i) hi]
 
 /-- **Counterexample to global minimiser uniqueness in `lemma:gru` when `supp Q ⊊ X`**
-(`main.tex:865–868`, `arXiv:2412.21125v2`; see `README.md#formalization-notes`):
+(`main.tex:865–868`, `arXiv:2412.21125v3`; see `README.md#formalization-notes`):
 On the three-point domain `X = {-1, 0, 1} ⊆ ℝ¹` with tight constraint `Φ'(x) = 2x² - 1` and
 slack constraint `Φ''(x) = x`, `H` is properly loosely constrained, `Q = δ₀ ∈ 𝒫_X` has
 `supp Q = {0} ⊊ X`, and two distinct fully supported measures `P₁, P₂ ∈ H` both minimise

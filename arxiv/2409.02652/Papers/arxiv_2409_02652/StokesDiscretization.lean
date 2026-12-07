@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Set
 Formalization of Section 1 (`\section{Introduction}`, `\subsection{The Problem Setting}`, and
 `\section*{Motivation:}`, lines 112–289) of A. Badahmane, A. Ratnani, and H. Sadok,
 *Novel Approach for solving the discrete Stokes problems based on Augmented Lagrangian and Global
-Techniques with applications for Stokes problems* (`arXiv:2409.02652v1`, `CC0 1.0`),
+Techniques with applications for Stokes problems* (`arXiv:2409.02652v2`, `CC0 1.0`),
 `Novel.tex`.
 
 ## Main declarations

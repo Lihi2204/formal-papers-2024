@@ -35,7 +35,7 @@ profiles on $r \in (0, \varepsilon^*]$ under standard Lean axioms.
 ## Source correspondence
 
 Corresponds to the low-frequency Taylor expansion estimates in Section 3.4 (proofs of
-`UpperEs2.1` and `UpperEs2.2`) of `main.tex` (`arXiv:2409.04287v1`).
+`UpperEs2.1` and `UpperEs2.2`) of `main.tex` (`arXiv:2409.04287v2`).
 
 ## Formalization Notes
 

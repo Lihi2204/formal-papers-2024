@@ -21,10 +21,9 @@ import Mathlib.Tactic.Positivity
 
 Intended-domain balancedness witnesses (`edgeCountParameter` with `a = 0` and
 `vertexScaledEdgeParameter` with `a = 1 > 0`) and exact Rainbow Simonovits theorems derived from
-Proposition 4.6 (`\label{prop4.5}`) and Theorem 4.3 (`\label{main}` / Section 4) of Dániel Gerbner,
-Hilal Hama Karim, and Gaurav Kucheriya, *On Turán-type problems and the abstract chromatic number*
-(`main.tex`, lines 318 and 366–377), proved under standard Lean
-axioms.
+Proposition 4.5 and Theorem 4.1 (Section 4) of Dániel Gerbner, Hilal Hama Karim, and Gaurav
+Kucheriya, *On Turán-type problems and the abstract chromatic number* (`main.tex`, lines 318 and
+366–377), proved under standard Lean axioms.
 
 ## Main declarations
 

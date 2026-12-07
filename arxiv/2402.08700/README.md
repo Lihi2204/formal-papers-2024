@@ -1,5 +1,7 @@
 # Optimal Control of Collective Electrotaxis in Epithelial Monolayers
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical model, linear stability analysis, and Pontryagin optimal
 control derivations of `arXiv:2402.08700v1`, verified under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).

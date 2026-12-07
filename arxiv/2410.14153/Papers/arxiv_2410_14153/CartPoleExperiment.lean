@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gaoyang Pang, Wanchun Liu, Dusit Niyato,
    Daniel Quevedo, Branka Vucetic, Yonghui Li, "Wireless Human-Machine Collaboration in Industry
-   5.0", arXiv:2410.14153 (v1), https://arxiv.org/abs/2410.14153. Original paper copyright (c)
+   5.0", arXiv:2410.14153 (v2), https://arxiv.org/abs/2410.14153. Original paper copyright (c)
    2024 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -38,14 +38,13 @@ collaborative performance cost, non-Lyapunov thresholded cost, and quantized hum
 
 ## Source correspondence
 
-* `Human_Machine_Collaboration.tex` (`arXiv:2410.14153v1`), Section IV-A, Section IV-B
-  (Definition 2), and Section IV-C (`\label{eq:DefinedV}`,
-  estimated quantized Markov chain).
+* `Human_Machine_Collaboration.tex` (`arXiv:2410.14153v2`), Section IV-A, Section IV-B
+  (Definition 2), and Section IV-C (Eq. (34), estimated quantized Markov chain).
 
 ## Formalization notes
 
 * Line 621 writes $\dot{\theta}(t+1) = (\dot{\theta}(t) + T_s \ddot{\theta}(t)) T_s$ with an
-  extra factor of $T_s$, under which `\label{eq:ExpControl}` fails $\theta(t+1) = \eta\theta(t)$
+  extra factor of $T_s$, under which Eq. (32) fails $\theta(t+1) = \eta\theta(t)$
   (`cartPole_euler_prose_typo_ne`), whereas $\dot{\theta}(t+1) = \dot{\theta}(t) +
   T_s\ddot{\theta}(t)$ satisfies $\theta(t+1) = \eta\theta(t)$ (`cartPole_euler_angle_decay`).
 * Lines 675–680 report $(0.3723, 0.6277)$ for the stationary distribution of $\mathbf{M}$, a
@@ -122,11 +121,11 @@ lemma cartPoleInitState_apply (i : Fin 5) :
 
 end Parameters
 
-/-! ### Coupled Nonlinear Cart-Pole Dynamics (Equation 28) -/
+/-! ### Coupled Nonlinear Cart-Pole Dynamics (Equation 29) -/
 
 section PlantDynamics
 
-/-- Rotational dynamics (pendulum equation) in `\label{eq:plantDynamics}`. -/
+/-- Rotational dynamics (pendulum equation) in eq. (29). -/
 def cartPoleRotationalEq (Mp g Lp I c θ dθ ddθ ddx : ℝ) : Prop :=
   2 * Mp * g * Lp * Real.sin θ =
     (2 * I + Mp * Lp ^ 2) * ddθ + Mp * Lp * Real.cos θ * ddx + 2 * c * dθ
@@ -135,7 +134,7 @@ lemma cartPoleRotationalEq_iff (Mp g Lp I c θ dθ ddθ ddx : ℝ) :
       2 * Mp * g * Lp * Real.sin θ =
         (2 * I + Mp * Lp ^ 2) * ddθ + Mp * Lp * Real.cos θ * ddx + 2 * c * dθ := by rfl
 
-/-- Horizontal force balance (cart equation) in `\label{eq:plantDynamics}`. -/
+/-- Horizontal force balance (cart equation) in eq. (29). -/
 def cartPoleHorizontalEq (Mp Mc Lp b mc θ dx dθ ddθ ddx uM : ℝ) : Prop :=
   Mp * Lp * Real.sin θ * dθ ^ 2 =
     (Mc + Mp + mc) * ddx + b * dx + Mp * Lp * Real.cos θ * ddθ - uM
@@ -188,7 +187,7 @@ theorem cartPoleGamma₀_pos_of_inertia {Mp Mc Lp θ : ℝ}
     0 < cartPoleGamma₀ Mp Mc Lp (cartPoleInertia Mp Lp) θ :=
   cartPoleGamma_pos_of_inertia hMp hMc le_rfl hLp
 
-/-- Closed-form angular acceleration $\ddot{\theta}$ from `\label{eq:plantDynamics}`. -/
+/-- Closed-form angular acceleration $\ddot{\theta}$ from eq. (29). -/
 noncomputable def cartPoleDdotTheta (Mp Mc g Lp I c b mc θ dx dθ uM : ℝ) : ℝ :=
   ((Mc + Mp + mc) * (2 * Mp * g * Lp * Real.sin θ - 2 * c * dθ) -
     Mp * Lp * Real.cos θ * (uM - b * dx + Mp * Lp * Real.sin θ * dθ ^ 2)) /
@@ -199,7 +198,7 @@ lemma cartPoleDdotTheta_def (Mp Mc g Lp I c b mc θ dx dθ uM : ℝ) :
         Mp * Lp * Real.cos θ * (uM - b * dx + Mp * Lp * Real.sin θ * dθ ^ 2)) /
         cartPoleGamma Mp Mc Lp I mc θ := by rfl
 
-/-- Closed-form cart acceleration $\ddot{x}$ from `\label{eq:plantDynamics}`. -/
+/-- Closed-form cart acceleration $\ddot{x}$ from eq. (29). -/
 noncomputable def cartPoleDdotX (Mp Mc g Lp I c b mc θ dx dθ uM : ℝ) : ℝ :=
   ((2 * I + Mp * Lp ^ 2) * (uM - b * dx + Mp * Lp * Real.sin θ * dθ ^ 2) -
     Mp * Lp * Real.cos θ * (2 * Mp * g * Lp * Real.sin θ - 2 * c * dθ)) /
@@ -233,11 +232,11 @@ theorem cartPole_accel_eqs_iff {Mp Mc g Lp I c b mc θ dx dθ ddθ ddx uM : ℝ}
 
 end PlantDynamics
 
-/-! ### Weight Disturbance Update and Plant Transition (Equation 29) -/
+/-! ### Weight Disturbance Update and Plant Transition (Equation 30) -/
 
 section WeightAndTransition
 
-/-- Unknown cart weight update `\label{eq:NoiseUpdate}`. -/
+/-- Unknown cart weight update (eq. 30). -/
 noncomputable def cartPoleWeightNext (mc uH w : ℝ) : ℝ :=
   if mc ≠ 0 then mc + uH else mc + w
 lemma cartPoleWeightNext_def (mc uH w : ℝ) :
@@ -300,11 +299,11 @@ lemma cartPoleNextState_four (Mp Mc g Lp I c b Ts : ℝ)
 
 end WeightAndTransition
 
-/-! ### Machine Inverse-Dynamics Control Policy and Euler Linearization (Equation 31) -/
+/-! ### Machine Inverse-Dynamics Control Policy and Euler Linearization (Equation 32) -/
 
 section MachinePolicy
 
-/-- Machine inverse-dynamics control policy $f_M(\mathbf{x})$ in `\label{eq:ExpControl}`
+/-- Machine inverse-dynamics control policy $f_M(\mathbf{x})$ in eq. (32)
 designed assuming $m_c = 0$ to achieve $\theta(t+1) = \eta \theta(t)$. -/
 noncomputable def cartPoleMachinePolicy (Mp Mc g Lp I c b Ts η : ℝ)
     (x : EuclideanSpace ℝ (Fin 5)) : ℝ :=
@@ -336,8 +335,8 @@ theorem cartPoleDdotTheta_machinePolicy {Mp Mc g Lp I c b Ts η : ℝ}
 
 /-- Exact Euler feedback-linearization theorem: with $m_c = 0$ and the consistent Euler update
 $\dot{\theta}_{\text{next}} = \dot{\theta} + T_s \ddot{\theta}$,
-$\theta_{\text{next}} = \dot{\theta}_{\text{next}} T_s + \theta$, the machine policy
-`\label{eq:ExpControl}` achieves $\theta_{\text{next}} = \eta \theta$ identically. -/
+$\theta_{\text{next}} = \dot{\theta}_{\text{next}} T_s + \theta$, the machine policy in
+eq. (32) achieves $\theta_{\text{next}} = \eta \theta$ identically. -/
 theorem cartPole_euler_angle_decay {Mp Mc g Lp I c b Ts η mc : ℝ}
     {x : EuclideanSpace ℝ (Fin 5)}
     (hΓ : cartPoleGamma₀ Mp Mc Lp I (x 2) ≠ 0)
@@ -434,7 +433,7 @@ theorem cartPolePerfCost_eq (x : EuclideanSpace ℝ (Fin 5)) :
     controlPerformanceCost cartPolePerfMatrix x = (x 2) ^ 2 := by
   rw [cartPolePerfMatrix_def, controlPerformanceCost_diagonal, Fin.sum_univ_five]; norm_num
 
-/-- Thresholded evaluation cost `\label{eq:DefinedV}`:
+/-- Thresholded evaluation cost (eq. 34):
 $V(\theta) = |\theta|$ for $|\theta| \ge 0.05$, and $0$ otherwise. -/
 noncomputable def cartPoleThresholdCost (x : EuclideanSpace ℝ (Fin 5)) : ℝ :=
   if 0.05 ≤ |x 2| then |x 2| else 0
@@ -555,9 +554,9 @@ theorem cartPoleHumanStationary_approx :
   simp only [cartPoleHumanStationary_apply, ↓reduceIte, Fin.isValue, one_ne_zero]
   norm_num
 
-/-- Section IV-C.3 (`\label{CaseStudy:StabilityCheck}`, lines 682--685): for the cart-pole WHMC
+/-- Section IV-C.3 (lines 682--685): for the cart-pole WHMC
 parameters ($\alpha_{HM} = 0.5271$, $\alpha_H = 1.0196$, $\alpha_M = 0.7949$, $\alpha = 1.0134$)
-and $0 \le \bar{p}_M \le 0.93$, both the corrected `(l - 1)`-exponent and Eq. (20) `l`-exponent
+and $0 \le \bar{p}_M \le 0.93$, both the corrected `(l - 1)`-exponent and Eq. (22) `l`-exponent
 stability criteria are strictly less than `1` for any cycle-length PMF `z`. -/
 theorem cartPole_whmc_stability_criteria_lt_one {pBarM : ℝ} (hp0 : 0 ≤ pBarM)
     (hp_hi : pBarM ≤ 93 / 100) {z : ℕ → ℝ} (hz_nn : ∀ l, 0 ≤ z l) (hz_sum : HasSum z 1) :
@@ -585,9 +584,9 @@ theorem cartPole_whmc_stability_criteria_lt_one {pBarM : ℝ} (hp0 : 0 ≤ pBarM
       mul_le_mul_of_nonneg_right (htsum_le id) hΛ0
     dsimp [Ω, Λ] at h2 hΛ1; linarith
 
-/-- Section IV-C.3 (`\label{CaseStudy:StabilityCheck}`, lines 682--685): under human-only control
+/-- Section IV-C.3 (lines 682--685): under human-only control
 ($\bar{p}_M = 1$, so $\Omega = \alpha = 1.0134$ and $\Lambda = \alpha_H = 1.0196$), both the
-corrected `(l - 1)`-exponent and Eq. (20) `l`-exponent stability criteria exceed `1` for any
+corrected `(l - 1)`-exponent and Eq. (22) `l`-exponent stability criteria exceed `1` for any
 cycle-length PMF `z` supported on `l ≥ 3`. -/
 theorem cartPole_humanOnly_stability_criteria_gt_one {z : ℕ → ℝ} (hz_nn : ∀ l, 0 ≤ z l)
     (hz_sum : HasSum z 1) (hz_supp : ∀ l < 3, z l = 0)

@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Stjepan Salatovic, Sebastian Krumscheid,
    Florian Wittemann, Luise Kärger, "Reliable Uncertainty Quantification for Fiber Orientation
    in Composite Molding Processes using Multilevel Polynomial Surrogates", arXiv:2412.08459
-   (v1), https://arxiv.org/abs/2412.08459. Original paper copyright (c) 2025 the author(s),
+   (v3), https://arxiv.org/abs/2412.08459. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -36,7 +36,7 @@ Global $L^2(\mu_x)$ error bounds for parameter-augmented expectation, standard d
 cumulative distribution function, and $p$-quantile functionals over product probability spaces,
 together with orthonormality and Parseval identities for tensorized shifted Legendre polynomials
 on `[0, 1]^d` and Antonov-Kholshevnikov partial evaluation bounds formalized from
-`arXiv:2412.08459v1` under standard Lean axioms.
+`arXiv:2412.08459v3` under standard Lean axioms.
 
 ## Main declarations
 
@@ -66,12 +66,12 @@ on `[0, 1]^d` and Antonov-Kholshevnikov partial evaluation bounds formalized fro
 
 ## Source correspondence
 
-* `sec:global_surrogates`, `apx:error_bounds_ext` (`arXiv:2412.08459v1` Sec. 3.4, App. C):
+* `sec:global_surrogates`, `apx:error_bounds_ext` (`arXiv:2412.08459v3` Sec. 3.4, App. C):
   `l2Norm_paramMean_sub_sq_le` through `l2Norm_paramQuantile_sub_le_of_pdf_ge` (with the global
   $p$-quantile bound repaired by replacing `‖f_Q‖_∞` with the uniform conditional density bound
   `M` satisfying `f_{Q(·, x)} ≤ M`).
 * `apx:partial_eval`, `lemma:partial_eval`, `eq:partial_eval_norm_bound`, `rm:polynomial`,
-  `eq:ratios` (`arXiv:2412.08459v1` App. D): `isProbabilityMeasure_unitCubeMeasure` through
+  `eq:ratios` (`arXiv:2412.08459v3` App. D): `isProbabilityMeasure_unitCubeMeasure` through
   `partialEvalRatio_lt_one` (with the infinite-`Λ` bound requiring $\ell^1$ summability and
   strict inequality requiring `I.Nonempty` and a nonzero mode).
 

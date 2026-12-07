@@ -19,8 +19,8 @@ import Mathlib.Data.Fintype.BigOperators
 # Multi-Graded Differential Algebra Quotients, Reductions, and Grading Restrictions
 
 This module formalizes the construction of multi-graded associative differential algebras from
-commutation rules (`\eqref{roda}`), coherent differential and orthogonality conditions
-(`\eqref{mordo}`), maximal differential orders, and distributed maximal powers, together with the
+commutation rules (Eq. (2.5)), coherent differential and orthogonality conditions
+(Eq. (6.2)), maximal differential orders, and distributed maximal powers, together with the
 universal property of differential quotients, reduction homomorphisms from subsets of relations,
 and submonoid restrictions of grading domains from Levin and Zuevsky, *The hierarchies of
 identities and closed products for multiple complexes* (`arXiv:2405.16271`, Section 6, lines
@@ -32,7 +32,7 @@ identities and closed products for multiple complexes* (`arXiv:2405.16271`, Sect
   `maxPowRelSet`, `diffAlgebraRelSet`: homogeneous relation sets generating the defining ideal.
 * `Papers.arxiv_2405_16271.isHomogeneous_diffAlgebraIdeal`, `diffAlgebraQuotientGrading`,
   `multiGradedDiffAlgebra_of_conditions`: multi-graded differential algebra quotient satisfying
-  commutation rules `\eqref{roda}`, differential and orthogonality conditions `\eqref{mordo}`,
+  commutation rules Eq. (2.5), differential and orthogonality conditions Eq. (6.2),
   maximal differential orders, distributed maximal powers, and the `l`-ary Leibniz rule.
 * `Papers.arxiv_2405_16271.liftDiffQuotient`, `diffQuotientReduction`: universal property and
   surjective graded differential reduction maps from subsets of relations.
@@ -73,7 +73,7 @@ def condRelSet (d : DiffDir → derivationLieAlgebra R A) (conds : Set (DiffCond
 
 /-- Relation generators `c.lhs d` and `c.rhs d` arising from a family of orthogonality conditions
 `orths` (`0 = ·_l(…)` obtained by setting `\mathcal{D}_{\bm{J}_s} \gamma_s = 0` in
-`\eqref{mordo}`). -/
+Eq. (6.2)). -/
 def orthRelSet (d : DiffDir → derivationLieAlgebra R A) (orths : Set (DiffCondition R A)) :
     Set A :=
   { y : A | ∃ c ∈ orths, y = c.lhs d ∨ y = c.rhs d }
@@ -93,8 +93,8 @@ def maxPowRelSet (𝒜 : ι → Submodule R A) (maxPows : Set (A × ℕ)) : Set 
         s.card = q ∧ (∀ i ∈ s, f i = x) ∧ (∀ i, SetLike.IsHomogeneousElem 𝒜 (f i)) ∧
           y = multiProd R l f }
 
-/-- Full homogeneous generating relation set combining commutation rules `\eqref{roda}`,
-differential conditions `\eqref{mordo}`, orthogonality conditions, maximal differential orders,
+/-- Full homogeneous generating relation set combining commutation rules Eq. (2.5),
+differential conditions Eq. (6.2), orthogonality conditions, maximal differential orders,
 and distributed maximal powers. -/
 def diffAlgebraRelSet (𝒜 : ι → Submodule R A) (d : DiffDir → derivationLieAlgebra R A)
     (coeff : DiffDir → DiffDir → R) (conds orths : Set (DiffCondition R A))
@@ -237,7 +237,7 @@ noncomputable def diffAlgebraQuotientGrading [AddCommGroup ι] [DecidableEq ι]
   TauCeti.GradedAlgebra.gradedAlgebraQuotientPiece 𝒜 _
     (isHomogeneous_diffAlgebraIdeal 𝒜 hd coeff maxPows hconds horths hmaxOrds)
 
-/-- Imposing commutation rules `\eqref{roda}`, coherent differential conditions `\eqref{mordo}`,
+/-- Imposing commutation rules Eq. (2.5), coherent differential conditions Eq. (6.2),
 homogeneous orthogonality conditions, and homogeneous maximal differential orders and distributed
 maximal powers endows the quotient `A ⧸ (diffTwoSidedIdeal d S).asIdeal` with an internally
 `ι`-graded associative differential algebra structure for the `l`-ary product (`l ≥ 0`) satisfying

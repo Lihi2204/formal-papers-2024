@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vaclav Voracek, Tomas Werner, "Convergence
-   of Some Convex Message Passing Algorithms to a Fixed Point", arXiv:2403.07004 (v1),
+   of Some Convex Message Passing Algorithms to a Fixed Point", arXiv:2403.07004 (v2),
    https://arxiv.org/abs/2403.07004. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ has degree $\neq 2$, whereas the vertex-indexed invariant `msdInvariant` is pres
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2403.07004v1`), line 639
+- `main.tex` (`arXiv:2403.07004v2`), line 639
   (proof of Lemma `\ref{lem:msd_bound}`).
 
 ## Formalization Notes

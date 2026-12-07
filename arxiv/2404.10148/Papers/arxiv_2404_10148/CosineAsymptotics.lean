@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tvrtko Tadić, Cassiano Becker, Jennifer
    Neville, "Node Similarities under Random Projections: Limits and Pathological Cases",
-   arXiv:2404.10148 (v1), https://arxiv.org/abs/2404.10148. Original paper copyright (c) 2024
+   arXiv:2404.10148 (v2), https://arxiv.org/abs/2404.10148. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -30,7 +30,7 @@ import TauCeti.Probability.Distributions.StudentT.ChiSquared
 Formalizes Appendix §A.1 (`propo:cosineSimilairty`(a)), §A.4.1–§A.4.2 (`propo:cosineEqual1`,
 `cor:cosineEqual1`, `lemma:T_qB_q`, `thm:asymptoticNormality`), and Main §3.1 (`remark:estimateTN`)
 of *Node Similarities under Random Projections: Limits and Pathological Cases*
-(`arXiv:2404.10148v1`) under standard Lean axioms.
+(`arXiv:2404.10148v2`) under standard Lean axioms.
 
 ## Source correspondence & errata
 * `paper_appendix.tex`: §A.1 (lines 74–79) and §A.4 (lines 672–815).

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Florian J. Hindenlang, Gabriel G. Plunk,
    Omar Maj, "Computing MHD equilibria of stellarators with a flexible coordinate frame",
-   arXiv:2410.17595 (v1), https://arxiv.org/abs/2410.17595v1. Original paper copyright (c) 2024
+   arXiv:2410.17595 (v3), https://arxiv.org/abs/2410.17595v3. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -15,10 +15,10 @@ public import Papers.arxiv_2410_17595.FrameConstructions
 public import Papers.arxiv_2410_17595.RotatedEllipse
 
 /-!
-# Counterexamples for Verified Source Discrepancies (`arXiv:2410.17595v1`)
+# Counterexamples for Verified Source Discrepancies (`arXiv:2410.17595v3`)
 
 This module constructs concrete, compiling counterexamples on genuine geometric and coordinate
-carriers satisfying all standing hypotheses of Hindenlang, Plunk, and Maj (`arXiv:2410.17595v1`)
+carriers satisfying all standing hypotheses of Hindenlang, Plunk, and Maj (`arXiv:2410.17595v3`)
 for the four mathematical discrepancies documented in `README.md#formalization-notes`:
 
 1. **Eq. (5) (`\label{eq:energy}`, line 255) magnetic-energy integrand**:

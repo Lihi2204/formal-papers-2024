@@ -21,9 +21,9 @@ import TauCeti.Probability.Independence.InfinitePi
 /-!
 # Asymptotic Equivalence of FCR and Selection-Conditional Coverage
 
-Formalization of Appendix E.1, **Lemma 1** (`\label{lem:scc_fcr}`, `appendix.tex:2338-2466`,
-cited at `setup.tex:213`) of Jin and Ren, *Confidence on the Focal: Conformal Prediction with
-Selection-Conditional Coverage* (`arXiv:2403.03868v3`), under standard Lean axioms.
+Formalization of Appendix E.1, **Lemma 1** (`appendix.tex:2338-2466`, cited at `setup.tex:213`)
+of Jin and Ren, *Confidence on the Focal: Conformal Prediction with Selection-Conditional
+Coverage* (`arXiv:2403.03868v3`), under standard Lean axioms.
 
 ## Main definitions
 
@@ -124,7 +124,7 @@ theorem measurable_thresholdSelectionSet [MeasurableSpace 𝒳] {f : 𝒳 → �
   · exact (hMeasF.comp (measurable_pi_apply j)) measurableSet_Iio
 
 /-- Guarded relative symmetric difference `|A \Delta B| / (|A| \vee 1)` (`appendix.tex:2348`,
-matching the `1 \vee |\widehat{\mathcal{S}}|` denominator convention of `\label{eq:def_fcr}`). -/
+matching the `1 \vee |\widehat{\mathcal{S}}|` denominator convention of Section 2.2 FCR). -/
 noncomputable def relSymmDiff [DecidableEq ι] (A B : Finset ι) : ℝ :=
   (#(symmDiff A B) : ℝ) / max (#A : ℝ) 1
 
@@ -690,8 +690,8 @@ end AsymptoticHelpers
 
 section MainTheorem
 
-/-- **Appendix E.1, Lemma 1** (`\label{lem:scc_fcr}`, `appendix.tex:2345-2361`), triangular-array
-form: if `{Z_i^{(n, m)}}_{i=1}^{n+m}` are i.i.d. with law `P`, `Ŝ` is test-permutation equivariant
+/-- **Appendix E.1, Lemma 1** (`appendix.tex:2345-2361`), triangular-array form: if
+`{Z_i^{(n, m)}}_{i=1}^{n+m}` are i.i.d. with law `P`, `Ŝ` is test-permutation equivariant
 with `relSymmDiff(Ŝ, Ŝ^*) →ᵖ 0`, `\hat{q}_{n, m} →ᵖ q^*`, `ℙ(f(X) ≥ τ) > 0`, and
 `G(t) = ℙ(f(X) ≥ τ, V(X, Y) > t)` is continuous at `q^*`, then both `FCR` and the
 selection-conditional miscoverage `ℙ(Y_{n+1} ∉ Ĉ_{α,n+1} | 1 ∈ Ŝ)` converge to
@@ -1051,8 +1051,8 @@ theorem tendsto_fcr_and_condMiscoverage_eq_triangular
   rw [cond_tail_measureReal_eq_div P f hMeasF V τ qStar]
   exact ⟨hFcr, hCond⟩
 
-/-- **Appendix E.1, Lemma 1** (`\label{lem:scc_fcr}`, `appendix.tex:2345-2361`), i.i.d. sequence
-form with continuity at `q^*`. -/
+/-- **Appendix E.1, Lemma 1** (`appendix.tex:2345-2361`), i.i.d. sequence form with continuity
+at `q^*`. -/
 theorem tendsto_fcr_and_condMiscoverage_eq
     {Ω 𝒳 𝒴 : Type*} [MeasurableSpace Ω] [MeasurableSpace 𝒳] [MeasurableSpace 𝒴]
     {μ : Measure Ω} [IsProbabilityMeasure μ] {P : Measure (𝒳 × 𝒴)}
@@ -1092,8 +1092,8 @@ theorem tendsto_fcr_and_condMiscoverage_eq
     (fun _ _ ↦ hIndep.precomp Fin.val_injective) hMeasF hMeasV hPos Shat hEquiv hMeasS
     hApprox qHat hMeasQ hqHat hCont
 
-/-- **Appendix E.1, Lemma 1** (`\label{lem:scc_fcr}`, `appendix.tex:2345-2361`), global
-continuity form matching `appendix.tex:2353`. -/
+/-- **Appendix E.1, Lemma 1** (`appendix.tex:2345-2361`), global continuity form matching
+`appendix.tex:2353`. -/
 theorem tendsto_fcr_and_condMiscoverage_eq_of_continuous
     {Ω 𝒳 𝒴 : Type*} [MeasurableSpace Ω] [MeasurableSpace 𝒳] [MeasurableSpace 𝒴]
     {μ : Measure Ω} [IsProbabilityMeasure μ] {P : Measure (𝒳 × 𝒴)}

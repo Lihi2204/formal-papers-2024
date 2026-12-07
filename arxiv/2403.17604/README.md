@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2403.17604v1` — *Massless fermions in black string spacetime*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of R. Darlla, Ö. Yeşiltaş, and J. Furtado, *Massless fermions in black string spacetime* (`arXiv:2403.17604v1`), carried out across `Papers.arxiv_2403_17604` and two paper-independent `PaperLib` theory modules (`Complex.parabolicCylinderD` and `Polynomial.radialLaguerrePolyEigenfun`).
 
 Minor typographical and algebraic discrepancies found in `main.tex` are logged in `## Formalization Notes`, together with verified counterexamples/discrepancy formulas and sharp amended formulations for all downstream derivations.

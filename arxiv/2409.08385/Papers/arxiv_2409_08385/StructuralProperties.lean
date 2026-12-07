@@ -62,17 +62,18 @@ Decision-Dependent Probability Distributions* (`arXiv:2409.08385v1`), bridging d
 
 ## Source correspondence
 
-- `main.tex` (`\label{sec:struct-properties}`, `arXiv:2409.08385v1`):
-  - Proposition 1: `proposition1_convex`, `proposition1_concave`.
-  - Lemma 1 (`\label{lem:lb}`, `(3)`–`(5)`): `lemma1_lower_bounds`,
+- `main.tex` (Section 4, `main.tex:256–378`, `arXiv:2409.08385v1`):
+  - Proposition 1 (`main.tex:272–284`): `proposition1_convex`, `proposition1_concave`.
+  - Lemma 1 (`main.tex:294–311`, `(3)`–`(5)` at `main.tex:298–309`): `lemma1_lower_bounds`,
     `lemma1_upper_bounds`.
-  - Corollary 1 (`\label{cor:tight-bounds}`, `(6)`): `corollary1_tight_bounds`.
-  - Corollary 2 (`\label{cor:attacker-ub}`, `(7)`–`(9)`): `corollary2_attacker_monotone_bound`,
-    `corollary2_attacker_tight`, `exists_concave_refinement_direction_counterexample`.
-  - Proposition 2 (`\label{prop:defender-lb}`, `(10)`–`(12)`):
+  - Corollary 1 (`main.tex:319–328`, `(6)` at `main.tex:323–326`): `corollary1_tight_bounds`.
+  - Corollary 2 (`main.tex:333–349`, `(7)`–`(9)` at `main.tex:337–347`):
+    `corollary2_attacker_monotone_bound`, `corollary2_attacker_tight`,
+    `exists_concave_refinement_direction_counterexample`.
+  - Proposition 2 (`main.tex:355–371`, `(10)`–`(12)` at `main.tex:359–369`):
     `proposition2_defender_monotone_bound`, `proposition2_defender_tight`,
     `dadRestrictedValue_mono`, `exists_proposition2_full_attacker_tight_counterexample`.
-  - Corollary 3: `corollary3_tight_lb_da`.
+  - Corollary 3 (`main.tex:375–378`): `corollary3_tight_lb_da`.
 
 ## Formalization Notes
 
@@ -86,7 +87,7 @@ See `README.md#formalization-notes` for:
    repaired in `proposition2_defender_tight`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2409_08385
 
@@ -232,8 +233,10 @@ theorem dadRestrictedValue_mono (G : TriLevelGame Def Att E) {V₁ V₂ : Set At
     (hXne : G.defenderSet.Nonempty) (hV₁ne : V₁.Nonempty) (hSub : V₁ ⊆ V₂)
     (hBdd₂ : ∀ x ∈ G.defenderSet, BddAbove ((expectedRecourse G x) '' V₂))
     (hBddInf₁ : BddBelow ((fun x ↦ sSup ((expectedRecourse G x) '' V₁)) '' G.defenderSet)) :
-    dadRestrictedValue G V₁ ≤ dadRestrictedValue G V₂ :=
-  sInf_sSup_mono_inner hXne hV₁ne hSub hBdd₂ hBddInf₁
+    dadRestrictedValue G V₁ ≤ dadRestrictedValue G V₂ := by
+  simp only [dadRestrictedValue_apply]
+  exact sInf_sSup_mono_inner (X₀ := G.defenderSet) (h := expectedRecourse G)
+    hXne hV₁ne hSub hBdd₂ hBddInf₁
 
 /-- Full minimax recovery on `(G.attackerSet, ⊥)`:
 `dadRestrictedValue G Vbar = dadPartitionLowerBound G Vbar ⊥` and

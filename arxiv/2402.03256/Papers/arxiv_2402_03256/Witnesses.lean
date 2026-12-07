@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Huang, Vishal Gupta,
-   "Decision-Focused Learning with Directional Gradients", arXiv:2402.03256 (v1),
+   "Decision-Focused Learning with Directional Gradients", arXiv:2402.03256 (v4),
    https://arxiv.org/abs/2402.03256. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.MeasureTheory.Measure.WithDensity
 
 Concrete logistic-distribution Lipschitz log-density lemmas, one-dimensional ball extreme-point and
 polyhedral loss formulas, and a complete joint intended-domain non-vacuity witness for Michael Huang
-and Vishal Gupta, *Decision-Focused Learning with Directional Gradients* (`arXiv:2402.03256v1`).
+and Vishal Gupta, *Decision-Focused Learning with Directional Gradients* (`arXiv:2402.03256v4`).
 
 ## Main declarations
 
@@ -54,7 +54,7 @@ and Vishal Gupta, *Decision-Focused Learning with Directional Gradients* (`arXiv
 
 ## Source correspondence
 
-Read against `1_Main.tex` (`arXiv:2402.03256v1`):
+Read against `1_Main.tex` (`arXiv:2402.03256v4`):
 
 * `\label{assn:Boundedness}`, `\label{assm:smooth-density}`, `\label{assn:BoundedVCDimension}`
   (`1_Main.tex:335-336, 522-524, 607-614`): `intended_domain_joint_witness`.
@@ -63,7 +63,7 @@ Read against `1_Main.tex` (`arXiv:2402.03256v1`):
 
 None for the results in this module; see `ErrataCounterexamples` and `ErrataFixedBandwidth` for
 compiling genuine-carrier counterexamples to scaling factors and fixed-bandwidth claims in
-`arXiv:2402.03256v1`.
+`arXiv:2402.03256v4`.
 -/
 
 @[expose] public section

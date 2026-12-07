@@ -26,17 +26,16 @@ import Mathlib.Tactic.Positivity
 Formalizes Sections 7.2–7.4 (steps (i)–(ii)) of Ben Adcock, Simone Brugiapaglia, Nick Dexter, and
 Sebastian Moraga, *Learning smooth functions in high dimensions: from sparse polynomials to deep
 neural networks* (`arXiv:2404.03761v1`), providing all building blocks required by
-`Papers.arxiv-2404.03761.TanhEmulation`.
+`Papers.arxiv_2404_03761.TanhEmulation`.
 
 ## Main declarations
 
-- **Feedforward DNN invariants and variable restriction (Section 7.2, `\label{Phi_NN_layers}`,
-  `\label{T-Theta_def}`)**:
+- **Feedforward DNN invariants and variable restriction (Section 7.2, Eqs. (7.1), (7.2))**:
   `dnnWidth`, `dnnDepth`, `tanhLinearReadout`,
   `realizeAt_tanhLinearReadout`, `variableRestriction`,
   `variableRestrictionPrefix`, `variableRestriction_range`,
   `restrictIndex`.
-- **Univariate and multivariate Legendre polynomials (`\label{psi-def}`, `\label{Psi-def}`)**:
+- **Univariate and multivariate Legendre polynomials (Eqs. (4.2), (4.3))**:
   `legendre1D`, `legendre1D_zero`, `legendre1D_one`,
   `abs_legendre1D_le`, `legendreMulti`,
   `legendreMulti_zero`, `legendreMulti_single`,
@@ -49,15 +48,14 @@ neural networks* (`arXiv:2404.03761v1`), providing all building blocks required 
 ## Source correspondence
 
 - `adcock-smooth-high-dim-arXiv.tex` (`arXiv:2404.03761v1`,
-  Sections 5.1 and 7.2–7.4): `\label{psi-def}`, `\label{Psi-def}`, `\label{Phi_NN_layers}`,
-  `\label{T-Theta_def}`, steps (i)–(ii) of `\label{thm:dnn-emulation}`.
+  Sections 4.1 and 7.2–7.4): Eqs. (4.2), (4.3), (7.1), (7.2), steps (i)–(ii) of Theorem 7.1.
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_03761
 
@@ -70,13 +68,13 @@ section ArchitectureInvariants
 
 /-- Maximum hidden-layer width `max {N₁, ..., N_{D+1}}` of a feedforward `ANN` (returning `0` for
 purely affine single-layer networks). -/
-def dnnWidth (Φ : ANN) : ℕ :=
+@[expose] def dnnWidth (Φ : ANN) : ℕ :=
   Φ.hiddenDim.foldr max 0
 
 lemma dnnWidth_def (Φ : ANN) : dnnWidth Φ = Φ.hiddenDim.foldr max 0 := rfl
 
 /-- Feedforward DNN depth `D = Φ.hiddenLength - 1` matching `Φ(z) = A_{D+1}(σ(⋯ σ(A₀(z))))`. -/
-def dnnDepth (Φ : ANN) : ℕ :=
+@[expose] def dnnDepth (Φ : ANN) : ℕ :=
   Φ.hiddenLength - 1
 
 lemma dnnDepth_def (Φ : ANN) : dnnDepth Φ = Φ.hiddenLength - 1 := rfl
@@ -215,7 +213,7 @@ lemma realizeAt_of_eq {Φ Φ' : ANN} (heq : Φ = Φ') (a : ℝ → ℝ) {m n : �
 /-- Linear output readout `Z^⊤ Φ` attaching an output weight matrix `Z ∈ ℝ^{N × K}` to a
 feedforward network `Φ` with `Φ.outDim = N`, without changing `length`, `hiddenDim`, `dnnWidth`,
 or `dnnDepth`. -/
-def tanhLinearReadout (Φ : ANN) {N K : ℕ} (hout : Φ.outDim = N)
+@[expose] def tanhLinearReadout (Φ : ANN) {N K : ℕ} (hout : Φ.outDim = N)
     (Z : Matrix (Fin N) (Fin K) ℝ) : ANN :=
   (ANN.matrixANN Z.transpose).comp Φ ((ANN.inDim_matrixANN Z.transpose).trans hout.symm)
 
@@ -265,7 +263,7 @@ section VariableRestriction
 
 /-- Variable restriction operator `T_Θ : ℝ^ℕ → ℝ^{|Θ|}` restricting an infinite sequence `y`
 to the finite coordinate subset `Θ : Finset ℕ` in ascending index order. -/
-def variableRestriction (Θ : Finset ℕ) (y : ℕ → ℝ) : Fin Θ.card → ℝ :=
+@[expose] def variableRestriction (Θ : Finset ℕ) (y : ℕ → ℝ) : Fin Θ.card → ℝ :=
   fun i ↦ y (Θ.orderEmbOfFin rfl i)
 
 lemma variableRestriction_def (Θ : Finset ℕ) (y : ℕ → ℝ) :
@@ -274,7 +272,7 @@ lemma variableRestriction_def (Θ : Finset ℕ) (y : ℕ → ℝ) :
     variableRestriction Θ y i = y (Θ.orderEmbOfFin rfl i) := rfl
 
 /-- Prefix variable restriction operator `T_n : ℝ^ℕ → ℝ^n` keeping the first `n` coordinates. -/
-def variableRestrictionPrefix (n : ℕ) (y : ℕ → ℝ) : Fin n → ℝ := fun i ↦ y i
+@[expose] def variableRestrictionPrefix (n : ℕ) (y : ℕ → ℝ) : Fin n → ℝ := fun i ↦ y i
 
 lemma variableRestrictionPrefix_def (n : ℕ) (y : ℕ → ℝ) :
     variableRestrictionPrefix n y = fun (i : Fin n) ↦ y i := rfl
@@ -305,7 +303,7 @@ theorem castVec_variableRestriction_range (n : ℕ) (y : ℕ → ℝ) :
   rw [variableRestriction_range, castVec_castVec, castVec_rfl]
 
 /-- The unique index in `Fin Θ.card` corresponding to a coordinate `k ∈ Θ`. -/
-noncomputable def restrictIndex (Θ : Finset ℕ) {k : ℕ} (hk : k ∈ Θ) : Fin Θ.card :=
+@[expose] noncomputable def restrictIndex (Θ : Finset ℕ) {k : ℕ} (hk : k ∈ Θ) : Fin Θ.card :=
   (Θ.orderIsoOfFin rfl).symm ⟨k, hk⟩
 
 @[simp] lemma orderEmbOfFin_restrictIndex (Θ : Finset ℕ) {k : ℕ} (hk : k ∈ Θ) :
@@ -325,7 +323,7 @@ section LegendreBasis
 
 /-- Univariate `L²([-1, 1])`-orthonormal Legendre polynomial `ψ_k(x) = √(2k + 1) P_k(x)`
 (normalized against the uniform probability measure `dx / 2` on `[-1, 1]`). -/
-noncomputable def legendre1D (k : ℕ) (x : ℝ) : ℝ :=
+@[expose] noncomputable def legendre1D (k : ℕ) (x : ℝ) : ℝ :=
   Real.sqrt (2 * (k : ℝ) + 1) * Polynomial.aeval x (PaperLib.Polynomial.legendre k)
 
 lemma legendre1D_def (k : ℕ) (x : ℝ) :
@@ -346,7 +344,7 @@ theorem legendre1D_one (x : ℝ) : legendre1D 1 x = Real.sqrt 3 * x := by
   rw [legendre1D_def, PaperLib.Polynomial.legendre_one, Polynomial.aeval_X]; norm_num
 
 /-- Multivariate tensor-product Legendre polynomial `Ψ_ν(y) = ∏_{i ∈ supp(ν)} ψ_{ν_i}(y_i)`. -/
-noncomputable def legendreMulti (ν : ℕ →₀ ℕ) (y : ℕ → ℝ) : ℝ :=
+@[expose] noncomputable def legendreMulti (ν : ℕ →₀ ℕ) (y : ℕ → ℝ) : ℝ :=
   ∏ i ∈ ν.support, legendre1D (ν i) (y i)
 
 lemma legendreMulti_def (ν : ℕ →₀ ℕ) (y : ℕ → ℝ) :
@@ -470,13 +468,13 @@ theorem abs_tanh_sub_self_le (u : ℝ) : |Real.tanh u - u| ≤ |u| ^ 3 := by
   exact hmv.trans_eq (by ring)
 
 /-- Chain for the 1-hidden-layer, width-1 tanh identity network `x ↦ tanh (h * x) / h`. -/
-noncomputable def tanhIdChain (M ε : ℝ) : ANNChain 1 1 :=
+@[expose] noncomputable def tanhIdChain (M ε : ℝ) : ANNChain 1 1 :=
   let h : ℝ := Real.sqrt (ε / M ^ 3)
   ANNChain.cons ⟨Matrix.of fun (_ : Fin 1) (_ : Fin 1) ↦ h, 0⟩
     (ANNChain.single ⟨Matrix.of fun (_ : Fin 1) (_ : Fin 1) ↦ h⁻¹, 0⟩)
 
 /-- One-hidden-layer, width-1 tanh network approximating `x ↦ x` on `[-M, M]` to within `ε`. -/
-noncomputable def tanhIdANN (M ε : ℝ) : ANN := ANN.mk 1 1 (tanhIdChain M ε)
+@[expose] noncomputable def tanhIdANN (M ε : ℝ) : ANN := ANN.mk 1 1 (tanhIdChain M ε)
 
 @[simp, grind =] lemma inDim_tanhIdANN (M ε : ℝ) : (tanhIdANN M ε).inDim = 1 := rfl
 @[simp, grind =] lemma outDim_tanhIdANN (M ε : ℝ) : (tanhIdANN M ε).outDim = 1 := rfl
@@ -525,7 +523,7 @@ theorem abs_realizeAt_tanhIdANN_sub_le {M ε : ℝ} (hM : 0 < M) (hε : 0 < ε) 
         mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (abs_nonneg _) hx 3) (sq_nonneg h)
     _ = ε := by rw [hh_sq]; field_simp [hM.ne']
 
-/-- Tanh identity emulation (`\label{thm:dnn-emulation}` ingredient): 1-hidden-layer width-1 tanh
+/-- Tanh identity emulation (Theorem 7.1 ingredient): 1-hidden-layer width-1 tanh
 network approximating `x ↦ x` on `[-M, M]` to within `ε`. -/
 theorem exists_tanh_id {M ε : ℝ} (hM : 1 ≤ M) (hε : 0 < ε) :
     ∃ (Φ : ANN) (hin : Φ.inDim = 1) (hout : Φ.outDim = 1),
@@ -639,7 +637,7 @@ private lemma abs_finiteDiff_sq_sub_le (t : ℝ) :
   exact hmv.trans_eq (by ring)
 
 /-- Chain for the 1-hidden-layer, width-2 tanh squaring network. -/
-noncomputable def tanhSquareChain (M ε : ℝ) : ANNChain 1 1 :=
+@[expose] noncomputable def tanhSquareChain (M ε : ℝ) : ANNChain 1 1 :=
   let c₂ : ℝ := -2 * Real.tanh 1 * (1 - Real.tanh 1 ^ 2)
   let h : ℝ := ε * |c₂| / (16 * M ^ 3)
   let w : ℝ := (c₂ * h ^ 2)⁻¹
@@ -647,7 +645,7 @@ noncomputable def tanhSquareChain (M ε : ℝ) : ANNChain 1 1 :=
     (ANNChain.single ⟨Matrix.of fun (_ : Fin 1) (_ : Fin 2) ↦ w, fun _ ↦ -2 * Real.tanh 1 * w⟩)
 
 /-- One-hidden-layer, width-2 tanh network approximating `x ↦ x^2` on `[-M, M]` to within `ε`. -/
-noncomputable def tanhSquareANN (M ε : ℝ) : ANN := ANN.mk 1 1 (tanhSquareChain M ε)
+@[expose] noncomputable def tanhSquareANN (M ε : ℝ) : ANN := ANN.mk 1 1 (tanhSquareChain M ε)
 
 @[simp, grind =] lemma inDim_tanhSquareANN (M ε : ℝ) : (tanhSquareANN M ε).inDim = 1 := rfl
 @[simp, grind =] lemma outDim_tanhSquareANN (M ε : ℝ) : (tanhSquareANN M ε).outDim = 1 := rfl
@@ -698,7 +696,7 @@ theorem abs_realizeAt_tanhSquareANN_sub_le {M ε : ℝ} (hM : 0 < M) (hε : 0 < 
     _ ≤ 16 * M ^ 3 * h / |c₂| := by gcongr
     _ = ε := by dsimp [h]; field_simp [hM.ne', hc₂_pos.ne']
 
-/-- Tanh squaring emulation (`\label{thm:dnn-emulation}` ingredient): 1-hidden-layer width-2 tanh
+/-- Tanh squaring emulation (Theorem 7.1 ingredient): 1-hidden-layer width-2 tanh
 network approximating `x ↦ x^2` on `[-M, M]` to within `ε`. -/
 theorem exists_tanh_square {M ε : ℝ} (hM : 1 ≤ M) (hε : 0 < ε) :
     ∃ (Φ : ANN) (hin : Φ.inDim = 1) (hout : Φ.outDim = 1),
@@ -716,7 +714,7 @@ private lemma dnnWidth_mk_comp {m k n : ℕ} (c₁ : ANNChain k n) (c₂ : ANNCh
   dnnWidth_comp (ANN.mk k n c₁) (ANN.mk m k c₂) rfl
 
 /-- Chain for the 1-hidden-layer, width-4 tanh multiplication network. -/
-noncomputable def tanhMulChain (M ε : ℝ) : ANNChain 2 1 :=
+@[expose] noncomputable def tanhMulChain (M ε : ℝ) : ANNChain 2 1 :=
   let sq := tanhSquareChain (2 * M) (2 * ε)
   let par := sq.parallel₂ sq rfl
   let pre := ANNChain.single ⟨Matrix.of fun (i : Fin 2) (j : Fin 2) ↦
@@ -727,7 +725,7 @@ noncomputable def tanhMulChain (M ε : ℝ) : ANNChain 2 1 :=
 
 /-- One-hidden-layer, width-4 tanh multiplication network approximating `(x, y) ↦ x * y` on
 `[-M, M]^2` to within `ε` via polarization `x * y = ((x + y)^2 - (x - y)^2) / 4`. -/
-noncomputable def tanhMulANN (M ε : ℝ) : ANN := ANN.mk 2 1 (tanhMulChain M ε)
+@[expose] noncomputable def tanhMulANN (M ε : ℝ) : ANN := ANN.mk 2 1 (tanhMulChain M ε)
 
 @[simp, grind =] lemma inDim_tanhMulANN (M ε : ℝ) : (tanhMulANN M ε).inDim = 2 := rfl
 @[simp, grind =] lemma outDim_tanhMulANN (M ε : ℝ) : (tanhMulANN M ε).outDim = 1 := rfl
@@ -791,7 +789,7 @@ theorem abs_realize_tanhMulANN_sub_le {M ε : ℝ} (hM : 0 < M) (hε : 0 < ε) {
   linarith [abs_sub (sq.realize Real.tanh ![x 0 + x 1] 0 - (x 0 + x 1) ^ 2)
     (sq.realize Real.tanh ![x 0 - x 1] 0 - (x 0 - x 1) ^ 2)]
 
-/-- Tanh multiplication emulation (`\label{thm:dnn-emulation}` step (i)): 1-hidden-layer width-4
+/-- Tanh multiplication emulation (Theorem 7.1 step (i)): 1-hidden-layer width-4
 tanh network approximating `(x, y) ↦ x * y` on `[-M, M]^2` to within `ε`. -/
 theorem exists_tanh_mul {M ε : ℝ} (hM : 1 ≤ M) (hε : 0 < ε) :
     ∃ (Φ : ANN) (hin : Φ.inDim = 2) (hout : Φ.outDim = 1),
@@ -802,12 +800,12 @@ theorem exists_tanh_mul {M ε : ℝ} (hM : 1 ≤ M) (hε : 0 < ε) :
     fun x hx ↦ abs_realize_tanhMulANN_sub_le (by linarith) hε (hx 0) (hx 1)⟩
 
 /-- Chain for the iterated `k`-step tanh identity network on `ℝ¹`. -/
-noncomputable def tanhIdIterChain (M δ : ℝ) : ℕ → ANNChain 1 1
+@[expose] noncomputable def tanhIdIterChain (M δ : ℝ) : ℕ → ANNChain 1 1
   | 0 => ANNChain.single ⟨(1 : Matrix (Fin 1) (Fin 1) ℝ), 0⟩
   | k + 1 => (tanhIdChain M δ).comp (tanhIdIterChain M δ k)
 
 /-- Iterated `k`-step tanh identity network of length `k + 1` and width `≤ 1` on `ℝ¹`. -/
-noncomputable def tanhIdIter (M δ : ℝ) (k : ℕ) : ANN := ANN.mk 1 1 (tanhIdIterChain M δ k)
+@[expose] noncomputable def tanhIdIter (M δ : ℝ) (k : ℕ) : ANN := ANN.mk 1 1 (tanhIdIterChain M δ k)
 
 @[simp, grind =] lemma inDim_tanhIdIter (M δ : ℝ) (k : ℕ) : (tanhIdIter M δ k).inDim = 1 := rfl
 @[simp, grind =] lemma outDim_tanhIdIter (M δ : ℝ) (k : ℕ) : (tanhIdIter M δ k).outDim = 1 := rfl
@@ -848,7 +846,7 @@ private lemma realize_tanhIdIterChain_spec {M δ : ℝ} (hM : 0 < M) (hδ : 0 < 
 
 /-- Pad a scalar-output network `Φ` (`Φ.outDim = 1`) by `k` additional layers while changing its
 realization by at most `ε` on points where `|Φ(x)₀| ≤ M`. -/
-noncomputable def tanhPadANN (Φ : ANN) (hout : Φ.outDim = 1) (k : ℕ) (M ε : ℝ) : ANN :=
+@[expose] noncomputable def tanhPadANN (Φ : ANN) (hout : Φ.outDim = 1) (k : ℕ) (M ε : ℝ) : ANN :=
   let δ := if k = 0 then 1 else ε / (k : ℝ)
   (tanhIdIter M δ k).comp Φ ((inDim_tanhIdIter M δ k).trans hout.symm)
 
@@ -934,7 +932,7 @@ private lemma realize_mk_cast (Φ : ANN) {m n : ℕ} (hm : Φ.inDim = m) (hn : �
     (ANN.mk m n (Φ.chain.cast hm hn)).realize a x = Φ.realizeAt a hm hn x := by
   rcases Φ with ⟨_, _, c⟩; cases hm; cases hn; rfl
 
-/-- Binary-tree `d`-fold product emulation (`\label{thm:dnn-emulation}` step (ii)): for `k ≥ 1`,
+/-- Binary-tree `d`-fold product emulation (Theorem 7.1 step (ii)): for `k ≥ 1`,
 `1 ≤ d ≤ 2^k`, `M ≥ 1`, and `ε > 0`, construct a tanh `ANN` of exact `length = k + 1` (hence
 `dnnDepth = k - 1`) and `dnnWidth ≤ 4 * d` approximating `∏ i : Fin d, x i` on `[-M, M]^d` to
 within `ε`. -/

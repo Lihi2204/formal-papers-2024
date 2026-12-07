@@ -27,16 +27,15 @@ Theorem* (`arXiv:2409.09558v2`), under standard Lean axioms:
      per-example $\ell_2$ gradient clipping `clipGrad R v`, mini-batch average clipped gradient
      `avgClippedGrad`, sensitivity bound $2 R / B$ (`norm_avgClippedGrad_sub_le_of_replace`),
      and single-step Euclidean Gaussian privacy (`isGaussianDiffPrivate_dpSgdStep`).
-2. **Subsampling trade-off operator (Section 4.1, Eq. (10))**:
+2. **Subsampling trade-off operator (Section 4.1)**:
    - Subsampling operator `subsampleTradeOff p f` ($p f + (1 - p)\mathrm{id}$), closure of
      `IsTradeOffFun` (`isTradeOffFun_subsampleTradeOff`), and exact mixture realization
      $T(P, (1 - p) P + p Q) = p T(P, Q) + (1 - p)\mathrm{id}$
      (`tradeOff_subsample_mixture`).
-3. **Symmetrized double Fenchel conjugate and $T$-step DP-SGD privacy (Section 4.1,
-   Eqs. (10)–(11))**:
+3. **Symmetrized double Fenchel conjugate and $T$-step DP-SGD privacy (Section 4.1)**:
    - Symmetrized lower envelope `tradeOffSymmHull f` ($\min\{f, f^{-1}\}^{**}$), proof that it is
      a symmetric trade-off function below both $f$ and $f^{-1}$ (`isTradeOffFun_tradeOffSymmHull`,
-     `tradeOffInv_tradeOffSymmHull`), preservation under symmetric adjacency
+     `tradeOffInv_tradeOffSymmHull`), symmetrization to `fun s s' ↦ Adj s s' ∨ Adj s' s`
      (`IsFDiffPrivate.symmHull`), Gaussian fixed-point identity
      $\min\{G_\mu, G_\mu^{-1}\}^{**} = G_\mu$ (`tradeOffSymmHull_gaussianTradeOff`), and the
      $T$-step DP-SGD privacy guarantee (`isFDiffPrivate_dpSgd`).
@@ -160,7 +159,7 @@ theorem isGaussianDiffPrivate_dpSgdStep {S : Type*} {d : ℕ} {Adj : S → S →
   rwa [hparam] at hstep
 
 /-- Subsampling trade-off operator $(p f + (1 - p)\mathrm{id})(\alpha)$ clamped outside $[0, 1]$
-(Section 4.1, Eq. (10)). -/
+(Section 4.1). -/
 noncomputable def subsampleTradeOff (p : ℝ) (f : ℝ → ℝ) (α : ℝ) : ℝ :=
   p * f (unitClamp α) + (1 - p) * idTradeOff α
 
@@ -256,7 +255,7 @@ section SymmHullAndDPSGD
 
 /-- Symmetrized double Fenchel conjugate $\min\{f, f^{-1}\}^{**}(\alpha) =
 \sup_{x \le 0} (x \alpha - (\min\{f, f^{-1}\})^*(x))$ clamped outside $[0, 1]$, yielding the
-greatest convex symmetric lower envelope of $\min\{f, f^{-1}\}$ (Section 4.1, Eq. (10)). -/
+greatest convex symmetric lower envelope of $\min\{f, f^{-1}\}$ (Section 4.1). -/
 noncomputable def tradeOffSymmHull (f : ℝ → ℝ) (α : ℝ) : ℝ :=
   sSup ((fun x ↦ x * unitClamp α -
     tradeOffConj (fun y ↦ min (f y) (tradeOffInv f y)) x) '' Set.Iic 0)
@@ -568,19 +567,25 @@ theorem tradeOffInv_tradeOffSymmHull {f : ℝ → ℝ} (hf : IsTradeOffFun f) :
       (hhull.tradeOffInv_le_iff hα_mem hβ).mp le_rfl
     exact hle_symm hα_mem hβ h2
 
-/-- If an algorithm $M$ is $f$-differentially private under an adjacency relation `Adj`, then it
-is also $\min\{f, f^{-1}\}^{**}$-differentially private (Section 4.1). -/
+/-- If an algorithm $M$ is $f$-differentially private under a (possibly directed) adjacency
+relation `Adj`, then it is $\min\{f, f^{-1}\}^{**}$-differentially private under the
+symmetrized adjacency relation `fun s s' ↦ Adj s s' ∨ Adj s' s` (Section 4.1). -/
 theorem IsFDiffPrivate.symmHull {S Y : Type*} [MeasurableSpace Y] {Adj : S → S → Prop}
     {M : S → Measure Y} [∀ s, IsProbabilityMeasure (M s)]
     {f : ℝ → ℝ} (hf : IsTradeOffFun f) (hM : IsFDiffPrivate Adj M f) :
-    IsFDiffPrivate Adj M (tradeOffSymmHull f) := by
+    IsFDiffPrivate (fun s s' ↦ Adj s s' ∨ Adj s' s) M (tradeOffSymmHull f) := by
   refine isFDiffPrivate_iff.mpr fun s s' hadj α ↦ ?_
   rw [← (isTradeOffFun_tradeOffSymmHull hf).apply_unitClamp,
     ← (isTradeOffFun_tradeOff _ _).apply_unitClamp]
-  exact (tradeOffSymmHull_le_left hf (unitClamp_mem_Icc α)).trans
-    (isFDiffPrivate_iff.mp hM hadj (unitClamp α))
+  rcases hadj with h | h
+  · exact (tradeOffSymmHull_le_left hf (unitClamp_mem_Icc α)).trans
+      (isFDiffPrivate_iff.mp hM h (unitClamp α))
+  · have hinv : Papers.arxiv_2409_09558.tradeOffInv f ≤ tradeOff (M s) (M s') := by
+      rw [← tradeOffInv_tradeOff (M s') (M s)]
+      exact tradeOffInv_mono_of_le hf (isTradeOffFun_tradeOff _ _) (isFDiffPrivate_iff.mp hM h)
+    exact (tradeOffSymmHull_le_right hf (unitClamp_mem_Icc α)).trans (hinv (unitClamp α))
 
-/-- **Symmetric Gaussian Fixed-Point Identity (Section 4.1, Eq. (11))**: for every $\mu \ge 0$,
+/-- **Symmetric Gaussian Fixed-Point Identity (Section 4.1)**: for every $\mu \ge 0$,
 $\min\{G_\mu, G_\mu^{-1}\}^{**} = G_\mu$. -/
 theorem tradeOffSymmHull_gaussianTradeOff {μ : ℝ} (hμ : 0 ≤ μ) :
     tradeOffSymmHull (gaussianTradeOff μ) = gaussianTradeOff μ := by
@@ -691,7 +696,7 @@ theorem tradeOffSymmHull_gaussianTradeOff {μ : ℝ} (hμ : 0 ≤ μ) :
               ⟨s, hs_nonpos, rfl⟩
 
 /-- $T$-step DP-SGD trade-off function $\min\{f, f^{-1}\}^{**}$ where
-$f = (p G_{1/\sigma} + (1 - p)\mathrm{id})^{\otimes T}$ (Section 4.1, Eq. (10)). -/
+$f = (p G_{1/\sigma} + (1 - p)\mathrm{id})^{\otimes T}$ (Section 4.1). -/
 noncomputable def dpSgdTradeOff (p σ : ℝ) (T : ℕ) : ℝ → ℝ :=
   tradeOffSymmHull
     (tradeOffTensorFin fun _ : Fin T ↦ subsampleTradeOff p (gaussianTradeOff (1 / σ)))
@@ -703,18 +708,21 @@ lemma dpSgdTradeOff_def (p σ : ℝ) (T : ℕ) :
         (tradeOffTensorFin fun _ : Fin T ↦ subsampleTradeOff p (gaussianTradeOff (1 / σ))) := by
   rfl
 
-/-- **$T$-Step DP-SGD Privacy Theorem (Section 4.1, Eq. (10))**: if each iteration of adaptive
-DP-SGD satisfies $(p G_{1/\sigma} + (1 - p)\mathrm{id})$-differential privacy under an adjacency
-relation `Adj`, then releasing the full $T$-step transcript satisfies
-$\min\{f, f^{-1}\}^{**}$-differential privacy with
+/-- **$T$-Step DP-SGD Privacy Theorem (Section 4.1)**: if each iteration of adaptive
+DP-SGD satisfies $(p G_{1/\sigma} + (1 - p)\mathrm{id})$-differential privacy under a (possibly
+directed) adjacency relation `Adj` with noise scale $\sigma > 0$, then releasing the full $T$-step
+transcript satisfies $\min\{f, f^{-1}\}^{**}$-differential privacy under the symmetrized adjacency
+relation `fun s s' ↦ Adj s s' ∨ Adj s' s`, with
 $f = (p G_{1/\sigma} + (1 - p)\mathrm{id})^{\otimes T}$. -/
 theorem isFDiffPrivate_dpSgd.{v, u} {S : Type v} {Y : ℕ → Type u} [∀ t, MeasurableSpace (Y t)]
     {Adj : S → S → Prop} (step : ∀ t : ℕ, S → Kernel (History Y t) (Y t))
-    [∀ t s, IsMarkovKernel (step t s)] {p σ : ℝ} (hp : p ∈ Set.Icc 0 1) (T : ℕ)
+    [∀ t s, IsMarkovKernel (step t s)] {p σ : ℝ} (hp : p ∈ Set.Icc 0 1) (hσ : 0 < σ) (T : ℕ)
     (hstep : ∀ (t : Fin T) (h : History Y t.val),
       IsFDiffPrivate Adj (fun s ↦ step t.val s h)
         (subsampleTradeOff p (gaussianTradeOff (1 / σ)))) :
-    IsFDiffPrivate Adj (adaptiveTranscript step T) (dpSgdTradeOff p σ T) := by
+    IsFDiffPrivate (fun s s' ↦ Adj s s' ∨ Adj s' s) (adaptiveTranscript step T)
+      (dpSgdTradeOff p σ T) := by
+  let _ := hσ
   have hsub : IsTradeOffFun (subsampleTradeOff p (gaussianTradeOff (1 / σ))) :=
     isTradeOffFun_subsampleTradeOff hp (isTradeOffFun_gaussianTradeOff (1 / σ))
   have hcomp := isFDiffPrivate_adaptiveTranscript step (fun _ ↦ hsub) hstep

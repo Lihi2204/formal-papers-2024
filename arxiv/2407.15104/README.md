@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2407.15104v3`: Lifted Linear Codes and Their Support Designs
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete Lean 4 formalization of Cunsheng Ding, Zhonghua Sun, and Qianqian Yan, *The Support Designs of Several Families of Lifted Linear Codes* (`arXiv:2407.15104v3`).
 
 Every compiled definition, construction, lemma, proposition, theorem, corollary, and numerical example in `main.tex`—together with an unconditional proof of the paper's Conjecture 35 on $\lambda_m$ in Section 5 (`threeDesign_liftedReedMuller_one_gf_four_lambda`)—is formalized with zero `sorry`s strictly **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms. Five minor statement and typographical discrepancies in the source manuscript (`arXiv:2407.15104v3`) are logged in [Formalization Notes](#formalization-notes) alongside verified counterexamples and adjusted formulations so that all downstream results hold. (The seven `open` research questions in `main.tex`—Open Problems 11, 12, 23, 27, 30, 33, and 37—pose open problems rather than mathematical claims.)

@@ -19,12 +19,12 @@ import TauCeti.MeasureTheory.Function.AbsolutelyContinuous.Comp
 import TauCeti.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 
 /-!
-# Time-Inconsistency of Pre-Committed CRRA Coalition Strategies (`Section 3`, `\label{sec:TI}`)
+# Time-Inconsistency of Pre-Committed CRRA Coalition Strategies (`Section 3`)
 
-This module formalizes Section 3 (`\label{sec:TI}`) of Hanxiao Wang and Chao Zhou, *Dynamic
+This module formalizes Section 3 of Hanxiao Wang and Chao Zhou, *Dynamic
 Coalition Portfolio Selection with Recursive Utility* (`arXiv:2402.04895v1`):
 
-1. **CRRA coalition objective and auxiliary dynamic problem (`\label{cost-N=2}`)**:
+1. **CRRA coalition objective and auxiliary dynamic problem (eq. (3.1))**:
    when $\alpha = 1 - \gamma$, `crraAuxiliaryObj` and `crraCoalitionObj` express the equal-weight
    coalition objective in closed exponential-integral form, agreeing with the conditional
    expectation of discounted CRRA utility (`crraAuxiliaryObj_eq_expectation`).
@@ -32,9 +32,9 @@ Coalition Portfolio Selection with Recursive Utility* (`arXiv:2402.04895v1`):
    via the power substitution $z(s) = \theta^t(s)^{1/(1-\alpha)}$, `crraBernoulliSol` constructs
    the unique positive smooth solution of the Bernoulli ODE (`crraBernoulliSol_isSol`,
    `crraBernoulliSol_unique`), both for the literal drift parameter of Section 3
-   (`\label{Pre-CRRA}`) and for the general risk-free rate drift
+   (eq. (3.2)) and for the general risk-free rate drift
    $\alpha(\nu + (\mu-\nu)^2/(2(1-\alpha)\sigma^2))$.
-3. **Pre-committed optimal strategy (`\label{Pre-CRRA}`, `\label{Pre-CRRA1}`) and DPP optimality**:
+3. **Pre-committed optimal strategy (eq. (3.2), eq. (3.3)) and DPP optimality**:
    `preCommittedPi` and `preCommittedC` define the pre-committed strategy $(\pi^{t,*}, c^{t,*})$
    for initial time $t$, proved admissible (`preCommitted_isAdmissible`) and optimal for the
    auxiliary problem (`preCommitted_maximizes_crraAuxiliaryObj`).
@@ -64,16 +64,15 @@ Coalition Portfolio Selection with Recursive Utility* (`arXiv:2402.04895v1`):
 
 ## Source correspondence
 
-* `ES-SP-arxiv.tex` (`arXiv:2402.04895v1`, Section 3,
-  `\label{sec:TI}`):
-  * `\label{cost-N=2}`: `crraCoalitionObj`, `crraAuxiliaryObj`,
+* `ES-SP-arxiv.tex` (`arXiv:2402.04895v1`, Section 3):
+  * eq. (3.1): `crraCoalitionObj`, `crraAuxiliaryObj`,
     `crraAuxiliaryObj_eq_expectation`.
-  * `\label{Pre-CRRA}`, `\label{Pre-CRRA1}`: `IsCrraBernoulliOdeSol`, `crraBernoulliSol`,
+  * eq. (3.2), eq. (3.3): `IsCrraBernoulliOdeSol`, `crraBernoulliSol`,
     `preCommittedPi`, `preCommittedC`, `preCommitted_maximizes_crraAuxiliaryObj`.
   * Lines 621–631: `preCommitted_consumption_ratio`, `preCommitted_time_inconsistent`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -82,12 +81,12 @@ open scoped NNReal ENNReal Topology
 
 namespace Papers.arxiv_2402_04895
 
-/-! ### 1. CRRA Coalition Objective and Dynamic Auxiliary Problem (`\label{cost-N=2}`) -/
+/-! ### 1. CRRA Coalition Objective and Dynamic Auxiliary Problem (eq. (3.1)) -/
 
 /-- Horizon-masked instantaneous growth rate
 `b_{π,c}(u) - ((1 - α) / 2) σ_π(u)^2` on `[0, T]`, zero outside `[0, T]`. -/
-def crraEffectiveDrift {N : ℕ} (mkt : MarketParams) (pref : CoalitionParams N)
-    (π c : Fin N → ℝ≥0 → ℝ) (u : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def crraEffectiveDrift {N : ℕ} (mkt : MarketParams)
+    (pref : CoalitionParams N) (π c : Fin N → ℝ≥0 → ℝ) (u : ℝ) : ℝ :=
   if u ∈ Icc (0 : ℝ) (mkt.T : ℝ) then
     portfolioDrift mkt π c u.toNNReal -
       ((1 - pref.alpha) / 2) * (portfolioVolatility mkt π u.toNNReal) ^ 2
@@ -95,16 +94,16 @@ def crraEffectiveDrift {N : ℕ} (mkt : MarketParams) (pref : CoalitionParams N)
 
 /-- Exponential moment growth factor `exp (α ∫_τ^s crraEffectiveDrift mkt pref π c u du)`
 governing `𝔼_τ[(X(s) / x)^α]`. -/
-def crraWealthMomentFactor {N : ℕ} (mkt : MarketParams) (pref : CoalitionParams N)
-    (π c : Fin N → ℝ≥0 → ℝ) (τ s : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def crraWealthMomentFactor {N : ℕ} (mkt : MarketParams)
+    (pref : CoalitionParams N) (π c : Fin N → ℝ≥0 → ℝ) (τ s : ℝ) : ℝ :=
   Real.exp (pref.alpha * ∫ u in τ..s, crraEffectiveDrift mkt pref π c u)
 
 /-- Auxiliary dynamic CRRA objective `J^{λ, t}(τ, x; π, c)` on `[τ, T]` with reference initial
-time `t ≤ τ` (`Section 3`, `\label{cost-N=2}`):
+time `t ≤ τ` (`Section 3`, eq. (3.1)):
 `(x^α / (α N)) [ (∑_i e^{-α ρ_i (T - t)}) M(τ, T)
   + ∫_τ^T (∑_i e^{-α ρ_i (r - t)} c_i(r)^α) M(τ, r) dr ]`. -/
-def crraAuxiliaryObj {N : ℕ} (mkt : MarketParams) (pref : CoalitionParams N)
-    (t τ : ℝ≥0) (x : ℝ) (π c : Fin N → ℝ≥0 → ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def crraAuxiliaryObj {N : ℕ} (mkt : MarketParams)
+    (pref : CoalitionParams N) (t τ : ℝ≥0) (x : ℝ) (π c : Fin N → ℝ≥0 → ℝ) : ℝ :=
   (x ^ pref.alpha / (pref.alpha * (N : ℝ))) *
     ((∑ i : Fin N, Real.exp (-pref.alpha * pref.rho i * ((mkt.T : ℝ) - (t : ℝ)))) *
         crraWealthMomentFactor mkt pref π c (τ : ℝ) (mkt.T : ℝ) +
@@ -114,17 +113,17 @@ def crraAuxiliaryObj {N : ℕ} (mkt : MarketParams) (pref : CoalitionParams N)
         crraWealthMomentFactor mkt pref π c (τ : ℝ) r)
 
 /-- Equal-weight CRRA coalition objective `J^λ(t, x; π, c)` at initial time `t`
-(`\label{cost-N=2}`). -/
-def crraCoalitionObj {N : ℕ} (mkt : MarketParams) (pref : CoalitionParams N)
-    (t : ℝ≥0) (x : ℝ) (π c : Fin N → ℝ≥0 → ℝ) : ℝ :=
+(eq. (3.1)). -/
+@[expose, nolint defsWithUnderscore] def crraCoalitionObj {N : ℕ} (mkt : MarketParams)
+    (pref : CoalitionParams N) (t : ℝ≥0) (x : ℝ) (π c : Fin N → ℝ≥0 → ℝ) : ℝ :=
   crraAuxiliaryObj mkt pref t t x π c
 
-/-- Measurability and global uniform bound for `crraEffectiveDrift`. -/
+/-- Measurability and global essential bound for `crraEffectiveDrift`. -/
 private lemma measurable_and_bdd_crraEffectiveDrift {N : ℕ} (mkt : MarketParams)
     (pref : CoalitionParams N) {π c : Fin N → ℝ≥0 → ℝ}
     (hadm : IsAdmissibleStrategy N mkt.T π c) :
     Measurable (crraEffectiveDrift mkt pref π c) ∧
-      ∃ K_e : ℝ, 0 ≤ K_e ∧ ∀ u : ℝ, |crraEffectiveDrift mkt pref π c u| ≤ K_e := by
+      ∃ K_e : ℝ, 0 ≤ K_e ∧ ∀ᵐ u : ℝ ∂volume, |crraEffectiveDrift mkt pref π c u| ≤ K_e := by
   obtain ⟨K₀, hK₀0, hK₀⟩ := exists_bound_portfolio_coeffs mkt hadm
   let K_e : ℝ := K₀ + ((1 - pref.alpha) / 2) * K₀ ^ 2
   have hKe0 : 0 ≤ K_e := by
@@ -134,10 +133,11 @@ private lemma measurable_and_bdd_crraEffectiveDrift {N : ℕ} (mkt : MarketParam
     (((measurable_portfolioDrift mkt hadm).comp continuous_real_toNNReal.measurable).sub
       (measurable_const.mul (((measurable_portfolioVolatility mkt hadm).comp
         continuous_real_toNNReal.measurable).pow_const 2)))
-    measurable_const, K_e, hKe0, fun u ↦ ?_⟩
+    measurable_const, K_e, hKe0, ?_⟩
+  filter_upwards [(ae_restrict_iff' measurableSet_Icc).mp hK₀] with u hKu
   dsimp only [crraEffectiveDrift]
   split_ifs with hu
-  · have huT : u.toNNReal ≤ mkt.T := Real.toNNReal_le_iff_le_coe.mpr hu.2
+  · have hKu' := hKu hu
     calc |portfolioDrift mkt π c u.toNNReal -
             ((1 - pref.alpha) / 2) * (portfolioVolatility mkt π u.toNNReal) ^ 2|
         ≤ |portfolioDrift mkt π c u.toNNReal| +
@@ -149,12 +149,12 @@ private lemma measurable_and_bdd_crraEffectiveDrift {N : ℕ} (mkt : MarketParam
             abs_of_nonneg (sq_nonneg (portfolioVolatility mkt π u.toNNReal))]
       _ ≤ K_e := by
           have hσ2 : (portfolioVolatility mkt π u.toNNReal) ^ 2 ≤ K₀ ^ 2 :=
-            sq_le_sq.mpr (by rw [abs_of_nonneg hK₀0]; exact (hK₀ u.toNNReal huT).2)
+            sq_le_sq.mpr (by rw [abs_of_nonneg hK₀0]; exact hKu'.2)
           have hmul : ((1 - pref.alpha) / 2) * (portfolioVolatility mkt π u.toNNReal) ^ 2 ≤
               ((1 - pref.alpha) / 2) * K₀ ^ 2 :=
             mul_le_mul_of_nonneg_left hσ2 (div_nonneg pref.one_sub_alpha_pos.le zero_le_two)
           dsimp only [K_e]
-          linarith [(hK₀ u.toNNReal huT).1]
+          linarith [hKu'.1]
   · simpa using hKe0
 
 /-- Regularity of `s ↦ crraWealthMomentFactor mkt pref π c τ s` on `[τ, T]`:
@@ -174,7 +174,7 @@ private lemma crraWealthMomentFactor_ac_and_deriv {N : ℕ} (mkt : MarketParams)
   have hg_int (a b : ℝ) :
       IntervalIntegrable (crraEffectiveDrift mkt pref π c) volume a b :=
     IntervalIntegrable.mono_fun' (intervalIntegrable_const (c := K_e))
-      hg_meas.aestronglyMeasurable (.of_forall hg_bdd)
+      hg_meas.aestronglyMeasurable (ae_restrict_of_ae hg_bdd)
   have hprim_cont :
       Continuous (fun s : ℝ ↦ ∫ u in (τ : ℝ)..s, crraEffectiveDrift mkt pref π c u) := by
     rw [continuous_iff_continuousAt]
@@ -224,7 +224,7 @@ private lemma crraWealthMomentFactor_ac_and_deriv {N : ℕ} (mkt : MarketParams)
   exact ⟨hcont, hac, hderiv⟩
 
 /-- Verification that `crraAuxiliaryObj mkt pref t τ x π c` equals the conditional expectation
-formula `\label{cost-N=2}` on the wealth process `X` starting at `(τ, x)`. -/
+formula eq. (3.1) on the wealth process `X` starting at `(τ, x)`. -/
 theorem crraAuxiliaryObj_eq_expectation {N : ℕ} {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℝ≥0 mΩ} {W : ℝ≥0 → Ω → ℝ} {P : Measure Ω}
     (hW : IsFilteredPreBrownianReal ℱ W P) (hc : ∀ᵐ ω ∂P, Continuous (fun t ↦ W t ω))
@@ -252,36 +252,33 @@ theorem crraAuxiliaryObj_eq_expectation {N : ℕ} {Ω : Type*} {mΩ : Measurable
     rho := pref.rho
   }
   obtain ⟨K₀, hK₀0, hK₀⟩ := exists_bound_portfolio_coeffs mkt hadm
+  have hK₀_all := (ae_restrict_iff' measurableSet_Icc).mp hK₀
   obtain ⟨B, hB0, hB⟩ := hadm.exists_uniform_bound
-  obtain ⟨_, _, _, hH_bi⟩ :=
+  have hB_all := (ae_restrict_iff' measurableSet_Icc).mp hB
+  obtain ⟨K, hK0, _, hHq, hH_bi⟩ :=
     exists_bound_and_brownianIntegrable_shiftedVolatility (ℱ := ℱ) (P := P) mkt hadm τ
   let H : ℝ≥0 → Ω → ℝ := shiftedVolatilityProcess mkt π τ
   let Hp : ℝ≥0 → Ω → ℝ := fun u ω ↦ pref.alpha * H u ω
-  let B_p : ℝ := pref.alpha * (mkt.sigma * ((N : ℝ) * B))
-  have hBp0 : 0 ≤ B_p := by
-    have := pref.alpha_pos.le
-    have := mkt.sigma_pos.le
-    positivity
   have hHp_loc : LocallyBrownianIntegrable ℱ P Hp :=
     hH_bi.locallyBrownianIntegrable.const_mul pref.alpha
-  have hHp_bdd : ∀ u ω, |Hp u ω| ≤ B_p := by
-    intro u ω
-    dsimp only [Hp, H, B_p]
-    rw [shiftedVolatilityProcess_def, abs_mul, abs_of_pos pref.alpha_pos]
-    refine mul_le_mul_of_nonneg_left ?_ pref.alpha_pos.le
-    split_ifs with h
-    · rw [portfolioVolatility_def, abs_mul, abs_of_pos mkt.sigma_pos]
-      refine mul_le_mul_of_nonneg_left ?_ mkt.sigma_pos.le
-      calc |∑ i : Fin N, π i u|
-          ≤ ∑ i : Fin N, |π i u| := Finset.abs_sum_le_sum_abs _ _
-        _ ≤ ∑ _ : Fin N, B := Finset.sum_le_sum fun i _ ↦ by
-            rw [abs_of_nonneg (hB i u h.2).1]; exact (hB i u h.2).2.1
-        _ = (N : ℝ) * B := by simp
-    · simp only [abs_zero]
-      exact mul_nonneg mkt.sigma_pos.le (mul_nonneg (Nat.cast_nonneg N) hB0)
+  have hHp_qv : ∀ u : ℝ≥0, ∀ᵐ ω ∂P,
+      itoQuadVar Hp u ω ≤ (pref.alpha * K) ^ 2 * (mkt.T : ℝ) := by
+    intro u
+    refine .of_forall fun ω ↦ ?_
+    rw [itoQuadVar_apply]
+    have heq : (∫ r in Set.Ioc 0 u, (pref.alpha * H r ω) ^ 2 ∂nnvolume) =
+        pref.alpha ^ 2 * itoQuadVar H u ω := by
+      rw [itoQuadVar_apply, ← integral_const_mul]
+      refine setIntegral_congr_fun measurableSet_Ioc fun r _ ↦ by ring
+    rw [heq]
+    calc pref.alpha ^ 2 * itoQuadVar H u ω
+        ≤ pref.alpha ^ 2 * (K ^ 2 * (min u mkt.T : ℝ)) :=
+          mul_le_mul_of_nonneg_left (hHq u ω) (sq_nonneg _)
+      _ ≤ pref.alpha ^ 2 * (K ^ 2 * (mkt.T : ℝ)) := by
+          gcongr; exact NNReal.coe_le_coe.mpr (min_le_right u mkt.T)
+      _ = (pref.alpha * K) ^ 2 * (mkt.T : ℝ) := by ring
   let Zp : ℝ≥0 → Ω → ℝ := hW.stochasticExp Hp
-  have hZp_mart :=
-    hW.martingale_stochasticExp_of_bdd hc hHp_loc.isStronglyPredictable hBp0 hHp_bdd
+  have hZp_mart := hW.martingale_stochasticExp_of_itoQuadVar_le hc hHp_loc hHp_qv
   have hZp_mean (u : ℝ≥0) : ∫ ω, Zp u ω ∂P = 1 := by
     have h0 : ∫ ω, Zp 0 ω ∂P = ∫ ω, Zp u ω ∂P := by
       have h' := hZp_mart.1.setIntegral_eq (bot_le : (0 : ℝ≥0) ≤ u) MeasurableSet.univ
@@ -359,8 +356,10 @@ theorem crraAuxiliaryObj_eq_expectation {N : ℕ} {Ω : Type*} {mΩ : Measurable
   have hR0 : 0 ≤ R_max := Finset.sum_nonneg fun i _ ↦
     mul_nonneg (Real.exp_pos _).le (Real.rpow_nonneg hB0 _)
   have hCw0 : 0 ≤ Cw := mul_nonneg (mul_nonneg (Real.rpow_nonneg hx.le _) hR0) (le_max_right MM 0)
-  have hw_bdd : ∀ r ∈ Icc (τ : ℝ) (mkt.T : ℝ), |w r| ≤ Cw := by
-    intro r hr
+  have hw_bdd : ∀ᵐ r ∂(volume.restrict (Icc (τ : ℝ) (mkt.T : ℝ))), |w r| ≤ Cw := by
+    filter_upwards [ae_restrict_mem measurableSet_Icc, ae_restrict_of_ae hB_all] with r hr hBr
+    have hr0T : r ∈ Icc (0 : ℝ) (mkt.T : ℝ) := ⟨τ.coe_nonneg.trans hr.1, hr.2⟩
+    have hBr' := hBr hr0T
     have hrT : r.toNNReal ≤ mkt.T := Real.toNNReal_le_iff_le_coe.mpr hr.2
     simp only [w, Set.indicator_of_mem hr]
     dsimp only [Cw]
@@ -372,7 +371,7 @@ theorem crraAuxiliaryObj_eq_expectation {N : ℕ} {Ω : Type*} {mΩ : Measurable
     gcongr
     · refine Finset.sum_le_sum fun i _ ↦ ?_
       refine mul_le_mul ?_ (Real.rpow_le_rpow ((hadm.2 i).2.1 r.toNNReal hrT)
-        (hB i r.toNNReal hrT).2.2.2 pref.alpha_pos.le)
+        (hBr' i).2.2.2 pref.alpha_pos.le)
         (Real.rpow_nonneg ((hadm.2 i).2.1 r.toNNReal hrT) _) (Real.exp_pos _).le
       refine Real.exp_le_exp.mpr ?_
       have habs_rt : |r - (t : ℝ)| ≤ (mkt.T : ℝ) + (t : ℝ) := by
@@ -388,12 +387,10 @@ theorem crraAuxiliaryObj_eq_expectation {N : ℕ} {Ω : Type*} {mΩ : Measurable
             mul_le_mul_of_nonneg_left habs_rt (abs_nonneg _)
     · exact ((le_abs_self _).trans ((Real.norm_eq_abs _).symm ▸ hMM r hr)).trans (le_max_left MM 0)
   have hH_loc := hH_bi.locallyBrownianIntegrable
-  have hZH_mart := hW.martingale_stochasticExp_of_bdd hc hH_loc.isStronglyPredictable hK₀0
-    (fun u ω ↦ by
-      rw [shiftedVolatilityProcess_def]
-      split_ifs with h
-      · exact (hK₀ u h.2).2
-      · simpa using hK₀0)
+  have hH_qv : ∀ u : ℝ≥0, ∀ᵐ ω ∂P, itoQuadVar H u ω ≤ K ^ 2 * (mkt.T : ℝ) :=
+    fun u ↦ .of_forall fun ω ↦ (hHq u ω).trans (by
+      gcongr; exact NNReal.coe_le_coe.mpr (min_le_right u mkt.T))
+  have hZH_mart := hW.martingale_stochasticExp_of_itoQuadVar_le hc hH_loc hH_qv
   obtain ⟨ZH_pred, hZH_pred, hind_ZH⟩ :=
     hZH_mart.1.stronglyAdapted.exists_isStronglyPredictable_indist_of_ae_isLeftContinuous
       ((hW.ae_continuous_stochasticExp hc hH_loc).mono fun _ hω ↦ hω.isLeftContinuous)
@@ -416,14 +413,18 @@ theorem crraAuxiliaryObj_eq_expectation {N : ℕ} {Ω : Type*} {mΩ : Measurable
       intro r
       have hle_r : -(|r| + 1) ≤ |r| + 1 := by linarith [abs_nonneg r]
       have hdr_int (a b : ℝ) :
-          IntervalIntegrable (fun u : ℝ ↦ shiftedDriftRate mkt π c τ u.toNNReal) volume a b :=
-        IntervalIntegrable.mono_fun' (intervalIntegrable_const (c := K₀))
-          hdr_m.aestronglyMeasurable (.of_forall fun u ↦ by
-            dsimp only
-            rw [Real.norm_eq_abs, shiftedDriftRate_def]
-            split_ifs with h
-            · exact (hK₀ u.toNNReal h.2).1
-            · simpa using hK₀0)
+          IntervalIntegrable (fun u : ℝ ↦ shiftedDriftRate mkt π c τ u.toNNReal) volume a b := by
+        refine IntervalIntegrable.mono_fun' (intervalIntegrable_const (c := K₀))
+          hdr_m.aestronglyMeasurable (ae_restrict_of_ae (hK₀_all.mono fun u hKu ↦ ?_))
+        dsimp only
+        rw [Real.norm_eq_abs, shiftedDriftRate_def]
+        split_ifs with h
+        · have hu0 : 0 ≤ u := by
+            by_contra hlt
+            have h0 : u.toNNReal = 0 := Real.toNNReal_of_nonpos (not_le.mp hlt).le
+            exact not_lt.mpr (h0 ▸ (by positivity : (0 : ℝ≥0) ≤ τ)) h.1
+          exact (hKu ⟨hu0, (Real.coe_toNNReal u hu0) ▸ NNReal.coe_le_coe.mpr h.2⟩).1
+        · simpa using hK₀0
       have hint_on : IntegrableOn (fun u : ℝ ↦ shiftedDriftRate mkt π c τ u.toNNReal)
           (uIcc (-(|r| + 1)) (|r| + 1)) volume := by
         rw [Set.uIcc_of_le hle_r]
@@ -523,74 +524,27 @@ theorem crraAuxiliaryObj_eq_expectation {N : ℕ} {Ω : Type*} {mΩ : Measurable
           (fun r : ℝ ↦ ∫ ω, ‖w r * Zp r.toNNReal ω‖ ∂P) μR :=
         hf_aem.norm.integral_prod_right'
       refine Integrable.mono'
-        (integrable_const (Cw * (1 + Real.exp (B_p ^ 2 * (mkt.T : ℝ))))) hdom_aem ?_
-      rw [ae_restrict_iff' measurableSet_Ioc]
-      refine .of_forall fun r hr ↦ ?_
-      have hr_mem : r ∈ Icc (τ : ℝ) (mkt.T : ℝ) := Ioc_subset_Icc_self hr
-      have hrT : (r.toNNReal : ℝ) ≤ (mkt.T : ℝ) := by
-        rw [Real.coe_toNNReal r (τ.coe_nonneg.trans hr.1.le)]; exact hr.2
+        (integrable_const (Cw * (1 + Real.exp ((pref.alpha * K) ^ 2 * (mkt.T : ℝ))))) hdom_aem ?_
+      filter_upwards [ae_restrict_of_ae_restrict_of_subset Ioc_subset_Icc_self hw_bdd] with r hwr
       rw [Real.norm_of_nonneg (integral_nonneg fun _ ↦ norm_nonneg _)]
       have h1 : (∫ ω, ‖w r * Zp r.toNNReal ω‖ ∂P) = |w r| * ∫ ω, |Zp r.toNNReal ω| ∂P := by
         simp_rw [Real.norm_eq_abs, abs_mul, integral_const_mul]
       rw [h1]
-      have hsqP : Integrable (fun ω ↦ Zp r.toNNReal ω ^ 2) P := by
-        refine ((hW.martingale_stochasticExp_of_bdd hc (hHp_loc.isStronglyPredictable.const_mul 2)
-          (mul_nonneg zero_le_two hBp0) (fun u ω ↦ by
-            rw [abs_mul, abs_of_pos zero_lt_two]
-            exact mul_le_mul_of_nonneg_left (hHp_bdd u ω) zero_le_two)).1.integrable
-          r.toNNReal |>.const_mul (Real.exp (B_p ^ 2 * (r.toNNReal : ℝ)))).mono'
-          (AEStronglyMeasurable.pow
-            (((hZp_mart.1.stronglyAdapted r.toNNReal).mono (ℱ.le r.toNNReal)).aestronglyMeasurable)
-            2)
-          ?_
-        filter_upwards
-          [((hW.stochasticExp_rpow_indist hc hHp_loc 2).ae_eq_eval r.toNNReal)] with ω h
-        have hHp_meas : Measurable (fun u : ℝ≥0 ↦ Hp u ω) :=
-          ((hHp_loc.isStronglyPredictable.mono ℱ.predictable_le_prod).measurable.comp
-            (measurable_id.prodMk (measurable_const (a := ω))))
-        have hqv : itoQuadVar Hp r.toNNReal ω ≤ B_p ^ 2 * (r.toNNReal : ℝ) := by
-          rw [itoQuadVar_apply]
-          calc ∫ u in Set.Ioc 0 r.toNNReal, (Hp u ω) ^ 2 ∂nnvolume
-              ≤ ∫ _ in Set.Ioc 0 r.toNNReal, B_p ^ 2 ∂nnvolume :=
-                setIntegral_mono_on (g := fun _ : ℝ≥0 ↦ B_p ^ 2)
-                  (((integrableOn_const (by simp) :
-                      IntegrableOn (fun _ : ℝ≥0 ↦ B_p ^ 2) (Set.Ioc 0 r.toNNReal) nnvolume)).mono'
-                    (hHp_meas.pow_const 2).aestronglyMeasurable
-                    (.of_forall fun u ↦ by
-                      rw [Real.norm_of_nonneg (sq_nonneg _)]
-                      exact sq_le_sq.mpr ((hHp_bdd u ω).trans_eq (abs_of_nonneg hBp0).symm)))
-                  (integrableOn_const (by simp)) measurableSet_Ioc
-                  (fun u _ ↦ sq_le_sq.mpr ((hHp_bdd u ω).trans_eq (abs_of_nonneg hBp0).symm))
-            _ = B_p ^ 2 * (r.toNNReal : ℝ) := by
-                rw [setIntegral_const, Measure.real, nnvolume_apply, NNReal.image_coe_Ioc,
-                  Real.volume_Ioc, NNReal.coe_zero, sub_zero,
-                  ENNReal.toReal_ofReal r.toNNReal.coe_nonneg, smul_eq_mul, mul_comm]
-        rw [Real.norm_of_nonneg (sq_nonneg _)]
-        have heq2 : Zp r.toNNReal ω ^ 2 =
-            hW.stochasticExp (fun s ω' ↦ 2 * Hp s ω') r.toNNReal ω *
-              Real.exp (itoQuadVar Hp r.toNNReal ω) := by
-          have h' : hW.stochasticExp (fun s ω' ↦ 2 * Hp s ω') r.toNNReal ω *
-              Real.exp (2 * (2 - 1) / 2 * itoQuadVar Hp r.toNNReal ω) = Zp r.toNNReal ω ^ 2 := by
-            simpa only [Pi.pow_apply, Real.rpow_two, Zp] using h.symm
-          simpa [show (2 : ℝ) * (2 - 1) / 2 = 1 by norm_num] using h'.symm
-        rw [heq2, mul_comm]
-        exact mul_le_mul_of_nonneg_right (Real.exp_le_exp.mpr hqv)
-          (hW.stochasticExp_pos _ r.toNNReal ω).le
+      have hmem2 := (hW.memLp_stochasticExp_of_itoQuadVar_le hc hHp_loc (T := r.toNNReal)
+        (M := (pref.alpha * K) ^ 2 * (mkt.T : ℝ)) (hHp_qv r.toNNReal)
+        (by norm_num : (1 : ℝ) ≤ 2)).1
+      rw [show ENNReal.ofReal (2 : ℝ) = 2 by norm_num] at hmem2
+      have hsqP : Integrable (fun ω ↦ Zp r.toNNReal ω ^ 2) P := hmem2.integrable_sq
       have habs_le_sq (y : ℝ) : |y| ≤ 1 + y ^ 2 := by
         nlinarith [sq_nonneg (|y| - 1), sq_abs y]
-      have h2 : ∫ ω, |Zp r.toNNReal ω| ∂P ≤ 1 + Real.exp (B_p ^ 2 * (mkt.T : ℝ)) := by
-        calc ∫ ω, |Zp r.toNNReal ω| ∂P
-            ≤ ∫ ω, (1 + Zp r.toNNReal ω ^ 2) ∂P :=
-              integral_mono_ae (hZp_mart.1.integrable r.toNNReal).norm
-                ((integrable_const 1).add hsqP) (.of_forall fun ω ↦ habs_le_sq _)
-          _ = 1 + ∫ ω, Zp r.toNNReal ω ^ 2 ∂P := by
-              rw [integral_add (integrable_const 1) hsqP, integral_const, Measure.real,
-                measure_univ, ENNReal.toReal_one, one_smul]
-          _ ≤ 1 + Real.exp (B_p ^ 2 * (mkt.T : ℝ)) := by
-              gcongr
-              exact (hZp_mart.2.2 r.toNNReal).trans
-                (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left hrT (sq_nonneg B_p)))
-      exact mul_le_mul (hw_bdd r hr_mem) h2 (integral_nonneg fun _ ↦ abs_nonneg _) hCw0
+      have h2 : ∫ ω, |Zp r.toNNReal ω| ∂P ≤ 1 + Real.exp ((pref.alpha * K) ^ 2 * (mkt.T : ℝ)) := by
+        have hle_P : ∫ ω, |Zp r.toNNReal ω| ∂P ≤ ∫ ω, (1 + Zp r.toNNReal ω ^ 2) ∂P :=
+          integral_mono_ae (hZp_mart.1.integrable r.toNNReal).norm
+            ((integrable_const 1).add hsqP) (.of_forall fun ω ↦ habs_le_sq _)
+        rw [integral_add (integrable_const 1) hsqP, integral_const, Measure.real,
+          measure_univ, ENNReal.toReal_one, one_smul] at hle_P
+        linarith [hZp_mart.2.2 r.toNNReal]
+      exact mul_le_mul hwr h2 (integral_nonneg fun _ ↦ abs_nonneg _) hCw0
   have h_ivl_int : Integrable (fun ω ↦ ∫ r in (τ : ℝ)..(mkt.T : ℝ), w r * Zp r.toNNReal ω) P := by
     have h_eq : (fun ω ↦ ∫ r in (τ : ℝ)..(mkt.T : ℝ), w r * Zp r.toNNReal ω) =
         fun ω ↦ ∫ r, w r * Zp r.toNNReal ω ∂μR := by
@@ -637,8 +591,9 @@ theorem crraAuxiliaryObj_eq_expectation {N : ℕ} {Ω : Type*} {mΩ : Measurable
 /-! ### 2. Closed-Form Solution and Uniqueness for the Auxiliary Bernoulli ODE -/
 
 /-- Literal drift coefficient `α (μ - ν)^2 / (2 (1 - α) σ^2)` printed in Section 3
-(`\label{Pre-CRRA}`, line 613). -/
-def crraBernoulliLitDrift {N : ℕ} (mkt : MarketParams) (pref : CoalitionParams N) : ℝ :=
+(eq. (3.2), line 613). -/
+@[expose, nolint defsWithUnderscore] def crraBernoulliLitDrift {N : ℕ} (mkt : MarketParams)
+    (pref : CoalitionParams N) : ℝ :=
   pref.alpha * (mkt.mu - mkt.nu) ^ 2 / (2 * (1 - pref.alpha) * mkt.sigma ^ 2)
 
 /-- Function-level unfolding of `crraBernoulliLitDrift`. -/
@@ -648,7 +603,8 @@ theorem crraBernoulliLitDrift_def {N : ℕ} (mkt : MarketParams) (pref : Coaliti
 
 /-- General risk-free-adjusted drift coefficient `α (ν + (μ - ν)^2 / (2 (1 - α) σ^2))`
 of the CRRA auxiliary HJB Bernoulli ODE. -/
-def crraBernoulliHjbDrift {N : ℕ} (mkt : MarketParams) (pref : CoalitionParams N) : ℝ :=
+@[expose, nolint defsWithUnderscore] def crraBernoulliHjbDrift {N : ℕ} (mkt : MarketParams)
+    (pref : CoalitionParams N) : ℝ :=
   pref.alpha * (mkt.nu + (mkt.mu - mkt.nu) ^ 2 / (2 * (1 - pref.alpha) * mkt.sigma ^ 2))
 
 /-- Function-level unfolding of `crraBernoulliHjbDrift`. -/
@@ -660,8 +616,8 @@ theorem crraBernoulliHjbDrift_def {N : ℕ} (mkt : MarketParams) (pref : Coaliti
 CRRA auxiliary Bernoulli ODE (`Section 3`, lines 610–619) with linear rate `β`:
 `θ'(s) + β θ(s) + (1 - α) N^{1/(α - 1)} (∑_i e^{α ρ_i (s - t) / (α - 1)}) θ(s)^{α/(α - 1)} = 0`,
 `θ(T) = (1 / N) ∑_i e^{-α ρ_i (T - t)}`. -/
-def IsCrraBernoulliOdeSol {N : ℕ} (mkt : MarketParams) (pref : CoalitionParams N)
-    (β : ℝ) (t : ℝ≥0) (θ : ℝ → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsCrraBernoulliOdeSol {N : ℕ} (mkt : MarketParams)
+    (pref : CoalitionParams N) (β : ℝ) (t : ℝ≥0) (θ : ℝ → ℝ) : Prop :=
   ContinuousOn θ (Icc (t : ℝ) (mkt.T : ℝ)) ∧
     θ (mkt.T : ℝ) = (1 / (N : ℝ)) *
       ∑ i : Fin N, Real.exp (-pref.alpha * pref.rho i * ((mkt.T : ℝ) - (t : ℝ))) ∧
@@ -676,8 +632,8 @@ def IsCrraBernoulliOdeSol {N : ℕ} (mkt : MarketParams) (pref : CoalitionParams
 /-- Transformed linear auxiliary function `z^t(s)` solving
 `z'(s) + (β / (1 - α)) z(s) + N^{1/(α - 1)} ∑_i e^{α ρ_i (s - t) / (α - 1)} = 0`
 with `z^t(T) = ((1 / N) ∑_i e^{-α ρ_i (T - t)})^{1/(1 - α)}`. -/
-def crraBernoulliLinearFactor {N : ℕ} (mkt : MarketParams) (pref : CoalitionParams N)
-    (β : ℝ) (t : ℝ≥0) (s : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def crraBernoulliLinearFactor {N : ℕ} (mkt : MarketParams)
+    (pref : CoalitionParams N) (β : ℝ) (t : ℝ≥0) (s : ℝ) : ℝ :=
   let lam : ℝ := β / (1 - pref.alpha)
   let zT : ℝ := ((1 / (N : ℝ)) *
     ∑ i : Fin N, Real.exp (-pref.alpha * pref.rho i * ((mkt.T : ℝ) - (t : ℝ)))) ^
@@ -703,8 +659,8 @@ theorem crraBernoulliLinearFactor_def {N : ℕ} (mkt : MarketParams) (pref : Coa
 
 /-- Explicit closed-form solution `θ^t(s) = (z^t(s))^{1 - α}` of the CRRA auxiliary Bernoulli
 ODE (`Section 3`, lines 610–619). -/
-def crraBernoulliSol {N : ℕ} (mkt : MarketParams) (pref : CoalitionParams N)
-    (β : ℝ) (t : ℝ≥0) (s : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def crraBernoulliSol {N : ℕ} (mkt : MarketParams)
+    (pref : CoalitionParams N) (β : ℝ) (t : ℝ≥0) (s : ℝ) : ℝ :=
   (crraBernoulliLinearFactor mkt pref β t s) ^ (1 - pref.alpha)
 
 /-- Function-level unfolding of `crraBernoulliSol`. -/
@@ -980,30 +936,34 @@ theorem crraBernoulliSol_unique {N : ℕ} (_hN : 0 < N) (mkt : MarketParams)
     _ = (z_star s) ^ (1 - pref.alpha) := by rw [hz_eq]
     _ = crraBernoulliSol mkt pref β t s := rfl
 
-/-! ### 3. Pre-Committed Optimal Strategy (`\label{Pre-CRRA}`, `\label{Pre-CRRA1}`)
+/-! ### 3. Pre-Committed Optimal Strategy (eq. (3.2), eq. (3.3))
 and DPP Optimality -/
 
-/-- Equal-split pre-committed investment strategy (`\label{Pre-CRRA}`):
+/-- Equal-split pre-committed investment strategy (eq. (3.2)):
 `π_i^{t,*}(s) = (μ - ν) / (N (1 - α) σ^2)`, summing to `(μ - ν) / ((1 - α) σ^2)`. -/
-def preCommittedPi {N : ℕ} (mkt : MarketParams) (pref : CoalitionParams N)
-    (_ : Fin N) (_ : ℝ≥0) : ℝ :=
+@[expose, nolint defsWithUnderscore] def preCommittedPi {N : ℕ} (mkt : MarketParams)
+    (pref : CoalitionParams N) (_ : Fin N) (_ : ℝ≥0) : ℝ :=
   (mkt.mu - mkt.nu) / ((N : ℝ) * (1 - pref.alpha) * mkt.sigma ^ 2)
 
-/-- Pre-committed optimal consumption strategy (`\label{Pre-CRRA1}`):
+/-- Pre-committed optimal consumption strategy (eq. (3.3)):
 `c_i^{t,*}(s) = (N θ^t(s) / e^{-α ρ_i (s - t)})^{1 / (α - 1)}`. -/
-def preCommittedC {N : ℕ} (mkt : MarketParams) (pref : CoalitionParams N)
-    (β : ℝ) (t : ℝ≥0) (i : Fin N) (s : ℝ≥0) : ℝ :=
+@[expose, nolint defsWithUnderscore] def preCommittedC {N : ℕ} (mkt : MarketParams)
+    (pref : CoalitionParams N) (β : ℝ) (t : ℝ≥0) (i : Fin N) (s : ℝ≥0) : ℝ :=
   (((N : ℝ) * crraBernoulliSol mkt pref β t (s : ℝ)) /
     Real.exp (-pref.alpha * pref.rho i * ((s : ℝ) - (t : ℝ)))) ^ (1 / (pref.alpha - 1))
 
 /-- Sum of `preCommittedPi` equals the Merton CRRA portfolio weight `(μ - ν) / ((1 - α) σ^2)`
-(`\label{Pre-CRRA}`). -/
+(eq. (3.2)). -/
 theorem sum_preCommittedPi {N : ℕ} (hN : 0 < N) (mkt : MarketParams) (pref : CoalitionParams N)
     (s : ℝ≥0) :
     (∑ i : Fin N, preCommittedPi mkt pref i s) =
       (mkt.mu - mkt.nu) / ((1 - pref.alpha) * mkt.sigma ^ 2) := by
   have hNne : (N : ℝ) ≠ 0 := (Nat.cast_pos.mpr hN).ne'
-  simp only [preCommittedPi, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+  have hpi : ∀ i : Fin N,
+      preCommittedPi mkt pref i s =
+        (mkt.mu - mkt.nu) / ((N : ℝ) * (1 - pref.alpha) * mkt.sigma ^ 2) :=
+    fun _ ↦ rfl
+  simp only [hpi, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
   field_simp
 
 /-- Admissibility of the pre-committed strategy `(π^{t,*}, c^{t,*})` in `(L₊^∞(0, T))^{2N}`. -/
@@ -1042,13 +1002,15 @@ theorem preCommitted_isAdmissible {N : ℕ} (hN : 0 < N) (mkt : MarketParams)
           Or.inl (div_pos (mul_pos (Nat.cast_pos.mpr hN)
             (crraBernoulliSol_pos hN mkt pref β t hs.2)) (Real.exp_pos _)).ne'
       obtain ⟨M, hM⟩ := isCompact_Icc.exists_bound_of_continuousOn hc_contOn
-      refine ⟨max M 0, le_max_right M 0, fun s hs ↦ ?_⟩
-      have hsI : (s : ℝ) ∈ Icc (0 : ℝ) (mkt.T : ℝ) := ⟨s.coe_nonneg, NNReal.coe_le_coe.mpr hs⟩
-      exact (le_abs_self _).trans ((hM (s : ℝ) hsI).trans (le_max_left M 0))
+      refine ⟨max M 0, le_max_right M 0,
+        (ae_restrict_iff' measurableSet_Icc).mpr (.of_forall fun s hs ↦ ?_)⟩
+      have hsI : (s.toNNReal : ℝ) ∈ Icc (0 : ℝ) (mkt.T : ℝ) :=
+        ⟨s.toNNReal.coe_nonneg, (Real.coe_toNNReal s hs.1).symm ▸ hs.2⟩
+      exact (le_abs_self _).trans ((hM (s.toNNReal : ℝ) hsI).trans (le_max_left M 0))
 
 /-- Exact value `(x^α / α) θ^t(τ)` achieved by `(π^{t,*}, c^{t,*})` and optimality upper bound
 `J^{λ, t}(τ, x; π, c) ≤ J^{λ, t}(τ, x; π^{t,*}, c^{t,*})` over all admissible `(π, c)`
-(`Section 3`, DPP optimality of `\label{Pre-CRRA}`–`\label{Pre-CRRA1}`). -/
+(`Section 3`, DPP optimality of eq. (3.2)–eq. (3.3)). -/
 theorem preCommitted_maximizes_crraAuxiliaryObj {N : ℕ} (hN : 0 < N) (mkt : MarketParams)
     (pref : CoalitionParams N) {t τ : ℝ≥0} (htτ : t ≤ τ) (hτT : τ ≤ mkt.T)
     {x : ℝ} (hx : 0 < x) {π c : Fin N → ℝ≥0 → ℝ} (hadm : IsAdmissibleStrategy N mkt.T π c) :
@@ -1357,6 +1319,7 @@ theorem preCommitted_maximizes_crraAuxiliaryObj {N : ℕ} (hN : 0 < N) (mkt : Ma
       dsimp only [Φ, θ]; rw [hθ_sol.2.1]; ring
     have hR_int : IntervalIntegrable R volume (τ : ℝ) (mkt.T : ℝ) := by
       obtain ⟨B₀, hB₀0, hB₀⟩ := hadm₀.exists_uniform_bound
+      have hB₀_all := (ae_restrict_iff' measurableSet_Icc).mp hB₀
       obtain ⟨MM, hMM⟩ := isCompact_Icc.exists_bound_of_continuousOn hM_cont.continuousOn
       have hR_meas : Measurable R :=
         ((measurable_const.mul (Finset.measurable_sum Finset.univ fun i _ ↦
@@ -1368,9 +1331,12 @@ theorem preCommitted_maximizes_crraAuxiliaryObj {N : ℕ} (hN : 0 < N) (mkt : Ma
         (∑ i : Fin N, Real.exp (|pref.alpha * pref.rho i| * ((mkt.T : ℝ) + (t : ℝ))) *
           B₀ ^ pref.alpha) * max MM 0
       refine IntervalIntegrable.mono_fun' (intervalIntegrable_const (c := CR))
-        hR_meas.aestronglyMeasurable ((ae_restrict_mem measurableSet_uIoc).mono fun s hs ↦ ?_)
+        hR_meas.aestronglyMeasurable ?_
+      filter_upwards [ae_restrict_mem measurableSet_uIoc, ae_restrict_of_ae hB₀_all] with s hs hBs
       rw [uIoc_of_le hτT_real] at hs
       have hsI : s ∈ Icc (τ : ℝ) (mkt.T : ℝ) := Ioc_subset_Icc_self hs
+      have hs0T : s ∈ Icc (0 : ℝ) (mkt.T : ℝ) := ⟨τ.coe_nonneg.trans hs.1.le, hs.2⟩
+      have hBs' := hBs hs0T
       have hsT : s.toNNReal ≤ mkt.T := Real.toNNReal_le_iff_le_coe.mpr hs.2
       dsimp only [R, CR, M, crraWealthMomentFactor]
       rw [Real.norm_eq_abs, abs_mul, abs_mul,
@@ -1388,9 +1354,9 @@ theorem preCommitted_maximizes_crraAuxiliaryObj {N : ℕ} (hN : 0 < N) (mkt : Ma
           (Finset.sum_nonneg fun i _ ↦
             mul_nonneg (Real.exp_pos _).le (Real.rpow_nonneg hB₀0 _)))
       refine mul_le_mul ?_
-        (Real.rpow_le_rpow ((hadm₀.2 i).2.1 s.toNNReal hsT) (hB₀ i s.toNNReal hsT).2.2.2
+        (Real.rpow_le_rpow ((hadm₀.2 i).2.1 s.toNNReal hsT) (hBs' i).2.2.2
           pref.alpha_pos.le)
-        (Real.rpow_nonneg (hB₀ i s.toNNReal hsT).2.2.1 _) (Real.exp_pos _).le
+        (Real.rpow_nonneg (hBs' i).2.2.1 _) (Real.exp_pos _).le
       refine Real.exp_le_exp.mpr ((le_abs_self _).trans ?_)
       rw [abs_mul, abs_mul, abs_neg, ← abs_mul]
       refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg (pref.alpha * pref.rho i))

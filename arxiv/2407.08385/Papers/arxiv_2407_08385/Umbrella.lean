@@ -11,7 +11,6 @@ module
 
 public import Papers.arxiv_2407_08385.AndOrSimulation
 public import Papers.arxiv_2407_08385.BelovsSpanProgram
-public import Papers.arxiv_2407_08385.ChebyshevMatrixLipschitz
 public import Papers.arxiv_2407_08385.Defs
 public import Papers.arxiv_2407_08385.DualityAndErrorReduction
 public import Papers.arxiv_2407_08385.FullSignDegree
@@ -27,6 +26,7 @@ public import Papers.arxiv_2407_08385.SpanProgram
 public import Papers.arxiv_2407_08385.SpectralSensitivity
 public import Papers.arxiv_2407_08385.SymmetricComposition
 public import Papers.arxiv_2407_08385.TreeUpperBounds
+import Papers.arxiv_2407_08385.ChebyshevMatrixLipschitz
 
 /-!
 # Approximate Degree Composition for Recursive Functions (`arXiv:2407.08385`)
@@ -37,10 +37,11 @@ Saurabh (`arXiv:2407.08385`).
 
 All 43 compiled definitions and theorems of the paper are proved under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`) with zero megatheorem axioms, using canonical
-`Mathlib`, `Cslib`, and `CslibFrontier` carriers. The approximate-degree lower-bound companions of
-Corollaries 3.4 and 3.6 take the open conjecture `SpectralSensitivityLinearInApproxDegree`
-(`λ(f) = O(adeg(f))`) explicitly, while the corresponding quantum query lower bounds and
-approximate-degree upper bounds are proved unconditionally.
+`Mathlib`, `Cslib`, and `CslibFrontier` carriers. The approximate-degree lower-bound companion of
+Corollary 3.4 takes the open conjecture `SpectralSensitivityLinearInApproxDegree`
+(`λ(f) = O(adeg(f))`) explicitly, while Corollary 3.6 (`corollary_3_6_andOr_adeg_ub`,
+`corollary_3_6_andOr_adeg_lb`, `corollary_3_6_andOr_quantum_lb`) and the quantum query lower
+bound and approximate-degree upper bound for Corollary 3.4 are proved unconditionally.
 
 ## Main results re-exported
 
@@ -55,9 +56,9 @@ approximate-degree upper bounds are proved unconditionally.
   `theorem_2_11_goldreich_maj`, `theorem_2_12_valiant_maj`.
 * **Section 3**: `lemma_3_3_lambda_recMaj`, `corollary_3_4_recMaj_adeg_ub`,
   `corollary_3_4_recMaj_quantum_lb`, `corollary_3_4_recMaj_adeg_lb_of_linear`,
-  `lemma_3_5_lambda_andOr`, `corollary_3_6_andOr_adeg_ub`, `corollary_3_6_andOr_quantum_lb`,
-  `corollary_3_6_andOr_adeg_lb_of_linear`, `lemma_3_7_avg_mu_1`–`lemma_3_10_approx_f`,
-  `IsProjection.approxDegree_le`.
+  `lemma_3_5_lambda_andOr`, `corollary_3_6_andOr_adeg_ub`, `corollary_3_6_andOr_adeg_lb`,
+  `corollary_3_6_andOr_quantum_lb`, `corollary_3_6_andOr_adeg_lb_of_linear`,
+  `lemma_3_7_avg_mu_1`–`lemma_3_10_approx_f`, `IsProjection.approxDegree_le`.
 * **Section 4**: `lemma_4_1_simulate_and_or`, `lemma_4_2_structure_boolean`,
   `claim_4_3_monotone_repaired`, `claim_4_3_counterexample_and2`.
 * **Section 5**: `lemma_5_1_full_sign_degree_amplifier`, `theorem_5_2_full_sign_degree_comp`,

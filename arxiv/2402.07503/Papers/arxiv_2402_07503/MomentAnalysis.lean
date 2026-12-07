@@ -24,7 +24,7 @@ import TauCeti.Analysis.ODE.ScalarComparison
 # Fractional-Moment ODE Existence, Uniqueness, and Comparison
 
 This module develops under standard Lean axioms the core ordinary differential equation existence,
-uniqueness, and comparison theory for fractional moments (`\label{moments_r}`) of canonical
+uniqueness, and comparison theory for fractional moments (Proposition 3.6) of canonical
 $\mathbb{A}_g$ short-rate models:
 
 1. **Vector-field properties & Peano non-uniqueness**: `AgParams.momentODEField_nonneg`,
@@ -39,24 +39,24 @@ $\mathbb{A}_g$ short-rate models:
 
 ## Main declarations
 
-- `Papers.«arxiv-2402.07503».AgParams.isGlobalODESolutionIci_momentODEField_zero`,
-  `Papers.«arxiv-2402.07503».AgParams.moment_zero_counterexample_of_pos_b`.
-- `Papers.«arxiv-2402.07503».AgParams.existsUnique_autonomousMomentRoot`,
-  `Papers.«arxiv-2402.07503».AgParams.exists_pos_momentODESolution`,
-  `Papers.«arxiv-2402.07503».AgParams.existsUnique_momentODESolution_of_pos`,
-  `Papers.«arxiv-2402.07503».AgParams.moment_le_exp_mul_of_integral_ineq`.
+- `Papers.arxiv_2402_07503.AgParams.isGlobalODESolutionIci_momentODEField_zero`,
+  `Papers.arxiv_2402_07503.AgParams.moment_zero_counterexample_of_pos_b`.
+- `Papers.arxiv_2402_07503.AgParams.existsUnique_autonomousMomentRoot`,
+  `Papers.arxiv_2402_07503.AgParams.exists_pos_momentODESolution`,
+  `Papers.arxiv_2402_07503.AgParams.existsUnique_momentODESolution_of_pos`,
+  `Papers.arxiv_2402_07503.AgParams.moment_le_exp_mul_of_integral_ineq`.
 
 ## Source correspondence
 
-Corresponds to Proposition `\label{moments_r}` (equation `\eqref{eqi}`) in Section 3.2 of
+Corresponds to Proposition 3.6 (Eq. (3.35)) in Section 3.2 of
 `CIR_independent_new12022024.tex` (`arXiv:2402.07503`). See
-`MomentBounds` for the explicit growth majorant (`\eqref{bound_growth_of_ep}`) and ergodic limit
+`MomentBounds` for the explicit growth majorant (Eq. (3.44)) and ergodic limit
 (`a < 0`).
 
 ## Formalization notes
 
-- In `\label{moments_r}`, ODE `\eqref{eqi}` has sub-Lipschitz fractional powers at $I_p = 0$. When
-  $r_0 = 0$ and $b > 0$, $I_p \equiv 0$ solves `\eqref{eqi}`
+- In Proposition 3.6, ODE (3.35) has sub-Lipschitz fractional powers at $I_p = 0$. When
+  $r_0 = 0$ and $b > 0$, $I_p \equiv 0$ solves Eq. (3.35)
   (`AgParams.isGlobalODESolutionIci_momentODEField_zero`), whereas any probability law on
   $[0, \infty)$ with positive mean $\mathcal{E}_P(0, t) > 0$ ($t > 0$) has strictly positive
   $p$-th moment (`AgParams.moment_zero_counterexample_of_pos_b`). Selecting the maximal solution
@@ -64,7 +64,7 @@ Corresponds to Proposition `\label{moments_r}` (equation `\eqref{eqi}`) in Secti
   moment bound for all $r_0 \ge 0$.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open Filter Function intervalIntegral MeasureTheory Set

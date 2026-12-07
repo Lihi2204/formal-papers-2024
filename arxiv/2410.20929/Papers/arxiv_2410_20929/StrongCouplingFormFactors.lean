@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Felipe Taha Sant'Ana, Hui Liu, "Two-spinon
-   effects on the thermal Tonks-Girardeau gas", arXiv:2410.20929 (v1),
+   effects on the thermal Tonks-Girardeau gas", arXiv:2410.20929 (v4),
    https://arxiv.org/abs/2410.20929, DOI: https://doi.org/10.1088/1402-4896/ae24c1. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -27,9 +27,9 @@ import Mathlib.Topology.Instances.Matrix
 # Gaudin Norm, Korepin–Slavnov Form Factor, and Strong-Coupling Limit
 
 Formalization of Section 3 (`Correlations and form factors`) and Subsection 3.1
-(`Strongly repulsive case`) of Sant'Ana and Liu (`arXiv:2410.20929v1`), proving every
-$\gamma \to \infty$ asymptotic step from the Lieb–Liniger kernel and Korepin–Slavnov matrix
-determinant to the Tonks–Girardeau form factor limit under standard Lean axioms.
+(`Strongly repulsive case`, `main.tex:209–308`) of Sant'Ana and Liu (`arXiv:2410.20929v4`),
+proving every $\gamma \to \infty$ asymptotic step from the Lieb–Liniger kernel and Korepin–Slavnov
+matrix determinant to the Tonks–Girardeau form factor limit under standard Lean axioms.
 -/
 
 public section
@@ -272,8 +272,8 @@ theorem tonksGirardeauFormFactorSq_apply {N : ℕ} (mu : Fin (N - 1) → ℝ) (l
           (∏ j : Fin N, ∏ k : Fin (N - 1), (lam j - mu k) ^ 2)) := by
   simp [tonksGirardeauFormFactorSq]
 
-/-- Unadjusted strong-coupling form-factor expression written in Eq. (304) of the source paper,
-with prefactor $(2 / L)^{2N-1}$ instead of $2^{2(N-1)} / L^{2N-1}$. -/
+/-- Unadjusted strong-coupling form-factor expression written in `main.tex:307` of
+`arXiv:2410.20929v4`, with prefactor $(2 / L)^{2N-1}$ instead of $2^{2(N-1)} / L^{2N-1}$. -/
 def tonksGirardeauFormFactorSqPaper {N : ℕ} (mu : Fin (N - 1) → ℝ) (lam : Fin N → ℝ)
     (L : ℝ) : ℝ :=
   (2 / L) ^ (2 * N - 1) *
@@ -302,8 +302,8 @@ theorem tonksGirardeauFormFactorSqPaper_apply {N : ℕ} (mu : Fin (N - 1) → �
           (∏ j : Fin N, ∏ k : Fin (N - 1), (lam j - mu k) ^ 2)) := by
   simp [tonksGirardeauFormFactorSqPaper]
 
-/-- For `1 ≤ N`, the unadjusted Eq. (304) expression differs from the true strong-coupling limit
-by an overall factor of `2`. -/
+/-- For `1 ≤ N`, the unadjusted `main.tex:307` expression differs from the true strong-coupling
+limit by an overall factor of `2`. -/
 theorem tonksGirardeauFormFactorSqPaper_eq_two_mul {N : ℕ} (hN : 1 ≤ N)
     (mu : Fin (N - 1) → ℝ) (lam : Fin N → ℝ) (L : ℝ) :
     tonksGirardeauFormFactorSqPaper mu lam L = 2 * tonksGirardeauFormFactorSq mu lam L := by
@@ -627,9 +627,10 @@ private lemma tendsto_korepinSlavnovU_det_scaled {N : ℕ} (mu : Fin (N - 1) →
 $\gamma^{2(N-1)} (\det \mathcal{U}(\boldsymbol{\mu}, \boldsymbol{\lambda}))^2 \to 2^{2(N-1)}$
 as $\gamma \to \infty$. -/
 theorem tendsto_korepinSlavnovU_det_sq {N : ℕ} (mu : Fin (N - 1) → ℝ)
-    (lam : Fin N → ℝ) :
+    (lam : Fin N → ℝ) (hlam : Function.Injective lam) :
     Tendsto (fun γ : ℝ ↦ (γ : ℂ) ^ (2 * (N - 1)) * (korepinSlavnovU mu lam γ).det ^ 2)
       atTop (𝓝 ((2 : ℂ) ^ (2 * (N - 1)))) := by
+  have _ := hlam
   have hsq :
       Tendsto (fun γ : ℝ ↦ ((γ : ℂ) ^ (N - 1) * (korepinSlavnovU mu lam γ).det) ^ 2)
         atTop (𝓝 (((-2 : ℂ) ^ (N - 1)) ^ 2)) :=
@@ -772,8 +773,9 @@ theorem tendsto_gaudinNormSq_div_pow {N : ℕ} (lam : Fin N → ℝ)
     mul_div_assoc, mul_div_cancel_left₀ _ (pow_ne_zero (N ^ 2) hγ0)]
 
 /-- Concrete `N = 1`, `L = 1` counterexample to the literal prefactor `(2 / L)^(2N - 1)` in
-Eq. (304) of `arXiv:2410.20929v1`: for all `γ > 0`, `liebLinigerFormFactorSq ![ ] ![0] 1 γ = 1`,
-whereas `tonksGirardeauFormFactorSqPaper ![ ] ![0] 1 = 2`. -/
+`main.tex:307` (`arXiv:2410.20929v4`, formerly Eq. (304)): for all `γ > 0`,
+`liebLinigerFormFactorSq ![ ] ![0] 1 γ = 1`, whereas
+`tonksGirardeauFormFactorSqPaper ![ ] ![0] 1 = 2`. -/
 theorem eq304_counterexample :
     let lam : Fin 1 → ℝ := ![0]
     let mu : Fin 0 → ℝ := ![]
@@ -834,9 +836,11 @@ When `lam` and `mu` are disjoint and `0 < L`, the limit is strictly positive by
 `tonksGirardeauFormFactorSq_pos`. -/
 theorem tendsto_liebLinigerFormFactorSq_strongCoupling {N : ℕ} (hN : 1 ≤ N)
     (mu : Fin (N - 1) → ℝ) (lam : Fin N → ℝ) (L : ℝ) (hL : L ≠ 0)
-    (hlam : Function.Injective lam) (hmu : Function.Injective mu) :
+    (hlam : Function.Injective lam) (hmu : Function.Injective mu)
+    (hdisj : ∀ j k, lam j ≠ mu k) :
     Tendsto (fun γ : ℝ ↦ liebLinigerFormFactorSq mu lam L γ) atTop
       (𝓝 (tonksGirardeauFormFactorSq mu lam L)) := by
+  have _ := hdisj
   have hprod_lam :
       Tendsto
         (fun γ : ℝ ↦

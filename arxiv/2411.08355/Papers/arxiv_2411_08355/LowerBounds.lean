@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Neelkamal Bhuyan, Debankur Mukherjee, Adam
-   Wierman, "Optimal Decentralized Smoothed Online Convex Optimization", arXiv:2411.08355 (v1),
+   Wierman, "Optimal Decentralized Smoothed Online Convex Optimization", arXiv:2411.08355 (v2),
    https://arxiv.org/abs/2411.08355. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ graphs versus homogeneous curvature, and establishes the suboptimality of naive 
 consensus-enforcing baselines from:
 
 * Neelkamal Bhuyan, Debankur Mukherjee, and Adam Wierman, *Optimal Decentralized Smoothed Online
-  Convex Optimization*, arXiv:2411.08355v1.
+  Convex Optimization*, arXiv:2411.08355v2.
 
 ## Main declarations
 
@@ -49,25 +49,24 @@ consensus-enforcing baselines from:
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2411.08355v1`):
+From `main.tex` (`arXiv:2411.08355v2`):
 
-* Section `\ref{sec: main_results}`, Theorem `\ref{main_thm: lower_bound_2}` and Remark
-  (`main.tex:229-242`), and Appendix `\ref{appendix_sec: lower_bounds}` (`main.tex:1872-1966`):
-  `robdLambda_eq_sub_add_sqrt`, `glwSeqCost`, `IsGlwFeasible`, `glwMinVal`, `tendsto_glwMinVal`,
-  `genTotalCost`, `genOptTotalCost`, `IsCausalOnlineAlg`, `AdaptiveSocoInst`,
-  `IsCausalGraphOnlineAlg`, `crStar_le_of_homog_consensus_dissim`,
+* Section 3.2, Theorem 3.3 and Remark 3.4 (`main.tex:229-242`), and Appendix G
+  (`main.tex:1872-1966`): `robdLambda_eq_sub_add_sqrt`, `glwSeqCost`, `IsGlwFeasible`,
+  `glwMinVal`, `tendsto_glwMinVal`, `genTotalCost`, `genOptTotalCost`, `IsCausalOnlineAlg`,
+  `AdaptiveSocoInst`, `IsCausalGraphOnlineAlg`, `crStar_le_of_homog_consensus_dissim`,
   `crStar_le_of_homog_fixed_graph`, `crStar_minMu_le_of_heterog_zero_dissim`,
   `crStar_minMu_le_of_adaptive_graph`.
-* Appendix `\ref{section: naive}` (`main.tex:2019-2050`): `IsLocalizedRobdSeq`,
-  `localized_robd_uncountable_omega_beta` (Corollary 1), `consensus_alg_unbounded_cr`
-  (Corollary 2).
+* Appendix I (`main.tex:2019-2050`): `IsLocalizedRobdSeq`,
+  `localized_robd_uncountable_omega_beta` (Corollary I.1), `consensus_alg_unbounded_cr`
+  (Corollary I.2).
 
 ## Formalization Notes
 
-* Theorem `\ref{main_thm: lower_bound_2}` (`main.tex:231-237`) states `CR_ALG ≥ CR_*` with
+* Theorem 3.3 (`main.tex:231-237`) states `CR_ALG ≥ CR_*` with
   `CR_* = 1 / 2 + 1 / 2 * √(1 + 4 / min_i μ_i)` for heterogeneous `μ_i` and `β > 0`. In Appendix
-  `\ref{appendix_sec: lower_bounds}`, Theorem 1 (`main.tex:1874-1928`) proves `CR_ALG ≥ crStar μ`
-  for homogeneous `μ_i = μ` under consensus-degenerate dissimilarity (`β > 0`), while Theorem 2
+  G, Theorem G.1 (`main.tex:1874-1928`) proves `CR_ALG ≥ crStar μ`
+  for homogeneous `μ_i = μ` under consensus-degenerate dissimilarity (`β > 0`), while Theorem G.2
   (`main.tex:1930-1966`) sets `β = 0` for heterogeneous `μ_i`. In the adaptive-graph decentralized
   SOCO model where the adversary chooses `G_t` each round (including `G_t = ⊥`), the heterogeneous
   `β > 0` bound `crStar (minMu μ) ≤ cr` holds verbatim (`crStar_minMu_le_of_adaptive_graph`). By

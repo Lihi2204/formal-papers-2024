@@ -29,7 +29,7 @@ import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 
 Formalization of Proposition `\label{PropMorseCount}` and the generic parity claim from Section 2
 (`\label{SectionMorseTheor}`, lines 285–303 and line 332) of Nasonov–Panina–Siersma, *Concurrent
-normals problem for convex polytopes and Euclidean distance degree* (`arXiv:2406.01773v1`), under
+normals problem for convex polytopes and Euclidean distance degree* (`arXiv:2406.01773v2`), under
 standard Lean axioms:
 
 - **Morse smoothing preserving critical points (`exists_isMorse_same_criticalPoints_sqdRadial`)**:
@@ -61,7 +61,7 @@ standard Lean axioms:
 
 ## Source correspondence
 
-Read against `ConcNormals.tex` (`arXiv:2406.01773v1`), Section 2:
+Read against `ConcNormals.tex` (`arXiv:2406.01773v2`), Section 2:
 - Lines 285–303: Proposition `\label{PropMorseCount}`
   (`exists_isMorse_same_criticalPoints_sqdRadial`, `sum_neg_one_pow_mul_criticalCountOfIndex`,
   `strong_morse_inequality_criticalCountOfIndex`, `weak_morse_inequality_criticalCountOfIndex`,

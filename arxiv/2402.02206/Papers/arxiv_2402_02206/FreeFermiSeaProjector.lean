@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: L. M. Farrell, D. Eaton, P. Chitnelawong,
    K. Bencheikh, B. P. van Zyl, "Preserving the Hermiticity of the One-Body Density Matrix for a
-   Non-Interacting Fermi Gas", arXiv:2402.02206v1, https://arxiv.org/abs/2402.02206, DOI:
+   Non-Interacting Fermi Gas", arXiv:2402.02206v3, https://arxiv.org/abs/2402.02206, DOI:
    https://doi.org/10.1088/1751-8121/ad74be. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -27,7 +27,7 @@ This module formalizes the exact $d$-dimensional free Fermi-sea Fourier multipli
 $L^2(\mathbb{R}^d, \mathbb{C})$, proves its self-adjointness and idempotency, evaluates the exact
 inverse Fourier transform of the Fermi ball as the Thomas--Fermi Kirzhnits zeroth-order kernel
 `kodmA0` ($g = 1$) in every spatial dimension $d \ge 1$, and establishes the integral-kernel
-representation on Schwartz wavefunctions for `arXiv:2402.02206v1` under standard Lean axioms.
+representation on Schwartz wavefunctions for `arXiv:2402.02206v3` under standard Lean axioms.
 
 ## Main declarations
 

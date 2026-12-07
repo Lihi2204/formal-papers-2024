@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Slavomír Hanzely, Farshed Abdukhakimov,
    Martin Takáč, "Newton Method Revisited: Global Convergence Rates up to $\mathcal
    {O}\left(k^{-3} \right)$ for Stepsize Schedules and Linesearch Procedures", arXiv:2405.18926
-   (v1), https://arxiv.org/abs/2405.18926. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2405.18926. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 Re-exports `SelfConcordant`, and establishes Theorem 3 and Theorem 4 on `EuclideanSpace ℝ (Fin
 d)` (`UN.tex`,
-`arXiv:2405.18926v1`).
+`arXiv:2405.18926v2`).
 
 ## Main declarations
 
@@ -32,13 +32,13 @@ d)` (`UN.tex`,
 
 ## Source correspondence
 
-- `UN.tex` (`arXiv:2405.18926v1`):
+- `UN.tex` (`arXiv:2405.18926v2`):
   - Section 4 & Appendix (`\label{th:superlinear}`, lines 508–537).
 
 ## Formalization notes
 
 - **Placement of the Hessian-change constant `γ` in `\label{th:global}` (`UN.tex`, line 533,
-  `arXiv:2405.18926v1`)**: Inherited from `\label{le:one_step_to_rate}` (line 525), substituting
+  `arXiv:2405.18926v2`)**: Inherited from `\label{le:one_step_to_rate}` (line 525), substituting
   `c₅ = (1 / 2) * (1 / (9 * M_q)) ^ (1 / (q - 1))` from `\label{th:holder_un}` places
   `(4 * γ * (q - 1)) ^ (q - 1)` in the numerator in place of `(4 * γ⁻¹ * (q - 1)) ^ (q - 1)`.
   `exists_counterexample_theorem_four_gamma_numerator` constructs a quadratic objective on
@@ -405,7 +405,7 @@ theorem IsLocalHolderSmoothQ.suboptimality_rnSeq_le
   field_simp [h2ne, hMne, hkne]
 
 /-- Genuine-carrier counterexample to the un-inverted `γ` numerator in `\label{th:global}`
-(`UN.tex`, line 533, `arXiv:2405.18926v1`): on `EuclideanSpace ℝ (Fin 1)`, `f(z) = (1 / 2) ‖z‖ ^ 2`
+(`UN.tex`, line 533, `arXiv:2405.18926v2`): on `EuclideanSpace ℝ (Fin 1)`, `f(z) = (1 / 2) ‖z‖ ^ 2`
 (`IsLocalHolderSmoothQ f 2 10`) with minimizer `x_star = 0`, exact initial level-set diameter
 `D = levelSetDiam f x₀ = 2` (`x₀ = e₀`), and `γ = 1 / 1000`, all hypotheses of `\label{th:global}`
 hold along `rnSeq f 2 10 x₀`, while at `k = 16` the formula with `4 * γ * (q - 1)` in the numerator

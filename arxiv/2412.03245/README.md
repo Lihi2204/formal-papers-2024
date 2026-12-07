@@ -1,5 +1,7 @@
 # Automorphisms of Subalgebras of Bounded Analytic Functions
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `arXiv:2412.03245v2`:
 
 > Kanha Behera, Rahul Maurya, and P. Muthukumar, *Automorphisms of subalgebras of bounded analytic functions*, *Journal of Mathematical Analysis and Applications* (2025), `arXiv:2412.03245v2`.

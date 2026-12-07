@@ -11,11 +11,11 @@ module
 -/
 
 public import Mathlib.LinearAlgebra.Matrix.Orthogonal
+public import PaperLib.NumericalAnalysis.LinearAlgebra.Householder
+public import PaperLib.NumericalAnalysis.LinearAlgebra.LeastSquares
 public import Papers.arxiv_2403_00121.Algorithms
-public import Papers.arxiv_2403_00121.FrobeniusSVD
 
-import PaperLib.NumericalAnalysis.LinearAlgebra.Householder
-import PaperLib.NumericalAnalysis.LinearAlgebra.LeastSquares
+import Papers.arxiv_2403_00121.FrobeniusSVD
 import TauCeti.Analysis.Matrix.EuclideanLin
 import TauCeti.Analysis.Matrix.Frobenius
 import TauCeti.Analysis.Matrix.L2OpNorm
@@ -39,12 +39,12 @@ distance, projector perturbation, and full-column-rank analysis of `\mathsf{Part
   refuting the missing `√2` in Lemma 2.
 - `partitionedCSSP_rank_eq` and `independent_paper_counterexample`: full column rank of
   `\mathsf{PartitionedCSSP}` under projected block rank sufficiency `d_{σ(s)} ≤ rank(\tilde{V}_s)`,
-  together with a `4 × 8` counterexample showing failure when `rank(\tilde{V}_s) < d_{σ(s)}`.
+  together with a `5 × 9` counterexample showing failure when `rank(\tilde{V}_s) < d_{σ(s)}`.
 - `lemma2` and `cur_error_bound`: partition-agnostic ID and CUR reconstruction error bounds
   (Lemma 1 and Theorem 1 of Section 4).
 -/
 
-@[expose] public section
+public section
 
 open scoped InnerProductSpace Matrix
 
@@ -626,6 +626,8 @@ end SubspaceApproximationBound
 
 section PartitionedCSSPRank
 
+open scoped Matrix.Norms.Frobenius
+
 private lemma mulVec_injective_of_rank_eq_card {m ι : Type*}
     [Finite m] [Fintype ι]
     {M : Matrix m ι ℝ} (hM : M.rank = Fintype.card ι) :
@@ -721,7 +723,10 @@ theorem partitionedCSSP_rank_eq {m n k : ℕ}
           _ = 0 := by rw [hw0_mul, Matrix.mulVec_zero]
       have hV_rank : (V_tilde.submatrix id J_s).rank = Fintype.card (Fin (d (σ ⟨s, hs⟩))) := by
         rw [Fintype.card_fin]
-        exact hcssp V_tilde (hd_card (σ ⟨s, hs⟩)) (hrank_cond ⟨s, hs⟩)
+        dsimp only [J_s]
+        rw [partitionedCSSPLocalIdx_def]
+        exact (isValidCSSPSelector_def _).mp hcssp V_tilde
+          (hd_card (σ ⟨s, hs⟩)) (hrank_cond ⟨s, hs⟩)
       have hw_last_zero : w_last = 0 :=
         mulVec_injective_of_rank_eq_card hV_rank (hproj0.trans (Matrix.mulVec_zero _).symm)
       have hprev_mul : C_prev *ᵥ w_prev = 0 := by
@@ -750,7 +755,9 @@ theorem partitionedCSSP_rank_eq {m n k : ℕ}
       simp only [Matrix.mul_apply, Matrix.submatrix_apply, id_eq]
     have hV_rank : (V_tilde.submatrix id J_s).rank = Fintype.card (Fin (d (σ s))) := by
       rw [Fintype.card_fin]
-      exact hcssp V_tilde (hd_card (σ s)) (hrank_cond s)
+      dsimp only [J_s]
+      rw [partitionedCSSPLocalIdx_def]
+      exact (isValidCSSPSelector_def _).mp hcssp V_tilde (hd_card (σ s)) (hrank_cond s)
     have hloc_inj : Function.Injective C_loc.mulVec := by
       intro x y hxy
       have hxy' : (V_tilde.submatrix id J_s) *ᵥ x = (V_tilde.submatrix id J_s) *ᵥ y := by
@@ -758,110 +765,367 @@ theorem partitionedCSSP_rank_eq {m n k : ℕ}
       exact mulVec_injective_of_rank_eq_card hV_rank hxy'
     simpa only [Fintype.card_fin] using rank_eq_card_of_mulVec_injective hloc_inj
 
-private def counterexMatIndep : Matrix (Fin 4) (Fin 8) ℝ :=
+private lemma adaptClusterDims_eq_of_sep {m n k : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
+    (part : Fin n → Fin k) {r : ℕ} (hr : r ≤ totalBlockSVSlots m part)
+    (S : Finset (BlockSVIdx m part)) (hS_card : S.card = r) (τ : ℝ)
+    (hS_above : ∀ p ∈ S, τ < (blockMatrix A part p.1).singularValue p.2)
+    (hS_below : ∀ p ∉ S, (blockMatrix A part p.1).singularValue p.2 < τ) :
+    ∀ i : Fin k, adaptClusterDims A part hr i = (S.filter fun p ↦ p.1 = i).card := by
+  classical
+  intro i; rw [adaptClusterDims_def]; dsimp only
+  set N := totalBlockSVSlots m part
+  set e : Fin N ≃ BlockSVIdx m part := (Fintype.equivFin (BlockSVIdx m part)).symm
+  set sv : Fin N → ℝ := fun p ↦ (blockMatrix A part (e p).1).singularValue (e p).2
+  set perm : Equiv.Perm (Fin N) := Tuple.sortDesc sv
+  let S' : Finset (Fin N) := S.map e.symm.toEmbedding
+  have hS'_card : S'.card = r := by rw [Finset.card_map, hS_card]
+  have hinj_top : Function.Injective (fun t : Fin r ↦ perm (Fin.castLE hr t)) :=
+    perm.injective.comp (Fin.castLE_injective hr)
+  let T : Finset (Fin N) := Finset.univ.image (fun t : Fin r ↦ perm (Fin.castLE hr t))
+  have hT_card : T.card = r := by rw [Finset.card_image_of_injective _ hinj_top, Finset.card_fin]
+  have hT_sub : T ⊆ S' := by
+    intro q hq; by_contra hqS'
+    have hnot : ¬ S' ⊆ T := fun hsub ↦
+      hqS' (Finset.eq_of_subset_of_card_le hsub (by rw [hT_card, hS'_card]) ▸ hq)
+    obtain ⟨p, hpS', hpT⟩ := Finset.not_subset.mp hnot
+    have hiq : (perm.symm q).1 < r := by
+      rcases Finset.mem_image.mp hq with ⟨t, _, rfl⟩; simp [t.isLt]
+    have hip : r ≤ (perm.symm p).1 := by
+      by_contra hlt; have hlt' : (perm.symm p).1 < r := Nat.lt_of_not_le hlt
+      apply hpT; refine Finset.mem_image.mpr ⟨⟨(perm.symm p).1, hlt'⟩, Finset.mem_univ _, ?_⟩
+      rw [show Fin.castLE hr ⟨(perm.symm p).1, hlt'⟩ = perm.symm p from Fin.ext rfl,
+        Equiv.apply_symm_apply]
+    have hanti : sv p ≤ sv q := by
+      have h := Tuple.antitone_sortDesc sv
+        (Nat.le_of_lt_succ (Nat.lt_succ_of_lt (hiq.trans_le hip)))
+      change sv (perm (perm.symm p)) ≤ sv (perm (perm.symm q)) at h
+      simpa only [Equiv.apply_symm_apply] using h
+    have hpS : e p ∈ S := by
+      rcases Finset.mem_map.mp hpS' with ⟨p₀, hp₀, hp₀eq⟩
+      exact (by simpa using congrArg e hp₀eq : p₀ = e p) ▸ hp₀
+    have h1 : τ < sv p := hS_above (e p) hpS
+    have h2 : sv q < τ := hS_below (e q) fun hqS ↦ hqS' (Finset.mem_map.mpr ⟨e q, hqS, by simp⟩)
+    linarith
+  have hT_eq : T = S' := Finset.eq_of_subset_of_card_le hT_sub (by rw [hT_card, hS'_card])
+  have hcard1 : (Finset.univ.filter fun t : Fin r ↦ (e (perm (Fin.castLE hr t))).1 = i).card =
+      (T.filter fun p : Fin N ↦ (e p).1 = i).card := by
+    have hmap : T.filter (fun p : Fin N ↦ (e p).1 = i) =
+        (Finset.univ.filter fun t : Fin r ↦ (e (perm (Fin.castLE hr t))).1 = i).image
+          (fun t : Fin r ↦ perm (Fin.castLE hr t)) := by
+      ext p; simp only [T, Finset.mem_filter, Finset.mem_image, Finset.mem_univ, true_and]
+      exact ⟨fun ⟨⟨t, hp⟩, ht⟩ ↦ ⟨t, hp ▸ ht, hp⟩, fun ⟨t, ht, hp⟩ ↦ ⟨⟨t, hp⟩, hp ▸ ht⟩⟩
+    rw [hmap, Finset.card_image_of_injective _ hinj_top]
+  change (Finset.univ.filter fun t : Fin r ↦ (e (perm (Fin.castLE hr t))).1 = i).card = _
+  rw [hcard1, hT_eq]
+  have hmap2 : S'.filter (fun p : Fin N ↦ (e p).1 = i) =
+      (S.filter fun p : BlockSVIdx m part ↦ p.1 = i).map e.symm.toEmbedding := by
+    ext p; simp only [S', Finset.mem_filter, Finset.mem_map, Equiv.coe_toEmbedding]
+    exact ⟨fun ⟨⟨q, hq, hqp⟩, hqi⟩ ↦ ⟨q, ⟨hq, by subst hqp; simpa using hqi⟩, hqp⟩,
+      fun ⟨q, ⟨hq, hqi⟩, hqp⟩ ↦ ⟨⟨q, hq, hqp⟩, by subst hqp; simpa using hqi⟩⟩
+  rw [hmap2, Finset.card_map]
+
+private def blockColsEquiv {n k : ℕ} (part : Fin n → Fin k) (i : Fin k) (off len : ℕ)
+    (hlen : off + len ≤ n) (h : ∀ j : Fin n, part j = i ↔ off ≤ j.1 ∧ j.1 < off + len) :
+    BlockCols part i ≃ Fin len where
+  toFun c := ⟨c.1.1 - off, by have := (h c.1).mp c.2; omega⟩
+  invFun j := ⟨⟨j.1 + off, by omega⟩, (h ⟨j.1 + off, by omega⟩).mpr (by dsimp; omega)⟩
+  left_inv c := Subtype.ext (Fin.ext (by dsimp; have := (h c.1).mp c.2; omega))
+  right_inv j := Fin.ext (by simp)
+
+private def counterexMatIndep : Matrix (Fin 5) (Fin 9) ℝ :=
   Matrix.of ![
-    ![25, 25,  2, -2, 15, 30, 0, 0],
-    ![ 2, -2, 25, 25, 20, 40, 0, 0],
-    ![ 0,  0,  0,  0,  0,  0, 1, 0],
-    ![ 0,  0,  0,  0,  0,  0, 0, 1]]
+    ![25, 25,  2, -2, 30, 40, 0, 0, 0],
+    ![ 2, -2, 25, 25,  0,  0, 0, 0, 0],
+    ![ 0,  0,  0,  0,  0,  0, 5, 0, 0],
+    ![ 0,  0,  0,  0,  0,  0, 0, 1, 0],
+    ![ 0,  0,  0,  0,  0,  0, 0, 0, 1]]
+
+private lemma counterexMatIndep_eq_zero_of_ge2 (r : Fin 5) (hr : 2 ≤ (r : ℕ)) (j : Fin 9)
+    (hj : (![0, 0, 1, 1, 2, 2, 3, 3, 3] : Fin 9 → Fin 4) j ≠ 3) :
+    counterexMatIndep r j = 0 := by
+  have hjlt : (j : ℕ) < 6 := by fin_cases j <;> first | exact absurd rfl hj | decide
+  fin_cases r <;> try (dsimp only at hr; omega)
+  all_goals fin_cases j <;> try (dsimp only at hjlt; omega)
+  all_goals simp [counterexMatIndep]
 
 /-- Counterexample refuting the literal statement of Lemma 3 (`main.tex` lines
-509–511) when projected block rank sufficiency fails: on `A : Matrix (Fin 4) (Fin 8) ℝ` of rank
-`4` partitioned into `k = 4` clusters with `d = ![1, 1, 1, 0]` (`∑ d = 3 < 4`), `adaptClusterDims`
-recovers `d`, yet for every `IsValidCSSPSelector` `cssp` (including `greedyCSSP`),
-`(partitionedCSSP A part d hd_card U cssp).rank ≤ 2 < 3`. -/
+509–511) when projected block rank sufficiency fails: on `A : Matrix (Fin 5) (Fin 9) ℝ` of rank
+`5` partitioned into `k = 4` clusters with `d = ![1, 1, 1, 1]` (`∀ i, 0 < d i`, `∑ d = 4 < 5`),
+`adaptClusterDims` recovers `d` and each `U i` is a top-`d i` left singular basis of its cluster
+block, yet for every `IsValidCSSPSelector` `cssp` (including `greedyCSSP`),
+`(partitionedCSSP A part d hd_card U cssp).rank ≤ 3 < 4`. -/
 theorem independent_paper_counterexample :
-    ∃ (A : Matrix (Fin 4) (Fin 8) ℝ) (part : Fin 8 → Fin 4) (d : Fin 4 → ℕ)
+    ∃ (A : Matrix (Fin 5) (Fin 9) ℝ) (part : Fin 9 → Fin 4) (d : Fin 4 → ℕ)
       (hd_card : ∀ i : Fin 4, d i ≤ Fintype.card (BlockCols part i))
-      (U : (i : Fin 4) → Matrix (Fin 4) (Fin (d i)) ℝ),
-      A.rank = 4 ∧
-      (∑ i : Fin 4, d i = 3) ∧
+      (U : (i : Fin 4) → Matrix (Fin 5) (Fin (d i)) ℝ),
+      A.rank = 5 ∧
+      (∀ i : Fin 4, 0 < d i) ∧
+      (∑ i : Fin 4, d i = 4) ∧
+      (∃ hr : 4 ≤ totalBlockSVSlots 5 part, d = adaptClusterDims A part hr) ∧
+      (∀ i : Fin 4, Matrix.IsTopLeftSingularBasis (blockMatrix A part i) (d i) (U i)) ∧
       (∀ cssp, IsValidCSSPSelector cssp →
-        (partitionedCSSP A part d hd_card U cssp).rank ≤ 2) := by
-  let part : Fin 8 → Fin 4 := ![0, 0, 1, 1, 2, 2, 3, 3]
-  let d : Fin 4 → ℕ := ![1, 1, 1, 0]
+        (partitionedCSSP A part d hd_card U cssp).rank ≤ 3) := by
+  let part : Fin 9 → Fin 4 := ![0, 0, 1, 1, 2, 2, 3, 3, 3]
+  let d : Fin 4 → ℕ := fun _ ↦ 1
   have hd_card : ∀ i : Fin 4, d i ≤ Fintype.card (BlockCols part i) := fun i ↦ by
     fin_cases i <;> decide
-  let U : (i : Fin 4) → Matrix (Fin 4) (Fin (d i)) ℝ := fun i ↦
+  let U : (i : Fin 4) → Matrix (Fin 5) (Fin (d i)) ℝ := fun i ↦
     match i with
-    | 0 => Matrix.of fun r _ ↦ (![1, 0, 0, 0] : Fin 4 → ℝ) r
-    | 1 => Matrix.of fun r _ ↦ (![0, 1, 0, 0] : Fin 4 → ℝ) r
-    | 2 => Matrix.of fun r _ ↦ (![3 / 5, 4 / 5, 0, 0] : Fin 4 → ℝ) r
-    | 3 => Matrix.of fun _ j ↦ Fin.elim0 j
-  have hArank : counterexMatIndep.rank = 4 := by
-    have hle : counterexMatIndep.rank ≤ 4 := by simpa using counterexMatIndep.rank_le_card_height
-    have hge : 4 ≤ counterexMatIndep.rank := by
-      let cols : Fin 4 → Fin 8 := ![0, 2, 6, 7]
+    | 0 => Matrix.of fun r _ ↦ if r = 0 then 1 else 0
+    | 1 => Matrix.of fun r _ ↦ if r = 1 then 1 else 0
+    | 2 => Matrix.of fun r _ ↦ if r = 0 then 1 else 0
+    | 3 => Matrix.of fun r _ ↦ if r = 2 then 1 else 0
+  have hArank : counterexMatIndep.rank = 5 := by
+    have hle : counterexMatIndep.rank ≤ 5 := by simpa using counterexMatIndep.rank_le_card_height
+    have hge : 5 ≤ counterexMatIndep.rank := by
+      let cols : Fin 5 → Fin 9 := ![0, 2, 6, 7, 8]
       have hinj : Function.Injective (counterexMatIndep.submatrix id cols).mulVec := by
         intro x y hxy
         have hsub : (counterexMatIndep.submatrix id cols) *ᵥ (x - y) = 0 := by
           rw [Matrix.mulVec_sub, hxy, sub_self]
-        have h0 := congrFun hsub 0
-        have h1 := congrFun hsub 1
-        have h2 := congrFun hsub 2
-        have h3 := congrFun hsub 3
-        simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_four, Matrix.submatrix_apply, id_eq,
-          Fin.isValue, Pi.zero_apply] at h0 h1 h2 h3
-        change counterexMatIndep 0 0 * (x - y) 0 + counterexMatIndep 0 2 * (x - y) 1 +
-          counterexMatIndep 0 6 * (x - y) 2 + counterexMatIndep 0 7 * (x - y) 3 = 0 at h0
-        change counterexMatIndep 1 0 * (x - y) 0 + counterexMatIndep 1 2 * (x - y) 1 +
-          counterexMatIndep 1 6 * (x - y) 2 + counterexMatIndep 1 7 * (x - y) 3 = 0 at h1
-        change counterexMatIndep 2 0 * (x - y) 0 + counterexMatIndep 2 2 * (x - y) 1 +
-          counterexMatIndep 2 6 * (x - y) 2 + counterexMatIndep 2 7 * (x - y) 3 = 0 at h2
-        change counterexMatIndep 3 0 * (x - y) 0 + counterexMatIndep 3 2 * (x - y) 1 +
-          counterexMatIndep 3 6 * (x - y) 2 + counterexMatIndep 3 7 * (x - y) 3 = 0 at h3
-        norm_num [counterexMatIndep] at h0 h1 h2 h3
-        have hz0 : x 0 - y 0 = 0 := by linarith
-        have hz1 : x 1 - y 1 = 0 := by linarith
-        have hz2 : x 2 - y 2 = 0 := h2
-        have hz3 : x 3 - y 3 = 0 := h3
-        ext i
-        fin_cases i
-        · exact sub_eq_zero.mp hz0
-        · exact sub_eq_zero.mp hz1
-        · exact sub_eq_zero.mp hz2
-        · exact sub_eq_zero.mp hz3
-      have hr4 : (counterexMatIndep.submatrix id cols).rank = 4 := by
+        have h0 := congrFun hsub 0; have h1 := congrFun hsub 1; have h2 := congrFun hsub 2
+        have h3 := congrFun hsub 3; have h4 := congrFun hsub 4
+        simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_five, Matrix.submatrix_apply, id_eq,
+          Fin.isValue, Pi.zero_apply, cols] at h0 h1 h2 h3 h4
+        norm_num [counterexMatIndep] at h0 h1 h2 h3 h4
+        ext i; fin_cases i <;> dsimp <;> exact sub_eq_zero.mp (by linarith)
+      have hr5 : (counterexMatIndep.submatrix id cols).rank = 5 := by
         simpa only [Fintype.card_fin] using rank_eq_card_of_mulVec_injective hinj
-      have hsub_le := counterexMatIndep.rank_submatrix_le id cols
-      omega
+      have hsub_le := counterexMatIndep.rank_submatrix_le id cols; omega
     exact le_antisymm hle hge
-  have hdsum : ∑ i : Fin 4, d i = 3 := by decide
-  refine ⟨counterexMatIndep, part, d, hd_card, U, hArank, hdsum, fun cssp _ ↦ ?_⟩
+  let e₀ := blockColsEquiv part 0 0 2 (by decide) (by decide)
+  let e₁ := blockColsEquiv part 1 2 2 (by decide) (by decide)
+  let e₂ := blockColsEquiv part 2 4 2 (by decide) (by decide)
+  let e₃ := blockColsEquiv part 3 6 3 (by decide) (by decide)
+  have hsum2 : ∀ {i} (e : BlockCols part i ≃ Fin 2) (f : BlockCols part i → ℝ),
+      (∑ c, f c) = f (e.symm 0) + f (e.symm 1) := fun e f ↦
+    (Fintype.sum_equiv e f (fun j ↦ f (e.symm j)) (fun _ ↦ by simp)).trans (Fin.sum_univ_two _)
+  have hsum_e₃ : ∀ f : BlockCols part 3 → ℝ,
+      (∑ c : BlockCols part 3, f c) = f (e₃.symm 0) + f (e₃.symm 1) + f (e₃.symm 2) := fun f ↦
+    (Fintype.sum_equiv e₃ f (fun j ↦ f (e₃.symm j)) (fun _ ↦ by simp)).trans
+      (Fin.sum_univ_three _)
+  have hcard₀ : Fintype.card (BlockCols part 0) = 2 := by simpa using Fintype.card_congr e₀
+  have hcard₁ : Fintype.card (BlockCols part 1) = 2 := by simpa using Fintype.card_congr e₁
+  have hcard₂ : Fintype.card (BlockCols part 2) = 2 := by simpa using Fintype.card_congr e₂
+  have hcard₃ : Fintype.card (BlockCols part 3) = 3 := by simpa using Fintype.card_congr e₃
+  have hVVt₀ : blockMatrix counterexMatIndep part 0 *
+      (blockMatrix counterexMatIndep part 0)ᵀ = Matrix.diagonal ![1250, 8, 0, 0, 0] := by
+    ext r c; rw [Matrix.mul_apply]
+    simp only [blockMatrix_apply, Matrix.transpose_apply, hsum2 e₀, Matrix.diagonal_apply]
+    fin_cases r <;> fin_cases c <;> simp [e₀, blockColsEquiv, counterexMatIndep] <;> norm_num
+  have hVVt₁ : blockMatrix counterexMatIndep part 1 *
+      (blockMatrix counterexMatIndep part 1)ᵀ = Matrix.diagonal ![8, 1250, 0, 0, 0] := by
+    ext r c; rw [Matrix.mul_apply]
+    simp only [blockMatrix_apply, Matrix.transpose_apply, hsum2 e₁, Matrix.diagonal_apply]
+    fin_cases r <;> fin_cases c <;> simp [e₁, blockColsEquiv, counterexMatIndep] <;> norm_num
+  have hVVt₂ : blockMatrix counterexMatIndep part 2 *
+      (blockMatrix counterexMatIndep part 2)ᵀ = Matrix.diagonal ![2500, 0, 0, 0, 0] := by
+    ext r c; rw [Matrix.mul_apply]
+    simp only [blockMatrix_apply, Matrix.transpose_apply, hsum2 e₂, Matrix.diagonal_apply]
+    fin_cases r <;> fin_cases c <;> simp [e₂, blockColsEquiv, counterexMatIndep]; norm_num
+  have hVVt₃ : blockMatrix counterexMatIndep part 3 *
+      (blockMatrix counterexMatIndep part 3)ᵀ = Matrix.diagonal ![0, 0, 25, 1, 1] := by
+    ext r c; rw [Matrix.mul_apply]
+    simp only [blockMatrix_apply, Matrix.transpose_apply, hsum_e₃, Matrix.diagonal_apply]
+    fin_cases r <;> fin_cases c <;> simp [e₃, blockColsEquiv, counterexMatIndep]; norm_num
+  have hdiag₀ := diagGram_singularValue_zero_and_basis (blockMatrix counterexMatIndep part 0)
+    ![1250, 8, 0, 0, 0] (fun r ↦ by fin_cases r <;> norm_num) hVVt₀ 0
+    (fun r ↦ by fin_cases r <;> norm_num)
+  have hdiag₁ := diagGram_singularValue_zero_and_basis (blockMatrix counterexMatIndep part 1)
+    ![8, 1250, 0, 0, 0] (fun r ↦ by fin_cases r <;> norm_num) hVVt₁ 1
+    (fun r ↦ by fin_cases r <;> norm_num)
+  have hdiag₂ := diagGram_singularValue_zero_and_basis (blockMatrix counterexMatIndep part 2)
+    ![2500, 0, 0, 0, 0] (fun r ↦ by fin_cases r <;> norm_num) hVVt₂ 0
+    (fun r ↦ by fin_cases r <;> norm_num)
+  have hdiag₃ := diagGram_singularValue_zero_and_basis (blockMatrix counterexMatIndep part 3)
+    ![0, 0, 25, 1, 1] (fun r ↦ by fin_cases r <;> norm_num) hVVt₃ 2
+    (fun r ↦ by fin_cases r <;> norm_num)
+  have hV0_sv0 : (blockMatrix counterexMatIndep part 0).singularValue 0 = Real.sqrt 1250 := by
+    simpa using hdiag₀.1
+  have hV1_sv0 : (blockMatrix counterexMatIndep part 1).singularValue 0 = Real.sqrt 1250 := by
+    simpa using hdiag₁.1
+  have hV2_sv0 : (blockMatrix counterexMatIndep part 2).singularValue 0 = 50 := by
+    simpa [show (2500 : ℝ) = 50 ^ 2 by norm_num, Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 50)]
+      using hdiag₂.1
+  have hV3_sv0 : (blockMatrix counterexMatIndep part 3).singularValue 0 = 5 := by
+    simpa [show (25 : ℝ) = 5 ^ 2 by norm_num, Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 5)]
+      using hdiag₃.1
+  have hsv1_of_gram : ∀ (i : Fin 4) (v : Fin 5 → ℝ),
+      blockMatrix counterexMatIndep part i * (blockMatrix counterexMatIndep part i)ᵀ =
+        Matrix.diagonal v → Fintype.card (BlockCols part i) = 2 →
+      (blockMatrix counterexMatIndep part i).singularValue 1 ^ 2 =
+        (∑ r : Fin 5, v r) - (blockMatrix counterexMatIndep part i).singularValue 0 ^ 2 := by
+    intro i v hVVt hcard
+    have hnorm : ‖blockMatrix counterexMatIndep part i‖ ^ 2 = ∑ r : Fin 5, v r := by
+      rw [← Matrix.frobenius_norm_transpose, frobenius_norm_sq_eq_trace, Matrix.transpose_transpose,
+        hVVt, Matrix.trace_diagonal]
+    have hsum := frobenius_norm_sq_eq_sum_singularValue_of_card
+      (blockMatrix counterexMatIndep part i) (by decide) hcard
+    simp only [Fin.sum_univ_two, Fin.val_zero, Fin.val_one] at hsum; linarith
+  have hV0_sv1_sq : (blockMatrix counterexMatIndep part 0).singularValue 1 ^ 2 = 8 := by
+    rw [hsv1_of_gram 0 _ hVVt₀ hcard₀, Fin.sum_univ_five, hV0_sv0, Real.sq_sqrt (by norm_num)]
+    norm_num
+  have hV1_sv1_sq : (blockMatrix counterexMatIndep part 1).singularValue 1 ^ 2 = 8 := by
+    rw [hsv1_of_gram 1 _ hVVt₁ hcard₁, Fin.sum_univ_five, hV1_sv0, Real.sq_sqrt (by norm_num)]
+    norm_num
+  have hV2_sv1_sq : (blockMatrix counterexMatIndep part 2).singularValue 1 ^ 2 = 0 := by
+    rw [hsv1_of_gram 2 _ hVVt₂ hcard₂, Fin.sum_univ_five, hV2_sv0]
+    norm_num
+  have hV2_sv1 : (blockMatrix counterexMatIndep part 2).singularValue 1 = 0 :=
+    sq_eq_zero_iff.mp hV2_sv1_sq
+  have hV3_sv_tail : (blockMatrix counterexMatIndep part 3).singularValue 1 ^ 2 +
+      (blockMatrix counterexMatIndep part 3).singularValue 2 ^ 2 = 2 := by
+    have hnorm : ‖blockMatrix counterexMatIndep part 3‖ ^ 2 = 27 := by
+      rw [← Matrix.frobenius_norm_transpose, frobenius_norm_sq_eq_trace, Matrix.transpose_transpose,
+        hVVt₃, Matrix.trace_diagonal, Fin.sum_univ_five]; norm_num
+    have hsum := frobenius_norm_sq_eq_sum_singularValue_of_card
+      (blockMatrix counterexMatIndep part 3) (by decide) hcard₃
+    simp only [Fin.sum_univ_three, Fin.val_zero, Fin.val_one, Fin.val_two] at hsum
+    rw [hnorm, hV3_sv0] at hsum; linarith
+  have hV3_sv2_le_sv1 : (blockMatrix counterexMatIndep part 3).singularValue 2 ≤
+      (blockMatrix counterexMatIndep part 3).singularValue 1 := by
+    rw [Matrix.singularValue_def, Matrix.singularValue_def]
+    exact (blockMatrix counterexMatIndep part 3).toEuclideanLin.singularValues_antitone (by decide)
+  have hV3_sv1_sq_ge : 1 ≤ (blockMatrix counterexMatIndep part 3).singularValue 1 ^ 2 := by
+    have hsq := pow_le_pow_left₀ (Matrix.singularValue_nonneg _ _) hV3_sv2_le_sv1 2; linarith
+  have hV3_sv1_lt : (blockMatrix counterexMatIndep part 3).singularValue 1 < 4 := by
+    have hsq_lt : (blockMatrix counterexMatIndep part 3).singularValue 1 ^ 2 < 4 ^ 2 := by
+      linarith [sq_nonneg ((blockMatrix counterexMatIndep part 3).singularValue 2)]
+    exact (sq_lt_sq₀ (Matrix.singularValue_nonneg _ _) (by norm_num)).mp hsq_lt
+  have hV3_sv2_lt : (blockMatrix counterexMatIndep part 3).singularValue 2 < 4 :=
+    hV3_sv2_le_sv1.trans_lt hV3_sv1_lt
+  have h_adapt : ∃ hr : 4 ≤ totalBlockSVSlots 5 part,
+      d = adaptClusterDims counterexMatIndep part hr := by
+    have hr : 4 ≤ totalBlockSVSlots 5 part :=
+      le_trans (by omega : 4 ≤ counterexMatIndep.rank)
+        (rank_le_totalBlockSVSlots counterexMatIndep part)
+    refine ⟨hr, ?_⟩
+    let p₀ : BlockSVIdx 5 part := ⟨0, ⟨0, by rw [hcard₀]; decide⟩⟩
+    let p₁ : BlockSVIdx 5 part := ⟨1, ⟨0, by rw [hcard₁]; decide⟩⟩
+    let p₂ : BlockSVIdx 5 part := ⟨2, ⟨0, by rw [hcard₂]; decide⟩⟩
+    let p₃ : BlockSVIdx 5 part := ⟨3, ⟨0, by rw [hcard₃]; decide⟩⟩
+    let S : Finset (BlockSVIdx 5 part) := {p₀, p₁, p₂, p₃}
+    have hS_card : S.card = 4 := by
+      have hne : ∀ {a b : BlockSVIdx 5 part}, a.1 ≠ b.1 → a ≠ b :=
+        fun h hab ↦ h (congrArg Sigma.fst hab)
+      dsimp only [S]
+      rw [Finset.card_insert_of_notMem, Finset.card_insert_of_notMem,
+        Finset.card_insert_of_notMem, Finset.card_singleton]
+      · simp [p₂, p₃, hne]
+      · simp [p₁, p₂, p₃, hne]
+      · simp [p₀, p₁, p₂, p₃, hne]
+    have hS_above : ∀ p ∈ S, 4 < (blockMatrix counterexMatIndep part p.1).singularValue p.2 := by
+      intro p hp
+      simp only [S, Finset.mem_insert, Finset.mem_singleton] at hp
+      rcases hp with rfl | rfl | rfl | rfl
+      · change 4 < (blockMatrix counterexMatIndep part 0).singularValue 0
+        rw [hV0_sv0]; exact Real.lt_sqrt_of_sq_lt (by norm_num)
+      · change 4 < (blockMatrix counterexMatIndep part 1).singularValue 0
+        rw [hV1_sv0]; exact Real.lt_sqrt_of_sq_lt (by norm_num)
+      · change 4 < (blockMatrix counterexMatIndep part 2).singularValue 0
+        rw [hV2_sv0]; norm_num
+      · change 4 < (blockMatrix counterexMatIndep part 3).singularValue 0
+        rw [hV3_sv0]; norm_num
+    have hj0_ne : ∀ {i : Fin 4} {q : BlockSVIdx 5 part} {j} (hq : q ∈ S) (hqi : q.1 = i)
+        (hq0 : q.2.1 = 0) (hp : (⟨i, j⟩ : BlockSVIdx 5 part) ∉ S), j.1 ≠ 0 := by
+      rintro i ⟨qi, qj⟩ j hq hqi hq0 hp hj0; subst hqi
+      exact hp ((congrArg (Sigma.mk qi) (Fin.ext (hq0.trans hj0.symm)) :
+        (⟨qi, qj⟩ : BlockSVIdx 5 part) = ⟨qi, j⟩) ▸ hq)
+    have hS_below : ∀ p ∉ S, (blockMatrix counterexMatIndep part p.1).singularValue p.2 < 4 := by
+      rintro ⟨i, j⟩ hp
+      rcases (by fin_cases i <;> decide : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3) with rfl | rfl | rfl | rfl
+      · have hj0 := hj0_ne (Finset.mem_insert_self p₀ _) rfl rfl hp
+        have hlt := (j.isLt.trans_le (Nat.min_le_right _ _)).trans_eq hcard₀
+        change (blockMatrix counterexMatIndep part 0).singularValue j.1 < 4
+        rw [show j.1 = 1 by omega]; exact (sq_lt_sq₀ (Matrix.singularValue_nonneg _ _)
+          (by norm_num)).mp (by rw [hV0_sv1_sq]; norm_num)
+      · have hj0 := hj0_ne (Finset.mem_insert_of_mem (Finset.mem_insert_self p₁ _)) rfl rfl hp
+        have hlt := (j.isLt.trans_le (Nat.min_le_right _ _)).trans_eq hcard₁
+        change (blockMatrix counterexMatIndep part 1).singularValue j.1 < 4
+        rw [show j.1 = 1 by omega]; exact (sq_lt_sq₀ (Matrix.singularValue_nonneg _ _)
+          (by norm_num)).mp (by rw [hV1_sv1_sq]; norm_num)
+      · have hj0 := hj0_ne (Finset.mem_insert_of_mem
+          (Finset.mem_insert_of_mem (Finset.mem_insert_self p₂ _))) rfl rfl hp
+        have hlt := (j.isLt.trans_le (Nat.min_le_right _ _)).trans_eq hcard₂
+        change (blockMatrix counterexMatIndep part 2).singularValue j.1 < 4
+        rw [show j.1 = 1 by omega, hV2_sv1]; norm_num
+      · have hj0 := hj0_ne (Finset.mem_insert_of_mem (Finset.mem_insert_of_mem
+          (Finset.mem_insert_of_mem (Finset.mem_singleton_self p₃)))) rfl rfl hp
+        have hlt := (j.isLt.trans_le (Nat.min_le_right _ _)).trans_eq hcard₃
+        rcases (by omega : j.1 = 1 ∨ j.1 = 2) with hj1 | hj2 <;>
+          change (blockMatrix counterexMatIndep part 3).singularValue j.1 < 4
+        · rwa [hj1]
+        · rwa [hj2]
+    have hadapt :=
+      adaptClusterDims_eq_of_sep counterexMatIndep part hr S hS_card 4 hS_above hS_below
+    have hfilt : ∀ i : Fin 4, ∀ q ∈ S, q.1 = i → S.filter (fun p ↦ p.1 = i) = {q} := by
+      intro i q hq hqi; ext p; simp only [Finset.mem_filter, Finset.mem_singleton]
+      exact ⟨fun ⟨hp, hpi⟩ ↦ by
+          have hpq : p.1 = q.1 := hpi.trans hqi.symm
+          simp only [S, Finset.mem_insert, Finset.mem_singleton] at hp hq
+          rcases hp with rfl | rfl | rfl | rfl <;> rcases hq with rfl | rfl | rfl | rfl <;>
+            first | rfl | (simp only [p₀, p₁, p₂, p₃] at hpq; exact absurd hpq (by decide)),
+        fun h ↦ ⟨h ▸ hq, h ▸ hqi⟩⟩
+    ext i; rw [hadapt i]
+    rcases (by fin_cases i <;> decide : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3) with rfl | rfl | rfl | rfl
+    · rw [hfilt 0 p₀ (Finset.mem_insert_self _ _) rfl]; rfl
+    · rw [hfilt 1 p₁ (by simp [S]) rfl]; rfl
+    · rw [hfilt 2 p₂ (by simp [S]) rfl]; rfl
+    · rw [hfilt 3 p₃ (by simp [S]) rfl]; rfl
+  have hU_basis : ∀ i : Fin 4,
+      Matrix.IsTopLeftSingularBasis (blockMatrix counterexMatIndep part i) (d i) (U i) := by
+    intro i
+    rcases (by fin_cases i <;> decide : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3) with rfl | rfl | rfl | rfl
+    · exact hdiag₀.2 8 (fun r hr ↦ by fin_cases r <;> first | exact absurd rfl hr | norm_num)
+        hV0_sv1_sq.symm.le
+    · exact hdiag₁.2 8 (fun r hr ↦ by fin_cases r <;> first | exact absurd rfl hr | norm_num)
+        hV1_sv1_sq.symm.le
+    · exact hdiag₂.2 0 (fun r hr ↦ by fin_cases r <;> first | exact absurd rfl hr | norm_num)
+        hV2_sv1_sq.symm.le
+    · exact hdiag₃.2 1 (fun r hr ↦ by fin_cases r <;> first | exact absurd rfl hr | norm_num)
+        hV3_sv1_sq_ge
+  refine ⟨counterexMatIndep, part, d, hd_card, U, hArank, fun i ↦ by fin_cases i <;> decide,
+    by decide, h_adapt, hU_basis, fun cssp _ ↦ ?_⟩
   set C := partitionedCSSP counterexMatIndep part d hd_card U cssp
-  let M₂ : Matrix (Fin 4) (Fin 2) ℝ := Matrix.of fun r j ↦ if (r : ℕ) = (j : ℕ) then 1 else 0
-  let C_top : Matrix (Fin 2) (Σ s : Fin 4, Fin (d (sortClusterPerm U s))) ℝ :=
-    C.submatrix (Fin.castAdd 2) id
-  have hrow_zero : ∀ (r : Fin 4), 2 ≤ (r : ℕ) → ∀ p, C r p = 0 := by
-    intro r hr ⟨s, c⟩
-    have hpart_eq : part (partitionedCSSPIdx counterexMatIndep part d hd_card U cssp ⟨s, c⟩) =
-        sortClusterPerm U s := by
-      rw [partitionedCSSPIdx_eq_localIdx]
-      exact (partitionedCSSPLocalIdx counterexMatIndep part d (sortClusterPerm U) cssp
-        hd_card s.1 s.2 c).2
-    have hne3 : sortClusterPerm U s ≠ 3 := by
-      intro h3
-      rw [h3] at c
-      exact Fin.elim0 c
-    change counterexMatIndep r
-      (partitionedCSSPIdx counterexMatIndep part d hd_card U cssp ⟨s, c⟩) = 0
-    generalize partitionedCSSPIdx counterexMatIndep part d hd_card U cssp ⟨s, c⟩ = j at hpart_eq
-    fin_cases j <;> fin_cases r
-    all_goals dsimp only at hr ⊢
-    all_goals first
-      | omega
-      | exact False.elim (hne3 (by simpa [part] using hpart_eq.symm))
-      | simp [counterexMatIndep]
-  have hfac : C = M₂ * C_top := by
-    ext r p
-    rw [Matrix.mul_apply, Fin.sum_univ_two]
+  let σ := sortClusterPerm U
+  let s₃ : Fin 4 := σ.symm 3
+  have hs₃ : σ s₃ = 3 := σ.apply_symm_apply 3
+  let c₃ : Fin (d (σ s₃)) := ⟨0, by simp [d]⟩
+  let j₃ : Fin 9 := partitionedCSSPIdx counterexMatIndep part d hd_card U cssp ⟨s₃, c₃⟩
+  let M₃ : Matrix (Fin 5) (Fin 3) ℝ := Matrix.of fun r j ↦ match j with
+    | 0 => if r = 0 then 1 else 0 | 1 => if r = 1 then 1 else 0
+    | 2 => if 2 ≤ (r : ℕ) then counterexMatIndep r j₃ else 0
+  let C_sub : Matrix (Fin 3) (Σ s : Fin 4, Fin (d (σ s))) ℝ := Matrix.of fun j p ↦
+    match j with | 0 => C 0 p | 1 => C 1 p | 2 => if σ p.1 = 3 then 1 else 0
+  have hrow_ge2 : ∀ (r : Fin 5), 2 ≤ (r : ℕ) → ∀ s c,
+      C r ⟨s, c⟩ = if σ s = 3 then counterexMatIndep r j₃ else 0 := by
+    intro r hr s c
+    by_cases hs : σ s = 3
+    · have hs_eq : s = s₃ := σ.injective (hs.trans hs₃.symm)
+      subst hs_eq; obtain rfl := Subsingleton.elim c c₃
+      simp only [hs, ↓reduceIte]
+      rw [show C = counterexMatIndep.submatrix id
+          (partitionedCSSPIdx counterexMatIndep part d hd_card U cssp) from
+        partitionedCSSP_def counterexMatIndep part d hd_card U cssp]; rfl
+    · simp only [hs, ↓reduceIte]
+      have hpart_eq : part (partitionedCSSPIdx counterexMatIndep part d hd_card U cssp ⟨s, c⟩) =
+          σ s := by
+        rw [partitionedCSSPIdx_eq_localIdx]
+        exact (partitionedCSSPLocalIdx counterexMatIndep part d σ cssp hd_card s.1 s.2 c).2
+      rw [show C r ⟨s, c⟩ = counterexMatIndep r
+          (partitionedCSSPIdx counterexMatIndep part d hd_card U cssp ⟨s, c⟩) from
+        congrFun (congrFun (partitionedCSSP_def counterexMatIndep part d hd_card U cssp) r) ⟨s, c⟩]
+      exact counterexMatIndep_eq_zero_of_ge2 r hr _ (fun h3 ↦ hs (hpart_eq.symm.trans h3))
+  have hfac : C = M₃ * C_sub := by
+    ext r ⟨s, c⟩; rw [Matrix.mul_apply, Fin.sum_univ_three]
     fin_cases r
-    · simp [M₂, C_top]
-    · simp [M₂, C_top]
-    · simpa [M₂, C_top] using hrow_zero 2 (by decide) p
-    · simpa [M₂, C_top] using hrow_zero 3 (by decide) p
+    · simp [M₃, C_sub]
+    · simp [M₃, C_sub]
+    · simpa [M₃, C_sub] using hrow_ge2 2 (by decide) s c
+    · simpa [M₃, C_sub] using hrow_ge2 3 (by decide) s c
+    · simpa [M₃, C_sub] using hrow_ge2 4 (by decide) s c
   rw [hfac]
-  exact (Matrix.rank_mul_le_left M₂ C_top).trans (by simpa using M₂.rank_le_card_width)
+  exact (Matrix.rank_mul_le_left M₃ C_sub).trans (by simpa using M₃.rank_le_card_width)
 
 end PartitionedCSSPRank
 

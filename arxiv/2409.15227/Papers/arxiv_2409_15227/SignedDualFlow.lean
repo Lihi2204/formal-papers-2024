@@ -26,7 +26,7 @@ import TauCeti.LinearAlgebra.Matrix.Rank
 Formalization of the lattice Gale duality verification for Binet signed dual matrices, the signed
 flow-space bijection, and the connected-component product
 decompositions from Section 6 of Eleon Bach, Matthias Beck, and Sophie
-Rehberg, *Acyclotopes and Tocyclotopes* (`arXiv:2409.15227v1`, lines 1139–1166 and 1261–1307)
+Rehberg, *Acyclotopes and Tocyclotopes* (`arXiv:2409.15227v2`, lines 1139–1166 and 1261–1307)
 under standard Lean axioms:
 
 - **Lattice Gale duality for Binet signed duals**:
@@ -174,7 +174,7 @@ theorem incidenceMatrix_mul_signedDualMatrix_transpose {V E : Type*} [Finite V] 
   rw [hL, hR, basisIncidenceMatrix_mul_intBinetMatrix hInv hInt, add_neg_cancel]
 
 /-- Primitivity $g([\mathbf{I} \mid -\mathbf{B}^T]) = 1$ of the Binet signed dual matrix
-(`arXiv:2409.15227v1`, line 1145). -/
+(`arXiv:2409.15227v2`, line 1145). -/
 theorem signedDualMatrix_minorGcd {V E : Type*} [Finite V] [DecidableEq V]
     [Fintype E] [DecidableEq E] {Γ : SignedBidirectedGraph V E} {τ : E → Bool} {T : Set E}
     [Fintype (Tᶜ : Set E)] (hInt : IsIntegralBinet Γ τ T) :
@@ -187,7 +187,7 @@ theorem signedDualMatrix_minorGcd {V E : Type*} [Finite V] [DecidableEq V]
     simpa [hsub] using Matrix.minorGcd_dvd (signedDualMatrix hInt) emb
   exact Int.eq_one_of_dvd_one (Matrix.minorGcd_nonneg _) hdvd
 
-/-- Type-level lattice basis characterization (`arXiv:2409.15227v1`, line 1146): the columns of
+/-- Type-level lattice basis characterization (`arXiv:2409.15227v2`, line 1146): the columns of
 `(signedDualMatrix hInt)ᵀ` form a $\mathbb{Z}$-basis of $\ker(\mathbf{A}_\Gamma) \cap \mathbb{Z}^E$.
 -/
 theorem mem_ker_incidenceMatrix_iff_exists_signedDualMatrix_transpose {V E : Type*}
@@ -225,7 +225,7 @@ theorem mem_ker_incidenceMatrix_iff_exists_signedDualMatrix_transpose {V E : Typ
   · rw [← hu, Matrix.mulVec_mulVec, incidenceMatrix_mul_signedDualMatrix_transpose hInv hInt,
       Matrix.zero_mulVec]
 
-/-- **Lattice Gale duality for Binet signed duals** (`arXiv:2409.15227v1`, line 1148):
+/-- **Lattice Gale duality for Binet signed duals** (`arXiv:2409.15227v2`, line 1148):
 under any vertex/edge/non-basis enumerations, `(signedDualMatrix hInt)ᵀ` is a lattice Gale dual
 of `Γ.incidenceMatrix τ`. -/
 theorem isLatticeGaleDual_signedDualMatrix_transpose {V E : Type*} [Fintype V] [DecidableEq V]
@@ -277,7 +277,7 @@ theorem isLatticeGaleDual_signedDualMatrix_transpose_equivFin {V E : Type*} [Fin
   isLatticeGaleDual_signedDualMatrix_transpose hInv hInt (Fintype.equivFin V)
     (Fintype.equivFin E) (Fintype.equivFinOfCardEq hInv.card_compl_eq)
 
-/-- Real rank of `signedDualMatrix hInt` equals `|E| - |V|` (`arXiv:2409.15227v1`, line 1142). -/
+/-- Real rank of `signedDualMatrix hInt` equals `|E| - |V|` (`arXiv:2409.15227v2`, line 1142). -/
 theorem signedDualMatrix_rank_eq {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E]
     [DecidableEq E] {Γ : SignedBidirectedGraph V E} {τ : E → Bool} {T : Set E}
     (hInv : IsInvertibleBasisSubmatrix Γ τ T) (hInt : IsIntegralBinet Γ τ T) :
@@ -607,7 +607,7 @@ theorem signedDualMatrix_col_ne_zero_of_not_isColoop {V E : Type*} [Finite V] [D
     (signedDualMatrix hInt).col e ≠ 0 :=
   (signedDualMatrix_col_eq_zero_iff_isColoop Γ τ hInv hInt e).not.mpr hnc
 
-/-- **Signed Flow Space Bijection** (`\label{lem:signed_flow_space}`, `arXiv:2409.15227v1`,
+/-- **Signed Flow Space Bijection** (`\label{lem:signed_flow_space}`, `arXiv:2409.15227v2`,
 lines 1161–1166): for a coloop-free signed bidirected graph `Γ`, `(signedDualMatrix hInt).map
 Int.cast` maps the flow space $\ker(\mathbf{A}_\Gamma)$ bijectively onto $\mathbb{R}^{E \setminus
 T}$ and every column of `signedDualMatrix hInt` is nonzero. -/
@@ -735,7 +735,7 @@ private lemma zonotope_map_intCast_block {α β ι : Type*} {γ δ : ι → Type
   rw [hd]
 
 /-- Cartesian product decomposition of the signed acyclotope across connected components
-(`arXiv:2409.15227v1`, Remark `\label{wlogproducts}`, line 1275). -/
+(`arXiv:2409.15227v2`, Remark `\label{wlogproducts}`, line 1275). -/
 theorem acyc_zonotope_eq_reindex_piPolytope {V E : Type*} [Finite V] [DecidableEq V]
     [Fintype E] (Γ : SignedBidirectedGraph V E) (τ : E → Bool)
     [∀ K : Γ.toLinkGraph.ConnectedComponent, Fintype (Γ.compEdges K)] :
@@ -752,7 +752,7 @@ theorem acyc_zonotope_eq_reindex_piPolytope {V E : Type*} [Finite V] [DecidableE
     (incidenceMatrix_submatrix_compSigmaEquiv_diag Γ τ)
 
 /-- Ehrhart polynomial product formula for the signed acyclotope across connected components
-(`arXiv:2409.15227v1`, Remark `\label{wlogproducts}`, line 1279). -/
+(`arXiv:2409.15227v2`, Remark `\label{wlogproducts}`, line 1279). -/
 theorem ehrCount_acyc_eq_prod_components {V E : Type*} [Finite V] [DecidableEq V]
     [Fintype E] (Γ : SignedBidirectedGraph V E) (τ : E → Bool)
     [Fintype Γ.toLinkGraph.ConnectedComponent]
@@ -926,7 +926,7 @@ theorem signedMatroid_eq_mapEquiv_sigma {V E : Type*} [DecidableEq V]
     exact linearIndependent_iff'.mp (hliK K₀) s₀ c₀ hsum₀ e₀ he₀_mem
 
 /-- Bundled matroid isomorphism between `Γ.signedMatroid` and the `Matroid.sigma` direct sum of
-its connected-component signed matroids (`arXiv:2409.15227v1`, Remark `\label{wlogproducts}`,
+its connected-component signed matroids (`arXiv:2409.15227v2`, Remark `\label{wlogproducts}`,
 line 1284). -/
 noncomputable def signedMatroid_iso_sigma {V E : Type*} [DecidableEq V]
     (Γ : SignedBidirectedGraph V E) :
@@ -936,7 +936,7 @@ noncomputable def signedMatroid_iso_sigma {V E : Type*} [DecidableEq V]
   (Matroid.Iso.ofEquiv (signedMatroid_eq_mapEquiv_sigma Γ).symm).symm
 
 /-- Bundled matroid isomorphism between `(Γ.signedMatroid)✶` and the `Matroid.sigma` direct sum
-of the dual component signed matroids (`arXiv:2409.15227v1`, Remark `\label{wlogproducts}`,
+of the dual component signed matroids (`arXiv:2409.15227v2`, Remark `\label{wlogproducts}`,
 line 1288). -/
 noncomputable def signedMatroid_dual_iso_sigma {V E : Type*} [DecidableEq V]
     (Γ : SignedBidirectedGraph V E) :
@@ -972,7 +972,7 @@ theorem compSignedMatroid_pairwise_disjoint {V E : Type*} [DecidableEq V]
   exact Γ.compEdges_disjoint hne
 
 /-- Direct-sum decomposition of `Γ.signedMatroid` on `Matroid E` via `Matroid.disjointSigma`
-(`arXiv:2409.15227v1`, Remark `\label{wlogproducts}`, line 1284). -/
+(`arXiv:2409.15227v2`, Remark `\label{wlogproducts}`, line 1284). -/
 theorem signedMatroid_eq_disjointSigma {V E : Type*} [DecidableEq V]
     (Γ : SignedBidirectedGraph V E) :
     Γ.signedMatroid =
@@ -996,7 +996,7 @@ theorem signedMatroid_eq_disjointSigma {V E : Type*} [DecidableEq V]
   rw [and_iff_left hsub, hpre_val, ← preimage_compEdgeSigmaEquiv Γ K I]
 
 /-- Direct-sum decomposition of `(Γ.signedMatroid)✶` on `Matroid E` via `Matroid.disjointSigma`
-(`arXiv:2409.15227v1`, Remark `\label{wlogproducts}`, line 1288). -/
+(`arXiv:2409.15227v2`, Remark `\label{wlogproducts}`, line 1288). -/
 theorem signedMatroid_dual_eq_disjointSigma {V E : Type*} [DecidableEq V]
     (Γ : SignedBidirectedGraph V E) :
     (Γ.signedMatroid)✶ =
@@ -1229,7 +1229,7 @@ theorem isIntegralBinet_compUnionEdges {V E : Type*} [Finite V] [DecidableEq V]
   rw [← map_mul_intCast, basisIncidenceMatrix_mul_compUnionBinetMatrix T_K hInv_K hInt_K]
 
 /-- Block-diagonal decomposition of `signedDualMatrix` across connected components
-(`arXiv:2409.15227v1`, Remark `\label{wlogproducts}`, lines 1291–1298): off-diagonal blocks vanish
+(`arXiv:2409.15227v2`, Remark `\label{wlogproducts}`, lines 1291–1298): off-diagonal blocks vanish
 and diagonal block `K` equals `signedDualMatrix (hInt_K K)`. -/
 theorem signedDualMatrix_compUnionEdges_block {V E : Type*} [Finite V] [DecidableEq V]
     [Finite E] [DecidableEq E] {Γ : SignedBidirectedGraph V E} {τ : E → Bool}
@@ -1285,7 +1285,7 @@ theorem signedDualMatrix_compUnionEdges_block {V E : Type*} [Finite V] [Decidabl
       simp [hiff]
 
 /-- Cartesian product decomposition of `signedTocyclotope` across connected components
-(`arXiv:2409.15227v1`, Remark `\label{wlogproducts}`, line 1300). -/
+(`arXiv:2409.15227v2`, Remark `\label{wlogproducts}`, line 1300). -/
 theorem signedTocyclotope_compUnionEdges_eq_reindex_piPolytope {V E : Type*} [Finite V]
     [DecidableEq V] [Finite E] [DecidableEq E] {Γ : SignedBidirectedGraph V E} {τ : E → Bool}
     (T_K : ∀ K : Γ.toLinkGraph.ConnectedComponent, Set (Γ.compEdges K))
@@ -1307,7 +1307,7 @@ theorem signedTocyclotope_compUnionEdges_eq_reindex_piPolytope {V E : Type*} [Fi
     (fun K ↦ signedDualMatrix (hInt_K K)) hoff hdiag
 
 /-- Ehrhart polynomial product formula for `signedTocyclotope` across connected components
-(`arXiv:2409.15227v1`, Remark `\label{wlogproducts}`, line 1303). -/
+(`arXiv:2409.15227v2`, Remark `\label{wlogproducts}`, line 1303). -/
 theorem ehrCount_signedTocyclotope_compUnionEdges {V E : Type*} [Finite V] [DecidableEq V]
     [Finite E] [DecidableEq E] {Γ : SignedBidirectedGraph V E} {τ : E → Bool}
     (T_K : ∀ K : Γ.toLinkGraph.ConnectedComponent, Set (Γ.compEdges K))

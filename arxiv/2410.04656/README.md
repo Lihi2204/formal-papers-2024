@@ -1,5 +1,7 @@
 # Nonuniform Complete Observability; Preservation by Output Feedback and Duality Results
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ignacio Huerta, *"Nonuniform complete observability; preservation by output feedback and duality results"*, `arXiv:2410.04656v1` (October 2024), formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Scope & Overview

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hedy Attouch, Jalal Fadili, and Vyacheslav
    Kungurtsev, "The stochastic Ravine accelerated gradient method with general extrapolation
-   coefficients", arXiv:2403.04860 (v1), https://arxiv.org/abs/2403.04860. Original paper
+   coefficients", arXiv:2403.04860 (v2), https://arxiv.org/abs/2403.04860. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -29,7 +29,7 @@ import TauCeti.Topology.Algebra.Module.WeakSpace
 Deterministic Opial weak convergence in real Hilbert spaces and separable-Hilbert almost-sure weak
 convergence to a Borel-measurable minimizer-valued random variable, used in Section 4.1 of Hedy
 Attouch, Jalal Fadili, and Vyacheslav Kungurtsev, *"The stochastic Ravine accelerated gradient
-method with general extrapolation coefficients"* (`arXiv:2403.04860v1`).
+method with general extrapolation coefficients"* (`arXiv:2403.04860v2`).
 
 ## Main declarations
 
@@ -40,7 +40,7 @@ method with general extrapolation coefficients"* (`arXiv:2403.04860v1`).
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2403.04860v1`):
+From `main.tex` (`arXiv:2403.04860v2`):
 - Opial's lemma and countable-dense uniformity argument in separable Hilbert spaces
   (proof of `\label{thm:SNAG}`, claim `\label{thm:Thm-Nest-stoch-claim3}`, lines 1056–1116):
   `Papers.«arxiv-2403.04860».existsUnique_mem_and_tendsto_toWeakSpace_of_exists_tendsto_norm`,

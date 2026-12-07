@@ -1,16 +1,18 @@
 # Localized Distributional Robustness in Submodular Multi-Task Subset Selection
 
-Formalization in Lean 4 of Ege C. Kaya and Abolfazl Hashemi, *"Localized Distributional Robustness in Submodular Multi-Task Subset Selection"* (`arXiv:2404.03759v1`, DOI `10.1109/TSP.2024.3492165`, *IEEE Transactions on Signal Processing*, vol. 72, pp. 5338–5352, 2024).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of Ege C. Kaya and Abolfazl Hashemi, *"Localized Distributional Robustness in Submodular Multi-Task Subset Selection"* (`arXiv:2404.03759v3`, DOI `10.1109/TSP.2024.3492165`, *IEEE Transactions on Signal Processing*, vol. 72, pp. 5338–5352, 2024).
 
 ## Formalization Notes
 
-The notes below record statement and typographical discrepancies identified during the formalization of Ege C. Kaya and Abolfazl Hashemi, *"Localized Distributional Robustness in Submodular Multi-Task Subset Selection"* (`arXiv:2404.03759v1`, DOI `10.1109/TSP.2024.3492165`, `main.tex`). Every unedited claim below is accompanied by a compiling Lean 4 counterexample satisfying all standing assumptions of the paper, together with the repaired Lean 4 formulation.
+The notes below record statement and typographical discrepancies identified during the formalization of Ege C. Kaya and Abolfazl Hashemi, *"Localized Distributional Robustness in Submodular Multi-Task Subset Selection"* (`arXiv:2404.03759v3`, DOI `10.1109/TSP.2024.3492165`, `main.tex`). Every unedited claim below is accompanied by a compiling Lean 4 counterexample satisfying all standing assumptions of the paper, together with the repaired Lean 4 formulation.
 
 ---
 
 ### 1. $L^\infty$ and $L^1$ Inner DRO Equivalence (`\eqref{eq:equivalence}`, Section 3, lines 189–195 and 205)
 
-* **Source claim (`arXiv:2404.03759v1`, Section 3, `\eqref{eq:equivalence}`, lines 189–195 and line 205)**:
+* **Source claim (`arXiv:2404.03759v3`, Section 3, `\eqref{eq:equivalence}`, lines 189–195 and line 205)**:
   The paper states
   $$\min_{P \in \Delta_n} \sum_{i=1}^n P_i f_i(S) + \lambda \lVert P - Q \rVert_\infty = \min_{i \in [n]} \bigl(f_i(S) - \lambda Q_i\bigr),$$
   and further states at line 205 that replacing $\lVert P - Q \rVert_\infty$ with $\lVert P - Q \rVert_1$ yields the same reduction `\eqref{eq:saturate-w-pref}`.
@@ -25,7 +27,7 @@ The notes below record statement and typographical discrepancies identified duri
 
 ### 2. Missing Regularization Factor $\lambda$ in Theorem 3 (Section 4, lines 505 and 529)
 
-* **Source claim (`arXiv:2404.03759v1`, Section 4, Theorem 3, lines 502–531)**:
+* **Source claim (`arXiv:2404.03759v3`, Section 4, Theorem 3, lines 502–531)**:
   Theorem 3 states
   $$\mathbb{E}[G(S)] \ge G(S^\ast) - (1/e + \varepsilon)\frac{h(S^\ast)}{1 - h(S^\ast)}.$$
 * **Note**:
@@ -40,7 +42,7 @@ The notes below record statement and typographical discrepancies identified duri
 
 ### 3. Unnormalized Online Reference Weights $\Gamma$ (Section 5, line 643 vs. line 631)
 
-* **Source claim (`arXiv:2404.03759v1`, Section 5, line 643)**:
+* **Source claim (`arXiv:2404.03759v3`, Section 5, line 643)**:
   The reference distribution for `\eqref{eq:tr}` is written as
   $$\Gamma = \bigl((1-\gamma)\gamma^{t_w - 1}, \dots, (1-\gamma)\gamma, 1 - \gamma\bigr).$$
 * **Note**:
@@ -53,7 +55,7 @@ The notes below record statement and typographical discrepancies identified duri
 
 ### 4. Algorithm 1 Binary-Search Midpoint Formula (Algorithm 1, Line 5, line 216)
 
-* **Source claim (`arXiv:2404.03759v1`, Section 3, Algorithm 1 `\label{alg:ssa-w-pref}`, line 216)**:
+* **Source claim (`arXiv:2404.03759v3`, Section 3, Algorithm 1 `\label{alg:ssa-w-pref}`, line 216)**:
   Line 5 of Algorithm 1 updates the threshold as $k \leftarrow (k_M - k_m)/2$.
 * **Note**:
   Binary search over $[k_m, k_M]$ requires the arithmetic midpoint $(k_M + k_m)/2$. Whenever $k_M \le 3 k_m$, the printed formula $(k_M - k_m)/2 \le k_m$ either stagnates at $k_m$ or drops strictly below $k_m$.
@@ -65,7 +67,7 @@ The notes below record statement and typographical discrepancies identified duri
 
 ### 5. Reference Distributions with Zero Entries ($Q_i = 0$, Section 4, lines 398 and 403)
 
-* **Source claims (`arXiv:2404.03759v1`, Section 4, lines 398 and 403)**:
+* **Source claims (`arXiv:2404.03759v3`, Section 4, lines 398 and 403)**:
   1. Line 398 states that for finite $\lambda > 0$, $P^\ast = Q$ implies $f_i(S) = f_j(S)$ for all $i, j \in [n]$.
   2. Line 403 states that $\lim_{\lambda \to 0^+} \frac{\sum_{i=1}^n Q_i \exp(-f_i(S)/\lambda) f_i(S)}{\sum_{i=1}^n Q_i \exp(-f_i(S)/\lambda)} = \min_{i \in [n]} f_i(S)$ (and hence `\eqref{eq:recovered-2}`).
 * **Note**:
@@ -90,16 +92,16 @@ The notes below record statement and typographical discrepancies identified duri
 - **Title**: *Localized Distributional Robustness in Submodular Multi-Task Subset Selection*
 - **Author(s)**: Ege C. Kaya, Abolfazl Hashemi
 - **Copyright**: Copyright © 2026 Ege C. Kaya, Abolfazl Hashemi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2404.03759 (`arXiv:2404.03759v1`); DOI: https://doi.org/10.1109/TSP.2024.3492165; in IEEE Transactions on Signal Processing, vol. 72, pp. 5338-5352, 2024
+- **Source**: https://arxiv.org/abs/2404.03759 (`arXiv:2404.03759v3`); DOI: https://doi.org/10.1109/TSP.2024.3492165; in IEEE Transactions on Signal Processing, vol. 72, pp. 5338-5352, 2024
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Formalized scope**: All mathematical definitions, constructions, algorithms, lemmas, propositions, and theorems from Sections 1–5 of `arXiv:2404.03759v1` are formalized inside `Papers/arxiv_2404_03759/` (`namespace Papers.arxiv_2404_03759`), together with the general Stochastic Greedy background theorem in `PaperLib/Optimization/Combinatorial/StochasticGreedy.lean`.
+- **Formalized scope**: All mathematical definitions, constructions, algorithms, lemmas, propositions, and theorems from Sections 1–5 of `arXiv:2404.03759v3` are formalized inside `Papers/arxiv_2404_03759/` (`namespace Papers.arxiv_2404_03759`), together with the general Stochastic Greedy background theorem in `PaperLib/Optimization/Combinatorial/StochasticGreedy.lean`.
 - **Empirical section omitted**: Section 6 (`Experimental Results` — numerical simulations for low Earth orbit satellite constellations and neural image summarization) consists solely of experimental benchmarks and plots rather than mathematical theorems and is omitted.
-- **Discrepancies & repairs**: Several statement and typographical discrepancies in `arXiv:2404.03759v1` are documented with compiling genuine-carrier counterexamples and amended theorems in `## Formalization Notes`.
+- **Discrepancies & repairs**: Several statement and typographical discrepancies in `arXiv:2404.03759v3` are documented with compiling genuine-carrier counterexamples and amended theorems in `## Formalization Notes`.
 
 ## Module Map
 
@@ -135,7 +137,7 @@ The notes below record statement and typographical discrepancies identified duri
 
 ## Paper-to-Lean Correspondence
 
-| Paper Location (`arXiv:2404.03759v1`) | Mathematical Content | Lean Declaration(s) |
+| Paper Location (`arXiv:2404.03759v3`) | Mathematical Content | Lean Declaration(s) |
 |---|---|---|
 | Section 1, `\eqref{robust-first}`–`\eqref{novel-final}`, Fig. 1 | Worst-case, average, reference-weighted, hard & soft DRO, simplex interpolation | `hardKlInnerInf`, `klInnerObj`, `robustObj`, `inf'_le_hardKlInnerInf_le_ref_expect`, `inf'_le_robustObj_le_ref_expect` |
 | Section 2, Definitions 1–6 | Marginal return, submodularity, normalized, monotone, WSC, weak submodularity | `marginalReturn`, `Optimization.contractSetFn`, `contractSetFn_eq_union_sub`, `TauCeti.IsSubmodular`, `IsNormalizedSetFn`, `Optimization.weakSubmodularTriples`, `wsc`, `IsWeakSubmodular`, `wsc_univ_le_one_iff_isSubmodular`, `isWeakSubmodular_univ_iff_isWeaklySubmodular`, `wsc_eq_ofReal_weakSubmodularityConstant` |

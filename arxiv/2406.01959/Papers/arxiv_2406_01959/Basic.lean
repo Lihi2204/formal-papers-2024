@@ -28,7 +28,7 @@ import TauCeti.Probability.Independence.InfinitePi
 
 Formalization of Assumptions 1–3, Algorithm 1 (`Ada-STORM`), adaptedness/`L²` regularity, and
 Lemmas 1–3 from Wei Jiang, Sifan Yang, Yibo Wang, and Lijun Zhang, *Adaptive Variance Reduction
-for Stochastic Optimization under Weaker Assumptions* (`arXiv:2406.01959v1`), under standard Lean
+for Stochastic Optimization under Weaker Assumptions* (`arXiv:2406.01959v2`), under standard Lean
 axioms.
 
 ## Main declarations

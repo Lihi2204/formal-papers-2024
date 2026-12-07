@@ -22,7 +22,7 @@ sources:
     url: "https://arxiv.org/abs/2405.13398"
     source_category: "arxiv"
     arxiv: "2405.13398"
-    arxiv_version: "v2"
+    arxiv_version: "v3"
     doi: "10.4204/EPTCS.415.10"
     venue: "EPTCS 415, 2024, pp. 77-92"
 
@@ -38,9 +38,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

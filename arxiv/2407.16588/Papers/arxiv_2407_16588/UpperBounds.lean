@@ -622,8 +622,8 @@ noncomputable def coloringBound (G : SimpleGraph V) (k : ℕ) (P : Finset V) {χ
 /-- Value formula for `coloringBound`. -/
 theorem coloringBound_eq (G : SimpleGraph V) (k : ℕ) (P : Finset V) {χ : ℕ}
     (part : IndepPartition G P χ) :
-    coloringBound G k P part = P.card + ∑ i : Fin χ, min (coloringCap k) (part.parts i).card := by
-  rfl
+    coloringBound G k P part =
+      P.card + ∑ i : Fin χ, min (coloringCap k) (part.parts i).card := by rfl
 
 /-- Generalized Bounding Rule 2 for any (not necessarily disjoint) cover of $V \setminus P$ by
 independent sets $\Pi_1, \dots, \Pi_\chi$ (matching the wording of `main.tex:574`). -/

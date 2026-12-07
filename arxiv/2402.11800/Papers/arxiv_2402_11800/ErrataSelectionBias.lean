@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Arman Adibi, Nicolo Dal Fabbro, Luca
    Schenato, Sanjeev Kulkarni, H. Vincent Poor, George J. Pappas, Hamed Hassani, Aritra Mitra,
    "Stochastic Approximation with Delayed Updates: Finite-Time Rates under Markovian Sampling",
-   arXiv:2402.11800 (v1), https://arxiv.org/abs/2402.11800v1. Original paper copyright (c) 2024
+   arXiv:2402.11800 (v3), https://arxiv.org/abs/2402.11800v3. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import Mathlib.Probability.Kernel.Composition.MeasureCompProd
 
 Canonical two-state i.i.d. Markov-chain helpers (`iidTwoMatrix`, `twoStatePMF`,
 `iid_zero_integral_eq`, `iid_prefix_integral_eq`, `delayAdaptiveSeq_prefix`) and the compiling
-counterexample `counterexample_thm_picky` to `thm:picky` (`arXiv:2402.11800v1`,
+counterexample `counterexample_thm_picky` to `thm:picky` (`arXiv:2402.11800v3`,
 `main.tex:753-780`).
 -/
 

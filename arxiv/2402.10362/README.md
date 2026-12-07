@@ -1,5 +1,7 @@
 # Better Bounds for Low-Energy Product Formulas (`arXiv:2402.10362`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Better bounds for low-energy product formulas* by Kasra Hejazi, Modjtaba Shokrian Zini, and Juan Miguel Arrazola (`arXiv:2402.10362v1`). All definitions, intermediate lemmas, and main results — including the Arad–Kuwahara–Landau Theorem 2.1 energy-leakage bound, the Dyson-series product-formula leakage bound, the projected nested-commutator retained-error bound, the recursive commutator resolution for both general and positive-semidefinite grouped local Hamiltonians, and the arbitrary-order Trotter-number cost scaling and Table 1 specializations — are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

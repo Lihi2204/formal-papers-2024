@@ -11,10 +11,12 @@ module
 -/
 
 public import PaperLib.Geometry.Convex.Jung
-public import PaperLib.Geometry.Convex.MinkowskiCaratheodory
+public import Mathlib.Analysis.Convex.Extreme
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Order.Prod.Lex.Basic
+
+import PaperLib.Geometry.Convex.MinkowskiCaratheodory
 
 import Mathlib.Analysis.Convex.Strict.Extreme
 import Mathlib.Analysis.InnerProductSpace.Orthonormal
@@ -83,20 +85,21 @@ Read against `main.tex` (`arXiv:2412.10120v1`):
 - Section 4 (`\subsection{Proof}`): `IsSmallestEnclosingSphere`, `sesCenter`, `sesRadius`,
   `isSmallestEnclosingSphere_iff_isCircumcenter`, `isSmallestEnclosingSphere_sesCenter_sesRadius`,
   `existsUnique_smallestEnclosingSphere`, `eq_sesCenter_and_sesRadius_of_isSmallestEnclosingSphere`.
-- Section 5 (`\subsubsection{Problem Definition}`,
+- Section 6.1 (`\subsubsection{Problem Definition}`,
   `\subsubsection{Projections and Extreme Points}`):
   `PlaneFrame`, `orthProj3`, `planeProj`, `IsPlaneCoordExtreme`, `lexMaxPoint`, `frameLexKey`,
   `planeExtremePoints`, `projectedSubset`.
-- Section 5 (`\subsection{Practical Bounds for $K_{min}$ and $K_{max}$}`):
+- Section 6.2 (`\subsection{Practical Bounds for $K_{min}$ and $K_{max}$}`):
   `xyFrame`, `xzFrame`, `yzFrame`, `diagXYFrame`, `diagYZFrame`, `diagZXFrame`,
   `sixSymmetricFrames`.
 
 ## Formalization Notes
 
-None.
+`diagXYFrame`, `diagYZFrame`, and `diagZXFrame` represent the diagonal planes `x = y`, `y = z`,
+and `z = x` with `45°`-rotated orthonormal in-plane coordinate axes.
 -/
 
-@[expose] public section
+public section
 
 open Set
 open scoped Topology
@@ -277,20 +280,20 @@ noncomputable def sphericalFrame (θ φ : ℝ) : PlaneFrame where
 @[simp]
 theorem sphericalFrame_u_apply (θ φ : ℝ) (i : Fin 3) :
     (sphericalFrame θ φ).u i =
-      ![Real.cos θ * Real.cos φ, Real.cos θ * Real.sin φ, -Real.sin θ] i :=
+      ![Real.cos θ * Real.cos φ, Real.cos θ * Real.sin φ, -Real.sin θ] i := by
   rfl
 
 /-- Coordinate evaluation of `(sphericalFrame θ φ).v`. -/
 @[simp]
 theorem sphericalFrame_v_apply (θ φ : ℝ) (i : Fin 3) :
-    (sphericalFrame θ φ).v i = ![-Real.sin φ, Real.cos φ, 0] i :=
+    (sphericalFrame θ φ).v i = ![-Real.sin φ, Real.cos φ, 0] i := by
   rfl
 
 /-- Coordinate evaluation of `(sphericalFrame θ φ).n`. -/
 @[simp]
 theorem sphericalFrame_n_apply (θ φ : ℝ) (i : Fin 3) :
     (sphericalFrame θ φ).n i =
-      ![Real.sin θ * Real.cos φ, Real.sin θ * Real.sin φ, Real.cos θ] i :=
+      ![Real.sin θ * Real.cos φ, Real.sin θ * Real.sin φ, Real.cos θ] i := by
   rfl
 
 /-- Standard `xy`-coordinate plane frame with `u = (1, 0, 0)`, `v = (0, 1, 0)`, and
@@ -332,102 +335,107 @@ noncomputable def yzFrame : PlaneFrame where
   inner_un := by exact inner_vec3_eq_zero (by norm_num)
   inner_vn := by exact inner_vec3_eq_zero (by norm_num)
 
-/-- Diagonal `xy`-plane frame with `u = (1/√2, -1/√2, 0)`, `v = (0, 0, 1)`, and
-`n = (1/√2, 1/√2, 0)`. -/
+/-- Diagonal `x = y` plane frame with `45°`-rotated in-plane axes `u = (1/2, 1/2, 1/√2)`,
+`v = (1/2, 1/2, -1/√2)`, and unit normal `n = (1/√2, -1/√2, 0)`. -/
 noncomputable def diagXYFrame : PlaneFrame where
-  u := WithLp.toLp 2 ![1 / Real.sqrt 2, -(1 / Real.sqrt 2), 0]
-  v := WithLp.toLp 2 ![0, 0, 1]
-  n := WithLp.toLp 2 ![1 / Real.sqrt 2, 1 / Real.sqrt 2, 0]
-  norm_u := by exact norm_vec3_eq_one (by linear_combination 2 * inv_sqrt_two_sq)
-  norm_v := by exact norm_vec3_eq_one (by norm_num)
+  u := WithLp.toLp 2 ![1 / 2, 1 / 2, 1 / Real.sqrt 2]
+  v := WithLp.toLp 2 ![1 / 2, 1 / 2, -(1 / Real.sqrt 2)]
+  n := WithLp.toLp 2 ![1 / Real.sqrt 2, -(1 / Real.sqrt 2), 0]
+  norm_u := by exact norm_vec3_eq_one (by linear_combination inv_sqrt_two_sq)
+  norm_v := by exact norm_vec3_eq_one (by linear_combination inv_sqrt_two_sq)
   norm_n := by exact norm_vec3_eq_one (by linear_combination 2 * inv_sqrt_two_sq)
-  inner_uv := by exact inner_vec3_eq_zero (by ring)
+  inner_uv := by exact inner_vec3_eq_zero (by linear_combination -inv_sqrt_two_sq)
   inner_un := by exact inner_vec3_eq_zero (by ring)
   inner_vn := by exact inner_vec3_eq_zero (by ring)
 
-/-- Diagonal `yz`-plane frame with `u = (0, 1/√2, -1/√2)`, `v = (1, 0, 0)`, and
-`n = (0, 1/√2, 1/√2)`. -/
+/-- Diagonal `y = z` plane frame with `45°`-rotated in-plane axes `u = (1/√2, 1/2, 1/2)`,
+`v = (-1/√2, 1/2, 1/2)`, and unit normal `n = (0, 1/√2, -1/√2)`. -/
 noncomputable def diagYZFrame : PlaneFrame where
-  u := WithLp.toLp 2 ![0, 1 / Real.sqrt 2, -(1 / Real.sqrt 2)]
-  v := WithLp.toLp 2 ![1, 0, 0]
-  n := WithLp.toLp 2 ![0, 1 / Real.sqrt 2, 1 / Real.sqrt 2]
-  norm_u := by exact norm_vec3_eq_one (by linear_combination 2 * inv_sqrt_two_sq)
-  norm_v := by exact norm_vec3_eq_one (by norm_num)
+  u := WithLp.toLp 2 ![1 / Real.sqrt 2, 1 / 2, 1 / 2]
+  v := WithLp.toLp 2 ![-(1 / Real.sqrt 2), 1 / 2, 1 / 2]
+  n := WithLp.toLp 2 ![0, 1 / Real.sqrt 2, -(1 / Real.sqrt 2)]
+  norm_u := by exact norm_vec3_eq_one (by linear_combination inv_sqrt_two_sq)
+  norm_v := by exact norm_vec3_eq_one (by linear_combination inv_sqrt_two_sq)
   norm_n := by exact norm_vec3_eq_one (by linear_combination 2 * inv_sqrt_two_sq)
-  inner_uv := by exact inner_vec3_eq_zero (by ring)
+  inner_uv := by exact inner_vec3_eq_zero (by linear_combination -inv_sqrt_two_sq)
   inner_un := by exact inner_vec3_eq_zero (by ring)
   inner_vn := by exact inner_vec3_eq_zero (by ring)
 
-/-- Diagonal `zx`-plane frame with `u = (-1/√2, 0, 1/√2)`, `v = (0, 1, 0)`, and
-`n = (1/√2, 0, 1/√2)`. -/
+/-- Diagonal `z = x` plane frame with `45°`-rotated in-plane axes `u = (1/2, 1/√2, 1/2)`,
+`v = (1/2, -1/√2, 1/2)`, and unit normal `n = (-1/√2, 0, 1/√2)`. -/
 noncomputable def diagZXFrame : PlaneFrame where
-  u := WithLp.toLp 2 ![-(1 / Real.sqrt 2), 0, 1 / Real.sqrt 2]
-  v := WithLp.toLp 2 ![0, 1, 0]
-  n := WithLp.toLp 2 ![1 / Real.sqrt 2, 0, 1 / Real.sqrt 2]
-  norm_u := by exact norm_vec3_eq_one (by linear_combination 2 * inv_sqrt_two_sq)
-  norm_v := by exact norm_vec3_eq_one (by norm_num)
+  u := WithLp.toLp 2 ![1 / 2, 1 / Real.sqrt 2, 1 / 2]
+  v := WithLp.toLp 2 ![1 / 2, -(1 / Real.sqrt 2), 1 / 2]
+  n := WithLp.toLp 2 ![-(1 / Real.sqrt 2), 0, 1 / Real.sqrt 2]
+  norm_u := by exact norm_vec3_eq_one (by linear_combination inv_sqrt_two_sq)
+  norm_v := by exact norm_vec3_eq_one (by linear_combination inv_sqrt_two_sq)
   norm_n := by exact norm_vec3_eq_one (by linear_combination 2 * inv_sqrt_two_sq)
-  inner_uv := by exact inner_vec3_eq_zero (by ring)
+  inner_uv := by exact inner_vec3_eq_zero (by linear_combination -inv_sqrt_two_sq)
   inner_un := by exact inner_vec3_eq_zero (by ring)
   inner_vn := by exact inner_vec3_eq_zero (by ring)
 
 /-- The canonical six-plane symmetric projection family consisting of the three coordinate planes
-(`xy`, `xz`, `yz`) and the three diagonal planes (`diagXY`, `diagYZ`, `diagZX`). -/
+(`xy`, `xz`, `yz`) and the three diagonal planes `x = y`, `y = z`, `z = x`
+(`diagXY`, `diagYZ`, `diagZX`). -/
 noncomputable def sixSymmetricFrames : Fin 6 → PlaneFrame :=
   ![xyFrame, xzFrame, yzFrame, diagXYFrame, diagYZFrame, diagZXFrame]
 
 /-- Coordinate evaluation of `xyFrame.u`. -/
-@[simp] theorem xyFrame_u_apply (i : Fin 3) : xyFrame.u i = ![1, 0, 0] i := rfl
+@[simp] theorem xyFrame_u_apply (i : Fin 3) : xyFrame.u i = ![1, 0, 0] i := by rfl
 /-- Coordinate evaluation of `xyFrame.v`. -/
-@[simp] theorem xyFrame_v_apply (i : Fin 3) : xyFrame.v i = ![0, 1, 0] i := rfl
+@[simp] theorem xyFrame_v_apply (i : Fin 3) : xyFrame.v i = ![0, 1, 0] i := by rfl
 /-- Coordinate evaluation of `xyFrame.n`. -/
-@[simp] theorem xyFrame_n_apply (i : Fin 3) : xyFrame.n i = ![0, 0, 1] i := rfl
+@[simp] theorem xyFrame_n_apply (i : Fin 3) : xyFrame.n i = ![0, 0, 1] i := by rfl
 
 /-- Coordinate evaluation of `xzFrame.u`. -/
-@[simp] theorem xzFrame_u_apply (i : Fin 3) : xzFrame.u i = ![1, 0, 0] i := rfl
+@[simp] theorem xzFrame_u_apply (i : Fin 3) : xzFrame.u i = ![1, 0, 0] i := by rfl
 /-- Coordinate evaluation of `xzFrame.v`. -/
-@[simp] theorem xzFrame_v_apply (i : Fin 3) : xzFrame.v i = ![0, 0, 1] i := rfl
+@[simp] theorem xzFrame_v_apply (i : Fin 3) : xzFrame.v i = ![0, 0, 1] i := by rfl
 /-- Coordinate evaluation of `xzFrame.n`. -/
-@[simp] theorem xzFrame_n_apply (i : Fin 3) : xzFrame.n i = ![0, 1, 0] i := rfl
+@[simp] theorem xzFrame_n_apply (i : Fin 3) : xzFrame.n i = ![0, 1, 0] i := by rfl
 
 /-- Coordinate evaluation of `yzFrame.u`. -/
-@[simp] theorem yzFrame_u_apply (i : Fin 3) : yzFrame.u i = ![0, 1, 0] i := rfl
+@[simp] theorem yzFrame_u_apply (i : Fin 3) : yzFrame.u i = ![0, 1, 0] i := by rfl
 /-- Coordinate evaluation of `yzFrame.v`. -/
-@[simp] theorem yzFrame_v_apply (i : Fin 3) : yzFrame.v i = ![0, 0, 1] i := rfl
+@[simp] theorem yzFrame_v_apply (i : Fin 3) : yzFrame.v i = ![0, 0, 1] i := by rfl
 /-- Coordinate evaluation of `yzFrame.n`. -/
-@[simp] theorem yzFrame_n_apply (i : Fin 3) : yzFrame.n i = ![1, 0, 0] i := rfl
+@[simp] theorem yzFrame_n_apply (i : Fin 3) : yzFrame.n i = ![1, 0, 0] i := by rfl
 
 /-- Coordinate evaluation of `diagXYFrame.u`. -/
 @[simp] theorem diagXYFrame_u_apply (i : Fin 3) :
-    diagXYFrame.u i = ![1 / Real.sqrt 2, -(1 / Real.sqrt 2), 0] i := rfl
+    diagXYFrame.u i = ![1 / 2, 1 / 2, 1 / Real.sqrt 2] i := by rfl
 /-- Coordinate evaluation of `diagXYFrame.v`. -/
-@[simp] theorem diagXYFrame_v_apply (i : Fin 3) : diagXYFrame.v i = ![0, 0, 1] i := rfl
+@[simp] theorem diagXYFrame_v_apply (i : Fin 3) :
+    diagXYFrame.v i = ![1 / 2, 1 / 2, -(1 / Real.sqrt 2)] i := by rfl
 /-- Coordinate evaluation of `diagXYFrame.n`. -/
 @[simp] theorem diagXYFrame_n_apply (i : Fin 3) :
-    diagXYFrame.n i = ![1 / Real.sqrt 2, 1 / Real.sqrt 2, 0] i := rfl
+    diagXYFrame.n i = ![1 / Real.sqrt 2, -(1 / Real.sqrt 2), 0] i := by rfl
 
 /-- Coordinate evaluation of `diagYZFrame.u`. -/
 @[simp] theorem diagYZFrame_u_apply (i : Fin 3) :
-    diagYZFrame.u i = ![0, 1 / Real.sqrt 2, -(1 / Real.sqrt 2)] i := rfl
+    diagYZFrame.u i = ![1 / Real.sqrt 2, 1 / 2, 1 / 2] i := by rfl
 /-- Coordinate evaluation of `diagYZFrame.v`. -/
-@[simp] theorem diagYZFrame_v_apply (i : Fin 3) : diagYZFrame.v i = ![1, 0, 0] i := rfl
+@[simp] theorem diagYZFrame_v_apply (i : Fin 3) :
+    diagYZFrame.v i = ![-(1 / Real.sqrt 2), 1 / 2, 1 / 2] i := by rfl
 /-- Coordinate evaluation of `diagYZFrame.n`. -/
 @[simp] theorem diagYZFrame_n_apply (i : Fin 3) :
-    diagYZFrame.n i = ![0, 1 / Real.sqrt 2, 1 / Real.sqrt 2] i := rfl
+    diagYZFrame.n i = ![0, 1 / Real.sqrt 2, -(1 / Real.sqrt 2)] i := by rfl
 
 /-- Coordinate evaluation of `diagZXFrame.u`. -/
 @[simp] theorem diagZXFrame_u_apply (i : Fin 3) :
-    diagZXFrame.u i = ![-(1 / Real.sqrt 2), 0, 1 / Real.sqrt 2] i := rfl
+    diagZXFrame.u i = ![1 / 2, 1 / Real.sqrt 2, 1 / 2] i := by rfl
 /-- Coordinate evaluation of `diagZXFrame.v`. -/
-@[simp] theorem diagZXFrame_v_apply (i : Fin 3) : diagZXFrame.v i = ![0, 1, 0] i := rfl
+@[simp] theorem diagZXFrame_v_apply (i : Fin 3) :
+    diagZXFrame.v i = ![1 / 2, -(1 / Real.sqrt 2), 1 / 2] i := by rfl
 /-- Coordinate evaluation of `diagZXFrame.n`. -/
 @[simp] theorem diagZXFrame_n_apply (i : Fin 3) :
-    diagZXFrame.n i = ![1 / Real.sqrt 2, 0, 1 / Real.sqrt 2] i := rfl
+    diagZXFrame.n i = ![-(1 / Real.sqrt 2), 0, 1 / Real.sqrt 2] i := by rfl
 
 /-- Evaluation of `sixSymmetricFrames` at any index `k : Fin 6`. -/
 @[simp]
 theorem sixSymmetricFrames_apply (k : Fin 6) :
-    sixSymmetricFrames k = ![xyFrame, xzFrame, yzFrame, diagXYFrame, diagYZFrame, diagZXFrame] k :=
+    sixSymmetricFrames k =
+      ![xyFrame, xzFrame, yzFrame, diagXYFrame, diagYZFrame, diagZXFrame] k := by
   rfl
 
 /-! ### 2. Orthogonal Projections and Convexity Preservation -/
@@ -468,37 +476,34 @@ noncomputable def planeProjCLM (f : PlaneFrame) :
 /-- Explicit formula for `orthProj3 n p`. -/
 @[simp, grind =]
 theorem orthProj3_apply (n p : EuclideanSpace ℝ (Fin 3)) :
-    orthProj3 n p = p - inner ℝ p n • n :=
+    orthProj3 n p = p - inner ℝ p n • n := by
   rfl
 
 /-- Application of `orthProj3CLM` agrees with `orthProj3`. -/
 @[simp]
 theorem orthProj3CLM_apply (n p : EuclideanSpace ℝ (Fin 3)) :
-    orthProj3CLM n p = orthProj3 n p :=
+    orthProj3CLM n p = orthProj3 n p := by
   rfl
 
 /-- Explicit coordinate formula for `planeProj f p`. -/
 theorem planeProj_apply (f : PlaneFrame) (p : EuclideanSpace ℝ (Fin 3)) :
     planeProj f p = (EuclideanSpace.equiv (Fin 2) ℝ).symm ![inner ℝ p f.u, inner ℝ p f.v] :=
-  rfl
+  by rfl
 
 /-- Application of `planeProjCLM` agrees with `planeProj`. -/
 @[simp]
 theorem planeProjCLM_apply (f : PlaneFrame) (p : EuclideanSpace ℝ (Fin 3)) :
-    planeProjCLM f p = planeProj f p :=
-  rfl
+    planeProjCLM f p = planeProj f p := by rfl
 
 /-- Zeroth coordinate of `planeProj f p` is `inner ℝ p f.u`. -/
 @[simp, grind =]
 theorem planeProj_zero_coord (f : PlaneFrame) (p : EuclideanSpace ℝ (Fin 3)) :
-    planeProj f p 0 = inner ℝ p f.u :=
-  rfl
+    planeProj f p 0 = inner ℝ p f.u := by rfl
 
 /-- First coordinate of `planeProj f p` is `inner ℝ p f.v`. -/
 @[simp, grind =]
 theorem planeProj_one_coord (f : PlaneFrame) (p : EuclideanSpace ℝ (Fin 3)) :
-    planeProj f p 1 = inner ℝ p f.v :=
-  rfl
+    planeProj f p 1 = inner ℝ p f.v := by rfl
 
 /-- Expansion of `orthProj3 f.n p` in the in-plane basis `(f.u, f.v)`. -/
 theorem orthProj3_frame_eq (f : PlaneFrame) (p : EuclideanSpace ℝ (Fin 3)) :
@@ -556,7 +561,7 @@ def convexHullSet (P : Finset (EuclideanSpace ℝ (Fin 3))) : Set (EuclideanSpac
 
 /-- Definitional unfolding of `convexHullSet`. -/
 theorem convexHullSet_def (P : Finset (EuclideanSpace ℝ (Fin 3))) :
-    convexHullSet P = convexHull ℝ (P : Set (EuclideanSpace ℝ (Fin 3))) :=
+    convexHullSet P = convexHull ℝ (P : Set (EuclideanSpace ℝ (Fin 3))) := by
   rfl
 
 /-- Membership in `convexHullSet P` characterized by finite nonnegative convex combinations. -/
@@ -633,7 +638,8 @@ theorem isSmallestEnclosingSphere_def (S : Set (EuclideanSpace ℝ (Fin 3)))
     (c : EuclideanSpace ℝ (Fin 3)) (r : ℝ) :
     IsSmallestEnclosingSphere S c r =
       (0 ≤ r ∧ (∀ x ∈ S, dist x c ≤ r) ∧
-        ∀ c' : EuclideanSpace ℝ (Fin 3), ∀ r' : ℝ, 0 ≤ r' → (∀ x ∈ S, dist x c' ≤ r') → r ≤ r') :=
+        ∀ c' : EuclideanSpace ℝ (Fin 3), ∀ r' : ℝ,
+          0 ≤ r' → (∀ x ∈ S, dist x c' ≤ r') → r ≤ r') := by
   rfl
 
 /-- The unique center of the Smallest Enclosing Sphere of a nonempty finite point set `P`. -/
@@ -731,8 +737,7 @@ theorem isPlaneCoordExtreme_def (P : Finset (EuclideanSpace ℝ (Fin 3))) (f : P
         ((∀ q ∈ P, inner ℝ q f.u ≤ inner ℝ p f.u) ∨
          (∀ q ∈ P, inner ℝ p f.u ≤ inner ℝ q f.u) ∨
          (∀ q ∈ P, inner ℝ q f.v ≤ inner ℝ p f.v) ∨
-         (∀ q ∈ P, inner ℝ p f.v ≤ inner ℝ q f.v))) :=
-  rfl
+         (∀ q ∈ P, inner ℝ p f.v ≤ inner ℝ q f.v))) := by rfl
 
 /-- A deterministic maximizer of a lexicographic key `φ : EuclideanSpace ℝ (Fin 3) → ℝ ×ₗ ℝ ×ₗ ℝ`
 over a nonempty finite set `P`. -/
@@ -783,13 +788,13 @@ noncomputable def frameLexKey (u v n p : EuclideanSpace ℝ (Fin 3)) : ℝ ×ₗ
 
 /-- Definitional unfolding of `frameLexKey`. -/
 theorem frameLexKey_def (u v n p : EuclideanSpace ℝ (Fin 3)) :
-    frameLexKey u v n p = toLex (inner ℝ p u, toLex (inner ℝ p v, inner ℝ p n)) :=
+    frameLexKey u v n p = toLex (inner ℝ p u, toLex (inner ℝ p v, inner ℝ p n)) := by
   rfl
 
 /-- Primary coordinate of `frameLexKey u v n p` is `inner ℝ p u`. -/
 @[simp]
 theorem ofLex_frameLexKey_fst (u v n p : EuclideanSpace ℝ (Fin 3)) :
-    (ofLex (frameLexKey u v n p)).1 = inner ℝ p u :=
+    (ofLex (frameLexKey u v n p)).1 = inner ℝ p u := by
   rfl
 
 /-- For any orthonormal plane frame `f`, `frameLexKey f.u f.v f.n` is injective on

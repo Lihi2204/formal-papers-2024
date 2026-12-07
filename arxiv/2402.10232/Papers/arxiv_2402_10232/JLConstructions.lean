@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yingru Li, "Simple, unified analysis of
-   Johnson-Lindenstrauss with applications", arXiv:2402.10232 (v1),
+   Johnson-Lindenstrauss with applications", arXiv:2402.10232 (v4),
    https://arxiv.org/abs/2402.10232. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,12 +17,12 @@ public import Papers.arxiv_2402_10232.JLGaussianBernstein
 import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
-# Johnson–Lindenstrauss Constructions for `arXiv:2402.10232v1`
+# Johnson–Lindenstrauss Constructions for `arXiv:2402.10232v4`
 
 Umbrella module re-exporting `JLUnitSparse` and `JLGaussianBernstein` and formalizing the
 distributional Johnson–Lindenstrauss existence lemma (`lem:djl`) and concrete non-vacuity
 witnesses in Yingru Li, *"Simple, unified analysis of Johnson-Lindenstrauss with applications"*
-(`arXiv:2402.10232v1`):
+(`arXiv:2402.10232v4`):
 
 1. **Unified unit-norm and sparse JL (`JLUnitSparse`)**: `prop:djl-unit-norm` and
    `prop:djl-sparse-jl` (including two-sided $\Theta(\cdot)$ bounds).

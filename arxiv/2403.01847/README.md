@@ -1,5 +1,7 @@
 # Formalization of `arxiv-2403.01847`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization of:
 
 > **Numerical Simulation of Phase Transition with the Hyperbolic Godunov-Peshkov-Romenski Model**
@@ -272,7 +274,7 @@ Lean 4 counterexample witness, and links to the repaired formal statement.
   108.87\,\mathrm{m/s}, 0.227\,\mathrm{MPa})$.
 - **Note**:
   1. Using the stated post-shock vapor density and velocity gives
-     $\mathrm{We} = \frac{9.696 \times 108.87^2 \times 0.002}{0.009} = 25538.57008 \in
+     $\mathrm{We} = \frac{9.696 \times 108.87^2 \times 0.002}{0.009} = 25538.5678272 \in
      (25538, 25539) \ne 25549$.
   2. Any exact steady planar Rankine–Hugoniot normal shock satisfies the shock-speed-independent
      mechanical invariant $(\rho_2 - \rho_1)(p_2 - p_1) - \rho_1 \rho_2 (u_2 - u_1)^2 = 0$; the
@@ -291,7 +293,7 @@ Lean 4 counterexample witness, and links to the repaired formal statement.
 - **Copyright**: Copyright © 2024 Pascal Mossier, Steven Jöns, Simone Chiocchetti, Andrea D. Beck, and Claus-Dieter Munz (retained by the original authors under CC BY 4.0).
 - **Source Paper License**: [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/) ([legal code](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The original preprint is provided under CC BY 4.0 subject to its disclaimer of warranties and limitation of liability (Section 5 of [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode)).
-- **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv_2403_01847.lean` and `Papers/arxiv_2403_01847/**/*.lean`) and accompanying `README.md` is a modified, adapted work generated autonomously by AI from the source preprint: informal equations, thermodynamic closures, numerical methods, and analytical claims were translated into Lean 4 declarations with machine-checked proofs, and statement discrepancies identified during formalization are documented in `## Formalization Notes`. Nothing in this formalization implies endorsement by, or affiliation with, the original authors or copyright holders.
+- **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv_2403_01847/**/*.lean`) and accompanying `README.md` are a modified, adapted work generated autonomously by AI from the source preprint: informal equations, thermodynamic closures, numerical methods, and analytical claims were translated into Lean 4 declarations with machine-checked proofs, and statement discrepancies identified during formalization are documented in `## Formalization Notes`. Nothing in this formalization implies endorsement by, or affiliation with, the original authors or copyright holders.
 
 ## Mathematical Scope
 
@@ -300,7 +302,7 @@ This formalization is proved in Lean under standard Lean axioms (`propext`, `Cla
 - **Formalized**:
   - 3D bulk GPR constitutive laws, total energy potential, stiff Chapman–Enskog Fourier recovery, Jordan kinetic and thermomass relaxation-time closures, full 3D SHTC PDE energy–entropy compatibility theorem with joint non-vacuity witness, and interface-normal projection (Sections 2.1–2.2).
   - Interfacial Rankine–Hugoniot jump system and pillbox conservation equivalence, Young–Laplace law, interfacial entropy production and Onsager reciprocity (Sylvester criterion and strict positivity), repaired Cipolla kinetic closure, repaired Nagayama condensation coefficient, and semi-analytical relaxation ODE with rigorous stiff asymptotic-preserving convergence vs. naive splitting collapse (Sections 2.2 & 3.3).
-  - Level-set signed-distance geometry, spherical droplet/cavity mean curvature (`2σ / R`), Lagrangian characteristic zero-contour invariance with translating-droplet witness, Gauss–Legendre DGSEM interpolation and conservative FV subcell projection, shifted-Legendre Parseval modal energy decomposition, classical 4-stage explicit RK4 via `Analysis.Numerical.RungeKuttaFour.rk4Step` (order 1–4 Butcher conditions and 3-register accumulating equivalence; genuine `2N` two-register 4th-order schemes require at least 5 stages), and Ghost-Fluid phase-flip mass conservation defect (Sections 2.3 & 3.1–3.2).
+  - Level-set signed-distance geometry, spherical droplet/cavity mean curvature (`±2σ / R` for inward droplet and outward cavity conventions), Lagrangian characteristic zero-contour invariance with translating-droplet witness, 1D and $d$-dimensional / 3D hexahedral tensor-product Gauss–Legendre DGSEM interpolation and conservative $N_{\mathrm{FV}}^d$ ($N_{\mathrm{FV}}^3$) FV subcell projection (on both `[0, 1]^d` and physical hexahedral boxes $\Omega^e$), shifted-Legendre Parseval modal energy decomposition (`1D` and `d`-dimensional), Williamson `2N` two-register low-storage RK equivalence and the 5-stage 4th-order `2N` Carpenter–Kennedy scheme (order 1–4 Butcher residuals `< 10⁻²⁵`), classical 4-stage RK4 with 3-register accumulating equivalence, and Ghost-Fluid phase-flip mass conservation defect (Sections 2.3 & 3.1–3.2).
   - Two-phase approximate Riemann solvers `HLLP_{mq}` and `HLLP_m`: Davis outer wave speeds, full existence/uniqueness of the 7-equation mechanical system, exact HLLC star-flux bridge, repaired 3-equation energy jump system and 3-wave integral energy conservation, quadratic temperature equation + EOS fallback, coupled evaporating `HLLP_{mq}` witness, and `HLLP_m` vs. `HLLP_{mq}` residual analysis (Section 3.4).
   - Parameter verifications, hydrostatic profile ODE analysis, cosine flux mean/bounds, Peng–Robinson covolume/attraction/compressibility checks, Weber number check, and planar normal-shock Rankine–Hugoniot invariant checks for all five Section 4 benchmarks (Sections 4.1–4.5).
 - **Outside Formal Scope**:
@@ -308,7 +310,7 @@ This formalization is proved in Lean under standard Lean axioms (`propext`, `Cla
 
 ## Module Structure
 
-Umbrella module: `Papers/arxiv_2403_01847.lean` (target `Papers.arxiv_2403_01847`, namespace `Papers.arxiv_2403_01847`).
+Modules under `Papers/arxiv_2403_01847/` (library `Papers_arxiv_2403_01847`, namespace `Papers.arxiv_2403_01847`):
 
 | Module | Source Sections | Key Formalized Contents |
 |---|---|---|
@@ -320,17 +322,18 @@ Umbrella module: `Papers/arxiv_2403_01847.lean` (target `Papers.arxiv_2403_01847
 | `MechanicalRiemann.lean` | Sec. 3.4 | `davisWaveSpeedLeft`/`Right`, `SatisfiesMechanicalJump`, `satisfiesMechanicalJump_iff`, `hllpStarDensityLeft_pos`/`Right_pos`, `hllp_massFlux_eq_hllcStarFlux_left`/`right`, and `hllp_momentumFlux_eq_hllcStarFlux_left`/`right`. |
 | `ThermodynamicRiemann.lean` | Sec. 3.4 (`HLLP_{mq}`) | `SatisfiesEnergyJump`, `satisfiesEnergyJump_iff`, `hllpMq_integral_energy_balance`, `hllpMq_integral_energy_balance_hllState`, `hllpTemp_quadratic_iff`, `hllpMqTempWithFallback`, `hllpStarThermalImpulse`, `hllpEffectiveTempJump`, and energy/quadratic formalization note witnesses. |
 | `HllpMSolver.lean` | Sec. 3.4 (`HLLP_{mq}`, `HLLP_m`) | `hllpMq_coupled_evaporating_witness`, `hllpMInitEnergyLeft`/`Right`, `hllpMCorrHeatFluxLeft`, `hllpMCorrEnergyLeft`/`Right`, `hllpMCorr_eq_hllpMq_of_zero_massFlux`, `hllpMCorr_interface_energy_residual`, and `printedHllpMHeatFluxLeft_spurious_uniform`. |
-| `LevelSetGeometry.lean` | Sec. 2.3 (Eq. (31)) | `levelSetUnitNormal`, `sphericalSignedDist`, `isEikonalOn_sphericalSignedDist`, `meanCurvature_sphericalSignedDist`, `dropletCapillaryJump_eq_spherical3D`, `hasDerivAt_levelSet_along_characteristic`, `levelSet_zero_contour_invariance`, and `translatingDroplet_zero_contour_witness`. |
-| `DGSEMSubcellRK4.lean` | Secs. 3.1 & 3.2 | `dgPolyNodal`, `dg_gaussLegendre_exact_up_to`, `dg_fv_subcell_conservation`, `dg_modal_parseval_L2`, `modalTruncationRatio_mem_Icc`, `rk4Tableau_isOrderThree`, `rk4Tableau_orderFour_conditions`, `rk4Step_eq_stageOut`, `rk4AccumStep_eq_rk4Step`, and `ghostFluidCellChangeDefect_hllpMq_bridge`. |
+| `LevelSetGeometry.lean` | Sec. 2.3 (Eq. (31)) | `levelSetUnitNormal`, `sphericalSignedDist`, `isEikonalOn_sphericalSignedDist`, `meanCurvature_sphericalSignedDist`, `dropletCapillaryJump_eq_spherical3D`, `dropletCapillaryJump_inward_eq_spherical3D`, `hasDerivAt_levelSet_along_characteristic`, `levelSet_zero_contour_invariance`, and `translatingDroplet_zero_contour_witness`. |
+| `DGSEMSubcellRK4.lean` | Secs. 3.1 & 3.2 | 1D & $d$-D/3D tensor-product DGSEM (`dgPolyNodal`, `dgTensorPolyNodal`, `dg_tensor_gaussLegendre_exact`, `dg_tensor_fv_subcell_conservation`, `dgHexahedral3D_fv_subcell_conservation`, `dg_hexahedralBox_fv_subcell_conservation`, `dg_tensor_modal_parseval_L2`, `tensorModalTruncationRatio_mem_Icc`), Williamson `2N` 5-stage Carpenter–Kennedy RK4 (`twoRegisterRKStep_eq_stageOut`, `carpenterKennedy54Step_eq_stageOut`, `carpenterKennedy54Tableau_orderFour_residuals`), classical RK4 (`rk4Tableau_orderFour_conditions`, `rk4AccumStep_eq_rk4Step`), and `ghostFluidCellChangeDefect_hllpMq_bridge`. |
 | `Benchmarks.lean` | Secs. 4.1–4.5 (Tables 1–5) | 1D heat conduction parameters and Robin flux signs; Rayleigh–Bénard hydrostatic ODE and cosine perturbation; LJTS shock tube densities, reference time, and Table 2 speedup; n-Dodecane Peng–Robinson EOS, compressibility check, and Nagayama subcritical bridge; shock–droplet effective DOFs, Weber number, planar normal-shock Rankine–Hugoniot invariant, and Table 3 / Table 5 / hydrostatic formalization note witnesses. |
 
-Reusable numerical and geometric foundations imported from the workspace libraries include `Analysis.Numerical.RungeKuttaFour` (`rk4Stage1`–`rk4Stage4`, `rk4Step`), `NumericalAnalysis.FiniteVolume.RiemannSolver` (`hllState`, `hllcStarFlux`), `Quadrature.GaussLegendreLobatto` (`gaussLegendreUnitNodes`, `gaussLegendreUnitRule`, `shiftedLegendreReal`), `Quadrature.LagrangeInterpolation` (`Lagrange.nodalReconstruct`), `TimeIntegration.RungeKutta` (`ButcherTableau.IsExplicit`, `IsNodeConsistent`, `IsOrderThree`, `stageOut`), and `EuclideanGeometry.SignedDistance` (`levelSet`, `IsEikonalOn`, `euclideanDiv`, `sphereSignedDist`).
+Reusable numerical and geometric foundations imported from `PaperLib` include `PaperLib.NumericalAnalysis.TimeIntegration.RungeKuttaFour` (`rk4Stage1`–`rk4Stage4`, `rk4Step`), `PaperLib.NumericalAnalysis.FiniteVolume.RiemannSolver` (`hllState`, `hllcStarFlux`), `PaperLib.NumericalAnalysis.Quadrature.GaussLegendreLobatto` (`gaussLegendreUnitNodes`, `gaussLegendreUnitRule`, `shiftedLegendreReal`, `Lagrange.nodalReconstruct`), `PaperLib.NumericalAnalysis.TimeIntegration.RungeKutta` (`ButcherTableau.IsExplicit`, `IsNodeConsistent`, `IsOrderThree`, `stageOut`), and `PaperLib.Geometry.Euclidean.SignedDistance.Differential` (`levelSet`, `IsEikonalOn`, `euclideanDiv`, `sphereSignedDist`).
 
 ## Verification
 
 All modules compile cleanly with zero `sorry`s under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - `lake build`
-- `lake exe runLinter --no-build` (and each submodule)
-- `lake exe module-system Papers.arxiv_2403_01847` (and each submodule)
-- `lake exe axioms --module Papers.arxiv_2403_01847`
+- `lake exe runLinter --no-build`
+- `lake exe module-system`
+- `lake exe axioms`
+- `python3 .lake/packages/PaperLib/scripts/pre_commit.py`

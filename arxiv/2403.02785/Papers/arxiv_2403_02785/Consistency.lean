@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuri Ashrafyan, Diogo Gomes, "A
-   Fully-discrete Semi-Lagrangian scheme for a price formation MFG model", arXiv:2403.02785 (v1),
+   Fully-discrete Semi-Lagrangian scheme for a price formation MFG model", arXiv:2403.02785 (v2),
    https://arxiv.org/abs/2403.02785. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 This module formalizes Section 7.2 Part 1 (Lemma 7.6 `\label{lem:consistency}`, lines 1521–1584)
 and the cross-term Fokker–Planck consistency needed for Proposition 7.7 (`\label{prop:convergence}`,
-lines 1603–1640) of `arXiv:2403.02785v1`, proved in Lean under standard Lean axioms.
+lines 1603–1640) of `arXiv:2403.02785v2`, proved in Lean under standard Lean axioms.
 
 ## Main declarations
 
@@ -543,7 +543,7 @@ theorem continuousWeakPairing_zero_eq (H : ℝ → ℝ → ℝ) (Q : ℝ → ℝ
       (∫ t in (0 : ℝ)..T, continuousBalResidual H Q m u ϖ t * ϖ t) := by
   simp [continuousWeakPairing_def]
 
-/-- **Lemma 7.6** of `arXiv:2403.02785v1`: for any smooth triple
+/-- **Lemma 7.6** of `arXiv:2403.02785v2`: for any smooth triple
 `(m, u, ϖ)` with compactly supported `m` and globally bounded `u_x`, and any relaxed control
 selection sequence `μSeq n ∈ ℳ[uGrid n]`, the rescaled discrete self-pairing
 `discreteMFGPairing ... / h n` converges as `(ρ n, h n, ρ n ^ 2 / h n) → 0` to the continuous

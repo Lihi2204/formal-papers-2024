@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mithilesh Kumar, "On properties of Schmidt
-   Decomposition", arXiv:2411.05703 (v1), https://arxiv.org/abs/2411.05703. Original paper
+   Decomposition", arXiv:2411.05703 (v2), https://arxiv.org/abs/2411.05703. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ Formalizes bipartite and multipartite Schmidt decompositions (`\label{eq:bischmi
 `\label{eq:multischmidt}`), Schmidt number (Schmidt rank), Schmidt coefficient multisets, Schmidt
 bases and local-unitary equivalence, Schmidt dimension (`Definition 1`, lines 417–419), and
 canonical heterogeneous bipartite, tripartite, and $(n+1)$-partite purification carriers for
-Mithilesh Kumar, *"On properties of Schmidt Decomposition"*, `arXiv:2411.05703v1`.
+Mithilesh Kumar, *"On properties of Schmidt Decomposition"*, `arXiv:2411.05703v2`.
 
 ## Main declarations
 

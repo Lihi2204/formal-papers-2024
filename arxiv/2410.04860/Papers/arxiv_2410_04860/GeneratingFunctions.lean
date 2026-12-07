@@ -35,11 +35,11 @@ All declarations are proved under standard Lean axioms.
 
 ## Source correspondence
 
-Anchored to `Paper__Clean_for_ArXiv_.tex` (`arXiv:2410.04860v2`, lines 593–731).
+Anchored to `Paper__Clean_for_ArXiv_.tex` (`arXiv:2410.04860v1`, lines 593–731).
 
 ## Formalization Notes
 
-In `Paper__Clean_for_ArXiv_.tex` (`arXiv:2410.04860v2`), eq. (613)
+In `Paper__Clean_for_ArXiv_.tex` (`arXiv:2410.04860v1`), eq. (613)
 and its consequence eq. (717) state
 $\mathbf{E}^{\{2\}} = \frac{UDt^2\mathbf{E}}{1 - (UDt^2\mathbf{E} + ut)}$ and
 $\mathbf{E}^{\{2\}} = \frac{1 - (u+d)t - \sqrt{\Delta}}{1 - (u-d)t + \sqrt{\Delta}}$.

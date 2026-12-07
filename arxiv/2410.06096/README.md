@@ -1,10 +1,12 @@
 # Stability of Reverse Isoperimetric Inequalities in the Plane: Area, Cheeger, and Inradius (`arXiv:2410.06096`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of:
 
 > Kostiantyn Drach and Kateryna Tatarko,
 > *Stability of reverse isoperimetric inequalities in the plane: Area, Cheeger, and inradius*,
-> `arXiv:2410.06096v1` (https://arxiv.org/abs/2410.06096),
+> `arXiv:2410.06096v2` (https://arxiv.org/abs/2410.06096),
 > *Bulletin of the London Mathematical Society*, DOI: https://doi.org/10.1112/blms.70292.
 
 All main theorems, corollaries, propositions, lemmas, claims, remarks, and optimality bounds of the
@@ -17,7 +19,7 @@ lemma in Section 4.3 documented below under `## Formalization Notes`.
 - **Title**: *Stability of reverse isoperimetric inequalities in the plane: Area, Cheeger, and inradius*
 - **Author(s)**: Kostiantyn Drach, Kateryna Tatarko
 - **Copyright**: Copyright © 2026 Kostiantyn Drach, Kateryna Tatarko (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.06096 (`arXiv:2410.06096v1`); DOI: https://doi.org/10.1112/blms.70292; Bulletin of the London Mathematical Society
+- **Source**: https://arxiv.org/abs/2410.06096 (`arXiv:2410.06096v2`); DOI: https://doi.org/10.1112/blms.70292; Bulletin of the London Mathematical Society
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -107,7 +109,7 @@ under `PaperLib/Geometry/Convex/InnerParallel/`:
 
 ## Formalization Notes
 
-### 1. Section 4.3, Lemma 4.4 (source label `Lem:BZ`, `Stability_Lambda_convex_final.tex:957-963`, `arXiv:2410.06096v1`): Euclidean Specialization $C = 0$
+### 1. Section 4.3, Lemma 4.4 (source label `Lem:BZ`, `Stability_Lambda_convex_final.tex:957-963`, `arXiv:2410.06096v2`): Euclidean Specialization $C = 0$
 
 - **Compiled statement**: For a convex body $\Omega \subset \mathbb{R}^2$, a boundary arc
   $\gamma \subset \partial \Omega$ connecting $x, y \in \partial \Omega$ of integral curvature at

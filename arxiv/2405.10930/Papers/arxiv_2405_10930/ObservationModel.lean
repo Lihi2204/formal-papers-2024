@@ -30,7 +30,7 @@ import Mathlib.Tactic.Ring
 
 Formalizes the finite-hypothesis, multi-source Bayesian observation model and observationally
 equivalent hypothesis sets of Bhargav, Ghasemi, and Sundaram, *"Submodular Information Selection
-for Hypothesis Testing with Misclassification Penalties"* (`arXiv:2405.10930v1`), proved under
+for Hypothesis Testing with Misclassification Penalties"* (`arXiv:2405.10930v3`), proved under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations

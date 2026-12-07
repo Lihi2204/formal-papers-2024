@@ -35,7 +35,7 @@ subword-closed languages* (`arXiv:2407.10355`).
 - `quotientSet_singleSubst_comm`: Proposition `prop_commmmmute` (`main.tex:1040-1075`) in full
   generality, including star-atoms `B^*` with `a ∉ B`
 - `quotientSet_letterCons_eq`: sharp Lemma `lemme_R_rho` (`main.tex:1006-1038`) for letter-atoms
-- `lemme_R_rho_counterexample`: Case-1 counterexample to Lemma `lemme_R_rho` for star-atoms
+- `lemme_R_rho_counterexample`: counterexample to Lemma `lemme_R_rho` for star-atoms
 - `example_not_pointwise_comm`: Remark (`main.tex:1078-1083`) showing pointwise commutation fails
 - `quotientComplexity_singleSubst_downClosure_alphabet_le`: Proposition (`main.tex:1093-1112`),
   `κ(↓(w)^{a ← Σ(w)}) ≤ κ(↓(w))`
@@ -800,7 +800,7 @@ theorem quotientSet_letterCons_eq [DecidableEq α] (a c : α) (I' : AtomProduct 
     · rcases mem_quotientSet.mp hR' with ⟨x, rfl⟩
       exact mem_quotientSet.mpr ⟨c :: x, by rw [← hρc]; ext y; simp [Language.mem_leftQuotient]⟩
 
-/-- Case-1 counterexample to Lemma `lemme_R_rho` (`main.tex:1006-1013`) when `α₀ = B^*` is a
+/-- Counterexample to Lemma `lemme_R_rho` (`main.tex:1006-1013`) when `α₀ = B^*` is a
 star-atom (even with `a ∉ B`): for `I = {1}^* (2 + ε)` on `Fin 3` (`a = 0`), `I' = 2 + ε` is in
 `ℛ(I') \ ℛ(I)` and `ρ(I')` is in `ℛ(ρ(I')) \ ℛ(ρ(I))`. -/
 theorem lemme_R_rho_counterexample :

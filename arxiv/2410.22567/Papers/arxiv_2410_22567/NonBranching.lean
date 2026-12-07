@@ -55,12 +55,12 @@ of Shucheng Li, Mattia Magnabosco, and Timo Schultz,
 ## Source correspondence
 
 - `main.tex` (`arXiv:2410.22567`):
-  - Section 3 (`\label{def:cone}`, lines 607–612): `geodesicCone`.
-  - Section 3 (`\label{def:LocalUniformNonBranch}`, lines 698–703):
+  - Section 3 (Definition 3.1, `def:cone`, lines 607–612): `geodesicCone`.
+  - Section 3 (Definition 3.5, `def:LocalUniformNonBranch`, lines 698–703):
     `IsLocallyUniformlyNonBranchingExists`, `IsLocallyUniformlyNonBranching`,
     `isLocallyUniformlyNonBranching_iff_nonbranching_and_exists`,
     `IsLocallyUniformlyNonBranching.dist_geodesic_sub_ge`.
-  - Section 3 (`\label{thm: C1ConvexNorm -> LocUnifNonBranch}`, lines 713–740):
+  - Section 3 (Proposition 3.7, `thm: C1ConvexNorm -> LocUnifNonBranch`, lines 713–740):
     `isLocallyUniformlyNonBranching_of_contDiffOn_strictConvex`,
     `isLocallyUniformlyNonBranching_euclideanSpace`.
 
@@ -70,7 +70,7 @@ See `README.md#formalization-notes` for the relation between existential and uni
 geodesic quantification in Definition `def:LocalUniformNonBranch`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -87,6 +87,7 @@ variable {X : Type*} [PseudoMetricSpace X]
 
 /-- **Definition `def:cone`**: The geodesic cone of size `k > 0` around a curve `γ : C(I, X)`,
 defined as `C_{γ, k} = ⋃_{t ∈ [0, 1]} closedBall (γ t) (t * k)`. -/
+@[expose]
 def geodesicCone (γ : C(I, X)) (k : ℝ) : Set X :=
   ⋃ t : I, closedBall (γ t) ((t : ℝ) * k)
 
@@ -215,6 +216,7 @@ variable (X : Type*) [MetricSpace X]
 for all `x' ∈ ball x r`, `y' ∈ ball y r`, `z' ∈ ball z r`, there exists a constant-speed geodesic
 `γ ∈ geodesicPaths X` from `x'` to `y'` satisfying
 `liminf_{t → 0⁺} (dist (γ t) z' - dist x' z') / t ≥ -(1 - ρ) * dist x' y'`. -/
+@[expose]
 def IsLocallyUniformlyNonBranchingExists : Prop :=
   ∀ x y z : X, y ≠ z → dist x y = dist x z →
     ∃ r > (0 : ℝ), ∃ ρ > (0 : ℝ),
@@ -232,6 +234,7 @@ for all `x' ∈ ball x r`, `y' ∈ ball y r`, `z' ∈ ball z r` and every consta
 `liminf_{t → 0⁺} (dist (γ t) z' - dist x' z') / t ≥ -(1 - ρ) * dist x' y'`.
 On any geodesic space, this is equivalent to `(geodesicPaths X).IsNonbranchingGeodesics ∧
 IsLocallyUniformlyNonBranchingExists X`. -/
+@[expose]
 def IsLocallyUniformlyNonBranching : Prop :=
   ∀ x y z : X, y ≠ z → dist x y = dist x z →
     ∃ r > (0 : ℝ), ∃ ρ > (0 : ℝ),

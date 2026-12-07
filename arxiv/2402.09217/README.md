@@ -1,12 +1,14 @@
-# Inferentialist Resource Semantics (`arXiv:2402.09217v1`)
+# Inferentialist Resource Semantics (`arXiv:2402.09217v6`)
+
+> This formalization is of v6 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of *Inferentialist Resource Semantics* by Alexander V. Gheorghiu, Tao Gu, and
-David J. Pym (`arXiv:2402.09217v1`).
+David J. Pym (`arXiv:2402.09217v6`).
 
 ## Formalization Notes
 
 The following four compiled-source statement discrepancies in Alexander V. Gheorghiu, Tao Gu, and
-David J. Pym, *Inferentialist Resource Semantics* (`arXiv:2402.09217v1`, `mfps.tex`) were
+David J. Pym, *Inferentialist Resource Semantics* (`arXiv:2402.09217v6`, `mfps.tex`) were
 identified during formalization; each is accompanied by a machine-checked counterexample under the
 standing assumptions of the paper together with the amended theorem proved under standard Lean
 axioms.
@@ -81,7 +83,7 @@ axioms.
 - **Title**: *Inferentialist Resource Semantics*
 - **Author(s)**: Alexander V. Gheorghiu, Tao Gu, David J. Pym
 - **Copyright**: Copyright © 2024 Alexander V. Gheorghiu, Tao Gu, David J. Pym (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2402.09217 (`arXiv:2402.09217v1`); DOI: https://doi.org/10.46298/entics.14727; Electronic Notes in Theoretical Informatics and Computer Science, Volume 4 - Proceedings of MFPS XL (December 11, 2024) entics:14727
+- **Source**: https://arxiv.org/abs/2402.09217 (`arXiv:2402.09217v6`); DOI: https://doi.org/10.46298/entics.14727; Electronic Notes in Theoretical Informatics and Computer Science, Volume 4 - Proceedings of MFPS XL (December 11, 2024) entics:14727
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -89,7 +91,7 @@ axioms.
 ## Mathematical Scope & Verification Status
 
 Every definition, theorem, formal remark, semantic clause, and distributed-system case study in
-`arXiv:2402.09217v1` is formalized and verified under standard Lean axioms (`propext`,
+`arXiv:2402.09217v6` is formalized and verified under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`), with no external megatheorems or unproved hypotheses:
 
 - **Shared `PaperLib` foundations** (`PaperLib.Logic.Intuitionistic.BaseExtension`,
@@ -128,4 +130,4 @@ Every definition, theorem, formal remark, semantic clause, and distributed-syste
 
 Informal prose commentary on future extensions (such as adding action or epistemic modalities in
 Section 6) is outside the theorem-bearing scope of the paper. See `## Formalization Notes`
-for formalization notes on four statement discrepancies in `arXiv:2402.09217v1`.
+for formalization notes on four statement discrepancies in `arXiv:2402.09217v6`.

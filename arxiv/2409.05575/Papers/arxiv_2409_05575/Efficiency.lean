@@ -11,9 +11,7 @@ module
 -/
 
 public import PaperLib.LinearAlgebra.Matrix.PerronSensitivity
-public import PaperLib.LinearAlgebra.Matrix.SmallGain
 public import Mathlib.Basic.ENNReal.Basic
-public import Papers.arxiv_2409_05575.Multiplex
 
 import Mathlib.Basic.ENNReal.Operations
 import Mathlib.Data.Finset.Lattice.Fold
@@ -78,7 +76,7 @@ axioms.
   discrepancy demonstrated in `Papers.arxiv_2409_05575.erratumTensor_discrepancy`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2409_05575
 
@@ -94,7 +92,7 @@ noncomputable def switchCost (γ : ℝ) : ℝ≥0∞ :=
 
 /-- Definitional unfolding of `switchCost`. -/
 theorem switchCost_def (γ : ℝ) :
-    switchCost γ = if 0 < γ then ENNReal.ofReal (1 / γ) else ⊤ := rfl
+    switchCost γ = if 0 < γ then ENNReal.ofReal (1 / γ) else ⊤ := by rfl
 
 /-- Evaluation of `switchCost γ` for positive coupling `0 < γ`. -/
 theorem switchCost_of_pos {γ : ℝ} (hγ : 0 < γ) : switchCost γ = ENNReal.ofReal (1 / γ) := by
@@ -147,7 +145,7 @@ noncomputable def edgeLength {N L : ℕ} (A : Fin L → Matrix (Fin N) (Fin N) �
 /-- Definitional unfolding of `edgeLength`. -/
 theorem edgeLength_def {N L : ℕ} (A : Fin L → Matrix (Fin N) (Fin N) ℝ) (ℓ : Fin L) (i j : Fin N) :
     edgeLength A ℓ i j =
-      if i = j then 0 else if 0 < A ℓ i j then ENNReal.ofReal (1 / A ℓ i j) else ⊤ := rfl
+      if i = j then 0 else if 0 < A ℓ i j then ENNReal.ofReal (1 / A ℓ i j) else ⊤ := by rfl
 
 /-- Diagonal entries of `edgeLength` vanish. -/
 @[simp, grind =] theorem edgeLength_self {N L : ℕ} (A : Fin L → Matrix (Fin N) (Fin N) ℝ)
@@ -195,7 +193,7 @@ theorem pathLengthOne_def {N L : ℕ} (A : Fin L → Matrix (Fin N) (Fin N) ℝ)
       if i = j then 0
       else if hL : 0 < L then
         Finset.univ.inf' ⟨⟨0, hL⟩, Finset.mem_univ _⟩ (fun ℓ : Fin L ↦ edgeLength A ℓ i j)
-      else ⊤ := rfl
+      else ⊤ := by rfl
 
 /-- Diagonal entries of `pathLengthOne` vanish. -/
 @[simp, grind =] theorem pathLengthOne_self {N L : ℕ} (A : Fin L → Matrix (Fin N) (Fin N) ℝ)
@@ -298,21 +296,21 @@ theorem MultiplexWalk.isSome_lastLayer?_iff {N L : ℕ} {A : Fin L → Matrix (F
 
 /-- Edge count of the empty walk vanishes. -/
 theorem MultiplexWalk.edgeCount_nil {N L : ℕ} {A : Fin L → Matrix (Fin N) (Fin N) ℝ} (i : Fin N) :
-    (MultiplexWalk.nil (A := A) i).edgeCount = 0 := rfl
+    (MultiplexWalk.nil (A := A) i).edgeCount = 0 := by rfl
 
 /-- Recursive edge count along `MultiplexWalk.cons`. -/
 theorem MultiplexWalk.edgeCount_cons {N L : ℕ} {A : Fin L → Matrix (Fin N) (Fin N) ℝ}
     {i u j : Fin N} (ℓ : Fin L) (h : 0 < A ℓ i u) (w : MultiplexWalk A u j) :
-    (MultiplexWalk.cons ℓ h w).edgeCount = w.edgeCount + 1 := rfl
+    (MultiplexWalk.cons ℓ h w).edgeCount = w.edgeCount + 1 := by rfl
 
 /-- First edge layer of the empty walk is `none`. -/
 theorem MultiplexWalk.firstLayer?_nil {N L : ℕ} {A : Fin L → Matrix (Fin N) (Fin N) ℝ} (i : Fin N) :
-    (MultiplexWalk.nil (A := A) i).firstLayer? = none := rfl
+    (MultiplexWalk.nil (A := A) i).firstLayer? = none := by rfl
 
 /-- First edge layer along `MultiplexWalk.cons`. -/
 theorem MultiplexWalk.firstLayer?_cons {N L : ℕ} {A : Fin L → Matrix (Fin N) (Fin N) ℝ}
     {i u j : Fin N} (ℓ : Fin L) (h : 0 < A ℓ i u) (w : MultiplexWalk A u j) :
-    (MultiplexWalk.cons ℓ h w).firstLayer? = some ℓ := rfl
+    (MultiplexWalk.cons ℓ h w).firstLayer? = some ℓ := by rfl
 
 /-- Inter-layer switch cost between two optional adjacent edge layers. -/
 noncomputable def junctionCost {L : ℕ} (γ : ℝ) : Option (Fin L) → Option (Fin L) → ℝ≥0∞
@@ -321,7 +319,7 @@ noncomputable def junctionCost {L : ℕ} (γ : ℝ) : Option (Fin L) → Option 
 
 /-- Evaluation of `junctionCost` on two present edge layers `some ℓ₁` and `some ℓ₂`. -/
 @[simp, grind =] theorem junctionCost_some_some {L : ℕ} (γ : ℝ) (ℓ₁ ℓ₂ : Fin L) :
-    junctionCost γ (some ℓ₁) (some ℓ₂) = if ℓ₁ = ℓ₂ then 0 else switchCost γ := rfl
+    junctionCost γ (some ℓ₁) (some ℓ₂) = if ℓ₁ = ℓ₂ then 0 else switchCost γ := by rfl
 
 /-- `junctionCost` vanishes when the left optional layer is `none`. -/
 @[simp] theorem junctionCost_none_left {L : ℕ} (γ : ℝ) (o : Option (Fin L)) :
@@ -345,13 +343,14 @@ noncomputable def walkLength {N L : ℕ} {A : Fin L → Matrix (Fin N) (Fin N) �
 
 /-- Length of the empty walk vanishes. -/
 @[simp, grind =] theorem walkLength_nil {N L : ℕ} {A : Fin L → Matrix (Fin N) (Fin N) ℝ}
-    (γ : ℝ) (i : Fin N) : walkLength γ (MultiplexWalk.nil (A := A) i) = 0 := rfl
+    (γ : ℝ) (i : Fin N) : walkLength γ (MultiplexWalk.nil (A := A) i) = 0 := by rfl
 
 /-- Recursive unfolding of `walkLength` along `MultiplexWalk.cons`. -/
 @[simp, grind =] theorem walkLength_cons {N L : ℕ} {A : Fin L → Matrix (Fin N) (Fin N) ℝ}
     (γ : ℝ) {i u j : Fin N} (ℓ : Fin L) (h : 0 < A ℓ i u) (w : MultiplexWalk A u j) :
     walkLength γ (MultiplexWalk.cons ℓ h w) =
-      ENNReal.ofReal (1 / A ℓ i u) + junctionCost γ (some ℓ) w.firstLayer? + walkLength γ w := rfl
+      ENNReal.ofReal (1 / A ℓ i u) + junctionCost γ (some ℓ) w.firstLayer? +
+        walkLength γ w := by rfl
 
 /-- Length of a single-edge `MultiplexWalk` equals `ENNReal.ofReal (1 / A ℓ i j)`. -/
 theorem walkLength_singleton {N L : ℕ} {A : Fin L → Matrix (Fin N) (Fin N) ℝ} (γ : ℝ)
@@ -589,7 +588,7 @@ noncomputable def dpLayerLen {N L : ℕ} (A : Fin L → Matrix (Fin N) (Fin N) �
 /-- Base value `dpLayerLen A γ 0 i j ℓ = ⊤`. -/
 @[simp]
 theorem dpLayerLen_zero {N L : ℕ} (A : Fin L → Matrix (Fin N) (Fin N) ℝ) (γ : ℝ)
-    (i j : Fin N) (ℓ : Fin L) : dpLayerLen A γ 0 i j ℓ = ⊤ := rfl
+    (i j : Fin N) (ℓ : Fin L) : dpLayerLen A γ 0 i j ℓ = ⊤ := by rfl
 
 /-- Recursive dynamic-programming step for `dpLayerLen A γ (k + 1) i j ℓ`. -/
 theorem dpLayerLen_succ {N L : ℕ} (A : Fin L → Matrix (Fin N) (Fin N) ℝ) (γ : ℝ)
@@ -601,7 +600,7 @@ theorem dpLayerLen_succ {N L : ℕ} (A : Fin L → Matrix (Fin N) (Fin N) ℝ) (
             Finset.univ.inf' ⟨ℓ, Finset.mem_univ ℓ⟩ fun ℓ' : Fin L ↦
               dpLayerLen A γ k i h ℓ' +
                 (if ℓ' = ℓ then 0 else switchCost γ) +
-                stepLength A ℓ h j)) := rfl
+                stepLength A ℓ h j)) := by rfl
 
 /-- At `k = 1`, `dpLayerLen A γ 1 i j ℓ` equals `stepLength A ℓ i j`. -/
 @[simp]
@@ -761,7 +760,7 @@ theorem pathLength_def {N L : ℕ} (A : Fin L → Matrix (Fin N) (Fin N) ℝ) (�
       else if K = 0 then ⊤
       else if hL : 0 < L then
         Finset.univ.inf' ⟨⟨0, hL⟩, Finset.mem_univ _⟩ (fun ℓ : Fin L ↦ dpLayerLen A γ K i j ℓ)
-      else ⊤ := rfl
+      else ⊤ := by rfl
 
 /-- Diagonal entries of `pathLength` vanish. -/
 @[simp, grind =] theorem pathLength_self {N L : ℕ} (A : Fin L → Matrix (Fin N) (Fin N) ℝ) (γ : ℝ)
@@ -886,7 +885,7 @@ noncomputable def pathLengthMatrix {N L : ℕ} (A : Fin L → Matrix (Fin N) (Fi
 
 /-- Entrywise evaluation of `pathLengthMatrix A γ K`. -/
 @[simp, grind =] theorem pathLengthMatrix_apply {N L : ℕ} (A : Fin L → Matrix (Fin N) (Fin N) ℝ)
-    (γ : ℝ) (K : ℕ) (i j : Fin N) : pathLengthMatrix A γ K i j = pathLength A γ K i j := rfl
+    (γ : ℝ) (K : ℕ) (i j : Fin N) : pathLengthMatrix A γ K i j = pathLength A γ K i j := by rfl
 
 /-- The multiplex path length matrix `P(γ) = P^{N-1}(γ)`. -/
 noncomputable def fullPathLengthMatrix {N L : ℕ} (A : Fin L → Matrix (Fin N) (Fin N) ℝ)
@@ -913,7 +912,7 @@ noncomputable def minPlusMul {N : ℕ} (P Q : Matrix (Fin N) (Fin N) ℝ≥0∞)
 @[simp, grind =]
 theorem minPlusMul_apply {N : ℕ} (P Q : Matrix (Fin N) (Fin N) ℝ≥0∞) (i j : Fin N) :
     minPlusMul P Q i j =
-      Finset.univ.inf' ⟨i, Finset.mem_univ i⟩ (fun h : Fin N ↦ P i h + Q h j) := rfl
+      Finset.univ.inf' ⟨i, Finset.mem_univ i⟩ (fun h : Fin N ↦ P i h + Q h j) := by rfl
 
 /-- In a single-layer network (`L = 1`), `walkLength` is independent of `γ`. -/
 theorem walkLength_finOne_independent_gamma {N : ℕ} (A : Fin 1 → Matrix (Fin N) (Fin N) ℝ)
@@ -1026,12 +1025,12 @@ noncomputable def efficiencyMatrix {N L : ℕ} (A : Fin L → Matrix (Fin N) (Fi
 theorem efficiencyMatrix_def {N L : ℕ} (A : Fin L → Matrix (Fin N) (Fin N) ℝ)
     (γ : ℝ) (K : ℕ) :
     efficiencyMatrix A γ K =
-      Matrix.of fun i j ↦ if i = j then 0 else (pathLength A γ K i j)⁻¹.toReal := rfl
+      Matrix.of fun i j ↦ if i = j then 0 else (pathLength A γ K i j)⁻¹.toReal := by rfl
 
 /-- Entrywise evaluation of `efficiencyMatrix A γ K`. -/
 @[simp, grind =] theorem efficiencyMatrix_apply {N L : ℕ} (A : Fin L → Matrix (Fin N) (Fin N) ℝ)
     (γ : ℝ) (K : ℕ) (i j : Fin N) :
-    efficiencyMatrix A γ K i j = if i = j then 0 else (pathLength A γ K i j)⁻¹.toReal := rfl
+    efficiencyMatrix A γ K i j = if i = j then 0 else (pathLength A γ K i j)⁻¹.toReal := by rfl
 
 /-- Diagonal entries of `efficiencyMatrix A γ K` vanish. -/
 theorem efficiencyMatrix_diag {N L : ℕ} (A : Fin L → Matrix (Fin N) (Fin N) ℝ)
@@ -1070,7 +1069,7 @@ noncomputable def fullEfficiencyMatrix {N L : ℕ} (A : Fin L → Matrix (Fin N)
 
 /-- Definitional unfolding of `fullEfficiencyMatrix`. -/
 theorem fullEfficiencyMatrix_def {N L : ℕ} (A : Fin L → Matrix (Fin N) (Fin N) ℝ) (γ : ℝ) :
-    fullEfficiencyMatrix A γ = efficiencyMatrix A γ (N - 1) := rfl
+    fullEfficiencyMatrix A γ = efficiencyMatrix A γ (N - 1) := by rfl
 
 /-- All entries of `fullEfficiencyMatrix A γ` are nonnegative. -/
 theorem fullEfficiencyMatrix_nonneg {N L : ℕ} (A : Fin L → Matrix (Fin N) (Fin N) ℝ) (γ : ℝ) :
@@ -1100,7 +1099,7 @@ noncomputable def globalKEfficiency {N L : ℕ} (A : Fin L → Matrix (Fin N) (F
 theorem globalKEfficiency_def {N L : ℕ} (A : Fin L → Matrix (Fin N) (Fin N) ℝ) (γ : ℝ) (K : ℕ) :
     globalKEfficiency A γ K =
       (1 / ((N : ℝ) * ((N : ℝ) - 1))) *
-        ∑ i : Fin N, ∑ j : Fin N, efficiencyMatrix A γ K i j := rfl
+        ∑ i : Fin N, ∑ j : Fin N, efficiencyMatrix A γ K i j := by rfl
 
 /-- Multiplex global efficiency `e_A(γ) = e_A^{N-1}(γ)`. -/
 noncomputable def globalEfficiency {N L : ℕ} (A : Fin L → Matrix (Fin N) (Fin N) ℝ) (γ : ℝ) : ℝ :=
@@ -1108,7 +1107,7 @@ noncomputable def globalEfficiency {N L : ℕ} (A : Fin L → Matrix (Fin N) (Fi
 
 /-- Definitional unfolding of `globalEfficiency`. -/
 theorem globalEfficiency_def {N L : ℕ} (A : Fin L → Matrix (Fin N) (Fin N) ℝ) (γ : ℝ) :
-    globalEfficiency A γ = globalKEfficiency A γ (N - 1) := rfl
+    globalEfficiency A γ = globalKEfficiency A γ (N - 1) := by rfl
 
 private lemma one_div_N_mul_pred_nonneg (N : ℕ) : 0 ≤ (1 : ℝ) / ((N : ℝ) * ((N : ℝ) - 1)) := by
   rcases Nat.lt_or_ge N 2 with hN | hN

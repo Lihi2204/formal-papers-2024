@@ -194,15 +194,19 @@ theorem depth_copyBit9_le (Ccnot : LayeredCircuit 2) :
   simp only [copyBit9, LayeredCircuit.depth_seq, List.map_cons, List.map_nil, List.sum_cons,
     List.sum_nil, add_zero, LayeredCircuit.depth_mapWires]
   refine (Nat.add_le_add_left (Nat.add_le_add (LayeredCircuit.depth_parallelCopies_le _ _ _)
-    (Nat.add_le_add (LayeredCircuit.depth_parallelCopies_le _ _ _) le_rfl)) _).trans ?_
+    (Nat.add_le_add (LayeredCircuit.depth_parallelCopies_le _ _ _)
+      (le_refl Ccnot.depth))) _).trans ?_
   omega
 
 theorem size_copyBit9 (Ccnot : LayeredCircuit 2) :
     (copyBit9 Ccnot).size = 8 * Ccnot.size := by
-  simp only [copyBit9, LayeredCircuit.size_seq, List.map_cons, List.map_nil, List.sum_cons,
-    List.sum_nil, add_zero, LayeredCircuit.size_mapWires, LayeredCircuit.size_parallelCopies,
-    List.length_cons, List.length_nil]
-  ring
+  calc
+    (copyBit9 Ccnot).size =
+        Ccnot.size + (2 * Ccnot.size + (4 * Ccnot.size + Ccnot.size)) := by
+      simp only [copyBit9, LayeredCircuit.size_seq, List.map_cons, List.map_nil, List.sum_cons,
+        List.sum_nil, add_zero, LayeredCircuit.size_mapWires, LayeredCircuit.size_parallelCopies,
+        List.length_cons, List.length_nil]
+    _ = 8 * Ccnot.size := by ring
 
 theorem isOver_copyBit9 {B : Set (Σ k, Gate k)} {Ccnot : LayeredCircuit 2} (hC : Ccnot.IsOver B) :
     (copyBit9 Ccnot).IsOver B := by
@@ -281,8 +285,8 @@ theorem depth_copyInput9_le {m N : ℕ} (h : 9 * m ≤ N) (Ccnot : LayeredCircui
 theorem size_copyInput9 {m N : ℕ} (h : 9 * m ≤ N) (Ccnot : LayeredCircuit 2) (n : ℕ)
     (hn : n ≤ m) :
     (copyInput9 h Ccnot n hn).size = n * (8 * Ccnot.size) := by
-  rw [copyInput9, LayeredCircuit.size_parallelCopies, List.length_map, List.length_finRange,
-    size_copyBit9]
+  rw [copyInput9, LayeredCircuit.size_parallelCopies (copyBit9 Ccnot), List.length_map,
+    List.length_finRange, size_copyBit9 Ccnot]
 
 theorem isOver_copyInput9 {m N : ℕ} (h : 9 * m ≤ N) {B : Set (Σ k, Gate k)}
     {Ccnot : LayeredCircuit 2} (hC : Ccnot.IsOver B) (n : ℕ) (hn : n ≤ m) :
@@ -506,7 +510,7 @@ theorem depth_amplifyNineCopies_le {n a aMaj : ℕ} (Ccnot : LayeredCircuit 2)
     (Cmaj : LayeredCircuit (10 + aMaj)) (C : LayeredCircuit (n + a)) (outQ : Fin (n + a)) :
     (amplifyNineCopies Ccnot Cmaj C outQ).depth ≤ 4 * Ccnot.depth + C.depth + Cmaj.depth := by
   simp only [amplifyNineCopies, LayeredCircuit.depth_seq, List.map_cons, List.map_nil,
-    List.sum_cons, List.sum_nil, add_zero, LayeredCircuit.depth_mapWires]
+    List.sum_cons, List.sum_nil, add_zero, LayeredCircuit.depth_mapWires _ Cmaj]
   have h1 := depth_copyInput9_le (m := n + a) (N := 9 * (n + a) + aMaj + 1) (by omega)
     Ccnot n (Nat.le_add_right n a)
   have h2 := LayeredCircuit.depth_parallelCopies_le C
@@ -519,8 +523,9 @@ theorem size_amplifyNineCopies {n a aMaj : ℕ} (Ccnot : LayeredCircuit 2)
     (amplifyNineCopies Ccnot Cmaj C outQ).size =
       n * (8 * Ccnot.size) + 9 * C.size + Cmaj.size := by
   simp only [amplifyNineCopies, LayeredCircuit.size_seq, List.map_cons, List.map_nil,
-    List.sum_cons, List.sum_nil, add_zero, LayeredCircuit.size_mapWires, size_copyInput9,
-    LayeredCircuit.size_parallelCopies, List.length_map, List.length_finRange]
+    List.sum_cons, List.sum_nil, add_zero, LayeredCircuit.size_mapWires _ Cmaj,
+    size_copyInput9 _ Ccnot, LayeredCircuit.size_parallelCopies C, List.length_map,
+    List.length_finRange]
   ring
 
 theorem isOver_amplifyNineCopies {n a aMaj : ℕ} {B : Set (Σ k, Gate k)}

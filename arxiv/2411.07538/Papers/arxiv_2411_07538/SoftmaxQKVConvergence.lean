@@ -24,17 +24,17 @@ import TauCeti.Analysis.InnerProductSpace.SingularValues
 # Joint `(W^Q, W^K, W^V)` Convergence and Multi-Head Counterexample for Softmax Attention
 
 This module formalizes joint `(W^Q, W^K, W^V)` gradient descent convergence for multi-head Softmax
-Transformers in Song et al. (`arXiv:2411.07538v1`, Section 3.1 and Appendix 1.3) under standard
+Transformers in Song et al. (`arXiv:2411.07538v1`, Section 4.1 and Appendix 1.3) under standard
 Lean axioms, along with the `H = 2` stationary-subspace counterexample to the literal
-`opNorm W^O` initialization condition (`\label{eq:initialqkv}`) and a concrete non-vacuity witness
+`opNorm W^O` initialization condition (Eq. (10)) and a concrete non-vacuity witness
 in the intended multi-head domain.
 
 ## Main declarations
 
-- Multi-head counterexample (`\label{thm:qkv}`, `\label{eq:initialqkv}`):
+- Multi-head counterexample (Theorem 2, Eq. (10)):
   `thm_qkv_multihead_counterexample`.
-- Initialization bound and repaired global linear convergence (`\label{thm:qkv}`,
-  `\label{qkvinduction}`): `softmaxQKVInitBound`, `softmaxQKVInitBound_def`,
+- Initialization bound and repaired global linear convergence (Theorem 2,
+  Eq. (40)): `softmaxQKVInitBound`, `softmaxQKVInitBound_def`,
   `softmaxQKVInitBound_pos`, `softmaxLoss_gdQKVTraj_le`, `softmaxLoss_gdQKVTraj_le_of_one`,
   `softmaxLoss_gdQKVTraj_le_nonvacuous`.
 - Shared Softmax perturbation, drift, and smooth-PL helpers reused by the linear-MLP extension:
@@ -45,8 +45,8 @@ in the intended multi-head domain.
 
 ## Source correspondence
 
-- Section 3.1 (`\label{thm:qkv}`, `\label{eq:initialqkv}`) and Appendix 1.3
-  (`\label{qkvinduction}`): `softmaxQKVInitBound`, `softmaxLoss_gdQKVTraj_le`,
+- Section 4.1 (Theorem 2, Eq. (10)) and Appendix 1.3
+  (Eq. (40)): `softmaxQKVInitBound`, `softmaxLoss_gdQKVTraj_le`,
   `softmaxLoss_gdQKVTraj_le_of_one`.
 
 ## Formalization notes
@@ -54,7 +54,7 @@ in the intended multi-head domain.
 For `H ≥ 2` heads under block-diagonal `W^V = diag(W_1^V, ..., W_H^V)`, the convergence rate
 depends on `minHeadOutputNorm W_O` rather than `opNorm W_O`. In `thm_qkv_multihead_counterexample`,
 scaling a single nonzero head slice `W_1^O` while keeping `W_2^O = 0` makes the literal
-`\label{eq:initialqkv}` ratio arbitrarily small (`≤ ν`) with `lam_B > 0`, nonzero
+Eq. (10) ratio arbitrarily small (`≤ ν`) with `lam_B > 0`, nonzero
 `W_Q0, W_K0, W_V0`, and positive initial loss, yet `(W_t^Q, W_t^K, W_{2, t}^V)` remain fixed at
 initialization and `softmaxLoss` stays `≥ 1 / 4` for all stepsizes and iterations. The theorem
 `softmaxLoss_gdQKVTraj_le` establishes the sharp repaired convergence theorem using

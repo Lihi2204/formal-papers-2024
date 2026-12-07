@@ -1,17 +1,19 @@
 # Extremal Digraphs Containing at Most $t$ Paths of Length 2 with the Same Endpoints
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Zejun Huang and Zhenhua Lyu, *"Extremal digraphs containing at most $t$
-paths of length 2 with the same endpoints"* (`arXiv:2406.16101v1`).
+paths of length 2 with the same endpoints"* (`arXiv:2406.16101v2`).
 
 ## Formalization Notes
 
 The notes below record verified statement discrepancies encountered while formalizing Zejun Huang and
 Zhenhua Lyu, *Extremal digraphs containing at most $t$ paths of length 2 with the same endpoints*,
-`arXiv:2406.16101v1` (`pk20240623.tex`).
+`arXiv:2406.16101v2` (`pk20240623.tex`).
 
 > **Compiled numbering note:** In `pk20240623.tex` (lines 29–36), `\newtheorem{problem}[theorem]{Problem}`
 > and `\newtheorem{lemma}[theorem]{Lemma}` share the `theorem` counter, so the compiled environments
-> in `arXiv:2406.16101v1` are numbered sequentially as **Problem 1**, **Theorem 2** (TeX label `th1`),
+> in `arXiv:2406.16101v2` are numbered sequentially as **Problem 1**, **Theorem 2** (TeX label `th1`),
 > **Lemma 3** (TeX label `lemma03`), **Lemma 4** (TeX label `le7`), **Lemma 5** (TeX label `le9`), and
 > **Lemma 6** (TeX label `le12`).
 
@@ -19,7 +21,7 @@ Zhenhua Lyu, *Extremal digraphs containing at most $t$ paths of length 2 with th
 
 ### 1. Small-Order Parameter Range $n \ge t + 6$ in Lemma 3
 
-- **Source location**: `arXiv:2406.16101v1`, Section 2, Lemma 3 (Eq. (2.2), `pk20240623.tex`,
+- **Source location**: `arXiv:2406.16101v2`, Section 2, Lemma 3 (Eq. (2.2), `pk20240623.tex`,
   lines 186–225).
 - **Source statement**: For integers $t \ge 2$ and $n \ge t + 6$,
   $$\mathrm{ex}(n, P_{t+1, 2}) \ge \phi(n, t),$$
@@ -61,7 +63,7 @@ Zhenhua Lyu, *Extremal digraphs containing at most $t$ paths of length 2 with th
   3. **Downstream scope**: Lemma 6 and Theorem 2 assume $t \ge 2$
      and $n \ge \max\{t^3 + 4t^2 + 3t + 4, 17t^2 / 2 + 30t + 27\}$, which implies $n \ge 3t + 2$
      for all $t \ge 2$ (at $t = 2$, $n \ge 121 > 8$). Thus the main structural lemma and the main
-     Turán theorem of `arXiv:2406.16101v1` are completely unaffected.
+     Turán theorem of `arXiv:2406.16101v2` are completely unaffected.
 - **Formalized counterexamples** (`Papers/arxiv_2406_16101/Counterexample.lean`):
   - `Papers.arxiv_2406_16101.three_mul_arcCount_le_of_card_eq_add_six`: proves
     `3 * D.arcCount ≤ (t + 6) * (3 * t + 7)` for every strict `multiTwoPath (t + 1)`-free digraph
@@ -94,7 +96,7 @@ Zhenhua Lyu, *Extremal digraphs containing at most $t$ paths of length 2 with th
 - **Title**: *Extremal digraphs containing at most $t$ paths of length 2 with the same endpoints*
 - **Authors**: Zejun Huang and Zhenhua Lyu
 - **Copyright**: Copyright © 2024 Zejun Huang, Zhenhua Lyu (retained under CC BY 4.0)
-- **Source**: https://arxiv.org/abs/2406.16101v1 (`arXiv:2406.16101v1`, posted 2024-06-23; TeX source
+- **Source**: https://arxiv.org/abs/2406.16101v2 (`arXiv:2406.16101v2`, posted 2024-06-23; TeX source
   `pk20240623.tex`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) —
   https://creativecommons.org/licenses/by/4.0/ (full legal code:
@@ -105,7 +107,7 @@ Zhenhua Lyu, *Extremal digraphs containing at most $t$ paths of length 2 with th
 - **Modifications / Adaptation Notice**: The Lean 4 formalization modules (`Papers/arxiv_2406_16101.lean`
   and `Papers/arxiv_2406_16101/*.lean`) and companion documentation (`Papers/arxiv_2406_16101/README.md`)
   are an AI-generated adaptation and translation of the
-  mathematical definitions, constructions, lemmas, and proofs of `arXiv:2406.16101v1` into Lean 4
+  mathematical definitions, constructions, lemmas, and proofs of `arXiv:2406.16101v2` into Lean 4
   (contributed under Apache-2.0). No endorsement by, or affiliation with, the original authors or
   copyright holders is implied.
 
@@ -116,12 +118,12 @@ Zhenhua Lyu, *Extremal digraphs containing at most $t$ paths of length 2 with th
 - **Axiomatic foundation**: Proved in Lean 4 (`v4.36.0`) under standard Lean axioms
   (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry` declarations and zero external
   `megatheorem` axioms.
-- **Coverage of `arXiv:2406.16101v1`**: Every compiled definition, digraph construction, lemma, and
+- **Coverage of `arXiv:2406.16101v2`**: Every compiled definition, digraph construction, lemma, and
   theorem in Sections 1 and 2 of `pk20240623.tex` is formalized over canonical finite strict
   directed graphs (`Digraph V` equipped with `Digraph.IsLoopless` and forbidden subdigraph
   `Digraph.multiTwoPath (t + 1)`), building on general extremal digraph infrastructure in
   `PaperLib/Combinatorics/Digraph/Extremal.lean`.
-- **Small-order boundary note (Lemma 3)**: Lemma 3 in `arXiv:2406.16101v1`
+- **Small-order boundary note (Lemma 3)**: Lemma 3 in `arXiv:2406.16101v2`
   states $\mathrm{ex}(n, P_{t+1, 2}) \ge \phi(n, t)$ for $t \ge 2$ and $n \ge t + 6$, whereas
   construction $D_2$ in its proof sets $|U_2| = \lfloor (n - t - 1)/2 \rfloor$ and selects $t$
   predecessors in $U_2$ for each vertex of $U_1$ (requiring $|U_2| \ge t$). `Counterexample.lean`

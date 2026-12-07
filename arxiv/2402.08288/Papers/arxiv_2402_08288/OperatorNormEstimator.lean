@@ -54,7 +54,7 @@ standard Lean axioms.
   `prop:estimation_E_Eperp` Part (1).
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Matrix Set
 open scoped RealInnerProductSpace BigOperators ENNReal NNReal
@@ -135,7 +135,7 @@ private lemma exp_neg_nat_le (k : ℕ) : Real.exp (-(k : ℝ)) ≤ ((2 : ℝ) ^ 
 
 /-- Number of Median-of-Means blocks `max 1 ⌈8 (n + 2)⌉` achieving failure probability
 `≤ exp (-K / 8) ≤ (1 / 4) * exp (-n)`. -/
-noncomputable def traceMoMBlocks (n : ℝ) : ℕ := max 1 (Nat.ceil (8 * (n + 2)))
+@[expose] noncomputable def traceMoMBlocks (n : ℝ) : ℕ := max 1 (Nat.ceil (8 * (n + 2)))
 
 lemma traceMoMBlocks_def (n : ℝ) : traceMoMBlocks n = max 1 (Nat.ceil (8 * (n + 2))) := rfl
 
@@ -143,7 +143,7 @@ lemma traceMoMBlocks_pos (n : ℝ) : 0 < traceMoMBlocks n := by
   rw [traceMoMBlocks_def]; exact lt_of_lt_of_le Nat.zero_lt_one (le_max_left _ _)
 
 /-- Block size `N / traceMoMBlocks n` for the Median-of-Means trace estimator. -/
-noncomputable def traceMoMBlockSize (N : ℕ) (n : ℝ) : ℕ := N / traceMoMBlocks n
+@[expose] noncomputable def traceMoMBlockSize (N : ℕ) (n : ℝ) : ℕ := N / traceMoMBlocks n
 
 lemma traceMoMBlockSize_def (N : ℕ) (n : ℝ) : traceMoMBlockSize N n = N / traceMoMBlocks n := rfl
 
@@ -153,7 +153,7 @@ lemma blockIdx_lt {K N : ℕ} (j : Fin K) (i : Fin (N / K)) : j.1 * (N / K) + i.
   exact lt_of_lt_of_le h1 ((Nat.mul_le_mul_right _ j.2).trans (Nat.mul_div_le N K))
 
 /-- Median-of-Means trace estimator `T̂(x)` applied to squared Euclidean norms `‖x i‖²`. -/
-noncomputable def traceMoMEst {d N : ℕ} (n : ℝ)
+@[expose] noncomputable def traceMoMEst {d N : ℕ} (n : ℝ)
     (x : Fin N → EuclideanSpace ℝ (Fin d)) : ℝ :=
   let K := traceMoMBlocks n
   let b := traceMoMBlockSize N n
@@ -444,7 +444,7 @@ theorem traceMoMEst_compl {d N : ℕ} {μ : Measure (EuclideanSpace ℝ (Fin d))
 
 /-- Trimmed-oracle proxy `λ̂₁(x) = sup_{u ∈ sphereDense d} trimmedOracle (oracleTheta κ) x u` for
 the operator norm `‖Σ‖_{2→2}`. -/
-noncomputable def opNormTrimmedProxy {d N : ℕ} (κ : ℝ)
+@[expose] noncomputable def opNormTrimmedProxy {d N : ℕ} (κ : ℝ)
     (x : Fin N → EuclideanSpace ℝ (Fin d)) : ℝ :=
   sSup ((trimmedOracle (oracleTheta κ) x) '' sphereDense d)
 
@@ -626,11 +626,11 @@ theorem opNormTrimmedProxy_compl {d N : ℕ} (hd : 0 < d) (hN : 0 < N)
 /-! ### 3. Adaptive Operator-Norm Covariance Estimator (`abdalla_nikita_estimator`) -/
 
 /-- First half of an `N`-sample (`N₁ = N / 2`). -/
-def firstHalfSample {α : Type*} {N : ℕ} (x : Fin N → α) : Fin (N / 2) → α :=
+@[expose] def firstHalfSample {α : Type*} {N : ℕ} (x : Fin N → α) : Fin (N / 2) → α :=
   fun i ↦ x ⟨i.1, by omega⟩
 
 /-- Second half of an `N`-sample (`N₂ = N - N / 2`). -/
-def secondHalfSample {α : Type*} {N : ℕ} (x : Fin N → α) : Fin (N - N / 2) → α :=
+@[expose] def secondHalfSample {α : Type*} {N : ℕ} (x : Fin N → α) : Fin (N - N / 2) → α :=
   fun i ↦ x ⟨N / 2 + i.1, by omega⟩
 
 lemma firstHalfSample_def {α : Type*} {N : ℕ} (x : Fin N → α) :
@@ -658,7 +658,7 @@ private lemma measurePreserving_splitSample {α : Type*} [MeasurableSpace α]
 
 /-- Explicit constant `C(κ) = 10000 * (16 * (max κ 1)^4)^6` in Theorem
 `abdalla_nikita_estimator`. -/
-noncomputable def covOpNormConst (κ : ℝ) : ℝ := 10000 * (16 * (max κ 1) ^ 4) ^ 6
+@[expose] noncomputable def covOpNormConst (κ : ℝ) : ℝ := 10000 * (16 * (max κ 1) ^ 4) ^ 6
 
 lemma covOpNormConst_def (κ : ℝ) : covOpNormConst κ = 10000 * (16 * (max κ 1) ^ 4) ^ 6 := rfl
 
@@ -668,13 +668,13 @@ lemma covOpNormConst_pos (κ : ℝ) : 0 < covOpNormConst κ := by
 
 /-- Sample-size threshold `4096 * (max κ 1)^8 * (n + 3)` for engaging the 2-point Catoni PAC-Bayes
 stage of `covOpNormEst`. -/
-noncomputable def covOpNormMinSamples (κ n : ℝ) : ℝ := 4096 * (max κ 1) ^ 8 * (n + 3)
+@[expose] noncomputable def covOpNormMinSamples (κ n : ℝ) : ℝ := 4096 * (max κ 1) ^ 8 * (n + 3)
 
 lemma covOpNormMinSamples_def (κ n : ℝ) :
     covOpNormMinSamples κ n = 4096 * (max κ 1) ^ 8 * (n + 3) := rfl
 
 /-- Split-sample helper for `covOpNormEst` taking the first-half and second-half samples. -/
-noncomputable def covOpNormEstSplit {d N : ℕ} (κ n : ℝ)
+@[expose] noncomputable def covOpNormEstSplit {d N : ℕ} (κ n : ℝ)
     (p : (Fin (N / 2) → EuclideanSpace ℝ (Fin d)) ×
       (Fin (N - N / 2) → EuclideanSpace ℝ (Fin d))) : Matrix (Fin d) (Fin d) ℝ :=
   let κ' := max κ 1; let θ := oracleTheta κ'; let N₁ := N / 2; let N₂ := N - N₁
@@ -704,7 +704,7 @@ lemma covOpNormEstSplit_def {d N : ℕ} (κ n : ℝ)
 estimates `Tr(Σ)` (via Median-of-Means) and `‖Σ‖_{2→2}` (via `trimmedOracle`) on the first half,
 gates out high-effective-rank / small-sample regimes where `0` already achieves the minimax rate,
 and otherwise runs `catoniTwoPointEst` on the second half followed by measurable PSD projection. -/
-noncomputable def covOpNormEst {d N : ℕ} (κ n : ℝ)
+@[expose] noncomputable def covOpNormEst {d N : ℕ} (κ n : ℝ)
     (x : Fin N → EuclideanSpace ℝ (Fin d)) : Matrix (Fin d) (Fin d) ℝ :=
   covOpNormEstSplit κ n (firstHalfSample x, secondHalfSample x)
 
@@ -1186,7 +1186,7 @@ theorem abdalla_zhivotovskiy_covariance_estimator {d N : ℕ} (hd : 0 < d) (hN :
 
 /-- Explicit PSD covariance estimator on `Eᗮ`: applies `covOpNormEst` with `n = log (1 / δ)` to
 the projected sample `i ↦ P_{E^⊥} (x i)` (`main.tex:899-948`). -/
-noncomputable def projCovEstEPerp {d N : ℕ}
+@[expose] noncomputable def projCovEstEPerp {d N : ℕ}
     (E : Submodule ℝ (EuclideanSpace ℝ (Fin d))) (κ : ℝ)
     (x : Fin N → EuclideanSpace ℝ (Fin d)) (δ : ℝ) : Matrix (Fin d) (Fin d) ℝ :=
   covOpNormEst κ (Real.log δ⁻¹) (fun i ↦ Eᗮ.starProjection (x i))
@@ -1219,7 +1219,7 @@ lemma measurable_projCovEstEPerp {d N : ℕ}
 
 /-- Explicit constant `κ₅(κ, κ₄, κ_E) = covOpNormConst κ * κ₄ * √(2 / κ_E + 3)` for Proposition
 `prop:estimation_E_Eperp` Part (1). -/
-noncomputable def estimationEPerpConst (κ κ₄ κE : ℝ) : ℝ :=
+@[expose] noncomputable def estimationEPerpConst (κ κ₄ κE : ℝ) : ℝ :=
   covOpNormConst κ * κ₄ * Real.sqrt (2 / κE + 3)
 
 lemma estimationEPerpConst_def (κ κ₄ κE : ℝ) :

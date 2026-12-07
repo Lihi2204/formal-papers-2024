@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lorenzo Fiaschi, Marco Cococcioni,
    "Informed deep hierarchical classification: a non-standard analysis inspired approach",
-   arXiv:2409.16956 (v1), https://arxiv.org/abs/2409.16956v1. Original paper copyright (c) 2024
+   arXiv:2409.16956 (v2), https://arxiv.org/abs/2409.16956v2. Original paper copyright (c) 2024
    Lorenzo Fiaschi, Marco Cococcioni ("IEEE is credited as copyright holder of the present
    version of the manuscript"), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -31,7 +31,7 @@ import Mathlib.Tactic.Linarith
 
 This module formalizes Sections 4.1–4.2 and the secondary-gradient optimality results of
 Section 4.3 of Lorenzo Fiaschi and Marco Cococcioni, *"Informed deep hierarchical classification:
-a non-standard analysis inspired approach"* (`arXiv:2409.16956v1`), under standard Lean axioms:
+a non-standard analysis inspired approach"* (`arXiv:2409.16956v2`), under standard Lean axioms:
 
 1. **Hierarchical classification datasets and LMOP formulation (Section 4.1)**:
    `TreeHierarchyLabels`, `IsCoherentLabelPath`, `threeLevelBinaryHierarchy`, `singleSampleLoss`,

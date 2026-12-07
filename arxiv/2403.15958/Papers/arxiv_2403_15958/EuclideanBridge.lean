@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohamed Camil Belhadjoudja, Miroslav
    Krstic, Emmanuel Witrant, "Convection-Enabled Boundary Control of a 2D Channel Flow",
-   arXiv:2403.15958 (v1), https://arxiv.org/abs/2403.15958. Original paper copyright (c) 2024
+   arXiv:2403.15958 (v2), https://arxiv.org/abs/2403.15958. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,7 +26,7 @@ This module bridges the canonical coordinate-free Navier-Stokes predicate
 `TauCeti.PDE.IsClassicalNavierStokesOn` on `EuclideanSpace ℝ (Fin 2)` (from
 `PaperLib.Analysis.PDE.IncompressibleFluid`) with the 2D coordinate differential operators
 (`partialX2D`, `partialY2D`, `laplacian2D`, `divergence2D`, `convectionX2D`, `convectionY2D`)
-of Belhadjoudja, Krstic, and Witrant (`arXiv:2403.15958v1`), and provides compact-box `ContDiffOn`
+of Belhadjoudja, Krstic, and Witrant (`arXiv:2403.15958v2`), and provides compact-box `ContDiffOn`
 partial-derivative extraction and Fubini swap lemmas on $[0, L_x] \times [0, L_y]$.
 
 ## Main declarations

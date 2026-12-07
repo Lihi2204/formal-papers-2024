@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrea De Domenico, Ali Farjami, Krishna
    Manoorkar, Alessandra Palmigiano, Mattia Panettiere, Xiaolong Wang, "Obligations and
-   permissions, algebraically", arXiv:2403.03148 (v1), https://arxiv.org/abs/2403.03148. Original
+   permissions, algebraically", arXiv:2403.03148 (v2), https://arxiv.org/abs/2403.03148. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2403_03148.SubordCorrespondence
 # Output Operators and Algebraic Static Positive Permissions (§6.1–§6.2)
 
 This module formalizes Sections 6.1 and 6.2 of *Obligations and permissions, algebraically*
-(`arXiv:2403.03148v1`):
+(`arXiv:2403.03148v2`):
 
 - Section 6.1 (`ssec: characterizing output`): the smallest subordination closures
   `prec_1 .. prec_6`, precontact closures `C_1 .. C_4`, and dual precontact closures `D_1 .. D_4`,
@@ -59,7 +59,7 @@ This module formalizes Sections 6.1 and 6.2 of *Obligations and permissions, alg
 
 ## Source correspondence
 
-- `manuscript.tex` (`arXiv:2403.03148v1`), Sections 6.1–6.2
+- `manuscript.tex` (`arXiv:2403.03148v2`), Sections 6.1–6.2
   (`ssec: characterizing output`, `ssec:algebraizing static permission`): Proposition 6.1
   (`prop:output`), Proposition 6.2 (`prop:output contact`), Proposition 6.3
   (`prop:output dual contact`), Definitions 6.4–6.5 (`def:cross-coherent`), Proposition 6.6, and

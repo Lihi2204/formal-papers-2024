@@ -23,16 +23,16 @@ import Mathlib.Tactic.Ring
 This module formalizes Section 3 of Benjamin J. Clark and Pietro Paparella,
 *Polynomials that preserve nonnegative monomial matrices* (`arXiv:2401.01471v1`):
 
-1. **Permutation-diagonal commutation** (Equation `\eqref{jplemma}`):
+1. **Permutation-diagonal commutation** (Equation (4)):
    $P_\sigma D_x = D_{\sigma(x)} P_\sigma$ and $D_{\sigma(x)} = P_\sigma D_x P_\sigma^\top$.
 2. **Variable-size block direct sums** $\bigoplus_{i=1}^k B_i$: compatibility with matrix
    addition, multiplication, powers, polynomial evaluation, diagonal scaling, and entrywise
    nonnegativity.
 3. **Frobenius normal form for monomial matrices** (Lemma 3.1,
-   Equation `\eqref{fnfmm}`): every monomial matrix $A = D_x P$ of order $n \ge 1$ is
+   Equation (5)): every monomial matrix $A = D_x P$ of order $n \ge 1$ is
    permutationally similar to a block direct sum $\bigoplus_{i=1}^k D_{y_i} C_{n_i} =
    \bigoplus_{i=1}^k K_{y_i}$ where $1 \le k \le n$ and $y = Q^\top x$.
-4. **Arbitrary powers of $K_x$** (Lemma 3.2, Equation `\eqref{Kxpower}`,
+4. **Arbitrary powers of $K_x$** (Lemma 3.2, Equation (6),
    and Remark 3.3):
    $K_x^j = \alpha_x^q \left(\prod_{u=0}^{r-1} D_{\pi^u(x)}\right) C^r = \alpha_x^q K_x^r$ for
    $q = \lfloor j / n \rfloor$ and $r = j \bmod n$.
@@ -40,7 +40,7 @@ This module formalizes Section 3 of Benjamin J. Clark and Pietro Paparella,
 ## Main declarations
 
 * `Papers.arxiv_2401_01471.permMatrix_mul_diagonal`,
-  `Papers.arxiv_2401_01471.diagonal_permAct_eq`: Equation `\eqref{jplemma}`.
+  `Papers.arxiv_2401_01471.diagonal_permAct_eq`: Equation (4).
 * `Papers.arxiv_2401_01471.blockPartitionEquiv`,
   `Papers.arxiv_2401_01471.blockPartitionSlice`,
   `Papers.arxiv_2401_01471.blockDirectSum`: variable-size block direct sum $\bigoplus_{i=1}^k B_i$
@@ -58,11 +58,11 @@ This module formalizes Section 3 of Benjamin J. Clark and Pietro Paparella,
 
 * `monomialmatrices.tex` (`arXiv:2401.01471v1`, Section 3,
   lines 138–214):
-  - Equation `\eqref{jplemma}` (lines 140–143): `permMatrix_mul_diagonal`,
+  - Equation (4) (lines 140–143): `permMatrix_mul_diagonal`,
     `diagonal_permAct_eq`.
-  - Lemma 3.1 (`\label{lem:frobenius_normal_form}`, lines 146–171):
+  - Lemma 3.1 (Equation (5), lines 146–171):
     `exists_permMatrix_frobenius_normal_form`, `exists_monomialMatrix_frobenius_normal_form`.
-  - Lemma 3.2 (`\label{lem:primpower}`, lines 174–207):
+  - Lemma 3.2 (Equation (6), lines 174–207):
     `prefixDiagProd`, `fundamentalMonomial_pow`.
   - Remark 3.3 (lines 210–214): `fundamentalMonomial_pow_of_lt`,
     `fundamentalMonomial_pow_eq_diagonalProd_pow_smul`.
@@ -72,7 +72,7 @@ This module formalizes Section 3 of Benjamin J. Clark and Pietro Paparella,
 None for Section 3.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators Matrix Polynomial
 
@@ -80,7 +80,7 @@ namespace Papers.arxiv_2401_01471
 
 section PermutationDiagonalCommutation
 
-/-- Equation `\eqref{jplemma}`: $P_\sigma D_x = D_{\sigma(x)} P_\sigma$. -/
+/-- Equation (4): $P_\sigma D_x = D_{\sigma(x)} P_\sigma$. -/
 theorem permMatrix_mul_diagonal {n : ℕ} {R : Type*} [CommRing R]
     (σ : Equiv.Perm (Fin n)) (x : Fin n → R) :
     σ.permMatrix R * Matrix.diagonal x = Matrix.diagonal (permAct σ x) * σ.permMatrix R := by
@@ -91,7 +91,7 @@ theorem permMatrix_mul_diagonal {n : ℕ} {R : Type*} [CommRing R]
     ring
   · simp
 
-/-- Equation `\eqref{jplemma}` (conjugation form): $D_{\sigma(x)} = P_\sigma D_x P_\sigma^\top$. -/
+/-- Equation (4) (conjugation form): $D_{\sigma(x)} = P_\sigma D_x P_\sigma^\top$. -/
 theorem diagonal_permAct_eq {n : ℕ} {R : Type*} [CommRing R]
     (σ : Equiv.Perm (Fin n)) (x : Fin n → R) :
     Matrix.diagonal (permAct σ x) = σ.permMatrix R * Matrix.diagonal x * (σ.permMatrix R)ᵀ := by
@@ -104,7 +104,7 @@ section BlockDirectSum
 
 /-- Canonical equivalence between the disjoint union `(Σ i : Fin k, Fin (blockSizes i))` and
 `Fin n` given `hsum : ∑ i : Fin k, blockSizes i = n`. -/
-def blockPartitionEquiv {k n : ℕ} {blockSizes : Fin k → ℕ}
+@[expose] def blockPartitionEquiv {k n : ℕ} {blockSizes : Fin k → ℕ}
     (hsum : ∑ i : Fin k, blockSizes i = n) :
     (Σ i : Fin k, Fin (blockSizes i)) ≃ Fin n :=
   finSigmaFinEquiv.trans (finCongr hsum)
@@ -119,7 +119,7 @@ def blockPartitionSlice {k n : ℕ} {blockSizes : Fin k → ℕ} {α : Type*}
 theorem blockPartitionSlice_apply {k n : ℕ} {blockSizes : Fin k → ℕ} {α : Type*}
     (hsum : ∑ i : Fin k, blockSizes i = n) (y : Fin n → α) (i : Fin k)
     (j : Fin (blockSizes i)) :
-    blockPartitionSlice hsum y i j = y (blockPartitionEquiv hsum ⟨i, j⟩) := rfl
+    blockPartitionSlice hsum y i j = y (blockPartitionEquiv hsum ⟨i, j⟩) := by rfl
 
 /-- Variable-size block direct sum $\bigoplus_{i=1}^k B_i \in \mathsf{M}_n(R)$ of square blocks
 `B i : Matrix (Fin (blockSizes i)) (Fin (blockSizes i)) R` along `blockPartitionEquiv hsum`. -/
@@ -491,7 +491,7 @@ theorem exists_permMatrix_frobenius_normal_form {n : ℕ} (hn : 0 < n) (R : Type
     simp [cyclicPermMatrix_apply]
   · simp [hi]
 
-/-- **Lemma 3.1 (`\label{lem:frobenius_normal_form}`, Equation `\eqref{fnfmm}`)**: Frobenius normal
+/-- **Lemma 3.1 (Equation (5))**: Frobenius normal
 form for monomial matrices. If $A = D_x P_\sigma$ of order $n \ge 1$, then there exist a
 permutation matrix $Q = P_\gamma$ and block sizes $n_1, \ldots, n_k \ge 1$ ($1 \le k \le n$,
 $\sum_{i=1}^k n_i = n$) such that
@@ -534,9 +534,9 @@ theorem exists_monomialMatrix_frobenius_normal_form {n : ℕ} (hn : 0 < n) {R : 
     _ = blockDirectSum hsum
           (fun i ↦ fundamentalMonomial R (blockPartitionSlice hsum (Qᵀ *ᵥ x) i)) := by
           rw [diagonal_mul_blockDirectSum]
-          rfl
+          simp_rw [← fundamentalMonomial_def]
 
-/-- **Lemma 3.1 (`\label{lem:frobenius_normal_form}`, `A ∈ \mathsf{GP}_n` form)**: if
+/-- **Lemma 3.1 (`A ∈ \mathsf{GP}_n` form)**: if
 `A : Matrix (Fin n) (Fin n) R` (`0 < n`) is a monomial matrix (`IsMonomialMatrix A`), then there
 exist a permutation matrix `Q = γ.permMatrix R`, block sizes `n_1, ..., n_k ≥ 1`, and a vector
 `x : Fin n → R` with `A = D_x P` such that `Qᵀ * A * Q = ⨁_{i=1}^k K_{y_i}` where `y = Qᵀ *ᵥ x`.
@@ -550,6 +550,7 @@ theorem IsMonomialMatrix.exists_frobenius_normal_form {n : ℕ} (hn : 0 < n) {R 
       let y := Qᵀ *ᵥ x
       Qᵀ * A * Q =
         blockDirectSum hsum (fun i ↦ fundamentalMonomial R (blockPartitionSlice hsum y i)) := by
+  rw [isMonomialMatrix_iff] at hA
   rcases hA with ⟨x, σ, _, rfl⟩
   obtain ⟨k, hk, blockSizes, hblocks_pos, hsum, γ, hfnf⟩ :=
     exists_monomialMatrix_frobenius_normal_form hn x σ
@@ -567,7 +568,7 @@ def prefixDiagProd {n : ℕ} {R : Type*} [CommRing R] (x : Fin n → R) (r : ℕ
 
 theorem prefixDiagProd_def {n : ℕ} {R : Type*} [CommRing R] (x : Fin n → R) (r : ℕ) :
     prefixDiagProd x r =
-      Matrix.diagonal (fun i : Fin n ↦ ∏ u ∈ Finset.range r, x ((finRotate n ^ u) i)) := rfl
+      Matrix.diagonal (fun i : Fin n ↦ ∏ u ∈ Finset.range r, x ((finRotate n ^ u) i)) := by rfl
 
 @[simp]
 theorem prefixDiagProd_zero {n : ℕ} {R : Type*} [CommRing R] (x : Fin n → R) :
@@ -591,8 +592,8 @@ private lemma cyclicPermMatrix_pow_mul_diagonal {n : ℕ} {R : Type*} [CommRing 
   | zero => simp
   | succ r ih =>
     rw [pow_succ', Matrix.mul_assoc, ih, ← Matrix.mul_assoc, cyclicPermMatrix_def,
-      permMatrix_mul_diagonal, Matrix.mul_assoc, ← cyclicPermMatrix_def]
-    congr 2
+      permMatrix_mul_diagonal, Matrix.mul_assoc, ← cyclicPermMatrix_def, ← permAct_mul,
+      ← pow_succ]
 
 /-- Iterating `finRotate n` `u` times shifts index `i` by `u` modulo `n`. -/
 theorem finRotate_pow_apply_eq_add {n : ℕ} (u : ℕ) (i : Fin n) :
@@ -653,7 +654,7 @@ private lemma prefixDiagProd_self {n : ℕ} {R : Type*} [CommRing R] (x : Fin n 
     exact Equiv.prod_comp eShift x
   · rw [mul_zero]
 
-/-- **Lemma 3.2 (`\label{lem:primpower}`, Equation `\eqref{Kxpower}`)**: for any $x \in R^n$ and
+/-- **Lemma 3.2 (Equation (6))**: for any $x \in R^n$ and
 $j \in \mathbb{N}$, with $q = \lfloor j / n \rfloor$ and $r = j \bmod n$,
 $$K_x^j = \alpha_x^q \left(\prod_{u=0}^{r-1} D_{\pi^u(x)}\right) C_n^r.$$ -/
 theorem fundamentalMonomial_pow {n : ℕ} {R : Type*} [CommRing R] (x : Fin n → R) (j : ℕ) :

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Albrecht, Sebastian Reich, "Parameter
-   estimation for partially observed second-order diffusion processes", arXiv:2406.14738 (v1),
+   estimation for partially observed second-order diffusion processes", arXiv:2406.14738 (v2),
    https://arxiv.org/abs/2406.14738. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,6 +11,7 @@ module
 -/
 
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import TauCeti.Probability.Distributions.Gaussian.Moments
 public import Papers.arxiv_2406_14738.Defs
 
 /-!
@@ -19,18 +20,28 @@ public import Papers.arxiv_2406_14738.Defs
 This module formalizes the nonlinear cubic-damping benchmark and the modified maximum-likelihood
 characterization for partially observed second-order diffusion processes under standard Lean
 axioms, following Jan Albrecht and Sebastian Reich, *Parameter estimation for partially observed
-second-order diffusion processes* (`arXiv:2406.14738v1`).
+second-order diffusion processes* (`arXiv:2406.14738v2`).
 
 ## Main declarations
 
 * `Papers.arxiv_2406_14738.cubicDampingDrift_add_basis`,
+  `Papers.arxiv_2406_14738.integrable_cubicDamping_fisher_of_integrable`,
+  `Papers.arxiv_2406_14738.posDef_fisherInfoMatrix_cubicDamping_of_nondegenerate`,
+  `Papers.arxiv_2406_14738.cubicDamping_ergodicLeastSquares_unique_minimizer_of_nondegenerate`,
+  `Papers.arxiv_2406_14738.cubicDampingGeneratorQuad`,
+  `Papers.arxiv_2406_14738.integrable_cubicDampingGeneratorQuad_of_pow_six`,
+  `Papers.arxiv_2406_14738.cubicDamping_stationary_nondegenerate`,
+  `Papers.arxiv_2406_14738.posDef_fisherInfoMatrix_cubicDamping_of_stationary`,
+  `Papers.arxiv_2406_14738.cubicDamping_ergodicLeastSquares_unique_minimizer_of_stationary`,
   `Papers.arxiv_2406_14738.embedDiag1D`,
   `Papers.arxiv_2406_14738.cubicDampingTestMeasure`,
   `Papers.arxiv_2406_14738.integrable_cubicDamping_fisher`,
   `Papers.arxiv_2406_14738.posDef_fisherInfoMatrix_cubicDamping`,
-  `Papers.arxiv_2406_14738.cubicDamping_ergodicLeastSquares_unique_minimizer`:
-  drift specialization, probability measure witness, Fisher positivity, and unique global
-  minimization of the ergodic least-squares functional for the cubic-damping benchmark.
+  `Papers.arxiv_2406_14738.cubicDamping_ergodicLeastSquares_unique_minimizer`,
+  `Papers.arxiv_2406_14738.cubicDamping_stationary_witness`:
+  drift specialization, general non-degenerate and stationary-measure Fisher positivity and unique
+  ergodic least-squares minimization, and concrete diagonal Gaussian witness for the cubic-damping
+  benchmark.
 * `Papers.arxiv_2406_14738.negLogLikGram`, `Papers.arxiv_2406_14738.negLogLikCross`,
   `Papers.arxiv_2406_14738.hasDerivAt_modifiedNegLogLik_theta_line`,
   `Papers.arxiv_2406_14738.modifiedNegLogLik_sub_of_normalEq`,
@@ -47,9 +58,9 @@ second-order diffusion processes* (`arXiv:2406.14738v1`).
 
 ## Source correspondence
 
-* `draft_v1.tex`, Section 5 (`\label{sec:Numerics}`, lines 340–369): Eq. (38) cubic-damping
+* `draft_v1.tex`, Section 5 (lines 340–369): Eq. (38) cubic-damping
   second-order SDE benchmark and Fisher information positivity.
-* `draft_v1.tex`, Section 6 (`\label{sec:conclusion}`, lines 373–392): Eq. (39) modified
+* `draft_v1.tex`, Section 6 (lines 373–392): Eq. (39) modified
   negative log-likelihood $\mathcal{L}(\theta, \sigma)$, remark
   on line 389 relating Eqs. (39a)–(39b) to the ergodic least-squares functional Eq. (3), and Eq.
   (39c) yielding the diffusion estimator Eq. (33).
@@ -120,7 +131,7 @@ theorem cubicDampingTestMeasure_def :
   rfl
 
 /-- `cubicDampingTestMeasure` is a probability measure. -/
-instance instIsProbabilityMeasureCubicDampingTestMeasure :
+scoped instance instIsProbabilityMeasureCubicDampingTestMeasure :
     IsProbabilityMeasure cubicDampingTestMeasure :=
   ⟨by rw [cubicDampingTestMeasure_def,
     Measure.map_apply measurable_embedDiag1D MeasurableSet.univ,
@@ -142,100 +153,78 @@ private lemma measurable_cubicDamping_fisher_entry :
   rw [hsimp]
   exact ((hcoord.pow_const 3).neg).mul ((hcoord.pow_const 3).neg)
 
-private lemma integrable_pow_six_gaussianReal :
-    Integrable (fun u : ℝ ↦ u ^ 6) (gaussianReal 0 1) := by
-  have hm := (memLp_id_gaussianReal (μ := 0) (v := 1) 6).integrable_norm_rpow
-    (by norm_num) (by norm_num)
-  refine hm.congr (Filter.Eventually.of_forall fun u ↦ ?_)
-  simp only [id_eq, Real.norm_eq_abs, ENNReal.coe_toReal, NNReal.coe_ofNat]
-  rw [show (6 : ℝ) = ((6 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
-  calc |u| ^ 6 = (|u| ^ 2) ^ 3 := by ring
-    _ = (u ^ 2) ^ 3 := by rw [sq_abs]
-    _ = u ^ 6 := by ring
-
-private lemma integrable_cubicDamping_fisher_zero :
-    Integrable
-      (fun z ↦ ((cubicDampingBasis z.1 z.2)ᵀ * cubicDampingBasis z.1 z.2) 0 0)
-      cubicDampingTestMeasure := by
-  rw [cubicDampingTestMeasure_def, integrable_map_measure
-    measurable_cubicDamping_fisher_entry.aestronglyMeasurable measurable_embedDiag1D.aemeasurable]
-  refine integrable_pow_six_gaussianReal.congr (Filter.Eventually.of_forall fun u ↦ ?_)
-  simp [embedDiag1D_def, cubicDampingBasis_apply, Matrix.mul_apply]
+private lemma cubicDamping_fisher_entry_eq_pow_six
+    (z : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1)) :
+    ((cubicDampingBasis z.1 z.2)ᵀ * cubicDampingBasis z.1 z.2) 0 0 = z.2 0 ^ 6 := by
+  simp [cubicDampingBasis_apply, Matrix.mul_apply]
   ring
 
-/-- Entrywise integrability of $F(X, U)^\top F(X, U)$ for `cubicDampingBasis` under
-`cubicDampingTestMeasure`. -/
-theorem integrable_cubicDamping_fisher (i j : Fin 1) :
+/-- Entrywise integrability of $F(X, U)^\top F(X, U)$ for `cubicDampingBasis` under any measure
+`μ` having finite sixth velocity moment $\mathbb{E}_\mu[U^6] < \infty$. -/
+theorem integrable_cubicDamping_fisher_of_integrable
+    {μ : Measure (EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1))}
+    (hInt6 : Integrable (fun z ↦ z.2 0 ^ 6) μ) (i j : Fin 1) :
     Integrable
-      (fun z ↦ ((cubicDampingBasis z.1 z.2)ᵀ * cubicDampingBasis z.1 z.2) i j)
-      cubicDampingTestMeasure := by
+      (fun z ↦ ((cubicDampingBasis z.1 z.2)ᵀ * cubicDampingBasis z.1 z.2) i j) μ := by
   rw [Fin.eq_zero i, Fin.eq_zero j]
-  exact integrable_cubicDamping_fisher_zero
+  exact hInt6.congr (Filter.Eventually.of_forall fun z ↦
+    (cubicDamping_fisher_entry_eq_pow_six z).symm)
 
-private lemma fisherInfoMatrix_cubicDamping_zero_pos :
-    0 < fisherInfoMatrix cubicDampingTestMeasure cubicDampingBasis 0 0 := by
-  rw [fisherInfoMatrix_apply, cubicDampingTestMeasure_def,
-    integral_map measurable_embedDiag1D.aemeasurable
-      measurable_cubicDamping_fisher_entry.aestronglyMeasurable]
-  have hsimp : (fun u : ℝ ↦
-      ((cubicDampingBasis (embedDiag1D u).1 (embedDiag1D u).2)ᵀ *
-        cubicDampingBasis (embedDiag1D u).1 (embedDiag1D u).2) 0 0) =
-      fun u : ℝ ↦ u ^ 6 := by
-    ext u
-    simp [embedDiag1D_def, cubicDampingBasis_apply, Matrix.mul_apply]
-    ring
-  rw [hsimp]
-  have hnonneg : 0 ≤ ∫ u : ℝ, u ^ 6 ∂gaussianReal 0 1 :=
-    integral_nonneg fun u ↦ by positivity
+private lemma fisherInfoMatrix_cubicDamping_zero_pos_of_nondegenerate
+    {μ : Measure (EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1))}
+    (hInt6 : Integrable (fun z ↦ z.2 0 ^ 6) μ)
+    (hNondeg : μ {z | z.2 0 ≠ 0} ≠ 0) :
+    0 < fisherInfoMatrix μ cubicDampingBasis 0 0 := by
+  rw [fisherInfoMatrix_apply]
+  simp_rw [cubicDamping_fisher_entry_eq_pow_six]
+  have hnonneg : 0 ≤ ∫ z, z.2 0 ^ 6 ∂μ := integral_nonneg fun z ↦ by positivity
   refine lt_of_le_of_ne hnonneg (Ne.symm fun hzero ↦ ?_)
-  have hae : (fun u : ℝ ↦ u ^ 6) =ᵐ[gaussianReal 0 1] 0 :=
-    (integral_eq_zero_iff_of_nonneg (fun u ↦ by positivity)
-      integrable_pow_six_gaussianReal).mp hzero
-  have hid0 : (id : ℝ → ℝ) =ᵐ[gaussianReal 0 1] fun _ ↦ (0 : ℝ) := by
-    filter_upwards [hae] with u hu
-    exact (pow_eq_zero_iff (by norm_num)).mp hu
-  have hvar0 : Var[id; gaussianReal 0 1] = 0 := by
-    rw [variance_congr hid0]
-    exact variance_zero _
-  rw [variance_id_gaussianReal] at hvar0
-  norm_num at hvar0
+  have hae : (fun z : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1) ↦ z.2 0 ^ 6) =ᵐ[μ] 0 :=
+    (integral_eq_zero_iff_of_nonneg (fun z ↦ by positivity) hInt6).mp hzero
+  have hae0 : ∀ᵐ z ∂μ, z.2 0 = 0 := by
+    filter_upwards [hae] with z hz
+    exact (pow_eq_zero_iff (by norm_num)).mp hz
+  exact hNondeg (ae_iff.mp hae0)
 
-/-- The Fisher information matrix of `cubicDampingBasis` under `cubicDampingTestMeasure` is
-strictly positive definite, guaranteeing strict convexity of the ergodic least-squares objective
-for the cubic-damping dynamics. -/
-theorem posDef_fisherInfoMatrix_cubicDamping :
-    (fisherInfoMatrix cubicDampingTestMeasure cubicDampingBasis).PosDef := by
+/-- For any measure `μ` on $\mathbb{R}^1 \times \mathbb{R}^1$ with $\mathbb{E}_\mu[U^6] < \infty$
+and $\mu(\{U \ne 0\}) \ne 0$, the Fisher information matrix of `cubicDampingBasis` under `μ` is
+strictly positive definite. -/
+theorem posDef_fisherInfoMatrix_cubicDamping_of_nondegenerate
+    {μ : Measure (EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1))}
+    (hInt6 : Integrable (fun z ↦ z.2 0 ^ 6) μ)
+    (hNondeg : μ {z | z.2 0 ≠ 0} ≠ 0) :
+    (fisherInfoMatrix μ cubicDampingBasis).PosDef := by
   refine Matrix.posDef_iff_dotProduct_mulVec.mpr ⟨?_, fun x hx ↦ ?_⟩
   · rw [Matrix.isHermitian_iff_isSymm]
     ext i j
     rw [Fin.eq_zero i, Fin.eq_zero j]
     rfl
   · have hx0 : x 0 ≠ 0 := fun h ↦ hx (funext fun i ↦ by rw [Fin.eq_zero i, h]; rfl)
-    have hquad : star x ⬝ᵥ fisherInfoMatrix cubicDampingTestMeasure cubicDampingBasis *ᵥ x =
-        fisherInfoMatrix cubicDampingTestMeasure cubicDampingBasis 0 0 * x 0 ^ 2 := by
+    have hquad : star x ⬝ᵥ fisherInfoMatrix μ cubicDampingBasis *ᵥ x =
+        fisherInfoMatrix μ cubicDampingBasis 0 0 * x 0 ^ 2 := by
       simp only [star_trivial, dotProduct, Matrix.mulVec, Fin.sum_univ_one]
       ring
     rw [hquad]
-    exact mul_pos fisherInfoMatrix_cubicDamping_zero_pos (sq_pos_of_ne_zero hx0)
+    exact mul_pos (fisherInfoMatrix_cubicDamping_zero_pos_of_nondegenerate hInt6 hNondeg)
+      (sq_pos_of_ne_zero hx0)
 
 /-- Unique global minimization of `ergodicLeastSquares` at $\theta_\ast$ for the cubic-damping
-dynamics under `cubicDampingTestMeasure`. -/
-theorem cubicDamping_ergodicLeastSquares_unique_minimizer
+dynamics under any measure `μ` with $\mathbb{E}_\mu[U^6] < \infty$ and $\mu(\{U \ne 0\}) \ne 0$. -/
+theorem cubicDamping_ergodicLeastSquares_unique_minimizer_of_nondegenerate
+    {μ : Measure (EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1))}
+    (hInt6 : Integrable (fun z ↦ z.2 0 ^ 6) μ)
+    (hNondeg : μ {z | z.2 0 ≠ 0} ≠ 0)
     {g : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1)}
     {θ_star : EuclideanSpace ℝ (Fin 1)}
     (hg : ∀ x u, g x u =
       cubicDampingDrift x u + Matrix.toEuclideanLin (cubicDampingBasis x u) θ_star) :
-    (∀ θ, ergodicLeastSquares cubicDampingTestMeasure g cubicDampingDrift
-        cubicDampingBasis θ = 0 ↔ θ = θ_star) ∧
+    (∀ θ, ergodicLeastSquares μ g cubicDampingDrift cubicDampingBasis θ = 0 ↔ θ = θ_star) ∧
       (∀ θ, θ ≠ θ_star →
-        ergodicLeastSquares cubicDampingTestMeasure g cubicDampingDrift
-          cubicDampingBasis θ_star <
-        ergodicLeastSquares cubicDampingTestMeasure g cubicDampingDrift
-          cubicDampingBasis θ) := by
+        ergodicLeastSquares μ g cubicDampingDrift cubicDampingBasis θ_star <
+        ergodicLeastSquares μ g cubicDampingDrift cubicDampingBasis θ) := by
   have hval (θ : EuclideanSpace ℝ (Fin 1)) :
-      ergodicLeastSquares cubicDampingTestMeasure g cubicDampingDrift cubicDampingBasis θ =
-        (1 / 2 : ℝ) * fisherInfoMatrix cubicDampingTestMeasure cubicDampingBasis 0 0 *
-          (θ 0 - θ_star 0) ^ 2 := by
+      ergodicLeastSquares μ g cubicDampingDrift cubicDampingBasis θ =
+        (1 / 2 : ℝ) * fisherInfoMatrix μ cubicDampingBasis 0 0 * (θ 0 - θ_star 0) ^ 2 := by
     rw [ergodicLeastSquares_def, fisherInfoMatrix_apply]
     have hpt (z : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1)) :
         ‖g z.1 z.2 - cubicDampingDrift z.1 z.2 -
@@ -257,7 +246,7 @@ theorem cubicDamping_ergodicLeastSquares_unique_minimizer
     simp_rw [hpt]
     rw [integral_mul_const]
     ring
-  have hIpos := fisherInfoMatrix_cubicDamping_zero_pos
+  have hIpos := fisherInfoMatrix_cubicDamping_zero_pos_of_nondegenerate hInt6 hNondeg
   constructor
   · intro θ
     rw [hval θ]
@@ -274,6 +263,264 @@ theorem cubicDamping_ergodicLeastSquares_unique_minimizer
     rw [hval θ_star, hval θ, sub_self, sq, mul_zero, mul_zero]
     have h0ne : θ 0 ≠ θ_star 0 := fun h ↦ hne (by ext i; rw [Fin.eq_zero i]; exact h)
     exact mul_pos (mul_pos (by norm_num) hIpos) (sq_pos_of_ne_zero (sub_ne_zero.mpr h0ne))
+
+/-- Infinitesimal generator action $\mathcal{A}_{\theta_\ast}(x^2 + u^2) =
+u(2x) + (-x + u - \theta_\ast u^3)(2u) + 2 = 2u^2 - 2\theta_\ast u^4 + 2$ for the Section 5
+cubic-damping SDE. -/
+def cubicDampingGeneratorQuad (θ_star : EuclideanSpace ℝ (Fin 1))
+    (z : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1)) : ℝ :=
+  z.2 0 * (2 * z.1 0) + (-z.1 0 + z.2 0 - θ_star 0 * z.2 0 ^ 3) * (2 * z.2 0) + 2
+
+/-- Algebraic simplification of `cubicDampingGeneratorQuad` to $2u^2 - 2\theta_\ast u^4 + 2$. -/
+theorem cubicDampingGeneratorQuad_eq (θ_star : EuclideanSpace ℝ (Fin 1))
+    (z : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1)) :
+    cubicDampingGeneratorQuad θ_star z = 2 * z.2 0 ^ 2 - 2 * θ_star 0 * z.2 0 ^ 4 + 2 := by
+  dsimp only [cubicDampingGeneratorQuad]
+  ring
+
+/-- Any probability measure `μ` with finite sixth velocity moment $\mathbb{E}_\mu[U^6] < \infty$
+has integrable generator action `cubicDampingGeneratorQuad θ_star`. -/
+theorem integrable_cubicDampingGeneratorQuad_of_pow_six
+    {μ : Measure (EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1))}
+    [IsProbabilityMeasure μ] (θ_star : EuclideanSpace ℝ (Fin 1))
+    (hInt6 : Integrable (fun z ↦ z.2 0 ^ 6) μ) :
+    Integrable (cubicDampingGeneratorQuad θ_star) μ := by
+  have h6_meas : AEStronglyMeasurable (fun z ↦ z.2 0 ^ 6) μ := hInt6.aestronglyMeasurable
+  have h2_eq : (fun z : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1) ↦ z.2 0 ^ 2) =
+      fun z ↦ (z.2 0 ^ 6) ^ (1 / 3 : ℝ) := by
+    ext z
+    rw [show z.2 0 ^ 6 = (z.2 0 ^ 2) ^ (3 : ℕ) by ring,
+      ← Real.rpow_natCast (z.2 0 ^ 2) 3, ← Real.rpow_mul (sq_nonneg _)]
+    norm_num
+  have h2_meas : AEStronglyMeasurable
+      (fun z : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1) ↦ z.2 0 ^ 2) μ := by
+    rw [h2_eq]
+    exact (h6_meas.aemeasurable.pow_const _).aestronglyMeasurable
+  have h4_meas : AEStronglyMeasurable
+      (fun z : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1) ↦ z.2 0 ^ 4) μ := by
+    rw [show (fun z : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1) ↦ z.2 0 ^ 4) =
+        fun z ↦ (z.2 0 ^ 2) ^ 2 by ext z; ring]
+    exact h2_meas.pow 2
+  have hgen_meas : AEStronglyMeasurable (cubicDampingGeneratorQuad θ_star) μ := by
+    rw [show cubicDampingGeneratorQuad θ_star =
+        fun z ↦ 2 * z.2 0 ^ 2 - 2 * θ_star 0 * z.2 0 ^ 4 + 2 from
+      funext (cubicDampingGeneratorQuad_eq θ_star)]
+    exact ((h2_meas.const_mul 2).sub (h4_meas.const_mul (2 * θ_star 0))).add
+      aestronglyMeasurable_const
+  have hpow_le (u : ℝ) : u ^ 2 ≤ 1 + u ^ 6 ∧ u ^ 4 ≤ 1 + u ^ 6 := by
+    rcases le_or_gt (u ^ 2) 1 with h | h
+    · refine ⟨by linarith [pow_nonneg (sq_nonneg u) 3], ?_⟩
+      nlinarith [sq_nonneg u, pow_nonneg (sq_nonneg u) 3]
+    · have h24 : u ^ 2 ≤ u ^ 4 := by nlinarith [sq_nonneg u]
+      have h46 : u ^ 4 ≤ u ^ 6 := by
+        rw [show u ^ 6 = u ^ 4 * u ^ 2 by ring]
+        exact le_mul_of_one_le_right (by positivity) h.le
+      exact ⟨by linarith, by linarith⟩
+  have hdom : Integrable (fun z : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1) ↦
+      (2 + 2 * |θ_star 0|) * (1 + z.2 0 ^ 6) + 2) μ :=
+    (((integrable_const (1 : ℝ)).add hInt6).const_mul (2 + 2 * |θ_star 0|)).add
+      (integrable_const 2)
+  refine hdom.mono' hgen_meas (Filter.Eventually.of_forall fun z ↦ ?_)
+  rw [Real.norm_eq_abs, cubicDampingGeneratorQuad_eq]
+  obtain ⟨h26, h46⟩ := hpow_le (z.2 0)
+  have h1 : |2 * z.2 0 ^ 2 - 2 * θ_star 0 * z.2 0 ^ 4 + 2| ≤
+      2 * z.2 0 ^ 2 + 2 * |θ_star 0| * z.2 0 ^ 4 + 2 := by
+    calc |2 * z.2 0 ^ 2 - 2 * θ_star 0 * z.2 0 ^ 4 + 2|
+        ≤ |2 * z.2 0 ^ 2 - 2 * θ_star 0 * z.2 0 ^ 4| + |(2 : ℝ)| := abs_add_le _ _
+      _ ≤ (|2 * z.2 0 ^ 2| + |2 * θ_star 0 * z.2 0 ^ 4|) + |(2 : ℝ)| := by
+          gcongr; exact abs_sub _ _
+      _ = 2 * z.2 0 ^ 2 + 2 * |θ_star 0| * z.2 0 ^ 4 + 2 := by
+          rw [abs_of_nonneg (by positivity : 0 ≤ 2 * z.2 0 ^ 2), abs_mul, abs_mul,
+            abs_of_nonneg (by positivity : (0 : ℝ) ≤ 2),
+            abs_of_nonneg (by positivity : 0 ≤ z.2 0 ^ 4)]
+  nlinarith [abs_nonneg (θ_star 0)]
+
+/-- Any probability measure `μ` satisfying the infinitesimal stationarity identity
+$\mathbb{E}_\mu[\mathcal{A}_{\theta_\ast}(X^2 + U^2)] = 0$ (with integrable generator action)
+for the Section 5 cubic-damping SDE must assign nonzero probability to $\{U \ne 0\}$. -/
+theorem cubicDamping_stationary_nondegenerate
+    {μ : Measure (EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1))}
+    [IsProbabilityMeasure μ] {θ_star : EuclideanSpace ℝ (Fin 1)}
+    (_hInt : Integrable (cubicDampingGeneratorQuad θ_star) μ)
+    (hStat : ∫ z, cubicDampingGeneratorQuad θ_star z ∂μ = 0) :
+    μ {z | z.2 0 ≠ 0} ≠ 0 := by
+  intro hzero
+  have hae0 : ∀ᵐ z ∂μ, z.2 0 = 0 := ae_iff.mpr hzero
+  have hae2 : (fun z ↦ cubicDampingGeneratorQuad θ_star z) =ᵐ[μ] fun _ ↦ (2 : ℝ) := by
+    filter_upwards [hae0] with z hz
+    rw [cubicDampingGeneratorQuad_eq, hz]
+    ring
+  rw [integral_congr_ae hae2, integral_const, probReal_univ, one_smul] at hStat
+  norm_num at hStat
+
+/-- Fisher information matrix positivity for any stationary probability measure `μ` of the
+Section 5 cubic-damping SDE with finite sixth velocity moment $\mathbb{E}_\mu[U^6] < \infty$. -/
+theorem posDef_fisherInfoMatrix_cubicDamping_of_stationary
+    {μ : Measure (EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1))}
+    [IsProbabilityMeasure μ] {θ_star : EuclideanSpace ℝ (Fin 1)}
+    (hInt6 : Integrable (fun z ↦ z.2 0 ^ 6) μ)
+    (hStat : ∫ z, cubicDampingGeneratorQuad θ_star z ∂μ = 0) :
+    (fisherInfoMatrix μ cubicDampingBasis).PosDef :=
+  posDef_fisherInfoMatrix_cubicDamping_of_nondegenerate hInt6
+    (cubicDamping_stationary_nondegenerate
+      (integrable_cubicDampingGeneratorQuad_of_pow_six θ_star hInt6) hStat)
+
+/-- Unique global minimization of `ergodicLeastSquares` at $\theta_\ast$ for any stationary
+probability measure `μ` of the Section 5 cubic-damping SDE with $\mathbb{E}_\mu[U^6] < \infty$. -/
+theorem cubicDamping_ergodicLeastSquares_unique_minimizer_of_stationary
+    {μ : Measure (EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1))}
+    [IsProbabilityMeasure μ]
+    {g : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1)}
+    {θ_star : EuclideanSpace ℝ (Fin 1)}
+    (hInt6 : Integrable (fun z ↦ z.2 0 ^ 6) μ)
+    (hStat : ∫ z, cubicDampingGeneratorQuad θ_star z ∂μ = 0)
+    (hg : ∀ x u, g x u =
+      cubicDampingDrift x u + Matrix.toEuclideanLin (cubicDampingBasis x u) θ_star) :
+    (∀ θ, ergodicLeastSquares μ g cubicDampingDrift cubicDampingBasis θ = 0 ↔ θ = θ_star) ∧
+      (∀ θ, θ ≠ θ_star →
+        ergodicLeastSquares μ g cubicDampingDrift cubicDampingBasis θ_star <
+        ergodicLeastSquares μ g cubicDampingDrift cubicDampingBasis θ) :=
+  cubicDamping_ergodicLeastSquares_unique_minimizer_of_nondegenerate hInt6
+    (cubicDamping_stationary_nondegenerate
+      (integrable_cubicDampingGeneratorQuad_of_pow_six θ_star hInt6) hStat) hg
+
+private lemma integrable_pow_six_gaussianReal :
+    Integrable (fun u : ℝ ↦ u ^ 6) (gaussianReal 0 1) := by
+  have hm := (memLp_id_gaussianReal (μ := 0) (v := 1) 6).integrable_norm_rpow
+    (by norm_num) (by norm_num)
+  refine hm.congr (Filter.Eventually.of_forall fun u ↦ ?_)
+  simp only [id_eq, Real.norm_eq_abs, ENNReal.coe_toReal, NNReal.coe_ofNat]
+  rw [show (6 : ℝ) = ((6 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
+  calc |u| ^ 6 = (|u| ^ 2) ^ 3 := by ring
+    _ = (u ^ 2) ^ 3 := by rw [sq_abs]
+    _ = u ^ 6 := by ring
+
+private lemma integrable_pow_six_cubicDampingTestMeasure :
+    Integrable
+      (fun z : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1) ↦ z.2 0 ^ 6)
+      cubicDampingTestMeasure := by
+  have hmeas : Measurable
+      (fun z : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1) ↦ z.2 0 ^ 6) :=
+    ((continuous_apply 0).measurable.comp
+      ((PiLp.continuous_ofLp 2 (fun _ : Fin 1 ↦ ℝ)).measurable.comp measurable_snd)).pow_const 6
+  rw [cubicDampingTestMeasure_def, integrable_map_measure
+    hmeas.aestronglyMeasurable measurable_embedDiag1D.aemeasurable]
+  refine integrable_pow_six_gaussianReal.congr (Filter.Eventually.of_forall fun u ↦ ?_)
+  simp [embedDiag1D_def]
+
+private lemma nondegenerate_cubicDampingTestMeasure :
+    cubicDampingTestMeasure {z | z.2 0 ≠ 0} ≠ 0 := by
+  intro hzero
+  have hid0 : (id : ℝ → ℝ) =ᵐ[gaussianReal 0 1] fun _ ↦ (0 : ℝ) := by
+    have hmeas : MeasurableSet
+        {z : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1) | z.2 0 = 0} :=
+      isClosed_eq ((continuous_apply 0).comp
+        ((PiLp.continuous_ofLp 2 (fun _ : Fin 1 ↦ ℝ)).comp continuous_snd))
+        continuous_const |>.measurableSet
+    have hcompl : (gaussianReal 0 1) {u : ℝ | u ≠ 0} = 0 := by
+      have hmeas_ne : MeasurableSet
+          {z : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1) | z.2 0 ≠ 0} :=
+        hmeas.compl
+      rw [cubicDampingTestMeasure_def,
+        Measure.map_apply measurable_embedDiag1D hmeas_ne] at hzero
+      simpa [Set.preimage_ofPred_eq, embedDiag1D_def] using hzero
+    exact ae_iff.mpr hcompl
+  have hvar0 : Var[id; gaussianReal 0 1] = 0 := by
+    rw [variance_congr hid0]
+    exact variance_zero _
+  rw [variance_id_gaussianReal] at hvar0
+  norm_num at hvar0
+
+/-- Entrywise integrability of $F(X, U)^\top F(X, U)$ for `cubicDampingBasis` under the concrete
+non-vacuity witness `cubicDampingTestMeasure`. -/
+theorem integrable_cubicDamping_fisher (i j : Fin 1) :
+    Integrable
+      (fun z ↦ ((cubicDampingBasis z.1 z.2)ᵀ * cubicDampingBasis z.1 z.2) i j)
+      cubicDampingTestMeasure :=
+  integrable_cubicDamping_fisher_of_integrable integrable_pow_six_cubicDampingTestMeasure i j
+
+/-- The Fisher information matrix of `cubicDampingBasis` under the concrete witness
+`cubicDampingTestMeasure` is strictly positive definite, witnessing satisfiability of the general
+stationary-measure / non-degenerate Fisher positivity theorem. -/
+theorem posDef_fisherInfoMatrix_cubicDamping :
+    (fisherInfoMatrix cubicDampingTestMeasure cubicDampingBasis).PosDef :=
+  posDef_fisherInfoMatrix_cubicDamping_of_nondegenerate
+    integrable_pow_six_cubicDampingTestMeasure nondegenerate_cubicDampingTestMeasure
+
+/-- Unique global minimization of `ergodicLeastSquares` at $\theta_\ast$ for the cubic-damping
+dynamics under the concrete witness `cubicDampingTestMeasure`. -/
+theorem cubicDamping_ergodicLeastSquares_unique_minimizer
+    {g : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1)}
+    {θ_star : EuclideanSpace ℝ (Fin 1)}
+    (hg : ∀ x u, g x u =
+      cubicDampingDrift x u + Matrix.toEuclideanLin (cubicDampingBasis x u) θ_star) :
+    (∀ θ, ergodicLeastSquares cubicDampingTestMeasure g cubicDampingDrift
+        cubicDampingBasis θ = 0 ↔ θ = θ_star) ∧
+      (∀ θ, θ ≠ θ_star →
+        ergodicLeastSquares cubicDampingTestMeasure g cubicDampingDrift
+          cubicDampingBasis θ_star <
+        ergodicLeastSquares cubicDampingTestMeasure g cubicDampingDrift
+          cubicDampingBasis θ) :=
+  cubicDamping_ergodicLeastSquares_unique_minimizer_of_nondegenerate
+    integrable_pow_six_cubicDampingTestMeasure nondegenerate_cubicDampingTestMeasure hg
+
+/-- Concrete non-vacuity witness for `posDef_fisherInfoMatrix_cubicDamping_of_stationary`:
+at $\theta_\ast = 2/3$, `cubicDampingTestMeasure` has integrable generator action with
+$\mathbb{E}[\mathcal{A}_{2/3}(X^2 + U^2)] = 2(1) - 2(2/3)(3) + 2 = 0$ and strictly positive
+definite Fisher information matrix. -/
+theorem cubicDamping_stationary_witness :
+    let θ_star : EuclideanSpace ℝ (Fin 1) := !₂[2 / 3]
+    Integrable (cubicDampingGeneratorQuad θ_star) cubicDampingTestMeasure ∧
+      ∫ z, cubicDampingGeneratorQuad θ_star z ∂cubicDampingTestMeasure = 0 ∧
+      (fisherInfoMatrix cubicDampingTestMeasure cubicDampingBasis).PosDef := by
+  let θ_star : EuclideanSpace ℝ (Fin 1) := !₂[2 / 3]
+  have hInt : Integrable (cubicDampingGeneratorQuad θ_star) cubicDampingTestMeasure :=
+    integrable_cubicDampingGeneratorQuad_of_pow_six θ_star
+      integrable_pow_six_cubicDampingTestMeasure
+  have hmeas : Measurable (cubicDampingGeneratorQuad θ_star) := by
+    simp_rw [funext (cubicDampingGeneratorQuad_eq θ_star)]
+    have hcoord : Measurable
+        (fun z : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1) ↦ z.2 0) :=
+      (continuous_apply 0).measurable.comp
+        ((PiLp.continuous_ofLp 2 (fun _ : Fin 1 ↦ ℝ)).measurable.comp measurable_snd)
+    exact (((hcoord.pow_const 2).const_mul 2).sub
+      ((hcoord.pow_const 4).const_mul _)).add measurable_const
+  have hint2 : Integrable (fun u : ℝ ↦ u ^ 2) (gaussianReal 0 1) :=
+    (memLp_id_gaussianReal (μ := 0) (v := 1) 2).integrable_sq
+  have hint4 : Integrable (fun u : ℝ ↦ u ^ 4) (gaussianReal 0 1) := by
+    have h4 : (fun u : ℝ ↦ u ^ 4) = fun u ↦ ‖u‖ ^ (4 : ℝ) := by
+      ext u
+      rw [Real.norm_eq_abs, show (4 : ℝ) = ((4 : ℕ) : ℝ) by norm_num, Real.rpow_natCast,
+        show |u| ^ 4 = (|u| ^ 2) ^ 2 by ring, sq_abs]
+      ring
+    rw [h4]
+    exact (memLp_id_gaussianReal (μ := 0) (v := 1) 4).integrable_norm_rpow
+      (by norm_num) (by norm_num)
+  have hStat : ∫ z, cubicDampingGeneratorQuad θ_star z ∂cubicDampingTestMeasure = 0 := by
+    rw [cubicDampingTestMeasure_def,
+      integral_map measurable_embedDiag1D.aemeasurable hmeas.aestronglyMeasurable]
+    have hsimp : (fun u : ℝ ↦ cubicDampingGeneratorQuad θ_star (embedDiag1D u)) =
+        fun u ↦ 2 * u ^ 2 - (4 / 3 : ℝ) * u ^ 4 + 2 := by
+      ext u
+      rw [cubicDampingGeneratorQuad_eq]
+      change 2 * u ^ 2 - 2 * (2 / 3 : ℝ) * u ^ 4 + 2 = 2 * u ^ 2 - (4 / 3 : ℝ) * u ^ 4 + 2
+      ring
+    have hint2_mul : Integrable (fun u : ℝ ↦ 2 * u ^ 2) (gaussianReal 0 1) := hint2.const_mul 2
+    have hint4_mul : Integrable (fun u : ℝ ↦ (4 / 3 : ℝ) * u ^ 4) (gaussianReal 0 1) :=
+      hint4.const_mul (4 / 3)
+    rw [hsimp, MeasureTheory.integral_add (f := fun u : ℝ ↦ 2 * u ^ 2 - (4 / 3 : ℝ) * u ^ 4)
+        (g := fun _ : ℝ ↦ (2 : ℝ)) (hint2_mul.sub hint4_mul) (integrable_const 2),
+      MeasureTheory.integral_sub (f := fun u : ℝ ↦ 2 * u ^ 2)
+        (g := fun u : ℝ ↦ (4 / 3 : ℝ) * u ^ 4) hint2_mul hint4_mul,
+      integral_const_mul, integral_const_mul, integral_const, probReal_univ, one_smul]
+    have h2 := TauCeti.Probability.integral_sq_gaussianReal 0 1
+    have h4 := TauCeti.Probability.integral_sub_pow_four_gaussianReal 0 1
+    simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, add_zero,
+      NNReal.coe_one, sub_zero, one_pow, mul_one] at h2 h4
+    rw [h2, h4]
+    norm_num
+  exact ⟨hInt, hStat, posDef_fisherInfoMatrix_cubicDamping_of_stationary
+    integrable_pow_six_cubicDampingTestMeasure hStat⟩
 
 end CubicDamping
 

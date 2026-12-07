@@ -1,7 +1,9 @@
 # A Note on the Cuntz Algebra Automorphisms
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Junyao Pan, *"A note on the Cuntz algebra automorphisms"*
-(`arXiv:2412.20318v1`; *Israel Journal of Mathematics*, 2025, DOI
+(`arXiv:2412.20318v2`; *Israel Journal of Mathematics*, 2025, DOI
 `10.1007/s11856-025-2851-x`).
 
 ## Source & Attribution
@@ -9,7 +11,7 @@ Formalization in Lean 4 of Junyao Pan, *"A note on the Cuntz algebra automorphis
 - **Title**: *A note on the Cuntz algebra automorphisms*
 - **Author(s)**: Junyao Pan
 - **Copyright**: Copyright © 2025 Junyao Pan (retained under CC BY 4.0).
-- **Source**: [arXiv:2412.20318v1](https://arxiv.org/abs/2412.20318) (`arXiv:2412.20318v1`);
+- **Source**: [arXiv:2412.20318v2](https://arxiv.org/abs/2412.20318) (`arXiv:2412.20318v2`);
   published in *Israel Journal of Mathematics* (2025-11-18), DOI
   [10.1007/s11856-025-2851-x](https://doi.org/10.1007/s11856-025-2851-x)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) —
@@ -24,7 +26,7 @@ Formalization in Lean 4 of Junyao Pan, *"A note on the Cuntz algebra automorphis
 
 ## Scope
 
-All combinatorial definitions, lemmas, and theorems in `arXiv:2412.20318v1` are formalized and
+All combinatorial definitions, lemmas, and theorems in `arXiv:2412.20318v2` are formalized and
 proved unconditionally in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`), with zero `sorry`s and no additional axioms.
 

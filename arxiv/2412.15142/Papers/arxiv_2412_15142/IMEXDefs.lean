@@ -46,12 +46,12 @@ IMEX general linear methods (`IMEXGLMMethod`) for `arXiv:2412.15142v1` under sta
 ## Source correspondence
 
 - `SSP_MDRKreview.tex` (`arXiv:2412.15142v1`):
-  - `\label{iMDRK}`, `\label{coef}`: `ImplicitMDRKMethod`.
-  - `\label{IMEX-RK}`, `\label{coefIMEX}`: `IMEXMDRKMethod`.
-  - `\label{IMEX-GLM}`, `\label{coefIMEXGLM}`: `IMEXGLMMethod`.
-  - `\label{sec:OC-IMEXMD}` (Appendix B): `IMEXMDRKMethod.Ahat`–`cdot`,
+  - Eq. (27), Eq. (29): `ImplicitMDRKMethod`.
+  - Eq. (34), Eq. (36): `IMEXMDRKMethod`.
+  - Eq. (39), Eq. (42): `IMEXGLMMethod`.
+  - Appendix B (lines 1657–1689): `IMEXMDRKMethod.Ahat`–`cdot`,
     `IMEXMDRKMethod.IsOrderOne`–`Three`, `imexOrderTwoMaxResidual`, `imexOrderThreeMaxResidual`.
-  - `\label{sec:OC-IMEXGLM}` (Appendix C): `IMEXGLMMethod.ellVec`, `IMEXGLMMethod.Tmat`–`bdot`,
+  - Appendix C (lines 1690–1800): `IMEXGLMMethod.ellVec`, `IMEXGLMMethod.Tmat`–`bdot`,
     `IMEXGLMMethod.IsOrderOne`–`Three`, `glmOrderTwoMaxResidual`, `glmOrderThreeMaxResidual`.
 
 ## Formalization Notes

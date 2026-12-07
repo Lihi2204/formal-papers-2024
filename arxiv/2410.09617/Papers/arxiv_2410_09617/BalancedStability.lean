@@ -20,15 +20,14 @@ import Mathlib.Tactic.Positivity
 /-!
 # Balancing Dichotomy and Unconditional Stability Transfer for Balanced Parameters
 
-Formalization of Claim 4.4 (`\label{ght}`) and the resulting unconditional weak `k`-ESS-stability
-transfer for balanced graph parameters on arbitrary suitable partitions from Section 4 of Dániel
-Gerbner, Hilal Hama Karim, and Gaurav Kucheriya, *On Turán-type problems and the abstract chromatic
-number* (`main.tex`, lines 327–341), proved under standard Lean
-axioms.
+Formalization of Claim 4.3 and the resulting unconditional weak `k`-ESS-stability transfer for
+balanced graph parameters on arbitrary suitable partitions from Section 4 of Dániel Gerbner, Hilal
+Hama Karim, and Gaurav Kucheriya, *On Turán-type problems and the abstract chromatic number*
+(`main.tex`, lines 327–341), proved under standard Lean axioms.
 
 ## Main declarations
 
-- **Claim 4.4 (`Papers.«arxiv-2410.09617»`)**:
+- **Claim 4.3 (`Papers.«arxiv-2410.09617»`)**:
   `GraphParameter.IsBalancedForWithExp.exists_minPart_or_improve`,
   `GraphParameter.IsBalancedForWithExp.eventually_realMinPart_of_editDist_littleO`.
 - **Unconditional weak `k`-ESS-stability transfer**:
@@ -37,7 +36,7 @@ axioms.
 ## Source correspondence
 
 Corresponds to `main.tex` (in `Papers.«arxiv-2410.09617»`):
-- Lines 331–341 (`Claim 4.4` `\label{ght}`):
+- Lines 331–341 (`Claim 4.3`):
   `GraphParameter.IsBalancedForWithExp.exists_minPart_or_improve`,
   `GraphParameter.IsBalancedForWithExp.eventually_realMinPart_of_editDist_littleO`,
   `GraphParameter.IsBalancedForNonneg.isWeaklyESSStableWrt_of_isSuitable`.
@@ -135,11 +134,11 @@ private lemma exists_step_gap {P : ℕ → Prop} {m : ℕ} (hm : 1 ≤ m) (h0 : 
       · exact False.elim (hPm h0)
       · obtain ⟨j, hj, hPj, hPj1⟩ := ih (by omega) hPm; exact ⟨j, Nat.lt_succ_of_lt hj, hPj, hPj1⟩
 
-/-- **Balancing dichotomy (core of Claim 4.4 `\label{ght}`)**: if `h` is balanced for `k ≥ 3` with
-exponent `a`, then there exist constants `ε > 0` and `δ > 0` such that for all sufficiently
-large `n`, every `n`-vertex complete `(k - 1)`-partite graph `T` either already has all parts of
-size at least `ε * n`, or admits an `n`-vertex complete `(k - 1)`-partite graph `T'` with all parts
-of size at least `ε * n` and `h T + δ * n ^ (a + 2) ≤ h T'`. -/
+/-- **Balancing dichotomy (core of Claim 4.3)**: if `h` is balanced for `k ≥ 3` with exponent
+`a`, then there exist constants `ε > 0` and `δ > 0` such that for all sufficiently large `n`, every
+`n`-vertex complete `(k - 1)`-partite graph `T` either already has all parts of size at least
+`ε * n`, or admits an `n`-vertex complete `(k - 1)`-partite graph `T'` with all parts of size at
+least `ε * n` and `h T + δ * n ^ (a + 2) ≤ h T'`. -/
 theorem GraphParameter.IsBalancedForWithExp.exists_minPart_or_improve {h : GraphParameter}
     {k : ℕ} {a : ℝ} (hBal : h.IsBalancedForWithExp k a) (hk : 3 ≤ k) :
     ∃ (ε δ : ℝ), 0 < ε ∧ 0 < δ ∧ ∀ᶠ n in atTop, ∀ T : SimpleGraph (Fin n),
@@ -419,7 +418,7 @@ theorem GraphParameter.IsBalancedForWithExp.exists_minPart_or_improve {h : Graph
       have := hd_pos j; have := hμ_pos j; positivity
     linarith
 
-/-- **Claim 4.4 (`\label{ght}`)**: for a balanced parameter `h` (`a ≥ 0`, `k ≥ 3`) and any suitable
+/-- **Claim 4.3**: for a balanced parameter `h` (`a ≥ 0`, `k ≥ 3`) and any suitable
 partition `P` of abstract chromatic number `k`, if `G n` is an extremal allowed sequence and
 `T n` is a sequence of complete `(k - 1)`-partite graphs within `o(n ^ 2)` edge edits of `G n`,
 then `T n` eventually has minimum part size at least `ε * n` for some constant `ε > 0`. -/

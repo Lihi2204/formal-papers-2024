@@ -41,7 +41,7 @@ axioms.
 ## Source correspondence
 
 - `paper.tex` (`arXiv:2405.15532v1`):
-  Section 3 (`\label{S3}`, Theorems 1 and 2), Section 5 (`\label{S5}`), Section 7.1 (Theorem 5).
+  Section 3 (Theorems 1 and 2), Section 5, Section 7.1 (Theorem 5).
 
 ## Formalization notes
 

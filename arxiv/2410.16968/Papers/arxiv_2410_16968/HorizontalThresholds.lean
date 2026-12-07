@@ -26,7 +26,7 @@ Formalizes the exact single-threshold phase transitions for binary ($\sigma = 2$
 $w = 17$) and decimal ($\sigma = 10$, threshold $w = 30$) alphabets, combining finite-range
 certified `primCount` sign checks with the analytic asymptotic tail of `deltaDev_bigw_bounds`,
 from Section 3.3 of Shay Golan and Arseny M. Shur, *Expected Density of Random Minimizers*
-(`arXiv:2410.16968v1`, `CC BY 4.0`), under standard Lean axioms.
+(`arXiv:2410.16968v2`, `CC BY 4.0`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -39,7 +39,7 @@ from Section 3.3 of Shay Golan and Arseny M. Shur, *Expected Density of Random M
 ## Source correspondence
 
 Corresponds to `arxiv.tex` (Section 3.3, lines 599–666,
-`arXiv:2410.16968v1`): `\label{r:transit}`, and `\label{tbl:10ary}`.
+`arXiv:2410.16968v2`): `\label{r:transit}`, and `\label{tbl:10ary}`.
 
 ## Formalization Notes
 

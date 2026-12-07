@@ -43,7 +43,7 @@ clique number `3` and chromatic number `6 = optChiBound 3`.
 
 - **Section 1, line 88**: definition of `coSchlafliGraph` as the complement of the 16-regular
   Schläfli graph on 27 vertices.
-- **Section 1, line 137 (`\label{optchrombd}`, `k = 3`)**: `coSchlafliGraph` attains
+- **Section 1, Corollary 2 (line 137, `k = 3`)**: `coSchlafliGraph` attains
   `ω(G₃) = 3` and `χ(G₃) = 6 = φ(3)` inside the `(P₂ + P₃, gem)`-free class.
 
 ## Formalization Notes

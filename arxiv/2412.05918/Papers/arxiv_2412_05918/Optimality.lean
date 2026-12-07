@@ -18,9 +18,9 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 /-!
-# Optimality Analysis and Section 5 Counterexamples (`arXiv:2412.05918v1`)
+# Optimality Analysis and Section 5 Counterexamples (`arXiv:2412.05918v2`)
 
-This module formalizes Section 5 and Appendix A of Yuan–Yuan–Sun (`arXiv:2412.05918v1`),
+This module formalizes Section 5 and Appendix A of Yuan–Yuan–Sun (`arXiv:2412.05918v2`),
 proving the sound optimality implication (`\label{theo:optimality}` part (i)) and providing
 standard-Lean-axioms formal disproofs of the three irreparably false Section 5 claims alongside a
 concrete standing-hypothesis non-vacuity witness.
@@ -54,7 +54,7 @@ concrete standing-hypothesis non-vacuity witness.
 
 ## Formalization Notes
 
-Three compiled claims in Section 5 (`arXiv:2412.05918v1`) are irreparably false under all
+Three compiled claims in Section 5 (`arXiv:2412.05918v2`) are irreparably false under all
 standing and local hypotheses:
 1. `\label{lemma:rhobounded}`: `-‖x‖_{[s]}` fails locally `ρ`-bounded nonconvexity at the SIT
    CWS-point `basisVec 0` for every finite `ρ : ℝ`, even restricted to `sitFeasible 3`.

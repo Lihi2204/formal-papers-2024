@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted from: Hongnan Chen, Fenglin Huang, Sihui Zhang, "On the length of an
-   arithmetic progression of the form 3^x+2^y", arXiv:2401.14125 (2024-01-25),
-   https://arxiv.org/abs/2401.14125. Copyright (c) 2024 the authors, licensed
+   arithmetic progression of the form 3^x+2^y", arXiv:2401.14125v1 (2024-01-25),
+   https://arxiv.org/abs/2401.14125v1. Copyright (c) 2024 the authors, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/, legalcode:
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without
    warranties (Section 5). Modifications: AI-generated Lean 4 formalization
@@ -37,7 +37,7 @@ standard axioms, together with a concrete length-`6` sharpness witness below `19
 ## Source correspondence
 
 * `On-the-length-of-an-arithmetic-progression.tex`
-  (`arXiv:2401.14125`), Section 2 (line 97) and Appendix A (Figure 1):
+  (`arXiv:2401.14125v1`), Section 2 (line 97) and Appendix A (Figure 1):
   `Papers.arxiv_2401_14125.not_existsThreePowAddTwoPowAP_seven_of_lt_19683`,
   `Papers.arxiv_2401_14125.nine_le_log_three_of_ap7`, and
   `Papers.arxiv_2401_14125.existsThreePowAddTwoPowAP_six_lt_19683`.

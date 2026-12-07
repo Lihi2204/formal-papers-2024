@@ -34,7 +34,7 @@ Regularization Using Linear Denoisers"* (`arXiv:2411.01027v1`).
 - `Papers.arxiv_2411_01027.IsSymmContractionMatrix`: symmetric real matrices `W` with spectrum in
   `[0, 1]`.
 - `Papers.arxiv_2411_01027.symmDenoiserReg`: the extended-real quadratic regularizer
-  `φ_W(x) = (1 / 2) xᵀ W† (I - W) x + ι_{R(W)}(x)` (`\eqref{formula_prox}`).
+  `φ_W(x) = (1 / 2) xᵀ W† (I - W) x + ι_{R(W)}(x)` (Eq. (5)).
 - `Papers.arxiv_2411_01027.isProperPotential_symmDenoiserReg`,
   `Papers.arxiv_2411_01027.lowerSemicontinuous_symmDenoiserReg`,
   `Papers.arxiv_2411_01027.convex_epigraph_symmDenoiserReg`: verification that `φ_W ∈ Γ₀(ℝⁿ)`.
@@ -49,9 +49,8 @@ Regularization Using Linear Denoisers"* (`arXiv:2411.01027v1`).
 
 - `mansucript.tex`, Definition 2.1: `VariationalAnalysis.proximalOp` and
   `TauCeti.moreauYosidaResolvent` on `EuclideanSpace ℝ (Fin n)`.
-- `mansucript.tex`, Proposition 2.1 (`\label{prop:formula_prox}`, `\eqref{formula_prox}`, and
-  Appendix 6.1): `symmDenoiserReg`, `mulVec_mem_moreauYosidaResolvent_symmDenoiserReg`,
-  `proximalOp_symmDenoiserReg`.
+- `mansucript.tex`, Proposition 2.1 (Eq. (5) and Appendix 6.1): `symmDenoiserReg`,
+  `mulVec_mem_moreauYosidaResolvent_symmDenoiserReg`, `proximalOp_symmDenoiserReg`.
 - `mansucript.tex`, Theorem 2.1:
   `isProximalOp_iff_isSymmContractionMatrix`.
 
@@ -60,7 +59,7 @@ Regularization Using Linear Denoisers"* (`arXiv:2411.01027v1`).
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology
 open scoped Matrix NNReal InnerProductSpace RealInnerProductSpace
@@ -82,7 +81,7 @@ def IsSymmContractionMatrix (W : Matrix (Fin n) (Fin n) ℝ) : Prop :=
 /-- Definitional unfolding of `IsSymmContractionMatrix`. -/
 theorem isSymmContractionMatrix_def (W : Matrix (Fin n) (Fin n) ℝ) :
     IsSymmContractionMatrix W =
-      ∃ hW : W.IsHermitian, ∀ i : Fin n, 0 ≤ hW.eigenvalues i ∧ hW.eigenvalues i ≤ 1 :=
+      ∃ hW : W.IsHermitian, ∀ i : Fin n, 0 ≤ hW.eigenvalues i ∧ hW.eigenvalues i ≤ 1 := by
   rfl
 
 /-- Logical equivalence characterizing `IsSymmContractionMatrix`. -/
@@ -280,7 +279,7 @@ section QuadraticRegularizer
 variable {n : ℕ}
 
 /-- The extended-real convex regularizer associated to a symmetric linear denoiser `W`
-(`\eqref{formula_prox}`):
+(Eq. (5)):
 `φ_W(x) = (1 / 2) xᵀ W† (I - W) x + ι_{R(W)}(x)`. -/
 noncomputable def symmDenoiserReg (W : Matrix (Fin n) (Fin n) ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : EReal :=
@@ -293,7 +292,7 @@ theorem symmDenoiserReg_def (W : Matrix (Fin n) (Fin n) ℝ) (x : EuclideanSpace
     symmDenoiserReg W x =
       (((1 / 2 : ℝ) * ⟪x, (W.pinv * (1 - W)).toEuclideanLin x⟫_ℝ : ℝ) : EReal) +
         VariationalAnalysis.charIndicator
-          (LinearMap.range W.toEuclideanLin : Set (EuclideanSpace ℝ (Fin n))) x :=
+          (LinearMap.range W.toEuclideanLin : Set (EuclideanSpace ℝ (Fin n))) x := by
   rfl
 
 /-- Evaluation of `symmDenoiserReg W x` when `x ∈ range W.toEuclideanLin`. -/
@@ -413,7 +412,7 @@ theorem convex_epigraph_symmDenoiserReg {W : Matrix (Fin n) (Fin n) ℝ}
   dsimp only [M] at hquad hnonneg
   linarith
 
-/-- **Proposition 2.1 (`\label{prop:formula_prox}`, resolvent form)**: for a symmetric contraction
+/-- **Proposition 2.1 (resolvent form)**: for a symmetric contraction
 matrix `W`, `W.toEuclideanLin x` belongs to `TauCeti.moreauYosidaResolvent (symmDenoiserReg W) 1 x`.
 Follows Appendix 6.1 via `0 ∈ ∂h(W x)` using `mem_moreauYosidaResolvent_of_mem_subdifferential`. -/
 theorem mulVec_mem_moreauYosidaResolvent_symmDenoiserReg {W : Matrix (Fin n) (Fin n) ℝ}
@@ -479,7 +478,7 @@ theorem mulVec_mem_moreauYosidaResolvent_symmDenoiserReg {W : Matrix (Fin n) (Fi
   rw [real_inner_comm] at horth
   linarith
 
-/-- **Proposition 2.1 (`\label{prop:formula_prox}`, proximal operator form)**: for every symmetric
+/-- **Proposition 2.1 (proximal operator form)**: for every symmetric
 contraction matrix `W`,
 `VariationalAnalysis.proximalOp (symmDenoiserReg W) 1 = W.toEuclideanLin`. -/
 theorem proximalOp_symmDenoiserReg {W : Matrix (Fin n) (Fin n) ℝ}
@@ -521,7 +520,7 @@ theorem isLinearProximalMatrix_def (W : Matrix (Fin n) (Fin n) ℝ) :
         LowerSemicontinuous φ ∧
         Convex ℝ {p : EuclideanSpace ℝ (Fin n) × ℝ | φ p.1 ≤ (p.2 : EReal)} ∧
         ∀ x : EuclideanSpace ℝ (Fin n),
-          VariationalAnalysis.proximalOp φ 1 x = W.toEuclideanLin x :=
+          VariationalAnalysis.proximalOp φ 1 x = W.toEuclideanLin x := by
   rfl
 
 /-- Helper: if `W.toEuclideanLin` is the gradient of a scalar function `g` at every point, then
@@ -590,7 +589,7 @@ private lemma isHermitian_of_forall_hasGradientAt {W : Matrix (Fin n) (Fin n) �
     Finset.sum_ite_eq'] at h1
   exact h1.symm
 
-/-- **Theorem 2.1 (`\label{Moreau}`, Moreau's linear proximal theorem)**: a linear operator `W` on
+/-- **Theorem 2.1 (Moreau's linear proximal theorem)**: a linear operator `W` on
 `(ℝⁿ, ⟨·, ·⟩₂)` is a proximal operator of a proper, lower semicontinuous, convex functional if and
 only if `W ∈ 𝕊ⁿ` and `σ(W) ⊂ [0, 1]`. -/
 theorem isProximalOp_iff_isSymmContractionMatrix (W : Matrix (Fin n) (Fin n) ℝ) :

@@ -13,6 +13,8 @@ module
 
 public import PaperLib.Combinatorics.SimpleGraph.MaxAverageDegree
 public import Papers.arxiv_2407_07424.Defs
+public import Papers.arxiv_2407_07424.OneSaturatedClaims13to15
+import Mathlib.Tactic.FinCases
 
 /-!
 # Subdivision Link, Maximum Average Degree Bound, and Sharpness Witnesses for `arXiv:2407.07424`
@@ -34,15 +36,15 @@ Subcubic Graphs* (`arXiv:2407.07424`, *Discrete Mathematics*, 2025):
    (`averageDegree_subdividedPrismGraph`), and satisfies
    `30 / 11 < subdividedPrismGraph.maxAverageDegree`
    (`thirty_div_eleven_lt_maxAverageDegree_subdividedPrismGraph`).
-3. **Figure 1 (`\label{fig2}`, `arXiv:2407.07424`, lines 161–205 & 536)**:
+3. **Figure 1 (`arXiv:2407.07424`, lines 161–205 & 536)**:
    `fig2LeftGraph` is `1`-saturated subcubic (`isSaturatedSubcubic_fig2LeftGraph_one`) and not
    `(1, 1, 4, 4)`-packing colorable (`not_isPackingColorable_fig2LeftGraph_1144`);
    `fig2RightGraph` is `(3, 2)`-saturated subcubic (`isHeavySaturatedSubcubic_fig2RightGraph_two`)
    and not `(1, 1, 3, 3)`-packing colorable (`not_isPackingColorable_fig2RightGraph_1133`).
-4. **Figure 3 (`\label{Fig:1sat}`, `arXiv:2407.07424`, lines 425–445)**:
+4. **Figure 3 (`arXiv:2407.07424`, lines 425–445)**:
    `fig3Graph` is `1`-saturated subcubic (`isSaturatedSubcubic_fig3Graph_one`) and not
    `(1, 2, 2, 2)`-packing colorable (`not_isPackingColorable_fig3Graph_1222`).
-5. **Figure 4 (`\label{Fig1}`, `arXiv:2407.07424`, lines 476–528)**:
+5. **Figure 4 (`arXiv:2407.07424`, lines 476–528)**:
    `fig4LeftGraph` and `fig4RightGraph` are `(3, 0)`-saturated subcubic
    (`isHeavySaturatedSubcubic_fig4LeftGraph_zero`, `isHeavySaturatedSubcubic_fig4RightGraph_zero`),
    `(1, 2^4)`-packing colorable (`isPackingColorable_fig4LeftGraph_12222`,
@@ -55,9 +57,14 @@ Subcubic Graphs* (`arXiv:2407.07424`, *Discrete Mathematics*, 2025):
    `subdivisionGraph (completeGraph (Fin 4))` ($S(K_4)$) is `0`-saturated subcubic
    (`isSaturatedSubcubic_subdivision_completeGraph_four_zero`) and not `(1, 2, 2)`-packing
    colorable (`not_isPackingColorable_subdivision_completeGraph_four_122`).
+7. **Section 2 Claim 4(3) and Claim 2 sharpness witness (`arXiv:2407.07424`, lines 327 & 365)**:
+   `claim14CexGraph` (`Fin 12`), with `claim14CexS = {1, 2, 5, 9}` and `claim14CexB = {3, 4}`,
+   proves that a `3`-sib (`3`) of a `γ`-maximizing bad set can lie at distance `3` from a mid
+   bad `3`-vertex (`0`), and that the `IsP12Vertex` hypothesis in `badSibling_adj_of_ne` is sharp
+   (`errata_claim14_part3_counterexample`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_07424
 
@@ -542,7 +549,7 @@ theorem thirty_div_eleven_lt_maxAverageDegree_subdividedPrismGraph :
 
 end SubdividedPrism
 
-/-! ### 4. Figure 1 (`\label{fig2}`, `arXiv:2407.07424`, lines 161–205 & 536) -/
+/-! ### 4. Figure 1 (`arXiv:2407.07424`, lines 161–205 & 536) -/
 
 section Figure1
 
@@ -747,7 +754,7 @@ theorem not_isPackingColorable_fig2RightGraph_1133 :
 
 end Figure1
 
-/-! ### 5. Figure 3 (`\label{Fig:1sat}`, `arXiv:2407.07424`, lines 425–445) -/
+/-! ### 5. Figure 3 (`arXiv:2407.07424`, Section 2) -/
 
 section Figure3
 
@@ -763,7 +770,7 @@ theorem not_isPackingColorable_fig3Graph_1222 :
 
 end Figure3
 
-/-! ### 6. Figure 4 (`\label{Fig1}`, `arXiv:2407.07424`, lines 476–528) -/
+/-! ### 6. Figure 4 (`arXiv:2407.07424`, Section 3) -/
 
 section Figure4
 
@@ -989,5 +996,440 @@ theorem not_isPackingColorable_subdivision_completeGraph_four_122 :
   omega
 
 end Table1Witnesses
+
+/-! ### 8. Claim 4(3) and `IsP12Vertex` Sharpness Witness (`claim14CexGraph` on `Fin 12`) -/
+
+section Claim14Part3Counterexample
+
+/-- Decidable adjacency for `claim14CexGraph`. -/
+local instance instDecidableRelClaim14Cex : DecidableRel claim14CexGraph.Adj :=
+  instDecidableRelGraphOfEdges _
+
+/-- Optimal independent set `{1, 2, 5, 9}` in `claim14CexGraph` (`Fin 12`). -/
+@[expose] def claim14CexS : Finset (Fin 12) := {1, 2, 5, 9}
+
+/-- `γ`-maximizing bad set `{3, 4}` in `claim14CexGraph` (`Fin 12`). -/
+@[expose] def claim14CexB : Finset (Fin 12) := {3, 4}
+
+private lemma claim14Cex_isSat : IsSaturatedSubcubic claim14CexGraph 1 :=
+  isSaturatedSubcubic_fin_of_card_filter (by decide) (by decide)
+
+private lemma claim14Cex_connected : claim14CexGraph.Connected := by
+  refine ⟨fun u v ↦ ?_⟩
+  have hreach0 : ∀ x : Fin 12, claim14CexGraph.Reachable 0 x := by
+    intro x
+    fin_cases x
+    · exact Reachable.refl 0
+    · exact Adj.reachable (by decide)
+    · exact (Adj.reachable (by decide : claim14CexGraph.Adj 0 6)).trans
+        (Adj.reachable (by decide : claim14CexGraph.Adj 6 2))
+    · exact ((Adj.reachable (by decide : claim14CexGraph.Adj 0 6)).trans
+        (Adj.reachable (by decide : claim14CexGraph.Adj 6 2))).trans
+        (Adj.reachable (by decide : claim14CexGraph.Adj 2 3))
+    · exact ((((Adj.reachable (by decide : claim14CexGraph.Adj 0 6)).trans
+        (Adj.reachable (by decide : claim14CexGraph.Adj 6 2))).trans
+        (Adj.reachable (by decide : claim14CexGraph.Adj 2 3))).trans
+        (Adj.reachable (by decide : claim14CexGraph.Adj 3 9))).trans
+        (Adj.reachable (by decide : claim14CexGraph.Adj 9 4))
+    · exact ((((Adj.reachable (by decide : claim14CexGraph.Adj 0 6)).trans
+        (Adj.reachable (by decide : claim14CexGraph.Adj 6 2))).trans
+        (Adj.reachable (by decide : claim14CexGraph.Adj 2 3))).trans
+        (Adj.reachable (by decide : claim14CexGraph.Adj 3 10))).trans
+        (Adj.reachable (by decide : claim14CexGraph.Adj 10 5))
+    · exact Adj.reachable (by decide)
+    · exact Adj.reachable (by decide)
+    · exact (Adj.reachable (by decide : claim14CexGraph.Adj 0 1)).trans
+        (Adj.reachable (by decide : claim14CexGraph.Adj 1 8))
+    · exact (((Adj.reachable (by decide : claim14CexGraph.Adj 0 6)).trans
+        (Adj.reachable (by decide : claim14CexGraph.Adj 6 2))).trans
+        (Adj.reachable (by decide : claim14CexGraph.Adj 2 3))).trans
+        (Adj.reachable (by decide : claim14CexGraph.Adj 3 9))
+    · exact (((Adj.reachable (by decide : claim14CexGraph.Adj 0 6)).trans
+        (Adj.reachable (by decide : claim14CexGraph.Adj 6 2))).trans
+        (Adj.reachable (by decide : claim14CexGraph.Adj 2 3))).trans
+        (Adj.reachable (by decide : claim14CexGraph.Adj 3 10))
+    · exact (((((Adj.reachable (by decide : claim14CexGraph.Adj 0 6)).trans
+        (Adj.reachable (by decide : claim14CexGraph.Adj 6 2))).trans
+        (Adj.reachable (by decide : claim14CexGraph.Adj 2 3))).trans
+        (Adj.reachable (by decide : claim14CexGraph.Adj 3 9))).trans
+        (Adj.reachable (by decide : claim14CexGraph.Adj 9 4))).trans
+        (Adj.reachable (by decide : claim14CexGraph.Adj 4 11))
+  exact (hreach0 u).symm.trans (hreach0 v)
+
+private lemma claim14Cex_vertexWeight20 (v : Fin 12) :
+    vertexWeight20 claim14CexGraph v = if v.val < 6 then 20 else 7 := by
+  have hd : ∀ i : Fin 12, i.val < 6 → IsKVertex claim14CexGraph 3 i := by
+    intro i hi; rw [isKVertex_iff_degree_eq]; revert i hi; decide
+  have hd2 : ∀ i : Fin 12, ¬ i.val < 6 → IsKVertex claim14CexGraph 2 i := by
+    intro i hi; rw [isKVertex_iff_degree_eq]; revert i hi; decide
+  fin_cases v
+  · exact (vertexWeight20_eq_twenty_of_adj_three (hd 0 (by decide)) (hd 1 (by decide))
+      (by decide)).trans (by simp)
+  · exact (vertexWeight20_eq_twenty_of_adj_three (hd 1 (by decide)) (hd 0 (by decide))
+      (by decide)).trans (by simp)
+  · exact (vertexWeight20_eq_twenty_of_adj_three (hd 2 (by decide)) (hd 3 (by decide))
+      (by decide)).trans (by simp)
+  · exact (vertexWeight20_eq_twenty_of_adj_three (hd 3 (by decide)) (hd 2 (by decide))
+      (by decide)).trans (by simp)
+  · exact (vertexWeight20_eq_twenty_of_adj_three (hd 4 (by decide)) (hd 5 (by decide))
+      (by decide)).trans (by simp)
+  · exact (vertexWeight20_eq_twenty_of_adj_three (hd 5 (by decide)) (hd 4 (by decide))
+      (by decide)).trans (by simp)
+  · exact (vertexWeight20_eq_seven_of_two (hd2 6 (by decide))).trans (by simp)
+  · exact (vertexWeight20_eq_seven_of_two (hd2 7 (by decide))).trans (by simp)
+  · exact (vertexWeight20_eq_seven_of_two (hd2 8 (by decide))).trans (by simp)
+  · exact (vertexWeight20_eq_seven_of_two (hd2 9 (by decide))).trans (by simp)
+  · exact (vertexWeight20_eq_seven_of_two (hd2 10 (by decide))).trans (by simp)
+  · exact (vertexWeight20_eq_seven_of_two (hd2 11 (by decide))).trans (by simp)
+
+private lemma claim14Cex_complNbrs_eq (T : Finset (Fin 12)) (u : Fin 12) :
+    complNbrs claim14CexGraph T u = claim14CexGraph.neighborFinset u \ T := by
+  ext w; simp [mem_complNbrs]
+
+private lemma claim14Cex_phiWeight20_split (T : Finset (Fin 12)) :
+    phiWeight20 claim14CexGraph T =
+      20 * (T.filter fun v : Fin 12 ↦ v.val < 6).card +
+      7 * (T.filter fun v : Fin 12 ↦ ¬ v.val < 6).card := by
+  rw [phiWeight20_def, ← Finset.sum_filter_add_sum_filter_not T (fun v : Fin 12 ↦ v.val < 6)]
+  congr 1
+  · calc ∑ x ∈ T.filter (fun v : Fin 12 ↦ v.val < 6), vertexWeight20 claim14CexGraph x
+        = ∑ x ∈ T.filter (fun v : Fin 12 ↦ v.val < 6), 20 := by
+            refine Finset.sum_congr rfl fun x hx ↦ ?_
+            simp [claim14Cex_vertexWeight20, (Finset.mem_filter.mp hx).2]
+      _ = 20 * (T.filter fun v : Fin 12 ↦ v.val < 6).card := by simp [mul_comm]
+  · calc ∑ x ∈ T.filter (fun v : Fin 12 ↦ ¬ v.val < 6), vertexWeight20 claim14CexGraph x
+        = ∑ x ∈ T.filter (fun v : Fin 12 ↦ ¬ v.val < 6), 7 := by
+            refine Finset.sum_congr rfl fun x hx ↦ ?_
+            simp [claim14Cex_vertexWeight20, (Finset.mem_filter.mp hx).2]
+      _ = 7 * (T.filter fun v : Fin 12 ↦ ¬ v.val < 6).card := by simp [mul_comm]
+
+private def claim14CexFree (X : Finset (Fin 6)) : Finset (Fin 6) :=
+  Finset.univ.filter fun j : Fin 6 ↦
+    ∀ i ∈ X, ¬ claim14CexGraph.Adj ⟨i.val, by omega⟩ ⟨j.val + 6, by omega⟩
+
+private lemma claim14Cex_A_bound : ∀ X : Finset (Fin 6),
+    (∀ i ∈ X, ∀ j ∈ X, ¬ claim14CexGraph.Adj ⟨i.val, by omega⟩ ⟨j.val, by omega⟩) →
+    20 * X.card + 7 * (claim14CexFree X).card ≤ 67 := by
+  decide
+
+private lemma claim14Cex_A_exact : ∀ X : Finset (Fin 6),
+    (∀ i ∈ X, ∀ j ∈ X, ¬ claim14CexGraph.Adj ⟨i.val, by omega⟩ ⟨j.val, by omega⟩) →
+    20 * X.card + 7 * (claim14CexFree X).card = 67 →
+    X = {1, 2, 5} ∨ X = {1, 2, 4} ∨ X = {1, 3, 5} ∨ X = {1, 3, 4} ∨
+    X = {0, 2, 5} ∨ X = {0, 2, 4} ∨ X = {0, 3, 5} ∨ X = {0, 3, 4} := by
+  decide
+
+private lemma claim14Cex_eq_of_split {T : Finset (Fin 12)} {A : Finset (Fin 6)}
+    (hT_mem : ∀ v : Fin 12, v ∈ T ↔
+      (∃ hv : v.val < 6, (⟨v.val, hv⟩ : Fin 6) ∈ A) ∨
+      (∃ hv : 6 ≤ v.val, (⟨v.val - 6, by omega⟩ : Fin 6) ∈ claim14CexFree A))
+    {A₀ : Finset (Fin 6)} {T₀ : Finset (Fin 12)} (hA : A = A₀)
+    (hcheck : ∀ v : Fin 12,
+      ((∃ hv : v.val < 6, (⟨v.val, hv⟩ : Fin 6) ∈ A₀) ∨
+       (∃ hv : 6 ≤ v.val, (⟨v.val - 6, by omega⟩ : Fin 6) ∈ claim14CexFree A₀)) ↔ v ∈ T₀) :
+    T = T₀ := by
+  ext v; rw [hT_mem v, hA]; exact hcheck v
+
+private lemma claim14Cex_indep_weight_le_and_eq (T : Finset (Fin 12))
+    (hT : claim14CexGraph.IsIndepSet (T : Set (Fin 12))) :
+    phiWeight20 claim14CexGraph T ≤ 67 ∧
+    (phiWeight20 claim14CexGraph T = 67 →
+      T = {1, 2, 5, 9} ∨ T = {1, 2, 4, 10} ∨ T = {1, 3, 5, 6} ∨ T = {1, 3, 4, 6} ∨
+      T = {0, 2, 5, 9} ∨ T = {0, 2, 4, 10} ∨ T = {0, 3, 5, 8} ∨ T = {0, 3, 4, 8}) := by
+  have nadj : ∀ a ∈ T, ∀ b ∈ T, ¬ claim14CexGraph.Adj a b := fun a ha b hb hab ↦
+    hT (Finset.mem_coe.mpr ha) (Finset.mem_coe.mpr hb) (claim14CexGraph.ne_of_adj hab) hab
+  let A : Finset (Fin 6) := Finset.univ.filter fun i : Fin 6 ↦ ⟨i.val, by omega⟩ ∈ T
+  let B : Finset (Fin 6) := Finset.univ.filter fun j : Fin 6 ↦ ⟨j.val + 6, by omega⟩ ∈ T
+  have hA_card : (T.filter fun v : Fin 12 ↦ v.val < 6).card = A.card := by
+    refine Finset.card_bij (fun v hv ↦ ⟨v.val, (Finset.mem_filter.mp hv).2⟩) ?_ ?_ ?_
+    · intro v hv
+      exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, (Finset.mem_filter.mp hv).1⟩
+    · intro u _ v _ h
+      exact Fin.ext (by simpa using congrArg Fin.val h)
+    · intro i hi
+      refine ⟨⟨i.val, by omega⟩,
+        Finset.mem_filter.mpr ⟨(Finset.mem_filter.mp hi).2, i.isLt⟩, rfl⟩
+  have hB_card : (T.filter fun v : Fin 12 ↦ ¬ v.val < 6).card = B.card := by
+    refine Finset.card_bij (fun v hv ↦ ⟨v.val - 6, by
+        have := v.isLt; have := (Finset.mem_filter.mp hv).2; omega⟩) ?_ ?_ ?_
+    · intro v hv
+      have hge : ¬ v.val < 6 := (Finset.mem_filter.mp hv).2
+      have hvT : v ∈ T := (Finset.mem_filter.mp hv).1
+      refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
+      convert hvT using 1; ext; dsimp; omega
+    · intro u hu v hv h
+      have hu6 := (Finset.mem_filter.mp hu).2
+      have hv6 := (Finset.mem_filter.mp hv).2
+      have hval : u.val - 6 = v.val - 6 := by simpa using congrArg Fin.val h
+      exact Fin.ext (by omega)
+    · intro j hj
+      refine ⟨⟨j.val + 6, by omega⟩,
+        Finset.mem_filter.mpr ⟨(Finset.mem_filter.mp hj).2, by dsimp; omega⟩, ?_⟩
+      ext; dsimp; omega
+  have hphi : phiWeight20 claim14CexGraph T = 20 * A.card + 7 * B.card := by
+    rw [claim14Cex_phiWeight20_split, hA_card, hB_card]
+  have hA_ind :
+      ∀ i ∈ A, ∀ j ∈ A, ¬ claim14CexGraph.Adj ⟨i.val, by omega⟩ ⟨j.val, by omega⟩ := by
+    intro i hi j hj
+    exact nadj _ (Finset.mem_filter.mp hi).2 _ (Finset.mem_filter.mp hj).2
+  have hB_sub : B ⊆ claim14CexFree A := by
+    intro j hj
+    refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, fun i hi ↦ ?_⟩
+    exact nadj _ (Finset.mem_filter.mp hi).2 _ (Finset.mem_filter.mp hj).2
+  have hB_le : B.card ≤ (claim14CexFree A).card := Finset.card_le_card hB_sub
+  have hle : phiWeight20 claim14CexGraph T ≤ 67 := by
+    have := claim14Cex_A_bound A hA_ind
+    omega
+  refine ⟨hle, fun heq ↦ ?_⟩
+  have hA_eq : 20 * A.card + 7 * (claim14CexFree A).card = 67 ∧
+      B.card = (claim14CexFree A).card := by
+    have := claim14Cex_A_bound A hA_ind
+    omega
+  have hB_eq : B = claim14CexFree A := Finset.eq_of_subset_of_card_le hB_sub (by omega)
+  have hT_mem : ∀ v : Fin 12, v ∈ T ↔
+      (∃ hv : v.val < 6, (⟨v.val, hv⟩ : Fin 6) ∈ A) ∨
+      (∃ hv : 6 ≤ v.val, (⟨v.val - 6, by omega⟩ : Fin 6) ∈ claim14CexFree A) := by
+    intro v
+    rw [← hB_eq]
+    by_cases hlt : v.val < 6
+    · constructor
+      · intro hv; left; exact ⟨hlt, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hv⟩⟩
+      · rintro (⟨_, h⟩ | ⟨hge, _⟩)
+        · exact (Finset.mem_filter.mp h).2
+        · omega
+    · constructor
+      · intro hv
+        right
+        refine ⟨by omega, Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩⟩
+        convert hv using 1; ext; dsimp; omega
+      · rintro (⟨h, _⟩ | ⟨_, h⟩)
+        · omega
+        · have hv' := (Finset.mem_filter.mp h).2
+          convert hv' using 1; ext; dsimp; omega
+  rcases claim14Cex_A_exact A hA_ind hA_eq.1 with hA | hA | hA | hA | hA | hA | hA | hA
+  · exact Or.inl (claim14Cex_eq_of_split hT_mem hA (by decide))
+  · exact Or.inr (Or.inl (claim14Cex_eq_of_split hT_mem hA (by decide)))
+  · exact Or.inr (Or.inr (Or.inl (claim14Cex_eq_of_split hT_mem hA (by decide))))
+  · exact Or.inr (Or.inr (Or.inr (Or.inl (claim14Cex_eq_of_split hT_mem hA (by decide)))))
+  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
+      (claim14Cex_eq_of_split hT_mem hA (by decide))))))
+  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
+      (claim14Cex_eq_of_split hT_mem hA (by decide)))))))
+  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
+      (claim14Cex_eq_of_split hT_mem hA (by decide))))))))
+  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
+      (claim14Cex_eq_of_split hT_mem hA (by decide))))))))
+
+private lemma claim14Cex_isOptimal : IsOptimalIndepSet claim14CexGraph claim14CexS := by
+  have hphiS : phiWeight20 claim14CexGraph claim14CexS = 67 := by
+    rw [claim14Cex_phiWeight20_split]; decide
+  have hmax : IsMaxWeightIndepSet claim14CexGraph claim14CexS := by
+    refine ⟨?_, fun T hT ↦ hphiS.symm ▸ (claim14Cex_indep_weight_le_and_eq T hT).1⟩
+    intro a ha b hb hne
+    simp only [Finset.mem_coe, claim14CexS] at ha hb
+    revert a b ha hb hne; decide
+  refine ⟨hmax, ?_⟩
+  intro T hTmax
+  have hTphi : phiWeight20 claim14CexGraph T = 67 :=
+    le_antisymm (claim14Cex_indep_weight_le_and_eq T hTmax.1).1
+      (hphiS ▸ hTmax.2 claim14CexS hmax.1)
+  have htheta : ∀ X : Finset (Fin 12), thetaCount claim14CexGraph X =
+      (Finset.univ.filter fun u : Fin 12 ↦
+        u ∉ X ∧ claim14CexGraph.degree u = 3 ∧
+          ((claim14CexGraph.neighborFinset u) \ X).card = 1).card := by
+    intro X
+    classical
+    rw [thetaCount_def]
+    congr 1; ext u
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+    exact ⟨fun ⟨h1, h2, h3⟩ ↦
+        ⟨h1, isKVertex_iff_degree_eq.mp h2, claim14Cex_complNbrs_eq X u ▸ h3⟩,
+      fun ⟨h1, h2, h3⟩ ↦
+        ⟨h1, isKVertex_iff_degree_eq.mpr h2, (claim14Cex_complNbrs_eq X u).symm ▸ h3⟩⟩
+  rw [htheta claim14CexS, htheta T]
+  rcases (claim14Cex_indep_weight_le_and_eq T hTmax.1).2 hTphi with
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+
+/-- **Counterexample to literal Claim 4(3) and sharpness of `IsP12Vertex` in Claim 2**:
+`claim14CexGraph` (`Fin 12`) is connected, `1`-saturated subcubic with `δ ≥ 2`,
+`claim14CexS = {1, 2, 5, 9}` is an optimal independent set, and `claim14CexB = {3, 4}` is a
+`γ`-maximizing bad set whose lonely vertices are all `2`-vertices, yet:
+1. the mid bad `3`-vertex `0` and the `3`-sib `3` of `claim14CexB` satisfy `edist 0 3 = 3`;
+2. the weak bad `3`-vertex `3` has two distinct non-adjacent bad siblings `6` (not on
+   $\mathcal{P}_{1,2}$) and `4`. -/
+theorem errata_claim14_part3_counterexample :
+    IsSaturatedSubcubic claim14CexGraph 1 ∧
+    claim14CexGraph.Connected ∧
+    (∀ v : Fin 12, 2 ≤ claim14CexGraph.degree v) ∧
+    IsOptimalIndepSet claim14CexGraph claim14CexS ∧
+    IsBadSet claim14CexGraph claim14CexS claim14CexB ∧
+    (∀ W : Finset (Fin 12), IsBadSet claim14CexGraph claim14CexS W →
+      gammaCount claim14CexGraph claim14CexS W ≤
+        gammaCount claim14CexGraph claim14CexS claim14CexB) ∧
+    (∀ v : Fin 12, IsLonelyIn claim14CexGraph claim14CexS claim14CexB v →
+      IsBadTwo claim14CexGraph claim14CexS v) ∧
+    IsMidBadThree claim14CexGraph claim14CexS 0 ∧
+    IsSibIn claim14CexGraph claim14CexS claim14CexB 3 ∧
+    claim14CexGraph.edist 0 3 = 3 ∧
+    IsWeakBadThree claim14CexGraph claim14CexS 3 ∧
+    IsBadSibling claim14CexGraph claim14CexS 3 6 ∧
+    IsBadSibling claim14CexGraph claim14CexS 3 4 ∧
+    (6 : Fin 12) ≠ 4 ∧
+    ¬ claim14CexGraph.Adj 6 4 := by
+  have hmid0 : IsMidBadThree claim14CexGraph claim14CexS 0 := by
+    refine ⟨by decide, by rw [isKVertex_iff_degree_eq]; decide, ?_⟩
+    rw [claim14Cex_complNbrs_eq]; decide
+  have hwk3 : IsWeakBadThree claim14CexGraph claim14CexS 3 := by
+    refine ⟨by decide, by rw [isKVertex_iff_degree_eq]; decide, ?_⟩
+    rw [claim14Cex_complNbrs_eq]; decide
+  have hwk4 : IsWeakBadThree claim14CexGraph claim14CexS 4 := by
+    refine ⟨by decide, by rw [isKVertex_iff_degree_eq]; decide, ?_⟩
+    rw [claim14Cex_complNbrs_eq]; decide
+  have hbn3 : badNbr claim14CexGraph claim14CexS 3 = 10 :=
+    (eq_badNbr_of_adj_notMem hwk3.2.2 (by decide) (by decide)).symm
+  have hbn4 : badNbr claim14CexGraph claim14CexS 4 = 11 :=
+    (eq_badNbr_of_adj_notMem hwk4.2.2 (by decide) (by decide)).symm
+  have hbad10 : IsBadTwo claim14CexGraph claim14CexS 10 := by
+    refine ⟨by decide, by rw [isKVertex_iff_degree_eq]; decide, ?_⟩
+    rw [claim14Cex_complNbrs_eq]; decide
+  have hbad11 : IsBadTwo claim14CexGraph claim14CexS 11 := by
+    refine ⟨by decide, by rw [isKVertex_iff_degree_eq]; decide, ?_⟩
+    rw [claim14Cex_complNbrs_eq]; decide
+  have hbn10 : badNbr claim14CexGraph claim14CexS 10 = 3 :=
+    (eq_badNbr_of_adj_notMem hbad10.2.2 (by decide) (by decide)).symm
+  have hbn11 : badNbr claim14CexGraph claim14CexS 11 = 4 :=
+    (eq_badNbr_of_adj_notMem hbad11.2.2 (by decide) (by decide)).symm
+  have hbad6 : IsBadTwo claim14CexGraph claim14CexS 6 := by
+    refine ⟨by decide, by rw [isKVertex_iff_degree_eq]; decide, ?_⟩
+    rw [claim14Cex_complNbrs_eq]; decide
+  have hbn6 : badNbr claim14CexGraph claim14CexS 6 = 0 :=
+    (eq_badNbr_of_adj_notMem hbad6.2.2 (by decide) (by decide)).symm
+  have hbad7 : IsBadTwo claim14CexGraph claim14CexS 7 := by
+    refine ⟨by decide, by rw [isKVertex_iff_degree_eq]; decide, ?_⟩
+    rw [claim14Cex_complNbrs_eq]; decide
+  have hbn7 : badNbr claim14CexGraph claim14CexS 7 = 0 :=
+    (eq_badNbr_of_adj_notMem hbad7.2.2 (by decide) (by decide)).symm
+  have hP12_iff : ∀ u : Fin 12, IsP12Vertex claim14CexGraph claim14CexS u ↔
+      u = 3 ∨ u = 4 ∨ u = 10 ∨ u = 11 := by
+    intro u
+    fin_cases u
+    · constructor
+      · rintro (h | ⟨h, _⟩)
+        · have h2 := h.2.2; rw [claim14Cex_complNbrs_eq] at h2; exact absurd h2 (by decide)
+        · exact absurd (isKVertex_iff_degree_eq.mp h.2.1) (by decide)
+      · intro h; simp at h
+    · constructor
+      · rintro (h | ⟨h, _⟩) <;> exact absurd h.1 (by decide)
+      · intro h; simp at h
+    · constructor
+      · rintro (h | ⟨h, _⟩) <;> exact absurd h.1 (by decide)
+      · intro h; simp at h
+    · exact ⟨fun _ ↦ by decide, fun _ ↦ Or.inl hwk3⟩
+    · exact ⟨fun _ ↦ by decide, fun _ ↦ Or.inl hwk4⟩
+    · constructor
+      · rintro (h | ⟨h, _⟩) <;> exact absurd h.1 (by decide)
+      · intro h; simp at h
+    · constructor
+      · rintro (h | ⟨_, hnm⟩)
+        · exact absurd (isKVertex_iff_degree_eq.mp h.2.1) (by decide)
+        · exact absurd (hbn6.symm ▸ hmid0) hnm
+      · intro h; simp at h
+    · constructor
+      · rintro (h | ⟨_, hnm⟩)
+        · exact absurd (isKVertex_iff_degree_eq.mp h.2.1) (by decide)
+        · exact absurd (hbn7.symm ▸ hmid0) hnm
+      · intro h; simp at h
+    · constructor
+      · rintro (h | ⟨h, _⟩)
+        · exact absurd (isKVertex_iff_degree_eq.mp h.2.1) (by decide)
+        · have h2 := h.2.2; rw [claim14Cex_complNbrs_eq] at h2; exact absurd h2 (by decide)
+      · intro h; simp at h
+    · constructor
+      · rintro (h | ⟨h, _⟩) <;> exact absurd h.1 (by decide)
+      · intro h; simp at h
+    · refine ⟨fun _ ↦ by decide, fun _ ↦ Or.inr ⟨hbad10, ?_⟩⟩
+      change ¬ IsMidBadThree claim14CexGraph claim14CexS (badNbr claim14CexGraph claim14CexS 10)
+      rw [hbn10]; intro hmid; exact absurd hmid.2.2 (by rw [claim14Cex_complNbrs_eq]; decide)
+    · refine ⟨fun _ ↦ by decide, fun _ ↦ Or.inr ⟨hbad11, ?_⟩⟩
+      change ¬ IsMidBadThree claim14CexGraph claim14CexS (badNbr claim14CexGraph claim14CexS 11)
+      rw [hbn11]; intro hmid; exact absurd hmid.2.2 (by rw [claim14Cex_complNbrs_eq]; decide)
+  have hB : IsBadSet claim14CexGraph claim14CexS claim14CexB := by
+    refine ⟨fun u hu ↦ (hP12_iff u).mpr (by revert u hu; decide), fun u hu ↦ ?_⟩
+    rcases (hP12_iff u).mp hu with rfl | rfl | rfl | rfl
+    · rw [hbn3]; decide
+    · rw [hbn4]; decide
+    · rw [hbn10]; decide
+    · rw [hbn11]; decide
+  have hsib34 : IsBadSibling claim14CexGraph claim14CexS 3 4 :=
+    ⟨⟨by decide, by decide, by decide, by decide,
+      ⟨9, ⟨by decide, by decide, by decide⟩, ⟨by decide, by decide, by decide⟩⟩⟩,
+      Or.inr (Or.inl hwk4)⟩
+  have hsib43 : IsBadSibling claim14CexGraph claim14CexS 4 3 :=
+    ⟨hsib34.1.symm, Or.inr (Or.inl hwk3)⟩
+  have hsib36 : IsBadSibling claim14CexGraph claim14CexS 3 6 :=
+    ⟨⟨by decide, by decide, by decide, by decide,
+      ⟨2, ⟨by decide, by decide, by decide⟩, ⟨by decide, by decide, by decide⟩⟩⟩,
+      Or.inl hbad6⟩
+  have hgammaB : gammaCount claim14CexGraph claim14CexS claim14CexB = 2 := by
+    classical
+    rw [gammaCount_def]
+    have hfilt : (claim14CexB.filter fun u ↦ IsSibIn claim14CexGraph claim14CexS claim14CexB u) =
+        claim14CexB := by
+      refine Finset.filter_true_of_mem fun u hu ↦ ?_
+      have hu' : u = 3 ∨ u = 4 := by revert u hu; decide
+      rcases hu' with rfl | rfl
+      · exact ⟨by decide, 4, by decide, hsib34⟩
+      · exact ⟨by decide, 3, by decide, hsib43⟩
+    rw [hfilt]; decide
+  have hBmax : ∀ W : Finset (Fin 12), IsBadSet claim14CexGraph claim14CexS W →
+      gammaCount claim14CexGraph claim14CexS W ≤
+        gammaCount claim14CexGraph claim14CexS claim14CexB := by
+    intro W hW
+    rw [hgammaB]
+    classical
+    rw [gammaCount_def]
+    have hWsub : W ⊆ ({3, 4, 10, 11} : Finset (Fin 12)) := fun u hu ↦ by
+      rcases (hP12_iff u).mp (hW.1 u hu) with rfl | rfl | rfl | rfl <;> decide
+    have h3 : (3 : Fin 12) ∈ W ↔ (10 : Fin 12) ∉ W := by
+      simpa [hbn3] using hW.2 3 ((hP12_iff 3).mpr (by decide))
+    have h4 : (4 : Fin 12) ∈ W ↔ (11 : Fin 12) ∉ W := by
+      simpa [hbn4] using hW.2 4 ((hP12_iff 4).mpr (by decide))
+    have hWcard : W.card ≤ 2 := by
+      have hdecomp : W = ({3, 4, 10, 11} : Finset (Fin 12)).filter (· ∈ W) := by
+        ext x; simp only [Finset.mem_filter]
+        exact ⟨fun hx ↦ ⟨hWsub hx, hx⟩, fun h ↦ h.2⟩
+      rw [hdecomp]
+      by_cases c3 : (3 : Fin 12) ∈ W <;> by_cases c4 : (4 : Fin 12) ∈ W
+      · have c10 : (10 : Fin 12) ∉ W := h3.mp c3
+        have c11 : (11 : Fin 12) ∉ W := h4.mp c4
+        simp [Finset.filter_insert, Finset.filter_singleton, c3, c4, c10, c11]
+      · have c10 : (10 : Fin 12) ∉ W := h3.mp c3
+        have c11 : (11 : Fin 12) ∈ W := not_not.mp (mt h4.mpr c4)
+        simp [Finset.filter_insert, Finset.filter_singleton, c3, c4, c10, c11]
+      · have c10 : (10 : Fin 12) ∈ W := not_not.mp (mt h3.mpr c3)
+        have c11 : (11 : Fin 12) ∉ W := h4.mp c4
+        simp [Finset.filter_insert, Finset.filter_singleton, c3, c4, c10, c11]
+      · have c10 : (10 : Fin 12) ∈ W := not_not.mp (mt h3.mpr c3)
+        have c11 : (11 : Fin 12) ∈ W := not_not.mp (mt h4.mpr c4)
+        simp [Finset.filter_insert, Finset.filter_singleton, c3, c4, c10, c11]
+    exact le_trans (Finset.card_filter_le _ _) hWcard
+  have hed : claim14CexGraph.edist 0 3 = 3 := by
+    apply le_antisymm
+    · exact edist_le_three_of_chain
+        ⟨6, 2, Or.inr (by decide), Or.inr (by decide), Or.inr (by decide)⟩
+    · have hgt2 : (2 : ℕ∞) < claim14CexGraph.edist 0 3 :=
+        two_lt_edist_of_not_adj_not_common (by decide) (by decide) fun w hw ↦ by
+          revert w hw; decide
+      exact Order.add_one_le_of_lt hgt2
+  refine ⟨claim14Cex_isSat, claim14Cex_connected, by decide, claim14Cex_isOptimal, hB, hBmax,
+    ?_, hmid0, ⟨by decide, 4, by decide, hsib34⟩, hed, hwk3, hsib36, hsib34, by decide, by decide⟩
+  · intro v ⟨hvB, hnsib⟩
+    have hv' : v = 3 ∨ v = 4 := by
+      clear hnsib; revert v hvB; decide
+    rcases hv' with rfl | rfl
+    · exact absurd ⟨4, by decide, hsib34⟩ hnsib
+    · exact absurd ⟨3, by decide, hsib43⟩ hnsib
+
+end Claim14Part3Counterexample
 
 end Papers.arxiv_2407_07424

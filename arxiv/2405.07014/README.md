@@ -1,5 +1,7 @@
 # Maps on the mirror Heisenberg-Virasoro algebra, II
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record the statement discrepancies and index typos observed while formalizing the compiled LaTeX source `main.tex` (`arXiv:2405.07014`) of Xuelian Guo, Ivan Kaygorodov, and Liming Tang, *Maps on the mirror Heisenberg-Virasoro algebra, II*. The two mathematical statement discrepancies in Sections 1–2 below are accompanied by machine-checked counterexamples on the complex mirror Heisenberg–Virasoro algebra $\mathfrak{D}$ (`MHV`) and sharp amended statements, while Section 3 records three typographical index misprints in the printed equations of $(\star)$ and $(\ast)$ corrected relative to the paper's own proofs.
@@ -47,7 +49,7 @@ The notes below record the statement discrepancies and index typos observed whil
 - **Title**: *Maps on the mirror Heisenberg-Virasoro algebra, II*
 - **Author(s)**: Xuelian Guo, Ivan Kaygorodov, Liming Tang
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2405.07014 (`arXiv:2405.07014`); arXiv math.RA (2024)
+- **Source**: https://arxiv.org/abs/2405.07014 (`arXiv:2405.07014v1`); arXiv math.RA (2024)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

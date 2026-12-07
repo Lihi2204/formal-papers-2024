@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eduardo M. G. Vila, Eric C. Kerrigan, Paul
    Bruce, "Tight Bounds on Polynomials and Its Application to Dynamic Optimization Problems",
-   arXiv:2403.07707 (v1), https://arxiv.org/abs/2403.07707, DOI:
+   arXiv:2403.07707 (v4), https://arxiv.org/abs/2403.07707, DOI:
    https://doi.org/10.1109/TAC.2026.3678437. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -37,7 +37,7 @@ by its Bernstein coefficients.
 
 ## Source correspondence
 
-From `brief.tex` (`arXiv:2403.07707v1`, Section II-C):
+From `brief.tex` (`arXiv:2403.07707v4`, Section II-C):
 - Theorem 1: `exists_finite_partition_tightlyBoundedOn_of_monotoneOn`,
   `exists_finite_partition_tightlyBoundedOn_of_antitoneOn`, and
   `exists_finite_partition_tightlyBoundedOn_of_piecewiseMonotone`.
@@ -47,7 +47,7 @@ From `brief.tex` (`arXiv:2403.07707v1`, Section II-C):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2403_07707
 
@@ -71,7 +71,10 @@ structure IntervalPartition (t_a t_b : ℝ) where
   /-- Right endpoint matches $t_b$. -/
   right_eq : nodes (Fin.last numIntervals) = t_b
 
+attribute [nolint defsWithUnderscore] IntervalPartition.numIntervals IntervalPartition.nodes
+
 /-- Degenerate zero-interval partition of $[a, a]$. -/
+@[expose, nolint defsWithUnderscore]
 def IntervalPartition.empty (a : ℝ) : IntervalPartition a a where
   numIntervals := 0
   nodes := fun _ ↦ a
@@ -82,7 +85,16 @@ def IntervalPartition.empty (a : ℝ) : IntervalPartition a a where
   left_eq := rfl
   right_eq := rfl
 
+@[simp]
+lemma IntervalPartition.empty_numIntervals (a : ℝ) :
+    (IntervalPartition.empty a).numIntervals = 0 := rfl
+
+@[simp]
+lemma IntervalPartition.empty_nodes (a : ℝ) (i : Fin 1) :
+    (IntervalPartition.empty a).nodes i = a := rfl
+
 /-- Single-interval partition $[a, b]$ for $a < b$. -/
+@[expose, nolint defsWithUnderscore]
 def IntervalPartition.single {a b : ℝ} (hab : a < b) : IntervalPartition a b where
   numIntervals := 1
   nodes := ![a, b]
@@ -92,8 +104,17 @@ def IntervalPartition.single {a b : ℝ} (hab : a < b) : IntervalPartition a b w
   left_eq := rfl
   right_eq := rfl
 
+@[simp]
+lemma IntervalPartition.single_numIntervals {a b : ℝ} (hab : a < b) :
+    (IntervalPartition.single hab).numIntervals = 1 := rfl
+
+@[simp]
+lemma IntervalPartition.single_nodes {a b : ℝ} (hab : a < b) :
+    (IntervalPartition.single hab).nodes = ![a, b] := rfl
+
 /-- Concatenation of a partition of $[a, b]$ with a partition of $[b, c]$ into a partition of
 $[a, c]$. -/
+@[expose, nolint defsWithUnderscore]
 def IntervalPartition.append {a b c : ℝ} (P₁ : IntervalPartition a b)
     (P₂ : IntervalPartition b c) : IntervalPartition a c where
   numIntervals := P₁.numIntervals + P₂.numIntervals
@@ -137,6 +158,21 @@ def IntervalPartition.append {a b c : ℝ} (P₁ : IntervalPartition a b)
           Fin (P₂.numIntervals + 1)) = Fin.last P₂.numIntervals :=
         Fin.ext (by dsimp [Fin.last]; omega)
       rw [hidx, P₂.right_eq]
+
+@[simp]
+lemma IntervalPartition.append_numIntervals {a b c : ℝ} (P₁ : IntervalPartition a b)
+    (P₂ : IntervalPartition b c) :
+    (P₁.append P₂).numIntervals = P₁.numIntervals + P₂.numIntervals := rfl
+
+lemma IntervalPartition.append_nodes {a b c : ℝ} (P₁ : IntervalPartition a b)
+    (P₂ : IntervalPartition b c) (idx : Fin ((P₁.append P₂).numIntervals + 1)) :
+    (P₁.append P₂).nodes idx =
+      if h : idx.1 ≤ P₁.numIntervals then
+        P₁.nodes ⟨idx.1, Nat.lt_succ_of_le h⟩
+      else
+        P₂.nodes ⟨idx.1 - P₁.numIntervals, by
+          have hlt : idx.1 < P₁.numIntervals + P₂.numIntervals + 1 := idx.isLt
+          omega⟩ := rfl
 
 /-- Every sub-interval of `P₁.append P₂` comes either from `P₁` or from `P₂`. -/
 theorem IntervalPartition.append_subinterval_mem {a b c : ℝ} (P₁ : IntervalPartition a b)
@@ -737,7 +773,7 @@ end SmallStepTightness
 
 section FinitePartitionTheorem
 
-/-- **Theorem 1 (`\label{th:tight}`, non-decreasing case)**: let $p \in \mathbb{R}[X]$ be a
+/-- **Theorem 1 (Section II-C, non-decreasing case)**: let $p \in \mathbb{R}[X]$ be a
 univariate polynomial of degree at most $n_p$ that is non-decreasing on a finite interval
 $[t_a, t_b]$ ($t_a \le t_b$). Then there exists a finite partition of $[t_a, t_b]$ such that $p$
 is tightly bounded by its degree-$n_p$ Bernstein coefficients in every sub-interval of the
@@ -798,7 +834,7 @@ theorem exists_finite_partition_tightlyBoundedOn_of_monotoneOn {n : ℕ} {p : �
         exact hδ_R_prop y₂ ⟨hy₂_gt, le_rfl⟩
     exact not_lt_of_ge (le_csSup hbdd hy₂_mem) hy₂_gt
 
-/-- **Theorem 1 (`\label{th:tight}`, non-increasing case)**: let $p \in \mathbb{R}[X]$ be a
+/-- **Theorem 1 (Section II-C, non-increasing case)**: let $p \in \mathbb{R}[X]$ be a
 univariate polynomial of degree at most $n_p$ that is non-increasing on $[t_a, t_b]$
 ($t_a \le t_b$). Then there exists a finite partition of $[t_a, t_b]$ such that $p$ is tightly
 bounded by its degree-$n_p$ Bernstein coefficients in every sub-interval of the partition. -/
@@ -864,6 +900,50 @@ theorem exists_finite_partition_tightlyBoundedOn_of_piecewiseMonotone {n : ℕ} 
       ⟨i₁, hleft, hright⟩ | ⟨i₂, hleft, hright⟩
     · rw [hleft, hright]; exact hP_prev i₁
     · rw [hleft, hright]; exact hP_seg i₂
+
+/-- Non-degenerate ($N = 2$) unconditional witness for
+`exists_finite_partition_tightlyBoundedOn_of_piecewiseMonotone` using $p(t) = t^2$ on $[-1, 1]$
+split at $t = 0$. -/
+theorem piecewiseMonotone_partition_witness :
+    ∃ (P₀ : IntervalPartition (-1) 1),
+      P₀.numIntervals = 2 ∧
+      (∀ i : Fin P₀.numIntervals,
+        MonotoneOn (fun t ↦ (X ^ 2 : ℝ[X]).eval t)
+          (Set.Icc (P₀.nodes i.castSucc) (P₀.nodes i.succ)) ∨
+        AntitoneOn (fun t ↦ (X ^ 2 : ℝ[X]).eval t)
+          (Set.Icc (P₀.nodes i.castSucc) (P₀.nodes i.succ))) ∧
+      ∃ P : IntervalPartition (-1) 1, ∀ i : Fin P.numIntervals,
+        IsTightlyBoundedOn 2 (X ^ 2 : ℝ[X]) (P.nodes i.castSucc) (P.nodes i.succ) := by
+  let P₀ : IntervalPartition (-1) 1 :=
+    { numIntervals := 2
+      nodes := ![-1, 0, 1]
+      strictMono := fun i j hij ↦ by fin_cases i <;> fin_cases j <;> simp_all
+      left_eq := rfl
+      right_eq := rfl }
+  have hp : (X ^ 2 : ℝ[X]).natDegree ≤ 2 := by compute_degree!
+  have hpiece : ∀ i : Fin P₀.numIntervals,
+      MonotoneOn (fun t ↦ (X ^ 2 : ℝ[X]).eval t)
+        (Set.Icc (P₀.nodes i.castSucc) (P₀.nodes i.succ)) ∨
+      AntitoneOn (fun t ↦ (X ^ 2 : ℝ[X]).eval t)
+        (Set.Icc (P₀.nodes i.castSucc) (P₀.nodes i.succ)) := by
+    intro i
+    fin_cases i
+    · right
+      intro a ha b hb hab
+      simp only [P₀, Set.mem_Icc] at ha hb
+      have ha' : a ≤ 0 := ha.2
+      have hb' : b ≤ 0 := hb.2
+      simp only [Polynomial.eval_pow, Polynomial.eval_X]
+      nlinarith
+    · left
+      intro a ha b hb hab
+      simp only [P₀, Set.mem_Icc] at ha hb
+      have ha' : 0 ≤ a := ha.1
+      have hb' : 0 ≤ b := hb.1
+      simp only [Polynomial.eval_pow, Polynomial.eval_X]
+      nlinarith
+  exact ⟨P₀, rfl, hpiece,
+    exists_finite_partition_tightlyBoundedOn_of_piecewiseMonotone hp P₀ hpiece⟩
 
 end FinitePartitionTheorem
 

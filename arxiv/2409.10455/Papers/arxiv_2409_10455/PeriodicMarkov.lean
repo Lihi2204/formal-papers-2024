@@ -21,8 +21,7 @@ import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 # Periodic Markov Serial-Dependence Models, Maximum Likelihood Convexity, and MDP Pipelines
 
 This module formalizes Section 3 ("A Markov model of serial dependence",
-lines 208–388, `\eqref{eq:periodic_pij}` and `\eqref{eq:example_ineq_constraints}`–
-`\eqref{eq:example_col_constraints}`) of Arash Khojaste, Geoffrey Pritchard, and Golbon Zakeri,
+lines 208–388, Eq. (3) and Eqs. (4)–(8)) of Arash Khojaste, Geoffrey Pritchard, and Golbon Zakeri,
 *"Quantile Fourier regressions for decision making under uncertainty"*, `arXiv:2409.10455v1`,
 together with end-to-end pipeline theorems connecting Sections 2, 3, 4, 5, and 6 under standard
 Lean axioms:
@@ -40,12 +39,12 @@ Lean axioms:
    `equallySpacedQuantile` with uniform differences $1 / (m + 1)$, equivalence between uniform
    stationarity and `doublyStochastic` membership, and exact geometric run-length probabilities
    $(1 - p) p^n$ for homogeneous Markov chains.
-3. **Periodic basis transition models `\eqref{eq:periodic_pij}` and two-state sinusoidal example
+3. **Periodic basis transition models Eq. (3) and two-state sinusoidal example
    (lines 247–326)**:
    `periodicTransitionProb` and `fourierTransitionProb`, the two-state sinusoidal transition matrix
    `twoStateSinusoidalP` ($\omega = \pi / 6$ at $T = 12$), exact characterizations of probability
-   bounds `\eqref{eq:example_ineq_constraints}`, row sums `\eqref{eq:example_row_constraints}`,
-   column sums `\eqref{eq:example_col_constraints}`, and `doublyStochastic` membership, linear
+   bounds (Eq. (4)), row sums (Eqs. (5)–(6)),
+   column sums (Eqs. (7)–(8)), and `doublyStochastic` membership, linear
    dependence of the 12 row/column equality functionals
    (`not_linearIndependent_twoStateRowColConstraintLM`),
    and a concrete non-constant doubly stochastic sinusoidal witness `twoStateWitnessGamma`.
@@ -87,12 +86,12 @@ Corresponds to `main.tex` (`arXiv:2409.10455v1`):
   `quantileStateProcess`, `isCyclostationary_quantileStateProcess`,
   `measureReal_quantileStateProcess_eq_sub`, `empiricalTransitionMatrix`, `equallySpacedQuantile`,
   `uniform_stationary_iff_mem_doublyStochastic`.
-- Section 3, lines 247–326 (`\eqref{eq:periodic_pij}`, `\eqref{eq:example_ineq_constraints}`–
-  `\eqref{eq:example_col_constraints}`): `homogeneous_sojourn_prob_eq`, `periodicTransitionProb`,
-  `fourierTransitionProb`, `twoStateSinusoidalP`, `twoStateSinusoidalP_mem_Icc_iff`,
-  `twoStateSinusoidalP_row_sum_eq_one_iff`, `twoStateSinusoidalP_col_sum_eq_one_iff`,
-  `twoStateSinusoidalP_mem_doublyStochastic_iff`, `twoStateRowColConstraintLM`,
-  `not_linearIndependent_twoStateRowColConstraintLM`, `twoStateWitnessGamma`.
+- Section 3, lines 247–326 (Eq. (3), Eqs. (4)–(8)): `homogeneous_sojourn_prob_eq`,
+  `periodicTransitionProb`, `fourierTransitionProb`, `twoStateSinusoidalP`,
+  `twoStateSinusoidalP_mem_Icc_iff`, `twoStateSinusoidalP_row_sum_eq_one_iff`,
+  `twoStateSinusoidalP_col_sum_eq_one_iff`, `twoStateSinusoidalP_mem_doublyStochastic_iff`,
+  `twoStateRowColConstraintLM`, `not_linearIndependent_twoStateRowColConstraintLM`,
+  `twoStateWitnessGamma`.
 - Section 3, lines 329–387: `ObservedTransition`, `transitionLikelihood`, `negLogLikelihood`,
   `PosLikelihoodDomain`, `isMaxOn_transitionLikelihood_iff_isMinOn_negLogLikelihood`,
   `PeriodicMarkovFeasible`, `convex_periodicMarkovFeasible`, `convexOn_negLogLikelihood`,
@@ -107,9 +106,9 @@ Corresponds to `main.tex` (`arXiv:2409.10455v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
-open Finset Function MeasureTheory ProbabilityTheory Statistics
+open Finset Function MeasureTheory ProbabilityTheory
 open scoped BigOperators ENNReal Matrix
 
 namespace Papers.arxiv_2409_10455
@@ -124,7 +123,7 @@ section QuantileDiscretization
 `m` threshold values `q : Fin m → ℝ` (Section 3, lines 217–224): `Set.univ` when `m = 0`, and for
 `1 ≤ m`, $(-\infty, q_0)$ at `i = 0`, $[q_{i-1}, q_i)$ for `0 < i < m`, and $[q_{m-1}, \infty)$ at
 `i = m`. -/
-def quantileStateInterval {m : ℕ} (q : Fin m → ℝ) (i : Fin (m + 1)) : Set ℝ :=
+@[expose] def quantileStateInterval {m : ℕ} (q : Fin m → ℝ) (i : Fin (m + 1)) : Set ℝ :=
   if hm : m = 0 then Set.univ
   else if i.1 = 0 then Set.Iio (q ⟨0, Nat.pos_of_ne_zero hm⟩)
   else if him : i.1 < m then Set.Ico (q ⟨i.1 - 1, by omega⟩) (q ⟨i.1, him⟩)
@@ -150,7 +149,7 @@ theorem measurableSet_quantileStateInterval {m : ℕ} (q : Fin m → ℝ) (i : F
 
 /-- Measurable finite-state classifier assigning `x : ℝ` to the count of thresholds `q j ≤ x` in
 `Fin (m + 1)` (Section 3, lines 218–224). -/
-noncomputable def discretizeByQuantiles {m : ℕ} (q : Fin m → ℝ) (x : ℝ) : Fin (m + 1) :=
+@[expose] noncomputable def discretizeByQuantiles {m : ℕ} (q : Fin m → ℝ) (x : ℝ) : Fin (m + 1) :=
   ⟨min m (∑ j : Fin m, (Set.Ici (q j)).indicator (1 : ℝ → ℕ) x),
     Nat.lt_succ_of_le (Nat.min_le_left _ _)⟩
 
@@ -273,7 +272,7 @@ theorem pairwise_disjoint_quantileStateInterval {m : ℕ} {q : Fin m → ℝ} (h
 
 /-- Finite-state discretized process $Z_t(\omega) \in \mathrm{Fin}\,(m + 1)$ obtained by applying
 `discretizeByQuantiles (q t)` to `X t ω` (Section 3, lines 216–224). -/
-noncomputable def quantileStateProcess {Ω : Type*} {m : ℕ} (q : ℕ → Fin m → ℝ)
+@[expose] noncomputable def quantileStateProcess {Ω : Type*} {m : ℕ} (q : ℕ → Fin m → ℝ)
     (X : ℕ → Ω → ℝ) (t : ℕ) (ω : Ω) : Fin (m + 1) :=
   discretizeByQuantiles (q t) (X t ω)
 
@@ -382,7 +381,7 @@ theorem measureReal_quantileStateProcess_eq_sub {Ω : Type*} [MeasurableSpace Ω
     rw [hsucc, hplast]
     linarith
 
-/-- Bridge from `\eqref{eq:QR}` ($\mathbb{P}(X_t \le q_{p_k}(t)) = p_k$) under atomless thresholds
+/-- Bridge from Eq. (1) ($\mathbb{P}(X_t \le q_{p_k}(t)) = p_k$) under atomless thresholds
 $\mathbb{P}(X_t = q_{p_k}(t)) = 0$ to $\mathbb{P}(Z_t = i) = p_{i+1} - p_i$. -/
 theorem measureReal_quantileStateProcess_eq_sub_of_le {Ω : Type*} [MeasurableSpace Ω] {m : ℕ}
     {P : Measure Ω} [IsProbabilityMeasure P] {X : ℕ → Ω → ℝ} {q : ℕ → Fin m → ℝ}
@@ -410,7 +409,7 @@ section HomogeneousBaseline
 
 /-- Empirical row-normalized Markov transition estimator $p_{ij} = n_{ij} / \sum_k n_{ik}$
 (Section 3, lines 233–235). -/
-noncomputable def empiricalTransitionMatrix {S : Type*} [Fintype S] (n : S → S → ℝ) :
+@[expose] noncomputable def empiricalTransitionMatrix {S : Type*} [Fintype S] (n : S → S → ℝ) :
     Matrix S S ℝ :=
   fun i j ↦ n i j / ∑ k : S, n i k
 
@@ -553,26 +552,26 @@ theorem homogeneous_sojourn_prob_eq {S : Type*} [MeasurableSpace S] [MeasurableS
 
 end HomogeneousBaseline
 
-/-! ### 3. Periodic Transitions `\eqref{eq:periodic_pij}` and Two-State Sinusoidal Example -/
+/-! ### 3. Periodic Transitions Eq. (3) and Two-State Sinusoidal Example -/
 
 section PeriodicTransitionsAndTwoStateExample
 
 /-- Time-inhomogeneous transition probability expansion
-$p_{ij}(t) = \sum_{\ell \in \iota} \gamma_{ij\ell} b_\ell(t)$ (`\eqref{eq:periodic_pij}`,
+$p_{ij}(t) = \sum_{\ell \in \iota} \gamma_{ij\ell} b_\ell(t)$ (Eq. (3),
 Section 3, lines 253–256). -/
-def periodicTransitionProb {S ι : Type*} [Fintype ι] (b : ι → ℝ → ℝ) (γ : S → S → ι → ℝ)
+@[expose] def periodicTransitionProb {S ι : Type*} [Fintype ι] (b : ι → ℝ → ℝ) (γ : S → S → ι → ℝ)
     (i j : S) (t : ℝ) : ℝ :=
-  Statistics.basisLinearComb b (γ i j) t
+  basisLinearComb b (γ i j) t
 
 /-- Definitional unfolding of `periodicTransitionProb`. -/
 theorem periodicTransitionProb_def {S ι : Type*} [Fintype ι] (b : ι → ℝ → ℝ)
     (γ : S → S → ι → ℝ) (i j : S) (t : ℝ) :
     periodicTransitionProb b γ i j t = ∑ ℓ : ι, γ i j ℓ * b ℓ t :=
-  Statistics.basisLinearComb_def b (γ i j) t
+  basisLinearComb_def b (γ i j) t
 
 /-- Fourier-basis periodic transition probability expansion `fourierExpansion T r (γ i j) t`
 (Section 3, lines 269–271). -/
-noncomputable def fourierTransitionProb {S : Type*} (T : ℝ) (r : ℕ)
+@[expose] noncomputable def fourierTransitionProb {S : Type*} (T : ℝ) (r : ℕ)
     (γ : S → S → Fin (2 * r + 1) → ℝ) (i j : S) (t : ℝ) : ℝ :=
   fourierExpansion T r (γ i j) t
 
@@ -596,7 +595,7 @@ theorem periodic_fourierTransitionProb {S : Type*} {T : ℝ} (hT : 0 < T) (r : �
 /-- Two-state first-order sinusoidal transition matrix
 $P(t)_{ij} = \gamma_{ij0} + \gamma_{ij1} \cos(\omega t) + \gamma_{ij2} \sin(\omega t)$
 (Section 3 Example, lines 275–289). -/
-noncomputable def twoStateSinusoidalP (ω : ℝ) (γ : Fin 2 → Fin 2 → Fin 3 → ℝ) (t : ℝ) :
+@[expose] noncomputable def twoStateSinusoidalP (ω : ℝ) (γ : Fin 2 → Fin 2 → Fin 3 → ℝ) (t : ℝ) :
     Matrix (Fin 2) (Fin 2) ℝ :=
   fun i j ↦ γ i j 0 + γ i j 1 * Real.cos (ω * t) + γ i j 2 * Real.sin (ω * t)
 
@@ -640,7 +639,7 @@ private theorem sinusoid_eq_const_iff {ω : ℝ} (hω : ω ≠ 0) (c₀ c₁ c�
     mul_one, add_zero] at hpi2
   exact ⟨by linarith, by linarith, by linarith⟩
 
-/-- Inequality constraint characterization `\eqref{eq:example_ineq_constraints}` (Section 3,
+/-- Inequality constraint characterization Eq. (4) (Section 3,
 lines 290–300): for `ω ≠ 0`, every entry of `twoStateSinusoidalP ω γ t` lies in `[0, 1]` for all
 `t : ℝ` if and only if $\sqrt{\gamma_{ij1}^2 + \gamma_{ij2}^2} \le \min(\gamma_{ij0},
 1 - \gamma_{ij0})$ for all `i, j : Fin 2`. -/
@@ -649,7 +648,7 @@ theorem twoStateSinusoidalP_mem_Icc_iff {ω : ℝ} (hω : ω ≠ 0) (γ : Fin 2 
       ∀ i j : Fin 2, Real.sqrt (γ i j 1 ^ 2 + γ i j 2 ^ 2) ≤ min (γ i j 0) (1 - γ i j 0) :=
   forall₂_congr fun i j ↦ sinusoid_mem_Icc_zero_one_iff hω (γ i j 0) (γ i j 1) (γ i j 2)
 
-/-- Row-sum constraint characterization `\eqref{eq:example_row_constraints}` (Section 3,
+/-- Row-sum constraint characterization Eqs. (5)–(6) (Section 3,
 lines 301–310): for `ω ≠ 0`, rows of `twoStateSinusoidalP ω γ t` sum to `1` for all `t : ℝ` iff
 $\gamma_{i00} + \gamma_{i10} = 1$, $\gamma_{i01} + \gamma_{i11} = 0$, and
 $\gamma_{i02} + \gamma_{i12} = 0$ for each `i : Fin 2`. -/
@@ -666,7 +665,7 @@ theorem twoStateSinusoidalP_row_sum_eq_one_iff {ω : ℝ} (hω : ω ≠ 0)
   simp_rw [hlin]
   exact sinusoid_eq_const_iff hω _ _ _ 1
 
-/-- Column-sum constraint characterization `\eqref{eq:example_col_constraints}` (Section 3,
+/-- Column-sum constraint characterization Eqs. (7)–(8) (Section 3,
 lines 311–322): for `ω ≠ 0`, columns of `twoStateSinusoidalP ω γ t` sum to `1` for all `t : ℝ` iff
 $\gamma_{0j0} + \gamma_{1j0} = 1$, $\gamma_{0j1} + \gamma_{1j1} = 0$, and
 $\gamma_{0j2} + \gamma_{1j2} = 0$ for each `j : Fin 2`. -/
@@ -705,9 +704,8 @@ theorem twoStateSinusoidalP_mem_doublyStochastic_iff {ω : ℝ} (hω : ω ≠ 0)
   have h01 := (h t).1 i 1
   fin_cases j <;> simp only [Fin.zero_eta, Fin.mk_one] <;> linarith
 
-/-- The `12` linear functionals of `\eqref{eq:example_row_constraints}`–
-`\eqref{eq:example_col_constraints}`: `6` row-sum functionals `(Sum.inl i, ℓ)` and `6` column-sum
-functionals `(Sum.inr j, ℓ)`. -/
+/-- The `12` linear functionals of Eqs. (5)–(8): `6` row-sum functionals `(Sum.inl i, ℓ)` and
+`6` column-sum functionals `(Sum.inr j, ℓ)`. -/
 def twoStateRowColConstraintLM :
     (Fin 2 ⊕ Fin 2) × Fin 3 → ((Fin 2 → Fin 2 → Fin 3 → ℝ) →ₗ[ℝ] ℝ)
   | (Sum.inl i, ℓ) =>
@@ -720,7 +718,7 @@ def twoStateRowColConstraintLM :
       map_smul' := fun _ _ ↦ by simp only [Pi.smul_apply, smul_eq_mul, RingHom.id_apply]; ring }
 
 /-- Linear dependence of the `12` row/column equality constraints
-(`\eqref{eq:example_row_constraints}`–`\eqref{eq:example_col_constraints}`, Section 3,
+(Eqs. (5)–(8), Section 3,
 lines 323–325). -/
 theorem not_linearIndependent_twoStateRowColConstraintLM :
     ¬ LinearIndependent ℝ twoStateRowColConstraintLM := by
@@ -791,7 +789,7 @@ structure ObservedTransition (S : Type*) where
 
 /-- Sample transition likelihood $L(\gamma) = \prod_{k \in \kappa} p_{i_k j_k}(t_k)$
 (Section 3, line 337). -/
-def transitionLikelihood {S ι κ : Type*} [Fintype ι] [Fintype κ] (b : ι → ℝ → ℝ)
+@[expose] def transitionLikelihood {S ι κ : Type*} [Fintype ι] [Fintype κ] (b : ι → ℝ → ℝ)
     (obs : κ → ObservedTransition S) (γ : S → S → ι → ℝ) : ℝ :=
   ∏ k : κ, periodicTransitionProb b γ (obs k).src (obs k).dst (obs k).time
 
@@ -803,7 +801,7 @@ theorem transitionLikelihood_def {S ι κ : Type*} [Fintype ι] [Fintype κ] (b 
 
 /-- Negative log-likelihood objective $-\log L = -\sum_{k \in \kappa} \log p_{i_k j_k}(t_k)$
 (Section 3, line 340). -/
-noncomputable def negLogLikelihood {S ι κ : Type*} [Fintype ι] [Fintype κ] (b : ι → ℝ → ℝ)
+@[expose] noncomputable def negLogLikelihood {S ι κ : Type*} [Fintype ι] [Fintype κ] (b : ι → ℝ → ℝ)
     (obs : κ → ObservedTransition S) (γ : S → S → ι → ℝ) : ℝ :=
   - ∑ k : κ, Real.log (periodicTransitionProb b γ (obs k).src (obs k).dst (obs k).time)
 
@@ -815,7 +813,7 @@ theorem negLogLikelihood_def {S ι κ : Type*} [Fintype ι] [Fintype κ] (b : ι
 
 /-- Domain of parameter arrays assigning strictly positive transition probability to every observed
 transition $(t_k, i_k, j_k)$. -/
-def PosLikelihoodDomain {S ι κ : Type*} [Fintype ι] (b : ι → ℝ → ℝ)
+@[expose] def PosLikelihoodDomain {S ι κ : Type*} [Fintype ι] (b : ι → ℝ → ℝ)
     (obs : κ → ObservedTransition S) : Set (S → S → ι → ℝ) :=
   {γ | ∀ k : κ, 0 < periodicTransitionProb b γ (obs k).src (obs k).dst (obs k).time}
 
@@ -850,7 +848,7 @@ theorem isMaxOn_transitionLikelihood_iff_isMinOn_negLogLikelihood
 
 /-- Full functional feasible set of periodic Markov transition expansions constrained to have
 known stationary distribution `π` at all times `t : ℝ` (Section 3, lines 343–348). -/
-def PeriodicMarkovFeasible {S ι : Type*} [Fintype S] [Fintype ι] (b : ι → ℝ → ℝ)
+@[expose] def PeriodicMarkovFeasible {S ι : Type*} [Fintype S] [Fintype ι] (b : ι → ℝ → ℝ)
     (π : S → ℝ) : Set (S → S → ι → ℝ) :=
   {γ | (∀ i j t, periodicTransitionProb b γ i j t ∈ Set.Icc (0 : ℝ) 1) ∧
     (∀ i t, ∑ j : S, periodicTransitionProb b γ i j t = 1) ∧
@@ -859,10 +857,10 @@ def PeriodicMarkovFeasible {S ι : Type*} [Fintype S] [Fintype ι] (b : ι → �
 private def evalPeriodicTransitionLM {S ι : Type*} [Fintype ι] (b : ι → ℝ → ℝ) (i j : S)
     (t : ℝ) : (S → S → ι → ℝ) →ₗ[ℝ] ℝ where
   toFun γ := periodicTransitionProb b γ i j t
-  map_add' γ₁ γ₂ := Statistics.basisLinearComb_add b (γ₁ i j) (γ₂ i j) t
+  map_add' γ₁ γ₂ := basisLinearComb_add b (γ₁ i j) (γ₂ i j) t
   map_smul' c γ := by
-    change Statistics.basisLinearComb b (c • (γ i j)) t = c * Statistics.basisLinearComb b (γ i j) t
-    exact Statistics.basisLinearComb_smul b c (γ i j) t
+    change basisLinearComb b (c • (γ i j)) t = c * basisLinearComb b (γ i j) t
+    exact basisLinearComb_smul b c (γ i j) t
 
 /-- Convexity of `PeriodicMarkovFeasible b π` (Section 3, lines 343–350). -/
 theorem convex_periodicMarkovFeasible {S ι : Type*} [Fintype S] [Fintype ι] (b : ι → ℝ → ℝ)
@@ -1084,7 +1082,7 @@ noncomputable def stationaryStateMeasure {S : Type*} [Fintype S] [MeasurableSpac
 
 /-- Discrete-time inhomogeneous Markov kernel sequence sampled at integer times `n : ℕ` from a
 Fourier transition model `fourierTransitionProb (T : ℝ) r γ`. -/
-noncomputable def fourierMarkovKernel {S : Type*} [Fintype S] [MeasurableSpace S]
+@[expose] noncomputable def fourierMarkovKernel {S : Type*} [Fintype S] [MeasurableSpace S]
     [DiscreteMeasurableSpace S] (T r : ℕ) (γ : S → S → Fin (2 * r + 1) → ℝ) (n : ℕ) :
     Kernel S S where
   toFun i := ∑ j : S,
@@ -1230,16 +1228,17 @@ theorem exists_ccgt_optimal_of_fourierMarkovFeasible {r : ℕ} {π : Fin 4 → �
     (hγ : γ ∈ PeriodicMarkovFeasible (fourierBasis 8760 r) π)
     (c : CCGTState 4 14 → RampAction → ZMod 8760 → ℝ) :
     ∃ (y : CCGTState 4 14 → RampAction → ZMod 8760 → ℝ)
-      (hP : IsPeriodicMDPTransition 8760
+      (hP : IsAdmissiblePeriodicMDPTransition (ccgtAdmissibleActions 4 14) 8760
         (ccgtTransition (Gmax := 14) (sampledFourierTransition 8760 r γ)))
-      (hy : IsMDPLPFeasible
+      (hy : IsAdmissibleMDPLPFeasible (ccgtAdmissibleActions 4 14)
         (ccgtTransition (Gmax := 14) (sampledFourierTransition 8760 r γ)) y),
-      IsMDPLPOptimal
+      IsAdmissibleMDPLPOptimal (ccgtAdmissibleActions 4 14)
         (ccgtTransition (Gmax := 14) (sampledFourierTransition 8760 r γ)) c y ∧
-      IsCyclostationary
-        (fun t (ω : ℕ → CCGTState 4 14 × RampAction) ↦ ω t)
-        (mdpTrajectoryLaw RampAction.stay
-          (ccgtTransition (Gmax := 14) (sampledFourierTransition 8760 r γ)) y hP hy) 8760 := by
+      let Q := admissibleMdpTrajectoryLaw (ccgtAdmissibleActions 4 14) (fun _ ↦ RampAction.stay)
+        (fun _ ↦ trivial)
+        (ccgtTransition (Gmax := 14) (sampledFourierTransition 8760 r γ)) y hP hy
+      IsCyclostationary (fun t (ω : ℕ → CCGTState 4 14 × RampAction) ↦ ω t) Q 8760 ∧
+        Q {ω | ∀ n, IsAdmissibleRampAction (ω n).1.2 (ω n).2} = 1 := by
   refine exists_ccgt_optimal_cyclostationary_policy (Gmax := 14) (T := 8760)
     (fun q q' t ↦ ?_) (fun q t ↦ ?_) c
   · simpa only [sampledFourierTransition, Nat.cast_ofNat,

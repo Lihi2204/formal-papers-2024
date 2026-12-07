@@ -2,10 +2,10 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Jake A. Soloff, Rina Foygel Barber, Rebecca Willett, "Building a stable classifier with the
-inflated argmax", arXiv:2405.14064 (v1), https://arxiv.org/abs/2405.14064. Original paper
+inflated argmax", arXiv:2405.14064 (v2), https://arxiv.org/abs/2405.14064. Original paper
 copyright (c) 2025 the author(s), licensed under CC BY 4.0
-(https://creativecommons.org/licenses/by/4.0/), provided without warranties
-(see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
+(https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
 and proofs translated and formalized in Lean 4; no endorsement by the original authors is implied.
 See README.md. -/
 
@@ -27,7 +27,7 @@ import TauCeti.Probability.Moments.Chebyshev
 
 Formalizes the derandomized bagging methodology, Hilbert-space leave-one-out covariance
 contraction, and main selection stability theorems from Sections 3 and 3.1 of Soloff, Barber, and
-Willett (`arXiv:2405.14064v1`).
+Willett (`arXiv:2405.14064v2`).
 
 ## Main declarations
 
@@ -48,15 +48,15 @@ Willett (`arXiv:2405.14064v1`).
 
 ## Source correspondence
 
-Source: `arXiv:2405.14064v1` (`src/body.tex`).
+Source: `arXiv:2405.14064v2` (`src/body.tex`).
 
-- Definition 6 (`\label{def:bagging}`, Section 3.1): `bootstrapInclusionProb`,
+- Definition 7 (`def:bagging`, Section 3.1): `bootstrapInclusionProb`,
   `subbaggingInclusionProb`, `simplexAverage`, `bootstrapBagging`, `subbagging`,
   `simplexToEuclidean_bootstrapBagging_eq_integral`, `simplexToEuclidean_subbagging_eq_integral`.
-- Theorem 7 (`\label{thm:bagging-stability}`, Section 3.1): `average_norm_sub_sq_simplex_le`,
+- Theorem 8 (`thm:bagging-stability`, Section 3.1): `average_norm_sub_sq_simplex_le`,
   `sum_dist_sq_bootstrapBagging_le`, `hasTailStability_bootstrapBagging`,
   `sum_dist_sq_subbagging_le`, `hasTailStability_subbagging`.
-- Theorem 5 (`\label{thm:main}`, Section 3, Eq. 1):
+- Theorem 6 (`thm:main`, Section 3, Eq. 2):
   `hasSelectionStability_inflatedArgmax_bootstrapBagging`,
   `hasSelectionStability_inflatedArgmax_subbagging`.
 
@@ -65,20 +65,20 @@ Source: `arXiv:2405.14064v1` (`src/body.tex`).
 None.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Finset
 open scoped BigOperators RealInnerProductSpace
 
 namespace Papers.arxiv_2405_14064
 
-/-! ### Uniform inclusion probabilities and bagging definitions (Definition 6, `def:bagging`) -/
+/-! ### Uniform inclusion probabilities and bagging definitions (Definition 7, `def:bagging`) -/
 
 section BaggingDefinitions
 
 /-- One-point bag inclusion probability for bootstrap resampling of size `m` from sample size `n`:
 $p_{n,m}^{\mathrm{boot}} = 1 - (1 - 1/n)^m$. -/
-noncomputable def bootstrapInclusionProb (n m : ℕ) : ℝ :=
+@[expose] noncomputable def bootstrapInclusionProb (n m : ℕ) : ℝ :=
   1 - (1 - (n : ℝ)⁻¹) ^ m
 
 /-- Unfolding formula for `bootstrapInclusionProb`. -/
@@ -88,7 +88,7 @@ theorem bootstrapInclusionProb_def (n m : ℕ) :
 
 /-- One-point bag inclusion probability for without-replacement subbagging of size `m` from sample
 size `n`: $p_{n,m}^{\mathrm{sub}} = m / n$. -/
-noncomputable def subbaggingInclusionProb (n m : ℕ) : ℝ :=
+@[expose] noncomputable def subbaggingInclusionProb (n m : ℕ) : ℝ :=
   (m : ℝ) / (n : ℝ)
 
 /-- Unfolding formula for `subbaggingInclusionProb`. -/
@@ -909,7 +909,7 @@ private lemma subbagging_ratio_bound {n m : ℕ} (hn : 2 ≤ n) (hmn : m < n) :
 
 end BaggingCombinatorics
 
-/-! ### Leave-one-out bag equivalences and Theorems 5 and 7 (`thm:bagging-stability`, `thm:main`) -/
+/-! ### Leave-one-out bag equivalences and Theorems 6 and 8 (`thm:bagging-stability`, `thm:main`) -/
 
 section BaggingTailStability
 

@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2404.19647"
-  description: "Lean 4 formalization of \"Character Sums and the Riemann Hypothesis\" (arXiv:2404.19647)."
+  description: "Lean 4 formalization of \"Character Sums and the Riemann Hypothesis\" (arXiv:2404.19647v1)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"

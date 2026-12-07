@@ -3,7 +3,7 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Sally Andria, Jacqueline Rojas, and
-Wállace Mangueira, "Maximal number of Skew lines on Fermat Surfaces", arXiv:2403.15666 (v1),
+Wállace Mangueira, "Maximal number of Skew lines on Fermat Surfaces", arXiv:2403.15666 (v2),
 https://arxiv.org/abs/2403.15666v1. Original paper copyright (c) 2024 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 Complete classification and cardinality of projective lines on the smooth complex projective Fermat
 surface `F_d ⊆ ℙ³(ℂ)` cut out by `x^d - y^d - z^d + w^d = 0` for `3 ≤ d`, following Section 1 of
 Sally Andria, Jacqueline Rojas, and Wállace Mangueira, *Maximal number of Skew lines on Fermat
-Surfaces* (`arXiv:2403.15666v1`).
+Surfaces* (`arXiv:2403.15666v2`).
 
 Stratifying `fermatLines d` by incidence with the reference coordinate line `refLineXY = Z(x, y)`
 partitions the lines on `F_d` into those meeting `Z(x, y)` (forming `fermatFamily0 d η`) and those

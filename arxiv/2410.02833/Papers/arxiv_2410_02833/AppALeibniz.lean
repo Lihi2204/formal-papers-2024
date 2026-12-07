@@ -27,7 +27,7 @@ import TauCeti.Probability.Distributions.Uniform.Basic
 This module formalizes the counterexamples and sharp repaired Leibniz differentiation theorems
 for Appendix A (`\label{lemm_ERM_fDR_DiffZero}`, lines 1543–1659) of Daunas, Esnaola, Perlaza,
 and Poor (2024), *On the Asymmetry of Relative Entropy Regularization in Empirical Risk
-Minimization* (`arXiv:2410.02833v2`).
+Minimization* (`arXiv:2410.02833v3`).
 
 In Appendix A, `\label{lemm_ERM_fDR_DiffZero}` claims that for any nonnegative `Q`-integrable
 measurable functions `g, h : M → ℝ`, the integral

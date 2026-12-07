@@ -1,5 +1,7 @@
 # Radially symmetric solutions of the ultra-relativistic Euler equations in several space dimensions
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, PDE reductions, contour-integration numerical
 scheme theorems, self-similar ODE and 3-shock analysis, and multi-dimensional eigensystem from
 Matthias Kunik, Adrian Kolb, Siegfried Müller, and Ferdinand Thein, *Radially symmetric solutions of

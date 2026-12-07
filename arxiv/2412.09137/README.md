@@ -1,5 +1,7 @@
 # Towards Kinetic Equations of Open Systems of Active Soft Matter (`arXiv:2412.09137`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of V. I. Gerasimenko, *"Towards kinetic equations of open systems of active soft matter"*, modeling open many-entity systems of active soft matter (one tracer stochastic process interacting with a non-fixed number of identical environment entities) via Markov jump Liouville operators, the dual BBGKY hierarchy on reduced observables, and the generalized non-Markovian Fokker–Planck kinetic equation with initial correlations.
 
 Verified strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external `megatheorem` axioms.
@@ -9,7 +11,7 @@ Verified strictly under **standard Lean axioms** (`propext`, `Classical.choice`,
 - **Title**: *Towards kinetic equations of open systems of active soft matter*
 - **Author(s)**: V. I. Gerasimenko
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2412.09137 (`arXiv:2412.09137`); DOI: https://doi.org/10.1007/978-3-031-77378-5_11; In: Analytical and Approximate Methods for Complex Dynamical Systems. Understanding Complex Systems. Springer Nature Switzerland. 2025, 187–207.
+- **Source**: https://arxiv.org/abs/2412.09137 (`arXiv:2412.09137v1`); DOI: https://doi.org/10.1007/978-3-031-77378-5_11; In: Analytical and Approximate Methods for Complex Dynamical Systems. Understanding Complex Systems. Springer Nature Switzerland. 2025, 187–207.
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -47,7 +47,7 @@ lines 315–352), under standard Lean axioms:
   `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2412_01414
 
@@ -1145,12 +1145,13 @@ private theorem dcSound {s : Sequent P ar}
         exact ⟨_, Multiset.mem_cons_self _ _, hv₂⟩
       · exact ⟨ψ₂, Multiset.mem_cons_of_mem h₂, hv₂⟩
     · exact ⟨ψ₁, Multiset.mem_cons_of_mem h₁, hv₁⟩
-  | allLF h | allRF h | exLF h | exRF h | strict h | refPrime h | refN h | oneLL h | ext h
-  | av h | extAV h | witnessParam h | tennantFreeR h | tennantFreeE1 h | tennantFreeE2 h
-  | tennantFreeE3 h | tennantFreeL1 h | tennantFreeL2 h | tennantFreeL3 h | tennantClassR h
-  | tennantClassL1 h | tennantClassL2 h | quineEqR h | quineEqL h | nfAbsL h | nfAbsR h
-  | threeLL h | nfTennantR h | nfTennantL1 h | nfTennantL2 h | twoLLPrime h | threeLLPrime h
-  | twoLLDoublePrime h | trRule h | eRule h | threeLLPrimeRestricted h => cases h
+  | allLF h | allRF h | exLF h | exRF h | strict h | refPrime h | refN h | twoLLRestricted h
+  | oneLL h | ext h | av h | extAV h | witnessParam h | tennantFreeR h | tennantFreeE1 h
+  | tennantFreeE2 h | tennantFreeE3 h | tennantFreeL1 h | tennantFreeL2 h | tennantFreeL3 h
+  | tennantClassR h | tennantClassL1 h | tennantClassL2 h | quineEqR h | quineEqL h | nfAbsL h
+  | nfAbsR h | threeLL h | nfTennantR h | nfTennantL1 h | nfTennantL2 h | twoLLPrime h
+  | threeLLPrime h | twoLLDoublePrime h | trRule h | eRule h
+  | threeLLPrimeRestricted h => cases h
 
 /-- **Source erratum witness** (`main.tex`, lines 331–335): under the literal schematic reuse of
 `x` in `daCostaAxiom2` (`¬∃₁ x φ(x) → τ x φ(x) = τ x (x ≠ x)`), the closed alpha-variant instance

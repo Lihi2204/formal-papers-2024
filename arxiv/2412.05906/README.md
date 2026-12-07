@@ -1,13 +1,15 @@
-# Reinforcement Learning for a Discrete-Time Linear-Quadratic Control Problem with an Application (`arXiv:2412.05906v1`)
+# Reinforcement Learning for a Discrete-Time Linear-Quadratic Control Problem with an Application (`arXiv:2412.05906v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Lucky Li, *Reinforcement Learning for a Discrete-Time Linear-Quadratic
-Control Problem with an Application* (`arXiv:2412.05906v1`, `LQMVL20250202.tex`).
+Control Problem with an Application* (`arXiv:2412.05906v2`, `LQMVL20250202.tex`).
 
 ## Formalization Notes
 
 The notes below record mathematical discrepancies encountered while formalizing the compiled source
 `LQMVL20250202.tex` of Lucky Li, *Reinforcement Learning for a Discrete-Time Linear-Quadratic
-Control Problem with an Application* (`arXiv:2412.05906v1`). For the mathematical claims below,
+Control Problem with an Application* (`arXiv:2412.05906v2`). For the mathematical claims below,
 the repository includes compiling counterexamples to the printed expressions on genuine
 probability/matrix carriers satisfying all standing assumptions of the paper together with proofs
 of the amended statements under standard Lean axioms.
@@ -188,7 +190,7 @@ of the amended statements under standard Lean axioms.
 - **Title**: *Reinforcement Learning for a Discrete-Time Linear-Quadratic Control Problem with an Application*
 - **Author(s)**: Lucky Li
 - **Copyright**: Copyright © 2024 Lucky Li (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2412.05906 (`arXiv:2412.05906v1`); arXiv stat.ML (2024)
+- **Source**: https://arxiv.org/abs/2412.05906 (`arXiv:2412.05906v2`); arXiv stat.ML (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -215,7 +217,7 @@ zero unproved conjecture or preprint hypotheses.
   12-step convergence (`section5MarketMVALM_prop_Q_witness`, `section5MarketMVALM_witness`,
   `paperParam_sign_counterexample`). Empirical Monte Carlo training plots (`Figures 1–2`) and
   `Table 1` are outside the theorem statements.
-- **Statement discrepancies**: Several printed formulas in `arXiv:2412.05906v1` omit the noise
+- **Statement discrepancies**: Several printed formulas in `arXiv:2412.05906v2` omit the noise
   correlation factor `\rho` in off-diagonal quadratic terms, omit matrix symmetrization in policy
   evaluation, or carry sign/exponent slips in closed-form policy iteration and actor-critic
   displays. Both the printed expressions and their repaired counterparts (accompanied by explicit

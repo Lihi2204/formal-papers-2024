@@ -14,7 +14,7 @@ import TauCeti.NumberTheory.DirichletCharacter.LFunction.Bounds
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Brian Conrey, "Character Sums and the
-   Riemann Hypothesis", arXiv:2404.19647, https://arxiv.org/abs/2404.19647. Original paper
+   Riemann Hypothesis", arXiv:2404.19647v1, https://arxiv.org/abs/2404.19647v1. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,11 +23,11 @@ import TauCeti.NumberTheory.DirichletCharacter.LFunction.Bounds
 -/
 
 /-!
-# Analytic Helpers for Character Sum Explicit Formula (`arXiv:2404.19647`)
+# Analytic Helpers for Character Sum Explicit Formula (`arXiv:2404.19647v1`)
 
 Analytic continuation, functional-equation, vertical-strip growth bounds, and Bochner vertical
 integral helpers supporting Theorem 4 of Brian Conrey's paper *"Character Sums and the Riemann
-Hypothesis"* (`arXiv:2404.19647`, compiled lines 134–138 and 317–336), reusing `cosDivNegOne`
+Hypothesis"* (`arXiv:2404.19647v1`, compiled lines 134–138 and 317–336), reusing `cosDivNegOne`
 and its API from `Papers/arxiv_2404_19647/ExplicitFormulaHelpers.lean`:
 
 - `exists_norm_conreyXKern_le_strip_any`, `conreyXKern_eq_cosDivNegOne`: vertical-strip Stirling

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ravi Dwivedi, Vivek Sahai, "On the discrete
-   analogues of Appell function $F_4$", arXiv:2402.18931, https://arxiv.org/abs/2402.18931v1.
+   analogues of Appell function $F_4$", arXiv:2402.18931, https://arxiv.org/abs/2402.18931v2.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,68 +18,68 @@ Differential and Difference Formulae
 
 Formal `MvPowerSeries (Fin 2) ℂ` and terminating analytic forward-difference and differential
 identities on `ℂ` and `Complex.slitPlane` for $\mathcal{F}_4^{(1)}$ and $\mathcal{F}_4^{(2)}$ from
-Dwivedi and Sahai (`arXiv:2402.18931v1`).
+Dwivedi and Sahai (`arXiv:2402.18931v2`).
 
 ## Main declarations
 
 * Forward-difference identities (`discreteAppellF4₁`):
-  `Hypergeometric.discreteAppellF4₁Series_fwdDiff_iter_fst`,
-  `Hypergeometric.discreteAppellF4₁Series_fwdDiff_iter_snd`,
-  `Hypergeometric.discreteAppellF4₁_fwdDiff_iter_fst`,
-  `Hypergeometric.discreteAppellF4₁_fwdDiff_iter_snd`.
+  `Papers.arxiv_2402_18931.discreteAppellF4₁Series_fwdDiff_iter_fst`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₁Series_fwdDiff_iter_snd`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₁_fwdDiff_iter_fst`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₁_fwdDiff_iter_snd`.
 * First-order (`r = 1`) and repaired all-`r` differential identities for $\mathcal{F}_4^{(1)}$:
-  `Hypergeometric.discreteAppellF4₁Series_coordEulerOp_fst`,
-  `Hypergeometric.discreteAppellF4₁Series_coordEulerOp_snd`,
-  `Hypergeometric.discreteAppellF4₁_mul_deriv_fst`,
-  `Hypergeometric.discreteAppellF4₁_mul_deriv_snd`,
-  `Hypergeometric.discreteAppellF4₁Series_X_pow_mul_pderiv_iter_fst`,
-  `Hypergeometric.discreteAppellF4₁Series_X_pow_mul_pderiv_iter_snd`,
-  `Hypergeometric.discreteAppellF4₁_pow_mul_iteratedDeriv_fst`,
-  `Hypergeometric.discreteAppellF4₁_pow_mul_iteratedDeriv_snd`.
+  `Papers.arxiv_2402_18931.discreteAppellF4₁Series_coordEulerOp_fst`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₁Series_coordEulerOp_snd`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₁_mul_deriv_fst`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₁_mul_deriv_snd`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₁Series_X_pow_mul_pderiv_iter_fst`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₁Series_X_pow_mul_pderiv_iter_snd`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₁_pow_mul_iteratedDeriv_fst`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₁_pow_mul_iteratedDeriv_snd`.
 * First-order (`r = 1`) and repaired all-`r` differential identities for $\mathcal{F}_4^{(2)}$
   (`k` general and `k = 1`):
-  `Hypergeometric.discreteAppellF4₂Series_coordEulerOp_fst`,
-  `Hypergeometric.discreteAppellF4₂Series_coordEulerOp_snd`,
-  `Hypergeometric.discreteAppellF4₂_mul_deriv_fst`,
-  `Hypergeometric.discreteAppellF4₂_mul_deriv_snd`,
-  `Hypergeometric.discreteAppellF4₂Series_X_pow_mul_pderiv_iter_fst`,
-  `Hypergeometric.discreteAppellF4₂Series_X_pow_mul_pderiv_iter_snd`,
-  `Hypergeometric.discreteAppellF4₂_pow_mul_iteratedDeriv_fst`,
-  `Hypergeometric.discreteAppellF4₂_pow_mul_iteratedDeriv_snd`,
-  `Hypergeometric.discreteAppellF4₂Series_one_coordEulerOp_fst`,
-  `Hypergeometric.discreteAppellF4₂Series_one_coordEulerOp_snd`,
-  `Hypergeometric.discreteAppellF4₂_one_mul_deriv_fst`,
-  `Hypergeometric.discreteAppellF4₂_one_mul_deriv_snd`,
-  `Hypergeometric.discreteAppellF4₂Series_one_X_pow_mul_pderiv_iter_fst`,
-  `Hypergeometric.discreteAppellF4₂Series_one_X_pow_mul_pderiv_iter_snd`,
-  `Hypergeometric.discreteAppellF4₂_one_pow_mul_iteratedDeriv_fst`,
-  `Hypergeometric.discreteAppellF4₂_one_pow_mul_iteratedDeriv_snd`.
+  `Papers.arxiv_2402_18931.discreteAppellF4₂Series_coordEulerOp_fst`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₂Series_coordEulerOp_snd`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₂_mul_deriv_fst`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₂_mul_deriv_snd`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₂Series_X_pow_mul_pderiv_iter_fst`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₂Series_X_pow_mul_pderiv_iter_snd`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₂_pow_mul_iteratedDeriv_fst`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₂_pow_mul_iteratedDeriv_snd`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₂Series_one_coordEulerOp_fst`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₂Series_one_coordEulerOp_snd`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₂_one_mul_deriv_fst`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₂_one_mul_deriv_snd`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₂Series_one_X_pow_mul_pderiv_iter_fst`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₂Series_one_X_pow_mul_pderiv_iter_snd`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₂_one_pow_mul_iteratedDeriv_fst`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₂_one_pow_mul_iteratedDeriv_snd`.
 * Second-order Euler-iteration counterexamples:
-  `Hypergeometric.not_iterEuler_sq_discreteAppellF4₁_eq`,
-  `Hypergeometric.not_iterEuler_sq_discreteAppellF4₂_eq`,
-  `Hypergeometric.quarter_zero_mem_hornDomain`,
-  `Hypergeometric.not_iterEuler_sq_discreteAppellF4₁_eq_at_quarter`,
-  `Hypergeometric.not_iterEuler_sq_discreteAppellF4₂_eq_at_quarter`.
+  `Papers.arxiv_2402_18931.not_iterEuler_sq_discreteAppellF4₁_eq`,
+  `Papers.arxiv_2402_18931.not_iterEuler_sq_discreteAppellF4₂_eq`,
+  `Papers.arxiv_2402_18931.quarter_zero_mem_hornDomain`,
+  `Papers.arxiv_2402_18931.not_iterEuler_sq_discreteAppellF4₁_eq_at_quarter`,
+  `Papers.arxiv_2402_18931.not_iterEuler_sq_discreteAppellF4₂_eq_at_quarter`.
 * Fractional-power `iteratedDeriv r` shift identities on `Complex.slitPlane`:
-  `Hypergeometric.discreteAppellF4₁_iteratedDeriv_cpow_b_add_fst`,
-  `Hypergeometric.discreteAppellF4₁_iteratedDeriv_cpow_b_add_snd`,
-  `Hypergeometric.discreteAppellF4₁_iteratedDeriv_cpow_a_add_fst`,
-  `Hypergeometric.discreteAppellF4₁_iteratedDeriv_cpow_a_add_snd`,
-  `Hypergeometric.discreteAppellF4₁_iteratedDeriv_cpow_c₁_sub_fst`,
-  `Hypergeometric.discreteAppellF4₁_iteratedDeriv_cpow_c₂_sub_snd`,
-  `Hypergeometric.discreteAppellF4₂_iteratedDeriv_cpow_b_add_fst`,
-  `Hypergeometric.discreteAppellF4₂_iteratedDeriv_cpow_b_add_snd`,
-  `Hypergeometric.discreteAppellF4₂_iteratedDeriv_cpow_a_add_fst`,
-  `Hypergeometric.discreteAppellF4₂_iteratedDeriv_cpow_a_add_snd`,
-  `Hypergeometric.discreteAppellF4₂_iteratedDeriv_cpow_c₁_sub_fst`,
-  `Hypergeometric.discreteAppellF4₂_iteratedDeriv_cpow_c₂_sub_snd`.
+  `Papers.arxiv_2402_18931.discreteAppellF4₁_iteratedDeriv_cpow_b_add_fst`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₁_iteratedDeriv_cpow_b_add_snd`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₁_iteratedDeriv_cpow_a_add_fst`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₁_iteratedDeriv_cpow_a_add_snd`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₁_iteratedDeriv_cpow_c₁_sub_fst`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₁_iteratedDeriv_cpow_c₂_sub_snd`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₂_iteratedDeriv_cpow_b_add_fst`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₂_iteratedDeriv_cpow_b_add_snd`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₂_iteratedDeriv_cpow_a_add_fst`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₂_iteratedDeriv_cpow_a_add_snd`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₂_iteratedDeriv_cpow_c₁_sub_fst`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₂_iteratedDeriv_cpow_c₂_sub_snd`.
 * Positive non-vacuity witnesses inside Horn's domain:
-  `Hypergeometric.discreteAppellF4₁_diffFormulas_witness`,
-  `Hypergeometric.discreteAppellF4₂_diffFormulas_witness`.
+  `Papers.arxiv_2402_18931.discreteAppellF4₁_diffFormulas_witness`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₂_diffFormulas_witness`.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2402.18931v1`, `namespace Hypergeometric`):
+* `main.tex` (`arXiv:2402.18931v2`, `namespace Papers.arxiv_2402_18931`):
   - Section 3 (`lines 330–345`, , ): forward-difference identities,
     `r = 1` Euler formulas, repaired all-`r` differential formulas, and `r = 2` counterexample.
   - Section 3 (`lines 384–400`, ): six `iteratedDeriv r` shift identities on
@@ -92,7 +92,7 @@ Dwivedi and Sahai (`arXiv:2402.18931v1`).
 ## Formalization Notes
 
 * Section 3 (`lines 340–343`) and Section 6.1 (`lines 700–703`, `lines 715–718`) of
-  `arXiv:2402.18931v1` state the $r$-th order differential formulas with $(\theta)^r$ and
+  `arXiv:2402.18931v2` state the $r$-th order differential formulas with $(\theta)^r$ and
   $(\phi)^r$ ($\theta = x \frac{\partial}{\partial x}$, $\phi = y \frac{\partial}{\partial y}$).
   These hold for $r = 1$, while for $r \ge 2$ the matching operator is
   $x^r \frac{\partial^r}{\partial x^r}$ (and $y^r \frac{\partial^r}{\partial y^r}$). At $r = 2$
@@ -102,11 +102,13 @@ Dwivedi and Sahai (`arXiv:2402.18931v1`).
   `not_iterEuler_sq_discreteAppellF4₂_eq_at_quarter`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
-namespace Hypergeometric
+namespace Papers.arxiv_2402_18931
+
+open Hypergeometric
 
 open Complex Finset Polynomial
 open scoped Nat fwdDiff
@@ -1359,4 +1361,4 @@ theorem discreteAppellF4₂_diffFormulas_witness :
     eval_mul, eval_add, eval_natCast, Nat.factorial_zero]
   norm_num
 
-end Hypergeometric
+end Papers.arxiv_2402_18931

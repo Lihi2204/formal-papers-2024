@@ -78,13 +78,14 @@ optimization (CBO).
 - `assum2` (`CBO_for_MinMax_Problems.tex`, lines 465--510): `IsInnerMinMaxLandscape`
   (inner-landscape clauses from (i)--(v) with continuity), `IsMinMaxLandscape`
   (full (i)--(vii)), `linfClosedBall`. Constructed witness satisfying `IsMinMaxLandscape`:
-  `isMinMaxLandscape_sampleNonconvexObj` (distinct from Remark 3.1's formula, lines 514--515).
+  `isMinMaxLandscape_sampleNonconvexObj` (see `Remark31.lean` for Remark 3.1's formula, lines
+  513--516).
 - `discrete_particle` & Section 4.1: `empiricalMeasure`, `anisotropicDiag`,
   `eulerMaruyamaStep`, `problemAObj`, `problemBObj`, `problemCObj`,
   `isGlobalMinMax_problemCObj_iff`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Set Filter
 open scoped BigOperators ENNReal NNReal
@@ -138,12 +139,12 @@ theorem isNashEquilibrium_iff_isMinOn_isMaxOn
 
 /-- The upper envelope `x ↦ ⨆ y ∈ SY, (E x y : EReal)`, taking values in `EReal` so that
 unbounded suprema evaluate to `+∞`. -/
-noncomputable def upperEnvelope (E : X → Y → ℝ) (SY : Set Y) (x : X) : EReal :=
+@[expose] noncomputable def upperEnvelope (E : X → Y → ℝ) (SY : Set Y) (x : X) : EReal :=
   ⨆ y ∈ SY, (E x y : EReal)
 
 /-- The lower envelope `y ↦ ⨅ x ∈ SX, (E x y : EReal)`, taking values in `EReal` so that
 unbounded infima evaluate to `-∞`. -/
-noncomputable def lowerEnvelope (E : X → Y → ℝ) (SX : Set X) (y : Y) : EReal :=
+@[expose] noncomputable def lowerEnvelope (E : X → Y → ℝ) (SX : Set X) (y : Y) : EReal :=
   ⨅ x ∈ SX, (E x y : EReal)
 
 lemma upperEnvelope_def (E : X → Y → ℝ) (SY : Set Y) (x : X) :
@@ -284,7 +285,7 @@ end Optimality
 section Examples
 
 /-- The bilinear objective `E(x, y) = x * y` on `ℝ × ℝ`. -/
-def bilinearObj (x y : ℝ) : ℝ := x * y
+@[expose] def bilinearObj (x y : ℝ) : ℝ := x * y
 
 lemma bilinearObj_def (x y : ℝ) : bilinearObj x y = x * y := rfl
 
@@ -360,7 +361,7 @@ theorem isNashEquilibrium_bilinearObj_iff (x y : ℝ) :
     isGlobalMinMax_bilinearObj_iff, isGlobalMaxMin_bilinearObj_iff]
 
 /-- The nonconvex-concave bivariate objective `E(x, y) = x ^ 4 / 4 - x ^ 2 / 2 + x * y`. -/
-noncomputable def bivariateObj (x y : ℝ) : ℝ :=
+@[expose] noncomputable def bivariateObj (x y : ℝ) : ℝ :=
   x ^ 4 / 4 - x ^ 2 / 2 + x * y
 
 lemma bivariateObj_def (x y : ℝ) : bivariateObj x y = x ^ 4 / 4 - x ^ 2 / 2 + x * y := rfl
@@ -451,7 +452,7 @@ end Examples
 section Consensus
 
 /-- The closed $\ell^\infty$ ball centered at `x` with radius `r` in `EuclideanSpace ℝ (Fin d)`. -/
-def linfClosedBall {d : ℕ} (x : EuclideanSpace ℝ (Fin d)) (r : ℝ) :
+@[expose] def linfClosedBall {d : ℕ} (x : EuclideanSpace ℝ (Fin d)) (r : ℝ) :
     Set (EuclideanSpace ℝ (Fin d)) :=
   {x' | ∀ k : Fin d, |x' k - x k| ≤ r}
 
@@ -463,7 +464,7 @@ lemma mem_linfClosedBall_iff {d : ℕ} {x x' : EuclideanSpace ℝ (Fin d)} {r : 
     x' ∈ linfClosedBall x r ↔ ∀ k : Fin d, |x' k - x k| ≤ r := Iff.rfl
 
 /-- The open $\ell^\infty$ ball centered at `x` with radius `r` in `EuclideanSpace ℝ (Fin d)`. -/
-def linfOpenBall {d : ℕ} (x : EuclideanSpace ℝ (Fin d)) (r : ℝ) :
+@[expose] def linfOpenBall {d : ℕ} (x : EuclideanSpace ℝ (Fin d)) (r : ℝ) :
     Set (EuclideanSpace ℝ (Fin d)) :=
   {x' | ∀ k : Fin d, |x' k - x k| < r}
 
@@ -552,7 +553,7 @@ theorem isCompact_linfClosedBall {d : ℕ} (x : EuclideanSpace ℝ (Fin d)) (r :
       rw [hempty]; exact isCompact_empty
 
 /-- The Gibbs-Boltzmann CBO weight function `ω_α^E(x, y) = exp(-α * E(x, y))`. -/
-noncomputable def cboWeight {d : ℕ}
+@[expose] noncomputable def cboWeight {d : ℕ}
     (E : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ)
     (α : ℝ) (x y : EuclideanSpace ℝ (Fin d)) : ℝ :=
   Real.exp (-α * E x y)
@@ -593,7 +594,7 @@ theorem le_cboWeight {d : ℕ}
 
 /-- Inner consensus point `Y_β(ρY, x) = (∫ ω_{-β}^E(x, y) dρY)⁻¹ • ∫ ω_{-β}^E(x, y) • y dρY`
 targeting `arg max_y E(x, y)`. -/
-noncomputable def innerConsensus {d : ℕ}
+@[expose] noncomputable def innerConsensus {d : ℕ}
     (E : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ)
     (β : ℝ) (ρY : Measure (EuclideanSpace ℝ (Fin d)))
     (x : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
@@ -614,7 +615,7 @@ lemma innerConsensus_apply {d : ℕ}
       (∫ y, cboWeight E (-β) x y ∂ρY)⁻¹ • ∫ y, cboWeight E (-β) x y • y ∂ρY := rfl
 
 /-- Outer consensus point `X_{α, β}(ρX, ρY)` weighted by `ω_α^E(x, Y_β(ρY, x))`. -/
-noncomputable def outerConsensus {d : ℕ}
+@[expose] noncomputable def outerConsensus {d : ℕ}
     (E : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ)
     (α β : ℝ) (ρX ρY : Measure (EuclideanSpace ℝ (Fin d))) :
     EuclideanSpace ℝ (Fin d) :=
@@ -637,7 +638,7 @@ lemma outerConsensus_apply {d : ℕ}
 
 /-- Idealized outer consensus point weighted by the exact inner maximizer `yBar x`,
 matching `X_{α, ∞}(ρX)` in the Laplace principle analysis. -/
-noncomputable def exactOuterConsensus {d : ℕ}
+@[expose] noncomputable def exactOuterConsensus {d : ℕ}
     (E : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ)
     (yBar : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (α : ℝ) (ρX : Measure (EuclideanSpace ℝ (Fin d))) :
@@ -754,7 +755,7 @@ theorem IsMinMaxLandscape.isGlobalMinMax {d : ℕ}
 /-- Intended-domain nonconvex-nonconcave nondifferentiable objective witness on
 `EuclideanSpace ℝ (Fin 1)`:
 `E(x, y) = -(y₀ - (1/10) tanh(x₀))² / (1 + (y₀ - (1/10) tanh(x₀))²) + |tanh(x₀)|`. -/
-noncomputable def sampleNonconvexObj (x y : EuclideanSpace ℝ (Fin 1)) : ℝ :=
+@[expose] noncomputable def sampleNonconvexObj (x y : EuclideanSpace ℝ (Fin 1)) : ℝ :=
   -(y 0 - (1 / 10 : ℝ) * Real.tanh (x 0)) ^ 2 /
       (1 + (y 0 - (1 / 10 : ℝ) * Real.tanh (x 0)) ^ 2) +
     |Real.tanh (x 0)|
@@ -773,7 +774,7 @@ lemma sampleNonconvexObj_apply (x y : EuclideanSpace ℝ (Fin 1)) :
         |Real.tanh (x 0)| := rfl
 
 /-- Exact inner maximizer `yBar(x) = (1/10) • e₀ * tanh(x₀)` for `sampleNonconvexObj`. -/
-noncomputable def sampleNonconvexYBar (x : EuclideanSpace ℝ (Fin 1)) :
+@[expose] noncomputable def sampleNonconvexYBar (x : EuclideanSpace ℝ (Fin 1)) :
     EuclideanSpace ℝ (Fin 1) :=
   (1 / 10 : ℝ) • PiLp.single 2 (0 : Fin 1) (Real.tanh (x 0))
 
@@ -1163,7 +1164,7 @@ section DiscreteAndBenchmarks
 
 /-- The empirical measure `ρ^N = (1 / N) ∑_{i=1}^N δ_{X_i}` associated to `N` particles in
 `EuclideanSpace ℝ (Fin d)`. -/
-noncomputable def empiricalMeasure {d N : ℕ} (X : Fin N → EuclideanSpace ℝ (Fin d)) :
+@[expose] noncomputable def empiricalMeasure {d N : ℕ} (X : Fin N → EuclideanSpace ℝ (Fin d)) :
     Measure (EuclideanSpace ℝ (Fin d)) :=
   ((N : ℝ≥0∞)⁻¹) • ∑ i : Fin N, Measure.dirac (X i)
 
@@ -1188,7 +1189,7 @@ theorem isProbabilityMeasure_empiricalMeasure {d N : ℕ} (hN : 0 < N)
 
 /-- Anisotropic diagonal diffusion operator `D(v) w = (v_1 w_1, ..., v_d w_d)` as a continuous
 linear map on `EuclideanSpace ℝ (Fin d)`. -/
-noncomputable def anisotropicDiag {d : ℕ} (v : EuclideanSpace ℝ (Fin d)) :
+@[expose] noncomputable def anisotropicDiag {d : ℕ} (v : EuclideanSpace ℝ (Fin d)) :
     EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d) :=
   (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin d ↦ ℝ)).symm.toContinuousLinearMap.comp <|
     (ContinuousLinearMap.pi fun k : Fin d ↦
@@ -1208,7 +1209,7 @@ lemma anisotropicDiag_apply {d : ℕ} (v w : EuclideanSpace ℝ (Fin d)) (k : Fi
 /-- One explicit Euler--Maruyama time step for the `2N`-particle anisotropic min-max CBO
 system with step size `dt`, drift `λ`, diffusion `σ`, temperatures `α, β`, and Gaussian
 increments `(BX, BY)`. -/
-noncomputable def eulerMaruyamaStep {d N : ℕ}
+@[expose] noncomputable def eulerMaruyamaStep {d N : ℕ}
     (E : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ)
     (lam sig dt α β : ℝ)
     (X Y BX BY : Fin N → EuclideanSpace ℝ (Fin d)) :
@@ -1242,7 +1243,7 @@ lemma eulerMaruyamaStep_def {d N : ℕ}
 
 /-- Problem A ("Bilinearly-coupled minimax") benchmark objective on `[-4, 4]^2`:
 `E(x, y) = f(x) + 10 x y - f(y)` with `f(z) = (z + 1)(z - 1)(z + 3)(z - 3)`. -/
-def problemAObj (x y : ℝ) : ℝ :=
+@[expose] def problemAObj (x y : ℝ) : ℝ :=
   (x + 1) * (x - 1) * (x + 3) * (x - 3) + 10 * x * y -
     (y + 1) * (y - 1) * (y + 3) * (y - 3)
 
@@ -1257,7 +1258,7 @@ lemma problemAObj_apply (x y : ℝ) :
 
 /-- Problem B ("Forsaken") benchmark objective on `[-1.5, 1.5]^2`:
 `E(x, y) = x (y - 0.45) + φ(x) - φ(y)` with `φ(z) = z²/4 - z⁴/2 + z⁶/6`. -/
-noncomputable def problemBObj (x y : ℝ) : ℝ :=
+@[expose] noncomputable def problemBObj (x y : ℝ) : ℝ :=
   x * (y - 45 / 100) + (x ^ 2 / 4 - x ^ 4 / 2 + x ^ 6 / 6) -
     (y ^ 2 / 4 - y ^ 4 / 2 + y ^ 6 / 6)
 
@@ -1272,7 +1273,7 @@ lemma problemBObj_apply (x y : ℝ) :
 
 /-- Problem C ("Sixth-order polynomial") benchmark objective on `[-2, 2]^2`:
 `E(x, y) = (4 x² - (y - 3x + 0.05 x³)² - 0.1 y⁴) exp(-0.01 (x² + y²))`. -/
-noncomputable def problemCObj (x y : ℝ) : ℝ :=
+@[expose] noncomputable def problemCObj (x y : ℝ) : ℝ :=
   (4 * x ^ 2 - (y - 3 * x + (5 / 100 : ℝ) * x ^ 3) ^ 2 - (1 / 10 : ℝ) * y ^ 4) *
     Real.exp (-(1 / 100 : ℝ) * (x ^ 2 + y ^ 2))
 

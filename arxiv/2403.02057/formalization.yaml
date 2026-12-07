@@ -25,7 +25,7 @@ sources:
     url: "https://arxiv.org/abs/2403.02057"
     source_category: "arxiv"
     arxiv: "2403.02057"
-    arxiv_version: "v2"
+    arxiv_version: "v3"
     doi: "10.1007/s11704-025-50626-3"
     language: "en"
     note: "Formalizes the 2025 Frontiers of Computer Science accepted revision of arXiv:2403.02057 (original arXiv preprint copyright 2024 the authors; published in Frontiers of Computer Science, 2025, DOI: 10.1007/s11704-025-50626-3), open-access under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/)."

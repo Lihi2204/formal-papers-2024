@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Peter Bouwknegt, Shane Chern, Bolin Han,
-   "q-Identities for parafermion theories", arXiv:2403.03464 (v1),
+   "q-Identities for parafermion theories", arXiv:2403.03464 (v2),
    https://arxiv.org/abs/2403.03464. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ This module establishes the Dedekind eta $S$-ratio formulas, cubic eta-quotient 
 3-dissections of $\phi(-q)$ and $\psi(q)$, and all seven modular $S$-transformations
 ($\tau \mapsto -1/\tau$) of the $\mathrm{PF}_2(\mathfrak{sl}_4)$ parafermionic character
 expressions from Section 2.4 of Bouwknegt, Chern, and Han,
-*"q-Identities for parafermion theories"* (`arXiv:2403.03464v1`), using only standard Lean axioms.
+*"q-Identities for parafermion theories"* (`arXiv:2403.03464v2`), using only standard Lean axioms.
 
 ## Main declarations
 

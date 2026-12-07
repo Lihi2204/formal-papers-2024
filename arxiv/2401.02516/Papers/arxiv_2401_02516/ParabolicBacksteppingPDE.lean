@@ -58,7 +58,7 @@ equations.
 
 ## Source correspondence
 
-* `IEEE-mov-hor-obs.tex` (`arXiv:2401.02516v1`, Section III):
+* `IEEE-mov-hor-obs.tex` (`arXiv:2401.02516v2`, Section III):
   * Error backstepping transformation (`\label{eq:parabolicError1}`--
     `\label{eq:parabolicWError3}`, L357-372), inverse transform (L400), and observer target PDE
     (`\label{eq:parabolicTarget1}`--`\label{eq:parabolicTarget3}`, L490-502).

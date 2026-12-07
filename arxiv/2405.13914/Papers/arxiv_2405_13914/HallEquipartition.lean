@@ -18,7 +18,7 @@ import Mathlib.MeasureTheory.MeasurableSpace.NCard
 /-!
 # Random Equipartitions and Near-Perfect Matchings in the Remainder Graph
 
-This module formalizes Section 4 of `arXiv:2405.13914v1` under standard Lean axioms, applying the
+This module formalizes Section 4 of `arXiv:2405.13914v2` under standard Lean axioms, applying the
 probabilistic method on uniform random subsets of `V(G - S(G))` together with Hall's marriage
 criterion on equipartitions to prove that every deterministic good graph `G` admits a near-perfect
 matching in `remainderGraph G`.
@@ -43,7 +43,7 @@ matching in `remainderGraph G`.
 
 - Section 4 (`\label{section4}`, `\label{cggg}`, `\label{def:F}`, `\label{def:pi}`,
   `\label{def:W1}`, Lemmas 4.2–4.4 `\label{p1}`–`\label{p3}`, Claim 4.5, Theorem 4.1
-  `\label{structure'}`) of `arXiv:2405.13914v1`.
+  `\label{structure'}`) of `arXiv:2405.13914v2`.
 -/
 
 public section

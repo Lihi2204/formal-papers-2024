@@ -37,7 +37,7 @@ redundancy remark) and Corollary 4.9 (`6v_perm4.tex:857-915`) of Gorin–Kenyon 
 
 ## Source correspondence
 
-Corresponds to `6v_perm4.tex` (`arXiv:2408.14446v1`):
+Corresponds to `6v_perm4.tex` (`arXiv:2408.14446v2`):
 * `\label{eq_vertical_integral}`, `\label{eq_horizontal_integral}`:
   `IsCellContinuousDensity.strip_and_marginal_eq`.
 * `\label{Theorem_convex_solution}`,

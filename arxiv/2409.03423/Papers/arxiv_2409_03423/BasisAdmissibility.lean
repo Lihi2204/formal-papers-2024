@@ -21,7 +21,7 @@ public import Papers.arxiv_2409_03423.TightFrameAdmissibility
 
 Formalization of Theorems 4 and 5 and the concluding remark of Section 4 from Najib Khachiaa,
 *"Discrete Zak Transform and Multi-window Gabor Systems on Discrete Periodic Sets"*
-(`arXiv:2409.03423v1`):
+(`arXiv:2409.03423v3`):
 
 - **Theorem 4** (`\label{cor4.7}`, `exists_isParsevalFrame_gaborSystem_iff`):
   existence of a Parseval `L`-window Gabor frame for `ℓ²(𝕊)` is equivalent to existence of an

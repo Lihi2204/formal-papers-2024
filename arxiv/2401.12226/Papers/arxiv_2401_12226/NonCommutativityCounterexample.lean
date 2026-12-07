@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Clarissa Astuto, "High order multiscale
    methods for advection-diffusion equation in highly oscillatory regimes: application to
-   surfactant diffusion and generalization to arbitrary domains", arXiv:2401.12226 (v1),
+   surfactant diffusion and generalization to arbitrary domains", arXiv:2401.12226 (v2),
    https://arxiv.org/abs/2401.12226. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -43,7 +43,7 @@ factored Picard iterations (`factoredDiagIter2`, `factoredDiagIter3`) to `Ω(Δt
 
 ## Source correspondence
 
-* Section 2.3 (`arXiv:2401.12226v1`, lines 679–680 and 698–703): literal operator-left displays
+* Section 2.3 (`arXiv:2401.12226v2`, lines 679–680 and 698–703): literal operator-left displays
   for `𝕄₂` in `\label{pro_2nd}` and `𝕄₃` in `\label{pro_3rd}`, contrasted with the ordered
   backward-Duhamel proof `\label{3rd_order_appr_sigma}` (lines 748–756).
 -/
@@ -114,7 +114,7 @@ theorem fourthOrderAdvectionOp_diagVel (h : ℝ) (N : ℕ) (v : GridState N) :
       mul_assoc, gridVelExtendZeroX_diagVel_mul, gridVelExtendZeroY_diagVel_mul]; ring
 
 /-- Diagonally factored second-order matrix `𝕄₂` corresponding to the literal operator-left
-notation of `arXiv:2401.12226v1` (lines 679–680) for a diagonal velocity `diagVel (u τ)`. -/
+notation of `arXiv:2401.12226v2` (lines 679–680) for a diagonal velocity `diagVel (u τ)`. -/
 noncomputable def factoredDiagM2 (D h : ℝ) (N : ℕ) (u : ℝ → GridState N)
     (ε a b : ℝ) : GridState N →L[ℝ] GridState N :=
   let L := fourthOrderLaplacianOp D h N
@@ -135,7 +135,7 @@ theorem factoredDiagM2_def (D h : ℝ) (N : ℕ) (u : ℝ → GridState N) (ε a
            (∫ s in a..b, diagMulOp (u (s / ε)) (∫ σ in s..b, u (σ / ε)))) := by rfl
 
 /-- Diagonally factored third-order matrix `𝕄₃` corresponding to the literal operator-left
-notation of `arXiv:2401.12226v1` (lines 698–703) for a diagonal velocity `diagVel (u τ)`. -/
+notation of `arXiv:2401.12226v2` (lines 698–703) for a diagonal velocity `diagVel (u τ)`. -/
 noncomputable def factoredDiagM3 (D h : ℝ) (N : ℕ) (u : ℝ → GridState N)
     (ε a b : ℝ) : GridState N →L[ℝ] GridState N :=
   let L := fourthOrderLaplacianOp D h N

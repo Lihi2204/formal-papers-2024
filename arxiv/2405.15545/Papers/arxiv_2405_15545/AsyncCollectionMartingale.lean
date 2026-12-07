@@ -18,7 +18,7 @@ public import Papers.arxiv_2405_15545.AsyncCollectionExec
 
 Harmonic workload bounds, trajectory distribution `trajPMF`, stopped fast-worker counter
 `stoppedFast`, and the stopped coupon-collector supermartingale inequality
-`trajPMF_supermartingale` (`\eqref{eq:hzHdbQumZOGv}` in `arXiv:2405.15545v1`) under standard
+`trajPMF_supermartingale` (`\eqref{eq:hzHdbQumZOGv}` in `arXiv:2405.15545v2`) under standard
 Lean axioms. (The pathwise wall-clock bounds and expected completion-time theorems live in
 `Papers.arxiv_2405_15545.AsyncCollectionTime`.)
 
@@ -36,7 +36,7 @@ Lean axioms. (The pathwise wall-clock bounds and expected completion-time theore
 
 ## Source correspondence
 
-From `neurips_2024.tex` (`arXiv:2405.15545v1`):
+From `neurips_2024.tex` (`arXiv:2405.15545v2`):
 * `\label{thm:compute_batch}` (`\eqref{eq:hzHdbQumZOGv}`, lines 783–844):
   `unassigned`, `harmTail`, `stoppedFast`, `stoppedPot`, `trajPMF_supermartingale`,
   `harmTail_le_three_mul_couponWorkload`.

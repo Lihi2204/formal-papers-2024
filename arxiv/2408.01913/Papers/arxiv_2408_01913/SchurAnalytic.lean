@@ -12,7 +12,7 @@ import TauCeti.Analysis.Analytic.ExtractZeros
 # Analyticity, Factorization, and Diagonal-Shift Stability of Block Matrices
 
 Establishes the complex-analytic, symmetry, zero-factorization, and diagonal-shift perturbation
-foundations for Step 1 of the multi-scale Green's function induction in `arXiv:2408.01913v1`:
+foundations for Step 1 of the multi-scale Green's function induction in `arXiv:2408.01913v2`:
 periodicity, center-symmetry, and analyticity of `blockOpMat` and its Schur complement; analytic
 zero-extraction factorization for linear and quadratic factors on closed disks; diagonal-shift
 stability and diagonal Neumann-series bounds for `shiftedOp`; and `0`-Sobolev norm estimates for
@@ -36,7 +36,7 @@ Formalizes the analytic factorization, diagonal-shift Neumann stability (`\eqref
 `\eqref{M-12}`, `\eqref{375}`, `\eqref{369}`–`\eqref{370}`, `\eqref{ms+1-1}`,
 `\eqref{392}`–`\eqref{393}`), and center-symmetry lemmas of Section 4 in Yunfeng Shi and Li Wen,
 *Green's function estimates for quasi-periodic operators on `ℤ^d` with power-law long-range
-hopping* (`arXiv:2408.01913v1`).
+hopping* (`arXiv:2408.01913v2`).
 -/
 
 public section

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Huiyuan Yu, Jia He, Maggie Cheng, "Fast
-   Orthogonal Matching Pursuit through Successive Regression", arXiv:2404.00146 (v1),
+   Orthogonal Matching Pursuit through Successive Regression", arXiv:2404.00146 (v3),
    https://arxiv.org/abs/2404.00146. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2404_00146.WeakRecovery
 
 This module formalizes concrete rational unit-column dictionary counterexamples under standard
 Lean axioms for the literal intercept-initialized (`z_0 = 1`) pseudocode of `alg:omp-sr`
-(`model.tex:13-33`) and `alg:bsr` (`model.tex:89-120`) in Yu–He–Cheng (`arXiv:2404.00146v1`):
+(`model.tex:13-33`) and `alg:bsr` (`model.tex:89-120`) in Yu–He–Cheng (`arXiv:2404.00146v3`):
 
 1. **Concrete $4 \times 4$ non-orthogonal rational unit-column dictionary `literalAlgCeDict`**:
    Columns satisfy $\|\boldsymbol{\varphi}_j\|_2 = 1$, mutual coherence $\mu = 12 / 37 > 0$,
@@ -364,7 +364,7 @@ theorem literalAlgCe_signal₁_props :
     ext j; fin_cases j <;> simp [mem_signalSupport_iff]
   have hl0 : EuclideanSpace.l0Norm literalAlgCeSignal₁ = 2 := by
     rw [← card_signalSupport_eq_l0Norm, hsupp]; decide
-  exact ⟨hsupp, hl0, hl0⟩
+  exact ⟨hsupp, hl0, isExactSparse_iff.mpr hl0⟩
 
 /-- Concrete exact $2$-sparse signal $\boldsymbol{x}_2 = (17/25, 31/25, 0, 0)$ for the `c = 2`
 literal `alg:bsr` rank-collapse counterexample. -/
@@ -408,7 +408,7 @@ theorem literalAlgCe_signal₂_props :
     ext j; fin_cases j <;> simp [mem_signalSupport_iff]
   have hl0 : EuclideanSpace.l0Norm literalAlgCeSignal₂ = 2 := by
     rw [← card_signalSupport_eq_l0Norm, hsupp]; decide
-  exact ⟨hsupp, hl0, hl0⟩
+  exact ⟨hsupp, hl0, isExactSparse_iff.mpr hl0⟩
 
 /-! ### Section 2: Repaired `OMP-SR`, `OMP`, `BSR`, and `gOMP` Exact Recovery (`c = 1`) -/
 
@@ -895,17 +895,11 @@ theorem literalAlgCe_bsr_c1_blocks :
       (Finset.range 2).biUnion (literalBsrBlocksWithTol literalAlgCeDict 1 0 literalAlgCeObs₁) ≠
         signalSupport literalAlgCeSignal₁ := by
   let b := literalBsrBlocksWithTol literalAlgCeDict 1 0 literalAlgCeObs₁
-  have hy1_pos : ¬ ‖literalAlgCeObs₁‖ ≤ 0 := by
-    rw [norm_le_zero_iff]
-    intro h0
-    have h := congr_fun (congr_arg WithLp.ofLp h0) 0
-    change literalAlgCeObs₁ 0 = 0 at h
-    rw [literalAlgCeObs₁_apply] at h; norm_num at h
   have hb0 : b 0 = {0} := by
     change literalBsrBlocksWithTol literalAlgCeDict 1 0 literalAlgCeObs₁ 0 = {0}
     rw [literalBsrBlocksWithTol_eq]
-    simp only [Finset.range_zero, Finset.biUnion_empty, literalBsrResidual_zero, hy1_pos,
-      ↓reduceIte, Finset.card_empty, zero_add]
+    simp only [Finset.range_zero, Finset.biUnion_empty, literalBsrResidual_zero, lt_self_iff_false,
+      false_and, ↓reduceIte, Finset.card_empty, zero_add]
     rw [dite_eq_left (by decide : 1 ≤ 4), chooseBsrBlock_one_eq_singleton,
       literalAlgCe_ompSr_step0_unique_choice.2]
   have hres1 : literalBsrResidual literalAlgCeDict b literalAlgCeObs₁ 1 =
@@ -943,9 +937,9 @@ theorem literalAlgCe_bsr_c1_blocks :
     rw [literalBsrBlocksWithTol_eq]
     change (let Γ := (Finset.range 1).biUnion b
       let r := literalBsrResidual literalAlgCeDict b literalAlgCeObs₁ 1
-      if ‖r‖ ≤ 0 then ∅
+      if 0 < 1 ∧ ‖r‖ ≤ 0 then ∅
       else if h : Γ.card + 1 ≤ 4 then chooseBsrBlock literalAlgCeDict 1 Γ r h else ∅) = {2}
-    simp only [hbi1, hr1_pos, ↓reduceIte]
+    simp only [hbi1, hr1_pos, and_false, ↓reduceIte]
     rw [dite_eq_left (by decide : ({0} : Finset (Fin 4)).card + 1 ≤ 4),
       chooseBsrBlock_one_eq_singleton]
     have hinner_r1 : ∀ k : Fin 4,
@@ -1113,22 +1107,17 @@ theorem literalAlgCe_c2_repaired_recovers :
       gompRun literalAlgCeDict 2 0 1 literalAlgCeObs₂ = literalAlgCeSignal₂ ∧
       bsrAlgResidual literalAlgCeDict
         (bsrBlocksWithTol literalAlgCeDict 2 0 literalAlgCeObs₂) literalAlgCeObs₂ 1 = 0 := by
-  have hy2_pos : ¬ ‖literalAlgCeObs₂‖ ≤ 0 := by
-    rw [norm_le_zero_iff]
-    intro h0; have h := congr_fun (congr_arg WithLp.ofLp h0) 2
-    change literalAlgCeObs₂ 2 = 0 at h
-    rw [literalAlgCeObs₂_apply] at h; norm_num at h
   have hgomp_supp : gompSupportWithTol literalAlgCeDict 2 0 literalAlgCeObs₂ 1 = {0, 1} := by
     rw [gompSupportWithTol_succ, gompSupportWithTol_zero]
     dsimp only
     rw [bsrResidual_empty]
-    simp only [hy2_pos, ↓reduceIte, Finset.card_empty, zero_add]
+    simp only [lt_self_iff_false, false_and, ↓reduceIte, Finset.card_empty, zero_add]
     rw [dite_eq_left (by decide : 2 ≤ 4), Finset.empty_union,
       literalAlgCe_c2_unique_max_block.2]
   have hbsr_b0 : bsrBlocksWithTol literalAlgCeDict 2 0 literalAlgCeObs₂ 0 = {0, 1} := by
     rw [bsrBlocksWithTol_eq]
-    simp only [Finset.range_zero, Finset.biUnion_empty, bsrAlgResidual_zero, hy2_pos, ↓reduceIte,
-      Finset.card_empty, zero_add]
+    simp only [Finset.range_zero, Finset.biUnion_empty, bsrAlgResidual_zero, lt_self_iff_false,
+      false_and, ↓reduceIte, Finset.card_empty, zero_add]
     rw [dite_eq_left (by decide : 2 ≤ 4), literalAlgCe_c2_unique_max_block.2]
   have hres_zero : bsrResidual literalAlgCeDict {0, 1} literalAlgCeObs₂ = 0 := by
     rw [bsrResidual_def]
@@ -1166,16 +1155,11 @@ theorem literalAlgCe_bsr_c2_fails_recovery :
       literalBsrResidual literalAlgCeDict b literalAlgCeObs₂ 1 ≠ 0 ∧
       literalBsrRun literalAlgCeDict 2 0 1 literalAlgCeObs₂ ≠ literalAlgCeSignal₂ := by
   intro b
-  have hy2_pos : ¬ ‖literalAlgCeObs₂‖ ≤ 0 := by
-    rw [norm_le_zero_iff]
-    intro h0; have h := congr_fun (congr_arg WithLp.ofLp h0) 2
-    change literalAlgCeObs₂ 2 = 0 at h
-    rw [literalAlgCeObs₂_apply] at h; norm_num at h
   have hb0 : b 0 = {0, 1} := by
     change literalBsrBlocksWithTol literalAlgCeDict 2 0 literalAlgCeObs₂ 0 = {0, 1}
     rw [literalBsrBlocksWithTol_eq]
-    simp only [Finset.range_zero, Finset.biUnion_empty, literalBsrResidual_zero, hy2_pos,
-      ↓reduceIte, Finset.card_empty, zero_add]
+    simp only [Finset.range_zero, Finset.biUnion_empty, literalBsrResidual_zero, lt_self_iff_false,
+      false_and, ↓reduceIte, Finset.card_empty, zero_add]
     rw [dite_eq_left (by decide : 2 ≤ 4), literalAlgCe_c2_unique_max_block.2]
   have hmem0 : (0 : Fin 4) ∈ b 0 := hb0 ▸ Finset.mem_insert_self 0 {1}
   have hmem1 : (1 : Fin 4) ∈ b 0 := hb0 ▸ Finset.mem_insert_of_mem (Finset.mem_singleton_self 1)

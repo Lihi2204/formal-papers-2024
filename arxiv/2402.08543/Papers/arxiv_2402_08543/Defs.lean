@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Haolin Zou, Arnab Auddy, Kamiar Rahnama Rad, Arian Maleki, "Theoretical Analysis of Leave-one-out
 Cross Validation for Non-differentiable Penalties under High-dimensional Settings",
-arXiv:2402.08543 (v1), https://arxiv.org/abs/2402.08543. Original paper copyright (c) 2024 the
+arXiv:2402.08543 (v2), https://arxiv.org/abs/2402.08543. Original paper copyright (c) 2024 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -46,7 +46,7 @@ closed convex parameter sets in $\mathbb{R}^p$.
 
 ## Source correspondence
 
-- `Consistency_LO.tex` (`arXiv:2402.08543v1`):
+- `Consistency_LO.tex` (`arXiv:2402.08543v2`):
   problem setup, `\label{eq:opt:prob}`, `\label{eq:OO}`, `\label{eq:beta_wo_i}`,
   `\label{subsec:assumptions}` (Assumptions A1–A5), `\label{eq:v1+v2}`,
   `\label{lem:beta_lo_error}`, and `\label{lem:beta_smooth_error}`.

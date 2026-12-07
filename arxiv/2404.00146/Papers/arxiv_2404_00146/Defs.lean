@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Huiyuan Yu, Jia He, Maggie Cheng, "Fast
-   Orthogonal Matching Pursuit through Successive Regression", arXiv:2404.00146 (v1),
+   Orthogonal Matching Pursuit through Successive Regression", arXiv:2404.00146 (v3),
    https://arxiv.org/abs/2404.00146. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -85,7 +85,7 @@ None in the definitions themselves; `stepGreedyRatio` provides the unselected-co
 needed to repair the strong greedy condition when $c \nmid k$.
 -/
 
-@[expose] public section
+public section
 
 open scoped InnerProductSpace Matrix
 
@@ -128,7 +128,7 @@ private lemma setOf_exists_mem_eq_image {α : Type*} (s : Finset α) (f : α →
 
 /-- A dictionary $\Phi \in \mathbb{R}^{N \times d}$ has normalized unit columns if every column
 has Euclidean norm $1$. -/
-def IsUnitColumnDictionary {N d : ℕ} (Φ : Matrix (Fin N) (Fin d) ℝ) : Prop :=
+@[expose] def IsUnitColumnDictionary {N d : ℕ} (Φ : Matrix (Fin N) (Fin d) ℝ) : Prop :=
   ∀ j : Fin d, ‖Φ.colEuclidean j‖ = 1
 
 /-- Definitional equivalence for `IsUnitColumnDictionary`. -/
@@ -149,7 +149,7 @@ noncomputable def signalSupport {d : ℕ} (x : EuclideanSpace ℝ (Fin d)) : Fin
 
 /-- Definitional formula for `signalSupport`. -/
 theorem signalSupport_def {d : ℕ} (x : EuclideanSpace ℝ (Fin d)) :
-    signalSupport x = Finset.univ.filter fun j ↦ x j ≠ 0 :=
+    signalSupport x = Finset.univ.filter fun j ↦ x j ≠ 0 := by
   rfl
 
 /-- Membership characterization for `signalSupport`. -/
@@ -166,7 +166,7 @@ theorem card_signalSupport_eq_l0Norm {d : ℕ} (x : EuclideanSpace ℝ (Fin d)) 
 
 /-- A signal $\boldsymbol{x} \in \mathbb{R}^d$ is $k$-sparse if
 `EuclideanSpace.l0Norm x ≤ k`. -/
-def IsSparse {d : ℕ} (k : ℕ) (x : EuclideanSpace ℝ (Fin d)) : Prop :=
+@[expose] def IsSparse {d : ℕ} (k : ℕ) (x : EuclideanSpace ℝ (Fin d)) : Prop :=
   EuclideanSpace.l0Norm x ≤ k
 
 /-- Definitional equivalence for `IsSparse`. -/
@@ -203,25 +203,25 @@ theorem IsExactSparse.isSparse {d k : ℕ} {x : EuclideanSpace ℝ (Fin d)}
 
 /-- The column submatrix $\Phi_S \in \mathbb{R}^{N \times S}$ formed by the columns of $\Phi$
 indexed by $S \subseteq \mathrm{Fin}\,d$. -/
-def submatrixCols {N d : ℕ} (Φ : Matrix (Fin N) (Fin d) ℝ) (S : Finset (Fin d)) :
+@[expose] def submatrixCols {N d : ℕ} (Φ : Matrix (Fin N) (Fin d) ℝ) (S : Finset (Fin d)) :
     Matrix (Fin N) S ℝ :=
   Φ.submatrix id Subtype.val
 
 /-- Definitional formula for `submatrixCols`. -/
 theorem submatrixCols_def {N d : ℕ} (Φ : Matrix (Fin N) (Fin d) ℝ) (S : Finset (Fin d)) :
-    submatrixCols Φ S = Φ.submatrix id Subtype.val :=
+    submatrixCols Φ S = Φ.submatrix id Subtype.val := by
   rfl
 
 /-- Entrywise evaluation of `submatrixCols`. -/
 @[simp, grind =]
 theorem submatrixCols_apply {N d : ℕ} (Φ : Matrix (Fin N) (Fin d) ℝ) (S : Finset (Fin d))
-    (i : Fin N) (j : S) : submatrixCols Φ S i j = Φ i j.1 :=
+    (i : Fin N) (j : S) : submatrixCols Φ S i j = Φ i j.1 := by
   rfl
 
 /-- Column evaluation of `submatrixCols`. -/
 @[simp]
 theorem submatrixCols_colEuclidean {N d : ℕ} (Φ : Matrix (Fin N) (Fin d) ℝ) (S : Finset (Fin d))
-    (j : S) : (submatrixCols Φ S).colEuclidean j = Φ.colEuclidean j.1 :=
+    (j : S) : (submatrixCols Φ S).colEuclidean j = Φ.colEuclidean j.1 := by
   rfl
 
 /-- Restriction of a vector $\boldsymbol{x} \in \mathbb{R}^d$ to coordinates in $S$. -/
@@ -231,13 +231,13 @@ def restrictTo {d : ℕ} (S : Finset (Fin d)) (x : EuclideanSpace ℝ (Fin d)) :
 
 /-- Definitional formula for `restrictTo`. -/
 theorem restrictTo_def {d : ℕ} (S : Finset (Fin d)) (x : EuclideanSpace ℝ (Fin d)) :
-    restrictTo S x = WithLp.toLp 2 fun j ↦ x j.1 :=
+    restrictTo S x = WithLp.toLp 2 fun j ↦ x j.1 := by
   rfl
 
 /-- Coordinate evaluation of `restrictTo`. -/
 @[simp, grind =]
 theorem restrictTo_apply {d : ℕ} (S : Finset (Fin d)) (x : EuclideanSpace ℝ (Fin d)) (j : S) :
-    restrictTo S x j = x j.1 :=
+    restrictTo S x j = x j.1 := by
   rfl
 
 private lemma piLpExtendByZero_apply_of_mem {d : ℕ} {S : Finset (Fin d)} (s : EuclideanSpace ℝ S)
@@ -350,7 +350,7 @@ theorem isMethodOfFramesSolution_def {N d : ℕ} (Φ : Matrix (Fin N) (Fin d) �
 /-- A vector $\boldsymbol{s} \in \mathbb{R}^\Gamma$ solves the subspace least-squares problem
 $\min_{\boldsymbol{w}} \|\boldsymbol{y} - \Phi_\Gamma \boldsymbol{w}\|_2$ on support
 $\Gamma$. -/
-def IsSubspaceLeastSquares {N d : ℕ} (Φ : Matrix (Fin N) (Fin d) ℝ) (Γ : Finset (Fin d))
+@[expose] def IsSubspaceLeastSquares {N d : ℕ} (Φ : Matrix (Fin N) (Fin d) ℝ) (Γ : Finset (Fin d))
     (y : EuclideanSpace ℝ (Fin N)) (s : EuclideanSpace ℝ Γ) : Prop :=
   ∀ w : EuclideanSpace ℝ Γ,
     ‖y - (submatrixCols Φ Γ).toEuclideanLin s‖ ≤ ‖y - (submatrixCols Φ Γ).toEuclideanLin w‖
@@ -367,7 +367,7 @@ theorem isSubspaceLeastSquares_def {N d : ℕ} (Φ : Matrix (Fin N) (Fin d) ℝ)
 /-- A $k$-sparse vector $\boldsymbol{x} \in \mathbb{R}^d$ solves `(Sparse Approximation)` for
 $\boldsymbol{y}$ with respect to $\Phi$ if $\|\boldsymbol{y} - \Phi \boldsymbol{x}\|_2$ is
 minimal among all $k$-sparse vectors. -/
-def IsSparseApproxSolution {N d : ℕ} (Φ : Matrix (Fin N) (Fin d) ℝ) (k : ℕ)
+@[expose] def IsSparseApproxSolution {N d : ℕ} (Φ : Matrix (Fin N) (Fin d) ℝ) (k : ℕ)
     (y : EuclideanSpace ℝ (Fin N)) (x : EuclideanSpace ℝ (Fin d)) : Prop :=
   IsSparse k x ∧
     ∀ z : EuclideanSpace ℝ (Fin d), IsSparse k z →
@@ -391,7 +391,7 @@ noncomputable def pinvLeastSquares {N d : ℕ} (Φ : Matrix (Fin N) (Fin d) ℝ)
 /-- Definitional formula for `pinvLeastSquares`. -/
 theorem pinvLeastSquares_def {N d : ℕ} (Φ : Matrix (Fin N) (Fin d) ℝ) (Γ : Finset (Fin d))
     (y : EuclideanSpace ℝ (Fin N)) :
-    pinvLeastSquares Φ Γ y = (submatrixCols Φ Γ).pinv.toEuclideanLin y :=
+    pinvLeastSquares Φ Γ y = (submatrixCols Φ Γ).pinv.toEuclideanLin y := by
   rfl
 
 /-- Unconditional orthogonality of the Moore–Penrose least-squares residual: for every
@@ -650,14 +650,14 @@ theorem sum_abs_le_l1OpNorm {m n : Type*} [Fintype m] [Fintype n] (A : Matrix m 
 /-- The $\ell_2$ norm $\|\Phi_\Omega^\top \boldsymbol{r}\|_2 =
 \sqrt{\sum_{j \in \Omega} \langle \boldsymbol{\varphi}_j, \boldsymbol{r} \rangle^2}$
 of correlations between a residual $\boldsymbol{r}$ and the columns in $\Omega$. -/
-noncomputable def blockCorrNorm {N d : ℕ} (Φ : Matrix (Fin N) (Fin d) ℝ)
+@[expose] noncomputable def blockCorrNorm {N d : ℕ} (Φ : Matrix (Fin N) (Fin d) ℝ)
     (Ω : Finset (Fin d)) (r : EuclideanSpace ℝ (Fin N)) : ℝ :=
   Real.sqrt (∑ j ∈ Ω, ⟪Φ.colEuclidean j, r⟫_ℝ ^ 2)
 
 /-- Definitional formula for `blockCorrNorm`. -/
 theorem blockCorrNorm_def {N d : ℕ} (Φ : Matrix (Fin N) (Fin d) ℝ)
     (Ω : Finset (Fin d)) (r : EuclideanSpace ℝ (Fin N)) :
-    blockCorrNorm Φ Ω r = Real.sqrt (∑ j ∈ Ω, ⟪Φ.colEuclidean j, r⟫_ℝ ^ 2) :=
+    blockCorrNorm Φ Ω r = Real.sqrt (∑ j ∈ Ω, ⟪Φ.colEuclidean j, r⟫_ℝ ^ 2) := by
   rfl
 
 /-- Nonnegativity of `blockCorrNorm`. -/
@@ -699,12 +699,12 @@ theorem greedyNumerator_def {N d : ℕ} (Φ : Matrix (Fin N) (Fin d) ℝ)
     greedyNumerator Φ Λopt c r =
       sSup (insert (0 : ℝ) {v : ℝ | ∃ Ω₁ Ω₂ : Finset (Fin d),
         Ω₁.card = c ∧ Ω₂.card = c ∧ (Ω₁ ∩ Λopt).card < (Ω₂ ∩ Λopt).card ∧
-          v = blockCorrNorm Φ Ω₁ r}) :=
+          v = blockCorrNorm Φ Ω₁ r}) := by
   rfl
 
 /-- Denominator $\max_{\Omega_2} \|\Phi_{\Omega_2}^\top \boldsymbol{r}\|_2$ of the strong greedy
 choice ratio $\rho_c(\boldsymbol{r})$. -/
-noncomputable def greedyDenominator {N d : ℕ} (Φ : Matrix (Fin N) (Fin d) ℝ)
+@[expose] noncomputable def greedyDenominator {N d : ℕ} (Φ : Matrix (Fin N) (Fin d) ℝ)
     (Λopt : Finset (Fin d)) (c : ℕ) (r : EuclideanSpace ℝ (Fin N)) : ℝ :=
   sSup (insert (0 : ℝ) {v : ℝ | ∃ Ω₁ Ω₂ : Finset (Fin d),
     Ω₁.card = c ∧ Ω₂.card = c ∧ (Ω₁ ∩ Λopt).card < (Ω₂ ∩ Λopt).card ∧
@@ -716,7 +716,7 @@ theorem greedyDenominator_def {N d : ℕ} (Φ : Matrix (Fin N) (Fin d) ℝ)
     greedyDenominator Φ Λopt c r =
       sSup (insert (0 : ℝ) {v : ℝ | ∃ Ω₁ Ω₂ : Finset (Fin d),
         Ω₁.card = c ∧ Ω₂.card = c ∧ (Ω₁ ∩ Λopt).card < (Ω₂ ∩ Λopt).card ∧
-          v = blockCorrNorm Φ Ω₂ r}) :=
+          v = blockCorrNorm Φ Ω₂ r}) := by
   rfl
 
 /-- The strong greedy choice ratio $\rho_c(\boldsymbol{r})$ for block size $c$ and optimal
@@ -728,7 +728,7 @@ noncomputable def strongGreedyRatio {N d : ℕ} (Φ : Matrix (Fin N) (Fin d) ℝ
 /-- Definitional formula for `strongGreedyRatio`. -/
 theorem strongGreedyRatio_def {N d : ℕ} (Φ : Matrix (Fin N) (Fin d) ℝ)
     (Λopt : Finset (Fin d)) (c : ℕ) (r : EuclideanSpace ℝ (Fin N)) :
-    strongGreedyRatio Φ Λopt c r = greedyNumerator Φ Λopt c r / greedyDenominator Φ Λopt c r :=
+    strongGreedyRatio Φ Λopt c r = greedyNumerator Φ Λopt c r / greedyDenominator Φ Λopt c r := by
   rfl
 
 private lemma greedyNumerator_eq_finSup {N d : ℕ} (Φ : Matrix (Fin N) (Fin d) ℝ)
@@ -821,12 +821,12 @@ theorem stepGreedyNumerator_def {N d : ℕ} (Φ : Matrix (Fin N) (Fin d) ℝ)
         Ω₁ ⊆ Finset.univ \ Γ ∧ Ω₂ ⊆ Finset.univ \ Γ ∧
           Ω₁.card = c ∧ Ω₂.card = c ∧
           (Ω₁ ∩ (Λopt \ Γ)).card < (Ω₂ ∩ (Λopt \ Γ)).card ∧
-          v = blockCorrNorm Φ Ω₁ r}) :=
+          v = blockCorrNorm Φ Ω₁ r}) := by
   rfl
 
 /-- Step-restricted strong greedy denominator over unselected candidate blocks
 $\Omega_1, \Omega_2 \subseteq \mathcal{J} \setminus \Gamma$. -/
-noncomputable def stepGreedyDenominator {N d : ℕ} (Φ : Matrix (Fin N) (Fin d) ℝ)
+@[expose] noncomputable def stepGreedyDenominator {N d : ℕ} (Φ : Matrix (Fin N) (Fin d) ℝ)
     (Λopt Γ : Finset (Fin d)) (c : ℕ) (r : EuclideanSpace ℝ (Fin N)) : ℝ :=
   sSup (insert (0 : ℝ) {v : ℝ | ∃ Ω₁ Ω₂ : Finset (Fin d),
     Ω₁ ⊆ Finset.univ \ Γ ∧ Ω₂ ⊆ Finset.univ \ Γ ∧
@@ -842,7 +842,7 @@ theorem stepGreedyDenominator_def {N d : ℕ} (Φ : Matrix (Fin N) (Fin d) ℝ)
         Ω₁ ⊆ Finset.univ \ Γ ∧ Ω₂ ⊆ Finset.univ \ Γ ∧
           Ω₁.card = c ∧ Ω₂.card = c ∧
           (Ω₁ ∩ (Λopt \ Γ)).card < (Ω₂ ∩ (Λopt \ Γ)).card ∧
-          v = blockCorrNorm Φ Ω₂ r}) :=
+          v = blockCorrNorm Φ Ω₂ r}) := by
   rfl
 
 /-- The step-restricted strong greedy ratio $\rho_c^{\mathrm{step}}(\boldsymbol{r}, \Gamma)$
@@ -856,7 +856,7 @@ noncomputable def stepGreedyRatio {N d : ℕ} (Φ : Matrix (Fin N) (Fin d) ℝ)
 theorem stepGreedyRatio_def {N d : ℕ} (Φ : Matrix (Fin N) (Fin d) ℝ)
     (Λopt Γ : Finset (Fin d)) (c : ℕ) (r : EuclideanSpace ℝ (Fin N)) :
     stepGreedyRatio Φ Λopt Γ c r =
-      stepGreedyNumerator Φ Λopt Γ c r / stepGreedyDenominator Φ Λopt Γ c r :=
+      stepGreedyNumerator Φ Λopt Γ c r / stepGreedyDenominator Φ Λopt Γ c r := by
   rfl
 
 private lemma stepGreedyNumerator_eq_finSup {N d : ℕ} (Φ : Matrix (Fin N) (Fin d) ℝ)
@@ -961,7 +961,8 @@ noncomputable def maxAbsCorr {N d : ℕ} (Φ : Matrix (Fin N) (Fin d) ℝ)
 /-- Definitional formula for `maxAbsCorr`. -/
 theorem maxAbsCorr_def {N d : ℕ} (Φ : Matrix (Fin N) (Fin d) ℝ)
     (S : Finset (Fin d)) (r : EuclideanSpace ℝ (Fin N)) :
-    maxAbsCorr Φ S r = sSup (insert (0 : ℝ) {v : ℝ | ∃ j ∈ S, v = |⟪Φ.colEuclidean j, r⟫_ℝ|}) :=
+    maxAbsCorr Φ S r =
+      sSup (insert (0 : ℝ) {v : ℝ | ∃ j ∈ S, v = |⟪Φ.colEuclidean j, r⟫_ℝ|}) := by
   rfl
 
 private lemma maxAbsCorr_eq_finSup {N d : ℕ} (Φ : Matrix (Fin N) (Fin d) ℝ)
@@ -1017,7 +1018,7 @@ noncomputable def weakGreedyRatio {N d : ℕ} (Φ : Matrix (Fin N) (Fin d) ℝ)
 theorem weakGreedyRatio_def {N d : ℕ} (Φ : Matrix (Fin N) (Fin d) ℝ)
     (Λopt : Finset (Fin d)) (r : EuclideanSpace ℝ (Fin N)) :
     weakGreedyRatio Φ Λopt r =
-      maxAbsCorr Φ (Finset.univ \ Λopt) r / maxAbsCorr Φ Λopt r :=
+      maxAbsCorr Φ (Finset.univ \ Λopt) r / maxAbsCorr Φ Λopt r := by
   rfl
 
 /-- Characterization of `weakGreedyRatio Φ Λopt r < 1` when
@@ -1043,7 +1044,7 @@ theorem cumulativeCoherence_def {N d : ℕ} (Φ : Matrix (Fin N) (Fin d) ℝ) (m
     cumulativeCoherence Φ m =
       sSup (insert (0 : ℝ) {c : ℝ | ∃ (Λ : Finset (Fin d)) (j : Fin d),
         Λ.card = m ∧ j ∉ Λ ∧
-          c = ∑ i ∈ Λ, |⟪Φ.colEuclidean i, Φ.colEuclidean j⟫_ℝ|}) :=
+          c = ∑ i ∈ Λ, |⟪Φ.colEuclidean i, Φ.colEuclidean j⟫_ℝ|}) := by
   rfl
 
 private noncomputable def validCoherencePairs (d m : ℕ) :
@@ -1183,7 +1184,7 @@ def qrOmpUpdateFlops (N d t : ℕ) : ℕ :=
 
 /-- Definitional formula for `qrOmpUpdateFlops`. -/
 theorem qrOmpUpdateFlops_def (N d t : ℕ) :
-    qrOmpUpdateFlops N d t = (d - t) * (4 * N - 1) + 3 * N + 1 :=
+    qrOmpUpdateFlops N d t = (d - t) * (4 * N - 1) + 3 * N + 1 := by
   rfl
 
 /-- Flops to update $\boldsymbol{h} = Q_t^\top \boldsymbol{y}$ at iteration $t$ of QR-based OMP:
@@ -1192,7 +1193,7 @@ def qrOmpRhsFlops (N : ℕ) : ℕ :=
   2 * N
 
 /-- Definitional formula for `qrOmpRhsFlops`. -/
-theorem qrOmpRhsFlops_def (N : ℕ) : qrOmpRhsFlops N = 2 * N :=
+theorem qrOmpRhsFlops_def (N : ℕ) : qrOmpRhsFlops N = 2 * N := by
   rfl
 
 /-- Flops for back-substitution $R_t \boldsymbol{x} = \boldsymbol{h}$ at iteration $t$ of QR-based
@@ -1201,7 +1202,7 @@ def qrOmpBackSubFlops (t : ℕ) : ℕ :=
   t ^ 2
 
 /-- Definitional formula for `qrOmpBackSubFlops`. -/
-theorem qrOmpBackSubFlops_def (t : ℕ) : qrOmpBackSubFlops t = t ^ 2 :=
+theorem qrOmpBackSubFlops_def (t : ℕ) : qrOmpBackSubFlops t = t ^ 2 := by
   rfl
 
 /-- Total flops at iteration $t$ of QR-based OMP: $(d - t)(4N - 1) + 5N + 1 + t^2$. -/
@@ -1210,7 +1211,7 @@ def qrOmpTotalFlops (N d t : ℕ) : ℕ :=
 
 /-- Definitional formula for `qrOmpTotalFlops`. -/
 theorem qrOmpTotalFlops_def (N d t : ℕ) :
-    qrOmpTotalFlops N d t = (d - t) * (4 * N - 1) + 5 * N + 1 + t ^ 2 :=
+    qrOmpTotalFlops N d t = (d - t) * (4 * N - 1) + 5 * N + 1 + t ^ 2 := by
   rfl
 
 /-- Total QR-based OMP flops decompose into update, RHS projection, and back-substitution
@@ -1226,7 +1227,7 @@ def ompSrGammaFlops (N t : ℕ) : ℕ :=
   2 * N * t
 
 /-- Definitional formula for `ompSrGammaFlops`. -/
-theorem ompSrGammaFlops_def (N t : ℕ) : ompSrGammaFlops N t = 2 * N * t :=
+theorem ompSrGammaFlops_def (N t : ℕ) : ompSrGammaFlops N t = 2 * N * t := by
   rfl
 
 /-- Flops to compute $\beta_t$ at iteration $t$ of OMP-SR: $4N - 1$. -/
@@ -1234,7 +1235,7 @@ def ompSrBetaFlops (N : ℕ) : ℕ :=
   4 * N - 1
 
 /-- Definitional formula for `ompSrBetaFlops`. -/
-theorem ompSrBetaFlops_def (N : ℕ) : ompSrBetaFlops N = 4 * N - 1 :=
+theorem ompSrBetaFlops_def (N : ℕ) : ompSrBetaFlops N = 4 * N - 1 := by
   rfl
 
 /-- Flops for coefficient backtracking updates $b_l$ at iteration $t$ of OMP-SR: $t^2 - t$. -/
@@ -1242,7 +1243,7 @@ def ompSrBackSubFlops (t : ℕ) : ℕ :=
   t ^ 2 - t
 
 /-- Definitional formula for `ompSrBackSubFlops`. -/
-theorem ompSrBackSubFlops_def (t : ℕ) : ompSrBackSubFlops t = t ^ 2 - t :=
+theorem ompSrBackSubFlops_def (t : ℕ) : ompSrBackSubFlops t = t ^ 2 - t := by
   rfl
 
 /-- Total flops at iteration $t$ of OMP-SR: $t(2N - 1) + 4N - 1 + t^2$. -/
@@ -1251,7 +1252,7 @@ def ompSrTotalFlops (N t : ℕ) : ℕ :=
 
 /-- Definitional formula for `ompSrTotalFlops`. -/
 theorem ompSrTotalFlops_def (N t : ℕ) :
-    ompSrTotalFlops N t = t * (2 * N - 1) + 4 * N - 1 + t ^ 2 :=
+    ompSrTotalFlops N t = t * (2 * N - 1) + 4 * N - 1 + t ^ 2 := by
   rfl
 
 /-- Total OMP-SR flops decompose into $\gamma_{l, t}$, $\beta_t$, and coefficient backtracking

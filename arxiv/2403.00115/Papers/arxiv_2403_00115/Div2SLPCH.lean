@@ -23,10 +23,10 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# Counting Hierarchy Upper Bounds: `PosSLP ∈ CH` and `Div2SLP ∈ CH` (`lem:divslpinch`)
+# Counting Hierarchy Upper Bounds: `PosSLP ∈ CH` and `Div2SLP ∈ CH` (Lemma 2.7)
 
 Unconditional proofs that `PosSLP ∈ CH` and `Div2SLP ∈ CH` using `CslibFrontier`'s counting
-hierarchy and prime-window CRT circle approximation (`arXiv:2403.00115`, Lemma `lem:divslpinch`).
+hierarchy and prime-window CRT circle approximation (`arXiv:2403.00115`, Lemma 2.7).
 -/
 
 public section
@@ -35,7 +35,7 @@ namespace Papers.arxiv_2403_00115
 
 open Cslib.Complexity Turing.MultiTapeTM IntSLP
 
-/-! ### Counting Hierarchy Upper Bounds: `PosSLP ∈ CH` and `Div2SLP ∈ CH` (`lem:divslpinch`) -/
+/-! ### Counting Hierarchy Upper Bounds: `PosSLP ∈ CH` and `Div2SLP ∈ CH` (Lemma 2.7) -/
 
 /-- `IntegerResidueAccess` instance for `IntSLP.eval`, with magnitude exponent `2 ^ P.size`
 and polynomial-time modular evaluator `IntSLP.evalMod`. -/
@@ -541,7 +541,7 @@ private theorem div2SLP_iff_decider (P : IntSLP) (ℓ : ℕ) :
         (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).mp (hle1.trans hN₀_le)
       exact hℓ_le hle2
 
-/-- **Lemma (`lem:divslpinch`)**: `Div2SLP ∈ CH`.
+/-- **Lemma 2.7**: `Div2SLP ∈ CH`.
 For `N₀ = |P.eval| > 0`, `2 ^ ℓ ∣ N₀` holds iff `ℓ ≤ 2 ^ P.size` and for every `1 ≤ j ≤ ℓ`,
 the residue `X_j ≡ N₀ · 2^(-j) (mod M)` (where `M` is the odd prime-window product with `6 N₀ < M`)
 satisfies `X_j / M ∉ [1/4, 3/4]`, tested by a single prime-window dyadic CRT numerator. -/

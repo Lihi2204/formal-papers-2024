@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Peter Bouwknegt, Shane Chern, Bolin Han,
-   "q-Identities for parafermion theories", arXiv:2403.03464 (v1),
+   "q-Identities for parafermion theories", arXiv:2403.03464 (v2),
    https://arxiv.org/abs/2403.03464. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Algebra.BigOperators.Finprod
 
 This module formalizes Appendix A, Lemma 7 (`\eqref{eq:S15}`, `\eqref{eq:S19}`,
 `\eqref{eq:S44}`, `\eqref{eq:S46}`) of Bouwknegt, Chern, and Han,
-*"q-Identities for parafermion theories"* (`arXiv:2403.03464v1`), proving all four
+*"q-Identities for parafermion theories"* (`arXiv:2403.03464v2`), proving all four
 Rogers--Slater $q$-series identities and their summability over $\mathbb{C}$ for
 $\lVert q \rVert < 1$ under standard Lean axioms.
 

@@ -56,21 +56,21 @@ the reduction of `par`-projectivity of `A` to standard Ghilardi projectivity of
 
 ## Source correspondence
 
-- `aiml.tex` (`arXiv:2403.19525v1`, Section 4):
+- `aiml.tex` (`arXiv:2403.19525v2`, Section 4):
   - Non-example `x ∨ ¬x`: `isIntUniformPostInterpolant_em_top`, `isUnifier_em_ipc_iff`,
     `not_exists_mgu_em_ipc`, `not_isProjective_ipc_em`, `not_isParProjective_ipc_em`.
-  - `\label{def-Gamma-extendable-formula}`: `IsBExtendable`, `IsGammaExtendable`.
+  - Definition 1 (`aiml.tex:2064–2083`): `IsBExtendable`, `IsGammaExtendable`.
   - Ghilardi substitutions `θ_A^X` and `θ_A`: `ghilardiStepSubst`, `ghilardiSubsetList`,
     `ghilardiSubst`.
-  - `\label{lem-ghil}`: `valid_ghilardiSubst_of_isVariantOn_kripkeSubst`,
+  - Lemma 7 (`aiml.tex:2156–2188`): `valid_ghilardiSubst_of_isVariantOn_kripkeSubst`,
     `valid_ghilardiSubst_of_isVariantOn_of_weaklyValid`.
-  - `\label{par-proj-par-extendable}`: `isEProjective_ipc_iff_isBExtendable`,
+  - Theorem 4 (`aiml.tex:2098–2137`): `isEProjective_ipc_iff_isBExtendable`,
     `isGammaProjective_ipc_iff_isGammaExtendable`.
-  - `\label{lem-par-proj-proj}`: `isParProjective_ipc_iff_isProjective_postInterpolant`,
+  - Corollary 2 (`aiml.tex:2139–2151`): `isParProjective_ipc_iff_isProjective_postInterpolant`,
     `isParProjective_ipc_iff_isProjective_imp_of_isIntUniformPostInterpolant`.
 -/
 
-@[expose] public section
+public section
 
 universe u v w
 
@@ -314,10 +314,10 @@ theorem kripkeSubst_isVariantOn_of_isAIdentity {A : IntFormula (Var ⊕ Par)}
   · rcases ha with ⟨p, rfl⟩
     exact Iff.rfl
 
-/-- `B`-extendability of a formula `A` (`aiml.tex`, `\label{def-Gamma-extendable-formula}`):
+/-- `B`-extendability of a formula `A` (`aiml.tex`, Definition 1, `aiml.tex:2075–2079`):
 `∅ ⊢_IPC A → B`, and every finite rooted Kripke poset `K` weakly validating `A` and validating `B`
 admits a `par`-variant `K'` validating `A`. -/
-def IsBExtendable (B A : IntFormula (Var ⊕ Par)) : Prop :=
+@[expose] def IsBExtendable (B A : IntFormula (Var ⊕ Par)) : Prop :=
   IntProvable (∅ : Set (IntFormula (Var ⊕ Par))) (A.imp B) ∧
     ∀ K : RootedKripkePoset.{u, 0} (Var ⊕ Par), K.WeaklyValid A → K.Valid B →
       ∃ K' : RootedKripkePoset.{u, 0} (Var ⊕ Par),
@@ -399,6 +399,7 @@ theorem IsBExtendable.of_biimp_target {B₁ B₂ A : IntFormula (Var ⊕ Par)}
   exact ⟨fwd hB, fwd (biimp_symm hB)⟩
 
 /-- `Γ`-extendability of `A`: `A` is `B`-extendable for some parametric formula `B ∈ Γ^par`. -/
+@[expose]
 def IsGammaExtendable (Γ : Set (IntFormula (Var ⊕ Par))) (A : IntFormula (Var ⊕ Par)) : Prop :=
   ∃ B ∈ parSubset Γ, IsBExtendable B A
 
@@ -415,7 +416,7 @@ variable {Var Par : Type u}
 
 /-- Ghilardi's single-step substitution `θ_A^X`: sends `x ∈ X` to `A → x` and `x ∉ X` to
 `A ∧ x`. -/
-noncomputable def ghilardiStepSubst (X : Set Var) (A : IntFormula (Var ⊕ Par)) :
+@[expose] noncomputable def ghilardiStepSubst (X : Set Var) (A : IntFormula (Var ⊕ Par)) :
     Var → IntFormula (Var ⊕ Par) :=
   fun x ↦ @ite (IntFormula (Var ⊕ Par)) (x ∈ X) (Classical.propDecidable _)
     (A.imp (varAtom x)) (A.and (varAtom x))
@@ -492,7 +493,7 @@ theorem forces_root_ghilardiStepSubst_iff_of_forall_ne_root {X : Set Var}
     exact not_forces_root_ghilardiStepSubst_of_notMem hnA hx
 
 /-- Finite set of variable atoms `x : Var` occurring in a formula `A : IntFormula (Var ⊕ Par)`. -/
-noncomputable def varFinset (A : IntFormula (Var ⊕ Par)) : Finset Var := by
+@[expose] noncomputable def varFinset (A : IntFormula (Var ⊕ Par)) : Finset Var := by
   classical
   exact (A.varList.filterMap (Sum.elim some (fun _ ↦ none))).toFinset
 
@@ -518,7 +519,7 @@ lemma varFinset_def (A : IntFormula (Var ⊕ Par)) :
 
 /-- Reverse-inclusion-ordered enumeration of the powerset of `varFinset A`, obtained by sorting
 `(varFinset A).powerset.toList` in non-increasing order of cardinality. -/
-noncomputable def ghilardiSubsetList (A : IntFormula (Var ⊕ Par)) : List (Finset Var) :=
+@[expose] noncomputable def ghilardiSubsetList (A : IntFormula (Var ⊕ Par)) : List (Finset Var) :=
   ((varFinset A).powerset.toList).mergeSort (fun s t ↦ decide (t.card ≤ s.card))
 
 /-- Definitional unfolding of `ghilardiSubsetList`. -/
@@ -565,7 +566,7 @@ theorem ghilardiSubsetList_index_le_of_subset (A : IntFormula (Var ⊕ Par))
 
 /-- Iterated composition `θ_A^{X_0} ∘ θ_A^{X_1} ∘ ⋯ ∘ θ_A^{X_k}` along a list of finite
 variable sets. -/
-noncomputable def ghilardiListSubst (A : IntFormula (Var ⊕ Par)) :
+@[expose] noncomputable def ghilardiListSubst (A : IntFormula (Var ⊕ Par)) :
     List (Finset Var) → (Var → IntFormula (Var ⊕ Par))
   | [] => substId
   | X :: l => substComp (ghilardiStepSubst (X : Set Var) A) (ghilardiListSubst A l)
@@ -600,6 +601,7 @@ theorem isAIdentity_ghilardiListSubst (A : IntFormula (Var ⊕ Par)) (l : List (
 
 /-- Ghilardi's canonical projective substitution `θ_A` obtained by composing `ghilardiStepSubst`
 over `ghilardiSubsetList A`. -/
+@[expose]
 noncomputable def ghilardiSubst (A : IntFormula (Var ⊕ Par)) : Var → IntFormula (Var ⊕ Par) :=
   ghilardiListSubst A (ghilardiSubsetList A)
 
@@ -836,9 +838,9 @@ theorem valid_ghilardiSubst_of_isVariantOn {A : IntFormula (Var ⊕ Par)}
     (kripkeSubst_isVariantOn_parAtomSet (ghilardiSubst A) hvar)
     ((valid_kripkeSubst_iff (ghilardiSubst A) K' A).mpr hK')
 
-/-- **Ghilardi's Lemma** (`\label{lem-ghil}`): if `K'` is a `par`-variant of `K`, `K'` validates
-`substApply (ghilardiSubst A) A`, and `K` weakly validates `substApply (ghilardiSubst A) A`,
-then `K` validates `substApply (ghilardiSubst A) A`. -/
+/-- **Ghilardi's Lemma** (Lemma 7, `aiml.tex:2156–2188`): if `K'` is a `par`-variant of `K`, `K'`
+validates `substApply (ghilardiSubst A) A`, and `K` weakly validates
+`substApply (ghilardiSubst A) A`, then `K` validates `substApply (ghilardiSubst A) A`. -/
 theorem valid_ghilardiSubst_of_isVariantOn_of_weaklyValid {A : IntFormula (Var ⊕ Par)}
     {K : RootedKripkePoset.{u, v} (Var ⊕ Par)} {K' : RootedKripkePoset.{u, w} (Var ⊕ Par)}
     (hvar : K'.IsVariantOn (parAtomSet Var Par) K)
@@ -856,7 +858,7 @@ end GhilardiSubstitutions
 section ProjectivityExtendabilityEquiv
 variable {Var Par : Type u}
 
-/-- Right-to-left direction of `\label{par-proj-par-extendable}`: every `E`-projective formula in
+/-- Right-to-left direction of Theorem 4 (`aiml.tex:2098–2137`): every `E`-projective formula in
 IPC is `E`-extendable. -/
 theorem isBExtendable_of_isEProjective_ipc {E A : IntFormula (Var ⊕ Par)}
     (h : IsEProjective (∅ : Set (IntFormula (Var ⊕ Par))) E A) : IsBExtendable E A := by
@@ -902,14 +904,14 @@ theorem isProjectiveEFier_ghilardiSubst_of_isBExtendable {E A : IntFormula (Var 
       exact valid_ghilardiSubst_of_isVariantOn_kripkeSubst hweak hvar hM'A
   exact fun K ↦ hmain (Nat.card K.World) K rfl
 
-/-- Left-to-right direction of `\label{par-proj-par-extendable}`: every `E`-extendable formula with
+/-- Left-to-right direction of Theorem 4 (`aiml.tex:2098–2137`): every `E`-extendable formula with
 parametric `E` is `E`-projective in IPC. -/
 theorem isEProjective_ipc_of_isBExtendable {E A : IntFormula (Var ⊕ Par)}
     (hE : IsParametric E) (hext : IsBExtendable E A) :
     IsEProjective (∅ : Set (IntFormula (Var ⊕ Par))) E A :=
   ⟨ghilardiSubst A, isProjectiveEFier_ghilardiSubst_of_isBExtendable hE hext⟩
 
-/-- **Semantic Characterization of `E`-Projectivity in IPC** (`\label{par-proj-par-extendable}`):
+/-- **Semantic Characterization of `E`-Projectivity in IPC** (Theorem 4, `aiml.tex:2098–2137`):
 for every parametric formula `E ∈ ℒ(par)`, `A` is `E`-projective in IPC if and only if `A` is
 `E`-extendable. -/
 theorem isEProjective_ipc_iff_isBExtendable {E A : IntFormula (Var ⊕ Par)} (hE : IsParametric E) :
@@ -1000,7 +1002,7 @@ theorem isParProjective_ipc_iff_isProjective_biimp_of_isIntUniformPostInterpolan
   exact (isParProjective_ipc_iff_isProjective_imp_of_isIntUniformPostInterpolant hB).trans
     (IsEProjective.of_biimp isParamSubstClosed_empty hbi)
 
-/-- **Reduction of `par`-Projectivity to Projectivity in IPC** (`\label{lem-par-proj-proj}`):
+/-- **Reduction of `par`-Projectivity to Projectivity in IPC** (Corollary 2, `aiml.tex:2139–2151`):
 `A` is `par`-projective in IPC if and only if
 `A.intUniformPostInterpolant (parAtomSet Var Par) → A` is projective in IPC. -/
 theorem isParProjective_ipc_iff_isProjective_postInterpolant (A : IntFormula (Var ⊕ Par)) :

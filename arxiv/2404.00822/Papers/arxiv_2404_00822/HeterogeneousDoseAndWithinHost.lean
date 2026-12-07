@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francisco J. Perez-Reche, "Impact of
    heterogeneity on infection probability: Insights from single-hit dose-response models",
-   arXiv:2404.00822 (v1), https://arxiv.org/abs/2404.00822. Original paper copyright (c) 2025
+   arXiv:2404.00822 (v2), https://arxiv.org/abs/2404.00822. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -30,7 +30,7 @@ import Mathlib.Topology.Algebra.Order.Field
 
 This module formalizes Section 4.2 (`subsec:ModelAprime`) and Section 4.3 (`subsec:ModelB`) of
 Francisco J. Perez-Reche, *Impact of heterogeneity on infection probability: Insights from
-single-hit dose-response models* (`arXiv:2404.00822v1`), proved entirely under standard Lean
+single-hit dose-response models* (`arXiv:2404.00822v2`), proved entirely under standard Lean
 axioms.
 
 ## Main declarations
@@ -72,15 +72,15 @@ axioms.
 
 ## Source correspondence
 
-* Section 4.2 (`\label{subsec:ModelAprime}`, `\label{subsec:A1prime}`, `\label{subsec:A2prime}`,
+* Section 4.2 (`subsec:ModelAprime`, `subsec:A1prime`, `subsec:A2prime`,
   Eqs. `eq:PAprime`, `eq:PAprime1`, `eq:PAprime2_r_p`, `eq:Aprime2_Relation_rp_muv`,
   `eq:PAprime2_mu_r`, Propositions `pro:Aprime2_reduces_to_Aprime1`, `pro:PAprime2_variance`, and
-  `pro:Inequalities_PA`, Lemma `le:fyr`, and Figure 2 `\label{fig_P_ModelsA_Ap1_Ap2}`) and
-  Section 4.3 (`\label{subsec:ModelB}`, Eq. `eq:Pinv_B`) of `arXiv:2404.00822v1`.
+  `pro:Inequalities_PA`, Lemma `le:fyr`, and Figure 2 `fig_P_ModelsA_Ap1_Ap2`) and
+  Section 4.3 (`subsec:ModelB`, Eq. `eq:Pinv_B`) of `arXiv:2404.00822v2`.
 
 ## Formalization notes
 
-* In `arXiv:2404.00822v1` (Section 4.3, `subsec:ModelB`), the intermediate expression for
+* In `arXiv:2404.00822v2` (Section 4.3, `subsec:ModelB`), the intermediate expression for
   `P^{(B)}(μ_m, n)` is printed as `∏_{i=1}^n ∫_0^1 P^{(A)}(x_i, n) ρ_m(x_i) dx_i` rather than
   `1 - ∏_{i=1}^n ∫_0^1 (1 - x_i) ρ_m(x_i) dx_i`. While the left-hand side `E[1 - ∏_i (1 - X_i)]`
   and right-hand side `1 - (1 - μ_m)^n` agree (`withinHostIIDInfectionProb_eq_homogeneous`), the
@@ -89,7 +89,7 @@ axioms.
   while both outer expressions equal `3 / 4`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -109,7 +109,7 @@ def heterogeneousDoseInfectionProb (x : ℝ) (μN : Measure ℕ) : ℝ :=
 /-- Unfolding lemma for `heterogeneousDoseInfectionProb`. -/
 theorem heterogeneousDoseInfectionProb_def (x : ℝ) (μN : Measure ℕ) :
     heterogeneousDoseInfectionProb x μN =
-      ∑' n : ℕ, (1 - (1 - x) ^ (n + 1)) * (μN {n + 1}).toReal :=
+      ∑' n : ℕ, (1 - (1 - x) ^ (n + 1)) * (μN {n + 1}).toReal := by
   rfl
 
 /-- At zero infectivity `x = 0`, the heterogeneous-dose infection probability vanishes. -/
@@ -210,7 +210,7 @@ def poissonDoseInfectionProb (x μn : ℝ) : ℝ :=
 
 /-- Unfolding lemma for `poissonDoseInfectionProb`. -/
 theorem poissonDoseInfectionProb_def (x μn : ℝ) :
-    poissonDoseInfectionProb x μn = 1 - Real.exp (-x * μn) :=
+    poissonDoseInfectionProb x μn = 1 - Real.exp (-x * μn) := by
   rfl
 
 /-- At zero infectivity, `poissonDoseInfectionProb` vanishes. -/
@@ -225,23 +225,6 @@ theorem poissonDoseInfectionProb_zero_right (x : ℝ) :
     poissonDoseInfectionProb x 0 = 0 := by
   simp [poissonDoseInfectionProb]
 
-/-- When `0 ≤ x` and `0 ≤ μn`, `poissonDoseInfectionProb x μn` is nonnegative. -/
-theorem poissonDoseInfectionProb_nonneg {x μn : ℝ} (hx : 0 ≤ x) (hμn : 0 ≤ μn) :
-    0 ≤ poissonDoseInfectionProb x μn := by
-  rw [poissonDoseInfectionProb_def, sub_nonneg, Real.exp_le_one_iff]
-  nlinarith
-
-/-- For all `x` and `μn`, `poissonDoseInfectionProb x μn ≤ 1`. -/
-theorem poissonDoseInfectionProb_le_one (x μn : ℝ) :
-    poissonDoseInfectionProb x μn ≤ 1 := by
-  rw [poissonDoseInfectionProb_def, sub_le_self_iff]
-  exact (Real.exp_pos _).le
-
-/-- When `0 ≤ x` and `0 ≤ μn`, `poissonDoseInfectionProb x μn` lies in `[0, 1]`. -/
-theorem poissonDoseInfectionProb_mem_Icc {x μn : ℝ} (hx : 0 ≤ x) (hμn : 0 ≤ μn) :
-    poissonDoseInfectionProb x μn ∈ Set.Icc (0 : ℝ) 1 :=
-  ⟨poissonDoseInfectionProb_nonneg hx hμn, poissonDoseInfectionProb_le_one x μn⟩
-
 /-- For a Poisson dose `ProbabilityTheory.poissonMeasure μn` and infectivity `x ∈ [0, 1]`,
 `heterogeneousDoseInfectionProb` equals `poissonDoseInfectionProb x μn`. -/
 theorem heterogeneousDoseInfectionProb_poissonMeasure
@@ -255,6 +238,31 @@ theorem heterogeneousDoseInfectionProb_poissonMeasure
   rw [hpgf, poissonDoseInfectionProb_def]
   ring_nf
 
+/-- When `0 ≤ x` and `0 ≤ μn`, `poissonDoseInfectionProb x μn` is nonnegative. -/
+theorem poissonDoseInfectionProb_nonneg {x μn : ℝ} (hx : 0 ≤ x) (hμn : 0 ≤ μn) :
+    0 ≤ poissonDoseInfectionProb x μn := by
+  by_cases hx1 : x ≤ 1
+  · let μ0 : ℝ≥0 := ⟨μn, hμn⟩
+    have hμ0 : (μ0 : ℝ) = μn := rfl
+    rw [← hμ0, ← heterogeneousDoseInfectionProb_poissonMeasure x μ0 ⟨hx, hx1⟩]
+    exact (heterogeneousDoseInfectionProb_mem_Icc x
+      (ProbabilityTheory.poissonMeasure μ0) ⟨hx, hx1⟩).1
+  · have hlt : -x * μn ≤ 0 := by nlinarith
+    have hexp : Real.exp (-x * μn) ≤ 1 := by simpa using Real.exp_le_exp.mpr hlt
+    rw [poissonDoseInfectionProb_def]
+    linarith
+
+/-- For all `x` and `μn`, `poissonDoseInfectionProb x μn ≤ 1`. -/
+theorem poissonDoseInfectionProb_le_one (x μn : ℝ) :
+    poissonDoseInfectionProb x μn ≤ 1 := by
+  rw [poissonDoseInfectionProb_def, sub_le_self_iff]
+  exact (Real.exp_pos _).le
+
+/-- When `0 ≤ x` and `0 ≤ μn`, `poissonDoseInfectionProb x μn` lies in `[0, 1]`. -/
+theorem poissonDoseInfectionProb_mem_Icc {x μn : ℝ} (hx : 0 ≤ x) (hμn : 0 ≤ μn) :
+    poissonDoseInfectionProb x μn ∈ Set.Icc (0 : ℝ) 1 :=
+  ⟨poissonDoseInfectionProb_nonneg hx hμn, poissonDoseInfectionProb_le_one x μn⟩
+
 /-! ### Example A'_2: Negative binomial dose distribution -/
 
 /-- Negative-binomial dose-response infection probability `1 - (p / (p + x * (1 - p))) ^ r`
@@ -264,7 +272,7 @@ def negBinDoseInfectionProb (x r p : ℝ) : ℝ :=
 
 /-- Unfolding lemma for `negBinDoseInfectionProb`. -/
 theorem negBinDoseInfectionProb_def (x r p : ℝ) :
-    negBinDoseInfectionProb x r p = 1 - (p / (p + x * (1 - p))) ^ r :=
+    negBinDoseInfectionProb x r p = 1 - (p / (p + x * (1 - p))) ^ r := by
   rfl
 
 /-- At zero infectivity with `p ≠ 0`, `negBinDoseInfectionProb 0 r p` vanishes. -/
@@ -296,7 +304,7 @@ def negBinDoseInfectionProbMV (x μn vn : ℝ) : ℝ :=
 /-- Unfolding lemma for `negBinDoseInfectionProbMV`. -/
 theorem negBinDoseInfectionProbMV_def (x μn vn : ℝ) :
     negBinDoseInfectionProbMV x μn vn =
-      negBinDoseInfectionProb x (μn ^ 2 / (vn - μn)) (μn / vn) :=
+      negBinDoseInfectionProb x (μn ^ 2 / (vn - μn)) (μn / vn) := by
   rfl
 
 /-- At zero infectivity with `μn ≠ 0` and `vn ≠ 0`, `negBinDoseInfectionProbMV 0 μn vn` vanishes. -/
@@ -524,7 +532,7 @@ def logRatioAuxiliary (y r : ℝ) : ℝ :=
 
 /-- Unfolding lemma for `logRatioAuxiliary`. -/
 theorem logRatioAuxiliary_def (y r : ℝ) :
-    logRatioAuxiliary y r = y + (r + y) * Real.log (r / (r + y)) :=
+    logRatioAuxiliary y r = y + (r + y) * Real.log (r / (r + y)) := by
   rfl
 
 /-- `logRatioAuxiliary y r ≤ 0` for all `y ≥ 0` and `r > 0`. -/
@@ -637,22 +645,19 @@ theorem negBinDoseInfectionProbMV_strictAntiOn_var {x μn : ℝ}
     negBinDoseInfectionProb_eq_shape_mean x μn v₂ hμn hv₂' hx0.le]
   exact hφ_mono hr₂ hr₁ hr_lt
 
-/-- For fixed nonnegative infectivity `x ≥ 0` and mean dose `μn ≥ 0`,
+/-- For fixed nonnegative infectivity `x ≥ 0` and positive mean dose `μn > 0`,
 `negBinDoseInfectionProbMV x μn vn` is antitone in the dose variance `vn` on `(μn, ∞)`. -/
 theorem negBinDoseInfectionProbMV_antiOn_var {x μn : ℝ}
-    (hx0 : 0 ≤ x) (hμn : 0 ≤ μn) :
+    (hx0 : 0 ≤ x) (hμn : 0 < μn) :
     AntitoneOn (fun vn ↦ negBinDoseInfectionProbMV x μn vn) (Set.Ioi μn) := by
-  rcases hμn.eq_or_lt with rfl | hμn_pos
-  · intro v₁ _ v₂ _ _
-    simp [negBinDoseInfectionProbMV, negBinDoseInfectionProb]
-  · rcases hx0.eq_or_lt with rfl | hx_pos
-    · intro v₁ hv₁ v₂ hv₂ _
-      have hv₁0 : v₁ ≠ 0 := (lt_trans hμn_pos hv₁).ne'
-      have hv₂0 : v₂ ≠ 0 := (lt_trans hμn_pos hv₂).ne'
-      have hp₁ : μn / v₁ ≠ 0 := div_ne_zero hμn_pos.ne' hv₁0
-      have hp₂ : μn / v₂ ≠ 0 := div_ne_zero hμn_pos.ne' hv₂0
-      simp [negBinDoseInfectionProbMV, negBinDoseInfectionProb, hp₁, hp₂]
-    · exact (negBinDoseInfectionProbMV_strictAntiOn_var hx_pos hμn_pos).antitoneOn
+  rcases hx0.eq_or_lt with rfl | hx_pos
+  · intro v₁ hv₁ v₂ hv₂ _
+    have hv₁0 : v₁ ≠ 0 := (lt_trans hμn hv₁).ne'
+    have hv₂0 : v₂ ≠ 0 := (lt_trans hμn hv₂).ne'
+    have hp₁ : μn / v₁ ≠ 0 := div_ne_zero hμn.ne' hv₁0
+    have hp₂ : μn / v₂ ≠ 0 := div_ne_zero hμn.ne' hv₂0
+    simp [negBinDoseInfectionProbMV, negBinDoseInfectionProb, hp₁, hp₂]
+  · exact (negBinDoseInfectionProbMV_strictAntiOn_var hx_pos hμn).antitoneOn
 
 /-- Hierarchy of infection probabilities across homogeneous, Poisson, and negative-binomial
 dose models: for `x ∈ [0, 1]`, `0 < μn`, and `μn < vn`,
@@ -679,7 +684,7 @@ theorem homogeneous_ge_poisson_ge_negBin_infectionProb {x μn vn : ℝ}
   · rw [ge_iff_le]
     refine ge_of_tendsto (tendsto_negBinDoseInfectionProbMV_at_mean x hμn) ?_
     filter_upwards [Ioo_mem_nhdsGT hvn] with v hv
-    exact negBinDoseInfectionProbMV_antiOn_var hx.1 hμn.le hv.1 hvn hv.2.le
+    exact negBinDoseInfectionProbMV_antiOn_var hx.1 hμn hv.1 hvn hv.2.le
 
 /-- Strict hierarchy of infection probabilities across homogeneous, Poisson, and negative-binomial
 dose models: for `x ∈ (0, 1)`, `0 < μn`, and `μn < vn`,
@@ -708,7 +713,7 @@ theorem homogeneous_gt_poisson_gt_negBin_infectionProb {x μn vn : ℝ}
     have hle : negBinDoseInfectionProbMV x μn v₀ ≤ poissonDoseInfectionProb x μn := by
       refine ge_of_tendsto (tendsto_negBinDoseInfectionProbMV_at_mean x hμn) ?_
       filter_upwards [Ioo_mem_nhdsGT hv₀_gt] with v hv
-      exact negBinDoseInfectionProbMV_antiOn_var hx.1.le hμn.le hv.1 hv₀_gt hv.2.le
+      exact negBinDoseInfectionProbMV_antiOn_var hx.1.le hμn hv.1 hv₀_gt hv.2.le
     have hlt : negBinDoseInfectionProbMV x μn vn < negBinDoseInfectionProbMV x μn v₀ :=
       negBinDoseInfectionProbMV_strictAntiOn_var hx.1 hμn hv₀_gt hvn hv₀_lt
     exact lt_of_lt_of_le hlt hle
@@ -749,7 +754,7 @@ def withinHostIIDInfectionProb (ν : Measure ℝ) (n : ℕ) : ℝ :=
 /-- Unfolding lemma for `withinHostIIDInfectionProb`. -/
 theorem withinHostIIDInfectionProb_def (ν : Measure ℝ) (n : ℕ) :
     withinHostIIDInfectionProb ν n =
-      ∫ x : Fin n → ℝ, withinHostInfectionProb x ∂Measure.pi (fun _ ↦ ν) :=
+      ∫ x : Fin n → ℝ, withinHostInfectionProb x ∂Measure.pi (fun _ ↦ ν) := by
   rfl
 
 /-- At zero dose `n = 0`, the i.i.d. within-host infection probability vanishes. -/

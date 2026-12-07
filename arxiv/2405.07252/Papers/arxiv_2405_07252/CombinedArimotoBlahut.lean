@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shlomi Vituri, Meir Feder, "Universal Batch
-   Learning Under The Misspecification Setting", arXiv:2405.07252 (v1),
+   Learning Under The Misspecification Setting", arXiv:2405.07252 (v2),
    https://arxiv.org/abs/2405.07252. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 /-!
 # Arimoto-Blahut Extension for Combined Batch and Online Learning
 
-Formalization of Section V-A-3 (`main.tex:766-817`) of `arXiv:2405.07252v1`:
+Formalization of Section V-A-3 (`main.tex:766-817`) of `arXiv:2405.07252v2`:
 * Repaired Corollary 1 (`main.tex:769-788`) with $1/L$ normalization, paired with a standard-axiom
   counterexample to the literal unscaled lower bound in `main.tex:779`;
 * Algorithm 2 (`\label{ArimotoBlahutAlgComb}`, `main.tex:794-817`) and stopping bounds.
@@ -342,7 +342,7 @@ variable {Y : Type*}
 
 /-- Unnormalized multiplicative-weights update $\tilde{\pi}(\phi_j)_{i+1} = \pi_i(\phi_j)
 \exp(\lambda(D_{c,N,L}(P_{\phi_j} \Vert Q_{\pi_i}) - D_{c,N,L}(P_{\phi_j} \Vert \Theta)))$
-(`arXiv:2405.07252v1`, Algorithm 2, `main.tex:807-808`). -/
+(`arXiv:2405.07252v2`, Algorithm 2, `main.tex:807-808`). -/
 @[expose] def combAbUnnormWeight [Fintype Y] [Nonempty Y] (N L : ℕ)
     (Θ : Set (PMF (Fin (N + L) → Y))) (lam : ℝ) (p : PMF (PMF (Fin (N + L) → Y)))
     (P_φ : PMF (Fin (N + L) → Y)) : ℝ≥0∞ :=

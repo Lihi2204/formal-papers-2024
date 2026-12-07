@@ -44,7 +44,7 @@ under standard Lean axioms whenever `extBasicReproductionNumber r < 1`.
 ## Source correspondence
 
 - `paper.tex` (`arXiv:2405.15532v1`):
-  Section 7.2.1 (`\label{S7}`, `\label{E7.4}`).
+  Section 7.2.1 (Section 7, Eq. (17)).
 -/
 
 public section

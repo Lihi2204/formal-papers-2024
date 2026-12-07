@@ -489,12 +489,12 @@ theorem rawToMvPoly_eq_zero_iff {n : ℕ} {p : RawPoly} (hp : RawPoly.WF n p) :
 `RawPoly` `(m, q) :: rest`. -/
 theorem rawToMvPoly_cons_leading {n : ℕ} {m : RawMonom} {q : ℚ} {rest : RawPoly}
     (hp : RawPoly.WF n ((m, q) :: rest)) :
-    let f := rawToMvPoly n ((m, q) :: rest)
-    f ≠ 0 ∧
-      _root_.MonomialOrder.degLex.degree f = rawToMonom n m ∧
-      _root_.MonomialOrder.degLex.leadingCoeff f = q ∧
-      f.totalDegree = m.length ∧
-      ∀ α ∈ f.support, ∃ t ∈ (m, q) :: rest, α = rawToMonom n t.1 := by
+    rawToMvPoly n ((m, q) :: rest) ≠ 0 ∧
+      _root_.MonomialOrder.degLex.degree (rawToMvPoly n ((m, q) :: rest)) = rawToMonom n m ∧
+      _root_.MonomialOrder.degLex.leadingCoeff (rawToMvPoly n ((m, q) :: rest)) = q ∧
+      (rawToMvPoly n ((m, q) :: rest)).totalDegree = m.length ∧
+      ∀ α ∈ (rawToMvPoly n ((m, q) :: rest)).support,
+        ∃ t ∈ (m, q) :: rest, α = rawToMonom n t.1 := by
   set f := rawToMvPoly n ((m, q) :: rest)
   have hm_wf : RawMonom.WF n m := (hp.1 (m, q) List.mem_cons_self).1
   have hq_ne : q ≠ 0 := (hp.1 (m, q) List.mem_cons_self).2
@@ -1345,7 +1345,7 @@ theorem polytime_instanceToRaw {D : Finset ℚ} (Γ : Language D) :
 theorem mem_instanceToRaw_constraints {D : Finset ℚ} (Γ : Language D) (C : Instance Γ)
     (rc : RawConstraint) :
     rc ∈ (instanceToRaw Γ C).2 ↔ ∃ c ∈ C.constraints, constraintToRaw Γ c = rc := by
-  simp only [instanceToRaw, List.mem_map, (finsetToCanonList_spec _ _).2]
+  simp only [instanceToRaw, List.mem_map, (finsetToCanonList_spec _ C.constraints).2]
 
 /-- The encoded length of `C : Instance Γ` is at least `C.numVars` and bounded above by a fixed
 polynomial `A * (C.numVars + 1) ^ B` depending only on the fixed language `Γ`. -/

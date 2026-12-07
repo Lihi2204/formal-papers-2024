@@ -33,11 +33,10 @@ the Gauss-Green Formula and Cauchy Fluxes* (`arXiv:2410.09214v1`), under standar
 
 ## Source correspondence
 
-- Lines 2347–2389, Definition 6.4 (`\label{DefinitionCauchyFlux}`, `\label{balancelaw2}`,
-  `\label{item:additivity}`, `\label{item:localisation}`, `\label{item:eta_bound}`,
-  `\label{eq:eta_bound}`): `IsCauchyFlux`, `isCauchyFlux_def`, `isCauchyFlux_iff`, and projection
+- Lines 2347–2389, Definition 6.4: `IsCauchyFlux`, `isCauchyFlux_def`, `isCauchyFlux_iff`, and
+projection
   lemmas.
-- Lines 2521–2552, Lemma 7.1 (`\label{lem:flux_measure}`): `existsUnique_cauchyFluxMeasure`,
+- Lines 2521–2552, Lemma 7.1: `existsUnique_cauchyFluxMeasure`,
   `cauchyFluxMeasure`, `cauchyFluxMeasure_apply`, `cauchyFluxMeasure_frontier`,
   `variation_cauchyFluxMeasure_le`, and `cauchyFluxMeasure_restrict_open_eq`.
 -/

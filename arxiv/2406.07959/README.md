@@ -1,5 +1,7 @@
 # Multicriteria Adjustable Robustness (`arXiv:2406.07959v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Elisabeth Halser, Elisabeth Finhold, Neele Leithäuser, Jan Schwientek, Katrin Teichert, and Karl-Heinz Küfer, *Multicriteria Adjustable Robustness* (`arXiv:2406.07959v1`).
 
 ## Source & Attribution
@@ -14,7 +16,7 @@ Lean 4 formalization of Elisabeth Halser, Elisabeth Finhold, Neele Leithäuser, 
 
 ## Scope
 
-All definitions, propositions, lemmas, theorems, and geometric separation witnesses of Sections 2–4 of `arXiv:2406.07959v1` are formalized completely without `sorry` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2406_07959` and exported through [`Papers/arxiv_2406_07959.lean`](Papers/arxiv_2406_07959/).
+All definitions, propositions, lemmas, theorems, and geometric separation witnesses of Sections 2–4 of `arXiv:2406.07959v1` are formalized completely without `sorry` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2406_07959` across the modules in [`Papers/arxiv_2406_07959/`](Papers/arxiv_2406_07959/).
 
 ## Module Map
 
@@ -26,7 +28,7 @@ All definitions, propositions, lemmas, theorems, and geometric separation witnes
 | Section 4.1 (Definition 11, Remark 12, Definition 13, Remark 14, Theorem 15, Figure 3) | [`WeightedSumEfficiency.lean`](Papers/arxiv_2406_07959/WeightedSumEfficiency.lean) | Three-stage weighted-sum MARO objective `f_λ(x)`, optimal scenario/reaction sets, strict/non-strict/weak weighted-sum MARO-efficiency (Definition 11), scenario-wise guarantee bounds (Remark 12), objective-space images `im^f(λ)` and `im^f(Λ)` with Figure 3 disconnectedness and non-weak-nondominance witnesses (Remark 14), and strict multi-scenario MARO-efficiency under `≦^{λ,min}` (Theorem 15). |
 | Section 4.2 (Definition 16, Theorem 17, Remark 18, Definition 19, Lemma 20, Theorem 21) | [`ConstraintEfficiency.lean`](Papers/arxiv_2406_07959/ConstraintEfficiency.lean) | Extended-real `ε`-constraint MARO objective `f_{ε,j}(x)`, strict, non-strict, and weak constraint MARO-efficiency (Definition 16), objective-index switching invariance (Theorem 17), guarded scenario-wise guarantee bounds (Remark 18), weak nondominance of `im_j^f(E)` (Lemma 20), and strict multi-scenario MARO-efficiency under `≦^l` (Theorem 21). |
 | Section 4.3 (Definition 22, Definition 23, Remark 24, Definition 25, Lemma 26, Figure 4, Figure 5) | [`PointBased.lean`](Papers/arxiv_2406_07959/PointBased.lean) | Point-based min-max-min objective `f^{pb}(x)`, strict/non-strict/weak efficiency (Definition 22), ideal and anti-ideal sandwich bounds (Remark 24) with Figure 4 sharpness benchmarks, Figure 5 optimistic/incomparable/ambiguous front comparisons, and nondominance of `im^f_{pb}` (Lemma 26). |
-| Section 4.4 (Table 1, Figure 6) | [`ComparisonFigures.lean`](Papers/arxiv_2406_07959/ComparisonFigures.lean) | Mutual independence between weighted-sum MARO-efficiency and constraint MARO-efficiency (Figure 6 left and right separation theorems). |
+| Section 4.4 (Table 1, Figure 6) | [`ComparisonFigures.lean`](Papers/arxiv_2406_07959/ComparisonFigures.lean) | Mutual independence between weighted-sum MARO-efficiency and constraint MARO-efficiency (Figure 6 left and right separation theorems, literal TikZ tie analysis, and perturbed tie-free witness). |
 
 ## Formalization Notes
 
@@ -55,3 +57,8 @@ The following discrepancies in `paper.tex` (`arXiv:2406.07959v1`) were identifie
    - **Discrepancy**: Line 773 writes $f(x, \mathcal{U}, \mathcal{Y})_{I^{min}} \leq f^{pb}(x) \leq f(x, \mathcal{U}, \mathcal{Y})_{I^{max}}$, where $\leq$ denotes strict vector dominance ($y \neq y'$ and $y_i \leq y'_i$ for all $i$) in Definition 1. As Figure 4 itself demonstrates, equality with either bound can occur even for strictly point-based MARO-efficient decisions; the universal bound is componentwise non-strict inequality ($\leqq$).
    - **Counterexample**: `Papers.arxiv_2406_07959.exists_isStrictlyPointBasedMaroEfficient_eq_idealPoint_and_antiIdealPoint` in [`PointBased.lean`](Papers/arxiv_2406_07959/PointBased.lean).
    - **Repaired formalization**: `idealPoint_maroJointImage_le_and_le_antiIdealPoint` and `idealPoint_maroJointImage_le_and_le_antiIdealPoint_of_isCompact` in [`PointBased.lean`](Papers/arxiv_2406_07959/PointBased.lean).
+
+6. **Shared $f_1 = 2$ endpoint tie for $j = 1$ (0-indexed `j = 0`) in Figure 6 (right) (Section 4.4, `paper.tex` lines 888–894)**
+   - **Discrepancy**: In the TikZ coordinates of Figure 6 (right), $x_1$ spans $(2, 9)$–$(6, 3)$ ($u_1$) and $(2, 5)$–$(6, 4)$ ($u_2$), while $x_2$ spans $(2, 6)$–$(6.5, 3.2)$ in both scenarios. Because both $x_1$ and $x_2$ share the left endpoint $f_1 = 2$, when minimizing $f_1$ subject to $f_2 \leq \varepsilon_2$ (`j = 0` in Lean) with $\varepsilon_2 \geq 9$, both decisions attain $f_{\varepsilon, 1}(x_1) = 2 = f_{\varepsilon, 1}(x_2)$. Hence, on the literal TikZ coordinates, $x_1$ fails **strict** constraint MARO-efficiency for all $(\varepsilon, j)$ and fails non-strict constraint MARO-efficiency for $f_2$-minimization (`j = 1`, when $\varepsilon_1 \geq 2$) and for $f_1$-minimization when $3.2 \leq \varepsilon_2 < 9$ (proved for finite $f_{\varepsilon, 1}(x_1)$, i.e., $4 \leq \varepsilon_2 < 9$, in Lean), **but is non-strictly constraint MARO-efficient for $f_1$-minimization whenever $\varepsilon_2 \geq 9$** (as well as vacuously when both $x_1$ and $x_2$ are infeasible: $\varepsilon_2 < 3.2$ for $f_1$-minimization or $\varepsilon_1 < 2$ for $f_2$-minimization).
+   - **Literal-coordinate characterization**: `Papers.arxiv_2406_07959.fig6Right_weightedSum_not_constraint`, `Papers.arxiv_2406_07959.fig6Right_not_constraint_idx0_of_lt_nine`, and `Papers.arxiv_2406_07959.fig6Right_isConstraintMaroEfficient_idx0_of_nine_le` in [`ComparisonFigures.lean`](Papers/arxiv_2406_07959/ComparisonFigures.lean).
+   - **Repaired formalization**: Perturbing the left endpoint of $x_2$ from $(2, 6)$ to $(1.9, 6)$ (`fig6RightRepairedObj`, theorem `fig6RightRepaired_weightedSum_not_constraint` in [`ComparisonFigures.lean`](Papers/arxiv_2406_07959/ComparisonFigures.lean)) breaks the $f_1 = 2$ tie while preserving strict weighted-sum MARO-efficiency of $x_1$ at $\lambda = (0.3, 0.7)$, yielding non-strict constraint MARO non-efficiency across **both** objective indices whenever $f_{\varepsilon, j}(x_1) < +\infty$.

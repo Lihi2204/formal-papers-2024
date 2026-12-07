@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shafiq ur Rehman, Raheela Tahir, Farhat
-   Noor, "Some Properties of Order-Divisor Graphs of Finite Groups", arXiv:2408.14104v1,
+   Noor, "Some Properties of Order-Divisor Graphs of Finite Groups", arXiv:2408.14104v2,
    https://arxiv.org/abs/2408.14104. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Zify
 
 This module formalizes Section 4.1 ("The Degree and Size within $OD(\mathbb{Z}_n)$") of Shafiq ur
 Rehman, Raheela Tahir, and Farhat Noor, *"Some Properties of Order-Divisor Graphs of Finite
-Groups"* (arXiv:2408.14104v1), including:
+Groups"* (arXiv:2408.14104v2), including:
 
 * `card_filter_addOrderOf_zmod_eq` and `sum_zmod_by_addOrderOf`: element-order counting and
   fiberwise summation in $\mathbb{Z}_n = \mathrm{ZMod}\ n$ (for every divisor $d \mid n$,

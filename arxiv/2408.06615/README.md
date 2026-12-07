@@ -1,5 +1,7 @@
 # Gaussian Mixture Taylor Approximations of Risk Measures Constrained by PDEs (`arXiv:2408.06615v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Dingcheng Luo, Joshua Chen, Peng Chen, and Omar Ghattas, *Gaussian mixture
 Taylor approximations of risk measures constrained by PDEs with Gaussian random field inputs*
 (`arXiv:2408.06615v1`), inside `namespace Papers.arxiv_2408_06615`.

@@ -1,20 +1,22 @@
-# Formalization of `arXiv:2411.00979v1`
+# Formalization of `arXiv:2411.00979v2`
 
-Formalization in Lean 4 of Jelena Diakonikolas, *A Block Coordinate and Variance-Reduced Method for Generalized Variational Inequalities of Minty Type* (`arXiv:2411.00979v1`, 2024-11-01).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of Jelena Diakonikolas, *A Block Coordinate and Variance-Reduced Method for Generalized Variational Inequalities of Minty Type* (`arXiv:2411.00979v2`, 2024-11-01).
 
 ## Source & Attribution
 
 - **Title**: *A Block Coordinate and Variance-Reduced Method for Generalized Variational Inequalities of Minty Type*
 - **Author(s)**: Jelena Diakonikolas
 - **Copyright**: Copyright © 2024 Jelena Diakonikolas (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2411.00979 (`arXiv:2411.00979`, version `arXiv:2411.00979v1`, submitted 2024-11-01); arXiv math.OC (2024)
+- **Source**: https://arxiv.org/abs/2411.00979 (`arXiv:2411.00979`, version `arXiv:2411.00979v2`, submitted 2024-11-01); arXiv math.OC (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Compiled source coverage (`arXiv:2411.00979v1`)**: Every declaration across all modules in `Papers.arxiv_2411_00979` and its supporting library dependency `PaperLib.Optimization.FirstOrder.BregmanMartingale` is proved with zero `sorry`s under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). The formalization covers all compiled mathematical sections, definitions, Lemmas 1–3, Theorem 1 (Cases 1 and 2 plus step-size schedules, random-index output, and randomized subset averaging), Section 3.2–3.3 sampling/complexity bounds and norm hierarchies, Section 4.1–4.4 applications (with end-to-end convergence bounds), Appendix A (Algorithm 2), and Appendix B (Lemma 4, the martingale–Bregman bound adapted from Alacaoglu & Malitsky (2022), Lemma 16), stopping at `\end{document}` and excluding uncompiled `\iffalse ... \fi` blocks in `main.tex`.
+- **Compiled source coverage (`arXiv:2411.00979v2`)**: Every declaration across all modules in `Papers.arxiv_2411_00979` and its supporting library dependency `PaperLib.Optimization.FirstOrder.BregmanMartingale` is proved with zero `sorry`s under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). The formalization covers all compiled mathematical sections, definitions, Lemmas 1–3, Theorem 1 (Cases 1 and 2 plus step-size schedules, random-index output, and randomized subset averaging), Section 3.2–3.3 sampling/complexity bounds and norm hierarchies, Section 4.1–4.4 applications (with end-to-end convergence bounds), Appendix A (Algorithm 2), and Appendix B (Lemma 4, the martingale–Bregman bound adapted from Alacaoglu & Malitsky (2022), Lemma 16), stopping at `\end{document}` and excluding uncompiled `\iffalse ... \fi` blocks in `main.tex`.
 - **Complexity bounds vs. big-`O` prose**: Informal big-`O` arithmetic runtime comparisons in Sections 1.2, 3.2, and 4 are captured via their exact mathematical inequalities: `Lpq` bounds under uniform and floored importance sampling, cumulative weight lower bounds `le_remA_remGreedyStep`, Bregman diameter bounds, and exact per-iteration gap/distance estimates.
 - **Verified statement discrepancies**: Where literal intermediate proof steps or preprint formulas fail for corner cases or non-Euclidean norms, the formalization provides compiling counterexamples and repaired or unweakened formulations documented in [Formalization Notes](#formalization-notes).
 
@@ -53,7 +55,7 @@ General Bregman–martingale machinery (`Optimization.integral_sum_inner_Icc_le_
 
 ## Formalization Notes
 
-Statement discrepancies and typographical points encountered when formalizing the compiled source `main.tex` (`arXiv:2411.00979v1`, 2024-11-01) in Lean 4 under standard Lean axioms. Every substantive discrepancy below is witnessed by an explicit compiling counterexample inside `Papers.arxiv_2411_00979` and paired with its repaired Lean formulation.
+Statement discrepancies and typographical points encountered when formalizing the compiled source `main.tex` (`arXiv:2411.00979v2`, 2024-11-01) in Lean 4 under standard Lean axioms. Every substantive discrepancy below is witnessed by an explicit compiling counterexample inside `Papers.arxiv_2411_00979` and paired with its repaired Lean formulation.
 
 ---
 

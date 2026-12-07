@@ -38,7 +38,7 @@ Formalizes the operator-level reductions of Sections 2 and 3.1 of Garetto and Sa
   for `(upperTriPrincipalSym lam, transformedLowerSym lam dlam Bdiff)`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -152,6 +152,24 @@ private theorem toDistr_sobolevMap_sum {ι : Type*} [Fintype ι] (s : ℝ) {ord 
       sobolevMap_add s (hf a) hSumS, add_apply, BesselPotentialSpace.toDistr_add,
       ih hSumS, Finset.sum_insert ha]
 
+/-- Sobolev companion initial datum `U₀ k = ⟨D_x⟩^{m - 1 - k} g_k ∈ H^{s + k}(ℝⁿ, ℂ)`. -/
+abbrev companionInitSobolev {n m : ℕ} (s : ℝ)
+    (g : Fin m → H^{s + (m : ℝ) - 1}(CoordinateSpace n, ℂ)) :
+    ∀ k : Fin m, H^{s + (k.1 : ℝ)}(CoordinateSpace n, ℂ) := fun k ↦
+  BesselPotentialSpace.inclusion
+    (by linarith : s + (k.1 : ℝ) ≤ s + (m : ℝ) - 1 - ((m : ℝ) - 1 - (k.1 : ℝ)))
+    (japaneseBracketCLM (s + (m : ℝ) - 1) ((m : ℝ) - 1 - (k.1 : ℝ)) (g k))
+
+/-- Sobolev companion forcing vector `(0, ..., 0, f(t))` in `∏_k H^{s + k}(ℝⁿ, ℂ)`. -/
+abbrev companionForceSobolev {n m : ℕ} (s : ℝ)
+    (f : ℝ → H^{s + (m : ℝ) - 1}(CoordinateSpace n, ℂ)) :
+    ∀ k : Fin m, ℝ → H^{s + (k.1 : ℝ)}(CoordinateSpace n, ℂ) := fun k t ↦
+  if hk : k.1 + 1 < m then 0
+  else BesselPotentialSpace.inclusion (by
+      have hlast : k.1 + 1 = m := by have := k.isLt; omega
+      have hcast : (k.1 : ℝ) + 1 = (m : ℝ) := by exact_mod_cast hlast
+      linarith) (f t)
+
 /-- **Sobolev Companion Reduction (`u ↔ U`)**:
 under `IsHigherOrderHyperbolicOp T A Aprin Bdiff lam dlam`, for every base Sobolev index `s ∈ ℝ`,
 initial data `g : Fin m → H^{s + m - 1}`, and forcing `f : ℝ → H^{s + m - 1}`, a scalar trajectory
@@ -168,24 +186,16 @@ theorem isHigherOrderSobolevSol_iff_exists_companionSol {T : ℝ}
     (g : Fin m → H^{s + (m : ℝ) - 1}(CoordinateSpace n, ℂ))
     (f : ℝ → H^{s + (m : ℝ) - 1}(CoordinateSpace n, ℂ))
     (u : ℝ → H^{s + (m : ℝ) - 1}(CoordinateSpace n, ℂ)) :
-    let U₀ : ∀ k : Fin m, H^{s + (k.1 : ℝ)}(CoordinateSpace n, ℂ) := fun k ↦
-      BesselPotentialSpace.inclusion
-        (by linarith : s + (k.1 : ℝ) ≤ s + (m : ℝ) - 1 - ((m : ℝ) - 1 - (k.1 : ℝ)))
-        (japaneseBracketCLM (s + (m : ℝ) - 1) ((m : ℝ) - 1 - (k.1 : ℝ)) (g k))
-    let F : ∀ k : Fin m, ℝ → H^{s + (k.1 : ℝ)}(CoordinateSpace n, ℂ) := fun k t ↦
-      if hk : k.1 + 1 < m then 0
-      else BesselPotentialSpace.inclusion (by
-          have hlast : k.1 + 1 = m := by have := k.isLt; omega
-          have hcast : (k.1 : ℝ) + 1 = (m : ℝ) := by exact_mod_cast hlast
-          linarith) (f t)
     IsHigherOrderSobolevSol T s A g f u ↔
       ∃ U : ∀ k : Fin m, ℝ → H^{s + (k.1 : ℝ)}(CoordinateSpace n, ℂ),
-        IsCompanionSystemSol T s Aprin Bdiff U₀ F U ∧
+        IsCompanionSystemSol T s Aprin Bdiff (companionInitSobolev s g)
+          (companionForceSobolev s f) U ∧
         ∀ k : Fin m, k.1 = 0 → ∀ t ∈ Icc 0 T,
           u t = BesselPotentialSpace.inclusion
             (by linarith : s + (m : ℝ) - 1 ≤ s + (k.1 : ℝ) - (-((m : ℝ) - 1 - (k.1 : ℝ))))
             (japaneseBracketCLM (s + (k.1 : ℝ)) (-((m : ℝ) - 1 - (k.1 : ℝ))) (U k t)) := by
-  intro U₀ F
+  let U₀ := companionInitSobolev s g
+  let F := companionForceSobolev s f
   let shiftPos (k : Fin m) :
       H^{s + (m : ℝ) - 1}(CoordinateSpace n, ℂ) →L[ℂ] H^{s + (k.1 : ℝ)}(CoordinateSpace n, ℂ) :=
     (BesselPotentialSpace.inclusion
@@ -341,7 +351,7 @@ theorem isHigherOrderSobolevSol_iff_exists_companionSol {T : ℝ}
           apply BesselPotentialSpace.ext
           simpa using hchain
         rw [hdtU_distr, h_eq_w]
-        have hF0 : (F i t).toDistr = 0 := by simp [F, hi]
+        have hF0 : (F i t).toDistr = 0 := by simp [F, companionForceSobolev, hi]
         have hL0 : ∑ j : Fin m,
             (sobolevMap (s + (j.1 : ℝ)) (lowerOrderMatrixSym Bdiff i j t) (hL i j)
               (U j t)).toDistr = 0 := by
@@ -400,7 +410,7 @@ theorem isHigherOrderSobolevSol_iff_exists_companionSol {T : ℝ}
         rw [hdtU_distr, toDistr_japaneseBracketCLM_congr_order _ hexp0,
           toDistr_japaneseBracketCLM_zero, BesselPotentialSpace.toDistr_smul,
           hdtw_last i hilast t ht (fun j ↦ (hHyp.2.2.2.1 j).isUniform ht)]
-        have hF_last : (F i t).toDistr = (f t).toDistr := by simp [F, hi]
+        have hF_last : (F i t).toDistr = (f t).toDistr := by simp [F, companionForceSobolev, hi]
         rw [hF_last, ← Finset.sum_add_distrib]
         congr 1
         refine Finset.sum_congr rfl fun j _ ↦ ?_
@@ -467,7 +477,7 @@ theorem isHigherOrderSobolevSol_iff_exists_companionSol {T : ℝ}
       exact hd.congr (fun τ _ ↦ hNeg_comm_incl k (U k τ)) (hNeg_comm_incl k (U k t))
     · have hk1_lt : k₁.1 + 1 < m := by rw [← hk12]; exact k₂.isLt
       have hpde := hdtU_eq t ht (hP_unif t ht) (hL_unif t ht) k₁
-      have hF0 : (F k₁ t).toDistr = 0 := by simp [F, hk1_lt]
+      have hF0 : (F k₁ t).toDistr = 0 := by simp [F, companionForceSobolev, hk1_lt]
       have hL0 : ∑ j : Fin m,
           (sobolevMap (s + (j.1 : ℝ)) (lowerOrderMatrixSym Bdiff k₁ j t)
             (hL_unif t ht k₁ j) (U j t)).toDistr = 0 := by
@@ -527,7 +537,7 @@ theorem isHigherOrderSobolevSol_iff_exists_companionSol {T : ℝ}
         simp only [ContinuousLinearMap.comp_apply, BesselPotentialSpace.toDistr_inclusion]
         rw [toDistr_japaneseBracketCLM_congr_order _ hexp0, toDistr_japaneseBracketCLM_zero]
       rw [hdtw_distr, hdtU_eq t ht (hP_unif t ht) (hL_unif t ht) k]
-      have hF_last : (F k t).toDistr = (f t).toDistr := by simp [F, hnotlt]
+      have hF_last : (F k t).toDistr = (f t).toDistr := by simp [F, companionForceSobolev, hnotlt]
       rw [hF_last, ← Finset.sum_add_distrib]
       congr 1
       refine Finset.sum_congr rfl fun j _ ↦ ?_
@@ -610,7 +620,7 @@ theorem toBessel_applySym0Vec (r : ℝ) (M : Fin m → Fin m → Symbol n ℂ �
 theorem applySym0Vec_def (M : Fin m → Fin m → Symbol n ℂ ℂ 0) (hM : ∀ i j, (M i j).IsUniform)
     (W : Fin m → 𝓢'(CoordinateSpace n, ℂ)) (hW : ∀ j, MemSmoothSobolev (W j)) (i : Fin m) :
     applySym0Vec M hM W hW i =
-      ∑ j : Fin m, (sobolevMap 0 (M i j) (hM i j) ((hW j).toBessel 0)).toDistr :=
+      ∑ j : Fin m, (sobolevMap 0 (M i j) (hM i j) ((hW j).toBessel 0)).toDistr := by
   rfl
 
 /-- Inversion of `applySym0Vec` on `H^∞` vectors under `schurMatrixSym` and `schurInvSym`. -/

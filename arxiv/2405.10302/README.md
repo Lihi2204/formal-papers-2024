@@ -1,20 +1,22 @@
-# Optimal Aggregation of Prediction Intervals under Unsupervised Domain Shift (`arXiv:2405.10302v1`)
+# Optimal Aggregation of Prediction Intervals under Unsupervised Domain Shift (`arXiv:2405.10302v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical definitions, optimization problems, algorithms, remarks,
 lemmas, and theorems of Jiawei Ge, Debarghya Mukherjee, and Jianqing Fan, *Optimal Aggregation of
-Prediction Intervals under Unsupervised Domain Shift* (`arXiv:2405.10302v1`).
+Prediction Intervals under Unsupervised Domain Shift* (`arXiv:2405.10302v2`).
 
 ## Formalization Notes
 
 The notes below record minor statement discrepancies encountered while formalizing Jiawei Ge, Debarghya
 Mukherjee, and Jianqing Fan, *Optimal Aggregation of Prediction Intervals under Unsupervised Domain
-Shift* (`arXiv:2405.10302v1`). All counterexamples and amended statements are verified under
+Shift* (`arXiv:2405.10302v2`). All counterexamples and amended statements are verified under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside
 `namespace Papers.arxiv_2405_10302`.
 
 ---
 
-### 1. Theorem 2 (`Density_ratio_3.tex:134-142`, `Appendix.tex:265-318`, `arXiv:2405.10302v1`)
+### 1. Theorem 2 (`Density_ratio_3.tex:134-142`, `Appendix.tex:265-318`, `arXiv:2405.10302v2`)
 
 #### Source statement and proof steps
 Theorem 2 (`Density_ratio_3.tex:134-142`) states that for the prediction
@@ -41,7 +43,7 @@ Assuming conditional atomlessness of $(Y - m_0(X))^2$ (`∀ᵐ x ∂P_S.map Prod
 
 ---
 
-### 2. Lemma 2 (`OT_2.tex:92-104`, `Appendix.tex:383-423`, `arXiv:2405.10302v1`)
+### 2. Lemma 2 (`OT_2.tex:92-104`, `Appendix.tex:383-423`, `arXiv:2405.10302v2`)
 
 #### Source statement and proof steps
 Lemma 2 (`OT_2.tex:92-104`) bounds $p_{n_S} := \mathbb{P}_S(Y^2 \ge \hat{f}_{\mathrm{init}}(X) + \delta \mid \mathcal{D}_{S,1}, \mathcal{D}_T)$ with probability at least $1 - e^{-t}$ and states
@@ -64,7 +66,7 @@ The quadratic Chernoff exponent $\delta_{\mathrm{rel}}^2 m p / 3 = (\alpha - p_{
 
 ---
 
-### 3. Theorem 4 (`OT_2.tex:111-125`, `Appendix.tex:499-565`, `arXiv:2405.10302v1`)
+### 3. Theorem 4 (`OT_2.tex:111-125`, `Appendix.tex:499-565`, `arXiv:2405.10302v2`)
 
 #### Source statement and proof steps
 Theorem 4 (`OT_2.tex:111-125`) assumes that the conditional density $f_S(y \mid x)$ is uniformly bounded by $G$ and states that with probability greater than $1 - c n_S^{-10}$,
@@ -89,14 +91,14 @@ Using `HasCondSqLipschitzCDF` (which holds whenever $f_S(y \mid x) \le G |y - m_
 - **Title**: *Optimal Aggregation of Prediction Intervals under Unsupervised Domain Shift*
 - **Author(s)**: Jiawei Ge, Debarghya Mukherjee, Jianqing Fan
 - **Copyright**: Copyright © 2024 Jiawei Ge, Debarghya Mukherjee, Jianqing Fan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.10302 (`arXiv:2405.10302v1`); arXiv stat.ME (2024)
+- **Source**: https://arxiv.org/abs/2405.10302 (`arXiv:2405.10302v2`); arXiv stat.ME (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Formalized version**: `arXiv:2405.10302v1` (latest version on arXiv).
+- **Formalized version**: `arXiv:2405.10302v2` (latest version on arXiv).
 - **Axioms**: Every theorem in `Papers.arxiv_2405_10302` depends solely on **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero external megatheorems and zero open-conjecture hypotheses. In particular, the cited external source-domain width bound of Fan, Ge, and Mukherjee (2023, Theorem 3.5) used in the proof of Theorem 3 (`Appendix.tex:355-363`) is proved directly from first principles as `fan2023_step1_width_bound`.
 - **Mathematical coverage**: Covers all compiled mathematical content in Sections 1–3 (`Preliminary.tex`, `Density_ratio_3.tex`, `OT_2.tex`) and Appendices A and B.1 (`Appendix.tex`). Sections 4 (`OT_2.tex:248-417`), B.2–B.3 (`Appendix.tex:597-628`), and C (`Additional_experiments.tex`) present empirical benchmark procedures and Monte Carlo simulation results on UCI and ETT datasets without additional mathematical propositions or theorems.
 - **Statement discrepancies and formalization notes**:
@@ -121,7 +123,7 @@ All declarations live inside `namespace Papers.arxiv_2405_10302` and are re-expo
 
 ## Source-to-Lean Correspondence
 
-| Compiled source item (`arXiv:2405.10302v1`) | Lean declaration(s) in `Papers.arxiv_2405_10302` |
+| Compiled source item (`arXiv:2405.10302v2`) | Lean declaration(s) in `Papers.arxiv_2405_10302` |
 |:--- |:--- |
 | Population interval problem (`Preliminary.tex:30-32`) | `IsPopIntervalOpt` |
 | Symmetric squared-width reduction (`Preliminary.tex:39-42`) | `resSq`, `symmetricPredInterval`, `IsPopSqWidthOpt`, `symmetricPredInterval_coverage_iff` |

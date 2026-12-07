@@ -15,6 +15,7 @@ public import Papers.arxiv_2407_00096.PropagatorBasic
 public import TauCeti.Analysis.Contour.Cauchy.PrincipalValue.Basic
 public import TauCeti.Analysis.Contour.Cauchy.PrincipalValue.On
 public import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
+public import Mathlib.Analysis.Fourier.LpSpace
 public import Mathlib.Probability.Distributions.Cauchy
 
 import Mathlib.Analysis.Fourier.Inversion
@@ -26,8 +27,9 @@ import TauCeti.Analysis.Fourier.LpSpace
 
 Formalization of the massless Salpeter wave-function evaluation via limiting-absorption
 Poisson–Hilbert decomposition ($t \to t - \mathrm{i}0^+$), Lipschitz regularity and instantiation on
-the harmonic initial wave packet $\psi_0$, and unitary $L^2$ probability conservation for the
-Salpeter propagator on Schwartz space $\mathcal{S}(\mathbb{R}, \mathbb{C})$. See
+the harmonic initial wave packet $\psi_0$, and unitary $L^2(\mathbb{R})$ probability conservation
+for the Salpeter propagator on Schwartz space $\mathcal{S}(\mathbb{R}, \mathbb{C})$ and its
+density extension to $L^2(\mathbb{R}, \mathbb{C})$ (instantiated on `harmonicInitialWave`). See
 `Papers/arxiv_2407_00096/ResidueAudit.lean` for the Appendix D (`appx6`) complex-contour and
 residue audit and `README.md#formalization-notes` for all verified source discrepancies.
 
@@ -964,6 +966,299 @@ $\int_{\mathbb{R}} \|\psi(t, x)\|^2\,\mathrm{d}x =
 theorem integral_norm_sq_salpeterSchwartzWave (m t : ℝ) (ψ₀ : 𝓢(ℝ, ℂ)) :
     (∫ x : ℝ, ‖salpeterSchwartzWave m t ψ₀ x‖ ^ 2) = ∫ x : ℝ, ‖ψ₀ x‖ ^ 2 :=
   (memLp_and_integral_norm_sq_salpeterSchwartzWave m t ψ₀).2
+
+/-! ### Unitary $L^2(\mathbb{R})$ Extension by Density and `harmonicInitialWave` Instantiation -/
+
+private def salpeterPhaseSymbol (m t u : ℝ) : ℂ :=
+  exp (-I * (salpeterHamiltonian m (2 * Real.pi * u) : ℂ) * (t : ℂ))
+
+private lemma continuous_salpeterPhaseSymbol (m t : ℝ) :
+    Continuous (salpeterPhaseSymbol m t) := by
+  refine Complex.continuous_exp.comp ?_
+  exact Continuous.mul (Continuous.mul continuous_const
+    (Complex.continuous_ofReal.comp ((by rw [salpeterHamiltonian_def]; fun_prop :
+      Continuous (salpeterHamiltonian m)).comp (continuous_const.mul continuous_id))))
+    continuous_const
+
+private lemma norm_salpeterPhaseSymbol (m t u : ℝ) :
+    ‖salpeterPhaseSymbol m t u‖ = 1 := by
+  dsimp only [salpeterPhaseSymbol]
+  rw [show -I * (salpeterHamiltonian m (2 * Real.pi * u) : ℂ) * (t : ℂ) =
+    ((-salpeterHamiltonian m (2 * Real.pi * u) * t : ℝ) : ℂ) * I by push_cast; ring,
+    Complex.norm_exp_ofReal_mul_I]
+
+private lemma salpeterPhaseSymbol_add (m t₁ t₂ u : ℝ) :
+    salpeterPhaseSymbol m (t₁ + t₂) u =
+      salpeterPhaseSymbol m t₁ u * salpeterPhaseSymbol m t₂ u := by
+  dsimp only [salpeterPhaseSymbol]
+  rw [← Complex.exp_add]
+  congr 1; push_cast; ring
+
+private lemma salpeterPhaseSymbol_zero (m u : ℝ) :
+    salpeterPhaseSymbol m 0 u = 1 := by
+  simp [salpeterPhaseSymbol]
+
+private lemma memLp_salpeterPhaseSymbol_mul (m t : ℝ) (g : Lp (α := ℝ) ℂ 2) :
+    MemLp (fun u : ℝ ↦ salpeterPhaseSymbol m t u * (g : ℝ → ℂ) u) 2 volume := by
+  have hg := Lp.memLp g
+  refine hg.mono ((continuous_salpeterPhaseSymbol m t).aestronglyMeasurable.mul
+    hg.aestronglyMeasurable) (Eventually.of_forall fun u ↦ ?_)
+  rw [norm_mul, norm_salpeterPhaseSymbol, one_mul]
+
+private def salpeterPhaseMulMap (m t : ℝ) :
+    Lp (α := ℝ) ℂ 2 →ₗ[ℂ] Lp (α := ℝ) ℂ 2 where
+  toFun g := (memLp_salpeterPhaseSymbol_mul m t g).toLp
+    (fun u : ℝ ↦ salpeterPhaseSymbol m t u * (g : ℝ → ℂ) u)
+  map_add' g₁ g₂ := by
+    refine Lp.ext ?_
+    filter_upwards [(memLp_salpeterPhaseSymbol_mul m t (g₁ + g₂)).coeFn_toLp,
+      (memLp_salpeterPhaseSymbol_mul m t g₁).coeFn_toLp,
+      (memLp_salpeterPhaseSymbol_mul m t g₂).coeFn_toLp,
+      Lp.coeFn_add ((memLp_salpeterPhaseSymbol_mul m t g₁).toLp
+          (fun u : ℝ ↦ salpeterPhaseSymbol m t u * (g₁ : ℝ → ℂ) u))
+        ((memLp_salpeterPhaseSymbol_mul m t g₂).toLp
+          (fun u : ℝ ↦ salpeterPhaseSymbol m t u * (g₂ : ℝ → ℂ) u)),
+      Lp.coeFn_add g₁ g₂] with u h12 h1 h2 hsum hgsum
+    rw [h12, hsum, Pi.add_apply, h1, h2, hgsum, Pi.add_apply, mul_add]
+  map_smul' c g := by
+    refine Lp.ext ?_
+    filter_upwards [(memLp_salpeterPhaseSymbol_mul m t (c • g)).coeFn_toLp,
+      (memLp_salpeterPhaseSymbol_mul m t g).coeFn_toLp,
+      Lp.coeFn_smul c ((memLp_salpeterPhaseSymbol_mul m t g).toLp
+        (fun u : ℝ ↦ salpeterPhaseSymbol m t u * (g : ℝ → ℂ) u)),
+      Lp.coeFn_smul c g] with u hcg hg hsmul hcg'
+    rw [RingHom.id_apply, hcg, hsmul, Pi.smul_apply, hcg', Pi.smul_apply, hg, smul_eq_mul,
+      smul_eq_mul]
+    ring
+
+private lemma salpeterPhaseMulMap_ae_eq (m t : ℝ) (g : Lp (α := ℝ) ℂ 2) :
+    (salpeterPhaseMulMap m t g : ℝ → ℂ) =ᵐ[volume]
+      fun u : ℝ ↦ salpeterPhaseSymbol m t u * (g : ℝ → ℂ) u :=
+  (memLp_salpeterPhaseSymbol_mul m t g).coeFn_toLp
+
+private lemma salpeterPhaseMulMap_comp (m t₁ t₂ : ℝ) (g : Lp (α := ℝ) ℂ 2) :
+    salpeterPhaseMulMap m (t₁ + t₂) g =
+      salpeterPhaseMulMap m t₁ (salpeterPhaseMulMap m t₂ g) := by
+  refine Lp.ext ?_
+  filter_upwards [salpeterPhaseMulMap_ae_eq m (t₁ + t₂) g,
+    salpeterPhaseMulMap_ae_eq m t₁ (salpeterPhaseMulMap m t₂ g),
+    salpeterPhaseMulMap_ae_eq m t₂ g] with u h12 h1 h2
+  rw [h12, h1, h2, salpeterPhaseSymbol_add, mul_assoc]
+
+private lemma salpeterPhaseMulMap_zero (m : ℝ) (g : Lp (α := ℝ) ℂ 2) :
+    salpeterPhaseMulMap m 0 g = g := by
+  refine Lp.ext ?_
+  filter_upwards [salpeterPhaseMulMap_ae_eq m 0 g] with u hu
+  rw [hu, salpeterPhaseSymbol_zero, one_mul]
+
+private def salpeterPhaseMultiplier (m t : ℝ) :
+    Lp (α := ℝ) ℂ 2 ≃ₗᵢ[ℂ] Lp (α := ℝ) ℂ 2 where
+  toLinearMap := salpeterPhaseMulMap m t
+  invFun := salpeterPhaseMulMap m (-t)
+  left_inv g := by
+    change salpeterPhaseMulMap m (-t) (salpeterPhaseMulMap m t g) = g
+    rw [← salpeterPhaseMulMap_comp, neg_add_cancel, salpeterPhaseMulMap_zero]
+  right_inv g := by
+    change salpeterPhaseMulMap m t (salpeterPhaseMulMap m (-t) g) = g
+    rw [← salpeterPhaseMulMap_comp, add_neg_cancel, salpeterPhaseMulMap_zero]
+  norm_map' g := by
+    change ‖salpeterPhaseMulMap m t g‖ = ‖g‖
+    rw [Lp.norm_def, Lp.norm_def]
+    congr 1
+    rw [eLpNorm_congr_norm_ae (Lp.memLp _).aestronglyMeasurable (Lp.memLp g).aestronglyMeasurable]
+    filter_upwards [salpeterPhaseMulMap_ae_eq m t g] with u hu
+    rw [hu, norm_mul, norm_salpeterPhaseSymbol, one_mul]
+
+/-- Unitary Salpeter evolution operator on $L^2(\mathbb{R}, \mathbb{C})$ obtained by extending
+the Fourier-multiplier evolution from Schwartz space $\mathcal{S}(\mathbb{R}, \mathbb{C})$
+by density and isometry (`03:302-305`). -/
+def salpeterWaveL2 (m t : ℝ) : Lp (α := ℝ) ℂ 2 ≃ₗᵢ[ℂ] Lp (α := ℝ) ℂ 2 :=
+  (MeasureTheory.Lp.fourierTransformₗᵢ ℝ ℂ).trans
+    ((salpeterPhaseMultiplier m t).trans (MeasureTheory.Lp.fourierTransformₗᵢ ℝ ℂ).symm)
+
+theorem salpeterWaveL2_apply (m t : ℝ) (ψ₀ : Lp (α := ℝ) ℂ 2) :
+    ((MeasureTheory.Lp.fourierTransformₗᵢ ℝ ℂ) (salpeterWaveL2 m t ψ₀) : ℝ → ℂ) =ᵐ[volume]
+      fun u : ℝ ↦ exp (-I * (salpeterHamiltonian m (2 * Real.pi * u) : ℂ) * (t : ℂ)) *
+        ((MeasureTheory.Lp.fourierTransformₗᵢ ℝ ℂ ψ₀ : Lp (α := ℝ) ℂ 2) : ℝ → ℂ) u := by
+  simpa [salpeterWaveL2, salpeterPhaseMultiplier, salpeterPhaseSymbol] using
+    salpeterPhaseMulMap_ae_eq m t ((MeasureTheory.Lp.fourierTransformₗᵢ ℝ ℂ) ψ₀)
+
+theorem salpeterWaveL2_zero (m : ℝ) (ψ₀ : Lp (α := ℝ) ℂ 2) :
+    salpeterWaveL2 m 0 ψ₀ = ψ₀ := by
+  simp [salpeterWaveL2, salpeterPhaseMultiplier, salpeterPhaseMulMap_zero]
+
+theorem salpeterWaveL2_add (m t₁ t₂ : ℝ) (ψ₀ : Lp (α := ℝ) ℂ 2) :
+    salpeterWaveL2 m (t₁ + t₂) ψ₀ = salpeterWaveL2 m t₁ (salpeterWaveL2 m t₂ ψ₀) := by
+  simp only [salpeterWaveL2, LinearIsometryEquiv.trans_apply,
+    LinearIsometryEquiv.apply_symm_apply]
+  congr 1
+  exact salpeterPhaseMulMap_comp m t₁ t₂ _
+
+/-- Exact $L^2$-norm conservation for every $\psi_0 \in L^2(\mathbb{R}, \mathbb{C})$. -/
+theorem norm_salpeterWaveL2 (m t : ℝ) (ψ₀ : Lp (α := ℝ) ℂ 2) :
+    ‖salpeterWaveL2 m t ψ₀‖ = ‖ψ₀‖ :=
+  (salpeterWaveL2 m t).norm_map ψ₀
+
+private lemma lp_norm_sq_eq_integral (f : Lp (α := ℝ) ℂ 2) :
+    ‖f‖ ^ 2 = ∫ x : ℝ, ‖(f : ℝ → ℂ) x‖ ^ 2 := by
+  have he := (Lp.memLp f).eLpNorm_eq_integral_rpow_norm two_ne_zero ENNReal.ofNat_ne_top
+  have hnn : 0 ≤ (∫ x : ℝ, ‖(f : ℝ → ℂ) x‖ ^ (2 : ENNReal).toReal) ^ (2 : ENNReal).toReal⁻¹ :=
+    Real.rpow_nonneg (integral_nonneg fun _ ↦ Real.rpow_nonneg (norm_nonneg _) _) _
+  rw [Lp.norm_def, he, ENNReal.toReal_ofReal hnn]
+  simp only [ENNReal.toReal_ofNat]
+  rw [← Real.rpow_two, ← Real.rpow_mul (integral_nonneg fun _ ↦ Real.rpow_nonneg (norm_nonneg _) _),
+    inv_mul_cancel₀ two_ne_zero, Real.rpow_one]
+  simp only [Real.rpow_two]
+
+/-- Unitary $L^2$ probability conservation for all $\psi_0 \in L^2(\mathbb{R}, \mathbb{C})$:
+$\int_{\mathbb{R}} \|(U(t)\psi_0)(x)\|^2\,\mathrm{d}x =
+\int_{\mathbb{R}} \|\psi_0(x)\|^2\,\mathrm{d}x$. -/
+theorem integral_norm_sq_salpeterWaveL2 (m t : ℝ) (ψ₀ : Lp (α := ℝ) ℂ 2) :
+    (∫ x : ℝ, ‖(salpeterWaveL2 m t ψ₀ : ℝ → ℂ) x‖ ^ 2) =
+      ∫ x : ℝ, ‖(ψ₀ : ℝ → ℂ) x‖ ^ 2 := by
+  rw [← lp_norm_sq_eq_integral, ← lp_norm_sq_eq_integral, norm_salpeterWaveL2]
+
+private lemma fourierInv_lp_eq_neg_fourier (y : Lp (α := ℝ) ℂ 2) :
+    (MeasureTheory.Lp.fourierTransformₗᵢ ℝ ℂ).symm y =
+      Lp.compMeasurePreserving (fun x : ℝ ↦ -x) (Measure.measurePreserving_neg volume)
+        ((MeasureTheory.Lp.fourierTransformₗᵢ ℝ ℂ) y) := by
+  let L₁ : Lp (α := ℝ) ℂ 2 →L[ℂ] Lp (α := ℝ) ℂ 2 :=
+    (MeasureTheory.Lp.fourierTransformₗᵢ ℝ ℂ).symm.toLinearIsometry.toContinuousLinearMap
+  let L₂lin : Lp (α := ℝ) ℂ 2 →ₗ[ℂ] Lp (α := ℝ) ℂ 2 :=
+    { toFun := fun z ↦ Lp.compMeasurePreserving (fun x : ℝ ↦ -x)
+        (Measure.measurePreserving_neg volume) ((MeasureTheory.Lp.fourierTransformₗᵢ ℝ ℂ) z)
+      map_add' := fun z₁ z₂ ↦ by simp
+      map_smul' := fun c z ↦ by
+        rw [map_smul]
+        refine Lp.ext ?_
+        filter_upwards [Lp.coeFn_compMeasurePreserving (c • (Lp.fourierTransformₗᵢ ℝ ℂ) z)
+            (Measure.measurePreserving_neg volume),
+          Lp.coeFn_smul c (Lp.compMeasurePreserving (fun x : ℝ ↦ -x)
+            (Measure.measurePreserving_neg volume) ((Lp.fourierTransformₗᵢ ℝ ℂ) z)),
+          Lp.coeFn_compMeasurePreserving ((Lp.fourierTransformₗᵢ ℝ ℂ) z)
+            (Measure.measurePreserving_neg volume),
+          (Measure.measurePreserving_neg volume).quasiMeasurePreserving.ae
+            (Lp.coeFn_smul c ((Lp.fourierTransformₗᵢ ℝ ℂ) z))] with x hcz hsmul hz hsm
+        simp only [Function.comp_apply, Pi.smul_apply, RingHom.id_apply] at hcz hsmul hz hsm ⊢
+        change ((Lp.compMeasurePreserving Neg.neg (Measure.measurePreserving_neg volume)
+            (c • (Lp.fourierTransformₗᵢ ℝ ℂ) z) : Lp (α := ℝ) ℂ 2) : ℝ → ℂ) x =
+          ((c • Lp.compMeasurePreserving Neg.neg (Measure.measurePreserving_neg volume)
+            ((Lp.fourierTransformₗᵢ ℝ ℂ) z) : Lp (α := ℝ) ℂ 2) : ℝ → ℂ) x
+        rw [hcz, hsm, hsmul, hz] }
+  let L₂ : Lp (α := ℝ) ℂ 2 →L[ℂ] Lp (α := ℝ) ℂ 2 :=
+    L₂lin.mkContinuous 1 fun z ↦ by
+      dsimp only [L₂lin, LinearMap.coe_mk, AddHom.coe_mk]
+      rw [Lp.norm_compMeasurePreserving, (Lp.fourierTransformₗᵢ ℝ ℂ).norm_map, one_mul]
+  have heq : L₁ = L₂ := DFunLike.coe_injective <|
+    (SchwartzMap.denseRange_toLpCLM (E := ℝ) (F := ℂ) (μ := volume) (p := 2)
+      ENNReal.ofNat_ne_top).equalizer L₁.continuous L₂.continuous <| funext fun f ↦ by
+        change (Lp.fourierTransformₗᵢ ℝ ℂ).symm (f.toLp 2) =
+          Lp.compMeasurePreserving (fun x : ℝ ↦ -x) (Measure.measurePreserving_neg volume)
+            ((Lp.fourierTransformₗᵢ ℝ ℂ) (f.toLp 2))
+        have hinv : (Lp.fourierTransformₗᵢ ℝ ℂ).symm (f.toLp 2) = (𝓕⁻ f).toLp 2 :=
+          SchwartzMap.toLp_fourierInv_eq f
+        have hfour : (Lp.fourierTransformₗᵢ ℝ ℂ) (f.toLp 2) = (𝓕 f).toLp 2 :=
+          SchwartzMap.toLp_fourier_eq f
+        rw [hinv, hfour]
+        refine Lp.ext ?_
+        filter_upwards [(𝓕⁻ f).coeFn_toLp 2 volume,
+          Lp.coeFn_compMeasurePreserving ((𝓕 f).toLp 2) (Measure.measurePreserving_neg volume),
+          (Measure.measurePreserving_neg volume).quasiMeasurePreserving.ae
+            ((𝓕 f).coeFn_toLp 2 volume)] with x hx1 hx2 hx3
+        rw [hx1, hx2, Function.comp_apply, hx3, SchwartzMap.fourierInv_coe,
+          Real.fourierInv_eq_fourier_neg, SchwartzMap.fourier_coe]
+  exact congrArg (fun T : Lp (α := ℝ) ℂ 2 →L[ℂ] Lp (α := ℝ) ℂ 2 ↦ T y) heq
+
+/-- Compatibility of `salpeterWaveL2` with `salpeterSchwartzWave` on Schwartz initial data. -/
+theorem salpeterWaveL2_toLp_schwartz (m t : ℝ) (ψ₀ : 𝓢(ℝ, ℂ)) :
+    salpeterWaveL2 m t (ψ₀.toLp 2) =
+      (memLp_and_integral_norm_sq_salpeterSchwartzWave m t ψ₀).1.toLp
+        (salpeterSchwartzWave m t ψ₀) := by
+  let g : ℝ → ℂ := fun u ↦ salpeterPhaseSymbol m t u * 𝓕 (ψ₀ : ℝ → ℂ) u
+  have hfour_int : Integrable (𝓕 (ψ₀ : ℝ → ℂ)) := by
+    rw [← SchwartzMap.fourier_coe]; exact (𝓕 ψ₀).integrable
+  have hfour_mem : MemLp (𝓕 (ψ₀ : ℝ → ℂ)) 2 volume := by
+    rw [← SchwartzMap.fourier_coe]; exact (𝓕 ψ₀).memLp 2
+  have hg_meas : AEStronglyMeasurable g volume :=
+    (continuous_salpeterPhaseSymbol m t).aestronglyMeasurable.mul hfour_int.aestronglyMeasurable
+  have hgnorm : ∀ u : ℝ, ‖g u‖ = ‖𝓕 (ψ₀ : ℝ → ℂ) u‖ := fun u ↦ by
+    dsimp only [g]; rw [norm_mul, norm_salpeterPhaseSymbol, one_mul]
+  have hg_int : Integrable g :=
+    hfour_int.norm.mono' hg_meas (Eventually.of_forall fun u ↦ (hgnorm u).le)
+  have hg_mem : MemLp g 2 volume :=
+    hfour_mem.mono hg_meas (Eventually.of_forall fun u ↦ (hgnorm u).le)
+  have hmul_eq : salpeterPhaseMultiplier m t ((Lp.fourierTransformₗᵢ ℝ ℂ) (ψ₀.toLp 2)) =
+      hg_mem.toLp g := by
+    have hfour : (Lp.fourierTransformₗᵢ ℝ ℂ) (ψ₀.toLp 2) = (𝓕 ψ₀).toLp 2 :=
+      SchwartzMap.toLp_fourier_eq ψ₀
+    rw [hfour]
+    refine Lp.ext ?_
+    filter_upwards [salpeterPhaseMulMap_ae_eq m t ((𝓕 ψ₀).toLp 2), hg_mem.coeFn_toLp,
+      (𝓕 ψ₀).coeFn_toLp 2 volume] with u hu1 hu2 hu3
+    change (salpeterPhaseMulMap m t ((𝓕 ψ₀).toLp 2) : ℝ → ℂ) u = (hg_mem.toLp g : ℝ → ℂ) u
+    rw [hu1, hu2, hu3, SchwartzMap.fourier_coe]
+  rw [salpeterWaveL2, LinearIsometryEquiv.trans_apply, LinearIsometryEquiv.trans_apply, hmul_eq,
+    fourierInv_lp_eq_neg_fourier]
+  refine Lp.ext ?_
+  have hfourier_ae : ⇑((Lp.fourierTransformₗᵢ ℝ ℂ) (hg_mem.toLp g)) =ᵐ[volume] 𝓕 g :=
+    hg_int.coeFn_fourier_toLp hg_mem
+  filter_upwards [Lp.coeFn_compMeasurePreserving ((Lp.fourierTransformₗᵢ ℝ ℂ) (hg_mem.toLp g))
+      (Measure.measurePreserving_neg volume),
+    (memLp_and_integral_norm_sq_salpeterSchwartzWave m t ψ₀).1.coeFn_toLp,
+    (Measure.measurePreserving_neg volume).quasiMeasurePreserving.ae hfourier_ae] with x hx1 hx2 hx3
+  rw [hx1, Function.comp_apply, hx2, hx3, salpeterSchwartzWave_apply,
+    Real.fourierInv_eq_fourier_neg]
+  rfl
+
+/-- Density approximation: every $L^2(\mathbb{R})$ initial datum and its Salpeter evolution are
+approximated in $L^2(\mathbb{R})$ by Schwartz data and `salpeterSchwartzWave`. -/
+theorem exists_schwartz_tendsto_salpeterWaveL2 (m t : ℝ) (ψ₀ : Lp (α := ℝ) ℂ 2) :
+    ∃ ψ : ℕ → 𝓢(ℝ, ℂ),
+      Tendsto (fun n : ℕ ↦ (ψ n).toLp 2) atTop (𝓝 ψ₀) ∧
+      Tendsto (fun n : ℕ ↦ (memLp_and_integral_norm_sq_salpeterSchwartzWave m t (ψ n)).1.toLp
+        (salpeterSchwartzWave m t (ψ n))) atTop (𝓝 (salpeterWaveL2 m t ψ₀)) := by
+  have hdense := SchwartzMap.denseRange_toLpCLM (E := ℝ) (F := ℂ) (μ := volume) (p := 2)
+    ENNReal.ofNat_ne_top
+  have hmem (n : ℕ) : ∃ φ : 𝓢(ℝ, ℂ), ‖φ.toLp 2 volume - ψ₀‖ < 1 / ((n : ℝ) + 1) := by
+    have hball : ψ₀ ∈ closure (Set.range (SchwartzMap.toLpCLM ℝ ℂ 2 volume)) := hdense ψ₀
+    rw [Metric.mem_closure_iff] at hball
+    obtain ⟨y, ⟨φ, rfl⟩, hy⟩ := hball (1 / ((n : ℝ) + 1)) (by positivity)
+    exact ⟨φ, by rw [← dist_eq_norm, dist_comm]; simpa [SchwartzMap.toLpCLM_apply] using hy⟩
+  choose ψ hψ_bd using hmem
+  have hψ : Tendsto (fun n : ℕ ↦ (ψ n).toLp 2) atTop (𝓝 ψ₀) := by
+    rw [Metric.tendsto_atTop]
+    intro ε hε
+    obtain ⟨N, hN⟩ := exists_nat_one_div_lt hε
+    refine ⟨N, fun n hn ↦ ?_⟩
+    rw [dist_eq_norm]
+    exact (hψ_bd n).trans_le (hN.le.trans' (one_div_le_one_div_of_le (by positivity)
+      (by exact_mod_cast Nat.succ_le_succ hn)))
+  refine ⟨ψ, hψ, ?_⟩
+  have ht := ((salpeterWaveL2 m t).continuous.tendsto ψ₀).comp hψ
+  exact ht.congr fun n ↦ salpeterWaveL2_toLp_schwartz m t (ψ n)
+
+/-- Square-integrability of the cornered compactly supported `harmonicInitialWave delta`. -/
+theorem memLp_harmonicInitialWave {delta : ℝ} (hd : 0 < delta) :
+    MemLp (harmonicInitialWave delta) 2 volume := by
+  have hsupp : HasCompactSupport (harmonicInitialWave delta) :=
+    HasCompactSupport.of_support_subset_isCompact isCompact_Icc
+      ((harmonicInitialWave_support delta).trans fun x ⟨hx1, hx2⟩ ↦ ⟨hx1.le, hx2.le⟩)
+  exact (continuous_harmonicInitialWave hd).memLp_of_hasCompactSupport hsupp
+
+/-- Direct instantiation of unitary $L^2$ probability conservation on `harmonicInitialWave delta`:
+$\int_{\mathbb{R}} \|(U(t)\psi_0)(x)\|^2\,\mathrm{d}x = 1$ for all $m, t \in \mathbb{R}$ and
+$\delta > 0$. -/
+theorem integral_norm_sq_salpeterWaveL2_harmonicInitialWave (m t : ℝ) {delta : ℝ}
+    (hd : 0 < delta) :
+    (∫ x : ℝ, ‖(salpeterWaveL2 m t
+        ((memLp_harmonicInitialWave hd).toLp (harmonicInitialWave delta)) : ℝ → ℂ) x‖ ^ 2) = 1 := by
+  rw [integral_norm_sq_salpeterWaveL2]
+  have hcongr : ∫ x : ℝ, ‖((memLp_harmonicInitialWave hd).toLp (harmonicInitialWave delta) :
+      ℝ → ℂ) x‖ ^ 2 = ∫ x : ℝ, ‖harmonicInitialWave delta x‖ ^ 2 := by
+    refine integral_congr_ae ?_
+    filter_upwards [(memLp_harmonicInitialWave hd).coeFn_toLp] with x hx
+    rw [hx]
+  rw [hcongr, integral_norm_sq_harmonicInitialWave hd]
 
 end Papers.arxiv_2407_00096
 

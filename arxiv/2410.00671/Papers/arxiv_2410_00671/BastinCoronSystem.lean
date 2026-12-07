@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Martin Gugat, "New Lyapunov functions for systems with source terms", arXiv:2410.00671,
+Martin Gugat, "New Lyapunov functions for systems with source terms", arXiv:2410.00671v1,
 https://arxiv.org/abs/2410.00671. Original paper copyright (c) 2024 Martin Gugat, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -32,8 +32,8 @@ import TauCeti.Analysis.Sobolev.W1p.Interval.AbsolutelyContinuous
 # Closed-Loop $2 \times 2$ Bastin--Coron Hyperbolic Balance System
 
 This module formalizes the closed-loop linear $2 \times 2$ hyperbolic balance system studied by
-Bastin and Coron and analyzed in Section 2 (`\eqref{bastincoron1}`--`\eqref{rb15062018a}`) of
-Martin Gugat, *New Lyapunov functions for systems with source terms* (`arXiv:2410.00671`).
+Bastin and Coron and analyzed in Section 2 (Eqs. (1)--(4), `main.tex:176-199`) of
+Martin Gugat, *New Lyapunov functions for systems with source terms* (`arXiv:2410.00671v1`).
 
 On a spatial interval $(0, L)$ with $L > 0$, coupling parameter $M \in \mathbb{R}$, and boundary
 feedback gain $k \in \mathbb{R}$, the system is
@@ -68,8 +68,7 @@ with boundary feedback $\delta_+(t, 0) = k \delta_-(t, 0)$ and $\delta_-(t, L) =
 
 ## Source correspondence
 
-* `main.tex` (`\label{examplebyBastinandCoron}`,
-  `\eqref{bastincoron1}`--`\eqref{rb15062018a}`):
+* `main.tex`, Section 2 (`main.tex:170-199`, Eqs. (1)--(4)):
   * State space and closed-loop PDE generator: `BastinCoronState`, `bastinCoronDomain`,
     `bastinCoronTransportOp`, `bastinCoronSourceOp`, `bastinCoronOp`, `bastinCoronSemigroup`,
     `IsClassicalBastinCoronSol`, `bastinCoronSemigroup_eq_of_isClassicalBastinCoronSol`.

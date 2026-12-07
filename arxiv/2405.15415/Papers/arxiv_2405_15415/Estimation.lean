@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Houssem Sifaou, Osvaldo Simeone,
    "Semi-Supervised Learning via Cross-Prediction-Powered Inference for Wireless Systems",
-   arXiv:2405.15415 (v1), https://arxiv.org/abs/2405.15415v1. Original paper copyright (c) 2024
+   arXiv:2405.15415 (v2), https://arxiv.org/abs/2405.15415v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -28,7 +28,7 @@ estimators, out-of-bag sample independence, plug-in optimal tuning estimator (wi
 clipping and scalar mean-estimation specialization), two-stage tuned CPPI algorithm, plug-in
 consistency in probability, and a 2D intended-domain non-vacuity witness from Section IV-C and
 Appendix A of Sifaou and Simeone, *Semi-Supervised Learning via Cross-Prediction-Powered Inference
-for Wireless Systems* (`arXiv:2405.15415v1`), in Lean under standard Lean axioms.
+for Wireless Systems* (`arXiv:2405.15415v2`), in Lean under standard Lean axioms.
 
 ## Main declarations
 
@@ -54,7 +54,7 @@ for Wireless Systems* (`arXiv:2405.15415v1`), in Lean under standard Lean axioms
 
 ## Source correspondence
 
-From `arxiv_version.tex` (`arXiv:2405.15415v1`):
+From `arxiv_version.tex` (`arXiv:2405.15415v2`):
 
 * Section IV-C (`\eqref{hessian_est}`, `\eqref{opt_lam_hat}`, line 594 `[0, 1]` clipping,
   `\eqref{opt_lam_mean}`, Algorithm `\ref{alg}` lines 608–622): `empiricalHessian`, `lambdaHat`,

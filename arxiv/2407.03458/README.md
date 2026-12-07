@@ -1,5 +1,7 @@
 # Formalization of *Analysis of Iterative Deblurring: No Explicit Noise*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Sinethemba Neliswa Mamba and Pawel Danielewicz, *Analysis of Iterative Deblurring: No Explicit Noise*, `arXiv:2407.03458` (revision dated 2025-11-04). All formal statements and proofs are verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero extra axioms.
 
 ## Formalization Notes
@@ -34,7 +36,7 @@ Formal audit notes for Sinethemba Neliswa Mamba and Pawel Danielewicz, *Analysis
 
 - **Title**: *Analysis of Iterative Deblurring: No Explicit Noise*
 - **Authors**: Sinethemba Neliswa Mamba, Pawel Danielewicz
-- **Source**: `arXiv:2407.03458` (revision dated `2025-11-04`, `a_draft.tex`), <https://arxiv.org/abs/2407.03458>
+- **Source**: `arXiv:2407.03458v2` (revision dated `2025-11-04`, `a_draft.tex`), <https://arxiv.org/abs/2407.03458>
 - **Copyright**: Copyright (c) 2025 the author(s)
 - **License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), <https://creativecommons.org/licenses/by/4.0/> (legal code: <https://creativecommons.org/licenses/by/4.0/legalcode>), provided without warranties as set forth in Section 5 of the license.
 - **Adaptation notice**: This Lean 4 formalization is an AI-generated adapted work translating and formalizing the mathematical definitions, propositions, and proofs of the source paper into Lean 4. No endorsement by the original authors is implied.

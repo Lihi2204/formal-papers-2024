@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matteo Nerini, Golsa Ghiaasi, Bruno
    Clerckx, "Localized and Distributed Beyond Diagonal Reconfigurable Intelligent Surfaces with
-   Lossy Interconnections: Modeling and Optimization", arXiv:2402.05881 (v1),
-   https://arxiv.org/abs/2402.05881v1. Original paper copyright (c) 2024 the author(s), licensed
+   Lossy Interconnections: Modeling and Optimization", arXiv:2402.05881 (v2),
+   https://arxiv.org/abs/2402.05881v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ import Mathlib.Analysis.Real.Pi.Bounds
 
 This module formalizes Section III Proposition 1 and Subsections III-A
 through III-D (`main.tex` lines 305–546) of Nerini, Ghiaasi, and
-Clerckx (`arXiv:2402.05881v1`) under standard Lean axioms, bridged directly to the measure-theoretic
+Clerckx (`arXiv:2402.05881v2`) under standard Lean axioms, bridged directly to the measure-theoretic
 Rayleigh expected received power integrals in `Papers.arxiv_2402_05881.RayleighScaling`.
 
 ## Main declarations
@@ -72,7 +72,7 @@ Rayleigh expected received power integrals in `Papers.arxiv_2402_05881.RayleighS
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2402.05881v1`):
+- `main.tex` (`arXiv:2402.05881v2`):
   - Section III Proposition 1 (`\label{pro:bounds}`, lines 309–323):
     `generalizedMean`, `vecMin`, `generalizedMean_neg_bounds_of_distinct`,
     `prop1_counterexample_neg_p`.

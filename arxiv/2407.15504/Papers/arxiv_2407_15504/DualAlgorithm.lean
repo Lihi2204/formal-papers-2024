@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Alliot Nagle, Adway Girish, Marco
    Bondaschi, Michael Gastpar, Ashok Vardhan Makkuva, Hyeji Kim, "Fundamental Limits of Prompt
    Compression: A Rate-Distortion Framework for Black-Box Language Models", arXiv:2407.15504
-   (v1), https://arxiv.org/abs/2407.15504v1. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2407.15504v2. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -21,7 +21,7 @@ import Mathlib.Tactic
 
 Exactness of the dual breakpoint algorithm for separable simplex-constrained linear programs and
 query-agnostic prompt compression, together with a complete verification of the worked two-prompt
-example from `arXiv:2407.15504v1`.
+example from `arXiv:2407.15504v2`.
 
 ## Main declarations
 

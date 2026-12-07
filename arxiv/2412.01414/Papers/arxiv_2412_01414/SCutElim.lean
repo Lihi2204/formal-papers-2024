@@ -39,7 +39,7 @@ This module formalizes Theorem 3 of Andrzej Indrzejczak,
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2412_01414
 
@@ -70,15 +70,16 @@ private structure IsSTheoryCutFree (spec : CalcSpec P ar) : Prop where
   extraAxioms_empty : spec.extraAxioms = ∅
   hasRefPrime_false : spec.hasRefPrime = false
   has1LL_false : spec.has1LL = false
+  has2LLRestricted_false : spec.has2LLRestricted = false
   basic : IsBasicSTheorySpec spec
 
 private theorem gs_withoutCut_isSTheoryCutFree :
     IsSTheoryCutFree (GS (P := P) (ar := ar)).withoutCut :=
-  ⟨rfl, rfl, rfl, rfl, rfl, isBasicSTheorySpec_rfl⟩
+  ⟨rfl, rfl, rfl, rfl, rfl, rfl, isBasicSTheorySpec_rfl⟩
 
 private theorem gs'_withoutCut_isSTheoryCutFree :
     IsSTheoryCutFree (GS' (P := P) (ar := ar)).withoutCut :=
-  ⟨rfl, rfl, rfl, rfl, rfl, isBasicSTheorySpec_rfl⟩
+  ⟨rfl, rfl, rfl, rfl, rfl, rfl, isBasicSTheorySpec_rfl⟩
 
 private noncomputable def eraseAll (φ : TFOFormula P ar)
     (M : Multiset (TFOFormula P ar)) : Multiset (TFOFormula P ar) := by
@@ -274,7 +275,7 @@ private noncomputable def mix_contract_step {spec : CalcSpec P ar}
   have h₂ := exists_add_of_le (eraseAll_self_le_add' (M := D) χ)
   rw [Classical.choose_spec h₁, Classical.choose_spec h₂]
   exact castMix
-    (weakL_multiset (Classical.choose h₁) (weakR_multiset (Classical.choose h₂) d))
+    (weakLMultiset (Classical.choose h₁) (weakRMultiset (Classical.choose h₂) d))
     (by ac_rfl) (by ac_rfl)
 
 private noncomputable def mix_bin_contract {spec : CalcSpec P ar}
@@ -288,17 +289,17 @@ private noncomputable def mix_bin_contract {spec : CalcSpec P ar}
   have d' : TFODeriv spec ⟨G + (G + G), D + (D + D)⟩ := by
     rw [Classical.choose_spec h₁, Classical.choose_spec h₂]
     exact castMix
-      (weakL_multiset (Classical.choose h₁) (weakR_multiset (Classical.choose h₂) d))
+      (weakLMultiset (Classical.choose h₁) (weakRMultiset (Classical.choose h₂) d))
       (by ac_rfl) (by ac_rfl)
   have d₁ : TFODeriv spec ⟨G + G, D + (D + D)⟩ :=
-    contrL_multiset (Γ := G) G (TFODeriv.castAnt (by ac_rfl) d')
+    sContrLMultiset (Γ := G) G (TFODeriv.castAnt (by ac_rfl) d')
   have d₂ : TFODeriv spec ⟨G, D + (D + D)⟩ :=
     TFODeriv.castAnt (add_zero _)
-      (contrL_multiset (Γ := 0) G (TFODeriv.castAnt (add_zero _).symm d₁))
+      (sContrLMultiset (Γ := 0) G (TFODeriv.castAnt (add_zero _).symm d₁))
   have d₃ : TFODeriv spec ⟨G, D + D⟩ :=
-    contrR_multiset (Δ := D) D (TFODeriv.castSuc (by ac_rfl) d₂)
+    sContrRMultiset (Δ := D) D (TFODeriv.castSuc (by ac_rfl) d₂)
   exact TFODeriv.castSuc (add_zero _)
-    (contrR_multiset (Δ := 0) D (TFODeriv.castSuc (add_zero _).symm d₃))
+    (sContrRMultiset (Δ := 0) D (TFODeriv.castSuc (add_zero _).symm d₃))
 
 private theorem ne_of_degreeFormula_lt {ψ φ : TFOFormula P ar}
     (h : degreeFormula ψ < degreeFormula φ) : ψ ≠ φ := fun heq ↦ by subst heq; omega
@@ -558,7 +559,7 @@ private theorem mix_right_reduce {spec : CalcSpec P ar} (hspec : IsSTheoryCutFre
   | ax ψ Γ₀ Δ₀ =>
     by_cases hψ : ψ = φ
     · subst hψ; rw [eraseAll_cons_self]
-      exact ⟨castMix (weakL_multiset (eraseAll ψ Γ₀) (weakR_multiset Δ₀
+      exact ⟨castMix (weakLMultiset (eraseAll ψ Γ₀) (weakRMultiset Δ₀
         (contract_to_single_right hφΔ d₁))) (h₁ := add_comm _ _)⟩
     · refine ⟨ax_of_mem (Multiset.mem_add.mpr (Or.inr ?_))
         (Multiset.mem_add.mpr (Or.inr (Multiset.mem_cons_self _ _)))⟩
@@ -698,6 +699,7 @@ private theorem mix_right_reduce {spec : CalcSpec P ar} (hspec : IsSTheoryCutFre
   | strict h => simp [hstr] at h
   | refPrime h => simp [hspec.hasRefPrime_false] at h
   | refN h => simp [hrefN] at h
+  | twoLLRestricted h => simp [hspec.has2LLRestricted_false] at h
   | oneLL h => simp [hspec.has1LL_false] at h
   | tennantFreeR h | tennantFreeE1 h | tennantFreeE2 h | tennantFreeE3 h
   | tennantFreeL1 h | tennantFreeL2 h | tennantFreeL3 h => simp [hft] at h
@@ -736,7 +738,7 @@ private theorem mix_elim {spec : CalcSpec P ar} (hspec : IsSTheoryCutFree spec)
           | ax ψ Γ₀ Δ₀ =>
             by_cases hψ : ψ = φ
             · subst hψ; rw [eraseAll_cons_self]
-              exact ⟨castMix (weakL_multiset Γ₀ (weakR_multiset (eraseAll ψ Δ₀)
+              exact ⟨castMix (weakLMultiset Γ₀ (weakRMultiset (eraseAll ψ Δ₀)
                 (contract_to_single_left hφΓ₂ d₂))) (h₂ := rfl)⟩
             · refine ⟨ax_of_mem
                 (Multiset.mem_add.mpr (Or.inl (Multiset.mem_cons_self _ _)))
@@ -808,6 +810,7 @@ private theorem mix_elim {spec : CalcSpec P ar} (hspec : IsSTheoryCutFree spec)
           | strict h => simp [hstr] at h
           | refPrime h => simp [hspec.hasRefPrime_false] at h
           | refN h => simp [hrefN] at h
+          | twoLLRestricted h => simp [hspec.has2LLRestricted_false] at h
           | oneLL h => simp [hspec.has1LL_false] at h
           | tennantFreeR h | tennantFreeE1 h | tennantFreeE2 h | tennantFreeE3 h
           | tennantFreeL1 h | tennantFreeL2 h | tennantFreeL3 h => simp [hft] at h
@@ -846,10 +849,10 @@ private theorem mix_elim {spec : CalcSpec P ar} (hspec : IsSTheoryCutFree spec)
                       (congrArg (fun s ↦ eraseAll χ' s + D') (Multiset.add_cons _ _ _)) dcut)
                 have d₁c : TFODeriv spec ⟨G', D' + D'⟩ :=
                   TFODeriv.castAnt (add_zero G')
-                    (contrL_multiset (Γ := 0) G'
+                    (sContrLMultiset (Γ := 0) G'
                       (TFODeriv.castAnt (add_zero (G' + G')).symm (mix_contract_step χ' dcut')))
                 exact ⟨TFODeriv.castSuc (add_zero D')
-                  (contrR_multiset (Δ := 0) D'
+                  (sContrRMultiset (Δ := 0) D'
                     (TFODeriv.castSuc (add_zero (D' + D')).symm d₁c))⟩
               | _ => intro hcl; simp [IsLeftPrincipal] at hcl
             · rw [eraseAll_cons_of_ne hχ]
@@ -1074,7 +1077,7 @@ private theorem mix_elim {spec : CalcSpec P ar} (hspec : IsSTheoryCutFree spec)
                 rcases exists_add_of_le ha₂ with ⟨Ra₂, hRa₂⟩
                 have da' : TFODeriv spec ⟨G + G, χ₂' ::ₘ (D + D)⟩ := by
                   refine .contrR χ₂' ?_; rw [hRa₁, hRa₂]
-                  exact castMix (weakL_multiset Ra₁ (weakR_multiset Ra₂
+                  exact castMix (weakLMultiset Ra₁ (weakRMultiset Ra₂
                     (castMix da (by ac_rfl) (by ac_rfl)))) (by ac_rfl) (by ac_rfl)
                 rcases ih_deg (degreeFormula χ₁') (by omega) χ₁' le_rfl
                   (ih₂'.height + ih₄'.height) ih₂' ih₄' le_rfl with ⟨db⟩
@@ -1087,13 +1090,13 @@ private theorem mix_elim {spec : CalcSpec P ar} (hspec : IsSTheoryCutFree spec)
                 rcases exists_add_of_le (eraseAll_self_le_add' (M := D) χ₁') with ⟨Rb₂, hRb₂⟩
                 have db' : TFODeriv spec ⟨χ₂' ::ₘ (G + G), D + D⟩ := by
                   refine .contrL χ₂' ?_; rw [hRb₁, hRb₂]
-                  exact castMix (weakL_multiset Rb₁ (weakR_multiset Rb₂
+                  exact castMix (weakLMultiset Rb₁ (weakRMultiset Rb₂
                     (castMix db (by ac_rfl) (by ac_rfl)))) (by ac_rfl) (by ac_rfl)
                 rcases ih_deg (degreeFormula χ₂') (by omega) χ₂' le_rfl
                   (da'.height + db'.height) da' db' le_rfl with ⟨dc⟩
                 exact ⟨TFODeriv.castAnt (add_zero _) (TFODeriv.castSuc (add_zero _)
-                  (contrL_multiset G (contrR_multiset D (contrL_multiset (G + G)
-                    (contrR_multiset (D + D)
+                  (sContrLMultiset G (sContrRMultiset D (sContrLMultiset (G + G)
+                    (sContrRMultiset (D + D)
                       (castMix (mix_contract_step χ₂' dc) (by ac_rfl) (by ac_rfl)))))))⟩
               | _ => intro hcl; simp [IsLeftPrincipal] at hcl
             · rw [eraseAll_cons_of_ne hχ]
@@ -1274,10 +1277,10 @@ private theorem mix_elim {spec : CalcSpec P ar} (hspec : IsSTheoryCutFree spec)
                   ((Multiset.cons_add _ _ _).trans (congrArg _ (Multiset.cons_add _ _ _))) ih₂)))
                 (h₁ := rfl) (h₂ := (Multiset.cons_add _ _ _).symm)⟩
         · rw [eraseAll_of_notMem hφΓ₂]
-          exact ⟨weakR_multiset (eraseAll φ Δ) (weakL_multiset Γ d₂)⟩
+          exact ⟨weakRMultiset (eraseAll φ Δ) (weakLMultiset Γ d₂)⟩
       · rw [eraseAll_of_notMem hφΔ]
         exact ⟨TFODeriv.castAnt (add_comm _ _) (TFODeriv.castSuc (add_comm _ _)
-          (weakR_multiset Δ₂ (weakL_multiset (eraseAll φ Γ₂) d₁)))⟩
+          (weakRMultiset Δ₂ (weakLMultiset (eraseAll φ Γ₂) d₁)))⟩
 
 private theorem cutElim_of_isSTheorySpec {spec : CalcSpec P ar}
     (hspec : IsSTheoryCutFree spec.withoutCut) (hclosed : ParamSubstClosed spec.withoutCut)
@@ -1302,8 +1305,8 @@ private theorem cutElim_of_isSTheorySpec {spec : CalcSpec P ar}
     have hΓ := exists_add_of_le (eraseAll_le φ Γ')
     have hΔ := exists_add_of_le (eraseAll_le φ Δ)
     rw [Classical.choose_spec hΓ, Classical.choose_spec hΔ]
-    exact ⟨castMix (weakL_multiset (Classical.choose hΓ)
-      (weakR_multiset (Classical.choose hΔ) dmix)) (by ac_rfl) (by ac_rfl)⟩
+    exact ⟨castMix (weakLMultiset (Classical.choose hΓ)
+      (weakRMultiset (Classical.choose hΔ) dmix)) (by ac_rfl) (by ac_rfl)⟩
   | weakL φ _ ih => rcases ih with ⟨d'⟩; exact ⟨.weakL φ d'⟩
   | weakR φ _ ih => rcases ih with ⟨d'⟩; exact ⟨.weakR φ d'⟩
   | contrL φ _ ih => rcases ih with ⟨d'⟩; exact ⟨.contrL φ d'⟩
@@ -1332,6 +1335,9 @@ private theorem cutElim_of_isSTheorySpec {spec : CalcSpec P ar}
   | twoLL h x t₁ t₂ ht₁ ht₂ ha _ _ ih₁ ih₂ =>
     rcases ih₁ with ⟨d₁'⟩; rcases ih₂ with ⟨d₂'⟩
     exact ⟨TFODeriv.twoLL (spec := spec.withoutCut) h x t₁ t₂ ht₁ ht₂ ha d₁' d₂'⟩
+  | twoLLRestricted h _ _ _ _ _ _ _ _ =>
+    have h' : spec.has2LLRestricted = false := hspec.has2LLRestricted_false
+    simp [h'] at h
   | oneLL h x t₁ t₂ ht₁ ht₂ hc _ ih =>
     rcases ih with ⟨d'⟩; exact ⟨TFODeriv.oneLL (spec := spec.withoutCut) h x t₁ t₂ ht₁ ht₂ hc d'⟩
   | ext h x a htφ htψ hf _ _ ih₁ ih₂ =>

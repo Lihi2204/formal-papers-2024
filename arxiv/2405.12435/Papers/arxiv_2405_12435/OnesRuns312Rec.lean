@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Toufik Mansour, Mark Shattuck, "Avoidance
-   of vincular patterns by Catalan words", arXiv:2405.12435 (v1),
+   of vincular patterns by Catalan words", arXiv:2405.12435 (v2),
    https://arxiv.org/abs/2405.12435. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecificLimits.Normed
 
 This module formalizes the combinatorial decomposition, ones-runs recurrence, and trivariate
 generating function setup for the `31-2` vincular pattern in Section 3.3 of Toufik Mansour and
-Mark Shattuck, *"Avoidance of vincular patterns by Catalan words"* (`arXiv:2405.12435v1`), proved
+Mark Shattuck, *"Avoidance of vincular patterns by Catalan words"* (`arXiv:2405.12435v2`), proved
 under standard Lean axioms:
 
 - **Ones count, runs-of-ones statistic, and refined cells** (`onesCount`, `onesRuns`,

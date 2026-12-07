@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Robert Nicolaides, Peter Rowley, "The
    Bruhat Order of a Finite Coxeter Group and Elnitsky Tilings", arXiv:2407.07975,
-   https://arxiv.org/abs/2407.07975v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2407.07975v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -31,7 +31,7 @@ import TauCeti.LinearAlgebra.RootSystem.Weyl.Orbit.Basic
 # Type `E₈` Parabolic Embeddings and Elnitsky Tilings
 
 Formalizes Section 4.3 of Robert Nicolaides and Peter Rowley, *The Bruhat Order of a Finite Coxeter
-Group and Elnitsky Tilings* (`arXiv:2407.07975v1`):
+Group and Elnitsky Tilings* (`arXiv:2407.07975v2`):
 
 1. Constructs the canonical Coxeter system `e8CoxeterSystem : CoxeterSystem CoxeterMatrix.E₈
    e8Datum.weylGroup` on `TauCeti.DynkinType.e8SimplyConnectedRootDatum` in Bourbaki /

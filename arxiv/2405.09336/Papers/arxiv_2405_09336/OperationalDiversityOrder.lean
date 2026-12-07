@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Santiago Fernández,
    J. Alfonso Bailón-Martínez, Juan E. Galeote-Cazorla, and F. Javier López-Martínez,
    "Analytical Characterization of the Operational Diversity Order in Fading Channels",
-   arXiv:2405.09336 (v1), https://arxiv.org/abs/2405.09336. Original paper copyright (c) 2024
+   arXiv:2405.09336 (v3), https://arxiv.org/abs/2405.09336. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4;
@@ -23,7 +23,7 @@ linear approximation (Lemma 1 and Appendix A), operational power-scaling law (Re
 analytical properties of the ODO, and Selection Combining (SC) reception (Appendix B) from
 Fernández, Bailón-Martínez, Galeote-Cazorla, and López-Martínez,
 *Analytical Characterization of the Operational Diversity Order in Fading Channels*
-(`arXiv:2405.09336v1`).
+(`arXiv:2405.09336v3`).
 
 ## Main declarations
 

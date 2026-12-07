@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daiki Tsuzuki, Kentaro Ohki, "Low-rank
    approximated Kalman filter using Oja's principal component flow for discrete-time linear
-   systems", arXiv:2407.05675, https://arxiv.org/abs/2407.05675v1. Original paper copyright (c)
+   systems", arXiv:2407.05675, https://arxiv.org/abs/2407.05675v2. Original paper copyright (c)
    2024 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -14,6 +14,7 @@ public import Papers.arxiv_2407_05675.OjaFlow
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pi
+import Mathlib.Analysis.Calculus.MeanValue
 import TauCeti.Analysis.Matrix.L2OpNorm
 import TauCeti.Topology.Instances.Matrix
 
@@ -22,7 +23,7 @@ import TauCeti.Topology.Instances.Matrix
 
 This module formalizes Section 5 of Daiki Tsuzuki and Kentaro Ohki, *Low-rank approximated Kalman
 filter using Oja's principal component flow for discrete-time linear systems*
-(`arXiv:2407.05675v1`), proved under standard Lean axioms.
+(`arXiv:2407.05675v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -36,6 +37,8 @@ filter using Oja's principal component flow for discrete-time linear systems*
 - `not_tendsto_qrGauge_const_skew`: when $U(t) \to \bar{U} \in \mathcal{U}(A, r)$ and $S_0 \ne 0$
   is constant skew-symmetric, $U(t) \exp(t S_0)$ converges in set distance to $\mathcal{U}(A, r)$
   but never converges pointwise to any limit matrix.
+- `not_tendsto_qrGauge_of_tendsto_skew`: general time-varying version for $W'(t) = W(t) S(t)$
+  with $W(0) = I_r$, $S(t)^\top = -S(t)$, and $S(t) \to S_0 \ne 0$.
 
 ## Source correspondence
 
@@ -163,6 +166,28 @@ private lemma tendsto_matrix_mul_qr {a b c : Type*} [Fintype b] {α : Type*} {l 
     Tendsto (fun x ↦ f x * g x) l (𝓝 (M * N)) :=
   (continuous_fst.matrix_mul continuous_snd).continuousAt.tendsto.comp (hf.prodMk_nhds hg)
 
+private lemma orthogonalGroup_of_hasDerivWithinAt_skew {r : Type*} [Fintype r] [DecidableEq r]
+    {W : ℝ → Matrix r r ℝ} {S : ℝ → Matrix r r ℝ} (hW0 : W 0 = 1)
+    (hW_deriv : ∀ t ≥ 0, HasDerivWithinAt W (W t * S t) (Set.Ici 0) t)
+    (hS : ∀ t ≥ 0, IsSkewSymm (S t)) :
+    ∀ t ≥ 0, W t ∈ Matrix.orthogonalGroup r ℝ := by
+  let E : ℝ → Matrix r r ℝ := fun t ↦ W t * (W t)ᵀ
+  have hE_deriv : ∀ t ∈ Set.Ici (0 : ℝ), HasDerivWithinAt E 0 (Set.Ici 0) t := fun t ht ↦ by
+    refine (hasDerivWithinAt_matrix_mul_qr (hW_deriv t ht)
+      (hasDerivWithinAt_matrix_transpose_qr (hW_deriv t ht))).congr_deriv ?_
+    rw [Matrix.transpose_mul, Matrix.mul_assoc (W t), ← Matrix.mul_add (W t),
+      ← Matrix.add_mul, (isSkewSymm_iff (S t)).mp (hS t ht), add_neg_cancel, Matrix.zero_mul,
+      Matrix.mul_zero]
+  intro t ht
+  rw [Matrix.mem_orthogonalGroup_iff r ℝ]
+  have hconst := (convex_Ici (0 : ℝ)).is_const_of_fderivWithin_eq_zero
+    (fun u hu ↦ (hE_deriv u hu).differentiableWithinAt)
+    (fun u hu ↦ ((hE_deriv u hu).hasFDerivWithinAt.fderivWithin
+      (uniqueDiffOn_Ici 0 u hu)).trans
+      (@ContinuousLinearMap.toSpanSingleton_zero ℝ _ (Matrix r r ℝ) _ _ _ _ _)) ht le_rfl
+  dsimp [E] at hconst
+  rwa [hW0, Matrix.transpose_one, Matrix.mul_one] at hconst
+
 /-- **Continuous-time reduced QR gauge equivalence (Section 5)**: if `U` solves the Oja flow from
 `U₀` and `W(t)` solves `W'(t) = W(t) S(t)` with `W(0) = 1` and `S(t)ᵀ = -S(t)` for all `t ≥ 0`,
 then `W(t) ∈ O(r)` for all `t ≥ 0`, `U'(t) := U(t) W(t)` remains in `St(r, n)` whenever
@@ -177,23 +202,8 @@ theorem qrGauge_isContinuousQRSol {n r : Type*} [Fintype n] [DecidableEq n] [Fin
     (∀ t ≥ 0, W t ∈ Matrix.orthogonalGroup r ℝ) ∧
     (U₀ ∈ Matrix.stiefelMatrixSet n r → ∀ t ≥ 0, U t * W t ∈ Matrix.stiefelMatrixSet n r) ∧
     IsContinuousQRSol A ε (fun t ↦ U t * W t) S := by
-  have hW_orth : ∀ t ≥ 0, W t ∈ Matrix.orthogonalGroup r ℝ := by
-    let E : ℝ → Matrix r r ℝ := fun t ↦ W t * (W t)ᵀ
-    have hE_deriv : ∀ t ∈ Set.Ici (0 : ℝ), HasDerivWithinAt E 0 (Set.Ici 0) t := fun t ht ↦ by
-      refine (hasDerivWithinAt_matrix_mul_qr (hW_deriv t ht)
-        (hasDerivWithinAt_matrix_transpose_qr (hW_deriv t ht))).congr_deriv ?_
-      rw [Matrix.transpose_mul, Matrix.mul_assoc (W t), ← Matrix.mul_add (W t),
-        ← Matrix.add_mul, (isSkewSymm_iff (S t)).mp (hS t ht), add_neg_cancel, Matrix.zero_mul,
-        Matrix.mul_zero]
-    intro t ht
-    rw [Matrix.mem_orthogonalGroup_iff r ℝ]
-    have hconst := (convex_Ici (0 : ℝ)).is_const_of_fderivWithin_eq_zero
-      (fun u hu ↦ (hE_deriv u hu).differentiableWithinAt)
-      (fun u hu ↦ ((hE_deriv u hu).hasFDerivWithinAt.fderivWithin
-        (uniqueDiffOn_Ici 0 u hu)).trans
-        (@ContinuousLinearMap.toSpanSingleton_zero ℝ _ (Matrix r r ℝ) _ _ _ _ _)) ht le_rfl
-    dsimp [E] at hconst
-    rwa [hW0, Matrix.transpose_one, Matrix.mul_one] at hconst
+  have hW_orth : ∀ t ≥ 0, W t ∈ Matrix.orthogonalGroup r ℝ :=
+    orthogonalGroup_of_hasDerivWithinAt_skew hW0 hW_deriv hS
   refine ⟨hW_orth, fun hU₀ t ht ↦ ?_, ?_⟩
   · rw [Matrix.mem_stiefelMatrixSet_iff, Matrix.isOrthonormalCols_iff, Matrix.transpose_mul,
       Matrix.mul_assoc, ← Matrix.mul_assoc (U t)ᵀ,
@@ -276,6 +286,107 @@ theorem not_tendsto_qrGauge_const_skew {n r : Type*} [Fintype n] [DecidableEq n]
           (Eventually.of_forall hexp_all_one))
     rw [zero_smul, NormedSpace.exp_zero, Matrix.mul_one] at hS0_zero
     exact hS₀_ne hS0_zero
+
+/-- **Set convergence without pointwise equilibrium convergence for general time-varying skew
+generators (Section 5)**: if `U(t)` converges to `Ubar ∈ ojaPrincipalSet A` as `t → +∞`, and
+`W(t)` solves `W'(t) = W(t) S(t)` with `W(0) = 1`, `S(t)ᵀ = -S(t)` for `t ≥ 0`, and
+`S(t) → S₀ ≠ 0` as `t → +∞`, then `U'(t) = U(t) W(t)` converges in set distance to
+`ojaPrincipalSet A` (`Metric.infDist (U' t) (ojaPrincipalSet A) → 0`), yet `U'(t)` fails to
+converge pointwise to any limit matrix in `M_{n × r}(ℝ)`. -/
+theorem not_tendsto_qrGauge_of_tendsto_skew {n r : Type*} [Fintype n] [DecidableEq n] [Fintype r]
+    [DecidableEq r] {A : Matrix n n ℝ} {U : ℝ → Matrix n r ℝ} {Ubar : Matrix n r ℝ}
+    (hUbar : Ubar ∈ ojaPrincipalSet A) (hU_lim : Tendsto U atTop (𝓝 Ubar))
+    {W S : ℝ → Matrix r r ℝ} {S₀ : Matrix r r ℝ} (hW0 : W 0 = 1)
+    (hW_deriv : ∀ t ≥ 0, HasDerivWithinAt W (W t * S t) (Set.Ici 0) t)
+    (hS : ∀ t ≥ 0, IsSkewSymm (S t)) (hS_lim : Tendsto S atTop (𝓝 S₀)) (hS₀_ne : S₀ ≠ 0) :
+    Tendsto (fun t : ℝ ↦ Metric.infDist (U t * W t) (ojaPrincipalSet A)) atTop (𝓝 0) ∧
+    ¬ ∃ L : Matrix n r ℝ, Tendsto (fun t : ℝ ↦ U t * W t) atTop (𝓝 L) := by
+  have hW_orth : ∀ t ≥ 0, W t ∈ Matrix.orthogonalGroup r ℝ :=
+    orthogonalGroup_of_hasDerivWithinAt_skew hW0 hW_deriv hS
+  have hdiff_zero : Tendsto (fun t : ℝ ↦ (U t - Ubar) * W t) atTop (𝓝 0) := by
+    refine tendsto_zero_iff_norm_tendsto_zero.mpr (squeeze_zero'
+      (Eventually.of_forall fun _ ↦ norm_nonneg _) ?_
+      (by simpa [zero_mul] using
+        (tendsto_iff_norm_sub_tendsto_zero.mp hU_lim).mul_const (‖(1 : Matrix r r ℝ)‖ + 1)))
+    filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
+    exact (Matrix.frobenius_norm_mul _ _).trans (mul_le_mul_of_nonneg_left
+      (frobenius_norm_le_of_transpose_mul_eq_one_qr
+        ((Matrix.mem_orthogonalGroup_iff' r ℝ).mp (hW_orth t ht))) (norm_nonneg _))
+  refine ⟨?_, ?_⟩
+  · refine squeeze_zero' (Eventually.of_forall fun _ ↦ Metric.infDist_nonneg) ?_
+      (tendsto_zero_iff_norm_tendsto_zero.mp hdiff_zero)
+    filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
+    exact (Metric.infDist_le_dist_of_mem (mul_mem_ojaPrincipalSet hUbar (hW_orth t ht))).trans_eq
+      (by rw [dist_eq_norm, ← Matrix.sub_mul])
+  · rintro ⟨L, hL⟩
+    let W_lim := Ubarᵀ * L
+    have hW_lim : Tendsto W atTop (𝓝 W_lim) := by
+      have h1 : Tendsto (fun t : ℝ ↦ Ubarᵀ * (U t * W t - (U t - Ubar) * W t))
+          atTop (𝓝 W_lim) := by
+        simpa [W_lim] using tendsto_matrix_mul_qr (tendsto_const_nhds (x := Ubarᵀ))
+          (hL.sub hdiff_zero)
+      exact h1.congr fun t ↦ by
+        rw [← Matrix.sub_mul, sub_sub_cancel, ← Matrix.mul_assoc,
+          (Matrix.isOrthonormalCols_iff).mp (Matrix.mem_stiefelMatrixSet_iff.mp hUbar.1.1),
+          Matrix.one_mul]
+    have hWlim_orth : W_lim * W_limᵀ = 1 := by
+      have htr : Tendsto (fun t : ℝ ↦ (W t)ᵀ) atTop (𝓝 W_limᵀ) :=
+        tendsto_pi_nhds.mpr fun i ↦ tendsto_pi_nhds.mpr fun j ↦
+          tendsto_pi_nhds.mp (tendsto_pi_nhds.mp hW_lim j) i
+      have hev : Tendsto (fun t : ℝ ↦ W t * (W t)ᵀ) atTop (𝓝 (W_lim * W_limᵀ)) :=
+        tendsto_matrix_mul_qr hW_lim htr
+      have hev1 : Tendsto (fun t : ℝ ↦ W t * (W t)ᵀ) atTop (𝓝 (1 : Matrix r r ℝ)) :=
+        (tendsto_const_nhds (x := (1 : Matrix r r ℝ))).congr' (by
+          filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
+          exact ((Matrix.mem_orthogonalGroup_iff r ℝ).mp (hW_orth t ht)).symm)
+      exact tendsto_nhds_unique hev hev1
+    have hWtW_lim : W_limᵀ * W_lim = 1 :=
+      (Matrix.mem_orthogonalGroup_iff' r ℝ).mp ((Matrix.mem_orthogonalGroup_iff r ℝ).mpr hWlim_orth)
+    let M := W_lim * S₀
+    have hM_ne : M ≠ 0 := fun hM0 ↦ hS₀_ne (by
+      have := congrArg (W_limᵀ * ·) hM0
+      rwa [← Matrix.mul_assoc, hWtW_lim, Matrix.one_mul, Matrix.mul_zero] at this)
+    have hM_pos : 0 < ‖M‖ := norm_pos_iff.mpr hM_ne
+    have hWS_lim : Tendsto (fun t : ℝ ↦ W t * S t) atTop (𝓝 M) :=
+      tendsto_matrix_mul_qr hW_lim hS_lim
+    obtain ⟨T₁, hT₁⟩ := Metric.tendsto_atTop.mp hWS_lim (‖M‖ / 4) (by positivity)
+    have hW_step : Tendsto (fun t : ℝ ↦ W (t + 1) - W t) atTop (𝓝 0) := by
+      simpa [sub_self] using
+        (hW_lim.comp (tendsto_atTop_add_const_right atTop 1 tendsto_id)).sub hW_lim
+    obtain ⟨T₂, hT₂⟩ := Metric.tendsto_atTop.mp hW_step (‖M‖ / 4) (by positivity)
+    let t : ℝ := max 0 (max T₁ T₂)
+    have ht0 : 0 ≤ t := le_max_left _ _
+    have ht1 : T₁ ≤ t := (le_max_left _ _).trans (le_max_right _ _)
+    have ht2 : T₂ ≤ t := (le_max_right _ _).trans (le_max_right _ _)
+    let f : ℝ → Matrix r r ℝ := W - fun s ↦ s • M
+    have hf_deriv : ∀ s ∈ Set.Icc t (t + 1),
+        HasDerivWithinAt f (W s * S s - M) (Set.Icc t (t + 1)) s := fun s hs ↦ by
+      have hs0 : 0 ≤ s := ht0.trans hs.1
+      have hW_s : HasDerivWithinAt W (W s * S s) (Set.Icc t (t + 1)) s :=
+        (hW_deriv s hs0).mono (fun _ hx ↦ ht0.trans hx.1)
+      have hlin_s : HasDerivWithinAt (fun u : ℝ ↦ u • M) ((1 : ℝ) • M) (Set.Icc t (t + 1)) s :=
+        ((hasDerivAt_id s).smul_const M).hasDerivWithinAt
+      exact (hW_s.sub hlin_s).congr_deriv (by simp)
+    have hbound : ∀ s ∈ Set.Icc t (t + 1), ‖W s * S s - M‖ ≤ ‖M‖ / 4 := fun s hs ↦ by
+      rw [← dist_eq_norm]
+      exact (hT₁ s (ht1.trans hs.1)).le
+    have hmvt : ‖f (t + 1) - f t‖ ≤ (‖M‖ / 4) * ‖(t + 1) - t‖ :=
+      (convex_Icc t (t + 1)).norm_image_sub_le_of_norm_hasDerivWithin_le hf_deriv hbound
+        (left_mem_Icc.mpr (by linarith)) (right_mem_Icc.mpr (by linarith))
+    have hf_diff : f (t + 1) - f t = (W (t + 1) - W t) - M := by
+      dsimp [f]
+      rw [add_smul, one_smul]
+      abel
+    have hnorm_W : ‖W (t + 1) - W t‖ < ‖M‖ / 4 := by
+      simpa [dist_zero_right] using hT₂ t ht2
+    have htri : ‖M‖ ≤ ‖f (t + 1) - f t‖ + ‖W (t + 1) - W t‖ := by
+      rw [hf_diff]
+      calc ‖M‖ = ‖(W (t + 1) - W t) - ((W (t + 1) - W t) - M)‖ := by simp
+        _ ≤ ‖W (t + 1) - W t‖ + ‖(W (t + 1) - W t) - M‖ := norm_sub_le _ _
+        _ = ‖(W (t + 1) - W t) - M‖ + ‖W (t + 1) - W t‖ := add_comm _ _
+    have hmvt' : ‖f (t + 1) - f t‖ ≤ ‖M‖ / 4 := by
+      simpa [show (t + 1) - t = 1 by ring] using hmvt
+    linarith
 
 end ContinuousQRGauge
 

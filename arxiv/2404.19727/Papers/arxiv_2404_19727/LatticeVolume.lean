@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jorge M. Ramirez, Elaine Wong, Caio Alves,
    Sarah Chehade, Ryan Bennink, "Expressiveness of Commutative Quantum Circuits: A Probabilistic
-   Approach", arXiv:2404.19727, https://arxiv.org/abs/2404.19727, DOI:
+   Approach", arXiv:2404.19727v2, https://arxiv.org/abs/2404.19727, DOI:
    https://doi.org/10.1109/TQE.2024.3488518. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -28,7 +28,7 @@ import TauCeti.Analysis.Matrix.PosSemidef.Determinant
 # Lattice Volume, Hadamard Minors, and Extremal Volume Bounds (Section 3.2)
 
 Formalization of Section 3.2 (`sec:characterization`) and Equation `def_vU` of
-*Expressiveness of Commutative Quantum Circuits: A Probabilistic Approach* (`arXiv:2404.19727`):
+*Expressiveness of Commutative Quantum Circuits: A Probabilistic Approach* (`arXiv:2404.19727v2`):
 
 - Hadamard determinant bound for `±1` matrices (`pmOne_det_sq_le_pow`, `pmOne_abs_det_le_rpow`),
   derived directly from `TauCeti.Analysis.Matrix.PosSemidef.Determinant`.
@@ -184,12 +184,15 @@ def halfLattice (P : PauliZCircuit n N) : AddSubgroup (Fin N → ℤ) :=
 
 /-- Generator characterization of `P.halfLattice`. -/
 theorem halfLattice_eq_closure (P : PauliZCircuit n N) :
-    P.halfLattice = AddSubgroup.closure (zmod2Lift '' (P.rowSpace : Set (Fin N → ZMod 2))) := by
-  rfl
+    P.halfLattice = AddSubgroup.closure (zmod2Lift '' (P.rowSpace : Set (Fin N → ZMod 2))) := by rfl
 
 /-- Half-lattice volume `v_U = [ℤ^N : lat(W/2)]` (Equation `def_vU` of `arXiv:2404.19727`). -/
 noncomputable def halfLatticeVolume (P : PauliZCircuit n N) : ℕ :=
   P.halfLattice.index
+
+/-- Index characterization of `P.halfLatticeVolume`. -/
+theorem halfLatticeVolume_eq_index (P : PauliZCircuit n N) :
+    P.halfLatticeVolume = P.halfLattice.index := by rfl
 
 /-- Scaling map `v ↦ 2 • v` as an additive group homomorphism on `ℤ^N`. -/
 private def twoSmulHom (N : ℕ) : (Fin N → ℤ) →+ (Fin N → ℤ) where
@@ -478,8 +481,8 @@ def subBinary (P : PauliZCircuit n N) (rows : Fin N → QubitBasis n) : Matrix (
 
 /-- Entrywise evaluation of `P.subBinary rows`. -/
 theorem subBinary_apply (P : PauliZCircuit n N) (rows : Fin N → QubitBasis n) (i j : Fin N) :
-    P.subBinary rows i j = ((((binaryTupleMatrix n * P.archMatrix) (rows i) j).val : ℕ) : ℤ) := by
-  rfl
+    P.subBinary rows i j =
+      ((((binaryTupleMatrix n * P.archMatrix) (rows i) j).val : ℕ) : ℤ) := by rfl
 
 /-- The `(N + 1) × (N + 1)` bordered submatrix `Ω''` of the Sylvester Hadamard matrix `H_{2^n}`
 constructed in the proof of Lemma 1 (`main.tex:626-630`), with top-left entry `(false, false)`
@@ -488,6 +491,21 @@ def borderedHadamardSubmatrix (P : PauliZCircuit n N) (rows : Fin N → QubitBas
     Matrix (Option (Fin N)) (Option (Fin N)) ℤ :=
   (sylvesterHadamard n).submatrix
     (Option.elim' (fun _ ↦ false) rows) (Option.elim' (fun _ ↦ false) P.colIndex)
+
+/-- Submatrix characterization of `P.borderedHadamardSubmatrix rows` in `sylvesterHadamard n`. -/
+theorem borderedHadamardSubmatrix_eq_submatrix (P : PauliZCircuit n N)
+    (rows : Fin N → QubitBasis n) :
+    P.borderedHadamardSubmatrix rows =
+      (sylvesterHadamard n).submatrix
+        (Option.elim' (fun _ ↦ false) rows)
+        (Option.elim' (fun _ ↦ false) P.colIndex) := by rfl
+
+/-- Entrywise evaluation of `P.borderedHadamardSubmatrix rows`. -/
+theorem borderedHadamardSubmatrix_apply (P : PauliZCircuit n N) (rows : Fin N → QubitBasis n)
+    (a b : Option (Fin N)) :
+    P.borderedHadamardSubmatrix rows a b =
+      sylvesterHadamard n (Option.elim' (fun _ ↦ false) rows a)
+        (Option.elim' (fun _ ↦ false) P.colIndex b) := by rfl
 
 /-- **Lemma 1 (`lem_minor`, bordered determinant identity)**:
 `det(Ω'') = (-2)^N * det((U A)_{mod 2}^*)` for any choice of `N` rows. -/
@@ -720,11 +738,19 @@ theorem latticeVolume_eq_bordered_hadamard_minor_of_span (P : PauliZCircuit n N)
 
 /-- Minimum possible lattice volume `V_min = 2^n` for `n`-qubit Pauli-`Z` circuits with `N ≥ n`
 (Theorem 4, `thm:maxminvol` of `arXiv:2404.19727`). -/
+@[expose]
 def volMin (n : ℕ) : ℕ := 2 ^ n
+
+/-- Evaluates `volMin n = 2 ^ n`. -/
+theorem volMin_eq (n : ℕ) : volMin n = 2 ^ n := by rfl
 
 /-- Maximum possible lattice volume `V_max = (2^n)^(2^(n - 1)) = |det(H_{2^n})|`
 (Theorem 4, `thm:maxminvol` of `arXiv:2404.19727`). -/
+@[expose]
 def volMax (n : ℕ) : ℕ := (2 ^ n) ^ (2 ^ (n - 1))
+
+/-- Evaluates `volMax n = (2 ^ n) ^ (2 ^ (n - 1))`. -/
+theorem volMax_eq (n : ℕ) : volMax n = (2 ^ n) ^ (2 ^ (n - 1)) := by rfl
 
 private lemma rpow_half_mono {a b : ℕ} (ha : 1 ≤ a) (hab : a ≤ b) :
     (a : ℝ) ^ ((a : ℝ) / 2) ≤ (b : ℝ) ^ ((b : ℝ) / 2) := by

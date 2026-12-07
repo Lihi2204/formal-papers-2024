@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jorge M. Ramirez, Elaine Wong, Caio Alves,
    Sarah Chehade, Ryan Bennink, "Expressiveness of Commutative Quantum Circuits: A Probabilistic
-   Approach", arXiv:2404.19727, https://arxiv.org/abs/2404.19727, DOI:
+   Approach", arXiv:2404.19727v2, https://arxiv.org/abs/2404.19727, DOI:
    https://doi.org/10.1109/TQE.2024.3488518. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -325,6 +325,10 @@ theorem basisPMF_eq_uniform (P : PauliZCircuit n N) :
 partial sums `S_t = B_t K ∈ ℤ^N` (`main.tex:669`). -/
 noncomputable def evalWalk (P : PauliZCircuit n N) (b : QubitBasis n → ℕ) : Fin N → ℤ :=
   fun j ↦ ∑ x : QubitBasis n, (b x : ℤ) * P.eigvalMatrix x j
+
+/-- Entrywise evaluation formula for `P.evalWalk`. -/
+theorem evalWalk_apply (P : PauliZCircuit n N) (b : QubitBasis n → ℕ) (j : Fin N) :
+    P.evalWalk b j = ∑ x : QubitBasis n, (b x : ℤ) * P.eigvalMatrix x j := by rfl
 
 /-- Exact distributional identity `S_t ∼ B_t K` (`main.tex:669`). -/
 theorem sumPMF_eq_map_canonWalkPMF (P : PauliZCircuit n N) (t : ℕ) :
@@ -930,6 +934,10 @@ def exampleCircuit45 : PauliZCircuit 4 5 where
   injective := by
     intro i j hij
     fin_cases i <;> fin_cases j <;> first | rfl | exact absurd hij (by decide)
+
+/-- Qubit-subset specification of `exampleCircuit45`. -/
+theorem exampleCircuit45_eq :
+    exampleCircuit45.qubits = ![{0}, {1, 2, 3}, {0, 1, 2}, {1, 2}, {0, 3}] := by rfl
 
 private lemma exampleCircuit45_archMatrix_eq :
     exampleCircuit45.archMatrix =

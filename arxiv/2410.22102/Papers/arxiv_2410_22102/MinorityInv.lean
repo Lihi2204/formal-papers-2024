@@ -43,48 +43,67 @@ open scoped _root_.MonomialOrder
 
 section ConversionInvariant
 
+/-- Algorithm 1 state after processing `consumed` monomials with RREF table `pivots`. -/
+abbrev alg1PrefixState (n : ℕ) (pivots : List (ℕ × BVRow)) (consumed : List RawMonom) :
+    Alg1State :=
+  runAlg1OnMonoms n (pivotsToVarExpr n pivots) consumed
+
+/-- Dictionary entry `idx` of Algorithm 1's state after `consumed` monomials. -/
+abbrev alg1DictAt (n : ℕ) (pivots : List (ℕ × BVRow)) (consumed : List RawMonom) (idx : ℕ) :
+    List Bool × RawPoly :=
+  (alg1PrefixState n pivots consumed).2.getD idx ([], [])
+
 /-- Complete loop invariant for `alg1Step` over any prefix `consumed` of `enumMonomsPosUpTo n d`. -/
 theorem runAlg1_prefix_invariant {Γ : Language booleanDomain} {hΓ : Γ.IsMinorityClosed}
     (C : Instance Γ) {pivots : List (ℕ × BVRow)}
     (heq_piv : gf2RREFPivots C.numVars
       (compileMinorityEqs (minorityRawTemplates hΓ) (instanceToRaw Γ C)) = some pivots)
     (d : ℕ) (consumed : List RawMonom) (hpref : consumed <+: enumMonomsPosUpTo C.numVars d) :
-    let n := C.numVars
-    let varExpr := pivotsToVarExpr n pivots
-    let st := runAlg1OnMonoms n varExpr consumed
-    let G2 := st.1
-    let dict := st.2
     ∃ B : List RawMonom,
-      G2.length + dict.length ≤ consumed.length + 1 ∧
-      dict.length = B.length ∧
-      (dict.map Prod.fst).Nodup ∧
-      (∀ kv ∈ dict, kv.1.length = n ∧ (∀ q ∈ pivots, kv.1.getD q.1 false = false)) ∧
-      (∀ idx (hi : idx < B.length) (hd : idx < dict.length := by omega),
-        let b := B[idx]
-        let kv := dict[idx]'hd
-        RawMonom.WF n b ∧ b.length ≤ d ∧
-        kv.1 = monomCharMask n varExpr b ∧
-        RawPoly.WF n kv.2 ∧
-        kv.2.length ≤ puTermBound b.length ∧
-        (rawToMvPoly n kv.2 - whChar (maskSupport n kv.1) ∈ C.combinatorialIdeal) ∧
-        (∀ t ∈ kv.2, t.1 ∈ B ∧ (t.1 = b ∨ rawMonomLt t.1 b = true) ∧
-          t.2.den = 1 ∧ t.2.num.natAbs ≤ puNumBound b.length) ∧
-        (b = [] ∧ kv.2 = [([], 1)] ∨
-         1 ≤ b.length ∧ ∃ s : ℚ, (s = (2 : ℚ) ^ b.length ∨ s = -((2 : ℚ) ^ b.length)) ∧
-           kv.2 = (b, s) :: kv.2.tail ∧
-           ∀ t ∈ kv.2.tail, t.1.length < b.length)) ∧
+      (alg1PrefixState C.numVars pivots consumed).1.length +
+          (alg1PrefixState C.numVars pivots consumed).2.length ≤ consumed.length + 1 ∧
+      (alg1PrefixState C.numVars pivots consumed).2.length = B.length ∧
+      ((alg1PrefixState C.numVars pivots consumed).2.map Prod.fst).Nodup ∧
+      (∀ kv ∈ (alg1PrefixState C.numVars pivots consumed).2,
+        kv.1.length = C.numVars ∧ (∀ q ∈ pivots, kv.1.getD q.1 false = false)) ∧
+      (∀ idx (hi : idx < B.length),
+        RawMonom.WF C.numVars B[idx] ∧ B[idx].length ≤ d ∧
+        (alg1DictAt C.numVars pivots consumed idx).1 =
+          monomCharMask C.numVars (pivotsToVarExpr C.numVars pivots) B[idx] ∧
+        RawPoly.WF C.numVars (alg1DictAt C.numVars pivots consumed idx).2 ∧
+        (alg1DictAt C.numVars pivots consumed idx).2.length ≤ puTermBound B[idx].length ∧
+        (rawToMvPoly C.numVars (alg1DictAt C.numVars pivots consumed idx).2 -
+          whChar (maskSupport C.numVars (alg1DictAt C.numVars pivots consumed idx).1) ∈
+          C.combinatorialIdeal) ∧
+        (∀ t ∈ (alg1DictAt C.numVars pivots consumed idx).2,
+          t.1 ∈ B ∧ (t.1 = B[idx] ∨ rawMonomLt t.1 B[idx] = true) ∧
+          t.2.den = 1 ∧ t.2.num.natAbs ≤ puNumBound B[idx].length) ∧
+        (B[idx] = [] ∧ (alg1DictAt C.numVars pivots consumed idx).2 = [([], 1)] ∨
+         1 ≤ B[idx].length ∧
+           ∃ s : ℚ, (s = (2 : ℚ) ^ B[idx].length ∨ s = -((2 : ℚ) ^ B[idx].length)) ∧
+             (alg1DictAt C.numVars pivots consumed idx).2 =
+               (B[idx], s) :: (alg1DictAt C.numVars pivots consumed idx).2.tail ∧
+             ∀ t ∈ (alg1DictAt C.numVars pivots consumed idx).2.tail,
+               t.1.length < B[idx].length)) ∧
       (∀ b ∈ B, b = [] ∨ b ∈ consumed) ∧
-      (∀ g ∈ G2, IsMinorityBasisPoly C d B g ∧ (g.headD ([], 0)).1 ∈ consumed) ∧
-      (∀ g ∈ G2, ∀ b ∈ B, ¬ rawToMonom n (g.headD ([], 0)).1 ≤ rawToMonom n b) ∧
-      (G2.Pairwise fun g₁ g₂ ↦
-        ¬ rawToMonom n (g₁.headD ([], 0)).1 ≤ rawToMonom n (g₂.headD ([], 0)).1 ∧
-        ¬ rawToMonom n (g₂.headD ([], 0)).1 ≤ rawToMonom n (g₁.headD ([], 0)).1) ∧
+      (∀ g ∈ (alg1PrefixState C.numVars pivots consumed).1,
+        IsMinorityBasisPoly C d B g ∧ (g.headD ([], 0)).1 ∈ consumed) ∧
+      (∀ g ∈ (alg1PrefixState C.numVars pivots consumed).1, ∀ b ∈ B,
+        ¬ rawToMonom C.numVars (g.headD ([], 0)).1 ≤ rawToMonom C.numVars b) ∧
+      ((alg1PrefixState C.numVars pivots consumed).1.Pairwise fun g₁ g₂ ↦
+        ¬ rawToMonom C.numVars (g₁.headD ([], 0)).1 ≤ rawToMonom C.numVars (g₂.headD ([], 0)).1 ∧
+        ¬ rawToMonom C.numVars (g₂.headD ([], 0)).1 ≤ rawToMonom C.numVars (g₁.headD ([], 0)).1) ∧
       (∀ m ∈ consumed,
-        (∃ g ∈ G2, rawToMonom n (g.headD ([], 0)).1 ≤ rawToMonom n m) ∨
-        (m ∈ B ∧ monomCharMask n varExpr m ∈ dict.map Prod.fst)) ∧
+        (∃ g ∈ (alg1PrefixState C.numVars pivots consumed).1,
+          rawToMonom C.numVars (g.headD ([], 0)).1 ≤ rawToMonom C.numVars m) ∨
+        (m ∈ B ∧ monomCharMask C.numVars (pivotsToVarExpr C.numVars pivots) m ∈
+          (alg1PrefixState C.numVars pivots consumed).2.map Prod.fst)) ∧
       (∀ m, m = [] ∨ m ∈ consumed →
-        (¬ ∃ g ∈ G2, rawToMonom n (g.headD ([], 0)).1 ≤ rawToMonom n m) →
-        monomCharMask n varExpr m ∈ dict.map Prod.fst) := by
+        (¬ ∃ g ∈ (alg1PrefixState C.numVars pivots consumed).1,
+          rawToMonom C.numVars (g.headD ([], 0)).1 ≤ rawToMonom C.numVars m) →
+        monomCharMask C.numVars (pivotsToVarExpr C.numVars pivots) m ∈
+          (alg1PrefixState C.numVars pivots consumed).2.map Prod.fst) := by
+  dsimp only [alg1PrefixState, alg1DictAt]
   set n := C.numVars
   obtain ⟨heqs_len, heqs_sol⟩ := compileMinorityEqs_spec hΓ C
   obtain ⟨hpiv, _, hpiv_sol⟩ := (gf2RREFPivots_spec n _ heqs_len).2 pivots heq_piv
@@ -161,7 +180,7 @@ theorem runAlg1_prefix_invariant {Γ : Language booleanDomain} {hΓ : Γ.IsMinor
     · intro kv hkv
       rw [List.mem_singleton.1 hkv]
       exact hmask_free []
-    · intro idx hi _
+    · intro idx hi
       obtain rfl : idx = 0 := by simpa using hi
       have hwf1 : RawPoly.WF n [([], (1 : ℚ))] := (rawPolyConst_spec n 1).1
       have h1mem : rawToMvPoly n [([], 1)] - whChar (maskSupport n (zeroBits n)) ∈
@@ -172,7 +191,6 @@ theorem runAlg1_prefix_invariant {Γ : Language booleanDomain} {hΓ : Γ.IsMinor
           ext j; simp [mem_maskSupport_iff, zeroBits_eq_replicate, List.getD_eq_getElem?_getD]
         have h0 : rawToMonom n [] = 0 := rawToMonom_nil n
         simp [rawToMvPoly_singleton, h0, hemp, whChar_empty]
-      dsimp only
       refine ⟨⟨.nil, by simp⟩, Nat.zero_le d, rfl, hwf1, le_rfl, h1mem, ?_, Or.inl ⟨rfl, rfl⟩⟩
       intro t ht
       rw [List.mem_singleton.1 ht]
@@ -225,7 +243,6 @@ theorem runAlg1_prefix_invariant {Γ : Language booleanDomain} {hΓ : Γ.IsMinor
     have hstep_eq : runAlg1OnMonoms C.numVars (pivotsToVarExpr C.numVars pivots) (prev ++ [q]) =
         alg1Step n varExpr st q := by
       simp [runAlg1OnMonoms_append_singleton, st, n, varExpr]
-    dsimp only
     rw [hstep_eq]
     have hG2_head_wf : ∀ g ∈ st.1, RawMonom.WF n (g.headD ([], 0)).1 := by
       intro g hg
@@ -238,7 +255,7 @@ theorem runAlg1_prefix_invariant {Γ : Language booleanDomain} {hΓ : Γ.IsMinor
       obtain ⟨g, hg, hgd⟩ := List.any_eq_true.1 hdiv
       have hgle : rawToMonom n (g.headD ([], 0)).1 ≤ rawToMonom n q :=
         (rawMonomDiv_isSome_iff hq_wf (hG2_head_wf g hg)).1 hgd
-      refine ⟨B, by simp; omega, hdlen, hnd, hkv_free, fun idx hi hd ↦ hdict idx hi hd,
+      refine ⟨B, by simp; omega, hdlen, hnd, hkv_free, fun idx hi ↦ hdict idx hi,
         fun b hb ↦ (hB_mem b hb).imp_right fun h ↦ List.mem_append_left _ h,
         fun g' hg' ↦ ⟨(hG2 g' hg').1, List.mem_append_left _ (hG2 g' hg').2⟩,
         hG2_B, hG2_pw, fun m hm ↦ ?_, fun m hm hnot ↦ ?_⟩
@@ -342,7 +359,8 @@ theorem runAlg1_prefix_invariant {Γ : Language booleanDomain} {hΓ : Γ.IsMinor
             have h0eq : (st.2[0]'h0lt).2 = [([], 1)] := congrArg Prod.snd h0
             rcases (hdict 0 hiB).2.2.2.2.2.2.2 with ⟨hb0, _⟩ | ⟨_, _, _, hkv0, _⟩
             · simp [hb0]
-            · rw [h0eq] at hkv0
+            · rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h0lt,
+                Option.getD_some, h0eq] at hkv0
               have hb0 : B[0] = [] := (Prod.mk.inj (List.cons.inj hkv0).1).1.symm
               simp [hb0]
           · obtain ⟨p₁, p₂, hp_eq⟩ := List.append_of_mem hsp
@@ -498,7 +516,10 @@ theorem runAlg1_prefix_invariant {Γ : Language booleanDomain} {hΓ : Γ.IsMinor
               · rw [List.mem_singleton.1 hms]; exact hsk
             have hall_le := hmax_deg (p₁ ++ [sub]) hp1_le kv1 hkv1
             rw [← hkv_eq_kv1] at hall_le
-            rcases (hdict idx hiB).2.2.2.2.2.2.2 with ⟨hb0, _⟩ | ⟨_, s, _, hhead, _⟩
+            have hd_i := hdict idx hiB
+            rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (hdlen.symm ▸ hiB),
+              Option.getD_some] at hd_i
+            rcases hd_i.2.2.2.2.2.2.2 with ⟨hb0, _⟩ | ⟨_, s, _, hhead, _⟩
             · simp [hb0]
             · exact hall_le (B[idx], s) (by rw [hhead]; exact List.mem_cons_self)
       -- Every element `pr ∈ proper` resolves in `dict` to an entry with `B[idx].length ≤ q.length -
@@ -550,6 +571,8 @@ theorem runAlg1_prefix_invariant {Γ : Language booleanDomain} {hΓ : Γ.IsMinor
             obtain ⟨idx, hiB, hfind, hblen⟩ := hdict_lookup pr.2 (m - 1)
               ⟨sub, by omega, hsub_in_prev sub hsub hslen, hsub_nd, congrArg Prod.snd hpr_eq⟩
             have hd_i := hdict idx hiB
+            rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (hdlen.symm ▸ hiB),
+              Option.getD_some] at hd_i
             obtain ⟨hb_wf, _, hkv_m, hpu_wf, hpu_len, hpu_mem, hpu_t, hpu_hd⟩ := hd_i
             have hpu_deg : ∀ t ∈ (st.2[idx]'(by omega)).2, t.1.length ≤ m - 1 := by
               intro t ht
@@ -727,33 +750,36 @@ theorem runAlg1_prefix_invariant {Γ : Language booleanDomain} {hΓ : Γ.IsMinor
             change last.2.length = n ∧ ∀ pr ∈ pivots, last.2.getD pr.1 false = false
             rw [hlast_eq]
             exact hmask_free q
-        · intro idx hi _
+        · intro idx hi
           rw [List.length_append, List.length_singleton] at hi
           set newD := st.2 ++ [(last.2, pu)]
+          have hidx_new : idx < newD.length := by simp [newD]; omega
+          have hnewD_get : newD.getD idx ([], []) = newD[idx]'hidx_new := by
+            simp [List.getD_eq_getElem?_getD, hidx_new]
+          rw [hnewD_get]
           change RawMonom.WF n (B ++ [q])[idx] ∧ (B ++ [q])[idx].length ≤ d ∧
-            (newD[idx]'(by simp [newD]; omega)).1 = monomCharMask n varExpr (B ++ [q])[idx] ∧
-            RawPoly.WF n (newD[idx]'(by simp [newD]; omega)).2 ∧
-            (newD[idx]'(by simp [newD]; omega)).2.length ≤ puTermBound (B ++ [q])[idx].length ∧
-            (rawToMvPoly n (newD[idx]'(by simp [newD]; omega)).2 -
-              whChar (maskSupport n (newD[idx]'(by simp [newD]; omega)).1) ∈
-              C.combinatorialIdeal) ∧
-            (∀ t ∈ (newD[idx]'(by simp [newD]; omega)).2, t.1 ∈ B ++ [q] ∧
+            (newD[idx]'hidx_new).1 = monomCharMask n varExpr (B ++ [q])[idx] ∧
+            RawPoly.WF n (newD[idx]'hidx_new).2 ∧
+            (newD[idx]'hidx_new).2.length ≤ puTermBound (B ++ [q])[idx].length ∧
+            (rawToMvPoly n (newD[idx]'hidx_new).2 -
+              whChar (maskSupport n (newD[idx]'hidx_new).1) ∈ C.combinatorialIdeal) ∧
+            (∀ t ∈ (newD[idx]'hidx_new).2, t.1 ∈ B ++ [q] ∧
               (t.1 = (B ++ [q])[idx] ∨ rawMonomLt t.1 (B ++ [q])[idx] = true) ∧
               t.2.den = 1 ∧ t.2.num.natAbs ≤ puNumBound (B ++ [q])[idx].length) ∧
-            ((B ++ [q])[idx] = [] ∧ (newD[idx]'(by simp [newD]; omega)).2 = [([], 1)] ∨
+            ((B ++ [q])[idx] = [] ∧ (newD[idx]'hidx_new).2 = [([], 1)] ∨
              1 ≤ (B ++ [q])[idx].length ∧ ∃ s : ℚ,
-               (s = (2 : ℚ) ^ (B ++ [q])[idx].length ∨
-                s = -((2 : ℚ) ^ (B ++ [q])[idx].length)) ∧
-               (newD[idx]'(by simp [newD]; omega)).2 =
-                 ((B ++ [q])[idx], s) :: (newD[idx]'(by simp [newD]; omega)).2.tail ∧
-               ∀ t ∈ (newD[idx]'(by simp [newD]; omega)).2.tail,
-                 t.1.length < (B ++ [q])[idx].length)
+               (s = (2 : ℚ) ^ (B ++ [q])[idx].length ∨ s = -((2 : ℚ) ^ (B ++ [q])[idx].length)) ∧
+               (newD[idx]'hidx_new).2 = ((B ++ [q])[idx], s) :: (newD[idx]'hidx_new).2.tail ∧
+               ∀ t ∈ (newD[idx]'hidx_new).2.tail, t.1.length < (B ++ [q])[idx].length)
           by_cases hlt : idx < B.length
           · have hB_eq : (B ++ [q])[idx] = B[idx] := List.getElem_append_left hlt
-            have hD_eq : newD[idx]'(by simp [newD]; omega) = st.2[idx]'(by omega) :=
+            have hD_eq : newD[idx]'hidx_new = st.2[idx]'(by omega) :=
               List.getElem_append_left (hdlen ▸ hlt)
             rw [hB_eq, hD_eq]
-            obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := hdict idx hlt
+            have hd_i := hdict idx hlt
+            simp only [List.getD_eq_getElem?_getD,
+              List.getElem?_eq_getElem (hdlen.symm ▸ hlt), Option.getD_some] at hd_i
+            obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := hd_i
             exact ⟨h1, h2, h3, h4, h5, h6,
               fun t ht ↦ ⟨List.mem_append_left _ (h7 t ht).1, (h7 t ht).2⟩, h8⟩
           · have hidx : idx = B.length := by omega
@@ -844,7 +870,10 @@ theorem runAlg1_prefix_invariant {Γ : Language booleanDomain} {hΓ : Γ.IsMinor
             (p := fun x : List Bool × RawPoly ↦ decide (x.1 = last.2)) hfind_last)
         obtain ⟨idx, hidx_lt, rfl⟩ := List.getElem_of_mem hkv_mem
         have hiB : idx < B.length := hdlen ▸ hidx_lt
-        obtain ⟨hb_wf, _, _, hpu_wf, hpu_len, hpu_mem, hpu_t, hpu_hd⟩ := hdict idx hiB
+        have hd_i := hdict idx hiB
+        rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hidx_lt,
+          Option.getD_some] at hd_i
+        obtain ⟨hb_wf, _, _, hpu_wf, hpu_len, hpu_mem, hpu_t, hpu_hd⟩ := hd_i
         set b := B[idx]
         have hbq : rawMonomLt b q = true := hB_lt_q b (List.getElem_mem hiB)
         have hblen : b.length ≤ m := by
@@ -1093,7 +1122,7 @@ theorem runAlg1_prefix_invariant {Γ : Language booleanDomain} {hΓ : Γ.IsMinor
         have hg_is : IsMinorityBasisPoly C d B g :=
           ⟨hg_wf, q, tail, hg_eq, hq_pos, hq_le_d, hg_ideal, htail_len, htail_terms, htail_top⟩
         have hg_head : (g.headD ([], 0)).1 = q := by simp [hg_eq]
-        refine ⟨B, by simp; omega, hdlen, hnd, hkv_free, fun idx hi hd ↦ hdict idx hi hd,
+        refine ⟨B, by simp; omega, hdlen, hnd, hkv_free, fun idx hi ↦ hdict idx hi,
           fun x hx ↦ (hB_mem x hx).imp_right fun h ↦ List.mem_append_left _ h,
           ?_, ?_, ?_, ?_, ?_⟩
         · intro g' hg'
@@ -1135,81 +1164,329 @@ theorem runAlg1_prefix_invariant {Γ : Language booleanDomain} {hΓ : Γ.IsMinor
             · rw [List.mem_singleton.1 hxq] at hnot
               exact absurd ⟨g, by simp, by rw [hg_head]⟩ hnot
 
-/-- **Lemma 3.6 (`lem:C`, `main.tex:773–775`).** For every basis monomial `b_i ∈ B(G₂)` accepted by
-Algorithm 1 (with `1 ≤ deg(b_i) ≤ d`), `b_i` is congruent modulo `C.combinatorialIdeal` to a
-`ℚ`-linear combination of strictly earlier `b_j ∈ B(G₂)` (`b_j ≺[degLex] b_i`) plus a nonzero
-scalar multiple of its longest Boolean term's Walsh–Hadamard character `χ_{charMask(b_i)}`. -/
-theorem lemma_C {Γ : Language booleanDomain} {hΓ : Γ.IsMinorityClosed}
+private theorem runAlg1_dict_B_ext {st2 : List (List Bool × RawPoly)} {B : List RawMonom}
+    (hdlen : st2.length = B.length)
+    (hdict : ∀ idx (hi : idx < B.length),
+      (B[idx] = [] ∧ (st2.getD idx ([], [])).2 = [([], 1)]) ∨
+      ∃ s : ℚ, (st2.getD idx ([], [])).2 = (B[idx], s) :: (st2.getD idx ([], [])).2.tail) :
+    B = st2.map fun kv ↦ (kv.2.headD ([], 0)).1 := by
+  refine List.ext_getElem (by rw [List.length_map, hdlen]) fun idx h₁ h₂ ↦ ?_
+  rw [List.getElem_map]
+  have hget : st2.getD idx ([], []) = st2[idx] := by
+    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (hdlen.symm ▸ h₁), Option.getD_some]
+  rcases hdict idx h₁ with ⟨hb0, hkv0⟩ | ⟨s, hkv_cons⟩
+  · rw [hget] at hkv0
+    rw [hkv0, hb0]; rfl
+  · rw [← hget, hkv_cons]; rfl
+
+private theorem runAlg1_dict_B_eq {Γ : Language booleanDomain} {hΓ : Γ.IsMinorityClosed}
     (C : Instance Γ) {pivots : List (ℕ × BVRow)}
     (heq_piv : gf2RREFPivots C.numVars
       (compileMinorityEqs (minorityRawTemplates hΓ) (instanceToRaw Γ C)) = some pivots)
     (d : ℕ) :
     let n := C.numVars
     let varExpr := pivotsToVarExpr n pivots
-    ∃ B : List RawMonom,
-      ∀ b ∈ B, 1 ≤ b.length →
-        ∃ (c₀ : ℚ) (linComb : MvPolynomial (Fin n) ℚ),
-          c₀ ≠ 0 ∧
-          (∀ α ∈ linComb.support, ∃ b' ∈ B, α = rawToMonom n b' ∧ rawMonomLt b' b = true) ∧
-          monomial (rawToMonom n b) 1 -
-            (linComb + MvPolynomial.C c₀ * whChar (maskSupport n (monomCharMask n varExpr b))) ∈
-            C.combinatorialIdeal := by
-  obtain ⟨B, _, _, _, _, hdict, _, _, _, _, _, _⟩ :=
+    let henv := enumMonomsPosUpTo n d
+    ∀ (consumed : List RawMonom), consumed <+: henv →
+      let st := runAlg1OnMonoms n varExpr consumed
+      let B := st.2.map fun kv ↦ (kv.2.headD ([], 0)).1
+      [] ∈ B ∧ B.Pairwise (fun a b ↦ rawMonomLt a b = true) := by
+  intro n varExpr henv consumed hpref
+  obtain ⟨_, henum_pw, _⟩ := enumMonomsPosUpTo_spec n d
+  have hB_eq : ∀ (l : List RawMonom) (hl : l <+: henv),
+      let st := runAlg1OnMonoms n varExpr l
+      let B' := st.2.map fun kv ↦ (kv.2.headD ([], 0)).1
+      B'.Nodup ∧ [] ∈ B' ∧ (∀ b ∈ B', b = [] ∨ b ∈ l) ∧
+        ∀ m ∈ l, (∃ g ∈ st.1, rawToMonom n (g.headD ([], 0)).1 ≤ rawToMonom n m) ∨ m ∈ B' := by
+    intro l hl
+    obtain ⟨B, _, hdlen, hnd, _, hdict, hB_mem, _, _, _, hcons, _⟩ :=
+      runAlg1_prefix_invariant C heq_piv d l hl
+    set st := runAlg1OnMonoms n varExpr l
+    set B' := st.2.map fun kv ↦ (kv.2.headD ([], 0)).1
+    have hBeq : B = B' := runAlg1_dict_B_ext hdlen fun idx hi ↦ by
+      rcases (hdict idx hi).2.2.2.2.2.2.2 with ⟨hb0, hkv0⟩ | ⟨_, s, _, hkv_cons, _⟩
+      · left; exact ⟨hb0, hkv0⟩
+      · right; exact ⟨s, hkv_cons⟩
+    have hB_nd : B'.Nodup := by
+      rw [← hBeq, List.nodup_iff_pairwise_ne, List.pairwise_iff_getElem]
+      intro i j hi hj hij heq
+      have hid : i < st.2.length := by dsimp [st, n, varExpr]; exact hdlen.symm ▸ hi
+      have hjd : j < st.2.length := by dsimp [st, n, varExpr]; exact hdlen.symm ▸ hj
+      have hmi := (hdict i hi).2.2.1; have hmj := (hdict j hj).2.2.1
+      dsimp only [alg1DictAt, alg1PrefixState] at hmi hmj
+      change (st.2.getD i ([], [])).1 = _ at hmi
+      change (st.2.getD j ([], [])).1 = _ at hmj
+      simp only [List.getD_eq_getElem?_getD,
+        List.getElem?_eq_getElem hid, List.getElem?_eq_getElem hjd, Option.getD_some] at hmi hmj
+      have hmeq : st.2[i].1 = st.2[j].1 := by dsimp [st, n, varExpr]; rw [hmi, hmj, heq]
+      exact (List.pairwise_iff_getElem.1 hnd) i j (by simpa using hid) (by simpa using hjd) hij
+        (by simpa using hmeq)
+    have hstep_p : ∀ (s : Alg1State) (x : RawMonom),
+        s.2 <+: (alg1Step n varExpr s x).2 := by
+      intro s x; rw [alg1Step_eq_ite]; dsimp only
+      by_cases hdx : (s.1.any fun g ↦ (rawMonomDiv x (g.headD ([], 0)).1).isSome) = true
+      · rw [ite_eq_left hdx]
+      · rw [ite_eq_right hdx]
+        cases s.2.find? _ with
+        | none => exact List.prefix_append _ _
+        | some _ => exact List.prefix_refl _
+    have hpref0 : [(zeroBits n, [([], (1 : ℚ))])] <+: st.2 := by
+      suffices h : ∀ xs : List RawMonom,
+          [(zeroBits n, [([], (1 : ℚ))])] <+: (runAlg1OnMonoms n varExpr xs).2 from h l
+      intro xs; induction xs using List.reverseRecOn with
+      | nil => rw [runAlg1OnMonoms_nil]
+      | append_singleton ys x ihx =>
+        rw [runAlg1OnMonoms_append_singleton]; exact ihx.trans (hstep_p _ x)
+    obtain ⟨tl, htl⟩ := hpref0
+    have h0_mem : [] ∈ B' :=
+      List.mem_map.2 ⟨(zeroBits n, [([], 1)]), by rw [← htl]; exact List.mem_cons_self, rfl⟩
+    refine ⟨hB_nd, h0_mem, fun b hb ↦ hB_mem b (hBeq.symm ▸ hb), fun m hm ↦ ?_⟩
+    rcases hcons m hm with h1 | ⟨hB, _⟩
+    · exact Or.inl h1
+    · exact Or.inr (by change m ∈ B'; rw [← hBeq]; exact hB)
+  induction consumed using List.reverseRecOn with
+  | nil => simp [runAlg1OnMonoms_nil]
+  | append_singleton prev q ih =>
+    have hprev_pref : prev <+: henv := (List.prefix_append prev [q]).trans hpref
+    obtain ⟨h0_prev, hpw_prev⟩ := ih hprev_pref
+    have hq_enum : q ∈ henv := hpref.subset (by simp)
+    obtain ⟨_, hq_pos, _⟩ := ((enumMonomsPosUpTo_spec n d).1 q).1 hq_enum
+    have hprev_lt_q : ∀ m ∈ prev, rawMonomLt m q = true := by
+      intro m hm; obtain ⟨rest, hfull⟩ := hpref
+      rw [List.append_assoc, List.singleton_append] at hfull
+      have hpw_sub := henum_pw; dsimp only [henv] at hfull; rw [← hfull] at hpw_sub
+      exact (List.pairwise_append.1 hpw_sub).2.2 m hm q List.mem_cons_self
+    have hst_eq : runAlg1OnMonoms n varExpr (prev ++ [q]) =
+        alg1Step n varExpr (runAlg1OnMonoms n varExpr prev) q :=
+      runAlg1OnMonoms_append_singleton n varExpr prev q
+    dsimp only; rw [hst_eq, alg1Step_eq_ite]; dsimp only
+    set st := runAlg1OnMonoms n varExpr prev
+    by_cases hdiv : (st.1.any fun g ↦ (rawMonomDiv q (g.headD ([], 0)).1).isSome) = true
+    · rw [ite_eq_left hdiv]; exact ⟨h0_prev, hpw_prev⟩
+    · rw [ite_eq_right hdiv]
+      cases hfind : st.2.find? (fun kv ↦
+          decide (kv.1 = ((subseqTerms n varExpr q).getLastD (false, zeroBits n)).2)) with
+      | some kv => exact ⟨h0_prev, hpw_prev⟩
+      | none =>
+        rw [List.map_append, List.map_singleton]
+        set pu_new :=
+          if ((subseqTerms n varExpr q).getLastD (false, zeroBits n)).1 then
+            rawPolyNeg (rawPolySub (rawPolyMonom q ((2 : ℚ) ^ q.length))
+              ((subseqTerms n varExpr q).dropLast.foldl
+                (fun acc pr ↦
+                  let pu := ((st.2.find? fun kv ↦ decide (kv.1 = pr.2)).map Prod.snd).getD []
+                  if pr.1 then rawPolySub acc pu else rawPolyAdd acc pu) []))
+          else
+            rawPolySub (rawPolyMonom q ((2 : ℚ) ^ q.length))
+              ((subseqTerms n varExpr q).dropLast.foldl
+                (fun acc pr ↦
+                  let pu := ((st.2.find? fun kv ↦ decide (kv.1 = pr.2)).map Prod.snd).getD []
+                  if pr.1 then rawPolySub acc pu else rawPolyAdd acc pu) [])
+        set b_new := (pu_new.headD ([], 0)).1
+        have hst'_eq :
+            (st.1, st.2 ++ [(((subseqTerms n varExpr q).getLastD (false, zeroBits n)).2, pu_new)]) =
+              runAlg1OnMonoms n varExpr (prev ++ [q]) := by
+          rw [hst_eq, alg1Step_eq_ite]
+          change _ =
+            (if (st.1.any fun g ↦ (rawMonomDiv q (g.headD ([], 0)).1).isSome) = true then st
+            else match st.2.find? (fun kv ↦
+                decide (kv.1 = ((subseqTerms n varExpr q).getLastD (false, zeroBits n)).2)) with
+              | none => (st.1, st.2 ++
+                  [(((subseqTerms n varExpr q).getLastD (false, zeroBits n)).2, pu_new)])
+              | some kv => _)
+          rw [ite_eq_right hdiv, hfind]
+        obtain ⟨hB_nd, h0_cur, hB_mem_cur, _⟩ := hB_eq (prev ++ [q]) hpref
+        obtain ⟨_, _, _, hcons_prev⟩ := hB_eq prev hprev_pref
+        have hb_mem_cur : b_new ∈ (runAlg1OnMonoms n varExpr (prev ++ [q])).2.map
+            fun kv ↦ (kv.2.headD ([], 0)).1 := by
+          rw [← hst'_eq, List.map_append, List.map_singleton]
+          exact List.mem_append_right _ (List.mem_singleton.2 rfl)
+        have hb_not_prev : b_new ∉ st.2.map fun kv ↦ (kv.2.headD ([], 0)).1 := fun hmem ↦ by
+          have hmap_eq : (runAlg1OnMonoms n varExpr (prev ++ [q])).2.map
+              (fun kv ↦ (kv.2.headD ([], 0)).1) =
+              (st.2.map fun kv ↦ (kv.2.headD ([], 0)).1) ++ [b_new] := by
+            rw [← hst'_eq, List.map_append, List.map_singleton]
+          rw [hmap_eq, List.nodup_append] at hB_nd
+          exact hB_nd.2.2 b_new hmem b_new (List.mem_singleton.2 rfl) rfl
+        have hb_ne_nil : b_new ≠ [] := fun h0 ↦ hb_not_prev (h0 ▸ h0_prev)
+        have hb_not_in_prev : b_new ∉ prev := fun hmp ↦ by
+          rcases hcons_prev b_new hmp with ⟨g, hg, hgle⟩ | hmB
+          · obtain ⟨B_c, _, hdlen_c, _, _, hdict_c, _, _, hG2_B_c, _, _, _⟩ :=
+              runAlg1_prefix_invariant C heq_piv d (prev ++ [q]) hpref
+            have hBeq_c : B_c = (runAlg1OnMonoms n varExpr (prev ++ [q])).2.map
+                fun kv ↦ (kv.2.headD ([], 0)).1 :=
+              runAlg1_dict_B_ext hdlen_c fun idx hi ↦ by
+                rcases (hdict_c idx hi).2.2.2.2.2.2.2 with ⟨hb0, hkv0⟩ | ⟨_, s, _, hkv_cons, _⟩
+                · left; exact ⟨hb0, hkv0⟩
+                · right; exact ⟨s, hkv_cons⟩
+            exact hG2_B_c g (by dsimp only [alg1PrefixState, n, varExpr]; rw [← hst'_eq]; exact hg)
+              b_new (hBeq_c ▸ hb_mem_cur) hgle
+          · exact hb_not_prev hmB
+        have hbq : b_new = q := by
+          rcases hB_mem_cur b_new hb_mem_cur with h0 | hmem_pq
+          · exact absurd h0 hb_ne_nil
+          · rcases List.mem_append.1 hmem_pq with hmp | hmq
+            · exact absurd hmp hb_not_in_prev
+            · exact List.mem_singleton.1 hmq
+        refine ⟨List.mem_append_left _ h0_prev,
+          List.pairwise_append.2 ⟨hpw_prev, List.pairwise_singleton _ _, fun b hb _ hbb' ↦ ?_⟩⟩
+        rw [List.mem_singleton.1 hbb', hbq]
+        obtain ⟨_, _, hB_mem_prev, _⟩ := hB_eq prev hprev_pref
+        rcases hB_mem_prev b hb with rfl | hbp
+        · exact rawMonomLt_of_length_lt hq_pos
+        · exact hprev_lt_q b hbp
+/-- Ordered standard monomial list `B(G₂)` extracted from Algorithm 1's output dictionary. -/
+@[expose] def alg1BasisList (n : ℕ) (pivots : List (ℕ × BVRow)) (d : ℕ) : List RawMonom :=
+  (runAlg1OnMonoms n (pivotsToVarExpr n pivots) (enumMonomsPosUpTo n d)).2.map
+    fun kv ↦ (kv.2.headD ([], 0)).1
+/-- **Lemma 3.6 (`lem:C`, `main.tex:773–775`)**. Let `B = alg1BasisList C.numVars pivots d` be
+Algorithm 1's ordered list of standard monomials `B(G₂)`. Then:
+1. `B` is nonempty (`[] ∈ B`) and coincides on all degree-`≤ d` monomials with the set of
+   monomials not divisible by any leading monomial in `minorityTruncatedGB hΓ d C`.
+2. Every `b_i ∈ B` (corresponding to `a_i = st.2[i]`) is congruent modulo `C.combinatorialIdeal` to
+   a `ℚ`-linear combination of strictly earlier `b_j ∈ B` (`j < i`, hence `b_j ≺[degLex] b_i`)
+   plus a nonzero scalar multiple of its longest Boolean term's Walsh–Hadamard character. -/
+theorem lemma_C {Γ : Language booleanDomain} {hΓ : Γ.IsMinorityClosed}
+    (C : Instance Γ) {pivots : List (ℕ × BVRow)}
+    (heq_piv : gf2RREFPivots C.numVars
+      (compileMinorityEqs (minorityRawTemplates hΓ) (instanceToRaw Γ C)) = some pivots)
+    (d : ℕ) :
+    [] ∈ alg1BasisList C.numVars pivots d ∧
+    (∀ m : RawMonom, RawMonom.WF C.numVars m → m.length ≤ d →
+      (m ∈ alg1BasisList C.numVars pivots d ↔
+        ∀ g ∈ minorityTruncatedGB hΓ d C,
+          ¬ _root_.MonomialOrder.degLex.degree g ≤ rawToMonom C.numVars m)) ∧
+    ∀ (i : ℕ) (hi : i < (alg1BasisList C.numVars pivots d).length),
+      ∃ (c₀ : ℚ) (linComb : MvPolynomial (Fin C.numVars) ℚ),
+        c₀ ≠ 0 ∧
+        (∀ α ∈ linComb.support,
+          ∃ (j : ℕ) (_ : j < i),
+            α = rawToMonom C.numVars (alg1BasisList C.numVars pivots d)[j] ∧
+            rawMonomLt (alg1BasisList C.numVars pivots d)[j]
+              (alg1BasisList C.numVars pivots d)[i] = true) ∧
+        monomial (rawToMonom C.numVars (alg1BasisList C.numVars pivots d)[i]) 1 -
+          (linComb + MvPolynomial.C c₀ * whChar (maskSupport C.numVars
+            (monomCharMask C.numVars (pivotsToVarExpr C.numVars pivots)
+              (alg1BasisList C.numVars pivots d)[i]))) ∈
+          C.combinatorialIdeal := by
+  set n := C.numVars; set varExpr := pivotsToVarExpr n pivots
+  set st := runAlg1OnMonoms n varExpr (enumMonomsPosUpTo n d)
+  set B' : List RawMonom := st.2.map fun kv ↦ (kv.2.headD ([], 0)).1
+  obtain ⟨B, _, hdlen, _, _, hdict, _, hG2, hG2_B, _, hcons, _⟩ :=
     runAlg1_prefix_invariant C heq_piv d _ (List.prefix_refl _)
-  refine ⟨B, fun b hb hpos ↦ ?_⟩
-  obtain ⟨idx, hi, rfl⟩ := List.getElem_of_mem hb
-  obtain ⟨hb_wf, _, hkm, hpu_wf, _, hpu_mem, hpu_t, hpu_hd⟩ := hdict idx hi
-  rcases hpu_hd with ⟨hb0, _⟩ | ⟨_, s, hs, hcons, _⟩
-  · simp [hb0] at hpos
-  · have hs_ne : s ≠ 0 := by
-      rcases hs with rfl | rfl
-      · exact pow_ne_zero _ (by norm_num)
-      · exact neg_ne_zero.2 (pow_ne_zero _ (by norm_num))
-    set tl := (runAlg1OnMonoms C.numVars (pivotsToVarExpr C.numVars pivots)
-      (enumMonomsPosUpTo C.numVars d)).2[idx].2.tail
-    have htl_wf : RawPoly.WF C.numVars tl := by
-      rw [hcons] at hpu_wf
-      exact ⟨fun t ht ↦ hpu_wf.1 t (List.mem_cons_of_mem _ ht),
-        (List.pairwise_cons.1 hpu_wf.2).2⟩
-    let linComb : MvPolynomial (Fin C.numVars) ℚ := MvPolynomial.C (-s⁻¹) * rawToMvPoly C.numVars tl
-    refine ⟨s⁻¹, linComb, inv_ne_zero hs_ne, fun α hα ↦ ?_, ?_⟩
-    · have hα' : α ∈ (rawToMvPoly C.numVars tl).support :=
-        mem_support_iff.2 fun h0 ↦ (mem_support_iff.1 hα) (by simp [linComb, coeff_C_mul, h0])
-      have hc := coeff_rawToMvPoly_of_wf htl_wf α
-      cases hf : tl.find? (fun t ↦ decide (t.1 = monomToRaw α)) with
-      | none => rw [hf] at hc; exact absurd hc (mem_support_iff.1 hα')
-      | some t =>
-        have htm := List.mem_of_find?_eq_some hf
-        have hteq : t.1 = monomToRaw α :=
-          of_decide_eq_true (List.find?_some (p := fun s : RawMonom × ℚ ↦
-            decide (s.1 = monomToRaw α)) hf)
-        have htin : t ∈ (B[idx], s) :: tl := List.mem_cons_of_mem _ htm
-        rw [← hcons] at htin
-        have htB := (hpu_t t htin).1
-        have hlt : rawMonomLt t.1 B[idx] = true := by
-          rw [hcons] at hpu_wf
-          exact (List.pairwise_cons.1 hpu_wf.2).1 t htm
-        exact ⟨t.1, htB, by rw [hteq, rawToMonom_monomToRaw], hlt⟩
-    · have hpu_split : rawToMvPoly C.numVars ((B[idx], s) :: tl) =
-          MvPolynomial.C s * monomial (rawToMonom C.numVars B[idx]) 1 +
-            rawToMvPoly C.numVars tl := by
-        simp [rawToMvPoly_cons, C_mul_monomial]
-      rw [hcons, hpu_split, hkm] at hpu_mem
-      have hmul := C.combinatorialIdeal.mul_mem_left (MvPolynomial.C s⁻¹) hpu_mem
-      convert hmul using 1
-      dsimp only [linComb]
-      rw [map_neg]
-      have hsc : (MvPolynomial.C s⁻¹ : MvPolynomial (Fin C.numVars) ℚ) * MvPolynomial.C s = 1 := by
-        rw [← map_mul, inv_mul_cancel₀ hs_ne, map_one]
-      set wc := whChar (maskSupport C.numVars (monomCharMask C.numVars _ B[idx]))
-      calc monomial (rawToMonom C.numVars B[idx]) 1 -
-            (-MvPolynomial.C s⁻¹ * rawToMvPoly C.numVars tl + MvPolynomial.C s⁻¹ * wc)
-          = (MvPolynomial.C s⁻¹ * MvPolynomial.C s) * monomial (rawToMonom C.numVars B[idx]) 1 +
-            MvPolynomial.C s⁻¹ * rawToMvPoly C.numVars tl - MvPolynomial.C s⁻¹ * wc := by
-              rw [hsc, one_mul]; ring
-        _ = MvPolynomial.C s⁻¹ * (MvPolynomial.C s * monomial (rawToMonom C.numVars B[idx]) 1 +
-              rawToMvPoly C.numVars tl - wc) := by ring
-
+  obtain ⟨h0_mem, hpw_B'⟩ := runAlg1_dict_B_eq C heq_piv d _ (List.prefix_refl _)
+  have hBeq : B = B' := runAlg1_dict_B_ext hdlen fun idx hi ↦ by
+    rcases (hdict idx hi).2.2.2.2.2.2.2 with ⟨hb0, hkv0⟩ | ⟨_, s, _, hkv_cons, _⟩
+    · left; exact ⟨hb0, hkv0⟩
+    · right; exact ⟨s, hkv_cons⟩
+  have htrunc_eq : minorityTruncatedGB hΓ d C = ((st.1).map (rawToMvPoly n)).toFinset := by
+    rw [minorityTruncatedGB_eq_toFinset, minorityRawGB_eq_fromMonoms,
+      minorityRawGBFromMonoms_eq_match]
+    change ((match gf2RREFPivots n
+          (compileMinorityEqs (minorityRawTemplates hΓ) (instanceToRaw Γ C)) with
+        | none => [[([], 1)]]
+        | some pivots => canonRawBasis (runAlg1OnMonoms n (pivotsToVarExpr n pivots)
+              (enumMonomsPosUpTo n d)).1).map (rawToMvPoly n)).toFinset =
+      (st.1.map (rawToMvPoly n)).toFinset
+    rw [heq_piv]; ext f; simp [st, varExpr, mem_canonRawBasis_iff]
+  refine ⟨h0_mem, fun m hm_wf hm_d ↦ ?_, fun i hi ↦ ?_⟩
+  · have hdeg_mem : ∀ gr ∈ st.1, _root_.MonomialOrder.degLex.degree (rawToMvPoly n gr) =
+        rawToMonom n (gr.headD ([], 0)).1 := fun gr hgr ↦ by
+      obtain ⟨hwf, qg, tg, hqg, _⟩ := (hG2 gr hgr).1
+      rw [hqg] at hwf ⊢; exact (rawToMvPoly_cons_leading hwf).2.1
+    rw [htrunc_eq]
+    constructor
+    · intro hmB g hg
+      simp only [List.mem_toFinset, List.mem_map] at hg
+      obtain ⟨gr, hgr, rfl⟩ := hg
+      rw [hdeg_mem gr hgr]
+      exact hG2_B gr hgr m (hBeq.symm ▸ hmB)
+    · intro hndiv
+      rcases Nat.eq_zero_or_pos m.length with h0 | hpos
+      · rw [List.eq_nil_of_length_eq_zero h0]; exact h0_mem
+      · have hm_enum : m ∈ enumMonomsPosUpTo n d :=
+          ((enumMonomsPosUpTo_spec n d).1 m).2 ⟨hm_wf, hpos, hm_d⟩
+        rcases hcons m hm_enum with ⟨gr, hgr, hgle⟩ | ⟨hmB, _⟩
+        · have hmem_g : rawToMvPoly n gr ∈ (st.1.map (rawToMvPoly n)).toFinset :=
+            List.mem_toFinset.2 (List.mem_map_of_mem hgr)
+          exact absurd (by rw [hdeg_mem gr hgr]; exact hgle) (hndiv _ hmem_g)
+        · change m ∈ B'; rw [← hBeq]; exact hmB
+  · have hiB : i < B.length := hBeq ▸ hi
+    have hiB' : i < B'.length := by simpa [B', alg1BasisList, st, varExpr, n] using hi
+    have hb_eq : B'[i]'hiB' = B[i]'hiB := (List.ext_getElem_iff.1 hBeq.symm).2 i hiB' hiB
+    change ∃ (c₀ : ℚ) (linComb : MvPolynomial (Fin n) ℚ), c₀ ≠ 0 ∧
+      (∀ α ∈ linComb.support,
+        ∃ (j : ℕ) (hj : j < i),
+          α = rawToMonom n (B'[j]'(hj.trans hiB')) ∧
+          rawMonomLt (B'[j]'(hj.trans hiB')) (B'[i]'hiB') = true) ∧
+      monomial (rawToMonom n (B'[i]'hiB')) 1 -
+        (linComb + MvPolynomial.C c₀ *
+          whChar (maskSupport n (monomCharMask n varExpr (B'[i]'hiB')))) ∈
+        C.combinatorialIdeal
+    rw [hb_eq]
+    have hd_i := hdict i hiB
+    simp only [alg1DictAt, alg1PrefixState, List.getD_eq_getElem?_getD,
+      List.getElem?_eq_getElem (hdlen.symm ▸ hiB), Option.getD_some] at hd_i
+    obtain ⟨hb_wf, _, hkm, hpu_wf, _, hpu_mem, hpu_t, hpu_hd⟩ := hd_i
+    rcases hpu_hd with ⟨hb0, _⟩ | ⟨_, s, hs, hcons_kv, _⟩
+    · refine ⟨1, 0, one_ne_zero, fun α hα ↦ by simp at hα, ?_⟩
+      have hemp : maskSupport n (monomCharMask n varExpr []) = ∅ := by
+        ext j; simp [monomCharMask_nil, mem_maskSupport_iff, zeroBits_eq_replicate,
+          List.getD_eq_getElem?_getD]
+      rw [hb0]
+      change monomial (rawToMonom n []) 1 -
+        (0 + MvPolynomial.C 1 * whChar (maskSupport n (monomCharMask n varExpr []))) ∈
+        C.combinatorialIdeal
+      rw [rawToMonom_nil, hemp, whChar_empty]; simp
+    · have hs_ne : s ≠ 0 := by rcases hs with rfl | rfl <;> simp
+      have hist : i < st.2.length := by
+        simpa [alg1PrefixState, st, varExpr, n] using hdlen.symm ▸ hiB
+      set tl := (st.2[i]'hist).2.tail
+      have htl_wf : RawPoly.WF n tl := by
+        rw [hcons_kv] at hpu_wf
+        exact ⟨fun t ht ↦ hpu_wf.1 t (List.mem_cons_of_mem _ ht), (List.pairwise_cons.1 hpu_wf.2).2⟩
+      let linComb : MvPolynomial (Fin n) ℚ := MvPolynomial.C (-s⁻¹) * rawToMvPoly n tl
+      refine ⟨s⁻¹, linComb, inv_ne_zero hs_ne, fun α hα ↦ ?_, ?_⟩
+      · have hα' : α ∈ (rawToMvPoly n tl).support :=
+          mem_support_iff.2 fun h0 ↦ (mem_support_iff.1 hα) (by simp [linComb, coeff_C_mul, h0])
+        have hc := coeff_rawToMvPoly_of_wf htl_wf α
+        cases hf : tl.find? (fun t ↦ decide (t.1 = monomToRaw α)) with
+        | none => rw [hf] at hc; exact absurd hc (mem_support_iff.1 hα')
+        | some t =>
+          have htm := List.mem_of_find?_eq_some hf
+          have hteq : t.1 = monomToRaw α := of_decide_eq_true (List.find?_some
+            (p := fun s : RawMonom × ℚ ↦ decide (s.1 = monomToRaw α)) hf)
+          have htin : t ∈ (B[i], s) :: tl := List.mem_cons_of_mem _ htm
+          rw [← hcons_kv] at htin
+          have htB : t.1 ∈ B' := hBeq ▸ (hpu_t t htin).1
+          have hlt : rawMonomLt t.1 B[i] = true := by
+            rw [hcons_kv] at hpu_wf; exact (List.pairwise_cons.1 hpu_wf.2).1 t htm
+          obtain ⟨j, hj_lt, hBj_eq⟩ := List.getElem_of_mem htB
+          have hj_lt_i : j < i := by
+            by_contra hge
+            rcases eq_or_lt_of_le (not_lt.1 hge) with rfl | hij
+            · rw [← hb_eq, hBj_eq, rawMonomLt_irrefl] at hlt; cases hlt
+            · have hlt2 := (List.pairwise_iff_getElem.1 hpw_B') i j hiB' hj_lt hij
+              rw [hb_eq, hBj_eq] at hlt2
+              have hbad := rawMonomLt_trans hlt2 hlt; rw [rawMonomLt_irrefl] at hbad; cases hbad
+          exact ⟨j, hj_lt_i, by rw [hBj_eq, hteq, rawToMonom_monomToRaw], by rwa [hBj_eq]⟩
+      · have hpu_split : rawToMvPoly n ((B[i], s) :: tl) =
+            MvPolynomial.C s * monomial (rawToMonom n B[i]) 1 + rawToMvPoly n tl := by
+          simp [rawToMvPoly_cons, C_mul_monomial]
+        rw [hcons_kv, hpu_split, hkm] at hpu_mem
+        have hmul := C.combinatorialIdeal.mul_mem_left (MvPolynomial.C s⁻¹) hpu_mem
+        convert hmul using 1
+        dsimp only [linComb]; rw [map_neg]
+        have hsc : (MvPolynomial.C s⁻¹ : MvPolynomial (Fin n) ℚ) * MvPolynomial.C s = 1 := by
+          rw [← map_mul, inv_mul_cancel₀ hs_ne, map_one]
+        set wc := whChar (maskSupport n (monomCharMask n varExpr B[i]))
+        calc monomial (rawToMonom n B[i]) 1 -
+              (-MvPolynomial.C s⁻¹ * rawToMvPoly n tl + MvPolynomial.C s⁻¹ * wc)
+            = (MvPolynomial.C s⁻¹ * MvPolynomial.C s) * monomial (rawToMonom n B[i]) 1 +
+              MvPolynomial.C s⁻¹ * rawToMvPoly n tl - MvPolynomial.C s⁻¹ * wc := by
+                rw [hsc, one_mul]; ring
+          _ = MvPolynomial.C s⁻¹ * (MvPolynomial.C s * monomial (rawToMonom n B[i]) 1 +
+                rawToMvPoly n tl - wc) := by ring
 
 end ConversionInvariant
 

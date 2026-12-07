@@ -40,8 +40,10 @@ Lemma `approx-NEK-PAR-FAN` (Rosenthal Thm 3.1), and an exact `4 √(ε (1 - ε))
   and `ℓ₂` error decomposition of Figure 2.
 * `approxImplements_nekomataToParityCircuit`, `exactImplements_nekomataToParityCircuit`:
   `6 √ε` operator-norm error under squared-fidelity `ε`, and exact `0`-error specialization.
-* `approxNekomata_of_approxFanout`, `lemma_approx_nek_par_fan_sqrt_fidelity`: full `O(ε)`
-  equivalence in `ε^2`-fidelity parameterization.
+* `approxNekomata_of_approxFanout`, `lemma_approx_nek_par_fan`,
+  `lemma_approx_nek_par_fan_sqrt_fidelity`: repaired Lemma `approx-NEK-PAR-FAN` in both
+  `ε`-fidelity (`6 √ε`) and `ε^2`-fidelity (`6 ε`) parameterizations.
+* `proposition_equiv`: exact Proposition `EQUIV` (`main.tex:260-268, 278`).
 * `nekomataToParity_sharpness_counterexample`: exact `4 √(ε (1 - ε))` sharpness witness.
 -/
 
@@ -1119,6 +1121,96 @@ theorem lemma_approx_nek_par_fan_sqrt_fidelity {B : Set (Σ k, Gate k)} (hStar :
   · intro a C hCB hF
     obtain ⟨hd, hs, ho, hNek⟩ := approxNekomata_of_approxFanout hε0 hF
     exact ⟨_, hd, hs, ho B hCB, hNek⟩
+
+/-- **Repaired Lemma `approx-NEK-PAR-FAN` (`main.tex:290-297`, Rosenthal Thm 3.1)** in `ε`-fidelity
+parameterization: `(1)` preparing an `ε`-approximate `n`-nekomata yields `Parity_n` with
+operator-norm error `≤ 6 √ε`, `(2)` `ε`-approximate `Parity_n` yields `ε`-approximate `Fanout_n`,
+and `(3)` `ε`-approximate `Fanout_n` yields an `ε^2`-approximate `(n + 1)`-nekomata. -/
+theorem lemma_approx_nek_par_fan {B : Set (Σ k, Gate k)} (hStar : StarClosed B)
+    (hQAC : qacGates ⊆ B) (n : ℕ) (hn : 0 < n) {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε ≤ 1) :
+    (∀ {m : ℕ} {C : LayeredCircuit (n + m)}, C.IsOver B →
+      IsApproxNekomata n m ε (C.eval (ket fun _ => false)) →
+      ∃ D : LayeredCircuit ((n + 1) + (n + m)),
+        D.depth ≤ 4 * C.depth + 3 ∧ D.size = 4 * C.size + 2 * n + 1 ∧ D.IsOver B ∧
+        ApproxImplements (parityGate n) D (6 * Real.sqrt ε)) ∧
+    (∀ {a : ℕ} {C : LayeredCircuit ((n + 1) + a)}, C.IsOver B →
+      ApproxImplements (parityGate n) C ε →
+      ∃ D : LayeredCircuit ((n + 1) + a),
+        D.depth = C.depth ∧ D.size = C.size ∧ D.IsOver B ∧
+        ApproxImplements (fanoutGate n) D ε) ∧
+    (∀ {a : ℕ} {C : LayeredCircuit ((n + 1) + a)}, C.IsOver B →
+      ApproxImplements (fanoutGate n) C ε →
+      ∃ D : LayeredCircuit ((n + 1) + a),
+        D.depth = C.depth ∧ D.size = C.size ∧ D.IsOver B ∧
+        IsApproxNekomata (n + 1) a (ε ^ 2) (D.eval (ket fun _ => false))) := by
+  obtain ⟨h1, _, _⟩ := lemma_approx_nek_par_fan_sqrt_fidelity hStar hQAC n hn
+    (Real.sqrt_nonneg ε) (Real.sqrt_le_one.mpr hε1)
+  obtain ⟨_, h2, h3⟩ := lemma_approx_nek_par_fan_sqrt_fidelity hStar hQAC n hn hε0 hε1
+  exact ⟨fun hCB hNek => h1 hCB (by rwa [Real.sq_sqrt hε0]), h2, h3⟩
+
+private theorem isNekomata_of_isApproxNekomata_zero {n m : ℕ} (hn : 0 < n)
+    {φ : Qubits (n + m)} (hnorm : ‖φ‖ = 1) (hNek : IsApproxNekomata n m 0 φ) :
+    IsNekomata n m φ := by
+  obtain ⟨ν, hν, hfid⟩ := isApproxNekomata_iff.mp hNek
+  obtain ⟨σ, ψ₀, ψ₁, hψ₀, hψ₁, hνeq⟩ := isNekomata_iff.mp hν
+  have hnormν : ‖ν‖ = 1 := by
+    rw [← (permuteQubits σ).norm_map ν, hνeq]; exact norm_mkNekomata hn hψ₀ hψ₁
+  let α : ℂ := inner ℂ ν φ
+  have hα_le : ‖α‖ ≤ 1 := by simpa [hnormν, hnorm] using norm_inner_le_norm (𝕜 := ℂ) ν φ
+  have hα_norm : ‖α‖ = 1 := (pow_left_inj₀ (norm_nonneg _) zero_le_one two_ne_zero).mp
+    (le_antisymm (by nlinarith [norm_nonneg α]) (by simpa [α] using hfid))
+  have hre : RCLike.re (inner ℂ φ (α • ν)) = ‖α‖ ^ 2 := by
+    rw [inner_smul_right, show inner ℂ φ ν = starRingEnd ℂ α by simp [α, inner_conj_symm],
+      Complex.mul_conj, Complex.normSq_eq_norm_sq]
+    norm_cast
+  have hdiff : ‖φ - α • ν‖ ^ 2 = 0 := by
+    rw [norm_sub_sq (𝕜 := ℂ), norm_smul, hnorm, hnormν, mul_one, hre]; nlinarith
+  have hφ_eq : φ = α • ν := sub_eq_zero.mp (norm_eq_zero.mp (sq_eq_zero_iff.mp hdiff))
+  refine isNekomata_iff.mpr ⟨σ, α • ψ₀, α • ψ₁, by simp [norm_smul, hα_norm, hψ₀],
+    by simp [norm_smul, hα_norm, hψ₁], ?_⟩
+  rw [hφ_eq, map_smul, hνeq, mkNekomata_eq, mkNekomata_eq, smul_comm, smul_add]
+  congr 2 <;> ext y <;> simp [tensorQubits_apply]
+
+/-- **Proposition `EQUIV` (`main.tex:260-268, 278`, Proposition 13 / GHMP Prop 3.1)**:
+exact `n`-nekomata preparation (in particular cat-state preparation), exact `Parity_n`, and exact
+`Fanout_n` are equivalent under constant-depth `QAC` reductions over any adjoint-closed gate set
+`B` containing `qacGates`. -/
+theorem proposition_equiv {B : Set (Σ k, Gate k)} (hStar : StarClosed B)
+    (hQAC : qacGates ⊆ B) (n : ℕ) (hn : 0 < n) :
+    (∀ {m : ℕ} {C : LayeredCircuit (n + m)}, C.IsOver B →
+      IsNekomata n m (C.eval (ket fun _ => false)) →
+      ∃ D : LayeredCircuit ((n + 1) + (n + m)),
+        D.depth ≤ 4 * C.depth + 3 ∧ D.size = 4 * C.size + 2 * n + 1 ∧ D.IsOver B ∧
+        ExactImplements (parityGate n) D) ∧
+    (∀ {a : ℕ} {C : LayeredCircuit ((n + 1) + a)}, C.IsOver B →
+      ExactImplements (parityGate n) C →
+      ∃ D : LayeredCircuit ((n + 1) + a),
+        D.depth = C.depth ∧ D.size = C.size ∧ D.IsOver B ∧
+        ExactImplements (fanoutGate n) D) ∧
+    (∀ {a : ℕ} {C : LayeredCircuit ((n + 1) + a)}, C.IsOver B →
+      ExactImplements (fanoutGate n) C →
+      ∃ D : LayeredCircuit ((n + 1) + a),
+        D.depth = C.depth ∧ D.size = C.size ∧ D.IsOver B ∧
+        ExactImplements (parityGate n) D) ∧
+    (∀ {a : ℕ} {C : LayeredCircuit ((n + 1) + a)}, C.IsOver B →
+      ExactImplements (fanoutGate n) C →
+      ∃ D : LayeredCircuit ((n + 1) + a),
+        D.depth = C.depth ∧ D.size = C.size ∧ D.IsOver B ∧
+        IsNekomata (n + 1) a (D.eval (ket fun _ => false))) := by
+  refine ⟨fun hCB hNek => ?_, fun hCB hP => ?_, fun hCB hF => ?_, fun hCB hF => ?_⟩
+  · obtain ⟨σ, ψ₀, ψ₁, hψ₀, hψ₁, hνeq⟩ := isNekomata_iff.mp hNek
+    obtain ⟨hd, hs, ho⟩ := nekomataToParityCircuit_resources hStar hQAC hCB σ
+    exact ⟨nekomataToParityCircuit _ σ, hd, hs, ho,
+      exactImplements_nekomataToParityCircuit hn _ hψ₀ hψ₁ hνeq⟩
+  · obtain ⟨hd, hs, ho, hF⟩ := exactImplements_fanout_of_parity hP
+    exact ⟨_, hd, hs, ho B hCB, hF⟩
+  · obtain ⟨hd, hs, ho, hP⟩ := exactImplements_parity_of_fanout hF
+    exact ⟨_, hd, hs, ho B hCB, hP⟩
+  · obtain ⟨hd, hs, ho, hNek⟩ := approxNekomata_of_approxFanout le_rfl (hF.toApprox le_rfl)
+    rw [zero_pow two_ne_zero] at hNek
+    exact ⟨_, hd, hs, ho B hCB, isNekomata_of_isApproxNekomata_zero (Nat.succ_pos n)
+      (by rw [LayeredCircuit.norm_eval, norm_ket]) hNek⟩
+
 
 /-- **Sharpness witness for Figure 2 (`main.tex:601-606`)**: for every `n ≥ 1` and every
 `ε ∈ (0, 1)`, there exists a circuit `C` preparing `φ = √(1 - ε) |ν_+⟩ + √ε |ν_-⟩` satisfying

@@ -1,5 +1,7 @@
 # An Asymptotic-Preserving Scheme for Isentropic Flow in Pipe Networks
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Michael Redle and Michael Herty
 - **Publication**: *Networks and Heterogeneous Media* **20**(1) (2025), 254–285 (DOI: `10.3934/nhm.2025013`)
 - **Formalized Source Version**: `arXiv:2411.09162v1` (submitted `2024-11-14`)

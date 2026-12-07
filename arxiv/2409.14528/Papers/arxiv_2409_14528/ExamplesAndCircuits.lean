@@ -15,7 +15,7 @@ public import Papers.arxiv_2409_14528.MatroidsTutte
 public import Papers.arxiv_2409_14528.MultipathBasics
 
 /-!
-# Standard Digraph Families and Section 3.2 / 4.0 Examples
+# Standard Digraph Families and Section 3.2 / Section 4 Examples
 
 This module defines the standard digraph families used throughout the paper (`linearGraph`,
 `cycleGraph`, `sinkGraph`, `sourceGraph`, `bouquetGraph`, `alternatingGraph`) and formalizes:
@@ -25,7 +25,7 @@ This module defines the standard digraph families used throughout the paper (`li
   for `n > 1`);
 - Example `ex:NonMatroid` (`A_{2m+1}`, in particular `A_3`, does not admit a multipath matroid).
 
-All declarations live strictly inside `namespace Papers.«arxiv-2409.14528»`.
+All declarations live strictly inside `namespace Papers.arxiv_2409_14528`.
 -/
 
 public section
@@ -183,7 +183,7 @@ theorem linearGraph_isMultipathSet (n : ℕ) (I : Set (Fin n)) :
 
 /-- Example `ex:Pn` (linear part): the path poset `P(I_n)` is order-isomorphic to the Boolean
 poset `Set (Fin n)`. -/
-def ex_Pn_linear (n : ℕ) : (linearGraph n).PathPoset ≃o Set (Fin n) where
+def exPnLinear (n : ℕ) : (linearGraph n).PathPoset ≃o Set (Fin n) where
   toFun := Subtype.val
   invFun := fun I ↦ ⟨I, linearGraph_isMultipathSet n I⟩
   left_inv _ := rfl
@@ -281,7 +281,7 @@ theorem cycleGraph_isMultipathSet_iff (n : ℕ) (hn : 1 ≤ n) (I : Set (Fin n))
 
 /-- Example `ex:Pn` (cycle part): the path poset `P(C_n)` is order-isomorphic to the Boolean poset
 `Set (Fin n)` minus its maximum `Set.univ`. -/
-def ex_Pn_cycle (n : ℕ) (hn : 1 ≤ n) :
+def exPnCycle (n : ℕ) (hn : 1 ≤ n) :
     (cycleGraph n hn).PathPoset ≃o {I : Set (Fin n) // I ≠ Set.univ} where
   toFun := fun ⟨I, hI⟩ ↦ ⟨I, (cycleGraph_isMultipathSet_iff n hn I).mp hI⟩
   invFun := fun ⟨I, hI⟩ ↦ ⟨I, (cycleGraph_isMultipathSet_iff n hn I).mpr hI⟩

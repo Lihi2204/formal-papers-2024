@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fabien Le Floc'h, "Notes on the SWIFT
-   method based on Shannon Wavelets for Option Pricing -- Revisited", arXiv:2401.01758 (v1),
+   method based on Shannon Wavelets for Option Pricing -- Revisited", arXiv:2401.01758 (v3),
    https://arxiv.org/abs/2401.01758. Original paper copyright (c) 2023 Fabien Le Floc'h, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 Formalizes Section 3 ("Choice of SWIFT parameters") and the Section 5 corner-case grid-scaling
 analysis of Fabien Le Floc'h, *Notes on the SWIFT method based on Shannon Wavelets for Option
-Pricing -- Revisited*, `arXiv:2401.01758v1`, under standard Lean axioms.
+Pricing -- Revisited*, `arXiv:2401.01758v3`, under standard Lean axioms.
 
 ## Main declarations
 
@@ -65,7 +65,7 @@ Pricing -- Revisited*, `arXiv:2401.01758v1`, under standard Lean axioms.
 
 ## Source correspondence
 
-- `swift_notes_revisited.tex` (`arXiv:2401.01758v1`, Section 3,
+- `swift_notes_revisited.tex` (`arXiv:2401.01758v3`, Section 3,
   lines 116–186, and Section 5, lines 296–328):
   - `\label{eqn:epsilon_m_maree}` and lines 118–121: `mareeScaleEps`, `mareeScaleEps_one`,
     `mareeScaleEps_le_of_exp_decay`, `tendsto_mareeScaleEps_atTop`.
@@ -83,7 +83,7 @@ Pricing -- Revisited*, `arXiv:2401.01758v1`, under standard Lean axioms.
 
 ## Formalization Notes
 
-- Section 3, lines 174, 178, and 180 (`arXiv:2401.01758v1`): the upper bound on
+- Section 3, lines 174, 178, and 180 (`arXiv:2401.01758v3`): the upper bound on
   $|\mathrm{sinc}(x) - \frac{1}{J}\sum_{j=1}^J \cos(\omega_j x)|$ omits absolute value bars around
   $x$ in the odd powers $x^{2k-1}$ and in the numerator of
   $\frac{b_1 \pi x}{J^2}\frac{1}{1 - 0.08\pi^2 x^2 / J^2}$. For $x < 0$ with

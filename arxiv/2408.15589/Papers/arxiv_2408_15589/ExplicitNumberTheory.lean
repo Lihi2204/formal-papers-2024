@@ -10,8 +10,11 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2408_15589.Defs
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.NumberTheory.ArithmeticFunction.Moebius
 
+import Papers.arxiv_2408_15589.Defs
 import PaperLib.NumberTheory.Sieve.PrimeModulusEquidistribution
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
@@ -60,7 +63,7 @@ tail moments of the multiplicative weight `g(n) = \mu(n)^2 (m - 1)^{\omega(n)}` 
   at `x = 2` is formalized in `lemma_explicite_estimate_partial_sum_counterexample_two`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2408_15589
 

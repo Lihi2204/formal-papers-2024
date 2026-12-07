@@ -1,5 +1,7 @@
 # Analysis of the Picard–Newton Iteration for the Navier–Stokes Equations (`arXiv:2402.12304`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical analysis, iteration operators, global stability bounds,
 local quadratic convergence theorems, depth-$1$ Anderson acceleration residual bounds, and exact
 analytical benchmark of `arXiv:2402.12304` (`arXiv:2402.12304v1`,

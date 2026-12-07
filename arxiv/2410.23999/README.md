@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2410.23999`
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`) of Doulaye Dembélé's preprint *"A Power Method for
 Computing Singular Value Decomposition"* (`arXiv:2410.23999`, 2025).
@@ -7,7 +9,7 @@ Computing Singular Value Decomposition"* (`arXiv:2410.23999`, 2025).
 ## Formalization Notes
 
 All items below refer strictly to the source text in
-`psvd3.tex` (`arXiv:2410.23999v3`, dated `2025-12-07`). Every
+`psvd3.tex` (`arXiv:2410.23999v4`, dated `2025-12-07`). Every
 counterexample satisfies all standing assumptions of the paper (`X` real of size `m × n` with
 `n ≤ m`, positive algorithm settings `q ≥ 1` and `η > 0`) and is formally proved in
 [Errata.lean](Papers/arxiv_2410_23999/Errata.lean) under standard Lean axioms.
@@ -155,7 +157,7 @@ counterexample satisfies all standing assumptions of the paper (`X` real of size
 - **Title**: *A Power Method for Computing Singular Value Decomposition*
 - **Author(s)**: Doulaye Dembele
 - **Copyright**: Copyright © 2025 Doulaye Dembele (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.23999v3 (`arXiv:2410.23999v3`); arXiv math.NA (2025)
+- **Source**: https://arxiv.org/abs/2410.23999v4 (`arXiv:2410.23999v4`); arXiv math.NA (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:
   https://creativecommons.org/licenses/by/4.0/legalcode)
@@ -167,7 +169,7 @@ counterexample satisfies all standing assumptions of the paper (`X` real of size
 
 ## Scope & Absent Source Assets
 
-- **Source**: Formalized from `psvd3.tex` (`arXiv:2410.23999v3`, dated `2025-12-07`).
+- **Source**: Formalized from `psvd3.tex` (`arXiv:2410.23999v4`, dated `2025-12-07`).
 - **Scope**: Every mathematical definition, algebraic identity, spectral and analytic bound,
   convergence theorem, academic matrix example (`X_a`, `X_b`, `X_c`), PCA construction,
   neural-network autoencoder property, and discrepancy repair from Sections 1–4 and the Annexes

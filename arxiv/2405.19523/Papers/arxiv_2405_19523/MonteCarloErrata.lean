@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julia Jansson, Ottmar Cronie, "Comparison
    of Point Process Learning and its special case Takacs-Fiksel estimation", arXiv:2405.19523
-   (v1), https://arxiv.org/abs/2405.19523. Original paper copyright (c) 2024 the author(s),
+   (v3), https://arxiv.org/abs/2405.19523. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -38,7 +38,7 @@ import TauCeti.Probability.Distributions.Poisson.Basic
 
 Constructs compiling counterexamples on genuine carriers (`PointConfig ℝ`, `poissonConfigMeasure`,
 `infMcMeasure`, and `foldBernoulliMeasure`) witnessing Erratum 3 of Jansson and Cronie
-(`arXiv:2405.19523v1`, Section 3 & Appendix A.1.1):
+(`arXiv:2405.19523v3`, Section 3 & Appendix A.1.1):
 - `ae_tendsto_ncard_Ioc_sq_div_poissonConfigMeasure`: Borel–Cantelli asymptotic spatial density on
   `Ioc 0 (m ^ 2)` for homogeneous Poisson point processes on `ℝ`.
 - `erratum_thm2_unbounded_infinite_counterexample`: `infMcMeasure` (`iCondIndepFun` `k`-fold
@@ -792,7 +792,7 @@ def foldBernoulliMeasure : Measure ((n : ℕ) → Fin n → Fin 2 → Bool) :=
   Measure.infinitePi fun k ↦ Measure.pi fun _ : Fin k ↦
     Measure.pi fun _ : Fin 2 ↦ bernoulliMeasure true false (mcRetentionProb k)
 
-/-- **Erratum 3b counterexample (Theorem 2 `min_j` failure, `arXiv:2405.19523v1` Appendix A.1)**:
+/-- **Erratum 3b counterexample (Theorem 2 `min_j` failure, `arXiv:2405.19523v3` Appendix A.1)**:
 on `twoPtConfig = {0, 1}` with `h(u; y) = 1_{1 ∈ y}`, the foldwise minimum
 `min_{j : Fin k} h(0; X_j^T \ {0})` vanishes whenever `1` enters at least one validation fold
 `X_j^V`, which has probability `1 - (1 - 1/√k)^k → 1 ≠ 0`. -/

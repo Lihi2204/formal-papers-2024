@@ -18,7 +18,7 @@ public import Papers.arxiv_2403_18956.SLSConstraints
 
 This module formalizes Section 3 and Sections 4.1–4.2 of Lauren Conger, Yiheng Lin, Adam Wierman,
 and Eric Mazumdar, *Characterizing Controllability and Observability for Systems with Locality,
-Communication, and Actuation Constraints* (`arXiv:2403.18956v1`):
+Communication, and Actuation Constraints* (`arXiv:2403.18956v2`):
 
 1. **Constrained controllability and observability definitions (`Y_c`, `h_c`, `Y_o`, `h_o`)**:
    feasibility predicate `IsSLSInputFeasible`, quadratic control effort `slsControlEffort`,
@@ -64,7 +64,7 @@ Communication, and Actuation Constraints* (`arXiv:2403.18956v1`):
 
 ## Source correspondence
 
-Formalizes `output.tex` (`arXiv:2403.18956v1`):
+Formalizes `output.tex` (`arXiv:2403.18956v2`):
 - Section 3, `\label{eq:controllability_SLS}` and `\label{eq:observability_SLS}`:
   `constrainedControllabilityCost`, `constrainedControllabilitySet`,
   `constrainedControllability`, `constrainedObservabilityCost`, `constrainedObservabilitySet`,

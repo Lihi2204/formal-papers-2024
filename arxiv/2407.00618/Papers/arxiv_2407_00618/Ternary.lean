@@ -29,15 +29,15 @@ and Theorem 5.1).
 - `IsThreeSuperLieSuperalgebra`: Definition 5.3.
 - `IsTernaryRotaBaxterSuper`, `ternaryRotaBaxterBracket`: Definition 5.4 and Proposition 5.1.
 - `inducedBinaryBracket`, `IsThreeSuperLieSuperalgebra.even_isSuperLieSuperalgebra`,
-  `IsThreeSuperLieSuperalgebra.even_toLieSuperalgebra`,
+  `IsThreeSuperLieSuperalgebra.evenToLieSuperalgebra`,
   `IsThreeSuperLieSuperalgebra.induced_general_leibniz`,
   `IsThreeSuperLieSuperalgebra.mem_center_induced`: Theorem 5.1.
 - `ex5_1_not_isThreeSuperLieSuperalgebra`, `ex5_1_repaired_isThreeSuperLieSuperalgebra`,
-  `prop5_1_odd_counterexample`, `thm5_1_odd_counterexample`: concrete examples and errata
+  `prop5_1_odd_counterexample`, `thm5_1_odd_counterexample`: concrete examples and discrepancy
   witnesses for Section 5.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_00618
 
@@ -67,7 +67,7 @@ def IsLeftTernarySuperLeibnizSuper (q : ZMod 2)
             koszulSign (i₁ + i₂ + q) (j₁ + q) • br3 y₁ (br3 x₁ x₂ y₂) y₃ +
             koszulSign (i₁ + i₂ + q) (j₁ + j₂) • br3 y₁ y₂ (br3 x₁ x₂ y₃)
 
-/-- Left ternary adjoint operator `ad^L_{x₁, x₂}(y) = [x₁, x₂, y]` (Eq. `\eqref{left-ter-adj}`). -/
+/-- Left ternary adjoint operator `ad^L_{x₁, x₂}(y) = [x₁, x₂, y]` (Eq. (5.2)). -/
 def adTernaryLeft (br3 : M →ₗ[R] M →ₗ[R] M →ₗ[R] M) (x₁ x₂ : M) : M →ₗ[R] M :=
   br3 x₁ x₂
 
@@ -84,6 +84,7 @@ def IsRightTernarySuperLeibnizSuper (q : ZMod 2)
             koszulSign (i₂ + j₁) (j₂ + j₃ + q) • br3 (br3 x₁ y₂ y₃) x₂ y₁
 
 /-- Right ternary adjoint operator `ad^R_{x₁, x₂}(y) = [y, x₁, x₂]`. -/
+@[expose]
 def adTernaryRight (br3 : M →ₗ[R] M →ₗ[R] M →ₗ[R] M) (x₁ x₂ : M) : M →ₗ[R] M :=
   (br3.flip x₁).flip x₂
 
@@ -126,6 +127,7 @@ def IsTernaryRotaBaxterSuper (q : ZMod 2) (br3 : M →ₗ[R] M →ₗ[R] M →�
           koszulSign r (i + j) • br3 x (Rop y) (Rop z))
 
 /-- The induced binary bracket `[x, y]_a = [a, x, y]` from Theorem 5.1. -/
+@[expose]
 def inducedBinaryBracket (br3 : M →ₗ[R] M →ₗ[R] M →ₗ[R] M) (a : M) : M →ₗ[R] M →ₗ[R] M :=
   br3 a
 
@@ -167,8 +169,8 @@ noncomputable def ternaryProjCell (q : ZMod 2)
       simp only [map_smul, LinearMap.smul_apply, LinearMap.comp_apply, LinearMap.add_apply,
         smul_add, smul_comm _ c])
 
-/-- The Rota-Baxter-deformed ternary bracket `[x, y, z]_R` from Proposition 5.1
-(Eq. `\eqref{l-R-B-ternary}`), extended trilinearly to all of `M`. -/
+/-- The Rota-Baxter-deformed ternary bracket `[x, y, z]_R` from Proposition 5.1,
+extended trilinearly to all of `M`. -/
 noncomputable def ternaryRotaBaxterBracket (q : ZMod 2)
     (br3 : M →ₗ[R] M →ₗ[R] M →ₗ[R] M) (r : ZMod 2) (Rop : M →ₗ[R] M) :
     M →ₗ[R] M →ₗ[R] M →ₗ[R] M :=
@@ -431,7 +433,7 @@ theorem IsThreeSuperLieSuperalgebra.induced_general_leibniz [DirectSum.Decomposi
   rw [hfil, haxa, map_zero, LinearMap.zero_apply, LinearMap.zero_apply, zero_add,
     hs1, one_smul, hs2]
 
-/-- Theorem 5.1 (`\label{3-Lie-to-Lie}`, even case `q = 0`): for `a ∈ ℳ 0`, `(M, [a, ·, ·])`
+/-- Theorem 5.1 (even case `q = 0`): for `a ∈ ℳ 0`, `(M, [a, ·, ·])`
 is an (even) Super-Lie superalgebra. -/
 theorem IsThreeSuperLieSuperalgebra.even_isSuperLieSuperalgebra [DirectSum.Decomposition ℳ]
     [Invertible (2 : R)]
@@ -462,9 +464,9 @@ theorem IsThreeSuperLieSuperalgebra.even_isSuperLieSuperalgebra [DirectSum.Decom
       rcases eq_zero_or_eq_one k with rfl | rfl <;>
       simp [h11]
 
-/-- Theorem 5.1 (`\label{3-Lie-to-Lie}`, `LieSuperalgebra` instance for `q = 0`, `a ∈ ℳ 0`). -/
+/-- Theorem 5.1 (`LieSuperalgebra` instance for `q = 0`, `a ∈ ℳ 0`). -/
 @[instance_reducible]
-def IsThreeSuperLieSuperalgebra.even_toLieSuperalgebra [DirectSum.Decomposition ℳ]
+def IsThreeSuperLieSuperalgebra.evenToLieSuperalgebra [DirectSum.Decomposition ℳ]
     [Invertible (2 : R)] {br3 : M →ₗ[R] M →ₗ[R] M →ₗ[R] M} {a : M}
     (hL : IsThreeSuperLieSuperalgebra ℳ 0 br3) (ha : a ∈ ℳ 0) :
     LieSuperalgebra R ℳ where
@@ -482,7 +484,7 @@ def IsThreeSuperLieSuperalgebra.even_toLieSuperalgebra [DirectSum.Decomposition 
 
 end InducedBinaryBracket
 
-/-! ### Section 5 Examples and Errata Counterexamples -/
+/-! ### Section 5 Examples and Counterexamples -/
 
 section TernaryExamples
 variable {R : Type*} [CommRing R]

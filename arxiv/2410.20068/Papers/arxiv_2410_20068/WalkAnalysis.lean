@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Juntong Chen, Johannes Schmidt-Hieber,
    Claire Donnat, Olga Klopp, "Understanding the Effect of GCN Convolutions in Regression
-   Tasks", arXiv:2410.20068 (v1), https://arxiv.org/abs/2410.20068v1. Original paper copyright (c)
+   Tasks", arXiv:2410.20068 (v2), https://arxiv.org/abs/2410.20068v2. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ correspondence with `SimpleGraph.Walk`, node-wise and total Frobenius variance e
 Cauchy-Schwarz variance lower bound comparing GraphSAGE with the $L$-hop uniform local average
 estimator (with equality at $L = 1$), and the slow variance decay lower bounds along bounded-degree
 paths (Proposition 2 and Proposition 2') from Section 4.1 and Appendices B, C.2, and D of Chen,
-Schmidt-Hieber, Donnat, and Klopp (`arXiv:2410.20068v1`).
+Schmidt-Hieber, Donnat, and Klopp (`arXiv:2410.20068v2`).
 
 ## Main declarations
 

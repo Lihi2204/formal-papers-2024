@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Anastasios Papazafeiropoulos, Jiancheng An,
    Pandelis Kourtessis, Tharmalingam Ratnarajah, Symeon Chatzinotas, "Achievable Rate
    Optimization for Stacked Intelligent Metasurface-Assisted Holographic MIMO Communications",
-   arXiv:2402.16415 (v1), https://arxiv.org/abs/2402.16415. Original paper copyright (c) 2024
+   arXiv:2402.16415 (v2), https://arxiv.org/abs/2402.16415. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ This module formalizes the Erratum 1 counterexample for the receive gradient for
 the spectral water-filling and unit-modulus projection operators from Section III.C, and the
 projected gradient ascent iterations of Algorithm 1 from Section III.A of Papazafeiropoulos et al.,
 *"Achievable Rate Optimization for Stacked Intelligent Metasurface-Assisted Holographic MIMO
-Communications"*, arXiv:2402.16415v1.
+Communications"*, arXiv:2402.16415v2.
 
 ## Main declarations
 
@@ -56,7 +56,7 @@ namespace Papers.arxiv_2402_16415
 section ReceiveGradientErratum
 
 /-- Literal `K = 1` formula `C_1 = U^1 * K * Hbar * Q * Pᴴ * Gbarᴴ` from Section III.B and
-Appendix A of `arXiv:2402.16415v1` (`0` when `cfg.rxAtoms ≠ cfg.rxAntennas`). -/
+Appendix A of `arXiv:2402.16415v2` (`0` when `cfg.rxAtoms ≠ cfg.rxAntennas`). -/
 def paperRxCkOne (cfg : SimConfig) (G : Matrix (Fin cfg.rxAtoms) (Fin cfg.txAtoms) ℂ)
     (Q : CovSpace cfg) (φ : TxPhaseSpace cfg) (ψ : RxPhaseSpace cfg) :
     Matrix (Fin cfg.rxAntennas) (Fin cfg.rxAtoms) ℂ :=

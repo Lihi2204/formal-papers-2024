@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad A. Alhejji, "Refining Ky Fan's
-   majorization relation with linear programming", arXiv:2410.18254 (v1),
-   https://arxiv.org/abs/2410.18254v1, DOI: https://doi.org/10.1007/s00023-025-01592-w. Original
+   majorization relation with linear programming", arXiv:2410.18254 (v3),
+   https://arxiv.org/abs/2410.18254v3, DOI: https://doi.org/10.1007/s00023-025-01592-w. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.LinearAlgebra.Matrix.Block
 # Total Unimodularity, Alignment Bounds, and Simultaneously Diagonalizable Tightness
 
 Formalization of Sections 3.1, 3.2, and 3.3 of Mohammad A. Alhejji, "Refining Ky Fan's
-majorization relation with linear programming", `arXiv:2410.18254v1` (2025), under standard Lean
+majorization relation with linear programming", `arXiv:2410.18254v3` (2025), under standard Lean
 axioms.
 
 ## Main declarations
@@ -48,7 +48,7 @@ axioms.
 
 ## Source correspondence
 
-Corresponds to `main.tex` Sections 3.1–3.3 (`arXiv:2410.18254v1`):
+Corresponds to `main.tex` Sections 3.1–3.3 (`arXiv:2410.18254v3`):
 - `subsec: TU` (L362-372): mirror permutation action (L365-367), consecutive-ones total
   unimodularity, and `{0, 1}` extreme points of integer-RHS alignment polyhedra.
 - `subsec: alignment terms` (L376-448): `eq: upper bound for alpha` (L380-383),
@@ -58,7 +58,7 @@ Corresponds to `main.tex` Sections 3.1–3.3 (`arXiv:2410.18254v1`):
 
 ## Formalization Notes
 
-In `arXiv:2410.18254v1`, `prop: inequality for s_k based on ell_1, ell_2` (`main.tex:400-447`):
+In `arXiv:2410.18254v3`, `prop: inequality for s_k based on ell_1, ell_2` (`main.tex:400-447`):
 1. The staggered tuple `μ` in `def: staggered vec` (`main.tex:404-406`) evaluates `λ_{i - m + ℓ₂}`
    and `λ_{i - m + ℓ₁}` for `i = m + 1, ..., k`, which requires `k - m + ℓ₁ ≤ d` and
    `k - m + ℓ₂ ≤ d` to remain within `{1, ..., d}`. Under the standing assumptions and slackness

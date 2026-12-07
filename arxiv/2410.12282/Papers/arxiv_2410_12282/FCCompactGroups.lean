@@ -25,7 +25,7 @@ import TauCeti.Topology.Algebra.ContinuousMonoidHom.QuotientKerEquiv
 /-!
 # Frobenius-Type Formula for Compact Lie FC Groups
 
-Formalization of Lemma 4.1 (`\label{LemSnFin}`) and Theorem 1.2 (Section 4) of Garge and Sharma
+Formalization of Lemma 4.1 (`lines 393–399`) and Theorem 1.2 (Section 4) of Garge and Sharma
 (`arXiv:2410.12282`) under standard Lean axioms:
 1. External product `IrrepClass ℂ A × (Fin k → ℤ) ≃ IrrepClass ℂ (A × CompactTorus k)` and the
    product Frobenius limit (`frobenius_formula_finite_prod_compactTorus`).

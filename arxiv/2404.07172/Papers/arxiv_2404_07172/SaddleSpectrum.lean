@@ -47,14 +47,16 @@ step-size stability bound for preconditioned fixed-point updates from arXiv:2404
 ## Main declarations
 
 - **Spectral definiteness**: `IsSpectralNegDef`, `IsSpectralNegSemidef`, `IsSpectralPosDef`,
-  `IsSpectralPosSemidef`, negation and positive-scaling equivalences, bridges to
-  `Dynamics.complexifiedSpectrum`, and symmetric positive (semi)definite bridges.
+  `IsSpectralPosSemidef`, negation and positive-scaling equivalences,
+  `mem_complexifiedSpectrum_toEuclideanLin_iff`, bridges to `Dynamics.complexifiedSpectrum`, and
+  symmetric positive (semi)definite bridges.
 - **Saddle-point Jacobian spectrum and second-order optimality**:
   `isSpectralNegSemidef_minimaxJacobianMatrix_of_posSemidef`,
   `isSpectralNegDef_minimaxJacobianMatrix_of_posDef`,
   `isSpectralNegSemidef_neg_minimaxJacobianMatrix_of_posSemidef`,
   `isSpectralNegDef_neg_minimaxJacobianMatrix_of_posDef`,
   `hessianMatrix_posSemidef_of_isLocalMin`, `isStrictLocalMin_of_fderiv_eq_zero_of_posDef`,
+  `isStrictLocalMinOn_univ_iff`,
   `hessXX_posSemidef_and_neg_hessYY_posSemidef_of_isLocalNashEq`,
   `isSpectralNegSemidef_neg_minimaxJacobianMatrix_of_isLocalNashEq`,
   `isSpectralNegSemidef_minimaxJacobianMatrix_of_isMaxMinLocalNashEq`,
@@ -77,41 +79,41 @@ Anchored to `main.tex` (`arXiv:2404.07172v1`, Section 3):
 
 - Remark 2 (lines 308–310): `IsSpectralNegDef`, `IsSpectralNegSemidef`, `IsSpectralPosDef`,
   `IsSpectralPosSemidef`.
-- `\label{lem:ifandonlyif}` (lines 312–318):
+- Lemma 1 (lines 312–318):
   `isSpectralNegSemidef_minimaxJacobianMatrix_of_posSemidef`,
   `isSpectralNegDef_minimaxJacobianMatrix_of_posDef`,
   `not_negSemidef_hessXX_coupledQuadraticGame`.
-- `\label{cor:negdef}` (lines 322–327):
+- Corollary 1 (lines 322–327):
   `isSpectralNegSemidef_neg_minimaxJacobianMatrix_of_isLocalNashEq`,
   `isSpectralNegSemidef_minimaxJacobianMatrix_of_isMaxMinLocalNashEq`,
   `isStrictLocalNashEq_of_stationary_of_posDef`,
   `isStrictMaxMinLocalNashEq_of_stationary_of_posDef`,
   `not_isSpectralNegSemidef_minimaxJacobianMatrix_bilinearSaddleGame`,
   `not_isLocalNashEq_coupledQuadraticGame_zero`.
-- `\label{lem:real_part}`, `\eqref{eqn:tbound}`, `\eqref{eqn:sigma_definition}`
-  (lines 364–394): `hurwitzStepBound`, `norm_one_add_smul_lt_one_iff`,
-  `eigenvalues_one_add_smul_norm_lt_one_iff`, `eigenvalues_one_add_sigma_norm_lt_one_iff`,
+- Lemma 3, Eq. (11), Eq. (10) (lines 363–394): `hurwitzStepBound`,
+  `norm_one_add_smul_lt_one_iff`, `eigenvalues_one_add_smul_norm_lt_one_iff`,
+  `eigenvalues_one_add_sigma_norm_lt_one_iff`,
   `not_eigenvalues_one_add_sigma_norm_lt_one_of_one_lt_lam`.
 
 ## Formalization Notes
 
-1. In `\label{cor:negdef}`, under `\eqref{eqn:vxy}`
-   (`v(x, y) = [\nabla_x f(x, y), -\nabla_y f(x, y)]^T`) and `\eqref{eq:nash_point}`
+1. In Corollary 1, under Eq. (7)
+   (`v(x, y) = [\nabla_x f(x, y), -\nabla_y f(x, y)]^T`) and Eq. (2)
    (`f(\bar{x}, y) \le f(\bar{x}, \bar{y}) \le f(x, \bar{y})`), second-order necessity yields
    `\nabla_{xx}^2 f(\bar{p}) \succeq 0` and `-\nabla_{yy}^2 f(\bar{p}) \succeq 0`, so `-v'(\bar{p})`
    (rather than `v'(\bar{p})`) is negative semidefinite (`bilinearSaddleGame` has
    `v'(0, 0) = 2 I`), whereas `v'(\bar{p})` negative (semi)definite corresponds to max-min local
    Nash equilibria (`IsMaxMinLocalNashEq`).
-2. In `\label{lem:ifandonlyif}`, the sufficient block-definiteness condition is stated as an
+2. In Lemma 1, the sufficient block-definiteness condition is stated as an
    equivalence, whereas skew-symmetric off-diagonal coupling allows `v'(p)` to have eigenvalues
    with negative real part even when `\nabla_{xx}^2 f(p) \succ 0` (`coupledQuadraticGame`).
-3. In `\label{lem:real_part}`, `\sigma = h(1/\lambda - 1)` from `\eqref{eqn:sigma_definition}`
+3. In Lemma 3, `\sigma = h(1/\lambda - 1)` from Eq. (10)
    requires `\lambda \in (0, 1)` so that `\sigma > 0`; when `\lambda > 1`, `\sigma < 0`
-   trivially satisfies `\eqref{eqn:tbound}` while `I + \sigma U` has an eigenvalue of modulus
+   trivially satisfies Eq. (11) while `I + \sigma U` has an eigenvalue of modulus
    strictly greater than `1` (`not_eigenvalues_one_add_sigma_norm_lt_one_of_one_lt_lam`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix Metric Set Topology
 open scoped BigOperators ContDiff InnerProductSpace
@@ -126,7 +128,7 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- A real square matrix `M` is spectrally negative definite if every complex root `μ` of its
 characteristic polynomial has strictly negative real part (`μ.re < 0`). -/
-def IsSpectralNegDef (M : Matrix ι ι ℝ) : Prop :=
+@[expose] def IsSpectralNegDef (M : Matrix ι ι ℝ) : Prop :=
   ∀ μ : ℂ, Polynomial.aeval μ M.charpoly = 0 → μ.re < 0
 
 theorem isSpectralNegDef_def (M : Matrix ι ι ℝ) :
@@ -138,7 +140,7 @@ theorem isSpectralNegDef_iff (M : Matrix ι ι ℝ) :
 
 /-- A real square matrix `M` is spectrally negative semidefinite if every complex root `μ` of its
 characteristic polynomial has nonpositive real part (`μ.re ≤ 0`). -/
-def IsSpectralNegSemidef (M : Matrix ι ι ℝ) : Prop :=
+@[expose] def IsSpectralNegSemidef (M : Matrix ι ι ℝ) : Prop :=
   ∀ μ : ℂ, Polynomial.aeval μ M.charpoly = 0 → μ.re ≤ 0
 
 theorem isSpectralNegSemidef_def (M : Matrix ι ι ℝ) :
@@ -150,7 +152,7 @@ theorem isSpectralNegSemidef_iff (M : Matrix ι ι ℝ) :
 
 /-- A real square matrix `M` is spectrally positive definite if every complex root `μ` of its
 characteristic polynomial has strictly positive real part (`0 < μ.re`). -/
-def IsSpectralPosDef (M : Matrix ι ι ℝ) : Prop :=
+@[expose] def IsSpectralPosDef (M : Matrix ι ι ℝ) : Prop :=
   ∀ μ : ℂ, Polynomial.aeval μ M.charpoly = 0 → 0 < μ.re
 
 theorem isSpectralPosDef_def (M : Matrix ι ι ℝ) :
@@ -162,7 +164,7 @@ theorem isSpectralPosDef_iff (M : Matrix ι ι ℝ) :
 
 /-- A real square matrix `M` is spectrally positive semidefinite if every complex root `μ` of its
 characteristic polynomial has nonnegative real part (`0 ≤ μ.re`). -/
-def IsSpectralPosSemidef (M : Matrix ι ι ℝ) : Prop :=
+@[expose] def IsSpectralPosSemidef (M : Matrix ι ι ℝ) : Prop :=
   ∀ μ : ℂ, Polynomial.aeval μ M.charpoly = 0 → 0 ≤ μ.re
 
 theorem isSpectralPosSemidef_def (M : Matrix ι ι ℝ) :
@@ -989,7 +991,7 @@ section Counterexamples
 /-- Coupled quadratic two-player game `f(x, y) = x₀² + 3 x₀ y₀ + 2 y₀²` on `ℝ¹ × ℝ¹`:
 its minimax Jacobian `[[2, 3], [-3, -4]]` has double eigenvalue `-1 < 0`, yet `∇²_{xx} f = 2 > 0`
 and `(0, 0)` is neither a min-max nor a max-min local Nash equilibrium. -/
-def coupledQuadraticGame :
+@[expose] def coupledQuadraticGame :
     EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) → ℝ :=
   fun x y ↦ (x.ofLp 0) ^ 2 + 3 * (x.ofLp 0) * (y.ofLp 0) + 2 * (y.ofLp 0) ^ 2
 
@@ -1234,7 +1236,7 @@ theorem not_isMaxMinLocalNashEq_coupledQuadraticGame_zero :
   linarith
 
 /-- Decoupled bilinear-quadratic saddle game `f(x, y) = x₀² - y₀²` on `ℝ¹ × ℝ¹`. -/
-def bilinearSaddleGame :
+@[expose] def bilinearSaddleGame :
     EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) → ℝ :=
   fun x y ↦ (x.ofLp 0) ^ 2 - (y.ofLp 0) ^ 2
 
@@ -1314,7 +1316,7 @@ section HurwitzStepSize
 
 /-- Hurwitz step-size upper bound `(1 / |ξ.re|) * (2 / (1 + (ξ.im / ξ.re)²))` for an eigenvalue
 `ξ ∈ ℂ` with negative real part. -/
-noncomputable def hurwitzStepBound (ξ : ℂ) : ℝ :=
+@[expose] noncomputable def hurwitzStepBound (ξ : ℂ) : ℝ :=
   (1 / |ξ.re|) * (2 / (1 + (ξ.im / ξ.re) ^ 2))
 
 theorem hurwitzStepBound_def (ξ : ℂ) :

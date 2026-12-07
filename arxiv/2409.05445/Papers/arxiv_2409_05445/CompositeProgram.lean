@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Uwe Naumann, "Differential Inversion of the
    Implicit Euler Method: Symbolic Analysis", arXiv:2409.05445,
-   https://arxiv.org/abs/2409.05445v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2409.05445v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -53,7 +53,7 @@ factored Newton steps (`newtonDirection`, `newtonUpdate`, `newtonIterates`,
   `exists_noncommuting_compositeProgram_fin2`.
 
 ## Source correspondence
-Anchored to `paper.tex` (`arXiv:2409.05445v1`):
+Anchored to `paper.tex` (`arXiv:2409.05445v2`):
 - Abstract (lines 61–67), `\label{sec:1}` (lines 217–223), `\label{sec:6}` (lines 712–722):
   `IsDifferentiallyInvertibleAt`, `differentialInverse`,
   `jacobianMatrix_mulVec_differentialInverse`, `differentialInverse_jacobianMatrix_mulVec`,

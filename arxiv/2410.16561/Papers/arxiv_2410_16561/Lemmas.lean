@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tao Sun, Xinwang Liu, Kun Yuan, "Revisiting
    Gradient Normalization and Clipping for Nonconvex SGD under Heavy-Tailed Noise: Necessity,
-   Sufficiency, and Acceleration", arXiv:2410.16561 (v1), https://arxiv.org/abs/2410.16561.
+   Sufficiency, and Acceleration", arXiv:2410.16561 (v4), https://arxiv.org/abs/2410.16561.
    Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -26,10 +26,10 @@ import Mathlib.Probability.Independence.InfinitePi
 import Mathlib.Tactic.Positivity
 
 /-!
-# Technical Lemmas and Clipping Analysis (`arXiv:2410.16561v1`)
+# Technical Lemmas and Clipping Analysis (`arXiv:2410.16561v4`)
 
 Technical lemmas of Appendix A and the telescoping descent inequality for Sun, Liu, and Yuan
-(`arXiv:2410.16561v1`), using only standard Lean axioms. See
+(`arXiv:2410.16561v4`), using only standard Lean axioms. See
 `heavy-tailednoise2.tex` (`\label{lemma-c}`, `\eqref{conver-core}`) and
 `Papers/arxiv_2410_16561/README.md`
 (`## Formalization Notes`).

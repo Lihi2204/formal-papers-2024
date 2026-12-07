@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ahmad Y. Al-Dweik, Abdallah Sayyed-Ahmad,
    "Efficient tensor-based approach to solving linear systems involving Kronecker sum of
-   matrices", arXiv:2410.04026 (v1), https://arxiv.org/abs/2410.04026. Original paper copyright
+   matrices", arXiv:2410.04026 (v2), https://arxiv.org/abs/2410.04026. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_2410_04026.TensorCalculus
 
 This module formalizes the closed-form spectral Kronecker-sum solver for normal matrices from
 Ahmad Y. Al-Dweik and Abdallah Sayyed-Ahmad, *"Efficient tensor-based approach to solving linear
-systems involving Kronecker sum of matrices"* (`arXiv:2410.04026v1`).
+systems involving Kronecker sum of matrices"* (`arXiv:2410.04026v2`).
 
 ## Main declarations
 
@@ -45,15 +45,15 @@ systems involving Kronecker sum of matrices"* (`arXiv:2410.04026v1`).
 
 ## Source correspondence
 
-* Section 4.1, Theorem `\label{th1}` (`arXiv:2410.04026v1`, lines 195–242).
-* Section 4.1, Corollary `\label{co1}` (`arXiv:2410.04026v1`, lines 244–259).
+* Section 4.1, Theorem 4.2 (`arXiv:2410.04026v2`, lines 195–242).
+* Section 4.1, Corollary 4.3 (`arXiv:2410.04026v2`, lines 244–259).
 
 ## Formalization Notes
 
 * Section 4.1 prose at line 173 assumes `λ⁽¹⁾_i + λ⁽²⁾_j + λ⁽³⁾_k ≠ 0` for all `i, j, k`, and the
   formal theorems state this nonvanishing condition explicitly so `C_{i,j,k}` and matrix inversion
   remain well-defined.
-* In Corollary `\label{co1}` (`arXiv:2410.04026v1`, lines 252 and 258), over `ℂ` the 2-mode identity
+* In Corollary 4.3 (`arXiv:2410.04026v2`, lines 252 and 258), over `ℂ` the 2-mode identity
   `Y ×₂ U⁽²⁾* = Y (U⁽²⁾*)ᵀ = Y \overline{U⁽²⁾}` conjugates `U⁽²⁾` rather than leaving `U⁽²⁾`
   unconjugated as printed in `U⁽¹⁾ (C ⊙ (U⁽¹⁾* Y U⁽²⁾)) U⁽²⁾*`. Over `ℝ` (`TrivialStar`) both forms
   agree, while `corollary1_complex_literal_counterexample` demonstrates failure of the literal

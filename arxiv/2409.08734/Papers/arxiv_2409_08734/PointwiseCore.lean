@@ -37,7 +37,7 @@ import Mathlib.Topology.Order.Monotone
 
 This module formalizes under standard Lean axioms the pointwise Fourier-domain complex
 variational analysis of Wolf, Kindermann, Resmerita, and Vese, *Applications of multiscale
-hierarchical decomposition to blind deconvolution* (`arXiv:2409.08734v1`, Section 3).
+hierarchical decomposition to blind deconvolution* (`arXiv:2409.08734v5`, Section 3).
 
 At each frequency $x \in \mathbb{R}^2$ with Bessel potential weights
 $a_{n+1} = \lambda_{n+1}\Delta(x)^r > 0$ and $b_{n+1} = \mu_{n+1}\Delta(x)^s > 0$, computing the
@@ -89,7 +89,7 @@ polynomial characterization live in `Papers/arxiv_2409_08734/PointwiseAnalysis.l
 
 ## Formalization Notes
 
-* In Lemma 3.7(ii) (`arXiv:2409.08734v1`, Section 3, p. 10), the statement writes
+* In Lemma 3.7(ii) (`arXiv:2409.08734v5`, Section 3, p. 10), the statement writes
   $\mathrm{sgn}(\hat u_{n+1}) = \mathrm{sgn}(\hat f)$ while its proof checks
   $\mathrm{sgn}(\hat U_n(x)) = \mathrm{sgn}(\hat f(x))$. Whenever $0 < |z| \le \sqrt{a_0 b_0}$,
   the initial Burger–Scherzer increment vanishes so $\mathrm{sgn}(u_0) = 0 \ne \mathrm{sgn}(z)$;

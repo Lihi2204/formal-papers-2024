@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Saptarshi Chakraborty, Kshitij Khare,
    George Michailidis, "A generalized Bayesian approach for high-dimensional robust regression
-   with serially correlated errors and predictors", arXiv:2412.05673 (v1),
+   with serially correlated errors and predictors", arXiv:2412.05673 (v3),
    https://arxiv.org/abs/2412.05673. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ public import Papers.arxiv_2412_05673.Defs
 
 This module defines the linear data-generating process, block-Toeplitz predictor covariance,
 curvature expectation function, finite-sample stationarity and $\sigma$-algebra filtrations, and
-high-dimensional regularity assumptions for `arXiv:2412.05673v1`:
+high-dimensional regularity assumptions for `arXiv:2412.05673v3`:
 
 * `stackPredictors`, `blockToeplitzCov`, `linearModelResponse`, `sphCurvatureExpectation`
 * `finPastSigma`, `finFutureSigma`, `IsFiniteStationary`
@@ -48,7 +48,7 @@ high-dimensional regularity assumptions for `arXiv:2412.05673v1`:
 
 ## Source correspondence
 
-* `paper_arxiv.tex` (`arXiv:2412.05673v1`):
+* `paper_arxiv.tex` (`arXiv:2412.05673v3`):
   Eq. (11) and Assumptions A1–A5 and B1–B4 (lines 373–557).
 
 ## Formalization notes

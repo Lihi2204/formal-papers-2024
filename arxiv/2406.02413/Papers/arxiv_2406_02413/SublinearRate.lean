@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Quoc Tran-Dinh, "Variance-Reduced Fast
-   Krasnoselkii-Mann Methods for Finite-Sum Root-Finding Problems", arXiv:2406.02413 (v1),
+   Krasnoselkii-Mann Methods for Finite-Sum Root-Finding Problems", arXiv:2406.02413 (v4),
    https://arxiv.org/abs/2406.02413. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,14 +34,16 @@ complexity of `(VFKM)` (`th:AVFR4NE_convergence`).
 
 ## Source correspondence
 
-- `AVFR4NE_MOR2025_V1.tex` (`arXiv:2406.02413v1`), `th:AVFR4NE_convergence`,
+- `AVFR4NE_MOR2025_R2.tex` (`arXiv:2406.02413v4`), `th:AVFR4NE_convergence`,
   `le:lower_bounding_Ec_0`, `le:AVFR4NE_key_bound_of_Wk`, and `le:AVFR4NE_auxiliary_lemma2`.
 
 ## Formalization notes
 
-- In `le:AVFR4NE_auxiliary_lemma2`, the source proof divides by `k` to assume
-  `(r + 1) * L * β < 1`, which is not implied by `β < betaBarSublinear`; here we give an
-  unconditional proof valid for all `0 < β ≤ L⁻¹`.
+- In `arXiv:2406.02413v4`, the proof of `le:AVFR4NE_auxiliary_lemma2` checks
+  `(r + 1) * L * β < 1` using the `1 / ((r + 1) * L)` branch of `eq:AVFR4NE_constants` (which is
+  not implied by the un-capped `β < betaBarSublinear` when `θ + θHat` is small). Here we give an
+  unconditional proof valid for all `0 < β ≤ L⁻¹`, which enables using the un-capped
+  `betaBarSublinear` threshold in `th_AVFR4NE_convergence` and downstream complexity results.
 - In `le:AVFR4NE_key_bound_of_Wk`, `v^0 = 0` at `k = 0` since `γ₀ = 0` and `θ₀ = 0`, so
   `W_0 = 0` a.s., which trivially satisfies the upper bound used in `C₁`.
 -/

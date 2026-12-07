@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: K. Mahesh Krishna, "Functional
-   Delsarte-Goethals-Seidel-Kabatianskii-Levenshtein-Pfender Bound", arXiv:2411.05047 (v1),
-   https://arxiv.org/abs/2411.05047v1. Original paper copyright (c) 2025 the author(s), licensed
+   Delsarte-Goethals-Seidel-Kabatianskii-Levenshtein-Pfender Bound", arXiv:2411.05047 (v2),
+   https://arxiv.org/abs/2411.05047v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -55,7 +55,7 @@ discrete-image bounds and achieve exact equality `2 * d = (φ 1 + c) / c = 1 / c
 
 ## Source correspondence
 
-Read against `CODES.tex` (`arXiv:2411.05047v1`), Section 1 (Theorem 1.4) and Section 2
+Read against `CODES.tex` (`arXiv:2411.05047v2`), Section 1 (Theorem 1.4) and Section 2
 (Definition 2.2, Theorem 2.8, and Theorem 2.9, lines 311–329).
 
 ## Formalization Notes

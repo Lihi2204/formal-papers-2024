@@ -1,5 +1,7 @@
 # A notion of homotopy for directed graphs and their flag complexes
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`, `module` system) of Thomas Chaplin, Heather A. Harrington, and Ulrike Tillmann, *"A notion of homotopy for directed graphs and their flag complexes"*. All declarations live in `namespace Papers.arxiv_2411_04572` and are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

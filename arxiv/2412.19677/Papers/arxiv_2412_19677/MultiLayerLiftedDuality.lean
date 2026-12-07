@@ -20,16 +20,16 @@ import Mathlib.Probability.Moments.IntegrableExpMul
 
 Formalizes the `(d + 2)`-layer partially lifted constant-radius slice minimax functionals
 `fRpLiftedMultiAtRBall` and `fRdLiftedMultiAtRBall`, dual potentials `liftedDualPotMulti` and
-`phiBar0_MultiScaledBall`, slice compactness, Lipschitz regularity, MGF integrability, lifted
+`phiBar0MultiScaledBall`, slice compactness, Lipschitz regularity, MGF integrability, lifted
 Gordon comparison, and multi-radius grid bridge to typical injectivity from Mihailo Stojnic,
 *"Deep ReLU networks -- injectivity capacity upper bounds"*, `arXiv:2412.19677v1` (Section 4.2).
 
 ## Source Correspondence
 
 - `fRpLiftedMultiAtRBall`, `fRdLiftedMultiAtRBall`, `liftedDualPotMulti`,
-  `phiBar0_MultiScaledBall`: Multi-layer `(eq:plta16)` and `(eq:plhrd6)`.
+  `phiBar0MultiScaledBall`: Multi-layer `(eq:plta16)` and `(eq:plhrd6)`.
 - `integral_exp_neg_fRpLiftedMultiAtRBall_le`,
-  `isTypicallyInjectiveByMode_multi_of_phiBar0_MultiScaledBall_pos`: Multi-layer Theorem 2.
+  `isTypicallyInjectiveByMode_multi_of_phiBar0_MultiScaledBall_pos`: Multi-layer Theorem 3.
 -/
 
 namespace Papers.arxiv_2412_19677
@@ -103,17 +103,17 @@ theorem liftedDualPotMulti_def (mode : InjectivityMode) {d : ℕ} (R : Fin (d + 
 
 /-- Asymptotic `(d + 2)`-layer partially lifted random dual potential `φ̄₀(c₃)` over
 normalized hidden-layer radii `0 < r_i ≤ R_i`. -/
-noncomputable def phiBar0_MultiScaledBall (mode : InjectivityMode) {d : ℕ}
+noncomputable def phiBar0MultiScaledBall (mode : InjectivityMode) {d : ℕ}
     (R : Fin (d + 2) → ℝ) (m : ℕ → Fin (d + 3) → ℕ) (c₃ : ℝ) : ℝ :=
   sInf {val : ℝ | ∃ rHid : Fin (d + 1) → ℝ, (∀ i, 0 < rHid i ∧ rHid i ≤ R i.castSucc) ∧
     val = limUnder atTop (liftedDualPotMulti mode R c₃ rHid m)}
 
-/-- Unfolding lemma for `phiBar0_MultiScaledBall`. -/
+/-- Unfolding lemma for `phiBar0MultiScaledBall`. -/
 theorem phiBar0_MultiScaledBall_def (mode : InjectivityMode) {d : ℕ} (R : Fin (d + 2) → ℝ)
-    (m : ℕ → Fin (d + 3) → ℕ) (c₃ : ℝ) : phiBar0_MultiScaledBall mode R m c₃ =
+    (m : ℕ → Fin (d + 3) → ℕ) (c₃ : ℝ) : phiBar0MultiScaledBall mode R m c₃ =
       sInf {val : ℝ | ∃ rHid : Fin (d + 1) → ℝ, (∀ i, 0 < rHid i ∧ rHid i ≤ R i.castSucc) ∧
         val = limUnder atTop (liftedDualPotMulti mode R c₃ rHid m)} := by
-  unfold phiBar0_MultiScaledBall; rfl
+  unfold phiBar0MultiScaledBall; rfl
 
 /-- Constant-active-radii slice of `outerSetMulti` for `(d + 2)`-layer lifted Gordon comparison.
 -/
@@ -766,7 +766,7 @@ theorem isTypicallyInjectiveByMode_multi_of_liftedDualPotMulti_pos (mode : Injec
       hprop (tendsto_measureReal_fRpMultiBall_gt_of_liftedDualPotMulti mode hα hR0 hRsucc hc₃ hφ
         hprop hlift))
 
-/-- Multi-layer Theorem 2 primal probability implication: if `0 < phiBar0_MultiScaledBall` and
+/-- Multi-layer Theorem 3 primal probability implication: if `0 < phiBar0MultiScaledBall` and
 `liftedDualPotMulti` converges for every `rHid ∈ (0, R]`, then `ℙ(0 < fRpMulti) → 1`. -/
 theorem tendsto_measureReal_fRpMulti_pos_of_phiBar0_MultiScaledBall_pos (mode : InjectivityMode)
     {d : ℕ} {α : Fin (d + 3) → ℝ} {R : Fin (d + 2) → ℝ} (hα : ∀ j, 0 < α j)
@@ -776,10 +776,10 @@ theorem tendsto_measureReal_fRpMulti_pos_of_phiBar0_MultiScaledBall_pos (mode : 
     {c₃ : ℝ} (hc₃ : 0 < c₃) {m : ℕ → Fin (d + 3) → ℕ} (hprop : IsProportionalRegime m α)
     (hconv : ∀ rHid : Fin (d + 1) → ℝ, (∀ i, 0 < rHid i ∧ rHid i ≤ R i.castSucc) →
       ∃ L : ℝ, Tendsto (liftedDualPotMulti mode R c₃ rHid m) atTop (𝓝 L))
-    (hphi : 0 < phiBar0_MultiScaledBall mode R m c₃) :
+    (hphi : 0 < phiBar0MultiScaledBall mode R m c₃) :
     Tendsto (fun n ↦ (matrixChainMeasure (m n) (fun _ ↦ 1)).real
       {W | 0 < fRpMulti mode (m n) W}) atTop (nhds 1) := by
-  let φ := phiBar0_MultiScaledBall mode R m c₃
+  let φ := phiBar0MultiScaledBall mode R m c₃
   have hS_bdd : BddBelow {val | ∃ rHid : Fin (d + 1) → ℝ,
       (∀ i, 0 < rHid i ∧ rHid i ≤ R i.castSucc) ∧
       val = limUnder atTop (liftedDualPotMulti mode R c₃ rHid m)} := by
@@ -794,8 +794,8 @@ theorem tendsto_measureReal_fRpMulti_pos_of_phiBar0_MultiScaledBall_pos (mode : 
     exact csInf_le hS_bdd ⟨rHid, hr, rfl⟩
   exact (hL.eventually (lt_mem_nhds (by linarith : 3 * φ / 4 < L))).mono fun _ h ↦ h.le
 
-/-- **Multi-Layer Partially Lifted Random Duality Theorem (Theorem 2 at depth `d + 2`)**: if
-`0 < phiBar0_MultiScaledBall` with convergent `liftedDualPotMulti` and a typically injective
+/-- **Multi-Layer Partially Lifted Random Duality Theorem (Theorem 3 at depth `d + 2`)**: if
+`0 < phiBar0MultiScaledBall` with convergent `liftedDualPotMulti` and a typically injective
 `(d + 1)`-layer prefix, then the `(d + 2)`-layer Gaussian ReLU network is typically injective in
 `mode`. -/
 theorem isTypicallyInjectiveByMode_multi_of_phiBar0_MultiScaledBall_pos (mode : InjectivityMode)
@@ -807,7 +807,7 @@ theorem isTypicallyInjectiveByMode_multi_of_phiBar0_MultiScaledBall_pos (mode : 
     (hPrev : IsTypicallyInjectiveByMode mode (fun n j ↦ m n j.castSucc))
     (hconv : ∀ rHid : Fin (d + 1) → ℝ, (∀ i, 0 < rHid i ∧ rHid i ≤ R i.castSucc) →
       ∃ L : ℝ, Tendsto (liftedDualPotMulti mode R c₃ rHid m) atTop (𝓝 L))
-    (hphi : 0 < phiBar0_MultiScaledBall mode R m c₃) :
+    (hphi : 0 < phiBar0MultiScaledBall mode R m c₃) :
     IsTypicallyInjectiveByMode mode m :=
   isTypicallyInjectiveByMode_succ_of_fRpMulti_pos mode ((isProportionalRegime_iff m α).mp hprop).1
     hPrev (tendsto_measureReal_fRpMulti_pos_of_phiBar0_MultiScaledBall_pos mode hα hR0 hRsucc hc₃

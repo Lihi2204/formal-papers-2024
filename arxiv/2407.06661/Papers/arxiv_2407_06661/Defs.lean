@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kaïs Ammari, Eric Bonnetier, Alessandro
    Duca, "Networks of sign-changing metamaterials: existence and spectral properties",
-   arXiv:2407.06661 (v1), https://arxiv.org/abs/2407.06661. Original paper copyright (c) 2024
+   arXiv:2407.06661 (v2), https://arxiv.org/abs/2407.06661. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (Section 5; see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.Analysis.InnerProductSpace.LaxMilgram
 
 This module defines the Hilbert product and vertex-transmission Sobolev spaces on star-shaped,
 two-edge tadpole, and three-edge tadpole metric graphs together with the general $T$-coercive
-Lax--Milgram theorem underlying Ammari--Bonnetier--Duca (`arXiv:2407.06661v1`).
+Lax--Milgram theorem underlying Ammari--Bonnetier--Duca (`arXiv:2407.06661v2`).
 
 ## Main declarations
 

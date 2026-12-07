@@ -22,7 +22,7 @@ Formalization of Section 2 of `arXiv:2412.15142v1` under standard Lean axioms.
 
 ## Main declarations
 
-- Section 2.1 (`\label{sec:SSP}`, `\eqref{rkSO}`, `\eqref{rkSSP}`): `shuOsherCoeff`,
+- Section 2.1 (Eq. (5), Eq. (6)): `shuOsherCoeff`,
   `shuOsherToButcher`, `shuOsher_to_butcher_isStageSolution`, `shuOsherStages_final_eq_stageOut`,
   `ssp_shuOsher_convex`, `isSSPTableau`, `explicit_ssp_effective_coeff_le_one`,
   `forwardEulerTableau_isSSP_one`, `shuOsherRK3_ssp_preserved`, `explicit_ssp_rk_order_le_four`.

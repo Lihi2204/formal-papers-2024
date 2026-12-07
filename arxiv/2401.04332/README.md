@@ -1,7 +1,9 @@
-# Mix-GENEO: Multiparameter Persistent Homology for Digital Images (`arXiv:2401.04332v1`)
+# Mix-GENEO: Multiparameter Persistent Homology for Digital Images (`arXiv:2401.04332v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of *Mix-GENEO: A Flexible Filtration for Multiparameter Persistent Homology
-Detects Digital Images* (`arXiv:2401.04332v1`) and two general reusable `PaperLib` algebraic
+Detects Digital Images* (`arXiv:2401.04332v3`) and two general reusable `PaperLib` algebraic
 topology modules, proved entirely under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`) with zero unproved axioms or hypotheses.
 
@@ -9,15 +11,15 @@ topology modules, proved entirely under standard Lean axioms (`propext`, `Classi
 
 Source paper: Jiaxing He, Bingzhe Hou, Tieru Wu, and Yue Xin,
 *Mix-GENEO: A Flexible Filtration for Multiparameter Persistent Homology Detects Digital Images*,
-`arXiv:2401.04332v1` (`sn-article_Mix.tex`).
+`arXiv:2401.04332v3` (`sn-article_Mix.tex`).
 
-The items below record compiled-source statements in `arXiv:2401.04332v1` that require refined
+The items below record compiled-source statements in `arXiv:2401.04332v3` that require refined
 hypotheses, codomain typing, or index sets together with their verified counterexamples and repairs
 in Lean 4.
 
 ### 1. Vanishing $L^1$ Norm in the Radial Kernel Parameter Set $S$ (Section 3.2, lines 478–484)
 
-- **Source location**: `sn-article_Mix.tex` (`arXiv:2401.04332v1`), Section 3.2
+- **Source location**: `sn-article_Mix.tex` (`arXiv:2401.04332v3`), Section 3.2
   ("Representation on Discrete Function Spaces"), lines 478–484.
 - **Statement as written**: For an integer $k \ge 1$, the parameter set $S \subset \mathbb{R}^{2k}$
   is defined by $\sum_{j=1}^k a_j^2 = \sum_{j=1}^k \tau_j^2$ (line 478), the radial kernel is set
@@ -38,7 +40,7 @@ in Lean 4.
 
 ### 2. Codomain Support of the Radial Convolutional Operator $F_p^i$ (Section 3.2, lines 481–484)
 
-- **Source location**: `sn-article_Mix.tex` (`arXiv:2401.04332v1`), Section 3.2,
+- **Source location**: `sn-article_Mix.tex` (`arXiv:2401.04332v3`), Section 3.2,
   lines 481–484.
 - **Statement as written**: Lines 481–484 state that for every continuous map
   $\varphi : \mathbb{R}^2 \to \mathbb{R}$ with compact support, the normalized convolution
@@ -60,7 +62,7 @@ in Lean 4.
 
 ### 3. Four-Vertex Square Maximum in Algorithm 1 Face Births (Section 4.1, Algorithm 1 , lines 659–664)
 
-- **Source location**: `sn-article_Mix.tex` (`arXiv:2401.04332v1`), Section 4.1
+- **Source location**: `sn-article_Mix.tex` (`arXiv:2401.04332v3`), Section 4.1
   ("Generating Bifiltrations on Digital Images"), Algorithm 1, lines 659–664.
 - **Statement as written**: For a unit square $\{v_i, v_j, v_k, v_s\}$ subdivided along the
   diagonal $e_{ik}$ into two $2$-simplices $f_{ijk}$ and $f_{isk}$, lines 659–664 assign to both
@@ -96,7 +98,7 @@ in Lean 4.
 - **Title**: *Mix-GENEO: A Flexible Filtration for Multiparameter Persistent Homology Detects Digital Images*
 - **Author(s)**: Jiaxing He, Bingzhe Hou, Tieru Wu, Yue Xin
 - **Copyright**: Copyright © 2024 Jiaxing He, Bingzhe Hou, Tieru Wu, Yue Xin (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2401.04332 (`arXiv:2401.04332v1`); arXiv cs.CV (2024)
+- **Source**: https://arxiv.org/abs/2401.04332 (`arXiv:2401.04332v3`); arXiv cs.CV (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -105,7 +107,7 @@ in Lean 4.
 
 All formalizable mathematical definitions, constructions, lemmas, propositions, theorems,
 corollaries, algorithms, and exact discrete homology computations in Sections 1–4.1 of
-`sn-article_Mix.tex` (`arXiv:2401.04332v1`) are proved under
+`sn-article_Mix.tex` (`arXiv:2401.04332v3`) are proved under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), including the background
 stability theorems of Lesnick (interleaving distance) and Vipond (multiparameter persistence
 landscapes) and Zomorodian's lower-/upper-star filtrations. Section 4.2 reports empirical MNIST

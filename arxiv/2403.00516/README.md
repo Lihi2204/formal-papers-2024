@@ -1,5 +1,7 @@
 # Extensions of Braid Group Representations to the Monoid of Singular Braids
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **arXiv:2403.00516v1** (*Extensions of braid group representations to the monoid of singular braids*, by Valeriy G. Bardakov, Nafaa Chbili, and Tatyana A. Kozlovskaya), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

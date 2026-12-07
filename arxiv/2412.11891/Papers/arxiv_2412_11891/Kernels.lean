@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dongxiao Zhao, Hussein Aluie, "Calculating
-   Spectra by Sequential High-Pass Filtering", arXiv:2412.11891 (v1),
-   https://arxiv.org/abs/2412.11891v1. Original paper copyright (c) 2024 the author(s), licensed
+   Spectra by Sequential High-Pass Filtering", arXiv:2412.11891 (v2),
+   https://arxiv.org/abs/2412.11891v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -29,7 +29,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Integral
 /-!
 # High-Order Filtering Kernels and Fourier Moments
 
-Formalization of Section 3.1 and Section 3.2 of Zhao and Aluie (arXiv:2412.11891v1), covering the
+Formalization of Section 3.1 and Section 3.2 of Zhao and Aluie (arXiv:2412.11891v2), covering the
 one-dimensional kernel Fourier transform, rapid spatial decay, the moments-derivatives relation,
 vanishing odd moments of even kernels, $p$-th order filtering kernels, the Taylor remainder
 factorization $\widehat{G}(k) = 1 + k^{p+1}\phi(k)$, and concrete 1st-order and 3rd-order kernels

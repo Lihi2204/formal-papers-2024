@@ -1,11 +1,13 @@
-# Random Features Approximation for Control-Affine Systems (`arXiv:2406.06514v1`)
+# Random Features Approximation for Control-Affine Systems (`arXiv:2406.06514v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Complete Lean 4 formalization under standard Lean axioms of the mathematical definitions,
 theorems, propositions, lemmas, and appendix derivations in:
 
 - **Paper**: *Random Features Approximation for Control-Affine Systems*
 - **Authors**: Kimia Kazemian, Yahya Sattar, Sarah Dean
-- **Identifier**: `arXiv:2406.06514v1` (`cs.LG`, `cs.SY`, `eess.SY`, `math.OC`, `stat.ML`)
+- **Identifier**: `arXiv:2406.06514v2` (`cs.LG`, `cs.SY`, `eess.SY`, `math.OC`, `stat.ML`)
 - **Compiled source**: `root.tex`
 
 ## Source & Attribution
@@ -13,7 +15,7 @@ theorems, propositions, lemmas, and appendix derivations in:
 - **Title**: *Random Features Approximation for Control-Affine Systems*
 - **Author(s)**: Kimia Kazemian, Yahya Sattar, Sarah Dean
 - **Copyright**: Copyright © 2024 Kimia Kazemian, Yahya Sattar, Sarah Dean (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2406.06514 (`arXiv:2406.06514v1`); arXiv cs.LG (2024)
+- **Source**: https://arxiv.org/abs/2406.06514 (`arXiv:2406.06514v2`); arXiv cs.LG (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -137,7 +139,7 @@ All declarations are scoped inside `namespace Papers.arxiv_2406_06514` and re-ex
 ## Formalization Notes
 
 The following mathematical discrepancies appear in the compiled LaTeX source
-(`root.tex`, `arXiv:2406.06514v1`) and are documented alongside
+(`root.tex`, `arXiv:2406.06514v2`) and are documented alongside
 machine-checked counterexamples and corrected statements in `Papers/arxiv_2406_06514/`:
 
 1. **Gaussian Spectral Variance Scaling in Example 5 (, Section 2.2, `root.tex:345–346`)**:

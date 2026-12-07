@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 This module provides compiling Lean 4 counterexamples on genuine carriers (`ZMod p`,
 `belowParabola`, `belowOrOnParabola`, `nonZeroSquares`, `sizeConst`, `kissSomlaiSet`,
 `IsSpecialDirection`) for four minor statement and proof discrepancies in Sam Adriaensen and
-Zsuzsa Weiner, *"Points below a parabola in affine planes of prime order"* (`arXiv:2411.19202v1`),
+Zsuzsa Weiner, *"Points below a parabola in affine planes of prime order"* (`arXiv:2411.19202v2`),
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. `not_kissSomlaiThreeSpecialDirectionsClassification_five` and

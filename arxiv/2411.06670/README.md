@@ -1,5 +1,7 @@
 # A Note on the Macías Topology (`arXiv:2411.06670`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Jhixon Macías and Reyes Ortiz, *"A note on the Macías topology"* (`arXiv:2411.06670`, 2025-06-26; source `mtii.tex`).
 
 ## Scope & Overview
@@ -73,7 +75,7 @@ The notes below record five statement discrepancies identified in the compiled L
 
 - **Title**: *A note on the Macías topology*
 - **Authors**: Jhixon Macías, Reyes Ortiz
-- **Source**: [https://arxiv.org/abs/2411.06670](https://arxiv.org/abs/2411.06670) (`arXiv:2411.06670`, 2025-06-26; source file `mtii.tex`)
+- **Source**: [https://arxiv.org/abs/2411.06670](https://arxiv.org/abs/2411.06670) (`arXiv:2411.06670v2`, 2025-06-26; source file `mtii.tex`)
 - **Copyright**: Copyright © 2025 Jhixon Macías, Reyes Ortiz (retained under license).
 - **License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/); full legal code at [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Disclaimer of warranties**: In accordance with Section 5 of `CC BY 4.0` ([https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)), the original work and this adaptation are provided as-is without warranties of any kind.

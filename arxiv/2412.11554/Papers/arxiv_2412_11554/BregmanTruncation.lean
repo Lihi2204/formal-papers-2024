@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sungdong Lee, Joshua Bang, Youngrae Kim,
    Hyungwon Choi, Sang-Yun Oh, Joong-Ho Won, "Learning Massive-scale Partial Correlation
-   Networks in Clinical Multi-omics Studies with HP-ACCORD", arXiv:2412.11554 (v1),
+   Networks in Clinical Multi-omics Studies with HP-ACCORD", arXiv:2412.11554 (v4),
    https://arxiv.org/abs/2412.11554. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ This module formalizes the quadratic truncation operator `quadTrunc`, explicit r
 convexity constants (`rscTruncLevel`, `rscKappa`, `rscC0`, `rscC1`, `rscC2`), deterministic
 Bregman remainder lower bounds on the restricted cone and from unit-sphere truncated forms, and
 sub-Gaussian coordinate/moment/covariance positive-definiteness helpers from Section 4.1 and
-Supplement A.4 of arXiv:2412.11554v1, using standard Lean axioms.
+Supplement A.4 of arXiv:2412.11554v4, using standard Lean axioms.
 -/
 
 public section

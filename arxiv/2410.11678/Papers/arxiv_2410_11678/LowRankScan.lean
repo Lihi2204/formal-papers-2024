@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Erica Bertolini, Hyungrok Kim, "Strings as
-   Hyper-Fractons", arXiv:2410.11678 (v1), https://arxiv.org/abs/2410.11678, DOI:
+   Hyper-Fractons", arXiv:2410.11678 (v3), https://arxiv.org/abs/2410.11678, DOI:
    https://doi.org/10.1007/JHEP10(2025)058. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -15,21 +15,21 @@ public import Papers.arxiv_2410_11678.LowRankTowers
 /-!
 # Intrinsic Low-Rank Gauss Kernels and Hyper-Fractonic Classification
 
-This module completes Section 4.3 (`Table 2` / `\label{table:low_rank}` and `eqs. (43a)–(43b)`) of
-Erica Bertolini and Hyungrok Kim, *"Strings as Hyper-Fractons"* (`arXiv:2410.11678v1`), proved
+This module completes Section 4.3 (`Table 2` and `eqs. (64)–(65)`) of
+Erica Bertolini and Hyungrok Kim, *"Strings as Hyper-Fractons"* (`arXiv:2410.11678v3`), proved
 under standard Lean axioms (re-exporting `LowRankOps` and `LowRankTowers`):
 
-* `Papers.arxiv_2410_11678.table2Kernel_scalarGrad`, `table2Kernel_scalarLaplacian`,
-  `table2Kernel_scalarTracelessHessian`, `table2Kernel_vectorCurl`,
-  `table2Kernel_vectorTracelessSym`, `table2Kernel_vectorLaplacian`,
-  `table2Kernel_vectorTracelessDiv`, `table2Kernel_vectorTracelessSym2`, and
-  `table2Kernel_vectorHook`, with `gaussLawOp_table2Kernel_*` bridge theorems.
+* `Papers.arxiv_2410_11678.table2KernelScalarGrad`, `table2KernelScalarLaplacian`,
+  `table2KernelScalarTracelessHessian`, `table2KernelVectorCurl`,
+  `table2KernelVectorTracelessSym`, `table2KernelVectorLaplacian`,
+  `table2KernelVectorTracelessDiv`, `table2KernelVectorTracelessSym2`, and
+  `table2KernelVectorHook`, with `gaussLawOp_table2Kernel_*` bridge theorems.
 * `Papers.arxiv_2410_11678.not_isHyperFractonic_table2Kernel_vectorHook_of_le_two` and
   `table2_all_hyperFractonic`: dimension sharpness ($d \le 2$) for the $(2,1)$ hook kernel and
   `IsHyperFractonic` classification of all nine non-Maxwell kernels in dimension $d \ge 3$.
 * `Papers.arxiv_2410_11678.reducible_double_div_decomp`: trace-traceless decomposition
   $\partial_i \partial_j E^j = \frac{1}{d}\Delta E_i + \partial^{\langle i}\partial^{j\rangle} E_j$
-  (`eqs. (43a)–(43b)`, `forme-frattoniche2.tex`, lines 432–469). Source discrepancies: None.
+  (`eqs. (64)–(65)`, `forme-frattoniche2.tex`, lines 432–469). Source discrepancies: None.
 -/
 
 public section
@@ -41,27 +41,27 @@ namespace Papers.arxiv_2410_11678
 /-! ### 3. Intrinsic `GaussKernel` realizations and `IsHyperFractonic` classification -/
 
 /-- Intrinsic `GaussKernel` for $\partial^i E = \rho^i$ (`Fin 1 → ℝ` to `Fin d → ℝ`). -/
-def table2Kernel_scalarGrad (d : ℕ) : GaussKernel d 1 1 d :=
+def table2KernelScalarGrad (d : ℕ) : GaussKernel d 1 1 d :=
   fun idx a _ ↦ if idx 0 = a then 1 else 0
 
 @[simp]
 theorem table2Kernel_scalarGrad_apply (d : ℕ) (idx : Fin 1 → Fin d) (a : Fin d) (A : Fin 1) :
-    table2Kernel_scalarGrad d idx a A = if idx 0 = a then 1 else 0 := by
-  unfold table2Kernel_scalarGrad; rfl
+    table2KernelScalarGrad d idx a A = if idx 0 = a then 1 else 0 := by
+  unfold table2KernelScalarGrad; rfl
 
 /-- Intrinsic `GaussKernel` for $\Delta E = \rho$ (`Fin 1 → ℝ` to `Fin 1 → ℝ`). -/
-def table2Kernel_scalarLaplacian (d : ℕ) : GaussKernel d 2 1 1 :=
+def table2KernelScalarLaplacian (d : ℕ) : GaussKernel d 2 1 1 :=
   laplacianFactoredKernel 1 (fun _ _ _ ↦ 1)
 
 @[simp]
 theorem table2Kernel_scalarLaplacian_apply (d : ℕ) (idx : Fin 2 → Fin d) (a A : Fin 1) :
-    table2Kernel_scalarLaplacian d idx a A = if idx 0 = idx 1 then 1 else 0 := by
-  unfold table2Kernel_scalarLaplacian
+    table2KernelScalarLaplacian d idx a A = if idx 0 = idx 1 then 1 else 0 := by
+  unfold table2KernelScalarLaplacian
   simp [laplacianFactoredKernel_succ, laplacianFactoredKernel_zero, laplacianStepKernel_apply]
 
 /-- Intrinsic `GaussKernel` for $\partial^{\langle i}\partial^{j\rangle} E = \rho^{ij}$ valued in
 `Module.finrank ℝ (tracelessSymTensor d 2)` coordinates. -/
-noncomputable def table2Kernel_scalarTracelessHessian (d : ℕ) :
+noncomputable def table2KernelScalarTracelessHessian (d : ℕ) :
     GaussKernel d 2 1 (Module.finrank ℝ (tracelessSymTensor d 2)) :=
   fun idx a _ ↦
     subrepCoordEquiv (tracelessSymTensor d 2)
@@ -70,14 +70,14 @@ noncomputable def table2Kernel_scalarTracelessHessian (d : ℕ) :
 @[simp]
 theorem table2Kernel_scalarTracelessHessian_apply (d : ℕ) (idx : Fin 2 → Fin d)
     (a : Fin (Module.finrank ℝ (tracelessSymTensor d 2))) (A : Fin 1) :
-    table2Kernel_scalarTracelessHessian d idx a A =
+    table2KernelScalarTracelessHessian d idx a A =
       subrepCoordEquiv (tracelessSymTensor d 2)
         ⟨tracelessSym2 d (Pi.single idx 1), tracelessSym2_mem_tracelessSymTensor d _⟩ a := by
-  unfold table2Kernel_scalarTracelessHessian; rfl
+  unfold table2KernelScalarTracelessHessian; rfl
 
 /-- Intrinsic `GaussKernel` for $\partial^{[i} E^{j]} = \rho^{ij}$ valued in
 `Module.finrank ℝ (altTensor d 2)` coordinates. -/
-noncomputable def table2Kernel_vectorCurl (d : ℕ) :
+noncomputable def table2KernelVectorCurl (d : ℕ) :
     GaussKernel d 1 d (Module.finrank ℝ (altTensor d 2)) :=
   fun idx a A ↦
     subrepCoordEquiv (altTensor d 2)
@@ -86,14 +86,14 @@ noncomputable def table2Kernel_vectorCurl (d : ℕ) :
 @[simp]
 theorem table2Kernel_vectorCurl_apply (d : ℕ) (idx : Fin 1 → Fin d)
     (a : Fin (Module.finrank ℝ (altTensor d 2))) (A : Fin d) :
-    table2Kernel_vectorCurl d idx a A =
+    table2KernelVectorCurl d idx a A =
       subrepCoordEquiv (altTensor d 2)
         ⟨antisymmetrize2 d (Pi.single ![idx 0, A] 1), antisymmetrize2_mem_altTensor d _⟩ a := by
-  unfold table2Kernel_vectorCurl; rfl
+  unfold table2KernelVectorCurl; rfl
 
 /-- Intrinsic `GaussKernel` for $\partial^{\langle i} E^{j\rangle} = \rho^{ij}$ valued in
 `Module.finrank ℝ (tracelessSymTensor d 2)` coordinates. -/
-noncomputable def table2Kernel_vectorTracelessSym (d : ℕ) :
+noncomputable def table2KernelVectorTracelessSym (d : ℕ) :
     GaussKernel d 1 d (Module.finrank ℝ (tracelessSymTensor d 2)) :=
   fun idx a A ↦
     subrepCoordEquiv (tracelessSymTensor d 2)
@@ -102,36 +102,36 @@ noncomputable def table2Kernel_vectorTracelessSym (d : ℕ) :
 @[simp]
 theorem table2Kernel_vectorTracelessSym_apply (d : ℕ) (idx : Fin 1 → Fin d)
     (a : Fin (Module.finrank ℝ (tracelessSymTensor d 2))) (A : Fin d) :
-    table2Kernel_vectorTracelessSym d idx a A =
+    table2KernelVectorTracelessSym d idx a A =
       subrepCoordEquiv (tracelessSymTensor d 2)
         ⟨tracelessSym2 d (Pi.single ![idx 0, A] 1),
           tracelessSym2_mem_tracelessSymTensor d _⟩ a := by
-  unfold table2Kernel_vectorTracelessSym; rfl
+  unfold table2KernelVectorTracelessSym; rfl
 
 /-- Intrinsic `GaussKernel` for $\Delta E^i = \rho^i$ (`Fin d → ℝ` to `Fin d → ℝ`). -/
-def table2Kernel_vectorLaplacian (d : ℕ) : GaussKernel d 2 d d :=
+def table2KernelVectorLaplacian (d : ℕ) : GaussKernel d 2 d d :=
   laplacianFactoredKernel 1 (fun _ a A ↦ if a = A then 1 else 0)
 
 @[simp]
 theorem table2Kernel_vectorLaplacian_apply (d : ℕ) (idx : Fin 2 → Fin d) (a A : Fin d) :
-    table2Kernel_vectorLaplacian d idx a A =
+    table2KernelVectorLaplacian d idx a A =
       if idx 0 = idx 1 then (if a = A then 1 else 0) else 0 := by
-  unfold table2Kernel_vectorLaplacian
+  unfold table2KernelVectorLaplacian
   simp [laplacianFactoredKernel_succ, laplacianFactoredKernel_zero, laplacianStepKernel_apply]
 
 /-- Intrinsic `GaussKernel` for $\partial^{\langle i}\partial^{j\rangle} E_j = \rho^i$
 (`Fin d → ℝ` to `Fin d → ℝ`). -/
-noncomputable def table2Kernel_vectorTracelessDiv (d : ℕ) : GaussKernel d 2 d d :=
+noncomputable def table2KernelVectorTracelessDiv (d : ℕ) : GaussKernel d 2 d d :=
   fun idx a A ↦ tracelessSym2 d (Pi.single idx 1) ![a, A]
 
 @[simp]
 theorem table2Kernel_vectorTracelessDiv_apply (d : ℕ) (idx : Fin 2 → Fin d) (a A : Fin d) :
-    table2Kernel_vectorTracelessDiv d idx a A = tracelessSym2 d (Pi.single idx 1) ![a, A] := by
-  unfold table2Kernel_vectorTracelessDiv; rfl
+    table2KernelVectorTracelessDiv d idx a A = tracelessSym2 d (Pi.single idx 1) ![a, A] := by
+  unfold table2KernelVectorTracelessDiv; rfl
 
 /-- Intrinsic `GaussKernel` for $\partial^{\langle i}\partial^j E^{k\rangle} = \rho^{ijk}$ valued
 in `Module.finrank ℝ (tracelessSymTensor d 3)` coordinates. -/
-noncomputable def table2Kernel_vectorTracelessSym2 (d : ℕ) :
+noncomputable def table2KernelVectorTracelessSym2 (d : ℕ) :
     GaussKernel d 2 d (Module.finrank ℝ (tracelessSymTensor d 3)) :=
   fun idx a A ↦
     subrepCoordEquiv (tracelessSymTensor d 3)
@@ -140,16 +140,16 @@ noncomputable def table2Kernel_vectorTracelessSym2 (d : ℕ) :
 @[simp]
 theorem table2Kernel_vectorTracelessSym2_apply (d : ℕ) (idx : Fin 2 → Fin d)
     (a : Fin (Module.finrank ℝ (tracelessSymTensor d 3))) (A : Fin d) :
-    table2Kernel_vectorTracelessSym2 d idx a A =
+    table2KernelVectorTracelessSym2 d idx a A =
       subrepCoordEquiv (tracelessSymTensor d 3)
         ⟨tracelessSym3 d (Pi.single ![idx 0, idx 1, A] 1), tracelessSym3_mem d _⟩ a := by
-  unfold table2Kernel_vectorTracelessSym2; rfl
+  unfold table2KernelVectorTracelessSym2; rfl
 
 /-- Intrinsic `GaussKernel` for
 $(Y_{\square^{\wedge 2}\vee\square})^{ijk}_{i'j'k'}
 \partial^{\langle i'}\partial^{j'\rangle} E^{k'} = \rho^{ijk}$ valued in
 `Module.finrank ℝ (irrepHookTensor d)` coordinates. -/
-noncomputable def table2Kernel_vectorHook (d : ℕ) :
+noncomputable def table2KernelVectorHook (d : ℕ) :
     GaussKernel d 2 d (Module.finrank ℝ (irrepHookTensor d)) :=
   fun idx a A ↦
     subrepCoordEquiv (irrepHookTensor d)
@@ -158,11 +158,11 @@ noncomputable def table2Kernel_vectorHook (d : ℕ) :
 @[simp]
 theorem table2Kernel_vectorHook_apply (d : ℕ) (idx : Fin 2 → Fin d)
     (a : Fin (Module.finrank ℝ (irrepHookTensor d))) (A : Fin d) :
-    table2Kernel_vectorHook d idx a A =
+    table2KernelVectorHook d idx a A =
       subrepCoordEquiv (irrepHookTensor d)
         ⟨hookProjector d (Pi.single ![idx 0, idx 1, A] 1),
           hookProjector_mem_irrepHookTensor d _⟩ a := by
-  unfold table2Kernel_vectorHook; rfl
+  unfold table2KernelVectorHook; rfl
 
 private lemma linearMap_tensor_coord_expand {d r nS : ℕ}
     (Φ : Tensor d r →ₗ[ℝ] (Fin nS → ℝ)) (T : Tensor d r) (a : Fin nS) :
@@ -220,11 +220,11 @@ private lemma sum_rank2_jet_coord {d nS : ℕ} (Φ : Tensor d 3 →ₗ[ℝ] (Fin
     fun ⟨A, idx⟩ ↦ rfl).trans ?_
   exact linearMap_tensor_coord_expand Φ _ a
 
-/-- `gaussLawOp` on `table2Kernel_scalarGrad` agrees with `lowRankOp_scalarGrad`. -/
+/-- `gaussLawOp` on `table2KernelScalarGrad` agrees with `lowRankOpScalarGrad`. -/
 theorem gaussLawOp_table2Kernel_scalarGrad (d : ℕ) (E : Space d → Fin 1 → ℝ)
     (x : Space d) (a : Fin d) :
-    gaussLawOp (table2Kernel_scalarGrad d) E x a =
-      lowRankOp_scalarGrad d (fun y ↦ E y 0) x a := by
+    gaussLawOp (table2KernelScalarGrad d) E x a =
+      lowRankOpScalarGrad d (fun y ↦ E y 0) x a := by
   simp only [gaussLawOp_apply, table2Kernel_scalarGrad_apply, Finset.univ_unique,
     Fin.default_eq_zero, Finset.sum_singleton, lowRankOp_scalarGrad_apply]
   rw [Finset.sum_eq_single (fun _ : Fin 1 ↦ a)]
@@ -234,11 +234,11 @@ theorem gaussLawOp_table2Kernel_scalarGrad (d : ℕ) (E : Space d → Fin 1 → 
     simp [h0]
   · intro hm; exact absurd (Finset.mem_univ _) hm
 
-/-- `gaussLawOp` on `table2Kernel_scalarLaplacian` agrees with `lowRankOp_scalarLaplacian`. -/
+/-- `gaussLawOp` on `table2KernelScalarLaplacian` agrees with `lowRankOpScalarLaplacian`. -/
 theorem gaussLawOp_table2Kernel_scalarLaplacian (d : ℕ) (E : Space d → Fin 1 → ℝ)
     (x : Space d) (a : Fin 1) :
-    gaussLawOp (table2Kernel_scalarLaplacian d) E x a =
-      lowRankOp_scalarLaplacian d (fun y ↦ E y 0) x := by
+    gaussLawOp (table2KernelScalarLaplacian d) E x a =
+      lowRankOpScalarLaplacian d (fun y ↦ E y 0) x := by
   let ePair : Fin d × Fin d ≃ (Fin 2 → Fin d) :=
     { toFun := fun ⟨i, j⟩ ↦ ![i, j]
       invFun := fun idx ↦ (idx 0, idx 1)
@@ -254,13 +254,13 @@ theorem gaussLawOp_table2Kernel_scalarLaplacian (d : ℕ) (E : Space d → Fin 1
   · intro j _ hji; simp [ePair, hji.symm]
   · intro hi; exact absurd (Finset.mem_univ i) hi
 
-/-- `gaussLawOp` on `table2Kernel_scalarTracelessHessian` evaluates `subrepCoordEquiv` on
-`lowRankOp_scalarTracelessHessian`. -/
+/-- `gaussLawOp` on `table2KernelScalarTracelessHessian` evaluates `subrepCoordEquiv` on
+`lowRankOpScalarTracelessHessian`. -/
 theorem gaussLawOp_table2Kernel_scalarTracelessHessian (d : ℕ) (E : Space d → Fin 1 → ℝ)
     (x : Space d) (a : Fin (Module.finrank ℝ (tracelessSymTensor d 2))) :
-    gaussLawOp (table2Kernel_scalarTracelessHessian d) E x a =
+    gaussLawOp (table2KernelScalarTracelessHessian d) E x a =
       subrepCoordEquiv (tracelessSymTensor d 2)
-        ⟨lowRankOp_scalarTracelessHessian d (fun y ↦ E y 0) x,
+        ⟨lowRankOpScalarTracelessHessian d (fun y ↦ E y 0) x,
           lowRankOp_scalarTracelessHessian_mem d (fun y ↦ E y 0) x⟩ a := by
   let Φ : Tensor d 2 →ₗ[ℝ] (Fin (Module.finrank ℝ (tracelessSymTensor d 2)) → ℝ) :=
     (subrepCoordEquiv (tracelessSymTensor d 2)).toLinearMap.comp
@@ -271,13 +271,13 @@ theorem gaussLawOp_table2Kernel_scalarTracelessHessian (d : ℕ) (E : Space d �
   refine (linearMap_tensor_coord_expand Φ _ a).trans (congrArg (fun w ↦ subrepCoordEquiv _ w a)
     (Subtype.ext (funext fun idx ↦ (lowRankOp_scalarTracelessHessian_apply _ _ _ idx).symm)))
 
-/-- `gaussLawOp` on `table2Kernel_vectorCurl` evaluates `subrepCoordEquiv` on
-`lowRankOp_vectorCurl`. -/
+/-- `gaussLawOp` on `table2KernelVectorCurl` evaluates `subrepCoordEquiv` on
+`lowRankOpVectorCurl`. -/
 theorem gaussLawOp_table2Kernel_vectorCurl (d : ℕ) (E : Space d → Fin d → ℝ)
     (x : Space d) (a : Fin (Module.finrank ℝ (altTensor d 2))) :
-    gaussLawOp (table2Kernel_vectorCurl d) E x a =
+    gaussLawOp (table2KernelVectorCurl d) E x a =
       subrepCoordEquiv (altTensor d 2)
-        ⟨lowRankOp_vectorCurl d E x, lowRankOp_vectorCurl_mem d E x⟩ a := by
+        ⟨lowRankOpVectorCurl d E x, lowRankOp_vectorCurl_mem d E x⟩ a := by
   let Φ : Tensor d 2 →ₗ[ℝ] (Fin (Module.finrank ℝ (altTensor d 2)) → ℝ) :=
     (subrepCoordEquiv (altTensor d 2)).toLinearMap.comp
       ((antisymmetrize2 d).codRestrict (altTensor d 2) (antisymmetrize2_mem_altTensor d))
@@ -285,13 +285,13 @@ theorem gaussLawOp_table2Kernel_vectorCurl (d : ℕ) (E : Space d → Fin d → 
   refine (sum_rank1_jet_coord Φ E x a).trans (congrArg (fun w ↦ subrepCoordEquiv _ w a)
     (Subtype.ext (funext fun idx ↦ (lowRankOp_vectorCurl_apply _ _ _ idx).symm)))
 
-/-- `gaussLawOp` on `table2Kernel_vectorTracelessSym` evaluates `subrepCoordEquiv` on
-`lowRankOp_vectorTracelessSym`. -/
+/-- `gaussLawOp` on `table2KernelVectorTracelessSym` evaluates `subrepCoordEquiv` on
+`lowRankOpVectorTracelessSym`. -/
 theorem gaussLawOp_table2Kernel_vectorTracelessSym (d : ℕ) (E : Space d → Fin d → ℝ)
     (x : Space d) (a : Fin (Module.finrank ℝ (tracelessSymTensor d 2))) :
-    gaussLawOp (table2Kernel_vectorTracelessSym d) E x a =
+    gaussLawOp (table2KernelVectorTracelessSym d) E x a =
       subrepCoordEquiv (tracelessSymTensor d 2)
-        ⟨lowRankOp_vectorTracelessSym d E x, lowRankOp_vectorTracelessSym_mem d E x⟩ a := by
+        ⟨lowRankOpVectorTracelessSym d E x, lowRankOp_vectorTracelessSym_mem d E x⟩ a := by
   let Φ : Tensor d 2 →ₗ[ℝ] (Fin (Module.finrank ℝ (tracelessSymTensor d 2)) → ℝ) :=
     (subrepCoordEquiv (tracelessSymTensor d 2)).toLinearMap.comp
       ((tracelessSym2 d).codRestrict (tracelessSymTensor d 2)
@@ -300,11 +300,11 @@ theorem gaussLawOp_table2Kernel_vectorTracelessSym (d : ℕ) (E : Space d → Fi
   refine (sum_rank1_jet_coord Φ E x a).trans (congrArg (fun w ↦ subrepCoordEquiv _ w a)
     (Subtype.ext (funext fun idx ↦ (lowRankOp_vectorTracelessSym_apply _ _ _ idx).symm)))
 
-/-- `gaussLawOp` on `table2Kernel_vectorLaplacian` agrees with `lowRankOp_vectorLaplacian`. -/
+/-- `gaussLawOp` on `table2KernelVectorLaplacian` agrees with `lowRankOpVectorLaplacian`. -/
 theorem gaussLawOp_table2Kernel_vectorLaplacian (d : ℕ) (E : Space d → Fin d → ℝ)
     (x : Space d) (a : Fin d) :
-    gaussLawOp (table2Kernel_vectorLaplacian d) E x a =
-      lowRankOp_vectorLaplacian d E x a := by
+    gaussLawOp (table2KernelVectorLaplacian d) E x a =
+      lowRankOpVectorLaplacian d E x a := by
   let ePair : Fin d × Fin d ≃ (Fin 2 → Fin d) :=
     { toFun := fun ⟨i, j⟩ ↦ ![i, j]
       invFun := fun idx ↦ (idx 0, idx 1)
@@ -324,11 +324,11 @@ theorem gaussLawOp_table2Kernel_vectorLaplacian (d : ℕ) (E : Space d → Fin d
     exact Finset.sum_eq_zero fun idx _ ↦ by simp [hAa.symm]
   · intro ha; exact absurd (Finset.mem_univ a) ha
 
-/-- `gaussLawOp` on `table2Kernel_vectorTracelessDiv` agrees with `lowRankOp_vectorTracelessDiv`. -/
+/-- `gaussLawOp` on `table2KernelVectorTracelessDiv` agrees with `lowRankOpVectorTracelessDiv`. -/
 theorem gaussLawOp_table2Kernel_vectorTracelessDiv (d : ℕ) (E : Space d → Fin d → ℝ)
     (x : Space d) (a : Fin d) :
-    gaussLawOp (table2Kernel_vectorTracelessDiv d) E x a =
-      lowRankOp_vectorTracelessDiv d E x a := by
+    gaussLawOp (table2KernelVectorTracelessDiv d) E x a =
+      lowRankOpVectorTracelessDiv d E x a := by
   simp only [gaussLawOp_apply, table2Kernel_vectorTracelessDiv_apply, iteratedPartial_fin2,
     lowRankOp_vectorTracelessDiv_apply]
   refine Finset.sum_congr rfl fun A _ ↦ ?_
@@ -338,13 +338,13 @@ theorem gaussLawOp_table2Kernel_vectorTracelessDiv (d : ℕ) (E : Space d → Fi
       map_smul' := fun c T ↦ by ext _; simp }
   exact linearMap_tensor_coord_expand Φ _ 0
 
-/-- `gaussLawOp` on `table2Kernel_vectorTracelessSym2` evaluates `subrepCoordEquiv` on
-`lowRankOp_vectorTracelessSym2`. -/
+/-- `gaussLawOp` on `table2KernelVectorTracelessSym2` evaluates `subrepCoordEquiv` on
+`lowRankOpVectorTracelessSym2`. -/
 theorem gaussLawOp_table2Kernel_vectorTracelessSym2 (d : ℕ) (E : Space d → Fin d → ℝ)
     (x : Space d) (a : Fin (Module.finrank ℝ (tracelessSymTensor d 3))) :
-    gaussLawOp (table2Kernel_vectorTracelessSym2 d) E x a =
+    gaussLawOp (table2KernelVectorTracelessSym2 d) E x a =
       subrepCoordEquiv (tracelessSymTensor d 3)
-        ⟨lowRankOp_vectorTracelessSym2 d E x, lowRankOp_vectorTracelessSym2_mem d E x⟩ a := by
+        ⟨lowRankOpVectorTracelessSym2 d E x, lowRankOp_vectorTracelessSym2_mem d E x⟩ a := by
   let Φ : Tensor d 3 →ₗ[ℝ] (Fin (Module.finrank ℝ (tracelessSymTensor d 3)) → ℝ) :=
     (subrepCoordEquiv (tracelessSymTensor d 3)).toLinearMap.comp
       ((tracelessSym3 d).codRestrict (tracelessSymTensor d 3) (tracelessSym3_mem d))
@@ -352,13 +352,13 @@ theorem gaussLawOp_table2Kernel_vectorTracelessSym2 (d : ℕ) (E : Space d → F
   refine (sum_rank2_jet_coord Φ E x a).trans (congrArg (fun w ↦ subrepCoordEquiv _ w a)
     (Subtype.ext (funext fun idx ↦ (lowRankOp_vectorTracelessSym2_apply _ _ _ idx).symm)))
 
-/-- `gaussLawOp` on `table2Kernel_vectorHook` evaluates `subrepCoordEquiv` on
-`lowRankOp_vectorHook`. -/
+/-- `gaussLawOp` on `table2KernelVectorHook` evaluates `subrepCoordEquiv` on
+`lowRankOpVectorHook`. -/
 theorem gaussLawOp_table2Kernel_vectorHook (d : ℕ) (E : Space d → Fin d → ℝ)
     (x : Space d) (a : Fin (Module.finrank ℝ (irrepHookTensor d))) :
-    gaussLawOp (table2Kernel_vectorHook d) E x a =
+    gaussLawOp (table2KernelVectorHook d) E x a =
       subrepCoordEquiv (irrepHookTensor d)
-        ⟨lowRankOp_vectorHook d E x, lowRankOp_vectorHook_mem d E x⟩ a := by
+        ⟨lowRankOpVectorHook d E x, lowRankOp_vectorHook_mem d E x⟩ a := by
   let Φ : Tensor d 3 →ₗ[ℝ] (Fin (Module.finrank ℝ (irrepHookTensor d)) → ℝ) :=
     (subrepCoordEquiv (irrepHookTensor d)).toLinearMap.comp
       ((hookProjector d).codRestrict (irrepHookTensor d) (hookProjector_mem_irrepHookTensor d))
@@ -367,10 +367,10 @@ theorem gaussLawOp_table2Kernel_vectorHook (d : ℕ) (E : Space d → Fin d → 
     (Subtype.ext (funext fun idx ↦
       (hookProjector_apply _ _ idx).trans (lowRankOp_vectorHook_apply _ _ _ idx).symm)))
 
-/-- Sharpness of $d \ge 3$ on the intrinsic hook kernel: for $d \le 2$, `table2Kernel_vectorHook d`
+/-- Sharpness of $d \ge 3$ on the intrinsic hook kernel: for $d \le 2$, `table2KernelVectorHook d`
 is not hyper-fractonic because `irrepHookTensor d = ⊥` has rank zero. -/
 theorem not_isHyperFractonic_table2Kernel_vectorHook_of_le_two {d : ℕ} (hd : d ≤ 2) :
-    ¬ IsHyperFractonic (table2Kernel_vectorHook d) := by
+    ¬ IsHyperFractonic (table2KernelVectorHook d) := by
   have hfin0 : Module.finrank ℝ (irrepHookTensor d) = 0 := by
     rw [irrepHookTensor_eq_bot_of_le_two hd, finrank_bot]
   intro hh
@@ -488,15 +488,15 @@ private lemma isHyperFractonic_subrep_coordPow {d k nR s : ℕ}
 for spatial dimension $d \ge 3$, every intrinsic `GaussKernel` in the low-rank enumeration other
 than `maxwellKernel d` satisfies `IsHyperFractonic`. -/
 theorem table2_all_hyperFractonic {d : ℕ} (hd : 3 ≤ d) :
-    IsHyperFractonic (table2Kernel_scalarGrad d) ∧
-    IsHyperFractonic (table2Kernel_scalarLaplacian d) ∧
-    IsHyperFractonic (table2Kernel_scalarTracelessHessian d) ∧
-    IsHyperFractonic (table2Kernel_vectorCurl d) ∧
-    IsHyperFractonic (table2Kernel_vectorTracelessSym d) ∧
-    IsHyperFractonic (table2Kernel_vectorLaplacian d) ∧
-    IsHyperFractonic (table2Kernel_vectorTracelessDiv d) ∧
-    IsHyperFractonic (table2Kernel_vectorTracelessSym2 d) ∧
-    IsHyperFractonic (table2Kernel_vectorHook d) := by
+    IsHyperFractonic (table2KernelScalarGrad d) ∧
+    IsHyperFractonic (table2KernelScalarLaplacian d) ∧
+    IsHyperFractonic (table2KernelScalarTracelessHessian d) ∧
+    IsHyperFractonic (table2KernelVectorCurl d) ∧
+    IsHyperFractonic (table2KernelVectorTracelessSym d) ∧
+    IsHyperFractonic (table2KernelVectorLaplacian d) ∧
+    IsHyperFractonic (table2KernelVectorTracelessDiv d) ∧
+    IsHyperFractonic (table2KernelVectorTracelessSym2 d) ∧
+    IsHyperFractonic (table2KernelVectorHook d) := by
   let i0 : Fin d := ⟨0, by omega⟩
   let i1 : Fin d := ⟨1, by omega⟩
   let i2 : Fin d := ⟨2, by omega⟩
@@ -533,8 +533,8 @@ theorem table2_all_hyperFractonic {d : ℕ} (hd : 3 ≤ d) :
     exact isHyperFractonic_laplacianFactoredKernel (by omega) le_rfl le_rfl _ fun _ _ _ _ ↦ rfl
   · -- Row 3: `scalarTracelessHessian`
     exact isHyperFractonic_subrep_coordPow (tracelessSymTensor d 2)
-      (table2Kernel_scalarTracelessHessian d)
-      (fun E x ↦ lowRankOp_scalarTracelessHessian d (fun y ↦ E y 0) x)
+      (table2KernelScalarTracelessHessian d)
+      (fun E x ↦ lowRankOpScalarTracelessHessian d (fun y ↦ E y 0) x)
       (fun E x ↦ lowRankOp_scalarTracelessHessian_mem d (fun y ↦ E y 0) x)
       (gaussLawOp_table2Kernel_scalarTracelessHessian d)
       i0 ![i0, i1] hwit_sym2
@@ -613,7 +613,7 @@ theorem table2_all_hyperFractonic {d : ℕ} (hd : 3 ≤ d) :
       have hint_aj : ∀ (a : Fin (Module.finrank ℝ (altTensor d 2))) (j : Fin L → Fin d),
           MeasureTheory.Integrable
             (fun x : Space d ↦
-              P j a * (coordMonomial j x * gaussLawOp (table2Kernel_vectorCurl d) E x a)) := by
+              P j a * (coordMonomial j x * gaussLawOp (table2KernelVectorCurl d) E x a)) := by
         intro a j
         have hmon_cont : Continuous (coordMonomial j) := by
           rw [coordMonomial_eq_polyToField]; exact (differentiable_polyToField _).continuous
@@ -624,10 +624,10 @@ theorem table2_all_hyperFractonic {d : ℕ} (hd : 3 ≤ d) :
       have hsum_j : ∀ a : Fin (Module.finrank ℝ (altTensor d 2)),
           (∑ j : Fin L → Fin d,
             ∫ x : Space d,
-              P j a * (coordMonomial j x * gaussLawOp (table2Kernel_vectorCurl d) E x a)) =
+              P j a * (coordMonomial j x * gaussLawOp (table2KernelVectorCurl d) E x a)) =
           ∫ x : Space d,
             ∑ j : Fin L → Fin d,
-              P j a * (coordMonomial j x * gaussLawOp (table2Kernel_vectorCurl d) E x a) :=
+              P j a * (coordMonomial j x * gaussLawOp (table2KernelVectorCurl d) E x a) :=
         fun a ↦ (MeasureTheory.integral_finsetSum Finset.univ fun j _ ↦ hint_aj a j).symm
       simp_rw [hsum_j]
       rw [← MeasureTheory.integral_finsetSum Finset.univ fun a _ ↦
@@ -636,34 +636,34 @@ theorem table2_all_hyperFractonic {d : ℕ} (hd : 3 ≤ d) :
           (∫ x : Space d,
             ∑ a : Fin (Module.finrank ℝ (altTensor d 2)),
               ∑ j : Fin L → Fin d,
-                P j a * (coordMonomial j x * gaussLawOp (table2Kernel_vectorCurl d) E x a)) =
+                P j a * (coordMonomial j x * gaussLawOp (table2KernelVectorCurl d) E x a)) =
           ∫ x : Space d,
             ∑ i : Fin d,
               partialDeriv d i (polyToField Hlift) x *
-                lowRankOp_vectorCurl d E x ![i, idxLast] := by
+                lowRankOpVectorCurl d E x ![i, idxLast] := by
         refine MeasureTheory.integral_congr_ae (Filter.Eventually.of_forall fun x ↦ ?_)
         dsimp only []
         rw [Finset.sum_comm]
         have hj_eval : ∀ j : Fin L → Fin d,
             (∑ a : Fin (Module.finrank ℝ (altTensor d 2)),
-              P j a * (coordMonomial j x * gaussLawOp (table2Kernel_vectorCurl d) E x a)) =
+              P j a * (coordMonomial j x * gaussLawOp (table2KernelVectorCurl d) E x a)) =
             ∑ i : Fin d,
-              (Ti i j * coordMonomial j x) * lowRankOp_vectorCurl d E x ![i, idxLast] := by
+              (Ti i j * coordMonomial j x) * lowRankOpVectorCurl d E x ![i, idxLast] := by
           intro j
           have hpull :
               (∑ a : Fin (Module.finrank ℝ (altTensor d 2)),
-                P j a * (coordMonomial j x * gaussLawOp (table2Kernel_vectorCurl d) E x a)) =
+                P j a * (coordMonomial j x * gaussLawOp (table2KernelVectorCurl d) E x a)) =
               coordMonomial j x *
                 ∑ a : Fin (Module.finrank ℝ (altTensor d 2)),
                   dualCoordVec (altTensor d 2) (ℓ j) a *
                     subrepCoordEquiv (altTensor d 2)
-                      ⟨lowRankOp_vectorCurl d E x, lowRankOp_vectorCurl_mem d E x⟩ a := by
+                      ⟨lowRankOpVectorCurl d E x, lowRankOp_vectorCurl_mem d E x⟩ a := by
             rw [Finset.mul_sum]
             refine Finset.sum_congr rfl fun a _ ↦ ?_
             rw [gaussLawOp_table2Kernel_vectorCurl]; dsimp only [P]; ring
           rw [hpull, sum_dualCoordVec_mul_subrepCoordEquiv]
           change coordMonomial j x *
-              (∑ i : Fin d, Ti i j * lowRankOp_vectorCurl d E x ![i, idxLast]) = _
+              (∑ i : Fin d, Ti i j * lowRankOpVectorCurl d E x ![i, idxLast]) = _
           rw [Finset.mul_sum]
           exact Finset.sum_congr rfl fun i _ ↦ by ring
         simp_rw [hj_eval]
@@ -679,8 +679,8 @@ theorem table2_all_hyperFractonic {d : ℕ} (hd : 3 ≤ d) :
       exact (lowRank_table2_hyperFractonic_towers hd L).2.2.2.1 hH E hEs hEc
   · -- Row 6: `vectorTracelessSym`
     exact isHyperFractonic_subrep_coordPow (tracelessSymTensor d 2)
-      (table2Kernel_vectorTracelessSym d)
-      (lowRankOp_vectorTracelessSym d)
+      (table2KernelVectorTracelessSym d)
+      (lowRankOpVectorTracelessSym d)
       (lowRankOp_vectorTracelessSym_mem d)
       (gaussLawOp_table2Kernel_vectorTracelessSym d)
       i2 ![i0, i1] hwit_sym2
@@ -731,8 +731,8 @@ theorem table2_all_hyperFractonic {d : ℕ} (hd : 3 ≤ d) :
         Pi.single_eq_of_ne hn_210]
       norm_num
     exact isHyperFractonic_subrep_coordPow (tracelessSymTensor d 3)
-      (table2Kernel_vectorTracelessSym2 d)
-      (lowRankOp_vectorTracelessSym2 d)
+      (table2KernelVectorTracelessSym2 d)
+      (lowRankOpVectorTracelessSym2 d)
       (lowRankOp_vectorTracelessSym2_mem d)
       (gaussLawOp_table2Kernel_vectorTracelessSym2 d)
       i2 ![i0, i1, i2] hwit_sym3
@@ -752,8 +752,8 @@ theorem table2_all_hyperFractonic {d : ℕ} (hd : 3 ≤ d) :
         Pi.single_eq_of_ne hn_210, Pi.single_eq_of_ne hn_201, Pi.single_eq_of_ne hn_021]
       norm_num
     exact isHyperFractonic_subrep_coordPow (irrepHookTensor d)
-      (table2Kernel_vectorHook d)
-      (lowRankOp_vectorHook d)
+      (table2KernelVectorHook d)
+      (lowRankOpVectorHook d)
       (lowRankOp_vectorHook_mem d)
       (gaussLawOp_table2Kernel_vectorHook d)
       i2 ![i0, i1, i2] hwit_hook
@@ -761,17 +761,17 @@ theorem table2_all_hyperFractonic {d : ℕ} (hd : 3 ≤ d) :
         (lowRank_table2_hyperFractonic_towers hd L).2.2.2.2.2.2.2.2
           i0 i1 i2 hi01 hi02 hi12 E hEs hEc)
 
-/-! ### 4. Reducible two-derivative vector Gauss-law decomposition (`eqs. (43a)–(43b)`) -/
+/-! ### 4. Reducible two-derivative vector Gauss-law decomposition (`eqs. (64)–(65)`) -/
 
 /-- For any $C^2$ vector electric field $E$, the reducible double-divergence operator
 $\partial_i \partial_j E^j$ decomposes into the trace part $\frac{1}{d}\Delta E_i$
-(`lowRankOp_vectorLaplacian`) and the traceless symmetric part
-$\partial^{\langle i}\partial^{j\rangle} E_j$ (`lowRankOp_vectorTracelessDiv`). -/
+(`lowRankOpVectorLaplacian`) and the traceless symmetric part
+$\partial^{\langle i}\partial^{j\rangle} E_j$ (`lowRankOpVectorTracelessDiv`). -/
 theorem reducible_double_div_decomp {d : ℕ} (E : Space d → Fin d → ℝ)
     (hE : ∀ j : Fin d, ContDiff ℝ 2 (fun y ↦ E y j)) (x : Space d) (i : Fin d) :
     (∑ j : Fin d, partialDeriv d i (partialDeriv d j (fun y ↦ E y j)) x) =
-      ((d : ℝ))⁻¹ * lowRankOp_vectorLaplacian d E x i +
-        lowRankOp_vectorTracelessDiv d E x i := by
+      ((d : ℝ))⁻¹ * lowRankOpVectorLaplacian d E x i +
+        lowRankOpVectorTracelessDiv d E x i := by
   simp only [lowRankOp_vectorLaplacian_apply, lowRankOp_vectorTracelessDiv_apply]
   have hterm : ∀ j : Fin d,
       (tracelessSym2 d

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Younes Belkouchi, Jean-Christophe Pesquet,
    Audrey Repetti, Hugues Talbot, "Learning truly monotone operators with applications to
-   nonlinear inverse problems", arXiv:2404.00390 (v1), https://arxiv.org/abs/2404.00390v1.
+   nonlinear inverse problems", arXiv:2404.00390 (v2), https://arxiv.org/abs/2404.00390v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 Analytic and monotonicity properties of the saturation function, nonlinear and linearized
 measurement operators, least-squares symmetrizations, and smoothed total variation regularization
 for Belkouchi, Pesquet, Repetti, and Talbot, *Learning truly monotone operators with applications
-to nonlinear inverse problems* (`arXiv:2404.00390v1`), proved under standard Lean axioms.
+to nonlinear inverse problems* (`arXiv:2404.00390v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -62,7 +62,7 @@ to nonlinear inverse problems* (`arXiv:2404.00390v1`), proved under standard Lea
 
 ## Source correspondence
 
-Corresponds to `arXiv:2404.00390v1` (`main_learning_monotone.tex`):
+Corresponds to `arXiv:2404.00390v2` (`main_learning_monotone.tex`):
 - Appendix A (`\label{Sec:SaturationFunction}`, `\eqref{e:SaturationUpsilonDef}`) & Section 4.1
   (`\eqref{e:generalF}`, `\eqref{e:generalFaff}`, `\eqref{e:generalFlinear}`):
   `saturationScalar_half`, `hasDerivAt_saturationScalar`, `deriv_saturationScalar_half`,

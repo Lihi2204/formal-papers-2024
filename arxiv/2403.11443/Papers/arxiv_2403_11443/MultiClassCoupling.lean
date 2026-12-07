@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Function.Floor
 
 This module establishes the pathwise invariants, two-class policy couplings, and cone-exit
 decompositions for the multi-class `β`-LT policy from Section 3 of Banerjee, Erera, and Toriello
-(`arXiv:2403.11443v1`, `_main.tex` lines 449–476, using the repaired upper threshold index
+(`arXiv:2403.11443v2`, `_main.tex` lines 449–476, using the repaired upper threshold index
 `β_{K - 1}` from `Errata.erratum_line471_repaired`) under standard Lean axioms:
 
 - **Pathwise invariants & regret bounds**: `multiLtEvalList_invariants`,
@@ -49,7 +49,7 @@ decompositions for the multi-class `β`-LT policy from Section 3 of Banerjee, Er
 
 ## Source correspondence
 
-- `_main.tex` (`arXiv:2403.11443v1`), Section 3 (lines 449–476). Line 471 is formalized using the
+- `_main.tex` (`arXiv:2403.11443v2`), Section 3 (lines 449–476). Line 471 is formalized using the
   repaired threshold index `β_{K - 1}` (`β ⟨K - 2, _⟩` in 0-based indexing) from
   `Errata.erratum_line471_repaired`.
 -/

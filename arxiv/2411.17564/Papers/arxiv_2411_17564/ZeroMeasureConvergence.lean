@@ -21,7 +21,7 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 /-!
 # Zero-Measure Mortar Convergence Analysis (Theorems 12–14)
 
-This module formalizes Theorems 12–14 of Appendix B (`main.tex:1322–1496`) of `arXiv:2411.17564v1`
+This module formalizes Theorems 12–14 of Appendix B (`main.tex:1322–1496`) of `arXiv:2411.17564v2`
 under standard Lean axioms:
 
 1. **Broken `H^1` + mortar jump convergence (Theorem 12, `\label{thm:FEM_zero}`)**:
@@ -41,7 +41,7 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2411.17564v1`): Appendix B
+* `main.tex` (`arXiv:2411.17564v2`): Appendix B
   (`\label{thm:FEM_zero}`, `\eqref{thm:FEM_zero:est}`, `\eqref{thm:FEM_zero:9}`,
   `\label{thm:FEM_zero_opt}`, and `\label{thm:FEM_zero_opt2}`).
 

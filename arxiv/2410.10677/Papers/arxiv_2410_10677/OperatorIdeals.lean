@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anil Kumar Karn and Arindam Mandal,
-   "A generalization of Lipschitz mappings", arXiv:2410.10677 (v1),
-   https://arxiv.org/abs/2410.10677v1. Original paper copyright (c) 2024 the author(s), licensed
+   "A generalization of Lipschitz mappings", arXiv:2410.10677 (v2),
+   https://arxiv.org/abs/2410.10677v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ import Mathlib.Topology.MetricSpace.Equicontinuity
 # Operator Ideals of Extensively Bounded Mappings
 
 Formalization of Section 5 of Anil Kumar Karn and Arindam Mandal,
-*A generalization of Lipschitz mappings*, `arXiv:2410.10677v1` (`merge.tex`, lines 566–668):
+*A generalization of Lipschitz mappings*, `arXiv:2410.10677v2` (`merge.tex`, lines 566–668):
 finite-rank extensively bounded mappings $F_E(X, Y)$, extensively bounded operator ideals
 ($E$-operator ideals), linearization characterization
 $T \in F_E(X, Y) \iff \Phi(T) \in F(F_e(X), Y)$, minimality of $F_E$, $E$-compact mappings

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Amir Tasbihi, Frank R. Kschischang, "On
-   Binary Shadow Codes", arXiv:2408.09287 (v1), https://arxiv.org/abs/2408.09287. Original paper
+   Binary Shadow Codes", arXiv:2408.09287 (v3), https://arxiv.org/abs/2408.09287. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 # RS–RM Concatenation vs. Binary Shadow Codes and the $\delta \to 1/2$ Asymptotic Regime
 
 This module formalizes Section 6 and Appendix A of Amir Tasbihi and Frank R. Kschischang,
-*"On Binary Shadow Codes"* (`arXiv:2408.09287v1`).
+*"On Binary Shadow Codes"* (`arXiv:2408.09287v3`).
 
 ## Main declarations
 
@@ -51,7 +51,7 @@ This module formalizes Section 6 and Appendix A of Amir Tasbihi and Frank R. Ksc
 
 ## Source correspondence
 - Section 6 (`main.tex` lines 576–619, Eqs. (27)–(29)) and Appendix A (`main.tex` lines 664–768,
-  Eq. (30)), `arXiv:2408.09287v1`. For the $a = 1/2$ substitution note in Appendix A, see
+  Eq. (30)), `arXiv:2408.09287v3`. For the $a = 1/2$ substitution note in Appendix A, see
   `README.md#formalization-notes`.
 -/
 

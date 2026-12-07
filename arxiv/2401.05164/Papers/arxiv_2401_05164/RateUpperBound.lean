@@ -13,7 +13,6 @@ module
 public import Mathlib.Analysis.Matrix.PosDef
 public import Mathlib.Analysis.Matrix.Spectrum
 public import Papers.arxiv_2401_05164.SystemModel
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 import TauCeti.LinearAlgebra.Matrix.Rank
@@ -51,18 +50,17 @@ Communications* (`arXiv:2401.05164v1`), under standard Lean axioms.
   $P^{\mathrm{rx}}(\boldsymbol{\theta}) \le L\lambda_T^{\max} + w +
   2\sum_{\ell=1}^L |q_\ell|$.
 * `Papers.arxiv_2401_05164.proposition_1_rate_upper_bound`,
-  `Papers.arxiv_2401_05164.proposition_1_iSup_rate_upper_bound`, and
-  `Papers.arxiv_2401_05164.corollary_rank1_rate_upper_bound`: Proposition 1 upper bound on
+  `Papers.arxiv_2401_05164.proposition_1_iSup_rate_upper_bound`,
+  `Papers.arxiv_2401_05164.corollary_rank1_rate_upper_bound`, and
+  `Papers.arxiv_2401_05164.corollary_rank1_iSup_rate_upper_bound`: Proposition 1 upper bound on
   $R(\boldsymbol{\theta})$ and $\sup_{\boldsymbol{\theta}} R(\boldsymbol{\theta})$ via concavity
-  of $\log(1 + x / N_0)$, and its specialization when $\mathbf{G}(f)$ has rank at most $1$.
+  of $\log(1 + x / N_0)$, and its pointwise and supremum specializations when $\mathbf{G}(f)$ has
+  rank at most $1$.
 * `Papers.arxiv_2401_05164.proposition_2_rank_bound`,
   `Papers.arxiv_2401_05164.proposition_2_rank_bound_of_le`, and
   `Papers.arxiv_2401_05164.proposition_2_irsPathMatrix_rank_bound`: Proposition 2 explicit upper
   bound $r_Q(f)$ on the rank of $\mathbf{Q}(f,\boldsymbol{\theta})$ from the outer-product
   structure $\mathbf{H}_\ell(f) = \mathbf{v}_\ell(f)\mathbf{w}_\ell(f)^{\mathsf{T}}$.
-* `Papers.arxiv_2401_05164.remark_2_low_snr_rate_bound`: Remark 2 first-order low-SNR rate
-  approximation $R(\boldsymbol{\theta}) = B_1 \log(1 + \eta) + O(\eta^2)$ with explicit remainder
-  bound $B_1 \eta^2 / 2$.
 
 ## Source correspondence
 
@@ -78,7 +76,6 @@ Communications* (`arXiv:2401.05164v1`), under standard Lean axioms.
 * Section III, Proposition `prop:1bis`, Equation `eq:rank_bound` (lines 727–739), and Appendix A
   (lines 1751–1771): `proposition_2_rank_bound`, `proposition_2_rank_bound_of_le`,
   `proposition_2_irsPathMatrix_rank_bound`.
-* Section III, Remark 2 (lines 745–750): `remark_2_low_snr_rate_bound`.
 
 ## Formalization Notes
 
@@ -1110,6 +1107,56 @@ theorem corollary_rank1_rate_upper_bound {M₁ M₂ L : ℕ} [NeZero M₂]
     hIntRate hIntRank hIntPow
   simpa [B₁, sum_rankModeMeasure_rank1 B hB] using hMain
 
+/-- Supremum form of the rank-1 corollary (`eq:upper_bound_rank1`, lines 716–721): when
+$M_2 \ge 1$ and $\mathbf{G}(f)$ has rank at most $1$ on $\mathcal{B}$,
+$$\sup_{\boldsymbol{\theta}} R(\boldsymbol{\theta}) \le B_1 \log\left(1 +
+\frac{\sup_{\boldsymbol{\theta}} P^{\mathrm{rx}}(\boldsymbol{\theta})}{N_0 B_1}\right)$$
+with $B_1 = \int_{\mathcal{B}} \mathbf{1}\{1 \le 1\}\,\mathrm{d}f$. -/
+theorem corollary_rank1_iSup_rate_upper_bound {M₁ M₂ L : ℕ} [NeZero M₂]
+    (B : Set ℝ) (hB : MeasurableSet B) {N₀ : ℝ} (hN₀ : 0 < N₀)
+    (H : Fin L → ℝ → Matrix (Fin M₂) (Fin M₁) ℂ)
+    (HBar : ℝ → Matrix (Fin M₂) (Fin M₁) ℂ)
+    (G : ℝ → Matrix (Fin M₁) (Fin M₁) ℂ)
+    (hG : ∀ f ∈ B, (G f).PosSemidef)
+    (hGRank : ∀ f ∈ B, (G f).rank ≤ 1)
+    (hIntRate : ∀ θ : Fin L → ℝ, IntegrableOn (fun f ↦
+      Real.log ((1 + ((N₀ : ℂ)⁻¹ •
+        receivedCovariance (channelMatrix H HBar f θ) (G f))).det.re)) B)
+    (hIntOne : IntegrableOn (fun _ : ℝ ↦ (1 : ℝ)) B)
+    (hIntPow : ∀ θ : Fin L → ℝ, IntegrableOn (fun f ↦
+      (receivedCovariance (channelMatrix H HBar f θ) (G f)).trace.re) B)
+    (hIntT : ∀ ℓ ℓ' : Fin L, IntegrableOn (fun f ↦ (H ℓ f * G f * (H ℓ' f)ᴴ).trace) B)
+    (hIntW : IntegrableOn (fun f ↦ (receivedCovariance (HBar f) (G f)).trace.re) B)
+    (hIntQ : ∀ ℓ : Fin L, IntegrableOn (fun f ↦ (H ℓ f * G f * (HBar f)ᴴ).trace) B) :
+    let B₁ : ℝ := rankModeMeasure B (fun _ ↦ 1) 1
+    (⨆ θ : Fin L → ℝ, achievableRate B N₀ H HBar G θ) ≤
+      B₁ * Real.log (1 + (⨆ θ : Fin L → ℝ, receivedPower B H HBar G θ) / (N₀ * B₁)) := by
+  intro B₁
+  have hGHerm : ∀ f ∈ B, (G f).IsHermitian := fun f hf ↦ (hG f hf).1
+  have hBddPow := bddAbove_range_receivedPower B hB H HBar G hGHerm hIntT hIntW hIntQ
+  have hB₁Nonneg : 0 ≤ B₁ := rankModeMeasure_nonneg B (fun _ ↦ 1) 1
+  refine ciSup_le fun θ ↦ ?_
+  have hPt := corollary_rank1_rate_upper_bound B hB hN₀ H HBar G hG hGRank θ
+    (hIntRate θ) hIntOne (hIntPow θ)
+  rcases eq_or_lt_of_le hB₁Nonneg with hB₁Zero | hB₁Pos
+  · change achievableRate B N₀ H HBar G θ ≤
+      B₁ * Real.log (1 + receivedPower B H HBar G θ / (N₀ * B₁)) at hPt
+    rw [← hB₁Zero, zero_mul] at hPt ⊢
+    exact hPt
+  · have hPowLe :
+        receivedPower B H HBar G θ ≤ ⨆ θ' : Fin L → ℝ, receivedPower B H HBar G θ' :=
+      le_ciSup hBddPow θ
+    have hLogLe :
+        Real.log (1 + receivedPower B H HBar G θ / (N₀ * B₁)) ≤
+          Real.log (1 + (⨆ θ' : Fin L → ℝ, receivedPower B H HBar G θ') / (N₀ * B₁)) := by
+      refine Real.log_le_log ?_ ?_
+      · have : 0 ≤ receivedPower B H HBar G θ / (N₀ * B₁) :=
+          div_nonneg (receivedPower_nonneg B H HBar G θ hG) (mul_nonneg hN₀.le hB₁Pos.le)
+        linarith
+      · exact add_le_add_right
+          (div_le_div_of_nonneg_right hPowLe (mul_nonneg hN₀.le hB₁Pos.le)) 1
+    exact hPt.trans (mul_le_mul_of_nonneg_left hLogLe hB₁Pos.le)
+
 /-! ### Proposition 2 (`prop:1bis`, `eq:rank_bound`, lines 727–739 & 1751–1771) -/
 
 /-- Proposition 2 (`prop:1bis`, `eq:rank_bound`, lines 727–739 & 1751–1771): when each IRS path
@@ -1194,83 +1241,5 @@ theorem proposition_2_irsPathMatrix_rank_bound {M₁ M₂ L : ℕ}
   proposition_2_rank_bound (irsPathMatrix α₁ α₂ ζTilde κ c A₁ A₂ d₁ d₂) HBar G
     (irsReceiveVector α₂ ζTilde κ c A₂ d₂) (irsTransmitVector α₁ κ c A₁ d₁) f
     (fun ℓ ↦ irsPathMatrix_eq_vecMulVec α₁ α₂ ζTilde κ c A₁ A₂ d₁ d₂ ℓ f (hA₁ ℓ)) θ
-
-/-! ### Remark 2: Low-SNR First-Order Rate Bound (lines 745–750) -/
-
-/-- Helper lemma: second-order Taylor lower bound $\eta - \eta^2 / 2 \le \log(1 + \eta)$ for all
-$\eta \ge 0$. -/
-private theorem sub_sq_div_two_le_log_one_add {η : ℝ} (hη : 0 ≤ η) :
-    η - η ^ 2 / 2 ≤ Real.log (1 + η) := by
-  let g : ℝ → ℝ := fun t ↦ Real.log (1 + t) - (t - t ^ 2 / 2)
-  have hCont : ContinuousOn g (Set.Ici 0) := by
-    refine ContinuousOn.sub ?_ (by fun_prop)
-    refine Real.continuousOn_log.comp (by fun_prop) fun t ht ↦ ?_
-    have ht0 : 0 ≤ t := ht
-    simp only [Set.mem_compl_singleton_iff]
-    linarith
-  have hHasDeriv : ∀ t > (0 : ℝ), HasDerivAt g (t ^ 2 / (1 + t)) t := by
-    intro t htPos
-    have hLog : HasDerivAt (fun s ↦ Real.log (1 + s)) (1 / (1 + t)) t := by
-      have h1 : HasDerivAt (fun s : ℝ ↦ 1 + s) 1 t := (hasDerivAt_id t).const_add 1
-      simpa using h1.log (by linarith)
-    have hPoly : HasDerivAt (fun s : ℝ ↦ s - s ^ 2 / 2) (1 - t) t := by
-      have hSq : HasDerivAt (fun s : ℝ ↦ s ^ 2) (2 * t) t := by
-        simpa using (hasDerivAt_id t).fun_pow 2
-      have hHalf : HasDerivAt (fun s : ℝ ↦ s ^ 2 / 2) t t := by
-        convert hSq.div_const 2 using 1
-        ring
-      exact (hasDerivAt_id t).fun_sub hHalf
-    convert hLog.sub hPoly using 1
-    field_simp [(by linarith : 1 + t ≠ 0)]
-    ring
-  have hDiff : DifferentiableOn ℝ g (interior (Set.Ici 0)) := by
-    rw [interior_Ici]
-    intro t ht
-    exact (hHasDeriv t ht).differentiableAt.differentiableWithinAt
-  have hDerivNonneg : ∀ t ∈ interior (Set.Ici 0), 0 ≤ deriv g t := by
-    rw [interior_Ici]
-    intro t ht
-    have htPos : 0 < t := ht
-    rw [(hHasDeriv t htPos).deriv]
-    positivity
-  have hMono : MonotoneOn g (Set.Ici 0) :=
-    monotoneOn_of_deriv_nonneg (convex_Ici 0) hCont hDiff hDerivNonneg
-  have h0Le : g 0 ≤ g η := hMono (Set.mem_Ici.mpr le_rfl) (Set.mem_Ici.mpr hη) hη
-  have hg0 : g 0 = 0 := by simp [g]
-  rw [hg0] at h0Le
-  dsimp [g] at h0Le
-  linarith
-
-/-- Remark 2 (lines 745–750): for received SNR $\eta = P^{\mathrm{rx}}(\boldsymbol{\theta}) /
-(B_1 N_0) \ge 0$ ($B_1 > 0, N_0 > 0$), the leading-order rate proxy $B_1 \log(1 + \eta)$ satisfies
-$B_1 \log(1 + \eta) \le P^{\mathrm{rx}}(\boldsymbol{\theta}) / N_0$ with quadratic remainder bound
-$|B_1 \log(1 + \eta) - P^{\mathrm{rx}}(\boldsymbol{\theta}) / N_0| \le B_1 \eta^2 / 2$. -/
-theorem remark_2_low_snr_rate_bound {M₁ M₂ L : ℕ}
-    (B : Set ℝ) {B₁ N₀ : ℝ} (hB₁ : 0 < B₁) (hN₀ : 0 < N₀)
-    (H : Fin L → ℝ → Matrix (Fin M₂) (Fin M₁) ℂ)
-    (HBar : ℝ → Matrix (Fin M₂) (Fin M₁) ℂ)
-    (G : ℝ → Matrix (Fin M₁) (Fin M₁) ℂ)
-    (hG : ∀ f ∈ B, (G f).PosSemidef)
-    (θ : Fin L → ℝ) :
-    let η : ℝ := receivedPower B H HBar G θ / (B₁ * N₀)
-    0 ≤ η ∧
-      B₁ * Real.log (1 + η) ≤ receivedPower B H HBar G θ / N₀ ∧
-      |B₁ * Real.log (1 + η) - receivedPower B H HBar G θ / N₀| ≤ B₁ * η ^ 2 / 2 := by
-  intro η
-  have hPowNonneg : 0 ≤ receivedPower B H HBar G θ := receivedPower_nonneg B H HBar G θ hG
-  have hEtaNonneg : 0 ≤ η := div_nonneg hPowNonneg (mul_nonneg hB₁.le hN₀.le)
-  have hB1Eta : B₁ * η = receivedPower B H HBar G θ / N₀ := by
-    simp only [η]
-    field_simp [hB₁.ne', hN₀.ne']
-  have hLogUpper : Real.log (1 + η) ≤ η := by
-    have h := Real.log_le_sub_one_of_pos (by linarith : 0 < 1 + η)
-    linarith
-  have hLogLower : η - η ^ 2 / 2 ≤ Real.log (1 + η) := sub_sq_div_two_le_log_one_add hEtaNonneg
-  have hRateUpper : B₁ * Real.log (1 + η) ≤ receivedPower B H HBar G θ / N₀ := by
-    rw [← hB1Eta]
-    exact mul_le_mul_of_nonneg_left hLogUpper hB₁.le
-  refine ⟨hEtaNonneg, hRateUpper, ?_⟩
-  rw [abs_of_nonpos (sub_nonpos.mpr hRateUpper), neg_sub, ← hB1Eta]
-  nlinarith
 
 end Papers.arxiv_2401_05164

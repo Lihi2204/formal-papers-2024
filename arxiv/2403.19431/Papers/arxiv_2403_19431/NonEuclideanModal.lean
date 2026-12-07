@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Timo Eckhardt and David Pym,
-   "Base-extension Semantics for S5 Modal Logic", arXiv:2403.19431 (v1),
-   https://arxiv.org/abs/2403.19431v1. Original paper copyright (c) 2024 the author(s), licensed
+   "Base-extension Semantics for S5 Modal Logic", arXiv:2403.19431 (v3),
+   https://arxiv.org/abs/2403.19431v3. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ public import Papers.arxiv_2403_19431.Kripke
 
 Single-agent non-Euclidean modal base-extension semantics (`K`, `KT`, `K4`, `S4`) from Section 3.2
 of Timo Eckhardt and David Pym, *Base-extension Semantics for S5 Modal Logic*
-(`arXiv:2403.19431v1`), together with the consistency-guard analysis of Definition 3.7(d), the
+(`arXiv:2403.19431v3`), together with the consistency-guard analysis of Definition 3.7(d), the
 Section 4 equivalence-relation collapse theorems motivating the revised $S5$ modal relations, and
 concrete benchmarks over `ℕ`.
 
@@ -50,7 +50,7 @@ concrete benchmarks over `ℕ`.
 
 ## Source correspondence
 
-Corresponds to `S5-igpl_1_.tex` (`arXiv:2403.19431v1`):
+Corresponds to `S5-igpl_1_.tex` (`arXiv:2403.19431v3`):
 
 - Section 3.2, Definitions 3.6–3.8 (`lines 291–377`): `UnimodalFormula P`,
   `IsOldModalRel`,

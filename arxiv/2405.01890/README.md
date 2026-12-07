@@ -1,5 +1,7 @@
 # Counterexamples to Two Conjectures on Mean Color Numbers of Graphs (`arXiv:2405.01890`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Wushuang Zhai and Yan Yang, *Counterexamples to two conjectures on mean
 color numbers of graphs* (`arXiv:2405.01890`), proving the existence of an infinite family of
 counterexamples to two 2003 conjectures of F. M. Dong on mean color numbers of finite simple graphs
@@ -11,7 +13,7 @@ $k \ge 4$.
 - **Title**: Counterexamples to Two Conjectures on Mean Color Numbers of Graphs
 - **Authors**: Wushuang Zhai, Yan Yang
 - **Copyright**: Copyright © 2026 Wushuang Zhai, Yan Yang (retained under CC BY 4.0)
-- **Source**: [https://arxiv.org/abs/2405.01890](https://arxiv.org/abs/2405.01890) (`arXiv:2405.01890`; published in *Journal of Graph Theory*, 2026-04-23, DOI [https://doi.org/10.1002/jgt.70050](https://doi.org/10.1002/jgt.70050))
+- **Source**: [https://arxiv.org/abs/2405.01890](https://arxiv.org/abs/2405.01890) (`arXiv:2405.01890v2`; published in *Journal of Graph Theory*, 2026-04-23, DOI [https://doi.org/10.1002/jgt.70050](https://doi.org/10.1002/jgt.70050))
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) ([legal code](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: Provided without warranties of any kind (see Section 5 of CC BY 4.0 at [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: This README, `## Formalization Notes`, `Papers/arxiv_2405_01890.lean`, and the files under `Papers/arxiv_2405_01890/` are an AI-generated Lean 4 formalization adapted from the source preprint (translating and formalizing definitions, constructions, statements, and proofs in Lean 4). No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Roberto Molinaro, Samuel Lanthaler, Bogdan
    Raonić, Tobias Rohner, Victor Armegioiu, Stephan Simonis, Dana Grund, Yannick Ramic, Zhong Yi
    Wan, Fei Sha, Siddhartha Mishra, Leonardo Zepeda-Núñez, "Generative AI for fast and accurate
-   statistical computation of fluids", arXiv:2409.18359 (v1), https://arxiv.org/abs/2409.18359.
+   statistical computation of fluids", arXiv:2409.18359 (v2), https://arxiv.org/abs/2409.18359.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -67,7 +67,7 @@ denoiser under standard Lean axioms (continued in `EvaluationMetrics.lean` and
 ## Source correspondence
 
 Corresponds to `Arxiv2/03ProblemFormulation.tex`,
-`04ExperimentsTheory.tex`, and `06SL.tex` (`arXiv:2409.18359v1`):
+`04ExperimentsTheory.tex`, and `06SL.tex` (`arXiv:2409.18359v2`):
 * Main Text Section 3 (`eq:tweedie1`, `eq:J`) and Section 4 (lines 46–84): ensemble perturbation
   bias-variance decomposition and input-insensitivity diffusion loss identity.
 * SI Section 1.2 (`eq:tweddie`, `eq:si_tweedie1`): unconditional and conditional Tweedie's formula

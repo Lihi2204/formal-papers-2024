@@ -10,10 +10,11 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2410_09082.Quadratic
 public import Papers.arxiv_2410_09082.MultiQuadratic
-public import Papers.arxiv_2410_09082.QuadraticToMultiQuadratic
-public import Papers.arxiv_2410_09082.MultiQuadraticProbe
+
+import Papers.arxiv_2410_09082.Quadratic
+import Papers.arxiv_2410_09082.QuadraticToMultiQuadratic
+import Papers.arxiv_2410_09082.MultiQuadraticProbe
 
 /-!
 # Restricted-Domain Power-Product Hyperstability for $m$-Dimensional Quadratic Equations
@@ -22,27 +23,27 @@ Formalization of the restricted-domain (`E \ {0}`) cases of Corollary 3 and
 Corollary 4 (line 605) of Baza, Rossafi, and Mouniane (`arXiv:2410.09082`), showing that when
 `∃ w ∈ E, w ≠ 0` and the power-product bound
 `ρ (multiQuadraticDefect m f x) ≤ θ * ∏ i, ‖x i‖ ^ p` (`p < 0`) holds for all tuples
-`x₁, ..., x_m ∈ E \ {0}`, the $m$-dimensional quadratic functional equation `\eqref{eqnd}` holds
+`x₁, ..., x_m ∈ E \ {0}`, the $m$-dimensional quadratic functional equation (Eq. (3)) holds
 across **all** of `E` (including `0` and repeated entries).
 
 ## Main declarations
 
 * `Papers.arxiv_2410_09082.hyperstability_multi_quadratic_rpow_ne_zero`: restricted-domain
-  (`E \ {0}`) version of Corollary 3 (`\label{eq1cor1}` of `arXiv:2410.09082`) in a convex modular
+  (`E \ {0}`) version of Corollary 3 (lines 516–537 of `arXiv:2410.09082`) in a convex modular
   space with the $\Delta_2$-condition.
 * `Papers.arxiv_2410_09082.hyperstability_multi_quadratic_banach_rpow_ne_zero`: restricted-domain
   (`E \ {0}`) version of Corollary 4 (line 605 of `arXiv:2410.09082`) in a normed/Banach space.
 
 ## Formalization Notes
 
-* In Corollary 3 (`\label{eq1cor1}`, line 521) and Corollary 4 (line 610), the source assumes the
-  power-product bound on `E \ {0}` (written `X \ {0}` in line 610) while concluding `\eqref{eqnd}`
+* In Corollary 3 (line 521) and Corollary 4 (line 610), the source assumes the
+  power-product bound on `E \ {0}` (written `X \ {0}` in line 610) while concluding Eq. (3)
   on all of `E`. When `E = {0}` (`E \ {0} = ∅`), the bound is vacuous and `f 0 ≠ 0` violates
-  `\eqref{eqnd}` at `(0, ..., 0)`; assuming `∃ w ∈ E, w ≠ 0` eliminates this degenerate case and
+  Eq. (3) at `(0, ..., 0)`; assuming `∃ w ∈ E, w ≠ 0` eliminates this degenerate case and
   forces `f 0 = 0` and `IsMultiQuadraticOn m E f`. See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Function Set
 open NormedSpace
@@ -51,7 +52,7 @@ open scoped Topology
 namespace Papers.arxiv_2410_09082
 
 section MultiQuadraticRestricted
-/-- **Corollary 3** (`\label{eq1cor1}` of `arXiv:2410.09082`, restricted domain `E \ {0}`):
+/-- **Corollary 3** (lines 516–537 of `arXiv:2410.09082`, restricted domain `E \ {0}`):
 hyperstability of the $m$-dimensional quadratic functional equation (`2 ≤ m`) in a convex modular
 space under the power-product control `θ * ∏ i, ‖x i‖ ^ p` (`p < 0`) for `x₁, ..., x_m ∈ E \ {0}`,
 assuming `∃ w ∈ E, w ≠ 0`. -/

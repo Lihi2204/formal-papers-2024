@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: M. Baradaran, L. M. Nieto, S. Zarrinkamar,
    "Dirac Equation with Space Contributions Embedded in a Quantum-Corrected Gravitational
-   Field", arXiv:2408.10598 (v1), https://arxiv.org/abs/2408.10598v1, DOI:
+   Field", arXiv:2408.10598 (v3), https://arxiv.org/abs/2408.10598v3, DOI:
    https://doi.org/10.1016/j.aop.2025.170033. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -28,7 +28,7 @@ import Mathlib.Topology.Order.LeftRight
 /-!
 # General Solution for Arbitrary $n$ and $L^2((0, \infty))$ Normalizability
 
-This module formalizes Section 3.1 of Baradaran, Nieto, and Zarrinkamar (`arXiv:2408.10598v1`,
+This module formalizes Section 3.1 of Baradaran, Nieto, and Zarrinkamar (`arXiv:2408.10598v3`,
 Ann. Phys. 478, 170033 (2025)): the closed-form energy formula (Eqs. 3.12–3.13), potential
 constraints (Eqs. 3.14a–b) with the corrected $\mathcal{P}$ factor, wavefunction ansatz
 (Eq. 3.15), explicit Bethe-ansatz root equations (Eq. 3.16), end-to-end connection back to
@@ -51,7 +51,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2408.10598v1`):
+* `main.tex` (`arXiv:2408.10598v3`):
   - Section `\label{sec:genSol}`: Eqs. `\label{nGenEnergy}` (3.12), `\label{AB}` (3.13),
     `\label{vw,nGen}` (3.14), `\label{WavAnsnG}` (3.15), and `\label{BArootsExpli}` (3.16).
 

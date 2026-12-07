@@ -1,12 +1,14 @@
 # Nearest Neighbors GParareal (`arXiv:2405.12182`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory of **Nearest Neighbors GParareal (`nnGParareal`)** from:
 
 > Guglielmo Gattiglio, Lyudmila Grigoryeva, and Massimiliano Tamborrino, *"Nearest Neighbors GParareal: Improving Scalability of Gaussian Processes for Parallel-in-Time Solvers"*, `arXiv:2405.12182`, *SIAM Journal on Scientific Computing* (2025), DOI: `10.1137/24m1663648`.
 
 ## Formalization Notes
 
-**Source**: Guglielmo Gattiglio, Lyudmila Grigoryeva, and Massimiliano Tamborrino, *"Nearest Neighbors GParareal: Improving Scalability of Gaussian Processes for Parallel-in-Time Solvers"*, `arXiv:2405.12182` (`https://arxiv.org/abs/2405.12182`, DOI: `https://doi.org/10.1137/24m1663648`).
+**Source**: Guglielmo Gattiglio, Lyudmila Grigoryeva, and Massimiliano Tamborrino, *"Nearest Neighbors GParareal: Improving Scalability of Gaussian Processes for Parallel-in-Time Solvers"*, `arXiv:2405.12182v2` (`https://arxiv.org/abs/2405.12182`, DOI: `https://doi.org/10.1137/24m1663648`).
 
 During the Lean 4 formalization of the source archive, three minor statement discrepancies in `nngpara.tex` involving the Gaussian process regularization nugget $\sigma_{\mathrm{reg}}^2$ were identified, paired with compiling genuine-carrier counterexamples in `Papers/arxiv_2405_12182/Errata.lean`, and resolved by proving both the noiseless ($\sigma_{\mathrm{reg}}^2 = 0$) and regularized ($\sigma_{\mathrm{reg}}^2 \ge 0$) formulations under standard Lean axioms.
 

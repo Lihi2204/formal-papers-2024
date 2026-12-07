@@ -24,7 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2403.19660"
     source_category: "arxiv"
     arxiv: "2403.19660"
-    arxiv_version: "v1"
+    arxiv_version: "v3"
     submitted_date: "2024-01-24"
     updated_date: "2024-07-18"
     note: "source_tarball_sha256=9118255b451754117c04db25e8a97c72ea0816d81cad5cbf22cf9e0cb65bd1bb"
@@ -47,9 +47,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

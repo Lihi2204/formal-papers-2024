@@ -12,6 +12,7 @@ no endorsement by the original authors is implied. See README.md. -/
 public import Papers.arxiv_2401_06501.Operators
 
 import Mathlib.Analysis.Calculus.Deriv.Basic
+import Papers.arxiv_2401_06501.BranchHelpers
 
 /-!
 # Difference and Difference-Differential Equations for Discrete Appell Functions
@@ -41,7 +42,7 @@ $\mathcal{F}_2^{(2)}$ (`arXiv:2401.06501v1`), formalized under standard Lean axi
 
 ## Source correspondence
 
-- Section 2.1, `main.tex` lines 144–163 (`\label{1.15}`, `\label{1.16}`):
+- Section 2.1, `main.tex` lines 144–163 (Eqs. (2.12)–(2.13)):
   `discreteAppellF2₁_difference_eq_first`, `discreteAppellF2₁_difference_eq_second`,
   `discreteAppellF2₁_difference_eq_first_of_neg_nat_a`,
   `discreteAppellF2₁_difference_eq_second_of_neg_nat_a`.
@@ -286,7 +287,7 @@ private lemma boxSumF2₁_difference_eq_first (a b₁ b₂ c₁ c₂ : ℂ) {k�
     (hk₂ : 1 ≤ k₂) (hc₁ : ∀ m : ℕ, c₁ + (m : ℂ) ≠ 0) (M N : ℕ) (x y u₁ u₂ : ℂ)
     (htop : ∀ n ∈ Finset.range (N + 1),
       (ascPochhammer ℂ (M + 1 + n)).eval a = 0 ∨
-        (ascPochhammer ℂ ((M + 1) * k₁)).eval (-u₁) = 0) :
+        (ascPochhammer ℂ ((M + 1) * k₁)).eval (-u₁) = 0 ∨ b₁ + (M : ℂ) = 0) :
     DiscreteDiff.discreteTheta
         (fun v₁ ↦ discreteShiftTheta₁ (c₁ - 1) k₁
           (boxSumF2₁ k₁ k₂ M N (baseCoeff a b₁ b₂ c₁ c₂ x y)) v₁ u₂) u₁ -
@@ -330,7 +331,7 @@ private lemma boxSumF2₁_difference_eq_first (a b₁ b₂ c₁ c₂ : ℂ) {k�
     refine Finset.sum_eq_zero fun n hn ↦ ?_
     have hfall := fallFact_succ_mul u₁ M k₁
     simp only [fallFact_def] at hfall ⊢
-    rcases htop n hn with ha | hu
+    rcases htop n hn with ha | hu | hb
     · have h0 := baseCoeff_mul_top_eq_zero_of_ascPochhammer b₁ b₂ c₁ c₂ x y ha
       linear_combination (k₁ : ℂ) * (-1 : ℂ) ^ k₁ * (ascPochhammer ℂ k₁).eval (-u₁) * x *
         (b₁ + (M : ℂ)) * ((-1 : ℂ) ^ (M * k₁) *
@@ -339,6 +340,7 @@ private lemma boxSumF2₁_difference_eq_first (a b₁ b₂ c₁ c₂ : ℂ) {k�
     · rw [hu, mul_zero] at hfall
       linear_combination -(k₁ : ℂ) * x * ((a + (M : ℂ) + (n : ℂ)) * ((b₁ + (M : ℂ)) * B M n)) *
         ((-1 : ℂ) ^ (n * k₂) * (ascPochhammer ℂ (n * k₂)).eval (-u₂)) * hfall
+    · rw [hb]; ring
   rw [hlhs, hrhs, mul_add, htail, add_zero, Finset.mul_sum]
   refine sub_eq_zero.mpr (Finset.sum_congr rfl fun m _ ↦ ?_)
   rw [Finset.mul_sum]
@@ -420,7 +422,7 @@ theorem discreteAppellF2₁_difference_eq_first (a b₁ b₂ c₁ c₂ : ℂ) (t
       (t₁ : ℂ) - _ = 0
   rw [hterm₁, hterm₂]
   refine boxSumF2₁_difference_eq_first a b₁ b₂ c₁ c₂ hk₁ hk₂ hc₁ t₁ t₂ x y (t₁ : ℂ) (t₂ : ℂ)
-    fun _ _ ↦ Or.inr ?_
+    fun _ _ ↦ Or.inr (Or.inl ?_)
   exact ascPochhammer_neg_natCast_mul_eq_zero hk₁
     (lt_of_lt_of_le (Nat.lt_succ_self t₁) (Nat.le_mul_of_pos_right (t₁ + 1) hk₁))
 
@@ -489,6 +491,139 @@ theorem discreteAppellF2₁_difference_eq_second_of_neg_nat_a (N : ℕ) (b₁ b�
   rw [diffEqF2₁_swap (fun v₁ v₂ ↦ discreteAppellF2₁_symm (-(N : ℂ)) b₁ b₂ c₁ c₂ v₁ v₂ k₁ k₂ x y)]
   exact discreteAppellF2₁_difference_eq_first_of_neg_nat_a N b₂ b₁ c₂ c₁ t₂ t₁ k₂ k₁ hk₂ hk₁ hc₂ y x
 
+/-- Complex-parameter polynomial companion to `discreteAppellF2₁_difference_eq_first` when
+`b₁ = -(M : ℂ)` and `b₂ = -(N : ℂ)` terminate the double series for arbitrary `a, t₁, t₂ : ℂ`. -/
+theorem discreteAppellF2₁_difference_eq_first_of_neg_nat_b (a : ℂ) (M N : ℕ) (c₁ c₂ t₁ t₂ : ℂ)
+    (k₁ k₂ : ℕ) (hk₁ : 1 ≤ k₁) (hk₂ : 1 ≤ k₂) (hc₁ : ∀ m : ℕ, c₁ + (m : ℂ) ≠ 0) (x y : ℂ) :
+    DiscreteDiff.discreteTheta
+        (fun u₁ ↦ discreteShiftTheta₁ (c₁ - 1) k₁
+          (fun v₁ v₂ ↦ discreteAppellF2₁ a (-(M : ℂ)) (-(N : ℂ)) c₁ c₂ v₁ v₂ k₁ k₂ x y) u₁ t₂)
+        t₁ -
+      (k₁ : ℂ) * (-1 : ℂ) ^ k₁ * (ascPochhammer ℂ k₁).eval (-t₁) * x *
+        (DiscreteDiff.backShift (1 : ℂ))^[k₁]
+          (fun u₁ ↦ discreteShiftTheta₁₂ a k₁ k₂
+            (discreteShiftTheta₁ (-(M : ℂ)) k₁
+              (fun v₁ v₂ ↦ discreteAppellF2₁ a (-(M : ℂ)) (-(N : ℂ)) c₁ c₂ v₁ v₂ k₁ k₂ x y))
+            u₁ t₂)
+          t₁ = 0 := by
+  have hG :
+      (fun v₁ v₂ ↦ discreteAppellF2₁ a (-(M : ℂ)) (-(N : ℂ)) c₁ c₂ v₁ v₂ k₁ k₂ x y) =
+        boxSumF2₁ k₁ k₂ M N (baseCoeff a (-(M : ℂ)) (-(N : ℂ)) c₁ c₂ x y) := by
+    ext v₁ v₂
+    rw [discreteAppellF2₁_eq_sum_of_neg_nat_b a M N c₁ c₂ v₁ v₂ k₁ k₂ x y]
+    exact poly_eq_boxSumF2₁ a (-(M : ℂ)) (-(N : ℂ)) c₁ c₂ k₁ k₂ M N x y v₁ v₂
+  rw [hG]
+  refine boxSumF2₁_difference_eq_first a (-(M : ℂ)) (-(N : ℂ)) c₁ c₂ hk₁ hk₂ hc₁ M N x y t₁ t₂
+    fun _ _ ↦ Or.inr (Or.inr (neg_add_cancel _))
+
+/-- Complex-parameter polynomial companion to `discreteAppellF2₁_difference_eq_second` when
+`b₁ = -(M : ℂ)` and `b₂ = -(N : ℂ)` terminate the double series for arbitrary `a, t₁, t₂ : ℂ`. -/
+theorem discreteAppellF2₁_difference_eq_second_of_neg_nat_b (a : ℂ) (M N : ℕ) (c₁ c₂ t₁ t₂ : ℂ)
+    (k₁ k₂ : ℕ) (hk₁ : 1 ≤ k₁) (hk₂ : 1 ≤ k₂) (hc₂ : ∀ n : ℕ, c₂ + (n : ℂ) ≠ 0) (x y : ℂ) :
+    DiscreteDiff.discreteTheta
+        (fun u₂ ↦ discreteShiftTheta₂ (c₂ - 1) k₂
+          (fun v₁ v₂ ↦ discreteAppellF2₁ a (-(M : ℂ)) (-(N : ℂ)) c₁ c₂ v₁ v₂ k₁ k₂ x y) t₁ u₂)
+        t₂ -
+      (k₂ : ℂ) * (-1 : ℂ) ^ k₂ * (ascPochhammer ℂ k₂).eval (-t₂) * y *
+        (DiscreteDiff.backShift (1 : ℂ))^[k₂]
+          (fun u₂ ↦ discreteShiftTheta₁₂ a k₁ k₂
+            (discreteShiftTheta₂ (-(N : ℂ)) k₂
+              (fun v₁ v₂ ↦ discreteAppellF2₁ a (-(M : ℂ)) (-(N : ℂ)) c₁ c₂ v₁ v₂ k₁ k₂ x y))
+            t₁ u₂)
+          t₂ = 0 := by
+  rw [diffEqF2₁_swap
+    (fun v₁ v₂ ↦ discreteAppellF2₁_symm a (-(M : ℂ)) (-(N : ℂ)) c₁ c₂ v₁ v₂ k₁ k₂ x y)]
+  exact discreteAppellF2₁_difference_eq_first_of_neg_nat_b a N M c₂ c₁ t₂ t₁ k₂ k₁ hk₂ hk₁ hc₂ y x
+
+/-- Mixed terminating companion to `discreteAppellF2₁_difference_eq_first` when
+`b₁ = -(M : ℂ)` and `t₂ : ℕ` with `1 ≤ k₂`, valid for arbitrary `a, b₂, t₁ : ℂ`. -/
+theorem discreteAppellF2₁_difference_eq_first_of_neg_nat_b₁_nat_t₂ (a : ℂ) (M : ℕ)
+    (b₂ c₁ c₂ t₁ : ℂ) (t₂ k₁ k₂ : ℕ) (hk₁ : 1 ≤ k₁) (hk₂ : 1 ≤ k₂)
+    (hc₁ : ∀ m : ℕ, c₁ + (m : ℂ) ≠ 0) (x y : ℂ) :
+    DiscreteDiff.discreteTheta
+        (fun u₁ ↦ discreteShiftTheta₁ (c₁ - 1) k₁
+          (fun v₁ v₂ ↦ discreteAppellF2₁ a (-(M : ℂ)) b₂ c₁ c₂ v₁ v₂ k₁ k₂ x y)
+          u₁ (t₂ : ℂ))
+        t₁ -
+      (k₁ : ℂ) * (-1 : ℂ) ^ k₁ * (ascPochhammer ℂ k₁).eval (-t₁) * x *
+        (DiscreteDiff.backShift (1 : ℂ))^[k₁]
+          (fun u₁ ↦ discreteShiftTheta₁₂ a k₁ k₂
+            (discreteShiftTheta₁ (-(M : ℂ)) k₁
+              (fun v₁ v₂ ↦ discreteAppellF2₁ a (-(M : ℂ)) b₂ c₁ c₂ v₁ v₂ k₁ k₂ x y))
+            u₁ (t₂ : ℂ))
+          t₁ = 0 := by
+  let P : ℂ → ℂ → ℂ := boxSumF2₁ k₁ k₂ M t₂ (baseCoeff a (-(M : ℂ)) b₂ c₁ c₂ x y)
+  let G : ℂ → ℂ → ℂ := fun v₁ v₂ ↦ discreteAppellF2₁ a (-(M : ℂ)) b₂ c₁ c₂ v₁ v₂ k₁ k₂ x y
+  have hGP : ∀ v₁ : ℂ, ∀ n₂ ≤ t₂, G v₁ (n₂ : ℂ) = P v₁ (n₂ : ℂ) := by
+    intro v₁ n₂ hn₂
+    dsimp only [G, P]
+    rw [discreteAppellF2₁_eq_sum_of_box a (-(M : ℂ)) b₂ c₁ c₂ v₁ (n₂ : ℂ) k₁ k₂ M t₂ x y]
+    · exact poly_eq_boxSumF2₁ a (-(M : ℂ)) b₂ c₁ c₂ k₁ k₂ M t₂ x y v₁ (n₂ : ℂ)
+    · rintro ⟨m, n⟩ (hm | hn)
+      · exact discreteAppellF2₁Term_eq_zero_of_neg_nat_b₁ a M b₂ c₁ c₂ v₁ (n₂ : ℂ) k₁ k₂ x y hm
+      · simp only [discreteAppellF2₁Term_def]
+        rw [ascPochhammer_neg_natCast_mul_eq_zero hk₂
+          (lt_of_le_of_lt hn₂ (lt_of_lt_of_le hn (Nat.le_mul_of_pos_right n hk₂)))]; simp
+  have h1 : ∀ u₁ : ℂ,
+      discreteShiftTheta₁ (c₁ - 1) k₁ G u₁ (t₂ : ℂ) =
+        discreteShiftTheta₁ (c₁ - 1) k₁ P u₁ (t₂ : ℂ) := fun u₁ ↦ by
+    simp only [discreteShiftTheta₁_apply, DiscreteDiff.discreteTheta_apply,
+      hGP u₁ t₂ le_rfl, hGP (u₁ - 1) t₂ le_rfl]
+  have h2 : ∀ u₁ : ℂ,
+      discreteShiftTheta₁₂ a k₁ k₂ (discreteShiftTheta₁ (-(M : ℂ)) k₁ G) u₁ (t₂ : ℂ) =
+        discreteShiftTheta₁₂ a k₁ k₂ (discreteShiftTheta₁ (-(M : ℂ)) k₁ P) u₁ (t₂ : ℂ) := by
+    intro u₁
+    have hs : ∀ v₁ : ℂ, ∀ n₂ ≤ t₂,
+        discreteShiftTheta₁ (-(M : ℂ)) k₁ G v₁ (n₂ : ℂ) =
+          discreteShiftTheta₁ (-(M : ℂ)) k₁ P v₁ (n₂ : ℂ) := fun v₁ n₂ hn₂ ↦ by
+      simp only [discreteShiftTheta₁_apply, DiscreteDiff.discreteTheta_apply,
+        hGP v₁ n₂ hn₂, hGP (v₁ - 1) n₂ hn₂]
+    simp only [discreteShiftTheta₁₂_apply, hs u₁ t₂ le_rfl,
+      DiscreteDiff.discreteTheta_apply, hs (u₁ - 1) t₂ le_rfl]
+    congr 2
+    by_cases ht2 : t₂ = 0
+    · simp [ht2]
+    · have hle : t₂ - 1 ≤ t₂ := Nat.sub_le t₂ 1
+      have hcast : ((t₂ : ℂ) - 1) = ((t₂ - 1 : ℕ) : ℂ) := by
+        rw [Nat.cast_sub (Nat.one_le_iff_ne_zero.mpr ht2), Nat.cast_one]
+      rw [hcast, hs u₁ (t₂ - 1) hle]
+  have heq :
+      DiscreteDiff.discreteTheta (fun u₁ ↦ discreteShiftTheta₁ (c₁ - 1) k₁ G u₁ (t₂ : ℂ)) t₁ -
+        (k₁ : ℂ) * (-1 : ℂ) ^ k₁ * (ascPochhammer ℂ k₁).eval (-t₁) * x *
+          (DiscreteDiff.backShift (1 : ℂ))^[k₁]
+            (fun u₁ ↦ discreteShiftTheta₁₂ a k₁ k₂ (discreteShiftTheta₁ (-(M : ℂ)) k₁ G) u₁
+              (t₂ : ℂ)) t₁ =
+      DiscreteDiff.discreteTheta (fun u₁ ↦ discreteShiftTheta₁ (c₁ - 1) k₁ P u₁ (t₂ : ℂ)) t₁ -
+        (k₁ : ℂ) * (-1 : ℂ) ^ k₁ * (ascPochhammer ℂ k₁).eval (-t₁) * x *
+          (DiscreteDiff.backShift (1 : ℂ))^[k₁]
+            (fun u₁ ↦ discreteShiftTheta₁₂ a k₁ k₂ (discreteShiftTheta₁ (-(M : ℂ)) k₁ P) u₁
+              (t₂ : ℂ)) t₁ := by
+    simp only [DiscreteDiff.discreteTheta_apply, backShift_one_iter, h1, h2]
+  rw [heq]
+  exact boxSumF2₁_difference_eq_first a (-(M : ℂ)) b₂ c₁ c₂ hk₁ hk₂ hc₁ M t₂ x y t₁ (t₂ : ℂ)
+    fun _ _ ↦ Or.inr (Or.inr (neg_add_cancel _))
+
+/-- Mixed terminating companion to `discreteAppellF2₁_difference_eq_second` when
+`t₁ : ℕ` (`1 ≤ k₁`) and `b₂ = -(N : ℂ)`, valid for arbitrary `a, b₁, t₂ : ℂ`. -/
+theorem discreteAppellF2₁_difference_eq_second_of_nat_t₁_neg_nat_b₂ (a b₁ : ℂ) (N : ℕ)
+    (c₁ c₂ : ℂ) (t₁ : ℕ) (t₂ : ℂ) (k₁ k₂ : ℕ) (hk₁ : 1 ≤ k₁) (hk₂ : 1 ≤ k₂)
+    (hc₂ : ∀ n : ℕ, c₂ + (n : ℂ) ≠ 0) (x y : ℂ) :
+    DiscreteDiff.discreteTheta
+        (fun u₂ ↦ discreteShiftTheta₂ (c₂ - 1) k₂
+          (fun v₁ v₂ ↦ discreteAppellF2₁ a b₁ (-(N : ℂ)) c₁ c₂ v₁ v₂ k₁ k₂ x y)
+          (t₁ : ℂ) u₂)
+        t₂ -
+      (k₂ : ℂ) * (-1 : ℂ) ^ k₂ * (ascPochhammer ℂ k₂).eval (-t₂) * y *
+        (DiscreteDiff.backShift (1 : ℂ))^[k₂]
+          (fun u₂ ↦ discreteShiftTheta₁₂ a k₁ k₂
+            (discreteShiftTheta₂ (-(N : ℂ)) k₂
+              (fun v₁ v₂ ↦ discreteAppellF2₁ a b₁ (-(N : ℂ)) c₁ c₂ v₁ v₂ k₁ k₂ x y))
+            (t₁ : ℂ) u₂)
+          t₂ = 0 := by
+  rw [diffEqF2₁_swap (fun v₁ v₂ ↦ discreteAppellF2₁_symm a b₁ (-(N : ℂ)) c₁ c₂ v₁ v₂ k₁ k₂ x y)]
+  exact discreteAppellF2₁_difference_eq_first_of_neg_nat_b₁_nat_t₂ a N b₁ c₂ c₁ t₂ t₁ k₂ k₁
+    hk₂ hk₁ hc₂ y x
+
 /-! ### Section 2: Difference-Differential Equations for `discreteAppellF2₂` -/
 
 private def boxSumF2₂ (k M N : ℕ) (w : ℕ → ℕ → ℂ) (σ u v : ℂ) : ℂ :=
@@ -542,7 +677,7 @@ private lemma boxSumF2₂_diff_difference_eq_first (a b₁ b₂ c₁ c₂ : ℂ)
     (hc₁ : ∀ m : ℕ, c₁ + (m : ℂ) ≠ 0) (M N : ℕ) (t x y : ℂ)
     (htop : ∀ n ∈ Finset.range (N + 1),
       (ascPochhammer ℂ (M + 1 + n)).eval a = 0 ∨
-        (ascPochhammer ℂ ((M + 1 + n) * k)).eval (-t) = 0) :
+        (ascPochhammer ℂ ((M + 1 + n) * k)).eval (-t) = 0 ∨ b₁ + (M : ℂ) = 0) :
     eulerThetaX
         (eulerShiftTheta (c₁ - 1)
           (fun u v ↦ boxSumF2₂ k M N (baseCoeff a b₁ b₂ c₁ c₂ 1 1) t u v)) x y -
@@ -588,7 +723,7 @@ private lemma boxSumF2₂_diff_difference_eq_first (a b₁ b₂ c₁ c₂ : ℂ)
     have hfall := fallFact_succ_mul t (M + n) k
     rw [← hm1n] at hfall
     simp only [fallFact_def] at hfall ⊢
-    rcases htop n hn with ha | ht
+    rcases htop n hn with ha | ht | hb
     · have h0 := baseCoeff_mul_top_eq_zero_of_ascPochhammer b₁ b₂ c₁ c₂ 1 1 ha
       linear_combination (-1 : ℂ) ^ k * (ascPochhammer ℂ k).eval (-t) * x * (b₁ + (M : ℂ)) *
         ((-1 : ℂ) ^ ((M + n) * k) * (ascPochhammer ℂ ((M + n) * k)).eval (-(t - (k : ℂ)))) *
@@ -596,6 +731,7 @@ private lemma boxSumF2₂_diff_difference_eq_first (a b₁ b₂ c₁ c₂ : ℂ)
     · rw [ht, mul_zero] at hfall
       linear_combination -x * ((a + (M : ℂ) + (n : ℂ)) * ((b₁ + (M : ℂ)) * B M n)) *
         x ^ M * y ^ n * hfall
+    · rw [hb]; ring
   rw [hlhs, hrhs, mul_add, htail, add_zero, Finset.mul_sum]
   refine sub_eq_zero.mpr (Finset.sum_congr rfl fun m _ ↦ ?_)
   rw [Finset.mul_sum]
@@ -652,7 +788,7 @@ theorem discreteAppellF2₂_diff_difference_eq_first (a b₁ b₂ c₁ c₂ : �
   change eulerThetaX (eulerShiftTheta (c₁ - 1) (F (t : ℂ))) x y - _ = 0
   rw [hFQ t le_rfl, hterm₂]
   refine boxSumF2₂_diff_difference_eq_first a b₁ b₂ c₁ c₂ hk hc₁ t t (t : ℂ) x y
-    fun n _ ↦ Or.inr ?_
+    fun n _ ↦ Or.inr (Or.inl ?_)
   have hlt : t < (t + 1 + n) * k :=
     lt_of_lt_of_le (by omega : t < t + 1 + n) (Nat.le_mul_of_pos_right (t + 1 + n) hk)
   exact ascPochhammer_neg_natCast_mul_eq_zero hk hlt
@@ -720,6 +856,50 @@ theorem discreteAppellF2₂_diff_difference_eq_second_of_neg_nat_a (N : ℕ) (b�
           t = 0 := by
   rw [diffDiffEqF2₂_swap (fun σ u v ↦ discreteAppellF2₂_symm (-(N : ℂ)) b₁ b₂ c₁ c₂ σ k u v)]
   exact discreteAppellF2₂_diff_difference_eq_first_of_neg_nat_a N b₂ b₁ c₂ c₁ t k hk hc₂ y x
+
+/-- Complex-parameter polynomial companion to `discreteAppellF2₂_diff_difference_eq_first` when
+`b₁ = -(M : ℂ)` and `b₂ = -(N : ℂ)` terminate the double series for arbitrary `a, t : ℂ`. -/
+theorem discreteAppellF2₂_diff_difference_eq_first_of_neg_nat_b (a : ℂ) (M N : ℕ) (c₁ c₂ t : ℂ)
+    (k : ℕ) (hk : 1 ≤ k) (hc₁ : ∀ m : ℕ, c₁ + (m : ℂ) ≠ 0) (x y : ℂ) :
+    eulerThetaX
+        (eulerShiftTheta (c₁ - 1)
+          (fun u v ↦ discreteAppellF2₂ a (-(M : ℂ)) (-(N : ℂ)) c₁ c₂ t k u v))
+        x y -
+      (-1 : ℂ) ^ k * (ascPochhammer ℂ k).eval (-t) * x *
+        (DiscreteDiff.backShift (1 : ℂ))^[k]
+          (fun τ ↦ discreteShiftTheta a k
+            (fun σ ↦ eulerShiftTheta (-(M : ℂ))
+              (fun u v ↦ discreteAppellF2₂ a (-(M : ℂ)) (-(N : ℂ)) c₁ c₂ σ k u v) x y)
+            τ)
+          t = 0 := by
+  have hF : ∀ σ : ℂ,
+      (fun u v ↦ discreteAppellF2₂ a (-(M : ℂ)) (-(N : ℂ)) c₁ c₂ σ k u v) =
+        boxSumF2₂ k M N (baseCoeff a (-(M : ℂ)) (-(N : ℂ)) c₁ c₂ 1 1) σ := by
+    intro σ; ext u v
+    rw [discreteAppellF2₂_eq_sum_of_neg_nat_b a M N c₁ c₂ σ k u v]
+    exact poly_eq_boxSumF2₂ a (-(M : ℂ)) (-(N : ℂ)) c₁ c₂ k M N σ u v
+  simp only [hF]
+  refine boxSumF2₂_diff_difference_eq_first a (-(M : ℂ)) (-(N : ℂ)) c₁ c₂ hk hc₁ M N t x y
+    fun _ _ ↦ Or.inr (Or.inr (neg_add_cancel _))
+
+/-- Complex-parameter polynomial companion to `discreteAppellF2₂_diff_difference_eq_second` when
+`b₁ = -(M : ℂ)` and `b₂ = -(N : ℂ)` terminate the double series for arbitrary `a, t : ℂ`. -/
+theorem discreteAppellF2₂_diff_difference_eq_second_of_neg_nat_b (a : ℂ) (M N : ℕ) (c₁ c₂ t : ℂ)
+    (k : ℕ) (hk : 1 ≤ k) (hc₂ : ∀ n : ℕ, c₂ + (n : ℂ) ≠ 0) (x y : ℂ) :
+    eulerPhiY
+        (eulerShiftPhi (c₂ - 1)
+          (fun u v ↦ discreteAppellF2₂ a (-(M : ℂ)) (-(N : ℂ)) c₁ c₂ t k u v))
+        x y -
+      (-1 : ℂ) ^ k * (ascPochhammer ℂ k).eval (-t) * y *
+        (DiscreteDiff.backShift (1 : ℂ))^[k]
+          (fun τ ↦ discreteShiftTheta a k
+            (fun σ ↦ eulerShiftPhi (-(N : ℂ))
+              (fun u v ↦ discreteAppellF2₂ a (-(M : ℂ)) (-(N : ℂ)) c₁ c₂ σ k u v) x y)
+            τ)
+          t = 0 := by
+  rw [diffDiffEqF2₂_swap
+    (fun σ u v ↦ discreteAppellF2₂_symm a (-(M : ℂ)) (-(N : ℂ)) c₁ c₂ σ k u v)]
+  exact discreteAppellF2₂_diff_difference_eq_first_of_neg_nat_b a N M c₂ c₁ t k hk hc₂ y x
 
 /-! ### Section 3: Counterexamples to Printed Equations with Spurious Factor `k` -/
 

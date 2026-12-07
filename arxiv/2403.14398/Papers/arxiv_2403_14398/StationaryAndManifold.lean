@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zih-Syuan Huang, Ching-pei Lee,
    "Regularized Adaptive Momentum Dual Averaging with an Efficient Inexact Subproblem Solver for
-   Training Structured Neural Network", arXiv:2403.14398 (v1), https://arxiv.org/abs/2403.14398.
+   Training Structured Neural Network", arXiv:2403.14398 (v2), https://arxiv.org/abs/2403.14398.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,12 +28,12 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# RAMDA Stationarity and Active Manifold Identification (`arXiv:2403.14398v1`)
+# RAMDA Stationarity and Active Manifold Identification (`arXiv:2403.14398v2`)
 
 This module formalizes the stochastic convergence, stationarity, and finite-iteration active
 manifold identification theory of RAMDA (Algorithm 1) from Zih-Syuan Huang and Ching-pei Lee,
 *Regularized Adaptive Momentum Dual Averaging with an Efficient Inexact Subproblem Solver for
-Training Structured Neural Network*, `arXiv:2403.14398v1` (2024). All declarations reside in
+Training Structured Neural Network*, `arXiv:2403.14398v2` (2024). All declarations reside in
 `namespace Papers.arxiv_2403_14398` under standard Lean axioms.
 
 ## Source correspondence

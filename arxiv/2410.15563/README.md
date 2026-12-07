@@ -1,14 +1,16 @@
 # Variants of Solovay reducibility
 
-Lean 4 formalization of Ivan Titov, *Variants of Solovay reducibility* (`arXiv:2410.15563v1`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Ivan Titov, *Variants of Solovay reducibility* (`arXiv:2410.15563v3`).
 
 ## Formalization Notes
 
-The notes below record minor statement or proof-step discrepancies encountered while formalizing `Artikel.tex` (`arXiv:2410.15563v1`), together with their sharp amended statements and machine-checked counterexamples in `namespace Papers.arxiv_2410_15563`.
+The notes below record minor statement or proof-step discrepancies encountered while formalizing `Artikel.tex` (`arXiv:2410.15563v3`), together with their sharp amended statements and machine-checked counterexamples in `namespace Papers.arxiv_2410_15563`.
 
 ### 1. Section 1.1 — Initial Segment in the Proof of Proposition 1(b) (`\label{rationals-Lipschitz}`, `Artikel.tex`, line 204)
 
-- **Source text (`arXiv:2410.15563v1`, Section 1.1, line 204)**: In the proof of Proposition 1(b), given strictly increasing rational approximations $a_0, a_1, \dots \nearrow \alpha$ and $b_0, b_1, \dots \nearrow \beta$ with $a_{n+1} - a_n < d (b_{n+1} - b_n)$, the piecewise-linear map $g$ on $[b_n, b_{n+1})$ is extended to the initial segment by setting "$g(q) = a_0$ for all rationals $q \in [0, a_0)$" (with $a_n, \alpha$ also written once on line 206 in place of $b_n, \beta$), and asserted to be strictly increasing on $\mathrm{LC}(\beta)$.
+- **Source text (`arXiv:2410.15563v3`, Section 1.1, line 204)**: In the proof of Proposition 1(b), given strictly increasing rational approximations $a_0, a_1, \dots \nearrow \alpha$ and $b_0, b_1, \dots \nearrow \beta$ with $a_{n+1} - a_n < d (b_{n+1} - b_n)$, the piecewise-linear map $g$ on $[b_n, b_{n+1})$ is extended to the initial segment by setting "$g(q) = a_0$ for all rationals $q \in [0, a_0)$" (with $a_n, \alpha$ also written once on line 206 in place of $b_n, \beta$), and asserted to be strictly increasing on $\mathrm{LC}(\beta)$.
 - **Note**: Aside from the typographical substitution of $[0, a_0)$ for $[0, b_0)$, a constant assignment $g(q) = a_0$ on $[0, b_0)$ is nondecreasing rather than strictly increasing whenever $b_0 > 0$, because distinct rationals in $[0, b_0) \cap \mathbb{Q}$ map to $a_0$.
 - **Machine-checked counterexample & amended theorem (`Papers/arxiv_2410_15563/QTranslation.lean`)**:
   - Counterexample: `counterexample_rationalsLipschitz_const_prefix` exhibits left-c.e. reals $\alpha = \beta = 1/2 \in (0, 1)$, strictly increasing computable approximations $a_n = b_n = 1/2 - 2^{-(n+2)}$ ($a_0 = b_0 = 1/4 > 0$) satisfying $a_{n+1} - a_n < 2 (b_{n+1} - b_n)$, and the piecewise-linear map $g$ extended constantly by $a_0$ on $[0, b_0)$, proving that $g$ is a Lipschitz $\mathbb{Q}$-translation function witnessing $\alpha \le_{\mathrm{S}} \beta$ that fails `StrictMonoOnQ` (`0 < 1/8 < 1/4` both evaluate to $1/4$).
@@ -16,7 +18,7 @@ The notes below record minor statement or proof-step discrepancies encountered w
 
 ### 2. Section 1.2 — Right-Side Lower Bound in Lemma 1(a) (`\label{monotone-function-left-and-right-to-limit}`, `Artikel.tex`, line 230)
 
-- **Source statement (`arXiv:2410.15563v1`, Section 1.2, lines 226–230)**: For every monotone $\mathbb{Q}$-translation function $g$ from $\beta$ to $\alpha$ and every $q \ge \beta$ such that $g(q)$ is defined, $g(q) \ge \beta$.
+- **Source statement (`arXiv:2410.15563v3`, Section 1.2, lines 226–230)**: For every monotone $\mathbb{Q}$-translation function $g$ from $\beta$ to $\alpha$ and every $q \ge \beta$ such that $g(q)$ is defined, $g(q) \ge \beta$.
 - **Note**: Because $g$ maps $\mathrm{LC}(\beta)$ toward $\alpha$ (not $\beta$), monotonicity across $\beta$ implies $g(q) \ge \lim_{p \nearrow \beta} g(p) = \alpha$, whereas $g(q) \ge \beta$ fails whenever $\alpha < \beta$ and $g(\beta) \in [\alpha, \beta)$.
 - **Machine-checked counterexample & amended theorem (`Papers/arxiv_2410_15563/MonotoneSolovay.lean`)**:
   - Counterexample: `counterexample_monotoneQTranslation_ge_beta` exhibits $\beta = 3/4 \in (0, 1)$, $\alpha = 1/4 \in (0, 1)$, and $g(p) = p / 3$ on $\mathbb{Q} \cap [0, 1)$, which is a monotone $\mathbb{Q}$-translation function from $\beta$ to $\alpha$ with $q = 3/4 \ge \beta$ and $g(3/4) = 1/4 < 3/4 = \beta$.
@@ -24,7 +26,7 @@ The notes below record minor statement or proof-step discrepancies encountered w
 
 ### 3. Sections 1.2 & 1.4 — Boundary Cases at $0 \in [0, 1)$ and Explicit $\mathbb{R}$-Quantified Statements (`Artikel.tex`, lines 238, 271, 366, 380, 403, 456)
 
-- **Source statements (`arXiv:2410.15563v1`, Sections 1.2 & 1.4)**:
+- **Source statements (`arXiv:2410.15563v3`, Sections 1.2 & 1.4)**:
   1. Proposition 2 (`\label{leftce-standalone-equivalence-monotone}`, line 238) and Corollary 1 (`\label{leftce-standalone-monotone}`, line 271) quantify over $\alpha, \beta \in \mathbb{R}$.
   2. Proposition 5 (`\label{Existenzsatz}`, line 366) asserts existence of an $\mathbb{R}$-translation function and a $\mathbb{Q}$-translation function between any two left-c.e. reals; Proposition 6 (`\label{real-monotonization}`, line 380) asserts that $\tilde{f}(x) = \max \{f(y) : y \in [0, x]\}$ is an $\mathbb{R}$-translation function whenever $f$ is; and Proposition 7 (`\label{leftce-standalone-equivalence-real}`, line 403) and Corollary 4 (`\label{leftce-standalone-real}`, line 456) quantify over $\alpha, \beta \in \mathbb{R}$.
 - **Note**:
@@ -37,7 +39,7 @@ The notes below record minor statement or proof-step discrepancies encountered w
 
 ### 4. Section 2 — Left-Endpoint $\beta = 0 \in [0, 1)$ and Negative-$\beta$ Conditions (`Artikel.tex`, lines 488–502)
 
-- **Source text (`arXiv:2410.15563v1`, Section 2, lines 488–502)**:
+- **Source text (`arXiv:2410.15563v3`, Section 2, lines 488–502)**:
   1. Line 488 states on $\mathbb{R}$ that if $\alpha \le_{\mathrm{cL}}^{\mathrm{open}} \beta$ (or $\alpha \le_{\mathrm{cL}}^{\mathrm{loc}} \beta$) and $\beta$ is computable, then $\alpha$ is computable, deducing Proposition 8.
   2. Proposition 9(a) (lines 500–502) states that the Martin-Löf random reals are $\le_{\mathrm{cL}}^{\mathrm{open}}$-closed upwards (noting also a minor prose slip on line 499 repeating $\le_{\mathrm{cL}}^{\mathrm{open}}$ in place of $\le_{\mathrm{cL}}^{\mathrm{loc}}$).
 - **Note**: Because Section 1.4 fixes $0$ as the left endpoint of $[0, \beta)$ (for $\le_{\mathrm{cL}}^{\mathrm{open}}$) and $[0, b]$ with $b > \beta$ (for $\le_{\mathrm{cL}}^{\mathrm{loc}}$), at $\beta = 0 \in [0, 1)$ we have $[0, 0) = \emptyset$: the constant map $f \equiv \alpha$ therefore witnesses $\alpha \le_{\mathrm{cL}}^{\mathrm{open}} 0$ for every real $\alpha$ (including non-computable or Martin-Löf random $\alpha \in (0, 1)$ against the computable non-random real $\beta = 0$). Likewise, on $\mathbb{R}$, when $\beta < 0$ we have $[0, \beta / 2] = \emptyset$, so $\alpha \le_{\mathrm{cL}}^{\mathrm{loc}} \beta$ holds for every $\alpha$ and every $\beta < 0$. (Evaluating universally at $\beta = 1 > 0$, however, still establishes Proposition 8 unconditionally on all of $\mathbb{R}$, and Proposition 9(b) holds on the entire closed unit interval $[0, 1]$.)
@@ -47,7 +49,7 @@ The notes below record minor statement or proof-step discrepancies encountered w
 
 ### 5. Section 3 — Non-Strict First-Argument Bound in Claim 2 `(31)` and Domain Hypothesis in Claim 3 `(36)` (`Artikel.tex`, lines 681 & 709)
 
-- **Source statements (`arXiv:2410.15563v1`, Section 3)**:
+- **Source statements (`arXiv:2410.15563v3`, Section 3)**:
   1. Claim 2 `\eqref{eq:L-first-argument}` (line 681): $f(q, n) - f(p, n)\downarrow < d (q - p)$ for all $(q, n) \in \mathrm{dom}(f)$ and $p < q$.
   2. Claim 3 `\eqref{eq:Tilde-L-second-argument}` (line 709): $|\tilde{f}(q, n) - \tilde{f}(q, m)| < 2^{-(m - K - 1)}$ for all $(q, m) \in \mathrm{dom}(f)$ and $m < n$ (along with minor typographical slips on line 634 writing $q_{i_n} - q_{i_{n-1}}$ for $q_{i_j} - q_{i_{j-1}}$ and line 723 writing $f(q_n, n)$ for $\tilde{f}(q_n, n)$).
 - **Discrepancies**:
@@ -62,18 +64,18 @@ The notes below record minor statement or proof-step discrepancies encountered w
 - **Title**: *Variants of Solovay reducibility*
 - **Author(s)**: Ivan Titov
 - **Copyright**: Copyright © 2025 Ivan Titov (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.15563 (`arXiv:2410.15563v1`); arXiv math.LO (2025)
+- **Source**: https://arxiv.org/abs/2410.15563 (`arXiv:2410.15563v3`); arXiv math.LO (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Foundations
 
-All definitions, intermediate claims, lemmas, propositions, corollaries, and main theorems of `arXiv:2410.15563v1` (Sections 1, 2, and 3) are formalized in `namespace Papers.arxiv_2410_15563` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero additional axioms or conditional hypotheses:
+All definitions, intermediate claims, lemmas, propositions, corollaries, and main theorems of `arXiv:2410.15563v3` (Sections 1, 2, and 3) are formalized in `namespace Papers.arxiv_2410_15563` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero additional axioms or conditional hypotheses:
 
 - **Canonical carriers**: Left-c.e. reals are stated on `Computability.IsLeftComputableReal`, partial computable rational and integer maps on `Partrec`, Type-2 oracle machines and computable real functions on `TauCeti.Oracle.Single.Code`, `Computability.IsOracleComputableReal`, and `Computability.IsOracleComputableOn` (with proved equivalences `isComputableReal_iff_isOracleComputableReal` and `isType2ComputableOn_iff_isOracleComputableOn`), Lipschitz continuity on `LipschitzWith`, and Martin-Löf / Schnorr randomness of binary expansions on `MeasureTheory.realToCantor`, `Computability.IsMartinLofRandom`, `Computability.IsSolovayTest`, `Computability.IsSchnorrRandom`, and `Computability.IsTotalSolovayTest`.
 - **Self-contained proofs of cited classical prerequisites**: All cited external ingredients — Downey and Hirschfeldt Proposition 9.1.7 (`downeyHirschfeldt_prop_9_1_7`), Weihrauch's continuity and running-maximum computability theorems (`IsType2ComputableOn.continuousOn_Ioo`, `exists_code_monotonizeR_propertyA`, `isComputableReal_sSup_Icc`), Solovay's test characterization of Martin-Löf randomness, the Downey–Griffiths characterization of Schnorr randomness via total Solovay tests (`Computability.isSchnorrRandom_iff_forall_totalSolovay` and `Computability.exists_isMartinLofTest_not_isSchnorrTest` in `PaperLib.Computability.AlgorithmicRandomness.SchnorrRandom`), and nested-interval diagonalization separating computable Lipschitz reducibilities from Solovay and total Solovay reducibility — are proved from first principles under standard Lean axioms.
-- **Statement refinements and boundary counterexamples**: Minor statement discrepancies in `arXiv:2410.15563v1` — including the initial-segment strict monotonicity step in Proposition 1(b), the lower bound $g(q) \ge \alpha$ vs. $g(q) \ge \beta$ in Lemma 1(a), boundary conditions at $0 \in [0, 1)$ and on $\mathbb{R}$-quantified statements in Sections 1.2, 1.4, and 2, the non-strict inequality $\le d(q - p)$ in Claim 2 `(31)`, and the `(q, n) ∈ dom(f)` domain hypothesis in Claim 3 `(36)` — are documented with machine-checked counterexamples in `## Formalization Notes`.
+- **Statement refinements and boundary counterexamples**: Minor statement discrepancies in `arXiv:2410.15563v3` — including the initial-segment strict monotonicity step in Proposition 1(b), the lower bound $g(q) \ge \alpha$ vs. $g(q) \ge \beta$ in Lemma 1(a), boundary conditions at $0 \in [0, 1)$ and on $\mathbb{R}$-quantified statements in Sections 1.2, 1.4, and 2, the non-strict inequality $\le d(q - p)$ in Claim 2 `(31)`, and the `(q, n) ∈ dom(f)` domain hypothesis in Claim 3 `(36)` — are documented with machine-checked counterexamples in `## Formalization Notes`.
 
 ## Module Overview & Section Mapping
 

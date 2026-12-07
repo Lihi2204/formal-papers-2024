@@ -1,5 +1,7 @@
 # Distributive Decomposition of Near-Vector Spaces (`arXiv:2407.17134v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Distributive decomposition of near-vector spaces*
@@ -8,7 +10,7 @@
 - **Source**: https://arxiv.org/abs/2407.17134 (`arXiv:2407.17134`, `arXiv:2407.17134v1`); DOI: https://doi.org/10.1142/s021949882650088x; Journal of Algebra and Its Applications
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
@@ -31,8 +33,7 @@ in the proof of Lemma 3.10(2)—are rendered with their intended mathematical me
 
 | Module | Contents |
 | :--- | :--- |
-| [`Papers/arxiv-2407.17134.lean`](Papers/arxiv_2407_17134/) | Top-level export importing all five modules below |
-| [`NearFieldExamples.lean`](Papers/arxiv_2407_17134/NearFieldExamples.lean) | $\mathbb{F}_{5^2}$ and $\mathbb{H}_{\mathbb{Q}}$ Dickson near-fields, Table 1 check (`619` valid cells + `6` errata), non-closure witnesses, non-normality witness |
+| [`NearFieldExamples.lean`](Papers/arxiv_2407_17134/NearFieldExamples.lean) | $\mathbb{F}_{5^2}$ and $\mathbb{H}_{\mathbb{Q}}$ Dickson near-fields, Table 1 check (`619` valid cells + `6` misprinted cells), non-closure witnesses, non-normality witness |
 | [`Additions.lean`](Papers/arxiv_2407_17134/Additions.lean) | Sections 2–3: Definitions 2.1–2.5 (`IsRegularComponents`, unique existence), Definitions 3.1–3.9, Remarks 3.5 & 3.7, Lemmas 3.6 & 3.10 + Lemma 3.6(3)/(4) counterexamples |
 | [`DistributiveModule.lean`](Papers/arxiv_2407_17134/DistributiveModule.lean) | Section 4: Lemma 4.1(1)–(4), Corollary 4.2, Theorem 4.3 (`(1)–(10)` `List.TFAE`) + `ℚ` counterexample for literal `(8)` |
 | [`Examples.lean`](Papers/arxiv_2407_17134/Examples.lean) | Example 4.4 on $\mathbb{F}_{5^2}$ and $(\mathbb{F}_{5^2})^2$ (+ additive non-closure witness), Remark 4.6(1) on `RealCubicTwist`, Lemma 4.7 counterexample |

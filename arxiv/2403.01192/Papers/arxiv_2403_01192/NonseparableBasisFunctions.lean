@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maojiang Tian, Minyang Chen, Wei Du, Yang
    Tang, Yaochu Jin, Gary G. Yen, "A Composite Decomposition Method for Large-Scale Global
-   Optimization", arXiv:2403.01192 (v1), https://arxiv.org/abs/2403.01192v1. Original paper
+   Optimization", arXiv:2403.01192 (v2), https://arxiv.org/abs/2403.01192v2. Original paper
    copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -24,11 +24,11 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Non-Separable Benchmark Basis Functions (`arXiv:2403.01192v1`, Section IV.A)
+# Non-Separable Benchmark Basis Functions (`arXiv:2403.01192v2`, Section IV.A)
 
 Formalization of the three non-separable CEC'2013 basis functions underlying the BMS benchmark
 suite in Section IV.A of Tian, Chen, Du, Tang, Jin, and Yen, *"A Composite Decomposition Method for
-Large-Scale Global Optimization"* (`arXiv:2403.01192v1`), together with both differential-grouping
+Large-Scale Global Optimization"* (`arXiv:2403.01192v2`), together with both differential-grouping
 additive non-separability and variational argmin / minimum-points-shift non-separability:
 1. **Non-separable CEC'2013 basis functions**:
    - `basisRosenbrock`: global minimum at `fun _ ↦ 1`, adjacent `dgCrossResidual = -200 ≠ 0`, and
@@ -57,7 +57,7 @@ additive non-separability and variational argmin / minimum-points-shift non-sepa
 
 ## Source correspondence
 
-Anchored to `TAI_template.tex` (`arXiv:2403.01192v1`, Section IV.A,
+Anchored to `TAI_template.tex` (`arXiv:2403.01192v2`, Section IV.A,
 Table II `\label{tab BMS}`, lines 887–964, and Section II.A `\label{defn:Separability}`,
 lines 279–300):
 - Non-separable CEC'2013 basis functions `F_rosen`, `F_schw`, `F_{rot_rast}` (Table II

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hedy Attouch, Jalal Fadili, and Vyacheslav
    Kungurtsev, "The stochastic Ravine accelerated gradient method with general extrapolation
-   coefficients", arXiv:2403.04860 (v1), https://arxiv.org/abs/2403.04860. Original paper
+   coefficients", arXiv:2403.04860 (v2), https://arxiv.org/abs/2403.04860. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -31,7 +31,7 @@ Specializations of the stochastic Ravine convergence theorems to the three param
 Section 5 (`α_k = 1 - α / k`, Nesterov variant `α_k = k / (k + α)`, `α_k = 1 - α / k^r` for
 `r ∈ (0, 1)`, and constant `α_k ≡ α ∈ [0, 1)`), from Section 5 of Hedy Attouch, Jalal Fadili, and
 Vyacheslav Kungurtsev, *"The stochastic Ravine accelerated gradient method with general
-extrapolation coefficients"* (`arXiv:2403.04860v1`).
+extrapolation coefficients"* (`arXiv:2403.04860v2`).
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ extrapolation coefficients"* (`arXiv:2403.04860v1`).
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2403.04860v1`):
+From `main.tex` (`arXiv:2403.04860v2`):
 - Corollary 5.3 (`\label{co.alpha_k=1-alpha/k}`, lines 1662–1678) and variant (`k / (k + α)`,
   line 1680): `srag_linear_extrap_rates`, `srag_cor_one_sub_div`, `srag_cor_div_add`.
 - Corollary 5.4 (`\label{co.alpha_k=1-alpha/k^r}`, lines 1693–1708):

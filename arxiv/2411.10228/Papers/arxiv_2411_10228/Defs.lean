@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Siddhartha Kumar, Mohammad Hossein
    Moghaddam, Andreas Wolfgang, Tommy Svensson, "Path Assignment in Mesh Networks at the Edge of
-   Wireless Networks", arXiv:2411.10228 (v1), https://arxiv.org/abs/2411.10228v1. Original paper
+   Wireless Networks", arXiv:2411.10228 (v2), https://arxiv.org/abs/2411.10228v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import Mathlib.Geometry.Euclidean.Angle.Unoriented.Basic
 # Core Definitions for Wireless Mesh Path Assignment
 
 This module defines the core mathematical objects of Kumar, Moghaddam, Wolfgang, and Svensson,
-*Path Assignment in Mesh Networks at the Edge of Wireless Networks* (`arXiv:2411.10228v1`):
+*Path Assignment in Mesh Networks at the Edge of Wireless Networks* (`arXiv:2411.10228v2`):
 
 - Section I: integer interval notations $[b]$ and $[a, b]$.
 - Section II: base-station and user node embeddings (`bsNode`,

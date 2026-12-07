@@ -10,7 +10,7 @@ Formalizes the complex-strip energy bridge, two-zone Poisson pointwise bound, fi
 estimate, and near-origin resonance capture shared by the power-law localization (`Theorem 1.2` /
 `\ref{apl}`) and dynamical localization (`Theorem 1.3` / `\ref{adl}`) proofs in Yunfeng Shi and Li
 Wen, *Green's function estimates for quasi-periodic operators on `ℤ^d` with power-law long-range
-hopping* (`arXiv:2408.01913v1`, *Advances in Mathematics* 2025, CC0 1.0).
+hopping* (`arXiv:2408.01913v2`, *Advances in Mathematics* 2025, CC0 1.0).
 
 ## Main declarations
 
@@ -27,7 +27,7 @@ hopping* (`arXiv:2408.01913v1`, *Advances in Mathematics* 2025, CC0 1.0).
 
 ## Source correspondence
 
-Corresponds to `ShiWen-manuscript.tex` (`arXiv:2408.01913v1`), Section 5 (generalized-eigenpair
+Corresponds to `ShiWen-manuscript.tex` (`arXiv:2408.01913v2`), Section 5 (generalized-eigenpair
 energy bridge and finite-box resonance capture, lines 2674–2735).
 
 ## Formalization notes

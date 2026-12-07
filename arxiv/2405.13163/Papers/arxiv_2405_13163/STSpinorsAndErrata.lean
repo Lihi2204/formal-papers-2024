@@ -20,14 +20,15 @@ Spinors*, `arXiv:2405.13163v1`) and records machine-checked counterexamples for 
 sign and index misprints identified in `README.md#formalization-notes`:
 
 * **Section 4 ($(s,t)$-Padovan and $(s,t)$-Perrin Hyperbolic Spinors, Definition 4 & Equations
-  (44)–(47))**: Definitions of the $(s,t)$-Padovan and $(s,t)$-Perrin sequences, split
-  quaternions $\widetilde{P}_n, \widetilde{R}_n$, and hyperbolic spinors
-  $\widetilde{\psi}_n, \widetilde{\phi}_n$, proofs of their recurrence relations
-  $\widetilde{\psi}_{n+3} = s \widetilde{\psi}_{n+1} + t \widetilde{\psi}_n$ and
-  $\widetilde{\phi}_{n+3} = s \widetilde{\phi}_{n+1} + t \widetilde{\phi}_n$, and specialization
-  to $(s, t) = (1, 1)$.
-* **Preprint Errata Counterexamples**: Explicit Lean counterexamples demonstrating each sign or
-  index misprint in `arXiv:2405.13163v1` (Theorems 5, 7, 8, 9, 10, 11, 12, 18, and 21).
+  (44)–(47))**: Definitions of the $(s,t)$-Padovan and $(s,t)$-Perrin sequences (adopting
+  initial values $(1, 1, 1)$ and $(3, 0, 2)$ where the preprint leaves them implicit, agreeing
+  with Section 3 at $(s, t) = (1, 1)$), split quaternions $\widetilde{P}_n, \widetilde{R}_n$,
+  and hyperbolic spinors $\widetilde{\psi}_n, \widetilde{\phi}_n$, proofs of their recurrence
+  relations $\widetilde{\psi}_{n+3} = s \widetilde{\psi}_{n+1} + t \widetilde{\psi}_n$ and
+  $\widetilde{\phi}_{n+3} = s \widetilde{\phi}_{n+1} + t \widetilde{\phi}_n$, and
+  specialization to $(s, t) = (1, 1)$.
+* **Preprint Discrepancy Counterexamples**: Explicit Lean counterexamples demonstrating each
+  sign or index misprint in `arXiv:2405.13163v1` (Theorems 5, 7, 8, 9, 10, 11, 12, 18, and 21).
 -/
 
 public section
@@ -227,7 +228,7 @@ theorem erratum_th6_1_d_counterexample :
   omega
 
 /-- Counterexample for Theorem 9 (a) (`th-7`): at $n = 0$, the first component of
-$\psi_0^* + \check{\psi}_0$ has $j$-coefficient $-P_1 = -1$, not $+P_5 = 3$. -/
+$\psi_0^* + \check{\psi}_0$ has $j$-coefficient $P_2 - P_3 = -1$, not $+P_5 = 3$. -/
 theorem erratum_th7_a_counterexample :
     (padovanSpinorQuatConjZ ℤ 0 + mateSpinor (padovanSpinorZ ℤ 0)) 0 ≠
       mkHyp (padovanZ 3) (padovanZ 5) := by
@@ -237,6 +238,20 @@ theorem erratum_th7_a_counterexample :
     mateSpinor_padovanSpinorZ, mkSpinor_zero, mkHyp_im, Int.cast_id] at him
   change -(padovanZ 3) + padovanZ 2 = padovanZ 5 at him
   rw [padovanZ_two, padovanZ_three, padovanZ_five] at him
+  omega
+
+/-- Counterexample for Theorem 9 (c) (`th-7`): at $n = 0$, the second component of
+$\psi_0^* - \check{\psi}_0$ has $j$-coefficient $+(P_3 - P_2) = 1$, whereas the printed RHS
+writes $-(P_3 - P_2) = -1$. -/
+theorem erratum_th7_c_counterexample :
+    (padovanSpinorQuatConjZ ℤ 0 - mateSpinor (padovanSpinorZ ℤ 0)) 1 ≠
+      mkHyp (padovanZ 1 - padovanZ 0) (-(padovanZ 3 - padovanZ 2)) := by
+  intro h
+  have him := congrArg QuadraticAlgebra.im h
+  simp only [Pi.sub_apply, QuadraticAlgebra.im_sub, padovanSpinorQuatConjZ_eq,
+    mateSpinor_padovanSpinorZ, mkSpinor_one, mkHyp_im] at him
+  change -(padovanZ 2) - -(padovanZ 3) = -(padovanZ 3 - padovanZ 2) at him
+  rw [padovanZ_two, padovanZ_three] at him
   omega
 
 /-- Counterexample for Theorem 10 (a) (`th-8-1`): at $n = 0$, the second component of
@@ -293,8 +308,23 @@ theorem erratum_th8_2_c_counterexample :
   rw [padovanZ_one, padovanZ_two, padovanZ_four] at hre
   omega
 
+/-- Counterexample for Theorem 11 (c) (`th-8-2`) RHS sign: even for $\tilde{\psi}_0 -
+\check{\psi}_0$, the second component has $j$-coefficient $+P_1 = 1$, whereas the printed RHS
+writes $-P_1 = -1$. -/
+theorem erratum_th8_2_c_rhs_counterexample :
+    (cartanConjSpinor (padovanSpinorZ ℤ 0) - mateSpinor (padovanSpinorZ ℤ 0)) 1 ≠
+      mkHyp (padovanZ 1) (-(padovanZ 1)) := by
+  intro h
+  have him := congrArg QuadraticAlgebra.im h
+  simp only [Pi.sub_apply, QuadraticAlgebra.im_sub, cartanConjSpinor_padovanSpinorZ,
+    mateSpinor_padovanSpinorZ, mkSpinor_one, mkHyp_im] at him
+  change -(padovanZ 0) - -(padovanZ 3) = -(padovanZ 1) at him
+  rw [padovanZ_zero, padovanZ_one, padovanZ_three] at him
+  omega
+
 /-- Counterexample for Theorem 12 (a) (`th-8`): at $n = 0$, the first component of
-$\overline{\psi}_0 - \check{\psi}_0$ is $-P_{-1} - P_5 j = -3j$, not $-P_4 - P_4 j = -2 - 2j$. -/
+$\overline{\psi}_0 - \check{\psi}_0$ is $(P_0 - P_1) - P_5 j = -3j$,
+not $-P_4 - P_4 j = -2 - 2j$. -/
 theorem erratum_th8_a_counterexample :
     (conjSpinor (padovanSpinorZ ℤ 0) - mateSpinor (padovanSpinorZ ℤ 0)) 0 ≠
       mkHyp (-(padovanZ 4)) (-(padovanZ 4)) := by
@@ -318,6 +348,22 @@ theorem erratum_th8_c_counterexample :
     mateSpinor_padovanSpinorZ, mkSpinor_zero, mkHyp_re] at hre
   change padovanZ 0 + padovanZ 1 = -padovanZ 2 + padovanZ 1 at hre
   rw [padovanZ_zero, padovanZ_one, padovanZ_two] at hre
+  omega
+
+/-- Counterexample for Theorem 12 (c) (`th-8`) second component: at $n = 1$, the second
+component of $\overline{\psi}_1 + \check{\psi}_1$ has $j$-coefficient $-P_6 = -4$, whereas
+the printed RHS writes $-(P_1 + P_4) = -3$. -/
+theorem erratum_th8_c_snd_counterexample :
+    (conjSpinor (padovanSpinorZ ℤ 1) + mateSpinor (padovanSpinorZ ℤ 1)) 1 ≠
+      mkHyp (padovanZ 4 + padovanZ 1) (-(padovanZ 1 + padovanZ 4)) := by
+  intro h
+  have him := congrArg QuadraticAlgebra.im h
+  simp only [Pi.add_apply, QuadraticAlgebra.im_add, conjSpinor_padovanSpinorZ,
+    mateSpinor_padovanSpinorZ, mkSpinor_one, mkHyp_im] at him
+  change -(padovanZ (1 + 2)) + -(padovanZ (1 + 3)) = -(padovanZ 1 + padovanZ 4) at him
+  have e3 : (1 + 2 : ℤ) = 3 := rfl
+  have e4 : (1 + 3 : ℤ) = 4 := rfl
+  rw [e3, e4, padovanZ_one, padovanZ_three, padovanZ_four] at him
   omega
 
 /-- Counterexample for Theorem 18 (c) expanded matrix: at $m = 0$, the first component of

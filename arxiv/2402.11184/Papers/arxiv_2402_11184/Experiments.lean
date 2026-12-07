@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Owe Axelsson, Dovod Khojasteh Slakuyeh, "A
    modified version of the PRESB preconditioner for a class of non-Hermitian complex systems of
-   linear equations", arXiv:2402.11184 (v1), https://arxiv.org/abs/2402.11184v1. Public domain
+   linear equations", arXiv:2402.11184 (v2), https://arxiv.org/abs/2402.11184v2. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -20,7 +20,7 @@ import PaperLib.LinearAlgebra.Matrix.BlockEigenvalue
 # Numerical Experiments Setup, Comparison Preconditioners, and `Q_1` Instantiation
 
 Formalization of the Section 4 numerical-experiment setup of Axelsson and
-Salkuyeh (`arXiv:2402.11184v1`), covering the 2D and 3D piecewise-polynomial desired-state target
+Salkuyeh (`arXiv:2402.11184v2`), covering the 2D and 3D piecewise-polynomial desired-state target
 functions, the block-diagonal (`P_{BD}`) and block alternating splitting
 (`P_{BAS}`) comparison preconditioners together with the complex PRESB subsystem identities,
 and the concrete 2D `Q_1` bilinear finite-element non-vacuity instantiation on uniform grids

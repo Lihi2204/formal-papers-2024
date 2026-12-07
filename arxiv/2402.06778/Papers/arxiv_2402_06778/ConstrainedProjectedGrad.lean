@@ -17,7 +17,7 @@ public import Papers.arxiv_2402_06778.ConstrainedPotentials
 
 Proves the weighted projected-gradient inner-product bound
 (`inner_grad_kktProjectedInv_v_weighted_le`) under heterogeneous step sizes for
-`arXiv:2402.06778v1`.
+`arXiv:2402.06778v2`.
 -/
 
 namespace Papers.arxiv_2402_06778

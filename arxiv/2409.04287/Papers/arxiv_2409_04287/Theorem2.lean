@@ -38,7 +38,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2409.04287v1`), Section 2.1
+Corresponds to `main.tex` (`arXiv:2409.04287v2`), Section 2.1
 (Theorem `Linear_Asym_1`, inequalities `UpperEs2.2` and `LowerEs2.2`) and Section 3.4 (proof of
 Theorem 2.2), formalized under standard Lean axioms.
 

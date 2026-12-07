@@ -101,15 +101,15 @@ def inputs (G : WeightedCircuit V) : Set V :=
 
 theorem mem_inputs_iff (G : WeightedCircuit V) {v : V} :
     v ∈ G.inputs ↔ ∀ w : V, ¬ G.graph.Adj w v :=
-  Iff.rfl
+  by rfl
 
 theorem isInput_iff (G : WeightedCircuit V) {v : V} :
     G.IsInput v ↔ ∀ w : V, ¬ G.graph.Adj w v :=
-  Iff.rfl
+  by rfl
 
 theorem not_isInput_iff (G : WeightedCircuit V) {v : V} :
     ¬ G.IsInput v ↔ ∃ w : V, G.graph.Adj w v := by
-  simp only [IsInput, not_forall, not_not]
+  simp only [G.isInput_iff, not_forall, not_not]
 
 /-- The cost `c(U) = ∑ u ∈ U, c(u)` of a finite set of vertices `U`. -/
 def setCost (G : WeightedCircuit V) (U : Finset V) : ℝ :=
@@ -134,7 +134,7 @@ theorem evalCost_eq_sum_filter [Fintype V] (G : WeightedCircuit V) (α : V → B
     [DecidablePred fun u : V ↦ G.IsInput u ∧ α u = true] :
     G.evalCost α =
       ∑ u ∈ Finset.univ.filter (fun u : V ↦ G.IsInput u ∧ α u = true), G.cost u := by
-  rw [evalCost_eq_sum_ite, Finset.sum_filter]
+  rw [G.evalCost_eq_sum_ite, Finset.sum_filter]
 
 theorem evalCost_eq_setCost [Fintype V] (G : WeightedCircuit V) (α : V → Bool)
     [DecidablePred fun u : V ↦ G.IsInput u ∧ α u = true] :
@@ -225,11 +225,11 @@ theorem isValidAt_iff (G : WeightedCircuit V) (α : V → Bool) (u : V) :
           match G.gate u with
           | .and => ∀ v : V, G.graph.Adj v u → α v = true
           | .or => ∃ v : V, G.graph.Adj v u ∧ α v = true)) :=
-  Iff.rfl
+  by rfl
 
 theorem isValidEval_iff (G : WeightedCircuit V) (α : V → Bool) :
     G.IsValidEval α ↔ ∀ u : V, G.IsValidAt α u :=
-  Iff.rfl
+  by rfl
 
 theorem IsValidEval.and_iff {G : WeightedCircuit V} {α : V → Bool}
     (h : G.IsValidEval α) {u : V} (hu : ¬ G.IsInput u) (hg : G.gate u = .and) :
@@ -259,7 +259,7 @@ def Satisfies (G : WeightedCircuit V) (α : V → Bool) : Prop :=
 
 theorem satisfies_iff (G : WeightedCircuit V) (α : V → Bool) :
     G.Satisfies α ↔ ∀ u ∈ G.outputs, α u = true :=
-  Iff.rfl
+  by rfl
 
 /-- `α` is a valid satisfying evaluation of `G` (Definition 2.2, `main.tex:160`). -/
 def IsSatisfyingEval (G : WeightedCircuit V) (α : V → Bool) : Prop :=
@@ -267,7 +267,7 @@ def IsSatisfyingEval (G : WeightedCircuit V) (α : V → Bool) : Prop :=
 
 theorem isSatisfyingEval_iff (G : WeightedCircuit V) (α : V → Bool) :
     G.IsSatisfyingEval α ↔ G.IsValidEval α ∧ G.Satisfies α :=
-  Iff.rfl
+  by rfl
 
 theorem IsSatisfyingEval.valid {G : WeightedCircuit V} {α : V → Bool}
     (h : G.IsSatisfyingEval α) : G.IsValidEval α :=
@@ -288,7 +288,7 @@ theorem isMinimalSatisfyingEval_iff (G : WeightedCircuit V) (α : V → Bool) :
     G.IsMinimalSatisfyingEval α ↔
       G.IsSatisfyingEval α ∧
         ∀ A : Set V, A ⊂ trueSet α → ¬ G.IsSatisfyingEval (evalRestrict α A) :=
-  Iff.rfl
+  by rfl
 
 theorem IsMinimalSatisfyingEval.satisfying {G : WeightedCircuit V} {α : V → Bool}
     (h : G.IsMinimalSatisfyingEval α) : G.IsSatisfyingEval α :=
@@ -306,7 +306,7 @@ def inducedEdge (G : WeightedCircuit V) (α : V → Bool) (u v : V) : Prop :=
 
 theorem inducedEdge_iff (G : WeightedCircuit V) (α : V → Bool) {u v : V} :
     G.inducedEdge α u v ↔ α u = true ∧ α v = true ∧ G.graph.Adj u v :=
-  Iff.rfl
+  by rfl
 
 /-- The induced subgraph `G[α]` as a `Digraph V`. -/
 def inducedDigraph (G : WeightedCircuit V) (α : V → Bool) : Digraph V :=
@@ -438,7 +438,7 @@ theorem isOptimalAcyclicEval_iff [Fintype V] (G : WeightedCircuit V) (α : V →
       G.IsSatisfyingEval α ∧ G.IsAcyclicEval α ∧
         ∀ β : V → Bool, G.IsSatisfyingEval β → G.IsAcyclicEval β →
           G.evalCost α ≤ G.evalCost β :=
-  Iff.rfl
+  by rfl
 
 /-- `α` is an optimal minimal acyclic satisfying evaluation of `G`. -/
 def IsOptimalMinimalAcyclicEval [Fintype V] (G : WeightedCircuit V) (α : V → Bool) : Prop :=
@@ -451,7 +451,7 @@ theorem isOptimalMinimalAcyclicEval_iff [Fintype V] (G : WeightedCircuit V) (α 
       G.IsMinimalSatisfyingEval α ∧ G.IsAcyclicEval α ∧
         ∀ β : V → Bool, G.IsMinimalSatisfyingEval β → G.IsAcyclicEval β →
           G.evalCost α ≤ G.evalCost β :=
-  Iff.rfl
+  by rfl
 
 theorem IsOptimalMinimalAcyclicEval.minimal [Fintype V] {G : WeightedCircuit V} {α : V → Bool}
     (h : G.IsOptimalMinimalAcyclicEval α) : G.IsMinimalSatisfyingEval α :=

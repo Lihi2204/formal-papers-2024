@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eviatar Bach, Ricardo Baptista, Enoch Luk,
-   Andrew Stuart, "Learning Optimal Filters Using Variational Inference", arXiv:2406.18066 (v1),
+   Andrew Stuart, "Learning Optimal Filters Using Variational Inference", arXiv:2406.18066 (v3),
    https://arxiv.org/abs/2406.18066. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import PaperLib.Probability.Filtering.KalmanRecursion
 This module formalizes the fixed-gain linear Gaussian filter recursion, the generalized extended
 Kalman filter recursion with frozen gain, the variational optimality of the exact Kalman gain,
 and the steady-state Kalman filter from Eviatar Bach, Ricardo Baptista, Enoch Luk, and Andrew
-Stuart, *Learning Optimal Filters Using Variational Inference*, arXiv:2406.18066 (v1), under
+Stuart, *Learning Optimal Filters Using Variational Inference*, arXiv:2406.18066 (v3), under
 standard Lean axioms.
 
 ## Main declarations

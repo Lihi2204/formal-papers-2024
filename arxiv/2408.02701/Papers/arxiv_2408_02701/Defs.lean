@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sarah Boufelja Y., Anthony Quinn, Robert
    Shorten, "Randomized Transport Plans via Hierarchical Fully Probabilistic Design",
-   arXiv:2408.02701 (v1), https://arxiv.org/abs/2408.02701. Original paper copyright (c) 2025
+   arXiv:2408.02701 (v2), https://arxiv.org/abs/2408.02701. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ import Mathlib.Probability.Kernel.Composition.MeasureCompProd
 # Shared Carriers and Definitions for Hierarchical FPD-OT
 
 Canonical measure-theoretic and variational definitions for Hierarchical Fully Probabilistic Design
-for Optimal Transport (`arXiv:2408.02701v1`), built on `MeasureTheory.Measure`,
+for Optimal Transport (`arXiv:2408.02701v2`), built on `MeasureTheory.Measure`,
 `MeasureTheory.ProbabilityMeasure`, `ProbabilityTheory.Kernel`, `InformationTheory.klDiv`, and
 `TauCeti.IsCoupling`.
 
@@ -54,7 +54,7 @@ for Optimal Transport (`arXiv:2408.02701v1`), built on `MeasureTheory.Measure`,
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2408.02701v1`):
+Read against `main.tex` (`arXiv:2408.02701v2`):
 * `\label{eq:Kset}`, `\label{general_gibbs_kernel}` (lines 170–246):
   `gibbsIdealMeasure`, `IsBaseFpdOtPlan` (on `TauCeti.IsCoupling`).
 * `\label{eq:optimal_hier_model}`, `\label{eq:expplan2}`

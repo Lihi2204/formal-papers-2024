@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Katarzyna Sławińska, "Kink-kink solutions
-   in BPS impurity models", arXiv:2406.18296 (v1), https://arxiv.org/abs/2406.18296. Original
+   in BPS impurity models", arXiv:2406.18296 (v2), https://arxiv.org/abs/2406.18296. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -36,7 +36,7 @@ import TauCeti.Analysis.SpecialFunctions.Hyperbolic
 # $\phi^6$ Spectral Analysis: Effective Potential, Zero Mode, $a = 0$, and Large-$a$ Growth
 
 Formalizes the linearized spectral analysis of Katarzyna Sławińska,
-*"Kink-kink solutions in BPS impurity models"* (`arXiv:2406.18296v1`), under standard Lean axioms:
+*"Kink-kink solutions in BPS impurity models"* (`arXiv:2406.18296v2`), under standard Lean axioms:
 1. Effective Schrödinger potential `phi6EffectivePotential` / `phi6EffectivePotentialReg`,
    asymptotic mass threshold `4`, inner plateau limit `1`, and zero mode `phi6ZeroMode`.
 2. Exact Pöschl–Teller $\lambda = 3$ reduction at $a = 0$

@@ -30,7 +30,7 @@ Minimum-Cost Information Set Selection (MCIS), the budgeted density-greedy and u
 procedures for Minimum-Penalty Information Set Selection (MPIS), their finite-sample and asymptotic
 guarantees, and genuine-carrier counterexamples in Bhargav, Ghasemi, and Sundaram, *"Submodular
 Information Selection for Hypothesis Testing with Misclassification Penalties"*
-(`arXiv:2405.10930v1`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+(`arXiv:2405.10930v3`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
 
@@ -62,7 +62,7 @@ Information Selection for Hypothesis Testing with Misclassification Penalties"*
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2405.10930v1`): Remark 1
+* `main.tex` (`arXiv:2405.10930v3`): Remark 1
   (`\label{remark:submod_ratio}`, `main.tex:230-233`), Algorithm 1 (`\label{alg:greedy}`,
   `main.tex:301-314`), Theorem 2 (`\label{thm:greedy}`, `main.tex:316-327, 619-629`), Corollary 2
   (`\label{coro:mcis}`, `main.tex:329-332, 631-642`), Algorithm 2 (`\label{alg:greedy2}`,

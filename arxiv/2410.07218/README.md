@@ -1,5 +1,7 @@
 # Estimating Hausdorff Dimension via Box-Counting and Information Dimensions (`arXiv:2410.07218v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, propositions, theorems, and dynamical scaling analysis in:
 
 > José Luis Ponte Bejarano, Juan Carlos Ponte Bejarano, Alexis Rodriguez Carranza, and Eddy Cristiam Mirando Ramos,

@@ -1,18 +1,20 @@
 # Formalization of Complexity Analysis of the First-order Algorithms for Convex Optimization
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Chenyi Li, Ziyu Wang, Wanyi He, Yuxuan Wu, Shengyang Xu, and Zaiwen Wen,
 *"Formalization of Complexity Analysis of the First-order Algorithms for Convex Optimization"*
-(`arXiv:2403.11437v1`, compiled source `sn-article.tex`).
+(`arXiv:2403.11437v3`, compiled source `sn-article.tex`).
 
 ## Formalization Notes
 
 The notes below record statement discrepancies identified while formalizing Chenyi Li, Ziyu Wang,
 Wanyi He, Yuxuan Wu, Shengyang Xu, and Zaiwen Wen, *"Formalization of Complexity Analysis of the
-First-order Algorithms for Convex Optimization"* (`arXiv:2403.11437v1`, compiled source
+First-order Algorithms for Convex Optimization"* (`arXiv:2403.11437v3`, compiled source
 `sn-article.tex`).
 
 1. **Subset convexity omitted in the prose descent lemma (`sn-article.tex`, Section 6, Lemma 1,
-   lines 500–503, `arXiv:2403.11437v1`)**
+   lines 500–503, `arXiv:2403.11437v3`)**
    - *Source statement*: Lemma 1 states that if $f$ is $l$-Lipschitz smooth on a set $s$, then
      $f(y) \le f(x) + \nabla f(x)^\top (y - x) + \frac{l}{2}\|y - x\|^2$ for all $x, y \in s$,
      without assuming $s$ is convex (whereas the accompanying code listing
@@ -25,7 +27,7 @@ First-order Algorithms for Convex Optimization"* (`arXiv:2403.11437v1`, compiled
      `lipschitz_continuous_upper_bound_gradient` state the global $s = \mathrm{univ}$ version.
 
 2. **Denominator positivity `0 < m + l` omitted in divided strong-convexity–smoothness
-   interpolation (`sn-article.tex`, Section 6, Lemma 2, lines 548–550, `arXiv:2403.11437v1`)**
+   interpolation (`sn-article.tex`, Section 6, Lemma 2, lines 548–550, `arXiv:2403.11437v3`)**
    - *Source statement*: In Section 5.2, `StrongConvexOn` is defined for arbitrary real modulus
      `m : ℝ` (without requiring `0 ≤ m`), and Lemma 2 divides by `m + l` assuming only
      `hl : l > (0 : ℝ)`. When `m + l < 0` (e.g., `m = -2`, `l = 1`), dividing the underlying
@@ -39,7 +41,7 @@ First-order Algorithms for Convex Optimization"* (`arXiv:2403.11437v1`, compiled
      `0 < m + (l : ℝ)`, and `strong_convex_lipschitz_smooth` divides under `0 ≤ m` and `0 < l`.
 
 3. **Duplicate `initial` field in `GD_fixed_stepsize` (`sn-article.tex`, Section 8.1, lines 637 and
-   641, `arXiv:2403.11437v1`)**
+   641, `arXiv:2403.11437v3`)**
    - *Source statement*: The printed class definition `GD_fixed_stepsize` lists `(initial : x 0 = x0)`
      twice (on line 637 and again on line 641).
    - *Formalization*: `Papers.arxiv_2403_11437.GDFixedStepsize` (`GradientSubgradient.lean`)
@@ -47,7 +49,7 @@ First-order Algorithms for Convex Optimization"* (`arXiv:2403.11437v1`, compiled
 
 4. **Iterate convergence to an arbitrary minimizer `x*` under non-unique minimizers
    (`sn-article.tex`, Section 8.2, Theorem 8 `\label{thm: subgradient method}`, lines 716–722,
-   `arXiv:2403.11437v1`)**
+   `arXiv:2403.11437v3`)**
    - *Source statement*: The prose statement of Theorem 8 claims that under Assumption 1 and positive stepsizes satisfying $a_k \to 0$ and
      $\sum_{k=0}^\infty a_k = +\infty$, the iterate sequence $\{x^k\}$ converges to the optimal
      solution $x^*$, whereas the Lean listing `subgradient_method_diminishing_step_size` (lines
@@ -67,7 +69,7 @@ First-order Algorithms for Convex Optimization"* (`arXiv:2403.11437v1`, compiled
 
 5. **Typographical identifier truncations and fixed step-size constant `2 L` vs `2 / t` in
    composite convergence listings (`sn-article.tex`, Section 8.3 line 802 and Section 8.4 lines
-   815–825 and 841–849, `arXiv:2403.11437v1`)**
+   815–825 and 841–849, `arXiv:2403.11437v3`)**
    - *Source statement*:
      - In `proximal_gradient_method_converge` (line 802), `‖ x₀ - alg.x ‖ ^ 2` truncates `alg.xm`
        (`alg.x : ℕ → E`), whereas Theorem 9 (line 795) writes $\|x^0 - x^*\|^2$.
@@ -89,7 +91,7 @@ First-order Algorithms for Convex Optimization"* (`arXiv:2403.11437v1`, compiled
      establish the general `2 / (t * (k + 2) ^ 2)` rate for any constant `t ∈ (0, 1 / l]`.
 
 6. **Class identifier mismatch `LASSO_prox` vs `LASSO` and `k = 0` evaluation in `LASSO_converge`
-   (`sn-article.tex`, Section 8.5, lines 858, 874, 879–880, `arXiv:2403.11437v1`)**
+   (`sn-article.tex`, Section 8.5, lines 858, 874, 879–880, `arXiv:2403.11437v3`)**
    - *Source statement*: The Lasso algorithm class is declared as `LASSO_prox` on line 858 and
      referred to as `LASSO` on lines 874 and 879. Furthermore, `LASSO_converge` (line 880)
      quantifies over `∀ k` (`k : ℕ`), where at `k = 0` the right-hand side
@@ -108,7 +110,7 @@ First-order Algorithms for Convex Optimization"* (`arXiv:2403.11437v1`, compiled
 - **Title**: *Formalization of Complexity Analysis of the First-order Algorithms for Convex Optimization*
 - **Author(s)**: Chenyi Li, Ziyu Wang, Wanyi He, Yuxuan Wu, Shengyang Xu, Zaiwen Wen
 - **Copyright**: Copyright © 2024 Chenyi Li, Ziyu Wang, Wanyi He, Yuxuan Wu, Shengyang Xu, Zaiwen Wen (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2403.11437 (`arXiv:2403.11437v1`); arXiv math.OC (2024)
+- **Source**: https://arxiv.org/abs/2403.11437 (`arXiv:2403.11437v3`); arXiv math.OC (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -127,7 +129,7 @@ custom axioms.
   where compactness of closed bounded sets is genuinely required).
 - The Lasso application (`Lasso.lean`) is formalized on `EuclideanSpace ℝ (Fin n)` with matrix
   operator-norm Lipschitz constant `‖Aᵀ * A‖₊` and coordinatewise soft-thresholding updates.
-- Six statement discrepancies in `sn-article.tex` (`arXiv:2403.11437v1`) are documented with
+- Six statement discrepancies in `sn-article.tex` (`arXiv:2403.11437v3`) are documented with
   compiling counterexamples and amended theorems in `## Formalization Notes`.
 - Figure 1 (`blueprint.pdf`, referenced at `sn-article.tex:203`) is an illustrative dependency
   graph omitted from the arXiv source archive and contains no mathematical statements.

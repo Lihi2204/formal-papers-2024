@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Radu Curticapean, Daniel Neuen, "Counting
-   Small Induced Subgraphs: Hardness via Fourier Analysis", arXiv:2407.07051,
+   Small Induced Subgraphs: Hardness via Fourier Analysis", arXiv:2407.07051v3,
    https://arxiv.org/abs/2407.07051. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 # Core Definitions for Counting Small Induced Subgraphs
 
 This module defines the fundamental graph-theoretic objects of Curticapean and Neuen,
-*Counting Small Induced Subgraphs: Hardness via Fourier Analysis* (`arXiv:2407.07051`):
+*Counting Small Induced Subgraphs: Hardness via Fourier Analysis* (`arXiv:2407.07051v3`):
 
 * Graph invariants (`GraphInvariant`), graph properties (`IsGraphProperty`), `k`-vertex graph
   invariants (`IsKVertexInvariant`), slices (`GraphInvariant.slice`), `k`-triviality
@@ -42,7 +42,7 @@ This module defines the fundamental graph-theoretic objects of Curticapean and N
   (`IsFullySymmetric`), and the all-even property (`allEvenProp`, `Φ_even`).
 * Induced subgraph counts `#IndSub(Φ → G)` (`indSubCount`), unlabeled graph classes on `Fin k`
   (`UnlabeledGraph k`), and alternating enumerators `Φ↓(H)` (`altEnum`, Definition 3.1,
-  `def:alt-enum`), together with Fact A.5 (`fact:slice-restriction`).
+  `def:alt-enum`), together with Fact A.4 (`fact:slice-restriction`).
 * Vertex-colored graphs (`ColoredGraph`), colorful and canonically colored graphs, color/edge
   deletions `G_{\setminus X, Y}`, `H`-colored graphs, colorful subgraph counts `#Sub(H → G)`
   (`colSubCount`), and Fact A.1 (`fact:colsub-preprocess`).
@@ -707,7 +707,7 @@ noncomputable def indSubInvariant [AddCommMonoid R] (Φ : GraphInvariant R) : Gr
   exact (Φ.indSubCount_congr e).symm
 
 /-- Decomposition `#IndSub(Φ → G) = ∑_{X ∈ powersetCard k} #IndSub(Φ → G[X])` for a `k`-vertex
-invariant `Φ` (used in Corollary 3.5, `cor:phi=sub`). -/
+invariant `Φ` (used in Corollary 3.6, `cor:phi=sub`). -/
 theorem indSubCount_eq_sum_induce [AddCommMonoid R] {V : Type*} [Fintype V]
     {Φ : GraphInvariant R} {k : ℕ} (hΦ : Φ.IsKVertex k) (G : SimpleGraph V) :
     Φ.indSubCount G =
@@ -826,7 +826,7 @@ noncomputable def altEnumInvariant [CommRing R] (Φ : GraphInvariant R) : GraphI
   dsimp only
   exact (Φ.altEnum_congr e).symm
 
-/-- **Fact A.5 (`fact:slice-restriction`)**: For every graph invariant `Φ` and `k ≥ 1`,
+/-- **Fact A.4 (`fact:slice-restriction`)**: For every graph invariant `Φ` and `k ≥ 1`,
 `(Φ^{(k)})↓(H) = Φ↓(H)` for every `k`-vertex graph `H`. -/
 theorem altEnum_slice_eq [CommRing R] {V : Type*} [Fintype V] (Φ : GraphInvariant R) {k : ℕ}
     (H : SimpleGraph V) (hcard : Fintype.card V = k) :
@@ -931,13 +931,11 @@ def deleteColors (G : ColoredGraph C V) (X : Set C) (Y : Set (Sym2 C)) :
 @[simp] theorem deleteColors_adj (G : ColoredGraph C V) (X : Set C) (Y : Set (Sym2 C))
     (u v : {v : V // G.color v ∉ X}) :
     (G.deleteColors X Y).graph.Adj u v ↔
-      G.graph.Adj u.1 v.1 ∧ s(G.color u.1, G.color v.1) ∉ Y := by
-  rfl
+      G.graph.Adj u.1 v.1 ∧ s(G.color u.1, G.color v.1) ∉ Y := by rfl
 
 @[simp] theorem deleteColors_color (G : ColoredGraph C V) (X : Set C) (Y : Set (Sym2 C))
     (u : {v : V // G.color v ∉ X}) :
-    (G.deleteColors X Y).color u = G.color u.1 := by
-  rfl
+    (G.deleteColors X Y).color u = G.color u.1 := by rfl
 
 /-- For `H : SimpleGraph C`, removing all non-`H`-edges (`X = ∅`, `Y = E(H)ᶜ`) yields an
 `H`-colored graph. -/
@@ -950,15 +948,14 @@ def restrictToHColors (H : SimpleGraph C) (G : ColoredGraph C V) : ColoredGraph 
 
 theorem restrictToHColors_isHColored (H : SimpleGraph C) (G : ColoredGraph C V) :
     (restrictToHColors H G).IsHColored H :=
-  fun _ _ h => h.2
+  fun u v h => (h.2 : H.Adj (G.color u) (G.color v))
 
 @[simp] theorem restrictToHColors_adj (H : SimpleGraph C) (G : ColoredGraph C V) (u v : V) :
-    (restrictToHColors H G).graph.Adj u v ↔ G.graph.Adj u v ∧ H.Adj (G.color u) (G.color v) := by
-  rfl
+    (restrictToHColors H G).graph.Adj u v ↔
+      G.graph.Adj u v ∧ H.Adj (G.color u) (G.color v) := by rfl
 
 @[simp] theorem restrictToHColors_color (H : SimpleGraph C) (G : ColoredGraph C V) (u : V) :
-    (restrictToHColors H G).color u = G.color u := by
-  rfl
+    (restrictToHColors H G).color u = G.color u := by rfl
 
 /-- A subgraph of `G` (represented as a `SimpleGraph.Subgraph G.graph`) inherits the coloring
 of `G` on its vertex subset. -/
@@ -967,16 +964,13 @@ def subgraphColored (G : ColoredGraph C V) (F : G.graph.Subgraph) : ColoredGraph
   color := fun v => G.color v.1
 
 @[simp] theorem subgraphColored_graph (G : ColoredGraph C V) (F : G.graph.Subgraph) :
-    (G.subgraphColored F).graph = F.coe := by
-  rfl
+    (G.subgraphColored F).graph = F.coe := by rfl
 
 @[simp] theorem subgraphColored_color (G : ColoredGraph C V) (F : G.graph.Subgraph)
-    (v : F.verts) : (G.subgraphColored F).color v = G.color v.1 := by
-  rfl
+    (v : F.verts) : (G.subgraphColored F).color v = G.color v.1 := by rfl
 
 theorem subgraphColored_adj (G : ColoredGraph C V) (F : G.graph.Subgraph)
-    (u v : F.verts) : (G.subgraphColored F).graph.Adj u v ↔ F.Adj u.1 v.1 := by
-  rfl
+    (u v : F.verts) : (G.subgraphColored F).graph.Adj u v ↔ F.Adj u.1 v.1 := by rfl
 
 /-- The *colorful subgraph count* `#Sub(H → G)` for vertex-colored graphs `H` and `G` over the
 same color set `C`: the number of subgraphs `F` of `G°` that are color-isomorphic to `H`
@@ -986,8 +980,7 @@ noncomputable def colSubCount (H : ColoredGraph C W) (G : ColoredGraph C V) : �
 
 theorem colSubCount_eq_card (H : ColoredGraph C W) (G : ColoredGraph C V) :
     colSubCount H G =
-      Nat.card {F : G.graph.Subgraph // Nonempty (ColorIso (G.subgraphColored F) H)} := by
-  rfl
+      Nat.card {F : G.graph.Subgraph // Nonempty (ColorIso (G.subgraphColored F) H)} := by rfl
 
 private def colorHomSubgraph (H : SimpleGraph C) (G : ColoredGraph C V)
     (φ : C → V) (hφadj : ∀ c₁ c₂, H.Adj c₁ c₂ → G.graph.Adj (φ c₁) (φ c₂)) :

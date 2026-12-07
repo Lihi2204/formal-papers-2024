@@ -1,11 +1,13 @@
-# On Turán-Type Problems and the Abstract Chromatic Number (`arXiv:2410.09617`)
+# On Turán-Type Problems and the Abstract Chromatic Number (`arXiv:2410.09617v1`)
+
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of *On Turán-Type Problems and the Abstract Chromatic Number* (`main.tex`). All declarations live in `namespace Papers.arxiv_2410_09617` and are verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
 Notes on discrepancies between literal statements in
-`main.tex` (`arXiv:2410.09617`, *On Turán-type problems and the
+`main.tex` (`arXiv:2410.09617v1`, *On Turán-type problems and the
 abstract chromatic number*, by Dániel Gerbner, Hilal Hama Karim, and Gaurav Kucheriya) and the
 corresponding formalized statements in `namespace Papers.arxiv_2410_09617`. Every
 counterexample and amended theorem below is proved under standard Lean axioms (`propext`,
@@ -13,7 +15,7 @@ counterexample and amended theorem below is proved under standard Lean axioms (`
 
 ### Statement Discrepancies and Repairs
 
-### 1. Non-emptiness hypothesis in `Lemma 1.2` (`main.tex:108–116`)
+#### 1. Non-emptiness hypothesis in `Lemma 1.2` (`main.tex:108–116`)
 
 - **Literal statement vs. proof**: Lemma 1.2 states that every hereditary partition is suitable.
   However, the empty hereditary partition $(\emptyset, \text{all graphs})$ has no allowed graphs
@@ -28,7 +30,7 @@ counterexample and amended theorem below is proved under standard Lean axioms (`
   hypothesis `hne : P.HasAllowedGraph` (asserting that `P.allowed` contains at least one finite
   graph).
 
-### 2. Weak $k$-ESS transfer on non-hereditary suitable partitions (`Theorem 1.1`, `main.tex:147–158`)
+#### 2. Weak $k$-ESS transfer on non-hereditary suitable partitions (`Theorem 1.1`, `main.tex:147–158`)
 
 - **Literal statement vs. proof**: Theorem 1.1 states that if a Turán-type function $g = g_h$ is
   weakly $k$-ESS, then it is weakly $k$-ESS with respect to *any* suitable partition
@@ -52,7 +54,7 @@ counterexample and amended theorem below is proved under standard Lean axioms (`
     can be replaced by complete $(k-1)$-partite sequences with diverging minimum part sizes:
     `Papers.arxiv_2410_09617.GraphParameter.IsWeaklyESS.wrt_of_isSuitable_of_minPart`.
 
-### 3. Weak $k$-ESS-stability transfer on non-hereditary suitable partitions (`Theorem 2.1`, `main.tex:171–177`)
+#### 3. Weak $k$-ESS-stability transfer on non-hereditary suitable partitions (`Theorem 2.1`, `main.tex:171–177`)
 
 - **Literal statement vs. proof**: Analogously to Theorem 1.1, Theorem 2.1 states that weak
   $k$-ESS-stability transfers to any suitable partition of abstract chromatic number $k$, while the
@@ -75,7 +77,7 @@ counterexample and amended theorem below is proved under standard Lean axioms (`
     `Papers.arxiv_2410_09617.GraphParameter.IsBalancedForNonneg.isWeaklyESSStableWrt_of_isSuitable`
     (`BalancedStability.lean`).
 
-### 4. Apex multipartite indices and transfer in `Theorem 2.2` (`main.tex:181, 188–198`)
+#### 4. Apex multipartite indices and transfer in `Theorem 2.2` (`main.tex:181, 188–198`)
 
 - **Clerical index mismatch (lines 181 & 188)**: Line 181 describes an $n$-vertex complete
   $(k+\sigma(F)-1)$-partite graph with $\sigma(F)-1$ parts of size $1$ and $k-1$ remaining parts
@@ -108,7 +110,7 @@ counterexample and amended theorem below is proved under standard Lean axioms (`
     and
     `Papers.arxiv_2410_09617.GraphParameter.IsStronglyESSSigma.wrt_of_isMonotone_of_sigma_le_two`.
 
-### 5. Reversed inequality and counterexample in `Theorem 2.3` (`main.tex:206–212`)
+#### 5. Reversed inequality and counterexample in `Theorem 2.3` (`main.tex:206–212`)
 
 - **Proof reversal and counterexample**: The proof of Theorem 2.3 on line 211 deduces
   $g(n, (\mathcal{A}, \mathcal{F})) \ge g(n, T(m, k))$ from $T(m, k)$-freeness of $\mathcal{A}$,
@@ -118,7 +120,7 @@ counterexample and amended theorem below is proved under standard Lean axioms (`
 - **Counterexample**:
   `Papers.arxiv_2410_09617.exists_counterexample_essSupersat_suitable` (`Supersaturation.lean`)
   constructs a $3$-ESS-supersat parameter $h$ and a suitable partition $P$ (forbidding triangles,
-  non-empty graphs with degree-$1$ vertices, and cycles of length $\ge 5$) with
+  non-empty graphs with a vertex of degree $< 2$, and cycles of length $\ge 5$) with
   $\chi_{\mathrm{abs}}(P) = 3$ such that $C_n$ ($n \ge 5$) satisfies
   $h(C_n) = 2n > (1 + 1/2) g_h(n, P)$ while having at most $2 n^{|V(F)| - 1}$ copies of any
   non-edgeless forbidden graph $F$, giving a counterexample to `h.IsESSSupersatWrt 3 P`.
@@ -128,7 +130,7 @@ counterexample and amended theorem below is proved under standard Lean axioms (`
   - General suitable partitions when $h$ is also strongly $k$-ESS:
     `Papers.arxiv_2410_09617.GraphParameter.IsESSSupersat.wrt_of_isStronglyESS`.
 
-### 6. Induced-subgraph collapse in `Ordinary` extra structures and `Theorem 2.4` (`main.tex:216–226`)
+#### 6. Induced-subgraph collapse in `Ordinary` extra structures and `Theorem 2.4` (`main.tex:216–226`)
 
 - **Literal definition issue**: Line 216 defines $G|_U$ as the *induced* subgraph of $G$ on
   $U \subseteq V(G)$, and line 218 defines $(\mathcal{Q}, <)$ to be ordinary if
@@ -160,6 +162,20 @@ counterexample and amended theorem below is proved under standard Lean axioms (`
   (`GraphParameter.IsBalancedForNonneg.exact_of_isEdgeCritical` and
   `GraphParameter.IsBalancedFor.exact_of_isEdgeCritical`).
 
+### Minor Remark and Closure Hypotheses
+
+- **Infinite abstract chromatic number remark (`main.tex:151`)**:
+  `Papers.arxiv_2410_09617.eventually_partitionTuranFun_eq_top` (`AbstractChromatic.lean`)
+  includes the explicit hypothesis that `h G ≤ h (⊤ : SimpleGraph (Fin n))` eventually, since
+  without monotonicity or maximization on $K_n$ (e.g., $h(G) = -|E(G)|$), $g_h(n, P)$ need not
+  equal $h(K_n)$.
+- **Section 3 parameter closure (`main.tex:252`)**:
+  `GraphParameter.IsStronglyESS.add_of_nonneg`, `GraphParameter.IsStronglyESS.mul_of_nonneg`,
+  `GraphParameter.IsWeaklyESS.add_of_littleO_bound`, and
+  `GraphParameter.IsStronglyESS.add_of_littleO_bound` (`ParameterClosure.lean`) assume
+  `∀ ⦃V : Type⦄ [Fintype V] (G : SimpleGraph V), 0 ≤ h G` so that products preserve extrema and
+  leading terms $h_1(T(n, k - 1)) + h_2(T(n, k - 1))$ cannot cancel.
+
 ## Source & Attribution
 
 - **Title**: *On Turán-Type Problems and the Abstract Chromatic Number*
@@ -178,7 +194,6 @@ counterexample and amended theorem below is proved under standard Lean axioms (`
 
 ## Module Map
 
-- Root module: Re-exports all 12 submodules below.
 - [AbstractChromatic.lean](Papers/arxiv_2410_09617/AbstractChromatic.lean): Complete multipartite predicates, `GraphPartition`, suitability (`Lemma 1.2`), `ExtraStructureFamily`, `abstractChromaticNumber`, `GraphParameter`, `turanTypeFun`, `partitionTuranFun`, `k`-ESS transfer (`Theorem 1.1`), and `edgeCountParameter`.
 - [RainbowColoring.lean](Papers/arxiv_2410_09617/RainbowColoring.lean): `minColorClassCard` ($\sigma(F)$), `unbalancedMultipartiteGraph`, `apexTuranGraph`, `turanGraphPlus`, proper rainbow-free edge colorings, greedy rainbow embedding (`Lemma 3.1`), and color-critical $T^+(n, k-1)$ embeddings.
 - [ParameterClosure.lean](Papers/arxiv_2410_09617/ParameterClosure.lean): `editDist`, quantitative Turán stability bridge, additive/multiplicative/$o(h)$ closure of $k$-ESS parameters, and `rainbowPartition`.

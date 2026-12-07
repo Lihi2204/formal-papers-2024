@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Niclas Göring, Florian Hess, Manuel
    Brenner, Zahra Monfared, Daniel Durstewitz, "Out-of-Domain Generalization in Dynamical
-   Systems Reconstruction", arXiv:2402.18377 (v1), https://arxiv.org/abs/2402.18377v1. Original
+   Systems Reconstruction", arXiv:2402.18377 (v2), https://arxiv.org/abs/2402.18377v2. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.Calculus.MeanValue
 # Counterexample 3: Failure of Theorem 4.1 for Topological Error
 
 This module formalizes Counterexample 3 for Section 4.1 (, `main.tex:191, 248-252`)
-of `arXiv:2402.18377v1` under standard Lean axioms.
+of `arXiv:2402.18377v2` under standard Lean axioms.
 
 While Section 3.2 (`main.tex:191`) specifies that statements involving $\mathcal{E}_{\mathrm{gen}}$
 must hold for both $\mathcal{E}_{\mathrm{stat}}$ and $\mathcal{E}_{\mathrm{top}}$, Theorem 4.1 holds

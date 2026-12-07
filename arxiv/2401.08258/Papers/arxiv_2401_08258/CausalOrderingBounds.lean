@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Petar Popovski, "Time, Simultaneity, and
-   Causality in Wireless Networks with Sensing and Communications", arXiv:2401.08258 (v1),
+   Causality in Wireless Networks with Sensing and Communications", arXiv:2401.08258 (v2),
    https://arxiv.org/abs/2401.08258. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Positivity
 
 This module formalizes the multi-input causal ordering setup and probability bounds of Sections
 4.2–4.3 and Appendices A–C of Petar Popovski, *"Time, Simultaneity, and Causality in Wireless
-Networks with Sensing and Communications"* (`arXiv:2401.08258v1`), under standard Lean axioms.
+Networks with Sensing and Communications"* (`arXiv:2401.08258v2`), under standard Lean axioms.
 
 ## Main declarations
 

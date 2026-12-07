@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: M. Cristina Câmara, Jonathan R. Partington,
-   "Kernels of paired operators and their adjoints", arXiv:2408.14120 (v1),
+   "Kernels of paired operators and their adjoints", arXiv:2408.14120 (v2),
    https://arxiv.org/abs/2408.14120. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -63,7 +63,7 @@ kernels, and the Coburn-type dichotomy between $\ker \Sigma_{a,b}$ and $\ker \Si
 ## Source correspondence
 
 - M. Cristina Câmara and Jonathan R. Partington, *Kernels of paired operators and their adjoints*,
-  `arXiv:2408.14120v1` (`main.tex`, Section 4 `\label{sec:4}`,
+  `arXiv:2408.14120v2` (`main.tex`, Section 4 `\label{sec:4}`,
   lines 839–972):
   - Proposition 4.8 (`main.tex:839-848`): `ae_ne_zero_of_mem_ker_transposedPairedOp`,
     `ae_ne_zero_of_mem_ker_transposedPairedOp_of_isStandingPair`,

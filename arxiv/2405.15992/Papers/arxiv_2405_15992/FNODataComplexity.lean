@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikola B. Kovachki, Samuel Lanthaler,
-   Hrushikesh Mhaskar, "Data Complexity Estimates for Operator Learning", arXiv:2405.15992 (v1),
+   Hrushikesh Mhaskar, "Data Complexity Estimates for Operator Learning", arXiv:2405.15992 (v2),
    https://arxiv.org/abs/2405.15992. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,7 +14,7 @@ public import Papers.arxiv_2405_15992.CompactEmbedding
 public import Papers.arxiv_2405_15992.FNOEmpiricalRisk
 
 /-!
-# FNO Data Complexity Estimates (`arXiv:2405.15992v1`)
+# FNO Data Complexity Estimates (`arXiv:2405.15992v2`)
 
 This module completes the formalization of Section 3.0.3–3.0.4 and Section 3.0.5 of Kovachki,
 Lanthaler, and Mhaskar (`paper.tex`, lines 608–645, 711–825, and 1688–1706), building on
@@ -50,7 +50,7 @@ Lanthaler, and Mhaskar (`paper.tex`, lines 608–645, 711–825, and 1688–1706
 
 ## Source correspondence
 
-* `paper.tex` (`arXiv:2405.15992v1`):
+* `paper.tex` (`arXiv:2405.15992v2`):
   - Section 3.0.3 (lines 711–726, 1688–1706): Proposition 3.8 (`prop:erm`).
   - Section 3.0.4 (lines 608–618, 755–825): Theorem 3.3 (`thm:fno`).
   - Section 3.0.4 (lines 633–645): Corollary 3.6 (`cor:fno-functional`).

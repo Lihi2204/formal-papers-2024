@@ -35,20 +35,20 @@ induced `F₃` from Arnab Char and T. Karthick, *An optimal chromatic bound for
 
 ## Source correspondence
 
-- **Section 4.2, Theorem `\ref{thm:F2}` (lines 678–735)**:
-  - Claim 1 (`\label{F4-S-ac}`, lines 687–690): `claim_F2_S_anticomplete`.
-  - Claim 2 (`\label{F4-S-col}`, lines 692–696): `claim_F2_S_chromaticNumber`.
-  - Claim 3 (`\label{F4-X3Z1}`, lines 702–705): `claim_F2_setX_complete_pair`.
-  - Claim 4 (`\label{F4-B15-A25}`, lines 708–711): `claim_F2_setA_setB_empty`.
-  - Claim 5 (`\label{F4-Z4}`, lines 716–721): `claim_F2_indep_setZ_and_setX`.
-  - Claim 6 (`\label{F4A3X3st}`, lines 727–730): `claim_F2_indep_setA_setB_setX`.
-  - Theorem `\ref{thm:F2}`: `chromaticNumber_le_of_specialF2_embedding`,
+- **Section 4.2, Theorem 5 (lines 678–735)**:
+  - Claim 1 (lines 687–690): `claim_F2_S_anticomplete`.
+  - Claim 2 (lines 692–696): `claim_F2_S_chromaticNumber`.
+  - Claim 3 (lines 702–705): `claim_F2_setX_complete_pair`.
+  - Claim 4 (lines 708–711): `claim_F2_setA_setB_empty`.
+  - Claim 5 (lines 716–721): `claim_F2_indep_setZ_and_setX`.
+  - Claim 6 (lines 727–730): `claim_F2_indep_setA_setB_setX`.
+  - Theorem 5: `chromaticNumber_le_of_specialF2_embedding`,
     `chromaticNumber_le_of_specialF2`.
-- **Section 4.3, Theorem `\ref{thm:F3}` (lines 742–763)**:
-  - Claim 1 (`\label{F5-XiZi}`, lines 749–754): `isIndepSet_setZ_of_specialF2_free`
+- **Section 4.3, Theorem 6 (lines 742–763)**:
+  - Claim 1 (lines 749–754): `isIndepSet_setZ_of_specialF2_free`
     (in `CycleFiveBounds.lean`).
-  - Claim 2 (`\label{F5Z3Z4oneemp}`, lines 756–759): `claim_F3_setZ_two_or_three_empty`.
-  - Theorem `\ref{thm:F3}`: `colorable_five_of_specialF3_embedding`,
+  - Claim 2 (lines 756–759): `claim_F3_setZ_two_or_three_empty`.
+  - Theorem 6: `colorable_five_of_specialF3_embedding`,
     `colorable_five_and_four_le_cliqueNum_of_specialF3_embedding`,
     `chromaticNumber_le_five_and_cliqueNum_of_specialF3`,
     `chromaticNumber_le_of_specialF3`.
@@ -58,7 +58,7 @@ induced `F₃` from Arnab Char and T. Karthick, *An optimal chromatic bound for
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2405_17819
 
@@ -182,7 +182,7 @@ variable {V : Type*} {G : SimpleGraph V}
 /-- The auxiliary subset `S := X₂ ∪ X₅ ∪ Z₁ ∪ Z₃ ∪ Z₄` around an induced `C₅` (`Fin 5`-indexed as
 `setX c 1 ∪ setX c 4 ∪ setZ c 0 ∪ setZ c 2 ∪ setZ c 3`) used in the `F₂`-containing coloring
 argument. -/
-def f2SetS (c : cycleGraph 5 ↪g G) : Set V :=
+@[expose] def f2SetS (c : cycleGraph 5 ↪g G) : Set V :=
   setX c 1 ∪ setX c 4 ∪ setZ c 0 ∪ setZ c 2 ∪ setZ c 3
 
 lemma f2SetS_def (c : cycleGraph 5 ↪g G) :

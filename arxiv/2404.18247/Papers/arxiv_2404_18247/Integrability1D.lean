@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gabriel Lopes Cardoso, Damián Mayorga Peña,
    Suresh Nampuri, "Classical integrability in the presence of a cosmological constant: analytic
-   and machine learning results", arXiv:2404.18247 (v1), https://arxiv.org/abs/2404.18247, DOI:
+   and machine learning results", arXiv:2404.18247 (v3), https://arxiv.org/abs/2404.18247, DOI:
    https://doi.org/10.1002/prop.202400267. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # Canonical Diagonal Lax Pairs, Conserved Currents `Π_I`, and Symplectic Involution
-  (`arXiv:2404.18247v1`)
+  (`arXiv:2404.18247v3`)
 
 Formalization of the canonical diagonal Lax pair construction, `V = 0` integration, conserved
 scalar currents `Π_I` directly along Euler–Lagrange flows, Minkowski `(994)` and general `(1021)`
@@ -30,7 +30,7 @@ independence of `(H, Π_I)` and `(P_A, Π_I)` under standard Lean axioms.
 
 ## Source correspondence
 
-- `fortschr.tex` (`arXiv:2404.18247v1`), lines `955-1029`.
+- `fortschr.tex` (`arXiv:2404.18247v3`), lines `955-1029`.
 -/
 
 public section

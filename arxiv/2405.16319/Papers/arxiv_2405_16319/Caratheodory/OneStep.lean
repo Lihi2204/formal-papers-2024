@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Scott McCullough, Georgios Tsikalas, "The
    complete Pick property for pairs of kernels and Shimorin's factorization", arXiv:2405.16319,
-   https://arxiv.org/abs/2405.16319v2, DOI: https://doi.org/10.1112/jlms.70325. Original paper
+   https://arxiv.org/abs/2405.16319v3, DOI: https://doi.org/10.1112/jlms.70325. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,7 +12,10 @@ module
 -/
 
 public import Mathlib.LinearAlgebra.Matrix.PosDef
-public import Papers.arxiv_2405_16319.Caratheodory.Equivalence
+public import Papers.arxiv_2405_16319.Defs
+
+import Papers.arxiv_2405_16319.Caratheodory.Equivalence
+import Papers.arxiv_2405_16319.Caratheodory.Fourier
 
 import PaperLib.Analysis.OperatorDilation.Parrott
 import TauCeti.Analysis.Matrix.GramFactorization
@@ -24,7 +27,7 @@ Characterization of the complete Carathéodory interpolation property via one-st
 contraction extensions (proved by finite-dimensional Parrott completion and stabilization over
 multi-index length balls) together with sufficiency of formal Shimorin certificates for diagonal
 holomorphic kernel pairs, for McCullough and Tsikalas, *"The complete Pick property for pairs of
-kernels and Shimorin's factorization"* (`arXiv:2405.16319v2`), proved under standard Lean axioms.
+kernels and Shimorin's factorization"* (`arXiv:2405.16319v3`), proved under standard Lean axioms.
 
 ## Main declarations
 * `sub_mem_of_isCoinvariant_insert`, `isCoinvariant_insert_of_lt_multiLen`,
@@ -40,15 +43,15 @@ kernels and Shimorin's factorization"* (`arXiv:2405.16319v2`), proved under stan
 ## Source correspondence
 Cites `The_complete_Pick_property_for_pairs_of_kernels_and_`
 `Shimorins_factorization.tex`:
-* `\label{compatib}`: `isCoinvariant_insert_of_lt_multiLen`,
+* Lemma 5.1 (compatib): `isCoinvariant_insert_of_lt_multiLen`,
   `isCoinvariant_insert_zero_insert_erase_zero`, `sub_mem_of_mem_insert_erase_zero`,
   `sub_mem_of_isCoinvariant_insert`.
-* `\label{convenient}`, `\eqref{e:Cab}`, `\eqref{onepoint}`, `\eqref{anothonepoint}`:
+* Proposition 5.2 (convenient), Eq. (5.1) (e:Cab), Eq. (5.2) (onepoint), Eq. (5.3) (anothonepoint):
   `HasOneStepCaratheodoryExtension`, `oneStep_contractive_of_hasMatrixCompleteCaratheodory`,
   `hasOneStepCaratheodoryExtension_iff_hasMatrixCompleteCaratheodory`,
   `isCompleteCaratheodoryPair_iff_oneStep`.
-* `\label{shifted}`: `posSemidef_shiftedBlockMatrix`.
-* `\label{ShimtoCCP}`, `\eqref{X}`, `\eqref{Xplus}`, `\eqref{decomp}`:
+* Lemma 5.7 (shifted): `posSemidef_shiftedBlockMatrix`.
+* Theorem 5.6 (ShimtoCCP), Eq. (5.6) (X), Eq. (5.7) (Xplus), Eq. (5.8) (decomp):
   `hasMatrixCompleteCaratheodory_of_hasFormalShimorinCertificate`,
   `isCompleteCaratheodoryPair_of_hasFormalShimorinCertificate`.
 

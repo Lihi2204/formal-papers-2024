@@ -25,7 +25,7 @@ import TauCeti.Analysis.Convex.Polyhedron.Basic
 
 Formalization of Proposition `\label{PropTetrPrism}` (`ConcNormals.tex`, lines 855–871) of
 Nasonov–Panina–Siersma, *Concurrent normals problem for convex polytopes and Euclidean distance
-degree* (`arXiv:2406.01773v1`), under standard Lean axioms.
+degree* (`arXiv:2406.01773v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -45,7 +45,7 @@ degree* (`arXiv:2406.01773v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-Read against `ConcNormals.tex` (`arXiv:2406.01773v1`):
+Read against `ConcNormals.tex` (`arXiv:2406.01773v2`):
 - Lines 855–864 (`\label{PropTetrPrism}`(1)): `IsTriangularPrism`,
   `isSimplePolytope_of_isTriangularPrism`, `maxNormalCount_triangularPrism_ge_ten`,
   `rightTriangularPrism_witness`.

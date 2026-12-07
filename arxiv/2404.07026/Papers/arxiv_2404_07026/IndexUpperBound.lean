@@ -13,8 +13,8 @@ module
 public import CslibFrontier.Computability.RandomizedCost
 public import Mathlib.GroupTheory.Perm.Basic
 public import Papers.arxiv_2404_07026.Model
-public import Papers.arxiv_2404_07026.Prelims
 import CslibFrontier.Probability.PMF.Event
+import CslibFrontier.Probability.PMF.EventBind
 import CslibFrontier.Probability.PMF.Expect
 import CslibFrontier.Probability.PMF.Map
 import CslibFrontier.Probability.PMF.ToReal
@@ -26,6 +26,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2404_07026.Prelims
 
 /-!
 # Folklore Protocol for `Index_n` (Appendix A)
@@ -784,6 +785,11 @@ theorem indexPubProtocol_maxCost_le (m t : ℕ) (ht : 0 < t) :
   obtain ⟨ap, _, rfl⟩ := (PMF.mem_support_map_iff _ _ _).mp hπ
   simp [indexDetProtocol_worstCaseCost]
 
+private theorem blk_idx_lt {m t a b : ℕ} (ha : a < m) (hb : b < t) : a * t + b < m * t := by
+  have := Nat.mul_le_mul_right t ha
+  rw [Nat.succ_mul] at this
+  omega
+
 /-- Exact error probability formula for `indexPubProtocol`: on EVERY input `(X, σ)`,
 `errorProb = 1 / 2 - (1 / (2 * t)) * E_{B ~ Unif({0, 1}^t)}[|2 * |B|_1 - t|]`. -/
 theorem indexPubProtocol_errorProb_eq (m t : ℕ) (hm : 0 < m) (ht : 0 < t)
@@ -803,12 +809,7 @@ theorem indexPubProtocol_errorProb_eq (m t : ℕ) (hm : 0 < m) (ht : 0 < t)
       ((uniformOfFintype ((Fin (m * t) → Bool) × Fin (m * t))).toOuterMeasure
         { yk |
           let j : Fin m := ⟨yk.2.1 / t, (Nat.div_lt_iff_lt_mul ht).mpr yk.2.2⟩
-          let block : Fin t → Bool := fun r => yk.1 ⟨j.1 * t + r.1, by
-            have hj := j.2; have hr := r.2
-            have hmul : j.1 * t + t ≤ m * t := by
-              have : (j.1 + 1) * t ≤ m * t := Nat.mul_le_mul_right t hj
-              linarith
-            omega⟩
+          let block : Fin t → Bool := fun r => yk.1 ⟨j.1 * t + r.1, blk_idx_lt j.2 r.2⟩
           majorityBit block = yk.1 yk.2 }).toReal := by
     set C := blackboardRandomizedCost 1 (fun _ => Fin (m * t) → Bool) (fun _ => Fin (m * t))
     have hcomp := toOuterMeasure_toReal_add_compl (indexPubProtocol m t ht)
@@ -832,12 +833,7 @@ theorem indexPubProtocol_errorProb_eq (m t : ℕ) (hm : 0 < m) (ht : 0 < t)
             (indexTransformString (p.1 0) ap.1 ap.2, ap.2 (p.2 0))) ⁻¹'
           { yk |
             let j : Fin m := ⟨yk.2.1 / t, (Nat.div_lt_iff_lt_mul ht).mpr yk.2.2⟩
-            let block : Fin t → Bool := fun r => yk.1 ⟨j.1 * t + r.1, by
-              have hj := j.2; have hr := r.2
-              have hmul : j.1 * t + t ≤ m * t := by
-                have : (j.1 + 1) * t ≤ m * t := Nat.mul_le_mul_right t hj
-                linarith
-              omega⟩
+            let block : Fin t → Bool := fun r => yk.1 ⟨j.1 * t + r.1, blk_idx_lt j.2 r.2⟩
             majorityBit block = yk.1 yk.2 } := by
       ext ⟨A, P⟩
       simp only [Set.mem_preimage, Set.mem_ofPred_eq, C, blackboardRandomizedCost_eval]
@@ -857,12 +853,7 @@ theorem indexPubProtocol_errorProb_eq (m t : ℕ) (hm : 0 < m) (ht : 0 < t)
       ((uniformOfFintype ((Fin (m * t) → Bool) × Fin (m * t))).toOuterMeasure
         { yk |
           let j : Fin m := ⟨yk.2.1 / t, (Nat.div_lt_iff_lt_mul ht).mpr yk.2.2⟩
-          let block : Fin t → Bool := fun r => yk.1 ⟨j.1 * t + r.1, by
-            have hj := j.2; have hr := r.2
-            have hmul : j.1 * t + t ≤ m * t := by
-              have : (j.1 + 1) * t ≤ m * t := Nat.mul_le_mul_right t hj
-              linarith
-            omega⟩
+          let block : Fin t → Bool := fun r => yk.1 ⟨j.1 * t + r.1, blk_idx_lt j.2 r.2⟩
           majorityBit block = yk.1 yk.2 }).toReal =
       1 / 2 + (1 / (2 * (t : ℝ))) *
         ∑ B : Fin t → Bool,
@@ -873,12 +864,7 @@ theorem indexPubProtocol_errorProb_eq (m t : ℕ) (hm : 0 < m) (ht : 0 < t)
     let splitY : (Fin (m * t) → Bool) ≃ (Fin m → Fin t → Bool) :=
       (Equiv.arrowCongr eIdx (Equiv.refl Bool)).symm.trans (Equiv.curry (Fin m) (Fin t) Bool)
     have hsplit_apply (Y : Fin (m * t) → Bool) (j : Fin m) (r : Fin t) :
-        splitY Y j r = Y ⟨j.1 * t + r.1, by
-          have hj := j.2; have hr := r.2
-          have hmul : j.1 * t + t ≤ m * t := by
-            have : (j.1 + 1) * t ≤ m * t := Nat.mul_le_mul_right t hj
-            linarith
-          omega⟩ := by
+        splitY Y j r = Y ⟨j.1 * t + r.1, blk_idx_lt j.2 r.2⟩ := by
       change Y (eIdx (j, r)) = _
       congr 1; ext
       simp only [eIdx, finProdFinEquiv]
@@ -890,24 +876,14 @@ theorem indexPubProtocol_errorProb_eq (m t : ℕ) (hm : 0 < m) (ht : 0 < t)
     have hcard :
         ((Finset.univ.filter fun yk : (Fin (m * t) → Bool) × Fin (m * t) =>
             let j : Fin m := ⟨yk.2.1 / t, (Nat.div_lt_iff_lt_mul ht).mpr yk.2.2⟩
-            let block : Fin t → Bool := fun r => yk.1 ⟨j.1 * t + r.1, by
-              have hj := j.2; have hr := r.2
-              have hmul : j.1 * t + t ≤ m * t := by
-                have : (j.1 + 1) * t ≤ m * t := Nat.mul_le_mul_right t hj
-                linarith
-              omega⟩
+            let block : Fin t → Bool := fun r => yk.1 ⟨j.1 * t + r.1, blk_idx_lt j.2 r.2⟩
             majorityBit block = yk.1 yk.2).card : ℝ) =
         (m : ℝ) * (2 : ℝ) ^ ((m - 1) * t) *
           ∑ B : Fin t → Bool, (max (popcount B) (t - popcount B) : ℝ) := by
       have hcard_nat :
           (Finset.univ.filter fun yk : (Fin (m * t) → Bool) × Fin (m * t) =>
               let j : Fin m := ⟨yk.2.1 / t, (Nat.div_lt_iff_lt_mul ht).mpr yk.2.2⟩
-              let block : Fin t → Bool := fun r => yk.1 ⟨j.1 * t + r.1, by
-                have hj := j.2; have hr := r.2
-                have hmul : j.1 * t + t ≤ m * t := by
-                  have : (j.1 + 1) * t ≤ m * t := Nat.mul_le_mul_right t hj
-                  linarith
-                omega⟩
+              let block : Fin t → Bool := fun r => yk.1 ⟨j.1 * t + r.1, blk_idx_lt j.2 r.2⟩
               majorityBit block = yk.1 yk.2).card =
           ∑ j : Fin m, ∑ B : Fin t → Bool,
             2 ^ ((m - 1) * t) * max (popcount B) (t - popcount B) := by
@@ -915,12 +891,7 @@ theorem indexPubProtocol_errorProb_eq (m t : ℕ) (hm : 0 < m) (ht : 0 < t)
         have h1 :
             (Finset.univ.filter fun yk : (Fin (m * t) → Bool) × Fin (m * t) =>
                 let j : Fin m := ⟨yk.2.1 / t, (Nat.div_lt_iff_lt_mul ht).mpr yk.2.2⟩
-                let block : Fin t → Bool := fun r => yk.1 ⟨j.1 * t + r.1, by
-                  have hj := j.2; have hr := r.2
-                  have hmul : j.1 * t + t ≤ m * t := by
-                    have : (j.1 + 1) * t ≤ m * t := Nat.mul_le_mul_right t hj
-                    linarith
-                  omega⟩
+                let block : Fin t → Bool := fun r => yk.1 ⟨j.1 * t + r.1, blk_idx_lt j.2 r.2⟩
                 majorityBit block = yk.1 yk.2).card =
             (Finset.univ.filter fun p : (Fin m → Fin t → Bool) × (Fin m × Fin t) =>
                 p.1 p.2.1 p.2.2 = majorityBit (p.1 p.2.1)).card := by
@@ -935,11 +906,7 @@ theorem indexPubProtocol_errorProb_eq (m t : ℕ) (hm : 0 < m) (ht : 0 < t)
               change (eIdx.symm k).1.1 * t + (eIdx.symm k).2.1 = k.1
               rw [he1, he2, mul_comm, Nat.div_add_mod]
             have hblk : (splitY Y (eIdx.symm k).1) = (fun r : Fin t =>
-                Y ⟨(k.1 / t) * t + r.1, by
-                  have hklt := k.2; have hr := r.2
-                  have : (k.1 / t + 1) * t ≤ m * t := Nat.mul_le_mul_right t
-                    ((Nat.div_lt_iff_lt_mul ht).mpr hklt)
-                  linarith⟩) := by
+                Y ⟨(k.1 / t) * t + r.1, blk_idx_lt ((Nat.div_lt_iff_lt_mul ht).mpr k.2) r.2⟩) := by
               funext r; rw [hsplit_apply]
               exact congrArg Y (Fin.ext (by change (eIdx.symm k).1.1 * t + r.1 = _; rw [he1]))
             rw [hsplit_apply, hidx, hblk]
@@ -955,22 +922,14 @@ theorem indexPubProtocol_errorProb_eq (m t : ℕ) (hm : 0 < m) (ht : 0 < t)
                 simp only [eIdx, finProdFinEquiv]; dsimp only [Equiv.coe_fn_mk]; ring
               have hdiv : (eIdx (j, r)).1 / t = j.1 := by
                 rw [hval, mul_comm, Nat.mul_add_div ht, Nat.div_eq_of_lt r.2, add_zero]
-              have hfin : eIdx (j, r) = ⟨j.1 * t + r.1, by
-                  have hj := j.2; have hr := r.2
-                  have hmul : j.1 * t + t ≤ m * t := by
-                    have : (j.1 + 1) * t ≤ m * t := Nat.mul_le_mul_right t hj
-                    linarith
-                  omega⟩ := Fin.ext hval
+              have hfin : eIdx (j, r) = ⟨j.1 * t + r.1, blk_idx_lt j.2 r.2⟩ := Fin.ext hval
               have hev : splitY.symm bs (eIdx (j, r)) = bs j r := by
                 have h1 := congrFun (congrFun (splitY.apply_symm_apply bs) j) r
                 rw [hfin]
                 exact (hsplit_apply (splitY.symm bs) j r).symm.trans h1
               have hblk : (fun r' : Fin t =>
-                  splitY.symm bs ⟨((eIdx (j, r)).1 / t) * t + r'.1, by
-                    rw [hdiv]
-                    have hj := j.2; have hr' := r'.2
-                    have : (j.1 + 1) * t ≤ m * t := Nat.mul_le_mul_right t hj
-                    linarith⟩) = bs j := by
+                  splitY.symm bs ⟨((eIdx (j, r)).1 / t) * t + r'.1,
+                    blk_idx_lt (by rw [hdiv]; exact j.2) r'.2⟩) = bs j := by
                 funext r'
                 have h1 := congrFun (congrFun (splitY.apply_symm_apply bs) j) r'
                 simpa [hsplit_apply, hdiv] using h1
@@ -1048,21 +1007,11 @@ theorem indexPubProtocol_errorProb_eq (m t : ℕ) (hm : 0 < m) (ht : 0 < t)
         (Finset.univ.filter fun x : (Fin (m * t) → Bool) × Fin (m * t) =>
           x ∈ { yk |
             let j : Fin m := ⟨yk.2.1 / t, (Nat.div_lt_iff_lt_mul ht).mpr yk.2.2⟩
-            let block : Fin t → Bool := fun r => yk.1 ⟨j.1 * t + r.1, by
-              have hj := j.2; have hr := r.2
-              have hmul : j.1 * t + t ≤ m * t := by
-                have : (j.1 + 1) * t ≤ m * t := Nat.mul_le_mul_right t hj
-                linarith
-              omega⟩
+            let block : Fin t → Bool := fun r => yk.1 ⟨j.1 * t + r.1, blk_idx_lt j.2 r.2⟩
             majorityBit block = yk.1 yk.2 }) =
         Finset.univ.filter fun yk : (Fin (m * t) → Bool) × Fin (m * t) =>
           let j : Fin m := ⟨yk.2.1 / t, (Nat.div_lt_iff_lt_mul ht).mpr yk.2.2⟩
-          let block : Fin t → Bool := fun r => yk.1 ⟨j.1 * t + r.1, by
-            have hj := j.2; have hr := r.2
-            have hmul : j.1 * t + t ≤ m * t := by
-              have : (j.1 + 1) * t ≤ m * t := Nat.mul_le_mul_right t hj
-              linarith
-            omega⟩
+          let block : Fin t → Bool := fun r => yk.1 ⟨j.1 * t + r.1, blk_idx_lt j.2 r.2⟩
           majorityBit block = yk.1 yk.2 := by
       ext yk; simp
     rw [hfilt_eq, hcard, Fintype.card_prod, Fintype.card_fun, Fintype.card_bool, Fintype.card_fin,
@@ -1244,5 +1193,288 @@ theorem index_randCC_upper_bound (m t : ℕ) (hm : 0 < m) (ht : 0 < t) :
   rw [chainRandCC_eq]
   exact (RandomizedCost.ecomplexity_le_maxCost
     (indexPubProtocol_solves m t hm ht)).trans (indexPubProtocol_maxCost_le m t ht)
+
+private def padIndexDet {m t n : ℕ} (hmt : m * t ≤ n) (P : Equiv.Perm (Fin n)) (c : Bool)
+    (π : BlackboardProtocol 1 (fun _ => Fin (m * t) → Bool) (fun _ => Fin (m * t))) :
+    BlackboardProtocol 1 (fun _ => Fin n → Bool) (fun _ => Fin n) :=
+  BlackboardProtocol.round (MsgTree.map
+    (fun X j => X (P.symm ⟨j.1, j.2.trans_le hmt⟩))
+    (fun next σ => BlackboardProtocol.finish
+      (if h : (P σ).1 < m * t then (next ⟨(P σ).1, h⟩).eval Fin.elim0 Fin.elim0 else c))
+    π)
+
+private theorem padIndexDet_worstCaseCost_le {m t n : ℕ} (hm : 0 < m) (ht : 0 < t)
+    (hmt : m * t ≤ n) (P : Equiv.Perm (Fin n)) (c : Bool)
+    (π : BlackboardProtocol 1 (fun _ => Fin (m * t) → Bool) (fun _ => Fin (m * t))) :
+    (padIndexDet hmt P c π).worstCaseCost ≤ π.worstCaseCost := by
+  rw [BlackboardProtocol.worstCaseCost_le_iff]; intro x r
+  dsimp only [padIndexDet]
+  erw [BlackboardProtocol.commAt_round, MsgTree.transcript_map, MsgTree.run_map,
+    BlackboardProtocol.commAt_finish]
+  rw [add_zero]
+  have hmsg := π.messagesAt_length_le_commAt (fun _ j => x 0 (P.symm ⟨j.1, j.2.trans_le hmt⟩))
+    (fun _ => ⟨0, Nat.mul_pos hm ht⟩) 0
+  erw [BlackboardProtocol.messagesAt_zero] at hmsg
+  exact hmsg.trans (π.commAt_le_worstCaseCost _ _)
+
+private theorem padIndexDet_eval {m t n : ℕ} (hmt : m * t ≤ n) (P : Equiv.Perm (Fin n)) (c : Bool)
+    (π : BlackboardProtocol 1 (fun _ => Fin (m * t) → Bool) (fun _ => Fin (m * t)))
+    (x : Fin 1 → Fin n → Bool) (r : Fin 1 → Fin n) :
+    (padIndexDet hmt P c π).eval x r =
+      if h : (P (r 0)).1 < m * t then
+        π.eval (fun _ j => x 0 (P.symm ⟨j.1, j.2.trans_le hmt⟩)) (fun _ => ⟨(P (r 0)).1, h⟩)
+      else c := by
+  dsimp only [padIndexDet]
+  erw [BlackboardProtocol.eval_round, MsgTree.run_map, BlackboardProtocol.eval_finish]
+  split_ifs with h
+  · let tπ : MsgTree (Fin (m * t) → Bool)
+        (Fin (m * t) → BlackboardProtocol 0 (fun _ => Fin (m * t) → Bool) (fun _ => Fin (m * t))) :=
+      π
+    let b := (tπ.run fun j => x 0 (P.symm ⟨j.1, j.2.trans_le hmt⟩)) ⟨(P (r 0)).1, h⟩
+    have hb : b = BlackboardProtocol.finish b.down := by cases b; rfl
+    have hev := BlackboardProtocol.eval_round
+      (X := fun _ : Fin 1 => Fin (m * t) → Bool) (Rev := fun _ : Fin 1 => Fin (m * t))
+      tπ (fun _ j => x 0 (P.symm ⟨j.1, j.2.trans_le hmt⟩)) (fun _ => ⟨(P (r 0)).1, h⟩)
+    change b.eval Fin.elim0 Fin.elim0 =
+      (BlackboardProtocol.round (X := fun _ : Fin 1 => Fin (m * t) → Bool)
+        (Rev := fun _ : Fin 1 => Fin (m * t)) tπ).eval _ _
+    rw [hev]
+    change b.eval Fin.elim0 Fin.elim0 = b.eval _ _
+    rw [hb, BlackboardProtocol.eval_finish, BlackboardProtocol.eval_finish]
+  · rfl
+
+private noncomputable def padIndexPub (m t n : ℕ) (ht : 0 < t) (hmt : m * t ≤ n) :
+    PMF (BlackboardProtocol 1 (fun _ => Fin n → Bool) (fun _ => Fin n)) :=
+  (uniformOfFintype (Equiv.Perm (Fin n))).bind fun P =>
+    (uniformOfFintype Bool).bind fun c =>
+      (indexPubProtocol m t ht).map (padIndexDet hmt P c)
+
+private theorem padIndexPub_maxCost_le {m t n : ℕ} (hm : 0 < m) (ht : 0 < t) (hmt : m * t ≤ n) :
+    maxCost (blackboardRandomizedCost 1 (fun _ => Fin n → Bool) (fun _ => Fin n)).cost
+      (padIndexPub m t n ht hmt) ≤ m := by
+  refine maxCost_le_iff.mpr fun π hπ => ?_
+  simp only [padIndexPub, PMF.mem_support_bind_iff, PMF.mem_support_map_iff] at hπ
+  rcases hπ with ⟨P, _, c, _, π₀, hπ₀, rfl⟩
+  rw [blackboardRandomizedCost_cost]
+  have hle : ((blackboardRandomizedCost 1 (fun _ => Fin (m * t) → Bool)
+      (fun _ => Fin (m * t))).cost π₀ : ℕ∞) ≤
+      maxCost (blackboardRandomizedCost 1 (fun _ => Fin (m * t) → Bool)
+        (fun _ => Fin (m * t))).cost (indexPubProtocol m t ht) := le_maxCost hπ₀
+  rw [blackboardRandomizedCost_cost] at hle
+  exact (Nat.cast_le.mpr (padIndexDet_worstCaseCost_le hm ht hmt P c π₀)).trans
+    (hle.trans (indexPubProtocol_maxCost_le m t ht))
+
+private theorem uniform_perm_eval_lt_prob {n : ℕ} (hn : 0 < n) (k : ℕ) (hk : k ≤ n) (σ : Fin n) :
+    ((uniformOfFintype (Equiv.Perm (Fin n))).toOuterMeasure
+      { P : Equiv.Perm (Fin n) | (P σ).1 < k }).toReal = (k : ℝ) / (n : ℝ) := by
+  classical
+  have hfiber (j₁ j₂ : Fin n) :
+      (Finset.univ.filter fun P : Equiv.Perm (Fin n) => P σ = j₁).card =
+        (Finset.univ.filter fun P : Equiv.Perm (Fin n) => P σ = j₂).card := by
+    refine Finset.card_bij (fun P _ => Equiv.swap j₁ j₂ * P)
+      (fun P hP => by simp_all [Equiv.Perm.mul_apply]) (fun _ _ _ _ h => mul_left_cancel h)
+      (fun Q hQ => ⟨Equiv.swap j₁ j₂ * Q, by simp_all [Equiv.Perm.mul_apply],
+        by simp [← mul_assoc]⟩)
+  let c0 := (Finset.univ.filter fun P : Equiv.Perm (Fin n) => P σ = ⟨0, hn⟩).card
+  have hsum_filt (S : Finset (Fin n)) :
+      (Finset.univ.filter fun P : Equiv.Perm (Fin n) => P σ ∈ S).card = S.card * c0 := by
+    have hpart := Finset.card_eq_sum_card_fiberwise (f := fun P : Equiv.Perm (Fin n) => P σ)
+      (s := Finset.univ.filter fun P : Equiv.Perm (Fin n) => P σ ∈ S)
+      (t := S) (fun _ hP => (Finset.mem_filter.mp hP).2)
+    have hsub : ∀ j ∈ S, ((Finset.univ.filter fun P : Equiv.Perm (Fin n) => P σ ∈ S).filter
+        fun P => P σ = j).card = c0 := fun j hj => by
+      dsimp only [c0]
+      rw [← hfiber j ⟨0, hn⟩]; congr 1; ext P
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+      exact ⟨fun h => h.2, fun h => ⟨h ▸ hj, h⟩⟩
+    rw [hpart, Finset.sum_congr rfl hsub, Finset.sum_const, smul_eq_mul]
+  have hcard_mul : Fintype.card (Equiv.Perm (Fin n)) = n * c0 := by
+    simpa [Fintype.card_fin] using hsum_filt Finset.univ
+  have hjk : (Finset.univ.filter fun j : Fin n => j.1 < k).card = k := by
+    have hbij : (Finset.univ.filter fun j : Fin n => j.1 < k).card = (Finset.range k).card :=
+      Finset.card_bij (fun j _ => j.1) (fun j hj => by simpa using (Finset.mem_filter.mp hj).2)
+        (fun _ _ _ _ h => Fin.ext h)
+        (fun r hr => ⟨⟨r, (Finset.mem_range.mp hr).trans_le hk⟩,
+          by simp [Finset.mem_range.mp hr], rfl⟩)
+    rw [hbij, Finset.card_range]
+  have hfilt_card : (Finset.univ.filter fun P : Equiv.Perm (Fin n) => (P σ).1 < k).card =
+      k * c0 := by
+    simpa [hjk] using hsum_filt (Finset.univ.filter fun j : Fin n => j.1 < k)
+  rw [toOuterMeasure_uniformOfFintype, ENNReal.toReal_mul, ENNReal.toReal_natCast,
+    ENNReal.toReal_inv, ENNReal.toReal_natCast, ← div_eq_mul_inv]
+  change ((Finset.univ.filter fun P : Equiv.Perm (Fin n) => (P σ).1 < k).card : ℝ) /
+    (Fintype.card (Equiv.Perm (Fin n)) : ℝ) = (k : ℝ) / (n : ℝ)
+  rw [hfilt_card, hcard_mul]
+  have hc0_pos : 0 < c0 := by
+    by_contra h0; have : c0 = 0 := by omega
+    rw [this, mul_zero] at hcard_mul; exact Fintype.card_ne_zero hcard_mul
+  push_cast; have hn_ne : (n : ℝ) ≠ 0 := by positivity
+  have hc0_ne : (c0 : ℝ) ≠ 0 := by positivity
+  field_simp
+
+private theorem padIndexPub_solves {m t n : ℕ} (hm : 0 < m) (ht : 0 < t) (hmt : m * t ≤ n) :
+    (blackboardRandomizedCost 1 (fun _ => Fin n → Bool) (fun _ => Fin n)).Solves
+      (padIndexPub m t n ht hmt) (1 / 2 - ((m * t : ℝ) / n) / (4 * Real.sqrt t))
+      (ChainRel n 1) (ChainPromise n 1) := by
+  classical
+  intro p _
+  have hn_pos : 0 < n := lt_of_lt_of_le (Nat.mul_pos hm ht) hmt
+  let X := p.1 0; let σ := p.2 0
+  let Bad : Set (BlackboardProtocol 1 (fun _ => Fin n → Bool) (fun _ => Fin n)) :=
+    { π | ¬ChainRel n 1 p (π.eval p.1 p.2) }
+  have herr_expand :
+      (blackboardRandomizedCost 1 (fun _ => Fin n → Bool) (fun _ => Fin n)).errorProb
+        (padIndexPub m t n ht hmt) (ChainRel n 1) p =
+      ∑ P : Equiv.Perm (Fin n), (uniformOfFintype (Equiv.Perm (Fin n)) P).toReal *
+        ∑ c : Bool, (uniformOfFintype Bool c).toReal *
+          (((indexPubProtocol m t ht).map (padIndexDet hmt P c)).toOuterMeasure Bad).toReal := by
+    simp only [RandomizedCost.errorProb, Cslib.Probability.PMF.errorProb,
+      blackboardRandomizedCost_eval]
+    change ((padIndexPub m t n ht hmt).toOuterMeasure Bad).toReal = _
+    rw [padIndexPub, toOuterMeasure_bind_toReal]
+    exact Finset.sum_congr rfl fun P _ => by rw [toOuterMeasure_bind_toReal]
+  have hP_bound (P : Equiv.Perm (Fin n)) :
+      ∑ c : Bool, (uniformOfFintype Bool c).toReal *
+        (((indexPubProtocol m t ht).map (padIndexDet hmt P c)).toOuterMeasure Bad).toReal ≤
+      if (P σ).1 < m * t then 1 / 2 - 1 / (4 * Real.sqrt t) else 1 / 2 := by
+    split_ifs with hlt
+    · have hc_bound (c : Bool) :
+          (((indexPubProtocol m t ht).map (padIndexDet hmt P c)).toOuterMeasure Bad).toReal ≤
+            1 / 2 - 1 / (4 * Real.sqrt t) := by
+        rw [PMF.toOuterMeasure_map_apply]
+        let X' : Fin (m * t) → Bool := fun j => X (P.symm ⟨j.1, j.2.trans_le hmt⟩)
+        let σ' : Fin (m * t) := ⟨(P σ).1, hlt⟩
+        let p' : ChainInput (m * t) 1 := (fun _ => X', fun _ => σ')
+        have hsol := indexPubProtocol_solves m t hm ht p'
+          (mem_chainPromise_iff.mpr ⟨X' σ', fun _ => rfl⟩)
+        simp only [RandomizedCost.errorProb, Cslib.Probability.PMF.errorProb,
+          blackboardRandomizedCost_eval] at hsol
+        have hpre : padIndexDet hmt P c ⁻¹' Bad =
+            { π | ¬ChainRel (m * t) 1 p' (π.eval p'.1 p'.2) } := by
+          ext π
+          simp only [Set.mem_preimage, Set.mem_ofPred_eq, Bad, chainRel_iff,
+            padIndexDet_eval hmt P c π p.1 p.2, Fin.forall_fin_one]
+          change ¬(X σ = if h : (P σ).1 < m * t then
+            π.eval (fun _ j => X (P.symm ⟨j.1, j.2.trans_le hmt⟩)) (fun _ => ⟨(P σ).1, h⟩)
+            else c) ↔ ¬(X' σ' = π.eval p'.1 p'.2)
+          simp only [hlt, ↓reduceDIte]
+          have hX' : X' σ' = X σ := by
+            dsimp only [X', σ']
+            rw [show (⟨(P σ).1, hlt.trans_le hmt⟩ : Fin n) = P σ from Fin.ext rfl,
+              Equiv.symm_apply_apply]
+          rw [hX']
+        rwa [hpre]
+      calc ∑ c : Bool, (uniformOfFintype Bool c).toReal *
+            (((indexPubProtocol m t ht).map (padIndexDet hmt P c)).toOuterMeasure Bad).toReal
+          ≤ ∑ c : Bool, (uniformOfFintype Bool c).toReal * (1 / 2 - 1 / (4 * Real.sqrt t)) :=
+            Finset.sum_le_sum fun c _ => mul_le_mul_of_nonneg_left (hc_bound c) (by positivity)
+        _ = 1 / 2 - 1 / (4 * Real.sqrt t) := by rw [← Finset.sum_mul]; simp [uniformOfFintype_apply]
+    · have hc_eq (c : Bool) :
+          (((indexPubProtocol m t ht).map (padIndexDet hmt P c)).toOuterMeasure Bad).toReal =
+            if c ≠ X σ then 1 else 0 := by
+        rw [PMF.toOuterMeasure_map_apply]
+        have hpre : padIndexDet hmt P c ⁻¹' Bad = if c ≠ X σ then Set.univ else ∅ := by
+          ext π
+          simp only [Set.mem_preimage, Set.mem_ofPred_eq, Bad, chainRel_iff,
+            padIndexDet_eval hmt P c π p.1 p.2, Fin.forall_fin_one]
+          change ¬(X σ = if h : (P σ).1 < m * t then _ else c) ↔ _
+          simp only [hlt, ↓reduceDIte]
+          by_cases hc : c ≠ X σ <;> simp [hc, eq_comm]
+        rw [hpre]; split_ifs
+        · have hcompl := toOuterMeasure_toReal_add_compl (indexPubProtocol m t ht) Set.univ
+          have hemp : ((indexPubProtocol m t ht).toOuterMeasure Set.univᶜ).toReal = 0 := by simp
+          linarith
+        · simp
+      simp_rw [hc_eq]; rw [Fintype.sum_bool]
+      cases X σ <;> simp [uniformOfFintype_apply]
+  rw [herr_expand]
+  calc _ ≤ ∑ P : Equiv.Perm (Fin n), (uniformOfFintype (Equiv.Perm (Fin n)) P).toReal *
+          (if (P σ).1 < m * t then 1 / 2 - 1 / (4 * Real.sqrt t) else 1 / 2) :=
+      Finset.sum_le_sum fun P _ => mul_le_mul_of_nonneg_left (hP_bound P) ENNReal.toReal_nonneg
+    _ = 1 / 2 - ((uniformOfFintype (Equiv.Perm (Fin n))).toOuterMeasure
+          { P : Equiv.Perm (Fin n) | (P σ).1 < m * t }).toReal / (4 * Real.sqrt t) := by
+      have hrew (P : Equiv.Perm (Fin n)) : (uniformOfFintype (Equiv.Perm (Fin n)) P).toReal *
+            (if (P σ).1 < m * t then 1 / 2 - 1 / (4 * Real.sqrt t) else 1 / 2) =
+          (uniformOfFintype (Equiv.Perm (Fin n)) P).toReal * (1 / 2) -
+            ((uniformOfFintype (Equiv.Perm (Fin n)) P).toReal *
+              if P ∈ { P : Equiv.Perm (Fin n) | (P σ).1 < m * t } then 1 else 0) /
+              (4 * Real.sqrt t) := by
+        simp only [Set.mem_ofPred_eq]; split_ifs <;> ring
+      simp_rw [hrew, Finset.sum_sub_distrib, ← Finset.sum_mul, ← Finset.sum_div]
+      rw [sum_toReal (uniformOfFintype (Equiv.Perm (Fin n))), one_mul,
+        ← toOuterMeasure_toReal_eq_sum_ite]
+    _ = 1 / 2 - ((m * t : ℝ) / n) / (4 * Real.sqrt t) := by
+      rw [uniform_perm_eval_lt_prob hn_pos (m * t) hmt σ]; push_cast; rfl
+
+/-- **Lemma A.3** (`lem:proof-index-ub`, `index-ub.tex:57-59`, general `n ≥ 1`, `δ ∈ [0, 1 / 2]`):
+for any `n ≥ 1` and `δ ∈ [0, 1 / 2]` with `δ = 0 ∨ 1 ≤ n δ²`, there is a protocol for `Index_n`
+communicating at most `⌊n δ²⌋ ≤ n δ²` bits with advantage at least `δ / 12` (`= Ω(δ)`). -/
+theorem index_randCC_upper_bound_general (n : ℕ) (hn : 1 ≤ n) {δ : ℝ}
+    (hδ0 : 0 ≤ δ) (hδ1 : δ ≤ 1 / 2) (hreg : δ = 0 ∨ 1 ≤ (n : ℝ) * δ ^ 2) :
+    chainRandCC n 1 (1 / 2 - δ / 12) ≤ Nat.floor ((n : ℝ) * δ ^ 2) := by
+  classical
+  rw [chainRandCC_eq]
+  rcases hreg with rfl | hreg
+  · let μ0 : PMF (BlackboardProtocol 1 (fun _ => Fin n → Bool) (fun _ => Fin n)) :=
+      (uniformOfFintype Bool).map fun c => BlackboardProtocol.const c
+    have hsol0 : (blackboardRandomizedCost 1 (fun _ => Fin n → Bool) (fun _ => Fin n)).Solves
+        μ0 (1 / 2 - 0 / 12) (ChainRel n 1) (ChainPromise n 1) := fun p _ => by
+      simp only [RandomizedCost.errorProb, Cslib.Probability.PMF.errorProb,
+        blackboardRandomizedCost_eval, sub_zero, zero_div, μ0, PMF.toOuterMeasure_map_apply]
+      rw [show (fun c : Bool => (BlackboardProtocol.const c :
+            BlackboardProtocol 1 (fun _ => Fin n → Bool) (fun _ => Fin n))) ⁻¹'
+          { π | ¬ChainRel n 1 p (π.eval p.1 p.2) } = {!(p.1 0 (p.2 0))} from by
+            ext c; simp only [Set.mem_preimage, Set.mem_ofPred_eq, Set.mem_singleton_iff,
+              chainRel_iff, BlackboardProtocol.eval_const, Fin.forall_fin_one]
+            cases p.1 0 (p.2 0) <;> cases c <;> simp,
+        PMF.toOuterMeasure_apply_singleton, uniformOfFintype_apply, ENNReal.toReal_inv,
+        ENNReal.toReal_natCast]
+      norm_num
+    have hcost0 : maxCost (blackboardRandomizedCost 1 (fun _ => Fin n → Bool)
+        (fun _ => Fin n)).cost μ0 ≤ (Nat.floor ((n : ℝ) * (0 : ℝ) ^ 2) : ℕ∞) := by
+      refine maxCost_le_iff.mpr fun π hπ => ?_
+      obtain ⟨c, _, rfl⟩ := (PMF.mem_support_map_iff _ _ _).mp hπ
+      rw [blackboardRandomizedCost_cost, BlackboardProtocol.worstCaseCost_const]
+      simp
+    exact (RandomizedCost.ecomplexity_le_maxCost hsol0).trans hcost0
+  · have hδ_pos : 0 < δ := lt_of_le_of_ne hδ0 fun h => by subst h; norm_num at hreg
+    set t : ℕ := Nat.ceil (1 / δ ^ 2)
+    have ht_pos : 0 < t := Nat.ceil_pos.mpr (by positivity)
+    set m : ℕ := n / t
+    have hm_pos : 0 < m :=
+      Nat.div_pos (Nat.ceil_le.mpr ((div_le_iff₀ (sq_pos_of_pos hδ_pos)).mpr hreg)) ht_pos
+    have hmt : m * t ≤ n := Nat.div_mul_le_self n t
+    have hfrac_ge : (1 : ℝ) / 2 ≤ (m * t : ℝ) / (n : ℝ) := by
+      have h1 : n < m * t + t := Nat.lt_div_mul_add (a := n) ht_pos
+      have h2 : m * t + t ≤ 2 * (m * t) := by
+        have hm1 : 1 ≤ m := hm_pos
+        nlinarith [ht_pos]
+      have h3r : (n : ℝ) ≤ 2 * ((m * t : ℝ)) := by exact_mod_cast (h1.trans_le h2).le
+      exact (le_div_iff₀ (by positivity : (0 : ℝ) < n)).mpr (by linarith)
+    have hadv_ge : δ / 12 ≤ ((m * t : ℝ) / (n : ℝ)) / (4 * Real.sqrt t) := by
+      have hceil : (t : ℝ) < 1 / δ ^ 2 + 1 := Nat.ceil_lt_add_one (by positivity)
+      have hinv : (1 / δ ^ 2) * δ ^ 2 = 1 := one_div_mul_cancel (sq_pos_of_pos hδ_pos).ne'
+      have htd1 : (t : ℝ) * δ ^ 2 < (1 / δ ^ 2 + 1) * δ ^ 2 :=
+        mul_lt_mul_of_pos_right hceil (sq_pos_of_pos hδ_pos)
+      have htd : (t : ℝ) * δ ^ 2 < 5 / 4 := by
+        have : δ ^ 2 ≤ 1 / 4 := by nlinarith
+        nlinarith [hinv]
+      have hsq_le : (4 * Real.sqrt t * δ) ^ 2 ≤ 6 ^ 2 := by
+        rw [mul_pow, mul_pow, Real.sq_sqrt (Nat.cast_nonneg t)]; nlinarith
+      have h4sq : 4 * Real.sqrt t * δ ≤ 6 := by nlinarith [Real.sqrt_nonneg t]
+      exact (le_div_iff₀ (by positivity)).mpr
+        (by nlinarith [Real.sqrt_pos.mpr (by exact_mod_cast ht_pos : (0 : ℝ) < t)])
+    have hsol : (blackboardRandomizedCost 1 (fun _ => Fin n → Bool) (fun _ => Fin n)).Solves
+        (padIndexPub m t n ht_pos hmt) (1 / 2 - δ / 12) (ChainRel n 1) (ChainPromise n 1) :=
+      (padIndexPub_solves hm_pos ht_pos hmt).mono (by linarith) subset_rfl
+    have hm_le_floor : m ≤ Nat.floor ((n : ℝ) * δ ^ 2) := by
+      apply Nat.le_floor
+      have h1 : (m : ℝ) * (1 / δ ^ 2) ≤ (m : ℝ) * (t : ℝ) :=
+        mul_le_mul_of_nonneg_left (Nat.le_ceil _) (Nat.cast_nonneg m)
+      have h2 : (m : ℝ) * (t : ℝ) ≤ (n : ℝ) := by exact_mod_cast hmt
+      have h3 : (m : ℝ) / δ ^ 2 ≤ (n : ℝ) := by simpa [div_eq_mul_inv] using h1.trans h2
+      exact (div_le_iff₀ (sq_pos_of_pos hδ_pos)).mp h3
+    exact (RandomizedCost.ecomplexity_le_maxCost hsol).trans
+      ((padIndexPub_maxCost_le hm_pos ht_pos hmt).trans (Nat.cast_le.mpr hm_le_floor))
 
 end Papers.arxiv_2404_07026

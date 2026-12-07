@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Czesław Bagiński, Kamil Zabielski, "The
    Modular Isomorphism Problem – the alternative perspective on counterexamples",
-   arXiv:2406.01810 (v1), https://arxiv.org/abs/2406.01810, DOI:
+   arXiv:2406.01810 (v2), https://arxiv.org/abs/2406.01810, DOI:
    https://doi.org/10.1016/j.jpaa.2024.107826. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ import TauCeti.Data.ZMod.Two
 # Variant Ambient Constructions Over Generalized Quaternion and Semidihedral $2$-Groups
 
 We formalize Remark 6 (iii) (`\label{rem:last-remarkable}` (iii)) of Bagiński and Zabielski
-(`arXiv:2406.01810v1`, lines 326–327): replacing the dihedral group $K = D_{2^{k+1}}$ in the
+(`arXiv:2406.01810v2`, lines 326–327): replacing the dihedral group $K = D_{2^{k+1}}$ in the
 ambient product $P = K \times C_{2^n} \times C_{2^m}$ ($n > m \ge k \ge 3$) by either the
 generalized quaternion group $Q_{2^{k+1}}$ (`QuaternionGroup (2 ^ (k - 1))`) or the semidihedral
 group $SD_{2^{k+1}}$ (`SemidihedralGroup (k - 3)`) produces subgroups $G_Q, H_Q$ and
@@ -62,7 +62,7 @@ For $SD_{2^{k+1}}$ (`SemidihedralGroup (k - 3)`):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2406.01810v1`):
+* `main.tex` (`arXiv:2406.01810v2`):
   * `\label{rem:last-remarkable}` (part (iii)): `quatGroupG`, `quatGroupH`,
     `nonempty_mulEquiv_quatGroupG_groupG`, `nonempty_mulEquiv_quatGroupH_groupH`, `sdGroupG`,
     `sdGroupH`, `nonempty_mulEquiv_sdGroupG_groupG`, `nonempty_mulEquiv_sdGroupH_groupH`.

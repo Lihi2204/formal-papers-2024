@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jonathon Riddell, Curt von Keyserlingk,
    Tomaž Prosen, Bruno Bertini, "Structural Stability Hypothesis of Dual Unitary Quantum Chaos",
-   arXiv:2402.19096 (v1), https://arxiv.org/abs/2402.19096, DOI:
+   arXiv:2402.19096 (v2), https://arxiv.org/abs/2402.19096, DOI:
    https://doi.org/10.1103/PhysRevResearch.6.033226. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -24,7 +24,7 @@ Formalizes the Jordan normal form decomposition `T = R (D + K) R^{-1}` (`eq:Jord
 strictly upper triangular trace-vanishing identity `tr(T^L) = tr(D^L)` (`eq:sff_eigen`), and
 the asymptotic spectral form factor approximation `K(t, L) ≈ ∑_ν λ_{0,(ν,ν)}^L` (`eq:K_approx`)
 from Sections 2–3 (`sec:setting` and `sec:independentnumerics`, lines 695–710, 858–868) of
-`arXiv:2402.19096v1`.
+`arXiv:2402.19096v2`.
 
 ## Main declarations
 - `trace_add_strictlyUpperTriangular_pow`: `tr((D + K)^L) = tr(D^L)` when `D` is upper
@@ -38,7 +38,7 @@ from Sections 2–3 (`sec:setting` and `sec:independentnumerics`, lines 695–71
   eigenvalue sum from subleading eigenvalues in a disk of radius `r` (`eq:K_approx`, `eq:CUEform`).
 
 ## Source correspondence
-- `arxiv_draft_1.tex` (`arXiv:2402.19096v1`), Sec. 2–3
+- `arxiv_draft_1.tex` (`arXiv:2402.19096v2`), Sec. 2–3
   (Eqs. `eq:CUEform`, `eq:Jordandec`, 703, `eq:sff_eigen`, `eq:K_approx`, lines 695–710, 858–868).
 -/
 

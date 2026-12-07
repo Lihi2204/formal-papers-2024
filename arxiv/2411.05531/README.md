@@ -1,16 +1,18 @@
 # CRC-Assisted Channel Codes for Integrated Passive Sensing and Communications
 
-Lean 4 formalization of *CRC-Assisted Channel Codes for Integrated Passive Sensing and Communications* by Chenghong Bian, Kaitao Meng, Huihui Wu, Yumeng Zhang, and Deniz Gündüz (`arXiv:2411.05531v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *CRC-Assisted Channel Codes for Integrated Passive Sensing and Communications* by Chenghong Bian, Kaitao Meng, Huihui Wu, Yumeng Zhang, and Deniz Gündüz (`arXiv:2411.05531v2`).
 
 ## Formalization Notes
 
-See `## Formalization Notes` for three counterexample-backed discrepancies identified and repaired in `arXiv:2411.05531v1` (each accompanied by a standard-Lean-axioms counterexample theorem and a proved repair), together with minor typographical notes on intermediate Appendix A displays. None affects the validity of Proposition 1 (`pro:pro1`) or the $K$-best decoding algorithm.
+See `## Formalization Notes` for three counterexample-backed discrepancies identified and repaired in `arXiv:2411.05531v2` (each accompanied by a standard-Lean-axioms counterexample theorem and a proved repair), together with minor typographical notes on intermediate Appendix A displays. None affects the validity of Proposition 1 (`pro:pro1`) or the $K$-best decoding algorithm.
 
-This file records discrepancies between literal compiled displays in `main.tex` (`arXiv:2411.05531v1`) and the mathematically true statements. Every discrepancy below is repairable without affecting the main result (Proposition 1, `pro:pro1`) or the decoding algorithms, and each of the three substantive discrepancies is accompanied by a standard-Lean-axioms counterexample theorem and a proved repair.
+This file records discrepancies between literal compiled displays in `main.tex` (`arXiv:2411.05531v2`) and the mathematically true statements. Every discrepancy below is repairable without affecting the main result (Proposition 1, `pro:pro1`) or the decoding algorithms, and each of the three substantive discrepancies is accompanied by a standard-Lean-axioms counterexample theorem and a proved repair.
 
 ### 1. Coefficient $-(N_G M - 1)$ vs. $-(N_G M - 2)$ in Appendix A PSR Formula (`main.tex:1146-1147`)
 
-- **Location**: Appendix A (`sec:APPA`), final unnumbered display at `main.tex:1146-1147` (`arXiv:2411.05531v1`).
+- **Location**: Appendix A (`sec:APPA`), final unnumbered display at `main.tex:1146-1147` (`arXiv:2411.05531v2`).
 - **Issue**: Substituting the constant (grid-independent) noise and substitution-energy terms of $\mathbb{E}[|r_{n_g, v}|^2]$ into
   $$\mathrm{PSR} = \mathbb{E}[|r_{0, 0}|^2] - \sum_{(n_g, v) \neq (0, 0)} \mathbb{E}[|r_{n_g, v}|^2]$$
   over the $N_G M$ delay-Doppler grid points combines $+1$ from the peak $(0, 0)$ with $-(N_G M - 1)$ from the $N_G M - 1$ sidelobe points, giving coefficient $1 - (N_G M - 1) = -(N_G M - 2)$. The source display omits the $+1$ from $|r_{0, 0}|^2$ and writes $-(N_G M - 1)$ on both $\sigma^2 (M - 1) N$ and $(\sigma^2 + \mathbb{E}[|a|^2]) \sum_n \mathbb{E}[|u_n|^2]$.
@@ -19,14 +21,14 @@ This file records discrepancies between literal compiled displays in `main.tex` 
 
 ### 2. Off-Diagonal Zero Correlation for Pilot Symbols in Eq. `equ:sum_smk` (`main.tex:1094-1100`)
 
-- **Location**: Appendix A (`sec:APPA`), Eq. `equ:sum_smk` at `main.tex:1094-1100` (`arXiv:2411.05531v1`).
+- **Location**: Appendix A (`sec:APPA`), Eq. `equ:sum_smk` at `main.tex:1094-1100` (`arXiv:2411.05531v2`).
 - **Issue**: Eq. `equ:sum_smk` asserts $\mathbb{E}[S_{n, m} S^*_{n', m'}] = 0$ for $m \neq m'$ (`main.tex:1096`). However, in the paper's OFDM frame, pilot symbols are deterministic unit-modulus entries ($X_{n, m} = 1$), so two distinct pilot columns $m_0 \neq m_1$ have $\mathbb{E}[S_{n, m_0} S^*_{n, m_1}] = 1 \neq 0$.
 - **Lean 4 counterexample and formalization**: `Papers.arxiv_2411_05531.sum_smk_pilot_counterexample` (`Papers/arxiv_2411_05531/Witnesses.lean`) on $N = 2$ subcarriers and even $M = 4$ symbols ($M_p = 2$ unitary pilot columns, $M_d = 2$ zero-mean unit-variance data columns, failed data column $m^* = 3$).
 - **Formalization**: The off-diagonal correlation property of $S$ is not needed for Eq. `equ:E_r_nv`: since AWGN $W$ is independent of $(a, X, u)$ with white covariance $\mathbb{E}[W_{n, m} W^*_{n', m'}] = \sigma^2 \delta_{n, n'} \delta_{m, m'}$, the AWGN covariance alone eliminates all off-diagonal $(n, m) \neq (n', m')$ noise terms (`expected_matchedFilter_norm_sq` in `Papers/arxiv_2411_05531/PsrOptimality.lean`).
 
 ### 3. Constant Shift in Recursive $K$-Best Score Metric (`main.tex:607, 620, 768-782`)
 
-- **Location**: Section IV.B, Eq. `eq:recursive` (`main.tex:769-773`), Algorithm 2 (`main.tex:607, 620`), and surrounding text (`main.tex:774-782`, `arXiv:2411.05531v1`).
+- **Location**: Section IV.B, Eq. `eq:recursive` (`main.tex:769-773`), Algorithm 2 (`main.tex:607, 620`), and surrounding text (`main.tex:774-782`, `arXiv:2411.05531v2`).
 - **Issue**: Initializing $s^{(0)} = 0$ (`main.tex:607, 776`) and applying the layer-$l$ recursion
   $$s^{(l)} = s^{(l - 1)} + \|\bm{\mathcal{C}}_{l, \bm{H}}[d_l]\|_2^2 + 2 \operatorname{Re}\!\left(\bm{\mathcal{C}}_{l, \bm{H}}^\dagger[d_l] \bm{u}^{(l - 1)} - \bm{\mathcal{C}}_{l, \bm{H}}^\dagger[d_l] \bm{y}\right)$$
   with cumulative vector $\bm{u}^{(l - 1)} = \sum_{i = 1}^{l - 1} \bm{\mathcal{C}}_{i, \bm{H}}[d_i]$ yields
@@ -37,7 +39,7 @@ This file records discrepancies between literal compiled displays in `main.tex` 
 
 ### 4. Minor Typographical Slips in Intermediate Appendix A Displays (`main.tex:1081, 1106, 1109, 1110`)
 
-- **Location**: Appendix A, Eq. `equ:r_nv_square` (`main.tex:1081`) and Eq. `equ:term1` (`main.tex:1106, 1109, 1110`, `arXiv:2411.05531v1`).
+- **Location**: Appendix A, Eq. `equ:r_nv_square` (`main.tex:1081`) and Eq. `equ:term1` (`main.tex:1106, 1109, 1110`, `arXiv:2411.05531v2`).
 - **Note**: In `equ:r_nv_square` (`main.tex:1081`), the signal-noise cross term prints $|a|^2$ instead of $a$; in `equ:term1`, `main.tex:1106, 1110` print $u_n$ instead of $u_n^*$ (from $S^*_{n, m^*}$) in the failed-packet sum, and `main.tex:1109` prints $X^*_{n', m^*} u^*_{n'}$ instead of $X^*_{n', m^*} u_{n'}$ in the cross term. All three are corrected in the deterministic decompositions `matchedFilter_norm_sq_decomp` and `signal_norm_sq_decomp` (`Papers/arxiv_2411_05531/PsrModel.lean`), and none alters any expectation or Proposition 1.
 
 ## Source & Attribution
@@ -45,14 +47,14 @@ This file records discrepancies between literal compiled displays in `main.tex` 
 - **Title**: *CRC-Assisted Channel Codes for Integrated Passive Sensing and Communications*
 - **Author(s)**: Chenghong Bian, Kaitao Meng, Huihui Wu, Yumeng Zhang, Deniz Gunduz
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2411.05531 (`arXiv:2411.05531v1`); arXiv eess.SP (2024)
+- **Source**: https://arxiv.org/abs/2411.05531 (`arXiv:2411.05531v2`); arXiv eess.SP (2024)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All mathematical definitions, identities, remarks, Proposition 1 (`pro:pro1`), Appendix A derivations, Section IV NOS/SPARC and $K$-best decoding derivations, and repairable formalization notes counterexamples and repairs from `main.tex` (`arXiv:2411.05531v1`) are formalized and proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no external megatheorems and no conjecture axioms. Section V of the paper presents numerical Monte Carlo simulation plots rather than mathematical theorems and is not formalized.
+All mathematical definitions, identities, remarks, Proposition 1 (`pro:pro1`), Appendix A derivations, Section IV NOS/SPARC and $K$-best decoding derivations, and repairable formalization notes counterexamples and repairs from `main.tex` (`arXiv:2411.05531v2`) are formalized and proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no external megatheorems and no conjecture axioms. Section V of the paper presents numerical Monte Carlo simulation plots rather than mathematical theorems and is not formalized.
 
 ## Module Structure
 

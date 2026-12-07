@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Erica Bertolini, Hyungrok Kim, "Strings as
-   Hyper-Fractons", arXiv:2410.11678 (v1), https://arxiv.org/abs/2410.11678, DOI:
+   Hyper-Fractons", arXiv:2410.11678 (v3), https://arxiv.org/abs/2410.11678, DOI:
    https://doi.org/10.1007/JHEP10(2025)058. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -16,15 +16,18 @@ public import Mathlib.Analysis.Calculus.FDeriv.Mul
 public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+public import PaperLib.Analysis.Sobolev.LipschitzGaussGreen.Basic
+public import PaperLib.Analysis.Sobolev.LipschitzGaussGreen.Identity
 public import TauCeti.MeasureTheory.Integral.DivergenceTheorem.CompactSupport
 public import Papers.arxiv_2410_11678.TensorsAndReps
+import Mathlib.Analysis.InnerProductSpace.Trace
 
 /-!
 # Spatial Differential Calculus and Integration by Parts on $\mathbb{R}^d$
 
 This module develops the spatial differential operators and compactly supported integration-by-parts
 identities on $\mathbb{R}^d$ (`Space d`) underlying the multipole conservation laws of Erica
-Bertolini and Hyungrok Kim, *"Strings as Hyper-Fractons"* (`arXiv:2410.11678v1`), proved under
+Bertolini and Hyungrok Kim, *"Strings as Hyper-Fractons"* (`arXiv:2410.11678v3`), proved under
 standard Lean axioms.
 
 ## Main declarations
@@ -37,13 +40,15 @@ standard Lean axioms.
   derivatives $\partial_a \partial_b G = \partial_b \partial_a G$ for $C^2$ scalar fields.
 * `Papers.arxiv_2410_11678.integrable_and_integral_partialDeriv_eq_zero`,
   `integral_mul_partialDeriv_eq_neg`, `integral_mul_iteratedPartial_eq`,
-  `integral_mul_laplacianField_eq`, `integral_mul_polyharmonicOp_eq`: divergence theorem and
-  iterated integration by parts for compactly supported smooth fields on $\mathbb{R}^d$.
+  `integral_mul_laplacianField_eq`, `integral_mul_polyharmonicOp_eq`,
+  `domainBoundaryFlux`, `ibpFluxVectorField`, `setIntegral_domain_mul_iteratedPartial_eq`:
+  divergence theorem, compactly supported and bounded-domain iterated integration by parts on
+  $\mathbb{R}^d$.
 
 ## Source correspondence
 
-* Section 2 (`forme-frattoniche2.tex`, lines 104–143, `eq:gauss_law_ansatz`,
-  `eq:conservation_derivation`): spatial differential operators and $k$-fold integration by parts.
+* Section 2 (`forme-frattoniche2.tex`, lines 104–143, `eqs. (4), (9)`): spatial differential
+  operators and $k$-fold integration by parts.
 
 ## Formalization Notes
 
@@ -647,5 +652,289 @@ theorem integral_mul_polyharmonicOp_eq {d : ℕ} :
       ∫ x : Space d, laplacianField d (polyharmonicOp d m G) x * F x
     rw [integral_mul_polyharmonicOp_eq hG_m hF_m hF_supp',
       integral_mul_laplacianField_eq hG_poly3 hF_2 hF_supp]
+
+/-! ### 3. Bounded-domain surface flux and integration by parts -/
+
+section LocalBoundaryFlux
+
+open scoped RealInnerProductSpace
+
+/-- Boundary surface-flux integral
+$\oint_{\partial U} d^{d-1}x \, \langle V(x), \nu_U(x) \rangle$ of a vector field
+$V : \mathbb{R}^d \to \mathbb{R}^d$ over the frontier of a spatial region $U \subseteq \mathbb{R}^d$
+against the $(d-1)$-dimensional Euclidean Hausdorff measure and outward unit normal $\nu_U$. -/
+noncomputable def domainBoundaryFlux {d : ℕ} (U : Set (Space d))
+    (V : Space d → Space d) : ℝ :=
+  ∫ y in frontier U,
+    ⟪V y, TauCeti.outerNormal MeasureTheory.volume (⊤ : TopologicalSpace.Opens (Space d)) U y⟫
+      ∂MeasureTheory.Measure.euclideanHausdorffMeasure (d - 1)
+
+theorem domainBoundaryFlux_def {d : ℕ} (U : Set (Space d)) (V : Space d → Space d) :
+    domainBoundaryFlux U V =
+      ∫ y in frontier U,
+        ⟪V y,
+          TauCeti.outerNormal MeasureTheory.volume (⊤ : TopologicalSpace.Opens (Space d)) U y⟫
+          ∂MeasureTheory.Measure.euclideanHausdorffMeasure (d - 1) := by
+  unfold domainBoundaryFlux; rfl
+
+/-- If a vector field $V$ vanishes everywhere on `frontier U`, then `domainBoundaryFlux U V = 0`. -/
+theorem domainBoundaryFlux_eq_zero_of_eqOn_frontier {d : ℕ} {U : Set (Space d)}
+    {V : Space d → Space d} (hV : ∀ y ∈ frontier U, V y = 0) :
+    domainBoundaryFlux U V = 0 := by
+  rw [domainBoundaryFlux_def]
+  refine MeasureTheory.setIntegral_eq_zero_of_forall_eq_zero fun y hy ↦ ?_
+  rw [hV y hy, inner_zero_left]
+
+/-- Explicit local boundary-flux vector field $V_k[\mathrm{idx}](G, F) : \mathbb{R}^d \to
+\mathbb{R}^d$ arising from $k$-fold integration by parts of
+$G \cdot \partial_{i_1}\dots\partial_{i_k} F$:
+$$\mathrm{div} V_k[\mathrm{idx}](G, F)
+  = G \cdot \partial_{i_1}\dots\partial_{i_k} F
+    - (-1)^k (\partial_{i_1}\dots\partial_{i_k} G) \cdot F.$$
+At each point $x$, $V_k[\mathrm{idx}](G, F)(x)$ depends only on $G$ and the spatial derivatives of
+$F$ of order $< k$ evaluated at $x$. -/
+noncomputable def ibpFluxVectorField (d : ℕ) :
+    ∀ {k : ℕ}, (Fin k → Fin d) → (Space d → ℝ) → (Space d → ℝ) → Space d → Space d
+  | 0, _, _, _, _ => 0
+  | k + 1, idx, G, F, x =>
+    (G x * iteratedPartial d (fun s : Fin k ↦ idx s.succ) F x) •
+        EuclideanSpace.single (idx 0) (1 : ℝ) -
+      ibpFluxVectorField d (fun s : Fin k ↦ idx s.succ) (partialDeriv d (idx 0) G) F x
+
+@[simp]
+theorem ibpFluxVectorField_zero (d : ℕ) (idx : Fin 0 → Fin d) (G F : Space d → ℝ) :
+    ibpFluxVectorField d idx G F = 0 := by
+  funext x; rfl
+
+@[simp]
+theorem ibpFluxVectorField_succ (d k : ℕ) (idx : Fin (k + 1) → Fin d) (G F : Space d → ℝ)
+    (x : Space d) :
+    ibpFluxVectorField d idx G F x =
+      (G x * iteratedPartial d (fun s : Fin k ↦ idx s.succ) F x) •
+          EuclideanSpace.single (idx 0) (1 : ℝ) -
+        ibpFluxVectorField d (fun s : Fin k ↦ idx s.succ) (partialDeriv d (idx 0) G) F x := by
+  conv_lhs => unfold ibpFluxVectorField
+
+private lemma tsupport_partialDeriv_subset_local {d : ℕ} (i : Fin d) (F : Space d → ℝ) :
+    tsupport (partialDeriv d i F) ⊆ tsupport F := by
+  refine Set.Subset.trans (closure_mono ?_) (tsupport_fderiv_subset ℝ)
+  intro w hw
+  rw [Function.mem_support] at hw ⊢
+  intro h0
+  exact hw (by simp [partialDeriv_apply, h0])
+
+private lemma tsupport_iteratedPartial_subset_local {d : ℕ} :
+    ∀ {k : ℕ} (idx : Fin k → Fin d) (F : Space d → ℝ),
+      tsupport (iteratedPartial d idx F) ⊆ tsupport F
+  | 0, _, _ => by simp [iteratedPartial_zero]
+  | _ + 1, idx, F => by
+    rw [iteratedPartial_succ]
+    exact (tsupport_partialDeriv_subset_local (idx 0) _).trans
+      (tsupport_iteratedPartial_subset_local (fun s ↦ idx s.succ) F)
+
+/-- Outside `tsupport F`, every local integration-by-parts flux field `ibpFluxVectorField` vanishes
+identically. -/
+theorem ibpFluxVectorField_eq_zero_of_notMem_tsupport {d : ℕ} :
+    ∀ {k : ℕ} (idx : Fin k → Fin d) (G : Space d → ℝ) {F : Space d → ℝ} {x : Space d},
+      x ∉ tsupport F → ibpFluxVectorField d idx G F x = 0
+  | 0, _, _, _, _, _ => by simp [ibpFluxVectorField_zero]
+  | _ + 1, idx, G, F, x, hx => by
+    rw [ibpFluxVectorField_succ]
+    have h1 : iteratedPartial d (fun s ↦ idx s.succ) F x = 0 :=
+      image_eq_zero_of_notMem_tsupport fun hm ↦
+        hx (tsupport_iteratedPartial_subset_local (fun s ↦ idx s.succ) F hm)
+    have h2 := ibpFluxVectorField_eq_zero_of_notMem_tsupport (fun s ↦ idx s.succ)
+      (partialDeriv d (idx 0) G) hx
+    simp [h1, h2]
+
+private lemma trace_fderiv_smul_single {d : ℕ} (i₀ : Fin d) {g : Space d → ℝ} {x : Space d}
+    (hg : DifferentiableAt ℝ g x) :
+    LinearMap.trace ℝ (Space d)
+        (fderiv ℝ (fun y ↦ g y • EuclideanSpace.single i₀ (1 : ℝ)) x : Space d →ₗ[ℝ] Space d) =
+      partialDeriv d i₀ g x := by
+  let b := EuclideanSpace.basisFun (Fin d) ℝ
+  have hfd :
+      fderiv ℝ (fun y ↦ g y • EuclideanSpace.single i₀ (1 : ℝ)) x =
+        (fderiv ℝ g x).smulRight (EuclideanSpace.single i₀ (1 : ℝ)) :=
+    (hg.hasFDerivAt.smul_const (EuclideanSpace.single i₀ (1 : ℝ))).fderiv
+  rw [LinearMap.trace_eq_matrix_trace ℝ b.toBasis]
+  simp only [Matrix.trace, Matrix.diag_apply, LinearMap.toMatrix_apply,
+    ContinuousLinearMap.coe_coe, hfd, ContinuousLinearMap.smulRight_apply]
+  have hb_single : ∀ i : Fin d, b.toBasis i = EuclideanSpace.single i (1 : ℝ) := fun i ↦ by
+    ext j
+    simp [b, EuclideanSpace.basisFun_apply, EuclideanSpace.single, PiLp.single_apply]
+  have hrepr : ∀ i : Fin d,
+      b.toBasis.repr (fderiv ℝ g x (b.toBasis i) • EuclideanSpace.single i₀ (1 : ℝ)) i =
+        if i = i₀ then fderiv ℝ g x (EuclideanSpace.single i₀ (1 : ℝ)) else 0 := by
+    intro i
+    rw [map_smul, Finsupp.smul_apply, smul_eq_mul, ← hb_single i₀, b.toBasis.repr_self,
+      Finsupp.single_apply]
+    by_cases hi : i = i₀
+    · subst hi; simp [hb_single]
+    · simp [Ne.symm hi, hi]
+  simp_rw [hrepr]
+  simp [partialDeriv_apply]
+
+/-- For $G \in C^{k+1}(\mathbb{R}^d)$ and $F \in C^k(\mathbb{R}^d)$, `ibpFluxVectorField` is
+$C^1$ everywhere and its divergence equals
+$G \cdot \partial_{\mathrm{idx}} F - (-1)^k (\partial_{\mathrm{idx}} G) \cdot F$. -/
+theorem contDiff_ibpFluxVectorField_and_trace {d : ℕ} :
+    ∀ {k : ℕ} (idx : Fin k → Fin d) {G F : Space d → ℝ},
+      ContDiff ℝ (k + 1) G → ContDiff ℝ k F →
+      ContDiff ℝ 1 (ibpFluxVectorField d idx G F) ∧
+        ∀ x : Space d,
+          LinearMap.trace ℝ (Space d)
+              (fderiv ℝ (ibpFluxVectorField d idx G F) x : Space d →ₗ[ℝ] Space d) =
+            G x * iteratedPartial d idx F x - (-1 : ℝ) ^ k * iteratedPartial d idx G x * F x
+  | 0, idx, G, F, _, _ => by
+    refine ⟨?_, fun x ↦ ?_⟩
+    · simp only [ibpFluxVectorField_zero]; exact contDiff_const
+    · simp [ibpFluxVectorField_zero, iteratedPartial_zero]
+  | k + 1, idx, G, F, hG, hF => by
+    let i₀ := idx 0
+    let tail : Fin k → Fin d := fun s ↦ idx s.succ
+    have hG_1 : ContDiff ℝ 1 G := hG.of_le (by exact_mod_cast (show 1 ≤ k + 2 by omega))
+    have hdG_k : ContDiff ℝ (k + 1) (partialDeriv d i₀ G) :=
+      (hG.fderiv_right le_rfl).clm_apply contDiff_const
+    have hF_k : ContDiff ℝ k F := hF.of_le (by exact_mod_cast Nat.le_succ k)
+    have htailF_1 : ContDiff ℝ 1 (iteratedPartial d tail F) :=
+      contDiff_iteratedPartial (r := 1) tail hF
+    let W₁ : Space d → Space d :=
+      fun x ↦ (G x * iteratedPartial d tail F x) • EuclideanSpace.single i₀ (1 : ℝ)
+    let W₂ : Space d → Space d := ibpFluxVectorField d tail (partialDeriv d i₀ G) F
+    have hW₁_cd : ContDiff ℝ 1 W₁ := (hG_1.mul htailF_1).smul contDiff_const
+    obtain ⟨hW₂_cd, hW₂_tr⟩ := contDiff_ibpFluxVectorField_and_trace tail hdG_k hF_k
+    have hV_eq : ibpFluxVectorField d idx G F = W₁ - W₂ :=
+      funext fun x ↦ ibpFluxVectorField_succ d k idx G F x
+    refine ⟨by rw [hV_eq]; exact hW₁_cd.sub hW₂_cd, fun x ↦ ?_⟩
+    rw [hV_eq, fderiv_sub (hW₁_cd.differentiable one_ne_zero x)
+      (hW₂_cd.differentiable one_ne_zero x)]
+    change LinearMap.trace ℝ (Space d)
+        ((fderiv ℝ W₁ x : Space d →ₗ[ℝ] Space d) -
+          (fderiv ℝ W₂ x : Space d →ₗ[ℝ] Space d)) = _
+    rw [map_sub, hW₂_tr x, trace_fderiv_smul_single i₀
+      ((hG_1.mul htailF_1).differentiable one_ne_zero x)]
+    have hleib :
+        partialDeriv d i₀ (fun y ↦ G y * iteratedPartial d tail F y) x =
+          partialDeriv d i₀ G x * iteratedPartial d tail F x +
+            G x * partialDeriv d i₀ (iteratedPartial d tail F) x := by
+      simp only [partialDeriv_apply]
+      have hfd :
+          fderiv ℝ (fun y ↦ G y * iteratedPartial d tail F y) x =
+            G x • fderiv ℝ (iteratedPartial d tail F) x +
+              iteratedPartial d tail F x • fderiv ℝ G x :=
+        ((hG_1.differentiable one_ne_zero x).hasFDerivAt.mul
+          (htailF_1.differentiable one_ne_zero x).hasFDerivAt).fderiv
+      rw [hfd, add_apply, smul_apply, smul_apply, smul_eq_mul, smul_eq_mul]
+      ring
+    have hcomm :
+        iteratedPartial d tail (partialDeriv d i₀ G) x =
+          partialDeriv d i₀ (iteratedPartial d tail G) x :=
+      (partialDeriv_iteratedPartial_comm i₀ tail
+        (hG.of_le (by exact_mod_cast (show k + 2 ≤ (k + 1) + 1 by omega)))).symm ▸ rfl
+    rw [hleib, hcomm]
+    simp only [iteratedPartial_succ, pow_succ']
+    dsimp only [i₀, tail]
+    ring
+
+/-- Every continuous scalar function on `Space d` is integrable on any bounded set. -/
+theorem integrableOn_of_continuous_isBounded {d : ℕ} {U : Set (Space d)}
+    (hU : Bornology.IsBounded U) {f : Space d → ℝ} (hf : Continuous f) :
+    MeasureTheory.IntegrableOn f U :=
+  (hf.continuousOn.integrableOn_compact hU.isCompact_closure).mono_set subset_closure
+
+/-- Scalar linearity of `domainBoundaryFlux`. -/
+theorem domainBoundaryFlux_const_smul {d : ℕ} (c : ℝ) (U : Set (Space d)) (V : Space d → Space d) :
+    domainBoundaryFlux U (fun x ↦ c • V x) = c * domainBoundaryFlux U V := by
+  simp only [domainBoundaryFlux_def, inner_smul_left, RCLike.conj_to_real,
+    MeasureTheory.integral_const_mul]
+
+/-- Finite-sum linearity of `domainBoundaryFlux` for $C^1$ vector fields on a bounded Lipschitz
+domain. -/
+theorem domainBoundaryFlux_finset_sum {d : ℕ} {ι : Type*} (s : Finset ι)
+    {U : Set (Space d)} (hU : MeasureTheory.IsBoundedLipschitzDomain U)
+    (V : ι → Space d → Space d) (hV : ∀ i ∈ s, ContDiff ℝ 1 (V i)) :
+    domainBoundaryFlux U (fun x ↦ ∑ i ∈ s, V i x) = ∑ i ∈ s, domainBoundaryFlux U (V i) := by
+  have hsum_cd : ContDiff ℝ 1 (fun x ↦ ∑ i ∈ s, V i x) := ContDiff.sum hV
+  rw [domainBoundaryFlux_def, ← hU.integral_trace_fderiv_eq_frontier hsum_cd]
+  have htr : ∀ x : Space d,
+      LinearMap.trace ℝ (Space d)
+          (fderiv ℝ (fun y ↦ ∑ i ∈ s, V i y) x : Space d →ₗ[ℝ] Space d) =
+        ∑ i ∈ s, LinearMap.trace ℝ (Space d) (fderiv ℝ (V i) x : Space d →ₗ[ℝ] Space d) := by
+    intro x
+    rw [fderiv_fun_sum fun i hi ↦ (hV i hi).differentiable one_ne_zero x,
+      ContinuousLinearMap.toLinearMap_sum, map_sum]
+  simp_rw [htr]
+  have hU_bdd : Bornology.IsBounded U := (MeasureTheory.isBoundedLipschitzDomain_iff.1 hU).1
+  have hint : ∀ i ∈ s,
+      MeasureTheory.IntegrableOn
+        (fun x ↦ LinearMap.trace ℝ (Space d) (fderiv ℝ (V i) x : Space d →ₗ[ℝ] Space d)) U := by
+    intro i hi
+    refine integrableOn_of_continuous_isBounded hU_bdd ?_
+    exact ((LinearMap.trace ℝ (Space d)).comp
+      (ContinuousLinearMap.coeLM ℝ)).continuous_of_finiteDimensional.comp
+      ((hV i hi).continuous_fderiv one_ne_zero)
+  rw [MeasureTheory.integral_finsetSum s hint]
+  refine Finset.sum_congr rfl fun i hi ↦ ?_
+  rw [hU.integral_trace_fderiv_eq_frontier (hV i hi), domainBoundaryFlux_def]
+
+/-- **Bounded-domain $k$-fold integration by parts** (`Section 2`, `eq. (9)`):
+for any bounded Lipschitz domain $U \subseteq \mathbb{R}^d$, $G \in C^{k+1}(\mathbb{R}^d)$, and
+$F \in C^k(\mathbb{R}^d)$ (without compact support),
+$$\int_U G(x) \, (\partial_{i_1}\dots\partial_{i_k} F)(x) \, dx
+  = (-1)^k \int_U (\partial_{i_1}\dots\partial_{i_k} G)(x) \, F(x) \, dx
+    + \oint_{\partial U} d^{d-1}x \, \langle V_k[\mathrm{idx}](G, F)(x), \nu_U(x) \rangle.$$ -/
+theorem setIntegral_domain_mul_iteratedPartial_eq {d : ℕ}
+    {U : Set (Space d)} (hU : MeasureTheory.IsBoundedLipschitzDomain U)
+    {k : ℕ} (idx : Fin k → Fin d) {G F : Space d → ℝ}
+    (hG : ContDiff ℝ (k + 1) G) (hF : ContDiff ℝ k F) :
+    (∫ x in U, G x * iteratedPartial d idx F x) =
+      (-1 : ℝ) ^ k * (∫ x in U, iteratedPartial d idx G x * F x) +
+        domainBoundaryFlux U (ibpFluxVectorField d idx G F) := by
+  obtain ⟨hV_cd, hV_tr⟩ := contDiff_ibpFluxVectorField_and_trace idx hG hF
+  have hgg := hU.integral_trace_fderiv_eq_frontier hV_cd
+  simp_rw [hV_tr] at hgg
+  have hU_bdd : Bornology.IsBounded U := (MeasureTheory.isBoundedLipschitzDomain_iff.1 hU).1
+  have hG_cont : Continuous G := hG.continuous
+  have hdG_cont : Continuous (iteratedPartial d idx G) :=
+    (contDiff_iteratedPartial (r := 0) idx
+      (hG.of_le (by exact_mod_cast (show (k + 0 : ℕ) ≤ k + 1 by omega)))).continuous
+  have hF_cont : Continuous F := hF.continuous
+  have hdF_cont : Continuous (iteratedPartial d idx F) :=
+    (contDiff_iteratedPartial (r := 0) idx (by simpa using hF)).continuous
+  have h1 : MeasureTheory.IntegrableOn (fun x ↦ G x * iteratedPartial d idx F x) U :=
+    integrableOn_of_continuous_isBounded hU_bdd (hG_cont.mul hdF_cont)
+  have h2 :
+      MeasureTheory.IntegrableOn (fun x ↦ (-1 : ℝ) ^ k * iteratedPartial d idx G x * F x) U :=
+    integrableOn_of_continuous_isBounded hU_bdd
+      ((continuous_const.mul hdG_cont).mul hF_cont)
+  rw [MeasureTheory.integral_sub h1 h2] at hgg
+  have h2' :
+      (∫ x in U, (-1 : ℝ) ^ k * iteratedPartial d idx G x * F x) =
+        (-1 : ℝ) ^ k * ∫ x in U, iteratedPartial d idx G x * F x := by
+    rw [← MeasureTheory.integral_const_mul]
+    refine MeasureTheory.integral_congr_ae (Filter.Eventually.of_forall fun x ↦ by ring)
+  rw [h2'] at hgg
+  rw [← domainBoundaryFlux_def] at hgg
+  linarith
+
+/-- Any finite family of compactly supported functions on `Space d` has topological supports
+contained in an open ball `Metric.ball 0 R` for some `0 < R`. -/
+theorem exists_ball_superset_tsupport {d nR : ℕ} (E : Space d → Fin nR → ℝ)
+    (hE_supp : ∀ A : Fin nR, HasCompactSupport (fun x ↦ E x A)) :
+    ∃ R : ℝ, 0 < R ∧ ∀ A : Fin nR, tsupport (fun x ↦ E x A) ⊆ Metric.ball (0 : Space d) R := by
+  have hcomp : IsCompact (⋃ A : Fin nR, tsupport (fun x ↦ E x A)) :=
+    isCompact_iUnion fun A ↦ (hE_supp A).isCompact
+  obtain ⟨R₀, hR₀⟩ := hcomp.isBounded.subset_ball (0 : Space d)
+  refine ⟨max R₀ 1, by positivity, fun A x hx ↦ ?_⟩
+  exact lt_of_lt_of_le (hR₀ (Set.mem_iUnion.2 ⟨A, hx⟩)) (le_max_left R₀ 1)
+
+/-- Outside `tsupport F`, every iterated partial derivative `iteratedPartial d idx F` vanishes. -/
+theorem iteratedPartial_eq_zero_of_notMem_tsupport {d k : ℕ}
+    (idx : Fin k → Fin d) {F : Space d → ℝ} {x : Space d} (hx : x ∉ tsupport F) :
+    iteratedPartial d idx F x = 0 :=
+  image_eq_zero_of_notMem_tsupport fun hm ↦ hx (tsupport_iteratedPartial_subset_local idx F hm)
+
+end LocalBoundaryFlux
 
 end Papers.arxiv_2410_11678

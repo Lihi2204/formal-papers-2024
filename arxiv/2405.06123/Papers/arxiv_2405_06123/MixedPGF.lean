@@ -39,16 +39,16 @@ Di Crescenzo and Paraggio (`arXiv:2405.06123v1`) under standard Lean axioms.
 
 ## Source correspondence
 
-* `Paper-MMAS-arXiv.tex`, Section 4 (`\label{Section4}`):
-  - Eqs. `\label{psi}`, `\label{mY}`, `\label{gamma}`: `etaFun`, `phiXFun`, `phiYFun`,
+* `Paper-MMAS-arXiv.tex`, Section 4:
+  - Eqs. (12), (13), (16): `etaFun`, `phiXFun`, `phiYFun`,
     `gammaFun`, and `integral_lam_add_mu_div_etaFun`.
-  - Eqs. `\label{derz2PGF}`, `\label{der2z2PGF}`, `\label{derivataG}`:
+  - Eqs. (14), (17), (20):
     `pgfMixedSeries`, `hasDerivWithinAt_bivariatePGF_dt_z2`,
     `hasDerivWithinAt_bivariatePGF_dt_z2_z2`, `hasDerivWithinAt_bivariatePGF_dt_z1_z2`.
 
 ## Formalization notes
 
-Eq. `\label{der2z2PGF}` in the source omitted an `=` sign in typography.
+Eq. (17) in the source omitted an `=` sign in typography.
 -/
 
 public section
@@ -60,7 +60,7 @@ namespace Papers.arxiv_2405_06123
 
 section AuxiliaryIntegrals
 
-/-- Exponential growth factor `η(t) = exp(∫_0^t (λ(τ) - μ(τ)) dτ)` (`\label{psi}`). -/
+/-- Exponential growth factor `η(t) = exp(∫_0^t (λ(τ) - μ(τ)) dτ)` (Eq. (12)). -/
 noncomputable def etaFun (lam mu : ℝ → ℝ) (t : ℝ) : ℝ :=
   Real.exp (∫ τ in (0 : ℝ)..t, (lam τ - mu τ))
 
@@ -72,7 +72,7 @@ theorem etaFun_def (lam mu : ℝ → ℝ) :
 theorem etaFun_apply (lam mu : ℝ → ℝ) (t : ℝ) :
     etaFun lam mu t = Real.exp (∫ τ in (0 : ℝ)..t, (lam τ - mu τ)) := by rfl
 
-/-- Auxiliary integral `φ_X(t) = ∫_0^t λ(τ) / η(τ) dτ` (`\label{psi}`). -/
+/-- Auxiliary integral `φ_X(t) = ∫_0^t λ(τ) / η(τ) dτ` (Eq. (12)). -/
 noncomputable def phiXFun (lam mu : ℝ → ℝ) (t : ℝ) : ℝ :=
   ∫ τ in (0 : ℝ)..t, lam τ / etaFun lam mu τ
 
@@ -84,7 +84,7 @@ theorem phiXFun_def (lam mu : ℝ → ℝ) :
 theorem phiXFun_apply (lam mu : ℝ → ℝ) (t : ℝ) :
     phiXFun lam mu t = ∫ τ in (0 : ℝ)..t, lam τ / etaFun lam mu τ := by rfl
 
-/-- Auxiliary integral `φ_Y(t) = ∫_0^t λ(τ) η(τ) dτ` (`\label{mY}`). -/
+/-- Auxiliary integral `φ_Y(t) = ∫_0^t λ(τ) η(τ) dτ` (Eq. (13)). -/
 noncomputable def phiYFun (lam mu : ℝ → ℝ) (t : ℝ) : ℝ :=
   ∫ τ in (0 : ℝ)..t, lam τ * etaFun lam mu τ
 
@@ -97,7 +97,7 @@ theorem phiYFun_apply (lam mu : ℝ → ℝ) (t : ℝ) :
     phiYFun lam mu t = ∫ τ in (0 : ℝ)..t, lam τ * etaFun lam mu τ := by rfl
 
 /-- Auxiliary mixed-moment integral
-`γ(t) = ∫_0^t μ(τ) η(τ) (2 φ_X(τ) + j - 1) dτ` (`\label{gamma}`). -/
+`γ(t) = ∫_0^t μ(τ) η(τ) (2 φ_X(τ) + j - 1) dτ` (Eq. (16)). -/
 noncomputable def gammaFun (lam mu : ℝ → ℝ) (j : ℕ) (t : ℝ) : ℝ :=
   ∫ τ in (0 : ℝ)..t, mu τ * etaFun lam mu τ * (2 * phiXFun lam mu τ + (j : ℝ) - 1)
 
@@ -227,8 +227,8 @@ theorem integral_lam_add_mu_div_etaFun {lam mu : ℝ → ℝ}
 
 end AuxiliaryIntegrals
 
-/-! ### 2. Higher-order and mixed PGF series derivatives (`\label{derz2PGF}`, `\label{der2z2PGF}`,
-`\label{derivataG}`) -/
+/-! ### 2. Higher-order and mixed PGF series derivatives (Eq. (14), Eq. (17),
+Eq. (20)) -/
 
 section MixedPGFDerivatives
 
@@ -667,7 +667,7 @@ theorem derivWithin_bivariatePGF_time_eq (P : Measure Ω) [IsProbabilityMeasure 
     (uniqueDiffOn_Ici 0 t ht),
     derivWithin_bivariatePGF_z1_eq_pgfMixedSeries P X Y hlam hmu hlam_nn hmu_nn j ht hz₁ hz₂]
 
-/-- **Eq. `\label{derz2PGF}`**: differentiating `∂_t G_j` with respect to `z₂` on `[-1, 1]`. -/
+/-- **Eq. (14)**: differentiating `∂_t G_j` with respect to `z₂` on `[-1, 1]`. -/
 theorem hasDerivWithinAt_bivariatePGF_dt_z2 (P : Measure Ω) [IsProbabilityMeasure P]
     (X Y : ℝ → Ω → ℕ) {lam mu : ℝ → ℝ}
     (hlam : ContinuousOn lam (Set.Ici 0)) (hmu : ContinuousOn mu (Set.Ici 0))
@@ -697,7 +697,7 @@ theorem hasDerivWithinAt_bivariatePGF_dt_z2 (P : Measure Ω) [IsProbabilityMeasu
   · exact derivWithin_bivariatePGF_time_eq P X Y hlam hmu hlam_nn hmu_nn j hz₁ hv ht
   · exact derivWithin_bivariatePGF_time_eq P X Y hlam hmu hlam_nn hmu_nn j hz₁ hz₂ ht
 
-/-- **Eq. `\label{der2z2PGF}`**: second `z₂`-derivative of `∂_t G_j` on `[-1, 1]`. -/
+/-- **Eq. (17)**: second `z₂`-derivative of `∂_t G_j` on `[-1, 1]`. -/
 theorem hasDerivWithinAt_bivariatePGF_dt_z2_z2 (P : Measure Ω) [IsProbabilityMeasure P]
     (X Y : ℝ → Ω → ℕ) {lam mu : ℝ → ℝ}
     (hlam : ContinuousOn lam (Set.Ici 0)) (hmu : ContinuousOn mu (Set.Ici 0))
@@ -721,7 +721,7 @@ theorem hasDerivWithinAt_bivariatePGF_dt_z2_z2 (P : Measure Ω) [IsProbabilityMe
   have hd_s10 := hasDerivWithinAt_pgfMixedSeries_z2 P X Y hlam hmu hlam_nn hmu_nn j 1 0 ht hz₁ hz₂
   exact ((hd_c.mul hd_s11).add (hd_s10.const_mul (mu t))).congr_deriv (by ring)
 
-/-- **Eq. `\label{derivataG}`**: `z₁`-derivative of `∂²_{z₂ ∂t} G_j` on `[-1, 1]`. -/
+/-- **Eq. (20)**: `z₁`-derivative of `∂²_{z₂ ∂t} G_j` on `[-1, 1]`. -/
 theorem hasDerivWithinAt_bivariatePGF_dt_z1_z2 (P : Measure Ω) [IsProbabilityMeasure P]
     (X Y : ℝ → Ω → ℕ) {lam mu : ℝ → ℝ}
     (hlam : ContinuousOn lam (Set.Ici 0)) (hmu : ContinuousOn mu (Set.Ici 0))

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Nikhil Manoj, G. D. Veerappa Gowda, and Sudarshan Kumar K., "A positivity-preserving second-order
-scheme for multi-dimensional systems of non-local conservation laws", arXiv:2412.18475v1
-(2024-12-24), https://arxiv.org/abs/2412.18475v1. Original paper copyright (c) 2024 the authors,
+scheme for multi-dimensional systems of non-local conservation laws", arXiv:2412.18475v2
+(2024-12-24), https://arxiv.org/abs/2412.18475v2. Original paper copyright (c) 2024 the authors,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -27,7 +27,7 @@ Continuous flux and kernel hypotheses **(H0)**–**(H2)**, continuous nonlocal c
 mean-value increment estimates, `TauCeti.W1p` Sobolev bridge for $W^{1,\infty}(\mathbb{R}^2)$
 kernels, generalized `minmod` slope limiter, cell-wise linear MUSCL $\theta$-reconstructions,
 discrete midpoint convolutions, first/second-order Lax–Friedrichs schemes, and CFL conditions for
-`arXiv:2412.18475v1`.
+`arXiv:2412.18475v2`.
 
 ## Main declarations
 
@@ -55,7 +55,7 @@ discrete midpoint convolutions, first/second-order Lax–Friedrichs schemes, and
 
 ## Source correspondence
 
-- `final.tex` (`arXiv:2412.18475v1`):
+- `final.tex` (`arXiv:2412.18475v2`):
   - Section 2 (lines 330–365): `FluxInput`, `halfTimeDomain`, `nonlocalConv`,
     `integrable_nonlocalConv_term`, `norm_nonlocalConv_le`, `NonlocalFluxReg`,
     `NonlocalFluxGrowth`, `KernelReg`, `kernelDxNorm`, `kernelDyNorm`, `kernelSupNorm`.

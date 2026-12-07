@@ -15,8 +15,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Analysis.Convex.Posynomial
 public import Papers.arxiv_2407_07314.Defs
+
+import PaperLib.Analysis.Convex.Posynomial
 
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Tactic.FieldSimp
@@ -28,7 +29,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Jamming Power Optimization Subproblem (`P_{1.2}` and `P_{1.2a}`)
 
-This module formalizes Section III-B (`Subproblem 2: Optimizing Jamming Power`) of
+This module formalizes Section IV-B (`Subproblem 2: Optimizing Jamming Power`) of
 `arXiv:2407.07314v1`. Given a fixed UAV flight trajectory `(q_E[n], z_E[n])`, the aerial
 proactive eavesdropper optimizes its artificial-noise (AN) jamming power schedule
 `P_E[n] ∈ [0, P_E^max]` to maximize the average eavesdropping rate (AER) `Θ` subject to the
@@ -77,25 +78,25 @@ per-slot successful eavesdropping requirement `R_D[n] ≤ R_E[n]`.
 
 ## Source correspondence
 
-Read against `double0629.tex` (`arXiv:2407.07314v1`, Section III-B):
+Read against `double0629.tex` (`arXiv:2407.07314v1`, Section IV-B):
 
-* Problem `(\mathcal{P}_{1.2})` (Eqs. `(15a)`–`(15b)`):
+* Problem `(\mathcal{P}_{1.2})` (Eqs. `(27a)`–`(27b)`):
   `IsFeasibleP1_2`, `rateD_antitone_power`, `isFeasibleP1_2_upward_power`.
-* Eq. `(16)`: `convexOn_rateD_power`, `phiDLb`, `phiDLb_le_rateD`, `phiDLb_self`.
-* Eqs. `(17)`–`(18)`: `rateD1`, `rateD2`, `rateD_eq_sub`,
+* Eq. `(28)`: `convexOn_rateD_power`, `phiDLb`, `phiDLb_le_rateD`, `phiDLb_self`.
+* Eqs. `(29)`–`(30)`: `rateD1`, `rateD2`, `rateD_eq_sub`,
   `concaveOn_rateD1`, `concaveOn_rateD2`, `phiD1Ub`, `rateD1_le_phiD1Ub`, `phiD1Ub_self`,
   `convexOn_subproblem2_lhs`.
-* Problem `(\mathcal{P}_{1.2a})` (Eqs. `(19a)`–`(19b)`): `avgRateDLb`,
+* Problem `(\mathcal{P}_{1.2a})` (Eqs. `(31a)`–`(31b)`): `avgRateDLb`,
   `IsFeasibleP1_2a`, `convex_feasibleSetP1_2a`, `isFeasibleP1_2a_to_P1_2`,
   `isFeasibleP1_2_to_P1_2a_self`, `avgEavesdropRate_mono_P1_2a`, `avgEavesdropRate_le_upper`,
   `avgEavesdropRate_monotone_of_sca`, `avgEavesdropRate_tendsto_of_sca`.
 
 ## Formalization Notes
 
-None in Section III-B.
+None in Section IV-B.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_07314
 
@@ -195,7 +196,7 @@ theorem isFeasibleP1_2_def (net : RelayNetwork)
     (qE : Fin (net.N + 1) → EuclideanSpace ℝ (Fin 2)) (zE PE : Fin (net.N + 1) → ℝ) :
     IsFeasibleP1_2 net qE zE PE ↔ ∀ n : Fin (net.N + 1),
       rateD net (qE n) (zE n) (PE n) ≤ rateE net (qE n) (zE n) ∧
-        0 ≤ PE n ∧ PE n ≤ net.PEmax := Iff.rfl
+        0 ≤ PE n ∧ PE n ≤ net.PEmax := by rfl
 
 namespace IsFeasibleP1_2
 
@@ -306,7 +307,7 @@ theorem phiDLb_def (net : RelayNetwork) (qE : EuclideanSpace ℝ (Fin 2)) (zE PE
       let num := net.PS * relayAmpSq net * gainSqSR net * gainSqRD net
       Real.logb 2 (1 + num / den) +
         ((-(num * gainSqED net qE zE) / den ^ 2) / (Real.log 2 * (1 + num / den))) *
-          (PE - PE0) := rfl
+          (PE - PE0) := by rfl
 
 @[grind =]
 theorem phiDLb_apply (net : RelayNetwork) (qE : EuclideanSpace ℝ (Fin 2)) (zE PE0 PE : ℝ) :
@@ -315,7 +316,7 @@ theorem phiDLb_apply (net : RelayNetwork) (qE : EuclideanSpace ℝ (Fin 2)) (zE 
       let num := net.PS * relayAmpSq net * gainSqSR net * gainSqRD net
       Real.logb 2 (1 + num / den) +
         ((-(num * gainSqED net qE zE) / den ^ 2) / (Real.log 2 * (1 + num / den))) *
-          (PE - PE0) := rfl
+          (PE - PE0) := by rfl
 
 /-- At the expansion point `PE = PE0`, the tangent lower bound `φ_D^{lb}` agrees with `R_D`. -/
 @[simp]
@@ -360,12 +361,12 @@ noncomputable def rateD1 (net : RelayNetwork) (qE : EuclideanSpace ℝ (Fin 2)) 
 /-- Definitional expansion of `rateD1`. -/
 theorem rateD1_def (net : RelayNetwork) (qE : EuclideanSpace ℝ (Fin 2)) (zE PE : ℝ) :
     rateD1 net qE zE PE = Real.logb 2 ((1 + relayAmpSq net * gainSqRD net) * net.sigmaSq +
-      PE * gainSqED net qE zE + relayAmpSq net * gainSqSR net * gainSqRD net * net.PS) := rfl
+      PE * gainSqED net qE zE + relayAmpSq net * gainSqSR net * gainSqRD net * net.PS) := by rfl
 
 @[grind =]
 theorem rateD1_apply (net : RelayNetwork) (qE : EuclideanSpace ℝ (Fin 2)) (zE PE : ℝ) :
     rateD1 net qE zE PE = Real.logb 2 ((1 + relayAmpSq net * gainSqRD net) * net.sigmaSq +
-      PE * gainSqED net qE zE + relayAmpSq net * gainSqSR net * gainSqRD net * net.PS) := rfl
+      PE * gainSqED net qE zE + relayAmpSq net * gainSqSR net * gainSqRD net * net.PS) := by rfl
 
 /-- Second concave DC component `R_{D2}` of the destination rate with respect to jamming power
 `P_E`: `log₂((1 + K² h_{RD}²) σ² + P_E h_{ED}²)`. -/
@@ -375,12 +376,12 @@ noncomputable def rateD2 (net : RelayNetwork) (qE : EuclideanSpace ℝ (Fin 2)) 
 /-- Definitional expansion of `rateD2`. -/
 theorem rateD2_def (net : RelayNetwork) (qE : EuclideanSpace ℝ (Fin 2)) (zE PE : ℝ) :
     rateD2 net qE zE PE = Real.logb 2
-      ((1 + relayAmpSq net * gainSqRD net) * net.sigmaSq + PE * gainSqED net qE zE) := rfl
+      ((1 + relayAmpSq net * gainSqRD net) * net.sigmaSq + PE * gainSqED net qE zE) := by rfl
 
 @[grind =]
 theorem rateD2_apply (net : RelayNetwork) (qE : EuclideanSpace ℝ (Fin 2)) (zE PE : ℝ) :
     rateD2 net qE zE PE = Real.logb 2
-      ((1 + relayAmpSq net * gainSqRD net) * net.sigmaSq + PE * gainSqED net qE zE) := rfl
+      ((1 + relayAmpSq net * gainSqRD net) * net.sigmaSq + PE * gainSqED net qE zE) := by rfl
 
 /-- Difference-of-concave (DC) decomposition of the destination achievable rate with respect to
 jamming power: `R_D = R_{D1} - R_{D2}` for `0 ≤ PE`. -/
@@ -433,14 +434,14 @@ theorem phiD1Ub_def (net : RelayNetwork) (qE : EuclideanSpace ℝ (Fin 2)) (zE P
     phiD1Ub net qE zE PE0 = fun PE ↦
       let A3 := (1 + relayAmpSq net * gainSqRD net) * net.sigmaSq + PE0 * gainSqED net qE zE +
         relayAmpSq net * gainSqSR net * gainSqRD net * net.PS
-      Real.logb 2 A3 + (gainSqED net qE zE / (Real.log 2 * A3)) * (PE - PE0) := rfl
+      Real.logb 2 A3 + (gainSqED net qE zE / (Real.log 2 * A3)) * (PE - PE0) := by rfl
 
 @[grind =]
 theorem phiD1Ub_apply (net : RelayNetwork) (qE : EuclideanSpace ℝ (Fin 2)) (zE PE0 PE : ℝ) :
     phiD1Ub net qE zE PE0 PE =
       let A3 := (1 + relayAmpSq net * gainSqRD net) * net.sigmaSq + PE0 * gainSqED net qE zE +
         relayAmpSq net * gainSqSR net * gainSqRD net * net.PS
-      Real.logb 2 A3 + (gainSqED net qE zE / (Real.log 2 * A3)) * (PE - PE0) := rfl
+      Real.logb 2 A3 + (gainSqED net qE zE / (Real.log 2 * A3)) * (PE - PE0) := by rfl
 
 /-- At the expansion point `PE = PE0`, the tangent upper bound `φ_{D1}^{ub}` agrees with
 `R_{D1}`. -/
@@ -502,7 +503,7 @@ noncomputable def avgRateDLb (net : RelayNetwork)
 theorem avgRateDLb_def (net : RelayNetwork)
     (qE : Fin (net.N + 1) → EuclideanSpace ℝ (Fin 2)) (zE PE0 PE : Fin (net.N + 1) → ℝ) :
     avgRateDLb net qE zE PE0 PE =
-      (1 / (net.N : ℝ)) * ∑ n : Fin (net.N + 1), phiDLb net (qE n) (zE n) (PE0 n) (PE n) := rfl
+      (1 / (net.N : ℝ)) * ∑ n : Fin (net.N + 1), phiDLb net (qE n) (zE n) (PE0 n) (PE n) := by rfl
 
 /-- At the expansion schedule `PE = PE0`, the surrogate objective `Θ^{lb}` agrees with `Θ`. -/
 @[simp]
@@ -547,11 +548,16 @@ theorem concaveOn_avgRateDLb (net : RelayNetwork)
 /-- Feasibility predicate for the convexified jamming power subproblem expanded at `PE0`: in
 every discrete time slot `n`, the DC upper-bound surrogate `φ_{D1}^{ub}[n] - R_{D2}[n]` does not
 exceed `R_E[n]`, and `0 ≤ P_E[n] ≤ P_E^max`. -/
-def IsFeasibleP1_2a (net : RelayNetwork)
-    (qE : Fin (net.N + 1) → EuclideanSpace ℝ (Fin 2)) (zE PE0 PE : Fin (net.N + 1) → ℝ) : Prop :=
-  ∀ n : Fin (net.N + 1),
+structure IsFeasibleP1_2a (net : RelayNetwork)
+    (qE : Fin (net.N + 1) → EuclideanSpace ℝ (Fin 2)) (zE PE0 PE : Fin (net.N + 1) → ℝ) : Prop where
+  /-- Surrogate eavesdropping constraint `φ_{D1}^{ub}[n] - R_{D2}[n] ≤ R_E[n]`. -/
+  surrogateBound : ∀ n : Fin (net.N + 1),
     phiD1Ub net (qE n) (zE n) (PE0 n) (PE n) - rateD2 net (qE n) (zE n) (PE n) ≤
-      rateE net (qE n) (zE n) ∧ 0 ≤ PE n ∧ PE n ≤ net.PEmax
+      rateE net (qE n) (zE n)
+  /-- Nonnegativity of jamming power `0 ≤ P_E[n]`. -/
+  nonneg : ∀ n : Fin (net.N + 1), 0 ≤ PE n
+  /-- Peak jamming power bound `P_E[n] ≤ P_E^max`. -/
+  leMax : ∀ n : Fin (net.N + 1), PE n ≤ net.PEmax
 
 /-- Definitional characterization of `IsFeasibleP1_2a`. -/
 @[grind =]
@@ -559,7 +565,9 @@ theorem isFeasibleP1_2a_def (net : RelayNetwork)
     (qE : Fin (net.N + 1) → EuclideanSpace ℝ (Fin 2)) (zE PE0 PE : Fin (net.N + 1) → ℝ) :
     IsFeasibleP1_2a net qE zE PE0 PE ↔ ∀ n : Fin (net.N + 1),
       phiD1Ub net (qE n) (zE n) (PE0 n) (PE n) - rateD2 net (qE n) (zE n) (PE n) ≤
-        rateE net (qE n) (zE n) ∧ 0 ≤ PE n ∧ PE n ≤ net.PEmax := Iff.rfl
+        rateE net (qE n) (zE n) ∧ 0 ≤ PE n ∧ PE n ≤ net.PEmax :=
+  ⟨fun h n ↦ ⟨h.surrogateBound n, h.nonneg n, h.leMax n⟩,
+   fun h ↦ ⟨fun n ↦ (h n).1, fun n ↦ (h n).2.1, fun n ↦ (h n).2.2⟩⟩
 
 namespace IsFeasibleP1_2a
 
@@ -569,17 +577,17 @@ theorem surrogate_le_rateE {net : RelayNetwork} {qE : Fin (net.N + 1) → Euclid
     {zE PE0 PE : Fin (net.N + 1) → ℝ} (hfeas : IsFeasibleP1_2a net qE zE PE0 PE)
     (n : Fin (net.N + 1)) :
     phiD1Ub net (qE n) (zE n) (PE0 n) (PE n) - rateD2 net (qE n) (zE n) (PE n) ≤
-      rateE net (qE n) (zE n) := (hfeas n).1
+      rateE net (qE n) (zE n) := hfeas.surrogateBound n
 
 /-- Nonnegativity of jamming power `0 ≤ P_E[n]` extracted from `IsFeasibleP1_2a`. -/
 theorem PE_nonneg {net : RelayNetwork} {qE : Fin (net.N + 1) → EuclideanSpace ℝ (Fin 2)}
     {zE PE0 PE : Fin (net.N + 1) → ℝ} (hfeas : IsFeasibleP1_2a net qE zE PE0 PE)
-    (n : Fin (net.N + 1)) : 0 ≤ PE n := (hfeas n).2.1
+    (n : Fin (net.N + 1)) : 0 ≤ PE n := hfeas.nonneg n
 
 /-- Peak jamming power bound `P_E[n] ≤ P_E^max` extracted from `IsFeasibleP1_2a`. -/
 theorem PE_le_PEmax {net : RelayNetwork} {qE : Fin (net.N + 1) → EuclideanSpace ℝ (Fin 2)}
     {zE PE0 PE : Fin (net.N + 1) → ℝ} (hfeas : IsFeasibleP1_2a net qE zE PE0 PE)
-    (n : Fin (net.N + 1)) : PE n ≤ net.PEmax := (hfeas n).2.2
+    (n : Fin (net.N + 1)) : PE n ≤ net.PEmax := hfeas.leMax n
 
 end IsFeasibleP1_2a
 
@@ -588,12 +596,13 @@ jamming power subproblem `P_{1.2a}`. -/
 theorem convex_feasibleSetP1_2a {net : RelayNetwork} (h : net.IsWellFormed)
     (qE : Fin (net.N + 1) → EuclideanSpace ℝ (Fin 2)) (zE PE0 : Fin (net.N + 1) → ℝ) :
     Convex ℝ {PE : Fin (net.N + 1) → ℝ | IsFeasibleP1_2a net qE zE PE0 PE} := by
-  intro PE₁ hPE₁ PE₂ hPE₂ a b ha hb hab n
-  have hconv := (convexOn_subproblem2_lhs h (qE n) (zE n) (PE0 n)).2
-    (hPE₁.PE_nonneg n) (hPE₂.PE_nonneg n) ha hb hab
-  simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul] at hconv ⊢
-  refine ⟨?_, add_nonneg (mul_nonneg ha (hPE₁.PE_nonneg n)) (mul_nonneg hb (hPE₂.PE_nonneg n)), ?_⟩
-  · calc
+  intro PE₁ hPE₁ PE₂ hPE₂ a b ha hb hab
+  refine ⟨fun n ↦ ?_, fun n ↦ add_nonneg (mul_nonneg ha (hPE₁.PE_nonneg n))
+      (mul_nonneg hb (hPE₂.PE_nonneg n)), fun n ↦ ?_⟩
+  · have hconv := (convexOn_subproblem2_lhs h (qE n) (zE n) (PE0 n)).2
+      (hPE₁.PE_nonneg n) (hPE₂.PE_nonneg n) ha hb hab
+    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul] at hconv ⊢
+    calc
       phiD1Ub net (qE n) (zE n) (PE0 n) (a * PE₁ n + b * PE₂ n) -
           rateD2 net (qE n) (zE n) (a * PE₁ n + b * PE₂ n)
         ≤ a * (phiD1Ub net (qE n) (zE n) (PE0 n) (PE₁ n) - rateD2 net (qE n) (zE n) (PE₁ n)) +
@@ -636,9 +645,8 @@ theorem isFeasibleP1_2_to_P1_2a_self {net : RelayNetwork} (h : net.IsWellFormed)
     (hfeas : IsFeasibleP1_2 net qE zE PE0) :
     IsFeasibleP1_2a net qE zE PE0 PE0 ∧
       avgRateDLb net qE zE PE0 PE0 = avgEavesdropRate net qE zE PE0 := by
-  refine ⟨fun n ↦ ?_, avgRateDLb_self net qE zE PE0⟩
+  refine ⟨⟨fun n ↦ ?_, hfeas.PE_nonneg, hfeas.PE_le_PEmax⟩, avgRateDLb_self net qE zE PE0⟩
   have hnonneg := hfeas.PE_nonneg n
-  refine ⟨?_, hnonneg, hfeas.PE_le_PEmax n⟩
   rw [phiD1Ub_self, ← rateD_eq_sub h (qE n) (zE n) hnonneg]
   exact hfeas.rateD_le_rateE n
 
@@ -764,7 +772,7 @@ section Witnesses
 
 /-- Concrete non-degenerate relay network benchmark with Pythagorean link distances for verifying
 joint feasibility of `IsFeasibleP1_2` and `IsFeasibleP1_2a`. -/
-noncomputable def benchmarkPowerNetwork : RelayNetwork where
+@[expose] noncomputable def benchmarkPowerNetwork : RelayNetwork where
   qS := !₂[(1 : ℝ), 0]; qD := !₂[(4 : ℝ), 0]; qR := !₂[(4 : ℝ), 0]
   qI := !₂[(28 : ℝ), 0]; qF := !₂[(28 : ℝ), 0]
   zR := 4; HI := 36; HF := 36; Hmin := 10; Hmax := 50

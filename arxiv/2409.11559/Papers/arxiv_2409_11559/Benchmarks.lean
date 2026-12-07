@@ -18,7 +18,7 @@ import Mathlib.Tactic.FinCases
 
 This module formalizes concrete non-degenerate decorated, rooted, and two-arrow benchmark trees
 and verifies their invariants under standard Lean axioms, following Cassou-Noguès and Daigle
-(`arXiv:2409.11559v1`).
+(`arXiv:2409.11559v3`).
 
 ## Main declarations
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Atish Agarwala, Jeffrey Pennington, "High
    dimensional analysis reveals conservative sharpening and a stochastic edge of stability",
-   arXiv:2404.19261 (v1), https://arxiv.org/abs/2404.19261. Original paper copyright (c) 2024
+   arXiv:2404.19261 (v2), https://arxiv.org/abs/2404.19261. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import Mathlib.Probability.Independence.Integration
 
 Formalizes Section 3.2 and Appendices B.2–B.3 (Theorem 3.1,
 Eqs. (16)–(17)) of Atish Agarwala and Jeffrey Pennington, *High dimensional analysis reveals
-conservative sharpening and a stochastic edge of stability* (`arXiv:2404.19261v1`), proved under
+conservative sharpening and a stochastic edge of stability* (`arXiv:2404.19261v2`), proved under
 standard Lean axioms.
 
 ## Main declarations

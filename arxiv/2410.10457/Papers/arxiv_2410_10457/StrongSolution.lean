@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Minh-Thang Do, Hoang-Long Ngo, Dai Taguchi,
    "Strong solution and approximation of time-dependent radial Dunkl processes with
-   multiplicative noise", arXiv:2410.10457, https://arxiv.org/abs/2410.10457. Original paper
+   multiplicative noise", arXiv:2410.10457 (v1), https://arxiv.org/abs/2410.10457. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,21 +31,21 @@ noise* (`arXiv:2410.10457`).
 ## Main Definitions
 
 - `IsTruncatedRadialDunklSolution`: strong solution of the $\varepsilon$-truncated radial Dunkl
-  SDE \eqref{SDE_app}.
+  SDE Eq. (16).
 - `lyapunovFun`: the Lyapunov function
   $f(x) = |R_+| |x|^2 - \sum_{\alpha \in R_+} \log \langle \alpha, x \rangle$.
 
 ## Main Results
 
 - `exists_truncatedRadialDunklSolution` and `truncatedRadialDunklSolution_unique`: strong existence
-  and pathwise uniqueness of \eqref{SDE_app} for each $\varepsilon > 0$.
+  and pathwise uniqueness of Eq. (16) for each $\varepsilon > 0$.
 - `truncatedRadialDunkl_moment_uniform`: uniform-in-$\varepsilon$ $L^p$ running-supremum moment
-  bound \eqref{moment_0}.
-- `neg_log_inner_le_lyapunovFun`: lower bound \eqref{Lyapunov_0} relating
+  bound Eq. (17).
+- `neg_log_inner_le_lyapunovFun`: lower bound Eq. (18) relating
   $-\log \langle \beta, x \rangle$ to `lyapunovFun Rpos x`.
 - `radialDunkl_unique`: pathwise uniqueness for `IsRadialDunklSolution`.
-- `radialDunkl_moment_bound`: $L^p$ running-supremum moment integrability \eqref{moment_1}.
-- `theorem_Thm_1`: Theorem 1 (`Thm_1`) of `arXiv:2410.10457` (strong $\mathbb{W}$-valued
+- `radialDunkl_moment_bound`: $L^p$ running-supremum moment integrability Eq. (3).
+- `theorem_Thm_1`: Theorem 2.2 (`Thm_1`) of `arXiv:2410.10457` (strong $\mathbb{W}$-valued
   existence, pathwise uniqueness, and finite $L^p$ running-supremum moments).
 -/
 
@@ -121,9 +121,9 @@ private lemma oneSidedLipschitz_b_add_fKEps {Rpos : Finset (EuclideanSpace ℝ (
   · rw [clipTime_of_le hs, clipTime_of_le hs]
     exact (hLσ s hs x y).trans (mul_le_mul_of_nonneg_right (le_max_right _ _) (norm_nonneg _))
 
-/-! ### Section 1: Truncated Radial Dunkl SDE \eqref{SDE_app} and Uniform $L^p$ Moments -/
+/-! ### Section 1: Truncated Radial Dunkl SDE Eq. (16) and Uniform $L^p$ Moments -/
 
-/-- Definition of a strong solution of the $\varepsilon$-truncated radial Dunkl SDE \eqref{SDE_app}
+/-- Definition of a strong solution of the $\varepsilon$-truncated radial Dunkl SDE Eq. (16)
 on `[0, T]` with deterministic initial condition `ξ`. -/
 def IsTruncatedRadialDunklSolution {Ω : Type*} [MeasurableSpace Ω]
     {ℱ : Filtration ℝ≥0 ‹MeasurableSpace Ω›} {P : Measure Ω}
@@ -151,7 +151,7 @@ lemma isTruncatedRadialDunklSolution_iff {Ω : Type*} [MeasurableSpace Ω]
       IsMultiBrownianSDESolution hB T (fun t x ↦ b t x + fKEps Rpos k ε t x) (clipTime T σ)
         (fun _ ↦ ξ) Xε := by rfl
 
-/-- Strong existence for the $\varepsilon$-truncated radial Dunkl SDE \eqref{SDE_app} for any
+/-- Strong existence for the $\varepsilon$-truncated radial Dunkl SDE Eq. (16) for any
 $\varepsilon > 0$ under Assumption 1 (`Ass_1`). -/
 theorem exists_truncatedRadialDunklSolution {Ω : Type*} [MeasurableSpace Ω]
     {ℱ : Filtration ℝ≥0 ‹MeasurableSpace Ω›} {P : Measure Ω}
@@ -197,7 +197,7 @@ theorem exists_truncatedRadialDunklSolution {Ω : Type*} [MeasurableSpace Ω]
       (norm_nonneg _)))
   exact ⟨Xε, by simpa only [isTruncatedRadialDunklSolution_iff, clipTime_eq_ite] using hXε⟩
 
-/-- Pathwise uniqueness for the $\varepsilon$-truncated radial Dunkl SDE \eqref{SDE_app}. -/
+/-- Pathwise uniqueness for the $\varepsilon$-truncated radial Dunkl SDE Eq. (16). -/
 theorem truncatedRadialDunklSolution_unique {Ω : Type*} [MeasurableSpace Ω]
     {ℱ : Filtration ℝ≥0 ‹MeasurableSpace Ω›} {P : Measure Ω}
     {B : Fin r → ℝ≥0 → Ω → ℝ} (hB : IsFilteredIndepPreBrownian ℱ B P)
@@ -217,8 +217,8 @@ theorem truncatedRadialDunklSolution_unique {Ω : Type*} [MeasurableSpace Ω]
     (U := Set.univ) (.of_forall fun _ _ _ ↦ ⟨trivial, trivial⟩)
     (oneSidedLipschitz_b_add_fKEps hA hε)
 
-/-- Uniform-in-$\varepsilon$ $L^p$ running-supremum moment bound \eqref{moment_0} for the
-truncated radial Dunkl SDE \eqref{SDE_app}. -/
+/-- Uniform-in-$\varepsilon$ $L^p$ running-supremum moment bound Eq. (17) for the
+truncated radial Dunkl SDE Eq. (16). -/
 theorem truncatedRadialDunkl_moment_uniform {Ω : Type*} [MeasurableSpace Ω]
     {ℱ : Filtration ℝ≥0 ‹MeasurableSpace Ω›} {P : Measure Ω}
     {B : Fin r → ℝ≥0 → Ω → ℝ} (hB : IsFilteredIndepPreBrownian ℱ B P)
@@ -249,7 +249,7 @@ theorem truncatedRadialDunkl_moment_uniform {Ω : Type*} [MeasurableSpace Ω]
     nlinarith [sq_nonneg (‖x‖ - 1)]
   linarith [inner_self_fKEps_le hA hε hs x]
 
-/-! ### Section 2: Lyapunov Function, Pathwise Uniqueness, and $L^p$ Moments for \eqref{SDE_1} -/
+/-! ### Section 2: Lyapunov Function, Pathwise Uniqueness, and $L^p$ Moments for Eq. (1) -/
 
 /-- The Lyapunov function
 $f(x) = |R_+| |x|^2 - \sum_{\alpha \in R_+} \log \langle \alpha, x \rangle$
@@ -269,7 +269,7 @@ private lemma log_inner_le_norm_sq_add {α x : EuclideanSpace ℝ (Fin d)} (hpos
   have h2 : ⟪α, x⟫_ℝ ≤ ‖α‖ * ‖x‖ := real_inner_le_norm α x
   nlinarith [sq_nonneg (‖α‖ - ‖x‖), norm_nonneg α, norm_nonneg x]
 
-/-- Estimate \eqref{Lyapunov_0} from Section 2.3: for any $x \in \mathbb{W}$ and $\beta \in R_+$,
+/-- Estimate Eq. (18) from Section 2.3: for any $x \in \mathbb{W}$ and $\beta \in R_+$,
 $-\log \langle \beta, x \rangle \le f(x) + \sum_{\alpha \in R_+} |\alpha|^2$. -/
 theorem neg_log_inner_le_lyapunovFun {Rpos : Finset (EuclideanSpace ℝ (Fin d))}
     {x : EuclideanSpace ℝ (Fin d)} (hx : x ∈ openWeylChamber Rpos)
@@ -302,7 +302,7 @@ lemma lyapunovFun_add_sum_norm_sq_nonneg {Rpos : Finset (EuclideanSpace ℝ (Fin
   linarith
 
 /-- Pathwise uniqueness for strong $\mathbb{W}$-valued solutions of the radial Dunkl SDE
-\eqref{SDE_1} under Assumption 1 (`Ass_1`). -/
+Eq. (1) under Assumption 2.1 (`Ass_1`). -/
 theorem radialDunkl_unique {Ω : Type*} [MeasurableSpace Ω]
     {ℱ : Filtration ℝ≥0 ‹MeasurableSpace Ω›} {P : Measure Ω}
     {B : Fin r → ℝ≥0 → Ω → ℝ} (hB : IsFilteredIndepPreBrownian ℱ B P)
@@ -337,8 +337,8 @@ theorem radialDunkl_unique {Ω : Type*} [MeasurableSpace Ω]
   · rw [clipTime_of_le hs, clipTime_of_le hs]
     exact (hLσ s hs x y).trans (mul_le_mul_of_nonneg_right (le_max_right _ _) (norm_nonneg _))
 
-/-- Finite $L^p$ running-supremum moment bound \eqref{moment_1} for any strong $\mathbb{W}$-valued
-solution of the radial Dunkl SDE \eqref{SDE_1}. -/
+/-- Finite $L^p$ running-supremum moment bound Eq. (3) for any strong $\mathbb{W}$-valued
+solution of the radial Dunkl SDE Eq. (1). -/
 theorem radialDunkl_moment_bound {Ω : Type*} [MeasurableSpace Ω]
     {ℱ : Filtration ℝ≥0 ‹MeasurableSpace Ω›} {P : Measure Ω}
     {B : Fin r → ℝ≥0 → Ω → ℝ} (hB : IsFilteredIndepPreBrownian ℱ B P)
@@ -1120,11 +1120,11 @@ private lemma measurable_finset_inf' {ι X : Type*} {mX : MeasurableSpace X} {s 
 
 /-! ### Section 4: Theorem 1 (`Thm_1`) of `arXiv:2410.10457` -/
 
-/-- **Theorem 1 (`Thm_1`)** of Do, Ngo, and Taguchi (`arXiv:2410.10457`, Section 2.2–2.3):
-under Assumption 1 (`Ass_1`) with nonempty positive root set `Rpos` and deterministic initial
-condition `ξ ∈ openWeylChamber Rpos`, the radial Dunkl SDE \eqref{SDE_1} admits a unique strong
+/-- **Theorem 2.2 (`Thm_1`)** of Do, Ngo, and Taguchi (`arXiv:2410.10457`, Section 2.2–2.3):
+under Assumption 2.1 (`Ass_1`) with nonempty positive root set `Rpos` and deterministic initial
+condition `ξ ∈ openWeylChamber Rpos`, the radial Dunkl SDE Eq. (1) admits a unique strong
 $\mathbb{W}$-valued solution `X` on `[0, T]`, and for every `p > 0` its running supremum satisfies
-$\mathbb{E}[\sup_{t \in [0, T]} |X(t)|^p] < \infty$ (\eqref{moment_1}). -/
+$\mathbb{E}[\sup_{t \in [0, T]} |X(t)|^p] < \infty$ (Eq. (3)). -/
 theorem theorem_Thm_1 {Ω : Type*} [MeasurableSpace Ω]
     {ℱ : Filtration ℝ≥0 ‹MeasurableSpace Ω›} {P : Measure Ω}
     {B : Fin r → ℝ≥0 → Ω → ℝ} (hB : IsFilteredIndepPreBrownian ℱ B P)

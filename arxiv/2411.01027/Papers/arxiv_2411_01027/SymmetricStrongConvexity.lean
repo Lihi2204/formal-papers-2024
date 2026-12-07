@@ -36,7 +36,7 @@ using canonical `PaperLib` carriers (`Optimization.leastSquaresObj`,
 
 - `Papers.arxiv_2411_01027.leastSquaresObj_matrix_eq_quad` and
   `Papers.arxiv_2411_01027.hasGradientAt_leastSquaresObj_matrix`: quadratic expansion and
-  Fréchet gradient of `Optimization.leastSquaresObj` (`\eqref{loss}`).
+  Fréchet gradient of `Optimization.leastSquaresObj` (Eq. (2)).
 - `Papers.arxiv_2411_01027.isStrongConvexEReal_iff_isStronglyConvexWith`,
   `Papers.arxiv_2411_01027.inGamma0_of_isStrongConvexEReal`, and
   `Papers.arxiv_2411_01027.strongConvexIndex`: bridges between `TauCeti.IsStrongConvexEReal`,
@@ -65,16 +65,16 @@ using canonical `PaperLib` carriers (`Optimization.leastSquaresObj`,
 
 ## Source correspondence
 
-- `mansucript.tex`, `\eqref{loss}`: `Optimization.leastSquaresObj`,
+- `mansucript.tex`, Eq. (2): `Optimization.leastSquaresObj`,
   `leastSquaresObj_matrix_eq_quad`, `hasGradientAt_leastSquaresObj_matrix`.
 - `mansucript.tex`, Definition 3.1:
   `TauCeti.IsStrongConvexEReal`, `VariationalAnalysis.IsStronglyConvexWith`, `strongConvexIndex`.
 - `mansucript.tex`, Theorem 3.1:
   `existsUnique_isMinOn_of_isStrongConvexEReal`.
-- `mansucript.tex`, Lemma 3.1 (`\label{lemma1}`, `\eqref{formula:f}`, `\eqref{def:mu}`):
+- `mansucript.tex`, Lemma 3.1 (Eqs. (9)–(10)):
   `subspaceQuadObj`, `exists_isStrongConvexEReal_subspaceQuadObj_iff`,
   `strongConvexIndex_subspaceQuadObj`.
-- `mansucript.tex`, Theorem 3.2 (`\label{thm:SC}`, `\eqref{obj}`, `\eqref{def:Q}`):
+- `mansucript.tex`, Theorem 3.2 (Eqs. (11)–(12)):
   `symmPnPObj`, `exists_isStrongConvexEReal_symmPnPObj_iff`, `strongConvexIndex_symmPnPObj`.
 - `mansucript.tex`, Corollary 3.1:
   `exists_isStrongConvexEReal_symmPnPObj_of_isIrreducible` (and model specializations).
@@ -86,7 +86,7 @@ using canonical `PaperLib` carriers (`Optimization.leastSquaresObj`,
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology PaperLib
 open scoped Matrix NNReal InnerProductSpace RealInnerProductSpace
@@ -179,7 +179,7 @@ noncomputable def strongConvexIndex {E : Type*} [NormedAddCommGroup E] [NormedSp
 /-- Definitional unfolding of `strongConvexIndex`. -/
 theorem strongConvexIndex_def {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (f : E → EReal) :
-    strongConvexIndex f = sSup {μ : ℝ | 0 ≤ μ ∧ TauCeti.IsStrongConvexEReal μ f} :=
+    strongConvexIndex f = sSup {μ : ℝ | 0 ≤ μ ∧ TauCeti.IsStrongConvexEReal μ f} := by
   rfl
 
 /-- **Theorem 3.1**: if `f ∈ Γ₀(H)` (`[ProperSpace H]`) satisfies
@@ -212,7 +212,7 @@ section SubspaceQuadratic
 
 variable {n : ℕ}
 
-/-- Subspace-constrained quadratic objective (`\eqref{formula:f}`):
+/-- Subspace-constrained quadratic objective (Eq. (9)):
 `f(x) = (1 / 2) xᵀ Q x + cᵀ x + d + ι_V(x)`. -/
 noncomputable def subspaceQuadObj (Q : Matrix (Fin n) (Fin n) ℝ)
     (c : EuclideanSpace ℝ (Fin n)) (d : ℝ)
@@ -226,7 +226,7 @@ theorem subspaceQuadObj_def (Q : Matrix (Fin n) (Fin n) ℝ)
     (V : Submodule ℝ (EuclideanSpace ℝ (Fin n))) (x : EuclideanSpace ℝ (Fin n)) :
     subspaceQuadObj Q c d V x =
       (((1 / 2 : ℝ) * ⟪x, Q.toEuclideanLin x⟫_ℝ + ⟪c, x⟫_ℝ + d : ℝ) : EReal) +
-        VariationalAnalysis.charIndicator (V : Set (EuclideanSpace ℝ (Fin n))) x :=
+        VariationalAnalysis.charIndicator (V : Set (EuclideanSpace ℝ (Fin n))) x := by
   rfl
 
 /-- Evaluation of `subspaceQuadObj` on `x ∈ V`. -/
@@ -377,7 +377,7 @@ private lemma inner_toEuclideanLin_eq_zero_iff_of_posSemidef {Q : Matrix (Fin n)
   · intro h; apply WithLp.ofLp_injective 2; simpa using h
   · intro h; have := congrArg WithLp.ofLp h; simpa using this
 
-/-- **Lemma 3.1 (`\label{lemma1}`, equivalence part)**: for `Q ∈ 𝕊ⁿ₊`, `c ∈ ℝⁿ`, `d ∈ ℝ`, and
+/-- **Lemma 3.1 (equivalence part)**: for `Q ∈ 𝕊ⁿ₊`, `c ∈ ℝⁿ`, `d ∈ ℝ`, and
 a subspace `V ≤ ℝⁿ`, `subspaceQuadObj Q c d V` is strongly convex (`∃ μ > 0,
 TauCeti.IsStrongConvexEReal μ f`) if and only if `N(Q) ∩ V = {0}`. -/
 theorem exists_isStrongConvexEReal_subspaceQuadObj_iff {Q : Matrix (Fin n) (Fin n) ℝ}
@@ -461,7 +461,7 @@ theorem exists_isStrongConvexEReal_subspaceQuadObj_iff {Q : Matrix (Fin n) (Fin 
         have hmul := mul_le_mul_of_nonneg_left hmin_u hnorm_sq_pos.le
         rwa [mul_comm (‖v‖ ^ 2), ← mul_assoc, mul_inv_cancel₀ hnorm_sq_pos.ne', one_mul] at hmul
 
-/-- **Lemma 3.1 (`\label{lemma1}`, strong convexity index formula `\eqref{def:mu}`)**:
+/-- **Lemma 3.1 (strong convexity index formula, Eq. (10))**:
 when `V ≠ ⊥` and `N(Q) ∩ V = {0}`, the strong convexity index of `subspaceQuadObj Q c d V` equals
 `sInf {vᵀ Q v : v ∈ V ∩ S_n}`. -/
 theorem strongConvexIndex_subspaceQuadObj {Q : Matrix (Fin n) (Fin n) ℝ}
@@ -560,7 +560,7 @@ section SymmPnPStrongConvexity
 
 variable {m n : ℕ}
 
-/-- The PnP objective `f(x) = ℓ_A(x) + λ φ_W(x)` (`\eqref{obj}`) for a symmetric denoiser `W`,
+/-- The PnP objective `f(x) = ℓ_A(x) + λ φ_W(x)` (Eq. (11)) for a symmetric denoiser `W`,
 built on `Optimization.leastSquaresObj`. -/
 noncomputable def symmPnPObj (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (W : Matrix (Fin n) (Fin n) ℝ) (lam : ℝ)
@@ -574,10 +574,10 @@ theorem symmPnPObj_def (A : Matrix (Fin m) (Fin n) ℝ)
     (x : EuclideanSpace ℝ (Fin n)) :
     symmPnPObj A b W lam x =
       ((Optimization.leastSquaresObj A.toEuclideanLin.toContinuousLinearMap b x : ℝ) : EReal) +
-        ((lam : ℝ) : EReal) * symmDenoiserReg W x :=
+        ((lam : ℝ) : EReal) * symmDenoiserReg W x := by
   rfl
 
-/-- Hessian matrix `Q := Aᵀ A + λ W† (I - W)` (`\eqref{def:Q}`). -/
+/-- Hessian matrix `Q := Aᵀ A + λ W† (I - W)` (Eq. (12)). -/
 noncomputable def symmPnPHessian (A : Matrix (Fin m) (Fin n) ℝ)
     (W : Matrix (Fin n) (Fin n) ℝ) (lam : ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   Aᵀ * A + lam • (W.pinv * (1 - W))
@@ -585,7 +585,7 @@ noncomputable def symmPnPHessian (A : Matrix (Fin m) (Fin n) ℝ)
 /-- Definitional unfolding of `symmPnPHessian`. -/
 theorem symmPnPHessian_def (A : Matrix (Fin m) (Fin n) ℝ)
     (W : Matrix (Fin n) (Fin n) ℝ) (lam : ℝ) :
-    symmPnPHessian A W lam = Aᵀ * A + lam • (W.pinv * (1 - W)) :=
+    symmPnPHessian A W lam = Aᵀ * A + lam • (W.pinv * (1 - W)) := by
   rfl
 
 /-- `symmPnPHessian A W lam` is positive semidefinite for `0 ≤ lam` and
@@ -651,7 +651,7 @@ theorem lowerSemicontinuous_symmPnPObj (A : Matrix (Fin m) (Fin n) ℝ)
   rw [heq]
   exact lowerSemicontinuous_subspaceQuadObj _ _ _ _
 
-/-- Key algebraic identity (`\eqref{eq3}` and following lines in Theorem 3.2):
+/-- Key algebraic identity (Eq. (13) and following lines in Theorem 3.2):
 `N(W† (I - W)) ∩ R(W) = fix(W) = N(I - W)`. -/
 theorem ker_pinv_mul_one_sub_inf_range_eq_ker_one_sub {W : Matrix (Fin n) (Fin n) ℝ}
     (hW : W.IsHermitian) :
@@ -693,7 +693,7 @@ theorem ker_pinv_mul_one_sub_inf_range_eq_ker_one_sub {W : Matrix (Fin n) (Fin n
     · apply WithLp.ofLp_injective 2
       simpa [Matrix.toEuclideanLin, Matrix.toLpLin_apply] using hWx
 
-/-- Null-space decomposition (`\eqref{eq3}`): for `0 < lam` and symmetric contraction `W`,
+/-- Null-space decomposition (Eq. (13)): for `0 < lam` and symmetric contraction `W`,
 `N(Aᵀ A + λ W† (I - W)) = N(A) ∩ N(W† (I - W))`. -/
 theorem ker_symmPnPHessian_eq_inf (A : Matrix (Fin m) (Fin n) ℝ)
     {W : Matrix (Fin n) (Fin n) ℝ} (hW : IsSymmContractionMatrix W) {lam : ℝ} (hlam : 0 < lam) :
@@ -738,7 +738,7 @@ theorem ker_symmPnPHessian_eq_inf (A : Matrix (Fin m) (Fin n) ℝ)
       rw [← Matrix.mulVec_mulVec, hAx', Matrix.mulVec_zero]
     rw [symmPnPHessian, toEuclideanLin_add_smul, hAAx, hPWx, smul_zero, add_zero]
 
-/-- **Theorem 3.2 (`\label{thm:SC}`, strong convexity criterion)**: for `A ∈ ℝ^{m × n}`,
+/-- **Theorem 3.2 (strong convexity criterion)**: for `A ∈ ℝ^{m × n}`,
 symmetric contraction `W`, and `λ > 0`, `f(x) = ℓ_A(x) + λ φ_W(x)` is strongly convex on
 `(ℝⁿ, ⟨·, ·⟩₂)` if and only if `N(A) ∩ fix(W) = {0}`. -/
 theorem exists_isStrongConvexEReal_symmPnPObj_iff (A : Matrix (Fin m) (Fin n) ℝ)
@@ -755,7 +755,7 @@ theorem exists_isStrongConvexEReal_symmPnPObj_iff (A : Matrix (Fin m) (Fin n) �
   rw [ker_symmPnPHessian_eq_inf A hW hlam, inf_assoc,
     ker_pinv_mul_one_sub_inf_range_eq_ker_one_sub hW.isHermitian]
 
-/-- **Theorem 3.2 (`\label{thm:SC}`, strong convexity index formula)**: when `R(W) ≠ {0}` and
+/-- **Theorem 3.2 (strong convexity index formula)**: when `R(W) ≠ {0}` and
 `N(A) ∩ fix(W) = {0}`, the strong convexity index of `ℓ_A + λ φ_W` equals
 `inf { vᵀ Q v : v ∈ R(W) ∩ S_n }` for `Q = Aᵀ A + λ W† (I - W)`.
 Note that `hR : R(W) ≠ ⊥` excludes the degenerate `W = 0` case whose effective domain `{0}`
@@ -800,10 +800,10 @@ theorem isInpaintingMatrix_def (A : Matrix (Fin m) (Fin n) ℝ) :
     IsInpaintingMatrix A =
       ((∀ i j, A i j = 0 ∨ A i j = 1) ∧
         (∀ i, ∑ j : Fin n, A i j ≤ 1) ∧
-        (∃ i j, A i j = 1)) :=
+        (∃ i j, A i j = 1)) := by
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isInpaintingMatrix_iff {A : Matrix (Fin m) (Fin n) ℝ} :
     IsInpaintingMatrix A ↔
       (∀ i j, A i j = 0 ∨ A i j = 1) ∧
@@ -822,10 +822,10 @@ def IsDeblurringMatrix (A : Matrix (Fin n) (Fin n) ℝ) : Prop :=
 theorem isDeblurringMatrix_def (A : Matrix (Fin n) (Fin n) ℝ) :
     IsDeblurringMatrix A =
       ((∀ i j, 0 ≤ A i j) ∧
-        (∃ c : ℝ, 0 < c ∧ ∀ i : Fin n, ∑ j : Fin n, A i j = c)) :=
+        (∃ c : ℝ, 0 < c ∧ ∀ i : Fin n, ∑ j : Fin n, A i j = c)) := by
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isDeblurringMatrix_iff {A : Matrix (Fin n) (Fin n) ℝ} :
     IsDeblurringMatrix A ↔
       (∀ i j, 0 ≤ A i j) ∧
@@ -843,7 +843,7 @@ def IsSuperresolutionMatrix (A : Matrix (Fin m) (Fin n) ℝ) : Prop :=
 theorem isSuperresolutionMatrix_def (A : Matrix (Fin m) (Fin n) ℝ) :
     IsSuperresolutionMatrix A =
       (∃ (S : Matrix (Fin m) (Fin n) ℝ) (B : Matrix (Fin n) (Fin n) ℝ),
-        IsInpaintingMatrix S ∧ IsDeblurringMatrix B ∧ A = S * B) :=
+        IsInpaintingMatrix S ∧ IsDeblurringMatrix B ∧ A = S * B) := by
   rfl
 
 @[simp, grind =]
@@ -944,6 +944,7 @@ theorem isSymmContractionMatrix_of_posSemidef_nonneg_stochastic
     (hStoch : W *ᵥ (fun _ : Fin n ↦ (1 : ℝ)) = fun _ : Fin n ↦ (1 : ℝ)) :
     IsSymmContractionMatrix W := by
   have hW : W.IsHermitian := hPSD.isHermitian
+  rw [isSymmContractionMatrix_iff]
   refine ⟨hW, fun i ↦ ?_⟩
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · exact i.elim0
@@ -1018,7 +1019,7 @@ theorem exists_isStrongConvexEReal_symmPnPObj_of_isIrreducible_of_allOnes_ne_zer
   · exact zero_smul ℝ _
   · exact absurd h0 hAe
 
-/-- **Corollary 3.1 (`\label{cor:sym}`, inpainting case)**: for `W ∈ 𝕊ⁿ₊` stochastic and
+/-- **Corollary 3.1 (inpainting case)**: for `W ∈ 𝕊ⁿ₊` stochastic and
 irreducible and an inpainting forward operator `A`, `ℓ_A + λ φ_W` is strongly convex on
 `(ℝⁿ, ⟨·, ·⟩₂)` for all `λ > 0`. -/
 theorem exists_isStrongConvexEReal_symmPnPObj_inpainting
@@ -1031,7 +1032,7 @@ theorem exists_isStrongConvexEReal_symmPnPObj_inpainting
   exists_isStrongConvexEReal_symmPnPObj_of_isIrreducible_of_allOnes_ne_zero
     hA.toEuclideanLin_allOnes_ne_zero b hPSD hIrr hStoch hlam
 
-/-- **Corollary 3.1 (`\label{cor:sym}`, deblurring case)**: for `[NeZero n]`, `W ∈ 𝕊ⁿ₊` stochastic
+/-- **Corollary 3.1 (deblurring case)**: for `[NeZero n]`, `W ∈ 𝕊ⁿ₊` stochastic
 and irreducible, and a deblurring forward operator `A`, `ℓ_A + λ φ_W` is strongly convex on
 `(ℝⁿ, ⟨·, ·⟩₂)` for all `λ > 0`. -/
 theorem exists_isStrongConvexEReal_symmPnPObj_deblurring [NeZero n]
@@ -1044,7 +1045,7 @@ theorem exists_isStrongConvexEReal_symmPnPObj_deblurring [NeZero n]
   exists_isStrongConvexEReal_symmPnPObj_of_isIrreducible_of_allOnes_ne_zero
     hA.toEuclideanLin_allOnes_ne_zero b hPSD hIrr hStoch hlam
 
-/-- **Corollary 3.1 (`\label{cor:sym}`, superresolution case)**: for `W ∈ 𝕊ⁿ₊` stochastic and
+/-- **Corollary 3.1 (superresolution case)**: for `W ∈ 𝕊ⁿ₊` stochastic and
 irreducible and a superresolution forward operator `A`, `ℓ_A + λ φ_W` is strongly convex on
 `(ℝⁿ, ⟨·, ·⟩₂)` for all `λ > 0`. -/
 theorem exists_isStrongConvexEReal_symmPnPObj_superresolution
@@ -1057,7 +1058,7 @@ theorem exists_isStrongConvexEReal_symmPnPObj_superresolution
   exists_isStrongConvexEReal_symmPnPObj_of_isIrreducible_of_allOnes_ne_zero
     hA.toEuclideanLin_allOnes_ne_zero b hPSD hIrr hStoch hlam
 
-/-- **Corollary 3.1 (`\label{cor:sym}`, general nonnegative nonzero blur/operator case)**: for
+/-- **Corollary 3.1 (general nonnegative nonzero blur/operator case)**: for
 `W ∈ 𝕊ⁿ₊` stochastic and irreducible and any entrywise nonnegative forward operator `A` with at
 least one positive entry, `ℓ_A + λ φ_W` is strongly convex on `(ℝⁿ, ⟨·, ·⟩₂)` for all `λ > 0`. -/
 theorem exists_isStrongConvexEReal_symmPnPObj_of_nonneg_nonzero

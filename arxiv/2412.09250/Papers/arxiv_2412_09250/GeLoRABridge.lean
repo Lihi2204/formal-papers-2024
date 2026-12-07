@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abdessalam Ed-dib, Zhanibek Datbayev, Amine
    Mohamed Aboussalah, "GeLoRA: Geometric Adaptive Ranks For Efficient LoRA Fine-tuning",
-   arXiv:2412.09250 (v1), https://arxiv.org/abs/2412.09250v1. Original paper copyright (c) 2024
+   arXiv:2412.09250 (v3), https://arxiv.org/abs/2412.09250v3. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ the concrete `NeuralNetwork.MultiHeadAttention`, `NeuralNetwork.TransformerEncod
 low-rank adapted modules of Section 3.3 and Appendix A.2
 (`Papers.arxiv_2412_09250.AdaptiveRanks`) for *GeLoRA: Geometric Adaptive Ranks For Efficient
 LoRA Fine-tuning* by Abdessalam Ed-dib, Zhanibek Datbayev, and Amine Mohamed Aboussalah
-(`arXiv:2412.09250v1`).
+(`arXiv:2412.09250v3`).
 
 Token sequence representations `Fin m → Fin d → ℝ` are identified with
 `EuclideanSpace ℝ (Fin (m * d))` via a canonical continuous linear equivalence `seqEuclideanEquiv`,
@@ -63,7 +63,7 @@ sharpness on both `geloraAdaptedMultiHeadAttention` and `NeuralNetwork.Transform
 
 ## Source correspondence
 
-* Formalized version: `arXiv:2412.09250v1` (`template.tex`).
+* Formalized version: `arXiv:2412.09250v3` (`template.tex`).
 * Section 3.2 (`Project/Approach/theoretical_formulation.tex`, lines 137–156) and Section 3.3
   (`Project/Approach/methodology.tex`, lines 1–14; `Figures/gelora.tex`, line 68):
   `seqEuclideanEquiv`, `geloraAttentionParamDim`, `geloraAttentionBlockMap`,

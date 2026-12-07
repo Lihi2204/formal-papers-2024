@@ -29,7 +29,7 @@ Corollaries 3 and 4 of Baza, Rossafi, and Mouniane (`arXiv:2410.09082`).
   `∃ w ∈ E, w ≠ 0`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Function Set
 open NormedSpace
@@ -183,7 +183,7 @@ private lemma multiQuadraticDefect_probeTuple_raw {X Y : Type*} [AddCommGroup X]
   abel
 
 /-- Constant shift `(((m choose 2) - (m - 1)) / m) • f 0` appearing in the probe identity. -/
-noncomputable def shiftConst (𝕜' : Type*) {X Y : Type*} [RCLike 𝕜'] [AddCommGroup X]
+@[expose] noncomputable def shiftConst (𝕜' : Type*) {X Y : Type*} [RCLike 𝕜'] [AddCommGroup X]
     [AddCommGroup Y] [Module 𝕜' Y] (m : ℕ) (f : X → Y) : Y :=
   ((((strictPairs m).card - (m - 1) : ℕ) : ℝ) / (m : ℝ) : 𝕜') • f 0
 
@@ -195,7 +195,7 @@ theorem shiftConst_def (𝕜' : Type*) {X Y : Type*} [RCLike 𝕜'] [AddCommGrou
   rfl
 
 /-- Approximating operator `(1/m) • f((1+mn-n)•z) + ((m-1)/m) • f((1-n)•z) - (m-1) • f(n•z)`. -/
-noncomputable def multiApproxR (𝕜' : Type*) {X Y : Type*} [RCLike 𝕜'] [AddCommGroup X]
+@[expose] noncomputable def multiApproxR (𝕜' : Type*) {X Y : Type*} [RCLike 𝕜'] [AddCommGroup X]
     [AddCommGroup Y] [Module 𝕜' Y] (m : ℕ) (f : X → Y) (n : ℕ) (z : X) : Y :=
   ((1 / (m : ℝ) : ℝ) : 𝕜') • f ((1 + m * n - n) • z) +
     (((m - 1 : ℕ) / (m : ℝ) : ℝ) : 𝕜') • f ((1 - (n : ℤ)) • z) -

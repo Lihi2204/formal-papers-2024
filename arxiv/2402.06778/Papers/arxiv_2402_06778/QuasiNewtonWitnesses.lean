@@ -18,7 +18,7 @@ import Mathlib.Analysis.Matrix.PosDef
 /-!
 # Quasi-Newton Formula Bridges and Joint Non-Vacuity Witnesses
 
-Establishes two validation pillars for `arXiv:2402.06778v1` (*Distributed Quasi-Newton Method
+Establishes two validation pillars for `arXiv:2402.06778v2` (*Distributed Quasi-Newton Method
 for Multi-Agent Optimization*, Ola Shorinwa & Mac Schwager) under standard Lean axioms:
 
 1. **Quasi-Newton paper-formula & spectral-inheritance bridges**: exact matrix equality with the
@@ -32,11 +32,11 @@ for Multi-Agent Optimization*, Ola Shorinwa & Mac Schwager) under standard Lean 
    heterogeneous quadratic objectives and non-trivial equality constraint `x₀ + x₁ = 2`.
 ## Source correspondence
 
-* `sections/problem.tex` (`L44-98`, `arXiv:2402.06778v1`).
-* `sections/distributed_algorithm.tex` (`L34-73`, `arXiv:2402.06778v1`).
-* `sections/convergence_analysis.tex` (`L4-31, L58-65`, `arXiv:2402.06778v1`).
-* `sections/distributed_constrained_optimization.tex` (`L81-154`, `arXiv:2402.06778v1`).
-* `sections/appendices/appendix.tex` (`L104-164`, `arXiv:2402.06778v1`).
+* `sections/problem.tex` (`L44-98`, `arXiv:2402.06778v2`).
+* `sections/distributed_algorithm.tex` (`L34-73`, `arXiv:2402.06778v2`).
+* `sections/convergence_analysis.tex` (`L4-31, L58-65`, `arXiv:2402.06778v2`).
+* `sections/distributed_constrained_optimization.tex` (`L81-154`, `arXiv:2402.06778v2`).
+* `sections/appendices/appendix.tex` (`L104-164`, `arXiv:2402.06778v2`).
 
 ## Formalization notes
 

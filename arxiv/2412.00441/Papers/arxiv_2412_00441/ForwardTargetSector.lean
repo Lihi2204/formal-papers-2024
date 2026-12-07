@@ -42,7 +42,7 @@ area $\Omega R^2$, the $1$-dimensional Hausdorff chord length of an oriented str
 ## Source correspondence
 
 - `main.tex` (`arXiv:2412.00441v1`):
-  - Section 3.1, Definition 3 (`\label{def:def_3}`): `forwardTargetSector`,
+  - Section 3.1, Definition 3 (`def:def_3`): `forwardTargetSector`,
     `lineSegmentLengthInSector`, `hausdorffMeasure_carrier_inter_forwardTargetSector`,
     `setOf_param_mem_forwardTargetSector`, `exactSectorChordLength`,
     `lineSegmentLengthInSector_eq_exact`.
@@ -279,7 +279,7 @@ private lemma isometry_param_needleOrientedLine (θ r : ℝ) :
 
 /-- $1$-dimensional Hausdorff measure of
 `(needleOrientedLine θ r).carrier ∩ forwardTargetSector 0 R Ω` equals
-`lineSegmentLengthInSector θ r R Ω` (Definition 3, `\label{def:def_3}`). -/
+`lineSegmentLengthInSector θ r R Ω` (Definition 3, `def:def_3`). -/
 theorem hausdorffMeasure_carrier_inter_forwardTargetSector (θ r R Ω : ℝ) :
     (μH[1] : Measure (EuclideanSpace ℝ (Fin 2))).real
         ((needleOrientedLine θ r).carrier ∩ forwardTargetSector 0 R Ω) =

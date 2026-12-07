@@ -22,7 +22,7 @@ import TauCeti.MeasureTheory.Function.L2Space
 # Compositional Ada-STORM: Outer Estimator `v_t - G_t` Recursion
 
 Conditional mini-batch variance reduction for `v₀ - G₀` and weighted/unweighted STORM error
-recursions for `v_t - G_t` (`G_t := (dg x_t)† (gradf u_t)`, `arXiv:2406.01959v1`, Appendix C,
+recursions for `v_t - G_t` (`G_t := (dg x_t)† (gradf u_t)`, `arXiv:2406.01959v2`, Appendix C,
 `eq. 881-890`).
 
 ## Main declarations

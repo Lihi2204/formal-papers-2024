@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Camille Castera, Peter Ochs, "From Learning
-   to Optimize to Learning Optimization Algorithms", arXiv:2405.18222 (v1),
-   https://arxiv.org/abs/2405.18222v1. Original paper copyright (c) 2025 the author(s), licensed
+   to Optimize to Learning Optimization Algorithms", arXiv:2405.18222 (v3),
+   https://arxiv.org/abs/2405.18222v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -33,7 +33,7 @@ import TauCeti.Analysis.Calculus.Gradient
 This module formalizes the learned quasi-Newton optimization algorithm (LOA-BFGS), the vanilla
 BFGS baseline, the equivariance and invariance principles satisfied by LOA-BFGS, the failure of
 general orthogonal equivariance for LOA-BFGS versus its validity for BFGS, and the relative
-suboptimality training loss from Castera and Ochs (`arXiv:2405.18222v1`).
+suboptimality training loss from Castera and Ochs (`arXiv:2405.18222v3`).
 
 ## Main declarations
 
@@ -53,7 +53,7 @@ suboptimality training loss from Castera and Ochs (`arXiv:2405.18222v1`).
 
 ## Source correspondence
 
-From `arxiv.tex` (`arXiv:2405.18222v1`):
+From `arxiv.tex` (`arXiv:2405.18222v3`):
 * `sec::ourL2O`, `algo::L2OQN`: `LoaBfgsState`, `initBBGamma`, `initInvHess`, `loaBfgsInitState`,
   `loaBfgsOracle`, `loaBfgsStep`, `loaBfgsIter`, `loaBfgsMatrix`, and `bfgsStep`, `bfgsIter`.
 * `thm::principles`, `app:proofPrinc`: `loaBfgs_translateObj`, `loaBfgs_permObj`,

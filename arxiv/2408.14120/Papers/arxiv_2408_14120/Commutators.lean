@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: M. Cristina Câmara, Jonathan R. Partington,
-   "Kernels of paired operators and their adjoints", arXiv:2408.14120 (v1),
+   "Kernels of paired operators and their adjoints", arXiv:2408.14120 (v2),
    https://arxiv.org/abs/2408.14120. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -58,7 +58,7 @@ paired, transposed paired, and multiplication operators.
 ## Source correspondence
 
 - M. Cristina Câmara and Jonathan R. Partington, *Kernels of paired operators and their adjoints*,
-  `arXiv:2408.14120v1` (`main.tex`, Section 2, lines 320–415):
+  `arXiv:2408.14120v2` (`main.tex`, Section 2, lines 320–415):
   - `\label{prop:16jul2.6}` (lines 320–327): `pairedOp_commutator`,
     `transposedPairedOp_commutator`.
   - `\label{prop:2.4}` (lines 336–345): `isCompactOperator_pairedOp_comp_sub_pairedOp_mul`,

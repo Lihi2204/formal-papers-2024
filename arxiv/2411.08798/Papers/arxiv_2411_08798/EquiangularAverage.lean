@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Berfin Şimşek, Amire Bendjeddou, Daniel
    Hsu, "Learning Gaussian Multi-Index Models with Gradient Flow: Time Complexity and
-   Directional Convergence", arXiv:2411.08798 (v1), https://arxiv.org/abs/2411.08798v1. Original
+   Directional Convergence", arXiv:2411.08798 (v2), https://arxiv.org/abs/2411.08798v2. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 Formalizes the Section 3 average-vector fixed-point lemma (L460–479) and the Appendix C
 monotonicity analysis of $L_\beta(\bar{w})$ in $\beta \in [0, 1]$ (L483–488, L976–995) of
-Şimşek–Bendjeddou–Hsu (`arXiv:2411.08798v1`).
+Şimşek–Bendjeddou–Hsu (`arXiv:2411.08798v2`).
 
 ## Main declarations
 

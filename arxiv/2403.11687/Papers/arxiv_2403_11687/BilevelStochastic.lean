@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Riccardo Grazzi, Massimiliano Pontil, and Saverio Salzo, "Nonsmooth Implicit Differentiation:
-Deterministic and Stochastic Convergence Rates", arXiv:2403.11687 (v1),
-https://arxiv.org/abs/2403.11687v1. Original paper copyright (c) 2024 the authors, licensed under
+Deterministic and Stochastic Convergence Rates", arXiv:2403.11687 (v3),
+https://arxiv.org/abs/2403.11687v3. Original paper copyright (c) 2024 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
 and proofs translated and formalized in Lean 4; no endorsement by the original authors is
@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
 Formalizes the row-vector to column-vector linear isometry (`Euc p` and `Euc p →L[ℝ] Euc 1`), the
 composite bilevel objective and conservative derivatives, Assumptions `ass:elip` and `ass:Estoch`,
 the NSID-Bilevel algorithm `nsidBilevelOutput` (`alg:nsid-bilevel`), and its convergence rates
-(`th:nsidhgrates`) for `arXiv:2403.11687v1` (Section 6.1 and Appendix E.2).
+(`th:nsidhgrates`) for `arXiv:2403.11687v3` (Section 6.1 and Appendix E.2).
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ the NSID-Bilevel algorithm `nsidBilevelOutput` (`alg:nsid-bilevel`), and its con
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2403.11687v1`):
+- `main.tex` (`arXiv:2403.11687v3`):
   - Algorithm `alg:nsid-bilevel` and \eqref{eq:bilevelstoch} (lines 678–700): `eBarDeriv`,
     `nsidBilevelOutput`.
   - Assumptions `ass:elip` and `ass:Estoch` (lines 1546–1568): `AssElip`, `AssEstoch`.

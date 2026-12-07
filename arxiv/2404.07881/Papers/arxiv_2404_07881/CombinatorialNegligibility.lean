@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chris Jones, Lucas Pesenti, "Fourier
-   Analysis of Iterative Algorithms", arXiv:2404.07881, https://arxiv.org/abs/2404.07881.
+   Analysis of Iterative Algorithms", arXiv:2404.07881v2, https://arxiv.org/abs/2404.07881.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.MeanInequalities
 
 Formalizes Section 4.1 (`results-statement.tex:44-80`), Appendix A.2
 (`app-omitted-proofs.tex:104-123`), and Appendix A.3 (`app-scalars.tex:59-79`) of Jones and
-Pesenti, *"Fourier Analysis of Iterative Algorithms"* (`arXiv:2404.07881`).
+Pesenti, *"Fourier Analysis of Iterative Algorithms"* (`arXiv:2404.07881v2`).
 -/
 
 public section

@@ -68,7 +68,7 @@ From `brief.tex` (`arXiv:2403.07707v4`, Section II):
   `strictAntiOn_monotoneCounterexamplePoly`, `not_isTightlyBoundedOn_monotoneCounterexamplePoly`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2403_07707
 
@@ -81,7 +81,8 @@ section BernsteinConversion
 mapping monomial coefficients $\{\alpha_k\}_{k=0}^{n_p}$ to Bernstein coefficients
 $\{\beta_j\}_{j=0}^{n_p}$ via $B_{j,k} = \binom{j}{k} / \binom{n_p}{k}$ for $k \le j$ and $0$
 otherwise. -/
-noncomputable def bernsteinCoeffMatrix (n : ℕ) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def bernsteinCoeffMatrix
+    (n : ℕ) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=
   Matrix.of fun j k ↦
     if k.1 ≤ j.1 then (j.1.choose k.1 : ℝ) / (n.choose k.1 : ℝ) else 0
 
@@ -281,7 +282,8 @@ section BernsteinBoundsLemma
 
 /-- Evaluation of a degree-$n$ polynomial given by its Bernstein coefficients
 $\beta : \mathrm{Fin}(n + 1) \to \mathbb{R}$ at $t \in \mathbb{R}$. -/
-noncomputable def bernsteinEval (n : ℕ) (β : Fin (n + 1) → ℝ) (t : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def bernsteinEval
+    (n : ℕ) (β : Fin (n + 1) → ℝ) (t : ℝ) : ℝ :=
   ∑ j : Fin (n + 1), β j * (bernsteinPolynomial ℝ n j.1).eval t
 
 lemma bernsteinEval_def (n : ℕ) (β : Fin (n + 1) → ℝ) :
@@ -490,7 +492,8 @@ section IntervalTightness
 
 /-- Degree-$n$ Bernstein coefficients of a polynomial $p \in \mathbb{R}[X]$ rescaled to the
 compact interval $[a, b]$ via $s \mapsto p(a + (b - a) s)$ for $s \in [0, 1]$. -/
-noncomputable def intervalBernsteinCoeff (n : ℕ) (p : ℝ[X]) (a b : ℝ) : Fin (n + 1) → ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def intervalBernsteinCoeff
+    (n : ℕ) (p : ℝ[X]) (a b : ℝ) : Fin (n + 1) → ℝ :=
   (bernsteinCoeffMatrix n).mulVec fun k : Fin (n + 1) ↦
     (p.comp (Polynomial.C a + Polynomial.C (b - a) * Polynomial.X)).coeff k.1
 
@@ -534,7 +537,8 @@ theorem intervalBernsteinCoeff_last {n : ℕ} {p : ℝ[X]} (hp : p.natDegree ≤
 /-- A polynomial $p \in \mathbb{R}[X]$ is *tightly bounded* by its degree-$n$ Bernstein
 coefficients on $[a, b]$ when every coefficient $\beta_j$ lies in the convex hull of the endpoint
 values $\{p(a), p(b)\}$. -/
-def IsTightlyBoundedOn (n : ℕ) (p : ℝ[X]) (a b : ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsTightlyBoundedOn
+    (n : ℕ) (p : ℝ[X]) (a b : ℝ) : Prop :=
   ∀ j : Fin (n + 1),
     min (p.eval a) (p.eval b) ≤ intervalBernsteinCoeff n p a b j ∧
       intervalBernsteinCoeff n p a b j ≤ max (p.eval a) (p.eval b)
@@ -670,6 +674,7 @@ section MonotoneCounterexample
 /-- Explicit cubic polynomial $p(t) = 1 - \frac{39}{10} t + \frac{171}{20} t^2 - \frac{133}{20} t^3$
 with Bernstein coefficients $\beta = (1, -3/10, 5/4, -1)$, demonstrating that a strictly monotone
 polynomial on $[0, 1]$ need not be tightly bounded by its Bernstein coefficients. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def monotoneCounterexamplePoly : ℝ[X] :=
   C 1 - C (39 / 10 : ℝ) * X + C (171 / 20 : ℝ) * X ^ 2 - C (133 / 20 : ℝ) * X ^ 3
 

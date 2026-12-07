@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2408.04984v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Analysis of anaerobic digestion model with two serial interconnected chemostats* by Thamer Hmidhi, Radhouane Fekih-Salem, and Jérôme Harmand (`arXiv:2408.04984v1`, compiled source `HFH-24-08-09.tex` lines 1–3086 up to `\end{document}` together with `HFH-Shared.tex`).
 
 ## Source & Attribution

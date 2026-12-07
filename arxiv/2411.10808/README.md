@@ -1,5 +1,7 @@
 # FISTA Iterates Converge Linearly for Denoiser-Driven Regularization
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the analytical convergence theory in **Arghya Sinha and Kunal N. Chaudhury**, *FISTA Iterates Converge Linearly for Denoiser-Driven Regularization* (`arXiv:2411.10808v1`).
 
 ## Formalization Notes

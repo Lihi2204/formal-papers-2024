@@ -80,7 +80,7 @@ periodic circle `AddCircle T` (`[Fact (0 < T)]`, normalized Haar measure `haarAd
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2408.02453v1`):
+* `main.tex` (`arXiv:2408.02453v3`):
   * Section 1, lines 51–54: boundary Hardy subspace $H^p(\mathbb{T}) \subseteq L^p(\mathbb{T})$ —
     `circleHardySubspace`, `mem_circleHardySubspace_iff`.
   * Section 1, lines 55–59 and 91: Riesz projection $P_+$ and co-analytic projection

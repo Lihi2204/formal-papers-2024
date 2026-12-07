@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antonio Padilla, Robert G. C. Smith,
-   "Smoothed asymptotics: from number theory to QFT", arXiv:2401.10981 (v1),
+   "Smoothed asymptotics: from number theory to QFT", arXiv:2401.10981 (v2),
    https://arxiv.org/abs/2401.10981. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,22 +33,24 @@ import TauCeti.RepresentationTheory.Spin.Structure
 /-!
 # Fermion Vacuum Polarisation and Generalised Ward Identities
 
-Formalizes Appendix A (`\label{AppendixA}`, `\eqref{Vacpolarisationfunct}`–`\eqref{VacpolILIreg}`)
-of Padilla and Smith (`arXiv:2401.10981v1`): 4D Dirac Clifford representation and trace
-identities, Feynman-parameter shift decomposition, regularized fermion vacuum polarisation
-`vacPolFermionReg`, exact gauge cancellation of the logarithmic $J_0$ transverse term, and the
-asymptotic Ward identities under `WuCond1 (-1) η₂ θ₂` under standard Lean axioms.
+Formalizes Appendix A (`QFT1PRDv1revised.tex`, lines 590–616) of Padilla and Smith
+(`arXiv:2401.10981v2`): 4D Dirac Clifford representation and trace identities
+(`minkowskiInnerℂ_comm`), Feynman-parameter shift decomposition, regularized fermion vacuum
+polarisation `vacPolFermionReg`, exact gauge cancellation of the logarithmic $J_0$ transverse term,
+and sufficiency of `WuCond1 (-1) η₂ θ₂` for the asymptotic Ward identities under standard Lean
+axioms (converse necessity, exact equivalences, and full-prefactor statements are in
+`VacuumPolarisationWard`).
 
 ## Source correspondence
 
-- `QFT1PRDv1revised.tex` (`arXiv:2401.10981v1`):
-  Appendix A (`\label{AppendixA}`, lines 590–616, `\eqref{Vacpolarisationfunct}`–
-  `\eqref{VacpolILIreg}`).
+- `QFT1PRDv1revised.tex` (`arXiv:2401.10981v2`):
+  Appendix A (lines 590–616).
 
 ## Formalization Notes
 
-`\eqref{VacpolILIreg}` corrects the third term in `\eqref{VacpolILI}` from $I_2(\mathcal{M})$ to
-$I_0(\mathcal{M})$, and in mostly-positive signature `(-, +, +, +)` the Feynman-shifted mass is
+The regularised vacuum-polarisation formula (line 603) corrects the third term in the
+ILI-decomposed formula (line 597) from $I_2(\mathcal{M})$ to $I_0(\mathcal{M})$, and in
+mostly-positive signature `(-, +, +, +)` the Feynman-shifted mass is
 `feynmanMassSq m p x = m ^ 2 + x * (1 - x) * PseudoEuclidean.minkowskiInner p p`.
 -/
 
@@ -352,7 +354,7 @@ theorem trace_gamma_mul4 {γ : Fin 4 → Matrix (Fin 4) (Fin 4) ℂ}
   linear_combination (1 / 2 : ℂ) * htr
 
 /-- Complexified Dirac trace identity for the fermion vacuum polarisation numerator in
-`\eqref{Vacpolarisationfunct}`. -/
+line 593. -/
 theorem trace_diracVacuumNumeratorℂ {γ : Fin 4 → Matrix (Fin 4) (Fin 4) ℂ}
     (hγ : IsDiracGamma γ) (m : ℂ) (k p : Fin 4 → ℂ) (μ ν : Fin 4) :
     Matrix.trace (γ μ * (diracSlashℂ γ k + m • 1) * γ ν *
@@ -389,7 +391,7 @@ theorem trace_diracVacuumNumeratorℂ {γ : Fin 4 → Matrix (Fin 4) (Fin 4) ℂ
     Pi.add_apply, mul_add, Finset.sum_add_distrib]; ring
 
 /-- Dirac trace identity for the fermion vacuum polarisation numerator in
-`\eqref{Vacpolarisationfunct}`. -/
+line 593. -/
 theorem trace_diracVacuumNumerator {γ : Fin 4 → Matrix (Fin 4) (Fin 4) ℂ}
     (hγ : IsDiracGamma γ) (m : ℝ) (k p : Fin 4 → ℝ) (μ ν : Fin 4) :
     Matrix.trace (γ μ * (diracSlash γ k + (m : ℂ) • 1) * γ ν *
@@ -581,7 +583,7 @@ end FeynmanParam
 section VacuumPolarisationWard
 
 /-- Feynman-parameter integrand of the $\eta$-regularized fermion vacuum polarisation tensor
-`\eqref{VacpolILIreg}`. -/
+line 603. -/
 noncomputable def vacPolFermionIntegrand (η₂ θ₂ η₀ : ℝ → ℝ) (Λ m : ℝ) (p : Fin 4 → ℝ)
     (μ ν : Fin 4) (x : ℝ) : ℂ :=
   Complex.I *
@@ -614,7 +616,7 @@ theorem vacPolFermionIntegrand_def :
                 minkowskiLower p μ * minkowskiLower p ν) *
               scalarILI 0 η₀ Λ (feynmanMassSq m p x) : ℝ) : ℂ)) := by rfl
 
-/-- Regularized fermion vacuum polarisation tensor `\eqref{VacpolILIreg}`. -/
+/-- Regularized fermion vacuum polarisation tensor line 603. -/
 noncomputable def vacPolFermionReg (η₂ θ₂ η₀ : ℝ → ℝ) (Λ m : ℝ) (p : Fin 4 → ℝ)
     (μ ν : Fin 4) : ℂ :=
   ∫ x in (0 : ℝ)..1, vacPolFermionIntegrand η₂ θ₂ η₀ Λ m p μ ν x
@@ -653,7 +655,8 @@ theorem feynmanMassSq_pos_of_nonneg {m : ℝ} (hm : m ≠ 0) {p : Fin 4 → ℝ}
   rw [feynmanMassSq_apply]
   linarith [sq_pos_of_ne_zero hm, mul_nonneg (mul_nonneg hx.1 (sub_nonneg.mpr hx.2)) hp]
 
-private lemma feynmanMassSq_bounds_of_subthreshold {m : ℝ} {p : Fin 4 → ℝ}
+/-- Subthreshold bounds on `feynmanMassSq m p x` for `x ∈ [0, 1]`. -/
+theorem feynmanMassSq_bounds_of_subthreshold {m : ℝ} {p : Fin 4 → ℝ}
     {x : ℝ} (hx : x ∈ Set.Icc (0 : ℝ) 1) :
     min (m ^ 2) (m ^ 2 + (1 / 4 : ℝ) * PseudoEuclidean.minkowskiInner p p) ≤
         feynmanMassSq m p x ∧
@@ -689,12 +692,6 @@ private lemma continuousOn_log_err {Λ c : ℝ} (hΛ : 0 < Λ) (hc : 0 < c) :
     ((continuousOn_const.mul continuousOn_id).pow 2)
     fun _ hx ↦ pow_ne_zero 2 (mul_pos hΛ hx).ne')) fun _ _ ↦ ne_of_gt (by positivity)
 
-private lemma continuousOn_abs_deriv_mul_log_err {η : ℝ → ℝ} (hη : IsHalfLineSchwartz η)
-    {Λ c : ℝ} (hΛ : 0 < Λ) (hc : 0 < c) :
-    ContinuousOn (fun x : ℝ ↦ |deriv η x| * Real.log (1 + c / (Λ * x) ^ 2)) (Ioi (0 : ℝ)) :=
-  ((hη.contDiff 2).continuous_deriv (by norm_num)).abs.continuousOn.mul
-    (continuousOn_log_err hΛ hc)
-
 private lemma integrableOn_deriv_mul_log_dom {η : ℝ → ℝ} (hη : IsHalfLineSchwartz η) (a : ℝ) :
     IntegrableOn (fun x : ℝ ↦ |deriv η x| * (a + 2 * |Real.log x|)) (Ioi (0 : ℝ)) := by
   have hd : IntegrableOn (deriv η) (Ioi (0 : ℝ)) := by
@@ -706,8 +703,10 @@ private lemma integrableOn_deriv_mul_log_dom {η : ℝ → ℝ} (hη : IsHalfLin
 private lemma integrableOn_abs_deriv_mul_log_err {η : ℝ → ℝ} (hη : IsHalfLineSchwartz η)
     {Λ c : ℝ} (hΛ : 0 < Λ) (hc : 0 < c) :
     IntegrableOn (fun x : ℝ ↦ |deriv η x| * Real.log (1 + c / (Λ * x) ^ 2)) (Ioi (0 : ℝ)) := by
+  have hcont := ((hη.contDiff 2).continuous_deriv (by norm_num)).abs.continuousOn.mul
+    (continuousOn_log_err hΛ hc)
   refine (integrableOn_deriv_mul_log_dom hη (Real.log (1 + c / Λ ^ 2) + c / Λ ^ 2)).mono'
-    ((continuousOn_abs_deriv_mul_log_err hη hΛ hc).aestronglyMeasurable measurableSet_Ioi) ?_
+    (hcont.aestronglyMeasurable measurableSet_Ioi) ?_
   filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx
   have hle := log_one_add_div_sq_le' (div_nonneg hc.le (sq_nonneg Λ)) hx
   rw [show c / (Λ * x) ^ 2 = (c / Λ ^ 2) / x ^ 2 by ring, Real.norm_eq_abs, abs_mul, abs_abs,
@@ -829,10 +828,12 @@ private lemma tendsto_integral_deriv_log_err {η : ℝ → ℝ} (hη : IsHalfLin
     Tendsto (fun Λ : ℝ ↦ ∫ x in Ioi (0 : ℝ), |deriv η x| * Real.log (1 + c₁ / (Λ * x) ^ 2))
       atTop (𝓝 0) := by
   have ht := MeasureTheory.tendsto_integral_filter_of_dominated_convergence
+    (F := fun Λ x ↦ |deriv η x| * Real.log (1 + c₁ / (Λ * x) ^ 2))
     (f := fun _ : ℝ ↦ (0 : ℝ))
     (bound := fun x : ℝ ↦ |deriv η x| * (Real.log (1 + c₁) + c₁ + 2 * |Real.log x|))
     ((eventually_gt_atTop (0 : ℝ)).mono fun _ hΛ ↦
-      (continuousOn_abs_deriv_mul_log_err hη hΛ hc₁).aestronglyMeasurable measurableSet_Ioi) ?_
+      (((hη.contDiff 2).continuous_deriv (by norm_num)).abs.continuousOn.mul
+        (continuousOn_log_err hΛ hc₁)).aestronglyMeasurable measurableSet_Ioi) ?_
     (integrableOn_deriv_mul_log_dom hη (Real.log (1 + c₁) + c₁)) ?_
   · simpa using ht
   · filter_upwards [eventually_ge_atTop (1 : ℝ)] with Λ hΛ
@@ -858,8 +859,9 @@ private lemma integrableOn_Ioi_pow_div_sq_add_sq (p : ℕ) (hp : p ≤ 2) {c : �
   have hcont : Continuous (fun r : ℝ ↦ r ^ p / (r ^ 2 + c) ^ 2) :=
     (continuous_pow p).div (((continuous_pow 2).add continuous_const).pow 2)
       fun _ ↦ pow_ne_zero 2 (by positivity)
-  have hIoc := (hcont.continuousOn.integrableOn_Icc (a := 0) (b := 1) (μ := volume)).mono_set
-    Ioc_subset_Icc_self
+  have hIoc :=
+    (hcont.continuousOn.integrableOn_Icc (a := 0) (b := 1) (μ := volume)).mono_set
+      Ioc_subset_Icc_self
   have hIoi : IntegrableOn (fun r : ℝ ↦ r ^ p / (r ^ 2 + c) ^ 2) (Ioi 1) := by
     refine (integrableOn_Ioi_rpow_of_lt (show (p : ℝ) - 4 < -1 by
       linarith [show (p : ℝ) ≤ 2 by exact_mod_cast hp]) zero_lt_one).mono'
@@ -891,21 +893,36 @@ private lemma integral_Ioi_r_div_sq_add_sq_eq {Msq : ℝ} (hM : 0 < Msq) :
     (integrableOn_Ioi_mul_r_div_sq_add_sq hM) hlim]
   dsimp [H]; rw [zero_pow (by norm_num), zero_add]; field_simp [hM.ne']; ring
 
-/-- Uniform-in-$M^2$ quadratic cancellation on $[c_0, c_1]$ under `WuCond1 (-1) η₂ θ₂`. -/
-theorem quadILI_uniform_tendsto_of_wuCond1 {η₂ θ₂ : ℝ → ℝ}
-    (hη : IsRegulator η₂) (hθ : IsRegulator θ₂) (hwu : WuCond1 (-1) η₂ θ₂)
-    {c₀ c₁ : ℝ} (hc₀ : 0 < c₀) (hc₀₁ : c₀ ≤ c₁) (μ ν : Fin 4) :
+/-- Reduction of $2 J_2^{\mu\nu}[\theta_2](M^2) - g^{\mu\nu} J_2[\eta_2](M^2)$ to
+$J_2[\tilde\theta_2](M^2) + M^2 J_0[\theta_2](M^2)$. -/
+theorem quadILI_tensor_eq_scalar {η₂ θ₂ : ℝ → ℝ}
+    (hη : IsHalfLineSchwartz η₂) (hθ : IsHalfLineSchwartz θ₂)
+    {Λ Msq : ℝ} (hΛ : 0 < Λ) (hM : 0 < Msq) (μ ν : Fin 4) :
+    2 * tensorILI2 (-1) θ₂ Λ Msq μ ν - minkowskiMetricInv μ ν * scalarILI (-1) η₂ Λ Msq =
+      -(1 / 2 : ℝ) * minkowskiMetricInv μ ν *
+        (scalarILI (-1) (tildeTheta (-1) η₂ θ₂) Λ Msq + Msq * scalarILI 0 θ₂ Λ Msq) := by
+  have htilde_ili : scalarILI (-1) (tildeTheta (-1) η₂ θ₂) Λ Msq =
+      2 * scalarILI (-1) η₂ Λ Msq - scalarILI (-1) θ₂ Λ Msq := by
+    rw [tildeTheta_neg_one, show (2 * η₂ - θ₂ : ℝ → ℝ) = (fun x ↦ 2 * η₂ x) - θ₂ from rfl,
+      scalarILI_sub (-1) (hη.smul 2) hθ hΛ hM, scalarILI_const_mul]
+  rw [tensorILI2_eq_scalarILI (-1) hθ hΛ hM μ ν, show (-1 + 1 : ℤ) = 0 from rfl, htilde_ili]; ring
+
+/-- Uniform-in-$M^2$ asymptotic expansion of $J_2[\tilde\theta_2](M^2) + M^2 J_0[\theta_2](M^2)$
+on $[c_0, c_1]$ without assuming `WuCond1 (-1) η₂ θ₂`. -/
+theorem quadILI_scalar_uniform_asymptotic {η₂ θ₂ : ℝ → ℝ}
+    (hη : IsRegulator η₂) (hθ : IsRegulator θ₂)
+    {c₀ c₁ : ℝ} (hc₀ : 0 < c₀) (hc₀₁ : c₀ ≤ c₁) :
     ∀ ε > 0, ∀ᶠ Λ : ℝ in atTop, ∀ Msq ∈ Set.Icc c₀ c₁,
-      |2 * tensorILI2 (-1) θ₂ Λ Msq μ ν - minkowskiMetricInv μ ν * scalarILI (-1) η₂ Λ Msq| ≤
-        ε := by
+      |(scalarILI (-1) (tildeTheta (-1) η₂ θ₂) Λ Msq + Msq * scalarILI 0 θ₂ Λ Msq) -
+          (1 / (8 * π ^ 2)) * (Λ ^ 2 * mellinMoment 1 (tildeTheta (-1) η₂ θ₂) +
+            2 * Msq * (gammaFinitePart θ₂ - gammaFinitePart η₂ - 1 / 4))| ≤ ε := by
   have hc₁ : 0 < c₁ := lt_of_lt_of_le hc₀ hc₀₁
-  obtain ⟨hm1, _⟩ := (wuCond1_neg_one_iff_mellinMoment hη hθ).mp hwu
   let tildeθ := tildeTheta (-1) η₂ θ₂
-  have htilde_eq : tildeθ = 2 * η₂ - θ₂ := tildeTheta_neg_one η₂ θ₂
   have htilde_reg : IsRegulator tildeθ := isRegulator_tildeTheta (by decide) hη hθ
-  have hgam_tilde : gammaFinitePart θ₂ - gammaFinitePart tildeθ = 1 / 2 := by
+  have hgam_tilde : gammaFinitePart θ₂ - gammaFinitePart tildeθ - 1 / 2 =
+      2 * (gammaFinitePart θ₂ - gammaFinitePart η₂ - 1 / 4) := by
     dsimp [tildeθ]
-    rw [gammaFinitePart_tildeTheta_neg_one hη.isHalfLineSchwartz hθ.isHalfLineSchwartz]; linarith
+    rw [gammaFinitePart_tildeTheta_neg_one hη.isHalfLineSchwartz hθ.isHalfLineSchwartz]; ring
   rcases hθ.isHalfLineSchwartz.decay_deriv 0 with ⟨D, _, hD_bd⟩
   let K₂ : ℝ := c₁ * D * ∫ r in Ioi (0 : ℝ), r ^ 2 / (r ^ 2 + c₀) ^ 2
   let E : ℝ → ℝ := fun Λ ↦ (c₁ / (8 * π ^ 2)) *
@@ -918,48 +935,39 @@ theorem quadILI_uniform_tendsto_of_wuCond1 {η₂ θ₂ : ℝ → ℝ}
       htilde_reg.isHalfLineSchwartz hc₁).const_mul (1 / 2 : ℝ))).add
       (tendsto_const_nhds.div_atTop tendsto_id)).const_mul (c₁ / (8 * π ^ 2))
   have hbd : ∀ᶠ Λ : ℝ in atTop, ∀ Msq ∈ Set.Icc c₀ c₁,
-      |2 * tensorILI2 (-1) θ₂ Λ Msq μ ν - minkowskiMetricInv μ ν * scalarILI (-1) η₂ Λ Msq| ≤
-        E Λ := by
+      |(scalarILI (-1) tildeθ Λ Msq + Msq * scalarILI 0 θ₂ Λ Msq) -
+          (1 / (8 * π ^ 2)) * (Λ ^ 2 * mellinMoment 1 tildeθ +
+            2 * Msq * (gammaFinitePart θ₂ - gammaFinitePart η₂ - 1 / 4))| ≤ E Λ := by
     filter_upwards [eventually_gt_atTop (0 : ℝ)] with Λ hΛ Msq hMsq
     have hM : 0 < Msq := lt_of_lt_of_le hc₀ hMsq.1
     set Iθ := ∫ r in Ioi (0 : ℝ), (r / (r ^ 2 + Msq)) * θ₂ (r / Λ)
     set Itilde := ∫ r in Ioi (0 : ℝ), (r / (r ^ 2 + Msq)) * tildeθ (r / Λ)
     set Jθ := ∫ r in Ioi (0 : ℝ), (Msq * r / (r ^ 2 + Msq) ^ 2) * θ₂ (r / Λ)
-    have hred : 2 * tensorILI2 (-1) θ₂ Λ Msq μ ν -
-          minkowskiMetricInv μ ν * scalarILI (-1) η₂ Λ Msq =
-        -(1 / 2 : ℝ) * minkowskiMetricInv μ ν *
-          (scalarILI (-1) tildeθ Λ Msq + Msq * scalarILI 0 θ₂ Λ Msq) := by
-      have htilde_ili : scalarILI (-1) tildeθ Λ Msq =
-          2 * scalarILI (-1) η₂ Λ Msq - scalarILI (-1) θ₂ Λ Msq := by
-        rw [htilde_eq, show (2 * η₂ - θ₂ : ℝ → ℝ) = (fun x ↦ 2 * η₂ x) - θ₂ from rfl,
-          scalarILI_sub (-1) (hη.isHalfLineSchwartz.smul 2) hθ.isHalfLineSchwartz hΛ hM,
-          scalarILI_const_mul]
-      rw [tensorILI2_eq_scalarILI (-1) hθ.isHalfLineSchwartz hΛ hM μ ν,
-        show (-1 + 1 : ℤ) = 0 from rfl, htilde_ili]; ring
-    have htilde_rad : scalarILI (-1) tildeθ Λ Msq = (1 / (8 * π ^ 2)) * (-Msq * Itilde) := by
+    have htilde_rad : scalarILI (-1) tildeθ Λ Msq =
+        (1 / (8 * π ^ 2)) * (Λ ^ 2 * mellinMoment 1 tildeθ - Msq * Itilde) := by
       have hint1 : IntegrableOn (fun r : ℝ ↦ r * tildeθ (r / Λ)) (Ioi (0 : ℝ)) := by
-        simpa [pow_one, zpow_zero, mul_one] using
-          integrableOn_Ioi_pow_mul_sq_add_zpow htilde_reg.isHalfLineSchwartz hΛ hM 1 0
-      have hsplit : (fun r : ℝ ↦ r ^ 3 * (r ^ 2 + Msq) ^ (-(2 + (-1 : ℤ))) * tildeθ (r / Λ)) =
-          fun r ↦ r * tildeθ (r / Λ) - Msq * ((r / (r ^ 2 + Msq)) * tildeθ (r / Λ)) := by
+        simpa using integrableOn_Ioi_pow_mul_sq_add_zpow htilde_reg.isHalfLineSchwartz hΛ hM 1 0
+      have hsplit :
+          (fun r : ℝ ↦ r ^ 3 * (r ^ 2 + Msq) ^ (-(2 + (-1 : ℤ))) * tildeθ (r / Λ)) =
+            fun r ↦ r * tildeθ (r / Λ) - Msq * ((r / (r ^ 2 + Msq)) * tildeθ (r / Λ)) := by
         funext r; rw [show (-(2 + (-1 : ℤ)) : ℤ) = -1 by norm_num, zpow_neg_one]
         field_simp [show r ^ 2 + Msq ≠ 0 by positivity]; ring
-      have hm_int : (∫ r in Ioi (0 : ℝ), r * tildeθ (r / Λ)) = 0 := by
+      have hm_int : (∫ r in Ioi (0 : ℝ), r * tildeθ (r / Λ)) = Λ ^ 2 * mellinMoment 1 tildeθ := by
         have hsub := integral_comp_mul_left_Ioi (fun y ↦ y * tildeθ y) 0 (inv_pos.mpr hΛ)
         have h1 : (∫ r in Ioi (0 : ℝ), r * tildeθ (r / Λ)) =
             Λ * ∫ r in Ioi (0 : ℝ), (Λ⁻¹ * r) * tildeθ (Λ⁻¹ * r) := by
           rw [← integral_const_mul]; exact setIntegral_congr_fun measurableSet_Ioi fun r _ ↦ by
             rw [div_eq_inv_mul, mul_assoc]; field_simp [hΛ.ne']
-        rw [h1, hsub, mul_zero, smul_eq_mul, show (∫ y in Ioi (0 : ℝ), y * tildeθ y) =
-            mellinMoment 1 tildeθ from setIntegral_congr_fun measurableSet_Ioi fun y _ ↦ by
-              rw [pow_one], htilde_eq, hm1, mul_zero, mul_zero]
+        have hm1 : (∫ y in Ioi (0 : ℝ), y * tildeθ y) = mellinMoment 1 tildeθ :=
+          setIntegral_congr_fun measurableSet_Ioi fun y _ ↦ by rw [pow_one]
+        rw [h1, hsub, mul_zero, smul_eq_mul, hm1]; field_simp [hΛ.ne']
       rw [scalarILI_eq_radial (-1) htilde_reg.isHalfLineSchwartz hΛ hM, hsplit, integral_sub hint1
         ((integrableOn_Ioi_r_div_sq_add_eta htilde_reg.isHalfLineSchwartz hΛ hM).const_mul Msq),
-        integral_const_mul, hm_int, zero_sub, neg_mul]
+        integral_const_mul, hm_int]
     have hint_main : IntegrableOn
         (fun r : ℝ ↦ (Msq * r / (r ^ 2 + Msq) ^ 2) * θ₂ (r / Λ)) (Ioi (0 : ℝ)) :=
-      IntegrableOn.congr_fun ((integrableOn_Ioi_pow_mul_sq_add_zpow hθ.isHalfLineSchwartz
-        hΛ hM 1 (-2)).const_mul Msq) (fun r _ ↦ by
+      IntegrableOn.congr_fun ((integrableOn_Ioi_pow_mul_sq_add_zpow hθ.isHalfLineSchwartz hΛ hM 1
+        (-2)).const_mul Msq) (fun r _ ↦ by
           rw [pow_one, show (-2 : ℤ) = -(2 : ℕ) by rfl, zpow_neg, zpow_natCast]; ring)
         measurableSet_Ioi
     have hθ_rad : Msq * scalarILI 0 θ₂ Λ Msq = (1 / (8 * π ^ 2)) * (Msq * Iθ - Msq * Jθ) := by
@@ -971,16 +979,16 @@ theorem quadILI_uniform_tendsto_of_wuCond1 {η₂ θ₂ : ℝ → ℝ}
       rw [scalarILI_eq_radial 0 hθ.isHalfLineSchwartz hΛ hM, hsplit,
         integral_sub (integrableOn_Ioi_r_div_sq_add_eta hθ.isHalfLineSchwartz hΛ hM) hint_main]
       ring
-    have herr1 : |Iθ - Itilde - 1 / 2| ≤
+    have herr1 : |Iθ - Itilde - (gammaFinitePart θ₂ - gammaFinitePart tildeθ)| ≤
         (1 / 2 : ℝ) * (∫ x in Ioi (0 : ℝ), |deriv θ₂ x| * Real.log (1 + c₁ / (Λ * x) ^ 2)) +
           (1 / 2 : ℝ) * (∫ x in Ioi (0 : ℝ), |deriv tildeθ x| *
             Real.log (1 + c₁ / (Λ * x) ^ 2)) := by
-      have hdiff : Iθ - Itilde - 1 / 2 =
+      have hdiff : Iθ - Itilde - (gammaFinitePart θ₂ - gammaFinitePart tildeθ) =
           -(1 / 2 : ℝ) * (∫ x in Ioi (0 : ℝ), deriv θ₂ x * Real.log (1 + Msq / (Λ * x) ^ 2)) +
             (1 / 2 : ℝ) * (∫ x in Ioi (0 : ℝ), deriv tildeθ x *
               Real.log (1 + Msq / (Λ * x) ^ 2)) := by
         linear_combination integral_Ioi_r_div_sq_add_sub_exact hθ hΛ hM -
-          integral_Ioi_r_div_sq_add_sub_exact htilde_reg hΛ hM + hgam_tilde
+          integral_Ioi_r_div_sq_add_sub_exact htilde_reg hΛ hM
       rw [hdiff]; refine (abs_add_le _ _).trans ?_
       simp only [abs_mul, abs_neg, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2)]
       gcongr
@@ -1014,23 +1022,42 @@ theorem quadILI_uniform_tendsto_of_wuCond1 {η₂ θ₂ : ℝ → ℝ}
         (setIntegral_mono_on hint_sub ((integrableOn_Ioi_pow_div_sq_add_sq 2 le_rfl
           hc₀).const_mul (c₁ * D / Λ)) measurableSet_Ioi hpt))
       rw [hdiff_int]; exact hnorm.trans_eq (by rw [integral_const_mul]; dsimp [K₂]; ring)
-    have hg_bd : |minkowskiMetricInv μ ν| ≤ 1 := by
-      simp only [minkowskiMetricInv_apply]
-      split_ifs <;> [fin_cases μ; norm_num] <;> norm_num [PseudoEuclidean.minkowski13Sign_def]
-    rw [hred, show scalarILI (-1) tildeθ Λ Msq + Msq * scalarILI 0 θ₂ Λ Msq =
-        (Msq / (8 * π ^ 2)) * ((Iθ - Itilde - 1 / 2) - (Jθ - 1 / 2)) by
-      rw [htilde_rad, hθ_rad]; ring, abs_mul, abs_mul, abs_neg,
-      abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2), abs_mul,
-      abs_of_nonneg (div_nonneg hM.le (by positivity))]
-    exact (mul_le_mul (by linarith : (1 / 2 : ℝ) * |minkowskiMetricInv μ ν| ≤ 1)
-      (by dsimp [E]; exact mul_le_mul (by gcongr; exact hMsq.2) ((abs_sub _ _).trans
-        (add_le_add herr1 herr2)) (abs_nonneg _) (by positivity))
-      (by positivity) (by norm_num)).trans_eq (one_mul _)
+    have hmain_eq : (scalarILI (-1) tildeθ Λ Msq + Msq * scalarILI 0 θ₂ Λ Msq) -
+        (1 / (8 * π ^ 2)) * (Λ ^ 2 * mellinMoment 1 tildeθ +
+          2 * Msq * (gammaFinitePart θ₂ - gammaFinitePart η₂ - 1 / 4)) =
+        (Msq / (8 * π ^ 2)) * ((Iθ - Itilde - (gammaFinitePart θ₂ - gammaFinitePart tildeθ)) -
+          (Jθ - 1 / 2)) := by
+      rw [htilde_rad, hθ_rad]; linear_combination (Msq / (8 * π ^ 2)) * hgam_tilde
+    rw [hmain_eq, abs_mul, abs_of_nonneg (div_nonneg hM.le (by positivity))]; dsimp [E]
+    exact mul_le_mul (by gcongr; exact hMsq.2) ((abs_sub _ _).trans (add_le_add herr1 herr2))
+      (abs_nonneg _) (by positivity)
   intro ε hε
   filter_upwards [hbd, (tendsto_order.1 hE_lim).2 ε hε] with Λ hΛ1 hΛE Msq hMsq
   exact (hΛ1 Msq hMsq).trans hΛE.le
 
-private lemma continuousOn_scalarILI_Ioi {α : ℤ} (hα : -2 ≤ α) {η : ℝ → ℝ}
+/-- Uniform-in-$M^2$ quadratic cancellation on $[c_0, c_1]$ under `WuCond1 (-1) η₂ θ₂`. -/
+theorem quadILI_uniform_tendsto_of_wuCond1 {η₂ θ₂ : ℝ → ℝ}
+    (hη : IsRegulator η₂) (hθ : IsRegulator θ₂) (hwu : WuCond1 (-1) η₂ θ₂)
+    {c₀ c₁ : ℝ} (hc₀ : 0 < c₀) (hc₀₁ : c₀ ≤ c₁) (μ ν : Fin 4) :
+    ∀ ε > 0, ∀ᶠ Λ : ℝ in atTop, ∀ Msq ∈ Set.Icc c₀ c₁,
+      |2 * tensorILI2 (-1) θ₂ Λ Msq μ ν - minkowskiMetricInv μ ν * scalarILI (-1) η₂ Λ Msq| ≤
+        ε := by
+  obtain ⟨hreg_m, hgam⟩ := (wuCond1_neg_one_iff hη hθ).mp hwu
+  have hm1 : mellinMoment 1 (tildeTheta (-1) η₂ θ₂) = 0 := ((isEnhancedOrder_iff 1 _).mp hreg_m).2
+  have hg_bd : |minkowskiMetricInv μ ν| ≤ 1 := by
+    simp only [minkowskiMetricInv_apply]
+    split_ifs <;> [fin_cases μ; norm_num] <;> norm_num [PseudoEuclidean.minkowski13Sign_def]
+  intro ε hε; filter_upwards [eventually_gt_atTop (0 : ℝ),
+    quadILI_scalar_uniform_asymptotic hη hθ hc₀ hc₀₁ ε hε] with Λ hΛ hbd Msq hMsq
+  have hM := lt_of_lt_of_le hc₀ hMsq.1
+  have hMbd := hbd Msq hMsq
+  simp only [hm1, hgam, sub_self, mul_zero, add_zero, sub_zero] at hMbd
+  rw [quadILI_tensor_eq_scalar hη.isHalfLineSchwartz hθ.isHalfLineSchwartz hΛ hM μ ν,
+    abs_mul, abs_mul, abs_neg, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2)]
+  exact (mul_le_mul (by linarith) hMbd (abs_nonneg _) (by norm_num)).trans_eq (one_mul _)
+
+/-- Continuity of `scalarILI α η Λ` on compact positive intervals `[c₀, c₁]`. -/
+theorem continuousOn_scalarILI_Ioi {α : ℤ} (hα : -2 ≤ α) {η : ℝ → ℝ}
     (hη : IsHalfLineSchwartz η) {Λ : ℝ} (hΛ : 0 < Λ) {c₀ c₁ : ℝ}
     (hc₀ : 0 < c₀) (_hc₀₁ : c₀ ≤ c₁) :
     ContinuousOn (fun Msq : ℝ ↦ scalarILI α η Λ Msq) (Set.Icc c₀ c₁) := by
@@ -1081,8 +1108,7 @@ private lemma flipCoordIso_apply (μ i : Fin 4) (q : EuclideanSpace ℝ (Fin 4))
 theorem integral_euclid_coord_mul_radial (F : ℝ → ℝ) (μ : Fin 4) :
     (∫ k : EuclideanSpace ℝ (Fin 4), k μ * F ‖k‖) = 0 := by
   have h0 := ((flipCoordIso μ).measurePreserving.integral_comp
-    (flipCoordIso μ).toHomeomorph.measurableEmbedding
-    (fun k : EuclideanSpace ℝ (Fin 4) ↦ k μ * F ‖k‖)).symm
+    (flipCoordIso μ).toHomeomorph.measurableEmbedding (fun k ↦ k μ * F ‖k‖)).symm
   have h1 : (∫ k, (flipCoordIso μ k) μ * F ‖flipCoordIso μ k‖) =
       -(∫ k : EuclideanSpace ℝ (Fin 4), k μ * F ‖k‖) := by
     rw [← integral_neg]; refine integral_congr_ae (.of_forall fun k ↦ ?_)
@@ -1102,7 +1128,7 @@ theorem wickTensorILI2_im_eq_zero (α : ℤ) {η : ℝ → ℝ} (hη : IsHalfLin
   rw [wickTensorILI2_eq_tensorILI2 α hη hΛ hM μ ν, Complex.ofReal_im]
 
 /-- Regularized Wick-rotated, Feynman-parameterized, shifted Dirac-trace integrand of
-`\eqref{Vacpolarisationfunct}`, normalized by `1 / 4`. -/
+line 593, normalized by `1 / 4`. -/
 noncomputable def vacPolWickShiftIntegrand (γ : Fin 4 → Matrix (Fin 4) (Fin 4) ℂ)
     (η : ℝ → ℝ) (Λ m : ℝ) (p : Fin 4 → ℝ) (μ ν : Fin 4) (x : ℝ)
     (q : EuclideanSpace ℝ (Fin 4)) : ℂ :=
@@ -1244,7 +1270,7 @@ private lemma integrable_and_integral_coord_mul {η : ℝ → ℝ} (hη : IsHalf
     Complex.ofReal_zero, mul_zero]
 
 /-- Equivalence between the Wick-rotated Feynman-parameterized shifted fermion loop integral
-`\eqref{Vacpolarisationfunct}` and `vacPolFermionReg`. -/
+line 593 and `vacPolFermionReg`. -/
 theorem vacPolFermionReg_eq_wickShiftLoopIntegral
     {γ : Fin 4 → Matrix (Fin 4) (Fin 4) ℂ} (hγ : IsDiracGamma γ)
     {η : ℝ → ℝ} (hη : IsHalfLineSchwartz η) {Λ : ℝ} (hΛ : 0 < Λ)
@@ -1341,7 +1367,8 @@ theorem vacPolFermionReg_eq_wickShiftLoopIntegral
   rw [hq_sum, mul_add, mul_sub, mul_assoc Complex.I, mul_assoc Complex.I, mul_assoc Complex.I,
     hev1, hev2, hev3, vacPolFermionIntegrand_apply]; push_cast; ring
 
-private lemma intervalIntegrable_vacPolFermionIntegrand {η₂ θ₂ η₀ : ℝ → ℝ}
+/-- Interval integrability of `vacPolFermionIntegrand` on `[0, 1]` under subthreshold kinematics. -/
+theorem intervalIntegrable_vacPolFermionIntegrand {η₂ θ₂ η₀ : ℝ → ℝ}
     (hη₂ : IsHalfLineSchwartz η₂) (hθ₂ : IsHalfLineSchwartz θ₂) (hη₀ : IsHalfLineSchwartz η₀)
     {Λ : ℝ} (hΛ : 0 < Λ) {m : ℝ} (hm : m ≠ 0) {p : Fin 4 → ℝ}
     (hp : 0 < m ^ 2 + (1 / 4 : ℝ) * PseudoEuclidean.minkowskiInner p p) (μ ν : Fin 4) :
@@ -1350,18 +1377,16 @@ private lemma intervalIntegrable_vacPolFermionIntegrand {η₂ θ₂ η₀ : ℝ
   have hc₀ : 0 < c₀ := lt_min (sq_pos_of_ne_zero hm) hp
   have hM_cont : Continuous (feynmanMassSq m p) := continuous_const.add
     ((continuous_id.mul (continuous_const.sub continuous_id)).mul continuous_const)
-  have hM_maps : Set.MapsTo (feynmanMassSq m p) (Set.Icc 0 1) (Set.Icc c₀
-      (max (m ^ 2) (m ^ 2 + (1 / 4 : ℝ) * PseudoEuclidean.minkowskiInner p p))) :=
-    fun _ hx ↦ feynmanMassSq_bounds_of_subthreshold hx
   have hc_sc : ∀ {α : ℤ} {f : ℝ → ℝ}, -2 ≤ α → IsHalfLineSchwartz f →
       ContinuousOn (fun x ↦ scalarILI α f Λ (feynmanMassSq m p x)) (Set.Icc 0 1) :=
     fun hα hf ↦ (continuousOn_scalarILI_Ioi hα hf hΛ hc₀ min_le_max).comp hM_cont.continuousOn
-      hM_maps
+      fun _ hx ↦ feynmanMassSq_bounds_of_subthreshold hx
   have hc_t2 :
       ContinuousOn (fun x ↦ tensorILI2 (-1) θ₂ Λ (feynmanMassSq m p x) μ ν) (Set.Icc 0 1) :=
     ContinuousOn.congr ((continuousOn_const (c := (1 / 4 : ℝ) * minkowskiMetricInv μ ν)).mul
       ((hc_sc (by decide) hθ₂).sub (hM_cont.continuousOn.mul (hc_sc (by decide) hθ₂))))
-      fun x hx ↦ tensorILI2_eq_scalarILI (-1) hθ₂ hΛ (lt_of_lt_of_le hc₀ (hM_maps hx).1) μ ν
+      fun x hx ↦ tensorILI2_eq_scalarILI (-1) hθ₂ hΛ
+        (lt_of_lt_of_le hc₀ (feynmanMassSq_bounds_of_subthreshold hx).1) μ ν
   refine ContinuousOn.intervalIntegrable ?_; rw [Set.uIcc_of_le zero_le_one]
   exact continuousOn_const.mul (Complex.continuous_ofReal.comp_continuousOn
     (((continuousOn_const.mul hc_t2).sub (continuousOn_const.mul (hc_sc (by decide) hη₂))).add
@@ -1369,16 +1394,15 @@ private lemma intervalIntegrable_vacPolFermionIntegrand {η₂ θ₂ η₀ : ℝ
         (continuousOn_const.sub continuousOn_id)).mul continuousOn_const).mul
         (hc_sc (by decide) hη₀))))
 
-private lemma vacPolFermionReg_symm (η₂ θ₂ η₀ : ℝ → ℝ) (Λ m : ℝ) (p : Fin 4 → ℝ)
-    (μ ν : Fin 4) :
+/-- Symmetry $\Pi^{(f)}_{\mu\nu} = \Pi^{(f)}_{\nu\mu}$ of `vacPolFermionReg`. -/
+theorem vacPolFermionReg_symm (η₂ θ₂ η₀ : ℝ → ℝ) (Λ m : ℝ) (p : Fin 4 → ℝ) (μ ν : Fin 4) :
     vacPolFermionReg η₂ θ₂ η₀ Λ m p μ ν = vacPolFermionReg η₂ θ₂ η₀ Λ m p ν μ := by
   simp only [vacPolFermionReg_apply, vacPolFermionIntegrand_apply]
   refine intervalIntegral.integral_congr fun x _ ↦ ?_
   rw [show tensorILI2 (-1) θ₂ Λ (feynmanMassSq m p x) μ ν =
       tensorILI2 (-1) θ₂ Λ (feynmanMassSq m p x) ν μ by
-    simp only [tensorILI2_apply, wickTensorILI2_def]; congr 2
-    exact integral_congr_ae (.of_forall fun k ↦ by ring),
-    minkowskiMetricInv_symm μ ν, mul_comm (minkowskiLower p μ) (minkowskiLower p ν)]
+    simp only [tensorILI2_apply, wickTensorILI2_def]; congr 2; exact integral_congr_ae (.of_forall
+      fun _ ↦ by ring), minkowskiMetricInv_symm μ ν, mul_comm (minkowskiLower p μ)]
 
 /-- Asymptotic left generalised Ward identity $\sum_\mu p^\mu \Pi^{(f)}_{\mu\nu}(p) \to 0$. -/
 theorem vacPolFermionReg_ward_left {η₂ θ₂ η₀ : ℝ → ℝ}
@@ -1409,34 +1433,28 @@ theorem vacPolFermionReg_ward_left {η₂ θ₂ η₀ : ℝ → ℝ}
     intro x
     simp only [vacPolFermionIntegrand_apply, mul_left_comm _ Complex.I, ← Complex.ofReal_mul]
     rw [← Finset.mul_sum, ← Complex.ofReal_sum]; congr 2
-    calc ∑ μ : Fin 4, p μ * (2 * tensorILI2 (-1) θ₂ Λ (feynmanMassSq m p x) μ ν -
-          minkowskiMetricInv μ ν * scalarILI (-1) η₂ Λ (feynmanMassSq m p x) +
-          2 * x * (1 - x) * (PseudoEuclidean.minkowskiInner p p * minkowskiMetricInv μ ν -
-            minkowskiLower p μ * minkowskiLower p ν) *
-            scalarILI 0 η₀ Λ (feynmanMassSq m p x))
-        = (∑ μ : Fin 4, p μ * (2 * tensorILI2 (-1) θ₂ Λ (feynmanMassSq m p x) μ ν -
-            minkowskiMetricInv μ ν * scalarILI (-1) η₂ Λ (feynmanMassSq m p x))) +
-          (∑ μ : Fin 4, p μ * (PseudoEuclidean.minkowskiInner p p * minkowskiMetricInv μ ν -
-            minkowskiLower p μ * minkowskiLower p ν)) *
-            (2 * x * (1 - x) * scalarILI 0 η₀ Λ (feynmanMassSq m p x)) := by
-            rw [Finset.sum_mul, ← Finset.sum_add_distrib]
-            exact Finset.sum_congr rfl fun _ _ ↦ by ring
-      _ = _ := by rw [transverse_projector_contract_left, zero_mul, add_zero]
+    have htr : (∑ μ : Fin 4, p μ * (PseudoEuclidean.minkowskiInner p p * minkowskiMetricInv μ ν -
+        minkowskiLower p μ * minkowskiLower p ν)) *
+        (2 * x * (1 - x) * scalarILI 0 η₀ Λ (feynmanMassSq m p x)) = 0 := by
+      rw [transverse_projector_contract_left, zero_mul]
+    symm; rw [← add_zero (∑ μ : Fin 4, _), ← htr, Finset.sum_mul, ← Finset.sum_add_distrib]
+    exact Finset.sum_congr rfl fun _ _ ↦ by ring
   rw [hsum_eq, dist_zero_right]
   have hpt : ∀ x ∈ Set.Icc (0 : ℝ) 1,
       ‖∑ μ : Fin 4, (p μ : ℂ) * vacPolFermionIntegrand η₂ θ₂ η₀ Λ m p μ ν x‖ ≤ Pnorm * δ := by
     intro x hx
     rw [hcancel x, norm_mul, Complex.norm_I, one_mul, Complex.norm_real, Real.norm_eq_abs]
-    have hM := feynmanMassSq_bounds_of_subthreshold (m := m) (p := p) hx
-    refine (Finset.abs_sum_le_sum_abs _ _).trans ((Finset.sum_le_sum fun μ _ ↦ ?_).trans_eq
-      (Finset.sum_mul ..).symm)
-    rw [abs_mul]; exact mul_le_mul_of_nonneg_left (hΛ_bd μ _ hM) (abs_nonneg _)
+    refine (Finset.abs_sum_le_sum_abs _ _).trans
+      ((Finset.sum_le_sum fun μ _ ↦ ?_).trans_eq (Finset.sum_mul ..).symm)
+    rw [abs_mul]; exact mul_le_mul_of_nonneg_left
+      (hΛ_bd μ _ (feynmanMassSq_bounds_of_subthreshold hx)) (abs_nonneg _)
   have hmono : (∫ x in (0 : ℝ)..1,
       ‖∑ μ : Fin 4, (p μ : ℂ) * vacPolFermionIntegrand η₂ θ₂ η₀ Λ m p μ ν x‖) ≤ Pnorm * δ :=
-    (intervalIntegral.integral_mono_on zero_le_one ((IntervalIntegrable.sum Finset.univ
-      fun μ _ ↦ hint_fn μ).norm) intervalIntegrable_const hpt).trans_eq (by simp)
-  have hP_pos : 0 < Pnorm + 1 := by positivity
+    (intervalIntegral.integral_mono_on zero_le_one
+      ((IntervalIntegrable.sum Finset.univ fun μ _ ↦ hint_fn μ).norm)
+      (intervalIntegrable_const (c := Pnorm * δ)) hpt).trans_eq (by simp)
   have hfinal : Pnorm * δ < ε := by
+    have : 0 < Pnorm + 1 := by positivity
     nlinarith [mul_le_mul_of_nonneg_right (by linarith : Pnorm ≤ Pnorm + 1)
       (by positivity : 0 ≤ δ), show (Pnorm + 1) * δ = ε / 4 by dsimp [δ]; field_simp]
   exact (intervalIntegral.norm_integral_le_integral_norm zero_le_one).trans_lt
@@ -1450,8 +1468,8 @@ theorem vacPolFermionReg_ward_right {η₂ θ₂ η₀ : ℝ → ℝ}
     Tendsto (fun Λ : ℝ ↦ ∑ ν : Fin 4, vacPolFermionReg η₂ θ₂ η₀ Λ m p μ ν * (p ν : ℂ))
       atTop (𝓝 0) := by
   have heq : (fun Λ : ℝ ↦ ∑ ν : Fin 4, vacPolFermionReg η₂ θ₂ η₀ Λ m p μ ν * (p ν : ℂ)) =
-      fun Λ ↦ ∑ ν : Fin 4, (p ν : ℂ) * vacPolFermionReg η₂ θ₂ η₀ Λ m p ν μ := by
-    funext Λ; exact Finset.sum_congr rfl fun ν _ ↦ by rw [vacPolFermionReg_symm, mul_comm]
+      fun Λ ↦ ∑ ν : Fin 4, (p ν : ℂ) * vacPolFermionReg η₂ θ₂ η₀ Λ m p ν μ :=
+    funext fun Λ ↦ Finset.sum_congr rfl fun ν _ ↦ by rw [vacPolFermionReg_symm, mul_comm]
   rw [heq]; exact vacPolFermionReg_ward_left hη₂ hθ₂ hη₀ hwu hm hp μ
 
 /-- Non-vacuity witness for the asymptotic Ward identities of `vacPolFermionReg`. -/
@@ -1465,10 +1483,9 @@ theorem exists_vacPolFermionReg_ward :
           ∑ ν : Fin 4, vacPolFermionReg η₂ θ₂ η₀ Λ m p μ ν * (p ν : ℂ)) atTop (𝓝 0)) := by
   obtain ⟨η₁, hη₁⟩ := exists_isEnhancedOrder_one
   obtain ⟨hreg, _⟩ := (isEnhancedOrder_iff 1 η₁).mp hη₁
-  let θ₂ := rescaledRegulator η₁ (Real.exp (-1 / 4))
+  let θ₂ := rescaledRegulator η₁ (Real.exp (-1 / 4)); let p : Fin 4 → ℝ := ![0, 1, 0, 0]
   have hθ₂ : IsRegulator θ₂ := isRegulator_rescaledRegulator hreg (Real.exp_pos _)
-  have hwu : WuCond1 (-1) η₁ θ₂ := wuCond1_rescaledSolution hη₁ (-1) le_rfl
-  let p : Fin 4 → ℝ := ![0, 1, 0, 0]
+  have hwu := wuCond1_rescaledSolution hη₁ (-1) le_rfl
   have hp0 : 0 < 1 ^ 2 + (1 / 4 : ℝ) * PseudoEuclidean.minkowskiInner p p := by
     simp [PseudoEuclidean.minkowskiInner_apply, p]; norm_num
   exact ⟨η₁, θ₂, η₁, 1, p, hreg, hθ₂, hreg, hwu, one_ne_zero,

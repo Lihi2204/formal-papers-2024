@@ -1,5 +1,7 @@
 # Formalization of *The Free Product of $q$-Matroids*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Gianira N. Alfarano, Eimear Byrne, and Andrew Fulcher,
 *The Free Product of $q$-Matroids* (`arXiv:2412.13025`, *The Electronic Journal of Combinatorics*,
 2025, DOI `10.37236/13647`).
@@ -9,7 +11,7 @@ Lean 4 formalization of Gianira N. Alfarano, Eimear Byrne, and Andrew Fulcher,
 - **Title**: *The Free Product of $q$-Matroids*
 - **Author(s)**: Gianira N. Alfarano, Eimear Byrne, Andrew Fulcher
 - **Copyright**: Copyright © 2025 Gianira N. Alfarano, Eimear Byrne, Andrew Fulcher (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2412.13025 (`arXiv:2412.13025`); DOI: https://doi.org/10.37236/13647; The Electronic Journal of Combinatorics
+- **Source**: https://arxiv.org/abs/2412.13025 (`arXiv:2412.13025v1`); DOI: https://doi.org/10.37236/13647; The Electronic Journal of Combinatorics
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

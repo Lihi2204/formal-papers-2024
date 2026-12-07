@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohamed Elfiatoure, Mohammadali Mohammadi,
    Hien Quoc Ngo, Hyundong Shin, Michail Matthaiou, "Multiple-Target Detection in Cell-Free
-   Massive MIMO-Assisted ISAC", arXiv:2404.17263 (v1), https://arxiv.org/abs/2404.17263.
+   Massive MIMO-Assisted ISAC", arXiv:2404.17263 (v2), https://arxiv.org/abs/2404.17263.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ import TauCeti.Probability.Distributions.Gaussian.ProperComplex.Affine
 
 Exact proper complex Gaussian laws and joint mutual independence for `despreadNoise`, MMSE
 channel estimates `gHat`, estimation errors `gTilde`, and stacked strong-UE normalized matrix
-`normalizedEstimateMatrix` under `uplinkPilotMeasure` (`arXiv:2404.17263v1`, Section II-A).
+`normalizedEstimateMatrix` under `uplinkPilotMeasure` (`arXiv:2404.17263v2`, Section II-A).
 
 ## Formalization Notes
 

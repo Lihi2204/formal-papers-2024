@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuki Nishimura, Tsubasa Takagi, "Complete
-   and Terminating Tableau Calculus for Undirected Graph", arXiv:2405.09162 (v1),
-   https://arxiv.org/abs/2405.09162v1. Original paper copyright (c) 2024 the author(s), licensed
+   and Terminating Tableau Calculus for Undirected Graph", arXiv:2405.09162 (v3),
+   https://arxiv.org/abs/2405.09162v3. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -56,7 +56,7 @@ repaired calculus `IBStep`.
 
 ## Formalization notes
 
-- In `main.tex` (Section 3.1, lines 328–332, `arXiv:2405.09162v1`),
+- In `main.tex` (Section 3.1, lines 328–332, `arXiv:2405.09162v3`),
   the rule $[\square_{\mathit{sym}}]$ is displayed with premise $@_i \square \varphi$ (defined as
   $\neg \diamondsuit \neg \varphi$) and conclusion $@_j \varphi$, whereas the completeness proof
   (Lemma `lemmodelexistIB`, line 659) applies $[\square_{\mathit{sym}}]$ to general negated-diamond

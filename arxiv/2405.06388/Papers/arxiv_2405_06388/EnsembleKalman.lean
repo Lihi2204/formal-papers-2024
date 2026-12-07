@@ -64,51 +64,49 @@ one torsional mode).
 
 ## Source correspondence
 
-All references below correspond to compiled sections and labels in
+All references below correspond to compiled sections and equations in
 `numerical_methods.tex` (`arXiv:2405.06388v1`):
 
-- Section 3.1 (`\label{sec:lsq}`, line 16):
+- Section 3.1 (line 16):
   noiseless least-squares cost `leastSquaresCost` and unique neighborhood minimizer under local
   injectivity (`unique_isMinOn_leastSquaresCost_of_injOn`).
-- Section 3.1 (lines 27–32):
+- Section 3.1 (Eq. (3.2), lines 27–32):
   multiplicative Gaussian noise law `map_multNoisyObs_eq_gaussianReal`, Gaussian likelihood
   `multNoiseLikelihood`, printed cost `paperApproxCost`, exact negative log-likelihood cost
   `repairedMleCost`, equivalence `isMaxOn_multNoiseLikelihood_iff_isMinOn_repairedMleCost`, and
   noise-level scaling bound `mle_rayleigh_noiseless_consistency`.
-- Section 3.2 (`\label{sec:EKI}`, lines 45–73, 86–88):
+- Section 3.2 (lines 45–73, 86–88):
   ensemble mean `ensembleMean`, sample covariances `sampleCovGG`, `sampleCovPG`, `sampleCovPP`,
   diagonal multiplicative noise covariance `multNoiseCov`, single-step and multi-step updates
   `ekiStep` and `ekiTrajectory`, and initial-ensemble subspace invariance `ensembleSpan_ekiStep_le`
   and `ekiTrajectory_mem_ensembleSpan`.
-- Section 3.2 (`\label{eq:EKI_mean}`, lines 74–87):
+- Section 3.2 (Eq. (3.3), lines 74–87):
   weighted quadratic norm `weightedNormSq`, Tikhonov functional `ekiTikhonovObjective`, posterior
   mean and covariance updates `ekiTikhonovMeanStep` and `ekiTikhonovCovStep`, unique global and
   rank-deficient subspace variational optimality (`unique_isMinOn_ekiTikhonovObjective_univ`,
   `unique_isMinOn_ekiTikhonovObjective_range`), and sample/population linearized moment bridges
   (`ensembleMean_ekiStep_linearized`, `ekiPopulationMean_and_cov_linearized`).
-- Section 3.2 (lines 90–101) and Section 4.3 (line 313):
+- Section 3.2 (Eq. (3.5), lines 90–101) and Section 4.3 (line 313):
   noiseless stopping criteria `ekiRelChange`, `SatisfiesNoiselessStopping`, discrepancy principle
   `SatisfiesDiscrepancyPrinciple`, and parameter relative error `paramRelError` ($E_r$).
 
 ## Formalization Notes
 
-Two typographical discrepancies in `numerical_methods.tex`
-(`arXiv:2405.06388v1`) are documented with both exact counterexamples and sharp repaired theorems:
+Three clarifications and typographical repairs for `numerical_methods.tex`
+(`arXiv:2405.06388v1`) are documented with exact counterexamples and sharp theorems:
 
-1. **Missing factor of $2$ in the denominator of `\label{eq:minimisation_approx}` (line 29)**:
+1. **Missing factor of $2$ in the denominator of Eq. (3.2) (line 29)**:
    For independent observations $\Lambda_i^\delta \mid \Lambda_i \sim \mathcal{N}(\Lambda_i,
    \Lambda_i^2 \delta^2)$ with $\Lambda_i = f(\mathbf{p})_i > 0$ and $\delta > 0$, the negative
    log-likelihood equals $\sum_{i=1}^N \left(\frac{(f(\mathbf{p})_i - \Lambda_i^\delta)^2}{2
    f(\mathbf{p})_i^2 \delta^2} + \log f(\mathbf{p})_i\right) + \frac{N}{2}\log(2\pi\delta^2)$
-   (`neg_log_multNoiseLikelihood`), whereas `\label{eq:minimisation_approx}` omits the factor
-   $2$ in the denominator of the quadratic term. On linear Rayleigh-quotient eigenvalue scalings
-   $f(\mathbf{p})_i = c_i p_0$ ($c_i > 0$),
-   `not_isMaxOn_multNoiseLikelihood_of_isMinOn_paperApproxCost` and
+   (`neg_log_multNoiseLikelihood`), whereas Eq. (3.2) omits the factor $2$ in the denominator of
+   the quadratic term. On linear Rayleigh-quotient eigenvalue scalings $f(\mathbf{p})_i = c_i p_0$
+   ($c_i > 0$), `not_isMaxOn_multNoiseLikelihood_of_isMinOn_paperApproxCost` and
    `rotor_five_seven_paperApproxCost_not_mle` prove that no minimizer of `paperApproxCost`
    maximizes `multNoiseLikelihood`.
-2. **Misplaced prefactor $\frac{1}{2}$ outside $\mathrm{argmin}$ in `\label{eq:EKI_mean}`
-   (line 78)**:
-   The first line of `\label{eq:EKI_mean}` writes
+2. **Misplaced prefactor $\frac{1}{2}$ outside $\mathrm{argmin}$ in Eq. (3.3) (line 78)**:
+   The first line of Eq. (3.3) writes
    $m_{n+1} = \frac{1}{2}\mathrm{argmin}_{\mathbf{p} \in S_0}\{\dots\}$, placing $\frac{1}{2}$
    outside $\mathrm{argmin}$ rather than inside the objective functional. Multiplying the
    objective by $\frac{1}{2}$ leaves its unique minimizer equal to the Kalman update
@@ -116,9 +114,17 @@ Two typographical discrepancies in `numerical_methods.tex`
    $\frac{1}{2}$ disagrees whenever $\bm{\Lambda}^\delta = f_n$ and $m_n \neq 0$
    (`half_minimizer_ne_ekiTikhonovMeanStep`,
    `rotor_five_seven_half_minimizer_ne_ekiTikhonovMeanStep`).
+3. **Discrepancy-principle noise vector and noiseless variance convention (Section 3.2, lines
+   94–100)**:
+   Eq. (3.5) writes $\|\Gamma^{-1/2}\bm{\zeta}\|$ on the right-hand side; since $\Gamma =
+   \mathrm{diag}(\Lambda_i^2\delta^2)$ scales with $\Lambda_i$, `SatisfiesDiscrepancyPrinciple`
+   parameterizes the noise residual vector explicitly as `noiseVec` (matching
+   $\bm{\Lambda}^\delta - \bm{\Lambda}$ in `satisfiesDiscrepancyPrinciple_true_param`), and
+   `ekiNormalizedSpreadVar` uses the sample $(J - 1)^{-1}$ normalization for the relative spread
+   variance.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Matrix Filter Topology
 open scoped BigOperators NNReal
@@ -134,7 +140,7 @@ def leastSquaresCost {d N : ℕ} (f : (Fin d → ℝ) → (Fin N → ℝ))
 /-- Definitional unfolding of `leastSquaresCost f Λ p`. -/
 lemma leastSquaresCost_def {d N : ℕ} (f : (Fin d → ℝ) → (Fin N → ℝ))
     (Λ : Fin N → ℝ) (p : Fin d → ℝ) :
-    leastSquaresCost f Λ p = ∑ i : Fin N, (f p i - Λ i) ^ 2 := rfl
+    leastSquaresCost f Λ p = ∑ i : Fin N, (f p i - Λ i) ^ 2 := by rfl
 /-- At exact noise-free spectral data `Λ = f p`, the least-squares cost vanishes. -/
 @[simp, grind =] lemma leastSquaresCost_self {d N : ℕ} (f : (Fin d → ℝ) → (Fin N → ℝ))
     (p : Fin d → ℝ) : leastSquaresCost f (f p) p = 0 := by simp [leastSquaresCost]
@@ -174,7 +180,7 @@ theorem unique_isMinOn_leastSquaresCost_of_injOn {d N : ℕ}
 /-- Multiplicative noisy spectral measurement $\Lambda^\delta = (1 + \zeta)\Lambda$. -/
 def multNoisyObs (Λ ζ : ℝ) : ℝ := (1 + ζ) * Λ
 /-- Definitional unfolding of `multNoisyObs Λ ζ`. -/
-lemma multNoisyObs_def (Λ ζ : ℝ) : multNoisyObs Λ ζ = (1 + ζ) * Λ := rfl
+lemma multNoisyObs_def (Λ ζ : ℝ) : multNoisyObs Λ ζ = (1 + ζ) * Λ := by rfl
 /-- Zero multiplicative noise perturbation leaves the clean eigenvalue unchanged. -/
 @[simp, grind =] lemma multNoisyObs_zero (Λ : ℝ) : multNoisyObs Λ 0 = Λ := by simp [multNoisyObs]
 /-- Additive-perturbation form $(1 + \zeta)\Lambda = \Lambda + \Lambda\zeta$ of `multNoisyObs`. -/
@@ -211,7 +217,7 @@ lemma multNoiseLikelihood_def {d N : ℕ} (f : (Fin d → ℝ) → (Fin N → �
     (δ : ℝ) (Λδ : Fin N → ℝ) (p : Fin d → ℝ) :
     multNoiseLikelihood f δ Λδ p =
       ∏ i : Fin N, gaussianPDFReal (f p i)
-        ⟨(f p i) ^ 2 * δ ^ 2, mul_nonneg (sq_nonneg _) (sq_nonneg _)⟩ (Λδ i) := rfl
+        ⟨(f p i) ^ 2 * δ ^ 2, mul_nonneg (sq_nonneg _) (sq_nonneg _)⟩ (Λδ i) := by rfl
 /-- Printed approximate noisy cost functional omitting the factor $2$ in the denominator. -/
 noncomputable def paperApproxCost {d N : ℕ} (f : (Fin d → ℝ) → (Fin N → ℝ))
     (δ : ℝ) (Λδ : Fin N → ℝ) (p : Fin d → ℝ) : ℝ :=
@@ -220,7 +226,7 @@ noncomputable def paperApproxCost {d N : ℕ} (f : (Fin d → ℝ) → (Fin N �
 lemma paperApproxCost_def {d N : ℕ} (f : (Fin d → ℝ) → (Fin N → ℝ))
     (δ : ℝ) (Λδ : Fin N → ℝ) (p : Fin d → ℝ) :
     paperApproxCost f δ Λδ p =
-      ∑ i : Fin N, ((f p i - Λδ i) ^ 2 / ((f p i) ^ 2 * δ ^ 2) + Real.log (f p i)) := rfl
+      ∑ i : Fin N, ((f p i - Λδ i) ^ 2 / ((f p i) ^ 2 * δ ^ 2) + Real.log (f p i)) := by rfl
 /-- Repaired exact Gaussian negative log-likelihood objective up to an additive constant. -/
 noncomputable def repairedMleCost {d N : ℕ} (f : (Fin d → ℝ) → (Fin N → ℝ))
     (δ : ℝ) (Λδ : Fin N → ℝ) (p : Fin d → ℝ) : ℝ :=
@@ -229,7 +235,7 @@ noncomputable def repairedMleCost {d N : ℕ} (f : (Fin d → ℝ) → (Fin N �
 lemma repairedMleCost_def {d N : ℕ} (f : (Fin d → ℝ) → (Fin N → ℝ))
     (δ : ℝ) (Λδ : Fin N → ℝ) (p : Fin d → ℝ) :
     repairedMleCost f δ Λδ p =
-      ∑ i : Fin N, ((f p i - Λδ i) ^ 2 / (2 * (f p i) ^ 2 * δ ^ 2) + Real.log (f p i)) := rfl
+      ∑ i : Fin N, ((f p i - Λδ i) ^ 2 / (2 * (f p i) ^ 2 * δ ^ 2) + Real.log (f p i)) := by rfl
 private lemma var_nnreal_ne_zero {μ δ : ℝ} (hμ : 0 < μ) (hδ : 0 < δ) :
     (⟨μ ^ 2 * δ ^ 2, mul_nonneg (sq_nonneg μ) (sq_nonneg δ)⟩ : ℝ≥0) ≠ 0 := by
   intro h; exact (mul_pos (sq_pos_of_pos hμ) (sq_pos_of_pos hδ)).ne' (congrArg NNReal.toReal h)
@@ -555,7 +561,7 @@ noncomputable def ensembleMean {J d : ℕ} (ens : Fin J → Fin d → ℝ) : Fin
   (J : ℝ)⁻¹ • ∑ j : Fin J, ens j
 /-- Definitional unfolding of `ensembleMean ens`. -/
 lemma ensembleMean_def {J d : ℕ} (ens : Fin J → Fin d → ℝ) :
-    ensembleMean ens = (J : ℝ)⁻¹ • ∑ j : Fin J, ens j := rfl
+    ensembleMean ens = (J : ℝ)⁻¹ • ∑ j : Fin J, ens j := by rfl
 /-- Coordinate `i` of `ensembleMean ens`. -/
 @[simp, grind =] lemma ensembleMean_apply {J d : ℕ} (ens : Fin J → Fin d → ℝ) (i : Fin d) :
     ensembleMean ens i = (J : ℝ)⁻¹ * ∑ j : Fin J, ens j i := by simp [ensembleMean]
@@ -584,7 +590,7 @@ noncomputable def sampleCovPG {J d N : ℕ} (ens : Fin J → Fin d → ℝ) (G :
 lemma sampleCovPG_def {J d N : ℕ} (ens : Fin J → Fin d → ℝ) (G : Fin J → Fin N → ℝ) :
     sampleCovPG ens G =
       ((J : ℝ) - 1)⁻¹ • ∑ j : Fin J,
-        vecMulVec (ens j - ensembleMean ens) (G j - ensembleMean G) := rfl
+        vecMulVec (ens j - ensembleMean ens) (G j - ensembleMean G) := by rfl
 /-- Entry `(i, k)` of `sampleCovPG ens G`. -/
 @[simp, grind =] lemma sampleCovPG_apply {J d N : ℕ} (ens : Fin J → Fin d → ℝ)
     (G : Fin J → Fin N → ℝ) (i : Fin d) (k : Fin N) :
@@ -599,7 +605,8 @@ noncomputable def sampleCovGG {J N : ℕ} (G : Fin J → Fin N → ℝ) : Matrix
 /-- Definitional unfolding of `sampleCovGG G`. -/
 lemma sampleCovGG_def {J N : ℕ} (G : Fin J → Fin N → ℝ) :
     sampleCovGG G =
-      ((J : ℝ) - 1)⁻¹ • ∑ j : Fin J, vecMulVec (G j - ensembleMean G) (G j - ensembleMean G) := rfl
+      ((J : ℝ) - 1)⁻¹ • ∑ j : Fin J, vecMulVec (G j - ensembleMean G) (G j - ensembleMean G) := by
+  rfl
 /-- Entry `(i, k)` of `sampleCovGG G`. -/
 @[simp, grind =] lemma sampleCovGG_apply {J N : ℕ} (G : Fin J → Fin N → ℝ) (i k : Fin N) :
     sampleCovGG G i k =
@@ -613,7 +620,7 @@ noncomputable def sampleCovPP {J d : ℕ} (ens : Fin J → Fin d → ℝ) : Matr
 lemma sampleCovPP_def {J d : ℕ} (ens : Fin J → Fin d → ℝ) :
     sampleCovPP ens =
       ((J : ℝ) - 1)⁻¹ • ∑ j : Fin J,
-        vecMulVec (ens j - ensembleMean ens) (ens j - ensembleMean ens) := rfl
+        vecMulVec (ens j - ensembleMean ens) (ens j - ensembleMean ens) := by rfl
 /-- Entry `(i, k)` of `sampleCovPP ens`. -/
 @[simp, grind =] lemma sampleCovPP_apply {J d : ℕ} (ens : Fin J → Fin d → ℝ) (i k : Fin d) :
     sampleCovPP ens i k =
@@ -627,7 +634,7 @@ def multNoiseCov {N : ℕ} (Λ : Fin N → ℝ) (δ : ℝ) : Matrix (Fin N) (Fin
   diagonal fun i ↦ (Λ i) ^ 2 * δ ^ 2
 /-- Definitional unfolding of `multNoiseCov Λ δ`. -/
 lemma multNoiseCov_def {N : ℕ} (Λ : Fin N → ℝ) (δ : ℝ) :
-    multNoiseCov Λ δ = diagonal fun i ↦ (Λ i) ^ 2 * δ ^ 2 := rfl
+    multNoiseCov Λ δ = diagonal fun i ↦ (Λ i) ^ 2 * δ ^ 2 := by rfl
 /-- Diagonal entry `(i, i)` of `multNoiseCov Λ δ`. -/
 @[simp, grind =] lemma multNoiseCov_apply_same {N : ℕ} (Λ : Fin N → ℝ) (δ : ℝ) (i : Fin N) :
     multNoiseCov Λ δ i i = (Λ i) ^ 2 * δ ^ 2 := by simp [multNoiseCov]
@@ -720,14 +727,14 @@ lemma ekiStep_def {J d N : ℕ} (f : (Fin d → ℝ) → (Fin N → ℝ))
     (η : Fin J → Fin N → ℝ) (ens : Fin J → Fin d → ℝ) :
     ekiStep f Γ α Λδ η ens = fun j ↦ ens j +
       (sampleCovPG ens (f ∘ ens) * (sampleCovGG (f ∘ ens) + α • Γ)⁻¹) *ᵥ
-        (Λδ + Real.sqrt α • η j - f (ens j)) := rfl
+        (Λδ + Real.sqrt α • η j - f (ens j)) := by rfl
 /-- Ensemble member `j` of `ekiStep`. -/
 @[simp, grind =] lemma ekiStep_apply {J d N : ℕ} (f : (Fin d → ℝ) → (Fin N → ℝ))
     (Γ : Matrix (Fin N) (Fin N) ℝ) (α : ℝ) (Λδ : Fin N → ℝ)
     (η : Fin J → Fin N → ℝ) (ens : Fin J → Fin d → ℝ) (j : Fin J) :
     ekiStep f Γ α Λδ η ens j =
       ens j + (sampleCovPG ens (f ∘ ens) * (sampleCovGG (f ∘ ens) + α • Γ)⁻¹) *ᵥ
-        (Λδ + Real.sqrt α • η j - f (ens j)) := rfl
+        (Λδ + Real.sqrt α • η j - f (ens j)) := by rfl
 /-- Multi-step ensemble Kalman inversion trajectory from an initial ensemble `ens₀`. -/
 noncomputable def ekiTrajectory {J d N : ℕ} (f : (Fin d → ℝ) → (Fin N → ℝ))
     (Γ : Matrix (Fin N) (Fin N) ℝ) (α : ℕ → ℝ) (Λδ : Fin N → ℝ)
@@ -738,20 +745,20 @@ noncomputable def ekiTrajectory {J d N : ℕ} (f : (Fin d → ℝ) → (Fin N �
 @[simp, grind =] lemma ekiTrajectory_zero {J d N : ℕ} (f : (Fin d → ℝ) → (Fin N → ℝ))
     (Γ : Matrix (Fin N) (Fin N) ℝ) (α : ℕ → ℝ) (Λδ : Fin N → ℝ)
     (η : ℕ → Fin J → Fin N → ℝ) (ens₀ : Fin J → Fin d → ℝ) :
-    ekiTrajectory f Γ α Λδ η ens₀ 0 = ens₀ := rfl
+    ekiTrajectory f Γ α Λδ η ens₀ 0 = ens₀ := by rfl
 /-- Recursive step of `ekiTrajectory`. -/
 @[simp, grind =] lemma ekiTrajectory_succ {J d N : ℕ} (f : (Fin d → ℝ) → (Fin N → ℝ))
     (Γ : Matrix (Fin N) (Fin N) ℝ) (α : ℕ → ℝ) (Λδ : Fin N → ℝ)
     (η : ℕ → Fin J → Fin N → ℝ) (ens₀ : Fin J → Fin d → ℝ) (n : ℕ) :
     ekiTrajectory f Γ α Λδ η ens₀ (n + 1) =
-      ekiStep f Γ (α n) Λδ (η n) (ekiTrajectory f Γ α Λδ η ens₀ n) := rfl
+      ekiStep f Γ (α n) Λδ (η n) (ekiTrajectory f Γ α Λδ η ens₀ n) := by rfl
 /-- Linear subspace $S(\mathbf{p}) := \mathrm{span}\{\mathbf{p}^{(j)}\}_{j=1}^J \subseteq
 \mathbb{R}^d$. -/
 def ensembleSpan {J d : ℕ} (ens : Fin J → Fin d → ℝ) : Submodule ℝ (Fin d → ℝ) :=
   Submodule.span ℝ (Set.range ens)
 /-- Definitional unfolding of `ensembleSpan ens`. -/
 lemma ensembleSpan_def {J d : ℕ} (ens : Fin J → Fin d → ℝ) :
-    ensembleSpan ens = Submodule.span ℝ (Set.range ens) := rfl
+    ensembleSpan ens = Submodule.span ℝ (Set.range ens) := by rfl
 /-- Every member of `ens` belongs to `ensembleSpan ens`. -/
 lemma mem_ensembleSpan_self {J d : ℕ} (ens : Fin J → Fin d → ℝ) (j : Fin J) :
     ens j ∈ ensembleSpan ens := Submodule.subset_span ⟨j, rfl⟩
@@ -820,7 +827,7 @@ noncomputable def weightedNormSq {k : ℕ} (W : Matrix (Fin k) (Fin k) ℝ) (v :
   ‖WithLp.toLp 2 (posSemidefRpow (-(1 / 2 : ℝ)) W *ᵥ v)‖ ^ 2
 /-- Definitional unfolding of `weightedNormSq W v`. -/
 lemma weightedNormSq_def {k : ℕ} (W : Matrix (Fin k) (Fin k) ℝ) (v : Fin k → ℝ) :
-    weightedNormSq W v = ‖WithLp.toLp 2 (posSemidefRpow (-(1 / 2 : ℝ)) W *ᵥ v)‖ ^ 2 := rfl
+    weightedNormSq W v = ‖WithLp.toLp 2 (posSemidefRpow (-(1 / 2 : ℝ)) W *ᵥ v)‖ ^ 2 := by rfl
 /-- Nonnegativity of `weightedNormSq W v`. -/
 theorem weightedNormSq_nonneg {k : ℕ} (W : Matrix (Fin k) (Fin k) ℝ) (v : Fin k → ℝ) :
     0 ≤ weightedNormSq W v := sq_nonneg _
@@ -914,7 +921,7 @@ lemma ekiTikhonovObjective_def {d N : ℕ}
     (Γ : Matrix (Fin N) (Fin N) ℝ) (C : Matrix (Fin d) (Fin d) ℝ) (α : ℝ)
     (Λδ fn : Fin N → ℝ) (Dfn : Matrix (Fin N) (Fin d) ℝ) (mn p : Fin d → ℝ) :
     ekiTikhonovObjective Γ C α Λδ fn Dfn mn p =
-      weightedNormSq Γ (Λδ - fn - Dfn *ᵥ (p - mn)) + α * weightedNormSq C (p - mn) := rfl
+      weightedNormSq Γ (Λδ - fn - Dfn *ᵥ (p - mn)) + α * weightedNormSq C (p - mn) := by rfl
 /-- Iterative Tikhonov mean update
 $m_{n+1} = m_n + \mathcal{C}_n Df_n^\top (Df_n \mathcal{C}_n Df_n^\top + \alpha \Gamma)^{-1}
 (\bm{\Lambda}^\delta - f_n)$. -/
@@ -927,7 +934,7 @@ lemma ekiTikhonovMeanStep_def {d N : ℕ}
     (Γ : Matrix (Fin N) (Fin N) ℝ) (C : Matrix (Fin d) (Fin d) ℝ) (α : ℝ)
     (Λδ fn : Fin N → ℝ) (Dfn : Matrix (Fin N) (Fin d) ℝ) (mn : Fin d → ℝ) :
     ekiTikhonovMeanStep Γ C α Λδ fn Dfn mn =
-      mn + (C * Dfnᵀ * (Dfn * C * Dfnᵀ + α • Γ)⁻¹) *ᵥ (Λδ - fn) := rfl
+      mn + (C * Dfnᵀ * (Dfn * C * Dfnᵀ + α • Γ)⁻¹) *ᵥ (Λδ - fn) := by rfl
 /-- At zero innovation `Λδ = fn`, `ekiTikhonovMeanStep` leaves the prior mean `mn` fixed. -/
 @[simp, grind =] lemma ekiTikhonovMeanStep_same {d N : ℕ}
     (Γ : Matrix (Fin N) (Fin N) ℝ) (C : Matrix (Fin d) (Fin d) ℝ) (α : ℝ)
@@ -945,7 +952,7 @@ lemma ekiTikhonovCovStep_def {d N : ℕ}
     (Γ : Matrix (Fin N) (Fin N) ℝ) (C : Matrix (Fin d) (Fin d) ℝ) (α : ℝ)
     (Dfn : Matrix (Fin N) (Fin d) ℝ) :
     ekiTikhonovCovStep Γ C α Dfn =
-      C - C * Dfnᵀ * (Dfn * C * Dfnᵀ + α • Γ)⁻¹ * Dfn * C := rfl
+      C - C * Dfnᵀ * (Dfn * C * Dfnᵀ + α • Γ)⁻¹ * Dfn * C := by rfl
 /-- Equivalence between `ekiTikhonovCovStep` and `kalmanMeasUpdateCov Dfn (α • Γ) C`. -/
 theorem ekiTikhonovCovStep_eq_kalmanMeasUpdateCov {d N : ℕ}
     (Γ : Matrix (Fin N) (Fin N) ℝ) (C : Matrix (Fin d) (Fin d) ℝ) (α : ℝ)
@@ -1329,7 +1336,7 @@ noncomputable def ekiRelChange {J d : ℕ} (ensNext ensCurr : Fin J → Fin d �
 /-- Definitional unfolding of `ekiRelChange`. -/
 lemma ekiRelChange_def {J d : ℕ} (ensNext ensCurr : Fin J → Fin d → ℝ)
     (j : Fin J) (i : Fin d) :
-    ekiRelChange ensNext ensCurr j i = |ensNext j i - ensCurr j i| / ensCurr j i := rfl
+    ekiRelChange ensNext ensCurr j i = |ensNext j i - ensCurr j i| / ensCurr j i := by rfl
 /-- Zero relative change when successive ensembles coincide. -/
 @[simp, grind =] lemma ekiRelChange_self {J d : ℕ} (ens : Fin J → Fin d → ℝ)
     (j : Fin J) (i : Fin d) : ekiRelChange ens ens j i = 0 := by simp [ekiRelChange]
@@ -1367,7 +1374,7 @@ noncomputable def paramRelError {d : ℕ} (pTrue pEst : Fin d → ℝ) (i : Fin 
   |pTrue i - pEst i| / pTrue i
 /-- Definitional unfolding of `paramRelError pTrue pEst i`. -/
 lemma paramRelError_def {d : ℕ} (pTrue pEst : Fin d → ℝ) (i : Fin d) :
-    paramRelError pTrue pEst i = |pTrue i - pEst i| / pTrue i := rfl
+    paramRelError pTrue pEst i = |pTrue i - pEst i| / pTrue i := by rfl
 /-- Zero relative error when `pEst = pTrue`. -/
 @[simp, grind =] lemma paramRelError_self {d : ℕ} (pTrue : Fin d → ℝ) (i : Fin d) :
     paramRelError pTrue pTrue i = 0 := by simp [paramRelError]

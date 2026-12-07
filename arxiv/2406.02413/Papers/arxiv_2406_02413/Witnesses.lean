@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Quoc Tran-Dinh, "Variance-Reduced Fast
-   Krasnoselkii-Mann Methods for Finite-Sum Root-Finding Problems", arXiv:2406.02413 (v1),
+   Krasnoselkii-Mann Methods for Finite-Sum Root-Finding Problems", arXiv:2406.02413 (v4),
    https://arxiv.org/abs/2406.02413. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Probability.Independence.InfinitePi
 This module establishes non-vacuity and separation results on `EuclideanSpace ℝ (Fin 2)` and an
 infinite product Bernoulli space `MeasureTheory.Measure.infinitePi` for the formalization of
 Quoc Tran-Dinh, *Variance-Reduced Fast Krasnoselkii-Mann Methods for Finite-Sum Root-Finding
-Problems* (`arXiv:2406.02413v1`).
+Problems* (`arXiv:2406.02413v4`).
 
 ## Main declarations
 
@@ -48,8 +48,8 @@ Problems* (`arXiv:2406.02413v1`).
 
 ## Source correspondence
 
-- `AVFR4NE_MOR2025_V1.tex`, `subsec:prob_stats` (remark after `as:A1`), `subsec:math_model`
-  (`eq:minimax_exam2`), `th:AVFR4NE_convergence`, `th:AVFR4NE_as_convergence`,
+- `AVFR4NE_MOR2025_R2.tex` (`arXiv:2406.02413v4`), `subsec:prob_stats` (remark after `as:A1`),
+  `subsec:math_model` (`eq:minimax_exam2`), `th:AVFR4NE_convergence`, `th:AVFR4NE_as_convergence`,
   `th:AVFR4SNE_convergence`, and `th:AVFR4NI_convergence`.
 
 ## Formalization notes
@@ -503,14 +503,14 @@ def svrgCoin (k : ℕ) (ω : CoinSpace) : Bool := ω (k, 0)
 @[simp]
 theorem svrgCoin_apply (k : ℕ) (ω : CoinSpace) : svrgCoin k ω = ω (k, 0) := by rfl
 
-/-- Evaluation mini-batch sequence $\mathcal{B}_k(\omega) \subseteq \mathrm{Fin}\, 2$ of size
-$b = 1$ driven by coordinate `(k, 1)`. -/
-def evalBatch (k : ℕ) (ω : CoinSpace) : Finset (Fin 2) :=
-  {if ω (k, 1) then (1 : Fin 2) else 0}
+/-- Evaluation mini-batch sequence $\mathcal{B}_k(\omega) : \mathrm{Fin}\, 1 \to \mathrm{Fin}\, 2$
+of size $b = 1$ driven by coordinate `(k, 1)`. -/
+def evalBatch (k : ℕ) (ω : CoinSpace) : Fin 1 → Fin 2 :=
+  fun _ ↦ if ω (k, 1) then (1 : Fin 2) else 0
 
 @[simp]
 theorem evalBatch_apply (k : ℕ) (ω : CoinSpace) :
-    evalBatch k ω = {if ω (k, 1) then (1 : Fin 2) else 0} := by rfl
+    evalBatch k ω = fun _ ↦ if ω (k, 1) then (1 : Fin 2) else 0 := by rfl
 
 /-- Table-refresh mini-batch sequence $\widehat{\mathcal{B}}_k(\omega) \subseteq \mathrm{Fin}\, 2$
 of size $b = 1$ driven by coordinate `(k, 2)`. -/
@@ -590,28 +590,74 @@ private lemma singleton_bool_batch_unif (j : Fin 3) (k : ℕ) {s : Finset (Fin 2
     rw [hset, prodCoinMeasure_real_coord_eq]
     norm_num
 
+private lemma measurable_const_bool_sample (j : Fin 3) (k : ℕ) :
+    Measurable[prodFiltration (k + 1)]
+      (fun ω : CoinSpace ↦ fun _ : Fin 1 ↦ if ω (k, j) then (1 : Fin 2) else 0) := by
+  have hcoord : Measurable[prodFiltration (k + 1)] (fun ω : CoinSpace ↦ ω (k, j)) :=
+    measurable_iff_comap_le.mpr
+      (le_iSup₂_of_le (k, j) (show ((k, j) : ℕ × Fin 3).1 < k + 1 from Nat.lt_succ_self k)
+        le_rfl)
+  exact (Measurable.of_discrete :
+    Measurable (fun (b : Bool) (_ : Fin 1) ↦ if b then (1 : Fin 2) else 0)).comp hcoord
+
+private lemma comap_const_bool_sample_le (j : Fin 3) (k : ℕ) :
+    MeasurableSpace.comap
+        (fun ω : CoinSpace ↦ fun _ : Fin 1 ↦ if ω (k, j) then (1 : Fin 2) else 0)
+        inferInstance ≤
+      MeasurableSpace.comap (fun ω : CoinSpace ↦ ω (k, j)) inferInstance :=
+  measurable_iff_comap_le.mp <|
+    (Measurable.of_discrete :
+      Measurable (fun (b : Bool) (_ : Fin 1) ↦ if b then (1 : Fin 2) else 0)).comp
+      (comap_measurable (fun ω : CoinSpace ↦ ω (k, j)))
+
+private lemma const_bool_sample_unif (j : Fin 3) (k : ℕ) (s : Fin 1 → Fin 2) :
+    prodCoinMeasure.real
+        {ω : CoinSpace | (fun _ : Fin 1 ↦ if ω (k, j) then (1 : Fin 2) else 0) = s} =
+      ((2 : ℝ) ^ 1)⁻¹ := by
+  have hs_eq : s = (fun _ ↦ 0) ∨ s = (fun _ ↦ 1) := by
+    have h0 : s 0 = 0 ∨ s 0 = 1 := by omega
+    rcases h0 with h0 | h0
+    · left; exact funext fun m ↦ by rw [Subsingleton.elim m 0]; exact h0
+    · right; exact funext fun m ↦ by rw [Subsingleton.elim m 0]; exact h0
+  rcases hs_eq with rfl | rfl
+  · have hset :
+        {ω : CoinSpace |
+            (fun _ : Fin 1 ↦ if ω (k, j) then (1 : Fin 2) else 0) = fun _ ↦ 0} =
+          {ω : CoinSpace | ω (k, j) = false} := by
+      ext ω
+      cases h : ω (k, j) <;> simp [funext_iff, h]
+    rw [hset, prodCoinMeasure_real_coord_eq]
+    norm_num
+  · have hset :
+        {ω : CoinSpace |
+            (fun _ : Fin 1 ↦ if ω (k, j) then (1 : Fin 2) else 0) = fun _ ↦ 1} =
+          {ω : CoinSpace | ω (k, j) = true} := by
+      ext ω
+      cases h : ω (k, j) <;> simp [funext_iff, h]
+    rw [hset, prodCoinMeasure_real_coord_eq]
+    norm_num
+
 /-- Non-degenerate concrete `IsLooplessSVRG` witness on `CoinSpace` with $n = 2$, $b = 1$,
 $p = 1/2$. -/
 theorem isLooplessSVRG_prodCoin :
     IsLooplessSVRG prodFiltration prodCoinMeasure 2 1 (1 / 2) svrgCoin evalBatch where
+  hn_pos := by decide
   hb_pos := le_rfl
-  hb_le := by decide
   hp_pos := by norm_num
   hp_lt_one := by norm_num
   c_meas k _ := measurable_iff_comap_le.mpr
     (le_iSup₂_of_le (k, 0) (show ((k, 0) : ℕ × Fin 3).1 < k + 1 from Nat.lt_succ_self k) le_rfl)
   c_indep k _ := indep_coord_iSup_of_notMem (by simp)
   c_prob_true k _ := prodCoinMeasure_real_coord_eq (k, 0) true
-  B_mem k ω := Finset.mem_powersetCard.mpr ⟨Finset.subset_univ _, Finset.card_singleton _⟩
-  B_meas k := measurable_singleton_bool_batch 1 k
+  B_meas k := measurable_const_bool_sample 1 k
   B_indep k _ := by
     have hnot : (k, (1 : Fin 3)) ∉ {q : ℕ × Fin 3 | q.1 < k} ∪ {(k, (0 : Fin 3))} := by
       simp
     refine indep_of_indep_of_le (indep_coord_iSup_of_notMem hnot)
-      (comap_singleton_bool_batch_le 1 k) (sup_le ?_ ?_)
+      (comap_const_bool_sample_le 1 k) (sup_le ?_ ?_)
     · exact iSup₂_le fun q hq ↦ le_iSup₂_of_le q (Set.mem_union_left _ hq) le_rfl
     · exact le_iSup₂_of_le (k, (0 : Fin 3)) (Set.mem_union_right _ rfl) le_rfl
-  B_unif k _ s hs := singleton_bool_batch_unif 1 k hs
+  B_unif k _ s := const_bool_sample_unif 1 k s
 
 /-- Non-degenerate concrete `IsTwoBatchSAGA` witness on `CoinSpace` with $n = 2$, $b = 1$. -/
 theorem isTwoBatchSAGA_prodCoin :
@@ -624,17 +670,16 @@ theorem isTwoBatchSAGA_prodCoin :
     indep_of_indep_of_le_left (indep_coord_iSup_of_notMem (by simp))
       (comap_singleton_bool_batch_le 2 k)
   Bhat_unif k _ s hs := singleton_bool_batch_unif 2 k hs
-  B_mem k ω := Finset.mem_powersetCard.mpr ⟨Finset.subset_univ _, Finset.card_singleton _⟩
-  B_meas k := measurable_singleton_bool_batch 1 k
+  B_meas k := measurable_const_bool_sample 1 k
   B_indep k _ := by
     have hnot : (k, (1 : Fin 3)) ∉ {q : ℕ × Fin 3 | q.1 < k} ∪ {(k, (2 : Fin 3))} := by
       simp
     refine indep_of_indep_of_le (indep_coord_iSup_of_notMem hnot)
-      (comap_singleton_bool_batch_le 1 k) (sup_le ?_ ?_)
+      (comap_const_bool_sample_le 1 k) (sup_le ?_ ?_)
     · exact iSup₂_le fun q hq ↦ le_iSup₂_of_le q (Set.mem_union_left _ hq) le_rfl
     · exact le_iSup₂_of_le (k, (2 : Fin 3)) (Set.mem_union_right _ rfl)
         (comap_singleton_bool_batch_le 2 k)
-  B_unif k _ s hs := singleton_bool_batch_unif 1 k hs
+  B_unif k _ s := const_bool_sample_unif 1 k s
 
 /-! ### Recursive `(VFKM)` Iterate Constructors for SVRG and SAGA -/
 
@@ -651,11 +696,11 @@ private lemma stronglyMeasurable_bool_ite {E : Type*} [NormedAddCommGroup E]
   rw [heq]
   exact (hf₁.indicator hs).add (hf₀.indicator hs.compl)
 
-private lemma miniBatchAvg_evalBatch {E : Type*} [AddCommGroup E] [Module ℝ E]
+private lemma sampleBatchAvg_evalBatch {E : Type*} [AddCommGroup E] [Module ℝ E]
     (v : Fin 2 → E) (k : ℕ) (ω : CoinSpace) :
-    miniBatchAvg v (evalBatch k ω) = if ω (k, 1) then v 1 else v 0 := by
-  rw [evalBatch_apply, miniBatchAvg_singleton]
-  cases ω (k, 1) <;> rfl
+    sampleBatchAvg v (evalBatch k ω) = if ω (k, 1) then v 1 else v 0 := by
+  rw [evalBatch_apply, sampleBatchAvg_def]
+  cases ω (k, 1) <;> simp
 
 private noncomputable def svrgVfkmState {E : Type*} [AddCommGroup E] [Module ℝ E]
     (G : Fin 2 → E → E) (θ γ η : ℕ → ℝ) (x₀ : E) :
@@ -665,9 +710,9 @@ private noncomputable def svrgVfkmState {E : Type*} [AddCommGroup E] [Module ℝ
       let st := svrgVfkmState G θ γ η x₀ k
       let s := fun ω ↦
         (1 - γ k) • (finiteSumOp G (st.2.2 ω) -
-            miniBatchAvg (fun i ↦ G i (st.2.2 ω)) (evalBatch k ω)) +
-          miniBatchAvg (fun i ↦ G i (st.1 ω)) (evalBatch k ω) -
-          γ k • miniBatchAvg (fun i ↦ G i (st.2.1 ω)) (evalBatch k ω)
+            sampleBatchAvg (fun i ↦ G i (st.2.2 ω)) (evalBatch k ω)) +
+          sampleBatchAvg (fun i ↦ G i (st.1 ω)) (evalBatch k ω) -
+          γ k • sampleBatchAvg (fun i ↦ G i (st.2.1 ω)) (evalBatch k ω)
       (fun ω ↦ st.1 ω + θ k • (st.1 ω - st.2.1 ω) - η k • s ω,
         st.1,
         fun ω ↦ if svrgCoin (k + 1) ω then st.1 ω else st.2.2 ω)
@@ -738,28 +783,29 @@ theorem isVFKM_svrgVfkmIterate {E : Type*} [NormedAddCommGroup E] [InnerProductS
           (le_iSup₂_of_le (m, (1 : Fin 3))
             (show ((m, (1 : Fin 3)) : ℕ × Fin 3).1 < m + 1 from Nat.lt_succ_self m) le_rfl)
       have hmb_w : StronglyMeasurable[prodFiltration (m + 1)]
-          (fun ω ↦ miniBatchAvg (fun i ↦ G i ((svrgVfkmState G θ γ η x₀ m).2.2 ω))
+          (fun ω ↦ sampleBatchAvg (fun i ↦ G i ((svrgVfkmState G θ γ η x₀ m).2.2 ω))
             (evalBatch m ω)) := by
-        simp_rw [miniBatchAvg_evalBatch]
+        simp_rw [sampleBatchAvg_evalBatch]
         exact stronglyMeasurable_bool_ite hcoord1
           (hG.stronglyMeasurable_component 1 hw1) (hG.stronglyMeasurable_component 0 hw1)
       have hmb_x : StronglyMeasurable[prodFiltration (m + 1)]
-          (fun ω ↦ miniBatchAvg (fun i ↦ G i ((svrgVfkmState G θ γ η x₀ m).1 ω))
+          (fun ω ↦ sampleBatchAvg (fun i ↦ G i ((svrgVfkmState G θ γ η x₀ m).1 ω))
             (evalBatch m ω)) := by
-        simp_rw [miniBatchAvg_evalBatch]
+        simp_rw [sampleBatchAvg_evalBatch]
         exact stronglyMeasurable_bool_ite hcoord1
           (hG.stronglyMeasurable_component 1 hx1) (hG.stronglyMeasurable_component 0 hx1)
       have hmb_p : StronglyMeasurable[prodFiltration (m + 1)]
-          (fun ω ↦ miniBatchAvg (fun i ↦ G i ((svrgVfkmState G θ γ η x₀ m).2.1 ω))
+          (fun ω ↦ sampleBatchAvg (fun i ↦ G i ((svrgVfkmState G θ γ η x₀ m).2.1 ω))
             (evalBatch m ω)) := by
-        simp_rw [miniBatchAvg_evalBatch]
+        simp_rw [sampleBatchAvg_evalBatch]
         exact stronglyMeasurable_bool_ite hcoord1
           (hG.stronglyMeasurable_component 1 hp1) (hG.stronglyMeasurable_component 0 hp1)
       have hs_m : StronglyMeasurable[prodFiltration (m + 1)] (fun ω ↦
           (1 - γ m) • (finiteSumOp G ((svrgVfkmState G θ γ η x₀ m).2.2 ω) -
-              miniBatchAvg (fun i ↦ G i ((svrgVfkmState G θ γ η x₀ m).2.2 ω)) (evalBatch m ω)) +
-            miniBatchAvg (fun i ↦ G i ((svrgVfkmState G θ γ η x₀ m).1 ω)) (evalBatch m ω) -
-            γ m • miniBatchAvg (fun i ↦ G i ((svrgVfkmState G θ γ η x₀ m).2.1 ω))
+              sampleBatchAvg (fun i ↦ G i ((svrgVfkmState G θ γ η x₀ m).2.2 ω))
+                (evalBatch m ω)) +
+            sampleBatchAvg (fun i ↦ G i ((svrgVfkmState G θ γ η x₀ m).1 ω)) (evalBatch m ω) -
+            γ m • sampleBatchAvg (fun i ↦ G i ((svrgVfkmState G θ γ η x₀ m).2.1 ω))
               (evalBatch m ω)) :=
         ((((hG.stronglyMeasurable_finiteSumOp hw1).sub hmb_w).const_smul (1 - γ m)).add hmb_x).sub
           (hmb_p.const_smul (γ m))
@@ -780,7 +826,7 @@ theorem isVFKM_svrgVfkmIterate {E : Type*} [NormedAddCommGroup E] [InnerProductS
   refine
     { adapted_x := hx_meas
       adapted_sTilde := stronglyMeasurable_svrgSTilde hG γ hx_meas hw_meas
-        isLooplessSVRG_prodCoin.B_mem isLooplessSVRG_prodCoin.B_meas
+        isLooplessSVRG_prodCoin.B_meas
       init_sTilde := svrgSTilde_zero G γ _ svrgCoin evalBatch
       step := svrgVfkmIterate_succ G θ γ η x₀ }
 
@@ -792,9 +838,9 @@ private noncomputable def sagaVfkmState {E : Type*} [AddCommGroup E] [Module ℝ
       let st := sagaVfkmState G θ γ η x₀ k
       let s := fun ω ↦
         ((1 - γ k) * (2 : ℝ)⁻¹) • ∑ i : Fin 2, st.2.2 ω i +
-          miniBatchAvg (fun i ↦ G i (st.1 ω)) (evalBatch k ω) -
-          γ k • miniBatchAvg (fun i ↦ G i (st.2.1 ω)) (evalBatch k ω) -
-          (1 - γ k) • miniBatchAvg (fun i ↦ st.2.2 ω i) (evalBatch k ω)
+          sampleBatchAvg (fun i ↦ G i (st.1 ω)) (evalBatch k ω) -
+          γ k • sampleBatchAvg (fun i ↦ G i (st.2.1 ω)) (evalBatch k ω) -
+          (1 - γ k) • sampleBatchAvg (fun i ↦ st.2.2 ω i) (evalBatch k ω)
       (fun ω ↦ st.1 ω + θ k • (st.1 ω - st.2.1 ω) - η k • s ω,
         st.1,
         fun ω i ↦ if i ∈ refreshBatch (k + 1) ω then G i (st.1 ω) else st.2.2 ω i)
@@ -873,28 +919,28 @@ theorem isVFKM_sagaVfkmIterate {E : Type*} [NormedAddCommGroup E] [InnerProductS
           (fun ω ↦ ∑ i : Fin 2, (sagaVfkmState G θ γ η x₀ m).2.2 ω i) :=
         Finset.stronglyMeasurable_fun_sum Finset.univ fun i _ ↦ ht1 i
       have hmb_x : StronglyMeasurable[prodFiltration (m + 1)]
-          (fun ω ↦ miniBatchAvg (fun i ↦ G i ((sagaVfkmState G θ γ η x₀ m).1 ω))
+          (fun ω ↦ sampleBatchAvg (fun i ↦ G i ((sagaVfkmState G θ γ η x₀ m).1 ω))
             (evalBatch m ω)) := by
-        simp_rw [miniBatchAvg_evalBatch]
+        simp_rw [sampleBatchAvg_evalBatch]
         exact stronglyMeasurable_bool_ite hcoord1
           (hG.stronglyMeasurable_component 1 hx1) (hG.stronglyMeasurable_component 0 hx1)
       have hmb_p : StronglyMeasurable[prodFiltration (m + 1)]
-          (fun ω ↦ miniBatchAvg (fun i ↦ G i ((sagaVfkmState G θ γ η x₀ m).2.1 ω))
+          (fun ω ↦ sampleBatchAvg (fun i ↦ G i ((sagaVfkmState G θ γ η x₀ m).2.1 ω))
             (evalBatch m ω)) := by
-        simp_rw [miniBatchAvg_evalBatch]
+        simp_rw [sampleBatchAvg_evalBatch]
         exact stronglyMeasurable_bool_ite hcoord1
           (hG.stronglyMeasurable_component 1 hp1) (hG.stronglyMeasurable_component 0 hp1)
       have hmb_t : StronglyMeasurable[prodFiltration (m + 1)]
-          (fun ω ↦ miniBatchAvg (fun i ↦ (sagaVfkmState G θ γ η x₀ m).2.2 ω i)
+          (fun ω ↦ sampleBatchAvg (fun i ↦ (sagaVfkmState G θ γ η x₀ m).2.2 ω i)
             (evalBatch m ω)) := by
-        simp_rw [miniBatchAvg_evalBatch]
+        simp_rw [sampleBatchAvg_evalBatch]
         exact stronglyMeasurable_bool_ite hcoord1 (ht1 1) (ht1 0)
       have hs_m : StronglyMeasurable[prodFiltration (m + 1)] (fun ω ↦
           ((1 - γ m) * (2 : ℝ)⁻¹) • ∑ i : Fin 2, (sagaVfkmState G θ γ η x₀ m).2.2 ω i +
-            miniBatchAvg (fun i ↦ G i ((sagaVfkmState G θ γ η x₀ m).1 ω)) (evalBatch m ω) -
-            γ m • miniBatchAvg (fun i ↦ G i ((sagaVfkmState G θ γ η x₀ m).2.1 ω))
+            sampleBatchAvg (fun i ↦ G i ((sagaVfkmState G θ γ η x₀ m).1 ω)) (evalBatch m ω) -
+            γ m • sampleBatchAvg (fun i ↦ G i ((sagaVfkmState G θ γ η x₀ m).2.1 ω))
               (evalBatch m ω) -
-            (1 - γ m) • miniBatchAvg (fun i ↦ (sagaVfkmState G θ γ η x₀ m).2.2 ω i)
+            (1 - γ m) • sampleBatchAvg (fun i ↦ (sagaVfkmState G θ γ η x₀ m).2.2 ω i)
               (evalBatch m ω)) :=
         (((hsum_t.const_smul _).add hmb_x).sub (hmb_p.const_smul (γ m))).sub
           (hmb_t.const_smul (1 - γ m))
@@ -923,7 +969,7 @@ theorem isVFKM_sagaVfkmIterate {E : Type*} [NormedAddCommGroup E] [InnerProductS
   refine
     { adapted_x := hx_meas
       adapted_sTilde := stronglyMeasurable_sagaSTilde hG γ hx_meas ht_meas
-        isTwoBatchSAGA_prodCoin.B_mem isTwoBatchSAGA_prodCoin.B_meas
+        isTwoBatchSAGA_prodCoin.B_meas
       init_sTilde := sagaSTilde_zero G γ _ refreshBatch evalBatch
       step := sagaVfkmIterate_succ G θ γ η x₀ }
 
@@ -985,7 +1031,7 @@ private lemma svrgVfkmIterate_two_exists_ne
   rw [svrgVfkmIterate_succ _ _ _ _ _ 1, svrgVfkmIterate_succ _ _ _ _ _ 1] at hc
   simp only [svrgSTilde_apply, svrgRef_succ, svrgRef_zero, xPrev_apply, xPrev_succ,
     svrgVfkmIterate_zero, svrgCoin_apply, evalBatch_apply, Bool.false_eq_true, ↓reduceIte,
-    miniBatchAvg_singleton, sub_zero] at hc
+    sampleBatchAvg_apply, Fin.sum_univ_one, Nat.cast_one, inv_one, one_smul, sub_zero] at hc
   rwa [hx1, hx1] at hc
 
 private lemma sagaVfkmIterate_one_eq_neg_smul {E : Type*} [NormedAddCommGroup E]
@@ -1115,7 +1161,8 @@ theorem witness_AVFR4NE_sublinear_saga :
     rw [sagaVfkmIterate_succ _ _ _ _ _ 1, sagaVfkmIterate_succ _ _ _ _ _ 1] at hc
     simp only [sagaSTilde_apply, sagaTable_succ, sagaTable_zero, xPrev_apply, xPrev_succ,
       sagaVfkmIterate_zero, refreshBatch_apply, evalBatch_apply, Bool.false_eq_true, ↓reduceIte,
-      Finset.mem_singleton, Fin.sum_univ_two, miniBatchAvg_singleton] at hc
+      Finset.mem_singleton, Fin.sum_univ_two, sampleBatchAvg_apply, Fin.sum_univ_one,
+      Nat.cast_one, inv_one, one_smul] at hc
     rw [hx1, hx1] at hc
     simp only [minimaxSaddleG_finiteSumOp_apply, minimaxSaddleG_zero_apply,
       minimaxSaddleG_one_apply, sublinearTheta_apply, sublinearGamma_apply, sublinearEta_apply,
@@ -1251,12 +1298,11 @@ theorem witness_AVFR4NI_inclusion_svrg :
       (svrgSTilde G_bfs (sublinearGamma 3) x (svrgRef x svrgCoin) evalBatch) := by
     rw [bfsFiniteSumOp_def]
     exact isVFKM_svrgVfkmIterate hBFS _ _ _ 0
-  have hB_ne : ∀ k ω, (evalBatch k ω).Nonempty := fun k ω ↦ Finset.singleton_nonempty _
   have hest : bfsTransferredEstimator (1 / 2) (sublinearGamma 3) x u sTildeU =
       svrgSTilde G_bfs (sublinearGamma 3) x (svrgRef x svrgCoin) evalBatch := by
     funext k ω
-    exact bfsTransferredEstimator_svrg_eq Nat.two_pos minimaxSaddleG cohypoNegEightT (1 / 2)
-      (sublinearGamma 3) svrgCoin hB_ne (fun _ _ ↦ rfl) k ω
+    exact bfsTransferredEstimator_svrg_eq Nat.two_pos le_rfl minimaxSaddleG cohypoNegEightT
+      (1 / 2) (sublinearGamma 3) svrgCoin (fun _ _ ↦ rfl) k ω
   have hVRKM : IsVRKM4NI minimaxSaddleG cohypoNegEightT (1 / 2) (sublinearTheta 3)
       (sublinearGamma 3) (sublinearEta 3 beta) prodFiltration x u sTildeU :=
     { u_eq := fun _ _ ↦ rfl

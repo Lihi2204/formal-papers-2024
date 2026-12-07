@@ -22,32 +22,37 @@ import Mathlib.Analysis.Real.Pi.Bounds
 # Non-Average Analysis and Unfiltered Relay Counterexample
 
 This module formalizes the non-average convergence analysis of Section III (Theorem 1 Part II,
-equations (37) and (51)–(55)) of Rodrigues–Oliveira–Krstić–Başar (`arXiv:2405.15762`), together
-with a genuine-carrier counterexample to the unfiltered relay loop (Erratum 3). The unconditional
-moving-average sliding-mode repair and its global Filippov existence proof live in
-`Papers.arxiv_2405_15762.MovingAverageRepair`.
+Eq. (73) and proof equations on lines 570–591) of Rodrigues–Oliveira–Krstić–Başar
+(`arXiv:2405.15762`), together with genuine-carrier counterexamples to the unfiltered relay loop
+(Discrepancy 3). The unconditional moving-average sliding-mode repair and its global Filippov
+existence proof live in `Papers.arxiv_2405_15762.MovingAverageRepair`.
 
 ## Main declarations
 
 - `Papers.arxiv_2405_15762.probingSignal_zero_time`, `ditherAmp_nonneg`,
   `norm_probingSignal_le`: Euclidean norm bound `‖S(t)‖ ≤ √(a₁² + a₂²)` for the sinusoidal dither.
 - `Papers.arxiv_2405_15762.theorem1_nonaverage_of_averaging_bound`: exact Theorem 1 Part II
-  piecewise bound (eq. (37)) with `M_θ = ‖H⁻¹‖ ‖H‖` and `m = ‖H⁻¹‖ α₀` from an `O(1 / ω)`
+  piecewise bound (Eq. (73)) with `M_θ = ‖H⁻¹‖ ‖H‖` and `m = ‖H⁻¹‖ α₀` from an `O(1 / ω)`
   averaging-proximity bound.
 - `Papers.arxiv_2405_15762.counterexampleGame`, `counterexampleParams`, `triangleWave`,
   `counterexampleThetaTilde`, `counterexampleThetaTilde_solves_exact_and_lin`,
   `counterexample_violates_theorem1_bound`: strictly concave quadratic duopoly game satisfying
   Assumption 1 whose exact unfiltered relay trajectory (for both full and linearized demodulated
   estimates) locks to a periodic triangle wave and violates any `O(a + 1 / ω)` ultimate bound.
+- `Papers.arxiv_2405_15762.counterexampleGameZero`, `counterexampleThetaTildeZero`,
+  `counterexampleThetaTildeZero_solves_exact`, `not_theorem1_unfiltered_bound`: coupled duopoly
+  game with `c₁ = c₂ = 0`, `J₁(θ*) = J₂(θ*) = 0`, and nonzero off-diagonal couplings refuting
+  the unfiltered relay convergence claim in Theorem 1 Part II.
 
 ## Source correspondence
 
 - `VSS_2024_SMC-NES_v10.tex`:
-  - Section III, Theorem 1 (`\label{thm:NETESC_2}`, eqs. (51)–(55)):
+  - Section III, Theorem 1 (Eq. (73), lines 491–498 and 570–591):
     `probingSignal_zero_time`, `norm_probingSignal_le`, `theorem1_nonaverage_of_averaging_bound`.
-  - Erratum 3 (counterexample to unfiltered relay loop):
+  - Discrepancy 3 (counterexamples to unfiltered relay loop):
     `counterexampleGame`, `counterexampleThetaTilde_solves_exact_and_lin`,
-    `counterexample_violates_theorem1_bound`.
+    `counterexample_violates_theorem1_bound`, `counterexampleGameZero`,
+    `counterexampleThetaTildeZero_solves_exact`, `not_theorem1_unfiltered_bound`.
 -/
 
 namespace Papers.arxiv_2405_15762
@@ -89,9 +94,9 @@ theorem norm_probingSignal_le (p : NESParams) (t : ℝ) :
 
 /-- **Theorem 1 Part II (averaging-proximity bridge)**: given any Filippov solution `G` of the
 average system under Assumption 1 and any non-average error trajectory `θ̃` starting at `H⁻¹ G₀`
-and staying within `Cω / ω` of the average trajectory `H⁻¹ G(t)` for all `t ≥ 0` (eq. (51)), the
+and staying within `Cω / ω` of the average trajectory `H⁻¹ G(t)` for all `t ≥ 0` (line 572), the
 applied strategy `θ(t) = θ* + θ̃(t) + S(t)` satisfies the exact piecewise finite-time bound
-`\label{eq:normTheta_thm2}` with `M_θ = ‖H⁻¹‖ ‖H‖` and `m = ‖H⁻¹‖ α₀ > 0`. -/
+Eq. (73) with `M_θ = ‖H⁻¹‖ ‖H‖` and `m = ‖H⁻¹‖ α₀ > 0`. -/
 theorem theorem1_nonaverage_of_averaging_bound {g : DuopolyGame} {p : NESParams}
     (hA1 : Assumption1 g p.K₁ p.K₂)
     {G₀ : EuclideanSpace ℝ (Fin 2)} {G : ℝ → EuclideanSpace ℝ (Fin 2)}
@@ -140,7 +145,7 @@ theorem theorem1_nonaverage_of_averaging_bound {g : DuopolyGame} {p : NESParams}
     have hzn : ‖hessianInvCLM g (G t)‖ = 0 := by rw [hzero, norm_zero]
     linarith
 
-/-! ## 3. Counterexample to the Unfiltered Non-Average System (Erratum 3) -/
+/-! ## 3. Counterexample to the Unfiltered Non-Average System (Discrepancy 3) -/
 
 /-- Strictly concave diagonal quadratic duopoly game `J₁(θ) = -θ₁²/2 + 4`, `J₂(θ) = -θ₂²/2 + 4`
 with `H = -I₂`, `h = 0`, `θ* = 0`, and strictly positive equilibrium payoffs `Jᵢ(θ*) = 4`. -/
@@ -662,7 +667,7 @@ theorem counterexampleThetaTilde_solves_exact_and_lin {a ω : ℝ}
     rw [hexact, hlin_eq, scalarSgn_mul_pos_right hJpos, scalarSgn_mul_pos_right hlin_pos]
     simp [counterexampleParams_def]
 
-/-- **Erratum 3 counterexample**: for every constant `C : ℝ`, there exist `a ∈ (0, 1/4]` and
+/-- **Discrepancy 3 counterexample**: for every constant `C : ℝ`, there exist `a ∈ (0, 1/4]` and
 `ω₀ ≥ 10` such that for every `ω ≥ ω₀` and every `t ≥ 0` (including all `t ≥ t_s`), the exact
 unfiltered relay trajectory `counterexampleThetaTilde ω` violates the ultimate `O(a + 1 / ω)`
 bound of Theorem 1. -/
@@ -721,6 +726,338 @@ theorem counterexample_violates_theorem1_bound (C : ℝ) :
       linarith
     have hMω : M * (1 / ω) ≤ 1 / 4 := by
       have h4M : 4 * M ≤ ω := (le_max_right _ _).trans hω
+      rw [mul_one_div, div_le_iff₀ hω_pos]
+      linarith
+    have hsq2_lt : Real.sqrt 2 < 2 := by
+      rw [← Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 2)]
+      exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
+    have hMa_nn : 0 ≤ M * a := mul_nonneg hM_pos.le ha_pos.le
+    nlinarith
+  linarith
+
+/-! ## 4. Coupled Zero-Constant Counterexample (`c₁ = c₂ = 0`, `Jᵢ(θ*) = 0`) -/
+
+/-- Coupled strictly concave quadratic duopoly game
+`J₁(θ) = -θ₁² + θ₁ θ₂`, `J₂(θ) = -θ₂² + θ₁ θ₂` with `c₁ = c₂ = 0`, `H₂₂¹ = H₁₁² = 0`,
+nonzero off-diagonal couplings `H₁₂¹ = H₂₁² = 1`, `θ* = 0`, and `J₁(θ*) = J₂(θ*) = 0`. -/
+def counterexampleGameZero : DuopolyGame :=
+  { h11₁ := -2, h22₁ := 0, h12₁ := 1, lin1₁ := 0, lin2₁ := 0, c₁ := 0,
+    h11₂ := 0, h22₂ := -2, h21₂ := 1, lin1₂ := 0, lin2₂ := 0, c₂ := 0 }
+
+/-- Definitional unfolding of `counterexampleGameZero`. -/
+theorem counterexampleGameZero_def :
+    counterexampleGameZero =
+      { h11₁ := -2, h22₁ := 0, h12₁ := 1, lin1₁ := 0, lin2₁ := 0, c₁ := 0,
+        h11₂ := 0, h22₂ := -2, h21₂ := 1, lin1₂ := 0, lin2₂ := 0, c₂ := 0 } := by rfl
+
+/-- `counterexampleGameZero` is strictly concave in each player's own action. -/
+theorem counterexampleGameZero_isStrictlyConcaveSelf :
+    counterexampleGameZero.IsStrictlyConcaveSelf := by
+  simp [DuopolyGame.isStrictlyConcaveSelf_iff, counterexampleGameZero_def]
+
+/-- `counterexampleGameZero` satisfies Assumption 1 with unit gains `K₁ = K₂ = 1`. -/
+theorem counterexampleGameZero_assumption1 : Assumption1 counterexampleGameZero 1 1 := by
+  rw [assumption1_iff, Matrix.isStrictlyRowDiagDominant_iff_rowDomMargin_pos]
+  refine ⟨fun i ↦ ?_, ?_, ?_⟩
+  · match i with
+    | 0 =>
+      rw [← alpha1_def, alpha1_eq]
+      norm_num [counterexampleGameZero_def]
+    | 1 =>
+      rw [← alpha2_def, alpha2_eq]
+      norm_num [counterexampleGameZero_def]
+  · simp [counterexampleGameZero_def]
+  · simp [counterexampleGameZero_def]
+
+/-- The unique Nash equilibrium of `counterexampleGameZero` is `θ* = 0`. -/
+theorem counterexampleGameZero_nashEquilibrium : counterexampleGameZero.nashEquilibrium = 0 := by
+  rw [DuopolyGame.nashEquilibrium_def]
+  have hlin : counterexampleGameZero.linearVec = 0 := by
+    ext i; fin_cases i <;> simp [counterexampleGameZero_def]
+  rw [hlin, Matrix.mulVec_zero, neg_zero]
+
+/-- Both equilibrium payoffs vanish: `J₁(θ*) = 0` and `J₂(θ*) = 0`. -/
+theorem counterexampleGameZero_payoff_zero :
+    counterexampleGameZero.payoff 0 counterexampleGameZero.nashEquilibrium = 0 ∧
+      counterexampleGameZero.payoff 1 counterexampleGameZero.nashEquilibrium = 0 := by
+  rw [counterexampleGameZero_nashEquilibrium]
+  simp [counterexampleGameZero_def]
+
+/-- Explicit locked triangle-wave parameter-error trajectory
+`θ̃(t) = (4 - triangleWave (2ω) t, 1 + triangleWave ω t)` for `counterexampleGameZero`. -/
+noncomputable def counterexampleThetaTildeZero (ω t : ℝ) : EuclideanSpace ℝ (Fin 2) :=
+  WithLp.toLp 2 ![4 - triangleWave (2 * ω) t, 1 + triangleWave ω t]
+
+/-- Definitional unfolding of `counterexampleThetaTildeZero`. -/
+theorem counterexampleThetaTildeZero_def (ω t : ℝ) :
+    counterexampleThetaTildeZero ω t =
+      WithLp.toLp 2 ![4 - triangleWave (2 * ω) t, 1 + triangleWave ω t] := by rfl
+
+private lemma scalarSgn_mul_neg_right {x y : ℝ} (hy : y < 0) :
+    ODE.scalarSgn (x * y) = -ODE.scalarSgn x := by
+  rcases lt_trichotomy x 0 with hx | rfl | hx
+  · simp [ODE.scalarSgn_of_neg hx, ODE.scalarSgn_of_pos (mul_pos_of_neg_of_neg hx hy)]
+  · simp
+  · simp [ODE.scalarSgn_of_pos hx, ODE.scalarSgn_of_neg (mul_neg_of_pos_of_neg hx hy)]
+
+/-- For any `a ∈ (0, 1/4]` and `ω ≥ 10`, `counterexampleThetaTildeZero ω` is locally absolutely
+continuous and solves the exact unfiltered relay system `θ̃ᵢ' = Kᵢ sgn(Ĝᵢ)` a.e. on `[0, T]` for
+every `T > 0`. -/
+theorem counterexampleThetaTildeZero_solves_exact {a ω : ℝ}
+    (ha0 : 0 < a) (ha1 : a ≤ 1 / 4) (hω : 10 ≤ ω) :
+    ∀ T > 0,
+      ODE.IsAbsolutelyContinuousOn (counterexampleThetaTildeZero ω) 0 T ∧
+      ∀ᵐ t ∂(volume.restrict (Set.Icc 0 T)), ∀ i : Fin 2,
+        deriv (fun s ↦ (counterexampleThetaTildeZero ω s).ofLp i) t =
+          ![(counterexampleParams a ω).K₁, (counterexampleParams a ω).K₂] i *
+            ODE.scalarSgn (pseudoGradEst counterexampleGameZero (counterexampleParams a ω) t
+              (counterexampleGameZero.nashEquilibrium +
+                (counterexampleThetaTildeZero ω t).ofLp) i) := by
+  have hω_pos : 0 < ω := by linarith
+  have h2ω_pos : 0 < 2 * ω := by linarith
+  have hpi_le : Real.pi < 4 := Real.pi_lt_four
+  intro T hT
+  set v : ℝ → EuclideanSpace ℝ (Fin 2) :=
+    fun s ↦ WithLp.toLp 2 ![-ODE.scalarSgn (Real.sin (2 * ω * s)),
+      ODE.scalarSgn (Real.sin (ω * s))]
+  have hv_int : IntervalIntegrable v volume 0 T := by
+    have hm0 : Measurable (fun s ↦ -ODE.scalarSgn (Real.sin (2 * ω * s))) :=
+      (measurable_scalarSgn.comp (Real.continuous_sin.measurable.comp
+        (continuous_const.mul continuous_id).measurable)).neg
+    have hm1 : Measurable (fun s ↦ ODE.scalarSgn (Real.sin (ω * s))) :=
+      measurable_scalarSgn.comp (Real.continuous_sin.measurable.comp
+        (continuous_const.mul continuous_id).measurable)
+    have hm_pi : Measurable (fun s : ℝ ↦
+        ![-ODE.scalarSgn (Real.sin (2 * ω * s)), ODE.scalarSgn (Real.sin (ω * s))]) := by
+      rw [measurable_pi_iff]
+      intro i
+      match i with
+      | 0 => exact hm0
+      | 1 => exact hm1
+    have hm_v : AEStronglyMeasurable v (volume.restrict (Set.uIoc 0 T)) :=
+      (EuclideanSpace.equiv (Fin 2) ℝ).symm.continuous.comp_aestronglyMeasurable
+        hm_pi.aestronglyMeasurable
+    refine IntervalIntegrable.mono_fun' (g := fun _ : ℝ ↦ Real.sqrt 2) intervalIntegrable_const
+      hm_v (Eventually.of_forall fun s ↦ ?_)
+    dsimp only
+    rw [EuclideanSpace.norm_eq, Fin.sum_univ_two]
+    apply Real.sqrt_le_sqrt
+    simp only [v, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_fin_one, Real.norm_eq_abs, abs_neg, sq_abs]
+    have h0 : |ODE.scalarSgn (Real.sin (2 * ω * s))| ≤ 1 := ODE.abs_scalarSgn_le_one _
+    have h1 : |ODE.scalarSgn (Real.sin (ω * s))| ≤ 1 := ODE.abs_scalarSgn_le_one _
+    nlinarith [abs_nonneg (ODE.scalarSgn (Real.sin (2 * ω * s))),
+      abs_nonneg (ODE.scalarSgn (Real.sin (ω * s))),
+      sq_abs (ODE.scalarSgn (Real.sin (2 * ω * s))),
+      sq_abs (ODE.scalarSgn (Real.sin (ω * s)))]
+  have hv_rep : ∀ t ∈ Set.Icc 0 T,
+      counterexampleThetaTildeZero ω t =
+        counterexampleThetaTildeZero ω 0 + ∫ s in (0 : ℝ)..t, v s := by
+    intro t ht
+    apply PiLp.ext
+    intro i
+    have hcomm := (EuclideanSpace.proj i).intervalIntegral_comp_comm
+      (hv_int.mono_set (Set.uIcc_subset_uIcc_left (Set.Icc_subset_uIcc ht)))
+    change (EuclideanSpace.proj i) (counterexampleThetaTildeZero ω t) =
+      (EuclideanSpace.proj i) (counterexampleThetaTildeZero ω 0 + ∫ s in (0 : ℝ)..t, v s)
+    rw [map_add, ← hcomm]
+    match i with
+    | 0 =>
+      simp [counterexampleThetaTildeZero_def, triangleWave_def, v, sub_eq_add_neg,
+        intervalIntegral.integral_neg]
+    | 1 =>
+      simp [counterexampleThetaTildeZero_def, triangleWave_def, v]
+  refine ⟨ODE.isAbsolutelyContinuousOn_iff.mpr ⟨v, hv_int, hv_rep⟩, ?_⟩
+  have htw1 := (triangleWave_ac (2 * ω) hT.le).2
+  have htw2 := (triangleWave_ac ω hT.le).2
+  filter_upwards [htw1, htw2, ae_restrict_mem measurableSet_Icc] with t hd1 hd2 ht
+  have hb1 := triangleWave_bounds h2ω_pos ht.1
+  have hb2 := triangleWave_bounds hω_pos ht.1
+  have hpi_ω : Real.pi / ω ≤ 1 / 2 := by
+    rw [div_le_div_iff₀ hω_pos (by norm_num : (0 : ℝ) < 2)]
+    linarith
+  have hpi_2ω : Real.pi / (2 * ω) ≤ 1 / 2 := by
+    rw [div_le_div_iff₀ h2ω_pos (by norm_num : (0 : ℝ) < 2)]
+    linarith
+  have hθ0_lo : 7 / 2 ≤ 4 - triangleWave (2 * ω) t := by linarith [hb1.2, hpi_2ω]
+  have hθ0_hi : 4 - triangleWave (2 * ω) t ≤ 4 := by linarith [hb1.1]
+  have hθ1_lo : 1 ≤ 1 + triangleWave ω t := by linarith [hb2.1]
+  have hθ1_hi : 1 + triangleWave ω t ≤ 3 / 2 := by linarith [hb2.2, hpi_ω]
+  have hs1_bdd : |a * Real.sin (2 * ω * t)| ≤ 1 / 4 := by
+    rw [abs_mul, abs_of_pos ha0]
+    nlinarith [Real.abs_sin_le_one (2 * ω * t)]
+  have hs2_bdd : |a * Real.sin (ω * t)| ≤ 1 / 4 := by
+    rw [abs_mul, abs_of_pos ha0]
+    nlinarith [Real.abs_sin_le_one (ω * t)]
+  have h1_lo : 3 < 4 - triangleWave (2 * ω) t + a * Real.sin (2 * ω * t) := by
+    linarith [(abs_le.mp hs1_bdd).1]
+  have h2_lo : 1 / 2 < 1 + triangleWave ω t + a * Real.sin (ω * t) := by
+    linarith [(abs_le.mp hs2_bdd).1]
+  have h2_hi : 1 + triangleWave ω t + a * Real.sin (ω * t) < 2 := by
+    linarith [(abs_le.mp hs2_bdd).2]
+  intro i
+  rw [counterexampleGameZero_nashEquilibrium, zero_add]
+  match i with
+  | 0 =>
+    have hfun : (fun s ↦ (counterexampleThetaTildeZero ω s).ofLp 0) =
+        fun s ↦ 4 - triangleWave (2 * ω) s := by
+      funext s; simp [counterexampleThetaTildeZero_def]
+    rw [hfun, (hd1.const_sub 4).deriv]
+    have hJneg : 2 / a * (counterexampleGameZero.payoff1
+        ((counterexampleThetaTildeZero ω t).ofLp +
+          (counterexampleParams a ω).probingSignal t)) < 0 := by
+      apply mul_neg_of_pos_of_neg (div_pos (by norm_num) ha0)
+      simp only [DuopolyGame.payoff1_apply, counterexampleGameZero_def,
+        counterexampleThetaTildeZero_def, counterexampleParams_def, Pi.add_apply,
+        WithLp.ofLp_toLp, NESParams.probingSignal_zero, NESParams.probingSignal_one,
+        NESParams.ω₁_apply, NESParams.ω₂_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+        Matrix.cons_val_fin_one, one_mul]
+      set x₁ : ℝ := 4 - triangleWave (2 * ω) t + a * Real.sin (2 * ω * t)
+      set x₂ : ℝ := 1 + triangleWave ω t + a * Real.sin (ω * t)
+      have hfactor : (-2 : ℝ) / 2 * x₁ ^ 2 + 0 / 2 * x₂ ^ 2 + x₁ * x₂ +
+          0 * x₁ + 0 * x₂ + 0 = x₁ * (x₂ - x₁) := by ring
+      rw [hfactor]
+      nlinarith
+    have hexact : pseudoGradEst counterexampleGameZero (counterexampleParams a ω) t
+        ((counterexampleThetaTildeZero ω t).ofLp) 0 =
+        Real.sin (2 * ω * t) * (2 / a * counterexampleGameZero.payoff1
+          ((counterexampleThetaTildeZero ω t).ofLp +
+            (counterexampleParams a ω).probingSignal t)) := by
+      simp only [pseudoGradEst_apply, NESParams.demodSignal_zero, DuopolyGame.payoff_zero,
+        counterexampleParams_def, NESParams.ω₁_apply]
+      ring
+    rw [hexact, scalarSgn_mul_neg_right hJneg]
+    simp [counterexampleParams_def]
+  | 1 =>
+    have hfun : (fun s ↦ (counterexampleThetaTildeZero ω s).ofLp 1) =
+        fun s ↦ 1 + triangleWave ω s := by
+      funext s; simp [counterexampleThetaTildeZero_def]
+    rw [hfun, (hd2.const_add 1).deriv]
+    have hJpos : 0 < 2 / a * (counterexampleGameZero.payoff2
+        ((counterexampleThetaTildeZero ω t).ofLp +
+          (counterexampleParams a ω).probingSignal t)) := by
+      apply mul_pos (div_pos (by norm_num) ha0)
+      simp only [DuopolyGame.payoff2_apply, counterexampleGameZero_def,
+        counterexampleThetaTildeZero_def, counterexampleParams_def, Pi.add_apply,
+        WithLp.ofLp_toLp, NESParams.probingSignal_zero, NESParams.probingSignal_one,
+        NESParams.ω₁_apply, NESParams.ω₂_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+        Matrix.cons_val_fin_one, one_mul]
+      set x₁ : ℝ := 4 - triangleWave (2 * ω) t + a * Real.sin (2 * ω * t)
+      set x₂ : ℝ := 1 + triangleWave ω t + a * Real.sin (ω * t)
+      have hfactor : (0 : ℝ) / 2 * x₁ ^ 2 + -2 / 2 * x₂ ^ 2 + x₁ * x₂ +
+          0 * x₁ + 0 * x₂ + 0 = x₂ * (x₁ - x₂) := by ring
+      rw [hfactor]
+      nlinarith
+    have hexact : pseudoGradEst counterexampleGameZero (counterexampleParams a ω) t
+        ((counterexampleThetaTildeZero ω t).ofLp) 1 =
+        Real.sin (ω * t) * (2 / a * counterexampleGameZero.payoff2
+          ((counterexampleThetaTildeZero ω t).ofLp +
+            (counterexampleParams a ω).probingSignal t)) := by
+      simp only [pseudoGradEst_apply, NESParams.demodSignal_one, DuopolyGame.payoff_one,
+        counterexampleParams_def, NESParams.ω₂_apply, one_mul]
+      ring
+    rw [hexact, scalarSgn_mul_pos_right hJpos]
+    simp [counterexampleParams_def]
+
+/-- **Formal refutation of Theorem 1 Part II for the unfiltered relay loop**: there exists a
+coupled strictly self-concave game (`H₂₂¹ = H₁₁² = 0`, `c₁ = c₂ = 0`, `J₁(θ*) = J₂(θ*) = 0`)
+satisfying Assumption 1, with fixed gains, commensurate frequencies, and initial error `θ̃₀`, for
+which no constant `C` and small-dither threshold `a₀ > 0` can enforce the `O(a + 1 / ω)` ultimate
+bound of Theorem 1 Part II along all unfiltered relay trajectories. -/
+theorem not_theorem1_unfiltered_bound :
+    ∃ (g : DuopolyGame) (K₁ K₂ : ℝ) (q₁ q₂ : ℚ) (θTilde₀ : EuclideanSpace ℝ (Fin 2)),
+      g.IsStrictlyConcaveSelf ∧ g.h22₁ = 0 ∧ g.h11₂ = 0 ∧ g.c₁ = 0 ∧ g.c₂ = 0 ∧
+      g.payoff 0 g.nashEquilibrium = 0 ∧ g.payoff 1 g.nashEquilibrium = 0 ∧
+      Assumption1 g K₁ K₂ ∧ 0 < q₁ ∧ 0 < q₂ ∧ q₁ ≠ q₂ ∧
+      ¬ ∃ (C a₀ : ℝ), 0 < a₀ ∧ ∀ (a₁ a₂ : ℝ), 0 < a₁ → a₁ ≤ a₀ → 0 < a₂ → a₂ ≤ a₀ →
+        ∃ ω₀ > (0 : ℝ), ∀ ω ≥ ω₀,
+          let p : NESParams :=
+            { a₁ := a₁, a₂ := a₂, ω := ω, ω₁' := (q₁ : ℝ), ω₂' := (q₂ : ℝ),
+              K₁ := K₁, K₂ := K₂ }
+          ∀ (θTilde : ℝ → EuclideanSpace ℝ (Fin 2)),
+            θTilde 0 = θTilde₀ →
+            (∀ T > 0, ODE.IsAbsolutelyContinuousOn θTilde 0 T ∧
+              ∀ᵐ t ∂(volume.restrict (Set.Icc 0 T)), ∀ i : Fin 2,
+                deriv (fun s ↦ (θTilde s).ofLp i) t = ![p.K₁, p.K₂] i *
+                  ODE.scalarSgn (pseudoGradEst g p t
+                    (g.nashEquilibrium + (θTilde t).ofLp) i)) →
+            ∃ t_s ≥ (0 : ℝ), ∀ t ≥ t_s,
+              ‖WithLp.toLp 2 g.nashEquilibrium + θTilde t +
+                WithLp.toLp 2 (p.probingSignal t) -
+                WithLp.toLp 2 g.nashEquilibrium‖ ≤ C * (p.ditherAmp + 1 / ω) := by
+  refine ⟨counterexampleGameZero, 1, 1, 2, 1, WithLp.toLp 2 ![4, 1],
+    counterexampleGameZero_isStrictlyConcaveSelf, rfl, rfl, rfl, rfl,
+    counterexampleGameZero_payoff_zero.1, counterexampleGameZero_payoff_zero.2,
+    counterexampleGameZero_assumption1, by norm_num, by norm_num, by norm_num, ?_⟩
+  rintro ⟨C, a₀, ha₀_pos, hC⟩
+  set M : ℝ := max C 1
+  have hM_pos : 0 < M := lt_of_lt_of_le one_pos (le_max_right _ _)
+  have hC_le : C ≤ M := le_max_left _ _
+  set a : ℝ := min a₀ (min (1 / 4) (1 / (4 * M)))
+  have ha_pos : 0 < a := lt_min ha₀_pos (lt_min (by norm_num) (by positivity))
+  have ha_le_a0 : a ≤ a₀ := min_le_left _ _
+  have ha_le1 : a ≤ 1 / 4 := (min_le_right _ _).trans (min_le_left _ _)
+  have ha_le2 : a ≤ 1 / (4 * M) := (min_le_right _ _).trans (min_le_right _ _)
+  obtain ⟨ω₀, hω₀_pos, hω₀⟩ := hC a a ha_pos ha_le_a0 ha_pos ha_le_a0
+  set ω : ℝ := max ω₀ (max 10 (4 * M))
+  have hω_ge_ω₀ : ω₀ ≤ ω := le_max_left _ _
+  have hω_ge_10 : 10 ≤ ω := (le_max_left _ _).trans (le_max_right _ _)
+  have hω_ge_4M : 4 * M ≤ ω := (le_max_right _ _).trans (le_max_right _ _)
+  have hω_pos : 0 < ω := by linarith
+  have h2ω_pos : 0 < 2 * ω := by linarith
+  have hp_eq : (⟨a, a, ω, ((2 : ℚ) : ℝ), ((1 : ℚ) : ℝ), 1, 1⟩ : NESParams) =
+      counterexampleParams a ω := by
+    norm_num [counterexampleParams_def]
+  have hinit0 : counterexampleThetaTildeZero ω 0 = WithLp.toLp 2 ![4, 1] := by
+    simp [counterexampleThetaTildeZero_def, triangleWave_def]
+  obtain ⟨t_s, hts_nn, hts⟩ := hω₀ ω hω_ge_ω₀ (counterexampleThetaTildeZero ω) hinit0 (by
+    simpa only [hp_eq, counterexampleParams_def] using
+      counterexampleThetaTildeZero_solves_exact ha_pos ha_le1 hω_ge_10)
+  have hbound := hts t_s le_rfl
+  rw [hp_eq] at hbound
+  have hdither : (counterexampleParams a ω).ditherAmp = Real.sqrt 2 * a := by
+    rw [NESParams.ditherAmp_def, counterexampleParams_def]
+    have : a ^ 2 + a ^ 2 = 2 * a ^ 2 := by ring
+    rw [this, Real.sqrt_mul (by norm_num), Real.sqrt_sq ha_pos.le]
+  have hS : ‖WithLp.toLp 2 ((counterexampleParams a ω).probingSignal t_s)‖ ≤
+      (counterexampleParams a ω).ditherAmp := norm_probingSignal_le _ t_s
+  have hθ0norm : 3 < ‖counterexampleThetaTildeZero ω t_s‖ := by
+    have hcomp : |(counterexampleThetaTildeZero ω t_s).ofLp 0| ≤
+        ‖counterexampleThetaTildeZero ω t_s‖ := by
+      simpa [Real.norm_eq_abs] using PiLp.norm_apply_le (counterexampleThetaTildeZero ω t_s) 0
+    have hb1 := (triangleWave_bounds h2ω_pos hts_nn).2
+    have hpi_2ω : Real.pi / (2 * ω) ≤ 1 / 2 := by
+      rw [div_le_div_iff₀ h2ω_pos (by norm_num : (0 : ℝ) < 2)]
+      linarith [Real.pi_lt_four]
+    have h0_gt : 3 < 4 - triangleWave (2 * ω) t_s := by linarith
+    have h0_eq : (counterexampleThetaTildeZero ω t_s).ofLp 0 = 4 - triangleWave (2 * ω) t_s := by
+      simp [counterexampleThetaTildeZero_def]
+    rw [h0_eq, abs_of_pos (by linarith)] at hcomp
+    linarith
+  have hlow : 2 < ‖WithLp.toLp 2 counterexampleGameZero.nashEquilibrium +
+      counterexampleThetaTildeZero ω t_s +
+      WithLp.toLp 2 ((counterexampleParams a ω).probingSignal t_s) -
+      WithLp.toLp 2 counterexampleGameZero.nashEquilibrium‖ := by
+    rw [counterexampleGameZero_nashEquilibrium, WithLp.toLp_zero, zero_add, sub_zero]
+    have hrev := norm_sub_norm_le (counterexampleThetaTildeZero ω t_s)
+      (-WithLp.toLp 2 ((counterexampleParams a ω).probingSignal t_s))
+    rw [sub_neg_eq_add, norm_neg] at hrev
+    have hsq2_lt : Real.sqrt 2 < 2 := by
+      rw [← Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 2)]
+      exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
+    rw [hdither] at hS
+    nlinarith
+  have hhigh : C * ((counterexampleParams a ω).ditherAmp + 1 / ω) ≤ 1 := by
+    have hnn : 0 ≤ (counterexampleParams a ω).ditherAmp + 1 / ω :=
+      add_nonneg (ditherAmp_nonneg _) (div_nonneg zero_le_one hω_pos.le)
+    have hstep1 : C * ((counterexampleParams a ω).ditherAmp + 1 / ω) ≤
+        M * (Real.sqrt 2 * a + 1 / ω) := by
+      rw [hdither]
+      exact mul_le_mul_of_nonneg_right hC_le (by rw [← hdither]; exact hnn)
+    have hMa : M * a ≤ 1 / 4 := by
+      have := (le_div_iff₀ (by positivity : 0 < 4 * M)).mp ha_le2
+      linarith
+    have hMω : M * (1 / ω) ≤ 1 / 4 := by
       rw [mul_one_div, div_le_iff₀ hω_pos]
       linarith
     have hsq2_lt : Real.sqrt 2 < 2 := by

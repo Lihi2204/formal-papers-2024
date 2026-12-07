@@ -28,7 +28,7 @@ import Mathlib.MeasureTheory.Function.L2Space
 
 Deterministic operator bounds, Poisson-equation decomposition, measurability, $L^2$ closure,
 martingale-difference structure, and pathwise/moment estimates for the Markovian stochastic
-Krasnoselskii–Mann iteration in Blaser–Zhang (`arXiv:2409.19546v1`).
+Krasnoselskii–Mann iteration in Blaser–Zhang (`arXiv:2409.19546v5`).
 
 ## Main results
 

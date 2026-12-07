@@ -26,22 +26,22 @@ import TauCeti.Probability.Process.TimeAverage
 /-!
 # Zero-Coupon Bond Pricing, Riccati Inversion, and $\alpha$-CIR Calibration
 
-Formalization of Section 4 (`\label{section Applications}`, lines `1328–1674` of
+Formalization of Section 4 (lines `1328–1674` of
 `CIR_independent_new12022024.tex`, `arXiv:2402.07503v1`) of
 Michał Barski and Rafał Łochowski, *Affine term structure models driven by independent Lévy
 processes*, under standard Lean axioms:
 
-1. **Affine bond pricing in canonical $\mathbb{A}_g$ models (§4.1, Theorem 4.1, `(4.2)–(4.4)`)**:
+1. **Affine bond pricing in canonical $\mathbb{A}_g$ models (§4.1, Theorem 4.1, Eqs. (4.3)–(4.5))**:
    `agBondB`, `agBondA`, ODE and $C^1$ regularity, martingale discounted bonds, conditional and
    initial bond pricing, and uniqueness (`agBondPricing_theorem`).
 2. **Riccati root $\lambda_0$, inverse $\mathcal{G}$, and $\lambda_0^-$ divergence
-   (`(4.5)–(4.10)`)**:
+   (Eqs. (4.6)–(4.8))**:
    `agRiccatiRoot` (`agRiccatiRoot_pos`, `one_add_branchingMech_riccatiRoot`,
-   `deriv_branchingMech_riccatiRoot_neg`), `agInvBondTime`, `rpow_sub_ge_sub_mul_rpow` (`(4.7)`),
-   `agInvBondTime_ge_of_alpha_first_eq_two` (`(4.9)`), `tendsto_agInvBondTime_nhdsLT`,
-   `agBondB_lt_riccatiRoot`, `agInvBondTime_comp_agBondB` (`(4.10)`), `strictMonoOn_agBondB`, and
+   `deriv_branchingMech_riccatiRoot_neg`), `agInvBondTime` (Eq. (4.7)), `rpow_sub_ge_sub_mul_rpow`,
+   `agInvBondTime_ge_of_alpha_first_eq_two` (Eq. (4.8)), `tendsto_agInvBondTime_nhdsLT`,
+   `agBondB_lt_riccatiRoot`, `agInvBondTime_comp_agBondB`, `strictMonoOn_agBondB`, and
    `tendsto_agBondB_atTop`.
-3. **Spot rates, calibration error, and $\alpha$-CIR to CIR embedding (§4.2, `(4.11)–(4.12)`)**:
+3. **Spot rates, calibration error, and $\alpha$-CIR to CIR embedding (§4.2, Eqs. (4.9)–(4.12))**:
    `agZeroBondPrice0`, `agSpotRate`, `agCalibrationError`, `tendsto_agBondB_alphaCIR_to_cir`,
    `tendsto_agBondA_alphaCIR_to_cir`, `tendsto_agSpotRate_alphaCIR_to_cir`,
    `tendsto_agCalibrationError_alphaCIR_to_cir`, and `exists_alphaCIR_calibrationError_lt_cir_add`.
@@ -62,12 +62,12 @@ namespace Papers.arxiv_2402_07503
 /-! ### 1. Canonical Bond-Pricing Exponents and Theorem 4.1 -/
 
 /-- Canonical Riccati bond-pricing exponent $B(v)$ for `P : AgParams`
-(`\eqref{B indep. coord.}`). -/
+(Eq. (4.4)). -/
 def agBondB (P : AgParams) : ℝ → ℝ :=
   (ProbabilityTheory.exists_affineBondExponents_of_cbiParams P.toCBIParams).choose_spec.choose
 
 /-- Canonical affine bond-pricing intercept $A(v) = \int_0^v b B(u)\,\mathrm{d}u$
-(`\eqref{A indep. coord.}`). -/
+(Eq. (4.5)). -/
 def agBondA (P : AgParams) (v : ℝ) : ℝ := ∫ u in (0 : ℝ)..v, P.b * agBondB P u
 
 /-- Definitional unfolding of `agBondA`. -/
@@ -93,7 +93,7 @@ theorem agBondB_nonneg (P : AgParams) ⦃v : ℝ⦄ (hv : 0 ≤ v) : 0 ≤ agBon
     P.toCBIParams).choose_spec.choose_spec.2.2.2.2.2.1 hv).2
 
 /-- Global forward ODE solution property of `agBondB P` on $[0, \infty)$
-(`\eqref{B indep. coord.}`). -/
+(Eq. (4.4)). -/
 theorem isGlobalODESolutionIci_agBondB (P : AgParams) :
     ODE.IsGlobalODESolutionIci (fun _ y ↦ 1 + P.branchingMech y) 0 (agBondB P) := by
   have hode := (ProbabilityTheory.exists_affineBondExponents_of_cbiParams
@@ -574,7 +574,7 @@ private lemma condExp_discount_shift_of_isConservativeCBIFamily
       filter_upwards [hae_sub] with ω hω; exact (sub_eq_zero.mp (eNorm_eq_zero.mp hω)).symm
     simpa only [H, F, G, (NNReal.coe_sub hst.le).symm] using hH'_ae
 
-/-- **Theorem 4.1 (`\label{tw o cenach obligacji}`): Affine zero-coupon bond pricing in
+/-- **Theorem 4.1: Affine zero-coupon bond pricing in
 $\mathbb{A}_g$ models.** -/
 theorem agBondPricing_theorem (P : AgParams)
     {Ω : Type*} {mΩ : MeasurableSpace Ω} {ℱ : Filtration ℝ≥0 mΩ}
@@ -783,7 +783,7 @@ theorem one_add_branchingMech_neg_of_gt (P : AgParams) {y : ℝ}
     (one_add_branchingMech_riccatiRoot P) hy
 
 /-- Inverse bond-time function $\mathcal{G}(x) = \int_0^x (1 + \mathcal{R}_P(y))^{-1}\,\mathrm{d}y$
-(`\eqref{funkcja G}`, `(4.6)`). -/
+(Eq. (4.7)). -/
 def agInvBondTime (P : AgParams) (x : ℝ) : ℝ :=
   ∫ y in (0 : ℝ)..x, (1 + P.branchingMech y)⁻¹
 
@@ -795,7 +795,7 @@ theorem agInvBondTime_def (P : AgParams) (x : ℝ) :
 theorem agInvBondTime_zero (P : AgParams) : agInvBondTime P 0 = 0 := by
   simp [agInvBondTime_def]
 
-/-- Power estimate `(4.7)`:
+/-- Power estimate (unnumbered display after Eq. (4.7)):
 $(\lambda_0 - h)^\alpha \ge \lambda_0^\alpha - \alpha \lambda_0^{\alpha - 1} h$
 for $h \in (0, \lambda_0)$ and $\alpha \in (1, 2)$. -/
 theorem rpow_sub_ge_sub_mul_rpow {lam₀ h α : ℝ} (_hlam₀ : 0 < lam₀)
@@ -828,7 +828,7 @@ private lemma continuousOn_inv_one_add_branchingMech (P : AgParams) :
   ((continuousOn_const.add (continuousOn_branchingMech P)).mono Ico_subset_Ici_self).inv₀
     fun _ hy ↦ (one_add_branchingMech_pos_of_lt P hy.1 hy.2).ne'
 
-/-- Comparison lower bound `(4.9)` (`\eqref{oszacowanie dla G}`) when $\alpha_1 = 2$. -/
+/-- Comparison lower bound (Eq. (4.8)) when $\alpha_1 = 2$. -/
 theorem agInvBondTime_ge_of_alpha_first_eq_two (P : AgParams)
     (h2 : P.α P.firstIdx = 2) {x : ℝ} (hx0 : 0 ≤ x) (hx : x < agRiccatiRoot P) :
     ∫ z in (agRiccatiRoot P)⁻¹..(agRiccatiRoot P - x)⁻¹,
@@ -1125,7 +1125,7 @@ theorem tendsto_agBondB_atTop (P : AgParams) :
 
 /-! ### 3. Spot Rates, Calibration Error, and $\alpha$-CIR to CIR Embedding -/
 
-/-- Zero-coupon bond price $P(0, v) = e^{-A(v) - B(v) r_0}$ (`\eqref{affine prices tw}`). -/
+/-- Zero-coupon bond price $P(0, v) = e^{-A(v) - B(v) r_0}$ (Eq. (4.3)). -/
 def agZeroBondPrice0 (P : AgParams) (r₀ v : ℝ) : ℝ :=
   Real.exp (-agBondA P v - agBondB P v * r₀)
 

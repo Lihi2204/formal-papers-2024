@@ -648,13 +648,13 @@ theorem posteriorAltProb_def {Θ : Type u} [MeasurableSpace Θ] {Ω : Type v} [M
 theorem bayesFDR_nonneg {Θ : Type u} [MeasurableSpace Θ] {Ω : Type v} [MeasurableSpace Ω]
     (H : HypothesisPartition Θ) (P : Kernel Θ Ω) (Q : Measure Θ) (X : Ω → ℝ) (τ : ℝ) :
     0 ≤ bayesFDR H P Q X τ := by
-  rw [bayesFDR_def]
+  rw [bayesFDR_def H P Q X τ]
   exact measureReal_nonneg
 
 theorem bayesFDR_le_one {Θ : Type u} [MeasurableSpace Θ] {Ω : Type v} [MeasurableSpace Ω]
     (H : HypothesisPartition Θ) (P : Kernel Θ Ω) (Q : Measure Θ) (X : Ω → ℝ) (τ : ℝ) :
     bayesFDR H P Q X τ ≤ 1 := by
-  rw [bayesFDR_def]
+  rw [bayesFDR_def H P Q X τ]
   exact measureReal_le_one
 
 /-- When the approval event has positive joint probability, posterior null and posterior

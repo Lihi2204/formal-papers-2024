@@ -1,11 +1,13 @@
-# Formalization of `arXiv:2404.19647`: *Character Sums and the Riemann Hypothesis*
+# Formalization of `arXiv:2404.19647v1`: *Character Sums and the Riemann Hypothesis*
+
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Character Sums and the Riemann Hypothesis*
 - **Author(s)**: Brian Conrey
 - **Copyright**: Copyright © 2024 Brian Conrey (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2404.19647 (`arXiv:2404.19647`); published in *Acta Arithmetica* (DOI `10.4064/aa230530-13-11`, https://doi.org/10.4064/aa230530-13-11).
+- **Source**: https://arxiv.org/abs/2404.19647v1 (`arXiv:2404.19647v1`); published in *Acta Arithmetica* (DOI `10.4064/aa230530-13-11`, https://doi.org/10.4064/aa230530-13-11).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -95,13 +97,13 @@ axiom).
 
 Discrepancies identified during formalization against the compiled LaTeX source
 `character_sums_and_RH_for_Iwaniec_D1_submitted_revised_1.tex`
-(compiled lines `1–598`, `arXiv:2404.19647`). For each of the nine items below, a formal
+(compiled lines `1–598`, `arXiv:2404.19647v1`). For each of the nine items below, a formal
 counterexample/disproof theorem and the sharp repaired theorem (together with all downstream claims)
 are proved under standard Lean axioms in `Papers.arxiv_2404_19647`. (Additionally, in the
 parenthetical proof sketch on line 119, choosing $N$ so that $|f(x_0)| > 2/N$ rather than $1/N$
 guarantees $f_q(x_0) < 0$ directly from $|f(x_0) - f_q(x_0)| < 2/N$.)
 
-1. **Lemma 2 at $a = 1$ (`character_sums_and_RH_for_Iwaniec_D1_submitted_revised_1.tex:240–241`, `arXiv:2404.19647`)**:
+1. **Lemma 2 at $a = 1$ (`character_sums_and_RH_for_Iwaniec_D1_submitted_revised_1.tex:240–241`, `arXiv:2404.19647v1`)**:
    Lemma 2 states that for $c > 0$ and $\operatorname{Re}(a) > 0$,
    $\frac{1}{2\pi i}\int_{(c)} \frac{\Gamma(s)\Gamma(a)}{\Gamma(s+a)} x^{-s}\,ds$ equals $(1-x)^{a-1}$
    for $0 < x < 1$ and $0$ for $x \ge 1$. When $0 < \operatorname{Re}(a) \le 1$, the integrand decays
@@ -116,7 +118,7 @@ guarantees $f_q(x_0) < 0$ directly from $|f(x_0) - f_q(x_0)| < 2/N$.)
      the symmetric principal-value limit for $0 < \operatorname{Re}(a)$ (away from $x = 1$ when
      $\operatorname{Re}(a) \le 1$). All downstream uses (Theorem 2 uses $a = 5/2$) satisfy $1 < \operatorname{Re}(a)$.
 
-2. **Residue at $s = -1/2$ in the proof of Theorem 2 (`character_sums_and_RH_for_Iwaniec_D1_submitted_revised_1.tex:294`, `arXiv:2404.19647`)**:
+2. **Residue at $s = -1/2$ in the proof of Theorem 2 (`character_sums_and_RH_for_Iwaniec_D1_submitted_revised_1.tex:294`, `arXiv:2404.19647v1`)**:
    In computing the residue of $\frac{X(1-s)\zeta(2s+2) x^{1-s}}{(1-s)\zeta(s+1)}$ at $s = -1/2$,
    line 294 writes $\frac{X(3/2)}{\frac{3}{2}\zeta(1/2)} x^{3/2} = -\frac{4\pi}{3\zeta(1/2)} x^{3/2}$.
    Because $\operatorname{Res}_{s=-1/2} \zeta(2s+2) = 1/2$ (not $1$), the intermediate expression
@@ -127,7 +129,7 @@ guarantees $f_q(x_0) < 0$ directly from $|f(x_0) - f_q(x_0)| < 2/N$.)
    - Repair: `Papers.arxiv_2404_19647.residue_conreyIntegrand_neg_half` proves the true residue is
      $-\frac{4\pi}{3\zeta(1/2)} x^{3/2}$, so the target formula on lines 295 and 75–78 stands intact.
 
-3. **Half-sum formula for $L_q(1)$ (`character_sums_and_RH_for_Iwaniec_D1_submitted_revised_1.tex:150`, `arXiv:2404.19647`)**:
+3. **Half-sum formula for $L_q(1)$ (`character_sums_and_RH_for_Iwaniec_D1_submitted_revised_1.tex:150`, `arXiv:2404.19647v1`)**:
    Folding $n$ and $q-n$ in $L_q(1) = -\frac{\pi}{q^{3/2}} \sum_{n=1}^q n(n/q)$, line 150 omits the
    unweighted sum $\sum_{n=1}^{(q-1)/2} (n/q)$ and writes
    $L_q(1) = -\frac{2\pi}{q^{3/2}} \sum_{n=1}^{(q-1)/2} n(n/q)$.
@@ -137,7 +139,7 @@ guarantees $f_q(x_0) < 0$ directly from $|f(x_0) - f_q(x_0)| < 2/N$.)
      `Papers.arxiv_2404_19647.conreyLqOne_eq_half_sum` prove
      $L_q(1) = \frac{\pi}{\sqrt{q}}\big(\sum_{n=1}^{(q-1)/2} (n/q) - \frac{2}{q}\sum_{n=1}^{(q-1)/2} n(n/q)\big) = \frac{\pi}{\sqrt{q}} S_q(q/2)$ (`conreyLqOne_eq_pi_div_sqrt_mul_conreySq_half`).
 
-4. **Piecewise constancy assertion for $S_{163}(163x)$ (`character_sums_and_RH_for_Iwaniec_D1_submitted_revised_1.tex:179`, `arXiv:2404.19647`)**:
+4. **Piecewise constancy assertion for $S_{163}(163x)$ (`character_sums_and_RH_for_Iwaniec_D1_submitted_revised_1.tex:179`, `arXiv:2404.19647v1`)**:
    Line 179 asserts that for integer $a$, $S_{163}(163x)$ is constant on $[a/163, (a+1)/163)$.
    In fact, $S_{163}(163x) = \sum_{n \le 163x} (n/163)(1 - n/(163x))$ varies as $A - B/(163x)$; it is
    $x \cdot S_{163}(163x)$ (hence $f_{163}(x)$) that is affine on $[a/163, (a+1)/163]$.
@@ -147,7 +149,7 @@ guarantees $f_q(x_0) < 0$ directly from $|f(x_0) - f_q(x_0)| < 2/N$.)
      `Papers.arxiv_2404_19647.conreyFq_163_ge_min_endpoints` establish the exact affine identity
      and endpoint-minimum bound on $[a/163, (a+1)/163]$, preserving Corollary 2 unconditionally.
 
-5. **Conjugate character and prefactor in $f_q(1/5)$ (`character_sums_and_RH_for_Iwaniec_D1_submitted_revised_1.tex:408–409`, `arXiv:2404.19647`)**:
+5. **Conjugate character and prefactor in $f_q(1/5)$ (`character_sums_and_RH_for_Iwaniec_D1_submitted_revised_1.tex:408–409`, `arXiv:2404.19647v1`)**:
    Line 408 writes $f_q(1/5) = \frac{2}{\phi(5)}\Im\{(-1.17557 + 1.90211i) L(2, \chi_q \psi_1)\}$
    instead of $\tau(\psi_1) L(2, \chi_q \overline{\psi_1})$ (or $\tau(\overline{\psi_1}) L(2, \chi_q \psi_1)$),
    and line 409 writes $1.9\alpha - 1.17\beta$, omitting the factor $2/\phi(5) = 1/2$ and reversing
@@ -158,7 +160,7 @@ guarantees $f_q(x_0) < 0$ directly from $|f(x_0) - f_q(x_0)| < 2/N$.)
      `Papers.arxiv_2404_19647.conreyFq_one_fifth_eq_gaussSum`, and
      `Papers.arxiv_2404_19647.conreyFq_one_fifth_pos` prove the exact evaluation and $f_q(1/5) > 0$.
 
-6. **Tacit distinctness assumption $p \ne q$ in Theorem 5 (`character_sums_and_RH_for_Iwaniec_D1_submitted_revised_1.tex:370, 475–479`, `arXiv:2404.19647`)**:
+6. **Tacit distinctness assumption $p \ne q$ in Theorem 5 (`character_sums_and_RH_for_Iwaniec_D1_submitted_revised_1.tex:370, 475–479`, `arXiv:2404.19647v1`)**:
    Section 6 opens with the standing assumption `Let $p < q$ and $(a, p) = 1$` (line 370), while
    the standalone statement of Theorem 5 (lines 475–479) states the formula for $f_q(a/p)$ for
    primes $p, q \equiv 3 \bmod 4$ with $1 \le a < p/2$ without explicitly repeating $p \ne q$.
@@ -168,7 +170,7 @@ guarantees $f_q(x_0) < 0$ directly from $|f(x_0) - f_q(x_0)| < 2/N$.)
    - Formalized statement: `Papers.arxiv_2404_19647.conrey_theorem_five` and
      `Papers.arxiv_2404_19647.conrey_theorem_five_explicit` make the distinctness guard `p ≠ q` explicit.
 
-7. **Factor $3$ vs $2 - \chi_q(2)$ in the $f_q(a/q)$ comparison (`character_sums_and_RH_for_Iwaniec_D1_submitted_revised_1.tex:498–505`, `arXiv:2404.19647`)**:
+7. **Factor $3$ vs $2 - \chi_q(2)$ in the $f_q(a/q)$ comparison (`character_sums_and_RH_for_Iwaniec_D1_submitted_revised_1.tex:498–505`, `arXiv:2404.19647v1`)**:
    Lines 498–500 state $f_q(a/q) = \frac{2\pi^2}{q^{3/2}}\big(\frac{a}{3}\sum_{n \le (q-1)/2}\chi_q(n) - \sum_{n=1}^a (a-n)\chi_q(n)\big)$ and lines 502–505 equate it to Theorem 6 for all $q \equiv 3 \bmod 4$. The factor $1/3$ holds only when $q \equiv 3 \bmod 8$ ($\chi_q(2) = -1$); for general squarefree $q > 3$ with $q \equiv 3 \bmod 4$, the exact coefficient is $(2 - \chi_q(2))^{-1}$ by $(2 - \chi_q(2)) S_q(q/2) = \sum_{n=1}^{(q-1)/2} \chi_q(n)$.
    - Disproof: `Papers.arxiv_2404_19647.erratum_l498_l505` (`RationalZeros.lean`) refutes both
      lines 498–500 and lines 502–505 at $q = 7, a = 1$.
@@ -178,7 +180,7 @@ guarantees $f_q(x_0) < 0$ directly from $|f(x_0) - f_q(x_0)| < 2/N$.)
      `Papers.arxiv_2404_19647.conrey_sum_comparison_repaired`, and
      `Papers.arxiv_2404_19647.conrey_sum_comparison_mod_eight`.
 
-8. **Irrational zeros of $f_q$ for $q \equiv 7 \bmod 8$ in Proposition 1 (`character_sums_and_RH_for_Iwaniec_D1_submitted_revised_1.tex:510–513`, `arXiv:2404.19647`)**:
+8. **Irrational zeros of $f_q$ for $q \equiv 7 \bmod 8$ in Proposition 1 (`character_sums_and_RH_for_Iwaniec_D1_submitted_revised_1.tex:510–513`, `arXiv:2404.19647v1`)**:
    Proposition 1 asserts without restriction on $q$ or the vanishing of $\sum_{n \le qx} n(n/q)$ that
    $f_q(x) = 0$ implies $x \in \mathbb{Q}$. For every squarefree $q \ge 7$ with $q \equiv 7 \bmod 8$,
    $\sum_{n=1}^{(q-1)/2} n(n/q) = 0$ and $S_q(q/2) = \sum_{n=1}^{(q-1)/2} (n/q)$, so $f_q(x) = 0$
@@ -190,7 +192,7 @@ guarantees $f_q(x_0) < 0$ directly from $|f(x_0) - f_q(x_0)| < 2/N$.)
      the nondegeneracy hypothesis `x - ⌊x⌋ = 0 ∨ ∑ n ∈ Icc 1 ⌊q * (x - ⌊x⌋)⌋₊, n * jacobiSym n q ≠ 0`
      (which also matches the paper's Remark on line 537).
 
-9. **Missing normalization factor in $f_{19}$ examples (`character_sums_and_RH_for_Iwaniec_D1_submitted_revised_1.tex:528`, `arXiv:2404.19647`)**:
+9. **Missing normalization factor in $f_{19}$ examples (`character_sums_and_RH_for_Iwaniec_D1_submitted_revised_1.tex:528`, `arXiv:2404.19647v1`)**:
    Line 528 states $f_{19}(25/76) = 19/25$, $f_{19}(29/190) = 19/29$, and $f_{19}(30/209) = 19/30$.
    It is the normalized quantity $(\sqrt{19}/(2\pi^2 x)) f_{19}(x) = h(19) - S_{19}(19x)$ that equals
    $19/25$, $19/29$, and $19/30$ at these three points.

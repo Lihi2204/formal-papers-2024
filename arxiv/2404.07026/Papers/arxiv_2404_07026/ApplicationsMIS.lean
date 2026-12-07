@@ -89,10 +89,10 @@ noncomputable def VertexArrivalAlg.run {n s : ℕ} (alg : VertexArrivalAlg n s)
 on `n`-vertex graphs with success probability at least `2 / 3` (error `≤ 1 / 3`) if on every
 graph `G : SimpleGraph (Fin n)` and arrival order `ord`, with probability `≥ 2 / 3` its output
 `est` satisfies `est ≤ G.indepNum` and `G.indepNum ≤ α * est`. -/
-def ApproximatesMIS (n s α : ℕ) (μ : PMF (VertexArrivalAlg n s)) : Prop :=
+def ApproximatesMIS (n s : ℕ) (α : ℝ) (μ : PMF (VertexArrivalAlg n s)) : Prop :=
   ∀ (G : SimpleGraph (Fin n)) (ord : Equiv.Perm (Fin n)),
     (μ.toOuterMeasure { alg | ¬(alg.run G ord ≤ G.indepNum ∧
-        G.indepNum ≤ α * alg.run G ord) }).toReal ≤ 1 / 3
+        (G.indepNum : ℝ) ≤ α * (alg.run G ord : ℝ)) }).toReal ≤ 1 / 3
 
 section MISConstruction
 
@@ -683,99 +683,103 @@ private theorem commAt_misSimProtocolAux [Fact q.Prime] (hα : 1 ≤ α) (hq : 2
 end MISConstruction
 
 /-- **Proposition 4.1** (`prop:chain-ind-sets`, `applications.tex:18-20`, Cormode–Dark–Konrad 2019
-Thm. 9): for any `α ≥ 1` and `n ≥ 16 α³`, any `s`-bit randomized vertex-arrival streaming algorithm
-achieving an `α`-approximation to MIS on `n`-vertex graphs with error `≤ 1 / 3` yields a public-coin
-blackboard protocol for `chain_{n² / (64 α⁴), 2 α}` communicating at most `2 α * s` bits with error
-`≤ 1 / 3`. -/
-theorem chain_of_vertexArrivalMIS {n s α : ℕ} (hα : 1 ≤ α) (hn : 16 * α ^ 3 ≤ n)
+Thm. 9): for any real `α ≥ 1` (with `a := ⌈α⌉`) and `n ≥ 16 a³`, any `s`-bit randomized
+vertex-arrival streaming algorithm achieving an `α`-approximation to MIS on `n`-vertex graphs with
+error `≤ 1 / 3` yields a public-coin blackboard protocol for `chain_{n² / (64 a⁴), 2 a}`
+communicating at most `2 a * s` bits with error `≤ 1 / 3`. -/
+theorem chain_of_vertexArrivalMIS {n s : ℕ} {α : ℝ} (hα : 1 ≤ α)
+    (hn : 16 * (Nat.ceil α) ^ 3 ≤ n)
     (μ : PMF (VertexArrivalAlg n s)) (happrox : ApproximatesMIS n s α μ) :
-    let N := n ^ 2 / (64 * α ^ 4)
-    ∃ ν : PMF (BlackboardProtocol (2 * α) (fun _ => Fin N → Bool) (fun _ => Fin N)),
-      (blackboardRandomizedCost (2 * α) (fun _ => Fin N → Bool) (fun _ => Fin N)).Solves
-        ν (1 / 3) (ChainRel N (2 * α)) (ChainPromise N (2 * α)) ∧
-      maxCost (blackboardRandomizedCost (2 * α) (fun _ => Fin N → Bool) (fun _ => Fin N)).cost ν ≤
-        2 * α * s := by
+    let a : ℕ := Nat.ceil α
+    let N := n ^ 2 / (64 * a ^ 4)
+    ∃ ν : PMF (BlackboardProtocol (2 * a) (fun _ => Fin N → Bool) (fun _ => Fin N)),
+      (blackboardRandomizedCost (2 * a) (fun _ => Fin N → Bool) (fun _ => Fin N)).Solves
+        ν (1 / 3) (ChainRel N (2 * a)) (ChainPromise N (2 * a)) ∧
+      maxCost (blackboardRandomizedCost (2 * a) (fun _ => Fin N → Bool) (fun _ => Fin N)).cost ν ≤
+        2 * a * s := by
   classical
-  intro N
-  -- Pick prime `q` with `m < q ≤ 2 * m` where `m = n / (8 * α ^ 2)` via Bertrand's postulate.
-  set m := n / (8 * α ^ 2)
-  have hm_ge : 2 * α ≤ m := (Nat.le_div_iff_mul_le (by positivity)).mpr (by nlinarith)
+  intro a N
+  have ha1 : 1 ≤ a := Nat.one_le_ceil_iff.mpr (by linarith)
+  have ha_ge : α ≤ (a : ℝ) := Nat.le_ceil α
+  -- Pick prime `q` with `m < q ≤ 2 * m` where `m = n / (8 * a ^ 2)` via Bertrand's postulate.
+  set m := n / (8 * a ^ 2)
+  have hm_ge : 2 * a ≤ m := (Nat.le_div_iff_mul_le (by positivity)).mpr (by nlinarith)
   have hm_ne : m ≠ 0 := by omega
   obtain ⟨q, hq_prime, hmq, hq2m⟩ := Nat.exists_prime_lt_and_le_two_mul m hm_ne
   have : Fact q.Prime := ⟨hq_prime⟩
   have : NeZero q := ⟨hq_prime.ne_zero⟩
-  have hq_gt : 2 * α < q := lt_of_le_of_lt hm_ge hmq
-  have hsize : 4 * α ^ 2 * q ≤ n := by
-    have h1 : m * (8 * α ^ 2) ≤ n := Nat.div_mul_le_self n (8 * α ^ 2)
-    have h2 : q * (4 * α ^ 2) ≤ (2 * m) * (4 * α ^ 2) := Nat.mul_le_mul_right _ hq2m
+  have hq_gt : 2 * a < q := lt_of_le_of_lt hm_ge hmq
+  have hsize : 4 * a ^ 2 * q ≤ n := by
+    have h1 : m * (8 * a ^ 2) ≤ n := Nat.div_mul_le_self n (8 * a ^ 2)
+    have h2 : q * (4 * a ^ 2) ≤ (2 * m) * (4 * a ^ 2) := Nat.mul_le_mul_right _ hq2m
     linarith
   have hNq : N ≤ q * q := by
-    have hlt : n < q * (8 * α ^ 2) := by
-      have h1 : n < (m + 1) * (8 * α ^ 2) := by
-        have hlt' := Nat.lt_div_mul_add (a := n) (b := 8 * α ^ 2) (by positivity)
-        change n < m * (8 * α ^ 2) + 8 * α ^ 2 at hlt'
+    have hlt : n < q * (8 * a ^ 2) := by
+      have h1 : n < (m + 1) * (8 * a ^ 2) := by
+        have hlt' := Nat.lt_div_mul_add (a := n) (b := 8 * a ^ 2) (by positivity)
+        change n < m * (8 * a ^ 2) + 8 * a ^ 2 at hlt'
         linarith
-      have h2 : (m + 1) * (8 * α ^ 2) ≤ q * (8 * α ^ 2) := Nat.mul_le_mul_right _ hmq
+      have h2 : (m + 1) * (8 * a ^ 2) ≤ q * (8 * a ^ 2) := Nat.mul_le_mul_right _ hmq
       exact lt_of_lt_of_le h1 h2
-    have hsq : n ^ 2 < (q * q) * (64 * α ^ 4) := by nlinarith
+    have hsq : n ^ 2 < (q * q) * (64 * a ^ 4) := by nlinarith
     exact le_of_lt (Nat.div_lt_of_lt_mul (by linarith))
   -- Embed `Fin N` into `ZMod q × ZMod q` via `(idx / q, idx % q)`.
   let toPair (idx : Fin N) : ZMod q × ZMod q :=
     (((idx.1 / q : ℕ) : ZMod q), ((idx.1 % q : ℕ) : ZMod q))
   have htoPair_inj : Function.Injective toPair := by
-    intro a b heq
-    have ha_lt : a.1 < q * q := a.2.trans_le hNq
-    have hb_lt : b.1 < q * q := b.2.trans_le hNq
-    have hdiv_eq : a.1 / q = b.1 / q := by
+    intro u v heq
+    have hu_lt : u.1 < q * q := u.2.trans_le hNq
+    have hv_lt : v.1 < q * q := v.2.trans_le hNq
+    have hdiv_eq : u.1 / q = v.1 / q := by
       have h := congrArg (fun p : ZMod q × ZMod q => p.1.val) heq
       simp only [toPair, ZMod.val_natCast] at h
-      rw [Nat.mod_eq_of_lt (Nat.div_lt_of_lt_mul ha_lt),
-        Nat.mod_eq_of_lt (Nat.div_lt_of_lt_mul hb_lt)] at h
+      rw [Nat.mod_eq_of_lt (Nat.div_lt_of_lt_mul hu_lt),
+        Nat.mod_eq_of_lt (Nat.div_lt_of_lt_mul hv_lt)] at h
       exact h
-    have hmod_eq : a.1 % q = b.1 % q := by
+    have hmod_eq : u.1 % q = v.1 % q := by
       have h := congrArg (fun p : ZMod q × ZMod q => p.2.val) heq
       simp only [toPair, ZMod.val_natCast] at h
       rw [Nat.mod_eq_of_lt (Nat.mod_lt _ (by omega)),
         Nat.mod_eq_of_lt (Nat.mod_lt _ (by omega))] at h
       exact h
     ext
-    have ha := Nat.div_add_mod a.1 q
-    have hb := Nat.div_add_mod b.1 q
-    rw [← ha, ← hb, hdiv_eq, hmod_eq]
+    have hu := Nat.div_add_mod u.1 q
+    have hv := Nat.div_add_mod v.1 q
+    rw [← hu, ← hv, hdiv_eq, hmod_eq]
   let padX (X : Fin N → Bool) : ZMod q × ZMod q → Bool := fun p =>
     if h : ∃ idx : Fin N, toPair idx = p then X h.choose else false
   have hpadX_apply (X : Fin N → Bool) (idx : Fin N) : padX X (toPair idx) = X idx := by
     have hex : ∃ i : Fin N, toPair i = toPair idx := ⟨idx, rfl⟩
     simp only [padX, hex, ↓reduceDIte]
     rw [htoPair_inj hex.choose_spec]
-  -- Map each `VertexArrivalAlg n s` to a `BlackboardProtocol (2 * α)` for `chain_{N, 2α}`.
+  -- Map each `VertexArrivalAlg n s` to a `BlackboardProtocol (2 * a)` for `chain_{N, 2a}`.
   let simProto (alg : VertexArrivalAlg n s) :
-      BlackboardProtocol (2 * α) (fun _ => Fin N → Bool) (fun _ => Fin N) :=
-    (misSimProtocolAux hα hq_gt hsize alg (2 * α) le_rfl alg.init
+      BlackboardProtocol (2 * a) (fun _ => Fin N → Bool) (fun _ => Fin N) :=
+    (misSimProtocolAux ha1 hq_gt hsize alg (2 * a) le_rfl alg.init
       (fun r => absurd r.2 (by omega))).comap (fun _ => padX) (fun _ => toPair)
   refine ⟨μ.map simProto, ?_, ?_⟩
   · intro p hp
     rcases mem_chainPromise_iff.mp hp with ⟨z, hz⟩
-    let X' : Fin (2 * α) → ZMod q × ZMod q → Bool := fun i => padX (p.1 i)
-    let σ' : Fin (2 * α) → ZMod q × ZMod q := fun i => toPair (p.2 i)
-    let G := misGraph (n := n) hα hq_gt X' σ'
+    let X' : Fin (2 * a) → ZMod q × ZMod q → Bool := fun i => padX (p.1 i)
+    let σ' : Fin (2 * a) → ZMod q × ZMod q := fun i => toPair (p.2 i)
+    let G := misGraph (n := n) ha1 hq_gt X' σ'
     have hX'_at : ∀ i, X' i (σ' i) = z := fun i => by
       simp only [X', σ', hpadX_apply, hz i]
     have heval (alg : VertexArrivalAlg n s) :
-        (simProto alg).eval p.1 p.2 = decide (alg.run G (Equiv.refl _) < 4 * α) := by
+        (simProto alg).eval p.1 p.2 = decide (alg.run G (Equiv.refl _) < 4 * a) := by
       simp only [simProto, BlackboardProtocol.eval_comap]
-      have h1 := eval_misSimProtocolAux hα hq_gt hsize alg X' σ' (2 * α) le_rfl alg.init
+      have h1 := eval_misSimProtocolAux ha1 hq_gt hsize alg X' σ' (2 * a) le_rfl alg.init
         (fun r => absurd r.2 (by omega))
         (by
-          have h0 : (2 * α - 2 * α) * (2 * α * q) = 0 := by simp
+          have h0 : (2 * a - 2 * a) * (2 * a * q) = 0 := by simp
           have hcongr : ∀ {m : ℕ} (hm : m ≤ n), m = 0 →
               alg.runStateUpTo G (Equiv.refl _) m hm = alg.init := by
             rintro _ _ rfl; rfl
           exact (hcongr _ h0).symm)
         (fun r => absurd r.2 (by omega))
-      have hXeq : (fun j : Fin (2 * α) => X' ⟨2 * α - 2 * α + j.1, by omega⟩) = X' := by
+      have hXeq : (fun j : Fin (2 * a) => X' ⟨2 * a - 2 * a + j.1, by omega⟩) = X' := by
         funext j; congr 1; ext; simp
-      have hσeq : (fun j : Fin (2 * α) => σ' ⟨2 * α - 2 * α + j.1, by omega⟩) = σ' := by
+      have hσeq : (fun j : Fin (2 * a) => σ' ⟨2 * a - 2 * a + j.1, by omega⟩) = σ' := by
         funext j; congr 1; ext; simp
       rw [hXeq, hσeq] at h1
       exact h1
@@ -791,59 +795,146 @@ theorem chain_of_vertexArrivalMIS {n s α : ℕ} (hα : 1 ≤ α) (hn : 16 * α 
     intro i
     rw [hz i]
     cases z
-    · -- `z = false`: `G.indepNum ≥ 4 α²`, so `α * alg.run ≥ 4 α²`, hence output is `false`.
-      have hind := misGraph_indepNum_ge hα hq_gt hsize X' σ' hX'_at
-      have hrun_ge : 4 * α ≤ alg.run G (Equiv.refl _) := by nlinarith
+    · -- `z = false`: `G.indepNum ≥ 4 a²`, so `a * alg.run ≥ α * alg.run ≥ 4 a²`, output `false`.
+      have hind : 4 * a ^ 2 ≤ G.indepNum := misGraph_indepNum_ge ha1 hq_gt hsize X' σ' hX'_at
+      have hind_r : (4 * (a : ℝ) ^ 2) ≤ (G.indepNum : ℝ) := by exact_mod_cast hind
+      have hle_a : (G.indepNum : ℝ) ≤ (a : ℝ) * (alg.run G (Equiv.refl _) : ℝ) :=
+        hge.trans (mul_le_mul_of_nonneg_right ha_ge (Nat.cast_nonneg _))
+      have ha_pos : (0 : ℝ) < a := by exact_mod_cast ha1
+      have hrun_r : (4 * (a : ℝ)) ≤ (alg.run G (Equiv.refl _) : ℝ) := by nlinarith
+      have hrun_ge : 4 * a ≤ alg.run G (Equiv.refl _) := by exact_mod_cast hrun_r
       simp [not_lt.mpr hrun_ge]
-    · -- `z = true`: `G.indepNum ≤ 4 α - 1`, so `alg.run ≤ 4 α - 1 < 4 α`, output = `true`.
-      have hind : G.indepNum ≤ 4 * α - 1 := misGraph_indepNum_le (n := n) hα hq_gt X' σ' hX'_at
-      have hrun_lt : alg.run G (Equiv.refl _) < 4 * α := by omega
+    · -- `z = true`: `G.indepNum ≤ 4 a - 1`, so `alg.run ≤ 4 a - 1 < 4 a`, output = `true`.
+      have hind : G.indepNum ≤ 4 * a - 1 := misGraph_indepNum_le (n := n) ha1 hq_gt X' σ' hX'_at
+      have hrun_lt : alg.run G (Equiv.refl _) < 4 * a := by omega
       simp [hrun_lt]
   · refine maxCost_le_iff.mpr fun π hπ => ?_
     obtain ⟨alg, _, rfl⟩ := (PMF.mem_support_map_iff _ _ _).mp hπ
-    have hcost : (simProto alg).worstCaseCost ≤ 2 * α * s := by
+    have hcost : (simProto alg).worstCaseCost ≤ 2 * a * s := by
       rw [BlackboardProtocol.worstCaseCost_le_iff]
       intro x r
       simp only [simProto, BlackboardProtocol.commAt_comap,
-        commAt_misSimProtocolAux hα hq_gt hsize alg (2 * α) le_rfl]
+        commAt_misSimProtocolAux ha1 hq_gt hsize alg (2 * a) le_rfl]
       exact le_rfl
     rw [blackboardRandomizedCost_cost]
     exact Nat.cast_le.mpr hcost
 
-/-- **Corollary 4.2** (`cor:ind-sets`, `applications.tex:25-27`): for any `α ≥ 1` and
-`n ≥ 16 α³`, any `s`-bit randomized vertex-arrival streaming algorithm giving an `α`-approximation
-to MIS on `n`-vertex graphs with success probability `≥ 2 / 3` requires
-`s ≥ (n² / (64 α⁴)) / (150 α) - log₂ (n² / (64 α⁴))` (`= Ω(n² / α⁵ - log n)`) bits of space. -/
-theorem vertexArrivalMIS_space_lower_bound {n s α : ℕ} (hα : 1 ≤ α) (hn : 16 * α ^ 3 ≤ n)
+/-- **Corollary 4.2** (`cor:ind-sets`, `applications.tex:25-27`): for any real `α ≥ 1` (with
+`a := ⌈α⌉`) and `n ≥ 16 a³`, any `s`-bit randomized vertex-arrival streaming algorithm giving an
+`α`-approximation to MIS on `n`-vertex graphs with success probability `≥ 2 / 3` requires
+`s ≥ (n² / (64 a⁴)) / (150 a) - log₂ (n² / (64 a⁴))` bits of space. -/
+theorem vertexArrivalMIS_space_lower_bound {n s : ℕ} {α : ℝ} (hα : 1 ≤ α)
+    (hn : 16 * (Nat.ceil α) ^ 3 ≤ n)
     (μ : PMF (VertexArrivalAlg n s)) (happrox : ApproximatesMIS n s α μ) :
-    let N : ℕ := n ^ 2 / (64 * α ^ 4)
-    (N : ℝ) / (150 * (α : ℝ)) - Real.logb 2 N ≤ (s : ℝ) := by
-  intro N
+    let a : ℕ := Nat.ceil α
+    let N : ℕ := n ^ 2 / (64 * a ^ 4)
+    (N : ℝ) / (150 * (a : ℝ)) - Real.logb 2 N ≤ (s : ℝ) := by
+  intro a N
+  have ha1 : 1 ≤ a := Nat.one_le_ceil_iff.mpr (by linarith)
   have hN1 : 1 ≤ N := (Nat.le_div_iff_mul_le (by positivity)).mpr (by
-    have hpow : α ^ 4 ≤ α ^ 6 := Nat.pow_le_pow_right hα (by norm_num)
+    have hpow : a ^ 4 ≤ a ^ 6 := Nat.pow_le_pow_right ha1 (by norm_num)
     calc
-      1 * (64 * α ^ 4) ≤ 256 * α ^ 4 := by omega
-      _ ≤ 256 * α ^ 6 := Nat.mul_le_mul_left 256 hpow
-      _ = (16 * α ^ 3) * (16 * α ^ 3) := by ring
+      1 * (64 * a ^ 4) ≤ 256 * a ^ 4 := by omega
+      _ ≤ 256 * a ^ 6 := Nat.mul_le_mul_left 256 hpow
+      _ = (16 * a ^ 3) * (16 * a ^ 3) := by ring
       _ ≤ n * n := Nat.mul_le_mul hn hn
       _ = n ^ 2 := by ring)
   obtain ⟨ν, hsol, hcost⟩ := chain_of_vertexArrivalMIS hα hn μ happrox
-  have hlb := (chain_comm_lower_bound hN1 (by omega : 1 ≤ 2 * α) ν hsol hcost).1
-  have h2α_pos : (0 : ℝ) < 2 * (α : ℝ) := by positivity
+  have hlb := (chain_comm_lower_bound hN1 (by omega : 1 ≤ 2 * a) ν hsol hcost).1
+  have h2a_pos : (0 : ℝ) < 2 * (a : ℝ) := by positivity
   push_cast at hlb
-  have hdiv := div_le_div_of_nonneg_right hlb h2α_pos.le
-  have hlhs : ((N : ℝ) / 75 - 2 * (α : ℝ) * Real.logb 2 N) / (2 * (α : ℝ)) =
-      (N : ℝ) / (150 * (α : ℝ)) - Real.logb 2 N := by
+  have hdiv := div_le_div_of_nonneg_right hlb h2a_pos.le
+  have hlhs : ((N : ℝ) / 75 - 2 * (a : ℝ) * Real.logb 2 N) / (2 * (a : ℝ)) =
+      (N : ℝ) / (150 * (a : ℝ)) - Real.logb 2 N := by
     field_simp; ring
-  have hrhs : (2 * (α : ℝ) * (s : ℝ)) / (2 * (α : ℝ)) = (s : ℝ) := by field_simp
+  have hrhs : (2 * (a : ℝ) * (s : ℝ)) / (2 * (a : ℝ)) = (s : ℝ) := by field_simp
   rw [hlhs, hrhs] at hdiv
   exact hdiv
+
+/-- Pure real-`α` form of **Corollary 4.2** (`cor:ind-sets`, `applications.tex:25-27`):
+for any real `α ≥ 1` and `n ≥ 128 α³`, any `s`-bit randomized vertex-arrival streaming algorithm
+achieving an `α`-approximation to MIS on `n`-vertex graphs with success probability `≥ 2 / 3`
+satisfies `n² / (307200 α⁵) - 2 log₂ n ≤ s` (`= Ω(n² / α⁵ - log n)`). -/
+theorem vertexArrivalMIS_space_lower_bound_real {n s : ℕ} {α : ℝ} (hα : 1 ≤ α)
+    (hn : 128 * α ^ 3 ≤ (n : ℝ))
+    (μ : PMF (VertexArrivalAlg n s)) (happrox : ApproximatesMIS n s α μ) :
+    (n : ℝ) ^ 2 / (307200 * α ^ 5) - 2 * Real.logb 2 n ≤ (s : ℝ) := by
+  set a : ℕ := Nat.ceil α
+  have ha1 : 1 ≤ a := Nat.one_le_ceil_iff.mpr (by linarith)
+  have ha_le : (a : ℝ) ≤ 2 * α := by
+    have hceil_lt : (a : ℝ) < α + 1 := Nat.ceil_lt_add_one (by linarith)
+    linarith
+  have hn_a : 16 * a ^ 3 ≤ n := by
+    have h1 : (16 * (a : ℝ) ^ 3) ≤ 128 * α ^ 3 := by
+      have hpow : (a : ℝ) ^ 3 ≤ (2 * α) ^ 3 := by
+        gcongr
+      nlinarith
+    exact_mod_cast (h1.trans hn)
+  have hlb := vertexArrivalMIS_space_lower_bound hα hn_a μ happrox
+  dsimp only at hlb
+  set N : ℕ := n ^ 2 / (64 * a ^ 4)
+  have hN1 : 1 ≤ N := (Nat.le_div_iff_mul_le (by positivity)).mpr (by
+    have hpow : a ^ 4 ≤ a ^ 6 := Nat.pow_le_pow_right ha1 (by norm_num)
+    calc
+      1 * (64 * a ^ 4) ≤ 256 * a ^ 4 := by omega
+      _ ≤ 256 * a ^ 6 := Nat.mul_le_mul_left 256 hpow
+      _ = (16 * a ^ 3) * (16 * a ^ 3) := by ring
+      _ ≤ n * n := Nat.mul_le_mul hn_a hn_a
+      _ = n ^ 2 := by ring)
+  have hN_ge : (n : ℝ) ^ 2 / (64 * (a : ℝ) ^ 4) - 1 ≤ (N : ℝ) := by
+    have hlt : n ^ 2 < (N + 1) * (64 * a ^ 4) := by
+      have h := Nat.lt_div_mul_add (a := n ^ 2) (b := 64 * a ^ 4) (by positivity)
+      change n ^ 2 < N * (64 * a ^ 4) + 64 * a ^ 4 at h
+      linarith
+    have hlt_r : (n : ℝ) ^ 2 < ((N : ℝ) + 1) * (64 * (a : ℝ) ^ 4) := by exact_mod_cast hlt
+    have hpos : (0 : ℝ) < 64 * (a : ℝ) ^ 4 := by positivity
+    have hdiv : (n : ℝ) ^ 2 / (64 * (a : ℝ) ^ 4) < (N : ℝ) + 1 :=
+      (div_lt_iff₀ hpos).mpr hlt_r
+    linarith
+  have hN_le : (N : ℝ) ≤ (n : ℝ) ^ 2 / 64 := by
+    have h1 : N * (64 * a ^ 4) ≤ n ^ 2 := Nat.div_mul_le_self _ _
+    have ha4 : 1 ≤ a ^ 4 := one_le_pow₀ ha1
+    have h2 : N * 64 ≤ N * (64 * a ^ 4) := by nlinarith
+    have h3 : (N : ℝ) * 64 ≤ (n : ℝ) ^ 2 := by exact_mod_cast (h2.trans h1)
+    linarith
+  have hn_pos : (0 : ℝ) < n := by
+    have : (0 : ℝ) < 128 * α ^ 3 := by positivity
+    linarith
+  have hlog_le : Real.logb 2 (N : ℝ) ≤ 2 * Real.logb 2 (n : ℝ) - 6 := by
+    have hN_pos : (0 : ℝ) < (N : ℝ) := by exact_mod_cast hN1
+    have h1 : Real.logb 2 (N : ℝ) ≤ Real.logb 2 ((n : ℝ) ^ 2 / 64) :=
+      Real.logb_le_logb_of_le (by norm_num) hN_pos hN_le
+    have h2 : Real.logb 2 ((n : ℝ) ^ 2 / 64) = 2 * Real.logb 2 (n : ℝ) - 6 := by
+      rw [Real.logb_div (pow_ne_zero 2 hn_pos.ne') (by norm_num),
+        Real.logb_pow, show (64 : ℝ) = (2 : ℝ) ^ (6 : ℕ) by norm_num, Real.logb_pow,
+        Real.logb_self_eq_one (by norm_num)]
+      norm_num
+    linarith
+  have ha_pos : (0 : ℝ) < a := by exact_mod_cast ha1
+  have hterm1 : (n : ℝ) ^ 2 / (307200 * α ^ 5) - 1 / (150 * (a : ℝ)) ≤
+      (N : ℝ) / (150 * (a : ℝ)) := by
+    have hdiv1 : ((n : ℝ) ^ 2 / (64 * (a : ℝ) ^ 4) - 1) / (150 * (a : ℝ)) ≤
+        (N : ℝ) / (150 * (a : ℝ)) :=
+      div_le_div_of_nonneg_right hN_ge (by positivity)
+    have hpow5 : (a : ℝ) ^ 5 ≤ (2 * α) ^ 5 := by gcongr
+    have hden : 9600 * (a : ℝ) ^ 5 ≤ 307200 * α ^ 5 := by linarith
+    have hfrac : (n : ℝ) ^ 2 / (307200 * α ^ 5) ≤ (n : ℝ) ^ 2 / (9600 * (a : ℝ) ^ 5) :=
+      div_le_div_of_nonneg_left (by positivity) (by positivity) hden
+    have heq : ((n : ℝ) ^ 2 / (64 * (a : ℝ) ^ 4) - 1) / (150 * (a : ℝ)) =
+        (n : ℝ) ^ 2 / (9600 * (a : ℝ) ^ 5) - 1 / (150 * (a : ℝ)) := by
+      field_simp; ring
+    linarith
+  have hsmall : (1 : ℝ) / (150 * (a : ℝ)) ≤ 6 := by
+    have : (1 : ℝ) ≤ 150 * (a : ℝ) := by linarith [show (1 : ℝ) ≤ a from by exact_mod_cast ha1]
+    have : (1 : ℝ) / (150 * (a : ℝ)) ≤ 1 := div_le_one_of_le₀ (by linarith) (by positivity)
+    linarith
+  linarith
 
 /-- Non-degenerate joint-hypothesis witness showing that `ApproximatesMIS n (n * n) α` is
 inhabited by a deterministic `VertexArrivalAlg` storing the full adjacency matrix and computing
 `G.indepNum` exactly (so `vertexArrivalMIS_space_lower_bound` is non-vacuous for all `α ≥ 1`,
-`n ≥ 16 α³`). -/
-theorem vertexArrivalMIS_nonvacuity_witness (n α : ℕ) (hα : 1 ≤ α) :
+`n ≥ 16 ⌈α⌉³`). -/
+theorem vertexArrivalMIS_nonvacuity_witness (n : ℕ) {α : ℝ} (hα : 1 ≤ α) :
     ∃ μ : PMF (VertexArrivalAlg n (n * n)), ApproximatesMIS n (n * n) α μ := by
   classical
   let e : Fin n × Fin n ≃ Fin (n * n) :=
@@ -929,11 +1020,11 @@ theorem vertexArrivalMIS_nonvacuity_witness (n α : ℕ) (hα : 1 ≤ α) :
         exact hI_ind hu hv (fun h => hne (congrArg ord.symm h)) hadj'
       exact hmap_ind.card_le_indepNum
   refine ⟨PMF.pure alg, fun G ord => ?_⟩
-  have hgood : alg.run G ord ≤ G.indepNum ∧ G.indepNum ≤ α * alg.run G ord := by
+  have hgood : alg.run G ord ≤ G.indepNum ∧ (G.indepNum : ℝ) ≤ α * (alg.run G ord : ℝ) := by
     rw [hind_eq G ord]
-    exact ⟨le_rfl, Nat.le_mul_of_pos_left _ hα⟩
+    exact ⟨le_rfl, le_mul_of_one_le_left (Nat.cast_nonneg _) hα⟩
   have hzero : (PMF.pure alg).toOuterMeasure
-      { a | ¬(a.run G ord ≤ G.indepNum ∧ G.indepNum ≤ α * a.run G ord) } = 0 := by
+      { a | ¬(a.run G ord ≤ G.indepNum ∧ (G.indepNum : ℝ) ≤ α * (a.run G ord : ℝ)) } = 0 := by
     rw [PMF.toOuterMeasure_apply]
     refine tsum_eq_zero_iff.mpr fun a => ?_
     by_cases ha : a = alg

@@ -21,7 +21,7 @@ Formalization of the $2 \times 2$ limiting normal-velocity matrix, its eigenvalu
 and the critical restitution thresholds $r_{\mathrm{exist}}$ and $r_{\mathrm{stabi}}$ from
 Sections 4.1–4.2 (`\eqref{EQUATSS3.4MatriLimitLinea}`, `\eqref{EQUATSS3.4ZKCl1CondiExist}`,
 `\eqref{EQUATSS3.4ZKCl2CondiStabi}`) of Théophile Dolmaire and Juan J. L. Velázquez, *Collapse of
-inelastic hard spheres in dimension $d \geq 2$* (`arXiv:2402.13803v1`), proved under standard Lean
+inelastic hard spheres in dimension $d \geq 2$* (`arXiv:2402.13803v2`), proved under standard Lean
 axioms.
 
 ## Main declarations

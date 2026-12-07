@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Santiago Badia, Wei Li, Alberto F. Martín,
-   "Adaptive Finite Element Interpolated Neural Networks", arXiv:2403.14054 (v1),
-   https://arxiv.org/abs/2403.14054v1. Original paper copyright (c) 2024 the author(s), licensed
+   "Adaptive Finite Element Interpolated Neural Networks", arXiv:2403.14054 (v2),
+   https://arxiv.org/abs/2403.14054v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ import Mathlib.Analysis.Calculus.Deriv.MeanValue
 # ReLU Emulation, Hyperbolic-Tangent Quasi-Emulation, and Cone-Scaling Density
 
 This module formalizes Section 3.2 (`Quasi-emulation`) and the non-conforming multi-point
-hanging-node interpolation framework of Section 4.2 of Badia, Li, and Martín (`arXiv:2403.14054v1`).
+hanging-node interpolation framework of Section 4.2 of Badia, Li, and Martín (`arXiv:2403.14054v2`).
 
 ## Main declarations
 
@@ -63,12 +63,12 @@ hanging-node interpolation framework of Section 4.2 of Badia, Li, and Martín (`
 
 ## Source correspondence
 
-- `implmt.tex` (`arXiv:2403.14054v1`),
+- `implmt.tex` (`arXiv:2403.14054v2`),
   `\label{subsec:nonconforming_interpolation}`: `hangingProlongedBasis`,
   `hangingConstrainedSpace`, `hangingNodalInterpolant`,
   `isAdaptiveNodalInterpolant_of_hangingConstraints`,
   `interpManifold_relu_eq_hangingConstrainedSpace`.
-- `analysis.tex` (`arXiv:2403.14054v1`),
+- `analysis.tex` (`arXiv:2403.14054v2`),
   `\label{sec:quasi_emulation}`:
   - Proposition 3.8 (`\label{prop:emulation-1}`, `analysis.tex:130-136`) and Remark 3.9
     (`analysis.tex:138-140`): `reluHat1D`, `reluNodalHiddenChain`, `reluNodalHiddenParams`,
@@ -93,7 +93,7 @@ hanging-node interpolation framework of Section 4.2 of Badia, Li, and Martín (`
 
 ## Formalization Notes
 
-In Example 3.11 (`\label{ex:tanh}`, `analysis.tex:154-156` of `arXiv:2403.14054v1`):
+In Example 3.11 (`\label{ex:tanh}`, `analysis.tex:154-156` of `arXiv:2403.14054v2`):
 1. The displayed realization formula writes `ρ ∘ (W₂ (ρ ∘ (W₁ x + b₁) + b₂))` with `b₂ ∈ ℝ¹`
    added inside `W₂ (·)` rather than outside; the standard feed-forward evaluation
    (`eq:nn_structure`) is `f_m(x) = ρ(W₂ ρ(W₁ x + b₁) + b₂) =

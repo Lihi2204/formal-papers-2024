@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ilias S. Kotsireas, Christoph Koutschan,
    Arne Winterhof, "Quaternary Legendre pairs II", arXiv:2408.16318,
-   https://arxiv.org/abs/2408.16318v1, DOI: https://doi.org/10.1016/j.disc.2025.114501. Original
+   https://arxiv.org/abs/2408.16318v2, DOI: https://doi.org/10.1016/j.disc.2025.114501. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Tactic.NormNum.Prime
 # Explicit Quaternary Legendre Pair Constructions of Lengths 30, 32, and 34
 
 Formalization of the explicit quaternary Legendre pair constructions in Sections 5.2, 5.3, and
-5.4 of Kotsireas, Koutschan, and Winterhof, *Quaternary Legendre pairs II* (`arXiv:2408.16318v1`),
+5.4 of Kotsireas, Koutschan, and Winterhof, *Quaternary Legendre pairs II* (`arXiv:2408.16318v2`),
 together with the Jedwab–Pender Legendre-symbol construction of length `30`, its inequivalence to
 both length-`30` pairs in Section 5.2, and the normalized length-`32` disproof of the individual
 integrality reading of `PSD(B, 12), PSD(B, 28)` in Section 5.3, under standard Lean axioms.

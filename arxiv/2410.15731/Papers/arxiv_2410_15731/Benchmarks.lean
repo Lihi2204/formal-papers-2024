@@ -92,7 +92,7 @@ deductive formalization.
 
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Matrix
 open scoped Topology BigOperators Gradient InnerProductSpace
@@ -350,7 +350,8 @@ namespace QPInstance
 variable {n mIneq mEq : ℕ}
 
 /-- Objective `(1 / 2) xᵀ Q₀ x + p₀ᵀ x` evaluated via `Optimization.qpObj`. -/
-noncomputable def obj (P : QPInstance n mIneq mEq) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
+@[expose] noncomputable def obj (P : QPInstance n mIneq mEq)
+    (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   Optimization.qpObj P.Q₀ P.p₀.ofLp x.ofLp
 
 theorem obj_def (P : QPInstance n mIneq mEq) (x : EuclideanSpace ℝ (Fin n)) :
@@ -362,7 +363,8 @@ theorem obj_def (P : QPInstance n mIneq mEq) (x : EuclideanSpace ℝ (Fin n)) :
   rw [obj_def, Optimization.qpObj_def]
 
 /-- Embedding of `QPInstance` into the general `BoundedNLP` carrier. -/
-noncomputable def toBoundedNLP (P : QPInstance n mIneq mEq) : BoundedNLP n mIneq mEq where
+@[expose] noncomputable def toBoundedNLP (P : QPInstance n mIneq mEq) :
+    BoundedNLP n mIneq mEq where
   obj := P.obj
   ineqCon := fun x ↦ WithLp.toLp 2 fun j ↦ (P.pIneq j).ofLp ⬝ᵥ x.ofLp - P.qIneq.ofLp j
   eqCon := fun x ↦ WithLp.toLp 2 fun k ↦ (P.pEq k).ofLp ⬝ᵥ x.ofLp - P.qEq.ofLp k
@@ -396,7 +398,7 @@ theorem toBoundedNLP_isFeasible_iff (P : QPInstance n mIneq mEq)
   · simp only [toBoundedNLP, PiLp.ext_iff, PiLp.zero_apply]
     exact forall_congr' fun k ↦ ⟨fun h ↦ by linarith, fun h ↦ by linarith⟩
 
-@[simp, grind =] theorem mem_feasiblePrimalSet_iff (P : QPInstance n mIneq mEq)
+@[grind =] theorem mem_feasiblePrimalSet_iff (P : QPInstance n mIneq mEq)
     (x : EuclideanSpace ℝ (Fin n)) :
     x ∈ P.feasiblePrimalSet ↔
       (∀ j, (P.pIneq j).ofLp ⬝ᵥ x.ofLp ≤ P.qIneq.ofLp j) ∧
@@ -694,7 +696,8 @@ namespace QCQPInstance
 variable {n mIneq mEq : ℕ}
 
 /-- Objective `(1 / 2) xᵀ Q₀ x + p₀ᵀ x` evaluated via `Optimization.qpObj`. -/
-noncomputable def obj (P : QCQPInstance n mIneq mEq) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
+@[expose] noncomputable def obj (P : QCQPInstance n mIneq mEq)
+    (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   Optimization.qpObj P.Q₀ P.p₀.ofLp x.ofLp
 
 theorem obj_def (P : QCQPInstance n mIneq mEq) (x : EuclideanSpace ℝ (Fin n)) :
@@ -706,7 +709,7 @@ theorem obj_def (P : QCQPInstance n mIneq mEq) (x : EuclideanSpace ℝ (Fin n)) 
   rw [obj_def, Optimization.qpObj_def]
 
 /-- Embedding of `QCQPInstance` into `BoundedNLP` (`g_j(x) = xᵀ Q_j x + p_jᵀ x - q_j`). -/
-noncomputable def toBoundedNLP (P : QCQPInstance n mIneq mEq) :
+@[expose] noncomputable def toBoundedNLP (P : QCQPInstance n mIneq mEq) :
     BoundedNLP n mIneq mEq where
   obj := P.obj
   ineqCon := fun x ↦ WithLp.toLp 2 fun j ↦
@@ -744,7 +747,7 @@ theorem toBoundedNLP_isFeasible_iff (P : QCQPInstance n mIneq mEq)
   · simp only [toBoundedNLP, PiLp.ext_iff, PiLp.zero_apply]
     exact forall_congr' fun k ↦ ⟨fun h ↦ by linarith, fun h ↦ by linarith⟩
 
-@[simp, grind =] theorem mem_feasiblePrimalSet_iff (P : QCQPInstance n mIneq mEq)
+@[grind =] theorem mem_feasiblePrimalSet_iff (P : QCQPInstance n mIneq mEq)
     (x : EuclideanSpace ℝ (Fin n)) :
     x ∈ P.feasiblePrimalSet ↔
       (∀ j, x.ofLp ⬝ᵥ (P.Q j *ᵥ x.ofLp) + (P.pIneq j).ofLp ⬝ᵥ x.ofLp ≤ P.qIneq.ofLp j) ∧
@@ -974,7 +977,8 @@ namespace SinProgramInstance
 variable {n mIneq mEq : ℕ}
 
 /-- Objective `(1 / 2) xᵀ Q₀ x + p₀ᵀ sin(x)` evaluated coordinatewise. -/
-noncomputable def obj (P : SinProgramInstance n mIneq mEq) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
+@[expose] noncomputable def obj (P : SinProgramInstance n mIneq mEq)
+    (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   (1 / 2 : ℝ) * (x.ofLp ⬝ᵥ (P.Q₀ *ᵥ x.ofLp)) + P.p₀.ofLp ⬝ᵥ (fun i ↦ Real.sin (x.ofLp i))
 
 theorem obj_def (P : SinProgramInstance n mIneq mEq) (x : EuclideanSpace ℝ (Fin n)) :
@@ -983,7 +987,7 @@ theorem obj_def (P : SinProgramInstance n mIneq mEq) (x : EuclideanSpace ℝ (Fi
         P.p₀.ofLp ⬝ᵥ (fun i ↦ Real.sin (x.ofLp i)) := rfl
 
 /-- Embedding of `SinProgramInstance` into the general `BoundedNLP` carrier. -/
-noncomputable def toBoundedNLP (P : SinProgramInstance n mIneq mEq) :
+@[expose] noncomputable def toBoundedNLP (P : SinProgramInstance n mIneq mEq) :
     BoundedNLP n mIneq mEq where
   obj := P.obj
   ineqCon := fun x ↦ WithLp.toLp 2 fun j ↦ (P.pIneq j).ofLp ⬝ᵥ x.ofLp - P.qIneq.ofLp j
@@ -1003,7 +1007,7 @@ theorem toBoundedNLP_def (P : SinProgramInstance n mIneq mEq) :
 def feasiblePrimalSet (P : SinProgramInstance n mIneq mEq) : Set (EuclideanSpace ℝ (Fin n)) :=
   {x | ∃ s, P.toBoundedNLP.IsFeasible x s}
 
-@[simp, grind =] theorem mem_feasiblePrimalSet_iff (P : SinProgramInstance n mIneq mEq)
+@[grind =] theorem mem_feasiblePrimalSet_iff (P : SinProgramInstance n mIneq mEq)
     (x : EuclideanSpace ℝ (Fin n)) :
     x ∈ P.feasiblePrimalSet ↔
       (∀ j, (P.pIneq j).ofLp ⬝ᵥ x.ofLp ≤ P.qIneq.ofLp j) ∧

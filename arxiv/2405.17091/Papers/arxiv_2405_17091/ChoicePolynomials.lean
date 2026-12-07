@@ -31,7 +31,7 @@ quadratic weight setup of Section 6.2) of `arXiv:2405.17091` (updated 2025-07-18
   `ValidChoiceExponents`, `validChoiceExponents_of_two_le`, `choiceExponent`,
   `choiceExponent_injective`, `choicePoly`, `unitChoicePoly`, `choiceSupport`,
   `support_choicePoly`, `noMixedQuadraticTerm_choicePoly`, `exists_choiceDecomposition`.
-- Diagonal scaling normalization (Section 3.2, Proposition `\label{scaling}`): `rescale_choicePoly`,
+- Diagonal scaling normalization (Section 3.2, Proposition 12): `rescale_choicePoly`,
   `choiceScaling`, `choiceScaling_ne_zero`, `mul_choiceScaling_pow_mul_eq_one`,
   `rescale_choiceScaling_choicePoly`, `exists_rescale_choicePoly_eq_unitChoicePoly`,
   `exists_rescale_choicePoly_add_sum_monomial`.
@@ -1189,7 +1189,10 @@ theorem isInvertibleSingularity_choicePoly_iff {ι K : Type*} [Fintype ι] [Deci
       rescale_choiceScaling_choicePoly, isNonDegenerateAtOrigin_unitChoicePoly_iff κ ha]
   refine ⟨fun hinv ↦ hnd_iff.mp (isInvertibleSingularity_iff.mp hinv).1, fun hin ↦ ?_⟩
   exact isInvertibleSingularity_iff.mpr
-    ⟨hnd_iff.mpr hin, ⟨_, _, isWeightedHomogeneous_choicePoly K κ ha b⟩,
+    ⟨hnd_iff.mpr hin,
+      ⟨_, _, Matrix.clearedWeightDegree_pos (choiceExponentMatrix κ a),
+        fun j ↦ clearedWeight_choiceExponentMatrix_pos κ ha j,
+        isWeightedHomogeneous_choicePoly K κ ha b⟩,
       b, choiceExponentMatrix κ a, hb, isNonsingularExponent_choiceExponentMatrix κ ha,
       choicePoly_eq_sum_choiceExponentMatrix κ a b⟩
 
@@ -1232,7 +1235,11 @@ theorem isInvertibleSingularity_iff_exists_choicePoly {ι K : Type*} [Fintype ι
     have hfAdd0 : fAdd = 0 := support_eq_empty.mp (Finset.card_eq_zero.mp hadd_card)
     exact ⟨κ, a, b, ha, hb, by rw [hdecomp, hfAdd0, add_zero]⟩
   · exact isInvertibleSingularity_iff.mpr
-      ⟨hf_nd, ⟨v, d, hf_wh⟩, b, choiceExponentMatrix κ a, hb,
+      ⟨hf_nd,
+        ⟨_, _, Matrix.clearedWeightDegree_pos (choiceExponentMatrix κ a),
+          fun j ↦ clearedWeight_choiceExponentMatrix_pos κ ha j,
+          by rw [hf_eq]; exact isWeightedHomogeneous_choicePoly K κ ha b⟩,
+        b, choiceExponentMatrix κ a, hb,
         isNonsingularExponent_choiceExponentMatrix κ ha,
         hf_eq.trans (choicePoly_eq_sum_choiceExponentMatrix κ a b)⟩
 

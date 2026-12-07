@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Ondrej Maxian, Aleksandar Donev, "A
    simulation platform for slender, semiflexible, and inextensible fibers with Brownian
    hydrodynamics and steric repulsion", arXiv:2408.15913 (v2; initial submission v1),
-   https://arxiv.org/abs/2408.15913v2.
+   https://arxiv.org/abs/2408.15913v3.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Analysis.Calculus.MeanValue
 # Steric Repulsion Potential, Uniform Resampling, and Segment Pruning
 
 This file formalizes under standard Lean axioms Sections 4, 4.1, and 4.2 (Steps 1–3 and 7)
-of Maxian and Donev (`arXiv:2408.15913v2`): the error-function steric potential density,
+of Maxian and Donev (`arXiv:2408.15913v3`): the error-function steric potential density,
 physical `E₀ = B * k_B * T` scaling, `4δ` cutoff Gaussian tail bound, continuum and
 homogeneous/heterogeneous discrete steric pair energies, exact Chebyshev nodal steric force
 gradients and action-reaction force balance, uniform composite trapezoid and Gauss-Legendre

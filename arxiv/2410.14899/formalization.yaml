@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "Papers/arxiv_2410_14899"
-  description: "Lean 4 formalization of the mathematical theory in *\"Out-of-distribution Robust Optimization\"* by Zhongze Cai, Hansheng Jiang, and Xiaocheng Li (`arXiv:2410.14899v1`, `math.OC`, 2025)."
+  description: "Lean 4 formalization of the mathematical theory in *\"Out-of-distribution Robust Optimization\"* by Zhongze Cai, Hansheng Jiang, and Xiaocheng Li (`arXiv:2410.14899v3`, `math.OC`, 2025)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -24,7 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2410.14899"
     source_category: "arxiv"
     arxiv: "2410.14899"
-    arxiv_version: "v1"
+    arxiv_version: "v3"
     language: "en"
 
 classification:

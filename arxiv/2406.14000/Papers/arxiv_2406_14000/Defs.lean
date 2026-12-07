@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Ruderman, Denis Efimov,
    "Non-overshooting continuous in convergence sliding mode control of second-order systems",
-   arXiv:2406.14000 (v1), https://arxiv.org/abs/2406.14000. Original paper copyright (c) 2025
+   arXiv:2406.14000 (v3), https://arxiv.org/abs/2406.14000. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 Core state domains, disturbance classes, gain conditions, feedback control laws, and Carathéodory
 / Filippov solution predicates for Michael Ruderman & Denis Efimov,
 *"Non-overshooting continuous in convergence sliding mode control of second-order systems"*
-(`arXiv:2406.14000v1`, `math.OC`, 2025).
+(`arXiv:2406.14000v3`, `math.OC`, 2025).
 
 ## Main declarations
 
@@ -44,7 +44,7 @@ Core state domains, disturbance classes, gain conditions, feedback control laws,
 
 ## Source correspondence
 
-- `LAST_version_for_Arxiv.tex` (`arXiv:2406.14000v1`):
+- `LAST_version_for_Arxiv.tex` (`arXiv:2406.14000v3`):
   Section 2.1 (`eq:system`, $\mathbb{X}$), Section 2.2 (`eq:ctrl`, `eq:CL_syst`),
   Section 3.1 (`eq:newtime`, $\mathcal{X}$), Section 3.2 (`eq:cond`),
   Section 3.3 ($\zeta$, $z$, $\mathcal{V}$), Section 3.4 (`eq:contFirst`, `eq:contSecond`),

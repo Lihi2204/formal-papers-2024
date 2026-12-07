@@ -19,20 +19,20 @@ This module formalizes Section 3 auxiliary lemmas (`Lemmas 3.1–3.4`, lines 573
 Crocce and Ernesto Mordecki, *"Optimal stopping for Markov processes with positive jumps"*
 (`arXiv:2411.08796v1`):
 
-* **Lemma 3.3** (`\label{harmonic}`, lines 660–688):
+* **Lemma 3.3** (lines 660–688):
   `Papers.«arxiv-2411.08796».IsStandardMarkovProcess.greenMeasure_apply_eq_lintegral_hittingAfter`,
   `Papers.«arxiv-2411.08796».IsStandardMarkovProcess.greenMeasure_real_eq_integral_hittingAfter`,
   `Papers.«arxiv-2411.08796».IsStandardMarkovProcess.greenMeasure_restrict_eq_hittingAfter`.
-* **Lemma 3.4** (`\label{lem:generalMin}`, lines 690–712):
+* **Lemma 3.4** (lines 690–712):
   `IsStandardMarkovProcess.integrable_stopped_greenMeasure_setIntegral` and
   `IsStandardMarkovProcess.setIntegral_greenMeasure_eq_integral_hittingAfter`
   (green-measure expectation formula).
-* **Lemma 3.1** (`\label{lem:Gsaltos}`, lines 573–606):
+* **Lemma 3.1** (lines 573–606):
   `Papers.«arxiv-2411.08796».IsStandardMarkovProcess.greenMeasure_apply_eq_mul_of_le`,
   `Papers.«arxiv-2411.08796».IsStandardMarkovProcess.greenMeasure_apply_eq_mul_of_lt`,
   `Papers.«arxiv-2411.08796».IsStandardMarkovProcess.greenMeasure_real_eq_mul_of_le`,
   `Papers.«arxiv-2411.08796».IsStandardMarkovProcess.greenMeasure_real_eq_mul_of_lt`.
-* **Lemma 3.2** (`\label{lem:hunt}`, lines 608–643):
+* **Lemma 3.2** (lines 608–643):
   `Papers.«arxiv-2411.08796».setIntegral_Iio_greenMeasure_eq_zero`,
   `Papers.«arxiv-2411.08796».IsStandardMarkovProcess.eq_setIntegral_Ici_greenMeasure_of_lt`,
   `Papers.«arxiv-2411.08796».IsStandardMarkovProcess.eq_setIntegral_Ici_greenMeasure_of_le`.
@@ -47,7 +47,7 @@ Crocce and Ernesto Mordecki, *"Optimal stopping for Markov processes with positi
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped ENNReal NNReal Topology
@@ -59,7 +59,7 @@ namespace IsStandardMarkovProcess
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {ℱ : Filtration ℝ≥0 mΩ}
   {P : ℝ → Measure Ω} {X : ℝ≥0 → Ω → ℝ}
 
-/-! ### 1. Lemma 3.3 (`\label{harmonic}`, lines 660–688) -/
+/-! ### 1. Lemma 3.3 (lines 660–688) -/
 
 private lemma hittingAfter_measurability (hM : IsStandardMarkovProcess ℱ P X)
     (α : ℝ) {B : Set ℝ} (hB : MeasurableSet B) :
@@ -70,7 +70,7 @@ private lemma hittingAfter_measurability (hM : IsStandardMarkovProcess ℱ P X)
   exact ⟨hτ, (hM.measurable_stoppedValue hτ).mono hτ.measurableSpace_le le_rfl,
     ((isStoppingTime_measurable_expNegDiscount hτ α).mono hτ.measurableSpace_le le_rfl)⟩
 
-/-- **Lemma 3.3 (`\label{harmonic}`, `ℝ≥0∞` form)**: for any Borel set `B`, any `x : ℝ`, and any
+/-- **Lemma 3.3 (`ℝ≥0∞` form)**: for any Borel set `B`, any `x : ℝ`, and any
 Borel `H ⊆ B`, `G_α(x, H) = ∫⁻ ω, ENNReal.ofReal (expNegDiscount α (hittingAfter X B 0 ω)) *
 G_α(X_{τ_B} ω, H) ∂(P x)`. -/
 theorem greenMeasure_apply_eq_lintegral_hittingAfter (hM : IsStandardMarkovProcess ℱ P X)
@@ -104,7 +104,7 @@ theorem greenMeasure_apply_eq_lintegral_hittingAfter (hM : IsStandardMarkovProce
   simp_rw [hpost] at hsp
   exact hsp
 
-/-- **Lemma 3.3 (`\label{harmonic}`, real-valued form)**: for `α > 0`, any Borel `B`, any `x`, and
+/-- **Lemma 3.3 (real-valued form)**: for `α > 0`, any Borel `B`, any `x`, and
 any Borel `H ⊆ B`,
 `G_α(x, H) = ∫ ω, e^{-α τ_B} G_α(X_{τ_B}, H) ∂(P x)`. -/
 theorem greenMeasure_real_eq_integral_hittingAfter (hM : IsStandardMarkovProcess ℱ P X)
@@ -142,7 +142,7 @@ theorem greenMeasure_real_eq_integral_hittingAfter (hM : IsStandardMarkovProcess
     (hexp_m.mul (hGH_m.comp hstop_m)).aestronglyMeasurable, h_eq]
   rfl
 
-/-- **Lemma 3.3 (`\label{harmonic}`, restricted measure form, line 667)**: for `α > 0`, Borel `B`,
+/-- **Lemma 3.3 (restricted measure form, line 667)**: for `α > 0`, Borel `B`,
 and `x : ℝ`, `(greenMeasure P X α x).restrict B` equals the mixture measure
 `B.restrict`-bound via `Bind` of `P x` and `(greenMeasure P X α (X_{τ_B})).restrict B` scaled by
 `e^{-α τ_B}`. -/
@@ -173,7 +173,7 @@ theorem greenMeasure_restrict_eq_hittingAfter (hM : IsStandardMarkovProcess ℱ 
   simp only [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, Measure.restrict_apply hH]
   rfl
 
-/-! ### 2. Lemma 3.4 (`\label{lem:generalMin}`, lines 690–712) -/
+/-! ### 2. Lemma 3.4 (lines 690–712) -/
 
 private lemma lintegral_set_greenMeasure_eq_lintegral_hittingAfter
     (hM : IsStandardMarkovProcess ℱ P X) {α : ℝ} (hα : 0 < α) {B : Set ℝ}
@@ -201,7 +201,7 @@ private lemma lintegral_set_greenMeasure_eq_lintegral_hittingAfter
   rw [lintegral_smul_measure]
   rfl
 
-/-- **Lemma 3.4 (`\label{lem:generalMin}`, integrability)**: for any Borel `f : ℝ → ℝ` with
+/-- **Lemma 3.4 (integrability)**: for any Borel `f : ℝ → ℝ` with
 `∫_B |f(y)| G_α(x, dy) < ∞` for all `x`, `ω ↦ e^{-α τ_B} F_B(X_{τ_B} ω)` is `P x`-integrable,
 where `F_B(x) = ∫_B f(y) G_α(x, dy)`. -/
 theorem integrable_stopped_greenMeasure_setIntegral (hM : IsStandardMarkovProcess ℱ P X)
@@ -239,7 +239,7 @@ theorem integrable_stopped_greenMeasure_setIntegral (hM : IsStandardMarkovProces
       (continuous_abs.measurable.comp hf).aestronglyMeasurable
   exact (ENNReal.ofReal_le_ofReal (hle_int.trans_eq htoReal)).trans ENNReal.ofReal_toReal_le
 
-/-- **Lemma 3.4 (`\label{lem:generalMin}`)**: for Borel `f : ℝ → ℝ` and Borel `B` with
+/-- **Lemma 3.4**: for Borel `f : ℝ → ℝ` and Borel `B` with
 `∫_B |f(y)| G_α(x, dy) < ∞` for all `x`,
 `F_B(x) = E_x[e^{-α τ_B} F_B(X_{τ_B})]` where `F_B(x) = ∫_B f(y) G_α(x, dy)`. -/
 theorem setIntegral_greenMeasure_eq_integral_hittingAfter (hM : IsStandardMarkovProcess ℱ P X)
@@ -344,9 +344,9 @@ theorem setIntegral_greenMeasure_eq_integral_hittingAfter (hM : IsStandardMarkov
   rw [hFB_sub x, hF_eq, hG_eq, heq_f]
   exact (integral_sub h_intF h_intG).symm
 
-/-! ### 3. Lemma 3.1 (`\label{lem:Gsaltos}`, lines 573–606) -/
+/-! ### 3. Lemma 3.1 (lines 573–606) -/
 
-/-- **Lemma 3.1 (`\label{lem:Gsaltos}`, `ℝ≥0∞` form on `{y ≤ z}`)**: for a standard Markov process
+/-- **Lemma 3.1 (`ℝ≥0∞` form on `{y ≤ z}`)**: for a standard Markov process
 with no negative jumps (`hJ : HasNoNegativeJumps X`), if `z < x` and `H` is Borel with
 `∀ y ∈ H, y ≤ z`, then
 `G_α(x, H) = ENNReal.ofReal (E_x[e^{-α τ_{z}}]) * G_α(z, H)`. -/
@@ -393,7 +393,7 @@ theorem greenMeasure_apply_eq_mul_of_le (hM : IsStandardMarkovProcess ℱ P X)
   exact (ofReal_integral_eq_lintegral_ofReal hint
     (ae_of_all _ fun ω ↦ expNegDiscount_nonneg α _)).symm
 
-/-- **Lemma 3.1 (`\label{lem:Gsaltos}`, `ℝ≥0∞` form on `{y < z}`)**: specialization to
+/-- **Lemma 3.1 (`ℝ≥0∞` form on `{y < z}`)**: specialization to
 `∀ y ∈ H, y < z` matching the exact printed statement at lines 574–575. -/
 theorem greenMeasure_apply_eq_mul_of_lt (hM : IsStandardMarkovProcess ℱ P X)
     (hJ : HasNoNegativeJumps X) {α : ℝ} (hα : 0 < α) {z x : ℝ} (hzx : z < x)
@@ -403,7 +403,7 @@ theorem greenMeasure_apply_eq_mul_of_lt (hM : IsStandardMarkovProcess ℱ P X)
         greenMeasure P X α z H :=
   hM.greenMeasure_apply_eq_mul_of_le hJ hα hzx hH fun y hy ↦ (hHz y hy).le
 
-/-- **Lemma 3.1 (`\label{lem:Gsaltos}`, real-valued form on `{y ≤ z}`)**: for `z < x` and Borel
+/-- **Lemma 3.1 (real-valued form on `{y ≤ z}`)**: for `z < x` and Borel
 `H` with `∀ y ∈ H, y ≤ z`, `G_α(x, H) = E_x[e^{-α τ_{z}}] * G_α(z, H)`. -/
 theorem greenMeasure_real_eq_mul_of_le (hM : IsStandardMarkovProcess ℱ P X)
     (hJ : HasNoNegativeJumps X) {α : ℝ} (hα : 0 < α) {z x : ℝ} (hzx : z < x)
@@ -418,7 +418,7 @@ theorem greenMeasure_real_eq_mul_of_le (hM : IsStandardMarkovProcess ℱ P X)
   rw [h1, ENNReal.toReal_mul, ENNReal.toReal_ofReal
     (integral_nonneg fun ω ↦ expNegDiscount_nonneg α _)]
 
-/-- **Lemma 3.1 (`\label{lem:Gsaltos}`, real-valued form on `{y < z}`)**: for `z < x` and Borel
+/-- **Lemma 3.1 (real-valued form on `{y < z}`)**: for `z < x` and Borel
 `H` with `∀ y ∈ H, y < z`, `G_α(x, H) = E_x[e^{-α τ_{z}}] * G_α(z, H)`. -/
 theorem greenMeasure_real_eq_mul_of_lt (hM : IsStandardMarkovProcess ℱ P X)
     (hJ : HasNoNegativeJumps X) {α : ℝ} (hα : 0 < α) {z x : ℝ} (hzx : z < x)
@@ -428,9 +428,9 @@ theorem greenMeasure_real_eq_mul_of_lt (hM : IsStandardMarkovProcess ℱ P X)
         (greenMeasure P X α z).real H :=
   hM.greenMeasure_real_eq_mul_of_le hJ hα hzx hH fun y hy ↦ (hHz y hy).le
 
-/-! ### 4. Lemma 3.2 (`\label{lem:hunt}`, lines 608–643) -/
+/-! ### 4. Lemma 3.2 (lines 608–643) -/
 
-/-- **`\eqref{eq:hip}` (line 627)**: if `g xStar = ∫ y, f y ∂(greenMeasure P X α xStar)` and
+/-- **Eq. (13) (line 627)**: if `g xStar = ∫ y, f y ∂(greenMeasure P X α xStar)` and
 `g xStar = ∫ y in Ici xStar, f y ∂(greenMeasure P X α xStar)`, then
 `∫ y in Iio xStar, f y ∂(greenMeasure P X α xStar) = 0`. -/
 theorem setIntegral_Iio_greenMeasure_eq_zero
@@ -448,7 +448,7 @@ theorem setIntegral_Iio_greenMeasure_eq_zero
     rwa [hunion, setIntegral_univ] at heq
   linarith
 
-/-- **Lemma 3.2 (`\label{lem:hunt}`)**: for a standard Markov process without negative jumps, if
+/-- **Lemma 3.2**: for a standard Markov process without negative jumps, if
 `g x = ∫ y, f y ∂(greenMeasure P X α x)` for all `x` and
 `g xStar = ∫ y in Ici xStar, f y ∂(greenMeasure P X α xStar)`, then for all `x > xStar`,
 `g x = ∫ y in Ici xStar, f y ∂(greenMeasure P X α x)`. -/
@@ -479,7 +479,7 @@ theorem eq_setIntegral_Ici_greenMeasure_of_lt (hM : IsStandardMarkovProcess ℱ 
     rw [h_restrict_eq, integral_smul_measure, ENNReal.toReal_ofReal hc_nn, h_hip, smul_zero]
   rw [hg x, hsplit, h_Iio_zero, zero_add]
 
-/-- **Lemma 3.2 (`\label{lem:hunt}`, `x ≥ x*` form)**: combining `x = x*` (`hroot`) and `x > x*`. -/
+/-- **Lemma 3.2 (`x ≥ x*` form)**: combining `x = x*` (`hroot`) and `x > x*`. -/
 theorem eq_setIntegral_Ici_greenMeasure_of_le (hM : IsStandardMarkovProcess ℱ P X)
     (hJ : HasNoNegativeJumps X) {α : ℝ} (hα : 0 < α) {f g : ℝ → ℝ} {xStar : ℝ}
     (hint : ∀ x : ℝ, Integrable f (greenMeasure P X α x))

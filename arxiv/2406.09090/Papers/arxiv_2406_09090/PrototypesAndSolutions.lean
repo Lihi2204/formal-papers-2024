@@ -24,7 +24,7 @@ boundary subdifferential specializations (1.3)–(1.7), boundary-value solution 
 main system, forced system, and auxiliary monotone problems $[\mathcal{P}_\gamma(h)]$,
 $(\mathcal{D}_{x, y})$, and $(\mathcal{N}_{x, y})$, and the a priori strip bound
 $(u(0), u(T)) \in D_{Ta} \cap D(\partial j)$ for Petru Jebelean, *Potential systems with singular
-$\phi$-Laplacian*, `arXiv:2406.09090v1` (`main.tex`, Sections 1
+$\phi$-Laplacian*, `arXiv:2406.09090v2` (`main.tex`, Sections 1
 and 2). All declarations are proved under standard Lean axioms.
 
 ## Main declarations

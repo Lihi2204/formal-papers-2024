@@ -9,9 +9,9 @@ import TauCeti.MeasureTheory.Function.AbsolutelyContinuous.Comp
 import TauCeti.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 
 /-!
-# Epstein–Zin Backward Value ODE (`Proposition 2.1`, `\label{main1-prop:well-RU}`)
+# Epstein–Zin Backward Value ODE (`Proposition 2.1`, eq. (2.6))
 
-This module formalizes the backward ordinary differential equation `\label{main1-prop:well-RU}`
+This module formalizes the backward ordinary differential equation eq. (2.6)
 and Appendix A of Hanxiao Wang and Chao Zhou, *Dynamic Coalition Portfolio Selection with
 Recursive Utility* (`arXiv:2402.04895v1`):
 
@@ -41,11 +41,11 @@ Recursive Utility* (`arXiv:2402.04895v1`):
 ## Source correspondence
 
 * `ES-SP-arxiv.tex` (`arXiv:2402.04895v1`, Section 2 and Appendix A):
-  * `Proposition 2.1` (`\label{prop:well-RU}`), `\label{main1-prop:well-RU}`, Appendix A:
+  * `Proposition 2.1`, eq. (2.6), Appendix A:
     `IsValueOdeSol`, `exists_unique_isValueOdeSol`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -56,10 +56,10 @@ namespace Papers.arxiv_2402_04895
 
 /-! ### 1. Value ODE Coefficients, Lipschitz Truncation, and A Priori Bounds -/
 
-/-- Linear coefficient in the backward value ODE `\label{main1-prop:well-RU}` for agent `i`:
+/-- Linear coefficient in the backward value ODE eq. (2.6) for agent `i`:
 `(1 - γ) [b_π(s) - (γ / 2) σ_π(s)^2 - ρ_i / α]`. -/
-def valueOdeDrift {N : ℕ} (mkt : MarketParams) (pref : CoalitionParams N)
-    (π c : Fin N → ℝ≥0 → ℝ) (i : Fin N) (s : ℝ≥0) : ℝ :=
+@[expose, nolint defsWithUnderscore] def valueOdeDrift {N : ℕ} (mkt : MarketParams)
+    (pref : CoalitionParams N) (π c : Fin N → ℝ≥0 → ℝ) (i : Fin N) (s : ℝ≥0) : ℝ :=
   (1 - pref.gamma) *
     (portfolioDrift mkt π c s - (pref.gamma / 2) * (portfolioVolatility mkt π s) ^ 2 -
       pref.rho i / pref.alpha)
@@ -72,8 +72,8 @@ theorem valueOdeDrift_def {N : ℕ} (mkt : MarketParams) (pref : CoalitionParams
         (portfolioDrift mkt π c s - (pref.gamma / 2) * (portfolioVolatility mkt π s) ^ 2 -
           pref.rho i / pref.alpha) := rfl
 
-/-- Nonlinear consumption coefficient `α⁻¹ (1 - γ) c_i(s)^α` in `\label{main1-prop:well-RU}`. -/
-def valueOdeConsCoeff {N : ℕ} (pref : CoalitionParams N)
+/-- Nonlinear consumption coefficient `α⁻¹ (1 - γ) c_i(s)^α` in eq. (2.6). -/
+@[expose, nolint defsWithUnderscore] def valueOdeConsCoeff {N : ℕ} (pref : CoalitionParams N)
     (c : Fin N → ℝ≥0 → ℝ) (i : Fin N) (s : ℝ≥0) : ℝ :=
   pref.alpha⁻¹ * (1 - pref.gamma) * (c i s) ^ pref.alpha
 
@@ -83,17 +83,17 @@ theorem valueOdeConsCoeff_def {N : ℕ} (pref : CoalitionParams N)
     valueOdeConsCoeff pref c i s =
       pref.alpha⁻¹ * (1 - pref.gamma) * (c i s) ^ pref.alpha := rfl
 
-/-- Nonlinear exponent `(1 - γ - α) / (1 - γ)` in `\label{main1-prop:well-RU}`. -/
-def valueOdeExponent {N : ℕ} (pref : CoalitionParams N) : ℝ :=
+/-- Nonlinear exponent `(1 - γ - α) / (1 - γ)` in eq. (2.6). -/
+@[expose, nolint defsWithUnderscore] def valueOdeExponent {N : ℕ} (pref : CoalitionParams N) : ℝ :=
   (1 - pref.gamma - pref.alpha) / (1 - pref.gamma)
 
 /-- Function-level unfolding of `valueOdeExponent`. -/
 theorem valueOdeExponent_def {N : ℕ} (pref : CoalitionParams N) :
     valueOdeExponent pref = (1 - pref.gamma - pref.alpha) / (1 - pref.gamma) := rfl
 
-/-- Right-hand side `f_i(s, y)` of `θ_i'(s) = f_i(s, θ_i(s))` in `\label{main1-prop:well-RU}`. -/
-def valueOdeRhs {N : ℕ} (mkt : MarketParams) (pref : CoalitionParams N)
-    (π c : Fin N → ℝ≥0 → ℝ) (i : Fin N) (s y : ℝ) : ℝ :=
+/-- Right-hand side `f_i(s, y)` of `θ_i'(s) = f_i(s, θ_i(s))` in eq. (2.6). -/
+@[expose, nolint defsWithUnderscore] def valueOdeRhs {N : ℕ} (mkt : MarketParams)
+    (pref : CoalitionParams N) (π c : Fin N → ℝ≥0 → ℝ) (i : Fin N) (s y : ℝ) : ℝ :=
   -(valueOdeDrift mkt pref π c i s.toNNReal * y +
     valueOdeConsCoeff pref c i s.toNNReal * y ^ valueOdeExponent pref)
 
@@ -105,9 +105,10 @@ theorem valueOdeRhs_def {N : ℕ} (mkt : MarketParams) (pref : CoalitionParams N
         valueOdeConsCoeff pref c i s.toNNReal * y ^ valueOdeExponent pref) := rfl
 
 /-- Predicate characterizing a positive Carathéodory solution `θ : ℝ → ℝ` on `[t₀, T]` of the
-backward value ODE `\label{main1-prop:well-RU}` with terminal condition `θ(T) = 1`. -/
-def IsValueOdeSol {N : ℕ} (mkt : MarketParams) (pref : CoalitionParams N)
-    (π c : Fin N → ℝ≥0 → ℝ) (i : Fin N) (t₀ : ℝ≥0) (θ : ℝ → ℝ) : Prop :=
+backward value ODE eq. (2.6) with terminal condition `θ(T) = 1`. -/
+@[expose, nolint defsWithUnderscore] def IsValueOdeSol {N : ℕ} (mkt : MarketParams)
+    (pref : CoalitionParams N) (π c : Fin N → ℝ≥0 → ℝ) (i : Fin N) (t₀ : ℝ≥0)
+    (θ : ℝ → ℝ) : Prop :=
   ContinuousOn θ (Icc (t₀ : ℝ) (mkt.T : ℝ)) ∧
     θ (mkt.T : ℝ) = 1 ∧
     (∀ s ∈ Icc (t₀ : ℝ) (mkt.T : ℝ), 0 < θ s) ∧
@@ -133,19 +134,22 @@ theorem valueOdeConsCoeff_nonneg {N : ℕ} (mkt : MarketParams) (pref : Coalitio
     {s : ℝ≥0} (hs : s ≤ mkt.T) :
     0 ≤ valueOdeConsCoeff pref c i s := by
   unfold valueOdeConsCoeff
+  have hsT : s ≤ mkt.T := hs
   have hα : 0 ≤ pref.alpha⁻¹ := inv_nonneg.mpr pref.alpha_pos.le
   have h1γ : 0 ≤ 1 - pref.gamma := pref.one_sub_gamma_pos.le
-  have hc : 0 ≤ (c i s) ^ pref.alpha := Real.rpow_nonneg ((hadm.2 i).2.1 s hs) _
+  have hc : 0 ≤ (c i s) ^ pref.alpha := Real.rpow_nonneg ((hadm.2 i).2.1 s hsT) _
   positivity
 
 /-- Measurability of `valueOdeDrift` for admissible controls. -/
 theorem measurable_valueOdeDrift {N : ℕ} (mkt : MarketParams) (pref : CoalitionParams N)
     {π c : Fin N → ℝ≥0 → ℝ} (hadm : IsAdmissibleStrategy N mkt.T π c) (i : Fin N) :
-    Measurable (valueOdeDrift mkt pref π c i) :=
-  measurable_const.mul
+    Measurable (valueOdeDrift mkt pref π c i) := by
+  unfold valueOdeDrift
+  exact (measurable_const (a := 1 - pref.gamma)).mul
     (((measurable_portfolioDrift mkt hadm).sub
-      (measurable_const.mul ((measurable_portfolioVolatility mkt hadm).pow_const 2))).sub
-      measurable_const)
+      ((measurable_const (a := pref.gamma / 2)).mul
+        ((measurable_portfolioVolatility mkt hadm).pow_const 2))).sub
+      (measurable_const (a := pref.rho i / pref.alpha)))
 
 /-- Measurability of `valueOdeConsCoeff` for admissible controls. -/
 theorem measurable_valueOdeConsCoeff {N : ℕ} (mkt : MarketParams) (pref : CoalitionParams N)
@@ -153,12 +157,14 @@ theorem measurable_valueOdeConsCoeff {N : ℕ} (mkt : MarketParams) (pref : Coal
     Measurable (valueOdeConsCoeff pref c i) :=
   measurable_const.mul ((hadm.2 i).1.pow_const pref.alpha)
 
-/-- Uniform bounds on `|valueOdeDrift|` and `valueOdeConsCoeff` on `[0, T]`. -/
+/-- Essential uniform bounds on `|valueOdeDrift|` and `valueOdeConsCoeff` on `[0, T]`. -/
 theorem exists_bound_valueOdeCoeffs {N : ℕ} (mkt : MarketParams) (pref : CoalitionParams N)
     {π c : Fin N → ℝ≥0 → ℝ} (hadm : IsAdmissibleStrategy N mkt.T π c) (i : Fin N) :
     ∃ K_d K_c : ℝ, 0 ≤ K_d ∧ 0 ≤ K_c ∧
-      ∀ s ≤ mkt.T, |valueOdeDrift mkt pref π c i s| ≤ K_d ∧
-        0 ≤ valueOdeConsCoeff pref c i s ∧ valueOdeConsCoeff pref c i s ≤ K_c := by
+      ∀ᵐ s ∂(volume.restrict (Icc (0 : ℝ) (mkt.T : ℝ))),
+        |valueOdeDrift mkt pref π c i s.toNNReal| ≤ K_d ∧
+        0 ≤ valueOdeConsCoeff pref c i s.toNNReal ∧
+        valueOdeConsCoeff pref c i s.toNNReal ≤ K_c := by
   obtain ⟨K₀, hK₀0, hK₀⟩ := exists_bound_portfolio_coeffs mkt hadm
   obtain ⟨B, hB0, hB⟩ := hadm.exists_uniform_bound
   let K_d : ℝ := (1 - pref.gamma) * (K₀ + (pref.gamma / 2) * K₀ ^ 2 + |pref.rho i / pref.alpha|)
@@ -168,7 +174,86 @@ theorem exists_bound_valueOdeCoeffs {N : ℕ} (mkt : MarketParams) (pref : Coali
   have hαinv : 0 ≤ pref.alpha⁻¹ := inv_nonneg.mpr pref.alpha_pos.le
   have hKd0 : 0 ≤ K_d := by positivity
   have hKc0 : 0 ≤ K_c := mul_nonneg (mul_nonneg hαinv h1γ) (Real.rpow_nonneg hB0 _)
-  refine ⟨K_d, K_c, hKd0, hKc0, fun s hs ↦ ⟨?_, valueOdeConsCoeff_nonneg mkt pref hadm i hs, ?_⟩⟩
+  refine ⟨K_d, K_c, hKd0, hKc0, ?_⟩
+  filter_upwards [ae_restrict_mem measurableSet_Icc, hK₀, hB] with s hs hKs hBs
+  have hsT : s.toNNReal ≤ mkt.T := Real.toNNReal_le_iff_le_coe.mpr hs.2
+  refine ⟨?_, valueOdeConsCoeff_nonneg mkt pref hadm i hsT, ?_⟩
+  · unfold valueOdeDrift
+    rw [abs_mul, abs_of_nonneg h1γ]
+    refine mul_le_mul_of_nonneg_left ?_ h1γ
+    calc |portfolioDrift mkt π c s.toNNReal -
+            (pref.gamma / 2) * (portfolioVolatility mkt π s.toNNReal) ^ 2 -
+            pref.rho i / pref.alpha|
+        ≤ |portfolioDrift mkt π c s.toNNReal -
+            (pref.gamma / 2) * (portfolioVolatility mkt π s.toNNReal) ^ 2| +
+            |pref.rho i / pref.alpha| := abs_sub _ _
+      _ ≤ |portfolioDrift mkt π c s.toNNReal| +
+            |(pref.gamma / 2) * (portfolioVolatility mkt π s.toNNReal) ^ 2| +
+            |pref.rho i / pref.alpha| := by gcongr; exact abs_sub _ _
+      _ = |portfolioDrift mkt π c s.toNNReal| +
+            (pref.gamma / 2) * (portfolioVolatility mkt π s.toNNReal) ^ 2 +
+            |pref.rho i / pref.alpha| := by
+          rw [abs_mul, abs_of_nonneg (div_nonneg pref.gamma_pos.le zero_le_two),
+            abs_of_nonneg (sq_nonneg (portfolioVolatility mkt π s.toNNReal))]
+      _ ≤ K₀ + (pref.gamma / 2) * K₀ ^ 2 + |pref.rho i / pref.alpha| := by
+          have hσ2 : (portfolioVolatility mkt π s.toNNReal) ^ 2 ≤ K₀ ^ 2 :=
+            sq_le_sq.mpr (by rw [abs_of_nonneg hK₀0]; exact hKs.2)
+          nlinarith [hKs.1]
+  · unfold valueOdeConsCoeff
+    refine mul_le_mul_of_nonneg_left ?_ (mul_nonneg hαinv h1γ)
+    exact Real.rpow_le_rpow (hBs i).2.2.1 (hBs i).2.2.2 pref.alpha_pos.le
+
+/-- Pointwise uniform bounds on `|valueOdeDrift|` and `valueOdeConsCoeff` on `[0, T]` when
+`(π, c)` is pointwise uniformly bounded by `B` on `[0, T]`. -/
+private lemma exists_bound_valueOdeCoeffs_of_bdd {N : ℕ} (mkt : MarketParams)
+    (pref : CoalitionParams N) {π c : Fin N → ℝ≥0 → ℝ} {B : ℝ} (hB0 : 0 ≤ B)
+    (hbdd : ∀ i : Fin N, ∀ s ≤ mkt.T, 0 ≤ π i s ∧ π i s ≤ B ∧ 0 ≤ c i s ∧ c i s ≤ B)
+    (i : Fin N) :
+    ∃ K_d K_c : ℝ, 0 ≤ K_d ∧ 0 ≤ K_c ∧
+      ∀ s ≤ mkt.T, |valueOdeDrift mkt pref π c i s| ≤ K_d ∧
+        0 ≤ valueOdeConsCoeff pref c i s ∧ valueOdeConsCoeff pref c i s ≤ K_c := by
+  let K₀ : ℝ := |mkt.nu| + (mkt.mu - mkt.nu) * ((N : ℝ) * B) + (N : ℝ) * B +
+    mkt.sigma * ((N : ℝ) * B)
+  have hK₀0 : 0 ≤ K₀ := by
+    have := mkt.excessReturn_pos.le
+    have := mkt.sigma_pos.le
+    positivity
+  have hK₀ : ∀ s ≤ mkt.T, |portfolioDrift mkt π c s| ≤ K₀ ∧ |portfolioVolatility mkt π s| ≤ K₀ := by
+    intro s hs
+    have hsumπ : |∑ j : Fin N, π j s| ≤ (N : ℝ) * B := by
+      calc |∑ j : Fin N, π j s| ≤ ∑ j : Fin N, |π j s| := Finset.abs_sum_le_sum_abs _ _
+        _ ≤ ∑ _ : Fin N, B := Finset.sum_le_sum fun j _ ↦ by
+            rw [abs_of_nonneg (hbdd j s hs).1]; exact (hbdd j s hs).2.1
+        _ = (N : ℝ) * B := by simp
+    have hsumc : |∑ j : Fin N, c j s| ≤ (N : ℝ) * B := by
+      calc |∑ j : Fin N, c j s| ≤ ∑ j : Fin N, |c j s| := Finset.abs_sum_le_sum_abs _ _
+        _ ≤ ∑ _ : Fin N, B := Finset.sum_le_sum fun j _ ↦ by
+            rw [abs_of_nonneg (hbdd j s hs).2.2.1]; exact (hbdd j s hs).2.2.2
+        _ = (N : ℝ) * B := by simp
+    refine ⟨?_, ?_⟩
+    · rw [portfolioDrift_def]
+      calc |mkt.nu + (mkt.mu - mkt.nu) * (∑ j : Fin N, π j s) - ∑ j : Fin N, c j s|
+          ≤ |mkt.nu + (mkt.mu - mkt.nu) * (∑ j : Fin N, π j s)| + |∑ j : Fin N, c j s| :=
+            abs_sub _ _
+        _ ≤ |mkt.nu| + |(mkt.mu - mkt.nu) * (∑ j : Fin N, π j s)| + |∑ j : Fin N, c j s| := by
+            gcongr; exact abs_add_le _ _
+        _ = |mkt.nu| + (mkt.mu - mkt.nu) * |∑ j : Fin N, π j s| + |∑ j : Fin N, c j s| := by
+            rw [abs_mul, abs_of_pos mkt.excessReturn_pos]
+        _ ≤ K₀ := by
+            dsimp only [K₀]
+            nlinarith [mkt.excessReturn_pos, mkt.sigma_pos, mul_nonneg (Nat.cast_nonneg N) hB0]
+    · rw [portfolioVolatility_def, abs_mul, abs_of_pos mkt.sigma_pos]
+      dsimp only [K₀]
+      nlinarith [abs_nonneg mkt.nu, mkt.excessReturn_pos, mkt.sigma_pos,
+        mul_nonneg (Nat.cast_nonneg N) hB0]
+  let K_d : ℝ := (1 - pref.gamma) * (K₀ + (pref.gamma / 2) * K₀ ^ 2 + |pref.rho i / pref.alpha|)
+  let K_c : ℝ := pref.alpha⁻¹ * (1 - pref.gamma) * B ^ pref.alpha
+  have h1γ : 0 ≤ 1 - pref.gamma := pref.one_sub_gamma_pos.le
+  have hγ : 0 ≤ pref.gamma := pref.gamma_pos.le
+  have hαinv : 0 ≤ pref.alpha⁻¹ := inv_nonneg.mpr pref.alpha_pos.le
+  have hKd0 : 0 ≤ K_d := by positivity
+  have hKc0 : 0 ≤ K_c := mul_nonneg (mul_nonneg hαinv h1γ) (Real.rpow_nonneg hB0 _)
+  refine ⟨K_d, K_c, hKd0, hKc0, fun s hs ↦ ⟨?_, ?_, ?_⟩⟩
   · unfold valueOdeDrift
     rw [abs_mul, abs_of_nonneg h1γ]
     refine mul_le_mul_of_nonneg_left ?_ h1γ
@@ -187,8 +272,10 @@ theorem exists_bound_valueOdeCoeffs {N : ℕ} (mkt : MarketParams) (pref : Coali
             sq_le_sq.mpr (by rw [abs_of_nonneg hK₀0]; exact (hK₀ s hs).2)
           nlinarith [(hK₀ s hs).1]
   · unfold valueOdeConsCoeff
+    exact mul_nonneg (mul_nonneg hαinv h1γ) (Real.rpow_nonneg (hbdd i s hs).2.2.1 _)
+  · unfold valueOdeConsCoeff
     refine mul_le_mul_of_nonneg_left ?_ (mul_nonneg hαinv h1γ)
-    exact Real.rpow_le_rpow (hB i s hs).2.2.1 (hB i s hs).2.2.2 pref.alpha_pos.le
+    exact Real.rpow_le_rpow (hbdd i s hs).2.2.1 (hbdd i s hs).2.2.2 pref.alpha_pos.le
 
 /-- Global Lipschitz bound for `y ↦ (max y δ) ^ q` on `ℝ` when `δ > 0` and `q ≤ 1`. -/
 private lemma max_rpow_lipschitz {δ q : ℝ} (hδ : 0 < δ) (hq : q ≤ 1) (x y : ℝ) :
@@ -220,9 +307,11 @@ private lemma max_rpow_lipschitz {δ q : ℝ} (hδ : 0 < δ) (hq : q ≤ 1) (x y
     (mul_nonneg (abs_nonneg q) (Real.rpow_nonneg hδ.le _)))
 
 /-- Linear lower barrier `θ_bar(s) = exp (∫ r in s..T, valueOdeDrift_i(r))` and uniform lower
-constant `δ = exp (-K_d * T) > 0` independent of `t₀` (`\label{proof1-prop:well-RU}`). -/
+constant `δ = exp (-K_d * T) > 0` independent of `t₀` (eq. (6.1)). -/
 private lemma exists_valueOde_lower_barrier {N : ℕ} (mkt : MarketParams) (pref : CoalitionParams N)
-    {π c : Fin N → ℝ≥0 → ℝ} (hadm : IsAdmissibleStrategy N mkt.T π c) (i : Fin N) :
+    {π c : Fin N → ℝ≥0 → ℝ} (hadm : IsAdmissibleStrategy N mkt.T π c) {B : ℝ} (hB0 : 0 ≤ B)
+    (hbdd : ∀ j : Fin N, ∀ s ≤ mkt.T, 0 ≤ π j s ∧ π j s ≤ B ∧ 0 ≤ c j s ∧ c j s ≤ B)
+    (i : Fin N) :
     ∃ (θ_bar : ℝ → ℝ) (δ : ℝ),
       0 < δ ∧
       ContinuousOn θ_bar (Icc (0 : ℝ) (mkt.T : ℝ)) ∧
@@ -230,14 +319,14 @@ private lemma exists_valueOde_lower_barrier {N : ℕ} (mkt : MarketParams) (pref
       (∀ s ∈ Icc (0 : ℝ) (mkt.T : ℝ), δ ≤ θ_bar s) ∧
       ∀ s ∈ Icc (0 : ℝ) (mkt.T : ℝ),
         θ_bar s = 1 + ∫ r in s..(mkt.T : ℝ), valueOdeDrift mkt pref π c i r.toNNReal * θ_bar r := by
-  obtain ⟨K_d, _, hKd0, _, hcoeff⟩ := exists_bound_valueOdeCoeffs mkt pref hadm i
+  obtain ⟨K_d, _, hKd0, _, hcoeff⟩ := exists_bound_valueOdeCoeffs_of_bdd mkt pref hB0 hbdd i
   let a : ℝ → ℝ := fun r ↦ valueOdeDrift mkt pref π c i r.toNNReal
   have ha_meas : Measurable a :=
     (measurable_valueOdeDrift mkt pref hadm i).comp continuous_real_toNNReal.measurable
   have ha_bdd : ∀ r ∈ Icc (0 : ℝ) (mkt.T : ℝ), |a r| ≤ K_d := fun r hr ↦
     (hcoeff r.toNNReal (Real.toNNReal_le_iff_le_coe.mpr hr.2)).1
   have ha_int : IntegrableOn a (Icc (0 : ℝ) (mkt.T : ℝ)) volume := by
-    refine (integrableOn_const (by simp)).mono' ha_meas.aestronglyMeasurable ?_
+    refine (integrableOn_const (C := K_d) (by simp)).mono' ha_meas.aestronglyMeasurable ?_
     filter_upwards [ae_restrict_mem measurableSet_Icc] with r hr
     exact ha_bdd r hr
   let θ_bar : ℝ → ℝ := fun s ↦ Real.exp (∫ r in s..(mkt.T : ℝ), a r)
@@ -420,21 +509,20 @@ private lemma lower_barrier_le_of_integral_ge {a g : ℝ → ℝ} {θ_bar φ : �
   rw [← hθ_w_eq s hs, ← hφ_w_eq s hs]
   linarith
 
-/-- **Existence, uniqueness, and uniform positive a priori bounds for the value ODE**
-(`Proposition 2.1` `\label{prop:well-RU}`, `\label{main1-prop:well-RU}`, and Appendix A):
-for any `t₀ ≤ T`, admissible `(π, c)`, and agent `i`, there exists a unique positive Carathéodory
-solution `θ_i` of `\label{main1-prop:well-RU}` on `[t₀, T]`, and there exist constants `0 < δ ≤ κ`
-independent of `t₀` such that `δ ≤ θ_i(s) ≤ κ` for all `s ∈ [t₀, T]`. -/
-theorem exists_unique_isValueOdeSol {N : ℕ} (mkt : MarketParams) (pref : CoalitionParams N)
-    {π c : Fin N → ℝ≥0 → ℝ} (hadm : IsAdmissibleStrategy N mkt.T π c) (i : Fin N) :
+/-- Pointwise-bounded core of `exists_unique_isValueOdeSol`. -/
+private lemma exists_unique_isValueOdeSol_of_bdd {N : ℕ} (mkt : MarketParams)
+    (pref : CoalitionParams N) {π c : Fin N → ℝ≥0 → ℝ} (hadm : IsAdmissibleStrategy N mkt.T π c)
+    {B : ℝ} (hB0 : 0 ≤ B)
+    (hbdd : ∀ j : Fin N, ∀ s ≤ mkt.T, 0 ≤ π j s ∧ π j s ≤ B ∧ 0 ≤ c j s ∧ c j s ≤ B)
+    (i : Fin N) :
     ∃ δ κ : ℝ, 0 < δ ∧ δ ≤ κ ∧ ∀ {t₀ : ℝ≥0}, t₀ ≤ mkt.T →
       ∃ θ : ℝ → ℝ, IsValueOdeSol mkt pref π c i t₀ θ ∧
         (∀ s ∈ Icc (t₀ : ℝ) (mkt.T : ℝ), δ ≤ θ s ∧ θ s ≤ κ) ∧
         ∀ θ' : ℝ → ℝ, IsValueOdeSol mkt pref π c i t₀ θ' →
           EqOn θ' θ (Icc (t₀ : ℝ) (mkt.T : ℝ)) := by
   obtain ⟨θ_bar, δ, hδ0, hθ_bar_cont, _, hθ_bar_ge, hθ_bar_int⟩ :=
-    exists_valueOde_lower_barrier mkt pref hadm i
-  obtain ⟨K_d, K_c, hKd0, hKc0, hcoeff⟩ := exists_bound_valueOdeCoeffs mkt pref hadm i
+    exists_valueOde_lower_barrier mkt pref hadm hB0 hbdd i
+  obtain ⟨K_d, K_c, hKd0, hKc0, hcoeff⟩ := exists_bound_valueOdeCoeffs_of_bdd mkt pref hB0 hbdd i
   let q : ℝ := valueOdeExponent pref
   have hq_lt : q < 1 := valueOdeExponent_lt_one pref
   let a : ℝ → ℝ := fun r ↦ valueOdeDrift mkt pref π c i r.toNNReal
@@ -809,5 +897,54 @@ theorem exists_unique_isValueOdeSol {N : ℕ} (mkt : MarketParams) (pref : Coali
     dsimp only [valueOdeRhs, truncRhs, a, b, q]
     rw [hmax_eq]
   exact hf.eqOn_backwardSol_of_eq_sub_intervalIntegral hθ'.1 hθ'_int_trunc
+
+/-- `IsValueOdeSol` is invariant under changing `(π, c)` on a Lebesgue-null subset of `[0, T]`. -/
+theorem isValueOdeSol_congr_ae {N : ℕ} (mkt : MarketParams) (pref : CoalitionParams N)
+    {π c π' c' : Fin N → ℝ≥0 → ℝ}
+    (hae : ∀ᵐ s ∂(volume.restrict (Icc (0 : ℝ) (mkt.T : ℝ))), ∀ j : Fin N,
+      π j s.toNNReal = π' j s.toNNReal ∧ c j s.toNNReal = c' j s.toNNReal)
+    {i : Fin N} {t₀ : ℝ≥0} {θ : ℝ → ℝ} :
+    IsValueOdeSol mkt pref π c i t₀ θ ↔ IsValueOdeSol mkt pref π' c' i t₀ θ := by
+  have hae_vol : ∀ᵐ r : ℝ, r ∈ Icc (0 : ℝ) (mkt.T : ℝ) → ∀ j : Fin N,
+      π j r.toNNReal = π' j r.toNNReal ∧ c j r.toNNReal = c' j r.toNNReal :=
+    (ae_restrict_iff' measurableSet_Icc).mp hae
+  have hrhs_eq : ∀ s ∈ Icc (t₀ : ℝ) (mkt.T : ℝ),
+      (∫ r in s..(mkt.T : ℝ), valueOdeRhs mkt pref π c i r (θ r)) =
+        ∫ r in s..(mkt.T : ℝ), valueOdeRhs mkt pref π' c' i r (θ r) := by
+    intro s hs
+    refine intervalIntegral.integral_congr_ae (hae_vol.mono fun r hr hru ↦ ?_)
+    rw [uIoc_of_le hs.2] at hru
+    have hri := hr ⟨t₀.coe_nonneg.trans (hs.1.trans hru.1.le), hru.2⟩
+    simp only [valueOdeRhs, valueOdeDrift, valueOdeConsCoeff, portfolioDrift_def,
+      portfolioVolatility_def]
+    rw [Finset.sum_congr rfl fun j _ ↦ (hri j).1,
+      Finset.sum_congr rfl fun j _ ↦ (hri j).2, (hri i).2]
+  constructor
+  · rintro ⟨hc, hT, hpos, hint⟩
+    exact ⟨hc, hT, hpos, fun s hs ↦ by rw [← hrhs_eq s hs]; exact hint s hs⟩
+  · rintro ⟨hc, hT, hpos, hint⟩
+    exact ⟨hc, hT, hpos, fun s hs ↦ by rw [hrhs_eq s hs]; exact hint s hs⟩
+
+/-- **Existence, uniqueness, and uniform positive a priori bounds for the value ODE**
+(Proposition 2.1, eq. (2.6), and Appendix A):
+for any `t₀ ≤ T`, admissible `(π, c)`, and agent `i`, there exists a unique positive Carathéodory
+solution `θ_i` of eq. (2.6) on `[t₀, T]`, and there exist constants `0 < δ ≤ κ`
+independent of `t₀` such that `δ ≤ θ_i(s) ≤ κ` for all `s ∈ [t₀, T]`. -/
+theorem exists_unique_isValueOdeSol {N : ℕ} (mkt : MarketParams) (pref : CoalitionParams N)
+    {π c : Fin N → ℝ≥0 → ℝ} (hadm : IsAdmissibleStrategy N mkt.T π c) (i : Fin N) :
+    ∃ δ κ : ℝ, 0 < δ ∧ δ ≤ κ ∧ ∀ {t₀ : ℝ≥0}, t₀ ≤ mkt.T →
+      ∃ θ : ℝ → ℝ, IsValueOdeSol mkt pref π c i t₀ θ ∧
+        (∀ s ∈ Icc (t₀ : ℝ) (mkt.T : ℝ), δ ≤ θ s ∧ θ s ≤ κ) ∧
+        ∀ θ' : ℝ → ℝ, IsValueOdeSol mkt pref π c i t₀ θ' →
+          EqOn θ' θ (Icc (t₀ : ℝ) (mkt.T : ℝ)) := by
+  obtain ⟨π', c', B, hB0, hadm', hbdd', hae⟩ :=
+    exists_pointwise_bdd_rep_of_isAdmissibleStrategy hadm
+  obtain ⟨δ, κ, hδ, hδκ, hex⟩ := exists_unique_isValueOdeSol_of_bdd mkt pref hadm' hB0 hbdd' i
+  have hiff : ∀ {t₀ : ℝ≥0} {θ : ℝ → ℝ},
+      IsValueOdeSol mkt pref π c i t₀ θ ↔ IsValueOdeSol mkt pref π' c' i t₀ θ :=
+    isValueOdeSol_congr_ae mkt pref (hae.mono fun _ h j ↦ ⟨(h j).1.symm, (h j).2.symm⟩)
+  refine ⟨δ, κ, hδ, hδκ, fun ht₀ ↦ ?_⟩
+  obtain ⟨θ, hθ, hbnd, huniq⟩ := hex ht₀
+  exact ⟨θ, hiff.mpr hθ, hbnd, fun θ' hθ' ↦ huniq θ' (hiff.mp hθ')⟩
 
 end Papers.arxiv_2402_04895

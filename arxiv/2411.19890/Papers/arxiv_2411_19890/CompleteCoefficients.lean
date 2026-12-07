@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paula Belzig, Li Gao, Graeme Smith, Peixue
-   Wu, "Reverse-Type Data Processing Inequality", arXiv:2411.19890,
+   Wu, "Reverse-Type Data Processing Inequality", arXiv:2411.19890v3,
    https://arxiv.org/abs/2411.19890, DOI: https://doi.org/10.1007/s00220-025-05474-4. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,7 +23,7 @@ import TauCeti.Analysis.Matrix.Kronecker
 # Complete Relative Coefficients and Informational Degradability (Section 7)
 
 Formalizes the mathematical statements in Section 7 (`Final.tex:1706-1725`) following
-Definition 7.1 (`remark:complete version`):
+Definition 7.1 (`Final.tex:1706-1713`):
 - **Mutual-information representation**: for every positive definite bipartite density matrix
   $\rho_{VA}$, $I(V; A) = D(\rho_{VA} \| \rho_V \otimes \rho_A)$.
 - **Complete contraction bound for depolarizing channels** (`Final.tex:1714`):

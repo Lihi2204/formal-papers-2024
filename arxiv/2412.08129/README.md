@@ -1,18 +1,20 @@
-# An Analysis of RPA Decoding of Reed-Muller Codes Over the BSC (`arXiv:2412.08129v1`)
+# An Analysis of RPA Decoding of Reed-Muller Codes Over the BSC (`arXiv:2412.08129v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 (`v4.36.0`, `module` system) formalization of V. Arvind Rameshwar and V. Lalitha,
-*An Analysis of RPA Decoding of Reed-Muller Codes Over the BSC* (`arXiv:2412.08129v1`), proving
+*An Analysis of RPA Decoding of Reed-Muller Codes Over the BSC* (`arXiv:2412.08129v2`), proving
 every formalizable definition, lemma, proposition, theorem, and corollary in the compiled source
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and
 zero external axioms.
 
 ## Formalization Notes
 
-All findings below pertain strictly to the compiled TeX source of `arXiv:2412.08129v1`.
+All findings below pertain strictly to the compiled TeX source of `arXiv:2412.08129v2`.
 
 ### 1. Omitted $2^{-2r}$ prefactor and exponent monotonicity in `higher-subspaces.tex:175-206`
 
-- **Source location (`arXiv:2412.08129v1`)**: `higher-subspaces.tex`,
+- **Source location (`arXiv:2412.08129v2`)**: `higher-subspaces.tex`,
   lines 175–206 (`\label{cor:error-high}` and its proof, referencing Eq. (17) / `\label{eq:temp-higher}`
   from `main-result.tex` lines 68–75).
 - **Note**:
@@ -64,7 +66,7 @@ All findings below pertain strictly to the compiled TeX source of `arXiv:2412.08
 - **Title**: *An Analysis of RPA Decoding of Reed-Muller Codes Over the BSC*
 - **Author(s)**: V. Arvind Rameshwar, V. Lalitha
 - **Copyright**: Copyright © 2025 V. Arvind Rameshwar, V. Lalitha (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2412.08129 (`arXiv:2412.08129v1`); arXiv cs.IT (2025)
+- **Source**: https://arxiv.org/abs/2412.08129 (`arXiv:2412.08129v2`); arXiv cs.IT (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -72,7 +74,7 @@ All findings below pertain strictly to the compiled TeX source of `arXiv:2412.08
 ## Scope
 
 - **Scope**: All definitions, algorithms, lemmas, propositions, theorems, and corollaries across
-  Sections II–VI of `arXiv:2412.08129v1` are formalized on canonical Reed–Muller code, subspace,
+  Sections II–VI of `arXiv:2412.08129v2` are formalized on canonical Reed–Muller code, subspace,
   product-Bernoulli BSC, discrete memoryless channel, and bounded-differences carriers. In
   Section VI, `cor:error-high` (the $k = r - 1$ specialization in `higher-subspaces.tex:175-206`)
   omits an exponential $2^{-2r}$ prefactor and relies on an imprecise monotonicity claim for

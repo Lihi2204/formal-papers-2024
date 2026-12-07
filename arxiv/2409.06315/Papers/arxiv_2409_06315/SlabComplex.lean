@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Montserrat Casals‐Ruiz, Ilya Kazachkov,
    Mallika Roy, "Presentation of kernels of rational characters of right‐angled Artin groups",
-   arXiv:2409.06315, https://arxiv.org/abs/2409.06315, DOI: https://doi.org/10.1112/blms.70090.
+   arXiv:2409.06315v1, https://arxiv.org/abs/2409.06315, DOI: https://doi.org/10.1112/blms.70090.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,13 +14,13 @@ module
 public import Mathlib.Data.Finset.Lattice.Fold
 public import Mathlib.GroupTheory.FinitelyPresentedGroup
 public import Mathlib.GroupTheory.PresentedGroup
-public import Papers.arxiv_2409_06315.Domination
 public import Papers.arxiv_2409_06315.ReidemeisterSchreier
 
 import Mathlib.Data.Int.Interval
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Group
 import Mathlib.Tactic.Linarith
+import Papers.arxiv_2409_06315.Domination
 
 /-!
 # Height-Bounded Slab 2-Complexes and Infinite-Slab Kernel Presentation
@@ -48,24 +48,23 @@ isomorphism `PresentedGroup (infRelators ...) ≃* φ.ker` under standard Lean a
 
 Anchors refer to `main.tex`:
 
-* `\label{defn:Reidemeister_rewriting}`,
-  `\label{lem:trasverse_homomorphism}` (lines 513--584): `infSquareWord`,
+* Definition 3.4, Remark 3.6, Lemma 3.7 (lines 513--584): `infSquareWord`,
   `reidemeisterRewriteFG_commutator_shift`, `infSlabPresentationEquiv`.
-* `\label{thm:presentation}`, `\label{thm:finite_presentation}` (lines 797--950, geometric
-  height-bounded slab model $Q_{[a, b]}$): `maxWeight`, `SlabEdge`, `slabSquareWord`,
-  `exists_slab_path`, `BaseSlabTree`, `slabTreeEdges`, `slabRelators`, `treeWord`.
+* Theorem 3.14, Theorem 3.16 (lines 797--950, geometric height-bounded slab model $Q_{[a, b]}$):
+  `maxWeight`, `SlabEdge`, `slabSquareWord`, `exists_slab_path`, `BaseSlabTree`, `slabTreeEdges`,
+  `slabRelators`, `treeWord`.
 
 ## Formalization Notes
 
-* **Erratum 3 (lines 797--950)**: In the printed relations $R_1$ and $R_1'$, each closed weighted
-  walk $\prod e_{i_r, i_{r+1}}^{N q}$ telescopes to `1` in `FreeGroup V` before applying `τ`,
-  making the literal formula collapse to `1 = 1` and omitting commutator consequences outside the
-  residual shift window. Modeling $Q_{[a, b]}$ directly on `SlabEdge n a b` with `slabRelators` and
-  `infRelators` provides the faithful geometric carrier for the retraction theorems in
-  `Papers.arxiv_2409_06315.SlabRetraction`.
+* **Discrepancy 3 (lines 797--950)**: In the printed relations $R_1$ and $R_1'$, each closed
+  weighted walk $\prod e_{i_r, i_{r+1}}^{N q}$ telescopes to `1` in `FreeGroup V` before applying
+  `τ`, making the literal formula collapse to `1 = 1` and omitting commutator consequences outside
+  the residual shift window. Modeling $Q_{[a, b]}$ directly on `SlabEdge n a b` with
+  `slabRelators` and `infRelators` provides the faithful geometric carrier for the retraction
+  theorems in `Papers.arxiv_2409_06315.SlabRetraction`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2409_06315
 
@@ -103,7 +102,7 @@ abbrev SlabEdge (n : V → ℕ) (a b : ℤ) : Type _ :=
   { p : ℤ × V // a ≤ p.1 ∧ p.1 + (n p.2 : ℤ) ≤ b }
 
 /-- Helper constructor for `SlabEdge` from `(m, v)` and endpoint bounds. -/
-def mkSlabEdge {n : V → ℕ} {a b : ℤ} (m : ℤ) (v : V) (hlo : a ≤ m)
+@[expose] def mkSlabEdge {n : V → ℕ} {a b : ℤ} (m : ℤ) (v : V) (hlo : a ≤ m)
     (hhi : m + (n v : ℤ) ≤ b) : SlabEdge n a b :=
   ⟨(m, v), hlo, hhi⟩
 
@@ -120,7 +119,7 @@ scoped instance instFiniteSlabEdge [Finite V] (n : V → ℕ) (a b : ℤ) : Fini
       (congrArg (fun q : Finset.Icc a b × V ↦ q.2) h))
 
 /-- Inclusion of slab edges under enlarging `[a, b]` to `[a', b']`. -/
-def slabEdgeIncl {n : V → ℕ} {a b a' b' : ℤ} (ha : a' ≤ a) (hb : b ≤ b')
+@[expose] def slabEdgeIncl {n : V → ℕ} {a b a' b' : ℤ} (ha : a' ≤ a) (hb : b ≤ b')
     (e : SlabEdge n a b) : SlabEdge n a' b' :=
   ⟨e.1, le_trans ha e.2.1, le_trans e.2.2 hb⟩
 
@@ -134,7 +133,7 @@ def slabEdgeIncl {n : V → ℕ} {a b a' b' : ℤ} (ha : a' ≤ a) (hb : b ≤ b
   apply Subtype.ext; rw [slabEdgeIncl_val, mkSlabEdge_val, mkSlabEdge_val]
 
 /-- Free-group homomorphism induced by `slabEdgeIncl`. -/
-def slabInclFG {n : V → ℕ} {a b a' b' : ℤ} (ha : a' ≤ a) (hb : b ≤ b') :
+@[expose] def slabInclFG {n : V → ℕ} {a b a' b' : ℤ} (ha : a' ≤ a) (hb : b ≤ b') :
     FreeGroup (SlabEdge n a b) →* FreeGroup (SlabEdge n a' b') :=
   FreeGroup.map (slabEdgeIncl ha hb)
 
@@ -153,7 +152,8 @@ theorem slabInclFG_comp {n : V → ℕ} {a₁ b₁ a₂ b₂ a₃ b₃ : ℤ}
   exact congrArg FreeGroup.of (Subtype.ext (by simp))
 
 /-- Forgetful map from `FreeGroup (SlabEdge n a b)` to `FreeGroup (ℤ × V)`. -/
-def slabToInfFG {n : V → ℕ} {a b : ℤ} : FreeGroup (SlabEdge n a b) →* FreeGroup (ℤ × V) :=
+@[expose] def slabToInfFG {n : V → ℕ} {a b : ℤ} :
+    FreeGroup (SlabEdge n a b) →* FreeGroup (ℤ × V) :=
   FreeGroup.map Subtype.val
 
 @[simp, grind =] theorem slabToInfFG_of {n : V → ℕ} {a b : ℤ} (e : SlabEdge n a b) :
@@ -167,7 +167,7 @@ def slabToInfFG {n : V → ℕ} {a b : ℤ} : FreeGroup (SlabEdge n a b) →* Fr
   exact DFunLike.congr_fun hc w
 
 /-- Commutator $2$-cell boundary word at base height `m` inside `FreeGroup (SlabEdge n a b)`. -/
-def slabSquareWord {n : V → ℕ} {a b : ℤ} (m : ℤ) (u v : V) (hlo : a ≤ m)
+@[expose] def slabSquareWord {n : V → ℕ} {a b : ℤ} (m : ℤ) (u v : V) (hlo : a ≤ m)
     (hhi : m + (n u : ℤ) + (n v : ℤ) ≤ b) : FreeGroup (SlabEdge n a b) :=
   FreeGroup.of (mkSlabEdge m u hlo (by omega)) *
     FreeGroup.of (mkSlabEdge (m + (n u : ℤ)) v (by omega) hhi) *
@@ -184,7 +184,7 @@ theorem slabSquareWord_def {n : V → ℕ} {a b : ℤ} (m : ℤ) (u v : V) (hlo 
         (FreeGroup.of (mkSlabEdge m v hlo (by omega)))⁻¹ := by rw [slabSquareWord]
 
 /-- Commutator $2$-cell boundary word at base height `m` in the infinite $1$-skeleton `ℤ × V`. -/
-def infSquareWord (n : V → ℕ) (m : ℤ) (u v : V) : FreeGroup (ℤ × V) :=
+@[expose] def infSquareWord (n : V → ℕ) (m : ℤ) (u v : V) : FreeGroup (ℤ × V) :=
   FreeGroup.of (m, u) * FreeGroup.of (m + (n u : ℤ), v) *
     (FreeGroup.of (m + (n v : ℤ), u))⁻¹ * (FreeGroup.of (m, v))⁻¹
 
@@ -696,7 +696,7 @@ variable {V : Type*}
 /-- Extended spanning tree edges in `SlabEdge n a b` (for `a ≤ 0` and `3 * maxWeight n ≤ b`):
 the base tree `T.edges` on `[0, 3 * M]`, upward shifts `(k - n u₀, u₀)` for `3 * M < k ≤ b`, and
 downward shifts `(k, u₀)` for `a ≤ k < 0`. -/
-def slabTreeEdges [Fintype V] {n : V → ℕ} (T : BaseSlabTree n) (u₀ : V) (hu₀ : 0 < n u₀)
+@[expose] def slabTreeEdges [Fintype V] {n : V → ℕ} (T : BaseSlabTree n) (u₀ : V) (hu₀ : 0 < n u₀)
     (a b : ℤ) (ha : a ≤ 0) (hb : 3 * (maxWeight n : ℤ) ≤ b) : Set (SlabEdge n a b) :=
   (slabEdgeIncl ha hb '' T.edges) ∪
     (Set.range fun k : { k : ℤ // 3 * (maxWeight n : ℤ) < k ∧ k ≤ b } ↦
@@ -709,8 +709,8 @@ def slabTreeEdges [Fintype V] {n : V → ℕ} (T : BaseSlabTree n) (u₀ : V) (h
 /-- Slab relators in `FreeGroup (SlabEdge n a b)` (for `a ≤ 0` and `3 * M ≤ b`):
 chosen tree edges `slabTreeEdges` together with all commutator squares `slabSquareWord` for
 adjacent vertices `Γ.Adj u v` fitting in `[a, b]`. -/
-def slabRelators [Fintype V] (Γ : SimpleGraph V) {n : V → ℕ} (T : BaseSlabTree n) (u₀ : V)
-    (hu₀ : 0 < n u₀) (a b : ℤ) (ha : a ≤ 0) (hb : 3 * (maxWeight n : ℤ) ≤ b) :
+@[expose] def slabRelators [Fintype V] (Γ : SimpleGraph V) {n : V → ℕ} (T : BaseSlabTree n)
+    (u₀ : V) (hu₀ : 0 < n u₀) (a b : ℤ) (ha : a ≤ 0) (hb : 3 * (maxWeight n : ℤ) ≤ b) :
     Set (FreeGroup (SlabEdge n a b)) :=
   (FreeGroup.of '' slabTreeEdges T u₀ hu₀ a b ha hb) ∪
     { w | ∃ (m : ℤ) (u v : V) (hlo : a ≤ m) (hhi : m + (n u : ℤ) + (n v : ℤ) ≤ b),
@@ -757,15 +757,16 @@ theorem slabInclFG_mem_slabRelators [Fintype V] (Γ : SimpleGraph V) {n : V → 
 
 /-- Bi-infinite spanning tree edges in `ℤ × V`: the base tree edges on `[0, 3 * M]` together with
 all upward shifts `(k - n u₀, u₀)` (`k > 3 * M`) and downward shifts `(k, u₀)` (`k < 0`). -/
-def infTreeEdges [Fintype V] {n : V → ℕ} (T : BaseSlabTree n) (u₀ : V) : Set (ℤ × V) :=
+@[expose] def infTreeEdges [Fintype V] {n : V → ℕ} (T : BaseSlabTree n) (u₀ : V) :
+    Set (ℤ × V) :=
   (Subtype.val '' T.edges) ∪
     { p | ∃ k : ℤ, 3 * (maxWeight n : ℤ) < k ∧ p = (k - (n u₀ : ℤ), u₀) } ∪
     { p | ∃ k : ℤ, k < 0 ∧ p = (k, u₀) }
 
 /-- Infinite-slab relators in `FreeGroup (ℤ × V)`: `infTreeEdges` together with all commutator
 squares `infSquareWord n m u v` for `Γ.Adj u v`. -/
-def infRelators [Fintype V] (Γ : SimpleGraph V) {n : V → ℕ} (T : BaseSlabTree n) (u₀ : V) :
-    Set (FreeGroup (ℤ × V)) :=
+@[expose] def infRelators [Fintype V] (Γ : SimpleGraph V) {n : V → ℕ} (T : BaseSlabTree n)
+    (u₀ : V) : Set (FreeGroup (ℤ × V)) :=
   (FreeGroup.of '' infTreeEdges T u₀) ∪
     { w | ∃ (m : ℤ) (u v : V), Γ.Adj u v ∧ w = infSquareWord n m u v }
 
@@ -899,7 +900,12 @@ decreasing_by
 theorem treeWord_of_mem_base [Fintype V] {n : V → ℕ} (T : BaseSlabTree n) (u₀ : V)
     (hu₀ : 0 < n u₀) {m : ℤ} (hlo : 0 ≤ m) (hhi : m ≤ 3 * (maxWeight n : ℤ)) :
     treeWord T u₀ hu₀ m = T.word m := by
-  rw [treeWord]; simp [show ¬ (3 * (maxWeight n : ℤ) < m) by omega, show ¬ (m < 0) by omega]
+  have _ := T.word m
+  rw [treeWord]
+  split_ifs
+  · omega
+  · omega
+  · rfl
 
 theorem treeWord_zero [Fintype V] {n : V → ℕ} (T : BaseSlabTree n) (u₀ : V) (hu₀ : 0 < n u₀) :
     treeWord T u₀ hu₀ 0 = 1 := by
@@ -908,12 +914,19 @@ theorem treeWord_zero [Fintype V] {n : V → ℕ} (T : BaseSlabTree n) (u₀ : V
 theorem treeWord_of_gt [Fintype V] {n : V → ℕ} (T : BaseSlabTree n) (u₀ : V) (hu₀ : 0 < n u₀)
     {m : ℤ} (hm : 3 * (maxWeight n : ℤ) < m) :
     treeWord T u₀ hu₀ m = treeWord T u₀ hu₀ (m - (n u₀ : ℤ)) * FreeGroup.of u₀ := by
-  conv_lhs => rw [treeWord]; simp [hm]
+  have _ := T.word m
+  rw [treeWord]
+  split_ifs
+  rfl
 
 theorem treeWord_of_lt_zero [Fintype V] {n : V → ℕ} (T : BaseSlabTree n) (u₀ : V)
     (hu₀ : 0 < n u₀) {m : ℤ} (hm : m < 0) :
     treeWord T u₀ hu₀ m = treeWord T u₀ hu₀ (m + (n u₀ : ℤ)) * (FreeGroup.of u₀)⁻¹ := by
-  conv_lhs => rw [treeWord]; simp [show ¬ (3 * (maxWeight n : ℤ) < m) by omega, hm]
+  have _ := T.word m
+  rw [treeWord]
+  split_ifs
+  · omega
+  · rfl
 
 /-- Character height of `treeWord T u₀ hu₀ m` equals `m` for every `m : ℤ`. -/
 theorem charLift_treeWord [Fintype V] {n : V → ℕ} (T : BaseSlabTree n) (u₀ : V)
@@ -1023,7 +1036,7 @@ theorem infTreeGen_mem_ker [Fintype V] (Γ : SimpleGraph V)
   have hc : φ.comp (FreeGroup.lift Γ.raagGen) = charLift (fun v ↦ (n v : ℤ)) := by
     apply FreeGroup.ext_hom; intro v; simp [← ofAdd_vertexWeight, hn v]
   rw [MonoidHom.mem_ker, infTreeGen, ← MonoidHom.comp_apply, hc, map_mul, map_mul, map_inv,
-    charLift_treeWord, charLift_of, charLift_treeWord, ← ofAdd_add, mul_inv_cancel]
+    charLift_treeWord T, charLift_of, charLift_treeWord T, ← ofAdd_add, mul_inv_cancel]
 
 /-- Every relator in `infRelators Γ T u₀` maps to `1` in `φ.ker` under `infTreeGen`. -/
 lemma infTreeGen_kill_relator [Fintype V] (Γ : SimpleGraph V)
@@ -1077,8 +1090,11 @@ lemma lift_infTreeGen_rewrite [Fintype V] (Γ : SimpleGraph V) {n : V → ℕ}
   have hgen : infTreeGen Γ T u₀ hu₀ =
       TauCeti.Schreier.generator (charPerm (fun v ↦ (n v : ℤ))) Γ.raagGen
         (fun m ↦ FreeGroup.lift Γ.raagGen (treeWord T u₀ hu₀ m)) := by
-    funext ⟨m, v⟩; simp [infTreeGen, TauCeti.Schreier.generator_apply, charPerm_apply]
-  rw [hgen, TauCeti.Schreier.lift_rewrite]
+    funext ⟨m, v⟩
+    rw [infTreeGen, TauCeti.Schreier.generator_apply, charPerm_apply]
+    simp only [map_mul, map_inv, FreeGroup.lift_apply_of]
+  rw [hgen]
+  rw [TauCeti.Schreier.lift_rewrite]
 
 /-- Reidemeister rewriting of the tree-conjugated generator equals `PresentedGroup.of (m, v)`. -/
 lemma mk_infRelators_reidemeisterRewrite_gen [Fintype V] (Γ : SimpleGraph V) {n : V → ℕ}

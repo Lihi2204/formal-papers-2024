@@ -1,5 +1,7 @@
 # Markoff $m$-Triples with $k$-Fibonacci Components (`arXiv:2409.13885v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Three minor statement/intermediate-bound discrepancies appear in the compiled text of `arXiv:2409.13885v1` (`main.tex`). None affects the main classification theorems (`\label{th1}` and `\label{th2}`), which hold exactly as stated.

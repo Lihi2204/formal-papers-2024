@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
    Linjian Ma, Matthew Fishman, Miles Stoudenmire, Edgar Solomonik,
    "Approximate Contraction of Arbitrary Tensor Networks with a Flexible and Efficient Density
-   Matrix Algorithm", arXiv:2406.09769 (v1), https://arxiv.org/abs/2406.09769, DOI
+   Matrix Algorithm", arXiv:2406.09769 (v3), https://arxiv.org/abs/2406.09769, DOI
    10.22331/q-2024-12-27-1580, Quantum 8, 1580 (2024). Original paper copyright (c) 2024 the
    authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -16,7 +16,7 @@ public import Papers.arxiv_2406_09769.KendallTauDistance
 # Constraint Trees and Optimal Edge-Set Ordering
 
 Formalization under standard Lean axioms of constraint-tree construction and optimal Kendall-Tau
-edge-set ordering from `arXiv:2406.09769v1`:
+edge-set ordering from `arXiv:2406.09769v3`:
 
 1. **`binary_tree_appendix.tex:1-40` (`subsec:adjacency`, `fig:adjacency_tree_example`)**:
    `OrderLabel`, `ConstraintTree`, `ConstraintTree.Valid`, `ConstraintTree.AdmissibleOrdering`,

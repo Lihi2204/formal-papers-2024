@@ -49,7 +49,7 @@ in Gorin–Kenyon (`arXiv:2408.14446`):
 
 ## Source correspondence
 
-Corresponds to `6v_perm4.tex` (`arXiv:2408.14446v1`):
+Corresponds to `6v_perm4.tex` (`arXiv:2408.14446v2`):
 * `\label{qr}`: `mallowsParam`, `mallowsWeight_mallowsParam`.
 * `\label{Theorem_LDP}`,
   `\label{eq_Probability_lower_bound}` (`r = 0` step): `ldpLogAvg`, `theorem_ldp_upper_zero`,

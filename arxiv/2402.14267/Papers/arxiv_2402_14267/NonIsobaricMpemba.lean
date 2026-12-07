@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alessandro Bravetti, Miguel Ángel García
    Ariza, Pablo Padilla, "Asymmetric Relaxations Through the Lens of Information Geometry",
-   arXiv:2402.14267 (v1), https://arxiv.org/abs/2402.14267v1. Original paper copyright (c) 2024
+   arXiv:2402.14267 (v2), https://arxiv.org/abs/2402.14267v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -30,7 +30,7 @@ import Mathlib.Topology.Order.IntermediateValue
 # Non-Isobaric Relaxation of Closed Ideal Gases and Mpemba-like Asymmetry
 
 Formalization of Section 7 (`\label{sec:Mpemba}`, lines 640–713) and Appendix C
-(`\label{app:Mpemba}`, lines 880–959) of `arXiv:2402.14267v1` under standard Lean axioms (`propext`,
+(`\label{app:Mpemba}`, lines 880–959) of `arXiv:2402.14267v2` under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`), building on the 2D ideal gas Hessian geometry in
 `Papers.arxiv_2402_14267.IdealGasHessian2D`:
 
@@ -229,7 +229,7 @@ private lemma mpembaInitDiff_mono_right :
     exact div_pos (by linarith [mem_Ioi.mp hP]) (sq_pos_of_pos hP_pos)
 
 /-- Bounds `189.487 < P₀² < 189.488` for any equidistant non-isobaric initial pressure
-`P₀² > 100` (`arXiv:2402.14267v1`, Sec. 7 & App. C). -/
+`P₀² > 100` (`arXiv:2402.14267v2`, Sec. 7 & App. C). -/
 theorem equidistant_P02_bounds {P₀₂ : ℝ} (hgt : 100 < P₀₂)
     (heq : idealGasAvail (3 / 2) 1 1 275 100 300 P₀₂ =
       idealGasAvail (3 / 2) 1 1 275 100 375 100) :
@@ -255,7 +255,7 @@ theorem equidistant_P02_bounds {P₀₂ : ℝ} (hgt : 100 < P₀₂)
       linarith [mpembaInitDiff_189488_pos]
 
 /-- **Existence and uniqueness of the equidistant non-isobaric initial pressure** `P₀² > 100`
-(`arXiv:2402.14267v1`, Section 7 `\label{sec:Mpemba}`). -/
+(`arXiv:2402.14267v2`, Section 7 `\label{sec:Mpemba}`). -/
 theorem exists_unique_equidistant_P02 :
     ∃! P₀₂ : ℝ, 100 < P₀₂ ∧
       idealGasAvail (3 / 2) 1 1 275 100 300 P₀₂ =
@@ -279,7 +279,7 @@ theorem exists_unique_equidistant_P02 :
   exact hmono P' P₀₂ (by linarith [hb2.1]) (by linarith [hb1.1])
     (by simp [mpembaInitDiff, hP'_eq, hP_eq])
 
-/-- Isobaric cooling curve `γ¹(t) = (275 + 100 e^{-t}, 100)` (`arXiv:2402.14267v1`, Sec. 7 &
+/-- Isobaric cooling curve `γ¹(t) = (275 + 100 e^{-t}, 100)` (`arXiv:2402.14267v2`, Sec. 7 &
 App. C). -/
 noncomputable def mpembaGamma1 (t : ℝ) : ℝ × ℝ :=
   (isobaricTemp 275 375 1 t, 100)
@@ -289,7 +289,7 @@ theorem mpembaGamma1_def (t : ℝ) :
     mpembaGamma1 t = (isobaricTemp 275 375 1 t, 100) := by rw [mpembaGamma1]
 
 /-- Non-isobaric cooling curve `γ²(t) = (275 + 25 e^{-t}, 100 + (P₀² - 100) e^{-t})`
-(`arXiv:2402.14267v1`, Sec. 7 & App. C). -/
+(`arXiv:2402.14267v2`, Sec. 7 & App. C). -/
 noncomputable def mpembaGamma2 (P₀₂ t : ℝ) : ℝ × ℝ :=
   (isobaricTemp 275 300 1 t, isobaricTemp 100 P₀₂ 1 t)
 
@@ -432,7 +432,7 @@ private lemma mpembaSpeedQ_06004_pos {ΔP : ℝ} (hlo : 89.487 < ΔP) (hhi : ΔP
     (275 + 25 * 0.6004) * 89.488 ^ 2 / (100 + 89.487 * 0.6004) ^ 2 by norm_num]
 
 /-- Bounds `0.51 < t_* < 0.52` for any critical equal-speed time `t_* > 0`
-(`arXiv:2402.14267v1`, Sec. 7 & App. C). -/
+(`arXiv:2402.14267v2`, Sec. 7 & App. C). -/
 theorem mpemba_crit_time_bounds {P₀₂ tstar : ℝ} (hlo : 189.487 < P₀₂) (hhi : P₀₂ < 189.488)
     (ht : 0 < tstar)
     (heq : idealGasMetric (3 / 2) 1 1 (mpembaGamma1 tstar).1 (mpembaGamma1 tstar).2
@@ -475,7 +475,7 @@ theorem mpemba_crit_time_bounds {P₀₂ tstar : ℝ} (hlo : 189.487 < P₀₂) 
   exact ⟨by linarith [Real.exp_lt_exp.mp hexp_lt], by linarith [Real.exp_lt_exp.mp hexp_gt]⟩
 
 /-- **Existence and uniqueness of the critical equal-speed time** `t_* > 0`
-(`arXiv:2402.14267v1`, Sec. 7 & App. C). -/
+(`arXiv:2402.14267v2`, Sec. 7 & App. C). -/
 theorem exists_unique_mpemba_crit_time {P₀₂ : ℝ} (hlo : 189.487 < P₀₂) (hhi : P₀₂ < 189.488) :
     ∃! tstar : ℝ, 0 < tstar ∧
       idealGasMetric (3 / 2) 1 1 (mpembaGamma1 tstar).1 (mpembaGamma1 tstar).2
@@ -607,7 +607,7 @@ private lemma mpemba_AC_bounds_on_box {P₀₂ t : ℝ} (hPlo : 189.487 < P₀�
           (100 + 89.487 * 0.5945) ^ 3) < 16 := by norm_num
     linarith only [hAC1_hi, ha_lo, hb_lo, hc_hi, hnum3]
 
-/-- **Amari–Chentsov inequality at equal speeds** (`arXiv:2402.14267v1`, Sec. 7 & App. C):
+/-- **Amari–Chentsov inequality at equal speeds** (`arXiv:2402.14267v2`, Sec. 7 & App. C):
 at any equal-speed time `t > 0`, `C*(η̇²)³ < -18 < -5 < C*(η̇¹)³`. -/
 theorem mpemba_equalSpeed_AC_lt {P₀₂ t : ℝ} (hlo : 189.487 < P₀₂) (hhi : P₀₂ < 189.488)
     (ht : 0 < t)
@@ -628,7 +628,7 @@ theorem mpemba_equalSpeed_AC_lt {P₀₂ t : ℝ} (hlo : 189.487 < P₀₂) (hhi
   obtain ⟨hAC2, hAC1, _⟩ := mpemba_AC_bounds_on_box hlo hhi htlo hthi
   exact ⟨hAC2, hAC1, by linarith⟩
 
-/-- **Mpemba-like asymmetric relaxation** (`arXiv:2402.14267v1`, Section 7 `\label{sec:Mpemba}`):
+/-- **Mpemba-like asymmetric relaxation** (`arXiv:2402.14267v2`, Section 7 `\label{sec:Mpemba}`):
 for a closed monoatomic ideal gas (`c = 3/2`, `N₀ k_B = 1`, `λ = 1`) relaxing to
 `(T_q, P_q) = (275, 100)`, the isobaric cooling trajectory `γ¹` starting at higher temperature
 `T₀¹ = 375, P₀¹ = 100` relaxes strictly faster than the equidistant non-isobaric cooling
@@ -747,7 +747,7 @@ theorem mpemba_nonisobaric_faster_isobaric {P₀₂ : ℝ} (hgt : 100 < P₀₂)
     bregmanDivergence_idealGasPsiCoord_eq_avail (3 / 2) 1 1 (by norm_num) (by norm_num)
       (hT₂_pos t) (hP₂_pos t)] at h_res
 
-/-- **Figure 3 speed-difference and availability-difference profile** (`arXiv:2402.14267v1`,
+/-- **Figure 3 speed-difference and availability-difference profile** (`arXiv:2402.14267v2`,
 Figure 3 `Mpemba.eps` and Section 7): for `P₀² ∈ (189.487, 189.488)` and critical equal-speed
 time `t_* > 0`, `‖γ̇¹(t)‖² - ‖γ̇²(t)‖²` is strictly positive on `[0, t_*)`, zero at `t_*`, and
 strictly negative on `(t_*, ∞)`, so `ΔD(t) = D_q*(γ¹(t)) - D_q*(γ²(t))` strictly decreases on
@@ -900,7 +900,7 @@ theorem mpemba_speedDiff_profile {P₀₂ tstar : ℝ} (hPlo : 189.487 < P₀₂
     · exact hmono_D (mem_Ici.mpr le_rfl) (mem_Ici.mpr hgt.le) hgt
   exact ⟨hpos_left, hzero_star, hneg_right, hderiv_all, hanti, hmono_D, hmin_le, hmin_lt⟩
 
-/-- **Figure 3 full profile under initial equidistance** (`arXiv:2402.14267v1`, Figure 3
+/-- **Figure 3 full profile under initial equidistance** (`arXiv:2402.14267v2`, Figure 3
 `Mpemba.eps` at `drafta.tex:691`): for `P₀² > 100` equidistant to `(375, 100)`, there is a
 unique critical equal-speed time `t_* > 0`, and `ΔD(t) = D_q*(γ¹(t)) - D_q*(γ²(t))` is strictly
 negative for all `t > 0`, strictly decreasing on `[0, t_*]`, strictly increasing on `[t_*, ∞)`,

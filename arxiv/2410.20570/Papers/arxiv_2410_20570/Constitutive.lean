@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michele Benzi, Daniele La Pegna, Paolo
    Maria Mariano, "Spectra and pseudospectra in the evaluation of material stability in phase
-   field schemes", arXiv:2410.20570 (v1), https://arxiv.org/abs/2410.20570. Original paper
+   field schemes", arXiv:2410.20570 (v3), https://arxiv.org/abs/2410.20570. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.Analysis.Matrix.L2OpNorm
 
 Thermodynamic constitutive restrictions, Eulerian pushforwards, objectivity obstruction, quadratic
 elastic–phason free energy positivity, exact Fréchet constitutive derivatives, and Navier–phason
-PDE reduction under standard Lean axioms (`arXiv:2410.20570v1`, `MB_DLP_PMM.tex`, Section 4
+PDE reduction under standard Lean axioms (`arXiv:2410.20570v3`, `MB_DLP_PMM.tex`, Section 4
 `\label{Se4}`, 338–463; `README.md#formalization-notes`
 Note 2).
 -/

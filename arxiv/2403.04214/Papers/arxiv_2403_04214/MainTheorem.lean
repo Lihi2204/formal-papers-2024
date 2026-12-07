@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kazuyuki Wada, "Exponential decay property
-   for eigenfunctions of quantum walks", arXiv:2403.04214 (v1),
+   for eigenfunctions of quantum walks", arXiv:2403.04214 (v2),
    https://arxiv.org/abs/2403.04214. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import TauCeti.Analysis.InnerProductSpace.LinearPMap.Resolvent
 Formalizes `expMulOp` (`e^{\delta A}`), the main abstract exponential decay theorem for
 eigenfunctions associated with discrete spectrum under finite propagation, and a concrete
 infinite-dimensional non-vacuity witness on `ℓ²(ℕ, ℂ)` from Kazuyuki Wada, "Exponential decay
-property for eigenfunctions of quantum walks" (`arXiv:2403.04214v1`, Section 2, lines 155–170
+property for eigenfunctions of quantum walks" (`arXiv:2403.04214v2`, Section 2, lines 155–170
 and 338–368: `\label{thm:main}`) under standard Lean axioms.
 
 ## Main declarations

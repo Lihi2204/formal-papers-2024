@@ -1,19 +1,9 @@
 module
 
-/- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Jay Jorgenson, Anders Karlsson, Lejla
-   Smajlović, "Constructing heat kernels on infinite graphs", arXiv:2404.11535,
-   https://arxiv.org/abs/2404.11535. Original paper copyright (c) 2024 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
--/
-
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Jay Jorgenson, Anders Karlsson, and Lejla
-Smajlović, "Constructing heat kernels on infinite graphs", arXiv:2404.11535 (v1),
+Smajlović, "Constructing heat kernels on infinite graphs", arXiv:2404.11535 (v2),
 https://arxiv.org/abs/2404.11535. Original paper copyright (c) 2024 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/, legalcode:
 https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties (Section 5).
@@ -24,62 +14,60 @@ endorsement by the original authors is implied. See README.md.
 public import Papers.arxiv_2404_11535.Laplacian
 public import Papers.arxiv_2404_11535.NeumannSeries
 public import Mathlib.Analysis.Calculus.ContDiff.Basic
-public import Mathlib.Analysis.Calculus.ContDiff.Deriv
-public import Mathlib.Analysis.Calculus.ParametricIntegral
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-public import Mathlib.MeasureTheory.Integral.Prod
+
+import Mathlib.Analysis.Calculus.ContDiff.Deriv
+import Mathlib.Analysis.Calculus.ParametricIntegral
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
 # Parametrix Definition and Heat Operator Applied to a Convolution
 
-This module formalizes Definition 2 (`\label{def. parametrix}`) and Lemma 4
-(`\label{lem: L of convol}`) of Section 4 (`\label{sec:The-parametrix-construction}`) in
-`arXiv:2404.11535v1`:
+This module formalizes Definition 6 (`main.tex:591–615`) and Lemma 7 (`main.tex:619–628`)
+of Section 4 in `arXiv:2404.11535v2`:
 
-- **Definition 2 (`\label{def. parametrix}`)**: `IsParametrix`, characterizing a parametrix $H$
+- **Definition 6 (`main.tex:591–615`)**: `IsParametrix`, characterizing a parametrix $H$
   of order $k \ge 0$ for the heat operator $L_{G,x} = \Delta_{G,x} + \partial_t$.
 - **Time-derivative Leibniz rule**: `hasDerivAt_graphConv_parametrix`, differentiating
   $(H * f)(x, y; t) = \int_0^t \langle H(x, \cdot; t - r), f(\cdot, y; r) \rangle_\theta \, dr$
   in $t > 0$ via Fubini's theorem and the Fundamental Theorem of Calculus.
-- **Lemma 4 (`\label{lem: L of convol}`)**: `heatOp_graphConv`, proving
+- **Lemma 7 (`main.tex:619–628`)**: `heatOp_graphConv`, proving
   $L_{G,x}(H * f)(x, y; t) = f(x, y; t) + (L_{G,x} H * f)(x, y; t)$.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2404.11535v1`):
-- Section 4 (`\label{sec:The-parametrix-construction}`): Definition 2 (`\label{def. parametrix}`)
-  and Lemma 4 (`\label{lem: L of convol}`).
+Corresponds to `main.tex` (`arXiv:2404.11535v2`):
+- Section 4 (`main.tex:571–737`): Definition 6 (`main.tex:591–615`) and Lemma 7
+  (`main.tex:619–628`).
 -/
 
-@[expose] public section
+public section
 
 open scoped ENNReal NNReal Topology Filter Interval
 
 namespace Papers.arxiv_2404_11535
 
-/-! ### 1. Definition 2: Parametrix of Order $k$ -/
+/-! ### 1. Definition 6: Parametrix of Order $k$ -/
 
 section ParametrixDef
 
-/-- **Definition 2 (`\label{def. parametrix}`)**: A kernel
+/-- **Definition 6 (`main.tex:591–615`)**: A kernel
 $H : V \to V \to \mathbb{R} \to \mathbb{R}$ is a *parametrix of order $k \ge 0$* for
 $L_{G,x} = \Delta_{G,x} + \partial_t$ if $H$ is continuous on $[0, \infty)$ and smooth on
-$(0, \infty)$ in $t$, integrable in each spatial variable with locally uniform $L^1(\theta)$
-domination and pointwise bounds on $[0, T]$, satisfies $H(x, y; 0) = \theta(x)^{-1} \delta_{x=y}$,
-$L_{G,x} H(x, y; t)$ extends continuously to $[0, \infty)$,
-$\Delta_{G,x} H(x, \cdot; t), \partial_t H(x, \cdot; t) \in L^1(\theta)$ with local $L^1(\theta)$
-domination, and $|L_{G,x} H(x, y; t)| \le C(t_0) t^k$ for $t \in (0, t_0)$. -/
-def IsParametrix {V : Type*} (w : V → V → ℝ) (θ : V → ℝ) (k : ℕ)
+$(0, \infty)$ in $t$, integrable in each spatial variable with locally uniform right-$L^1(\theta)$
+bound, satisfies $H(x, y; 0) = \theta(x)^{-1} \delta_{x=y}$, $L_{G,x} H(x, y; t)$ extends
+continuously to $[0, \infty)$, $\Delta_{G,x} H(x, \cdot; t), \partial_t H(x, \cdot; t) \in
+L^1(\theta)$ with locally bounded $\|\partial_t H(x, \cdot; s)\|_{1, \theta}$ and uniform
+left-$L^1(\theta)$ bound on $L_{G,x} H(\cdot, y; s)$, and $|L_{G,x} H(x, y; t)| \le C(t_0) t^k$
+for $t \in (0, t_0)$. -/
+@[expose] def IsParametrix {V : Type*} (w : V → V → ℝ) (θ : V → ℝ) (k : ℕ)
     (H : V → V → ℝ → ℝ) : Prop :=
   (∀ x y : V, ContinuousOn (fun t ↦ H x y t) (Set.Ici 0)) ∧
-  (∀ x y : V, ContDiffOn ℝ ⊤ (fun t ↦ H x y t) (Set.Ioi 0)) ∧
+  (∀ x y : V, ContDiffOn ℝ (⊤ : ℕ∞) (fun t ↦ H x y t) (Set.Ioi 0)) ∧
   (∀ x : V, ∀ t : ℝ, 0 < t → InLpTheta θ 1 (fun y ↦ H x y t)) ∧
   (∀ y : V, ∀ t : ℝ, 0 < t → InLpTheta θ 1 (fun x ↦ H x y t)) ∧
   (∀ t₀ : ℝ, 0 < t₀ → ∃ M_H : ℝ, ∀ x : V, ∀ s ∈ Set.Ioo (0 : ℝ) t₀,
     lpThetaNorm θ 1 (fun y ↦ H x y s) ≤ M_H) ∧
-  (∀ T : ℝ, 0 < T → ∃ B_H : ℝ, ∀ x y : V, ∀ t ∈ Set.Icc (0 : ℝ) T, |H x y t| ≤ B_H) ∧
-  (∀ (x : V) (T : ℝ), 0 < T → ∃ H_dom : V → ℝ, Summable (fun z : V ↦ H_dom z * θ z) ∧
-    ∀ (z : V) (s : ℝ), s ∈ Set.Icc (0 : ℝ) T → |H x z s| ≤ H_dom z) ∧
   (∀ x y : V, H x y 0 = by classical exact if x = y then (θ x)⁻¹ else 0) ∧
   (∀ x y : V, ∃ g : ℝ → ℝ, ContinuousOn g (Set.Ici 0) ∧
     ∀ t : ℝ, 0 < t → g t = heatOp w θ H x y t) ∧
@@ -89,9 +77,6 @@ def IsParametrix {V : Type*} (w : V → V → ℝ) (θ : V → ℝ) (k : ℕ)
     InLpTheta θ 1 (fun y ↦ deriv (fun s ↦ H x y s) t)) ∧
   (∀ (x : V) (t₀ : ℝ), 0 < t₀ → ∃ M_d : ℝ, ∀ s ∈ Set.Ioo (0 : ℝ) t₀,
     lpThetaNorm θ 1 (fun y ↦ deriv (fun u ↦ H x y u) s) ≤ M_d) ∧
-  (∀ (x : V) (s : ℝ), 0 < s → ∃ (δ : ℝ) (D : V → ℝ), 0 < δ ∧
-    Summable (fun z : V ↦ D z * θ z) ∧
-    ∀ (z : V) (v : ℝ), |v - s| < δ → 0 < v ∧ |deriv (fun u ↦ H x z u) v| ≤ D z) ∧
   (∀ t₀ : ℝ, 0 < t₀ → ∃ M₁ : ℝ, ∀ y : V, ∀ s ∈ Set.Ioo (0 : ℝ) t₀,
     InLpTheta θ 1 (fun z ↦ heatOp w θ H z y s) ∧
       lpThetaNorm θ 1 (fun z ↦ heatOp w θ H z y s) ≤ M₁) ∧
@@ -102,14 +87,11 @@ lemma isParametrix_def {V : Type*} (w : V → V → ℝ) (θ : V → ℝ) (k : �
     (H : V → V → ℝ → ℝ) :
     IsParametrix w θ k H =
       ((∀ x y : V, ContinuousOn (fun t ↦ H x y t) (Set.Ici 0)) ∧
-      (∀ x y : V, ContDiffOn ℝ ⊤ (fun t ↦ H x y t) (Set.Ioi 0)) ∧
+      (∀ x y : V, ContDiffOn ℝ (⊤ : ℕ∞) (fun t ↦ H x y t) (Set.Ioi 0)) ∧
       (∀ x : V, ∀ t : ℝ, 0 < t → InLpTheta θ 1 (fun y ↦ H x y t)) ∧
       (∀ y : V, ∀ t : ℝ, 0 < t → InLpTheta θ 1 (fun x ↦ H x y t)) ∧
       (∀ t₀ : ℝ, 0 < t₀ → ∃ M_H : ℝ, ∀ x : V, ∀ s ∈ Set.Ioo (0 : ℝ) t₀,
         lpThetaNorm θ 1 (fun y ↦ H x y s) ≤ M_H) ∧
-      (∀ T : ℝ, 0 < T → ∃ B_H : ℝ, ∀ x y : V, ∀ t ∈ Set.Icc (0 : ℝ) T, |H x y t| ≤ B_H) ∧
-      (∀ (x : V) (T : ℝ), 0 < T → ∃ H_dom : V → ℝ, Summable (fun z : V ↦ H_dom z * θ z) ∧
-        ∀ (z : V) (s : ℝ), s ∈ Set.Icc (0 : ℝ) T → |H x z s| ≤ H_dom z) ∧
       (∀ x y : V, H x y 0 = by classical exact if x = y then (θ x)⁻¹ else 0) ∧
       (∀ x y : V, ∃ g : ℝ → ℝ, ContinuousOn g (Set.Ici 0) ∧
         ∀ t : ℝ, 0 < t → g t = heatOp w θ H x y t) ∧
@@ -119,14 +101,11 @@ lemma isParametrix_def {V : Type*} (w : V → V → ℝ) (θ : V → ℝ) (k : �
         InLpTheta θ 1 (fun y ↦ deriv (fun s ↦ H x y s) t)) ∧
       (∀ (x : V) (t₀ : ℝ), 0 < t₀ → ∃ M_d : ℝ, ∀ s ∈ Set.Ioo (0 : ℝ) t₀,
         lpThetaNorm θ 1 (fun y ↦ deriv (fun u ↦ H x y u) s) ≤ M_d) ∧
-      (∀ (x : V) (s : ℝ), 0 < s → ∃ (δ : ℝ) (D : V → ℝ), 0 < δ ∧
-        Summable (fun z : V ↦ D z * θ z) ∧
-        ∀ (z : V) (v : ℝ), |v - s| < δ → 0 < v ∧ |deriv (fun u ↦ H x z u) v| ≤ D z) ∧
       (∀ t₀ : ℝ, 0 < t₀ → ∃ M₁ : ℝ, ∀ y : V, ∀ s ∈ Set.Ioo (0 : ℝ) t₀,
         InLpTheta θ 1 (fun z ↦ heatOp w θ H z y s) ∧
           lpThetaNorm θ 1 (fun z ↦ heatOp w θ H z y s) ≤ M₁) ∧
       (∀ t₀ : ℝ, 0 < t₀ → ∃ C : ℝ, ∀ x y : V, ∀ s ∈ Set.Ioo (0 : ℝ) t₀,
-        |heatOp w θ H x y s| ≤ C * s ^ k)) := rfl
+        |heatOp w θ H x y s| ≤ C * s ^ k)) := by rfl
 
 namespace IsParametrix
 
@@ -136,7 +115,7 @@ lemma continuousOn (hH : IsParametrix w θ k H) (x y : V) :
     ContinuousOn (fun t ↦ H x y t) (Set.Ici 0) := hH.1 x y
 
 lemma contDiffOn (hH : IsParametrix w θ k H) (x y : V) :
-    ContDiffOn ℝ ⊤ (fun t ↦ H x y t) (Set.Ioi 0) := hH.2.1 x y
+    ContDiffOn ℝ (⊤ : ℕ∞) (fun t ↦ H x y t) (Set.Ioi 0) := hH.2.1 x y
 
 lemma differentiableAt (hH : IsParametrix w θ k H) (x y : V) {t : ℝ} (ht : 0 < t) :
     DifferentiableAt ℝ (fun s ↦ H x y s) t :=
@@ -156,22 +135,13 @@ lemma l1_right_bdd (hH : IsParametrix w θ k H) {t₀ : ℝ} (ht₀ : 0 < t₀) 
     ∃ M_H : ℝ, ∀ x : V, ∀ s ∈ Set.Ioo (0 : ℝ) t₀, lpThetaNorm θ 1 (fun y ↦ H x y s) ≤ M_H :=
   hH.2.2.2.2.1 t₀ ht₀
 
-lemma pt_bdd (hH : IsParametrix w θ k H) {T : ℝ} (hT : 0 < T) :
-    ∃ B_H : ℝ, ∀ x y : V, ∀ t ∈ Set.Icc (0 : ℝ) T, |H x y t| ≤ B_H :=
-  hH.2.2.2.2.2.1 T hT
-
-lemma l1_dom_zero (hH : IsParametrix w θ k H) (x : V) {T : ℝ} (hT : 0 < T) :
-    ∃ H_dom : V → ℝ, Summable (fun z : V ↦ H_dom z * θ z) ∧
-      ∀ (z : V) (s : ℝ), s ∈ Set.Icc (0 : ℝ) T → |H x z s| ≤ H_dom z :=
-  hH.2.2.2.2.2.2.1 x T hT
-
 lemma at_zero (hH : IsParametrix w θ k H) (x y : V) :
     H x y 0 = by classical exact if x = y then (θ x)⁻¹ else 0 :=
-  hH.2.2.2.2.2.2.2.1 x y
+  hH.2.2.2.2.2.1 x y
 
 lemma heatOp_continuousExtension (hH : IsParametrix w θ k H) (x y : V) :
     ∃ g : ℝ → ℝ, ContinuousOn g (Set.Ici 0) ∧ ∀ t : ℝ, 0 < t → g t = heatOp w θ H x y t :=
-  hH.2.2.2.2.2.2.2.2.1 x y
+  hH.2.2.2.2.2.2.1 x y
 
 lemma continuousOn_heatOp (hH : IsParametrix w θ k H) (x y : V) :
     ContinuousOn (fun t ↦ heatOp w θ H x y t) (Set.Ioi 0) := by
@@ -180,43 +150,73 @@ lemma continuousOn_heatOp (hH : IsParametrix w θ k H) (x y : V) :
 
 lemma laplacian_inLpTheta (hH : IsParametrix w θ k H) (x : V) {t : ℝ} (ht : 0 < t) :
     InLpTheta θ 1 (fun y ↦ graphWeightLaplacian w θ (fun z ↦ H z y t) x) :=
-  hH.2.2.2.2.2.2.2.2.2.1 x t ht
+  hH.2.2.2.2.2.2.2.1 x t ht
 
 lemma deriv_inLpTheta (hH : IsParametrix w θ k H) (x : V) {t : ℝ} (ht : 0 < t) :
     InLpTheta θ 1 (fun y ↦ deriv (fun s ↦ H x y s) t) :=
-  hH.2.2.2.2.2.2.2.2.2.2.1 x t ht
+  hH.2.2.2.2.2.2.2.2.1 x t ht
 
 lemma deriv_l1_bdd (hH : IsParametrix w θ k H) (x : V) {t₀ : ℝ} (ht₀ : 0 < t₀) :
     ∃ M_d : ℝ, ∀ s ∈ Set.Ioo (0 : ℝ) t₀,
       lpThetaNorm θ 1 (fun y ↦ deriv (fun u ↦ H x y u) s) ≤ M_d :=
-  hH.2.2.2.2.2.2.2.2.2.2.2.1 x t₀ ht₀
-
-lemma deriv_dom (hH : IsParametrix w θ k H) (x : V) {s : ℝ} (hs : 0 < s) :
-    ∃ (δ : ℝ) (D : V → ℝ), 0 < δ ∧ Summable (fun z : V ↦ D z * θ z) ∧
-      ∀ (z : V) (v : ℝ), |v - s| < δ → 0 < v ∧ |deriv (fun u ↦ H x z u) v| ≤ D z :=
-  hH.2.2.2.2.2.2.2.2.2.2.2.2.1 x s hs
+  hH.2.2.2.2.2.2.2.2.2.1 x t₀ ht₀
 
 lemma heatOp_l1_left_bdd (hH : IsParametrix w θ k H) {t₀ : ℝ} (ht₀ : 0 < t₀) :
     ∃ M₁ : ℝ, ∀ y : V, ∀ s ∈ Set.Ioo (0 : ℝ) t₀,
       InLpTheta θ 1 (fun z ↦ heatOp w θ H z y s) ∧
         lpThetaNorm θ 1 (fun z ↦ heatOp w θ H z y s) ≤ M₁ :=
-  hH.2.2.2.2.2.2.2.2.2.2.2.2.2.1 t₀ ht₀
+  hH.2.2.2.2.2.2.2.2.2.2.1 t₀ ht₀
 
 lemma heatOp_bound (hH : IsParametrix w θ k H) {t₀ : ℝ} (ht₀ : 0 < t₀) :
     ∃ C : ℝ, ∀ x y : V, ∀ s ∈ Set.Ioo (0 : ℝ) t₀, |heatOp w θ H x y s| ≤ C * s ^ k :=
-  hH.2.2.2.2.2.2.2.2.2.2.2.2.2.2 t₀ ht₀
+  hH.2.2.2.2.2.2.2.2.2.2.2 t₀ ht₀
 
-/-- Remark after Definition 2 (`main.tex:616`): $L_{G,x} H(x, \cdot; t) \in L^1(\theta)$ for all
+/-- Remark after Definition 6 (`main.tex:616`): $L_{G,x} H(x, \cdot; t) \in L^1(\theta)$ for all
 $x \in V$ and $t > 0$. -/
 lemma heatOp_inLpTheta_right (hH : IsParametrix w θ k H) (x : V) {t : ℝ} (ht : 0 < t) :
-    InLpTheta θ 1 (fun y ↦ heatOp w θ H x y t) :=
-  inLpTheta_add (hH.laplacian_inLpTheta x ht) (hH.deriv_inLpTheta x ht)
+    InLpTheta θ 1 (fun y ↦ heatOp w θ H x y t) := by
+  have hfun : (fun y ↦ heatOp w θ H x y t) =
+      (fun y ↦ graphWeightLaplacian w θ (fun z ↦ H z y t) x) +
+        (fun y ↦ deriv (fun s ↦ H x y s) t) :=
+    funext fun y ↦ heatOp_def w θ H x y t
+  rw [hfun]
+  exact inLpTheta_add (hH.laplacian_inLpTheta x ht) (hH.deriv_inLpTheta x ht)
+
+/-- Under `(G2)`, a parametrix $H$ is uniformly bounded on $V \times V \times [0, T]$ for every
+$T > 0$, deduced directly from `l1_right_bdd`, `at_zero`, and $\inf \theta > \eta > 0$. -/
+lemma pt_bdd [Countable V] {η : ℝ} [hη : HasVertexWeightLowerBound θ η]
+    (hH : IsParametrix w θ k H) {T : ℝ} (hT : 0 < T) :
+    ∃ B_H : ℝ, ∀ x y : V, ∀ t ∈ Set.Icc (0 : ℝ) T, |H x y t| ≤ B_H := by
+  have hθ : ∀ z, 0 < θ z := fun z ↦ hη.lower_pos.trans (hη.lt_apply z)
+  have hθ_nn : ∀ z, 0 ≤ θ z := fun z ↦ (hθ z).le
+  obtain ⟨M_H, hM_H⟩ := hH.l1_right_bdd (t₀ := T + 1) (by linarith)
+  refine ⟨max η⁻¹ (η⁻¹ * max M_H 0), fun x y t ht ↦ ?_⟩
+  rcases eq_or_lt_of_le ht.1 with rfl | ht0
+  · rw [hH.at_zero x y]
+    classical
+    split_ifs with hxy
+    · rw [abs_of_nonneg (inv_nonneg.mpr (hθ_nn x))]
+      exact (inv_θ_le x).trans (le_max_left _ _)
+    · rw [abs_zero]
+      exact le_trans (inv_nonneg.mpr hη.lower_pos.le) (le_max_left _ _)
+  · have h_summ := (inLpTheta_one_iff hθ_nn (fun z ↦ H x z t)).mp (hH.inLpTheta_right x ht0)
+    have h_le_norm : |H x y t| * θ y ≤ lpThetaNorm θ 1 (fun z ↦ H x z t) := by
+      rw [lpThetaNorm_one_eq_tsum hθ_nn]
+      have h_pt := h_summ.le_tsum y (fun z _ ↦ mul_nonneg (norm_nonneg _) (hθ_nn z))
+      simpa [Real.norm_eq_abs] using h_pt
+    have h_le_MH : |H x y t| * θ y ≤ max M_H 0 :=
+      h_le_norm.trans ((hM_H x t ⟨ht0, by linarith [ht.2]⟩).trans (le_max_left _ _))
+    have h_div : |H x y t| ≤ (θ y)⁻¹ * max M_H 0 := by
+      rw [inv_mul_eq_div, le_div_iff₀ (hθ y)]
+      exact h_le_MH
+    exact (h_div.trans (mul_le_mul_of_nonneg_right (inv_θ_le y) (le_max_right _ _))).trans
+      (le_max_right _ _)
 
 end IsParametrix
 
 end ParametrixDef
 
-/-! ### 2. Lemma 4: Heat Operator Applied to a Convolution $H * f$ -/
+/-! ### 2. Lemma 7: Heat Operator Applied to a Convolution $H * f$ -/
 
 section HeatOpConvolution
 
@@ -251,6 +251,8 @@ private lemma graphWeightLaplacian_graphConv_eq {V : Type*} {w : V → V → ℝ
       thetaInner θ (fun z ↦ H u z (t - r)) (fun z ↦ f z y r))
   have hψ_meas : ∀ u : V, MeasureTheory.AEStronglyMeasurable (ψ u) μI := fun u ↦ by
     rw [← hae_ioo]
+    dsimp only [ψ]
+    simp_rw [thetaInner_def]
     refine MeasureTheory.AEStronglyMeasurable.const_mul
       ((AEMeasurable.tsum fun z ↦ ?_).aestronglyMeasurable.sub
         (AEMeasurable.tsum fun z ↦ ?_).aestronglyMeasurable) _
@@ -321,6 +323,7 @@ private lemma graphWeightLaplacian_graphConv_eq {V : Type*} {w : V → V → ℝ
     have hm : MeasureTheory.AEStronglyMeasurable
         (fun r : ℝ ↦ thetaInner θ (fun z ↦ H v z (t - r)) (fun z ↦ f z y r)) μI := by
       rw [← hae_ioo]
+      simp_rw [thetaInner_def]
       refine (AEMeasurable.tsum fun z ↦ ?_).aestronglyMeasurable
       have hcH : ContinuousOn (fun r : ℝ ↦ H v z (t - r)) (Set.Ioo 0 t) :=
         ((hH.continuousOn v z).mono Set.Ioi_subset_Ici_self).comp
@@ -364,7 +367,6 @@ private lemma graphWeightLaplacian_graphConv_eq {V : Type*} {w : V → V → ℝ
   refine (MeasureTheory.ae_restrict_iff' measurableSet_Ioo).mpr
     (Filter.Eventually.of_forall fun r ⟨hr0, hrt⟩ ↦ ?_)
   dsimp only [ψ]
-  rw [thetaInner_def]
   have h_term_uz : ∀ u z : V,
       w x u * (H x z (t - r) * f z y r * θ z - H u z (t - r) * f z y r * θ z) =
         w x u * (H x z (t - r) - H u z (t - r)) * (f z y r * θ z) := fun u z ↦ by ring
@@ -451,8 +453,9 @@ private lemma graphWeightLaplacian_graphConv_eq {V : Type*} {w : V → V → ℝ
     _ = (θ x)⁻¹ * ∑' z : V, ∑' u : V,
           w x u * (H x z (t - r) - H u z (t - r)) * (f z y r * θ z) := by
           rw [h_prod_uz.tsum_comm]
-    _ = ∑' z : V, graphWeightLaplacian w θ (fun u ↦ H u z (t - r)) x * f z y r * θ z := by
-          rw [← tsum_mul_left]
+    _ = thetaInner θ (fun z ↦ graphWeightLaplacian w θ (fun u ↦ H u z (t - r)) x)
+          (fun z ↦ f z y r) := by
+          rw [thetaInner_def, ← tsum_mul_left]
           refine tsum_congr fun z ↦ ?_
           rw [graphWeightLaplacian_real]
           have h_factor : ∀ u : V,
@@ -461,177 +464,74 @@ private lemma graphWeightLaplacian_graphConv_eq {V : Type*} {w : V → V → ℝ
           rw [tsum_congr h_factor, tsum_mul_left]
           ring
 
-private lemma hasDerivAt_thetaInner_left {V : Type*} {w : V → V → ℝ} {θ : V → ℝ}
-    {k : ℕ} [hG : IsInfiniteWeightedGraph V w θ]
-    {H : V → V → ℝ → ℝ} (hH : IsParametrix w θ k H)
-    {f : V → V → ℝ → ℝ}
-    (hf_bdd : ∀ t₀ : ℝ, 0 < t₀ → ∃ B_f : ℝ, ∀ x y : V, ∀ s ∈ Set.Ioo (0 : ℝ) t₀,
-      |f x y s| ≤ B_f)
-    (x y : V) {s r t₀ : ℝ} (hs0 : 0 < s) (hr0 : 0 < r) (hrt₀ : r < t₀) :
-    HasDerivAt
-      (fun u ↦ thetaInner θ (fun z ↦ H x z u) (fun z ↦ f z y r))
-      (thetaInner θ (fun z ↦ deriv (fun v ↦ H x z v) s) (fun z ↦ f z y r)) s := by
-  have hc : Countable V := hG.countable
-  have hθ : ∀ z, 0 < θ z := hG.weight_pos
-  have hθ_nn : ∀ z, 0 ≤ θ z := fun z ↦ (hθ z).le
-  let _ : MeasurableSpace V := ⊤
-  obtain ⟨δ, D, hδ, hD_summ, hD_bound⟩ := hH.deriv_dom x hs0
-  obtain ⟨B_f, hB_f_spec⟩ := hf_bdd t₀ (hr0.trans hrt₀)
-  have hB_f : 0 ≤ B_f := (abs_nonneg (f x y r)).trans (hB_f_spec x y r ⟨hr0, hrt₀⟩)
-  let μc : MeasureTheory.Measure V :=
-    MeasureTheory.Measure.sum (fun z : V ↦ MeasureTheory.Measure.dirac z)
-  let F : ℝ → V → ℝ := fun u z ↦ H x z u * f z y r * θ z
-  let F' : ℝ → V → ℝ := fun u z ↦ deriv (fun v ↦ H x z v) u * f z y r * θ z
-  let bound : V → ℝ := fun z ↦ D z * B_f * θ z
-  have h_int_sum : ∀ g : V → ℝ, Summable g → MeasureTheory.Integrable g μc := by
-    intro g hg
-    refine ⟨MeasureTheory.AEStronglyMeasurable.of_discrete, ?_⟩
-    dsimp only [μc]
-    rw [MeasureTheory.HasFiniteIntegral, MeasureTheory.lintegral_sum_measure]
-    simp only [MeasureTheory.lintegral_dirac]
-    simp_rw [← ofReal_norm]
-    let b : V → ℝ≥0 := fun z ↦ ⟨‖g z‖, norm_nonneg _⟩
-    have hb : (fun z ↦ ENNReal.ofReal ‖g z‖) = fun z ↦ (b z : ℝ≥0∞) :=
-      funext fun z ↦ by rw [← ENNReal.ofReal_coe_nnreal]; rfl
-    rw [lt_top_iff_ne_top, hb, ENNReal.tsum_coe_ne_top_iff_summable, ← NNReal.summable_coe]
-    exact hg.norm
-  have h_sum_int : ∀ g : V → ℝ, Summable g → MeasureTheory.integral μc g = ∑' z : V, g z := by
-    intro g hg
-    have hi : MeasureTheory.Integrable g
-        (MeasureTheory.Measure.sum fun z : V ↦ MeasureTheory.Measure.dirac z) :=
-      h_int_sum g hg
-    dsimp only [μc]
-    rw [MeasureTheory.integral_sum_measure hi]
-    simp
-  have h_eq_int : ∀ u : ℝ,
-      thetaInner θ (fun z ↦ H x z u) (fun z ↦ f z y r) = MeasureTheory.integral μc (F u) := by
-    intro u
-    by_cases hu : Summable (F u)
-    · exact (h_sum_int (F u) hu).symm
-    · rw [thetaInner_def, tsum_eq_zero_of_not_summable hu, MeasureTheory.integral_undef]
-      intro hi
-      apply hu
-      have h2 : (∫⁻ w : V, ‖F u w‖ₑ ∂μc) ≠ ⊤ := hi.2.ne
-      dsimp only [μc] at h2
-      rw [MeasureTheory.lintegral_sum_measure] at h2
-      simp only [MeasureTheory.lintegral_dirac] at h2
-      simp_rw [← ofReal_norm] at h2
-      let b : V → ℝ≥0 := fun z ↦ ⟨‖F u z‖, norm_nonneg _⟩
-      have hb : (fun z ↦ ENNReal.ofReal ‖F u z‖) = fun z ↦ (b z : ℝ≥0∞) :=
-        funext fun z ↦ by rw [← ENNReal.ofReal_coe_nnreal]; rfl
-      rw [hb, ENNReal.tsum_coe_ne_top_iff_summable, ← NNReal.summable_coe] at h2
-      exact Summable.of_norm h2
-  have h_summ_F' : Summable (F' s) := by
-    refine Summable.of_norm (Summable.of_nonneg_of_le (fun _ ↦ norm_nonneg _) (fun z ↦ ?_)
-      (hD_summ.mul_left B_f))
-    dsimp only [F']
-    rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_of_nonneg (hθ_nn z)]
-    have hs_ball : |s - s| < δ := by simpa using hδ
-    calc |deriv (fun v ↦ H x z v) s| * |f z y r| * θ z
-        ≤ D z * B_f * θ z :=
-          mul_le_mul_of_nonneg_right
-            (mul_le_mul (hD_bound z s hs_ball).2 (hB_f_spec z y r ⟨hr0, hrt₀⟩)
-              (abs_nonneg _) (le_trans (abs_nonneg _) (hD_bound z s hs_ball).2))
-            (hθ_nn z)
-      _ = B_f * (D z * θ z) := by ring
-  have h_eq_int' :
-      thetaInner θ (fun z ↦ deriv (fun v ↦ H x z v) s) (fun z ↦ f z y r) =
-        MeasureTheory.integral μc (F' s) := by
-    rw [thetaInner_def]
-    exact (h_sum_int (F' s) h_summ_F').symm
-  rw [h_eq_int', funext h_eq_int]
-  refine (hasDerivAt_integral_of_dominated_loc_of_deriv_le (F := F) (F' := F') (bound := bound)
-    (hs := Metric.ball_mem_nhds s hδ)
-    (hF_meas := Filter.Eventually.of_forall fun u ↦ MeasureTheory.AEStronglyMeasurable.of_discrete)
-    (hF_int := ?_)
-    (hF'_meas := MeasureTheory.AEStronglyMeasurable.of_discrete)
-    (h_bound := ?_)
-    (bound_integrable := ?_)
-    (h_diff := ?_)).2
-  · have h_summ_s : Summable (F s) :=
-      summable_mul_theta_of_holder hθ_nn (hH.inLpTheta_right x hs0)
-        (inLpTheta_top_of_bdd hθ (B := B_f) (fun z ↦ by
-          rw [Real.norm_eq_abs]; exact hB_f_spec z y r ⟨hr0, hrt₀⟩))
-    exact h_int_sum (F s) h_summ_s
-  · refine Filter.Eventually.of_forall fun z u hu ↦ ?_
-    rw [Metric.mem_ball, Real.dist_eq] at hu
-    dsimp only [F', bound]
-    rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_of_nonneg (hθ_nn z)]
-    exact mul_le_mul_of_nonneg_right
-      (mul_le_mul (hD_bound z u hu).2 (hB_f_spec z y r ⟨hr0, hrt₀⟩)
-        (abs_nonneg _) (le_trans (abs_nonneg _) (hD_bound z u hu).2))
-      (hθ_nn z)
-  · refine h_int_sum bound ?_
-    have h_rw : bound = fun z : V ↦ B_f * (D z * θ z) := funext fun z ↦ by dsimp [bound]; ring
-    rw [h_rw]
-    exact hD_summ.mul_left B_f
-  · refine Filter.Eventually.of_forall fun z u hu ↦ ?_
-    rw [Metric.mem_ball, Real.dist_eq] at hu
-    have hu_pos : 0 < u := (hD_bound z u hu).1
-    exact ((hH.differentiableAt x z hu_pos).hasDerivAt.mul_const (f z y r)).mul_const (θ z)
+private lemma tendsto_tsum_of_dominated_param {V : Type*} {α : Type*} {l : Filter α}
+    {u : α → V → ℝ} {v : V → ℝ} {w : V → ℝ}
+    (hw : Summable w) (hu_lim : ∀ z : V, Filter.Tendsto (fun a ↦ u a z) l (𝓝 (v z)))
+    (hu_bound : ∀ᶠ a in l, ∀ z : V, ‖u a z‖ ≤ w z) :
+    Filter.Tendsto (fun a ↦ ∑' z : V, u a z) l (𝓝 (∑' z : V, v z)) := by
+  classical
+  by_cases hl : l = ⊥
+  · subst hl; simp
+  have : l.NeBot := ⟨hl⟩
+  have hv_bound : ∀ z : V, ‖v z‖ ≤ w z := fun z ↦
+    le_of_tendsto ((hu_lim z).norm) (hu_bound.mono fun a ha ↦ ha z)
+  have hw_nn : ∀ z : V, 0 ≤ w z := fun z ↦ (norm_nonneg (v z)).trans (hv_bound z)
+  have hv_summ : Summable v := Summable.of_norm_bounded hw hv_bound
+  have hv_norm_summ : Summable (fun z : V ↦ ‖v z‖) :=
+    Summable.of_nonneg_of_le (fun _ ↦ norm_nonneg _) hv_bound hw
+  rw [Metric.tendsto_nhds]
+  intro ε hε
+  have h_fin_lim :
+      ∀ s : Finset V, Filter.Tendsto (fun a ↦ ∑ z ∈ s, u a z) l (𝓝 (∑ z ∈ s, v z)) := by
+    intro s
+    induction s using Finset.induction_on with
+    | empty => simp
+    | insert z s' hzs ih =>
+      simp only [Finset.sum_insert hzs]
+      exact (hu_lim z).add ih
+  have h_tail : ∃ s : Finset V, (∑' z : V, w z) - (∑ z ∈ s, w z) < ε / 4 := by
+    have ht := Metric.tendsto_nhds.mp hw.hasSum (ε / 4) (by linarith)
+    rcases ht.exists with ⟨s, hs⟩
+    refine ⟨s, ?_⟩
+    rw [Real.dist_eq, abs_sub_comm,
+      abs_of_nonneg (sub_nonneg.mpr (hw.sum_le_tsum s (fun z _ ↦ hw_nn z)))] at hs
+    exact hs
+  rcases h_tail with ⟨s, hs⟩
+  have h_fin : ∀ᶠ a in l, dist (∑ z ∈ s, u a z) (∑ z ∈ s, v z) < ε / 2 :=
+    Metric.tendsto_nhds.mp (h_fin_lim s) (ε / 2) (by linarith)
+  refine (hu_bound.and h_fin).mono fun a ⟨ha_bd, ha_fin⟩ ↦ ?_
+  have hu_summ : Summable (u a) := Summable.of_norm_bounded hw ha_bd
+  have hu_norm_summ : Summable (fun z : V ↦ ‖u a z‖) :=
+    Summable.of_nonneg_of_le (fun _ ↦ norm_nonneg _) ha_bd hw
+  let Sc : Set V := (↑s : Set V)ᶜ
+  have h_tail_le : ∀ (φ : V → ℝ), Summable φ → Summable (fun z : V ↦ ‖φ z‖) →
+      (∀ z : V, ‖φ z‖ ≤ w z) →
+      dist (∑' z : V, φ z) (∑ z ∈ s, φ z) ≤ (∑' z : V, w z) - (∑ z ∈ s, w z) := by
+    intro φ hφ hφn hφw
+    have hsplit : (∑' z : V, φ z) - (∑ z ∈ s, φ z) = ∑' z : Sc, φ z := by
+      rw [← hφ.sum_add_tsum_compl (s := s), add_sub_cancel_left]
+    have hsplit_w : (∑' z : V, w z) - (∑ z ∈ s, w z) = ∑' z : Sc, w z := by
+      rw [← hw.sum_add_tsum_compl (s := s), add_sub_cancel_left]
+    rw [Real.dist_eq, hsplit, hsplit_w]
+    refine (norm_tsum_le_tsum_norm (hφn.subtype (fun z ↦ z ∈ Sc))).trans ?_
+    exact (hφn.subtype (fun z ↦ z ∈ Sc)).tsum_le_tsum (fun z ↦ hφw z.1)
+      (hw.subtype (fun z ↦ z ∈ Sc))
+  have h1 := h_tail_le (u a) hu_summ hu_norm_summ ha_bd
+  have h2 := h_tail_le v hv_summ hv_norm_summ hv_bound
+  calc dist (∑' z : V, u a z) (∑' z : V, v z)
+      ≤ dist (∑' z : V, u a z) (∑ z ∈ s, u a z) + dist (∑ z ∈ s, u a z) (∑' z : V, v z) :=
+        dist_triangle _ _ _
+    _ ≤ dist (∑' z : V, u a z) (∑ z ∈ s, u a z) +
+          (dist (∑ z ∈ s, u a z) (∑ z ∈ s, v z) + dist (∑ z ∈ s, v z) (∑' z : V, v z)) :=
+        add_le_add le_rfl (dist_triangle _ _ _)
+    _ = dist (∑' z : V, u a z) (∑ z ∈ s, u a z) +
+          dist (∑ z ∈ s, u a z) (∑ z ∈ s, v z) + dist (∑' z : V, v z) (∑ z ∈ s, v z) := by
+        rw [dist_comm (∑ z ∈ s, v z)]; ring
+    _ < ε / 4 + ε / 2 + ε / 4 := by linarith
+    _ = ε := by ring
 
-private lemma continuousAt_thetaInner_deriv {V : Type*} {w : V → V → ℝ} {θ : V → ℝ}
-    {k : ℕ} [hG : IsInfiniteWeightedGraph V w θ]
-    {H : V → V → ℝ → ℝ} (hH : IsParametrix w θ k H)
-    {f : V → V → ℝ → ℝ}
-    (hf_cont : ∀ x y : V, ContinuousOn (fun s ↦ f x y s) (Set.Ioi 0))
-    (hf_bdd : ∀ t₀ : ℝ, 0 < t₀ → ∃ B_f : ℝ, ∀ x y : V, ∀ s ∈ Set.Ioo (0 : ℝ) t₀,
-      |f x y s| ≤ B_f)
-    (x y : V) {s r t₀ : ℝ} (hs0 : 0 < s) (hr0 : 0 < r) (hrt₀ : r < t₀) :
-    ContinuousAt
-      (fun p : ℝ × ℝ ↦ thetaInner θ (fun z ↦ deriv (fun u ↦ H x z u) p.1) (fun z ↦ f z y p.2))
-      (s, r) := by
-  have hc : Countable V := hG.countable
-  have hθ : ∀ z, 0 < θ z := hG.weight_pos
-  have hθ_nn : ∀ z, 0 ≤ θ z := fun z ↦ (hθ z).le
-  obtain ⟨δ, D, hδ, hD_summ, hD_bound⟩ := hH.deriv_dom x hs0
-  obtain ⟨B_f, hB_f_spec⟩ := hf_bdd t₀ (hr0.trans hrt₀)
-  have hB_f : 0 ≤ B_f := (abs_nonneg (f x y r)).trans (hB_f_spec x y r ⟨hr0, hrt₀⟩)
-  let δr : ℝ := min (r / 2) ((t₀ - r) / 2)
-  have hδr : 0 < δr := lt_min (half_pos hr0) (half_pos (sub_pos.mpr hrt₀))
-  let U : Set (ℝ × ℝ) := Metric.ball s δ ×ˢ Metric.ball r δr
-  have hU_nhds : U ∈ nhds (s, r) :=
-    (Metric.isOpen_ball.prod Metric.isOpen_ball).mem_nhds
-      ⟨Metric.mem_ball_self hδ, Metric.mem_ball_self hδr⟩
-  have h_tendsto := tendstoUniformlyOn_tsum (u := fun z : V ↦ D z * B_f * θ z)
-    ((hD_summ.mul_left B_f).congr fun z ↦ by ring)
-    (s := U) (f := fun z (p : ℝ × ℝ) ↦ deriv (fun u ↦ H x z u) p.1 * f z y p.2 * θ z)
-    (fun z p hp ↦ by
-      rw [Set.mem_prod, Metric.mem_ball, Metric.mem_ball, Real.dist_eq, Real.dist_eq] at hp
-      rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_of_nonneg (hθ_nn z)]
-      have hp2_mem : p.2 ∈ Set.Ioo (0 : ℝ) t₀ := by
-        have h1 := (abs_lt.mp hp.2).1
-        have h2 := (abs_lt.mp hp.2).2
-        have h1' : δr ≤ r / 2 := min_le_left _ _
-        have h2' : δr ≤ (t₀ - r) / 2 := min_le_right _ _
-        exact ⟨by linarith, by linarith⟩
-      exact mul_le_mul_of_nonneg_right
-        (mul_le_mul (hD_bound z p.1 hp.1).2 (hB_f_spec z y p.2 hp2_mem)
-          (abs_nonneg _) (le_trans (abs_nonneg _) (hD_bound z p.1 hp.1).2))
-        (hθ_nn z))
-  have h_cont_U : ContinuousOn
-      (fun p : ℝ × ℝ ↦ thetaInner θ (fun z ↦ deriv (fun u ↦ H x z u) p.1) (fun z ↦ f z y p.2))
-      U := by
-    classical
-    refine h_tendsto.continuousOn (Filter.Eventually.of_forall fun I ↦ ?_).frequently
-    induction I using Finset.induction_on with
-    | empty => simp [continuousOn_const]
-    | @insert z I _ ih =>
-      simp_rw [Finset.sum_insert ‹z ∉ I›]
-      refine ContinuousOn.add ?_ ih
-      refine ((ContinuousOn.mul ?_ ?_).mul continuousOn_const)
-      · exact (hH.continuousOn_deriv x z).comp continuousOn_fst fun p hp ↦
-          (hD_bound z p.1 (by simpa [Real.dist_eq] using hp.1)).1
-      · exact (hf_cont z y).comp continuousOn_snd fun p hp ↦ by
-          have hp2 : |p.2 - r| < δr := by simpa [Real.dist_eq] using hp.2
-          have h1 := (abs_lt.mp hp2).1
-          have h1' : δr ≤ r / 2 := min_le_left _ _
-          dsimp [Set.Ioi]; linarith
-  exact h_cont_U.continuousAt hU_nhds
-
-/-- **Leibniz rule for convolution with a parametrix** (`\eqref{eq: L of convol}`): for any
-parametrix $H$ and any function $f$ continuous in $t > 0$ and uniformly bounded on
-$V \times V \times (0, t_0)$,
+/-- **Leibniz rule for convolution with a parametrix**: for any parametrix $H$ and any function
+$f$ continuous in $t > 0$ and locally uniformly bounded on $V \times V \times (0, t_0)$,
 $$\frac{\partial}{\partial t}(H * f)(x, y; t) = f(x, y; t) + (\partial_t H * f)(x, y; t).$$ -/
 theorem hasDerivAt_graphConv_parametrix {V : Type*} {w : V → V → ℝ} {θ : V → ℝ}
     {k : ℕ} [hG : IsInfiniteWeightedGraph V w θ]
@@ -650,7 +550,6 @@ theorem hasDerivAt_graphConv_parametrix {V : Type*} {w : V → V → ℝ} {θ : 
   have hT : 0 < T := by dsimp [T]; linarith
   obtain ⟨M_d, hM_d_spec⟩ := hH.deriv_l1_bdd x hT
   obtain ⟨B_f, hB_f_spec⟩ := hf_bdd T hT
-  obtain ⟨H_dom, hH_dom_summ, hH_dom_bd⟩ := hH.l1_dom_zero x hT
   have hM_d : 0 ≤ M_d := (lpThetaNorm_nonneg θ 1 (fun z ↦ deriv (fun u ↦ H x z u) (t / 2))).trans
     (hM_d_spec (t / 2) ⟨by linarith, by linarith⟩)
   have hB_f : 0 ≤ B_f := (abs_nonneg (f x y (t / 2))).trans
@@ -681,26 +580,17 @@ theorem hasDerivAt_graphConv_parametrix {V : Type*} {w : V → V → ℝ} {θ : 
         (lpThetaNorm_top_le hθ hB_f fun z ↦ by
           rw [Real.norm_eq_abs]; exact hB_f_spec z y r hr)
         (lpThetaNorm_nonneg _ _ _) hM_d)
-  have hg_cont_left : ∀ r ∈ Set.Ioo (0 : ℝ) T, ContinuousOn (fun u : ℝ ↦ g u r) (Set.Icc 0 T) := by
-    classical
-    intro r hr
-    have h_tendsto := tendstoUniformlyOn_tsum (u := fun z : V ↦ H_dom z * B_f * θ z)
-      ((hH_dom_summ.mul_left B_f).congr fun z ↦ by ring)
-      (s := Set.Icc (0 : ℝ) T) (f := fun z (u : ℝ) ↦ H x z u * f z y r * θ z)
-      (fun z u hu ↦ by
-        rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_of_nonneg (hθ_nn z)]
-        exact mul_le_mul_of_nonneg_right
-          (mul_le_mul (hH_dom_bd z u hu) (hB_f_spec z y r hr)
-            (abs_nonneg _) (le_trans (abs_nonneg _) (hH_dom_bd z u hu)))
-          (hθ_nn z))
-    refine h_tendsto.continuousOn (Filter.Eventually.of_forall fun I ↦ ?_).frequently
-    induction I using Finset.induction_on with
-    | empty => simp [continuousOn_const]
-    | @insert z I _ ih =>
-      simp_rw [Finset.sum_insert ‹z ∉ I›]
-      refine ContinuousOn.add ?_ ih
-      exact (((hH.continuousOn x z).mono Set.Icc_subset_Ici_self).mul continuousOn_const).mul
-        continuousOn_const
+  have h_g1_aem_left : ∀ (b : ℝ) (r : ℝ), 0 < b → b < T →
+      MeasureTheory.AEStronglyMeasurable (fun τ : ℝ ↦ g₁ τ r)
+        (MeasureTheory.volume.restrict (Set.Ioc 0 b)) := by
+    intro b r _ hbT
+    rw [← MeasureTheory.Measure.restrict_congr_set MeasureTheory.Ioo_ae_eq_Ioc]
+    dsimp only [g₁]
+    simp_rw [thetaInner_def]
+    refine (AEMeasurable.tsum fun z ↦ ?_).aestronglyMeasurable
+    exact (((hH.continuousOn_deriv x z).mono (fun τ (hτ : τ ∈ Set.Ioo 0 b) ↦ hτ.1)).mul
+      continuousOn_const |>.mul continuousOn_const).aestronglyMeasurable
+      measurableSet_Ioo |>.aemeasurable
   let ψ_inner : ℝ → ℝ := fun v ↦ f x y v + ∫ r in (0 : ℝ)..v, g₁ (v - r) r
   have h_ftc_fubini : ∀ s ∈ Set.Ioo (0 : ℝ) (t + 1),
       graphConv θ H f x y s = ∫ v in (0 : ℝ)..s, ψ_inner v := by
@@ -712,77 +602,183 @@ theorem hasDerivAt_graphConv_parametrix {V : Type*} {w : V → V → ℝ} {θ : 
       intro r hr
       have hr0 : 0 < r := hr.1
       have hrs : r < s := hr.2
-      have h_int_rs : IntervalIntegrable (fun v : ℝ ↦ g₁ (v - r) r) MeasureTheory.volume r s := by
-        rw [intervalIntegrable_iff_integrableOn_Ioo_of_le hrs.le]
-        refine MeasureTheory.Integrable.of_bound ?_ (M_d * B_f) ?_
-        · refine ContinuousOn.aestronglyMeasurable (fun v hv ↦ ?_) measurableSet_Ioo
-          exact ((continuousAt_thetaInner_deriv hH hf_cont hf_bdd x y
-            (sub_pos.mpr hv.1) hr0 (hrs.trans hsT)).comp
-            (f := fun v : ℝ ↦ (v - r, r))
-            ((continuousAt_id.sub continuousAt_const).prodMk continuousAt_const)).continuousWithinAt
-        · refine (MeasureTheory.ae_restrict_iff' measurableSet_Ioo).mpr
-            (Filter.Eventually.of_forall fun v hv ↦ ?_)
+      let u : ℝ := s - r
+      have hu0 : 0 < u := sub_pos.mpr hrs
+      have huT : u < T := by dsimp [u, T]; linarith [hs.2]
+      have h_ftc_z : ∀ z : V,
+          H x z u - H x z 0 = ∫ τ in (0 : ℝ)..u, deriv (fun v ↦ H x z v) τ := by
+        intro z
+        have h_deriv_bd_z : ∀ τ ∈ Set.Ioo (0 : ℝ) u,
+            |deriv (fun v ↦ H x z v) τ| ≤ M_d / θ z := by
+          intro τ hτ
+          have h_summ := (inLpTheta_one_iff hθ_nn
+            (fun w ↦ deriv (fun v ↦ H x w v) τ)).mp (hH.deriv_inLpTheta x hτ.1)
+          have h_pt := h_summ.le_tsum z (fun w _ ↦ mul_nonneg (norm_nonneg _) (hθ_nn w))
+          rw [Real.norm_eq_abs] at h_pt
+          have h_norm : (∑' w : V, ‖deriv (fun v ↦ H x w v) τ‖ * θ w) =
+              lpThetaNorm θ 1 (fun w ↦ deriv (fun v ↦ H x w v) τ) := by
+            rw [lpThetaNorm_one_eq_tsum hθ_nn]
+          rw [h_norm] at h_pt
+          have h_le : |deriv (fun v ↦ H x z v) τ| * θ z ≤ M_d :=
+            h_pt.trans (hM_d_spec τ ⟨hτ.1, hτ.2.trans huT⟩)
+          exact (le_div_iff₀ (hθ z)).mpr h_le
+        have h_int_z : IntervalIntegrable (fun τ : ℝ ↦ deriv (fun v ↦ H x z v) τ)
+            MeasureTheory.volume 0 u := by
+          rw [intervalIntegrable_iff_integrableOn_Ioo_of_le hu0.le]
+          refine MeasureTheory.Integrable.of_bound
+            (((hH.continuousOn_deriv x z).mono
+              (fun τ (hτ : τ ∈ Set.Ioo 0 u) ↦ hτ.1)).aestronglyMeasurable measurableSet_Ioo)
+            (M_d / θ z) ?_
+          refine (MeasureTheory.ae_restrict_iff' measurableSet_Ioo).mpr
+            (Filter.Eventually.of_forall fun τ hτ ↦ ?_)
           rw [Real.norm_eq_abs]
-          exact hg₁_bound (v - r) ⟨sub_pos.mpr hv.1, by linarith [hv.2]⟩ r ⟨hr0, hrs.trans hsT⟩
-      have : (nhdsWithin (0 : ℝ) (Set.Ioo 0 (s - r))).NeBot :=
-        mem_closure_iff_nhdsWithin_neBot.mp
-          (Metric.mem_closure_iff.mpr fun ε hε ↦
-            ⟨min (ε / 2) ((s - r) / 2),
-              ⟨lt_min (half_pos hε) (half_pos (sub_pos.mpr hrs)),
-                lt_of_le_of_lt (min_le_right _ _) (half_lt_self (sub_pos.mpr hrs))⟩,
-              by
-                rw [Real.dist_eq, zero_sub, abs_neg,
-                  abs_of_pos (lt_min (half_pos hε) (half_pos (sub_pos.mpr hrs)))]
-                exact lt_of_le_of_lt (min_le_left _ _) (half_lt_self hε)⟩)
-      refine tendsto_nhds_unique (f := fun ε : ℝ ↦ g (s - r) r - g ε r)
-        (l := nhdsWithin 0 (Set.Ioo 0 (s - r))) ?_ ?_
-      · rw [← hg_zero r]
-        refine Filter.Tendsto.sub tendsto_const_nhds ?_
-        exact ((hg_cont_left r ⟨hr0, hrs.trans hsT⟩).continuousWithinAt ⟨le_rfl, hT.le⟩).mono
-          fun ε hε ↦ ⟨hε.1.le, by linarith [hε.2]⟩
-      · have h_eq_eps : ∀ ε ∈ Set.Ioo (0 : ℝ) (s - r),
-            g (s - r) r - g ε r = ∫ v in (r + ε)..s, g₁ (v - r) r := by
-          intro ε hε
-          have h_ftc := intervalIntegral.integral_eq_sub_of_hasDerivAt
-            (a := r + ε) (b := s) (f := fun v : ℝ ↦ g (v - r) r)
-            (f' := fun v : ℝ ↦ g₁ (v - r) r) (fun v hv ↦ ?_) ?_
-          · simpa [add_sub_cancel_left] using h_ftc.symm
-          · rw [Set.uIcc_of_le (by linarith [hε.2] : r + ε ≤ s)] at hv
-            have hvr : 0 < v - r := by linarith [hv.1, hε.1]
-            dsimp only [g, g₁]
-            simpa [Function.comp_def, sub_sub_cancel] using
-              (hasDerivAt_thetaInner_left hH hf_bdd x y
-                hvr hr0 (hrs.trans hsT)).comp v ((hasDerivAt_id v).sub_const r)
-          · refine ContinuousOn.intervalIntegrable ?_
-            rw [Set.uIcc_of_le (by linarith [hε.2] : r + ε ≤ s)]
-            intro v hv
-            have hvr : 0 < v - r := by linarith [hv.1, hε.1]
-            exact ((continuousAt_thetaInner_deriv (t₀ := T) hH hf_cont hf_bdd x y
-              hvr hr0 (hrs.trans hsT)).comp
-              (f := fun v : ℝ ↦ (v - r, r))
-              ((continuousAt_id.sub continuousAt_const).prodMk
-                continuousAt_const)).continuousWithinAt
-        refine Filter.Tendsto.congr'
-          ((eventually_mem_nhdsWithin).mono fun ε hε ↦ (h_eq_eps ε hε).symm) ?_
-        have h_cont_indef : ContinuousOn (fun a : ℝ ↦ ∫ v in a..s, g₁ (v - r) r) (Set.Icc r s) :=
-          ((intervalIntegral.continuousOn_primitive_Icc
-            ((intervalIntegrable_iff_integrableOn_Icc_of_le hrs.le).mp h_int_rs)).neg.add
-            (continuousOn_const (c := ∫ v in r..s, g₁ (v - r) r))).congr fun a ha ↦ by
-              simp only [Pi.add_apply, Pi.neg_apply, MeasureTheory.integral_Icc_eq_integral_Ioc]
-              have ha_u : a ∈ Set.uIcc r s := Set.uIcc_of_le hrs.le ▸ ha
-              rw [← intervalIntegral.integral_of_le ha.1,
-                ← intervalIntegral.integral_add_adjacent_intervals
-                  (h_int_rs.mono_set (Set.uIcc_subset_uIcc_left ha_u))
-                  (h_int_rs.mono_set (Set.uIcc_subset_uIcc_right ha_u))]
-              ring
-        have h_add_cont : Continuous (fun ε : ℝ ↦ r + ε) := continuous_const.add continuous_id
-        have h_tend_r : Filter.Tendsto (fun ε : ℝ ↦ r + ε)
-            (nhdsWithin 0 (Set.Ioo 0 (s - r))) (nhdsWithin r (Set.Icc r s)) := by
-          refine tendsto_nhdsWithin_iff.mpr ⟨?_, ?_⟩
-          · simpa using (h_add_cont.continuousAt (x := 0)).tendsto.mono_left nhdsWithin_le_nhds
-          · refine eventually_mem_nhdsWithin.mono fun ε hε ↦
-              ⟨by linarith [hε.1], by linarith [hε.2]⟩
-        exact (h_cont_indef.continuousWithinAt ⟨le_rfl, hrs.le⟩).tendsto.comp h_tend_r
+          exact h_deriv_bd_z τ hτ
+        refine tendsto_nhds_unique (f := fun ε : ℝ ↦ H x z u - H x z ε)
+          (l := nhdsWithin 0 (Set.Ioi 0)) ?_ ?_
+        · have h0 : Filter.Tendsto (fun ε : ℝ ↦ H x z ε) (nhdsWithin 0 (Set.Ioi 0))
+              (nhds (H x z 0)) :=
+            ((hH.continuousOn x z) 0 le_rfl).mono_left
+              (nhdsWithin_mono 0 Set.Ioi_subset_Ici_self)
+          exact tendsto_const_nhds.sub h0
+        · have h_eq_eps : ∀ ε ∈ Set.Ioo (0 : ℝ) u,
+              H x z u - H x z ε = ∫ τ in ε..u, deriv (fun v ↦ H x z v) τ := by
+            intro ε hε
+            refine (intervalIntegral.integral_eq_sub_of_hasDerivAt
+              (f := fun v ↦ H x z v) (f' := fun v ↦ deriv (fun a ↦ H x z a) v)
+              (fun τ hτ ↦ ?_) ?_).symm
+            · rw [Set.uIcc_of_le hε.2.le] at hτ
+              exact (hH.differentiableAt x z (lt_of_lt_of_le hε.1 hτ.1)).hasDerivAt
+            · exact h_int_z.mono_set (by
+                rw [Set.uIcc_of_le hε.2.le, Set.uIcc_of_le hu0.le]
+                exact Set.Icc_subset_Icc hε.1.le le_rfl)
+          refine Filter.Tendsto.congr'
+            (Filter.eventually_of_mem (Ioo_mem_nhdsGT hu0) fun ε hε ↦ (h_eq_eps ε hε).symm) ?_
+          have h_cont_indef : ContinuousOn (fun a : ℝ ↦ ∫ τ in a..u, deriv (fun v ↦ H x z v) τ)
+              (Set.Icc 0 u) := by
+            have h_prim : ContinuousOn (fun a : ℝ ↦ ∫ τ in (0 : ℝ)..a, deriv (fun v ↦ H x z v) τ)
+                (Set.Icc 0 u) :=
+              (intervalIntegral.continuousOn_primitive_Icc
+                ((intervalIntegrable_iff_integrableOn_Icc_of_le hu0.le).mp h_int_z)).congr
+                fun a ha ↦ by
+                  dsimp only
+                  rw [MeasureTheory.integral_Icc_eq_integral_Ioc,
+                    ← intervalIntegral.integral_of_le ha.1]
+            refine ((continuousOn_const (c := ∫ τ in (0 : ℝ)..u,
+              deriv (fun v ↦ H x z v) τ)).sub h_prim).congr fun a ha ↦ ?_
+            have h_add := intervalIntegral.integral_add_adjacent_intervals
+              (h_int_z.mono_set (by
+                rw [Set.uIcc_of_le ha.1, Set.uIcc_of_le hu0.le]
+                exact Set.Icc_subset_Icc le_rfl ha.2))
+              (h_int_z.mono_set (by
+                rw [Set.uIcc_of_le ha.2, Set.uIcc_of_le hu0.le]
+                exact Set.Icc_subset_Icc ha.1 le_rfl))
+            dsimp only [Pi.sub_apply]
+            linarith
+          exact (h_cont_indef.continuousWithinAt ⟨le_rfl, hu0.le⟩).mono_of_mem_nhdsWithin
+            (Filter.mem_of_superset (Ioo_mem_nhdsGT hu0) Set.Ioo_subset_Icc_self)
+      let μu : MeasureTheory.Measure ℝ := MeasureTheory.volume.restrict (Set.Ioc 0 u)
+      have hae_u : MeasureTheory.volume.restrict (Set.Ioo 0 u) = μu :=
+        MeasureTheory.Measure.restrict_congr_set MeasureTheory.Ioo_ae_eq_Ioc
+      let φ : V → ℝ → ℝ := fun z τ ↦ deriv (fun v ↦ H x z v) τ * f z y r * θ z
+      have hφ_meas : ∀ z : V, MeasureTheory.AEStronglyMeasurable (φ z) μu := fun z ↦ by
+        rw [← hae_u]
+        exact (((hH.continuousOn_deriv x z).mono
+          (fun τ (hτ : τ ∈ Set.Ioo 0 u) ↦ hτ.1)).mul continuousOn_const |>.mul
+          continuousOn_const).aestronglyMeasurable measurableSet_Ioo
+      have hφ_lint : (∑' z : V, MeasureTheory.lintegral μu (fun τ ↦ ‖φ z τ‖ₑ)) ≠ ⊤ := by
+        rw [← MeasureTheory.lintegral_tsum (fun z ↦ (hφ_meas z).eNorm)]
+        have h_ae_le : ∀ᵐ τ ∂μu,
+            (∑' z : V, ‖φ z τ‖ₑ) ≤ ENNReal.ofReal (B_f * M_d) := by
+          rw [← hae_u, MeasureTheory.ae_restrict_iff' measurableSet_Ioo]
+          refine Filter.Eventually.of_forall fun τ hτ ↦ ?_
+          have h_summ_φ : Summable (fun z : V ↦ ‖φ z τ‖) := by
+            have h_d := (inLpTheta_one_iff hθ_nn
+              (fun z ↦ deriv (fun v ↦ H x z v) τ)).mp (hH.deriv_inLpTheta x hτ.1)
+            refine Summable.of_nonneg_of_le (fun _ ↦ norm_nonneg _) (fun z ↦ ?_)
+              (h_d.mul_left B_f)
+            dsimp only [φ]
+            rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_of_nonneg (hθ_nn z)]
+            have hfb := hB_f_spec z y r ⟨hr0, hrs.trans hsT⟩
+            calc |deriv (fun v ↦ H x z v) τ| * |f z y r| * θ z
+                ≤ |deriv (fun v ↦ H x z v) τ| * B_f * θ z :=
+                  mul_le_mul_of_nonneg_right
+                    (mul_le_mul_of_nonneg_left hfb (abs_nonneg _)) (hθ_nn z)
+              _ = B_f * (‖deriv (fun v ↦ H x z v) τ‖ * θ z) := by
+                  rw [Real.norm_eq_abs]; ring
+          have h_tsum_le : (∑' z : V, ‖φ z τ‖) ≤ B_f * M_d := by
+            have h_d := (inLpTheta_one_iff hθ_nn
+              (fun z ↦ deriv (fun v ↦ H x z v) τ)).mp (hH.deriv_inLpTheta x hτ.1)
+            refine (h_summ_φ.tsum_le_tsum (fun z ↦ ?_) (h_d.mul_left B_f)).trans ?_
+            · dsimp only [φ]
+              rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_of_nonneg (hθ_nn z)]
+              have hfb := hB_f_spec z y r ⟨hr0, hrs.trans hsT⟩
+              calc |deriv (fun v ↦ H x z v) τ| * |f z y r| * θ z
+                  ≤ |deriv (fun v ↦ H x z v) τ| * B_f * θ z :=
+                    mul_le_mul_of_nonneg_right
+                      (mul_le_mul_of_nonneg_left hfb (abs_nonneg _)) (hθ_nn z)
+                _ = B_f * (‖deriv (fun v ↦ H x z v) τ‖ * θ z) := by
+                    rw [Real.norm_eq_abs]; ring
+            · rw [tsum_mul_left, ← lpThetaNorm_one_eq_tsum hθ_nn]
+              exact mul_le_mul_of_nonneg_left (hM_d_spec τ ⟨hτ.1, hτ.2.trans huT⟩) hB_f
+          simp_rw [← ofReal_norm]
+          rw [← ENNReal.ofReal_tsum_of_nonneg (fun _ ↦ norm_nonneg _) h_summ_φ]
+          exact ENNReal.ofReal_le_ofReal h_tsum_le
+        have h_lt : MeasureTheory.lintegral μu (fun τ ↦ ∑' z : V, ‖φ z τ‖ₑ) < ⊤ := by
+          refine (MeasureTheory.lintegral_mono_ae h_ae_le).trans_lt ?_
+          rw [MeasureTheory.lintegral_const, MeasureTheory.Measure.restrict_apply_univ,
+            Real.volume_Ioc, sub_zero]
+          exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top ENNReal.ofReal_lt_top
+        exact h_lt.ne
+      have h_int_tsum := MeasureTheory.integral_tsum hφ_meas hφ_lint
+      have h_lhs_eq : (∫ τ in (0 : ℝ)..u, g₁ τ r) =
+          MeasureTheory.integral μu (fun τ ↦ ∑' z : V, φ z τ) := by
+        rw [intervalIntegral.integral_of_le hu0.le]
+        dsimp only [g₁, μu, φ]
+        simp_rw [thetaInner_def]
+      have h_rhs_eq : (∑' z : V, MeasureTheory.integral μu (φ z)) =
+          ∑' z : V, (H x z u * f z y r * θ z - H x z 0 * f z y r * θ z) := by
+        refine tsum_congr fun z ↦ ?_
+        dsimp only [μu, φ]
+        rw [← intervalIntegral.integral_of_le hu0.le]
+        have h1 : (fun τ : ℝ ↦ deriv (fun v ↦ H x z v) τ * f z y r * θ z) =
+            fun τ : ℝ ↦ (f z y r * θ z) * deriv (fun v ↦ H x z v) τ := funext fun τ ↦ by ring
+        rw [h1, intervalIntegral.integral_const_mul, ← h_ftc_z z]
+        ring
+      have h_summ_u : Summable (fun z : V ↦ H x z u * f z y r * θ z) :=
+        summable_mul_theta_of_holder hθ_nn (hH.inLpTheta_right x hu0)
+          (inLpTheta_top_of_bdd hθ (B := B_f) (fun z ↦ by
+            rw [Real.norm_eq_abs]; exact hB_f_spec z y r ⟨hr0, hrs.trans hsT⟩))
+      have h_summ_0 : Summable (fun z : V ↦ H x z 0 * f z y r * θ z) := by
+        refine summable_of_ne_finset_zero (s := {x}) fun z hz ↦ ?_
+        have hzx : z ≠ x := Finset.notMem_singleton.mp hz
+        rw [hH.at_zero x z]
+        classical
+        simp [Ne.symm hzx]
+      have h_sub_tsum : (∑' z : V, (H x z u * f z y r * θ z - H x z 0 * f z y r * θ z)) =
+          g u r - f x y r := by
+        rw [h_summ_u.tsum_sub h_summ_0, ← thetaInner_def, ← thetaInner_def, ← hg_zero r]
+      have h_sub_var : (∫ v in r..s, g₁ (v - r) r) = ∫ τ in (0 : ℝ)..u, g₁ τ r := by
+        have hc := intervalIntegral.integral_comp_sub_right (fun τ ↦ g₁ τ r) r (a := r) (b := s)
+        simpa [sub_self, u] using hc
+      rw [h_sub_var, h_lhs_eq, h_int_tsum, h_rhs_eq, h_sub_tsum]
+    have h_int_rs : ∀ r ∈ Set.Ioo (0 : ℝ) s,
+        IntervalIntegrable (fun v : ℝ ↦ g₁ (v - r) r) MeasureTheory.volume r s := by
+      intro r hr
+      have hr0 : 0 < r := hr.1
+      have hrs : r < s := hr.2
+      rw [intervalIntegrable_iff_integrableOn_Ioo_of_le hrs.le]
+      refine MeasureTheory.Integrable.of_bound ?_ (M_d * B_f) ?_
+      · dsimp only [g₁]
+        simp_rw [thetaInner_def]
+        refine (AEMeasurable.tsum fun z ↦ ?_).aestronglyMeasurable
+        exact (((hH.continuousOn_deriv x z).comp (continuousOn_id.sub continuousOn_const)
+          (fun v (hv : v ∈ Set.Ioo r s) ↦ sub_pos.mpr hv.1)).mul
+          continuousOn_const |>.mul continuousOn_const).aestronglyMeasurable
+          measurableSet_Ioo |>.aemeasurable
+      · refine (MeasureTheory.ae_restrict_iff' measurableSet_Ioo).mpr
+          (Filter.Eventually.of_forall fun v hv ↦ ?_)
+        rw [Real.norm_eq_abs]
+        exact hg₁_bound (v - r) ⟨sub_pos.mpr hv.1, by linarith [hv.2]⟩ r ⟨hr0, hrs.trans hsT⟩
     let μs : MeasureTheory.Measure ℝ := MeasureTheory.volume.restrict (Set.Ioc 0 s)
     have hae_s : MeasureTheory.volume.restrict (Set.Ioo 0 s) = μs :=
       MeasureTheory.Measure.restrict_congr_set MeasureTheory.Ioo_ae_eq_Ioc
@@ -817,7 +813,8 @@ theorem hasDerivAt_graphConv_parametrix {V : Type*} {w : V → V → ℝ} {θ : 
       have h_eq_tsum : tri = fun p : ℝ × ℝ ↦ ∑' z : V,
           if p ∈ U_tri then deriv (fun u ↦ H x z u) (p.2 - p.1) * f z y p.1 * θ z else 0 := by
         ext p
-        dsimp only [tri, g₁, thetaInner_def]
+        dsimp only [tri, g₁]
+        rw [thetaInner_def]
         split_ifs with hp
         · rfl
         · simp
@@ -976,19 +973,25 @@ theorem hasDerivAt_graphConv_parametrix {V : Type*} {w : V → V → ℝ} {θ : 
       refine MeasureTheory.tendsto_integral_filter_of_dominated_convergence
         (fun _ : ℝ ↦ M_d * B_f) ?_ ?_ ?_ ?_
       · refine Filter.eventually_of_mem (Ioo_mem_nhds (half_lt_self hτ0) hτ.2) fun v hv ↦ ?_
-        have h_cont_u : ContinuousOn (fun u : ℝ ↦ g₁ u (v - u)) (Set.Ioo 0 v) := by
-          intro u hu
-          exact ((continuousAt_thetaInner_deriv (t₀ := T) hH hf_cont hf_bdd x y
-            hu.1 (sub_pos.mpr hu.2) (by dsimp [T]; linarith [hu.1, hv.2])).comp
-            (f := fun u : ℝ ↦ (u, v - u))
-            (continuousAt_id.prodMk (continuousAt_const.sub continuousAt_id))).continuousWithinAt
+        have h_aem_u : MeasureTheory.AEStronglyMeasurable (fun u : ℝ ↦ g₁ u (v - u))
+            (MeasureTheory.volume.restrict (Set.Ioo 0 v)) := by
+          dsimp only [g₁]
+          simp_rw [thetaInner_def]
+          refine (AEMeasurable.tsum fun z ↦ ?_).aestronglyMeasurable
+          have hc1 : ContinuousOn (fun u : ℝ ↦ deriv (fun a ↦ H x z a) u) (Set.Ioo 0 v) :=
+            (hH.continuousOn_deriv x z).mono fun u hu ↦ hu.1
+          have hc2 : ContinuousOn (fun u : ℝ ↦ f z y (v - u)) (Set.Ioo 0 v) :=
+            (hf_cont z y).comp (continuousOn_const.sub continuousOn_id)
+              (fun u hu ↦ sub_pos.mpr hu.2)
+          exact ((hc1.mul hc2).mul continuousOn_const).aestronglyMeasurable
+            measurableSet_Ioo |>.aemeasurable
         have h_ind_meas : MeasureTheory.AEStronglyMeasurable
             ((Set.Ioo 0 v).indicator (fun u : ℝ ↦ g₁ u (v - u)))
             (MeasureTheory.volume.restrict (Set.Ioo 0 (t + 1))) := by
           rw [aestronglyMeasurable_indicator_iff measurableSet_Ioo,
             MeasureTheory.Measure.restrict_restrict measurableSet_Ioo,
             Set.inter_eq_left.mpr (Set.Ioo_subset_Ioo_right hv.2.le)]
-          exact h_cont_u.aestronglyMeasurable measurableSet_Ioo
+          exact h_aem_u
         refine h_ind_meas.congr ?_
         rw [Filter.EventuallyEq, MeasureTheory.ae_restrict_iff' measurableSet_Ioo]
         refine Filter.Eventually.of_forall fun u hu ↦ ?_
@@ -1011,11 +1014,33 @@ theorem hasDerivAt_graphConv_parametrix {V : Type*} {w : V → V → ℝ} {θ : 
         · have h_ev : ∀ᶠ v : ℝ in nhds τ, Φ v u = g₁ u (v - u) :=
             Filter.eventually_of_mem (Ioi_mem_nhds huτ_lt) fun v hv ↦ ite_eq_left_iff.mpr
               fun h ↦ absurd hv h
-          have h_lim : Filter.Tendsto (fun v : ℝ ↦ g₁ u (v - u)) (nhds τ) (nhds (g₁ u (τ - u))) :=
-            ((continuousAt_thetaInner_deriv (t₀ := T) hH hf_cont hf_bdd x y
-              hu.1 (sub_pos.mpr huτ_lt) (by dsimp [T]; linarith [hu.1, hτ.2])).comp
-              (f := fun v : ℝ ↦ (u, v - u))
-              (continuousAt_const.prodMk (continuousAt_id.sub continuousAt_const))).tendsto
+          have h_lim : Filter.Tendsto (fun v : ℝ ↦ g₁ u (v - u)) (nhds τ)
+              (nhds (g₁ u (τ - u))) := by
+            dsimp only [g₁]
+            simp_rw [thetaInner_def]
+            have hw_summ : Summable (fun z : V ↦
+                B_f * |deriv (fun a ↦ H x z a) u| * θ z) := by
+              have h_d := (inLpTheta_one_iff hθ_nn
+                (fun z ↦ deriv (fun a ↦ H x z a) u)).mp (hH.deriv_inLpTheta x hu.1)
+              exact (h_d.mul_left B_f).congr fun z ↦ by rw [Real.norm_eq_abs]; ring
+            refine tendsto_tsum_of_dominated_param hw_summ (fun z ↦ ?_) ?_
+            · have hfc : Filter.Tendsto (fun v : ℝ ↦ f z y (v - u))
+                  (nhds τ) (nhds (f z y (τ - u))) :=
+                Filter.Tendsto.comp
+                  ((hf_cont z y).continuousAt (isOpen_Ioi.mem_nhds (sub_pos.mpr huτ_lt)))
+                  (Filter.Tendsto.sub Filter.tendsto_id tendsto_const_nhds)
+              exact (tendsto_const_nhds.mul hfc).mul tendsto_const_nhds
+            · refine Filter.eventually_of_mem
+                (Ioo_mem_nhds huτ_lt (lt_add_one τ)) fun v hv z ↦ ?_
+              rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_of_nonneg (hθ_nn z)]
+              have hv_sub : v - u ∈ Set.Ioo (0 : ℝ) T :=
+                ⟨sub_pos.mpr hv.1, by dsimp [T]; linarith [hu.1, hv.2, hτ.2]⟩
+              calc |deriv (fun a ↦ H x z a) u| * |f z y (v - u)| * θ z
+                  ≤ |deriv (fun a ↦ H x z a) u| * B_f * θ z :=
+                    mul_le_mul_of_nonneg_right
+                      (mul_le_mul_of_nonneg_left (hB_f_spec z y (v - u) hv_sub) (abs_nonneg _))
+                      (hθ_nn z)
+                _ = B_f * |deriv (fun a ↦ H x z a) u| * θ z := by ring
           have h_tau : Φ τ u = g₁ u (τ - u) := ite_eq_left_iff.mpr fun h ↦ absurd huτ_lt h
           change Filter.Tendsto (fun v : ℝ ↦ Φ v u) (nhds τ) (nhds (Φ τ u))
           rw [h_tau]
@@ -1071,10 +1096,15 @@ theorem hasDerivAt_graphConv_parametrix {V : Type*} {w : V → V → ℝ} {θ : 
       fun s : ℝ ↦ ∫ v in (0 : ℝ)..s, ψ_inner v :=
     Filter.eventually_of_mem (Ioo_mem_nhds (half_lt_self ht) (lt_add_one t)) fun s hs ↦
       h_ftc_fubini s ⟨lt_trans (half_pos ht) hs.1, hs.2⟩
+  have h_deriv_eq : ψ_inner t =
+      f x y t + graphConv θ (fun u v s ↦ deriv (fun τ ↦ H u v τ) s) f x y t := by
+    dsimp only [ψ_inner, g₁]
+    rw [graphConv_def]
+  rw [← h_deriv_eq]
   exact h_ftc_t.congr_of_eventuallyEq h_ev_eq
 
-/-- **Lemma 4 (`\label{lem: L of convol}`)**: For any parametrix $H$ and any function $f$ continuous
-in $t > 0$ and uniformly bounded on $V \times V \times (0, t_0)$,
+/-- **Lemma 7** (`main.tex:619–628`): For any parametrix $H$ and any function $f$ continuous
+in $t > 0$ and locally uniformly bounded on $V \times V \times (0, t_0)$,
 $$L_{G,x}(H * f)(x, y; t) = f(x, y; t) + (L_{G,x} H * f)(x, y; t).$$ -/
 theorem heatOp_graphConv {V : Type*} {w : V → V → ℝ} {θ : V → ℝ} {M : ℝ} {k : ℕ}
     [hG : IsInfiniteWeightedGraph V w θ] [IsLaplacianBounded w θ M]
@@ -1120,25 +1150,22 @@ theorem heatOp_graphConv {V : Type*} {w : V → V → ℝ} {θ : V → ℝ} {M :
       intro z
       rw [Real.norm_eq_abs, graphWeightLaplacian_real, abs_mul,
         abs_of_nonneg (inv_nonneg.mpr (hθ_nn x))]
-      have h_summ_u : Summable (fun u : V ↦ ‖w x u * (H x z s - H u z s)‖) := by
-        obtain ⟨B_H, hB_H_spec⟩ := hH.pt_bdd ht₀
-        refine Summable.of_nonneg_of_le (fun _ ↦ norm_nonneg _) (fun u ↦ ?_)
-          ((hw.summable x).mul_right (2 * B_H))
-        rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (hw.nonneg x u)]
-        have hbx := hB_H_spec x z s ⟨hs0.le, hs.2.le⟩
-        have hbu := hB_H_spec u z s ⟨hs0.le, hs.2.le⟩
-        calc w x u * |H x z s - H u z s| ≤ w x u * (|H x z s| + |H u z s|) :=
-              mul_le_mul_of_nonneg_left (abs_sub _ _) (hw.nonneg x u)
-          _ ≤ w x u * (2 * B_H) :=
-              mul_le_mul_of_nonneg_left (by linarith) (hw.nonneg x u)
       have h_dom_u : Summable (fun u : V ↦ w x u * (|H x z s| + |H u z s|)) := by
-        obtain ⟨B_H, hB_H_spec⟩ := hH.pt_bdd ht₀
-        refine Summable.of_nonneg_of_le
-          (fun u ↦ mul_nonneg (hw.nonneg x u) (add_nonneg (abs_nonneg _) (abs_nonneg _)))
-          (fun u ↦ ?_) ((hw.summable x).mul_right (2 * B_H))
-        have hbx := hB_H_spec x z s ⟨hs0.le, hs.2.le⟩
-        have hbu := hB_H_spec u z s ⟨hs0.le, hs.2.le⟩
-        exact mul_le_mul_of_nonneg_left (by linarith) (hw.nonneg x u)
+        have hw_x : Summable (fun u : V ↦ w x u * |H x z s|) :=
+          (hw.summable x).mul_right |H x z s|
+        have hl1_z := (inLpTheta_one_iff hθ_nn (fun u ↦ H u z s)).mp (hH.inLpTheta_left z hs0)
+        have hw_u : Summable (fun u : V ↦ w x u * |H u z s|) :=
+          Summable.of_nonneg_of_le (fun u ↦ mul_nonneg (hw.nonneg x u) (abs_nonneg _))
+            (fun u ↦ calc w x u * |H u z s|
+                ≤ (M * θ u) * |H u z s| :=
+                  mul_le_mul_of_nonneg_right (weight_le_mul_theta_right M hw hθ x u) (abs_nonneg _)
+              _ = M * (‖H u z s‖ * θ u) := by rw [Real.norm_eq_abs]; ring)
+            (hl1_z.mul_left M)
+        exact (hw_x.add hw_u).congr fun u ↦ by ring
+      have h_summ_u : Summable (fun u : V ↦ ‖w x u * (H x z s - H u z s)‖) := by
+        refine Summable.of_nonneg_of_le (fun _ ↦ norm_nonneg _) (fun u ↦ ?_) h_dom_u
+        rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (hw.nonneg x u)]
+        exact mul_le_mul_of_nonneg_left (abs_sub _ _) (hw.nonneg x u)
       have h_ts : |∑' u : V, w x u * (H x z s - H u z s)| ≤
           ∑' u : V, w x u * (|H x z s| + |H u z s|) := by
         refine (norm_tsum_le_tsum_norm h_summ_u).trans (h_summ_u.tsum_le_tsum (fun u ↦ ?_) h_dom_u)
@@ -1159,18 +1186,17 @@ theorem heatOp_graphConv {V : Type*} {w : V → V → ℝ} {θ : V → ℝ} {M :
         (fun p ↦ mul_nonneg (hw.nonneg x p.2)
           (add_nonneg (mul_nonneg (abs_nonneg _) (hθ_nn p.1))
             (mul_nonneg (abs_nonneg _) (hθ_nn p.1))))).mpr ⟨fun z ↦ ?_, ?_⟩
-      · obtain ⟨B_H, hB_H_spec⟩ := hH.pt_bdd ht₀
-        refine Summable.of_nonneg_of_le
-          (fun u ↦ mul_nonneg (hw.nonneg x u)
-            (add_nonneg (mul_nonneg (abs_nonneg _) (hθ_nn z))
-              (mul_nonneg (abs_nonneg _) (hθ_nn z))))
-          (fun u ↦ ?_) ((hw.summable x).mul_right (2 * B_H * θ z))
-        have hbx := hB_H_spec x z s ⟨hs0.le, hs.2.le⟩
-        have hbu := hB_H_spec u z s ⟨hs0.le, hs.2.le⟩
-        refine mul_le_mul_of_nonneg_left ?_ (hw.nonneg x u)
-        have h1 : (|H x z s| + |H u z s|) * θ z ≤ (2 * B_H) * θ z :=
-          mul_le_mul_of_nonneg_right (by linarith) (hθ_nn z)
-        linarith
+      · have hl1_z := (inLpTheta_one_iff hθ_nn (fun u ↦ H u z s)).mp (hH.inLpTheta_left z hs0)
+        have hw_x : Summable (fun u : V ↦ w x u * |H x z s|) :=
+          (hw.summable x).mul_right |H x z s|
+        have hw_u : Summable (fun u : V ↦ w x u * |H u z s|) :=
+          Summable.of_nonneg_of_le (fun u ↦ mul_nonneg (hw.nonneg x u) (abs_nonneg _))
+            (fun u ↦ calc w x u * |H u z s|
+                ≤ (M * θ u) * |H u z s| :=
+                  mul_le_mul_of_nonneg_right (weight_le_mul_theta_right M hw hθ x u) (abs_nonneg _)
+              _ = M * (‖H u z s‖ * θ u) := by rw [Real.norm_eq_abs]; ring)
+            (hl1_z.mul_left M)
+        exact ((hw_x.add hw_u).mul_right (θ z)).congr fun u ↦ by ring
       · have h_swap_sum : Summable (Function.uncurry fun u z : V ↦
             w x u * (|H x z s| * θ z + |H u z s| * θ z)) := by
           refine (summable_prod_of_nonneg
@@ -1254,7 +1280,8 @@ theorem heatOp_graphConv {V : Type*} {w : V → V → ℝ} {θ : V → ℝ} {M :
         (fun z ↦ f z y r)) MeasureTheory.volume 0 t := by
     rw [intervalIntegrable_iff_integrableOn_Ioo_of_le ht.le]
     refine MeasureTheory.Integrable.of_bound ?_ ((2 * M * M_H) * B_f) ?_
-    · refine (AEMeasurable.tsum fun z ↦ ?_).aestronglyMeasurable
+    · simp_rw [thetaInner_def]
+      refine (AEMeasurable.tsum fun z ↦ ?_).aestronglyMeasurable
       have hcL : ContinuousOn (fun r : ℝ ↦ graphWeightLaplacian w θ (fun u ↦ H u z (t - r)) x)
           (Set.Ioo 0 t) := by
         have h_rw : (fun r : ℝ ↦ graphWeightLaplacian w θ (fun u ↦ H u z (t - r)) x) =
@@ -1287,7 +1314,8 @@ theorem heatOp_graphConv {V : Type*} {w : V → V → ℝ} {θ : V → ℝ} {M :
       MeasureTheory.volume 0 t := by
     rw [intervalIntegrable_iff_integrableOn_Ioo_of_le ht.le]
     refine MeasureTheory.Integrable.of_bound ?_ (M_d * B_f) ?_
-    · refine (AEMeasurable.tsum fun z ↦ ?_).aestronglyMeasurable
+    · simp_rw [thetaInner_def]
+      refine (AEMeasurable.tsum fun z ↦ ?_).aestronglyMeasurable
       have hcD : ContinuousOn (fun r : ℝ ↦ deriv (fun τ ↦ H x z τ) (t - r)) (Set.Ioo 0 t) :=
         (hH.continuousOn_deriv x z).comp (continuous_const.sub continuous_id).continuousOn
           fun r hr ↦ by dsimp [Set.Ioi]; linarith [hr.2]

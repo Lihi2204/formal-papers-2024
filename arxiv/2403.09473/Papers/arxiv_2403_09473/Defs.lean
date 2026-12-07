@@ -4,7 +4,7 @@ module
    Vineeth S. Varma, Samson Lasaulce, Irinel-Constantin Morărescu, "Analysis of a continuous
    opinion and discrete action dynamics model coupled with an external dynamics" (compiled title:
    "Analysis of a continuous opinion and discrete action dynamics model coupled with an external
-   observation dynamics"), arXiv:2403.09473v1, https://arxiv.org/abs/2403.09473, DOI:
+   observation dynamics"), arXiv:2403.09473v3, https://arxiv.org/abs/2403.09473, DOI:
    https://doi.org/10.23919/ECC64448.2024.10591291. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -22,7 +22,7 @@ import Mathlib.Analysis.Normed.Order.Lattice
 
 Model definitions and foundational APIs for the discrete-time continuous opinion and discrete
 action (CODA) multi-agent dynamics coupled with a linear pollution observation signal
-(`arXiv:2403.09473v1`, `main_arxiv.tex`).
+(`arXiv:2403.09473v3`, `main_arxiv.tex`).
 
 ## Main declarations
 
@@ -51,7 +51,7 @@ action (CODA) multi-agent dynamics coupled with a linear pollution observation s
 
 ## Source correspondence
 
-- `main_arxiv.tex` (`arXiv:2403.09473v1`):
+- `main_arxiv.tex` (`arXiv:2403.09473v3`):
   - Section 2:
     - In-neighborhood $\mathcal{N}_i$ and in-degree $n_i$: `Dynamics.inNeighborFinset`,
       `Dynamics.card_inNeighborFinset`.

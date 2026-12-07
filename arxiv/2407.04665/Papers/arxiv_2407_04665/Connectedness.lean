@@ -19,18 +19,18 @@ import Papers.arxiv_2407_04665.SeparationSpectral
 /-!
 # Strong Disconnectedness, Connectedness, and Density in Lower Spaces
 
-This module formalizes Proposition `\label{pr1}`, Theorem `\label{conn}`, Corollary 0.21, and
+This module formalizes Proposition 0.19, Theorem 0.20, Corollary 0.21, and
 Proposition 0.23 of Amartya Goswami, *Lower spaces of multiplicative lattices*
 (`arXiv:2407.04665v1`):
 
-- **Strong disconnectedness & Proposition `\label{pr1}`
+- **Strong disconnectedness & Proposition 0.19
   (`MulLattice.IsStronglyDisconnectedBy`,
   `MulLattice.LowerSpace.exists_nontrivial_isIdempotent_of_stronglyDisconnected`)**: if a closed
   subbasis strongly disconnects a space then the space is disconnected; if `L` is a max-bounded
   multiplicative lattice with `jacRadical L = ⊥`, `maximalSet L ⊆ S`, and the closed subbasis
   `subbasicClosedSet S` strongly disconnects `LowerSpace L S`, then `L` possesses a nontrivial
   idempotent element (`x ≠ ⊥`, `x ≠ ⊤`, `x * x = x`).
-- **Theorem `\label{conn}` & Corollary 0.21 (`MulLattice.LowerSpace.connectedSpace_of_bot_mem`,
+- **Theorem 0.20 & Corollary 0.21 (`MulLattice.LowerSpace.connectedSpace_of_bot_mem`,
   `MulLattice.LowerSpace.connectedSpace_properSet`)**: if `⊥ ∈ S` then `LowerSpace L S` is
   connected; in particular, `LowerSpace L (properSet L)` is connected whenever `Nontrivial L`.
 - **Proposition 0.23 (`MulLattice.LowerSpace.denseRange_primeSet_stronglyIrredSet_iff`,
@@ -47,7 +47,8 @@ Proposition 0.23 of Amartya Goswami, *Lower spaces of multiplicative lattices*
   `MulLattice.isStronglyDisconnectedBy_isClosed_iff_not_connectedSpace`
 - `MulLattice.LowerSpace.subbasicClosedSet`,
   `MulLattice.LowerSpace.exists_nontrivial_isIdempotent_of_stronglyDisconnected`,
-  `MulLattice.LowerSpace.exists_nontrivial_isIdempotent_of_stronglyDisconnected_of_isCompact_top`
+  `MulLattice.LowerSpace.exists_nontrivial_isIdempotent_of_stronglyDisconnected_of_isCompact_top`,
+  `MulLattice.LowerSpace.exists_stronglyDisconnectedBy_subbasicClosedSet`
 - `MulLattice.LowerSpace.connectedSpace_of_bot_mem`,
   `MulLattice.LowerSpace.connectedSpace_properSet`
 - `MulLattice.LowerSpace.closure_preimage_stronglyIrredSet`,
@@ -59,15 +60,16 @@ Proposition 0.23 of Amartya Goswami, *Lower spaces of multiplicative lattices*
 ## Source correspondence
 
 - `arXiv:2407.04665v1`, Section 2:
-  - Strong disconnectedness & Proposition `\label{pr1}`: `IsStronglyDisconnectedBy`,
-    `exists_nontrivial_isIdempotent_of_stronglyDisconnected`
-  - Theorem `\label{conn}` & Corollary 0.21: `connectedSpace_of_bot_mem`,
+  - Strong disconnectedness & Proposition 0.19: `IsStronglyDisconnectedBy`,
+    `exists_nontrivial_isIdempotent_of_stronglyDisconnected`,
+    `exists_stronglyDisconnectedBy_subbasicClosedSet`
+  - Theorem 0.20 & Corollary 0.21: `connectedSpace_of_bot_mem`,
     `connectedSpace_properSet`
   - Proposition 0.23: `denseRange_primeSet_stronglyIrredSet_iff`,
     `denseRange_maximalSet_stronglyIrredSet_iff`, `not_prop222_swapped_on_fin3`
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_04665
 
@@ -79,7 +81,7 @@ section StrongDisconnectedness
 
 /-- A family `S` of subsets of `X` *strongly disconnects* `X` if there exist two nonempty members
 `A, B ∈ S` covering `X` with `A ∩ B = ∅`. -/
-def IsStronglyDisconnectedBy {X : Type*} (S : Set (Set X)) : Prop :=
+@[expose] def IsStronglyDisconnectedBy {X : Type*} (S : Set (Set X)) : Prop :=
   ∃ A ∈ S, ∃ B ∈ S, A.Nonempty ∧ B.Nonempty ∧ A ∪ B = univ ∧ A ∩ B = ∅
 
 theorem isStronglyDisconnectedBy_iff {X : Type*} (S : Set (Set X)) :
@@ -136,15 +138,15 @@ section IdempotentsAndConnectedness
 variable {L : Type*} [CompleteLattice L]
 
 /-- The canonical subbasic closed family `{hull S x | x : L}` of `LowerSpace L S`. -/
-def subbasicClosedSet (S : Set L) : Set (Set (LowerSpace L S)) :=
+@[expose] def subbasicClosedSet (S : Set L) : Set (Set (LowerSpace L S)) :=
   range (hull S)
 
-@[simp, grind =]
+@[grind =]
 theorem mem_subbasicClosedSet_iff {S : Set L} {C : Set (LowerSpace L S)} :
     C ∈ subbasicClosedSet S ↔ ∃ x : L, hull S x = C :=
   Iff.rfl
 
-/-- Proposition `\label{pr1}`: if `L` is a max-bounded multiplicative lattice with
+/-- Proposition 0.19: if `L` is a max-bounded multiplicative lattice with
 `jacRadical L = ⊥`, `maximalSet L ⊆ S`, and `subbasicClosedSet S` strongly disconnects
 `LowerSpace L S`, then `L` has a nontrivial idempotent element (`x ≠ ⊥`, `x ≠ ⊤`, `x * x = x`). -/
 theorem exists_nontrivial_isIdempotent_of_stronglyDisconnected
@@ -209,7 +211,7 @@ theorem exists_nontrivial_isIdempotent_of_stronglyDisconnected
   rw [isIdempotent_iff, ← sup_bot_eq (x * x), ← hmul_bot, ← Quantale.mul_sup_distrib,
     hsup_top, mul_top]
 
-/-- Proposition `\label{pr1}` when `⊤` is compact in `L`. -/
+/-- Proposition 0.19 when `⊤` is compact in `L`. -/
 theorem exists_nontrivial_isIdempotent_of_stronglyDisconnected_of_isCompact_top
     [CommMonoid L] [IsQuantale L] [MultiplicativeLattice.IsIntegral L]
     (htop : IsCompactElement (⊤ : L)) (hjac : jacRadical L = ⊥) {S : Set L}
@@ -219,7 +221,98 @@ theorem exists_nontrivial_isIdempotent_of_stronglyDisconnected_of_isCompact_top
   exists_nontrivial_isIdempotent_of_stronglyDisconnected
     (isMaxBounded_of_isCompactElement_top htop) hjac hsub hdisc
 
-/-- Theorem `\label{conn}`: if `⊥ ∈ S`, then `LowerSpace L S` is connected. -/
+/-- Joint-hypothesis non-vacuity witness for Proposition 0.19: on `Set (Fin 2)` with
+`S = maximalSet (Set (Fin 2)) = {{0}, {1}}`, `jacRadical = ⊥`, `subbasicClosedSet S` strongly
+disconnects `LowerSpace (Set (Fin 2)) S`, and `Set (Fin 2)` has a nontrivial idempotent. -/
+theorem exists_stronglyDisconnectedBy_subbasicClosedSet :
+    ∃ (L : Type) (_ : CompleteLattice L) (_ : CommMonoid L) (_ : IsQuantale L)
+      (_ : MultiplicativeLattice.IsIntegral L) (S : Set L),
+      Nontrivial L ∧ IsCompactlyGenerated L ∧ IsCompactElement (⊤ : L) ∧
+        IsMaxBounded L ∧ jacRadical L = ⊥ ∧ maximalSet L ⊆ S ∧
+        IsStronglyDisconnectedBy (subbasicClosedSet S) ∧
+        (∃ x : L, x ≠ ⊥ ∧ x ≠ ⊤ ∧ IsIdempotent L x) := by
+  let _ : CommMonoid (Set (Fin 2)) := setCommMonoid (Fin 2)
+  have hquant : IsQuantale (Set (Fin 2)) := isQuantale_set (Fin 2)
+  have hint : MultiplicativeLattice.IsIntegral (Set (Fin 2)) := isIntegral_set (Fin 2)
+  have hnt : Nontrivial (Set (Fin 2)) :=
+    ⟨⟨∅, univ, fun h ↦ by
+      have : (0 : Fin 2) ∈ (∅ : Set (Fin 2)) := h.symm ▸ mem_univ 0
+      simp at this⟩⟩
+  have htop : IsCompactElement (⊤ : Set (Fin 2)) := by
+    rw [isCompactElement_iff_exists_le_sSup_of_le_sSup]
+    intro s hs
+    refine ⟨s.toFinite.toFinset, fun _ hx ↦ s.toFinite.mem_toFinset.mp (Finset.mem_coe.mp hx), ?_⟩
+    rw [Finset.sup_id_eq_sSup, s.toFinite.coe_toFinset]
+    exact hs
+  have hmax : IsMaxBounded (Set (Fin 2)) := isMaxBounded_of_isCompactElement_top htop
+  have hm0 : ({(0 : Fin 2)} : Set (Fin 2)) ∈ maximalSet (Set (Fin 2)) := by
+    refine ⟨fun h ↦ by
+      have : (1 : Fin 2) ∈ ({0} : Set (Fin 2)) := h.symm ▸ mem_univ 1
+      simp at this,
+      fun n hmn hnt ↦ subset_antisymm hmn fun a ha ↦ ?_⟩
+    fin_cases a
+    · exact mem_singleton 0
+    · exfalso
+      apply hnt
+      apply eq_top_iff.mpr
+      intro b _
+      fin_cases b
+      · exact hmn (mem_singleton 0)
+      · exact ha
+  have hm1 : ({(1 : Fin 2)} : Set (Fin 2)) ∈ maximalSet (Set (Fin 2)) := by
+    refine ⟨fun h ↦ by
+      have : (0 : Fin 2) ∈ ({1} : Set (Fin 2)) := h.symm ▸ mem_univ 0
+      simp at this,
+      fun n hmn hnt ↦ subset_antisymm hmn fun a ha ↦ ?_⟩
+    fin_cases a
+    · exfalso
+      apply hnt
+      apply eq_top_iff.mpr
+      intro b _
+      fin_cases b
+      · exact ha
+      · exact hmn (mem_singleton 1)
+    · exact mem_singleton 1
+  have hjac : jacRadical (Set (Fin 2)) = ⊥ := by
+    rw [jacRadical_def]
+    apply le_antisymm _ bot_le
+    intro a ha
+    have ha0 : a ∈ ({0} : Set (Fin 2)) := ha {0} hm0
+    have ha1 : a ∈ ({1} : Set (Fin 2)) := ha {1} hm1
+    fin_cases a
+    · exact absurd ha1 (by simp)
+    · exact absurd ha0 (by simp)
+  let S := maximalSet (Set (Fin 2))
+  have hdisc : IsStronglyDisconnectedBy (subbasicClosedSet S) := by
+    refine ⟨hull S {0}, ⟨{0}, rfl⟩, hull S {1}, ⟨{1}, rfl⟩, ?_, ?_, ?_, ?_⟩
+    · exact ⟨⟨WithLower.toLower {0}, hm0⟩, mem_hull_iff.mpr Subset.rfl⟩
+    · exact ⟨⟨WithLower.toLower {1}, hm1⟩, mem_hull_iff.mpr Subset.rfl⟩
+    · ext ⟨m, hm⟩
+      simp only [mem_union, mem_hull_iff, mem_univ, iff_true]
+      by_cases h0 : (0 : Fin 2) ∈ WithLower.ofLower m
+      · exact Or.inl (singleton_subset_iff.mpr h0)
+      · by_cases h1 : (1 : Fin 2) ∈ WithLower.ofLower m
+        · exact Or.inr (singleton_subset_iff.mpr h1)
+        · exfalso
+          have hm_bot : WithLower.ofLower m = ⊥ := by
+            ext b; fin_cases b <;> simp [h0, h1]
+          have hm_top : ({0} : Set (Fin 2)) ≠ ⊤ := hm0.1
+          have := hm.2 {0} (hm_bot ▸ empty_subset _) hm_top
+          exact absurd (this ▸ mem_singleton 0) h0
+    · ext ⟨m, hm⟩
+      simp only [mem_inter_iff, mem_hull_iff, mem_empty_iff_false, iff_false, not_and]
+      intro h0 h1
+      apply hm.1
+      apply eq_top_iff.mpr
+      intro b _
+      fin_cases b
+      · exact h0 (mem_singleton 0)
+      · exact h1 (mem_singleton 1)
+  exact ⟨Set (Fin 2), inferInstance, setCommMonoid (Fin 2), hquant, hint, S,
+    hnt, inferInstance, htop, hmax, hjac, Subset.rfl, hdisc,
+    exists_nontrivial_isIdempotent_of_stronglyDisconnected hmax hjac Subset.rfl hdisc⟩
+
+/-- Theorem 0.20: if `⊥ ∈ S`, then `LowerSpace L S` is connected. -/
 theorem connectedSpace_of_bot_mem {S : Set L} (hbot : ⊥ ∈ S) :
     ConnectedSpace (LowerSpace L S) := by
   have hirr : IsIrreducible (univ : Set (LowerSpace L S)) := by
@@ -349,13 +442,14 @@ theorem denseRange_inclusion_stronglyIrredSet_iff {A : Set L}
   rw [DenseRange, Dense, hrange, closure_preimage_stronglyIrredSet hA]
   constructor
   · intro huniv
+    rw [sRadical_def]
     refine le_antisymm (le_sInf fun s hs ↦ ?_) (sInf_le_sInf hA)
     have hmem : (⟨WithLower.toLower s, hs⟩ : LowerSpace L (stronglyIrredSet L)) ∈
         hull (stronglyIrredSet L) (sInf A) :=
       huniv _
     exact hmem
   · intro heq ⟨s, hs⟩
-    rw [mem_hull_iff, heq]
+    rw [mem_hull_iff, heq, sRadical_def]
     exact sInf_le hs
 
 /-- Proposition 0.23(1) (repaired): `LowerSpace L (primeSet L)` is dense in
@@ -364,8 +458,9 @@ theorem denseRange_primeSet_stronglyIrredSet_iff
     [CommMonoid L] [IsQuantale L] [MultiplicativeLattice.IsIntegral L] :
     DenseRange (fun x : LowerSpace L (primeSet L) ↦
       (⟨x.1, primeSet_subset_stronglyIrredSet x.2⟩ : LowerSpace L (stronglyIrredSet L))) ↔
-      pRadical L = sRadical L :=
-  denseRange_inclusion_stronglyIrredSet_iff primeSet_subset_stronglyIrredSet
+      pRadical L = sRadical L := by
+  rw [pRadical_def]
+  exact denseRange_inclusion_stronglyIrredSet_iff primeSet_subset_stronglyIrredSet
 
 /-- Proposition 0.23(2) (repaired): `LowerSpace L (maximalSet L)` is dense in
 `LowerSpace L (stronglyIrredSet L)` if and only if `jacRadical L = sRadical L`. -/
@@ -373,8 +468,9 @@ theorem denseRange_maximalSet_stronglyIrredSet_iff
     [CommMonoid L] [IsQuantale L] [MultiplicativeLattice.IsIntegral L] :
     DenseRange (fun x : LowerSpace L (maximalSet L) ↦
       (⟨x.1, maximalSet_subset_stronglyIrredSet x.2⟩ : LowerSpace L (stronglyIrredSet L))) ↔
-      jacRadical L = sRadical L :=
-  denseRange_inclusion_stronglyIrredSet_iff maximalSet_subset_stronglyIrredSet
+      jacRadical L = sRadical L := by
+  rw [jacRadical_def]
+  exact denseRange_inclusion_stronglyIrredSet_iff maximalSet_subset_stronglyIrredSet
 
 @[instance_reducible]
 private def fin3CommMonoid : CommMonoid (Fin 3) where

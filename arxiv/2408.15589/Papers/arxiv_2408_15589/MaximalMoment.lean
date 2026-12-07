@@ -49,7 +49,7 @@ inequality for Rademacher random multiplicative functions.
   (`Bonami--Halász's inequality`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2408_15589
 
@@ -70,7 +70,7 @@ noncomputable def billingsleyConst (α : ℝ) : ℝ :=
 
 lemma billingsleyConst_def (α : ℝ) :
     billingsleyConst α =
-      ((1 - billingsleyTheta α) ^ (4 * α))⁻¹ * (1 - (2 : ℝ) ^ (-((2 * α - 1) / 2)))⁻¹ :=
+      ((1 - billingsleyTheta α) ^ (4 * α))⁻¹ * (1 - (2 : ℝ) ^ (-((2 * α - 1) / 2)))⁻¹ := by
   rfl
 
 lemma billingsleyTheta_pos {α : ℝ} : 0 < billingsleyTheta α :=

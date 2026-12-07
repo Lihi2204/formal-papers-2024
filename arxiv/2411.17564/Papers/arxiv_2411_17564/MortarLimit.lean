@@ -19,7 +19,7 @@ import TauCeti.MeasureTheory.Integral.Bochner.Basic
 # Zero-Width Limit Mortar Formulation, Cap Stiffness Convergence, and Quadrature Remark
 
 This module formalizes the zero-width limit scheme and quadrature comparison in Section 3.2 of
-`arXiv:2411.17564v1` under standard Lean axioms:
+`arXiv:2411.17564v2` under standard Lean axioms:
 
 1. **Zero-width limit variational scheme and well-posedness**:
    `mortarBilinearForm`, `mortarRhsForm`, `IsMortarTFEMSolution`,
@@ -35,7 +35,7 @@ This module formalizes the zero-width limit scheme and quadrature comparison in 
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2411.17564v1`):
+* `main.tex` (`arXiv:2411.17564v2`):
   Section 3.2 (`\eqref{eq:FEM_zero:1}`, `\eqref{eq:FEM_zero:2}`, `\eqref{eq:FEM_zero:3}`,
   `\label{lem:FEM_zero}`, `\eqref{eq:FEM_zero}`, `\label{rem:quadrature}`,
   `\eqref{eq:FEM_penalization}`, `\eqref{eq:FEM_penalization_quadrature}`).

@@ -1,12 +1,14 @@
 # Automorphisms and Derivations of All Two-Dimensional Algebras over an Arbitrary Field (`arXiv:2409.08814`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of Sh. Eshmirzayev and U. Bekbaev, *A description of automorphisms and derivations of all two-dimensional algebras over an arbitrary field* (`arXiv:2409.08814`, staged TeX file `Aut-Der-2dimalg-Arxiv-16.08.26.tex`, compiled lines 1–1420). Every definition, lemma, and theorem in this directory is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
 ### Statement Discrepancies and Formalization Notes (`arXiv:2409.08814`)
 
-**Source**: Sh. Eshmirzayev and U. Bekbaev, *A description of automorphisms and derivations of all two-dimensional algebras over an arbitrary field*, `arXiv:2409.08814` (`Aut-Der-2dimalg-Arxiv-16.08.26.tex`, compiled lines 1–1420).
+**Source**: Sh. Eshmirzayev and U. Bekbaev, *A description of automorphisms and derivations of all two-dimensional algebras over an arbitrary field*, `arXiv:2409.08814v3` (`Aut-Der-2dimalg-Arxiv-16.08.26.tex`, compiled lines 1–1420).
 
 All counterexamples, non-vacuity witnesses, and repaired theorems cited below are verified in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 

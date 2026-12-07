@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Javier Pavez-Cornejo, "On the
    abelianization of certain groups of formal power series", arXiv:2407.14019,
-   https://arxiv.org/abs/2407.14019v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2407.14019v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -62,19 +62,19 @@ proved under standard Lean axioms.
 
 ## Source correspondence
 
-* Section 1, Theorem 1.2 (`\label{thm:princ}`, `arXiv:2407.14019v1`, lines 84–95; restated in
+* Section 1, Theorem 1.2 (`\label{thm:princ}`, `arXiv:2407.14019v2`, lines 84–95; restated in
   Section 3, lines 530–540): `jenningsAbelianizationIntMod{Three,Two,One,Zero}{,Add}Equiv`.
 * Section 1, line 80 and Section 2.2, line 523 (`\mathcal{J}_{c_k}(\mathbb{Z}) \subsetneq
   [\mathcal{J}_k(\mathbb{Z}), \mathcal{J}_k(\mathbb{Z})]` and minimality of `c_k`):
   `jkNormalSubgroup_commutatorBound_ssubset_jkDerivedClosure_int` and
   `not_jkNormalSubgroup_commutatorBound_pred_le_jkDerivedClosure_int`.
-* Section 3.3.2, Propositions on `k = 2` and `k = 4` (`arXiv:2407.14019v1`, lines 1068–1128 and
+* Section 3.3.2, Propositions on `k = 2` and `k = 4` (`arXiv:2407.14019v2`, lines 1068–1128 and
   1158): `orderOf_jenningsAbelianizationMk_two_five`,
   `jenningsAbelianizationMk_two_seven_not_mem_zpowers_five`,
   `torsionJenningsAbelianizationIntTwoEquivProd`, `torsionJenningsAbelianizationIntTwoEquiv`,
   `torsionJenningsAbelianizationIntFourEquivProd`, and
   `torsionJenningsAbelianizationIntFourEquiv`.
-* Section 3.3.3, Proposition on `k = 3` (`arXiv:2407.14019v1`, line 1181):
+* Section 3.3.3, Proposition on `k = 3` (`arXiv:2407.14019v2`, line 1181):
   `torsionJenningsAbelianizationIntThreeEquivProd` and
   `torsionJenningsAbelianizationIntThreeEquiv`.
 

@@ -31,7 +31,7 @@ dimensions `n N : ℕ` (including `N = 0, 1, 2`), under standard Lean axioms:
 
 ## Source correspondence
 
-* `arXiv:2405.02462v1` (`ex_article.tex`):
+* `arXiv:2405.02462v2` (`ex_article.tex`):
   Appendix 6.1 Identities 13–15, 17–18, 22–23, 25–26 (`\label{sec:identities}`, lines 595–627)
   and Appendix 6.2 proofs (lines 642–651, 734–752, 808–816).
 -/

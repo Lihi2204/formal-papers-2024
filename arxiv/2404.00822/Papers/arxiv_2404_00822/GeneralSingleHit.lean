@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francisco J. Perez-Reche, "Impact of
    heterogeneity on infection probability: Insights from single-hit dose-response models",
-   arXiv:2404.00822 (v1), https://arxiv.org/abs/2404.00822. Original paper copyright (c) 2025
+   arXiv:2404.00822 (v2), https://arxiv.org/abs/2404.00822. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -27,7 +27,7 @@ import Mathlib.Tactic.FinCases
 
 This module formalizes the general single-hit dose-response framework from Section 2 of
 Francisco J. Perez-Reche, *Impact of heterogeneity on infection probability: Insights from
-single-hit dose-response models* (`arXiv:2404.00822v1`), proved entirely under standard Lean
+single-hit dose-response models* (`arXiv:2404.00822v2`), proved entirely under standard Lean
 axioms.
 
 ## Main declarations
@@ -66,12 +66,12 @@ axioms.
 
 ## Source correspondence
 
-* Section 2 (`\label{sec:General-SingleHit}`), Eqs. `eq:Ph_general` and `eq:E-Var_general`,
-  Lemma `lemma:Formula_Ph` (`\label{eq:Ph_general_theorem}`), and Theorem `th:Within-Host-Inf` of
-  `arXiv:2404.00822v1`.
+* Section 2 (`sec:General-SingleHit`), Eqs. `eq:Ph_general` and `eq:E-Var_general`,
+  Lemma `lemma:Formula_Ph` (`eq:Ph_general_theorem`), and Theorem `th:Within-Host-Inf` of
+  `arXiv:2404.00822v2`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -90,7 +90,7 @@ def withinHostInfectionProbFinset {ι : Type*} (s : Finset ι) (x : ι → ℝ) 
 
 /-- Unfolding lemma for `withinHostInfectionProbFinset`. -/
 theorem withinHostInfectionProbFinset_def {ι : Type*} (s : Finset ι) (x : ι → ℝ) :
-    withinHostInfectionProbFinset s x = 1 - ∏ i ∈ s, (1 - x i) :=
+    withinHostInfectionProbFinset s x = 1 - ∏ i ∈ s, (1 - x i) := by
   rfl
 
 /-- An empty microbial dose gives zero infection probability. -/
@@ -144,12 +144,12 @@ def withinHostInfectionProb {n : ℕ} (x : Fin n → ℝ) : ℝ :=
 
 /-- Unfolding lemma for `withinHostInfectionProb`. -/
 theorem withinHostInfectionProb_def {n : ℕ} (x : Fin n → ℝ) :
-    withinHostInfectionProb x = 1 - ∏ i, (1 - x i) :=
+    withinHostInfectionProb x = 1 - ∏ i, (1 - x i) := by
   rfl
 
 /-- Bridge between `withinHostInfectionProb` and `withinHostInfectionProbFinset`. -/
 theorem withinHostInfectionProb_eq_finset {n : ℕ} (x : Fin n → ℝ) :
-    withinHostInfectionProb x = withinHostInfectionProbFinset Finset.univ x :=
+    withinHostInfectionProb x = withinHostInfectionProbFinset Finset.univ x := by
   rfl
 
 /-- A zero-microbe dose gives zero infection probability. -/
@@ -200,13 +200,13 @@ def withinHostInfectionProbUnit {n : ℕ} (x : Fin n → unitInterval) : unitInt
 theorem withinHostInfectionProbUnit_def {n : ℕ} (x : Fin n → unitInterval) :
     withinHostInfectionProbUnit x =
       ⟨withinHostInfectionProb (fun i ↦ (x i : ℝ)),
-        withinHostInfectionProb_mem_Icc fun i ↦ (x i).2⟩ :=
+        withinHostInfectionProb_mem_Icc fun i ↦ (x i).2⟩ := by
   rfl
 
 /-- Unfolding lemma for the real coercion of `withinHostInfectionProbUnit`. -/
 @[simp, grind =]
 theorem coe_withinHostInfectionProbUnit {n : ℕ} (x : Fin n → unitInterval) :
-    (withinHostInfectionProbUnit x : ℝ) = withinHostInfectionProb (fun i ↦ (x i : ℝ)) :=
+    (withinHostInfectionProbUnit x : ℝ) = withinHostInfectionProb (fun i ↦ (x i : ℝ)) := by
   rfl
 
 /-- A zero-microbe dose has unit-interval infection probability `0`. -/
@@ -232,7 +232,7 @@ def populationInfectionMeasure {H : ℕ} (n : Fin H → ℕ)
 theorem populationInfectionMeasure_def {H : ℕ} (n : Fin H → ℕ)
     (x : (h : Fin H) → Fin (n h) → unitInterval) :
     populationInfectionMeasure n x =
-      TauCeti.Probability.poissonBinomialMeasure fun h ↦ withinHostInfectionProbUnit (x h) :=
+      TauCeti.Probability.poissonBinomialMeasure fun h ↦ withinHostInfectionProbUnit (x h) := by
   rfl
 
 /-- The multi-host infection count measure is a probability measure. -/
@@ -299,7 +299,7 @@ def sampleMeanInfectivity {n : ℕ} (x : Fin n → ℝ) : ℝ :=
 
 /-- Unfolding lemma for `sampleMeanInfectivity`. -/
 theorem sampleMeanInfectivity_def {n : ℕ} (x : Fin n → ℝ) :
-    sampleMeanInfectivity x = (n : ℝ)⁻¹ * ∑ i, x i :=
+    sampleMeanInfectivity x = (n : ℝ)⁻¹ * ∑ i, x i := by
   rfl
 
 /-- Sample mean infectivity of a zero-microbe dose is `0`. -/
@@ -360,7 +360,7 @@ def centralMomentInfectivity {n : ℕ} (x : Fin n → ℝ) (k : ℕ) : ℝ :=
 
 /-- Unfolding lemma for `centralMomentInfectivity`. -/
 theorem centralMomentInfectivity_def {n : ℕ} (x : Fin n → ℝ) (k : ℕ) :
-    centralMomentInfectivity x k = (n : ℝ)⁻¹ * ∑ i, (x i - sampleMeanInfectivity x) ^ k :=
+    centralMomentInfectivity x k = (n : ℝ)⁻¹ * ∑ i, (x i - sampleMeanInfectivity x) ^ k := by
   rfl
 
 /-- Central moments of a zero-microbe dose vanish. -/

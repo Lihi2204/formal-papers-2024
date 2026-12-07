@@ -1,14 +1,16 @@
-# An Image Segmentation Model with Transformed Total Variation (`arXiv:2406.00571v1`)
+# An Image Segmentation Model with Transformed Total Variation (`arXiv:2406.00571v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical models, variational regularizers, closed-form proximal and
 simplex projection operators, spectral Helmholtz solvers, and Alternating Direction Method of
-Multipliers (ADMM) subproblem theory from `arXiv:2406.00571v1`, verified under standard Lean axioms
+Multipliers (ADMM) subproblem theory from `arXiv:2406.00571v2`, verified under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero additional axioms.
 
 ## Formalization Notes
 
 No formalization notes in theorem or lemma statements were encountered in
-`conference_101719.tex` (`arXiv:2406.00571v1`).
+`conference_101719.tex` (`arXiv:2406.00571v2`).
 
 For completeness, we note two self-disambiguated display-index conventions in Section 2:
 
@@ -33,7 +35,7 @@ For completeness, we note two self-disambiguated display-index conventions in Se
 - **Title**: *An Image Segmentation Model with Transformed Total Variation*
 - **Author(s)**: Elisha Dayag, Kevin Bui, Fredrick Park, Jack Xin
 - **Copyright**: Copyright © 2024 Elisha Dayag, Kevin Bui, Fredrick Park, Jack Xin (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2406.00571 (`arXiv:2406.00571v1`); arXiv cs.CV (2024)
+- **Source**: https://arxiv.org/abs/2406.00571 (`arXiv:2406.00571v2`); arXiv cs.CV (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -41,7 +43,7 @@ For completeness, we note two self-disambiguated display-index conventions in Se
 ## Mathematical Scope
 
 All mathematical definitions, variational formulations, closed-form updates, and lemma/optimality
-derivations in Sections 1 and 2 of `conference_101719.tex` (`arXiv:2406.00571v1`) are formalized
+derivations in Sections 1 and 2 of `conference_101719.tex` (`arXiv:2406.00571v2`) are formalized
 inside `namespace Papers.arxiv_2406_00571` under standard Lean axioms:
 
 1. **Continuous Background and Transformed $\ell_1$ Penalty (`Penalty.lean`)**:
@@ -115,7 +117,7 @@ inside `namespace Papers.arxiv_2406_00571` under standard Lean axioms:
      concrete non-degenerate $2 \times 2$, $2$-phase witness
      (`exists_nontrivial_ttv_admm_step_witness`).
 
-Section 3 of `arXiv:2406.00571v1` consists solely of numerical experiments and empirical tables on
+Section 3 of `arXiv:2406.00571v2` consists solely of numerical experiments and empirical tables on
 retinal vessel (DRIVE) and brain MRI (BrainWeb) test images and contains no additional mathematical
 theorems or propositions. Formalization notes on two minor self-disambiguated display-index typos in
 Section 2 are recorded in `## Formalization Notes`.
@@ -137,4 +139,4 @@ Section 2 are recorded in `## Formalization Notes`.
   `U`-/`D`-subproblem closed-form reductions and optimality.
 - `Papers/arxiv_2406_00571/ADMM.lean`: `V`-subproblem Helmholtz optimality equivalence, 2D DFT
   update, Algorithm 1, stopping specification, and non-degenerate witness.
-- `## Formalization Notes`: formalization notes on `arXiv:2406.00571v1`.
+- `## Formalization Notes`: formalization notes on `arXiv:2406.00571v2`.

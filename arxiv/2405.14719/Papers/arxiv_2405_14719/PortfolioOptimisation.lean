@@ -10,23 +10,12 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-/-
-Source paper attribution (adapted work):
-Adapted (AI-generated Lean 4 formalization) from: Egon Peršak, Miguel F. Anjos,
-"Decision-Focused Forecasting: A Differentiable Multistage Optimisation Architecture",
-arXiv:2405.14719, https://arxiv.org/abs/2405.14719. Original paper copyright (c) 2025 the
-author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
-without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
-Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-endorsement by the original authors is implied. See README.md.
--/
-
 public import PaperLib.Optimization.NonlinearProgramming.InactiveConstraint
 public import PaperLib.Optimization.NonlinearProgramming.QuadraticProgram
-public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Papers.arxiv_2405_14719.MultistageSetting
 
+import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Analysis.SpecialFunctions.Sqrt
@@ -34,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 /-!
 # Multistage Portfolio Optimisation and Transient Intertemporal Sensitivity
 
-Formalization of Section 4.2 (`Portfolio Optimisation`, Equation (10) ) of Egon
+Formalization of Section 4.2 (`Portfolio Optimisation`, Equation (10)) of Egon
 Peršak and Miguel F. Anjos, *"Decision-Focused Forecasting: A Differentiable Multistage
 Optimisation Architecture"*, `arXiv:2405.14719`:
 
@@ -88,7 +77,7 @@ Optimisation Architecture"*, `arXiv:2405.14719`:
 ## Source correspondence
 
 In `main.tex`:
-- Section 4.2 (`Portfolio Optimisation`, ): `PortfolioParams`,
+- Section 4.2 (`Portfolio Optimisation`, Equation (10)): `PortfolioParams`,
   `IsValidPortfolioParams`, `portfolioDefaultParams`, `ewpWeights`, `portfolioSimplexSet`,
   `portfolioFeasibleSet`, `portfolioPlanningObj`, `strictConvexOn_portfolioPlanningObj`,
   `portfolioOptSol`, `existsUnique_portfolioPlanningOpt`, `portfolioDecoupledOptSol`,
@@ -101,7 +90,7 @@ In `main.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped Topology
@@ -128,21 +117,20 @@ structure PortfolioParams (n : ℕ) where
   cov : Matrix (Fin n) (Fin n) ℝ
 
 /-- Validity predicate for `PortfolioParams`. -/
-def IsValidPortfolioParams {n : ℕ} (p : PortfolioParams n) : Prop :=
+@[expose] def IsValidPortfolioParams {n : ℕ} (p : PortfolioParams n) : Prop :=
   0 < p.h ∧ 0 < p.lookback ∧ 0 < p.gamma ∧ 0 < p.turnBound ∧ p.cov.PosDef
 
 theorem isValidPortfolioParams_def {n : ℕ} (p : PortfolioParams n) :
     IsValidPortfolioParams p =
       (0 < p.h ∧ 0 < p.lookback ∧ 0 < p.gamma ∧ 0 < p.turnBound ∧ p.cov.PosDef) := rfl
 
-@[simp, grind =]
 lemma isValidPortfolioParams_iff {n : ℕ} {p : PortfolioParams n} :
     IsValidPortfolioParams p ↔
       0 < p.h ∧ 0 < p.lookback ∧ 0 < p.gamma ∧ 0 < p.turnBound ∧ p.cov.PosDef := Iff.rfl
 
 /-- Section 4.2 benchmark hyperparameters (`n = 5`, `h = 7`, `l = 21`, `γ = 1 / 2`, `Λ = 1 / 5`,
 `cov = 1`). -/
-noncomputable def portfolioDefaultParams : PortfolioParams 5 where
+@[expose] noncomputable def portfolioDefaultParams : PortfolioParams 5 where
   h := 7
   lookback := 21
   gamma := 1 / 2
@@ -155,7 +143,7 @@ theorem isValidPortfolioParams_default : IsValidPortfolioParams portfolioDefault
     Matrix.PosDef.one⟩
 
 /-- Equally weighted portfolio (`1 / n` on each of the `n` assets). -/
-noncomputable def ewpWeights (n : ℕ) : EuclideanSpace ℝ (Fin n) :=
+@[expose] noncomputable def ewpWeights (n : ℕ) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 (fun _ : Fin n ↦ 1 / (n : ℝ))
 
 theorem ewpWeights_def (n : ℕ) :
@@ -165,13 +153,12 @@ theorem ewpWeights_def (n : ℕ) :
 lemma ewpWeights_apply (n : ℕ) (j : Fin n) : ewpWeights n j = 1 / (n : ℝ) := rfl
 
 /-- Single-period no-shorting (`s_j ≥ 0`) and no-leverage (`∑ j, s_j ≤ 1`) simplex set. -/
-def portfolioSimplexSet (n : ℕ) : Set (EuclideanSpace ℝ (Fin n)) :=
+@[expose] def portfolioSimplexSet (n : ℕ) : Set (EuclideanSpace ℝ (Fin n)) :=
   {s | (∀ j, 0 ≤ s j) ∧ ∑ j, s j ≤ 1}
 
 theorem portfolioSimplexSet_def (n : ℕ) :
     portfolioSimplexSet n = {s | (∀ j, 0 ≤ s j) ∧ ∑ j, s j ≤ 1} := rfl
 
-@[simp, grind =]
 lemma mem_portfolioSimplexSet_iff {n : ℕ} {s : EuclideanSpace ℝ (Fin n)} :
     s ∈ portfolioSimplexSet n ↔ (∀ j, 0 ≤ s j) ∧ ∑ j, s j ≤ 1 := Iff.rfl
 
@@ -238,7 +225,7 @@ end PortfolioSetup
 section PortfolioFeasibility
 
 /-- Single-stage portfolio constraint set from previous portfolio `sPrev`. -/
-def portfolioStageSet (n : ℕ) (turnBound : ℝ) (_ : ℕ)
+@[expose] def portfolioStageSet (n : ℕ) (turnBound : ℝ) (_ : ℕ)
     (sPrev : EuclideanSpace ℝ (Fin n)) : Set (EuclideanSpace ℝ (Fin n)) :=
   {s | s ∈ portfolioSimplexSet n ∧ ‖s - sPrev‖ ≤ turnBound}
 
@@ -247,14 +234,13 @@ theorem portfolioStageSet_def (n : ℕ) (turnBound : ℝ) (k : ℕ)
     portfolioStageSet n turnBound k sPrev =
       {s | s ∈ portfolioSimplexSet n ∧ ‖s - sPrev‖ ≤ turnBound} := rfl
 
-@[simp, grind =]
 lemma mem_portfolioStageSet_iff {n : ℕ} {turnBound : ℝ} {k : ℕ}
     {sPrev s : EuclideanSpace ℝ (Fin n)} :
     s ∈ portfolioStageSet n turnBound k sPrev ↔
       s ∈ portfolioSimplexSet n ∧ ‖s - sPrev‖ ≤ turnBound := Iff.rfl
 
 /-- Stagewise turnover inequality constraint `‖s_i - s_{i-1}‖ - turnBound ≤ 0`. -/
-noncomputable def portfolioTurnoverConstraint (n h : ℕ) (turnBound : ℝ) (i : Fin h)
+@[expose] noncomputable def portfolioTurnoverConstraint (n h : ℕ) (turnBound : ℝ) (i : Fin h)
     (s : Fin h → EuclideanSpace ℝ (Fin n)) (sInit : EuclideanSpace ℝ (Fin n)) : ℝ :=
   ‖s i - trajPrevState id sInit s i‖ - turnBound
 
@@ -270,7 +256,7 @@ lemma portfolioTurnoverConstraint_apply {n h : ℕ} {turnBound : ℝ} {i : Fin h
       ‖s i - trajPrevState id sInit s i‖ - turnBound := rfl
 
 /-- Turnover-constrained $h$-stage portfolio feasible set in Equation (10). -/
-def portfolioFeasibleSet (n h : ℕ) (turnBound : ℝ) (sInit : EuclideanSpace ℝ (Fin n)) :
+@[expose] def portfolioFeasibleSet (n h : ℕ) (turnBound : ℝ) (sInit : EuclideanSpace ℝ (Fin n)) :
     Set (Fin h → EuclideanSpace ℝ (Fin n)) :=
   {s | ∀ i : Fin h, s i ∈ portfolioSimplexSet n ∧ ‖s i - trajPrevState id sInit s i‖ ≤ turnBound}
 
@@ -293,7 +279,7 @@ theorem portfolioFeasibleSet_eq_multistageFeasibleSet (n h : ℕ) (turnBound : �
       multistageFeasibleSet id (portfolioStageSet n turnBound) sInit 0 h := rfl
 
 /-- Decoupled $h$-stage portfolio feasible set without turnover constraints. -/
-def portfolioDecoupledFeasibleSet (n h : ℕ) : Set (Fin h → EuclideanSpace ℝ (Fin n)) :=
+@[expose] def portfolioDecoupledFeasibleSet (n h : ℕ) : Set (Fin h → EuclideanSpace ℝ (Fin n)) :=
   {s | ∀ i : Fin h, s i ∈ portfolioSimplexSet n}
 
 theorem portfolioDecoupledFeasibleSet_def (n h : ℕ) :
@@ -407,6 +393,7 @@ end PortfolioFeasibility
 section PortfolioObjectiveAndOptimizer
 
 /-- Equation (10) multistage portfolio planning objective. -/
+@[expose]
 noncomputable def portfolioPlanningObj {n h : ℕ} (gamma : ℝ) (cov : Matrix (Fin n) (Fin n) ℝ)
     (θHat : Fin h → EuclideanSpace ℝ (Fin n))
     (s : Fin h → EuclideanSpace ℝ (Fin n)) : ℝ :=

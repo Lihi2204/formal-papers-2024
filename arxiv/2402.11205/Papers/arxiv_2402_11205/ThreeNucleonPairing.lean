@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Diyi Liu, Weijie Du, Lin Lin, James P.
    Vary, Chao Yang, "An Efficient Quantum Circuit for Block Encoding a Pairing Hamiltonian",
-   arXiv:2402.11205 (v1), https://arxiv.org/abs/2402.11205. Original paper copyright (c) 2024
+   arXiv:2402.11205 (v3), https://arxiv.org/abs/2402.11205. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -13,11 +13,11 @@ module
 public import Papers.arxiv_2402_11205.OCGateBlocks
 
 /-!
-# Three-Nucleon Pairing Model and Direct Block-Encoding Circuit (`arXiv:2402.11205v1`)
+# Three-Nucleon Pairing Model and Direct Block-Encoding Circuit (`arXiv:2402.11205v3`)
 
 This module formalizes Section 5.2 (`examples.tex:167-386`) of D. Liu, W. Du, L. Lin,
 J. P. Vary, and C. Yang, *"An Efficient Quantum Circuit for Block Encoding a Pairing
-Hamiltonian"* (`arXiv:2402.11205v1`), proved under standard Lean axioms.
+Hamiltonian"* (`arXiv:2402.11205v3`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -37,16 +37,15 @@ Hamiltonian"* (`arXiv:2402.11205v1`), proved under standard Lean axioms.
 
 ## Source correspondence
 
-- `Table 1` (`\label{tab:basisPairingHamiltonian}`, `examples.tex:185-204`):
+- `Table 1` (`examples.tex:185-204`):
   `SingleParticleQN`, `threeNucleonSPBasis`, `nucleonCount`, `twoMJ`.
-- `Eq. (26)` (`\label{equ:H}`, `examples.tex:175-182, 247-250`):
+- `Eq. (26)` (`examples.tex:175-182, 247-250`):
   `threeNucleonHamiltonian`, `threeNucleonHamiltonian_eq_sum_pair`.
-- `Figure 14` (`\label{fig:u3}`, `examples.tex:255-292`):
+- `Figure 14` (`examples.tex:255-292`):
   `pairUBlockDiag`, `pairOffGate1`, `pairOffGate2`, `pairUBlock6`, `threeNucleonOC6`.
-- `Table 2` (`\label{tab:mJ_scheme_pairing_model}`, `examples.tex:297-330`) & `Eq. (28)`
-  (`\label{eq:matrix_rep_pairing_Hamiltonian}`, `examples.tex:302-315`):
+- `Table 2` (`examples.tex:297-330`) & `Eq. (28)` (`examples.tex:302-315`):
   `threeNucleon_card_eq_twenty`, `mjPlusHalfStates`, `mjPlusHalfBlockMatrix_eq_eq28TargetMatrix`.
-- `Eq. (29)` (`\label{equ:blockv}`, `examples.tex:336-352`):
+- `Eq. (29)` (`examples.tex:336-352`):
   `threeNucleonOC5_step_init`, `threeNucleonOC5_step_u00`, `threeNucleonOC5_step_u01`,
   `threeNucleonOC5_step_final`, `threeNucleonCircuit5_entry_mjPlusHalfZero_iff`,
   `threeNucleonCircuit5_isExactQubitBlockEncoding`,
@@ -1211,6 +1210,117 @@ theorem threeNucleonCircuit5_entry_mjPlusHalfZero_iff (φ : Fin 6 → Bool) :
       (threeNucleonCircuit5 (fun _ ↦ false, φ) (fun _ ↦ false, mjPlusHalfStates 0) = 0 ↔
         φ ≠ mjPlusHalfStates 0 ∧ φ ≠ mjPlusHalfStates 8) := by
   rw [threeNucleonCircuit5_entry_mjPlusHalfZero]
+  split_ifs with h
+  · refine ⟨⟨fun _ ↦ h, fun _ ↦ rfl⟩, ⟨fun h0 ↦ by norm_num at h0, fun ⟨h1, h2⟩ ↦ ?_⟩⟩
+    exact absurd h (not_or.mpr ⟨h1, h2⟩)
+  · have hnot : φ ≠ mjPlusHalfStates 0 ∧ φ ≠ mjPlusHalfStates 8 := not_or.mp h
+    exact ⟨⟨fun h0 ↦ by norm_num at h0, fun h' ↦ absurd h' h⟩, ⟨fun _ ↦ hnot, fun _ ↦ rfl⟩⟩
+
+/-- Canonical 5-to-6 ancilla embedding inserting `a = false` at qubit index `1`, mapping
+`(v, ℓ)` onto `(v, false, ℓ)` so the 6-ancilla Figure 14 circuit `threeNucleonCircuit6` agrees
+exactly with `threeNucleonCircuit5` on the `a = 0` subspace. -/
+def ancilla5To6 (b : Fin 5 → Bool) : Fin 6 → Bool :=
+  fun i ↦ if i.1 = 0 then b 0 else if i.1 = 1 then false else b ⟨i.1 - 1, by omega⟩
+
+lemma ancilla5To6_apply_zero : ancilla5To6 (fun _ ↦ false) = fun _ ↦ false := by
+  ext i; simp only [ancilla5To6]; split_ifs <;> rfl
+
+private lemma ocReg6Equiv_symm_ancilla5To6 (b : Fin 5 → Bool) (x : Fin 6 → Bool) :
+    ocReg6Equiv.symm (ancilla5To6 b, x) =
+      ((ancilla5Equiv.symm b).1, false, (ancilla5Equiv.symm b).2, x) := by
+  ext <;> simp [ocReg6Equiv, ancilla6Equiv, ancilla5Equiv, ancilla5To6]
+
+/-- Exact 6-ancilla / 5-ancilla circuit correspondence (`examples.tex:255-292`): on input ancillas
+`0^6`, the explicit 4-slice gate-level Figure 14 circuit `threeNucleonCircuit6` has the exact same
+output amplitudes on `(ancilla5To6 b, i)` as `threeNucleonCircuit5` on `(b, i)`. -/
+theorem threeNucleonCircuit6_zero_anc_eq_five (b : Fin 5 → Bool) (i j : Fin 6 → Bool) :
+    threeNucleonCircuit6 (ancilla5To6 b, i) (fun _ ↦ false, j) =
+      threeNucleonCircuit5 (b, i) (fun _ ↦ false, j) := by
+  set v : Bool := (ancilla5Equiv.symm b).1
+  set ℓ : Fin 4 → Bool := (ancilla5Equiv.symm b).2
+  have hre6 : threeNucleonCircuit6 (ancilla5To6 b, i) (fun _ ↦ false, j) =
+      (diffusionOC6 *ᵥ (threeNucleonOC6 *ᵥ
+        (diffusionOC6 *ᵥ Pi.single (false, false, fun _ : Fin 4 ↦ false, j) 1)))
+        (v, false, ℓ, i) := by
+    have he6j : ocReg6Equiv.symm (fun _ : Fin 6 ↦ false, j) =
+        (false, false, fun _ : Fin 4 ↦ false, j) := rfl
+    rw [threeNucleonCircuit6, Matrix.reindex_apply, Matrix.submatrix_apply,
+      ocReg6Equiv_symm_ancilla5To6 b i, he6j, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec,
+      Matrix.mulVec_single_one, Matrix.col_apply]
+  have hre5 : threeNucleonCircuit5 (b, i) (fun _ ↦ false, j) =
+      (diffusionOC5 *ᵥ (threeNucleonOC5 *ᵥ
+        (diffusionOC5 *ᵥ Pi.single (false, (fun _ : Fin 4 ↦ false, j)) 1)))
+        (v, (ℓ, i)) := by
+    let e5 := (Equiv.prodAssoc Bool (Fin 4 → Bool) (Fin 6 → Bool)).symm.trans
+      (ancilla5Equiv.prodCongr (Equiv.refl (Fin 6 → Bool)))
+    have he5b : e5.symm (b, i) = (v, (ℓ, i)) := rfl
+    have he5j : e5.symm (fun _ : Fin 5 ↦ false, j) = (false, (fun _ : Fin 4 ↦ false, j)) := rfl
+    rw [threeNucleonCircuit5, Matrix.reindex_apply, Matrix.submatrix_apply, he5b, he5j,
+      Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, Matrix.mulVec_single_one, Matrix.col_apply]
+  rw [hre6, hre5, diffusionOC6_mulVec_zero, diffusionOC5_mulVec_zero, Matrix.mulVec_smul,
+    Matrix.mulVec_sum, Matrix.mulVec_smul, Matrix.mulVec_sum, Matrix.mulVec_smul,
+    Matrix.mulVec_sum, Matrix.mulVec_smul, Matrix.mulVec_sum]
+  simp only [Pi.smul_apply, Finset.sum_apply, smul_eq_mul]
+  congr 1
+  refine Finset.sum_congr rfl fun ℓ' _ ↦ ?_
+  rw [threeNucleonOC6_mulVec_single, threeNucleonOC5_mulVec_single]
+  by_cases hex : ∃ k : Fin 9, ℓ' = pairSelBits (threeNucleonTerms k).1 (threeNucleonTerms k).2
+  · simp only [hex, ↓reduceDIte]
+    by_cases hc : fermionPairCond (threeNucleonTerms hex.choose).1
+        (threeNucleonTerms hex.choose).2 j
+    · simp [hc, Matrix.col_apply, diffusionOC6, diffusionOC5, Matrix.one_apply]
+    · simp [hc, Matrix.col_apply, diffusionOC6, diffusionOC5, Matrix.one_apply]
+  · simp [hex, Matrix.col_apply, diffusionOC6, diffusionOC5, Matrix.one_apply]
+
+/-- On input ancillas `0^6`, `threeNucleonCircuit6` produces `0` amplitude on every branch whose
+controlling ancilla bit `b 1` is `true` (showing no weight escapes outside the `ancilla5To6`
+subspace). -/
+theorem threeNucleonCircuit6_anc_one_eq_zero {b : Fin 6 → Bool} (hb : b 1 = true)
+    (i j : Fin 6 → Bool) :
+    threeNucleonCircuit6 (b, i) (fun _ ↦ false, j) = 0 := by
+  have hre6 : threeNucleonCircuit6 (b, i) (fun _ ↦ false, j) =
+      (diffusionOC6 *ᵥ (threeNucleonOC6 *ᵥ
+        (diffusionOC6 *ᵥ Pi.single (false, false, fun _ : Fin 4 ↦ false, j) 1)))
+        (b 0, true, fun r ↦ b ⟨r.1 + 2, by omega⟩, i) := by
+    have he6b : ocReg6Equiv.symm (b, i) = (b 0, true, fun r ↦ b ⟨r.1 + 2, by omega⟩, i) := by
+      simp [ocReg6Equiv, ancilla6Equiv, hb]
+    have he6j : ocReg6Equiv.symm (fun _ : Fin 6 ↦ false, j) =
+        (false, false, fun _ : Fin 4 ↦ false, j) := rfl
+    rw [threeNucleonCircuit6, Matrix.reindex_apply, Matrix.submatrix_apply, he6b, he6j,
+      Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, Matrix.mulVec_single_one, Matrix.col_apply]
+  rw [hre6, diffusionOC6_mulVec_zero, Matrix.mulVec_smul, Matrix.mulVec_sum, Matrix.mulVec_smul,
+    Matrix.mulVec_sum]
+  simp only [Pi.smul_apply, Finset.sum_apply, smul_eq_mul]
+  have h0 : (∑ x : Fin 4 → Bool, (diffusionOC6 *ᵥ
+      (threeNucleonOC6 *ᵥ Pi.single (false, false, x, j) 1))
+      (b 0, true, fun r ↦ b ⟨r.1 + 2, by omega⟩, i)) = 0 := by
+    refine Finset.sum_eq_zero fun ℓ' _ ↦ ?_
+    rw [threeNucleonOC6_mulVec_single]
+    by_cases hex : ∃ k : Fin 9, ℓ' = pairSelBits (threeNucleonTerms k).1 (threeNucleonTerms k).2
+    · simp only [hex, ↓reduceDIte]
+      by_cases hc : fermionPairCond (threeNucleonTerms hex.choose).1
+          (threeNucleonTerms hex.choose).2 j
+      · simp [hc, diffusionOC6, Matrix.col_apply, Matrix.one_apply]
+      · simp [hc, diffusionOC6, Matrix.col_apply, Matrix.one_apply]
+    · simp [hex, diffusionOC6, Matrix.col_apply, Matrix.one_apply]
+  rw [h0, mul_zero]
+
+/-- Explicit 6-ancilla Figure 14 column evaluation on input `|110100⟩ = mjPlusHalfStates 0`:
+equals `1 / 16` for `φ ∈ {mjPlusHalfStates 0, mjPlusHalfStates 8}` and `0` otherwise. -/
+theorem threeNucleonCircuit6_entry_mjPlusHalfZero (φ : Fin 6 → Bool) :
+    threeNucleonCircuit6 (fun _ ↦ false, φ) (fun _ ↦ false, mjPlusHalfStates 0) =
+      if φ = mjPlusHalfStates 0 ∨ φ = mjPlusHalfStates 8 then (1 / 16 : ℂ) else 0 := by
+  nth_rw 1 [← ancilla5To6_apply_zero]
+  rw [threeNucleonCircuit6_zero_anc_eq_five, threeNucleonCircuit5_entry_mjPlusHalfZero]
+
+/-- Sharp iff-characterization of the 6-ancilla Figure 14 post-selected amplitudes on input
+`mjPlusHalfStates 0`. -/
+theorem threeNucleonCircuit6_entry_mjPlusHalfZero_iff (φ : Fin 6 → Bool) :
+    (threeNucleonCircuit6 (fun _ ↦ false, φ) (fun _ ↦ false, mjPlusHalfStates 0) = (1 / 16 : ℂ) ↔
+        φ = mjPlusHalfStates 0 ∨ φ = mjPlusHalfStates 8) ∧
+      (threeNucleonCircuit6 (fun _ ↦ false, φ) (fun _ ↦ false, mjPlusHalfStates 0) = 0 ↔
+        φ ≠ mjPlusHalfStates 0 ∧ φ ≠ mjPlusHalfStates 8) := by
+  rw [threeNucleonCircuit6_entry_mjPlusHalfZero]
   split_ifs with h
   · refine ⟨⟨fun _ ↦ h, fun _ ↦ rfl⟩, ⟨fun h0 ↦ by norm_num at h0, fun ⟨h1, h2⟩ ↦ ?_⟩⟩
     exact absurd h (not_or.mpr ⟨h1, h2⟩)

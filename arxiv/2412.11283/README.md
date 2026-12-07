@@ -1,20 +1,22 @@
-# Cyclic polytopes through the lens of iterated integrals (`arXiv:2412.11283v1`)
+# Cyclic polytopes through the lens of iterated integrals (`arXiv:2412.11283v2`)
 
-Lean 4 formalization of Felix Lotter and Rosa Preiß, *Cyclic polytopes through the lens of iterated integrals* (`arXiv:2412.11283v1`, *Le Matematiche* 80(1), 2025, 365–385).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Felix Lotter and Rosa Preiß, *Cyclic polytopes through the lens of iterated integrals* (`arXiv:2412.11283v2`, *Le Matematiche* 80(1), 2025, 365–385).
 
 ## Source & Attribution
 
 - **Title**: *Cyclic polytopes through the lens of iterated integrals*
 - **Author(s)**: Felix Lotter, Rosa Preiß
 - **Copyright**: Copyright © 2025 Felix Lotter, Rosa Preiß (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2412.11283 (`arXiv:2412.11283v1`); Special volume on Positive Geometry, Le Matematiche 80 (1) (2025), 365-385
+- **Source**: https://arxiv.org/abs/2412.11283 (`arXiv:2412.11283v2`); Special volume on Positive Geometry, Le Matematiche 80 (1) (2025), 365-385
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-- **Repairs, scoping, conjectures, and prose remarks (`arXiv:2412.11283v1`)**:
+- **Repairs, scoping, conjectures, and prose remarks (`arXiv:2412.11283v2`)**:
   - `thm:cyclaut` is proved directly for `d ≥ 2` and `n ≥ d + 1` (`thm_cyclaut` in `CyclicClassification.lean`), and disproved for `d = 0, n ≥ 2` (`thm_cyclaut_zero_false`) and `d = 1, n ≥ 4` (`thm_cyclaut_one_false`) in `LowDimErrata.lean`.
   - `prop:convex autos even` part (iv) is proved for `d ≥ 2` (`prop_convex_autos_even` in `EvenStabilizer.lean`), and disproved for `d = 0, n ≥ 4` (`prop_convex_autos_even_zero_false` in `LowDimErrata.lean`); `cor_ev_dim_conv_pres` is proved for all even `d ≥ 0`.
   - `conj:only vol for d+2` is formalized as the predicate `ConjOnlyVolForDPlusTwo d`, proved for `d = 0, 1` (`conjOnlyVolForDPlusTwo_zero`, `conjOnlyVolForDPlusTwo_one`), and disproved at `d = 2` (`conjOnlyVolForDPlusTwo_two_false`) via the degree-6 loop-closure invariant `deg6_2d_word`.
@@ -51,7 +53,7 @@ Lean 4 formalization of Felix Lotter and Rosa Preiß, *Cyclic polytopes through 
 
 ## Formalization Notes
 
-This file logs mathematical discrepancies identified during formalization of Felix Lotter and Rosa Preiß, *Cyclic polytopes through the lens of iterated integrals* (`arXiv:2412.11283v1`, `lotter-preiss.tex`). Each item is accompanied by a verified counterexample on canonical carriers in [`ErrataCounterexamples.lean`](Papers/arxiv_2412_11283/ErrataCounterexamples.lean) and [`LowDimErrata.lean`](Papers/arxiv_2412_11283/LowDimErrata.lean) under standard Lean axioms.
+This file logs mathematical discrepancies identified during formalization of Felix Lotter and Rosa Preiß, *Cyclic polytopes through the lens of iterated integrals* (`arXiv:2412.11283v2`, `lotter-preiss.tex`). Each item is accompanied by a verified counterexample on canonical carriers in [`ErrataCounterexamples.lean`](Papers/arxiv_2412_11283/ErrataCounterexamples.lean) and [`LowDimErrata.lean`](Papers/arxiv_2412_11283/LowDimErrata.lean) under standard Lean axioms.
 
 ### 1. Conjecture `conj:only vol for d+2` fails at `d = 2` (Section 4, L509–513; Section 5, L697)
 

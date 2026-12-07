@@ -30,7 +30,7 @@ import TauCeti.GroupTheory.FiniteAbelian.CharacterOrthogonality
 
 This module formalizes the group-ring characterization, Paley and (negative) Latin square
 parameter families, strongly regular Cayley graph equivalence, and complex character spectral
-characterization (Theorem 2.1, `\label{PDS}`) of partial difference sets from Sections 1 and 2 of
+characterization (Theorem 2.1) of partial difference sets from Sections 1 and 2 of
 Jingjun Bao, Qing Xiang, and Meng Zhao, *Partial Difference Sets with Denniston Parameters in
 Elementary Abelian $p$-Groups* (`arXiv:2407.15632`), stated on the shared canonical carriers
 `Finset.IsMulPartialDifferenceSet`, `Finset.IsPartialDifferenceSet`, `Finset.IsRegularMulPDS`,
@@ -53,10 +53,10 @@ Lean axioms.
   `isMulPartialDifferenceSet_of_nonprincipal_char_quad`,
   `isPartialDifferenceSet_of_nonprincipal_addChar_quad`,
   `evalAddFinset_sq_of_isPartialDifferenceSet`: complex character extension to group algebras
-  and Spectral Theorem 2.1 (`\label{PDS}`).
+  and Spectral Theorem 2.1.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_15632
 
@@ -70,7 +70,7 @@ noncomputable def finsetMonoidAlgebra {G : Type*} (D : Finset G) : MonoidAlgebra
 
 /-- Definitional unfolding of `finsetMonoidAlgebra`. -/
 theorem finsetMonoidAlgebra_def {G : Type*} (D : Finset G) :
-    finsetMonoidAlgebra D = ∑ d ∈ D, MonoidAlgebra.single d 1 := rfl
+    finsetMonoidAlgebra D = ∑ d ∈ D, MonoidAlgebra.single d 1 := by rfl
 
 /-- The element `D^{(-1)} = ∑ d ∈ D, d⁻¹` in `MonoidAlgebra ℤ G`. -/
 noncomputable def invFinsetMonoidAlgebra {G : Type*} [Group G] (D : Finset G) : MonoidAlgebra ℤ G :=
@@ -78,7 +78,7 @@ noncomputable def invFinsetMonoidAlgebra {G : Type*} [Group G] (D : Finset G) : 
 
 /-- Definitional unfolding of `invFinsetMonoidAlgebra`. -/
 theorem invFinsetMonoidAlgebra_def {G : Type*} [Group G] (D : Finset G) :
-    invFinsetMonoidAlgebra D = ∑ d ∈ D, MonoidAlgebra.single d⁻¹ 1 := rfl
+    invFinsetMonoidAlgebra D = ∑ d ∈ D, MonoidAlgebra.single d⁻¹ 1 := by rfl
 
 /-- The all-ones group-ring element `∑ g : G, g` in `MonoidAlgebra ℤ G`. -/
 noncomputable def univMonoidAlgebra (G : Type*) [Fintype G] : MonoidAlgebra ℤ G :=
@@ -86,7 +86,7 @@ noncomputable def univMonoidAlgebra (G : Type*) [Fintype G] : MonoidAlgebra ℤ 
 
 /-- Definitional unfolding of `univMonoidAlgebra`. -/
 theorem univMonoidAlgebra_def (G : Type*) [Fintype G] :
-    univMonoidAlgebra G = ∑ g : G, MonoidAlgebra.single g 1 := rfl
+    univMonoidAlgebra G = ∑ g : G, MonoidAlgebra.single g 1 := by rfl
 
 @[simp]
 theorem coeff_finsetMonoidAlgebra {G : Type*} [DecidableEq G]
@@ -406,14 +406,16 @@ def IsLatinSquarePDSParams (n r v k l μ : ℕ) : Prop :=
 theorem isLatinSquarePDSParams_def (n r v k l μ : ℕ) :
     IsLatinSquarePDSParams n r v k l μ =
       ((v : ℤ) = (n : ℤ) ^ 2 ∧ (k : ℤ) = (r : ℤ) * ((n : ℤ) - 1) ∧
-        (l : ℤ) = (n : ℤ) + (r : ℤ) ^ 2 - 3 * (r : ℤ) ∧ (μ : ℤ) = (r : ℤ) ^ 2 - (r : ℤ)) := rfl
+        (l : ℤ) = (n : ℤ) + (r : ℤ) ^ 2 - 3 * (r : ℤ) ∧ (μ : ℤ) = (r : ℤ) ^ 2 - (r : ℤ)) := by
+  rfl
 
 /-- Characterization of `IsLatinSquarePDSParams`. -/
 @[simp, grind =]
 theorem isLatinSquarePDSParams_iff {n r v k l μ : ℕ} :
     IsLatinSquarePDSParams n r v k l μ ↔
       (v : ℤ) = (n : ℤ) ^ 2 ∧ (k : ℤ) = (r : ℤ) * ((n : ℤ) - 1) ∧
-        (l : ℤ) = (n : ℤ) + (r : ℤ) ^ 2 - 3 * (r : ℤ) ∧ (μ : ℤ) = (r : ℤ) ^ 2 - (r : ℤ) := Iff.rfl
+        (l : ℤ) = (n : ℤ) + (r : ℤ) ^ 2 - 3 * (r : ℤ) ∧ (μ : ℤ) = (r : ℤ) ^ 2 - (r : ℤ) := by
+  exact Iff.rfl
 
 /-- Negative Latin square PDS parameters `(v, k, l, μ) = (n², r(n + 1), -n + r² + 3r, r² + r)`
 expressed over `ℤ` to avoid natural-number truncation. -/
@@ -425,14 +427,16 @@ def IsNegativeLatinSquarePDSParams (n r v k l μ : ℕ) : Prop :=
 theorem isNegativeLatinSquarePDSParams_def (n r v k l μ : ℕ) :
     IsNegativeLatinSquarePDSParams n r v k l μ =
       ((v : ℤ) = (n : ℤ) ^ 2 ∧ (k : ℤ) = (r : ℤ) * ((n : ℤ) + 1) ∧
-        (l : ℤ) = -(n : ℤ) + (r : ℤ) ^ 2 + 3 * (r : ℤ) ∧ (μ : ℤ) = (r : ℤ) ^ 2 + (r : ℤ)) := rfl
+        (l : ℤ) = -(n : ℤ) + (r : ℤ) ^ 2 + 3 * (r : ℤ) ∧ (μ : ℤ) = (r : ℤ) ^ 2 + (r : ℤ)) := by
+  rfl
 
 /-- Characterization of `IsNegativeLatinSquarePDSParams`. -/
 @[simp, grind =]
 theorem isNegativeLatinSquarePDSParams_iff {n r v k l μ : ℕ} :
     IsNegativeLatinSquarePDSParams n r v k l μ ↔
       (v : ℤ) = (n : ℤ) ^ 2 ∧ (k : ℤ) = (r : ℤ) * ((n : ℤ) + 1) ∧
-        (l : ℤ) = -(n : ℤ) + (r : ℤ) ^ 2 + 3 * (r : ℤ) ∧ (μ : ℤ) = (r : ℤ) ^ 2 + (r : ℤ) := Iff.rfl
+        (l : ℤ) = -(n : ℤ) + (r : ℤ) ^ 2 + 3 * (r : ℤ) ∧ (μ : ℤ) = (r : ℤ) ^ 2 + (r : ℤ) := by
+  exact Iff.rfl
 
 /-- Latin square PDS parameters satisfy `k² = μ v + (l - μ) k + (k - μ)`. -/
 theorem IsLatinSquarePDSParams.param_eq {n r v k l μ : ℕ}
@@ -559,7 +563,7 @@ theorem isRegularPDS_iff_isSRGWith_addCayley {G : Type*} [AddGroup G] [Fintype G
 
 end StronglyRegularCayley
 
-/-! ### 4. Character Group-Ring Extension and Spectral Theorem 2.1 (`\label{PDS}`) -/
+/-! ### 4. Character Group-Ring Extension and Spectral Theorem 2.1 -/
 
 section SpectralPDS
 
@@ -572,7 +576,7 @@ noncomputable def evalMonoidAlgebra {G : Type*} [CommGroup G]
 /-- Definitional unfolding of `evalMonoidAlgebra`. -/
 theorem evalMonoidAlgebra_def {G : Type*} [CommGroup G]
     (χ : MulChar G ℂ) (A : MonoidAlgebra ℂ G) :
-    evalMonoidAlgebra χ A = MonoidAlgebra.lift ℂ ℂ G χ.toMonoidHom A := rfl
+    evalMonoidAlgebra χ A = MonoidAlgebra.lift ℂ ℂ G χ.toMonoidHom A := by rfl
 
 /-- Evaluation `χ(D) = ∑_{d ∈ D} χ(d)` of a multiplicative character `χ : MulChar G ℂ` on a
 finite subset `D ⊆ G`. -/
@@ -583,7 +587,7 @@ noncomputable def evalFinset {G : Type*} [CommGroup G]
 /-- Definitional unfolding of `evalFinset`. -/
 theorem evalFinset_def {G : Type*} [CommGroup G]
     (χ : MulChar G ℂ) (D : Finset G) :
-    evalFinset χ D = ∑ d ∈ D, χ d := rfl
+    evalFinset χ D = ∑ d ∈ D, χ d := by rfl
 
 /-- Evaluation `ψ(D) = ∑_{d ∈ D} ψ(d)` of an additive character `ψ : AddChar G ℂ` on a finite
 subset `D ⊆ G`. -/
@@ -594,7 +598,7 @@ noncomputable def evalAddFinset {G : Type*} [AddCommGroup G]
 /-- Definitional unfolding of `evalAddFinset`. -/
 theorem evalAddFinset_def {G : Type*} [AddCommGroup G]
     (ψ : AddChar G ℂ) (D : Finset G) :
-    evalAddFinset ψ D = ∑ d ∈ D, ψ d := rfl
+    evalAddFinset ψ D = ∑ d ∈ D, ψ d := by rfl
 
 @[simp]
 theorem evalMonoidAlgebra_single {G : Type*} [CommGroup G] (χ : MulChar G ℂ) (g : G) (c : ℂ) :
@@ -744,7 +748,7 @@ theorem discriminant_nonneg_of_pds_param {G : Type*} [Group G] [Fintype G]
       have := sq_nonneg ((μ : ℤ) - (k : ℤ) - 1); omega
   exact_mod_cast hdisc_int
 
-/-- **Theorem 2.1 (`\label{PDS}`)**: Spectral characterization of regular PDS in finite abelian
+/-- **Theorem 2.1**: Spectral characterization of regular PDS in finite abelian
 groups via nonprincipal complex characters. -/
 theorem isRegularMulPDS_iff_nonprincipal_char_eval {G : Type*} [CommGroup G] [Fintype G]
     [DecidableEq G] {v k l μ : ℕ} {D : Finset G}
@@ -828,7 +832,7 @@ private theorem mulCharToAddChar_ne_one {G : Type*} [AddCommGroup G]
   ext x; simpa [mulCharToAddChar, mulChar_one_apply_group] using
     DFunLike.congr_fun h1 (Multiplicative.toAdd (x : Multiplicative G)))
 
-/-- Additive-group version of **Theorem 2.1 (`\label{PDS}`)**: spectral characterization of
+/-- Additive-group version of **Theorem 2.1**: spectral characterization of
 regular additive PDS via nonprincipal complex additive characters. -/
 theorem isRegularPDS_iff_nonprincipal_addChar_eval {G : Type*} [AddCommGroup G] [Fintype G]
     [DecidableEq G] {v k l μ : ℕ} {D : Finset G}

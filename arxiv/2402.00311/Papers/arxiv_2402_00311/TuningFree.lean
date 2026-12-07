@@ -56,8 +56,8 @@ Unless prefixed by a root namespace, declarations live in namespace `Papers.arxi
 
 ## Source correspondence
 
-- `Algm_Conv.tex`: Algorithm 5 (`\label{algm:pdhg_sdp_drs}`, lines 169–184) and Theorem 2.3
-  (`\label{theorem_pdhg4sdp_drs}`, lines 186–189).
+- `Algm_Conv.tex`: Algorithm 5 (Tuning-Free PDHG, lines 169–184) and Theorem 2.3
+  (lines 186–189).
 - `Appendix.tex`: Proof of Theorem 2.3 (lines 240–281).
 
 ## Formalization Notes

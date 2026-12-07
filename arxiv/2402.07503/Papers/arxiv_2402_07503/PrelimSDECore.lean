@@ -458,7 +458,7 @@ theorem integrable_comp_of_bounded {Ω : Type*} {mΩ : MeasurableSpace Ω}
     ((hM.stronglyAdapted t).mono (ℱ.le t))).aestronglyMeasurable (max C₀ 0)
     (ae_of_all _ fun ω ↦ by rw [Real.norm_eq_abs]; exact (hC₀ _).trans (le_max_left _ _))
 
-/-- **Proposition 5.1 (`\label{prop o skokach z dodatniosci rozwiazania}`):**
+/-- **Proposition 5.1:**
 If `R` is a nonnegative càdlàg Markov solution to the autonomous Lévy-martingale SDE with
 continuous diffusion profile `G` on `[0, ∞)`, then for every `x ≥ 0`,
 `ν {y | x + ⟪G x, y⟫ < 0} = 0` and `projectedJumpMeasure ν (G x) (Iio (-x)) = 0`. -/

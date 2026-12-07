@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 This module formalizes the twisting construction $\mathcal{T}^{(\eta)}$ of a decorated tree at a
 central `0`-cell $\eta \in \mathrm{Cent}(\mathcal{T})$, proving existence, uniqueness, and the
 divisibility property $Q(e, v) \mid (q(e, v) + q^*(e, v))$ under standard Lean axioms, following
-Cassou-Noguès and Daigle (`arXiv:2409.11559v1`).
+Cassou-Noguès and Daigle (`arXiv:2409.11559v3`).
 
 ## Main declarations
 

@@ -13,7 +13,7 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Harald Hanche-Olsen and Helge Holden,
-"The Aubin-Lions-Dubinskii theorems on compactness in Bochner spaces", arXiv:2402.07308 (v1),
+"The Aubin-Lions-Dubinskii theorems on compactness in Bochner spaces", arXiv:2402.07308 (v2),
 https://arxiv.org/abs/2402.07308 (published in Pure and Applied Functional Analysis, Vol. 9,
 No. 5, pp. 1133-1144, 2024). Original paper copyright (c) 2024 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -31,7 +31,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Section 1 Overview and Dubinskiĭ–Barrett–Süli Compactness Theorem
 
 This module completes the formalization of Section 1 of Harald Hanche-Olsen and Helge Holden,
-*"The Aubin–Lions–Dubinskiĭ theorems on compactness in Bochner spaces"* (`arXiv:2402.07308v1`),
+*"The Aubin–Lions–Dubinskiĭ theorems on compactness in Bochner spaces"* (`arXiv:2402.07308v2`),
 re-exporting the Aubin–Lions, Aubin–Lions–Dubinskiĭ, and Chen–Jüngel–Liu theorems from
 `Papers.arxiv_2402_07308.AubinLions` and proving the **Dubinskiĭ–Barrett–Süli compactness
 theorem**: for `p, p₁ ∈ [1, ∞]` with `(p, p₁) ≠ (∞, 1)`, any family bounded in `Lᵖ(0, T; M)`
@@ -44,12 +44,12 @@ whose weak time derivatives are bounded in `L^{p₁}(0, T; A₁)` is totally bou
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2402.07308v1`), Section 1, lines 236–250
+Corresponds to `main.tex` (`arXiv:2402.07308v2`), Section 1, lines 236–250
 (`\begin{theorem*}[Dubinskiĭ / Barrett–Süli]`).
 
 ## Formalization Notes
 
-Line 239 of `main.tex` (`arXiv:2402.07308v1`) prints
+Line 239 of `main.tex` (`arXiv:2402.07308v2`) prints
 `$p, p_1 \in [0,\infty]$ with $(p,p_1) \ne (\infty,1)$` in the Dubinskiĭ–Barrett–Süli theorem;
 as established in Barrett and Süli (2012, Theorem 2.1), the sharp exponent range is
 `p, p_1 ∈ [1, ∞]` with `(p, p_1) ≠ (∞, 1)` (see `README.md#formalization-notes` and

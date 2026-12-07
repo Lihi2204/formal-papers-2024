@@ -10,15 +10,15 @@ module
    authors is implied. See README.md.
 -/
 
+public import PaperLib.NumericalAnalysis.LinearAlgebra.LeastSquares
 public import Papers.arxiv_2403_00121.Algorithms
-public import Papers.arxiv_2403_00121.FrobeniusSVD
 public import Papers.arxiv_2403_00121.Preliminaries
+public import TauCeti.Analysis.Matrix.L2OpNorm
 
-import PaperLib.NumericalAnalysis.LinearAlgebra.LeastSquares
 import PaperLib.NumericalAnalysis.LinearAlgebra.SubspacePreconditioning
+import Papers.arxiv_2403_00121.FrobeniusSVD
 import TauCeti.Analysis.Matrix.EuclideanLin
 import TauCeti.Analysis.Matrix.Frobenius
-import TauCeti.Analysis.Matrix.L2OpNorm
 import TauCeti.Analysis.Matrix.SingularValues
 
 /-!
@@ -40,7 +40,7 @@ and the combined bound Theorem 5) of `arXiv:2403.00121v2`:
   `cvodCsspError`.
 -/
 
-@[expose] public section
+public section
 
 open scoped InnerProductSpace Matrix
 
@@ -79,7 +79,7 @@ theorem csspConditionNumber_def {m n k : ℕ} (hk_pos : 0 < k)
       let C_i := fun s : Fin k ↦ partitionedCSSPLocalMatrix A part d σ cssp hd_card s.1 s.2
       let V_i := fun s : Fin k ↦ blockMatrix A part (σ s)
       Finset.univ.sup' ⟨⟨0, hk_pos⟩, Finset.mem_univ _⟩
-        (fun s : Fin k ↦ 1 + Matrix.spectralNorm (C_i s).pinv * Matrix.spectralNorm (V_i s)) :=
+        (fun s : Fin k ↦ 1 + Matrix.spectralNorm (C_i s).pinv * Matrix.spectralNorm (V_i s)) := by
   rfl
 
 /-- `csspConditionNumber` is always nonnegative. -/
@@ -137,7 +137,8 @@ theorem csspError {m n k : ℕ}
       (hloc_rank s) ▸ (by simpa using (C_i s).rank_le_card_height)
     have hcols : ∃ sel : Fin (d (σ s)) → BlockCols part (σ s),
         C_i s = (V_i s).submatrix id sel :=
-      ⟨partitionedCSSPLocalIdx A part d σ cssp hd_card s.1 s.2, rfl⟩
+      ⟨partitionedCSSPLocalIdx A part d σ cssp hd_card s.1 s.2,
+        partitionedCSSPLocalMatrix_def A part d σ cssp hd_card s.1 s.2⟩
     have hloc := frobenius_norm_one_sub_mul_pinv_le_of_isTopLeftSingularBasis
       (V_i s) hdm (hU (σ s)) hcols (hloc_rank s)
     have hζ_le : 1 + Matrix.spectralNorm (C_i s).pinv * Matrix.spectralNorm (V_i s) ≤ ζ := by
@@ -230,14 +231,45 @@ theorem csspError_adaptCvod {m n r k : ℕ}
   exact csspError A hk_pos step.2.1 step.2.2 hd_card U
     (updateCentroidsFixed_isTopLeftSingularBasis A step.2.1 hd) cssp hcssp hrank_cond
 
+/-- Multi-step specialization of `csspError` to `\mathsf{adaptCVOD+CSSP}` after `iter + 1`
+iterations of `adaptCVOD` and centroid update via `updateCentroidsFixed`. -/
+theorem csspError_adaptCvodIter {m n r k₀ : ℕ}
+    (A : Matrix (Fin m) (Fin n) ℝ) (hr_pos : 0 < r) (hrA : r ≤ A.rank)
+    (part₀ : Fin n → Fin k₀) (iter : ℕ)
+    (hd_card : ∀ s : Fin (adaptCvodResult A hr_pos hrA part₀ iter).1,
+      (adaptCvodResult A hr_pos hrA part₀ iter).2.2 s ≤
+        Fintype.card (BlockCols (adaptCvodResult A hr_pos hrA part₀ iter).2.1 s))
+    (cssp : ∀ {m' p' : Type} [Fintype m'] [DecidableEq m'] [Fintype p'] [DecidableEq p'],
+      Matrix m' p' ℝ → (d' : ℕ) → d' ≤ Fintype.card p' → (Fin d' → p'))
+    (hcssp : IsValidCSSPSelector cssp)
+    (hrank_cond : ∀ s : Fin (adaptCvodResult A hr_pos hrA part₀ iter).1,
+      let res := adaptCvodResult A hr_pos hrA part₀ iter
+      let hd : ∀ i, res.2.2 i ≤ m := adaptCvodResult_dim_le A hr_pos hrA part₀ iter
+      let U := updateCentroidsFixed A res.2.1 hd
+      res.2.2 (sortClusterPerm U s) ≤
+        (partitionedCSSPProjectedBlock A res.2.1 res.2.2
+          (sortClusterPerm U) cssp hd_card s.1 s.2).rank) :
+    let res := adaptCvodResult A hr_pos hrA part₀ iter
+    let hk_pos : 0 < res.1 := adaptCvodResult_pos A hr_pos hrA part₀ iter
+    let hd : ∀ i, res.2.2 i ≤ m := adaptCvodResult_dim_le A hr_pos hrA part₀ iter
+    let U := updateCentroidsFixed A res.2.1 hd
+    let C := partitionedCSSP A res.2.1 res.2.2 hd_card U cssp
+    let ζ := csspConditionNumber hk_pos A res.2.1 res.2.2 hd_card U cssp
+    ‖(1 - C * C.pinv) * A‖ ≤ ζ * Real.sqrt (cvodEnergy A res.2.1 res.2.2 U) := by
+  intro res hk_pos hd U
+  exact csspError A hk_pos res.2.1 res.2.2 hd_card U
+    (updateCentroidsFixed_isTopLeftSingularBasis A res.2.1 hd) cssp hcssp hrank_cond
+
 /-- Counterexample refuting the missing square root on `\mathcal{G}^*` in Theorem 3
-(`main.tex` lines 531–536): for `A = diag(1 / 5, 1 / 10)` (`rank = 2`), `r = 1`,
-`k = 1`, and `U₀ = [1, 0]ᵀ`, `‖(1 - C C⁺) A‖_F = 1 / 10 > 1 / 50 = ζ * \mathcal{G}^*`. -/
+(`main.tex` lines 531–536): for `A = diag(1 / 5, 1 / 10)` (`rank = 2`), `r = 1` (`d 0 = 1`),
+`k = 1`, and `U₀ = [1, 0]ᵀ`, `\mathcal{G}^* = 1 / 100`, `ζ ∈ {2, 3}`, and
+`ζ * \mathcal{G}^* ≤ 3 / 100 < 1 / 10 ≤ ‖(1 - C C⁺) A‖_F`. -/
 theorem csspError_paper_counterexample :
     ∃ (A : Matrix (Fin 2) (Fin 2) ℝ) (part : Fin 2 → Fin 1) (d : Fin 1 → ℕ)
       (hd_card : ∀ i : Fin 1, d i ≤ Fintype.card (BlockCols part i))
       (U : (i : Fin 1) → Matrix (Fin 2) (Fin (d i)) ℝ),
       A.rank = 2 ∧
+      d 0 = 1 ∧
       (∀ i : Fin 1, Matrix.IsTopLeftSingularBasis (blockMatrix A part i) (d i) (U i)) ∧
       let σ := sortClusterPerm U
       let C := partitionedCSSP A part d hd_card U greedyCSSP
@@ -245,6 +277,7 @@ theorem csspError_paper_counterexample :
         partitionedCSSPLocalMatrix A part d σ greedyCSSP hd_card s.1 s.2
       let V_i := fun s : Fin 1 ↦ blockMatrix A part (σ s)
       let ζ : ℝ := 1 + Matrix.spectralNorm (C_i 0).pinv * Matrix.spectralNorm (V_i 0)
+      C.rank = 1 ∧
       ζ * cvodEnergy A part d U < ‖(1 - C * C.pinv) * A‖ := by
   let A : Matrix (Fin 2) (Fin 2) ℝ :=
     Matrix.of fun i j ↦ if i = j then (![1 / 5, 1 / 10] : Fin 2 → ℝ) i else 0
@@ -271,7 +304,7 @@ theorem csspError_paper_counterexample :
   have hV0_rank : (blockMatrix A part 0).rank = 2 := by
     have hdet : ((blockMatrix A part 0).submatrix id e.symm).det ≠ 0 := by
       have hsub : (blockMatrix A part 0).submatrix id e.symm = A := by
-        ext i j; rfl
+        ext i j; simp [blockMatrix_apply, e]
       rw [hsub, Matrix.det_fin_two]
       norm_num [A]
     have hge : 2 ≤ (blockMatrix A part 0).rank := by
@@ -434,7 +467,7 @@ theorem csspError_paper_counterexample :
       rw [Fin.sum_univ_two, hz0]
       ring_nf
       exact le_rfl
-  refine ⟨A, part, d, hd_card, U, hArank, hU, ?_⟩
+  refine ⟨A, part, d, hd_card, U, hArank, rfl, hU, ?_⟩
   intro σ C C_i V_i ζ
   let s₀ : Fin 1 := 0
   have hC0_rank : (C_i 0).rank = 1 := by
@@ -454,7 +487,7 @@ theorem csspError_paper_counterexample :
       rw [hB_eq]
       have hdetσ : ((blockMatrix A part (σ s₀)).submatrix id eσ.symm).det ≠ 0 := by
         have hsub : (blockMatrix A part (σ s₀)).submatrix id eσ.symm = A := by
-          ext i j; rfl
+          ext i j; simp [blockMatrix_apply, eσ]
         rw [hsub, Matrix.det_fin_two]
         norm_num [A]
       have hge : 2 ≤ (blockMatrix A part (σ s₀)).rank := by
@@ -468,15 +501,16 @@ theorem csspError_paper_counterexample :
     have hle12 : d (σ s₀) ≤ B.rank := by
       rw [hV_proj]
       decide
-    change ((blockMatrix A part (σ s₀)).submatrix id
-      (greedyCSSP B (d (σ s₀)) (hd_card (σ s₀)))).rank = d (σ s₀)
-    rw [← hB_eq]
-    exact greedyCSSP_isValid B (hd_card (σ s₀)) hle12
+    dsimp only [C_i]
+    rw [partitionedCSSPLocalMatrix_def, partitionedCSSPLocalIdx_def, ← hB_eq]
+    exact (isValidCSSPSelector_def _).mp greedyCSSP_isValid B (hd_card (σ s₀)) hle12
   let j₀ : Fin 2 := (partitionedCSSPLocalIdx A part d σ greedyCSSP hd_card s₀.1 s₀.2 0).1
   have hj₀_spec : C_i 0 = A.submatrix id (fun _ : Fin 1 ↦ j₀) := by
     ext r c
     fin_cases c
-    rfl
+    dsimp only [C_i, j₀]
+    rw [partitionedCSSPLocalMatrix_def]
+    simp [blockMatrix_apply, s₀]
   have hj₀_cases : j₀ = 0 ∨ j₀ = 1 := by
     by_cases h0 : j₀ = 0
     · exact Or.inl h0
@@ -491,29 +525,38 @@ theorem csspError_paper_counterexample :
       Fin.sum_univ_two]
     dsimp only [A, U, d]
     simp [Matrix.mul_apply, Fin.sum_univ_two, e, Function.swap]; norm_num
+  obtain ⟨f, hf⟩ := partitionedCSSPLocalMatrix_eq_submatrix A part d hd_card U greedyCSSP 0
+  let g : (Σ s : Fin 1, Fin (d (σ s))) → Fin 1 := fun _ ↦ 0
+  have hf0 : f 0 = ⟨0, 0⟩ := by
+    rcases h : f 0 with ⟨t, c⟩
+    obtain rfl : t = 0 := Subsingleton.elim t 0
+    obtain rfl : c = 0 := Subsingleton.elim c 0
+    rfl
+  have hg : C = (C_i 0).submatrix id g := by
+    ext r ⟨s, c⟩
+    obtain rfl : s = 0 := Subsingleton.elim s 0
+    obtain rfl : c = 0 := Subsingleton.elim c 0
+    have h0 := congrFun (congrFun hf r) 0
+    change C r ⟨0, 0⟩ = (C_i 0) r 0
+    rw [← hf0]
+    exact h0.symm
+  have hC_rank : C.rank = 1 := by
+    have h1 : C.rank ≤ (C_i 0).rank := by
+      rw [hg]; exact (C_i 0).rank_submatrix_le id g
+    have h2 : (C_i 0).rank ≤ C.rank := by
+      dsimp only [C_i, C]
+      rw [hf]
+      exact Matrix.rank_submatrix_le _ id f
+    omega
   have hC_eq_C0 : ‖(1 - C * C.pinv) * A‖ = ‖(1 - (C_i 0) * (C_i 0).pinv) * A‖ := by
-    obtain ⟨f, hf⟩ := partitionedCSSPLocalMatrix_eq_submatrix A part d hd_card U greedyCSSP 0
     have hle1 : ‖(1 - C * C.pinv) * A‖ ≤ ‖(1 - (C_i 0) * (C_i 0).pinv) * A‖ := by
       have h := frobenius_norm_one_sub_mul_pinv_submatrix_le C f A
       rwa [← hf] at h
-    let g : (Σ s : Fin 1, Fin (d (σ s))) → Fin 1 := fun _ ↦ 0
-    have hf0 : f 0 = ⟨0, 0⟩ := by
-      rcases h : f 0 with ⟨t, c⟩
-      obtain rfl : t = 0 := Subsingleton.elim t 0
-      obtain rfl : c = 0 := Subsingleton.elim c 0
-      rfl
-    have hg : C = (C_i 0).submatrix id g := by
-      ext r ⟨s, c⟩
-      obtain rfl : s = 0 := Subsingleton.elim s 0
-      obtain rfl : c = 0 := Subsingleton.elim c 0
-      have h0 := congrFun (congrFun hf r) 0
-      change C r ⟨0, 0⟩ = (C_i 0) r 0
-      rw [← hf0]
-      exact h0.symm
     have hle2 : ‖(1 - (C_i 0) * (C_i 0).pinv) * A‖ ≤ ‖(1 - C * C.pinv) * A‖ := by
       have h := frobenius_norm_one_sub_mul_pinv_submatrix_le (C_i 0) g A
       rwa [← hg] at h
     exact le_antisymm hle1 hle2
+  refine ⟨hC_rank, ?_⟩
   have hV_norm : Matrix.spectralNorm (V_i 0) = 1 / 5 := hV_spec (σ 0)
   rcases hj₀_cases with hj0 | hj1
   · have hC0_val : C_i 0 = Matrix.of fun r (_ : Fin 1) ↦ (![1 / 5, 0] : Fin 2 → ℝ) r := by
@@ -837,6 +880,25 @@ theorem energyError_adaptCvod {m n ρ r k : ℕ}
     (updateCentroidsAdapt_dim_pos A part₀ hr) hd_le U_reopt
     (updateCentroidsFixed_isTopLeftSingularBasis A part_active hd_le)
 
+/-- Multi-step specialization of `energyError` to `\mathsf{adaptCVOD}` after `iter + 1`
+iterations. -/
+theorem energyError_adaptCvodIter {m n ρ r k₀ : ℕ}
+    (A : Matrix (Fin m) (Fin n) ℝ) (hArank : A.rank = ρ) (hr_pos : 0 < r) (hr_lt : r < ρ)
+    (part₀ : Fin n → Fin k₀) (iter : ℕ) :
+    let res := adaptCvodResult A hr_pos (hArank ▸ hr_lt.le) part₀ iter
+    let hk_pos : 0 < res.1 := adaptCvodResult_pos A hr_pos (hArank ▸ hr_lt.le) part₀ iter
+    let hd_le : ∀ s : Fin res.1, res.2.2 s ≤ m :=
+      adaptCvodResult_dim_le A hr_pos (hArank ▸ hr_lt.le) part₀ iter
+    let U_reopt := updateCentroidsFixed A res.2.1 hd_le
+    let L_star : ℕ := Finset.univ.sup' ⟨⟨0, hk_pos⟩, Finset.mem_univ _⟩
+      (fun s : Fin res.1 ↦ Nat.ceil ((r : ℝ) / (res.2.2 s : ℝ)))
+    cvodEnergy A res.2.1 res.2.2 U_reopt ≤
+      ‖A - A.truncatedSVD r‖ ^ 2 + (1 - 1 / (L_star : ℝ)) * ‖A.truncatedSVD r‖ ^ 2 := by
+  intro res hk_pos hd_le U_reopt L_star
+  exact energyError A hArank hr_pos hr_lt hk_pos res.2.1 res.2.2
+    (adaptCvodResult_dim_pos A hr_pos (hArank ▸ hr_lt.le) part₀ iter) hd_le U_reopt
+    (updateCentroidsFixed_isTopLeftSingularBasis A res.2.1 hd_le)
+
 end EnergyTruncatedSVDBound
 
 /-! ### Combined Partitioned CSSP Error Bound -/
@@ -940,6 +1002,43 @@ theorem cvodCsspError_adaptCvod {m n ρ r k : ℕ}
   exact cvodCsspError A hArank hr_pos hr_lt hk_pos step.2.1 step.2.2 hd_card
     (updateCentroidsAdapt_dim_pos A part₀ hr) hd U
     (updateCentroidsFixed_isTopLeftSingularBasis A step.2.1 hd) cssp hcssp hrank_cond
+
+/-- Multi-step specialization of `cvodCsspError` to `\mathsf{adaptCVOD+CSSP}` after `iter + 1`
+iterations. -/
+theorem cvodCsspError_adaptCvodIter {m n ρ r k₀ : ℕ}
+    (A : Matrix (Fin m) (Fin n) ℝ) (hArank : A.rank = ρ) (hr_pos : 0 < r) (hr_lt : r < ρ)
+    (part₀ : Fin n → Fin k₀) (iter : ℕ)
+    (hd_card : ∀ s : Fin (adaptCvodResult A hr_pos (hArank ▸ hr_lt.le) part₀ iter).1,
+      (adaptCvodResult A hr_pos (hArank ▸ hr_lt.le) part₀ iter).2.2 s ≤
+        Fintype.card
+          (BlockCols (adaptCvodResult A hr_pos (hArank ▸ hr_lt.le) part₀ iter).2.1 s))
+    (cssp : ∀ {m' p' : Type} [Fintype m'] [DecidableEq m'] [Fintype p'] [DecidableEq p'],
+      Matrix m' p' ℝ → (d' : ℕ) → d' ≤ Fintype.card p' → (Fin d' → p'))
+    (hcssp : IsValidCSSPSelector cssp)
+    (hrank_cond : ∀ s : Fin (adaptCvodResult A hr_pos (hArank ▸ hr_lt.le) part₀ iter).1,
+      let res := adaptCvodResult A hr_pos (hArank ▸ hr_lt.le) part₀ iter
+      let hd : ∀ i, res.2.2 i ≤ m :=
+        adaptCvodResult_dim_le A hr_pos (hArank ▸ hr_lt.le) part₀ iter
+      let U := updateCentroidsFixed A res.2.1 hd
+      res.2.2 (sortClusterPerm U s) ≤
+        (partitionedCSSPProjectedBlock A res.2.1 res.2.2
+          (sortClusterPerm U) cssp hd_card s.1 s.2).rank) :
+    let res := adaptCvodResult A hr_pos (hArank ▸ hr_lt.le) part₀ iter
+    let hk_pos : 0 < res.1 := adaptCvodResult_pos A hr_pos (hArank ▸ hr_lt.le) part₀ iter
+    let hd : ∀ i, res.2.2 i ≤ m :=
+      adaptCvodResult_dim_le A hr_pos (hArank ▸ hr_lt.le) part₀ iter
+    let U := updateCentroidsFixed A res.2.1 hd
+    let C := partitionedCSSP A res.2.1 res.2.2 hd_card U cssp
+    let ζ := csspConditionNumber hk_pos A res.2.1 res.2.2 hd_card U cssp
+    let L_star : ℕ := Finset.univ.sup' ⟨⟨0, hk_pos⟩, Finset.mem_univ _⟩
+      (fun s : Fin res.1 ↦ Nat.ceil ((r : ℝ) / (res.2.2 s : ℝ)))
+    ‖(1 - C * C.pinv) * A‖ ≤
+      ζ * Real.sqrt
+        (‖A - A.truncatedSVD r‖ ^ 2 + (1 - 1 / (L_star : ℝ)) * ‖A.truncatedSVD r‖ ^ 2) := by
+  intro res hk_pos hd U
+  exact cvodCsspError A hArank hr_pos hr_lt hk_pos res.2.1 res.2.2 hd_card
+    (adaptCvodResult_dim_pos A hr_pos (hArank ▸ hr_lt.le) part₀ iter) hd U
+    (updateCentroidsFixed_isTopLeftSingularBasis A res.2.1 hd) cssp hcssp hrank_cond
 
 /-- Non-degenerate intended-domain joint witness (`m = n = 4, ρ = 4, r = 2, k = 2`,
 `A = diag(4, 3, 2, 1)`) verifying that all hypotheses of `partitionedCSSP_rank_eq`, `csspError`,
@@ -1340,7 +1439,13 @@ theorem intended_domain_joint_witness :
         intro ⟨t, c⟩
         have ht0 : t = 0 := Subsingleton.elim t 0
         subst ht0
-        change A 2 (partitionedCSSPLocalIdx A part d σ greedyCSSP hd_card 0 (by decide) c).1 = 0
+        have hC_eq : C_prev 2 ⟨0, c⟩ = A 2
+            (partitionedCSSPLocalIdx A part d σ greedyCSSP hd_card 0 (by decide) c).1 := by
+          dsimp only [C_prev]
+          rw [show (0 : Fin 1) = Fin.last 0 from rfl,
+            partitionedCSSPPrevMatrix_succ_last, partitionedCSSPLocalMatrix_def]
+          simp [blockMatrix_apply]
+        rw [hC_eq]
         have hj_part : part (partitionedCSSPLocalIdx A part d σ greedyCSSP
             hd_card 0 (by decide) c).1 = 0 := by
           simpa [hσ] using (partitionedCSSPLocalIdx A part d σ greedyCSSP

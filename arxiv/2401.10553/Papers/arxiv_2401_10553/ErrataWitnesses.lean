@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Philippe Malbos, Tanguy Massacrier, Georg
    Struth, "Single-set cubical categories and their formalisation with a proof assistant
-   (extended version)", arXiv:2401.10553 (v1), https://arxiv.org/abs/2401.10553. Original paper
+   (extended version)", arXiv:2401.10553 (v3), https://arxiv.org/abs/2401.10553. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,11 +20,11 @@ public import Papers.arxiv_2401_10553.QuadCubeConnBase
 import Mathlib.GroupTheory.Perm.Basic
 
 /-!
-# Counterexamples for Source Discrepancies (`arXiv:2401.10553v1`)
+# Counterexamples for Source Discrepancies (`arXiv:2401.10553v3`)
 
 This module proves compiling counterexamples on non-degenerate cubical structures witnessing five
 discrepancies in `formal_arXiv_ExtendedVersion_V1.tex`
-(`arXiv:2401.10553v1`), matching `README.md#formalization-notes`:
+(`arXiv:2401.10553v3`), matching `README.md#formalization-notes`:
 
 1. **Erratum 1**: omitting the 3-connection associativity axiom
    `conn_assoc'` allows the $(\omega, 0)$-groupoid `fsgBaseObj quadCubeConnBase` to satisfy all
@@ -51,7 +51,7 @@ discrepancies in `formal_arXiv_ExtendedVersion_V1.tex`
 
 ## Source correspondence
 
-Countermodels for `arXiv:2401.10553v1` (L1029, L1113–1135, L1412, L1545–1546, L1688, L2253, L2281,
+Countermodels for `arXiv:2401.10553v3` (L1029, L1113–1135, L1412, L1545–1546, L1688, L2253, L2281,
 L2505, L2875–2895, L3804–3810).
 
 ## Formalization Notes

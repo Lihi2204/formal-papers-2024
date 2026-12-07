@@ -24,12 +24,12 @@ import Mathlib.Topology.Algebra.Module.FiniteDimension
 /-!
 # Uniform Convex Linear and Superlinear Convergence Rates for Moving Taylor Approximations
 
-Formalizes Section 5.1, Theorem 5.3 (`\label{th:unif}`, lines 1044–1130) of Yassine Nabou and Ion
+Formalizes Section 5.1, Theorem 5.2 (lines 1044–1130) of Yassine Nabou and Ion
 Necoara, *Moving higher-order Taylor approximations method for smooth constrained minimization
 problems* (`arXiv:2402.15022`, `ex_article_rev2.tex`), establishing
 global linear convergence when `θ = min(p + 1, q + 1)` and global superlinear convergence when
 `θ < min(p + 1, q + 1)` for uniformly convex composite objectives over convex smooth constraints,
-together with genuine-carrier counterexamples documenting the two formula repairs in Theorem 5.3.
+together with genuine-carrier counterexamples documenting the two formula repairs in Theorem 5.2.
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ together with genuine-carrier counterexamples documenting the two formula repair
 ## Source correspondence
 
 Compiled TeX `ex_article_rev2.tex` (`arXiv:2402.15022`):
-- Section 5.1 (`\label{th:unif}`, lines 1044–1130): `mtaUnifConvexU`,
+- Section 5.1, Theorem 5.2 (lines 1044–1130): `mtaUnifConvexU`,
   `mtaUnifConvexUBar`, `mta_uniform_convex_growth_at_minimizer`,
   `mta_uniform_convex_factorial_growth_at_minimizer`, `mta_uniform_convex_one_step_alpha_bound`,
   `mta_uniform_convex_linear_rate_large_U`, `mta_uniform_convex_linear_rate`,
@@ -57,12 +57,12 @@ Compiled TeX `ex_article_rev2.tex` (`arXiv:2402.15022`):
 ## Formalization Notes
 
 See `README.md#formalization-notes`:
-1. In Theorem 5.3(i) (line 1082), `α = 1 / ((q + 1)^{1/q} U^{1/q}) ≤ 1` requires `(q + 1) U ≥ 1`
+1. In Theorem 5.2(i) (line 1082), `α = 1 / ((q + 1)^{1/q} U^{1/q}) ≤ 1` requires `(q + 1) U ≥ 1`
    (and `(p + 1) UBar ≥ 1`); for smaller `U, UBar`, the unguarded contraction factor can become
    negative (`counterexample_theorem5_3_part1_small_U`). Clamping `U, UBar` to `1 / (q + 1)` and
    `1 / (p + 1)` restores global linear convergence for all `U, UBar > 0`
    (`mta_uniform_convex_linear_rate`).
-2. In Theorem 5.3(ii) (lines 1056 & 1111), bounding `‖x_k - x^*‖ ≤ ‖x_k‖ + ‖x^*‖ ≤ 2 D` requires
+2. In Theorem 5.2(ii) (lines 1056 & 1111), bounding `‖x_k - x^*‖ ≤ ‖x_k‖ + ‖x^*‖ ≤ 2 D` requires
    `(2 D)^{p - q}` and `(2 D)^{q - p}` (matching line 1046) rather than `D^{p - q}` and
    `D^{q - p}` (`counterexample_theorem5_3_part2_missing_two`).
 -/
@@ -148,7 +148,7 @@ theorem mta_uniform_convex_growth_at_minimizer {m : ℕ} {F₀ h : E → ℝ} {F
     (hfo : ∀ y ∈ feasibleSet F, 0 ≤ ⟪∇ F₀ xStar + ΛStar, y - xStar⟫)
     {y : E} (hy : y ∈ feasibleSet F) :
     compositeObj F₀ h xStar + (σ / θ) * ‖y - xStar‖ ^ θ ≤ compositeObj F₀ h y := by
-  linarith [(isUniformlyConvexComposite_iff.mp hunif).2.2 xStar y ΛStar hΛ, hfo y hy]
+  linarith [(isUniformlyConvexComposite_iff.mp hunif).2.2.1 xStar y ΛStar hΛ, hfo y hy]
 
 /-- Integer-order (`θ = r + 1`) and factorial-relaxed (`σ / (r + 1)! ≤ σ / (r + 1)`) uniform
 convexity growth bounds at `xStar`. -/
@@ -211,7 +211,7 @@ end GrowthBounds
 
 end ConstantsAndGrowth
 
-/-! ### 2. Linear and Superlinear Convergence Rates (Theorem 5.3) -/
+/-! ### 2. Linear and Superlinear Convergence Rates (Theorem 5.2) -/
 
 section LinearAndSuperlinearRates
 
@@ -460,7 +460,7 @@ private lemma linear_rate_from_alpha_bounds {m : ℕ} {F₀ h : E → ℝ} {F : 
       (eventually_atTop.mpr ⟨0, fun k _ ↦ hbound k⟩)
   exact ⟨hγ_mem, hstep, hgeom, hf_rlin, hx_rlin⟩
 
-/-- Theorem 5.3(i) with the paper's verbatim `(U, UBar)` contraction factor under the large-`U`
+/-- Theorem 5.2(i) with the paper's verbatim `(U, UBar)` contraction factor under the large-`U`
 domain condition `1 ≤ (q + 1) * U` and `1 ≤ (p + 1) * UBar`. -/
 theorem mta_uniform_convex_linear_rate_large_U {m : ℕ} {F₀ h : E → ℝ} {F : Fin m → E → ℝ}
     {p q : ℕ} {L_p M_p M C_u D σ : ℝ} {L_q M_q : Fin m → ℝ}
@@ -614,7 +614,7 @@ private lemma superlinear_step_from_one_step {m : ℕ} {F₀ h : E → ℝ} {F :
     rw [add_comm (D₂ * (2 * D) ^ ((q : ℤ) - (p : ℤ))) D₁] at hb0
     exact hb0.trans (mul_le_mul_of_nonneg_right (le_max_right _ _) (Real.rpow_nonneg hΔ_nn _))
 
-/-- Repaired superlinear one-step recurrence for `θ < min(p + 1, q + 1)` (Theorem 5.3(ii)) with
+/-- Repaired superlinear one-step recurrence for `θ < min(p + 1, q + 1)` (Theorem 5.2(ii)) with
 diameter factors `(2 * D)^(p - q)` and `(2 * D)^(q - p)`. -/
 theorem mta_uniform_convex_superlinear_rate {m : ℕ} {F₀ h : E → ℝ} {F : Fin m → E → ℝ}
     {p q : ℕ} {L_p M_p M C_u D θ σ : ℝ} {L_q M_q : Fin m → ℝ}
@@ -659,7 +659,7 @@ theorem mta_uniform_convex_superlinear_rate {m : ℕ} {F₀ h : E → ℝ} {F : 
     hD_pos ((norm_sub_le _ _).trans ((add_le_add (hD k) hxStar_D).trans_eq (by ring)))
     (hfeas k) hunif hΛ hfo (by linarith)
 
-/-- End-to-end Theorem 5.3 on a finite-dimensional real inner product space under the standing
+/-- End-to-end Theorem 5.2 on a finite-dimensional real inner product space under the standing
 convex MTA hypotheses and `IsUniformlyConvexComposite F₀ h θ σ`. -/
 theorem mta_uniform_convex_convergence [FiniteDimensional ℝ E] {m : ℕ} {F₀ h : E → ℝ}
     {F : Fin m → E → ℝ} {p q : ℕ} {L_p M_p M θ σ : ℝ} {L_q M_q : Fin m → ℝ} {x : ℕ → E}
@@ -772,7 +772,7 @@ theorem mta_uniform_convex_convergence [FiniteDimensional ℝ E] {m : ℕ} {F₀
 
 end LinearAndSuperlinearRates
 
-/-! ### 3. Genuine-Carrier Errata Counterexamples for Theorem 5.3(i) and Theorem 5.3(ii) -/
+/-! ### 3. Genuine-Carrier Errata Counterexamples for Theorem 5.2(i) and Theorem 5.2(ii) -/
 
 section ErrataCounterexamples
 
@@ -855,7 +855,8 @@ private lemma quad_uniform_convex (a b : ℝ) (z : EuclideanSpace ℝ (Fin 1)) (
     IsUniformlyConvexOfOrder
       (fun x : EuclideanSpace ℝ (Fin 1) ↦ b + a * ‖x - z‖ ^ 2) 2 (2 * a) := by
   rw [isUniformlyConvexOfOrder_iff]
-  refine ⟨by norm_num, by positivity, fun x y ↦ ?_⟩
+  refine ⟨by norm_num, by positivity, fun x y ↦ ?_,
+    fun x ↦ (quad_hasGradientAt a b z x).differentiableAt⟩
   rw [(quad_hasGradientAt a b z x).gradient, Real.rpow_two, real_inner_smul_left,
     show y - z = (x - z) + (y - x) by abel, norm_add_sq_real]
   ring_nf; linarith
@@ -922,8 +923,8 @@ private lemma exists_quad_mtaObjModel_min {a : ℝ} (ha : 0 < a) (z₀ : Euclide
 
 /-- Genuine-carrier counterexample on `EuclideanSpace ℝ (Fin 1)` (`m = 1`, `p = 2`, `q = 1`,
 `θ = min(3, 2) = 2`, `h = 0`) showing that when `(q + 1) * U < 1` and `(p + 1) * UBar < 1`, the
-unguarded contraction factor in Theorem 5.3(i) is strictly negative and violates the claimed bound
-at `k = 0` under all standing assumptions of Theorems 5.1 and 5.3. -/
+unguarded contraction factor in Theorem 5.2(i) is strictly negative and violates the claimed bound
+at `k = 0` under all standing assumptions of Theorems 5.1 and 5.2. -/
 theorem counterexample_theorem5_3_part1_small_U :
     ∃ (F₀ : EuclideanSpace ℝ (Fin 1) → ℝ) (F : Fin 1 → EuclideanSpace ℝ (Fin 1) → ℝ)
       (L_p M_p M D C_u σ : ℝ) (L_q M_q : Fin 1 → ℝ)
@@ -1097,8 +1098,8 @@ private lemma part2_step0_global_min (y : EuclideanSpace ℝ (Fin 1)) :
 
 /-- Genuine-carrier counterexample on `EuclideanSpace ℝ (Fin 1)` (`m = 1`, `p = 7`, `q = 2`,
 `θ = 2 < 3 = min(8, 3)`, `h = 0`) showing that omitting the factor of `2` in `(2 * D)^(p - q)` and
-`(2 * D)^(q - p)` in Theorem 5.3(ii) makes the claimed bound strictly false at `k = 0` under all
-standing assumptions of Theorems 5.1 and 5.3. -/
+`(2 * D)^(q - p)` in Theorem 5.2(ii) makes the claimed bound strictly false at `k = 0` under all
+standing assumptions of Theorems 5.1 and 5.2. -/
 theorem counterexample_theorem5_3_part2_missing_two :
     ∃ (F₀ : EuclideanSpace ℝ (Fin 1) → ℝ) (F : Fin 1 → EuclideanSpace ℝ (Fin 1) → ℝ)
       (L_p M_p M D C_u θ σ : ℝ) (L_q M_q : Fin 1 → ℝ)

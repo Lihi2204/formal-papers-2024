@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daiki Suruga, "Direct sum theorems beyond
-   query complexity", arXiv:2408.15570, https://arxiv.org/abs/2408.15570, DOI:
+   query complexity", arXiv:2408.15570v1, https://arxiv.org/abs/2408.15570, DOI:
    https://doi.org/10.1109/ISIT63088.2025.11195428. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -18,7 +18,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 /-!
 # Classical Additivity, Positive-Error Continuity, and Optimal Algorithms
 
-Sections 4, 5 (positive error `ε > 0`), and 6 of `arXiv:2408.15570` for classical distributional
+Sections 4, 5 (positive error `ε > 0`), and 6 of `arXiv:2408.15570v1` for classical distributional
 (`D`) and randomized (`R`) oracle problems: `prop_equal_go`, `prop_direct_sum_randomized_go`,
 `lem_conti_cd`, `lem_conti_cr`, `lem_algo_cd`, `lem_algo_cd_zero`, `lem_algo_cr`, and
 `lem_algo_cr_zero`.
@@ -45,7 +45,7 @@ private theorem iidProb_eq_piProb (n : ℕ) (μ : ProbabilityMeasure Θ) :
     iidProb n μ = piProb fun _ : Fin n ↦ μ :=
   Subtype.ext (by simp [coe_iidProb, coe_piProb])
 
-/-- **Lemma `Lem_nleq_GO`** (`Proof_additivity.tex:5–22`):
+/-- **Lemma `Lem_nleq_GO`** (`Proof_additivity.tex:4–19`):
 `n · D̄([P_D, ε]) ≤ D̄([P_D, ε]^n)` for every `n : ℕ` and `ε : ℝ` with `[P_D, ε] ≠ ∅`. -/
 theorem lem_nleq_go (P : DistProblem Θ X Y d) (n : ℕ) {ε : ℝ}
     (hfeas : (P.feasible ε).Nonempty) :
@@ -71,7 +71,7 @@ theorem lem_nleq_go (P : DistProblem Θ X Y d) (n : ℕ) {ε : ℝ}
         π.sum_expectedCost_simulateCoord P.oracle μs 0
     _ = π.expectedCost (P.oracle.prod n) (iidProb n P.dist) := by rw [hiid]
 
-/-- **Lemma `Lem_leqn_GO`** (`Proof_additivity.tex:25–39`):
+/-- **Lemma `Lem_leqn_GO`** (`Proof_additivity.tex:21–31`):
 `D̄([P_D, ε]^n) ≤ n · D̄([P_D, ε])` for every `n : ℕ` and `ε : ℝ` with `[P_D, ε] ≠ ∅`. -/
 theorem lem_leqn_go (P : DistProblem Θ X Y d) (n : ℕ) {ε : ℝ}
     (hfeas : (P.feasible ε).Nonempty) :
@@ -105,7 +105,7 @@ theorem lem_leqn_go (P : DistProblem Θ X Y d) (n : ℕ) {ε : ℝ}
           have hn0 : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hn.ne'
           field_simp
 
-/-- **Proposition `Prop_equal_GO`** (`Proof_additivity.tex:42–47`):
+/-- **Proposition `Prop_equal_GO`** (`Proof_additivity.tex:35–37`):
 `D̄([P_D, ε]^n) = n · D̄([P_D, ε])` for every `n : ℕ` and `ε : ℝ` with `[P_D, ε] ≠ ∅`
 (in particular unconditionally for every `ε > 0`, and at `ε = 0` whenever `[P_D, 0] ≠ ∅`). -/
 theorem prop_equal_go (P : DistProblem Θ X Y d) (n : ℕ) {ε : ℝ}
@@ -122,7 +122,7 @@ private theorem measurableSet_coordTarget_prod {α Out : Type*} [MeasurableSpace
   exact hF.preimage (((measurable_pi_apply i).comp measurable_fst).prodMk
     ((measurable_pi_apply i).comp measurable_snd))
 
-/-- **Lemma `Lem_nE_randomized_GO`** (`Proof_additivity.tex:53–71`):
+/-- **Lemma `Lem_nE_randomized_GO`** (`Proof_additivity.tex:42–77`):
 `n · R̄([P_R, ε]) ≤ R̄([P_R, ε]^n)` (equivalently `n · R̄_D([P_R, ε]) ≤ R̄([P_R, ε]^n)` via
 Appendix B minimax duality `R̄ = R̄_D`) for every `n : ℕ` and `ε : ℝ` with `[P_R, ε] ≠ ∅`. -/
 theorem lem_nE_randomized_go [Nonempty Θ] (P : RandProblem Θ X Y d) (n : ℕ) {ε : ℝ}
@@ -193,7 +193,7 @@ theorem lem_nE_randomized_go [Nonempty Θ] (P : RandProblem Θ X Y d) (n : ℕ) 
           ⟨(π.worstCost : ℝ), by
             rintro _ ⟨μ, rfl⟩; exact π.expectedCost_le_worstCost (P.oracle.prod n) (piProb μ)⟩ μs
 
-/-- **Lemma `Lem_En_randomized_GO`** (`Proof_additivity.tex:74–87`):
+/-- **Lemma `Lem_En_randomized_GO`** (`Proof_additivity.tex:80–94`):
 `R̄([P_R, ε]^n) ≤ n · R̄([P_R, ε])` for every `n : ℕ` and `ε : ℝ` with `[P_R, ε] ≠ ∅`. -/
 theorem lem_En_randomized_go [Nonempty Θ] (P : RandProblem Θ X Y d) (n : ℕ) {ε : ℝ}
     (hfeas : (P.feasible ε).Nonempty) :
@@ -236,7 +236,7 @@ theorem lem_En_randomized_go [Nonempty Θ] (P : RandProblem Θ X Y d) (n : ℕ) 
           have hn0 : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hn.ne'
           field_simp
 
-/-- **Proposition `Prop_direct_sum_randomized_GO`** (`Proof_additivity.tex:90–95`):
+/-- **Proposition `Prop_direct_sum_randomized_GO`** (`Proof_additivity.tex:97–99`):
 `R̄([P_R, ε]^n) = n · R̄([P_R, ε])` for every `n : ℕ` and `ε : ℝ` with `[P_R, ε] ≠ ∅`
 (in particular unconditionally for every `ε > 0`, and at `ε = 0` whenever `[P_R, 0] ≠ ∅`). -/
 theorem prop_direct_sum_randomized_go [Nonempty Θ] (P : RandProblem Θ X Y d) (n : ℕ) {ε : ℝ}
@@ -253,7 +253,7 @@ section ClassicalContinuityPos
 variable {Θ X Y : Type u} {d : ℕ} [MetricSpace Θ] [CompactSpace Θ]
   [MeasurableSpace Θ] [BorelSpace Θ] [Fintype X] [Fintype Y] [NeZero d]
 
-/-- The function `ε ↦ D̄([P_D, ε])` is convex on `(0, ∞)` (`Proof_continuity.tex:12–21`). -/
+/-- The function `ε ↦ D̄([P_D, ε])` is convex on `(0, ∞)` (`Proof_continuity.tex:6–31`). -/
 theorem convexOn_distExp (P : DistProblem Θ X Y d) :
     ConvexOn ℝ (Set.Ioi (0 : ℝ)) P.exp := by
   refine ⟨convex_Ioi 0, fun ε₁ hε₁ ε₂ hε₂ a b ha hb hab ↦ ?_⟩
@@ -287,7 +287,7 @@ theorem convexOn_distExp (P : DistProblem Θ X Y d) :
         add_le_add (mul_le_mul_of_nonneg_left h₁.le ha) (mul_le_mul_of_nonneg_left h₂.le hb)
     _ = a * P.exp ε₁ + b * P.exp ε₂ + η := by linear_combination η * hab
 
-/-- **Lemma `Lem_conti_CD`** (`Proof_continuity.tex:12–21`):
+/-- **Lemma `Lem_conti_CD`** (`Proof_continuity.tex:6–31`):
 For every `ε > 0`, `ε' ↦ D̄([P_D, ε'])` is continuous at `ε` (equivalently
 `lim_{α → 0} D̄([P_D, ε + α]) = D̄([P_D, ε])`). -/
 theorem lem_conti_cd (P : DistProblem Θ X Y d) {ε : ℝ} (hε : 0 < ε) :
@@ -296,7 +296,7 @@ theorem lem_conti_cd (P : DistProblem Θ X Y d) {ε : ℝ} (hε : 0 < ε) :
   rw [isOpen_Ioi.interior_eq] at hcont
   exact hcont.continuousAt (isOpen_Ioi.mem_nhds hε)
 
-/-- The function `ε ↦ R̄([P_R, ε])` is convex on `(0, ∞)` (`Proof_continuity.tex:93–101`). -/
+/-- The function `ε ↦ R̄([P_R, ε])` is convex on `(0, ∞)` (`Proof_continuity.tex:89–115`). -/
 theorem convexOn_randExp [Nonempty Θ] (P : RandProblem Θ X Y d) :
     ConvexOn ℝ (Set.Ioi (0 : ℝ)) P.exp := by
   have : Nonempty (ProbabilityMeasure Θ) := ⟨diracProb (Classical.arbitrary Θ)⟩
@@ -328,7 +328,7 @@ theorem convexOn_randExp [Nonempty Θ] (P : RandProblem Θ X Y d) :
         exact add_le_add (mul_le_mul_of_nonneg_left hm₁ ha) (mul_le_mul_of_nonneg_left hm₂ hb)
     _ = a * P.exp ε₁ + b * P.exp ε₂ + η := by linear_combination η * hab
 
-/-- **Lemma `Lem_conti_CR`** (`Proof_continuity.tex:93–101`):
+/-- **Lemma `Lem_conti_CR`** (`Proof_continuity.tex:89–115`):
 For every `ε > 0`, `ε' ↦ R̄([P_R, ε'])` is continuous at `ε`. -/
 theorem lem_conti_cr [Nonempty Θ] (P : RandProblem Θ X Y d) {ε : ℝ} (hε : 0 < ε) :
     ContinuousAt P.exp ε := by
@@ -604,7 +604,7 @@ private theorem lem_algo_cd_aux (P : DistProblem Θ X Y d) {β α : ℝ}
       simpa using hk_lim.add tendsto_rpow_neg_eighth
     exact hlim.congr' (by filter_upwards [hgood_ev] with n hn; simp [err, hn])
 
-/-- **Lemma `Lem_algo_CD`** (`Proof_algorithms.tex:12–21`, positive error `ε > 0`):
+/-- **Lemma `Lem_algo_CD`** (`Proof_algorithms.tex:5–18`, positive error `ε > 0`):
 For every `ε > 0` and `α ∈ (0, ε)`, there exist `π_n ∈ [P_D, ε]^n` (`n : ℕ`) whose amortized
 worst-case complexity obeys `|π_n| / n ≤ D̄([P_D, ε - α]) + o(1)` (hence
 `D([P_D, ε]^n) ≤ n · D̄([P_D, ε - α]) + o(n)`). -/
@@ -617,7 +617,7 @@ theorem lem_algo_cd (P : DistProblem Θ X Y d) {ε α : ℝ} (hα0 : 0 < α) (h�
     lem_algo_cd_aux P (P.feasible_pos (ε - α) (sub_pos.mpr hαε)) hα0
   exact ⟨πs, err, fun n ↦ by simpa using hcoord n, hcost, hlim⟩
 
-/-- **Lemma `Lem_algo_CD` at `ε = 0`** (`Proof_algorithms.tex:12–21`, with `[P_D, 0] ≠ ∅`):
+/-- **Lemma `Lem_algo_CD` at `ε = 0`** (`Proof_algorithms.tex:5–18`, with `[P_D, 0] ≠ ∅`):
 For every `α > 0`, there exist `π_n ∈ [P_D^n, α]` (`n : ℕ`) whose amortized worst-case complexity
 obeys `|π_n| / n ≤ D̄([P_D, 0]) + o(1)` (hence `D([P_D^n, α]) ≤ n · D̄([P_D, 0]) + o(n)`). -/
 theorem lem_algo_cd_zero (P : DistProblem Θ X Y d) (hfeas0 : (P.feasible 0).Nonempty)
@@ -762,7 +762,7 @@ private theorem lem_algo_cr_aux [Nonempty Θ] (P : RandProblem Θ X Y d) {β α 
       simpa using hk_lim.add tendsto_rpow_neg_eighth
     exact hlim.congr' (by filter_upwards [hgood_ev] with n hn; simp [err, hn])
 
-/-- **Lemma `Lem_algo_CR`** (`Proof_algorithms.tex:61–75`, positive error `ε > 0`):
+/-- **Lemma `Lem_algo_CR`** (`Proof_algorithms.tex:44–56`, positive error `ε > 0`):
 For every `ε > 0` and `α ∈ (0, ε)`, there exist `π_n ∈ [P_R, ε]^n` (`n : ℕ`) whose amortized
 worst-case complexity obeys `|π_n| / n ≤ R̄([P_R, ε - α]) + o(1)` (hence
 `R([P_R, ε]^n) ≤ n · R̄([P_R, ε - α]) + o(n)`). -/
@@ -776,7 +776,7 @@ theorem lem_algo_cr [Nonempty Θ] (P : RandProblem Θ X Y d) {ε α : ℝ}
     lem_algo_cr_aux P (P.feasible_pos (ε - α) (sub_pos.mpr hαε)) hα0
   exact ⟨πs, err, fun n ↦ by simpa using hcoord n, hcost, hlim⟩
 
-/-- **Lemma `Lem_algo_CR` at `ε = 0`** (`Proof_algorithms.tex:61–75`, with `[P_R, 0] ≠ ∅`):
+/-- **Lemma `Lem_algo_CR` at `ε = 0`** (`Proof_algorithms.tex:44–56`, with `[P_R, 0] ≠ ∅`):
 For every `α > 0`, there exist `π_n ∈ [P_R^n, α]` (`n : ℕ`) whose amortized worst-case complexity
 obeys `|π_n| / n ≤ R̄([P_R, 0]) + o(1)` (hence `R([P_R^n, α]) ≤ n · R̄([P_R, 0]) + o(n)`). -/
 theorem lem_algo_cr_zero [Nonempty Θ] (P : RandProblem Θ X Y d) (hfeas0 : (P.feasible 0).Nonempty)

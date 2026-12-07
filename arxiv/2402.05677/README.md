@@ -1,5 +1,7 @@
 # Vectorial Negabent Concepts: Similarities, Differences, and Generalizations (`arXiv:2402.05677v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Nurdagül Anbar, Sadmir Kudin, Wilfried Meidl, Enes Pasalic,
 and Alexandr Polujan, *Vectorial Negabent Concepts: Similarities, Differences, and Generalizations*
 (`arXiv:2402.05677v1`, compiled source `akmpp_vectorial_negabent_concepts_f4.tex`).

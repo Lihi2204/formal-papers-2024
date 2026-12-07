@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ilias S. Kotsireas, Christoph Koutschan,
    Arne Winterhof, "Quaternary Legendre pairs II", arXiv:2408.16318,
-   https://arxiv.org/abs/2408.16318v1, DOI: https://doi.org/10.1016/j.disc.2025.114501. Original
+   https://arxiv.org/abs/2408.16318v2, DOI: https://doi.org/10.1016/j.disc.2025.114501. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ public import Papers.arxiv_2408_16318.Constructions
 Formalization of the cyclotomic spectral product-test prime congruences and sum-of-two-squares
 conditions in Sections 5.1–5.4, together with the unified existence theorem for even-length
 quaternary Legendre pairs of lengths `ℓ ∈ {28, 30, 32, 34}`, from Kotsireas, Koutschan, and
-Winterhof, *Quaternary Legendre pairs II* (`arXiv:2408.16318v1`), under standard Lean axioms.
+Winterhof, *Quaternary Legendre pairs II* (`arXiv:2408.16318v2`), under standard Lean axioms.
 
 ## Main declarations
 

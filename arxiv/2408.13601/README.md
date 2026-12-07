@@ -1,5 +1,7 @@
 # Full- and Low-Rank Exponential Euler Integrators for the Lindblad Equation (`arXiv:2408.13601`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, structure-preserving exponential integrators,
 Schatten-$1$ convergence analysis, and multi-qudit spin-chain models of Chen, Borzì, Janković,
 Hartmann, and Hervieux (`arXiv:2408.13601`).
@@ -8,7 +10,7 @@ Hartmann, and Hervieux (`arXiv:2408.13601`).
 
 - **Title**: *Full- and Low-Rank Exponential Euler Integrators for the Lindblad Equation*
 - **Author(s)**: Hao Chen, Alfio Borzì, Denis Janković, Jean-Gabriel Hartmann, Paul-Antoine Hervieux
-- **Source**: https://arxiv.org/abs/2408.13601 (`arXiv:2408.13601`); DOI: https://doi.org/10.1137/24m1690795
+- **Source**: https://arxiv.org/abs/2408.13601 (`arXiv:2408.13601v1`); DOI: https://doi.org/10.1137/24m1690795
 
 None.
 

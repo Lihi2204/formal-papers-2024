@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: C. Quesne, "Quasi-exactly solvable
-   potentials in Wigner-Dunkl quantum mechanics", arXiv:2401.04586 (v1),
+   potentials in Wigner-Dunkl quantum mechanics", arXiv:2401.04586 (v2),
    https://arxiv.org/abs/2401.04586. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 # Source Discrepancy Witnesses and Intended-Domain Non-Vacuity
 
 Formalizes explicit counterexamples (under standard Lean axioms) for the five verified source
-discrepancies in Quesne (2024), `arXiv:2401.04586v1` (`main.tex`),
+discrepancies in Quesne (2024), `arXiv:2401.04586v2` (`main.tex`),
 and verifies joint intended-domain non-vacuity across all main theorems:
 1. Eq. (11) (`main.tex:156`): missing factor `b` in `ℰ^{(a,b,μ)}_ε = (μ + ε + 1/2) * b`.
 2. Line 174 (`main.tex:174`): kinetic sign `+1/2` instead of `-1/2` in `H_{μ₁,μ₂}`.

@@ -45,7 +45,7 @@ time (`arXiv:2401.12844v1`, Section 2 post-corollary variational remarks).
 ## Source correspondence
 
 Corresponds to `multicomponent_smoluchowski_through_pde.tex`
-(`arXiv:2401.12844v1`), Section 2 (`\label{cor:localization}` and the post-corollary remark on
+(`arXiv:2401.12844v1`), Section 2 (Corollary 2.6 and the post-corollary remark on
 row-stochastic versus general $A P$).
 -/
 

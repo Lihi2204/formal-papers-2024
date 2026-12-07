@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Iñaki Garay, Etera R. Livine, "Geometric
-   Formula for 2d Ising Zeros: Examples & Numerics", arXiv:2409.11109v2,
-   https://arxiv.org/abs/2409.11109v2, DOI: https://doi.org/10.1016/j.geomphys.2024.105406.
+   Formula for 2d Ising Zeros: Examples & Numerics", arXiv:2409.11109v4,
+   https://arxiv.org/abs/2409.11109v4, DOI: https://doi.org/10.1016/j.geomphys.2024.105406.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Geometry.Euclidean.Triangle
 
 This module formalizes Section I.D (*Examples: Cube and Double-Pyramid*) and the 5-parameter cubic
 loop polynomial of Section II (*The flexible double pyramid*, Figure 11) of Iñaki Garay and
-Etera R. Livine, *Geometric Formula for 2d Ising Zeros: Examples & Numerics* (`arXiv:2409.11109v2`),
+Etera R. Livine, *Geometric Formula for 2d Ising Zeros: Examples & Numerics* (`arXiv:2409.11109v4`),
 under standard Lean axioms.
 
 ## Main declarations
@@ -51,7 +51,7 @@ under standard Lean axioms.
 ## Source correspondence
 
 - Section I.D (`\label{fig:cube}`, lines 1260–1426) and Section II (`\label{fig:doubleP}`, lines
-  1519–1575) of `arXiv:2409.11109v2` (`IsingCheck-arxiv-vf.tex`).
+  1519–1575) of `arXiv:2409.11109v4` (`IsingCheck-arxiv-vf.tex`).
 
 ## Formalization Notes
 

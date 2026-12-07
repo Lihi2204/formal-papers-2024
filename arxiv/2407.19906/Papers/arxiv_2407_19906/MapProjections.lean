@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Max Arnott, Dimitri Papaioannou, Kieran
    McDowall, Phalgun Lolur, Bambordé Baldé, "Reverse Map Projections as Equivariant Quantum
-   Embeddings", arXiv:2407.19906 (v1), https://arxiv.org/abs/2407.19906. Original paper
+   Embeddings", arXiv:2407.19906 (v2), https://arxiv.org/abs/2407.19906. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Mathlib.Order.WithBot
 # Higher-Dimensional Map Projections and Bijective Domain-Range Restrictions
 
 This module formalizes Sections 2 and 3 of Max Arnott et al., *Reverse Map Projections as
-Equivariant Quantum Embeddings* (`arXiv:2407.19906v1`):
+Equivariant Quantum Embeddings* (`arXiv:2407.19906v2`):
 
 1. Coordinate decomposition of $\mathbb{R}^{n+1} = \mathrm{EuclideanSpace}\;\mathbb{R}\;
    (\mathrm{Fin}\;(n + 1))$ into its initial $n$ coordinates and last coordinate (`initCoords`,
@@ -57,7 +57,7 @@ Equivariant Quantum Embeddings* (`arXiv:2407.19906v1`):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2407.19906v1`):
+- `main.tex` (`arXiv:2407.19906v2`):
   - Section 2 (`main.tex:136-147`): `initCoords`, `lastCoord`, `snocVec`, `Metric.closedBall`,
     `Metric.sphere`.
   - Definition 3.1 (`main.tex:202-209`): `orthoHyperplaneProjZero`, `orthoHyperplaneProj`,

@@ -1,10 +1,12 @@
-# Kernels of Paired Operators and Their Adjoints (`arXiv:2408.14120v1`)
+# Kernels of Paired Operators and Their Adjoints (`arXiv:2408.14120v2`)
 
-Formalization in Lean 4 of M. Cristina Câmara and Jonathan R. Partington, *Kernels of paired operators and their adjoints* (`arXiv:2408.14120v1`, submitted 2024-08-26).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of M. Cristina Câmara and Jonathan R. Partington, *Kernels of paired operators and their adjoints* (`arXiv:2408.14120v2`, submitted 2024-08-26).
 
 ## Formalization Notes
 
-The Lean 4 formalization of Câmara and Partington (*Kernels of paired operators and their adjoints*, `arXiv:2408.14120v1`, `main.tex`) identifies the following statement discrepancies in the source preprint under its standing assumptions (`(1.12)`, `main.tex:191-193`), each accompanied by a verified counterexample in Lean and a sharpened or repaired formal theorem.
+The Lean 4 formalization of Câmara and Partington (*Kernels of paired operators and their adjoints*, `arXiv:2408.14120v2`, `main.tex`) identifies the following statement discrepancies in the source preprint under its standing assumptions (`(1.12)`, `main.tex:191-193`), each accompanied by a verified counterexample in Lean and a sharpened or repaired formal theorem.
 
 1. **Proposition 2.9 (i) (Section 2, `main.tex:350-354`) — regularity hypothesis placed on $(\tilde a, \tilde b)$ instead of $(a, b)$.**
    The printed statement asks for $\tilde a \in \overline{H^\infty} + \mathcal{C}$ and $\tilde b \in H^\infty + \mathcal{C}$ (respectively $+\mathcal{R}$) and concludes that $\Sigma_{a,b}\Sigma_{\tilde a,\tilde b} - \Sigma_{a\tilde a, b\tilde b}$ is compact (respectively finite rank). However, by Proposition 2.6 (ii), $\Sigma_{a,b}\Sigma_{\tilde a,\tilde b} - \Sigma_{a\tilde a, b\tilde b} = (P^- b P^+ - P^+ a P^-)(\tilde a - \tilde b)I$, whose compactness and finite-rank properties depend on $a \in \overline{H^\infty} + \mathcal{C}$ (resp. $+\mathcal{R}$) and $b \in H^\infty + \mathcal{C}$ (resp. $+\mathcal{R}$), not on $(\tilde a, \tilde b)$.
@@ -47,15 +49,15 @@ The Lean 4 formalization of Câmara and Partington (*Kernels of paired operators
 - **Title**: *Kernels of paired operators and their adjoints*
 - **Author(s)**: M. Cristina Câmara, Jonathan R. Partington
 - **Copyright**: Copyright © 2024 M. Cristina Câmara, Jonathan R. Partington (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2408.14120 (`arXiv:2408.14120v1`); arXiv math.FA (2024)
+- **Source**: https://arxiv.org/abs/2408.14120 (`arXiv:2408.14120v2`); arXiv math.FA (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- Every definition, theorem, proposition, lemma, and corollary in Sections 1–5 of `main.tex` (`arXiv:2408.14120v1`, 1,419 compiled lines) is proved in Lean 4 with zero `sorry`s and verified entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`); no external `megatheorem`s or open-conjecture hypotheses are used.
-- Seven statement discrepancies observed in `arXiv:2408.14120v1` under the paper's standing assumptions are documented with explicit counterexamples and proved in sharpened/amended form; see `## Formalization Notes`.
+- Every definition, theorem, proposition, lemma, and corollary in Sections 1–5 of `main.tex` (`arXiv:2408.14120v2`, 1,419 compiled lines) is proved in Lean 4 with zero `sorry`s and verified entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`); no external `megatheorem`s or open-conjecture hypotheses are used.
+- Seven statement discrepancies observed in `arXiv:2408.14120v2` under the paper's standing assumptions are documented with explicit counterexamples and proved in sharpened/amended form; see `## Formalization Notes`.
 
 ## Architecture
 

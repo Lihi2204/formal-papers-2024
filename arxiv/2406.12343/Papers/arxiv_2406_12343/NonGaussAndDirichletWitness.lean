@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gobinda Rakshit, Shashank K. Shukla, Akshay
    S. Rane, "A note on improvement by iteration for the approximate solutions of second kind
-   Fredholm integral equations with Green's kernels", arXiv:2406.12343v1,
+   Fredholm integral equations with Green's kernels", arXiv:2406.12343v2,
    https://arxiv.org/abs/2406.12343, DOI: https://doi.org/10.1007/s41478-025-00882-0. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,7 +23,7 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 # Non-Gauss Piecewise-Constant Counterexample and Dirichlet Green's Kernel Witness
 
 This module formalizes two concrete benchmarks for collocation methods on second-kind Fredholm
-integral equations on $C([0, 1], \mathbb{R})$ (`arXiv:2406.12343v1`):
+integral equations on $C([0, 1], \mathbb{R})$ (`arXiv:2406.12343v2`):
 
 1. **Non-Gauss piecewise-constant collocation example**: for the uniform partition of $[0, 1]$ with
    off-midpoint collocation nodes $\tau_j = \frac{3j - 2}{3n}$ ($j = 1, \ldots, n$), the
@@ -70,7 +70,7 @@ integral equations on $C([0, 1], \mathbb{R})$ (`arXiv:2406.12343v1`):
 
 ## Source correspondence
 
-* `GR-AR-SS_F.tex` (`arXiv:2406.12343v1`), Section 4 (`Conclusion`,
+* `GR-AR-SS_F.tex` (`arXiv:2406.12343v2`), Section 4 (`Conclusion`,
   lines 854–885): explicit non-Gauss piecewise-constant collocation example failing iterated
   superconvergence.
 * Intended-domain witness for Sections 1–3: genuine non-$C^1$ Green's kernel satisfying all

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Victor Peña, Michael Jauch, "Properties of
    the generalized inverse Gaussian with applications to Monte Carlo simulation and distribution
-   function evaluation", arXiv:2401.00749 (v1), https://arxiv.org/abs/2401.00749. Original paper
+   function evaluation", arXiv:2401.00749 (v3), https://arxiv.org/abs/2401.00749. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.Probability.Distributions.Affine
 # Generalized Inverse Gaussian Basics, Special Cases, Bessel Identities, and Reparametrization
 
 This module formalizes the foundational properties of the generalized inverse Gaussian distribution
-$\mathrm{GIG}(p, a, b)$ from `arXiv:2401.00749v1`, connecting `ProbabilityTheory.gigMeasure` and
+$\mathrm{GIG}(p, a, b)$ from `arXiv:2401.00749v3`, connecting `ProbabilityTheory.gigMeasure` and
 `ProbabilityTheory.gigKernel` to their special and boundary families, establishing half-integer
 modified Bessel identities, and developing the $(\omega, \eta)$ scale-shape reparametrization.
 
@@ -46,7 +46,7 @@ modified Bessel identities, and developing the $(\omega, \eta)$ scale-shape repa
 
 ## Source correspondence
 
-* `output.tex` (`arXiv:2401.00749v1`):
+* `output.tex` (`arXiv:2401.00749v3`):
   - Section 1 & Section 1.1: GIG density form (`gigPDFReal_eq_rpow_div`), Gamma (`b = 0`) and
     inverse-gamma (`a = 0`) boundary kernels (`gigKernel_zero_right_eq_mul_gammaPDFReal`,
     `gigKernel_zero_left_eq_mul_inverseGammaPDFReal`), `p = ±1/2` inverse Gaussian reductions,

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sixin Zhang, "Local convergence of
    simultaneous min-max algorithms to differential equilibrium on Riemannian manifold",
-   arXiv:2405.13392 (v1), https://arxiv.org/abs/2405.13392v1. Original paper copyright (c) 2025
+   arXiv:2405.13392 (v3), https://arxiv.org/abs/2405.13392v3. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import TauCeti.Analysis.Matrix.Eigenvalues.Basic
 import TauCeti.Analysis.Matrix.EuclideanLin
 /-! # Hurwitz Stability and Spectral Convergence Rates for Asymptotic `τ`-SGA
-Spectral analysis of `M_s` (Sec. 3.3, App. K.2–K.4 of `arXiv:2405.13392v1`): `sgaAsympMatrix`,
+Spectral analysis of `M_s` (Sec. 3.3, App. K.2–K.4 of `arXiv:2405.13392v3`): `sgaAsympMatrix`,
 `sgaL`, `sgaMu`, `re_lt_zero_sga_of_assumptionWorking`, `sga_eigenvalue_bounds`,
 `spectralRadius_sga_rate_dse`, `sga_tau_threshold_lt_gda`, and `sga_rate_lt_gda_rate`.
 ## Formalization Notes

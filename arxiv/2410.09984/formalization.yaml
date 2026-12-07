@@ -20,10 +20,10 @@ sources:
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2024
-    url: "https://arxiv.org/abs/2410.09984v1"
+    url: "https://arxiv.org/abs/2410.09984v3"
     source_category: "arxiv"
     arxiv: "2410.09984"
-    arxiv_version: "v1"
+    arxiv_version: "v3"
     language: "en"
     note: "arXiv open-access under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Formalized from arXiv:2410.09984v1 (October 2024; TeX source title: \"Palindromes Compression and Retrieval\")."
 
@@ -45,9 +45,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

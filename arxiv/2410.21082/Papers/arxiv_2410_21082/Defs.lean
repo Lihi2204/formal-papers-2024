@@ -49,7 +49,7 @@ R. Arnau, E. A. Sánchez Pérez, and S. Sanjuan,
   eccentrically $p$-approximating operators are Lipschitz.
 -/
 
-@[expose] public section
+public section
 
 open scoped ENNReal NNReal
 
@@ -61,6 +61,7 @@ variable {M : Type*} [PseudoMetricSpace M]
 
 /-- The eccentric pseudodistance $\widehat{d}_S(x_1, x_2) = \sup_{y \in S} |d(x_1, y) - d(x_2, y)|$
 associated to a subset $S \subseteq M$ of a pseudometric space. -/
+@[expose]
 noncomputable def eccentricDist (S : Set M) (x₁ x₂ : M) : ℝ :=
   sSup (Set.range fun y : S ↦ |dist x₁ y.1 - dist x₂ y.1|)
 
@@ -133,7 +134,7 @@ theorem eccentricDist_univ (x₁ x₂ : M) : eccentricDist (Set.univ : Set M) x�
 
 /-- The `PseudoMetricSpace` structure on $M$ induced by $\widehat{d}_S$ for any nonempty
 subset $S \subseteq M$. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 noncomputable def eccentricPseudoMetricSpace (S : Set M) (hS : S.Nonempty) :
     PseudoMetricSpace M where
   dist := eccentricDist S
@@ -158,6 +159,7 @@ theorem eccentricDist_singleton_zero_half :
 
 /-- The pointed distance-difference functional $f_y(x) = d(x, y) - d(y, z)$ associated to a
 point $y \in M$ and basepoint $z \in M$ (Remark 1.1). -/
+@[expose]
 def distDiffFunc (z y x : M) : ℝ :=
   dist x y - dist y z
 
@@ -181,6 +183,7 @@ variable {M : Type*} [PseudoMetricSpace M]
 
 /-- The $p$-absolutely close functional
 $D_{p,ac}((x^1_i)_{i=1}^n, (x^2_i)_{i=1}^n) = (\sum_{i=1}^n d(x^1_i, x^2_i)^p)^{1/p}$. -/
+@[expose]
 noncomputable def seqAbsClose (p : ℝ) {n : ℕ} (x₁ x₂ : Fin n → M) : ℝ :=
   (∑ i, dist (x₁ i) (x₂ i) ^ p) ^ (1 / p)
 
@@ -195,6 +198,7 @@ $D_{p,wc}((x^1_i)_{i=1}^n, (x^2_i)_{i=1}^n) =
 \sup_{f \in B_{M^\#}} (\sum_{i=1}^n |f(x^1_i) - f(x^2_i)|^p)^{1/p}$.
 Since $f(x^1_i) - f(x^2_i)$ is invariant under additive constants, the supremum over $B_{M^\#}$
 coincides with the supremum over all $1$-Lipschitz real functions on $M$. -/
+@[expose]
 noncomputable def seqWeakClose (p : ℝ) {n : ℕ} (x₁ x₂ : Fin n → M) : ℝ :=
   sSup (Set.range fun f : {f : M → ℝ // LipschitzWith 1 f} ↦
     (∑ i, |f.1 (x₁ i) - f.1 (x₂ i)| ^ p) ^ (1 / p))
@@ -206,6 +210,7 @@ lemma seqWeakClose_def (p : ℝ) {n : ℕ} (x₁ x₂ : Fin n → M) :
 /-- The $S$-relative $p$-eccentrically close functional
 $D^S_{p,cc}((x^1_i)_{i=1}^n, (x^2_i)_{i=1}^n) =
 \sup_{y \in S} (\sum_{i=1}^n |d(x^1_i, y) - d(x^2_i, y)|^p)^{1/p}$. -/
+@[expose]
 noncomputable def seqEccClose (p : ℝ) (S : Set M) {n : ℕ} (x₁ x₂ : Fin n → M) : ℝ :=
   sSup (Set.range fun y : S ↦ (∑ i, |dist (x₁ i) y.1 - dist (x₂ i) y.1| ^ p) ^ (1 / p))
 
@@ -255,6 +260,7 @@ lemma seqEccClose_nonneg {p : ℝ} (hp : 0 < p) {S : Set M} (hS : S.Nonempty)
 /-- The infinite-sequence $p$-absolutely close quantity
 $D_{p,ac}((x^1_i)_{i=1}^\infty, (x^2_i)_{i=1}^\infty) = (\sum_{i=0}^\infty d(x^1_i, x^2_i)^p)^{1/p}$
 valued in $\mathbb{R}_{\ge 0}^\infty$. -/
+@[expose]
 noncomputable def infSeqAbsClose (p : ℝ) (x₁ x₂ : ℕ → M) : ℝ≥0∞ :=
   (∑' i : ℕ, ENNReal.ofReal (dist (x₁ i) (x₂ i)) ^ p) ^ (1 / p)
 
@@ -264,6 +270,7 @@ lemma infSeqAbsClose_def (p : ℝ) (x₁ x₂ : ℕ → M) :
 
 /-- The infinite-sequence $p$-weakly close quantity
 $D_{p,wc}((x^1_i)_{i=1}^\infty, (x^2_i)_{i=1}^\infty)$ valued in $\mathbb{R}_{\ge 0}^\infty$. -/
+@[expose]
 noncomputable def infSeqWeakClose (p : ℝ) (x₁ x₂ : ℕ → M) : ℝ≥0∞ :=
   ⨆ f : {f : M → ℝ // LipschitzWith 1 f},
     (∑' i : ℕ, ENNReal.ofReal |f.1 (x₁ i) - f.1 (x₂ i)| ^ p) ^ (1 / p)
@@ -274,6 +281,7 @@ lemma infSeqWeakClose_def (p : ℝ) (x₁ x₂ : ℕ → M) :
 
 /-- The infinite-sequence $S$-relative $p$-eccentrically close quantity
 $D^S_{p,cc}((x^1_i)_{i=1}^\infty, (x^2_i)_{i=1}^\infty)$ valued in $\mathbb{R}_{\ge 0}^\infty$. -/
+@[expose]
 noncomputable def infSeqEccClose (p : ℝ) (S : Set M) (x₁ x₂ : ℕ → M) : ℝ≥0∞ :=
   ⨆ y : S, (∑' i : ℕ, ENNReal.ofReal |dist (x₁ i) y.1 - dist (x₂ i) y.1| ^ p) ^ (1 / p)
 
@@ -291,17 +299,18 @@ variable {M : Type*} {N : Type*} [PseudoMetricSpace M] [PseudoMetricSpace N]
 $D_{p,ac}((T(x^1_i))_{i=1}^n, (T(x^2_i))_{i=1}^n) \le
 K \, D^S_{p,cc}((x^1_i)_{i=1}^n, (x^2_i)_{i=1}^n)$
 for all finite sequences in $M$. -/
+@[expose]
 def IsEccentricPSummingOn (p : ℝ) (S : Set M) (T : M → N) (K : ℝ) : Prop :=
   0 ≤ K ∧ ∀ (n : ℕ) (x₁ x₂ : Fin n → M),
     seqAbsClose p (T ∘ x₁) (T ∘ x₂) ≤ K * seqEccClose p S x₁ x₂
 
-@[simp]
 lemma isEccentricPSummingOn_iff (p : ℝ) (S : Set M) (T : M → N) (K : ℝ) :
     IsEccentricPSummingOn p S T K ↔
       0 ≤ K ∧ ∀ (n : ℕ) (x₁ x₂ : Fin n → M),
         seqAbsClose p (T ∘ x₁) (T ∘ x₂) ≤ K * seqEccClose p S x₁ x₂ := Iff.rfl
 
 /-- Global eccentric $p$-summing property ($S = M$). -/
+@[expose]
 def IsEccentricPSumming (p : ℝ) (T : M → N) (K : ℝ) : Prop :=
   IsEccentricPSummingOn p Set.univ T K
 
@@ -311,6 +320,7 @@ lemma isEccentricPSumming_iff (p : ℝ) (T : M → N) (K : ℝ) :
 
 /-- The $S$-eccentric $p$-summing constant $MLip_p^S(T)$, defined as the infimum of all
 admissible constants $K \ge 0$. -/
+@[expose]
 noncomputable def eccPSummingConstOn (p : ℝ) (S : Set M) (T : M → N) : ℝ :=
   sInf {K : ℝ | IsEccentricPSummingOn p S T K}
 
@@ -318,17 +328,18 @@ noncomputable def eccPSummingConstOn (p : ℝ) (S : Set M) (T : M → N) : ℝ :
 $D^B_{p,cc}((T(x^1_i))_{i=1}^n, (T(x^2_i))_{i=1}^n) \le
 K \, D^S_{p,cc}((x^1_i)_{i=1}^n, (x^2_i)_{i=1}^n)$
 for all finite sequences in $M$. -/
+@[expose]
 def IsEccentricallyPApproximatingOn (p : ℝ) (S : Set M) (B : Set N) (T : M → N) (K : ℝ) : Prop :=
   0 ≤ K ∧ ∀ (n : ℕ) (x₁ x₂ : Fin n → M),
     seqEccClose p B (T ∘ x₁) (T ∘ x₂) ≤ K * seqEccClose p S x₁ x₂
 
-@[simp]
 lemma isEccentricallyPApproximatingOn_iff (p : ℝ) (S : Set M) (B : Set N) (T : M → N) (K : ℝ) :
     IsEccentricallyPApproximatingOn p S B T K ↔
       0 ≤ K ∧ ∀ (n : ℕ) (x₁ x₂ : Fin n → M),
         seqEccClose p B (T ∘ x₁) (T ∘ x₂) ≤ K * seqEccClose p S x₁ x₂ := Iff.rfl
 
 /-- The $(S, B)$-eccentrically $p$-approximating constant $ELip_p^{S,B}(T)$. -/
+@[expose]
 noncomputable def eccPApproxConstOn (p : ℝ) (S : Set M) (B : Set N) (T : M → N) : ℝ :=
   sInf {K : ℝ | IsEccentricallyPApproximatingOn p S B T K}
 

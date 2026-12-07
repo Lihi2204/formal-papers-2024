@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrei D. Polyanin, Nikolay A. Kudryashov,
    "Closed-form solutions of the nonlinear Schr\"odinger equation with arbitrary dispersion and
-   potential", arXiv:2411.13713 (v1), https://arxiv.org/abs/2411.13713v1. Original paper copyright
+   potential", arXiv:2411.13713 (v2), https://arxiv.org/abs/2411.13713v2. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ import TauCeti.Analysis.SpecialFunctions.Hyperbolic
 /-!
 # Splitting-Principle and Time-Dependent Amplitude Solutions of the GNLSE
 
-Formalization of Sections 3.2 (Case 2) and 3.3 of Polyanin and Kudryashov (`arXiv:2411.13713v1`),
+Formalization of Sections 3.2 (Case 2) and 3.3 of Polyanin and Kudryashov (`arXiv:2411.13713v2`),
 constructing exact closed-form solutions of the general nonlinear Schrödinger equation
 `\eqref{eq01}`:
 $$i u_t + [f(|u|) u]_{xx} + g(|u|) u = 0.$$
@@ -60,7 +60,7 @@ $$i u_t + [f(|u|) u]_{xx} + g(|u|) u = 0.$$
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2411.13713v1`), Section 3.2 Case 2
+- `main.tex` (`arXiv:2411.13713v2`), Section 3.2 Case 2
   (`\eqref{eq33}`--`\eqref{eq40**}`, Example 5, lines 613--720) and Section 3.3
   (`\eqref{eq09}`--`\eqref{eq12*}`, Example 6, lines 721--778).
 

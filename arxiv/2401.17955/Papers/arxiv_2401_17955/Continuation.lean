@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Alexander Borisov, "Locally Integer Polynomial Functions", arXiv:2401.17955,
-https://arxiv.org/abs/2401.17955v1. Original paper copyright (c) 2024 the author, licensed under
+https://arxiv.org/abs/2401.17955v2. Original paper copyright (c) 2024 the author, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original author is implied. See
@@ -63,7 +63,7 @@ All references are to Section 4 of `main.tex` (lines 313–390):
 
 ## Formalization Notes
 
-In `arXiv:2401.17955v1`, Section 4, Theorem 8 (lines 332–337) prints `f(x) \in \mathbb{Z}[x]`
+In `arXiv:2401.17955v2`, Section 4, Theorem 8 (lines 332–337) prints `f(x) \in \mathbb{Z}[x]`
 rather than `f(x) \in \mathrm{Int}(\mathbb{Z}) \subseteq \mathbb{Q}[x]` and omits the
 hypothesis `f_{X \sqcup \{a,b\}} \notin \mathbb{Z}[x]` used in the proof (line 348). Without
 `f_{X \sqcup \{a,b\}} \notin \mathbb{Z}[x]`, the integer-valued non-integer polynomial
@@ -305,7 +305,7 @@ theorem interpPolyOn_insert_sub_interpPolyOn_insert {U : Set ℤ} (f : U → ℤ
 
 /-! ### Obstructions to simultaneous LIP continuation and Example 3 -/
 
-/-- Counterexample to the literal formulation of Theorem 8 in `arXiv:2401.17955v1`
+/-- Counterexample to the literal formulation of Theorem 8 in `arXiv:2401.17955v2`
 (lines 332–337): the integer-valued non-integer polynomial
 `p(x) = \binom{x}{2}(x - 2) ∈ Polynomial.intValuedInt` on `X = {2}`, `a = 0`, `b = 1` agrees
 with the integer polynomial `0` on `insert 0 X = {0, 2}` and `insert 1 X = {1, 2}`, yet

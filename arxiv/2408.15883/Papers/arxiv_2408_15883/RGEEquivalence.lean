@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 # RGE Recurrence, All-Orders DSE--RGE Equivalence, and Section 2 Errata
 
 Formalizes the renormalization group equation (RGE) recurrence and all-orders equivalence with
-the bivariate Dyson--Schwinger equation Eq. (1) from Section 2 of `arXiv:2408.15883v1`
+the bivariate Dyson--Schwinger equation Eq. (1) from Section 2 of `arXiv:2408.15883v3`
 (`resurgent_tubings.tex`), together with Errata 1--2, under standard Lean axioms:
 
 1. **Bivariate $x$-Euler operator & RGE coefficients**: `eulerOpX`, `rgeNegCoeff`,
@@ -40,16 +40,16 @@ the bivariate Dyson--Schwinger equation Eq. (1) from Section 2 of `arXiv:2408.15
 
 ## Source correspondence
 
-- `resurgent_tubings.tex` (`arXiv:2408.15883v1`):
+- `resurgent_tubings.tex` (`arXiv:2408.15883v3`):
   - Section 2, RGE & Eq. (1)--(2) `\label{eq anomalous dim}`: `rgeNegCoeff`, `rgePlusCoeff`,
     `dseSolution_neg_eq_rgeNegSeries_of_tower`,
     `dseSolution_pos_eq_rescale_neg_rgeNegSeries_of_tower`.
 
 ## Formalization Notes
 
-- Section 2, `\label{eq tubing soln}` (`arXiv:2408.15883v1`): `erratum_1a_missing_const_one` and
+- Section 2, `\label{eq tubing soln}` (`arXiv:2408.15883v3`): `erratum_1a_missing_const_one` and
   `erratum_1b_yukawa_sign_mismatch`.
-- Section 2, RGE display (`arXiv:2408.15883v1`): `erratum_2a_zero_index_rge` and
+- Section 2, RGE display (`arXiv:2408.15883v3`): `erratum_2a_zero_index_rge` and
   `erratum_2b_rge_pointing_sign`.
 -/
 
@@ -414,7 +414,7 @@ theorem dseSolution_pos_eq_rescale_neg_rgeNegSeries_of_tower (c : ℕ → R) (γ
         refine sum_congr rfl fun m _ ↦ ?_; rw [coeff_map, coeff_rescale]; ring
     rw [hφX, hdse_map] at hmap; exact hmap
 
-/-- **Erratum 1(a)** (`arXiv:2408.15883v1`, Section 2):
+/-- **Erratum 1(a)** (`arXiv:2408.15883v3`, Section 2):
 every formal bivariate series $S_{\mathrm{tube}}(x, L)$ with $[x^0 L^0] S_{\mathrm{tube}} = 0$
 fails Eq. (1) because $[x^0 L^0] G(x, L) = 1$. -/
 theorem erratum_1a_missing_const_one [Nontrivial R] (c : ℕ → R) (s : R)
@@ -428,7 +428,7 @@ theorem erratum_1a_missing_const_one [Nontrivial R] (c : ℕ → R) (s : R)
     rw [h0, coeff_zero_eq_constantCoeff, map_one]
   rw [hS00, h1]; exact zero_ne_one
 
-/-- **Erratum 1(b)** (`arXiv:2408.15883v1`, Eq. (1) vs Eq. (2)):
+/-- **Erratum 1(b)** (`arXiv:2408.15883v3`, Eq. (1) vs Eq. (2)):
 on Yukawa Mellin coefficients $c_i = 2^{-(i+1)}$, $[x^2 L^1] G = -1/8$ (`s = 1`), whereas Eq. (2)
 has $[x^2] \gamma(x) = +1/8$; with `s = -1`, $-[x^2 L^1] G_- = +1/8$. -/
 theorem erratum_1b_yukawa_sign_mismatch :
@@ -440,7 +440,7 @@ theorem erratum_1b_yukawa_sign_mismatch :
   simp only [yukawaMellinCoeff_apply]; norm_num
 
 omit [Algebra ℚ R] in
-/-- **Erratum 2(a)** (`arXiv:2408.15883v1`, Section 2, RGE display):
+/-- **Erratum 2(a)** (`arXiv:2408.15883v3`, Section 2, RGE display):
 if $G(x, L) = 1 + \sum_{k=0}^\infty \Gamma_k(x) L^k$ has $[L^0] G = 1$, then $\Gamma_0(x) = 0$,
 so literal $\Gamma_k = \frac{1}{k} \gamma (1 - 2x\partial_x) \Gamma_{k-1}$ yields
 $\Gamma_1(x) = 0 \ne \gamma(x)$ whenever $\gamma(x) \ne 0$. -/
@@ -453,7 +453,7 @@ theorem erratum_2a_zero_index_rge {γ : PowerSeries R} (hγ : γ ≠ 0)
   have h1 : Γ 1 = 0 := by rw [hΓ1, h0, LinearMap.map_zero, neg_zero, mul_zero]
   exact ⟨h0, h1, fun heq ↦ hγ (h1.symm.trans heq).symm⟩
 
-/-- **Erratum 2(b)** (`arXiv:2408.15883v1`, Section 2, RGE display):
+/-- **Erratum 2(b)** (`arXiv:2408.15883v3`, Section 2, RGE display):
 on $G_+(x, L) = 1 + S_{\mathrm{tube}}(x, L)$ where $\Gamma_1 = +\gamma = c_0 x + \cdots$, the
 printed sign $\frac{1}{2} \gamma (1 - 2x\partial_x)\gamma$ yields $[x^2] = -\frac{1}{2} c_0^2$,
 differing in sign from $[x^2 L^2] S_{\mathrm{tube}} = +\frac{1}{2} c_0^2$ whenever $c_0^2 \ne 0$.

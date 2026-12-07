@@ -1,10 +1,12 @@
 # An Information-Theoretic Lower Bound in Time-Uniform Estimation
 
-Lean 4 formalization of John C. Duchi and Saminul Haque, *An information-theoretic lower bound in time-uniform estimation* (`arXiv:2402.08794v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of John C. Duchi and Saminul Haque, *An information-theoretic lower bound in time-uniform estimation* (`arXiv:2402.08794v2`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-The notes below record minor mathematical discrepancies and implicit regularity clarifications between literal statements in John C. Duchi and Saminul Haque, *An information-theoretic lower bound in time-uniform estimation* (`arXiv:2402.08794v1`), and their sharp formalized counterparts, together with compiling Lean 4 counterexamples in [`ErrataTesting.lean`](Papers/arxiv_2402_08794/ErrataTesting.lean) and [`ErrataExamples.lean`](Papers/arxiv_2402_08794/ErrataExamples.lean).
+The notes below record minor mathematical discrepancies and implicit regularity clarifications between literal statements in John C. Duchi and Saminul Haque, *An information-theoretic lower bound in time-uniform estimation* (`arXiv:2402.08794v2`), and their sharp formalized counterparts, together with compiling Lean 4 counterexamples in [`ErrataTesting.lean`](Papers/arxiv_2402_08794/ErrataTesting.lean) and [`ErrataExamples.lean`](Papers/arxiv_2402_08794/ErrataExamples.lean).
 
 1. **Prefix-agreement index offset in distribution closeness (Theorem 1 and Proposition 2)**:
    - *Source text*: Section 2.2 defines distribution closeness $\{\Delta_k\}_{k \in \mathbb{N}}$ by requiring $D_{\mathrm{KL}}(P_v \Vert P_{v'}) \le \Delta_k$ whenever $v_{1:k} = v'_{1:k}$ (while a commented display in the source writes $v_{1:k-1} = v'_{1:k-1}$). In the proof of the individual conditional error lower bound, the conditional KL bound is applied to pairs $v, v' \in \mathcal{V}_b$ where $b \in \{0, 1\}^{k-1}$, which agree on $v_{1:k-1} = v'_{1:k-1}$ rather than $v_{1:k} = v'_{1:k}$.
@@ -30,9 +32,10 @@ The notes below record minor mathematical discrepancies and implicit regularity 
    - *Source text*: Proposition 5 writes $t(n) = F(2\log \log_2 n + \log(1/\alpha) + 1/2, n/2)$ using the Basel union bound $\tfrac{6}{\pi^2}\sum_{k=1}^\infty \frac{\alpha}{k^2} = \alpha$ over dyadic sample sizes $2^k$ ($k \ge 1$).
    - *Counterexample & repair*: At $n = 1$, $\log_2(1) = 0$ lies outside $(0, \infty)$ (`attainability_n_one_boundary` in `ErrataExamples.lean`), and the $k \ge 1$ Basel union bound covers $2^k \ge 2$ ($n \ge 2$). We formalize both the literal formula for all $n \ge 2$ (`doubling_time_uniform_bound_ge_two`) and a shifted schedule $F(2\log(\log_2 n + 1) + \log(1/\alpha) + 1/2, n/2)$ valid for all $n \ge 1$ (`doubling_time_uniform_bound`).
 
-7. **Implicit regularity and nonemptiness hypotheses (Proposition 1, Theorem 1, Corollary 2.1, and Proposition 4)**:
+7. **Implicit regularity and nonemptiness hypotheses (Proposition 1, Theorem 1, Corollary 2.1, Corollary 3.1, and Proposition 4)**:
    - *Proposition 1 (`Reduction.lean`)*: Explicitly assumes `∀ k, ∃ n ≥ 1, t n < δ k / 2` so that the stopping sample size $n_k = \inf\{n \ge 1 : t(n) < \delta_k / 2\}$ (`reductionSampleSize`) is well-defined, and replaces the unproved exact `argmin` selector with a Borel-measurable approximate minimizer over a countable dense subset of $\{\theta(P_v)\}$.
-   - *Theorem 1 and Corollary 2.1 (`TestingLowerBound.lean`)*: Explicitly requires `Monotone n` and `∀ k, 1 ≤ n k` for deterministic and randomized sequential tests, and in Corollary 2.1 assumes `Antitone δ` together with `∀ k, ∃ n ≥ 1, t n < δ k / 2`, establishing $\delta_k / 2 \le t(m)$ on the integer grid $1 \le m \le (1-\alpha)\Delta_k^{-1}\log(k+1)$ without assuming $t$ is monotone decreasing.
+   - *Theorem 1 and Corollary 2.1 (`TestingLowerBound.lean`)*: Explicitly requires `Monotone n` and `∀ k, 1 ≤ n k` for deterministic and randomized sequential tests, and in Corollary 2.1 assumes `Antitone δ`, establishing $\delta_k / 2 \le t(m)$ on the integer grid $1 \le m \le (1-\alpha)\Delta_k^{-1}\log(k+1)$ without assuming $t$ is monotone decreasing or `∀ k, ∃ n ≥ 1, t n < δ k / 2`.
+   - *Corollary 3.1 (`GLM.lean`)*: Explicitly assumes local `Q`-integrability (`∀ ϑ ∈ Θ, Integrable ... Q`) to express finiteness of the expected conditional variance in a neighborhood of $\theta_0$.
    - *Proposition 4 (`Semiparametric.lean`)*: In addition to the local quadratic KL growth condition and $L^2(P)$-closure score approximation noted in item 5, explicitly assumes local uniform linear approximation of $\theta(P_h)$ along the QMD submodels, yielding $(1 - \eta)\frac{1}{12}\sqrt{(1 - \alpha)\int \dot{\theta}^2\,dP}\sqrt{\log\log n / n}$ infinitely often for every $\eta \in (0, 1)$.
 
 ## Source & Attribution
@@ -40,20 +43,19 @@ The notes below record minor mathematical discrepancies and implicit regularity 
 - **Title**: *An information-theoretic lower bound in time-uniform estimation*
 - **Author(s)**: John C. Duchi, Saminul Haque
 - **Copyright**: Copyright © 2024 John C. Duchi, Saminul Haque (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2402.08794 (`arXiv:2402.08794v1`); arXiv cs.IT (2024)
+- **Source**: https://arxiv.org/abs/2402.08794 (`arXiv:2402.08794v2`); arXiv cs.IT (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- Every compiled definition, lemma, proposition, theorem, corollary, and example in `arXiv:2402.08794v1` (`new-main.tex`) is formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+- Every compiled definition, lemma, proposition, theorem, corollary, and example in `arXiv:2402.08794v2` (`new-main.tex`) is formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - All declarations live inside `namespace Papers.arxiv_2402_08794` and are built on canonical `MeasureTheory`, `ProbabilityTheory`, and `InformationTheory` carriers (`Measure.infinitePi`, `InformationTheory.klDiv`, `Measure.tilted`, `ProbabilityTheory.cgf`, `ProbabilityTheory.gaussianReal`, `ProbabilityTheory.cauchyMeasure`, `MeasureTheory.HasDQMScoreAt`, `MeasureTheory.semiparametricTangentSpace`, `MeasureTheory.HasPathwiseDerivativeAt`, `InformationTheory.HasLinearScoreOpAt`, and `InformationTheory.fisherMatrix`), together with the closed-form univariate Cauchy relative entropy module `PaperLib.InformationTheory.KullbackLeibler.Cauchy`.
 - Minor index-offset, domain-boundary, and regularity hypotheses in the preprint statements are documented with compiling counterexamples in `## Formalization Notes`.
 
 ## Module Map
 
-- [`Papers/arxiv_2402_08794.lean`](Papers/arxiv_2402_08794/): root umbrella module exporting all paper modules.
 - [`Papers/arxiv_2402_08794/Defs.lean`](Papers/arxiv_2402_08794/Defs.lean): i.i.d. sequence laws (`iidLaw`), prefix-conditioned uniform binary measures (`uniformSeqLaw`, `condUniformSeq`), time-uniform estimators (`IsTimeUniformEstimator`), deterministic and randomized sequential test sequences (`IsDetTimeUniformTest`, `IsTimeUniformTest`), parameter separation (`HasParameterSeparation`), and distribution closeness (`HasDistributionCloseness`, `HasWeakDistributionCloseness`).
 - [`Papers/arxiv_2402_08794/Reduction.lean`](Papers/arxiv_2402_08794/Reduction.lean): reduction from time-uniform estimation to sequential testing (Proposition 1: `reduction_to_det_test`, `reduction_to_test`).
 - [`Papers/arxiv_2402_08794/TestingLowerBound.lean`](Papers/arxiv_2402_08794/TestingLowerBound.lean): Le Cam's two-point inequality, Bretagnolle–Huber inequality, conditional KL divergence bound, conditional error bounds, Theorem 1 (`det_testing_lower_bound`, `testing_lower_bound`), and Corollary 2.1 (`estimation_lower_bound`, `estimation_lower_bound_floor`).

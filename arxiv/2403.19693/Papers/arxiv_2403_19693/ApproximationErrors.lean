@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Milos Micovic, Branko Malesevic,
-   "Jordan-Type Inequalities and Stratification", arXiv:2403.19693 (v1),
-   https://arxiv.org/abs/2403.19693v1, DOI: https://doi.org/10.3390/axioms13040262. Original paper
+   "Jordan-Type Inequalities and Stratification", arXiv:2403.19693 (v2),
+   https://arxiv.org/abs/2403.19693v2, DOI: https://doi.org/10.3390/axioms13040262. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 This module formalizes the boundary coincidence identities, upper-bound maximum deviations,
 lower-bound maximum deviations, and minimax approximation summaries for `Real.sinc` on
 `(0, π / 2)` from Miloš Mićović and Branko Malešević, *"Jordan-Type Inequalities and
-Stratification"* (`arXiv:2403.19693v1`), proved under standard Lean axioms.
+Stratification"* (`arXiv:2403.19693v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -78,7 +78,7 @@ Stratification"* (`arXiv:2403.19693v1`), proved under standard Lean axioms.
 
 ## Formalization Notes
 
-* In Table 1, Row 1 (`\label{table_upper_bounds}`, `arXiv:2403.19693v1`, line 1896), the maximum
+* In Table 1, Row 1 (`\label{table_upper_bounds}`, `arXiv:2403.19693v2`, line 1896), the maximum
   deviation of `(2 / π) + (2 / π ^ 2) * (π - 2 * x)` from `Real.sinc x` on `(0, π / 2)` is printed
   as `(π - 4) / π = 0.27323...`. Because `π < 4`, `(π - 4) / π < 0` (`table1_row1_erratum`),
   whereas the maximum absolute deviation is `(4 - π) / π = 0.27323954...`

@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2407.07601"
     source_category: "arxiv"
     arxiv: "2407.07601"
-    arxiv_version: "v1"
+    arxiv_version: "v3"
     submitted_date: "2025-03-28"
     updated_date: "2025-05-01"
     doi: "10.1098/rspa.2024.0561"

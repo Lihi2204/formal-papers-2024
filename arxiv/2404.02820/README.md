@@ -1,16 +1,18 @@
-# Formalization of *Optimal distributed control with stability guarantees by training a network of neural closed-loop maps* (`arXiv:2404.02820v1`)
+# Formalization of *Optimal distributed control with stability guarantees by training a network of neural closed-loop maps* (`arXiv:2404.02820v2`)
 
-Lean 4 formalization of the mathematical framework, dissipative stability conditions, and unconstrained networked Recurrent Equilibrium Network (REN) controller parametrization of Danilo Saccani, Leonardo Massai, Luca Furieri, and Giancarlo Ferrari-Trecate (`arXiv:2404.02820v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical framework, dissipative stability conditions, and unconstrained networked Recurrent Equilibrium Network (REN) controller parametrization of Danilo Saccani, Leonardo Massai, Luca Furieri, and Giancarlo Ferrari-Trecate (`arXiv:2404.02820v2`).
 
 ## Formalization Notes
 
-The notes below record two minor statement discrepancies identified while formalizing the compiled source `Main_v1.tex` of Danilo Saccani, Leonardo Massai, Luca Furieri, and Giancarlo Ferrari-Trecate, *Optimal distributed control with stability guarantees by training a network of neural closed-loop maps* (`arXiv:2404.02820v1`, submitted 2024-04-03). Each item is accompanied by compiling matrix-level and operator-level counterexamples satisfying all standing assumptions of the paper, together with the amended statement proved in Lean.
+The notes below record two minor statement discrepancies identified while formalizing the compiled source `Main_v1.tex` of Danilo Saccani, Leonardo Massai, Luca Furieri, and Giancarlo Ferrari-Trecate, *Optimal distributed control with stability guarantees by training a network of neural closed-loop maps* (`arXiv:2404.02820v2`, submitted 2024-04-03). Each item is accompanied by compiling matrix-level and operator-level counterexamples satisfying all standing assumptions of the paper, together with the amended statement proved in Lean.
 
 ---
 
 ### 1. Sub-Operator Input Index Sets $\mathcal{A}_{v_i}$ vs. Control Index Sets $\mathcal{A}_{u_i}$ in Section III.B
 
-- **Source location (`arXiv:2404.02820v1`, `Main_v1.tex`)**: Section III.B, Eqs. (22)–(26) (lines 682–695), Eq. (27) (lines 701–710), and Appendix A, Eq. (47) (line 935).
+- **Source location (`arXiv:2404.02820v2`, `Main_v1.tex`)**: Section III.B, Eqs. (22)–(26) (lines 682–695), Eq. (27) (lines 701–710), and Appendix A, Eq. (47) (line 935).
 - **Note**: Line 683 defines $\mathcal{A}_{u_i}$ as the *"set of indices of $u$ associated with $i \in \mathcal{V}$"*, lines 688–690 filter $k \in \mathcal{A}_{u_i}$ by $(M_{vw}\mathbf{1})_k \in \{0, 1\}$, and Theorem 1 (Eq. (27)) maximizes row norms $\sum_k |m_{jk}|$ of $M_{vz}$ over $j \in \mathcal{A}_{u_i}^1$ and $j \in \mathcal{A}_{u_i}^0$. However, in Section III.A (Eqs. (10) and (13), lines 325 and 356–371), $u \in \mathbb{R}^m$ ($m = \sum_{i \in \mathcal{V}} m_i$) is the stacked plant control output whereas $v \in \mathbb{R}^q$ ($q = \sum_{i \in \mathcal{V}} q_i$, with $q_i \ge n_i$) is the stacked input to the local sub-operators $\mathcal{R}^{[i]}$, and both $M_{vw} \in \mathbb{R}^{q \times n}$ and $M_{vz} \in \mathbb{R}^{q \times r}$ have $q$ rows partitioned according to the sub-operator input dimensions $(q_1, \dots, q_N)$ (corresponding to the local input block weights $\Pi_{N,v} = \mathrm{blkdiag}\{\alpha^{[1]}\gamma^{[1]^2} I_{q_1}, \dots, \alpha^{[N]}\gamma^{[N]^2} I_{q_N}\}$ in Appendix A, line 867). Even when $m = q$ so the ambient row index sets $\{1, \dots, m\}$ and $\{1, \dots, q\}$ coincide, if individual subsystem dimensions satisfy $m_i \ne q_i$ (permitted by the standing bounds $q_i \ge n_i$ and $r_i \ge m_i$), partitioning $\{1, \dots, q\}$ by $(m_1, \dots, m_N)$ instead of $(q_1, \dots, q_N)$ assigns rows of $M_{vz}$ and $M_{vw}\mathbf{1}$ to the wrong sub-operator block of $\Pi_{N,v}$, allowing both condition (15) and $\mathcal{L}_2$ stability of $\mathcal{R}$ to fail.
 - **Lean counterexamples**:
   - `Papers.arxiv_2404_02820.errata_lmi_fails_u_index_partition` (`Papers/arxiv_2404_02820/InterconnectionLMI.lean`): on a two-subsystem network ($N = 2$) with $n = (1, 1)$, $m = (1, 2)$, $q = (2, 1)$, $r = (1, 2)$ (satisfying $q_i \ge n_i$, $r_i \ge m_i$, and $m_1 + m_2 = q_1 + q_2 = r_1 + r_2 = 3$), $M_{vw}$ satisfying Assumption 2(a), $M_{uz} = I_3$ satisfying Assumption 2(b), $\gamma_R = 1$, and $b = 0$, computing $\gamma^{[i]}$ via the $u$-block partition violates `Papers.arxiv_2404_02820.SatisfiesInterconnectionLMI`.
@@ -21,7 +23,7 @@ The notes below record two minor statement discrepancies identified while formal
 
 ### 2. Blockwise Maximum of $H = M_{uz}^\top M_{uz}$ in the Storage Weights $\alpha^{[i]}$
 
-- **Source location (`arXiv:2404.02820v1`, `Main_v1.tex`)**: Assumption 2(b) (Eq. (21), line 668), Theorem 1 (Eq. (28), line 714), and Appendix A (Eqs. (45)–(46), lines 923–930).
+- **Source location (`arXiv:2404.02820v2`, `Main_v1.tex`)**: Assumption 2(b) (Eq. (21), line 668), Theorem 1 (Eq. (28), line 714), and Appendix A (Eqs. (45)–(46), lines 923–930).
 - **Note**: Assumption 2(b) assumes $M_{uz}^\top M_{uz} = H = \mathrm{diag}(h)$ for a vector $h \in \mathbb{R}^r$ ($r = \sum_{i \in \mathcal{V}} r_i$), whereas Eq. (28) and Eq. (46) write a scalar $h^{[i]}$ in $\alpha^{[i]} = h^{[i]} + \max_{j \in \mathcal{A}_{z_i}} (\sum_k |m_{kj}|) + (b^{[i]})^2$, and Appendix A line 926 states that the Gershgorin center $(\Pi_{N,z} - H)_{jj}$ equals $\alpha^{[i]} - 1$ for every $j \in \mathcal{A}_{z_i}$. When $r_i > 1$, the restriction of $h \in \mathbb{R}^r$ to $\mathcal{A}_{z_i}$ is a vector in $\mathbb{R}^{r_i}$ whose entries need neither equal $1$ nor be equal to one another; using constant $1$ or a non-maximal coordinate of $h$ on $\mathcal{A}_{z_i}$ can leave $(\Pi_{N,z} - H)_{jj} < 0$ and violate Eq. (15) as well as the global $\mathcal{L}_2$-gain bound $\gamma_R$.
 - **Lean counterexamples**:
   - `Papers.arxiv_2404_02820.errata_lmi_fails_unmaximized_h` (`Papers/arxiv_2404_02820/InterconnectionLMI.lean`): for $N = 1$, $n_1 = m_1 = q_1 = 1$, $r_1 = 2$ ($q_1 \ge n_1$, $r_1 \ge m_1$), $M_{vw} = I_1$, $M_{vz} = 0$, $\gamma_R = 1$, $b = 0$, and $M_{uz} = \begin{bmatrix} 0 & 2 \end{bmatrix} \in \mathbb{R}^{1 \times 2}$ so that $M_{uz}^\top M_{uz} = \mathrm{diag}(0, 4)$ satisfies Assumption 2(b), setting $\alpha^{[1]}$ using either constant $1$ (line 926) or the first coordinate $h_1 = 0$ violates `Papers.arxiv_2404_02820.SatisfiesInterconnectionLMI` for every gain vector $\gamma$.
@@ -32,7 +34,7 @@ The notes below record two minor statement discrepancies identified while formal
 
 - **Title**: *Optimal distributed control with stability guarantees by training a network of neural closed-loop maps*
 - **Author(s)**: Danilo Saccani, Leonardo Massai, Luca Furieri, and Giancarlo Ferrari-Trecate
-- **Source**: https://arxiv.org/abs/2404.02820v1 (`arXiv:2404.02820v1`, `Main_v1.tex`, submitted 2024-04-03)
+- **Source**: https://arxiv.org/abs/2404.02820v2 (`arXiv:2404.02820v2`, `Main_v1.tex`, submitted 2024-04-03)
 - **Copyright**: Copyright © 2024 Danilo Saccani, Leonardo Massai, Luca Furieri, and Giancarlo Ferrari-Trecate (retained under the license below).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`, https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The source material is provided without warranties of any kind, as set forth in Section 5 of CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -54,7 +56,7 @@ All formalized definitions and theorems are proved in Lean 4 (`v4.36.0`) using *
 
 ## Section-to-Module Mapping
 
-| Paper section (`Main_v1.tex`, `arXiv:2404.02820v1`) | Lean module | Key declarations |
+| Paper section (`Main_v1.tex`, `arXiv:2404.02820v2`) | Lean module | Key declarations |
 |:--- |:--- |:--- |
 | Notation, Section II.A–II.B, Section III.A (Neur-SLS), Section IV eq. (32) & line 808 | `Papers/arxiv-2404.02820/DistributedSystem.lean` | `stackVec`, `sliceNbr`, `IsCausalOp`, `IsL2StableOp`, `globalPlantOp`, `IsOpenLoopL2Plant`, `existsUnique_closedLoopTrajectory`, `IsODCFeasible`, `isODCFeasible_zero`, `neurSLS_sufficiency`, `neurSLS_necessity`, `quadTrajectoryStageCost` |
 | Section III.A (sub-operator dissipativity) & Section III.B (single REN & free parametrization) | `Papers/arxiv-2404.02820/EquilibriumNetwork.lean` | `IsSlopeRestricted01`, `reluAct`, `existsUnique_renEquilibrium`, `SubOperator`, `IsDissipativeSubOp`, `RENWeights`, `RENFreeParam`, `renFreeWeights`, `renFreeSubOp`, `isDissipativeSubOp_renFreeSubOp` |

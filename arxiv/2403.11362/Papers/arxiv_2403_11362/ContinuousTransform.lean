@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Elias Zea, Marco Laudato, Joakim Andén, "A
    boostlet transform for wave-based acoustic signal processing in space-time", arXiv:2403.11362
-   (v1), https://arxiv.org/abs/2403.11362, DOI: https://doi.org/10.1016/j.sigpro.2026.110528.
+   (v2), https://arxiv.org/abs/2403.11362, DOI: https://doi.org/10.1016/j.sigpro.2026.110528.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,27 +13,30 @@ module
 
 public import Papers.arxiv_2403_11362.GroupAndMatrices
 public import Mathlib.Analysis.Fourier.LpSpace
-public import TauCeti.Analysis.Fourier.ChangeOfVariables
-public import TauCeti.MeasureTheory.Function.Lp.Dilation
+
+import TauCeti.Analysis.Fourier.ChangeOfVariables
+import TauCeti.Analysis.Fourier.LpSpace
+import TauCeti.MeasureTheory.Function.Lp.Dilation
 
 /-!
 # Continuous Boostlet Transform and Unitary Representation of $\mathbb{B}$
 
-This module formalizes Section 3.1 of Zea, Laudato, and Andén (`arXiv:2403.11362v1`):
+This module formalizes Section 3.1 of Zea, Laudato, and Andén (`arXiv:2403.11362v2`):
 
 * Definition 3.2 (`boostletAtom`, `farFieldFlip`, `farFieldBoostletAtom`): the dilated, boosted,
   and translated near-field boostlet $\psi_{a,\theta,\tau}(\varsigma) =
   a^{-1}\psi(D_a^{-1}B_\theta^{-1}(\varsigma-\tau))$ (Eq. 14) and far-field boostlet
-  $\psi^*(x, t) = \psi(t, x)$ (Eq. 17).
-* Equations (15)–(17) (`fourier_boostletAtom`, `fourier_farFieldFlip`,
-  `fourier_boostletAtom_eq_zero_of_farFieldCone`): the Fourier transform formula
+  $\psi^*(x, t) = \psi(t, x)$ (Eq. 18).
+* Equations (17)–(18) (`fourier_boostletAtom`, `fourier_farFieldFlip`,
+  `fourier_boostletAtom_eq_zero_of_farFieldCone`, `coeFn_fourier_boostletAtomLp`,
+  `fourier_farFieldFlipLp`): the Fourier transform formula
   $\hat{\psi}_{a,\theta,\tau}(\xi) = a e^{-2\pi i \tau^\top \xi}\hat{\psi}(M_{a,\theta}^\top\xi)$
   and invariance of near-field and far-field Fourier cone supports.
 * Lemma 3.2 (`boostletUnitary`, `boostletUnitary_mul`, `inner_boostletUnitary`): the unitary
-  representation $\sigma : \mathbb{B} \to \mathfrak{U}(L^2(\mathbb{R}^2))$ (Eq. 20, Appendix B).
+  representation $\sigma : \mathbb{B} \to \mathfrak{U}(L^2(\mathbb{R}^2))$ (Eq. 22, Appendix B).
 * Definition 3.3 (`continuousBoostletTransform`): the continuous boostlet transform
   $\mathcal{B}_f(a,\theta,\tau) = (\langle f, \psi_{a,\theta,\tau}\rangle,
-  \langle f, \psi_{a,\theta,\tau}^*\rangle)$ (Eq. 18).
+  \langle f, \psi_{a,\theta,\tau}^*\rangle)$ (Eq. 20).
 -/
 
 public section
@@ -579,5 +582,256 @@ theorem continuousBoostletNear_eq_integral (ψ f : Lp ℂ 2 (volume : Measure Sp
   refine integral_congr_ae ?_
   filter_upwards [coeFn_boostletUnitary g ψ] with ς hς
   rw [hς, RCLike.inner_apply (𝕜 := ℂ)]
+
+/-- Commutation of the $L^2$ Fourier transform with `farFieldFlipLp`:
+$\mathcal{F}_{L^2}(\psi^*) = (\mathcal{F}_{L^2}\psi)^*$ (Eq. 18). -/
+theorem fourier_farFieldFlipLp (ψ : Lp ℂ 2 (volume : Measure SpaceTime)) :
+    (𝓕 (farFieldFlipLp ψ) : Lp ℂ 2 (volume : Measure SpaceTime)) = farFieldFlipLp (𝓕 ψ) := by
+  let T₁ : Lp ℂ 2 (volume : Measure SpaceTime) →L[ℂ] Lp ℂ 2 (volume : Measure SpaceTime) :=
+    (Lp.fourierTransformₗᵢ SpaceTime ℂ).toContinuousLinearEquiv.toContinuousLinearMap.comp
+      farFieldFlipLp.toContinuousLinearEquiv.toContinuousLinearMap
+  let T₂ : Lp ℂ 2 (volume : Measure SpaceTime) →L[ℂ] Lp ℂ 2 (volume : Measure SpaceTime) :=
+    farFieldFlipLp.toContinuousLinearEquiv.toContinuousLinearMap.comp
+      (Lp.fourierTransformₗᵢ SpaceTime ℂ).toContinuousLinearEquiv.toContinuousLinearMap
+  change T₁ ψ = T₂ ψ
+  have hdense : DenseRange (SchwartzMap.toLpCLM ℂ (E := SpaceTime) ℂ 2 volume) :=
+    SchwartzMap.denseRange_toLpCLM ENNReal.ofNat_ne_top
+  have heq : T₁ = T₂ := by
+    refine ContinuousLinearMap.ext (congr_fun
+      (hdense.equalizer T₁.continuous T₂.continuous (funext fun s ↦ ?_)))
+    change (𝓕 (farFieldFlipLp (s.toLp 2)) : Lp ℂ 2 volume) = farFieldFlipLp (𝓕 (s.toLp 2))
+    have hflip_int : Integrable (farFieldFlip (s : SpaceTime → ℂ)) volume := by
+      have hemb : MeasurableEmbedding swapST := swapST.toHomeomorph.measurableEmbedding
+      have hcomp : farFieldFlip (s : SpaceTime → ℂ) = (s : SpaceTime → ℂ) ∘ swapST := by
+        ext ς; rw [farFieldFlip_apply]; rfl
+      rw [hcomp, ← hemb.integrable_map_iff, map_swapST_volume]
+      exact s.integrable
+    have hflip_lp : MemLp (farFieldFlip (s : SpaceTime → ℂ)) 2 volume := by
+      have hemb : MeasurableEmbedding swapST := swapST.toHomeomorph.measurableEmbedding
+      change eLpNorm (farFieldFlip (s : SpaceTime → ℂ)) 2 volume < ⊤
+      have hcomp : farFieldFlip (s : SpaceTime → ℂ) = (s : SpaceTime → ℂ) ∘ swapST := by
+        ext ς; rw [farFieldFlip_apply]; rfl
+      rw [hcomp, ← hemb.eLpNorm_map_measure, map_swapST_volume]
+      exact (s.memLp 2 volume).eLpNorm_lt_top
+    have hqmp : QuasiMeasurePreserving swapST volume volume :=
+      ⟨swapST.continuous.measurable.aemeasurable, by rw [map_swapST_volume]⟩
+    have hlhs_lp : farFieldFlipLp (s.toLp 2) = hflip_lp.toLp (farFieldFlip (s : SpaceTime →
+      ℂ)) := by
+      refine Lp.ext ?_
+      filter_upwards [coeFn_farFieldFlipLp (s.toLp 2),
+        hqmp.ae_eq_comp (s.coeFn_toLp 2 volume), hflip_lp.coeFn_toLp] with ς h1 h2 h3
+      rw [h1, h3, farFieldFlip_apply, farFieldFlip_apply]
+      exact h2
+    refine Lp.ext ?_
+    rw [hlhs_lp]
+    filter_upwards [hflip_int.coeFn_fourier_toLp hflip_lp,
+      coeFn_farFieldFlipLp (𝓕 (s.toLp 2)),
+      hqmp.ae_eq_comp (s.integrable.coeFn_fourier_toLp (s.memLp 2 volume))] with ξ h1 h2 h3
+    rw [h1, h2, farFieldFlip_apply, fourier_farFieldFlip]
+    exact h3.symm
+  exact congrArg (fun T : _ →L[ℂ] _ ↦ T ψ) heq
+
+/-- Pointwise a.e. Fourier transform of `farFieldFlipLp ψ` (Eq. 18):
+$(\mathcal{F}_{L^2} \psi^*)(\xi) = (\mathcal{F}_{L^2}\psi)(\mathrm{swapST}(\xi))$ a.e. -/
+theorem coeFn_fourier_farFieldFlipLp (ψ : Lp ℂ 2 (volume : Measure SpaceTime)) :
+    ⇑(𝓕 (farFieldFlipLp ψ) : Lp ℂ 2 (volume : Measure SpaceTime)) =ᵐ[volume]
+      fun ξ : SpaceTime ↦ (𝓕 ψ : Lp ℂ 2 (volume : Measure SpaceTime)) (swapST ξ) := by
+  rw [fourier_farFieldFlipLp]
+  filter_upwards [coeFn_farFieldFlipLp (𝓕 ψ)] with ξ hξ
+  rw [hξ, farFieldFlip_apply]
+
+private noncomputable def fourierModOp (τ : SpaceTime) :
+    Lp ℂ 2 (volume : Measure SpaceTime) →L[ℂ] Lp ℂ 2 (volume : Measure SpaceTime) :=
+  let w : SpaceTime → ℂ := fun ξ ↦ (𝐞 (-⟪τ, ξ⟫) : ℂ)
+  have hw_cont : Continuous w := by
+    change Continuous fun ξ : SpaceTime ↦ (𝐞 (-⟪τ, ξ⟫) : ℂ)
+    fun_prop
+  have hw_bdd : ∀ ξ : SpaceTime, ‖w ξ‖ ≤ 1 := fun ξ ↦ by
+    change ‖(𝐞 (-⟪τ, ξ⟫) : ℂ)‖ ≤ 1
+    simp
+  have hw_top : MemLp w ⊤ volume :=
+    memLp_top_of_bound hw_cont.aestronglyMeasurable 1 (Filter.Eventually.of_forall hw_bdd)
+  have hm : ∀ u : Lp ℂ 2 (volume : Measure SpaceTime), MemLp (w * ⇑u) 2 volume :=
+    fun u ↦ hw_top.mul (r := (2 : ℝ≥0∞)) (Lp.memLp u)
+  let modLM : Lp ℂ 2 (volume : Measure SpaceTime) →ₗ[ℂ] Lp ℂ 2 (volume : Measure SpaceTime) :=
+    { toFun := fun u ↦ (hm u).toLp (w * ⇑u)
+      map_add' := fun u v ↦ by
+        refine Lp.ext ?_
+        filter_upwards [(hm (u + v)).coeFn_toLp, (hm u).coeFn_toLp, (hm v).coeFn_toLp,
+          Lp.coeFn_add u v, Lp.coeFn_add ((hm u).toLp (w * ⇑u)) ((hm v).toLp (w * ⇑v))]
+          with ξ h1 h2 h3 h4 h5
+        rw [h1, h5, Pi.add_apply, h2, h3, Pi.mul_apply, Pi.mul_apply, Pi.mul_apply, h4,
+          Pi.add_apply, mul_add]
+      map_smul' := fun c u ↦ by
+        refine Lp.ext ?_
+        filter_upwards [(hm (c • u)).coeFn_toLp, (hm u).coeFn_toLp, Lp.coeFn_smul c u,
+          Lp.coeFn_smul c ((hm u).toLp (w * ⇑u))] with ξ h1 h2 h3 h4
+        rw [h1, RingHom.id_apply, h4, Pi.smul_apply, h2, Pi.mul_apply, Pi.mul_apply, h3,
+          Pi.smul_apply, smul_eq_mul, smul_eq_mul]
+        ring }
+  modLM.mkContinuous 1 fun u ↦ by
+    rw [one_mul, Lp.norm_def, Lp.norm_def]
+    refine ENNReal.toReal_mono (Lp.memLp u).eLpNorm_lt_top.ne ?_
+    refine (eLpNorm_congr_ae (hm u).coeFn_toLp).trans_le
+      (eLpNorm_mono_ae (hm u).aestronglyMeasurable ?_)
+    refine Filter.Eventually.of_forall fun ξ ↦ ?_
+    rw [Pi.mul_apply, norm_mul]
+    exact mul_le_of_le_one_left (norm_nonneg (u ξ)) (hw_bdd ξ)
+
+private lemma coeFn_fourierModOp (τ : SpaceTime) (u : Lp ℂ 2 (volume : Measure SpaceTime)) :
+    ⇑(fourierModOp τ u) =ᵐ[volume] fun ξ : SpaceTime ↦ (𝐞 (-⟪τ, ξ⟫) : ℂ) * u ξ := by
+  let w : SpaceTime → ℂ := fun ξ ↦ (𝐞 (-⟪τ, ξ⟫) : ℂ)
+  have hw_cont : Continuous w := by
+    change Continuous fun ξ : SpaceTime ↦ (𝐞 (-⟪τ, ξ⟫) : ℂ)
+    fun_prop
+  have hw_bdd : ∀ ξ : SpaceTime, ‖w ξ‖ ≤ 1 := fun ξ ↦ by
+    change ‖(𝐞 (-⟪τ, ξ⟫) : ℂ)‖ ≤ 1
+    simp
+  have hw_top : MemLp w ⊤ volume :=
+    memLp_top_of_bound hw_cont.aestronglyMeasurable 1 (Filter.Eventually.of_forall hw_bdd)
+  exact (hw_top.mul (r := (2 : ℝ≥0∞)) (Lp.memLp u)).coeFn_toLp
+
+private lemma fourier_boostletAtomLp_schwartz
+    {a : ℝ} (ha : 0 < a) (θ : ℝ) (τ : SpaceTime) (s : SchwartzMap SpaceTime ℂ) :
+    (𝓕 (boostletAtomLp (s.toLp 2) ha θ τ) : Lp ℂ 2 volume) =
+      fourierModOp τ (boostletUnitary ⟨a⁻¹, inv_pos.mpr ha, -θ, 0⟩ (𝓕 (s.toLp 2))) := by
+  let g_inv : BoostletGroup := ⟨a⁻¹, inv_pos.mpr ha, -θ, 0⟩
+  let E_aff : SpaceTime ≃ₜ SpaceTime :=
+    (Homeomorph.subRight τ).trans
+      (dilationBoostCLE a⁻¹ (inv_ne_zero ha.ne') (-θ)).toHomeomorph
+  have hmap_aff : Measure.map E_aff (volume : Measure SpaceTime) =
+      ENNReal.ofReal (a ^ 2) • (volume : Measure SpaceTime) := by
+    have hcomp_e : (⇑E_aff : SpaceTime → SpaceTime) =
+        (⇑(dilationBoostCLE a⁻¹ (inv_ne_zero ha.ne') (-θ))) ∘
+          (fun ς : SpaceTime ↦ ς + (-τ)) := by
+      ext ς : 1
+      simp [E_aff, sub_eq_add_neg]
+    let Ainv := dilationBoostCLE a⁻¹ (inv_ne_zero ha.ne') (-θ)
+    have hdet : LinearMap.det (Ainv : SpaceTime →ₗ[ℝ] SpaceTime) ≠ 0 :=
+      (LinearEquiv.isUnit_det' Ainv.toLinearEquiv).ne_zero
+    have hmap := Measure.map_linearMap_addHaar_eq_smul_addHaar (volume : Measure SpaceTime) hdet
+    simp only [LinearEquiv.coe_coe, ContinuousLinearEquiv.coe_toLinearEquiv] at hmap
+    rw [hcomp_e, ← Measure.map_map Ainv.continuous.measurable (measurable_add_const (-τ)),
+      (measurePreserving_add_right (volume : Measure SpaceTime) (-τ)).map_eq, hmap]
+    congr 2
+    change |(LinearMap.det Ainv.toLinearEquiv.toLinearMap)⁻¹| = a ^ 2
+    rw [det_dilationBoostCLE, abs_of_pos (inv_pos.mpr (sq_pos_of_pos (inv_pos.mpr ha))),
+      inv_pow, inv_inv]
+  have hqmp_aff : QuasiMeasurePreserving E_aff volume volume :=
+    ⟨E_aff.measurable.aemeasurable,
+      by rw [hmap_aff]; exact Measure.AbsolutelyContinuous.rfl.smul_left _⟩
+  have hae_atom : ⇑(boostletAtomLp (s.toLp 2) ha θ τ) =ᵐ[volume]
+      boostletAtom (s : SpaceTime → ℂ) a θ τ := by
+    rw [boostletAtomLp_def]
+    filter_upwards [coeFn_boostletUnitary ⟨a, ha, θ, τ⟩ (s.toLp 2),
+      hqmp_aff.ae_eq_comp (s.coeFn_toLp 2 volume)] with ς h1 h2
+    rw [h1, boostletAtom_apply, boostletAtom_apply]
+    have hE : matAction (dilationBoostMatrix a⁻¹ (-θ)) (ς - τ) = E_aff ς := rfl
+    have h2' : ((s.toLp 2 : Lp ℂ 2 volume) : SpaceTime → ℂ) (E_aff ς) = s (E_aff ς) := h2
+    rw [hE, h2']
+  have hatom_int : Integrable (boostletAtom (s : SpaceTime → ℂ) a θ τ) volume := by
+    have hcomp : boostletAtom (s : SpaceTime → ℂ) a θ τ =
+        fun ς ↦ ((a : ℂ)⁻¹) * ((s : SpaceTime → ℂ) ∘ E_aff) ς := by
+      ext ς
+      rw [boostletAtom_apply]
+      rfl
+    rw [hcomp]
+    refine Integrable.const_mul ?_ _
+    rw [← E_aff.measurableEmbedding.integrable_map_iff, hmap_aff]
+    exact s.integrable.smul_measure ENNReal.ofReal_ne_top
+  have hatom_lp : MemLp (boostletAtom (s : SpaceTime → ℂ) a θ τ) 2 volume := by
+    have hcomp : boostletAtom (s : SpaceTime → ℂ) a θ τ =
+        fun ς ↦ ((a : ℂ)⁻¹) * ((s : SpaceTime → ℂ) ∘ E_aff) ς := by
+      ext ς; rw [boostletAtom_apply]; rfl
+    rw [hcomp]
+    refine MemLp.const_mul ?_ _
+    rw [← E_aff.measurableEmbedding.memLp_map_measure_iff, hmap_aff]
+    exact (s.memLp 2 volume).smul_measure ENNReal.ofReal_ne_top
+  have hlhs_eq : boostletAtomLp (s.toLp 2) ha θ τ =
+      hatom_lp.toLp (boostletAtom (s : SpaceTime → ℂ) a θ τ) :=
+    Lp.ext (hae_atom.trans hatom_lp.coeFn_toLp.symm)
+  let A := dilationBoostCLE a ha.ne' θ
+  have hA_map : Measure.map A (volume : Measure SpaceTime) =
+      ENNReal.ofReal ((a⁻¹) ^ 2) • (volume : Measure SpaceTime) := by
+    have hdet : LinearMap.det (A : SpaceTime →ₗ[ℝ] SpaceTime) ≠ 0 :=
+      (LinearEquiv.isUnit_det' A.toLinearEquiv).ne_zero
+    have hmap := Measure.map_linearMap_addHaar_eq_smul_addHaar (volume : Measure SpaceTime) hdet
+    simp only [LinearEquiv.coe_coe, ContinuousLinearEquiv.coe_toLinearEquiv] at hmap
+    change Measure.map (⇑A) (volume : Measure SpaceTime) = _
+    rw [hmap]
+    congr 2
+    change |(LinearMap.det A.toLinearEquiv.toLinearMap)⁻¹| = (a⁻¹) ^ 2
+    rw [det_dilationBoostCLE, abs_of_pos (inv_pos.mpr (sq_pos_of_pos ha)), inv_pow]
+  have hqmp_A : QuasiMeasurePreserving A volume volume :=
+    ⟨A.continuous.measurable.aemeasurable,
+      by rw [hA_map]; exact Measure.AbsolutelyContinuous.rfl.smul_left _⟩
+  refine Lp.ext ?_
+  rw [hlhs_eq]
+  have hmat_inv : ∀ ξ : SpaceTime,
+      matAction (dilationBoostMatrix g_inv.a⁻¹ (-g_inv.θ)) (ξ - g_inv.τ) =
+        matAction (dilationBoostMatrix a θ)ᵀ ξ := by
+    intro ξ
+    simp only [g_inv, inv_inv, neg_neg, sub_zero, dilationBoostMatrix_transpose]
+  filter_upwards [hatom_int.coeFn_fourier_toLp hatom_lp,
+    coeFn_fourierModOp τ (boostletUnitary g_inv (𝓕 (s.toLp 2))),
+    coeFn_boostletUnitary g_inv (𝓕 (s.toLp 2)),
+    hqmp_A.ae_eq_comp (s.integrable.coeFn_fourier_toLp (s.memLp 2 volume))] with ξ h1 h2 h3 h4
+  have h4' : (𝓕 (s.toLp 2) : Lp ℂ 2 volume) (A ξ) = 𝓕 (s : SpaceTime → ℂ) (A ξ) := h4
+  have hA_eq : A ξ = matAction (dilationBoostMatrix a θ)ᵀ ξ := by
+    rw [dilationBoostMatrix_transpose]; rfl
+  rw [h1, fourier_boostletAtom (s : SpaceTime → ℂ) ha θ τ ξ, h2, h3, boostletAtom_apply,
+    hmat_inv, ← hA_eq, h4']
+  simp only [g_inv, Complex.ofReal_inv, inv_inv]
+  ring
+
+/-- Pointwise a.e. $L^2$ Fourier transform of a boostlet atom (Eq. 17):
+$(\mathcal{F}_{L^2} \psi_{a,\theta,\tau})(\xi) =
+a e^{-2\pi i \tau^\top \xi} (\mathcal{F}_{L^2}\psi)(M_{a,\theta}^\top \xi)$ a.e. -/
+theorem coeFn_fourier_boostletAtomLp (ψ : Lp ℂ 2 (volume : Measure SpaceTime))
+    {a : ℝ} (ha : 0 < a) (θ : ℝ) (τ : SpaceTime) :
+    ⇑(𝓕 (boostletAtomLp ψ ha θ τ) : Lp ℂ 2 (volume : Measure SpaceTime)) =ᵐ[volume]
+      fun ξ : SpaceTime ↦
+        (a : ℂ) * (𝐞 (-⟪τ, ξ⟫) : ℂ) *
+          (𝓕 ψ : Lp ℂ 2 (volume : Measure SpaceTime)) (matAction (dilationBoostMatrix a θ)ᵀ ξ) := by
+  let g_inv : BoostletGroup := ⟨a⁻¹, inv_pos.mpr ha, -θ, 0⟩
+  let T₁ : Lp ℂ 2 (volume : Measure SpaceTime) →L[ℂ] Lp ℂ 2 (volume : Measure SpaceTime) :=
+    (Lp.fourierTransformₗᵢ SpaceTime ℂ).toContinuousLinearEquiv.toContinuousLinearMap.comp
+      (boostletUnitary ⟨a, ha, θ, τ⟩).toContinuousLinearEquiv.toContinuousLinearMap
+  let T₂ : Lp ℂ 2 (volume : Measure SpaceTime) →L[ℂ] Lp ℂ 2 (volume : Measure SpaceTime) :=
+    (fourierModOp τ).comp
+      ((boostletUnitary g_inv).toContinuousLinearEquiv.toContinuousLinearMap.comp
+        (Lp.fourierTransformₗᵢ SpaceTime ℂ).toContinuousLinearEquiv.toContinuousLinearMap)
+  have hdense : DenseRange (SchwartzMap.toLpCLM ℂ (E := SpaceTime) ℂ 2 volume) :=
+    SchwartzMap.denseRange_toLpCLM ENNReal.ofNat_ne_top
+  have heq : T₁ = T₂ := ContinuousLinearMap.ext (congr_fun
+    (hdense.equalizer T₁.continuous T₂.continuous
+      (funext fun s ↦ fourier_boostletAtomLp_schwartz ha θ τ s)))
+  have heq_ψ : (𝓕 (boostletAtomLp ψ ha θ τ) : Lp ℂ 2 volume) =
+      fourierModOp τ (boostletUnitary g_inv (𝓕 ψ)) :=
+    congrArg (fun T : _ →L[ℂ] _ ↦ T ψ) heq
+  rw [heq_ψ]
+  have hmat_inv : ∀ ξ : SpaceTime,
+      matAction (dilationBoostMatrix g_inv.a⁻¹ (-g_inv.θ)) (ξ - g_inv.τ) =
+        matAction (dilationBoostMatrix a θ)ᵀ ξ := by
+    intro ξ
+    simp only [g_inv, inv_inv, neg_neg, sub_zero, dilationBoostMatrix_transpose]
+  filter_upwards [coeFn_fourierModOp τ (boostletUnitary g_inv (𝓕 ψ)),
+    coeFn_boostletUnitary g_inv (𝓕 ψ)] with ξ h1 h2
+  rw [h1, h2, boostletAtom_apply, hmat_inv]
+  simp only [g_inv, Complex.ofReal_inv, inv_inv]
+  ring
+
+/-- Pointwise a.e. $L^2$ Fourier transform of a far-field boostlet atom (Eq. 18):
+$(\mathcal{F}_{L^2} \psi_{a,\theta,\tau}^*)(\xi) =
+a e^{-2\pi i \tau^\top \xi} (\mathcal{F}_{L^2}\psi)(\mathrm{swapST}(M_{a,\theta}^\top \xi))$ a.e. -/
+theorem coeFn_fourier_farFieldBoostletAtomLp (ψ : Lp ℂ 2 (volume : Measure SpaceTime))
+    {a : ℝ} (ha : 0 < a) (θ : ℝ) (τ : SpaceTime) :
+    ⇑(𝓕 (farFieldBoostletAtomLp ψ ha θ τ) : Lp ℂ 2 (volume : Measure SpaceTime)) =ᵐ[volume]
+      fun ξ : SpaceTime ↦
+        (a : ℂ) * (𝐞 (-⟪τ, ξ⟫) : ℂ) *
+          (𝓕 (farFieldFlipLp ψ) : Lp ℂ 2 (volume : Measure SpaceTime))
+            (matAction (dilationBoostMatrix a θ)ᵀ ξ) := by
+  rw [farFieldBoostletAtomLp_def, ← boostletAtomLp_def]
+  exact coeFn_fourier_boostletAtomLp (farFieldFlipLp ψ) ha θ τ
 
 end Papers.arxiv_2403_11362

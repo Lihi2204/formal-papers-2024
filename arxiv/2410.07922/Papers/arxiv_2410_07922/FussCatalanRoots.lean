@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. R. Mane, "Solutions for $k$-generalized
-   Fibonacci numbers using Fuss-Catalan numbers", arXiv:2410.07922 (v1),
-   https://arxiv.org/abs/2410.07922v1. Original paper copyright (c) 2025 the author(s), licensed
+   Fibonacci numbers using Fuss-Catalan numbers", arXiv:2410.07922 (v4),
+   https://arxiv.org/abs/2410.07922v4. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecificLimits.Basic
 
 This module completes the analytic root verification and localization bounds in Section 2 of
 S. R. Mane, *Solutions for $k$-generalized Fibonacci numbers using Fuss-Catalan numbers*
-(`arXiv:2410.07922v1`):
+(`arXiv:2410.07922v4`):
 
 * Two-sided bounds $2 - 2^{1-k} < \zeta_0 < 2 - 2^{-k}$ on the principal root (`principalRoot k`).
 * Evaluation of the Lagrange inversion series at $2^{-(k+1)}$ and $e^{2\pi i j / k} / 2^{(k+1)/k}$
@@ -241,7 +241,7 @@ private lemma principalRoot_eq_two_mul_one_sub {k : ℕ} (hk : 2 ≤ k) :
     ring
   rw [hterm, tsum_mul_left]; ring
 
-/-- Principal root location bounds (eq. (3.3) of `arXiv:2410.07922v1`):
+/-- Principal root location bounds (eq. (3.3) of `arXiv:2410.07922v4`):
 $2 - 2^{1-k} < \zeta_0 < 2 - 2^{-k}$ for every $k \ge 2$. -/
 theorem principalRoot_bounds {k : ℕ} (hk : 2 ≤ k) :
     2 - 1 / (2 : ℝ) ^ (k - 1) < principalRoot k ∧ principalRoot k < 2 - 1 / (2 : ℝ) ^ k := by
@@ -572,7 +572,7 @@ theorem secondaryRoot_zero_eq_one {k : ℕ} (hk : 2 ≤ k) :
   rw [hsec0, hgr_eq_one, Complex.ofReal_one]
 
 /-- Strict unit-disk upper bound $\|\zeta_j\| < 1$ for every secondary root $1 \le j \le k - 1$
-and $k \ge 2$ (eq. (3.4) of `arXiv:2410.07922v1`). -/
+and $k \ge 2$ (eq. (3.4) of `arXiv:2410.07922v4`). -/
 theorem norm_secondaryRoot_lt_one {k j : ℕ} (hk : 2 ≤ k) (hj0 : 1 ≤ j) (hjk : j < k) :
     ‖secondaryRoot k j‖ < 1 := by
   let t : ℂ := Complex.exp (2 * Real.pi * Complex.I * (j : ℂ) / (k : ℂ)) /

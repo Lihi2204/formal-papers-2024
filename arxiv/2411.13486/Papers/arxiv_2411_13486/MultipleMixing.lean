@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Valery V. Ryzhikov,
 "Around Krygin-Atkinson, Shneiberg theorems, the recurrence with zero integrals",
-arXiv:2411.13486 (v1), https://arxiv.org/abs/2411.13486.
+arXiv:2411.13486 (v2), https://arxiv.org/abs/2411.13486.
 Original paper copyright (c) 2024 Valery V. Ryzhikov, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -19,7 +19,7 @@ import Mathlib.MeasureTheory.Constructions.Pi
 
 This module defines mixing of multiplicity $k$ (`IsMultipleMixing k S μ`) for Section 3,
 Theorem (\cite{97},\cite{23}) of Valery V. Ryzhikov, *Around Krygin-Atkinson, Shneiberg theorems,
-the recurrence with zero integrals* (`arXiv:2411.13486v1`), proves its basic API (order-0
+the recurrence with zero integrals* (`arXiv:2411.13486v2`), proves its basic API (order-0
 characterization, equivalence with `IsStronglyMixing` at multiplicity `k = 1`, downward
 monotonicity in `k`, and preservation under measure-preserving semiconjugacies), and verifies on
 a concrete non-vacuity witness that the two-sided i.i.d. shift `coordShift (· + (1 : ℤ))` is
@@ -42,7 +42,7 @@ mixing of every multiplicity `k : ℕ`.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2411.13486v1`), Section 3:
+Corresponds to `main.tex` (`arXiv:2411.13486v2`), Section 3:
 - Mixing of multiplicity $k$ (`main.tex` line 179; Russian line 396):
   `IsMultipleMixing`, `isMultipleMixing_def`, `isMultipleMixing_iff`,
   `isMultipleMixing_prob_iff`, `isMultipleMixing_one_iff_isStronglyMixing`,

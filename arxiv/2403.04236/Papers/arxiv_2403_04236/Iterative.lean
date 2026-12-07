@@ -20,28 +20,30 @@ import TauCeti.MeasureTheory.Integral.Bochner.CauchySchwarz
 /-!
 # Iterative Regularized DeepIV: Bias, Quadratic Recursion, and End-to-End Rates
 Finite-sample convergence theory for iterative Regularized DeepIV (RDIV) under conditional MLE and
-$\chi^2$-MLE Stage-1 density estimators from Section 7, Appendix B.3, Appendix F, and Appendix H of
+$\chi^2$-MLE Stage-1 density estimators from Section 9, Appendix B.3, Appendix F, and Appendix H of
 Li, Lan, Syrgkanis, Wang, and Uehara (`arXiv:2403.04236v1`).
 ## Main declarations and source correspondence
 Corresponds to `Sections/{method,appdx}.tex`:
-- **Iterated Tikhonov bias (Lemma H.3, )**: `iterated_tikhonov_bias`.
+- **Iterated Tikhonov bias (Lemma 31)**: `iterated_tikhonov_bias`.
 - **Difference class & algebraic recursion helpers**: `fnDiffClass` (`_def`, `mem_fnDiffClass_iff`),
   `hasCountablePointwiseDense_fnDiffClass`, `isCriticalRadius_fnDiffClass_of_convex`,
   `iter_penalty_cross_eq`, `unroll_geometric_recursion`, `IsEmpIterTikhonovSeq.mem`.
-- **Iterated Stage-2 quadratic recursion (Lemma F.1, )**:
+- **Iterated Stage-2 quadratic recursion (Lemma 23)**:
   `iterQuadConst` (`_def`), `iterated_quadratic_recursion`.
-- **Iterative RDIV with conditional MLE (Theorem 7.1, )**:
+- **Iterative RDIV with conditional MLE (Theorem 14)**:
   `iterMleConst` (`_def`), `iterated_rdiv_mle_rate`, `iterated_rdiv_mle_tuned_rate`,
   `iterated_rdiv_mle_tuned_rate_of_le_two_mul`.
-- **Iterative RDIV with $\chi^2$-MLE (Theorem B.5 & Remark B.6, )**:
+- **Iterative RDIV with $\chi^2$-MLE (Theorem 19 & Remark 20)**:
   `iterChi2Const` (`_def`), `iterated_rdiv_chi2MLE_rate`, `iterated_rdiv_chi2MLE_tuned_rate`,
   `iterated_rdiv_chi2MLE_tuned_rate_of_le_two_mul`.
 ## Formalization notes
-Theorem B.5 in `arXiv:2403.04236v1` prints the unsquared $L_2$ norm on the left-hand side while the
-proof in Appendix F (`Sections/appdx.tex:462`) establishes the squared-norm bound
-$\|\hat h_M - h_0\|_2^2 \le O(16^{2M} \delta_n^{2\min(\beta, 2M)/(2 + (2-\gamma)\min(\beta, 2M))})$.
-The formalization proves the exact squared-norm inequality established by the proof. See
-`Papers/arxiv_2403_04236/README.md`.
+1. Theorem 19 in `arXiv:2403.04236v1` prints the unsquared $L_2$ norm on the left-hand side
+   while the proof in Appendix F (`Sections/appdx.tex:462`) proves the squared-norm bound
+   $\|\hat h_M - h_0\|_2^2 \le O(16^{2M} \delta_n^{2\min(\beta,2M)/(2+(2-\gamma)\min(\beta,2M))})$.
+   The formalization proves the exact squared-norm inequality established by the proof. See
+   `Papers/arxiv_2403_04236/README.md`.
+2. End-to-end two-stage theorems assume joint measurability `hgHat_meas` of the Stage-1 estimator
+   `gHat`, establishing both `1 - tail ≤ P.real G` and `P.real Gᶜ ≤ tail` directly.
 -/
 public section
 noncomputable section
@@ -382,46 +384,6 @@ private lemma l2Norm_comp_mp {Ω β : Type*} [MeasurableSpace Ω] [MeasurableSpa
     {g : β → ℝ} (hg : Measurable g) : l2Norm P (g ∘ φ) = l2Norm Q g := by
   rw [l2Norm_def, l2Norm_def, ← hmp.map_eq,
     integral_map hmp.measurable.aemeasurable (hg.pow_const 2).aestronglyMeasurable]; rfl
-private lemma forall_dense_iff_of_lip {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
-    [IsProbabilityMeasure μ] {n : ℕ} (ω : Fin n → Ω) {ℱ 𝒟 : Set (Ω → ℝ)} (hsub : 𝒟 ⊆ ℱ)
-    (hlim : ∀ f ∈ ℱ, ∃ u : ℕ → Ω → ℝ, (∀ j, u j ∈ 𝒟) ∧ ∀ x, Tendsto (fun j ↦ u j x) atTop (𝓝 (f x)))
-    (hmeas : ∀ f ∈ ℱ, Measurable f) {B L δ c : ℝ} (hL : 0 < L)
-    (hbdd : ∀ f ∈ ℱ, ∀ x, |f x| ≤ B) {f₀ : Ω → ℝ} (hf₀ : f₀ ∈ ℱ) {ℓ : Ω → ℝ → ℝ}
-    (hℓ_lip : ∀ x u v, |ℓ x u - ℓ x v| ≤ L * |u - v|)
-    (hℓf_m : ∀ f ∈ ℱ, Measurable (fun x ↦ ℓ x (f x))) :
-    (∀ f ∈ ℱ, |empiricalExpectation ω (fun x ↦ ℓ x (f x) - ℓ x (f₀ x)) -
-        ∫ x, (ℓ x (f x) - ℓ x (f₀ x)) ∂μ| ≤ c * (δ * l2Norm μ (f - f₀) + δ ^ 2)) ↔
-      (∀ f ∈ 𝒟, |empiricalExpectation ω (fun x ↦ ℓ x (f x) - ℓ x (f₀ x)) -
-        ∫ x, (ℓ x (f x) - ℓ x (f₀ x)) ∂μ| ≤ c * (δ * l2Norm μ (f - f₀) + δ ^ 2)) := by
-  refine ⟨fun hω f hf ↦ hω f (hsub hf), fun hω f hf ↦ ?_⟩; obtain ⟨u, hu, hu_lim⟩ := hlim f hf
-  have hℓ_lim : ∀ x, Tendsto (fun k ↦ ℓ x (u k x) - ℓ x (f₀ x)) atTop
-      (𝓝 (ℓ x (f x) - ℓ x (f₀ x))) := fun x ↦ tendsto_iff_norm_sub_tendsto_zero.mpr <|
-    squeeze_zero (g := fun k ↦ L * |u k x - f x|) (fun _ ↦ norm_nonneg _) (fun k ↦ by
-      rw [Real.norm_eq_abs, sub_sub_sub_cancel_right]; exact hℓ_lip x (u k x) (f x))
-      (by simpa [sub_self] using ((hu_lim x).sub (tendsto_const_nhds (x := f x))).abs.const_mul L)
-  have hemp_lim : Tendsto (fun k ↦ empiricalExpectation ω (fun x ↦ ℓ x (u k x) - ℓ x (f₀ x)))
-      atTop (𝓝 (empiricalExpectation ω (fun x ↦ ℓ x (f x) - ℓ x (f₀ x)))) := by
-    simp_rw [empiricalExpectation_def]
-    exact tendsto_const_nhds.mul (tendsto_finsetSum Finset.univ fun i _ ↦ hℓ_lim (ω i))
-  have hint_lim := tendsto_integral_of_dominated_convergence (μ := μ) (fun _ ↦ L * (2 * B))
-    (fun k ↦ ((hℓf_m _ (hsub (hu k))).sub (hℓf_m f₀ hf₀)).aestronglyMeasurable) (integrable_const _)
-    (fun k ↦ ae_of_all μ fun x ↦ by
-      rw [Real.norm_eq_abs]; exact (hℓ_lip x _ _).trans (mul_le_mul_of_nonneg_left
-        (by linarith [abs_sub (u k x) (f₀ x), hbdd _ (hsub (hu k)) x, hbdd f₀ hf₀ x]) hL.le))
-    (ae_of_all μ hℓ_lim)
-  have hl2_lim : Tendsto (fun k ↦ l2Norm μ (u k - f₀)) atTop (𝓝 (l2Norm μ (f - f₀))) :=
-    Real.continuous_sqrt.continuousAt.tendsto.comp <|
-      tendsto_integral_of_dominated_convergence (fun _ ↦ (2 * B) ^ 2)
-        (fun k ↦ (((hmeas _ (hsub (hu k))).sub (hmeas f₀ hf₀)).pow_const 2).aestronglyMeasurable)
-        (integrable_const _) (fun k ↦ ae_of_all μ fun x ↦ by
-          rw [Real.norm_of_nonneg (sq_nonneg _), ← sq_abs]
-          exact pow_le_pow_left₀ (abs_nonneg _) (by
-            dsimp only [Pi.sub_apply]
-            linarith [abs_sub (u k x) (f₀ x), hbdd _ (hsub (hu k)) x, hbdd f₀ hf₀ x]) 2)
-        (ae_of_all μ fun x ↦ ((hu_lim x).sub tendsto_const_nhds).pow 2)
-  exact le_of_tendsto_of_tendsto (hemp_lim.sub hint_lim).abs
-    (((hl2_lim.const_mul δ).add tendsto_const_nhds).const_mul c)
-    (Eventually.of_forall fun k ↦ hω (u k) (hu k))
 private def lipschitzGoodEvent {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) (n : ℕ)
     (ℱ : Set (Ω → ℝ)) (L δ : ℝ) (f₀ : Ω → ℝ) (ℓ : Ω → ℝ → ℝ) : Set (Fin n → Ω) :=
   { ω | ∀ f ∈ ℱ, |empiricalExpectation ω (fun x ↦ ℓ x (f x) - ℓ x (f₀ x)) -
@@ -448,12 +410,11 @@ private lemma lipschitz_good_comp_mp {Ω β : Type*} [MeasurableSpace Ω] [Measu
     (hsep : HasCountablePointwiseDense 𝒢) (hmeas : ∀ g ∈ 𝒢, Measurable g) {B L δ : ℝ} (hB : 0 < B)
     (hL : 0 < L) (hbdd : ∀ g ∈ 𝒢, ∀ y, |g y| ≤ B) {g₀ : β → ℝ} (hg₀ : g₀ ∈ 𝒢) {ℓ : Ω → ℝ → ℝ}
     (hℓ_meas : ∀ u, Measurable (fun x ↦ ℓ x u)) (hℓ_lip : ∀ x u v, |ℓ x u - ℓ x v| ≤ L * |u - v|)
-    (hℓf_m : ∀ g ∈ 𝒢, Measurable (fun x ↦ ℓ x (g (φ x)))) (hcrit : IsCriticalRadius Q n 𝒢 δ)
-    (hnδ : 2 * Real.log (2 + B / δ) ≤ (n : ℝ) * δ ^ 2) :
-    MeasurableSet (lipschitzGoodEvent P n ((fun g : β → ℝ ↦ g ∘ φ) '' 𝒢) L δ (g₀ ∘ φ) ℓ) ∧
-      (Measure.pi fun _ : Fin n ↦ P).real
-          (lipschitzGoodEvent P n ((fun g : β → ℝ ↦ g ∘ φ) '' 𝒢) L δ (g₀ ∘ φ) ℓ)ᶜ ≤
-        2 * Real.exp (-(1 / 40 : ℝ) * (n : ℝ) * δ ^ 2 / (1 + B)) := by
+    (hcrit : IsCriticalRadius Q n 𝒢 δ) (hnδ : 2 * Real.log (2 + B / δ) ≤ (n : ℝ) * δ ^ 2)
+    (hGm : MeasurableSet (lipschitzGoodEvent P n ((fun g : β → ℝ ↦ g ∘ φ) '' 𝒢) L δ (g₀ ∘ φ) ℓ)) :
+    (Measure.pi fun _ : Fin n ↦ P).real
+        (lipschitzGoodEvent P n ((fun g : β → ℝ ↦ g ∘ φ) '' 𝒢) L δ (g₀ ∘ φ) ℓ)ᶜ ≤
+      2 * Real.exp (-(1 / 40 : ℝ) * (n : ℝ) * δ ^ 2 / (1 + B)) := by
   obtain ⟨𝒟, hsub, hcnt, hlim⟩ := id hsep
   have hsep' : HasCountablePointwiseDense ((fun g : β → ℝ ↦ g ∘ φ) '' 𝒢) :=
     ⟨(fun g : β → ℝ ↦ g ∘ φ) '' 𝒟, image_mono hsub, hcnt.image _, by
@@ -463,8 +424,6 @@ private lemma lipschitz_good_comp_mp {Ω β : Type*} [MeasurableSpace Ω] [Measu
     rintro _ ⟨g, hg, rfl⟩; exact (hmeas g hg).comp hmp.measurable
   have hb' : ∀ f ∈ (fun g : β → ℝ ↦ g ∘ φ) '' 𝒢, ∀ x, |f x| ≤ B := by
     rintro _ ⟨g, hg, rfl⟩ x; exact hbdd g hg (φ x)
-  have hℓf' : ∀ f ∈ (fun g : β → ℝ ↦ g ∘ φ) '' 𝒢, Measurable (fun x ↦ ℓ x (f x)) := by
-    rintro _ ⟨g, hg, rfl⟩; exact hℓf_m g hg
   have hcrit' : IsCriticalRadius P n ((fun g : β → ℝ ↦ g ∘ φ) '' 𝒢) δ := by
     refine ⟨hcrit.1, ?_⟩; let S : Set (β → ℝ) := { g ∈ symmStarHull 𝒢 | l2Norm Q g ≤ δ }
     have hsymm : symmStarHull ((fun g : β → ℝ ↦ g ∘ φ) '' 𝒢) =
@@ -500,24 +459,78 @@ private lemma lipschitz_good_comp_mp {Ω β : Type*} [MeasurableSpace Ω] [Measu
         simp only [absEmpiricalRademacherComplexity_def, Set.image_image]; rfl]
     rw [← integral_map hmp_pi.measurable.aemeasurable hrad_m.aestronglyMeasurable, hmp_pi.map_eq]
     exact hcrit.2
-  obtain ⟨𝒟', hsub', hcnt', hlim'⟩ := id hsep'
-  have hGm : MeasurableSet (lipschitzGoodEvent P n ((fun g : β → ℝ ↦ g ∘ φ) '' 𝒢) L δ
-      (g₀ ∘ φ) ℓ) := by
-    rw [show lipschitzGoodEvent P n ((fun g : β → ℝ ↦ g ∘ φ) '' 𝒢) L δ (g₀ ∘ φ) ℓ =
-        ⋂ f ∈ 𝒟', { ω : Fin n → Ω |
-          |empiricalExpectation ω (fun x ↦ ℓ x (f x) - ℓ x (g₀ (φ x))) -
-            ∫ x, (ℓ x (f x) - ℓ x (g₀ (φ x))) ∂P| ≤ 32 * L * (δ * l2Norm P (f - g₀ ∘ φ) + δ ^ 2) }
-      by ext ω; simp only [lipschitzGoodEvent, mem_ofPred_eq, mem_iInter]
-         exact forall_dense_iff_of_lip P ω hsub' hlim' hm' hL hb' (mem_image_of_mem _ hg₀)
-           hℓ_lip hℓf']
-    exact MeasurableSet.biInter hcnt' fun f hf ↦ measurableSet_le
-      (continuous_abs.measurable.comp ((measurable_empiricalExpectation
-        ((hℓf' f (hsub' hf)).sub (hℓf_m g₀ hg₀))).sub measurable_const)) measurable_const
-  refine ⟨hGm, ?_⟩; rw [probReal_compl_eq_one_sub hGm]
+  rw [probReal_compl_eq_one_sub hGm]
   have hc := (localized_lipschitz_concentration P hn hsep' hm' hB hb' (mem_image_of_mem _ hg₀)
     hℓ_meas hL hℓ_lip hcrit' hnδ).trans
     (measureReal_mono (μ := Measure.pi fun _ : Fin n ↦ P) (fun _ h ↦ h) (measure_ne_top _ _))
   dsimp only [lipschitzGoodEvent] at *; linarith [hc]
+private lemma measurable_iterZ_loss {C_Y C_H : ℝ} :
+    Measurable (fun q : (𝒳 × ℝ × 𝒵) × ℝ ↦ (clipIter C_Y q.1.2.1 - clipIter C_H q.2) ^ 2) :=
+  (((measurable_clipIter C_Y).comp ((measurable_fst.comp measurable_snd).comp measurable_fst)).sub
+    ((measurable_clipIter C_H).comp measurable_snd)).pow_const 2
+private lemma measurable_iterX_loss {C_H : ℝ} {s₀ : 𝒳 → ℝ} (hs₀ : Measurable s₀) :
+    Measurable (fun q : (𝒳 × ℝ × 𝒵) × ℝ ↦ (s₀ q.1.1 - clipIter C_H q.2) ^ 2) :=
+  ((hs₀.comp (measurable_fst.comp measurable_fst)).sub
+    ((measurable_clipIter C_H).comp measurable_snd)).pow_const 2
+private lemma iterStageTwoGood_joint_meas {Θ : Type*} [MeasurableSpace Θ]
+    (μX : Measure 𝒳) (PXYZ : Measure (𝒳 × ℝ × 𝒵)) [IsFiniteMeasure μX]
+    [IsProbabilityMeasure PXYZ] (gHat : Θ → 𝒳 → 𝒵 → ℝ)
+    (hgHat_meas : Measurable (fun p : Θ × 𝒳 × 𝒵 ↦ gHat p.1 p.2.1 p.2.2))
+    (hgHat_dens : ∀ θ, IsCondDensity μX (gHat θ)) {C_Y C_H δ_H : ℝ} (hCY : 0 ≤ C_Y)
+    (hCH : 0 < C_H) {n M : ℕ} {ℋ : Set (𝒳 → ℝ)} (hsep : HasCountablePointwiseDense ℋ)
+    (hmeas : ∀ h ∈ ℋ, Measurable h) (hbdd : ∀ h ∈ ℋ, ∀ x, |h x| ≤ C_H)
+    {hStarFn : ℕ → 𝒳 → ℝ} (hhStar_mem : ∀ k ≤ M, hStarFn k ∈ ℋ) :
+    (∀ k : Fin M, MeasurableSet { p : Θ × (Fin n → 𝒳 × ℝ × 𝒵) |
+      p.2 ∈ iterGoodZ μX PXYZ (gHat p.1) ℋ C_Y C_H δ_H (hStarFn (k.1 + 1)) }) ∧
+    (∀ k : Fin M, ∀ {s₀ : 𝒳 → ℝ}, s₀ ∈ ℋ →
+      MeasurableSet (iterGoodX PXYZ ℋ C_H δ_H (hStarFn (k.1 + 1)) s₀ (n := n))) ∧
+    MeasurableSet { p : Θ × (Fin n → 𝒳 × ℝ × 𝒵) |
+      p.2 ∈ iterStageTwoGood μX PXYZ (gHat p.1) ℋ C_Y C_H δ_H M hStarFn } := by
+  obtain ⟨𝒟, hsub, hcnt, hlim⟩ := hsep; have : Countable 𝒟 := hcnt.to_subtype
+  have hZ : ∀ k : Fin M, MeasurableSet { p : Θ × (Fin n → 𝒳 × ℝ × 𝒵) |
+      p.2 ∈ iterGoodZ μX PXYZ (gHat p.1) ℋ C_Y C_H δ_H (hStarFn (k.1 + 1)) } := fun k ↦ by
+    have h0 := measurableSet_joint_condExp_lipschitz_good μX PXYZ gHat hgHat_meas hgHat_dens
+      (fun _ ↦ ℋ) (fun _ (i : 𝒟) ↦ i.1) (fun _ ↦ hStarFn (k.1 + 1)) (fun _ i ↦ hsub i.2)
+      (fun _ h hh ↦ let ⟨u, hu, hu_lim⟩ := hlim h hh; ⟨fun j ↦ ⟨u j, hu j⟩, hu_lim⟩)
+      (fun i ↦ (hmeas _ (hsub i.2)).comp measurable_snd) (fun _ ↦ hhStar_mem _ k.2)
+      ((hmeas _ (hhStar_mem _ k.2)).comp measurable_snd) (fun _ ↦ hmeas) (by positivity)
+      (fun _ ↦ hbdd) (ℓ := fun p u ↦ (clipIter C_Y p.2.1 - clipIter C_H u) ^ 2)
+      measurable_iterZ_loss (fun p u v ↦ abs_sub_clipIter_sq_sub_le hCH.le (abs_clipIter_le hCY
+      p.2.1) u v) (δ := δ_H) (c := 32 * (2 * (C_Y + C_H))) (n := n)
+    simpa only [iterGoodZ, lipschitzGoodEvent, mem_ofPred_eq] using h0
+  have hX : ∀ k : Fin M, ∀ {s₀ : 𝒳 → ℝ}, s₀ ∈ ℋ →
+      MeasurableSet (iterGoodX PXYZ ℋ C_H δ_H (hStarFn (k.1 + 1)) s₀ (n := n)) :=
+    fun k s₀ hs₀ ↦ by
+    have h0 := (measurableSet_joint_x_lipschitz_good PXYZ n (fun _ : Unit ↦ ℋ)
+      (fun _ (i : 𝒟) ↦ i.1) (fun _ ↦ hStarFn (k.1 + 1)) (fun _ i ↦ hsub i.2)
+      (fun _ h hh ↦ let ⟨u, hu, hu_lim⟩ := hlim h hh; ⟨fun j ↦ ⟨u j, hu j⟩, hu_lim⟩)
+      (fun i ↦ (hmeas _ (hsub i.2)).comp measurable_snd) (fun _ ↦ hhStar_mem _ k.2)
+      ((hmeas _ (hhStar_mem _ k.2)).comp measurable_snd) (fun _ ↦ hmeas) (L := 4 * C_H)
+      (by positivity) (fun _ ↦ hbdd) (ℓ := fun p u ↦ (s₀ p.1 - clipIter C_H u) ^ 2)
+      (measurable_iterX_loss (hmeas s₀ hs₀)) (fun p u v ↦
+        (abs_sub_clipIter_sq_sub_le hCH.le (hbdd s₀ hs₀ p.1) u v).trans_eq (by ring))
+      (δ := δ_H) (c := 32 * (4 * C_H))).preimage ((measurable_const (a := ())).prodMk measurable_id)
+    simpa only [iterGoodX, lipschitzGoodEvent, preimage_ofPred_eq, mem_ofPred_eq, id_eq] using h0
+  have hY_m : MeasurableSet { p : Θ × (Fin n → 𝒳 × ℝ × 𝒵) | ∀ i : Fin n, |(p.2 i).2.1| ≤ C_Y } := by
+    rw [ofPred_forall]; exact MeasurableSet.iInter fun i ↦ measurableSet_le
+      (continuous_abs.measurable.comp
+        ((measurable_fst.comp measurable_snd).comp ((measurable_pi_apply i).comp measurable_snd)))
+      measurable_const
+  refine ⟨hZ, hX, ?_⟩
+  rw [show { p : Θ × (Fin n → 𝒳 × ℝ × 𝒵) |
+      p.2 ∈ iterStageTwoGood μX PXYZ (gHat p.1) ℋ C_Y C_H δ_H M hStarFn } =
+      { p : Θ × (Fin n → 𝒳 × ℝ × 𝒵) | ∀ i : Fin n, |(p.2 i).2.1| ≤ C_Y } ∩
+        ⋂ k : Fin M, ({ p : Θ × (Fin n → 𝒳 × ℝ × 𝒵) |
+          p.2 ∈ iterGoodZ μX PXYZ (gHat p.1) ℋ C_Y C_H δ_H (hStarFn (k.1 + 1)) } ∩
+          ((iterGoodX PXYZ ℋ C_H δ_H (hStarFn (k.1 + 1)) (hStarFn k.1) (n := n)).preimage
+            Prod.snd) ∩
+          ((iterGoodX PXYZ ℋ C_H δ_H (hStarFn (k.1 + 1)) (hStarFn (k.1 + 1)) (n := n)).preimage
+            Prod.snd)) by
+    ext ⟨θ, ω⟩; simp only [iterStageTwoGood, mem_ofPred_eq, mem_inter_iff, mem_iInter,
+      mem_preimage]]
+  exact hY_m.inter (MeasurableSet.iInter fun k ↦
+    ((hZ k).inter ((hX k (hhStar_mem k.1 (Nat.le_of_lt k.2))).preimage measurable_snd)).inter
+      ((hX k (hhStar_mem (k.1 + 1) k.2)).preimage measurable_snd))
 section IterStageTwoParams
 variable (μX : Measure 𝒳) (PZ : Measure 𝒵) [IsFiniteMeasure μX] [IsProbabilityMeasure PZ]
   {g₀ gHat : 𝒳 → 𝒵 → ℝ} (hg₀ : IsCondDensity μX g₀) (hgHat : IsCondDensity μX gHat)
@@ -565,31 +578,14 @@ private lemma iterStageTwoGood_compl_le (hY_bdd : ∀ᵐ p ∂PXYZ, |p.2.1| ≤ 
       ae_iff.mp <| ae_all_iff.mpr fun i ↦ ae_of_ae_map (measurable_pi_apply i).aemeasurable
         ((measurePreserving_eval (fun _ : Fin n ↦ PXYZ) i).map_eq.symm ▸ hY_bdd)
     simp [measureReal_def, hnull]
+  obtain ⟨hZ_m, hX_m, _⟩ := iterStageTwoGood_joint_meas (Θ := Unit) μX PXYZ (fun _ ↦ gHat)
+    (hgHat.measurable.comp measurable_snd) (fun _ ↦ hgHat) hCY hCH hsep hmeas hbdd hhStar_mem
+    (δ_H := δ_H) (n := n)
   have hstep_k : ∀ k : Fin M, Pn.real (iterGoodZ μX PXYZ gHat ℋ C_Y C_H δ_H (hStarFn (k.1 + 1)) ∩
         iterGoodX PXYZ ℋ C_H δ_H (hStarFn (k.1 + 1)) (hStarFn k.1) ∩
         iterGoodX PXYZ ℋ C_H δ_H (hStarFn (k.1 + 1)) (hStarFn (k.1 + 1)))ᶜ ≤
       6 * Real.exp (-((n : ℝ) * δ_H ^ 2 / (40 * (1 + 2 * C_H)))) := by
     intro k; have hs1 := hhStar_mem (k.1 + 1) k.2; have hs0 := hhStar_mem k.1 (Nat.le_of_lt k.2)
-    have hZ := lipschitz_good_comp_mp hmpZ hn hT_sep hT_m hCH (by positivity) hT_b
-      (mem_image_of_mem _ hs1) (ℓ := fun p u ↦ (clipIter C_Y p.2.1 - clipIter C_H u) ^ 2)
-      (fun _ ↦ (((measurable_clipIter C_Y).comp (measurable_fst.comp measurable_snd)).sub
-        measurable_const).pow_const 2)
-      (fun p u v ↦ abs_sub_clipIter_sq_sub_le hCH.le (abs_clipIter_le hCY p.2.1) u v)
-      (fun f hf ↦ (((measurable_clipIter C_Y).comp (measurable_fst.comp measurable_snd)).sub
-        ((measurable_clipIter C_H).comp ((hT_m f hf).comp hmpZ.measurable))).pow_const 2)
-      hcrit_Z hnδ₁
-    have hX_good : ∀ {s₀ : 𝒳 → ℝ} (hs0_mem : s₀ ∈ ℋ),
-        (Measure.pi fun _ : Fin n ↦ PXYZ).real
-            (iterGoodX PXYZ ℋ C_H δ_H (hStarFn (k.1 + 1)) s₀)ᶜ ≤
-          2 * Real.exp (-(1 / 40 : ℝ) * (n : ℝ) * δ_H ^ 2 / (1 + C_H)) := fun hs0_mem ↦
-      (lipschitz_good_comp_mp hmpX hn hsep hmeas hCH (by positivity) hbdd hs1
-        (L := 4 * C_H) (ℓ := fun p u ↦ (_ - clipIter C_H u) ^ 2)
-        (fun _ ↦ (((hmeas _ hs0_mem).comp measurable_fst).sub measurable_const).pow_const 2)
-        (fun p u v ↦ (abs_sub_clipIter_sq_sub_le hCH.le (hbdd _ hs0_mem p.1) u v).trans_eq
-          (by ring))
-        (fun h hh ↦ (((hmeas _ hs0_mem).comp measurable_fst).sub
-          ((measurable_clipIter C_H).comp ((hmeas h hh).comp hmpX.measurable))).pow_const 2)
-        hcrit_X hnδ₁).2
     have hZ_eq : iterGoodZ μX PXYZ gHat ℋ C_Y C_H δ_H (hStarFn (k.1 + 1)) (n := n) =
         lipschitzGoodEvent PXYZ n ((fun g : 𝒵 → ℝ ↦ g ∘ fun p : 𝒳 × ℝ × 𝒵 ↦ p.2.2) ''
             (condExpFn μX gHat '' ℋ))
@@ -597,8 +593,28 @@ private lemma iterStageTwoGood_compl_le (hY_bdd : ∀ᵐ p ∂PXYZ, |p.2.1| ≤ 
           (condExpFn μX gHat (hStarFn (k.1 + 1)) ∘ fun p : 𝒳 × ℝ × 𝒵 ↦ p.2.2)
           (fun p u ↦ (clipIter C_Y p.2.1 - clipIter C_H u) ^ 2) := by
       dsimp only [iterGoodZ]; rw [Set.image_image]; rfl
+    have hZk_m : MeasurableSet (iterGoodZ μX PXYZ gHat ℋ C_Y C_H δ_H
+        (hStarFn (k.1 + 1)) (n := n)) := by
+      simpa only [preimage_ofPred_eq, mem_ofPred_eq, id_eq, Set.ofPred_mem_eq] using
+        (hZ_m k).preimage ((measurable_const (a := ())).prodMk measurable_id)
+    have hZ := lipschitz_good_comp_mp hmpZ hn hT_sep hT_m hCH (by positivity) hT_b
+      (mem_image_of_mem _ hs1) (ℓ := fun p u ↦ (clipIter C_Y p.2.1 - clipIter C_H u) ^ 2)
+      (fun _ ↦ (((measurable_clipIter C_Y).comp (measurable_fst.comp measurable_snd)).sub
+        measurable_const).pow_const 2)
+      (fun p u v ↦ abs_sub_clipIter_sq_sub_le hCH.le (abs_clipIter_le hCY p.2.1) u v)
+      hcrit_Z hnδ₁ (by rw [← hZ_eq]; exact hZk_m)
+    have hX_good : ∀ {s₀ : 𝒳 → ℝ} (hs0_mem : s₀ ∈ ℋ),
+        (Measure.pi fun _ : Fin n ↦ PXYZ).real
+            (iterGoodX PXYZ ℋ C_H δ_H (hStarFn (k.1 + 1)) s₀)ᶜ ≤
+          2 * Real.exp (-(1 / 40 : ℝ) * (n : ℝ) * δ_H ^ 2 / (1 + C_H)) := fun {s₀} hs0_mem ↦
+      lipschitz_good_comp_mp hmpX hn hsep hmeas hCH (by positivity) hbdd hs1
+        (L := 4 * C_H) (ℓ := fun p u ↦ (s₀ p.1 - clipIter C_H u) ^ 2)
+        (fun _ ↦ (((hmeas _ hs0_mem).comp measurable_fst).sub measurable_const).pow_const 2)
+        (fun p u v ↦ (abs_sub_clipIter_sq_sub_le hCH.le (hbdd _ hs0_mem p.1) u v).trans_eq
+          (by ring))
+        hcrit_X hnδ₁ (hX_m k hs0_mem)
     rw [compl_inter, compl_inter, hZ_eq]
-    have h2 := (hZ.2).trans (mul_le_mul_of_nonneg_left hexp_le zero_le_two)
+    have h2 := hZ.trans (mul_le_mul_of_nonneg_left hexp_le zero_le_two)
     have h3 := (hX_good hs0).trans (mul_le_mul_of_nonneg_left hexp_le zero_le_two)
     have h4 := (hX_good hs1).trans (mul_le_mul_of_nonneg_left hexp_le zero_le_two)
     exact ((measureReal_union_le (μ := Pn) _ _).trans
@@ -785,15 +801,12 @@ private lemma iterated_quadratic_step_of_mem_good {α : ℝ} (hα : 0 < α) (hα
         empiricalExpectation ω (fun p ↦
           -((hHat (k + 1) p.1 - hStarFn k p.1) ^ 2 - (hStarFn (k + 1) p.1 - hStarFn k p.1) ^ 2) +
             (1 / 4) * (hHat (k + 1) p.1 - hStarFn (k + 1) p.1) ^ 2 +
-            4 * (hHat k p.1 - hStarFn k p.1) ^ 2) := by
-      simp only [empiricalExpectation_def]
-      refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun i _ ↦ ?_) (by positivity)
-      nlinarith [sq_nonneg ((hHat (k + 1) (ω i).1 - hStarFn (k + 1) (ω i).1) / 2 -
-        2 * (hHat k (ω i).1 - hStarFn k (ω i).1))]
-    rw [empiricalExpectation_sub, empiricalExpectation_add, empiricalExpectation_add,
-      empiricalExpectation_neg, empiricalExpectation_sub, empiricalExpectation_const_mul,
-      empiricalExpectation_const_mul] at hmono
-    exact hmono
+            4 * (hHat k p.1 - hStarFn k p.1) ^ 2) :=
+      mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun i _ ↦ by
+        nlinarith [sq_nonneg ((hHat (k + 1) (ω i).1 - hStarFn (k + 1) (ω i).1) / 2 -
+          2 * (hHat k (ω i).1 - hStarFn k (ω i).1))]) (by positivity)
+    simpa only [empiricalExpectation_sub, empiricalExpectation_add, empiricalExpectation_neg,
+      empiricalExpectation_const_mul] using hmono
   have hCross_le := (neg_le_abs _).trans hωXCross
   have hX1_le := (le_abs_self _).trans hωX1
   have hpen_sc : α * ((‖hH1 - hS0‖ ^ 2 - ‖hS1 - hS0‖ ^ 2) +
@@ -871,9 +884,6 @@ private lemma pos_of_condDensity_le (μX : Measure 𝒳) (PZ : Measure 𝒵) [Is
 private lemma exp_neg_div_le_of_le {num d₁ d₂ : ℝ} (hnum : 0 ≤ num) (hd₁ : 0 < d₁) (hd : d₁ ≤ d₂) :
     Real.exp (-(num / d₁)) ≤ Real.exp (-(num / d₂)) :=
   Real.exp_le_exp.mpr (neg_le_neg (div_le_div_of_nonneg_left hnum hd₁ hd))
-private lemma probReal_mono_of_prob {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
-    [IsProbabilityMeasure P] {A B : Set Ω} (hsub : A ⊆ B) : P.real A ≤ P.real B :=
-  measureReal_mono hsub (measure_ne_top P B)
 private lemma iter_rate_of_est_step (μX : Measure 𝒳) (PZ : Measure 𝒵) [IsFiniteMeasure μX]
     [IsProbabilityMeasure PZ] {g₀ : 𝒳 → 𝒵 → ℝ} (hg₀ : IsCondDensity μX g₀)
     (PXYZ : Measure (𝒳 × ℝ × 𝒵)) [IsProbabilityMeasure PXYZ]
@@ -900,9 +910,10 @@ private lemma iter_rate_of_est_step (μX : Measure 𝒳) (PZ : Measure 𝒵) [Is
     (hcrit_Z : ∀ g ∈ 𝒢, IsCriticalRadius PZ n (condExpFn μX g '' ℋ) δ_n)
     (hnδ_H : 2 * Real.log (2 + 2 * C_H / δ_n) ≤ (n : ℝ) * δ_n ^ 2)
     (gHat : (Fin n → 𝒳 × 𝒵) → 𝒳 → 𝒵 → ℝ)
-    (hgHat_mem : ∀ ω₁, gHat ω₁ ∈ 𝒢) {E₁ : Set (Fin n → 𝒳 × 𝒵)}
-    (hE₁ : 1 - 2 * Real.exp (-((n : ℝ) * δ_n ^ 2 / (40 * (1 + max C_G (2 * C_H))))) ≤
-      (Measure.pi fun _ : Fin n ↦ jointXZMeasure μX PZ g₀).real E₁)
+    (hgHat_meas : Measurable (fun p : (Fin n → 𝒳 × 𝒵) × 𝒳 × 𝒵 ↦ gHat p.1 p.2.1 p.2.2))
+    (hgHat_mem : ∀ ω₁, gHat ω₁ ∈ 𝒢) {E₁ : Set (Fin n → 𝒳 × 𝒵)} (hE₁_m : MeasurableSet E₁)
+    (hE₁ : (Measure.pi fun _ : Fin n ↦ jointXZMeasure μX PZ g₀).real E₁ᶜ ≤
+      2 * Real.exp (-((n : ℝ) * δ_n ^ 2 / (40 * (1 + max C_G (2 * C_H))))))
     (hStep : ∀ {ω₁ : Fin n → 𝒳 × 𝒵}, ω₁ ∈ E₁ → ∀ {hHat : ℕ → 𝒳 → ℝ}, hHat 0 = 0 →
       ∀ (hhHat_mem : ∀ k ≤ M, hHat k ∈ ℋ) {k : ℕ} (hk : k < M),
       let u₁ := toLpX μX PZ hg₀ (hmeas_H _ (hhHat_mem (k + 1) hk))
@@ -922,79 +933,78 @@ private lemma iter_rate_of_est_step (μX : Measure 𝒳) (PZ : Measure 𝒵) [Is
           l2Norm PZ (fun z ↦ condExpFn μX (gHat ω₁) (hStarFn (k + 1)) z -
             condExpFn μX g₀ (hStarFn (k + 1)) z) + 8 * α * ‖u₀‖ ^ 2) →
       ‖u₁‖ ^ 2 ≤ C_est * rate + q * ‖u₀‖ ^ 2) :
-    1 - (2 + 6 * (M : ℝ)) * Real.exp (-((n : ℝ) * δ_n ^ 2 / (40 * (1 + max C_G (2 * C_H))))) ≤
-      ((Measure.pi fun _ : Fin n ↦ jointXZMeasure μX PZ g₀).prod
-        (Measure.pi fun _ : Fin n ↦ PXYZ)).real
-        { ω | ∀ hHat (hseq : IsEmpIterTikhonovSeq μX ω.2 α (gHat ω.1) ℋ hHat),
-          ‖toLpX μX PZ hg₀ (hmeas_H _ (hseq.mem (hhStar0 ▸ hhStar_mem 0
-              (Nat.zero_le M)) M)) (hbdd_H _ (hseq.mem (hhStar0 ▸ hhStar_mem 0
-              (Nat.zero_le M)) M)) - leastNormNPIV μX PZ g₀ hg₀ PXYZ
-              (map_projZ_eq_of_map_projXZ μX PZ hg₀ PXYZ hjoint)
-              hCY hY_bdd hex‖ ^ 2 ≤
-            (2 * C_est + 2 * ‖w₀‖ ^ 2) * (16 ^ (2 * M) * rate + α ^ min β (2 * (M : ℝ))) } := by
+    let P_joint := (Measure.pi fun _ : Fin n ↦ jointXZMeasure μX PZ g₀).prod
+      (Measure.pi fun _ : Fin n ↦ PXYZ)
+    let tail := (2 + 6 * (M : ℝ)) * Real.exp (-((n : ℝ) * δ_n ^ 2 / (40 * (1 + max C_G (2 * C_H)))))
+    let G_out := { ω : (Fin n → 𝒳 × 𝒵) × (Fin n → 𝒳 × ℝ × 𝒵) |
+      ∀ hHat (hseq : IsEmpIterTikhonovSeq μX ω.2 α (gHat ω.1) ℋ hHat),
+        ‖toLpX μX PZ hg₀ (hmeas_H _ (hseq.mem (hhStar0 ▸ hhStar_mem 0
+            (Nat.zero_le M)) M)) (hbdd_H _ (hseq.mem (hhStar0 ▸ hhStar_mem 0
+            (Nat.zero_le M)) M)) - leastNormNPIV μX PZ g₀ hg₀ PXYZ
+            (map_projZ_eq_of_map_projXZ μX PZ hg₀ PXYZ hjoint)
+            hCY hY_bdd hex‖ ^ 2 ≤
+          (2 * C_est + 2 * ‖w₀‖ ^ 2) * (16 ^ (2 * M) * rate + α ^ min β (2 * (M : ℝ))) }
+    1 - tail ≤ P_joint.real G_out ∧ P_joint.real G_outᶜ ≤ tail := by
+  intro P_joint tail G_out
   have hPXZ_prob := isProbabilityMeasure_jointXZMeasure μX PZ hg₀
   set h0_mem : (0 : 𝒳 → ℝ) ∈ ℋ := hhStar0 ▸ hhStar_mem 0 (Nat.zero_le M)
   let P₁ := Measure.pi fun _ : Fin n ↦ jointXZMeasure μX PZ g₀
   let P₂ := Measure.pi fun _ : Fin n ↦ PXYZ
-  let G : Set ((Fin n → 𝒳 × 𝒵) × (Fin n → 𝒳 × ℝ × 𝒵)) :=
-    { p | p.1 ∈ E₁ ∧ p.2 ∈ iterStageTwoGood μX PXYZ (gHat p.1) ℋ C_Y C_H δ_n M hStarFn }
   let E_tail := Real.exp (-((n : ℝ) * δ_n ^ 2 / (40 * (1 + max C_G (2 * C_H)))))
-  have hprod : 1 - (2 + 6 * (M : ℝ)) * E_tail ≤ (P₁.prod P₂).real G := by
-    have h2p : 1 - (2 * E_tail + 6 * (M : ℝ) * E_tail) ≤ (P₁.prod P₂).real G := by
-      have h1 := measureReal_prod_ge_of_slice P₁ P₂ (measurableSet_toMeasurable (P₁.prod P₂) G)
-        (p₁ := 2 * E_tail) (p₂ := 6 * (M : ℝ) * E_tail)
-        (by positivity) (by positivity) hE₁ fun ω₁ hω₁ ↦ ?_
-      · rwa [Measure.real, measure_toMeasurable, ← Measure.real] at h1
-      · let S := iterStageTwoGood μX PXYZ (gHat ω₁) ℋ C_Y C_H δ_n M hStarFn (n := n)
-        have hSc := (iterStageTwoGood_compl_le μX PZ hg₀ (h𝒢 _ (hgHat_mem ω₁)).1 PXYZ hjoint hCY
-          hCH hmeas_H hbdd_H hhStar_mem hY_bdd hn hsep_H hcrit_X
-          (hcrit_Z _ (hgHat_mem ω₁)) hnδ_H).trans (mul_le_mul_of_nonneg_left
-            (exp_neg_div_le_of_le (by positivity) (by positivity)
-              (show 40 * (1 + 2 * C_H) ≤ 40 * (1 + max C_G (2 * C_H))
-                by linarith [le_max_right C_G (2 * C_H)])) (by positivity))
-        have hS_ge : 1 - 6 * (M : ℝ) * E_tail ≤ P₂.real S := by
-          have hu : (Set.univ : Set _) ⊆ S ∪ Sᶜ := fun ω _ ↦ Classical.em (ω ∈ S)
-          linarith [(probReal_univ (μ := P₂)).symm.le.trans
-            ((measureReal_mono (h₂ := measure_ne_top P₂ _) hu).trans (measureReal_union_le S Sᶜ))]
-        exact hS_ge.trans (measureReal_mono (h₂ := measure_ne_top P₂ _) fun ω₂ hω₂ ↦
-          subset_toMeasurable (P₁.prod P₂) G ⟨hω₁, hω₂⟩)
-    linarith
-  refine hprod.trans (probReal_mono_of_prob _ fun ⟨ω₁, ω₂⟩ ⟨hω₁, hω₂⟩ hHat hseq ↦ ?_)
-  let a : ℕ → ℝ := fun j ↦ if hj : j ≤ M then
-      ‖toLpX μX PZ hg₀ (hmeas_H _ (hseq.mem h0_mem j)) (hbdd_H _ (hseq.mem h0_mem j)) -
-        toLpX μX PZ hg₀ (hmeas_H _ (hhStar_mem j hj)) (hbdd_H _ (hhStar_mem j hj))‖ ^ 2 else 0
-  have ha0 : a 0 = 0 := by
-    simp only [a, Nat.zero_le, ↓reduceDIte]
-    have h1z : toLpX μX PZ hg₀ (hmeas_H _ (hseq.mem h0_mem 0))
-        (hbdd_H _ (hseq.mem h0_mem 0)) = 0 := by
-      rw [← norm_eq_zero, ← sq_eq_zero_iff, norm_sq_toLpX]; simp [hseq.1]
-    have h2z : toLpX μX PZ hg₀ (hmeas_H _ (hhStar_mem 0 (Nat.zero_le M)))
-        (hbdd_H _ (hhStar_mem 0 (Nat.zero_le M))) = 0 := by
-      rw [← norm_eq_zero, ← sq_eq_zero_iff, norm_sq_toLpX]; simp [hhStar0]
-    rw [h1z, h2z, sub_self, norm_zero, zero_pow (by norm_num)]
-  have hunroll := unroll_geometric_recursion ha0 (mul_nonneg hC_est hrate) hq2 fun k hk ↦ by
-    simpa only [a, show k + 1 ≤ M from hk, Nat.le_of_lt (m := M) hk, ↓reduceDIte] using
-      hStep hω₁ hseq.1 (fun j _ ↦ hseq.mem h0_mem j) hk
-        (iterated_quadratic_step_of_mem_good μX PZ hg₀ (h𝒢 _ (hgHat_mem ω₁)).1 PXYZ hjoint hCY hCH
-          hmeas_H hbdd_H hhStar_mem hα hα1 hδ hY_bdd hex hhStar0 hhStar_eq hω₂ hseq hk)
-  simp only [a, le_rfl, ↓reduceDIte] at hunroll; have hpow : q ^ M ≤ (16 : ℝ) ^ (2 * M) := by
-    rw [pow_mul]; exact pow_le_pow_left₀ (by linarith) (by linarith) M
-  have hbias := (iterated_tikhonov_bias μX PZ hg₀ M hα hβ hsrc).1
-  rw [← hhStar_eq M le_rfl] at hbias
-  set hM := toLpX μX PZ hg₀ (hmeas_H _ (hseq.mem h0_mem M)) (hbdd_H _ (hseq.mem h0_mem M))
-  set sM := toLpX μX PZ hg₀ (hmeas_H _ (hhStar_mem M le_rfl)) (hbdd_H _ (hhStar_mem M le_rfl))
-  set h₀ := leastNormNPIV μX PZ g₀ hg₀ PXYZ
-    (map_projZ_eq_of_map_projXZ μX PZ hg₀ PXYZ hjoint) hCY hY_bdd hex
-  have htri : ‖hM - h₀‖ ^ 2 ≤ 2 * ‖hM - sM‖ ^ 2 + 2 * ‖sM - h₀‖ ^ 2 := by
-    have h1 := norm_sub_le (hM - sM) (h₀ - sM)
-    rw [show (hM - sM) - (h₀ - sM) = hM - h₀ by abel, norm_sub_rev h₀ sM] at h1
-    nlinarith [pow_le_pow_left₀ (norm_nonneg _) h1 2, sq_nonneg (‖hM - sM‖ - ‖sM - h₀‖)]
-  have h1 : ‖hM - sM‖ ^ 2 ≤ 16 ^ (2 * M) * (C_est * rate) :=
-    hunroll.trans (mul_le_mul_of_nonneg_right hpow (mul_nonneg hC_est hrate))
-  have h2 : 0 ≤ 2 * C_est * α ^ min β (2 * (M : ℝ)) := by positivity
-  have h3 : 0 ≤ 2 * ‖w₀‖ ^ 2 * (16 ^ (2 * M) * rate) := by positivity
-  linarith only [htri, show 2 * ‖hM - sM‖ ^ 2 ≤ 2 * C_est * (16 ^ (2 * M) * rate) by linarith,
-    show 2 * ‖sM - h₀‖ ^ 2 ≤ 2 * ‖w₀‖ ^ 2 * α ^ min β (2 * (M : ℝ)) by linarith, h2, h3]
+  have hE₂_m := (iterStageTwoGood_joint_meas (Θ := Fin n → 𝒳 × 𝒵) μX PXYZ gHat hgHat_meas
+    (fun ω₁ ↦ (h𝒢 _ (hgHat_mem ω₁)).1) hCY hCH hsep_H hmeas_H hbdd_H hhStar_mem
+    (δ_H := δ_n) (n := n)).2.2
+  have hE₂_c : ∀ ω₁ ∈ E₁, P₂.real (iterStageTwoGood μX PXYZ (gHat ω₁) ℋ C_Y C_H δ_n M hStarFn)ᶜ ≤
+      6 * (M : ℝ) * E_tail := fun ω₁ _ ↦
+    (iterStageTwoGood_compl_le μX PZ hg₀ (h𝒢 _ (hgHat_mem ω₁)).1 PXYZ hjoint hCY hCH hmeas_H
+      hbdd_H hhStar_mem hY_bdd hn hsep_H hcrit_X (hcrit_Z _ (hgHat_mem ω₁)) hnδ_H).trans
+      (mul_le_mul_of_nonneg_left (exp_neg_div_le_of_le (by positivity) (by positivity)
+        (show 40 * (1 + 2 * C_H) ≤ 40 * (1 + max C_G (2 * C_H))
+          by linarith [le_max_right C_G (2 * C_H)])) (by positivity))
+  have hdet_sub : { p : (Fin n → 𝒳 × 𝒵) × (Fin n → 𝒳 × ℝ × 𝒵) |
+      p.1 ∈ E₁ ∧ p.2 ∈ iterStageTwoGood μX PXYZ (gHat p.1) ℋ C_Y C_H δ_n M hStarFn } ⊆
+      G_out := by
+    rintro ⟨ω₁, ω₂⟩ ⟨hω₁, hω₂⟩ hHat hseq
+    let a : ℕ → ℝ := fun j ↦ if hj : j ≤ M then
+        ‖toLpX μX PZ hg₀ (hmeas_H _ (hseq.mem h0_mem j)) (hbdd_H _ (hseq.mem h0_mem j)) -
+          toLpX μX PZ hg₀ (hmeas_H _ (hhStar_mem j hj)) (hbdd_H _ (hhStar_mem j hj))‖ ^ 2
+      else 0
+    have ha0 : a 0 = 0 := by
+      have hz : ∀ {f : 𝒳 → ℝ} (hf : Measurable f) (hb : ∀ x, |f x| ≤ C_H), f = 0 →
+          toLpX μX PZ hg₀ hf hb = 0 := fun hf hb h ↦ by
+        rw [← norm_eq_zero, ← sq_eq_zero_iff, norm_sq_toLpX]; simp [h]
+      simp [a, hz _ _ hseq.1, hz _ _ hhStar0]
+    have hunroll := unroll_geometric_recursion ha0 (mul_nonneg hC_est hrate) hq2 fun k hk ↦ by
+      simpa only [a, show k + 1 ≤ M from hk, Nat.le_of_lt (m := M) hk, ↓reduceDIte] using
+        hStep hω₁ hseq.1 (fun j _ ↦ hseq.mem h0_mem j) hk
+          (iterated_quadratic_step_of_mem_good μX PZ hg₀ (h𝒢 _ (hgHat_mem ω₁)).1 PXYZ hjoint hCY
+            hCH hmeas_H hbdd_H hhStar_mem hα hα1 hδ hY_bdd hex hhStar0 hhStar_eq hω₂ hseq hk)
+    simp only [a, le_rfl, ↓reduceDIte] at hunroll; have hpow : q ^ M ≤ (16 : ℝ) ^ (2 * M) := by
+      rw [pow_mul]; exact pow_le_pow_left₀ (by linarith) (by linarith) M
+    have hbias := (iterated_tikhonov_bias μX PZ hg₀ M hα hβ hsrc).1
+    rw [← hhStar_eq M le_rfl] at hbias
+    set hM := toLpX μX PZ hg₀ (hmeas_H _ (hseq.mem h0_mem M)) (hbdd_H _ (hseq.mem h0_mem M))
+    set sM := toLpX μX PZ hg₀ (hmeas_H _ (hhStar_mem M le_rfl)) (hbdd_H _ (hhStar_mem M le_rfl))
+    set h₀ := leastNormNPIV μX PZ g₀ hg₀ PXYZ
+      (map_projZ_eq_of_map_projXZ μX PZ hg₀ PXYZ hjoint) hCY hY_bdd hex
+    have htri : ‖hM - h₀‖ ^ 2 ≤ 2 * ‖hM - sM‖ ^ 2 + 2 * ‖sM - h₀‖ ^ 2 := by
+      have h1 := norm_sub_le (hM - sM) (h₀ - sM)
+      rw [show (hM - sM) - (h₀ - sM) = hM - h₀ by abel, norm_sub_rev h₀ sM] at h1
+      nlinarith [pow_le_pow_left₀ (norm_nonneg _) h1 2, sq_nonneg (‖hM - sM‖ - ‖sM - h₀‖)]
+    have h1 : ‖hM - sM‖ ^ 2 ≤ 16 ^ (2 * M) * (C_est * rate) :=
+      hunroll.trans (mul_le_mul_of_nonneg_right hpow (mul_nonneg hC_est hrate))
+    have h2 : 0 ≤ 2 * C_est * α ^ min β (2 * (M : ℝ)) := by positivity
+    have h3 : 0 ≤ 2 * ‖w₀‖ ^ 2 * (16 ^ (2 * M) * rate) := by positivity
+    linarith only [htri, show 2 * ‖hM - sM‖ ^ 2 ≤ 2 * C_est * (16 ^ (2 * M) * rate) by linarith,
+      show 2 * ‖sM - h₀‖ ^ 2 ≤ 2 * ‖w₀‖ ^ 2 * α ^ min β (2 * (M : ℝ)) by linarith, h2, h3]
+  have hprod := measureReal_prod_subset_bounds P₁ P₂ hE₁_m hE₁ (by positivity) hE₂_m hE₂_c hdet_sub
+  rw [show 2 * E_tail + 6 * (M : ℝ) * E_tail = tail by dsimp only [tail, E_tail]; ring] at hprod
+  exact hprod
+private lemma probReal_both_mono {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
+    [IsFiniteMeasure P] {A B : Set Ω} {tail : ℝ}
+    (h : 1 - tail ≤ P.real A ∧ P.real Aᶜ ≤ tail) (hsub : A ⊆ B) :
+    1 - tail ≤ P.real B ∧ P.real Bᶜ ≤ tail :=
+  ⟨h.1.trans (measureReal_mono hsub), (measureReal_mono (compl_subset_compl.mpr hsub)).trans h.2⟩
 private lemma tuned_rate_bound_of_rpow_eq {C rate α b γ δ_n : ℝ} {M : ℕ}
     (hC : 0 ≤ C) (hδ : 0 ≤ δ_n) (hrate : rate = δ_n ^ (2 * b / (2 + (2 - γ) * b)))
     (hαb : α ^ b = δ_n ^ (2 * b / (2 + (2 - γ) * b))) : C * (16 ^ (2 * M) * rate + α ^ b) ≤
@@ -1064,29 +1074,32 @@ variable (μX : Measure 𝒳) (PZ : Measure 𝒵) [IsFiniteMeasure μX] [IsProba
   (hcrit_Z : ∀ g ∈ 𝒢, IsCriticalRadius PZ n (condExpFn μX g '' ℋ) δ_n)
   (hnδ : 2 * Real.log (2 + max C_G (2 * C_H) / δ_n) ≤ (n : ℝ) * δ_n ^ 2)
   (gHat : (Fin n → 𝒳 × 𝒵) → 𝒳 → 𝒵 → ℝ)
+  (hgHat_meas : Measurable (fun p : (Fin n → 𝒳 × 𝒵) × 𝒳 × 𝒵 ↦ gHat p.1 p.2.1 p.2.2))
   (hgHat_mle : ∀ ω₁, IsConditionalMLE ω₁ 𝒢 (gHat ω₁))
 include hC₀ hg₀_lb hCH hβ hsrc hn hsep_G hsep_H hcrit_G hcrit_X hcrit_Z hnδ
-  hgHat_mle
+  hgHat_meas hgHat_mle
 /-- Finite-sample `L²(PX)` convergence rate for iterative RDIV with Stage-1 conditional MLE. -/
 theorem iterated_rdiv_mle_rate {α : ℝ} (hα : 0 < α) (hα1 : α ≤ 1)
     (hhStar_eq : ∀ k (hk : k ≤ M), toLpX μX PZ (h𝒢 g₀ hg₀_mem).1 (hmeas_H _ (hhStar_mem k hk))
       (hbdd_H _ (hhStar_mem k hk)) = ContinuousLinearMap.iteratedTikhonovSeq
         (condExpOp μX PZ g₀ (h𝒢 g₀ hg₀_mem).1) α (leastNormNPIV μX PZ g₀ (h𝒢 g₀ hg₀_mem).1 PXYZ
           (map_projZ_eq_of_map_projXZ μX PZ (h𝒢 g₀ hg₀_mem).1 PXYZ hjoint) hCY hY_bdd hex) k) :
-    1 - (2 + 6 * (M : ℝ)) * Real.exp (-((n : ℝ) * δ_n ^ 2 / (40 * (1 + max C_G (2 * C_H))))) ≤
-      ((Measure.pi fun _ : Fin n ↦ jointXZMeasure μX PZ g₀).prod
-        (Measure.pi fun _ : Fin n ↦ PXYZ)).real
-        { ω | ∀ hHat (hseq : IsEmpIterTikhonovSeq μX ω.2 α (gHat ω.1) ℋ hHat),
-          ‖toLpX μX PZ (h𝒢 g₀ hg₀_mem).1 (hmeas_H _ (hseq.mem (hhStar0 ▸ hhStar_mem 0
-              (Nat.zero_le M)) M)) (hbdd_H _ (hseq.mem (hhStar0 ▸ hhStar_mem 0
-              (Nat.zero_le M)) M)) - leastNormNPIV μX PZ g₀ (h𝒢 g₀ hg₀_mem).1 PXYZ
-              (map_projZ_eq_of_map_projXZ μX PZ (h𝒢 g₀ hg₀_mem).1 PXYZ hjoint)
-              hCY hY_bdd hex‖ ^ 2 ≤ iterMleConst C₀ C_G C_Y C_H ‖w₀‖ *
-              (16 ^ (2 * M) * (δ_n ^ 2 / α ^ 2) + α ^ min β (2 * (M : ℝ))) } := by
+    let P_joint := (Measure.pi fun _ : Fin n ↦ jointXZMeasure μX PZ g₀).prod
+      (Measure.pi fun _ : Fin n ↦ PXYZ)
+    let tail := (2 + 6 * (M : ℝ)) * Real.exp (-((n : ℝ) * δ_n ^ 2 / (40 * (1 + max C_G (2 * C_H)))))
+    let G := { ω : (Fin n → 𝒳 × 𝒵) × (Fin n → 𝒳 × ℝ × 𝒵) |
+      ∀ hHat (hseq : IsEmpIterTikhonovSeq μX ω.2 α (gHat ω.1) ℋ hHat),
+        ‖toLpX μX PZ (h𝒢 g₀ hg₀_mem).1 (hmeas_H _ (hseq.mem (hhStar0 ▸ hhStar_mem 0
+            (Nat.zero_le M)) M)) (hbdd_H _ (hseq.mem (hhStar0 ▸ hhStar_mem 0
+            (Nat.zero_le M)) M)) - leastNormNPIV μX PZ g₀ (h𝒢 g₀ hg₀_mem).1 PXYZ
+            (map_projZ_eq_of_map_projXZ μX PZ (h𝒢 g₀ hg₀_mem).1 PXYZ hjoint)
+            hCY hY_bdd hex‖ ^ 2 ≤ iterMleConst C₀ C_G C_Y C_H ‖w₀‖ *
+            (16 ^ (2 * M) * (δ_n ^ 2 / α ^ 2) + α ^ min β (2 * (M : ℝ))) }
+    1 - tail ≤ P_joint.real G ∧ P_joint.real Gᶜ ≤ tail := by
+  intro P_joint tail G
   set hg₀ := (h𝒢 g₀ hg₀_mem).1; have hCG := pos_of_condDensity_le μX PZ hg₀ (h𝒢 g₀ hg₀_mem).2
   have hPXZ_prob := isProbabilityMeasure_jointXZMeasure μX PZ hg₀; have hδ := hcrit_G.1
   let C_mle := (1024 * C_G / C₀) ^ 2 + 1024 / C₀
-  let E₁ : Set (Fin n → 𝒳 × 𝒵) := { ω₁ | condSqHellinger μX PZ g₀ (gHat ω₁) ≤ C_mle * δ_n ^ 2 }
   let A : ℝ := 64 * (C_Y + C_H) * Real.sqrt (C_G / C₀) +
     (2 * C_Y + 4 * C_H) * (Real.sqrt (C_G / C₀) + 1) * Real.sqrt C_mle +
     4 * C_H * Real.sqrt (C_G / C₀) * Real.sqrt C_mle
@@ -1094,65 +1107,61 @@ theorem iterated_rdiv_mle_rate {α : ℝ} (hα : 0 < α) (hα1 : α ≤ 1)
       2 * Real.log (2 + K / δ_n) ≤ (n : ℝ) * δ_n ^ 2 := fun hK hKM ↦
     (mul_le_mul_of_nonneg_left (Real.log_le_log (by positivity)
       (add_le_add_right (div_le_div_of_nonneg_right hKM hδ.le) 2)) (by norm_num)).trans hnδ
-  have hE₁ : 1 - 2 * Real.exp (-((n : ℝ) * δ_n ^ 2 / (40 * (1 + max C_G (2 * C_H))))) ≤
-      (Measure.pi fun _ : Fin n ↦ jointXZMeasure μX PZ g₀).real E₁ := by
-    have hE₁_ge : 1 - 2 * Real.exp (-(1 / 40 : ℝ) * (n : ℝ) * δ_n ^ 2 / (1 + C_G)) ≤
-        (Measure.pi fun _ : Fin n ↦ jointXZMeasure μX PZ g₀).real E₁ :=
-      (mle_hellinger_convergence_wellSpecified μX PZ hn hg₀_mem hC₀ hg₀_lb h𝒢 hsep_G
-        hcrit_G (hlog_le hCG.le (le_max_left _ _))).trans (probReal_mono_of_prob _ fun ω₁ hω₁ ↦
-          hω₁ (gHat ω₁) (hgHat_mle ω₁))
+  obtain ⟨E₁, hE₁_m, hE₁_c, hE₁_sub⟩ := mle_wellSpecified_good_subset μX PZ hn hg₀_mem hC₀ hg₀_lb
+    h𝒢 hsep_G hcrit_G (hlog_le hCG.le (le_max_left _ _))
+  have hE₁_c' : (Measure.pi fun _ : Fin n ↦ jointXZMeasure μX PZ g₀).real E₁ᶜ ≤
+      2 * Real.exp (-((n : ℝ) * δ_n ^ 2 / (40 * (1 + max C_G (2 * C_H))))) := by
     have hexp := exp_neg_div_le_of_le (num := (n : ℝ) * δ_n ^ 2) (by positivity) (by positivity)
       (show 40 * (1 + C_G) ≤ 40 * (1 + max C_G (2 * C_H)) by linarith [le_max_left C_G (2 * C_H)])
     rw [show -(1 / 40 : ℝ) * (n : ℝ) * δ_n ^ 2 / (1 + C_G) = -((n : ℝ) * δ_n ^ 2 / (40 * (1 + C_G)))
-      by field_simp [(by positivity : 0 < 1 + C_G).ne']] at hE₁_ge
-    linarith only [hE₁_ge, hexp]
-  have hMain := iter_rate_of_est_step μX PZ hg₀ PXYZ hjoint hCY hCH hα hα1 hβ hδ.le
+      by field_simp [(by positivity : 0 < 1 + C_G).ne']] at hE₁_c
+    exact hE₁_c.trans (mul_le_mul_of_nonneg_left hexp (by norm_num))
+  have hrate_raw := iter_rate_of_est_step μX PZ hg₀ PXYZ hjoint hCY hCH hα hα1 hβ hδ.le
     (C_est := 4 * (iterQuadConst C_Y C_H + A ^ 2)) (rate := δ_n ^ 2 / α ^ 2) (q := 32)
     (by dsimp only [iterQuadConst]; positivity) (by positivity) (by norm_num) (by norm_num)
     hY_bdd hex hsrc hn h𝒢 hsep_H hmeas_H hbdd_H hhStar0 hhStar_mem hhStar_eq hcrit_X
     hcrit_Z (hlog_le (by positivity) (le_max_right _ _))
-    gHat (fun ω₁ ↦ (hgHat_mle ω₁).1) hE₁ fun {ω₁} hω₁ {hHat} _ hhHat_mem {k} hk
-    hrec ↦ ?_
-  · refine hMain.trans (probReal_mono_of_prob _ fun ω hω hHat hseq ↦ (hω hHat hseq).trans_eq ?_)
-    have hC : 2 * (4 * (iterQuadConst C_Y C_H + A ^ 2)) + 2 * ‖w₀‖ ^ 2 =
-        iterMleConst C₀ C_G C_Y C_H ‖w₀‖ := by dsimp only [iterMleConst, A, C_mle]; ring
-    rw [hC]
-  · have hgH := (h𝒢 _ (hgHat_mle ω₁).1).1; have hgH_ub := (h𝒢 _ (hgHat_mle ω₁).1).2
-    have hsqrtH : Real.sqrt (condSqHellinger μX PZ g₀ (gHat ω₁)) ≤ Real.sqrt C_mle * δ_n :=
-      (Real.sqrt_le_sqrt hω₁).trans_eq
-        (by rw [Real.sqrt_mul (by dsimp only [C_mle]; positivity), Real.sqrt_sq hδ.le])
-    have hh1_m := hmeas_H _ (hhHat_mem (k + 1) hk); have hh1_b := hbdd_H _ (hhHat_mem (k + 1) hk)
-    have hs1_m := hmeas_H _ (hhStar_mem (k + 1) hk); have hs1_b := hbdd_H _ (hhStar_mem (k + 1) hk)
-    set u₁ := toLpX μX PZ hg₀ hh1_m hh1_b - toLpX μX PZ hg₀ hs1_m hs1_b
-    set u₀ := toLpX μX PZ hg₀ (hmeas_H _ (hhHat_mem k (Nat.le_of_lt hk)))
-        (hbdd_H _ (hhHat_mem k (Nat.le_of_lt hk))) -
-      toLpX μX PZ hg₀ (hmeas_H _ (hhStar_mem k (Nat.le_of_lt hk)))
-        (hbdd_H _ (hhStar_mem k (Nat.le_of_lt hk)))
-    let dH : 𝒳 → ℝ := fun x ↦ hHat (k + 1) x - hStarFn (k + 1) x; have hdiff_m := hh1_m.sub hs1_m
-    have hdiff_b : ∀ x, |dH x| ≤ 2 * C_H := fun x ↦ by
-      linarith [abs_sub (hHat (k + 1) x) (hStarFn (k + 1) x), hh1_b x, hs1_b x]
-    have hl2_eq : l2Norm (marginalXMeasure μX PZ g₀) dH = ‖u₁‖ :=
-      (norm_toLpX_sub_eq_l2Norm μX PZ hg₀ hh1_m hs1_m hh1_b hs1_b).symm
-    have hT_bd : l2Norm PZ (condExpFn μX (gHat ω₁) dH) ≤ Real.sqrt (C_G / C₀) * ‖u₁‖ := hl2_eq ▸
-      l2Norm_condExpFn_sub_le_sqrt_div μX PZ hg₀ hgH hC₀ hCG.le hg₀_lb hgH_ub hdiff_m hdiff_b
-    have hL1_bd : ∫ z, |condExpFn μX (gHat ω₁) dH z - condExpFn μX g₀ dH z| ∂PZ ≤
-        (Real.sqrt (C_G / C₀) + 1) * Real.sqrt C_mle * δ_n * ‖u₁‖ :=
-      (hl2_eq ▸ mle_operator_l1_error_of_hellinger μX PZ hg₀ hgH hC₀ hg₀_lb hgH_ub hdiff_m
-        (memLp_two_marginalXMeasure_of_bdd μX PZ hg₀ hdiff_m hdiff_b)).trans
-        ((mul_le_mul_of_nonneg_left hsqrtH (by positivity)).trans_eq (by ring))
-    have hRef_bd : l2Norm PZ (fun z ↦ condExpFn μX (gHat ω₁) (hStarFn (k + 1)) z -
-        condExpFn μX g₀ (hStarFn (k + 1)) z) ≤ 2 * C_H * (Real.sqrt C_mle * δ_n) :=
-      (condSqHellinger_def μX PZ g₀ (gHat ω₁) ▸ l2Norm_condExpFn_diff_le_two_mul_sqrt_hellinger
-        μX PZ hg₀ hgH hs1_m hCH.le hs1_b).trans (mul_le_mul_of_nonneg_left hsqrtH (by positivity))
-    have ht1 := mul_le_mul_of_nonneg_left hT_bd (by positivity : 0 ≤ 64 * (C_Y + C_H) * δ_n)
-    have ht2 := mul_le_mul_of_nonneg_left hL1_bd (by positivity : 0 ≤ 2 * C_Y + 4 * C_H)
-    have ht3 := mul_le_mul hT_bd hRef_bd (l2Norm_nonneg _ _) (by positivity)
-    have hlin : (α / 2) * ‖u₁‖ ^ 2 ≤
-        iterQuadConst C_Y C_H * δ_n ^ 2 + A * δ_n * ‖u₁‖ + 8 * α * ‖u₀‖ ^ 2 := by
-      dsimp only [A, dH] at ht1 ht2 ht3 ⊢
-      have hsqT : 0 ≤ ‖condExpOp μX PZ g₀ hg₀ u₁‖ ^ 2 := sq_nonneg _
-      linarith only [hrec, ht1, ht2, ht3, hsqT]
-    exact mle_iter_step_alg hα hα1 (by dsimp only [iterQuadConst]; positivity) hlin
+    gHat hgHat_meas (fun ω₁ ↦ (hgHat_mle ω₁).1) hE₁_m hE₁_c' fun {ω₁} hω₁ {hHat} _ hhHat_mem
+    {k} hk hrec ↦ by
+      have hgH := (h𝒢 _ (hgHat_mle ω₁).1).1; have hgH_ub := (h𝒢 _ (hgHat_mle ω₁).1).2
+      have hsqrtH : Real.sqrt (condSqHellinger μX PZ g₀ (gHat ω₁)) ≤ Real.sqrt C_mle * δ_n :=
+        (Real.sqrt_le_sqrt (hE₁_sub hω₁ (gHat ω₁) (hgHat_mle ω₁))).trans_eq
+          (by rw [Real.sqrt_mul (by positivity), Real.sqrt_sq hδ.le])
+      have hh1_mem := hhHat_mem (k + 1) hk; have hs1_mem := hhStar_mem (k + 1) hk
+      have hh1_m := hmeas_H _ hh1_mem; have hh1_b := hbdd_H _ hh1_mem
+      have hs1_m := hmeas_H _ hs1_mem; have hs1_b := hbdd_H _ hs1_mem
+      set u₁ := toLpX μX PZ hg₀ hh1_m hh1_b - toLpX μX PZ hg₀ hs1_m hs1_b
+      set u₀ := toLpX μX PZ hg₀ (hmeas_H _ (hhHat_mem k hk.le)) (hbdd_H _ (hhHat_mem k hk.le)) -
+        toLpX μX PZ hg₀ (hmeas_H _ (hhStar_mem k hk.le)) (hbdd_H _ (hhStar_mem k hk.le))
+      let dH : 𝒳 → ℝ := fun x ↦ hHat (k + 1) x - hStarFn (k + 1) x; have hdiff_m := hh1_m.sub hs1_m
+      have hdiff_b : ∀ x, |dH x| ≤ 2 * C_H := fun x ↦ by
+        linarith [abs_sub (hHat (k + 1) x) (hStarFn (k + 1) x), hh1_b x, hs1_b x]
+      have hl2_eq : l2Norm (marginalXMeasure μX PZ g₀) dH = ‖u₁‖ :=
+        (norm_toLpX_sub_eq_l2Norm μX PZ hg₀ hh1_m hs1_m hh1_b hs1_b).symm
+      have hT_bd : l2Norm PZ (condExpFn μX (gHat ω₁) dH) ≤ Real.sqrt (C_G / C₀) * ‖u₁‖ :=
+        hl2_eq ▸ l2Norm_condExpFn_sub_le_sqrt_div μX PZ hg₀ hgH hC₀ hCG.le hg₀_lb hgH_ub
+          hdiff_m hdiff_b
+      have hL1_bd : ∫ z, |condExpFn μX (gHat ω₁) dH z - condExpFn μX g₀ dH z| ∂PZ ≤
+          (Real.sqrt (C_G / C₀) + 1) * Real.sqrt C_mle * δ_n * ‖u₁‖ :=
+        (hl2_eq ▸ mle_operator_l1_error_of_hellinger μX PZ hg₀ hgH hC₀ hg₀_lb hgH_ub hdiff_m
+          (memLp_two_marginalXMeasure_of_bdd μX PZ hg₀ hdiff_m hdiff_b)).trans
+          ((mul_le_mul_of_nonneg_left hsqrtH (by positivity)).trans_eq (by ring))
+      have hRef_bd : l2Norm PZ (fun z ↦ condExpFn μX (gHat ω₁) (hStarFn (k + 1)) z -
+          condExpFn μX g₀ (hStarFn (k + 1)) z) ≤ 2 * C_H * (Real.sqrt C_mle * δ_n) :=
+        (condSqHellinger_def μX PZ g₀ (gHat ω₁) ▸ l2Norm_condExpFn_diff_le_two_mul_sqrt_hellinger
+          μX PZ hg₀ hgH hs1_m hCH.le hs1_b).trans (mul_le_mul_of_nonneg_left hsqrtH (by positivity))
+      have hlin : (α / 2) * ‖u₁‖ ^ 2 ≤
+          iterQuadConst C_Y C_H * δ_n ^ 2 + A * δ_n * ‖u₁‖ + 8 * α * ‖u₀‖ ^ 2 := by
+        have ht1 := mul_le_mul_of_nonneg_left hT_bd (by positivity : 0 ≤ 64 * (C_Y + C_H) * δ_n)
+        have ht2 := mul_le_mul_of_nonneg_left hL1_bd (by positivity : 0 ≤ 2 * C_Y + 4 * C_H)
+        have ht3 := mul_le_mul hT_bd hRef_bd (l2Norm_nonneg _ _) (by positivity)
+        dsimp only [A, dH] at ht1 ht2 ht3 ⊢
+        linarith only [hrec, ht1, ht2, ht3, sq_nonneg ‖condExpOp μX PZ g₀ hg₀ u₁‖]
+      exact mle_iter_step_alg hα hα1 (by dsimp only [iterQuadConst]; positivity) hlin
+  have hC : 2 * (4 * (iterQuadConst C_Y C_H + A ^ 2)) + 2 * ‖w₀‖ ^ 2 =
+      iterMleConst C₀ C_G C_Y C_H ‖w₀‖ := by dsimp only [iterMleConst, A, C_mle]; ring
+  exact probReal_both_mono P_joint hrate_raw fun ω hω hHat hseq ↦
+    (hω hHat hseq).trans_eq (by rw [hC])
 /-- Tuned iterative RDIV conditional-MLE rate with `α = δ_n ^ (2 / (2 + min β (2 * M)))`. -/
 theorem iterated_rdiv_mle_tuned_rate (hδ1 : δ_n ≤ 1)
     (hhStar_eq : ∀ k (hk : k ≤ M), toLpX μX PZ (h𝒢 g₀ hg₀_mem).1 (hmeas_H _ (hhStar_mem k hk))
@@ -1160,24 +1169,28 @@ theorem iterated_rdiv_mle_tuned_rate (hδ1 : δ_n ≤ 1)
         (condExpOp μX PZ g₀ (h𝒢 g₀ hg₀_mem).1) (δ_n ^ (2 / (2 + min β (2 * (M : ℝ)))))
         (leastNormNPIV μX PZ g₀ (h𝒢 g₀ hg₀_mem).1 PXYZ
           (map_projZ_eq_of_map_projXZ μX PZ (h𝒢 g₀ hg₀_mem).1 PXYZ hjoint) hCY hY_bdd hex) k) :
-    1 - (2 + 6 * (M : ℝ)) * Real.exp (-((n : ℝ) * δ_n ^ 2 / (40 * (1 + max C_G (2 * C_H))))) ≤
-      ((Measure.pi fun _ : Fin n ↦ jointXZMeasure μX PZ g₀).prod
-        (Measure.pi fun _ : Fin n ↦ PXYZ)).real { ω | ∀ hHat (hseq : IsEmpIterTikhonovSeq μX ω.2
-              (δ_n ^ (2 / (2 + min β (2 * (M : ℝ))))) (gHat ω.1) ℋ hHat),
-          ‖toLpX μX PZ (h𝒢 g₀ hg₀_mem).1 (hmeas_H _ (hseq.mem (hhStar0 ▸ hhStar_mem 0
-              (Nat.zero_le M)) M)) (hbdd_H _ (hseq.mem (hhStar0 ▸ hhStar_mem 0
-              (Nat.zero_le M)) M)) - leastNormNPIV μX PZ g₀ (h𝒢 g₀ hg₀_mem).1 PXYZ
-              (map_projZ_eq_of_map_projXZ μX PZ (h𝒢 g₀ hg₀_mem).1 PXYZ hjoint)
-              hCY hY_bdd hex‖ ^ 2 ≤ 2 * iterMleConst C₀ C_G C_Y C_H ‖w₀‖ * 16 ^ (2 * M) *
-              δ_n ^ (2 * min β (2 * (M : ℝ)) / (2 + min β (2 * (M : ℝ)))) } := by
+    let P_joint := (Measure.pi fun _ : Fin n ↦ jointXZMeasure μX PZ g₀).prod
+      (Measure.pi fun _ : Fin n ↦ PXYZ)
+    let tail := (2 + 6 * (M : ℝ)) * Real.exp (-((n : ℝ) * δ_n ^ 2 / (40 * (1 + max C_G (2 * C_H)))))
+    let G := { ω : (Fin n → 𝒳 × 𝒵) × (Fin n → 𝒳 × ℝ × 𝒵) |
+      ∀ hHat (hseq : IsEmpIterTikhonovSeq μX ω.2
+            (δ_n ^ (2 / (2 + min β (2 * (M : ℝ))))) (gHat ω.1) ℋ hHat),
+        ‖toLpX μX PZ (h𝒢 g₀ hg₀_mem).1 (hmeas_H _ (hseq.mem (hhStar0 ▸ hhStar_mem 0
+            (Nat.zero_le M)) M)) (hbdd_H _ (hseq.mem (hhStar0 ▸ hhStar_mem 0
+            (Nat.zero_le M)) M)) - leastNormNPIV μX PZ g₀ (h𝒢 g₀ hg₀_mem).1 PXYZ
+            (map_projZ_eq_of_map_projXZ μX PZ (h𝒢 g₀ hg₀_mem).1 PXYZ hjoint)
+            hCY hY_bdd hex‖ ^ 2 ≤ 2 * iterMleConst C₀ C_G C_Y C_H ‖w₀‖ * 16 ^ (2 * M) *
+            δ_n ^ (2 * min β (2 * (M : ℝ)) / (2 + min β (2 * (M : ℝ)))) }
+    1 - tail ≤ P_joint.real G ∧ P_joint.real Gᶜ ≤ tail := by
+  intro P_joint tail G
   have hPXZ_prob := isProbabilityMeasure_jointXZMeasure μX PZ (h𝒢 g₀ hg₀_mem).1
   have hδ := hcrit_G.1; set b := min β (2 * (M : ℝ)); set α := δ_n ^ (2 / (2 + b))
   have hb : 0 ≤ b := le_min hβ (by positivity); have h2b : 0 < 2 + b := by linarith
-  refine (iterated_rdiv_mle_rate μX PZ PXYZ hjoint hg₀_mem hC₀ hg₀_lb h𝒢 hCY hCH hβ hY_bdd hex hsrc
-    hn hsep_G hsep_H hmeas_H hbdd_H hhStar0 hhStar_mem hcrit_G hcrit_X hcrit_Z hnδ gHat
-    hgHat_mle (Real.rpow_pos_of_pos hδ _)
-    (Real.rpow_le_one hδ.le hδ1 (by positivity)) hhStar_eq).trans
-    (probReal_mono_of_prob _ fun ω hω hHat hseq ↦ (hω hHat hseq).trans ?_)
+  refine probReal_both_mono P_joint (iterated_rdiv_mle_rate μX PZ PXYZ hjoint hg₀_mem hC₀ hg₀_lb
+    h𝒢 hCY hCH hβ hY_bdd hex hsrc hn hsep_G hsep_H hmeas_H hbdd_H hhStar0 hhStar_mem hcrit_G hcrit_X
+    hcrit_Z hnδ gHat hgHat_meas hgHat_mle (Real.rpow_pos_of_pos hδ _)
+    (Real.rpow_le_one hδ.le hδ1 (by positivity)) hhStar_eq) fun ω hω hHat hseq ↦
+      (hω hHat hseq).trans ?_
   simpa only [show (2 : ℝ) - 1 = 1 by norm_num, one_mul] using
     tuned_rate_bound_of_rpow_eq (by dsimp only [iterMleConst, iterQuadConst]; positivity) hδ.le
       (show δ_n ^ 2 / α ^ 2 = δ_n ^ (2 * b / (2 + (2 - 1) * b)) by
@@ -1194,20 +1207,23 @@ theorem iterated_rdiv_mle_tuned_rate_of_le_two_mul (hδ1 : δ_n ≤ 1) (hβM : �
         (condExpOp μX PZ g₀ (h𝒢 g₀ hg₀_mem).1) (δ_n ^ (2 / (2 + β)))
         (leastNormNPIV μX PZ g₀ (h𝒢 g₀ hg₀_mem).1 PXYZ
           (map_projZ_eq_of_map_projXZ μX PZ (h𝒢 g₀ hg₀_mem).1 PXYZ hjoint) hCY hY_bdd hex) k) :
-    1 - (2 + 6 * (M : ℝ)) * Real.exp (-((n : ℝ) * δ_n ^ 2 / (40 * (1 + max C_G (2 * C_H))))) ≤
-      ((Measure.pi fun _ : Fin n ↦ jointXZMeasure μX PZ g₀).prod
-        (Measure.pi fun _ : Fin n ↦ PXYZ)).real { ω | ∀ hHat (hseq : IsEmpIterTikhonovSeq μX ω.2
-              (δ_n ^ (2 / (2 + β))) (gHat ω.1) ℋ hHat), ‖toLpX μX PZ (h𝒢 g₀ hg₀_mem).1
-              (hmeas_H _ (hseq.mem (hhStar0 ▸ hhStar_mem 0 (Nat.zero_le M)) M))
-              (hbdd_H _ (hseq.mem (hhStar0 ▸ hhStar_mem 0 (Nat.zero_le M)) M)) -
-            leastNormNPIV μX PZ g₀ (h𝒢 g₀ hg₀_mem).1 PXYZ
-              (map_projZ_eq_of_map_projXZ μX PZ (h𝒢 g₀ hg₀_mem).1 PXYZ hjoint) hCY hY_bdd hex‖ ^ 2 ≤
-            2 * iterMleConst C₀ C_G C_Y C_H ‖w₀‖ * 16 ^ (2 * M) * δ_n ^ (2 * β / (2 + β)) } := by
+    let P_joint :=
+      (Measure.pi fun _ : Fin n ↦ jointXZMeasure μX PZ g₀).prod (Measure.pi fun _ : Fin n ↦ PXYZ)
+    let tail :=
+      (2 + 6 * (M : ℝ)) * Real.exp (-((n : ℝ) * δ_n ^ 2 / (40 * (1 + max C_G (2 * C_H)))))
+    let G := { ω : (Fin n → 𝒳 × 𝒵) × (Fin n → 𝒳 × ℝ × 𝒵) |
+      ∀ hHat (hseq : IsEmpIterTikhonovSeq μX ω.2 (δ_n ^ (2 / (2 + β))) (gHat ω.1) ℋ hHat),
+        ‖toLpX μX PZ (h𝒢 g₀ hg₀_mem).1
+            (hmeas_H _ (hseq.mem (hhStar0 ▸ hhStar_mem 0 (Nat.zero_le M)) M))
+            (hbdd_H _ (hseq.mem (hhStar0 ▸ hhStar_mem 0 (Nat.zero_le M)) M)) -
+          leastNormNPIV μX PZ g₀ (h𝒢 g₀ hg₀_mem).1 PXYZ
+            (map_projZ_eq_of_map_projXZ μX PZ (h𝒢 g₀ hg₀_mem).1 PXYZ hjoint) hCY hY_bdd hex‖ ^ 2 ≤
+          2 * iterMleConst C₀ C_G C_Y C_H ‖w₀‖ * 16 ^ (2 * M) * δ_n ^ (2 * β / (2 + β)) }
+    1 - tail ≤ P_joint.real G ∧ P_joint.real Gᶜ ≤ tail := by
   have hmin : min β (2 * (M : ℝ)) = β := min_eq_left hβM
   simpa only [hmin] using iterated_rdiv_mle_tuned_rate μX PZ PXYZ hjoint hg₀_mem hC₀ hg₀_lb h𝒢 hCY
     hCH hβ hY_bdd hex hsrc hn hsep_G hsep_H hmeas_H hbdd_H hhStar0 hhStar_mem hcrit_G hcrit_X
-    hcrit_Z hnδ gHat hgHat_mle hδ1
-    (by simpa only [hmin] using hhStar_eq)
+    hcrit_Z hnδ gHat hgHat_meas hgHat_mle hδ1 (by simpa only [hmin] using hhStar_eq)
 end MleParams
 end IterativeMLE
 /-! ### 6. Iterative Regularized DeepIV with $\chi^2$-MLE -/
@@ -1223,15 +1239,12 @@ theorem iterChi2Const_def (μXUniv C_G C_Y C_H wNorm : ℝ) : iterChi2Const μXU
       let R := Real.sqrt (μXUniv * (54 + 5184 * C_G)); let K₁ := 64 * (C_Y + C_H) + 2 * C_H * R
       let D₁ := iterQuadConst C_Y C_H + (1 / 4) * K₁ ^ 2 + 2 * C_H * K₁ * R
       let D₂ := (2 * C_Y + 4 * C_H) * R; 2 * (18 * D₁ + 9 + 36 * D₂ ^ 2) + 2 * wNorm ^ 2 := by rfl
-
 private lemma chi2_iter_step_root {α γ δ_n D₁ D₂ x₁ x₀ : ℝ} (hα : 0 < α) (hα1 : α ≤ 1)
-    (hγ0 : 0 ≤ γ) (hγ1 : γ ≤ 1) (hδ : 0 ≤ δ_n) (hD₁ : 0 ≤ D₁) (hD₂ : 0 ≤ D₂)
-    (hx₁ : 0 ≤ x₁)
+    (hγ0 : 0 ≤ γ) (hγ1 : γ ≤ 1) (hδ : 0 ≤ δ_n) (hD₁ : 0 ≤ D₁) (hD₂ : 0 ≤ D₂) (hx₁ : 0 ≤ x₁)
     (hstep : (α / 2) * x₁ ^ 2 ≤ D₁ * δ_n ^ 2 + D₂ * δ_n * x₁ ^ γ + 8 * α * x₀ ^ 2) :
     x₁ ^ 2 ≤ (18 * D₁ + 9 + 36 * D₂ ^ 2) *
       max (δ_n ^ 2 / α ^ 2) ((δ_n / α) ^ (2 / (2 - γ))) + 144 * x₀ ^ 2 := by
-  let c₁ := 2 * D₁ * (δ_n ^ 2 / α ^ 2) + 16 * x₀ ^ 2
-  let c₃ := 2 * D₂ * (δ_n / α)
+  let c₁ := 2 * D₁ * (δ_n ^ 2 / α ^ 2) + 16 * x₀ ^ 2; let c₃ := 2 * D₂ * (δ_n / α)
   have hc₁ : 0 ≤ c₁ := by dsimp only [c₁]; positivity
   have hc₃ : 0 ≤ c₃ := by dsimp only [c₃]; positivity
   have h2γ : 0 < 2 - γ := by linarith
@@ -1241,15 +1254,13 @@ private lemma chi2_iter_step_root {α γ δ_n D₁ D₂ x₁ x₀ : ℝ} (hα : 
     have hR : (2 / α) * (D₁ * δ_n ^ 2 + D₂ * δ_n * x₁ ^ γ + 8 * α * x₀ ^ 2) =
         2 * D₁ * (δ_n ^ 2 / α) + 2 * D₂ * (δ_n / α) * x₁ ^ γ + 16 * x₀ ^ 2 := by
       field_simp [hα.ne']; ring
-    have hα_sq_le : α ^ 2 ≤ α := by nlinarith
     have hda : δ_n ^ 2 / α ≤ δ_n ^ 2 / α ^ 2 :=
       (div_le_div_iff₀ hα (sq_pos_of_pos hα)).mpr
-        (mul_le_mul_of_nonneg_left hα_sq_le (sq_nonneg δ_n))
+        (mul_le_mul_of_nonneg_left (by nlinarith) (sq_nonneg δ_n))
     have hd1 := mul_le_mul_of_nonneg_left hda (by positivity : 0 ≤ 2 * D₁)
-    have h0m : (0 : ℝ) * x₁ ^ (0 : ℝ) = 0 := zero_mul _
-    have hc1d : c₁ = 2 * D₁ * (δ_n ^ 2 / α ^ 2) + 16 * x₀ ^ 2 := rfl
-    have hc3d : c₃ = 2 * D₂ * (δ_n / α) := rfl
-    linarith only [hmul, hL, hR, hd1, h0m, hc1d, hc3d]
+    linarith only [hmul, hL, hR, hd1, show (0 : ℝ) * x₁ ^ (0 : ℝ) = 0 from zero_mul _,
+      show c₁ = 2 * D₁ * (δ_n ^ 2 / α ^ 2) + 16 * x₀ ^ 2 from rfl,
+      show c₃ = 2 * D₂ * (δ_n / α) from rfl]
   have hroot := le_three_mul_max_of_sq_le_add_rpow hc₁ le_rfl hc₃ ⟨le_rfl, zero_le_one⟩
     ⟨hγ0, hγ1⟩ hdiv
   rw [Real.zero_rpow (by norm_num : (1 : ℝ) / (2 - 0) ≠ 0),
@@ -1263,9 +1274,8 @@ private lemma chi2_iter_step_root {α γ δ_n D₁ D₂ x₁ x₀ : ℝ} (hα : 
       · rw [max_eq_left h1, Real.sq_sqrt hc₁]; linarith only [Real.rpow_nonneg hc₃ (2 / (2 - γ))]
     have hsq3 : x₁ ^ 2 ≤ (3 * max (Real.sqrt c₁) (c₃ ^ (1 / (2 - γ)))) ^ 2 :=
       pow_le_pow_left₀ hx₁ hroot 2
-    have h9 : (3 * max (Real.sqrt c₁) (c₃ ^ (1 / (2 - γ)))) ^ 2 =
-        9 * (max (Real.sqrt c₁) (c₃ ^ (1 / (2 - γ)))) ^ 2 := by ring
-    linarith only [hsq3, h9, hmax_sq]
+    linarith only [hsq3, hmax_sq, show (3 * max (Real.sqrt c₁) (c₃ ^ (1 / (2 - γ)))) ^ 2 =
+      9 * (max (Real.sqrt c₁) (c₃ ^ (1 / (2 - γ)))) ^ 2 by ring]
   have hc₃_le : c₃ ^ (2 / (2 - γ)) ≤ (1 + 4 * D₂ ^ 2) * (δ_n / α) ^ (2 / (2 - γ)) := by
     rw [show c₃ = (2 * D₂) * (δ_n / α) by rfl, Real.mul_rpow (by positivity) (by positivity)]
     refine mul_le_mul_of_nonneg_right ?_ (Real.rpow_nonneg (by positivity) _)
@@ -1278,11 +1288,9 @@ private lemma chi2_iter_step_root {α γ δ_n D₁ D₂ x₁ x₀ : ℝ} (hα : 
   have hc3m := mul_le_mul_of_nonneg_left hc₃_le (by norm_num : (0 : ℝ) ≤ 9)
   have hmL := mul_le_mul_of_nonneg_left
     (le_max_left (δ_n ^ 2 / α ^ 2) ((δ_n / α) ^ (2 / (2 - γ)))) (by positivity : 0 ≤ 18 * D₁)
-  have hmR := mul_le_mul_of_nonneg_left
-    (le_max_right (δ_n ^ 2 / α ^ 2) ((δ_n / α) ^ (2 / (2 - γ))))
+  have hmR := mul_le_mul_of_nonneg_left (le_max_right (δ_n ^ 2 / α ^ 2) ((δ_n / α) ^ (2 / (2 - γ))))
     (by positivity : 0 ≤ 9 + 36 * D₂ ^ 2)
   dsimp only [c₁] at hsq_u; linarith only [hsq_u, hc3m, hmL, hmR]
-
 section Chi2Params
 variable (μX : Measure 𝒳) (PZ : Measure 𝒵) [IsFiniteMeasure μX] [IsProbabilityMeasure PZ]
   {g₀ : 𝒳 → 𝒵 → ℝ} (PXYZ : Measure (𝒳 × ℝ × 𝒵)) [IsProbabilityMeasure PXYZ]
@@ -1307,119 +1315,112 @@ variable (μX : Measure 𝒳) (PZ : Measure 𝒵) [IsFiniteMeasure μX] [IsProba
   (hcrit_Z : ∀ g ∈ 𝒢, IsCriticalRadius PZ n (condExpFn μX g '' ℋ) δ_n)
   (hnδ : 2 * Real.log (2 + 2 * C_H / δ_n) ≤ (n : ℝ) * δ_n ^ 2)
   (gHat : (Fin n → 𝒳 × 𝒵) → 𝒳 → 𝒵 → ℝ)
+  (hgHat_meas : Measurable (fun p : (Fin n → 𝒳 × 𝒵) × 𝒳 × 𝒵 ↦ gHat p.1 p.2.1 p.2.2))
   (hgHat_chi2 : ∀ ω₁, IsChi2MLE μX ω₁ 𝒢 (gHat ω₁))
 include hCH hβ hγ0 hγ1 hsrc hn hsmooth hsep_G hsep_H hcrit_G hcrit_sq hcrit_X hcrit_Z hnδ
-  hgHat_chi2
+  hgHat_meas hgHat_chi2
 /-- Finite-sample `L²(PX)` convergence rate for iterative RDIV with Stage-1 `χ²`-MLE. -/
 theorem iterated_rdiv_chi2MLE_rate {α : ℝ} (hα : 0 < α) (hα1 : α ≤ 1)
     (hhStar_eq : ∀ k (hk : k ≤ M), toLpX μX PZ (h𝒢 g₀ hg₀_mem).1 (hmeas_H _ (hhStar_mem k hk))
       (hbdd_H _ (hhStar_mem k hk)) = ContinuousLinearMap.iteratedTikhonovSeq
         (condExpOp μX PZ g₀ (h𝒢 g₀ hg₀_mem).1) α (leastNormNPIV μX PZ g₀ (h𝒢 g₀ hg₀_mem).1 PXYZ
           (map_projZ_eq_of_map_projXZ μX PZ (h𝒢 g₀ hg₀_mem).1 PXYZ hjoint) hCY hY_bdd hex) k) :
-    1 - (2 + 6 * (M : ℝ)) * Real.exp (-((n : ℝ) * δ_n ^ 2 / (40 * (1 + max C_G (2 * C_H))))) ≤
-      ((Measure.pi fun _ : Fin n ↦ jointXZMeasure μX PZ g₀).prod
-        (Measure.pi fun _ : Fin n ↦ PXYZ)).real
-        { ω | ∀ hHat (hseq : IsEmpIterTikhonovSeq μX ω.2 α (gHat ω.1) ℋ hHat),
-          ‖toLpX μX PZ (h𝒢 g₀ hg₀_mem).1 (hmeas_H _ (hseq.mem (hhStar0 ▸ hhStar_mem 0
-              (Nat.zero_le M)) M)) (hbdd_H _ (hseq.mem (hhStar0 ▸ hhStar_mem 0
-              (Nat.zero_le M)) M)) - leastNormNPIV μX PZ g₀ (h𝒢 g₀ hg₀_mem).1 PXYZ
-              (map_projZ_eq_of_map_projXZ μX PZ (h𝒢 g₀ hg₀_mem).1 PXYZ hjoint)
-              hCY hY_bdd hex‖ ^ 2 ≤ iterChi2Const (μX.real univ) C_G C_Y C_H ‖w₀‖ *
-              (16 ^ (2 * M) * max (δ_n ^ 2 / α ^ 2) ((δ_n / α) ^ (2 / (2 - γ))) +
-                α ^ min β (2 * (M : ℝ))) } := by
+    let P_joint := (Measure.pi fun _ : Fin n ↦ jointXZMeasure μX PZ g₀).prod
+      (Measure.pi fun _ : Fin n ↦ PXYZ)
+    let tail := (2 + 6 * (M : ℝ)) * Real.exp (-((n : ℝ) * δ_n ^ 2 / (40 * (1 + max C_G (2 * C_H)))))
+    let G := { ω : (Fin n → 𝒳 × 𝒵) × (Fin n → 𝒳 × ℝ × 𝒵) |
+      ∀ hHat (hseq : IsEmpIterTikhonovSeq μX ω.2 α (gHat ω.1) ℋ hHat),
+        ‖toLpX μX PZ (h𝒢 g₀ hg₀_mem).1 (hmeas_H _ (hseq.mem (hhStar0 ▸ hhStar_mem 0
+            (Nat.zero_le M)) M)) (hbdd_H _ (hseq.mem (hhStar0 ▸ hhStar_mem 0
+            (Nat.zero_le M)) M)) - leastNormNPIV μX PZ g₀ (h𝒢 g₀ hg₀_mem).1 PXYZ
+            (map_projZ_eq_of_map_projXZ μX PZ (h𝒢 g₀ hg₀_mem).1 PXYZ hjoint)
+            hCY hY_bdd hex‖ ^ 2 ≤ iterChi2Const (μX.real univ) C_G C_Y C_H ‖w₀‖ *
+            (16 ^ (2 * M) * max (δ_n ^ 2 / α ^ 2) ((δ_n / α) ^ (2 / (2 - γ))) +
+              α ^ min β (2 * (M : ℝ))) }
+    1 - tail ≤ P_joint.real G ∧ P_joint.real Gᶜ ≤ tail := by
+  intro P_joint tail G
   set hg₀ := (h𝒢 g₀ hg₀_mem).1; have hg₀_ub := (h𝒢 g₀ hg₀_mem).2
   have hCG := pos_of_condDensity_le μX PZ hg₀ hg₀_ub
   have hPXZ_prob := isProbabilityMeasure_jointXZMeasure μX PZ hg₀; have hδ := hcrit_G.1
-  let E₁ : Set (Fin n → 𝒳 × 𝒵) :=
-    { ω₁ | condL2DensitySq μX PZ g₀ (gHat ω₁) ≤ (54 + 5184 * C_G) * δ_n ^ 2 }
   let R := Real.sqrt (μX.real univ * (54 + 5184 * C_G)); let K₁ := 64 * (C_Y + C_H) + 2 * C_H * R
   let D₁ := iterQuadConst C_Y C_H + (1 / 4) * K₁ ^ 2 + 2 * C_H * K₁ * R
   let D₂ := (2 * C_Y + 4 * C_H) * R
   have hR_nn : 0 ≤ R := Real.sqrt_nonneg _; have hK₁_nn : 0 ≤ K₁ := by dsimp only [K₁]; positivity
   have hD₁_nn : 0 ≤ D₁ := by dsimp only [D₁, iterQuadConst]; positivity
   have hD₂_nn : 0 ≤ D₂ := by dsimp only [D₂]; positivity
-  have hE₁ : 1 - 2 * Real.exp (-((n : ℝ) * δ_n ^ 2 / (40 * (1 + max C_G (2 * C_H))))) ≤
-      (Measure.pi fun _ : Fin n ↦ jointXZMeasure μX PZ g₀).real E₁ := by
-    have hE₁_ge : 1 - 2 * Real.exp (-(1 / (2 * (1 + 18 * C_G))) * (n : ℝ) * δ_n ^ 2) ≤
-        (Measure.pi fun _ : Fin n ↦ jointXZMeasure μX PZ g₀).real E₁ :=
-      (chi2MLE_l2_convergence μX PZ hn hg₀ hg₀_ub h𝒢 hg₀_mem
-        (by simp [condL2DensitySq_def] : condL2DensitySq μX PZ g₀ g₀ ≤ 0) hsep_G hcrit_G
-        hcrit_sq).trans (probReal_mono_of_prob _ fun ω₁ hω₁ ↦
-          (hω₁ (gHat ω₁) (hgHat_chi2 ω₁)).trans_eq (by ring))
+  obtain ⟨E₁, hE₁_m, hE₁_c, hE₁_sub⟩ := chi2MLE_l2_good_subset μX PZ hn hg₀ hg₀_ub h𝒢 hg₀_mem
+    (by simp [condL2DensitySq_def] : condL2DensitySq μX PZ g₀ g₀ ≤ 0) hsep_G hcrit_G hcrit_sq
+  have hE₁_c' : (Measure.pi fun _ : Fin n ↦ jointXZMeasure μX PZ g₀).real E₁ᶜ ≤
+      2 * Real.exp (-((n : ℝ) * δ_n ^ 2 / (40 * (1 + max C_G (2 * C_H))))) := by
     have hexp := exp_neg_div_le_of_le (num := (n : ℝ) * δ_n ^ 2) (by positivity) (by positivity)
       (show 2 * (1 + 18 * C_G) ≤ 40 * (1 + max C_G (2 * C_H))
         by linarith [le_max_left C_G (2 * C_H)])
     rw [show -(1 / (2 * (1 + 18 * C_G))) * (n : ℝ) * δ_n ^ 2 =
       -((n : ℝ) * δ_n ^ 2 / (2 * (1 + 18 * C_G)))
-      by field_simp [(by positivity : 0 < 1 + 18 * C_G).ne']] at hE₁_ge
-    linarith only [hE₁_ge, hexp]
-  have hMain := iter_rate_of_est_step μX PZ hg₀ PXYZ hjoint hCY hCH hα hα1 hβ hδ.le
+      by field_simp [(by positivity : 0 < 1 + 18 * C_G).ne']] at hE₁_c
+    exact hE₁_c.trans (mul_le_mul_of_nonneg_left hexp (by norm_num))
+  have hrate_raw := iter_rate_of_est_step μX PZ hg₀ PXYZ hjoint hCY hCH hα hα1 hβ hδ.le
     (C_est := 18 * D₁ + 9 + 36 * D₂ ^ 2)
     (rate := max (δ_n ^ 2 / α ^ 2) ((δ_n / α) ^ (2 / (2 - γ)))) (q := 144) (by positivity)
     (le_trans (by positivity) (le_max_left _ _)) (by norm_num) (by norm_num) hY_bdd hex hsrc hn
     h𝒢 hsep_H hmeas_H hbdd_H hhStar0 hhStar_mem hhStar_eq hcrit_X hcrit_Z hnδ
-    gHat (fun ω₁ ↦ (hgHat_chi2 ω₁).1) hE₁ fun {ω₁} hω₁ {hHat} _ hhHat_mem {k} hk
-    hrec ↦ ?_
-  · refine hMain.trans (probReal_mono_of_prob _ fun ω hω hHat hseq ↦ (hω hHat hseq).trans_eq ?_)
-    have hC : 2 * (18 * D₁ + 9 + 36 * D₂ ^ 2) + 2 * ‖w₀‖ ^ 2 =
-        iterChi2Const (μX.real univ) C_G C_Y C_H ‖w₀‖ := by
-      dsimp only [iterChi2Const, D₁, D₂, K₁, R]
-    rw [hC]
-  · have hgH := (h𝒢 _ (hgHat_chi2 ω₁).1).1; have hgH_ub := (h𝒢 _ (hgHat_chi2 ω₁).1).2
-    have hop_l2 : ∀ {f : 𝒳 → ℝ} {Mf : ℝ}, Measurable f → 0 ≤ Mf → (∀ x, |f x| ≤ Mf) →
-        l2Norm PZ (fun z ↦ condExpFn μX (gHat ω₁) f z - condExpFn μX g₀ f z) ≤ Mf * (R * δ_n) := by
-      intro f Mf hf hMf hfb
-      have hbr := chi2MLE_operator_l2_error_of_l2 μX PZ hg₀ hgH hg₀_ub hgH_ub hf hfb
-      have hsq : (l2Norm PZ (fun z ↦ condExpFn μX (gHat ω₁) f z - condExpFn μX g₀ f z)) ^ 2 ≤
-          (Mf * (R * δ_n)) ^ 2 := by
-        rw [l2Norm_sq, mul_pow, mul_pow,
-          Real.sq_sqrt (mul_nonneg measureReal_nonneg (by positivity))]
-        exact (hbr.1.trans hbr.2).trans ((mul_le_mul_of_nonneg_left hω₁
-          (mul_nonneg measureReal_nonneg (sq_nonneg Mf))).trans_eq (by ring))
-      nlinarith [l2Norm_nonneg PZ (fun z ↦ condExpFn μX (gHat ω₁) f z - condExpFn μX g₀ f z),
-        mul_nonneg hMf (mul_nonneg hR_nn hδ.le)]
-    have hh1_mem := hhHat_mem (k + 1) hk; have hs1_mem := hhStar_mem (k + 1) hk
-    have hh1_m := hmeas_H _ hh1_mem; have hh1_b := hbdd_H _ hh1_mem
-    have hs1_m := hmeas_H _ hs1_mem; have hs1_b := hbdd_H _ hs1_mem
-    set u₁ := toLpX μX PZ hg₀ hh1_m hh1_b - toLpX μX PZ hg₀ hs1_m hs1_b
-    set u₀ := toLpX μX PZ hg₀ (hmeas_H _ (hhHat_mem k (Nat.le_of_lt hk)))
-        (hbdd_H _ (hhHat_mem k (Nat.le_of_lt hk))) -
-      toLpX μX PZ hg₀ (hmeas_H _ (hhStar_mem k (Nat.le_of_lt hk)))
-        (hbdd_H _ (hhStar_mem k (Nat.le_of_lt hk)))
-    let dH : 𝒳 → ℝ := fun x ↦ hHat (k + 1) x - hStarFn (k + 1) x; have hdiff_m := hh1_m.sub hs1_m
-    have hdiff_b : ∀ x, |dH x| ≤ 2 * C_H := fun x ↦ by
-      linarith [abs_sub (hHat (k + 1) x) (hStarFn (k + 1) x), hh1_b x, hs1_b x]
-    have hl2_eq : l2Norm (marginalXMeasure μX PZ g₀) dH = ‖u₁‖ :=
-      (norm_toLpX_sub_eq_l2Norm μX PZ hg₀ hh1_m hs1_m hh1_b hs1_b).symm
-    have hOp_2CH := hop_l2 hdiff_m (by positivity : 0 ≤ 2 * C_H) hdiff_b
-    have hOp_ref := hop_l2 hs1_m hCH.le hs1_b
-    have hL1_sm : ∫ z, |condExpFn μX (gHat ω₁) dH z - condExpFn μX g₀ dH z| ∂PZ ≤
-        R * δ_n * ‖u₁‖ ^ γ := by
-      have hcs := integral_abs_mul_le_l2Norm_mul (memLp_const (1 : ℝ) (μ := PZ))
-        ((memLp_two_condExpFn_of_bdd μX PZ hgH hdiff_m hdiff_b).sub
-          (memLp_two_condExpFn_of_bdd μX PZ hg₀ hdiff_m hdiff_b))
-      rw [show l2Norm PZ (fun _ : 𝒵 ↦ (1 : ℝ)) = 1 by simp [l2Norm_def], one_mul] at hcs
-      simp only [one_mul, Pi.sub_apply] at hcs
-      exact hcs.trans ((hop_l2 hdiff_m (Real.rpow_nonneg (norm_nonneg u₁) γ) fun x ↦
-        hl2_eq ▸ hsmooth _ hh1_mem _ hs1_mem x).trans_eq (mul_comm _ _))
-    have hTri : l2Norm PZ (condExpFn μX (gHat ω₁) dH) ≤
-        ‖condExpOp μX PZ g₀ hg₀ u₁‖ + 2 * C_H * (R * δ_n) :=
-      (l2Norm_condExpFn_sub_le_norm_condExpOp_add μX PZ hg₀ hgH hh1_m hs1_m hh1_b hs1_b).trans
-        (add_le_add_right hOp_2CH _)
-    have hcross : 64 * (C_Y + C_H) * δ_n * l2Norm PZ (condExpFn μX (gHat ω₁) dH) +
-        2 * l2Norm PZ (condExpFn μX (gHat ω₁) dH) *
-          l2Norm PZ (fun z ↦ condExpFn μX (gHat ω₁) (hStarFn (k + 1)) z -
-            condExpFn μX g₀ (hStarFn (k + 1)) z) ≤
-        ‖condExpOp μX PZ g₀ hg₀ u₁‖ ^ 2 + ((1 / 4) * K₁ ^ 2 + 2 * C_H * K₁ * R) * δ_n ^ 2 := by
-      have hm1 := mul_le_mul_of_nonneg_left hOp_ref
-        (mul_nonneg zero_le_two (l2Norm_nonneg PZ (condExpFn μX (gHat ω₁) dH)))
-      have hm2 := mul_le_mul_of_nonneg_left hTri (mul_nonneg hK₁_nn hδ.le)
-      dsimp only [K₁] at hm2 ⊢
-      nlinarith [sq_nonneg (‖condExpOp μX PZ g₀ hg₀ u₁‖ - (1 / 2) * K₁ * δ_n)]
-    have hL1_mul := mul_le_mul_of_nonneg_left hL1_sm (by positivity : 0 ≤ 2 * C_Y + 4 * C_H)
-    have hα_u₁ : (α / 2) * ‖u₁‖ ^ 2 ≤ D₁ * δ_n ^ 2 + D₂ * δ_n * ‖u₁‖ ^ γ + 8 * α * ‖u₀‖ ^ 2 := by
-      dsimp only [D₁, D₂, dH] at hL1_mul hcross ⊢; linarith only [hrec, hL1_mul, hcross]
-    exact chi2_iter_step_root hα hα1 hγ0 hγ1 hδ.le hD₁_nn hD₂_nn (norm_nonneg u₁) hα_u₁
+    gHat hgHat_meas (fun ω₁ ↦ (hgHat_chi2 ω₁).1) hE₁_m hE₁_c' fun {ω₁} hω₁ {hHat} _ hhHat_mem
+    {k} hk hrec ↦ by
+      have hω₁' : condL2DensitySq μX PZ g₀ (gHat ω₁) ≤ (54 + 5184 * C_G) * δ_n ^ 2 :=
+        (hE₁_sub hω₁ (gHat ω₁) (hgHat_chi2 ω₁)).trans_eq (by ring)
+      have hgH := (h𝒢 _ (hgHat_chi2 ω₁).1).1; have hgH_ub := (h𝒢 _ (hgHat_chi2 ω₁).1).2
+      have hop_l2 : ∀ {f : 𝒳 → ℝ} {Mf : ℝ}, Measurable f → 0 ≤ Mf → (∀ x, |f x| ≤ Mf) →
+          l2Norm PZ (fun z ↦ condExpFn μX (gHat ω₁) f z - condExpFn μX g₀ f z) ≤ Mf * (R * δ_n) :=
+        fun {f Mf} hf hMf hfb ↦ by
+          have hbr := chi2MLE_operator_l2_error_of_l2 μX PZ hg₀ hgH hg₀_ub hgH_ub hf hfb
+          have hsq : (l2Norm PZ (fun z ↦ condExpFn μX (gHat ω₁) f z - condExpFn μX g₀ f z)) ^ 2 ≤
+              (Mf * (R * δ_n)) ^ 2 := by
+            rw [l2Norm_sq, mul_pow, mul_pow,
+              Real.sq_sqrt (mul_nonneg measureReal_nonneg (by positivity))]
+            exact (hbr.1.trans hbr.2).trans ((mul_le_mul_of_nonneg_left hω₁'
+              (mul_nonneg measureReal_nonneg (sq_nonneg Mf))).trans_eq (by ring))
+          nlinarith [l2Norm_nonneg PZ (fun z ↦ condExpFn μX (gHat ω₁) f z - condExpFn μX g₀ f z),
+            mul_nonneg hMf (mul_nonneg hR_nn hδ.le)]
+      have hh1_mem := hhHat_mem (k + 1) hk; have hs1_mem := hhStar_mem (k + 1) hk
+      have hh1_m := hmeas_H _ hh1_mem; have hh1_b := hbdd_H _ hh1_mem
+      have hs1_m := hmeas_H _ hs1_mem; have hs1_b := hbdd_H _ hs1_mem
+      set u₁ := toLpX μX PZ hg₀ hh1_m hh1_b - toLpX μX PZ hg₀ hs1_m hs1_b
+      set u₀ := toLpX μX PZ hg₀ (hmeas_H _ (hhHat_mem k hk.le)) (hbdd_H _ (hhHat_mem k hk.le)) -
+        toLpX μX PZ hg₀ (hmeas_H _ (hhStar_mem k hk.le)) (hbdd_H _ (hhStar_mem k hk.le))
+      let dH : 𝒳 → ℝ := fun x ↦ hHat (k + 1) x - hStarFn (k + 1) x; have hdiff_m := hh1_m.sub hs1_m
+      have hdiff_b : ∀ x, |dH x| ≤ 2 * C_H := fun x ↦ by
+        linarith [abs_sub (hHat (k + 1) x) (hStarFn (k + 1) x), hh1_b x, hs1_b x]
+      have hl2_eq : l2Norm (marginalXMeasure μX PZ g₀) dH = ‖u₁‖ :=
+        (norm_toLpX_sub_eq_l2Norm μX PZ hg₀ hh1_m hs1_m hh1_b hs1_b).symm
+      have hL1_sm : ∫ z, |condExpFn μX (gHat ω₁) dH z - condExpFn μX g₀ dH z| ∂PZ ≤
+          R * δ_n * ‖u₁‖ ^ γ := by
+        have hcs := integral_abs_mul_le_l2Norm_mul (memLp_const (1 : ℝ) (μ := PZ))
+          ((memLp_two_condExpFn_of_bdd μX PZ hgH hdiff_m hdiff_b).sub
+            (memLp_two_condExpFn_of_bdd μX PZ hg₀ hdiff_m hdiff_b))
+        rw [show l2Norm PZ (fun _ : 𝒵 ↦ (1 : ℝ)) = 1 by simp [l2Norm_def], one_mul] at hcs
+        simp only [one_mul, Pi.sub_apply] at hcs
+        exact hcs.trans ((hop_l2 hdiff_m (Real.rpow_nonneg (norm_nonneg u₁) γ) fun x ↦
+          hl2_eq ▸ hsmooth _ hh1_mem _ hs1_mem x).trans_eq (mul_comm _ _))
+      have hTri : l2Norm PZ (condExpFn μX (gHat ω₁) dH) ≤
+          ‖condExpOp μX PZ g₀ hg₀ u₁‖ + 2 * C_H * (R * δ_n) :=
+        (l2Norm_condExpFn_sub_le_norm_condExpOp_add μX PZ hg₀ hgH hh1_m hs1_m hh1_b hs1_b).trans
+          (add_le_add_right (hop_l2 hdiff_m (by positivity : 0 ≤ 2 * C_H) hdiff_b) _)
+      have hcross : 64 * (C_Y + C_H) * δ_n * l2Norm PZ (condExpFn μX (gHat ω₁) dH) +
+          2 * l2Norm PZ (condExpFn μX (gHat ω₁) dH) *
+            l2Norm PZ (fun z ↦ condExpFn μX (gHat ω₁) (hStarFn (k + 1)) z -
+              condExpFn μX g₀ (hStarFn (k + 1)) z) ≤
+          ‖condExpOp μX PZ g₀ hg₀ u₁‖ ^ 2 + ((1 / 4) * K₁ ^ 2 + 2 * C_H * K₁ * R) * δ_n ^ 2 := by
+        have hm1 := mul_le_mul_of_nonneg_left (hop_l2 hs1_m hCH.le hs1_b)
+          (mul_nonneg zero_le_two (l2Norm_nonneg PZ (condExpFn μX (gHat ω₁) dH)))
+        have hm2 := mul_le_mul_of_nonneg_left hTri (mul_nonneg hK₁_nn hδ.le)
+        dsimp only [K₁] at hm2 ⊢
+        nlinarith [sq_nonneg (‖condExpOp μX PZ g₀ hg₀ u₁‖ - (1 / 2) * K₁ * δ_n)]
+      have hα_u₁ : (α / 2) * ‖u₁‖ ^ 2 ≤ D₁ * δ_n ^ 2 + D₂ * δ_n * ‖u₁‖ ^ γ + 8 * α * ‖u₀‖ ^ 2 := by
+        have hL1_mul := mul_le_mul_of_nonneg_left hL1_sm (by positivity : 0 ≤ 2 * C_Y + 4 * C_H)
+        dsimp only [D₁, D₂, dH] at hL1_mul hcross ⊢; linarith only [hrec, hL1_mul, hcross]
+      exact chi2_iter_step_root hα hα1 hγ0 hγ1 hδ.le hD₁_nn hD₂_nn (norm_nonneg u₁) hα_u₁
+  exact probReal_both_mono P_joint hrate_raw fun ω hω hHat hseq ↦ (hω hHat hseq).trans_eq
+    (by dsimp only [iterChi2Const, D₁, D₂, K₁, R])
 /-- Tuned iterative RDIV `χ²`-MLE rate with `α = δ_n ^ (2 / (2 + (2 - γ) * min β (2 * M)))`. -/
 theorem iterated_rdiv_chi2MLE_tuned_rate (hδ1 : δ_n ≤ 1)
     (hhStar_eq : ∀ k (hk : k ≤ M), toLpX μX PZ (h𝒢 g₀ hg₀_mem).1 (hmeas_H _ (hhStar_mem k hk))
@@ -1427,17 +1428,21 @@ theorem iterated_rdiv_chi2MLE_tuned_rate (hδ1 : δ_n ≤ 1)
         (condExpOp μX PZ g₀ (h𝒢 g₀ hg₀_mem).1) (δ_n ^ (2 / (2 + (2 - γ) * min β (2 * (M : ℝ)))))
         (leastNormNPIV μX PZ g₀ (h𝒢 g₀ hg₀_mem).1 PXYZ
           (map_projZ_eq_of_map_projXZ μX PZ (h𝒢 g₀ hg₀_mem).1 PXYZ hjoint) hCY hY_bdd hex) k) :
-    1 - (2 + 6 * (M : ℝ)) * Real.exp (-((n : ℝ) * δ_n ^ 2 / (40 * (1 + max C_G (2 * C_H))))) ≤
-      ((Measure.pi fun _ : Fin n ↦ jointXZMeasure μX PZ g₀).prod
-        (Measure.pi fun _ : Fin n ↦ PXYZ)).real { ω | ∀ hHat (hseq : IsEmpIterTikhonovSeq μX ω.2
-              (δ_n ^ (2 / (2 + (2 - γ) * min β (2 * (M : ℝ))))) (gHat ω.1) ℋ hHat),
-          ‖toLpX μX PZ (h𝒢 g₀ hg₀_mem).1 (hmeas_H _ (hseq.mem (hhStar0 ▸ hhStar_mem 0
-              (Nat.zero_le M)) M)) (hbdd_H _ (hseq.mem (hhStar0 ▸ hhStar_mem 0
-              (Nat.zero_le M)) M)) - leastNormNPIV μX PZ g₀ (h𝒢 g₀ hg₀_mem).1 PXYZ
-              (map_projZ_eq_of_map_projXZ μX PZ (h𝒢 g₀ hg₀_mem).1 PXYZ hjoint)
-              hCY hY_bdd hex‖ ^ 2 ≤
-            2 * iterChi2Const (μX.real univ) C_G C_Y C_H ‖w₀‖ * 16 ^ (2 * M) *
-              δ_n ^ (2 * min β (2 * (M : ℝ)) / (2 + (2 - γ) * min β (2 * (M : ℝ)))) } := by
+    let P_joint := (Measure.pi fun _ : Fin n ↦ jointXZMeasure μX PZ g₀).prod
+      (Measure.pi fun _ : Fin n ↦ PXYZ)
+    let tail := (2 + 6 * (M : ℝ)) * Real.exp (-((n : ℝ) * δ_n ^ 2 / (40 * (1 + max C_G (2 * C_H)))))
+    let G := { ω : (Fin n → 𝒳 × 𝒵) × (Fin n → 𝒳 × ℝ × 𝒵) |
+      ∀ hHat (hseq : IsEmpIterTikhonovSeq μX ω.2
+            (δ_n ^ (2 / (2 + (2 - γ) * min β (2 * (M : ℝ))))) (gHat ω.1) ℋ hHat),
+        ‖toLpX μX PZ (h𝒢 g₀ hg₀_mem).1 (hmeas_H _ (hseq.mem (hhStar0 ▸ hhStar_mem 0
+            (Nat.zero_le M)) M)) (hbdd_H _ (hseq.mem (hhStar0 ▸ hhStar_mem 0
+            (Nat.zero_le M)) M)) - leastNormNPIV μX PZ g₀ (h𝒢 g₀ hg₀_mem).1 PXYZ
+            (map_projZ_eq_of_map_projXZ μX PZ (h𝒢 g₀ hg₀_mem).1 PXYZ hjoint)
+            hCY hY_bdd hex‖ ^ 2 ≤
+          2 * iterChi2Const (μX.real univ) C_G C_Y C_H ‖w₀‖ * 16 ^ (2 * M) *
+            δ_n ^ (2 * min β (2 * (M : ℝ)) / (2 + (2 - γ) * min β (2 * (M : ℝ)))) }
+    1 - tail ≤ P_joint.real G ∧ P_joint.real Gᶜ ≤ tail := by
+  intro P_joint tail G
   have hPXZ_prob := isProbabilityMeasure_jointXZMeasure μX PZ (h𝒢 g₀ hg₀_mem).1
   have hδ := hcrit_G.1; set b := min β (2 * (M : ℝ)); set α := δ_n ^ (2 / (2 + (2 - γ) * b))
   have hb : 0 ≤ b := le_min hβ (by positivity); have h2γ : 0 < 2 - γ := by linarith
@@ -1445,14 +1450,14 @@ theorem iterated_rdiv_chi2MLE_tuned_rate (hδ1 : δ_n ≤ 1)
   have hα : 0 < α := Real.rpow_pos_of_pos hδ _; have hδ_le_α : δ_n ≤ α := by
     conv_lhs => rw [← Real.rpow_one δ_n]
     exact Real.rpow_le_rpow_of_exponent_ge hδ hδ1 ((div_le_one hden).mpr (by nlinarith))
-  refine (iterated_rdiv_chi2MLE_rate μX PZ PXYZ hjoint hg₀_mem h𝒢 hCY hCH hβ hγ0 hγ1 hY_bdd hex
-    hsrc hn hsmooth hsep_G hsep_H hmeas_H hbdd_H hhStar0 hhStar_mem hcrit_G hcrit_sq hcrit_X
-    hcrit_Z hnδ gHat hgHat_chi2 hα (Real.rpow_le_one hδ.le hδ1 (by positivity))
-    hhStar_eq).trans (probReal_mono_of_prob _ fun ω hω hHat hseq ↦ (hω hHat hseq).trans ?_)
-  refine tuned_rate_bound_of_rpow_eq
-    (by dsimp only [iterChi2Const, iterQuadConst]; positivity) hδ.le ?_
-    (by rw [show α = δ_n ^ (2 / (2 + (2 - γ) * b)) by rfl, ← Real.rpow_mul hδ.le]; congr 1; ring)
-    (M := M)
+  refine probReal_both_mono P_joint (iterated_rdiv_chi2MLE_rate μX PZ PXYZ hjoint hg₀_mem h𝒢 hCY
+    hCH hβ hγ0 hγ1 hY_bdd hex hsrc hn hsmooth hsep_G hsep_H hmeas_H hbdd_H hhStar0 hhStar_mem
+    hcrit_G hcrit_sq hcrit_X hcrit_Z hnδ gHat hgHat_meas hgHat_chi2 hα
+    (Real.rpow_le_one hδ.le hδ1 (by positivity)) hhStar_eq) fun ω hω hHat hseq ↦
+      (hω hHat hseq).trans ?_
+  refine tuned_rate_bound_of_rpow_eq (by dsimp only [iterChi2Const, iterQuadConst]; positivity)
+    hδ.le ?_ (by rw [show α = δ_n ^ (2 / (2 + (2 - γ) * b)) by rfl, ← Real.rpow_mul hδ.le]
+                 congr 1; ring) (M := M)
   have hsq_le : δ_n ^ 2 / α ^ 2 ≤ (δ_n / α) ^ (2 / (2 - γ)) := by
     rw [← div_pow, ← Real.rpow_natCast (δ_n / α) 2]
     exact Real.rpow_le_rpow_of_exponent_ge (div_pos hδ hα) ((div_le_one hα).mpr hδ_le_α)
@@ -1469,20 +1474,25 @@ theorem iterated_rdiv_chi2MLE_tuned_rate_of_le_two_mul (hδ1 : δ_n ≤ 1) (hβM
         (condExpOp μX PZ g₀ (h𝒢 g₀ hg₀_mem).1) (δ_n ^ (2 / (2 + (2 - γ) * β)))
         (leastNormNPIV μX PZ g₀ (h𝒢 g₀ hg₀_mem).1 PXYZ
           (map_projZ_eq_of_map_projXZ μX PZ (h𝒢 g₀ hg₀_mem).1 PXYZ hjoint) hCY hY_bdd hex) k) :
-    1 - (2 + 6 * (M : ℝ)) * Real.exp (-((n : ℝ) * δ_n ^ 2 / (40 * (1 + max C_G (2 * C_H))))) ≤
-      ((Measure.pi fun _ : Fin n ↦ jointXZMeasure μX PZ g₀).prod
-        (Measure.pi fun _ : Fin n ↦ PXYZ)).real { ω | ∀ hHat (hseq : IsEmpIterTikhonovSeq μX ω.2
-              (δ_n ^ (2 / (2 + (2 - γ) * β))) (gHat ω.1) ℋ hHat), ‖toLpX μX PZ (h𝒢 g₀ hg₀_mem).1
-              (hmeas_H _ (hseq.mem (hhStar0 ▸ hhStar_mem 0 (Nat.zero_le M)) M))
-              (hbdd_H _ (hseq.mem (hhStar0 ▸ hhStar_mem 0 (Nat.zero_le M)) M)) -
-            leastNormNPIV μX PZ g₀ (h𝒢 g₀ hg₀_mem).1 PXYZ
-              (map_projZ_eq_of_map_projXZ μX PZ (h𝒢 g₀ hg₀_mem).1 PXYZ hjoint) hCY hY_bdd hex‖ ^ 2 ≤
-            2 * iterChi2Const (μX.real univ) C_G C_Y C_H ‖w₀‖ * 16 ^ (2 * M) *
-              δ_n ^ (2 * β / (2 + (2 - γ) * β)) } := by
+    let P_joint :=
+      (Measure.pi fun _ : Fin n ↦ jointXZMeasure μX PZ g₀).prod (Measure.pi fun _ : Fin n ↦ PXYZ)
+    let tail :=
+      (2 + 6 * (M : ℝ)) * Real.exp (-((n : ℝ) * δ_n ^ 2 / (40 * (1 + max C_G (2 * C_H)))))
+    let G := { ω : (Fin n → 𝒳 × 𝒵) × (Fin n → 𝒳 × ℝ × 𝒵) |
+      ∀ hHat (hseq : IsEmpIterTikhonovSeq μX ω.2 (δ_n ^ (2 / (2 + (2 - γ) * β))) (gHat ω.1) ℋ hHat),
+        ‖toLpX μX PZ (h𝒢 g₀ hg₀_mem).1
+            (hmeas_H _ (hseq.mem (hhStar0 ▸ hhStar_mem 0 (Nat.zero_le M)) M))
+            (hbdd_H _ (hseq.mem (hhStar0 ▸ hhStar_mem 0 (Nat.zero_le M)) M)) -
+          leastNormNPIV μX PZ g₀ (h𝒢 g₀ hg₀_mem).1 PXYZ
+            (map_projZ_eq_of_map_projXZ μX PZ (h𝒢 g₀ hg₀_mem).1 PXYZ hjoint) hCY hY_bdd hex‖ ^ 2 ≤
+          2 * iterChi2Const (μX.real univ) C_G C_Y C_H ‖w₀‖ * 16 ^ (2 * M) *
+            δ_n ^ (2 * β / (2 + (2 - γ) * β)) }
+    1 - tail ≤ P_joint.real G ∧ P_joint.real Gᶜ ≤ tail := by
   have hmin : min β (2 * (M : ℝ)) = β := min_eq_left hβM
   simpa only [hmin] using iterated_rdiv_chi2MLE_tuned_rate μX PZ PXYZ hjoint hg₀_mem h𝒢 hCY hCH
     hβ hγ0 hγ1 hY_bdd hex hsrc hn hsmooth hsep_G hsep_H hmeas_H hbdd_H hhStar0 hhStar_mem hcrit_G
-    hcrit_sq hcrit_X hcrit_Z hnδ gHat hgHat_chi2 hδ1 (by simpa only [hmin] using hhStar_eq)
+    hcrit_sq hcrit_X hcrit_Z hnδ gHat hgHat_meas hgHat_chi2 hδ1
+    (by simpa only [hmin] using hhStar_eq)
 end Chi2Params
 end IterativeChi2MLE
 end Papers.arxiv_2403_04236

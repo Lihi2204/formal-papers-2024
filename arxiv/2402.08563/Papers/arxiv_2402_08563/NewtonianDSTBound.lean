@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Amartya Mukherjee, Melissa M. Stadt, Lena
    Podina, Mohammad Kohandel, Jun Liu, "Denoising Diffusion Restoration Tackles Forward and
-   Inverse Problems for the Laplace Operator", arXiv:2402.08563 (v1),
-   https://arxiv.org/abs/2402.08563v1. Original paper copyright (c) 2024 the author(s), licensed
+   Inverse Problems for the Laplace Operator", arXiv:2402.08563 (v2),
+   https://arxiv.org/abs/2402.08563v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 This module formalizes the Newtonian-potential DST Fubini identity, piecewise-constant white-noise
 DST variance bound, and unconditional logarithmic integration bound for Theorem 3 (`thm:dst_u_var`,
 `eq:dst_u_var`, `colt2024-sample.tex:167–176`, and Appendix C `colt2024-sample.tex:518–576`) of
-`arXiv:2402.08563v1` under standard Lean axioms, rigorously bypassing the singular bound
+`arXiv:2402.08563v2` under standard Lean axioms, rigorously bypassing the singular bound
 $|\psi| \le \frac{\ln 2}{4\pi}$ in Appendix C line 560:
 
 * `Papers.arxiv_2402_08563.eigenfunctionNewtonianPotential`: the Newtonian potential

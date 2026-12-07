@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ramin Okhrati, "Dynamic Estimation of
-   Learning Rates Using a Non-Linear Autoregressive Model", arXiv:2410.09943 (v1),
+   Learning Rates Using a Non-Linear Autoregressive Model", arXiv:2410.09943 (v2),
    https://arxiv.org/abs/2410.09943. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical

@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Erell Gachon, Jérémie Bigot, Elsa Cazelles,
    Audrey Bidet, Jean-Philippe Vial, Pierre-Yves Dumas, Aguirre Mimoun, "Low dimensional
    representation of multi-patient flow cytometry datasets using optimal transport for minimal
-   residual disease detection in leukemia", arXiv:2407.17329 (v1),
+   residual disease detection in leukemia", arXiv:2407.17329 (v3),
    https://arxiv.org/abs/2407.17329. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,12 +20,12 @@ public import TauCeti.MeasureTheory.OptimalTransport.Wasserstein.Basic
 import TauCeti.MeasureTheory.OptimalTransport.Wasserstein.Mixture.Basic
 
 /-!
-# Core Definitions for Optimal Transport Flow Cytometry Quantization (`arXiv:2407.17329v1`)
+# Core Definitions for Optimal Transport Flow Cytometry Quantization (`arXiv:2407.17329v3`)
 
 This module formalizes the foundational mathematical objects and objective functionals of
 E. Gachon, J. Bigot, E. Cazelles, A. Bidet, J.-P. Vial, P.-Y. Dumas, and A. Mimoun,
 *Low dimensional representation of multi-patient flow cytometry datasets using optimal transport
-for minimal residual disease detection in leukemia* (`arXiv:2407.17329v1`, Section 2), stated
+for minimal residual disease detection in leukemia* (`arXiv:2407.17329v3`, Section 2), stated
 directly on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers (`EuclideanSpace ℝ (Fin d)`,
 `Convexity.StdSimplex ℝ (Fin K)`, `MeasureTheory.Measure`, `TauCeti.wassersteinEDist`, and
 `MeasureTheory.voronoiCellIn`).
@@ -37,36 +37,41 @@ directly on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers (`EuclideanS
 - `Papers.arxiv_2407_17329.discreteSimplexMeasure`: discrete probability measure
   $\sum_{k=1}^K a_k \delta_{x_k}$ supported on centers $x \in (\mathbb{R}^d)^K$ with weights
   $a \in \Sigma_K$.
-- `Papers.arxiv_2407_17329.wasserstein2Dist`, `Papers.arxiv_2407_17329.wasserstein2Sq`:
-  real-valued $2$-Wasserstein distance and squared $2$-Wasserstein cost on $\mathbb{R}^d$.
+- `Papers.arxiv_2407_17329.wasserstein2Dist`, `Papers.arxiv_2407_17329.wasserstein2Sq`,
+  `Papers.arxiv_2407_17329.wasserstein2ESq`:
+  real-valued and extended-real-valued (`ℝ≥0∞`) $2$-Wasserstein distance and squared
+  $2$-Wasserstein cost on $\mathbb{R}^d$.
 - `Papers.arxiv_2407_17329.mongeTransportSqCost`,
   `Papers.arxiv_2407_17329.IsDiscreteCouplingMatrix`,
   `Papers.arxiv_2407_17329.kantorovichCouplingObj`: discrete Monge and Kantorovich optimal
   transport objectives.
 - `Papers.arxiv_2407_17329.wassersteinBarycenterObj`,
-  `Papers.arxiv_2407_17329.varyingWeightBarycenterObj`: fixed-weight and varying-weight
+  `Papers.arxiv_2407_17329.varyingWeightBarycenterObj`,
+  `Papers.arxiv_2407_17329.varyingWeightBarycenterEObj`: fixed-weight and varying-weight
   $K$-support Wasserstein barycenter objectives.
 - `Papers.arxiv_2407_17329.meanMeasure`: average probability measure
   $\overline{\mu} = \frac{1}{N} \sum_{i=1}^N \mu^i$.
 - `Papers.arxiv_2407_17329.voronoiCell`, `Papers.arxiv_2407_17329.laguerreCell`: closed
   Voronoi cell $V_{x_k}$ and Laguerre cell $L_{x_k}(\phi)$ in $\mathbb{R}^d$.
-- `Papers.arxiv_2407_17329.kMeansQuantizationObj`: $K$-means quantization distortion of the
+- `Papers.arxiv_2407_17329.kMeansQuantizationObj`,
+  `Papers.arxiv_2407_17329.kMeansQuantizationEObj`: $K$-means quantization distortion of the
   mean measure $\overline{\mu}$ over Voronoi cells.
 
-## Source correspondence (`main.tex`, `arXiv:2407.17329v1`)
+## Source correspondence (`main.tex`, `arXiv:2407.17329v3`)
 
 - Section 2.1: `empiricalCloudMeasure`.
-- Section 2.4.1, Eq. `\eqref{monge}`: `mongeTransportSqCost`.
-- Section 2.4.1, Eq. `\eqref{kanto}`: `IsDiscreteCouplingMatrix`, `kantorovichCouplingObj`.
-- Section 2.4.1, Eq. `\eqref{wassersteindistance}`: `wasserstein2Dist`, `wasserstein2Sq`.
-- Section 2.4.1, Eq. `\eqref{wbary}`: `wassersteinBarycenterObj`.
-- Section 2.4.2, Eqs. `\eqref{newbary}`–`\eqref{eq:measuresnu}`: `discreteSimplexMeasure`,
-  `varyingWeightBarycenterObj`, `meanMeasure`.
-- Section 2.4.2, Eq. `\eqref{voronoi}` & Proof of Proposition 1: `voronoiCell`, `laguerreCell`,
-  `kMeansQuantizationObj`.
+- Section 2.4.1, Eq. (1): `mongeTransportSqCost`.
+- Section 2.4.1, Eq. (2): `IsDiscreteCouplingMatrix`, `kantorovichCouplingObj`.
+- Section 2.4.1, Eq. (3): `wasserstein2Dist`, `wasserstein2Sq`,
+  `wasserstein2ESq`.
+- Section 2.4.1, Eq. (4): `wassersteinBarycenterObj`.
+- Section 2.4.2, Eqs. (5)–(6): `discreteSimplexMeasure`,
+  `varyingWeightBarycenterObj`, `varyingWeightBarycenterEObj`, `meanMeasure`.
+- Section 2.4.2, Eq. (7) & Proof of Proposition 1: `voronoiCell`, `laguerreCell`,
+  `kMeansQuantizationObj`, `kMeansQuantizationEObj`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -93,7 +98,7 @@ def empiricalCloudMeasure {d m : ℕ} (X : Fin m → EuclideanSpace ℝ (Fin d))
 
 /-- Definitional unfolding of `empiricalCloudMeasure`. -/
 theorem empiricalCloudMeasure_def {d m : ℕ} (X : Fin m → EuclideanSpace ℝ (Fin d)) :
-    empiricalCloudMeasure X = ((m : ℝ≥0∞)⁻¹) • ∑ j : Fin m, Measure.dirac (X j) :=
+    empiricalCloudMeasure X = ((m : ℝ≥0∞)⁻¹) • ∑ j : Fin m, Measure.dirac (X j) := by
   rfl
 
 /-- For `1 ≤ m`, `empiricalCloudMeasure X` is a probability measure on `ℝ^d`. -/
@@ -137,7 +142,7 @@ def discreteSimplexMeasure {d K : ℕ} (a : StdSimplex ℝ (Fin K))
 theorem discreteSimplexMeasure_def {d K : ℕ} (a : StdSimplex ℝ (Fin K))
     (x : Fin K → EuclideanSpace ℝ (Fin d)) :
     discreteSimplexMeasure a x =
-      ∑ k : Fin K, ENNReal.ofReal (a.weights k) • Measure.dirac (x k) :=
+      ∑ k : Fin K, ENNReal.ofReal (a.weights k) • Measure.dirac (x k) := by
   rfl
 
 /-- `discreteSimplexMeasure a x` is always a probability measure on `ℝ^d`. -/
@@ -174,13 +179,13 @@ end PointCloudMeasures
 section WassersteinAndMongeKantorovich
 
 /-- Real-valued $2$-Wasserstein distance $W_2(\mu, \nu)$ on $\mathbb{R}^d$
-(Eq. `\eqref{wassersteindistance}`). -/
+(Eq. (3)). -/
 def wasserstein2Dist {d : ℕ} (μ ν : Measure (EuclideanSpace ℝ (Fin d))) : ℝ :=
   (TauCeti.wassersteinEDist 2 μ ν).toReal
 
 /-- Definitional unfolding of `wasserstein2Dist`. -/
 theorem wasserstein2Dist_def {d : ℕ} (μ ν : Measure (EuclideanSpace ℝ (Fin d))) :
-    wasserstein2Dist μ ν = (TauCeti.wassersteinEDist 2 μ ν).toReal :=
+    wasserstein2Dist μ ν = (TauCeti.wassersteinEDist 2 μ ν).toReal := by
   rfl
 
 /-- Nonnegativity of `wasserstein2Dist`. -/
@@ -199,7 +204,7 @@ def wasserstein2Sq {d : ℕ} (μ ν : Measure (EuclideanSpace ℝ (Fin d))) : �
 
 /-- Definitional unfolding of `wasserstein2Sq`. -/
 theorem wasserstein2Sq_def {d : ℕ} (μ ν : Measure (EuclideanSpace ℝ (Fin d))) :
-    wasserstein2Sq μ ν = (TauCeti.wassersteinEDist 2 μ ν).toReal ^ 2 :=
+    wasserstein2Sq μ ν = (TauCeti.wassersteinEDist 2 μ ν).toReal ^ 2 := by
   rfl
 
 /-- Nonnegativity of `wasserstein2Sq`. -/
@@ -212,7 +217,23 @@ theorem wasserstein2Sq_comm {d : ℕ} (μ ν : Measure (EuclideanSpace ℝ (Fin 
     wasserstein2Sq μ ν = wasserstein2Sq ν μ := by
   simp only [wasserstein2Sq_def, TauCeti.wassersteinEDist_comm measurable_edist]
 
-/-- Discrete Monge transport cost $\sum_{i=1}^n a_i \|x_i - T(x_i)\|^2$ (Eq. `\eqref{monge}`). -/
+/-- Extended-real squared $2$-Wasserstein cost $W_2^2(\mu, \nu) \in [0, \infty]$ on $\mathbb{R}^d$,
+taking the value `∞` when $\mu$ and $\nu$ admit no coupling (in particular, when their total
+masses differ). -/
+def wasserstein2ESq {d : ℕ} (μ ν : Measure (EuclideanSpace ℝ (Fin d))) : ℝ≥0∞ :=
+  TauCeti.wassersteinEDist 2 μ ν ^ 2
+
+/-- Definitional unfolding of `wasserstein2ESq`. -/
+theorem wasserstein2ESq_def {d : ℕ} (μ ν : Measure (EuclideanSpace ℝ (Fin d))) :
+    wasserstein2ESq μ ν = TauCeti.wassersteinEDist 2 μ ν ^ 2 := by
+  rfl
+
+/-- Symmetry of `wasserstein2ESq`. -/
+theorem wasserstein2ESq_comm {d : ℕ} (μ ν : Measure (EuclideanSpace ℝ (Fin d))) :
+    wasserstein2ESq μ ν = wasserstein2ESq ν μ := by
+  simp only [wasserstein2ESq_def, TauCeti.wassersteinEDist_comm measurable_edist]
+
+/-- Discrete Monge transport cost $\sum_{i=1}^n a_i \|x_i - T(x_i)\|^2$ (Eq. (1)). -/
 def mongeTransportSqCost {d n : ℕ} (a : StdSimplex ℝ (Fin n))
     (x : Fin n → EuclideanSpace ℝ (Fin d))
     (T : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) : ℝ :=
@@ -222,12 +243,12 @@ def mongeTransportSqCost {d n : ℕ} (a : StdSimplex ℝ (Fin n))
 theorem mongeTransportSqCost_def {d n : ℕ} (a : StdSimplex ℝ (Fin n))
     (x : Fin n → EuclideanSpace ℝ (Fin d))
     (T : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) :
-    mongeTransportSqCost a x T = ∑ i : Fin n, a.weights i * ‖x i - T (x i)‖ ^ 2 :=
+    mongeTransportSqCost a x T = ∑ i : Fin n, a.weights i * ‖x i - T (x i)‖ ^ 2 := by
   rfl
 
 /-- Predicate that a matrix $P \in \mathbb{R}^{n \times m}$ is a valid discrete Kantorovich
 transport plan between simplex weight vectors $a \in \Sigma_n$ and $b \in \Sigma_m$
-(Eq. `\eqref{kanto}`). -/
+(Eq. (2)). -/
 def IsDiscreteCouplingMatrix {n m : ℕ} (P : Matrix (Fin n) (Fin m) ℝ)
     (a : StdSimplex ℝ (Fin n)) (b : StdSimplex ℝ (Fin m)) : Prop :=
   (∀ i j, 0 ≤ P i j) ∧ (∀ i, ∑ j : Fin m, P i j = a.weights i) ∧
@@ -243,7 +264,7 @@ theorem isDiscreteCouplingMatrix_iff {n m : ℕ} (P : Matrix (Fin n) (Fin m) ℝ
   Iff.rfl
 
 /-- Discrete Kantorovich quadratic transport objective $\sum_{i,j} P_{ij} \|x_i - y_j\|^2$
-(Eq. `\eqref{kanto}`). -/
+(Eq. (2)). -/
 def kantorovichCouplingObj {d n m : ℕ} (P : Matrix (Fin n) (Fin m) ℝ)
     (x : Fin n → EuclideanSpace ℝ (Fin d)) (y : Fin m → EuclideanSpace ℝ (Fin d)) : ℝ :=
   ∑ i : Fin n, ∑ j : Fin m, P i j * ‖x i - y j‖ ^ 2
@@ -251,7 +272,7 @@ def kantorovichCouplingObj {d n m : ℕ} (P : Matrix (Fin n) (Fin m) ℝ)
 /-- Definitional unfolding of `kantorovichCouplingObj`. -/
 theorem kantorovichCouplingObj_def {d n m : ℕ} (P : Matrix (Fin n) (Fin m) ℝ)
     (x : Fin n → EuclideanSpace ℝ (Fin d)) (y : Fin m → EuclideanSpace ℝ (Fin d)) :
-    kantorovichCouplingObj P x y = ∑ i : Fin n, ∑ j : Fin m, P i j * ‖x i - y j‖ ^ 2 :=
+    kantorovichCouplingObj P x y = ∑ i : Fin n, ∑ j : Fin m, P i j * ‖x i - y j‖ ^ 2 := by
   rfl
 
 end WassersteinAndMongeKantorovich
@@ -259,7 +280,7 @@ end WassersteinAndMongeKantorovich
 section BarycenterAndVoronoi
 
 /-- Fixed-weight $K$-support Wasserstein barycenter objective
-$\frac{1}{N} \sum_{i=1}^N W_2^2(\sum_{k=1}^K b_k \delta_{x_k}, \mu^i)$ (Eq. `\eqref{wbary}`). -/
+$\frac{1}{N} \sum_{i=1}^N W_2^2(\sum_{k=1}^K b_k \delta_{x_k}, \mu^i)$ (Eq. (4)). -/
 def wassersteinBarycenterObj {d N K : ℕ}
     (μ : Fin N → Measure (EuclideanSpace ℝ (Fin d)))
     (b : StdSimplex ℝ (Fin K)) (x : Fin K → EuclideanSpace ℝ (Fin d)) : ℝ :=
@@ -270,12 +291,12 @@ theorem wassersteinBarycenterObj_def {d N K : ℕ}
     (μ : Fin N → Measure (EuclideanSpace ℝ (Fin d)))
     (b : StdSimplex ℝ (Fin K)) (x : Fin K → EuclideanSpace ℝ (Fin d)) :
     wassersteinBarycenterObj μ b x =
-      ((N : ℝ)⁻¹) * ∑ i : Fin N, wasserstein2Sq (discreteSimplexMeasure b x) (μ i) :=
+      ((N : ℝ)⁻¹) * ∑ i : Fin N, wasserstein2Sq (discreteSimplexMeasure b x) (μ i) := by
   rfl
 
 /-- Varying-weight $K$-support Wasserstein barycenter objective
 $F(a, x) = \frac{1}{N} \sum_{i=1}^N W_2^2(\sum_{k=1}^K a^i_k \delta_{x_k}, \mu^i)$
-(Eq. `\eqref{newbary}`). -/
+(Eq. (5)). -/
 def varyingWeightBarycenterObj {d N K : ℕ}
     (μ : Fin N → Measure (EuclideanSpace ℝ (Fin d)))
     (a : Fin N → StdSimplex ℝ (Fin K)) (x : Fin K → EuclideanSpace ℝ (Fin d)) : ℝ :=
@@ -286,7 +307,23 @@ theorem varyingWeightBarycenterObj_def {d N K : ℕ}
     (μ : Fin N → Measure (EuclideanSpace ℝ (Fin d)))
     (a : Fin N → StdSimplex ℝ (Fin K)) (x : Fin K → EuclideanSpace ℝ (Fin d)) :
     varyingWeightBarycenterObj μ a x =
-      ((N : ℝ)⁻¹) * ∑ i : Fin N, wasserstein2Sq (discreteSimplexMeasure (a i) x) (μ i) :=
+      ((N : ℝ)⁻¹) * ∑ i : Fin N, wasserstein2Sq (discreteSimplexMeasure (a i) x) (μ i) := by
+  rfl
+
+/-- Extended-real varying-weight $K$-support Wasserstein barycenter objective
+$F(a, x) = \frac{1}{N} \sum_{i=1}^N W_2^2(\sum_{k=1}^K a^i_k \delta_{x_k}, \mu^i) \in [0, \infty]$
+(Eq. (5)). -/
+def varyingWeightBarycenterEObj {d N K : ℕ}
+    (μ : Fin N → Measure (EuclideanSpace ℝ (Fin d)))
+    (a : Fin N → StdSimplex ℝ (Fin K)) (x : Fin K → EuclideanSpace ℝ (Fin d)) : ℝ≥0∞ :=
+  ((N : ℝ≥0∞)⁻¹) * ∑ i : Fin N, wasserstein2ESq (discreteSimplexMeasure (a i) x) (μ i)
+
+/-- Definitional unfolding of `varyingWeightBarycenterEObj`. -/
+theorem varyingWeightBarycenterEObj_def {d N K : ℕ}
+    (μ : Fin N → Measure (EuclideanSpace ℝ (Fin d)))
+    (a : Fin N → StdSimplex ℝ (Fin K)) (x : Fin K → EuclideanSpace ℝ (Fin d)) :
+    varyingWeightBarycenterEObj μ a x =
+      ((N : ℝ≥0∞)⁻¹) * ∑ i : Fin N, wasserstein2ESq (discreteSimplexMeasure (a i) x) (μ i) := by
   rfl
 
 /-- Mean (barycentric mixture) measure $\overline{\mu} = \frac{1}{N} \sum_{i=1}^N \mu^i$. -/
@@ -296,7 +333,7 @@ def meanMeasure {d N : ℕ} (μ : Fin N → Measure (EuclideanSpace ℝ (Fin d))
 
 /-- Definitional unfolding of `meanMeasure`. -/
 theorem meanMeasure_def {d N : ℕ} (μ : Fin N → Measure (EuclideanSpace ℝ (Fin d))) :
-    meanMeasure μ = ((N : ℝ≥0∞)⁻¹) • ∑ i : Fin N, μ i :=
+    meanMeasure μ = ((N : ℝ≥0∞)⁻¹) • ∑ i : Fin N, μ i := by
   rfl
 
 /-- For `1 ≤ N`, the mean measure of probability measures is a probability measure. -/
@@ -344,14 +381,14 @@ theorem hasFiniteMoment_meanMeasure {d N : ℕ} (hN : 1 ≤ N)
     (0 : EuclideanSpace ℝ (Fin d)) (μ i)).1 (hmom i)
 
 /-- Closed Voronoi cell $V_{x_k} = \{z \in \mathbb{R}^d : \|z - x_k\|^2 \le \|z - x_{k'}\|^2,\
-\forall k'\}$ centered at $x_k$ relative to $x = (x_1, \dots, x_K)$ (Eq. `\eqref{voronoi}`). -/
+\forall k'\}$ centered at $x_k$ relative to $x = (x_1, \dots, x_K)$ (Eq. (7)). -/
 def voronoiCell {d K : ℕ} (x : Fin K → EuclideanSpace ℝ (Fin d)) (k : Fin K) :
     Set (EuclideanSpace ℝ (Fin d)) :=
   {z | ∀ k' : Fin K, ‖z - x k‖ ^ 2 ≤ ‖z - x k'‖ ^ 2}
 
 /-- Definitional unfolding of `voronoiCell`. -/
 theorem voronoiCell_def {d K : ℕ} (x : Fin K → EuclideanSpace ℝ (Fin d)) (k : Fin K) :
-    voronoiCell x k = {z | ∀ k' : Fin K, ‖z - x k‖ ^ 2 ≤ ‖z - x k'‖ ^ 2} :=
+    voronoiCell x k = {z | ∀ k' : Fin K, ‖z - x k‖ ^ 2 ≤ ‖z - x k'‖ ^ 2} := by
   rfl
 
 /-- Membership characterization for `voronoiCell`. -/
@@ -384,7 +421,7 @@ def laguerreCell {d K : ℕ} (x : Fin K → EuclideanSpace ℝ (Fin d)) (φ : Fi
 /-- Definitional unfolding of `laguerreCell`. -/
 theorem laguerreCell_def {d K : ℕ} (x : Fin K → EuclideanSpace ℝ (Fin d)) (φ : Fin K → ℝ)
     (k : Fin K) :
-    laguerreCell x φ k = {z | ∀ k' : Fin K, ‖z - x k‖ ^ 2 - φ k ≤ ‖z - x k'‖ ^ 2 - φ k'} :=
+    laguerreCell x φ k = {z | ∀ k' : Fin K, ‖z - x k‖ ^ 2 - φ k ≤ ‖z - x k'‖ ^ 2 - φ k'} := by
   rfl
 
 /-- At zero potential $\phi = 0$, the Laguerre cell $L_{x_k}(0)$ coincides with the Voronoi cell
@@ -412,7 +449,30 @@ theorem kMeansQuantizationObj_def {d N K : ℕ}
     kMeansQuantizationObj μ x =
       wasserstein2Sq
         (∑ k : Fin K, meanMeasure μ (voronoiCell x k) • Measure.dirac (x k))
-        (meanMeasure μ) :=
+        (meanMeasure μ) := by
+  rfl
+
+/-- Extended-real $K$-means quantization distortion
+$W_2^2(\sum_{k=1}^K \overline{\mu}(V_{x_k}) \delta_{x_k}, \overline{\mu}) \in [0, \infty]$
+of the mean measure $\overline{\mu}$ at centers $x \in (\mathbb{R}^d)^K$ (RHS of Proposition 1).
+When duplicate centers overlap on cells of positive $\overline{\mu}$-measure, closed Voronoi
+cells give total mass $> 1$, so the extended $2$-Wasserstein cost is `∞` rather than collapsing
+to `0`. -/
+def kMeansQuantizationEObj {d N K : ℕ}
+    (μ : Fin N → Measure (EuclideanSpace ℝ (Fin d)))
+    (x : Fin K → EuclideanSpace ℝ (Fin d)) : ℝ≥0∞ :=
+  wasserstein2ESq
+    (∑ k : Fin K, meanMeasure μ (voronoiCell x k) • Measure.dirac (x k))
+    (meanMeasure μ)
+
+/-- Definitional unfolding of `kMeansQuantizationEObj`. -/
+theorem kMeansQuantizationEObj_def {d N K : ℕ}
+    (μ : Fin N → Measure (EuclideanSpace ℝ (Fin d)))
+    (x : Fin K → EuclideanSpace ℝ (Fin d)) :
+    kMeansQuantizationEObj μ x =
+      wasserstein2ESq
+        (∑ k : Fin K, meanMeasure μ (voronoiCell x k) • Measure.dirac (x k))
+        (meanMeasure μ) := by
   rfl
 
 end BarycenterAndVoronoi

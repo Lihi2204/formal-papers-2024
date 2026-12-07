@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Simon Dima, Simon Fischer, Jobst Heitzig,
    Joss Oliver, "Non-maximizing policies that fulfill multi-criterion aspirations in
-   expectation", arXiv:2408.04385 (v1), https://arxiv.org/abs/2408.04385, DOI:
+   expectation", arXiv:2408.04385 (v2), https://arxiv.org/abs/2408.04385, DOI:
    https://doi.org/10.1007/978-3-031-73903-3_8. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ Directional action sets $\mathcal{A}_i$, shifting directions $y_i$, shrinking fa
 minimal shifting distances $\ell_i$ for candidate action-aspirations $\mathcal{E}_{a_i}$, feasible
 mixture existence (**Lemma 2**), and $p_0$-optimal mixture existence,
 formalizing Section 4.2 (lines 409–515, excluding Proposition 2) of Dima, Fischer, Heitzig, and
-Oliver (`arXiv:2408.04385v1`) under standard Lean axioms.
+Oliver (`arXiv:2408.04385v2`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -44,7 +44,7 @@ Oliver (`arXiv:2408.04385v1`) under standard Lean axioms.
 
 ## Source correspondence
 
-`MAIN.tex` (`arXiv:2408.04385v1`, Section 4.2, lines 409–515):
+`MAIN.tex` (`arXiv:2408.04385v2`, Section 4.2, lines 409–515):
 - Directional action sets (Algorithm 2, lines 11–14, `MAIN.tex:436–439`): `directionalActionSet`,
   `pureAction_mem_directionalActionSet`, `directionalActionSet_nonempty`.
 - Shifting & shrinking procedure (Algorithm 2, lines 15–21, `MAIN.tex:440–454`):

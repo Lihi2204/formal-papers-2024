@@ -821,7 +821,7 @@ theorem exists_nontrivial_boltzmannRegression_witness_fin2 :
          ∑ i : Fin 2, anchoredBoltzmannProb z i * (z' i - z i)) ∧
     (∃ (P : Measure (Fin 3 × Fin 3 × Fin 3))
         (ℱ : Filtration ℕ (inferInstance : MeasurableSpace (Fin 3 × Fin 3 × Fin 3)))
-        (G : Set (Fin 2 → Unit × Unit → ℝ)) (fStar : Fin 2 → Unit × Unit → ℝ)
+        (G : Set (Fin 2 → Fin 2 × Fin 2 → ℝ)) (fStar : Fin 2 → Fin 2 × Fin 2 → ℝ)
         (zHat : Fin 2 → ℕ → Fin 3 × Fin 3 × Fin 3 → ℝ)
         (yObs : ℕ → Fin 3 × Fin 3 × Fin 3 → Option (Fin 2)) (regPhi : ℝ),
         let lam2 := Real.exp (-1) / (1 + (2 : ℝ) * Real.exp 1) ^ 2
@@ -830,11 +830,11 @@ theorem exists_nontrivial_boltzmannRegression_witness_fin2 :
         IsProbabilityMeasure P ∧ G.Nontrivial ∧ yObs 0 (0, 0, 0) ≠ yObs 0 (1, 0, 0) ∧
         (∀ i : Fin 2, ∀ t < 3,
           P[({ω' | yObs t ω' = some i}).indicator (fun _ ↦ (1 : ℝ)) | ℱ t] =ᵐ[P]
-            fun _ ↦ anchoredBoltzmannProb (fun j ↦ fStar j ((), ())) i) ∧
-        SatisfiesAnchoredBoltzmannRegretOracle G 3 (fun _ _ ↦ ()) (fun _ _ ↦ ()) zHat yObs
-          regPhi ∧
+            fun _ ↦ anchoredBoltzmannProb (fun j ↦ fStar j (0, 0)) i) ∧
+        SatisfiesAnchoredBoltzmannRegretOracle G 3 (fun _ _ ↦ (0 : Fin 2))
+          (fun _ _ ↦ (0 : Fin 2)) zHat yObs regPhi ∧
         ∀ i : Fin 2, SatisfiesOnlineRegressionOracle P (fStar i) 3 (1 / 2)
-          (fun _ _ ↦ ()) (fun _ _ ↦ ()) (zHat i) regOR) := by
+          (fun _ _ ↦ (0 : Fin 2)) (fun _ _ ↦ (0 : Fin 2)) (zHat i) regOR) := by
   classical
   refine ⟨?_, ?_⟩
   · dsimp only
@@ -869,9 +869,9 @@ theorem exists_nontrivial_boltzmannRegression_witness_fin2 :
             simp [show i ≠ 0 by omega, show i ≠ 1 by omega, show i ≠ 2 by omega,
               show j ≠ 0 by omega, show j ≠ 1 by omega, show j ≠ 2 by omega]
         le' := fun _ s _ ↦ (Set.toFinite s).measurableSet }
-    let fStar : Fin 2 → Unit × Unit → ℝ := fun _ _ ↦ 0
-    let g₀ : Fin 2 → Unit × Unit → ℝ := fun i _ ↦ if i = 0 then 1 / 2 else 0
-    let G : Set (Fin 2 → Unit × Unit → ℝ) := {fStar, g₀}
+    let fStar : Fin 2 → Fin 2 × Fin 2 → ℝ := fun _ _ ↦ 0
+    let g₀ : Fin 2 → Fin 2 × Fin 2 → ℝ := fun i _ ↦ if i = 0 then 1 / 2 else 0
+    let G : Set (Fin 2 → Fin 2 × Fin 2 → ℝ) := {fStar, g₀}
     let zHat : Fin 2 → ℕ → Ω → ℝ := fun _ _ _ ↦ 0
     let yObs : ℕ → Ω → Option (Fin 2) :=
       fun t ω ↦ if t = 0 then optOfFin3 ω.1 else if t = 1 then optOfFin3 ω.2.1 else optOfFin3 ω.2.2
@@ -883,8 +883,8 @@ theorem exists_nontrivial_boltzmannRegression_witness_fin2 :
       fin_cases i <;> simp [Fin.sum_univ_three, optOfFin3]
     have hcond : ∀ i : Fin 2, ∀ t < 3,
         P[({ω' | yObs t ω' = some i}).indicator (fun _ ↦ (1 : ℝ)) | ℱ t] =ᵐ[P]
-          fun _ ↦ anchoredBoltzmannProb (fun j ↦ fStar j ((), ())) i := fun i t ht ↦ by
-      rw [show (fun _ : Ω ↦ anchoredBoltzmannProb (fun j ↦ fStar j ((), ())) i) =
+          fun _ ↦ anchoredBoltzmannProb (fun j ↦ fStar j (0, 0)) i := fun i t ht ↦ by
+      rw [show (fun _ : Ω ↦ anchoredBoltzmannProb (fun j ↦ fStar j (0, 0)) i) =
           fun _ ↦ (1 / 3 : ℝ) from funext fun _ ↦ hprob_val i]
       refine Filter.EventuallyEq.symm (ae_eq_condExp_of_forall_setIntegral_eq (ℱ.le t)
         Integrable.of_finite (fun _ _ _ ↦ (integrable_const _).integrableOn) ?_
@@ -928,8 +928,8 @@ theorem exists_nontrivial_boltzmannRegression_witness_fin2 :
       · exact ⟨{a : Fin 3 | optOfFin3 a = some i}, trivial, by ext ω; simp [yObs]⟩
       · exact ⟨{p : Fin 3 × Fin 3 | optOfFin3 p.2 = some i}, trivial, by ext ω; simp [yObs]⟩
       · trivial
-    have horacle : SatisfiesAnchoredBoltzmannRegretOracle G 3 (fun _ _ ↦ ()) (fun _ _ ↦ ())
-        zHat yObs regPhi := fun ω ↦ by
+    have horacle : SatisfiesAnchoredBoltzmannRegretOracle G 3 (fun _ _ ↦ (0 : Fin 2))
+        (fun _ _ ↦ (0 : Fin 2)) zHat yObs regPhi := fun ω ↦ by
       dsimp only
       have hloss : ∀ t, anchoredBoltzmannLoss (fun i ↦ zHat i t ω) (yObs t ω) = Real.log 3 :=
         fun t ↦ by
@@ -937,8 +937,8 @@ theorem exists_nontrivial_boltzmannRegression_witness_fin2 :
           rw [anchoredBoltzmannLoss_def, anchoredBoltzmannLogPart_def, hel]
           simp only [zHat, Real.exp_zero, Finset.sum_const, Finset.card_fin, nsmul_eq_mul,
             mul_one, sub_zero]; norm_num
-      have hinf_nn : 0 ≤ sInf ((fun f : Fin 2 → Unit × Unit → ℝ ↦
-          ∑ t ∈ Finset.range 3, anchoredBoltzmannLoss (fun i ↦ f i ((), ())) (yObs t ω)) '' G) :=
+      have hinf_nn : 0 ≤ sInf ((fun f : Fin 2 → Fin 2 × Fin 2 → ℝ ↦
+          ∑ t ∈ Finset.range 3, anchoredBoltzmannLoss (fun i ↦ f i (0, 0)) (yObs t ω)) '' G) :=
         Real.sInf_nonneg fun _ ⟨f, _, hf⟩ ↦
           hf ▸ Finset.sum_nonneg fun _ _ ↦ anchoredBoltzmannLoss_nonneg _ _
       simp only [hloss, Finset.sum_const, Finset.card_range, nsmul_eq_mul]; norm_num
@@ -952,7 +952,7 @@ theorem exists_nontrivial_boltzmannRegression_witness_fin2 :
       (fun _ _ _ ↦ measurable_const) (fun _ _ _ ↦ measurable_const) hy_meas
       (fun _ _ _ _ ↦ by norm_num [zHat]) hcond horacle le_rfl ⟨by norm_num, by norm_num⟩
     have hne : fStar ≠ g₀ := fun h ↦ by
-      have := congrFun (congrFun h 0) ((), ()); norm_num [fStar, g₀] at this
+      have := congrFun (congrFun h 0) (0, 0); norm_num [fStar, g₀] at this
     exact ⟨P, ℱ, G, fStar, zHat, yObs, regPhi, inferInstance,
       ⟨fStar, Or.inl rfl, g₀, Or.inr rfl, hne⟩, by simp [yObs, optOfFin3], hcond, horacle,
       hregOR.2.2⟩

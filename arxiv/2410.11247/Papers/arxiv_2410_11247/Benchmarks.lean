@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Naveen Gupta, Medha Sawhney, Arka Daw,
    Youzuo Lin, Anuj Karpatne, "A Unified Framework for Forward and Inverse Problems in
-   Subsurface Imaging using Latent Space Translations", arXiv:2410.11247 (v1),
-   https://arxiv.org/abs/2410.11247v1. Original paper copyright (c) 2025 the author(s), licensed
+   Subsurface Imaging using Latent Space Translations", arXiv:2410.11247 (v3),
+   https://arxiv.org/abs/2410.11247v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -70,17 +70,17 @@ Forward-Inverse (GFI) subsurface imaging framework under standard Lean axioms.
 
 ## Source correspondence
 
-* `arXiv:2410.11247v1`, Section 1: continuous variable-velocity acoustic
+* `arXiv:2410.11247v3`, Section 1: continuous variable-velocity acoustic
   wave solution witnessed in `gfi_end_to_end_subsurface_benchmark`.
-* `arXiv:2410.11247v1`, Section 3.1–3.4 and Appendix Section D.2: `iuNetCouplingTwoLayer`,
+* `arXiv:2410.11247v3`, Section 3.1–3.4 and Appendix Section D.2: `iuNetCouplingTwoLayer`,
   `normalizedXNetBenchmark`,
   `benchmarkJointMeasure`, `normalizedXNetBenchmark_risks_zero`, and
   `identityTranslationBenchmark_strictly_positive_risk`.
-* `arXiv:2410.11247v1`, Section 3.2 and Appendix Section C: `liftedAutoencoderPair`,
+* `arXiv:2410.11247v3`, Section 3.2 and Appendix Section C: `liftedAutoencoderPair`,
   `subspaceAutoencoderPair`, and `concreteAutoLinearBridge`.
-* `arXiv:2410.11247v1`, Section 3.3, Section 5.1.3, and Appendix Section F.3:
+* `arXiv:2410.11247v3`, Section 3.3, Section 5.1.3, and Appendix Section F.3:
   `concreteLatentUNetBridge` and manifold-regularized forward objective strict inequality.
-* `arXiv:2410.11247v1`, Section 4.1, Appendix Section A (`Table 2`), Appendix Section B, and
+* `arXiv:2410.11247v3`, Section 4.1, Appendix Section A (`Table 2`), Appendix Section B, and
   Appendix Section D.3 (`Table 3`): `openFwiCouplingHomeomorph`, `openFwiNonlinearXNet`, and
   `openFwiNonlinearXNet_cycleVelocity_on_subspace`.
 

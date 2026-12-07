@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John E. Gough, Nina H. Amini, "An Exact
-   Formula for Quantum Entropy Production along Quantum Trajectories", arXiv:2407.06378 (v1),
+   Formula for Quantum Entropy Production along Quantum Trajectories", arXiv:2407.06378 (v2),
    https://arxiv.org/abs/2407.06378. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 Concrete `Fin 2` counterexamples and boundary witnesses for the Paycha series
 `sigmaPrintedTerm` and `sigmaRepairedTerm` (`PaychaEntropySeries.lean`) from John E. Gough and
 Nina H. Amini, *An Exact Formula for Quantum Entropy Production along Quantum Trajectories*
-(`arXiv:2407.06378v1`, `main.tex`, ll. 132–155, ll. 641, 665–670):
+(`arXiv:2407.06378v2`, `main.tex`, ll. 132–155, ll. 641, 665–670):
 
 - **Erratum #2 (`sigmaPrintedTerm_ne_repaired_fin2_one`,
   `sigmaPrintedTerm_ne_repaired_fin2_pauliZ`)**: for `L = 1`, `ρ = (1/2) • 1` (and for `L = σ_z`,

@@ -49,12 +49,10 @@ subspaces"*, `arXiv:2412.12413v1` (building on `Papers/arxiv_2412_12413/Variance
 
 - Source LaTeX (`arXiv:2412.12413v1`),
   `Suboptimality-projective-measurements-restricted-low-rank-subspaces.tex`:
-  - Appendix A.5 (`\label{secappendix:moment_estimate}`, Lemma `\ref{lem:moment_bound_variance}`
-    and the unlabelled multinomial moment lemma):
+  - Appendix A.5 (lines 2744–2940, Lemma 18 at line 2753 and Lemma 19 at line 2887):
     `momentExpectedTrace_sub_diag_le`, `isBigOWith_momentExpectedTrace_sub_diag`,
     `isBigO_momentExpectedTrace_sub_diag`, `sum_inv_pow_mul_multinomial_norm_le`.
-  - Section 4.2 (`\label{sec:partitions_frames}`,
-    Lemma `\ref{lem:variance_bound_moment_bound}`, Proposition `\ref{prop:variance_term_bounded}`):
+  - Section 4.2 (lines 1069–1192, Lemma 2 at line 1132, Proposition 1 at line 1109):
     `momentExpectedTrace_le`, `exists_momentExpectedTrace_le`,
     `exists_perm_phase_opNorm_equipartitionVarianceOp_lt`.
 

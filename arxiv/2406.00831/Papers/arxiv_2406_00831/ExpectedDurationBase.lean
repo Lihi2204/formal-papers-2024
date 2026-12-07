@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sayar Karmakar, Moumanti Podder, Souvik
    Roy, Soumyarup Sadhukhan, "Percolation games on rooted, edge-weighted random trees",
-   arXiv:2406.00831, https://arxiv.org/abs/2406.00831v1. Original paper copyright (c) 2024 the
+   arXiv:2406.00831, https://arxiv.org/abs/2406.00831v2. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,10 +18,10 @@ import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.FDeriv.Analytic
 
 /-!
-# Spectral Criterion Infrastructure and Layer-Cake Bound (`Theorem~\ref{thm:3}`)
+# Spectral Criterion Infrastructure and Layer-Cake Bound (Theorem 4.3)
 
-This module develops the structural and analytic ingredients for `Theorem~\ref{thm:3}` of
-`arXiv:2406.00831v1`:
+This module develops the structural and analytic ingredients for Theorem 4.3 of
+`arXiv:2406.00831v2`:
 
 1. Core definitions `alphaCap`, `betaCap`, `alphaCapFin`, `betaCapFin`, `stepTransitionProb`,
    `cEntry`, `cMatrix`, and `expectedGameDuration`.
@@ -29,9 +29,9 @@ This module develops the structural and analytic ingredients for `Theorem~\ref{t
    on `[0, 1)`.
 3. Strict interior positivity of `winProb` and `lossProb` (hence `alphaCap, betaCap ∈ (0, 1)`)
    when `χ.real {0} < 1` and $p_{-1}, p_0, p_1 > 0$.
-4. Irreducibility and sub-unit Perron root bound for `cMatrix` (`\eqref{spec_radius_bound}`).
+4. Irreducibility and sub-unit Perron root bound for `cMatrix` (Eq. (6.64)).
 5. Degenerate `χ.real {0} = 1` duration vanishing and the layer-cake estimate
-   `\eqref{exp_time_1}`.
+   Eq. (6.51).
 
 ## Main declarations
 
@@ -45,9 +45,9 @@ This module develops the structural and analytic ingredients for `Theorem~\ref{t
 
 ## Source correspondence
 
-- `arXiv:2406.00831v1` §4 (`\eqref{alpha}`–`\eqref{thm:3:eq}`): `alphaCap`, `betaCap`, `cEntry`.
-- `arXiv:2406.00831v1` §6.5 (`\eqref{exp_time_1}`, `Theorem~\ref{thm:perron_frobenius}`,
-  `\eqref{spec_radius_bound}`): `expectedGameDuration_le_tsum_drawFinProb`,
+- `arXiv:2406.00831v2` §4 (Eq. (4.4)–Eq. (4.7)): `alphaCap`, `betaCap`, `cEntry`.
+- `arXiv:2406.00831v2` §6.5 (Eq. (6.51), Theorem 6.1,
+  Eq. (6.64)): `expectedGameDuration_le_tsum_drawFinProb`,
   `cMatrix_isIrreducible`, `perronRoot_cMatrix_lt_one`.
 
 ## Formalization Notes
@@ -55,7 +55,7 @@ This module develops the structural and analytic ingredients for `Theorem~\ref{t
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -64,17 +64,17 @@ open scoped ENNReal Matrix MeasureTheory Topology
 
 namespace Papers.arxiv_2406_00831
 
-/-! ### 1. Core quantities for `Theorem~\ref{thm:3}` -/
+/-! ### 1. Core quantities for Theorem 4.3 -/
 
 section CoreDefinitions
 
-/-- Infinite-horizon winning combination $\alpha_{i,j}$ (`\eqref{alpha}`). -/
+/-- Infinite-horizon winning combination $\alpha_{i,j}$ (Eq. (4.4)). -/
 def alphaCap (χ : Measure ℕ) (pm1 p0 p1 : ℝ) (κ i j : ℕ) : ℝ :=
   pm1 * winProb χ pm1 p0 p1 κ j (i - 1) +
     p0 * winProb χ pm1 p0 p1 κ j i +
     p1 * winProb χ pm1 p0 p1 κ j (i + 1)
 
-/-- Infinite-horizon non-losing combination $\beta_{i,j}$ (`\eqref{beta}`). -/
+/-- Infinite-horizon non-losing combination $\beta_{i,j}$ (Eq. (4.5)). -/
 def betaCap (χ : Measure ℕ) (pm1 p0 p1 : ℝ) (κ i j : ℕ) : ℝ :=
   pm1 * (1 - lossProb χ pm1 p0 p1 κ j (i - 1)) +
     p0 * (1 - lossProb χ pm1 p0 p1 κ j i) +
@@ -96,7 +96,7 @@ def betaCapFin (χ : Measure ℕ) (pm1 p0 p1 : ℝ) (κ n i j : ℕ) : ℝ :=
 def stepTransitionProb (pm1 p0 p1 : ℝ) (a b : ℕ) : ℝ :=
   if a = b + 1 then p1 else if a = b then p0 else if b = a + 1 then pm1 else 0
 
-/-- Entry $C_{(s,t)}^{(i,j)}$ of the two-step derivative matrix (`\eqref{intermediate_11}`). -/
+/-- Entry $C_{(s,t)}^{(i,j)}$ of the two-step derivative matrix (Eq. (4.6)). -/
 def cEntry (χ : Measure ℕ) (pm1 p0 p1 : ℝ) (κ i j s t : ℕ) : ℝ :=
   if (i + 1 = s ∨ i = s ∨ s + 1 = i) ∧ (j + 1 = t ∨ j = t ∨ t + 1 = j) then
     deriv (TauCeti.Probability.pgf id χ) (betaCap χ pm1 p0 p1 κ s t) *
@@ -119,29 +119,29 @@ theorem alphaCap_def (χ : Measure ℕ) (pm1 p0 p1 : ℝ) (κ i j : ℕ) :
     alphaCap χ pm1 p0 p1 κ i j =
       pm1 * winProb χ pm1 p0 p1 κ j (i - 1) +
         p0 * winProb χ pm1 p0 p1 κ j i +
-        p1 * winProb χ pm1 p0 p1 κ j (i + 1) := rfl
+        p1 * winProb χ pm1 p0 p1 κ j (i + 1) := by rfl
 
 theorem betaCap_def (χ : Measure ℕ) (pm1 p0 p1 : ℝ) (κ i j : ℕ) :
     betaCap χ pm1 p0 p1 κ i j =
       pm1 * (1 - lossProb χ pm1 p0 p1 κ j (i - 1)) +
         p0 * (1 - lossProb χ pm1 p0 p1 κ j i) +
-        p1 * (1 - lossProb χ pm1 p0 p1 κ j (i + 1)) := rfl
+        p1 * (1 - lossProb χ pm1 p0 p1 κ j (i + 1)) := by rfl
 
 theorem alphaCapFin_def (χ : Measure ℕ) (pm1 p0 p1 : ℝ) (κ n i j : ℕ) :
     alphaCapFin χ pm1 p0 p1 κ n i j =
       pm1 * winFinProb χ pm1 p0 p1 κ n j (i - 1) +
         p0 * winFinProb χ pm1 p0 p1 κ n j i +
-        p1 * winFinProb χ pm1 p0 p1 κ n j (i + 1) := rfl
+        p1 * winFinProb χ pm1 p0 p1 κ n j (i + 1) := by rfl
 
 theorem betaCapFin_def (χ : Measure ℕ) (pm1 p0 p1 : ℝ) (κ n i j : ℕ) :
     betaCapFin χ pm1 p0 p1 κ n i j =
       pm1 * (1 - lossFinProb χ pm1 p0 p1 κ n j (i - 1)) +
         p0 * (1 - lossFinProb χ pm1 p0 p1 κ n j i) +
-        p1 * (1 - lossFinProb χ pm1 p0 p1 κ n j (i + 1)) := rfl
+        p1 * (1 - lossFinProb χ pm1 p0 p1 κ n j (i + 1)) := by rfl
 
 theorem stepTransitionProb_def (pm1 p0 p1 : ℝ) (a b : ℕ) :
     stepTransitionProb pm1 p0 p1 a b =
-      if a = b + 1 then p1 else if a = b then p0 else if b = a + 1 then pm1 else 0 := rfl
+      if a = b + 1 then p1 else if a = b then p0 else if b = a + 1 then pm1 else 0 := by rfl
 
 theorem cEntry_def (χ : Measure ℕ) (pm1 p0 p1 : ℝ) (κ i j s t : ℕ) :
     cEntry χ pm1 p0 p1 κ i j s t =
@@ -149,23 +149,23 @@ theorem cEntry_def (χ : Measure ℕ) (pm1 p0 p1 : ℝ) (κ i j s t : ℕ) :
         deriv (TauCeti.Probability.pgf id χ) (betaCap χ pm1 p0 p1 κ s t) *
           deriv (TauCeti.Probability.pgf id χ) (alphaCap χ pm1 p0 p1 κ t i) *
           stepTransitionProb pm1 p0 p1 i s * stepTransitionProb pm1 p0 p1 j t
-      else 0 := rfl
+      else 0 := by rfl
 
 theorem cMatrix_def (χ : Measure ℕ) (pm1 p0 p1 : ℝ) (κ : ℕ) :
     cMatrix χ pm1 p0 p1 κ =
       Matrix.of fun a b ↦
-        cEntry χ pm1 p0 p1 κ (a.1.1 + 1) (a.2.1 + 1) (b.1.1 + 1) (b.2.1 + 1) := rfl
+        cEntry χ pm1 p0 p1 κ (a.1.1 + 1) (a.2.1 + 1) (b.1.1 + 1) (b.2.1 + 1) := by rfl
 
 @[simp, grind =]
 theorem cMatrix_apply (χ : Measure ℕ) (pm1 p0 p1 : ℝ) (κ : ℕ)
     (a b : Fin (κ - 1) × Fin (κ - 1)) :
     cMatrix χ pm1 p0 p1 κ a b =
-      cEntry χ pm1 p0 p1 κ (a.1.1 + 1) (a.2.1 + 1) (b.1.1 + 1) (b.2.1 + 1) := rfl
+      cEntry χ pm1 p0 p1 κ (a.1.1 + 1) (a.2.1 + 1) (b.1.1 + 1) (b.2.1 + 1) := by rfl
 
 theorem expectedGameDuration_def (χ : Measure ℕ) (pm1 p0 p1 : ℝ) (κ i j : ℕ) :
     expectedGameDuration χ pm1 p0 p1 κ i j =
       ∫⁻ t : GameTree, ENat.toENNReal (gameDuration t κ i j [])
-        ∂(gwEdgeWeightedMeasure χ pm1 p0 p1) := rfl
+        ∂(gwEdgeWeightedMeasure χ pm1 p0 p1) := by rfl
 
 theorem stepTransitionProb_nonneg {pm1 p0 p1 : ℝ} (hpm1 : 0 ≤ pm1) (hp0 : 0 ≤ p0)
     (hp1 : 0 ≤ p1) (a b : ℕ) : 0 ≤ stepTransitionProb pm1 p0 p1 a b := by
@@ -610,7 +610,7 @@ theorem cMatrix_isIrreducible (h0 : χ.real {0} < 1) {κ : ℕ} (hκ : 2 ≤ κ)
     (le_total a.2 b.2).elim (hwalk_col_le b.1 a.2 b.2) (hwalk_col_ge b.1 a.2 b.2)
   exact Relation.TransGen.head' hloop (hrow.trans hcol)
 
-/-- Under `\eqref{thm:3:eq}` with `χ.real {0} < 1`, $p_{-1}, p_0, p_1 > 0$, and `2 ≤ κ`, the Perron
+/-- Under Eq. (4.7) with `χ.real {0} < 1`, $p_{-1}, p_0, p_1 > 0$, and `2 ≤ κ`, the Perron
 root of `cMatrix` is strictly less than `1`. -/
 theorem perronRoot_cMatrix_lt_one (h0 : χ.real {0} < 1) {κ : ℕ} (hκ : 2 ≤ κ)
     (hC : ∀ i' j', 1 ≤ i' → i' < κ → 1 ≤ j' → j' < κ →
@@ -676,7 +676,7 @@ theorem expectedGameDuration_eq_zero_of_measureReal_zero_eq_one (hχ : χ.real {
     simp
   rw [expectedGameDuration_def, lintegral_congr_ae hae_dur, lintegral_zero]
 
-/-- **Layer-cake upper bound** (`\eqref{exp_time_1}`): whenever $d_{i,j} = 0$,
+/-- **Layer-cake upper bound** (Eq. (6.51)): whenever $d_{i,j} = 0$,
 $$\mathbb{E}[\mathcal{T}_{i,j}] \le \sum_{n=0}^{\infty} d_{i,j}^{(n)}.$$ -/
 theorem expectedGameDuration_le_tsum_drawFinProb (κ i j : ℕ)
     (hd : drawProb χ pm1 p0 p1 κ i j = 0) :

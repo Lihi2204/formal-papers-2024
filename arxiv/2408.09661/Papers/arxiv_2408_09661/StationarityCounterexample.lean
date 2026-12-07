@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mengwei Xu, Yu-Hong Dai, Xin-Wei Liu, Bo
    Wang, "Enhanced Barrier-Smoothing Technique for Bilevel Optimization with Nonsmooth
-   Mappings", arXiv:2408.09661v1, https://arxiv.org/abs/2408.09661v1. Original paper copyright (c)
+   Mappings", arXiv:2408.09661v2, https://arxiv.org/abs/2408.09661v2. Original paper copyright (c)
    2024 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -29,11 +29,11 @@ upper-level feasibility and therefore is not C-stationary.
 
 ## Source correspondence
 
-- `arXiv:2408.09661v1`, Section 4.1 (`Theorem \ref{alsta}`, lines 2880-2943).
+- `arXiv:2408.09661v2`, Section 4.1 (`Theorem \ref{alsta}`, lines 2880-2943).
 
 ## Formalization Notes
 
-- In `arXiv:2408.09661v1`, Theorem 4.5 (`\label{alsta}`, lines 2880-2943) asserts C- and
+- In `arXiv:2408.09661v2`, Theorem 4.5 (`\label{alsta}`, lines 2880-2943) asserts C- and
   B-stationarity for *any* accumulation point of $\{(x_k, y_{k+1})\}$, whereas its proof applies
   only to $K_2$-accumulation points; `exists_counterexample_thm_4_5_non_k2_accum` exhibits a
   smooth run satisfying all regularity and boundedness assumptions whose non-$K_2$ accumulation

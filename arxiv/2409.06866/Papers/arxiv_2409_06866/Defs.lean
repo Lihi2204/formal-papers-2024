@@ -66,7 +66,7 @@ All declarations below live in `namespace Papers.arxiv_2409_06866`.
   `tupleDensity`, `one_mem_degreeTrunc`, `eventually_containsFunctions_degreeTrunc`.
 -/
 
-@[expose] public section
+public section
 
 open scoped ENNReal
 
@@ -77,7 +77,7 @@ section UniformCounting
 open MeasureTheory MeasureTheory.Measure
 
 /-- Normalized counting measure `(|α|)⁻¹ • count` on `(α, ⊤)`. -/
-noncomputable def uniformCounting (α : Type*) : @MeasureTheory.Measure α ⊤ :=
+@[expose] noncomputable def uniformCounting (α : Type*) : @MeasureTheory.Measure α ⊤ :=
   (Nat.card α : ℝ≥0∞)⁻¹ • @MeasureTheory.Measure.count α ⊤
 
 /-- Unfolding equation for `uniformCounting`. -/
@@ -227,7 +227,8 @@ open MvPolynomial
 
 /-- The reciprocal cardinality power `(|R| ^ m)⁻¹` packaged in `unitInterval` for a nonempty
 finite type `R`. -/
-noncomputable def invCardPowUnit (R : Type*) [Fintype R] [Nonempty R] (m : ℕ) : unitInterval :=
+@[expose] noncomputable def invCardPowUnit (R : Type*) [Fintype R] [Nonempty R] (m : ℕ) :
+    unitInterval :=
   ⟨((Fintype.card R : ℝ) ^ m)⁻¹, by
     have h1 : (1 : ℝ) ≤ (Fintype.card R : ℝ) ^ m :=
       one_le_pow₀ (by exact_mod_cast Fintype.card_pos)
@@ -248,7 +249,8 @@ section Solutions
 variable {n m : ℕ} {R : Type*} [CommSemiring R]
 
 /-- A point `p : Fin n → R` is a zero of `f : MvPolynomial (Fin n) R` when `eval p f = 0`. -/
-def IsZeroAt (f : MvPolynomial (Fin n) R) (p : Fin n → R) : Prop := MvPolynomial.eval p f = 0
+@[expose] def IsZeroAt (f : MvPolynomial (Fin n) R) (p : Fin n → R) : Prop :=
+  MvPolynomial.eval p f = 0
 
 /-- Unfolding equation for `IsZeroAt`. -/
 theorem isZeroAt_def (f : MvPolynomial (Fin n) R) (p : Fin n → R) :
@@ -260,7 +262,7 @@ theorem isZeroAt_def (f : MvPolynomial (Fin n) R) (p : Fin n → R) :
 
 /-- A point `p : Fin n → R` is a common solution of `f : Fin m → MvPolynomial (Fin n) R` when
 `eval p (f i) = 0` for every `i : Fin m`. -/
-def IsSystemSolution (f : Fin m → MvPolynomial (Fin n) R) (p : Fin n → R) : Prop :=
+@[expose] def IsSystemSolution (f : Fin m → MvPolynomial (Fin n) R) (p : Fin n → R) : Prop :=
   ∀ i : Fin m, MvPolynomial.eval p (f i) = 0
 
 /-- Unfolding equation for `IsSystemSolution`. -/
@@ -272,7 +274,7 @@ theorem isSystemSolution_def (f : Fin m → MvPolynomial (Fin n) R) (p : Fin n �
     IsSystemSolution f p ↔ ∀ i : Fin m, MvPolynomial.eval p (f i) = 0 := Iff.rfl
 
 /-- Number of distinct common solutions in `Fin n → R` of `f : Fin m → MvPolynomial (Fin n) R`. -/
-noncomputable def rawSolutionCount (f : Fin m → MvPolynomial (Fin n) R) : ℕ :=
+@[expose] noncomputable def rawSolutionCount (f : Fin m → MvPolynomial (Fin n) R) : ℕ :=
   Nat.card {p : Fin n → R | IsSystemSolution f p}
 
 /-- Unfolding equation for `rawSolutionCount`. -/
@@ -280,7 +282,7 @@ theorem rawSolutionCount_def (f : Fin m → MvPolynomial (Fin n) R) :
     rawSolutionCount f = Nat.card {p : Fin n → R | IsSystemSolution f p} := rfl
 
 /-- Number of distinct common solutions `X_R(M, n, m)(f)` in `Fin n → R` of `f : Fin m → M`. -/
-noncomputable def solutionCount (M : Submodule R (MvPolynomial (Fin n) R)) (m : ℕ)
+@[expose] noncomputable def solutionCount (M : Submodule R (MvPolynomial (Fin n) R)) (m : ℕ)
     (f : Fin m → M) : ℕ := rawSolutionCount (fun i ↦ (f i).1)
 
 /-- Unfolding equation for `solutionCount`. -/
@@ -327,7 +329,8 @@ theorem cast_solutionCount_eq_sum_indicator [Fintype R]
 
 /-- Level set `{f : Fin m → M | solutionCount M m f = r}` of polynomial systems in `M^m` having
 exactly `r` distinct common solutions in `Fin n → R`. -/
-def solutionLevelSet (M : Submodule R (MvPolynomial (Fin n) R)) (m r : ℕ) : Set (Fin m → M) :=
+@[expose] def solutionLevelSet (M : Submodule R (MvPolynomial (Fin n) R)) (m r : ℕ) :
+    Set (Fin m → M) :=
   {f | solutionCount M m f = r}
 
 /-- Unfolding equation for `solutionLevelSet`. -/
@@ -364,7 +367,7 @@ variable {n : ℕ} {R : Type*} [CommSemiring R]
 
 /-- A submodule `V ⊆ R[X₁, …, Xₙ]` contains functions when every map `(Fin n → R) → R` is
 represented via polynomial evaluation by an element of `V`. -/
-def ContainsFunctions (V : Submodule R (MvPolynomial (Fin n) R)) : Prop :=
+@[expose] def ContainsFunctions (V : Submodule R (MvPolynomial (Fin n) R)) : Prop :=
   ∀ φ : (Fin n → R) → R, ∃ f ∈ V, ∀ x : Fin n → R, MvPolynomial.eval x f = φ x
 
 /-- Unfolding equation for `ContainsFunctions`. -/
@@ -389,7 +392,7 @@ theorem ContainsFunctions.mono {V W : Submodule R (MvPolynomial (Fin n) R)}
   fun φ ↦ let ⟨f, hfV, hfφ⟩ := hV φ; ⟨f, hVW hfV, hfφ⟩
 
 /-- A submodule `K ⊆ R[X₁, …, Xₙ]` extends `R` when `K` is free over `R` and `1 ∈ K`. -/
-def ExtendsRing (K : Submodule R (MvPolynomial (Fin n) R)) : Prop :=
+@[expose] def ExtendsRing (K : Submodule R (MvPolynomial (Fin n) R)) : Prop :=
   Module.Free R K ∧ (1 : MvPolynomial (Fin n) R) ∈ K
 
 /-- Unfolding equation for `ExtendsRing`. -/
@@ -431,7 +434,7 @@ variable {n : ℕ} {R : Type*} [CommRing R]
 
 /-- For any submodule `L ⊆ R[X₁, …, Xₙ]` containing `1` and any point `p : Fin n → R`, splitting
 off the constant polynomial `C (eval p f)` gives a bijection `{f : L // eval p f.1 = 0} × R ≃ L`. -/
-noncomputable def vanishingAtProdEquiv {L : Submodule R (MvPolynomial (Fin n) R)}
+@[expose] noncomputable def vanishingAtProdEquiv {L : Submodule R (MvPolynomial (Fin n) R)}
     (h1 : (1 : MvPolynomial (Fin n) R) ∈ L) (p : Fin n → R) :
     {f : L // MvPolynomial.eval p f.1 = 0} × R ≃ L where
   toFun x := ⟨x.1.1.1 + MvPolynomial.C x.2,
@@ -559,7 +562,7 @@ section DegreeTruncation
 variable {n : ℕ} {R : Type*} [CommSemiring R]
 
 /-- Total-degree truncation `M_t = M ⊓ restrictTotalDegree (Fin n) R t`. -/
-noncomputable def degreeTrunc (M : Submodule R (MvPolynomial (Fin n) R)) (t : ℕ) :
+@[expose] noncomputable def degreeTrunc (M : Submodule R (MvPolynomial (Fin n) R)) (t : ℕ) :
     Submodule R (MvPolynomial (Fin n) R) := M ⊓ restrictTotalDegree (Fin n) R t
 
 /-- Unfolding equation for `degreeTrunc`. -/
@@ -643,7 +646,7 @@ theorem eventually_degreeTrunc_eq_self (M : Submodule R (MvPolynomial (Fin n) R)
         (Finset.le_sup (f := fun x : M ↦ x.1.totalDegree) hg).trans ht⟩
 
 /-- Finite-truncation density `|A ∩ M_t^m| / |M_t^m|` of `A : Set (Fin m → M)` at cutoff `t`. -/
-noncomputable def degreeTruncDensityAt (M : Submodule R (MvPolynomial (Fin n) R)) (m : ℕ)
+@[expose] noncomputable def degreeTruncDensityAt (M : Submodule R (MvPolynomial (Fin n) R)) (m : ℕ)
     (A : Set (Fin m → M)) (t : ℕ) : ℝ :=
   (uniformCounting (Fin m → degreeTrunc M t)).real
     {f : Fin m → degreeTrunc M t | (fun i ↦ Submodule.inclusion (degreeTrunc_le M t) (f i)) ∈ A}
@@ -675,7 +678,7 @@ probability of `solutionLevelSet (degreeTrunc M t) m r`. -/
         (solutionLevelSet (degreeTrunc M t) m r) := rfl
 
 /-- Predicate asserting that `A : Set (Fin m → M)` has asymptotic tuple density `d` as `t → ∞`. -/
-def HasTupleDensity (M : Submodule R (MvPolynomial (Fin n) R)) (m : ℕ)
+@[expose] def HasTupleDensity (M : Submodule R (MvPolynomial (Fin n) R)) (m : ℕ)
     (A : Set (Fin m → M)) (d : ℝ) : Prop :=
   Filter.Tendsto (degreeTruncDensityAt M m A) Filter.atTop (nhds d)
 
@@ -686,7 +689,7 @@ theorem hasTupleDensity_def (M : Submodule R (MvPolynomial (Fin n) R)) (m : ℕ)
       Filter.Tendsto (degreeTruncDensityAt M m A) Filter.atTop (nhds d) := rfl
 
 /-- Asymptotic tuple density `lim_{t → ∞} |A ∩ M_t^m| / |M_t^m|` of `A : Set (Fin m → M)`. -/
-noncomputable def tupleDensity (M : Submodule R (MvPolynomial (Fin n) R)) (m : ℕ)
+@[expose] noncomputable def tupleDensity (M : Submodule R (MvPolynomial (Fin n) R)) (m : ℕ)
     (A : Set (Fin m → M)) : ℝ :=
   Filter.limUnder Filter.atTop (degreeTruncDensityAt M m A)
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kwangjun Ahn, Zhiyu Zhang, Yunbum Kook, Yan
    Dai, "Understanding Adam Optimizer via Online Learning of Updates: Adam is FTRL in Disguise",
-   arXiv:2402.01567 (v1), https://arxiv.org/abs/2402.01567. Original paper copyright (c) 2024
+   arXiv:2402.01567 (v2), https://arxiv.org/abs/2402.01567. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -16,13 +16,13 @@ public import Papers.arxiv_2402_01567.Optimization
 public import Mathlib.Analysis.Asymptotics.Defs
 
 /-!
-# Optimization-Guarantee Separation Against Baselines (`arXiv:2402.01567v1`)
+# Optimization-Guarantee Separation Against Baselines (`arXiv:2402.01567v2`)
 
 Comparison of the OLU optimization-guarantee functional `oluObjective` (`∑_{t=1}^T ⟪g_t, u_{t-1}⟫ +
 R_T(u_{0:T-1})`) and its 1D counterpart `oluObjective1D` across clipped discounted FTRL (Adam with
 `β_1 = β_2 = β`), non-momentum learners (SGD, AdaGrad), and undiscounted clipped FTRL (`β = 1`) on
 the 2D benchmark construction and the 1D sparse non-stationary hinge-gradient sequence from Ahn,
-Zhang, Kook, and Dai (`arXiv:2402.01567v1`), proved under standard Lean axioms.
+Zhang, Kook, and Dai (`arXiv:2402.01567v2`), proved under standard Lean axioms.
 
 ## Main declarations
 

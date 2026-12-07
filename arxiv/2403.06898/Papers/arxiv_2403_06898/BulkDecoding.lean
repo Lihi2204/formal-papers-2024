@@ -133,6 +133,7 @@ def byteSteps : List UInt8 → CarryState → List (BitVec 64) × CarryState
 
 @[simp]
 theorem byteSteps_nil (st : CarryState) : byteSteps [] st = ([], st) := by
+  cases st
   rw [byteSteps]
 
 theorem byteSteps_cons (b : UInt8) (bs : List UInt8) (st : CarryState) :

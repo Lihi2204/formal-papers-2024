@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vignesh Kothapalli, Tom Tirer, "Can Kernel
-   Methods Explain How the Data Affects Neural Collapse?", arXiv:2406.02105 (v1),
+   Methods Explain How the Data Affects Neural Collapse?", arXiv:2406.02105 (v3),
    https://arxiv.org/abs/2406.02105. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ This module proves full stochastic expected-ratio convergence for the 1D linear 
 $\mathbb{E}[\mathcal{N}\mathcal{C}_1(\mathbf{H}_{GP/NTK})] /
 \mathbb{E}[\mathcal{N}\mathcal{C}_1(\mathbf{X})]$ in Appendix F, Corollary F.2
 (`cor:exp_rel_nc_nngp_1d_relu`, Eqs. (149)–(155)) of Vignesh Kothapalli and Tom Tirer, *"Can Kernel
-Methods Explain How the Data Affects Neural Collapse?"* (`arXiv:2406.02105v1`), under standard
+Methods Explain How the Data Affects Neural Collapse?"* (`arXiv:2406.02105v3`), under standard
 Lean axioms.
 
 ## Main declarations
@@ -60,7 +60,7 @@ Lean axioms.
 
 ## Formalization Notes
 
-* **Imbalanced-class cancellation in Corollary F.2 (`arXiv:2406.02105v1`, Appendix F, Eq. (149))**:
+* **Imbalanced-class cancellation in Corollary F.2 (`arXiv:2406.02105v3`, Appendix F, Eq. (149))**:
   Under the exact general-count kernel trace identities (`SetupAndNC1`), the proportional
   class-count factors cancel identically between 1D ReLU NNGP/NTK and `linearDataKernel1D`, so
   the stochastic ratio converges to $1 - 2\mu_0\mu_1 / (\mu_0^2 + \mu_1^2) > 0$ for every

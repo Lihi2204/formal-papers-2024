@@ -44,8 +44,7 @@ Surfaces* (`arXiv:2408.12066v1`):
    (`Z_ξ`), and `totalPartitionFunc` (`Z`), and proves both spin-inversion and Arf-sum formulas of
    Corollary 4 over any commutative ring `S` with `[Invertible (2 : S)]`.
 
-The blowup Grassmann calculus (`lem:grassmann_equals_winding_blowup`,
-Eq. `\ref{eq:higher_rank_grassmann_sign_claim}`, and
+The blowup Grassmann calculus (Lemma 5, Eq. (38), and
 `berezinIntegral_twistedKasteleyn_nilpotentExp_eq_det`) is formalized in
 `Papers.arxiv_2408_12066.BlowupGrassmann`, and explicit `SL_2(ℚ)` verifications on
 `torusDessin` (`g = 1`) and `cycleRibbonGraph 2` (`g = 0`) appear in
@@ -75,7 +74,7 @@ Eq. `\ref{eq:higher_rank_grassmann_sign_claim}`, and
 ## Source correspondence
 
 - `main.tex`, `arXiv:2408.12066v1`, Section IV
-  (lines 655–735 and 793–824, Theorem `\ref{thm:dks_on_surfaces}`, Corollary 4).
+  (lines 655–735 and 793–824, Theorem 3, Corollary 4).
 -/
 
 public section
@@ -432,8 +431,7 @@ theorem refSignN_def {Γ : BipartiteRibbonGraph.{u}} {n : ℕ}
     (bIdx : Fin n ≃ Γ.B) (wIdx : Fin n ≃ Γ.W) (R : DimerCover Γ) (N : ℕ)
     (ε : KasteleynSigning Γ) :
     refSignN bIdx wIdx R N ε =
-      ((R.matchingPerm bIdx wIdx).sign * ∏ e ∈ R.edges, ε.sign e) ^ N := by
-  rfl
+      ((R.matchingPerm bIdx wIdx).sign * ∏ e ∈ R.edges, ε.sign e) ^ N := by rfl
 
 /-- At `N = 1`, `refSignN` reduces identically to `refSign₁`. -/
 @[simp]
@@ -441,7 +439,7 @@ theorem refSignN_one {Γ : BipartiteRibbonGraph.{u}} {n : ℕ}
     (bIdx : Fin n ≃ Γ.B) (wIdx : Fin n ≃ Γ.W) (R : DimerCover Γ)
     (ε : KasteleynSigning Γ) :
     refSignN bIdx wIdx R 1 ε = refSign₁ bIdx wIdx R ε := by
-  simp [refSignN_def, refSign₁_def]
+  simp [refSignN_def bIdx wIdx R, refSign₁_def]
 
 /-- When `ε` equals `+1` on all edges of `R`, `refSignN` depends only on `R.matchingPerm` and
 `N`. -/
@@ -449,7 +447,7 @@ theorem refSignN_eq_of_sign_eq_one {Γ : BipartiteRibbonGraph.{u}} {n : ℕ}
     (bIdx : Fin n ≃ Γ.B) (wIdx : Fin n ≃ Γ.W) (R : DimerCover Γ) (N : ℕ)
     (ε : KasteleynSigning Γ) (hR : ∀ e ∈ R.edges, ε.sign e = 1) :
     refSignN bIdx wIdx R N ε = (R.matchingPerm bIdx wIdx).sign ^ N := by
-  rw [refSignN_def, Finset.prod_eq_one hR, mul_one]
+  rw [refSignN_def bIdx wIdx R N ε, Finset.prod_eq_one hR, mul_one]
 
 /-- Covariance of `refSignN` under vertex sign gauge transformations `(gB, gW)`. -/
 theorem refSignN_gauge {Γ : BipartiteRibbonGraph.{u}} {n : ℕ}
@@ -467,7 +465,7 @@ end RefSignN
 
 section RankNTheorem
 
-/-- **Spin-twisted multiweb blowup trace** `tr_η(m, Φ)` (`\label{thm:dks_on_surfaces}`,
+/-- **Spin-twisted multiweb blowup trace** `tr_η(m, Φ)` (Theorem 3,
 `main.tex:665–686`), weighting each blowup matching `M` above `m` by
 `M.blowupSign R.ciliation * (-1)^η([M ⊔ ℛ̃]) * M.connectionWeight Φ`. -/
 noncomputable def spinBlowupMultiwebTrace (S : Type*) [CommRing S] {Γ : BipartiteRibbonGraph.{u}}
@@ -486,8 +484,7 @@ theorem spinBlowupMultiwebTrace_def (S : Type*) [CommRing S] {Γ : BipartiteRibb
       ∑ M ∈ Finset.univ.filter (fun M : BlowupMatching Γ N ↦ M.toMultiweb = m),
         ((M.blowupSign R.ciliation : S) *
           (-1 : S) ^ (η (toSurfaceHomology Γ (blowupDiffCycle M R))).val) *
-          M.connectionWeight Φ := by
-  rfl
+          M.connectionWeight Φ := by rfl
 
 /-- Racetrack-crossing expression for `spinBlowupMultiwebTrace`, replacing `M.blowupSign
 R.ciliation` with `(-1 : S) ^ racetrackTotalCrossings M R`. -/
@@ -500,7 +497,7 @@ theorem spinBlowupMultiwebTrace_eq_racetrack (S : Type*) [CommRing S]
         ((-1 : S) ^ racetrackTotalCrossings M R *
           (-1 : S) ^ (η (toSurfaceHomology Γ (blowupDiffCycle M R))).val) *
           M.connectionWeight Φ := by
-  rw [spinBlowupMultiwebTrace_def]
+  rw [spinBlowupMultiwebTrace_def S R η m Φ]
   refine Finset.sum_congr rfl fun M _ ↦ ?_
   have hrt : (M.blowupSign R.ciliation : S) = (-1 : S) ^ racetrackTotalCrossings M R := by
     have hz := congrArg (Int.castRingHom S) (neg_one_pow_racetrackTotalCrossings M R)
@@ -605,7 +602,7 @@ theorem spinBlowupMultiwebTrace_of_genus_zero (S : Type*) [CommRing S]
   have hfin0 : Module.finrank (ZMod 2) (SurfaceHomologyZ2 Γ) = 0 := by
     rw [finrank_surfaceHomologyZ2 hΓ, hgenus, mul_zero]
   have _ : Subsingleton (SurfaceHomologyZ2 Γ) := Module.finrank_zero_iff.mp hfin0
-  rw [spinBlowupMultiwebTrace_def, blowupMultiwebTrace_def]
+  rw [spinBlowupMultiwebTrace_def S R η m Φ, blowupMultiwebTrace_def]
   refine Finset.sum_congr rfl fun M _ ↦ ?_
   have hz : toSurfaceHomology Γ (blowupDiffCycle M R) = 0 := Subsingleton.elim _ _
   rw [hz, QuadraticRefinement.map_zero, ZMod.val_zero, pow_zero, mul_one]
@@ -656,8 +653,7 @@ theorem homologyBlowupMultiwebTrace_def (S : Type*) [CommRing S]
     homologyBlowupMultiwebTrace S R ξ m Φ =
       ∑ M ∈ Finset.univ.filter (fun M : BlowupMatching Γ N ↦
           M.toMultiweb = m ∧ toSurfaceHomology Γ (blowupDiffCycle M R) = ξ),
-        (M.blowupSign R.ciliation : S) * M.connectionWeight Φ := by
-  rfl
+        (M.blowupSign R.ciliation : S) * M.connectionWeight Φ := by rfl
 
 /-- Summing `homologyBlowupMultiwebTrace` over all `ξ : SurfaceHomologyZ2 Γ` recovers
 `blowupMultiwebTrace`. -/
@@ -709,8 +705,7 @@ theorem homologyPartitionFunc_def (S : Type*) [CommRing S]
     {Γ : BipartiteRibbonGraph.{u}} (N : ℕ) (R : DimerCover Γ)
     (ξ : SurfaceHomologyZ2 Γ) (Φ : GraphConnection Γ N S) :
     homologyPartitionFunc S N R ξ Φ =
-      ∑ m : Multiweb Γ N, homologyBlowupMultiwebTrace S R ξ m Φ := by
-  rfl
+      ∑ m : Multiweb Γ N, homologyBlowupMultiwebTrace S R ξ m Φ := by rfl
 
 /-- **Total rank-$N$ partition function** `Z(Φ) := ∑_m blowupMultiwebTrace m R.ciliation Φ`
 (`main.tex:718`). -/
@@ -723,8 +718,8 @@ noncomputable def totalPartitionFunc (S : Type*) [CommRing S]
 theorem totalPartitionFunc_def (S : Type*) [CommRing S]
     {Γ : BipartiteRibbonGraph.{u}} (N : ℕ) (R : DimerCover Γ)
     (Φ : GraphConnection Γ N S) :
-    totalPartitionFunc S N R Φ = ∑ m : Multiweb Γ N, blowupMultiwebTrace m R.ciliation Φ := by
-  rfl
+    totalPartitionFunc S N R Φ = ∑ m : Multiweb Γ N, blowupMultiwebTrace m R.ciliation Φ :=
+  by rfl
 
 /-- Summing `homologyPartitionFunc` over all `ξ : SurfaceHomologyZ2 Γ` equals
 `totalPartitionFunc`. -/

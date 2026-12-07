@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marietta Galea, John Baptist Gauci, "The
    minimum orientable genus of the repeated Cartesian product of graphs", arXiv:2405.05368,
-   https://arxiv.org/abs/2405.05368v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2405.05368v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ import Mathlib.Tactic.FinCases
 
 Foundational handle-addition surgery, vertex-exact face-set machinery, and 2-cell quadrilateral
 embedding genus formulas for Marietta Galea and John Baptist Gauci, *"The minimum orientable genus
-of the repeated Cartesian product of graphs"* (`arXiv:2405.05368v1`, `GaleaGauci-final-arxiv.tex`):
+of the repeated Cartesian product of graphs"* (`arXiv:2405.05368v2`, `GaleaGauci-final-arxiv.tex`):
 
 1. **Quadrilateral 2-cell embeddings** (`HasQuadEmbedding`, `graphGenus_eq_of_hasQuadEmbedding`):
    bundles connectedness, non-emptiness of the dart set, and existence of a quadrilateral rotation
@@ -48,7 +48,7 @@ of the repeated Cartesian product of graphs"* (`arXiv:2405.05368v1`, `GaleaGauci
 * `Papers.arxiv_2405_05368.handleAddGraph`, `handleAddRot`, `additionalQuadFaces`: four-edge
   handle surgery between two quadrilateral faces.
 
-## Source correspondence (`arXiv:2405.05368v1`, `GaleaGauci-final-arxiv.tex`)
+## Source correspondence (`arXiv:2405.05368v2`, `GaleaGauci-final-arxiv.tex`)
 
 * Section 1 (L156): `HasQuadEmbedding`.
 * Lemma `\label{thm:genus}` (L209–215): `graphGenus_eq_of_hasQuadEmbedding`.

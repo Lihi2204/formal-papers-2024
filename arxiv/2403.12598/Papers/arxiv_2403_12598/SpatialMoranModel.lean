@@ -27,7 +27,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 # The Classic and Spatial Moran Models on Directed Weighted Graphs
 
 This module formalizes Sections 1.1 and 2 of Peter Keller and Mert Ugurlu,
-*Fixation probability in Moran-like Processes on graphs* (`arXiv:2403.12598v1`), in Lean with
+*Fixation probability in Moran-like Processes on graphs* (`arXiv:2403.12598v2`), in Lean with
 standard axioms:
 
 1. **Classic one-dimensional Moran process and Moran fixation probabilities**:

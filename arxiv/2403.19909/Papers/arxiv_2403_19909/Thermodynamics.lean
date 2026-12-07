@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: P. B. Wiegmann, "Multivalued
-   Wess-Zumino-Novikov Functional and Chiral Anomaly in Hydrodynamics", arXiv:2403.19909 (v1),
+   Wess-Zumino-Novikov Functional and Chiral Anomaly in Hydrodynamics", arXiv:2403.19909 (v4),
    https://arxiv.org/abs/2403.19909. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# Relativistic Fluid Thermodynamics and Canonical Euler Equations (`arXiv:2403.19909v1`)
+# Relativistic Fluid Thermodynamics and Canonical Euler Equations (`arXiv:2403.19909v4`)
 
 Relativistic kinematics, isotropic equation of state, pressure differential, and canonical Euler
 / stress-energy divergence equivalences from Sections 4, 6, and 10 (`\label{17}`, `\la{18}`,

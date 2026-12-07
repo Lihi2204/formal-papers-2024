@@ -1,5 +1,7 @@
 # Exact Minimum Weight Spanners via Column Generation (`arXiv:2406.19164v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the path-based column generation ILP `(PB)`, the arc-based multicommodity flow ILP `(AB)`, preprocessing and pricing soundness results, and polyhedral LP-relaxation comparisons for the Minimum Weight Spanner Problem (`MWSP`), **verified under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound` — no custom axioms or unproved conjectures).
 
 ## Formalization Notes

@@ -25,6 +25,7 @@ sources:
     url: "https://arxiv.org/abs/2407.17207"
     source_category: "arxiv"
     arxiv: "2407.17207"
+    arxiv_version: "v1"
     submitted_date: "2024-12-23"
     updated_date: "2026-01-28"
     doi: "10.1088/2058-9565/ae1e9a"
@@ -51,14 +52,14 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 
 fidelity:
-  divergences: "See README.md#formalization-notes"
+  divergences: "See README.md#refuted-analytical-claims and README.md#formalization-notes"
 
 review:
   status: "agent-reviewed"

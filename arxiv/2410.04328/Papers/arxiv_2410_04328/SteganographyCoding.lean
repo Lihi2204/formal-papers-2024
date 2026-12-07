@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yu-Shin Huang, Peter Just, Hanyun Yin,
    Krishna Narayanan, Ruihong Huang, Chao Tian, "OD-Stega: LLM-Based Relatively Secure
-   Steganography via Optimized Distributions", arXiv:2410.04328 (v1),
-   https://arxiv.org/abs/2410.04328v1. Original paper copyright (c) 2026 the author(s), licensed
+   Steganography via Optimized Distributions", arXiv:2410.04328 (v2),
+   https://arxiv.org/abs/2410.04328v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ Formalization of autoregressive sequence distributions and divergence chain rule
 coding dyadic and cumulative token intervals, non-bijective subword tokenization mismatch,
 prefix-prompted steganographic decoding, and the prefix-length failure-probability bound for
 *OD-Stega: LLM-Based Relatively Secure Steganography via Optimized Distributions*
-(`arXiv:2410.04328v1`).
+(`arXiv:2410.04328v2`).
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ prefix-prompted steganographic decoding, and the prefix-length failure-probabili
 
 ## Source correspondence
 
-In `ARR2025May_July.tex` (`arXiv:2410.04328v1`):
+In `ARR2025May_July.tex` (`arXiv:2410.04328v2`):
 - Section 2.1 (lines 150–160), Section 3.1/4.3/5.3 zero-budget baseline, and Section 6 (line 466):
   autoregressive sequence law (`autoregressivePMF`), entropy and KL chain rules
   (`pmfShannonEntropyReal_autoregressivePMF`, `discreteKLDivPMF_autoregressivePMF`), sequence

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Aamir Sohail, Mohsen Heidari, S.
    Sandeep Pradhan, "Quantum Natural Stochastic Pairwise Coordinate Descent", arXiv:2407.13858
-   (v1), https://arxiv.org/abs/2407.13858v1. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2407.13858v2. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -13,7 +13,6 @@ module
 public import PaperLib.Analysis.Matrix.Loewner.Basic
 public import Papers.arxiv_2407_13858.Algorithm2QNSCD
 public import Papers.arxiv_2407_13858.Convergence2QNSCD
-public import Papers.arxiv_2407_13858.Defs
 public import Papers.arxiv_2407_13858.EnsembleMetric
 public import Papers.arxiv_2407_13858.GeneralConvergence
 public import Papers.arxiv_2407_13858.GradEstimator
@@ -24,6 +23,7 @@ public import Papers.arxiv_2407_13858.UpdateEquiv
 import Mathlib.Analysis.Matrix.PosDef
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+import Papers.arxiv_2407_13858.Defs
 
 /-!
 # Full Trajectory-Invariant Witness 1 and Bounded-Basin Escape Witness 2

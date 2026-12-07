@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Clarissa Astuto, "High order multiscale
    methods for advection-diffusion equation in highly oscillatory regimes: application to
-   surfactant diffusion and generalization to arbitrary domains", arXiv:2401.12226 (v1),
+   surfactant diffusion and generalization to arbitrary domains", arXiv:2401.12226 (v2),
    https://arxiv.org/abs/2401.12226. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -22,7 +22,7 @@ import Mathlib.Topology.Algebra.Module.FiniteDimension
 Concrete synthesis of the fourth-order spatial discretizations on uniform Cartesian grids and
 curved ghost-point domains with the recursive oscillatory Picard time-integration schemes up to
 third order, together with oscillatory velocity profiles, Gaussian initial data, and joint
-intended-domain non-vacuity verification under standard Lean axioms (`arXiv:2401.12226v1`).
+intended-domain non-vacuity verification under standard Lean axioms (`arXiv:2401.12226v2`).
 
 ## Main declarations
 
@@ -44,10 +44,10 @@ intended-domain non-vacuity verification under standard Lean axioms (`arXiv:2401
 
 ## Source correspondence
 
-* Section 2.3 (`arXiv:2401.12226v1`, lines 579–591 and 675–802): Propositions 1, 2, and 3 coupled to
+* Section 2.3 (`arXiv:2401.12226v2`, lines 579–591 and 675–802): Propositions 1, 2, and 3 coupled to
   `\label{eq_4th_space_variable}` and `\label{eq_ghost_linear_system}` (plus
   `dirichletGhostLaplacianOp` associated with `\label{eq:Dirichlet_arbitrary}`).
-* Section 3 (`arXiv:2401.12226v1`, lines 958–1000): Gaussian initial condition
+* Section 3 (`arXiv:2401.12226v2`, lines 958–1000): Gaussian initial condition
   `\label{eq_expr_IC_tests}` and oscillatory velocity benchmarks `\label{eq_expr_velocity}` and
   `\label{eq_expr_velocity_2}`.
 -/

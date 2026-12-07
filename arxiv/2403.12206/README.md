@@ -1,5 +1,7 @@
 # Useful Compact Representations for Data-Fitting
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory in **Johannes J. Brust**, *Useful Compact Representations for Data-Fitting* (`arXiv:2403.12206`, staged fall 2024 revision `arXiv:2403.12206v2` titled *Useful Compact Matrices for Data-Fitting*).
 
 ## Formalization Notes

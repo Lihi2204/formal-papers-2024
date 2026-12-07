@@ -24,7 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2406.17390"
     source_category: "arxiv"
     arxiv: "2406.17390"
-    arxiv_version: "v2"
+    arxiv_version: "v3"
     doi: "10.3150/25-bej1926"
 
 related_formalizations:

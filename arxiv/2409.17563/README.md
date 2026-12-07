@@ -1,5 +1,7 @@
 # Translation-Based Completeness on Compact Intervals
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 * **Author**: Lukas Liehr
 * **Title**: *Translation-based completeness on compact intervals*
 * **Source**: `arXiv:2409.17563v1` (submitted 2024-09-26; published in *Journal of Approximation Theory* **305** (2025), 106104, DOI `10.1016/j.jat.2024.106104`)

@@ -21,7 +21,7 @@ import TauCeti.Probability.Distributions.Poisson.Basic
 /-!
 # Counterexample and Sharp Repair for Stationary Departure-Time Queue Comparison
 
-In Section 2.2.2 (`_main.tex` line 312, `arXiv:2403.11443v1`),
+In Section 2.2.2 (`_main.tex` line 312, `arXiv:2403.11443v2`),
 Banerjee, Erera, and Toriello compare the departure-time discrete-time Markov chain of the
 standard `M/D/1` queue `𝒬` (`md1DepartureKernel lam₁`, stationary distribution
 `\bm{\psi} = md1StationaryDist lam₁`) against the modified partial-initial-job `M/D/1` queue `𝒬'`
@@ -56,7 +56,7 @@ standing assumptions of the paper (`\beta = 1`, `0 < \lambda_1 < 1`, `0 < \lambd
 
 ## Source correspondence
 
-- `_main.tex` (`arXiv:2403.11443v1`):
+- `_main.tex` (`arXiv:2403.11443v2`):
   - Section 2.2.2 (`_main.tex` line 312) and Appendix `\ref{queue_appendix}` (`_main.tex`
     lines 683–725).
 

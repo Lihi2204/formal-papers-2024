@@ -1,5 +1,7 @@
 # Formalization of `arxiv-2404.04402`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 formalization of:
 
 > Heinz H. Bauschke and Yuan Gao, *On a result by Baillon, Bruck, and Reich*, `arXiv:2404.04402v1` (dated April 5, 2024; staged from `short.tex`).

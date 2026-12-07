@@ -27,7 +27,7 @@ $2$-prepartition $\mathscr{P}$ of its incident edges, its inverse relationship w
 edge contraction, the invariance of cell multiplicities $N_x$, global multiplicity $M(\mathcal{T})$,
 and $F(\mathcal{T})$, and the Eisenbud–Neumann splitting $\mathrm{ENSpl}(\mathcal{T}, v,
 \mathscr{P})$ at a vertex under standard Lean axioms, following Cassou-Noguès and Daigle
-(`arXiv:2409.11559v1`).
+(`arXiv:2409.11559v3`).
 
 ## Main declarations
 

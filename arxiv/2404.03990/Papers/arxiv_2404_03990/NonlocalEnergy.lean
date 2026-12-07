@@ -48,7 +48,7 @@ Muntean, *A Bound Preserving Energy Stable Scheme for a Nonlocal Cahn-Hilliard E
 
 - Section 2, kernel hypotheses `(J1)-(J3)` (`lines 248-252`): `IsInteractionKernel`,
   `stdRadialKernel2D`, `isInteractionKernel_stdRadialKernel2D`.
-- Section 2, Eqs. (5), (7), (8) (`\label{Eq:Free_Energy}`, `lines 227, 258, 263`):
+- Section 2, Eqs. (8), (11), (12) (`nonlocal_CHv2.tex:227,258,263`):
   `nonlocalFreeEnergy`, `continuousConv`, `continuousChemPot`,
   `nonlocalFreeEnergy_eq_sub_conv`, `hasDerivAt_nonlocalFreeEnergy`.
 
@@ -410,7 +410,7 @@ theorem continuousChemPot_def (d : ℕ) (L : ℝ) (f' : ℝ → ℝ)
     continuousChemPot d L f' J ρ x = f' (ρ x) + 2 * ρ x - 2 * continuousConv d L J ρ x := by
   delta continuousChemPot; rfl
 
-/-- Quadratic convolution expansion (Section 2, Eq. (7)):
+/-- Quadratic convolution expansion (Section 2, Eq. (11)):
 $\mathcal{E}(\rho) = \int_\Omega f(\rho(x))\,\mathrm{d}x + \int_\Omega \rho(x)^2\,\mathrm{d}x -
 \int_\Omega (J * \rho)(x)\,\rho(x)\,\mathrm{d}x$ for an even kernel $J$ normalized to
 $\int_\Omega J(x - x')\,\mathrm{d}x' = 1$ on $\Omega$. -/

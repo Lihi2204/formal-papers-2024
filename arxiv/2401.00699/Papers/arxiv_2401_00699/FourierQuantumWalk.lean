@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Euijun Song, "Quantum walk on simplicial
-   complexes for simplicial community detection", arXiv:2401.00699 (v1),
-   https://arxiv.org/abs/2401.00699v1, DOI: https://doi.org/10.1007/s11128-024-04415-9. Original
+   complexes for simplicial community detection", arXiv:2401.00699 (v3),
+   https://arxiv.org/abs/2401.00699v3, DOI: https://doi.org/10.1007/s11128-024-04415-9. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Tactic
 /-!
 # Discrete-Time Fourier Quantum Walk on Simplicial Complexes
 
-This module formalizes Section 4.1 of Euijun Song (arXiv:2401.00699v1): the translation-state
+This module formalizes Section 4.1 of Euijun Song (arXiv:2401.00699v3): the translation-state
 Hilbert space `\mathcal{H}` and its orthonormal basis `|\sigma_i \to \sigma_j\rangle`, the
 Fourier coin operator `C = \bigoplus_i F_{\sigma_i}` and its entanglement property, the shift
 operator `S` and its `2 × 2` swap-block decomposition, and the unitary time-evolution operator
@@ -55,7 +55,7 @@ operator `S` and its `2 × 2` swap-block decomposition, and the unitary time-evo
 
 ## Source correspondence
 
-* `Manuscript_QW.tex` (arXiv:2401.00699v1), Section 4.1 (`secqw`, lines 174-207).
+* `Manuscript_QW.tex` (arXiv:2401.00699v3), Section 4.1 (`secqw`, lines 174-207).
 
 ## Formalization Notes
 

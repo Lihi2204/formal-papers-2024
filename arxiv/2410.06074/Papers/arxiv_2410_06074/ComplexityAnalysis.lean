@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiale Chen, Dingling Yao, Adeel Pervez, Dan
    Alistarh, Francesco Locatello, "Scalable Mechanistic Neural Networks for Differential
-   Equations and Machine Learning", arXiv:2410.06074 (v1), https://arxiv.org/abs/2410.06074v1.
+   Equations and Machine Learning", arXiv:2410.06074 (v3), https://arxiv.org/abs/2410.06074v3.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -43,7 +43,7 @@ sparsity analysis of the S-MNN linear system, proved under standard Lean axioms.
 
 ## Source correspondence
 
-Formalizes `arXiv:2410.06074v1` (`main.tex`):
+Formalizes `arXiv:2410.06074v3` (`main.tex`):
 * Section 1 (`line 188`, `line 199`) and Section 3.2 (`\label{sec:method:solver_design}`,
   `line 372`): operation and space counts,
   `Θ(T^2)` speedup, `O(T V^3 R^3)` / `O(T V^2 R^2)` scaling, and `1 - O(1/T)` sparsity.

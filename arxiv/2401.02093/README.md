@@ -1,5 +1,7 @@
 # A New Approach to Convergence Analysis of Iterative Models with Optimal Error Bounds (`arXiv:2401.02093v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of Minh-Phuong Tran, Thanh-Nhan Nguyen,
 Thai-Hung Nguyen, Tan-Phuc Nguyen, Tien-Khai Nguyen, Cong-Duy-Nguyen Nguyen, and
 Trung-Hieu Huynh, *A new approach to convergence analysis of iterative models with optimal

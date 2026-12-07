@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rom Pinchasi, "A Note on Lenses in
-   Arrangements of Pairwise Intersecting Circles in the Plane", arXiv:2403.05270,
-   https://arxiv.org/abs/2403.05270, DOI: https://doi.org/10.37236/12054. Original paper
+   Arrangements of Pairwise Intersecting Circles in the Plane", arXiv:2403.05270v1,
+   https://arxiv.org/abs/2403.05270v1, DOI: https://doi.org/10.37236/12054. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,9 +24,9 @@ import Mathlib.SetTheory.Cardinal.NatCard
 /-!
 # Lunes in Pairwise Intersecting Circle Arrangements and Coaxial-Pencil Sharpness
 
-Examines Theorem 2 (`\label{theorem:lunes}`, citing Alon--Last--Pinchasi--Sharir 2001) of
+Examines Theorem 2 (citing Alon--Last--Pinchasi--Sharir 2001) of
 Rom Pinchasi, *"A note on lenses in arrangements of pairwise intersecting circles in the plane"*
-(`arXiv:2403.05270`, lines 173–183):
+(`arXiv:2403.05270v1`, lines 173–183):
 
 * **Coaxial-pencil construction (`coaxialPencilCircle`, `coaxialPencil`)**:
   For every `n : ℕ`, `coaxialPencil n` consists of the `n` circles `C_k` (`0 ≤ k < n`) centered
@@ -37,13 +37,13 @@ Rom Pinchasi, *"A note on lenses in arrangements of pairwise intersecting circle
   In `coaxialPencil n` (`n ≥ 1`), both ordered pairs `(C_k, C_{k+1})` and `(C_{k+1}, C_k)` create
   lunes for every `0 ≤ k < n - 1`, and no non-adjacent pair creates a lune, giving
   `luneCount (coaxialPencil n) = 2 * n - 2`. In particular, for `n = 3` (`luneCount = 4 > 2`),
-  the unguarded `≤ 2n - 4` statement of Theorem 2 (`\label{theorem:lunes}`) in `arXiv:2403.05270`
+  the unguarded `≤ 2n - 4` statement of Theorem 2 in `arXiv:2403.05270v1`
   does not hold without the general-position hypothesis of Alon--Last--Pinchasi--Sharir (2001).
 * **Mutual-lune triple-intersection lemma (`exists_triple_mem_of_isLuneIn_both`)**:
   When `3 ≤ F.card` and `IsPairwiseIntersecting F`, if both `(C₁, C₂)` and `(C₂, C₁)` create
   lunes in `F`, then every third circle `C₃ ∈ F \ {C₁, C₂}` passes through a common point of
   `C₁ ∩ C₂`. Consequently, under `NoTripleIntersection F` (the general-position hypothesis of
-  `\cite{ALPS01}`), no pair of circles can support lunes in both directions.
+  Alon--Last--Pinchasi--Sharir 2001), no pair of circles can support lunes in both directions.
 
 * **Lune graph, bipartite planar embedding, and `2n - 4` bound (`luneGraph`,
   `isBipartite_luneGraph`, `isPlanarDrawing_luneGraph`, `isStraightLinePlanar_luneGraph`,
@@ -72,12 +72,11 @@ Rom Pinchasi, *"A note on lenses in arrangements of pairwise intersecting circle
 
 ## Source correspondence
 
-* `lenses_int_circles.tex` (Section 1, lines 173–183, Theorem 2
-  `\label{theorem:lunes}`).
+* `lenses_int_circles.tex` (Section 1, lines 173–183, Theorem 2).
 
 ## Formalization notes
 
-* Compiled Theorem 2 (`\label{theorem:lunes}`, lines 175–183) omits the general-position
+* Compiled Theorem 2 (lines 175–183) omits the general-position
   hypothesis (`NoTripleIntersection F`) and `3 ≤ F.card` condition from Alon--Last--Pinchasi--Sharir
   (2001): `coaxialPencil 3` determines `4 > 2 = 2 * 3 - 4` lunes (`luneCount_coaxialPencil_three`),
   and `coaxialPencil 2` determines `2 > 0 = 2 * 2 - 4` lunes even under `NoTripleIntersection`

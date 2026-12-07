@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tomasz Bochacik, Paweł Przybyłowicz,
    "Convergence and stability of randomized implicit two-stage Runge-Kutta schemes",
-   arXiv:2404.19059, https://arxiv.org/abs/2404.19059v1, DOI:
+   arXiv:2404.19059, https://arxiv.org/abs/2404.19059v3, DOI:
    https://doi.org/10.1007/s10543-024-01050-9. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,7 +26,7 @@ import TauCeti.MeasureTheory.Function.LpSeminorm.Lintegral
 /-!
 # Mean-Square Stability of Randomized Implicit Two-Stage Runge–Kutta Schemes
 
-Formalizes Sections 3.1–3.2 of Bochacik–Przybyłowicz (`arXiv:2404.19059v1`):
+Formalizes Sections 3.1–3.2 of Bochacik–Przybyłowicz (`arXiv:2404.19059v3`):
 the Dahlquist test problem equivalence, A-stability of the deterministic reference region,
 closed-form iterates of `(S1)` and `(S2)` on Dahlquist's test problem, the single-step
 mean-square stability characterization `ℛ_{MS}`, conjugate symmetry, inclusion in the open
@@ -50,7 +50,7 @@ All results are proved under standard Lean axioms (`propext`, `Classical.choice`
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2404.19059v1`), Sections 3.1–3.2 (L410–625):
+- `main.tex` (`arXiv:2404.19059v3`), Sections 3.1–3.2 (L410–625):
   `TEST_PROBLEM`, `eq:test_V1`, `eq:regMS`, `eq:ref1`, `eq:regMS2`, `f:MS:conjugate`, `f:MS:C-`,
   `f:MS:bounded`, Remark 1, `eq:MS:interval`, `f:MS:formula`, and `f:MS:open`.
 

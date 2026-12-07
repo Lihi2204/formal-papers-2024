@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Najib Khachiaa, "$K-$frames for Super
-   Hilbert Spaces", arXiv:2407.00857, https://arxiv.org/abs/2407.00857v1. Original paper copyright
+   Hilbert Spaces", arXiv:2407.00857, https://arxiv.org/abs/2407.00857v2. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -45,7 +45,7 @@ their unconditional adjoint stability, and the sharp co-isometry equivalences wi
 
 ## Source correspondence
 
-From Section 1 of `main.tex` (`arXiv:2407.00857v1`):
+From Section 1 of `main.tex` (`arXiv:2407.00857v2`):
 
 * Proposition 1.8 (lines 110–116): `isKFrame_iff_exists_loewner_le_frameOp`.
 * Proposition 1.9 (, lines 118–124): `isKFrame_iff_range_le_range_synthesisOp`.
@@ -76,7 +76,7 @@ From Section 1 of `main.tex` (`arXiv:2407.00857v1`):
 
 ## Formalization Notes
 
-* In Proposition 1.19 (, lines 175–181 of `arXiv:2407.00857v1`), condition (i)
+* In Proposition 1.19 (, lines 175–181 of `arXiv:2407.00857v2`), condition (i)
   (`{K^* x_n}` is a `K^*`-orthonormal basis) holds unconditionally for every bounded operator `K`
   and every `K`-orthonormal basis `{x_n}` (`IsKOrthonormalBasis.isKOrthonormalBasis_adjoint`). The
   unilateral right shift on `lp (fun _ : ℕ ↦ ℂ) 2` (`counterexample_prop1_19`) satisfies `K ≠ 0`

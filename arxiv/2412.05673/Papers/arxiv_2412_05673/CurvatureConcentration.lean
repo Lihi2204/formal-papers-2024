@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Saptarshi Chakraborty, Kshitij Khare,
    George Michailidis, "A generalized Bayesian approach for high-dimensional robust regression
-   with serially correlated errors and predictors", arXiv:2412.05673 (v1),
+   with serially correlated errors and predictors", arXiv:2412.05673 (v3),
    https://arxiv.org/abs/2412.05673. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import TauCeti.Probability.Distributions.Gaussian.Sum
 /-!
 # Empirical Curvature and $L^1$ Design Lower Bounds
 
-Uniform empirical curvature and $L^1$ design lower bounds for `arXiv:2412.05673v1`:
+Uniform empirical curvature and $L^1$ design lower bounds for `arXiv:2412.05673v3`:
 
 1. Uniform sparse empirical curvature lower bound (`uniform_sparse_curvature_lower_bound`) over all
    nonempty subsets of size at most `m n` under `m n * log (max n (p n)) = o(n)`.
@@ -48,7 +48,7 @@ Uniform empirical curvature and $L^1$ design lower bounds for `arXiv:2412.05673v
 
 ## Source correspondence
 
-* `paper_arxiv.tex` (`arXiv:2412.05673v1`):
+* `paper_arxiv.tex` (`arXiv:2412.05673v3`):
   Supplement Section S.3 `\label{qterm}`, `\label{setbound}`
   (lines 1264–1500, 1653–1727, 1793–1807, 1922–1963).
 -/

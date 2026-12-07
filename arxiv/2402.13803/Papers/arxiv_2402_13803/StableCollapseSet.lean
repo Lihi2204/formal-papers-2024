@@ -21,7 +21,7 @@ public import Mathlib.MeasureTheory.Measure.Prod
 
 Formalization of Theorem 4.1 (`\label{THEORSS4.1ExistenCollapse}`, `main.tex:1175–1192`) of
 Théophile Dolmaire and Juan J. L. Velázquez, *Collapse of inelastic hard spheres in dimension
-$d \geq 2$* (`arXiv:2402.13803v1`), proved under standard Lean axioms.
+$d \geq 2$* (`arXiv:2402.13803v2`), proved under standard Lean axioms.
 
 ## Main declarations
 

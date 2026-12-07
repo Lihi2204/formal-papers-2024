@@ -29,7 +29,7 @@ import Mathlib.Probability.Independence.Integration
 This module formalizes `Algorithm 4` (`alg:fs+`), its filtration and `L²` regularity, the Appendix D
 STORM error-recursion inequality, `Lemma SVRG+++`, and the unweighted gradient-error and `L^{1-α}`
 power-moment bounds from Appendix D.1 of Jiang, Yang, Wang, and Zhang, *Adaptive Variance Reduction
-for Stochastic Optimization under Weaker Assumptions* (`arXiv:2406.01959v1`), on an arbitrary
+for Stochastic Optimization under Weaker Assumptions* (`arXiv:2406.01959v2`), on an arbitrary
 real Hilbert space `H`.
 
 ## Main declarations
@@ -52,7 +52,7 @@ real Hilbert space `H`.
 
 ## Source correspondence
 
-From `neurips_2024.tex` (`arXiv:2406.01959v1`, Section 5,
+From `neurips_2024.tex` (`arXiv:2406.01959v2`, Section 5,
 Appendix D, and Appendix D.1 `\label{SVRG}`):
 
 * Algorithm `\label{alg:fs+}` and `\eqref{equ:svrg}`:

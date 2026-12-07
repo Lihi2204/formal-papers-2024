@@ -27,18 +27,18 @@ import Mathlib.Tactic.Ring
 /-!
 # First-Type Extended pmKP, SKP, and Bilinear KP Systems (Section 2.2)
 
-Formalization of the first-type extended D\Delta^2 pmKP (`\eqref{2pmKP-1+scs}`), D\Delta^2 SKP
-(`\eqref{2SKP+scs=1}`), and extended bilinear D\Delta^2 KP (`\eqref{2dpKP-tt-1}`,
-`\eqref{2dkpscs-1}`–`\eqref{2dkpscs}`) systems in Section 2.2 of `arXiv:2406.18101v1`:
+Formalization of the first-type extended D\Delta^2 pmKP (Eq. (2.19)), D\Delta^2 SKP
+(Eq. (2.20)), and extended bilinear D\Delta^2 KP (Eq. (2.21),
+Eq. (2.22)–Eq. (2.24)) systems in Section 2.2 of `arXiv:2406.18101v1`:
 
-1. **First-type extended D\Delta^2 pmKP system (`\eqref{2pmKP-1+scs}`)**: Extended modified
+1. **First-type extended D\Delta^2 pmKP system (Eq. (2.19))**: Extended modified
    system for `v = 1 - S^{(-1,0)}` with `\psi_a = \sqrt{2 c_a(x)} [u^{(-1)}]_a` and
    `\phi_a = \sqrt{2 c_a(x)} [w^{(0)}]_a`.
-2. **First-type extended D\Delta^2 SKP system (`\eqref{2SKP+scs=1}`)**: Extended Schwarzian
+2. **First-type extended D\Delta^2 SKP system (Eq. (2.20))**: Extended Schwarzian
    system for `z = S^{(-1,-1)} - n / p - m / q - h_0 / r_0` with repaired cross-multiplication
    factors `p, q` in the second equation.
-3. **Extended bilinear D\Delta^2 KP system (`\eqref{2dpKP-tt-1}`, `\eqref{2dkpscs-1}`,
-   `\eqref{2kpscs-C1}`, `\eqref{2kpscs-C2}`, `\eqref{2dkpscs}`)**: Tau-function derivative
+3. **Extended bilinear D\Delta^2 KP system (Eq. (2.21), Eq. (2.22),
+   Eq. (2.23a), Eq. (2.23b), Eq. (2.24))**: Tau-function derivative
    `\tau_x = \tau (u + 2 \mathrm{tr}(C(x) M (I + M)^{-1}))`, bilinear equations for
    `(\tau, \sigma, \rho^*)`, and the gauge-normalized bilinear system.
 
@@ -52,10 +52,10 @@ Formalization of the first-type extended D\Delta^2 pmKP (`\eqref{2pmKP-1+scs}`),
 
 ## Source correspondence
 
-Corresponds to Section 2.2 (`\eqref{2pmKP-1+scs}`–`\eqref{2dkpscs}`) of `arXiv:2406.18101v1`.
+Corresponds to Section 2.2 (Eq. (2.19)–Eq. (2.24)) of `arXiv:2406.18101v1`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2406_18101
 
@@ -97,7 +97,7 @@ private theorem diagonal_dotProduct_two_sys {N : ℕ} (c : Fin N → ℂ) (w u :
 
 end Helpers
 
-/-! ### 1. First-type extended D\Delta^2 pmKP system (`\eqref{2pmKP-1+scs}`) -/
+/-! ### 1. First-type extended D\Delta^2 pmKP system (Eq. (2.19)) -/
 
 section ExtendedFirstPMKP
 
@@ -190,7 +190,7 @@ private theorem extFirst_psim1_shift_eq {N : ℕ} {K L : Matrix (Fin N) (Fin N) 
     dsimp only [v, psi]
     linear_combination Complex.sqrt (2 * c a x) * hma
 
-/-- **First-type extended D\Delta^2 pmKP system (`\eqref{2pmKP-1+scs}`)**:
+/-- **First-type extended D\Delta^2 pmKP system (Eq. (2.19))**:
 all three coupled differential-difference equations for `v = 1 - S^{(-1,0)}`, `\psi`, `\phi`. -/
 theorem extFirst_pmKP_eq {N : ℕ} {K L : Matrix (Fin N) (Fin N) ℂ}
     {M : ℤ → ℤ → ℝ → Matrix (Fin N) (Fin N) ℂ}
@@ -270,11 +270,11 @@ theorem extFirst_pmKP_eq {N : ℕ} {K L : Matrix (Fin N) (Fin N) ℂ}
 
 end ExtendedFirstPMKP
 
-/-! ### 2. First-type extended D\Delta^2 SKP system (`\eqref{2SKP+scs=1}`) -/
+/-! ### 2. First-type extended D\Delta^2 SKP system (Eq. (2.20)) -/
 
 section ExtendedFirstSKP
 
-/-- **First-type extended D\Delta^2 SKP system (`\eqref{2SKP+scs=1}`)**:
+/-- **First-type extended D\Delta^2 SKP system (Eq. (2.20))**:
 all three coupled differential-difference equations for
 `z = S^{(-1,-1)} - n / p - m / q - h_0 / r_0`, `\psi`, `\phi`
 (with repaired cross-multiplication factors `p, q` in the second equation). -/
@@ -418,7 +418,7 @@ theorem extFirst_SKP_eq {N : ℕ} {K L : Matrix (Fin N) (Fin N) ℂ}
 
 end ExtendedFirstSKP
 
-/-! ### 3. Extended bilinear D\Delta^2 KP system (`\eqref{2dpKP-tt-1}`–`\eqref{2dkpscs}`) -/
+/-! ### 3. Extended bilinear D\Delta^2 KP system (Eq. (2.21)–Eq. (2.24)) -/
 
 section ExtendedFirstBilinear
 
@@ -473,7 +473,7 @@ private theorem shiftNM_s_sub_ext1 {N : ℕ} {L : Matrix (Fin N) (Fin N) ℂ}
   exact sub_eq_sub_iff_add_eq_add.mpr (by linear_combination hs1 - hs2)
 
 /-- Continuous `x`-derivative of `\tau` under the first-type extended dispersion relations
-(`\eqref{2dpKP-tt-1}`, repaired):
+(Eq. (2.21), repaired):
 `\tau_x = \tau (u + 2 \mathrm{tr}(C(x) M (I + M)^{-1}))`. -/
 theorem hasDerivAt_cauchyTau_ext1 {N : ℕ} {K L : Matrix (Fin N) (Fin N) ℂ}
     {M : ℤ → ℤ → ℝ → Matrix (Fin N) (Fin N) ℂ}
@@ -568,7 +568,7 @@ private theorem bilinear_tau_u_shift_aux {N : ℕ} {K L : Matrix (Fin N) (Fin N)
         dsimp only [tau, u0, shiftNM_apply, shiftN_apply, shiftM_apply]
         rw [← htn]; ring
 
-/-- **Extended bilinear D\Delta^2 KP equation (`\eqref{2kpscs-C1}`)**:
+/-- **Extended bilinear D\Delta^2 KP equation (Eq. (2.23a))**:
 `\widehat{\tau} \widetilde{\sigma} - \widetilde{\tau} \widehat{\sigma} =
 (p - q) \widehat{\widetilde{\tau}} \sigma`. -/
 theorem extFirst_bilinear_sigma_eq {N : ℕ} {K L : Matrix (Fin N) (Fin N) ℂ}
@@ -608,7 +608,7 @@ theorem extFirst_bilinear_sigma_eq {N : ℕ} {K L : Matrix (Fin N) (Fin N) ℂ}
         rw [hpsi]; linear_combination
           -(Complex.sqrt (2 * c a x) * cauchyAuxU K M r 0 n m x a) * htau
 
-/-- **Extended bilinear D\Delta^2 KP equation (`\eqref{2kpscs-C2}`)**:
+/-- **Extended bilinear D\Delta^2 KP equation (Eq. (2.23b))**:
 `\widetilde{\tau} \widehat{\rho}^* - \widehat{\tau} \widetilde{\rho}^* =
 (p - q) \tau \widehat{\widetilde{\rho}}^*`. -/
 theorem extFirst_bilinear_rhoStar_eq {N : ℕ} {K L : Matrix (Fin N) (Fin N) ℂ}
@@ -684,7 +684,7 @@ private theorem rankOne_tau_vecMul_inv {N : ℕ} {K : Matrix (Fin N) (Fin N) ℂ
       _ = _ := by rw [hrank, Matrix.smul_vecMul]
   rw [htau', hvec, smul_smul, mul_assoc, hprod, mul_one]
 
-/-- **Extended bilinear D\Delta^2 KP equation (`\eqref{2dkpscs-1}`, repaired)**:
+/-- **Extended bilinear D\Delta^2 KP equation (Eq. (2.22), repaired)**:
 both the source bilinear form in `(\tau, \sigma, \rho^*)` and the explicit matrix-vector form. -/
 theorem extFirst_bilinear_tau_eq {N : ℕ} {K L : Matrix (Fin N) (Fin N) ℂ}
     {M : ℤ → ℤ → ℝ → Matrix (Fin N) (Fin N) ℂ}
@@ -834,7 +834,7 @@ theorem extFirst_bilinear_tau_eq {N : ℕ} {K L : Matrix (Fin N) (Fin N) ℂ}
     rw [← hlhs, hdot, Matrix.mulVec_smul, smul_comm, dotProduct_smul_right_sys]
   rw [hrho_sigma, ← hW_eq, dotProduct_smul_left_sys]; ring
 
-/-- **Gauge-normalized extended bilinear D\Delta^2 KP system (`\eqref{2dkpscs}`, repaired)**:
+/-- **Gauge-normalized extended bilinear D\Delta^2 KP system (Eq. (2.24), repaired)**:
 all three gauge-normalized bilinear equations for `(\tau, \sigma, \rho^*)`. -/
 theorem extFirst_bilinear_gaugeNormalized_eq {N : ℕ} {K L : Matrix (Fin N) (Fin N) ℂ}
     {M : ℤ → ℤ → ℝ → Matrix (Fin N) (Fin N) ℂ}

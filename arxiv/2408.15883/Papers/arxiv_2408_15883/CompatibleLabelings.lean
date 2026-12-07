@@ -30,7 +30,7 @@ import Mathlib.Tactic.Ring
 # Compatible Labelings (Def. 3.2), Proposition 3.3, Signed Labelings, and $\phi^3$ Counts
 
 Formalizes Definition 3.2, Proposition 3.3, Example 3.4 / Figure 1, and the Section 3.2
-negative-root signed compatible labelings of `arXiv:2408.15883v1` (`resurgent_tubings.tex`)
+negative-root signed compatible labelings of `arXiv:2408.15883v3` (`resurgent_tubings.tex`)
 under standard Lean axioms:
 
 1. **Compatible labelings & Proposition 3.3**: `IsCompatibleLabeling`, `CompatibleLabeling`,
@@ -48,7 +48,7 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-- `resurgent_tubings.tex` (`arXiv:2408.15883v1`):
+- `resurgent_tubings.tex` (`arXiv:2408.15883v3`):
   - Definition 3.2 & Proposition 3.3 `\label{prop nice mellin result}`: `IsCompatibleLabeling`,
     `CompatibleLabeling`, `compatibleLabelingCount_eq_prod`.
   - Section 3.2 (negative rational roots): `IsSignedCompatibleLabeling`,

@@ -40,7 +40,7 @@ operator on `PdmpTrajectory sys`:
 ## Source correspondence
 
 - `Large-Deviations-Calcium-Channels-Final--3.tex`
-  (`arXiv:2406.12493v1`), Section 1 & Section 4 (`\label{Theorem Main LDP}` lower bound).
+  (`arXiv:2406.12493v1`), Section 1 & Section 4 (Theorem 1.1 / Lemma 4.2 lower bound).
 -/
 
 public section

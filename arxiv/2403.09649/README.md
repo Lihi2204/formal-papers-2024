@@ -1,5 +1,7 @@
 # Classical Exponential Bounds for $p$-Generalized Circular and Hyperbolic Functions
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Yogesh J. Bagul** and **Bharti O. Fande**, *"Classical exponential bounds for p-generalized circular and hyperbolic functions"*, `arXiv:2403.09649v1` (*Honam Mathematical Journal*, 47(1), 2025, 34–43).
 
 ## Formalization Notes

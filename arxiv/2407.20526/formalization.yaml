@@ -24,7 +24,8 @@ sources:
     year: 2024
     url: "https://arxiv.org/abs/2407.20526v1"
     source_category: "arxiv"
-    arxiv: "2407.20526v1"
+    arxiv: "2407.20526"
+    arxiv_version: "v1"
     doi: "10.1103/PhysRevLett.134.180601"
     language: "en"
     note: "arXiv open-access under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)."

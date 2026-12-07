@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lan V. Truong, "On Generalization Error
    Bounds for Transformers" ("On Generalisation Error Bounds for Transformers"),
-   arXiv:2410.11500 (IT2026_Transformerv6.tex; metadata v1),
+   arXiv:2410.11500v2 (IT2026_Transformerv6.tex),
    https://arxiv.org/abs/2410.11500. Original paper copyright (c) 2026 Lan V. Truong,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ public import Papers.arxiv_2410_11500.TransformerRademacher
 Formalization of the norm-only specializations, Section V-A remarks, Section V-B multi-head
 Rademacher bound, Section V-C multi-layer/residual/vector-valued covering extensions, and Section
 VI comparison with Trauger and Tewari in Lan V. Truong,
-*"On Generalization Error Bounds for Transformers"* (`arXiv:2410.11500v1`,
+*"On Generalization Error Bounds for Transformers"* (`arXiv:2410.11500v2`,
 `IT2026_Transformerv6.tex`), under standard Lean axioms:
 
 1. **Norm-only specializations ($V_W = \mathbb{R}^k$ and $r_w = k$) and Section VI comparison**:
@@ -39,9 +39,11 @@ VI comparison with Trauger and Tewari in Lan V. Truong,
    empirical Rademacher complexity for $H$-head `[CLS]` sum architectures.
 4. **Multi-layer Lipschitz composition, residual blocks, and vector-valued covering
    (`composedLipClass`, `log_empSupCoveringNumber_composed_le`,
-   `log_empSupCoveringNumber_composed_le_of_empSupCoveringNumber`, `residual_lipschitzWith`,
+   `log_empSupCoveringNumber_composed_le_of_empSupCoveringNumber`,
+   `log_empSupCoveringNumber_composed_le_of_normBall`, `residual_lipschitzWith`,
    `log_empSupCoveringNumber_vec_le_sum_coords`)**: Section V-C (`sec:extension`) covering
-   number propagation across $L$ Lipschitz layers, residual Lipschitz bound
+   number propagation across $L$ Lipschitz layers over reachable intermediate samples (and
+   norm-bounded intermediate domains), residual Lipschitz bound
    $\mathrm{Lip}(I + f_\ell) \le 1 + \mathrm{Lip}(f_\ell)$, and Euclidean $\mathbb{R}^m$
    coordinatewise covering inequality
    $\log N_\infty(\mathcal{F}, \varepsilon, x) \le
@@ -49,35 +51,36 @@ VI comparison with Trauger and Tewari in Lan V. Truong,
 
 ## Main declarations
 
-- `Papers.«arxiv-2410.11500».thm_main0_top`
-- `Papers.«arxiv-2410.11500».lem_aux2_top`
-- `Papers.«arxiv-2410.11500».lem_aux2_quadratic_top`
-- `Papers.«arxiv-2410.11500».thm_main0b_fullRank`
-- `Papers.«arxiv-2410.11500».lem_aux2b_fullRank`
-- `Papers.«arxiv-2410.11500».lem_aux2b_quadratic_fullRank`
-- `Papers.«arxiv-2410.11500».spectral_truncation_rank_le`
-- `Papers.«arxiv-2410.11500».spectral_truncation_l2OpNorm_eq`
-- `Papers.«arxiv-2410.11500».spectral_truncation_vecL2_error_le`
-- `Papers.«arxiv-2410.11500».cor_18_explicit_rate`
-- `Papers.«arxiv-2410.11500».cor_18b_explicit_rate`
-- `Papers.«arxiv-2410.11500».tendsto_inv_sqrt_div_log_div_sqrt`
-- `Papers.«arxiv-2410.11500».multiHeadTransformerClass`
-- `Papers.«arxiv-2410.11500».multiHead_rademacher_le_sum`
-- `Papers.«arxiv-2410.11500».multiHead_rademacher_le_H_mul`
-- `Papers.«arxiv-2410.11500».multiHead_singleHeadTransformer_rademacher_le`
-- `Papers.«arxiv-2410.11500».finSeqComp`
-- `Papers.«arxiv-2410.11500».composedLipClass`
-- `Papers.«arxiv-2410.11500».log_empSupCoveringNumber_composed_le`
-- `Papers.«arxiv-2410.11500».log_empSupCoveringNumber_composed_le_of_empSupCoveringNumber`
-- `Papers.«arxiv-2410.11500».residual_lipschitzWith`
-- `Papers.«arxiv-2410.11500».log_empSupCoveringNumber_vec_le_sum_coords`
+- `Papers.arxiv_2410_11500.thm_main0_top`
+- `Papers.arxiv_2410_11500.lem_aux2_top`
+- `Papers.arxiv_2410_11500.lem_aux2_quadratic_top`
+- `Papers.arxiv_2410_11500.thm_main0b_fullRank`
+- `Papers.arxiv_2410_11500.lem_aux2b_fullRank`
+- `Papers.arxiv_2410_11500.lem_aux2b_quadratic_fullRank`
+- `Papers.arxiv_2410_11500.spectral_truncation_rank_le`
+- `Papers.arxiv_2410_11500.spectral_truncation_l2OpNorm_eq`
+- `Papers.arxiv_2410_11500.spectral_truncation_vecL2_error_le`
+- `Papers.arxiv_2410_11500.cor_18_explicit_rate`
+- `Papers.arxiv_2410_11500.cor_18b_explicit_rate`
+- `Papers.arxiv_2410_11500.tendsto_inv_sqrt_div_log_div_sqrt`
+- `Papers.arxiv_2410_11500.multiHeadTransformerClass`
+- `Papers.arxiv_2410_11500.multiHead_rademacher_le_sum`
+- `Papers.arxiv_2410_11500.multiHead_rademacher_le_H_mul`
+- `Papers.arxiv_2410_11500.multiHead_singleHeadTransformer_rademacher_le`
+- `Papers.arxiv_2410_11500.finSeqComp`
+- `Papers.arxiv_2410_11500.composedLipClass`
+- `Papers.arxiv_2410_11500.log_empSupCoveringNumber_composed_le`
+- `Papers.arxiv_2410_11500.log_empSupCoveringNumber_composed_le_of_empSupCoveringNumber`
+- `Papers.arxiv_2410_11500.log_empSupCoveringNumber_composed_le_of_normBall`
+- `Papers.arxiv_2410_11500.residual_lipschitzWith`
+- `Papers.arxiv_2410_11500.log_empSupCoveringNumber_vec_le_sum_coords`
 
 ## Source correspondence
 
 - `IT2026_Transformerv6.tex`:
-  - Section III-A Remarks & Section VI (`\eqref{askme}`, `\eqref{askmey}`, lines 316–322,
+  - Section III-A Remarks & Section VI (`askme`, `askmey`, lines 316–322,
     607–609, 1725–1776): `thm_main0_top`, `lem_aux2_top`, `lem_aux2_quadratic_top`.
-  - Section III-B Remarks & Section VI (`\eqref{askmeb}`, lines 718–724, 1174–1176, 1725–1776):
+  - Section III-B Remarks & Section VI (`askmeb`, lines 718–724, 1174–1176, 1725–1776):
     `thm_main0b_fullRank`, `lem_aux2b_fullRank`, `lem_aux2b_quadratic_fullRank`.
   - Section V-A Remark item 2 (lines 1583–1607): `spectral_truncation_rank_le`,
     `spectral_truncation_l2OpNorm_eq`, `spectral_truncation_vecL2_error_le`.
@@ -86,15 +89,16 @@ VI comparison with Trauger and Tewari in Lan V. Truong,
   - Section V-B (`Single Layer Multiple Heads`, lines 1634–1639): `multiHeadTransformerClass`,
     `multiHead_rademacher_le_sum`, `multiHead_rademacher_le_H_mul`,
     `multiHead_singleHeadTransformer_rademacher_le`.
-  - Section V-C (`\label{sec:extension}`, lines 1640–1724): `finSeqComp`, `composedLipClass`,
+  - Section V-C (`sec:extension`, lines 1640–1724): `finSeqComp`, `composedLipClass`,
     `log_empSupCoveringNumber_composed_le`,
     `log_empSupCoveringNumber_composed_le_of_empSupCoveringNumber`,
+    `log_empSupCoveringNumber_composed_le_of_normBall`,
     `residual_lipschitzWith`, `log_empSupCoveringNumber_vec_le_sum_coords`.
 
 ## Formalization Notes
 
-See `Papers/arxiv-2410.11500/README.md` (`## Formalization Notes`) for compiled-source
-discrepancies documented with counterexamples and sharp repaired statements.
+See `README.md` (`## Formalization Notes`) for compiled-source discrepancies documented with
+counterexamples and sharp repaired statements.
 -/
 
 public section
@@ -111,7 +115,7 @@ namespace Papers.arxiv_2410_11500
 section NormOnlySpecializations
 
 /-- Unconstrained column-subspace specialization ($V_W = \mathbb{R}^k$) of `thm_main0`,
-corresponding to Section III-A Remark and Section VI (`\eqref{askmey}`). -/
+corresponding to Section III-A Remark and Section VI (`askmey`). -/
 theorem thm_main0_top {k d : ℕ} {Bw Bx ε : ℝ} (hBw : 0 ≤ Bw) (hBx : 0 ≤ Bx) (hε : 0 < ε)
     (n : ℕ) :
     Real.log (worstCaseEmpSupCoveringNumber
@@ -120,7 +124,7 @@ theorem thm_main0_top {k d : ℕ} {Bw Bx ε : ℝ} (hBw : 0 ≤ Bw) (hBx : 0 ≤
   thm_main0 (⊤ : Submodule ℝ (EuclideanSpace ℝ (Fin k))) (by simp) hBw hBx hε n
 
 /-- Unconstrained column-subspace specialization ($V_W = \mathbb{R}^k$) of `lem_aux2`,
-corresponding to Section III-A Remark and Section VI (`\eqref{askme}`). -/
+corresponding to Section III-A Remark and Section VI (`askme`). -/
 theorem lem_aux2_top {k d n : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n)
     {Bw Bx ε : ℝ} (hBw : 0 < Bw) (hBx : 0 < Bx) (hε : 0 < ε) (hε_le : ε ≤ 2 * Bx * Bw) :
     Real.log (worstCaseEmpSupL1CoveringNumber
@@ -132,7 +136,7 @@ theorem lem_aux2_top {k d n : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n)
   lem_aux2 (⊤ : Submodule ℝ (EuclideanSpace ℝ (Fin k))) (by simp) hk hn hBw hBx hε hε_le
 
 /-- Quadratic-scale unconstrained column-subspace specialization ($V_W = \mathbb{R}^k$) of
-`lem_aux2_quadratic`, matching Section VI (`\eqref{askme}`). -/
+`lem_aux2_quadratic`, matching Section VI (`askme`). -/
 theorem lem_aux2_quadratic_top {k d n : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n)
     {Bw Bx ε : ℝ} (hBw : 0 < Bw) (hBx : 0 < Bx) (hε : 0 < ε) (hε_le : ε ≤ 2 * Bx * Bw) :
     Real.log (worstCaseEmpSupL1CoveringNumber
@@ -154,7 +158,7 @@ theorem thm_main0b_fullRank {k d : ℕ} (hk : 1 ≤ k) (hkd : k ≤ d)
   simpa only [add_sub_cancel_right] using h
 
 /-- Unconstrained rank specialization ($r_w = k \le d$) of `lem_aux2b`, corresponding to
-Section III-B Remark (`\eqref{askmeb}`). -/
+Section III-B Remark (`askmeb`). -/
 theorem lem_aux2b_fullRank {k d n : ℕ} (hk : 1 ≤ k) (hkd : k ≤ d) (hn : 1 ≤ n)
     {Bw Bx ε : ℝ} (hBw : 0 < Bw) (hBx : 0 < Bx) (hε : 0 < ε) (hε_le : ε ≤ Bx * Bw) :
     Real.log (worstCaseEmpSupL1CoveringNumber (rankL21LinearClass k d k Bw) ε Bx n :
@@ -497,8 +501,8 @@ given $L$ function classes $\mathcal{F}_\ell$ of $K_\ell$-Lipschitz maps and lay
 covering radii $\varepsilon_\ell \in \mathbb{R}$ satisfying
 $\sum_{\ell=1}^L \varepsilon_\ell \prod_{j=\ell+1}^L K_j \le \varepsilon$ together with
 $n$-point empirical $\varepsilon_\ell$-nets of cardinality at most $N_\ell$ on every layer
-input sample generated by the preceding layer nets, the metric entropy of the composed class
-satisfies
+input sample reachable within the propagated error from preceding layers, the metric entropy of
+the composed class satisfies
 $\log N_\infty(\mathcal{F}_L \circ \dots \circ \mathcal{F}_1, \varepsilon, x) \le
 \sum_{\ell=1}^L \log N_\ell$. -/
 theorem log_empSupCoveringNumber_composed_le
@@ -512,6 +516,12 @@ theorem log_empSupCoveringNumber_composed_le
       ∏ j ∈ Finset.univ.filter (fun j : Fin L ↦ ℓ.1 < j.1), (K j : ℝ) ≤ ε)
     (N_layer : Fin L → ℕ) (hN_pos : ∀ ℓ : Fin L, 0 < N_layer ℓ)
     (hcov_layer : ∀ (ℓ : Fin L) (z : Fin n → E ℓ.1),
+      (∃ fs : ∀ j : Fin ℓ.1, E j.1 → E (j.1 + 1),
+        (∀ j : Fin ℓ.1, fs j ∈ ℱ ⟨j.1, lt_trans j.isLt ℓ.isLt⟩) ∧
+        ∀ i : Fin n, ‖finSeqComp ℓ.1 fs (x i) - z i‖ ≤
+          ∑ j : Fin ℓ.1, ε_layer ⟨j.1, lt_trans j.isLt ℓ.isLt⟩ *
+            ∏ r ∈ Finset.univ.filter (fun r : Fin ℓ.1 ↦ j.1 < r.1),
+              (K ⟨r.1, lt_trans r.isLt ℓ.isLt⟩ : ℝ)) →
       ∃ C : Finset (E ℓ.1 → E (ℓ.1 + 1)), C.card ≤ N_layer ℓ ∧
         ∀ f ∈ ℱ ℓ, ∃ g ∈ C, ∀ i : Fin n, ‖f (z i) - g (z i)‖ ≤ ε_layer ℓ) :
     (composedLipClass L E ℱ).Nonempty →
@@ -522,6 +532,13 @@ theorem log_empSupCoveringNumber_composed_le
   have htree : ∀ (m : ℕ) (hm : m ≤ L),
       ∃ Net : Finset (Fin n → E m),
         (Net.card : ℕ) ≤ ∏ ℓ : Fin m, N_layer ⟨ℓ.1, lt_of_lt_of_le ℓ.isLt hm⟩ ∧
+        (∀ z ∈ Net, ∃ fs : ∀ ℓ : Fin m, E ℓ.1 → E (ℓ.1 + 1),
+          (∀ ℓ : Fin m, fs ℓ ∈ ℱ ⟨ℓ.1, lt_of_lt_of_le ℓ.isLt hm⟩) ∧
+          ∀ i : Fin n,
+            ‖finSeqComp m fs (x i) - z i‖ ≤
+              ∑ ℓ : Fin m, ε_layer ⟨ℓ.1, lt_of_lt_of_le ℓ.isLt hm⟩ *
+                ∏ j ∈ Finset.univ.filter (fun j : Fin m ↦ ℓ.1 < j.1),
+                  (K ⟨j.1, lt_of_lt_of_le j.isLt hm⟩ : ℝ)) ∧
         ∀ fs : ∀ ℓ : Fin m, E ℓ.1 → E (ℓ.1 + 1),
           (∀ ℓ : Fin m, fs ℓ ∈ ℱ ⟨ℓ.1, lt_of_lt_of_le ℓ.isLt hm⟩) →
           ∃ z ∈ Net, ∀ i : Fin n,
@@ -533,24 +550,57 @@ theorem log_empSupCoveringNumber_composed_le
     induction m with
     | zero =>
       intro _
-      refine ⟨{x}, by simp, fun fs _ ↦ ⟨x, Finset.mem_singleton_self x, fun i ↦ by
+      refine ⟨{x}, by simp, ?_, fun fs _ ↦ ⟨x, Finset.mem_singleton_self x, fun i ↦ by
         simp [finSeqComp_zero]⟩⟩
+      intro z hz
+      rw [Finset.mem_singleton.mp hz]
+      exact ⟨fun ℓ ↦ Fin.elim0 ℓ, fun ℓ ↦ Fin.elim0 ℓ, fun i ↦ by simp [finSeqComp_zero]⟩
     | succ m ih =>
       intro hm
-      obtain ⟨Net_prev, hcard_prev, hcov_prev⟩ := ih (Nat.le_of_succ_le hm)
+      obtain ⟨Net_prev, hcard_prev, hreach_prev, hcov_prev⟩ := ih (Nat.le_of_succ_le hm)
       let ℓ₀ : Fin L := ⟨m, hm⟩
       let layerCover (z : Fin n → E m) : Finset (E m → E (m + 1)) :=
-        (hcov_layer ℓ₀ z).choose
-      have hlayer_card : ∀ z : Fin n → E m, (layerCover z).card ≤ N_layer ℓ₀ :=
-        fun z ↦ (hcov_layer ℓ₀ z).choose_spec.1
-      have hlayer_cov : ∀ (z : Fin n → E m) (f : E m → E (m + 1)), f ∈ ℱ ℓ₀ →
-          ∃ g ∈ layerCover z, ∀ i : Fin n, ‖f (z i) - g (z i)‖ ≤ ε_layer ℓ₀ :=
-        fun z f hf ↦ (hcov_layer ℓ₀ z).choose_spec.2 f hf
-      let Net : Finset (Fin n → E (m + 1)) :=
+        if hz : ∃ fs : ∀ j : Fin m, E j.1 → E (j.1 + 1),
+            (∀ j : Fin m, fs j ∈ ℱ ⟨j.1, lt_trans j.isLt ℓ₀.isLt⟩) ∧
+            ∀ i : Fin n, ‖finSeqComp m fs (x i) - z i‖ ≤
+              ∑ j : Fin m, ε_layer ⟨j.1, lt_trans j.isLt ℓ₀.isLt⟩ *
+                ∏ r ∈ Finset.univ.filter (fun r : Fin m ↦ j.1 < r.1),
+                  (K ⟨r.1, lt_trans r.isLt ℓ₀.isLt⟩ : ℝ)
+        then (hcov_layer ℓ₀ z hz).choose
+        else ∅
+      have hlayer_card : ∀ z : Fin n → E m, (layerCover z).card ≤ N_layer ℓ₀ := fun z ↦ by
+        dsimp only [layerCover]
+        split_ifs with hz
+        · exact (hcov_layer ℓ₀ z hz).choose_spec.1
+        · simp
+      have hlayer_cov : ∀ (z : Fin n → E m), z ∈ Net_prev →
+          ∀ (f : E m → E (m + 1)), f ∈ ℱ ℓ₀ →
+            ∃ g ∈ layerCover z, ∀ i : Fin n, ‖f (z i) - g (z i)‖ ≤ ε_layer ℓ₀ := by
+        intro z hz_mem f hf
+        have hz : ∃ fs : ∀ j : Fin m, E j.1 → E (j.1 + 1),
+            (∀ j : Fin m, fs j ∈ ℱ ⟨j.1, lt_trans j.isLt ℓ₀.isLt⟩) ∧
+            ∀ i : Fin n, ‖finSeqComp m fs (x i) - z i‖ ≤
+              ∑ j : Fin m, ε_layer ⟨j.1, lt_trans j.isLt ℓ₀.isLt⟩ *
+                ∏ r ∈ Finset.univ.filter (fun r : Fin m ↦ j.1 < r.1),
+                  (K ⟨r.1, lt_trans r.isLt ℓ₀.isLt⟩ : ℝ) :=
+          hreach_prev z hz_mem
+        dsimp only [layerCover]
+        simp only [hz, ↓reduceDIte]
+        exact (hcov_layer ℓ₀ z hz).choose_spec.2 f hf
+      let Net_raw : Finset (Fin n → E (m + 1)) :=
         Net_prev.biUnion fun z ↦ (layerCover z).image (fun g i ↦ g (z i))
-      refine ⟨Net, ?_, ?_⟩
+      let Net : Finset (Fin n → E (m + 1)) :=
+        Net_raw.filter fun y ↦
+          ∃ fs : ∀ ℓ : Fin (m + 1), E ℓ.1 → E (ℓ.1 + 1),
+            (∀ ℓ : Fin (m + 1), fs ℓ ∈ ℱ ⟨ℓ.1, lt_of_lt_of_le ℓ.isLt hm⟩) ∧
+            ∀ i : Fin n, ‖finSeqComp (m + 1) fs (x i) - y i‖ ≤
+              ∑ ℓ : Fin (m + 1), ε_layer ⟨ℓ.1, lt_of_lt_of_le ℓ.isLt hm⟩ *
+                ∏ j ∈ Finset.univ.filter (fun j : Fin (m + 1) ↦ ℓ.1 < j.1),
+                  (K ⟨j.1, lt_of_lt_of_le j.isLt hm⟩ : ℝ)
+      refine ⟨Net, ?_, fun y hy ↦ (Finset.mem_filter.mp hy).2, ?_⟩
       · calc Net.card
-            ≤ ∑ z ∈ Net_prev, ((layerCover z).image (fun g i ↦ g (z i))).card :=
+            ≤ Net_raw.card := Finset.card_filter_le _ _
+          _ ≤ ∑ z ∈ Net_prev, ((layerCover z).image (fun g i ↦ g (z i))).card :=
               Finset.card_biUnion_le
           _ ≤ ∑ z ∈ Net_prev, (layerCover z).card :=
               Finset.sum_le_sum fun _ _ ↦ Finset.card_image_le
@@ -566,84 +616,92 @@ theorem log_empSupCoveringNumber_composed_le
         let fs' : ∀ ℓ : Fin m, E ℓ.1 → E (ℓ.1 + 1) := fun ℓ ↦ fs ℓ.castSucc
         obtain ⟨z, hz_mem, hz_dist⟩ := hcov_prev fs' fun ℓ ↦ hfs ℓ.castSucc
         let f_last : E m → E (m + 1) := fs ⟨m, Nat.lt_succ_self m⟩
-        obtain ⟨g, hg_mem, hg_dist⟩ := hlayer_cov z f_last (hfs ⟨m, Nat.lt_succ_self m⟩)
-        refine ⟨fun i ↦ g (z i), Finset.mem_biUnion.mpr ⟨z, hz_mem,
-          Finset.mem_image_of_mem _ hg_mem⟩, fun i ↦ ?_⟩
-        have htri : ‖f_last (finSeqComp m fs' (x i)) - g (z i)‖ ≤
-            ‖f_last (finSeqComp m fs' (x i)) - f_last (z i)‖ +
-              ‖f_last (z i) - g (z i)‖ :=
-          norm_sub_le_norm_sub_add_norm_sub _ _ _
-        have hlip : ‖f_last (finSeqComp m fs' (x i)) - f_last (z i)‖ ≤
-            (K ℓ₀ : ℝ) * ‖finSeqComp m fs' (x i) - z i‖ := by
-          simpa [dist_eq_norm] using
-            (hℱ_lip ℓ₀ f_last (hfs ⟨m, Nat.lt_succ_self m⟩)).dist_le_mul
-              (finSeqComp m fs' (x i)) (z i)
-        have hprod_split : (K ℓ₀ : ℝ) *
-            (∑ ℓ : Fin m, ε_layer ⟨ℓ.1, lt_of_lt_of_le ℓ.isLt (Nat.le_of_succ_le hm)⟩ *
-              ∏ j ∈ Finset.univ.filter (fun j : Fin m ↦ ℓ.1 < j.1),
-                (K ⟨j.1, lt_of_lt_of_le j.isLt (Nat.le_of_succ_le hm)⟩ : ℝ)) =
-            ∑ ℓ : Fin m, ε_layer ⟨ℓ.castSucc.1, lt_of_lt_of_le ℓ.castSucc.isLt hm⟩ *
-              ∏ j ∈ Finset.univ.filter (fun j : Fin (m + 1) ↦ ℓ.castSucc.1 < j.1),
-                (K ⟨j.1, lt_of_lt_of_le j.isLt hm⟩ : ℝ) := by
-          rw [Finset.mul_sum]
-          refine Finset.sum_congr rfl fun ℓ _ ↦ ?_
-          rw [show (K ℓ₀ : ℝ) * (ε_layer ⟨ℓ.1, lt_of_lt_of_le ℓ.isLt (Nat.le_of_succ_le hm)⟩ *
-              ∏ j ∈ Finset.univ.filter (fun j : Fin m ↦ ℓ.1 < j.1),
-                (K ⟨j.1, lt_of_lt_of_le j.isLt (Nat.le_of_succ_le hm)⟩ : ℝ)) =
-              ε_layer ⟨ℓ.castSucc.1, lt_of_lt_of_le ℓ.castSucc.isLt hm⟩ *
-                ((K ℓ₀ : ℝ) * ∏ j ∈ Finset.univ.filter (fun j : Fin m ↦ ℓ.1 < j.1),
-                  (K ⟨j.1, lt_of_lt_of_le j.isLt (Nat.le_of_succ_le hm)⟩ : ℝ)) by
-            simp only [Fin.val_castSucc]; ring]
-          congr 1
-          let s₀ : Finset (Fin m) := Finset.univ.filter (fun j : Fin m ↦ ℓ.1 < j.1)
-          let s₁ : Finset (Fin (m + 1)) :=
-            Finset.univ.filter (fun j : Fin (m + 1) ↦ ℓ.castSucc.1 < j.1)
-          have hs₁_eq : s₁ = insert (Fin.last m) (s₀.image Fin.castSucc) := by
-            ext j
-            refine Fin.lastCases ?_ (fun k ↦ ?_) j
-            · simp [s₁]
-            · simp [s₁, s₀, Fin.val_castSucc]
-          have hnot : Fin.last m ∉ s₀.image Fin.castSucc := by
-            simp only [Finset.mem_image, not_exists, not_and]
-            intro j _ hj
-            exact Fin.castSucc_ne_last j hj
-          change (K ℓ₀ : ℝ) *
-              ∏ j ∈ s₀, (K ⟨j.1, lt_of_lt_of_le j.isLt (Nat.le_of_succ_le hm)⟩ : ℝ) =
-            ∏ j ∈ s₁, (K ⟨j.1, lt_of_lt_of_le j.isLt hm⟩ : ℝ)
-          rw [hs₁_eq, Finset.prod_insert hnot,
-            Finset.prod_image (fun a _ b _ h ↦ Fin.castSucc_injective m h)]
-          rfl
-        have hlast_prod : ∏ j ∈ Finset.univ.filter (fun j : Fin (m + 1) ↦ (Fin.last m).1 < j.1),
-            (K ⟨j.1, lt_of_lt_of_le j.isLt hm⟩ : ℝ) = 1 := by
-          have hemp : Finset.univ.filter (fun j : Fin (m + 1) ↦ (Fin.last m).1 < j.1) = ∅ := by
-            ext j; simp [Fin.val_last, not_lt.mpr (Nat.le_of_lt_succ j.isLt)]
-          rw [hemp, Finset.prod_empty]
-        have hsum_succ : ∑ ℓ : Fin (m + 1), ε_layer ⟨ℓ.1, lt_of_lt_of_le ℓ.isLt hm⟩ *
-            ∏ j ∈ Finset.univ.filter (fun j : Fin (m + 1) ↦ ℓ.1 < j.1),
-              (K ⟨j.1, lt_of_lt_of_le j.isLt hm⟩ : ℝ) =
-            (∑ ℓ : Fin m, ε_layer ⟨ℓ.castSucc.1, lt_of_lt_of_le ℓ.castSucc.isLt hm⟩ *
-              ∏ j ∈ Finset.univ.filter (fun j : Fin (m + 1) ↦ ℓ.castSucc.1 < j.1),
-                (K ⟨j.1, lt_of_lt_of_le j.isLt hm⟩ : ℝ)) + ε_layer ℓ₀ := by
-          rw [Fin.sum_univ_castSucc, hlast_prod, mul_one]
-          rfl
-        calc ‖finSeqComp (m + 1) fs (x i) - g (z i)‖
-            = ‖f_last (finSeqComp m fs' (x i)) - g (z i)‖ := by
-                rw [finSeqComp_succ]
-          _ ≤ ‖f_last (finSeqComp m fs' (x i)) - f_last (z i)‖ +
-                ‖f_last (z i) - g (z i)‖ := htri
-          _ ≤ (K ℓ₀ : ℝ) * ‖finSeqComp m fs' (x i) - z i‖ + ε_layer ℓ₀ :=
-              add_le_add hlip (hg_dist i)
-          _ ≤ (K ℓ₀ : ℝ) *
-                (∑ ℓ : Fin m, ε_layer ⟨ℓ.1, lt_of_lt_of_le ℓ.isLt (Nat.le_of_succ_le hm)⟩ *
-                  ∏ j ∈ Finset.univ.filter (fun j : Fin m ↦ ℓ.1 < j.1),
-                    (K ⟨j.1, lt_of_lt_of_le j.isLt (Nat.le_of_succ_le hm)⟩ : ℝ)) +
-                ε_layer ℓ₀ :=
-              add_le_add (mul_le_mul_of_nonneg_left (hz_dist i) (K ℓ₀).coe_nonneg) le_rfl
-          _ = ∑ ℓ : Fin (m + 1), ε_layer ⟨ℓ.1, lt_of_lt_of_le ℓ.isLt hm⟩ *
+        obtain ⟨g, hg_mem, hg_dist⟩ := hlayer_cov z hz_mem f_last (hfs ⟨m, Nat.lt_succ_self m⟩)
+        have htri_bd : ∀ i : Fin n,
+            ‖finSeqComp (m + 1) fs (x i) - g (z i)‖ ≤
+              ∑ ℓ : Fin (m + 1), ε_layer ⟨ℓ.1, lt_of_lt_of_le ℓ.isLt hm⟩ *
                 ∏ j ∈ Finset.univ.filter (fun j : Fin (m + 1) ↦ ℓ.1 < j.1),
                   (K ⟨j.1, lt_of_lt_of_le j.isLt hm⟩ : ℝ) := by
-              rw [hprod_split, ← hsum_succ]
-  obtain ⟨Net, hNet_card, hNet_cov⟩ := htree L le_rfl
+          intro i
+          have htri : ‖f_last (finSeqComp m fs' (x i)) - g (z i)‖ ≤
+              ‖f_last (finSeqComp m fs' (x i)) - f_last (z i)‖ +
+                ‖f_last (z i) - g (z i)‖ :=
+            norm_sub_le_norm_sub_add_norm_sub _ _ _
+          have hlip : ‖f_last (finSeqComp m fs' (x i)) - f_last (z i)‖ ≤
+              (K ℓ₀ : ℝ) * ‖finSeqComp m fs' (x i) - z i‖ := by
+            simpa [dist_eq_norm] using
+              (hℱ_lip ℓ₀ f_last (hfs ⟨m, Nat.lt_succ_self m⟩)).dist_le_mul
+                (finSeqComp m fs' (x i)) (z i)
+          have hprod_split : (K ℓ₀ : ℝ) *
+              (∑ ℓ : Fin m, ε_layer ⟨ℓ.1, lt_of_lt_of_le ℓ.isLt (Nat.le_of_succ_le hm)⟩ *
+                ∏ j ∈ Finset.univ.filter (fun j : Fin m ↦ ℓ.1 < j.1),
+                  (K ⟨j.1, lt_of_lt_of_le j.isLt (Nat.le_of_succ_le hm)⟩ : ℝ)) =
+              ∑ ℓ : Fin m, ε_layer ⟨ℓ.castSucc.1, lt_of_lt_of_le ℓ.castSucc.isLt hm⟩ *
+                ∏ j ∈ Finset.univ.filter (fun j : Fin (m + 1) ↦ ℓ.castSucc.1 < j.1),
+                  (K ⟨j.1, lt_of_lt_of_le j.isLt hm⟩ : ℝ) := by
+            rw [Finset.mul_sum]
+            refine Finset.sum_congr rfl fun ℓ _ ↦ ?_
+            rw [show (K ℓ₀ : ℝ) *
+                (ε_layer ⟨ℓ.1, lt_of_lt_of_le ℓ.isLt (Nat.le_of_succ_le hm)⟩ *
+                  ∏ j ∈ Finset.univ.filter (fun j : Fin m ↦ ℓ.1 < j.1),
+                    (K ⟨j.1, lt_of_lt_of_le j.isLt (Nat.le_of_succ_le hm)⟩ : ℝ)) =
+                ε_layer ⟨ℓ.castSucc.1, lt_of_lt_of_le ℓ.castSucc.isLt hm⟩ *
+                  ((K ℓ₀ : ℝ) * ∏ j ∈ Finset.univ.filter (fun j : Fin m ↦ ℓ.1 < j.1),
+                    (K ⟨j.1, lt_of_lt_of_le j.isLt (Nat.le_of_succ_le hm)⟩ : ℝ)) by
+              simp only [Fin.val_castSucc]; ring]
+            congr 1
+            let s₀ : Finset (Fin m) := Finset.univ.filter (fun j : Fin m ↦ ℓ.1 < j.1)
+            let s₁ : Finset (Fin (m + 1)) :=
+              Finset.univ.filter (fun j : Fin (m + 1) ↦ ℓ.castSucc.1 < j.1)
+            have hs₁_eq : s₁ = insert (Fin.last m) (s₀.image Fin.castSucc) := by
+              ext j
+              refine Fin.lastCases ?_ (fun k ↦ ?_) j
+              · simp [s₁]
+              · simp [s₁, s₀, Fin.val_castSucc]
+            have hnot : Fin.last m ∉ s₀.image Fin.castSucc := by
+              simp only [Finset.mem_image, not_exists, not_and]
+              intro j _ hj
+              exact Fin.castSucc_ne_last j hj
+            change (K ℓ₀ : ℝ) *
+                ∏ j ∈ s₀, (K ⟨j.1, lt_of_lt_of_le j.isLt (Nat.le_of_succ_le hm)⟩ : ℝ) =
+              ∏ j ∈ s₁, (K ⟨j.1, lt_of_lt_of_le j.isLt hm⟩ : ℝ)
+            rw [hs₁_eq, Finset.prod_insert hnot,
+              Finset.prod_image (fun a _ b _ h ↦ Fin.castSucc_injective m h)]
+            rfl
+          have hlast_prod :
+              ∏ j ∈ Finset.univ.filter (fun j : Fin (m + 1) ↦ (Fin.last m).1 < j.1),
+                (K ⟨j.1, lt_of_lt_of_le j.isLt hm⟩ : ℝ) = 1 := by
+            have hemp : Finset.univ.filter (fun j : Fin (m + 1) ↦ (Fin.last m).1 < j.1) = ∅ := by
+              ext j; simp [Fin.val_last, not_lt.mpr (Nat.le_of_lt_succ j.isLt)]
+            rw [hemp, Finset.prod_empty]
+          have hsum_succ : ∑ ℓ : Fin (m + 1), ε_layer ⟨ℓ.1, lt_of_lt_of_le ℓ.isLt hm⟩ *
+              ∏ j ∈ Finset.univ.filter (fun j : Fin (m + 1) ↦ ℓ.1 < j.1),
+                (K ⟨j.1, lt_of_lt_of_le j.isLt hm⟩ : ℝ) =
+              (∑ ℓ : Fin m, ε_layer ⟨ℓ.castSucc.1, lt_of_lt_of_le ℓ.castSucc.isLt hm⟩ *
+                ∏ j ∈ Finset.univ.filter (fun j : Fin (m + 1) ↦ ℓ.castSucc.1 < j.1),
+                  (K ⟨j.1, lt_of_lt_of_le j.isLt hm⟩ : ℝ)) + ε_layer ℓ₀ := by
+            rw [Fin.sum_univ_castSucc, hlast_prod, mul_one]
+            rfl
+          calc ‖finSeqComp (m + 1) fs (x i) - g (z i)‖
+              = ‖f_last (finSeqComp m fs' (x i)) - g (z i)‖ := by
+                  rw [finSeqComp_succ]
+            _ ≤ ‖f_last (finSeqComp m fs' (x i)) - f_last (z i)‖ +
+                  ‖f_last (z i) - g (z i)‖ := htri
+            _ ≤ (K ℓ₀ : ℝ) * ‖finSeqComp m fs' (x i) - z i‖ + ε_layer ℓ₀ :=
+                add_le_add hlip (hg_dist i)
+            _ ≤ (K ℓ₀ : ℝ) *
+                  (∑ ℓ : Fin m, ε_layer ⟨ℓ.1, lt_of_lt_of_le ℓ.isLt (Nat.le_of_succ_le hm)⟩ *
+                    ∏ j ∈ Finset.univ.filter (fun j : Fin m ↦ ℓ.1 < j.1),
+                      (K ⟨j.1, lt_of_lt_of_le j.isLt (Nat.le_of_succ_le hm)⟩ : ℝ)) +
+                  ε_layer ℓ₀ :=
+                add_le_add (mul_le_mul_of_nonneg_left (hz_dist i) (K ℓ₀).coe_nonneg) le_rfl
+            _ = ∑ ℓ : Fin (m + 1), ε_layer ⟨ℓ.1, lt_of_lt_of_le ℓ.isLt hm⟩ *
+                  ∏ j ∈ Finset.univ.filter (fun j : Fin (m + 1) ↦ ℓ.1 < j.1),
+                    (K ⟨j.1, lt_of_lt_of_le j.isLt hm⟩ : ℝ) := by
+                rw [hprod_split, ← hsum_succ]
+        refine ⟨fun i ↦ g (z i), Finset.mem_filter.mpr ⟨Finset.mem_biUnion.mpr ⟨z, hz_mem,
+          Finset.mem_image_of_mem _ hg_mem⟩, ⟨fs, hfs, htri_bd⟩⟩, htri_bd⟩
+  obtain ⟨Net, hNet_card, _, hNet_cov⟩ := htree L le_rfl
   have hcov_num : ProbabilityTheory.empSupCoveringNumber (composedLipClass L E ℱ) ε x ≤
       ((∏ ℓ : Fin L, N_layer ℓ : ℕ) : ℕ∞) := by
     refine (ProbabilityTheory.empSupCoveringNumber_le_of_net Net ?_).trans
@@ -681,7 +739,8 @@ theorem log_empSupCoveringNumber_composed_le
 /-- **Multi-layer Lipschitz composition covering bound directly in terms of `empSupCoveringNumber`
 (Section V-C, `sec:extension`)**: specialization of `log_empSupCoveringNumber_composed_le` when
 each layer's empirical covering number satisfies `empSupCoveringNumber (ℱ ℓ) (ε_layer ℓ) z ≤
-N_layer ℓ` for nonnegative layer radii `0 ≤ ε_layer ℓ`. -/
+N_layer ℓ` on every intermediate sample `z` reachable within propagated error from preceding layers
+for nonnegative layer radii `0 ≤ ε_layer ℓ`. -/
 theorem log_empSupCoveringNumber_composed_le_of_empSupCoveringNumber
     {L n : ℕ} {E : ℕ → Type*} [∀ m, NormedAddCommGroup (E m)]
     (ℱ : ∀ ℓ : Fin L, Set (E ℓ.1 → E (ℓ.1 + 1)))
@@ -693,16 +752,22 @@ theorem log_empSupCoveringNumber_composed_le_of_empSupCoveringNumber
       ∏ j ∈ Finset.univ.filter (fun j : Fin L ↦ ℓ.1 < j.1), (K j : ℝ) ≤ ε)
     (N_layer : Fin L → ℕ) (hN_pos : ∀ ℓ : Fin L, 0 < N_layer ℓ)
     (hcov_layer : ∀ (ℓ : Fin L) (z : Fin n → E ℓ.1),
+      (∃ fs : ∀ j : Fin ℓ.1, E j.1 → E (j.1 + 1),
+        (∀ j : Fin ℓ.1, fs j ∈ ℱ ⟨j.1, lt_trans j.isLt ℓ.isLt⟩) ∧
+        ∀ i : Fin n, ‖finSeqComp ℓ.1 fs (x i) - z i‖ ≤
+          ∑ j : Fin ℓ.1, ε_layer ⟨j.1, lt_trans j.isLt ℓ.isLt⟩ *
+            ∏ r ∈ Finset.univ.filter (fun r : Fin ℓ.1 ↦ j.1 < r.1),
+              (K ⟨r.1, lt_trans r.isLt ℓ.isLt⟩ : ℝ)) →
       ProbabilityTheory.empSupCoveringNumber (ℱ ℓ) (ε_layer ℓ) z ≤ (N_layer ℓ : ℕ∞)) :
     (composedLipClass L E ℱ).Nonempty →
     Real.log (ProbabilityTheory.empSupCoveringNumber (composedLipClass L E ℱ) ε x :
       ℝ≥0∞).toReal ≤ ∑ ℓ : Fin L, Real.log (N_layer ℓ : ℝ) := by
   classical
   refine log_empSupCoveringNumber_composed_le ℱ K hℱ_lip x hε ε_layer hprop N_layer hN_pos ?_
-  intro ℓ z
+  intro ℓ z hz
   obtain ⟨C, hC_card, hC_net⟩ :=
     (ProbabilityTheory.empSupCoveringNumber_le_iff (ℱ ℓ) (ε_layer ℓ) z (N_layer ℓ)).mp
-      (hcov_layer ℓ z)
+      (hcov_layer ℓ z hz)
   let toFn : (Fin n → E (ℓ.1 + 1)) → E ℓ.1 → E (ℓ.1 + 1) := fun c w ↦
     if h : ∃ j : Fin n, z j = w then c (Classical.choose h) else 0
   refine ⟨C.image toFn, Finset.card_image_le.trans hC_card, fun f hf ↦ ?_⟩
@@ -714,6 +779,56 @@ theorem log_empSupCoveringNumber_composed_le_of_empSupCoveringNumber
   have hval : toFn c (z i) = c j := by simp only [toFn, hex, ↓reduceDIte, j]
   rw [hval, ← hj]
   simpa only [max_eq_left (hε_layer ℓ)] using hfc j
+
+/-- **Multi-layer Lipschitz composition covering bound over norm-bounded intermediate domains
+(Section V-C, `sec:extension`)**: given layer-wise norm bounds `R m` preserved by each class
+$\mathcal{F}_\ell$, the metric entropy of the composed class is bounded by
+$\sum_{\ell=1}^L \log N_\ell$ assuming layer empirical covering bounds only over intermediate
+samples `z` lying in the closed ball of radius $R_\ell$ plus the propagated layer error. -/
+theorem log_empSupCoveringNumber_composed_le_of_normBall
+    {L n : ℕ} {E : ℕ → Type*} [∀ m, NormedAddCommGroup (E m)]
+    (ℱ : ∀ ℓ : Fin L, Set (E ℓ.1 → E (ℓ.1 + 1)))
+    (K : Fin L → ℝ≥0)
+    (hℱ_lip : ∀ (ℓ : Fin L), ∀ f ∈ ℱ ℓ, LipschitzWith (K ℓ) f)
+    (R : ℕ → ℝ) (x : Fin n → E 0) (hx : ∀ i : Fin n, ‖x i‖ ≤ R 0)
+    (hmap : ∀ (ℓ : Fin L) (f : E ℓ.1 → E (ℓ.1 + 1)) (v : E ℓ.1),
+      f ∈ ℱ ℓ → ‖v‖ ≤ R ℓ.1 → ‖f v‖ ≤ R (ℓ.1 + 1))
+    {ε : ℝ} (hε : 0 < ε) (ε_layer : Fin L → ℝ) (hε_layer : ∀ ℓ : Fin L, 0 ≤ ε_layer ℓ)
+    (hprop : ∑ ℓ : Fin L, ε_layer ℓ *
+      ∏ j ∈ Finset.univ.filter (fun j : Fin L ↦ ℓ.1 < j.1), (K j : ℝ) ≤ ε)
+    (N_layer : Fin L → ℕ) (hN_pos : ∀ ℓ : Fin L, 0 < N_layer ℓ)
+    (hcov_layer : ∀ (ℓ : Fin L) (z : Fin n → E ℓ.1),
+      (∀ i : Fin n, ‖z i‖ ≤ R ℓ.1 +
+        ∑ j : Fin ℓ.1, ε_layer ⟨j.1, lt_trans j.isLt ℓ.isLt⟩ *
+          ∏ r ∈ Finset.univ.filter (fun r : Fin ℓ.1 ↦ j.1 < r.1),
+            (K ⟨r.1, lt_trans r.isLt ℓ.isLt⟩ : ℝ)) →
+      ProbabilityTheory.empSupCoveringNumber (ℱ ℓ) (ε_layer ℓ) z ≤ (N_layer ℓ : ℕ∞)) :
+    (composedLipClass L E ℱ).Nonempty →
+    Real.log (ProbabilityTheory.empSupCoveringNumber (composedLipClass L E ℱ) ε x :
+      ℝ≥0∞).toReal ≤ ∑ ℓ : Fin L, Real.log (N_layer ℓ : ℝ) := by
+  refine log_empSupCoveringNumber_composed_le_of_empSupCoveringNumber ℱ K hℱ_lip x hε ε_layer
+    hε_layer hprop N_layer hN_pos ?_
+  intro ℓ z ⟨fs, hfs, hdist⟩
+  have hnorm_seq : ∀ (m : ℕ) (hm : m ≤ L)
+      (gs : ∀ j : Fin m, E j.1 → E (j.1 + 1)),
+      (∀ j : Fin m, gs j ∈ ℱ ⟨j.1, lt_of_lt_of_le j.isLt hm⟩) →
+      ∀ i : Fin n, ‖finSeqComp m gs (x i)‖ ≤ R m := by
+    intro m
+    induction m with
+    | zero => intro _ _ _ i; simpa [finSeqComp_zero] using hx i
+    | succ m ih =>
+      intro hm gs hgs i
+      rw [finSeqComp_succ]
+      exact hmap ⟨m, hm⟩ (gs ⟨m, Nat.lt_succ_self m⟩) _ (hgs ⟨m, Nat.lt_succ_self m⟩)
+        (ih (Nat.le_of_succ_le hm) (fun j ↦ gs j.castSucc) (fun j ↦ hgs j.castSucc) i)
+  refine hcov_layer ℓ z fun i ↦ ?_
+  calc ‖z i‖
+      = ‖finSeqComp ℓ.1 fs (x i) - (finSeqComp ℓ.1 fs (x i) - z i)‖ := by abel_nf
+    _ ≤ ‖finSeqComp ℓ.1 fs (x i)‖ + ‖finSeqComp ℓ.1 fs (x i) - z i‖ := norm_sub_le _ _
+    _ ≤ R ℓ.1 + ∑ j : Fin ℓ.1, ε_layer ⟨j.1, lt_trans j.isLt ℓ.isLt⟩ *
+          ∏ r ∈ Finset.univ.filter (fun r : Fin ℓ.1 ↦ j.1 < r.1),
+            (K ⟨r.1, lt_trans r.isLt ℓ.isLt⟩ : ℝ) :=
+        add_le_add (hnorm_seq ℓ.1 ℓ.isLt.le fs hfs i) (hdist i)
 
 /-- **Residual connection Lipschitz bound (Section V-C, `sec:extension`)**: if $f$ is
 $K$-Lipschitz on a normed space $E$, then the residual map $x \mapsto x + f(x)$ is

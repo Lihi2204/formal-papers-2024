@@ -1,5 +1,7 @@
 # Asymptotic expansions for the reciprocal Hardy-Littlewood logarithmic integrals (`arXiv:2412.19866`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 A Lean 4 formalization of Glenn Bruda's paper *"Asymptotic expansions for the reciprocal Hardy-Littlewood logarithmic integrals"* (`arXiv:2412.19866`), built on Mathlib and `PaperLib`. All theorems compile `sorry`-free under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), including an unconditional proof of Panaitopol's asymptotic expansion (Proposition 1.2) via super-logarithmic Prime Number Theorem error bounds.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ A Lean 4 formalization of Glenn Bruda's paper *"Asymptotic expansions for the re
 - **Title**: *Asymptotic expansions for the reciprocal Hardy-Littlewood logarithmic integrals*
 - **Author(s)**: Glenn Bruda
 - **Copyright**: Copyright © 2024 Glenn Bruda (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2412.19866 (`arXiv:2412.19866`)
+- **Source**: https://arxiv.org/abs/2412.19866 (`arXiv:2412.19866v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

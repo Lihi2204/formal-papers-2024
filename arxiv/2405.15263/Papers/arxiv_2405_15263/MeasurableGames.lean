@@ -24,7 +24,7 @@ import TauCeti.Topology.Baire.Perfect
 
 This module completes Section 4 ("Applications") of Marek Balcerzak, Tomasz Natkaniec, and Piotr
 Szuca, *Point-set games and functions with the hereditary small oscillation property*
-(`arXiv:2405.15263v1`), under standard Lean axioms, building on the continuous-restriction,
+(`arXiv:2405.15263v2`), under standard Lean axioms, building on the continuous-restriction,
 small-oscillation, and set-family density results in
 `Papers.«arxiv-2405.15263».MeasurableApplications`.
 
@@ -77,7 +77,7 @@ branches simultaneously across all three families.
 ## Source correspondence
 
 * Nonemptiness of large-set families on Polish spaces without isolated points in
-  `arXiv:2405.15263v1` (lines 387–396): `perf_nonempty`, `gRes_nonempty`, `perfPos_nonempty`.
+  `arXiv:2405.15263v2` (lines 387–396): `perf_nonempty`, `gRes_nonempty`, `perfPos_nonempty`.
 * Corollary 4.3 (`\label{c1}`, lines 452–462): `isDeterminedG1_perfPos`,
   `nullMeasurable_imp_hasWinningStrategyIIG1_perfPos`,
   `not_nullMeasurable_imp_hasWinningStrategyIG1_perfPos`,

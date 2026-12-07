@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joshua Brakensiek, Venkatesan Guruswami,
-   "Redundancy Is All You Need (for CSP Sparsification)", arXiv:2411.03451 (v1),
+   "Redundancy Is All You Need (for CSP Sparsification)", arXiv:2411.03451 (v2),
    https://arxiv.org/abs/2411.03451. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -27,12 +27,12 @@ import Mathlib.Tactic.Ring
 # Optimal Code and CSP Sparsifiers via Non-Redundancy (§4.6 & §1)
 
 Formalization of §4.6 (`thm:main-code-precise`) and the main code and CSP sparsification theorems
-(`thm:main-code` and `thm:main`) of `arXiv:2411.03451v1` (*Redundancy Is All You Need (for CSP
+(`thm:main-code` and `thm:main`) of `arXiv:2411.03451v2` (*Redundancy Is All You Need (for CSP
 Sparsification)* by Joshua Brakensiek and Venkatesan Guruswami), proved under standard Lean axioms.
 
-## Source note (`arXiv:2411.03451v1`, §4.6 lines 1022–1099)
+## Source note (`arXiv:2411.03451v2`, §4.6, `arxiv-v2.tex` lines 1079–1156)
 
-In the proof of `thm:main-code-precise` (`redundancy-arxiv-v1.tex`, line 1094), substituting
+In the proof of `thm:main-code-precise` (`arxiv-v2.tex`, line 1151), substituting
 `λ = 400 log_2^5(4m) / ε^2` into `2 λ NRD(C) log_2^2(4m)` yields `800 NRD(C) log_2^7(4m) / ε^2`
 rather than `800 NRD(C) log_2^5(4m) / ε^2` (as established by
 `thmMainCodePrecise_line1094_counterexample`). Adjusting the oversampling parameter from
@@ -43,8 +43,8 @@ preserve all constants and the sharp `log_2^7` polylogarithmic dependence explic
 
 ## Main declarations
 
-- `thmMainCodePrecise_line1094_counterexample`: strict violation of the line-1094 exponent step
-  for all `m ≥ 1`, `NRD > 0`, and `ε > 0`.
+- `thmMainCodePrecise_line1094_counterexample`: strict violation of the line-1151 (`line 1094`
+  in v1) exponent step for all `m ≥ 1`, `NRD > 0`, and `ε > 0`.
 - `sprCode_le_precise` (`thm:main-code-precise`, repaired):
   `SPR(C, ε) ≤ 400 * NRD(C) * log_2^7(4m) / ε^2`.
 - `sprCode_isBigO` (`thm:main-code`): uniform explicit bound
@@ -53,7 +53,7 @@ preserve all constants and the sharp `log_2^7` polylogarithmic dependence explic
   `NRD(Rᶜ, n) ≤ SPR(R, n, ε) ≤ 400 * NRD(Rᶜ, n) * (r log_2(4n))^7 / ε^2`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_03451
 
@@ -85,8 +85,8 @@ private lemma logb_four_mul_eq_add_one {m : ℕ} (hm : 1 ≤ m) :
 
 section Line1094Counterexample
 
-/-- Counterexample to the proof-step inequality on line 1094 of `redundancy-arxiv-v1.tex`
-(`arXiv:2411.03451v1`, §4.6): with `λ = 400 log_2^5(4m) / ε^2`, the intermediate bound
+/-- Counterexample to the proof-step inequality on line 1151 of `arxiv-v2.tex` (`line 1094` in v1,
+`arXiv:2411.03451v2`, §4.6): with `λ = 400 log_2^5(4m) / ε^2`, the intermediate bound
 `2 λ NRD log_2^2(4m) = 800 NRD log_2^7(4m) / ε^2` strictly exceeds `800 NRD log_2^5(4m) / ε^2`
 for every `m ≥ 1`, `NRD > 0`, and `ε > 0`. -/
 theorem thmMainCodePrecise_line1094_counterexample {m : ℕ} (hm : 1 ≤ m) {nrd ε : ℝ}
@@ -766,7 +766,7 @@ private lemma sprCode_le_precise_seven_aux.{u} :
         exact step_combine_bounds hε0 hm_ge801 (by omega : 2 * m' ≤ m)
           (nrdCode_punctureCode_le S' C) hspr_le hI_card_bound hih
 
-/-- Main non-linear code sparsification theorem (`thm:main-code-precise`, `arXiv:2411.03451v1`,
+/-- Main non-linear code sparsification theorem (`thm:main-code-precise`, `arXiv:2411.03451v2`,
 §4.6): for every Boolean code `C : Finset (ι → Bool)` on `m = Fintype.card ι` coordinates and
 `ε ∈ (0, 1)`, `SPR(C, ε) ≤ 400 * NRD(C) * log_2^7(4m) / ε^2`. -/
 theorem sprCode_le_precise {ι : Type*} [Fintype ι]

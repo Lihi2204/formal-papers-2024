@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Ruderman, Denis Efimov,
    "Non-overshooting continuous in convergence sliding mode control of second-order systems",
-   arXiv:2406.14000 (v1), https://arxiv.org/abs/2406.14000. Original paper copyright (c) 2025
+   arXiv:2406.14000 (v3), https://arxiv.org/abs/2406.14000. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -28,7 +28,7 @@ import TauCeti.MeasureTheory.Measure.Haar.Lipschitz
 Ratio dynamics ($\zeta = x_2 / x_1$, $z = x_2^2 / |x_1|$, $\mathcal{V}(z) = \frac{1}{2} z^2$),
 global $z$-boundedness, $\mathbb{X}$-invariance, zero absorption and non-overshooting, global
 existence and uniqueness (Proposition 1), and the bi-directional time-scaling \eqref{eq:newtime}
-for `arXiv:2406.14000v1`.
+for `arXiv:2406.14000v3`.
 
 ## Main declarations
 
@@ -45,7 +45,7 @@ for `arXiv:2406.14000v1`.
 
 ## Source correspondence
 
-- `LAST_version_for_Arxiv.tex` (`arXiv:2406.14000v1`):
+- `LAST_version_for_Arxiv.tex` (`arXiv:2406.14000v3`):
   Section 3.1 time scaling \eqref{eq:newtime} and Proposition 1 (L371–413), Section 3.3
   $\zeta$/$z$/$\mathcal{V}(z)$ dynamics and $z$-bound (L535–607).
 -/

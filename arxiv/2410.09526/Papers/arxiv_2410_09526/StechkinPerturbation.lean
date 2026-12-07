@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Hristina Topalova and Nadia Zlateva, "Generic continuity of the perturbed minima of certain
-parametric optimization problems", arXiv:2410.09526 (v1), https://arxiv.org/abs/2410.09526v1.
+parametric optimization problems", arXiv:2410.09526 (v2), https://arxiv.org/abs/2410.09526v2.
 Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ Perturbation-space verification for bounded-seminorm difference shifts, isometri
 the Stečkin function cone, metric projection sets and well-posedness bridges, and the nontrivial
 interior witness on bounded seminorms following Hristina Topalova and Nadia Zlateva,
 *Generic continuity of the perturbed minima of certain parametric optimization problems*
-(`arXiv:2410.09526v1`):
+(`arXiv:2410.09526v2`):
 
 - Difference-shift evaluation `Papers.arxiv_2410_09526.stechkinEval` and the explicit
   two-variable function cone `Papers.arxiv_2410_09526.StechkinFunctionCone` consisting
@@ -83,16 +83,14 @@ interior witness on bounded seminorms following Hristina Topalova and Nadia Zlat
 
 ## Source correspondence
 
-- `intro-a.tex`: Stečkin function cone and perturbation-space
-  proposition (`\label{pro:stech-ps}`, lines 155–170), and metric projection well-posedness
-  formulation (`\label{thm:stech}`, lines 172–182).
-- `stech-a.tex`: interior prose remark on
-  `\mathcal{N}_0` (line 19), proof of `\label{pro:stech-ps}` (lines 97–135), and strong-minimum to
-  metric-distance / metric-projection bridge (lines 148–158).
+- `intro-a.tex`: Stečkin function cone and perturbation-space proposition (Proposition 1.5,
+  lines 155–170), and metric projection well-posedness formulation (Theorem 1.6, lines 172–182).
+- `stech-a.tex`: interior prose remark on `\mathcal{N}_0` (line 19), proof of Proposition 1.5
+  (lines 97–135), and strong-minimum to metric-distance / metric-projection bridge (lines 148–158).
 
 ## Formalization Notes
 
-- Minor prose typo in `stech-a.tex`, line 19 (`arXiv:2410.09526v1`): after observing that
+- Minor prose typo in `stech-a.tex`, line 19 (`arXiv:2410.09526v2`): after observing that
   `\mathcal{N}_0` is open in `\mathcal{N}`, the text writes `\mathcal{N}_0 = \mathcal{N}^\circ`
   ("the interior of `\mathcal{N}`") where `\mathcal{N}_0 = \mathcal{N}_0^\circ` (the interior of
   `\mathcal{N}_0` in `\mathcal{N}`, proved as `interior_equivNorms` in `BoundedSeminorms.lean`) is
@@ -272,8 +270,7 @@ theorem seminorm_smul (c : ℝ≥0) (g : StechkinFunctionCone E) :
   simp [NNReal.smul_def]
 
 @[simp, grind =]
-theorem ofSeminorm_zero : ofSeminorm (0 : BoundedSeminorm E) = 0 := by
-  rfl
+theorem ofSeminorm_zero : ofSeminorm (0 : BoundedSeminorm E) = 0 := by rfl
 
 @[simp, grind =]
 theorem ofSeminorm_add (ν₁ ν₂ : BoundedSeminorm E) :
@@ -669,7 +666,9 @@ private lemma exists_stechkin_perturbation_of_mem {M : Set E} (hM_ne : M.Nonempt
       rw [mem_epsArgmin_zero_add_stechkinEval_iff hM_ne ν' p δ x,
         metricDist_eq_zero_of_mem hp, zero_add] at hx
       have hlow : (ε / 2) * ‖p - x.1‖ ≤ ν' (p - x.1) := by
-        change (ε / 2) * ‖p - x.1‖ ≤ ν (p - x.1) + (ε / 2) * ‖p - x.1‖
+        have hν'_eq : ν' (p - x.1) = ν (p - x.1) + (ε / 2) * ‖p - x.1‖ := by
+          simp [ν', NNReal.smul_def, show (η : ℝ) = ε / 2 from rfl]
+        rw [hν'_eq]
         linarith [apply_nonneg ν (p - x.1)]
       have hnorm : ‖p - x.1‖ ≤ ε / 4 :=
         le_of_mul_le_mul_left (hlow.trans hx) (half_pos hε)

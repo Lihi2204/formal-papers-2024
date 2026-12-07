@@ -2,9 +2,9 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhihui Liu, "Numerical Ergodicity of
-   Stochastic Allen--Cahn Equation driven by Multiplicative White Noise", arXiv:2408.02935,
-   https://arxiv.org/abs/2408.02935, DOI: https://doi.org/10.4208/cmr.2024-0042. Original paper
-   copyright (c) 2025 the author(s), licensed under CC BY 4.0
+   Stochastic Allen--Cahn Equation driven by Multiplicative White Noise", arXiv:2408.02935v2,
+   https://arxiv.org/abs/2408.02935v2, DOI: https://doi.org/10.4208/cmr.2024-0042. Original paper
+   copyright (c) 2024-2025 Zhihui Liu, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,13 +24,13 @@ import Mathlib.MeasureTheory.Function.LpSeminorm.TriangleInequality
 import TauCeti.Probability.Distributions.Gaussian.Moments
 
 /-!
-# Discrete Stochastic Convolution and Lemma 3.1 (`arXiv:2408.02935`, Section 3.1)
+# Discrete Stochastic Convolution and Lemma 3.1 (`arXiv:2408.02935v2`, Section 3.1)
 
-Formalizes the discrete stochastic convolution $W^N_j$ (eq. (3.1) `\label{ou}`) and Lemma 3.1
-(`\label{lm-ou}`, eq. (3.2) `\label{err-ou}`) of Zhihui Liu, *"Numerical Ergodicity of Stochastic
-Allen--Cahn Equation driven by Multiplicative White Noise"* (`arXiv:2408.02935`):
+Formalizes the discrete stochastic convolution $W^N_j$ (eq. (3.1)) and Lemma 3.1 (eq. (3.2)) of
+Zhihui Liu, *"Numerical Ergodicity of Stochastic Allen--Cahn Equation driven by Multiplicative
+White Noise"* (`arXiv:2408.02935v2`):
 
-1. **Discrete stochastic convolution $W^N_j$** (eq. (3.1) `\label{ou}`):
+1. **Discrete stochastic convolution $W^N_j$** (eq. (3.1)):
    - Recursive definition `discreteStochConv` with `discreteStochConv_zero`,
      `discreteStochConv_succ`, explicit convolution sum formula `discreteStochConv_eq_sum`,
      coordinate expansion `discreteStochConv_apply`, and implicit Euler resolvent identity
@@ -41,7 +41,7 @@ Allen--Cahn Equation driven by Multiplicative White Noise"* (`arXiv:2408.02935`)
    - Geometric resolvent mode sum inequality `sum_inv_one_add_mul_dirichletEigenvalue_sq_le`
      (`geom_sum_diegSemigroup_mode_sq_le`) and weighted spectral sum bound
      `sum_rpow_mul_sum_inv_one_add_mul_dirichletEigenvalue_sq_le`.
-3. **Conditional Gaussian noise and Lemma 3.1 (`\label{lm-ou}`, eq. (3.2) `\label{err-ou}`)**:
+3. **Conditional Gaussian noise and Lemma 3.1** (eq. (3.2)):
    - Conditional Gaussian increment law `IsCondGaussianNoise` for
      $\eta_j = \mathcal{P}_N G(X^N_j)\delta_j W$, proved to yield zero conditional expectation on
      every coordinate (`condExp_coord_noise_eq_zero`), the martingale property of
@@ -61,19 +61,11 @@ open scoped InnerProductSpace Matrix NNReal ENNReal Real Topology Nat
 
 namespace Papers.arxiv_2408_02935
 
-private lemma integral_le_of_nonneg_of_le {Ω : Type*} {m0 : MeasurableSpace Ω} {μ : Measure Ω}
-    {f g : Ω → ℝ} (hf_nn : ∀ ω, 0 ≤ f ω) (hg : Integrable g μ) (hle : ∀ ω, f ω ≤ g ω) :
-    ∫ ω, f ω ∂μ ≤ ∫ ω, g ω ∂μ := by
-  by_cases hf : Integrable f μ
-  · exact integral_mono hf hg hle
-  · rw [integral_undef hf]
-    exact integral_nonneg fun ω ↦ (hf_nn ω).trans (hle ω)
-
-/-! ### 1. Discrete Stochastic Convolution $W^N_j$ (eq. (3.1) `\label{ou}`) -/
+/-! ### 1. Discrete Stochastic Convolution $W^N_j$ (eq. (3.1)) -/
 
 /-- The discrete stochastic convolution $W^N_j \in V_N$ defined recursively by $W^N_0 = 0$ and
 $W^N_{j+1} = S_{N,\tau}(W^N_j + \eta_j)$, equal to $\sum_{k=0}^{j-1} S_{N,\tau}^{j-k} \eta_k$
-(eq. (3.1) `\label{ou}`). -/
+(eq. (3.1)). -/
 noncomputable def discreteStochConv (τ : ℝ) {N : ℕ} (η : ℕ → GalerkinSpace N) :
     ℕ → GalerkinSpace N
   | 0 => 0
@@ -131,7 +123,7 @@ theorem discreteStochConv_apply (τ : ℝ) {N : ℕ} (η : ℕ → GalerkinSpace
     rw [hsub, pow_succ', mul_assoc]
 
 /-- Implicit Euler resolvent recursion $(\mathrm{Id} - \tau \Delta_N) W^N_{j+1} = W^N_j + \eta_j$
-for $\tau \ge 0$ (used to derive eq. (3.4) `\label{y}`). -/
+for $\tau \ge 0$ (used to derive eq. (3.4)). -/
 theorem sub_smul_galerkinLaplacian_discreteStochConv_succ {τ : ℝ} (hτ : 0 ≤ τ) {N : ℕ}
     (η : ℕ → GalerkinSpace N) (j : ℕ) :
     discreteStochConv τ η (j + 1) -
@@ -449,7 +441,7 @@ theorem sobolevNorm_rpow_le_sum {q : ℝ} (hq : 2 ≤ q) (β : ℝ) {N : ℕ} (u
             rw [← Real.rpow_add hlam_pos]
     rwa [hL, hR] at hmul
 
-/-! ### 4. Conditional Gaussian Noise and Lemma 3.1 (`\label{lm-ou}`, eq. (3.2) `\label{err-ou}`) -/
+/-! ### 4. Conditional Gaussian Noise and Lemma 3.1 (eq. (3.2)) -/
 
 /-- Stopped partial-sum martingale process on mode $n \in \mathrm{Fin}\,N$ associated with the
 discrete stochastic convolution $W^N_j$ at horizon $j \in \mathbb{N}$ (Lemma 3.1 proof,
@@ -524,10 +516,9 @@ theorem gaussianMomentBoundConst_pos (q : ℝ) : 0 < gaussianMomentBoundConst q 
     exact_mod_cast Nat.doubleFactorial_pos (2 * Nat.ceil (q / 2) - 1)
   exact Real.rpow_pos_of_pos hdf_pos _
 
-/-- Explicit uniform constant $C(q, \beta, K_6) > 0$ in Lemma 3.1 (`\label{lm-ou}`, eq. (3.2)
-`\label{err-ou}`), depending only on $q, \beta, K_6$ and constructed from
-`MeasureTheory.discreteBdgConst`, `gaussianMomentBoundConst`, and
-$\sum_{n=0}^\infty \lambda_n^{\beta - 1}$. -/
+/-- Explicit uniform constant $C(q, \beta, K_6) > 0$ in Lemma 3.1 (eq. (3.2)), depending only on
+$q, \beta, K_6$ and constructed from `MeasureTheory.discreteBdgConst`, `gaussianMomentBoundConst`,
+and $\sum_{n=0}^\infty \lambda_n^{\beta - 1}$. -/
 noncomputable def stochConvUniformConst (q β K₆ : ℝ) : ℝ :=
   discreteBdgConst q * gaussianMomentBoundConst q *
     (((1 / 2) * (K₆ ^ 2 + 1) * ∑' n : ℕ, (dirichletEigenvalue n) ^ (β - 1)) ^ (q / 2))
@@ -1164,9 +1155,8 @@ private lemma integral_quadraticVariation_stochConvModeProcess_rpow_le
     (mul_nonneg hgm_pos.le (Real.rpow_nonneg (mul_nonneg hτK_nn hsum_nn) _))).mp hrpow_le
 
 /-- Mean-square fractional Sobolev bound for the discrete stochastic convolution $W^N_j$ ($q = 2$
-case of Lemma 3.1, lines 441–449): under condition (2.11) (`\label{g-bou}`,
-`HasBoundedDiffusion g K₆`) and conditional Gaussian noise (`IsCondGaussianNoise`), for
-$\beta < 1 / 2$ and $\tau > 0$,
+case of Lemma 3.1, lines 441–449): under condition (2.11) (`HasBoundedDiffusion g K₆`) and
+conditional Gaussian noise (`IsCondGaussianNoise`), for $\beta < 1 / 2$ and $\tau > 0$,
 $\mathbb{E}[\|W^N_j\|_\beta^2] \le \frac{1}{2} K_6^2 \sum_{n=0}^\infty \lambda_n^{\beta - 1}$. -/
 theorem integral_sobolevNormSq_discreteStochConv_le {Ω : Type*} {m0 : MeasurableSpace Ω}
     {μ : Measure Ω} [IsProbabilityMeasure μ] {ℱ : Filtration ℕ m0}
@@ -1230,11 +1220,11 @@ theorem integral_sobolevNormSq_discreteStochConv_le {Ω : Type*} {m0 : Measurabl
         mul_le_mul_of_nonneg_left hsum (sq_nonneg K₆)
     _ = (1 / 2) * K₆ ^ 2 * ∑' n : ℕ, (dirichletEigenvalue n) ^ (β - 1) := by ring
 
-/-- **Lemma 3.1** (`\label{lm-ou}`, eq. (3.2) `\label{err-ou}`): uniform $q$-th moment bound for
+/-- **Lemma 3.1** (eq. (3.2)): uniform $q$-th moment bound for
 the discrete stochastic convolution $W^N_j$ in fractional Sobolev space $\dot H^\beta(0, 1)$ for
-all $q \ge 2$ and $\beta < 1 / 2$ under condition (2.11) (`\label{g-bou}`,
-`HasBoundedDiffusion g K₆`) and conditional Gaussian noise (`IsCondGaussianNoise`), proved via the
-discrete-time upper Burkholder–Davis–Gundy inequality
+all $q \ge 2$ and $\beta < 1 / 2$ under condition (2.11) (`HasBoundedDiffusion g K₆`) and
+conditional Gaussian noise (`IsCondGaussianNoise`), proved via the discrete-time upper
+Burkholder–Davis–Gundy inequality
 (`MeasureTheory.Martingale.integral_abs_rpow_le_quadraticVariation`) and the Minkowski $L^{q/2}$
 quadratic-variation estimate. -/
 theorem uniform_moment_bound_discreteStochConv {Ω : Type*} {m0 : MeasurableSpace Ω}
@@ -1319,8 +1309,21 @@ theorem uniform_moment_bound_discreteStochConv {Ω : Type*} {m0 : MeasurableSpac
       (integrable_finsetSum _ fun n _ ↦
         (hmode_int n).const_mul ((dirichletEigenvalue n.1) ^ (β - 1 + q / 2))).const_mul
         (S ^ (q / 2 - 1))
-    have hmono := integral_le_of_nonneg_of_le
-      (fun ω ↦ Real.rpow_nonneg (sobolevNorm_nonneg β _) q) hrhs_int fun ω ↦
+    have hsob_cont : Continuous (fun u : GalerkinSpace N ↦ (sobolevNorm β u) ^ q) := by
+      simp_rw [sobolevNorm_def, sobolevNormSq_def]
+      exact (Continuous.sqrt (continuous_finsetSum Finset.univ fun k _ ↦
+        continuous_const.mul ((PiLp.continuous_apply 2 (fun _ : Fin N ↦ ℝ) k).pow 2))).rpow_const
+        fun _ ↦ Or.inr hq0.le
+    have hsob_asm : AEStronglyMeasurable
+        (fun ω ↦ (sobolevNorm β (discreteStochConv τ (fun k ↦ η k ω) j)) ^ q) μ :=
+      hsob_cont.comp_aestronglyMeasurable
+        (stronglyMeasurable_discreteStochConv hnoise j).aestronglyMeasurable
+    have hsob_int : Integrable
+        (fun ω ↦ (sobolevNorm β (discreteStochConv τ (fun k ↦ η k ω) j)) ^ q) μ :=
+      hrhs_int.mono' hsob_asm (Eventually.of_forall fun ω ↦ by
+        rw [Real.norm_of_nonneg (Real.rpow_nonneg (sobolevNorm_nonneg β _) q)]
+        exact sobolevNorm_rpow_le_sum hq β (discreteStochConv τ (fun k ↦ η k ω) j))
+    have hmono := integral_mono hsob_int hrhs_int fun ω ↦
       sobolevNorm_rpow_le_sum hq β (discreteStochConv τ (fun k ↦ η k ω) j)
     rw [integral_const_mul, integral_finsetSum _ fun n _ ↦
       (hmode_int n).const_mul ((dirichletEigenvalue n.1) ^ (β - 1 + q / 2))] at hmono
@@ -1392,11 +1395,11 @@ theorem integral_spatialLqNormPow_discreteStochConv_le {Ω : Type*} {m0 : Measur
     ∫ ω, spatialLqNormPow q (discreteStochConv τ (fun k ↦ η k ω) j) ∂μ ≤
       (2 * (N : ℝ)) ^ (q / 2) * stochConvUniformConst q 0 K₆ := by
   have hq0 : 0 ≤ q := by linarith
+  have hlhs_int :=
+    integrable_spatialLqNormPow_discreteStochConv hg hbou hτ.le (by linarith : 0 < q) hnoise j
   have hsob_int :=
     integrable_sobolevNorm_zero_rpow_discreteStochConv hg hbou hτ.le (by linarith : 0 < q) hnoise j
-  have hmono := integral_le_of_nonneg_of_le
-    (fun ω ↦ spatialLqNormPow_nonneg q _)
-    (hsob_int.const_mul ((2 * (N : ℝ)) ^ (q / 2)))
+  have hmono := integral_mono hlhs_int (hsob_int.const_mul ((2 * (N : ℝ)) ^ (q / 2)))
     fun ω ↦ spatialLqNormPow_le_sobolevNorm_zero_exp_rpow hq0 _
   rw [integral_const_mul] at hmono
   have hsob := (uniform_moment_bound_discreteStochConv hg hbou hq

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuri Ashrafyan, Diogo Gomes, "A
-   Fully-discrete Semi-Lagrangian scheme for a price formation MFG model", arXiv:2403.02785 (v1),
+   Fully-discrete Semi-Lagrangian scheme for a price formation MFG model", arXiv:2403.02785 (v2),
    https://arxiv.org/abs/2403.02785. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 
 This module formalizes uniform spatial/temporal quadrature convergence and the componentwise
 consistency of the Hamilton–Jacobi, balance, and smooth-tested Fokker–Planck discrete operators
-for Section 7.2 of `arXiv:2403.02785v1` under standard Lean axioms:
+for Section 7.2 of `arXiv:2403.02785v2` under standard Lean axioms:
 
 * `uniform_discreteHJRes_consistency_on_compact`, `abs_discreteHJRes_div_le_linear`,
   `tendsto_discreteHJRes_smooth_pairing`: Hamilton–Jacobi residual consistency and linear growth.

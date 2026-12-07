@@ -1,14 +1,16 @@
-# Splitting of Homotopy Idempotents Revisited (`arXiv:2408.02785v1`)
+# Splitting of Homotopy Idempotents Revisited (`arXiv:2408.02785v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Jerzy Dydak, *Splitting of homotopy idempotents revisited*
-(`arXiv:2408.02785v1`, 2024).
+(`arXiv:2408.02785v2`, 2024).
 
 ## Source & Attribution
 
 - **Title**: *Splitting of homotopy idempotents revisited*
 - **Author(s)**: Jerzy Dydak
 - **Copyright**: Copyright © 2024 Jerzy Dydak (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2408.02785 (`arXiv:2408.02785v1`); arXiv math.GT (2024)
+- **Source**: https://arxiv.org/abs/2408.02785 (`arXiv:2408.02785v2`); arXiv math.GT (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -16,7 +18,7 @@ Lean 4 formalization of Jerzy Dydak, *Splitting of homotopy idempotents revisite
 ## Scope
 
 - Every compiled definition, lemma, proposition, theorem, corollary, exercise, and conjecture/question
-  statement in Sections 1–6 of `main.tex` (`arXiv:2408.02785v1`) is
+  statement in Sections 1–6 of `main.tex` (`arXiv:2408.02785v2`) is
   formalized under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 - Four local mathematical discrepancies in the compiled preprint (printed exponents in Lemma 3.4
   and Corollary 3.5, the printed equivalence relation in Section 6, and ambient vs. subspace
@@ -71,13 +73,13 @@ Entry point: `Papers/arxiv_2408_02785.lean` (`Papers.arxiv_2408_02785`).
 
 ## Formalization Notes
 
-During formalization of `main.tex` (`arXiv:2408.02785v1`), four
+During formalization of `main.tex` (`arXiv:2408.02785v2`), four
 local printed discrepancies were identified, formally disproved on canonical carriers under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), and sharply repaired. Every
 downstream claim in Sections 3–6, including Corollary 3.6, Lemma 3.7, Lemmas 4.1–4.2, Theorem 5.3,
 Corollary 5.6, and the Section 6 isomorphism theorems, holds under the repaired statements.
 
-1. **Printed exponent in Lemma 3.4 (`\label{GeneralConjugation}`, `main.tex:273–290`, `arXiv:2408.02785v1`)**:
+1. **Printed exponent in Lemma 3.4 (`\label{GeneralConjugation}`, `main.tex:273–290`, `arXiv:2408.02785v2`)**:
    Given a group endomorphism $f : G \to G$ with $f^2(x) = x_0^{-1} f(x) x_0$ and
    $x_i = f^i(x_0)$, Lemma 3.4 prints $x_i^{-1} f^m(x) x_i = f^{m+i+1}(x)$ for $m > i$. Applying
    $f$ to the inductive hypothesis $x_i^{-1} f^m(x) x_i = f^{m+1}(x)$ gives
@@ -92,7 +94,7 @@ Corollary 5.6, and the Section 6 isomorphism theorems, holds under the repaired 
    - **Sharp repair**: $x_i^{-1} f^m(x) x_i = f^{m+1}(x)$ for all $i < m$, proved in
      `Papers.arxiv_2408_02785.generalConjugation`.
 
-2. **Printed exponent in Corollary 3.5 (`\label{SuperConjugation}`, `main.tex:292–303`, `arXiv:2408.02785v1`)**:
+2. **Printed exponent in Corollary 3.5 (`\label{SuperConjugation}`, `main.tex:292–303`, `arXiv:2408.02785v2`)**:
    Inheriting the exponent from Lemma 3.4, Corollary 3.5 prints
    $x_i^{-k} f^m(x) x_i^k = f^{m+(i+1)k}(x)$ for $m > i$ and $k \ge 1$. Iterating the repaired
    Lemma 3.4 $k$ times increases the exponent by $1$ at each step, yielding $f^{m+k}(x)$.
@@ -107,7 +109,7 @@ Corollary 5.6, and the Section 6 isomorphism theorems, holds under the repaired 
      `Papers.arxiv_2408_02785.basicIdempotentResult` and
      `Papers.arxiv_2408_02785.t1HellerFreyd` hold verbatim.
 
-3. **Printed homotopy relation in Section 6 (`main.tex:495–503` and `main.tex:532–541`, `arXiv:2408.02785v1`)**:
+3. **Printed homotopy relation in Section 6 (`main.tex:495–503` and `main.tex:532–541`, `arXiv:2408.02785v2`)**:
    In the definition of $\pi_1(X, A)$, two maps $a, b : (I, \partial I) \to (X, A)$ are declared
    homotopic when there exist paths $u, v$ in $A$ joining $a(1)$ to $b(0)$ and $b(1)$ to $a(1)$
    such that $a * u * b * v$ is homotopic to $a$ relative to endpoints (and similarly for
@@ -126,7 +128,7 @@ Corollary 5.6, and the Section 6 isomorphism theorems, holds under the repaired 
      homotopy of maps $(I^n, \partial I^n) \to (X, A)$
      (`Papers.arxiv_2408_02785.FreeRelCube.RelHomotopic`) for $n \ge 2$.
 
-4. **Ambient vs. subspace sphere connectivity in the definition of $\pi_n(X, A)$ (`main.tex:532–541`, `arXiv:2408.02785v1`)**:
+4. **Ambient vs. subspace sphere connectivity in the definition of $\pi_n(X, A)$ (`main.tex:532–541`, `arXiv:2408.02785v2`)**:
    For $n > 1$, the definition of $\pi_n(X, A)$ assumes only that $A \subseteq X$ is non-empty
    and path-connected and that every continuous map $S^k \to A$ ($k \le n$) is null-homotopic in
    $X$, and then asserts (Exercise 6.10, `main.tex:551–554`) that

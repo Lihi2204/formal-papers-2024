@@ -1,5 +1,7 @@
 # Coordinate Descent Methods Beyond Smoothness and Separability (`arXiv:2401.04640`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All references below refer to the compiled source `Revision1-COAP.tex` (`arXiv:2401.04640v1`). Each discrepancy below has a compiling counterexample on genuine Euclidean carriers (`Euc n`) in `Papers/arxiv_2401_04640/Errata.lean` satisfying all stated standing assumptions, paired with the sharp repaired formalization.

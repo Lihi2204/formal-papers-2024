@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tvrtko Tadić, Cassiano Becker, Jennifer
    Neville, "Node Similarities under Random Projections: Limits and Pathological Cases",
-   arXiv:2404.10148 (v1), https://arxiv.org/abs/2404.10148. Original paper copyright (c) 2024
+   arXiv:2404.10148 (v2), https://arxiv.org/abs/2404.10148. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,7 +26,7 @@ import TauCeti.Probability.Distributions.Gaussian.Affine
 
 Formalizes Section 3 (`paper_main_part.tex:415-527`) and Appendix §B.2
 (`paper_appendix.tex:1488-1546`) of *Node Similarities under Random Projections: Limits and
-Pathological Cases* (`arXiv:2404.10148v1`) under standard Lean axioms. (Sharpness refutations on
+Pathological Cases* (`arXiv:2404.10148v2`) under standard Lean axioms. (Sharpness refutations on
 `K_{1,q} ⊔ K_2` and the joint non-vacuity witness live in `RankingCounterexamples.lean`.)
 
 ## Main declarations

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hong Sheng Tan, "Optimal Cosine Polynomials
-   for Riemann Zeta Zero-Free Region", arXiv:2411.01385v1, https://arxiv.org/abs/2411.01385v1.
+   for Riemann Zeta Zero-Free Region", arXiv:2411.01385v2, https://arxiv.org/abs/2411.01385v2.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -46,22 +46,22 @@ inequalities used to compare candidate polynomials.
 
 ## Source correspondence
 
-* `arXiv:2411.01385v1`, Section 2.1 (`\label{th2.1}`, lines 217--234):
+* `arXiv:2411.01385v2`, Section 2.1 (`\label{th2.1}`, lines 217--234):
   `cosineMin_lt_cosineCoeff_zero`.
-* `arXiv:2411.01385v1`, Section 2.1 (`\label{th2.2}`, lines 236--262):
+* `arXiv:2411.01385v2`, Section 2.1 (`\label{th2.2}`, lines 236--262):
   `sub_cosineMin_mem_cosinePolySet`, `vFunctional_sub_cosineMin_lt`,
   `sub_cosineMin_mem_and_vFunctional_lt`.
-* `arXiv:2411.01385v1`, Section 2.1 (`\label{th2.3}`, lines 264--293):
+* `arXiv:2411.01385v2`, Section 2.1 (`\label{th2.3}`, lines 264--293):
   `exists_root_and_pi_or_even_rootMultiplicity`.
-* `arXiv:2411.01385v1`, Section 2.1 (`\label{th2.4}`, lines 298--343):
+* `arXiv:2411.01385v2`, Section 2.1 (`\label{th2.4}`, lines 298--343):
   `mul_cos_add_one_add_const_mem_cosinePolySet_iff`, `vFunctional_mul_cos_add_one_lt`.
-* `arXiv:2411.01385v1`, Section 2.1 (`\label{th2.5}`, lines 346--383):
+* `arXiv:2411.01385v2`, Section 2.1 (`\label{th2.5}`, lines 346--383):
   `exists_hasDoubleCosineRoot_vFunctional_lt`, `VConst_eq_sInf_cosinePolyZeroSet`.
-* `arXiv:2411.01385v1`, Section 2.3 and Appendix A (`\label{th2.9}`, lines 521--530,
+* `arXiv:2411.01385v2`, Section 2.3 and Appendix A (`\label{th2.9}`, lines 521--530,
   2154--2171): `div_lt_add_div_add`.
-* `arXiv:2411.01385v1`, Section 2.3 and Appendix A (`\label{th2.10}`, lines 532--541,
+* `arXiv:2411.01385v2`, Section 2.3 and Appendix A (`\label{th2.10}`, lines 532--541,
   2174--2191): `lt_add_div_add_of_lt_div`.
-* `arXiv:2411.01385v1`, Section 2.3 and Appendix A (`\label{th2.11}`, lines 543--549, 2193--2211):
+* `arXiv:2411.01385v2`, Section 2.3 and Appendix A (`\label{th2.11}`, lines 543--549, 2193--2211):
   `sqrt_mul_add_sqrt_mul_le`, `sqrt_mul_add_sqrt_mul_eq_iff`, `sqrt_mul_add_sqrt_mul_lt_of_ne`.
 
 ## Formalization Notes

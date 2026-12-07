@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mark Skandera, Daniel Soskin, "Permanental
    Inequalities for Totally Positive Matrices", arXiv:2406.00963,
-   https://arxiv.org/abs/2406.00963v2, DOI: https://doi.org/10.37236/13098. Original paper
+   https://arxiv.org/abs/2406.00963v1, DOI: https://doi.org/10.37236/13098. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ partial order `\leq_T` on monic monomials in `\mathbb{Z}[x]`, Lemma 2.5 (`\label
 comparability under `\leq_T` implies identical row and column multiset marginals), and
 Proposition 3.2 (`\label{p:perminmax}`, diagonal lower and `n!`-scaled upper bounds on the
 permanent of a totally nonnegative matrix, together with generalized submatrix and polynomial
-counterparts) from `arXiv:2406.00963` (`arXiv:2406.00963v2`).
+counterparts) from `arXiv:2406.00963` (`arXiv:2406.00963v1`).
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ counterparts) from `arXiv:2406.00963` (`arXiv:2406.00963v2`).
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2406.00963v2`):
+* `main.tex` (`arXiv:2406.00963v1`):
   - `\label{t:DGS}` (Theorem 2.4, lines 1341–1347) -> `diagPermMonomial`,
     `permMonomial_sub_mul_swap`, `isTotallyNonnegPoly_permMonomial_sub_of_bruhatLE`,
     `isTotallyNonnegPoly_diagPermMonomial_sub_iff`
@@ -64,7 +64,7 @@ counterparts) from `arXiv:2406.00963` (`arXiv:2406.00963v2`).
 ## Formalization Notes
 
 * In the proof prose of Proposition 3.2 (`\label{p:perminmax}`, `main.tex` lines 1707–1708,
-  `arXiv:2406.00963v2`), `$a_{1, w_1} \cdots a_{n, w_n} > 0$` should read `$\geq 0$` (since `$A$`
+  `arXiv:2406.00963v1`), `$a_{1, w_1} \cdots a_{n, w_n} > 0$` should read `$\geq 0$` (since `$A$`
   is totally nonnegative, so entries may vanish), and `$a_{1,1} \cdots a_{n,n} \leq
   a_{1, w_1} \cdots a_{n, w_n}$` has a reversed inequality sign
   (`erratum_prop32_proof_ineq_reversed` exhibits a totally positive `2 × 2` matrix refuting it for

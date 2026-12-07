@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tom de Jong, Martín Hötzel Escardó,
-   "Continuous and algebraic domains in univalent foundations", arXiv:2407.06956,
+   "Continuous and algebraic domains in univalent foundations", arXiv:2407.06956v5,
    https://arxiv.org/abs/2407.06956, DOI: https://doi.org/10.1016/j.jpaa.2025.108072. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -17,76 +17,76 @@ public import Mathlib.SetTheory.Ordinal.Family
 /-!
 # Small Bases and Small Compact Bases (Section 7)
 
-Formalization of Section 7 (`\label{sec:small-bases}`, lines 2703–3342) of
+Formalization of Section 7 (lines 2703–3342) of
 Tom de Jong and Martín Hötzel Escardó, *Continuous and algebraic domains in univalent foundations*
-(`submission.tex`, `arXiv:2407.06956`).
+(`submission.tex`, `arXiv:2407.06956v5`).
 
 ## Main declarations
 
-- **Small bases and continuity** (Sec. 7.1, ll. 2739–2919): `SmallBasis`, `SmallBasis.ddset`,
-  `SmallBasis.ddsetFam`, `SmallBasis.ddsetSmall` (`\label{tacitly-use-small-basis}`),
+- **Small bases and continuity** (Sec. 7, ll. 2739–2919): `SmallBasis`, `SmallBasis.ddset`,
+  `SmallBasis.ddsetFam`, `SmallBasis.ddsetSmall` (Remark 7.2),
   `HasSmallBasisTrunc`, `HasSmallBasis`, `SmallBasis.toContinuityData`,
-  `HasSmallBasis.isContinuous` (`\label{structural-continuity-if-small-basis}`),
-  `SmallBasis.le_iff_wayBelow` (`\label{below-in-terms-of-way-below-basis}`),
+  `HasSmallBasis.isContinuous` (Lemma 7.3),
+  `SmallBasis.le_iff_wayBelow` (Lemma 7.4),
   `SmallBasis.toLocalSmall`, `SmallBasis.toWayBelowSmall`, `HasSmallBasis.locallySmall`,
-  `HasSmallBasis.wayBelowSmall` (`\label{locally-small-if-small-basis}`),
+  `HasSmallBasis.wayBelowSmall` (Proposition 7.5),
   `SmallBasis.nullary_interpolation`, `SmallBasis.unary_interpolation`,
   `SmallBasis.binary_interpolation`, `SmallBasis.interpolation_basis`
-  (`\label{interpolation-basis}`), `subbasis_lemma` (`\label{subbasis-lemma}`),
+  (Lemma 7.6), `subbasis_lemma` (Lemma 7.7),
   `SmallBasis.ofRetract`, `HasSmallBasis.ofRetract`
-  (`\label{small-basis-closed-under-continuous-retracts}`), `SmallBasis.dcpoExp_locallySmall`,
-  `dcpoExp_locallySmall` (`\label{exponential-is-locally-small}`).
-- **Small compact bases** (Sec. 7.2, ll. 2921–2992): `SmallCompactBasis`,
+  (Theorem 7.8), `SmallBasis.dcpoExpLocallySmall`,
+  `dcpoExp_locallySmall` (Proposition 7.9).
+- **Small compact bases** (Sec. 7.1, ll. 2921–2992): `SmallCompactBasis`,
   `SmallCompactBasis.dset`, `SmallCompactBasis.dsetFam`, `HasSmallCompactBasisTrunc`,
   `HasSmallCompactBasis`, `SmallCompactBasis.toAlgebraicityData`,
-  `HasSmallCompactBasis.isAlgebraic` (`\label{structural-algebraicity-if-small-compact-basis}`),
+  `HasSmallCompactBasis.isAlgebraic` (Lemma 7.12),
   `SmallCompactBasis.toSmallBasis`, `SmallBasis.toSmallCompactBasis`,
-  `smallCompactBasis_iff_smallBasis_and_compact` (`\label{small-and-compact-basis}`),
+  `smallCompactBasis_iff_smallBasis_and_compact` (Lemma 7.13),
   `SmallCompactBasis.exists_eq_of_isCompact`
-  (`\label{small-compact-basis-contains-all-compact-elements}`), `SmallCompactBasis.ofIso`.
-- **Concrete examples** (Sec. 7.3, ll. 2994–3186): `omegaDCPO_smallCompactBasis`,
-  `omegaBasis_dense` (`\label{Omega-small-compact-basis}`), `liftingDCPO_smallCompactBasis`,
-  `liftingBasis_dense` (`\label{lifting-has-small-compact-basis}`),
-  `powersetDCPO_smallCompactBasis` (`\label{powerset-small-compact-basis}`),
+  (Proposition 7.14), `SmallCompactBasis.ofIso`.
+- **Concrete examples** (Sec. 7.2, ll. 2994–3186): `omegaDCPOSmallCompactBasis`,
+  `omegaBasis_dense` (Example 7.15), `liftingDCPOSmallCompactBasis`,
+  `liftingBasis_dense` (Example 7.16),
+  `powersetDCPOSmallCompactBasis` (Example 7.17),
   `hasSmallCompactBasis_lifting_iff_isSmall`, `hasSmallBasis_lifting_iff_isSmall`,
   `all_lifting_hasSmallBasis_iff_propositionalResizing`
-  (`\label{lifting-structurally-algebraic-but-no-small-basis}`), `ordinalPoset`, `ordinalDCPO`,
-  `ordinal_succ_isCompact`, `ordinal_isSup_succ_lt`, `ordinalDCPO_algebraicityData`,
+  (Example 7.18), `ordinalPoset`, `ordinalDCPO`,
+  `ordinal_succ_isCompact`, `ordinal_isSup_succ_lt`, `ordinalDCPOAlgebraicityData`,
   `ordinalDCPO_isAlgebraic`, `ordinalDCPO_no_smallBasis`, `ordinalDCPO_not_hasSmallBasis`,
   `ordinalDCPO_not_hasSmallCompactBasis`
-  (`\label{ordinals-structurally-continuous-but-no-small-basis}`).
+  (Example 7.19).
 - **Canonical basis of compact elements** (Sec. 7.3, ll. 3188–3341): `CompactElements`,
   `CompactBelow`, `algebraic_dirSup_of_compactBelow`
-  (`\label{dir-sup-of-compact-elts-below}`), `SmallCompactBasis.compactElementsSmall`,
+  (Lemma 7.20), `SmallCompactBasis.compactElementsSmall`,
   `HasSmallCompactBasis.compactElementsSmall`,
-  `compactElementsSmall_of_hasSmallCompactBasisTrunc` (`\label{K-is-small'}`),
-  `canonicalSmallCompactBasis`, `smallCompactBasis_of_hasSmallCompactBasisTrunc`,
-  `smallCompactBasis_idx_equiv_compactElements`, `smallCompactBasis_biimpl_trunc`,
+  `compactElementsSmallOfHasSmallCompactBasisTrunc` (Lemma 7.21),
+  `canonicalSmallCompactBasis`, `smallCompactBasisOfHasSmallCompactBasisTrunc`,
+  `smallCompactBasisIdxEquivCompactElements`, `smallCompactBasisBiimplTrunc`,
   `hasSmallCompactBasis_iff_algebraic_and_compactElementsSmall`,
   `smallCompactBasis_not_isProp_example`, `listToPowerset_not_injective_example`.
 
 ## Source correspondence
 
-- Section 7.1 (ll. 2739–2919): `SmallBasis`, `\label{tacitly-use-small-basis}`,
-  `\label{structural-continuity-if-small-basis}`, `\label{below-in-terms-of-way-below-basis}`,
-  `\label{locally-small-if-small-basis}`, `\label{interpolation-basis}`, `\label{subbasis-lemma}`,
-  `\label{small-basis-closed-under-continuous-retracts}`, `\label{exponential-is-locally-small}`.
-- Section 7.2 (`\label{sec:small-compact-bases}`, ll. 2921–2992): `SmallCompactBasis`,
-  `\label{structural-algebraicity-if-small-compact-basis}`, `\label{small-and-compact-basis}`,
-  `\label{small-compact-basis-contains-all-compact-elements}`.
-- Section 7.3 (`\label{sec:algebraic-examples}`, ll. 2994–3186):
-  `\label{Omega-small-compact-basis}`, `\label{lifting-has-small-compact-basis}`,
-  `\label{powerset-small-compact-basis}`,
-  `\label{lifting-structurally-algebraic-but-no-small-basis}`,
-  `\label{ordinals-structurally-continuous-but-no-small-basis}`.
-- Section 7.4 (`\label{sec:basis-of-compact-elements}`, ll. 3188–3341):
-  `\label{dir-sup-of-compact-elts-below}`, `\label{K-is-small'}`, canonical basis proposition
+- Section 7 (ll. 2739–2919): `SmallBasis`, Remark 7.2,
+  Lemma 7.3, Lemma 7.4,
+  Proposition 7.5, Lemma 7.6, Lemma 7.7,
+  Theorem 7.8, Proposition 7.9.
+- Section 7.1 (ll. 2921–2992): `SmallCompactBasis`,
+  Lemma 7.12, Lemma 7.13,
+  Proposition 7.14.
+- Section 7.2 (ll. 2994–3186):
+  Example 7.15, Example 7.16,
+  Example 7.17,
+  Example 7.18,
+  Example 7.19.
+- Section 7.3 (ll. 3188–3341):
+  Lemma 7.20, Lemma 7.21, canonical basis proposition
   (ll. 3298–3312), and non-proposition/non-embedding remarks (ll. 3314–3337).
 -/
 
 namespace Papers.arxiv_2407_06956
 
-@[expose] public section
+public section
 
 universe v u t u' t' u''
 
@@ -117,7 +117,7 @@ theorem isCompact_wayBelow_iff_le {D : DCPO.{v, u, t}} {c x : D.carrier}
     (hc : IsCompact D c) : WayBelow D c x ↔ D.Le c x :=
   ⟨le_of_wayBelow, fun hcx ↦ le_wayBelow_le (D.le_refl c) ((isCompact_iff D c).mp hc) hcx⟩
 
-/-! ### Section 7.1: Small bases (ll. 2739–2919) -/
+/-! ### Section 7: Small bases (ll. 2739–2919) -/
 
 /-- Definition (Sec. 7, ll. 2739–2752): a *small basis* for a `v`-dcpo `D` consists of an index
 type `idx : Type v` and map `toFun : idx → D.carrier` such that for each `x`, the family
@@ -139,10 +139,12 @@ structure SmallBasis (D : DCPO.{v, u, t}) : Type (max (v + 1) u) where
   wayBelowSmall : ∀ (x : D.carrier) (b : idx), IsSmall.{0, v} (PLift (WayBelow D (toFun b) x))
 
 /-- The index type `↓ₓ_β x := Σ b : β.idx, PLift (WayBelow D (β.toFun b) x)` in `Type v`. -/
+@[expose]
 def SmallBasis.ddset {D : DCPO.{v, u, t}} (β : SmallBasis D) (x : D.carrier) : Type v :=
   Σ b : β.idx, PLift (WayBelow D (β.toFun b) x)
 
 /-- Canonical family `β.ddset x → D.carrier` induced by `β`. -/
+@[expose]
 def SmallBasis.ddsetFam {D : DCPO.{v, u, t}} (β : SmallBasis D) (x : D.carrier) :
     β.ddset x → D.carrier :=
   fun p ↦ β.toFun p.1
@@ -165,8 +167,9 @@ theorem SmallBasis.sup_eq {D : DCPO.{v, u, t}} (β : SmallBasis D) (x : D.carrie
     D.sup (β.ddsetFam x) (β.isDirected x) = x :=
   isSupremum_unique D.toPoset (D.isSup_sup _ _) (β.isSup x)
 
-/-- Remark `\label{tacitly-use-small-basis}` (ll. 2758–2767): `β.ddset x` is explicitly `v`-small
+/-- Remark 7.2 (ll. 2758–2767): `β.ddset x` is explicitly `v`-small
 via `β.wayBelowSmall`. -/
+@[expose]
 def SmallBasis.ddsetSmall {D : DCPO.{v, u, t}} (β : SmallBasis D) (x : D.carrier) :
     IsSmall.{v, v} (β.ddset x) :=
   IsSmall.sigma (IsSmall.self β.idx) (fun b ↦ β.wayBelowSmall x b)
@@ -184,31 +187,34 @@ theorem SmallBasis.ddsetSmall_isSup {D : DCPO.{v, u, t}} (β : SmallBasis D) (x 
     (fun p ↦ by simp only [Equiv.apply_symm_apply]) (β.isSup x)
 
 /-- Truncated `Type`-valued witness `‖SmallBasis D‖`. -/
+@[expose]
 def HasSmallBasisTrunc (D : DCPO.{v, u, t}) : Type (max (v + 1) u) :=
   PropTrunc (SmallBasis D)
 
 theorem hasSmallBasisTrunc_isProp (D : DCPO.{v, u, t}) : IsProp (HasSmallBasisTrunc D) :=
-  PropTrunc.isProp _
+  PropTrunc.isProp (SmallBasis D)
 
 /-- Predicate asserting that `D` has an unspecified small basis
 (`Nonempty (PropTrunc (SmallBasis D))`). -/
+@[expose]
 def HasSmallBasis (D : DCPO.{v, u, t}) : Prop :=
   Nonempty (HasSmallBasisTrunc D)
 
 theorem hasSmallBasis_iff_trunc (D : DCPO.{v, u, t}) :
-    HasSmallBasis D ↔ Nonempty (HasSmallBasisTrunc D) := Iff.rfl
+    HasSmallBasis D ↔ Nonempty (HasSmallBasisTrunc D) := ⟨fun h ↦ h, fun h ↦ h⟩
 
 theorem hasSmallBasis_iff_nonempty (D : DCPO.{v, u, t}) :
-    HasSmallBasis D ↔ Nonempty (SmallBasis D) := propTrunc_iff_nonempty
+    HasSmallBasis D ↔ Nonempty (SmallBasis D) := propTrunc_iff_nonempty (X := SmallBasis D)
 
 theorem hasSmallBasis_isProp (D : DCPO.{v, u, t}) : IsProp (HasSmallBasis D) :=
-  isProp_of_prop _
+  isProp_of_prop (HasSmallBasis D)
 
 /-- Explicit small basis yields `HasSmallBasis`. -/
 theorem SmallBasis.hasSmallBasis {D : DCPO.{v, u, t}} (β : SmallBasis D) : HasSmallBasis D :=
   (hasSmallBasis_iff_nonempty D).mpr ⟨β⟩
 
 /-- Approximating directed family `β.approxFam x` in `IndFam.{v} D.toPoset.toPreorder`. -/
+@[expose]
 def SmallBasis.approxFam {D : DCPO.{v, u, t}} (β : SmallBasis D) (x : D.carrier) :
     IndFam.{v} D.toPoset.toPreorder :=
   IndFam.ofDirected (β.ddsetFam x) (β.isDirected x)
@@ -224,18 +230,19 @@ theorem SmallBasis.approximates {D : DCPO.{v, u, t}} (β : SmallBasis D) (x : D.
     Approximates D x (β.approxFam x) :=
   ⟨(indSupMap_eq_sup D (β.approxFam x)).trans (β.sup_eq x), fun p ↦ p.2.down⟩
 
-/-- Lemma `\label{structural-continuity-if-small-basis}` (Sec. 7.1, ll. 2769–2778):
+/-- Lemma 7.3 (Sec. 7, ll. 2769–2778):
 a small basis equips `D` with continuity data. -/
+@[expose]
 def SmallBasis.toContinuityData {D : DCPO.{v, u, t}} (β : SmallBasis D) : ContinuityData D :=
   fun x ↦ ⟨β.approxFam x, PLift.up (β.approximates x)⟩
 
-/-- Lemma `\label{structural-continuity-if-small-basis}`: a dcpo with an unspecified small basis
+/-- Lemma 7.3: a dcpo with an unspecified small basis
 is continuous. -/
 theorem HasSmallBasis.isContinuous {D : DCPO.{v, u, t}} (h : HasSmallBasis D) : IsContinuous D := by
   rcases (hasSmallBasis_iff_nonempty D).mp h with ⟨β⟩
   exact β.toContinuityData.isContinuous
 
-/-- Lemma `\label{below-in-terms-of-way-below-basis}` (Sec. 7.1, ll. 2780–2793):
+/-- Lemma 7.4 (Sec. 7, ll. 2780–2793):
 `x ≤ y` iff every basis element way below `x` is way below `y`. -/
 theorem SmallBasis.le_iff_wayBelow {D : DCPO.{v, u, t}} (β : SmallBasis D) (x y : D.carrier) :
     D.Le x y ↔ ∀ b : β.idx, WayBelow D (β.toFun b) x → WayBelow D (β.toFun b) y := by
@@ -249,8 +256,9 @@ theorem SmallBasis.wayBelow_iff {D : DCPO.{v, u, t}} (β : SmallBasis D) (x y : 
   rw [continuityData_wayBelow_iff β.toContinuityData x y]
   exact ⟨fun ⟨⟨b, hby⟩, hle⟩ ↦ ⟨b, hby.down, hle⟩, fun ⟨b, hby, hle⟩ ↦ ⟨⟨b, PLift.up hby⟩, hle⟩⟩
 
-/-- Proposition `\label{locally-small-if-small-basis}` (Sec. 7.1, ll. 2795–2802), part 1:
+/-- Proposition 7.5 (Sec. 7, ll. 2795–2802), part 1:
 a dcpo with a small basis is locally small. -/
+@[expose]
 def SmallBasis.toLocalSmall {D : DCPO.{v, u, t}} (β : SmallBasis D) : LocalSmall D := fun x y ↦
   let T : Type v := (b : β.idx) → (β.wayBelowSmall x b).1 → (β.wayBelowSmall y b).1
   have hT_prop : IsProp T := isProp_pi fun _ ↦ isProp_pi fun _ ↦
@@ -262,10 +270,11 @@ def SmallBasis.toLocalSmall {D : DCPO.{v, u, t}} (β : SmallBasis D) : LocalSmal
       ((β.le_iff_wayBelow x y).mp (Omega.holdsOfWitness w) b ((β.wayBelowSmall x b).2 wx).down)),
     fun _ ↦ hT_prop _ _, fun _ ↦ D.toPoset.leWitness_isProp _ _ _ _⟩⟩
 
-/-- Proposition `\label{locally-small-if-small-basis}` (part 2): `WayBelow` is `v`-small. -/
+/-- Proposition 7.5 (part 2): `WayBelow` is `v`-small. -/
+@[expose]
 noncomputable def SmallBasis.toWayBelowSmall {D : DCPO.{v, u, t}} (β : SmallBasis D) :
     WayBelowSmall D :=
-  localSmall_to_wayBelowSmall_of_continuityData β.toContinuityData β.toLocalSmall
+  localSmallToWayBelowSmallOfContinuityData β.toContinuityData β.toLocalSmall
 
 /-- Unspecified small basis yields inhabited local smallness. -/
 theorem HasSmallBasis.locallySmall {D : DCPO.{v, u, t}} (h : HasSmallBasis D) :
@@ -277,13 +286,13 @@ theorem HasSmallBasis.wayBelowSmall {D : DCPO.{v, u, t}} (h : HasSmallBasis D) :
     Nonempty (WayBelowSmall D) :=
   let ⟨β⟩ := (hasSmallBasis_iff_nonempty D).mp h; ⟨β.toWayBelowSmall⟩
 
-/-- Lemma `\label{interpolation-basis}` (i) (l. 2815): nullary interpolation in `β`. -/
+/-- Lemma 7.6 (i) (l. 2815): nullary interpolation in `β`. -/
 theorem SmallBasis.nullary_interpolation {D : DCPO.{v, u, t}} (β : SmallBasis D)
     (x : D.carrier) : ∃ b : β.idx, WayBelow D (β.toFun b) x := by
   rcases (isDirected_iff D.toPoset).mp (β.isDirected x) with ⟨⟨p⟩, _⟩
   exact ⟨p.1, p.2.down⟩
 
-/-- Lemma `\label{interpolation-basis}` (ii) (ll. 2816–2817): unary interpolation in `β`. -/
+/-- Lemma 7.6 (ii) (ll. 2816–2817): unary interpolation in `β`. -/
 theorem SmallBasis.unary_interpolation {D : DCPO.{v, u, t}} (β : SmallBasis D)
     {x y : D.carrier} (hxy : WayBelow D x y) :
     ∃ b : β.idx, WayBelow D x (β.toFun b) ∧ WayBelow D (β.toFun b) y := by
@@ -291,7 +300,7 @@ theorem SmallBasis.unary_interpolation {D : DCPO.{v, u, t}} (β : SmallBasis D)
   rcases (β.wayBelow_iff d y).mp hdy with ⟨b, hby, hdb⟩
   exact ⟨b, le_wayBelow_le (D.le_refl x) hxd hdb, hby⟩
 
-/-- Lemma `\label{interpolation-basis}` (iii) (ll. 2818–2819): binary interpolation in `β`. -/
+/-- Lemma 7.6 (iii) (ll. 2818–2819): binary interpolation in `β`. -/
 theorem SmallBasis.binary_interpolation {D : DCPO.{v, u, t}} (β : SmallBasis D)
     {x y z : D.carrier} (hxz : WayBelow D x z) (hyz : WayBelow D y z) :
     ∃ b : β.idx, WayBelow D x (β.toFun b) ∧ WayBelow D y (β.toFun b) ∧
@@ -300,7 +309,7 @@ theorem SmallBasis.binary_interpolation {D : DCPO.{v, u, t}} (β : SmallBasis D)
   rcases (β.wayBelow_iff d z).mp hdz with ⟨b, hbz, hdb⟩
   exact ⟨b, le_wayBelow_le (D.le_refl x) hxd hdb, le_wayBelow_le (D.le_refl y) hyd hdb, hbz⟩
 
-/-- Lemma `\label{interpolation-basis}` (Sec. 7.1, ll. 2812–2821): nullary, unary, and binary
+/-- Lemma 7.6 (Sec. 7, ll. 2812–2821): nullary, unary, and binary
 interpolation in a small basis `β`. -/
 theorem SmallBasis.interpolation_basis {D : DCPO.{v, u, t}} (β : SmallBasis D) :
     (∀ x : D.carrier, ∃ b : β.idx, WayBelow D (β.toFun b) x) ∧
@@ -312,7 +321,7 @@ theorem SmallBasis.interpolation_basis {D : DCPO.{v, u, t}} (β : SmallBasis D) 
   ⟨β.nullary_interpolation, fun h ↦ β.unary_interpolation h,
    fun h₁ h₂ ↦ β.binary_interpolation h₁ h₂⟩
 
-/-- Lemma `\label{subbasis-lemma}` (Sec. 7.1, ll. 2832–2860):
+/-- Lemma 7.7 (Sec. 7, ll. 2832–2860):
 if `σ : I → Σ b : B, PLift (WayBelow D (β b) x)` (`I : Type v`) induces a directed family with
 supremum `x`, then the full family `Σ b : B, PLift (WayBelow D (β b) x)` is directed with
 supremum `x`. -/
@@ -337,13 +346,14 @@ theorem subbasis_lemma {D : DCPO.{v, u, t}} {B : Type u'} {I : Type v} (x : D.ca
     exact ⟨σ i, D.le_trans hi₁ h₁, D.le_trans hi₂ h₂⟩
   exact ⟨hdir_full, fun p ↦ le_of_wayBelow p.2.down, fun y hy ↦ hsup.2 y fun i ↦ hy (σ i)⟩
 
-/-- Theorem `\label{small-basis-closed-under-continuous-retracts}` (Sec. 7.1, ll. 2865–2894):
+/-- Theorem 7.8 (Sec. 7, ll. 2865–2894):
 if `D` is a continuous retract of `E` and `β` is a small basis for `E`, then `r ∘ β` is a small
 basis for `D`. -/
+@[expose]
 noncomputable def SmallBasis.ofRetract {D : DCPO.{v, u, t}} {E : DCPO.{v, u', t'}}
     (R : ContinuousRetract D E) (β : SmallBasis E) : SmallBasis D :=
-  have hwbD : WayBelowSmall D := localSmall_to_wayBelowSmall_of_continuityData
-    (continuityData_of_retract R β.toContinuityData) (locally_small_retract R β.toLocalSmall)
+  have hwbD : WayBelowSmall D := localSmallToWayBelowSmallOfContinuityData
+    (continuityDataOfRetract R β.toContinuityData) (locallySmallRetract R β.toLocalSmall)
   have hsub : ∀ x : D.carrier,
       IsDirected D.toPoset
         (fun p : (Σ b : β.idx, PLift (WayBelow D (R.retractionHom.toFun (β.toFun b)) x)) ↦
@@ -367,7 +377,7 @@ noncomputable def SmallBasis.ofRetract {D : DCPO.{v, u, t}} {E : DCPO.{v, u', t'
     isSup' := fun x ↦ PLift.up (hsub x).2
     wayBelowSmall := fun x b ↦ hwbD (R.retractionHom.toFun (β.toFun b)) x }
 
-/-- Theorem `\label{small-basis-closed-under-continuous-retracts}` (`HasSmallBasis` version). -/
+/-- Theorem 7.8 (`HasSmallBasis` version). -/
 theorem HasSmallBasis.ofRetract {D : DCPO.{v, u, t}} {E : DCPO.{v, u', t'}}
     (R : ContinuousRetract D E) (hE : HasSmallBasis E) : HasSmallBasis D :=
   let ⟨β⟩ := (hasSmallBasis_iff_nonempty E).mp hE; (SmallBasis.ofRetract R β).hasSmallBasis
@@ -383,7 +393,8 @@ theorem SmallBasis.dcpoExp_le_iff_basis {D : DCPO.{v, u, t}} {E : DCPO.{v, u', t
   exact hsc.2 (g.toFun x) fun p ↦ E.le_trans (hle p.1) (g.monotone (le_of_wayBelow p.2.down))
 
 /-- Local smallness witness for `dcpoExp D E` from a small basis on `D` and `LocalSmall E`. -/
-def SmallBasis.dcpoExp_locallySmall {D : DCPO.{v, u, t}} {E : DCPO.{v, u', t'}}
+@[expose]
+def SmallBasis.dcpoExpLocallySmall {D : DCPO.{v, u, t}} {E : DCPO.{v, u', t'}}
     (β : SmallBasis D) (hE : LocalSmall E) : LocalSmall (dcpoExp D E) := fun f g ↦
   let T : Type v := (b : β.idx) → (hE (f.toFun (β.toFun b)) (g.toFun (β.toFun b))).1
   have hT_prop : IsProp T := isProp_pi fun b ↦
@@ -397,7 +408,7 @@ def SmallBasis.dcpoExp_locallySmall {D : DCPO.{v, u, t}} {E : DCPO.{v, u', t'}}
       (Omega.witnessOfHolds ((β.dcpoExp_le_iff_basis f g).mp (Omega.holdsOfWitness w) b)),
     fun _ ↦ hT_prop _ _, fun _ ↦ (dcpoExp D E).toPoset.leWitness_isProp _ _ _ _⟩⟩
 
-/-- Proposition `\label{exponential-is-locally-small}` (Sec. 7.1, ll. 2900–2919):
+/-- Proposition 7.9 (Sec. 7, ll. 2900–2919):
 if `D` has an unspecified small basis and `E` is locally small, then `dcpoExp D E` is locally
 small. -/
 theorem dcpoExp_locallySmall {D : DCPO.{v, u, t}} {E : DCPO.{v, u', t'}}
@@ -405,11 +416,11 @@ theorem dcpoExp_locallySmall {D : DCPO.{v, u, t}} {E : DCPO.{v, u', t'}}
     Nonempty (LocalSmall (dcpoExp D E)) :=
   let ⟨β⟩ := (hasSmallBasis_iff_nonempty D).mp hD
   let ⟨hl⟩ := hE
-  ⟨β.dcpoExp_locallySmall hl⟩
+  ⟨β.dcpoExpLocallySmall hl⟩
 
-/-! ### Section 7.2: Small compact bases (ll. 2921–2992) -/
+/-! ### Section 7.1: Small compact bases (ll. 2921–2992) -/
 
-/-- Definition (Sec. 7.2, ll. 2927–2941): a *small compact basis* for a `v`-dcpo `D` consists of
+/-- Definition (Sec. 7.1, ll. 2927–2941): a *small compact basis* for a `v`-dcpo `D` consists of
 compact elements indexed by `idx : Type v` such that `dset x → D` is directed with supremum `x`,
 and `D.LeWitness (toFun b) x` is `v`-small. -/
 structure SmallCompactBasis (D : DCPO.{v, u, t}) : Type (max (v + 1) u t) where
@@ -433,11 +444,13 @@ theorem SmallCompactBasis.isCompact {D : DCPO.{v, u, t}} (κ : SmallCompactBasis
     IsCompact D (κ.toFun b) := (κ.compact' b).down
 
 /-- The index type `↓_κ x := Σ b : κ.idx, PLift (D.Le (κ.toFun b) x)` in `Type v`. -/
+@[expose]
 def SmallCompactBasis.dset {D : DCPO.{v, u, t}} (κ : SmallCompactBasis D) (x : D.carrier) :
     Type v :=
   Σ b : κ.idx, PLift (D.Le (κ.toFun b) x)
 
 /-- Canonical family `κ.dset x → D.carrier` induced by `κ`. -/
+@[expose]
 def SmallCompactBasis.dsetFam {D : DCPO.{v, u, t}} (κ : SmallCompactBasis D) (x : D.carrier) :
     κ.dset x → D.carrier :=
   fun p ↦ κ.toFun p.1
@@ -461,9 +474,10 @@ theorem SmallCompactBasis.sup_eq {D : DCPO.{v, u, t}} (κ : SmallCompactBasis D)
   isSupremum_unique D.toPoset (D.isSup_sup _ _) (κ.isSup x)
 
 /-- Remark (ll. 2943–2948): `κ.dset x` is explicitly `v`-small via `κ.leSmall`. -/
+@[expose]
 def SmallCompactBasis.dsetSmall {D : DCPO.{v, u, t}} (κ : SmallCompactBasis D) (x : D.carrier) :
     IsSmall.{v, v} (κ.dset x) :=
-  IsSmall.sigma (IsSmall.self κ.idx) fun b ↦ IsSmall.of_equiv
+  IsSmall.sigma (IsSmall.self κ.idx) fun b ↦ IsSmall.ofEquiv
     { toFun := fun ⟨hle⟩ ↦ Omega.witnessOfHolds hle
       invFun := fun w ↦ PLift.up (Omega.holdsOfWitness w)
       left_inv := fun ⟨_⟩ ↦ rfl
@@ -471,30 +485,34 @@ def SmallCompactBasis.dsetSmall {D : DCPO.{v, u, t}} (κ : SmallCompactBasis D) 
     (κ.leSmall x b)
 
 /-- Truncated `Type`-valued witness `‖SmallCompactBasis D‖`. -/
+@[expose]
 def HasSmallCompactBasisTrunc (D : DCPO.{v, u, t}) : Type (max (v + 1) u t) :=
   PropTrunc (SmallCompactBasis D)
 
 theorem hasSmallCompactBasisTrunc_isProp (D : DCPO.{v, u, t}) :
-    IsProp (HasSmallCompactBasisTrunc D) := PropTrunc.isProp _
+    IsProp (HasSmallCompactBasisTrunc D) := PropTrunc.isProp (SmallCompactBasis D)
 
 /-- Predicate asserting that `D` has an unspecified small compact basis. -/
+@[expose]
 def HasSmallCompactBasis (D : DCPO.{v, u, t}) : Prop :=
   Nonempty (HasSmallCompactBasisTrunc D)
 
 theorem hasSmallCompactBasis_iff_trunc (D : DCPO.{v, u, t}) :
-    HasSmallCompactBasis D ↔ Nonempty (HasSmallCompactBasisTrunc D) := Iff.rfl
+    HasSmallCompactBasis D ↔ Nonempty (HasSmallCompactBasisTrunc D) := ⟨fun h ↦ h, fun h ↦ h⟩
 
 theorem hasSmallCompactBasis_iff_nonempty (D : DCPO.{v, u, t}) :
-    HasSmallCompactBasis D ↔ Nonempty (SmallCompactBasis D) := propTrunc_iff_nonempty
+    HasSmallCompactBasis D ↔ Nonempty (SmallCompactBasis D) :=
+  propTrunc_iff_nonempty (X := SmallCompactBasis D)
 
 theorem hasSmallCompactBasis_isProp (D : DCPO.{v, u, t}) : IsProp (HasSmallCompactBasis D) :=
-  isProp_of_prop _
+  isProp_of_prop (HasSmallCompactBasis D)
 
 /-- Explicit small compact basis yields `HasSmallCompactBasis`. -/
 theorem SmallCompactBasis.hasSmallCompactBasis {D : DCPO.{v, u, t}} (κ : SmallCompactBasis D) :
     HasSmallCompactBasis D := (hasSmallCompactBasis_iff_nonempty D).mpr ⟨κ⟩
 
 /-- Approximating compact directed family `κ.approxFam x` in `IndFam.{v} D.toPoset.toPreorder`. -/
+@[expose]
 def SmallCompactBasis.approxFam {D : DCPO.{v, u, t}} (κ : SmallCompactBasis D) (x : D.carrier) :
     IndFam.{v} D.toPoset.toPreorder :=
   IndFam.ofDirected (κ.dsetFam x) (κ.isDirected x)
@@ -505,14 +523,15 @@ def SmallCompactBasis.approxFam {D : DCPO.{v, u, t}} (κ : SmallCompactBasis D) 
 @[simp] theorem SmallCompactBasis.approxFam_family {D : DCPO.{v, u, t}} (κ : SmallCompactBasis D)
     (x : D.carrier) (p : κ.dset x) : (κ.approxFam x).family p = κ.toFun p.1 := rfl
 
-/-- Lemma `\label{structural-algebraicity-if-small-compact-basis}` (Sec. 7.2, ll. 2950–2960):
+/-- Lemma 7.12 (Sec. 7.1, ll. 2950–2960):
 a small compact basis equips `D` with algebraicity data. -/
+@[expose]
 def SmallCompactBasis.toAlgebraicityData {D : DCPO.{v, u, t}} (κ : SmallCompactBasis D) :
     AlgebraicityData D := fun x ↦
   ⟨κ.approxFam x, PLift.up ⟨(indSupMap_eq_sup D (κ.approxFam x)).trans (κ.sup_eq x),
     fun p ↦ κ.isCompact p.1⟩⟩
 
-/-- Lemma `\label{structural-algebraicity-if-small-compact-basis}`: a dcpo with an unspecified
+/-- Lemma 7.12: a dcpo with an unspecified
 small compact basis is algebraic. -/
 theorem HasSmallCompactBasis.isAlgebraic {D : DCPO.{v, u, t}} (h : HasSmallCompactBasis D) :
     IsAlgebraic D :=
@@ -520,6 +539,7 @@ theorem HasSmallCompactBasis.isAlgebraic {D : DCPO.{v, u, t}} (h : HasSmallCompa
 
 /-- Equivalence between `Σ b, PLift (D.Le (β b) x)` and `Σ b, PLift (WayBelow D (β b) x)` when
 every `β b` is compact. -/
+@[expose]
 def compactDsetEquivDdset {D : DCPO.{v, u, t}} (B : Type v) (β : B → D.carrier)
     (hcomp : ∀ b : B, IsCompact D (β b)) (x : D.carrier) :
     (Σ b : B, PLift (D.Le (β b) x)) ≃ (Σ b : B, PLift (WayBelow D (β b) x)) where
@@ -529,6 +549,7 @@ def compactDsetEquivDdset {D : DCPO.{v, u, t}} (B : Type v) (β : B → D.carrie
   right_inv _ := rfl
 
 /-- Equivalence between `PLift (WayBelow D c x)` and `D.LeWitness c x` for compact `c`. -/
+@[expose]
 def leWitnessEquivWayBelow {D : DCPO.{v, u, t}} {c x : D.carrier} (hc : IsCompact D c) :
     PLift (WayBelow D c x) ≃ D.LeWitness c x where
   toFun := fun ⟨hwb⟩ ↦ Omega.witnessOfHolds ((isCompact_wayBelow_iff_le hc).mp hwb)
@@ -536,8 +557,9 @@ def leWitnessEquivWayBelow {D : DCPO.{v, u, t}} {c x : D.carrier} (hc : IsCompac
   left_inv := fun ⟨_⟩ ↦ rfl
   right_inv _ := D.toPoset.leWitness_isProp _ _ _ _
 
-/-- Lemma `\label{small-and-compact-basis}` (Sec. 7.2, ll. 2969–2981), forward direction:
+/-- Lemma 7.13 (Sec. 7.1, ll. 2969–2981), forward direction:
 every small compact basis is a small basis. -/
+@[expose]
 def SmallCompactBasis.toSmallBasis {D : DCPO.{v, u, t}} (κ : SmallCompactBasis D) :
     SmallBasis D where
   idx := κ.idx
@@ -546,7 +568,7 @@ def SmallCompactBasis.toSmallBasis {D : DCPO.{v, u, t}} (κ : SmallCompactBasis 
     (fun _ ↦ rfl) (κ.isDirected x))
   isSup' x := PLift.up (isSupremum_of_equiv (compactDsetEquivDdset κ.idx κ.toFun κ.isCompact x)
     (fun _ ↦ rfl) (κ.isSup x))
-  wayBelowSmall x b := IsSmall.of_equiv (leWitnessEquivWayBelow (κ.isCompact b)) (κ.leSmall x b)
+  wayBelowSmall x b := IsSmall.ofEquiv (leWitnessEquivWayBelow (κ.isCompact b)) (κ.leSmall x b)
 
 @[simp] theorem SmallCompactBasis.toSmallBasis_idx {D : DCPO.{v, u, t}}
     (κ : SmallCompactBasis D) : κ.toSmallBasis.idx = κ.idx := rfl
@@ -554,8 +576,9 @@ def SmallCompactBasis.toSmallBasis {D : DCPO.{v, u, t}} (κ : SmallCompactBasis 
 @[simp] theorem SmallCompactBasis.toSmallBasis_toFun {D : DCPO.{v, u, t}}
     (κ : SmallCompactBasis D) : κ.toSmallBasis.toFun = κ.toFun := rfl
 
-/-- Lemma `\label{small-and-compact-basis}` (converse direction): a small basis whose elements
+/-- Lemma 7.13 (converse direction): a small basis whose elements
 are all compact is a small compact basis. -/
+@[expose]
 def SmallBasis.toSmallCompactBasis {D : DCPO.{v, u, t}} (β : SmallBasis D)
     (hcomp : ∀ b : β.idx, IsCompact D (β.toFun b)) : SmallCompactBasis D where
   idx := β.idx
@@ -565,7 +588,7 @@ def SmallBasis.toSmallCompactBasis {D : DCPO.{v, u, t}} (β : SmallBasis D)
     (fun _ ↦ rfl) (β.isDirected x))
   isSup' x := PLift.up (isSupremum_of_equiv (compactDsetEquivDdset β.idx β.toFun hcomp x).symm
     (fun _ ↦ rfl) (β.isSup x))
-  leSmall x b := IsSmall.of_equiv (leWitnessEquivWayBelow (hcomp b)).symm (β.wayBelowSmall x b)
+  leSmall x b := IsSmall.ofEquiv (leWitnessEquivWayBelow (hcomp b)).symm (β.wayBelowSmall x b)
 
 @[simp] theorem SmallBasis.toSmallCompactBasis_idx {D : DCPO.{v, u, t}} (β : SmallBasis D)
     (hcomp : ∀ b : β.idx, IsCompact D (β.toFun b)) :
@@ -575,7 +598,7 @@ def SmallBasis.toSmallCompactBasis {D : DCPO.{v, u, t}} (β : SmallBasis D)
     (hcomp : ∀ b : β.idx, IsCompact D (β.toFun b)) :
     (β.toSmallCompactBasis hcomp).toFun = β.toFun := rfl
 
-/-- Map-level logical equivalence for Lemma `\label{small-and-compact-basis}`. -/
+/-- Map-level logical equivalence for Lemma 7.13. -/
 theorem smallCompactBasis_iff_smallBasis_and_compact {D : DCPO.{v, u, t}} {B : Type v}
     (β : B → D.carrier) :
     ((∀ b : B, IsCompact D (β b)) ∧
@@ -594,23 +617,25 @@ theorem smallCompactBasis_iff_smallBasis_and_compact {D : DCPO.{v, u, t}} {B : T
     rcases hrest x with ⟨hdir, hsup, hsm⟩
     exact ⟨isDirected_of_equiv (compactDsetEquivDdset B β hcomp x) (fun _ ↦ rfl) hdir,
       isSupremum_of_equiv (compactDsetEquivDdset B β hcomp x) (fun _ ↦ rfl) hsup,
-      fun b ↦ let ⟨s⟩ := hsm b; ⟨IsSmall.of_equiv (leWitnessEquivWayBelow (hcomp b)) s⟩⟩
+      fun b ↦ let ⟨s⟩ := hsm b; ⟨IsSmall.ofEquiv (leWitnessEquivWayBelow (hcomp b)) s⟩⟩
   · rintro ⟨hcomp, hrest⟩
     refine ⟨hcomp, fun x ↦ ?_⟩
     rcases hrest x with ⟨hdir, hsup, hsm⟩
     exact ⟨isDirected_of_equiv (compactDsetEquivDdset B β hcomp x).symm (fun _ ↦ rfl) hdir,
       isSupremum_of_equiv (compactDsetEquivDdset B β hcomp x).symm (fun _ ↦ rfl) hsup,
-      fun b ↦ let ⟨s⟩ := hsm b; ⟨IsSmall.of_equiv (leWitnessEquivWayBelow (hcomp b)).symm s⟩⟩
+      fun b ↦ let ⟨s⟩ := hsm b; ⟨IsSmall.ofEquiv (leWitnessEquivWayBelow (hcomp b)).symm s⟩⟩
 
 /-- Local smallness witness from a small compact basis. -/
+@[expose]
 def SmallCompactBasis.toLocalSmall {D : DCPO.{v, u, t}} (κ : SmallCompactBasis D) :
     LocalSmall D := κ.toSmallBasis.toLocalSmall
 
 /-- Way-below smallness witness from a small compact basis. -/
+@[expose]
 noncomputable def SmallCompactBasis.toWayBelowSmall {D : DCPO.{v, u, t}}
     (κ : SmallCompactBasis D) : WayBelowSmall D := κ.toSmallBasis.toWayBelowSmall
 
-/-- Proposition `\label{small-compact-basis-contains-all-compact-elements}` (Sec. 7.2,
+/-- Proposition 7.14 (Sec. 7.1,
 ll. 2983–2992): every compact element of `D` appears in the image of any small compact basis. -/
 theorem SmallCompactBasis.exists_eq_of_isCompact {D : DCPO.{v, u, t}} (κ : SmallCompactBasis D)
     {x : D.carrier} (hx : IsCompact D x) : ∃ b : κ.idx, κ.toFun b = x := by
@@ -620,6 +645,7 @@ theorem SmallCompactBasis.exists_eq_of_isCompact {D : DCPO.{v, u, t}} (κ : Smal
   exact ⟨p.1, D.le_antisymm p.2.down hp⟩
 
 /-- Transfer a `SmallCompactBasis` across a `DCPOIso`. -/
+@[expose]
 def SmallCompactBasis.ofIso {D : DCPO.{v, u, t}} {E : DCPO.{v, u', t'}}
     (φ : DCPOIso D E) (κ : SmallCompactBasis E) : SmallCompactBasis D :=
   let e : ∀ x : D.carrier,
@@ -648,7 +674,7 @@ def SmallCompactBasis.ofIso {D : DCPO.{v, u, t}} {E : DCPO.{v, u', t'}}
       rw [κ.sup_eq (φ.toHom.toFun x), (φ.leftInv x).down] at hsc
       exact hsc))
     leSmall := fun x b ↦
-      IsSmall.of_equiv
+      IsSmall.ofEquiv
         { toFun := fun w ↦ Omega.witnessOfHolds (by
             have h := φ.toHom.monotone (Omega.holdsOfWitness w)
             change E.Le (φ.toHom.toFun (φ.invHom.toFun (κ.toFun b))) (φ.toHom.toFun x) at h
@@ -661,9 +687,10 @@ def SmallCompactBasis.ofIso {D : DCPO.{v, u, t}} {E : DCPO.{v, u', t'}}
           right_inv := fun _ ↦ E.toPoset.leWitness_isProp _ _ _ _ }
         (κ.leSmall (φ.toHom.toFun x) b) }
 
-/-! ### Section 7.3: Examples of dcpos with small compact bases (ll. 2994–3186) -/
+/-! ### Section 7.2: Examples of dcpos with small compact bases (ll. 2994–3186) -/
 
 /-- Canonical basis map `TwoU.{v} → Omega.{v}` (`0 ↦ 0_v`, `1 ↦ 1_v`). -/
+@[expose]
 def omegaBasisMap : TwoU.{v} → Omega.{v}
   | (false, _) => Omega.zero.{v}
   | (true, _) => Omega.one.{v}
@@ -671,9 +698,10 @@ def omegaBasisMap : TwoU.{v} → Omega.{v}
 @[simp] theorem omegaBasisMap_zero : omegaBasisMap.{v} TwoU.zero = Omega.zero.{v} := rfl
 @[simp] theorem omegaBasisMap_one : omegaBasisMap.{v} TwoU.one = Omega.one.{v} := rfl
 
-/-- Example `\label{Omega-small-compact-basis}` (Sec. 7.3, ll. 3002–3031):
+/-- Example 7.15 (Sec. 7.2, ll. 3002–3031):
 `omegaBasisMap` is a small compact basis for `omegaDCPO.{v}`. -/
-def omegaDCPO_smallCompactBasis : SmallCompactBasis omegaDCPO.{v}.toDCPO where
+@[expose]
+def omegaDCPOSmallCompactBasis : SmallCompactBasis omegaDCPO.{v}.toDCPO where
   idx := TwoU.{v}
   toFun := omegaBasisMap.{v}
   compact' b := PLift.up (by
@@ -699,9 +727,9 @@ def omegaDCPO_smallCompactBasis : SmallCompactBasis omegaDCPO.{v}.toDCPO where
 
 /-- `omegaDCPO.{v}` has an unspecified small compact basis. -/
 theorem omegaDCPO_hasSmallCompactBasis : HasSmallCompactBasis omegaDCPO.{v}.toDCPO :=
-  omegaDCPO_smallCompactBasis.hasSmallCompactBasis
+  omegaDCPOSmallCompactBasis.hasSmallCompactBasis
 
-/-- Density of `omegaBasisMap` in `Omega.{v}` (Sec. 7.3, ll. 3008–3012). -/
+/-- Density of `omegaBasisMap` in `Omega.{v}` (Sec. 7.2, ll. 3008–3012). -/
 theorem omegaBasis_dense :
     ¬ ∃ P : Omega.{v}, ¬ ∃ b : TwoU.{v}, omegaBasisMap.{v} b = P := by
   rintro ⟨P, hnot⟩
@@ -711,6 +739,7 @@ theorem omegaBasis_dense :
   exact hnot ⟨TwoU.zero, hzero.symm⟩
 
 /-- Canonical basis map `OneU.{v} ⊕ X → Lifting.{v, v} X` (`inl ★ ↦ ⊥`, `inr x ↦ η x`). -/
+@[expose]
 def liftingBasisMap {X : Type v} : OneU.{v} ⊕ X → Lifting.{v, v} X
   | Sum.inl _ => Lifting.bot
   | Sum.inr x => Lifting.eta x
@@ -721,9 +750,10 @@ def liftingBasisMap {X : Type v} : OneU.{v} ⊕ X → Lifting.{v, v} X
 @[simp] theorem liftingBasisMap_inr {X : Type v} (x : X) :
     liftingBasisMap (Sum.inr x : OneU.{v} ⊕ X) = Lifting.eta x := rfl
 
-/-- Example `\label{lifting-has-small-compact-basis}` (Sec. 7.3, ll. 3033–3063):
+/-- Example 7.16 (Sec. 7.2, ll. 3033–3063):
 `liftingBasisMap` is a small compact basis for `(liftingDCPO.{v, v} X).toDCPO`. -/
-noncomputable def liftingDCPO_smallCompactBasis (X : Type v) :
+@[expose]
+noncomputable def liftingDCPOSmallCompactBasis (X : Type v) :
     SmallCompactBasis (liftingDCPO.{v, v} X).toDCPO where
   idx := OneU.{v} ⊕ X
   toFun := liftingBasisMap
@@ -761,14 +791,14 @@ noncomputable def liftingDCPO_smallCompactBasis (X : Type v) :
     change (liftingDCPO.{v, v} X).toDCPO.Le (Lifting.eta (l.val w)) m at hηm
     rw [hη] at hηm
     exact liftingPoset_le_iff_eq.mp hηm hl⟩
-  leSmall _ _ := IsSmall.self _
+  leSmall _ _ := liftingDCPOLocallySmall X _ _
 
 /-- `(liftingDCPO.{v, v} X).toDCPO` has an unspecified small compact basis. -/
 theorem liftingDCPO_hasSmallCompactBasis (X : Type v) :
     HasSmallCompactBasis (liftingDCPO.{v, v} X).toDCPO :=
-  (liftingDCPO_smallCompactBasis X).hasSmallCompactBasis
+  (liftingDCPOSmallCompactBasis X).hasSmallCompactBasis
 
-/-- Density of `liftingBasisMap` in `Lifting.{v, v} X` (Sec. 7.3, ll. 3040–3041). -/
+/-- Density of `liftingBasisMap` in `Lifting.{v, v} X` (Sec. 7.2, ll. 3040–3041). -/
 theorem liftingBasis_dense (X : Type v) :
     ¬ ∃ l : Lifting.{v, v} X, ¬ ∃ s : OneU.{v} ⊕ X, liftingBasisMap s = l := by
   rintro ⟨l, hnot⟩
@@ -784,9 +814,10 @@ theorem liftingBasis_dense (X : Type v) :
     (fun w _ ↦ False.elim (hno_dom (Omega.holdsOfWitness w)))
   exact hnot ⟨Sum.inl OneU.star, hbot.symm⟩
 
-/-- Example `\label{powerset-small-compact-basis}` (Sec. 7.3, ll. 3065–3082):
+/-- Example 7.17 (Sec. 7.2, ll. 3065–3082):
 `listToPowerset.{v, v}` is a small compact basis for `(powersetDCPO.{v, v} X).toDCPO`. -/
-noncomputable def powersetDCPO_smallCompactBasis (X : Type v) :
+@[expose]
+noncomputable def powersetDCPOSmallCompactBasis (X : Type v) :
     SmallCompactBasis (powersetDCPO.{v, v} X).toDCPO where
   idx := List X
   toFun := listToPowerset.{v, v}
@@ -818,85 +849,58 @@ noncomputable def powersetDCPO_smallCompactBasis (X : Type v) :
 /-- `(powersetDCPO.{v, v} X).toDCPO` has an unspecified small compact basis. -/
 theorem powersetDCPO_hasSmallCompactBasis (X : Type v) :
     HasSmallCompactBasis (powersetDCPO.{v, v} X).toDCPO :=
-  (powersetDCPO_smallCompactBasis X).hasSmallCompactBasis
+  (powersetDCPOSmallCompactBasis X).hasSmallCompactBasis
 
 /-- `(powersetDCPO.{v, v} X).toDCPO` is algebraic. -/
 theorem powersetDCPO_isAlgebraic (X : Type v) :
     IsAlgebraic (powersetDCPO.{v, v} X).toDCPO :=
   (powersetDCPO_hasSmallCompactBasis X).isAlgebraic
 
-/-- Functorial action `Lifting.{u, v} X → Lifting.{u', v} Y` via `Lifting.eta` and `Lifting.bot`.
--/
-noncomputable def liftingMap {X : Type u} {Y : Type u'} (f : X → Y)
-    (a : Lifting.{u, v} X) : Lifting.{u', v} Y := by
-  classical
-  exact if h : a.dom.Holds then Lifting.eta (f (a.val (Omega.witnessOfHolds h))) else Lifting.bot
+/-- Functorial action `Lifting.{u, v} X → Lifting.{u', v} Y` given by `(P, φ) ↦ (P, f ∘ φ)`. -/
+@[expose]
+def liftingMap {X : Type u} {Y : Type u'} (f : X → Y)
+    (a : Lifting.{u, v} X) : Lifting.{u', v} Y :=
+  ⟨a.dom, f ∘ a.val⟩
 
 /-- `liftingMap` evaluates to `Lifting.eta` when `a.dom.Holds`. -/
 theorem liftingMap_of_holds {X : Type u} {Y : Type u'} (f : X → Y)
     {a : Lifting.{u, v} X} (h : a.dom.Holds) :
     liftingMap.{v, u, u'} f a = Lifting.eta (f (a.val (Omega.witnessOfHolds h))) := by
-  classical
-  change (if h' : a.dom.Holds then _ else _) = _
-  rw [dite_eq_left h]
+  refine Lifting.ext ?_ fun wa _ ↦ ?_
+  · rw [liftingDCPO_eta_dom]
+    exact ⟨fun _ ↦ Omega.holds_one_intro, fun _ ↦ h⟩
+  · exact congrArg f (congrArg a.val (Omega.Witness.isProp a.dom wa (Omega.witnessOfHolds h)))
 
 /-- `liftingMap` evaluates to `Lifting.bot` when `¬ a.dom.Holds`. -/
 theorem liftingMap_of_not_holds {X : Type u} {Y : Type u'} (f : X → Y)
     {a : Lifting.{u, v} X} (h : ¬ a.dom.Holds) :
     liftingMap.{v, u, u'} f a = Lifting.bot := by
-  classical
-  change (if h' : a.dom.Holds then _ else _) = _
-  rw [dite_eq_right h]
+  refine Lifting.ext ?_ fun wa _ ↦ False.elim (h (Omega.holdsOfWitness wa))
+  exact ⟨fun ha ↦ False.elim (h ha), fun hz ↦ False.elim (Omega.holds_zero hz)⟩
 
 /-- Functorial identity law for `liftingMap`. -/
 theorem liftingMap_id {X : Type u} (a : Lifting.{u, v} X) :
-    liftingMap.{v, u, u} id a = a := by
-  classical
-  by_cases h : a.dom.Holds
-  · rw [liftingMap_of_holds id h]
-    refine Lifting.ext ?_ fun _ wb ↦ congrArg a.val (Omega.Witness.isProp a.dom _ wb)
-    rw [liftingDCPO_eta_dom]
-    exact ⟨fun _ ↦ h, fun _ ↦ Omega.holds_one_intro⟩
-  · rw [liftingMap_of_not_holds id h]
-    exact Lifting.ext (by
-      change (liftingDCPO.{v, u} X).bot.dom.Holds ↔ a.dom.Holds
-      rw [liftingDCPO_bot_dom]
-      exact ⟨fun hz ↦ False.elim (Omega.holds_zero hz), fun ha ↦ False.elim (h ha)⟩)
-      fun wa _ ↦ False.elim (Omega.holds_zero (by
-        have h' : (liftingDCPO.{v, u} X).bot.dom.Holds := Omega.holdsOfWitness wa
-        rwa [liftingDCPO_bot_dom] at h'))
+    liftingMap.{v, u, u} id a = a := rfl
 
 /-- Functorial composition law for `liftingMap`. -/
 theorem liftingMap_comp {X : Type u} {Y : Type u'} {Z : Type u''}
     (g : Y → Z) (f : X → Y) (a : Lifting.{u, v} X) :
     liftingMap.{v, u', u''} g (liftingMap.{v, u, u'} f a) =
-      liftingMap.{v, u, u''} (g ∘ f) a := by
-  classical
-  by_cases h : a.dom.Holds
-  · rw [liftingMap_of_holds f h, liftingMap_of_holds (g ∘ f) h]
-    have h1 : (Lifting.eta.{u', v} (f (a.val (Omega.witnessOfHolds h)))).dom.Holds := by
-      rw [liftingDCPO_eta_dom]; exact Omega.holds_one_intro
-    rw [liftingMap_of_holds g h1]; rfl
-  · rw [liftingMap_of_not_holds f h, liftingMap_of_not_holds (g ∘ f) h]
-    have h0 : ¬ (Lifting.bot : Lifting.{u', v} Y).dom.Holds := by
-      change ¬ (liftingDCPO.{v, u'} Y).bot.dom.Holds
-      rw [liftingDCPO_bot_dom]; exact Omega.holds_zero
-    rw [liftingMap_of_not_holds g h0]
+      liftingMap.{v, u, u''} (g ∘ f) a := rfl
 
 /-- Monotonicity of `liftingMap`. -/
 theorem liftingMap_monotone {X : Type u} {Y : Type u'} (f : X → Y)
     {a b : Lifting.{u, v} X} (hle : (liftingDCPO.{v, u} X).toDCPO.Le a b) :
     (liftingDCPO.{v, u'} Y).toDCPO.Le
       (liftingMap.{v, u, u'} f a) (liftingMap.{v, u, u'} f b) := by
-  classical
-  by_cases ha : a.dom.Holds
-  · have heq : a = b := liftingPoset_le_iff_eq.mp hle ha
-    subst heq; exact (liftingDCPO.{v, u'} Y).toDCPO.le_refl _
-  · rw [liftingMap_of_not_holds f ha]
-    exact liftingDCPO_isBot _
+  refine liftingPoset_le_iff_eq.mpr fun ha ↦ ?_
+  have heq : a = b := liftingPoset_le_iff_eq.mp hle ha
+  subst heq
+  rfl
 
 /-- Canonical `DCPOIso` between lifting dcpos induced by an equivalence `X ≃ Y`. -/
-noncomputable def lifting_iso_of_equiv {X : Type u} {Y : Type u'} (e : X ≃ Y) :
+@[expose]
+noncomputable def liftingIsoOfEquiv {X : Type u} {Y : Type u'} (e : X ≃ Y) :
     DCPOIso (liftingDCPO.{v, u} X).toDCPO (liftingDCPO.{v, u'} Y).toDCPO :=
   have hleft : ∀ a : Lifting.{u, v} X,
       liftingMap.{v, u', u} e.symm (liftingMap.{v, u, u'} e a) = a := fun a ↦ by
@@ -908,14 +912,14 @@ noncomputable def lifting_iso_of_equiv {X : Type u} {Y : Type u'} (e : X ≃ Y) 
     refine (liftingMap_comp e e.symm b).trans ?_
     have hid : (e ∘ e.symm : Y → Y) = id := funext e.apply_symm_apply
     exact hid ▸ liftingMap_id b
-  (dcpoIso_equiv_orderEquiv (liftingDCPO.{v, u} X).toDCPO
+  (dcpoIsoEquivOrderEquiv (liftingDCPO.{v, u} X).toDCPO
     (liftingDCPO.{v, u'} Y).toDCPO).symm
     { toEquiv :=
         { toFun := liftingMap.{v, u, u'} e
           invFun := liftingMap.{v, u', u} e.symm
           left_inv := hleft
           right_inv := hright }
-      map_le_iff' := PLift.up fun a b ↦
+      mapLeIff := PLift.up fun a b ↦
         ⟨fun h ↦ liftingMap_monotone e h, fun h ↦ by
           have h' := liftingMap_monotone e.symm h
           change (liftingDCPO.{v, u} X).toDCPO.Le
@@ -926,8 +930,9 @@ noncomputable def lifting_iso_of_equiv {X : Type u} {Y : Type u'} (e : X ≃ Y) 
 
 /-- From a small basis for `(liftingDCPO.{v, u} P).toDCPO` (`hP : IsProp P`), construct
 `IsSmall.{u, v} P` (`PropTrunc (Σ b, (β b).dom.Witness) ≃ P`)
-(Example `\label{lifting-structurally-algebraic-but-no-small-basis}`, ll. 3110–3113). -/
-noncomputable def smallBasis_lifting_isSmall {P : Type u} (hP : IsProp P)
+(Example 7.18, ll. 3110–3113). -/
+@[expose]
+noncomputable def smallBasisLiftingIsSmall {P : Type u} (hP : IsProp P)
     (β : SmallBasis (liftingDCPO.{v, u} P).toDCPO) : IsSmall.{u, v} P :=
   let T : Type v := PropTrunc (Σ b : β.idx, (β.toFun b).dom.Witness)
   have hT_to : T → P := PropTrunc.elim hP fun ⟨b, w⟩ ↦ (β.toFun b).val w
@@ -949,25 +954,26 @@ noncomputable def smallBasis_lifting_isSmall {P : Type u} (hP : IsProp P)
   ⟨T, ⟨hT_to, hP_to, fun _ ↦ PropTrunc.isProp _ _ _, fun _ ↦ hP _ _⟩⟩
 
 /-- From `IsSmall.{u, v} P`, construct a `SmallCompactBasis` for `(liftingDCPO.{v, u} P).toDCPO`. -/
-noncomputable def smallCompactBasis_lifting_of_isSmall {P : Type u} (sP : IsSmall.{u, v} P) :
+@[expose]
+noncomputable def smallCompactBasisLiftingOfIsSmall {P : Type u} (sP : IsSmall.{u, v} P) :
     SmallCompactBasis (liftingDCPO.{v, u} P).toDCPO :=
-  (liftingDCPO_smallCompactBasis sP.1).ofIso (lifting_iso_of_equiv.{v, u, v} sP.2.symm)
+  (liftingDCPOSmallCompactBasis sP.1).ofIso (liftingIsoOfEquiv.{v, u, v} sP.2.symm)
 
-/-- Example `\label{lifting-structurally-algebraic-but-no-small-basis}` (Sec. 7.3, ll. 3089–3118):
-`(liftingDCPO.{v, u} P).toDCPO` is algebraic (via `liftingDCPO_algebraicityData P`), and for a
+/-- Example 7.18 (Sec. 7.2, ll. 3089–3118):
+`(liftingDCPO.{v, u} P).toDCPO` is algebraic (via `liftingDCPOAlgebraicityData P`), and for a
 proposition `P : Type u`, it has a small compact basis iff `P` is `v`-small. -/
 theorem hasSmallCompactBasis_lifting_iff_isSmall {P : Type u} (hP : IsProp P) :
     HasSmallCompactBasis (liftingDCPO.{v, u} P).toDCPO ↔ Nonempty (IsSmall.{u, v} P) :=
   ⟨fun h ↦ let ⟨κ⟩ := (hasSmallCompactBasis_iff_nonempty _).mp h
-     ⟨smallBasis_lifting_isSmall hP κ.toSmallBasis⟩,
-   fun ⟨sP⟩ ↦ (smallCompactBasis_lifting_of_isSmall sP).hasSmallCompactBasis⟩
+     ⟨smallBasisLiftingIsSmall hP κ.toSmallBasis⟩,
+   fun ⟨sP⟩ ↦ (smallCompactBasisLiftingOfIsSmall sP).hasSmallCompactBasis⟩
 
-/-- Variant of `\label{lifting-structurally-algebraic-but-no-small-basis}` for `HasSmallBasis`. -/
+/-- Variant of Example 7.18 for `HasSmallBasis`. -/
 theorem hasSmallBasis_lifting_iff_isSmall {P : Type u} (hP : IsProp P) :
     HasSmallBasis (liftingDCPO.{v, u} P).toDCPO ↔ Nonempty (IsSmall.{u, v} P) :=
   ⟨fun h ↦ let ⟨β⟩ := (hasSmallBasis_iff_nonempty _).mp h
-     ⟨smallBasis_lifting_isSmall hP β⟩,
-   fun ⟨sP⟩ ↦ (smallCompactBasis_lifting_of_isSmall sP).toSmallBasis.hasSmallBasis⟩
+     ⟨smallBasisLiftingIsSmall hP β⟩,
+   fun ⟨sP⟩ ↦ (smallCompactBasisLiftingOfIsSmall sP).toSmallBasis.hasSmallBasis⟩
 
 /-- Requiring `(liftingDCPO.{v, u} P).toDCPO` to have a small basis for every proposition
 `P : Type u` is equivalent to `PropositionalResizing.{u, v}`
@@ -987,7 +993,8 @@ theorem all_lifting_hasSmallCompactBasis_iff_propositionalResizing :
    fun hr P hP ↦ (hasSmallCompactBasis_lifting_iff_isSmall hP).mpr (hr P hP)⟩
 
 /-- Poset of ordinals in universe `v` (`Ordinal.{v}`) ordered by `≤`
-(Example `\label{ordinals-structurally-continuous-but-no-small-basis}`, ll. 3120–3186). -/
+(Example 7.19, ll. 3120–3186). -/
+@[expose]
 noncomputable def ordinalPoset : Poset.{v + 1, v} where
   toPreorder :=
     { carrier := Ordinal.{v}
@@ -1004,6 +1011,7 @@ noncomputable def ordinalPoset : Poset.{v + 1, v} where
     ordinalPoset.{v}.Le a b ↔ a ≤ b := Omega.holds_ofProp _
 
 /-- The large algebraic `v`-dcpo of ordinals `Ordinal.{v}` with suprema given by `Ordinal.iSup`. -/
+@[expose]
 noncomputable def ordinalDCPO : DCPO.{v, v + 1, v} where
   toPoset := ordinalPoset.{v}
   dirSup := fun I α _ ↦
@@ -1028,7 +1036,8 @@ theorem ordinalDCPO_sup_eq {I : Type v} (α : I → Ordinal.{v})
        (ordinalDCPO_le_iff _ _).mp (hy i))⟩
 
 /-- Local smallness witness for `ordinalDCPO.{v}`. -/
-def ordinalDCPO_locallySmall : LocalSmall.{v, v + 1, v} ordinalDCPO.{v} :=
+@[expose]
+def ordinalDCPOLocallySmall : LocalSmall.{v, v + 1, v} ordinalDCPO.{v} :=
   fun _ _ ↦ IsSmall.self _
 
 /-- `0` is compact in `ordinalDCPO.{v}`. -/
@@ -1038,7 +1047,7 @@ theorem ordinal_zero_isCompact : IsCompact ordinalDCPO.{v} (0 : Ordinal.{v}) := 
   rcases (isDirected_iff _).mp hdir with ⟨⟨i₀⟩, _⟩
   exact ⟨i₀, (ordinalDCPO_le_iff (0 : Ordinal.{v}) (f i₀)).mpr zero_le⟩
 
-/-- Fact (i) of `\label{ordinals-structurally-continuous-but-no-small-basis}` (ll. 3143–3144,
+/-- Fact (i) of Example 7.19 (ll. 3143–3144,
 3163–3174): every successor ordinal `a + 1` is compact in `ordinalDCPO.{v}`. -/
 theorem ordinal_succ_isCompact (a : Ordinal.{v}) : IsCompact ordinalDCPO.{v} (a + 1) := by
   intro I α hdir hle
@@ -1051,7 +1060,7 @@ theorem ordinal_succ_isCompact (a : Ordinal.{v}) : IsCompact ordinalDCPO.{v} (a 
   rcases Ordinal.lt_iSup_iff.mp hlt with ⟨i, hi⟩
   exact ⟨i, (ordinalDCPO_le_iff (a + 1) (f i)).mpr (Order.add_one_le_iff.mpr hi)⟩
 
-/-- Fact (ii) of `\label{ordinals-structurally-continuous-but-no-small-basis}` (ll. 3145–3148,
+/-- Fact (ii) of Example 7.19 (ll. 3145–3148,
 3176–3185): every ordinal `a : Ordinal.{v}` is the supremum of `(i : a.ToType) ↦ typein i + 1`. -/
 theorem ordinal_isSup_succ_lt (a : Ordinal.{v}) :
     IsSupremum ordinalDCPO.{v}.toPoset
@@ -1074,6 +1083,7 @@ theorem ordinal_isSup_succ_lt (a : Ordinal.{v}) :
   exact (Order.lt_succ y').not_ge (by simpa only [Order.succ_eq_add_one] using hle)
 
 /-- Finite join of a family of ordinals indexed by a list. -/
+@[expose]
 noncomputable def ordinalListJoin {α : Type v} (f : α → Ordinal.{v}) : List α → Ordinal.{v}
   | [] => 0
   | x :: xs => max (f x) (ordinalListJoin f xs)
@@ -1102,8 +1112,9 @@ theorem ordinalListJoin_isCompact {α : Type v} (f : α → Ordinal.{v})
           ((ordinalDCPO_le_iff (ordinalListJoin f xs) w').mp hw))
 
 /-- Directification of `i ↦ typein i + 1` gives explicit `AlgebraicityData` for `ordinalDCPO.{v}`
-(Example `\label{ordinals-structurally-continuous-but-no-small-basis}`, ll. 3150–3154). -/
-noncomputable def ordinalDCPO_algebraicityData : AlgebraicityData ordinalDCPO.{v} := fun a ↦
+(Example 7.19, ll. 3150–3154). -/
+@[expose]
+noncomputable def ordinalDCPOAlgebraicityData : AlgebraicityData ordinalDCPO.{v} := fun a ↦
   let a' : Ordinal.{v} := a
   let f : a'.ToType → Ordinal.{v} := fun i ↦ Ordinal.typein (α := a'.ToType) (· < ·) i + 1
   let fam : List a'.ToType → Ordinal.{v} := ordinalListJoin f
@@ -1134,13 +1145,13 @@ noncomputable def ordinalDCPO_algebraicityData : AlgebraicityData ordinalDCPO.{v
 
 /-- `ordinalDCPO.{v}` is algebraic. -/
 theorem ordinalDCPO_isAlgebraic : IsAlgebraic ordinalDCPO.{v} :=
-  ordinalDCPO_algebraicityData.isAlgebraic
+  ordinalDCPOAlgebraicityData.isAlgebraic
 
 /-- `ordinalDCPO.{v}` is continuous. -/
 theorem ordinalDCPO_isContinuous : IsContinuous ordinalDCPO.{v} :=
   ordinalDCPO_isAlgebraic.isContinuous
 
-/-- Example `\label{ordinals-structurally-continuous-but-no-small-basis}` (ll. 3135–3137):
+/-- Example 7.19 (ll. 3135–3137):
 `ordinalDCPO.{v}` admits no small basis. -/
 theorem ordinalDCPO_no_smallBasis (β : SmallBasis ordinalDCPO.{v}) : False := by
   let y : Ordinal.{v} := ⨆ b : β.idx, β.toFun b
@@ -1158,21 +1169,23 @@ theorem ordinalDCPO_not_hasSmallBasis : ¬ HasSmallBasis ordinalDCPO.{v} := fun 
 theorem ordinalDCPO_not_hasSmallCompactBasis : ¬ HasSmallCompactBasis ordinalDCPO.{v} := fun h ↦
   let ⟨κ⟩ := (hasSmallCompactBasis_iff_nonempty _).mp h; ordinalDCPO_no_smallBasis κ.toSmallBasis
 
-/-! ### Section 7.4: The canonical basis of compact elements (ll. 3188–3341) -/
+/-! ### Section 7.3: The canonical basis of compact elements (ll. 3188–3341) -/
 
 /-- Type `K := Σ c : D.carrier, PLift (IsCompact D c)` of compact elements of `D`. -/
+@[expose]
 def CompactElements (D : DCPO.{v, u, t}) : Type u :=
   Σ c : D.carrier, PLift (IsCompact D c)
 
 /-- Type `Σ c : D.carrier, PLift (IsCompact D c ∧ D.Le c x)` of compact elements below `x`. -/
+@[expose]
 def CompactBelow (D : DCPO.{v, u, t}) (x : D.carrier) : Type u :=
   Σ c : D.carrier, PLift (IsCompact D c ∧ D.Le c x)
 
 /-- `CompactElements D` is a set. -/
 theorem compactElements_isSet (D : DCPO.{v, u, t}) : IsSet (CompactElements D) :=
-  isSet_all _
+  isSet_all (CompactElements D)
 
-/-- Lemma `\label{dir-sup-of-compact-elts-below}` (Sec. 7.4, ll. 3229–3268): every element `x`
+/-- Lemma 7.20 (Sec. 7.3, ll. 3229–3268): every element `x`
 of an algebraic dcpo is the directed supremum of all compact elements below `x`. -/
 theorem algebraic_dirSup_of_compactBelow {D : DCPO.{v, u, t}} (hD : IsAlgebraic D)
     (x : D.carrier) :
@@ -1199,8 +1212,9 @@ theorem algebraic_dirSup_of_compactBelow {D : DCPO.{v, u, t}} (hD : IsAlgebraic 
   exact indSupMap_le D fun i ↦ hy ⟨κ.family i, PLift.up ⟨A.isCompact x i, hκ_le i⟩⟩
 
 /-- Equivalence `CompactElements D ≃ TypeImage (fun b ↦ ⟨κ.toFun b, κ.compact' b⟩)`
-witnessing the surjection argument of Lemma `\label{K-is-small'}`. -/
-noncomputable def compactElements_equiv_typeImage {D : DCPO.{v, u, t}} (κ : SmallCompactBasis D) :
+witnessing the surjection argument of Lemma 7.21. -/
+@[expose]
+noncomputable def compactElementsEquivTypeImage {D : DCPO.{v, u, t}} (κ : SmallCompactBasis D) :
     CompactElements D ≃
       TypeImage (fun b : κ.idx ↦ (⟨κ.toFun b, κ.compact' b⟩ : CompactElements D)) where
   toFun k := ⟨k, by
@@ -1219,29 +1233,32 @@ noncomputable def compactElements_equiv_typeImage {D : DCPO.{v, u, t}} (κ : Sma
       fun q₁ q₂ ↦ Quot.inductionOn q₁ fun _ ↦ Quot.inductionOn q₂ fun _ ↦ Quot.sound trivial
     exact Sigma.ext rfl (heq_of_eq (hquot _ _))
 
-/-- Lemma `\label{K-is-small'}` (Sec. 7.4, ll. 3270–3292):
-using `Foundations.set_replacement`, a small compact basis renders `CompactElements D` `v`-small. -/
+/-- Lemma 7.21 (Sec. 7.3, ll. 3270–3292):
+using `Foundations.setReplacement`, a small compact basis renders `CompactElements D` `v`-small. -/
+@[expose]
 noncomputable def SmallCompactBasis.compactElementsSmall {D : DCPO.{v, u, t}}
     (κ : SmallCompactBasis D) : IsSmall.{u, v} (CompactElements D) :=
-  IsSmall.of_equiv (compactElements_equiv_typeImage κ)
-    (set_replacement (IsSmall.self κ.idx)
+  IsSmall.ofEquiv (compactElementsEquivTypeImage κ)
+    (setReplacement (IsSmall.self κ.idx)
       (fun b : κ.idx ↦ (⟨κ.toFun b, κ.compact' b⟩ : CompactElements D)))
 
-/-- Corollary of `\label{K-is-small'}`: `HasSmallCompactBasis D` implies
+/-- Corollary of Lemma 7.21: `HasSmallCompactBasis D` implies
 `Nonempty (IsSmall.{u, v} (CompactElements D))`. -/
 theorem HasSmallCompactBasis.compactElementsSmall {D : DCPO.{v, u, t}}
     (h : HasSmallCompactBasis D) : Nonempty (IsSmall.{u, v} (CompactElements D)) :=
   let ⟨κ⟩ := (hasSmallCompactBasis_iff_nonempty D).mp h; ⟨κ.compactElementsSmall⟩
 
-/-- Lemma `\label{K-is-small'}` (Sec. 7.3, ll. 3274–3275, 3293–3295): under standard Lean axioms,
+/-- Lemma 7.21 (Sec. 7.3, ll. 3274–3275, 3293–3295): under standard Lean axioms,
 an unspecified small compact basis (`HasSmallCompactBasisTrunc D`) renders `CompactElements D`
 `v`-small. -/
-noncomputable def compactElementsSmall_of_hasSmallCompactBasisTrunc {D : DCPO.{v, u, t}}
+@[expose]
+noncomputable def compactElementsSmallOfHasSmallCompactBasisTrunc {D : DCPO.{v, u, t}}
     (h : HasSmallCompactBasisTrunc D) : IsSmall.{u, v} (CompactElements D) :=
   Classical.choice (PropTrunc.rec (fun κ ↦ ⟨κ.compactElementsSmall⟩) h)
 
 /-- Construct the canonical `SmallCompactBasis` (`K_s ≃ K ↪ D`) on an algebraic locally small dcpo
 whose compact elements form a `v`-small type (Sec. 7.3, ll. 3298–3312). -/
+@[expose]
 def canonicalSmallCompactBasis {D : DCPO.{v, u, t}} (hD : IsAlgebraic D)
     (hK : IsSmall.{u, v} (CompactElements D)) (hloc : LocalSmall D) : SmallCompactBasis D :=
   let e : ∀ x : D.carrier,
@@ -1276,42 +1293,45 @@ def canonicalSmallCompactBasis {D : DCPO.{v, u, t}} (hD : IsAlgebraic D)
 /-- Split-support map (Sec. 7.3, ll. 3216–3223 & Proposition ll. 3298–3312): from an unspecified
 small compact basis `HasSmallCompactBasisTrunc D`, construct the canonical specified
 `SmallCompactBasis D` (`K_s ≃ K ↪ D`) via `algebraic_dirSup_of_compactBelow` and
-`compactElementsSmall_of_hasSmallCompactBasisTrunc`. -/
-noncomputable def smallCompactBasis_of_hasSmallCompactBasisTrunc {D : DCPO.{v, u, t}}
+`compactElementsSmallOfHasSmallCompactBasisTrunc`. -/
+@[expose]
+noncomputable def smallCompactBasisOfHasSmallCompactBasisTrunc {D : DCPO.{v, u, t}}
     (h : HasSmallCompactBasisTrunc D) : SmallCompactBasis D :=
   let hD : IsAlgebraic D :=
     (PropTrunc.rec (fun (κ : SmallCompactBasis D) ↦ κ.hasSmallCompactBasis) h).isAlgebraic
   let hK : IsSmall.{u, v} (CompactElements D) :=
-    compactElementsSmall_of_hasSmallCompactBasisTrunc h
+    compactElementsSmallOfHasSmallCompactBasisTrunc h
   let hloc : LocalSmall D :=
     Classical.choice (PropTrunc.rec (fun (κ : SmallCompactBasis D) ↦ ⟨κ.toLocalSmall⟩) h)
   canonicalSmallCompactBasis hD hK hloc
 
-/-- The index type of `smallCompactBasis_of_hasSmallCompactBasisTrunc h` is equivalent to the
+/-- The index type of `smallCompactBasisOfHasSmallCompactBasisTrunc h` is equivalent to the
 subtype `CompactElements D` (`K_s ≃ K`, Sec. 7.3, l. 3308). -/
-noncomputable def smallCompactBasis_idx_equiv_compactElements {D : DCPO.{v, u, t}}
+@[expose]
+noncomputable def smallCompactBasisIdxEquivCompactElements {D : DCPO.{v, u, t}}
     (h : HasSmallCompactBasisTrunc D) :
-    (smallCompactBasis_of_hasSmallCompactBasisTrunc h).idx ≃ CompactElements D :=
-  (compactElementsSmall_of_hasSmallCompactBasisTrunc h).2
+    (smallCompactBasisOfHasSmallCompactBasisTrunc h).idx ≃ CompactElements D :=
+  (compactElementsSmallOfHasSmallCompactBasisTrunc h).2
 
 @[simp] theorem smallCompactBasis_of_hasSmallCompactBasisTrunc_toFun {D : DCPO.{v, u, t}}
     (h : HasSmallCompactBasisTrunc D)
-    (b : (smallCompactBasis_of_hasSmallCompactBasisTrunc h).idx) :
-    (smallCompactBasis_of_hasSmallCompactBasisTrunc h).toFun b =
-      (smallCompactBasis_idx_equiv_compactElements h b).1 :=
+    (b : (smallCompactBasisOfHasSmallCompactBasisTrunc h).idx) :
+    (smallCompactBasisOfHasSmallCompactBasisTrunc h).toFun b =
+      (smallCompactBasisIdxEquivCompactElements h b).1 :=
   rfl
 
 /-- Proposition (Sec. 7.3, ll. 3298–3312): logical equivalence (bi-implication of types) between
 having an unspecified small compact basis (`HasSmallCompactBasisTrunc D`) and having a specified
 small compact basis (`SmallCompactBasis D`), constructed via the canonical compact-elements basis
 `K_s ≃ K ↪ D`. -/
-noncomputable def smallCompactBasis_biimpl_trunc (D : DCPO.{v, u, t}) :
+@[expose]
+noncomputable def smallCompactBasisBiimplTrunc (D : DCPO.{v, u, t}) :
     (HasSmallCompactBasisTrunc D → SmallCompactBasis D) ×
       (SmallCompactBasis D → HasSmallCompactBasisTrunc D) :=
-  (smallCompactBasis_of_hasSmallCompactBasisTrunc, PropTrunc.mk)
+  (smallCompactBasisOfHasSmallCompactBasisTrunc, PropTrunc.mk)
 
-/-- Canonical-basis characterization of `HasSmallCompactBasis D` combining Lemmas
-`\label{dir-sup-of-compact-elts-below}` and `\label{K-is-small'}` with Proposition (ll. 3298–3312):
+/-- Canonical-basis characterization of `HasSmallCompactBasis D` combining
+Lemma 7.20 and Lemma 7.21 with Proposition (ll. 3298–3312):
 `D` has a small compact basis iff `D` is algebraic, locally small, and `CompactElements D` is
 `v`-small. -/
 theorem hasSmallCompactBasis_iff_algebraic_and_compactElementsSmall (D : DCPO.{v, u, t}) :
@@ -1327,7 +1347,7 @@ proposition. -/
 theorem smallCompactBasis_not_isProp_example :
     ¬ IsProp (SmallCompactBasis omegaDCPO.{v}.toDCPO) := by
   intro hprop
-  let κ₁ := omegaDCPO_smallCompactBasis.{v}
+  let κ₁ := omegaDCPOSmallCompactBasis.{v}
   let f₂ : TwoU.{v} ⊕ OneU.{v} → Omega.{v} := Sum.elim omegaBasisMap.{v} (fun _ ↦ Omega.zero.{v})
   let κ₂ : SmallCompactBasis omegaDCPO.{v}.toDCPO :=
     { idx := TwoU.{v} ⊕ OneU.{v}
@@ -1364,7 +1384,7 @@ theorem smallCompactBasis_not_isProp_example :
   · exact absurd (e.symm.injective h) (by intro h'; cases h')
   · exact absurd (e.symm.injective h) (by intro h'; cases h')
 
-/-- Remark (Sec. 7.4, ll. 3325–3332): `listToPowerset` is not injective. -/
+/-- Remark (Sec. 7.3, ll. 3325–3332): `listToPowerset` is not injective. -/
 theorem listToPowerset_not_injective_example :
     ∃ (l₁ l₂ : List Bool), l₁ ≠ l₂ ∧ listToPowerset.{0, 0} l₁ = listToPowerset.{0, 0} l₂ := by
   refine ⟨[false, true], [true, false], by decide, Powerset.eq_iff.mpr fun x ↦ ?_⟩

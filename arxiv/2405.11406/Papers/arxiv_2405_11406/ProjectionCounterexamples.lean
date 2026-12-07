@@ -21,7 +21,7 @@ import TauCeti.Analysis.Calculus.Gradient
 
 Explicit smooth counterexamples on `EuclideanSpace ℝ (Fin 1)` and `EuclideanSpace ℝ (Fin 2)`
 certifying the sharpness of the critical-point, compact-domain, and inward-connectedness hypotheses
-in `Papers.«arxiv-2405.11406».Projections` and `Papers.«arxiv-2405.11406».ExistenceAndComposition`
+in `Papers.arxiv_2405_11406.Projections` and `Papers.arxiv_2405_11406.ExistenceAndComposition`
 for `arXiv:2405.11406` (*"FESSNC: Fast Exponentially Stable and Safe Neural Controller"*), under
 standard Lean axioms.
 
@@ -47,12 +47,12 @@ standard Lean axioms.
 
 ## Source correspondence
 Anchored to `main.tex` (`arXiv:2405.11406v1`): Sections 3.2, 4.2,
-and 5 (`\label{thm2}`, `\label{thm4}`, `\label{thm5}`, `\label{algo1}`) and Appendices A.2, A.5,
-and A.6 (`\label{proof thm2}`, `\label{proof thm4}`, `\label{proof thm5}`).
+and 5 (Theorems 3.1, 4.2, 4.4, Algorithm 1) and Appendices A.1.2, A.1.5,
+and A.1.6 (Proofs of Theorems 3.1, 4.2, 4.4).
 
 ## Formalization notes
-Certifies on canonical `EuclideanSpace` carriers why `\label{thm2}`, `\label{thm4}`,
-`\label{thm5}`, and sequential composition `\label{algo1}` in `arXiv:2405.11406v1` require the
+Certifies on canonical `EuclideanSpace` carriers why Theorem 3.1, Theorem 4.2,
+Theorem 4.4, and sequential composition Algorithm 1 in `arXiv:2405.11406v1` require the
 critical-point, compact-domain, inward-connectedness, and gradient-alignment hypotheses proved in
 `Projections` and `ExistenceAndComposition`; see `README.md#formalization-notes`.
 -/

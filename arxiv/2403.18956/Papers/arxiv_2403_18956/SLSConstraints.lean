@@ -20,7 +20,7 @@ This module formalizes the block dynamics-and-terminal operator $Z_{AB0}$, the u
 constraint system $(S_c, C_c)$ and its observability dual $(S_o, C_o)$, column-wise constraint
 independence, and per-column decomposition $(S_i, C_i)$ from Lauren Conger, Yiheng Lin, Adam
 Wierman, and Eric Mazumdar, *Characterizing Controllability and Observability for Systems with
-Locality, Communication, and Actuation Constraints* (`arXiv:2403.18956v1`):
+Locality, Communication, and Actuation Constraints* (`arXiv:2403.18956v2`):
 
 1. **Block dynamics operator $Z_{AB0}$**: `slsDynamicsMatrix`, `slsInitialTarget` ($[I; 0]$),
    `slsInitialVec` ($[x_0; 0]$), trajectory equivalence `slsDynamicsMatrix_mulVec_eq_iff`, and
@@ -56,7 +56,7 @@ Locality, Communication, and Actuation Constraints* (`arXiv:2403.18956v1`):
 
 ## Source correspondence
 
-Formalizes `output.tex` (`arXiv:2403.18956v1`):
+Formalizes `output.tex` (`arXiv:2403.18956v2`):
 - Section 3:
   `slsConstraintMatrix`, `slsConstraintVector`, `slsConstraintMatrix_mulVec_add_eq_zero_iff`,
   `slsObsConstraintMatrix`, `slsObsConstraintVector`.
@@ -69,7 +69,7 @@ Formalizes `output.tex` (`arXiv:2403.18956v1`):
 
 ## Formalization Notes
 
-Two minor display conventions in `arXiv:2403.18956v1` are resolved to match the surrounding
+Two minor display conventions in `arXiv:2403.18956v2` are resolved to match the surrounding
 derivations and proofs:
 - In Section 3 (unnumbered display following `\label{eq:controllability_SLS}`), the schematic
   blocks $(v_1, D_1)$ omit the $t = 0$ block $S_x[0] \vec{I}$, write $S_x[1] \vec{I}$ in place

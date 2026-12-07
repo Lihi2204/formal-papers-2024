@@ -1,5 +1,7 @@
 # Influential Billboard Slot Selection under Zonal Influence Constraint
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Dildar Ali, Suman Banerjee, and Yamuna Prasad,
 *Influential Billboard Slot Selection under Zonal Influence Constraint* (`arXiv:2404.12913`),
 in `namespace Papers.arxiv_2404_12913`.
@@ -21,8 +23,7 @@ All formalizable definitions, hardness theorems, algorithms, and illustrative ex
 - **Refuted under all standing hypotheses**: **Theorem 2** (`\label{Th: Analysis}`,
   `main.tex:337-342`), the prose constant-approximation remark for Algorithm 1 (`Algo:Greedy`,
   `main.tex:99, 181`), and the Algorithm 3 (`Algo:FastBoundEstimation`, `main.tex:226, 263`)
-  subtree upper-bound claim. See [Refuted Key Results](#refuted-key-results) and
-  [Formalization Notes](#formalization-notes) below.
+  subtree upper-bound claim. See [Formalization Notes](#formalization-notes) below.
 - **Empirical section (not formalized)**: Section 4 (`\label{Sec:EE}`, `main.tex:368-458`)
   reports empirical experiments on NYC and LA datasets and contains no formal mathematical claims.
 
@@ -31,46 +32,10 @@ All formalizable definitions, hardness theorems, algorithms, and illustrative ex
 - **Title**: *Influential Billboard Slot Selection under Zonal Influence Constraint*
 - **Author(s)**: Dildar Ali, Suman Banerjee, Yamuna Prasad
 - **Copyright**: Copyright © 2024 Dildar Ali, Suman Banerjee, Yamuna Prasad (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2404.12913 (`arXiv:2404.12913`)
+- **Source**: https://arxiv.org/abs/2404.12913 (`arXiv:2404.12913v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-Every counterexample below satisfies all standing and local hypotheses of the paper (finite
-`{0, 1}`-valued influence model, positive integer costs, non-negative zonal demands, zone-disjoint
-trajectory coverage `IsZoneDisjoint`, and a non-empty feasible set `HasFeasible`), witnessed jointly
-on a non-degenerate intended-domain instance by
-`Papers.arxiv_2404_12913.standing_hypotheses_nonvacuous`:
-
-- **Theorem 2 (`\label{Th: Analysis}`, `main.tex:337-342`, `arXiv:2404.12913`) — literal
-  Algorithms 2 & 4**: refuted by `Papers.arxiv_2404_12913.theorem2_literal_infeasible`, which
-  proves that on the feasible, zone-disjoint, `{0, 1}`-valued 2-slot instance
-  `literalInfeasProblem`, literal Algorithm 2 (`Algo:BB`) invoking literal Algorithm 4
-  (`Algo:BoundEstimation`) returns an infeasible slot set violating Definition 3 for every
-  `θ ∈ (0, 1]`, every `ε ∈ (0, 1 - e⁻¹)`, and every permutation of the slot list.
-- **Theorem 2 (`\label{Th: Analysis}`, `main.tex:337-342`, `arXiv:2404.12913`) — charitably
-  repaired Algorithms 2 & 4**: even after repairing every pseudocode discrepancy in Algorithms 2
-  and 4 (`boundEstimationCleaned` with zone-restricted Phase 1, standard marginal gains, no
-  premature `break`, no double budget subtraction, and feasibility-gated incumbent updates in
-  `branchAndBound`), the paper's defining upper-bound formula (`main.tex:324`) is refuted as a
-  valid subtree upper bound by
-  `Papers.arxiv_2404_12913.boundEstimationCleaned_upperBound_not_valid`, and Theorem 2's
-  `(θ / 2)(1 - e⁻¹ - ε) · I(OPT)` guarantee is refuted for every `θ ∈ (0, 1]` and
-  `ε ∈ (0, 1 - e⁻¹)` by
-  `Papers.arxiv_2404_12913.theorem2_refuted_for_cleaned_boundEstimation`.
-- **Algorithm 1 (`Algo:Greedy`) prose constant-approximation claim (`main.tex:99, 181`,
-  `arXiv:2404.12913`)**: refuted under zonal constraints for every permutation of the slot list
-  and every constant `c > 0` by `Papers.arxiv_2404_12913.simpleGreedy_may_be_infeasible` and
-  `Papers.arxiv_2404_12913.simpleGreedy_not_const_approx`.
-- **Algorithm 3 (`Algo:FastBoundEstimation`) subtree upper-bound claim (`main.tex:226, 263`,
-  `arXiv:2404.12913`)**: refuted by
-  `Papers.arxiv_2404_12913.fastBoundEstimation_upperBound_not_valid`, showing that the
-  fractional upper-bound expression in Algorithm 3 strictly underestimates the influence of a
-  feasible branch completion (`10 < 18`).
-
-Downstream results not formalized (depend on refuted Theorem 2): None.
 
 ## Formalization Notes
 
@@ -93,16 +58,19 @@ Downstream results not formalized (depend on refuted Theorem 2): None.
    - Although the prose at `main.tex:99` and `main.tex:181` states that Algorithm 1 achieves a
      constant approximation guarantee (motivated by the unconstrained budget-only setting of
      Zhang et al.), under zonal influence constraints the greedy selection can fail to find any
-     feasible solution even when a feasible solution exists (`simpleGreedy_may_be_infeasible`),
-     and thus cannot achieve any constant factor `c > 0` (`simpleGreedy_not_const_approx`).
+     feasible solution even when a feasible solution exists (`Papers.arxiv_2404_12913.simpleGreedy_may_be_infeasible`),
+     and thus cannot achieve any constant factor `c > 0` for any permutation of the slot list
+     (`Papers.arxiv_2404_12913.simpleGreedy_not_const_approx`).
    - For the unconstrained unit-cost special case, `unconstrained_unitCost_submodularGreedy_approx`
      verifies the classical `(1 - e⁻¹)` approximation via
      `Cslib.Algorithms.Lean.Submodular.one_sub_exp_neg_one_mul_le_submodularGreedy`.
 
 3. **Algorithms 2–4 and Theorem 2 (`\label{Th: Analysis}`, `main.tex:180-342`, `arXiv:2404.12913`)**:
-   - **Standing hypotheses**: All standing and local hypotheses of Theorem 2 are jointly
-     inhabited on a non-degenerate intended-domain instance (`table1Problem`), witnessed by
-     `Papers.arxiv_2404_12913.standing_hypotheses_nonvacuous`.
+   - **Standing hypotheses**: All standing and local hypotheses of Theorem 2 (finite
+     `{0, 1}`-valued influence model, positive integer costs, non-negative zonal demands,
+     zone-disjoint trajectory coverage `IsZoneDisjoint`, and a non-empty feasible set `HasFeasible`)
+     are jointly inhabited on a non-degenerate intended-domain instance (`table1Problem`), witnessed
+     by `Papers.arxiv_2404_12913.standing_hypotheses_nonvacuous`.
    - **Algorithm 3 upper bound (`main.tex:226, 263`)**: The fractional upper-bound expression in
      `fastBoundEstimation` fails subtree upper-bound soundness on `fastTrapProblem` (`10 < 18`,
      `Papers.arxiv_2404_12913.fastBoundEstimation_upperBound_not_valid`).
@@ -112,19 +80,23 @@ Downstream results not formalized (depend on refuted Theorem 2): None.
      regardless of zone, computes `m = I(P^a ∪ {b} | P^a) - I(p* | P^a)` (ignoring previously
      accumulated elements of `p*` and breaking on the first slot below `τ`), and subtracts
      `C(P^c)` from `B` before checking `C(P^c) + C(p*) ≤ B`. Together these cause literal
-     Algorithm 2 + Algorithm 4 to return an infeasible set on `literalInfeasProblem`
-     (`theorem2_literal_infeasible`).
+     Algorithm 2 (`Algo:BB`) invoking literal Algorithm 4 (`Algo:BoundEstimation`) to return an
+     infeasible slot set violating Definition 3 on the feasible, zone-disjoint, `{0, 1}`-valued
+     2-slot instance `literalInfeasProblem` for every `θ ∈ (0, 1]`, every `ε ∈ (0, 1 - e⁻¹)`, and
+     every permutation of the slot list (`Papers.arxiv_2404_12913.theorem2_literal_infeasible`).
    - **Structural failure of the upper-bound formula**: Even after repairing all of the above
-     pseudocode details (`boundEstimationCleaned` together with feasibility-gated `branchAndBound`),
-     the paper's defining upper-bound formula
+     pseudocode details (`boundEstimationCleaned` with zone-restricted Phase 1, standard marginal
+     gains, no premature `break`, no double budget subtraction, and feasibility-gated incumbent
+     updates in `branchAndBound`), the paper's defining upper-bound formula
      `U^a = I(P^c) + (B - C(P^c)) · (I(P^c ∪ {b^extra}) - I(P^c)) / C(b^extra)` (`main.tex:324`)
      computes `P^c` via a two-phase heuristic (first meeting zonal demands per zone, then filling
      remaining budget). A low-cost decoy slot in a constrained zone can have higher marginal
      density than a needed slot while saturating the budget (`C(P^c) = B`), leaving
      `B - C(P^c) = 0` so `U^a = I(P^c)` strictly underestimates the true subtree optimum
-     (`boundEstimationCleaned_upperBound_not_valid`). Consequently, Algorithm 2 prunes the optimal
-     branch and violates `(θ / 2)(1 - e⁻¹ - ε) · I(OPT)` for every `θ ∈ (0, 1]` and
-     `ε ∈ (0, 1 - e⁻¹)` (`theorem2_refuted_for_cleaned_boundEstimation`).
+     (`Papers.arxiv_2404_12913.boundEstimationCleaned_upperBound_not_valid`). Consequently,
+     Algorithm 2 prunes the optimal branch and violates `(θ / 2)(1 - e⁻¹ - ε) · I(OPT)` for every
+     `θ ∈ (0, 1]` and `ε ∈ (0, 1 - e⁻¹)`
+     (`Papers.arxiv_2404_12913.theorem2_refuted_for_cleaned_boundEstimation`).
    - **Positive Branch-and-Bound framework theorem**: When feasibility-gated Algorithm 2 is paired
      with any sound, monotone subtree upper-bound estimator (`IsSoundSubtreeUpperBound`,
      `IsMonotoneSubtreeUpperBound`), `branchAndBound_approx_of_sound` proves that the returned
@@ -133,6 +105,7 @@ Downstream results not formalized (depend on refuted Theorem 2): None.
      submodular linear-relaxation upper bound `submodularUpperBound` (proved sound via
      `Cslib.Algorithms.Lean.Submodular.IsSubmodular.sub_le_sum_marginalGain_of_monotone`),
      `branchAndBound_submodular_approx` instantiates this guarantee unconditionally.
+   - **Downstream results not formalized**: None.
 
 ## Modules & Upstream Reuse
 

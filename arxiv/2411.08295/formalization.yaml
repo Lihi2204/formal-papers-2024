@@ -14,16 +14,17 @@ sources:
       - "Michael C. H. Choi"
       - "Max Hird"
       - "Youjia Wang"
-    id: "https://arxiv.org/abs/2411.08295v2"
+    id: "https://arxiv.org/abs/2411.08295v3"
     type: "article"
     relationship: "formalizes"
     license: "CC-BY-4.0"
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2025
-    url: "https://arxiv.org/abs/2411.08295v2"
+    url: "https://arxiv.org/abs/2411.08295v3"
     source_category: "arxiv"
-    arxiv: "2411.08295v2"
+    arxiv: "2411.08295"
+    arxiv_version: "v3"
     doi: "10.1002/rsa.70016"
 
 related_formalizations:

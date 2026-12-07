@@ -10,44 +10,45 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
+public import PaperLib.NumericalAnalysis.Interpolation.Prony.Basic
 public import Papers.arxiv_2411_00893.Defs
 
 /-!
 # Prony Recovery of Time-of-Flight Delays and Amplitudes (Known Kernel)
 
-Formalization of Section 3 (`\ref{thm:annihilation filter}`, `\eqref{eq:kernel reproduction}`,
-`\eqref{eq:h filter}`, `\eqref{eq:annihilation}`, `SBD.tex:305-341`) of `arXiv:2411.00893v1`
-(Ruiming Guo and Ayush Bhandari, *Blind Time-of-Flight Imaging: Sparse Deconvolution on the
-Continuum with Unknown Kernels*).
+Formalization of Section 3 (Proposition 3.1, Eqs. (3.4)–(3.5), `SBD.tex:305-341`) of
+`arXiv:2411.00893v1` (Ruiming Guo and Ayush Bhandari, *Blind Time-of-Flight Imaging: Sparse
+Deconvolution on the Continuum with Unknown Kernels*).
 
 ## Main declarations
 
 * `int_mem_Ico_of_shift_mem_Ico`, `expMoments_eq_pronyMoment`: Collapse of the integer
   Strang–Fix reproduction series to finite `N`-sample exponential moments `expMoments`, yielding
-  `NumericalAnalysis.pronyMoment (pronyNodes τ τs) Γ m.val`.
+  `PaperLib.NumericalAnalysis.pronyMoment (pronyNodes τ τs) Γ m.val`.
 * `pronyFilterCoeffs`, `pronyFilterEval_eq_zpow_mul_pronyPoly`, `pronyFilterEval_eq_prod`,
   `pronyFilterEval_node_eq_zero`, `annihilation_filter_conv_eq_zero`: Laurent annihilating filter
   `H_r(z)` and its difference-convolution annihilation of exponential moments.
 * `pronyNodes_injective_of_Ico`, `pronyNodes_and_weights_unique_of_moments`,
   `prop_annihilation_filter_recovery`, `unique_tofParams_of_expMoments_eq`: Full-rank Hankel
   matrix invertibility, Prony polynomial recovery via
-  `NumericalAnalysis.neg_inv_hankelMatrix_mulVec_pronyMoment`, Vandermonde amplitude recovery,
-  conversive `2K`-moment reconstruction via `NumericalAnalysis.pronyMoment_eq_of_hankel_mulVec`,
-  and permutation uniqueness of `(τs, Γ)`.
+  `PaperLib.NumericalAnalysis.neg_inv_hankelMatrix_mulVec_pronyMoment`, Vandermonde amplitude
+  recovery, conversive `2K`-moment reconstruction via
+  `PaperLib.NumericalAnalysis.pronyMoment_eq_of_hankel_mulVec`, and permutation uniqueness of
+  `(τs, Γ)`.
 * `prop_annihilation_filter_nonvacuous`: Explicit real `C¹`-smooth 3rd-order exponential
   B-spline kernel supported on `[0, 3)` jointly satisfying all hypotheses of
   `prop_annihilation_filter_recovery`.
 
 ## Source correspondence
 
-* `\eqref{eq:kernel reproduction}` (`SBD.tex:319-325`): `int_mem_Ico_of_shift_mem_Ico`,
+* Exponential moment identity (`SBD.tex:319-325`): `int_mem_Ico_of_shift_mem_Ico`,
   `expMoments_eq_pronyMoment`.
-* `\eqref{eq:h filter}` (`SBD.tex:327-331`): `pronyFilterCoeffs`,
+* Eq. (3.4) (`SBD.tex:327-331`): `pronyFilterCoeffs`,
   `pronyFilterEval_eq_zpow_mul_pronyPoly`, `pronyFilterEval_eq_prod`,
   `pronyFilterEval_node_eq_zero`.
-* `\eqref{eq:annihilation}` (`SBD.tex:333-339`): `annihilation_filter_conv_eq_zero_on`,
+* Eq. (3.5) (`SBD.tex:333-339`): `annihilation_filter_conv_eq_zero_on`,
   `annihilation_filter_conv_eq_zero`.
-* `thm:annihilation filter` (`SBD.tex:305-341`): `pronyNodes_injective_of_Ico`,
+* Proposition 3.1 (`SBD.tex:305-341`): `pronyNodes_injective_of_Ico`,
   `pronyNodes_and_weights_unique_of_moments`, `prop_annihilation_filter_recovery`,
   `unique_tofParams_of_expMoments_eq`, `prop_annihilation_filter_nonvacuous`.
 -/
@@ -77,10 +78,10 @@ theorem int_mem_Ico_of_shift_mem_Ico {N : ℕ} {T τ Lφ τk : ℝ}
     lt_of_mul_lt_mul_right (by linarith [hτ] : (n : ℝ) * T < (N : ℝ) * T) hT.le
   exact ⟨by exact_mod_cast h0', by exact_mod_cast hN'⟩
 
-/-- **Exponential moment identity** (`\eqref{eq:kernel reproduction}`, `SBD.tex:319-325`): under
-kernel support in `[0, Lφ)`, delays `τs k ∈ [0, τ - Lφ]`, sampling period `T > 0`, `τ = N * T`,
-frequencies `ν m = 2π i m / N`, and generalized Strang–Fix reproduction `HasExpPolyReprod`, the
-finite `N`-sample exponential moments equal `NumericalAnalysis.pronyMoment (pronyNodes τ τs) Γ`.
+/-- **Exponential moment identity** (`SBD.tex:319-325`): under kernel support in `[0, Lφ)`,
+delays `τs k ∈ [0, τ - Lφ]`, sampling period `T > 0`, `τ = N * T`, frequencies
+`ν m = 2π i m / N`, and generalized Strang–Fix reproduction `HasExpPolyReprod`, the finite
+`N`-sample exponential moments equal `PaperLib.NumericalAnalysis.pronyMoment (pronyNodes τ τs) Γ`.
 -/
 theorem expMoments_eq_pronyMoment {K M N : ℕ} {T τ Lφ : ℝ}
     (hN : 0 < N) (hT : 0 < T) (hτ : τ = (N : ℝ) * T)
@@ -92,8 +93,8 @@ theorem expMoments_eq_pronyMoment {K M N : ℕ} {T τ Lφ : ℝ}
     (m : Fin M) :
     expMoments (Matrix.of fun (m' : Fin M) (n : Fin N) ↦ μ m' n.val 0)
         (tofSampleVec N Γ τs φ T) m =
-      NumericalAnalysis.pronyMoment (pronyNodes τ τs) Γ m.val := by
-  rw [expMoments_apply, NumericalAnalysis.pronyMoment_def]
+      PaperLib.NumericalAnalysis.pronyMoment (pronyNodes τ τs) Γ m.val := by
+  rw [expMoments_apply, PaperLib.NumericalAnalysis.pronyMoment_def]
   simp_rw [tofSampleVec_apply, Matrix.of_apply, Finset.mul_sum]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
@@ -140,18 +141,18 @@ theorem expMoments_eq_pronyMoment {K M N : ℕ} {T τ Lφ : ℝ}
 /-! ### 2. Annihilating filter polynomial and convolution identity -/
 
 /-- Coefficients `h[l] = (pronyPoly u).coeff (K - l)` of the degree-`K` Laurent annihilating
-filter `\eqref{eq:h filter}` (`SBD.tex:328-330`). -/
+filter Eq. (3.4) (`SBD.tex:328-330`). -/
 noncomputable def pronyFilterCoeffs {K : ℕ} (u : Fin K → ℂ) : Fin (K + 1) → ℂ :=
-  fun l ↦ (NumericalAnalysis.pronyPoly u).coeff (K - l.val)
+  fun l ↦ (PaperLib.NumericalAnalysis.pronyPoly u).coeff (K - l.val)
 
 /-- Definitional unfolding of `pronyFilterCoeffs`. -/
 theorem pronyFilterCoeffs_def {K : ℕ} (u : Fin K → ℂ) :
-    pronyFilterCoeffs u = fun l ↦ (NumericalAnalysis.pronyPoly u).coeff (K - l.val) := by
+    pronyFilterCoeffs u = fun l ↦ (PaperLib.NumericalAnalysis.pronyPoly u).coeff (K - l.val) := by
   unfold pronyFilterCoeffs; rfl
 
 @[simp]
 theorem pronyFilterCoeffs_apply {K : ℕ} (u : Fin K → ℂ) (l : Fin (K + 1)) :
-    pronyFilterCoeffs u l = (NumericalAnalysis.pronyPoly u).coeff (K - l.val) := by
+    pronyFilterCoeffs u l = (PaperLib.NumericalAnalysis.pronyPoly u).coeff (K - l.val) := by
   unfold pronyFilterCoeffs; rfl
 
 /-- The leading filter coefficient `h[0]` is `1`. -/
@@ -164,12 +165,12 @@ theorem pronyFilterCoeffs_zero {K : ℕ} (u : Fin K → ℂ) :
 theorem pronyFilterEval_eq_zpow_mul_pronyPoly {K : ℕ} (u : Fin K → ℂ)
     {z : ℂ} (hz : z ≠ 0) :
     pronyFilterEval (pronyFilterCoeffs u) z =
-      z ^ (-(K : ℤ)) * (NumericalAnalysis.pronyPoly u).eval z := by
+      z ^ (-(K : ℤ)) * (PaperLib.NumericalAnalysis.pronyPoly u).eval z := by
   rw [pronyFilterEval_def]
   have hrev :
       ∑ l : Fin (K + 1), pronyFilterCoeffs u l * z ^ (-(l.val : ℤ)) =
         ∑ j : Fin (K + 1),
-          (NumericalAnalysis.pronyPoly u).coeff j.val * z ^ ((j.val : ℤ) - (K : ℤ)) := by
+          (PaperLib.NumericalAnalysis.pronyPoly u).coeff j.val * z ^ ((j.val : ℤ) - (K : ℤ)) := by
     refine Fintype.sum_equiv Fin.revPerm _ _ fun l ↦ ?_
     have hl : (Fin.rev l).val = K - l.val := by simp [Fin.val_rev]
     rw [Fin.revPerm_apply, pronyFilterCoeffs_apply, hl]
@@ -180,29 +181,31 @@ theorem pronyFilterEval_eq_zpow_mul_pronyPoly {K : ℕ} (u : Fin K → ℂ)
   rw [hrev]
   have hfac :
       ∑ j : Fin (K + 1),
-          (NumericalAnalysis.pronyPoly u).coeff j.val * z ^ ((j.val : ℤ) - (K : ℤ)) =
+          (PaperLib.NumericalAnalysis.pronyPoly u).coeff j.val * z ^ ((j.val : ℤ) - (K : ℤ)) =
         z ^ (-(K : ℤ)) *
-          ∑ j : Fin (K + 1), (NumericalAnalysis.pronyPoly u).coeff j.val * z ^ j.val := by
+          ∑ j : Fin (K + 1), (PaperLib.NumericalAnalysis.pronyPoly u).coeff j.val * z ^ j.val := by
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl fun j _ ↦ ?_
     have hsub : (j.val : ℤ) - (K : ℤ) = -(K : ℤ) + (j.val : ℤ) := by omega
     rw [hsub, zpow_add₀ hz, zpow_natCast]
     ring
-  rw [hfac, Fin.sum_univ_eq_sum_range fun j ↦ (NumericalAnalysis.pronyPoly u).coeff j * z ^ j]
-  have hdeg : (NumericalAnalysis.pronyPoly u).natDegree < K + 1 := by
-    have hdeg_eq : (NumericalAnalysis.pronyPoly u).degree = K :=
-      NumericalAnalysis.degree_pronyPoly u
-    have hnat : (NumericalAnalysis.pronyPoly u).natDegree = K := by
-      rw [Polynomial.degree_eq_natDegree (NumericalAnalysis.monic_pronyPoly u).ne_zero] at hdeg_eq
+  rw [hfac, Fin.sum_univ_eq_sum_range fun j ↦
+    (PaperLib.NumericalAnalysis.pronyPoly u).coeff j * z ^ j]
+  have hdeg : (PaperLib.NumericalAnalysis.pronyPoly u).natDegree < K + 1 := by
+    have hdeg_eq : (PaperLib.NumericalAnalysis.pronyPoly u).degree = K :=
+      PaperLib.NumericalAnalysis.degree_pronyPoly u
+    have hnat : (PaperLib.NumericalAnalysis.pronyPoly u).natDegree = K := by
+      rw [Polynomial.degree_eq_natDegree
+        (PaperLib.NumericalAnalysis.monic_pronyPoly u).ne_zero] at hdeg_eq
       exact Nat.cast_injective hdeg_eq
     omega
   rw [← Polynomial.eval_eq_sum_range' hdeg z]
 
-/-- Factored Laurent representation `\eqref{eq:h filter}` (`SBD.tex:329`): for `z ≠ 0`,
+/-- Factored Laurent representation Eq. (3.4) (`SBD.tex:329`): for `z ≠ 0`,
 `pronyFilterEval (pronyFilterCoeffs u) z = ∏ k : Fin K, (1 - u k * z⁻¹)`. -/
 theorem pronyFilterEval_eq_prod {K : ℕ} (u : Fin K → ℂ) {z : ℂ} (hz : z ≠ 0) :
     pronyFilterEval (pronyFilterCoeffs u) z = ∏ k : Fin K, (1 - u k * z⁻¹) := by
-  rw [pronyFilterEval_eq_zpow_mul_pronyPoly u hz, NumericalAnalysis.eval_pronyPoly]
+  rw [pronyFilterEval_eq_zpow_mul_pronyPoly u hz, PaperLib.NumericalAnalysis.eval_pronyPoly]
   have hpow : z ^ (-(K : ℤ)) = ∏ _ : Fin K, z⁻¹ := by
     rw [zpow_neg, zpow_natCast, ← inv_pow, Finset.prod_const, Finset.card_fin]
   rw [hpow, ← Finset.prod_mul_distrib]
@@ -213,17 +216,17 @@ theorem pronyFilterEval_eq_prod {K : ℕ} (u : Fin K → ℂ) {z : ℂ} (hz : z 
 theorem pronyFilterEval_node_eq_zero {K : ℕ} (u : Fin K → ℂ) (k : Fin K) (hu : u k ≠ 0) :
     pronyFilterEval (pronyFilterCoeffs u) (u k) = 0 := by
   rw [pronyFilterEval_eq_zpow_mul_pronyPoly u hu,
-    NumericalAnalysis.eval_pronyPoly_node, mul_zero]
+    PaperLib.NumericalAnalysis.eval_pronyPoly_node, mul_zero]
 
-/-- Windowed annihilation identity (`\eqref{eq:annihilation}`): if `y n = pronyMoment u Γ n` for
+/-- Windowed annihilation identity Eq. (3.5): if `y n = pronyMoment u Γ n` for
 all `n ≤ m` with `K ≤ m`, then `∑ l, pronyFilterCoeffs u l * y (m - l.val) = 0`. -/
 theorem annihilation_filter_conv_eq_zero_on {K : ℕ} (u Γ : Fin K → ℂ) {y : ℕ → ℂ}
-    {m : ℕ} (hm : K ≤ m) (hy : ∀ n ≤ m, y n = NumericalAnalysis.pronyMoment u Γ n) :
+    {m : ℕ} (hm : K ≤ m) (hy : ∀ n ≤ m, y n = PaperLib.NumericalAnalysis.pronyMoment u Γ n) :
     ∑ l : Fin (K + 1), pronyFilterCoeffs u l * y (m - l.val) = 0 := by
   have hrev :
       ∑ l : Fin (K + 1), pronyFilterCoeffs u l * y (m - l.val) =
-        ∑ j : Fin (K + 1), (NumericalAnalysis.pronyPoly u).coeff j.val *
-          NumericalAnalysis.pronyMoment u Γ (j.val + (m - K)) := by
+        ∑ j : Fin (K + 1), (PaperLib.NumericalAnalysis.pronyPoly u).coeff j.val *
+          PaperLib.NumericalAnalysis.pronyMoment u Γ (j.val + (m - K)) := by
     refine Fintype.sum_equiv Fin.revPerm _ _ fun l ↦ ?_
     have hl : (Fin.rev l).val = K - l.val := by simp [Fin.val_rev]
     rw [Fin.revPerm_apply, pronyFilterCoeffs_apply, hl]
@@ -232,17 +235,18 @@ theorem annihilation_filter_conv_eq_zero_on {K : ℕ} (u Γ : Fin K → ℂ) {y 
       omega
     rw [hy _ (Nat.sub_le m _), hidx]
   rw [hrev, Fin.sum_univ_eq_sum_range fun j ↦
-    (NumericalAnalysis.pronyPoly u).coeff j * NumericalAnalysis.pronyMoment u Γ (j + (m - K))]
-  exact NumericalAnalysis.sum_pronyPoly_coeff_mul_pronyMoment u Γ (m - K)
+    (PaperLib.NumericalAnalysis.pronyPoly u).coeff j *
+      PaperLib.NumericalAnalysis.pronyMoment u Γ (j + (m - K))]
+  exact PaperLib.NumericalAnalysis.sum_pronyPoly_coeff_mul_pronyMoment u Γ (m - K)
 
-/-- Global annihilation convolution identity (`\eqref{eq:annihilation}`, `SBD.tex:333-339`):
+/-- Global annihilation convolution identity (Eq. (3.5), `SBD.tex:333-339`):
 for `y n = pronyMoment u Γ n`, `pronyFilterCoeffs u` annihilates `y` for all `m ≥ K`. -/
 theorem annihilation_filter_conv_eq_zero {K : ℕ} (u Γ : Fin K → ℂ) {y : ℕ → ℂ}
-    (hy : ∀ n, y n = NumericalAnalysis.pronyMoment u Γ n) :
+    (hy : ∀ n, y n = PaperLib.NumericalAnalysis.pronyMoment u Γ n) :
     ∀ m : ℕ, K ≤ m → ∑ l : Fin (K + 1), pronyFilterCoeffs u l * y (m - l.val) = 0 :=
   fun _ hm ↦ annihilation_filter_conv_eq_zero_on u Γ hm fun n _ ↦ hy n
 
-/-! ### 3. Unique recovery theorem (`thm:annihilation filter`) -/
+/-! ### 3. Unique recovery theorem (Proposition 3.1) -/
 
 /-- On `[0, τ)` with `0 < τ`, two exponential delay nodes `pronyNodes τ τs₁ i` and
 `pronyNodes τ τs₂ j` coincide if and only if the underlying delays `τs₁ i` and `τs₂ j` coincide.
@@ -307,17 +311,19 @@ theorem pronyNodes_injective_of_Ico {K : ℕ} {τ : ℝ} (hτ : 0 < τ)
 /-- If two monic Prony polynomials `pronyPoly u'` and `pronyPoly u` agree over `ℂ` and `u` is
 injective, then `u'` is a permutation of `u`. -/
 theorem exists_perm_of_pronyPoly_eq {K : ℕ} {u u' : Fin K → ℂ}
-    (hpoly : NumericalAnalysis.pronyPoly u' = NumericalAnalysis.pronyPoly u)
+    (hpoly : PaperLib.NumericalAnalysis.pronyPoly u' = PaperLib.NumericalAnalysis.pronyPoly u)
     (hinj : Function.Injective u) :
     ∃ e : Fin K ≃ Fin K, u' = u ∘ e := by
   have hroots : ∀ w : Fin K → ℂ,
-      (NumericalAnalysis.pronyPoly w).roots = (Finset.univ : Finset (Fin K)).val.map w := by
+      (PaperLib.NumericalAnalysis.pronyPoly w).roots =
+        (Finset.univ : Finset (Fin K)).val.map w := by
     intro w
     have hprod :
-        NumericalAnalysis.pronyPoly w =
+        PaperLib.NumericalAnalysis.pronyPoly w =
           (Multiset.map (fun a ↦ Polynomial.X - Polynomial.C a)
             ((Finset.univ : Finset (Fin K)).val.map w)).prod := by
-      rw [NumericalAnalysis.pronyPoly_def, Multiset.map_map, Finset.prod_eq_multiset_prod]
+      rw [PaperLib.NumericalAnalysis.pronyPoly_def, Multiset.map_map,
+        Finset.prod_eq_multiset_prod]
       rfl
     rw [hprod, Polynomial.roots_multiset_prod_X_sub_C]
   have hmap :
@@ -351,54 +357,73 @@ theorem pronyNodes_and_weights_unique_of_moments {K : ℕ} {τ : ℝ} (hτ : 0 <
     (hIco : ∀ k, τs k ∈ Set.Ico 0 τ) (hIco' : ∀ k, τs' k ∈ Set.Ico 0 τ)
     (hinj : Function.Injective τs) (hΓ : ∀ k, Γ k ≠ 0)
     (hmom : ∀ m : ℕ, m < 2 * K →
-      NumericalAnalysis.pronyMoment (pronyNodes τ τs') Γ' m =
-        NumericalAnalysis.pronyMoment (pronyNodes τ τs) Γ m) :
+      PaperLib.NumericalAnalysis.pronyMoment (pronyNodes τ τs') Γ' m =
+        PaperLib.NumericalAnalysis.pronyMoment (pronyNodes τ τs) Γ m) :
     ∃ e : Fin K ≃ Fin K, τs' = τs ∘ e ∧ Γ' = Γ ∘ e := by
   let u := pronyNodes τ τs
   let u' := pronyNodes τ τs'
-  let y := NumericalAnalysis.pronyMoment u Γ
-  let y' := NumericalAnalysis.pronyMoment u' Γ'
+  let y := PaperLib.NumericalAnalysis.pronyMoment u Γ
+  let y' := PaperLib.NumericalAnalysis.pronyMoment u' Γ'
   have hu_inj : Function.Injective u := (pronyNodes_injective_of_Ico hτ hIco hinj).1
-  have hH_eq : NumericalAnalysis.hankelMatrix K y' = NumericalAnalysis.hankelMatrix K y := by
-    ext r s; simp only [NumericalAnalysis.hankelMatrix_apply]; exact hmom (r.val + s.val) (by omega)
-  have hT_eq : NumericalAnalysis.hankelTailVec K y' = NumericalAnalysis.hankelTailVec K y := by
-    ext r; simp only [NumericalAnalysis.hankelTailVec_apply]; exact hmom (K + r.val) (by omega)
-  have hI_eq : NumericalAnalysis.hankelInitVec K y' = NumericalAnalysis.hankelInitVec K y := by
-    ext r; simp only [NumericalAnalysis.hankelInitVec_apply]; exact hmom r.val (by omega)
+  have hH_eq :
+      PaperLib.NumericalAnalysis.hankelMatrix K y' =
+        PaperLib.NumericalAnalysis.hankelMatrix K y := by
+    ext r s
+    simp only [PaperLib.NumericalAnalysis.hankelMatrix_apply]
+    exact hmom (r.val + s.val) (by omega)
+  have hT_eq :
+      PaperLib.NumericalAnalysis.hankelTailVec K y' =
+        PaperLib.NumericalAnalysis.hankelTailVec K y := by
+    ext r
+    simp only [PaperLib.NumericalAnalysis.hankelTailVec_apply]
+    exact hmom (K + r.val) (by omega)
+  have hI_eq :
+      PaperLib.NumericalAnalysis.hankelInitVec K y' =
+        PaperLib.NumericalAnalysis.hankelInitVec K y := by
+    ext r
+    simp only [PaperLib.NumericalAnalysis.hankelInitVec_apply]
+    exact hmom r.val (by omega)
   have hsys :
-      NumericalAnalysis.hankelMatrix K y *ᵥ NumericalAnalysis.pronyCoeffVec u' =
-        -NumericalAnalysis.hankelTailVec K y := by
+      PaperLib.NumericalAnalysis.hankelMatrix K y *ᵥ
+          PaperLib.NumericalAnalysis.pronyCoeffVec u' =
+        -PaperLib.NumericalAnalysis.hankelTailVec K y := by
     rw [← hH_eq, ← hT_eq]
-    exact NumericalAnalysis.hankelMatrix_mulVec_pronyCoeffVec u' Γ'
-  have hdet : IsUnit (NumericalAnalysis.hankelMatrix K y).det :=
+    exact PaperLib.NumericalAnalysis.hankelMatrix_mulVec_pronyCoeffVec u' Γ'
+  have hdet : IsUnit (PaperLib.NumericalAnalysis.hankelMatrix K y).det :=
     (Matrix.isUnit_iff_isUnit_det _).mp
-      ((NumericalAnalysis.isUnit_hankelMatrix_pronyMoment_iff u Γ).mpr ⟨hu_inj, hΓ⟩)
-  have hcoeff : NumericalAnalysis.pronyCoeffVec u' = NumericalAnalysis.pronyCoeffVec u := by
+      ((PaperLib.NumericalAnalysis.isUnit_hankelMatrix_pronyMoment_iff u Γ).mpr ⟨hu_inj, hΓ⟩)
+  have hcoeff :
+      PaperLib.NumericalAnalysis.pronyCoeffVec u' =
+        PaperLib.NumericalAnalysis.pronyCoeffVec u := by
     calc
-      NumericalAnalysis.pronyCoeffVec u'
-          = ((NumericalAnalysis.hankelMatrix K y)⁻¹ * NumericalAnalysis.hankelMatrix K y) *ᵥ
-              NumericalAnalysis.pronyCoeffVec u' := by
+      PaperLib.NumericalAnalysis.pronyCoeffVec u'
+          = ((PaperLib.NumericalAnalysis.hankelMatrix K y)⁻¹ *
+              PaperLib.NumericalAnalysis.hankelMatrix K y) *ᵥ
+                PaperLib.NumericalAnalysis.pronyCoeffVec u' := by
             rw [Matrix.nonsing_inv_mul _ hdet, Matrix.one_mulVec]
-      _ = (NumericalAnalysis.hankelMatrix K y)⁻¹ *ᵥ
-            (NumericalAnalysis.hankelMatrix K y *ᵥ NumericalAnalysis.pronyCoeffVec u') := by
+      _ = (PaperLib.NumericalAnalysis.hankelMatrix K y)⁻¹ *ᵥ
+            (PaperLib.NumericalAnalysis.hankelMatrix K y *ᵥ
+              PaperLib.NumericalAnalysis.pronyCoeffVec u') := by
           rw [Matrix.mulVec_mulVec]
-      _ = -(NumericalAnalysis.hankelMatrix K y)⁻¹ *ᵥ NumericalAnalysis.hankelTailVec K y := by
+      _ = -(PaperLib.NumericalAnalysis.hankelMatrix K y)⁻¹ *ᵥ
+            PaperLib.NumericalAnalysis.hankelTailVec K y := by
           rw [hsys, Matrix.neg_mulVec, Matrix.mulVec_neg]
-      _ = NumericalAnalysis.pronyCoeffVec u :=
-          NumericalAnalysis.neg_inv_hankelMatrix_mulVec_pronyMoment hu_inj hΓ
-  have hpoly : NumericalAnalysis.pronyPoly u' = NumericalAnalysis.pronyPoly u := by
-    rw [NumericalAnalysis.pronyPoly_eq_X_pow_add_sum u', hcoeff,
-      ← NumericalAnalysis.pronyPoly_eq_X_pow_add_sum u]
+      _ = PaperLib.NumericalAnalysis.pronyCoeffVec u :=
+          PaperLib.NumericalAnalysis.neg_inv_hankelMatrix_mulVec_pronyMoment hu_inj hΓ
+  have hpoly :
+      PaperLib.NumericalAnalysis.pronyPoly u' = PaperLib.NumericalAnalysis.pronyPoly u := by
+    rw [PaperLib.NumericalAnalysis.pronyPoly_eq_X_pow_add_sum u', hcoeff,
+      ← PaperLib.NumericalAnalysis.pronyPoly_eq_X_pow_add_sum u]
   obtain ⟨e, he⟩ := exists_perm_of_pronyPoly_eq hpoly hu_inj
   have hτs' : τs' = τs ∘ e := funext fun k ↦
     (pronyNodes_eq_iff_of_mem_Ico hτ hIco' hIco k (e k)).mp (congrFun he k)
-  have hy'_reindex : y' = NumericalAnalysis.pronyMoment u (Γ' ∘ e.symm) := by
+  have hy'_reindex : y' = PaperLib.NumericalAnalysis.pronyMoment u (Γ' ∘ e.symm) := by
     ext m
-    simp only [y', NumericalAnalysis.pronyMoment_def, he, Function.comp_apply]
+    simp only [y', PaperLib.NumericalAnalysis.pronyMoment_def, he, Function.comp_apply]
     exact Fintype.sum_equiv e _ _ fun k ↦ by simp
   have hV_eq : (Matrix.vandermonde u)ᵀ *ᵥ (Γ' ∘ e.symm) = (Matrix.vandermonde u)ᵀ *ᵥ Γ := by
-    rw [NumericalAnalysis.vandermonde_transpose_mulVec_weights,
-      NumericalAnalysis.vandermonde_transpose_mulVec_weights, ← hy'_reindex, hI_eq]
+    rw [PaperLib.NumericalAnalysis.vandermonde_transpose_mulVec_weights,
+      PaperLib.NumericalAnalysis.vandermonde_transpose_mulVec_weights, ← hy'_reindex, hI_eq]
   have hV_det : IsUnit ((Matrix.vandermonde u)ᵀ).det := by
     rw [Matrix.det_transpose, isUnit_iff_ne_zero]
     exact Matrix.det_vandermonde_ne_zero_iff.mpr hu_inj
@@ -415,14 +440,15 @@ theorem pronyNodes_and_weights_unique_of_moments {K : ℕ} {τ : ℝ} (hτ : 0 <
       _ = Γ := by rw [Matrix.nonsing_inv_mul _ hV_det, Matrix.one_mulVec]
   exact ⟨e, hτs', funext fun k ↦ by simpa using congrFun hΓ'_symm (e k)⟩
 
-/-- **Unique recovery theorem** (`thm:annihilation filter`, `SBD.tex:305-341`): given
+/-- **Unique recovery theorem** (Proposition 3.1, `SBD.tex:305-341`): given
 `0 < K`, `2 * K ≤ M`, `M ≤ N`, `T > 0`, `τ = N * T`, `φ` supported in `[0, Lφ)`,
 `τs k ∈ [0, τ - Lφ]` with `τ - Lφ < τ`, `τs` injective, `Γ k ≠ 0`, and Strang–Fix reproduction
 `HasExpPolyReprod φ T ν μ`, the Hankel matrix of the first `2 * K` exponential moments is
 invertible, its linear system recovers `pronyCoeffVec (pronyNodes τ τs)` (whose monic polynomial
 roots are precisely `pronyNodes τ τs k`), the transposed Vandermonde inverse recovers `Γ`,
-conversive moment reconstruction holds via `NumericalAnalysis.pronyMoment_eq_of_hankel_mulVec`,
-and `(τs, Γ)` are uniquely determined up to permutation by those `2 * K` exponential moments. -/
+conversive moment reconstruction holds via
+`PaperLib.NumericalAnalysis.pronyMoment_eq_of_hankel_mulVec`, and `(τs, Γ)` are uniquely
+determined up to permutation by those `2 * K` exponential moments. -/
 theorem prop_annihilation_filter_recovery {K M N : ℕ} {T τ Lφ : ℝ}
     (hK : 0 < K) (hKM : 2 * K ≤ M) (hMN : M ≤ N)
     (hT : 0 < T) (hτ : τ = (N : ℝ) * T) (hτL : τ - Lφ < τ)
@@ -437,26 +463,29 @@ theorem prop_annihilation_filter_recovery {K M N : ℕ} {T τ Lφ : ℝ}
       if hm : m < M then expMoments μ_mat (tofSampleVec N Γ τs φ T) ⟨m, hm⟩ else 0
     let u := pronyNodes τ τs
     let p :=
-      -(NumericalAnalysis.hankelMatrix K y_seq)⁻¹ *ᵥ NumericalAnalysis.hankelTailVec K y_seq
-    IsUnit (NumericalAnalysis.hankelMatrix K y_seq) ∧
-      p = NumericalAnalysis.pronyCoeffVec u ∧
+      -(PaperLib.NumericalAnalysis.hankelMatrix K y_seq)⁻¹ *ᵥ
+        PaperLib.NumericalAnalysis.hankelTailVec K y_seq
+    IsUnit (PaperLib.NumericalAnalysis.hankelMatrix K y_seq) ∧
+      p = PaperLib.NumericalAnalysis.pronyCoeffVec u ∧
       (∀ w : ℂ, (Polynomial.X ^ K +
           ∑ k : Fin K, Polynomial.C (p k) * Polynomial.X ^ k.val).IsRoot w ↔
         ∃ k : Fin K, w = u k) ∧
-      ((Matrix.vandermonde u)ᵀ)⁻¹ *ᵥ NumericalAnalysis.hankelInitVec K y_seq = Γ ∧
+      ((Matrix.vandermonde u)ᵀ)⁻¹ *ᵥ PaperLib.NumericalAnalysis.hankelInitVec K y_seq = Γ ∧
       (∀ (p' u' : Fin K → ℂ),
-        NumericalAnalysis.hankelMatrix K y_seq *ᵥ p' = -NumericalAnalysis.hankelTailVec K y_seq →
+        PaperLib.NumericalAnalysis.hankelMatrix K y_seq *ᵥ p' =
+          -PaperLib.NumericalAnalysis.hankelTailVec K y_seq →
         Polynomial.X ^ K + ∑ k : Fin K, Polynomial.C (p' k) * Polynomial.X ^ k.val =
-          NumericalAnalysis.pronyPoly u' →
+          PaperLib.NumericalAnalysis.pronyPoly u' →
         Function.Injective u' →
         ∀ m : ℕ, m < 2 * K →
-          NumericalAnalysis.pronyMoment u'
-            (((Matrix.vandermonde u')ᵀ)⁻¹ *ᵥ NumericalAnalysis.hankelInitVec K y_seq) m =
+          PaperLib.NumericalAnalysis.pronyMoment u'
+            (((Matrix.vandermonde u')ᵀ)⁻¹ *ᵥ
+              PaperLib.NumericalAnalysis.hankelInitVec K y_seq) m =
             y_seq m) ∧
       (∀ (τs' : Fin K → ℝ) (Γ' : Fin K → ℂ),
         (∀ k, τs' k ∈ Set.Ico 0 τ) →
         (∀ m : ℕ, m < 2 * K →
-          NumericalAnalysis.pronyMoment (pronyNodes τ τs') Γ' m = y_seq m) →
+          PaperLib.NumericalAnalysis.pronyMoment (pronyNodes τ τs') Γ' m = y_seq m) →
         ∃ e : Fin K ≃ Fin K, τs' = τs ∘ e ∧ Γ' = Γ ∘ e) := by
   have hN : 0 < N := by omega
   have hLφτ : Lφ ≤ τ := by
@@ -467,47 +496,48 @@ theorem prop_annihilation_filter_recovery {K M N : ℕ} {T τ Lφ : ℝ}
   have hIco : ∀ k, τs k ∈ Set.Ico 0 τ := fun k ↦
     ⟨(hτs k).1, lt_of_le_of_lt (hτs k).2 hτL⟩
   intro μ_mat y_seq u p
-  have hy_eq : ∀ m : ℕ, m < M → y_seq m = NumericalAnalysis.pronyMoment u Γ m := by
+  have hy_eq : ∀ m : ℕ, m < M → y_seq m = PaperLib.NumericalAnalysis.pronyMoment u Γ m := by
     intro m hm
     dsimp only [y_seq]
     split_ifs
     exact expMoments_eq_pronyMoment hN hT hτ hsupp hτs Γ hν hreprod ⟨m, hm⟩
-  have hH_eq : NumericalAnalysis.hankelMatrix K y_seq =
-      NumericalAnalysis.hankelMatrix K (NumericalAnalysis.pronyMoment u Γ) := by
-    ext r s; simp only [NumericalAnalysis.hankelMatrix_apply]
+  have hH_eq : PaperLib.NumericalAnalysis.hankelMatrix K y_seq =
+      PaperLib.NumericalAnalysis.hankelMatrix K (PaperLib.NumericalAnalysis.pronyMoment u Γ) := by
+    ext r s; simp only [PaperLib.NumericalAnalysis.hankelMatrix_apply]
     exact hy_eq (r.val + s.val) (by omega)
-  have hT_eq : NumericalAnalysis.hankelTailVec K y_seq =
-      NumericalAnalysis.hankelTailVec K (NumericalAnalysis.pronyMoment u Γ) := by
-    ext r; simp only [NumericalAnalysis.hankelTailVec_apply]
+  have hT_eq : PaperLib.NumericalAnalysis.hankelTailVec K y_seq =
+      PaperLib.NumericalAnalysis.hankelTailVec K (PaperLib.NumericalAnalysis.pronyMoment u Γ) := by
+    ext r; simp only [PaperLib.NumericalAnalysis.hankelTailVec_apply]
     exact hy_eq (K + r.val) (by omega)
-  have hI_eq : NumericalAnalysis.hankelInitVec K y_seq =
-      NumericalAnalysis.hankelInitVec K (NumericalAnalysis.pronyMoment u Γ) := by
-    ext r; simp only [NumericalAnalysis.hankelInitVec_apply]
+  have hI_eq : PaperLib.NumericalAnalysis.hankelInitVec K y_seq =
+      PaperLib.NumericalAnalysis.hankelInitVec K (PaperLib.NumericalAnalysis.pronyMoment u Γ) := by
+    ext r; simp only [PaperLib.NumericalAnalysis.hankelInitVec_apply]
     exact hy_eq r.val (by omega)
   have hu_inj : Function.Injective u := (pronyNodes_injective_of_Ico hτ_pos hIco hinj).1
-  have hunit : IsUnit (NumericalAnalysis.hankelMatrix K y_seq) := by
+  have hunit : IsUnit (PaperLib.NumericalAnalysis.hankelMatrix K y_seq) := by
     rw [hH_eq]
-    exact (NumericalAnalysis.isUnit_hankelMatrix_pronyMoment_iff u Γ).mpr ⟨hu_inj, hΓ⟩
-  have hp : p = NumericalAnalysis.pronyCoeffVec u := by
+    exact (PaperLib.NumericalAnalysis.isUnit_hankelMatrix_pronyMoment_iff u Γ).mpr ⟨hu_inj, hΓ⟩
+  have hp : p = PaperLib.NumericalAnalysis.pronyCoeffVec u := by
     dsimp only [p]
     rw [hH_eq, hT_eq]
-    exact NumericalAnalysis.neg_inv_hankelMatrix_mulVec_pronyMoment hu_inj hΓ
+    exact PaperLib.NumericalAnalysis.neg_inv_hankelMatrix_mulVec_pronyMoment hu_inj hΓ
   have hroots : ∀ w : ℂ, (Polynomial.X ^ K +
       ∑ k : Fin K, Polynomial.C (p k) * Polynomial.X ^ k.val).IsRoot w ↔
       ∃ k : Fin K, w = u k := by
     intro w
-    rw [hp, ← NumericalAnalysis.pronyPoly_eq_X_pow_add_sum u]
-    exact NumericalAnalysis.isRoot_pronyPoly_iff u w
+    rw [hp, ← PaperLib.NumericalAnalysis.pronyPoly_eq_X_pow_add_sum u]
+    exact PaperLib.NumericalAnalysis.isRoot_pronyPoly_iff u w
   have hΓ_rec :
-      ((Matrix.vandermonde u)ᵀ)⁻¹ *ᵥ NumericalAnalysis.hankelInitVec K y_seq = Γ := by
-    rw [hI_eq, ← NumericalAnalysis.vandermonde_transpose_mulVec_weights u Γ, Matrix.mulVec_mulVec]
+      ((Matrix.vandermonde u)ᵀ)⁻¹ *ᵥ PaperLib.NumericalAnalysis.hankelInitVec K y_seq = Γ := by
+    rw [hI_eq, ← PaperLib.NumericalAnalysis.vandermonde_transpose_mulVec_weights u Γ,
+      Matrix.mulVec_mulVec]
     have hV_det : IsUnit ((Matrix.vandermonde u)ᵀ).det := by
       rw [Matrix.det_transpose, isUnit_iff_ne_zero]
       exact Matrix.det_vandermonde_ne_zero_iff.mpr hu_inj
     rw [Matrix.nonsing_inv_mul _ hV_det, Matrix.one_mulVec]
   refine ⟨hunit, hp, hroots, hΓ_rec, ?_, ?_⟩
   · intro p' u' hh hpoly hu' m hm
-    exact NumericalAnalysis.pronyMoment_eq_of_hankel_mulVec hh hpoly hu' hm
+    exact PaperLib.NumericalAnalysis.pronyMoment_eq_of_hankel_mulVec hh hpoly hu' hm
   · intro τs' Γ' hIco' hmom'
     refine pronyNodes_and_weights_unique_of_moments hτ_pos hIco hIco' hinj hΓ fun m hm ↦ ?_
     rw [hmom' m hm, hy_eq m (lt_of_lt_of_le hm hKM)]

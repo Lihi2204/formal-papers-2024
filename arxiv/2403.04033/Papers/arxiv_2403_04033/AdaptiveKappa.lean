@@ -544,8 +544,8 @@ theorem adaptiveKappaHedge_constrained_regret_bound {Ω A X Y : Type*} {mΩ : Me
 /-- **Concrete `Fin 2` non-vacuity witness for adaptive-`κ` Hedge mixing and doubling grid**.
 -/
 theorem exists_nontrivial_adaptiveKappa_witness_fin2 :
-    let ℓ : Fin 2 → Unit → Fin 2 → ℝ := fun a _ y ↦ if a = y then 0 else 1
-    let x : ℕ → Unit := fun _ ↦ ()
+    let ℓ : Fin 2 → Fin 2 → Fin 2 → ℝ := fun a _ y ↦ if a = y then 0 else 1
+    let x : ℕ → Fin 2 := fun t ↦ if t = 0 then 0 else 1
     let y : ℕ → Fin 2 := fun t ↦ if t = 0 then 0 else 1
     let p_cand : ℕ → Fin (doublingGridCount 2 + 1) → Measure (Fin 2) :=
       fun _ i ↦ if i.1 = 0 then Measure.dirac 0 else Measure.dirac 1
@@ -558,8 +558,8 @@ theorem exists_nontrivial_adaptiveKappa_witness_fin2 :
     ∃ i : Fin (doublingGridCount 2 + 1), (4 / 3 : ℝ) ≤ (2 : ℝ) ^ (i : ℕ) ∧
       (2 : ℝ) ^ (i : ℕ) ≤ 2 * (4 / 3 : ℝ) := by
   classical
-    let ℓ : Fin 2 → Unit → Fin 2 → ℝ := fun a _ y ↦ if a = y then 0 else 1
-    let x : ℕ → Unit := fun _ ↦ ()
+    let ℓ : Fin 2 → Fin 2 → Fin 2 → ℝ := fun a _ y ↦ if a = y then 0 else 1
+    let x : ℕ → Fin 2 := fun t ↦ if t = 0 then 0 else 1
     let y : ℕ → Fin 2 := fun t ↦ if t = 0 then 0 else 1
     let p_cand : ℕ → Fin (doublingGridCount 2 + 1) → Measure (Fin 2) :=
       fun _ i ↦ if i.1 = 0 then Measure.dirac 0 else Measure.dirac 1

@@ -41,7 +41,7 @@ In `namespace Papers.arxiv_2407_07379`:
 
 ## Formalization Notes
 
-* Subsection 4.1, line 633 (`\label{eq:3pontHam}`, `arXiv:2407.07379`, 2025-07-08): writes
+* Subsection 4.1, line 633 (`arXiv:2407.07379`, 2025-07-08): writes
   `+ ν √(u₁² - u₂² - u₃²)` with `ν ≤ 0`, whereas line 638 uses `- ν √(u₁² - u₂² - u₃²)` so that
   normal (`ν = -1`) maximizers yield `+ √(u₁² - u₂² - u₃²)` (`pontryagin3_pos_nu_sign_witness`).
 * Subsection 4.2, line 730 and Subsection 4.3, line 777 (`arXiv:2407.07379`, 2025-07-08): in
@@ -50,7 +50,7 @@ In `namespace Papers.arxiv_2407_07379`:
   `normTraj3_z_sub_zero_witness`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -93,8 +93,9 @@ theorem isGreatest_pontryagin3_neg_iff {ν : ℝ} (hν : ν < 0) (h u₀ : ℝ �
 
 /-- Linearity of `leftInvHam3 q` under scalar multiplication `c • p`. -/
 theorem leftInvHam3_smul (c : ℝ) (q p : ℝ × ℝ × ℝ) :
-    leftInvHam3 q (c • p) = c • leftInvHam3 q p :=
-  (leftInvHam3Equiv q).map_smul c p
+    leftInvHam3 q (c • p) = c • leftInvHam3 q p := by
+  rw [← leftInvHam3Equiv_apply, ← leftInvHam3Equiv_apply]
+  exact (leftInvHam3Equiv q).map_smul c p
 
 /-- Joint non-vacuity witness for the third Lorentzian problem exhibiting nondegenerate abnormal
 and unit-speed timelike normal extremals of positive Lorentzian length. -/
@@ -114,7 +115,7 @@ theorem nonvacuity_problem3_witness :
   · rw [lorentzianLength3_normTraj3 1 1 zero_le_one]
     exact zero_lt_one
 
-/-- Concrete sign-slip witness for `main.tex` line 633 (`\label{eq:3pontHam}`, `+ ν` vs `- ν` at
+/-- Concrete sign-slip witness for `main.tex` line 633 (`+ ν` vs `- ν` at
 `ν = -1`): at `h = (-1, 0, 0)` and unit-speed control `u = (1, 0, 0) ∈ controlSet3`, the `+ ν`
 formula of line 633 evaluates to `-2`, whereas `pontryagin3 (-1) h u = pontryagin3Norm h u = 0`
 (matching line 638) achieves the global maximum of `pontryagin3Norm h` on `controlSet3`. -/

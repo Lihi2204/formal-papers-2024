@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sayar Karmakar, Moumanti Podder, Souvik
    Roy, Soumyarup Sadhukhan, "Percolation games on rooted, edge-weighted random trees",
-   arXiv:2406.00831, https://arxiv.org/abs/2406.00831v1. Original paper copyright (c) 2024 the
+   arXiv:2406.00831, https://arxiv.org/abs/2406.00831v2. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ public import PaperLib.Probability.BranchingProcess.TreeMeasure
 This module constructs the `{-1, 0, 1}`-valued edge-weight distribution, the homogeneous
 edge-weighted Galton–Watson tree measure on `(List ℕ → ℕ) × (List ℕ → ℤ)`, subtree shifts,
 root-weight erasure, and the `RootWeightInvariant` invariance API corresponding to Sections 3.2
-and 6.2 of `arXiv:2406.00831v1`.
+and 6.2 of `arXiv:2406.00831v2`.
 
 Because the root word `[]` carries no parent edge in a rooted tree, `shiftSubtree [k] t` places the
 parent edge weight `t.2 [k]` at the unused dummy root coordinate `[]`. Defining `eraseRootWeight`
@@ -42,16 +42,16 @@ recurrences.
 
 ## Source correspondence
 
-- `arXiv:2406.00831v1`, Section 3.2: `edgeWeightMeasure`, `gwEdgeWeightedMeasure`,
+- `arXiv:2406.00831v2`, Section 3.2: `edgeWeightMeasure`, `gwEdgeWeightedMeasure`,
   `isProbabilityMeasure_gwEdgeWeightedMeasure`.
-- `arXiv:2406.00831v1`, Section 6.2: `shiftSubtree`, `eraseRootWeight`, `RootWeightInvariant`.
+- `arXiv:2406.00831v2`, Section 6.2: `shiftSubtree`, `eraseRootWeight`, `RootWeightInvariant`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -76,7 +76,7 @@ theorem edgeWeightMeasure_def (pm1 p0 p1 : ℝ) :
     edgeWeightMeasure pm1 p0 p1 =
       ENNReal.ofReal pm1 • Measure.dirac (-1) +
         ENNReal.ofReal p0 • Measure.dirac 0 +
-        ENNReal.ofReal p1 • Measure.dirac 1 := rfl
+        ENNReal.ofReal p1 • Measure.dirac 1 := by rfl
 
 /-- Evaluation of `edgeWeightMeasure` on an arbitrary set `s : Set ℤ`. -/
 theorem edgeWeightMeasure_apply (pm1 p0 p1 : ℝ) (s : Set ℤ) :
@@ -164,7 +164,7 @@ def gwEdgeWeightedMeasure (χ : Measure ℕ) (pm1 p0 p1 : ℝ) :
 theorem gwEdgeWeightedMeasure_def (χ : Measure ℕ) (pm1 p0 p1 : ℝ) :
     gwEdgeWeightedMeasure χ pm1 p0 p1 =
       (ProbabilityTheory.gwTreeMeasure χ).prod
-        (Measure.infinitePi (fun _ : List ℕ ↦ edgeWeightMeasure pm1 p0 p1)) := rfl
+        (Measure.infinitePi (fun _ : List ℕ ↦ edgeWeightMeasure pm1 p0 p1)) := by rfl
 
 /-- When `χ` is a probability measure and `pm1, p0, p1 ≥ 0` sum to `1`,
 `gwEdgeWeightedMeasure χ pm1 p0 p1` is a probability measure. -/
@@ -205,17 +205,17 @@ def shiftSubtree (v : List ℕ) (t : (List ℕ → ℕ) × (List ℕ → ℤ)) :
 
 /-- Definitional unfolding of `shiftSubtree`. -/
 theorem shiftSubtree_def (v : List ℕ) (t : (List ℕ → ℕ) × (List ℕ → ℤ)) :
-    shiftSubtree v t = (ProbabilityTheory.ulamHarrisShift v t.1, fun u ↦ t.2 (v ++ u)) := rfl
+    shiftSubtree v t = (ProbabilityTheory.ulamHarrisShift v t.1, fun u ↦ t.2 (v ++ u)) := by rfl
 
 /-- First coordinate of `shiftSubtree v t`. -/
 @[simp, grind =]
 theorem shiftSubtree_apply_fst (v : List ℕ) (t : (List ℕ → ℕ) × (List ℕ → ℤ)) :
-    (shiftSubtree v t).1 = ProbabilityTheory.ulamHarrisShift v t.1 := rfl
+    (shiftSubtree v t).1 = ProbabilityTheory.ulamHarrisShift v t.1 := by rfl
 
 /-- Second coordinate of `shiftSubtree v t`. -/
 @[simp, grind =]
 theorem shiftSubtree_apply_snd (v : List ℕ) (t : (List ℕ → ℕ) × (List ℕ → ℤ)) (u : List ℕ) :
-    (shiftSubtree v t).2 u = t.2 (v ++ u) := rfl
+    (shiftSubtree v t).2 u = t.2 (v ++ u) := by rfl
 
 /-- Shifting at the root `[]` is the identity. -/
 @[simp, grind =]
@@ -242,17 +242,17 @@ def eraseRootWeight (t : (List ℕ → ℕ) × (List ℕ → ℤ)) : (List ℕ �
 
 /-- Definitional unfolding of `eraseRootWeight`. -/
 theorem eraseRootWeight_def (t : (List ℕ → ℕ) × (List ℕ → ℤ)) :
-    eraseRootWeight t = (t.1, fun u ↦ if u = [] then 0 else t.2 u) := rfl
+    eraseRootWeight t = (t.1, fun u ↦ if u = [] then 0 else t.2 u) := by rfl
 
 /-- `eraseRootWeight` preserves the offspring configuration `t.1`. -/
 @[simp, grind =]
 theorem eraseRootWeight_fst (t : (List ℕ → ℕ) × (List ℕ → ℤ)) :
-    (eraseRootWeight t).1 = t.1 := rfl
+    (eraseRootWeight t).1 = t.1 := by rfl
 
 /-- `eraseRootWeight` sets the root weight coordinate `[]` to `0`. -/
 @[simp, grind =]
 theorem eraseRootWeight_snd_nil (t : (List ℕ → ℕ) × (List ℕ → ℤ)) :
-    (eraseRootWeight t).2 [] = 0 := rfl
+    (eraseRootWeight t).2 [] = 0 := by rfl
 
 /-- `eraseRootWeight` preserves the weight coordinate at every non-root word `u ≠ []`. -/
 @[simp, grind =]
@@ -279,13 +279,13 @@ theorem measurable_eraseRootWeight : Measurable eraseRootWeight :=
 
 /-- Predicate stating that a set of edge-weighted trees does not depend on the unused root
 weight coordinate `t.2 []`. -/
-def RootWeightInvariant (S : Set ((List ℕ → ℕ) × (List ℕ → ℤ))) : Prop :=
+@[expose] def RootWeightInvariant (S : Set ((List ℕ → ℕ) × (List ℕ → ℤ))) : Prop :=
   ∀ t : (List ℕ → ℕ) × (List ℕ → ℤ), t ∈ S ↔ eraseRootWeight t ∈ S
 
 /-- Definitional unfolding of `RootWeightInvariant`. -/
 theorem rootWeightInvariant_def (S : Set ((List ℕ → ℕ) × (List ℕ → ℤ))) :
     RootWeightInvariant S ↔
-      ∀ t : (List ℕ → ℕ) × (List ℕ → ℤ), t ∈ S ↔ eraseRootWeight t ∈ S := Iff.rfl
+      ∀ t : (List ℕ → ℕ) × (List ℕ → ℤ), t ∈ S ↔ eraseRootWeight t ∈ S := by exact Iff.rfl
 
 /-- Characterization of `RootWeightInvariant` by agreement off `[]`. -/
 theorem rootWeightInvariant_iff {S : Set ((List ℕ → ℕ) × (List ℕ → ℤ))} :

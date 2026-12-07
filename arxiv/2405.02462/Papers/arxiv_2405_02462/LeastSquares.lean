@@ -25,7 +25,7 @@ import TauCeti.Probability.Distributions.MatrixNormal.Basic
 Formalizes the under-parametrized (`N ≤ n` noiseless, `N + 1 < n` first moment, `N + 3 < n`
 second moment, variance, and Chebyshev concentration) generalization error results of Section 4
 (`\label{thm:LSQ}`, `ex_article.tex:336, 339–340, 402–498`) and Section 2 (`ex_article.tex:108`)
-of Karthik Duraisamy (`arXiv:2405.02462v1`) under standard Lean axioms.
+of Karthik Duraisamy (`arXiv:2405.02462v2`) under standard Lean axioms.
 
 ## Main declarations
 

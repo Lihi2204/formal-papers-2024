@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chris Jones, Lucas Pesenti, "Fourier
-   Analysis of Iterative Algorithms", arXiv:2404.07881, https://arxiv.org/abs/2404.07881.
+   Analysis of Iterative Algorithms", arXiv:2404.07881v2, https://arxiv.org/abs/2404.07881.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,15 +17,15 @@ public import Papers.arxiv_2404_07881.CavityBPAMP
 # Montanari's Iterative AMP Algorithm in the Asymptotic Space
 
 Formalizes Section `sec:montanari` (`app-montanari-algo.tex`) of Jones and Pesenti, *"Fourier
-Analysis of Iterative Algorithms"* (`arXiv:2404.07881`):
+Analysis of Iterative Algorithms"* (`arXiv:2404.07881v2`):
 
 - **Section 1**: Graph-theoretic rooted tree depth (`VectorDiagram.depth`, `FourierDiagram.depth`,
   `RootedTree.depth`, `OneBranchTree.depth`), proving invariance under diagram isomorphism,
   `(extendRootEquiv τ).depth = τ.depth + 1`, and `τ.depth = τ.branches.toFinset.sup depth`.
-- **Section 2**: Disjoint-variable factorization of `E_Omega` (`E_Omega_mul_of_disjoint_vars`)
+- **Section 2**: Disjoint-variable factorization of `eOmega` (`E_Omega_mul_of_disjoint_vars`)
   and depth-support characterization in the Hermite tree basis `omegaExpand`.
-- **Section 3**: Montanari's iterative AMP (`iterativeAMP_f`, `iterativeAMP_U`, `iterativeAMP_W`,
-  `iterativeAMP_X`, `iterativeAMP_x`), Claim `lem:wt-depths` (`iterativeAMP_depths`), independence
+- **Section 3**: Montanari's iterative AMP (`iterativeAMPf`, `iterativeAMPU`, `iterativeAMPW`,
+  `iterativeAMPX`, `iterativeAMPx`), Claim `lem:wt-depths` (`iterativeAMP_depths`), independence
   / martingale properties, and the exact asymptotic objective formula
   $\frac{1}{n}\langle x_T, A x_T \rangle \simeq_\infty 2 \sum_{t=2}^T \mathbb{E}[U_t]
   \mathbb{E}[W_t^2]$ (`iterativeAMP_objective` and `iterativeAMP_objective_approxOTildeHalf`).
@@ -648,12 +648,12 @@ theorem RootedTree.depth_eq_sup_branches (τ : RootedTree) :
 `OneBranchTree`, then $\mathbb{E}_\Omega[X Y] = \mathbb{E}_\Omega[X] \mathbb{E}_\Omega[Y]$. -/
 theorem E_Omega_mul_of_disjoint_vars (X Y : OmegaSpace)
     (hdisj : Disjoint X.vars Y.vars) :
-    E_Omega (X * Y) = E_Omega X * E_Omega Y := by
+    eOmega (X * Y) = eOmega X * eOmega Y := by
   classical
   have hmono : ∀ (d₁ d₂ : OneBranchTree →₀ ℕ) (c₁ c₂ : ℝ),
       Disjoint d₁.support d₂.support →
-      E_Omega (MvPolynomial.monomial d₁ c₁ * MvPolynomial.monomial d₂ c₂) =
-        E_Omega (MvPolynomial.monomial d₁ c₁) * E_Omega (MvPolynomial.monomial d₂ c₂) := by
+      eOmega (MvPolynomial.monomial d₁ c₁ * MvPolynomial.monomial d₂ c₂) =
+        eOmega (MvPolynomial.monomial d₁ c₁) * eOmega (MvPolynomial.monomial d₂ c₂) := by
     intro d₁ d₂ c₁ c₂ hd
     rw [MvPolynomial.monomial_mul_monomial, E_Omega_monomial, E_Omega_monomial, E_Omega_monomial]
     have hsupp : (d₁ + d₂).support = d₁.support ∪ d₂.support := by
@@ -689,7 +689,7 @@ theorem E_Omega_mul_of_disjoint_vars (X Y : OmegaSpace)
 /-- Single-coordinate expectation of a positive-degree Hermite polynomial vanishes:
 $\mathbb{E}_\Omega[H_k(X_\sigma; |\mathrm{Aut}(\sigma)|)] = 0$ for $k \ge 1$. -/
 private theorem E_Omega_aeval_genHermitePoly_eq_zero (σ : OneBranchTree) {k : ℕ} (hk : 1 ≤ k) :
-    E_Omega (Polynomial.aeval (MvPolynomial.X σ : OmegaSpace)
+    eOmega (Polynomial.aeval (MvPolynomial.X σ : OmegaSpace)
       (genHermitePoly k (σ.1.autCard : ℝ))) = 0 := by
   classical
   let M : Multiset OneBranchTree := Multiset.replicate k σ
@@ -826,56 +826,56 @@ private theorem vars_aeval_subset {ι : Type*} [Fintype ι]
 /-- The AMP nonlinearity family $f_t(w_0, \dots, w_t)$ for Montanari's iterative AMP (`eq:iamp`):
 $f_0(w_0) = 1$ (so $W_1 = (U_0 W_0)^+ = 1^+$), and
 $f_{t+1}(w_0, \dots, w_{t+1}) = w_{t+1} \cdot u_{t+1}(w_0, \dots, w_t)$. -/
-@[expose] noncomputable def iterativeAMP_f
+@[expose] noncomputable def iterativeAMPf
     (u : ∀ t : ℕ, MvPolynomial (Fin t) ℝ) : ∀ t : ℕ, MvPolynomial (Fin (t + 1)) ℝ
   | 0 => 1
   | t + 1 => MvPolynomial.X (Fin.last (t + 1)) * MvPolynomial.rename Fin.castSucc (u (t + 1))
 
 /-- The asymptotic Gaussian iterates $W_t \in \Omega$ of iterative AMP: $W_0 = 1$,
 $W_{t+1} = (U_t W_t)^+$. -/
-@[expose] noncomputable def iterativeAMP_W
+@[expose] noncomputable def iterativeAMPW
     (u : ∀ t : ℕ, MvPolynomial (Fin t) ℝ) (t : ℕ) : OmegaSpace :=
-  ampState (iterativeAMP_f u) t
+  ampState (iterativeAMPf u) t
 
 /-- The asymptotic predictable scaling coefficients $U_t \in \Omega$:
 $U_0 = 1$ and $U_t = u_t(W_0, \dots, W_{t-1})$ for $t \ge 1$. -/
-@[expose] noncomputable def iterativeAMP_U
+@[expose] noncomputable def iterativeAMPU
     (u : ∀ t : ℕ, MvPolynomial (Fin t) ℝ) : ℕ → OmegaSpace
   | 0 => 1
-  | t + 1 => MvPolynomial.aeval (fun r : Fin (t + 1) ↦ iterativeAMP_W u r.1) (u (t + 1))
+  | t + 1 => MvPolynomial.aeval (fun r : Fin (t + 1) ↦ iterativeAMPW u r.1) (u (t + 1))
 
 /-- The asymptotic iterative AMP trajectory $X_T = \sum_{s=1}^T U_s W_s \in \Omega$. -/
-@[expose] noncomputable def iterativeAMP_X
+@[expose] noncomputable def iterativeAMPX
     (u : ∀ t : ℕ, MvPolynomial (Fin t) ℝ) (T : ℕ) : OmegaSpace :=
-  ∑ s ∈ Finset.Icc 1 T, iterativeAMP_U u s * iterativeAMP_W u s
+  ∑ s ∈ Finset.Icc 1 T, iterativeAMPU u s * iterativeAMPW u s
 
 /-- The finite-$n$ iterative AMP candidate output
 $x_T = \sum_{s=1}^T f_s(w^0, \dots, w^s) = \sum_{s=1}^T u_s(w^0, \dots, w^{s-1}) \odot w^s$. -/
-@[expose] noncomputable def iterativeAMP_x
+@[expose] noncomputable def iterativeAMPx
     (u : ∀ t : ℕ, MvPolynomial (Fin t) ℝ) (T : ℕ) (n : ℕ)
     (A : Matrix (Fin n) (Fin n) ℝ) (i : Fin n) : ℝ :=
   ∑ s ∈ Finset.Icc 1 T,
-    MvPolynomial.aeval (fun r : Fin (s + 1) ↦ ampW (iterativeAMP_f u) r.1 n A i)
-      (iterativeAMP_f u s)
+    MvPolynomial.aeval (fun r : Fin (s + 1) ↦ ampW (iterativeAMPf u) r.1 n A i)
+      (iterativeAMPf u s)
 
 @[simp] theorem iterativeAMP_W_zero (u : ∀ t : ℕ, MvPolynomial (Fin t) ℝ) :
-    iterativeAMP_W u 0 = 1 :=
+    iterativeAMPW u 0 = 1 :=
   ampState_zero _
 
 theorem bpMsgState_iterativeAMP_eq (u : ∀ t : ℕ, MvPolynomial (Fin t) ℝ) (t : ℕ) :
-    bpMsgState (iterativeAMP_f u) t = iterativeAMP_U u t * iterativeAMP_W u t := by
+    bpMsgState (iterativeAMPf u) t = iterativeAMPU u t * iterativeAMPW u t := by
   cases t with
   | zero =>
-    simp [bpMsgState_eq, iterativeAMP_f, iterativeAMP_U, iterativeAMP_W]
+    simp [bpMsgState_eq, iterativeAMPf, iterativeAMPU, iterativeAMPW]
   | succ t =>
-    dsimp only [bpMsgState_eq, iterativeAMP_f, iterativeAMP_U, iterativeAMP_W]
+    dsimp only [bpMsgState_eq, iterativeAMPf, iterativeAMPU, iterativeAMPW]
     rw [map_mul, MvPolynomial.aeval_X, MvPolynomial.aeval_rename]
     simp only [Fin.val_last, Function.comp_def, Fin.val_castSucc]
     ring
 
 theorem iterativeAMP_W_succ (u : ∀ t : ℕ, MvPolynomial (Fin t) ℝ) (t : ℕ) :
-    iterativeAMP_W u (t + 1) = plusOp (iterativeAMP_U u t * iterativeAMP_W u t) := by
-  rw [iterativeAMP_W, ampState_succ, bpMsgState_iterativeAMP_eq]
+    iterativeAMPW u (t + 1) = plusOp (iterativeAMPU u t * iterativeAMPW u t) := by
+  rw [iterativeAMPW, ampState_succ, bpMsgState_iterativeAMP_eq]
 
 /-- **Claim `lem:wt-depths`** (`app-montanari-algo.tex`): for every $t \ge 1$,
 1. Every coordinate $\sigma \in (U_t).\mathrm{vars}$ has $\sigma.\mathrm{depth} \le t - 1$, and
@@ -884,20 +884,20 @@ theorem iterativeAMP_W_succ (u : ∀ t : ℕ, MvPolynomial (Fin t) ℝ) (t : ℕ
    $t$ (in particular, every $\sigma \in (W_t).\mathrm{vars}$ has $\sigma.\mathrm{depth} = t$). -/
 theorem iterativeAMP_depths (u : ∀ t : ℕ, MvPolynomial (Fin t) ℝ) :
     ∀ t : ℕ, 1 ≤ t →
-      (∀ σ ∈ (iterativeAMP_U u t).vars, σ.depth ≤ t - 1) ∧
-      (∀ τ ∈ (omegaExpand (iterativeAMP_U u t)).support, τ.depth ≤ t - 1) ∧
+      (∀ σ ∈ (iterativeAMPU u t).vars, σ.depth ≤ t - 1) ∧
+      (∀ τ ∈ (omegaExpand (iterativeAMPU u t)).support, τ.depth ≤ t - 1) ∧
       ∃ S : Finset OneBranchTree, ∃ c : OneBranchTree → ℝ,
         (∀ σ ∈ S, σ.depth = t) ∧
-        iterativeAMP_W u t = ∑ σ ∈ S, c σ • MvPolynomial.X σ := by
+        iterativeAMPW u t = ∑ σ ∈ S, c σ • MvPolynomial.X σ := by
   classical
   have hmain : ∀ t : ℕ,
-      (∀ σ ∈ (iterativeAMP_W u t).vars, σ.depth = t) ∧
+      (∀ σ ∈ (iterativeAMPW u t).vars, σ.depth = t) ∧
       (1 ≤ t →
-        (∀ σ ∈ (iterativeAMP_U u t).vars, σ.depth ≤ t - 1) ∧
-        (∀ τ ∈ (omegaExpand (iterativeAMP_U u t)).support, τ.depth ≤ t - 1) ∧
+        (∀ σ ∈ (iterativeAMPU u t).vars, σ.depth ≤ t - 1) ∧
+        (∀ τ ∈ (omegaExpand (iterativeAMPU u t)).support, τ.depth ≤ t - 1) ∧
         ∃ S : Finset OneBranchTree, ∃ c : OneBranchTree → ℝ,
           (∀ σ ∈ S, σ.depth = t) ∧
-          iterativeAMP_W u t = ∑ σ ∈ S, c σ • MvPolynomial.X σ) := by
+          iterativeAMPW u t = ∑ σ ∈ S, c σ • MvPolynomial.X σ) := by
     intro t
     induction t using Nat.strong_induction_on with
     | ind t ih =>
@@ -907,20 +907,20 @@ theorem iterativeAMP_depths (u : ∀ t : ℕ, MvPolynomial (Fin t) ℝ) :
         rw [iterativeAMP_W_zero] at hσ
         exact absurd hσ (by simp)
       | succ k =>
-        have hU_vars : ∀ σ ∈ (iterativeAMP_U u (k + 1)).vars, σ.depth ≤ k := by
+        have hU_vars : ∀ σ ∈ (iterativeAMPU u (k + 1)).vars, σ.depth ≤ k := by
           intro σ hσ
-          dsimp only [iterativeAMP_U] at hσ
+          dsimp only [iterativeAMPU] at hσ
           obtain ⟨r, _, hσr⟩ := Finset.mem_biUnion.mp (vars_aeval_subset _ (u (k + 1)) hσ)
           have hr_eq := (ih r.1 r.isLt).1 σ hσr
           omega
-        have hU_supp : ∀ τ ∈ (omegaExpand (iterativeAMP_U u (k + 1))).support, τ.depth ≤ k :=
+        have hU_supp : ∀ τ ∈ (omegaExpand (iterativeAMPU u (k + 1))).support, τ.depth ≤ k :=
           omegaExpand_depth_le_of_vars hU_vars
         have hW_span : ∃ S : Finset OneBranchTree, ∃ c : OneBranchTree → ℝ,
             (∀ σ ∈ S, σ.depth = k + 1) ∧
-            iterativeAMP_W u (k + 1) = ∑ σ ∈ S, c σ • MvPolynomial.X σ := by
+            iterativeAMPW u (k + 1) = ∑ σ ∈ S, c σ • MvPolynomial.X σ := by
           cases k with
           | zero =>
-            rw [iterativeAMP_W_succ, iterativeAMP_U, iterativeAMP_W_zero, mul_one,
+            rw [iterativeAMP_W_succ, iterativeAMPU, iterativeAMP_W_zero, mul_one,
               ← ZInf_singleton, plusOp_ZInf]
             refine ⟨{extendRootEquiv RootedTree.singleton}, fun _ ↦ 1, ?_, by simp⟩
             intro σ hσ
@@ -930,8 +930,8 @@ theorem iterativeAMP_depths (u : ∀ t : ℕ, MvPolynomial (Fin t) ℝ) :
             have hm_pos : 1 ≤ m + 1 := by omega
             obtain ⟨hUm_vars, _, Sm, cm, hSm_depth, hWm_eq⟩ := (ih (m + 1) (by omega)).2 hm_pos
             -- Every tree in omegaExpand (U_{m+1} * W_{m+1}) has depth exactly m + 1
-            have hUW_depth : ∀ τ ∈ (omegaExpand (iterativeAMP_U u (m + 1) *
-                iterativeAMP_W u (m + 1))).support, τ.depth = m + 1 := by
+            have hUW_depth : ∀ τ ∈ (omegaExpand (iterativeAMPU u (m + 1) *
+                iterativeAMPW u (m + 1))).support, τ.depth = m + 1 := by
               intro τ hτ
               have hle : τ.depth ≤ m + 1 := by
                 refine omegaExpand_depth_le_of_vars (d := m + 1) (fun σ hσ ↦ ?_) τ hτ
@@ -942,16 +942,16 @@ theorem iterativeAMP_depths (u : ∀ t : ℕ, MvPolynomial (Fin t) ℝ) :
                 by_contra hlt
                 push Not at hlt
                 -- Every σ ∈ Sm has depth m + 1 > τ.depth, so σ ∉ (U_{m+1} * ZInf τ).vars
-                have hzero : E_Omega (iterativeAMP_U u (m + 1) * iterativeAMP_W u (m + 1) *
+                have hzero : eOmega (iterativeAMPU u (m + 1) * iterativeAMPW u (m + 1) *
                     ZInf τ) = 0 := by
                   rw [hWm_eq, Finset.mul_sum, Finset.sum_mul, E_Omega_sum]
                   refine Finset.sum_eq_zero fun σ hσ ↦ ?_
                   have hσ_depth : σ.depth = m + 1 := hSm_depth σ hσ
-                  have hrearr : iterativeAMP_U u (m + 1) * (cm σ • MvPolynomial.X σ) * ZInf τ =
-                      cm σ • ((iterativeAMP_U u (m + 1) * ZInf τ) * MvPolynomial.X σ) := by
+                  have hrearr : iterativeAMPU u (m + 1) * (cm σ • MvPolynomial.X σ) * ZInf τ =
+                      cm σ • ((iterativeAMPU u (m + 1) * ZInf τ) * MvPolynomial.X σ) := by
                     rw [MvPolynomial.smul_eq_C_mul, MvPolynomial.smul_eq_C_mul]; ring
                   rw [hrearr, E_Omega_smul]
-                  have hdisj : Disjoint (iterativeAMP_U u (m + 1) * ZInf τ).vars
+                  have hdisj : Disjoint (iterativeAMPU u (m + 1) * ZInf τ).vars
                       (MvPolynomial.X σ : OmegaSpace).vars := by
                     refine Finset.disjoint_right.mpr fun v hv hUZ ↦ ?_
                     have hv_eq : v = σ := by simpa using hv
@@ -964,22 +964,22 @@ theorem iterativeAMP_depths (u : ∀ t : ℕ, MvPolynomial (Fin t) ℝ) :
                         exact Finset.le_sup (f := OneBranchTree.depth) hbr
                       omega
                   rw [E_Omega_mul_of_disjoint_vars _ _ hdisj]
-                  have hEX : E_Omega (MvPolynomial.X σ : OmegaSpace) = 0 := by
+                  have hEX : eOmega (MvPolynomial.X σ : OmegaSpace) = 0 := by
                     rw [← ZInf_oneBranch σ]
                     refine E_Omega_ZInf_eq_zero_of_ne_singleton σ.toRootedTree fun h ↦ ?_
                     have hd := congrArg RootedTree.depth h
                     rw [OneBranchTree.depth_toRootedTree, RootedTree.depth_singleton] at hd
                     have := σ.depth_pos; omega
                   rw [hEX, mul_zero, mul_zero]
-                have hcoeff0 : omegaCoeff (iterativeAMP_U u (m + 1) *
-                    iterativeAMP_W u (m + 1)) τ = 0 := by
+                have hcoeff0 : omegaCoeff (iterativeAMPU u (m + 1) *
+                    iterativeAMPW u (m + 1)) τ = 0 := by
                   simp only [omegaCoeff_eq]; rw [hzero, zero_div]
                 exact (Finsupp.mem_support_iff.mp hτ) (by simpa [omegaExpand_apply] using hcoeff0)
               omega
-            let supp := (omegaExpand (iterativeAMP_U u (m + 1) *
-              iterativeAMP_W u (m + 1))).support
+            let supp := (omegaExpand (iterativeAMPU u (m + 1) *
+              iterativeAMPW u (m + 1))).support
             refine ⟨supp.image extendRootEquiv,
-              fun σ ↦ omegaExpand (iterativeAMP_U u (m + 1) * iterativeAMP_W u (m + 1))
+              fun σ ↦ omegaExpand (iterativeAMPU u (m + 1) * iterativeAMPW u (m + 1))
                 (extendRootEquiv.symm σ), ?_, ?_⟩
             · intro σ hσ
               obtain ⟨τ, hτ, rfl⟩ := Finset.mem_image.mp hσ
@@ -988,13 +988,13 @@ theorem iterativeAMP_depths (u : ∀ t : ℕ, MvPolynomial (Fin t) ℝ) :
                 iterativeAMP_W_succ]
               conv_lhs =>
                 rw [← sum_omegaExpand_smul_ZInf
-                  (iterativeAMP_U u (m + 1) * iterativeAMP_W u (m + 1))]
+                  (iterativeAMPU u (m + 1) * iterativeAMPW u (m + 1))]
               rw [Finsupp.sum, map_sum]
               refine Finset.sum_congr rfl fun τ _ ↦ ?_
               rw [map_smul, plusOp_ZInf]
               dsimp only
               rw [Equiv.symm_apply_apply]
-        have hW_vars : ∀ σ ∈ (iterativeAMP_W u (k + 1)).vars, σ.depth = k + 1 := by
+        have hW_vars : ∀ σ ∈ (iterativeAMPW u (k + 1)).vars, σ.depth = k + 1 := by
           obtain ⟨S, c, hS_depth, hW_eq⟩ := hW_span
           intro σ hσ
           rw [hW_eq] at hσ
@@ -1011,7 +1011,7 @@ theorem iterativeAMP_depths (u : ∀ t : ℕ, MvPolynomial (Fin t) ℝ) :
 /-- For every $t \ge 1$, every variable $\sigma \in (W_t).\mathrm{vars}$ has
 $\sigma.\mathrm{depth} = t$. -/
 theorem iterativeAMP_W_vars_depth (u : ∀ t : ℕ, MvPolynomial (Fin t) ℝ) {t : ℕ} (ht : 1 ≤ t) :
-    ∀ σ ∈ (iterativeAMP_W u t).vars, σ.depth = t := by
+    ∀ σ ∈ (iterativeAMPW u t).vars, σ.depth = t := by
   classical
   obtain ⟨_, _, S, c, hS_depth, hW_eq⟩ := iterativeAMP_depths u t ht
   intro σ hσ
@@ -1029,7 +1029,7 @@ for $1 \le s < t$, $W_s$ and $W_t$ depend on disjoint sets of independent Gaussi
 (of depths $s$ and $t$ respectively), and in particular $\mathbb{E}_\Omega[W_s W_t] = 0$. -/
 theorem iterativeAMP_W_disjoint_vars (u : ∀ t : ℕ, MvPolynomial (Fin t) ℝ)
     {s t : ℕ} (hs : 1 ≤ s) (ht : 1 ≤ t) (hne : s ≠ t) :
-    Disjoint (iterativeAMP_W u s).vars (iterativeAMP_W u t).vars := by
+    Disjoint (iterativeAMPW u s).vars (iterativeAMPW u t).vars := by
   classical
   refine Finset.disjoint_left.mpr fun σ hσs hσt ↦ ?_
   have h1 := iterativeAMP_W_vars_depth u hs σ hσs
@@ -1038,7 +1038,7 @@ theorem iterativeAMP_W_disjoint_vars (u : ∀ t : ℕ, MvPolynomial (Fin t) ℝ)
 
 /-- Each Gaussian iterate $W_t$ ($t \ge 1$) has mean zero: $\mathbb{E}_\Omega[W_t] = 0$. -/
 theorem E_Omega_iterativeAMP_W (u : ∀ t : ℕ, MvPolynomial (Fin t) ℝ) {t : ℕ} (ht : 1 ≤ t) :
-    E_Omega (iterativeAMP_W u t) = 0 := by
+    eOmega (iterativeAMPW u t) = 0 := by
   obtain ⟨_, _, S, c, _, hW_eq⟩ := iterativeAMP_depths u t ht
   rw [hW_eq, E_Omega_sum]
   refine Finset.sum_eq_zero fun σ _ ↦ ?_
@@ -1053,10 +1053,10 @@ theorem E_Omega_iterativeAMP_W (u : ∀ t : ℕ, MvPolynomial (Fin t) ℝ) {t : 
 iterates ($s \ge 1$), $\mathbb{E}_\Omega[U_s W_s \cdot g(W_0, \dots, W_{s-1})] = 0$. -/
 theorem iterativeAMP_martingale_orthog (u : ∀ t : ℕ, MvPolynomial (Fin t) ℝ)
     {s : ℕ} (hs : 1 ≤ s) (g : MvPolynomial (Fin s) ℝ) :
-    E_Omega (iterativeAMP_U u s * iterativeAMP_W u s *
-      MvPolynomial.aeval (fun r : Fin s ↦ iterativeAMP_W u r.1) g) = 0 := by
+    eOmega (iterativeAMPU u s * iterativeAMPW u s *
+      MvPolynomial.aeval (fun r : Fin s ↦ iterativeAMPW u r.1) g) = 0 := by
   classical
-  let G := MvPolynomial.aeval (fun r : Fin s ↦ iterativeAMP_W u r.1) g
+  let G := MvPolynomial.aeval (fun r : Fin s ↦ iterativeAMPW u r.1) g
   have hG_vars : ∀ σ ∈ G.vars, σ.depth ≤ s - 1 := by
     intro σ hσ
     obtain ⟨r, _, hσr⟩ := Finset.mem_biUnion.mp (vars_aeval_subset _ g hσ)
@@ -1064,61 +1064,61 @@ theorem iterativeAMP_martingale_orthog (u : ∀ t : ℕ, MvPolynomial (Fin t) �
     · rw [hr0, iterativeAMP_W_zero] at hσr; exact absurd hσr (by simp)
     · have := iterativeAMP_W_vars_depth u (by omega) σ hσr; omega
   have hU_vars := (iterativeAMP_depths u s hs).1
-  have hdisj : Disjoint (iterativeAMP_U u s * G).vars (iterativeAMP_W u s).vars := by
+  have hdisj : Disjoint (iterativeAMPU u s * G).vars (iterativeAMPW u s).vars := by
     refine Finset.disjoint_left.mpr fun σ hUG hW ↦ ?_
     have hWd := iterativeAMP_W_vars_depth u hs σ hW
     rcases Finset.mem_union.mp (MvPolynomial.vars_mul _ _ hUG) with hU | hG
     · have := hU_vars σ hU; omega
     · have := hG_vars σ hG; omega
-  have hrearr : iterativeAMP_U u s * iterativeAMP_W u s * G =
-      (iterativeAMP_U u s * G) * iterativeAMP_W u s := by ring
+  have hrearr : iterativeAMPU u s * iterativeAMPW u s * G =
+      (iterativeAMPU u s * G) * iterativeAMPW u s := by ring
   rw [hrearr, E_Omega_mul_of_disjoint_vars _ _ hdisj, E_Omega_iterativeAMP_W u hs, mul_zero]
 
 /-- Exact asymptotic objective identity in `OmegaSpace`:
 $\mathbb{E}_\Omega[X_T (X_T^+ + X_T^-)] = 2 \sum_{t=2}^T \mathbb{E}_\Omega[U_t]
 \mathbb{E}_\Omega[W_t^2]$ (`app-montanari-algo.tex`, Section `sec:montanari`). -/
 theorem iterativeAMP_objective_omega (u : ∀ t : ℕ, MvPolynomial (Fin t) ℝ) (T : ℕ) :
-    E_Omega (iterativeAMP_X u T * (plusOp (iterativeAMP_X u T) + minusOp (iterativeAMP_X u T))) =
+    eOmega (iterativeAMPX u T * (plusOp (iterativeAMPX u T) + minusOp (iterativeAMPX u T))) =
       2 * ∑ t ∈ Finset.Icc 2 T,
-        E_Omega (iterativeAMP_U u t) * E_Omega (iterativeAMP_W u t ^ 2) := by
+        eOmega (iterativeAMPU u t) * eOmega (iterativeAMPW u t ^ 2) := by
   classical
-  have h1 : E_Omega (iterativeAMP_X u T *
-        (plusOp (iterativeAMP_X u T) + minusOp (iterativeAMP_X u T))) =
-      2 * E_Omega (iterativeAMP_X u T * plusOp (iterativeAMP_X u T)) := by
-    rw [mul_add, E_Omega_add, ← E_Omega_plusOp_mul, mul_comm (plusOp (iterativeAMP_X u T))]; ring
+  have h1 : eOmega (iterativeAMPX u T *
+        (plusOp (iterativeAMPX u T) + minusOp (iterativeAMPX u T))) =
+      2 * eOmega (iterativeAMPX u T * plusOp (iterativeAMPX u T)) := by
+    rw [mul_add, E_Omega_add, ← E_Omega_plusOp_mul, mul_comm (plusOp (iterativeAMPX u T))]; ring
   rw [h1]
   congr 1
-  dsimp only [iterativeAMP_X]
+  dsimp only [iterativeAMPX]
   rw [map_sum, Finset.sum_mul, E_Omega_sum]
   have hterm : ∀ s ∈ Finset.Icc 1 T,
-      E_Omega (iterativeAMP_U u s * iterativeAMP_W u s *
-        ∑ t ∈ Finset.Icc 1 T, plusOp (iterativeAMP_U u t * iterativeAMP_W u t)) =
-      if 2 ≤ s then E_Omega (iterativeAMP_U u s) * E_Omega (iterativeAMP_W u s ^ 2) else 0 := by
+      eOmega (iterativeAMPU u s * iterativeAMPW u s *
+        ∑ t ∈ Finset.Icc 1 T, plusOp (iterativeAMPU u t * iterativeAMPW u t)) =
+      if 2 ≤ s then eOmega (iterativeAMPU u s) * eOmega (iterativeAMPW u s ^ 2) else 0 := by
     intro s hs
     have hs1 : 1 ≤ s := (Finset.mem_Icc.mp hs).1
     have hsT : s ≤ T := (Finset.mem_Icc.mp hs).2
     rw [Finset.mul_sum, E_Omega_sum]
     have hpair : ∀ t ∈ Finset.Icc 1 T,
-        E_Omega (iterativeAMP_U u s * iterativeAMP_W u s *
-          plusOp (iterativeAMP_U u t * iterativeAMP_W u t)) =
-        if s = t + 1 then E_Omega (iterativeAMP_U u s) * E_Omega (iterativeAMP_W u s ^ 2)
+        eOmega (iterativeAMPU u s * iterativeAMPW u s *
+          plusOp (iterativeAMPU u t * iterativeAMPW u t)) =
+        if s = t + 1 then eOmega (iterativeAMPU u s) * eOmega (iterativeAMPW u s ^ 2)
         else 0 := by
       intro t ht
       have ht1 : 1 ≤ t := (Finset.mem_Icc.mp ht).1
       rw [← iterativeAMP_W_succ u t]
       by_cases heq : s = t + 1
       · rw [ite_eq_left heq, ← heq, mul_assoc, ← sq]
-        have hdisj : Disjoint (iterativeAMP_U u s).vars (iterativeAMP_W u s ^ 2).vars := by
+        have hdisj : Disjoint (iterativeAMPU u s).vars (iterativeAMPW u s ^ 2).vars := by
           refine Finset.disjoint_left.mpr fun σ hU hW2 ↦ ?_
-          have hW : σ ∈ (iterativeAMP_W u s).vars := MvPolynomial.vars_pow _ _ hW2
+          have hW : σ ∈ (iterativeAMPW u s).vars := MvPolynomial.vars_pow _ _ hW2
           have h1 := (iterativeAMP_depths u s hs1).1 σ hU
           have h2 := iterativeAMP_W_vars_depth u hs1 σ hW
           omega
         exact E_Omega_mul_of_disjoint_vars _ _ hdisj
       · rw [ite_eq_right heq]
         by_cases hlt : s < t + 1
-        · have hdisj : Disjoint (iterativeAMP_U u s * iterativeAMP_W u s).vars
-              (iterativeAMP_W u (t + 1)).vars := by
+        · have hdisj : Disjoint (iterativeAMPU u s * iterativeAMPW u s).vars
+              (iterativeAMPW u (t + 1)).vars := by
             refine Finset.disjoint_left.mpr fun σ hUW hWt ↦ ?_
             have hWt_d := iterativeAMP_W_vars_depth u (by omega) σ hWt
             rcases Finset.mem_union.mp (MvPolynomial.vars_mul _ _ hUW) with hU | hW
@@ -1127,15 +1127,15 @@ theorem iterativeAMP_objective_omega (u : ∀ t : ℕ, MvPolynomial (Fin t) ℝ)
           rw [E_Omega_mul_of_disjoint_vars _ _ hdisj,
             E_Omega_iterativeAMP_W u (by omega), mul_zero]
         · have hgt : t + 1 < s := by omega
-          have hdisj : Disjoint (iterativeAMP_U u s * iterativeAMP_W u (t + 1)).vars
-              (iterativeAMP_W u s).vars := by
+          have hdisj : Disjoint (iterativeAMPU u s * iterativeAMPW u (t + 1)).vars
+              (iterativeAMPW u s).vars := by
             refine Finset.disjoint_left.mpr fun σ hUWt hWs ↦ ?_
             have hWs_d := iterativeAMP_W_vars_depth u hs1 σ hWs
             rcases Finset.mem_union.mp (MvPolynomial.vars_mul _ _ hUWt) with hU | hWt
             · have := (iterativeAMP_depths u s hs1).1 σ hU; omega
             · have := iterativeAMP_W_vars_depth u (by omega) σ hWt; omega
-          have hrearr : iterativeAMP_U u s * iterativeAMP_W u s * iterativeAMP_W u (t + 1) =
-              (iterativeAMP_U u s * iterativeAMP_W u (t + 1)) * iterativeAMP_W u s := by ring
+          have hrearr : iterativeAMPU u s * iterativeAMPW u s * iterativeAMPW u (t + 1) =
+              (iterativeAMPU u s * iterativeAMPW u (t + 1)) * iterativeAMPW u s := by ring
           rw [hrearr, E_Omega_mul_of_disjoint_vars _ _ hdisj,
             E_Omega_iterativeAMP_W u hs1, mul_zero]
     rw [Finset.sum_congr rfl hpair]
@@ -1159,12 +1159,12 @@ theorem iterativeAMP_objective_omega (u : ∀ t : ℕ, MvPolynomial (Fin t) ℝ)
 /-- The finite-$n$ iterative AMP iterate $x_T$ has asymptotic state $X_T$. -/
 theorem iterativeAMP_x_hasAsymptoticState
     (u : ∀ t : ℕ, MvPolynomial (Fin t) ℝ) (T : ℕ) :
-    HasAsymptoticState (iterativeAMP_x u T) (iterativeAMP_X u T) := by
-  dsimp only [iterativeAMP_x, iterativeAMP_X]
+    HasAsymptoticState (iterativeAMPx u T) (iterativeAMPX u T) := by
+  dsimp only [iterativeAMPx, iterativeAMPX]
   refine hasAsymptoticState_sum (Finset.Icc 1 T) fun s _ ↦ ?_
   rw [← bpMsgState_iterativeAMP_eq u s]
-  exact hasAsymptoticState_mvPolynomial (fun r ↦ amp_state_evolution (iterativeAMP_f u) r.1)
-    (iterativeAMP_f u s)
+  exact hasAsymptoticState_mvPolynomial (fun r ↦ amp_state_evolution (iterativeAMPf u) r.1)
+    (iterativeAMPf u s)
 
 /-- **Asymptotic objective of Montanari's iterative AMP (`app-montanari-algo.tex`)**:
 $\frac{1}{n} \langle x_T, A x_T \rangle \simeq_\infty
@@ -1173,17 +1173,17 @@ theorem iterativeAMP_objective
     (u : ∀ t : ℕ, MvPolynomial (Fin t) ℝ) (T : ℕ) :
     ScalarDiagramEqInf
       (fun n A ↦ (n : ℝ)⁻¹ * ∑ i : Fin n,
-        iterativeAMP_x u T n A i * ∑ j : Fin n, A i j * iterativeAMP_x u T n A j)
+        iterativeAMPx u T n A i * ∑ j : Fin n, A i j * iterativeAMPx u T n A j)
       (fun _ _ ↦ 2 * ∑ t ∈ Finset.Icc 2 T,
-        E_Omega (iterativeAMP_U u t) * E_Omega (iterativeAMP_W u t ^ 2)) := by
+        eOmega (iterativeAMPU u t) * eOmega (iterativeAMPW u t ^ 2)) := by
   have hx := iterativeAMP_x_hasAsymptoticState u T
   have hAx := hasAsymptoticState_matMul hx
   let pair : Fin 2 → ∀ n : ℕ, Matrix (Fin n) (Fin n) ℝ → Fin n → ℝ := fun r ↦
-    if r = 0 then iterativeAMP_x u T
-    else fun n A i ↦ ∑ j : Fin n, A i j * iterativeAMP_x u T n A j
+    if r = 0 then iterativeAMPx u T
+    else fun n A i ↦ ∑ j : Fin n, A i j * iterativeAMPx u T n A j
   let pairState : Fin 2 → OmegaSpace := fun r ↦
-    if r = 0 then iterativeAMP_X u T
-    else plusOp (iterativeAMP_X u T) + minusOp (iterativeAMP_X u T)
+    if r = 0 then iterativeAMPX u T
+    else plusOp (iterativeAMPX u T) + minusOp (iterativeAMPX u T)
   have hpair : ∀ r : Fin 2, HasAsymptoticState (pair r) (pairState r) := fun r ↦ by
     dsimp only [pair, pairState]
     split_ifs
@@ -1192,10 +1192,10 @@ theorem iterativeAMP_objective
   let prodPoly : MvPolynomial (Fin 2) ℝ := MvPolynomial.X 0 * MvPolynomial.X 1
   have hmul := hasAsymptoticState_mvPolynomial hpair prodPoly
   have hL : (fun n A i ↦ MvPolynomial.aeval (fun r : Fin 2 ↦ pair r n A i) prodPoly) =
-      fun n A i ↦ iterativeAMP_x u T n A i * ∑ j : Fin n, A i j * iterativeAMP_x u T n A j := by
+      fun n A i ↦ iterativeAMPx u T n A i * ∑ j : Fin n, A i j * iterativeAMPx u T n A j := by
     funext n A i; simp [prodPoly, pair]
   have hR : MvPolynomial.aeval pairState prodPoly =
-      iterativeAMP_X u T * (plusOp (iterativeAMP_X u T) + minusOp (iterativeAMP_X u T)) := by
+      iterativeAMPX u T * (plusOp (iterativeAMPX u T) + minusOp (iterativeAMPX u T)) := by
     simp [prodPoly, pairState]
   rw [hL, hR] at hmul
   have hemp := empiricalExpectation_eqInf hmul
@@ -1210,9 +1210,9 @@ theorem iterativeAMP_objective_approxOTildeHalf
     (u : ∀ t : ℕ, MvPolynomial (Fin t) ℝ) (T : ℕ) :
     ScalarApproxOTildeHalf P
       (fun n ω ↦ (n : ℝ)⁻¹ * ∑ i : Fin n,
-        iterativeAMP_x u T n (A n ω) i * ∑ j : Fin n, (A n ω) i j * iterativeAMP_x u T n (A n ω) j)
+        iterativeAMPx u T n (A n ω) i * ∑ j : Fin n, (A n ω) i j * iterativeAMPx u T n (A n ω) j)
       (fun _ _ ↦ 2 * ∑ t ∈ Finset.Icc 2 T,
-        E_Omega (iterativeAMP_U u t) * E_Omega (iterativeAMP_W u t ^ 2)) :=
+        eOmega (iterativeAMPU u t) * eOmega (iterativeAMPW u t ^ 2)) :=
   scalarDiagramEqInf_approxOTildeHalf hA (iterativeAMP_objective u T)
 
 end Papers.arxiv_2404_07881

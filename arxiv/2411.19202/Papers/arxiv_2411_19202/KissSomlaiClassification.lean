@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 
 This module proves the uniqueness half of Result 1.1 (`\label{Res:KissSomlai}`,
 `[KS24, Theorem 1.1]`) in Section 1 of Sam Adriaensen and Zsuzsa Weiner, "Points below a parabola
-in affine planes of prime order" (`arXiv:2411.19202v1`), under standard Lean axioms (`propext`,
+in affine planes of prime order" (`arXiv:2411.19202v2`), under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`) with the standing divisibility assumption `p ∣ |S|` from
 `main.tex` lines 168–169.
 

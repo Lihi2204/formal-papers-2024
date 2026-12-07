@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shaohua Yue, Liang Liu, Boya Di,
    "Directivity-Aware Degrees of Freedom Analysis for Extremely Large-Scale MIMO",
-   arXiv:2412.14657 (v1), https://arxiv.org/abs/2412.14657. Original paper copyright (c) 2024
+   arXiv:2412.14657 (v2), https://arxiv.org/abs/2412.14657. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -27,7 +27,7 @@ angular-to-wavenumber coordinate transformation, the explicit integrability guar
 angular and wavenumber domains, and the closed-form wavenumber integral under cosine-power antenna
 directivity and isotropic upper-hemisphere scattering (Theorem 1, Eqs. 12–18) from Section III-A of
 Shaohua Yue, Liang Liu, and Boya Di, *Directivity-Aware Degrees of Freedom Analysis for Extremely
-Large-Scale MIMO* (`arXiv:2412.14657v1`).
+Large-Scale MIMO* (`arXiv:2412.14657v2`).
 
 ## Main declarations
 
@@ -70,7 +70,7 @@ Large-Scale MIMO* (`arXiv:2412.14657v1`).
 
 ## Source correspondence
 
-* Section III-A, `main_final_v0.tex` (`arXiv:2412.14657v1`), lines 201–258.
+* Section III-A, `main_final_v0.tex` (`arXiv:2412.14657v2`), lines 201–258.
 * Equation (12): `directivityCouplingCoeff`, `angularCell`.
 * Equation (13): `wavenumberCell`, `mem_wavenumberCell_iff`.
 * Equation (14): `cosineDirectivityPattern`.

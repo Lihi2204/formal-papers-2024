@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ghislain Fourier, León van Eß, "A minimal
    Gr\"obner basis for simple $\mathfrak{sl}_n$- or $\mathfrak{sp}_n$-modules", arXiv:2401.01634
-   (v1), https://arxiv.org/abs/2401.01634. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2401.01634. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -21,7 +21,7 @@ import Mathlib.Data.Multiset.Sort
 Formalizes the algebra embedding $S(\mathfrak{n}^-) \hookrightarrow U(\mathfrak{g}^a)$ into the
 enveloping algebra of the PBW-degenerate Lie algebra
 $\mathfrak{g}^a = \mathfrak{n}^{-,a} \rtimes \mathfrak{b}$, and proves Corollary 6 of
-`arXiv:2401.01634v1` for both:
+`arXiv:2401.01634v2` for both:
 
 1. the literal left ideal $K^a(\lambda) = U(\mathfrak{g}^a) \cdot I^a(\lambda)$ (`kaLeftIdeal`),
    whose minimal left PBW Gröbner basis is the negative-root straightening set $M_\lambda^{a,-}$
@@ -46,7 +46,7 @@ $\mathfrak{g}^a = \mathfrak{n}^{-,a} \rtimes \mathfrak{b}$, and proves Corollary
 ## Source correspondence
 
 * Section 2.1 (`main.tex:83`) and Section 2.2, Corollary 6 (`main.tex:176-182`) of
-  `arXiv:2401.01634v1`, verified under standard Lean axioms.
+  `arXiv:2401.01634v2`, verified under standard Lean axioms.
 
 ## Formalization notes
 

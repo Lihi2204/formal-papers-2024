@@ -21,27 +21,27 @@ import Mathlib.Topology.Compactness.Compact
 
 This module formalizes Section 2.1 (Lemma 1 and Lemma 2) of `arXiv:2404.02310v1`:
 
-1. **Lemma 1 (`\label{muprops}`, `paper.tex:L63-L76`)**: endpoint values and inequality
+1. **Lemma 1 (`paper.tex:L63-L76`)**: endpoint values and inequality
    $\frac{1}{a_1} = \mu_t(0) > \mu_t(1) = \frac{1}{a_2}$, smoothness on $(0, 1)$ for
    $t \in [1, \infty)$, first and second derivative formulas, boundary derivative limits
    $\lim_{r \to 0^+} \mu_t'(r) = -\frac{1}{a_1}$ and $\lim_{r \to 1^-} \mu_t'(r) = \frac{1}{a_2}$
    (as well as two-sided derivatives at $0$ and $1$), strict monotonicity of $\mu_t'$ on $[0, 1]$
    for $t \in (1, \infty)$, and continuity of $\mu(r, t)$ in $t \in [1, \infty]$.
-2. **Lemma 2 (`\label{approx}`, `paper.tex:L103-L107`)**: sharp quadratic Taylor approximation of
+2. **Lemma 2 (`paper.tex:L103-L107`)**: sharp quadratic Taylor approximation of
    factorization $\ell_t$ lengths on compact subintervals $[u, v] \subset (0, 1)$ for all
    $t \in (1, \infty)$ (`approx_compact_Ioo`) and globally across $[0, 1]$ for all
    $t \in [2, \infty)$ (`approx_global_ge_two`).
 
 ## Source correspondence
 
-- Lemma 1 (`\label{muprops}`, `paper.tex:L63-L76`): `muprops_endpoints`, `contDiffOn_Ioo_muAt`,
+- Lemma 1 (`paper.tex:L63-L76`): `muprops_endpoints`, `contDiffOn_Ioo_muAt`,
   `tendsto_deriv_muAt_nhdsGT_zero`, `tendsto_deriv_muAt_nhdsLT_one`,
   `strictMonoOn_deriv_muAt_Ioo`, `strictMonoOn_deriv_muAt_Icc`, `continuousOn_mu_Icc_top`,
   `lemma_1_muprops`.
-- Lemma 2 (`\label{approx}`, `paper.tex:L103-L107`): `approx_compact_Ioo`, `approx_global_ge_two`.
+- Lemma 2 (`paper.tex:L103-L107`): `approx_compact_Ioo`, `approx_global_ge_two`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_02310
 
@@ -119,9 +119,9 @@ theorem muAt_ge_one_div_two_mul {a₁ a₂ : ℕ} (ha₁ : 0 < a₁) (ha : a₁ 
       _ ≤ pairLpNorm t ((1 - r) / (a₁ : ℝ)) (r / (a₂ : ℝ)) :=
         pairLpNorm_mono ht le_rfl hv hu le_rfl
 
-/-! ### 2. Lemma 1 (`\label{muprops}`, `paper.tex:L63-L76`) -/
+/-! ### 2. Lemma 1 (`paper.tex:L63-L76`) -/
 
-/-- Lemma 1, part (1) (`\label{muprops}`, `paper.tex:L66`): for all $t \in [1, \infty]$,
+/-- Lemma 1, part (1) (`paper.tex:L66`): for all $t \in [1, \infty]$,
 $\mu_t(0) = \frac{1}{a_1}$, $\mu_t(1) = \frac{1}{a_2}$, and $\mu_t(0) > \mu_t(1)$. -/
 theorem muprops_endpoints {a₁ a₂ : ℕ} (ha₁ : 0 < a₁) (ha : a₁ < a₂)
     {t : ℝ≥0∞} (ht : 1 ≤ t) :
@@ -149,7 +149,7 @@ theorem continuous_muAt {a₁ a₂ : ℕ} {t : ℝ≥0∞} (ht : 1 ≤ t) :
     exact Continuous.prodMk (by fun_prop) (by fun_prop)
   exact continuous_norm.comp hmap
 
-/-- Lemma 1, part (2) (`\label{muprops}`, `paper.tex:L67`): for all $t \in [1, \infty)$,
+/-- Lemma 1, part (2) (`paper.tex:L67`): for all $t \in [1, \infty)$,
 $\mu_t$ is smooth ($C^\infty$) on $(0, 1)$. -/
 theorem contDiffOn_Ioo_muAt {a₁ a₂ : ℕ} (ha₁ : 0 < a₁) (ha₂ : 0 < a₂)
     {t : ℝ} (ht : 0 < t) :
@@ -385,7 +385,7 @@ theorem continuousOn_deriv_muAt_Icc {a₁ a₂ : ℕ} (ha₁ : 0 < a₁) (ha : a
     (Continuous.continuousOn (by fun_prop)).rpow_const fun _ _ ↦ Or.inr (by linarith)
   exact h1.mul (((continuousOn_const.mul h2)).add (continuousOn_const.mul h3))
 
-/-- Lemma 1, part (3) (`\label{muprops}`, `paper.tex:L68`): for $t \in (1, \infty)$,
+/-- Lemma 1, part (3) (`paper.tex:L68`): for $t \in (1, \infty)$,
 $\lim_{r \to 0^+} \mu_t'(r) = -\frac{1}{a_1}$. -/
 theorem tendsto_deriv_muAt_nhdsGT_zero {a₁ a₂ : ℕ} (ha₁ : 0 < a₁) (ha : a₁ < a₂)
     {t : ℝ} (ht : 1 < t) :
@@ -398,7 +398,7 @@ theorem tendsto_deriv_muAt_nhdsGT_zero {a₁ a₂ : ℕ} (ha₁ : 0 < a₁) (ha 
   filter_upwards [Ioo_mem_nhdsGT zero_lt_one] with r hr
   exact Ioo_subset_Icc_self hr
 
-/-- Lemma 1, part (4) (`\label{muprops}`, `paper.tex:L69`): for $t \in (1, \infty)$,
+/-- Lemma 1, part (4) (`paper.tex:L69`): for $t \in (1, \infty)$,
 $\lim_{r \to 1^-} \mu_t'(r) = \frac{1}{a_2}$. -/
 theorem tendsto_deriv_muAt_nhdsLT_one {a₁ a₂ : ℕ} (ha₁ : 0 < a₁) (ha : a₁ < a₂)
     {t : ℝ} (ht : 1 < t) :
@@ -517,7 +517,7 @@ theorem hasDerivAt_deriv_muAt_of_mem_Ioo {a₁ a₂ : ℕ} (ha₁ : 0 < a₁) (h
       rw [hcore]
       ring
 
-/-- Lemma 1, part (5) (`\label{muprops}`, `paper.tex:L70`): for $t \in (1, \infty)$,
+/-- Lemma 1, part (5) (`paper.tex:L70`): for $t \in (1, \infty)$,
 $\mu_t'$ is strictly increasing on $(0, 1)$. -/
 theorem strictMonoOn_deriv_muAt_Ioo {a₁ a₂ : ℕ} (ha₁ : 0 < a₁) (ha : a₁ < a₂)
     {t : ℝ} (ht : 1 < t) :
@@ -636,7 +636,7 @@ theorem tendsto_mu_ofReal_atTop {a₁ a₂ : ℕ} {r : ℝ} (hr : r ∈ Icc (0 :
     simpa using h2.mul_const (max u v)
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hlim_top hlow hhigh
 
-/-- Lemma 1, continuity in $t$ (`\label{muprops}`, `paper.tex:L74`): for all $r \in [0, 1]$,
+/-- Lemma 1, continuity in $t$ (`paper.tex:L74`): for all $r \in [0, 1]$,
 $\mu(r, t)$ is continuous in $t \in [1, \infty]$. -/
 theorem continuousOn_mu_Icc_top {a₁ a₂ : ℕ} (ha₁ : 0 < a₁) (ha₂ : 0 < a₂)
     {r : ℝ} (hr : r ∈ Icc (0 : ℝ) 1) :
@@ -698,7 +698,7 @@ theorem continuousOn_mu_Icc_top {a₁ a₂ : ℕ} (ha₁ : 0 < a₁) (ha₂ : 0 
       rw [abs_of_nonneg hu, abs_of_nonneg hv, one_div]
     exact (hcomp.congr heq.symm).continuousWithinAt
 
-/-- Combined statement of **Lemma 1** (`\label{muprops}`, `paper.tex:L63-L76`). -/
+/-- Combined statement of **Lemma 1** (`paper.tex:L63-L76`). -/
 theorem lemma_1_muprops {a₁ a₂ : ℕ} (ha₁ : 0 < a₁) (ha : a₁ < a₂) :
     (∀ t ∈ Icc (1 : ℝ≥0∞) ⊤,
       muAt a₁ a₂ t 0 = 1 / (a₁ : ℝ) ∧
@@ -717,7 +717,7 @@ theorem lemma_1_muprops {a₁ a₂ : ℕ} (ha₁ : 0 < a₁) (ha : a₁ < a₂) 
       strictMonoOn_deriv_muAt_Ioo ha₁ ha ht⟩,
     fun r hr ↦ continuousOn_mu_Icc_top ha₁ (lt_trans ha₁ ha) hr⟩
 
-/-! ### 3. Lemma 2 (`\label{approx}`, `paper.tex:L103-L107`) -/
+/-! ### 3. Lemma 2 (`paper.tex:L103-L107`) -/
 
 private lemma abs_quad_approx_of_deriv2_bound {f f' f'' : ℝ → ℝ} {u v M : ℝ}
     (hM : 0 ≤ M)
@@ -786,7 +786,7 @@ private lemma abs_quad_approx_of_deriv2_bound {f f' f'' : ℝ → ℝ} {u v M : 
           (mul_le_mul h_eta_bound hle_xi hpos2.le hM) hpos1.le
       _ = M * (r₂ - r₁) ^ 2 := by ring
 
-/-- **Lemma 2** (`\label{approx}`, `paper.tex:L103-L107`, interior compact subinterval form):
+/-- **Lemma 2** (`paper.tex:L103-L107`, interior compact subinterval form):
 for every $t \in (1, \infty)$ and every compact $[u, v] \subset (0, 1)$, there exists $k_t > 0$
 such that for all $x > 0$, $(m, n)$ with $m a_1 + n a_2 = x$, $n a_2 / x \in [u, v]$,
 $(n a_2 + \delta) / x \in [u, v]$, and $\delta \neq 0$,
@@ -925,7 +925,7 @@ theorem approx_compact_Ioo {a₁ a₂ : ℕ} (ha₁ : 0 < a₁) (ha : a₁ < a�
       exfalso
       linarith [hr₁.1, hr₁.2]
 
-/-- **Lemma 2** (`\label{approx}`, `paper.tex:L103-L107`, global $[0, 1]$ form for $t \ge 2$):
+/-- **Lemma 2** (`paper.tex:L103-L107`, global $[0, 1]$ form for $t \ge 2$):
 for all $t \in [2, \infty)$, there exists $k_t > 0$ such that for all $r_1, r_2 \in [0, 1]$,
 $|\mu_t(r_1) + (r_2 - r_1)\mu_t'(r_1) - \mu_t(r_2)| \le \frac{k_t}{2}(r_2 - r_1)^2$, and for all
 $x > 0$, nonnegative $(m, n)$ and $(m - \delta / a_1, n + \delta / a_2)$ satisfying

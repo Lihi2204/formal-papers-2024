@@ -1150,9 +1150,10 @@ theorem exercise_5_2 :
   exact ⟨hcl, hirr, hdim, hstar, hne, hut⟩
 
 /-- Exercise 5.4: the irreducible plane curve `z w² + z² w - 3 z w + z + w = 0`
-(`z + z⁻¹ + w + w⁻¹ = 3`) has Zariski dense intersection with `𝕊₁²`, yet both coordinate
-projections of `C ∩ 𝕊₁²` omit the nonempty open arc `{w ∈ 𝕊₁ | Re(w) < 1/2}` (in particular
-neither equals `𝕊₁`) (`tori.tex`, Exercise 5.4). -/
+(`z + z⁻¹ + w + w⁻¹ = 3`) has Zariski dense intersection with `𝕊₁²`, and both coordinate
+projections of `C ∩ 𝕊₁²` equal the closed proper arc `{w ∈ 𝕊₁ | 1/2 ≤ Re(w)}` (in particular
+they are disjoint from the nonempty open arc `{w ∈ 𝕊₁ | Re(w) < 1/2}` and neither equals `𝕊₁`)
+(`tori.tex`, Exercise 5.4). -/
 theorem exercise_5_4 :
     let C : Set (Fin 2 → ℂ) :=
       {z | z 0 ^ 2 * z 1 + z 0 * z 1 ^ 2 - 3 * z 0 * z 1 + z 0 + z 1 = 0}
@@ -1163,7 +1164,9 @@ theorem exercise_5_4 :
       Disjoint ((fun z : Fin 2 → ℂ ↦ z 0) '' (C ∩ unitTorus 2)) arc ∧
       Disjoint ((fun z : Fin 2 → ℂ ↦ z 1) '' (C ∩ unitTorus 2)) arc ∧
       (fun z : Fin 2 → ℂ ↦ z 0) '' (C ∩ unitTorus 2) ≠ unitCircle ∧
-      (fun z : Fin 2 → ℂ ↦ z 1) '' (C ∩ unitTorus 2) ≠ unitCircle := by
+      (fun z : Fin 2 → ℂ ↦ z 1) '' (C ∩ unitTorus 2) ≠ unitCircle ∧
+      (fun z : Fin 2 → ℂ ↦ z 0) '' (C ∩ unitTorus 2) = {w ∈ unitCircle | 1 / 2 ≤ w.re} ∧
+      (fun z : Fin 2 → ℂ ↦ z 1) '' (C ∩ unitTorus 2) = {w ∈ unitCircle | 1 / 2 ≤ w.re} := by
   intro C arc
   have hC_eq : C = {z | MvPolynomial.eval z (symmQuadPoly (1 : ℝ) (-3 : ℝ)) = 0} := by
     ext z; simp [C, symmQuadPoly]; ring_nf
@@ -1177,24 +1180,40 @@ theorem exercise_5_4 :
     have hre' : (pt x).re = x := by simp [pt]
     have him' : (pt x).im = √(1 - x ^ 2) := by simp [pt]
     rw [hre', him', ← sq, ← sq, Real.sq_sqrt h1x]; norm_num
+  have hpair : ∀ w ∈ unitCircle, 1 / 2 ≤ w.re →
+      ![w, pt (3 / 2 - w.re)] ∈ C ∩ unitTorus 2 ∧
+      ![pt (3 / 2 - w.re), w] ∈ C ∩ unitTorus 2 := fun w hwT hw_re ↦ by
+    have hw_le : w.re ≤ 1 := (abs_le.1 (abs_re_le_one_of_mem_unitCircle hwT)).2
+    have hw'T : pt (3 / 2 - w.re) ∈ unitCircle :=
+      hpt_mem (3 / 2 - w.re) ⟨by linarith, by linarith⟩
+    have hsum : (w + w⁻¹) + (pt (3 / 2 - w.re) + (pt (3 / 2 - w.re))⁻¹) = 3 := by
+      rw [add_inv_eq_two_re_of_mem_unitCircle hwT, add_inv_eq_two_re_of_mem_unitCircle hw'T]
+      have hre' : (pt (3 / 2 - w.re)).re = 3 / 2 - w.re := by simp [pt]
+      rw [hre']; push_cast; ring
+    have h0 := ne_zero_of_mem_unitCircle hwT
+    have h1 := ne_zero_of_mem_unitCircle hw'T
+    have hw_inv : w * w⁻¹ = 1 := mul_inv_cancel₀ h0
+    have hw'_inv : pt (3 / 2 - w.re) * (pt (3 / 2 - w.re))⁻¹ = 1 := mul_inv_cancel₀ h1
+    have hmul := congrArg (fun u : ℂ ↦ w * pt (3 / 2 - w.re) * u) hsum
+    have hC0 : ![w, pt (3 / 2 - w.re)] ∈ C := by
+      dsimp only [C]
+      change w ^ 2 * pt (3 / 2 - w.re) + w * pt (3 / 2 - w.re) ^ 2 -
+        3 * w * pt (3 / 2 - w.re) + w + pt (3 / 2 - w.re) = 0
+      linear_combination hmul - pt (3 / 2 - w.re) * hw_inv - w * hw'_inv
+    have hC1 : ![pt (3 / 2 - w.re), w] ∈ C := by
+      dsimp only [C]
+      change pt (3 / 2 - w.re) ^ 2 * w + pt (3 / 2 - w.re) * w ^ 2 -
+        3 * pt (3 / 2 - w.re) * w + pt (3 / 2 - w.re) + w = 0
+      linear_combination hmul - pt (3 / 2 - w.re) * hw_inv - w * hw'_inv
+    have hT0 : ![w, pt (3 / 2 - w.re)] ∈ unitTorus 2 := by
+      rw [mem_unitTorus_iff]; intro i; fin_cases i <;> assumption
+    have hT1 : ![pt (3 / 2 - w.re), w] ∈ unitTorus 2 := by
+      rw [mem_unitTorus_iff]; intro i; fin_cases i <;> assumption
+    exact ⟨⟨hC0, hT0⟩, ⟨hC1, hT1⟩⟩
   have hpt_pair : ∀ x ∈ Set.Icc (1 / 2 : ℝ) 1,
       ![pt x, pt (3 / 2 - x)] ∈ C ∩ unitTorus 2 := fun x hx ↦ by
-    have hz0T := hpt_mem x ⟨by linarith [hx.1], hx.2⟩
-    have hz1T := hpt_mem (3 / 2 - x) ⟨by linarith [hx.2], by linarith [hx.1]⟩
-    refine ⟨?_, ?_⟩
-    · have hsum : (pt x + (pt x)⁻¹) + (pt (3 / 2 - x) + (pt (3 / 2 - x))⁻¹) = 3 := by
-        rw [add_inv_eq_two_re_of_mem_unitCircle hz0T, add_inv_eq_two_re_of_mem_unitCircle hz1T]
-        have hre1 : (pt x).re = x := by simp [pt]
-        have hre2 : (pt (3 / 2 - x)).re = 3 / 2 - x := by simp [pt]
-        rw [hre1, hre2]; push_cast; ring
-      have hmul := congrArg (fun u : ℂ ↦ pt x * pt (3 / 2 - x) * u) hsum
-      have h0 := ne_zero_of_mem_unitCircle hz0T; have h1 := ne_zero_of_mem_unitCircle hz1T
-      have hz0_inv : pt x * (pt x)⁻¹ = 1 := mul_inv_cancel₀ h0
-      have hz1_inv : pt (3 / 2 - x) * (pt (3 / 2 - x))⁻¹ = 1 := mul_inv_cancel₀ h1
-      dsimp only [C]; change pt x ^ 2 * pt (3 / 2 - x) + pt x * pt (3 / 2 - x) ^ 2 -
-        3 * pt x * pt (3 / 2 - x) + pt x + pt (3 / 2 - x) = 0
-      linear_combination hmul - pt (3 / 2 - x) * hz0_inv - pt x * hz1_inv
-    · rw [mem_unitTorus_iff]; intro i; fin_cases i <;> assumption
+    have hxT := hpt_mem x ⟨by linarith [hx.1], hx.2⟩
+    simpa [pt] using (hpair (pt x) hxT (by simpa [pt] using hx.1)).1
   have hinf : ({z | MvPolynomial.eval z (symmQuadPoly (1 : ℝ) (-3 : ℝ)) = 0} ∩
       unitTorus 2).Infinite := by
     refine ((Set.Icc_infinite (by norm_num : (1 / 2 : ℝ) < 1)).image
@@ -1213,9 +1232,19 @@ theorem exercise_5_4 :
     Set.disjoint_left.2 fun _ ⟨z, hz, heq⟩ hwa ↦ by subst heq; linarith [(hre_ge z hz).1, hwa.2]
   have hdisj1 : Disjoint ((fun z : Fin 2 → ℂ ↦ z 1) '' (C ∩ unitTorus 2)) arc :=
     Set.disjoint_left.2 fun _ ⟨z, hz, heq⟩ hwa ↦ by subst heq; linarith [(hre_ge z hz).2, hwa.2]
+  have heq0 : (fun z : Fin 2 → ℂ ↦ z 0) '' (C ∩ unitTorus 2) =
+      {w ∈ unitCircle | 1 / 2 ≤ w.re} := by
+    ext w; constructor
+    · rintro ⟨z, hz, rfl⟩; exact ⟨(mem_unitTorus_iff.1 hz.2) 0, (hre_ge z hz).1⟩
+    · rintro ⟨hwT, hw_re⟩; exact ⟨![w, pt (3 / 2 - w.re)], (hpair w hwT hw_re).1, rfl⟩
+  have heq1 : (fun z : Fin 2 → ℂ ↦ z 1) '' (C ∩ unitTorus 2) =
+      {w ∈ unitCircle | 1 / 2 ≤ w.re} := by
+    ext w; constructor
+    · rintro ⟨z, hz, rfl⟩; exact ⟨(mem_unitTorus_iff.1 hz.2) 1, (hre_ge z hz).2⟩
+    · rintro ⟨hwT, hw_re⟩; exact ⟨![pt (3 / 2 - w.re), w], (hpair w hwT hw_re).2, rfl⟩
   exact ⟨hcl, hirr, hdim, hzd, ⟨-1, harc_ne⟩, hdisj0, hdisj1,
     fun heq ↦ Set.disjoint_left.1 hdisj0 (heq.symm ▸ harc_ne.1) harc_ne,
-    fun heq ↦ Set.disjoint_left.1 hdisj1 (heq.symm ▸ harc_ne.1) harc_ne⟩
+    fun heq ↦ Set.disjoint_left.1 hdisj1 (heq.symm ▸ harc_ne.1) harc_ne, heq0, heq1⟩
 
 /-- Exercise 5.5: the set `A = {(x + i√(1-x²), x² + i√(1-x⁴)) | x ∈ [0, 1]} ⊆ 𝕊₁²` is not
 Zariski dense in `ℂ²`, its Zariski closure is the irreducible curve

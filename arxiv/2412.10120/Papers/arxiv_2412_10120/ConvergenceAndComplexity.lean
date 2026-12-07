@@ -51,7 +51,7 @@ preprocessing algorithm under standard Lean axioms.
   `convexHullVertices_octahedronVertices`, `projectedSubset_octahedron_sixSymmetricFrames`
 - `min_planes_lower_bound`, `kMinRegular`, `kMinRegular_def`, `kMaxRegular`, `kMaxRegular_def`,
   `kMinRegular_le_kMaxRegular`, `kMinRegular_isBigO_kMaxRegular`,
-  `vertex_bound_from_kMaxRegular`
+  `vertex_bound_from_kMaxRegular`, `not_capture_of_le_kMinRegular_of_sqrt_vertices`
 - `projectCloudOps`, `projectCloudOps_def`, `extremeScanOps`, `extremeScanOps_def`,
   `collectSubsetOps`, `collectSubsetOps_def`, `totalAlgorithmOps`, `totalAlgorithmOps_def`,
   `totalAlgorithmOps_eq`, `totalAlgorithmOps_le_mul_of_one_le`,
@@ -79,7 +79,7 @@ Read against `main.tex` (`arXiv:2412.10120v1`):
   `projectedSubset_cubical_sixSymmetricFrames`, `octahedronVertices`,
   `projectedSubset_octahedron_sixSymmetricFrames`, `min_planes_lower_bound`,
   `kMinRegular`, `kMaxRegular`, `kMinRegular_le_kMaxRegular`, `kMinRegular_isBigO_kMaxRegular`,
-  `vertex_bound_from_kMaxRegular`.
+  `vertex_bound_from_kMaxRegular`, `not_capture_of_le_kMinRegular_of_sqrt_vertices`.
 - Section 7 (`\section{Complexity Analysis of the Process}`):
   `projectCloudOps`, `extremeScanOps`, `collectSubsetOps`, `totalAlgorithmOps`,
   `totalAlgorithmOps_eq`, `totalAlgorithmOps_isBigO_fixed_K`, `totalAlgorithmOps_isBigO_prod`,
@@ -87,10 +87,16 @@ Read against `main.tex` (`arXiv:2412.10120v1`):
 
 ## Formalization Notes
 
-None.
+1. In Section 6.2 (`main.tex`, line 433), `sixSymmetricFrames` uses the three principal planes
+   and the three diagonal planes `x = y`, `y = z`, `z = x` with `45°`-rotated in-plane orthonormal
+   axes so all eight vertices of `unitCubeVertices` are captured without edge-tie collapse.
+2. In Section 6.2 (`main.tex`, lines 437–441), the heuristic `K_min = c₁ N^(1/4)` cannot capture
+   all vertices when `|P_{ch}| ≥ c₀ √N` (`c₀ > 0`) since `|P_s| ≤ 4K` (`min_planes_lower_bound`,
+   `not_capture_of_le_kMinRegular_of_sqrt_vertices`).
+3. Section 7 (`main.tex`, lines 469–516) is formalized via explicit stage operation counts.
 -/
 
-@[expose] public section
+public section
 
 open Set
 open scoped Topology
@@ -182,7 +188,8 @@ theorem unique_maximizer_mem_convexHullVertices (P : Finset (EuclideanSpace ℝ 
     (hstrict : ∀ q ∈ P, q ≠ v → inner ℝ q d < inner ℝ v d) :
     v ∈ convexHullVertices P := by
   rw [mem_convexHullVertices_iff]
-  refine ⟨hv, mem_extremePoints_iff_left.2 ⟨subset_convexHull ℝ _ hv, ?_⟩⟩
+  refine ⟨hv, mem_extremePoints_iff_left.2
+    ⟨(convexHullSet_def P).symm ▸ subset_convexHull ℝ _ hv, ?_⟩⟩
   intro x₁ hx₁ x₂ hx₂ hv_seg
   rw [openSegment_eq_image ℝ x₁ x₂] at hv_seg
   obtain ⟨t, ⟨ht0, ht1⟩, hcomb⟩ := hv_seg
@@ -212,7 +219,7 @@ theorem exists_maximizer_mem_convexHullVertices (P : Finset (EuclideanSpace ℝ 
     (convexHullVertices P).exists_max_image (fun q ↦ inner ℝ q d) (convexHullVertices_nonempty hP)
   refine ⟨v, hv, fun q hq ↦ ?_⟩
   have hq_hull : q ∈ convexHullSet (convexHullVertices P) := by
-    rw [convexHullSet_def, convexHull_convexHullVertices P]
+    rw [convexHullSet_def, convexHull_convexHullVertices P, convexHullSet_def]
     exact subset_convexHull ℝ _ hq
   exact inner_le_of_forall_mem_le (convexHullVertices P) (fun u hu ↦ hmax u hu) hq_hull
 
@@ -230,7 +237,8 @@ theorem exists_unit_strict_maximizer_of_mem_convexHullVertices
       have hsub : (Q : Set (EuclideanSpace ℝ (Fin 3))) ⊆ convexHullSet P \ {v} := by
         intro y hy
         rw [Finset.mem_coe, Finset.mem_erase] at hy
-        exact ⟨subset_convexHull ℝ _ hy.2, hy.1⟩
+        exact ⟨(convexHullSet_def P).symm ▸ subset_convexHull ℝ _ hy.2, hy.1⟩
+      rw [convexHullSet_def] at hv_ext hsub
       have hv_sdiff :=
         (convex_convexHull ℝ (P : Set (EuclideanSpace ℝ (Fin 3))))
           |>.mem_extremePoints_iff_mem_sdiff_convexHull_sdiff.1 hv_ext
@@ -352,7 +360,8 @@ private lemma lexMaxPoint_frameLexKey_mem_convexHullVertices
   let p := lexMaxPoint P hP (frameLexKey u v n)
   have hpP : p ∈ P := lexMaxPoint_mem P hP (frameLexKey u v n)
   rw [mem_convexHullVertices_iff]
-  refine ⟨hpP, mem_extremePoints_iff_left.2 ⟨subset_convexHull ℝ _ hpP, ?_⟩⟩
+  refine ⟨hpP, mem_extremePoints_iff_left.2
+    ⟨(convexHullSet_def P).symm ▸ subset_convexHull ℝ _ hpP, ?_⟩⟩
   intro x₁ hx₁ x₂ hx₂ hp_seg
   rw [openSegment_eq_image ℝ x₁ x₂] at hp_seg
   obtain ⟨t, ⟨ht0, ht1⟩, hcomb⟩ := hp_seg
@@ -437,7 +446,7 @@ theorem isAsymptoticallyDenseFrames_def (F : (K : ℕ) → Fin K → PlaneFrame)
           ∃ k : Fin K,
             ∃ e ∈ ({(F K k).u, -(F K k).u, (F K k).v, -(F K k).v} :
               Set (EuclideanSpace ℝ (Fin 3))),
-              ‖e - d‖ < ε) :=
+              ‖e - d‖ < ε) := by
   rfl
 
 private noncomputable def denseGridFrame (K : ℕ) (k : Fin K) : PlaneFrame :=
@@ -662,7 +671,8 @@ theorem projectedSubset_eventually_eq_convexHullVertices
       let R := ‖v - q_max‖
       have hδ_pos : 0 < δ := by
         rw [Finset.mem_erase] at hq_min
-        have hlt := hd_max q_min (subset_convexHull ℝ _ hq_min.2) hq_min.1
+        have hlt := hd_max q_min ((convexHullSet_def P).symm ▸ subset_convexHull ℝ _ hq_min.2)
+          hq_min.1
         dsimp only [δ]; linarith
       have hR_pos : 0 < R := by
         rw [Finset.mem_erase] at hq_max
@@ -690,13 +700,14 @@ theorem projectedSubset_eventually_eq_convexHullVertices
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at he_mem
       rcases he_mem with rfl | rfl | rfl | rfl
       · exact Or.inl (lexMaxPoint_eq_of_strict_fst hP (φ := frameLexKey f.u f.v f.n) hvP
-          (fun q hq hne ↦ he_strict q hq hne)).symm
+          (fun q hq hne ↦ by simpa only [ofLex_frameLexKey_fst] using he_strict q hq hne)).symm
       · exact Or.inr (Or.inl (lexMaxPoint_eq_of_strict_fst hP
           (φ := frameLexKey (-f.u) (-f.v) (-f.n)) hvP (fun q hq hne ↦ by
             simpa only [ofLex_frameLexKey_fst, inner_neg_right, neg_lt_neg_iff] using
               he_strict q hq hne)).symm)
       · exact Or.inr (Or.inr (Or.inl (lexMaxPoint_eq_of_strict_fst hP
-          (φ := frameLexKey f.v f.u f.n) hvP (fun q hq hne ↦ he_strict q hq hne)).symm))
+          (φ := frameLexKey f.v f.u f.n) hvP
+          (fun q hq hne ↦ by simpa only [ofLex_frameLexKey_fst] using he_strict q hq hne)).symm))
       · exact Or.inr (Or.inr (Or.inr (lexMaxPoint_eq_of_strict_fst hP
           (φ := frameLexKey (-f.v) (-f.u) (-f.n)) hvP (fun q hq hne ↦ by
             simpa only [ofLex_frameLexKey_fst, inner_neg_right, neg_lt_neg_iff] using
@@ -891,63 +902,52 @@ private lemma frameLexKey_le_of_le {u v n p q : EuclideanSpace ℝ (Fin 3)}
 private lemma lexMaxPoint_diag_cube_eq
     (P : Finset (EuclideanSpace ℝ (Fin 3))) (hP : P.Nonempty)
     {u v n p : EuclideanSpace ℝ (Fin 3)} (hp : p ∈ P)
-    (hinj : Function.Injective (frameLexKey u v n))
     (hbox : ∀ q ∈ P, ∀ m : Fin 3, |q m| ≤ 1)
-    {i j k : Fin 3} {si sj sk ci cj : ℝ}
-    (hsi : si = 1 ∨ si = -1) (hsj : sj = 1 ∨ sj = -1) (hsk : sk = 1 ∨ sk = -1)
+    {i j k : Fin 3} (hij : i ≠ j) (hjk : j ≠ k) (hik : i ≠ k)
+    {si sj sk : ℝ} (hsi : si = 1 ∨ si = -1) (hsj : sj = 1 ∨ sj = -1) (hsk : sk = 1 ∨ sk = -1)
     (hpi : si * p i = 1) (hpj : sj * p j = 1) (hpk : sk * p k = 1)
-    (hu_eq : ∀ q : EuclideanSpace ℝ (Fin 3), inner ℝ q u = (si * q i + sj * q j) * (1 / √2))
-    (hv_eq : ∀ q : EuclideanSpace ℝ (Fin 3), inner ℝ q v = sk * q k)
-    (hn_eq : ∀ q : EuclideanSpace ℝ (Fin 3), inner ℝ q n = (ci * q i + cj * q j) * (1 / √2)) :
+    (hu_eq : ∀ q : EuclideanSpace ℝ (Fin 3),
+      inner ℝ q u = (si * q i + sj * q j) / 2 + sk * q k * (1 / √2)) :
     lexMaxPoint P hP (frameLexKey u v n) = p := by
   have hsqrt_pos : 0 < 1 / √2 := by positivity
-  have hsign_le : ∀ (s : ℝ) (hs : s = 1 ∨ s = -1) (x : ℝ), |x| ≤ 1 → s * x ≤ 1 := by
-    intro s hs x hx
-    have hxb := abs_le.1 hx
-    rcases hs with rfl | rfl <;> linarith
-  refine lexMaxPoint_eq_of_injective_le hP hinj hp fun q hq ↦ ?_
-  have hqi : si * q i ≤ 1 := hsign_le si hsi (q i) (hbox q hq i)
-  have hqj : sj * q j ≤ 1 := hsign_le sj hsj (q j) (hbox q hq j)
-  have hqk : sk * q k ≤ 1 := hsign_le sk hsk (q k) (hbox q hq k)
-  refine frameLexKey_le_of_le ?_ (fun _ ↦ ?_) (fun heq _ ↦ ?_)
-  · rw [hu_eq, hu_eq, hpi, hpj]
-    exact mul_le_mul_of_nonneg_right (by linarith) hsqrt_pos.le
-  · rw [hv_eq, hv_eq, hpk]
-    exact hqk
-  · rw [hu_eq, hu_eq, hpi, hpj] at heq
-    have hsum : si * q i + sj * q j = 2 := by
-      have := mul_right_cancel₀ hsqrt_pos.ne' heq
-      linarith
-    have hqi_eq : si * q i = si * p i := by linarith
-    have hqj_eq : sj * q j = sj * p j := by linarith
-    have hsi_ne : si ≠ 0 := by rcases hsi with rfl | rfl <;> norm_num
-    have hsj_ne : sj ≠ 0 := by rcases hsj with rfl | rfl <;> norm_num
-    rw [hn_eq, hn_eq, mul_left_cancel₀ hsi_ne hqi_eq, mul_left_cancel₀ hsj_ne hqj_eq]
+  have hsign_le : ∀ (s : ℝ) (hs : s = 1 ∨ s = -1) (x : ℝ), |x| ≤ 1 → s * x ≤ 1 := fun s hs x hx ↦
+    by have := abs_le.1 hx; rcases hs with rfl | rfl <;> linarith
+  have hsign_lt : ∀ (s : ℝ) (hs : s = 1 ∨ s = -1) (x px : ℝ),
+      |x| ≤ 1 → s * px = 1 → x ≠ px → s * x < 1 := by
+    intro s hs x px hx hpx hne
+    refine lt_of_le_of_ne (hsign_le s hs x hx) fun heq ↦ hne ?_
+    have hs_ne : s ≠ 0 := by rcases hs with rfl | rfl <;> norm_num
+    exact mul_left_cancel₀ hs_ne (heq.trans hpx.symm)
+  refine lexMaxPoint_eq_of_strict_fst hP (φ := frameLexKey u v n) hp fun q hq hne ↦ ?_
+  simp only [ofLex_frameLexKey_fst, hu_eq, hpi, hpj, hpk]
+  have hqi_le := hsign_le si hsi (q i) (hbox q hq i)
+  have hqj_le := hsign_le sj hsj (q j) (hbox q hq j)
+  have hqk_le := hsign_le sk hsk (q k) (hbox q hq k)
+  have hdiff : q i ≠ p i ∨ q j ≠ p j ∨ q k ≠ p k := by
+    by_contra h; push Not at h; apply hne; ext m
+    have hm : m = i ∨ m = j ∨ m = k := by omega
+    rcases hm with rfl | rfl | rfl <;> tauto
+  rcases hdiff with hne_i | hne_j | hne_k
+  · have := hsign_lt si hsi (q i) (p i) (hbox q hq i) hpi hne_i; nlinarith
+  · have := hsign_lt sj hsj (q j) (p j) (hbox q hq j) hpj hne_j; nlinarith
+  · have := hsign_lt sk hsk (q k) (p k) (hbox q hq k) hpk hne_k; nlinarith
 
 /-- The eight vertices `(±1, ±1, ±1)` of the unit cube `[-1, 1]³` in `EuclideanSpace ℝ (Fin 3)`. -/
 noncomputable def unitCubeVertices : Finset (EuclideanSpace ℝ (Fin 3)) := by
   classical
-  exact {
-    WithLp.toLp 2 ![1, 1, 1],
-    WithLp.toLp 2 ![1, 1, -1],
-    WithLp.toLp 2 ![1, -1, 1],
-    WithLp.toLp 2 ![1, -1, -1],
-    WithLp.toLp 2 ![-1, 1, 1],
-    WithLp.toLp 2 ![-1, 1, -1],
-    WithLp.toLp 2 ![-1, -1, 1],
-    WithLp.toLp 2 ![-1, -1, -1]
-  }
+  exact {WithLp.toLp 2 ![1, 1, 1], WithLp.toLp 2 ![1, 1, -1], WithLp.toLp 2 ![1, -1, 1],
+    WithLp.toLp 2 ![1, -1, -1], WithLp.toLp 2 ![-1, 1, 1], WithLp.toLp 2 ![-1, 1, -1],
+    WithLp.toLp 2 ![-1, -1, 1], WithLp.toLp 2 ![-1, -1, -1]}
 
 /-- `unitCubeVertices` is nonempty. -/
 theorem unitCubeVertices_nonempty : unitCubeVertices.Nonempty := by
-  classical
-  exact ⟨WithLp.toLp 2 ![1, 1, 1], by simp [unitCubeVertices]⟩
+  classical exact ⟨WithLp.toLp 2 ![1, 1, 1], by simp [unitCubeVertices]⟩
 
 /-- The unit cube vertex finset has cardinality `8`. -/
 theorem card_unitCubeVertices : unitCubeVertices.card = 8 := by
   classical
-  unfold unitCubeVertices
-  simp [one_ne_neg_one_real, neg_one_ne_one_real]
+    unfold unitCubeVertices
+    simp [one_ne_neg_one_real, neg_one_ne_one_real]
 
 private lemma mem_convexHullSet_unitCubeVertices_of_abs_le_one
     {x : EuclideanSpace ℝ (Fin 3)} (hx : ∀ i : Fin 3, |x i| ≤ 1) :
@@ -1006,60 +1006,42 @@ private lemma unitCubeVertices_subset_projectedSubset_cubical
       simp [RCLike.inner_apply, (abs_le.1 (hbox q hq 1)).2]
     · rw [PiLp.inner_apply, PiLp.inner_apply, Fin.sum_univ_three, Fin.sum_univ_three]
       simp [RCLike.inner_apply, (abs_le.1 (hbox q hq 2)).2]
-  · refine mem_proj_of_lex_eq 4 (Or.inl rfl) ?_
-    rw [sixSymmetricFrames_apply]
-    exact lexMaxPoint_diag_cube_eq P hP (hsub (by simp [unitCubeVertices]))
-      (frameLexKey_injective diagYZFrame) hbox (i := 1) (j := 2) (k := 0)
-      (si := 1) (sj := -1) (sk := 1) (ci := 1) (cj := 1)
-      (Or.inl rfl) (Or.inr rfl) (Or.inl rfl) (by simp) (by simp) (by simp)
-      (fun q ↦ by rw [PiLp.inner_apply, Fin.sum_univ_three]; simp [RCLike.inner_apply]; ring)
-      (fun q ↦ by rw [PiLp.inner_apply, Fin.sum_univ_three]; simp [RCLike.inner_apply])
-      (fun q ↦ by rw [PiLp.inner_apply, Fin.sum_univ_three]; simp [RCLike.inner_apply]; ring)
-  · refine mem_proj_of_lex_eq 3 (Or.inl rfl) ?_
-    rw [sixSymmetricFrames_apply]
-    exact lexMaxPoint_diag_cube_eq P hP (hsub (by simp [unitCubeVertices]))
-      (frameLexKey_injective diagXYFrame) hbox (i := 0) (j := 1) (k := 2)
-      (si := 1) (sj := -1) (sk := 1) (ci := 1) (cj := 1)
-      (Or.inl rfl) (Or.inr rfl) (Or.inl rfl) (by simp) (by simp) (by simp)
-      (fun q ↦ by rw [PiLp.inner_apply, Fin.sum_univ_three]; simp [RCLike.inner_apply]; ring)
-      (fun q ↦ by rw [PiLp.inner_apply, Fin.sum_univ_three]; simp [RCLike.inner_apply])
-      (fun q ↦ by rw [PiLp.inner_apply, Fin.sum_univ_three]; simp [RCLike.inner_apply]; ring)
-  · refine mem_proj_of_lex_eq 5 (Or.inr (Or.inl rfl)) ?_
-    rw [sixSymmetricFrames_apply]
-    exact lexMaxPoint_diag_cube_eq P hP (hsub (by simp [unitCubeVertices]))
-      (frameLexKey_neg_injective diagZXFrame) hbox (i := 0) (j := 2) (k := 1)
-      (si := 1) (sj := -1) (sk := -1) (ci := -1) (cj := -1)
-      (Or.inl rfl) (Or.inr rfl) (Or.inr rfl) (by simp) (by simp) (by simp)
-      (fun q ↦ by rw [inner_neg_right, PiLp.inner_apply, Fin.sum_univ_three]; simp; ring)
-      (fun q ↦ by rw [inner_neg_right, PiLp.inner_apply, Fin.sum_univ_three]; simp)
-      (fun q ↦ by rw [inner_neg_right, PiLp.inner_apply, Fin.sum_univ_three]; simp; ring)
-  · refine mem_proj_of_lex_eq 5 (Or.inl rfl) ?_
-    rw [sixSymmetricFrames_apply]
-    exact lexMaxPoint_diag_cube_eq P hP (hsub (by simp [unitCubeVertices]))
-      (frameLexKey_injective diagZXFrame) hbox (i := 0) (j := 2) (k := 1)
-      (si := -1) (sj := 1) (sk := 1) (ci := 1) (cj := 1)
-      (Or.inr rfl) (Or.inl rfl) (Or.inl rfl) (by simp) (by simp) (by simp)
-      (fun q ↦ by rw [PiLp.inner_apply, Fin.sum_univ_three]; simp [RCLike.inner_apply]; ring)
-      (fun q ↦ by rw [PiLp.inner_apply, Fin.sum_univ_three]; simp [RCLike.inner_apply])
-      (fun q ↦ by rw [PiLp.inner_apply, Fin.sum_univ_three]; simp [RCLike.inner_apply]; ring)
-  · refine mem_proj_of_lex_eq 3 (Or.inr (Or.inl rfl)) ?_
-    rw [sixSymmetricFrames_apply]
-    exact lexMaxPoint_diag_cube_eq P hP (hsub (by simp [unitCubeVertices]))
-      (frameLexKey_neg_injective diagXYFrame) hbox (i := 0) (j := 1) (k := 2)
-      (si := -1) (sj := 1) (sk := -1) (ci := -1) (cj := -1)
-      (Or.inr rfl) (Or.inl rfl) (Or.inr rfl) (by simp) (by simp) (by simp)
-      (fun q ↦ by rw [inner_neg_right, PiLp.inner_apply, Fin.sum_univ_three]; simp; ring)
-      (fun q ↦ by rw [inner_neg_right, PiLp.inner_apply, Fin.sum_univ_three]; simp)
-      (fun q ↦ by rw [inner_neg_right, PiLp.inner_apply, Fin.sum_univ_three]; simp; ring)
-  · refine mem_proj_of_lex_eq 4 (Or.inr (Or.inl rfl)) ?_
-    rw [sixSymmetricFrames_apply]
-    exact lexMaxPoint_diag_cube_eq P hP (hsub (by simp [unitCubeVertices]))
-      (frameLexKey_neg_injective diagYZFrame) hbox (i := 1) (j := 2) (k := 0)
-      (si := -1) (sj := 1) (sk := -1) (ci := -1) (cj := -1)
-      (Or.inr rfl) (Or.inl rfl) (Or.inr rfl) (by simp) (by simp) (by simp)
-      (fun q ↦ by rw [inner_neg_right, PiLp.inner_apply, Fin.sum_univ_three]; simp; ring)
-      (fun q ↦ by rw [inner_neg_right, PiLp.inner_apply, Fin.sum_univ_three]; simp)
-      (fun q ↦ by rw [inner_neg_right, PiLp.inner_apply, Fin.sum_univ_three]; simp; ring)
+  · refine mem_proj_of_lex_eq 3 (Or.inr (Or.inr (Or.inl rfl))) (by
+      rw [sixSymmetricFrames_apply]
+      exact lexMaxPoint_diag_cube_eq P hP (hsub (by simp [unitCubeVertices])) hbox
+        (i := 0) (j := 1) (k := 2) (by decide) (by decide) (by decide) (si := 1) (sj := 1)
+        (sk := -1) (Or.inl rfl) (Or.inl rfl) (Or.inr rfl) (by simp) (by simp) (by simp)
+        (fun q ↦ by rw [PiLp.inner_apply, Fin.sum_univ_three]; simp [RCLike.inner_apply]; ring))
+  · refine mem_proj_of_lex_eq 5 (Or.inr (Or.inr (Or.inl rfl))) (by
+      rw [sixSymmetricFrames_apply]
+      exact lexMaxPoint_diag_cube_eq P hP (hsub (by simp [unitCubeVertices])) hbox
+        (i := 0) (j := 2) (k := 1) (by decide) (by decide) (by decide) (si := 1) (sj := 1)
+        (sk := -1) (Or.inl rfl) (Or.inl rfl) (Or.inr rfl) (by simp) (by simp) (by simp)
+        (fun q ↦ by rw [PiLp.inner_apply, Fin.sum_univ_three]; simp [RCLike.inner_apply]; ring))
+  · refine mem_proj_of_lex_eq 4 (Or.inr (Or.inr (Or.inr rfl))) (by
+      rw [sixSymmetricFrames_apply]
+      exact lexMaxPoint_diag_cube_eq P hP (hsub (by simp [unitCubeVertices])) hbox
+        (i := 1) (j := 2) (k := 0) (by decide) (by decide) (by decide) (si := -1) (sj := -1)
+        (sk := 1) (Or.inr rfl) (Or.inr rfl) (Or.inl rfl) (by simp) (by simp) (by simp)
+        (fun q ↦ by rw [inner_neg_right, PiLp.inner_apply, Fin.sum_univ_three]; simp; ring))
+  · refine mem_proj_of_lex_eq 4 (Or.inr (Or.inr (Or.inl rfl))) (by
+      rw [sixSymmetricFrames_apply]
+      exact lexMaxPoint_diag_cube_eq P hP (hsub (by simp [unitCubeVertices])) hbox
+        (i := 1) (j := 2) (k := 0) (by decide) (by decide) (by decide) (si := 1) (sj := 1)
+        (sk := -1) (Or.inl rfl) (Or.inl rfl) (Or.inr rfl) (by simp) (by simp) (by simp)
+        (fun q ↦ by rw [PiLp.inner_apply, Fin.sum_univ_three]; simp [RCLike.inner_apply]; ring))
+  · refine mem_proj_of_lex_eq 5 (Or.inr (Or.inr (Or.inr rfl))) (by
+      rw [sixSymmetricFrames_apply]
+      exact lexMaxPoint_diag_cube_eq P hP (hsub (by simp [unitCubeVertices])) hbox
+        (i := 0) (j := 2) (k := 1) (by decide) (by decide) (by decide) (si := -1) (sj := -1)
+        (sk := 1) (Or.inr rfl) (Or.inr rfl) (Or.inl rfl) (by simp) (by simp) (by simp)
+        (fun q ↦ by rw [inner_neg_right, PiLp.inner_apply, Fin.sum_univ_three]; simp; ring))
+  · refine mem_proj_of_lex_eq 3 (Or.inr (Or.inr (Or.inr rfl))) (by
+      rw [sixSymmetricFrames_apply]
+      exact lexMaxPoint_diag_cube_eq P hP (hsub (by simp [unitCubeVertices])) hbox
+        (i := 0) (j := 1) (k := 2) (by decide) (by decide) (by decide) (si := -1) (sj := -1)
+        (sk := 1) (Or.inr rfl) (Or.inr rfl) (Or.inl rfl) (by simp) (by simp) (by simp)
+        (fun q ↦ by rw [inner_neg_right, PiLp.inner_apply, Fin.sum_univ_three]; simp; ring))
   · refine mem_proj_of_lex_eq 0 (Or.inr (Or.inl rfl)) ?_
     rw [sixSymmetricFrames_apply]
     refine lexMaxPoint_eq_of_injective_le hP (frameLexKey_neg_injective xyFrame)
@@ -1095,7 +1077,7 @@ private lemma convexHullVertices_eq_unitCubeVertices_of_cubical
     intro v hv
     have hv_ext : v ∈ (convexHullSet P).extremePoints ℝ :=
       (mem_convexHullVertices_iff P v).1 hv |>.2
-    rw [h_hull_eq] at hv_ext
+    rw [h_hull_eq, convexHullSet_def] at hv_ext
     exact extremePoints_convexHull_subset hv_ext
   exact Finset.Subset.antisymm hsub2 hsub1
 
@@ -1135,14 +1117,8 @@ theorem projectedSubset_unitCube_sixSymmetricFrames (hCube : unitCubeVertices.No
 /-- The six vertices `{±e₀, ±e₁, ±e₂}` of the regular octahedron in `EuclideanSpace ℝ (Fin 3)`. -/
 noncomputable def octahedronVertices : Finset (EuclideanSpace ℝ (Fin 3)) := by
   classical
-  exact {
-    WithLp.toLp 2 ![1, 0, 0],
-    WithLp.toLp 2 ![-1, 0, 0],
-    WithLp.toLp 2 ![0, 1, 0],
-    WithLp.toLp 2 ![0, -1, 0],
-    WithLp.toLp 2 ![0, 0, 1],
-    WithLp.toLp 2 ![0, 0, -1]
-  }
+  exact {WithLp.toLp 2 ![1, 0, 0], WithLp.toLp 2 ![-1, 0, 0], WithLp.toLp 2 ![0, 1, 0],
+    WithLp.toLp 2 ![0, -1, 0], WithLp.toLp 2 ![0, 0, 1], WithLp.toLp 2 ![0, 0, -1]}
 
 /-- `octahedronVertices` is nonempty. -/
 theorem octahedronVertices_nonempty : octahedronVertices.Nonempty := by
@@ -1191,8 +1167,7 @@ private lemma octahedronVertices_subset_projectedSubset (hOct : octahedronVertic
   · refine mem_proj_of_lex_eq 0 (Or.inl rfl) ?_
     rw [sixSymmetricFrames_apply]
     exact lexMaxPoint_octahedron_eq hOct (by simp [octahedronVertices]) (i := 0) (s := 1)
-      (Or.inl rfl) (by simp)
-      (fun q ↦ by rw [PiLp.inner_apply, Fin.sum_univ_three]; simp [RCLike.inner_apply])
+      (Or.inl rfl) (by simp) (fun q ↦ by rw [PiLp.inner_apply, Fin.sum_univ_three]; simp)
   · refine mem_proj_of_lex_eq 0 (Or.inr (Or.inl rfl)) ?_
     rw [sixSymmetricFrames_apply]
     exact lexMaxPoint_octahedron_eq hOct (by simp [octahedronVertices]) (i := 0) (s := -1)
@@ -1201,8 +1176,7 @@ private lemma octahedronVertices_subset_projectedSubset (hOct : octahedronVertic
   · refine mem_proj_of_lex_eq 0 (Or.inr (Or.inr (Or.inl rfl))) ?_
     rw [sixSymmetricFrames_apply]
     exact lexMaxPoint_octahedron_eq hOct (by simp [octahedronVertices]) (i := 1) (s := 1)
-      (Or.inl rfl) (by simp)
-      (fun q ↦ by rw [PiLp.inner_apply, Fin.sum_univ_three]; simp [RCLike.inner_apply])
+      (Or.inl rfl) (by simp) (fun q ↦ by rw [PiLp.inner_apply, Fin.sum_univ_three]; simp)
   · refine mem_proj_of_lex_eq 0 (Or.inr (Or.inr (Or.inr rfl))) ?_
     rw [sixSymmetricFrames_apply]
     exact lexMaxPoint_octahedron_eq hOct (by simp [octahedronVertices]) (i := 1) (s := -1)
@@ -1211,8 +1185,7 @@ private lemma octahedronVertices_subset_projectedSubset (hOct : octahedronVertic
   · refine mem_proj_of_lex_eq 1 (Or.inr (Or.inr (Or.inl rfl))) ?_
     rw [sixSymmetricFrames_apply]
     exact lexMaxPoint_octahedron_eq hOct (by simp [octahedronVertices]) (i := 2) (s := 1)
-      (Or.inl rfl) (by simp)
-      (fun q ↦ by rw [PiLp.inner_apply, Fin.sum_univ_three]; simp [RCLike.inner_apply])
+      (Or.inl rfl) (by simp) (fun q ↦ by rw [PiLp.inner_apply, Fin.sum_univ_three]; simp)
   · refine mem_proj_of_lex_eq 1 (Or.inr (Or.inr (Or.inr rfl))) ?_
     rw [sixSymmetricFrames_apply]
     exact lexMaxPoint_octahedron_eq hOct (by simp [octahedronVertices]) (i := 2) (s := -1)
@@ -1253,14 +1226,14 @@ noncomputable def kMinRegular (c₁ : ℝ) (N : ℕ) : ℝ := c₁ * (N : ℝ) ^
 
 /-- Definitional unfolding of `kMinRegular`. -/
 theorem kMinRegular_def (c₁ : ℝ) (N : ℕ) :
-    kMinRegular c₁ N = c₁ * (N : ℝ) ^ ((1 : ℝ) / 4) := rfl
+    kMinRegular c₁ N = c₁ * (N : ℝ) ^ ((1 : ℝ) / 4) := by rfl
 
 /-- Regular-regime upper scaling bound $K_{\max}(N) = c_2 \sqrt{N}$ for the number of projection
 planes required on $N$ points. -/
 noncomputable def kMaxRegular (c₂ : ℝ) (N : ℕ) : ℝ := c₂ * Real.sqrt N
 
 /-- Definitional unfolding of `kMaxRegular`. -/
-theorem kMaxRegular_def (c₂ : ℝ) (N : ℕ) : kMaxRegular c₂ N = c₂ * Real.sqrt N := rfl
+theorem kMaxRegular_def (c₂ : ℝ) (N : ℕ) : kMaxRegular c₂ N = c₂ * Real.sqrt N := by rfl
 
 /-- Whenever `0 ≤ c₁ ≤ c₂`, the lower scaling bound `kMinRegular c₁ N` does not exceed
 `kMaxRegular c₂ N` for any `N : ℕ`. -/
@@ -1311,27 +1284,64 @@ theorem vertex_bound_from_kMaxRegular (P : Finset (EuclideanSpace ℝ (Fin 3))) 
   rw [kMaxRegular_def] at hK
   linarith
 
+/-- Whenever a point cloud `P` has at least `c₀ * √|P|` convex hull vertices (`0 < c₀`), for
+sufficiently large `P.card` no `K ≤ kMinRegular c₁ P.card` planes can capture all vertices of
+`convexHullVertices P`, because each plane contributes at most `4` points. -/
+theorem not_capture_of_le_kMinRegular_of_sqrt_vertices
+    {c₀ : ℝ} (hc₀ : 0 < c₀) (c₁ : ℝ) :
+    ∃ N₀ : ℕ, ∀ (P : Finset (EuclideanSpace ℝ (Fin 3))) (hP : P.Nonempty),
+      N₀ ≤ P.card →
+      c₀ * Real.sqrt P.card ≤ ((convexHullVertices P).card : ℝ) →
+      ∀ (K : ℕ) (F : Fin K → PlaneFrame),
+        (K : ℝ) ≤ kMinRegular c₁ P.card →
+        projectedSubset P hP K F ≠ convexHullVertices P := by
+  let M : ℝ := max (4 * c₁ / c₀) 0 + 1
+  refine ⟨Nat.ceil (M ^ 4) + 1, fun P hP hN hvert K F hK hcap ↦ ?_⟩
+  have hM_pos : 0 < M := by positivity
+  have hN_gt : M ^ 4 < (P.card : ℝ) := by
+    have : (Nat.ceil (M ^ 4) : ℝ) + 1 ≤ (P.card : ℝ) := by exact_mod_cast hN
+    linarith [Nat.le_ceil (M ^ 4)]
+  have hN_pos : (0 : ℝ) < (P.card : ℝ) := lt_trans (pow_pos hM_pos 4) hN_gt
+  have hq_pos : 0 < (P.card : ℝ) ^ ((1 : ℝ) / 4) := Real.rpow_pos_of_pos hN_pos _
+  have hq_gt : M < (P.card : ℝ) ^ ((1 : ℝ) / 4) := by
+    have hp : (M ^ ((4 : ℕ) : ℝ)) ^ ((1 : ℝ) / 4) < (P.card : ℝ) ^ ((1 : ℝ) / 4) := by
+      rw [Real.rpow_natCast]; exact Real.rpow_lt_rpow (pow_nonneg hM_pos.le 4) hN_gt (by norm_num)
+    rw [← Real.rpow_mul hM_pos.le] at hp; norm_num at hp; exact hp
+  have hc₁_lt : 4 * c₁ < c₀ * (P.card : ℝ) ^ ((1 : ℝ) / 4) := by
+    rw [mul_comm c₀]
+    exact (div_lt_iff₀ hc₀).1 <|
+      lt_of_le_of_lt ((le_max_left _ _).trans (by dsimp [M]; linarith)) hq_gt
+  have hsqrt_eq : Real.sqrt P.card =
+      (P.card : ℝ) ^ ((1 : ℝ) / 4) * (P.card : ℝ) ^ ((1 : ℝ) / 4) := by
+    rw [Real.sqrt_eq_rpow, ← Real.rpow_add hN_pos]; norm_num
+  have hcard : ((convexHullVertices P).card : ℝ) ≤ 4 * (K : ℝ) := by
+    exact_mod_cast min_planes_lower_bound P hP K F hcap
+  rw [kMinRegular_def] at hK
+  have hbound : 4 * (c₁ * (P.card : ℝ) ^ ((1 : ℝ) / 4)) < c₀ * Real.sqrt P.card := by
+    rw [hsqrt_eq]; nlinarith [mul_lt_mul_of_pos_right hc₁_lt hq_pos]
+  linarith
+
 /-! ### 5. Computational Complexity Analysis and Intended-Domain Benchmark -/
 
 /-- Operation count for projecting `N` points onto `K` orthonormal plane frames (`6 * K * N`). -/
 def projectCloudOps (K N : ℕ) : ℕ := 6 * K * N
 
 /-- Definitional unfolding of `projectCloudOps`. -/
-theorem projectCloudOps_def (K N : ℕ) : projectCloudOps K N = 6 * K * N := rfl
+theorem projectCloudOps_def (K N : ℕ) : projectCloudOps K N = 6 * K * N := by rfl
 
 /-- Operation count for scanning `N` projected points to find four directional extrema across
 `K` planes (`4 * K * N`). -/
 def extremeScanOps (K N : ℕ) : ℕ := 4 * K * N
 
 /-- Definitional unfolding of `extremeScanOps`. -/
-theorem extremeScanOps_def (K N : ℕ) : extremeScanOps K N = 4 * K * N := rfl
+theorem extremeScanOps_def (K N : ℕ) : extremeScanOps K N = 4 * K * N := by rfl
 
 /-- Operation count for collecting the four selected extreme points per plane across `K` planes
 (`4 * K`). -/
 def collectSubsetOps (K : ℕ) : ℕ := 4 * K
 
 /-- Definitional unfolding of `collectSubsetOps`. -/
-theorem collectSubsetOps_def (K : ℕ) : collectSubsetOps K = 4 * K := rfl
+theorem collectSubsetOps_def (K : ℕ) : collectSubsetOps K = 4 * K := by rfl
 
 /-- Total preprocessing operation count across all three stages of the projection algorithm. -/
 def totalAlgorithmOps (K N : ℕ) : ℕ :=
@@ -1339,19 +1349,15 @@ def totalAlgorithmOps (K N : ℕ) : ℕ :=
 
 /-- Definitional unfolding of `totalAlgorithmOps`. -/
 theorem totalAlgorithmOps_def (K N : ℕ) :
-    totalAlgorithmOps K N = projectCloudOps K N + extremeScanOps K N + collectSubsetOps K := rfl
+    totalAlgorithmOps K N = projectCloudOps K N + extremeScanOps K N + collectSubsetOps K := by rfl
 
 /-- Closed-form polynomial expression `totalAlgorithmOps K N = 10 * K * N + 4 * K`. -/
-theorem totalAlgorithmOps_eq (K N : ℕ) :
-    totalAlgorithmOps K N = 10 * K * N + 4 * K := by
-  rw [totalAlgorithmOps_def, projectCloudOps_def, extremeScanOps_def, collectSubsetOps_def]
-  ring
+theorem totalAlgorithmOps_eq (K N : ℕ) : totalAlgorithmOps K N = 10 * K * N + 4 * K := by
+  rw [totalAlgorithmOps_def, projectCloudOps_def, extremeScanOps_def, collectSubsetOps_def]; ring
 
 /-- For `1 ≤ N`, the total preprocessing operation count is bounded by `14 * (K * N)`. -/
 theorem totalAlgorithmOps_le_mul_of_one_le {K N : ℕ} (hN : 1 ≤ N) :
-    totalAlgorithmOps K N ≤ 14 * (K * N) := by
-  rw [totalAlgorithmOps_eq]
-  nlinarith
+    totalAlgorithmOps K N ≤ 14 * (K * N) := by rw [totalAlgorithmOps_eq]; nlinarith
 
 /-- For any fixed number of projection planes `K`, `totalAlgorithmOps K N` has linear complexity
 `O(N)` as `N → ∞`. -/
@@ -1416,8 +1422,8 @@ theorem exists_intendedDomain_ses_benchmark :
     simp only [Finset.mem_insert, Finset.mem_singleton] at h
     rcases h with h | h | h | h | h | h | h | h <;>
       exact absurd (congrArg (fun v : EuclideanSpace ℝ (Fin 3) ↦ v 0) h) (by simp)
-  have h0_ne_fc : (0 : EuclideanSpace ℝ (Fin 3)) ≠ fc := by
-    intro h; exact absurd (congrArg (fun v : EuclideanSpace ℝ (Fin 3) ↦ v 0) h) (by simp [fc])
+  have h0_ne_fc : (0 : EuclideanSpace ℝ (Fin 3)) ≠ fc := fun h ↦
+    absurd (congrArg (fun v : EuclideanSpace ℝ (Fin 3) ↦ v 0) h) (by simp [fc])
   have h0_notMem : (0 : EuclideanSpace ℝ (Fin 3)) ∉ insert fc unitCubeVertices := by
     rw [Finset.mem_insert, not_or]; exact ⟨h0_ne_fc, h0_notMem_cube⟩
   have hcard : P.card = 10 := by
@@ -1427,25 +1433,19 @@ theorem exists_intendedDomain_ses_benchmark :
   have hsub : unitCubeVertices ⊆ P :=
     (Finset.subset_insert fc unitCubeVertices).trans (Finset.subset_insert 0 _)
   have hbox : ∀ p ∈ P, ∀ i : Fin 3, |p i| ≤ 1 := by
-    intro p hp i
-    dsimp only [P] at hp; rw [Finset.mem_insert, Finset.mem_insert] at hp
+    intro p hp i; dsimp only [P] at hp; rw [Finset.mem_insert, Finset.mem_insert] at hp
     rcases hp with rfl | rfl | hp
     · simp
     · fin_cases i <;> simp [fc]
     · exact abs_le_one_of_mem_unitCubeVertices hp i
   have h0_int : (0 : EuclideanSpace ℝ (Fin 3)) ∈ interior (convexHullSet P) := by
-    have hball_sub : Metric.ball (0 : EuclideanSpace ℝ (Fin 3)) 1 ⊆ convexHullSet P := by
-      intro x hx
-      rw [Metric.mem_ball, dist_zero_right] at hx
-      have hx_cube : x ∈ convexHullSet unitCubeVertices := by
-        refine mem_convexHullSet_unitCubeVertices_of_abs_le_one fun i ↦ ?_
-        have hi : ‖x i‖ ≤ ‖x‖ := PiLp.norm_apply_le x i
-        rw [Real.norm_eq_abs] at hi; exact hi.trans hx.le
-      rw [convexHullSet_def] at hx_cube ⊢
-      exact (convexHull_mono (Finset.coe_subset.2 hsub)) hx_cube
-    exact interior_maximal hball_sub Metric.isOpen_ball (Metric.mem_ball_self zero_lt_one)
-  have hvert_eq : convexHullVertices P = unitCubeVertices :=
-    convexHullVertices_eq_unitCubeVertices_of_cubical P hsub hbox
+    refine interior_maximal (fun x hx ↦ ?_) Metric.isOpen_ball (Metric.mem_ball_self zero_lt_one)
+    rw [Metric.mem_ball, dist_zero_right] at hx
+    have hx_cube : x ∈ convexHullSet unitCubeVertices :=
+      mem_convexHullSet_unitCubeVertices_of_abs_le_one
+        fun i ↦ by simpa [Real.norm_eq_abs] using (PiLp.norm_apply_le x i).trans hx.le
+    rw [convexHullSet_def] at hx_cube ⊢; exact (convexHull_mono (Finset.coe_subset.2 hsub)) hx_cube
+  have hvert_eq := convexHullVertices_eq_unitCubeVertices_of_cubical P hsub hbox
   have hproj_eq : projectedSubset P hP 6 sixSymmetricFrames = unitCubeVertices := by
     rw [projectedSubset_cubical_sixSymmetricFrames P hP hsub hbox, hvert_eq]
   have hses : IsSmallestEnclosingSphere (P : Set (EuclideanSpace ℝ (Fin 3))) 0 (Real.sqrt 3) := by
@@ -1455,8 +1455,7 @@ theorem exists_intendedDomain_ses_benchmark :
       have hsq : ‖p‖ ^ 2 ≤ (Real.sqrt 3) ^ 2 := by
         rw [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_three, Real.sq_sqrt (by norm_num)]
         have hp_sq : ∀ i : Fin 3, p i ^ 2 ≤ 1 := fun i ↦ by
-          have := mul_self_le_mul_self (abs_nonneg (p i)) (hbox p hp i)
-          simpa [sq, abs_mul_abs_self] using this
+          simpa [sq, abs_mul_abs_self] using mul_self_le_mul_self (abs_nonneg (p i)) (hbox p hp i)
         linarith [hp_sq 0, hp_sq 1, hp_sq 2]
       nlinarith [norm_nonneg p, Real.sqrt_nonneg 3]
     · let u1 : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![1, 1, 1]
@@ -1476,10 +1475,8 @@ theorem exists_intendedDomain_ses_benchmark :
       linarith [dist_triangle u1 c' u2]
   obtain ⟨hc_eq, hr_eq⟩ := eq_sesCenter_and_sesRadius_of_isSmallestEnclosingSphere hP hses
   refine ⟨P, hP, hcard, Finset.mem_insert_self 0 _,
-    Finset.mem_insert_of_mem (Finset.mem_insert_self fc _), hsub,
-    h0_int, ⟨0, h0_int⟩, hvert_eq, hproj_eq,
-    by rw [hproj_eq]; exact h0_notMem_cube,
-    by rw [hproj_eq]; exact hfc_notMem,
+    Finset.mem_insert_of_mem (Finset.mem_insert_self fc _), hsub, h0_int, ⟨0, h0_int⟩,
+    hvert_eq, hproj_eq, by rw [hproj_eq]; exact h0_notMem_cube, by rw [hproj_eq]; exact hfc_notMem,
     (card_projectedSubset_le P hP 6 sixSymmetricFrames).trans (by norm_num),
     hc_eq.symm, hr_eq.symm, fun hVert hProj ↦ ?_⟩
   obtain ⟨hvc, hvr⟩ := ses_convexHullVertices_eq P hP

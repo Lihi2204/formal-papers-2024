@@ -1,16 +1,18 @@
-# Multi-Draft Speculative Sampling: Canonical Decomposition and Theoretical Limits (`arXiv:2410.18234v1`)
+# Multi-Draft Speculative Sampling: Canonical Decomposition and Theoretical Limits (`arXiv:2410.18234v2`)
 
-Lean 4 formalization of *Multi-Draft Speculative Sampling: Canonical Decomposition and Theoretical Limits* by Ashish Khisti, M. Reza Ebrahimi, Hassan Dbouk, Arash Behboodi, Roland Memisevic, and Christos Louizos (`arXiv:2410.18234v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *Multi-Draft Speculative Sampling: Canonical Decomposition and Theoretical Limits* by Ashish Khisti, M. Reza Ebrahimi, Hassan Dbouk, Arash Behboodi, Roland Memisevic, and Christos Louizos (`arXiv:2410.18234v2`).
 
 ## Formalization Notes
 
-All citations below refer to the compiled LaTeX source of *Multi-Draft Speculative Sampling: Canonical Decomposition and Theoretical Limits* by Ashish Khisti, M. Reza Ebrahimi, Hassan Dbouk, Arash Behboodi, Roland Memisevic, and Christos Louizos (`arXiv:2410.18234v1`, [https://arxiv.org/abs/2410.18234](https://arxiv.org/abs/2410.18234)).
+All citations below refer to the compiled LaTeX source of *Multi-Draft Speculative Sampling: Canonical Decomposition and Theoretical Limits* by Ashish Khisti, M. Reza Ebrahimi, Hassan Dbouk, Arash Behboodi, Roland Memisevic, and Christos Louizos (`arXiv:2410.18234v2`, [https://arxiv.org/abs/2410.18234](https://arxiv.org/abs/2410.18234)).
 
 ### Statement Discrepancies (with Lean Counterexamples and Amended Theorems)
 
 #### 1. Appendix G.1 Sorting-Free Truncated-LP Marginal Formula (`appendix/complexity.tex`, Eq. (60))
 
-- **Source location**: `appendix/complexity.tex`, Eq. (60), line 52 (`arXiv:2410.18234v1`).
+- **Source location**: `appendix/complexity.tex`, Eq. (60), line 52 (`arXiv:2410.18234v2`).
 - **Note**: Under the partition $\Omega = \Omega_1 \cup \Omega_2$ with $\Omega_1 = \{1, \ldots, s\}$ and $\Omega_2 = \{s + 1, \ldots, n\}$, the sorting-free heuristic weight definition in Appendix G.1 fixes $w_{i,j} = 1$ (and hence $w_{j,i} = 0$) for $(i, j) \in \Omega_1 \times \Omega_2$ and $w_{i,j} = 1/2$ for distinct $i, j \in \Omega_2$. In Eq. (60), the first branch ($k \in \Omega_1$) already collects the full cross-block mass $\sum_{i = s+1}^n 2 p_i p_k$, whereas the second branch ($k \in \Omega_2$) prints
   $$p_I(k) = p_k^2 + \sum_{i \neq k}^n p_i p_k$$
   summing over all $i \in \Omega \setminus \{k\}$ rather than $i \in \Omega_2 \setminus \{k\}$. Consequently, as proved universally in `Papers.arxiv_2410_18234.sum_complexityTruncatedFormulaLiteral_eq`,
@@ -21,7 +23,7 @@ All citations below refer to the compiled LaTeX source of *Multi-Draft Speculati
 
 #### 2. Appendix I Non-Identical Two-Draft Truncated-LP Weights and Marginal Formula (`appendix/noniid_bin.tex`, lines 15–16 and 20)
 
-- **Source location**: `appendix/noniid_bin.tex`, lines 15–16 and 20 (`arXiv:2410.18234v1`).
+- **Source location**: `appendix/noniid_bin.tex`, lines 15–16 and 20 (`arXiv:2410.18234v2`).
 - **Note**: For two independent non-identical drafts $X_1 \sim p_1$ and $X_2 \sim p_2$, lines 4–7 define for $i < j$:
   $$w_{i,j} = \Pr(Y = i \mid X_1 = i, X_2 = j), \qquad w_{j,i} = \Pr(Y = i \mid X_1 = j, X_2 = i),$$
   so both $w_{i,j}$ and $w_{j,i}$ denote the conditional probability of selecting the smaller index $\min(X_1, X_2)$ when $\{X_1, X_2\} = \{i, j\}$. When specializing line 11 to the truncated LP with $\Omega_1 = \{1, \ldots, s\}$ and $\Omega_2 = \{s+1, \ldots, n\}$:
@@ -34,13 +36,13 @@ All citations below refer to the compiled LaTeX source of *Multi-Draft Speculati
 
 #### 3. Appendix B Canonical Decomposition and Theorem 4 Summation-Index Typo (`appendix/thm1_proof.tex`, lines 33 and 106)
 
-- **Source location**: `appendix/thm1_proof.tex`, lines 33 and 106 (`arXiv:2410.18234v1`).
+- **Source location**: `appendix/thm1_proof.tex`, lines 33 and 106 (`arXiv:2410.18234v2`).
 - **Note**: In both the proof of Theorem 1 (line 33) and the statement of Theorem 4 (line 106), the normalization constraint on the importance-weighted selection kernel $\beta$ is printed as $\sum_{x_{1:K} \in \Omega^K} \beta_y(x_{1:K}) = 1$ (for each $y \in \Omega$) instead of the conditional distribution constraint $\sum_{y \in \Omega} \beta_y(x_{1:K}) = 1$ for every $x_{1:K} \in \Omega^K$, as stated in Definition 1 (`iclr2025.tex`, line 188), Theorem 1 (`iclr2025.tex`, Eq. (3), line 206), and line 8 of `appendix/thm1_proof.tex`. Whenever $|\Omega| \ge 2$ and $K \ge 2$, summing over $x_{1:K} \in \Omega^K$ to $1$ for each $y \in \Omega$ conflicts with row-stochasticity $\sum_{y \in \Omega} \beta_y(x_{1:K}) = 1$, because total mass cannot equal both $|\Omega|$ and $|\Omega|^K$.
 - **Formalization**: `Papers.arxiv_2410_18234.IsImportanceWeightedKernel` (`Papers/arxiv_2410_18234/Defs.lean`) enforces $\sum_{y \in \Omega} \beta_y(x_{1:K}) = 1$ for every candidate tuple $x_{1:K}$, and `optimalAcceptProb_joint_eq_sSup_importance`, `canonicalDecomposition_joint_attains_optimal`, `canonicalDecomposition_nonIid_attains_optimal`, and `canonicalDecomposition_withoutReplacement` (`Papers/arxiv_2410_18234/CanonicalDecomposition.lean`) formalize Theorem 4 under `IsImportanceWeightedKernel`.
 
 #### 4. Appendix D Polyhedral Cone and Three-Draft Flow Display-Formula Notes (`appendix/polyhedral.tex`, lines 85, 94, and 108)
 
-- **Source location**: `appendix/polyhedral.tex`, lines 85, 94, and 108 (`arXiv:2410.18234v1`).
+- **Source location**: `appendix/polyhedral.tex`, lines 85, 94, and 108 (`arXiv:2410.18234v2`).
 - **Note**: Three minor display-formula typographical slips in Appendix D are formalized in their algebraically consistent forms:
   1. On line 85, the eighth entry of $R^\top b$ is printed with $+(p_1 + p_3)^2$ in place of $-(p_1 + p_3)^2$ (matching the subset constraint $q_1 + q_3 - (p_1 + p_3)^2 \ge 0$).
   2. On line 94 (Appendix D.1), the three-draft single-token condition is printed with strict inequality $q_i > p_i^3$ in place of the non-strict condition $q_i \ge p_i^3$.
@@ -52,10 +54,10 @@ All citations below refer to the compiled LaTeX source of *Multi-Draft Speculati
 - **Title**: *Multi-Draft Speculative Sampling: Canonical Decomposition and Theoretical Limits*
 - **Author(s)**: Ashish Khisti, M. Reza Ebrahimi, Hassan Dbouk, Arash Behboodi, Roland Memisevic, Christos Louizos
 - **Copyright**: Copyright © 2025 Ashish Khisti, M. Reza Ebrahimi, Hassan Dbouk, Arash Behboodi, Roland Memisevic, Christos Louizos (retained under CC BY 4.0).
-- **Source**: [https://arxiv.org/abs/2410.18234](https://arxiv.org/abs/2410.18234) (`arXiv:2410.18234v1`); arXiv cs.CL (2025)
+- **Source**: [https://arxiv.org/abs/2410.18234](https://arxiv.org/abs/2410.18234) (`arXiv:2410.18234v2`); arXiv cs.CL (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) ([https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/), legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
-- **Modifications / Adaptation Notice**: These Lean 4 modules in `Papers/arxiv_2410_18234.lean` and `Papers/arxiv_2410_18234/*.lean` and companion `README.md` are an AI-generated mathematical formalization adapted from `arXiv:2410.18234v1`. Two compiled-source truncated-LP marginal formulas in Appendices G.1 and I are paired with explicit finite-alphabet counterexamples and repaired statements, and source summation-index and display-formula notes for Appendices B and D are documented under Formalization Notes above. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules in `Papers/arxiv_2410_18234.lean` and `Papers/arxiv_2410_18234/*.lean` and companion `README.md` are an AI-generated mathematical formalization adapted from `arXiv:2410.18234v2`. Two compiled-source truncated-LP marginal formulas in Appendices G.1 and I are paired with explicit finite-alphabet counterexamples and repaired statements, and source summation-index and display-formula notes for Appendices B and D are documented under Formalization Notes above. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Overview
 
@@ -65,7 +67,7 @@ All formalized theorems are proved **under standard Lean axioms** (`propext`, `C
 
 ## Scope
 
-Every compiled mathematical definition, problem formulation, lemma, theorem, example, remark, algorithm, mathematical diagram/curve, and mathematical appendix of `arXiv:2410.18234v1` is formalized under standard Lean axioms:
+Every compiled mathematical definition, problem formulation, lemma, theorem, example, remark, algorithm, mathematical diagram/curve, and mathematical appendix of `arXiv:2410.18234v2` is formalized under standard Lean axioms:
 - Appendix A (Algorithm 1) and Section 3 (Problem 1, Definition 1, index-selection parameterization, classical self-normalized importance weights, and i.i.d. / heterogeneous / without-replacement draft models);
 - Section 3 (Theorem 1, Figure 1, Remark 1) and Appendix B (Theorem 4, compact attainment, step-2 target preservation, and unit-acceptance intermediate-marginal characterization);
 - Section 3 (Theorems 2 and 3, Example 1, Remark 2 algebraic rewrite and general $K \ge 1$ conjecture resolution, and Figure 2 exact acceptance curves), Appendix C (Example 2, Lemma 1, and Lemma 2), and Appendix E (pair-elimination and coordinate-elimination Fourier–Motzkin lemmas);
@@ -77,7 +79,7 @@ Every compiled mathematical definition, problem formulation, lemma, theorem, exa
 
 ## Section-to-Module Mapping
 
-| Source Location (`arXiv:2410.18234v1`) | Lean Module | Key Declarations (`Papers.arxiv_2410_18234`) |
+| Source Location (`arXiv:2410.18234v2`) | Lean Module | Key Declarations (`Papers.arxiv_2410_18234`) |
 |:--- |:--- |:--- |
 | Appendix A (`appendix/speculative.tex`, Algorithm 1) | `Defs` | `singleDraftSpeculativeSampling_marginal_eq`, `singleDraftSpeculativeSampling_acceptRate_eq`, `singleDraftSpeculativeSampling_acceptRate_iff`, `singleDraftSpeculativeSampling_optimal_diag` |
 | Section 3, Problem 1, Definition 1 & Draft Models (`iclr2025.tex`) | `Defs` | `IsTargetPreservingKernel`, `optimalSelectionAcceptProb`, `IsImportanceWeightedKernel`, `indexWeightsToTokenKernel`, `exists_indexWeights_eq_importanceWeighted`, `classicalImportanceIndexWeights`, `iidDraftDist`, `nonIidProductDraftDist`, `withoutReplacementDraftDist` |

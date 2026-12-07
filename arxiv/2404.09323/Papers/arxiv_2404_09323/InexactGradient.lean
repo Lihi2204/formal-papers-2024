@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xuejian Li, John R. Singler, Xiaoming He,
    "Incremental data compression for PDE-constrained optimization with a data assimilation
-   application", arXiv:2404.09323, https://arxiv.org/abs/2404.09323. Original paper copyright
+   application", arXiv:2404.09323v3, https://arxiv.org/abs/2404.09323v3. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,10 +18,10 @@ import PaperLib.Optimization.FirstOrder.StrongSmooth
 /-!
 # Linear Convergence of the Inexact Gradient Method (PL and Strongly Convex Regimes)
 
-Formalization of the Polyak-Lojasiewicz and strongly convex convergence rates (`\label{pl}`,
-`\label{sc}`, Appendices B–C, `\label{AP1}`, `\label{AP2}`) from Section 4.3 (`\label{gradientcon}`)
+Formalization of the Polyak-Lojasiewicz and strongly convex convergence rates (Theorem 12,
+Theorem 13, and Appendices B–C) from Section 4.3
 of Xuejian Li, John R. Singler, and Xiaoming He, "Incremental data compression for PDE-constrained
-optimization with a data assimilation application" (`arXiv:2404.09323`), building on
+optimization with a data assimilation application" (`arXiv:2404.09323v3`), building on
 `Papers.arxiv_2404_09323.InexactGradientSmooth`.
 
 ## Main declarations
@@ -37,25 +37,25 @@ optimization with a data assimilation application" (`arXiv:2404.09323`), buildin
 * `Papers.arxiv_2404_09323.InexactGradient.counterexample_thm_pl_const_mu_gt_L`,
   `Papers.arxiv_2404_09323.InexactGradient.counterexample_thm_sc_without_nontermination`,
   `Papers.arxiv_2404_09323.InexactGradient.anisotropic_quadratic_inexactGrad_witness`:
-  sharpness counterexamples for `\label{pl}` and `\label{sc}`, plus the joint non-vacuity witness on
+  sharpness counterexamples for Theorem 12 and Theorem 13, plus the joint non-vacuity witness on
   `EuclideanSpace ℝ (Fin 2)`.
 
 ## Source correspondence
 
-From `sn-article.tex`: `\label{pl}` (`\label{pl1}`, `\label{pl2}`),
-`\label{sc}` (`\label{sc1}`), and Appendices B–C (`\label{AP1}`, `\label{AP2}`).
+From `sn-article.tex`: Theorem 12 (eqs. (72) and (73)),
+Theorem 13 (eq. (74)), and Appendices B–C.
 
 ## Formalization notes
 
-* `\label{pl}` (`\label{pl1}`): constant `J` allows `μ > L`, violating `\label{pl1}` at `k = 2`
+* Theorem 12 (eq. (72)): constant `J` allows `μ > L`, violating eq. (72) at `k = 2`
   (`counterexample_thm_pl_const_mu_gt_L`).
-* `\label{sc}` (`\label{sc1}`): missing termination disjunction `∃ i ≤ k, ‖x_i - xStar‖ < δ`
+* Theorem 13 (eq. (74)): missing termination disjunction `∃ i ≤ k, ‖x_i - xStar‖ < δ`
   and mismatched `‖ξ^{(i)}‖_X^2` coefficient (`8 κ^2 L / η` vs `κ^2 / (2 L η)`) in Appendix C
-  (`\label{AP2}`) (`counterexample_thm_sc_without_nontermination`; repaired and proved in
+  (`counterexample_thm_sc_without_nontermination`; repaired and proved in
   `inexactGrad_stronglyConvex_rate` via Baillon-Haddad and Nesterov contraction).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

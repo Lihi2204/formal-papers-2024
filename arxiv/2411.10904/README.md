@@ -1,5 +1,7 @@
 # Invariant Polydiagonal Subspaces of Matrices and Constraint Programming (`arXiv:2411.10904`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of John M. Neuberger, Nándor Sieben, and James W. Swift, *Invariant
 Polydiagonal Subspaces of Matrices and Constraint Programming* (`arXiv:2411.10904`), proved
 entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
@@ -59,7 +61,7 @@ Matrices and Constraint Programming* (`arXiv:2411.10904`, `poly.tex`).
 - **Author(s)**: John M. Neuberger, Nándor Sieben, James W. Swift
 - **Copyright**: Copyright © 2024 John M. Neuberger, Nándor Sieben, James W. Swift (retained under
   CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2411.10904 (`arXiv:2411.10904`); arXiv math.DS (2024)
+- **Source**: https://arxiv.org/abs/2411.10904 (`arXiv:2411.10904v2`); arXiv math.DS (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:
   https://creativecommons.org/licenses/by/4.0/legalcode)

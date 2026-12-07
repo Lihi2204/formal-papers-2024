@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Daniel Doehring, Michael
    Schlottke-Lakemper, Gregor J. Gassner, Manuel Torrilhon, "Multirate Time-Integration based on
    Dynamic ODE Partitioning through Adaptively Refined Meshes for Compressible Fluid Dynamics",
-   arXiv:2403.05144, https://arxiv.org/abs/2403.05144v1, DOI:
+   arXiv:2403.05144, https://arxiv.org/abs/2403.05144v2, DOI:
    https://doi.org/10.1016/j.jcp.2024.113223. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 Formalizes Section 6.4 (`\label{sec:Methodology}`, equations `\label{eq:ActualRHSEvals}` through
 `\label{eq:OptimalityMeasure}`) of Daniel Doehring, Michael Schlottke-Lakemper, Gregor J. Gassner,
 and Manuel Torrilhon, *Multirate Time-Integration based on Dynamic ODE Partitioning through
-Adaptively Refined Meshes for Compressible Fluid Dynamics* (`arXiv:2403.05144v1`,
+Adaptively Refined Meshes for Compressible Fluid Dynamics* (`arXiv:2403.05144v2`,
 DOI `10.1016/j.jcp.2024.113223`) in Lean with standard axioms, including the level-indexing
 discrepancy witnesses and repaired sums.
 
@@ -59,7 +59,7 @@ discrepancy witnesses and repaired sums.
 
 ## Formalization notes
 
-In Section 6.4 of `arXiv:2403.05144v1`, mesh levels $l \in \{1, \dots, L\}$ run from finest
+In Section 6.4 of `arXiv:2403.05144v2`, mesh levels $l \in \{1, \dots, L\}$ run from finest
 ($l = 1$) to coarsest ($l = L$), whereas P-ERK evaluation counts $E = \{E^{(1)}, \dots, E^{(R)}\}$
 run from coarsest ($E^{(1)}$) to finest ($E^{(R)}$). Equation `\label{eq:ActualRHSEvals}` writes
 $\sum_{l=1}^R E^{(l)} N_C(i, l)$ instead of reversing to $E^{(R + 1 - l)}$, pairing the finest

@@ -62,7 +62,7 @@ J. M. Thuswaldner, *A finiteness condition for complex continued fraction algori
     `image_sub_genCircleM`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2406_18689
 
@@ -72,26 +72,27 @@ open AlphaHurwitzContFract Complex MeasureTheory Set
 
 /-- The classical Hurwitz fundamental square $U = [-1/2, 1/2) \times [-1/2, 1/2) \subset
 \mathbb{C}$. -/
-def hurwitzSquare : Set ℂ := HurwitzContFract.square
+@[expose] def hurwitzSquare : Set ℂ := HurwitzContFract.square
 
 /-- The classical Hurwitz map $T : \mathbb{C} \to \mathbb{C}$. -/
-noncomputable def hurwitzMap : ℂ → ℂ := HurwitzContFract.gaussMap
+@[expose] noncomputable def hurwitzMap : ℂ → ℂ := HurwitzContFract.gaussMap
 
 /-- The $\boldsymbol{\alpha}$-fundamental square
 $U_{\boldsymbol{\alpha}} = [\alpha_1 - 1, \alpha_1) \times [\alpha_2 - 1, \alpha_2)
 \subset \mathbb{C}$. -/
-def alphaSquare (α : ℝ × ℝ) : Set ℂ := AlphaHurwitzContFract.square α
+@[expose] def alphaSquare (α : ℝ × ℝ) : Set ℂ := AlphaHurwitzContFract.square α
 
 /-- The $\boldsymbol{\alpha}$-Hurwitz map $T_{\boldsymbol{\alpha}} : \mathbb{C} \to \mathbb{C}$. -/
-noncomputable def alphaGaussMap (α : ℝ × ℝ) : ℂ → ℂ := AlphaHurwitzContFract.gaussMap α
+@[expose] noncomputable def alphaGaussMap (α : ℝ × ℝ) : ℂ → ℂ := AlphaHurwitzContFract.gaussMap α
 
 /-- The one-step cylinder set $[b]_{\boldsymbol{\alpha}} = \{z \in U_{\boldsymbol{\alpha}}^* :
 \lfloor z^{-1} \rfloor_{\boldsymbol{\alpha}} = b\}$. -/
-def alphaCylinder (α : ℝ × ℝ) (b : GaussianInt) : Set ℂ := AlphaHurwitzContFract.cylinder α b
+@[expose] def alphaCylinder (α : ℝ × ℝ) (b : GaussianInt) : Set ℂ :=
+  AlphaHurwitzContFract.cylinder α b
 
 /-- The admissible parameter domain $\mathcal{D} = B_1(0,0) \cap \overline{B_1(1,0)} \cap
 \overline{B_1(0,1)} \cap \overline{B_1(1,1)} \subset \mathbb{R}^2$. -/
-noncomputable def admissibleDomain : Set (ℝ × ℝ) := AlphaHurwitzContFract.admissibleSet
+@[expose] noncomputable def admissibleDomain : Set (ℝ × ℝ) := AlphaHurwitzContFract.admissibleSet
 
 theorem hurwitzSquare_def : hurwitzSquare = HurwitzContFract.square := rfl
 theorem hurwitzMap_def : hurwitzMap = HurwitzContFract.gaussMap := rfl
@@ -122,7 +123,7 @@ theorem mem_admissibleDomain_iff {α : ℝ × ℝ} :
 
 /-- The finite-word cylinder $[b_1, \dots, b_n]_{\boldsymbol{\alpha}} \subseteq
 U_{\boldsymbol{\alpha}}$ for a word $w = [b_1, \dots, b_n] \in \mathbb{Z}[i]^*$. -/
-noncomputable def wordCylinder (α : ℝ × ℝ) : List GaussianInt → Set ℂ
+@[expose] noncomputable def wordCylinder (α : ℝ × ℝ) : List GaussianInt → Set ℂ
   | [] => alphaSquare α
   | b :: bs => alphaCylinder α b ∩ alphaGaussMap α ⁻¹' wordCylinder α bs
 
@@ -146,7 +147,7 @@ theorem wordCylinder_singleton (α : ℝ × ℝ) (b : GaussianInt) :
 /-- Recursive cylinder image $R_{\boldsymbol{\alpha}}(b_n, \dots, b_1) =
 T_{\boldsymbol{\alpha}}([b_n]_{\boldsymbol{\alpha}} \cap \dots
 T_{\boldsymbol{\alpha}}([b_1]_{\boldsymbol{\alpha}} \cap U_{\boldsymbol{\alpha}})\dots)$. -/
-noncomputable def cylinderImage (α : ℝ × ℝ) : List GaussianInt → Set ℂ
+@[expose] noncomputable def cylinderImage (α : ℝ × ℝ) : List GaussianInt → Set ℂ
   | [] => alphaSquare α
   | b :: bs => alphaGaussMap α '' (alphaCylinder α b ∩ cylinderImage α bs)
 
@@ -213,7 +214,7 @@ theorem measurableSet_cylinderImage (α : ℝ × ℝ) (w : List GaussianInt) :
 /-- The **finite range condition**: the family of
 cylinder-image sets $\{T_{\boldsymbol{\alpha}}^n([b_1, \dots, b_n]_{\boldsymbol{\alpha}})\}$
 contains only finitely many equivalence classes up to planar Lebesgue null sets. -/
-def SatisfiesFiniteRangeCondition (α : ℝ × ℝ) : Prop :=
+@[expose] def SatisfiesFiniteRangeCondition (α : ℝ × ℝ) : Prop :=
   ∃ Rs : Finset (Set ℂ),
     (∀ R ∈ Rs, MeasurableSet R ∧ R ⊆ alphaSquare α) ∧
     ∀ w : List GaussianInt, ∃ R ∈ Rs,
@@ -539,16 +540,16 @@ theorem exists_isFinitePartition_iff_satisfiesFiniteRangeCondition (α : ℝ × 
             fun R hR hmem ↦ hzNS R hR (Finset.mem_filter.mp hmem).2⟩, hz_atom⟩
       rwa [hQ_eq]
 
-/-! ### Generalized circles and Möbius identities (`\eqref{eq:complexCircle}`) -/
+/-! ### Generalized circles and Möbius identities (Equation (5)) -/
 
 /-- The generalized circle $M(a,b,c) = \{z \in \mathbb{C} :
-a z\bar{z} - \bar{b}z - b\bar{z} + c = 0\}$ in the complex plane (`\eqref{eq:complexCircle}`). -/
-def genCircleM (a : ℝ) (b : ℂ) (c : ℝ) : Set ℂ := Complex.genCircle a b c
+a z\bar{z} - \bar{b}z - b\bar{z} + c = 0\}$ in the complex plane (Equation (5)). -/
+@[expose] def genCircleM (a : ℝ) (b : ℂ) (c : ℝ) : Set ℂ := Complex.genCircle a b c
 
 theorem genCircleM_def (a : ℝ) (b : ℂ) (c : ℝ) :
     genCircleM a b c = Complex.genCircle a b c := rfl
 
-/-- Membership characterization for `genCircleM a b c` (`\eqref{eq:complexCircle}`). -/
+/-- Membership characterization for `genCircleM a b c` (Equation (5)). -/
 theorem mem_genCircleM_iff {a : ℝ} {b : ℂ} {c : ℝ} {z : ℂ} :
     z ∈ genCircleM a b c ↔
       (a : ℂ) * z * star z - star b * z - b * star z + c = 0 := by
@@ -556,19 +557,19 @@ theorem mem_genCircleM_iff {a : ℝ} {b : ℂ} {c : ℝ} {z : ℂ} :
     Complex.ofReal_genCircleQuad]
 
 /-- When $a \neq 0$ and $|b|^2 > a c$, `genCircleM a b c` is the Euclidean circle of center $b/a$
-and radius $\sqrt{|b|^2 - ac}/|a|$ (`\eqref{eq:transform}`). -/
+and radius $\sqrt{|b|^2 - ac}/|a|$ (Equation (6)). -/
 theorem genCircleM_eq_sphere {a : ℝ} (ha : a ≠ 0) {b : ℂ} {c : ℝ} (h : a * c < ‖b‖ ^ 2) :
     genCircleM a b c =
       Metric.sphere (b / (a : ℂ)) (Real.sqrt (‖b‖ ^ 2 - a * c) / |a|) :=
   Complex.genCircle_eq_sphere ha h
 
-/-- Reciprocal image of a generalized circle (`\eqref{eq:1over}`):
+/-- Reciprocal image of a generalized circle (Equation (7)):
 $(M(a,b,c) \setminus \{0\})^{-1} = M(c, \bar{b}, a) \setminus \{0\}$. -/
 theorem image_inv_sdiff_zero_genCircleM (a : ℝ) (b : ℂ) (c : ℝ) :
     (fun z : ℂ ↦ z⁻¹) '' (genCircleM a b c \ {0}) = genCircleM c (star b) a \ {0} :=
   Complex.image_inv_sdiff_zero_genCircle a b c
 
-/-- Translation of a generalized circle (`\eqref{eq:translatey}`):
+/-- Translation of a generalized circle (Equation (8)):
 $M(a,b,c) - w = M(a, b - aw, a|w|^2 - \bar{b}w - b\bar{w} + c)$. -/
 theorem image_sub_genCircleM (a : ℝ) (b : ℂ) (c : ℝ) (w : ℂ) :
     (fun z : ℂ ↦ z - w) '' genCircleM a b c =

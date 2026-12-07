@@ -1,8 +1,10 @@
 # Error Estimates and Higher Order Trotter Product Formulas in Jordan–Banach Algebras
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Error estimates and higher order Trotter product formulas in
 Jordan-Banach algebras* by Sarah Chehade, Andrea Delgado, Shuzhou Wang, and Zhenhua Wang
-(`arXiv:2412.20604`, *Linear Algebra and its Applications*, DOI
+(`arXiv:2412.20604v3`, *Linear Algebra and its Applications*, DOI
 `https://doi.org/10.1016/j.laa.2025.10.032`), compiled from
 `main_20251030.tex`.
 
@@ -13,7 +15,7 @@ All results in Sections 2–5 (`main_20251030.tex`) are proved inside
 (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and no extra axioms.
 
 - **Theorem 4.6 discrepancy and formal refutation**: Theorem 4.6
-  (`\label{thm:Trotter:higher:symmetry:JordanBanach}`, `main_20251030.tex:983–992`) correctly
+  (`main_20251030.tex:983–992`) correctly
   asserts the parity accuracy boost
   $\exp\bigl(t \sum_{k=1}^m A_k\bigr) = \widetilde{Q}_{2l-1}(t) + O(t^{2l+1})$
   (proved in `Papers.arxiv_2412_20604.isBigO_odd_of_isJordanInverse_neg`,
@@ -29,7 +31,7 @@ All results in Sections 2–5 (`main_20251030.tex`) are proved inside
   numerical grids; all mathematical objects and qualitative properties discussed around them—Frobenius
   unitary errors, Pauli sinusoidal exponentials, $2\pi$/$4\pi$-periodicity, axis exactness along
   $td_1 = 0$ and $td_2 = 0$, the closed-form formula for $\exp(-it(\alpha Z + \beta X))$
-  (Eq. 5.7), state errors on $|0\rangle$, $O(t^2)$–$O(t^5)$ asymptotic orders, and the strict
+  (Eq. (5.7)), state errors on $|0\rangle$, $O(t^2)$–$O(t^5)$ asymptotic orders, and the strict
   small-time separation $\varepsilon(S_3, t) < \varepsilon(Q_3, t) < \varepsilon(S_2, t) <
   \varepsilon(J_1, t)$ near $t = 0$—are formally proved in `PauliSimulation.lean`.
 - **Minor manuscript notation typos**: Several harmless TeX indexing slips—such as $A_j$ for
@@ -42,8 +44,8 @@ All results in Sections 2–5 (`main_20251030.tex`) are proved inside
 
 - **Title**: *Error estimates and higher order Trotter product formulas in Jordan-Banach algebras*
 - **Author(s)**: Sarah Chehade, Andrea Delgado, Shuzhou Wang, Zhenhua Wang
-- **Copyright**: Copyright © 2026 Sarah Chehade, Andrea Delgado, Shuzhou Wang, Zhenhua Wang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2412.20604 (`arXiv:2412.20604`); DOI: https://doi.org/10.1016/j.laa.2025.10.032; Linear Algebra and its Applications (Rank #116)
+- **Copyright**: Copyright © 2024 Sarah Chehade, Andrea Delgado, Shuzhou Wang, Zhenhua Wang (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2412.20604 (`arXiv:2412.20604v3`); DOI: https://doi.org/10.1016/j.laa.2025.10.032; *Linear Algebra and its Applications*
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -57,9 +59,8 @@ All results in Sections 2–5 (`main_20251030.tex`) are proved inside
   `quadOpCLM` isometry, `NormSymAlg.ofNormSym_exp`, `NormSymAlg.instJBStarAlgebra` for every
   complex $C^*$-algebra, `Complex.instJBStarAlgebra`, and a concrete non-associative
   $2\times 2$ Pauli JB*-algebra witness (`CStarAlgebra.pauli_jbStar_nonassoc_witness`).
-- **[`Papers/arxiv_2412_20604.lean`](Papers/arxiv_2412_20604/)**: umbrella export module.
-- **[`Defs.lean`](Papers/arxiv_2412_20604/Defs.lean)**: Section 2 operator bounds (`prop:uopmop`), special Jordan
-  triple formula (`notion:specialJ`), and definitions plus algebraic identities for all
+- **[`Defs.lean`](Papers/arxiv_2412_20604/Defs.lean)**: Section 2 operator bounds (Proposition 2.5), special Jordan
+  triple formula (Eq. (2.1)), and definitions plus algebraic identities for all
   second-, third-, and higher-order Jordan–Trotter formulas (`trotterTarget`, `trotterJ2`,
   `trotterS2`, `trotterT2`, `trotterQS2Prefix`, `trotterQS2`, `trotterWTilde`, `trotterQ3`,
   `trotterT3O`, `trotterT3S`, `trotterT3STilde`, `trotterT3J`, `nonsymmTrotter`,
@@ -86,27 +87,27 @@ All results in Sections 2–5 (`main_20251030.tex`) are proved inside
 
 ## Source Correspondence
 
-| Source label (`main_20251030.tex`) | Formalized declarations (`Papers.arxiv_2412_20604.*`) |
+| Source result (`main_20251030.tex`) | Formalized declarations (`Papers.arxiv_2412_20604.*`) |
 | :--- | :--- |
-| Sec. 2 (`defn:ja`, `defn:triple`, `defn:uop`, `defn:JB*`) | Upstream `JordanBanachAlgebra` + `JBStar.lean` (`JBStarAlgebra`, `IsJordanUnitary`) |
-| `notion:specialJ`, `prop:uopmop` (lines 201–243) | `ofNormSym_jordanTriple`, `norm_jordanTripleMidCLM_le`, `uopMop_norm_bounds` |
-| `notion:G`, `J2`, `S2`, `T2`, `QS2` (lines 281–296) | `trotterTarget`, `trotterJ2`, `trotterS2`, `trotterT2`, `trotterQS2` |
-| `thm:Trotter:first:JordanBanach` (lines 301–348) | `unitalMulPow_sub_unitalMulPow_eq_sum_mulLeftCLM`, `norm_trotterTarget_sub_pow_trotterJ2_le` |
-| `prop:Trotter:first:JordanBanach` (lines 353–361) | `trotterTarget_sub_trotterJ2_isBigO` |
-| `thm:Trotter:quasisymmetric:JordanBanach` (lines 364–427) | `norm_trotterTarget_sub_trotterQS2_le`, `trotterTarget_sub_trotterQS2_isBigO` |
-| `coro:Trotter:second:JordanBanach` (lines 430–444) | `norm_trotterTarget_sub_trotterS2_le`, `trotterTarget_sub_trotterS2_isBigO` |
-| `thm:Trotter:first:JB*` (lines 448–484) | `norm_trotterJ2_I_le_one`, `norm_trotterTarget_I_sub_pow_trotterJ2_le` |
-| `thm:Trotter:second:JB*` (lines 497–522) | `norm_trotterS2_I_le_one`, `norm_trotterTarget_I_sub_pow_trotterS2_le` |
-| `notion:Q3`, `eqt:T3o:relation` (lines 541–568) | `trotterS2Tilde`, `trotterQ3`, `trotterT3O`, `trotterT3S`, `trotterT3STilde`, `trotterT3J`, `trotterT3O_eq` |
-| `thm:3order:product:JordanBanach` (lines 551–607) | `norm_exp_add_sub_trotterQ3_le`, `exp_add_sub_trotterQ3_isBigO` |
-| `cor:3order:product:associative` (lines 610–617) | `assocQ3`, `norm_exp_add_sub_assocQ3_le`, `exp_add_sub_assocQ3_isBigO` |
-| `thm:Trotter:higher:JordanBanach` (lines 807–863) | `nonsymmTrotter`, `nonsymmTrotter_isBigO`, `suzukiRealParam`, `suzukiRealCoeff` |
-| `thm:Trotter:higher:symmetric:JordanBanach` (lines 917–958) | `symmTrotter`, `symmTrotter_isBigO`, `suzukiSymmRealCoeff` |
-| `rmk:inverterbility:symmetric` (lines 960–971) | `isJordanInverse_trotterS2_neg`, `isJordanInverse_symmTrotter_neg`, `symmTrotter_trotterJ2_isBigO`, `symmTrotter_trotterQS2_isBigO` |
-| `thm:Trotter:higher:symmetry:JordanBanach` (lines 983–1014) | `isBigO_odd_of_isJordanInverse_neg`, `symmTrotter_odd_isBigO`; equality refuted by `exists_symmTrotter_three_ne_four`, `not_symmTrotter_odd_eq_even` |
-| `rmk:product:new` (line 1017) | `assocNonsymmTrotter_isBigO`, `assocSymmTrotter_isBigO`, `assocSymmTrotter_odd_isBigO` |
-| Sec. 5.1 (`eq:trotter:1`–`3`, `eq:error:unitaries`, Fig. 1) | `assocJ1`, `assocS2Ham`, `assocS3`, `assocQ3Ham`, `frobeniusUnitaryError_*_isBigO`, `*_periodic_*`, `*_eq_zero_of_axis` |
-| Sec. 5.2 (`eqt:error:state`, Eq. (5.7), Fig. 2) | `exp_neg_I_smul_pauliZX`, `stateError`, `stateError_*_isBigO`, `stateError_pauliZ_add_pauliX_ketZero_strict_order` |
+| Section 2 (Definitions 2.1–2.3, 2.6) | Upstream `JordanBanachAlgebra` + `JBStar.lean` (`JBStarAlgebra`, `IsJordanUnitary`) |
+| Eq. (2.1), Proposition 2.5 (lines 201–243) | `ofNormSym_jordanTriple`, `norm_jordanTripleMidCLM_le`, `uopMop_norm_bounds` |
+| Eqs. (3.1)–(3.5) ($G, J_2, S_2, T_2, Q_{S_2}$; lines 281–296) | `trotterTarget`, `trotterJ2`, `trotterS2`, `trotterT2`, `trotterQS2` |
+| Theorem 3.1, Eqs. (3.6)–(3.9) (lines 301–348) | `unitalMulPow_sub_unitalMulPow_eq_sum_mulLeftCLM`, `norm_trotterTarget_sub_pow_trotterJ2_le` |
+| Proposition 3.2 (lines 353–361) | `trotterTarget_sub_trotterJ2_isBigO` |
+| Theorem 3.3, Eqs. (3.10)–(3.12) (lines 364–427) | `norm_trotterTarget_sub_trotterQS2_le`, `trotterTarget_sub_trotterQS2_isBigO` |
+| Corollary 3.4 (lines 430–444) | `norm_trotterTarget_sub_trotterS2_le`, `trotterTarget_sub_trotterS2_isBigO` |
+| Theorem 3.5, Eqs. (3.13)–(3.16) (lines 448–484) | `norm_trotterJ2_I_le_one`, `norm_trotterTarget_I_sub_pow_trotterJ2_le` |
+| Theorem 3.6, Eqs. (3.17)–(3.19) (lines 497–522) | `norm_trotterS2_I_le_one`, `norm_trotterTarget_I_sub_pow_trotterS2_le` |
+| Eqs. (4.1), (4.4) (lines 540–568) | `trotterS2Tilde`, `trotterQ3`, `trotterT3O`, `trotterT3S`, `trotterT3STilde`, `trotterT3J`, `trotterT3O_eq` |
+| Theorem 4.1, Eqs. (4.2)–(4.10) (lines 551–607) | `norm_exp_add_sub_trotterQ3_le`, `exp_add_sub_trotterQ3_isBigO` |
+| Corollary 4.2, Eq. (4.11) (lines 610–617) | `assocQ3`, `norm_exp_add_sub_assocQ3_le`, `exp_add_sub_assocQ3_isBigO` |
+| Theorem 4.3, Eqs. (4.12)–(4.20) (lines 807–863) | `nonsymmTrotter`, `nonsymmTrotter_isBigO`, `suzukiRealParam`, `suzukiRealCoeff` |
+| Theorem 4.4, Eqs. (4.21)–(4.25) (lines 917–958) | `symmTrotter`, `symmTrotter_isBigO`, `suzukiSymmRealCoeff` |
+| Remark 4.5 (lines 960–971) | `isJordanInverse_trotterS2_neg`, `isJordanInverse_symmTrotter_neg`, `symmTrotter_trotterJ2_isBigO`, `symmTrotter_trotterQS2_isBigO` |
+| Theorem 4.6 (lines 983–1014) | `isBigO_odd_of_isJordanInverse_neg`, `symmTrotter_odd_isBigO`; equality refuted by `exists_symmTrotter_three_ne_four`, `not_symmTrotter_odd_eq_even` |
+| Remark 4.7 (line 1017) | `assocNonsymmTrotter_isBigO`, `assocSymmTrotter_isBigO`, `assocSymmTrotter_odd_isBigO` |
+| Subsection 5.1 (Eqs. (5.1)–(5.4), Fig. 1) | `assocJ1`, `assocS2Ham`, `assocS3`, `assocQ3Ham`, `frobeniusUnitaryError_*_isBigO`, `*_periodic_*`, `*_eq_zero_of_axis` |
+| Subsection 5.2 (Eqs. (5.5)–(5.7), Fig. 2) | `exp_neg_I_smul_pauliZX`, `stateError`, `stateError_*_isBigO`, `stateError_pauliZ_add_pauliX_ketZero_strict_order` |
 
 ## Verification
 
@@ -117,11 +118,11 @@ scoped `lake exe module-system`, and `lake exe axioms --module`.
 
 Notes on mathematical discrepancies identified during the formalization of Sarah Chehade,
 Andrea Delgado, Shuzhou Wang, and Zhenhua Wang, *"Error estimates and higher order Trotter
-product formulas in Jordan-Banach algebras"* (`arXiv:2412.20604`, *Linear Algebra and its
+product formulas in Jordan-Banach algebras"* (`arXiv:2412.20604v3`, *Linear Algebra and its
 Applications*, DOI `https://doi.org/10.1016/j.laa.2025.10.032`), compiled from
 `main_20251030.tex`.
 
-### 1. Theorem 4.6 (`\label{thm:Trotter:higher:symmetry:JordanBanach}`, `main_20251030.tex:983–992`)
+### 1. Theorem 4.6 (`main_20251030.tex:983–992`)
 
 - **Compiled source statement**: Theorem 4.6 states that the symmetric $(2l-1)$-th order
   approximation $\widetilde{Q}_{2l-1}(t)$ satisfying

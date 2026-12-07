@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Masahiro Yukawa, "Continuous Relaxation of
-   Discontinuous Shrinkage Operator: Proximal Inclusion and Conversion", arXiv:2409.05316 (v1),
+   Discontinuous Shrinkage Operator: Proximal Inclusion and Conversion", arXiv:2409.05316 (v4),
    https://arxiv.org/abs/2409.05316, DOI: https://doi.org/10.1109/OJSP.2025.3579646. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -18,7 +18,8 @@ public import Papers.arxiv_2409_05316.RowlPenalty
 
 This module formalizes the conjugate duality and $1$-weakly-convex envelope theory of Section IV-B
 of Masahiro Yukawa, *"Continuous Relaxation of Discontinuous Shrinkage Operator: Proximal Inclusion
-and Conversion"*, arXiv:2409.05316v1, under standard Lean axioms:
+and Conversion"*, `arXiv:2409.05316v4` (`paper_ojsp_accept.tex`, *IEEE Open Journal of Signal
+Processing*, 2025), under standard Lean axioms:
 
 - **Explicit Fenchel conjugate** of $\Omega_{\mathbf{w}} + \frac{1}{2}\|\cdot\|^2$
   (`fenchelConjugate_rowlPenalty_add_halfNormSq`), properness of the conjugate, and
@@ -28,11 +29,12 @@ and Conversion"*, arXiv:2409.05316v1, under standard Lean axioms:
   $\mathbf{Prox}_{\widetilde{\Omega}_{\mathbf{w}}} = \mathsf{R}$
   (`proxSet_weaklyConvexEnv_rowlPenalty_eq`).
 - **Exact three-piece closed form and continuity** of $\widetilde{\Omega}_{\mathbf{w}}$
-  (`rowlEnvExact`, `continuous_rowlEnvExact`, `weaklyConvexEnv_rowlPenalty_eq_exact`), exact
-  characterization of agreement with the two-piece display outside the diamond
-  $|x_1| + |x_2| \ge w_2 - w_1$ (`weaklyConvexEnv_rowlPenalty_eq_paperDisplay_of_sum_ge`,
-  `rowlEnvExact_eq_paperDisplay_iff`), and origin counterexamples
-  (`weaklyConvexEnv_rowlPenalty_zero_ne_paperDisplay`, `weaklyConvexEnv_rowlPenalty_fig3_zero`).
+  (`rowlEnvExact`, `continuous_rowlEnvExact`, `weaklyConvexEnv_rowlPenalty_eq_exact`), matching the
+  three-piece $\mathcal{K}_1 / \mathcal{K}_2 / \mathcal{K}_3$ display in `paper_ojsp_accept.tex`,
+  together with comparison lemmas (`weaklyConvexEnv_rowlPenalty_eq_paperDisplay_of_sum_ge`,
+  `rowlEnvExact_eq_paperDisplay_iff`, `weaklyConvexEnv_rowlPenalty_zero_ne_paperDisplay`,
+  `weaklyConvexEnv_rowlPenalty_fig3_zero`) against the two-piece formula outside the diamond
+  $|x_1| + |x_2| \ge w_2 - w_1$.
 
 ## Main declarations
 
@@ -47,23 +49,18 @@ and Conversion"*, arXiv:2409.05316v1, under standard Lean axioms:
 
 ## Source correspondence
 
-Read against `weaklyconvex.tex` (arXiv:2409.05316v1, lines
-1450–1612): Eq. (16), $\mathsf{R} =
-\mathbf{Prox}_{\widetilde{\Omega}_{\mathbf{w}}}$, and the unnumbered display for
-$\widetilde{\Omega}_{\mathbf{w}}$ together with Figure 3.
+Read against `paper_ojsp_accept.tex` (`arXiv:2409.05316v4`, Section IV-B, lines 1808–1994):
+Eq. (24), $\mathsf{R} = \mathbf{Prox}_{\widetilde{\Omega}_{\mathbf{w}}}$, and the three-piece
+display for $\widetilde{\Omega}_{\mathbf{w}}$ together with Figures 4–5.
 
 ## Formalization Notes
 
-- Display formula for $\widetilde{\Omega}_{\mathbf{w}}$ (`weaklyconvex.tex`, lines 1548–1611,
-  arXiv:2409.05316v1): the two-piece quadratic formula (`rowlEnvPaperDisplay`) agrees with
-  $\widetilde{\Omega}_{\mathbf{w}}(\mathbf{x})$ if and only if $|x_1| + |x_2| \ge w_2 - w_1$
-  (`weaklyConvexEnv_rowlPenalty_eq_paperDisplay_of_sum_ge`, `rowlEnvExact_eq_paperDisplay_iff`).
-  Inside the diamond $|x_1| + |x_2| < w_2 - w_1$, the true envelope equals
-  $w_1(|x_1| + |x_2|) + |x_1||x_2|$ (`rowlEnvExact`, `weaklyConvexEnv_rowlPenalty_eq_exact`). At
-  $\mathbf{x} = \mathbf{0}$ for any $0 \le w_1 < w_2$, $\widetilde{\Omega}_{\mathbf{w}}(\mathbf{0})
-  = 0$ (matching Figure 3a for $w_1 = 1, w_2 = 5$), whereas the two-piece display gives
-  $-(w_2 - w_1)^2 / 4 < 0$ (`weaklyConvexEnv_rowlPenalty_zero_ne_paperDisplay`,
-  `weaklyConvexEnv_rowlPenalty_fig3_zero`).
+- The pinned `arXiv:2409.05316v4` / OJSP revision (`paper_ojsp_accept.tex`, lines 1895–1994)
+  already includes the third branch $\mathcal{K}_3$ ($|x_1| + |x_2| < w_2 - w_1$), where
+  $\widetilde{\Omega}_{\mathbf{w}}(\mathbf{x}) = w_1(|x_1| + |x_2|) + |x_1||x_2|$, matching
+  `rowlEnvExact` (`weaklyConvexEnv_rowlPenalty_eq_exact`); the companion comparison lemmas against
+  the two-piece formula (`rowlEnvPaperDisplay`) record agreement iff
+  $|x_1| + |x_2| \ge w_2 - w_1$.
 -/
 
 public section
@@ -559,7 +556,7 @@ theorem vecAbsDec_one_apply (x : EuclideanSpace ℝ (Fin 2)) : vecAbsDec x 1 = m
   rw [vecAbsDec_eq_vec2, vec2_one_apply]
 
 /-- Classical decidability of membership in the closed cone $\mathcal{K}_1$. -/
-noncomputable instance instDecidableMemRowlConeK1 (w : Fin 2 → ℝ)
+noncomputable local instance instDecidableMemRowlConeK1 (w : Fin 2 → ℝ)
     (z : EuclideanSpace ℝ (Fin 2)) : Decidable (z ∈ rowlConeK1 w) :=
   inferInstanceAs (Decidable (0 ≤ z 0 ∧ 0 ≤ z 1 ∧ z 1 + w 1 - w 0 ≤ z 0))
 

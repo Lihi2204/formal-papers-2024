@@ -20,10 +20,10 @@ import Mathlib.Tactic.Ring
 
 This module states the Section 1.2 many-body ground-state span conjecture as a canonical `Prop`,
 constructs explicit `nkx = nky = 1` counterexamples on `exampleTBG2ZeroMode` and
-`exampleCoulombPotential` demonstrating that a grid non-degeneracy hypothesis is necessary in
-Theorems 1–3 (`thm:tbg-2`, `thm:tbg-2-valley`, `thm:tbg-2-valley-spin`) (while `∃ k₀, k₀ ≠ -k₀`,
-i.e. `3 ≤ max nkx nky`, is the sufficient condition used in the paper's proofs), and verifies joint
-intended-domain non-vacuity of all hypotheses of Theorems 1–3 on genuine chiral TBG-2 data.
+`exampleCoulombPotential` demonstrating that the sharp grid non-degeneracy hypothesis
+`1 < nkx * nky` (`¬(nkx = 1 ∧ nky = 1)`) is necessary and sufficient in Theorems 1–3
+(`thm:tbg-2`, `thm:tbg-2-valley`, `thm:tbg-2-valley-spin`), and verifies joint intended-domain
+non-vacuity of all hypotheses of Theorems 1–3 on genuine chiral TBG-2 data.
 
 ## Main declarations
 
@@ -308,22 +308,23 @@ theorem exists_tbg2_intended_domain_witness :
   have : NeZero N := ⟨by omega⟩
   obtain ⟨hg1, hg2, hg3⟩ := hN₀ N N (le_max_left N₀ 3) (le_max_left N₀ 3)
   have hk0 : ∃ k₀ : KGrid N N, k₀ ≠ -k₀ := exists_k_ne_neg_of_three_le (by omega)
+  have hnt : 1 < N * N := by nlinarith
   refine ⟨N, N, inferInstance, inferInstance, hN3, hN3, hg1, hg2, hg3, hk0, ?_, ?_, ?_⟩
   · let P₁ : Matrix (ModeIndex 1 N N) (ModeIndex 1 N N) ℂ :=
       Matrix.of fun a b ↦ if a.mom = b.mom then Matrix.diagonal ![1, 0] a.band b.band else 0
-    refine ⟨P₁, (tbg2_spinless_ground_states exampleTBG2ZeroMode _ hg1 hk0 P₁).mpr
+    refine ⟨P₁, (tbg2_spinless_ground_states exampleTBG2ZeroMode _ hg1 hnt P₁).mpr
       ⟨(isTranslationInvariant_iff P₁).mpr fun k k' hne ↦ by ext m n; simp [P₁, hne],
         Or.inl fun k ↦ by ext m n; simp [P₁]⟩⟩
   · let P₂ : Matrix (ModeIndex 2 N N) (ModeIndex 2 N N) ℂ :=
       Matrix.of fun a b ↦ if a.mom = b.mom then Matrix.diagonal ![1, 0, 0, 1] a.band b.band else 0
-    refine ⟨P₂, (tbg2_valley_ground_states exampleTBG2ZeroMode _ hg2 hk0 P₂).mpr
+    refine ⟨P₂, (tbg2_valley_ground_states exampleTBG2ZeroMode _ hg2 hnt P₂).mpr
       ⟨(isTranslationInvariant_iff P₂).mpr fun k k' hne ↦ by ext m n; simp [P₂, hne],
         1, 1, Matrix.diagonal ![1, 0, 0, 1],
         Or.inl rfl, fun k ↦ by rw [valley_qh_orbit_pos 1 1]; ext m n; simp [P₂]⟩⟩
   · let P₃ : Matrix (ModeIndex 4 N N) (ModeIndex 4 N N) ℂ :=
       Matrix.of fun a b ↦
         if a.mom = b.mom then Matrix.diagonal ![1, 0, 0, 1, 1, 0, 0, 1] a.band b.band else 0
-    refine ⟨P₃, (tbg2_valley_spin_ground_states exampleTBG2ZeroMode _ hg3 hk0 P₃).mpr
+    refine ⟨P₃, (tbg2_valley_spin_ground_states exampleTBG2ZeroMode _ hg3 hnt P₃).mpr
       ⟨(isTranslationInvariant_iff P₃).mpr fun k k' hne ↦ by ext m n; simp [P₃, hne],
         1, 1, Matrix.diagonal ![1, 0, 0, 1, 1, 0, 0, 1], Or.inl rfl, fun k ↦ ?_⟩⟩
     rw [valleySpinSymGroup_one, Matrix.conjTranspose_one, Matrix.one_mul, Matrix.mul_one]

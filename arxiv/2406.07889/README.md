@@ -1,5 +1,7 @@
 # Nonparametric Estimation of Linear Multiplier for Processes Driven by a Bifractional Brownian Motion (`arXiv:2406.07889v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **B. L. S. Prakasa Rao**, *"Nonparametric estimation of linear multiplier for processes driven by a bifractional Brownian motion"*, `arXiv:2406.07889v1` (`arXiv math.ST`, 2024).
 
 ## Formalization Notes

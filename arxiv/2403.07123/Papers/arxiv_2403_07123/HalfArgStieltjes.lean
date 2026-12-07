@@ -30,46 +30,46 @@ import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 Formalizes the generating function of $H_n^-(a)$, the half-argument functional identities
 involving $\eta_{H^-}(s, a)$, the alternating logarithmic integral $J_m$ and derivatives
-$\eta_{H^-}^{(j)}(1)$, Proposition `ghm1b2-2`, the analytic continuation, Dirichlet series, and
-Laurent expansion of $\zeta_{H^-}(s)$, and the corrected Stieltjes-constant identities `(8a)`
-and `(8b)` from `C_H_Zeta.tex` (§4, L1417–1593).
+$\eta_{H^-}^{(j)}(1)$, Proposition 4.1 / Eq. (30), the analytic continuation, Dirichlet series, and
+Laurent expansion of $\zeta_{H^-}(s)$, and the corrected Stieltjes-constant identities Eqs. (35)
+and (36) from `C_H_Zeta.tex` (§4, L1417–1593).
 
 ## Main declarations
 
 - `hasSum_shiftedSkewHarmonic_pow`: generating function
   $\sum_{n=0}^\infty H_n^-(a) t^n = \Phi(-t, 1; a) / (1 - t)$ for $a > 0$ and $\|t\| < 1$.
 - `zetaH_add_zetaH_add_half`, `zetaH_add_one_add_zetaH_add_half`, `zetaH_half_eq`: functional
-  relations `(12)` and `(3)` connecting $\zeta_H(s, a)$, $\zeta_H(s, a + 1/2)$, and
+  relations Eqs. (32) and (34) connecting $\zeta_H(s, a)$, $\zeta_H(s, a + 1/2)$, and
   $\eta_{H^-}(s, 2a)$.
 - `integrableOn_altLogIntegral`, `etaHMinus_one_eq_neg_gamma_inv_integral`,
   `iteratedDeriv_etaHMinus_one`: Mellin representation of $\eta_{H^-}(s, 1)$ and its
   $j$-th derivative at $s = 1$ via `altLogIntegral` ($J_v$).
-- `proposition_ghm1b2_2`: closed-form formula (`ev2b`) for $\gamma_H(m, 1/2)$.
+- `proposition_ghm1b2_2`: closed-form formula (Proposition 4.1 / Eq. (30)) for $\gamma_H(m, 1/2)$.
 - `hasSum_zetaHMinus`, `analyticOnNhd_zetaHMinus`, `exists_analyticAt_zetaHMinus_one`,
   `hasSum_zetaHMinus_laurent_at_one`: Dirichlet series (`Re(s) > 1`), meromorphic continuation
   resolving the removable singularity at $s = 0$, and Laurent expansion of $\zeta_{H^-}(s)$
   around $s = 1$.
 - `gammaH_half_eq_gammaHMinus`, `gammaHMinus_eq`, `gammaHMinus_eq_sub_log_pow_div`: corrected
-  identities `(8a)` and `(8b)` relating $\gamma_H(m, 1/2)$, $\gamma_H(m, 1)$,
+  identities Eqs. (35) and (36) relating $\gamma_H(m, 1/2)$, $\gamma_H(m, 1)$,
   $\gamma_{\widetilde{H}}(v)$, and $\gamma_{H^-}(v)$.
 
 ## Source correspondence (`C_H_Zeta.tex`)
 
 - Generating function L1471–1475: `hasSum_shiftedSkewHarmonic_pow`.
-- Eq. `(12)` (L1485–1488), shift L1496, and Eq. `(3)` (L1502–1506):
+- Eq. (32) (L1485–1488), shift L1496, and Eq. (34) (L1502–1506):
   `zetaH_add_one_add_zetaH_add_half`, `zetaH_add_zetaH_add_half`, `zetaH_half_eq`.
-- Derivative identity L1534–1537 & Eq. `(11)`: `integrableOn_altLogIntegral`,
+- Derivative identity L1534–1537 & Eq. (31): `integrableOn_altLogIntegral`,
   `etaHMinus_one_eq_neg_gamma_inv_integral`, `iteratedDeriv_etaHMinus_one`.
-- Proposition `ghm1b2-2` (Eq. `ev2b`, L1419–1434): `proposition_ghm1b2_2`.
+- Proposition 4.1 (Eq. (30), L1419–1434): `proposition_ghm1b2_2`.
 - $\zeta_{H^-}(s)$ series & Laurent expansion (L1565–1577): `hasSum_zetaHMinus`,
   `analyticOnNhd_zetaHMinus`, `exists_analyticAt_zetaHMinus_one`,
   `hasSum_zetaHMinus_laurent_at_one`.
-- Corrected Eqs. `(8a)` (L1542–1547) and `(8b)` (L1582–1587): `gammaH_half_eq_gammaHMinus`,
+- Corrected Eqs. (35) (L1542–1547) and (36) (L1582–1587): `gammaH_half_eq_gammaHMinus`,
   `gammaHMinus_eq`, `gammaHMinus_eq_sub_log_pow_div`.
 
 ## Formalization notes
 
-- Eqs. `(8a)` (`C_H_Zeta.tex`:1543) and `(8b)` (`C_H_Zeta.tex`:1586) omit a factor of $\log 2$,
+- Eqs. (35) (`C_H_Zeta.tex`:1543) and (36) (`C_H_Zeta.tex`:1586) omit a factor of $\log 2$,
   printing $\log^{m+1} 2$ and $\log^{v+1} 2$ instead of $\log^{m+2} 2$ and $\log^{v+2} 2$.
   `gammaH_half_eq_gammaHMinus` and `gammaHMinus_eq` formalize the exact repaired identities.
 -/
@@ -285,7 +285,7 @@ theorem zetaH_add_zetaH_add_half {a : ℝ} (ha : 0 < a) {s : ℂ}
     rw [h2a, h2a1, mul_add, mul_sub, ← mul_assoc, hpow, one_mul]
     ring
 
-/-- Half-argument shifted identity (`C_H_Zeta.tex`, Eq. `(12)`): for $a > 0$ and
+/-- Half-argument shifted identity (`C_H_Zeta.tex`, Eq. (32)): for $a > 0$ and
 $s \notin \{1, 0\} \cup \{1 - 2j : j \ge 1\}$,
 $$\zeta_H(s, a + 1) + \zeta_H\left(s, a + \frac{1}{2}\right)
   = 2^s \bigl(\zeta_H(s, 2a) + \eta_{H^-}(s, 2a)\bigr) - \frac{1}{a} \zeta(s, a).$$ -/
@@ -296,7 +296,7 @@ theorem zetaH_add_one_add_zetaH_add_half {a : ℝ} (ha : 0 < a) {s : ℂ}
         (a : ℂ)⁻¹ * hurwitzZetaPos a s := by
   rw [zetaH_add_one ha hs, sub_add_eq_add_sub, zetaH_add_zetaH_add_half ha hs]
 
-/-- Half-argument formula (`C_H_Zeta.tex`, Eq. `(3)`): for
+/-- Half-argument formula (`C_H_Zeta.tex`, Eq. (34)): for
 $s \notin \{1, 0\} \cup \{1 - 2j : j \ge 1\}$,
 $$\zeta_H\left(s, \frac{1}{2}\right) = (2^s - 1)\zeta_H(s, 1) + 2^s \eta_{H^-}(s, 1).$$ -/
 theorem zetaH_half_eq {s : ℂ}
@@ -555,7 +555,7 @@ theorem iteratedDeriv_etaHMinus_one (j : ℕ) :
     rw [sub_self, Complex.cpow_zero, smul_eq_mul, one_mul, ← Complex.ofReal_log hx_pos.le]; ring
   rw [halt]
 
-/-! ### 4. Proposition `ghm1b2-2`: Explicit Formula for $\gamma_H(m, 1/2)$ -/
+/-! ### 4. Proposition 4.1: Explicit Formula for $\gamma_H(m, 1/2)$ -/
 
 private lemma laurentCoeffAtOne_congr_nhdsNE {f g : ℂ → ℂ} {c₂ c₁ : ℂ} (m : ℕ)
     (heq : f =ᶠ[𝓝[≠] (1 : ℂ)] g)
@@ -607,7 +607,7 @@ private lemma iteratedDeriv_two_cpow (k : ℕ) :
     ← Complex.ofReal_exp, Real.exp_log zero_lt_two]
   push_cast; ring
 
-/-- Proposition `ghm1b2-2` (`C_H_Zeta.tex`, Eq. `ev2b`, L1419–1434): for all $m \in \mathbb{N}$,
+/-- Proposition 4.1 (`C_H_Zeta.tex`, Eq. (30), L1419–1434): for all $m \in \mathbb{N}$,
 $$\gamma_H(m, 1/2) = -\gamma_H(m) + (-1)^m \left(\frac{\log 2}{m + 2} + \gamma\right)
   \frac{2 \log^{m+1} 2}{m + 1} + 2(-1)^m \sum_{j=0}^m \binom{m}{j}
   \left((-1)^j \gamma_H(j) - \sum_{v=0}^j \binom{j}{v} g_{j-v} J_v\right) \log^{m-j} 2.$$ -/
@@ -1080,9 +1080,9 @@ theorem hasSum_zetaHMinus_laurent_at_one {s : ℂ} (hs0 : 0 < ‖s - 1‖) (hs2 
   refine hts.congr_fun fun m ↦ ?_
   rw [smul_eq_mul, smul_eq_mul, ← hgamma m, div_eq_mul_inv]; ring
 
-/-! ### 6. Corrected Stieltjes-Constant Identities `(8a)` and `(8b)` -/
+/-! ### 6. Corrected Stieltjes-Constant Identities Eqs. (35) and (36) -/
 
-/-- Simplified form of `(8b)` expressing $\gamma_{H^-}(m)$ in terms of
+/-- Simplified form of Eq. (36) expressing $\gamma_{H^-}(m)$ in terms of
 $\gamma_{\widetilde{H}}(m)$, $\gamma_H(v, 1/2)$, and $\gamma_H(v, 1)$
 (`C_H_Zeta.tex`, L1582–1587). -/
 theorem gammaHMinus_eq_sub_log_pow_div (m : ℕ) :
@@ -1196,7 +1196,7 @@ private lemma sum_choose_neg_one_pow_div_succ (m : ℕ) :
     linear_combination hpow
   exact eq_inv_of_mul_eq_one_left hmul
 
-/-- Corrected identity `(8b)` (`C_H_Zeta.tex`, L1582–1587, replacing the missing-$\log 2$ typo
+/-- Corrected identity Eq. (36) (`C_H_Zeta.tex`, L1582–1587, replacing the missing-$\log 2$ typo
 $\log^{v+1} 2$ with $\log^{v+2} 2$): for all $m \in \mathbb{N}$,
 $$\gamma_{H^-}(m) = -\gamma_{\widetilde{H}}(m) + \frac{1}{2} \sum_{v=0}^m \binom{m}{v}
   (\log 2)^{m-v} \left(\gamma_H(v, 1/2) - \gamma_H(v) -
@@ -1286,7 +1286,7 @@ private lemma binomial_transform_inv (b : ℕ → ℂ) (L : ℂ) (m : ℕ) :
   rw [Finset.sum_congr rfl hinner]
   simp
 
-/-- Corrected identity `(8a)` (`C_H_Zeta.tex`, L1542–1547, replacing the missing-$\log 2$ typo
+/-- Corrected identity Eq. (35) (`C_H_Zeta.tex`, L1542–1547, replacing the missing-$\log 2$ typo
 $\log^{m+1} 2$ with $\log^{m+2} 2$): for all $m \in \mathbb{N}$,
 $$\gamma_H(m, 1/2) = \gamma_H(m) + 2(-1)^m \frac{\log^{m+2} 2}{m + 1}
   + 2 \sum_{v=0}^m \binom{m}{v} (-\log 2)^{m-v}

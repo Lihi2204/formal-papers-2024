@@ -34,7 +34,7 @@ Compiling, `sorry`-free counterexample on canonical carriers proving:
   \gamma_{\widetilde{H}}(1)`, disproving the introductory remark `\eta_H^{(v)}(1) =
   \gamma_{\widetilde{H}}(n)` (`C_H_Zeta.tex`:625–626).
 - `erratum6_table_one_shift`: substituting `+\gamma_{\widetilde{H}}(v)` for `\eta_H^{(v)}(1)`
-  in `gammao` and `dn` at `n = 1` produces nonzero shifts `2 γ_{\widetilde{H}}(1)` and
+  in Eqs. (39) and (40) at `n = 1` produces nonzero shifts `2 γ_{\widetilde{H}}(1)` and
   `-4 γ_{\widetilde{H}}(1)`, explaining the sign-inverted `n ≥ 1` table entries in
   `C_H_Zeta.tex`:582–620.
 -/
@@ -687,7 +687,7 @@ theorem erratum6_remark_etaH_deriv_one :
   exact (mul_eq_zero.mp h2).resolve_left two_ne_zero
 
 /-- Erratum 6 (`C_H_Zeta.tex`:582–583, 625–626): substituting `+\gamma_{\widetilde{H}}(v)` in
-place of `\eta_H^{(v)}(1)` in `gammao` and `dn` at `n = 1` produces nonzero shifts
+place of `\eta_H^{(v)}(1)` in Eqs. (39) and (40) at `n = 1` produces nonzero shifts
 `2 \gamma_{\widetilde{H}}(1)` and `-4 \gamma_{\widetilde{H}}(1)`. -/
 theorem erratum6_table_one_shift :
     let gammaO_printed_subst : ℂ :=

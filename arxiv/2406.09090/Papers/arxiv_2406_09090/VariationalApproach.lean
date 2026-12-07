@@ -24,7 +24,7 @@ Auxiliary quadratic energy functional $E$, variational inequality and unique glo
 characterization of $[\mathcal{P}_{\partial j}(h)]$ (Proposition 3.1), and proof that every Szulkin
 critical point of $\mathcal{E} = \Psi + J + \mathcal{F}$ solves problem (1.1)–(1.2)
 (Theorem 3.2) from Section 3 of Petru Jebelean, *Potential systems with singular $\phi$-Laplacian*,
-`arXiv:2406.09090v1` (`main.tex`, lines 517–600). All
+`arXiv:2406.09090v2` (`main.tex`, lines 517–600). All
 declarations are proved under standard Lean axioms.
 
 ## Main declarations

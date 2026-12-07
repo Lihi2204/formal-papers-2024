@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tom de Jong, Martín Hötzel Escardó,
-   "Continuous and algebraic domains in univalent foundations", arXiv:2407.06956,
+   "Continuous and algebraic domains in univalent foundations", arXiv:2407.06956v5,
    https://arxiv.org/abs/2407.06956, DOI: https://doi.org/10.1016/j.jpaa.2025.108072. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -17,63 +17,63 @@ public import Papers.arxiv_2407_06956.BasicDomainTheory
 # The Way-Below Relation and Compactness (Section 4)
 
 Formalization of the way-below relation, compact elements, Kuratowski finiteness, and behavior
-under continuous retracts and embedding-projection pairs from Section 4 (`\label{sec:way-below}`)
+under continuous retracts and embedding-projection pairs from Section 4
 of Tom de Jong and Martín Hötzel Escardó, *Continuous and algebraic domains in univalent
 foundations* (`submission.tex`, lines 1732–2007).
 
 ## Main declarations
 
-- **Way-below relation and basic properties**: `WayBelow` (`\label{def:way-below}`),
+- **Way-below relation and basic properties**: `WayBelow` (Definition 4.1),
   `wayBelow_iff`, `WayBelow.elim`, `WayBelowTrunc`, `wayBelowTrunc_isProp`,
   `wayBelow_iff_trunc`, `wayBelow_isProp`, `le_of_wayBelow`, `le_wayBelow_le`,
-  `wayBelow_antisymm`, `wayBelow_trans` (`\label{way-below-properties}`).
+  `wayBelow_antisymm`, `wayBelow_trans` (Lemma 4.2).
 - **Compactness and concrete characterizations**: `IsCompact`, `isCompact_iff`, `bot_isCompact`
-  (`\label{least-element-is-compact}`), `DecidableOmega`, `decidableOmega_isProp`,
+  (Example 4.4), `DecidableOmega`, `decidableOmega_isProp`,
   `IsDecidableProp`, `isDecidableProp_iff`, `nonempty_decidableOmega_iff`, `omega_one_isCompact`,
   `isCompact_omega_iff_zero_or_one`, `isCompact_omega_iff_decidable`,
-  `isCompact_omega_iff_isDecidableProp` (`\label{compact-elements-in-Omega}`),
+  `isCompact_omega_iff_isDecidableProp` (Example 4.5),
   `lifting_eta_isCompact`, `isCompact_lifting_iff_decidable`,
-  `isCompact_lifting_iff_bot_or_eta` (`\label{compact-elements-in-lifting}`), `IsBinaryJoin`,
+  `isCompact_lifting_iff_bot_or_eta` (Example 4.6), `IsBinaryJoin`,
   `isBinaryJoin_iff`, `isBinaryJoin_iff_isSupremum`, `binaryJoin_isCompact`
-  (`\label{binary-join-is-compact}`).
+  (Lemma 4.7).
 - **Kuratowski finiteness and compact powerset elements**: `IsKuratowskiFiniteType`,
   `isKuratowskiFiniteType_iff`, `IsKuratowskiFiniteSubset`, `isKuratowskiFiniteSubset_iff`,
   `kuratowskiFinite_empty`, `kuratowskiFinite_singleton`, `kuratowskiFinite_union`
-  (`\label{Kuratowski-finite-closure-properties}`), `kuratowskiFinite_induction`
-  (`\label{Kuratowski-finite-subsets-induction}`), `listToPowerset`
-  (`\label{def:list-to-powerset}`), `listToPowerset_holds`, `listToPowerset_append`,
-  `kuratowskiFinite_iff_mem_range_listToPowerset` (`\label{Kuratowski-finite-iff-list}`),
+  (Lemma 4.9), `kuratowskiFinite_induction`
+  (Lemma 4.10), `listToPowerset`
+  (Definition 4.11), `listToPowerset_holds`, `listToPowerset_append`,
+  `kuratowskiFinite_iff_mem_range_listToPowerset` (Lemma 4.12),
   `powerset_singleton_isCompact`, `isCompact_powerset_iff_kuratowskiFinite`
-  (`\label{compact-elements-in-powerset}`).
+  (Example 4.13).
 - **Retracts and embedding-projection pairs**: `continuousRetract_wayBelow_criterion`
-  (`\label{continuous-retraction-way-below-criterion}`),
+  (Lemma 4.14),
   `embedding_preserves_and_reflects_wayBelow`, `embedding_preserves_and_reflects_compact`
-  (`\label{embedding-preserves-and-reflects-way-below}`).
+  (Lemma 4.15).
 
 ## Source correspondence
 
-- Section 4 (`\label{sec:way-below}`, ll. 1732–2007):
-  - `\label{def:way-below}` -> `WayBelow`, `WayBelowTrunc`
-  - `\label{way-below-properties}` -> `wayBelow_isProp`, `le_of_wayBelow`, `le_wayBelow_le`,
+- Section 4 (ll. 1732–2007):
+  - Definition 4.1 -> `WayBelow`, `WayBelowTrunc`
+  - Lemma 4.2 -> `wayBelow_isProp`, `le_of_wayBelow`, `le_wayBelow_le`,
     `wayBelow_antisymm`, `wayBelow_trans`
   - Compactness (l. 1782) -> `IsCompact`
-  - `\label{least-element-is-compact}` -> `bot_isCompact`
-  - `\label{compact-elements-in-Omega}` -> `isCompact_omega_iff_zero_or_one`,
+  - Example 4.4 -> `bot_isCompact`
+  - Example 4.5 -> `isCompact_omega_iff_zero_or_one`,
     `isCompact_omega_iff_decidable`, `isCompact_omega_iff_isDecidableProp`
-  - `\label{compact-elements-in-lifting}` -> `isCompact_lifting_iff_decidable`,
+  - Example 4.6 -> `isCompact_lifting_iff_decidable`,
     `isCompact_lifting_iff_bot_or_eta`
-  - `\label{binary-join-is-compact}` -> `binaryJoin_isCompact`
+  - Lemma 4.7 -> `binaryJoin_isCompact`
   - Kuratowski finiteness (ll. 1867–1877) -> `IsKuratowskiFiniteType`,
     `IsKuratowskiFiniteSubset`
-  - `\label{Kuratowski-finite-closure-properties}` -> `kuratowskiFinite_empty`,
+  - Lemma 4.9 -> `kuratowskiFinite_empty`,
     `kuratowskiFinite_singleton`, `kuratowskiFinite_union`
-  - `\label{Kuratowski-finite-subsets-induction}` -> `kuratowskiFinite_induction`
-  - `\label{def:list-to-powerset}` -> `listToPowerset`
-  - `\label{Kuratowski-finite-iff-list}` -> `kuratowskiFinite_iff_mem_range_listToPowerset`
-  - `\label{compact-elements-in-powerset}` -> `isCompact_powerset_iff_kuratowskiFinite`
-  - `\label{continuous-retraction-way-below-criterion}` ->
+  - Lemma 4.10 -> `kuratowskiFinite_induction`
+  - Definition 4.11 -> `listToPowerset`
+  - Lemma 4.12 -> `kuratowskiFinite_iff_mem_range_listToPowerset`
+  - Example 4.13 -> `isCompact_powerset_iff_kuratowskiFinite`
+  - Lemma 4.14 ->
     `continuousRetract_wayBelow_criterion`
-  - `\label{embedding-preserves-and-reflects-way-below}` ->
+  - Lemma 4.15 ->
     `embedding_preserves_and_reflects_wayBelow`, `embedding_preserves_and_reflects_compact`
 
 ## Formalization notes
@@ -83,15 +83,16 @@ None.
 
 namespace Papers.arxiv_2407_06956
 
-@[expose] public section
+public section
 
 universe v u t u' t'
 
 /-! ### The way-below relation and basic properties (Sec. 4, ll. 1739–1776) -/
 
-/-- Definition `\label{def:way-below}` (Sec. 4, l. 1739): `x` is *way below* `y` in a `v`-dcpo `D`
+/-- Definition 4.1 (Sec. 4, l. 1739): `x` is *way below* `y` in a `v`-dcpo `D`
 if for every `Type v`-indexed directed family `α` with `y ≤ D.sup α h`, there exists `i` with
 `x ≤ α i`. -/
+@[expose]
 def WayBelow (D : DCPO.{v, u, t}) (x y : D.carrier) : Prop :=
   ∀ {I : Type v} (α : I → D.carrier) (h : IsDirected D.toPoset α),
     D.Le y (D.sup α h) → ∃ i : I, D.Le x (α i)
@@ -100,7 +101,7 @@ theorem wayBelow_iff (D : DCPO.{v, u, t}) (x y : D.carrier) :
     WayBelow D x y ↔
       ∀ {I : Type v} (α : I → D.carrier) (h : IsDirected D.toPoset α),
         D.Le y (D.sup α h) → ∃ i : I, D.Le x (α i) :=
-  Iff.rfl
+  ⟨fun h ↦ h, fun h ↦ h⟩
 
 /-- Eliminator for `WayBelow D x y`. -/
 theorem WayBelow.elim {D : DCPO.{v, u, t}} {x y : D.carrier}
@@ -110,7 +111,8 @@ theorem WayBelow.elim {D : DCPO.{v, u, t}} {x y : D.carrier}
   hxy α hdir hle
 
 /-- Truncated `Type`-valued way-below relation matching the univalent definition
-(`\label{def:way-below}`, l. 1739). -/
+(Definition 4.1, l. 1739). -/
+@[expose]
 def WayBelowTrunc (D : DCPO.{v, u, t}) (x y : D.carrier) : Type (max (v + 1) u t) :=
   ∀ {I : Type v} (α : I → D.carrier) (h : IsDirected D.toPoset α),
     D.LeWitness y (D.sup α h) → ExistsTrunc I (fun i ↦ D.LeWitness x (α i))
@@ -118,8 +120,8 @@ def WayBelowTrunc (D : DCPO.{v, u, t}) (x y : D.carrier) : Type (max (v + 1) u t
 /-- `WayBelowTrunc D x y` is proposition-valued constructively. -/
 theorem wayBelowTrunc_isProp (D : DCPO.{v, u, t}) (x y : D.carrier) :
     IsProp (WayBelowTrunc D x y) :=
-  isProp_pi fun _ ↦ isProp_pi fun _ ↦ isProp_pi fun _ ↦ isProp_pi fun _ ↦
-    ExistsTrunc.isProp _ _
+  isProp_pi fun {I} ↦ isProp_pi fun α ↦ isProp_pi fun _ ↦ isProp_pi fun _ ↦
+    ExistsTrunc.isProp I (fun i ↦ D.LeWitness x (α i))
 
 theorem wayBelow_iff_trunc (D : DCPO.{v, u, t}) (x y : D.carrier) :
     WayBelow D x y ↔ Nonempty (WayBelowTrunc D x y) := by
@@ -133,12 +135,12 @@ theorem wayBelow_iff_trunc (D : DCPO.{v, u, t}) (x y : D.carrier) :
     exact ExistsTrunc.rec (fun i w ↦ ⟨i, Omega.holdsOfWitness w⟩)
       (f α hdir (Omega.witnessOfHolds hle))
 
-/-- Lemma `\label{way-below-properties}` (i) (Sec. 4, l. 1751): `WayBelow` is
+/-- Lemma 4.2 (i) (Sec. 4, l. 1751): `WayBelow` is
 proposition-valued. -/
 theorem wayBelow_isProp (D : DCPO.{v, u, t}) (x y : D.carrier) : IsProp (WayBelow D x y) :=
-  isProp_of_prop _
+  isProp_of_prop (WayBelow D x y)
 
-/-- Lemma `\label{way-below-properties}` (ii) (Sec. 4, l. 1752): `x ≪ y` implies `x ≤ y`. -/
+/-- Lemma 4.2 (ii) (Sec. 4, l. 1752): `x ≪ y` implies `x ≤ y`. -/
 theorem le_of_wayBelow {D : DCPO.{v, u, t}} {x y : D.carrier} (hxy : WayBelow D x y) :
     D.Le x y := by
   let α : OneU.{v} → D.carrier := fun _ ↦ y
@@ -148,7 +150,7 @@ theorem le_of_wayBelow {D : DCPO.{v, u, t}} {x y : D.carrier} (hxy : WayBelow D 
   rcases hxy α hdir (D.le_sup α hdir OneU.star) with ⟨_, h⟩
   exact h
 
-/-- Lemma `\label{way-below-properties}` (iii) (Sec. 4, l. 1753): `x ≤ y`, `y ≪ z`, and `z ≤ w`
+/-- Lemma 4.2 (iii) (Sec. 4, l. 1753): `x ≤ y`, `y ≪ z`, and `z ≤ w`
 imply `x ≪ w`. -/
 theorem le_wayBelow_le {D : DCPO.{v, u, t}} {x y z w : D.carrier}
     (hxy : D.Le x y) (hyz : WayBelow D y z) (hzw : D.Le z w) :
@@ -157,12 +159,12 @@ theorem le_wayBelow_le {D : DCPO.{v, u, t}} {x y z w : D.carrier}
   rcases hyz α hdir (D.le_trans hzw hw) with ⟨i, hi⟩
   exact ⟨i, D.le_trans hxy hi⟩
 
-/-- Lemma `\label{way-below-properties}` (iv) (Sec. 4, l. 1755): `WayBelow` is antisymmetric. -/
+/-- Lemma 4.2 (iv) (Sec. 4, l. 1755): `WayBelow` is antisymmetric. -/
 theorem wayBelow_antisymm {D : DCPO.{v, u, t}} {x y : D.carrier}
     (hxy : WayBelow D x y) (hyx : WayBelow D y x) : x = y :=
   D.le_antisymm (le_of_wayBelow hxy) (le_of_wayBelow hyx)
 
-/-- Lemma `\label{way-below-properties}` (v) (Sec. 4, l. 1756): `WayBelow` is transitive. -/
+/-- Lemma 4.2 (v) (Sec. 4, l. 1756): `WayBelow` is transitive. -/
 theorem wayBelow_trans {D : DCPO.{v, u, t}} {x y z : D.carrier}
     (hxy : WayBelow D x y) (hyz : WayBelow D y z) : WayBelow D x z :=
   le_wayBelow_le (D.le_refl x) hxy (le_of_wayBelow hyz)
@@ -170,14 +172,15 @@ theorem wayBelow_trans {D : DCPO.{v, u, t}} {x y z : D.carrier}
 /-! ### Compact elements and concrete characterizations (Sec. 4, ll. 1782–1861) -/
 
 /-- Definition (Sec. 4, l. 1782): an element `x` of a `v`-dcpo `D` is *compact* if `x ≪ x`. -/
+@[expose]
 def IsCompact (D : DCPO.{v, u, t}) (x : D.carrier) : Prop :=
   WayBelow D x x
 
 theorem isCompact_iff (D : DCPO.{v, u, t}) (x : D.carrier) :
     IsCompact D x ↔ WayBelow D x x :=
-  Iff.rfl
+  ⟨fun h ↦ h, fun h ↦ h⟩
 
-/-- Example `\label{least-element-is-compact}` (Sec. 4, l. 1786): the least element of a pointed
+/-- Example 4.4 (Sec. 4, l. 1786): the least element of a pointed
 `v`-dcpo is compact. -/
 theorem bot_isCompact (D : PointedDCPO.{v, u, t}) : IsCompact D.toDCPO D.bot := by
   intro I α hdir _
@@ -185,6 +188,7 @@ theorem bot_isCompact (D : PointedDCPO.{v, u, t}) : IsCompact D.toDCPO D.bot := 
   exact ⟨i₀, D.bot_le (α i₀)⟩
 
 /-- Constructive decidability witness for `P : Omega.{v}` in `Type v`. -/
+@[expose]
 def DecidableOmega (P : Omega.{v}) : Type v :=
   P.Witness ⊕ (P.Witness → ZeroU.{v})
 
@@ -197,6 +201,7 @@ theorem decidableOmega_isProp (P : Omega.{v}) : IsProp (DecidableOmega P) := by
   · exact congrArg Sum.inr (funext fun w ↦ ZeroU.elim (f₁ w))
 
 /-- Constructive decidability predicate `P ∨ ¬ P` in `Prop`. -/
+@[expose]
 def IsDecidableProp (P : Prop) : Prop :=
   P ∨ ¬ P
 
@@ -213,7 +218,7 @@ theorem nonempty_decidableOmega_iff (P : Omega.{v}) :
     · exact ⟨Sum.inl (Omega.witnessOfHolds h)⟩
     · exact ⟨Sum.inr (fun w ↦ False.elim (hn (Omega.holdsOfWitness w)))⟩
 
-/-- `Omega.one` is compact in `omegaDCPO.{v}` (Example `\label{compact-elements-in-Omega}`). -/
+/-- `Omega.one` is compact in `omegaDCPO.{v}` (Example 4.5). -/
 theorem omega_one_isCompact : IsCompact omegaDCPO.{v}.toDCPO Omega.one := by
   intro I α hdir hle
   have hsup : omegaDCPO.{v}.toDCPO.sup α hdir = Omega.exists α :=
@@ -223,7 +228,7 @@ theorem omega_one_isCompact : IsCompact omegaDCPO.{v}.toDCPO Omega.one := by
   rcases (Omega.holds_exists (fun i ↦ α i)).mp hex with ⟨i, hi⟩
   exact ⟨i, (omegaDCPO_le_iff Omega.one (α i)).mpr (fun _ ↦ hi)⟩
 
-/-- Example `\label{compact-elements-in-Omega}` (Sec. 4, l. 1794): the compact elements of
+/-- Example 4.5 (Sec. 4, l. 1794): the compact elements of
 `omegaDCPO.{v}` are exactly `Omega.zero` and `Omega.one`. -/
 theorem isCompact_omega_iff_zero_or_one (P : Omega.{v}) :
     IsCompact omegaDCPO.{v}.toDCPO P ↔ P = Omega.zero ∨ P = Omega.one := by
@@ -258,7 +263,7 @@ theorem isCompact_omega_iff_zero_or_one (P : Omega.{v}) :
     · exact bot_isCompact omegaDCPO.{v}
     · exact omega_one_isCompact
 
-/-- Example `\label{compact-elements-in-Omega}` (Sec. 4, l. 1794): the compact elements of
+/-- Example 4.5 (Sec. 4, l. 1794): the compact elements of
 `omegaDCPO.{v}` are precisely the propositions admitting a constructive decidability witness. -/
 theorem isCompact_omega_iff_decidable (P : Omega.{v}) :
     IsCompact omegaDCPO.{v}.toDCPO P ↔ Nonempty (DecidableOmega P) := by
@@ -272,14 +277,14 @@ theorem isCompact_omega_iff_decidable (P : Omega.{v}) :
     · exact Or.inl (Omega.ext ⟨fun h ↦ False.elim (hnp h),
         fun hz ↦ False.elim (Omega.holds_zero hz)⟩)
 
-/-- Example `\label{compact-elements-in-Omega}` (Sec. 4, l. 1794): `Prop`-valued decidability
+/-- Example 4.5 (Sec. 4, l. 1794): `Prop`-valued decidability
 characterization of compactness in `omegaDCPO.{v}`. -/
 theorem isCompact_omega_iff_isDecidableProp (P : Omega.{v}) :
     IsCompact omegaDCPO.{v}.toDCPO P ↔ IsDecidableProp P.Holds := by
   rw [isCompact_omega_iff_decidable, nonempty_decidableOmega_iff]
 
 /-- Every total element `Lifting.eta x` is compact in `liftingDCPO.{v₀, u₀} X`
-(Example `\label{compact-elements-in-lifting}`). -/
+(Example 4.6). -/
 theorem lifting_eta_isCompact.{v₀, u₀} {X : Type u₀} (x : X) :
     IsCompact (liftingDCPO.{v₀, u₀} X).toDCPO (Lifting.eta.{u₀, v₀} x) := by
   intro I α hdir hle
@@ -315,7 +320,7 @@ theorem lifting_eta_isCompact.{v₀, u₀} {X : Type u₀} (x : X) :
   rw [hα_eq]
   exact (liftingDCPO.{v₀, u₀} X).toDCPO.le_refl _
 
-/-- Example `\label{compact-elements-in-lifting}` (Sec. 4, l. 1817): an element `a` of
+/-- Example 4.6 (Sec. 4, l. 1817): an element `a` of
 `liftingDCPO.{v, u} X` is compact iff its domain `a.dom` is constructively decidable. -/
 theorem isCompact_lifting_iff_decidable {X : Type u} (a : Lifting.{u, v} X) :
     IsCompact (liftingDCPO.{v, u} X).toDCPO a ↔ Nonempty (DecidableOmega a.dom) := by
@@ -375,7 +380,7 @@ theorem isCompact_lifting_iff_decidable {X : Type u} (a : Lifting.{u, v} X) :
       intro I α hdir hle
       exact bot_isCompact (liftingDCPO.{v, u} X) α hdir hle
 
-/-- Example `\label{compact-elements-in-lifting}` (Sec. 4, l. 1822): the compact elements of
+/-- Example 4.6 (Sec. 4, l. 1822): the compact elements of
 `liftingDCPO.{v, u} X` are exactly `Lifting.bot` and `Lifting.eta x` for `x : X`. -/
 theorem isCompact_lifting_iff_bot_or_eta {X : Type u} (a : Lifting.{u, v} X) :
     IsCompact (liftingDCPO.{v, u} X).toDCPO a ↔ a = Lifting.bot ∨ ∃ x : X, a = Lifting.eta x := by
@@ -398,12 +403,13 @@ theorem isCompact_lifting_iff_bot_or_eta {X : Type u} (a : Lifting.{u, v} X) :
       exact Omega.holds_one_intro
 
 /-- `z` is a binary join (least upper bound) of `x` and `y` in poset `P`. -/
+@[expose]
 def IsBinaryJoin (P : Poset.{u, t}) (x y z : P.carrier) : Prop :=
   P.Le x z ∧ P.Le y z ∧ ∀ w : P.carrier, P.Le x w → P.Le y w → P.Le z w
 
 theorem isBinaryJoin_iff (P : Poset.{u, t}) (x y z : P.carrier) :
     IsBinaryJoin P x y z ↔ P.Le x z ∧ P.Le y z ∧ ∀ w : P.carrier, P.Le x w → P.Le y w → P.Le z w :=
-  Iff.rfl
+  ⟨fun h ↦ h, fun h ↦ h⟩
 
 theorem isBinaryJoin_iff_isSupremum (P : Poset.{u, t}) (x y z : P.carrier) :
     IsBinaryJoin P x y z ↔ IsSupremum P (fun b : Bool ↦ if b then x else y) z := by
@@ -414,7 +420,7 @@ theorem isBinaryJoin_iff_isSupremum (P : Poset.{u, t}) (x y z : P.carrier) :
   · rintro ⟨hub, hleast⟩
     exact ⟨hub true, hub false, fun w hxw hyw ↦ hleast w (fun b ↦ by cases b <;> assumption)⟩
 
-/-- Lemma `\label{binary-join-is-compact}` (Sec. 4, l. 1848): the compact elements of a `v`-dcpo
+/-- Lemma 4.7 (Sec. 4, l. 1848): the compact elements of a `v`-dcpo
 are closed under existing binary joins. -/
 theorem binaryJoin_isCompact {D : DCPO.{v, u, t}} {x y z : D.carrier}
     (hx : IsCompact D x) (hy : IsCompact D y) (hz : IsBinaryJoin D.toPoset x y z) :
@@ -429,6 +435,7 @@ theorem binaryJoin_isCompact {D : DCPO.{v, u, t}} {x y z : D.carrier}
 
 /-- Definition (Sec. 4, l. 1867): a type `X : Type u` is *Kuratowski finite* if there exist
 `n : Nat` and a surjection `e : Fin n → X`. -/
+@[expose]
 def IsKuratowskiFiniteType (X : Type u) : Prop :=
   ∃ (n : Nat) (e : Fin n → X), Function.Surjective e
 
@@ -438,6 +445,7 @@ theorem isKuratowskiFiniteType_iff (X : Type u) :
 
 /-- Definition (Sec. 4, l. 1873): a subset `A : Powerset.{u₀, v₀} X` is *Kuratowski finite* if
 its total space `TotalSpace A` is a Kuratowski finite type. -/
+@[expose]
 def IsKuratowskiFiniteSubset.{u₀, v₀} {X : Type u₀} (A : Powerset.{u₀, v₀} X) : Prop :=
   IsKuratowskiFiniteType (TotalSpace A)
 
@@ -454,14 +462,14 @@ private theorem totalSpace_ext.{u₀, v₀} {X : Type u₀} {A : Powerset.{u₀,
   congr 1
   exact Powerset.mem_isProp x A wx wy
 
-/-- Lemma `\label{Kuratowski-finite-closure-properties}` (Sec. 4, l. 1883): the empty subset is
+/-- Lemma 4.9 (Sec. 4, l. 1883): the empty subset is
 Kuratowski finite. -/
 theorem kuratowskiFinite_empty.{u₀, v₀} {X : Type u₀} :
     IsKuratowskiFiniteSubset (Powerset.empty.{u₀, v₀} (X := X)) := by
   refine ⟨0, fun k ↦ Fin.elim0 k, fun p ↦ ?_⟩
   exact False.elim (Powerset.mem_empty p.1 (Powerset.mem_iff_holds.mp ⟨p.2⟩))
 
-/-- Lemma `\label{Kuratowski-finite-closure-properties}` (Sec. 4, l. 1883): every singleton subset
+/-- Lemma 4.9 (Sec. 4, l. 1883): every singleton subset
 is Kuratowski finite. -/
 theorem kuratowskiFinite_singleton.{u₀, v₀} {X : Type u₀} (x : X) :
     IsKuratowskiFiniteSubset (Powerset.singleton.{u₀, v₀} x) := by
@@ -480,7 +488,7 @@ private def unionRightMap.{u₀, v₀} {X : Type u₀} {A B : Powerset.{u₀, v�
   ⟨(τ j).1, Omega.witnessOfHolds
     ((Powerset.mem_union A B (τ j).1).mpr (Or.inr (Powerset.mem_iff_holds.mp ⟨(τ j).2⟩)))⟩
 
-/-- Lemma `\label{Kuratowski-finite-closure-properties}` (Sec. 4, l. 1883): Kuratowski finite
+/-- Lemma 4.9 (Sec. 4, l. 1883): Kuratowski finite
 subsets are closed under binary unions. -/
 theorem kuratowskiFinite_union.{u₀, v₀} {X : Type u₀} {A B : Powerset.{u₀, v₀} X}
     (hA : IsKuratowskiFiniteSubset A) (hB : IsKuratowskiFiniteSubset B) :
@@ -549,7 +557,7 @@ private theorem finPrefixUnion_satisfies.{u₀, v₀} {X : Type u₀}
       (finPrefixUnion_satisfies Q hempty hsingleton hunion k (fun i ↦ f i.castSucc))
       (hsingleton (f (Fin.last k)))
 
-/-- Lemma `\label{Kuratowski-finite-subsets-induction}` (Sec. 4, l. 1899): induction principle
+/-- Lemma 4.10 (Sec. 4, l. 1899): induction principle
 for Kuratowski finite subsets. -/
 theorem kuratowskiFinite_induction.{u₀, v₀} {X : Type u₀} (Q : Powerset.{u₀, v₀} X → Prop)
     (hempty : Q (Powerset.empty.{u₀, v₀}))
@@ -570,8 +578,9 @@ theorem kuratowskiFinite_induction.{u₀, v₀} {X : Type u₀} (Q : Powerset.{u
   rw [← heq]
   exact finPrefixUnion_satisfies Q hempty hsingleton hunion n f
 
-/-- Definition `\label{def:list-to-powerset}` (Sec. 4, l. 1920): canonical map `β` taking a list
+/-- Definition 4.11 (Sec. 4, l. 1920): canonical map `β` taking a list
 of elements of `X` to the corresponding subset in `Powerset.{u₀, v₀} X`. -/
+@[expose]
 def listToPowerset.{u₀, v₀} {X : Type u₀} : List X → Powerset.{u₀, v₀} X
   | [] => Powerset.empty
   | x :: xs => Powerset.union (Powerset.singleton x) (listToPowerset xs)
@@ -595,7 +604,7 @@ theorem listToPowerset_append.{u₀, v₀} {X : Type u₀} (l₁ l₂ : List X) 
   refine Powerset.eq_iff.mpr fun x ↦ ?_
   simp only [listToPowerset_holds, Powerset.mem_union, List.mem_append]
 
-/-- Lemma `\label{Kuratowski-finite-iff-list}` (Sec. 4, l. 1928): a subset `A` of `X` is
+/-- Lemma 4.12 (Sec. 4, l. 1928): a subset `A` of `X` is
 Kuratowski finite iff it lies in the range of `listToPowerset`. -/
 theorem kuratowskiFinite_iff_mem_range_listToPowerset.{u₀, v₀} {X : Type u₀}
     (A : Powerset.{u₀, v₀} X) :
@@ -626,7 +635,7 @@ theorem powerset_singleton_isCompact {X : Type u} (x : X) :
   subst hy
   exact hi
 
-/-- Example `\label{compact-elements-in-powerset}` (Sec. 4, l. 1939): the compact elements of
+/-- Example 4.13 (Sec. 4, l. 1939): the compact elements of
 `powersetDCPO.{u, u} X` are exactly the Kuratowski finite subsets of `X`. -/
 theorem isCompact_powerset_iff_kuratowskiFinite {X : Type u} (A : Powerset.{u, u} X) :
     IsCompact (powersetDCPO.{u, u} X).toDCPO A ↔ IsKuratowskiFiniteSubset A := by
@@ -692,7 +701,7 @@ theorem isCompact_powerset_iff_kuratowskiFinite {X : Type u} (A : Powerset.{u, u
 
 /-! ### Continuous retracts and embedding-projection pairs (Sec. 4, ll. 1965–2005) -/
 
-/-- Lemma `\label{continuous-retraction-way-below-criterion}` (Sec. 4, l. 1968): in a continuous
+/-- Lemma 4.14 (Sec. 4, l. 1968): in a continuous
 retract `R : ContinuousRetract D E`, `y ≪ R.sectionHom.toFun x` implies
 `R.retractionHom.toFun y ≪ x`. -/
 theorem continuousRetract_wayBelow_criterion {D : DCPO.{v, u, t}} {E : DCPO.{v, u', t'}}
@@ -711,7 +720,7 @@ theorem continuousRetract_wayBelow_criterion {D : DCPO.{v, u, t}} {E : DCPO.{v, 
   rw [R.retract (α i)] at hr
   exact hr
 
-/-- Lemma `\label{embedding-preserves-and-reflects-way-below}` (Sec. 4, l. 1984): the embedding `ε`
+/-- Lemma 4.15 (Sec. 4, l. 1984): the embedding `ε`
 of an embedding-projection pair `(ε, π)` preserves and reflects the way-below relation. -/
 theorem embedding_preserves_and_reflects_wayBelow
     {D : DCPO.{v, u, t}} {E : DCPO.{v, u', t'}}
@@ -740,7 +749,7 @@ theorem embedding_preserves_and_reflects_wayBelow
     rw [hsec x] at hret
     exact hret α hdir hle
 
-/-- Lemma `\label{embedding-preserves-and-reflects-way-below}` (Sec. 4, l. 1989): the embedding `ε`
+/-- Lemma 4.15 (Sec. 4, l. 1989): the embedding `ε`
 of an embedding-projection pair `(ε, π)` preserves and reflects compactness. -/
 theorem embedding_preserves_and_reflects_compact
     {D : DCPO.{v, u, t}} {E : DCPO.{v, u', t'}}

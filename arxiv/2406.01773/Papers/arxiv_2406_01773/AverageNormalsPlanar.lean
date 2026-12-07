@@ -25,7 +25,7 @@ import TauCeti.Analysis.Convex.Intrinsic
 
 Formalization of the planar-triangle results of Section 6 (`\label{SecAverage}`, lines 912–920)
 of Nasonov–Panina–Siersma, *Concurrent normals problem for convex polytopes and Euclidean distance
-degree* (`arXiv:2406.01773v1`), under standard Lean axioms:
+degree* (`arXiv:2406.01773v2`), under standard Lean axioms:
 
 - **Planar triangles (lines 912–920) and line-916 erratum counterexamples**:
   `averageNormalCount_triangle_eq_six_iff`, `averageNormalCount_obtuseTriangle_eq`,

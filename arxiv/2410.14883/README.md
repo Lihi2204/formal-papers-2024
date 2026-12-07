@@ -1,23 +1,25 @@
 # Disease Incidence in a Stochastic SVIRS Model with Waning Immunity
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical model, stationary distribution, outbreak incidence recursive schemes, herd immunity criteria, and benchmark evaluations from:
 
 - **Title**: *Disease Incidence in a Stochastic SVIRS Model with Waning Immunity*
 - **Authors**: María Jesús Lopez-Herrero, Diana Taipe
-- **Preprint**: [arXiv:2410.14883v1](https://arxiv.org/abs/2410.14883) (`Eurocast24LH_DT.tex`, `v1`, submitted 2024-10-18, updated 2024-12-09)
+- **Preprint**: [arXiv:2410.14883v3](https://arxiv.org/abs/2410.14883) (`Eurocast24LH_DT.tex`, `v1`, submitted 2024-10-18, updated 2024-12-09)
 - **Root Module**: [`Papers/arxiv-2410.14883.lean`](Papers/arxiv_2410_14883/)
 - **Formalization notes**: `## Formalization Notes`
 
 ## Formalization Notes
 
-The notes below record two typographical discrepancies identified in the compiled source preprint `Eurocast24LH_DT.tex` (`arXiv:2410.14883v1`, María Jesús Lopez-Herrero and Diana Taipe, *Disease Incidence in a Stochastic SVIRS Model with Waning Immunity*), together with machine-checked Lean 4 counterexamples and the repaired recursive schemes formalized in [`IncidenceSchemes.lean`](Papers/arxiv_2410_14883/IncidenceSchemes.lean) and [`HerdImmunityAndErrata.lean`](Papers/arxiv_2410_14883/HerdImmunityAndErrata.lean).
+The notes below record two typographical discrepancies identified in the compiled source preprint `Eurocast24LH_DT.tex` (`arXiv:2410.14883v3`, María Jesús Lopez-Herrero and Diana Taipe, *Disease Incidence in a Stochastic SVIRS Model with Waning Immunity*), together with machine-checked Lean 4 counterexamples and the repaired recursive schemes formalized in [`IncidenceSchemes.lean`](Papers/arxiv_2410_14883/IncidenceSchemes.lean) and [`HerdImmunityAndErrata.lean`](Papers/arxiv_2410_14883/HerdImmunityAndErrata.lean).
 
 ---
 
 ### Note 1: Forcing Vector $\mathbf{d}_m^k$ in Section 3, Theorem 3.1, eq. (12)
 
 #### Compiled Source Location
-- File: `Eurocast24LH_DT.tex`, Section 3 ("Incidence of the disease during an outbreak"), Theorem 3.1, eq. (12) and accompanying definition (`arXiv:2410.14883v1`, lines 244–253).
+- File: `Eurocast24LH_DT.tex`, Section 3 ("Incidence of the disease during an outbreak"), Theorem 3.1, eq. (12) and accompanying definition (`arXiv:2410.14883v3`, lines 244–253).
 
 #### Note
 Theorem 3.1 states the recursive scheme
@@ -45,7 +47,7 @@ This printed definition has two issues relative to the paper's own first-step sy
 ### Note 2: Schur-Complement Diagonal Block $\mathbf{B}_{i,i}$ in Section 3, Theorem 3.2
 
 #### Compiled Source Location
-- File: `Eurocast24LH_DT.tex`, Section 3 ("Incidence of the disease during an outbreak"), Theorem 3.2, unnumbered display following eq. (19) (`arXiv:2410.14883v1`, lines 300–305).
+- File: `Eurocast24LH_DT.tex`, Section 3 ("Incidence of the disease during an outbreak"), Theorem 3.2, unnumbered display following eq. (19) (`arXiv:2410.14883v3`, lines 300–305).
 
 #### Note
 Theorem 3.2 states the backward-substitution equations
@@ -73,14 +75,14 @@ where $\mathbf{D}_i^k = (1 - \delta_{i,N}) k \mathbf{A}_{i,i+1} \mathbf{m}_{i+1}
 - **Title**: *Disease Incidence in a Stochastic SVIRS Model with Waning Immunity*
 - **Author(s)**: María Jesús Lopez-Herrero, Diana Taipe
 - **Copyright**: Copyright © 2024 María Jesús Lopez-Herrero, Diana Taipe (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.14883 (`arXiv:2410.14883v1`); arXiv q-bio.PE (2024)
+- **Source**: https://arxiv.org/abs/2410.14883 (`arXiv:2410.14883v3`); arXiv q-bio.PE (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Verification
 
-All formalizable mathematical definitions, lemmas, and theorems in `Eurocast24LH_DT.tex` (`arXiv:2410.14883v1`, Sections 1–4 and Appendix) are formalized in Lean 4 (`v4.36.0`) and proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s, zero custom axioms, and zero imported external pillar axioms.
+All formalizable mathematical definitions, lemmas, and theorems in `Eurocast24LH_DT.tex` (`arXiv:2410.14883v3`, Sections 1–4 and Appendix) are formalized in Lean 4 (`v4.36.0`) and proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s, zero custom axioms, and zero imported external pillar axioms.
 
 - **Covered**:
   - **Sections 1–2 (`Model.lean`, `Stationary.lean`)**: Continuous-time Markov chain (CTMC) state space $\mathcal{S} = \{(i, s, v) : i + s + v \le N\}$ of cardinality $\binom{N+3}{3}$, recovered compartment $r = N - (i + s + v)$, six elementary jump events $a_1$–$a_6$, sojourn rates $q_{(i,s,v)}$, conservative infinitesimal generator $\mathbf{Q}$, pathogen-free absorbing set $\mathcal{S}_A = \{(0, s, N - s) : 0 \le s \le N\}$, transient set $\mathcal{S}_T$, stationary binomial law $p_s = \binom{N}{s} \bigl(\frac{\theta}{\theta+\rho}\bigr)^s \bigl(\frac{\rho}{\theta+\rho}\bigr)^{N-s}$, detailed balance, CTMC unichain ergodicity, and continuous-time convergence $\lim_{t \to \infty} \mathbb{P}(I(t)=i, S(t)=s, V(t)=v)$ in total variation and entrywise.

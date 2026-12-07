@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Roberto Molinaro, Samuel Lanthaler, Bogdan
    Raonić, Tobias Rohner, Victor Armegioiu, Stephan Simonis, Dana Grund, Yannick Ramic, Zhong Yi
    Wan, Fei Sha, Siddhartha Mishra, Leonardo Zepeda-Núñez, "Generative AI for fast and accurate
-   statistical computation of fluids", arXiv:2409.18359 (v1), https://arxiv.org/abs/2409.18359.
+   statistical computation of fluids", arXiv:2409.18359 (v2), https://arxiv.org/abs/2409.18359.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Analysis.Calculus.ParametricIntegral
 Uniform-in-$\sigma$ spatial derivative and Lipschitz bounds and zero-noise clamping limit for
 $D_{\mathrm{opt}}$, and $1$-Wasserstein convergence of $\mu^{(1/N)}$ to $\mu$, from
 `Arxiv2/06SL.tex` (SI §2.2 &
-§2.4.4, `arXiv:2409.18359v1`; continued in `Papers/arxiv_2409_18359/ToyModel1Convergence.lean`).
+§2.4.4, `arXiv:2409.18359v2`; continued in `Papers/arxiv_2409_18359/ToyModel1Convergence.lean`).
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ $D_{\mathrm{opt}}$, and $1$-Wasserstein convergence of $\mu^{(1/N)}$ to $\mu$, f
 
 ## Formalization Notes
 
-* In `arXiv:2409.18359v1`, the display equation in `\label{lem:tm1}` (`06SL.tex` line 2063)
+* In `arXiv:2409.18359v2`, the display equation in `\label{lem:tm1}` (`06SL.tex` line 2063)
   writes $\lim_{\sigma \to 0} D_{\mathrm{opt}}(u; \bar{u}, \sigma) = g(u - m(\bar{u}))$,
   omitting the outer $m(\bar{u}) + \dots$ shift noted in the proof (`06SL.tex` line 2284). We prove
   the shifted limit (`lem_tm1_tendsto_zero_noise`) and an explicit counterexample

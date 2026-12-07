@@ -26,7 +26,7 @@ import TauCeti.FieldTheory.FunctionField.Differential.Kaehler
 # Rational Function Residues, the Operator `Π`, and Partial Fraction Formulas
 
 Residue calculus on `RatFunc K` and `K[X]` for David A. Cox, *Notes on Three Formulas of Abel*
-(`arXiv:2410.03745v1`), covering Section 3.2 (`\label{resbetadef}`–`\label{BooleCor}`) and
+(`arXiv:2410.03745v1`), covering Section 3.2 (Equation (3.9) through Corollary 3.4) and
 Appendix A. Source discrepancies: None.
 -/
 

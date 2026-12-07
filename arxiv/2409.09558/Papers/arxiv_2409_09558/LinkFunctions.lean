@@ -289,18 +289,8 @@ private lemma isTradeOffFun_lipschitzOnWith {f : ℝ → ℝ} (hf : IsTradeOffFu
     linarith
 
 lemma isTradeOffFun_deriv_nonpos {f : ℝ → ℝ} (hf : IsTradeOffFun f) (x : ℝ) :
-    deriv f x ≤ 0 := by
-  by_cases hd : DifferentiableAt ℝ f x
-  · refine le_of_tendsto (hasDerivAt_iff_tendsto_slope.mp hd.hasDerivAt) ?_
-    filter_upwards [self_mem_nhdsWithin] with y hy
-    have hne : y ≠ x := hy
-    rw [slope_def_field]
-    rcases lt_or_gt_of_ne hne with hlt | hgt
-    · exact div_nonpos_of_nonneg_of_nonpos (sub_nonneg.mpr (hf.antitone hlt.le))
-        (sub_neg.mpr hlt).le
-    · exact div_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr (hf.antitone hgt.le))
-        (sub_pos.mpr hgt).le
-  · rw [deriv_zero_of_not_differentiableAt hd]
+    deriv f x ≤ 0 :=
+  hf.antitone.deriv_nonpos
 
 lemma isTradeOffFun_integrableOn_deriv {f : ℝ → ℝ} (hf : IsTradeOffFun f) :
     IntegrableOn (deriv f) (Set.Icc 0 1) volume := by

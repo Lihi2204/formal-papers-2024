@@ -28,15 +28,15 @@ Inclusion Problem* (`arXiv:2406.10793`).
   on `MonotoneOperator.IsSetCohypomonotone (-ρ)`.
 - `discreteOpial` (`prop:discreteopial`) and `weakClosed` (`prop:weakclosed`): Section 2 bridges.
 - `sfbsStep*`, `sfbsStepLyap`: general `s`-step SFBS scheme
-  (`\eqref{eq:sfbsma}`--`\eqref{eq:sfbsme}`) and Lyapunov function.
+  (Eqs. (30)–(34), `eq:sfbsma`–`eq:sfbsme`) and Lyapunov function.
 - `sfbs*`, `sfbsLyap`: SFBS method (`al:sfbsm`) and Lyapunov function (`lya:seg+`).
 - `spegStep*`, `speg*`: general `s`-step and `1/L`-step SPEG+ schemes (`al:spegm`,
   `coro:fastpseg+`).
 - `lineSearchSEG*`, `lineSearchSEGSum`, `lineSearchSEGLyap` (`al:linesearchseg+`, repaired
   resolvent parameter `L_k⁻¹`) and `lineSearchSPEG*` (`coro:linesearchspeg+`).
-- `seg*`, `segLyap` (`\eqref{eq:seg}`, `\eqref{eq:lyapunovseg}`), `segVary*` (`al:segvary`), and
+- `seg*`, `segLyap` (Eq. (9) `eq:seg`, Eq. (40) `eq:lyapunovseg`), `segVary*` (`al:segvary`), and
   `segConst*` (`al:segconstant`).
-- `sseg*`, `ssegLyap`, `ssegPlus*`, `ssegPlusLyap` (`\eqref{eq:ssega}`--`\eqref{eq:ssegd}`,
+- `sseg*`, `ssegLyap`, `ssegPlus*`, `ssegPlusLyap` (Eqs. (50a)–(50d) `eq:ssega`–`eq:ssegd`,
   `al:sseg`).
 
 ## Source correspondence
@@ -198,7 +198,7 @@ theorem real_inner_neg_eq (a b : H) :
   rw [norm_sub_sq_real]
   ring
 
-/-- Difference of half-squared norms identity (`\eqref{eq:normdifference}`). -/
+/-- Difference of half-squared norms identity (Eq. (18) `eq:normdifference`). -/
 theorem half_norm_sq_sub_half_norm_sq (a b : H) :
     (1 / 2 : ℝ) * ‖a‖ ^ 2 - (1 / 2 : ℝ) * ‖b‖ ^ 2 =
       ⟪a - b, b⟫_ℝ + (1 / 2 : ℝ) * ‖a - b‖ ^ 2 := by
@@ -206,7 +206,7 @@ theorem half_norm_sq_sub_half_norm_sq (a b : H) :
   rw [h1, norm_add_sq_real]
   ring
 
-/-- Weighted Cauchy-Schwarz bound (`\eqref{eq:errorestimation}`): for `C₁ > 1`,
+/-- Weighted Cauchy-Schwarz bound (Eq. (35) `eq:errorestimation`): for `C₁ > 1`,
 `‖x + y‖ ^ 2 ≤ (C₁ / (C₁ - 1)) * ‖x‖ ^ 2 + C₁ * ‖y‖ ^ 2`. -/
 theorem norm_add_sq_le_weighted {C₁ : ℝ} (hC₁ : 1 < C₁) (x y : H) :
     ‖x + y‖ ^ 2 ≤ (C₁ / (C₁ - 1)) * ‖x‖ ^ 2 + C₁ * ‖y‖ ^ 2 := by
@@ -264,7 +264,7 @@ private noncomputable def sfbsStepTriple (F : H → H) (G : H → Set H) (s ρ r
     (zNext, gNext, uNext)
 
 /-- Main iterate `z_k` of the general `s`-step SFBS scheme
-(`\eqref{eq:sfbsma}`--`\eqref{eq:sfbsme}`), using `resolvent G s` so that
+(Eqs. (30)–(34) `eq:sfbsma`–`eq:sfbsme`), using `resolvent G s` so that
 `s⁻¹ • (arg - z_{k+1}) ∈ G(z_{k+1})`. -/
 noncomputable def sfbsStepZ (F : H → H) (G : H → Set H) (s ρ r D : ℝ) (z₀ : H) (k : ℕ) : H :=
   (sfbsStepTriple F G s ρ r D z₀ k).1
@@ -353,7 +353,7 @@ theorem sfbsStepTildeT_mem_succ [CompleteSpace H] {F : H → H} {G : H → Set H
       opAdd (ofFun F) G (sfbsStepZ F G s ρ r D z₀ (k + 1)) :=
   ⟨F _, rfl, _, sfbsStepGTilde_mem_succ hG hs ρ r D z₀ k, rfl⟩
 
-/-- Lyapunov function for the general `s`-step SFBS scheme (`\eqref{lya:seg+}` with `s` in place
+/-- Lyapunov function for the general `s`-step SFBS scheme (Eq. (11) `lya:seg+` with `s` in place
 of `1 / L`). -/
 noncomputable def sfbsStepLyap (F : H → H) (G : H → Set H) (s ρ r D : ℝ) (z₀ z_star : H)
     (k : ℕ) : ℝ :=
@@ -398,7 +398,7 @@ noncomputable def sfbsZTilde (F : H → H) (G : H → Set H) (L ρ r D : ℝ) (z
 noncomputable def sfbsZHalf (F : H → H) (G : H → Set H) (L ρ r D : ℝ) (z₀ : H) (k : ℕ) : H :=
   sfbsStepZHalf F G (1 / L) ρ r D z₀ k
 
-/-- Lyapunov function for SFBS (`\eqref{lya:seg+}`). -/
+/-- Lyapunov function for SFBS (Eq. (11) `lya:seg+`). -/
 noncomputable def sfbsLyap (F : H → H) (G : H → Set H) (L ρ r D : ℝ) (z₀ z_star : H)
     (k : ℕ) : ℝ :=
   sfbsStepLyap F G (1 / L) ρ r D z₀ z_star k
@@ -996,7 +996,7 @@ theorem lineSearchSPEGTildeT_mem_succ [CompleteSpace H] {C : Set H} (hC_ne : C.N
 
 end LineSearch
 
-/-! ## General SEG (`\eqref{eq:seg}`), Varying (`al:segvary`), and Constant (`al:segconstant`) -/
+/-! ## General SEG (Eq. (9) `eq:seg`), Varying (`al:segvary`), and Constant (`al:segconstant`) -/
 
 section SEG
 
@@ -1012,23 +1012,23 @@ private def segPair (F : H → H) (α β C : ℕ → ℝ) (z₀ : H) : ℕ → H
     let uNext := p.2 - C k • F zNext
     (zNext, uNext)
 
-/-- Main iterate `z_k` of general SEG (`\eqref{eq:seg}`). -/
+/-- Main iterate `z_k` of general SEG (Eq. (9) `eq:seg`). -/
 def segZ (F : H → H) (α β C : ℕ → ℝ) (z₀ : H) (k : ℕ) : H :=
   (segPair F α β C z₀ k).1
 
-/-- Momentum iterate `u_k` of general SEG (`\eqref{eq:seg}`). -/
+/-- Momentum iterate `u_k` of general SEG (Eq. (9) `eq:seg`). -/
 def segU (F : H → H) (α β C : ℕ → ℝ) (z₀ : H) (k : ℕ) : H :=
   (segPair F α β C z₀ k).2
 
-/-- Extrapolation anchor `\tilde{z}_{k+1}` of general SEG (`\eqref{eq:seg}`). -/
+/-- Extrapolation anchor `\tilde{z}_{k+1}` of general SEG (Eq. (9) `eq:seg`). -/
 def segZTilde (F : H → H) (α β C : ℕ → ℝ) (z₀ : H) (k : ℕ) : H :=
   (1 - α k) • segZ F α β C z₀ k + α k • segU F α β C z₀ k
 
-/-- Midpoint iterate `z_{k+1/2}` of general SEG (`\eqref{eq:seg}`). -/
+/-- Midpoint iterate `z_{k+1/2}` of general SEG (Eq. (9) `eq:seg`). -/
 def segZHalf (F : H → H) (α β C : ℕ → ℝ) (z₀ : H) (k : ℕ) : H :=
   segZTilde F α β C z₀ k - β k • F (segZ F α β C z₀ k)
 
-/-- Lyapunov function `\mathcal{E}(k)` for general SEG (`\eqref{eq:lyapunovseg}`). -/
+/-- Lyapunov function `\mathcal{E}(k)` for general SEG (Eq. (40) `eq:lyapunovseg`). -/
 noncomputable def segLyap (F : H → H) (α β C : ℕ → ℝ) (z₀ : H) (A B : ℕ → ℝ) (k : ℕ) : ℝ :=
   (A k / 2) * ‖F (segZ F α β C z₀ k)‖ ^ 2 +
     B k * ⟪F (segZ F α β C z₀ k), segZ F α β C z₀ k - segU F α β C z₀ k⟫_ℝ
@@ -1133,7 +1133,7 @@ theorem segConstU_def (F : H → H) (L r β : ℝ) (z₀ : H) (k : ℕ) :
 
 end SEG
 
-/-! ## Stochastic SEG+ (`\eqref{eq:ssega}`--`\eqref{eq:ssegd}`, `al:sseg`) -/
+/-! ## Stochastic SEG+ (Eqs. (50a)–(50d) `eq:ssega`–`eq:ssegd`, `al:sseg`) -/
 
 section StochasticSEG
 
@@ -1149,11 +1149,11 @@ private def ssegPair (F : H → H) (α β C : ℕ → ℝ) (ζ ζHalf ζFull : �
     let uNext := p.2 - C k • (F zNext + ζFull k)
     (zNext, uNext)
 
-/-- Main iterate `z_k` of stochastic SEG+ (`\eqref{eq:ssega}`--`\eqref{eq:ssegd}`). -/
+/-- Main iterate `z_k` of stochastic SEG+ (Eqs. (50a)–(50d) `eq:ssega`–`eq:ssegd`). -/
 def ssegZ (F : H → H) (α β C : ℕ → ℝ) (ζ ζHalf ζFull : ℕ → H) (z₀ : H) (k : ℕ) : H :=
   (ssegPair F α β C ζ ζHalf ζFull z₀ k).1
 
-/-- Momentum iterate `u_k` of stochastic SEG+ (`\eqref{eq:ssega}`--`\eqref{eq:ssegd}`). -/
+/-- Momentum iterate `u_k` of stochastic SEG+ (Eqs. (50a)–(50d) `eq:ssega`–`eq:ssegd`). -/
 def ssegU (F : H → H) (α β C : ℕ → ℝ) (ζ ζHalf ζFull : ℕ → H) (z₀ : H) (k : ℕ) : H :=
   (ssegPair F α β C ζ ζHalf ζFull z₀ k).2
 

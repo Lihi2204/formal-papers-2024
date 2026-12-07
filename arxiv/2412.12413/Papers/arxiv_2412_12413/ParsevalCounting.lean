@@ -1,11 +1,13 @@
 module
 
-public import Mathlib.GroupTheory.Perm.ViaEmbedding
 public import Papers.arxiv_2412_12413.ParsevalOrbits
 
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Combinatorics.SimpleGraph.Acyclic
 import Mathlib.Data.Nat.Choose.Multinomial
+import Mathlib.GroupTheory.Perm.ViaEmbedding
 import Mathlib.Tactic.Positivity
+import PaperLib.Combinatorics.Enumerative.Twelvefold
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Albert Senen-Cerda, "The suboptimality
@@ -47,11 +49,10 @@ subspaces"*, `arXiv:2412.12413v1`.
 
 - Source LaTeX (`arXiv:2412.12413v1`),
   `Suboptimality-projective-measurements-restricted-low-rank-subspaces.tex`:
-  - Appendix A.1 (`\eqref{eqn:def_F_k_pi}`): `isBalancedPos`, `cycleFactorOfBalancedPos`,
+  - Appendix A.1 (Eq. (110) at line 1794): `isBalancedPos`, `cycleFactorOfBalancedPos`,
     `posMult`, `posMult_eq_one_of_isDiagonal`.
-  - Appendix A.2 and Appendix A.4 (`\label{lem:counting_cycles}`,
-    `\eqref{eqn:counting_cycles_to_polynomials}`):
-    `mem_multSetOfDoubleOrbit_of_mem_allAppearingFactors`, `sum_posMult_mult_eq_le`,
+  - Appendix A.2 and Appendix A.4 (lines 2158–2690, Lemma 16 at line 2603, Eq. (151) at
+    line 2610): `mem_multSetOfDoubleOrbit_of_mem_allAppearingFactors`, `sum_posMult_mult_eq_le`,
     `sum_posMult_counting_cycles_higher`.
 
 ## Formalization Notes
@@ -59,7 +60,7 @@ subspaces"*, `arXiv:2412.12413v1`.
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -75,7 +76,7 @@ section BalancedPositions
 
 /-- Balancedness predicate on relative-position assignments `pos : Fin k → Fin r` for fixed
 block-index tuple $\ell$ and permutation $\pi \in S_{T r}$. -/
-def isBalancedPos {T r k : ℕ} (ℓ : ExpIndex T k)
+@[expose] def isBalancedPos {T r k : ℕ} (ℓ : ExpIndex T k)
     (π : Equiv.Perm (Fin (T * r))) (pos : Fin k → Fin r) : Prop :=
   ∀ x : Fin (T * r),
     ((Finset.univ.val.map fun j : Fin k ↦
@@ -107,7 +108,7 @@ theorem isBalancedPos_iff {T r k : ℕ} (ℓ : ExpIndex T k)
   rfl
 
 /-- Cycle factor constructed from a balanced relative-position assignment `pos`. -/
-def cycleFactorOfBalancedPos {T r k : ℕ} (ℓ : ExpIndex T k)
+@[expose] def cycleFactorOfBalancedPos {T r k : ℕ} (ℓ : ExpIndex T k)
     (π : Equiv.Perm (Fin (T * r))) (pos : Fin k → Fin r)
     (hbal : isBalancedPos ℓ π pos) : CycleFactor (T * r) k where
   edges := Finset.univ.val.map fun j : Fin k ↦
@@ -145,7 +146,7 @@ theorem cycleFactorOfBalancedPos_mult {T r k : ℕ} (ℓ : ExpIndex T k)
 
 /-- Number of relative-position maps `pos : Fin k → Fin r` generating a given edge multiset
 $V \in B(\ell, \pi)$ for block-index tuple $\ell$ and permutation $\pi$. -/
-def posMult {T r k : ℕ} (ℓ : ExpIndex T k) (π : Equiv.Perm (Fin (T * r)))
+@[expose] def posMult {T r k : ℕ} (ℓ : ExpIndex T k) (π : Equiv.Perm (Fin (T * r)))
     (V : CycleFactor (T * r) k) : ℕ :=
   (Finset.univ.filter fun pos : Fin k → Fin r ↦
     (Finset.univ.val.map fun j : Fin k ↦

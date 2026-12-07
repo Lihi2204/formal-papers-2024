@@ -17,19 +17,19 @@ public import TauCeti.Geometry.Manifold.Riemannian.Killing.Basic
 /-!
 # Barros General Helices and Killing Vector Fields in Sol
 
-This module formalizes Section 5 (`\label{Sec-helices}`) of Montaldo and Ratto,
+This module formalizes Section 5 (`main.tex:502`) of Montaldo and Ratto,
 `arXiv:2404.01963` (v1), comparing proper triharmonic Frenet helices in $\mathrm{Sol}$ with
-general helices in the sense of Barros (`\label{Def-Barros}`).
+general helices in the sense of Barros (Definition 5.1).
 
 ## Main declarations
 
-* **General helices (`\label{Def-Barros}`)**: `IsBarrosGeneralHelixOn` and
+* **General helices (Definition 5.1)**: `IsBarrosGeneralHelixOn` and
   `IsBarrosGeneralHelix`.
-* **Killing basis of `Sol` (`\label{Killing-fields}`) and Erratum #3 witness**:
+* **Killing basis of `Sol` (Eq. (5.1)) and Erratum #3 witness**:
   `killingV1`, `killingV2`, `killingV3`, `isKillingField_killingV1`, `isKillingField_killingV2`,
   `isKillingField_killingV3`, `linearIndependent_killingV1_V2_V3`, and the Erratum #3 witness
   `killingV3Erratum` / `not_isKillingField_killingV3Erratum`.
-* **Proposition `\ref{Prop-general-helices}` (i) & (ii)**:
+* **Proposition 5.2 (i) & (ii)**:
   `not_isProperTriharmonicCurveWithin_of_const_killingV1`,
   `not_isProperTriharmonicCurveWithin_of_const_killingV2`,
   `norm_killingV3_canonicalHelixPlus`, `inner_killingV3_canonicalHelixPlus`,
@@ -38,9 +38,9 @@ general helices in the sense of Barros (`\label{Def-Barros}`).
 
 ## Formalization notes
 
-* In Section 5 (`main.tex`, line 514, Eq. `\label{Killing-fields}`), the third basis Killing field
+* In Section 5 (`main.tex`, line 514, Eq. (5.1)), the third basis Killing field
   is printed as $\mathcal{V}_3 = -x e^z E_1 + y e^z E_2 + E_3$ ($+z$ instead of $-z$ on $E_2$),
-  whereas line 535 in the proof of Proposition `\ref{Prop-general-helices}`(ii) uses the true
+  whereas line 535 in the proof of Proposition 5.2(ii) uses the true
   Killing field $\mathcal{V}_3 = -x e^z E_1 + y e^{-z} E_2 + E_3 = -x\partial_x + y\partial_y +
   \partial_z$. Both `killingV3` (the true Killing field) and `killingV3Erratum` (with
   `not_isKillingField_killingV3Erratum`) are formalized here.
@@ -56,10 +56,10 @@ noncomputable section
 
 namespace Papers.arxiv_2404_01963
 
-/-! ### 1. Barros general helices (`\label{Def-Barros}`) -/
+/-! ### 1. Barros general helices (Definition 5.1) -/
 
 /-- A smooth unit-speed curve $\gamma$ on an open parameter set $U \subseteq \mathbb{R}$ in `Sol`
-is a **general helix** in the sense of Barros (`\label{Def-Barros}`) with axis $\mathcal{V}$ if
+is a **general helix** in the sense of Barros (Definition 5.1) with axis $\mathcal{V}$ if
 $\mathcal{V}$ is a Killing vector field with constant length along $\gamma$ making a non-zero
 constant angle with the unit tangent $T = \gamma'$ (i.e., $|\langle \mathcal{V}, T \rangle| <
 \|\mathcal{V}\|$ constant along $\gamma$). -/
@@ -88,15 +88,15 @@ def IsBarrosGeneralHelix (γ : ℝ → Sol)
     (V : ∀ p : Sol, TangentSpace solModelWithCorners p) : Prop :=
   IsBarrosGeneralHelixOn γ Set.univ V
 
-/-! ### 2. Basis Killing fields `\label{Killing-fields}` and Erratum #3 witness -/
+/-! ### 2. Basis Killing fields (Eq. (5.1)) and Erratum #3 witness -/
 
 /-- First basis Killing field $\mathcal{V}_1 = e^z E_1 = \partial_x$ on `Sol`
-(`\label{Killing-fields}`). -/
+(Eq. (5.1)). -/
 def killingV1 (p : Sol) : TangentSpace solModelWithCorners p :=
   exp p.z • e1 p
 
 /-- Second basis Killing field $\mathcal{V}_2 = e^{-z} E_2 = \partial_y$ on `Sol`
-(`\label{Killing-fields}`). -/
+(Eq. (5.1)). -/
 def killingV2 (p : Sol) : TangentSpace solModelWithCorners p :=
   exp (-p.z) • e2 p
 
@@ -106,7 +106,7 @@ def killingV3 (p : Sol) : TangentSpace solModelWithCorners p :=
   (-p.x * exp p.z) • e1 p + (p.y * exp (-p.z)) • e2 p + e3 p
 
 /-- The misprinted vector field $\mathcal{V}_3^{\mathrm{err}} = -x e^z E_1 + y e^z E_2 + E_3$
-from line 514 (`\label{Killing-fields}`) of `arXiv:2404.01963` (v1), which has $+z$ instead of
+from line 514 (Eq. (5.1)) of `arXiv:2404.01963` (v1), which has $+z$ instead of
 $-z$ on $E_2$ and is not Killing. -/
 def killingV3Erratum (p : Sol) : TangentSpace solModelWithCorners p :=
   (-p.x * exp p.z) • e1 p + (p.y * exp p.z) • e2 p + e3 p
@@ -169,7 +169,7 @@ private lemma isMetricCompatible_solLeviCivita :
 private lemma torsion_solLeviCivita : solLeviCivita.torsion = 0 :=
   (isLeviCivitaConnection_leviCivitaConnection (I := solModelWithCorners) (M := Sol)).2
 
-/-- $\mathcal{V}_1 = e^z E_1$ is a Killing vector field on `Sol` (`\label{Killing-fields}`). -/
+/-- $\mathcal{V}_1 = e^z E_1$ is a Killing vector field on `Sol` (Eq. (5.1)). -/
 theorem isKillingField_killingV1 : IsKillingField solModelWithCorners killingV1 := by
   rw [killingV1_eq_constantField,
     (isMetricCompatible_solLeviCivita.isKillingField_iff_inner_self torsion_solLeviCivita)]
@@ -178,7 +178,7 @@ theorem isKillingField_killingV1 : IsKillingField solModelWithCorners killingV1 
   rw [inner_def, leviCivitaConnection_const_apply, ContinuousLinearEquiv.apply_symm_apply]
   ring
 
-/-- $\mathcal{V}_2 = e^{-z} E_2$ is a Killing vector field on `Sol` (`\label{Killing-fields}`). -/
+/-- $\mathcal{V}_2 = e^{-z} E_2$ is a Killing vector field on `Sol` (Eq. (5.1)). -/
 theorem isKillingField_killingV2 : IsKillingField solModelWithCorners killingV2 := by
   rw [killingV2_eq_constantField,
     (isMetricCompatible_solLeviCivita.isKillingField_iff_inner_self torsion_solLeviCivita)]
@@ -374,7 +374,7 @@ theorem linearIndependent_killingV1_V2_V3 (p : Sol) :
     linear_combination h1 - p.y * h2
   · exact h2
 
-/-! ### 3. Proposition `\ref{Prop-general-helices}` (i):
+/-! ### 3. Proposition 5.2 (i):
 obstruction for $\mathcal{V}_1, \mathcal{V}_2$ -/
 
 private lemma eq_const_of_deriv_zero_open_preconnected {f : ℝ → ℝ} {U : Set ℝ}
@@ -595,7 +595,7 @@ private lemma solGeodesicCurvature_sq_eq_of_isOpen {γ : ℝ → Sol} {U : Set �
   rw [← he1, ← he2]
   ring
 
-/-- **Proposition `\ref{Prop-general-helices}` (i) for $\mathcal{V}_1$**: On any nonempty
+/-- **Proposition 5.2 (i) for $\mathcal{V}_1$**: On any nonempty
 connected open interval $U \subseteq \mathbb{R}$, there is no smooth unit-speed proper triharmonic
 curve $\gamma$ in `Sol` along which both $\|\mathcal{V}_1(\gamma(s))\|$ and
 $\langle \mathcal{V}_1(\gamma(s)), T(s) \rangle$ are constant. -/
@@ -732,7 +732,7 @@ theorem not_isProperTriharmonicCurveWithin_of_const_killingV1 {γ : ℝ → Sol}
       exact hhel.frameCoord3_solPrincipalNormal_eq_zero htri hs₀
     exact hN3_nonzero hN3_zero
 
-/-- **Proposition `\ref{Prop-general-helices}` (i) for $\mathcal{V}_2$**: On any nonempty
+/-- **Proposition 5.2 (i) for $\mathcal{V}_2$**: On any nonempty
 connected open interval $U \subseteq \mathbb{R}$, there is no smooth unit-speed proper triharmonic
 curve $\gamma$ in `Sol` along which both $\|\mathcal{V}_2(\gamma(s))\|$ and
 $\langle \mathcal{V}_2(\gamma(s)), T(s) \rangle$ are constant. -/
@@ -871,7 +871,7 @@ theorem not_isProperTriharmonicCurveWithin_of_const_killingV2 {γ : ℝ → Sol}
       exact hhel.frameCoord3_solPrincipalNormal_eq_zero htri hs₀
     exact hN3_nonzero hN3_zero
 
-/-! ### 4. Proposition `\ref{Prop-general-helices}` (ii):
+/-! ### 4. Proposition 5.2 (ii):
 integral curves of $\mathcal{V}_3/\sqrt{2}$ -/
 
 private lemma killingV3_canonicalHelixPlus (s : ℝ) :
@@ -916,7 +916,7 @@ private lemma killingV3_canonicalHelixMinus (s : ℝ) :
           = 1 / √2 * (exp (s / √2) * exp (-(s / √2))) := by ring
         _ = 1 / √2 := by rw [he2, mul_one]
 
-/-- **Proposition `\ref{Prop-general-helices}` (ii), norm of $\mathcal{V}_3$**: Along
+/-- **Proposition 5.2 (ii), norm of $\mathcal{V}_3$**: Along
 `canonicalHelixPlus`, $\|\mathcal{V}_3(\gamma_+(s))\| = \sqrt{2}$ identically. -/
 theorem norm_killingV3_canonicalHelixPlus (s : ℝ) :
     ‖killingV3 (canonicalHelixPlus s)‖ = √2 := by
@@ -1000,7 +1000,7 @@ private lemma isMIntegralCurve_of_curveVelocity_eq {γ : ℝ → Sol}
   rw [← hvel s, ← hclm]
   exact hmds.hasMFDerivAt
 
-/-- **Proposition `\ref{Prop-general-helices}` (ii), inner product with $T$**: Along
+/-- **Proposition 5.2 (ii), inner product with $T$**: Along
 `canonicalHelixPlus`, $\langle \mathcal{V}_3(\gamma_+(s)), T(s) \rangle = \sqrt{2}$ (hence
 the angle $\beta$ between $\mathcal{V}_3$ and $T$ vanishes identically). -/
 theorem inner_killingV3_canonicalHelixPlus (s : ℝ) :
@@ -1028,7 +1028,7 @@ theorem inner_killingV3_canonicalHelixPlus (s : ℝ) :
     _ = 2 / √2 := by rw [he1, he2]; ring
     _ = √2 := by field_simp [hne]; exact hsq.symm
 
-/-- **Proposition `\ref{Prop-general-helices}` (ii), integral curve property**:
+/-- **Proposition 5.2 (ii), integral curve property**:
 `canonicalHelixPlus` is a global integral curve of $\mathcal{V}_3 / \sqrt{2}$. -/
 theorem isMIntegralCurve_canonicalHelixPlus :
     IsMIntegralCurve canonicalHelixPlus ((1 / √2 : ℝ) • killingV3) :=
@@ -1060,7 +1060,7 @@ theorem isMIntegralCurve_canonicalHelixPlus :
       · simp only [frameCoord3_add, frameCoord3_smul, frameCoord3_e1, frameCoord3_e2,
           frameCoord3_e3, hdz, mul_one, mul_zero, add_zero, zero_add]
 
-/-- **Proposition `\ref{Prop-general-helices}` (ii)** for `canonicalHelixMinus`:
+/-- **Proposition 5.2 (ii)** for `canonicalHelixMinus`:
 $\|\mathcal{V}_3(\gamma_-(s))\| = \sqrt{2}$ identically. -/
 theorem norm_killingV3_canonicalHelixMinus (s : ℝ) :
     ‖killingV3 (canonicalHelixMinus s)‖ = √2 := by
@@ -1071,7 +1071,7 @@ theorem norm_killingV3_canonicalHelixMinus (s : ℝ) :
     ring
   nlinarith [norm_nonneg (killingV3 (canonicalHelixMinus s)), sqrt_nonneg 2]
 
-/-- **Proposition `\ref{Prop-general-helices}` (ii)** for `canonicalHelixMinus`:
+/-- **Proposition 5.2 (ii)** for `canonicalHelixMinus`:
 $\langle \mathcal{V}_3(\gamma_-(s)), T(s) \rangle = \sqrt{2}$ identically. -/
 theorem inner_killingV3_canonicalHelixMinus (s : ℝ) :
     ⟪killingV3 (canonicalHelixMinus s),
@@ -1098,7 +1098,7 @@ theorem inner_killingV3_canonicalHelixMinus (s : ℝ) :
     _ = 2 / √2 := by rw [he1, he2]; ring
     _ = √2 := by field_simp [hne]; exact hsq.symm
 
-/-- **Proposition `\ref{Prop-general-helices}` (ii)** for `canonicalHelixMinus`:
+/-- **Proposition 5.2 (ii)** for `canonicalHelixMinus`:
 `canonicalHelixMinus` is a global integral curve of $\mathcal{V}_3 / \sqrt{2}$. -/
 theorem isMIntegralCurve_canonicalHelixMinus :
     IsMIntegralCurve canonicalHelixMinus ((1 / √2 : ℝ) • killingV3) :=

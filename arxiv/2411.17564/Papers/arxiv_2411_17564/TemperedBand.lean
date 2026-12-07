@@ -24,7 +24,7 @@ import TauCeti.MeasureTheory.Function.L2Space
 # Tempered Diffusion Formulation, Stiffness Assembly, and Planar Interpolation Lemmas
 
 This module formalizes the tempered finite element formulation on a band submesh `\mathcal{B}`,
-discrete well-posedness, and the planar interpolation estimates of `arXiv:2411.17564v1`
+discrete well-posedness, and the planar interpolation estimates of `arXiv:2411.17564v2`
 (Sections 2.2 and 3.1, Lemmas 1–3) under standard Lean axioms:
 
 1. **Band submesh, tempered diffusion, and discrete well-posedness**: `bandSet`, `bulkMesh`,
@@ -44,7 +44,7 @@ discrete well-posedness, and the planar interpolation estimates of `arXiv:2411.1
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2411.17564v1`): Section 2.2
+* `main.tex` (`arXiv:2411.17564v2`): Section 2.2
   (`\eqref{eq:Ktilde_K}`, `\eqref{eq:def_D}`, `\eqref{eq:FEM_mod}`) and Section 3.1
   (`\label{lem:circum}`, `\label{lem:Max_angle_cond}`, `\label{lem:Young}`).
 

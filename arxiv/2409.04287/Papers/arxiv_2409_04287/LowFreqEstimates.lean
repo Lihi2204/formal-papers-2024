@@ -47,7 +47,7 @@ multipliers $\widehat{K_0^1}, \widehat{K_0^2}, \widehat{K_1^1}, \widehat{K_1^2}$
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2409.04287v1`), Section 3.2
+Corresponds to `main.tex` (`arXiv:2409.04287v2`), Section 3.2
 (`Lemma2.2`, `lemma2.3`, `lemma2.4`, `pro2.1`), formalized under standard Lean axioms.
 
 ## Formalization Notes

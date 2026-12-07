@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chaim Goodman-Strauss, "Remark on Pascal's
-   Triangle", arXiv:2405.13060 (v1), https://arxiv.org/abs/2405.13060. Original paper copyright
+   Triangle", arXiv:2405.13060 (v2), https://arxiv.org/abs/2405.13060. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 # Pascal's Triangle and Factorial Coordinates
 
 This module formalizes the first section of Chaim Goodman-Strauss, *Remark on Pascal's
-Triangle* (`arXiv:2405.13060v1`, `remarkonpascalstriangle.tex`, lines 43–123), defining the
+Triangle* (`arXiv:2405.13060v2`, `remarkonpascalstriangle.tex`, lines 43–123), defining the
 rational factorial entry `n! / (i! * j!)` at coordinates `(n, i, j)` with `n = i + j`, proving
 Pascal's recurrence (Theorem 1), and deducing by induction that every entry is an integer equal to
 the binomial coefficient `Nat.choose n i` (Theorem 2).

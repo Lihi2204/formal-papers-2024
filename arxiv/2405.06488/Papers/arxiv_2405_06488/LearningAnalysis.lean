@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julia Novo, Eduardo Terrés, "Can Neural
-   Networks learn Finite Elements?", arXiv:2405.06488 (v1), https://arxiv.org/abs/2405.06488.
+   Networks learn Finite Elements?", arXiv:2405.06488 (v2), https://arxiv.org/abs/2405.06488.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 # Learning-Regime Comparisons: Free-Hidden Nodal Blindness vs. Fixed-Hidden Recovery
 
 This module formalizes the mathematical comparison between the three training regimes studied in
-Section 3 of Novo and Terrés (`arXiv:2405.06488v1`), under standard Lean axioms:
+Section 3 of Novo and Terrés (`arXiv:2405.06488v2`), under standard Lean axioms:
 
 * **Nodal blindness and off-node spurious oscillations**: `galerkinCost`, `supgCost`, and
   `uniformSupgCost` depend solely on point evaluations at the partition nodes `x_0, ..., x_N`.
@@ -64,7 +64,7 @@ Section 3 of Novo and Terrés (`arXiv:2405.06488v1`), under standard Lean axioms
 
 ## Source correspondence
 
-From `NN_fem_v_final_3.tex` (`arXiv:2405.06488v1`):
+From `NN_fem_v_final_3.tex` (`arXiv:2405.06488v2`):
 * Section 3.1, Experiment 2 nodal blindness & off-node oscillations (lines 288, 297–308, 460–462):
   `galerkinCost_eq_of_eq_nodes`, `supgCost_eq_of_eq_nodes`, `hatBumpZeroOne`,
   `galerkinOscillatingParams`, `galerkinCost_evalMimicNet_galerkinOscillatingParams`,

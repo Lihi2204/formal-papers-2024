@@ -370,7 +370,7 @@ private theorem lemma_2_9_invariant (F : LocalGrowthRules) {n : ℕ} {μ : Young
             ⟨(YoungDiagram.mem_cells _).mp hμp, by simp only [i, Fin.val_succ]; omega⟩)
         rw [h1, h2, Finset.card_empty]
 
-/-- **Lemma 2.10 (`\label{lem:insertion algorithm}`, `L1058–1068`)**: running the iterative
+/-- **Lemma 2.10 (`L1058–1068`)**: running the iterative
 insertion algorithm `insertAlgoRun F T I n le_rfl` terminates with an empty insertion set `rem = 0`,
 final shape `(insertMultiset F T I).1.1`, and exact tableau `(insertMultiset F T I).2`. -/
 theorem lemma_2_9_insertion_algorithm (F : LocalGrowthRules) {n : ℕ} {μ : YoungDiagram}

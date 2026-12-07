@@ -1,16 +1,18 @@
 # Formalization of `arXiv:2402.06412` (`MARINA-P` & `M3`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of:
 Kaja Gruntkowska, Alexander Tyurin, and Peter Richtárik,
 *Improving the Worst-Case Bidirectional Communication Complexity for Nonconvex Distributed
-Optimization under Function Similarity*, `arXiv:2402.06412v1` (published 2024-02-09).
+Optimization under Function Similarity*, `arXiv:2402.06412v2` (published 2024-02-09).
 
 ## Source & Attribution
 
 - **Title**: *Improving the Worst-Case Bidirectional Communication Complexity for Nonconvex Distributed Optimization under Function Similarity*
 - **Author(s)**: Kaja Gruntkowska, Alexander Tyurin, Peter Richtárik
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2402.06412 (`arXiv:2402.06412v1`); arXiv math.OC
+- **Source**: https://arxiv.org/abs/2402.06412 (`arXiv:2402.06412v2`); arXiv math.OC
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Formalization License**: Apache License 2.0 (`Apache-2.0`; https://www.apache.org/licenses/LICENSE-2.0)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
@@ -137,7 +139,7 @@ and the newly added cyclic worker decomposition leaf
 
 This document records mathematical statement discrepancies identified between the compiled
 source preprint (`neurips_2024.tex`,
-`arXiv:2402.06412v1`) and the Lean 4 formalization in `Papers.arxiv_2402_06412`, together with
+`arXiv:2402.06412v2`) and the Lean 4 formalization in `Papers.arxiv_2402_06412`, together with
 formal counterexamples and repaired formulations proved under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 

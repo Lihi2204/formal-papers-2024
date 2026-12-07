@@ -26,7 +26,7 @@ import TauCeti.Analysis.Convex.Caratheodory
 This module supplies the piecewise-linear arc-length calculus, elementary 1D intermediate-value
 crossing helpers, exact integer-grid polygon simplicity / general-position / non-cocircularity
 verifiers, and the exact Jordan interior and convex-hull characterization of strictly convex CCW
-planar polygons used across our Case-2 refutations of Chhabra and Inkulu (`arXiv:2411.10043`,
+planar polygons used across our unconditional refutations of Chhabra and Inkulu (`arXiv:2411.10043`,
 `main.tex`).
 
 ## Main definitions

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lan V. Truong, "On Generalization Error
    Bounds for Transformers" ("On Generalisation Error Bounds for Transformers"),
-   arXiv:2410.11500 (IT2026_Transformerv6.tex; metadata v1),
+   arXiv:2410.11500v2 (IT2026_Transformerv6.tex),
    https://arxiv.org/abs/2410.11500. Original paper copyright (c) 2026 Lan V. Truong,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,7 +19,7 @@ public import Papers.arxiv_2410_11500.TransformerRademacher
 
 Formalization of the end-to-end high-probability PAC generalization bounds for single-layer
 single-head `[CLS]` Transformers and explicit intended-domain non-vacuity witnesses for
-Lan V. Truong, *"On Generalization Error Bounds for Transformers"* (`arXiv:2410.11500v1`,
+Lan V. Truong, *"On Generalization Error Bounds for Transformers"* (`arXiv:2410.11500v2`,
 `IT2026_Transformerv6.tex`), under standard Lean axioms:
 
 1. **Uncomposed `[CLS]` Transformer PAC generalization bound
@@ -44,14 +44,14 @@ Lan V. Truong, *"On Generalization Error Bounds for Transformers"* (`arXiv:2410.
 
 ## Main declarations
 
-- `Papers.«arxiv-2410.11500».transformer_pac_generalization_bound`
-- `Papers.«arxiv-2410.11500».transformer_loss_pac_generalization_bound`
-- `Papers.«arxiv-2410.11500».cor_18_pac_generalization_bound`
-- `Papers.«arxiv-2410.11500».cor_18b_pac_generalization_bound`
-- `Papers.«arxiv-2410.11500».cor_18_loss_pac_generalization_bound`
-- `Papers.«arxiv-2410.11500».cor_18b_loss_pac_generalization_bound`
-- `Papers.«arxiv-2410.11500».cor_18_nonvacuous_witness`
-- `Papers.«arxiv-2410.11500».cor_18b_nonvacuous_witness`
+- `Papers.arxiv_2410_11500.transformer_pac_generalization_bound`
+- `Papers.arxiv_2410_11500.transformer_loss_pac_generalization_bound`
+- `Papers.arxiv_2410_11500.cor_18_pac_generalization_bound`
+- `Papers.arxiv_2410_11500.cor_18b_pac_generalization_bound`
+- `Papers.arxiv_2410_11500.cor_18_loss_pac_generalization_bound`
+- `Papers.arxiv_2410_11500.cor_18b_loss_pac_generalization_bound`
+- `Papers.arxiv_2410_11500.cor_18_nonvacuous_witness`
+- `Papers.arxiv_2410_11500.cor_18b_nonvacuous_witness`
 
 ## Source correspondence
 
@@ -65,10 +65,9 @@ Lan V. Truong, *"On Generalization Error Bounds for Transformers"* (`arXiv:2410.
 
 ## Formalization Notes
 
-See `Papers/arxiv-2410.11500/README.md` (`## Formalization Notes`) for compiled-source
-discrepancies documented with counterexamples and sharp repaired statements (`thm:main1`,
-`lem:aux2`, `lem:aux2b`, `lem:small-epsilon-rank-entropyb`, and `thm:main` / `cor:18` /
-`cor:18b`).
+See `README.md` (`## Formalization Notes`) for compiled-source discrepancies documented with
+counterexamples and sharp repaired statements (`thm:main1`, `lem:aux2`, `lem:aux2b`,
+`lem:small-epsilon-rank-entropyb`, and `thm:main` / `cor:18` / `cor:18b`).
 -/
 
 public section

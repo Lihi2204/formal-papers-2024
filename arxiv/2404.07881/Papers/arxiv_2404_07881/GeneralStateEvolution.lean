@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chris Jones, Lucas Pesenti, "Fourier
-   Analysis of Iterative Algorithms", arXiv:2404.07881, https://arxiv.org/abs/2404.07881.
+   Analysis of Iterative Algorithms", arXiv:2404.07881v2, https://arxiv.org/abs/2404.07881.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -10,12 +10,13 @@ module
    authors is implied. See README.md.
 -/
 
+public import Mathlib.MeasureTheory.Function.ConvergenceInDistribution
 public import Papers.arxiv_2404_07881.GFOMStateEvolution
-public import Papers.arxiv_2404_07881.MethodOfMoments
+
+import Papers.arxiv_2404_07881.MethodOfMoments
 
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.MeasureTheory.Function.ConvergenceInDistribution
 import Mathlib.MeasureTheory.Integral.Pi
 
 /-!
@@ -23,7 +24,7 @@ import Mathlib.MeasureTheory.Integral.Pi
 
 Formalizes Theorem `thm:general-state-evolution` (Section 3.3, `results-statement.tex`, and
 Appendix C, `app-state-evolution.tex`) of Jones and Pesenti, *"Fourier Analysis of Iterative
-Algorithms"* (`arXiv:2404.07881`):
+Algorithms"* (`arXiv:2404.07881v2`):
 
 - `hasAsymptoticState_joint_moments_bound`: uniform $O(n^{-1/2})$ convergence of arbitrary joint
   moments of vector diagram expressions having asymptotic states.
@@ -464,7 +465,7 @@ theorem hasAsymptoticState_joint_moments_bound
   linarith [add_mul C₀ C_tele ((n : ℝ) ^ (-(1 / 2 : ℝ)))]
 
 private theorem gaussianExpect_rename_inl {n : ℕ} (idx : Fin n) (P : OmegaSpace) :
-    gaussianExpect (MvPolynomial.rename (fun σ ↦ Sum.inl (σ, idx)) P) = E_Omega P := by
+    gaussianExpect (MvPolynomial.rename (fun σ ↦ Sum.inl (σ, idx)) P) = eOmega P := by
   classical
   let ψ : ((OneBranchTree × Unit) ⊕ UnlabeledTree) →
       ((OneBranchTree × Fin n) ⊕ UnlabeledTree) :=
@@ -564,7 +565,7 @@ theorem hasAsymptoticState_asymptoticallyIndependentTraj
   have hsingle_bound : ∀ (d : ℕ) (hd : d ≤ q) (s : Fin d → Fin (t + 1)),
       ∃ Cd : ℝ, 0 ≤ Cd ∧ ∀ (n : ℕ), 1 ≤ n → ∀ idx : Fin n,
         |∫ ω, (∏ r : Fin d, x (s r) n (A n ω) idx) ∂P -
-          E_Omega (∏ r : Fin d, X (s r))| ≤
+          eOmega (∏ r : Fin d, X (s r))| ≤
           Cd * (n : ℝ) ^ (-(1 / 2 : ℝ)) := by
     intro d _ s
     obtain ⟨Cd, hCd_nn, hCd⟩ := hasAsymptoticState_joint_moments_bound hA (fun r ↦ hx (s r))
@@ -578,12 +579,12 @@ theorem hasAsymptoticState_asymptoticallyIndependentTraj
   let C_1 : ℝ := ∑ d : Fin (q + 1), ∑ s : Fin d.1 → Fin (t + 1),
     (Classical.choose (hsingle_bound d.1 (Nat.le_of_lt_succ d.2) s))
   let M_E : ℝ := 1 + ∑ d : Fin (q + 1), ∑ s : Fin d.1 → Fin (t + 1),
-    |E_Omega (∏ r : Fin d.1, X (s r))|
+    |eOmega (∏ r : Fin d.1, X (s r))|
   have hC1_nn : 0 ≤ C_1 := Finset.sum_nonneg fun d _ ↦ Finset.sum_nonneg fun s _ ↦
     (Classical.choose_spec (hsingle_bound d.1 (Nat.le_of_lt_succ d.2) s)).1
   have hME_ge1 : 1 ≤ M_E := by
     have : 0 ≤ ∑ d : Fin (q + 1), ∑ s : Fin d.1 → Fin (t + 1),
-        |E_Omega (∏ r : Fin d.1, X (s r))| :=
+        |eOmega (∏ r : Fin d.1, X (s r))| :=
       Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ abs_nonneg _
     linarith
   let C_tot : ℝ := C_joint + (q : ℝ) * (M_E + C_1) ^ q * C_1
@@ -630,7 +631,7 @@ theorem hasAsymptoticState_asymptoticallyIndependentTraj
       have hge_factor :
           gaussianExpect (∏ r : Fin q,
             MvPolynomial.rename (fun σ ↦ Sum.inl (σ, (seq r).1)) (X (seq r).2)) =
-          ∏ i ∈ S_coord, E_Omega (∏ s : Fin (t + 1), X s ^ k (i, s)) := by
+          ∏ i ∈ S_coord, eOmega (∏ s : Fin (t + 1), X s ^ k (i, s)) := by
         -- Group product over `Fin q` by coordinate `i ∈ S_coord`
         let emb (i : Fin n) : OneBranchTree → (OneBranchTree × Fin n) ⊕ UnlabeledTree :=
           fun σ ↦ Sum.inl (σ, i)
@@ -755,7 +756,7 @@ theorem hasAsymptoticState_asymptoticallyIndependentTraj
         refine Finset.prod_congr rfl fun i _ ↦ gaussianExpect_rename_inl i _
       -- Now combine joint-moment bound with per-coordinate product-difference bound!
       have h1 : |∫ ω, (k.prod fun p m ↦ x p.2 n (A n ω) p.1 ^ m) ∂P -
-          ∏ i ∈ S_coord, E_Omega (∏ s : Fin (t + 1), X s ^ k (i, s))| ≤
+          ∏ i ∈ S_coord, eOmega (∏ s : Fin (t + 1), X s ^ k (i, s))| ≤
           C_joint * (n : ℝ) ^ (-(1 / 2 : ℝ)) := by
         simp_rw [hprod_eq]
         rw [← hge_factor]
@@ -764,9 +765,9 @@ theorem hasAsymptoticState_asymptoticallyIndependentTraj
         exact Finset.single_le_sum (fun s _ ↦ hCs_nn s) (Finset.mem_univ _)
       have h2_each : ∀ i ∈ S_coord,
           |∫ ω, (∏ s : Fin (t + 1), x s n (A n ω) i ^ k (i, s)) ∂P -
-            E_Omega (∏ s : Fin (t + 1), X s ^ k (i, s))| ≤
+            eOmega (∏ s : Fin (t + 1), X s ^ k (i, s))| ≤
             C_1 * (n : ℝ) ^ (-(1 / 2 : ℝ)) ∧
-          |E_Omega (∏ s : Fin (t + 1), X s ^ k (i, s))| ≤ M_E := by
+          |eOmega (∏ s : Fin (t + 1), X s ^ k (i, s))| ≤ M_E := by
         intro i hi
         let d_i : ℕ := ∑ s : Fin (t + 1), k (i, s)
         have hdi_le : d_i ≤ q := by
@@ -827,13 +828,13 @@ theorem hasAsymptoticState_asymptoticallyIndependentTraj
               (Finset.mem_univ (⟨d_i, Nat.lt_succ_of_le hdi_le⟩ : Fin (q + 1)))
           exact h1.trans h2
         · rw [hprod_si_X]
-          have h1 : |E_Omega (∏ r : Fin d_i, X (si r))| ≤
-              ∑ s : Fin d_i → Fin (t + 1), |E_Omega (∏ r : Fin d_i, X (s r))| :=
+          have h1 : |eOmega (∏ r : Fin d_i, X (si r))| ≤
+              ∑ s : Fin d_i → Fin (t + 1), |eOmega (∏ r : Fin d_i, X (s r))| :=
             Finset.single_le_sum
-              (f := fun s : Fin d_i → Fin (t + 1) ↦ |E_Omega (∏ r : Fin d_i, X (s r))|)
+              (f := fun s : Fin d_i → Fin (t + 1) ↦ |eOmega (∏ r : Fin d_i, X (s r))|)
               (fun _ _ ↦ abs_nonneg _) (Finset.mem_univ si)
           let g : Fin (q + 1) → ℝ := fun d ↦
-            ∑ s : Fin d.1 → Fin (t + 1), |E_Omega (∏ r : Fin d.1, X (s r))|
+            ∑ s : Fin d.1 → Fin (t + 1), |eOmega (∏ r : Fin d.1, X (s r))|
           have h2 : g ⟨d_i, Nat.lt_succ_of_le hdi_le⟩ ≤ ∑ d : Fin (q + 1), g d :=
             Finset.single_le_sum (f := g) (fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ abs_nonneg _)
               (Finset.mem_univ (⟨d_i, Nat.lt_succ_of_le hdi_le⟩ : Fin (q + 1)))
@@ -888,22 +889,22 @@ theorem hasAsymptoticState_asymptoticallyIndependentTraj
         have h1 : (1 : ℝ) ≤ (n : ℝ) := Nat.one_le_cast.mpr hn
         exact Real.rpow_le_one_of_one_le_of_nonpos h1 (by norm_num)
       have h2 := hprod_diff S_coord
-        (fun i ↦ E_Omega (∏ s : Fin (t + 1), X s ^ k (i, s)))
+        (fun i ↦ eOmega (∏ s : Fin (t + 1), X s ^ k (i, s)))
         (fun i ↦ ∫ ω, (∏ s : Fin (t + 1), x s n (A n ω) i ^ k (i, s)) ∂P)
         (M_E + C_1) (C_1 * (n : ℝ) ^ (-(1 / 2 : ℝ))) (by positivity)
         (mul_nonneg hC1_nn (Real.rpow_nonneg (Nat.cast_nonneg n) _))
         (fun i hi ↦ by
           obtain ⟨hdiff_i, hE_i⟩ := h2_each i hi
           have hdiff_i1 : |∫ ω, (∏ s : Fin (t + 1), x s n (A n ω) i ^ k (i, s)) ∂P -
-              E_Omega (∏ s : Fin (t + 1), X s ^ k (i, s))| ≤ C_1 :=
+              eOmega (∏ s : Fin (t + 1), X s ^ k (i, s))| ≤ C_1 :=
             hdiff_i.trans (by nlinarith)
           refine ⟨by linarith, ?_, by rwa [abs_sub_comm]⟩
           have htri := abs_sub_abs_le_abs_sub
             (∫ ω, (∏ s : Fin (t + 1), x s n (A n ω) i ^ k (i, s)) ∂P)
-            (E_Omega (∏ s : Fin (t + 1), X s ^ k (i, s)))
+            (eOmega (∏ s : Fin (t + 1), X s ^ k (i, s)))
           linarith)
       have hB_ge1 : 1 ≤ M_E + C_1 := by linarith
-      have h2' : |∏ i ∈ S_coord, E_Omega (∏ s : Fin (t + 1), X s ^ k (i, s)) -
+      have h2' : |∏ i ∈ S_coord, eOmega (∏ s : Fin (t + 1), X s ^ k (i, s)) -
           ∏ i ∈ S_coord, ∫ ω, (∏ s : Fin (t + 1), x s n (A n ω) i ^ k (i, s)) ∂P| ≤
           ((q : ℝ) * (M_E + C_1) ^ q * C_1) * (n : ℝ) ^ (-(1 / 2 : ℝ)) := by
         refine h2.trans ?_
@@ -918,7 +919,7 @@ theorem hasAsymptoticState_asymptoticallyIndependentTraj
         linarith
       have htri := abs_sub_le
         (∫ ω, (k.prod fun p m ↦ x p.2 n (A n ω) p.1 ^ m) ∂P)
-        (∏ i ∈ S_coord, E_Omega (∏ s : Fin (t + 1), X s ^ k (i, s)))
+        (∏ i ∈ S_coord, eOmega (∏ s : Fin (t + 1), X s ^ k (i, s)))
         (∏ i ∈ S_coord, ∫ ω, (∏ s : Fin (t + 1), x s n (A n ω) i ^ k (i, s)) ∂P)
       have hprod_S : (∏ i ∈ S_coord, ∫ ω, (∏ s : Fin (t + 1), x s n (A n ω) i ^ k (i, s)) ∂P) =
           ∏ i ∈ @Finset.image _ _ (Classical.decEq ((fun n ↦ Fin n) n)) Prod.fst k.support,
@@ -1108,7 +1109,7 @@ theorem hasAsymptoticState_tendstoInDistribution
       let Xseq : Fin Q → OmegaSpace := fun j ↦ MvPolynomial.X (eS (list_q.get j)).1
       obtain ⟨C, hC_nn, hC⟩ := hasAsymptoticState_treeEval_joint_moments_bound hA Xseq
       have hlim_eq : ∫ z : Fin S.card → ℝ, (∏ r : Fin S.card, z r ^ q r) ∂μG =
-          E_Omega (∏ r : Fin S.card, (MvPolynomial.X (eS r).1 : OmegaSpace) ^ q r) := by
+          eOmega (∏ r : Fin S.card, (MvPolynomial.X (eS r).1 : OmegaSpace) ^ q r) := by
         let Pq : OmegaSpace := ∏ r : Fin S.card, (MvPolynomial.X (eS r).1 : OmegaSpace) ^ q r
         have hvars : Pq.vars ⊆ S := by
           have hsub : Pq.vars ⊆ Finset.univ.biUnion fun r : Fin S.card ↦
@@ -1167,7 +1168,7 @@ theorem hasAsymptoticState_tendstoInDistribution
         rw [← ZInf_oneBranch, treeEval_ZInf]; rfl
       have hRHS : gaussianExpect
           (∏ j : Fin Q, MvPolynomial.rename (fun σ ↦ Sum.inl (σ, idx n hn1)) (Xseq j)) =
-          E_Omega (∏ r : Fin S.card, (MvPolynomial.X (eS r).1 : OmegaSpace) ^ q r) := by
+          eOmega (∏ r : Fin S.card, (MvPolynomial.X (eS r).1 : OmegaSpace) ^ q r) := by
         have hprod_X : (∏ j : Fin Q, Xseq j) =
             ∏ r : Fin S.card, (MvPolynomial.X (eS r).1 : OmegaSpace) ^ q r :=
           finset_prod_pow_eq_flatMap_prod Finset.univ q
@@ -1395,7 +1396,7 @@ private theorem gfom_empiricalExpectation_approxOTildeHalf
       (fun n ω ↦ (n : ℝ)⁻¹ * ∑ i : Fin n,
         MvPolynomial.aeval (fun s : Fin (t + 1) ↦ gfomIter prog s.1 n (A n ω) i) f)
       (fun _ _ ↦
-        E_Omega (MvPolynomial.aeval (fun s : Fin (t + 1) ↦ gfomAsymptoticState prog s.1) f)) :=
+        eOmega (MvPolynomial.aeval (fun s : Fin (t + 1) ↦ gfomAsymptoticState prog s.1) f)) :=
   @empiricalExpectation_approxOTildeHalf Ω _ P μ μ₀ A hA
     (fun n M i ↦ MvPolynomial.aeval (fun s : Fin (t + 1) ↦ gfomIter prog s.1 n M i) f)
     (MvPolynomial.aeval (fun s : Fin (t + 1) ↦ gfomAsymptoticState prog s.1) f)
@@ -1432,7 +1433,7 @@ theorem general_state_evolution
       ScalarApproxOTildeHalf P
         (fun n ω ↦ (n : ℝ)⁻¹ * ∑ i : Fin n,
           MvPolynomial.aeval (fun s : Fin (t + 1) ↦ gfomIter prog s.1 n (A n ω) i) f)
-        (fun _ _ ↦ E_Omega (MvPolynomial.aeval X f))) ∧
+        (fun _ _ ↦ eOmega (MvPolynomial.aeval X f))) ∧
     (∀ s : Fin (t + 1), HasAsymptoticState (gfomIter prog s.1) (X s)) := by
   intro X S μS Z_lim
   let x : Fin (t + 1) → ∀ n : ℕ, Matrix (Fin n) (Fin n) ℝ → Fin n → ℝ :=

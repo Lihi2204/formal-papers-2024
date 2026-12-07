@@ -34,6 +34,8 @@ active-support lower bounds under standard Lean axioms.
   `fInj_nonneg_of_fRp3_pos_unit`, `fInj_nonneg_of_fRp3_pos`,
   `threshold_le_activeSupportCard_of_fRp3_pos`: Section 3.1.1, Lemma 2 (`lemma:lemma1`,
   L1642–1666, Equations `(eq:3layta10)`–`(eq:3layta11a0)`).
+- `reluNet_smul_of_nonneg`, `reluNet_zero_input`: Positive homogeneity and zero-input invariance of
+  multi-layer ReLU networks (Section 2, `(eq:ex1a2)`).
 - `fRpMulti_two_eq_fRp2`, `fRpMulti_three_eq_fRp3`, `fInj_nonneg_of_fRpMulti_pos_unit`,
   `fInj_nonneg_of_fRpMulti_pos`, `threshold_le_activeSupportCard_of_fRpMulti_pos`: General
   `L`-layer algebraic injectivity representation (Section 3.2).
@@ -41,7 +43,7 @@ active-support lower bounds under standard Lean axioms.
 ## Formalization Notes
 
 Operator-norm ball regularizations `fRp2Ball`, `fRd2Ball`, `fRdLifted2AtRBall`, `fRp3Ball`, and
-`fRd3Ball` ensure finite lower bounds on the outer infima; see `Papers/arxiv_2412_19677/README.md`.
+`fRd3Ball` ensure finite lower bounds on the outer infima; see `README.md`.
 -/
 
 open Filter MeasureTheory ProbabilityTheory TauCeti.Probability

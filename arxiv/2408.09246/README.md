@@ -1,5 +1,7 @@
 # Time Efficient Rate Feedback Tracking Controller with Slew Rate and Control Constraint (`arXiv:2408.09246v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, kinematic derivations, Lyapunov stability analysis, constrained rate-profile synthesis, cubic third-segment inversion, and torque command generation from Seungyeop Han, Byeong-Un Jo, and Koki Ho, *Time Efficient Rate Feedback Tracking Controller with Slew Rate and Control Constraint* (`arXiv:2408.09246v1`), inside `namespace Papers.arxiv_2408_09246` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

@@ -1,5 +1,7 @@
 # 5' -> 3' Watson-Crick Automata accepting Necklaces (`arXiv:2409.06976v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Benedek Nagy, *"5' -> 3' Watson-Crick Automata accepting
 Necklaces"* (`arXiv:2409.06976v1`, DOI: `https://doi.org/10.4204/EPTCS.407.12`).
 

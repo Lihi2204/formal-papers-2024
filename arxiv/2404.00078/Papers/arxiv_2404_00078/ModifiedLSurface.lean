@@ -18,14 +18,14 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 
 /-!
-# Section 4 Modified L-Surface: Case-1 Disproof of `(4.1)`, Sharp Repair, and Per-Square Areas
+# Section 4 Modified L-Surface: Disproof of Literal `(4.1)`, Sharp Repair, and Per-Square Areas
 
 This module formalizes the modified 3-square L-surface (`paper-ids-bcy.tex:1581–1816`) of
 `arXiv:2404.00078` (*Irreversible and dissipative systems*, J. Beck, W. W. L. Chen, Y. Yang) on
 `Dynamics.lShapeRegion` (`{(0, 0), (1, 0), (0, 1)}`) with vertical one-sided barrier `B = [0, b)`
 on the right vertical edge of `(0, 0)` jumping back to `(0, 0)`:
 
-1. **Case-1 Disproofs & Non-Vacuity for Literal Equation `(4.1)` (`paper-ids-bcy.tex:1637`)**:
+1. **Disproofs & Non-Vacuity for Literal Equation `(4.1)` (`paper-ids-bcy.tex:1637`)**:
    - `modLSystem_eq41_nonvacuous`: exhibits `α = 1 / √2 ∈ (2/3, 3/4)` (`Irrational α`) and
      `b = 1 / 20 ∈ (0, 2 * α - 1)` satisfying all standing and literal `(4.1)` hypotheses.
    - `modLSystem_eq41_disproof_eq42`: whenever `2/3 < α < 3/4` and `0 < b < 3 * α - 2` (so literal
@@ -202,9 +202,9 @@ lemma modLSeg4_eq_union {α : ℝ} (hα_gt : 2 / 3 < α) (hα_lt : α < 3 / 4) :
 
 end CarrierAndSegments
 
-/-! ### Case-1 Disproofs and Non-Vacuity under Literal Equation `(4.1)` -/
+/-! ### Disproofs and Non-Vacuity under Literal Equation `(4.1)` -/
 
-section Case1Disproofs
+section LiteralEq41Disproofs
 
 lemma inv_sqrt_two_enclosure :
     707106 / 1000000 < (1 : ℝ) / Real.sqrt 2 ∧ (1 : ℝ) / Real.sqrt 2 < 707107 / 1000000 ∧
@@ -233,7 +233,7 @@ theorem modLSystem_eq41_nonvacuous :
   refine ⟨1 / Real.sqrt 2, 1 / 20, by norm_num, by norm_num, by linarith, by linarith, hirr,
     by norm_num, by linarith, modLSystem_openBarrierSet_nonempty (by norm_num) (by norm_num)⟩
 
-/-- **Case-1 Disproof of Equation `(4.2)` under Literal `(4.1)` (`paper-ids-bcy.tex:1637, 1722`)**:
+/-- **Disproof of Equation `(4.2)` under Literal `(4.1)` (`paper-ids-bcy.tex:1637, 1722`)**:
 for every slope `2 / 3 < α < 3 / 4` and every barrier height `0 < b < 3 * α - 2` (all of which
 satisfy the printed bound `0 < b < 2 * α - 1` of `(4.1)` since `3 * α - 2 < 2 * α - 1`), the fifth
 subsegment equation `T_α(L_{2, 3}) = L_{1, 1}` of `(4.2)` is false because points near the top of
@@ -319,7 +319,7 @@ lemma modL_not_AB_of_ge {b : ℝ} (hb0 : 0 < b) (hb1 : b < 1)
   have hyB : q.2 ∈ Ico 0 b := (mem_edgeSetAB_iff.mp hm).2
   linarith [h.2.1, hyB.2]
 
-/-- **Case-1 Disproof of Area Claims under Literal `(4.1)` (`paper-ids-bcy.tex:1637, 1656, 1799`)**:
+/-- **Disproof of Area Claims under Literal `(4.1)` (`paper-ids-bcy.tex:1637, 1656, 1799`)**:
 at the paper's slope `α = 1 / √2 ∈ (2/3, 3/4)` (`Irrational α`) and barrier height
 `b = 1 / 20 ∈ (0, 2 * α - 1)` (satisfying all standing and literal `(4.1)` hypotheses), the
 modified L-surface has `phaseMeasure (recurrentSet α) = 1 ≠ 2` and
@@ -509,7 +509,7 @@ theorem modLSystem_eq41_disproof_areas :
   exact ⟨by linarith, by linarith, hα_irr, hb0, by linarith, hm_eq,
     by rw [hm_eq]; norm_num, htr_eq2, by rw [htr_eq2]; norm_num⟩
 
-end Case1Disproofs
+end LiteralEq41Disproofs
 
 /-! ### Sharp Repaired Theorems (`3 * α - 2 ≤ b < 2 * α - 1`) -/
 

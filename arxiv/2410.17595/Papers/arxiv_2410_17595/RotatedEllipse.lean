@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Florian J. Hindenlang, Gabriel G. Plunk,
    Omar Maj, "Computing MHD equilibria of stellarators with a flexible coordinate frame",
-   arXiv:2410.17595 (v1), https://arxiv.org/abs/2410.17595v1. Original paper copyright (c) 2024
+   arXiv:2410.17595 (v3), https://arxiv.org/abs/2410.17595v3. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 # Centered Rotated Ellipse Representation and Parameter Recovery
 
 Formalization of Appendix B (`\label{app:ellipse}`, Figure `\label{fig:rotated_ellipse}`) of
-Hindenlang, Plunk, and Maj (`arXiv:2410.17595v1`) under standard Lean axioms:
+Hindenlang, Plunk, and Maj (`arXiv:2410.17595v3`) under standard Lean axioms:
 
 1. **Geometric and first-harmonic Fourier representations**:
    - `rotEllipse`: centered rotated ellipse $(X^1(\vartheta), X^2(\vartheta))$ with semi-axes

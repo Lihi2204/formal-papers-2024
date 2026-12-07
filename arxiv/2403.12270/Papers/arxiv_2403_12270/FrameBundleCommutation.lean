@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marc Basquens, Antonio Lasanta, Emanuel
    Mompó, Valle Varo, Eduardo J. S. Villaseñor, "Spacetime symmetries and geometric diffusion",
-   arXiv:2403.12270 (v1), https://arxiv.org/abs/2403.12270, DOI:
+   arXiv:2403.12270 (v2), https://arxiv.org/abs/2403.12270, DOI:
    https://doi.org/10.1088/1751-8121/ad5a57. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,19 +22,19 @@ import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita.Non
 # Commutation of Complete Lifts and Symmetric Fokker–Planck Solutions on `SO⁺(M)`
 
 This module formalizes Proposition 3, Corollary 4, and Proposition 5 of Section 2.3
-(`\label{lemma:commutation}` through `\label{fp_om_symmetry}`) of Basquens, Lasanta, Mompó,
-Varo, and Villaseñor (`arXiv:2403.12270v1`, *Spacetime symmetries and geometric diffusion*):
+(`main.tex:319–361`, Eq. (6)) of Basquens, Lasanta, Mompó, Varo, and Villaseñor
+(`arXiv:2403.12270v2`, *Spacetime symmetries and geometric diffusion*):
 
-1. **Proposition 3 (`\label{lemma:commutation}`)**:
+1. **Proposition 3 (`main.tex:319–322`)**:
    Commutation `[V_i, ξ^c] = 0` (`commutator_boostVec_killingCompleteLift`),
    `[V_{ij}, ξ^c] = 0` (`commutator_rotationVec_killingCompleteLift`), and `[H_I, ξ^c] = 0`
    (`commutator_frameBasicBasisVec_killingCompleteLift`) for every Killing vector field `ξ`,
    proved from `𝓛_ξ g = 0 ⇒ 𝓛_ξ Γ = 0`.
-2. **Corollary 4 (`\label{corollary}`)**:
+2. **Corollary 4 (`main.tex:340–343`)**:
    Commutation of `ξ^c` with second-order operators `λ(X_{IJ})²`, `V_i²`, `V_{ij}²`
    (`commutator_killingCompleteLift_fundamentalSq`), and the quadratic Casimir operator `𝒞`
    (`commutator_killingCompleteLift_casimir`).
-3. **Proposition 5 (`\label{fpsymm}`, `\label{fp_om_symmetry}`)**:
+3. **Proposition 5 (`main.tex:355–361`, Eq. (6))**:
    Characterization of symmetric Fokker–Planck solutions (`IsSymmetricFrameFPSolution`) and
    proof that `𝓛_{ξ^c}` preserves both the frame Fokker–Planck equation
    (`preserves_frameFokkerPlanck_of_symmetric`) and the Casimir equation
@@ -54,13 +54,13 @@ Varo, and Villaseñor (`arXiv:2403.12270v1`, *Spacetime symmetries and geometric
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2403.12270v1`, Section 2.3):
-  - Proposition 3 (`\label{lemma:commutation}`): `commutator_boostVec_killingCompleteLift`,
+* `main.tex` (`arXiv:2403.12270v2`, Section 2.3):
+  - Proposition 3 (`main.tex:319–322`): `commutator_boostVec_killingCompleteLift`,
     `commutator_rotationVec_killingCompleteLift`,
     `commutator_frameBasicBasisVec_killingCompleteLift`.
-  - Corollary 4 (`\label{corollary}`): `commutator_killingCompleteLift_fundamentalSq`,
+  - Corollary 4 (`main.tex:340–343`): `commutator_killingCompleteLift_fundamentalSq`,
     `commutator_killingCompleteLift_casimir`.
-  - Proposition 5 (`\label{fpsymm}`, `\label{fp_om_symmetry}`): `IsSymmetricFrameFPSolution`,
+  - Proposition 5 (`main.tex:355–361`, Eq. (6)): `IsSymmetricFrameFPSolution`,
     `preserves_frameFokkerPlanck_of_symmetric`, `preserves_frameCasimirEq_of_symmetric`.
 -/
 
@@ -84,8 +84,7 @@ variable {n : ℕ}
   {hg : IsLorentzianMetric n g} {τ_or : TimeOrientation g}
   {o : TauCeti.Manifold.Orientation I M (Fin (1 + n))}
 
-/-- **Horizontal Lie bracket vanishing (`[H_v, ξ^c] = 0`, Proposition 3
-`\label{lemma:commutation}`)**:
+/-- **Horizontal Lie bracket vanishing (`[H_v, ξ^c] = 0`, Proposition 3, `main.tex:319–322`)**:
 In local frame coordinates around `x₀`, the Lie bracket of the basic horizontal vector field `H_v`
 and the complete lift `ξ^c` of a smooth Killing vector field `ξ` vanishes identically at every
 interior chart point. -/
@@ -409,8 +408,7 @@ private lemma contDiffAt_chartFundamentalVec
     ContDiffAt ℝ ∞ (chartFundamentalVec (E := E) Y) q :=
   contDiffAt_const.prodMk (contDiffAt_snd.clm_comp contDiffAt_const)
 
-/-- **Proposition 3 (`\label{lemma:commutation}`, Commutation with fundamental vector fields
-`λ(Y)`)**:
+/-- **Proposition 3 (`main.tex:319–322`, Commutation with fundamental vector fields `λ(Y)`)**:
 For any vector field `ξ` whose chart representation is differentiable at `u` and any `C²` function
 `F`, `[λ(Y), ξ^c](F)(u) = 0` on `SO⁺(M)` (in particular for `V_i` and `V_{ij}`). -/
 theorem commutator_fundamentalVec_killingCompleteLift
@@ -438,7 +436,7 @@ theorem commutator_fundamentalVec_killingCompleteLift
   rw [chartFrameDeriv_comm_sub hF hW1 hW2,
     chartFrameBracket_fundamental_killingCompleteLift g u.1 Y ξ hX hL, map_zero]
 
-/-- **Proposition 3 (`\label{lemma:commutation}`, Commutation with boost fields `V_i`)**:
+/-- **Proposition 3 (`main.tex:319–322`, Commutation with boost fields `V_i`)**:
 For every Killing vector field `ξ`, `[V_i, ξ^c] = 0` on `SO⁺(M)`. -/
 theorem commutator_boostVec_killingCompleteLift
     (g : ContMDiffNondegenerateMetric (I := I) (M := M))
@@ -459,7 +457,7 @@ theorem commutator_boostVec_killingCompleteLift
   commutator_fundamentalVec_killingCompleteLift g ξ
     (lorentzGenerator n 0 (Fin.natAdd 1 i)) F u hF hX hL
 
-/-- **Proposition 3 (`\label{lemma:commutation}`, Commutation with rotation fields `V_{ij}`)**:
+/-- **Proposition 3 (`main.tex:319–322`, Commutation with rotation fields `V_{ij}`)**:
 For every Killing vector field `ξ`, `[V_{ij}, ξ^c] = 0` on `SO⁺(M)`. -/
 theorem commutator_rotationVec_killingCompleteLift
     (g : ContMDiffNondegenerateMetric (I := I) (M := M))
@@ -482,8 +480,7 @@ theorem commutator_rotationVec_killingCompleteLift
   commutator_fundamentalVec_killingCompleteLift g ξ
     (lorentzGenerator n (Fin.natAdd 1 i) (Fin.natAdd 1 j)) F u hF hX hL
 
-/-- **Proposition 3 (`\label{lemma:commutation}`, Commutation with basic horizontal fields
-`H_I`)**:
+/-- **Proposition 3 (`main.tex:319–322`, Commutation with basic horizontal fields `H_I`)**:
 For every smooth Killing vector field `ξ` (`𝓛_ξ g = 0`, hence `𝓛_ξ Γ = 0`), `[H_I, ξ^c] = 0` on
 `SO⁺(M)`. -/
 theorem commutator_frameBasicBasisVec_killingCompleteLift
@@ -523,7 +520,7 @@ theorem commutator_frameBasicBasisVec_killingCompleteLift
     chartFrameBracket_basic_killingCompleteLift g hξ_kill hξ_smooth u.1 (Pi.single I₀ 1) hz₀ hint,
     map_zero]
 
-/-- **Corollary 4 (`\label{corollary}`, Commutation with `λ(X_{IJ})²`)**:
+/-- **Corollary 4 (`main.tex:340–343`, Commutation with `λ(X_{IJ})²`)**:
 Because `ξ^c` commutes with `λ(Y)`, `ξ^c` commutes with `λ(Y)²` (and in particular with `V_i²`
 and `V_{ij}²`). -/
 theorem commutator_killingCompleteLift_fundamentalSq
@@ -614,7 +611,7 @@ private lemma differentiableAt_chartFundamentalSq
   exact ((h1.fderiv_right (m := 1) le_rfl).clm_apply
     (hW1_cd.of_le (by simp))).differentiableAt one_ne_zero
 
-/-- **Corollary 4 (`\label{corollary}`, Commutation with the quadratic Casimir `𝒞`)**:
+/-- **Corollary 4 (`main.tex:340–343`, Commutation with the quadratic Casimir `𝒞`)**:
 Because `ξ^c` commutes with every `λ(X_{IJ})²` (`0 ≤ I < J ≤ n`), `ξ^c` commutes with the
 quadratic Casimir operator `𝒞` in local frame coordinates. -/
 theorem commutator_killingCompleteLift_casimir
@@ -645,17 +642,19 @@ theorem commutator_killingCompleteLift_casimir
   rw [chartFrameDeriv_const_smul _ _ (differentiableAt_chartFundamentalSq _ hF),
     commutator_killingCompleteLift_fundamentalSq g ξ _ F u hF hX hL]
 
-/-- **Proposition 5 (`\label{fpsymm}` & `\label{fp_om_symmetry}`)**:
-A smooth function `F` on `SO⁺(M)` is a symmetric solution to the Fokker–Planck equation
-with respect to a family `𝒦` of Killing vector fields if it satisfies both
-`(H_0 - (σ² / 2) ∑_{i=1}^n V_i²) F = 0` and `𝓛_{ξ^c} F = 0` for all `ξ ∈ 𝒦`. -/
+/-- **Proposition 5 (Eq. (6), `main.tex:355–361`)**:
+A smooth function `F` on `SO⁺(M)` is a symmetric solution to the Fokker–Planck equation if it
+satisfies both `(H_0 - (σ² / 2) ∑_{i=1}^n V_i²) F = 0` and `𝓛_{ξ^c} F = 0` for every Killing
+vector field `ξ` of `(M, g)`. -/
 def IsSymmetricFrameFPSolution
     (g : ContMDiffNondegenerateMetric (I := I) (M := M))
-    (σ : ℝ) (𝒦 : Set (∀ x : M, TangentSpace I x))
+    (σ : ℝ)
     (F : (Σ x : M, AmbientFrameMap n I M x) → ℝ) : Prop :=
   SatisfiesFrameFokkerPlanck (hg := hg) (τ_or := τ_or) (o := o) σ F ∧
-    ∀ ξ ∈ 𝒦, ∀ u : RestrictedFrameBundle hg τ_or o,
-      killingCompleteLiftAmbientDeriv g ξ F (toAmbientFrame u) = 0
+    ∀ ξ : ∀ x : M, TangentSpace I x,
+      g.IsKillingField g.leviCivitaConnection ξ →
+      ∀ u : RestrictedFrameBundle hg τ_or o,
+        killingCompleteLiftAmbientDeriv g ξ F (toAmbientFrame u) = 0
 
 /-- **Remark after Proposition 5**: when `ξ` is a smooth Killing field and `𝓛_{ξ^c} F = 0` in a
 neighborhood of `u`, commutativity `[H_0, ξ^c] = 0` and `[V_i², ξ^c] = 0` implies

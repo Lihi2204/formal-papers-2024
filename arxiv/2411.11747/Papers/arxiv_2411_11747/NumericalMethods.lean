@@ -55,7 +55,7 @@ From `main.tex` (`arXiv:2411.11747v1`), Section 6:
 * Odd-moment and reflection integral identities: `gaussianWeight_inv_mul_const_smul_id`,
   `gaussianWeight_inv_mul_add_eq_neg_sub`.
 * Central- and forward-difference Monte Carlo zero-order estimators and unbiasedness
-  (`\eqref{eqn:zero_order_grad_estimate}`): `zeroOrderCentralDiff`, `zeroOrderForwardDiff`,
+  (Eq. (30), `main.tex:695`): `zeroOrderCentralDiff`, `zeroOrderForwardDiff`,
   `mcZeroOrderGrad`, `mcZeroOrderGradStdNormal`, and the single-sample and `N`-sample unbiasedness
   theorems.
 
@@ -301,11 +301,15 @@ private lemma integrable_stdGaussian_of_gaussianWeight {F : Type*} [NormedAddCom
       (stdGaussian (EuclideanSpace ℝ (Fin d))) := by
   have hmap : gaussianWeightMeasure d =
       (stdGaussian (EuclideanSpace ℝ (Fin d))).map (fun z : EuclideanSpace ℝ (Fin d) ↦
-        (Real.sqrt 2)⁻¹ • z) := (map_invSqrtTwo_stdGaussian d).symm
+        (Real.sqrt 2)⁻¹ • z) := by
+    rw [gaussianWeightMeasure_def, ← map_invSqrtTwo_stdGaussian d]
+  have hwd : gaussianWeightMeasure d ≪ volume := by
+    rw [gaussianWeightMeasure_def]
+    exact withDensity_absolutelyContinuous _ _
   have hae : AEStronglyMeasurable g
       ((stdGaussian (EuclideanSpace ℝ (Fin d))).map (fun z : EuclideanSpace ℝ (Fin d) ↦
         (Real.sqrt 2)⁻¹ • z)) :=
-    hmap ▸ hg_meas.mono_ac (withDensity_absolutelyContinuous _ _)
+    hmap ▸ hg_meas.mono_ac hwd
   exact (integrable_map_measure hae (by fun_prop)).1 (hmap ▸ hg_int)
 
 private lemma forwardDiff_smul_eq_sub (S : Matrix (Fin d) (Fin d) ℝ)

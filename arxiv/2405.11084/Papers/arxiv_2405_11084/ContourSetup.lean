@@ -10,17 +10,18 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
+public import PaperLib.NumberTheory.ExplicitPrimeAbundancy.DivisorMeanValue
 public import PaperLib.NumberTheory.ExplicitPrimeAbundancy.ZetaLogDeriv
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-public import Papers.arxiv_2405_11084.ChiFactorAsymptotics
 public import Papers.arxiv_2405_11084.DirichletCoeffs
 
 import PaperLib.Analysis.Contour.HigherOrderPole
 import Mathlib.Analysis.PSeries
 import Mathlib.Analysis.Real.Pi.Bounds
-import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Papers.arxiv_2405_11084.ChiFactorAsymptotics
 import TauCeti.Analysis.Contour.Curve.Rectangle
 import TauCeti.Analysis.Contour.Residue.Cycle
 import TauCeti.Analysis.Contour.Residue.LogDeriv
@@ -36,12 +37,12 @@ This module formalizes Section 3.1 and the first part of Section 3.2 of W. D. Ba
    `deltaSpan` ($\Delta = T_2 - T_1$), `midHeight` ($\mathbf{T} = \frac{1}{2}(T_1 + T_2)$),
    `subExpScale` ($\mathscr{L} = \exp(\log\mathbf{T} / \log\log\mathbf{T})$), `leftAbscissa` ($b$),
    `rightReflAbscissa` ($b'$), `rightAbscissa` ($c$), `shiftedZetaZeroSum`, `contourI1`–`contourI4`,
-   and `contourJ1`–`contourJ3`, together with `\eqref{eq:loggylog}` and `\eqref{eq:xcTc}`.
+   and `contourJ1`–`contourJ3`, together with eqs. (3.5) and (3.6).
 2. **Boundary zero-avoidance perturbation (`exists_zero_free_endpoints_perturb`)**:
    perturbing arbitrary $T_1, T_2$ ($2 T_1 > T_2 > T_1 > T_0$) to zero-ordinate-free endpoints
    $(T_1^*, T_2^*)$ without changing `shiftedZetaZeroSum`.
 3. **Rectangular residue identity (`shiftedZetaZeroSum_eq_contourI_sum`)** and **right vertical
-   evaluation (`contourI1_asymptotic`, `\eqref{eq:I1result}`)**:
+   evaluation (`contourI1_asymptotic`, eq. (3.8))**:
    $I_1 = -\frac{\Delta}{2\pi}\log\mathbf{T} + O(\Delta\log\mathbf{T}/(\log\log\mathbf{T})^{1/2}
    + \mathbf{T}\mathscr{L}^{-\Theta + 1})$.
 
@@ -52,20 +53,20 @@ This module formalizes Section 3.1 and the first part of Section 3.2 of W. D. Ba
 * `Papers.arxiv_2405_11084.shiftedZetaZeroSum`, `contourI1`–`contourI4`, `contourJ1`–`contourJ3`.
 * `Papers.arxiv_2405_11084.exists_zero_free_endpoints_perturb`
 * `Papers.arxiv_2405_11084.shiftedZetaZeroSum_eq_contourI_sum`
-* `Papers.arxiv_2405_11084.contourI1_asymptotic` (`\eqref{eq:I1result}`)
+* `Papers.arxiv_2405_11084.contourI1_asymptotic` (eq. (3.8))
 
 ## Source correspondence
 
 * `shiftzeta_v2.tex` (`arXiv:2405.11084v2`, Section 3.1–3.2):
-  - `\eqref{eq:loggylog}`, `\eqref{eq:xcTc}`: `log_prime_approx`, `rpow_rightAbscissa_bounds`.
-  - `\eqref{eq:I1result}`: `contourI1_asymptotic`.
+  - Eq. (3.5), (3.6): `log_prime_approx`, `rpow_rightAbscissa_bounds`.
+  - Eq. (3.8): `contourI1_asymptotic`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Complex Real Filter Set Finset MeasureTheory Metric intervalIntegral
 open scoped Topology ArithmeticFunction LSeries.notation
@@ -75,38 +76,38 @@ namespace Papers.arxiv_2405_11084
 /-! ### Section 3.1: Asymptotic parameters and contour definitions -/
 
 /-- Interval span $\Delta = T_2 - T_1$. -/
-noncomputable def deltaSpan (T₁ T₂ : ℝ) : ℝ := T₂ - T₁
+@[expose] noncomputable def deltaSpan (T₁ T₂ : ℝ) : ℝ := T₂ - T₁
 
 /-- Midpoint height $\mathbf{T} = \frac{1}{2}(T_1 + T_2)$. -/
-noncomputable def midHeight (T₁ T₂ : ℝ) : ℝ := (1 / 2 : ℝ) * (T₁ + T₂)
+@[expose] noncomputable def midHeight (T₁ T₂ : ℝ) : ℝ := (1 / 2 : ℝ) * (T₁ + T₂)
 
 /-- Subexponential scale $\mathscr{L}(\mathbf{T}) = \exp(\log \mathbf{T} / \log\log \mathbf{T})$. -/
-noncomputable def subExpScale (Tbf : ℝ) : ℝ :=
+@[expose] noncomputable def subExpScale (Tbf : ℝ) : ℝ :=
   Real.exp (Real.log Tbf / Real.log (Real.log Tbf))
 
 /-- Left vertical contour abscissa $b = \frac{1}{2} - 1 / \log\log \mathbf{T}$. -/
-noncomputable def leftAbscissa (Tbf : ℝ) : ℝ :=
+@[expose] noncomputable def leftAbscissa (Tbf : ℝ) : ℝ :=
   1 / 2 - 1 / Real.log (Real.log Tbf)
 
 /-- Reflected abscissa $b' = 1 - b = \frac{1}{2} + 1 / \log\log \mathbf{T}$. -/
-noncomputable def rightReflAbscissa (Tbf : ℝ) : ℝ :=
+@[expose] noncomputable def rightReflAbscissa (Tbf : ℝ) : ℝ :=
   1 / 2 + 1 / Real.log (Real.log Tbf)
 
 /-- Right vertical contour abscissa $c = 1 + 1 / \log x$. -/
-noncomputable def rightAbscissa (x : ℝ) : ℝ :=
+@[expose] noncomputable def rightAbscissa (x : ℝ) : ℝ :=
   1 + 1 / Real.log x
 
 /-- Lower prime-range threshold $\mathbf{T} \mathscr{L}^{-\Theta}$. -/
-noncomputable def primeScaleLower (Tbf Theta : ℝ) : ℝ :=
+@[expose] noncomputable def primeScaleLower (Tbf Theta : ℝ) : ℝ :=
   Tbf * (subExpScale Tbf) ^ (-Theta)
 
 /-- Upper prime-range threshold $e^{\pi/|y|} \mathbf{T} \mathscr{L}^{-\Theta}$. -/
-noncomputable def primeScaleUpper (y Tbf Theta : ℝ) : ℝ :=
+@[expose] noncomputable def primeScaleUpper (y Tbf Theta : ℝ) : ℝ :=
   Real.exp (Real.pi / |y|) * primeScaleLower Tbf Theta
 
 /-- Multiplicity-weighted shifted zeta zero sum
 $\sum_{\rho = \frac{1}{2} + i\gamma,\, T_1 < \gamma < T_2} x^\rho \zeta(\rho + i y)$. -/
-noncomputable def shiftedZetaZeroSum (y x T₁ T₂ : ℝ) : ℂ :=
+@[expose] noncomputable def shiftedZetaZeroSum (y x T₁ T₂ : ℝ) : ℂ :=
   ∑ ρ ∈ (RiemannZeta.zetaZerosInBox 0 (|T₂| + 1)).filter
       (fun ρ ↦ ρ.re = 1 / 2 ∧ T₁ < ρ.im ∧ ρ.im < T₂),
     (RiemannZeta.zetaZeroOrder ρ : ℂ) * (x : ℂ) ^ ρ *
@@ -114,14 +115,14 @@ noncomputable def shiftedZetaZeroSum (y x T₁ T₂ : ℝ) : ℂ :=
 
 /-- Right vertical contour integral
 $I_1 = \frac{1}{2\pi i}\int_{c+iT_1}^{c+iT_2}\mathscr{D}_y(s)x^s\,ds$. -/
-noncomputable def contourI1 (y x T₁ T₂ : ℝ) : ℂ :=
+@[expose] noncomputable def contourI1 (y x T₁ T₂ : ℝ) : ℂ :=
   (1 / (2 * (Real.pi : ℂ))) *
     ∫ t in T₁..T₂, shiftZetaMeromorphic y ((rightAbscissa x : ℂ) + (t : ℂ) * Complex.I) *
       (x : ℂ) ^ ((rightAbscissa x : ℂ) + (t : ℂ) * Complex.I)
 
 /-- Top horizontal contour integral
 $I_2 = \frac{1}{2\pi i}\int_{c+iT_2}^{b+iT_2}\mathscr{D}_y(s)x^s\,ds$. -/
-noncomputable def contourI2 (y x T₁ T₂ : ℝ) : ℂ :=
+@[expose] noncomputable def contourI2 (y x T₁ T₂ : ℝ) : ℂ :=
   -(1 / (2 * (Real.pi : ℂ) * Complex.I)) *
     ∫ σ in leftAbscissa (midHeight T₁ T₂)..rightAbscissa x,
       shiftZetaMeromorphic y ((σ : ℂ) + (T₂ : ℂ) * Complex.I) *
@@ -129,7 +130,7 @@ noncomputable def contourI2 (y x T₁ T₂ : ℝ) : ℂ :=
 
 /-- Left vertical contour integral
 $I_3 = \frac{1}{2\pi i}\int_{b+iT_2}^{b+iT_1}\mathscr{D}_y(s)x^s\,ds$. -/
-noncomputable def contourI3 (y x T₁ T₂ : ℝ) : ℂ :=
+@[expose] noncomputable def contourI3 (y x T₁ T₂ : ℝ) : ℂ :=
   -(1 / (2 * (Real.pi : ℂ))) *
     ∫ t in T₁..T₂,
       shiftZetaMeromorphic y ((leftAbscissa (midHeight T₁ T₂) : ℂ) + (t : ℂ) * Complex.I) *
@@ -137,7 +138,7 @@ noncomputable def contourI3 (y x T₁ T₂ : ℝ) : ℂ :=
 
 /-- Bottom horizontal contour integral
 $I_4 = \frac{1}{2\pi i}\int_{b+iT_1}^{c+iT_1}\mathscr{D}_y(s)x^s\,ds$. -/
-noncomputable def contourI4 (y x T₁ T₂ : ℝ) : ℂ :=
+@[expose] noncomputable def contourI4 (y x T₁ T₂ : ℝ) : ℂ :=
   (1 / (2 * (Real.pi : ℂ) * Complex.I)) *
     ∫ σ in leftAbscissa (midHeight T₁ T₂)..rightAbscissa x,
       shiftZetaMeromorphic y ((σ : ℂ) + (T₁ : ℂ) * Complex.I) *
@@ -146,7 +147,7 @@ noncomputable def contourI4 (y x T₁ T₂ : ℝ) : ℂ :=
 /-- Reflected logarithmic-derivative integral
 $J_1 = \frac{x}{2\pi i}\int_{c-iT_2}^{c-iT_1}
 \frac{\zeta'}{\zeta}(s)\zeta(s-iy)\mathcal{X}(1-s+iy)x^{-s}\,ds$. -/
-noncomputable def contourJ1 (y x T₁ T₂ : ℝ) : ℂ :=
+@[expose] noncomputable def contourJ1 (y x T₁ T₂ : ℝ) : ℂ :=
   ((x : ℂ) / (2 * (Real.pi : ℂ))) *
     ∫ t in T₁..T₂, logDeriv riemannZeta ((rightAbscissa x : ℂ) - (t : ℂ) * Complex.I) *
       riemannZeta ((rightAbscissa x : ℂ) - (t : ℂ) * Complex.I - (y : ℂ) * Complex.I) *
@@ -157,7 +158,7 @@ noncomputable def contourJ1 (y x T₁ T₂ : ℝ) : ℂ :=
 /-- Reflected $\log \pi$ integral
 $J_2 = \frac{-x\log\pi}{2\pi i}\int_{c-iT_2}^{c-iT_1}
 \zeta(s-iy)\mathcal{X}(1-s+iy)x^{-s}\,ds$. -/
-noncomputable def contourJ2 (y x T₁ T₂ : ℝ) : ℂ :=
+@[expose] noncomputable def contourJ2 (y x T₁ T₂ : ℝ) : ℂ :=
   (-((x : ℂ) * (Real.log Real.pi : ℂ)) / (2 * (Real.pi : ℂ))) *
     ∫ t in T₁..T₂,
       riemannZeta ((rightAbscissa x : ℂ) - (t : ℂ) * Complex.I - (y : ℂ) * Complex.I) *
@@ -168,7 +169,7 @@ noncomputable def contourJ2 (y x T₁ T₂ : ℝ) : ℂ :=
 /-- Reflected digamma integral
 $J_3 = \frac{x}{4\pi i}\int_{c-iT_2}^{c-iT_1}
 \{\psi(\frac{s}{2})+\psi(\frac{1-s}{2})\}\zeta(s-iy)\mathcal{X}(1-s+iy)x^{-s}\,ds$. -/
-noncomputable def contourJ3 (y x T₁ T₂ : ℝ) : ℂ :=
+@[expose] noncomputable def contourJ3 (y x T₁ T₂ : ℝ) : ℂ :=
   ((x : ℂ) / (4 * (Real.pi : ℂ))) *
     ∫ t in T₁..T₂,
       (Complex.digamma (((rightAbscissa x : ℂ) - (t : ℂ) * Complex.I) / 2) +
@@ -178,7 +179,7 @@ noncomputable def contourJ3 (y x T₁ T₂ : ℝ) : ℂ :=
         (1 - ((rightAbscissa x : ℂ) - (t : ℂ) * Complex.I) + (y : ℂ) * Complex.I) *
       (x : ℂ) ^ (-((rightAbscissa x : ℂ) - (t : ℂ) * Complex.I))
 
-/-! ### Elementary parameter inequalities (`\eqref{eq:loggylog}`, `\eqref{eq:xcTc}`) -/
+/-! ### Elementary parameter inequalities (eqs. (3.5), (3.6)) -/
 
 /-- Basic lower bounds on `log Tbf` and `log (log Tbf)` when `exp (exp 7) ≤ Tbf`. -/
 lemma log_log_ge_seven_of_exp_exp_seven_le {Tbf : ℝ} (hT : Real.exp (Real.exp 7) ≤ Tbf) :
@@ -266,7 +267,7 @@ lemma midHeight_comparability {y T₁ T₂ : ℝ} (hT₁ : 10 * (|y| + 1) ≤ T�
   refine ⟨by linarith, by linarith, by linarith, by linarith,
     by linarith [abs_nonneg y], by linarith [abs_nonneg y], by linarith [abs_nonneg y]⟩
 
-/-- Asymptotic estimate `\eqref{eq:loggylog}` for `log x` in the prime range
+/-- Asymptotic estimate (3.5) for `log x` in the prime range
 `Tbf * L ^ (-Theta) ≤ x ≤ exp (π / |y|) * Tbf * L ^ (-Theta)`. -/
 lemma log_prime_approx {y Tbf Theta x : ℝ} (hTheta : 2 ≤ Theta)
     (hT : Real.exp (Real.exp 7) ≤ Tbf) (hll_Theta : Theta ^ 2 ≤ Real.log (Real.log Tbf))
@@ -366,7 +367,7 @@ lemma log_prime_approx {y Tbf Theta x : ℝ} (hTheta : 2 ≤ Theta)
     linarith
   exact ⟨habs, hlogx_lo, hlogx_hi, hc_lo, hc_hi, hx_pos⟩
 
-/-- Estimates `\eqref{eq:xcTc}` for $x^c = e x$ and $\mathbf{T}^c \asymp \mathbf{T}$. -/
+/-- Estimates (3.6) for $x^c = e x$ and $\mathbf{T}^c \asymp \mathbf{T}$. -/
 lemma rpow_rightAbscissa_bounds {Tbf x : ℝ} (hT : Real.exp (Real.exp 7) ≤ Tbf)
     (hx_pos : 0 < x) (hx_lo : (1 / 2 : ℝ) * Real.log Tbf ≤ Real.log x) :
     x ^ rightAbscissa x = Real.exp 1 * x ∧
@@ -788,7 +789,7 @@ theorem shiftedZetaZeroSum_eq_contourI_sum (hRH : RiemannHypothesis)
       _ = (2 : ℂ) * (Real.pi : ℂ) * Complex.I * shiftedZetaZeroSum y x T₁ T₂ := hres
   simpa only [mul_add, mul_assoc] using hmain.symm
 
-/-! ### Right vertical contour integral `I₁` (`\eqref{eq:I1result}`) -/
+/-! ### Right vertical contour integral `I₁` (eq. (3.8)) -/
 
 /-- Evaluation of the oscillatory integral `∫ t in T₁..T₂, ((p : ℝ) / n : ℂ) ^ (t * I)` for
 `1 ≤ n` and `n ≠ p`. -/
@@ -828,7 +829,7 @@ private lemma integral_ratio_cpow_im_norm_le {p n : ℕ} (hp : 1 ≤ p) (hn : 1 
   rw [hden]
   exact div_le_div_of_nonneg_right hnum (abs_nonneg _)
 
-/-- Asymptotic evaluation of `contourI1` (`\eqref{eq:I1result}`): for any prime `p` in the range
+/-- Asymptotic evaluation of `contourI1` (eq. (3.8)): for any prime `p` in the range
 `Tbf * L ^ (-Theta) ≤ p ≤ exp (π / |y|) * Tbf * L ^ (-Theta)`,
 `contourI1 y p T₁ T₂ = -(Delta / (2 * π)) * log Tbf +
   O(Delta * log Tbf / sqrt(log log Tbf) + Tbf * L ^ (-Theta + 1))`. -/

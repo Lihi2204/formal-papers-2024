@@ -1,5 +1,7 @@
 # Incorporating Shape Knowledge into Regression Models
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`, module system) of Miltiadis Poursanidis, Patrick Link, Jochen Schmid, and Uwe Teicher, *Incorporating Shape Knowledge into Regression Models* (`arXiv:2409.17084v1`).
 
 ## Formalization Notes

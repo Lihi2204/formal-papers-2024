@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joshua Brakensiek, Venkatesan Guruswami,
-   "Redundancy Is All You Need (for CSP Sparsification)", arXiv:2411.03451 (v1),
+   "Redundancy Is All You Need (for CSP Sparsification)", arXiv:2411.03451 (v2),
    https://arxiv.org/abs/2411.03451. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 # Rational-Bernstein Polynomial Certificates for Sawin Submodularity
 
 Polynomial arithmetic and four rational-Bernstein certificates for `numDW ≥ 0` supporting
-Lemma S1 (`sawinRatio_submod`) in §4.2 of `arXiv:2411.03451v1` (*Redundancy Is
+Lemma S1 (`sawinRatio_submod`) in §4.2 of `arXiv:2411.03451v2` (*Redundancy Is
 All You Need (for CSP Sparsification)* by Joshua Brakensiek and Venkatesan Guruswami), proved under
 standard Lean axioms via William Sawin's submodularity transformation
 `L(z) = log(binEntropy(e^{-z}))` and rational-Bernstein certificates for `W'(u) ≥ 0`.
@@ -31,7 +31,7 @@ standard Lean axioms via William Sawin's submodularity transformation
 - `numDW`, `deriv_alg_id`, `r1Poly_nonneg`, `r2Poly_nonneg`, `r3Poly_nonneg`, `r4Poly_nonneg`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_03451
 
@@ -41,7 +41,7 @@ namespace Papers.arxiv_2411_03451
 section PolyCertHelpers
 
 /-- Helper `addZ` for rational-Bernstein certificate verification. -/
-def addZ : PolyZ → PolyZ → PolyZ
+@[expose] def addZ : PolyZ → PolyZ → PolyZ
   | [], q => q
   | p, [] => p
   | a :: as, b :: bs => (a + b) :: addZ as bs
@@ -52,7 +52,7 @@ theorem evalZ_addZ : ∀ (p q : PolyZ) (x : ℝ), evalZ (addZ p q) x = evalZ p x
   | a :: as, b :: bs, x => by simp only [addZ, evalZ_cons, evalZ_addZ, Int.cast_add]; ring
 
 /-- Helper `scaleZ` for rational-Bernstein certificate verification. -/
-def scaleZ (c : ℤ) : PolyZ → PolyZ
+@[expose] def scaleZ (c : ℤ) : PolyZ → PolyZ
   | [] => []
   | a :: as => (c * a) :: scaleZ c as
 
@@ -66,7 +66,7 @@ theorem evalZ_scaleZ (c : ℤ) : ∀ (p : PolyZ) (x : ℝ),
   | a :: as, x => by simp only [scaleZ, evalZ_cons, evalZ_scaleZ, Int.cast_mul]; ring
 
 /-- Helper `mulZ` for rational-Bernstein certificate verification. -/
-def mulZ : PolyZ → PolyZ → PolyZ
+@[expose] def mulZ : PolyZ → PolyZ → PolyZ
   | [], _ => []
   | a :: as, q => addZ (scaleZ a q) (0 :: mulZ as q)
 
@@ -77,7 +77,7 @@ theorem evalZ_mulZ : ∀ (p q : PolyZ) (x : ℝ), evalZ (mulZ p q) x = evalZ p x
     ring
 
 /-- Helper `powZ` for rational-Bernstein certificate verification. -/
-def powZ : PolyZ → ℕ → PolyZ
+@[expose] def powZ : PolyZ → ℕ → PolyZ
   | _, 0 => [1]
   | p, n + 1 => mulZ p (powZ p n)
 
@@ -86,7 +86,7 @@ theorem evalZ_powZ (p : PolyZ) : ∀ (n : ℕ) (x : ℝ), evalZ (powZ p n) x = (
   | n + 1, x => by simp [powZ, evalZ_mulZ, evalZ_powZ, pow_succ']
 
 /-- Trim trailing zeros from a polynomial coefficient list. -/
-def trimZ : PolyZ → PolyZ
+@[expose] def trimZ : PolyZ → PolyZ
   | [] => []
   | c :: cs => match trimZ cs with
     | [] => if c = 0 then [] else [c]
@@ -148,7 +148,7 @@ private lemma bernsteinSumZ_append_zero : ∀ (bs : List ℤ) (u v : ℝ),
     ring
 
 /-- One Pascal-triangle degree-elevation step on a Bernstein coefficient list. -/
-def pascalStepZ (row : List ℤ) : List ℤ :=
+@[expose] def pascalStepZ (row : List ℤ) : List ℤ :=
   List.zipWith (· + ·) (0 :: row) (row ++ [0])
 
 private lemma length_pascalStepZ (row : List ℤ) : (pascalStepZ row).length = row.length + 1 := by
@@ -161,7 +161,7 @@ private lemma bernsteinSumZ_pascalStepZ (row : List ℤ) (u v : ℝ) :
   simp only [Int.cast_zero, zero_mul, zero_add]; ring
 
 /-- Auxiliary Bernstein-basis conversion helper for `[0, r / q]`. -/
-def bernCoeffsAuxZ : PolyZ → ℤ → ℤ → List ℤ × List ℤ × ℤ
+@[expose] def bernCoeffsAuxZ : PolyZ → ℤ → ℤ → List ℤ × List ℤ × ℤ
   | [], _, _ => ([], [1], 1)
   | [c], _, _ => ([c], [1], 1)
   | c :: c2 :: cs2, r, q =>
@@ -202,7 +202,7 @@ private lemma bernCoeffsAuxZ_spec (r q : ℤ) (x : ℝ) : ∀ p : PolyZ,
       ring
 
 /-- Helper `checkBernZ` for rational-Bernstein certificate verification. -/
-def checkBernZ (p : PolyZ) (r q : ℤ) : Bool :=
+@[expose] def checkBernZ (p : PolyZ) (r q : ℤ) : Bool :=
   (bernCoeffsAuxZ p r q).1.all (0 ≤ ·)
 
 theorem nonneg_of_checkBernZ {p : PolyZ} {r q : ℤ} (hr : 0 < r) (hq : 0 < q)
@@ -239,7 +239,7 @@ theorem evalZ_nonpos_of_all_nonpos : ∀ (p : PolyZ) {x : ℝ},
     rw [evalZ_cons]; nlinarith
 
 /-- Helper `evalUatV4` for rational-Bernstein certificate verification. -/
-def evalUatV4 : PolyZ → PolyZ
+@[expose] def evalUatV4 : PolyZ → PolyZ
   | [] => []
   | c :: cs => addZ [c] (mulZ [0, 0, 0, 0, 1] (evalUatV4 cs))
 
@@ -252,7 +252,7 @@ theorem evalZ_evalUatV4 : ∀ (cs : PolyZ) (v : ℝ),
     ring
 
 /-- Helper `substQuadZ` for rational-Bernstein certificate verification. -/
-def substQuadZ : PolyZ → PolyZ
+@[expose] def substQuadZ : PolyZ → PolyZ
   | [] => []
   | [c] => [c]
   | c :: c2 :: cs2 =>
@@ -273,7 +273,7 @@ theorem evalZ_substQuadZ : ∀ (cs : PolyZ) (z : ℝ),
     rw [hpow]; ring
 
 /-- Helper `evalRaw` for rational-Bernstein certificate verification. -/
-def evalRaw (f : PolyZ → ℝ) (A B : ℝ) : List (ℕ × ℕ × PolyZ) → ℝ
+@[expose] def evalRaw (f : PolyZ → ℝ) (A B : ℝ) : List (ℕ × ℕ × PolyZ) → ℝ
   | [] => 0
   | (ea, eb, p) :: rest => f p * A ^ ea * B ^ eb + evalRaw f A B rest
 
@@ -284,7 +284,7 @@ def evalRaw (f : PolyZ → ℝ) (A B : ℝ) : List (ℕ × ℕ × PolyZ) → ℝ
     evalRaw f A B ((ea, eb, p) :: rest) = f p * A ^ ea * B ^ eb + evalRaw f A B rest := rfl
 
 /-- Helper `evalEntriesHom` for rational-Bernstein certificate verification. -/
-def evalEntriesHom (f : PolyZ → ℝ) (A_pos A_neg A_d B_pos B_neg B_d : ℝ) :
+@[expose] def evalEntriesHom (f : PolyZ → ℝ) (A_pos A_neg A_d B_pos B_neg B_d : ℝ) :
     List (ℕ × ℕ × Bool × PolyZ) → ℝ
   | [] => 0
   | (ea, eb, pos, p) :: rest =>
@@ -337,7 +337,7 @@ theorem evalEntriesHom_le_exact (f : PolyZ → ℝ)
     simp only [ite_self] at *; linarith
 
 /-- Helper `collapseEntries` for rational-Bernstein certificate verification. -/
-def collapseEntries : List (ℕ × ℕ × Bool × PolyZ) → List (ℕ × ℕ × PolyZ)
+@[expose] def collapseEntries : List (ℕ × ℕ × Bool × PolyZ) → List (ℕ × ℕ × PolyZ)
   | [] => []
   | [(ea, eb, _, p)] => [(ea, eb, p)]
   | (ea1, eb1, _, p1) :: (ea2, eb2, b2, p2) :: rest =>
@@ -405,7 +405,7 @@ theorem evalRaw_collapseEntries (f : PolyZ → ℝ) (hf : ∀ p q, f (addZ p q) 
       rw [ht1]
 
 /-- Helper `polyEntriesHom` for rational-Bernstein certificate verification. -/
-def polyEntriesHom (x_pos x_neg x_d q_pos q_neg q_d : PolyZ) (lift : PolyZ → PolyZ) :
+@[expose] def polyEntriesHom (x_pos x_neg x_d q_pos q_neg q_d : PolyZ) (lift : PolyZ → PolyZ) :
     List (ℕ × ℕ × Bool × PolyZ) → PolyZ
   | [] => []
   | (ea, eb, pos, p) :: rest =>
@@ -435,20 +435,20 @@ end PolyCertHelpers
 section NumDWCertificates
 
 /-- Degree-0 `X`-coefficient of `numDW`. -/
-def numDW_X0 (u Y : ℝ) : ℝ :=
+def numDWX0 (u Y : ℝ) : ℝ :=
     4 * Y ^ 3 + 4 * Y ^ 4 - 20 * u * Y ^ 3 - 20 * u * Y ^ 4 + 40 * u ^ 2 * Y ^ 3
       + 40 * u ^ 2 * Y ^ 4 - 40 * u ^ 3 * Y ^ 3 - 40 * u ^ 3 * Y ^ 4 + 20 * u ^ 4 * Y ^ 3
       + 20 * u ^ 4 * Y ^ 4 - 4 * u ^ 5 * Y ^ 3 - 4 * u ^ 5 * Y ^ 4
 
 /-- Degree-1 `X`-coefficient of `numDW`. -/
-def numDW_X1 (u Y : ℝ) : ℝ :=
+def numDWX1 (u Y : ℝ) : ℝ :=
     -6 * Y ^ 3 - Y ^ 4 + 12 * u * Y ^ 2 + 34 * u * Y ^ 3 + 3 * u * Y ^ 4 - 48 * u ^ 2 * Y ^ 2
       - 76 * u ^ 2 * Y ^ 3 - 2 * u ^ 2 * Y ^ 4 + 72 * u ^ 3 * Y ^ 2 + 84 * u ^ 3 * Y ^ 3
       - 2 * u ^ 3 * Y ^ 4 - 48 * u ^ 4 * Y ^ 2 - 46 * u ^ 4 * Y ^ 3 + 3 * u ^ 4 * Y ^ 4
       + 12 * u ^ 5 * Y ^ 2 + 10 * u ^ 5 * Y ^ 3 - u ^ 5 * Y ^ 4
 
 /-- Degree-2 `X`-coefficient of `numDW`. -/
-def numDW_X2 (u Y : ℝ) : ℝ :=
+def numDWX2 (u Y : ℝ) : ℝ :=
     Y ^ 3 - 13 * u * Y ^ 2 - 7 * u * Y ^ 3 - 2 * u * Y ^ 4 + 12 * u ^ 2 * Y + 45 * u ^ 2 * Y ^ 2
       + 12 * u ^ 2 * Y ^ 3 + 6 * u ^ 2 * Y ^ 4 - 36 * u ^ 3 * Y - 57 * u ^ 3 * Y ^ 2
       - 4 * u ^ 3 * Y ^ 3 - 6 * u ^ 3 * Y ^ 4 + 36 * u ^ 4 * Y + 31 * u ^ 4 * Y ^ 2
@@ -456,21 +456,21 @@ def numDW_X2 (u Y : ℝ) : ℝ :=
       + 3 * u ^ 5 * Y ^ 3
 
 /-- Degree-3 `X`-coefficient of `numDW`. -/
-def numDW_X3 (u Y : ℝ) : ℝ :=
+def numDWX3 (u Y : ℝ) : ℝ :=
     4 * u * Y ^ 2 + 4 * u * Y ^ 3 - 8 * u ^ 2 * Y - 13 * u ^ 2 * Y ^ 2 - 12 * u ^ 2 * Y ^ 3
       + 4 * u ^ 3 + 14 * u ^ 3 * Y + 11 * u ^ 3 * Y ^ 2 + 12 * u ^ 3 * Y ^ 3 - 8 * u ^ 4
       - 4 * u ^ 4 * Y + u ^ 4 * Y ^ 2 - 4 * u ^ 4 * Y ^ 3 + 4 * u ^ 5 - 2 * u ^ 5 * Y
       - 3 * u ^ 5 * Y ^ 2
 
 /-- Degree-4 `X`-coefficient of `numDW`. -/
-def numDW_X4 (u Y : ℝ) : ℝ :=
+def numDWX4 (u Y : ℝ) : ℝ :=
     -2 * u * Y ^ 2 + 3 * u ^ 2 * Y + 6 * u ^ 2 * Y ^ 2 - u ^ 3 - 5 * u ^ 3 * Y - 6 * u ^ 3 * Y ^ 2
       - u ^ 4 + u ^ 4 * Y + 2 * u ^ 4 * Y ^ 2 + 2 * u ^ 5 + u ^ 5 * Y
 
 /-- Helper `numDW` for rational-Bernstein certificate verification. -/
 def numDW (u X Y : ℝ) : ℝ :=
-  numDW_X0 u Y + X * numDW_X1 u Y + X ^ 2 * numDW_X2 u Y +
-    X ^ 3 * numDW_X3 u Y + X ^ 4 * numDW_X4 u Y
+  numDWX0 u Y + X * numDWX1 u Y + X ^ 2 * numDWX2 u Y +
+    X ^ 3 * numDWX3 u Y + X ^ 4 * numDWX4 u Y
 
 theorem deriv_alg_id (u X Y : ℝ) :
     let H := u * X + (1 - u) * Y
@@ -484,11 +484,11 @@ theorem deriv_alg_id (u X Y : ℝ) :
       u * (1 - u) * X ^ 2 * a + 2 * u * (1 - u) * X * a - u * X ^ 2 * da
     let ddenW := u * (1 - u) * X ^ 4 * a - 4 * u * (1 - u) * X ^ 3 * a + u * X ^ 4 * da
     dnumW * denW - numW * ddenW = u * X ^ 3 * numDW u X Y := by
-  dsimp only [numDW, numDW_X0, numDW_X1, numDW_X2, numDW_X3, numDW_X4]
+  dsimp only [numDW, numDWX0, numDWX1, numDWX2, numDWX3, numDWX4]
   ring
 
 /-- Helper `rawGrpXq` for rational-Bernstein certificate verification. -/
-def rawGrpXq : List (ℕ × ℕ × PolyZ) :=
+@[expose] def rawGrpXq : List (ℕ × ℕ × PolyZ) :=
   [(0, 0, [0, 0, 0, 4, -16, 20, 0, -20, 16, -4]), (0, 1, [0, 0, 12, -44, 40, 40, -100, 68, -16]),
    (0, 2, [0, 12, -36, 0, 120, -180, 108, -24]), (0, 3, [4, -4, -40, 120, -140, 76, -16]),
    (0, 4, [4, -20, 40, -40, 20, -4]), (1, 0, [0, 0, 0, 6, -15, -1, 34, -36, 13, -1]),
@@ -502,7 +502,7 @@ def rawGrpXq : List (ℕ × ℕ × PolyZ) :=
    (4, 2, [0, -2, 6, -6, 2])]
 
 /-- Helper `rawGrpYp` for rational-Bernstein certificate verification. -/
-def rawGrpYp : List (ℕ × ℕ × PolyZ) :=
+@[expose] def rawGrpYp : List (ℕ × ℕ × PolyZ) :=
   [(0, 0, [0, 0, 0, 0, 0, 1, -1, -3, 5, -2]), (0, 1, [0, 0, 0, 0, 0, 8, -24, 24, -8]),
    (0, 2, [0, 0, 0, -6, 30, -54, 42, -12]), (0, 3, [0, 0, -8, 32, -48, 32, -8]),
    (0, 4, [0, -3, 11, -15, 9, -2]), (1, 0, [0, 0, 0, 0, 0, 2, 2, -11, 8, -1]),
@@ -516,18 +516,18 @@ def rawGrpYp : List (ℕ × ℕ × PolyZ) :=
 
 theorem numDW_eq_evalRaw_Xq (u X q : ℝ) :
     numDW u X (u + q) = evalRaw (fun p ↦ evalZ p u) X q rawGrpXq := by
-  dsimp only [numDW, numDW_X0, numDW_X1, numDW_X2, numDW_X3, numDW_X4, rawGrpXq, evalRaw]
+  dsimp only [numDW, numDWX0, numDWX1, numDWX2, numDWX3, numDWX4, rawGrpXq, evalRaw]
   simp only [evalZ_nil, evalZ_cons]
   ring
 
 theorem numDW_eq_evalRaw_Yp (t Y p : ℝ) :
     numDW (1 - t) (t + p) Y = evalRaw (fun c ↦ evalZ c t) Y p rawGrpYp := by
-  dsimp only [numDW, numDW_X0, numDW_X1, numDW_X2, numDW_X3, numDW_X4, rawGrpYp, evalRaw]
+  dsimp only [numDW, numDWX0, numDWX1, numDWX2, numDWX3, numDWX4, rawGrpYp, evalRaw]
   simp only [evalZ_nil, evalZ_cons]
   ring
 
 /-- Helper `entries1` for rational-Bernstein certificate verification. -/
-def entries1 : List (ℕ × ℕ × Bool × PolyZ) :=
+@[expose] def entries1 : List (ℕ × ℕ × Bool × PolyZ) :=
   [(0, 0, true, [0, 0, 0, 4, -16, 20, 0, -20, 16, -4]),
    (0, 1, true, [0, 0, 12, -44, 40, 40, -100, 68, -16]),
    (0, 2, true, [0, 12, -36, 0, 120, -180, 108, -24]),
@@ -546,12 +546,12 @@ def entries1 : List (ℕ × ℕ × Bool × PolyZ) :=
    (4, 2, false, [0, -2, 6, -6, 2])]
 
 /-- Helper `entries1Modes` for rational-Bernstein certificate verification. -/
-def entries1Modes : List Bool :=
+@[expose] def entries1Modes : List Bool :=
   [true, true, true, true, true, true, true, true, true, true, true, true, true, false, false,
    true, true, true, true, true, true, false, false, true]
 
 /-- Helper `r1Poly` for rational-Bernstein certificate verification. -/
-def r1Poly : PolyZ :=
+@[expose] def r1Poly : PolyZ :=
   [2686976, 2883584, -8142848, -9240576, 11329536, -8093696, -26732544, 56636416, 1022832640,
    -3873913856, 5557219328, -3751316032, 1045845760, 118877376, -126707008, 40580480, 485347584,
    -2480655488, 3987669120, -3031555490, 1270482040, -377758762, -38855368, 406148464, -422149632,
@@ -606,7 +606,7 @@ private def bs1 : List ℤ :=
    49857428573267643489142659509130833745149952]
 
 /-- Helper `entries2` for rational-Bernstein certificate verification. -/
-def entries2 : List (ℕ × ℕ × Bool × PolyZ) :=
+@[expose] def entries2 : List (ℕ × ℕ × Bool × PolyZ) :=
   [(0, 0, true,
     [6952563834576048695640060, 21321195759366549333296184, -6643560997483779864722724,
      -84872779254676505558628288, -60083884990163383789482000, 108265438477513449647333280,
@@ -752,7 +752,7 @@ def entries2 : List (ℕ × ℕ × Bool × PolyZ) :=
      23438437420924687619211264, 2929804677615585952401408])]
 
 /-- Helper `r2Poly` for rational-Bernstein certificate verification. -/
-def r2Poly : PolyZ :=
+@[expose] def r2Poly : PolyZ :=
   [525225066693472232005222159964988196343040, 4918445820428957385379883485737938761416192,
    17475832403539934169205821679872858927721728, 21748898610970993658177106089289363975702528,
    -40946184765045418353639767729279538027941376, -209721797431665098746903549546975714336840704,
@@ -831,7 +831,7 @@ private def bs2 : List ℤ :=
    734124985122068205381912360742937231576934016536648212522676976091136000000000]
 
 /-- Helper `entries3` for rational-Bernstein certificate verification. -/
-def entries3 : List (ℕ × ℕ × Bool × PolyZ) :=
+@[expose] def entries3 : List (ℕ × ℕ × Bool × PolyZ) :=
   [(0, 0, true,
     [162, 1404, 5022, 8736, 4312, -12048, -26488, -19552, 5580, 23944, 20628, 5472, -5160, -6608,
      -3768, -1312, -286, -36, -2]),
@@ -889,12 +889,12 @@ def entries3 : List (ℕ × ℕ × Bool × PolyZ) :=
    (4, 2, false, [-6144, -32768, -65536, -49152, 20480, 65536, 49152, 16384, 2048])]
 
 /-- Helper `entries3Modes` for rational-Bernstein certificate verification. -/
-def entries3Modes : List Bool :=
+@[expose] def entries3Modes : List Bool :=
   [true, true, false, false, true, true, true, false, false, true, true, true, true, true, true,
    true, true, true, true, false, false, true, true, true, true]
 
 /-- Helper `r3Poly` for rational-Bernstein certificate verification. -/
-def r3Poly : PolyZ :=
+@[expose] def r3Poly : PolyZ :=
   [2167262559535104, 42442054230179840, 320195671317364736, 1298042410633396224,
    3102374789376049152, 4087601090535358464, 987022361745096704, -7058351422956503040,
    -14918712243888390144, -15449568385670709248, -7716231585335869440, 1888409943264067584,
@@ -941,7 +941,7 @@ private def bs3 : List ℤ :=
    16607100784182004378274927251470334033920000000]
 
 /-- Helper `entries4` for rational-Bernstein certificate verification. -/
-def entries4 : List (ℕ × ℕ × Bool × PolyZ) :=
+@[expose] def entries4 : List (ℕ × ℕ × Bool × PolyZ) :=
   [(0, 0, true, [0, 0, 0, 0, 0, 1, 0, 0, 5]), (0, 0, false, [0, 0, 0, 0, 0, 0, -1, -3, 0, -2]),
    (0, 1, true, [0, 0, 0, 0, 0, 8, 0, 24]), (0, 1, false, [0, 0, 0, 0, 0, 0, -24, 0, -8]),
    (0, 2, true, [0, 0, 0, 0, 30, 0, 42]), (0, 2, false, [0, 0, 0, -6, 0, -54, 0, -12]),
@@ -965,7 +965,7 @@ def entries4 : List (ℕ × ℕ × Bool × PolyZ) :=
    (4, 1, false, [0, 0, 0, 0, -6]), (4, 2, true, [0, 0, 0, 0, 2]), (4, 2, false, [0, 0, 0, -2])]
 
 /-- Helper `r4Poly` for rational-Bernstein certificate verification. -/
-def r4Poly : PolyZ :=
+@[expose] def r4Poly : PolyZ :=
   [68091904, -152043520, -30703616, 165003264, 976740352, -3483791360, 4674425856, -3043361792,
    1879640576, -3289308160, 3868229888, -2079834048, 730318208, -782576832, 729045248, -269892416,
    -432147, 28430196, -18189554, 2531060, -1599379, 5957696, -20392584, -850898, 16879161,
@@ -1004,11 +1004,11 @@ private def bs4 : List ℤ :=
    1159379960231869192927407248885725403136, 18299933407424639799335052415202915328]
 
 /-- Scaled raw quadratic entries for region 2 verification. -/
-def scaleRaw2 : List (ℕ × ℕ × PolyZ) :=
+@[expose] def scaleRaw2 : List (ℕ × ℕ × PolyZ) :=
   rawGrpXq.map fun e ↦ (e.1, e.2.1, scaleZ (21 ^ 16 * 4 ^ (10 - e.2.2.length)) (substQuadZ e.2.2))
 
 /-- Scaled raw quadratic entries for region 3 verification. -/
-def scaleRaw3 : List (ℕ × ℕ × PolyZ) :=
+@[expose] def scaleRaw3 : List (ℕ × ℕ × PolyZ) :=
   rawGrpYp.map fun e ↦ (e.1, e.2.1, scaleZ (4 ^ (10 - e.2.2.length)) (substQuadZ e.2.2))
 
 theorem deg_entries1 :

@@ -27,7 +27,7 @@ monotonicity, real root localization, quadratic quotient discriminant, complex c
 and Viète root-product bounds for the cubic factor $Q_{\overline{\mathfrak{A}}_\infty}(\lambda)$
 of the restricted limiting velocity matrix $\overline{\mathfrak{A}}_\infty$ from Section 3.5 and
 Appendix A of Théophile Dolmaire and Juan J. L. Velázquez, *Collapse of inelastic hard spheres in
-dimension $d \geq 2$* (`arXiv:2402.13803v1`), proved under standard Lean axioms.
+dimension $d \geq 2$* (`arXiv:2402.13803v2`), proved under standard Lean axioms.
 
 ## Main declarations
 

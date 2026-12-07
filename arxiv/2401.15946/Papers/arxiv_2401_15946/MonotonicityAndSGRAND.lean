@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Li Wan, Wenyi Zhang, "Approaching Maximum
-   Likelihood Decoding Performance via Reshuffling ORBGRAND", arXiv:2401.15946 (v1),
-   https://arxiv.org/abs/2401.15946v1. Original paper copyright (c) 2024 the author(s), licensed
+   Likelihood Decoding Performance via Reshuffling ORBGRAND", arXiv:2401.15946 (v3),
+   https://arxiv.org/abs/2401.15946v3. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,7 +17,7 @@ import PaperLib.Analysis.Convex.ArrangementOrder
 /-!
 # Monotonicity of Optimal Search Policies and Equivalence with SGRAND
 
-This module formalizes Corollary 1 and Proposition 1 of `arXiv:2401.15946v1`, establishing:
+This module formalizes Corollary 1 and Proposition 1 of `arXiv:2401.15946v3`, establishing:
 
 1. Any ordering policy minimizing the expected number of queries `Q` renders the expected
    posterior query sequence `t ↦ 𝔼_Y[S_t]` monotonically non-increasing (`Antitone`).
@@ -46,7 +46,7 @@ This module formalizes Corollary 1 and Proposition 1 of `arXiv:2401.15946v1`, es
 
 * Corollary 1 and Proposition 1 of
   Li Wan and Wenyi Zhang, *Approaching Maximum Likelihood Decoding Performance via Reshuffling
-  ORBGRAND*, `arXiv:2401.15946v1`.
+  ORBGRAND*, `arXiv:2401.15946v3`.
 
 ## Formalization Notes
 

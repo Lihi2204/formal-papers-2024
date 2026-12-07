@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anastasios Tsiamis, Aren Karapetyan,
    Yueshan Li, Efe C. Balta, John Lygeros, "Predictive Linear Online Tracking for Unknown
-   Targets", arXiv:2402.10036 (v1), https://arxiv.org/abs/2402.10036. Original paper copyright
+   Targets", arXiv:2402.10036 (v3), https://arxiv.org/abs/2402.10036. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import TauCeti.Analysis.Matrix.L2OpNorm
 /-!
 # Autoregressive Companion Dynamics, Perturbation Lemma C.3, and Examples C.1–C.2
 
-Formalization of Appendix C (`sections/appendices/proofs.tex`, lines 1–150) of `arXiv:2402.10036v1`:
+Formalization of Appendix C (`sections/appendices/proofs.tex`, lines 1–150) of `arXiv:2402.10036v3`:
 companion state-space dynamics (`\eqref{app_eq:state_space_exosystem}`), mixed Frobenius–operator
 norm bounds and transition norm bound $\|\Phi_{t+j|t}\| \le \sqrt{p} \max(M, 1)$, Perturbation
 Lemma C.3 in both Frobenius and operator norms, ARX reduction, and

@@ -1,5 +1,7 @@
 # Fluid Antenna for Mobile Edge Computing (`arXiv:2403.11806v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Yiping Zuo, Jiajia Guo, Biyun Sheng, Chen Dai, Fu Xiao, and Shi Jin, *"Fluid Antenna for Mobile Edge Computing"* (`arXiv:2403.11806v1`, `MA_MEC.tex`), proving all sound definitions, formulations, zero-forcing repairs, and blockwise convexity results **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) while formally disproving the paper's joint convexity claim (Theorem 1, `Theorem:p2-1` at `MA_MEC.tex:158-174`) and omitting its strictly dependent downstream interior-point optimality claims (`MA_MEC.tex:175` and `Algorithm_IPPSO` Step 4 at `MA_MEC.tex:223`).
 
 ## Source & Attribution
@@ -11,12 +13,6 @@ Lean 4 formalization of Yiping Zuo, Jiajia Guo, Biyun Sheng, Chen Dai, Fu Xiao, 
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-- **Theorem 1 (MA_MEC.tex:158, arXiv:2403.11806v1)** (LaTeX label `Theorem:p2-1`, proof `ProofTheorem:p2-1`, and Hessian identity `equ:HessianMatrix` at `MA_MEC.tex:158-174`): The claim that subproblem $\mathcal{P}2\text{-}1$ is a convex optimization problem (derived from the diagonal truncation $\mathcal{H}_n = \mathrm{diag}(0, 2 C_M D_n \varepsilon_M \iota_M \beta_n / (f_n^M)^3)$) is disproved under standard Lean axioms by `Papers.arxiv_2403_11806.refute_theorem_p2_1_concrete`, `Papers.arxiv_2403_11806.refute_p2_1_feasibleSet_concrete`, `Papers.arxiv_2403_11806.refute_p2_1_objective_concrete`, `Papers.arxiv_2403_11806.objectiveP2_1_not_convexOn_unconstrained`, `Papers.arxiv_2403_11806.trueHessian_not_posSemidef`, `Papers.arxiv_2403_11806.trueHessian_det`, `Papers.arxiv_2403_11806.trueHessian_ne_claimedHessian`, and `Papers.arxiv_2403_11806.trueHessian_eq_secondFDeriv`, paired with the joint Table-1-scale standing-hypothesis non-vacuity witness `Papers.arxiv_2403_11806.concreteSystem_nonvacuity` ($M = 4, N = 3, L = 3, \lambda = 0.1\,\mathrm{m}, A = 1.5\lambda, d_0 = \lambda, \bar{f}_M = 10$, both at $\bar{T}_n = 55/12$ where feasible-set and objective convexity fail and at $\bar{T}_n = 5$ where the midpoint remains feasible while objective convexity fails). Positive blockwise convexity results (`Papers.arxiv_2403_11806.convexOn_objectiveP2_1_beta_fixed_freq` and `Papers.arxiv_2403_11806.convexOn_objectiveP2_1_freq_fixed_beta`) and full derivations appear in [Formalization Notes](#formalization-notes).
-
-Downstream results not formalized (depend on refuted Theorem 1): `MA_MEC.tex:175` (interior-point and standard gradient-projection global optimality claim for $\mathcal{P}2\text{-}1$), and `Algorithm_IPPSO` Step 4 (`MA_MEC.tex:223`, solving $\mathcal{P}2\text{-}1$ to global optimality $(\bm{\beta}^*, \mathbf{f}^{M*})$ inside the alternating outer loop).
 
 ## Module Map
 

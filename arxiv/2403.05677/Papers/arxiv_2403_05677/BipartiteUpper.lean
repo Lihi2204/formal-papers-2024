@@ -48,7 +48,7 @@ Bal, DeBiasio, and Oren-Dahan, *On the multicolor Ramsey numbers of balanced dou
     `Papers.arxiv_2403_05677.claim_XC_YC`,
     `Papers.arxiv_2403_05677.claim_bigC`.
 - **Main bipartite upper bounds**:
-  - `Papers.arxiv_2403_05677.thm_bipmain_i_bound`,
+  - `Papers.arxiv_2403_05677.thmBipmainIBound`,
     `Papers.arxiv_2403_05677.thm_bipmain_i`,
     `Papers.arxiv_2403_05677.thm_bipmain_i_real`,
     `Papers.arxiv_2403_05677.thm_bipmain_i_two`,
@@ -939,15 +939,15 @@ end Claims
 section MainTheorem
 
 /-- Leading coefficient `(3r - 5 + √(r^2 - 2r + 9)) / 2` in the general bipartite upper bound. -/
-noncomputable def thm_bipmain_i_bound (r : ℕ) : ℝ :=
+noncomputable def thmBipmainIBound (r : ℕ) : ℝ :=
   (3 * (r : ℝ) - 5 + Real.sqrt ((r : ℝ) ^ 2 - 2 * (r : ℝ) + 9)) / 2
 
-lemma thm_bipmain_i_bound_def (r : ℕ) :
-    thm_bipmain_i_bound r =
+lemma thmBipmainIBound_def (r : ℕ) :
+    thmBipmainIBound r =
       (3 * (r : ℝ) - 5 + Real.sqrt ((r : ℝ) ^ 2 - 2 * (r : ℝ) + 9)) / 2 := by rfl
 
-private lemma thm_bipmain_i_bound_ge (r : ℕ) (hr : 2 ≤ r) : (r : ℝ) ≤ thm_bipmain_i_bound r := by
-  rw [thm_bipmain_i_bound_def]
+private lemma thmBipmainIBound_ge (r : ℕ) (hr : 2 ≤ r) : (r : ℝ) ≤ thmBipmainIBound r := by
+  rw [thmBipmainIBound_def]
   have hr2 : (2 : ℝ) ≤ (r : ℝ) := by exact_mod_cast hr
   have hsqrt : 5 - (r : ℝ) ≤ Real.sqrt ((r : ℝ) ^ 2 - 2 * (r : ℝ) + 9) := by
     by_cases h5 : 5 - (r : ℝ) ≤ 0
@@ -957,14 +957,14 @@ private lemma thm_bipmain_i_bound_ge (r : ℕ) (hr : 2 ≤ r) : (r : ℝ) ≤ th
         _ ≤ Real.sqrt ((r : ℝ) ^ 2 - 2 * (r : ℝ) + 9) := Real.sqrt_le_sqrt (by nlinarith)
   linarith
 
-private lemma thm_bipmain_i_key_ineq {r : ℕ} (hr : 2 ≤ r) {α : ℝ}
-    (hα : thm_bipmain_i_bound r < α) :
+private lemma thmBipmainIKeyIneq {r : ℕ} (hr : 2 ≤ r) {α : ℝ}
+    (hα : thmBipmainIBound r < α) :
     (r : ℝ) / (α - ((r : ℝ) - 1)) + (2 * (r : ℝ) - 2 - α) < 2 := by
   have hr2 : (2 : ℝ) ≤ (r : ℝ) := by exact_mod_cast hr
-  have hαr : (r : ℝ) < α := (thm_bipmain_i_bound_ge r hr).trans_lt hα
+  have hαr : (r : ℝ) < α := (thmBipmainIBound_ge r hr).trans_lt hα
   have hden : 0 < α - ((r : ℝ) - 1) := by linarith
   have hlt_sqrt : Real.sqrt ((r : ℝ) ^ 2 - 2 * (r : ℝ) + 9) < 2 * α - (3 * (r : ℝ) - 5) := by
-    rw [thm_bipmain_i_bound_def] at hα; linarith
+    rw [thmBipmainIBound_def] at hα; linarith
   have hsq_lt : (r : ℝ) ^ 2 - 2 * (r : ℝ) + 9 < (2 * α - (3 * (r : ℝ) - 5)) ^ 2 := by
     have hnn := Real.sqrt_nonneg ((r : ℝ) ^ 2 - 2 * (r : ℝ) + 9)
     have hsq := Real.sq_sqrt (by nlinarith : 0 ≤ (r : ℝ) ^ 2 - 2 * (r : ℝ) + 9)
@@ -977,9 +977,9 @@ private lemma thm_bipmain_i_key_ineq {r : ℕ} (hr : 2 ≤ r) {α : ℝ}
 `R^{\mathrm{bip}}_r(S_{n, n}) ≤ ⌊((3r - 5 + √(r^2 - 2r + 9)) / 2) n⌋ + 1` for all `r ≥ 2`. -/
 theorem thm_bipmain_i (r n : ℕ) (hr : 2 ≤ r) :
     bipartiteRamseyNumber (fun _ : Fin r ↦ doubleStar n n) ≤
-      ((Nat.floor (thm_bipmain_i_bound r * (n : ℝ)) + 1 : ℕ) : ℕ∞) := by
+      ((Nat.floor (thmBipmainIBound r * (n : ℝ)) + 1 : ℕ) : ℕ∞) := by
   classical
-  set N : ℕ := Nat.floor (thm_bipmain_i_bound r * (n : ℝ)) + 1
+  set N : ℕ := Nat.floor (thmBipmainIBound r * (n : ℝ)) + 1
   have hN1 : 1 ≤ N := Nat.succ_le_succ (Nat.zero_le _)
   rw [bipartiteRamseyNumber_le_coe_iff hN1, isEdgeRamsey_iff]
   intro C
@@ -1009,15 +1009,15 @@ theorem thm_bipmain_i (r n : ℕ) (hr : 2 ≤ r) :
     have hfree : ∀ c : Fin r, ¬ (doubleStar n n ⊑ C.labelGraph c) := fun c hc ↦ hno ⟨c, hc⟩
     have hn_pos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
     have hN_pos : (0 : ℝ) < (N : ℝ) := by exact_mod_cast hN1
-    have hN_gt : thm_bipmain_i_bound r * (n : ℝ) < (N : ℝ) := by
-      dsimp [N]; exact_mod_cast Nat.lt_floor_add_one (thm_bipmain_i_bound r * (n : ℝ))
+    have hN_gt : thmBipmainIBound r * (n : ℝ) < (N : ℝ) := by
+      dsimp [N]; exact_mod_cast Nat.lt_floor_add_one (thmBipmainIBound r * (n : ℝ))
     set α : ℝ := (N : ℝ) / (n : ℝ)
-    have hα : thm_bipmain_i_bound r < α := (lt_div_iff₀ hn_pos).mpr hN_gt
-    have hαr : (r : ℝ) < α := (thm_bipmain_i_bound_ge r hr).trans_lt hα
+    have hα : thmBipmainIBound r < α := (lt_div_iff₀ hn_pos).mpr hN_gt
+    have hαr : (r : ℝ) < α := (thmBipmainIBound_ge r hr).trans_lt hα
     have hN_ge : r * n + 1 ≤ N := by
       have hlt : r * n < N := by exact_mod_cast (lt_div_iff₀ hn_pos).mp hαr
       omega
-    have hkey := thm_bipmain_i_key_ineq hr hα
+    have hkey := thmBipmainIKeyIneq hr hα
     set σ : ℝ := bipSigma C n
     have hdoub := claim_doubles C n hn hN_ge hfree
     have hsum_z : (bipColorDegCount C n 1 : ℝ) +
@@ -1079,29 +1079,29 @@ theorem thm_bipmain_i (r n : ℕ) (hr : 2 ≤ r) :
 theorem thm_bipmain_i_real (r n : ℕ) (hr : 2 ≤ r) :
     bipartiteRamseyNumber (fun _ : Fin r ↦ doubleStar n n) ≠ ⊤ ∧
       ((bipartiteRamseyNumber (fun _ : Fin r ↦ doubleStar n n)).toNat : ℝ) ≤
-        thm_bipmain_i_bound r * (n : ℝ) + 1 := by
+        thmBipmainIBound r * (n : ℝ) + 1 := by
   have hle := thm_bipmain_i r n hr
   have hne : bipartiteRamseyNumber (fun _ : Fin r ↦ doubleStar n n) ≠ ⊤ :=
     (lt_of_le_of_lt hle (WithTop.coe_lt_top _)).ne_top
   refine ⟨hne, ?_⟩
   have hnat : (bipartiteRamseyNumber (fun _ : Fin r ↦ doubleStar n n)).toNat ≤
-      Nat.floor (thm_bipmain_i_bound r * (n : ℝ)) + 1 := by
+      Nat.floor (thmBipmainIBound r * (n : ℝ)) + 1 := by
     have hcoe : ((bipartiteRamseyNumber (fun _ : Fin r ↦ doubleStar n n)).toNat : ℕ∞) ≤
-        ((Nat.floor (thm_bipmain_i_bound r * (n : ℝ)) + 1 : ℕ) : ℕ∞) := by
+        ((Nat.floor (thmBipmainIBound r * (n : ℝ)) + 1 : ℕ) : ℕ∞) := by
       rw [ENat.natCast_toNat hne]; exact hle
     exact_mod_cast hcoe
-  have hnn : 0 ≤ thm_bipmain_i_bound r * (n : ℝ) :=
-    mul_nonneg ((Nat.cast_nonneg r).trans (thm_bipmain_i_bound_ge r hr)) (Nat.cast_nonneg n)
+  have hnn : 0 ≤ thmBipmainIBound r * (n : ℝ) :=
+    mul_nonneg ((Nat.cast_nonneg r).trans (thmBipmainIBound_ge r hr)) (Nat.cast_nonneg n)
   have hreal : ((bipartiteRamseyNumber (fun _ : Fin r ↦ doubleStar n n)).toNat : ℝ) ≤
-      (Nat.floor (thm_bipmain_i_bound r * (n : ℝ)) : ℝ) + 1 := by exact_mod_cast hnat
+      (Nat.floor (thmBipmainIBound r * (n : ℝ)) : ℝ) + 1 := by exact_mod_cast hnat
   linarith [Nat.floor_le hnn]
 
 /-- Two-color specialization `R^{\mathrm{bip}}_2(S_{n, n}) ≤ 2n + 1`. -/
 theorem thm_bipmain_i_two (n : ℕ) :
     bipartiteRamseyNumber (fun _ : Fin 2 ↦ doubleStar n n) ≤ ((2 * n + 1 : ℕ) : ℕ∞) := by
   have h := thm_bipmain_i 2 n (by decide)
-  have hb2 : thm_bipmain_i_bound 2 = 2 := by
-    rw [thm_bipmain_i_bound_def,
+  have hb2 : thmBipmainIBound 2 = 2 := by
+    rw [thmBipmainIBound_def,
       show ((2 : ℕ) : ℝ) ^ 2 - 2 * ((2 : ℕ) : ℝ) + 9 = (3 : ℝ) ^ 2 by norm_num,
       Real.sqrt_sq (by norm_num)]
     norm_num
@@ -1109,9 +1109,9 @@ theorem thm_bipmain_i_two (n : ℕ) :
     Nat.floor_natCast] at h
   exact h
 
-/-- Asymptotic expansion `thm_bipmain_i_bound r = 2r - 3 + 2 / r + O(1 / r^2)` as `r → ∞`. -/
+/-- Asymptotic expansion `thmBipmainIBound r = 2r - 3 + 2 / r + O(1 / r^2)` as `r → ∞`. -/
 theorem thm_bipmain_i_asymptotic :
-    (fun r : ℕ ↦ thm_bipmain_i_bound r - (2 * (r : ℝ) - 3 + 2 / (r : ℝ))) =O[Filter.atTop]
+    (fun r : ℕ ↦ thmBipmainIBound r - (2 * (r : ℝ) - 3 + 2 / (r : ℝ))) =O[Filter.atTop]
       (fun r : ℕ ↦ 1 / ((r : ℝ) ^ 2)) := by
   refine Asymptotics.IsBigO.of_bound 4 (Filter.eventually_atTop.mpr ⟨2, fun r hr ↦ ?_⟩)
   have hr2 : (2 : ℝ) ≤ (r : ℝ) := by exact_mod_cast hr
@@ -1126,9 +1126,9 @@ theorem thm_bipmain_i_asymptotic :
   have hden1_pos : 0 < s + ((r : ℝ) - 1) := by linarith
   have hrat : s - ((r : ℝ) - 1) = 8 / (s + ((r : ℝ) - 1)) := by
     rw [eq_div_iff hden1_pos.ne']; nlinarith [hs_sq]
-  have hdiff : thm_bipmain_i_bound r - (2 * (r : ℝ) - 3 + 2 / (r : ℝ)) =
+  have hdiff : thmBipmainIBound r - (2 * (r : ℝ) - 3 + 2 / (r : ℝ)) =
       2 * ((r : ℝ) + 1 - s) / ((r : ℝ) * (s + ((r : ℝ) - 1))) := by
-    rw [thm_bipmain_i_bound_def]
+    rw [thmBipmainIBound_def]
     change (3 * (r : ℝ) - 5 + s) / 2 - (2 * (r : ℝ) - 3 + 2 / (r : ℝ)) = _
     rw [show (3 * (r : ℝ) - 5 + s) / 2 - (2 * (r : ℝ) - 3 + 2 / (r : ℝ)) =
         (s - ((r : ℝ) - 1)) / 2 - 2 / (r : ℝ) by ring, hrat]
@@ -1137,9 +1137,9 @@ theorem thm_bipmain_i_asymptotic :
   have hnum_le : (r : ℝ) + 1 - s ≤ 2 := by
     have hprod : ((r : ℝ) + 1 - s) * ((r : ℝ) + 1 + s) = 4 * (r : ℝ) - 8 := by nlinarith [hs_sq]
     nlinarith
-  have hf_nn : 0 ≤ thm_bipmain_i_bound r - (2 * (r : ℝ) - 3 + 2 / (r : ℝ)) := by
+  have hf_nn : 0 ≤ thmBipmainIBound r - (2 * (r : ℝ) - 3 + 2 / (r : ℝ)) := by
     rw [hdiff]; positivity
-  have hf_le : thm_bipmain_i_bound r - (2 * (r : ℝ) - 3 + 2 / (r : ℝ)) ≤ 4 * (1 / (r : ℝ) ^ 2) := by
+  have hf_le : thmBipmainIBound r - (2 * (r : ℝ) - 3 + 2 / (r : ℝ)) ≤ 4 * (1 / (r : ℝ) ^ 2) := by
     rw [hdiff, div_le_iff₀ (mul_pos hr_pos hden1_pos)]
     have hden_ge : (r : ℝ) ^ 2 ≤ (r : ℝ) * (s + ((r : ℝ) - 1)) := by nlinarith
     have hmul : 4 * (1 / (r : ℝ) ^ 2) * ((r : ℝ) ^ 2) = 4 := by field_simp [hr_pos.ne']

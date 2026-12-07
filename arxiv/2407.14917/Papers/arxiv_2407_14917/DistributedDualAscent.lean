@@ -47,7 +47,7 @@ distributed dual ascent convergence, and a concrete five-step shipboard microgri
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2407.14917v1`, Section 4.1–4.3,
+In `main.tex` (`arXiv:2407.14917v2`, Section 4.1–4.3,
 `\label{Sec: Control_Development}`, lines 170–218):
 - Dual problem and gradient ascent Eqs. (10)–(11) (`\label{eqn:dual_ascent1}`, lines 170–176):
   `quadMPCDualFun`, `quadDualGrad`, `quadDualLipschitz`, `lipschitz_quadDualGrad`,

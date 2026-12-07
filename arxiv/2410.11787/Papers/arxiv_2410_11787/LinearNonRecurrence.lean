@@ -63,7 +63,7 @@ Corresponds to Section 4 (`Linear non-recurrence`, `main.tex` lines 180–210) o
 
 ## Formalization notes
 
-On `main.tex` line 200 (`arXiv:2410.11787v1`), the displayed strict inequality
+On `main.tex` line 200 (`arXiv:2410.11787v3`), the displayed strict inequality
 $\mu_\circ(RD \cap T^{-n}RT^n D) < \mathrm{const} \cdot \mu(\mathbf{T}^n F \cap F)$ fails whenever
 $\mu(\mathbf{T}^n F \cap F) = 0$, where both sides equal $0$ (as noted in the paper's next two
 sentences on lines 201–202). See `poisson_overlap_le_base_overlap` for the sharp non-strict bound

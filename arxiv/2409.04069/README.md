@@ -1,6 +1,8 @@
-# Online Residual Learning from Offline Experts for Pedestrian Tracking (`arXiv:2409.04069v1`)
+# Online Residual Learning from Offline Experts for Pedestrian Tracking (`arXiv:2409.04069v2`)
 
-Lean 4 formalization of **Online Residual Learning from Offline Experts for Pedestrian Tracking** by Anastasios Vlachos, Anastasios Tsiamis, Aren Karapetyan, Efe C. Balta, and John Lygeros (`arXiv:2409.04069v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Online Residual Learning from Offline Experts for Pedestrian Tracking** by Anastasios Vlachos, Anastasios Tsiamis, Aren Karapetyan, Efe C. Balta, and John Lygeros (`arXiv:2409.04069v2`).
 
 ## Overview
 
@@ -9,7 +11,7 @@ Online Residual Learning (ORL) is a two-level online prediction architecture tha
 1. **Lower level (`Algorithm 1` / `Algorithm 3`)**: For each offline expert $i \in \{1, \dots, N\}$, discounted projected recursive least squares (RLS) with forgetting factor $\gamma_i \in (0, 1]$ and regularizer $\varepsilon_i > 0$ predicts the residual error $e_{t,i} = r_t - \hat{r}^{\mathrm{off}}_{t,i}$ over the spectral-norm ball $\mathcal{S} = \{M \in \mathbb{R}^{n \times np} : \|M\| \le D\}$.
 2. **Higher level (`Algorithm 2`)**: Multiplicative-weights (softmax / Hedge) aggregation combines the residual-corrected predictions $\hat{r}_{t,i} = \hat{e}_{t,i} + \hat{r}^{\mathrm{off}}_{t,i}$ using learning rate $\lambda > 0$.
 
-Every theorem, lemma, algorithm equivalence, baseline sanity check, and `k`-step-ahead extension in `arXiv:2409.04069v1` is formalized and proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero custom axioms.
+Every theorem, lemma, algorithm equivalence, baseline sanity check, and `k`-step-ahead extension in `arXiv:2409.04069v2` is formalized and proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero custom axioms.
 
 ## Module Structure
 
@@ -47,15 +49,15 @@ Every theorem, lemma, algorithm equivalence, baseline sanity check, and `k`-step
 ## Scope & Verification
 
 - **Axioms**: Every theorem in `Papers.arxiv_2409_04069` and the supporting `PaperLib` modules is proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
-- **Scope note**: `Section 5` of `arXiv:2409.04069v1` reports empirical pedestrian trajectory simulations on the Stanford Drone Dataset (`Hyang0` and `Hyang3` scenes); those experimental plots and tables contain no mathematical theorem statements, while the Average Displacement Error metric (`Section 5.3`) is formalized in `averageDisplacementError` and `orl_ade_bound`.
+- **Scope note**: `Section 5` of `arXiv:2409.04069v2` reports empirical pedestrian trajectory simulations on the Stanford Drone Dataset (`Hyang0` and `Hyang3` scenes); those experimental plots and tables contain no mathematical theorem statements, while the Average Displacement Error metric (`Section 5.3`) is formalized in `averageDisplacementError` and `orl_ade_bound`.
 
 ## Formalization Notes
 
-The notes below record mathematical discrepancies identified in the compiled LaTeX source of Anastasios Vlachos, Anastasios Tsiamis, Aren Karapetyan, Efe C. Balta, and John Lygeros, *Online Residual Learning from Offline Experts for Pedestrian Tracking* (`arXiv:2409.04069v1`).
+The notes below record mathematical discrepancies identified in the compiled LaTeX source of Anastasios Vlachos, Anastasios Tsiamis, Aren Karapetyan, Efe C. Balta, and John Lygeros, *Online Residual Learning from Offline Experts for Pedestrian Tracking* (`arXiv:2409.04069v2`).
 
 ### 1. Omitted Memory Factor $p$ in the Squared-Loss Bound and Learning-Rate Threshold (`Section 4`, Equation `(14)`, and `Appendix A`)
 
-- **Location in `arXiv:2409.04069v1`**:
+- **Location in `arXiv:2409.04069v2`**:
   - `Section 4` (`sections/analysis.tex`, line 28, Equation `(14)`):
     $$\lambda \le \frac{1}{4(D_r^2 + D^2 D_r^2)}.$$
   - `Appendix A` (`sections/appendix.tex`, lines 25–26): claims that under Assumption 1 ($\|e_{t,i}\| \le D_r$) and $M \in \mathcal{S} = \{M \in \mathbb{R}^{n \times np} : \|M\| \le D\}$, the residual predictions satisfy $\|\hat{e}_{t,i}\| \le D D_r$ and $\|e_{t,i} - \hat{e}_{t,i}\|^2 \le 2 D_r^2 + 2 D^2 D_r^2$, yielding exp-concavity parameter $\alpha = (4 D_r^2 + 4 D^2 D_r^2)^{-1}$.
@@ -76,8 +78,8 @@ The notes below record mathematical discrepancies identified in the compiled LaT
 - **Title**: *Online Residual Learning from Offline Experts for Pedestrian Tracking*
 - **Authors / Creators**: Anastasios Vlachos, Anastasios Tsiamis, Aren Karapetyan, Efe C. Balta, John Lygeros
 - **Copyright Notice**: Copyright © 2024 Anastasios Vlachos, Anastasios Tsiamis, Aren Karapetyan, Efe C. Balta, John Lygeros
-- **Source**: `arXiv:2409.04069v1` (`https://arxiv.org/abs/2409.04069`)
+- **Source**: `arXiv:2409.04069v2` (`https://arxiv.org/abs/2409.04069`)
 - **License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), `https://creativecommons.org/licenses/by/4.0/` (legal code: `https://creativecommons.org/licenses/by/4.0/legalcode`)
 - **Warranty Disclaimer**: This adaptation and the original work are provided without warranties of any kind (see Section 5 of CC BY 4.0, Disclaimer of Warranties and Limitation of Liability).
-- **Adaptation Notice**: This Lean 4 formalization and accompanying documentation constitute an AI-generated adaptation of the mathematical definitions, algorithms, theorems, and proofs from `arXiv:2409.04069v1`.
+- **Adaptation Notice**: This Lean 4 formalization and accompanying documentation constitute an AI-generated adaptation of the mathematical definitions, algorithms, theorems, and proofs from `arXiv:2409.04069v2`.
 - **Non-Endorsement**: No endorsement of this formalization by the original authors or licensors is implied.

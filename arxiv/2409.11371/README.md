@@ -1,5 +1,7 @@
 # Cesàro Operators on the Space of Analytic Functions with Logarithmic Growth
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of José Bonet's paper *Cesàro operators on the space of analytic functions with logarithmic growth* (`arXiv:2409.11371v1` / `arXiv:2409.11371v1`). Every definition, lemma, proposition, theorem, and corollary in the paper is formalized inside `namespace Papers.arxiv_2409_11371` and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external megatheorems or conditional hypotheses.
 
 ## Formalization Notes

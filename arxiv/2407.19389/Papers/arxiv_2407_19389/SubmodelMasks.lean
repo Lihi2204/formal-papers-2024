@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Feijie Wu, Xingchen Wang, Yaqing Wang,
    Tianci Liu, Lu Su, Jing Gao, "FIARSE: Model-Heterogeneous Federated Learning via
-   Importance-Aware Submodel Extraction", arXiv:2407.19389 (v1),
+   Importance-Aware Submodel Extraction", arXiv:2407.19389 (v3),
    https://arxiv.org/abs/2407.19389. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -60,7 +60,7 @@ objectives.
 ## Source correspondence
 
 Formalizes the problem formulation, mask definitions, and block decompositions from
-`arXiv:2407.19389v1`:
+`arXiv:2407.19389v3`:
 - `main/preliminary.tex` Section 3 (`\label{sec:preliminary}`, `\label{eq:problem}`, Eq. (1)):
   `globalObjective`, `staticMaskedGlobalObjective`, `maskedGlobalObjective`.
 - `main/algo.tex` Section 4.1 (`\label{subsec:mask_optim}`, `\label{eq:fp}`, Eq. (2)):

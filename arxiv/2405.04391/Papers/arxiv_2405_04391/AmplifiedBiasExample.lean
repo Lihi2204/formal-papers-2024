@@ -30,11 +30,12 @@ densities defined without pseudorandomness* (`arXiv:2405.04391v1`), over prime f
 2. **Common Boolean-cube distribution (`example3Dist`)**: Each `ψ_i` has identical Boolean-cube
    distribution `example3Dist p r`, which is strictly positive when `p - 1 ≤ r`, sums to `1`, and
    is non-constant on `ZMod p` for every odd prime `p ≥ 3` because `p` does not divide `2 ^ r`.
-3. **Bias amplification (`example3MaxSet`, `example3_maxSet_tendsto_one`, `example3MinSet`,
-   `example3_minSet_tendsto_zero`)**: Conditioning on `∀ i, example3Phi p r k n i x = u`
-   factorizes the joint density via `example3_cubeDensity_prod_eq` and amplifies the probability of
-   the maximizer set `example3MaxSet p r u` (`≠ Finset.univ`) exponentially to `1` as `k → ∞`,
-   whereas the minimizer set `example3MinSet p r u` has conditional ratio tending to `0`.
+3. **Bias amplification (`example3MaxSet`, `example3_maxSet_exp_rate`,
+   `example3_maxSet_tendsto_one`, `example3MinSet`, `example3_minSet_tendsto_zero`)**:
+   Conditioning on `∀ i, example3Phi p r k n i x = u` factorizes the joint density via
+   `example3_cubeDensity_prod_eq` and amplifies the probability of the maximizer set
+   `example3MaxSet p r u` (`≠ Finset.univ`) exponentially to `1` as `k → ∞`, whereas the
+   minimizer set `example3MinSet p r u` has conditional ratio tending to `0`.
 
 ## Main declarations
 
@@ -56,25 +57,26 @@ densities defined without pseudorandomness* (`arXiv:2405.04391v1`), over prime f
   `Papers.arxiv_2405_04391.example3_cubeDensity_phi`,
   `Papers.arxiv_2405_04391.example3MaxSet`, `Papers.arxiv_2405_04391.mem_example3MaxSet_iff`,
   `Papers.arxiv_2405_04391.example3MaxSet_ne_univ`,
+  `Papers.arxiv_2405_04391.example3_maxSet_exp_rate`,
   `Papers.arxiv_2405_04391.example3_maxSet_tendsto_one`,
   `Papers.arxiv_2405_04391.example3MinSet`, `Papers.arxiv_2405_04391.mem_example3MinSet_iff`,
   `Papers.arxiv_2405_04391.example3_minSet_tendsto_zero`: product factorization, maximizer
-  amplification to `1`, and minimizer counterexample tending to `0`.
+  exponential amplification to `1`, and minimizer counterexample tending to `0`.
 
 ## Source correspondence
 
 * Section 2.1, Example 3 (`lines 212–218` of `arXiv:2405.04391v1`) ↔ `example3Psi`,
   `example3Phi`, `example3New`, `example3_zmodSupport_sub_ge`, `example3Dist`,
   `example3Dist_not_const`, `example3_cubeDensity_prod_eq`, `example3MaxSet`,
-  `example3_maxSet_tendsto_one`.
+  `example3_maxSet_exp_rate`, `example3_maxSet_tendsto_one`.
 
 ## Formalization Notes
 
 * **Section 2.1, Example 3 (`line 218`, `arXiv:2405.04391v1`)**: The text defines `E` as the
   set of `y ∈ 𝔽_p` minimizing `D(u - y)`, which drives the conditional ratio to `0` as `k → ∞`
   (`example3_minSet_tendsto_zero`). Replacing minimizers with maximizers (`example3MaxSet`)
-  yields the intended convergence to `1` (`example3_maxSet_tendsto_one`). See
-  `README.md#formalization-notes`.
+  yields the intended exponential convergence to `1` (`example3_maxSet_exp_rate`,
+  `example3_maxSet_tendsto_one`). See `README.md#formalization-notes`.
 -/
 
 public section
@@ -502,6 +504,72 @@ private lemma example3_tendsto_aux {p r : ℕ} [Fact p.Prime] (hp : 3 ≤ p) (hr
     (fun k ↦ ?_)
   rw [example3_cubeDensity_phi_and_new hp (hn k) u E, example3_cubeDensity_phi hp (hn k) u]
   exact example3_ratio_le_pow hr u E y₀ M₂ hM₂_nn hM₂ k
+
+/-- Explicit exponential convergence rate for Example 2.3 (`arXiv:2405.04391v1`, `line 218`):
+for prime `3 ≤ p` and `p - 1 ≤ r`, there exist `C > 0` and `0 < c < 1` (depending only on `p`, `r`,
+and `u`) such that for all `k` and `n ≥ (k + 1) * r`, the conditional Boolean-cube density ratio
+for `example3New p r k n x ∈ example3MaxSet p r u` lies in `[1 - C * c ^ k, 1]` (so its distance
+from `1` is at most `C * c ^ k`). -/
+theorem example3_maxSet_exp_rate {p r : ℕ} [Fact p.Prime] (hp : 3 ≤ p) (hr : p - 1 ≤ r)
+    (u : ZMod p) :
+    ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ c < 1 ∧
+      ∀ k n : ℕ, (k + 1) * r ≤ n →
+        let ratio :=
+          Finset.cubeDensity ({0, 1} : Finset (ZMod p))
+            (fun x : Fin n → ZMod p ↦
+              (∀ i : Fin k, example3Phi p r k n i x = u) ∧
+                example3New p r k n x ∈ example3MaxSet p r u) /
+          Finset.cubeDensity ({0, 1} : Finset (ZMod p))
+            (fun x : Fin n → ZMod p ↦
+              ∀ i : Fin k, example3Phi p r k n i x = u)
+        1 - C * c ^ k ≤ ratio ∧ ratio ≤ 1 := by
+  classical
+  let E := example3MaxSet p r u
+  obtain ⟨y₀, _, hy₀⟩ := Finset.exists_max_image (Finset.univ : Finset (ZMod p))
+    (fun z ↦ example3Dist p r (u - z)) ⟨0, Finset.mem_univ _⟩
+  have hC_ne : (Finset.univ \ E).Nonempty := Finset.nonempty_iff_ne_empty.mpr fun h0 ↦
+    example3MaxSet_ne_univ (r := r) hp u (Finset.ext fun y ↦ by
+      have : y ∉ Finset.univ \ E := by rw [h0]; simp
+      simpa [E] using this)
+  obtain ⟨y₁, hy₁, hy₁_max⟩ := Finset.exists_max_image (Finset.univ \ E)
+    (fun z ↦ example3Dist p r (u - z)) hC_ne
+  have hM₂_lt : example3Dist p r (u - y₁) < example3Dist p r (u - y₀) :=
+    lt_of_le_of_ne (hy₀ y₁ (Finset.mem_univ _)) fun heq ↦
+      (Finset.mem_sdiff.mp hy₁).2 (mem_example3MaxSet_iff.mpr fun z ↦
+        (hy₀ z (Finset.mem_univ _)).trans_eq heq.symm)
+  let C : ℝ := (∑ y ∈ Finset.univ \ E, example3Dist p r y) / example3Dist p r y₀
+  let c : ℝ := example3Dist p r (u - y₁) / example3Dist p r (u - y₀)
+  have hC_pos : 0 < C := div_pos
+    (Finset.sum_pos (fun y _ ↦ example3Dist_pos hr y) hC_ne) (example3Dist_pos hr y₀)
+  have hc_pos : 0 < c := div_pos (example3Dist_pos hr _) (example3Dist_pos hr _)
+  have hc_lt : c < 1 := (div_lt_one (example3Dist_pos hr (u - y₀))).mpr hM₂_lt
+  refine ⟨C, c, hC_pos, hc_pos, hc_lt, fun k n hkn ↦ ?_⟩
+  rw [example3_cubeDensity_phi_and_new hp hkn u E, example3_cubeDensity_phi hp hkn u]
+  have hden_pos : 0 < ∑ y : ZMod p, example3Dist p r y * example3Dist p r (u - y) ^ k :=
+    lt_of_lt_of_le (mul_pos (example3Dist_pos hr y₀) (pow_pos (example3Dist_pos hr _) k))
+      (Finset.single_le_sum (fun y _ ↦ mul_nonneg (example3Dist_pos hr y).le
+        (pow_nonneg (example3Dist_pos hr _).le k)) (Finset.mem_univ y₀))
+  have hsplit : ∑ y : ZMod p, example3Dist p r y * example3Dist p r (u - y) ^ k =
+      (∑ y ∈ E, example3Dist p r y * example3Dist p r (u - y) ^ k) +
+      (∑ y ∈ Finset.univ \ E, example3Dist p r y * example3Dist p r (u - y) ^ k) := by
+    rw [← Finset.sum_sdiff (Finset.subset_univ E), add_comm]
+  have hcomp :
+      1 - (∑ y ∈ E, example3Dist p r y * example3Dist p r (u - y) ^ k) /
+            (∑ y : ZMod p, example3Dist p r y * example3Dist p r (u - y) ^ k) =
+        (∑ y ∈ Finset.univ \ E, example3Dist p r y * example3Dist p r (u - y) ^ k) /
+          (∑ y : ZMod p, example3Dist p r y * example3Dist p r (u - y) ^ k) := by
+    rw [one_sub_div hden_pos.ne']
+    nth_rw 1 [hsplit]
+    rw [add_sub_cancel_left]
+  have hpow := example3_ratio_le_pow hr u (Finset.univ \ E) y₀
+    (example3Dist p r (u - y₁)) (example3Dist_pos hr _).le hy₁_max k
+  have hle_one :
+      (∑ y ∈ E, example3Dist p r y * example3Dist p r (u - y) ^ k) /
+        (∑ y : ZMod p, example3Dist p r y * example3Dist p r (u - y) ^ k) ≤ 1 := by
+    rw [div_le_one hden_pos]
+    exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ E) fun y _ _ ↦
+      mul_nonneg (example3Dist_pos hr y).le (pow_nonneg (example3Dist_pos hr _).le k)
+  exact ⟨by linarith, hle_one⟩
 
 /-- For prime `3 ≤ p` and `p - 1 ≤ r`, the conditional Boolean-cube density ratio for
 `example3New p r k (n k) x ∈ example3MaxSet p r u` given `∀ i, example3Phi p r k (n k) i x = u`

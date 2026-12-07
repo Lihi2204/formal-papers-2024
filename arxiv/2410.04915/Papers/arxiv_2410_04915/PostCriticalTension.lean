@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Milan Jirasek, Martin Horak, Emma La Malfa
    Ribolla, Chiara Bonvissuto, "Shear-flexible geometrically exact beam element based on finite
-   differences", arXiv:2410.04915 (v2), https://arxiv.org/abs/2410.04915v2, DOI:
+   differences", arXiv:2410.04915 (v3), https://arxiv.org/abs/2410.04915v3, DOI:
    https://doi.org/10.1016/j.cma.2024.117671. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,7 +23,7 @@ Exact straight-axis uniform-rotation post-critical equilibrium branch in tension
 bar length versus right-end axial elongation, and verification of the elongation discrepancy in
 Section 5.4 under standard Lean axioms for Milan Jirásek, Martin Horák, Emma La Malfa Ribolla, and
 Chiara Bonvissuto, *Shear-flexible geometrically exact beam element based on finite differences*
-(`arXiv:2410.04915v2`, Section 5.4, lines 2115–2159).
+(`arXiv:2410.04915v3`, Section 5.4, lines 2115–2159).
 
 ## Main declarations (`namespace Papers.arxiv_2410_04915`)
 
@@ -38,7 +38,7 @@ Chiara Bonvissuto, *Shear-flexible geometrically exact beam element based on fin
 
 ## Formalization Notes
 
-* **Section 5.4, lines 2156–2157 (`arXiv:2410.04915v2`)**: The quantity
+* **Section 5.4, lines 2156–2157 (`arXiv:2410.04915v3`)**: The quantity
   `L √((1 + ε)^2 + γ^2) = |P| L / GA_s` equals the deformed bar length `x_s(L)` rather than the
   axial elongation `u = x_s(L) - L = |P| L / GA_s - L` (lines 2082–2085). Both the exact length
   and elongation identities and a counterexample are proved below.

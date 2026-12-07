@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rohan Bolle, Ibrahim Jarra, Jeffery A.
    Secrest, "An Exposition on the Kaniadakis \kappa-Deformed Decay Differential Equation",
-   arXiv:2409.16372 (v1), https://arxiv.org/abs/2409.16372. Original paper copyright (c) 2024
+   arXiv:2409.16372 (v2), https://arxiv.org/abs/2409.16372. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,9 +25,9 @@ import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 /-!
-# Laplace Transform and Lagrange–Charpit Method (`arXiv:2409.16372v1`, §§4–5)
+# Laplace Transform and Lagrange–Charpit Method (`arXiv:2409.16372v2`, §§4–5)
 
-Formalizes Sections 4 and 5 of Bolle, Jarra, and Secrest (`arXiv:2409.16372v1`), solving the
+Formalizes Sections 4 and 5 of Bolle, Jarra, and Secrest (`arXiv:2409.16372v2`), solving the
 $\kappa$-deformed decay ODE via the unilateral real Laplace transform and Lerch uniqueness, and
 via the Lagrange–Charpit method of characteristics.
 
@@ -75,7 +75,7 @@ via the Lagrange–Charpit method of characteristics.
 
 ## Source correspondence
 
-* `IOPLaTeXGuidelines.tex` (`arXiv:2409.16372v1`):
+* `IOPLaTeXGuidelines.tex` (`arXiv:2409.16372v2`):
   - Lines 345–395 (`\section{Laplace Transform}`, `laplace_de`, `eqn:laplace_transformed`):
     `realLaplaceTransform_add`, `realLaplaceTransform_const_mul`, `realLaplaceTransform_neg`,
     `realLaplaceTransform_hasDerivAt`, `integrableOn_exp_neg_mul_exp_neg`,
@@ -97,7 +97,7 @@ via the Lagrange–Charpit method of characteristics.
 
 ## Source discrepancies
 
-None in Sections 4–5 (`arXiv:2409.16372v1`, lines 345–439).
+None in Sections 4–5 (`arXiv:2409.16372v2`, lines 345–439).
 -/
 
 public section

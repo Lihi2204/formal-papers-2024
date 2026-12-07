@@ -38,7 +38,7 @@ and entrywise extrema used in the formalization of Song et al. (`arXiv:2411.0753
   `vecCol`, `vecRow`, `minAbsEntry`, `minEntry`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -57,7 +57,7 @@ def frobNorm {p q : Type*} [Fintype p] [Fintype q] (A : Matrix p q ℝ) : ℝ :=
 
 /-- Definitional expansion of `frobNorm`. -/
 theorem frobNorm_def {p q : Type*} [Fintype p] [Fintype q] (A : Matrix p q ℝ) :
-    frobNorm A = ‖A‖ := rfl
+    frobNorm A = ‖A‖ := by rfl
 
 /-- Euclidean (`ℓ²` operator) norm `‖A‖_2` of a real matrix `A`. -/
 def opNorm {p q : Type*} [Fintype p] [Fintype q] [DecidableEq q] (A : Matrix p q ℝ) : ℝ :=
@@ -65,7 +65,7 @@ def opNorm {p q : Type*} [Fintype p] [Fintype q] [DecidableEq q] (A : Matrix p q
 
 /-- Definitional expansion of `opNorm`. -/
 theorem opNorm_def {p q : Type*} [Fintype p] [Fintype q] [DecidableEq q] (A : Matrix p q ℝ) :
-    opNorm A = open scoped Matrix.Norms.L2Operator in ‖A‖ := rfl
+    opNorm A = open scoped Matrix.Norms.L2Operator in ‖A‖ := by rfl
 
 /-- Largest singular value `σ_max(A)` of a real matrix `A`. -/
 def largestSingularValue {p q : Type*} [Fintype p] [Fintype q] [DecidableEq q]
@@ -75,7 +75,7 @@ def largestSingularValue {p q : Type*} [Fintype p] [Fintype q] [DecidableEq q]
 /-- Definitional expansion of `largestSingularValue`. -/
 theorem largestSingularValue_def {p q : Type*} [Fintype p] [Fintype q] [DecidableEq q]
     (A : Matrix p q ℝ) :
-    largestSingularValue A = (Matrix.toEuclideanLin A).singularValues 0 := rfl
+    largestSingularValue A = (Matrix.toEuclideanLin A).singularValues 0 := by rfl
 
 /-- Smallest row-rank singular value `σ_{|p| - 1}(A)` of a real matrix `A : Matrix p q ℝ`,
 which is strictly positive if and only if `p` is nonempty, `|p| ≤ |q|`, and `A` has full row
@@ -87,7 +87,7 @@ def minRowSingularValue {p q : Type*} [Fintype p] [Fintype q] [DecidableEq q]
 /-- Definitional expansion of `minRowSingularValue`. -/
 theorem minRowSingularValue_def {p q : Type*} [Fintype p] [Fintype q] [DecidableEq q]
     (A : Matrix p q ℝ) :
-    minRowSingularValue A = (Matrix.toEuclideanLin A).singularValues (Fintype.card p - 1) := rfl
+    minRowSingularValue A = (Matrix.toEuclideanLin A).singularValues (Fintype.card p - 1) := by rfl
 
 /-- Smallest singular value `σ_{min(|p|, |q|) - 1}(A)` of a real matrix `A : Matrix p q ℝ`. -/
 def minSingularValue {p q : Type*} [Fintype p] [Fintype q] [DecidableEq q]
@@ -98,7 +98,7 @@ def minSingularValue {p q : Type*} [Fintype p] [Fintype q] [DecidableEq q]
 theorem minSingularValue_def {p q : Type*} [Fintype p] [Fintype q] [DecidableEq q]
     (A : Matrix p q ℝ) :
     minSingularValue A =
-      (Matrix.toEuclideanLin A).singularValues (min (Fintype.card p) (Fintype.card q) - 1) := rfl
+      (Matrix.toEuclideanLin A).singularValues (min (Fintype.card p) (Fintype.card q) - 1) := by rfl
 
 /-- Non-negativity of the Frobenius norm `frobNorm`. -/
 theorem frobNorm_nonneg {p q : Type*} [Fintype p] [Fintype q] (A : Matrix p q ℝ) :
@@ -554,7 +554,7 @@ def blockDiag {H p q : ℕ} (W : Fin H → Matrix (Fin p) (Fin q) ℝ) :
 
 /-- Definitional expansion of `blockDiag`. -/
 theorem blockDiag_def {H p q : ℕ} (W : Fin H → Matrix (Fin p) (Fin q) ℝ) :
-    blockDiag W = Matrix.of fun (h₁, r) (h₂, s) ↦ if h₁ = h₂ then W h₁ r s else 0 :=
+    blockDiag W = Matrix.of fun (h₁, r) (h₂, s) ↦ if h₁ = h₂ then W h₁ r s else 0 := by
   rfl
 
 @[simp]
@@ -685,13 +685,13 @@ def headOutput {H d : ℕ} (W_O : Matrix (Fin H × Fin d) (Fin 1) ℝ) (h : Fin 
 
 /-- Definitional expansion of `headOutput`. -/
 theorem headOutput_def {H d : ℕ} (W_O : Matrix (Fin H × Fin d) (Fin 1) ℝ) (h : Fin H) :
-    headOutput W_O h = Matrix.of fun s c ↦ W_O (h, s) c :=
+    headOutput W_O h = Matrix.of fun s c ↦ W_O (h, s) c := by
   rfl
 
 @[simp]
 theorem headOutput_apply {H d : ℕ} (W_O : Matrix (Fin H × Fin d) (Fin 1) ℝ)
     (h : Fin H) (s : Fin d) (c : Fin 1) :
-    headOutput W_O h s c = W_O (h, s) c :=
+    headOutput W_O h s c = W_O (h, s) c := by
   rfl
 
 /-- Squared Frobenius norm of `W^O` decomposes as the sum of squared slice Frobenius norms. -/
@@ -717,7 +717,7 @@ def minHeadOutputNorm {H d : ℕ} (W_O : Matrix (Fin H × Fin d) (Fin 1) ℝ) : 
 
 /-- Definitional expansion of `minHeadOutputNorm`. -/
 theorem minHeadOutputNorm_def {H d : ℕ} (W_O : Matrix (Fin H × Fin d) (Fin 1) ℝ) :
-    minHeadOutputNorm W_O = sInf (Set.range fun h : Fin H ↦ opNorm (headOutput W_O h)) :=
+    minHeadOutputNorm W_O = sInf (Set.range fun h : Fin H ↦ opNorm (headOutput W_O h)) := by
   rfl
 
 /-- Non-negativity of `minHeadOutputNorm`. -/
@@ -763,12 +763,12 @@ def vecCol {p q : Type*} (A : Matrix p q ℝ) : Matrix (q × p) (Fin 1) ℝ :=
 
 /-- Definitional expansion of `vecCol`. -/
 theorem vecCol_def {p q : Type*} (A : Matrix p q ℝ) :
-    vecCol A = Matrix.of fun (j, i) _ ↦ A i j :=
+    vecCol A = Matrix.of fun (j, i) _ ↦ A i j := by
   rfl
 
 @[simp]
 theorem vecCol_apply {p q : Type*} (A : Matrix p q ℝ) (j : q) (i : p) (c : Fin 1) :
-    vecCol A (j, i) c = A i j :=
+    vecCol A (j, i) c = A i j := by
   rfl
 
 /-- Isometric preservation of Frobenius norm under column-major vectorization `vecCol`. -/
@@ -836,12 +836,12 @@ def vecRow {p q : Type*} (A : Matrix p q ℝ) : Matrix (p × q) (Fin 1) ℝ :=
 
 /-- Definitional expansion of `vecRow`. -/
 theorem vecRow_def {p q : Type*} (A : Matrix p q ℝ) :
-    vecRow A = Matrix.of fun (i, j) _ ↦ A i j :=
+    vecRow A = Matrix.of fun (i, j) _ ↦ A i j := by
   rfl
 
 @[simp]
 theorem vecRow_apply {p q : Type*} (A : Matrix p q ℝ) (i : p) (j : q) (c : Fin 1) :
-    vecRow A (i, j) c = A i j :=
+    vecRow A (i, j) c = A i j := by
   rfl
 
 /-- Isometric preservation of Frobenius norm under row-major vectorization `vecRow`. -/
@@ -878,7 +878,7 @@ def minAbsEntry {p q : Type*} (A : Matrix p q ℝ) : ℝ :=
 
 /-- Definitional expansion of `minAbsEntry`. -/
 theorem minAbsEntry_def {p q : Type*} (A : Matrix p q ℝ) :
-    minAbsEntry A = sInf (Set.range fun idx : p × q ↦ |A idx.1 idx.2|) :=
+    minAbsEntry A = sInf (Set.range fun idx : p × q ↦ |A idx.1 idx.2|) := by
   rfl
 
 /-- Non-negativity of `minAbsEntry`. -/
@@ -912,7 +912,7 @@ def minEntry {p q : Type*} (A : Matrix p q ℝ) : ℝ :=
 
 /-- Definitional expansion of `minEntry`. -/
 theorem minEntry_def {p q : Type*} (A : Matrix p q ℝ) :
-    minEntry A = sInf (Set.range fun idx : p × q ↦ A idx.1 idx.2) :=
+    minEntry A = sInf (Set.range fun idx : p × q ↦ A idx.1 idx.2) := by
   rfl
 
 /-- `minEntry A` bounds every entry of `A` from below. -/

@@ -59,7 +59,7 @@ and Section 3.1 of Gómez-Molleda and Lario (`arXiv:2410.14349v1`):
 
 ## Source correspondence
 
-* Section `\label{intro}` (lines 110--122, 188--190, and 199) and Section 3.1 (line 713) of
+* Section 1 (lines 110--122, 188--190, and 199) and Section 3.1 (line 713) of
   `Arxiv_main_lemniscate.tex`.
 
 ## Formalization Notes
@@ -67,7 +67,7 @@ and Section 3.1 of Gómez-Molleda and Lario (`arXiv:2410.14349v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2410_14349
 
@@ -465,7 +465,10 @@ theorem cos_two_pi_div_seventeen_eq_nested_radical :
 /-! ### Section 2: Gaussian prime factorization $17 = (1 + 4i)(1 - 4i)$ -/
 
 /-- The Gaussian prime $\pi_{17} = 1 + 4i \in \mathbb{Z}[i]$ dividing $17$. -/
-def gaussianPi17 : GaussianInt := ⟨1, 4⟩
+@[expose] def gaussianPi17 : GaussianInt := ⟨1, 4⟩
+
+/-- Definitional unfolding of `gaussianPi17`. -/
+lemma gaussianPi17_def : gaussianPi17 = ⟨1, 4⟩ := rfl
 
 /-- The conjugate Gaussian prime $\overline{\pi_{17}} = 1 - 4i \in \mathbb{Z}[i]$. -/
 def gaussianPi17Conj : GaussianInt := ⟨1, -4⟩

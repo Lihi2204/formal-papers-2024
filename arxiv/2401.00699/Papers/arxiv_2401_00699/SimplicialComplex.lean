@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Euijun Song, "Quantum walk on simplicial
-   complexes for simplicial community detection", arXiv:2401.00699 (v1),
-   https://arxiv.org/abs/2401.00699v1, DOI: https://doi.org/10.1007/s11128-024-04415-9. Original
+   complexes for simplicial community detection", arXiv:2401.00699 (v3),
+   https://arxiv.org/abs/2401.00699v3, DOI: https://doi.org/10.1007/s11128-024-04415-9. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Tactic
 # Simplicial Complexes, Higher-Order Adjacency, and Incidence Matrices
 
 This module formalizes Section 2.1 and the adjacency/degree foundations of Section 2.2 of
-Euijun Song (arXiv:2401.00699v1), building directly on `AbstractSimplicialComplex`,
+Euijun Song (arXiv:2401.00699v3), building directly on `AbstractSimplicialComplex`,
 `AbstractSimplicialComplex.RealizationCell`, and `TauCeti.OrderedSimplicialChain`.
 
 ## Main declarations
@@ -45,7 +45,7 @@ Euijun Song (arXiv:2401.00699v1), building directly on `AbstractSimplicialComple
 
 ## Source correspondence
 
-* `Manuscript_QW.tex` (arXiv:2401.00699v1), Section 2 (`secbackground`, lines 48-88) and
+* `Manuscript_QW.tex` (arXiv:2401.00699v3), Section 2 (`secbackground`, lines 48-88) and
   Section 3.3 (`secsimsomm`, lines 158-169).
 
 ## Formalization Notes

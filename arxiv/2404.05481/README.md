@@ -1,5 +1,7 @@
 # General Position Sets, Colinear Sets, and Sierpiński Product Graphs (`arXiv:2404.05481`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record verified statement and proof discrepancies observed while formalizing Jing Tian and Sandi Klavžar, *General position sets, colinear sets, and Sierpiński product graphs* (`arXiv:2404.05481`; *Ann. Combin.* 29 (2025), 837–852). Each entry cites the exact source location, states the discrepancy, points to a compiling counterexample on canonical `SimpleGraph` carriers in `namespace Papers.arxiv_2404_05481`, and identifies the verified theorem.
@@ -50,7 +52,7 @@ The notes below record verified statement and proof discrepancies observed while
 - **Title**: *General position sets, colinear sets, and Sierpiński product graphs*
 - **Author(s)**: Jing Tian, Sandi Klavžar
 - **Copyright**: Copyright © 2024 Jing Tian, Sandi Klavžar (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2404.05481 (`arXiv:2404.05481`); DOI: https://doi.org/10.1007/s00026-024-00732-z; *Ann. Combin.* 29 (2025), 837–852.
+- **Source**: https://arxiv.org/abs/2404.05481 (`arXiv:2404.05481v2`); DOI: https://doi.org/10.1007/s00026-024-00732-z; *Ann. Combin.* 29 (2025), 837–852.
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

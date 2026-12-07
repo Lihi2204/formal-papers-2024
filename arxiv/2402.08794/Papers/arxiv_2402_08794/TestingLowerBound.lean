@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John C. Duchi, Saminul Haque, "An
-   information-theoretic lower bound in time-uniform estimation", arXiv:2402.08794 (v1),
+   information-theoretic lower bound in time-uniform estimation", arXiv:2402.08794 (v2),
    https://arxiv.org/abs/2402.08794. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,9 +28,9 @@ import TauCeti.MeasureTheory.Measure.TotalVariation.Basic
 /-!
 # Information-Theoretic Testing Lower Bound and Time-Uniform Estimation Corollary
 
-This module formalizes Section 3.2 and its
+This module formalizes Section 2.2 (`sections/testing-lb.tex`) and its
 supporting lemmas
-from `arXiv:2402.08794v1`.
+from `arXiv:2402.08794v2`.
 
 ## Main declarations
 
@@ -51,12 +51,12 @@ from `arXiv:2402.08794v1`.
   `Papers.arxiv_2402_08794.testing_lower_bound`: Theorem 1 for
   deterministic and randomized sequential tests.
 - `Papers.arxiv_2402_08794.estimation_lower_bound`,
-  `Papers.arxiv_2402_08794.estimation_lower_bound_floor`: Corollary 1
+  `Papers.arxiv_2402_08794.estimation_lower_bound_floor`: Corollary 2.1
   combining Proposition 1 and Theorem 1.
 
 ## Source correspondence
 
-- `arXiv:2402.08794v1`:
+- `arXiv:2402.08794v2`:
   - `lemmas/le-cam-st.tex`: `le_cam_two_point`, `le_cam_two_point_compl`.
   - `lemmas/bh-st.tex`: `bretagnolle_huber`, `le_cam_bretagnolle_huber`.
   - `lemmas/kl-cond-st.tex`, `lemmas/kl-cond-pf.tex`:
@@ -73,7 +73,7 @@ from `arXiv:2402.08794v1`.
 ## Formalization Notes
 
 - `sections/testing-lb.tex:5-6` defines distribution closeness with a 1-index offset
-  (`v_{1:k} = v'_{1:k}`); Theorem 1 and Corollary 1 use `HasDistributionCloseness` (`v_{1:k-1} =
+  (`v_{1:k} = v'_{1:k}`); Theorem 1 and Corollary 2.1 use `HasDistributionCloseness` (`v_{1:k-1} =
   v'_{1:k-1}` in 1-indexed notation), matching `lemmas/indiv-cond-err-lb-pf.tex`.
 - `lemmas/indiv-cond-err-lb-pf.tex:18` embeds `A_b × \tilde{𝒳}^{n_k - n_{k-1}}`, which implicitly
   requires `Monotone n` and `∀ k, 1 ≤ n k`; both are explicit hypotheses here (and hold
@@ -189,7 +189,7 @@ private lemma llr_cond_cond_ae_eq {𝒳 : Type*} [MeasurableSpace 𝒳] {P Q : M
   rw [hrn_eq, Real.log_mul (div_pos hq_pos hp_pos).ne'
     (ENNReal.toReal_pos hx_pos.ne' hx_top.ne).ne']
 
-/-- **KL divergence of conditional distributions (`\label{lemma:kl-cond-bd}`, real product form)**:
+/-- **KL divergence of conditional distributions (`lemmas/kl-cond-st.tex`, real product form)**:
 `P.real S * (klDiv (P[|S]) (Q[|S])).toReal ≤ (klDiv P Q).toReal`. -/
 theorem mul_toReal_klDiv_cond_cond_le {𝒳 : Type*} [MeasurableSpace 𝒳] (P Q : Measure 𝒳)
     [IsProbabilityMeasure P] [IsProbabilityMeasure Q] {S : Set 𝒳} (hS : MeasurableSet S)
@@ -263,7 +263,7 @@ theorem mul_toReal_klDiv_cond_cond_le {𝒳 : Type*} [MeasurableSpace 𝒳] (P Q
       rw [← inv_div, Real.log_inv, mul_neg]
     linarith
 
-/-- **KL divergence of conditional distributions (`\label{lemma:kl-cond-bd}`, real quotient form)**:
+/-- **KL divergence of conditional distributions (`lemmas/kl-cond-st.tex`, real quotient form)**:
 `(klDiv (P[|S]) (Q[|S])).toReal ≤ (P.real S)⁻¹ * (klDiv P Q).toReal`. -/
 theorem toReal_klDiv_cond_cond_le {𝒳 : Type*} [MeasurableSpace 𝒳] (P Q : Measure 𝒳)
     [IsProbabilityMeasure P] [IsProbabilityMeasure Q] {S : Set 𝒳} (hS : MeasurableSet S)
@@ -274,7 +274,7 @@ theorem toReal_klDiv_cond_cond_le {𝒳 : Type*} [MeasurableSpace 𝒳] (P Q : M
   have h := mul_le_mul_of_nonneg_left hmul (inv_nonneg.mpr hp_pos.le)
   rwa [← mul_assoc, inv_mul_cancel₀ hp_pos.ne', one_mul] at h
 
-/-- **KL divergence of conditional distributions (`\label{lemma:kl-cond-bd}`, bounded form)**:
+/-- **KL divergence of conditional distributions (`lemmas/kl-cond-st.tex`, bounded form)**:
 if `klDiv P Q ≤ ENNReal.ofReal D` and `P S ≠ 0`, then
 `klDiv (P[|S]) (Q[|S]) ≤ ENNReal.ofReal ((P.real S)⁻¹ * D)`. -/
 theorem klDiv_cond_cond_le {𝒳 : Type*} [MeasurableSpace 𝒳] (P Q : Measure 𝒳)
@@ -985,7 +985,7 @@ private lemma not_summable_nat_add_one_inv :
   have hpow : Summable (fun k : ℕ ↦ ((k : ℝ) ^ (1 : ℕ))⁻¹) := by simpa using hshift
   exact (Real.summable_nat_pow_inv (p := 1)).not.mpr (lt_irrefl 1) hpow
 
-/-- **Theorem 1 (`\label{thm:testing-lb}`, deterministic form)**: if there exists a deterministic
+/-- **Theorem 1 (`sections/testing-lb.tex`, deterministic form)**: if there exists a deterministic
 `(α, {n_k})`-test sequence for a binary-indexed family `P` with distribution closeness `Δ`, then
 `n k > (1 - α) * (Δ k)⁻¹ * Real.log (k + 1)` for infinitely many `k : ℕ`. -/
 theorem det_testing_lower_bound {𝒳 : Type*} [MeasurableSpace 𝒳]
@@ -1048,7 +1048,7 @@ theorem det_testing_lower_bound {𝒳 : Type*} [MeasurableSpace 𝒳]
     Summable.of_nonneg_of_le (fun _ ↦ inv_nonneg.mpr (by positivity)) hdom hshift_sum
   exact not_summable_nat_add_one_inv ((summable_nat_add_iff N).mp hharm_shift)
 
-/-- **Theorem 1 (`\label{thm:testing-lb}`, randomized form)**: if there exists a randomized
+/-- **Theorem 1 (`sections/testing-lb.tex`, randomized form)**: if there exists a randomized
 `(α, {n_k})`-test sequence for a binary-indexed family `P` with distribution closeness `Δ`, then
 `n k > (1 - α) * (Δ k)⁻¹ * Real.log (k + 1)` for infinitely many `k : ℕ`. -/
 theorem testing_lower_bound {𝒳 : Type*} [MeasurableSpace 𝒳]
@@ -1210,7 +1210,7 @@ theorem testing_lower_bound {𝒳 : Type*} [MeasurableSpace 𝒳]
   exact det_testing_lower_bound hPtilde_prob hPtilde_meas hα1 hn_mono hVtilde
     hΔ_nonneg hPtilde_close
 
-/-- **Corollary 1 (`\label{cor:est-lb}`, integer-grid form)**: if a model `model` contains a
+/-- **Corollary 2.1 (`sections/testing-lb.tex`, integer-grid form)**: if a model `model` contains a
 binary-indexed subfamily `P` with parameter separation `δ` (antitone) and distribution closeness
 `Δ`, then any `(α, t)` time-uniform estimator satisfies `t m ≥ δ k / 2` for every integer
 `1 ≤ m ≤ (1 - α) * (Δ k)⁻¹ * Real.log (k + 1)` at infinitely many `k : ℕ`. -/
@@ -1224,21 +1224,27 @@ theorem estimation_lower_bound {𝒳 : Type*} [MeasurableSpace 𝒳] {model : Se
     (hδ_anti : Antitone δ)
     (hΔ_nonneg : ∀ k : ℕ, 0 ≤ Δ k)
     (hΔ : HasDistributionCloseness P Δ)
-    (hest : IsTimeUniformEstimator model θ α t θHat)
-    (hδ_ex : ∀ k : ℕ, ∃ n : ℕ, 1 ≤ n ∧ t n < δ k / 2) :
+    (hest : IsTimeUniformEstimator model θ α t θHat) :
     ∃ᶠ k in Filter.atTop, ∀ m : ℕ, 1 ≤ m →
       (m : ℝ) ≤ (1 - α) * (Δ k)⁻¹ * Real.log (k + 1) → δ k / 2 ≤ t m := by
-  obtain ⟨V, hV⟩ := reduction_to_det_test hP hprob hsep hest hδ_ex
-  have hn_mono : Monotone (reductionSampleSize t δ) :=
-    monotone_reductionSampleSize hδ_anti hδ_ex
-  refine (det_testing_lower_bound hprob hP_meas hα1 hn_mono hV hΔ_nonneg hΔ).mono ?_
-  intro k hk m hm1 hm_le
-  have hmk : m < reductionSampleSize t δ k := by
-    exact_mod_cast lt_of_le_of_lt hm_le hk
-  exact le_apply_of_lt_reductionSampleSize hm1 hmk
+  by_cases hδ_ex : ∀ k : ℕ, ∃ n : ℕ, 1 ≤ n ∧ t n < δ k / 2
+  · obtain ⟨V, hV⟩ := reduction_to_det_test hP hprob hsep hest hδ_ex
+    have hn_mono : Monotone (reductionSampleSize t δ) :=
+      monotone_reductionSampleSize hδ_anti hδ_ex
+    refine (det_testing_lower_bound hprob hP_meas hα1 hn_mono hV hΔ_nonneg hΔ).mono ?_
+    intro k hk m hm1 hm_le
+    have hmk : m < reductionSampleSize t δ k := by
+      exact_mod_cast lt_of_le_of_lt hm_le hk
+    exact le_apply_of_lt_reductionSampleSize hm1 hmk
+  · push Not at hδ_ex
+    obtain ⟨k₀, hk₀⟩ := hδ_ex
+    refine (Filter.eventually_ge_atTop k₀).frequently.mono ?_
+    intro k hk m hm1 _
+    exact (div_le_div_of_nonneg_right (hδ_anti hk) zero_le_two).trans (hk₀ m hm1)
 
-/-- **Corollary 1 (`\label{cor:est-lb}`, floor evaluation)**: when `Δ` is strictly positive and
-antitone, `t ⌊(1 - α) * (Δ k)⁻¹ * Real.log (k + 1)⌋₊ ≥ δ k / 2` for infinitely many `k : ℕ`. -/
+/-- **Corollary 2.1 (`sections/testing-lb.tex`, floor evaluation)**: when `Δ` is strictly
+positive and antitone, `t ⌊(1 - α) * (Δ k)⁻¹ * Real.log (k + 1)⌋₊ ≥ δ k / 2` for infinitely many
+`k : ℕ`. -/
 theorem estimation_lower_bound_floor {𝒳 : Type*} [MeasurableSpace 𝒳] {model : Set (Measure 𝒳)}
     {θ : Measure 𝒳 → ℝ} {α : ℝ} (hα1 : α < 1) {t δ Δ : ℕ → ℝ}
     {P : (ℕ → Bool) → Measure 𝒳} {θHat : (n : ℕ) → (Fin n → 𝒳) → ℝ}
@@ -1250,8 +1256,7 @@ theorem estimation_lower_bound_floor {𝒳 : Type*} [MeasurableSpace 𝒳] {mode
     (hΔ_pos : ∀ k : ℕ, 0 < Δ k)
     (hΔ_anti : Antitone Δ)
     (hΔ : HasDistributionCloseness P Δ)
-    (hest : IsTimeUniformEstimator model θ α t θHat)
-    (hδ_ex : ∀ k : ℕ, ∃ n : ℕ, 1 ≤ n ∧ t n < δ k / 2) :
+    (hest : IsTimeUniformEstimator model θ α t θHat) :
     ∃ᶠ k in Filter.atTop,
       δ k / 2 ≤ t ⌊(1 - α) * (Δ k)⁻¹ * Real.log (k + 1)⌋₊ := by
   have h1α : 0 < 1 - α := sub_pos.mpr hα1
@@ -1269,7 +1274,7 @@ theorem estimation_lower_bound_floor {𝒳 : Type*} [MeasurableSpace 𝒳] {mode
     exact mul_le_mul_of_nonneg_right
       (mul_le_mul_of_nonneg_left hinv h1α.le) hlog_nn
   refine ((estimation_lower_bound hα1 hP hprob hP_meas hsep hδ_anti
-    (fun k ↦ (hΔ_pos k).le) hΔ hest hδ_ex).and_eventually hev).mono ?_
+    (fun k ↦ (hΔ_pos k).le) hΔ hest).and_eventually hev).mono ?_
   rintro k ⟨hk, hge1⟩
   have hm1 : 1 ≤ ⌊(1 - α) * (Δ k)⁻¹ * Real.log (k + 1)⌋₊ :=
     Nat.le_floor (by exact_mod_cast hge1)

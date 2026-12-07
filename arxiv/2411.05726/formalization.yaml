@@ -22,6 +22,7 @@ sources:
     url: "https://arxiv.org/abs/2411.05726"
     source_category: "arxiv"
     arxiv: "2411.05726"
+    arxiv_version: "v3"
     doi: "10.46298/dmtcs.14716"
     venue: "Discrete Mathematics & Theoretical Computer Science, vol. 27:1, Permutation Patterns 2024, Special issues (September 23, 2025) dmtcs:14716"
 

@@ -19,7 +19,6 @@ public import PaperLib.Analysis.PDE.NormalizedPLaplace.Defs
 public import PaperLib.Analysis.PDE.NormalizedPLaplace.Viscosity
 public import PaperLib.Analysis.PDE.NormalizedPLaplace.WeakJacobian
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-public import Papers.arxiv_2403_03784.CaccioppoliPointwise
 public import Papers.arxiv_2403_03784.Defs
 public import Papers.arxiv_2403_03784.HigherIntegrability
 
@@ -27,6 +26,7 @@ import PaperLib.Analysis.PDE.NormalizedPLaplace.HessianAlgebra
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Papers.arxiv_2403_03784.Approximation
+import Papers.arxiv_2403_03784.CaccioppoliPointwise
 import Papers.arxiv_2403_03784.WeakCompactness
 import Papers.arxiv_2403_03784.WeakGluing
 
@@ -65,9 +65,8 @@ together with non-constant variable-exponent witnesses in dimensions $n = 2$ and
 
 ## Source correspondence
 
-* Section 1, Theorems 1.1–1.4 (`\eqref{bound3}`, `\eqref{bound2}`, `\eqref{eq4.x1}`,
-  `\eqref{bound4}`, `main.tex` L339–489) and Section 4, Lemma 4.1 (`\label{lem4-2}`, `\eqref{xxx1}`,
-  `main.tex` L1701–1850) of `arXiv:2403.03784v1`.
+* Section 1, Theorems 1.1–1.4 (eqs. (1.4), (1.5), (1.7), (1.8), `main.tex` L339–489) and
+  Section 4, Lemma 4.1 (eq. (4.10), `main.tex` L1701–1850) of `arXiv:2403.03784v1`.
 
 ## Formalization notes
 

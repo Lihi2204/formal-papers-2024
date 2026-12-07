@@ -1,5 +1,7 @@
 # Convergent Finite Elements on Arbitrary Meshes, the WG Method (`arXiv:2407.19382`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ran Zhang and Shangyou Zhang, *Convergent finite elements on arbitrary meshes, the WG method* (`arXiv:2407.19382`, `max_angle.tex`).
 
 ## Scope
@@ -48,7 +50,7 @@ All definitions, lemmas, theorems, counterexamples, and non-vacuity witnesses in
 - **Title**: *Convergent finite elements on arbitrary meshes, the WG method*
 - **Author(s)**: Ran Zhang, Shangyou Zhang
 - **Copyright**: Copyright © 2024 Ran Zhang, Shangyou Zhang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2407.19382 (`arXiv:2407.19382`); arXiv math.NA (2024)
+- **Source**: https://arxiv.org/abs/2407.19382 (`arXiv:2407.19382v1`); arXiv math.NA (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

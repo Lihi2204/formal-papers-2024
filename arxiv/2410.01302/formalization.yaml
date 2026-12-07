@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2410.01302"
     source_category: "arxiv"
     arxiv: "2410.01302"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2024-10-02"
     updated_date: "2024-10-16"
     venue: "arXiv hep-th (2024)"

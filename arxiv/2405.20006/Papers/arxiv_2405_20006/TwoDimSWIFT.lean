@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thomas M. Bendall, James Kent, "SWIFT: A
    Monotonic, Flux-Form Semi-Lagrangian Tracer Transport Scheme for Flow with Large Courant
-   Numbers", arXiv:2405.20006 (v1), https://arxiv.org/abs/2405.20006v1. Original paper (c) 2024
+   Numbers", arXiv:2405.20006 (v3), https://arxiv.org/abs/2405.20006v3. Original paper (c) 2024
    Crown Copyright, Met Office, and the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -17,7 +17,7 @@ public import Papers.arxiv_2405_20006.TwoDimSWIFTCore
 # Analysis of Two-Dimensional SWIFT Splitting, Monotonicity, and Large-Courant Witness
 
 This module builds on `Papers.arxiv_2405_20006.TwoDimSWIFTCore` to formalize Sections 3.4.1–3.4.4
-and 4.1 of Bendall & Kent (`arXiv:2405.20006v1`):
+and 4.1 of Bendall & Kent (`arXiv:2405.20006v3`):
 
 * **Conservation, symmetry, divergence-linearity, and tracer consistency of 2D SWIFT**
   (`swiftDensityStep2D_conservation_periodic`, `swiftTracerMassStep2D_conservation_periodic`,

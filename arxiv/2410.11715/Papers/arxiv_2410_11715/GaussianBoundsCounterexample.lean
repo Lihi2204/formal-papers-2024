@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian Rose, "Gaussian upper heat kernel
    bounds and Faber-Krahn inequalities on graphs", arXiv:2410.11715,
-   https://arxiv.org/abs/2410.11715v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2410.11715v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -31,7 +31,7 @@ Lean axioms.
 ## Source correspondence & errata
 
 Witnesses the erratum documented in `GaussianUpperBounds`: in `main.tex:2105`
-(`arXiv:2410.11715v1`), replacing $a_x^{n_x / 4} a_y^{n_y / 4}$ by
+(`arXiv:2410.11715v2`), replacing $a_x^{n_x / 4} a_y^{n_y / 4}$ by
 $(\sqrt{a_x a_y})^{n_{xy} / 2}$ with $n_{xy} = (n_x + n_y) / 2$ breaks invariance under joint
 scaling $(b, m) \mapsto (\lambda b, \lambda m)$ when $n_x \ne n_y$ (here $n_x = 1, n_y = 3$).
 -/

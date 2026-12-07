@@ -18,7 +18,7 @@ import Mathlib.Tactic.NormNum.Prime
 
 Formalization in Lean 4 under standard Lean axioms of the small-$n$ prime-divisor interval
 elimination and the main theorems (`lines 127–130, 144–148, 494–502`) of Thang Pang Ern,
-*Finding Squares in a Product involving Squares*, `arXiv:2411.00012v1`
+*Finding Squares in a Product involving Squares*, `arXiv:2411.00012v2`
 (`main.tex`).
 
 This module develops:

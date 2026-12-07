@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joshua Brakensiek, Venkatesan Guruswami,
-   "Redundancy Is All You Need (for CSP Sparsification)", arXiv:2411.03451 (v1),
+   "Redundancy Is All You Need (for CSP Sparsification)", arXiv:2411.03451 (v2),
    https://arxiv.org/abs/2411.03451. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -24,7 +24,7 @@ import TauCeti.Probability.Distributions.Bernoulli.Basic
 /-!
 # Chernoff Bounds and Warmup Code/CSP Sparsifier
 
-Formalization of §2.4 (Chernoff bounds) and §3 (Warmup: a simple sparsifier) of `arXiv:2411.03451v1`
+Formalization of §2.4 (Chernoff bounds) and §3 (Warmup: a simple sparsifier) of `arXiv:2411.03451v2`
 (*Redundancy Is All You Need (for CSP Sparsification)* by Joshua Brakensiek and Venkatesan
 Guruswami), proved under standard Lean axioms.
 
@@ -47,7 +47,7 @@ Guruswami), proved under standard Lean axioms.
   `SPR(C, ε) ≤ 36 * NRD(C) * log_2(4|C|) * log_2^3(2m) / ε^2` and the CSP sparsity corollary.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_03451
 
@@ -137,12 +137,12 @@ theorem chernoff_bernoulli_bounds {Ω ι : Type*} [Fintype ι] {mΩ : Measurable
   ⟨chernoff_lower_tail h_indep h_law hδ, chernoff_upper_tail h_indep h_law hδ⟩
 
 /-- Probability-`1/3` point in `unitInterval`. -/
-noncomputable def oneThirdUnit : unitInterval := ⟨1 / 3, by constructor <;> norm_num⟩
+@[expose] noncomputable def oneThirdUnit : unitInterval := ⟨1 / 3, by constructor <;> norm_num⟩
 
 @[simp] theorem coe_oneThirdUnit : (oneThirdUnit : ℝ) = 1 / 3 := rfl
 
 /-- Bernoulli product space for independent coordinate inclusion on `ι` with probabilities `p`. -/
-noncomputable def coordBernoulliMeasure (ι : Type*) [Fintype ι] (p : ι → unitInterval) :
+@[expose] noncomputable def coordBernoulliMeasure (ι : Type*) [Fintype ι] (p : ι → unitInterval) :
     Measure (ι → Bool) :=
   Measure.pi fun i ↦ Ber(true, false, p i)
 
@@ -151,7 +151,7 @@ instance (ι : Type*) [Fintype ι] (p : ι → unitInterval) :
   dsimp only [coordBernoulliMeasure]; infer_instance
 
 /-- Subset `{i | ω i = true}` sampled by indicator vector `ω : ι → Bool`. -/
-def sampledSubset {ι : Type*} [Fintype ι] (ω : ι → Bool) : Finset ι :=
+@[expose] def sampledSubset {ι : Type*} [Fintype ι] (ω : ι → Bool) : Finset ι :=
   Finset.univ.filter fun i ↦ ω i = true
 
 @[simp] theorem mem_sampledSubset {ι : Type*} [Fintype ι] {ω : ι → Bool} {i : ι} :
@@ -483,7 +483,7 @@ theorem chernoff_card_subsample_gt_half_const {ι : Type*} [Fintype ι] :
 
 /-- Coordinate inclusion measure for subsampling a subset `S ⊆ ι` independently with probability
 `p ∈ unitInterval` (taking `ω : S → Bool`). -/
-noncomputable def subsetBernoulliMeasure {ι : Type*} (S : Finset ι) (p : unitInterval) :
+@[expose] noncomputable def subsetBernoulliMeasure {ι : Type*} (S : Finset ι) (p : unitInterval) :
     Measure (S → Bool) :=
   coordBernoulliMeasure S (fun _ ↦ p)
 

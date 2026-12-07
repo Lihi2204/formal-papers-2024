@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hongyu Li, Shanpu Shen, Yumeng Zhang, Bruno
    Clerckx, "Channel Estimation and Beamforming for Beyond Diagonal Reconfigurable Intelligent
-   Surfaces", arXiv:2403.18087 (v1), https://arxiv.org/abs/2403.18087v1. Original paper copyright
+   Surfaces", arXiv:2403.18087 (v2), https://arxiv.org/abs/2403.18087v2. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2403_18087.MultiSectorBeamforming
 
 Formalizes the Step-S4 convex precoder subproblem and the Steps S1–S6 four-block alternating
 optimization convergence guarantees from Section IV-B of Li, Shen, Zhang, and Clerckx
-(`arXiv:2403.18087v1`):
+(`arXiv:2403.18087v2`):
 * Step-S4 precoder quadratic subproblem (`userEffChannelVec`, `precoderLinearVec`,
   `precoderTotalLinearVec`, `precoderQuadMatrix`, `multiSectorPrecoderObj`), Hermitian symmetry and
   positive semidefiniteness (`precoderQuadMatrix_isHermitian`, `precoderQuadMatrix_posSemidef`),

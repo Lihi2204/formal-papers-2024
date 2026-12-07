@@ -12,29 +12,30 @@ module
 
 public import Papers.arxiv_2403_04600.Constructions
 public import Papers.arxiv_2403_04600.DefiningSets
-public import Papers.arxiv_2403_04600.QuantumBridge
 public import Papers.arxiv_2403_04600.SmallFields
+public import PaperLib.InformationTheory.QuantumCode.PauliStabilizer
 
+import Papers.arxiv_2403_04600.QuantumBridge
 import PaperLib.InformationTheory.Coding.SingletonBound
 import Mathlib.Tactic.FinCases
 
 /-!
-# Concrete Constacyclic, Linear, and Binary Quantum Codes (Examples 4.1–4.4)
+# Concrete Constacyclic, Linear, and Binary Quantum Codes (Examples 5.1–5.4)
 
-Formalization of Examples `EN:1`–`EN:4` and the corresponding entries of Tables `T1` and `T2`
-in Section 4 of Dastbasteh, Padashnick, Crespo, Grassl, and Sharafi
+Formalization of Examples 5.1–5.4 and the corresponding entries of Tables 1 and 2
+in Section 5 of Dastbasteh, Padashnick, Crespo, Grassl, and Sharafi
 (`arXiv:2403.04600v1`), proved under standard Lean axioms (`propext`, `Classical.choice`,
-`Quot.sound`):
+`Quot.sound`) (the Lean declaration prefixes `example_4_1_*`–`example_4_4_*` are retained):
 
-1. **Example 4.1 (`EN:1`, Table `T1` L921)**: `[145, 116, d]_3` cyclic code over `ZMod 3`
+1. **Example 5.1 (Table 1 L921)**: `[145, 116, d]_3` cyclic code over `ZMod 3`
    (`2`-constacyclic equivalence and shortenings `[145 - i, 116 - i, d]_3` for `0 ≤ i ≤ 4`).
-2. **Example 4.2 (`EN:2`, Table `T1` L923)**: `ω`-constacyclic codes `C₂ < C₁` of length `39`
+2. **Example 5.2 (Table 1 L923)**: `ω`-constacyclic codes `C₂ < C₁` of length `39`
    over `GaloisField 2 2` (`dim C₁ = 27`, `dim C₂ = 24`), Construction X with `[3, 3, 1]_4`
    yielding `[42, 27, ≥ 8]_4`, and shortenings `[42 - i, 27 - i, d]_4` for `0 ≤ i ≤ 2`.
-3. **Example 4.3 (`EN:3`, Table `T1` L924–929 & L931, Table `T2` L1005)**: `[109, 73, d]_4` cyclic
+3. **Example 5.3 (Table 1 L924–929 & L931, Table 2 L1005)**: `[109, 73, d]_4` cyclic
    code over `GaloisField 2 2`, strict Hermitian dual containment `C^{⊥_H} < C`, binary quantum
-   stabilizer code `[[109, 37, ≥ d]]_2`, and all 7 derived classical rows in Table `T1`.
-4. **Example 4.4 (`EN:4`, Table `T1` L934–939)**: cyclic codes `C₃ < C₂, C₁` with
+   stabilizer code `[[109, 37, ≥ d]]_2`, and all 7 derived classical rows in Table 1.
+4. **Example 5.4 (Table 1 L934–939)**: cyclic codes `C₃ < C₂, C₁` with
    `C₃ = C₁ ⊓ C₂` of length `87` over `ZMod 5` (shortenings and Construction X codes
    `[88, 43, ≥ 24]_5` and `[90, 44, ≥ 24]_5`), plus `[101, 75, d]_5` cyclic code and its
    shortenings `[101 - i, 75 - i, d]_5` for `0 ≤ i ≤ 22`.
@@ -48,9 +49,9 @@ explicit minimum-distance lower bounds matching the Magma computations reported 
 
 * `arXiv:2403.04600`
   `Equivalence_of_constacyclic_codes_with_shift_constants_of_different_orders.tex`:
-  Section 4, `EN:1` (lines 751–763), `EN:2` (lines 765–779),
-  `EN:3` (lines 781–805), `EN:4` (lines 807–847), Table `T1` (lines 921, 923–929, 931, 934–939),
-  Table `T2` (line 1005).
+  Section 5, Example 5.1 (lines 751–763), Example 5.2 (lines 765–779),
+  Example 5.3 (lines 781–805), Example 5.4 (lines 807–847), Table 1 (lines 921, 923–929, 931,
+  934–939), Table 2 (line 1005).
 
 ## Formalization Notes
 
@@ -162,11 +163,11 @@ private lemma exists_lengthen_subcode_parameters {F : Type*} [Field F] [Decidabl
 
 end Helpers
 
-/-! ### Example 4.1 (`EN:1`, Table `T1` L921): `[145, 116, d]_3` over `ZMod 3` -/
+/-! ### Example 5.1 (Table 1, L921): `[145, 116, d]_3` over `ZMod 3` -/
 
 section Example41
 
-/-- Equivalence-graph reduction for Example 4.1: cyclic and `2`-constacyclic codes of length `145`
+/-- Equivalence-graph reduction for Example 5.1: cyclic and `2`-constacyclic codes of length `145`
 over `ZMod 3` are monomially equivalent. -/
 theorem example_4_1_equiv :
     AreConstacyclicFamiliesMonomiallyEquivalent (F := ZMod 3) 145 1 zmod3Two :=
@@ -196,7 +197,7 @@ theorem example_4_1_cosets :
   rw [h0, h1, ← List.toFinset_append, List.toFinset_card_of_nodup (by decide)]
   decide
 
-/-- Algebraic structure of the Example 4.1 cyclic code `C` of length `145` over `ZMod 3` with
+/-- Algebraic structure of the Example 5.1 cyclic code `C` of length `145` over `ZMod 3` with
 defining set `Z(0) ∪ Z(1)`: `C` is cyclic and has exact dimension `116`. -/
 theorem example_4_1_code_structure {K : Type*} [Field K] [Algebra (ZMod 3) K]
     {α : K} (hα : IsPrimitiveRoot α 145) :
@@ -210,7 +211,7 @@ theorem example_4_1_code_structure {K : Type*} [Field K] [Algebra (ZMod 3) K]
     rw [h0, h1, List.toFinset_append]
   exact cyclic_code_structure_of_list hα hA hc (ZMod.card 3) (by decide) (by decide)
 
-/-- Splitting-field non-vacuity witness for Example 4.1: `X ^ 145 - 1` splits over `ZMod 3` with a
+/-- Splitting-field non-vacuity witness for Example 5.1: `X ^ 145 - 1` splits over `ZMod 3` with a
 primitive `145`-th root of unity. -/
 theorem example_4_1_root_exists :
     ∃ α : (X ^ 145 - 1 : (ZMod 3)[X]).SplittingField,
@@ -220,7 +221,7 @@ theorem example_4_1_root_exists :
     (exists_isPrimitiveRoot_pow_eq_unit (ZMod 3) (n := 145) (by rw [ZMod.card]; decide) 1)
   exact ⟨α, hα, by simpa using hαn⟩
 
-/-- Table `T1` (Example 4.1): assuming `10 ≤ d(C)`, shortening produces `[145 - i, 116 - i, ≥ 10]_3`
+/-- Table 1 (Example 5.1): assuming `10 ≤ d(C)`, shortening produces `[145 - i, 116 - i, ≥ 10]_3`
 linear codes for all `0 ≤ i ≤ 4`. -/
 theorem example_4_1_table_T1_shorten {K : Type*} [Field K] [Algebra (ZMod 3) K]
     {α : K} (hα : IsPrimitiveRoot α 145)
@@ -239,7 +240,7 @@ theorem example_4_1_table_T1_shorten {K : Type*} [Field K] [Algebra (ZMod 3) K]
 
 end Example41
 
-/-! ### Example 4.2 (`EN:2`, Table `T1` L923): `ω`-constacyclic length `39` over `F_4` -/
+/-! ### Example 5.2 (Table 1, L923): `ω`-constacyclic length `39` over `F_4` -/
 
 section Example42
 
@@ -274,7 +275,7 @@ theorem example_4_2_cosets :
       List.toFinset_card_of_nodup (by decide)]
     decide
 
-/-- Algebraic structure of the Example 4.2 `ω`-constacyclic codes `C₁, C₂` of length `39` over
+/-- Algebraic structure of the Example 5.2 `ω`-constacyclic codes `C₁, C₂` of length `39` over
 `GaloisField 2 2`: both are `ω`-constacyclic with `dim C₁ = 27`, `dim C₂ = 24`, `C₂ < C₁`, and
 `C₁ / C₂ ≃ₗ (⊤ : LinearCode (GaloisField 2 2) (Fin 3))`. -/
 theorem example_4_2_codes_structure {K : Type*} [Field K] [Algebra (GaloisField 2 2) K]
@@ -338,7 +339,7 @@ theorem example_4_2_codes_structure {K : Type*} [Field K] [Algebra (GaloisField 
   refine exists_linearEquiv_quotient_of_finrank_eq hstrict.le ?_
   rw [hd1, hd2, finrank_top, Module.finrank_fin_fun]
 
-/-- Splitting-field non-vacuity witness for Example 4.2: for any `ω` with `ω ^ 2 + ω + 1 = 0`,
+/-- Splitting-field non-vacuity witness for Example 5.2: for any `ω` with `ω ^ 2 + ω + 1 = 0`,
 the splitting field of `X ^ 117 - 1` over `GaloisField 2 2` contains a primitive `117`-th root
 `α` with `α ^ 39 = algebraMap _ _ ω`. -/
 theorem example_4_2_root_exists {ω : (GaloisField 2 2)ˣ}
@@ -354,7 +355,7 @@ theorem example_4_2_root_exists {ω : (GaloisField 2 2)ˣ}
     (exists_isPrimitiveRoot_pow_eq_unit (GaloisField 2 2) (n := 39)
       (by rw [hcard4]; decide) ω)
 
-/-- Construction X in Example 4.2: combining `(C₁, C₂)` with `(⊤ : LinearCode _ (Fin 3))` yields
+/-- Construction X in Example 5.2: combining `(C₁, C₂)` with `(⊤ : LinearCode _ (Fin 3))` yields
 a `[42, 27, ≥ 8]_4` linear code over `GaloisField 2 2` whenever `7 ≤ d(C₁)` and `9 ≤ d(C₂)`. -/
 theorem example_4_2_constructionX {K : Type*} [Field K] [Algebra (GaloisField 2 2) K]
     {ω : (GaloisField 2 2)ˣ} (hω : (ω : GaloisField 2 2) ^ 2 + ω + 1 = 0)
@@ -365,7 +366,7 @@ theorem example_4_2_constructionX {K : Type*} [Field K] [Algebra (GaloisField 2 
       (constacyclicCodeOfDefiningSet (F := GaloisField 2 2) 39 α
         (cyclotomicCosetMod 4 117 10 ∪ cyclotomicCosetMod 4 117 13 ∪
           cyclotomicCosetMod 4 117 19)).comap _) ≃ₗ[GaloisField 2 2]
-      (⊤ : LinearCode (GaloisField 2 2) (Fin 3))) :
+      (⊤ : LinearCode (GaloisField 2 2) (Fin 3))) : (
     let _ := Classical.decEq (GaloisField 2 2)
     let C₁ := constacyclicCodeOfDefiningSet (F := GaloisField 2 2) 39 α
       (cyclotomicCosetMod 4 117 10 ∪ cyclotomicCosetMod 4 117 19)
@@ -376,7 +377,7 @@ theorem example_4_2_constructionX {K : Type*} [Field K] [Algebra (GaloisField 2 
     9 ≤ (C₂ : Set (Fin 39 → GaloisField 2 2)).hammingMinDist →
     let D := constructionXCode C₁ C₂ (⊤ : LinearCode (GaloisField 2 2) (Fin 3)) ψ
     Module.finrank (GaloisField 2 2) D = 27 ∧
-      8 ≤ (D : Set (Fin 42 → GaloisField 2 2)).hammingMinDist := by
+      8 ≤ (D : Set (Fin 42 → GaloisField 2 2)).hammingMinDist) := by
   let _ := Classical.decEq (GaloisField 2 2)
   dsimp only; intro hd₁ hd₂
   have hst := example_4_2_codes_structure hω hα hαn
@@ -388,7 +389,7 @@ theorem example_4_2_constructionX {K : Type*} [Field K] [Algebra (GaloisField 2 
   rw [TauCeti.hammingMinDist_top] at hX
   exact ⟨(finrank_constructionXCode _ _ _ ψ).trans hdim₁, (by omega : 8 ≤ min _ (_ + 1)).trans hX⟩
 
-/-- Table `T1` (Example 4.2): assuming `9 ≤ d(D)` for the Construction X code `D`, shortening
+/-- Table 1 (Example 5.2): assuming `9 ≤ d(D)` for the Construction X code `D`, shortening
 produces `[42 - i, 27 - i, ≥ 9]_4` codes for all `0 ≤ i ≤ 2`. -/
 theorem example_4_2_table_T1_shorten {K : Type*} [Field K] [Algebra (GaloisField 2 2) K]
     {ω : (GaloisField 2 2)ˣ} (hω : (ω : GaloisField 2 2) ^ 2 + ω + 1 = 0)
@@ -399,7 +400,7 @@ theorem example_4_2_table_T1_shorten {K : Type*} [Field K] [Algebra (GaloisField
       (constacyclicCodeOfDefiningSet (F := GaloisField 2 2) 39 α
         (cyclotomicCosetMod 4 117 10 ∪ cyclotomicCosetMod 4 117 13 ∪
           cyclotomicCosetMod 4 117 19)).comap _) ≃ₗ[GaloisField 2 2]
-      (⊤ : LinearCode (GaloisField 2 2) (Fin 3))) :
+      (⊤ : LinearCode (GaloisField 2 2) (Fin 3))) : (
     let _ := Classical.decEq (GaloisField 2 2)
     9 ≤ (constructionXCode
       (constacyclicCodeOfDefiningSet (F := GaloisField 2 2) 39 α
@@ -411,7 +412,7 @@ theorem example_4_2_table_T1_shorten {K : Type*} [Field K] [Algebra (GaloisField
         Set (Fin 42 → GaloisField 2 2)).hammingMinDist →
     ∀ i ≤ 2, ∃ E : LinearCode (GaloisField 2 2) (Fin (42 - i)),
       Module.finrank (GaloisField 2 2) E = 27 - i ∧
-      9 ≤ (E : Set (Fin (42 - i) → GaloisField 2 2)).hammingMinDist := by
+      9 ≤ (E : Set (Fin (42 - i) → GaloisField 2 2)).hammingMinDist) := by
   let _ := Classical.decEq (GaloisField 2 2)
   dsimp only; intro hdD i hi
   set D : LinearCode (GaloisField 2 2) (Fin 42) := constructionXCode _ _ _ ψ
@@ -422,11 +423,11 @@ theorem example_4_2_table_T1_shorten {K : Type*} [Field K] [Algebra (GaloisField
 
 end Example42
 
-/-! ### Example 4.3 (`EN:3`, Tables `T1` & `T2`): `[109, 73, d]_4` and `[[109, 37, d]]_2` -/
+/-! ### Example 5.3 (Tables 1 & 2): `[109, 73, d]_4` and `[[109, 37, d]]_2` -/
 
 section Example43
 
-/-- Equivalence-graph reduction for Example 4.3: cyclic, `ω`-constacyclic, and `ω ^ 2`-constacyclic
+/-- Equivalence-graph reduction for Example 5.3: cyclic, `ω`-constacyclic, and `ω ^ 2`-constacyclic
 codes of length `109` over `GaloisField 2 2` are monomially equivalent. -/
 theorem example_4_3_equiv {ω : (GaloisField 2 2)ˣ}
     (hω : (ω : GaloisField 2 2) ^ 2 + ω + 1 = 0) :
@@ -458,7 +459,7 @@ theorem example_4_3_cosets :
   refine ⟨h1, h3, hc1, hc3, ?_⟩
   rw [h1, h3, ← List.toFinset_append, List.toFinset_card_of_nodup (by decide)]; decide
 
-/-- Algebraic structure of the Example 4.3 cyclic code `C` of length `109` over `GaloisField 2 2`
+/-- Algebraic structure of the Example 5.3 cyclic code `C` of length `109` over `GaloisField 2 2`
 with defining set `Z(1) ∪ Z(3)`: `C` is cyclic, has exact dimension `73`, and strictly contains
 its Hermitian dual (`hermitianDual 2 hq4 C < C`). -/
 theorem example_4_3_code_structure {K : Type*} [Field K] [Algebra (GaloisField 2 2) K]
@@ -493,7 +494,7 @@ theorem example_4_3_code_structure {K : Type*} [Field K] [Algebra (GaloisField 2
   exact ⟨hcyc, hdim, hermitianDual_lt_constacyclicCodeOfDefiningSet hq4 (by decide) 1 hα' hαn
     hA_sub hA_closed hdisj (by omega)⟩
 
-/-- Splitting-field non-vacuity witness for Example 4.3: `X ^ 109 - 1` splits over
+/-- Splitting-field non-vacuity witness for Example 5.3: `X ^ 109 - 1` splits over
 `GaloisField 2 2` with a primitive `109`-th root of unity. -/
 theorem example_4_3_root_exists :
     ∃ α : (X ^ 109 - 1 : (GaloisField 2 2)[X]).SplittingField,
@@ -507,10 +508,10 @@ theorem example_4_3_root_exists :
       (by rw [hcard4]; decide) 1)
   exact ⟨α, hα, by simpa using hαn⟩
 
-/-- Table `T2` (Example 4.3): assuming `16 ≤ d(C)`, the Calderbank–Rains–Shor–Sloane construction
+/-- Table 2 (Example 5.3): assuming `16 ≤ d(C)`, the Calderbank–Rains–Shor–Sloane construction
 yields a binary quantum stabilizer code `[[109, 37, ≥ 16]]_2`. -/
 theorem example_4_3_quantum_T2 {K : Type*} [Field K] [Algebra (GaloisField 2 2) K]
-    {α : K} (hα : IsPrimitiveRoot α 109) :
+    {α : K} (hα : IsPrimitiveRoot α 109) : (
     let _ := Classical.decEq (GaloisField 2 2)
     16 ≤ (constacyclicCodeOfDefiningSet (F := GaloisField 2 2) 109 α
       (cyclotomicCosetMod 4 109 1 ∪ cyclotomicCosetMod 4 109 3) :
@@ -518,7 +519,7 @@ theorem example_4_3_quantum_T2 {K : Type*} [Field K] [Algebra (GaloisField 2 2) 
     ∃ S : Subgroup (unitaryGroup (Fin 109 → ZMod 2) ℂ),
       IsStabilizerSubgroup S ∧
       Module.finrank ℂ (stabilizerCodespace S) = 2 ^ 37 ∧
-      16 ≤ stabilizerMinDist S := by
+      16 ≤ stabilizerMinDist S) := by
   let _ := Classical.decEq (GaloisField 2 2)
   dsimp only; intro hd
   have hq4 : Nat.card (GaloisField 2 2) = 2 ^ 2 := GaloisField.card 2 2 (by decide)
@@ -527,10 +528,10 @@ theorem example_4_3_quantum_T2 {K : Type*} [Field K] [Algebra (GaloisField 2 2) 
   rw [hdim] at hS_fin
   exact ⟨S, hS_stab, hS_fin, hd.trans hS_d⟩
 
-/-- Table `T1` (Example 4.3): assuming `16 ≤ d(C)`, shortening, subcode passing, and zero-pad
-lengthening yield all 7 rows of Table `T1` derived from Example 4.3. -/
+/-- Table 1 (Example 5.3): assuming `16 ≤ d(C)`, shortening, subcode passing, and zero-pad
+lengthening yield all 7 rows of Table 1 derived from Example 5.3. -/
 theorem example_4_3_table_T1 {K : Type*} [Field K] [Algebra (GaloisField 2 2) K]
-    {α : K} (hα : IsPrimitiveRoot α 109) :
+    {α : K} (hα : IsPrimitiveRoot α 109) : (
     let _ := Classical.decEq (GaloisField 2 2)
     16 ≤ (constacyclicCodeOfDefiningSet (F := GaloisField 2 2) 109 α
       (cyclotomicCosetMod 4 109 1 ∪ cyclotomicCosetMod 4 109 3) :
@@ -555,7 +556,7 @@ theorem example_4_3_table_T1 {K : Type*} [Field K] [Algebra (GaloisField 2 2) K]
       16 ≤ (E : Set (Fin 110 → GaloisField 2 2)).hammingMinDist) ∧
     (∃ E : LinearCode (GaloisField 2 2) (Fin 111),
       Module.finrank (GaloisField 2 2) E = 72 ∧
-      16 ≤ (E : Set (Fin 111 → GaloisField 2 2)).hammingMinDist) := by
+      16 ≤ (E : Set (Fin 111 → GaloisField 2 2)).hammingMinDist)) := by
   let _ := Classical.decEq (GaloisField 2 2)
   dsimp only; intro hd
   have hq4 : Nat.card (GaloisField 2 2) = 2 ^ 2 := GaloisField.card 2 2 (by decide)
@@ -587,11 +588,11 @@ theorem example_4_3_table_T1 {K : Type*} [Field K] [Algebra (GaloisField 2 2) K]
 
 end Example43
 
-/-! ### Example 4.4 (`EN:4`, Table `T1` L934–939): length `87` and `101` over `ZMod 5` -/
+/-! ### Example 5.4 (Table 1, L934–939): length `87` and `101` over `ZMod 5` -/
 
 section Example44
 
-/-- Equivalence-graph reduction for Example 4.4(1): cyclic codes of length `87` over `ZMod 5`
+/-- Equivalence-graph reduction for Example 5.4(1): cyclic codes of length `87` over `ZMod 5`
 are monomially equivalent to `2`-, `3`-, and `4`-constacyclic codes. -/
 theorem example_4_4_1_equiv :
     AreConstacyclicFamiliesMonomiallyEquivalent (F := ZMod 5) 87 1 zmod5Two ∧
@@ -658,7 +659,7 @@ theorem example_4_4_1_cosets :
       ← List.toFinset_append, ← List.toFinset_append, List.toFinset_card_of_nodup (by decide)]
     decide
 
-/-- Algebraic structure of the Example 4.4(1) cyclic codes `C₁, C₂, C₃` of length `87` over
+/-- Algebraic structure of the Example 5.4(1) cyclic codes `C₁, C₂, C₃` of length `87` over
 `ZMod 5`: all three are cyclic with exact dimensions `44`, `43`, `42`, `C₃ < C₂`, `C₃ < C₁`, and
 `C₃ = C₁ ⊓ C₂`. -/
 theorem example_4_4_1_codes_structure {K : Type*} [Field K] [Algebra (ZMod 5) K]
@@ -721,7 +722,7 @@ theorem example_4_4_1_codes_structure {K : Type*} [Field K] [Algebra (ZMod 5) K]
       ext x; simp only [A₁, A₂, A₃, Finset.mem_union]; tauto]
   exact ⟨hs1, hs2, hs3, hd1, hd2, hd3, h32, h31, hinf⟩
 
-/-- Splitting-field non-vacuity witness for Example 4.4(1): `X ^ 87 - 1` splits over `ZMod 5` with
+/-- Splitting-field non-vacuity witness for Example 5.4(1): `X ^ 87 - 1` splits over `ZMod 5` with
 a primitive `87`-th root of unity. -/
 theorem example_4_4_1_root_exists :
     ∃ α : (X ^ 87 - 1 : (ZMod 5)[X]).SplittingField,
@@ -731,7 +732,7 @@ theorem example_4_4_1_root_exists :
     (exists_isPrimitiveRoot_pow_eq_unit (ZMod 5) (n := 87) (by rw [ZMod.card]; decide) 1)
   exact ⟨α, hα, by simpa using hαn⟩
 
-/-- Table `T1` (Example 4.4(1)): assuming `22 ≤ d(C₁)`, `23 ≤ d(C₂)`, and `24 ≤ d(C₃)`, shortening
+/-- Table 1 (Example 5.4(1)): assuming `22 ≤ d(C₁)`, `23 ≤ d(C₂)`, and `24 ≤ d(C₃)`, shortening
 produces `[87 - i₁, 44 - i₁, ≥ 22]_5` (`i₁ ≤ 2`), `[87 - i₂, 43 - i₂, ≥ 23]_5` (`i₂ ≤ 7`), and
 `[87 - i₃, 42 - i₃, ≥ 24]_5` (`i₃ ≤ 6`). -/
 theorem example_4_4_1_table_T1_shorten {K : Type*} [Field K] [Algebra (ZMod 5) K]
@@ -780,7 +781,7 @@ theorem example_4_4_1_table_T1_shorten {K : Type*} [Field K] [Algebra (ZMod 5) K
   · obtain ⟨E, h1, h2⟩ := exists_shorten_parameters C₃ (i := i₃) (by omega)
     exact ⟨E, h1.trans (by rw [hk₃]), hd₃.trans h2⟩
 
-/-- Table `T1` (Example 4.4(1) Construction X): assuming `22 ≤ d(C₁)`, `23 ≤ d(C₂)`, and
+/-- Table 1 (Example 5.4(1) Construction X): assuming `22 ≤ d(C₁)`, `23 ≤ d(C₂)`, and
 `24 ≤ d(C₃)`, Construction X on `(C₂, C₃, ⊤ : Fin 1)` gives `[88, 43, ≥ 24]_5`, and Construction X
 on `(C₁, C₃, singleParityCheckCode (ZMod 5) (Fin 3))` gives `[90, 44, ≥ 24]_5`. -/
 theorem example_4_4_1_constructionX {K : Type*} [Field K] [Algebra (ZMod 5) K]
@@ -828,7 +829,7 @@ theorem example_4_4_1_constructionX {K : Type*} [Field K] [Algebra (ZMod 5) K]
     rw [TauCeti.hammingMinDist_singleParityCheckCode (by simp)] at hEd
     exact ⟨E, hEdim.trans hk₁, (by omega : 24 ≤ min _ (_ + 2)).trans hEd⟩
 
-/-- Equivalence-graph reduction for Example 4.4(2): cyclic codes of length `101` over `ZMod 5`
+/-- Equivalence-graph reduction for Example 5.4(2): cyclic codes of length `101` over `ZMod 5`
 are monomially equivalent to `2`-, `3`-, and `4`-constacyclic codes. -/
 theorem example_4_4_2_equiv :
     AreConstacyclicFamiliesMonomiallyEquivalent (F := ZMod 5) 101 1 zmod5Two ∧
@@ -861,7 +862,7 @@ theorem example_4_4_2_cosets :
   refine ⟨h0, h1, hc0, hc1, ?_⟩
   rw [h0, h1, ← List.toFinset_append, List.toFinset_card_of_nodup (by decide)]; decide
 
-/-- Algebraic structure of the Example 4.4(2) cyclic code `C` of length `101` over `ZMod 5` with
+/-- Algebraic structure of the Example 5.4(2) cyclic code `C` of length `101` over `ZMod 5` with
 defining set `Z(0) ∪ Z(1)`: `C` is cyclic and has exact dimension `75`. -/
 theorem example_4_4_2_code_structure {K : Type*} [Field K] [Algebra (ZMod 5) K]
     {α : K} (hα : IsPrimitiveRoot α 101) :
@@ -875,7 +876,7 @@ theorem example_4_4_2_code_structure {K : Type*} [Field K] [Algebra (ZMod 5) K]
     rw [h0, h1, List.toFinset_append]
   exact cyclic_code_structure_of_list hα hA hc (ZMod.card 5) (by decide) (by decide)
 
-/-- Splitting-field non-vacuity witness for Example 4.4(2): `X ^ 101 - 1` splits over `ZMod 5`
+/-- Splitting-field non-vacuity witness for Example 5.4(2): `X ^ 101 - 1` splits over `ZMod 5`
 with a primitive `101`-st root of unity. -/
 theorem example_4_4_2_root_exists :
     ∃ α : (X ^ 101 - 1 : (ZMod 5)[X]).SplittingField,
@@ -885,7 +886,7 @@ theorem example_4_4_2_root_exists :
     (exists_isPrimitiveRoot_pow_eq_unit (ZMod 5) (n := 101) (by rw [ZMod.card]; decide) 1)
   exact ⟨α, hα, by simpa using hαn⟩
 
-/-- Table `T1` (Example 4.4(2)): assuming `13 ≤ d(C)`, shortening produces
+/-- Table 1 (Example 5.4(2)): assuming `13 ≤ d(C)`, shortening produces
 `[101 - i, 75 - i, ≥ 13]_5` linear codes for all `0 ≤ i ≤ 22`. -/
 theorem example_4_4_2_table_T1_shorten {K : Type*} [Field K] [Algebra (ZMod 5) K]
     {α : K} (hα : IsPrimitiveRoot α 101)

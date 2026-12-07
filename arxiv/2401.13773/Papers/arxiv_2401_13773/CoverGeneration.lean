@@ -13,7 +13,7 @@ module
 
 public import PaperLib.Optimization.GomoryCut.Disjunction
 public import Papers.arxiv_2401_13773.Defs
-public import Papers.arxiv_2401_13773.Superadditive
+import Papers.arxiv_2401_13773.Superadditive
 
 /-!
 # Cover Cut Generation, Lifting Methods, and Branch-and-Cut Node Selection
@@ -227,7 +227,7 @@ def minimalPrefixList {ι : Type*} (a : ι → ℕ) (b : ℕ) : List ι → Opti
   | x :: xs =>
     if b < a x then some [x] else (minimalPrefixList a (b - a x) xs).map (x :: ·)
 
-@[simp] lemma minimalPrefixList_nil {ι : Type*} (a : ι → ℕ) (b : ℕ) :
+private lemma minimalPrefixList_nil {ι : Type*} (a : ι → ℕ) (b : ℕ) :
     minimalPrefixList a b [] = none := by rfl
 
 lemma minimalPrefixList_cons {ι : Type*} (a : ι → ℕ) (b : ℕ) (x : ι) (xs : List ι) :
@@ -334,11 +334,11 @@ theorem contiguousCovers_isMinimalCover {ι : Type*} [Fintype ι] [LinearOrder �
   rw [← toFinset_sortDescBy a (activeSupport xLP), List.mem_toFinset]
   exact (List.drop_sublist i L).subset (List.mem_toFinset.mp hx)
 
-/-- Minimal `k ∈ [j, L.length)` yielding a minimal cover `{L[i]} ∪ {L[j], ..., L[k]}`. -/
+/-- Minimal `k ∈ [j + 1, L.length)` yielding a minimal cover `{L[i]} ∪ {L[j], ..., L[k]}`. -/
 def spreadCoverAt {ι : Type*} [DecidableEq ι] (a : ι → ℕ) (b : ℕ) (L : List ι)
     (i j : ℕ) : Option (Finset ι) :=
   if hi : i < L.length then
-    ((List.range L.length).drop j).findSome? fun k ↦
+    ((List.range L.length).drop (j + 1)).findSome? fun k ↦
       let C := insert L[i] ((L.drop j).take (k + 1 - j)).toFinset
       if decide (b < ∑ m ∈ C, a m ∧ ∀ x ∈ C, ∑ m ∈ C.erase x, a m ≤ b) then some C else none
   else none
@@ -346,7 +346,7 @@ def spreadCoverAt {ι : Type*} [DecidableEq ι] (a : ι → ℕ) (b : ℕ) (L : 
 lemma spreadCoverAt_def {ι : Type*} [DecidableEq ι] (a : ι → ℕ) (b : ℕ) (L : List ι) (i j : ℕ) :
     spreadCoverAt a b L i j =
       if hi : i < L.length then
-        ((List.range L.length).drop j).findSome? fun k ↦
+        ((List.range L.length).drop (j + 1)).findSome? fun k ↦
           let C := insert L[i] ((L.drop j).take (k + 1 - j)).toFinset
           if decide (b < ∑ m ∈ C, a m ∧ ∀ x ∈ C, ∑ m ∈ C.erase x, a m ≤ b) then some C
           else none
@@ -392,18 +392,18 @@ private lemma pairwise_lt_drop_range (n j : ℕ) : ((List.range n).drop j).Pairw
 
 private lemma spreadCoverAt_spec {ι : Type*} [DecidableEq ι] {a : ι → ℕ} {b : ℕ}
     {L : List ι} {i j : ℕ} {C : Finset ι} (hC : spreadCoverAt a b L i j = some C) :
-    ∃ (hi : i < L.length) (k : ℕ), j ≤ k ∧ k < L.length ∧
+    ∃ (hi : i < L.length) (k : ℕ), j < k ∧ k < L.length ∧
       C = insert L[i] ((L.drop j).take (k + 1 - j)).toFinset ∧
       IsMinimalCover a b C ∧ C ⊆ L.toFinset ∧
-      ∀ k', j ≤ k' → k' < k →
+      ∀ k', j < k' → k' < k →
         ¬ IsMinimalCover a b (insert L[i] ((L.drop j).take (k' + 1 - j)).toFinset) := by
   rw [spreadCoverAt_def] at hC; split_ifs at hC with hi
   obtain ⟨l₁, k, l₂, hEq, hSome, hNone⟩ := List.findSome?_eq_some_iff.mp hC
   have hk_lt : k < L.length :=
-    List.mem_range.mp ((List.drop_subset j _) (hEq ▸ List.mem_append.mpr (Or.inr (by simp))))
-  have hjk : j ≤ k := by
-    have hlt_len : l₁.length < ((List.range L.length).drop j).length := by rw [hEq]; simp
-    have hget : ((List.range L.length).drop j)[l₁.length]'hlt_len = k := by simp [hEq]
+    List.mem_range.mp ((List.drop_subset (j + 1) _) (hEq ▸ List.mem_append.mpr (Or.inr (by simp))))
+  have hjk : j < k := by
+    have hlt_len : l₁.length < ((List.range L.length).drop (j + 1)).length := by rw [hEq]; simp
+    have hget : ((List.range L.length).drop (j + 1))[l₁.length]'hlt_len = k := by simp [hEq]
     rw [List.getElem_drop, List.getElem_range] at hget; omega
   dsimp only at hSome; split_ifs at hSome with hMinB
   obtain rfl := Option.some.inj hSome
@@ -414,7 +414,7 @@ private lemma spreadCoverAt_spec {ι : Type*} [DecidableEq ι] {a : ι → ℕ} 
     exact hx.elim (fun h ↦ h ▸ List.getElem_mem hi)
       fun h ↦ (List.drop_subset j L) ((List.take_subset _ _) (List.mem_toFinset.mp h))
   refine ⟨hi, k, hjk, hk_lt, rfl, hMin, hSub, fun k' hjk' hk'k hMin' ↦ ?_⟩
-  have hpair := hEq ▸ pairwise_lt_drop_range L.length j
+  have hpair := hEq ▸ pairwise_lt_drop_range L.length (j + 1)
   have hk'_mem := hEq ▸ mem_drop_range_of_bounds hjk' (hk'k.trans hk_lt)
   have hk'_in_l₁ : k' ∈ l₁ := by
     rcases List.mem_append.mp hk'_mem with hl₁ | hl₂
@@ -430,10 +430,10 @@ private lemma spreadCoverAt_spec {ι : Type*} [DecidableEq ι] {a : ι → ℕ} 
 
 theorem spreadCoverForHead_spec {ι : Type*} [DecidableEq ι] {a : ι → ℕ} {b : ℕ}
     {L : List ι} {i : ℕ} {C : Finset ι} (hC : spreadCoverForHead a b L i = some C) :
-    ∃ (hi : i < L.length) (j k : ℕ), i < j ∧ j ≤ k ∧ k < L.length ∧
+    ∃ (hi : i < L.length) (j k : ℕ), i < j ∧ j < k ∧ k < L.length ∧
       C = insert L[i] ((L.drop j).take (k + 1 - j)).toFinset ∧
       IsMinimalCover a b C ∧ C ⊆ L.toFinset ∧
-      (∀ k', j ≤ k' → k' < k →
+      (∀ k', j < k' → k' < k →
         ¬ IsMinimalCover a b (insert L[i] ((L.drop j).take (k' + 1 - j)).toFinset)) ∧
       (∀ j', j < j' → j' < L.length → spreadCoverAt a b L i j' = none) := by
   rw [spreadCoverForHead_def] at hC
@@ -459,6 +459,44 @@ theorem spreadCoverForHead_spec {ι : Type*} [DecidableEq ι] {a : ι → ℕ} {
           (lt_irrefl _)
   exact hNone j' hj'_in_l₁
 
+theorem spreadCoverForHead_card_ge_three {ι : Type*} [DecidableEq ι] {a : ι → ℕ} {b : ℕ}
+    {L : List ι} (hNodup : L.Nodup) {i : ℕ} {C : Finset ι}
+    (hC : spreadCoverForHead a b L i = some C) : 3 ≤ C.card := by
+  obtain ⟨hi, j, k, hij, hjk, hk_lt, rfl, _, _, _, _⟩ := spreadCoverForHead_spec hC
+  have hj_lt : j < L.length := hjk.trans hk_lt
+  have hj_mem : L[j] ∈ (L.drop j).take (k + 1 - j) := by
+    have h0 : 0 < ((L.drop j).take (k + 1 - j)).length := by
+      simp only [List.length_take, List.length_drop]; omega
+    have hget : ((L.drop j).take (k + 1 - j))[0]'h0 = L[j] := by
+      simp [List.getElem_take, List.getElem_drop]
+    exact hget ▸ List.getElem_mem h0
+  have hk_mem : L[k] ∈ (L.drop j).take (k + 1 - j) := by
+    have hkj : k - j < ((L.drop j).take (k + 1 - j)).length := by
+      simp only [List.length_take, List.length_drop]; omega
+    have hget : ((L.drop j).take (k + 1 - j))[k - j]'hkj = L[k] := by
+      rw [List.getElem_take, List.getElem_drop]
+      congr 1; omega
+    exact hget ▸ List.getElem_mem hkj
+  have hij_ne : L[i] ≠ L[j] := fun h ↦ by
+    have := (List.Nodup.getElem_inj_iff hNodup).mp h; omega
+  have hik_ne : L[i] ≠ L[k] := fun h ↦ by
+    have := (List.Nodup.getElem_inj_iff hNodup).mp h; omega
+  have hjk_ne : L[j] ≠ L[k] := fun h ↦ by
+    have := (List.Nodup.getElem_inj_iff hNodup).mp h; omega
+  have hsub : ({L[i], L[j], L[k]} : Finset ι) ⊆
+      insert L[i] ((L.drop j).take (k + 1 - j)).toFinset := by
+    intro x hx
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hx ⊢
+    rcases hx with rfl | rfl | rfl
+    · exact Or.inl rfl
+    · exact Or.inr (List.mem_toFinset.mpr hj_mem)
+    · exact Or.inr (List.mem_toFinset.mpr hk_mem)
+  have hcard : ({L[i], L[j], L[k]} : Finset ι).card = 3 := by
+    rw [Finset.card_insert_of_notMem, Finset.card_insert_of_notMem, Finset.card_singleton]
+    · simp [hjk_ne]
+    · simp [hij_ne, hik_ne]
+  exact hcard ▸ Finset.card_le_card hsub
+
 theorem spreadCovers_isMinimalCover {ι : Type*} [Fintype ι] [LinearOrder ι]
     {a : ι → ℕ} {b : ℕ} {xLP : ι → ℝ} {C : Finset ι} (hC : C ∈ spreadCovers a b xLP) :
     IsMinimalCover a b C ∧ C ⊆ activeSupport xLP := by
@@ -466,6 +504,14 @@ theorem spreadCovers_isMinimalCover {ι : Type*} [Fintype ι] [LinearOrder ι]
   obtain ⟨_, _, hi⟩ := hC
   obtain ⟨_, _, _, _, _, _, rfl, hMin, hSub, _, _⟩ := spreadCoverForHead_spec hi
   exact ⟨hMin, hSub.trans fun _ hx ↦ mem_sortDescBy_iff.mp (List.mem_toFinset.mp hx)⟩
+
+theorem spreadCovers_card_ge_three {ι : Type*} [Fintype ι] [LinearOrder ι]
+    {a : ι → ℕ} {b : ℕ} {xLP : ι → ℝ} {C : Finset ι} (hC : C ∈ spreadCovers a b xLP) :
+    3 ≤ C.card := by
+  rw [spreadCovers_def, spreadCoversList_def, List.mem_filterMap] at hC
+  obtain ⟨_, _, hi⟩ := hC
+  exact spreadCoverForHead_card_ge_three (sortDescBy_nodup a (activeSupport xLP)) hi
+
 
 /-- **Heaviest contiguous cover**: the contiguous minimal cover starting at index `0`. -/
 noncomputable def heaviestContiguousCover {ι : Type*} [Fintype ι] [LinearOrder ι]
@@ -482,7 +528,7 @@ theorem heaviestContiguousCover_eq_head? {ι : Type*} [Fintype ι] [LinearOrder 
     heaviestContiguousCover a b xLP = (contiguousCovers a b xLP).head? := by
   rw [heaviestContiguousCover_def, contiguousCovers_def, contiguousCoversList_def]
   cases hL : sortDescBy a (activeSupport xLP) with
-  | nil => simp [minimalPrefixCover_def]
+  | nil => simp [minimalPrefixCover_def, minimalPrefixList_nil]
   | cons x xs =>
     rw [List.length_cons, List.range_succ_eq_map, List.filterMap_cons]
     cases hm : minimalPrefixCover a b (x :: xs) with
@@ -510,6 +556,14 @@ def evictLightestAux {ι : Type*} [DecidableEq ι] (a : ι → ℕ) (b : ℕ) :
   | rem, x :: xs =>
     if b < rem - a x then evictLightestAux a b (rem - a x) xs
     else insert x (evictLightestAux a b rem xs)
+
+lemma evictLightestAux_eq {ι : Type*} [DecidableEq ι] (a : ι → ℕ) (b rem : ℕ) (L : List ι) :
+    evictLightestAux a b rem L = match L with
+      | [] => ∅
+      | x :: xs =>
+        if b < rem - a x then evictLightestAux a b (rem - a x) xs
+        else insert x (evictLightestAux a b rem xs) := by
+  cases L <;> rfl
 
 private lemma evictLightestAux_props {ι : Type*} [DecidableEq ι] (a : ι → ℕ) (b : ℕ) :
     ∀ (rem : ℕ) (L : List ι), L.Nodup → (L.map a).sum ≤ rem → b < rem →
@@ -866,25 +920,34 @@ theorem applyLiftingMethod_smart_no_dom {ι : Type*} [Fintype ι] [DecidableEq �
   · simp only [List.mem_singleton] at h1 h2; exact absurd (h1.trans h2.symm) hne
 
 /-- Candidate separating lifted cover cuts generated across all `m` knapsack constraints for
-cover cut method `cm` and lifting method `lm`. -/
+cover cut method `cm` and lifting method `lm`, deduplicated as a set matching Algorithm 1. -/
 noncomputable def candidateCuts {ι : Type*} [Fintype ι] [LinearOrder ι]
     (m : ℕ) (a : Fin m → ι → ℕ) (b : Fin m → ℕ)
     (cm : CoverCutMethod) (lm : LiftingMethod) (c xLP : ι → ℝ) : List ((ι → ℝ) × ℝ) :=
-  (List.finRange m).flatMap fun r ↦
-    (generateCovers cm (a r) (b r) c xLP).flatMap fun C ↦
-      (applyLiftingMethod lm (a r) (b r) C).filterMap fun γ ↦
-        let β : ℝ := (C.card : ℝ) - 1
-        if β < ∑ j, γ j * xLP j then some (γ, β) else none
+  @List.dedup _ (Classical.decEq ((ι → ℝ) × ℝ))
+    ((List.finRange m).flatMap fun r ↦
+      (generateCovers cm (a r) (b r) c xLP).flatMap fun C ↦
+        (applyLiftingMethod lm (a r) (b r) C).filterMap fun γ ↦
+          let β : ℝ := (C.card : ℝ) - 1
+          if β < ∑ j, γ j * xLP j then some (γ, β) else none)
 
 lemma candidateCuts_def {ι : Type*} [Fintype ι] [LinearOrder ι]
     (m : ℕ) (a : Fin m → ι → ℕ) (b : Fin m → ℕ)
     (cm : CoverCutMethod) (lm : LiftingMethod) (c xLP : ι → ℝ) :
     candidateCuts m a b cm lm c xLP =
-      (List.finRange m).flatMap fun r ↦
-        (generateCovers cm (a r) (b r) c xLP).flatMap fun C ↦
-          (applyLiftingMethod lm (a r) (b r) C).filterMap fun γ ↦
-            let β : ℝ := (C.card : ℝ) - 1
-            if β < ∑ j, γ j * xLP j then some (γ, β) else none := by rfl
+      @List.dedup _ (Classical.decEq ((ι → ℝ) × ℝ))
+        ((List.finRange m).flatMap fun r ↦
+          (generateCovers cm (a r) (b r) c xLP).flatMap fun C ↦
+            (applyLiftingMethod lm (a r) (b r) C).filterMap fun γ ↦
+              let β : ℝ := (C.card : ℝ) - 1
+              if β < ∑ j, γ j * xLP j then some (γ, β) else none) := by rfl
+
+theorem candidateCuts_nodup {ι : Type*} [Fintype ι] [LinearOrder ι]
+    (m : ℕ) (a : Fin m → ι → ℕ) (b : Fin m → ℕ)
+    (cm : CoverCutMethod) (lm : LiftingMethod) (c xLP : ι → ℝ) :
+    (candidateCuts m a b cm lm c xLP).Nodup := by
+  rw [candidateCuts_def]
+  exact @List.nodup_dedup _ (Classical.decEq ((ι → ℝ) × ℝ)) _
 
 /-- Branch-and-cut node cut selector: generates separating candidate lifted cover cuts across
 all `m` constraints, sorts descending by `Optimization.cutEfficacy`, and keeps the top `ℓ` cuts. -/
@@ -905,6 +968,20 @@ lemma branchAndCutNodeCuts_def {ι : Type*} [Fintype ι] [LinearOrder ι]
         (fun u v ↦
           decide (Optimization.cutEfficacy v.1 v.2 xLP ≤
             Optimization.cutEfficacy u.1 u.2 xLP))).take ℓ := by rfl
+
+theorem branchAndCutNodeCuts_nodup {ι : Type*} [Fintype ι] [LinearOrder ι]
+    (m : ℕ) (a : Fin m → ι → ℕ) (b : Fin m → ℕ)
+    (cm : CoverCutMethod) (lm : LiftingMethod) (c xLP : ι → ℝ) (ℓ : ℕ) :
+    (branchAndCutNodeCuts m a b cm lm c xLP ℓ).Nodup := by
+  rw [branchAndCutNodeCuts_def]
+  exact ((List.mergeSort_perm _ _).nodup_iff.mpr (candidateCuts_nodup m a b cm lm c xLP)).take
+
+theorem branchAndCutNodeCuts_length {ι : Type*} [Fintype ι] [LinearOrder ι]
+    (m : ℕ) (a : Fin m → ι → ℕ) (b : Fin m → ℕ)
+    (cm : CoverCutMethod) (lm : LiftingMethod) (c xLP : ι → ℝ) (ℓ : ℕ) :
+    (branchAndCutNodeCuts m a b cm lm c xLP ℓ).length =
+      min ℓ (candidateCuts m a b cm lm c xLP).length := by
+  rw [branchAndCutNodeCuts_def, List.length_take, List.length_mergeSort]
 
 /-- Soundness, positive Euclidean halfspace distance/efficacy, and efficacy-maximality of the
 branch-and-cut node selector `branchAndCutNodeCuts` across all five cover cut generation routines
@@ -941,8 +1018,8 @@ theorem branchAndCutNodeCuts_sound {ι : Type*} [Fintype ι] [LinearOrder ι]
   refine ⟨by rw [hcuts_eq]; simp, fun p hp ↦ ?_⟩
   have hp_take : p ∈ sorted.take ℓ := hcuts_eq ▸ hp
   have hp_cands : p ∈ cands := hperm.mem_iff.mp (List.take_subset ℓ sorted hp_take)
-  rw [show cands = candidateCuts m a b cm lm c xLP from rfl,
-    candidateCuts_def, List.mem_flatMap] at hp_cands
+  rw [show cands = candidateCuts m a b cm lm c xLP from rfl, candidateCuts_def] at hp_cands
+  rw [@List.mem_dedup _ (Classical.decEq ((ι → ℝ) × ℝ)) _ _, List.mem_flatMap] at hp_cands
   obtain ⟨r, _, hr⟩ := hp_cands
   rw [List.mem_flatMap] at hr; obtain ⟨C, hCmem, hC⟩ := hr
   rw [List.mem_filterMap] at hC; obtain ⟨γ, hγmem, hγ⟩ := hC

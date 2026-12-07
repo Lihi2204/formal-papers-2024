@@ -10,6 +10,8 @@ module
 -/
 
 public import Papers.arxiv_2406_15436.Defs
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
 
 /-!
 # Stability of the Additive-Quadratic Functional Equation in $\Delta_2$-Modular Spaces
@@ -388,7 +390,8 @@ private theorem stability_delta2_dyadic {X Y : Type*} [AddCommGroup X]
         a_side (x, z) ≤ p0 * (∑' j : ℕ, c ^ (j + 1) * f_step (step j (x, z))) *
         a_side (x, z)).trans (hbound_rel (x, z))))
   have hA_aq : IsAdditiveQuadratic A := by
-    refine IsAddQuadEq.isAdditiveQuadratic ⟨fun z ↦ ?_, fun x ↦ ?_, fun x y z w ↦ ?_⟩
+    refine IsAddQuadEq.isAdditiveQuadratic
+      ((isAddQuadEq_iff _).2 ⟨fun z ↦ ?_, fun x ↦ ?_, fun x y z w ↦ ?_⟩)
     · have hl := hA_lim (0, z)
       rw [show (fun n : ℕ ↦ (seq n (0, z) : Y)) = fun _ ↦ 0 by
         ext n; dsimp only [seq]

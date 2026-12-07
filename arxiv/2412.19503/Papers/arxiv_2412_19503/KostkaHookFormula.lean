@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Taichiro Takagi, "A polynomial bosonic form
    of statistical configuration sums and the odd/even minimal excludant in integer partitions",
-   arXiv:2412.19503 (v2), https://arxiv.org/abs/2412.19503, DOI:
+   arXiv:2412.19503 (v4), https://arxiv.org/abs/2412.19503, DOI:
    https://doi.org/10.1007/s00026-025-00792-9. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -27,7 +27,7 @@ import TauCeti.RingTheory.MvPolynomial.Symmetric.Schur.Basis
 
 Formalization of Appendix A Part 1 (`\label{secA}`, lines 1646–1680) and Section 4.2 Remark
 (lines 1143–1148) of Taichiro Takagi, *A polynomial bosonic form of statistical configuration sums
-and the odd/even minimal excludant in integer partitions* (`arXiv:2412.19503v2`,
+and the odd/even minimal excludant in integer partitions* (`arXiv:2412.19503v4`,
 `takagi2024_2_revised_eps.tex`): hook-length polynomial $H_\lambda(q)$, Macdonald's formula
 $K_{\lambda, (1^L)}(q) = q^{n(\lambda')} (q; q)_L H_\lambda(q)^{-1}$, and Warnaar's two-column
 specialization $K_{(2^s 1^{L - 2s}), (1^L)}(q) = \binom{L}{s}_q - \binom{L}{s - 1}_q$.
@@ -48,7 +48,7 @@ specialization $K_{(2^s 1^{L - 2s}), (1^L)}(q) = \binom{L}{s}_q - \binom{L}{s - 
 
 ## Source correspondence
 
-- `takagi2024_2_revised_eps.tex` (`arXiv:2412.19503v2`), Appendix A
+- `takagi2024_2_revised_eps.tex` (`arXiv:2412.19503v4`), Appendix A
   (`\label{secA}`, `\eqref{eq:2025jun16_3}`, lines 1646–1680) and Section 4.2 Remark (lines
   1143–1148).
 

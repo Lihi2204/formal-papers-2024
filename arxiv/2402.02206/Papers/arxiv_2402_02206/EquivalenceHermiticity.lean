@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: L. M. Farrell, D. Eaton, P. Chitnelawong,
    K. Bencheikh, B. P. van Zyl, "Preserving the Hermiticity of the One-Body Density Matrix for a
-   Non-Interacting Fermi Gas", arXiv:2402.02206v1, https://arxiv.org/abs/2402.02206, DOI:
+   Non-Interacting Fermi Gas", arXiv:2402.02206v3, https://arxiv.org/abs/2402.02206, DOI:
    https://doi.org/10.1088/1751-8121/ad74be. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ import TauCeti.Analysis.InnerProductSpace.Laplacian.Basic
 /-!
 # Three-Way Unification, Low-Dimensional Formulas, Diagonal Limits, and Hermiticity
 
-Completes `arXiv:2402.02206v1` under standard Lean axioms across four parts:
+Completes `arXiv:2402.02206v3` under standard Lean axioms across four parts:
 1. **Unification**: `semiclassical_odm_unification`, `semiclassical_odm_unification_cartesian`,
    `gvodm_eq_directionalHessian`.
 2. **Low dimensions ($d = 1, 2, 3, 4$)**: `gvodm_one_dim`--`gvodm_four_dim`.

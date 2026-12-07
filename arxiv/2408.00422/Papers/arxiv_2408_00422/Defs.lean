@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Edith J. Zhang, James Scott, Qiang Du, Mason A. Porter,
-"Ginzburg--Landau Functionals in the Large-Graph Limit", arXiv:2408.00422 (v8),
+"Ginzburg--Landau Functionals in the Large-Graph Limit", arXiv:2408.00422 (v2),
 https://arxiv.org/abs/2408.00422. Original paper copyright (c) 2025 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -27,7 +27,7 @@ graph functions, graph cuts, bridges to `TauCeti.DenseGraphLimits.{SymmKernel,Gr
 narrow-topology carriers `YoungMeasureSpace` and `BoundedYoungMeasure`, discrete and
 continuum Ginzburg--Landau, Dirichlet, and total-variation functionals, and truncation
 well-posedness estimates for *Ginzburg--Landau Functionals in the Large-Graph Limit*
-(`arXiv:2408.00422v8`).
+(`arXiv:2408.00422v2`).
 
 ## Main declarations
 
@@ -59,7 +59,7 @@ well-posedness estimates for *Ginzburg--Landau Functionals in the Large-Graph Li
 ## Source correspondence
 
 Corresponds to `GL-reformatted-v8-clean-arXiv.tex`
-(`arXiv:2408.00422v8`):
+(`arXiv:2408.00422v2`):
 - `\label{sec: graphons}`, `\label{eq: step graphon}`:
   `unitOpenInterval`, `unitMeasure`, `unitProdMeasure`, `stepInterval`, `stepGraphonFn`,
   `stepGraphonSymmKernel`, `graphonOfFunction`.

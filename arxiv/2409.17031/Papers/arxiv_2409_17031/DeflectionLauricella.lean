@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohsen Fathi, J. R. Villanueva, Thiago R.
    P. Caramês, Alejandro Morales-Díaz, "Null geodesics around a black hole with weakly coupled
-   global monopole charge", arXiv:2409.17031 (v1), https://arxiv.org/abs/2409.17031v1, DOI:
+   global monopole charge", arXiv:2409.17031 (v2), https://arxiv.org/abs/2409.17031v2, DOI:
    https://doi.org/10.1016/j.aop.2024.169863. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -47,8 +47,8 @@ conjugate factorizations and split real-root regimes.
 
 ## Source correspondence & errata
 
-Formalized from `arXiv:2409.17031v1` (`Article_main.tex`, Section 3.2 `subsec:angular`,
-Eqs. (544)–(619)). Errata vs. `arXiv:2409.17031v1`: (i) Eqs. (544)–(558), l. 576 print prefactor
+Formalized from `arXiv:2409.17031v2` (`Article_main.tex`, Section 3.2 `subsec:angular`,
+Eqs. (544)–(619)). Errata vs. `arXiv:2409.17031v2`: (i) Eqs. (544)–(558), l. 576 print prefactor
 `2 b^2 √(X \tilde{ℓ}_{-4})` instead of `2 b r_d √(-X \tilde{ℓ}_{-4})` (resp. `r_f`) and omit `X`
 in `{\tilde{c}_j X}`; (ii) Eq. (601) prints `4 b^2 / r_d^2` (and 11 vs. 10 root parameters), which
 is `4 b / r_d` under normalized `lauricellaDEuler`; (iii) Eq. (617)'s Gamma prefactor evaluates to

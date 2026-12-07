@@ -24,7 +24,7 @@ import Mathlib.NumberTheory.Harmonic.Bounds
 # Analytic Number Theory Bounds for Shifted-Square Products
 
 Formalization in Lean 4 under standard Lean axioms of Section 3 (`lines 260–492`) of Thang Pang
-Ern, *Finding Squares in a Product involving Squares*, `arXiv:2411.00012v1`
+Ern, *Finding Squares in a Product involving Squares*, `arXiv:2411.00012v2`
 (`main.tex`).
 
 This module develops:

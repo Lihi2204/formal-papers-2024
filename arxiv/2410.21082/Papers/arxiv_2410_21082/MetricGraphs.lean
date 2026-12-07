@@ -14,6 +14,8 @@ public import Mathlib.Combinatorics.SimpleGraph.Walk.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Walk.Operations
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Measure.Regular
+import Papers.arxiv_2410_21082.PietschFactorization
 import Mathlib.Analysis.MeanInequalitiesPow
 import Mathlib.Combinatorics.SimpleGraph.Paths
 import Mathlib.Data.Set.Finite.Lemmas
@@ -49,13 +51,17 @@ Formalization of Section 4 of R. Arnau, E. A. Sánchez Pérez, and S. Sanjuan,
   `Papers.arxiv_2410_21082.SatisfiesPthPowerIntegralEstimate`,
   `Papers.arxiv_2410_21082.pBestPathEstimate_le_mul_pShortestPathDist`,
   `Papers.arxiv_2410_21082.pBestPathEstimate_le_mul_pAvgShortestPathDist`,
-  `Papers.arxiv_2410_21082.exists_constant_walk_of_pBestPathEstimate_eq_zero_of_finite`, and
-  `Papers.arxiv_2410_21082.infinite_graph_no_constant_walk_counterexample`: the $p$-best path
-  estimate $E_p(f)$, domination estimates, constant-walk existence on finite graphs (or when
-  attained), and the countable infinite-graph counterexample.
+  `Papers.arxiv_2410_21082.exists_measure_pBestPathEstimate_le_of_isEccentricPSummingOn`,
+  `Papers.arxiv_2410_21082.satisfiesPthPowerIntegralEstimate_of_isEccentricPSumming`,
+  `Papers.arxiv_2410_21082.exists_constant_walk_of_pBestPathEstimate_eq_zero_of_finite`,
+  `Papers.arxiv_2410_21082.infinite_graph_no_constant_walk_counterexample`,
+  `Papers.arxiv_2410_21082.infinite_graph_corollary_4_12_refutation`, and
+  `Papers.arxiv_2410_21082.countable_graph_corollary_4_12_refutation`: the $p$-best path estimate
+  $E_p(f)$, Theorem 4.11 via Pietsch factorization (`pietfunc_iff`), constant-walk existence on
+  finite graphs (or when attained), and counterexamples for Corollary 4.12 on infinite graphs.
 -/
 
-@[expose] public section
+public section
 
 open scoped ENNReal NNReal
 open MeasureTheory
@@ -67,7 +73,7 @@ section WeightedShortestPath
 variable {V : Type*}
 
 /-- Sum of `p`-th powers of edge costs `c u v` along a walk `γ` in a simple graph `G`. -/
-noncomputable def walkSumPow (G : SimpleGraph V) (c : V → V → ℝ) (p : ℝ) :
+@[expose] noncomputable def walkSumPow (G : SimpleGraph V) (c : V → V → ℝ) (p : ℝ) :
     ∀ {u v : V}, G.Walk u v → ℝ
   | _, _, .nil => 0
   | u, _, .cons (v := v) _ q => (c u v) ^ p + walkSumPow G c p q
@@ -114,7 +120,7 @@ lemma walkSumPow_reverse (G : SimpleGraph V) {c : V → V → ℝ} (hc : ∀ u v
     simp [hc _ _, add_comm]
 
 /-- The `ℓ^p`-cost `(∑_{i=1}^{n-1} c(v_i, v_{i+1})^p)^{1/p}` of a walk `γ` in `G`. -/
-noncomputable def walkLpCost (G : SimpleGraph V) (c : V → V → ℝ) (p : ℝ)
+@[expose] noncomputable def walkLpCost (G : SimpleGraph V) (c : V → V → ℝ) (p : ℝ)
     {u v : V} (γ : G.Walk u v) : ℝ :=
   (walkSumPow G c p γ) ^ (1 / p)
 
@@ -144,7 +150,7 @@ lemma walkLpCost_reverse (G : SimpleGraph V) {c : V → V → ℝ} (hc : ∀ u v
 
 /-- The weighted `p`-shortest path pseudodistance
 `q_p(v₁, v₂) = inf { (∑ w(v_i, v_{i+1})^p)^{1/p} : walk from v₁ to v₂ }`. -/
-noncomputable def weightedPShortestPathDist (G : SimpleGraph V) (w : V → V → ℝ)
+@[expose] noncomputable def weightedPShortestPathDist (G : SimpleGraph V) (w : V → V → ℝ)
     (p : ℝ) (v₁ v₂ : V) : ℝ :=
   sInf (Set.range fun γ : G.Walk v₁ v₂ ↦ walkLpCost G w p γ)
 
@@ -236,7 +242,7 @@ lemma weightedPShortestPathDist_triangle (G : SimpleGraph V) (hG : G.Connected)
 
 /-- The `PseudoMetricSpace` structure on `V` induced by the weighted `p`-shortest path
 pseudodistance `q_p` for `1 ≤ p` and symmetric nonnegative edge weights on a connected graph. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 noncomputable def weightedPShortestPathPseudoMetric (G : SimpleGraph V)
     (w : V → V → ℝ) (p : ℝ) (hG : G.Connected) (hp : 1 ≤ p)
     (hw_nonneg : ∀ u v, 0 ≤ w u v) (hw_symm : ∀ u v, w u v = w v u) :
@@ -312,7 +318,8 @@ section MetricSymmetryAndDiscreteLine
 
 /-- Two points `x₁, x₂` in a pseudometric space `M` are metrically symmetric with respect to
 `S ⊆ M` if `dist x₁ y = dist x₂ y` for every `y ∈ S`. -/
-def IsMetricallySymmetricOn {M : Type*} [PseudoMetricSpace M] (S : Set M) (x₁ x₂ : M) : Prop :=
+@[expose] def IsMetricallySymmetricOn {M : Type*} [PseudoMetricSpace M]
+    (S : Set M) (x₁ x₂ : M) : Prop :=
   ∀ y ∈ S, dist x₁ y = dist x₂ y
 
 @[simp]
@@ -336,8 +343,8 @@ theorem isMetricallySymmetricOn_iff_eccentricDist_eq_zero {M : Type*} [PseudoMet
     exact sub_eq_zero.mp (abs_eq_zero.mp heq)
 
 /-- The `p`-shortest path pseudodistance `d_p` associated to a pseudometric `dist` on `V`. -/
-noncomputable def pShortestPathDist {V : Type*} (G : SimpleGraph V) [PseudoMetricSpace V]
-    (p : ℝ) (v₁ v₂ : V) : ℝ :=
+@[expose] noncomputable def pShortestPathDist {V : Type*} (G : SimpleGraph V)
+    [PseudoMetricSpace V] (p : ℝ) (v₁ v₂ : V) : ℝ :=
   weightedPShortestPathDist G dist p v₁ v₂
 
 lemma pShortestPathDist_def {V : Type*} (G : SimpleGraph V) [PseudoMetricSpace V]
@@ -345,13 +352,13 @@ lemma pShortestPathDist_def {V : Type*} (G : SimpleGraph V) [PseudoMetricSpace V
     pShortestPathDist G p v₁ v₂ = weightedPShortestPathDist G dist p v₁ v₂ := rfl
 
 /-- The countable path graph on `ℕ` where `i` and `j` are adjacent iff `|i - j| = 1`. -/
-def discreteLineGraph : SimpleGraph ℕ where
+@[expose] def discreteLineGraph : SimpleGraph ℕ where
   Adj i j := i + 1 = j ∨ j + 1 = i
   symm := ⟨fun _ _ h ↦ h.symm⟩
   loopless := ⟨fun _ h ↦ by omega⟩
 
 /-- Discrete `MetricSpace` structure on `ℕ` with `dist i j = if i = j then 0 else 1`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def discreteNatMetricSpace : MetricSpace ℕ :=
   MetricSpace.ofDistTopology
     (fun i j ↦ if i = j then (0 : ℝ) else 1)
@@ -573,6 +580,7 @@ section AverageShortestPath
 
 /-- The `p`-average shortest path pseudodistance `d_{p,μ}(v₁, v₂)` relative to a subset `S ⊆ V`
 and measure `μ` on `S`. -/
+@[expose]
 noncomputable def pAvgShortestPathDist {V : Type*} (G : SimpleGraph V) [PseudoMetricSpace V]
     (p : ℝ) (S : Set V) [MeasurableSpace S] (μ : Measure S) (v₁ v₂ : V) : ℝ :=
   weightedPShortestPathDist G
@@ -637,7 +645,7 @@ end AverageShortestPath
 section BestPathEstimate
 
 /-- The `p`-best path estimate `E_p(f)(v₁, v₂)` of a real-valued functional `f : V → ℝ` on `G`. -/
-noncomputable def pBestPathEstimate {V : Type*} (G : SimpleGraph V) (f : V → ℝ)
+@[expose] noncomputable def pBestPathEstimate {V : Type*} (G : SimpleGraph V) (f : V → ℝ)
     (p : ℝ) (v₁ v₂ : V) : ℝ :=
   weightedPShortestPathDist G (fun u v ↦ |f u - f v|) p v₁ v₂
 
@@ -649,8 +657,8 @@ lemma pBestPathEstimate_def {V : Type*} (G : SimpleGraph V) (f : V → ℝ)
 /-- A functional `f : V → ℝ` satisfies a `p`-th power integral estimate (lines 813–820) if there
 exist `Q > 0`, a compact subset `S ⊆ V`, and a probability measure `μ` on `S` such that
 `E_p(f)(v₁, v₂) ≤ Q * d_{p,μ}(v₁, v₂)` for all `v₁, v₂ ∈ V`. -/
-def SatisfiesPthPowerIntegralEstimate {V : Type*} (G : SimpleGraph V) [PseudoMetricSpace V]
-    (p : ℝ) (f : V → ℝ) : Prop :=
+@[expose] def SatisfiesPthPowerIntegralEstimate {V : Type*} (G : SimpleGraph V)
+    [PseudoMetricSpace V] (p : ℝ) (f : V → ℝ) : Prop :=
   ∃ (Q : ℝ) (S : Set V) (_ : MeasurableSpace S) (μ : Measure S),
     0 < Q ∧ IsCompact S ∧ IsProbabilityMeasure μ ∧
       ∀ v₁ v₂ : V, pBestPathEstimate G f p v₁ v₂ ≤ Q * pAvgShortestPathDist G p S μ v₁ v₂
@@ -710,6 +718,140 @@ theorem satisfiesPthPowerIntegralEstimate_of_integral_domination {V : Type*} {G 
     SatisfiesPthPowerIntegralEstimate G p f :=
   ⟨C, S, mS, μ, hC, hS, hμ,
     pBestPathEstimate_le_mul_pAvgShortestPathDist hG hp hC S μ hdom⟩
+
+/-- Theorem `t2` (2) (lines 834–852), $S$-eccentric $p$-summing form: if $S \subseteq V$ is
+nonempty compact and $f : V \to \mathbb{R}$ is $S$-eccentric $p$-summing with constant $C > 0$,
+then by Theorem `pietfunc` (`pietfunc_iff`) there exists a Borel regular probability measure $\mu$
+on $S$ such that $E_p(f)(v_1, v_2) \le C \, d_{p,\mu}(v_1, v_2)$ for all $v_1, v_2 \in V$. -/
+theorem exists_measure_pBestPathEstimate_le_of_isEccentricPSummingOn
+    {V : Type*} {G : SimpleGraph V} [MetricSpace V] (hG : G.Connected)
+    {p : ℝ} (hp : 1 ≤ p) {S : Set V} (hS : IsCompact S) (hSne : S.Nonempty)
+    {f : V → ℝ} {C : ℝ} (hC : 0 < C) (hf : IsEccentricPSummingOn p S f C) :
+    let _ : MeasurableSpace S := borel S
+    ∃ μ : Measure S, IsProbabilityMeasure μ ∧ μ.Regular ∧
+      ∀ v₁ v₂ : V, pBestPathEstimate G f p v₁ v₂ ≤ C * pAvgShortestPathDist G p S μ v₁ v₂ := by
+  let _ : MeasurableSpace S := borel S
+  obtain ⟨μ, hμ_prob, hμ_reg, hdom⟩ := (pietfunc_iff hS hSne hp hC).mp hf
+  exact ⟨μ, hμ_prob, hμ_reg, pBestPathEstimate_le_mul_pAvgShortestPathDist hG hp hC S μ hdom⟩
+
+/-- Corollary of Theorem `t2` (2) via `pietfunc_iff`: if $S \subseteq V$ is nonempty compact and
+$f$ is $S$-eccentric $p$-summing with constant $C > 0$, then $f$ satisfies a $p$-th power integral
+estimate. -/
+theorem satisfiesPthPowerIntegralEstimate_of_isEccentricPSummingOn
+    {V : Type*} {G : SimpleGraph V} [MetricSpace V] (hG : G.Connected)
+    {p : ℝ} (hp : 1 ≤ p) {S : Set V} (hS : IsCompact S) (hSne : S.Nonempty)
+    {f : V → ℝ} {C : ℝ} (hC : 0 < C) (hf : IsEccentricPSummingOn p S f C) :
+    SatisfiesPthPowerIntegralEstimate G p f := by
+  let _ : MeasurableSpace S := borel S
+  obtain ⟨μ, hμ_prob, _, hle⟩ :=
+    exists_measure_pBestPathEstimate_le_of_isEccentricPSummingOn hG hp hS hSne hC hf
+  exact ⟨C, S, borel S, μ, hC, hS, hμ_prob, hle⟩
+
+/-- Theorem `t2` (2) (lines 834–852), compact-graph form: if $(V, d)$ is a nonempty compact
+metric graph and $f : V \to \mathbb{R}$ is eccentric $p$-summing with constant $C > 0$, then
+there exist a compact set $S \subseteq V$ and a Borel regular probability measure $\mu$ on $S$
+such that $E_p(f)(v_1, v_2) \le C \, d_{p,\mu}(v_1, v_2)$ for all $v_1, v_2 \in V$. -/
+theorem exists_measure_pBestPathEstimate_le_of_isEccentricPSumming
+    {V : Type*} {G : SimpleGraph V} [MetricSpace V] [CompactSpace V] [Nonempty V]
+    (hG : G.Connected) {p : ℝ} (hp : 1 ≤ p)
+    {f : V → ℝ} {C : ℝ} (hC : 0 < C) (hf : IsEccentricPSumming p f C) :
+    ∃ (S : Set V) (_ : MeasurableSpace S) (μ : Measure S),
+      IsCompact S ∧ IsProbabilityMeasure μ ∧ μ.Regular ∧
+      ∀ v₁ v₂ : V, pBestPathEstimate G f p v₁ v₂ ≤ C * pAvgShortestPathDist G p S μ v₁ v₂ := by
+  let _ : MeasurableSpace (Set.univ : Set V) := borel Set.univ
+  obtain ⟨μ, hμ_prob, hμ_reg, hle⟩ :=
+    exists_measure_pBestPathEstimate_le_of_isEccentricPSummingOn hG hp isCompact_univ
+      Set.univ_nonempty hC ((isEccentricPSumming_iff p f C).mp hf)
+  exact ⟨Set.univ, borel Set.univ, μ, isCompact_univ, hμ_prob, hμ_reg, hle⟩
+
+/-- Theorem `t2` (2) (lines 834–852): on a nonempty compact metric graph, every eccentric
+$p$-summing functional $f$ satisfies a $p$-th power integral estimate. -/
+theorem satisfiesPthPowerIntegralEstimate_of_isEccentricPSumming
+    {V : Type*} {G : SimpleGraph V} [MetricSpace V] [CompactSpace V] [Nonempty V]
+    (hG : G.Connected) {p : ℝ} (hp : 1 ≤ p)
+    {f : V → ℝ} {C : ℝ} (hC : 0 < C) (hf : IsEccentricPSumming p f C) :
+    SatisfiesPthPowerIntegralEstimate G p f :=
+  satisfiesPthPowerIntegralEstimate_of_isEccentricPSummingOn hG hp isCompact_univ
+    Set.univ_nonempty hC ((isEccentricPSumming_iff p f C).mp hf)
+
+/-- If $f$ is $S$-eccentric $p$-summing for some constant, then the infimal constant
+`eccPSummingConstOn p S f` ($C(f)$) is itself an admissible $S$-eccentric $p$-summing
+constant. -/
+lemma isEccentricPSummingOn_eccPSummingConstOn {M N : Type*} [PseudoMetricSpace M]
+    [PseudoMetricSpace N] {p : ℝ} (hp : 0 < p) (S : Set M) (T : M → N)
+    (hT : ∃ C, IsEccentricPSummingOn p S T C) :
+    IsEccentricPSummingOn p S T (eccPSummingConstOn p S T) := by
+  have hne : ({K : ℝ | IsEccentricPSummingOn p S T K}).Nonempty := hT
+  have hnonneg : 0 ≤ eccPSummingConstOn p S T :=
+    Real.sInf_nonneg fun K hK ↦ hK.1
+  refine ⟨hnonneg, fun n x₁ x₂ ↦ ?_⟩
+  have hecc_nonneg : 0 ≤ seqEccClose p S x₁ x₂ := by
+    by_cases hSne : S.Nonempty
+    · exact seqEccClose_nonneg hp hSne x₁ x₂
+    · have hempty : (Set.range fun y : S ↦
+          (∑ i, |dist (x₁ i) y.1 - dist (x₂ i) y.1| ^ p) ^ (1 / p)) = ∅ := by
+        ext r
+        simp only [Set.mem_range, Set.mem_empty_iff_false, iff_false, not_exists]
+        rintro ⟨y, hy⟩ _
+        exact hSne ⟨y, hy⟩
+      simp only [seqEccClose_def, hempty, Real.sSup_empty, le_refl]
+  rcases eq_or_lt_of_le hecc_nonneg with hecc0 | hecc_pos
+  · obtain ⟨K₀, hK₀⟩ := hT
+    have habs0 : seqAbsClose p (T ∘ x₁) (T ∘ x₂) = 0 := by
+      have hle := hK₀.2 n x₁ x₂
+      rw [← hecc0, mul_zero] at hle
+      exact le_antisymm hle (seqAbsClose_nonneg p _ _)
+    rw [habs0, ← hecc0, mul_zero]
+  · rw [← div_le_iff₀ hecc_pos]
+    refine le_csInf hne fun K hK ↦ ?_
+    rw [div_le_iff₀ hecc_pos]
+    exact hK.2 n x₁ x₂
+
+/-- Theorem `t2` (2) with the exact eccentric $p$-summing constant
+$C(f) = \mathrm{eccPSummingConstOn}$: given any nonempty compact $S \subseteq V$ and
+`∃ C, IsEccentricPSummingOn p S f C`, there exists a Borel regular probability measure $\mu$ on $S$
+satisfying $E_p(f)(v_1, v_2) \le C(f) \, d_{p,\mu}(v_1, v_2)$ for all $v_1, v_2 \in V$. -/
+theorem exists_measure_pBestPathEstimate_le_eccPSummingConstOn
+    {V : Type*} {G : SimpleGraph V} [MetricSpace V] (hG : G.Connected)
+    {p : ℝ} (hp : 1 ≤ p) {S : Set V} (hS : IsCompact S) (hSne : S.Nonempty)
+    {f : V → ℝ} (hf : ∃ C, IsEccentricPSummingOn p S f C) :
+    let _ : MeasurableSpace S := borel S
+    ∃ μ : Measure S, IsProbabilityMeasure μ ∧ μ.Regular ∧
+      ∀ v₁ v₂ : V, pBestPathEstimate G f p v₁ v₂ ≤
+        eccPSummingConstOn p S f * pAvgShortestPathDist G p S μ v₁ v₂ := by
+  have hppos : 0 < p := zero_lt_one.trans_le hp
+  have hf₀ := isEccentricPSummingOn_eccPSummingConstOn hppos S f hf
+  rcases eq_or_lt_of_le hf₀.1 with hC0 | hCpos
+  · have hf1 : IsEccentricPSummingOn p S f 1 := by
+      refine ⟨zero_le_one, fun n x₁ x₂ ↦ ?_⟩
+      have hle := hf₀.2 n x₁ x₂
+      rw [← hC0, zero_mul] at hle
+      exact hle.trans (mul_nonneg zero_le_one (seqEccClose_nonneg hppos hSne x₁ x₂))
+    let _ : MeasurableSpace S := borel S
+    obtain ⟨μ, hμ_prob, hμ_reg, _⟩ := (pietfunc_iff hS hSne hp zero_lt_one).mp hf1
+    refine ⟨μ, hμ_prob, hμ_reg, fun v₁ v₂ ↦ ?_⟩
+    have hconst : ∀ u v : V, |f u - f v| = 0 := by
+      intro u v
+      have h1 := hf₀.2 1 (fun _ ↦ u) (fun _ ↦ v)
+      rw [← hC0, zero_mul] at h1
+      have habs : seqAbsClose p (f ∘ fun _ : Fin 1 ↦ u) (f ∘ fun _ : Fin 1 ↦ v) = 0 :=
+        le_antisymm h1 (seqAbsClose_nonneg p _ _)
+      rw [seqAbsClose_def, Fin.sum_univ_one, Function.comp_apply, Function.comp_apply,
+        Real.dist_eq, one_div, Real.rpow_rpow_inv (abs_nonneg _) hppos.ne'] at habs
+      exact habs
+    have hE0 : pBestPathEstimate G f p v₁ v₂ = 0 := by
+      apply le_antisymm
+      · obtain ⟨γ⟩ := hG v₁ v₂
+        refine (weightedPShortestPathDist_le_walkLpCost G (fun _ _ ↦ abs_nonneg _) p γ).trans ?_
+        have hsum : walkSumPow G (fun u v ↦ |f u - f v|) p γ = 0 := by
+          induction γ with
+          | nil => simp
+          | cons _ q ih =>
+            rw [walkSumPow_cons, hconst, Real.zero_rpow hppos.ne', zero_add, ih]
+        rw [walkLpCost_def, hsum, Real.zero_rpow (one_div_pos.mpr hppos).ne']
+      · exact weightedPShortestPathDist_nonneg G hG (fun _ _ ↦ abs_nonneg _) p v₁ v₂
+    rw [hE0, ← hC0, zero_mul]
+  · exact exists_measure_pBestPathEstimate_le_of_isEccentricPSummingOn hG hp hS hSne hCpos hf₀
 
 /-- First part of Corollary (lines 901–903): if `v₁` and `v₂` are symmetric with respect to `μ`
 (i.e. `d_{p,μ}(v₁, v₂) = 0`) and `E_p(I)(v₁, v₂) ≤ C * d_{p,μ}(v₁, v₂)`, then
@@ -914,16 +1056,8 @@ private noncomputable def icWeight : InfCounterVertex → InfCounterVertex → �
   | _, _ => 0
 
 private lemma icWeight_nonneg (u v : InfCounterVertex) : 0 ≤ icWeight u v := by
-  rcases u with b | (k | ⟨⟩) <;> rcases v with b' | (m | ⟨⟩) <;> simp only [icWeight]
-  · exact le_refl 0
-  · positivity
-  · exact le_refl 0
-  · positivity
-  · split_ifs <;> positivity
-  · positivity
-  · exact le_refl 0
-  · positivity
-  · exact le_refl 0
+  rcases u with b | (k | ⟨⟩) <;> rcases v with b' | (m | ⟨⟩) <;> simp only [icWeight] <;>
+    first | exact le_refl 0 | positivity
 
 private lemma icWeight_symm (u v : InfCounterVertex) : icWeight u v = icWeight v u := by
   rcases u with b | (k | ⟨⟩) <;> rcases v with b' | (m | ⟨⟩) <;> simp only [icWeight]
@@ -932,8 +1066,7 @@ private lemma icWeight_symm (u v : InfCounterVertex) : icWeight u v = icWeight v
 private def icSeqWalk : (k : ℕ) → icGraph.Walk icInf (icSeq k)
   | 0 => SimpleGraph.Walk.cons (v := icSeq 0) (by simp [icGraph, icAdj, icInf, icSeq])
       SimpleGraph.Walk.nil
-  | k + 1 =>
-    (icSeqWalk k).append
+  | k + 1 => (icSeqWalk k).append
       (SimpleGraph.Walk.cons (v := icSeq (k + 1)) (by simp [icGraph, icAdj, icSeq])
         SimpleGraph.Walk.nil)
 
@@ -953,12 +1086,10 @@ private lemma icIndex_sub_le_icWeight {u v : InfCounterVertex} (h : icGraph.Adj 
     simp only [icGraph, icAdj] at h
   · simp only [icIndex, icWeight, zero_sub, abs_neg]
     rw [abs_of_pos (by positivity)]
-    have h1 : (1 : ℝ) ≤ (m : ℝ) + 1 := by linarith [Nat.cast_nonneg (α := ℝ) m]
-    exact (div_le_one (by positivity)).mpr h1
+    exact (div_le_one (by positivity)).mpr (by linarith [Nat.cast_nonneg (α := ℝ) m])
   · simp only [icIndex, icWeight, sub_zero]
     rw [abs_of_pos (by positivity)]
-    have h1 : (1 : ℝ) ≤ (k : ℝ) + 1 := by linarith [Nat.cast_nonneg (α := ℝ) k]
-    exact (div_le_one (by positivity)).mpr h1
+    exact (div_le_one (by positivity)).mpr (by linarith [Nat.cast_nonneg (α := ℝ) k])
   · simp [icWeight, icSeq, h]
   · simp [icIndex, icWeight, sub_zero, abs_of_pos (by positivity : (0 : ℝ) < ((k : ℝ) + 1)⁻¹)]
   · simp [icIndex, icWeight, zero_sub, abs_neg,
@@ -966,62 +1097,15 @@ private lemma icIndex_sub_le_icWeight {u v : InfCounterVertex} (h : icGraph.Adj 
 
 private lemma icIndex_sub_le_dist (u v : InfCounterVertex) :
     |icIndex u - icIndex v| ≤ weightedPShortestPathDist icGraph icWeight 1 u v := by
-  have hwalk : ∀ {a b : InfCounterVertex} (γ : icGraph.Walk a b),
-      |icIndex a - icIndex b| ≤ walkLpCost icGraph icWeight 1 γ := by
-    intro a b γ
-    rw [walkLpCost_def, div_one, Real.rpow_one]
-    induction γ with
-    | nil => simp
-    | cons h q ih =>
-      simp only [walkSumPow_cons, Real.rpow_one]
-      exact (abs_sub_le _ _ _).trans (add_le_add (icIndex_sub_le_icWeight h) ih)
-  have hne : Nonempty (icGraph.Walk u v) := icGraph_connected u v
-  refine le_csInf (Set.range_nonempty _) ?_
+  refine le_csInf (by obtain ⟨γ₀⟩ := icGraph_connected u v; exact ⟨_, γ₀, rfl⟩) ?_
   rintro _ ⟨γ, rfl⟩
-  exact hwalk γ
-
-private lemma icDist_seq_inf (k : ℕ) :
-    weightedPShortestPathDist icGraph icWeight 1 (icSeq k) icInf = 1 / ((k : ℝ) + 1) := by
-  apply le_antisymm
-  · have hadj : icGraph.Adj (icSeq k) icInf := by simp [icGraph, icAdj, icSeq, icInf]
-    exact (weightedPShortestPathDist_adj_le icGraph icWeight_nonneg zero_lt_one hadj).trans
-      (by simp [icWeight, icSeq, icInf])
-  · have h := icIndex_sub_le_dist (icSeq k) icInf
-    simp only [icIndex, icSeq, icInf, sub_zero,
-      abs_of_pos (by positivity : (0 : ℝ) < 1 / ((k : ℝ) + 1))] at h
-    exact h
-
-private lemma icDist_bool_inf (b : Bool) :
-    weightedPShortestPathDist icGraph icWeight 1 (Sum.inl b) icInf = 1 := by
-  apply le_antisymm
-  · refine le_of_forall_pos_le_add fun ε hε ↦ ?_
-    obtain ⟨k, hk⟩ := exists_nat_one_div_lt (K := ℝ) hε
-    let γ : icGraph.Walk (Sum.inl b) icInf :=
-      SimpleGraph.Walk.cons (v := icSeq k) (by simp [icGraph, icAdj, icSeq])
-        (SimpleGraph.Walk.cons (v := icInf) (by simp [icGraph, icAdj, icSeq, icInf])
-          SimpleGraph.Walk.nil)
-    calc
-      weightedPShortestPathDist icGraph icWeight 1 (Sum.inl b) icInf
-          ≤ walkLpCost icGraph icWeight 1 γ :=
-        weightedPShortestPathDist_le_walkLpCost icGraph icWeight_nonneg 1 γ
-      _ = 1 + 1 / ((k : ℝ) + 1) := by
-        simp only [γ, walkLpCost_def, walkSumPow, icSeq, icInf, one_div, div_one, Real.rpow_one,
-          add_zero]
-        simp [icWeight]
-      _ ≤ 1 + ε := by linarith
-  · have hne : Nonempty (icGraph.Walk (Sum.inl b) icInf) := icGraph_connected _ _
-    refine le_csInf (Set.range_nonempty _) ?_
-    rintro _ ⟨γ, rfl⟩
-    dsimp only
-    cases γ with
-    | @cons _ v _ h q =>
-      rcases v with b' | (k | ⟨⟩)
-      · simp [icGraph, icAdj] at h
-      · rw [walkLpCost_def, div_one, Real.rpow_one, walkSumPow_cons, Real.rpow_one]
-        have hw : icWeight (Sum.inl b) (Sum.inr (Sum.inl k)) = 1 := by simp [icWeight]
-        rw [hw]
-        exact le_add_of_nonneg_right (walkSumPow_nonneg icGraph icWeight_nonneg 1 q)
-      · simp [icGraph, icAdj] at h
+  dsimp only
+  rw [walkLpCost_def, div_one, Real.rpow_one]
+  induction γ with
+  | nil => simp
+  | cons h q ih =>
+    simp only [walkSumPow_cons, Real.rpow_one]
+    exact (abs_sub_le _ _ _).trans (add_le_add (icIndex_sub_le_icWeight h) ih)
 
 private lemma icDist_seq_zero (k : ℕ) :
     weightedPShortestPathDist icGraph icWeight 1 (icSeq k) (icSeq 0) =
@@ -1032,57 +1116,44 @@ private lemma icDist_seq_zero (k : ℕ) :
       rw [weightedPShortestPathDist_self icGraph icWeight_nonneg zero_lt_one]
       norm_num
     | succ k ih =>
-      have hadj : icGraph.Adj (icSeq (k + 1)) (icSeq k) := by
-        simp [icGraph, icAdj, icSeq]
+      have hadj : icGraph.Adj (icSeq (k + 1)) (icSeq k) := by simp [icGraph, icAdj, icSeq]
+      have hle : 1 / ((k : ℝ) + 2) ≤ 1 / ((k : ℝ) + 1) :=
+        one_div_le_one_div_of_le (by positivity) (by linarith)
       have hstep : weightedPShortestPathDist icGraph icWeight 1 (icSeq (k + 1)) (icSeq k) ≤
           1 / ((k : ℝ) + 1) - 1 / ((k : ℝ) + 2) := by
         refine (weightedPShortestPathDist_adj_le icGraph icWeight_nonneg zero_lt_one hadj).trans ?_
-        have hpos₁ : (0 : ℝ) < (k : ℝ) + 1 := by positivity
-        have hpos₂ : (0 : ℝ) < (k : ℝ) + 2 := by positivity
-        have hle : 1 / ((k : ℝ) + 2) ≤ 1 / ((k : ℝ) + 1) :=
-          one_div_le_one_div_of_le hpos₁ (by linarith)
         simp only [icWeight, icSeq, icIndex, Nat.cast_add, Nat.cast_one, add_assoc,
           one_add_one_eq_two, or_true, ↓reduceIte]
         rw [abs_sub_comm, abs_of_nonneg (sub_nonneg.mpr hle)]
-      calc
-        weightedPShortestPathDist icGraph icWeight 1 (icSeq (k + 1)) (icSeq 0)
-            ≤ weightedPShortestPathDist icGraph icWeight 1 (icSeq (k + 1)) (icSeq k) +
-                weightedPShortestPathDist icGraph icWeight 1 (icSeq k) (icSeq 0) :=
-          weightedPShortestPathDist_triangle icGraph icGraph_connected icWeight_nonneg le_rfl _ _ _
-        _ ≤ (1 / ((k : ℝ) + 1) - 1 / ((k : ℝ) + 2)) + (1 - 1 / ((k : ℝ) + 1)) :=
-          add_le_add hstep ih
-        _ = 1 - 1 / (((k + 1 : ℕ) : ℝ) + 1) := by
-          push_cast
-          ring
+      have htri := weightedPShortestPathDist_triangle icGraph icGraph_connected icWeight_nonneg
+        le_rfl (icSeq (k + 1)) (icSeq k) (icSeq 0)
+      linarith [show (1 / ((k : ℝ) + 1) - 1 / ((k : ℝ) + 2)) + (1 - 1 / ((k : ℝ) + 1)) =
+        1 - 1 / (((k + 1 : ℕ) : ℝ) + 1) by push_cast; ring]
   · have h := icIndex_sub_le_dist (icSeq k) (icSeq 0)
-    have hle : 1 / ((k : ℝ) + 1) ≤ 1 := by
-      rw [div_le_one (by positivity)]
-      linarith [Nat.cast_nonneg (α := ℝ) k]
+    have hle : 1 / ((k : ℝ) + 1) ≤ 1 :=
+      (div_le_one (by positivity)).mpr (by linarith [Nat.cast_nonneg (α := ℝ) k])
     simp only [icIndex, icSeq, Nat.cast_zero, zero_add, div_one] at h
     rwa [abs_sub_comm, abs_of_nonneg (sub_nonneg.mpr hle)] at h
 
 private lemma icDist_eq_one_sub_icIndex (x : InfCounterVertex) :
     weightedPShortestPathDist icGraph icWeight 1 x (icSeq 0) = 1 - icIndex x := by
   rcases x with b | (k | ⟨⟩)
-  · apply le_antisymm
-    · have hadj : icGraph.Adj (Sum.inl b) (icSeq 0) := by simp [icGraph, icAdj, icSeq]
-      refine (weightedPShortestPathDist_adj_le icGraph icWeight_nonneg zero_lt_one hadj).trans ?_
-      simp [icWeight, icSeq, icIndex]
-    · have h := icIndex_sub_le_dist (Sum.inl b) (icSeq 0)
-      simpa [icIndex, icSeq] using h
+  · exact le_antisymm
+      ((weightedPShortestPathDist_adj_le icGraph icWeight_nonneg zero_lt_one
+        (by simp [icGraph, icAdj, icSeq])).trans (by simp [icWeight, icSeq, icIndex]))
+      (by simpa [icIndex, icSeq] using icIndex_sub_le_dist (Sum.inl b) (icSeq 0))
   · exact icDist_seq_zero k
-  · apply le_antisymm
-    · have hadj : icGraph.Adj icInf (icSeq 0) := by simp [icGraph, icAdj, icInf, icSeq]
-      refine (weightedPShortestPathDist_adj_le icGraph icWeight_nonneg zero_lt_one hadj).trans ?_
-      simp [icWeight, icInf, icSeq, icIndex]
-    · have h := icIndex_sub_le_dist icInf (icSeq 0)
-      simpa [icIndex, icInf, icSeq] using h
+  · exact le_antisymm
+      ((weightedPShortestPathDist_adj_le icGraph icWeight_nonneg zero_lt_one
+        (by simp [icGraph, icAdj, icSeq])).trans (by simp [icWeight, icSeq, icIndex]))
+      (by simpa [icIndex, icInf, icSeq] using icIndex_sub_le_dist icInf (icSeq 0))
 
-/-- Countable infinite-graph counterexample (Section 4, Corollary lines 901–903):
-for `G = icGraph` on `V = Bool ⊕ (ℕ ⊕ Unit)` endowed with `d = q_1`, `I = icIndex` is eccentric
-`1`-summing with constant `1`, `S = {u_∞}` is compact, `μ = Measure.dirac ⟨u_∞, rfl⟩`,
-`d_{1,μ}(left, right) = 0`, and `E_1(I)(left, right) = 0`, yet no walk between `left` and `right`
-has constant `I`-value along its vertices. -/
+/-- Countable infinite-graph counterexample to the Theorem 4.11(2) → Corollary 4.12 deduction
+(Section 4, lines 901–903): on `icGraph` (`V = Bool ⊕ (ℕ ⊕ Unit)`) endowed with `d = q_1`,
+`I = icIndex` is eccentric `1`-summing with constant `1`, and the compact set `S = {u_0}` with
+`μ = δ_{u_0}` satisfies Theorem 4.11(2)'s integral domination with `I` (pointwise equality and
+`E_1(I) ≤ d_{1,μ}`), `d_{1,μ}(left, right) = 0`, and `E_1(I)(left, right) = 0`, yet no walk
+between `left` and `right` has constant `I`-value along its vertices. -/
 theorem infinite_graph_no_constant_walk_counterexample :
     ∃ (V : Type) (G : SimpleGraph V) (inst : PseudoMetricSpace V) (I : V → ℝ)
       (S : Set V) (mS : MeasurableSpace S) (μ : @Measure S mS) (v₁ v₂ : V),
@@ -1090,67 +1161,38 @@ theorem infinite_graph_no_constant_walk_counterexample :
       @IsCompact V inst.toUniformSpace.toTopologicalSpace S ∧
       @IsProbabilityMeasure S mS μ ∧
       @IsEccentricPSumming V ℝ inst _ 1 I 1 ∧
+      (∀ u v : V, |I u - I v| ≤
+        1 * (∫ w : S, |@dist V inst.toDist u w.1 - @dist V inst.toDist v w.1| ^ (1 : ℝ) ∂μ) ^
+          (1 / (1 : ℝ))) ∧
+      (∀ u v : V, pBestPathEstimate G I 1 u v ≤ 1 * @pAvgShortestPathDist V G inst 1 S mS μ u v) ∧
       @pAvgShortestPathDist V G inst 1 S mS μ v₁ v₂ = 0 ∧
       pBestPathEstimate G I 1 v₁ v₂ = 0 ∧
       ¬ ∃ γ : G.Walk v₁ v₂, ∀ v ∈ γ.support, I v = I v₁ ∧ I v = I v₂ := by
   let inst : PseudoMetricSpace InfCounterVertex :=
     @weightedPShortestPathPseudoMetric InfCounterVertex icGraph icWeight 1 icGraph_connected
       le_rfl icWeight_nonneg icWeight_symm
-  let S : Set InfCounterVertex := {icInf}
+  let S : Set InfCounterVertex := {icSeq 0}
   have hS_compact : @IsCompact InfCounterVertex inst.toUniformSpace.toTopologicalSpace S :=
-    @isCompact_singleton InfCounterVertex inst.toUniformSpace.toTopologicalSpace icInf
+    @isCompact_singleton InfCounterVertex inst.toUniformSpace.toTopologicalSpace (icSeq 0)
   let _ : PseudoMetricSpace InfCounterVertex := inst
   let mS : MeasurableSpace S := ⊤
   let _ : MeasurableSpace S := mS
-  let μ : Measure S := Measure.dirac ⟨icInf, rfl⟩
+  let μ : Measure S := Measure.dirac ⟨icSeq 0, rfl⟩
   have hdist_seq0 : ∀ x y : InfCounterVertex,
       |icIndex x - icIndex y| = |dist x (icSeq 0) - dist y (icSeq 0)| := by
     intro x y
     have hx : dist x (icSeq 0) = 1 - icIndex x := icDist_eq_one_sub_icIndex x
     have hy : dist y (icSeq 0) = 1 - icIndex y := icDist_eq_one_sub_icIndex y
-    rw [hx, hy]
-    simp only [sub_sub_sub_cancel_left]
+    rw [hx, hy, sub_sub_sub_cancel_left]
     exact abs_sub_comm _ _
-  refine ⟨InfCounterVertex, icGraph, inst, icIndex, S, mS, μ, icLeft, icRight,
-    icGraph_connected, hS_compact, inferInstance, ?_, ?_, ?_, ?_⟩
-  · refine ⟨zero_le_one, fun n x₁ x₂ ↦ ?_⟩
-    simp only [one_mul, seqAbsClose_def, Function.comp_apply, Real.dist_eq, div_one, Real.rpow_one]
-    have hsum : ∑ i : Fin n, |icIndex (x₁ i) - icIndex (x₂ i)| =
-        ∑ i : Fin n, |dist (x₁ i) (icSeq 0) - dist (x₂ i) (icSeq 0)| :=
-      Finset.sum_congr rfl fun i _ ↦ hdist_seq0 (x₁ i) (x₂ i)
-    rw [hsum, seqEccClose_def]
-    have hle := le_csSup (bddAbove_seqEccClose zero_lt_one Set.univ x₁ x₂)
-      ⟨⟨icSeq 0, Set.mem_univ _⟩, rfl⟩
-    simpa [div_one, Real.rpow_one] using hle
-  · apply le_antisymm
-    · let γ₀ : icGraph.Walk icLeft icRight :=
-        SimpleGraph.Walk.cons (v := icSeq 0) (by simp [icGraph, icAdj, icLeft, icSeq])
-          (SimpleGraph.Walk.cons (v := icRight) (by simp [icGraph, icAdj, icRight, icSeq])
-            SimpleGraph.Walk.nil)
-      have hcost₀ : walkLpCost icGraph
-          (fun u v ↦ (∫ w : S, |dist u w.1 - dist v w.1| ^ (1 : ℝ) ∂μ) ^ (1 / (1 : ℝ)))
-          1 γ₀ = 0 := by
-        have h1 : dist icLeft icInf = 1 := icDist_bool_inf false
-        have h2 : dist icRight icInf = 1 := icDist_bool_inf true
-        have h3 : dist (icSeq 0) icInf = 1 := by
-          change weightedPShortestPathDist icGraph icWeight 1 (icSeq 0) icInf = 1
-          rw [icDist_seq_inf 0]
-          norm_num
-        simp only [γ₀, walkLpCost_def, walkSumPow, μ, MeasureTheory.integral_dirac, h1, h2, h3,
-          sub_self, abs_zero, div_one, Real.rpow_one, add_zero]
-      calc
-        pAvgShortestPathDist icGraph 1 S μ icLeft icRight
-            ≤ walkLpCost icGraph
-                (fun u v ↦ (∫ w : S, |dist u w.1 - dist v w.1| ^ (1 : ℝ) ∂μ) ^ (1 / (1 : ℝ)))
-                1 γ₀ :=
-          weightedPShortestPathDist_le_walkLpCost icGraph
-            (fun _ _ ↦ Real.rpow_nonneg
-              (MeasureTheory.integral_nonneg fun _ ↦ Real.rpow_nonneg (abs_nonneg _) _) _) 1 γ₀
-        _ = 0 := hcost₀
-    · exact weightedPShortestPathDist_nonneg icGraph icGraph_connected
-        (fun _ _ ↦ Real.rpow_nonneg
-          (MeasureTheory.integral_nonneg fun _ ↦ Real.rpow_nonneg (abs_nonneg _) _) _) 1 _ _
-  · apply le_antisymm
+  have hdom : ∀ u v : InfCounterVertex,
+      |icIndex u - icIndex v| ≤
+        1 * (∫ w : S, |dist u w.1 - dist v w.1| ^ (1 : ℝ) ∂μ) ^ (1 / (1 : ℝ)) := by
+    intro u v
+    simp only [μ, MeasureTheory.integral_dirac, div_one, Real.rpow_one, one_mul]
+    exact (hdist_seq0 u v).le
+  have hbest_eq : pBestPathEstimate icGraph icIndex 1 icLeft icRight = 0 := by
+    apply le_antisymm
     · refine le_of_forall_pos_le_add fun ε hε ↦ ?_
       obtain ⟨k, hk⟩ := exists_nat_one_div_lt (K := ℝ) (half_pos hε)
       let γk : icGraph.Walk icLeft icRight :=
@@ -1168,6 +1210,28 @@ theorem infinite_graph_no_constant_walk_counterexample :
         _ ≤ 0 + ε := by linarith
     · exact weightedPShortestPathDist_nonneg icGraph icGraph_connected
         (fun _ _ ↦ abs_nonneg _) 1 icLeft icRight
+  have havg_eq : pAvgShortestPathDist icGraph 1 S μ icLeft icRight = 0 := by
+    have hweight : (fun u v : InfCounterVertex ↦
+        (∫ w : S, |dist u w.1 - dist v w.1| ^ (1 : ℝ) ∂μ) ^ (1 / (1 : ℝ))) =
+          (fun u v ↦ |icIndex u - icIndex v|) := by
+      ext u v
+      simp only [μ, MeasureTheory.integral_dirac, div_one, Real.rpow_one]
+      exact (hdist_seq0 u v).symm
+    rw [pAvgShortestPathDist_def, hweight]
+    exact hbest_eq
+  refine ⟨InfCounterVertex, icGraph, inst, icIndex, S, mS, μ, icLeft, icRight,
+    icGraph_connected, hS_compact, inferInstance, ?_, hdom,
+    pBestPathEstimate_le_mul_pAvgShortestPathDist icGraph_connected le_rfl zero_lt_one S μ hdom,
+    havg_eq, hbest_eq, ?_⟩
+  · refine ⟨zero_le_one, fun n x₁ x₂ ↦ ?_⟩
+    simp only [one_mul, seqAbsClose_def, Function.comp_apply, Real.dist_eq, div_one, Real.rpow_one]
+    have hsum : ∑ i : Fin n, |icIndex (x₁ i) - icIndex (x₂ i)| =
+        ∑ i : Fin n, |dist (x₁ i) (icSeq 0) - dist (x₂ i) (icSeq 0)| :=
+      Finset.sum_congr rfl fun i _ ↦ hdist_seq0 (x₁ i) (x₂ i)
+    rw [hsum, seqEccClose_def]
+    have hle := le_csSup (bddAbove_seqEccClose zero_lt_one Set.univ x₁ x₂)
+      ⟨⟨icSeq 0, Set.mem_univ _⟩, rfl⟩
+    simpa [div_one, Real.rpow_one] using hle
   · rintro ⟨γ, hγ⟩
     cases γ with
     | @cons _ v _ h q =>
@@ -1179,6 +1243,253 @@ theorem infinite_graph_no_constant_walk_counterexample :
         simp only [icIndex, icLeft] at heq
         exact (by positivity : (0 : ℝ) < 1 / ((k : ℝ) + 1)).ne' heq
       · simp [icGraph, icAdj, icLeft] at h
+
+private lemma weightedPShortestPathDist_top_one_eq_dist {V : Type*} [PseudoMetricSpace V]
+    (hG : (⊤ : SimpleGraph V).Connected) (u v : V) :
+    weightedPShortestPathDist (⊤ : SimpleGraph V) dist 1 u v = dist u v := by
+  apply le_antisymm
+  · rcases eq_or_ne u v with rfl | huv
+    · simp [weightedPShortestPathDist_self (⊤ : SimpleGraph V) (fun _ _ ↦ dist_nonneg)
+        zero_lt_one u]
+    · exact weightedPShortestPathDist_adj_le (⊤ : SimpleGraph V) (fun _ _ ↦ dist_nonneg)
+        zero_lt_one huv
+  · refine le_csInf (by obtain ⟨γ₀⟩ := hG u v; exact ⟨_, γ₀, rfl⟩) ?_
+    rintro _ ⟨γ, rfl⟩
+    dsimp only
+    rw [walkLpCost_def, div_one, Real.rpow_one]
+    induction γ with
+    | nil => simp
+    | cons _ q ih =>
+      simp only [walkSumPow_cons, Real.rpow_one]
+      exact (dist_triangle _ _ _).trans (add_le_add (le_refl _) ih)
+
+private noncomputable def intervalGridWalk {V : Type*} (pt : ℕ → V) (N : ℕ) :
+    ∀ k : ℕ, k ≤ N → (∀ i < N, pt i ≠ pt (i + 1)) → (⊤ : SimpleGraph V).Walk (pt k) (pt N)
+  | k, hk, hne =>
+    if hlt : k < N then
+      SimpleGraph.Walk.cons (hne k hlt) (intervalGridWalk pt N (k + 1) hlt hne)
+    else
+      (Nat.le_antisymm hk (Nat.not_lt.mp hlt)) ▸ SimpleGraph.Walk.nil
+
+private lemma walkSumPow_intervalGridWalk_le {V : Type*} [PseudoMetricSpace V]
+    (S : Set V) [MeasurableSpace S] (μ : Measure S) [IsProbabilityMeasure μ]
+    (pt : ℕ → V) (N : ℕ) (hN : 0 < N) (hne : ∀ i < N, pt i ≠ pt (i + 1))
+    (hstep : ∀ i < N, dist (pt i) (pt (i + 1)) ≤ 1 / (N : ℝ)) :
+    ∀ k (hk : k ≤ N),
+      walkSumPow (⊤ : SimpleGraph V)
+        (fun u v ↦ (∫ w : S, |dist u w.1 - dist v w.1| ^ (2 : ℝ) ∂μ) ^ (1 / (2 : ℝ)))
+        2 (intervalGridWalk pt N k hk hne) ≤ ((N - k : ℕ) : ℝ) * (1 / (N : ℝ)) ^ (2 : ℝ) := by
+  intro k hk
+  rcases eq_or_lt_of_le hk with rfl | hlt
+  · simp [intervalGridWalk]
+  · have ih := walkSumPow_intervalGridWalk_le S μ pt N hN hne hstep (k + 1) hlt
+    have hstep_walk : intervalGridWalk pt N k hk hne =
+        SimpleGraph.Walk.cons (hne k hlt) (intervalGridWalk pt N (k + 1) hlt hne) := by
+      rw [intervalGridWalk]
+      exact dite_eq_left_of_eq_true (eq_true hlt)
+    rw [hstep_walk, walkSumPow_cons]
+    have hint_le : ∫ w : S, |dist (pt k) w.1 - dist (pt (k + 1)) w.1| ^ (2 : ℝ) ∂μ ≤
+        (1 / (N : ℝ)) ^ (2 : ℝ) := by
+      have h1 : (∫ w : S, |dist (pt k) w.1 - dist (pt (k + 1)) w.1| ^ (2 : ℝ) ∂μ) ≤
+          ∫ _ : S, (1 / (N : ℝ)) ^ (2 : ℝ) ∂μ :=
+        MeasureTheory.integral_mono_of_nonneg
+          (Filter.Eventually.of_forall fun _ ↦ Real.rpow_nonneg (abs_nonneg _) 2)
+          (MeasureTheory.integrable_const _)
+          (Filter.Eventually.of_forall fun w ↦ Real.rpow_le_rpow (abs_nonneg _)
+            ((abs_dist_sub_le (pt k) (pt (k + 1)) w.1).trans (hstep k hlt)) (by norm_num))
+      simpa using h1
+    have hint_nonneg : 0 ≤ ∫ w : S, |dist (pt k) w.1 - dist (pt (k + 1)) w.1| ^ (2 : ℝ) ∂μ :=
+      MeasureTheory.integral_nonneg fun _ ↦ Real.rpow_nonneg (abs_nonneg _) 2
+    have hpow_edge :
+        ((∫ w : S, |dist (pt k) w.1 - dist (pt (k + 1)) w.1| ^ (2 : ℝ) ∂μ) ^ (1 / (2 : ℝ))) ^
+          (2 : ℝ) ≤ (1 / (N : ℝ)) ^ (2 : ℝ) := by
+      rwa [one_div, Real.rpow_inv_rpow hint_nonneg (by norm_num)]
+    have hcast : ((N - k : ℕ) : ℝ) = 1 + ((N - (k + 1) : ℕ) : ℝ) := by
+      have h1 : N - k = 1 + (N - (k + 1)) := by omega
+      rw [h1, Nat.cast_add, Nat.cast_one]
+    linarith [hpow_edge, ih, show ((N - k : ℕ) : ℝ) * (1 / (N : ℝ)) ^ (2 : ℝ) =
+      (1 / (N : ℝ)) ^ (2 : ℝ) + ((N - (k + 1) : ℕ) : ℝ) * (1 / (N : ℝ)) ^ (2 : ℝ) by
+        rw [hcast]; ring]
+termination_by k _ => N - k
+
+private lemma pAvgShortestPathDist_two_eq_zero_of_subdiv {V : Type*} [PseudoMetricSpace V]
+    (hG : (⊤ : SimpleGraph V).Connected)
+    (S : Set V) [MeasurableSpace S] (μ : Measure S) [IsProbabilityMeasure μ] (v₀ v₁ : V)
+    (hsub : ∀ N : ℕ, 0 < N → ∃ pt : ℕ → V, pt 0 = v₀ ∧ pt N = v₁ ∧
+      (∀ i < N, pt i ≠ pt (i + 1)) ∧ (∀ i < N, dist (pt i) (pt (i + 1)) ≤ 1 / (N : ℝ))) :
+    pAvgShortestPathDist (⊤ : SimpleGraph V) 2 S μ v₀ v₁ = 0 := by
+  let w : V → V → ℝ := fun u v ↦ (∫ x : S, |dist u x.1 - dist v x.1| ^ (2 : ℝ) ∂μ) ^ (1 / (2 : ℝ))
+  have hw : ∀ u v, 0 ≤ w u v := fun _ _ ↦
+    Real.rpow_nonneg (MeasureTheory.integral_nonneg fun _ ↦ Real.rpow_nonneg (abs_nonneg _) 2) _
+  apply le_antisymm
+  · refine le_of_forall_pos_le_add fun ε hε ↦ ?_
+    obtain ⟨N, hN_gt⟩ := exists_nat_gt (1 / ε ^ 2)
+    have hN_pos : 0 < N := Nat.pos_of_ne_zero fun hN0 ↦ by
+      rw [hN0, Nat.cast_zero] at hN_gt
+      exact absurd hN_gt (not_lt.mpr (by positivity))
+    have hN_real : (0 : ℝ) < N := Nat.cast_pos.mpr hN_pos
+    obtain ⟨pt, hpt0, hptN, hne, hstep⟩ := hsub N hN_pos
+    let γ : (⊤ : SimpleGraph V).Walk v₀ v₁ :=
+      (intervalGridWalk pt N 0 (Nat.zero_le N) hne).copy hpt0 hptN
+    have hsum_le : walkSumPow (⊤ : SimpleGraph V) w 2 γ ≤ 1 / (N : ℝ) := by
+      have h0 : walkSumPow (⊤ : SimpleGraph V) w 2 γ ≤ (N : ℝ) * (1 / (N : ℝ)) ^ (2 : ℝ) := by
+        simpa [w, γ, Nat.sub_zero] using
+          walkSumPow_intervalGridWalk_le S μ pt N hN_pos hne hstep 0 (Nat.zero_le N)
+      refine h0.trans_eq ?_
+      rw [show (1 / (N : ℝ)) ^ (2 : ℝ) = 1 / (N : ℝ) ^ 2 by norm_num]; field_simp [hN_real.ne']
+    have h1 : 1 / (N : ℝ) ≤ ε ^ (2 : ℝ) := by
+      have := (one_div_lt_one_div_of_lt (by positivity : 0 < 1 / ε ^ 2) hN_gt).le
+      norm_num at this ⊢; exact this
+    have hcost_le : walkLpCost (⊤ : SimpleGraph V) w 2 γ ≤ ε := by
+      rw [walkLpCost_def]
+      calc
+        _ ≤ (1 / (N : ℝ)) ^ (1 / (2 : ℝ)) :=
+          Real.rpow_le_rpow (walkSumPow_nonneg _ hw 2 γ) hsum_le (by norm_num)
+        _ ≤ (ε ^ (2 : ℝ)) ^ (1 / (2 : ℝ)) := Real.rpow_le_rpow (by positivity) h1 (by norm_num)
+        _ = ε := by rw [one_div, Real.rpow_rpow_inv hε.le (by norm_num)]
+    have hle : pAvgShortestPathDist (⊤ : SimpleGraph V) 2 S μ v₀ v₁ ≤ ε :=
+      (weightedPShortestPathDist_le_walkLpCost (⊤ : SimpleGraph V) hw 2 γ).trans hcost_le
+    linarith
+  · exact weightedPShortestPathDist_nonneg (⊤ : SimpleGraph V) hG hw 2 v₀ v₁
+
+/-- Unconditional refutation of the literal statement of Corollary 4.12 (lines 901–903) on a
+compact metric graph for $p = 2$: on $V = [0, 1]$ with the complete graph, Euclidean metric
+($q_1 = d$), and the globally eccentric $2$-summing index $I(x) = x$, for **every** compact
+$S \subseteq V$ and **every** probability measure $\mu$ on $S$, the endpoints $0$ and $1$ satisfy
+$d_{2,\mu}(0, 1) = 0$ (via $N$-step subdivisions of step $1/N$), yet $I(0) \ne I(1)$, so no
+$I$-constant walk connects $0$ and $1$. -/
+theorem infinite_graph_corollary_4_12_refutation :
+    ∃ (V : Type) (G : SimpleGraph V) (inst : MetricSpace V) (I : V → ℝ),
+      @CompactSpace V inst.toUniformSpace.toTopologicalSpace ∧
+      G.Connected ∧
+      (∀ u v : V,
+        weightedPShortestPathDist G (fun a b ↦ @dist V inst.toDist a b) 1 u v =
+          @dist V inst.toDist u v) ∧
+      @IsEccentricPSumming V ℝ inst.toPseudoMetricSpace _ 2 I 1 ∧
+      ∀ (S : Set V) (mS : MeasurableSpace S) (μ : @Measure S mS),
+        @IsCompact V inst.toUniformSpace.toTopologicalSpace S →
+        @IsProbabilityMeasure S mS μ →
+        ∃ v₁ v₂ : V,
+          @pAvgShortestPathDist V G inst.toPseudoMetricSpace 2 S mS μ v₁ v₂ = 0 ∧
+          ¬ ∃ γ : G.Walk v₁ v₂, ∀ v ∈ γ.support, I v = I v₁ ∧ I v = I v₂ := by
+  let V := Set.Icc (0 : ℝ) 1
+  let G : SimpleGraph V := ⊤
+  let inst : MetricSpace V := inferInstance
+  let I : V → ℝ := fun x ↦ x.1
+  let v₀ : V := ⟨0, le_rfl, zero_le_one⟩
+  let v₁ : V := ⟨1, zero_le_one, le_rfl⟩
+  have hG : G.Connected := SimpleGraph.connected_top
+  refine ⟨V, G, inst, I, inferInstance, hG, weightedPShortestPathDist_top_one_eq_dist hG, ?_, ?_⟩
+  · refine ⟨zero_le_one, fun n x₁ x₂ ↦ ?_⟩
+    simp only [one_mul, seqAbsClose_def, Function.comp_apply, Real.dist_eq]
+    have hsum : ∑ i : Fin n, |I (x₁ i) - I (x₂ i)| ^ (2 : ℝ) =
+        ∑ i : Fin n, |dist (x₁ i) v₀ - dist (x₂ i) v₀| ^ (2 : ℝ) := by
+      refine Finset.sum_congr rfl fun i _ ↦ ?_
+      have hx₁ : dist (x₁ i) v₀ = (x₁ i).1 := by
+        simp [Subtype.dist_eq, v₀, abs_of_nonneg (x₁ i).2.1]
+      have hx₂ : dist (x₂ i) v₀ = (x₂ i).1 := by
+        simp [Subtype.dist_eq, v₀, abs_of_nonneg (x₂ i).2.1]
+      rw [hx₁, hx₂]
+    rw [hsum, seqEccClose_def]
+    exact le_csSup (bddAbove_seqEccClose (by norm_num) Set.univ x₁ x₂) ⟨⟨v₀, Set.mem_univ v₀⟩, rfl⟩
+  · intro S mS μ _ hμ
+    refine ⟨v₀, v₁, pAvgShortestPathDist_two_eq_zero_of_subdiv hG S μ v₀ v₁ fun N hN_pos ↦ ?_, ?_⟩
+    · have hN_real : (0 : ℝ) < N := Nat.cast_pos.mpr hN_pos
+      let pt : ℕ → V := fun k ↦
+        ⟨min ((k : ℝ) / N) 1, le_min (by positivity) zero_le_one, min_le_right _ _⟩
+      refine ⟨pt, by ext; simp [pt, v₀], by ext; simp [pt, v₁, div_self hN_real.ne'], ?_, ?_⟩
+      · intro i hi hEq
+        have hv := congrArg Subtype.val hEq
+        have hi1 : (i : ℝ) / N ≤ 1 := (div_le_one hN_real).mpr (Nat.cast_le.mpr hi.le)
+        have hi2 : ((i + 1 : ℕ) : ℝ) / N ≤ 1 := (div_le_one hN_real).mpr (Nat.cast_le.mpr hi)
+        simp only [pt, min_eq_left hi1, min_eq_left hi2] at hv
+        have hlt : (i : ℝ) / N < ((i + 1 : ℕ) : ℝ) / N :=
+          div_lt_div_of_pos_right (by push_cast; linarith) hN_real
+        linarith
+      · intro i hi
+        have hi1 : (i : ℝ) / N ≤ 1 := (div_le_one hN_real).mpr (Nat.cast_le.mpr hi.le)
+        have hi2 : ((i + 1 : ℕ) : ℝ) / N ≤ 1 := (div_le_one hN_real).mpr (Nat.cast_le.mpr hi)
+        simp only [pt, Subtype.dist_eq, Real.dist_eq, min_eq_left hi1, min_eq_left hi2]
+        rw [abs_sub_comm, show ((i + 1 : ℕ) : ℝ) / N - (i : ℝ) / N = 1 / (N : ℝ) by
+          push_cast; ring, abs_of_nonneg (by positivity)]
+    · rintro ⟨γ, hγ⟩
+      have heq := (hγ v₁ γ.end_mem_support).1
+      simp only [I, v₀, v₁] at heq
+      norm_num at heq
+
+/-- Countable-graph refutation of the literal statement of Corollary 4.12 (lines 901–903) for
+$p = 2$: on the countable metric graph $V = \mathbb{Q} \cap [0, 1]$ with the complete graph,
+Euclidean metric ($q_1 = d$), compact singleton $K = \{0\}$, and $K$-eccentric $2$-summing index
+$I(x) = x$, for **every** compact $S \subseteq V$ and **every** probability measure $\mu$ on $S$,
+we have $d_{2,\mu}(0, 1) = 0$ while $I(0) \ne I(1)$. -/
+theorem countable_graph_corollary_4_12_refutation :
+    ∃ (V : Type) (G : SimpleGraph V) (inst : MetricSpace V) (K : Set V) (I : V → ℝ),
+      Countable V ∧
+      G.Connected ∧
+      @IsCompact V inst.toUniformSpace.toTopologicalSpace K ∧
+      K.Nonempty ∧
+      (∀ u v : V,
+        weightedPShortestPathDist G (fun a b ↦ @dist V inst.toDist a b) 1 u v =
+          @dist V inst.toDist u v) ∧
+      @IsEccentricPSummingOn V ℝ inst.toPseudoMetricSpace _ 2 K I 1 ∧
+      ∀ (S : Set V) (mS : MeasurableSpace S) (μ : @Measure S mS),
+        @IsCompact V inst.toUniformSpace.toTopologicalSpace S →
+        @IsProbabilityMeasure S mS μ →
+        ∃ v₁ v₂ : V,
+          @pAvgShortestPathDist V G inst.toPseudoMetricSpace 2 S mS μ v₁ v₂ = 0 ∧
+          ¬ ∃ γ : G.Walk v₁ v₂, ∀ v ∈ γ.support, I v = I v₁ ∧ I v = I v₂ := by
+  let V := Set.Icc (0 : ℚ) 1
+  let G : SimpleGraph V := ⊤
+  let inst : MetricSpace V := inferInstance
+  let I : V → ℝ := fun x ↦ (x.1 : ℝ)
+  let v₀ : V := ⟨0, le_rfl, zero_le_one⟩
+  let v₁ : V := ⟨1, zero_le_one, le_rfl⟩
+  let K : Set V := {v₀}
+  have hG : G.Connected := SimpleGraph.connected_top
+  refine ⟨V, G, inst, K, I, inferInstance, hG, isCompact_singleton, ⟨v₀, rfl⟩,
+    weightedPShortestPathDist_top_one_eq_dist hG, ?_, ?_⟩
+  · refine ⟨zero_le_one, fun n x₁ x₂ ↦ ?_⟩
+    simp only [one_mul, seqAbsClose_def, Function.comp_apply, Real.dist_eq]
+    have hsum : ∑ i : Fin n, |I (x₁ i) - I (x₂ i)| ^ (2 : ℝ) =
+        ∑ i : Fin n, |dist (x₁ i) v₀ - dist (x₂ i) v₀| ^ (2 : ℝ) := by
+      refine Finset.sum_congr rfl fun i _ ↦ ?_
+      have hx₁ : dist (x₁ i) v₀ = I (x₁ i) := by
+        rw [Subtype.dist_eq, Rat.dist_eq]
+        simp only [I, v₀, Rat.cast_zero, sub_zero]
+        exact abs_of_nonneg (Rat.cast_nonneg.mpr (x₁ i).2.1)
+      have hx₂ : dist (x₂ i) v₀ = I (x₂ i) := by
+        rw [Subtype.dist_eq, Rat.dist_eq]
+        simp only [I, v₀, Rat.cast_zero, sub_zero]
+        exact abs_of_nonneg (Rat.cast_nonneg.mpr (x₂ i).2.1)
+      rw [hx₁, hx₂]
+    rw [hsum, seqEccClose_def]
+    exact le_csSup (bddAbove_seqEccClose (by norm_num) K x₁ x₂) ⟨⟨v₀, rfl⟩, rfl⟩
+  · intro S mS μ _ hμ
+    refine ⟨v₀, v₁, pAvgShortestPathDist_two_eq_zero_of_subdiv hG S μ v₀ v₁ fun N hN_pos ↦ ?_, ?_⟩
+    · have hN_q : (0 : ℚ) < N := Nat.cast_pos.mpr hN_pos
+      let pt : ℕ → V := fun k ↦
+        ⟨min ((k : ℚ) / N) 1, le_min (by positivity) zero_le_one, min_le_right _ _⟩
+      refine ⟨pt, by ext; simp [pt, v₀], by ext; simp [pt, v₁, div_self hN_q.ne'], ?_, ?_⟩
+      · intro i hi hEq
+        have hv := congrArg Subtype.val hEq
+        have hi1 : (i : ℚ) / N ≤ 1 := (div_le_one hN_q).mpr (Nat.cast_le.mpr hi.le)
+        have hi2 : ((i + 1 : ℕ) : ℚ) / N ≤ 1 := (div_le_one hN_q).mpr (Nat.cast_le.mpr hi)
+        simp only [pt, min_eq_left hi1, min_eq_left hi2] at hv
+        have hlt : (i : ℚ) / N < ((i + 1 : ℕ) : ℚ) / N :=
+          div_lt_div_of_pos_right (by push_cast; linarith) hN_q
+        linarith
+      · intro i hi
+        have hi1 : (i : ℚ) / N ≤ 1 := (div_le_one hN_q).mpr (Nat.cast_le.mpr hi.le)
+        have hi2 : ((i + 1 : ℕ) : ℚ) / N ≤ 1 := (div_le_one hN_q).mpr (Nat.cast_le.mpr hi)
+        rw [Subtype.dist_eq, Rat.dist_eq]
+        simp only [pt, min_eq_left hi1, min_eq_left hi2]
+        push_cast
+        rw [abs_sub_comm, show ((i : ℝ) + 1) / N - (i : ℝ) / N = 1 / (N : ℝ) by ring,
+          abs_of_nonneg (by positivity)]
+    · rintro ⟨γ, hγ⟩
+      have heq := (hγ v₁ γ.end_mem_support).1
+      simp only [I, v₀, v₁, Rat.cast_zero, Rat.cast_one] at heq
+      norm_num at heq
 
 end InfiniteCounterexample
 

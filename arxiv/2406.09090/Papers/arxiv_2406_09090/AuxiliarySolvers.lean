@@ -25,7 +25,7 @@ import TauCeti.Topology.ContinuousMap.Ascoli
 Shared calculus/compactness infrastructure, integration-by-parts uniqueness for
 $[\mathcal{P}_\gamma(h)]$, and existence/uniqueness for the auxiliary Dirichlet and Neumann
 problems $(\mathcal{D}_{x, y})$ and $(\mathcal{N}_{x, y})$ from Section 2 of Petru Jebelean,
-*Potential systems with singular $\phi$-Laplacian*, `arXiv:2406.09090v1`
+*Potential systems with singular $\phi$-Laplacian*, `arXiv:2406.09090v2`
 (`main.tex`, lines 167–245). All declarations are proved under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 

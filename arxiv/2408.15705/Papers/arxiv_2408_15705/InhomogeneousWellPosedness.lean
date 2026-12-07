@@ -22,7 +22,7 @@ import TauCeti.MeasureTheory.Integral.Bochner.CauchySchwarz
 # Inhomogeneous Linear Well-Posedness in Kato Space (`Theorem th:KatoSou`)
 
 This module extends the classical inhomogeneous solution, boundary trace, and Kato smoothing
-operators from `D(A) × classicalForcingSubmodule` to `H × L¹(0, T; X₀)` (`arXiv:2408.15705v1`,
+operators from `D(A) × classicalForcingSubmodule` to `H × L¹(0, T; X₀)` (`arXiv:2408.15705v2`,
 Section 2, Theorem `th:KatoSou` and `\eqref{eq:KatoSou}`):
 
 1. **Continuous linear extension operators**: `inhomStateTrajCLM`, `inhomKatoCLM`,
@@ -54,7 +54,7 @@ Section 2, Theorem `th:KatoSou` and `\eqref{eq:KatoSou}`):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2408.15705v1`):
+* `main.tex` (`arXiv:2408.15705v2`):
   * Section 2, Theorem `th:KatoSou` (`\label{eq:KatoSou}`, `main.tex:421–431`, `436–468`).
 
 -/

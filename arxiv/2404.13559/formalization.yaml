@@ -20,10 +20,13 @@ sources:
     license: "CC-BY-4.0"
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
-    year: 2024
+    year: 2025
     url: "https://arxiv.org/abs/2404.13559"
     source_category: "arxiv"
     arxiv: "2404.13559"
+    arxiv_version: "v2"
+    doi: "10.1112/blms.70008"
+    venue: "Bulletin of the London Mathematical Society"
     submitted_date: "2024-04-21"
     updated_date: "2024-12-29"
 

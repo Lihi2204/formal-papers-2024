@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kaïs Ammari, Eric Bonnetier, Alessandro
    Duca, "Networks of sign-changing metamaterials: existence and spectral properties",
-   arXiv:2407.06661 (v1), https://arxiv.org/abs/2407.06661. Original paper copyright (c) 2024
+   arXiv:2407.06661 (v2), https://arxiv.org/abs/2407.06661. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (Section 5; see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Papers.arxiv_2407_06661.IntervalLifts
 
 This module formalizes the stationary conductivity problem on three-edge tadpole-shaped metric
 graphs under standard Lean axioms, covering Section 4.2 of Ammari--Bonnetier--Duca
-(`arXiv:2407.06661v1`):
+(`arXiv:2407.06661v2`):
 
 * Variational formulation on `ThreeTadpoleH10` and `ThreeTadpoleH1`, strong `H²` Kirchhoff
   integration-by-parts equivalence, and the `5 × 5` internal-vertex transmission matrix `M` and its
@@ -62,7 +62,7 @@ graphs under standard Lean axioms, covering Section 4.2 of Ammari--Bonnetier--Du
 
 ## Formalization Notes
 
-* In Section 4.2, Remark 4.5 (`arXiv:2407.06661v1`, p. 15) states that replacing the external
+* In Section 4.2, Remark 4.5 (`arXiv:2407.06661v2`, p. 15) states that replacing the external
   Dirichlet condition on the three-edge tadpole by a Neumann condition yields existence and
   uniqueness for zero-mean sources independently of the conductivities. Unlike a star graph, the
   two-edge head loop retains a zero-mean circulation mode whenever `k₀ / L₀ + k₁ / L₁ = 0`

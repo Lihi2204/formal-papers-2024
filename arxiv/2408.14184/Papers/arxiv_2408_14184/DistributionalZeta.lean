@@ -30,7 +30,7 @@ field Ising model"* (`arXiv:2408.14184v1`), proved under standard Lean axioms:
   generating functional $\mathbb{E}[\exp(\sum_i a_i h_i)] = \exp(\frac{\sigma^2}{2}\sum_i a_i^2)$.
 - **Distributional zeta-function**: normalization $\Psi(0) = 1$, differentiation under the
   disorder expectation at $s = 0$ giving $\Psi'(0) = -F$ (repairing the missing minus sign in
-  Eq. (9) of `arXiv:2408.14184v1`), the exponential-integral series expansion of the quenched free
+  Eq. (10) of `arXiv:2408.14184v1`), the exponential-integral series expansion of the quenched free
   energy with Euler–Mascheroni constant $-\gamma$ and remainder $R(c) = -\mathbb{E}[E_1(cZ)]$, and
   the large-$c$ tail decay $R(c) \to 0$ as $c \to +\infty$.
 - **Lattice functional integrals & $k$-field effective action**: integrability and strict
@@ -41,14 +41,14 @@ field Ising model"* (`arXiv:2408.14184v1`), proved under standard Lean axioms:
 ## Source correspondence
 
 - `main.tex` (`arXiv:2408.14184v1`, lines 159–181 and 338–388):
-  - Eq. (`1`) & unlabelled equations at lines 166, 179–180: `rfimPartitionFunction_pos`,
+  - Eq. (1) & unlabelled equations (`main.tex:159–180`): `rfimPartitionFunction_pos`,
     `gaussianDisorderMeasure_isProbability`, `integral_coord_gaussianDisorderMeasure`,
     `integral_mul_coords_gaussianDisorderMeasure`, `mgf_linear_gaussianDisorderMeasure`.
-  - Eq. (`pro1`) & unlabelled derivative at line 349: `distributionalZeta_zero`,
+  - Eqs. (9)–(10) (`main.tex:340–350`): `distributionalZeta_zero`,
     `hasDerivAt_distributionalZeta_zero`, `deriv_distributionalZeta_zero`.
-  - Eq. (`eq:zeta`) & unlabelled remainder at line 363: `quenchedFreeEnergy_eq_tsum_add_remainder`,
+  - Eqs. (11)–(12) (`main.tex:355–364`): `quenchedFreeEnergy_eq_tsum_add_remainder`,
     `abs_zetaRemainder_le`, `tendsto_zetaRemainder_atTop`.
-  - Eqs. (`aa11`) & (`eq:Seff1`): `integrable_exp_neg_latticeDisorderedAction`,
+  - Eqs. (13)–(14) (`main.tex:377–387`): `integrable_exp_neg_latticeDisorderedAction`,
     `latticePartitionFunction_pos`, `integrable_exp_neg_latticeEffectiveAction`,
     `expectation_latticePartitionFunction_pow_eq`.
 -/
@@ -76,7 +76,7 @@ private instance instIsProbSiteGaussian (σ : ℝ) :
 
 /-- The centered product Gaussian disorder measure `gaussianDisorderMeasure ι σ` is a
 probability measure. -/
-instance instIsProbabilityMeasureGaussianDisorderMeasure (ι : Type*) [Fintype ι] (σ : ℝ) :
+scoped instance instIsProbabilityMeasureGaussianDisorderMeasure (ι : Type*) [Fintype ι] (σ : ℝ) :
     IsProbabilityMeasure (gaussianDisorderMeasure ι σ) := by
   rw [gaussianDisorderMeasure_def]
   infer_instance
@@ -613,7 +613,7 @@ theorem integrable_exp_neg_latticeEffectiveAction {Λ : Type*} [Fintype Λ] (k :
     ring
   linarith
 
-/-- Exact Gaussian disorder integration identity (Eqs. 12–13 of `arXiv:2408.14184v1`):
+/-- Exact Gaussian disorder integration identity (Eqs. (13)–(14), `main.tex:377–387`):
 $$\mathbb{E}\!\left[Z_\Lambda(j, h)^k\right] =
   \int \prod_{i=1}^k d\varphi_i\,\exp\!\left(-S_{\mathrm{eff},\Lambda}^{(k)}(\Phi, j)\right).$$ -/
 theorem expectation_latticePartitionFunction_pow_eq {Λ : Type*} [Fintype Λ] (k : ℕ)
@@ -641,7 +641,8 @@ theorem expectation_latticePartitionFunction_pow_eq {Λ : Type*} [Fintype Λ] (k
       refine Finset.sum_congr rfl fun i _ ↦ mul_comm _ _
     have hjcomm : ∑ i : Fin k, ∑ x : Λ, j x * Φ i x = ∑ i : Fin k, ∑ x : Λ, Φ i x * j x :=
       Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun x _ ↦ mul_comm _ _
-    simp only [Finset.sum_add_distrib, Finset.sum_neg_distrib, neg_mul]
+    simp only [latticeDisorderedAction_apply, Finset.sum_add_distrib, Finset.sum_neg_distrib,
+      neg_mul]
     linarith
   have hinner : ∀ Φ : Fin k → Λ → ℝ,
       ∫ h, G h Φ ∂μ = Real.exp (-latticeEffectiveAction k K lam₀ σ Φ j) := by
@@ -657,7 +658,7 @@ theorem expectation_latticePartitionFunction_pow_eq {Λ : Type*} [Fintype Λ] (k
     congr 1
     have hsq : ∑ x : Λ, (-∑ i : Fin k, Φ i x) ^ 2 = ∑ x : Λ, (∑ i : Fin k, Φ i x) ^ 2 :=
       Finset.sum_congr rfl fun x _ ↦ neg_sq _
-    simp only [hsq]
+    simp only [hsq, latticeEffectiveAction_apply]
     ring
   have hG_int_h : ∀ Φ : Fin k → Λ → ℝ, Integrable (fun h ↦ G h Φ) μ := by
     intro Φ

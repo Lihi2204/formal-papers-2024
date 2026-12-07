@@ -41,7 +41,7 @@ witnesses (`theorem2_1_nonvacuous`) under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2409.04287v1`), Section 2.1
+Corresponds to `main.tex` (`arXiv:2409.04287v2`), Section 2.1
 (Theorem `Linear_Asym`, inequalities `UpperEs2.1` and `LowerEs2.1`) and Section 3.4 (proof of
 Theorem 2.1 via $J_1 - J_2 - J_3 - J_4$, Proposition 2.1, and Lemma 2.8), formalized under
 standard Lean axioms.

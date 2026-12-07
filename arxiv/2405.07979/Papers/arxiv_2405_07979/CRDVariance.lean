@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matthew Eichhorn, Samir Khan, Johan
    Ugander, Christina Lee Yu, "Low-order outcomes and clustered designs: combining design and
-   analysis for causal inference under network interference", arXiv:2405.07979 (v1),
+   analysis for causal inference under network interference", arXiv:2405.07979 (v5),
    https://arxiv.org/abs/2405.07979. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ All proofs rely only on standard Lean axioms.
 
 ## Source correspondence & errata
 
-* `a2_CRD.tex` (`arXiv:2405.07979v1`): `eq:covar_with_exp_prod`,
+* `a2_CRD.tex` (`arXiv:2405.07979v5`): `eq:covar_with_exp_prod`,
   `lem:crd_var_neg_corr`, `lem:unit_crd_gamma`, `cor:crd_var_bound`. In `a2_CRD.tex:408-417`,
   `γ_i` includes the `|C_i^1| = |C(N_i)| + 1` factor omitted in `5_variance.tex:13`; this module
   provides `card_mul_clusterGammaParam_sq_crd_eq` and both the `cBound^2` and `cBound^3` bounds.

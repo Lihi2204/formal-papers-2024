@@ -541,7 +541,7 @@ lemma compSeq_succ {Sq : Type*} (P : DissipativeSystem Sq) (α : ℝ) (I₀ : Se
     compSeq P α I₀ (j + 1) = liftPhi P α (compSeq P α I₀ j) \ I₀ := by rfl
 
 lemma compSeq_subset_Ico {Sq : Type*} (P : DissipativeSystem Sq) (α : ℝ) {I₀ : Set (Sq × ℝ)}
-    (hI₀ : I₀ ⊆ univ ×ˢ Ico 0 1) : ∀ j : ℕ, compSeq P α I₀ j ⊆ univ ×ˢ Ico 0 1
+    (hI₀ : I₀ ⊆ univ ×ˢ Ico 0 1) : ∀ j : ℕ, compSeq P α I₀ j ⊆ univ ×ˢ Ico 0 1 := fun
   | 0 => compSeq_zero P α I₀ ▸ hI₀
   | _ + 1 => compSeq_succ P α I₀ _ ▸ sdiff_subset.trans (liftPhi_subset_Ico P α _)
 
@@ -557,7 +557,7 @@ lemma yCoord_compSeq_antitone {Sq : Type*} (P : DissipativeSystem Sq) (α : ℝ)
 
 lemma IsMultOne.compSeq {Sq : Type*} (P : DissipativeSystem Sq) (α : ℝ) {I₀ : Set (Sq × ℝ)}
     (hI₀ : I₀ ⊆ univ ×ˢ Ico 0 1) (hmult : IsMultOne I₀) :
-    ∀ j : ℕ, IsMultOne (compSeq P α I₀ j)
+    ∀ j : ℕ, IsMultOne (compSeq P α I₀ j) := fun
   | 0 => compSeq_zero P α I₀ ▸ hmult
   | j + 1 => compSeq_succ P α I₀ j ▸ ((IsMultOne.compSeq P α hI₀ hmult j).liftPhi P α
       (compSeq_subset_Ico P α hI₀ j)).mono sdiff_subset

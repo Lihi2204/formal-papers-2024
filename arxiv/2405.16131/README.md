@@ -1,12 +1,14 @@
 # Irreducible Integer-Valued Polynomials with Prescribed Minimal Power that Factors Non-Uniquely
 
-Lean 4 (`module` system) formalization of Sarah Nakato and Roswitha Rissner, *Irreducible integer-valued polynomials with prescribed minimal power that factors non-uniquely* (`arXiv:2405.16131v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 (`module` system) formalization of Sarah Nakato and Roswitha Rissner, *Irreducible integer-valued polynomials with prescribed minimal power that factors non-uniquely* (`arXiv:2405.16131v2`).
 
 ## Formalization Notes
 
 ### 1. Section 2: Irreducible Integer-Valued Polynomials and Image-Primitivity
 
-- **Source location**: `main.tex` (`arXiv:2405.16131v1`), Section 2, lines 280–281:
+- **Source location**: `main.tex` (`arXiv:2405.16131v2`), Section 2, lines 280–281:
   > *"We call a polynomial **image-primitive** if its fixed divisor is equal $1$. Note that an irreducible integer-valued polynomial is necessarily image-primitive."*
 - **Note**: Under the paper's standing setup ($\mathrm{Int}(D) = \{F \in K[x] \mid F(D) \subseteq D\}$ over a principal ideal domain $D$ with fraction field $K$), any prime element $p \in D$ embeds as a constant polynomial in $\mathrm{Int}(D)$ that is irreducible in $\mathrm{Int}(D)$: any factorization $p = G H$ in $\mathrm{Int}(D)$ forces $\deg(G) = \deg(H) = 0$ in $K[x]$, hence $G, H \in \mathrm{Int}(D) \cap K = D$, so irreducibility of $p$ in $D$ implies irreducibility in $\mathrm{Int}(D)$. However, its fixed divisor ideal in $D$ is $\mathrm{d}(p) = (p) \neq (1)$, so $p$ is not image-primitive.
 - **Effect on the rest of the paper**: None. In Section 3, the constructed irreducible elements $F$ and $G_2 = f_q$ have positive degree ($\deg(F) > N \ge 2$ and $\deg(f_q) = N \ge 2$), and image-primitivity of $G_2$ is deduced directly from image-primitivity of $F^N$.
@@ -27,7 +29,7 @@ Lean 4 (`module` system) formalization of Sarah Nakato and Roswitha Rissner, *Ir
 
 ## Scope
 
-- **Formalized version**: `arXiv:2405.16131v1` (`main.tex`).
+- **Formalized version**: `arXiv:2405.16131v2` (`main.tex`).
 - **Completeness**: All formalizable definitions (Definition 1.1), supporting facts (Fact 1.2, Fact 2.1, Fact 2.2), fixed-divisor and prime-index criteria (Equation (2.1)), and Theorem 1 are formalized unconditionally in Lean under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s, zero non-standard axioms, and zero unproved external postulates.
 - **Concrete witnesses**: In addition to the general theorem over any PID `D` with infinitely many prime ideals of finite index, the formalization proves `ℤ` satisfies the hypothesis (`Papers.arxiv_2405_16131.infinite_prime_finite_quotient_int`) and instantiates Theorem 1 on `(ℤ, ℚ)` for arbitrary `N ≥ 2` (`Papers.arxiv_2405_16131.theorem_main_int`), `N = 2` (`Papers.arxiv_2405_16131.theorem_main_int_two`), and `N = 3` (`Papers.arxiv_2405_16131.theorem_main_int_three`).
 
@@ -44,7 +46,7 @@ General reusable theory for integer-valued polynomial factorizations over Dedeki
 
 ## Source-to-Lean Mapping
 
-| Source location (`main.tex`, `arXiv:2405.16131v1`) | Lean module | Lean declaration(s) |
+| Source location (`main.tex`, `arXiv:2405.16131v2`) | Lean module | Lean declaration(s) |
 |:--- |:--- |:--- |
 | Section 1, Definition 1.1 (lines 150–153) | `PaperLib.RingTheory.DedekindDomain.AbsoluteIrred` | `Factorization.IsAbsolutelyIrreducibleAtom`, `Factorization.HasUniqueIrreducibleFactorization` |
 | Section 1, Fact 1.2 (lines 218–224) | `Papers.arxiv_2405_16131.Preliminaries` | `Papers.arxiv_2405_16131.fact_squareFreeBound` |

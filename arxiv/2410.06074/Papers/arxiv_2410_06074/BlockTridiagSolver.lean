@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiale Chen, Dingling Yao, Adeel Pervez, Dan
    Alistarh, Francesco Locatello, "Scalable Mechanistic Neural Networks for Differential
-   Equations and Machine Learning", arXiv:2410.06074 (v1), https://arxiv.org/abs/2410.06074v1.
+   Equations and Machine Learning", arXiv:2410.06074 (v3), https://arxiv.org/abs/2410.06074v3.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.LinearAlgebra.Matrix.SchurComplement
 import TauCeti.LinearAlgebra.Matrix.Block
 
 /-!
-# Block-Tridiagonal LDL-Cholesky Decomposition and Linear Solver (`arXiv:2410.06074v1`)
+# Block-Tridiagonal LDL-Cholesky Decomposition and Linear Solver (`arXiv:2410.06074v3`)
 
 Formalization of the block-tridiagonal linear solver for Scalable Mechanistic Neural Networks
 (S-MNN) on `Fin T × Fin d` (with `d = V * (R + 1)`), delegating core block-tridiagonal structures,
@@ -63,7 +63,7 @@ Schur-complement `PosDef` preservation, and block LDU factorizations to
 
 ## Source correspondence
 
-Corresponds to `arXiv:2410.06074v1` (`main.tex`), Section 3.2:
+Corresponds to `arXiv:2410.06074v3` (`main.tex`), Section 3.2:
 * `\label{eq:m_partition}`: `blockTridiag`, `blockTridiag_isBlockTridiagonal`.
 * `\label{eq:l_partition}`: `blockUnitLowerBidiag`, `blockDiagMat`, `decompose_factorization`,
   `decompose_spec`.

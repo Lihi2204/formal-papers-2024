@@ -19,7 +19,7 @@ import Mathlib.Topology.MetricSpace.ProperSpace
 
 Formalizes the adaptive inexact gradient method, finite line-search termination, zero-degree
 Gasnikov–Tyurin rate, counterexamples, and repaired $O(1/N + \delta / N^{q/2})$ rates for
-`arXiv:2405.16140v1` under standard Lean axioms.
+`arXiv:2405.16140v3` under standard Lean axioms.
 
 ## Main declarations
 - `AdapGMExitCond`, `AdapGMStepOn`, `exists_adapGM_lineSearch`, `IsAdapGMTraj`,
@@ -32,7 +32,7 @@ Gasnikov–Tyurin rate, counterexamples, and repaired $O(1/N + \delta / N^{q/2})
 ## Source correspondence
 Section 4 (`\label{sect_adaptiveGM}`, `\label{alg_AdapGM}`, `\label{exitLDL_G_S}`,
 `\label{equmir2DL_G_S}`, `\label{theo_Adaptive_GM}`, `\label{rate_GM}`, `\label{eq_11}`) of
-`main_arxiv.tex` (`arXiv:2405.16140v1`).
+`main_arxiv.tex` (`arXiv:2405.16140v3`).
 
 ## Formalization notes
 1. Omitting $L_0 \le 2L$ (or $L_0 \le 2\widehat{L}$) invalidates Theorem 4.1, Eq. (4.3) at $N = 1$

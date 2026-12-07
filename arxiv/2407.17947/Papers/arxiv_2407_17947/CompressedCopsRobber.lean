@@ -344,13 +344,13 @@ def twistingIso {G : SimpleGraph V} [DecidableRel G.Adj] {T : Finset (V × V)}
 theorem twistingIso_origin {G : SimpleGraph V} [DecidableRel G.Adj] {T : Finset (V × V)}
     (hT : IsTwisting G T) (g : Sym2 V → Bool) (x : CFIVertex G) :
     ((twistingIso hT g).toEquiv x).origin = x.origin := by
-  rw [twistingIso]; rfl
+  cases x; rw [twistingIso]; rfl
 
 /-- Vector coordinate of `twistingIso hT g`. -/
 theorem twistingIso_vec {G : SimpleGraph V} [DecidableRel G.Adj] {T : Finset (V × V)}
     (hT : IsTwisting G T) (g : Sym2 V → Bool) (x : CFIVertex G) :
     ((twistingIso hT g).toEquiv x).vec = symmDiff x.vec (twistingLocalSet G T x.origin) := by
-  rw [twistingIso]; rfl
+  cases x; rw [twistingIso]; rfl
 
 /-- `twistingIso` preserves and reflects `cfiEquiv r` whenever `T` is `r`-compressible. -/
 theorem twistingIso_preserves_cfiEquiv {G : SimpleGraph V} [DecidableRel G.Adj]

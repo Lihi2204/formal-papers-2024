@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Ondrej Maxian, Aleksandar Donev, "A
    simulation platform for slender, semiflexible, and inextensible fibers with Brownian
    hydrodynamics and steric repulsion", arXiv:2408.15913 (v2; initial submission v1),
-   https://arxiv.org/abs/2408.15913v2.
+   https://arxiv.org/abs/2408.15913v3.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Analysis.Calculus.Taylor
 
 This file formalizes under standard Lean axioms Section 4.2 (`\eqref{eq:NGL}`, Step 5) and
 Appendix B.3 (`\label{sec:quadApprox}`, `\eqref{eq:quadDist}`, `\eqref{eq:s1roots}`) of Maxian
-and Donev (`arXiv:2408.15913v2`): the second-order Taylor slack-distance polynomial around a
+and Donev (`arXiv:2408.15913v3`): the second-order Taylor slack-distance polynomial around a
 closest-point pair `(s_i*, s_j*)`, Peano remainder bounds (`o(Δs_i² + Δs_j²)`), exact discriminants
 and bounding-box root formulas for the interaction ellipse `{quadSlack Q ≤ 0}`, clipped
 arclength quadrature intervals `[max(0, s_* - Δs), min(L, s_* + Δs)] ⊆ [0, L]`, and the

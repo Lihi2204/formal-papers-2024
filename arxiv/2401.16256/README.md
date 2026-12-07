@@ -1,5 +1,7 @@
 # Bounds for Exponential Sums With Random Multiplicative Coefficients (`arXiv:2401.16256`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Seth Hardy, *Bounds for Exponential Sums With Random
 Multiplicative Coefficients* (`arXiv:2401.16256`, DOI: `10.1093/imrn/rnae234`, *International
 Mathematics Research Notices*), proved entirely under standard Lean axioms (`propext`,
@@ -85,7 +87,7 @@ See `## Formalization Notes` (`None.`).
 - **Title**: *Bounds for Exponential Sums With Random Multiplicative Coefficients*
 - **Author(s)**: Seth Hardy
 - **Copyright**: Copyright © 2024 Seth Hardy (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2401.16256 (`arXiv:2401.16256`); DOI: https://doi.org/10.1093/imrn/rnae234; International Mathematics Research Notices
+- **Source**: https://arxiv.org/abs/2401.16256 (`arXiv:2401.16256v1`); DOI: https://doi.org/10.1093/imrn/rnae234; International Mathematics Research Notices
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

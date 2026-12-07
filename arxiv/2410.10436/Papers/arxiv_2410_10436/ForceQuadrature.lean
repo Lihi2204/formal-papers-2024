@@ -3,12 +3,12 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sabia Asghar, Qiyao Peng, Etelvina
    Javierre, Fred J. Vermolen, "Convergence of the Immersed Interface Method in Linear
-   Elasticity", arXiv:2410.10436, https://arxiv.org/abs/2410.10436, DOI:
-   https://doi.org/10.1007/s44007-026-00211-2. Original paper copyright (c) 2026 the author(s),
-   licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
-   warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
-   mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
-   original authors is implied. See README.md.
+   Elasticity", arXiv:2410.10436v2, https://arxiv.org/abs/2410.10436, DOI:
+   https://doi.org/10.1007/s44007-026-00211-2. Original paper copyright (c) 2024-2026 the
+   author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
+   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
+   endorsement by the original authors is implied. See README.md.
 -/
 
 public import Papers.arxiv_2410_10436.PolygonQuadrature
@@ -21,8 +21,7 @@ import Mathlib.Analysis.Calculus.ContDiff.Bounds
 
 Order-$r$ vector-valued surface force quadrature predicate `IsForceQuadratureOrder`, operator-valued
 kernel error bounds, and $r = 2$ bridges from 2D polygonal composite midpoint quadrature and 3D
-triangulated composite centroid quadrature (`sn-article.tex`,
-`\label{sec:3}`).
+triangulated composite centroid quadrature (`sn-article.tex`, Section 3).
 
 ## Main declarations
 
@@ -42,9 +41,8 @@ triangulated composite centroid quadrature (`sn-article.tex`,
 
 ## Source correspondence
 
-* `sn-article.tex`: Section 3 general order-$r$ quadrature
-  interface (`\label{sec:3}`, lines 397–402) and `\label{lemma:midpoint}` vector-valued normal
-  force quadrature.
+* `sn-article.tex`: Section 3 general order-$r$ quadrature interface (lines 397–402) and Lemma 2
+  vector-valued normal force quadrature.
 
 -/
 

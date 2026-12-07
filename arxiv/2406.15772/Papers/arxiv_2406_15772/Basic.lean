@@ -20,7 +20,7 @@ This module formalizes Section 3 (center, radius, semi-radius, clopen and empty-
 closedness, interior/closure and subspace radius monotonicity, and isometric invariance) and the
 core Section 6 results (quasi-center, quasi-radius, semi-quasi-radius, path-metric coincidence,
 largest open balls, monotonicity, diameter bounds, and interior concentricity) of Badra and Singh,
-*Center and radius of a subset of metric space* (`arXiv:2406.15772v1`), under standard Lean axioms.
+*Center and radius of a subset of metric space* (`arXiv:2406.15772v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -75,10 +75,10 @@ largest open balls, monotonicity, diameter bounds, and interior concentricity) o
 
 ## Source correspondence
 
-- `arXiv:2406.15772v1`, Section 3 (Lemma 3.11, Theorem 3.12, Lemma 3.13, Lemma 3.14,
+- `arXiv:2406.15772v2`, Section 3 (Lemma 3.11, Theorem 3.12, Lemma 3.13, Lemma 3.14,
   Theorem 3.15, Theorem 3.16, Theorem 3.17, Theorem 3.19, Lemma 3.21, Theorem 3.22,
   Remark 3.23).
-- `arXiv:2406.15772v1`, Section 6 (Lemma 6.5, Theorem 6.6, Lemma 6.7, Lemma 6.8,
+- `arXiv:2406.15772v2`, Section 6 (Lemma 6.5, Theorem 6.6, Lemma 6.7, Lemma 6.8,
   Theorem 6.9, empty-quasi-center remark, Theorem 6.10, Corollary 6.11, Corollary 6.12,
   diameter remark, Theorem 6.19).
 -/

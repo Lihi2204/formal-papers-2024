@@ -1,10 +1,12 @@
 # Achievable Rate Optimization for Stacked Intelligent Metasurface-Assisted Holographic MIMO Communications
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical model, gradient analysis, block projections, smoothness bounds, convergence guarantees, and computational complexity from:
 
 - **Title**: *Achievable Rate Optimization for Stacked Intelligent Metasurface-Assisted Holographic MIMO Communications*
 - **Authors**: Anastasios Papazafeiropoulos, Jiancheng An, Pandelis Kourtessis, Tharmalingam Ratnarajah, Symeon Chatzinotas
-- **Source**: `arXiv:2402.16415v1` (`cs.IT`, February 2024), <https://arxiv.org/abs/2402.16415>
+- **Source**: `arXiv:2402.16415v2` (`cs.IT`, February 2024), <https://arxiv.org/abs/2402.16415>
 
 ## Scope
 
@@ -34,15 +36,15 @@ The formalization also contributes three general-purpose mathematical modules in
 - **Title**: *Achievable Rate Optimization for Stacked Intelligent Metasurface-Assisted Holographic MIMO Communications*
 - **Creators / Authors**: Anastasios Papazafeiropoulos, Jiancheng An, Pandelis Kourtessis, Tharmalingam Ratnarajah, Symeon Chatzinotas
 - **Copyright Notice**: Copyright © 2024 the author(s).
-- **Canonical Preprint Record**: `arXiv:2402.16415v1`, <https://arxiv.org/abs/2402.16415>
+- **Canonical Preprint Record**: `arXiv:2402.16415v2`, <https://arxiv.org/abs/2402.16415>
 - **License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), canonical deed <https://creativecommons.org/licenses/by/4.0/>, full legal code <https://creativecommons.org/licenses/by/4.0/legalcode>.
 - **Disclaimer of Warranties**: The original work is licensed without warranties of any kind (see `CC BY 4.0` Section 5 at <https://creativecommons.org/licenses/by/4.0/legalcode>).
-- **Adaptation / Modification Notice**: This directory contains an adapted work consisting of an AI-generated Lean 4 formalization and accompanying documentation translated and adapted from `arXiv:2402.16415v1`.
+- **Adaptation / Modification Notice**: This directory contains an adapted work consisting of an AI-generated Lean 4 formalization and accompanying documentation translated and adapted from `arXiv:2402.16415v2`.
 - **Non-Endorsement Notice**: No endorsement of this formalization or its modifications by the original authors or licensors is implied.
 
 ## Formalization Notes
 
-This document records mathematical discrepancies identified in the compiled LaTeX source (`StackedMIMOCapacity.tex`, `arXiv:2402.16415v1`) during formalization, together with the compiling Lean 4 counterexamples and repaired statements in `Papers.arxiv_2402_16415`.
+This document records mathematical discrepancies identified in the compiled LaTeX source (`StackedMIMOCapacity.tex`, `arXiv:2402.16415v2`) during formalization, together with the compiling Lean 4 counterexamples and repaired statements in `Papers.arxiv_2402_16415`.
 
 ### 1. Receive SIM Phase Gradient Formula (`C_k`) in Section III.B and Appendix A
 

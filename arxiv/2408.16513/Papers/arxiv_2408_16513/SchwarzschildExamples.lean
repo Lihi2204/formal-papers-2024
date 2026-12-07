@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Blixt, Alejandro Jiménez Cano, Aneta
    Wojnar, "Foliation-generating observers under Lorentz transformations", arXiv:2408.16513
-   (v1), https://arxiv.org/abs/2408.16513, DOI: https://doi.org/10.3390/sym16101384. Original
+   (v2), https://arxiv.org/abs/2408.16513, DOI: https://doi.org/10.3390/sym16101384. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ This module formalizes the exterior Schwarzschild spacetime domains and metrics,
 accelerating observer and its full kinematics, the diagonal orthonormal tetrads on `{r > 2m}` and
 `{r > 3m}`, and the Eq. `\eqref{stat}` erratum counterexample from Section 4.3 of Blixt, Jiménez
 Cano, and Wojnar, *Foliation-generating observers under Lorentz transformations*
-(`arXiv:2408.16513v1`), under standard Lean axioms. (The meridional geodesic observer and local
+(`arXiv:2408.16513v2`), under standard Lean axioms. (The meridional geodesic observer and local
 Lorentz boost are formalized in `SchwarzschildGeodesic`.)
 
 ## Main declarations
@@ -48,13 +48,13 @@ Lorentz boost are formalized in `SchwarzschildGeodesic`.)
 
 ## Source correspondence
 
-* `mainv2.tex` (`arXiv:2408.16513v1`), Section 4.3, lines 513–577:
+* `mainv2.tex` (`arXiv:2408.16513v2`), Section 4.3, lines 513–577:
   - Eq. `\eqref{stat}` (line 517), Eq. (526): `schwarzschildStaticObs*`.
   - Eqs. (561)–(567): `schwarzschildStaticTetrad`, `schwarzschildDiagTetrad`.
 
 ## Formalization notes
 
-* Section 4.3, Eq. `\eqref{stat}` (line 517, `arXiv:2408.16513v1`): prints
+* Section 4.3, Eq. `\eqref{stat}` (line 517, `arXiv:2408.16513v2`): prints
   `u^\mu = ((1 - m/r)^{-1/2}, 0, 0, 0)` instead of `((1 - 2m/r)^{-1/2}, 0, 0, 0)`; under the
   Schwarzschild metric (Eqs. (526), (561)), the printed vector has norm squared
   `-(r - 2m)/(r - m) ≠ -1` for `m > 0` (`schwarzschildStaticPrinted_norm_ne_neg_one`).

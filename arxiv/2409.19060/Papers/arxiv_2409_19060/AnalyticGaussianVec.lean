@@ -250,7 +250,7 @@ theorem isApproxIndistinguishable_gaussianVecMeasure {ι : Type*} [Fintype ι]
     rw [hscale, hscale, zero_div] at h0'
     exact h0'
 
-/-- Full necessity and sufficiency of Balle–Wang's Equation `\eqref{sigma}` for isotropic
+/-- Full necessity and sufficiency of Balle–Wang's Equation `(1)` for isotropic
 multivariate Gaussian distributions `𝒩(μ₁, σ² I)` and `𝒩(μ₂, σ² I)` on `EuclideanSpace ℝ ι`. -/
 theorem isApproxIndistinguishable_gaussianVecMeasure_iff {ι : Type*} [Fintype ι]
     {μ₁ μ₂ : EuclideanSpace ℝ ι} {ε δ σ : ℝ} (hσ : 0 < σ) (hε : 0 ≤ ε) :
@@ -382,7 +382,7 @@ theorem isApproxIndistinguishable_gaussianMatrixMeasure {d : ℕ}
   refine isApproxIndistinguishable_gaussianVecMeasure ?_ hε hsat
   rwa [norm_toLp_matrix_sub]
 
-/-- Full necessity and sufficiency of Balle–Wang's Equation `\eqref{sigma}` for isotropic matrix
+/-- Full necessity and sufficiency of Balle–Wang's Equation `(1)` for isotropic matrix
 Gaussian distributions `𝒩(M₁, σ² I_{d × d})` and `𝒩(M₂, σ² I_{d × d})`. -/
 theorem isApproxIndistinguishable_gaussianMatrixMeasure_iff {d : ℕ}
     {M₁ M₂ : Matrix (Fin d) (Fin d) ℝ} {ε δ σ : ℝ} (hσ : 0 < σ) (hε : 0 ≤ ε) :
@@ -495,7 +495,7 @@ theorem isApproxIndistinguishable_gaussianPiMeasure {m : ℕ}
   refine isApproxIndistinguishable_gaussianVecMeasure ?_ hε hsat
   rwa [norm_toLp_pi_sub]
 
-/-- Full necessity and sufficiency of Balle–Wang's Equation `\eqref{sigma}` for isotropic
+/-- Full necessity and sufficiency of Balle–Wang's Equation `(1)` for isotropic
 coordinate-vector Gaussian distributions `𝒩(μ₁, σ² I)` and `𝒩(μ₂, σ² I)` on `Fin m → ℝ`. -/
 theorem isApproxIndistinguishable_gaussianPiMeasure_iff {m : ℕ}
     {μ₁ μ₂ : Fin m → ℝ} {ε δ σ : ℝ} (hσ : 0 < σ) (hε : 0 ≤ ε) :

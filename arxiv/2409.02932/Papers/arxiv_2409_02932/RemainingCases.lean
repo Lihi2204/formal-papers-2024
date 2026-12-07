@@ -22,8 +22,10 @@ import TauCeti.KnotTheory.PDCode.Reidemeister.One.Basic
 This module completes the formalization of `arXiv:2409.02932v1` across all 256 glued six-blade
 diagrams:
 
-1. **Vertical symmetry**: verifies the 7 vertical-flip pairs (`IsVerticallySymmetric`) and proves
-   the refutation `¬ IsVerticallySymmetric .D1 .D2 .D2 .D3`.
+1. **Vertical symmetry**: verifies the 7 vertical-flip pairs (`IsVerticallySymmetric`) via
+   planar tangle reflection, proves the induced `gluedPDCode` shadow-reflection isomorphisms
+   (`lemma_vertical_symmetry_shadowReflectedIso`), and proves
+   `¬ IsVerticallySymmetric .D1 .D2 .D2 .D3`.
 2. **R1-to-unknot diagrams**: proves `A1E1`, `A2E2`, `E1A1`, `E2A2` are always the trivial knot via
    a single `reidemeisterOne` kink on `fig8Base`.
 3. **16 trefoil-shadow diagrams**: proves all 16 pairs (8 named plus 8 horizontal reverses,
@@ -41,12 +43,12 @@ diagrams:
 
 * `main.tex` (Section 2–3):
   * Vertical symmetry lemma (items `(i)`–`(vii)`): `lemma_vertical_symmetry`,
-    `not_verticallySymmetric_d1d2_d2d3`.
+    `lemma_vertical_symmetry_shadowReflectedIso`, `not_verticallySymmetric_d1d2_d2d3`.
   * `A1E1` / `A2E2` triviality lemma: `lemma_a1e1_a2e2_trivial`, `r1UnknotPairs_trivial`.
   * Trefoil-shadow lemma: `trefoilShadowPairs_classification`, `lemma_trefoil_shadow_diagrams`.
   * R1-reduction lemma: `lemma_r1_reductions`, `r1TrefoilPairs_classification`,
     `lemma_r1_trefoil_classification`.
-  * Figure-eight-shadow theorem and Figures `\label{d1d2b}`–`\label{e2c3b}`:
+  * Theorem 4 and Figures 63–68:
     `figureEightShadowPairs_classification`, `theorem_figureEight_shadow_diagrams`,
     `erratum_d1d2_trefoil_witness`.
 
@@ -314,6 +316,34 @@ theorem lemma_vertical_symmetry :
     IsVerticallySymmetric .C2 .E2 .C4 .E2 := by
   simp only [isVerticallySymmetric_iff]
   decide
+
+/-- Existence of a planar shadow-reflection isomorphism `IsShadowReflectedIso` between
+`gluedPDCode L₁ R₁ (fun _ ↦ false)` and `gluedPDCode L₂ R₂ (fun _ ↦ false)`. -/
+abbrev HasGluedShadowReflection (L₁ R₁ L₂ R₂ : EndType) : Prop :=
+  ∃ (cross : Fin (L₁.crossingCount + R₁.crossingCount) ≃
+      Fin (L₂.crossingCount + R₂.crossingCount))
+    (shift : Fin (L₁.crossingCount + R₁.crossingCount) → Fin 4),
+    IsShadowReflectedIso (gluedPDCode L₁ R₁ (fun _ ↦ false))
+      (gluedPDCode L₂ R₂ (fun _ ↦ false)) cross shift
+
+/-- Each of the seven vertically symmetric pairs in `lemma_vertical_symmetry` induces a planar
+shadow-reflection isomorphism `IsShadowReflectedIso` on `gluedPDCode`. -/
+theorem lemma_vertical_symmetry_shadowReflectedIso :
+    HasGluedShadowReflection .C1 .E1 .C5 .E1 ∧
+    HasGluedShadowReflection .C1 .D3 .C5 .D1 ∧
+    HasGluedShadowReflection .C2 .D1 .C4 .D3 ∧
+    HasGluedShadowReflection .D1 .D2 .D3 .D2 ∧
+    HasGluedShadowReflection .C2 .E1 .C4 .E1 ∧
+    HasGluedShadowReflection .C1 .E2 .C5 .E2 ∧
+    HasGluedShadowReflection .C2 .E2 .C4 .E2 := by
+  rcases lemma_vertical_symmetry with ⟨h1, h2, h3, h4, h5, h6, h7⟩
+  exact ⟨gluedPDCode_isShadowReflectedIso_of_isVerticallySymmetric h1,
+    gluedPDCode_isShadowReflectedIso_of_isVerticallySymmetric h2,
+    gluedPDCode_isShadowReflectedIso_of_isVerticallySymmetric h3,
+    gluedPDCode_isShadowReflectedIso_of_isVerticallySymmetric h4,
+    gluedPDCode_isShadowReflectedIso_of_isVerticallySymmetric h5,
+    gluedPDCode_isShadowReflectedIso_of_isVerticallySymmetric h6,
+    gluedPDCode_isShadowReflectedIso_of_isVerticallySymmetric h7⟩
 
 /-! ### 2. R1-to-unknot diagrams (`A1E1`, `A2E2`, and horizontal reverses) -/
 

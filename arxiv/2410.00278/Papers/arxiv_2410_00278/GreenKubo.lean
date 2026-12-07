@@ -22,7 +22,7 @@ import Mathlib.Probability.Moments.Covariance
 This module establishes the well-posedness of forward and adjoint Poisson equations in $L^2_0(\mu)$,
 the Bochner-integral and Green–Kubo representations of the transport coefficient $\rho(f, g)$, and
 the nonasymptotic bias bound and exact asymptotic variance scaling of the standard $K$-replica
-Green–Kubo estimator $\widehat{\rho}^{\mathrm{GK}}_{K, T}$ for `arXiv:2410.00278v1`:
+Green–Kubo estimator $\widehat{\rho}^{\mathrm{GK}}_{K, T}$ for `arXiv:2410.00278v2`:
 
 1. **Poisson resolvents and Green–Kubo formula**:
    Bochner integral representation of $-\mathcal{L}^{-1}$ on $L^2_0(\mu)$, sharp operator norm
@@ -66,7 +66,7 @@ Green–Kubo estimator $\widehat{\rho}^{\mathrm{GK}}_{K, T}$ for `arXiv:2410.002
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2410.00278v1`), Section 1 (`\eqref{eq:GK}`), Section 2
+* `main.tex` (`arXiv:2410.00278v2`), Section 1 (`\eqref{eq:GK}`), Section 2
   (`\label{cor:well_posedness_poisson}`, `\label{prop:bias_standard_GK}`,
   `\eqref{eq:statement_bias_std_GK}`, `\label{prop:variance_standard_GK}`), and Section 3
   (`\eqref{eq:poisson_varphi_f}`, `\eqref{eq:poisson_varphi_g}`).

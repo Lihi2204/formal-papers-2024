@@ -53,7 +53,7 @@ multiple complexes* (`arXiv:2405.16271`), stated on canonical noncommutative alg
   leaves no remaining copy of `\phi_j` when there is only a single undifferentiated block of size
   `1` (`k' = 1`, `q_1 = 1`); `closed_singleDiff_blocks_case2` requires either a distinct nonempty
   block `s'' ≠ s'` or multiplicity `2 ≤ (C s').card`, with a `ℚ`-algebra counterexample for
-  `k' = 1, q_1 = 1` in `Papers.arxiv_2405_16271.Counterexamples`.
+  `k' = 1, q_1 = 1` in `Papers.arxiv_2405_16271.BlockCounterexamples`.
 * In Section 5.4, conditions 1 and 2 (lines 3475–3492), existential quantification over a single
   block `i` does not force `d_{a_{n+1}}^{p_{n+1}}` of a multi-block product to vanish, because the
   iterated Leibniz rule distributes derivatives across all blocks; condition 2 also requires the
@@ -61,7 +61,7 @@ multiple complexes* (`arXiv:2405.16271`), stated on canonical noncommutative alg
   sum-bound criteria are proved here in `closed_multiDiff_blocks_of_sum_bound`,
   `closed_multiDiff_blocks_of_deriv_eq_zero`, and `closed_multiDiff_blocks_of_match_or_vanish`,
   with counterexamples to the existential formulations in
-  `Papers.arxiv_2405_16271.Counterexamples`.
+  `Papers.arxiv_2405_16271.BlockCounterexamples`.
 -/
 
 public section

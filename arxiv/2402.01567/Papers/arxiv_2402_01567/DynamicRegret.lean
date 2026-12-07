@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kwangjun Ahn, Zhiyu Zhang, Yunbum Kook, Yan
    Dai, "Understanding Adam Optimizer via Online Learning of Updates: Adam is FTRL in Disguise",
-   arXiv:2402.01567 (v1), https://arxiv.org/abs/2402.01567. Original paper copyright (c) 2024
+   arXiv:2402.01567 (v2), https://arxiv.org/abs/2402.01567. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -13,11 +13,11 @@ module
 public import Papers.arxiv_2402_01567.ScaleFreeFtrl
 
 /-!
-# Discounted-to-Dynamic Regret and Dynamic Regret of `β`-FTRL (`arXiv:2402.01567v1`)
+# Discounted-to-Dynamic Regret and Dynamic Regret of `β`-FTRL (`arXiv:2402.01567v2`)
 
 Discounted-to-dynamic regret conversion over interval partitions, adaptive `variation` and
 path-length dynamic regret bounds for `β`-FTRL and `β`-FTRL`_D`, horizon-tuned corollaries, and
-small-path counterexamples (`arXiv:2402.01567v1`), proved under standard Lean axioms.
+small-path counterexamples (`arXiv:2402.01567v2`), proved under standard Lean axioms.
 
 ## Main declarations (`main_ICML.tex`)
 

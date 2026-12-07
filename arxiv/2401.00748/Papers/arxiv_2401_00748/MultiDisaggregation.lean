@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vladimir I. Danilov, "Sequential choice
-   functions and stability problems", arXiv:2401.00748 (v1), https://arxiv.org/abs/2401.00748v1.
+   functions and stability problems", arXiv:2401.00748 (v2), https://arxiv.org/abs/2401.00748v2.
    Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -54,7 +54,7 @@ properties, and monotonicity with respect to the firm-side Blair order.
 
 ## Source correspondence
 
-* Section 4 of `arXiv:2401.00748v1` (`sequent-3.tex`, lines 284–316):
+* Section 4 of `arXiv:2401.00748v2` (`sequent-3.tex`, lines 284–316):
   - Multi-stage and multi-worker disaggregation under `WorkersNonInteracting` (`MultiDisaggWorker`,
     `MultiDisaggContract`, `multiDisaggFrame`, `multiDisaggProblem`).
   - Theorem 3 (`multiAgentFirmEquiv`, `multiAgentWorkerFiberEquiv`, `ncard_multiAgentWorkerFiber`,
@@ -64,7 +64,7 @@ properties, and monotonicity with respect to the firm-side Blair order.
   - Proposition 3 and firm-group Blair monotonicity (`agentLe_of_multiDisaggProblem_inl`,
     `firmLe_of_multiDisaggProblem`, `monotone_multiDisaggPiStar`, `monotone_multiDisaggStableEquiv`,
     `monotone_linearizeSequentialWorkers_stableEquiv`).
-* Section 5 of `arXiv:2401.00748v1` (`sequent-3.tex`, lines 403–404):
+* Section 5 of `arXiv:2401.00748v2` (`sequent-3.tex`, lines 403–404):
   - Preservation of firm linearity when linearizing sequential workers
     (`multiDisaggProblem_isLinearAgent_inl`, `linearizeSequentialWorkers_isLinearAgent_inl`).
 

@@ -26,7 +26,7 @@ import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 
 Formalization of Section 2.4 (Propositions 2.5, repaired 2.6, 2.7, 2.8, Corollary 2.3, Remarks 3
 and 4) and Appendices B.5–B.8 of Murphy-Barltrop, Majumder, and Richards (2024), *Deep Learning of
-Multivariate Extremes via a Geometric Representation* (`arXiv:2406.19936v1`).
+Multivariate Extremes via a Geometric Representation* (`arXiv:2406.19936v2`).
 
 ## Main declarations
 
@@ -68,7 +68,7 @@ Multivariate Extremes via a Geometric Representation* (`arXiv:2406.19936v1`).
 
 ## Source correspondence
 
-`main_JASA.tex` (`arXiv:2406.19936v1`, Section 2.4
+`main_JASA.tex` (`arXiv:2406.19936v2`, Section 2.4
 `\label{sec:extended_ADF}`):
 - Proposition 2.5 (`\label{prop:trans_gauge}`), Remark 3: `signCoord`, `IsSignVector`, `signVec`,
   `signScale`, `prop_trans_gauge`, `orthantSphere`, `remark_trans_gauge_orthants`.

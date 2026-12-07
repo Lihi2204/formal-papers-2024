@@ -20,7 +20,9 @@ public import Papers.arxiv_2402_08775.EdgeWeightsGrid
 public import Papers.arxiv_2402_08775.EdgeWeightsDual
 public import Papers.arxiv_2402_08775.EdgeWeights
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
@@ -40,6 +42,9 @@ the core definitions, structures, algorithms, and headline theorems formalized i
   for `IsVertexRankK`, `optVertexMatchingSize`, and `IsDetRankCompetitive.toVertexArrival`.
 * `Papers.arxiv_2402_08775.nonvacuity_phase_family`: concrete `PhaseFamily 3 3 ℕ` witness
   (`gadgetH 3`) with `optMatchingSize = 3`.
+* `Papers.arxiv_2402_08775.nonvacuity_continuous_randomized`: continuous uniform-`[0, 1]`
+  probability-space witnesses for both `RandAlg ℕ` and `RandFracAlg ℕ` with non-constant
+  sample paths and exact expected value `1 / 2`.
 * `Papers.arxiv_2402_08775.nonvacuity_fractional_waterfilling`: concrete 3-uniform fractional
   instance showing strictly positive matching value for Algorithm 1 (`waterFillingAlg`).
 * `Papers.arxiv_2402_08775.nonvacuity_weighted_primal_dual_claim`: concrete intended-domain joint
@@ -70,7 +75,7 @@ private lemma wfRatio_three_pos :
 
 /-- Non-degenerate 3-uniform hypergraph witness on `ℕ` with 3 hyperedges (`{0,1,2}`, `{2,3,4}`,
 `{5,6,7}`): `IsKUniform 3`, `optMatchingSize ≥ 2`, `greedyAlg` is `1 / 3`-competitive, and
-`greedyAlg` matches at least 2 disjoint edges. -/
+`greedyAlg` matches at least 1 edge. -/
 theorem nonvacuity_integral_matching :
     let arrivals : List (Finset ℕ) := [{0, 1, 2}, {2, 3, 4}, {5, 6, 7}]
     IsKUniform 3 arrivals ∧
@@ -150,8 +155,7 @@ theorem nonvacuity_vertex_arrival :
   exact ⟨hvrank, hopt, hcomp⟩
 
 /-- Non-degenerate `PhaseFamily 3 3 ℕ` witness (`gadgetH 3`): every realization is 3-uniform with
-6 hyperedges, exact offline optimum `3`, and every deterministic algorithm achieves expected
-matching size at most `2` against the uniform distribution. -/
+6 hyperedges and exact offline optimum `3`. -/
 theorem nonvacuity_phase_family :
     let F : PhaseFamily 3 3 ℕ := gadgetH 3 (by omega)
     ∀ c : Fin 3 → Bool,
@@ -162,8 +166,8 @@ theorem nonvacuity_phase_family :
   exact ⟨F.isKUniform_arrivals c, by rw [F.length_arrivals], F.optMatchingSize_arrivals c⟩
 
 /-- Non-degenerate fractional matching witness for Algorithm 1 (`waterFillingAlg ℕ 3`): on the
-3-uniform overlapping arrival sequence `[{0, 1, 2}, {2, 3, 4}]`, the offline optimum is at least
-`1` and `waterFillingAlg ℕ 3` achieves a strictly positive fractional matching value. -/
+3-uniform overlapping arrival sequence `[{0, 1, 2}, {2, 3, 4}]`, the instance is 3-uniform and
+`waterFillingAlg ℕ 3` achieves a strictly positive fractional matching value. -/
 theorem nonvacuity_fractional_waterfilling :
     let arrivals : List (Finset ℕ) := [{0, 1, 2}, {2, 3, 4}]
     IsKUniform 3 arrivals ∧
@@ -286,6 +290,184 @@ theorem nonvacuity_weighted_waterfilling :
 theorem nonvacuity_asymptotic_errors :
     AsymptoticError wfError ∧ AsymptoticError ubError ∧ AsymptoticError weightedWfError :=
   ⟨asymptoticError_wfError, asymptoticError_ubError, asymptoticError_weightedWfError⟩
+
+private def greedyDetWitness : DetAlg ℕ := ⟨fun _ matched e ↦ decide (Disjoint matched e)⟩
+private def emptyDetWitness : DetAlg ℕ := ⟨fun _ _ _ ↦ false⟩
+
+private noncomputable def continuousRandAlgWitness : RandAlg ℕ where
+  Ω := ℝ
+  instMeas := inferInstance
+  prob := volume.restrict (Set.Ioc (0 : ℝ) 1)
+  isProb := ⟨by simp⟩
+  alg ω := if ω ≤ (1 / 2 : ℝ) then greedyDetWitness else emptyDetWitness
+  measurable_card arrivals := by
+    have hfun : (fun ω : ℝ ↦
+        ((if ω ≤ (1 / 2 : ℝ) then greedyDetWitness else emptyDetWitness).runMatching
+          arrivals).card) =
+        fun ω ↦ if ω ≤ (1 / 2 : ℝ) then (greedyDetWitness.runMatching arrivals).card else
+          (emptyDetWitness.runMatching arrivals).card := by
+      ext ω; split_ifs <;> rfl
+    rw [hfun]
+    exact Measurable.ite (measurableSet_le measurable_id measurable_const)
+      measurable_const measurable_const
+
+private noncomputable def constFracAlgWitness (c : ℝ) : DetFracAlg ℕ where
+  choose _ _ _ := c
+
+private lemma measurable_inf' {α : Type*} [MeasurableSpace α]
+    (e : Finset ℕ) (he : e.Nonempty) (f : ℕ → α → ℝ)
+    (hf : ∀ i ∈ e, Measurable (f i)) :
+    Measurable fun ω ↦ e.inf' he fun i ↦ f i ω := by
+  induction he using Finset.Nonempty.cons_induction with
+  | singleton a => simpa using hf a (Finset.mem_singleton_self a)
+  | cons a s ha hs ih =>
+    have hcons : ∀ ω, (Finset.cons a s ha).inf' (Finset.cons_nonempty ha) (fun i ↦ f i ω) =
+        min (f a ω) (s.inf' hs fun i ↦ f i ω) := fun ω ↦ Finset.inf'_cons hs _
+    simp_rw [hcons]
+    exact Measurable.min (hf a (Finset.mem_cons_self a s))
+      (ih fun i hi ↦ hf i (Finset.mem_cons_of_mem hi))
+
+private noncomputable def continuousRandFracAlgWitness : RandFracAlg ℕ where
+  Ω := ℝ
+  instMeas := inferInstance
+  prob := volume.restrict (Set.Ioc (0 : ℝ) 1)
+  isProb := ⟨by simp⟩
+  alg ω := constFracAlgWitness (min 1 (max 0 ω))
+  measurable_runWeightsVec arrivals := by
+    have hω : Measurable fun ω : ℝ ↦ min (1 : ℝ) (max 0 ω) :=
+      measurable_const.min (measurable_const.max measurable_id)
+    induction arrivals using List.reverseRecOn with
+    | nil => intro j; exact j.elim0
+    | append_singleton hist e ih =>
+      have hprev : ∀ j : Fin hist.length,
+          Measurable fun ω : ℝ ↦
+            (constFracAlgWitness (min 1 (max 0 ω))).runWeightsVec (hist ++ [e])
+              ⟨j.1, by simp [Nat.lt_succ_of_lt j.2]⟩ := by
+        intro j
+        convert ih j using 1
+        ext ω
+        rw [DetFracAlg.runWeightsVec_eq_getElem, DetFracAlg.runWeightsVec_eq_getElem]
+        simp_rw [DetFracAlg.runWeights_append]
+        rw [List.getElem_append_left (by rw [DetFracAlg.length_runWeights]; exact j.2)]
+      intro j
+      by_cases hj : j.1 < hist.length
+      · simpa using hprev ⟨j.1, hj⟩
+      · have hlen := j.2
+        simp only [List.length_append, List.length_singleton] at hlen
+        have hjeq : j.1 = hist.length := by omega
+        have hval : (fun ω : ℝ ↦
+            (constFracAlgWitness (min 1 (max 0 ω))).runWeightsVec (hist ++ [e]) j) =
+            fun ω : ℝ ↦ fracStep ((constFracAlgWitness (min 1 (max 0 ω))).runLoad hist) e
+              (min 1 (max 0 ω)) := by
+          ext ω
+          rw [DetFracAlg.runWeightsVec_eq_getElem]
+          simp_rw [DetFracAlg.runWeights_append, DetFracAlg.runWeightsFrom_cons,
+            DetFracAlg.runWeightsFrom_nil, hjeq]
+          rw [List.getElem_append_right (by rw [DetFracAlg.length_runWeights])]
+          simp [DetFracAlg.length_runWeights, constFracAlgWitness]
+        rw [hval]
+        have hload : ∀ i : ℕ,
+            Measurable fun ω : ℝ ↦ (constFracAlgWitness (min 1 (max 0 ω))).runLoad hist i := by
+          intro i
+          have heq : (fun ω : ℝ ↦ (constFracAlgWitness (min 1 (max 0 ω))).runLoad hist i) =
+              fun ω ↦ ∑ k : Fin hist.length,
+                if i ∈ hist[k.1] then
+                  (constFracAlgWitness (min 1 (max 0 ω))).runWeightsVec hist k
+                else 0 := by
+            ext ω; exact (constFracAlgWitness _).runLoad_eq_sum hist i
+          rw [heq]
+          refine Finset.measurable_sum _ fun k _ ↦ ?_
+          by_cases hi : i ∈ hist[k.1]
+          · simpa [hi] using ih k
+          · simp [hi]
+        simp_rw [fracStep_eq]
+        refine measurable_const.max (hω.min (measurable_const.min ?_))
+        by_cases hne : e.Nonempty
+        · simp only [hne, ↓reduceDIte]
+          exact measurable_inf' e hne
+            (fun i ω ↦ 1 - (constFracAlgWitness (min 1 (max 0 ω))).runLoad hist i)
+            fun i _ ↦ measurable_const.sub (hload i)
+        · simp [hne]
+
+/-- Continuous Lebesgue probability-space (`Unif(0, 1)`) non-vacuity witness showing that
+`RandAlg ℕ` and `RandFracAlg ℕ` genuinely support non-constant continuous randomness with exact
+expected objective `1 / 2` on the single-edge 3-uniform instance `[{0, 1, 2}]`. -/
+theorem nonvacuity_continuous_randomized :
+    ∃ (μ : RandAlg ℕ) (ν : RandFracAlg ℕ),
+      let arr : List (Finset ℕ) := [{0, 1, 2}]
+      IsKUniform 3 arr ∧
+      μ.expectedMatchingSize arr = 1 / 2 ∧
+      ν.expectedFracVal arr = 1 / 2 := by
+  refine ⟨continuousRandAlgWitness, continuousRandFracAlgWitness, ?_, ?_, ?_⟩
+  · rw [isKUniform_iff]
+    intro e he
+    simp only [List.mem_singleton] at he
+    subst he; decide
+  · have hcard1 : (greedyDetWitness.runMatching [{0, 1, 2}]).card = 1 := by
+      have hsub : greedyDetWitness.runMatching [{0, 1, 2}] = {⟨0, by decide⟩} := by
+        ext j
+        fin_cases j
+        simp only [Fin.zero_eta, Finset.mem_singleton, iff_true]
+        rw [DetAlg.mem_runMatching_iff, DetAlg.runChoices_getElem _ _ (by simp),
+          onlineStep_eq_true_iff]
+        simp only [Fin.val_zero, List.take_zero, DetAlg.matchedVerts_nil, List.getElem_cons_zero]
+        exact ⟨by simp [greedyDetWitness], Finset.disjoint_empty_left _⟩
+      rw [hsub, Finset.card_singleton]
+    have hcard0 : (emptyDetWitness.runMatching [{0, 1, 2}]).card = 0 := by
+      have hsub : emptyDetWitness.runMatching [{0, 1, 2}] = ∅ := by
+        ext j
+        fin_cases j
+        simp only [Fin.zero_eta, Finset.notMem_empty, iff_false]
+        rw [DetAlg.mem_runMatching_iff, DetAlg.runChoices_getElem _ _ (by simp),
+          onlineStep_eq_true_iff]
+        simp [emptyDetWitness]
+      rw [hsub, Finset.card_empty]
+    rw [RandAlg.expectedMatchingSize_eq_integral]
+    change (∫ ω : ℝ,
+      (((if ω ≤ (1 / 2 : ℝ) then greedyDetWitness else emptyDetWitness).runMatching
+        [{0, 1, 2}]).card : ℝ) ∂volume.restrict (Set.Ioc (0 : ℝ) 1)) = 1 / 2
+    have hfun : (fun ω : ℝ ↦
+        (((if ω ≤ (1 / 2 : ℝ) then greedyDetWitness else emptyDetWitness).runMatching
+          [{0, 1, 2}]).card : ℝ)) =
+        (Set.Iic (1 / 2 : ℝ)).indicator (fun _ ↦ (1 : ℝ)) := by
+      ext ω
+      split_ifs with h
+      · rw [hcard1, Nat.cast_one, Set.indicator_of_mem (Set.mem_Iic.mpr h)]
+      · rw [hcard0, Nat.cast_zero, Set.indicator_of_notMem fun hm ↦ h (Set.mem_Iic.mp hm)]
+    rw [hfun, integral_indicator measurableSet_Iic, Measure.restrict_restrict measurableSet_Iic,
+      integral_const, smul_eq_mul, mul_one]
+    have hinter : Set.Iic (1 / 2 : ℝ) ∩ Set.Ioc (0 : ℝ) 1 = Set.Ioc (0 : ℝ) (1 / 2) := by
+      ext x
+      simp only [Set.mem_inter_iff, Set.mem_Iic, Set.mem_Ioc]
+      exact ⟨fun ⟨hx, h0, _⟩ ↦ ⟨h0, hx⟩, fun ⟨h0, hx⟩ ↦ ⟨hx, h0, by linarith⟩⟩
+    rw [hinter, Measure.real_def, Measure.restrict_apply_univ, Real.volume_Ioc]
+    norm_num
+  · rw [RandFracAlg.expectedFracVal_eq_integral]
+    change (∫ ω : ℝ, (constFracAlgWitness (min 1 (max 0 ω))).totalWeight [{0, 1, 2}]
+      ∂volume.restrict (Set.Ioc (0 : ℝ) 1)) = 1 / 2
+    have heq : Set.EqOn
+        (fun ω : ℝ ↦ (constFracAlgWitness (min 1 (max 0 ω))).totalWeight [{0, 1, 2}])
+        (fun ω : ℝ ↦ ω) (Set.Ioc (0 : ℝ) 1) := by
+      intro ω hω
+      dsimp only
+      have hmin : min 1 (max 0 ω) = ω := by
+        rw [max_eq_right hω.1.le, min_eq_right hω.2]
+      rw [hmin, DetFracAlg.totalWeight_eq_list_sum, DetFracAlg.runWeights_eq,
+        DetFracAlg.runWeightsFrom_cons]
+      dsimp only
+      rw [DetFracAlg.runWeightsFrom_nil, List.sum_cons, List.sum_nil, add_zero, constFracAlgWitness,
+        fracStep_eq_self hω.1.le hω.2 fun _ _ ↦ by simpa using hω.2]
+    rw [setIntegral_congr_fun measurableSet_Ioc heq,
+      ← intervalIntegral.integral_of_le (by norm_num)]
+    have hint_x : IntervalIntegrable (fun x : ℝ ↦ x) volume 0 1 :=
+      continuous_id.intervalIntegrable 0 1
+    have hsum : (∫ x in (0 : ℝ)..1, x) + ∫ x in (0 : ℝ)..1, (1 - x) = 1 := by
+      rw [← intervalIntegral.integral_add hint_x (intervalIntegrable_const.sub hint_x)]
+      simp
+    have hflip : (∫ x in (0 : ℝ)..1, (1 - x)) = ∫ x in (0 : ℝ)..1, x := by
+      simpa using intervalIntegral.integral_comp_sub_left (fun x : ℝ ↦ x) (1 : ℝ) (a := (0 : ℝ))
+        (b := (1 : ℝ))
+    linarith
 
 end Witnesses
 

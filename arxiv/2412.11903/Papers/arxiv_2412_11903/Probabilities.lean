@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Valentin Vankov Iliev, "On the Protection
-   Against Noise for Measurement-Based Quantum Computation", arXiv:2412.11903 (v1),
+   Against Noise for Measurement-Based Quantum Computation", arXiv:2412.11903 (v2),
    https://arxiv.org/abs/2412.11903. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Subsections 2.1 (`\label{5.1}`) and 2.2 (`\label{5.5}`) of Valentin Vankov
 Iliev, *On the Protection Against Noise for Measurement-Based Quantum Computation*
-(`arXiv:2412.11903v1`):
+(`arXiv:2412.11903v2`):
 
 1. The finite sample space $S(\psi;\mathcal{A},\mathcal{B})$ with outcomes indexed by
    $(k, \ell) \in \mathbb{Z}_2 \times \mathbb{Z}_2$ (corresponding to the orthonormal frame
@@ -64,7 +64,7 @@ Iliev, *On the Protection Against Noise for Measurement-Based Quantum Computatio
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2412.11903v1`, `\label{5.1}`, `\label{5.5}`):
+- `main.tex` (`arXiv:2412.11903v2`, `\label{5.1}`, `\label{5.5}`):
   - Sample space $S(\psi;\mathcal{A},\mathcal{B})$ and marginals: `jointOutcomeProb`,
     `jointOutcomePMF`, `obsARV`, `obsBRV`, `leftMarginalProb`, `rightMarginalProb`
   - Proposition 2.1.1 (`\label{5.1.1}`): `jointOutcomeProb_symm_iff_marginals_eq`

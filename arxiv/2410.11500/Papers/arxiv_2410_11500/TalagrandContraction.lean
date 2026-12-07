@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lan V. Truong, "On Generalization Error
    Bounds for Transformers" ("On Generalisation Error Bounds for Transformers"),
-   arXiv:2410.11500 (IT2026_Transformerv6.tex; metadata v1),
+   arXiv:2410.11500v2 (IT2026_Transformerv6.tex),
    https://arxiv.org/abs/2410.11500. Original paper copyright (c) 2026 Lan V. Truong,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -18,7 +18,7 @@ public import Papers.arxiv_2410_11500.GeneralizationBounds
 
 Formalization of Talagrand's Rademacher contraction inequality and the single-head `[CLS]`
 Transformer Rademacher reduction in Section V-A of Lan V. Truong,
-*"On Generalization Error Bounds for Transformers"* (`arXiv:2410.11500v1`,
+*"On Generalization Error Bounds for Transformers"* (`arXiv:2410.11500v2`,
 `IT2026_Transformerv6.tex`), under standard Lean axioms:
 
 1. **Talagrand Rademacher contraction (`talagrand_rademacher_contraction`)**: proves the
@@ -29,20 +29,19 @@ Transformer Rademacher reduction in Section V-A of Lan V. Truong,
 
 ## Main declarations
 
-- `Papers.«arxiv-2410.11500».talagrand_rademacher_contraction`
-- `Papers.«arxiv-2410.11500».cls_transformer_rademacher_le_signed_feature`
+- `Papers.arxiv_2410_11500.talagrand_rademacher_contraction`
+- `Papers.arxiv_2410_11500.cls_transformer_rademacher_le_signed_feature`
 
 ## Source correspondence
 
 - `IT2026_Transformerv6.tex`:
-  - Section V-A (`thm:main` proof, Eq. 43 `\label{matge0}`, lines 1444–1473):
+  - Section V-A (`thm:main` proof, Eq. 43 `matge0`, lines 1444–1473):
     `talagrand_rademacher_contraction`, `cls_transformer_rademacher_le_signed_feature`.
 
 ## Formalization Notes
 
-See `Papers/arxiv-2410.11500/README.md` (`## Formalization Notes`) for compiled-source
-discrepancies documented with counterexamples and sharp repaired statements (`B_{W_v}` vs
-`B_{W_c}` and `rowL1LInfNorm`).
+See `README.md` (`## Formalization Notes`) for compiled-source discrepancies documented with
+counterexamples and sharp repaired statements (`B_{W_v}` vs `B_{W_c}` and `rowL1LInfNorm`).
 -/
 
 public section

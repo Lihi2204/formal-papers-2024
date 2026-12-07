@@ -35,15 +35,15 @@ import TauCeti.MeasureTheory.Measure.Real
 Formalization of the main distributional theorems of Section 2 of Marchione and Orsingher,
 *On a planar random motion with asymptotically correlated components* (`arXiv:2408.01825`):
 
-* **Theorem 1 (`\label{thm:interiorchf}`, Eq. `\label{interiorchf}`)**: exact joint characteristic
+* **Theorem 1 (Eq. (10))**: exact joint characteristic
   function `E[exp(i α X(t) + i β Y(t))]` of the planar random motion `(X(t), Y(t))` under
   `motionMeasure lam p t`, both in removable-singularity form `interiorChfFormula` and in explicit
   square-root quotient form when `A(α, β) ≠ 0` and `B(α, β) ≠ 0`.
-* **Theorem 2 (`\label{thm:decomp}`, Eq. `\label{UVdecomposition}`)**: characteristic functions of
+* **Theorem 2 (Eq. (18))**: characteristic functions of
   `U(t)` and `V(t)` at frequencies `α + β` and `α - β`, factorization of the joint characteristic
   function, and the bundled representation `(X(t), Y(t)) = (U(t) + V(t), U(t) - V(t))` into
   independent telegraph processes with intensities `λ(1 - p)` and `λ p` and velocity `c / 2`.
-* **Theorem 3**: exact interior probability density `interiorJointDensity` on
+* **Theorem 3 (Eq. (19))**: exact interior probability density `interiorJointDensity` on
   `interiorDiamond (c * t)` (`|x| + |y| < c t`), its factorization into one-dimensional telegraph
   Bessel kernels, and the restricted pushforward law of `(X(t), Y(t))` on `|x| + |y| < c t`.
 * **Hydrodynamic limit**: convergence of `interiorJointDensity` as
@@ -71,13 +71,13 @@ Formalization of the main distributional theorems of Section 2 of Marchione and 
 ## Source correspondence
 
 * `MarchioneOrsingher_-_Arxiv.tex` (`arXiv:2408.01825`, Section 2):
-  - Theorem 1 (`\label{thm:interiorchf}`, Eq. `\label{interiorchf}`): `integral_cexp_posX_posY`,
+  - Theorem 1 (Eq. (10)): `integral_cexp_posX_posY`,
     `integral_cexp_posX_posY_eq_div`.
-  - Theorem 2 (`\label{thm:decomp}`, Eq. `\label{UVdecomposition}`): `charFun_telegraphU`,
+  - Theorem 2 (Eq. (18)): `charFun_telegraphU`,
     `charFun_telegraphV`, `charFun_pos_eq_mul_charFun_uv`, `planarMotion_uv_decomposition`.
-  - Theorem 3: `interiorJointDensity`,
+  - Theorem 3 (Eq. (19)): `interiorJointDensity`,
     `interiorJointDensity_eq_half_mul_telegraphKernel`, `map_pos_restrict_interiorDiamond`.
-  - Hydrodynamic limit (`\label{hydrotransition}`, lines 221–222):
+  - Hydrodynamic limit (Eq. (20), lines 221–222):
     `tendsto_interiorJointDensity_hydrodynamic`, `hydroGaussianDensity_eq_prod_at_half`.
 
 ## Formalization Notes
@@ -170,12 +170,9 @@ theorem integral_cexp_posX_posY {lam p c t : ℝ} (hlam : 0 ≤ lam) (hp0 : 0 �
     congr 1
     push_cast
     ring
-  rw [hcomp]
+  rw [hcomp, interiorChfFormula_def]
   change ∫ ω, (fun q : ℝ × ℝ ↦ f₁ q.1 * f₂ q.2) (telegraphU c t ω, telegraphV c t ω)
-      ∂(motionMeasure lam p t) =
-    Complex.exp (-(lam : ℂ) * t) *
-      telegraphChfFactor ((lam : ℂ) * p) (charFreqA lam p c alpha beta) t *
-      telegraphChfFactor ((lam : ℂ) * (1 - p)) (charFreqB lam p c alpha beta) t
+      ∂(motionMeasure lam p t) = _
   rw [← integral_map (measurable_telegraphU_and_V c t).aemeasurable
     hf_prod_meas.aestronglyMeasurable,
     map_telegraphU_and_telegraphV_eq_prod hlam hp0 hp1 hc ht,
@@ -207,7 +204,7 @@ theorem integral_cexp_posX_posY {lam p c t : ℝ} (hlam : 0 ≤ lam) (hp0 : 0 �
         telegraphChfFactor ((lam : ℂ) * (1 - p)) (charFreqB lam p c alpha beta) t := by
       rw [hexp]
 
-/-- **Theorem 1 (`\label{interiorchf}`, quotient form)**: when `A(α, β) ≠ 0` and `B(α, β) ≠ 0`,
+/-- **Theorem 1 (Eq. (10), quotient form)**: when `A(α, β) ≠ 0` and `B(α, β) ≠ 0`,
 `E[exp(i α X(t) + i β Y(t))]` equals the explicit square-root quotient formula of Theorem 1. -/
 theorem integral_cexp_posX_posY_eq_div {lam p c t : ℝ} (hlam : 0 ≤ lam) (hp0 : 0 ≤ p)
     (hp1 : p ≤ 1) (hc : 0 < c) (ht : 0 < t) {alpha beta : ℝ}
@@ -229,7 +226,7 @@ theorem integral_cexp_posX_posY_eq_div {lam p c t : ℝ} (hlam : 0 ≤ lam) (hp0
 /-! ### 2. Characteristic functions of `U(t)` and `V(t)` and Theorem 2 -/
 
 /-- Characteristic function of `U(t)` evaluated at `α + β` (Section 2, proof of
-`\label{thm:decomp}`). -/
+Theorem 2). -/
 theorem charFun_telegraphU {lam p c t : ℝ} (hlam : 0 ≤ lam) (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
     (hc : 0 < c) (ht : 0 < t) (alpha beta : ℝ) :
     charFun ((motionMeasure lam p t).map (telegraphU c t)) (alpha + beta) =
@@ -258,7 +255,7 @@ theorem charFun_telegraphU_eq_div {lam p c t : ℝ} (hlam : 0 ≤ lam) (hp0 : 0 
   ring
 
 /-- Characteristic function of `V(t)` evaluated at `α - β` (Section 2, proof of
-`\label{thm:decomp}`). -/
+Theorem 2). -/
 theorem charFun_telegraphV {lam p c t : ℝ} (hlam : 0 ≤ lam) (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
     (hc : 0 < c) (ht : 0 < t) (alpha beta : ℝ) :
     charFun ((motionMeasure lam p t).map (telegraphV c t)) (alpha - beta) =
@@ -297,10 +294,8 @@ theorem charFun_pos_eq_mul_charFun_uv {lam p c t : ℝ} (hlam : 0 ≤ lam) (hp0 
         charFun ((motionMeasure lam p t).map (telegraphV c t)) (alpha - beta) := by
   rw [integral_cexp_posX_posY hlam hp0 hp1 hc ht alpha beta,
     charFun_telegraphU hlam hp0 hp1 hc ht alpha beta,
-    charFun_telegraphV hlam hp0 hp1 hc ht alpha beta]
-  change Complex.exp (-(lam : ℂ) * t) *
-      telegraphChfFactor ((lam : ℂ) * p) (charFreqA lam p c alpha beta) t *
-      telegraphChfFactor ((lam : ℂ) * (1 - p)) (charFreqB lam p c alpha beta) t = _
+    charFun_telegraphV hlam hp0 hp1 hc ht alpha beta,
+    interiorChfFormula_def]
   have hexp :
       Complex.exp (-(lam : ℂ) * t) =
         Complex.exp (-(lam : ℂ) * (1 - p) * t) * Complex.exp (-(lam : ℂ) * p * t) := by
@@ -310,7 +305,7 @@ theorem charFun_pos_eq_mul_charFun_uv {lam p c t : ℝ} (hlam : 0 ≤ lam) (hp0 
   rw [hexp]
   ring
 
-/-- **Theorem 2 (`\label{thm:decomp}`, Eq. `\label{UVdecomposition}`)**: the planar random motion
+/-- **Theorem 2 (Eq. (18))**: the planar random motion
 `(X(t), Y(t))` decomposes pathwise as `X(t) = U(t) + V(t)` and `Y(t) = U(t) - V(t)`, where `U(t)`
 and `V(t)` are independent one-dimensional telegraph processes with switching intensities
 `λ(1 - p)` and `λ p` and speed `c / 2`. -/
@@ -330,7 +325,7 @@ theorem planarMotion_uv_decomposition {lam p c t : ℝ} (hlam : 0 ≤ lam) (hp0 
 /-! ### 3. Theorem 3: exact interior probability density -/
 
 /-- Exact interior joint probability density `f(x, y, t)` of `(X(t), Y(t))` on `|x| + |y| < c t`
-(Section 2, Theorem 3, Eq. `\label{fexact}`). -/
+(Section 2, Theorem 3, Eq. (19)). -/
 @[expose] def interiorJointDensity (lam p c x y t : ℝ) : ℝ :=
   (Real.exp (-(lam * t)) / (2 * c ^ 2)) *
     (lam * (1 - p) *
@@ -389,7 +384,7 @@ private lemma besselFactor_eq_exp_mul_telegraphKernel {mu c t w : ℝ} (hc : 0 <
     show (c * t) ^ 2 - w ^ 2 = c ^ 2 * t ^ 2 - w ^ 2 by ring, Real.exp_neg]
   field_simp [hc.ne', hs_ne, (Real.exp_pos (mu * t)).ne']
 
-/-- **Theorem 3 (`\label{fexact}`, product factorization)**: inside the open diamond
+/-- **Theorem 3 (Eq. (19), product factorization)**: inside the open diamond
 `|x| + |y| < c t`, `interiorJointDensity lam p c x y t` equals
 `(1 / 2) * telegraphKernel (lam * (1 - p)) (c / 2) t ((x + y) / 2) *`
 `telegraphKernel (lam * p) (c / 2) t ((x - y) / 2)`. -/
@@ -537,7 +532,7 @@ private lemma lintegral_rotation_change_of_vars (dU dV : ℝ → ℝ≥0∞)
   rw [hstep1, hstep2, hstep3, ← MeasureTheory.lintegral_prod_symm _ hR_meas.aemeasurable]
   rfl
 
-/-- **Theorem 3 (`\label{fexact}`, restricted distribution on the interior diamond)**: for
+/-- **Theorem 3 (Eq. (19), restricted distribution on the interior diamond)**: for
 `0 ≤ lam`, `0 ≤ p ≤ 1`, `0 < c`, and `0 < t`, the restriction of the joint law of `(X(t), Y(t))`
 to the open interior diamond `|x| + |y| < c t` is absolutely continuous with respect to planar
 Lebesgue measure with density `interiorJointDensity lam p c x y t`. -/
@@ -552,8 +547,10 @@ theorem map_pos_restrict_interiorDiamond {lam p c t : ℝ} (hlam : 0 ≤ lam) (h
   have hlamV : 0 ≤ lam * p := mul_nonneg hlam hp0
   let a : ℝ := (c / 2) * t
   let D : Set (ℝ × ℝ) := interiorDiamond (c * t)
-  have hD_open : IsOpen D :=
-    isOpen_lt ((continuous_abs.comp continuous_fst).add (continuous_abs.comp continuous_snd))
+  have hD_open : IsOpen D := by
+    dsimp only [D]
+    rw [interiorDiamond_def]
+    exact isOpen_lt ((continuous_abs.comp continuous_fst).add (continuous_abs.comp continuous_snd))
       continuous_const
   have hD_meas : MeasurableSet D := hD_open.measurableSet
   let T : ℝ × ℝ → ℝ × ℝ := fun uv ↦ (uv.1 + uv.2, uv.1 - uv.2)
@@ -680,7 +677,8 @@ theorem tendsto_interiorJointDensity_hydrodynamic {ι : Type*} {l : Filter ι}
           Real.telegraphKernel (lam i * p) (c i / 2) t ((x - y) / 2) := by
     filter_upwards [hc.eventually_gt_atTop 0, hct.eventually_gt_atTop (|x| + |y|)]
       with i hci hcti
-    exact interiorJointDensity_eq_half_mul_telegraphKernel hci ht hcti
+    exact interiorJointDensity_eq_half_mul_telegraphKernel hci ht
+      (by rw [interiorDiamond_def]; exact hcti)
   have htarget :
       (Real.sqrt (p * (1 - p)) / (Real.pi * t) *
         Real.exp (-((x ^ 2 + y ^ 2 + 2 * x * y * (1 - 2 * p)) / (2 * t)))) =
@@ -688,10 +686,7 @@ theorem tendsto_interiorJointDensity_hydrodynamic {ι : Type*} {l : Filter ι}
         Real.exp (-(x ^ 2 + y ^ 2 + 2 * x * y * (1 - 2 * p)) / (2 * t)) := by
     congr 2
     ring
-  change Tendsto (fun i ↦ interiorJointDensity (lam i) p (c i) x y t) l
-    (𝓝 ((Real.sqrt (p * (1 - p)) / (Real.pi * t)) *
-      Real.exp (-(x ^ 2 + y ^ 2 + 2 * x * y * (1 - 2 * p)) / (2 * t))))
-  rw [← htarget]
+  rw [hydroGaussianDensity_def, ← htarget]
   exact (PaperLib.Real.tendsto_bivariate_telegraphKernel_hydrodynamic
     hp0 hp1 ht x y hc hlim).congr' (hev.mono fun _ h ↦ h.symm)
 
@@ -702,8 +697,7 @@ theorem hydroGaussianDensity_eq_prod_at_half (x y : ℝ) {t : ℝ} (ht : 0 < t) 
     hydroGaussianDensity (1 / 2) x y t =
       ((1 / Real.sqrt (2 * Real.pi * t)) * Real.exp (-(x ^ 2 / (2 * t)))) *
         ((1 / Real.sqrt (2 * Real.pi * t)) * Real.exp (-(y ^ 2 / (2 * t)))) := by
-  change (Real.sqrt ((1 / 2 : ℝ) * (1 - 1 / 2)) / (Real.pi * t)) *
-      Real.exp (-(x ^ 2 + y ^ 2 + 2 * x * y * (1 - 2 * (1 / 2 : ℝ))) / (2 * t)) = _
+  rw [hydroGaussianDensity_def]
   have hquarter : (1 / 2 : ℝ) * (1 - 1 / 2) = (1 / 2) ^ 2 := by norm_num
   have hsqrt_quarter : Real.sqrt ((1 / 2 : ℝ) * (1 - 1 / 2)) = 1 / 2 := by
     rw [hquarter, Real.sqrt_sq (by norm_num)]

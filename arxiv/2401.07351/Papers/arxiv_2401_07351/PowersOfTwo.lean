@@ -9,10 +9,11 @@ module
    Modifications: AI-generated Lean 4 formalization; no endorsement by the authors is implied.
 -/
 public import Mathlib.Analysis.Real.Sqrt
-public import Papers.arxiv_2401_07351.Basic
+public import PaperLib.NumberTheory.Diophantine.PalindromicDigits.BinomialForm
 
 import Mathlib.Data.Nat.Digits.Lemmas
 import Mathlib.Tactic.Positivity
+import Papers.arxiv_2401_07351.Basic
 
 /-!
 # Binomial-Form Criteria, Square-Root Bound, and Table 3 for Powers of 2
@@ -52,12 +53,12 @@ verification of Table 3 for `1 ≤ n ≤ 64` (`tablePowersOfTwoEntries`,
 ## Source correspondence
 
 - `main.tex`, Section 2 (second part, lines 460--664):
-  - Lemma 2.8 (`\label{L2.3}`, lines 464--553): `Papers.arxiv_2401_07351.lemma_L2_3_part1`,
+  - Lemma 2.8 (lines 464--553): `Papers.arxiv_2401_07351.lemma_L2_3_part1`,
     `Papers.arxiv_2401_07351.lemma_L2_3_part2`,
     `Papers.arxiv_2401_07351.lemma_L2_3_part1_zero_note`.
   - Theorem 2.9 (lines 557--570): `Papers.arxiv_2401_07351.theorem_sqrt_binomial_form_exact_base`,
     `Papers.arxiv_2401_07351.theorem_sqrt_binomial_form`.
-  - Lines 572--576 and Table 3 (`\label{powers of 2}`, lines 578--664):
+  - Lines 572--576 and Table 3 (lines 578--664):
     `Papers.arxiv_2401_07351.tablePowersOfTwoEntries`,
     `Papers.arxiv_2401_07351.tablePowersOfTwoEntries_def`,
     `Papers.arxiv_2401_07351.tablePowersOfTwoEntries_covers`,
@@ -67,14 +68,14 @@ verification of Table 3 for `1 ≤ n ≤ 64` (`tablePowersOfTwoEntries`,
 
 ## Formalization notes
 
-1. In Lemma 2.8 part (1) (`\label{L2.3}`, `main.tex`, lines 464–470 and 486–487), the proof writes
+1. In Lemma 2.8 part (1) (`main.tex`, lines 464–470 and 486–487), the proof writes
    `2 ^ n ≥ b ^ k + 1`, which implicitly assumes `k ≥ 1` (or `n ≥ 1`): when `n = 0` and `k = 0`,
    `2 ^ 0 = 1 = (1)_3` is a 1-digit palindrome in base `b = 2 ^ 2 - 1 = 3`, yet
    `0 * (2 - 1) < 0` fails (`lemma_L2_3_part1_zero_note`). Requiring `0 < n` makes part (1) hold
    for all `k ≥ 0` (`lemma_L2_3_part1`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2401_07351
 
@@ -226,6 +227,7 @@ theorem theorem_sqrt_binomial_form {n : ℕ} (hn : 2 ≤ n) :
 
 /-- All 64 tuples `(n, k, x, r)` with `1 ≤ n ≤ 64` giving the minimum palindromic base
 `2 ^ x - 1` and representation `2 ^ n = 2 ^ r * (1 + (2 ^ x - 1)) ^ k` (`n = k * x + r`). -/
+@[expose]
 def tablePowersOfTwoEntries : List (ℕ × ℕ × ℕ × ℕ) :=
   [ ( 1, 0,  2, 1), ( 2, 1,  2, 0), ( 3, 1,  2, 1), ( 4, 2,  2, 0),
     ( 5, 1,  3, 2), ( 6, 2,  3, 0), ( 7, 2,  3, 1), ( 8, 2,  4, 0),

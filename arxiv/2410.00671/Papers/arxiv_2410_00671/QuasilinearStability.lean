@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Martin Gugat, "New Lyapunov functions for
-   systems with source terms", arXiv:2410.00671, https://arxiv.org/abs/2410.00671. Original
+   systems with source terms", arXiv:2410.00671v1, https://arxiv.org/abs/2410.00671. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,26 +24,26 @@ import Mathlib.Tactic.Ring
 /-!
 # Stabilization of Quasilinear 2×2 Balance Laws with Hyperbolic Weights
 
-This module formalizes Theorem 1 from Section 7 of Martin Gugat,
-*New Lyapunov functions for systems with source terms* (`arXiv:2410.00671`), together with an
+This module formalizes Theorem 1 from Section 7 (`main.tex:1655-2091`) of Martin Gugat,
+*New Lyapunov functions for systems with source terms* (`arXiv:2410.00671v1`), together with an
 explicit non-degenerate intended-domain solution witness verifying joint consistency of all
-hypotheses. (Section 8 instability, Theorem 2 `\label{proposition2223in}`, is formalized in
+hypotheses. (Section 8 instability, Theorem 2 at `main.tex:2444-2559`, is formalized in
 `Papers.arxiv_2410_00671.QuasilinearInstability`.)
 
 ## Main declarations
 
-- **Weighted Lyapunov functional with centered hyperbolic weights (`\eqref{evontdefi}`)**:
+- **Weighted Lyapunov functional with centered hyperbolic weights (Eq. (23))**:
   - `Papers.arxiv_2410_00671.HyperbolicBalance.quasilinearHyperbolicLyapunov`:
     $\mathcal{E}(t) = \frac{1}{2} \int_0^L \bigl(h_+(\upsilon, \psi, x - L/2)\,\delta_+(t,x)^2
     + h_-(\upsilon, \psi, x - L/2)\,\delta_-(t,x)^2\bigr)\,dx$.
-- **Section 7 Stabilization (`\label{proposition2223}`, Theorem 1)**:
+- **Section 7 Stabilization (Theorem 1, `main.tex:2048-2091`)**:
   - `HyperbolicBalance.hasDerivWithinAt_quasilinearHyperbolicLyapunov_decay`:
     differential inequality $\mathcal{E}'(t) \le -c\psi\sqrt{\upsilon}\,\mathcal{E}(t)$ on $[0, T]$.
   - `HyperbolicBalance.quasilinear_exp_stabilization_of_hyperbolicWeights`:
     exponential decay $\mathcal{E}(t) \le \mathcal{E}(0)\exp(-c\psi\sqrt{\upsilon}\,t)$ and $L^2$
-    energy decay on $[0, T]$ under `\eqref{1007202312}` and `\eqref{suffsmallgain}`.
+    energy decay on $[0, T]$ under Eq. (25) and Eq. (26).
   - `HyperbolicBalance.quasilinear_exp_stabilization_of_small_length`:
-    under $(2\varepsilon_0 + 6M)L < c$ (`\eqref{lbedingung}`) and sufficiently small boundary gains
+    under $(2\varepsilon_0 + 6M)L < c$ (Eq. (27)) and sufficiently small boundary gains
     $|k_0|, |k_L|$, existence of $\psi > 0, \upsilon \in (\tanh^2(\psi L), 1)$ yielding exponential
     decay of both the Lyapunov functional $\mathcal{E}(t)$ and the $L^2$ energy on $[0, T]$.
   - `HyperbolicBalance.quasilinear_stabilization_witness_nonvacuous`:
@@ -55,33 +55,33 @@ hypotheses. (Section 8 instability, Theorem 2 `\label{proposition2223in}`, is fo
 
 ## Source correspondence
 
-- `main.tex`, Section 7:
-  - `\eqref{evontdefi}`:
+- `main.tex`, Section 7 (`main.tex:1655-2091`):
+  - Eq. (23) (`main.tex:1747`):
     `HyperbolicBalance.quasilinearHyperbolicLyapunov`.
-  - `\eqref{1007202312}`, `\eqref{suffsmallgain}`, `\eqref{lbedingung}`, Theorem 1:
+  - Eqs. (25)--(27) (`main.tex:1920,2028,2061`), Theorem 1 (`main.tex:2048-2091`):
     `HyperbolicBalance.quasilinear_exp_stabilization_of_hyperbolicWeights`,
     `HyperbolicBalance.quasilinear_exp_stabilization_of_small_length`.
 
 ## Formalization Notes
 
-None for Section 7. (See `Papers/arxiv_2410_00671/README.md`,
-`## Formalization Notes`, and `QuasilinearInstability.lean` regarding Section 8, Theorem 2
-`\label{proposition2223in}`.)
+None for Section 7. (See `README.md`, `## Formalization Notes`, and
+`QuasilinearInstability.lean` regarding Section 8, Theorem 2 at `main.tex:2444-2559`.)
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped Topology
 
 namespace Papers.arxiv_2410_00671.HyperbolicBalance
 
-/-! ### 1. Centered Hyperbolic Lyapunov Functional (`\eqref{evontdefi}`) -/
+/-! ### 1. Centered Hyperbolic Lyapunov Functional (Eq. (23)) -/
 
-/-- Weighted Lyapunov functional `\eqref{evontdefi}` with centered hyperbolic weights
+/-- Weighted Lyapunov functional Eq. (23) (`main.tex:1747`) with centered hyperbolic weights
 $w_\pm(x) = h_\pm(\upsilon, \psi, x - L/2)$:
 $$\mathcal{E}(t) = \frac{1}{2} \int_0^L \bigl(h_+(\upsilon, \psi, x - L/2)\,\delta_+(t,x)^2
   + h_-(\upsilon, \psi, x - L/2)\,\delta_-(t,x)^2\bigr)\,dx.$$ -/
+@[expose]
 noncomputable def quasilinearHyperbolicLyapunov (L υ ψ : ℝ) (δPlus δMinus : ℝ → ℝ → ℝ)
     (t : ℝ) : ℝ :=
   quasilinearLyapunov L (fun x ↦ Real.hyperbolicWeightPlus υ ψ (x - L / 2))
@@ -294,10 +294,9 @@ private lemma quasilinear_stab_bcL
     linarith
   linarith
 
-/-- Differential Lyapunov inequality for Theorem 1: under source bound
-`\eqref{quelltermvoraussetzung}`, speed bounds `\eqref{sourcetermassumption}` and
-`\eqref{aprioribound1lemma}`, parameter bound `\eqref{1007202312}`, and small boundary gains
-`\eqref{suffsmallgain}`, the time derivative of `quasilinearHyperbolicLyapunov` satisfies
+/-- Differential Lyapunov inequality for Theorem 1 (`main.tex:2048-2091`): under source bound
+Eq. (22), speed bounds Eq. (20) and Eq. (21), parameter bound Eq. (25), and small boundary gains
+Eq. (26), the time derivative of `quasilinearHyperbolicLyapunov` satisfies
 $\mathcal{E}'(t) \le -c \psi \sqrt{\upsilon}\,\mathcal{E}(t)$ for all $t \in [0, T]$. -/
 theorem hasDerivWithinAt_quasilinearHyperbolicLyapunov_decay
     {L T : ℝ} {lamPlus lamMinus GPlus GMinus : ℝ → ℝ → ℝ} {k₀ kL : ℝ}
@@ -681,11 +680,10 @@ theorem hasDerivWithinAt_quasilinearHyperbolicLyapunov_decay
     rw [Set.Icc_self, hasDerivWithinAt_iff_tendsto, nhdsWithin_singleton]
     exact htend
 
-/-- **Theorem 1** — exponential stabilization of the quasilinear
+/-- **Theorem 1 (`main.tex:2048-2091`)** — exponential stabilization of the quasilinear
 $2 \times 2$ diagonal balance law system on $[0, T]$ with centered hyperbolic weights:
-under `\eqref{quelltermvoraussetzung}`, `\eqref{sourcetermassumption}`,
-`\eqref{aprioribound1lemma}`, `\eqref{1007202312}`, and `\eqref{suffsmallgain}`, both the Lyapunov
-functional $\mathcal{E}(t)$ (`\eqref{evontdefi}`) and the $L^2$ energy $\mathcal{E}_{L^2}(t)$
+under Eq. (22), Eq. (20), Eq. (21), Eq. (25), and Eq. (26), both the Lyapunov
+functional $\mathcal{E}(t)$ (Eq. (23)) and the $L^2$ energy $\mathcal{E}_{L^2}(t)$
 decay exponentially with rate $c \psi \sqrt{\upsilon} > 0$ on $[0, T]$. -/
 theorem quasilinear_exp_stabilization_of_hyperbolicWeights
     {L T : ℝ} {lamPlus lamMinus GPlus GMinus : ℝ → ℝ → ℝ} {k₀ kL : ℝ}
@@ -764,11 +762,11 @@ theorem quasilinear_exp_stabilization_of_hyperbolicWeights
           Real.exp (-(c * ψ * Real.sqrt υ) * t) := by
         field_simp [hwMin_pos.ne']
 
-/-- Existential small-length / small-gain form of **Theorem 1**:
-if $(2 \varepsilon_0 + 6 M) L < c$ (`\eqref{lbedingung}`), there exist $\psi > 0$,
+/-- Existential small-length / small-gain form of **Theorem 1 (`main.tex:2048-2091`)**:
+if $(2 \varepsilon_0 + 6 M) L < c$ (Eq. (27)), there exist $\psi > 0$,
 $\upsilon \in (\tanh^2(\psi L), 1)$, and a small-gain threshold $\kappa > 0$ such that for all
 $k_0^2 \le \kappa$ and $k_L^2 \le \kappa$, every classical solution on $[0, T]$ satisfying
-`\eqref{sourcetermassumption}` and `\eqref{aprioribound1lemma}` decays exponentially in both the
+Eq. (20) and Eq. (21) decays exponentially in both the
 Lyapunov functional $\mathcal{E}(t)$ and the $L^2$ energy on $[0, T]$. -/
 theorem quasilinear_exp_stabilization_of_small_length
     {L ε₀ c d M : ℝ} (hL : 0 < L) (hc : 0 < c) (hcd : c ≤ d)
@@ -838,7 +836,8 @@ theorem quasilinear_stabilization_witness_nonvacuous :
       0 < quasilinearHyperbolicLyapunov L 1 1 δPlus δMinus 0 := by
   dsimp only
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · refine ⟨⟨zero_lt_one, zero_le_one⟩, ?_, ?_, ?_, ?_⟩
+  · rw [isClassicalQuasilinearSol_iff]
+    refine ⟨⟨zero_lt_one, zero_le_one⟩, ?_, ?_, ?_, ?_⟩
     · exact (Real.contDiff_exp.comp (contDiff_snd.sub contDiff_fst)).contDiffOn
     · exact (Real.contDiff_exp.comp
         ((contDiff_const.sub contDiff_snd).sub contDiff_fst)).contDiffOn
@@ -990,6 +989,7 @@ private lemma strict_hyperbolic_sol :
       (Real.exp (-1)) (Real.exp (-1))
       (fun t x ↦ Real.exp (-(111 / 10) * t + x))
       (fun t x ↦ Real.exp (-(111 / 10) * t + (1 - x))) := by
+  rw [isClassicalQuasilinearSol_iff]
   refine ⟨⟨zero_lt_one, zero_le_one⟩, ?_, ?_, ?_, ?_⟩
   · exact (Real.contDiff_exp.comp
       ((contDiff_const.mul contDiff_fst).add contDiff_snd)).contDiffOn
@@ -1024,11 +1024,9 @@ private lemma strict_hyperbolic_sol :
       exact hdt.hasDerivWithinAt.congr_deriv (by ring)
   · intro t _
     refine ⟨?_, ?_⟩
-    · dsimp only
-      rw [← Real.exp_add]
+    · rw [← Real.exp_add]
       congr 1; ring
-    · dsimp only
-      rw [← Real.exp_add]
+    · rw [← Real.exp_add]
       congr 1; ring
 
 private lemma strict_hyperbolic_lyapunov_pos :
@@ -1102,7 +1100,8 @@ theorem quasilinear_stabilization_witness_strict_hyperbolic :
       ⟨by norm_num, by norm_num⟩ ⟨by norm_num, by norm_num⟩,
     ?_, ?_, strict_hyperbolic_gain_bound, strict_hyperbolic_gain_bound,
     strict_hyperbolic_lyapunov_pos⟩
-  · refine ⟨by norm_num, fun u v ↦ ⟨?_, ?_⟩⟩
+  · rw [hasLinearSourceUpperBound_iff]
+    refine ⟨by norm_num, fun u v ↦ ⟨?_, ?_⟩⟩
     · rw [abs_mul, abs_neg, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 10)]
       nlinarith [abs_nonneg v]
     · rw [abs_mul, abs_neg, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 10)]

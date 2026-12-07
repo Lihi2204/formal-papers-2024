@@ -41,14 +41,20 @@ increment, and oscillation bounds for the real trigonometric Fourier coefficient
   `|a_j(f)| ≤ V_0^{2π}(f) / (π j)`.
 - `Papers.arxiv_2412_10376.abs_realFourierCosCoeff_le_integral_abs_deriv_div`: derivative-norm
   corollary `|a_j(f)| ≤ (∫_0^{2π} |f'(x)| dx) / (π j)`.
-- `Papers.arxiv_2412_10376.abs_realFourierCosCoeff_le_sum_lap_diffs`: extremal-increment bound
-  `|a_j(f)| ≤ (∑ Δ_k) / (π j)` for piecewise monotone functions on `[0, 2π]`.
+- `Papers.arxiv_2412_10376.IsPeriodicExtremumSubdivision`: `N ≥ 1` periodic extrema on `[0, 2π)`
+  subdividing the circle into monotone/antitone arcs.
+- `Papers.arxiv_2412_10376.abs_realFourierCosCoeff_le_sum_periodicExtrema_diffs`,
+  `Papers.arxiv_2412_10376.abs_realFourierSinCoeff_le_sum_periodicExtrema_diffs`: periodic-extremum
+  increment bounds `|a_j(f)|, |b_j(f)| ≤ (∑ Δ_k) / (π j)` with `N` periodic extrema on `[0, 2π)`
+  (achieving `N = 2` on `Real.sin` via `sin_isPeriodicExtremumSubdivision_two`).
+- `Papers.arxiv_2412_10376.abs_realFourierCosCoeff_le_sum_lap_diffs`: non-periodic interval
+  lap-subdivision variant `|a_j(f)| ≤ (∑ Δ_k) / (π j)` on `[0, 2π]`.
 - `Papers.arxiv_2412_10376.abs_realFourierCosCoeff_le_two_div_pi_mul_oscillation`: oscillation
   bound `|a_j(f)| ≤ (2 / π) Δ(f)`.
 - `Papers.arxiv_2412_10376.abs_realFourierSinCoeff_le_two_div_pi_mul_oscillation`,
   `Papers.arxiv_2412_10376.abs_realFourierSinCoeff_le_eVariationOn_div`,
   `Papers.arxiv_2412_10376.abs_realFourierSinCoeff_le_sum_lap_diffs`: analogous oscillation,
-  total-variation, and extremal-increment bounds for the sine Fourier coefficients `b_j(f)`.
+  total-variation, and interval lap-subdivision bounds for the sine Fourier coefficients `b_j(f)`.
 
 ## Source correspondence
 
@@ -57,7 +63,25 @@ Formalizes equations `(1)`--`(8)` and the corresponding sine coefficient asserti
 
 ## Formalization Notes
 
-None.
+- For `2π`-periodic functions, Eq. `(7)` is formalized directly with `N` counting periodic extrema
+  on `[0, 2π)` via `IsPeriodicExtremumSubdivision`
+  (`abs_realFourierCosCoeff_le_sum_periodicExtrema_diffs` and
+  `abs_realFourierSinCoeff_le_sum_periodicExtrema_diffs`), yielding the sharp count `N = 2` even
+  when `0` is not an extremum (as witnessed by `sin_isPeriodicExtremumSubdivision_two`). The
+  interval lap-subdivision bounds `abs_realFourierCosCoeff_le_sum_lap_diffs` and
+  `abs_realFourierSinCoeff_le_sum_lap_diffs` via `Dynamics.IsLapSubdivision` on `[0, 2π]` are
+  also retained (without requiring periodicity for cosine).
+- In accordance with the paper's standing assumption of continuous `2π`-periodic functions of
+  bounded variation, `abs_realFourierSinCoeff_le_eVariationOn_div`,
+  `abs_realFourierSinCoeff_le_sum_periodicExtrema_diffs`, and
+  `abs_realFourierSinCoeff_le_sum_lap_diffs` include `Function.Periodic f (2 * Real.pi)` and
+  `Continuous f` (as non-periodic functions such as `f(x) = cos(x / 2)` on `[0, 2π]`, which has
+  `V_0^{2π}(f) = 2` and `|b_1(f)| = 8 / (3π) > 2 / π = V_0^{2π}(f) / π`, violate the sine
+  variation bound at `j = 1`), whereas the cosine and oscillation bounds hold under `ContinuousOn`
+  alone.
+- `toReal_eVariationOn_le_integral_abs_deriv` states the inequality `V_a^b(f) ≤ ∫_a^b |f'|` used
+  for `abs_realFourierCosCoeff_le_integral_abs_deriv_div` under `HasDerivAt` and
+  `IntervalIntegrable f'`.
 -/
 
 public section
@@ -517,17 +541,23 @@ theorem exists_realFourierCosCoeff_eq_sum_diff {f : ℝ → ℝ}
     rw [hev, hodd, pow_succ]
     ring
 
-/-- Triangle-inequality bound on `|a_j(f)|` by the sum of `2j` non-overlapping sample increments. -/
+/-- Triangle-inequality bound on `|a_j(f)|` by the sum of `2j` non-overlapping sample increments
+with paired nodes localized to `[π m / j, π (m + 1) / j]`. -/
 theorem exists_abs_realFourierCosCoeff_le_sum_abs_diff {f : ℝ → ℝ}
     (hf : ContinuousOn f (Icc (0 : ℝ) (2 * Real.pi))) {j : ℕ} (hj : 1 ≤ j) :
     ∃ x : ℕ → ℝ,
       (∀ k < 4 * j, x k ∈ Icc (0 : ℝ) (2 * Real.pi)) ∧
       MonotoneOn x {k | k < 4 * j} ∧
+      (∀ m < 2 * j,
+        x (2 * m) ∈ Icc (Real.pi * (m : ℝ) / (j : ℝ))
+          (Real.pi * ((m + 1 : ℕ) : ℝ) / (j : ℝ)) ∧
+        x (2 * m + 1) ∈ Icc (Real.pi * (m : ℝ) / (j : ℝ))
+          (Real.pi * ((m + 1 : ℕ) : ℝ) / (j : ℝ))) ∧
       |FourierSeries.realFourierCosCoeff (2 * Real.pi) f j| ≤
         (1 / (Real.pi * (j : ℝ))) * ∑ m ∈ Finset.range (2 * j),
           |f (x (2 * m)) - f (x (2 * m + 1))| := by
-  obtain ⟨x, hx_mem, hx_mono, _, hcoeff⟩ := exists_realFourierCosCoeff_eq_sum_diff hf hj
-  refine ⟨x, hx_mem, hx_mono, ?_⟩
+  obtain ⟨x, hx_mem, hx_mono, hx_sub, hcoeff⟩ := exists_realFourierCosCoeff_eq_sum_diff hf hj
+  refine ⟨x, hx_mem, hx_mono, hx_sub, ?_⟩
   rw [hcoeff, abs_mul, abs_of_pos (by positivity)]
   refine mul_le_mul_of_nonneg_left ?_ (by positivity)
   refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun m _ ↦ ?_)
@@ -540,7 +570,7 @@ theorem abs_realFourierCosCoeff_le_eVariationOn_div {f : ℝ → ℝ}
     (hbv : BoundedVariationOn f (Icc (0 : ℝ) (2 * Real.pi))) {j : ℕ} (hj : 1 ≤ j) :
     |FourierSeries.realFourierCosCoeff (2 * Real.pi) f j| ≤
       (eVariationOn f (Icc (0 : ℝ) (2 * Real.pi))).toReal / (Real.pi * (j : ℝ)) := by
-  obtain ⟨x, hx_mem, hx_mono, hbound⟩ := exists_abs_realFourierCosCoeff_le_sum_abs_diff hf hj
+  obtain ⟨x, hx_mem, hx_mono, _, hbound⟩ := exists_abs_realFourierCosCoeff_le_sum_abs_diff hf hj
   refine hbound.trans ?_
   rw [one_div, inv_mul_eq_div]
   refine div_le_div_of_nonneg_right ?_ (by positivity)
@@ -683,7 +713,7 @@ theorem abs_realFourierCosCoeff_le_two_div_pi_mul_oscillation {f : ℝ → ℝ}
     (hf : ContinuousOn f (Icc (0 : ℝ) (2 * Real.pi))) {j : ℕ} (hj : 1 ≤ j) :
     |FourierSeries.realFourierCosCoeff (2 * Real.pi) f j| ≤
       (2 / Real.pi) * oscillationOn f 0 (2 * Real.pi) := by
-  obtain ⟨x, hx_mem, _, hbound⟩ := exists_abs_realFourierCosCoeff_le_sum_abs_diff hf hj
+  obtain ⟨x, hx_mem, _, _, hbound⟩ := exists_abs_realFourierCosCoeff_le_sum_abs_diff hf hj
   refine hbound.trans ?_
   have hsum : ∑ m ∈ Finset.range (2 * j), |f (x (2 * m)) - f (x (2 * m + 1))| ≤
       (2 * (j : ℝ)) * oscillationOn f 0 (2 * Real.pi) := by
@@ -1052,4 +1082,222 @@ theorem abs_realFourierSinCoeff_le_sum_lap_diffs {N : ℕ} {f : ℝ → ℝ} {s 
     ENNReal.toReal_sum (fun _ _ ↦ ENNReal.ofReal_ne_top)]
   simp only [ENNReal.toReal_ofReal (abs_nonneg _), le_rfl]
 
+/-- A sequence `e : Fin N → ℝ` (`1 ≤ N`) is a periodic extremum subdivision of `[0, 2π)` for
+`f : ℝ → ℝ` if `e` is strictly increasing inside `[0, 2π)` and `f` is monotone or antitone on each
+periodic arc `[e i, e (i + 1)]` (with the wrap-around arc `[e (N - 1), e 0 + 2π]`). -/
+@[expose] def IsPeriodicExtremumSubdivision {N : ℕ} (f : ℝ → ℝ) (e : Fin N → ℝ) : Prop :=
+  ∃ hN : 1 ≤ N,
+    (∀ i : Fin N, e i ∈ Ico (0 : ℝ) (2 * Real.pi)) ∧
+    StrictMono e ∧
+    (∀ (i : Fin N) (h : i.val + 1 < N),
+      Dynamics.IsMonotoneOnSet f (Icc (e i) (e ⟨i.val + 1, h⟩))) ∧
+    Dynamics.IsMonotoneOnSet f
+      (Icc (e ⟨N - 1, Nat.sub_lt hN Nat.one_pos⟩) (e ⟨0, hN⟩ + 2 * Real.pi))
+
+lemma isPeriodicExtremumSubdivision_def {N : ℕ} (f : ℝ → ℝ) (e : Fin N → ℝ) :
+    IsPeriodicExtremumSubdivision f e =
+      (∃ hN : 1 ≤ N,
+        (∀ i : Fin N, e i ∈ Ico (0 : ℝ) (2 * Real.pi)) ∧
+        StrictMono e ∧
+        (∀ (i : Fin N) (h : i.val + 1 < N),
+          Dynamics.IsMonotoneOnSet f (Icc (e i) (e ⟨i.val + 1, h⟩))) ∧
+        Dynamics.IsMonotoneOnSet f
+          (Icc (e ⟨N - 1, Nat.sub_lt hN Nat.one_pos⟩) (e ⟨0, hN⟩ + 2 * Real.pi))) := rfl
+
+theorem IsPeriodicExtremumSubdivision.one_le {N : ℕ} {f : ℝ → ℝ} {e : Fin N → ℝ}
+    (he : IsPeriodicExtremumSubdivision f e) : 1 ≤ N :=
+  he.1
+
+theorem IsPeriodicExtremumSubdivision.mem_Ico {N : ℕ} {f : ℝ → ℝ} {e : Fin N → ℝ}
+    (he : IsPeriodicExtremumSubdivision f e) (i : Fin N) :
+    e i ∈ Ico (0 : ℝ) (2 * Real.pi) :=
+  he.2.1 i
+
+theorem IsPeriodicExtremumSubdivision.strictMono {N : ℕ} {f : ℝ → ℝ} {e : Fin N → ℝ}
+    (he : IsPeriodicExtremumSubdivision f e) : StrictMono e :=
+  he.2.2.1
+
+private noncomputable def periodicLapNodes {N : ℕ} (hN : 1 ≤ N) (e : Fin N → ℝ) :
+    Fin (N + 1) → ℝ :=
+  fun i ↦ if h : i.val < N then e ⟨i.val, h⟩ else e ⟨0, hN⟩ + 2 * Real.pi
+
+private lemma periodicLapNodes_zero {N : ℕ} (hN : 1 ≤ N) (e : Fin N → ℝ) :
+    periodicLapNodes hN e 0 = e ⟨0, hN⟩ := by
+  have h0 : 0 < N := hN
+  simp [periodicLapNodes, h0]
+
+private lemma periodicLapNodes_last {N : ℕ} (hN : 1 ≤ N) (e : Fin N → ℝ) :
+    periodicLapNodes hN e (Fin.last N) = e ⟨0, hN⟩ + 2 * Real.pi := by
+  simp [periodicLapNodes]
+
+private lemma isLapSubdivision_periodicLapNodes {N : ℕ} {f : ℝ → ℝ} {e : Fin N → ℝ}
+    (he : IsPeriodicExtremumSubdivision f e) :
+    Dynamics.IsLapSubdivision f (e ⟨0, he.one_le⟩) (e ⟨0, he.one_le⟩ + 2 * Real.pi)
+      (periodicLapNodes he.one_le e) := by
+  obtain ⟨hN, hmem, hmono, harc, hwrap⟩ := he
+  refine Dynamics.isLapSubdivision_iff.mpr
+    ⟨Order.isIntervalSubdivision_iff.mpr
+      ⟨?_, periodicLapNodes_zero hN e, periodicLapNodes_last hN e⟩, ?_⟩
+  · intro i j hij
+    have hi_le : i.val ≤ j.val := hij
+    by_cases hj : j.val < N
+    · have hi : i.val < N := lt_of_le_of_lt hi_le hj
+      have h1 : periodicLapNodes hN e i = e ⟨i.val, hi⟩ := by
+        simp [periodicLapNodes, hi]
+      have h2 : periodicLapNodes hN e j = e ⟨j.val, hj⟩ := by
+        simp [periodicLapNodes, hj]
+      rw [h1, h2]
+      exact hmono.monotone (Fin.mk_le_mk.mpr hi_le)
+    · by_cases hi : i.val < N
+      · have hlt : e ⟨i.val, hi⟩ < 2 * Real.pi := (hmem ⟨i.val, hi⟩).2
+        have h0 : 0 ≤ e ⟨0, hN⟩ := (hmem ⟨0, hN⟩).1
+        have h1 : periodicLapNodes hN e i = e ⟨i.val, hi⟩ := by
+          simp [periodicLapNodes, hi]
+        have h2 : periodicLapNodes hN e j = e ⟨0, hN⟩ + 2 * Real.pi := by
+          simp [periodicLapNodes, hj]
+        rw [h1, h2]
+        linarith
+      · have h1 : periodicLapNodes hN e i = e ⟨0, hN⟩ + 2 * Real.pi := by
+          simp [periodicLapNodes, hi]
+        have h2 : periodicLapNodes hN e j = e ⟨0, hN⟩ + 2 * Real.pi := by
+          simp [periodicLapNodes, hj]
+        rw [h1, h2]
+  · intro i
+    have hcast : periodicLapNodes hN e i.castSucc = e i := by
+      simp [periodicLapNodes, i.isLt]
+    rw [hcast]
+    by_cases hsucc : i.val + 1 < N
+    · have hsucc_eq : periodicLapNodes hN e i.succ = e ⟨i.val + 1, hsucc⟩ := by
+        simp [periodicLapNodes, Fin.val_succ, hsucc]
+      rw [hsucc_eq]
+      exact harc i hsucc
+    · have hsucc_eq : periodicLapNodes hN e i.succ = e ⟨0, hN⟩ + 2 * Real.pi := by
+        simp [periodicLapNodes, Fin.val_succ, hsucc]
+      have hi_eq : i.val = N - 1 := by omega
+      have hmk : e i = e ⟨N - 1, Nat.sub_lt hN Nat.one_pos⟩ := congrArg e (Fin.ext hi_eq)
+      rw [hsucc_eq, hmk]
+      exact hwrap
+
+private lemma eVariationOn_Icc_shift_two_pi {f : ℝ → ℝ}
+    (hper : Function.Periodic f (2 * Real.pi)) (c : ℝ) :
+    eVariationOn f (Icc c (c + 2 * Real.pi)) = eVariationOn f (Icc (0 : ℝ) (2 * Real.pi)) := by
+  rw [← eVariationOn_shift_two_pi hper c, eVariationOn_shift_Icc, zero_add,
+    add_comm (2 * Real.pi) c]
+
+/-- Total variation invariance on `[0, 2π]` for a `2π`-periodic function admitting a periodic
+extremum subdivision `e : Fin N → ℝ` on `[0, 2π)`. -/
+theorem IsPeriodicExtremumSubdivision.boundedVariationOn {N : ℕ} {f : ℝ → ℝ} {e : Fin N → ℝ}
+    (hper : Function.Periodic f (2 * Real.pi)) (he : IsPeriodicExtremumSubdivision f e) :
+    BoundedVariationOn f (Icc (0 : ℝ) (2 * Real.pi)) := by
+  rw [BoundedVariationOn, ← eVariationOn_Icc_shift_two_pi hper (e ⟨0, he.one_le⟩)]
+  exact (isLapSubdivision_periodicLapNodes he).boundedVariationOn
+
+/-- For a `2π`-periodic function with periodic extremum subdivision `e : Fin N → ℝ` on `[0, 2π)`,
+the total variation `V_0^{2π}(f)` equals the sum of the `N` cyclic extremal increments
+`∑ i : Fin N, |f (e (i + 1)) - f (e i)|`. -/
+theorem toReal_eVariationOn_eq_sum_periodicExtrema_diffs {N : ℕ} [NeZero N]
+    {f : ℝ → ℝ} {e : Fin N → ℝ}
+    (hper : Function.Periodic f (2 * Real.pi))
+    (he : IsPeriodicExtremumSubdivision f e) :
+    (eVariationOn f (Icc (0 : ℝ) (2 * Real.pi))).toReal =
+      ∑ i : Fin N, |f (e (i + 1)) - f (e i)| := by
+  rw [← eVariationOn_Icc_shift_two_pi hper (e ⟨0, he.one_le⟩),
+    Dynamics.eVariationOn_eq_sum_of_isLapSubdivision (isLapSubdivision_periodicLapNodes he),
+    ENNReal.toReal_sum (fun _ _ ↦ ENNReal.ofReal_ne_top)]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  rw [ENNReal.toReal_ofReal (abs_nonneg _)]
+  have hcast : periodicLapNodes he.one_le e i.castSucc = e i := by
+    simp [periodicLapNodes, i.isLt]
+  have hsucc : f (periodicLapNodes he.one_le e i.succ) = f (e (i + 1)) := by
+    by_cases h : i.val + 1 < N
+    · have hmod : (i + 1 : Fin N) = ⟨i.val + 1, h⟩ := by
+        ext
+        simp [Fin.val_add, Nat.mod_eq_of_lt h]
+      simp [periodicLapNodes, h, hmod]
+    · have hlast : i.val + 1 = N := by omega
+      have hmod : (i + 1 : Fin N) = (0 : Fin N) := by
+        ext
+        simp [Fin.val_add, hlast]
+      have h0 : (⟨0, he.one_le⟩ : Fin N) = 0 := Fin.ext rfl
+      simp [periodicLapNodes, h, hmod, h0, hper (e 0)]
+  rw [hcast, hsucc]
+
+/-- Periodic-extremum increment bound (`Eq. (7)`) for the `j`-th cosine Fourier coefficient: if `f`
+is `2π`-periodic and continuous with `N` periodic extrema `e : Fin N → ℝ` on `[0, 2π)`, then
+`|a_j(f)| ≤ (∑ i : Fin N, |f (e (i + 1)) - f (e i)|) / (π j)`. -/
+theorem abs_realFourierCosCoeff_le_sum_periodicExtrema_diffs {N : ℕ} [NeZero N]
+    {f : ℝ → ℝ} {e : Fin N → ℝ}
+    (hper : Function.Periodic f (2 * Real.pi))
+    (hf : ContinuousOn f (Icc (0 : ℝ) (2 * Real.pi)))
+    (he : IsPeriodicExtremumSubdivision f e) {j : ℕ} (hj : 1 ≤ j) :
+    |FourierSeries.realFourierCosCoeff (2 * Real.pi) f j| ≤
+      (∑ i : Fin N, |f (e (i + 1)) - f (e i)|) / (Real.pi * (j : ℝ)) := by
+  refine (abs_realFourierCosCoeff_le_eVariationOn_div hf (he.boundedVariationOn hper) hj).trans ?_
+  rw [toReal_eVariationOn_eq_sum_periodicExtrema_diffs hper he]
+
+/-- Periodic-extremum increment bound (`Eq. (7)`) for the `j`-th sine Fourier coefficient: if `f`
+is `2π`-periodic and continuous with `N` periodic extrema `e : Fin N → ℝ` on `[0, 2π)`, then
+`|b_j(f)| ≤ (∑ i : Fin N, |f (e (i + 1)) - f (e i)|) / (π j)`. -/
+theorem abs_realFourierSinCoeff_le_sum_periodicExtrema_diffs {N : ℕ} [NeZero N]
+    {f : ℝ → ℝ} {e : Fin N → ℝ}
+    (hper : Function.Periodic f (2 * Real.pi)) (hf : Continuous f)
+    (he : IsPeriodicExtremumSubdivision f e) {j : ℕ} (hj : 1 ≤ j) :
+    |FourierSeries.realFourierSinCoeff (2 * Real.pi) f j| ≤
+      (∑ i : Fin N, |f (e (i + 1)) - f (e i)|) / (Real.pi * (j : ℝ)) := by
+  refine (abs_realFourierSinCoeff_le_eVariationOn_div hper hf
+    (he.boundedVariationOn hper) hj).trans ?_
+  rw [toReal_eVariationOn_eq_sum_periodicExtrema_diffs hper he]
+
+/-- Sharpness witness for periodic extrema on `[0, 2π)`: `Real.sin` admits a `2`-extremum
+periodic subdivision `e = (π / 2, 3π / 2)` on `[0, 2π)` with cyclic variation sum `4` (even though
+`0` is not an extremum of `Real.sin` and `[0, 2π]` requires `3` monotone laps). -/
+theorem sin_isPeriodicExtremumSubdivision_two :
+    ∃ e : Fin 2 → ℝ,
+      IsPeriodicExtremumSubdivision Real.sin e ∧
+      (∑ i : Fin 2, |Real.sin (e (i + 1)) - Real.sin (e i)|) = 4 := by
+  let e : Fin 2 → ℝ := fun i ↦ if i = 0 then Real.pi / 2 else 3 * Real.pi / 2
+  refine ⟨e, ⟨by decide, ?_, ?_, ?_, ?_⟩, ?_⟩
+  · intro i
+    fin_cases i <;> dsimp [e] <;> exact ⟨by positivity, by linarith [Real.pi_pos]⟩
+  · intro i j hij
+    fin_cases i <;> fin_cases j <;> simp_all [e]
+    linarith [Real.pi_pos]
+  · intro i hi
+    fin_cases i
+    · refine Or.inr ?_
+      intro x hx y hy hxy
+      dsimp [e] at hx hy
+      have hx' : Real.sin x = Real.cos (x - Real.pi / 2) := by
+        rw [← Real.sin_add_pi_div_two (x - Real.pi / 2), sub_add_cancel]
+      have hy' : Real.sin y = Real.cos (y - Real.pi / 2) := by
+        rw [← Real.sin_add_pi_div_two (y - Real.pi / 2), sub_add_cancel]
+      rw [hx', hy']
+      exact Real.cos_le_cos_of_nonneg_of_le_pi (by linarith [hx.1]) (by linarith [hy.2])
+        (by linarith)
+    · simp at hi
+  · refine Or.inl ?_
+    intro x hx y hy hxy
+    dsimp [e] at hx hy
+    have hx' : Real.sin x = Real.cos (5 * Real.pi / 2 - x) := by
+      have h1 : 5 * Real.pi / 2 - x = (Real.pi / 2 - x) + 2 * Real.pi := by ring
+      rw [h1, Real.cos_add_two_pi, Real.cos_pi_div_two_sub]
+    have hy' : Real.sin y = Real.cos (5 * Real.pi / 2 - y) := by
+      have h1 : 5 * Real.pi / 2 - y = (Real.pi / 2 - y) + 2 * Real.pi := by ring
+      rw [h1, Real.cos_add_two_pi, Real.cos_pi_div_two_sub]
+    rw [hx', hy']
+    exact Real.cos_le_cos_of_nonneg_of_le_pi (by linarith [hy.2]) (by linarith [hx.1])
+      (by linarith)
+  · have h3 : Real.sin (3 * Real.pi / 2) = -1 := by
+      rw [show (3 * Real.pi / 2 : ℝ) = Real.pi / 2 + Real.pi by ring,
+        Real.sin_add_pi, Real.sin_pi_div_two]
+    rw [Fin.sum_univ_two]
+    have h01 : (0 : Fin 2) + 1 = 1 := rfl
+    have h11 : (1 : Fin 2) + 1 = 0 := rfl
+    rw [h01, h11]
+    have he0 : e 0 = Real.pi / 2 := rfl
+    have he1 : e 1 = 3 * Real.pi / 2 := rfl
+    rw [he0, he1, Real.sin_pi_div_two, h3]
+    norm_num
+
 end Papers.arxiv_2412_10376
+

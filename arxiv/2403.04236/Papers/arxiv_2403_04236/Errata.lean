@@ -22,30 +22,29 @@ import Mathlib.MeasureTheory.Measure.WithDensity
 # Source Discrepancy Counterexamples and Intended-Domain Witness
 
 Counterexamples documenting five compiled-source statement discrepancies in Li, Lan, Syrgkanis,
-Wang, and Uehara (`arXiv:2403.04236v1`, `main_tex = colt2024-sample.tex`, sharing
-`Sections/*.tex` with `icml_mleiv.tex`), together with intended-domain non-vacuity witnesses on
-non-degenerate models.
+Wang, and Uehara (`arXiv:2403.04236v1`, compiled entrypoint `colt2024-sample.tex`, inputting
+`Sections/*.tex`), together with intended-domain non-vacuity witnesses on non-degenerate models.
 
 ## Main declarations and source correspondence
 
-- `counterexample_weighted_hellinger_const` (,
-  `Sections/appdx.tex`): refutes the `1 / (1 - u) ^ 2` mixture Hellinger prefactor on `ℝ`.
-- `counterexample_constrained_tikhonov_bias_gt_one` (,
-  , `Sections/method.tex`): refutes the `O(α ^ min β 2)` constrained
-  Tikhonov bias bound for `β > 1` without unconstrained realizability on `Fin 2`.
-- `counterexample_misspecified_mle_without_lower_bound` (,
-  `Sections/appdx.tex`; , `Sections/method.tex`): shows misspecified
-  conditional MLE fails to concentrate without a lower density bound on `g†`.
-- `counterexample_chi2mle_l1_misspec` (Appendix G.2, `Sections/appdx.tex`): shows misspecified
-  `χ²`-MLE cannot be bounded by squared `L₁` approximation error.
-- `counterexample_logM_div_n_not_critical_radius` (,
-  `Sections/method.tex`): shows `log 2 / n` fails `IsCriticalRadius` for a 2-element class.
+- `counterexample_weighted_hellinger_const` (Lemma 30,
+  `Sections/appdx.tex:622-627`): refutes the `1 / (1 - u) ^ 2` mixture Hellinger prefactor on `ℝ`.
+- `counterexample_constrained_tikhonov_bias_gt_one` (Lemma 8, `Sections/method.tex:132-136`;
+  Appendix C, `Sections/appdx.tex:77-81`): refutes the `O(α ^ min β 2)` constrained Tikhonov bias
+  bound for `β > 1` without unconstrained realizability on `Fin 2`.
+- `counterexample_misspecified_mle_without_lower_bound` (Theorem 24,
+  `Sections/appdx.tex:470-475`; Theorem 12 & Theorem 13, `Sections/method.tex:207-213, 299`):
+  shows misspecified conditional MLE fails to concentrate without a lower density bound on `g†`.
+- `counterexample_chi2mle_l1_misspec` (Appendix G.2, `Sections/appdx.tex:581-608`): shows
+  misspecified `χ²`-MLE cannot be bounded by squared `L₁` approximation error.
+- `counterexample_logM_div_n_not_critical_radius` (Theorem 13,
+  `Sections/method.tex:299-300`): shows `log 2 / n` fails `IsCriticalRadius` for a 2-element class.
 - `intendedDomain_npiv_witness` (`Sections/{pre,method,appdx}.tex`): jointly instantiates all
   standing and local hypotheses on a non-degenerate `Fin 2` NPIV model.
 - `intendedDomain_partialSupport_mle_witness` (`Sections/method.tex`, Eq. 4): exhibits a 3-element
   `Fin 2` density class with two partial-support densities and one positive density, verifying
   `⊤` extended-real `empNegLogLik` and automatic positivity of every conditional MLE.
-- `intendedDomain_validation_delta_witness` (`Sections/method.tex`, Thm. 6.1): unconditionally
+- `intendedDomain_validation_delta_witness` (`Sections/method.tex`, Thm. 13): unconditionally
   exhibits validation radii `δ_best, δ_conv` satisfying the automatic critical-radius lower bounds,
   logarithmic condition, `O(√((M + log n) / n))` upper bounds, and `IsCriticalRadius` on
   `bestERMClass` and `convexERMClass` for every `n ≥ 1`, `M ≥ 1`, and `C_H > 0`.

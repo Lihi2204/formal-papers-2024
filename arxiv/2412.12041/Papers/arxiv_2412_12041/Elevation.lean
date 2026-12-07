@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arnaud Mayeux, "Conjecture: the set of
-   prime numbers is supernatural", arXiv:2412.12041 (v1), https://arxiv.org/abs/2412.12041v1.
+   prime numbers is supernatural", arXiv:2412.12041 (v2), https://arxiv.org/abs/2412.12041v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Mathlib.Data.PNat.Basic
 This module formalizes elevation structures `(E, +, ×, ∧)`, morphisms of elevation structures,
 and the canonical elevation structures on positive integers `ℕ+` and function spaces `ι → E`
 from Section 1 of Arnaud Mayeux, *Conjecture: the set of prime numbers is supernatural*
-(`arXiv:2412.12041v1`).
+(`arXiv:2412.12041v2`).
 
 ## Main declarations
 
@@ -88,20 +88,19 @@ def tower {E : Type u} (S : ElevationStructure E) (d : E) : List E → E
 
 @[simp]
 theorem tower_nil {E : Type u} (S : ElevationStructure E) (d : E) :
-    S.tower d [] = d := by
-  unfold tower
-  rfl
+    S.tower d [] = d :=
+  (by unfold tower; rfl : S.tower d [] = d)
 
 @[simp]
 theorem tower_singleton {E : Type u} (S : ElevationStructure E) (d a : E) :
-    S.tower d [a] = a := by
-  unfold tower
-  rfl
+    S.tower d [a] = a :=
+  (by unfold tower; rfl : S.tower d [a] = a)
 
 @[simp]
 theorem tower_cons_cons {E : Type u} (S : ElevationStructure E) (d a b : E) (rest : List E) :
     S.tower d (a :: b :: rest) = S.elev a (S.tower d (b :: rest)) := by
-  cases rest <;> unfold tower <;> rfl
+  change S.elev a (S.tower d (b :: rest)) = S.elev a (S.tower d (b :: rest))
+  rfl
 
 /-- Right distributivity `(a + b) × c = (a × c) + (b × c)` derived from commutativity and
 left distributivity. -/
@@ -164,9 +163,8 @@ def id (S : ElevationStructure E) : ElevationHom S S where
 
 @[simp]
 theorem id_apply (S : ElevationStructure E) (a : E) :
-    ElevationHom.id S a = a := by
-  unfold ElevationHom.id
-  rfl
+    ElevationHom.id S a = a :=
+  (by unfold ElevationHom.id; rfl : ElevationHom.id S a = a)
 
 /-- Composition of morphisms of elevation structures. -/
 def comp (N : ElevationHom T U) (M : ElevationHom S T) : ElevationHom S U where
@@ -177,27 +175,29 @@ def comp (N : ElevationHom T U) (M : ElevationHom S T) : ElevationHom S U where
 
 @[simp]
 theorem comp_apply (N : ElevationHom T U) (M : ElevationHom S T) (a : E) :
-    N.comp M a = N (M a) := by
-  unfold comp
-  rfl
+    N.comp M a = N (M a) :=
+  (by unfold comp; rfl : N.comp M a = N (M a))
 
 @[simp]
 theorem comp_id (M : ElevationHom S T) :
     M.comp (ElevationHom.id S) = M := by
   ext a
-  simp
+  change M (ElevationHom.id S a) = M a
+  rfl
 
 @[simp]
 theorem id_comp (M : ElevationHom S T) :
     (ElevationHom.id T).comp M = M := by
   ext a
-  simp
+  change ElevationHom.id T (M a) = M a
+  rfl
 
 theorem comp_assoc {H : Type*} {V : ElevationStructure H}
     (P : ElevationHom U V) (N : ElevationHom T U) (M : ElevationHom S T) :
     (P.comp N).comp M = P.comp (N.comp M) := by
   ext a
-  simp
+  change P (N (M a)) = P (N (M a))
+  rfl
 
 end ElevationHom
 
@@ -279,23 +279,20 @@ def piElevation {ι : Type u} {E : Type v} (S : ElevationStructure E) :
 @[simp]
 theorem piElevation_add_apply {ι : Type u} {E : Type v} (S : ElevationStructure E)
     (f g : ι → E) (i : ι) :
-    (piElevation S).add f g i = S.add (f i) (g i) := by
-  unfold piElevation
-  rfl
+    (piElevation S).add f g i = S.add (f i) (g i) :=
+  (by unfold piElevation; rfl : (piElevation S).add f g i = S.add (f i) (g i))
 
 @[simp]
 theorem piElevation_mul_apply {ι : Type u} {E : Type v} (S : ElevationStructure E)
     (f g : ι → E) (i : ι) :
-    (piElevation S).mul f g i = S.mul (f i) (g i) := by
-  unfold piElevation
-  rfl
+    (piElevation S).mul f g i = S.mul (f i) (g i) :=
+  (by unfold piElevation; rfl : (piElevation S).mul f g i = S.mul (f i) (g i))
 
 @[simp]
 theorem piElevation_elev_apply {ι : Type u} {E : Type v} (S : ElevationStructure E)
     (f g : ι → E) (i : ι) :
-    (piElevation S).elev f g i = S.elev (f i) (g i) := by
-  unfold piElevation
-  rfl
+    (piElevation S).elev f g i = S.elev (f i) (g i) :=
+  (by unfold piElevation; rfl : (piElevation S).elev f g i = S.elev (f i) (g i))
 
 /-- Pointwise elevation structure on `ℕ+ → ℕ+`. -/
 def funElevation : ElevationStructure (ℕ+ → ℕ+) :=

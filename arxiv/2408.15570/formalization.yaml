@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "Papers.arxiv_2408_15570"
-  description: "Lean 4 formalization of \"Direct sum theorems beyond query complexity\" (arxiv:2408.15570)."
+  description: "Lean 4 formalization of \"Direct sum theorems beyond query complexity\" (arXiv:2408.15570v1)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -47,9 +47,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

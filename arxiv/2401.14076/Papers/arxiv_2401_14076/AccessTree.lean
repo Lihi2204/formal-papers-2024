@@ -37,8 +37,10 @@ bottom-up Lagrange recovery over `R_q = ℤ_q[X] / (X^n + 1)` to
   `Papers.arxiv_2401_14076.AccessTree.HasDistinctLeaves`: threshold-range (`1 ≤ k_v ≤ |ch_v| < q`)
   and distinct-leaf-attribute predicates.
 * `Papers.arxiv_2401_14076.TreeRandomness`, `Papers.arxiv_2401_14076.shareMap`, and
-  `Papers.arxiv_2401_14076.sampleTreeRandomness`: top-down polynomial secret sharing
-  `Share(T, q, r)` over `R_q` (Eq. (2)–(3)).
+  `Papers.arxiv_2401_14076.sampleTreeRandomness` (with equation lemmas
+  `sampleTreeRandomness_leaf`, `sampleTreeRandomness_node`, `sampleChildren_nil`,
+  `sampleChildren_cons`): top-down polynomial secret sharing `Share(T, q, r)` over `R_q`
+  (Eq. (2)–(3)).
 * `Papers.arxiv_2401_14076.combine`: bottom-up Lagrange interpolation recovery
   `Combain(T, q, {q_v}_{v ∈ S})` over `R_q` (Eq. (4)–(5)).
 * `Papers.arxiv_2401_14076.paperLagrangeWeight`: literal formula printed in `paper.md:121`.
@@ -360,6 +362,48 @@ theorem disjoint_leafList_of_hasDistinctLeaves {Attr : Type*} {k : ℕ}
     a ∉ (cs.get j).leafList :=
   ((nodup_concatLeaves_iff cs).mp h).2 i j hij a ha
 
+/-- Structural induction principle for `AccessTree` with induction hypotheses over children. -/
+@[elab_as_elim]
+theorem recOn' {Attr : Type*} {motive : AccessTree Attr → Prop}
+    (T : AccessTree Attr)
+    (leaf : ∀ a : Attr, motive (.leaf a))
+    (node : ∀ (k : ℕ) (cs : List (AccessTree Attr)),
+      (∀ c ∈ cs, motive c) → motive (.node k cs)) :
+    motive T := by
+  match T with
+  | .leaf a => exact leaf a
+  | .node k cs =>
+    refine node k cs fun c hc => ?_
+    obtain ⟨i, rfl⟩ := List.mem_iff_get.mp hc
+    exact recOn' (cs.get i) leaf node
+termination_by T
+decreasing_by
+  exact sizeOf_get_lt k cs i
+
+/-- `T.HasDistinctLeaves` means `T.leafList` has no duplicates. -/
+theorem hasDistinctLeaves_iff {Attr : Type*} (T : AccessTree Attr) :
+    T.HasDistinctLeaves ↔ T.leafList.Nodup :=
+  Iff.rfl
+
+/-- Boolean satisfaction of a leaf checks membership in `att`. -/
+@[simp]
+theorem evalSat_leaf {Attr : Type*} [DecidableEq Attr] (a : Attr) (att : Finset Attr) :
+    (AccessTree.leaf a).evalSat att = decide (a ∈ att) := by
+  rfl
+
+/-- Boolean satisfaction of an inner node checks if at least `k` children evaluate to `true`. -/
+theorem evalSat_node_count {Attr : Type*} [DecidableEq Attr] (k : ℕ)
+    (cs : List (AccessTree Attr)) (att : Finset Attr) :
+    (AccessTree.node k cs).evalSat att =
+      decide (k ≤ (cs.map (·.evalSat att)).count true) := by
+  simp only [evalSat]
+  congr 2
+  induction cs with
+  | nil => simp [evalSat.countSat]
+  | cons c rest ih =>
+    simp only [evalSat.countSat, List.map_cons, List.count_cons, ih]
+    cases c.evalSat att <;> simp [Nat.add_comm]
+
 end AccessTree
 
 /-- Higher-order polynomial sharing randomness for an access tree `T` over a ring `R`: each leaf
@@ -379,6 +423,11 @@ over `R_q` at `x : ZMod q` (`paper.md:89-90`). -/
 def evalSharePoly {n q k : ℕ} (r : Rq n q) (tail : Fin (k - 1) → Rq n q) (x : ZMod q) :
     Rq n q :=
   r + ∑ j : Fin (k - 1), (x ^ (j.val + 1)) • tail j
+
+/-- Equation lemma exposing the definition of `evalSharePoly`. -/
+theorem evalSharePoly_eq {n q k : ℕ} (r : Rq n q) (tail : Fin (k - 1) → Rq n q) (x : ZMod q) :
+    evalSharePoly r tail x = r + ∑ j : Fin (k - 1), (x ^ (j.val + 1)) • tail j := by
+  rfl
 
 /-- Shifting the constant term of `evalSharePoly` shifts its value by the same constant. -/
 theorem evalSharePoly_add_const {n q k : ℕ} (r : Rq n q) (tail : Fin (k - 1) → Rq n q)
@@ -434,6 +483,16 @@ elsewhere. -/
 @[simp]
 theorem shareMap_leaf {Attr : Type*} [DecidableEq Attr] {n q : ℕ} (a x : Attr) (r : Rq n q) :
     shareMap (.leaf a) r (.leaf a) x = if x = a then r else 0 := by
+  rfl
+
+/-- Sharing a secret on an inner node sums the recursively shared child secrets evaluated at
+`i + 1 : ZMod q`. -/
+theorem shareMap_node {Attr : Type*} [DecidableEq Attr] {n q k : ℕ}
+    (cs : List (AccessTree Attr)) (r : Rq n q) (tail : Fin (k - 1) → Rq n q)
+    (ch : (i : Fin cs.length) → TreeRandomness (Rq n q) (cs.get i)) (x : Attr) :
+    shareMap (.node k cs) r (.node tail ch) x =
+      ∑ i : Fin cs.length,
+        shareMap (cs.get i) (evalSharePoly r tail ((i.val + 1 : ℕ) : ZMod q)) (ch i) x := by
   rfl
 
 /-- `shareMap` returns `0` for any attribute not appearing among the leaves of `T`. -/
@@ -658,24 +717,56 @@ termination_by T
 decreasing_by
   exact AccessTree.sizeOf_get_lt k cs i.1
 
-/-- Sampling uniform `TreeRandomness` for an access tree `T` in `ProbComp`. -/
-noncomputable def sampleTreeRandomness {Attr : Type} {n q : ℕ} [NeZero q] :
-    (T : AccessTree Attr) → ProbComp (TreeRandomness (Rq n q) T)
-  | .leaf a => pure (.leaf a)
-  | .node k cs => do
-      let tail ← ProbComp.uniform (Fin (k - 1) → Rq n q)
-      let ch ← sampleChildren cs
-      return .node tail ch
-where
+mutual
+  /-- Sampling uniform `TreeRandomness` for an access tree `T` in `ProbComp`. -/
+  noncomputable def sampleTreeRandomness {Attr : Type} {n q : ℕ} [NeZero q] :
+      (T : AccessTree Attr) → ProbComp (TreeRandomness (Rq n q) T)
+    | .leaf a => pure (.leaf a)
+    | .node k cs => do
+        let tail ← ProbComp.uniform (Fin (k - 1) → Rq n q)
+        let ch ← sampleTreeChildren cs
+        return .node tail ch
+
   /-- Helper sampling randomness independently for each child subtree in a list. -/
-  sampleChildren :
+  noncomputable def sampleTreeChildren {Attr : Type} {n q : ℕ} [NeZero q] :
       (cs : List (AccessTree Attr)) →
         ProbComp ((i : Fin cs.length) → TreeRandomness (Rq n q) (cs.get i))
     | [] => pure fun i => Fin.elim0 i
     | c :: rest => do
         let rHead ← sampleTreeRandomness c
-        let rTail ← sampleChildren rest
+        let rTail ← sampleTreeChildren rest
         return fun i => Fin.cases rHead rTail i
+end
+
+/-- Sampling `TreeRandomness` for a leaf returns `pure (.leaf a)`. -/
+theorem sampleTreeRandomness_leaf {Attr : Type} {n q : ℕ} [NeZero q] (a : Attr) :
+    sampleTreeRandomness (n := n) (q := q) (.leaf a) = pure (.leaf a) := by
+  rfl
+
+/-- Sampling `TreeRandomness` for an inner node draws `tail` uniformly and samples child
+randomness. -/
+theorem sampleTreeRandomness_node {Attr : Type} {n q : ℕ} [NeZero q]
+    (k : ℕ) (cs : List (AccessTree Attr)) :
+    sampleTreeRandomness (n := n) (q := q) (.node k cs) = do
+      let tail ← ProbComp.uniform (Fin (k - 1) → Rq n q)
+      let ch ← sampleTreeChildren cs
+      return .node tail ch := by
+  rfl
+
+/-- Sampling child `TreeRandomness` over an empty child list returns `pure Fin.elim0`. -/
+theorem sampleChildren_nil {Attr : Type} {n q : ℕ} [NeZero q] :
+    sampleTreeChildren (Attr := Attr) (n := n) (q := q) [] =
+      pure (fun i => Fin.elim0 i) := by
+  rfl
+
+/-- Sampling child `TreeRandomness` over `c :: rest` samples the head then the tail. -/
+theorem sampleChildren_cons {Attr : Type} {n q : ℕ} [NeZero q]
+    (c : AccessTree Attr) (rest : List (AccessTree Attr)) :
+    sampleTreeChildren (n := n) (q := q) (c :: rest) = do
+      let rHead ← sampleTreeRandomness c
+      let rTail ← sampleTreeChildren rest
+      return fun i => Fin.cases rHead rTail i := by
+  rfl
 
 /-- Literal Lagrange weight formula printed in `paper.md:121`:
 `∏_{t ≠ j} (-x_j) / (x_t - x_j)` (which swaps the indices in the numerator relative to the
@@ -684,10 +775,10 @@ noncomputable def paperLagrangeWeight {q : ℕ} [Fact q.Prime]
     (S : Finset (ZMod q)) (j : ZMod q) : ZMod q :=
   ∏ t ∈ S.erase j, (-j) / (t - j)
 
-/-- **Case-1 Source Note Counterexample (`paper.md:121`, Eq. (5))**: over the prime field `ℤ_5`
-with evaluation points `S = {1, 2}` and linear polynomial `P(y) = y` (`P(0) = 0`, `P(1) = 1`,
-`P(2) = 2`), the literal formula `paperLagrangeWeight` printed in `paper.md:121` evaluates to
-`3 ≠ 0 = P(0)`, whereas the standard Lagrange weight at `0` recovers `P(0) = 0`. -/
+/-- **Section 3.2 Equation (5) Counterexample (`paper.md:121`, Eq. (5))**: over `ℤ_5` with
+evaluation points `S = {1, 2}` and linear polynomial `P(y) = y` (`P(0) = 0, P(1) = 1, P(2) = 2`),
+the literal formula `paperLagrangeWeight` printed in `paper.md:121` evaluates to `3 ≠ 0 = P(0)`,
+whereas the standard Lagrange weight at `0` recovers `P(0) = 0`. -/
 theorem paperLagrangeWeight_counterexample :
     have : Fact (Nat.Prime 5) := ⟨by decide⟩
     let S : Finset (ZMod 5) := {1, 2}

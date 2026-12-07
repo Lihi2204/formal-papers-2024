@@ -1,14 +1,16 @@
-# Explainable Binary Classification of Separable Shape Ensembles (`arXiv:2410.12994v1`)
+# Explainable Binary Classification of Separable Shape Ensembles (`arXiv:2410.12994v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
 - **Paper**: *Explainable Binary Classification of Separable Shape Ensembles*
 - **Authors**: Zachary Grey, Nicholas Fisher, Andrew Glaws
-- **Version formalized**: `arXiv:2410.12994v1`
+- **Version formalized**: `arXiv:2410.12994v2`
 
-### 1. Rotated Ellipse Eigenfunctions vs. Polar Preshape Factor (`arXiv:2410.12994v1`, Section 2.2)
+### 1. Rotated Ellipse Eigenfunctions vs. Polar Preshape Factor (`arXiv:2410.12994v2`, Section 2.2)
 
-- **Source location**: `arXiv:2410.12994v1`, Section 2.2 ("Geometric Interpretation", third example, rotated ellipse $\boldsymbol{c}(s) = R(\theta)(a\cos(2\pi s), b\sin(2\pi s))^{\top}$ on $\mathcal{I} = [0, 1]$).
+- **Source location**: `arXiv:2410.12994v2`, Section 2.2 ("Geometric Interpretation", third example, rotated ellipse $\boldsymbol{c}(s) = R(\theta)(a\cos(2\pi s), b\sin(2\pi s))^{\top}$ on $\mathcal{I} = [0, 1]$).
 - **Source statement**: After rotating the axis-aligned ellipse by $R(\theta) \in SO(2)$, the text writes that solving the eigenproblem yields the phase-shifted functions $\widetilde{v}_1(s) = \pm\sqrt{2}\cos(2\pi s + \theta)$ and $\widetilde{v}_2(s) = \pm\sqrt{2}\sin(2\pi s + \theta)$ with eigenvalues $\sigma_1^2 = a^2 / 2$ and $\sigma_2^2 = b^2 / 2$.
 - **Mathematical note**: By Lemma 3 (`cloKernel_rigidTransformCurve` and `cloIntegralOp_rigidTransformCurve`), the centered curve kernel $k_{\mathcal{T}}[R(\theta)\boldsymbol{c}_0](s, u) = (R(\theta)\boldsymbol{\tau}_0(s)) \cdot (R(\theta)\boldsymbol{\tau}_0(u)) = \boldsymbol{\tau}_0(s) \cdot \boldsymbol{\tau}_0(u)$ and its Fredholm integral operator $\mathcal{K}_{\mathcal{T}}$ on $L^2([0, 1])$ are invariant under $R(\theta) \in SO(2)$. Equivalently, in the dual eigenproblem $\langle \boldsymbol{\tau} \otimes \boldsymbol{\tau} \rangle = R(\theta)\,\mathrm{diag}(a^2 / 2, b^2 / 2)\,R(\theta)^{\top}$ with eigenvectors $\boldsymbol{\alpha}_j = R(\theta)\boldsymbol{e}_j$, the orthogonal factor cancels in $\widetilde{v}_j(s) = \sigma_j^{-1}\boldsymbol{\alpha}_j \cdot (R(\theta)\boldsymbol{\tau}_0(s)) = \sigma_j^{-1}\boldsymbol{e}_j \cdot \boldsymbol{\tau}_0(s)$, so the normalized eigenfunctions remain $\pm\sqrt{2}\cos(2\pi s)$ and $\pm\sqrt{2}\sin(2\pi s)$ independently of $\theta$. When $a \neq b$ and $\sin(2\theta) \neq 0$, the phase-shifted function $w_1(s) = \sqrt{2}\cos(2\pi s + \theta)$ mixes the two distinct eigenspaces:
   $$(\mathcal{K}_{\mathcal{T}} w_1)[\boldsymbol{c}](s) = \frac{a^2}{\sqrt{2}}\cos\theta \cos(2\pi s) - \frac{b^2}{\sqrt{2}}\sin\theta \sin(2\pi s).$$
@@ -23,7 +25,7 @@
 - **Title**: *Explainable Binary Classification of Separable Shape Ensembles*
 - **Author(s)**: Zachary Grey, Nicholas Fisher, Andrew Glaws
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (U.S. Government work not protected by U.S. copyright).
-- **Source**: https://arxiv.org/abs/2410.12994 (`arXiv:2410.12994v1`); arXiv cs.CV / math.ST / stat.TH (2024)
+- **Source**: https://arxiv.org/abs/2410.12994 (`arXiv:2410.12994v2`); arXiv cs.CV / math.ST / stat.TH (2024)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -31,7 +33,7 @@
 ## Overview and Scope
 
 This directory formalizes the mathematical definitions, intermediate lemmas, propositions, theorems,
-analytical geometric examples, and statistical decision structures of `arXiv:2410.12994v1` inside
+analytical geometric examples, and statistical decision structures of `arXiv:2410.12994v2` inside
 `namespace Papers.arxiv_2410_12994` under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`). Sections 1.4–3.5 and the mathematical decision-ambiguity functional of Section 4.1
 are formalized in full on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers. Empirical

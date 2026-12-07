@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hoang Phuc Hau Luu, Hanlin Yu, Bernardo
    Williams, Petrus Mikkola, Marcelo Hartmann, Kai Puolamäki, Arto Klami,
-   "Non-geodesically-convex optimization in the Wasserstein space", arXiv:2406.00502v1,
+   "Non-geodesically-convex optimization in the Wasserstein space", arXiv:2406.00502v3,
    https://arxiv.org/abs/2406.00502. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -68,7 +68,7 @@ effective-domain sharpness counterexample for local optimality.
 
 ## Source correspondence
 
-* `arXiv:2406.00502v1` (`plain.tex`, Section 2, Section 3, and Appendix A):
+* `arXiv:2406.00502v3` (`plain.tex`, Section 2, Section 3, and Appendix A):
   `\label{subsect:subdiffcalwass}`, `\label{subsect:optiminwassspace}`,
   `\label{subsect:optcharac}`, `\label{thm:characFrechet}`, `\label{lem:Frechetlocal}`,
   `\label{lem:suffiglobal}`, `\label{lem:critlocal}`, `\label{lem:sumrule}`.

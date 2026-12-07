@@ -36,7 +36,7 @@ import TauCeti.Geometry.Manifold.Riemannian.Sphere.Basic
 
 Formalizes Sections 6.1–6.5 (excluding Section 6.4 diameter and the $k = p$ attainment case,
 formalized in `EuclideanGeodesics.lean`) of `Bounds on the geodesic distances on the Stiefel
-manifold for a family of Riemannian metrics` (`arXiv:2408.07072v3`), including:
+manifold for a family of Riemannian metrics` (`arXiv:2408.07072v1`), including:
 
 * **Section 6.1 (`inter_bigSphere_littleSphere_subset_capHyperplane`,
   `norm_sub_midpoint_ge_iff_inner_le`)**: hyperplane characterization of the intersection of
@@ -61,7 +61,7 @@ manifold for a family of Riemannian metrics` (`arXiv:2408.07072v3`), including:
 
 ## Source correspondence
 
-* `Bounds_on_Stiefel_SM_PA_NM_V3.tex` (`arXiv:2408.07072v3`):
+* `Bounds_on_Stiefel_SM_PA_NM_V3.tex` (`arXiv:2408.07072v1`):
   Section 6.1 (`\label{eq:bigsphere}`, `\label{eq:littlesphere}`, `\label{eq:planeofcap}`),
   Section 6.2 (`\label{lem:augmentedrows}`, `\label{conj:rows_beta}`, `\label{lem:condforsyst}`,
   `\label{thm:linearbound}`), Section 6.3 (`\label{thm:first_upper_bound}`), and

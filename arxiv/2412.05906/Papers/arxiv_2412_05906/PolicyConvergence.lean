@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lucky Li, "Reinforcement Learning for a
-   Discrete-Time Linear-Quadratic Control Problem with an Application", arXiv:2412.05906 (v1),
-   https://arxiv.org/abs/2412.05906v1. Original paper copyright (c) 2024 the author(s), licensed
+   Discrete-Time Linear-Quadratic Control Problem with an Application", arXiv:2412.05906 (v2),
+   https://arxiv.org/abs/2412.05906v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -26,7 +26,7 @@ import TauCeti.Probability.Distributions.Gaussian.LowDimension
 This module formalizes the monotone policy improvement property, exact dynamic-programming bridges,
 finite-horizon convergence in `T - t` steps, and the Section 5 market non-vacuity check in Section
 4.1 and Appendix Section F of `LQMVL20250202.tex`
-(`arXiv:2412.05906v1`):
+(`arXiv:2412.05906v2`):
 
 1. **Monotone policy improvement (`thm_policy_improvement`)**: proves via positive-semidefinite
    matrix differences and the logarithmic inequality `\ln r \le r - 1` that
@@ -64,7 +64,7 @@ finite-horizon convergence in `T - t` steps, and the Section 5 market non-vacuit
 ## Source correspondence
 
 * Section 4.1 (`\label{thm:update}`, finite-step convergence discussion) and Appendix Section F of
-  `LQMVL20250202.tex` (`arXiv:2412.05906v1`).
+  `LQMVL20250202.tex` (`arXiv:2412.05906v2`).
 
 ## Formalization Notes
 

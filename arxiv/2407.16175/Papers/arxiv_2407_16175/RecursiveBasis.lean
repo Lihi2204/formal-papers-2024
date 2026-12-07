@@ -26,27 +26,28 @@ endpoint interpolation.
 ## Main declarations
 - `alphaBernstein`, `alphaBernstein_eval_eq_chen_formula`, `alphaBernsteinOperator`,
   `alphaBernsteinContinuous`, `alphaBernsteinApprox`, `alphaBernsteinPosLinearMap`.
-- `bernsteinLikeIter`, `startingBernsteinBasis2`, `bernsteinLikeBasis`,
+- `bernsteinLikeIter`, `bernsteinLikeIterFrom`, `startingBernsteinBasis2`, `bernsteinLikeBasis`,
   `bernsteinLikeBasis_sum_eq_one`, `bernsteinLikeBasis_symm`, `bernsteinLikeBasis_classical_eq`,
   `sqStartingPhi`, `sqBasis`, `sqBasis_nonneg`.
 - `alphaStartingBasis`, `alphaRecBasis`, `alphaRecPoly`, `alphaRecPoly_eq_alphaBernstein`,
-  `alphaRecBasis_eq_alphaBernstein_eval`, `bernsteinLikeIter_eq_sum_bernstein`,
-  `alphaRecBasis_eq_sum_bernstein`, `alphaBernsteinTransitionMatrix`,
-  `alphaBernsteinTransitionMatrix_mulVec`, `alphaRecBasis_nonneg`, `alphaRecBasis_sum_eq_one`,
-  `alphaRecBasis_symm`, `alphaRecBasis_eval_zero`, `alphaRecBasis_eval_one`.
+  `alphaRecBasis_eq_alphaBernstein_eval`, `recursiveBasis_eq_sum_bernstein`,
+  `bernsteinLikeIterFrom_eq_sum_bernstein`, `bernsteinLikeIterFrom_eq_sum_bernstein_init`,
+  `bernsteinLikeIter_eq_sum_bernstein`, `alphaRecBasis_eq_sum_bernstein`,
+  `alphaBernsteinTransitionMatrix`, `alphaBernsteinTransitionMatrix_mulVec`,
+  `alphaRecBasis_nonneg`, `alphaRecBasis_sum_eq_one`, `alphaRecBasis_symm`,
+  `alphaRecBasis_eval_zero`, `alphaRecBasis_eval_one`.
 
 ## Source correspondence
 - `EtaBasis19112023.tex` (`arXiv:2407.16175v1`):
-  Definition 1, Definition 2 (`\label{defphi}`, Eqs. `\label{rec-rel}`), Lemma 1, Examples 1–2,
-  Eq. `\label{formula1}`,
-  Theorem 1, Lemma 2 (`\label{lemsigma}`, Eq. `\label{sigma-eq}`), Remark 1,
-  Lemma 3 (`\label{rec-lem}`, Eq. `\label{sigma}`), Theorem 2.
+  Definition 1 (Eq. (1)), Definition 2 (Eqs. (2)–(3)), Lemma 1, Examples 1–2,
+  Eq. (4), Theorem 1, Lemma 2 (Eq. (5)), Remark 1,
+  Lemma 3 (Eq. (6)), Remark 2, Theorem 2 (Eq. (9)).
 
 ## Formalization Notes
 None in Sections 1–3.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_16175
 
@@ -60,8 +61,8 @@ section ChenBasis
 variable {R : Type*} [CommRing R]
 
 /-- Chen's $\alpha$-Bernstein basis polynomial $B_{n,k}^{(\alpha)} \in R[X]$ of degree `n` and
-index `k` (Definition 1, Eq. `\label{chenformula}`). -/
-def alphaBernstein (α : R) : ℕ → ℕ → R[X]
+index `k` (Definition 1, Eq. (1)). -/
+@[expose] def alphaBernstein (α : R) : ℕ → ℕ → R[X]
   | 0, k => if k = 0 then 1 else 0
   | 1, 0 => 1 - X
   | 1, 1 => X
@@ -143,7 +144,7 @@ theorem alphaBernstein_map {S : Type*} [CommRing S] (f : R →+* S) (α : R) (n 
         · rw [alphaBernstein_eq_zero_of_lt α (by omega),
             alphaBernstein_eq_zero_of_lt (f α) (by omega), Polynomial.map_zero]
 
-/-- Exact match with Chen's rational-exponent expression (Eq. `\label{chenformula}`) for
+/-- Exact match with Chen's rational-exponent expression (Eq. (1)) for
 `2 ≤ n`, `k ≤ n`, and `z ∉ {0, 1}` over any field `F`. -/
 theorem alphaBernstein_eval_eq_chen_formula {F : Type*} [Field F] (α : F) {n k : ℕ}
     (hn : 2 ≤ n) (hk : k ≤ n) {z : F} (hz0 : z ≠ 0) (hz1 : z ≠ 1) :
@@ -206,7 +207,8 @@ theorem alphaBernstein_eval_eq_chen_formula {F : Type*} [Field F] (α : F) {n k 
 
 /-- The $\alpha$-Bernstein operator $\mathcal{B}_n^\alpha(f; z) = \sum_{k=0}^n B_{n,k}^{(\alpha)}(z)
 f(k / n)$ on functions `f : F → F` over a field `F`. -/
-def alphaBernsteinOperator {F : Type*} [Field F] (α : F) (n : ℕ) (f : F → F) (z : F) : F :=
+@[expose] def alphaBernsteinOperator {F : Type*} [Field F]
+    (α : F) (n : ℕ) (f : F → F) (z : F) : F :=
   if n = 0 then f 0
   else ∑ k ∈ Finset.range (n + 1), (alphaBernstein α n k).eval z * f ((k : F) / (n : F))
 
@@ -234,8 +236,8 @@ section GeneralRecursiveBasis
 variable {R : Type*} [CommRing R]
 
 /-- Recursive generation of higher-order Bernstein-like basis functions from an order-two family
-`g₂` via $F_{n,i}(z) = (1 - z) F_{n-1,i}(z) + z F_{n-1,i-1}(z)$ (Eq. `\label{rec-rel}`). -/
-def bernsteinLikeIter (g₂ : ℕ → R → R) : ℕ → ℕ → R → R
+`g₂` via $F_{n,i}(z) = (1 - z) F_{n-1,i}(z) + z F_{n-1,i-1}(z)$ (Eq. (2)). -/
+@[expose] def bernsteinLikeIter (g₂ : ℕ → R → R) : ℕ → ℕ → R → R
   | 0, _, _ => 0
   | 1, _, _ => 0
   | 2, i, z => g₂ i z
@@ -271,9 +273,91 @@ theorem bernsteinLikeIter_eq_zero_of_lt (g₂ : ℕ → R → R) (hg₂ : ∀ i 
       · rw [bernsteinLikeIter_add_three_succ, ih (by omega), ih (by omega)]
         ring
 
+/-- Recursive generation of higher-order Bernstein-like basis functions from an arbitrary
+starting order `m₀ : ℕ` and starting basis `g₀ : ℕ → R → R` (`m₀ + 1` initial functions) via
+$F_{n,i}(z) = (1 - z) F_{n-1,i}(z) + z F_{n-1,i-1}(z)$ (Eq. (2), Section 2,
+Remark 2). -/
+@[expose] def bernsteinLikeIterFrom (m₀ : ℕ) (g₀ : ℕ → R → R) : ℕ → ℕ → R → R
+  | 0, i, z => if m₀ = 0 then g₀ i z else 0
+  | n + 1, i, z =>
+    if n + 1 < m₀ then 0
+    else if n + 1 = m₀ then g₀ i z
+    else match i with
+      | 0 => (1 - z) * bernsteinLikeIterFrom m₀ g₀ n 0 z
+      | i + 1 =>
+        (1 - z) * bernsteinLikeIterFrom m₀ g₀ n (i + 1) z +
+          z * bernsteinLikeIterFrom m₀ g₀ n i z
+
+theorem bernsteinLikeIterFrom_of_lt (m₀ : ℕ) (g₀ : ℕ → R → R) {n : ℕ} (hn : n < m₀)
+    (i : ℕ) (z : R) :
+    bernsteinLikeIterFrom m₀ g₀ n i z = 0 := by
+  rcases n with _ | n
+  · simp [bernsteinLikeIterFrom, Nat.ne_of_gt hn]
+  · simp [bernsteinLikeIterFrom, hn]
+
+@[simp, grind =]
+theorem bernsteinLikeIterFrom_init (m₀ : ℕ) (g₀ : ℕ → R → R) (i : ℕ) (z : R) :
+    bernsteinLikeIterFrom m₀ g₀ m₀ i z = g₀ i z := by
+  rcases m₀ with _ | m₀
+  · simp [bernsteinLikeIterFrom]
+  · simp [bernsteinLikeIterFrom]
+
+theorem bernsteinLikeIterFrom_succ_zero (m₀ : ℕ) (g₀ : ℕ → R → R) {n : ℕ} (hn : m₀ ≤ n)
+    (z : R) :
+    bernsteinLikeIterFrom m₀ g₀ (n + 1) 0 z =
+      (1 - z) * bernsteinLikeIterFrom m₀ g₀ n 0 z := by
+  have h1 : ¬ n + 1 < m₀ := by omega
+  have h2 : n + 1 ≠ m₀ := by omega
+  simp [bernsteinLikeIterFrom, h1, h2]
+
+theorem bernsteinLikeIterFrom_succ_succ (m₀ : ℕ) (g₀ : ℕ → R → R) {n : ℕ} (hn : m₀ ≤ n)
+    (i : ℕ) (z : R) :
+    bernsteinLikeIterFrom m₀ g₀ (n + 1) (i + 1) z =
+      (1 - z) * bernsteinLikeIterFrom m₀ g₀ n (i + 1) z +
+        z * bernsteinLikeIterFrom m₀ g₀ n i z := by
+  have h1 : ¬ n + 1 < m₀ := by omega
+  have h2 : n + 1 ≠ m₀ := by omega
+  simp [bernsteinLikeIterFrom, h1, h2]
+
+/-- Vanishing of `bernsteinLikeIterFrom m₀ g₀ n i z` for `n < i` when `g₀` is supported on
+`{0, ..., m₀}`. -/
+theorem bernsteinLikeIterFrom_eq_zero_of_lt (m₀ : ℕ) (g₀ : ℕ → R → R)
+    (hg₀ : ∀ i > m₀, ∀ z, g₀ i z = 0) {n i : ℕ} (hi : n < i) (z : R) :
+    bernsteinLikeIterFrom m₀ g₀ n i z = 0 := by
+  rcases lt_or_ge n m₀ with hlt | hge
+  · exact bernsteinLikeIterFrom_of_lt m₀ g₀ hlt i z
+  · obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hge
+    clear hge
+    induction d generalizing i with
+    | zero =>
+      rw [Nat.add_zero, bernsteinLikeIterFrom_init]
+      exact hg₀ i (by omega) z
+    | succ d ih =>
+      rcases i with _ | i
+      · omega
+      · rw [← Nat.add_assoc, bernsteinLikeIterFrom_succ_succ m₀ g₀ (Nat.le_add_right m₀ d),
+          ih (by omega), ih (by omega)]
+        ring
+
+/-- For starting order `m₀ = 2`, `bernsteinLikeIterFrom 2 g₂` agrees identically with
+`bernsteinLikeIter g₂`. -/
+theorem bernsteinLikeIterFrom_two_eq (g₂ : ℕ → R → R) (n i : ℕ) (z : R) :
+    bernsteinLikeIterFrom 2 g₂ n i z = bernsteinLikeIter g₂ n i z := by
+  induction n generalizing i with
+  | zero => simp [bernsteinLikeIterFrom, bernsteinLikeIter]
+  | succ n ih =>
+    rcases n with _ | _ | n
+    · simp [bernsteinLikeIterFrom, bernsteinLikeIter]
+    · simp [bernsteinLikeIterFrom, bernsteinLikeIter]
+    · rcases i with _ | i
+      · rw [bernsteinLikeIterFrom_succ_zero 2 g₂ (by omega),
+          bernsteinLikeIter_add_three_zero, ih 0]
+      · rw [bernsteinLikeIterFrom_succ_succ 2 g₂ (by omega),
+          bernsteinLikeIter_add_three_succ, ih (i + 1), ih i]
+
 /-- Order-two starting Bernstein-like basis functions $g_{2,0}, g_{2,1}, g_{2,2}$ parametrized by
-`a, b : R` and `φ : R → R` (Definition 2, Eq. `\label{formula-phi}`). -/
-def startingBernsteinBasis2 (a b : R) (φ : R → R) : ℕ → R → R
+`a, b : R` and `φ : R → R` (Definition 2, Eq. (3)). -/
+@[expose] def startingBernsteinBasis2 (a b : R) (φ : R → R) : ℕ → R → R
   | 0, z => a * z + b + φ z
   | 1, z => 1 - 2 * b - a - 2 * φ z
   | 2, z => -a * z + b + a + φ z
@@ -296,8 +380,8 @@ theorem startingBernsteinBasis2_add_three (a b : R) (φ : R → R) (k : ℕ) (z 
     startingBernsteinBasis2 a b φ (k + 3) z = 0 := rfl
 
 /-- General Bernstein-like basis functions $g_{n,i}(z)$ of order `n ≥ 2` generated from
-`startingBernsteinBasis2 a b φ` (Definition 2 `\label{defphi}`). -/
-def bernsteinLikeBasis (a b : R) (φ : R → R) (n i : ℕ) (z : R) : R :=
+`startingBernsteinBasis2 a b φ` (Definition 2). -/
+@[expose] def bernsteinLikeBasis (a b : R) (φ : R → R) (n i : ℕ) (z : R) : R :=
   bernsteinLikeIter (startingBernsteinBasis2 a b φ) n i z
 
 /-- Definitional equation for `bernsteinLikeBasis`. -/
@@ -452,7 +536,7 @@ section SqBasisExample
 
 /-- Order-two generating function $\varphi(z) = \sqrt{(1 - \nu)(z^2 - z) + 1/4}$ for the
 $sq$-basis of Nouri et al. (Example 2). -/
-noncomputable def sqStartingPhi (ν : ℝ) (z : ℝ) : ℝ :=
+@[expose] noncomputable def sqStartingPhi (ν : ℝ) (z : ℝ) : ℝ :=
   Real.sqrt ((1 - ν) * (z ^ 2 - z) + 1 / 4)
 
 /-- Definitional equation for `sqStartingPhi`. -/
@@ -476,7 +560,7 @@ theorem sqStartingPhi_symm (ν z : ℝ) : sqStartingPhi ν (1 - z) = sqStartingP
 
 /-- **Example 2**: The $sq$-basis functions of order `n ≥ 2` generated by `a = -1`, `b = 1/2`,
 and `sqStartingPhi ν`. -/
-noncomputable def sqBasis (ν : ℝ) (n i : ℕ) (z : ℝ) : ℝ :=
+@[expose] noncomputable def sqBasis (ν : ℝ) (n i : ℕ) (z : ℝ) : ℝ :=
   bernsteinLikeBasis (-1) (1 / 2) (sqStartingPhi ν) n i z
 
 /-- Definitional equation for `sqBasis`. -/
@@ -588,8 +672,8 @@ section RecursiveAlphaRepresentation
 variable {R : Type*} [CommRing R]
 
 /-- Order-two starting basis functions $F_{2,0}, F_{2,1}, F_{2,2}$ for $\alpha$-Bernstein
-polynomials (`a = -1`, `b = 1`, $\varphi(z) = \alpha(z^2 - z)$, Eq. `\label{formula1}`). -/
-def alphaStartingBasis (α : R) (i : ℕ) (z : R) : R :=
+polynomials (`a = -1`, `b = 1`, $\varphi(z) = \alpha(z^2 - z)$, Eq. (4)). -/
+@[expose] def alphaStartingBasis (α : R) (i : ℕ) (z : R) : R :=
   startingBernsteinBasis2 (-1) 1 (fun t : R ↦ α * (t ^ 2 - t)) i z
 
 /-- Definitional equation for `alphaStartingBasis`. -/
@@ -617,8 +701,8 @@ theorem alphaStartingBasis_add_three (α : R) (k : ℕ) (z : R) :
     alphaStartingBasis α (k + 3) z = 0 := rfl
 
 /-- Recursive $\alpha$-Bernstein basis functions $F_{n,i}(z)$ for `n ≥ 2` generated from
-`alphaStartingBasis α` via Eq. `\label{rec-rel}`. -/
-def alphaRecBasis (α : R) (n i : ℕ) (z : R) : R :=
+`alphaStartingBasis α` via Eq. (2). -/
+@[expose] def alphaRecBasis (α : R) (n i : ℕ) (z : R) : R :=
   bernsteinLikeBasis (-1) 1 (fun t : R ↦ α * (t ^ 2 - t)) n i z
 
 /-- Definitional equation for `alphaRecBasis`. -/
@@ -643,7 +727,7 @@ theorem alphaRecBasis_eq_zero_of_lt (α : R) {n i : ℕ} (hi : n < i) (z : R) :
   bernsteinLikeBasis_eq_zero_of_lt (-1) 1 (fun t : R ↦ α * (t ^ 2 - t)) hi z
 
 /-- Polynomial realization $F_{n,i} \in R[X]$ of the recursive $\alpha$-Bernstein basis. -/
-def alphaRecPoly (α : R) : ℕ → ℕ → R[X]
+@[expose] def alphaRecPoly (α : R) : ℕ → ℕ → R[X]
   | 0, _ => 0
   | 1, _ => 0
   | 2, 0 => 1 - X + C α * (X ^ 2 - X)
@@ -756,69 +840,45 @@ theorem alphaRecBasis_eq_alphaBernstein_eval (α : R) {n : ℕ} (hn : 2 ≤ n) (
     alphaRecBasis α n i z = (alphaBernstein α n i).eval z := by
   rw [← alphaRecPoly_eval, alphaRecPoly_eq_alphaBernstein α hn]
 
-/-- **Lemma 3** (`\label{rec-lem}`, Eq. `\label{sigma}`): Any recursive basis of order `n`
-satisfying Eq. `\label{rec-rel}` expands in terms of order `m ≤ n` via classical Bernstein
-polynomials of order `n - m`. -/
-theorem bernsteinLikeIter_eq_sum_bernstein (g₂ : ℕ → R → R)
-    (hg₂ : ∀ i > 2, ∀ z, g₂ i z = 0) {m n : ℕ} (hm : 2 ≤ m) (hmn : m ≤ n)
-    {i : ℕ} (hi : i ≤ n) (z : R) :
-    bernsteinLikeIter g₂ n i z =
+/-- **Lemma 3** (Eq. (6)): Universal order-reduction formula.
+For any family `F : ℕ → ℕ → R → R` satisfying the recursive relation Eq. (2) from
+order `m` upwards and any `m ≤ n`, `F n i z` expands in terms of order-`m` basis elements via
+classical Bernstein polynomials of order `n - m`. -/
+theorem recursiveBasis_eq_sum_bernstein (F : ℕ → ℕ → R → R) {m n : ℕ}
+    (hrec_zero : ∀ k, m ≤ k → ∀ z, F (k + 1) 0 z = (1 - z) * F k 0 z)
+    (hrec_succ : ∀ k, m ≤ k → ∀ i z,
+      F (k + 1) (i + 1) z = (1 - z) * F k (i + 1) z + z * F k i z)
+    (hmn : m ≤ n) (i : ℕ) (z : R) :
+    F n i z =
       ∑ j ∈ Finset.range (n - m + 1),
-        (if j ≤ i then (bernsteinPolynomial R (n - m) j).eval z * bernsteinLikeIter g₂ m (i - j) z
+        (if j ≤ i then (bernsteinPolynomial R (n - m) j).eval z * F m (i - j) z
          else 0) := by
   obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hmn
   clear hmn
-  revert hi
   induction d generalizing i with
   | zero =>
-    intro hi
     simp [bernsteinPolynomial]
   | succ d ih =>
-    intro hi
-    have hm3 : ∃ k, m + d + 1 = k + 3 := ⟨m + d - 2, by omega⟩
-    obtain ⟨k, hk⟩ := hm3
-    have hk2 : k + 2 = m + d := by omega
-    have hstep : ∀ r, bernsteinLikeIter g₂ (m + d + 1) r z =
-        (if r = 0 then (1 - z) * bernsteinLikeIter g₂ (m + d) 0 z
-         else (1 - z) * bernsteinLikeIter g₂ (m + d) r z +
-           z * bernsteinLikeIter g₂ (m + d) (r - 1) z) := by
-      intro r
-      rcases r with _ | r
-      · rw [hk, bernsteinLikeIter_add_three_zero, hk2]; simp
-      · rw [hk, bernsteinLikeIter_add_three_succ, hk2]; simp
-    have hsub_add : m + d + 1 - m = d + 1 := by omega
+    have hsub_add : m + (d + 1) - m = d + 1 := by omega
     have hsub_d : m + d - m = d := by omega
-    rw [← Nat.add_assoc m d 1, hsub_add]
+    rw [hsub_add]
     rcases i with _ | i
-    · rw [hstep 0]
-      simp only [↓reduceIte, nonpos_iff_eq_zero, Finset.sum_ite_eq', Finset.mem_range,
-        Nat.zero_lt_succ, Nat.sub_zero, ih (Nat.zero_le _), hsub_d,
+    · rw [← Nat.add_assoc, hrec_zero (m + d) (Nat.le_add_right m d) z]
+      simp only [nonpos_iff_eq_zero, Finset.sum_ite_eq', Finset.mem_range,
+        Nat.zero_lt_succ, ↓reduceIte, Nat.sub_zero, ih 0, hsub_d,
         bernsteinPolynomial, eval_mul, eval_natCast,
         Nat.choose_zero_right, Nat.cast_one, eval_pow, eval_X, pow_zero, eval_sub, eval_one]
       ring
-    · rw [hstep (i + 1)]
-      simp only [Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceIte, Nat.add_sub_cancel]
-      have hih1 : bernsteinLikeIter g₂ (m + d) (i + 1) z =
+    · rw [← Nat.add_assoc, hrec_succ (m + d) (Nat.le_add_right m d) i z]
+      have hih1 : F (m + d) (i + 1) z =
           ∑ j ∈ Finset.range (d + 1),
-            (if j ≤ i + 1 then (bernsteinPolynomial R d j).eval z *
-              bernsteinLikeIter g₂ m (i + 1 - j) z else 0) := by
-        by_cases hi1 : i + 1 ≤ m + d
-        · rw [ih hi1, hsub_d]
-        · rw [bernsteinLikeIter_eq_zero_of_lt g₂ hg₂ (by omega)]
-          symm
-          apply Finset.sum_eq_zero
-          intro j hj
-          split_ifs with hji
-          · have hlt : m < i + 1 - j := by
-              have : j ≤ d := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
-              omega
-            rw [bernsteinLikeIter_eq_zero_of_lt g₂ hg₂ hlt, mul_zero]
-          · rfl
-      have hih0 : bernsteinLikeIter g₂ (m + d) i z =
+            (if j ≤ i + 1 then (bernsteinPolynomial R d j).eval z * F m (i + 1 - j) z
+             else 0) := by
+        rw [ih (i + 1), hsub_d]
+      have hih0 : F (m + d) i z =
           ∑ j ∈ Finset.range (d + 1),
-            (if j ≤ i then (bernsteinPolynomial R d j).eval z *
-              bernsteinLikeIter g₂ m (i - j) z else 0) := by
-        rw [ih (by omega), hsub_d]
+            (if j ≤ i then (bernsteinPolynomial R d j).eval z * F m (i - j) z else 0) := by
+        rw [ih i, hsub_d]
       rw [hih1, hih0, Finset.mul_sum, Finset.mul_sum, Finset.sum_range_succ',
         Finset.sum_range_succ]
       conv_rhs => rw [Finset.sum_range_succ', Finset.sum_range_succ]
@@ -827,13 +887,12 @@ theorem bernsteinLikeIter_eq_sum_bernstein (g₂ : ℕ → R → R)
       have hmid :
           (∑ x ∈ Finset.range d,
             (1 - z) * (if x ≤ i then (bernsteinPolynomial R d (x + 1)).eval z *
-              bernsteinLikeIter g₂ m (i - x) z else 0)) +
+              F m (i - x) z else 0)) +
           (∑ x ∈ Finset.range d,
-            z * (if x ≤ i then (bernsteinPolynomial R d x).eval z *
-              bernsteinLikeIter g₂ m (i - x) z else 0)) =
+            z * (if x ≤ i then (bernsteinPolynomial R d x).eval z * F m (i - x) z else 0)) =
           ∑ x ∈ Finset.range d,
             (if x ≤ i then (bernsteinPolynomial R (d + 1) (x + 1)).eval z *
-              bernsteinLikeIter g₂ m (i - x) z else 0) := by
+              F m (i - x) z else 0) := by
         rw [← Finset.sum_add_distrib]
         apply Finset.sum_congr rfl
         intro x hx
@@ -848,46 +907,81 @@ theorem bernsteinLikeIter_eq_sum_bernstein (g₂ : ℕ → R → R)
           ring
         · simp [hxi]
       have hlast :
-          z * (if d ≤ i then (bernsteinPolynomial R d d).eval z *
-            bernsteinLikeIter g₂ m (i - d) z else 0) =
+          z * (if d ≤ i then (bernsteinPolynomial R d d).eval z * F m (i - d) z else 0) =
           if d ≤ i then (bernsteinPolynomial R (d + 1) (d + 1)).eval z *
-            bernsteinLikeIter g₂ m (i - d) z else 0 := by
+            F m (i - d) z else 0 := by
         by_cases hdi : d ≤ i
         · simp [hdi, bernsteinPolynomial, pow_succ]; ring
         · simp [hdi]
       have h0 :
-          (1 - z) * ((bernsteinPolynomial R d 0).eval z * bernsteinLikeIter g₂ m (i + 1) z) =
-          (bernsteinPolynomial R (d + 1) 0).eval z * bernsteinLikeIter g₂ m (i + 1) z := by
+          (1 - z) * ((bernsteinPolynomial R d 0).eval z * F m (i + 1) z) =
+          (bernsteinPolynomial R (d + 1) 0).eval z * F m (i + 1) z := by
         simp [bernsteinPolynomial, pow_succ]; ring
       calc
         ((∑ x ∈ Finset.range d,
             (1 - z) * if x ≤ i then (bernsteinPolynomial R d (x + 1)).eval z *
-              bernsteinLikeIter g₂ m (i - x) z else 0) +
-          (1 - z) * ((bernsteinPolynomial R d 0).eval z * bernsteinLikeIter g₂ m (i + 1) z)) +
+              F m (i - x) z else 0) +
+          (1 - z) * ((bernsteinPolynomial R d 0).eval z * F m (i + 1) z)) +
         ((∑ x ∈ Finset.range d,
-            z * if x ≤ i then (bernsteinPolynomial R d x).eval z *
-              bernsteinLikeIter g₂ m (i - x) z else 0) +
-          z * (if d ≤ i then (bernsteinPolynomial R d d).eval z *
-            bernsteinLikeIter g₂ m (i - d) z else 0)) =
+            z * if x ≤ i then (bernsteinPolynomial R d x).eval z * F m (i - x) z else 0) +
+          z * (if d ≤ i then (bernsteinPolynomial R d d).eval z * F m (i - d) z else 0)) =
         (((∑ x ∈ Finset.range d,
             (1 - z) * if x ≤ i then (bernsteinPolynomial R d (x + 1)).eval z *
-              bernsteinLikeIter g₂ m (i - x) z else 0) +
+              F m (i - x) z else 0) +
           ∑ x ∈ Finset.range d,
-            z * if x ≤ i then (bernsteinPolynomial R d x).eval z *
-              bernsteinLikeIter g₂ m (i - x) z else 0) +
-          z * (if d ≤ i then (bernsteinPolynomial R d d).eval z *
-            bernsteinLikeIter g₂ m (i - d) z else 0)) +
-        (1 - z) * ((bernsteinPolynomial R d 0).eval z * bernsteinLikeIter g₂ m (i + 1) z) := by
+            z * if x ≤ i then (bernsteinPolynomial R d x).eval z * F m (i - x) z else 0) +
+          z * (if d ≤ i then (bernsteinPolynomial R d d).eval z * F m (i - d) z else 0)) +
+        (1 - z) * ((bernsteinPolynomial R d 0).eval z * F m (i + 1) z) := by
           ring
         _ = ((∑ x ∈ Finset.range d,
               if x ≤ i then (bernsteinPolynomial R (d + 1) (x + 1)).eval z *
-                bernsteinLikeIter g₂ m (i - x) z else 0) +
+                F m (i - x) z else 0) +
             if d ≤ i then (bernsteinPolynomial R (d + 1) (d + 1)).eval z *
-              bernsteinLikeIter g₂ m (i - d) z else 0) +
-          (bernsteinPolynomial R (d + 1) 0).eval z * bernsteinLikeIter g₂ m (i + 1) z := by
+              F m (i - d) z else 0) +
+          (bernsteinPolynomial R (d + 1) 0).eval z * F m (i + 1) z := by
           rw [hmid, hlast, h0]
 
-/-- **Lemma 2** (`\label{lemsigma}`, Eq. `\label{sigma-eq}`): Expansion of the recursive
+/-- **Lemma 3 / Remark 2** (arbitrary starting order `m₀`): Any recursive basis
+`bernsteinLikeIterFrom m₀ g₀` of order `n ≥ m ≥ m₀` expands in terms of order `m` via classical
+Bernstein polynomials of order `n - m`. -/
+theorem bernsteinLikeIterFrom_eq_sum_bernstein (m₀ : ℕ) (g₀ : ℕ → R → R) {m n : ℕ}
+    (hm : m₀ ≤ m) (hmn : m ≤ n) (i : ℕ) (z : R) :
+    bernsteinLikeIterFrom m₀ g₀ n i z =
+      ∑ j ∈ Finset.range (n - m + 1),
+        (if j ≤ i then
+          (bernsteinPolynomial R (n - m) j).eval z * bernsteinLikeIterFrom m₀ g₀ m (i - j) z
+         else 0) :=
+  recursiveBasis_eq_sum_bernstein (bernsteinLikeIterFrom m₀ g₀)
+    (fun _ hk z' ↦ bernsteinLikeIterFrom_succ_zero m₀ g₀ (hm.trans hk) z')
+    (fun _ hk i' z' ↦ bernsteinLikeIterFrom_succ_succ m₀ g₀ (hm.trans hk) i' z')
+    hmn i z
+
+/-- **Remark 2** (universal expansion in terms of an arbitrary-size starting basis): For any
+starting order `m₀ : ℕ`, initial basis `g₀ : ℕ → R → R` (`m₀ + 1` starting functions), and
+`m₀ ≤ n`, `bernsteinLikeIterFrom m₀ g₀ n i z` expands directly in terms of `g₀`. -/
+theorem bernsteinLikeIterFrom_eq_sum_bernstein_init (m₀ : ℕ) (g₀ : ℕ → R → R) {n : ℕ}
+    (hn : m₀ ≤ n) (i : ℕ) (z : R) :
+    bernsteinLikeIterFrom m₀ g₀ n i z =
+      ∑ j ∈ Finset.range (n - m₀ + 1),
+        (if j ≤ i then (bernsteinPolynomial R (n - m₀) j).eval z * g₀ (i - j) z
+         else 0) := by
+  simpa [bernsteinLikeIterFrom_init] using
+    bernsteinLikeIterFrom_eq_sum_bernstein m₀ g₀ le_rfl hn i z
+
+/-- **Lemma 3** (Eq. (6), order-2 specialization): Expansion of
+`bernsteinLikeIter g₂ n i z` in terms of order `m` (`2 ≤ m ≤ n`). -/
+theorem bernsteinLikeIter_eq_sum_bernstein (g₂ : ℕ → R → R)
+    (_hg₂ : ∀ i > 2, ∀ z, g₂ i z = 0) {m n : ℕ} (hm : 2 ≤ m) (hmn : m ≤ n)
+    {i : ℕ} (_hi : i ≤ n) (z : R) :
+    bernsteinLikeIter g₂ n i z =
+      ∑ j ∈ Finset.range (n - m + 1),
+        (if j ≤ i then (bernsteinPolynomial R (n - m) j).eval z * bernsteinLikeIter g₂ m (i - j) z
+         else 0) := by
+  simp only [← bernsteinLikeIterFrom_two_eq g₂]
+  exact bernsteinLikeIterFrom_eq_sum_bernstein 2 g₂ hm hmn i z
+
+
+/-- **Lemma 2** (Eq. (5)): Expansion of the recursive
 $\alpha$-Bernstein polynomials of order `n ≥ 2` in terms of classical Bernstein polynomials
 of order `n - 2` and the order-two starting basis. -/
 theorem alphaRecBasis_eq_sum_bernstein (α : R) {n : ℕ} (hn : 2 ≤ n) {i : ℕ} (hi : i ≤ n) (z : R) :
@@ -905,9 +999,16 @@ theorem alphaRecBasis_eq_sum_bernstein (α : R) {n : ℕ} (hn : 2 ≤ n) {i : �
 
 /-- **Remark 1**: The `(n + 1) × 3` banded Bernstein matrix representing
 `(F_{n,0}(z), ..., F_{n,n}(z))` in terms of `(F_{2,0}(z), F_{2,1}(z), F_{2,2}(z))`. -/
-def alphaBernsteinTransitionMatrix (n : ℕ) (z : R) : Matrix (Fin (n + 1)) (Fin 3) R :=
+@[expose] def alphaBernsteinTransitionMatrix (n : ℕ) (z : R) : Matrix (Fin (n + 1)) (Fin 3) R :=
   Matrix.of fun i c ↦
     if (c : ℕ) ≤ (i : ℕ) then (bernsteinPolynomial R (n - 2) ((i : ℕ) - (c : ℕ))).eval z else 0
+
+@[simp, grind =]
+theorem alphaBernsteinTransitionMatrix_apply (n : ℕ) (z : R) (i : Fin (n + 1)) (c : Fin 3) :
+    alphaBernsteinTransitionMatrix n z i c =
+      if (c : ℕ) ≤ (i : ℕ) then
+        (bernsteinPolynomial R (n - 2) ((i : ℕ) - (c : ℕ))).eval z
+      else 0 := rfl
 
 /-- **Remark 1** (matrix multiplication identity): Multiplying `alphaBernsteinTransitionMatrix n z`
 by the starting vector `(F_{2,0}(z), F_{2,1}(z), F_{2,2}(z))` recovers `F_{n,i}(z)`. -/
@@ -1075,7 +1176,7 @@ theorem alphaRecBasis_symm (α : R) {n i : ℕ} (hn : 2 ≤ n) (hi : i ≤ n) (z
   bernsteinLikeBasis_symm (-1) 1 (fun t : R ↦ α * (t ^ 2 - t))
     (fun t ↦ by ring) hn hi z
 
-/-- **Theorem 2(d)** (`\label{thm1}`, at `z = 0`): End-point interpolation
+/-- **Theorem 2(d)** (Eq. (9), at `z = 0`): End-point interpolation
 $F_{n,i}(0) = \delta_{i,0}$ for all `n ≥ 2` and `0 ≤ i ≤ n`. -/
 theorem alphaRecBasis_eval_zero (α : R) {n i : ℕ} (hn : 2 ≤ n) (hi : i ≤ n) :
     alphaRecBasis α n i 0 = if i = 0 then 1 else 0 := by
@@ -1105,7 +1206,7 @@ theorem alphaRecBasis_eval_zero (α : R) {n i : ℕ} (hn : 2 ≤ n) (hi : i ≤ 
         · rw [ih (by omega), ih (by omega)]
           simp
 
-/-- **Theorem 2(d)** (`\label{thm1}`, at `z = 1`): End-point interpolation
+/-- **Theorem 2(d)** (Eq. (9), at `z = 1`): End-point interpolation
 $F_{n,i}(1) = \delta_{i,n}$ for all `n ≥ 2` and `0 ≤ i ≤ n`. -/
 theorem alphaRecBasis_eval_one (α : R) {n i : ℕ} (hn : 2 ≤ n) (hi : i ≤ n) :
     alphaRecBasis α n i 1 = if i = n then 1 else 0 := by
@@ -1122,7 +1223,7 @@ section ContinuousMapOperators
 
 /-- The `(n, k)`-th $\alpha$-Bernstein basis polynomial as a continuous function on
 `unitInterval = [0, 1]`. -/
-def alphaBernsteinContinuous (α : ℝ) (n k : ℕ) : C(unitInterval, ℝ) :=
+@[expose] def alphaBernsteinContinuous (α : ℝ) (n k : ℕ) : C(unitInterval, ℝ) :=
   (alphaBernstein α n k).toContinuousMapOn unitInterval
 
 /-- Definitional equation for `alphaBernsteinContinuous`. -/
@@ -1157,7 +1258,8 @@ theorem alphaBernsteinContinuous_sum_eq_one (α : ℝ) (n : ℕ) (x : unitInterv
     exact alphaRecBasis_sum_eq_one α (by omega) (x : ℝ)
 
 /-- The `n`-th $\alpha$-Bernstein approximation operator on `C(unitInterval, ℝ)`. -/
-def alphaBernsteinApprox (α : ℝ) (n : ℕ) (f : C(unitInterval, ℝ)) : C(unitInterval, ℝ) :=
+@[expose] def alphaBernsteinApprox (α : ℝ) (n : ℕ)
+    (f : C(unitInterval, ℝ)) : C(unitInterval, ℝ) :=
   ∑ k : Fin (n + 1), alphaBernsteinContinuous α n k • .const _ (f (bernstein.z k))
 
 /-- Definitional equation for `alphaBernsteinApprox`. -/
@@ -1180,7 +1282,7 @@ theorem alphaBernsteinApprox_one (α : ℝ) (n : ℕ) :
 
 /-- The `n`-th $\alpha$-Bernstein operator bundled as a `PositiveLinearMap` on
 `C(unitInterval, ℝ)` for `α ∈ [0, 1]`. -/
-def alphaBernsteinPosLinearMap {α : ℝ} (hα0 : 0 ≤ α) (hα1 : α ≤ 1) (n : ℕ) :
+@[expose] def alphaBernsteinPosLinearMap {α : ℝ} (hα0 : 0 ≤ α) (hα1 : α ≤ 1) (n : ℕ) :
     C(unitInterval, ℝ) →ₚ[ℝ] C(unitInterval, ℝ) :=
   PositiveLinearMap.mk₀
     { toFun := alphaBernsteinApprox α n

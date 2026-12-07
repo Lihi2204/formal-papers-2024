@@ -1,5 +1,7 @@
 # Modified Patankar Linear Multistep Methods for Production–Destruction Systems (`arXiv:2407.12540v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record mathematical clarifications, edge-case hypotheses, and typographical slips identified in the compiled LaTeX source `Izzo_Messina_Pezzella_Vecchio.tex` (`arXiv:2407.12540v1`, *Modified Patankar Linear Multistep methods for production-destruction systems*, by Giuseppe Izzo, Eleonora Messina, Mario Pezzella, and Antonia Vecchio) during formalization in Lean 4, together with formal disproofs and amended statements in `Papers.arxiv_2407_12540`.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Parsa Moradi, Behrooz Tahmasebi, Mohammad
    Ali Maddah-Ali, "Coded Computing for Resilient Distributed Computing: A Learning-Theoretic
-   Framework", arXiv:2406.00300 (v1), https://arxiv.org/abs/2406.00300. Original paper copyright
+   Framework", arXiv:2406.00300 (v3), https://arxiv.org/abs/2406.00300. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -38,7 +38,7 @@ multi-output noiseless convergence rates for Theorems 1, 3, and 4.
   extensions of Theorems 1, 3, and 4.
 
 ## Source correspondence
-`neurips_2024.tex` (`arXiv:2406.00300v1`):
+`neurips_2024.tex` (`arXiv:2406.00300v3`):
 * `\label{app:hdim_f}`, `\label{eq:decoder_opt_highdim}`: multi-output `LeTCC` decoder and
   noiseless convergence rates.
 -/

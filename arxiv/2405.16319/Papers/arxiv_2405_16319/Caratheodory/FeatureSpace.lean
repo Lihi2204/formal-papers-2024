@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Scott McCullough, Georgios Tsikalas, "The
    complete Pick property for pairs of kernels and Shimorin's factorization", arXiv:2405.16319,
-   https://arxiv.org/abs/2405.16319v2, DOI: https://doi.org/10.1112/jlms.70325. Original paper
+   https://arxiv.org/abs/2405.16319v3, DOI: https://doi.org/10.1112/jlms.70325. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ Weighted `ℓ²(ℕ^g)` feature-map realization of diagonal holomorphic kernels,
 embedding, finite-block adjoint action of Carathéodory block matrices, and construction of
 contractive matrix-valued multipliers from uniformly contractive Carathéodory block matrices for
 McCullough and Tsikalas, *"The complete Pick property for pairs of kernels and Shimorin's
-factorization"* (`arXiv:2405.16319v2`).
+factorization"* (`arXiv:2405.16319v3`).
 
 ## Main declarations
 * `memℓp_diagFeatureSeq`, `diagFeatureVec`, `diagFeatureVec_apply`,
@@ -39,10 +39,10 @@ factorization"* (`arXiv:2405.16319v2`).
 ## Source correspondence
 Cites `The_complete_Pick_property_for_pairs_of_kernels_and_`
 `Shimorins_factorization.tex`:
-* `\eqref{anotherlab}`: `diagFeatureVec`, `inner_diagFeatureVec_eq_diagSeriesKernel`,
+* Eq. (2.3) (anotherlab): `diagFeatureVec`, `inner_diagFeatureVec_eq_diagSeriesKernel`,
   `IsDiagHolomorphicKernelOn.inner_diagFeatureVec`, `diagFeatureIsometry`.
-* `\eqref{adjexp}`: `mulVec_caratheodoryBlockMatrix_single`.
-* `\eqref{Phidef}`, `\eqref{formalPhidef}`: `summable_matrix_of_contractive_caratheodory`,
+* Eq. (2.7) (adjexp): `mulVec_caratheodoryBlockMatrix_single`.
+* Eq. (2.9) (Phidef), Eq. (2.8) (formalPhidef): `summable_matrix_of_contractive_caratheodory`,
   `summable_phi_of_contractive_caratheodory`,
   `posSemidef_matrixMultiplierDefect_of_contractive_caratheodory`.
 

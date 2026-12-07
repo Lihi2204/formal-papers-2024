@@ -22,7 +22,7 @@ Formalization of the `MARO` efficiency concepts and structural results in Sectio
 - **Inner wait-and-see Pareto front**: `maroInnerFront` (`f(x, u, Y(x, u)_E)`),
   `maroInnerImage` (`f(x, u, Y(x, u))`), and compact external stability
   `exists_mem_maroInnerFront_le_of_isCompact`.
-- **MARO efficiency predicates (Definition 7 `\label{marodef}`)**:
+- **MARO efficiency predicates (Definition 7)**:
   `IsStrictlyFlimsyMaroEfficient`, `IsWeaklyFlimsyMaroEfficient`,
   `IsStrictlyHighlyMaroEfficient`, `IsWeaklyHighlyMaroEfficient`, and
   `IsStrictlyMultiScenarioMaroEfficient`.
@@ -76,9 +76,9 @@ Formalization of the `MARO` efficiency concepts and structural results in Sectio
 ## Source correspondence
 
 Anchored to `paper.tex` (`arXiv:2406.07959v1`, Section 3):
-- `\eqref{MARO}` and inner front (`lines 357–397`): `maroInnerFront`, `maroInnerImage`,
+- Eq. (MARO) and inner front (`lines 357–397`): `maroInnerFront`, `maroInnerImage`,
   `exists_mem_maroInnerFront_le_of_isCompact`.
-- Definition 7 (`\label{marodef}`, `lines 399–416`): `IsStrictlyFlimsyMaroEfficient`,
+- Definition 7 (`lines 399–416`): `IsStrictlyFlimsyMaroEfficient`,
   `IsWeaklyFlimsyMaroEfficient`, `IsStrictlyHighlyMaroEfficient`, `IsWeaklyHighlyMaroEfficient`,
   `IsStrictlyMultiScenarioMaroEfficient`.
 - Remark 8 (`lines 420–430`), Remark 9 (`lines 434–444`), Lemma 10 (`lines 446–462`).
@@ -94,7 +94,7 @@ Anchored to `paper.tex` (`arXiv:2406.07959v1`, Section 3):
   (`lemma10_scalarMin_forward_counterexample` in `SmaroAndFigures.lean`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2406_07959
 
@@ -105,6 +105,7 @@ open Multiobjective
 section MaroFront
 
 /-- Wait-and-see Pareto front `paretoFront (Y x u) (f x u)` at `(x, u)`. -/
+@[expose]
 def maroInnerFront {X Ω W ι : Type*} (Y : X → Ω → Set W) (f : X → Ω → W → ι → ℝ)
     (x : X) (u : Ω) : Set (ι → ℝ) := paretoFront (Y x u) (f x u)
 
@@ -116,6 +117,7 @@ theorem maroInnerFront_apply {X Ω W ι : Type*} (Y : X → Ω → Set W) (f : X
     (x : X) (u : Ω) : maroInnerFront Y f x u = paretoFront (Y x u) (f x u) := rfl
 
 /-- Unreduced wait-and-see objective image `f x u '' Y x u`. -/
+@[expose]
 def maroInnerImage {X Ω W ι : Type*} (Y : X → Ω → Set W) (f : X → Ω → W → ι → ℝ)
     (x : X) (u : Ω) : Set (ι → ℝ) := f x u '' Y x u
 
@@ -164,6 +166,7 @@ section MaroDefs
 variable {X Ω W ι : Type*} [Fintype ι]
 
 /-- `x` is strictly flimsy MARO-efficient for `s : SetOrderSpec ι` on `(S, U, Y, f)`. -/
+@[expose]
 def IsStrictlyFlimsyMaroEfficient (s : SetOrderSpec ι) (S : Set X) (U : Set Ω)
     (Y : X → Ω → Set W) (f : X → Ω → W → ι → ℝ) (x : X) : Prop :=
   x ∈ S ∧ ∃ u ∈ U, ∀ x' ∈ S, x' ≠ x → ¬ s.le (maroInnerFront Y f x' u) (maroInnerFront Y f x u)
@@ -182,6 +185,7 @@ theorem isStrictlyFlimsyMaroEfficient_iff {s : SetOrderSpec ι} {S : Set X} {U :
         ¬ s.le (maroInnerFront Y f x' u) (maroInnerFront Y f x u) := Iff.rfl
 
 /-- `x` is weakly flimsy MARO-efficient for `s : SetOrderSpec ι` on `(S, U, Y, f)`. -/
+@[expose]
 def IsWeaklyFlimsyMaroEfficient (s : SetOrderSpec ι) (S : Set X) (U : Set Ω)
     (Y : X → Ω → Set W) (f : X → Ω → W → ι → ℝ) (x : X) : Prop :=
   x ∈ S ∧ ∃ u ∈ U, ∀ x' ∈ S, x' ≠ x → ¬ s.lt (maroInnerFront Y f x' u) (maroInnerFront Y f x u)
@@ -200,6 +204,7 @@ theorem isWeaklyFlimsyMaroEfficient_iff {s : SetOrderSpec ι} {S : Set X} {U : S
         ¬ s.lt (maroInnerFront Y f x' u) (maroInnerFront Y f x u) := Iff.rfl
 
 /-- `x` is strictly highly MARO-efficient for `s : SetOrderSpec ι` on `(S, U, Y, f)`. -/
+@[expose]
 def IsStrictlyHighlyMaroEfficient (s : SetOrderSpec ι) (S : Set X) (U : Set Ω)
     (Y : X → Ω → Set W) (f : X → Ω → W → ι → ℝ) (x : X) : Prop :=
   x ∈ S ∧ ∀ u ∈ U, ∀ x' ∈ S, x' ≠ x → ¬ s.le (maroInnerFront Y f x' u) (maroInnerFront Y f x u)
@@ -218,6 +223,7 @@ theorem isStrictlyHighlyMaroEfficient_iff {s : SetOrderSpec ι} {S : Set X} {U :
         ¬ s.le (maroInnerFront Y f x' u) (maroInnerFront Y f x u) := Iff.rfl
 
 /-- `x` is weakly highly MARO-efficient for `s : SetOrderSpec ι` on `(S, U, Y, f)`. -/
+@[expose]
 def IsWeaklyHighlyMaroEfficient (s : SetOrderSpec ι) (S : Set X) (U : Set Ω)
     (Y : X → Ω → Set W) (f : X → Ω → W → ι → ℝ) (x : X) : Prop :=
   x ∈ S ∧ ∀ u ∈ U, ∀ x' ∈ S, x' ≠ x → ¬ s.lt (maroInnerFront Y f x' u) (maroInnerFront Y f x u)
@@ -236,6 +242,7 @@ theorem isWeaklyHighlyMaroEfficient_iff {s : SetOrderSpec ι} {S : Set X} {U : S
         ¬ s.lt (maroInnerFront Y f x' u) (maroInnerFront Y f x u) := Iff.rfl
 
 /-- `x` is strictly multi-scenario MARO-efficient for `s : SetOrderSpec ι` on `(S, U, Y, f)`. -/
+@[expose]
 def IsStrictlyMultiScenarioMaroEfficient (s : SetOrderSpec ι) (S : Set X) (U : Set Ω)
     (Y : X → Ω → Set W) (f : X → Ω → W → ι → ℝ) (x : X) : Prop :=
   x ∈ S ∧ ∀ x' ∈ S, x' ≠ x → ¬ SetMapLe s U (maroInnerFront Y f x') (maroInnerFront Y f x)

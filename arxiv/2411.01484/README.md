@@ -1,5 +1,7 @@
 # Optimal Control of Discrete-Time Nonlinear Systems (`arXiv:2411.01484`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Chuanzhi Lv, Xunmin Yin, Hongdan Li, and Huanshui Zhang,
 *Optimal control of discrete-time nonlinear systems*, verified under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`).
@@ -8,7 +10,7 @@ Lean 4 (`v4.36.0`) formalization of Chuanzhi Lv, Xunmin Yin, Hongdan Li, and Hua
 
 This section records a statement discrepancy observed when formalizing Chuanzhi Lv, Xunmin Yin,
 Hongdan Li, and Huanshui Zhang, *Optimal control of discrete-time nonlinear systems*
-(`T-arXiv.tex`, `arXiv:2411.01484`, dated `2025-03-31`).
+(`T-arXiv.tex`, `arXiv:2411.01484v3`, dated `2025-03-31`).
 
 ### 1. Costate time index in the auxiliary equilibrium condition (`T-arXiv.tex`, Section III-A, Eq. `(8)`, line 194)
 

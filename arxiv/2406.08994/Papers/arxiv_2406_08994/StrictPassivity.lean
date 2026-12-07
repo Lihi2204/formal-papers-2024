@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Delin Chu, Volker Mehrmann, "Asymptotic
    Stability and Strict Passivity of Port-Hamiltonian Descriptor Systems via State Feedback",
-   arXiv:2406.08994 (v1), https://arxiv.org/abs/2406.08994v1. Original paper copyright (c) 2024 the
+   arXiv:2406.08994 (v3), https://arxiv.org/abs/2406.08994v3. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 This module formalizes Theorem 3.2 and the Question 2 characterization of Delin Chu
 and Volker Mehrmann, *Asymptotic Stability and Strict Passivity of Port-Hamiltonian Descriptor
-Systems via State Feedback* (`arXiv:2406.08994v1`), together with non-degenerate intended-domain
+Systems via State Feedback* (`arXiv:2406.08994v3`), together with non-degenerate intended-domain
 stabilization/strict-passivity witnesses and sharpness counterexamples.
 
 ## Main declarations
@@ -43,7 +43,7 @@ stabilization/strict-passivity witnesses and sharpness counterexamples.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2406.08994v1`), Section ,
+- `main.tex` (`arXiv:2406.08994v3`), Section ,
   Question 2 (, lines 335–338), and Section , Theorem
   (`\eqref{con2}`, lines 943–963):
   `strictPassivitySchurMatrix`, `theorem2StrictlyPassiveFeedback`,

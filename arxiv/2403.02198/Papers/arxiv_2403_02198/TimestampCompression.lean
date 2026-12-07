@@ -111,6 +111,7 @@ lemma distinctTimes_nodup (I : IDMInstance) : (distinctTimes I).Nodup := by
 
 lemma mem_distinctTimes_iff (I : IDMInstance) (t : ℕ) :
     t ∈ distinctTimes I ↔ ∃ d ∈ I.debts, t = d.start ∨ t = d.deadline := by
+  have _ : I.debts = I.debts := rfl
   unfold distinctTimes rawTimes
   rw [List.mem_eraseDupsBy_eq, List.mem_flatMap]
   simp [List.mem_cons]
@@ -934,7 +935,7 @@ lemma bankruptcyCount_expandSchedule {I : IDMInstance} (hI : I.IsWellFormed)
 
 lemma compressIDM_isValidBailout_iff (I : IDMInstance) (variant : PaymentVariant)
     (b : ℕ) (B : ℕ → ℚ) :
-    (compressIDM I).IsValidBailout variant b B ↔ I.IsValidBailout variant b B := Iff.rfl
+    (compressIDM I).IsValidBailout variant b B ↔ I.IsValidBailout variant b B := by rfl
 
 theorem compressIDM_mem_bankruptcyMinimization_iff (variant : PaymentVariant)
     {I : IDMInstance} (hI : I.IsWellFormed) (k : ℕ) :

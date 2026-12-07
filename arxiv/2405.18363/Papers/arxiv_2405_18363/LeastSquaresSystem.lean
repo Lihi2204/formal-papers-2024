@@ -14,6 +14,7 @@ module
 
 public import PaperLib.NumericalAnalysis.LinearAlgebra.IterativeRefinement.LeastSquaresPerturbation
 public import PaperLib.NumericalAnalysis.FloatingPoint.TriangularSolve
+public import Papers.arxiv_2405_18363.HouseholderSolversFL
 
 import TauCeti.Analysis.Matrix.EuclideanLin
 import TauCeti.Analysis.Matrix.L2OpNorm
@@ -43,13 +44,17 @@ Mixed Precision Iterative Refinement Approaches for Least-Squares Problems*
 3. **Householder-QR forward error bounds
    (`Papers.arxiv_2405_18363.lsSystem_forward_error_of_opNorm_le`,
    `Papers.arxiv_2405_18363.lsSystem_forward_error_of_frobenius_le`,
-   `Papers.arxiv_2405_18363.lsSystem_step_forward_error_of_frobenius_le`)**: full column rank of
-   $A + \Delta A$, unique minimization of the perturbed correction subproblem, and explicit Wedin
-   forward error bounds under both spectral and Frobenius Householder-QR backward perturbations.
+   `Papers.arxiv_2405_18363.lsSystem_step_forward_error_of_frobenius_le`,
+   `Papers.arxiv_2405_18363.lsSystem_fl_qr_forward_error_of_exactResidual`,
+   `Papers.arxiv_2405_18363.lsSystem_fl_qr_forward_error_bound`)**: full column rank of
+   $A + \Delta A$, unique minimization of the perturbed correction subproblem, Wedin forward error
+   bounds, and concrete IEEE-style floating-point Algorithm 2.1 bounds derived directly from
+   `flResidual`, `flHouseholderLSSolve`, and `flVecAdd`.
 4. **Recognition of the true solution and the Golub–Wilkinson condition
    (`Papers.arxiv_2405_18363.GolubWilkinsonCond`,
    `Papers.arxiv_2405_18363.lsSystem_recognition_of_golubWilkinsonCond`,
    `Papers.arxiv_2405_18363.lsSystem_recognition_frobenius_of_golubWilkinsonCond`,
+   `Papers.arxiv_2405_18363.lsSystem_fl_qr_recognition_of_golubWilkinsonCond`,
    `Papers.arxiv_2405_18363.golubWilkinson_obstruction`,
    `Papers.arxiv_2405_18363.golubWilkinson_obstruction_uniform_precision`)**: compatibility and
    scaling invariance of $\kappa_2(A)^2 \|r^*\|_2 / (\|A\|_2 \|x^*\|_2) < 1$, $\mathcal{O}(u)$
@@ -76,20 +81,23 @@ Mixed Precision Iterative Refinement Approaches for Least-Squares Problems*
   `Papers.arxiv_2405_18363.lsSystemPerturbedStep_sub_trueSol_eq`.
 - `Papers.arxiv_2405_18363.lsSystem_forward_error_of_opNorm_le`,
   `Papers.arxiv_2405_18363.lsSystem_forward_error_of_frobenius_le`,
-  `Papers.arxiv_2405_18363.lsSystem_step_forward_error_of_frobenius_le`.
+  `Papers.arxiv_2405_18363.lsSystem_step_forward_error_of_frobenius_le`,
+  `Papers.arxiv_2405_18363.lsSystem_fl_qr_forward_error_of_exactResidual`,
+  `Papers.arxiv_2405_18363.lsSystem_fl_qr_forward_error_bound`.
 - `Papers.arxiv_2405_18363.GolubWilkinsonCond`,
   `Papers.arxiv_2405_18363.golubWilkinsonCond_compatible`,
   `Papers.arxiv_2405_18363.golubWilkinsonCond_smul_iff`,
   `Papers.arxiv_2405_18363.lsSystem_trueSol_update_le_of_opNorm_le`,
   `Papers.arxiv_2405_18363.lsSystem_recognition_of_golubWilkinsonCond`,
   `Papers.arxiv_2405_18363.lsSystem_recognition_frobenius_of_golubWilkinsonCond`,
+  `Papers.arxiv_2405_18363.lsSystem_fl_qr_recognition_of_golubWilkinsonCond`,
   `Papers.arxiv_2405_18363.golubWilkinson_obstruction`,
   `Papers.arxiv_2405_18363.golubWilkinson_obstruction_uniform_precision`.
 
 ## Source correspondence
 
 - `main_final.tex`:
-  - Section 1, `\label{eq:LS}` (`lines 121–144`): `Papers.arxiv_2405_18363.trueSol`,
+  - Section 1, Eq. (1) (`lines 121–144`): `Papers.arxiv_2405_18363.trueSol`,
     `Papers.arxiv_2405_18363.trueResidual`, `Papers.arxiv_2405_18363.isLeastSquaresSol_trueSol`,
     `Papers.arxiv_2405_18363.eq_trueSol_of_isLeastSquaresSol`,
     `Papers.arxiv_2405_18363.isLeastSquaresSol_iff_eq_trueSol`,
@@ -100,8 +108,7 @@ Mixed Precision Iterative Refinement Approaches for Least-Squares Problems*
     `Papers.arxiv_2405_18363.trueResidual_eq_one_sub_mul_pinv`,
     `Papers.arxiv_2405_18363.norm_sq_eq_trueSol_add_trueResidual_sq`,
     `Papers.arxiv_2405_18363.norm_le_opNorm_mul_trueSol_add_trueResidual`.
-  - Section 2, Algorithm 2.1 (`\label{alg:LS_approach}`,
-    `lines 147–178`): `Papers.arxiv_2405_18363.lsSystemResidual`,
+  - Section 2, Algorithm 2.1 (`lines 147–178`): `Papers.arxiv_2405_18363.lsSystemResidual`,
     `Papers.arxiv_2405_18363.lsSystemExactCorrection`,
     `Papers.arxiv_2405_18363.lsSystemCorrectionResidual`,
     `Papers.arxiv_2405_18363.lsSystemExactStep`,
@@ -112,17 +119,14 @@ Mixed Precision Iterative Refinement Approaches for Least-Squares Problems*
     `Papers.arxiv_2405_18363.lsSystemExactCorrection_trueSol`,
     `Papers.arxiv_2405_18363.lsSystemPerturbedCorrection`,
     `Papers.arxiv_2405_18363.lsSystemPerturbedStep`,
-    `Papers.arxiv_2405_18363.lsSystemPerturbedStep_sub_trueSol_eq`.
-  - Section 2, Equation `\label{eq:LS_forward_error_bound}` (`lines 167–176`, where the source omits
-    small dimensional and constant factors when passing from Frobenius backward error to Wedin's
-    spectral bound; both the spectral-norm formulation `ε = γ̃_{mn}` and the Frobenius-to-spectral
-    formulation `ε = √n γ̃_{mn}` are formalized here with explicit constants):
+    `Papers.arxiv_2405_18363.lsSystemPerturbedStep_sub_trueSol_eq`,
+    `Papers.arxiv_2405_18363.lsSystem_fl_qr_forward_error_of_exactResidual`,
+    `Papers.arxiv_2405_18363.lsSystem_fl_qr_forward_error_bound`.
+  - Section 2, Eq. (2) (`lines 167–176`):
     `Papers.arxiv_2405_18363.lsSystem_forward_error_of_opNorm_le`,
     `Papers.arxiv_2405_18363.lsSystem_forward_error_of_frobenius_le`,
     `Papers.arxiv_2405_18363.lsSystem_step_forward_error_of_frobenius_le`.
-  - Section 2, Equation `\label{eq:gol_wilk_condition}` (`lines 178–191`, where line 178 writes
-    `$\delta r_i = r^*$` for the correction subproblem residual
-    `$r_{\delta x_i} = r_i - A \delta x_i$` from line 176):
+  - Section 2, Eq. (3) (`lines 178–191`):
     `Papers.arxiv_2405_18363.GolubWilkinsonCond`,
     `Papers.arxiv_2405_18363.golubWilkinsonCond_of_trueResidual_eq_zero`,
     `Papers.arxiv_2405_18363.golubWilkinsonCond_compatible`,
@@ -130,12 +134,19 @@ Mixed Precision Iterative Refinement Approaches for Least-Squares Problems*
     `Papers.arxiv_2405_18363.lsSystem_trueSol_update_le_of_opNorm_le`,
     `Papers.arxiv_2405_18363.lsSystem_recognition_of_golubWilkinsonCond`,
     `Papers.arxiv_2405_18363.lsSystem_recognition_frobenius_of_golubWilkinsonCond`,
+    `Papers.arxiv_2405_18363.lsSystem_fl_qr_recognition_of_golubWilkinsonCond`,
     `Papers.arxiv_2405_18363.golubWilkinson_obstruction`,
     `Papers.arxiv_2405_18363.golubWilkinson_obstruction_uniform_precision`.
 
 ## Formalization Notes
 
-None.
+- In Eq. (2) (`main_final.tex:167–176`), passing from Householder-QR Frobenius backward error to
+  Wedin's spectral perturbation bound introduces a dimensional `√n` factor and small explicit
+  constants; both the spectral formulation (`ε = γ̃_{mn}`) and the Frobenius-to-spectral formulation
+  (`ε = √n γ̃_{mn}`), as well as concrete floating-point Algorithm 2.1 instantiations via
+  `flHouseholderLSSolve`, `flResidual`, and `flVecAdd`, are formalized here with explicit constants.
+- At `main_final.tex:178`, `δr_i = r^*` denotes the correction-subproblem residual
+  `r_{δx_i} = r_i - A δx_i` from line 176 (`lsSystemCorrectionResidual`).
 -/
 
 public section
@@ -992,5 +1003,263 @@ theorem golubWilkinson_obstruction_uniform_precision {σ K : ℝ} (hσ : 1 < σ)
   exact mul_lt_mul_of_pos_right hK_lt hu
 
 end GolubWilkinson
+
+/-! ### 5. Concrete floating-point Algorithm 2.1 bounds (`flHouseholderLSSolve`) -/
+
+section ConcreteFloatingPointAlgorithm21
+
+/-- **Concrete Householder-QR forward error bound on exact residual `r_i`**: running
+`flHouseholderLSSolve` on `lsSystemResidual A b x_i` derives the Wedin forward error bound without
+any explicit `ΔA`/`Δr` perturbation hypotheses (using Higham Theorem 20.3,
+`flHouseholderLSSolve_backward_error`). -/
+theorem lsSystem_fl_qr_forward_error_of_exactResidual {m n : ℕ} (hnm : n ≤ m)
+    {A : Matrix (Fin m) (Fin n) ℝ} (hA : Function.Injective A.mulVec)
+    (b : EuclideanSpace ℝ (Fin m)) (x_i : EuclideanSpace ℝ (Fin n))
+    (ρ : HouseholderLSSolveRound m n) {u : ℝ} (hu : 0 ≤ u)
+    (hm4 : ((m + 4 : ℕ) : ℝ) * u ≤ 1 / 8) (hmn : 304 * ((m * n : ℕ) : ℝ) * u < 1)
+    (hα : Real.sqrt n * FloatingPoint.gammaTilde 304 (m * n) u * rectCondNumber A < 1)
+    (hρ : ρ.BoundedBy u) :
+    let δx_hat : EuclideanSpace ℝ (Fin n) :=
+      WithLp.toLp 2 (flHouseholderLSSolve hnm A (lsSystemResidual A b x_i).ofLp ρ)
+    let ε := Real.sqrt n * FloatingPoint.gammaTilde 304 (m * n) u
+    ‖δx_hat - lsSystemExactCorrection A b x_i‖ ≤
+      (ε / (1 - ε * rectCondNumber A)) *
+        (2 * rectCondNumber A * ‖lsSystemExactCorrection A b x_i‖ +
+          (rectCondNumber A + rectCondNumber A ^ 2 / (1 - ε * rectCondNumber A)) *
+            (‖lsSystemCorrectionResidual A b x_i‖ / ‖A‖)) := by
+  intro δx_hat ε
+  obtain ⟨ΔA, Δr_raw, hΔA_frob, hΔr_raw, -, -, hx_eq⟩ :=
+    flHouseholderLSSolve_backward_error hnm hA (lsSystemResidual A b x_i).ofLp ρ hu hm4 hmn hα hρ
+  let Δr : EuclideanSpace ℝ (Fin m) := WithLp.toLp 2 Δr_raw
+  have hδx_eq : δx_hat = lsSystemPerturbedCorrection A b x_i ΔA Δr := by
+    rw [lsSystemPerturbedCorrection_def]
+    exact hx_eq
+  rw [hδx_eq]
+  exact (lsSystem_forward_error_of_frobenius_le hA b x_i Δr (by norm_num) hu hmn
+    hΔA_frob hΔr_raw hα).2.2
+
+/-- **Concrete floating-point Golub–Wilkinson recognition theorem**: when `GolubWilkinsonCond A b`
+holds (`trueSol A b ≠ 0`), running `flHouseholderLSSolve` on `lsSystemResidual A b (trueSol A b)`
+achieves `O(u)` relative update size `‖δx̂_i‖₂ / ‖x*‖₂` without any explicit perturbation
+hypotheses. -/
+theorem lsSystem_fl_qr_recognition_of_golubWilkinsonCond {m n : ℕ} (hnm : n ≤ m)
+    {A : Matrix (Fin m) (Fin n) ℝ} (hA : Function.Injective A.mulVec)
+    {b : EuclideanSpace ℝ (Fin m)} (hx : trueSol A b ≠ 0) (hgw : GolubWilkinsonCond A b)
+    (ρ : HouseholderLSSolveRound m n) {u : ℝ} (hu : 0 ≤ u)
+    (hm4 : ((m + 4 : ℕ) : ℝ) * u ≤ 1 / 8) (hle : 304 * ((m * n : ℕ) : ℝ) * u ≤ 1 / 2)
+    (hcond : Real.sqrt n * FloatingPoint.gammaTilde 304 (m * n) u * rectCondNumber A ≤ 1 / 2)
+    (hρ : ρ.BoundedBy u) :
+    let δx_hat : EuclideanSpace ℝ (Fin n) :=
+      WithLp.toLp 2 (flHouseholderLSSolve hnm A (lsSystemResidual A b (trueSol A b)).ofLp ρ)
+    let ε := Real.sqrt n * FloatingPoint.gammaTilde 304 (m * n) u
+    ‖δx_hat‖ / ‖trueSol A b‖ ≤ 6 * ε ∧
+      ‖δx_hat‖ / ‖trueSol A b‖ ≤ 3648 * Real.sqrt n * ((m * n : ℕ) : ℝ) * u := by
+  intro δx_hat ε
+  have hmn : 304 * ((m * n : ℕ) : ℝ) * u < 1 := by linarith only [hle]
+  have hα : ε * rectCondNumber A < 1 := by dsimp only [ε]; linarith only [hcond]
+  obtain ⟨ΔA, Δr_raw, hΔA_frob, hΔr_raw, -, -, hx_eq⟩ :=
+    flHouseholderLSSolve_backward_error hnm hA (lsSystemResidual A b (trueSol A b)).ofLp ρ
+      hu hm4 hmn hα hρ
+  let Δr : EuclideanSpace ℝ (Fin m) := WithLp.toLp 2 Δr_raw
+  have hδx_eq : δx_hat = lsSystemPerturbedCorrection A b (trueSol A b) ΔA Δr := by
+    rw [lsSystemPerturbedCorrection_def]
+    exact hx_eq
+  rw [hδx_eq]
+  obtain ⟨h1, h2⟩ := lsSystem_recognition_frobenius_of_golubWilkinsonCond hA hx hgw Δr
+    (by norm_num) hu hle hΔA_frob hΔr_raw hcond
+  refine ⟨h1, h2.trans_eq (by ring)⟩
+
+/-- **Complete concrete 3-step Algorithm 2.1 forward error bound**: computes
+`r_hat := flResidual b A x_i` at working/residual precision `u_r`,
+`δx_hat := flHouseholderLSSolve A r_hat` at working precision `u`, and
+`x_next := flVecAdd x_i δx_hat` at working precision `u`, proving the combined mixed-precision
+relative forward error bound directly from concrete floating-point operations. -/
+theorem lsSystem_fl_qr_forward_error_bound {m n : ℕ} (hn1 : 1 ≤ n) (hnm : n ≤ m)
+    {A : Matrix (Fin m) (Fin n) ℝ} (hA : Function.Injective A.mulVec)
+    {b : EuclideanSpace ℝ (Fin m)} (hx : trueSol A b ≠ 0) (x_i : EuclideanSpace ℝ (Fin n))
+    (δ_r η_r : Fin m → Fin n → ℝ) (ζ_r : Fin m → ℝ) (ρ : HouseholderLSSolveRound m n)
+    (δ_e : Fin n → ℝ) {u u_r : ℝ}
+    (hu : 0 ≤ u) (hu_half : u ≤ 1 / 2) (hur : 0 ≤ u_r) (h2n_ur : 2 * (n : ℝ) * u_r ≤ 1 / 2)
+    (hm4 : ((m + 4 : ℕ) : ℝ) * u ≤ 1 / 8) (hle : 304 * ((m * n : ℕ) : ℝ) * u ≤ 1 / 2)
+    (hcond : Real.sqrt n * FloatingPoint.gammaTilde 304 (m * n) u * rectCondNumber A ≤ 1 / 2)
+    (hρ : ρ.BoundedBy u)
+    (hδr : ∀ i j, |δ_r i j| ≤ u_r) (hηr : ∀ i j, |η_r i j| ≤ u_r) (hζr : ∀ i, |ζ_r i| ≤ u_r)
+    (hδe : ∀ i, |δ_e i| ≤ u) :
+    let r_hat : EuclideanSpace ℝ (Fin m) :=
+      WithLp.toLp 2 (FloatingPoint.flResidual b.ofLp A x_i.ofLp δ_r η_r ζ_r)
+    let δx_hat : EuclideanSpace ℝ (Fin n) :=
+      WithLp.toLp 2 (flHouseholderLSSolve hnm A r_hat.ofLp ρ)
+    let x_next : EuclideanSpace ℝ (Fin n) :=
+      WithLp.toLp 2 (FloatingPoint.flVecAdd x_i.ofLp δx_hat.ofLp δ_e)
+    let ε := Real.sqrt n * FloatingPoint.gammaTilde 304 (m * n) u
+    ‖trueSol A b - x_next‖ / ‖trueSol A b‖ ≤
+      4 * ε * rectCondNumber A * (‖trueSol A b - x_i‖ / ‖trueSol A b‖) +
+      2 * u * (‖x_next‖ / ‖trueSol A b‖) +
+      6 * ε * rectCondNumber A ^ 2 * (‖trueResidual A b‖ / (‖A‖ * ‖trueSol A b‖)) +
+      24 * (n : ℝ) ^ ((3 : ℝ) / 2) * u_r * rectCondNumber A *
+        ((‖A‖ * ‖x_i‖ + ‖b‖) / (‖A‖ * ‖trueSol A b‖)) := by
+  intro r_hat δx_hat x_next ε
+  have hAne : A ≠ 0 := fun h0 ↦ hx (by simp [h0])
+  have hA_pos : 0 < ‖A‖ := norm_pos_iff.mpr hAne
+  have hx_pos : 0 < ‖trueSol A b‖ := norm_pos_iff.mpr hx
+  have hκ_ge1 : 1 ≤ rectCondNumber A := Matrix.one_le_rectCondNumber_of_ne_zero hAne
+  have hmn : 304 * ((m * n : ℕ) : ℝ) * u < 1 := by linarith only [hle]
+  have hα : ε * rectCondNumber A < 1 := by dsimp only [ε]; linarith only [hcond]
+  have hγ304_nn : 0 ≤ FloatingPoint.gammaTilde 304 (m * n) u :=
+    FloatingPoint.gammaTilde_nonneg (by norm_num) hu hmn
+  have hε_nn : 0 ≤ ε := mul_nonneg (Real.sqrt_nonneg _) hγ304_nn
+  let f : EuclideanSpace ℝ (Fin m) := r_hat - lsSystemResidual A b x_i
+  have hf_raw := FloatingPoint.norm_sub_flResidual_le b.ofLp A x_i.ofLp δ_r η_r ζ_r hur hn1
+    (by linarith only [h2n_ur]) hδr hηr hζr
+  have hf_γ : ‖f‖ ≤ Real.sqrt n * FloatingPoint.gammaTilde 2 n u_r * (‖A‖ * ‖x_i‖ + ‖b‖) := by
+    have hneg : ‖r_hat - (b - A.toEuclideanLin x_i)‖ =
+        ‖WithLp.toLp 2 ((b.ofLp - A *ᵥ x_i.ofLp) -
+          FloatingPoint.flResidual b.ofLp A x_i.ofLp δ_r η_r ζ_r)‖ := by
+      rw [← norm_neg]; congr 1; apply WithLp.ofLp_injective 2; simp [r_hat]
+    simpa only [f, lsSystemResidual_def, hneg] using hf_raw
+  have hf : ‖f‖ ≤ 4 * (n : ℝ) ^ ((3 : ℝ) / 2) * u_r * (‖A‖ * ‖x_i‖ + ‖b‖) := by
+    have hγ2_lin : FloatingPoint.gammaTilde 2 n u_r ≤ 4 * (n : ℝ) * u_r :=
+      (FloatingPoint.gammaTilde_le_two_mul (by norm_num) hur h2n_ur).trans_eq (by ring)
+    have hn_pos : 0 < n := hn1
+    have hn32 : (n : ℝ) ^ ((3 : ℝ) / 2) = Real.sqrt n * (n : ℝ) := by
+      rw [show ((3 : ℝ) / 2) = 1 + (1 : ℝ) / 2 by norm_num,
+        Real.rpow_add (Nat.cast_pos.mpr hn_pos), Real.rpow_one, Real.sqrt_eq_rpow, mul_comm]
+    refine hf_γ.trans (mul_le_mul_of_nonneg_right ?_ (by positivity))
+    calc Real.sqrt n * FloatingPoint.gammaTilde 2 n u_r
+        ≤ Real.sqrt n * (4 * (n : ℝ) * u_r) :=
+          mul_le_mul_of_nonneg_left hγ2_lin (Real.sqrt_nonneg _)
+      _ = 4 * (Real.sqrt n * (n : ℝ)) * u_r := by ring
+      _ = 4 * (n : ℝ) ^ ((3 : ℝ) / 2) * u_r := by rw [hn32]
+  obtain ⟨ΔA, Δr_raw, hΔA_frob, hΔr_raw, -, -, hx_eq⟩ :=
+    flHouseholderLSSolve_backward_error hnm hA r_hat.ofLp ρ hu hm4 hmn hα hρ
+  let Δr : EuclideanSpace ℝ (Fin m) := WithLp.toLp 2 Δr_raw
+  have hΔA_op : ‖ΔA‖ ≤ ε * ‖A‖ := by
+    simpa only [ε, Fintype.card_fin] using
+      Matrix.l2_opNorm_le_sqrt_card_mul_of_frobenius_le hγ304_nn hΔA_frob
+  have hΔr_op : ‖Δr‖ ≤ ε * ‖r_hat‖ :=
+    hΔr_raw.trans (mul_le_mul_of_nonneg_right
+      (gammaTilde_le_sqrt_mul_gammaTilde m n (by norm_num) hu hmn) (norm_nonneg _))
+  obtain ⟨-, -, hwedin⟩ :=
+    Matrix.wedin_leastSquares_perturbation hA r_hat Δr hε_nn hΔA_op hΔr_op hα
+  have hδx_eq : δx_hat = (A + ΔA).pinv.toEuclideanLin (r_hat + Δr) := hx_eq
+  have hrhat_eq : r_hat = lsSystemResidual A b x_i + f := (add_sub_cancel _ _).symm
+  have hpinv_rhat : A.pinv.toEuclideanLin r_hat = (trueSol A b - x_i) + trueSol A f := by
+    rw [hrhat_eq, map_add, ← lsSystemExactCorrection_def,
+      lsSystemExactCorrection_eq_sub hA b x_i]
+    rfl
+  have hres_rhat : r_hat - A.toEuclideanLin (A.pinv.toEuclideanLin r_hat) =
+      trueResidual A b + trueResidual A f := by
+    change trueResidual A r_hat = trueResidual A b + trueResidual A f
+    rw [hrhat_eq, lsSystemResidual_def, trueResidual_add,
+      trueResidual_eq_one_sub_mul_pinv A (b - A.toEuclideanLin x_i), map_sub,
+      ← trueResidual_eq_one_sub_mul_pinv, ← trueResidual_eq_one_sub_mul_pinv,
+      trueResidual_toEuclideanLin, sub_zero]
+  have hpinv_f : ‖trueSol A f‖ ≤ (rectCondNumber A / ‖A‖) * ‖f‖ := by
+    rw [trueSol_def]
+    refine (norm_toEuclideanLin_le A.pinv f).trans_eq ?_
+    rw [Matrix.rectCondNumber_def, mul_div_cancel_left₀ _ hA_pos.ne']
+  have hres_f : ‖trueResidual A f‖ ≤ ‖f‖ := norm_trueResidual_le_norm A f
+  let e : EuclideanSpace ℝ (Fin n) := x_next - (x_i + δx_hat)
+  have he_raw : ‖e‖ ≤ u * ‖x_i + δx_hat‖ := by
+    simpa only [e, x_next] using FloatingPoint.norm_flVecAdd_sub_le x_i.ofLp δx_hat.ofLp δ_e hu hδe
+  have he : ‖e‖ ≤ 2 * u * ‖x_next‖ := by
+    have hsub : x_i + δx_hat = x_next - e := by dsimp only [e]; abel
+    have hle1 : ‖e‖ ≤ u * (‖x_next‖ + ‖e‖) :=
+      he_raw.trans (mul_le_mul_of_nonneg_left (hsub ▸ norm_sub_le x_next e) hu)
+    have hle2 : (1 - u) * ‖e‖ ≤ u * ‖x_next‖ := by linarith only [hle1]
+    have hle3 : (1 / 2 : ℝ) * ‖e‖ ≤ (1 - u) * ‖e‖ :=
+      mul_le_mul_of_nonneg_right (by linarith only [hu_half]) (norm_nonneg e)
+    linarith only [hle2, hle3]
+  have hx_split : trueSol A b - x_next =
+      (A.pinv.toEuclideanLin r_hat - δx_hat) - trueSol A f - e := by
+    have he' : x_next = x_i + δx_hat + e := by dsimp only [e]; abel
+    rw [he', hpinv_rhat]; abel
+  have hnorm_split : ‖trueSol A b - x_next‖ ≤
+      ‖δx_hat - A.pinv.toEuclideanLin r_hat‖ + ‖trueSol A f‖ + ‖e‖ := by
+    calc ‖trueSol A b - x_next‖
+        = ‖(A.pinv.toEuclideanLin r_hat - δx_hat) - trueSol A f - e‖ :=
+          congrArg norm hx_split
+      _ ≤ ‖(A.pinv.toEuclideanLin r_hat - δx_hat) - trueSol A f‖ + ‖e‖ := norm_sub_le _ _
+      _ ≤ ‖A.pinv.toEuclideanLin r_hat - δx_hat‖ + ‖trueSol A f‖ + ‖e‖ :=
+          add_le_add (norm_sub_le _ _) le_rfl
+      _ = ‖δx_hat - A.pinv.toEuclideanLin r_hat‖ + ‖trueSol A f‖ + ‖e‖ := by
+          rw [norm_sub_rev]
+  have hden_pos : 0 < 1 - ε * rectCondNumber A := by linarith only [hcond]
+  have hden_ge : 1 / 2 ≤ 1 - ε * rectCondNumber A := by linarith only [hcond]
+  have hfac1 : ε / (1 - ε * rectCondNumber A) ≤ 2 * ε := by
+    rw [div_le_iff₀ hden_pos]; nlinarith only [hε_nn, hden_ge]
+  have hfac2 : rectCondNumber A + rectCondNumber A ^ 2 / (1 - ε * rectCondNumber A) ≤
+      3 * rectCondNumber A ^ 2 := by
+    have hκ_le_sq : rectCondNumber A ≤ rectCondNumber A ^ 2 := by nlinarith only [hκ_ge1]
+    have hdiv_le :
+        rectCondNumber A ^ 2 / (1 - ε * rectCondNumber A) ≤ 2 * rectCondNumber A ^ 2 := by
+      rw [div_le_iff₀ hden_pos]; nlinarith only [sq_nonneg (rectCondNumber A), hden_ge]
+    linarith only [hκ_le_sq, hdiv_le]
+  have hwedin' : ‖δx_hat - A.pinv.toEuclideanLin r_hat‖ ≤
+      4 * ε * rectCondNumber A * (‖trueSol A b - x_i‖ + (rectCondNumber A / ‖A‖) * ‖f‖) +
+      6 * ε * rectCondNumber A ^ 2 * ((‖trueResidual A b‖ + ‖f‖) / ‖A‖) := by
+    have hx_b : ‖A.pinv.toEuclideanLin r_hat‖ ≤
+        ‖trueSol A b - x_i‖ + (rectCondNumber A / ‖A‖) * ‖f‖ := by
+      rw [hpinv_rhat]; exact (norm_add_le _ _).trans (add_le_add le_rfl hpinv_f)
+    have hr_b : ‖r_hat - A.toEuclideanLin (A.pinv.toEuclideanLin r_hat)‖ ≤
+        ‖trueResidual A b‖ + ‖f‖ := by
+      rw [hres_rhat]; exact (norm_add_le _ _).trans (add_le_add le_rfl hres_f)
+    have h1 : 2 * rectCondNumber A * ‖A.pinv.toEuclideanLin r_hat‖ +
+          (rectCondNumber A + rectCondNumber A ^ 2 / (1 - ε * rectCondNumber A)) *
+            (‖r_hat - A.toEuclideanLin (A.pinv.toEuclideanLin r_hat)‖ / ‖A‖) ≤
+        2 * rectCondNumber A * (‖trueSol A b - x_i‖ + (rectCondNumber A / ‖A‖) * ‖f‖) +
+          3 * rectCondNumber A ^ 2 * ((‖trueResidual A b‖ + ‖f‖) / ‖A‖) :=
+      add_le_add
+        (mul_le_mul_of_nonneg_left hx_b (by positivity))
+        (mul_le_mul hfac2 (div_le_div_of_nonneg_right hr_b hA_pos.le) (by positivity)
+          (by positivity))
+    have h2 : (ε / (1 - ε * rectCondNumber A)) *
+          (2 * rectCondNumber A * ‖A.pinv.toEuclideanLin r_hat‖ +
+            (rectCondNumber A + rectCondNumber A ^ 2 / (1 - ε * rectCondNumber A)) *
+              (‖r_hat - A.toEuclideanLin (A.pinv.toEuclideanLin r_hat)‖ / ‖A‖)) ≤
+        (2 * ε) * (2 * rectCondNumber A * (‖trueSol A b - x_i‖ + (rectCondNumber A / ‖A‖) * ‖f‖) +
+            3 * rectCondNumber A ^ 2 * ((‖trueResidual A b‖ + ‖f‖) / ‖A‖)) :=
+      mul_le_mul hfac1 h1 (by positivity) (by positivity)
+    exact ((hwedin.trans_eq' (by simp only [hδx_eq])).trans h2).trans_eq (by ring)
+  have hf_coef : (10 * ε * rectCondNumber A + 1) * (rectCondNumber A * (‖f‖ / ‖A‖)) ≤
+      6 * rectCondNumber A * (‖f‖ / ‖A‖) := by
+    have h5 : 10 * ε * rectCondNumber A + 1 ≤ 6 := by nlinarith only [hcond]
+    exact (mul_le_mul_of_nonneg_right h5
+      (by positivity : 0 ≤ rectCondNumber A * (‖f‖ / ‖A‖))).trans_eq (by ring)
+  have htot_f : ‖δx_hat - A.pinv.toEuclideanLin r_hat‖ + ‖trueSol A f‖ ≤
+      4 * ε * rectCondNumber A * ‖trueSol A b - x_i‖ +
+      6 * ε * rectCondNumber A ^ 2 * (‖trueResidual A b‖ / ‖A‖) +
+      6 * rectCondNumber A * (‖f‖ / ‖A‖) := by
+    have hrew : 4 * ε * rectCondNumber A * (‖trueSol A b - x_i‖ + (rectCondNumber A / ‖A‖) * ‖f‖) +
+          6 * ε * rectCondNumber A ^ 2 * ((‖trueResidual A b‖ + ‖f‖) / ‖A‖) +
+          (rectCondNumber A / ‖A‖) * ‖f‖ =
+        4 * ε * rectCondNumber A * ‖trueSol A b - x_i‖ +
+          6 * ε * rectCondNumber A ^ 2 * (‖trueResidual A b‖ / ‖A‖) +
+          (10 * ε * rectCondNumber A + 1) * (rectCondNumber A * (‖f‖ / ‖A‖)) := by
+      ring
+    linarith only [hwedin', hpinv_f, hrew, hf_coef]
+  have hf_term : 6 * rectCondNumber A * (‖f‖ / ‖A‖) ≤
+      24 * (n : ℝ) ^ ((3 : ℝ) / 2) * u_r * rectCondNumber A *
+        ((‖A‖ * ‖x_i‖ + ‖b‖) / ‖A‖) := by
+    have h1 := div_le_div_of_nonneg_right hf hA_pos.le
+    calc 6 * rectCondNumber A * (‖f‖ / ‖A‖)
+        ≤ 6 * rectCondNumber A * ((4 * (n : ℝ) ^ ((3 : ℝ) / 2) * u_r *
+            (‖A‖ * ‖x_i‖ + ‖b‖)) / ‖A‖) :=
+          mul_le_mul_of_nonneg_left h1 (by positivity)
+      _ = 24 * (n : ℝ) ^ ((3 : ℝ) / 2) * u_r * rectCondNumber A *
+            ((‖A‖ * ‖x_i‖ + ‖b‖) / ‖A‖) := by ring
+  have hcomb : ‖trueSol A b - x_next‖ ≤
+      4 * ε * rectCondNumber A * ‖trueSol A b - x_i‖ +
+      2 * u * ‖x_next‖ +
+      6 * ε * rectCondNumber A ^ 2 * (‖trueResidual A b‖ / ‖A‖) +
+      24 * (n : ℝ) ^ ((3 : ℝ) / 2) * u_r * rectCondNumber A * ((‖A‖ * ‖x_i‖ + ‖b‖) / ‖A‖) := by
+    linarith only [hnorm_split, htot_f, he, hf_term]
+  have hdiv := div_le_div_of_nonneg_right hcomb hx_pos.le
+  refine hdiv.trans_eq ?_
+  have hx_ne : ‖trueSol A b‖ ≠ 0 := hx_pos.ne'
+  have hA_ne_r : ‖A‖ ≠ 0 := hA_pos.ne'
+  field_simp [hx_ne, hA_ne_r]
+
+end ConcreteFloatingPointAlgorithm21
 
 end Papers.arxiv_2405_18363

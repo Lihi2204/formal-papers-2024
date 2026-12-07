@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Nithin Govindarajan, Shivkumar
    Chandrasekaran, Patrick Dewilde, "Tree Quasi-separable Matrices: A Simultaneous
    Generalization of Sequentially and Hierarchically Semiseparable Representations",
-   arXiv:2402.13381 (staged source: arXiv:2402.13381v1), https://arxiv.org/abs/2402.13381,
+   arXiv:2402.13381 (staged source: arXiv:2402.13381v2), https://arxiv.org/abs/2402.13381,
    DOI: https://doi.org/10.1137/24m1682348. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ This module formalizes the graph-theoretic, block-partitioned matrix, Hankel blo
 definitions and foundational identities for tree semi-separable (TSS) matrices from Sections 3.1–3.3
 and 4.1–4.2 of Govindarajan and Chandrasekaran, *Tree semi-separable matrices: a simultaneous
 generalization of sequentially and hierarchically semi-separable representations*
-(`arXiv:2402.13381v1`), under standard Lean axioms, using `SimpleGraph.Dart`, `SimpleGraph.IsTree`,
+(`arXiv:2402.13381v2`), under standard Lean axioms, using `SimpleGraph.Dart`, `SimpleGraph.IsTree`,
 `SimpleGraph.bridgeReachSet`, `Matrix.sigmaBlock`, and `Matrix.ofSigmaBlocks`.
 
 ## Main declarations
@@ -46,13 +46,13 @@ generalization of sequentially and hierarchically semi-separable representations
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2402.13381v1`):
+Corresponds to `main.tex` (`arXiv:2402.13381v2`):
 `\label{sec:treegraphs}`, `\label{sec:GIRStss}` (Hankel block and border
 edge definitions), and `\label{sec:universality}` (unit Hankel sets and unit Hankel blocks).
 
 ## Formalization Notes
 
-None. (Minor typographic normalizations in `arXiv:2402.13381v1` `main.tex`: a rooted leaf has
+None. (Minor typographic normalizations in `arXiv:2402.13381v2` `main.tex`: a rooted leaf has
 $\mathcal{C}(i) = \emptyset$, i.e. $\mathcal{D}(i) = \{i\}$; $\mathrm{Trans}^k_{i,j}$ has
 dimensions $\rho_{(k,i)} \times \rho_{(j,k)}$ and $\mathrm{V}^k_{i,j}$ ranges over distinct
 $i, j \in \mathcal{C}(k)$; and the unit Hankel block induced by $\mathbb{H}_{(i,j)}$ is

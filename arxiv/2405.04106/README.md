@@ -1,5 +1,7 @@
 # Counting core sets in matrix rings over finite fields (`arXiv:2405.04106`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Roswitha Rissner and Nicholas J. Werner, *"Counting core sets in matrix rings over finite fields"* (`arXiv:2405.04106`, DOI `10.1016/j.laa.2025.04.006`), under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 All declarations reside inside `namespace Papers.arxiv_2405_04106` and are re-exported by [Papers/arxiv_2405_04106.lean](Papers/arxiv_2405_04106/). Every compiled definition, lemma, proposition, theorem, corollary, table, diagram (`Figure \ref{F_2 bubble figure}`), and example in the source paper is proved in full, with two minor statement discrepancies logged, disproved, and sharply repaired in [Formalization Notes](#formalization-notes) (`Corollary \ref{SQD cor}` at `section-SQD.tex:359-363` and `Example \ref{M_2(3) example}` at `section-examples.tex:498`).
@@ -9,7 +11,7 @@ All declarations reside inside `namespace Papers.arxiv_2405_04106` and are re-ex
 - **Title**: *Counting core sets in matrix rings over finite fields*
 - **Author(s)**: Roswitha Rissner, Nicholas J. Werner
 - **Copyright**: Copyright © 2025 Roswitha Rissner, Nicholas J. Werner (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.04106 (`arXiv:2405.04106`); DOI: https://doi.org/10.1016/j.laa.2025.04.006; Linear Algebra and its Applications (Rank #116)
+- **Source**: https://arxiv.org/abs/2405.04106 (`arXiv:2405.04106v2`); DOI: https://doi.org/10.1016/j.laa.2025.04.006; Linear Algebra and its Applications (Rank #116)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

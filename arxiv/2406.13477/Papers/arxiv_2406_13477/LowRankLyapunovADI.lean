@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Jonas Schulze, Jens Saak,
 "A unifying framework for ADI-like methods for linear matrix equations and beneficial
-consequences", arXiv:2406.13477 (v1), https://arxiv.org/abs/2406.13477.
+consequences", arXiv:2406.13477 (v3), https://arxiv.org/abs/2406.13477.
 Original paper copyright (c) 2024 Jonas Schulze, Jens Saak, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -20,12 +20,12 @@ import PaperLib.Analysis.Matrix.SchurTriangular
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 
 /-!
-# Low-Rank Lyapunov ADI (`arXiv:2406.13477v1`, §4.1)
+# Low-Rank Lyapunov ADI (`arXiv:2406.13477v3`, §4.1)
 
 Formalization of the continuous-time algebraic Lyapunov equation (ALE), ADI operator splitting,
 low-rank factored residual recursion, and factored increments from Section 4
 (`\label{sec:lyapunov}`, lines 477–690) of Jonas Schulze and Jens Saak, *"A unifying framework for
-ADI-like methods for linear matrix equations and beneficial consequences"* (`arXiv:2406.13477v1`):
+ADI-like methods for linear matrix equations and beneficial consequences"* (`arXiv:2406.13477v3`):
 
 1. **Continuous-time ALE & unique solvability**: `lyapOp` and `generalizedLyapOp`, Hermitian
 preservation

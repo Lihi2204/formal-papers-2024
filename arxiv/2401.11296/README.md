@@ -1,5 +1,7 @@
 # Induced Turán Problem in Bipartite Graphs (`arXiv:2401.11296v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *"Induced Turán problem in bipartite graphs"* by Maria Axenovich and Jakob
 Zimmermann (`arXiv:2401.11296v2`, `Bipartite-Turan-2024-03-18-arxiv-revision.tex`).
 

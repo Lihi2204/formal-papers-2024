@@ -36,8 +36,8 @@ polynomials and operators for $\alpha \in [0, 1]$ (with sharpness for $\alpha < 
 
 ## Source correspondence
 - `EtaBasis19112023.tex` (`arXiv:2407.16175v1`):
-  Definition 3, Proposition 1 (`\label{pro1}`, Carnicer–García-Esnaola–Peña 1996 Prop. 2.3),
-  Proposition 2 (`\label{pro3.2}`, Eqs. `\label{11}`–`\label{12}`), Theorem 5, Theorem 6.
+  Definition 3, Proposition 1 (Carnicer–García-Esnaola–Peña 1996 Prop. 2.3),
+  Proposition 2 (Eqs. (13)–(14)), Theorem 5, Theorem 6.
 
 ## Formalization Notes
 None in Subsections 4.1–4.2.
@@ -139,7 +139,7 @@ theorem abel_summation_tailBasisSum (n : ℕ) (h : ℕ → ℝ → ℝ) (ν : �
               (ν (n + 1) - ν n) * h (n + 1) z) := by
           ring
 
-/-- **Proposition 1** (`\label{pro1}`, Carnicer–García-Esnaola–Peña 1996, Proposition 2.3):
+/-- **Proposition 1** (Carnicer–García-Esnaola–Peña 1996, Proposition 2.3):
 A system $\{h_0, \dots, h_n\}$ is monotonicity preserving on `S` if and only if
 $k_0 = \sum_{j=0}^n h_j$ is constant on `S` and $k_i = \sum_{j=i}^n h_j$ is monotone on `S`
 for every $1 \le i \le n$. -/
@@ -328,7 +328,7 @@ private lemma sum_Icc_shift_down {a b : ℕ} (ha : 1 ≤ a) (hab : a ≤ b) (f :
   refine Finset.sum_congr rfl fun r _ ↦ ?_
   simp
 
-/-- Derivative recurrence Eq. `\label{11}` for the tail sums of $\alpha$-Bernstein polynomials. -/
+/-- Derivative recurrence Eq. (13) for the tail sums of $\alpha$-Bernstein polynomials. -/
 private theorem deriv_tailBasisSum_alphaRecBasis_add_three (α : ℝ) (n i : ℕ) (hi1 : 1 ≤ i)
     (hin : i ≤ n + 3) (z : ℝ) :
     deriv (tailBasisSum (n + 3) (alphaRecBasis α (n + 3)) i) z =

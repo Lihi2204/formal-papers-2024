@@ -19,7 +19,7 @@ This module completes the soundness and completeness proof of the polynomial-tim
 ideal membership proof finder `dualDiscProveMembership` for `IMP_d(Γ)` over any finite domain
 `D : Finset ℚ` and any constraint language `Γ : Language D` closed under the dual discriminator
 polymorphism, derives Corollary 1.4 (`thm_corollary_dualdisc`), and verifies an unconditional
-non-degenerate ternary-domain witness jointly exercising Theorems 1.3 and 4.7 and Corollary 1.4.
+non-degenerate ternary-domain witness jointly exercising Theorems 1.3 and 4.6 and Corollary 1.4.
 
 ## Main results
 
@@ -379,15 +379,12 @@ private theorem buildQuadG_spec {D : Finset ℚ} {Γ : Language D}
 2. If `inp ∉ IMPd Γ d`, returns `none`. -/
 theorem dualDiscProveMembership_spec {D : Finset ℚ} {Γ : Language D}
     (hΓ : Γ.IsDualDiscriminatorClosed) (d : ℕ) (inp : IMPdInput Γ d) :
-    let C := inp.inst
-    let n := C.numVars
-    let f := inp.poly
-    let G := dualDiscGB Γ C
     (∀ cert, dualDiscProveMembership Γ d inp = some cert →
       inp ∈ IMPd Γ d ∧
-      (∀ e ∈ cert, RawPoly.WF n e.1 ∧ RawPoly.WF n e.2) ∧
-      IsGroebnerMembershipProof C (G : Set _) f (rawToCert n cert) ∧
-      IsMembershipProof C f (rawToCert n cert)) ∧
+      (∀ e ∈ cert, RawPoly.WF inp.inst.numVars e.1 ∧ RawPoly.WF inp.inst.numVars e.2) ∧
+      IsGroebnerMembershipProof inp.inst (dualDiscGB Γ inp.inst : Set _) inp.poly
+        (rawToCert inp.inst.numVars cert) ∧
+      IsMembershipProof inp.inst inp.poly (rawToCert inp.inst.numVars cert)) ∧
     (dualDiscProveMembership Γ d inp = none → inp ∉ IMPd Γ d) := by
   let C := inp.inst; let n := C.numVars; let f := inp.poly; set G := dualDiscGB Γ C
   set m := D.card; set dl := domList D; set tbl := langProjTable Γ
@@ -834,7 +831,7 @@ theorem dualDiscProveMembership_spec {D : Finset ℚ} {Γ : Language D}
         rw [hrc, (rawToMvPoly_cons_leading (hrc ▸ hremw)).2.1] at hdiv
         exact hremi hd (hrc ▸ List.mem_cons_self) g hgG hgnz hdiv
 
-/-- **Corollary 1.4** (`thm:corollary_dualdisc`, `main.tex:129–131`):
+/-- **Corollary 1.4** (`thm:corollary_dualdisc`, `main.tex:124–126`):
 If `Γ : Language D` is a constraint language over a finite domain `D : Finset ℚ` closed under the
 dual discriminator polymorphism, then for every constant degree bound `d : ℕ`:
 1. Ideal membership proofs (both Gröbner membership proofs and degree-`d` membership proofs with
@@ -907,7 +904,7 @@ end CorollaryAndSpec
 
 section NonVacuity
 
-/-- **Unconditional non-degenerate joint-hypothesis witness for Theorems 1.3 & 4.7 and
+/-- **Unconditional non-degenerate joint-hypothesis witness for Theorems 1.3 & 4.6 and
 Corollary 1.4** on the 3-element domain `ternaryDomain = {0, 1, 2}`: constructs a concrete
 `∇`-closed language `Γ` containing a non-collinear 3-element permutation `{(0,0),(1,2),(2,1)}`,
 a genuine two-fan `{(0,0),(0,1),(0,2),(1,1),(2,1)}`, and the ternary relation `exampleRel1` of

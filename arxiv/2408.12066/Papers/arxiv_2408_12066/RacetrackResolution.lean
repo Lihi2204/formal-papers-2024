@@ -16,8 +16,8 @@ public import Papers.arxiv_2408_12066.RacetrackEdgeSwaps
 # Constructive Racetrack Crossing Resolution via Vertex Sheet Swaps
 
 Formalizes the vertex black-sheet and white-sheet adjacent-crossing swaps and constructive
-crossing-resolution trace of Section IV (`\label{sec:racetrack_construction}`, Lemma
-`\ref{lem:resolving_intersection}`) in Sri Tata,
+crossing-resolution trace of Section IV.A (`main.tex:738–790`) and Lemma 10
+(`main.tex:1158–1160`) in Sri Tata,
 *Rank-$N$ Dimer Models on Surfaces* (`arXiv:2408.12066v1`), building on `PermCycles`,
 `RacetrackLoops`, and `RacetrackEdgeSwaps`:
 

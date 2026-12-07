@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thomas M. Bendall, James Kent, "SWIFT: A
    Monotonic, Flux-Form Semi-Lagrangian Tracer Transport Scheme for Flow with Large Courant
-   Numbers", arXiv:2405.20006 (v1), https://arxiv.org/abs/2405.20006v1. Original paper (c) 2024
+   Numbers", arXiv:2405.20006 (v3), https://arxiv.org/abs/2405.20006v3. Original paper (c) 2024
    Crown Copyright, Met Office, and the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -18,7 +18,7 @@ public import Papers.arxiv_2405_20006.OneDimFFSL
 
 This module formalizes the two-dimensional quadrilateral mesh operators, the two-dimensional COSMIC
 transport splitting, and the two-dimensional SWIFT density, consistent tracer, and advective tracer
-operators from Sections 2.3 and 3.1–3.3 of Bendall & Kent (`arXiv:2405.20006v1`), building directly
+operators from Sections 2.3 and 3.1–3.3 of Bendall & Kent (`arXiv:2405.20006v3`), building directly
 on `Papers.arxiv_2405_20006.OneDimFFSL`:
 
 * **2D quadrilateral mesh operators** (`divX2D`, `divY2D`, `div2D`, `ffslFluxX2D`, `ffslFluxY2D`),
@@ -68,7 +68,7 @@ All proofs use standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`
 
 ## Formalization Notes
 
-* Section 3.3, Eq. (50) (`arXiv:2405.20006v1`): the update for `\sigma^{n+1}` in advective tracer
+* Section 3.3, Eq. (50) (`arXiv:2405.20006v3`): the update for `\sigma^{n+1}` in advective tracer
   SWIFT omits the time step `\Delta t` multiplying `\nabla_y \cdot \mathcal{F}^y(\sigma, u^y, V)`.
   `swiftSigmaNext2D` restores `\Delta t`, establishing exact unit-tracer preservation and exact
   equivalence with conservative tracer SWIFT at `\rho \equiv 1`

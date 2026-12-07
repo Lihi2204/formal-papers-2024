@@ -20,13 +20,13 @@ import Mathlib.Tactic.NormNum
 /-!
 # Rank-$N$ Non-Vacuity Verifications on `torusDessin` (`g = 1`) and `cycleRibbonGraph 2` (`g = 0`)
 
-Instantiates the joint hypotheses of Theorem 2 (`det_twistedKasteleynMatrix_eq_spin_sum`), planar
-reduction (`det_twistedKasteleynMatrix_of_genus_zero_field`), and Corollary 3
+Instantiates the joint hypotheses of Theorem 3 (`det_twistedKasteleynMatrix_eq_spin_sum`), planar
+reduction (`det_twistedKasteleynMatrix_of_genus_zero_field`), and Corollary 4
 (`homologyPartitionFunc_eq_spin_sum`, `totalPartitionFunc_eq_arf_sum`,
 `sum_multiwebTrace_eq_arf_sum`) on concrete non-abelian `SL_2(ℚ)` connections over both:
 
 1. **`TauCeti.BipartiteRibbonGraph.torusDessin` (`g = 1`)**: non-commuting `SL_2(ℚ)` connection
-   `torusSL2Connection` with `det(K_η(Φ)) = 2 ≠ 0`, jointly satisfying Theorem 2 and Corollary 3.
+   `torusSL2Connection` with `det(K_η(Φ)) = 2 ≠ 0`, jointly satisfying Theorem 3 and Corollary 4.
 2. **`cycleRibbonGraph 2` (`g = 0`)**: non-commuting `SL_2(ℚ)` connection `cycle2SL2Connection`
    with monodromy `sl2Mat1 * sl2Mat2`, `det(K_η(Φ)) = 5 ≠ 0`, and planar reduction evaluating
    `∑ m, multiwebTrace m (by decide) cycle2RefDimer.ciliation Φ = 5`.
@@ -44,7 +44,7 @@ reduction (`det_twistedKasteleynMatrix_of_genus_zero_field`), and Corollary 3
 ## Source correspondence
 
 - `main.tex`, `arXiv:2408.12066v1`, Section IV
-  (Theorem `\ref{thm:dks_on_surfaces}`, planar reduction line 688, Corollary 3).
+  (Theorem 3, planar reduction line 688, Corollary 4).
 -/
 
 public section
@@ -108,7 +108,7 @@ theorem torusSL2Connection_det (e : BipartiteRibbonGraph.torusDessin.E) :
 1. `torusDessin` is connected of genus `1`.
 2. `torusSL2Connection` is a non-commuting `SL_2(ℚ)` connection (`Φ 1 * Φ 2 ≠ Φ 2 * Φ 1`).
 3. `det(twistedKasteleynMatrix ℚ torusOddSigning bIdx wIdx Φ) = 2 ≠ 0`.
-4. Theorem 2 (`det_twistedKasteleynMatrix_eq_spin_sum`) and both parts of Corollary 3
+4. Theorem 3 (`det_twistedKasteleynMatrix_eq_spin_sum`) and both parts of Corollary 4
    (`homologyPartitionFunc_eq_spin_sum`, `sum_multiwebTrace_eq_arf_sum`) hold jointly. -/
 theorem torusDessin_rankTwo_verification
     (bIdx : Fin 1 ≃ BipartiteRibbonGraph.torusDessin.B)

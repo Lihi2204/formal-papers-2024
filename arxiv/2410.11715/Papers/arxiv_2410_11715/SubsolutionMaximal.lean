@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian Rose, "Gaussian upper heat kernel
    bounds and Faber-Krahn inequalities on graphs", arXiv:2410.11715,
-   https://arxiv.org/abs/2410.11715v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2410.11715v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 This module formalizes Subsection 3.1 and the smooth positive-part ramp approximations of
 Subsection 3.2 of Christian Rose, *Gaussian upper heat kernel bounds and Faber-Krahn inequalities
-on graphs* (`arXiv:2410.11715v1`), deriving convex compositions, Keller-Rose maximal differential
+on graphs* (`arXiv:2410.11715v2`), deriving convex compositions, Keller-Rose maximal differential
 inequalities, and integrated Caccioppoli energy estimates for regularized positive parts of heat
 subsolutions on locally finite weighted graphs, together with integer-lattice counterexamples
 documenting three minor source adjustments, under standard Lean axioms.
@@ -53,13 +53,13 @@ documenting three minor source adjustments, under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2410.11715v1`), Subsection 3.1
+Corresponds to `main.tex` (`arXiv:2410.11715v2`), Subsection 3.1
 (`main.tex:837–1027`) and the smooth ramp approximation
 $(F_k)_{k \in \mathbb{N}}$ used in Subsection 3.2 (`main.tex:1049–1051`, `1102–1104`).
 
 ## Formalization Notes
 
-In `arXiv:2410.11715v1`, three hypotheses or exponents in Subsection 3.1 require minor
+In `arXiv:2410.11715v2`, three hypotheses or exponents in Subsection 3.1 require minor
 adjustments, none of which alter the constants of Subsection 3.2 or Subsection 3.3 (where the
 test functions $F_k$ are convex and satisfy $\sup_{\mathbb{R}} F_k' \le 1$, and $F_k \ge 0$):
 1. Lemma 3.1 (`main.tex:840–887`) states $F' \ge 0$ and infers in its proof (`main.tex:865`)

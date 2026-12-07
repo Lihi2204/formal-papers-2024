@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Leon Lang, Clélia de Mulatier, Rick Quax,
-   Patrick Forré, "Abstract Markov Random Fields", arXiv:2407.02134 (v1),
-   https://arxiv.org/abs/2407.02134v1, DOI: https://doi.org/10.46298/compositionality-8-1.
+   Patrick Forré, "Abstract Markov Random Fields", arXiv:2407.02134 (v3),
+   https://arxiv.org/abs/2407.02134v3, DOI: https://doi.org/10.46298/compositionality-8-1.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ Formalization of Sections 4.4 and 4.5 (`def:f_fcmi`, `def:image_of_FCMIs`,
 `rem:remark_on_generality`, `def:type_II_atoms`, `lem:atoms_image_disconnected`,
 `thm:mrf_characterization`, `cor:F_Markov_Chain_Charac`,
 `cor:information_terms_markov_chains`) of Leon Lang, Clélia de Mulatier, Rick Quax, and
-Patrick Forré, *Abstract Markov Random Fields* (`arXiv:2407.02134v1`,
+Patrick Forré, *Abstract Markov Random Fields* (`arXiv:2407.02134v3`,
 DOI `10.46298/compositionality-8-1`).
 
 ## Main declarations
@@ -48,7 +48,7 @@ DOI `10.46298/compositionality-8-1`).
 
 ## Source correspondence
 
-From `markov_random_fields.tex` (`arXiv:2407.02134v1`):
+From `markov_random_fields.tex` (`arXiv:2407.02134v3`):
 - `def:f_fcmi` (L1615–1625): `IsFFCMI`.
 - `def:image_of_FCMIs` (L1627–1636): `condPartImage`.
 - `lem:atoms_in_peculiar_set` (L1639–1667): `condPartAtomSet`, `condPartAtomSet_eq`,

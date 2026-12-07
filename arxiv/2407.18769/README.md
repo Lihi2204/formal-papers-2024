@@ -1,5 +1,7 @@
 # Numerical Discretization Methods for the Discounted Linear Quadratic Control Problem
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Zhanhao Zhang, Steen Hørsholt, and John Bagterp Jørgensen, *Numerical Discretization Methods for the Discounted Linear Quadratic Control Problem*, `arXiv:2407.18769v1` (`math.OC`, 2024-07-26).
 
 ## Formalization Notes

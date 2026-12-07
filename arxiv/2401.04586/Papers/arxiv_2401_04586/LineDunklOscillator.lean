@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: C. Quesne, "Quasi-exactly solvable
-   potentials in Wigner-Dunkl quantum mechanics", arXiv:2401.04586 (v1),
+   potentials in Wigner-Dunkl quantum mechanics", arXiv:2401.04586 (v2),
    https://arxiv.org/abs/2401.04586. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import TauCeti.MeasureTheory.Integral.OddSymmetric
 /-!
 # Exactly and Quasi-Exactly Solvable 1D Dunkl Oscillators
 
-Formalizes Section 2 of Quesne (2024), `arXiv:2401.04586v1`
+Formalizes Section 2 of Quesne (2024), `arXiv:2401.04586v2`
 (`main.tex` lines 69–168, Eqs. (1)–(3), (9)–(13)), under
 standard Lean axioms:
 * The reflection `reflection1D`, Dunkl harmonic oscillator `lineDunklOscHam` (Eq. (1)),

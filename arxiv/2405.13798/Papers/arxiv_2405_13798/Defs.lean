@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Tyler Bell, Avinash Mudireddy, Ivan
    Johnson-Eversoll, Soura Dasgupta, Raghu Mudumbai, "Slaves to the Law of Large Numbers: An
    Asymptotic Equipartition Property for Perplexity in Generative Language Models",
-   arXiv:2405.13798 (v1), https://arxiv.org/abs/2405.13798. Original paper copyright (c) 2025
+   arXiv:2405.13798 (v4), https://arxiv.org/abs/2405.13798. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,11 +24,11 @@ import Mathlib.Probability.ProbabilityMassFunction.Integrals
 import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 /-!
-# Core Definitions for Sequential Generative Language Models and Perplexity (`arXiv:2405.13798v1`)
+# Core Definitions for Sequential Generative Language Models and Perplexity (`arXiv:2405.13798v4`)
 
 Core definitions, canonical-carrier bridges, and basic API lemmas for
 *Slaves to the Law of Large Numbers: An Asymptotic Equipartition Property for Perplexity in
-Generative Language Models* (`arXiv:2405.13798v1`, `theory.tex`),
+Generative Language Models* (`arXiv:2405.13798v4`, `theory.tex`),
 verified under standard Lean axioms.
 
 ## Main declarations
@@ -52,7 +52,7 @@ verified under standard Lean axioms.
 ## Source correspondence
 
 - `theory.tex`:
-  - Sequential factorization (`\label{eq:pdffactor}`, Remark line 16): `SequentialModel.prefixPMF`,
+  - Sequential factorization (Equation (2), Remark at `theory.tex:16`): `SequentialModel.prefixPMF`,
     `SequentialModel.prefixPMF_eq_prod`, `bayes_factorization`.
   - Perplexity and log-perplexity: `SequentialModel.perplexity`,
     `SequentialModel.logPerplexity`, `SequentialModel.logb_perplexity`.
@@ -61,7 +61,7 @@ verified under standard Lean axioms.
   - Empirical entropy: `SequentialModel.empiricalEntropy`.
   - Log-deviation: `logSqSumBase2`, `logDev`,
     `SequentialModel.stringLogDev`.
-  - Auxiliary independent model (`\label{sec:informal}`, `fig:prob_tree`):
+  - Auxiliary independent model (Section 3.2, Figure 1):
     `SequentialModel.auxIndependent`.
   - Typical set: `SequentialModel.typicalSet`.
 
@@ -392,7 +392,7 @@ lemma SequentialModel.condDistAt_snoc_castSucc (M : SequentialModel 𝒴) {n : �
   rw [Fin.take_apply, hcast, Fin.snoc_castSucc]
 
 /-- Auxiliary independent generative model $M'_\mathbf{s}$ along a fixed string `s : ℕ → 𝒴`
-(`\label{sec:informal}`, `fig:prob_tree`). -/
+(Section 3.2, Figure 1). -/
 def SequentialModel.auxIndependent (M : SequentialModel 𝒴) (s : ℕ → 𝒴) :
     SequentialModel 𝒴 :=
   SequentialModel.indep fun n ↦ M.nextDist n (fun k : Fin n ↦ s k.val)
@@ -443,7 +443,7 @@ lemma SequentialModel.prefixPMF_succ (M : SequentialModel 𝒴) (n : ℕ) :
       simp [hne]
     simp [hmap]
 
-/-- Equation `\label{eq:pdffactor}`: sequential factorization of `M.prefixPMF n` into the product
+/-- Equation (2): sequential factorization of `M.prefixPMF n` into the product
 of conditional token probabilities along `y`. -/
 theorem SequentialModel.prefixPMF_eq_prod (M : SequentialModel 𝒴) (n : ℕ) (y : Fin n → 𝒴) :
     M.prefixPMF n y = ∏ k : Fin n, M.condDistAt y k (y k) := by

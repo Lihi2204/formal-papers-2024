@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John E. Gough, Nina H. Amini, "An Exact
-   Formula for Quantum Entropy Production along Quantum Trajectories", arXiv:2407.06378 (v1),
+   Formula for Quantum Entropy Production along Quantum Trajectories", arXiv:2407.06378 (v2),
    https://arxiv.org/abs/2407.06378. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -35,7 +35,7 @@ import TauCeti.Probability.BrownianMotion.QuadraticVariation
 
 Formalization of the main trajectory entropy production theorem (`thm:main`, `eq:SME`, `eq:dS`)
 and exact spectral-Hessian formulation of John E. Gough and Nina H. Amini, *An Exact Formula
-for Quantum Entropy Production along Quantum Trajectories* (`arXiv:2407.06378v1`):
+for Quantum Entropy Production along Quantum Trajectories* (`arXiv:2407.06378v2`):
 
 - **Homodyne SME & exact entropy production (`main.tex`, ll. 117–155, 174)**:
   `innovationDiffOp`, `exactEntropyProd` (always nonpositive for faithful states, reducing to

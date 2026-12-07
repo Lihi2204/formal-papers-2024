@@ -6,7 +6,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adithya Rajnarayanan, Manoj Kumar,
    Abdessamad Tridane, "Analysis of a mathematical model for malaria using data-driven
-   approach", arXiv:2409.00795 (v1), https://arxiv.org/abs/2409.00795. Original paper copyright
+   approach", arXiv:2409.00795 (v2), https://arxiv.org/abs/2409.00795. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -57,7 +57,7 @@ parameter witnesses (including the benchmark parameter set from Table 5 of the p
 
 ## Source correspondence
 
-- Source: `new1.tex` (`arXiv:2409.00795v1`), Subsection 2.2 &
+- Source: `new1.tex` (`arXiv:2409.00795v2`), Subsection 2.2 &
   Section 3.1:
   - Endemic steady state (`new1.tex:291-295`): `endemicState`, `sirSiField_endemicState`.
   - Cubic coefficients (`new1.tex:276-280`): `endemicCubicB`, `endemicCubicC`, `endemicCubicD`.

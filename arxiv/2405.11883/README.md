@@ -1,14 +1,16 @@
-# Lean 4 Formalization of `arXiv:2405.11883v1`
+# Lean 4 Formalization of `arXiv:2405.11883v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Formalization of *Asynchronous MIMO-OFDM Massive Unsourced Random Access with Codeword Collisions*
-(`arXiv:2405.11883v1`) in Lean 4 under `namespace Papers.arxiv_2405_11883`.
+(`arXiv:2405.11883v2`) in Lean 4 under `namespace Papers.arxiv_2405_11883`.
 
 ## Source & Attribution
 
 - **Title**: *Asynchronous MIMO-OFDM Massive Unsourced Random Access with Codeword Collisions*
 - **Author(s)**: Tianya Li, Yongpeng Wu, Junyuan Gao, Wenjun Zhang, Xiang-Gen Xia, Derrick Wing Kwan Ng, Chengshan Xiao
 - **Copyright**: Copyright © 2024 Tianya Li, Yongpeng Wu, Junyuan Gao, Wenjun Zhang, Xiang-Gen Xia, Derrick Wing Kwan Ng, Chengshan Xiao (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.11883 (`arXiv:2405.11883v1`); arXiv cs.IT (2024)
+- **Source**: https://arxiv.org/abs/2405.11883 (`arXiv:2405.11883v2`); arXiv cs.IT (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -19,7 +21,7 @@ Formalization of *Asynchronous MIMO-OFDM Massive Unsourced Random Access with Co
   factorizations, algorithms, propositions, remarks, mathematical figures (`pic-1`–`pic-6`),
   Bayesian Cramér–Rao bounds, error-probability derivations, computational complexity scaling
   claims, and performance metrics in Sections 2–6 and Appendices A–B of
-  `main.tex` (`arXiv:2405.11883v1`), across 13 submodules under
+  `main.tex` (`arXiv:2405.11883v2`), across 13 submodules under
   `namespace Papers.arxiv_2405_11883` with zero `sorry`s.
 - **Source discrepancies & empirical simulations**: Four local statement discrepancies identified
   during formalization (Appendix B threshold at `main.tex:687`, the false-alarm pairwise independence and
@@ -77,7 +79,7 @@ Formalization of *Asynchronous MIMO-OFDM Massive Unsourced Random Access with Co
     `compensateCodingSymbols`.
 
 The subsections below record verified statement discrepancies in the compiled source preprint
-(`main.tex`, `arXiv:2405.11883v1`: Tianya Li et al.,
+(`main.tex`, `arXiv:2405.11883v2`: Tianya Li et al.,
 *Asynchronous MIMO-OFDM Massive Unsourced Random Access with Codeword Collisions*), together with
 Lean 4 counterexample/disproof theorems under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`) and sharp repaired statements in `namespace Papers.arxiv_2405_11883`.
@@ -86,7 +88,7 @@ Lean 4 counterexample/disproof theorems under standard Lean axioms (`propext`, `
 
 ### 1. Appendix B Neyman–Pearson Log-Likelihood Threshold (Appendix B, `main.tex:687`)
 
-- **Compiled claim (`main.tex:685-687`, `arXiv:2405.11883v1`)**:
+- **Compiled claim (`main.tex:685-687`, `arXiv:2405.11883v2`)**:
   Appendix B derives the likelihood ratio
   `L(X) = (σ₀ / σ₁)^{2KM} exp(‖X‖_F² / σ²)` (`main.tex:674`) and writes
   that `L(X) ≥ γ₀` is equivalent to `‖X‖_F² ≥ γ` with
@@ -118,7 +120,7 @@ Lean 4 counterexample/disproof theorems under standard Lean axioms (`propext`, `
 
 ### 2. Section 5.2 False-Alarm Pairwise Independence & Expectation (`main.tex:486`, Section 5.2)
 
-- **Compiled claim (`main.tex:485-487`, `arXiv:2405.11883v1`)**:
+- **Compiled claim (`main.tex:485-487`, `arXiv:2405.11883v2`)**:
   Section 5.2 claims that because pairwise GB-CR² validity checks Eq. (34) (`main.tex:335`)
   satisfy `P(‖H_i - H_j‖_F² < max(‖H_i‖_F², ‖H_j‖_F²)) < δ'` (Eq. (53), `main.tex:489`) and
   "different pairs are independent of each other", the expected number of
@@ -172,7 +174,7 @@ Lean 4 counterexample/disproof theorems under standard Lean axioms (`propext`, `
 
 ### 3. Section 5.2 Missed-Detection Binomial Parameter (`main.tex:491`, Section 5.2)
 
-- **Compiled claim (`main.tex:491-494`, `arXiv:2405.11883v1`)**:
+- **Compiled claim (`main.tex:491-494`, `arXiv:2405.11883v2`)**:
   Assuming no errors in activity detection, Section 5.2 states that the number of missed-detection
   paths `L̃_md` satisfies `L̃_md ~ Binomial(K_a, δ^{T_p(T_p-1)/2})` and
   `E[L̃_md] = δ^{T_p(T_p-1)/2} K_a`, where `δ` satisfies Eq. (35) (`main.tex:340`),
@@ -217,7 +219,7 @@ Lean 4 counterexample/disproof theorems under standard Lean axioms (`propext`, `
 
 ### 4. Table 1 FSF Total Channel Uses (Table 1, `main.tex:538`, Section 6)
 
-- **Compiled claim (`main.tex:534-538`, `arXiv:2405.11883v1`)**:
+- **Compiled claim (`main.tex:534-538`, `arXiv:2405.11883v2`)**:
   For the frequency-selective fading (FSF) configuration in Table 1 (`L_p = 1024`, `T_p = 4`,
   `L_c = 2688`), the printed total channel-use count is `L_tot = 6874`.
 - **Discrepancy**:

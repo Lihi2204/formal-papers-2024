@@ -3,7 +3,7 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Sally Andria, Jacqueline Rojas, and
-Wállace Mangueira, "Maximal number of Skew lines on Fermat Surfaces", arXiv:2403.15666 (v1),
+Wállace Mangueira, "Maximal number of Skew lines on Fermat Surfaces", arXiv:2403.15666 (v2),
 https://arxiv.org/abs/2403.15666v1. Original paper copyright (c) 2024 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ Pairwise intersection and disjointness criteria among the explicit projective li
 (`s = 0, 1, 2`) on the complex Fermat surface `F_d ⊆ ℙ³(ℂ)`, together with row/column bijectivity,
 fiber cardinalities, and diagonal skew-line decompositions for the modular index maps `ψ_d` and
 `φ_{d,±}`, following Sally Andria, Jacqueline Rojas, and Wállace Mangueira, *Maximal number of Skew
-lines on Fermat Surfaces* (`arXiv:2403.15666v1`).
+lines on Fermat Surfaces* (`arXiv:2403.15666v2`).
 
 ## Main declarations
 

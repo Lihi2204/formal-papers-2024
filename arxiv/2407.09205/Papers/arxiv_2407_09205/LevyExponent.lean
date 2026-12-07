@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vitaly Makogin, Evgeny Spodarev, "A short
-   memory condition for infinitely divisible random fields", arXiv:2407.09205 (v1),
+   memory condition for infinitely divisible random fields", arXiv:2407.09205 (v2),
    https://arxiv.org/abs/2407.09205. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ Analytical properties of the Lévy–Khintchine cumulant exponent `levyExponent`
 negative-definite function inequalities, Rajput–Rosiński `Λ`-integrability of moving-average
 exponents, and regularity of the spectral scale and correlation functionals `sigmaSq`, `sigma`,
 `rho`, and `rhoTilde` for Vitalii Makogin and Evgeny Spodarev, *A short memory condition for
-infinitely divisible random fields* (`arXiv:2407.09205v1`).
+infinitely divisible random fields* (`arXiv:2407.09205v2`).
 
 All results in this module are proved under standard Lean axioms.
 
@@ -66,19 +66,19 @@ All results in this module are proved under standard Lean axioms.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2407.09205v1`):
-  * `\label{sect:ID}`, `\label{K:def*}` — `integrable_one_sub_cos_mul`,
+* `main.tex` (`arXiv:2407.09205v2`):
+  * Section 2, Lévy exponent `K` — `integrable_one_sub_cos_mul`,
     `integrable_levyJumpKernel`, `re_levyExponent_eq`, `isNegativeDefiniteFun_levyExponent`,
     `continuous_levyExponent`, `integrable_levyExponent_mul`.
-  * `\label{sect:Main}` — `sigmaSq_nonneg`, `rho_le_one`, `rhoTilde_le_one`, `continuous_rho`,
-    `measurable_rhoTilde`, `measurableSet_sublevelSet`, `measurableSet_superlevelSet`.
-  * `\label{sect:Proofs}`, `\label{lmm2}` — `lemma1_schilling`,
-    `lemma2_schilling_min`.
+  * Section 3, `σ_f`, `ρ_t`, `ρ̃_t`, and level sets — `sigmaSq_nonneg`, `rho_le_one`,
+    `rhoTilde_le_one`, `continuous_rho`, `measurable_rhoTilde`, `measurableSet_sublevelSet`,
+    `measurableSet_superlevelSet`.
+  * Section 4, Lemmas 1–2 — `lemma1_schilling`, `lemma2_schilling_min`.
 
 ## Formalization Notes
 
-* In `\label{lmm0}` (`main.tex`, lines 201–202), two minor
-  typographical errors appear when quoting Schilling–Song–Vondraček (2012):
+* In Lemma 1 (`main.tex`, Section 4, lines 201–202), two minor typographical issues appear when
+  quoting Schilling–Song–Vondraček (2012):
   1. The `-` branch of `|\psi(x) + \psi(y) - \psi(x \pm y)| \le 2\sqrt{\Re\psi(x)}\sqrt{\Re\psi(y)}`
      requires complex conjugation `\overline{\psi(y)}` (`star (ψ y)`); without conjugation, the
      continuous negative definite function `ψ x = -i x_0` on `ℝ^1` violates the `-` branch at
@@ -88,7 +88,7 @@ All results in this module are proved under standard Lean axioms.
      function `ψ x = x_0^2` on `ℝ^1` violates the duplicated-`x` literal at `x = e_0, y = 0`
      (`lemma1_schilling_re_typo_counterexample`).
   Both repaired inequalities hold in full generality in `lemma1_schilling`, and only the `+` sum
-  branches are used downstream in `\label{lmm2}` and `\label{lmm3}`.
+  branches are used downstream in Lemma 2 and Lemma 3.
 -/
 
 public section
@@ -442,7 +442,7 @@ theorem continuous_re_levyExponent (a₀ : ℝ) {b₀ : ℝ} (hb : 0 ≤ b₀) {
 
 end LevyExponent
 
-/-! ### Schilling's inequalities and errata counterexamples on `EuclideanSpace ℝ (Fin d)` -/
+/-! ### Schilling's inequalities and typo counterexamples on `EuclideanSpace ℝ (Fin d)` -/
 
 section Schilling
 

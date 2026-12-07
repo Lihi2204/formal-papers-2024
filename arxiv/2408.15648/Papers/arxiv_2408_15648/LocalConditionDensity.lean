@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Khoa D. Nguyen, Anwesh Ray, "Counting
    rational maps on $\mathbb{P}^1$ with prescribed local conditions", arXiv:2408.15648 (v5,
-   arXiv:2408.15648v5), https://arxiv.org/abs/2408.15648,
+   arXiv:2408.15648v3), https://arxiv.org/abs/2408.15648,
    DOI: https://doi.org/10.1007/s40993-026-00703-8. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -46,7 +46,7 @@ the local projective and affine densities `π(𝒮_p)` and `π(S_p)` under stand
 
 ## Source correspondence
 
-* `arXiv:2408.15648v5`, Section 3.1 (`v5_Submitted.tex:474-520`).
+* `arXiv:2408.15648v3`, Section 3.1 (`v5_Submitted.tex:474-520`).
 
 ## Formalization Notes
 

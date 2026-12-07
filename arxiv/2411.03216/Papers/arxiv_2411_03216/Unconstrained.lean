@@ -61,12 +61,16 @@ and the scaling extension to $\lambda \ge 2$.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2411.03216`, Section 3, lines 447–892):
-  `\label{prop31}`, and Subsection 3.3.
+- `main.tex` (`arXiv:2411.03216`, Section 3, lines 447–892): Proposition 2, Corollary 1, Lemma 2,
+  Proposition 3, Theorem 3.1, Lemma 3, Proposition 4, Theorem 3.2, and Subsection 3.3.
 
 ## Formalization Notes
 
-None.
+- **Nonempty multiset guard ($m \ge 1$)**: Because
+  $c(\lambda) = \frac{1}{2}(\lambda/\sqrt{m} - \lambda + 2)$ (`optConstC m lam`) divides by
+  $\sqrt{m}$, Lemmas 2–3, Propositions 3–4, Theorems 3.1–3.2 (Theorems 3–4), and the
+  Subsection 3.3 scaling equivalences carry an explicit `1 ≤ m` hypothesis matching nonempty
+  multisets $S = \{a_1, \dots, a_m\}$ in `main.tex`.
 -/
 
 public section
@@ -77,7 +81,7 @@ open Finset Matrix
 
 /-! ### Helper Expansion of the Partition Objective -/
 
-/-- Explicit block expansion `\eqref{eq:opt_for_partition3}` of the unconstrained objective at
+/-- Explicit block expansion Eq. (10) of the unconstrained objective at
 `(partitionMatrix a, partitionRhs m)` evaluated on `joinPair u v`. -/
 lemma upObjective_partitionMatrix_joinPair {m : ℕ} (a : Fin m → ℝ) (lam : ℝ)
     (u v : EuclideanSpace ℝ (Fin m)) :
@@ -88,7 +92,7 @@ lemma upObjective_partitionMatrix_joinPair {m : ℕ} (a : Fin m → ℝ) (lam : 
   rw [upObjective_def, sum_sq_residual_partitionMatrix_joinPair, l1Norm_joinPair, l2Norm_joinPair]
   simp only [l1Norm_def, l2Norm_sq_eq_sum_sq, ← Finset.sum_add_distrib]
 
-/-- Explicit expansion `\eqref{eq:unL1-L2}` of the relaxed objective `g(u, v)` with `a = 0`. -/
+/-- Explicit expansion Eq. (16) of the relaxed objective `g(u, v)` with `a = 0`. -/
 lemma upObjective_partitionMatrix_zero_joinPair {m : ℕ} (lam : ℝ)
     (u v : EuclideanSpace ℝ (Fin m)) :
     upObjective (partitionMatrix 0) (partitionRhs m) lam (joinPair u v) =
@@ -318,7 +322,7 @@ private lemma isCompact_infBox {m : ℕ} {R : ℝ} (hR : 0 ≤ R) :
 
 /-- **Proposition 2**: For any regularization parameter $\lambda > 0$, there
 exists a global minimizer $(u^*, v^*) \in \mathbb{R}^m \times \mathbb{R}^m$ of the unconstrained
-partition optimization problem `\eqref{eq:opt_for_partition3}`. -/
+partition optimization problem Eq. (10). -/
 theorem exists_minimizer_unconstrained_partition {m : ℕ} (a : Fin m → ℝ)
     {lam : ℝ} (hlam : 0 < lam) :
     ∃ uStar vStar : EuclideanSpace ℝ (Fin m),
@@ -351,7 +355,7 @@ theorem exists_minimizer_unconstrained_partition {m : ℕ} (a : Fin m → ℝ)
 
 /-- **Corollary 1**: For any regularization parameter $\lambda > 0$,
 there exists a global minimizer $(u^*, v^*) \in \mathbb{R}_{\ge 0}^m \times \mathbb{R}_{\ge 0}^m$
-of the nonnegative unconstrained partition optimization problem `\eqref{eq:opt_for_partition2}`. -/
+of the nonnegative unconstrained partition optimization problem Eq. (11). -/
 theorem exists_minimizer_nonneg_unconstrained_partition {m : ℕ} (a : Fin m → ℝ)
     {lam : ℝ} (hlam : 0 < lam) :
     ∃ uStar vStar : EuclideanSpace ℝ (Fin m),
@@ -397,7 +401,7 @@ theorem exists_minimizer_nonneg_unconstrained_partition {m : ℕ} (a : Fin m →
 /-! ### Lemma 2: Optimal Solution Set of the Nonnegative Relaxed Problem -/
 
 /-- Auxiliary one-variable coordinate objective $h(t) = \sum_{i=1}^m (t_i - 1)^2 +
-\lambda \left(\sum_{i=1}^m t_i - \sqrt{\sum_{i=1}^m t_i^2}\right)$ from `\eqref{eq:alternate}`. -/
+\lambda \left(\sum_{i=1}^m t_i - \sqrt{\sum_{i=1}^m t_i^2}\right)$ from Eq. (13). -/
 noncomputable def coordRelaxedObj {m : ℕ} (lam : ℝ) (t : EuclideanSpace ℝ (Fin m)) : ℝ :=
   (∑ i : Fin m, (t i - 1) ^ 2) +
     lam * ((∑ i : Fin m, t i) - Real.sqrt (∑ i : Fin m, t i ^ 2))
@@ -761,7 +765,7 @@ private lemma nonneg_coord_minimizer_eq_optConstC {m : ℕ} (hm : 1 ≤ m) {lam 
     _ = (lam / Real.sqrt m - lam + 2) / 2 := by field_simp
 
 /-- **Lemma 2**: For $m \ge 1$ and $\lambda \in (0, 2)$, the global
-minimum value of the nonnegative relaxed objective $g(u, v)$ in `\eqref{eq:nunL1-L2}` is
+minimum value of the nonnegative relaxed objective $g(u, v)$ in Eq. (12) is
 $g^*(\lambda)$ (`optValG m lam`), and equality holds if and only if $(u, v) \in Y^*$
 (`scaledSupportSet m lam`). -/
 theorem nonneg_unconstrained_relaxed_optimal_set_eq {m : ℕ} (hm : 1 ≤ m)
@@ -828,7 +832,7 @@ theorem nonneg_unconstrained_relaxed_optimal_set_eq {m : ℕ} (hm : 1 ≤ m)
 /-! ### Proposition 3 and Theorem 3: Reduction for `(NUP)` when $\lambda \in (0, 2)$ -/
 
 /-- Lower bound $g^*(\lambda)$ on the nonnegative partition objective
-`\eqref{eq:opt_for_partition2}` for $\lambda \in (0, 2)$. -/
+Eq. (11) for $\lambda \in (0, 2)$. -/
 lemma nonneg_unconstrained_partition_lower_bound {m : ℕ} (hm : 1 ≤ m)
     {lam : ℝ} (hlam0 : 0 < lam) (hlam2 : lam < 2) (a : Fin m → ℝ)
     {u v : EuclideanSpace ℝ (Fin m)} (hu : ∀ i : Fin m, 0 ≤ u i) (hv : ∀ i : Fin m, 0 ≤ v i) :
@@ -841,7 +845,7 @@ lemma nonneg_unconstrained_partition_lower_bound {m : ℕ} (hm : 1 ≤ m)
 
 /-- **Proposition 3**: For $m \ge 1$ and $\lambda \in (0, 2)$,
 solvability of the multiset partition instance $a \in \mathbb{R}^m$ is equivalent to the
-nonnegative optimization problem `\eqref{eq:opt_for_partition2}` achieving objective value
+nonnegative optimization problem Eq. (11) achieving objective value
 $\le g^*(\lambda)$ (equivalently $= g^*(\lambda)$). -/
 theorem nonneg_unconstrained_partition_iff {m : ℕ} (hm : 1 ≤ m)
     {lam : ℝ} (hlam0 : 0 < lam) (hlam2 : lam < 2) (a : Fin m → ℝ) :
@@ -1236,7 +1240,7 @@ private lemma unconstrained_minimizer_nonneg_of_swap {m : ℕ} (hm : 1 ≤ m)
     · exact h2.ge
 
 /-- **Lemma 3**: For $m \ge 1$ and $\lambda \in (0, 2)$, the unconstrained
-global minimum value of the relaxed objective $g(u, v)$ in `\eqref{eq:unL1-L2}` is $g^*(\lambda)$
+global minimum value of the relaxed objective $g(u, v)$ in Eq. (16) is $g^*(\lambda)$
 (`optValG m lam`), and equality holds if and only if $(u, v) \in Y^*$ (`scaledSupportSet m lam`). -/
 theorem unconstrained_relaxed_optimal_set_eq {m : ℕ} (hm : 1 ≤ m)
     {lam : ℝ} (hlam0 : 0 < lam) (hlam2 : lam < 2)
@@ -1287,7 +1291,7 @@ theorem unconstrained_relaxed_optimal_set_eq {m : ℕ} (hm : 1 ≤ m)
 /-! ### Proposition 4 and Theorem 4: Reduction for `(UP)` when $\lambda \in (0, 2)$ -/
 
 /-- Lower bound $g^*(\lambda)$ on the unconstrained partition objective
-`\eqref{eq:opt_for_partition3}` for $\lambda \in (0, 2)$. -/
+Eq. (10) for $\lambda \in (0, 2)$. -/
 lemma unconstrained_partition_lower_bound {m : ℕ} (hm : 1 ≤ m)
     {lam : ℝ} (hlam0 : 0 < lam) (hlam2 : lam < 2) (a : Fin m → ℝ)
     (u v : EuclideanSpace ℝ (Fin m)) :
@@ -1300,7 +1304,7 @@ lemma unconstrained_partition_lower_bound {m : ℕ} (hm : 1 ≤ m)
 
 /-- **Proposition 4**: For $m \ge 1$ and $\lambda \in (0, 2)$,
 solvability of the multiset partition instance $a \in \mathbb{R}^m$ is equivalent to the
-unconstrained optimization problem `\eqref{eq:opt_for_partition3}` achieving objective value
+unconstrained optimization problem Eq. (10) achieving objective value
 $\le g^*(\lambda)$ (equivalently $= g^*(\lambda)$). -/
 theorem unconstrained_partition_iff {m : ℕ} (hm : 1 ≤ m)
     {lam : ℝ} (hlam0 : 0 < lam) (hlam2 : lam < 2) (a : Fin m → ℝ) :

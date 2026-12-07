@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ingvar Ziemann, "A Vector Bernstein
    Inequality for Self-Normalized Martingales", arXiv:2412.20949 (v1, 2024-12-30),
-   https://arxiv.org/abs/2412.20949v1. Original paper copyright (c) 2024 Ingvar Ziemann, licensed
+   https://arxiv.org/abs/2412.20949v2. Original paper copyright (c) 2024 Ingvar Ziemann, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ public import TauCeti.InformationTheory.KullbackLeibler.Variational
 
 This file develops the matrix quadratic-form geometry, self-normalized martingale processes,
 conditional variance proxy, regularized quadratic completion-of-the-square identities, and the
-PAC-Bayesian deviation inequality under standard Lean axioms for arXiv:2412.20949v1.
+PAC-Bayesian deviation inequality under standard Lean axioms for arXiv:2412.20949v2.
 
 ## Main declarations
 

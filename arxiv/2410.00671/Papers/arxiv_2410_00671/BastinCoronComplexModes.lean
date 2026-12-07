@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Martin Gugat, "New Lyapunov functions for
-   systems with source terms", arXiv:2410.00671, https://arxiv.org/abs/2410.00671. Original
+   systems with source terms", arXiv:2410.00671v1, https://arxiv.org/abs/2410.00671. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Topology.MetricSpace.Contracting
 
 This module completes the spectral instability analysis of the closed-loop Bastin--Coron
 $2 \times 2$ hyperbolic balance system in Martin Gugat, *New Lyapunov functions for systems with
-source terms* (`arXiv:2410.00671`):
+source terms* (`arXiv:2410.00671v1`):
 
 - **Complex-to-real eigenmode bridge**: any nonzero root $z \in \mathbb{C}$ of the characteristic
   equation $(z + k\mathcal{M}) \exp((z - \mathcal{M}^2 / z) L) = \mathcal{M} + kz$ with
@@ -48,9 +48,9 @@ All proofs use only standard Lean axioms.
 ## Source correspondence
 
 - `main.tex`:
-  - Section 2, Proposition 1:
+  - Section 2, Proposition 1 (`main.tex:203-212`):
     `bastinCoron_non_stabilizable_of_large_source`.
-  - Section 5, Remark (Lichtner 2008, $|k| < 1$ necessary condition):
+  - Section 5, Remark 1 (`main.tex:1111-1114`, Lichtner 2008, $|k| < 1$ necessary condition):
     `bastinCoron_unstable_of_one_lt_abs`, `bastinCoron_unstable_of_abs_eq_one`,
     `bastinCoron_abs_lt_one_of_exponentiallyStable`.
 

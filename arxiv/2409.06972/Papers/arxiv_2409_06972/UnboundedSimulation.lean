@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Martin Havel, Zbyněk Křivka, Alexander
    Meduna, "How to Demonstrate Metalinearness and Regularity by Tree-Restricted General
-   Grammars", arXiv:2409.06972, https://arxiv.org/abs/2409.06972, DOI:
+   Grammars", arXiv:2409.06972v1, https://arxiv.org/abs/2409.06972, DOI:
    https://doi.org/10.4204/EPTCS.407.7. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,7 +23,7 @@ This module formalizes both the paper's unguarded construction (`paperSimGrammar
 repaired terminal-guarded context-free simulation (`unboundedSimGrammar`), together with:
 
 * `boundedLists` and `binaryRules`: finite sets of length-`≤ u` context lists over binary rules.
-* `paperSimGrammar`, `paperHom` ($\gamma$), `PaperSyncDerives`, and **Claim 3**
+* `paperSimGrammar`, `paperHom` ($\gamma$), `PaperSyncStep`, and **Claim 3**
   (`claim3_paperSim_sound`).
 * `unboundedSimGrammar` (repaired guarded context-free simulation), `SyncDerives`, and
   `SyncDerives.merge`: soundness (`unboundedSimGrammar_sound`) and completeness
@@ -101,7 +101,7 @@ context list `l` and pending right context list `r`. -/
 abbrev SimNT (T : Type u) (N : Type v) :=
   N × List (GeneralRule T N) × List (GeneralRule T N)
 
-/-- The homomorphism $\gamma : V' \to V$ from `arXiv:2409.06972` (L723–724) erasing context
+/-- The homomorphism $\gamma : V' \to V$ from `arXiv:2409.06972v1` (L723–724) erasing context
 annotations: $\gamma(A_{l|r}) = A$ and $\gamma(a) = a$. -/
 def paperHom : Symbol T (SimNT T N) → Symbol T N :=
   mapSymbolNT Prod.fst
@@ -287,10 +287,10 @@ theorem cf_derives_terminal_ind {N' : Type w} (H : GeneralGrammar T N')
 
 /-! ### Paper's unguarded construction (`paperSimGrammar`) and Claim 3 -/
 
-/-- The paper's literal unguarded context-free simulation grammar $G'$ (`arXiv:2409.06972`,
+/-- The paper's literal unguarded context-free simulation grammar $G'$ (`arXiv:2409.06972v1`,
 Section 4, L684–703). Note that rule (I) omits the terminal guard `(l = [] ∨ x = []) ∧
 (r = [] ∨ y = [])`, which breaks Claim 2 and `L(G') ⊆ L(G)`;
-see `Counterexamples.lean` and `unboundedSimGrammar` below for the repaired guarded version. -/
+see `SimCounterexamples.lean` and `unboundedSimGrammar` below for the repaired guarded version. -/
 noncomputable def paperSimGrammar (G : GeneralGrammar T N) (u : ℕ) :
     GeneralGrammar T (SimNT T N) := by
   classical
@@ -352,11 +352,9 @@ noncomputable def paperSimGrammar (G : GeneralGrammar T N) (u : ℕ) :
 
 /-- The initial symbol of `paperSimGrammar G u` is `(G.initial, [], [])`. -/
 theorem paperSimGrammar_initial (G : GeneralGrammar T N) (u : ℕ) :
-    (paperSimGrammar G u).initial = (G.initial, [], []) := by
-  classical
-  rfl
+    (paperSimGrammar G u).initial = (G.initial, [], []) := by rfl
 
-/-- Synchronized derivation steps of Claim 2 / Claim 3 (`\label{pre:GG:sup:kL}`, L787–819): each
+/-- Synchronized derivation steps of Claim 2 / Claim 3 (L787–819): each
 macro-step applies either (1) a single linear/terminating or
 branching rule from `(I)`–`(II)` of $G'$, or (2) a synchronized adjacent pair of context rules
 `A_{x|py} → C_{x|y}` and `B_{py|z} → D_{y|z}` from `(III)` corresponding to a single rule
@@ -394,7 +392,7 @@ inductive PaperSyncStep (G : GeneralGrammar T N) (u : ℕ) :
         (pre ++ [.nonterminal (A, x, p :: y), .nonterminal (B, p :: y, z)] ++ suf)
         (pre ++ [.nonterminal (C, x, y), .nonterminal (D, y, z)] ++ suf)
 
-/-- **Claim 3 (`\label{GG:sup:kL}`, L814–819):** Every synchronized derivation in $G'$
+/-- **Claim 3 (L814–819):** Every synchronized derivation in $G'$
 (`Relation.ReflTransGen (PaperSyncStep G u)`) projects via $\gamma$ (`paperHom`) to a valid
 derivation in `G`. -/
 theorem claim3_paperSim_sound {G : GeneralGrammar T N} {u : ℕ}
@@ -537,9 +535,7 @@ noncomputable def unboundedSimGrammar (G : GeneralGrammar T N) (u : ℕ) :
 
 /-- The initial symbol of `unboundedSimGrammar G u` is `(G.initial, [], [])`. -/
 theorem unboundedSimGrammar_initial (G : GeneralGrammar T N) (u : ℕ) :
-    (unboundedSimGrammar G u).initial = (G.initial, [], []) := by
-  classical
-  rfl
+    (unboundedSimGrammar G u).initial = (G.initial, [], []) := by rfl
 
 /-- Rule (I) terminating production in `paperSimGrammar G u`. -/
 theorem paperSimGrammar_rule_term {G : GeneralGrammar T N} {u : ℕ}

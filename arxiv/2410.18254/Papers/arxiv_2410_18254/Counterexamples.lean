@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad A. Alhejji, "Refining Ky Fan's
-   majorization relation with linear programming", arXiv:2410.18254 (v1),
-   https://arxiv.org/abs/2410.18254v1, DOI: https://doi.org/10.1007/s00023-025-01592-w. Original
+   majorization relation with linear programming", arXiv:2410.18254 (v3),
+   https://arxiv.org/abs/2410.18254v3, DOI: https://doi.org/10.1007/s00023-025-01592-w. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.Analysis.InnerProductSpace.KyFan
 
 Counterexamples and partial-alignment majorization relations for bipartite tensor-product sums
 from Mohammad A. Alhejji, "Refining Ky Fan's majorization relation with linear programming",
-`arXiv:2410.18254v1` (2025), formalized under standard Lean axioms.
+`arXiv:2410.18254v3` (2025), formalized under standard Lean axioms.
 
 ## Main declarations
 
@@ -40,7 +40,7 @@ from Mohammad A. Alhejji, "Refining Ky Fan's majorization relation with linear p
 
 ## Source correspondence
 
-Corresponds to `main.tex` Sections 4 and 5 (`arXiv:2410.18254v1`):
+Corresponds to `main.tex` Sections 4 and 5 (`arXiv:2410.18254v3`):
 - `ex: counter example with negative eigenvalues` (L544-547).
 - Concluding remarks one-factor alignment relation (L826-829).
 - `ex: counter example to one da` (L836-850).

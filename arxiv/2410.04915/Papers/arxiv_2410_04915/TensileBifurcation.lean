@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Milan Jirasek, Martin Horak, Emma La Malfa
    Ribolla, Chiara Bonvissuto, "Shear-flexible geometrically exact beam element based on finite
-   differences", arXiv:2410.04915 (v2), https://arxiv.org/abs/2410.04915v2, DOI:
+   differences", arXiv:2410.04915 (v3), https://arxiv.org/abs/2410.04915v3, DOI:
    https://doi.org/10.1016/j.cma.2024.117671. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -32,7 +32,7 @@ import Mathlib.Topology.Order.IntermediateValue
 Analytical and discrete theory of tensile bifurcations, critical strains, eigenmodes, and exact
 nonlinear post-critical response in planar Reissner bars under standard Lean axioms for Milan
 Jirásek, Martin Horák, Emma La Malfa Ribolla, and Chiara Bonvissuto, *Shear-flexible geometrically
-exact beam element based on finite differences* (`arXiv:2410.04915v2`, Sections 5.3–5.4 and
+exact beam element based on finite differences* (`arXiv:2410.04915v3`, Sections 5.3–5.4 and
 Appendix C.2.3).
 
 ## Main declarations (`namespace Papers.arxiv_2410_04915`)
@@ -58,12 +58,12 @@ Appendix C.2.3).
 
 ## Formalization Notes
 
-* **Appendix C.2.3, line 3490 (`arXiv:2410.04915v2`)**: The printed radical
+* **Appendix C.2.3, line 3490 (`arXiv:2410.04915v3`)**: The printed radical
   `√(1 + (1 - Γ) π^2 / (Γ s^2)) - 1` in `δz_s(ξ)` omits the factor `4`; integrating
   `δz_s' = -(1 + β P) δφ` yields `cantileverTensileZs` and the `33.3` ratio on lines 3508–3512
   (`cantileverTensile_benchmark_ratio`), while `printedCantileverTensileZs_not_solution` refutes the
   printed formula.
-* **Appendix C.2.3, lines 3532 & 3541 (`arXiv:2410.04915v2`)**: Under
+* **Appendix C.2.3, lines 3532 & 3541 (`arXiv:2410.04915v3`)**: Under
   `s = L_b / i_y` with `L_b = L / 2` (lines 3434 & 3479), the auxiliary parameter is
   `doubleClampedTensileKappa` (factor `s`, vs. `s / 2` at line 3541) and the trigonometric
   coefficient in `δz_s(ξ̃)` is `κ / (2 s^2 ε_{Rt}^{(dc)})` (`doubleClampedTensileZs`, vs.

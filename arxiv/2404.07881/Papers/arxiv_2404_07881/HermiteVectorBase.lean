@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chris Jones, Lucas Pesenti, "Fourier
-   Analysis of Iterative Algorithms", arXiv:2404.07881, https://arxiv.org/abs/2404.07881.
+   Analysis of Iterative Algorithms", arXiv:2404.07881v2, https://arxiv.org/abs/2404.07881.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Data.Fintype.Perm
 # Vector Hermite Classification of Rooted Tree Diagrams (`lem:Ztau-hermite`)
 
 Formalizes the vector part of Lemma `lem:Ztau-hermite` from Jones and Pesenti,
-*"Fourier Analysis of Iterative Algorithms"* (`arXiv:2404.07881`):
+*"Fourier Analysis of Iterative Algorithms"* (`arXiv:2404.07881v2`):
 
 - `VectorDiagram.eqInf_of_multOne_embedding`: any connected order-1 vector diagram whose
   multiplicity-1 edges are the image of a rooted tree $\tau$ under a root-preserving embedding

@@ -1,15 +1,17 @@
-# On the Area of Ordinary Hyperbolic Reduced Polygons (`arXiv:2403.11360v1`)
+# On the Area of Ordinary Hyperbolic Reduced Polygons (`arXiv:2403.11360v2`)
 
-Lean 4 formalization of Ádám Sagmeister's preprint *On the area of ordinary hyperbolic reduced polygons* (`arXiv:2403.11360v1`, `math.MG`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
-> **Scope note (Theorem 3.1 upper bound refuted)**: All sound definitions and theorems of the paper—including the strict lower bound $w < \mathrm{diam}(P)$ of Theorem 3.1, Lemmas 3.2–3.3, Theorems 4.1–4.2, Corollary 4.3, and the Introduction Theorem—are proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`). The upper diameter inequality claimed in Theorem 3.1 (`\label{thm:diameterbound}`, `main.tex:144-149`, cited from Lassak `arXiv:2401.07831`) is false for regular hyperbolic triangles of thickness $w = 4$ and is refuted under standard Lean axioms (`Papers.arxiv_2403_11360.not_theorem_3_1_upper_bound`); see `## Refuted Key Results` and `## Formalization Notes`.
+Lean 4 formalization of Ádám Sagmeister's preprint *On the area of ordinary hyperbolic reduced polygons* (`arXiv:2403.11360v2`, `math.MG`).
+
+> **Scope note (Theorem 3.1 upper bound)**: All sound definitions and theorems of the paper—including the strict lower bound $w < \mathrm{diam}(P)$ of Theorem 3.1, Lemmas 3.2–3.3, Theorems 4.1–4.2, Corollary 4.3, and the Introduction Theorem—are proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`). The upper diameter inequality claimed in Theorem 3.1 (`\label{thm:diameterbound}`, `main.tex:144-149`, cited from Lassak `arXiv:2401.07831`) is false for regular hyperbolic triangles of thickness $w = 4$ and is refuted under standard Lean axioms (`Papers.arxiv_2403_11360.not_theorem_3_1_upper_bound`); see `## Formalization Notes`.
 
 ## Source & Attribution
 
 - **Title**: *On the area of ordinary hyperbolic reduced polygons*
 - **Author(s)**: Ádám Sagmeister
 - **Copyright**: Copyright © 2024 Ádám Sagmeister (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2403.11360 (`arXiv:2403.11360v1`); arXiv math.MG (2024)
+- **Source**: https://arxiv.org/abs/2403.11360 (`arXiv:2403.11360v2`); arXiv math.MG (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -21,23 +23,17 @@ Lean 4 formalization of Ádám Sagmeister's preprint *On the area of ordinary hy
 - **Sound Main Results**: Lemmas 3.2 and 3.3, Theorem 4.1, Theorem 4.2, Corollary 4.3, and the Introduction Theorem (Theorem 1.1) do not rely on the Theorem 3.1 upper bound and are proved under standard Lean axioms using canonical `UpperHalfPlane` (`ℍ`), `TauCeti.UpperHalfPlane.CompactConvexPolygon`, and `PaperLib` hyperbolic geometry carriers.
 - **Minor Proof-Display Notes**: Several intermediate formulas in the manuscript proofs contain minor typographical slips (e.g., `main.tex` line 197 names $\angle(p_i, t_i, v_{i+(n+1)/2})$ instead of $\angle(t_i, v_i, t_{i+(n+1)/2})$ before lines 220–223 compute the latter; line 303 writes "concave" for convex before line 325 writes "$-F_w$ is strictly concave"; lines 316–320 and 402 omit factors in intermediate derivative displays; line 364 writes $g_w(x)$ for $g_w(\pi/n)$). None affect any definition or theorem statement; see `## Source correspondence` headers in the respective Lean modules.
 
-## Refuted Key Results
-
-- **Theorem 3.1 upper bound** (`\label{thm:diameterbound}`, `main.tex:144-149`, `arXiv:2403.11360v1`, citing M. Lassak `arXiv:2401.07831`): refuted under standard Lean axioms by `Papers.arxiv_2403_11360.not_theorem_3_1_upper_bound` with explicit regular hyperbolic triangle counterexample at $w = 4$ in `Papers.arxiv_2403_11360.regular_triangle_counterexample` (`Theorem3_1Refutation.lean`; see `## Formalization Notes`). Every standing and local hypothesis (`P.IsOrdinaryReduced 4`, `UpperHalfPlane.IsReduced P.carrier`, `UpperHalfPlane.minimalWidth P.carrier = 4`) is proved for this triangle via `Papers.arxiv_2403_11360.regular_triangle_isReduced` and `Papers.arxiv_2403_11360.IsRegularOddPolygon.minimalWidth_eq`. The strict lower bound $w < \mathrm{diam}(P)$ of Theorem 3.1 holds and is proved in `Papers.arxiv_2403_11360.diameter_lower_bound`.
-
-Downstream dependencies on the refuted Theorem 3.1 upper bound: None — Lemmas 3.2–3.3, Theorems 4.1–4.2, Corollary 4.3, and the Introduction Theorem (Theorem 1.1) are logically independent of the upper bound in Theorem 3.1 and are proved under standard Lean axioms.
-
 ## Formalization Notes
 
-### Theorem 3.1 upper diameter bound (`main.tex:144-149`, `arXiv:2403.11360v1`)
+### Theorem 3.1 upper diameter bound (`main.tex:144-149`, `arXiv:2403.11360v2`)
 
-In Section 3 (`\label{thm:diameterbound}`, `main.tex:144-149`, `arXiv:2403.11360v1`), citing M. Lassak (`arXiv:2401.07831`), the manuscript states that every ordinary reduced polygon $R \subset H^2$ of thickness $w$ and diameter $d$ satisfies
+In Section 3 (`\label{thm:diameterbound}`, `main.tex:144-149`, `arXiv:2403.11360v2`), citing M. Lassak (`arXiv:2401.07831`), the manuscript states that every ordinary reduced polygon $R \subset H^2$ of thickness $w$ and diameter $d$ satisfies
 $$
 w < d < \mathrm{arcosh}\!\left(\cosh w \sqrt{1 + \frac{\sqrt{2}}{2}\sinh w}\right).
 $$
 While the strict lower bound $w < d$ holds (`Papers.arxiv_2403_11360.diameter_lower_bound` / `TauCeti.UpperHalfPlane.CompactConvexPolygon.IsOrdinaryReduced.width_lt_diam`), the stated upper inequality fails for regular hyperbolic triangles of sufficiently large thickness $w$ (in particular, $w = 4$).
 
-Specifically, let $P$ be a regular hyperbolic triangle ($n = 3$) of thickness $w > 0$ (`Papers.arxiv_2403_11360.exists_isRegularOddPolygon`). Then $P$ is an ordinary reduced polygon (`P.IsOrdinaryReduced w`), a hyperbolic reduced convex body (`Papers.arxiv_2403_11360.regular_triangle_isReduced`), and has Lassak minimal width $w$ (`Papers.arxiv_2403_11360.IsRegularOddPolygon.minimalWidth_eq`). Dropping the altitude of length $w$ from vertex $v_0$ to the midpoint $t_0$ of the opposite side $[v_1, v_2]$ produces a hyperbolic right triangle with hypotenuse $d = d(v_0, v_1)$ and legs $w$ and $d/2$, giving
+Specifically, let $P$ be a regular hyperbolic triangle ($n = 3$) of thickness $w > 0$ (`Papers.arxiv_2403_11360.exists_isRegularOddPolygon`). Then $P$ is an ordinary reduced polygon (`P.IsOrdinaryReduced w`), a hyperbolic reduced convex body (`UpperHalfPlane.IsReduced P.carrier`, proved in `Papers.arxiv_2403_11360.regular_triangle_isReduced`), and has Lassak minimal width $w$ (`UpperHalfPlane.minimalWidth P.carrier = w`, proved in `Papers.arxiv_2403_11360.IsRegularOddPolygon.minimalWidth_eq`). Dropping the altitude of length $w$ from vertex $v_0$ to the midpoint $t_0$ of the opposite side $[v_1, v_2]$ produces a hyperbolic right triangle with hypotenuse $d = d(v_0, v_1)$ and legs $w$ and $d/2$, giving
 $$
 \cosh d = \cosh w \cosh\!\left(\frac{d}{2}\right)
 $$
@@ -45,7 +41,7 @@ $$
 $$
 1 + \frac{\sqrt{2}}{2}\sinh 4 < 1 + \cosh 4 \le \frac{1}{4}\cosh^2 4,
 $$
-whence $\cosh 4 \sqrt{1 + \frac{\sqrt{2}}{2}\sinh 4} \le \frac{1}{2}\cosh^2 4 < \cosh d \le \cosh(\mathrm{diam}(P))$, and consequently $\mathrm{arcosh}\!\left(\cosh 4 \sqrt{1 + \frac{\sqrt{2}}{2}\sinh 4}\right) < \mathrm{diam}(P)$. This is proved under standard Lean axioms in `Papers.arxiv_2403_11360.regular_triangle_counterexample` and `Papers.arxiv_2403_11360.not_theorem_3_1_upper_bound`.
+whence $\cosh 4 \sqrt{1 + \frac{\sqrt{2}}{2}\sinh 4} \le \frac{1}{2}\cosh^2 4 < \cosh d \le \cosh(\mathrm{diam}(P))$, and consequently $\mathrm{arcosh}\!\left(\cosh 4 \sqrt{1 + \frac{\sqrt{2}}{2}\sinh 4}\right) < \mathrm{diam}(P)$. This is proved under standard Lean axioms in `Papers.arxiv_2403_11360.regular_triangle_counterexample` and `Papers.arxiv_2403_11360.not_theorem_3_1_upper_bound` (`Theorem3_1Refutation.lean`).
 
 All other results in the paper (the lower bound of Theorem 3.1, Lemmas 3.2–3.3, Theorems 4.1–4.2, Corollary 4.3, and the Introduction Theorem) do not depend on the Theorem 3.1 upper bound (line 151 mentions Blaschke's Selection Theorem only heuristically, while Section 4 constructs regular $n$-gons directly) and are proved under standard Lean axioms.
 

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Georgii Oblapenko, Manuel Torrilhon,
-   "Entropy-conservative high-order methods for high-enthalpy gas flows", arXiv:2403.16882 (v1),
-   https://arxiv.org/abs/2403.16882v1. Original paper copyright (c) 2024 the author(s), licensed
+   "Entropy-conservative high-order methods for high-enthalpy gas flows", arXiv:2403.16882 (v2),
+   https://arxiv.org/abs/2403.16882v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -26,7 +26,7 @@ import Papers.arxiv_2403_16882.FluxProperties
 Second-order $O((\Delta T)^2)$ error bounds for uniform piecewise-linear tabulation, convergence of
 the concrete tabulated entropy-conservative numerical flux toward the exact entropy-conservative
 flux, full-range calorically perfect reduction, and concrete high-enthalpy diatomic gas
-instantiations on molecular oxygen flows (`arXiv:2403.16882v1`), proved under standard Lean axioms.
+instantiations on molecular oxygen flows (`arXiv:2403.16882v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ instantiations on molecular oxygen flows (`arXiv:2403.16882v1`), proved under st
 
 ## Source correspondence
 
-Corresponds to `sn-article.tex` (`arXiv:2403.16882v1`):
+Corresponds to `sn-article.tex` (`arXiv:2403.16882v2`):
 - Section 3.2, Section 3.3 (Remark 1, Theorem 3, lines 435–471), and
   Section 4.1.2 (`\label{fig:flux_error_iho}`, lines 685–702) together with Section 2.1: concrete
   $O((\Delta T)^2)$ convergence and full-range calorically perfect reduction of the uniform

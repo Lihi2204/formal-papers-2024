@@ -27,7 +27,7 @@ import TauCeti.Analysis.Convex.OpenSimplex
 Formalization of the non-obtuse extension of Lemma `\label{LemmaSad}` (`ConcNormals.tex`, lines
 408–412) together with the 3D simplex active-region, segment-projection, and halfspace toolkit
 for Nasonov–Panina–Siersma, *Concurrent normals problem for convex polytopes and Euclidean distance
-degree* (`arXiv:2406.01773v1`), under standard Lean axioms.
+degree* (`arXiv:2406.01773v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -41,7 +41,7 @@ degree* (`arXiv:2406.01773v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-Read against `ConcNormals.tex` (`arXiv:2406.01773v1`):
+Read against `ConcNormals.tex` (`arXiv:2406.01773v2`):
 - Lines 408–412: `edge_saddle_iff_projectsTo_of_nonobtuse`.
 
 ## Formalization Notes

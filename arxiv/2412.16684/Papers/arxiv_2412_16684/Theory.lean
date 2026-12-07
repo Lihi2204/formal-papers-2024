@@ -47,7 +47,7 @@ Corresponds to `arXiv:2412.16684v1`, Section 2 and Section 4.
 
 ## Formalization Notes
 
-Theorem 3 (`\label{thm:positive}`, `arxiv.tex:787–790`) states its positive-definiteness
+Theorem 3 (Section 4, `arxiv.tex:787–790`) states its positive-definiteness
 equivalences under only $N \ge \max\{3, S\}$. Without $2 \le m, 2 \le n$ for
 $\boldsymbol{\Sigma}_w$ and $T_S$ (or $1 \le m, 1 \le n$ for $\boldsymbol{\Sigma}_{\mathrm{diff}}$),
 those equivalences fail, as proved under standard Lean axioms in
@@ -207,6 +207,10 @@ def interleavedEquiv (S : ℕ) : Fin S × Fin 2 ≃ Fin S ⊕ Fin S where
   left_inv := fun ⟨_, b⟩ ↦ by fin_cases b <;> rfl
   right_inv := fun u ↦ by cases u <;> rfl
 
+/-- Definitional unfolding of `interleavedEquiv`. -/
+theorem interleavedEquiv_def (S : ℕ) (p : Fin S × Fin 2) :
+    interleavedEquiv S p = if p.2 = 0 then Sum.inl p.1 else Sum.inr p.1 := by rfl
+
 @[simp] theorem interleavedEquiv_zero (s : Fin S) : interleavedEquiv S (s, 0) = Sum.inl s := by rfl
 @[simp] theorem interleavedEquiv_one (s : Fin S) : interleavedEquiv S (s, 1) = Sum.inr s := by rfl
 @[simp] theorem interleavedEquiv_symm_inl (s : Fin S) :
@@ -321,8 +325,9 @@ theorem theorem2_orthogonal_decomposition {m n : ℕ} (hmn : m + n = N) (hN : 4 
     (σ : Equiv.Perm (Fin N)) :
     matesTestStat N m n W σ =
       mahalanobisForm (multiViewCovW N m n W) (multiViewCenteredW N m n W σ) +
-        mahalanobisForm (multiViewCovDiff N m n W) (multiViewCenteredDiff N m n W σ) :=
-  multiViewTestStat_eq_add_mahalanobisForm_of_posDef hmn hN hPos σ
+        mahalanobisForm (multiViewCovDiff N m n W) (multiViewCenteredDiff N m n W σ) := by
+  rw [matesTestStat_def]
+  exact multiViewTestStat_eq_add_mahalanobisForm_of_posDef hmn hN hPos σ
 
 /-- Single-view ($S = 1$) squared-standardized decomposition
 $T_1 = (Z_w^{(1)})^2 + (Z_{\mathrm{diff}}^{(1)})^2$. -/
@@ -334,8 +339,9 @@ theorem theorem2_single_view_decomposition {m n : ℕ} (hmn : m + n = N) (hN : 4
       (graphStatW N m n (W 0) σ - graphMeanW N m n (W 0)) ^ 2 /
           graphCovWW N m n (W 0) (W 0) +
         (graphStatDiff m (W 0) σ - graphMeanDiff N m n (W 0)) ^ 2 /
-          graphCovDiff N m n (W 0) (W 0) :=
-  multiViewTestStat_fin_one_eq_add_sq hmn hN W (iff_of_true hW0 hDiff0) σ
+          graphCovDiff N m n (W 0) (W 0) := by
+  rw [matesTestStat_def]
+  exact multiViewTestStat_fin_one_eq_add_sq hmn hN W (iff_of_true hW0 hDiff0) σ
 
 end Theorem2
 
@@ -412,6 +418,11 @@ section NonVacuityWitness
 def singleEdgeGraphFin4 : Matrix (Fin 4) (Fin 4) ℝ :=
   Matrix.of fun i j : Fin 4 ↦ if (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 0) then 1 else 0
 
+/-- Definitional unfolding of `singleEdgeGraphFin4`. -/
+theorem singleEdgeGraphFin4_def :
+    singleEdgeGraphFin4 =
+      Matrix.of fun i j : Fin 4 ↦ if (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 0) then 1 else 0 := by rfl
+
 /-- `singleEdgeGraphFin4` is symmetric. -/
 theorem isSymm_singleEdgeGraphFin4 : singleEdgeGraphFin4.IsSymm := by
   ext i j; fin_cases i <;> fin_cases j <;> rfl
@@ -465,7 +476,9 @@ theorem mates_nonvacuity_witness_fin4 :
     (theorem3_posDef_covDiff_iff (by rfl) (by decide) (by decide) W).mpr hLI_diff
   have hPosS : (multiViewCovMatrix 4 2 2 W).PosDef :=
     (posDef_multiViewCovMatrix_iff (by rfl) (by decide) W).mpr ⟨hPosW, hPosDiff⟩
-  refine ⟨hPosW, hPosDiff, hPosS, mahalanobisForm_pos_of_ne_zero hPosS fun hv ↦ ?_⟩
+  refine ⟨hPosW, hPosDiff, hPosS, ?_⟩
+  rw [matesTestStat_def, multiViewTestStat_def]
+  refine mahalanobisForm_pos_of_ne_zero hPosS fun hv ↦ ?_
   have hv0 : multiViewCenteredVec 4 2 2 W 1 (Sum.inl 0) = 0 := by rw [hv]; rfl
   rw [multiViewCenteredVec_inl] at hv0
   have hUx : graphStatX 2 singleEdgeGraphFin4 1 = 2 := by
@@ -482,13 +495,25 @@ theorem mates_nonvacuity_witness_fin4 :
 def twoViewSampleX : Fin 3 → Fin 1 → ℝ :=
   fun i _ ↦ match i with | 0 => -2 | 1 => 0 | 2 => 2
 
+/-- Definitional unfolding of `twoViewSampleX`. -/
+theorem twoViewSampleX_def :
+    twoViewSampleX = fun i (_ : Fin 1) ↦ match i with | 0 => -2 | 1 => 0 | 2 => 2 := by rfl
+
 /-- Second Euclidean sample $\mathbf{Y} = (1, 3, 4)$ of size $n = 3$ in $\mathbb{R}^1$. -/
 def twoViewSampleY : Fin 3 → Fin 1 → ℝ :=
   fun i _ ↦ match i with | 0 => 1 | 1 => 3 | 2 => 4
 
+/-- Definitional unfolding of `twoViewSampleY`. -/
+theorem twoViewSampleY_def :
+    twoViewSampleY = fun i (_ : Fin 1) ↦ match i with | 0 => 1 | 1 => 3 | 2 => 4 := by rfl
+
 /-- Pooled sample $\mathbf{Z} = (-2, 0, 2, 1, 3, 4)$ of size $N = 6$ in $\mathbb{R}^1$. -/
 def twoViewPooledZ : Fin 6 → Fin 1 → ℝ :=
   pooledSample (by rfl : 3 + 3 = 6) twoViewSampleX twoViewSampleY
+
+/-- Definitional unfolding of `twoViewPooledZ`. -/
+theorem twoViewPooledZ_def :
+    twoViewPooledZ = pooledSample (by rfl : 3 + 3 = 6) twoViewSampleX twoViewSampleY := by rfl
 
 /-- Two-view ($S = 2$) similarity weight matrices on `twoViewPooledZ` built from first- and
 second-moment Manhattan dissimilarities on their $2$-NNG graphs (`kNNGAdjacency 2`). -/
@@ -496,11 +521,18 @@ def twoViewWeights (s : Fin 2) : Matrix (Fin 6) (Fin 6) ℝ :=
   let D := momentManhattanDissimilarity (s.val + 1) twoViewPooledZ
   similarityWeights D (kNNGAdjacency 2 D)
 
+/-- Definitional unfolding of `twoViewWeights`. -/
+theorem twoViewWeights_def (s : Fin 2) :
+    twoViewWeights s =
+      let D := momentManhattanDissimilarity (s.val + 1) twoViewPooledZ
+      similarityWeights D (kNNGAdjacency 2 D) := by rfl
+
 private def twoViewZInt : Fin 6 → ℤ :=
   fun i ↦ match i with | 0 => -2 | 1 => 0 | 2 => 2 | 3 => 1 | 4 => 3 | 5 => 4
 
 private lemma twoViewPooledZ_eq (i : Fin 6) : twoViewPooledZ i 0 = (twoViewZInt i : ℝ) := by
-  fin_cases i <;> simp [twoViewPooledZ, twoViewSampleX, twoViewSampleY, twoViewZInt]
+  fin_cases i <;>
+    simp [twoViewPooledZ_def, twoViewSampleX_def, twoViewSampleY_def, twoViewZInt]
 
 private def twoViewDInt (s : ℕ) (i j : Fin 6) : ℤ :=
   |(twoViewZInt i) ^ s - (twoViewZInt j) ^ s|
@@ -638,7 +670,9 @@ theorem mates_two_view_euclidean_witness_fin6 :
     (theorem3_posDef_covDiff_iff (by rfl) (by decide) (by decide) twoViewWeights).mpr hLI_diff
   have hPosS : (multiViewCovMatrix 6 3 3 twoViewWeights).PosDef :=
     (posDef_multiViewCovMatrix_iff (by rfl) (by decide) twoViewWeights).mpr ⟨hPosW, hPosDiff⟩
-  refine ⟨hPosW, hPosDiff, hPosS, mahalanobisForm_pos_of_ne_zero hPosS fun hv ↦ ?_⟩
+  refine ⟨hPosW, hPosDiff, hPosS, ?_⟩
+  rw [matesTestStat_def, multiViewTestStat_def]
+  refine mahalanobisForm_pos_of_ne_zero hPosS fun hv ↦ ?_
   have hv0 : multiViewCenteredVec 6 3 3 twoViewWeights 1 (Sum.inl 0) = 0 := by rw [hv]; rfl
   rw [multiViewCenteredVec_inl] at hv0
   have hUx : graphStatX 3 (twoViewWeights 0) 1 = 8 := by
@@ -703,7 +737,7 @@ theorem graphDoubleCenteredMatrix_fin_three_eq_zero (A : Matrix (Fin 3) (Fin 3) 
     ring
 
 /-- Counterexample to the unamended $N \ge \max\{3, S\}$ statement of Theorem 3
-(`\label{thm:positive}`, `arxiv.tex:787–790`) with nonempty samples $m = 1, n = 3$ and $N = 4$:
+(Section 4, `arxiv.tex:787–790`) with nonempty samples $m = 1, n = 3$ and $N = 4$:
 `singleEdgeGraphFin4` is symmetric, hollow, and nonnegative, and has linearly independent
 $\widehat{\mathbf{W}}^{(0)}$ and $\mathbf{W}_v^{(0)}$, yet $\boldsymbol{\Sigma}_w = \mathbf{0}$ and
 neither $\boldsymbol{\Sigma}_w$ nor $\boldsymbol{\Sigma}_S$ is positive definite. -/
@@ -734,7 +768,7 @@ theorem theorem3_counterexample_m1_n3_fin4 :
     simp [multiViewCovMatrix_def, graphCovXX_def] at hd
 
 /-- Counterexample to the unamended $N \ge \max\{3, S\}$ statement of Theorem 3
-(`\label{thm:positive}`, `arxiv.tex:787–790`) at $N = 3, m = 0, n = 3$: `singleEdgeGraphFin3` is
+(Section 4, `arxiv.tex:787–790`) at $N = 3, m = 0, n = 3$: `singleEdgeGraphFin3` is
 symmetric, hollow, and nonnegative with linearly independent $\mathbf{W}_v^{(0)}$, yet
 $\boldsymbol{\Sigma}_{\mathrm{diff}} = \mathbf{0}$ and neither $\boldsymbol{\Sigma}_{\mathrm{diff}}$
 nor $\boldsymbol{\Sigma}_S$ is positive definite. -/

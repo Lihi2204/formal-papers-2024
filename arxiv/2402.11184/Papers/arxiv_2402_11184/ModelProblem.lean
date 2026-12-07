@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Owe Axelsson, Dovod Khojasteh Slakuyeh, "A
    modified version of the PRESB preconditioner for a class of non-Hermitian complex systems of
-   linear equations", arXiv:2402.11184 (v1), https://arxiv.org/abs/2402.11184v1. Public domain
+   linear equations", arXiv:2402.11184 (v2), https://arxiv.org/abs/2402.11184v2. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -24,7 +24,7 @@ import TauCeti.LinearAlgebra.Matrix.OfReal
 /-!
 # Time-Harmonic Parabolic Optimal Control Model Problem and MPRESB Spectral Analysis
 
-Formalization of Section 3 of Axelsson and Salkuyeh (`arXiv:2402.11184v1`),
+Formalization of Section 3 of Axelsson and Salkuyeh (`arXiv:2402.11184v2`),
 covering the continuous time-harmonic optimal control cost functional, the discrete `2 × 2` block
 KKT optimality system, the MPRESB and PRESB preconditioners, the spectral clustering theorem for
 `R⁻¹ Q` together with the sign-correction erratum for negative frequencies `ω < 0`, and the

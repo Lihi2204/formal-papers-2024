@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrei D. Polyanin, Nikolay A. Kudryashov,
    "Exact solutions and reductions of nonlinear Schr\"odinger equations with delay",
-   arXiv:2411.19349 (v1), https://arxiv.org/abs/2411.19349v1. Original paper copyright (c) 2024
+   arXiv:2411.19349 (v2), https://arxiv.org/abs/2411.19349v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -16,10 +16,10 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 /-!
-# Counterexamples for Compiled Source Discrepancies in `arXiv:2411.19349v1`
+# Counterexamples for Compiled Source Discrepancies in `arXiv:2411.19349v2`
 
 This module formalizes concrete counterexamples on genuine carriers for the four mathematical
-discrepancies in `main.tex` (`arXiv:2411.19349v1`) documented in
+discrepancies in `main.tex` (`arXiv:2411.19349v2`) documented in
 `README.md#formalization-notes`:
 
 1. **Erratum 1 (`Section 3.4, 2°`)**: `r(z) = β_n |sin(σ_n z + C_4)|` is not
@@ -50,7 +50,7 @@ discrepancies in `main.tex` (`arXiv:2411.19349v1`) documented in
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2411.19349v1`), Section 3.4 (`2°`, line 546), Section 5.1 (`3°`, lines
+- `main.tex` (`arXiv:2411.19349v2`), Section 3.4 (`2°`, line 546), Section 5.1 (`3°`, lines
   698–700; `6°`,
   lines 800–805), and Section 5.2 (`2°`, lines 853–854).
 

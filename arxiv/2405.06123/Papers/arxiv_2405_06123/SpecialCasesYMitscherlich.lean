@@ -28,8 +28,7 @@ import TauCeti.Analysis.SpecialFunctions.Exp.Limits
 # Section 7 Case (II): Mitscherlich Growth Model for `Y(t)` (`arXiv:2405.06123v1`)
 
 This module formalizes Section 7 Case (II) and the corresponding rows of Table 4
-(`\label{tab:Tabella11}`) in Di Crescenzo and Paraggio (`arXiv:2405.06123v1`) under standard
-Lean axioms:
+in Di Crescenzo and Paraggio (`arXiv:2405.06123v1`) under standard Lean axioms:
 
 1. **Inactivity Rate and Cumulative Intensity**:
    `mitscherlichInact`, `mitscherlichCumInact`, continuity on `[0, ∞)`, strict positivity, and
@@ -51,8 +50,8 @@ Lean axioms:
 
 ## Source correspondence
 
-* `Paper-MMAS-arXiv.tex`, Section 7 (`\label{Sec:special-cases}`),
-  Case (II) and Table 4 (`\label{tab:Tabella11}`, L1207–L1256).
+* `Paper-MMAS-arXiv.tex`, Section 7,
+  Case (II) and Table 4 (L1207–L1256).
 
 ## Formalization notes
 

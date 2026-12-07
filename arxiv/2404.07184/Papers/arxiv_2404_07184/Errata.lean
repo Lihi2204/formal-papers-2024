@@ -51,7 +51,7 @@ Section 2, Example 2 of Cooperband, McRobie, Millar, and Schulze, *Homology of M
 * See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_07184
 

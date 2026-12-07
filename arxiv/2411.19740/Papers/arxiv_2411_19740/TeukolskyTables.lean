@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marica Minucci, Rodrigo Panosso Macedo,
    "The Confluent Heun functions in Black Hole Perturbation Theory: a spacetime interpretation",
-   arXiv:2411.19740 (v1), https://arxiv.org/abs/2411.19740v1, DOI:
+   arXiv:2411.19740 (v3), https://arxiv.org/abs/2411.19740v3, DOI:
    https://doi.org/10.1007/s10714-025-03364-7. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,7 +23,7 @@ import Mathlib.Tactic.LinearCombination
 # Boyer–Lindquist Characteristic Exponents and Confluent Heun Tables 1 and 2
 
 This module formalizes the second half of Section 3.2 of Minucci and Panosso Macedo (2024,
-`arXiv:2411.19740v1`, `HypHeunC.tex` `L587–L807`), covering:
+`arXiv:2411.19740v3`, `HypHeunC.tex` `L587–L807`), covering:
 - The Boyer–Lindquist characteristic exponents `ϱ_{C_f}, ϱ_{C_p}, ϱ_{H_p}, ϱ_{H_f}, ς^±, η^±`
   and boundary mode classes `in`, `out`, `up`, `down`.
 - The eight homotopic transformations `(μ_c^±, μ_h^±, ν^±)` on `z(r) = (r - r_c) / (r_h - r_c)`.

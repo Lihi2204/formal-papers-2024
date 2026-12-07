@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Section 3.3 (`\ref{thm:sym}`, `main.tex` lines 459–501) of Sam Adriaensen
 and Zsuzsa Weiner, *"Points below a parabola in affine planes of prime order"*
-(`arXiv:2411.19202v1`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+(`arXiv:2411.19202v2`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - Canonical embedding `embedAG2Point` and `embedAG2Set` of `AG(2, p)` into
   `PG(2, p) = ℙ (ZMod p) (Fin 3 → ZMod p)`, direction points `dirPoint` on the line at infinity

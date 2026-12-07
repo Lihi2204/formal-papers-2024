@@ -665,25 +665,28 @@ theorem gf2RREFPivots_spec (n : ℕ) (eqs : List BVRow) (heqs : ∀ e ∈ eqs, e
   cases hw
   exact ⟨hpiv, hcard pivots hpiv, fun x ↦ (hiff x).trans (by simp [SatisfiesPivots])⟩
 
+/-- Partial assignment extension used in `IsRREFPivotTable.extendFree`. -/
+abbrev extendFreeAssign {n : ℕ} (pivots : List (ℕ × BVRow)) (y : Fin n → Bool)
+    (i : ℕ) : Bool :=
+  match pivots.find? (fun pr ↦ decide (pr.1 = i)) with
+  | none => if h : i < n then y ⟨i, h⟩ else false
+  | some pr =>
+      xor pr.2.2 (evalBits pr.2.1 (fun j ↦ if h : j < n then y ⟨j, h⟩ else false))
+
 /-- Every partial assignment on the non-pivot (free) variables of an RREF pivot table extends to a
 unique assignment `x : Fin n → Bool` satisfying all pivot equations. -/
 theorem IsRREFPivotTable.extendFree {n : ℕ} {pivots : List (ℕ × BVRow)}
     (hpiv : IsRREFPivotTable n pivots) (y : Fin n → Bool) :
-    let x : ℕ → Bool := fun i ↦
-      match pivots.find? (fun pr ↦ decide (pr.1 = i)) with
-      | none => if h : i < n then y ⟨i, h⟩ else false
-      | some pr =>
-          xor pr.2.2 (evalBits pr.2.1 (fun j ↦ if h : j < n then y ⟨j, h⟩ else false))
-    SatisfiesPivots pivots x ∧
-      ∀ j : Fin n, j.val ∉ pivots.map Prod.fst → x j.val = y j := by
-  intro x
+    SatisfiesPivots pivots (extendFreeAssign pivots y) ∧
+      ∀ j : Fin n, j.val ∉ pivots.map Prod.fst → extendFreeAssign pivots y j.val = y j := by
+  let x : ℕ → Bool := extendFreeAssign pivots y
   have hfree : ∀ j : Fin n, j.val ∉ pivots.map Prod.fst → x j.val = y j := by
     intro j hj
     have hnone : pivots.find? (fun pr ↦ decide (pr.1 = j.val)) = none :=
       List.find?_eq_none.2 fun pr hpr ↦ by
         simp only [decide_eq_true_eq]
         exact fun h ↦ hj (h ▸ List.mem_map_of_mem hpr)
-    simp [x, hnone, j.2]
+    simp [x, extendFreeAssign, hnone, j.2]
   have hfind_uniq : ∀ (l : List (ℕ × BVRow)), l.Pairwise (fun a b ↦ a.1 ≠ b.1) →
       ∀ pr ∈ l, l.find? (fun q ↦ decide (q.1 = pr.1)) = some pr := by
     intro l hl pr hpr
@@ -705,31 +708,28 @@ theorem IsRREFPivotTable.extendFree {n : ℕ} {pivots : List (ℕ × BVRow)}
         k + m.length = n →
         (((m.zipIdx k).map fun p ↦ p.1 && x p.2).foldl xor false) =
           (((m.zipIdx k).map fun p ↦ p.1 && yExt p.2).foldl xor false) := by
-      intro m
-      induction m with
+      intro m; induction m with
       | nil => simp
       | cons b bs ih =>
         intro k hget hklen
         have hb : b = mask.getD k false := by simpa using hget 0
         have hkn : k < n := by simp at hklen; omega
-        rw [evalBits_go (b :: bs) k x, evalBits_go (b :: bs) k yExt]
-        dsimp only
+        rw [evalBits_go (b :: bs) k x, evalBits_go (b :: bs) k yExt]; dsimp only
         rw [ih (k + 1)
           (fun idx ↦ by simpa [Nat.add_assoc, Nat.add_comm 1 idx] using hget (idx + 1))
           (by simp at hklen ⊢; omega)]
         congr 1
         cases b
         · simp
-        · have hkfree : k ∉ pivots.map Prod.fst := by
-            intro hmem
+        · have hkfree : k ∉ pivots.map Prod.fst := fun hmem ↦ by
             obtain ⟨q, hq, rfl⟩ := List.mem_map.1 hmem
-            rw [hnop q hq] at hb
-            cases hb
+            rw [hnop q hq] at hb; cases hb
           simp [yExt, hkn, hfree ⟨k, hkn⟩ hkfree]
     exact haux mask 0 (by simp) (by simpa using hml)
   refine ⟨fun pr hpr ↦ ?_, hfree⟩
   have hf := hfind_uniq pivots (List.pairwise_map.1 hpiv.nodup) pr hpr
-  have hxp : x pr.1 = xor pr.2.2 (evalBits pr.2.1 yExt) := by simp [x, yExt, hf]
+  have hxp : x pr.1 = xor pr.2.2 (evalBits pr.2.1 yExt) := by simp [x, extendFreeAssign, yExt, hf]
+  change x pr.1 = xor pr.2.2 (evalBits pr.2.1 x)
   rw [hxp, hev_eq pr.2.1 (hpiv.supp_len pr hpr) (hpiv.supp_no_pivot pr hpr)]
 
 private theorem relation_parity_of_minorityClosed {Γ : Language booleanDomain}
@@ -808,12 +808,12 @@ assignment `φ : Fin C.numVars → booleanDomain` is in `C.solutions` iff its Bo
 satisfies all compiled `BVRow` equations. -/
 theorem compileMinorityEqs_spec {Γ : Language booleanDomain} (hΓ : Γ.IsMinorityClosed)
     (C : Instance Γ) :
-    let eqs := compileMinorityEqs (minorityRawTemplates hΓ) (instanceToRaw Γ C)
-    (∀ e ∈ eqs, e.1.length = C.numVars) ∧
+    (∀ e ∈ compileMinorityEqs (minorityRawTemplates hΓ) (instanceToRaw Γ C),
+        e.1.length = C.numVars) ∧
       ∀ φ : Fin C.numVars → booleanDomain,
-        let x : ℕ → Bool := fun i ↦
-          if h : i < C.numVars then booleanDomainEquivBool (φ ⟨i, h⟩) else false
-        (∀ e ∈ eqs, evalBits e.1 x = e.2) ↔ φ ∈ C.solutions := by
+        (∀ e ∈ compileMinorityEqs (minorityRawTemplates hΓ) (instanceToRaw Γ C),
+          evalBits e.1 (fun i ↦ if h : i < C.numVars then booleanDomainEquivBool (φ ⟨i, h⟩)
+            else false) = e.2) ↔ φ ∈ C.solutions := by
   set n := C.numVars
   have hbool_add : ∀ a b : Bool, a + b = xor a b := fun a b ↦ by cases a <;> cases b <;> rfl
   have hfold_len : ∀ (locs scope : List ℕ) (acc : List Bool), acc.length = n →
@@ -842,7 +842,8 @@ theorem compileMinorityEqs_spec {Γ : Language booleanDomain} (hΓ : Γ.IsMinori
   · simp only [compileMinorityEqs, List.mem_flatMap, List.mem_map] at he
     obtain ⟨rc, _, eq, _, rfl⟩ := he
     exact hfold_len eq.1 rc.2 (zeroBits n) (by simp [zeroBits])
-  · intro x
+  · let x : ℕ → Bool := fun i ↦
+      if h : i < C.numVars then booleanDomainEquivBool (φ ⟨i, h⟩) else false
     rw [Instance.mem_solutions_iff]
     have hfst : (instanceToRaw Γ C).1 = n := rfl
     simp only [compileMinorityEqs, List.mem_flatMap, List.mem_map,
@@ -1193,12 +1194,17 @@ theorem lex_degree_boolSquarePoly {n : ℕ} (j : Fin n) :
 arithmetic polynomial is `R'₁ = x₀ - x₁ - x₂ + 2 x₁ x₂`, has the exact same `{0, 1}` solutions,
 and satisfies `lex.degree R'₁ = Finsupp.single 0 1` (`LM_lex(R'₁) = x₀`). -/
 theorem example_min1 :
-    let R1' : MvPolynomial (Fin 3) ℚ := rrefPoly 0 ({1, 2} : Finset (Fin 3)) false
-    R1' = X 0 - X 1 - X 2 + 2 * X 1 * X 2 ∧
-      _root_.MonomialOrder.lex.degree R1' = Finsupp.single 0 1 ∧
+    rrefPoly 0 ({1, 2} : Finset (Fin 3)) false = X 0 - X 1 - X 2 + 2 * X 1 * X 2 ∧
+      _root_.MonomialOrder.lex.degree (rrefPoly 0 ({1, 2} : Finset (Fin 3)) false) =
+        Finsupp.single 0 1 ∧
       ∀ b : Fin 3 → Bool,
-        eval (fun i ↦ boolToRat (b i)) R1' = 0 ↔ xor (b 0) (xor (b 1) (b 2)) = false := by
-  intro R1'
+        eval (fun i ↦ boolToRat (b i)) (rrefPoly 0 ({1, 2} : Finset (Fin 3)) false) = 0 ↔
+          xor (b 0) (xor (b 1) (b 2)) = false := by
+  let R1' : MvPolynomial (Fin 3) ℚ := rrefPoly 0 ({1, 2} : Finset (Fin 3)) false
+  change R1' = X 0 - X 1 - X 2 + 2 * X 1 * X 2 ∧
+    _root_.MonomialOrder.lex.degree R1' = Finsupp.single 0 1 ∧
+    ∀ b : Fin 3 → Bool,
+      eval (fun i ↦ boolToRat (b i)) R1' = 0 ↔ xor (b 0) (xor (b 1) (b 2)) = false
   have h12 : (1 : Fin 3) ≠ 2 := by decide
   have hpoly : R1' = X 0 - X 1 - X 2 + 2 * X 1 * X 2 := by
     have h2 : C (1 / 2 : ℚ) * (2 : MvPolynomial (Fin 3) ℚ) = 1 := by

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yaogan Mensah, "Sobolev spaces of
-   vector-valued functions on compact groups", arXiv:2406.10191v1 (2024-06-14),
-   https://arxiv.org/abs/2406.10191v1. Original paper copyright (c) 2024 the author(s), licensed
+   vector-valued functions on compact groups", arXiv:2406.10191v3 (2024-06-14),
+   https://arxiv.org/abs/2406.10191v3. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,9 +24,9 @@ import TauCeti.RepresentationTheory.Compact.DegreeSum
 import TauCeti.RepresentationTheory.Compact.Finite
 
 /-!
-# Banach-Space Counterexamples to Theorems 3.1, 3.3, and 3.9 of `arXiv:2406.10191v1`
+# Banach-Space Counterexamples to Theorems 3.1, 3.3, and 3.9 of `arXiv:2406.10191v3`
 
-In `arXiv:2406.10191v1` (2024-06-14, Section 3), Theorems 3.1, 3.3, and
+In `arXiv:2406.10191v3` (2024-06-14, Section 3), Theorems 3.1, 3.3, and
 3.9 are stated for an arbitrary complex Banach space $E$, relying on Plancherel's identity
 $L^2(G, E) \simeq \mathscr{S}_2(\widehat{G}, E)$ and the constant-$1$ inverse Hausdorff–Young
 inequality $\|f\|_{L^{\alpha'}} \le \|\widehat{f}\|_{\mathscr{S}_\alpha}$ ($1 < \alpha < 2$),
@@ -71,7 +71,7 @@ Banach spaces:
 
 ## Source correspondence
 
-* Section 3 of `arXiv:2406.10191v1`:
+* Section 3 of `arXiv:2406.10191v3`:
   * Theorem 3.1 (`main.tex:158-163`): `not_completeSpace_sobolevSpace_circle_l1`.
   * Theorem 3.3 (`main.tex:171-182`): `not_norm_toLp_le_sobolev_finiteDim`,
     `not_bounded_sobolev_to_L2_circle_l1`.
@@ -81,7 +81,7 @@ Banach spaces:
 ## Formalization Notes
 
 * Documents and proves the compiling counterexamples for the three Banach-space discrepancies in
-  Section 3 of `arXiv:2406.10191v1` recorded in `README.md#formalization-notes`.
+  Section 3 of `arXiv:2406.10191v3` recorded in `README.md#formalization-notes`.
 -/
 
 public section

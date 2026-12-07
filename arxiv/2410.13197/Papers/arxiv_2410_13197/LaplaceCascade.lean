@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: O. V. Kaptsov, "Representation of Linear
-   Waves in Inhomogeneous Media", arXiv:2410.13197 (v1), https://arxiv.org/abs/2410.13197v1.
+   Waves in Inhomogeneous Media", arXiv:2410.13197 (v2), https://arxiv.org/abs/2410.13197v2.
    Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -34,7 +34,7 @@ import Mathlib.Topology.Order.IntermediateValue
 
 Formalization of Section 2 ("Elements of Laplace cascade method") and Euler's wave-speed exponent
 sequence from Section 1 of O. V. Kaptsov, *Representation of Linear Waves in Inhomogeneous Media*
-(`arXiv:2410.13197v1`).
+(`arXiv:2410.13197v2`).
 
 ## Main declarations
 
@@ -67,7 +67,7 @@ sequence from Section 1 of O. V. Kaptsov, *Representation of Linear Waves in Inh
 ## Source correspondence
 
 * `main.tex`, lines 53–59 (`\label{p}`, Euler exponents) and
-  Section 2, lines 84–177 (`arXiv:2410.13197v1`).
+  Section 2, lines 84–177 (`arXiv:2410.13197v2`).
 
 ## Formalization Notes
 

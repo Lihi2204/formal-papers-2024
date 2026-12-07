@@ -18,7 +18,7 @@ public import Papers.arxiv_2409_11559.Basic
 
 This module formalizes isomorphisms of decorated, pseudo-rooted, and rooted trees under standard
 Lean axioms, together with invariance of all core tree invariants, following Cassou-Noguès and
-Daigle (`arXiv:2409.11559v1`).
+Daigle (`arXiv:2409.11559v3`).
 
 ## Main declarations
 

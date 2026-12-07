@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roussel Desmond Nzoyem, David A. W. Barton,
    Tom Deakin, "Neural Context Flows for Meta-Learning of Dynamical Systems", arXiv:2405.02154
-   (v1), https://arxiv.org/abs/2405.02154v1. Original paper copyright (c) 2025 the author(s),
+   (v6), https://arxiv.org/abs/2405.02154v6. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -25,12 +25,12 @@ import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
-# Second-Order JVP Taylor Expansion (`arXiv:2405.02154v1`)
+# Second-Order JVP Taylor Expansion (`arXiv:2405.02154v6`)
 
 This module formalizes the Jacobian-Vector Product (JVP) derivative identity and the second-order
 context Taylor expansion purely in terms of nested JVPs established in Roussel Desmond Nzoyem,
 David A. W. Barton, and Tom Deakin, *"Neural Context Flows for Meta-Learning of Dynamical
-Systems"* (`arXiv:2405.02154v1`), together with specializations to the Neural Context Flow
+Systems"* (`arXiv:2405.02154v6`), together with specializations to the Neural Context Flow
 surrogates (`taylor1Field`, `taylor2Field`, `taylorSurrogate`, `ThreeNetworksField.eval`),
 quadratic exactness, and `C¹`-sharpness witnesses, all proved under standard Lean axioms.
 

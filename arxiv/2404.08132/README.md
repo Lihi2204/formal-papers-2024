@@ -1,6 +1,8 @@
-# Goppa Codes: Key to High Efficiency and Reliability in Communications (`arXiv:2404.08132v1`)
+# Goppa Codes: Key to High Efficiency and Reliability in Communications (`arXiv:2404.08132v3`)
 
-Lean 4 formalization of Behrooz Mosallaei, Farzaneh Ghanbari, Sepideh Farivar, and Vahid Nourozi, *Goppa Codes: Key to High Efficiency and Reliability in Communications*, `arXiv:2404.08132v1` (`access.tex`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Behrooz Mosallaei, Farzaneh Ghanbari, Sepideh Farivar, and Vahid Nourozi, *Goppa Codes: Key to High Efficiency and Reliability in Communications*, `arXiv:2404.08132v3` (`access.tex`).
 
 All declarations live in `namespace Papers.arxiv_2404_08132` and are verified strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -23,7 +25,7 @@ All declarations live in `namespace Papers.arxiv_2404_08132` and are verified st
 - `access.tex:192` states "where `m` is a positive integer", yet item `(1)` of `Proposition 3.4` at `access.tex:194` considers `m < 0`; all dimension formulas are formalized over `m : ℤ`.
 - `access.tex:211` writes `G' = G + (x^m)` in the proof of `Proposition 3.5` (whose support intersects `D` at points `(0, b)`); `isMonomialEquivalent_goppaEvalCode_sub_principal` formalizes the general monomial equivalence for principal shifts whose divisor avoids `supp(D)`.
 
-Source: Behrooz Mosallaei, Farzaneh Ghanbari, Sepideh Farivar, Vahid Nourozi, *Goppa Codes: Key to High Efficiency and Reliability in Communications*, `arXiv:2404.08132v1` (`access.tex`).
+Source: Behrooz Mosallaei, Farzaneh Ghanbari, Sepideh Farivar, Vahid Nourozi, *Goppa Codes: Key to High Efficiency and Reliability in Communications*, `arXiv:2404.08132v3` (`access.tex`).
 
 All counterexamples and disproofs below are formalized in Lean 4 inside `namespace Papers.arxiv_2404_08132` strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), retaining every standing hypothesis of Section 3 (`k` finite of order `q ^ 2`, `Odd q`, irreducible curve equation `y ^ q + y = x ^ ((q + 1) / 2)`).
 
@@ -91,18 +93,10 @@ All counterexamples and disproofs below are formalized in Lean 4 inside `namespa
 - **Title**: *Goppa Codes: Key to High Efficiency and Reliability in Communications*
 - **Author(s)**: Behrooz Mosallaei, Farzaneh Ghanbari, Sepideh Farivar, Vahid Nourozi
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2404.08132 (`arXiv:2404.08132v1`); arXiv cs.IT (2024)
+- **Source**: https://arxiv.org/abs/2404.08132 (`arXiv:2404.08132v3`); arXiv cs.IT (2024)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-- **`Lemma 3.2`** (`access.tex:175-181`, `arXiv:2404.08132v1`): claims `(C_L(D, m P_∞))^{⊥_H} = C_L(D, D - m P_∞ + (η))` for a canonical divisor `(η)`. Refuted at `q = 3, m = 2` over any field of order `9` for every canonical divisor linearly equivalent to `div(dx)` in `Papers.arxiv_2404_08132.not_lemma32_q3_m2` and for every Riemann–Roch canonical divisor in `Papers.arxiv_2404_08132.not_lemma32_q3_m2_of_isRiemannRochDivisor`, with Euclidean dual comparisons `Papers.arxiv_2404_08132.hermitianDual_agCode_q3_m2_ne_euclideanDual` and `Papers.arxiv_2404_08132.hermitianDual_agCode_q3_m2_ne_goppaDiffCode`. See `## Formalization Notes`.
-- **`Theorem 3.3`** (`access.tex:183-189`, `arXiv:2404.08132v1`): claims `C_L(D, m P_∞)` is Hermitian self-orthogonal whenever `2m ≤ n + 2g - 2`. Refuted for every odd prime power `q ≥ 3` at `m = (q^2 - 1)/2` (covering both `n = n_aff = (q^3 + q)/2` and `n = #𝒳(𝔽_{q^2}) = (q^3 + q + 2)/2`) in `Papers.arxiv_2404_08132.not_theo33_general`, and concretely at `q = 3, m = 2` (`Papers.arxiv_2404_08132.not_theo33_q3_m2`), `q = 3, m = 4` (`Papers.arxiv_2404_08132.not_theo33_q3_m4`), `q = 5, m = 12` (`Papers.arxiv_2404_08132.not_theo33_q5_m12`), and `q = 5, m = 18` (`Papers.arxiv_2404_08132.not_theo33_q5_m18`). Joint standing-hypothesis inhabitation is witnessed in `Papers.arxiv_2404_08132.nonvacuity_joint_refutation`. See `## Formalization Notes`.
-- **`Theorem 3.6`** (`access.tex:214-220`, `arXiv:2404.08132v1`): restates `Theorem 3.3` with `m ≤ (n + 2g - 2)/2`. Refuted for every odd prime power `q ≥ 3` at `m = (q^2 - 1)/2` in `Papers.arxiv_2404_08132.not_thm214_general`. See `## Formalization Notes`.
-
-Downstream results not formalized (depend on refuted Theorem 3.3 and Lemma 3.2): Theorem 4.2 (access.tex:335-341), Example 4.3 (access.tex:343-345), Example 4.4 (access.tex:347-349).
 
 ## Module Map
 

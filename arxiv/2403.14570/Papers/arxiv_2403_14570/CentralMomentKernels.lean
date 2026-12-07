@@ -3,33 +3,35 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Li Tuobang, "Robust estimations from distribution
-structures: II. Central Moments", arXiv:2403.14570 (2024-03-20), https://arxiv.org/abs/2403.14570.
-Original paper copyright (c) 2024 Li Tuobang, licensed under CC BY 4.0
-(https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
-https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
-proofs translated and formalized in Lean 4; no endorsement by the original author is implied.
+structures: II. Central Moments", arXiv:2403.14570v4 (2024-09-11),
+https://arxiv.org/abs/2403.14570. Original paper copyright (c) 2024 Li Tuobang, licensed under
+CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5
+of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
+and proofs translated and formalized in Lean 4; no endorsement by the original author is implied.
 See README.md.
 -/
 
 public import PaperLib.Probability.Distributions.Unimodal.Basic
 public import PaperLib.Probability.Distributions.Unimodal.HodgesLehmann
 public import PaperLib.Statistics.Estimation.CentralMomentKernel.Basic
-public import PaperLib.Statistics.Estimation.CentralMomentKernel.Calculus
 public import PaperLib.Statistics.Estimation.CentralMomentKernel.Extrema
-public import Mathlib.Data.Fin.Tuple.Sort
 public import Mathlib.Probability.ConditionalProbability
-public import TauCeti.Probability.Distributions.Exponential.Quantile
+public import Mathlib.Probability.Kernel.Disintegration.StandardBorel
+import PaperLib.Statistics.Estimation.CentralMomentKernel.Calculus
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Data.Fin.Tuple.Sort
 import Mathlib.MeasureTheory.Measure.Prod
+import Mathlib.Probability.Kernel.Disintegration.Integral
 import Mathlib.Topology.Order.IntermediateValue
 import TauCeti.MeasureTheory.Constructions.Pi
+import TauCeti.Probability.Distributions.Exponential.Quantile
 
 /-!
 # Central Moment Kernel Distributions, $LU$-Statistics, and Location-Scale Invariance
 
 This module formalizes the section *Robust Estimations of the Central Moments* of Li Tuobang,
-*Robust estimations from distribution structures: II. Central Moments* (`arXiv:2403.14570`):
+*Robust estimations from distribution structures: II. Central Moments* (`arXiv:2403.14570v4`):
 
 - **Central moment kernel distribution $\Xi_k$** (`centralMomentKernelLaw`): pushforward of the
   product measure $\mu^{\otimes k}$ under Heffernan's symmetric $U$-statistic kernel
@@ -41,14 +43,22 @@ This module formalizes the section *Robust Estimations of the Central Moments* o
   `luBreakdownPoint k ε₀ = 1 - (1 - ε₀) ^ (1 / k)` and its inverse, general `luStatistic`,
   `whlCentralMoment`, Serfling's concrete trimmed $U$-statistic central moment
   `trimmedUCentralMoment`, and standardized `whlStdCentralMoment` / `trimmedUStdCentralMoment`.
-- **Quasi-mixture slice decomposition and open-interval support**: the ordered kernel-density pair
-  set `orderedKernelPairSet` ($T$), span slice `orderedKernelSliceSet` ($T_\Delta$), component
-  fiber density `quasiComponentDensity` ($f_{\xi_\Delta}$), exact two-point boundary evaluation,
-  exact open-interval support
-  `Ioo (-(k.choose (heffernanModeIndex k))⁻¹ * (-Δ) ^ k) ((1 / k) * (-Δ) ^ k)` for `k > 2` (and
-  singleton collapse for `k = 2`), fiber-sum identity, even-`k` (`4 ≤ k`) span-reciprocal density
-  comparison, and degree-`3` middle-coordinate partial derivative identity, bounds, and strict
-  antitonicity.
+- **Quasi-mixture slice decomposition and open-interval support**:
+  - Formal/discrete fiber representation: the ordered kernel-density pair set
+    `orderedKernelPairSet` ($T$), span slice `orderedKernelSliceSet` ($T_\Delta$), component
+    fiber density `quasiComponentDensity` ($f_{\xi_\Delta}$), exact two-point boundary evaluation,
+    exact open-interval support
+    `Ioo (-(k.choose (heffernanModeIndex k))⁻¹ * (-Δ) ^ k) ((1 / k) * (-Δ) ^ k)` for `k > 2`,
+    fiber-sum identity (`tsum_quasiComponentDensity_eq_slice_sum`) with a finite-support
+    non-vacuity witness (`tsum_quasiComponentDensity_eq_slice_sum_discrete_witness`),
+    even-`k` (`4 ≤ k`) span-reciprocal density comparison, and degree-`3` middle-coordinate
+    partial derivative identity, bounds, and strict antitonicity.
+  - Continuous measure-theoretic disintegration: `orderedKernelSpanJointLaw`, exact mixture
+    disintegration `centralMomentKernelLaw_eq_bind_condKernel`, almost-sure open-interval
+    support `ae_condKernel_orderedKernelSpanJointLaw_mem_Ioo` of each conditional fiber law
+    `ρ.condKernel Δ` (`3 ≤ k`), and `k = 2` identification with the conditioned pairwise
+    difference law (`fst_orderedKernelSpanJointLaw_two`,
+    `integral_two_ordered_density_eq_condDiff`).
 - **Affine equivariance and standardization invariance**: pointwise and measure-level affine
   equivariance (`centralMomentKernelLaw_map_affine`), exact location invariance of $\Xi_k$
   (`centralMomentKernelLaw_map_add_const`), and location-scale invariance of standardized central
@@ -62,7 +72,11 @@ This module formalizes the section *Robust Estimations of the Central Moments* o
   `whlCentralMoment`, `trimmedMeanFunctional`, `trimmedUCentralMoment`, `whlStdCentralMoment`,
   `trimmedUStdCentralMoment`.
 - `orderedKernelPairSet`, `orderedKernelSliceSet`, `quasiComponentDensity`,
-  `fst_image_orderedKernelSliceSet_eq_Ioo`, `even_span_reciprocal_gt`,
+  `fst_image_orderedKernelSliceSet_eq_Ioo`, `tsum_quasiComponentDensity_eq_slice_sum`,
+  `tsum_quasiComponentDensity_eq_slice_sum_discrete_witness`, `orderedKernelSpanJointLaw`,
+  `centralMomentKernelLaw_eq_bind_condKernel`,
+  `ae_condKernel_orderedKernelSpanJointLaw_mem_Ioo`,
+  `fst_orderedKernelSpanJointLaw_two`, `even_span_reciprocal_gt`,
   `strictAntiOn_heffernanKernel_three_mid`.
 - `centralMomentKernelLaw_map_affine`, `centralMomentKernelLaw_map_add_const`,
   `whlStdCentralMoment_affine`, `trimmedUStdCentralMoment_affine`.
@@ -76,17 +90,19 @@ This module formalizes the section *Robust Estimations of the Central Moments* o
   - Theorem 0.2 (lines 154–167): `orderedKernelPairSet`, `orderedKernelSliceSet`,
     `quasiComponentDensity`, `heffernanKernel_twoPoint_quantile`,
     `fst_image_orderedKernelSliceSet_eq_Ioo`, `measure_pi_strictMono_eq_inv_factorial`,
-    `map_cond_strictMono_heffernanKernel_eq`.
+    `map_cond_strictMono_heffernanKernel_eq`, `orderedKernelSpanJointLaw`,
+    `centralMomentKernelLaw_eq_bind_condKernel`, `ae_condKernel_orderedKernelSpanJointLaw_mem_Ioo`.
   - Post-theorem analysis (line 169): `tsum_quasiComponentDensity_eq_slice_sum`,
-    `integral_two_ordered_density_eq_condDiff`, `even_span_reciprocal_gt`,
-    `hasDerivAt_heffernanKernel_three_mid`, `heffernanKernel_three_mid_deriv_bounds`,
-    `strictAntiOn_heffernanKernel_three_mid`.
+    `tsum_quasiComponentDensity_eq_slice_sum_discrete_witness`,
+    `fst_orderedKernelSpanJointLaw_two`, `integral_two_ordered_density_eq_condDiff`,
+    `even_span_reciprocal_gt`, `hasDerivAt_heffernanKernel_three_mid`,
+    `heffernanKernel_three_mid_deriv_bounds`, `strictAntiOn_heffernanKernel_three_mid`.
   - Theorem 0.3 and standardization (lines 175–200): `heffernanKernel_affine`,
     `centralMomentKernelLaw_map_affine`, `centralMomentKernelLaw_map_add_const`,
     `whlStdCentralMoment`, `whlStdCentralMoment_affine`, `trimmedUStdCentralMoment_affine`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -106,9 +122,9 @@ def centralMomentKernelLaw (μ : Measure ℝ) (k : ℕ) : Measure ℝ :=
   (Measure.pi fun _ : Fin k ↦ μ).map (heffernanKernel k)
 
 lemma centralMomentKernelLaw_def (μ : Measure ℝ) (k : ℕ) :
-    centralMomentKernelLaw μ k = (Measure.pi fun _ : Fin k ↦ μ).map (heffernanKernel k) := rfl
+    centralMomentKernelLaw μ k = (Measure.pi fun _ : Fin k ↦ μ).map (heffernanKernel k) := by rfl
 
-instance isProbabilityMeasure_centralMomentKernelLaw (μ : Measure ℝ) [IsProbabilityMeasure μ]
+scoped instance isProbabilityMeasure_centralMomentKernelLaw (μ : Measure ℝ) [IsProbabilityMeasure μ]
     (k : ℕ) : IsProbabilityMeasure (centralMomentKernelLaw μ k) := by
   rw [centralMomentKernelLaw_def]
   exact (Measure.isProbabilityMeasure_map_iff
@@ -363,7 +379,7 @@ def luBreakdownPoint (k : ℕ) (ε₀ : ℝ) : ℝ :=
   1 - (1 - ε₀) ^ ((k : ℝ)⁻¹)
 
 lemma luBreakdownPoint_def (k : ℕ) (ε₀ : ℝ) :
-    luBreakdownPoint k ε₀ = 1 - (1 - ε₀) ^ ((k : ℝ)⁻¹) := rfl
+    luBreakdownPoint k ε₀ = 1 - (1 - ε₀) ^ ((k : ℝ)⁻¹) := by rfl
 
 @[simp]
 lemma luBreakdownPoint_zero_right (k : ℕ) : luBreakdownPoint k 0 = 0 := by
@@ -388,6 +404,10 @@ theorem one_sub_pow_luBreakdownPoint {k : ℕ} (hk : 1 ≤ k) {ε₀ : ℝ} (hε
 def orderEmbIndexEquiv (k n : ℕ) : Fin (n.choose k) ≃ (Fin k ↪o Fin n) :=
   (Fintype.equivFinOfCardEq (card_orderEmbedding_fin k n)).symm
 
+lemma orderEmbIndexEquiv_def (k n : ℕ) :
+    orderEmbIndexEquiv k n = (Fintype.equivFinOfCardEq (card_orderEmbedding_fin k n)).symm := by
+  rfl
+
 /-- Canonical nondecreasing sorted vector of all $\binom{n}{k}$ increasing-$k$-tuple evaluations
 `h (X ∘ e)` (`e : Fin k ↪o Fin n`) of a kernel `h : (Fin k → ℝ) → ℝ` on a sample `X : Fin n → ℝ`. -/
 def sortedKernelTuple {k n : ℕ} (h : (Fin k → ℝ) → ℝ) (X : Fin n → ℝ) :
@@ -398,7 +418,7 @@ def sortedKernelTuple {k n : ℕ} (h : (Fin k → ℝ) → ℝ) (X : Fin n → �
 lemma sortedKernelTuple_def {k n : ℕ} (h : (Fin k → ℝ) → ℝ) (X : Fin n → ℝ) :
     sortedKernelTuple h X =
       (let raw : Fin (n.choose k) → ℝ := fun r ↦ h (X ∘ orderEmbIndexEquiv k n r)
-       raw ∘ Tuple.sort raw) := rfl
+       raw ∘ Tuple.sort raw) := by rfl
 
 /-- `sortedKernelTuple h X` is monotone nondecreasing. -/
 theorem monotone_sortedKernelTuple {k n : ℕ} (h : (Fin k → ℝ) → ℝ) (X : Fin n → ℝ) :
@@ -536,7 +556,7 @@ def luStatistic {k n : ℕ} (L : (Fin (n.choose k) → ℝ) → ℝ) (h : (Fin k
 
 lemma luStatistic_def {k n : ℕ} (L : (Fin (n.choose k) → ℝ) → ℝ) (h : (Fin k → ℝ) → ℝ)
     (X : Fin n → ℝ) :
-    luStatistic L h X = L (sortedKernelTuple h X) := rfl
+    luStatistic L h X = L (sortedKernelTuple h X) := by rfl
 
 /-- Sample permutation invariance of `luStatistic` for any symmetric kernel `h`. -/
 theorem luStatistic_comp_perm {k n : ℕ} (L : (Fin (n.choose k) → ℝ) → ℝ)
@@ -551,7 +571,7 @@ def whlCentralMoment (k : ℕ) {n : ℕ} (L : (Fin (n.choose k) → ℝ) → ℝ
   luStatistic L (heffernanKernel k) X
 
 lemma whlCentralMoment_def (k : ℕ) {n : ℕ} (L : (Fin (n.choose k) → ℝ) → ℝ) (X : Fin n → ℝ) :
-    whlCentralMoment k L X = luStatistic L (heffernanKernel k) X := rfl
+    whlCentralMoment k L X = luStatistic L (heffernanKernel k) X := by rfl
 
 /-- Concrete asymmetric `(ε₀, γ)`-trimmed mean functional `TM_{ε₀, γ}` on a sorted tuple
 `Y : Fin m → ℝ`, averaging `1`-indexed entries `m * γ * ε₀ ≤ i ≤ m * (1 - ε₀)`. -/
@@ -564,7 +584,7 @@ lemma trimmedMeanFunctional_def (ε₀ γ : ℝ) {m : ℕ} (Y : Fin m → ℝ) :
     trimmedMeanFunctional ε₀ γ Y =
       (let window := Finset.univ.filter fun r : Fin m ↦
         (m : ℝ) * γ * ε₀ ≤ ((r : ℕ) + 1 : ℝ) ∧ ((r : ℕ) + 1 : ℝ) ≤ (m : ℝ) * (1 - ε₀)
-       (window.card : ℝ)⁻¹ * ∑ r ∈ window, Y r) := rfl
+       (window.card : ℝ)⁻¹ * ∑ r ∈ window, Y r) := by rfl
 
 /-- Linear homogeneity of `trimmedMeanFunctional` under scalar multiplication. -/
 theorem trimmedMeanFunctional_const_mul (ε₀ γ c : ℝ) {m : ℕ} (Y : Fin m → ℝ) :
@@ -584,7 +604,7 @@ def trimmedUCentralMoment (k : ℕ) (ε₀ γ : ℝ) {n : ℕ} (X : Fin n → �
   whlCentralMoment k (trimmedMeanFunctional ε₀ γ) X
 
 lemma trimmedUCentralMoment_def (k : ℕ) (ε₀ γ : ℝ) {n : ℕ} (X : Fin n → ℝ) :
-    trimmedUCentralMoment k ε₀ γ X = whlCentralMoment k (trimmedMeanFunctional ε₀ γ) X := rfl
+    trimmedUCentralMoment k ε₀ γ X = whlCentralMoment k (trimmedMeanFunctional ε₀ γ) X := by rfl
 
 /-- At `ε₀ = 0`, `trimmedUCentralMoment k 0 γ X` recovers Heffernan's exact minimum-variance
 unbiased $U$-statistic `empiricalUStat k (heffernanKernel k) X`. -/
@@ -609,7 +629,7 @@ def whlStdCentralMoment (k : ℕ) {n : ℕ} (L₁ : (Fin (n.choose k) → ℝ) �
 lemma whlStdCentralMoment_def (k : ℕ) {n : ℕ} (L₁ : (Fin (n.choose k) → ℝ) → ℝ)
     (L₂ : (Fin (n.choose 2) → ℝ) → ℝ) (X : Fin n → ℝ) :
     whlStdCentralMoment k L₁ L₂ X =
-      whlCentralMoment k L₁ X / (whlCentralMoment 2 L₂ X) ^ ((k : ℝ) / 2) := rfl
+      whlCentralMoment k L₁ X / (whlCentralMoment 2 L₂ X) ^ ((k : ℝ) / 2) := by rfl
 
 /-- Concrete trimmed standardized `k`th central moment using `trimmedMeanFunctional`. -/
 def trimmedUStdCentralMoment (k : ℕ) (ε₁ γ₁ ε₂ γ₂ : ℝ) {n : ℕ} (X : Fin n → ℝ) : ℝ :=
@@ -617,7 +637,7 @@ def trimmedUStdCentralMoment (k : ℕ) (ε₁ γ₁ ε₂ γ₂ : ℝ) {n : ℕ}
 
 lemma trimmedUStdCentralMoment_def (k : ℕ) (ε₁ γ₁ ε₂ γ₂ : ℝ) {n : ℕ} (X : Fin n → ℝ) :
     trimmedUStdCentralMoment k ε₁ γ₁ ε₂ γ₂ X =
-      whlStdCentralMoment k (trimmedMeanFunctional ε₁ γ₁) (trimmedMeanFunctional ε₂ γ₂) X := rfl
+      whlStdCentralMoment k (trimmedMeanFunctional ε₁ γ₁) (trimmedMeanFunctional ε₂ γ₂) X := by rfl
 
 end LUStatistics
 
@@ -635,7 +655,7 @@ def orderedKernelPairSet (k : ℕ) (Q f : ℝ → ℝ) : Set (ℝ × ℝ) :=
 lemma orderedKernelPairSet_def (k : ℕ) (Q f : ℝ → ℝ) :
     orderedKernelPairSet k Q f =
       {pair | ∃ p : Fin k → ℝ, (∀ i, p i ∈ Set.Ioo 0 1) ∧ StrictMono (Q ∘ p) ∧
-        pair = (heffernanKernel k (Q ∘ p), (k.factorial : ℝ) * ∏ i : Fin k, f (Q (p i)))} := rfl
+        pair = (heffernanKernel k (Q ∘ p), (k.factorial : ℝ) * ∏ i : Fin k, f (Q (p i)))} := by rfl
 
 /-- Span slice $T_\Delta \subseteq T$ (`1 ≤ k`) where $Q(p_1) - Q(p_k) = \Delta$. -/
 def orderedKernelSliceSet {k : ℕ} (hk : 1 ≤ k) (Q f : ℝ → ℝ) (Δ : ℝ) : Set (ℝ × ℝ) :=
@@ -643,17 +663,33 @@ def orderedKernelSliceSet {k : ℕ} (hk : 1 ≤ k) (Q f : ℝ → ℝ) (Δ : ℝ
     Q (p ⟨0, hk⟩) - Q (p ⟨k - 1, by omega⟩) = Δ ∧
     pair = (heffernanKernel k (Q ∘ p), (k.factorial : ℝ) * ∏ i : Fin k, f (Q (p i)))}
 
+lemma orderedKernelSliceSet_def {k : ℕ} (hk : 1 ≤ k) (Q f : ℝ → ℝ) (Δ : ℝ) :
+    orderedKernelSliceSet hk Q f Δ =
+      {pair | ∃ p : Fin k → ℝ, (∀ i, p i ∈ Set.Ioo 0 1) ∧ StrictMono (Q ∘ p) ∧
+        Q (p ⟨0, hk⟩) - Q (p ⟨k - 1, by omega⟩) = Δ ∧
+        pair = (heffernanKernel k (Q ∘ p), (k.factorial : ℝ) * ∏ i : Fin k, f (Q (p i)))} := by
+  rfl
+
 lemma orderedKernelSliceSet_subset {k : ℕ} (hk : 1 ≤ k) (Q f : ℝ → ℝ) (Δ : ℝ) :
     orderedKernelSliceSet hk Q f Δ ⊆ orderedKernelPairSet k Q f := by
   rintro _ ⟨p, hp, hmono, _, rfl⟩
   exact ⟨p, hp, hmono, rfl⟩
 
-/-- Component quasi-pdf $f_{\xi_\Delta}(\bar\Delta)$, summing $k! \prod_i f(v_i)$ over all ordered
-value tuples $v$ in the $\Delta$-slice of $Q((0, 1))$ with $\psi_k(v) = \bar\Delta$. -/
+/-- Formal/discrete component quasi-pdf $f_{\xi_\Delta}(\bar\Delta)$, summing
+$k! \prod_i f(v_i)$ over all ordered value tuples $v$ in the $\Delta$-slice of $Q((0, 1))$ with
+$\psi_k(v) = \bar\Delta$ (finite/summable on countable or discrete slices; for continuous laws, see
+the conditional disintegration `orderedKernelSpanJointLaw` and
+`centralMomentKernelLaw_eq_bind_condKernel`). -/
 def quasiComponentDensity {k : ℕ} (hk : 1 ≤ k) (Q f : ℝ → ℝ) (Δ Δbar : ℝ) : ℝ :=
   ∑' v : {v : Fin k → ℝ | StrictMono v ∧ (∀ i, v i ∈ Q '' Set.Ioo 0 1) ∧
       v ⟨0, hk⟩ - v ⟨k - 1, by omega⟩ = Δ ∧ heffernanKernel k v = Δbar},
     (k.factorial : ℝ) * ∏ i : Fin k, f (v.1 i)
+
+lemma quasiComponentDensity_def {k : ℕ} (hk : 1 ≤ k) (Q f : ℝ → ℝ) (Δ Δbar : ℝ) :
+    quasiComponentDensity hk Q f Δ Δbar =
+      ∑' v : {v : Fin k → ℝ | StrictMono v ∧ (∀ i, v i ∈ Q '' Set.Ioo 0 1) ∧
+          v ⟨0, hk⟩ - v ⟨k - 1, by omega⟩ = Δ ∧ heffernanKernel k v = Δbar},
+        (k.factorial : ℝ) * ∏ i : Fin k, f (v.1 i) := by rfl
 
 /-- Quantile-form two-point boundary evaluation of `heffernanKernel k` (`2 ≤ k`, `1 ≤ i < k`). -/
 theorem heffernanKernel_twoPoint_quantile {k i : ℕ} (hk : 2 ≤ k) (hi : 1 ≤ i) (hik : i < k)
@@ -712,7 +748,8 @@ theorem fst_image_orderedKernelSliceSet_eq_Ioo {k : ℕ} (hk : 3 ≤ k) {Q : ℝ
     · rw [hQp]
 
 /-- Fiberwise summation identity for `quasiComponentDensity` over its support when the slice family
-is summable. -/
+is summable (e.g., on discrete/finite-support slices; see
+`tsum_quasiComponentDensity_eq_slice_sum_discrete_witness`). -/
 theorem tsum_quasiComponentDensity_eq_slice_sum {k : ℕ} (hk : 1 ≤ k) (Q f : ℝ → ℝ) (Δ : ℝ)
     (hsum : Summable (fun v : {v : Fin k → ℝ | StrictMono v ∧ (∀ i, v i ∈ Q '' Set.Ioo 0 1) ∧
         v ⟨0, hk⟩ - v ⟨k - 1, by omega⟩ = Δ} ↦
@@ -742,6 +779,85 @@ theorem tsum_quasiComponentDensity_eq_slice_sum {k : ℕ} (hk : 1 ≤ k) (Q f : 
       right_inv := fun ⟨_, _, _, _, _⟩ ↦ rfl }
   exact (Equiv.tsum_eq e (fun v ↦ (k.factorial : ℝ) * ∏ i : Fin k, f (v.1 i))).symm
 
+/-- Non-vacuity discrete witness for `tsum_quasiComponentDensity_eq_slice_sum`: for the uniform
+4-atom quantile function on `{0, 1, 2, 3}` at `k = 3` and `Δ = -3`, the slice sum is finite
+(hence unconditionally summable) and both sides evaluate to `3 / 16`. -/
+theorem tsum_quasiComponentDensity_eq_slice_sum_discrete_witness :
+    let Q : ℝ → ℝ :=
+      fun p ↦ if p < 1 / 4 then 0 else if p < 1 / 2 then 1 else if p < 3 / 4 then 2 else 3
+    let f : ℝ → ℝ := fun x ↦ if x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 then 1 / 4 else 0
+    (∑' Δbar : ℝ, quasiComponentDensity (by decide : 1 ≤ 3) Q f (-3) Δbar) = 3 / 16 ∧
+      (∑' v : {v : Fin 3 → ℝ | StrictMono v ∧ (∀ i, v i ∈ Q '' Set.Ioo 0 1) ∧
+          v ⟨0, by decide⟩ - v ⟨3 - 1, by decide⟩ = (-3 : ℝ)},
+        ((3 : ℕ).factorial : ℝ) * ∏ i : Fin 3, f (v.1 i)) = 3 / 16 := by
+  dsimp only
+  let Q : ℝ → ℝ :=
+    fun p ↦ if p < 1 / 4 then 0 else if p < 1 / 2 then 1 else if p < 3 / 4 then 2 else 3
+  let f : ℝ → ℝ := fun x ↦ if x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 then 1 / 4 else 0
+  have hQ_img : Q '' Set.Ioo 0 1 = ({0, 1, 2, 3} : Set ℝ) := by
+    ext y
+    simp only [Set.mem_image, Set.mem_Ioo, Set.mem_insert_iff, Set.mem_singleton_iff, Q]
+    constructor
+    · rintro ⟨p, _, rfl⟩
+      split_ifs <;> simp
+    · rintro (rfl | rfl | rfl | rfl)
+      · exact ⟨1 / 8, ⟨by norm_num, by norm_num⟩, by norm_num⟩
+      · exact ⟨3 / 8, ⟨by norm_num, by norm_num⟩, by norm_num⟩
+      · exact ⟨5 / 8, ⟨by norm_num, by norm_num⟩, by norm_num⟩
+      · exact ⟨7 / 8, ⟨by norm_num, by norm_num⟩, by norm_num⟩
+  let S := {v : Fin 3 → ℝ | StrictMono v ∧ (∀ i, v i ∈ Q '' Set.Ioo 0 1) ∧
+    v ⟨0, by decide⟩ - v ⟨3 - 1, by decide⟩ = (-3 : ℝ)}
+  have hS_eq : S = ({![(0 : ℝ), 1, 3], ![(0 : ℝ), 2, 3]} : Set (Fin 3 → ℝ)) := by
+    ext v
+    simp only [S, hQ_img, Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff]
+    constructor
+    · rintro ⟨hmono, hv_mem, hdiff⟩
+      have h01 : v 0 < v 1 := hmono (by decide : (0 : Fin 3) < 1)
+      have h12 : v 1 < v 2 := hmono (by decide : (1 : Fin 3) < 2)
+      have hdiff' : v 0 - v 2 = -3 := hdiff
+      have hv0 := hv_mem 0
+      have hv1 := hv_mem 1
+      have hv2 := hv_mem 2
+      have hv0_eq : v 0 = 0 := by
+        rcases hv0 with h | h | h | h <;> rcases hv2 with h' | h' | h' | h' <;> linarith
+      have hv2_eq : v 2 = 3 := by linarith
+      rw [hv0_eq] at h01
+      rw [hv2_eq] at h12
+      rcases hv1 with h1 | h1 | h1 | h1
+      · linarith
+      · left; ext i; fin_cases i <;> simp [hv0_eq, h1, hv2_eq]
+      · right; ext i; fin_cases i <;> simp [hv0_eq, h1, hv2_eq]
+      · linarith
+    · rintro (rfl | rfl)
+      · refine ⟨?_, fun i ↦ ?_, by norm_num⟩
+        · intro a b hab; fin_cases a <;> fin_cases b <;> simp_all
+        · fin_cases i <;> simp
+      · refine ⟨?_, fun i ↦ ?_, by norm_num⟩
+        · intro a b hab; fin_cases a <;> fin_cases b <;> simp_all; norm_num
+        · fin_cases i <;> simp
+  have hv1_mem : (![(0 : ℝ), 1, 3]) ∈ S := by rw [hS_eq]; simp
+  have hv2_mem : (![(0 : ℝ), 2, 3]) ∈ S := by rw [hS_eq]; simp
+  let e2 : Fin 2 ≃ S :=
+    { toFun := fun i ↦ if i = 0 then ⟨![0, 1, 3], hv1_mem⟩ else ⟨![0, 2, 3], hv2_mem⟩
+      invFun := fun v ↦ if v.1 1 = 1 then 0 else 1
+      left_inv := fun i ↦ by fin_cases i <;> norm_num
+      right_inv := fun ⟨v, hv⟩ ↦ by
+        have hv' : v ∈ ({![(0 : ℝ), 1, 3], ![(0 : ℝ), 2, 3]} : Set (Fin 3 → ℝ)) := hS_eq ▸ hv
+        rcases hv' with rfl | rfl <;> norm_num }
+  let g : S → ℝ := fun v ↦ ((3 : ℕ).factorial : ℝ) * ∏ i : Fin 3, f (v.1 i)
+  have hsum : Summable g := (Equiv.summable_iff e2).mp (Summable.of_finite)
+  have heq := tsum_quasiComponentDensity_eq_slice_sum (by decide : 1 ≤ 3) Q f (-3) hsum
+  have hg0 : g (e2 0) = 3 / 32 := by
+    simp only [g, e2, Fin.prod_univ_three, Nat.factorial_succ, Nat.factorial_zero, f]
+    norm_num
+  have hg1 : g (e2 1) = 3 / 32 := by
+    simp only [g, e2, Fin.prod_univ_three, Nat.factorial_succ, Nat.factorial_zero, f]
+    norm_num
+  have hrhs : (∑' v : S, g v) = 3 / 16 := by
+    rw [← e2.tsum_eq g, tsum_fintype, Fin.sum_univ_two, hg0, hg1]
+    norm_num
+  exact ⟨heq.trans hrhs, hrhs⟩
+
 /-- Continuous counterpart of the slice-to-difference relation at `k = 2`: for any density `f` and
 `Δ < 0`, integrating the ordered pair density `2 * f x₀ * f (x₀ - Δ)` (`x₁ = x₀ - Δ > x₀`) over
 `x₀ : ℝ` recovers `2 * diffConvDensity f Δ`, the conditional pairwise-difference density
@@ -750,6 +866,187 @@ theorem integral_two_ordered_density_eq_condDiff (f : ℝ → ℝ) {Δ : ℝ} (h
     ∫ x₀ : ℝ, (2 : ℝ) * (f x₀ * f (x₀ - Δ)) =
       if Δ < 0 then 2 * diffConvDensity f Δ else 0 := by
   rw [ite_eq_left_iff.mpr (fun h ↦ (h hΔ).elim), integral_const_mul, diffConvDensity_apply]
+
+/-- The **ordered-simplex conditional law** `(μ^{\otimes k})[|{x | StrictMono x}]` on
+`Fin k → ℝ`. -/
+def orderedSimplexLaw (μ : Measure ℝ) (k : ℕ) : Measure (Fin k → ℝ) :=
+  (Measure.pi fun _ : Fin k ↦ μ)[|{x : Fin k → ℝ | StrictMono x}]
+
+lemma orderedSimplexLaw_def (μ : Measure ℝ) (k : ℕ) :
+    orderedSimplexLaw μ k = (Measure.pi fun _ : Fin k ↦ μ)[|{x : Fin k → ℝ | StrictMono x}] := by
+  rfl
+
+/-- For any atomless probability measure `μ` on `ℝ`, `orderedSimplexLaw μ k` is a probability
+measure. -/
+scoped instance isProbabilityMeasure_orderedSimplexLaw (μ : Measure ℝ) [IsProbabilityMeasure μ]
+    [NullSingletonClass μ] (k : ℕ) :
+    IsProbabilityMeasure (orderedSimplexLaw μ k) := by
+  rw [orderedSimplexLaw_def]
+  have hpos : (Measure.pi fun _ : Fin k ↦ μ) {x : Fin k → ℝ | StrictMono x} ≠ 0 := by
+    rw [measure_pi_strictMono_eq_inv_factorial]
+    exact ENNReal.inv_ne_zero.mpr (ENNReal.natCast_ne_top _)
+  exact cond_isProbabilityMeasure hpos
+
+/-- Joint distribution of `(x 0 - x (k - 1), heffernanKernel k x)` under the ordered-simplex
+conditional law `orderedSimplexLaw μ k` (`1 ≤ k`), serving as the continuous measure-theoretic
+counterpart of `orderedKernelPairSet` and `orderedKernelSliceSet` in Theorem `tfkumo`. -/
+def orderedKernelSpanJointLaw {k : ℕ} (hk : 1 ≤ k) (μ : Measure ℝ) : Measure (ℝ × ℝ) :=
+  (orderedSimplexLaw μ k).map
+    (fun x : Fin k → ℝ ↦ (x ⟨0, hk⟩ - x ⟨k - 1, by omega⟩, heffernanKernel k x))
+
+lemma orderedKernelSpanJointLaw_def {k : ℕ} (hk : 1 ≤ k) (μ : Measure ℝ) :
+    orderedKernelSpanJointLaw hk μ = (orderedSimplexLaw μ k).map
+      (fun x : Fin k → ℝ ↦ (x ⟨0, hk⟩ - x ⟨k - 1, by omega⟩, heffernanKernel k x)) := by rfl
+
+/-- For any atomless probability measure `μ` on `ℝ` and `1 ≤ k`, `orderedKernelSpanJointLaw hk μ`
+is a probability measure. -/
+scoped instance isProbabilityMeasure_orderedKernelSpanJointLaw {k : ℕ} (hk : 1 ≤ k)
+    (μ : Measure ℝ) [IsProbabilityMeasure μ] [NullSingletonClass μ] :
+    IsProbabilityMeasure (orderedKernelSpanJointLaw hk μ) := by
+  rw [orderedKernelSpanJointLaw_def]
+  have hm : Measurable
+      (fun x : Fin k → ℝ ↦ (x ⟨0, hk⟩ - x ⟨k - 1, by omega⟩, heffernanKernel k x)) :=
+    ((continuous_apply ⟨0, hk⟩).sub (continuous_apply ⟨k - 1, by omega⟩)).measurable.prodMk
+      (continuous_heffernanKernel k).measurable
+  exact (Measure.isProbabilityMeasure_map_iff hm.aemeasurable).mpr inferInstance
+
+/-- The second marginal of `orderedKernelSpanJointLaw hk μ` equals `centralMomentKernelLaw μ k`. -/
+theorem snd_orderedKernelSpanJointLaw {k : ℕ} (hk : 1 ≤ k) (μ : Measure ℝ)
+    [IsProbabilityMeasure μ] [NullSingletonClass μ] :
+    (orderedKernelSpanJointLaw hk μ).snd = centralMomentKernelLaw μ k := by
+  have hm : Measurable
+      (fun x : Fin k → ℝ ↦ (x ⟨0, hk⟩ - x ⟨k - 1, by omega⟩, heffernanKernel k x)) :=
+    ((continuous_apply ⟨0, hk⟩).sub (continuous_apply ⟨k - 1, by omega⟩)).measurable.prodMk
+      (continuous_heffernanKernel k).measurable
+  rw [orderedKernelSpanJointLaw_def, Measure.snd, Measure.map_map measurable_snd hm]
+  exact map_cond_strictMono_heffernanKernel_eq μ k
+
+/-- At `k = 2`, the first marginal of `orderedKernelSpanJointLaw` coincides with the
+`{p : ℝ × ℝ | p.1 < p.2}`-conditioned pairwise-difference law `Ξ_Δ`. -/
+theorem fst_orderedKernelSpanJointLaw_two (μ : Measure ℝ) [IsProbabilityMeasure μ] :
+    (orderedKernelSpanJointLaw (by decide : 1 ≤ 2) μ).fst =
+      ((μ.prod μ)[|{p : ℝ × ℝ | p.1 < p.2}]).map (fun p : ℝ × ℝ ↦ p.1 - p.2) := by
+  have hm : Measurable
+      (fun x : Fin 2 → ℝ ↦ (x ⟨0, by decide⟩ - x ⟨1, by decide⟩, heffernanKernel 2 x)) :=
+    ((continuous_apply ⟨0, by decide⟩).sub (continuous_apply ⟨1, by decide⟩)).measurable.prodMk
+      (continuous_heffernanKernel 2).measurable
+  rw [orderedKernelSpanJointLaw_def, Measure.fst, Measure.map_map measurable_fst hm,
+    orderedSimplexLaw_def]
+  have hstrict : {x : Fin 2 → ℝ | StrictMono x} = {x : Fin 2 → ℝ | x 0 < x 1} := by
+    ext x
+    simp only [Set.mem_ofPred_eq]
+    constructor
+    · intro h; exact h (by decide)
+    · intro h a b hab; fin_cases a <;> fin_cases b <;> simp_all
+  have hmp : (Measure.pi fun _ : Fin 2 ↦ μ).map MeasurableEquiv.finTwoArrow = μ.prod μ :=
+    (measurePreserving_finTwoArrow μ).map_eq
+  have heqv : ((Measure.pi fun _ : Fin 2 ↦ μ)[|{x : Fin 2 → ℝ | x 0 < x 1}]).map
+      MeasurableEquiv.finTwoArrow = (μ.prod μ)[|{p : ℝ × ℝ | p.1 < p.2}] := by
+    have hpre : MeasurableEquiv.finTwoArrow ⁻¹' {p : ℝ × ℝ | p.1 < p.2} =
+        {x : Fin 2 → ℝ | x 0 < x 1} := rfl
+    have hmeas_lt : MeasurableSet {p : ℝ × ℝ | p.1 < p.2} :=
+      measurableSet_lt measurable_fst measurable_snd
+    ext s hs
+    rw [Measure.map_apply MeasurableEquiv.finTwoArrow.measurable hs,
+      ProbabilityTheory.cond_apply
+        (by rw [← hpre]; exact MeasurableEquiv.finTwoArrow.measurable hmeas_lt),
+      ProbabilityTheory.cond_apply hmeas_lt, ← hmp,
+      Measure.map_apply MeasurableEquiv.finTwoArrow.measurable hmeas_lt,
+      Measure.map_apply MeasurableEquiv.finTwoArrow.measurable (hmeas_lt.inter hs),
+      hpre, Set.preimage_inter, hpre]
+  have hcomp :
+      (Prod.fst ∘ fun x : Fin 2 → ℝ ↦ (x ⟨0, by decide⟩ - x ⟨1, by decide⟩, heffernanKernel 2 x)) =
+        (fun p : ℝ × ℝ ↦ p.1 - p.2) ∘ MeasurableEquiv.finTwoArrow := by rfl
+  rw [hstrict, hcomp, ← Measure.map_map (by fun_prop) MeasurableEquiv.finTwoArrow.measurable, heqv]
+
+/-- **Continuous mixture disintegration of `centralMomentKernelLaw` (`tfkumo`)**: for every
+atomless probability measure `μ` on `ℝ` and `1 ≤ k`, `centralMomentKernelLaw μ k` decomposes as the
+mixture `ρ.fst.bind ρ.condKernel` of the conditional slice distributions `ρ.condKernel Δ` over the
+span law `ρ.fst` (`ρ = orderedKernelSpanJointLaw hk μ`). -/
+theorem centralMomentKernelLaw_eq_bind_condKernel {k : ℕ} (hk : 1 ≤ k) (μ : Measure ℝ)
+    [IsProbabilityMeasure μ] [NullSingletonClass μ] :
+    let ρ := orderedKernelSpanJointLaw hk μ
+    centralMomentKernelLaw μ k = ρ.fst.bind ρ.condKernel := by
+  dsimp only
+  rw [← snd_orderedKernelSpanJointLaw hk μ]
+  have hdis := Measure.disintegrate (orderedKernelSpanJointLaw hk μ)
+    (orderedKernelSpanJointLaw hk μ).condKernel
+  exact (congrArg Measure.snd hdis).symm.trans (Measure.snd_compProd _ _)
+
+/-- **Almost-sure open-interval support of the continuous component laws (`3 ≤ k`)**: for every
+atomless probability measure `μ` on `ℝ` and `3 ≤ k`, for `ρ.fst`-almost every span `Δ`, we have
+`Δ < 0` and the conditional fiber distribution `ρ.condKernel Δ` assigns probability `1` to the
+exact open interval `Ioo (-(k.choose (heffernanModeIndex k))⁻¹ * (-Δ) ^ k) ((1 / k) * (-Δ) ^ k)`. -/
+theorem ae_condKernel_orderedKernelSpanJointLaw_mem_Ioo {k : ℕ} (hk : 3 ≤ k) (μ : Measure ℝ)
+    [IsProbabilityMeasure μ] [NullSingletonClass μ] :
+    let ρ := orderedKernelSpanJointLaw (by omega : 1 ≤ k) μ
+    ∀ᵐ Δ ∂ρ.fst, Δ < 0 ∧
+      ρ.condKernel Δ
+        (Set.Ioo (-((k.choose (heffernanModeIndex k) : ℝ)⁻¹) * (-Δ) ^ k)
+          ((k : ℝ)⁻¹ * (-Δ) ^ k)) = 1 := by
+  dsimp only
+  let ρ := orderedKernelSpanJointLaw (by omega : 1 ≤ k) μ
+  let E : Set (ℝ × ℝ) := {p : ℝ × ℝ | p.1 < 0 ∧
+    p.2 ∈ Set.Ioo (-((k.choose (heffernanModeIndex k) : ℝ)⁻¹) * (-p.1) ^ k)
+      ((k : ℝ)⁻¹ * (-p.1) ^ k)}
+  have hE_meas : MeasurableSet E := by
+    have h1 : MeasurableSet {p : ℝ × ℝ | p.1 < 0} :=
+      measurableSet_lt measurable_fst measurable_const
+    have h2 : MeasurableSet {p : ℝ × ℝ |
+        -((k.choose (heffernanModeIndex k) : ℝ)⁻¹) * (-p.1) ^ k < p.2} :=
+      measurableSet_lt (measurable_const.mul ((measurable_fst.neg).pow_const k)) measurable_snd
+    have h3 : MeasurableSet {p : ℝ × ℝ | p.2 < (k : ℝ)⁻¹ * (-p.1) ^ k} :=
+      measurableSet_lt measurable_snd (measurable_const.mul ((measurable_fst.neg).pow_const k))
+    exact h1.inter (h2.inter h3)
+  have hm : Measurable
+      (fun x : Fin k → ℝ ↦ (x ⟨0, by omega⟩ - x ⟨k - 1, by omega⟩, heffernanKernel k x)) :=
+    ((continuous_apply ⟨0, by omega⟩).sub (continuous_apply ⟨k - 1, by omega⟩)).measurable.prodMk
+      (continuous_heffernanKernel k).measurable
+  have hρ_Ec : ρ Eᶜ = 0 := by
+    rw [show ρ = orderedKernelSpanJointLaw (by omega : 1 ≤ k) μ from rfl,
+      orderedKernelSpanJointLaw_def, Measure.map_apply hm hE_meas.compl, orderedSimplexLaw_def,
+      ProbabilityTheory.cond_apply (measurableSet_strictMono k)]
+    have hempty : {x : Fin k → ℝ | StrictMono x} ∩
+        ((fun x : Fin k → ℝ ↦
+          (x ⟨0, by omega⟩ - x ⟨k - 1, by omega⟩, heffernanKernel k x)) ⁻¹' Eᶜ) = ∅ := by
+      ext x
+      simp only [Set.mem_inter_iff, Set.mem_preimage, Set.mem_compl_iff, Set.mem_empty_iff_false,
+        iff_false, not_and, Classical.not_not]
+      intro hx_mono
+      have hΔ_neg : x ⟨0, by omega⟩ - x ⟨k - 1, by omega⟩ < 0 := by
+        have hlt : (⟨0, by omega⟩ : Fin k) < ⟨k - 1, by omega⟩ := Fin.mk_lt_mk.mpr (by omega)
+        linarith [hx_mono hlt]
+      have hmem := heffernanKernel_strictMono_mem_Ioo hk x hx_mono rfl
+      rw [heffernanLowerCoeff_def] at hmem
+      exact ⟨hΔ_neg, hmem⟩
+    rw [hempty, measure_empty, mul_zero]
+  have hfst_neg : ∀ᵐ Δ ∂ρ.fst, Δ < 0 := by
+    rw [ae_iff]
+    have hmeas0 : MeasurableSet {Δ : ℝ | ¬ Δ < 0} :=
+      (measurableSet_lt measurable_id measurable_const).compl
+    rw [Measure.fst, Measure.map_apply measurable_fst hmeas0]
+    have hsub : Prod.fst ⁻¹' {Δ : ℝ | ¬ Δ < 0} ⊆ Eᶜ := fun p hp hpE ↦ hp hpE.1
+    exact measure_mono_null hsub hρ_Ec
+  have hae_Ec : ∀ᵐ Δ ∂ρ.fst, ρ.condKernel Δ (Prod.mk Δ ⁻¹' Eᶜ) = 0 := by
+    have hlint : ∫⁻ Δ, ρ.condKernel Δ (Prod.mk Δ ⁻¹' Eᶜ) ∂ρ.fst = 0 := by
+      change ∫⁻ Δ, ρ.condKernel Δ {y | (Δ, y) ∈ Eᶜ} ∂ρ.fst = 0
+      rw [Measure.lintegral_condKernel_mem hE_meas.compl, hρ_Ec]
+    exact (lintegral_eq_zero_iff
+      (ProbabilityTheory.Kernel.measurable_kernel_prodMk_left hE_meas.compl)).mp hlint
+  filter_upwards [hfst_neg, hae_Ec] with Δ hΔ hcond0
+  refine ⟨hΔ, ?_⟩
+  have hpre : Prod.mk Δ ⁻¹' Eᶜ =
+      (Set.Ioo (-((k.choose (heffernanModeIndex k) : ℝ)⁻¹) * (-Δ) ^ k)
+        ((k : ℝ)⁻¹ * (-Δ) ^ k))ᶜ := by
+    ext Δbar
+    simp [E, hΔ]
+  rw [hpre] at hcond0
+  have hIoo_meas : MeasurableSet
+      (Set.Ioo (-((k.choose (heffernanModeIndex k) : ℝ)⁻¹) * (-Δ) ^ k)
+        ((k : ℝ)⁻¹ * (-Δ) ^ k)) := measurableSet_Ioo
+  have hadd := measure_add_measure_compl hIoo_meas (μ := ρ.condKernel Δ)
+  rw [hcond0, add_zero, measure_univ] at hadd
+  exact hadd
 
 /-- **Even-degree left-vs-right span reciprocal inequality**: for every even `k ≥ 4` and `Δ ≠ 0`,
 the left-side reciprocal span `(1 / 2) / (\binom{k}{2}^{-1} * Δ ^ k)` strictly exceeds the

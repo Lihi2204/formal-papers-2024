@@ -57,7 +57,7 @@ non-spectrality obstruction for finite affine-subspace covers of dimension $k < 
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2410.12387v1`): §1.1–1.2 (`\label{eqEXPSYS}`,
+* `main.tex` (`arXiv:2410.12387v2`): §1.1–1.2 (`\label{eqEXPSYS}`,
   `\label{zero-set}`), §2 (`\label{lemG5}`, lines 338–340), and §3–5.
 -/
 

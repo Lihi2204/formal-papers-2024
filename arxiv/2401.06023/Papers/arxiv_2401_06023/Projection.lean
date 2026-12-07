@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Hoon Hong and Ezra Nance, "Almost Bijective Parametrization of 3 x 3 Copositive Matrices",
-arXiv:2401.06023v1 (2024-01-11), https://arxiv.org/abs/2401.06023. Original paper copyright (c)
+arXiv:2401.06023v2 (2024-01-11), https://arxiv.org/abs/2401.06023. Original paper copyright (c)
 2024 the authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 # Ray Projection onto the Unit-Diagonal Copositive Slice (Section 5, Lemma 7)
 
 Formalization of Section 5 of Hoon Hong and Ezra Nance,
-*Almost Bijective Parametrization of $3 \times 3$ Copositive Matrices* (`arXiv:2401.06023v1`,
+*Almost Bijective Parametrization of $3 \times 3$ Copositive Matrices* (`arXiv:2401.06023v2`,
 2024-01-11):
 
 * Monotone rational ray curve `rayCurve3` with uniqueness
@@ -45,7 +45,7 @@ Formalization of Section 5 of Hoon Hong and Ezra Nance,
 
 ## Source correspondence
 
-Read against `paper.tex` (`arXiv:2401.06023v1`, 2024-01-11):
+Read against `paper.tex` (`arXiv:2401.06023v2`, 2024-01-11):
 
 * Section 5, Lemma 7 (`paper.tex:691-711`): `projectOut3_mapsTo`, `projectOut3_injOn`,
   `projectOut3_surjOn`, `projectOut3_bijective`.

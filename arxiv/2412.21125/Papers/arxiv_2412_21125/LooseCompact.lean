@@ -30,7 +30,7 @@ import TauCeti.Analysis.Convex.Intrinsic
 
 This module establishes the compact-domain case of Proposition 6 (`prop:loosely`) and
 Appendix C (`app:loose`) from Eugenio Clerico, *Optimal e-value testing for properly constrained
-hypotheses* (`arXiv:2412.21125v2`), under standard Lean axioms:
+hypotheses* (`arXiv:2412.21125v3`), under standard Lean axioms:
 
 - Projection onto `Span (pairConstraint Φ' Φ'')` reduces a proper loose constraint pair
   `(Φ', Φ'')` on a compact set `X ⊆ ℝⁿ` to a minimal tight constraint `Ψ` on the auxiliary

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Radu Curticapean, Daniel Neuen, "Counting
-   Small Induced Subgraphs: Hardness via Fourier Analysis", arXiv:2407.07051,
+   Small Induced Subgraphs: Hardness via Fourier Analysis", arXiv:2407.07051v3,
    https://arxiv.org/abs/2407.07051. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,12 +19,12 @@ import Mathlib.Tactic.Ring
 /-!
 # Alternating Enumerator Bounds for Monotone Graph Properties on Prime Powers (Section 4.2)
 
-This module formalizes Section 4.2 of Curticapean and Neuen (`arXiv:2407.07051`):
+This module formalizes Section 4.2 of Curticapean and Neuen (`arXiv:2407.07051v3`):
 
-* **Lemma 4.6 (`lem:alternating-enumerator-monotone-prime-power`)**: Monotone non-trivial
+* **Lemma 4.11 (`lem:alternating-enumerator-monotone-prime-power`)**: Monotone non-trivial
   `p^ℓ`-vertex graph properties over `ZMod p` have a nonzero alternating enumerator on a graph
   containing `K_{p^(ℓ-1), p^(ℓ-1)}`.
-* **Theorem 4.4 (`thm:alternating-enumerator-monotone`)**: Extension from prime powers to all
+* **Theorem 4.7 (`thm:alternating-enumerator-monotone`)**: Extension from prime powers to all
   `k ≥ 1`, yielding `K_{ℓ, ℓ}` with `ℓ > k / p^2` over `ZMod p` (and `ℓ > k / 4` in characteristic
   `0`).
 -/
@@ -185,7 +185,7 @@ theorem isBoolFunAut_restrict_of_graphAut {R : Type*} (Φ : GraphInvariant R) {k
   rw [hfun]
   exact (isBoolFunAut_iff.mp (isBoolFunAut_edgePerm Φ σ)) _
 
-/-- **Lemma 4.6 (`lem:alternating-enumerator-monotone-prime-power`)**:
+/-- **Lemma 4.11 (`lem:alternating-enumerator-monotone-prime-power`)**:
 Let `p` be prime, `ℓ ≥ 1`, `k = p^ℓ`, and `Φ` a `k`-vertex graph property over `ZMod p` that is
 monotone and not `k`-trivial. Then there is a `k`-vertex graph `H` such that `Φ↓(H) ≠ 0` (mod `p`)
 and `K_{p^(ℓ-1), p^(ℓ-1)}` is a subgraph of `H`. -/

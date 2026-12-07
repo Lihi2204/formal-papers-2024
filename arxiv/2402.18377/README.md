@@ -1,8 +1,10 @@
-# Out-of-Domain Generalization in Dynamical Systems Reconstruction (`arXiv:2402.18377v1`)
+# Out-of-Domain Generalization in Dynamical Systems Reconstruction (`arXiv:2402.18377v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical definitions, theorems, lemmas, corollaries, benchmark
 vector fields, and errata counterexamples from `main.tex`
-(`arXiv:2402.18377v1`), verified with zero `sorry`s strictly under standard Lean axioms
+(`arXiv:2402.18377v2`), verified with zero `sorry`s strictly under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`) inside namespace `Papers.arxiv_2402_18377`.
 
 ## Source & Attribution
@@ -10,7 +12,7 @@ vector fields, and errata counterexamples from `main.tex`
 - **Title**: *Out-of-Domain Generalization in Dynamical Systems Reconstruction*
 - **Author(s)**: Niclas Göring, Florian Hess, Manuel Brenner, Zahra Monfared, Daniel Durstewitz
 - **Copyright**: Copyright © 2024 Niclas Göring, Florian Hess, Manuel Brenner, Zahra Monfared, Daniel Durstewitz (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2402.18377 (`arXiv:2402.18377v1`); arXiv cs.LG (2024)
+- **Source**: https://arxiv.org/abs/2402.18377 (`arXiv:2402.18377v2`); arXiv cs.LG (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -51,7 +53,7 @@ Theorems 3.3, 4.1, and 4.2 in `Papers.arxiv_2402_18377.doubleWell_theorems_insta
 ## Formalization Notes
 
 All formalization notes below pertain to `main.tex`
-(`arXiv:2402.18377v1`). Each discrepancy is witnessed by a compiling counterexample theorem in
+(`arXiv:2402.18377v2`). Each discrepancy is witnessed by a compiling counterexample theorem in
 `Papers.arxiv_2402_18377` proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`), and each positive theorem in `Sensitivity.lean`, `StrongPrior.lean`, and
 `UniversalApproximators.lean` incorporates the sharp hypotheses needed for validity.

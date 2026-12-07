@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiakun Liu, H. Vincent Poor, Iickho Song,
    Wenyi Zhang, "A Rate-Distortion Analysis for Composite Sources Under Subsource-Dependent
-   Fidelity Criteria", arXiv:2405.11818 (v1), https://arxiv.org/abs/2405.11818. Original paper
+   Fidelity Criteria", arXiv:2405.11818 (v2), https://arxiv.org/abs/2405.11818. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,12 +17,12 @@ import PaperLib.InformationTheory.RateDistortion.BitChainRule
 import Mathlib.Analysis.SpecialFunctions.Log.Base
 
 /-!
-# Example 2 (4-Symbol Perfect Classification) and Non-Vacuity Witnesses (`arXiv:2405.11818v1`)
+# Example 2 (4-Symbol Perfect Classification) and Non-Vacuity Witnesses (`arXiv:2405.11818v2`)
 
 Worked Example 2 (`\label{exp:results.case.hamming}`, Section III-D) together with joint non-vacuity
 witnesses for Corollaries 1–5, 7 and Theorem 5 from Jiakun Liu, H. Vincent Poor, Iickho Song, and
 Wenyi Zhang, *"A Rate-Distortion Analysis for Composite Sources Under Subsource-Dependent Fidelity
-Criteria"* (`arXiv:2405.11818v1`).
+Criteria"* (`arXiv:2405.11818v2`).
 
 ## Main declarations
 

@@ -485,7 +485,7 @@ theorem coro5 {𝕜 : Type*} [NormedField 𝕜] [CompleteSpace 𝕜] (x y z : �
     ring
   rw [hterm, tsum_mul_left, QCalculus.tsum_inv_qPochhammer_mul_pow hq hvn_yz, one_div]
 
-/-- Identity `\label{eqn_qRq-}` (`cimart.tex:833-841`): specialization $v = q$, $u = q^{-1}$ of
+/-- Eq. (74) (`cimart.tex:833-841`, `eqn_qRq-`): specialization $v = q$, $u = q^{-1}$ of
 `coro5`. -/
 theorem eqn_qRq_inv {𝕜 : Type*} [NormedField 𝕜] [CompleteSpace 𝕜] (x y z : 𝕜) {q : 𝕜}
     (hq0 : q ≠ 0) (hq : ‖q‖ < 1) (hyz : ‖y * z‖ < 1) :

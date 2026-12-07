@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julia Novo, Eduardo Terrés, "Can Neural
-   Networks learn Finite Elements?", arXiv:2405.06488 (v1), https://arxiv.org/abs/2405.06488.
+   Networks learn Finite Elements?", arXiv:2405.06488 (v2), https://arxiv.org/abs/2405.06488.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 # Steady One-Dimensional Convection–Diffusion Model Problem and Singular-Perturbation Limit
 
 This module formalizes the continuous analytical theory of the steady one-dimensional
-convection–diffusion boundary value problem studied by Novo and Terrés (`arXiv:2405.06488v1`),
+convection–diffusion boundary value problem studied by Novo and Terrés (`arXiv:2405.06488v2`),
 under standard Lean axioms:
 
 * **Ambient Sobolev spaces and trace-zero operators on `(0, 1)`**: `unitOpenInterval`, `UnitL2`,
@@ -78,7 +78,7 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-* `NN_fem_v_final_3.tex` (`arXiv:2405.06488v1`):
+* `NN_fem_v_final_3.tex` (`arXiv:2405.06488v2`):
   * Section 2, `\eqref{eq_model}` (lines 111–116): `IsClassicalModelSolution`,
     `exactModelSolution`, `isClassicalModelSolution_exactModelSolution`,
     `eqOn_exactModelSolution_of_isClassicalModelSolution`.

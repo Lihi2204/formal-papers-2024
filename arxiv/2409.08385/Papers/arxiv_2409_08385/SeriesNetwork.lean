@@ -61,9 +61,9 @@ counterexamples for the Section 8.1 max-flow dual and flow-conservation discrepa
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2409.08385v1`, Section 8.1
-  `\label{sec:test-prob}`, `(24)`–`(29)`): `seriesFlowRecourseLP`,
-  `seriesFlowRecourseLP_eq_neg_maxFlow`, `seriesFlowBinaryPenalty_eq_neg_penalizedMaxFlow`,
+- `main.tex` (`arXiv:2409.08385v1`, Section 8.1 at `main.tex:675–749`, `(24)`–`(29)` at
+  `main.tex:679–748`): `seriesFlowRecourseLP`, `seriesFlowRecourseLP_eq_neg_maxFlow`,
+  `seriesFlowBinaryPenalty_eq_neg_penalizedMaxFlow`,
   `penalizedMaxFlow_lt_maxFlow_fractional_witness`, and the six Section 8.1 counterexamples.
 
 ## Formalization Notes
@@ -72,7 +72,7 @@ See `README.md#formalization-notes` for Section 8.1 (`main.tex:677–686, 710, 7
 730–748`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2409_08385
 
@@ -83,7 +83,7 @@ section SeriesNetworkInstantiation
 
 /-- Arrow family of the 3-vertex series network `0 → 1 → 2` (`0` = source, `1` = intermediate
 node, `2` = sink). -/
-def SeriesPathHom (v w : Fin 3) : Type :=
+@[expose] def SeriesPathHom (v w : Fin 3) : Type :=
   if (v = 0 ∧ w = 1) ∨ (v = 1 ∧ w = 2) then Unit else Empty
 
 /-- Finite type instance for arrows `SeriesPathHom v w`. -/
@@ -99,7 +99,7 @@ instance instSubsingletonSeriesPathHom (v w : Fin 3) : Subsingleton (SeriesPathH
   unfold SeriesPathHom; split_ifs <;> infer_instance
 
 /-- Nominal capacity `2` on each arc of `SeriesPathHom`. -/
-noncomputable def seriesCap : Assignment SeriesPathHom ℝ := fun _ _ _ ↦ 2
+@[expose] noncomputable def seriesCap : Assignment SeriesPathHom ℝ := fun _ _ _ ↦ 2
 
 lemma seriesCap_def : seriesCap = (fun _ _ _ ↦ (2 : ℝ)) := rfl
 
@@ -107,7 +107,7 @@ lemma seriesCap_def : seriesCap = (fun _ _ _ ↦ (2 : ℝ)) := rfl
     seriesCap e = 2 := rfl
 
 /-- Constant fractional availability `ξ ≡ 1 / 2` on `SeriesPathHom`. -/
-noncomputable def seriesHalfXi : (Σ v w, SeriesPathHom v w) → ℝ := fun _ ↦ (1 / 2 : ℝ)
+@[expose] noncomputable def seriesHalfXi : (Σ v w, SeriesPathHom v w) → ℝ := fun _ ↦ (1 / 2 : ℝ)
 
 lemma seriesHalfXi_def : seriesHalfXi = (fun _ ↦ (1 / 2 : ℝ)) := rfl
 
@@ -115,20 +115,20 @@ lemma seriesHalfXi_def : seriesHalfXi = (fun _ ↦ (1 / 2 : ℝ)) := rfl
     seriesHalfXi a = 1 / 2 := rfl
 
 /-- Canonical unique arrow `0 → 1` in `SeriesPathHom`. -/
-def seriesEdge01 : SeriesPathHom 0 1 := by
+@[expose] def seriesEdge01 : SeriesPathHom 0 1 := by
   unfold SeriesPathHom
   rw [ite_eq_left_iff.mpr fun h ↦ absurd (.inl ⟨rfl, rfl⟩) h]
   exact ()
 
 /-- Canonical unique arrow `1 → 2` in `SeriesPathHom`. -/
-def seriesEdge12 : SeriesPathHom 1 2 := by
+@[expose] def seriesEdge12 : SeriesPathHom 1 2 := by
   unfold SeriesPathHom
   rw [ite_eq_left_iff.mpr fun h ↦ absurd (.inr ⟨rfl, rfl⟩) h]
   exact ()
 
 /-- Explicit equivalence between the arrow sigma type `(Σ v w, SeriesPathHom v w)` and `Fin 2`
 (`0` = arc `0 → 1`, `1` = arc `1 → 2`). -/
-def seriesArcEquiv : (Σ v w, SeriesPathHom v w) ≃ Fin 2 where
+@[expose] def seriesArcEquiv : (Σ v w, SeriesPathHom v w) ≃ Fin 2 where
   toFun a :=
     match a with
     | ⟨0, 1, _⟩ => 0
@@ -165,7 +165,7 @@ private lemma seriesHom_sum_eq {v w : Fin 3}
   Fintype.sum_subsingleton g e₀
 
 /-- Lift a 2-arc availability vector `ω : Fin 2 → ℝ` to `(Σ v w, SeriesPathHom v w) → ℝ`. -/
-def liftSeriesXi (ω : Fin 2 → ℝ) : (Σ v w, SeriesPathHom v w) → ℝ :=
+@[expose] def liftSeriesXi (ω : Fin 2 → ℝ) : (Σ v w, SeriesPathHom v w) → ℝ :=
   fun a ↦ ω (seriesArcEquiv a)
 
 lemma liftSeriesXi_def (ω : Fin 2 → ℝ) :
@@ -547,7 +547,7 @@ theorem exists_maxFlow_flowConservation_sign_counterexample :
 two arc flow variables `y : Fin 2 → ℝ` (`y 0` on `0 → 1`, `y 1` on `1 → 2`) with conservation
 `y 0 - y 1 = 0` at internal vertex `1`, box domain `0 ≤ y j ≤ 2`, variable upper bounds
 `y j ≤ 2 * ω j`, and minimization objective `-y 0`. -/
-noncomputable def seriesFlowRecourseLP : RecourseLP Unit (Fin 2) (Fin 2) where
+@[expose] noncomputable def seriesFlowRecourseLP : RecourseLP Unit (Fin 2) (Fin 2) where
   cost := fun j ↦ if j = 0 then -1 else 0
   mat := Matrix.of fun _ j ↦ if j = 0 then 1 else -1
   rhs := fun _ ↦ 0

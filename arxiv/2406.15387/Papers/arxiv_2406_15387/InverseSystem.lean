@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander W. Byard, Brian Cai, Nathan P.
-   Jones, Lucy H. Vuong, David N. Yetter, "On Profinite Quandles", arXiv:2406.15387v1,
+   Jones, Lucy H. Vuong, David N. Yetter, "On Profinite Quandles", arXiv:2406.15387v2,
    https://arxiv.org/abs/2406.15387. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Mathlib.Topology.Bases
 # Inverse Systems, Stone Topology, and Profinite Quandle Foundations
 
 This module formalizes the foundational inverse-limit and topological theory of profinite quandles
-and profinite groups from `arXiv:2406.15387v1` under standard Lean axioms:
+and profinite groups from `arXiv:2406.15387v2` under standard Lean axioms:
 
 - Directed posets `IsDirectedPoset`, inverse systems of quandles `QuandleInverseSystem`, inverse
   limits `QuandleInverseSystem.Limit`, projections `proj`, and universal cone lifts `lift`.

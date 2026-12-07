@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Edith J. Zhang, James Scott, Qiang Du, Mason A. Porter,
-"Ginzburg--Landau Functionals in the Large-Graph Limit", arXiv:2408.00422 (v8),
+"Ginzburg--Landau Functionals in the Large-Graph Limit", arXiv:2408.00422 (v2),
 https://arxiv.org/abs/2408.00422. Original paper copyright (c) 2025 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 This module formalizes Section 7.2 ("$2 \times 2$ stochastic block models (SBMs)") of
 Zhang--Scott--Du--Porter (*Ginzburg--Landau Functionals in the Large-Graph Limit*,
-`arXiv:2408.00422v8`), analyzing the general $2 \times 2$ SBM kernel, the complete bipartite
+`arXiv:2408.00422v2`), analyzing the general $2 \times 2$ SBM kernel, the complete bipartite
 graphon, and the complete community-structure graphon.
 
 ## Main declarations
@@ -54,7 +54,7 @@ graphon, and the complete community-structure graphon.
 ## Source correspondence
 
 Corresponds to `GL-reformatted-v8-clean-arXiv.tex`
-(`arXiv:2408.00422v8`), Section 7.2, Figure 3,
+(`arXiv:2408.00422v2`), Section 7.2, Figure 3,
 Equations `\label{eq: sbm}`--`\label{eq: g_1}`, Proposition `\label{seven-two}`, and Proposition
 `\label{prop: community structure minimizers}`.
 

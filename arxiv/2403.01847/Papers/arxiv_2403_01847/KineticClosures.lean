@@ -51,19 +51,19 @@ condensation coefficient.
 
 ## Formalization Notes
 
-1. **Cipolla Onsager coefficients (`\label{eq:cipolla}`, lines 331–334)**: The printed formulas
+1. **Cipolla Onsager coefficients (Eqs. (21)–(23), lines 331–334)**: The printed formulas
    carry negative numerators `-k_2, -k_3, -k_1` (yielding `L_{mm} < 0`, `L_{ee} < 0`, and strictly
    negative entropy production `\chi^\Gamma < 0` on temperature jumps) and omit the ideal gas
    constant `R` inside `\sqrt{2 T_l}` in `L_{me}` and `L_{ee}`. Flipping to `+k_2, +k_3, +k_1` and
    `\sqrt{2 R T_l}` restores dimensional consistency and strict Second-Law positivity whenever
    `\rho_v R T_l \le p_s`.
-2. **Nagayama condensation coefficient (`\label{eq:condCoeff}`, line 345)**: The printed exponent
+2. **Nagayama condensation coefficient (Eq. (27), line 345)**: The printed exponent
    uses `\sqrt[3]{\nu_l/\nu_v} - 1 < 0` for `0 < \nu_l < \nu_v`, making the exponential argument
    positive and forcing `\sigma_c \ge e/2 > 1` for every subcritical liquid–vapor state. Replacing
    `\nu_l/\nu_v` in the exponent denominator by `\nu_v/\nu_l` yields `\sigma_c \in (0, 1)`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2403_01847
 
@@ -71,6 +71,7 @@ namespace Papers.arxiv_2403_01847
 
 /-- Cipolla kinetic-theory coefficient $k_1(\sigma_c) = \frac{9}{8}\sqrt{\pi}
 \left(\frac{1}{2} + \frac{16}{9\pi}\right) - \sqrt{\pi} \frac{1 - \sigma_c}{\sigma_c}$. -/
+@[expose]
 noncomputable def cipollaK1 (σc : ℝ) : ℝ :=
   (9 / 8) * Real.sqrt Real.pi * (1 / 2 + 16 / (9 * Real.pi)) -
     Real.sqrt Real.pi * ((1 - σc) / σc)
@@ -82,6 +83,7 @@ theorem cipollaK1_def (σc : ℝ) :
 
 /-- Cipolla kinetic-theory coefficient $k_2 = \frac{1}{2}\sqrt{\pi}
 \left(\frac{1}{2} + \frac{52}{25\pi}\right)$. -/
+@[expose]
 noncomputable def cipollaK2 : ℝ :=
   (1 / 2) * Real.sqrt Real.pi * (1 / 2 + 52 / (25 * Real.pi))
 
@@ -91,6 +93,7 @@ theorem cipollaK2_def :
 
 /-- Cipolla kinetic-theory coefficient $k_3 = \frac{1}{4}\sqrt{\pi}
 \left(\frac{1}{2} + \frac{8}{5\pi}\right)$. -/
+@[expose]
 noncomputable def cipollaK3 : ℝ :=
   (1 / 4) * Real.sqrt Real.pi * (1 / 2 + 8 / (5 * Real.pi))
 
@@ -99,6 +102,7 @@ theorem cipollaK3_def :
     cipollaK3 = (1 / 4) * Real.sqrt Real.pi * (1 / 2 + 8 / (5 * Real.pi)) := rfl
 
 /-- Determinant $k_1(\sigma_c) k_2 - k_3^2$ of the Cipolla kinetic matrix. -/
+@[expose]
 noncomputable def cipollaDet (σc : ℝ) : ℝ := cipollaK1 σc * cipollaK2 - cipollaK3 ^ 2
 
 /-- Definitional equality for `cipollaDet`. -/
@@ -201,6 +205,7 @@ theorem cipollaDet_pos_of_half_le {σc : ℝ} (hσc : 1 / 2 ≤ σc) : 0 < cipol
 
 /-- Literal printed formula for Cipolla Onsager coefficient $L_{mm}$ carrying the
 erroneous negative numerator $-k_2$. -/
+@[expose]
 noncomputable def printedCipollaLmm (σc ρV TL R : ℝ) : ℝ :=
   (-cipollaK2 / cipollaDet σc) * ρV * Real.sqrt (2 * TL / R)
 
@@ -211,6 +216,7 @@ theorem printedCipollaLmm_def (σc ρV TL R : ℝ) :
 
 /-- Literal printed formula for Cipolla Onsager cross-coefficient $L_{me} = L_{em}$ carrying the
 erroneous negative numerator $-k_3$ and omitting $R$ inside $\sqrt{2 T_l}$. -/
+@[expose]
 noncomputable def printedCipollaLme (σc ρV TL : ℝ) : ℝ :=
   (-cipollaK3 / cipollaDet σc) * ρV * TL * Real.sqrt (2 * TL)
 
@@ -221,6 +227,7 @@ theorem printedCipollaLme_def (σc ρV TL : ℝ) :
 
 /-- Literal printed formula for Cipolla Onsager coefficient $L_{ee}$ carrying the
 erroneous negative numerator $-k_1$ and omitting $R$ inside $\sqrt{2 T_l}$. -/
+@[expose]
 noncomputable def printedCipollaLee (σc ps TL : ℝ) : ℝ :=
   (-cipollaK1 σc / cipollaDet σc) * ps * TL * Real.sqrt (2 * TL)
 
@@ -321,6 +328,7 @@ theorem printedCipolla_entropy_neg_counterexample
 
 /-- Repaired Cipolla Onsager coefficient $L_{mm} = \frac{k_2}{k_1 k_2 - k_3^2} \rho_v
 \sqrt{\frac{2 T_l}{R}}$. -/
+@[expose]
 noncomputable def cipollaLmm (σc ρV TL R : ℝ) : ℝ :=
   (cipollaK2 / cipollaDet σc) * ρV * Real.sqrt (2 * TL / R)
 
@@ -330,6 +338,7 @@ theorem cipollaLmm_def (σc ρV TL R : ℝ) :
 
 /-- Repaired Cipolla Onsager cross-coefficient $L_{me} = L_{em} = \frac{k_3}{k_1 k_2 - k_3^2}
 \rho_v T_l \sqrt{2 R T_l}$. -/
+@[expose]
 noncomputable def cipollaLme (σc ρV TL R : ℝ) : ℝ :=
   (cipollaK3 / cipollaDet σc) * ρV * TL * Real.sqrt (2 * R * TL)
 
@@ -339,6 +348,7 @@ theorem cipollaLme_def (σc ρV TL R : ℝ) :
 
 /-- Repaired Cipolla Onsager coefficient $L_{ee} = \frac{k_1}{k_1 k_2 - k_3^2} p_s(T_l) T_l
 \sqrt{2 R T_l}$. -/
+@[expose]
 noncomputable def cipollaLee (σc ps TL R : ℝ) : ℝ :=
   (cipollaK1 σc / cipollaDet σc) * ps * TL * Real.sqrt (2 * R * TL)
 
@@ -439,6 +449,7 @@ theorem cipollaOnsager_entropy_pos_of_idealSaturation {σc ρV TL R Xm Xe : ℝ}
 /-! ### Section 2.2: Nagayama Condensation Coefficient & Discrepancy Counterexample -/
 
 /-- Nagayama free specific volume $\nu = \frac{1}{\rho} - \frac{1}{3 \rho_c}$. -/
+@[expose]
 noncomputable def freeVolume (ρ ρc : ℝ) : ℝ := 1 / ρ - 1 / (3 * ρc)
 
 /-- Definitional equality for `freeVolume`. -/
@@ -459,6 +470,7 @@ theorem freeVolume_pos_and_lt {ρL ρV ρc : ℝ}
 
 /-- Literal printed Nagayama condensation coefficient containing $\sqrt[3]{\nu_l/\nu_v} - 1 < 0$
 in the exponential denominator. -/
+@[expose]
 noncomputable def printedNagayamaSigmaC (νL νV : ℝ) : ℝ :=
   (1 - (νL / νV) ^ ((1 : ℝ) / 3)) *
     Real.exp (-(1 / 2) * (1 / ((νL / νV) ^ ((1 : ℝ) / 3) - 1)))
@@ -470,6 +482,7 @@ theorem printedNagayamaSigmaC_def (νL νV : ℝ) :
 
 /-- Repaired Nagayama condensation coefficient using the vapor-to-liquid free-volume ratio
 $\sqrt[3]{\nu_v/\nu_l} - 1 > 0$ in the exponential denominator. -/
+@[expose]
 noncomputable def nagayamaSigmaC (νL νV : ℝ) : ℝ :=
   (1 - (νL / νV) ^ ((1 : ℝ) / 3)) *
     Real.exp (-(1 / 2) * (1 / ((νV / νL) ^ ((1 : ℝ) / 3) - 1)))

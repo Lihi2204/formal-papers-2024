@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: David Kalaj, "Minimization of Dirichlet
    energy of j−degree mappings between annuli", arXiv:2405.08902,
-   https://arxiv.org/abs/2405.08902v1, DOI: https://doi.org/10.1016/j.na.2024.113671. Original
+   https://arxiv.org/abs/2405.08902v2, DOI: https://doi.org/10.1016/j.na.2024.113671. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ integral, weak polar derivatives, the radial projection degree on the unit circl
 class $\mathcal{H}_j(\mathbb{A}, \mathbb{B})$ of degree-$j$ Sobolev mappings between concentric
 annuli, and the exponential strip pullback and polar/logarithmic coordinate formulas used in
 David Kalaj, *Minimization of Dirichlet energy of $j$-degree mappings between annuli*
-(`arXiv:2405.08902v1`, Sections 1.1, 1.4, and 3).
+(`arXiv:2405.08902v2`, Sections 1.1, 1.4, and 3).
 
 ## Main declarations
 
@@ -78,11 +78,11 @@ David Kalaj, *Minimization of Dirichlet energy of $j$-degree mappings between an
 
 ## Source correspondence
 
-* `arXiv:2405.08902v1`, Section 1.1 (`Dirichlet integral`) and Section 1.4:
+* `arXiv:2405.08902v2`, Section 1.1 (`Dirichlet integral`) and Section 1.4:
   `MemW12Planar`, `weakFDerivPlanar`, `planarDirichletEnergy`, `conformalDirichletEnergy`,
   `degreeJSobolevAnnulusClass`, `mem_degreeJSobolevAnnulusClass_rotate`,
   `mem_degreeJSobolevAnnulusClass_scale`, `planarDirichletEnergy_scale`.
-* `arXiv:2405.08902v1`, Section 3 (`Free Lagrangians`, polar decomposition and angular degree):
+* `arXiv:2405.08902v2`, Section 3 (`Free Lagrangians`, polar decomposition and angular degree):
   `weakRadialDeriv`, `weakAngularDeriv`, `weakRadialModulusDeriv`,
   `norm_weakRadialDeriv_sq_add_norm_weakAngularDeriv_sq`,
   `im_weakAngularDeriv_mul_conj_weakRadialDeriv`,
@@ -312,7 +312,7 @@ theorem memW12Planar_of_contDiffOn_of_bounded {Ω : Opens ℂ}
       (ae_restrict_of_forall_mem Ω.isOpen.measurableSet hh₁)).mono_exponent le_top⟩
 
 /-- The planar Dirichlet energy $\mathcal{E}[h] = \int_\Omega (|h_x|^2 + |h_y|^2)\,dx\,dy$
-(`arXiv:2405.08902v1`, Equation `\eqref{diri}`). -/
+(`arXiv:2405.08902v2`, Equation `\eqref{diri}`). -/
 noncomputable def planarDirichletEnergy (Ω : Set ℂ) (h : ℂ → ℂ) : ℝ :=
   ∫ z in Ω, (‖weakFDerivPlanar ⟨interior Ω, isOpen_interior⟩ h z 1‖ ^ 2 +
     ‖weakFDerivPlanar ⟨interior Ω, isOpen_interior⟩ h z I‖ ^ 2)
@@ -348,7 +348,7 @@ theorem planarDirichletEnergy_eq_integral_fderiv {Ω : Set ℂ} (hΩ : IsOpen Ω
   exact integral_congr_ae ((weakFDerivPlanar_ae_eq_fderiv (Ω := ⟨Ω, hΩ⟩) hh).mono fun _ hz ↦ by
     dsimp only; rw [hz])
 
-/-- Conformal normalization $\frac{1}{2}\mathcal{E}[h]$ (`arXiv:2405.08902v1`, Section 1.1). -/
+/-- Conformal normalization $\frac{1}{2}\mathcal{E}[h]$ (`arXiv:2405.08902v2`, Section 1.1). -/
 noncomputable def conformalDirichletEnergy (Ω : Set ℂ) (h : ℂ → ℂ) : ℝ :=
   planarDirichletEnergy Ω h / 2
 
@@ -428,7 +428,7 @@ theorem norm_weakRadialDeriv_sq_add_norm_weakAngularDeriv_sq (Ω : Opens ℂ) (h
   linear_combination ((L 1).re ^ 2 + (L 1).im ^ 2 + (L I).re ^ 2 + (L I).im ^ 2) * hu_sq
 
 /-- For `z ≠ 0`, `Im(h_T(z) * conj(h_N(z))) = (weakFDerivPlanar Ω h z).det`
-(`arXiv:2405.08902v1`, Section 3). -/
+(`arXiv:2405.08902v2`, Section 3). -/
 theorem im_weakAngularDeriv_mul_conj_weakRadialDeriv (Ω : Opens ℂ) (h : ℂ → ℂ) {z : ℂ}
     (hz : z ≠ 0) :
     (weakAngularDeriv Ω h z * starRingEnd ℂ (weakRadialDeriv Ω h z)).im =
@@ -707,7 +707,7 @@ theorem annularLinearProfile_eq_outer {r₁ r₂ R₁ R₂ : ℝ} (hr : r₁ ≠
 
 /-- The admissible class $\mathcal{H}_j(\mathbb{A}, \mathbb{B})$ of degree-$j$ planar $W^{1,2}$
 mappings from `openAnnulus r₁ r₂` to `closedAnnulus R₁ R₂` matching the inner/outer radii in
-$W^{1,2}_0$ sense (`arXiv:2405.08902v1`, Section 1.4). -/
+$W^{1,2}_0$ sense (`arXiv:2405.08902v2`, Section 1.4). -/
 def degreeJSobolevAnnulusClass (j : ℤ) (r₁ r₂ R₁ R₂ : ℝ) : Set (ℂ → ℂ) :=
   {h : ℂ → ℂ |
     (0 < r₁ ∧ r₁ < r₂ ∧ 0 < R₁ ∧ R₁ < R₂) ∧
@@ -1263,7 +1263,7 @@ theorem mem_degreeJSobolevAnnulusClass_rotate {j : ℤ} {r₁ r₂ R₁ R₂ : �
       (circleDegree_circleRadialProj_const_mul hc_ne γ hγ).trans hdeg⟩
 
 /-- **Conformal/dilation scaling law for `planarDirichletEnergy` on concentric annuli**
-(`arXiv:2405.08902v1`, Section 1.4): for `0 < α` and `0 < β`,
+(`arXiv:2405.08902v2`, Section 1.4): for `0 < α` and `0 < β`,
 `planarDirichletEnergy (openAnnulus (r₁ / β) (r₂ / β)) (fun z ↦ α * h (β * z)) =
   α ^ 2 * planarDirichletEnergy (openAnnulus r₁ r₂) h`. -/
 theorem planarDirichletEnergy_scale (r₁ r₂ : ℝ) {α β : ℝ} (hα : 0 < α) (hβ : 0 < β)
@@ -1341,7 +1341,7 @@ theorem planarDirichletEnergy_scale (r₁ r₂ : ℝ) {α β : ℝ} (hα : 0 < �
       (fun _ _ ↦ Φβ.hasFDerivAt.hasFDerivWithinAt) Φβ.injective.injOn]
   rfl
 
-/-- **Conformal/dilation scaling of `degreeJSobolevAnnulusClass`** (`arXiv:2405.08902v1`,
+/-- **Conformal/dilation scaling of `degreeJSobolevAnnulusClass`** (`arXiv:2405.08902v2`,
 Section 1.4): for `0 < α` and `0 < β`, `z ↦ α * h (β * z)` maps
 `degreeJSobolevAnnulusClass j r₁ r₂ R₁ R₂` into
 `degreeJSobolevAnnulusClass j (r₁ / β) (r₂ / β) (α * R₁) (α * R₂)`. -/

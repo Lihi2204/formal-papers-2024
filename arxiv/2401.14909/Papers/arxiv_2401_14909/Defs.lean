@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antoine Aspeel, Necmiye Ozay, "A Simulation
-   Preorder for Koopman-like Lifted Control Systems", arXiv:2401.14909 (v1),
+   Preorder for Koopman-like Lifted Control Systems", arXiv:2401.14909 (v2),
    https://arxiv.org/abs/2401.14909. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ Formalizes Section 1 (notation for set-valued maps, discrete intervals, and fini
 signals) and Section 2 (discrete-time set-valued control systems, solutions, maximal solutions,
 open-loop and closed-loop behaviors, specifications, and specification satisfaction) of Antoine
 Aspeel and Necmiye Ozay, *A Simulation Preorder for Koopman-like Lifted Control Systems*
-(`arXiv:2401.14909v1`).
+(`arXiv:2401.14909v2`).
 
 ## Main declarations
 
@@ -36,7 +36,7 @@ Aspeel and Necmiye Ozay, *A Simulation Preorder for Koopman-like Lifted Control 
 
 ## Source correspondence
 
-In `arxiv_v2.tex` (`arXiv:2401.14909v1`):
+In `arxiv_v2.tex` (`arXiv:2401.14909v2`):
 - Section 1, *Notation* (line 41): `discreteIco`, `setValuedImage`, `setValuedImage2`,
   `FiniteSignal`, `SignalPair`, `signalPairDomain`, `prefixSignal`.
 - `\label{def:system}` and `\label{eq:originalDynamics}` (lines 46–54): `System`,

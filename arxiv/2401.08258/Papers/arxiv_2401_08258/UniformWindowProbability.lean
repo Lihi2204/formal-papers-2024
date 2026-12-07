@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Petar Popovski, "Time, Simultaneity, and
-   Causality in Wireless Networks with Sensing and Communications", arXiv:2401.08258 (v1),
+   Causality in Wireless Networks with Sensing and Communications", arXiv:2401.08258 (v2),
    https://arxiv.org/abs/2401.08258. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ This module formalizes the uniform-offset Temporal Window of Integration (TWI) w
 probabilities, shift invariance, two-sensor simultaneity analysis (Section 3.1), sensing-and-
 digital causality violation Cases 1 and 2 and Examples 1–3 (Section 3.2), and $N$-input
 simultaneity violation (Section 4.1) of Petar Popovski, *"Time, Simultaneity, and Causality in
-Wireless Networks with Sensing and Communications"* (`arXiv:2401.08258v1`), under standard Lean
+Wireless Networks with Sensing and Communications"* (`arXiv:2401.08258v2`), under standard Lean
 axioms.
 
 ## Main declarations

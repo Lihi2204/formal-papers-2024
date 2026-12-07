@@ -90,7 +90,7 @@ lemma ulift_obj (F : TenseFrame.{u₁, u₂}) :
 @[simp]
 lemma mem_ulift_prec (F : TenseFrame.{u₁, u₂})
     (p : (F.ulift.{u₁, u₂, u₃, u₄}).Time × (F.ulift.{u₁, u₂, u₃, u₄}).Time) :
-    p ∈ (F.ulift.{u₁, u₂, u₃, u₄}).prec ↔ (p.1.down, p.2.down) ∈ F.prec := Iff.rfl
+    p ∈ (F.ulift.{u₁, u₂, u₃, u₄}).prec ↔ (p.1.down, p.2.down) ∈ F.prec := by rfl
 
 end TenseFrame
 
@@ -152,10 +152,10 @@ def updateTVar (v : Assignment F) (x : ℕ) (t : F.Time) : Assignment F where
     (v.updateBVar x o).fvarVal = v.fvarVal := by rfl
 
 @[simp] lemma updateBVar_bvarVal_self (v : Assignment F) (x : ℕ) (o : F.Obj) :
-    (v.updateBVar x o).bvarVal x = o := by simp [updateBVar]
+    (v.updateBVar x o).bvarVal x = o := by cases v; simp [updateBVar]
 
 @[simp] lemma updateBVar_bvarVal_of_ne (v : Assignment F) {x y : ℕ} (h : y ≠ x) (o : F.Obj) :
-    (v.updateBVar x o).bvarVal y = v.bvarVal y := by simp [updateBVar, h]
+    (v.updateBVar x o).bvarVal y = v.bvarVal y := by cases v; simp [updateBVar, h]
 
 @[simp] lemma updateFVar_tvarVal (v : Assignment F) (a : ℕ) (o : F.Obj) :
     (v.updateFVar a o).tvarVal = v.tvarVal := by rfl
@@ -164,10 +164,10 @@ def updateTVar (v : Assignment F) (x : ℕ) (t : F.Time) : Assignment F where
     (v.updateFVar a o).bvarVal = v.bvarVal := by rfl
 
 @[simp] lemma updateFVar_fvarVal_self (v : Assignment F) (a : ℕ) (o : F.Obj) :
-    (v.updateFVar a o).fvarVal a = o := by simp [updateFVar]
+    (v.updateFVar a o).fvarVal a = o := by cases v; simp [updateFVar]
 
 @[simp] lemma updateFVar_fvarVal_of_ne (v : Assignment F) {a b : ℕ} (h : b ≠ a) (o : F.Obj) :
-    (v.updateFVar a o).fvarVal b = v.fvarVal b := by simp [updateFVar, h]
+    (v.updateFVar a o).fvarVal b = v.fvarVal b := by cases v; simp [updateFVar, h]
 
 @[simp] lemma updateTVar_fvarVal (v : Assignment F) (x : ℕ) (t : F.Time) :
     (v.updateTVar x t).fvarVal = v.fvarVal := by rfl
@@ -176,17 +176,18 @@ def updateTVar (v : Assignment F) (x : ℕ) (t : F.Time) : Assignment F where
     (v.updateTVar x t).bvarVal = v.bvarVal := by rfl
 
 @[simp] lemma updateTVar_tvarVal_self (v : Assignment F) (x : ℕ) (t : F.Time) :
-    (v.updateTVar x t).tvarVal x = t := by simp [updateTVar]
+    (v.updateTVar x t).tvarVal x = t := by cases v; simp [updateTVar]
 
 @[simp] lemma updateTVar_tvarVal_of_ne (v : Assignment F) {x y : ℕ} (h : y ≠ x) (t : F.Time) :
-    (v.updateTVar x t).tvarVal y = v.tvarVal y := by simp [updateTVar, h]
+    (v.updateTVar x t).tvarVal y = v.tvarVal y := by cases v; simp [updateTVar, h]
 
 lemma updateBVar_updateBVar_self (v : Assignment F) (x : ℕ) (o₁ o₂ : F.Obj) :
     (v.updateBVar x o₁).updateBVar x o₂ = v.updateBVar x o₂ := by
-  ext z <;> simp [updateBVar]; split_ifs <;> rfl
+  cases v; ext z <;> simp [updateBVar]; split_ifs <;> rfl
 
 lemma updateBVar_comm (v : Assignment F) {x y : ℕ} (h : x ≠ y) (o₁ o₂ : F.Obj) :
     (v.updateBVar x o₁).updateBVar y o₂ = (v.updateBVar y o₂).updateBVar x o₁ := by
+  cases v
   ext z
   · simp
   · simp
@@ -198,10 +199,11 @@ lemma updateBVar_comm (v : Assignment F) {x y : ℕ} (h : x ≠ y) (o₁ o₂ : 
 
 lemma updateTVar_updateTVar_self (v : Assignment F) (x : ℕ) (t₁ t₂ : F.Time) :
     (v.updateTVar x t₁).updateTVar x t₂ = v.updateTVar x t₂ := by
-  ext z <;> simp [updateTVar]; split_ifs <;> rfl
+  cases v; ext z <;> simp [updateTVar]; split_ifs <;> rfl
 
 lemma updateTVar_comm (v : Assignment F) {x y : ℕ} (h : x ≠ y) (t₁ t₂ : F.Time) :
     (v.updateTVar x t₁).updateTVar y t₂ = (v.updateTVar y t₂).updateTVar x t₁ := by
+  cases v
   ext z
   · by_cases hx : z = x <;> by_cases hy : z = y
     · exact absurd (hx.symm.trans hy) h
@@ -213,6 +215,7 @@ lemma updateTVar_comm (v : Assignment F) {x y : ℕ} (h : x ≠ y) (t₁ t₂ : 
 
 lemma updateBVar_updateTVar (v : Assignment F) (x y : ℕ) (o : F.Obj) (t : F.Time) :
     (v.updateBVar x o).updateTVar y t = (v.updateTVar y t).updateBVar x o := by
+  cases v
   ext z
   · by_cases hy : z = y <;> simp [hy]
   · simp
@@ -220,6 +223,7 @@ lemma updateBVar_updateTVar (v : Assignment F) (x y : ℕ) (o : F.Obj) (t : F.Ti
 
 lemma updateFVar_updateBVar (v : Assignment F) (a x : ℕ) (o₁ o₂ : F.Obj) :
     (v.updateFVar a o₁).updateBVar x o₂ = (v.updateBVar x o₂).updateFVar a o₁ := by
+  cases v
   ext z
   · simp
   · by_cases ha : z = a <;> simp [ha]
@@ -227,6 +231,7 @@ lemma updateFVar_updateBVar (v : Assignment F) (a x : ℕ) (o₁ o₂ : F.Obj) :
 
 lemma updateFVar_updateTVar (v : Assignment F) (a x : ℕ) (o : F.Obj) (t : F.Time) :
     (v.updateFVar a o).updateTVar x t = (v.updateTVar x t).updateFVar a o := by
+  cases v
   ext z
   · by_cases hx : z = x <;> simp [hx]
   · by_cases ha : z = a <;> simp [ha]
@@ -262,11 +267,11 @@ interpretations fixed. -/
 
 @[simp] lemma withNom_interpNom_self [DecidableEq Nom]
     (M : TenseModel.{u, v, w, u₁, u₂} Pred Cons Nom) (j : Nom) (t : M.frame.Time) :
-    (M.withNom j t).interpNom j = t := by simp [withNom]
+    (M.withNom j t).interpNom j = t := by cases M; simp [withNom]
 
 @[simp] lemma withNom_interpNom_of_ne [DecidableEq Nom]
     (M : TenseModel.{u, v, w, u₁, u₂} Pred Cons Nom) {j k : Nom} (h : k ≠ j) (t : M.frame.Time) :
-    (M.withNom j t).interpNom k = M.interpNom k := by simp [withNom, h]
+    (M.withNom j t).interpNom k = M.interpNom k := by cases M; simp [withNom, h]
 
 @[simp] lemma withNom_interpCons [DecidableEq Nom]
     (M : TenseModel.{u, v, w, u₁, u₂} Pred Cons Nom) (j : Nom) (t : M.frame.Time) :
@@ -283,11 +288,11 @@ interpretations fixed. -/
 
 @[simp] lemma withCons_interpCons_self [DecidableEq Cons]
     (M : TenseModel.{u, v, w, u₁, u₂} Pred Cons Nom) (c : Cons) (o : M.frame.Obj) :
-    (M.withCons c o).interpCons c = o := by simp [withCons]
+    (M.withCons c o).interpCons c = o := by cases M; simp [withCons]
 
 @[simp] lemma withCons_interpCons_of_ne [DecidableEq Cons]
     (M : TenseModel.{u, v, w, u₁, u₂} Pred Cons Nom) {c d : Cons} (h : d ≠ c) (o : M.frame.Obj) :
-    (M.withCons c o).interpCons d = M.interpCons d := by simp [withCons, h]
+    (M.withCons c o).interpCons d = M.interpCons d := by cases M; simp [withCons, h]
 
 @[simp] lemma withCons_interpNom [DecidableEq Cons]
     (M : TenseModel.{u, v, w, u₁, u₂} Pred Cons Nom) (c : Cons) (o : M.frame.Obj) :
@@ -327,7 +332,7 @@ abbrev upObj (M : TenseModel.{u, v, w, u₁, u₂} Pred Cons Nom) (o : M.frame.O
     {n : ℕ} (P : Pred n) (t : (M.ulift.{u, v, w, u₁, u₂, u₃, u₄}).frame.Time)
     (tup : Fin n → (M.ulift.{u, v, w, u₁, u₂, u₃, u₄}).frame.Obj) :
     tup ∈ (M.ulift.{u, v, w, u₁, u₂, u₃, u₄}).interpPred P t ↔
-      (fun i ↦ (tup i).down) ∈ M.interpPred P t.down := Iff.rfl
+      (fun i ↦ (tup i).down) ∈ M.interpPred P t.down := by rfl
 
 end TenseModel
 
@@ -374,6 +379,7 @@ lemma evalObjAtom_updateBVar_of_isFreeOrCons
     (M : TenseModel.{u, v, w, u₁, u₂} Pred Cons Nom) (v : Assignment M.frame)
     (x : ℕ) (o : M.frame.Obj) {η : ObjAtom Cons} (hη : η.isFreeOrCons = true) :
     evalObjAtom M (v.updateBVar x o) η = evalObjAtom M v η := by
+  cases M; cases v
   cases η with
   | fvar _ | cons _ => simp
   | bvar _ => simp at hη
@@ -382,6 +388,7 @@ lemma evalTenseAtom_updateTVar_of_empty
     (M : TenseModel.{u, v, w, u₁, u₂} Pred Cons Nom) (v : Assignment M.frame)
     (x : ℕ) (t : M.frame.Time) {ξ : TenseAtom Nom} (hξ : ξ.tvarSet = ∅) :
     evalTenseAtom M (v.updateTVar x t) ξ = evalTenseAtom M v ξ := by
+  cases M; cases v
   cases ξ with
   | nom _ => simp
   | tvar _ => simp at hξ
@@ -390,31 +397,31 @@ lemma evalTenseAtom_updateTVar_of_empty
     (M : TenseModel.{u, v, w, u₁, u₂} Pred Cons Nom) (v : Assignment M.frame)
     (x : ℕ) (t : M.frame.Time) (η : ObjAtom Cons) :
     evalObjAtom M (v.updateTVar x t) η = evalObjAtom M v η := by
-  cases η <;> simp
+  cases M; cases v; cases η <;> simp
 
 @[simp] lemma evalTenseAtom_updateBVar
     (M : TenseModel.{u, v, w, u₁, u₂} Pred Cons Nom) (v : Assignment M.frame)
     (x : ℕ) (o : M.frame.Obj) (ξ : TenseAtom Nom) :
     evalTenseAtom M (v.updateBVar x o) ξ = evalTenseAtom M v ξ := by
-  cases ξ <;> simp
+  cases M; cases v; cases ξ <;> simp
 
 @[simp] lemma evalTenseAtom_updateFVar
     (M : TenseModel.{u, v, w, u₁, u₂} Pred Cons Nom) (v : Assignment M.frame)
     (a : ℕ) (o : M.frame.Obj) (ξ : TenseAtom Nom) :
     evalTenseAtom M (v.updateFVar a o) ξ = evalTenseAtom M v ξ := by
-  cases ξ <;> simp
+  cases M; cases v; cases ξ <;> simp
 
 @[simp] lemma evalObjAtom_withNom [DecidableEq Nom]
     (M : TenseModel.{u, v, w, u₁, u₂} Pred Cons Nom) (j : Nom) (s : M.frame.Time)
     (v : Assignment M.frame) (η : ObjAtom Cons) :
     evalObjAtom (M.withNom j s) v η = evalObjAtom M v η := by
-  cases η <;> rfl
+  cases M; cases v; cases η <;> rfl
 
 @[simp] lemma evalTenseAtom_withCons [DecidableEq Cons]
     (M : TenseModel.{u, v, w, u₁, u₂} Pred Cons Nom) (c : Cons) (o : M.frame.Obj)
     (v : Assignment M.frame) (ξ : TenseAtom Nom) :
     evalTenseAtom (M.withCons c o) v ξ = evalTenseAtom M v ξ := by
-  cases ξ <;> rfl
+  cases M; cases v; cases ξ <;> rfl
 
 /-- Tarskian and hybrid tense satisfaction $\mathcal{M}, t, \mathcal{v} \models \varphi$. -/
 def Sat (M : TenseModel.{u, v, w, u₁, u₂} Pred Cons Nom) (t : M.frame.Time)

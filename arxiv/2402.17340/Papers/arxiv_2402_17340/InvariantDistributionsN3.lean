@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hiroyuki Ochiai, "A D-module approach to
-   invariant distributions with finitely many orbits", arXiv:2402.17340 (v1),
+   invariant distributions with finitely many orbits", arXiv:2402.17340 (v2),
    https://arxiv.org/abs/2402.17340. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 
 Formalization of the solution-space diagram and distribution-theoretic results in Section 3.1 of
 Hiroyuki Ochiai, *A D-module approach to invariant distributions with finitely many orbits*
-(`arXiv:2402.17340v1`), under standard Lean axioms:
+(`arXiv:2402.17340v2`), under standard Lean axioms:
 
 - Conjugation involution $J_6$ on $X = \mathbb{C}^6$, real form $X_\mathbb{R} = \{(z_1, z_2, z_3,
   \overline{z_1}, \overline{z_2}, \overline{z_3})\}$, real Lie algebra

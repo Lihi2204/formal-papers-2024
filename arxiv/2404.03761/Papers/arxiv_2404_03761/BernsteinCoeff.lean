@@ -38,8 +38,8 @@ for `(b, 1)`-holomorphic functions in `InHoloClass b`.
 ## Source correspondence
 
 * `adcock-smooth-high-dim-arXiv.tex` (`arXiv:2404.03761v1`):
-  - Section 3.1 (`\label{d:b-eps-holomorphy}`, `\label{def_R_b_e}`) and Sections 4.2–4.4
-    (`\label{f_exp}`, `\label{t:best-s-term}`): Bernstein polyellipse Chebyshev–Legendre decay.
+  - Section 3.1 (Definition 3.3, Eq. (3.1)) and Sections 4.2–4.4
+    (Eq. (4.7), Theorem 4.1): Bernstein polyellipse Chebyshev–Legendre decay.
 
 ## Formalization notes
 

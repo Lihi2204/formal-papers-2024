@@ -1,5 +1,7 @@
 # Untrained Neural Nets for Snapshot Compressive Imaging: Theory and Algorithms
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, high-probability recovery theorems,
 mask-density optimization corollaries, concentration lemmas, and iterative projection/bagging
 operators of Mengyu Zhao, Xi Chen, Xin Yuan, and Shirin Jalali, *"Untrained Neural Nets for Snapshot
@@ -53,11 +55,12 @@ together with the corresponding repairs and compiling counterexamples in
      $(1 + \frac{Bp}{1-p})^{-1.5}\frac{B\delta}{(1-p)^2}$ in place of
      $\frac{1}{2}(1 + \frac{Bp}{1-p})^{-0.5}\frac{B\delta}{(1-p)^2}$.
    - *Counterexamples & repair*: At $B = 2$, $n = 256$, $k = 1$ (satisfying Equation `(5)`,
-     $B \le \sqrt{n / (k \log_2 n \log_2 \log_2 n)}$), when $\delta = 0$ and $\rho = 1$, both
-     full-signal upper bounds attain their global minimum on $(0, 1)$ at $p = 1/2$; when
-     $\delta = 1$ and $\rho = \sigma_z = L = 0$, both bounds are strictly increasing on $(0, 1)$ and
-     have no minimizer on $(0, 1)$; and when $\delta = \rho = \sigma_z = 0$, the frame-average bound
-     is constant on $(0, 1]$ (`Papers.arxiv_2406_03694.errata_cor1_1_boundary_counterexamples` and
+     $B \le \sqrt{n / (k \log_2 n \log_2 \log_2 n)}$), when $\delta = 0$, $\rho = 1$, $L = 0$
+     (with $\sigma_z = 1$ in the noisy bound), both full-signal upper bounds attain their global
+     minimum on $(0, 1)$ at $p = 1/2$; when $\delta = 1$, $\rho = \sigma_z = 0$ (with $L = 0$ in
+     the noiseless bound and $L = 1$ in the noisy bound), both bounds are strictly increasing on
+     $(0, 1)$ and have no minimizer on $(0, 1)$; and when $\delta = \rho = \sigma_z = 0$ ($L = 1$),
+     the frame-average bound is constant on $(0, 1]$ (`Papers.arxiv_2406_03694.errata_cor1_1_boundary_counterexamples` and
      `Papers.arxiv_2406_03694.errata_cor1_1_deriv_typo_counterexample`).
      `Papers.arxiv_2406_03694.noiseless_bound_minimized_lt_half`,
      `Papers.arxiv_2406_03694.noisyUpperBound_minimized_lt_half`, and
@@ -75,8 +78,8 @@ together with the corresponding repairs and compiling counterexamples in
      `Papers.arxiv_2406_03694.chiSquaredMeasure_tail_le_exp` and
      `Papers.arxiv_2406_03694.chiSquared_tail` prove the bound for $m = n$ with `Real.log`.
 
-5. **Theorem 3.4 & Section 6.4: Chi-squared tail parameter $\varepsilon_{z3}$, square-completion
-   coefficient, and quantization cross term.**
+5. **Section 6.4 (Proof of Theorem 3.4): Chi-squared tail parameter $\varepsilon_{z3}$,
+   square-completion coefficient, and quantization cross term.**
    - *Source text*: In Section 6.4, applying Lemma 6.1 with $\varepsilon_{z3} = 1$ gives Chernoff
      exponent $-\frac{n}{2}(1 - \ln 2) \approx -0.1534\,n$ rather than the claimed $-0.3\,n$;
      expanding $2|\langle \mathbf{z}, \mathbf{H}(\mathbf{x} - \hat{\mathbf{x}})\rangle|$ omits the
@@ -84,16 +87,24 @@ together with the corresponding repairs and compiling counterexamples in
      and completing the square on $(p - p^2)\Delta_q^2 - \sigma_z \varepsilon_{z2}\sqrt{8 h(p)}\,\Delta_q$
      adds $\frac{\sigma_z^2 \varepsilon_{z2}^2 h(p)}{2 p(1-p)}$ instead of
      $\frac{2 \sigma_z^2 \varepsilon_{z2}^2 h(p)}{p(1-p)}$.
-   - *Counterexamples & repair*: `Papers.arxiv_2406_03694.errata_noisy_epsZ3_one_rate_counterexample`
+   - *Counterexamples & proof repair*: `Papers.arxiv_2406_03694.errata_noisy_epsZ3_one_rate_counterexample`
      verifies that $\varepsilon_{z3} = 1$ exceeds $e^{-0.3 n}$ for all $n \ge 1$ whereas
      $\varepsilon_{z3} = 2$ gives $(2 - \ln 3)/2 > 0.3$, and
      `Papers.arxiv_2406_03694.errata_noisy_square_completion_counterexample` gives a concrete
      realization ($B = 1, p = 1/2, \sigma_z = 1, \varepsilon_{z2} = 1, \Delta_q = 8$) exceeding the
-     printed square-completion bound. `Papers.arxiv_2406_03694.gaussianNoise_norm_sq_tail_lt`,
-     `Papers.arxiv_2406_03694.noisy_delta_q_bound`, and
-     `Papers.arxiv_2406_03694.noisy_recovery_bound` incorporate $\varepsilon_{z3} = 2$, the factor
-     of $2$ in `noisyQuantRem`, the exact square-completion constant, and the $\sqrt{\sigma_z}$
-     concentration remainder in `noisyEpsSqrtSeq`.
+     printed square-completion bound. `Papers.arxiv_2406_03694.gaussianNoise_norm_sq_tail_lt` and
+     `Papers.arxiv_2406_03694.noisy_delta_q_bound` incorporate $\varepsilon_{z3} = 2$, the factor
+     of $2$ in `noisyQuantRem`, and the exact square-completion constant, giving the explicit
+     non-asymptotic bound `noisy_nonasymp_recovery_bound` (`noisyNonasympUpperBound`). Moreover,
+     **Theorem 3.4 itself holds verbatim as stated** for all $n \ge 3$ with exact constant $3$ and
+     $p$- and $\sigma_z$-independent remainders `noisyAlphaSeq` ($O((\log_2 n)^{-1/2})$),
+     `noisyBetaSeq` ($o((\log_2 n)^{-1/4})$), and `noisyGammaSeq` ($o((\log_2 n)^{-1})$): for
+     $\log_2 n \ge 802^8$, $\lceil \log_2 \log_2 n \rceil < \frac{14}{13} \log_2 \log_2 n$ bounds
+     the exact noise lead by $2.995\,\sigma_z / \sqrt{\log_2 n}$ (with `noisyCrossCoeff` bounded
+     by $(8 / \log_2 n)^{1/4}$), and AM-GM absorbs the $\sqrt{\sigma_z}$ remainder terms into the
+     $0.005\,\sigma_z / (p(1-p)\sqrt{\log_2 n})$ slack and the $(1 + \beta_n)$ factor; for
+     $\log_2 n < 802^8$, the deterministic pixel-bound estimate $\le \rho$ holds directly
+     (`Papers.arxiv_2406_03694.noisyUpperBound`, `Papers.arxiv_2406_03694.noisy_recovery_bound`).
 
 6. **Section 6.5: Intermediate noise-cross inequality in the proof of Theorem 3.5.**
    - *Source text*: In Section 6.5 (`main.tex`, lines 1101–1115), the intermediate proof step
@@ -123,7 +134,7 @@ together with the corresponding repairs and compiling counterexamples in
 - **Source**: https://arxiv.org/abs/2406.03694 (`arXiv:2406.03694v1`); arXiv cs.CV (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
@@ -137,7 +148,6 @@ are documented in `## Formalization Notes` with compiling counterexamples in `Wi
 
 ## Module Map
 
-- `Papers/arxiv_2406_03694.lean`: Root export module re-exporting all leaf modules of the paper.
 - `Papers/arxiv_2406_03694/Basic.lean`: Snapshot Compressive Imaging (SCI) sensing matrix
   `sciMatrix`, Hadamard equivalence `sci_hadamard_eq_mulVec` (using `Matrix.hadamard`), Gram
   identity `sciMatrix_mul_transpose_eq_diagonal`, temporal frame averaging `frameAverage` and
@@ -167,11 +177,16 @@ are documented in `## Formalization Notes` with compiling counterexamples in `Wi
   `noisyQuantRem`), joint high-probability good-sample event (`IsNoisyGoodSample`,
   `noisyGoodSample_prob_gt`), and deterministic master quadratic and frame-average recovery
   inequalities (`noisy_master_lower_upper`, `noisy_delta_q_bound`, `noisy_frameAverage_bound_raw`).
-- `Papers/arxiv_2406_03694/NoisyBounds.lean`: Explicit $p$-independent noisy remainder sequences
-  (`noisyNoiseLead`, `noisyCrossCoeff`, `noisyEpsSqrtSeq`, `noisyGammaSeq`, `noisyUpsilonSeq`),
-  $O((\log_2 n)^{-1/8})$ and $o((\log_2 n)^{-1})$ asymptotic bounds (`noisyUpsilonSeq_isBigO`,
-  `noisyGammaSeq_isLittleO`), full-signal noisy DIP-SCI recovery theorem (`noisy_recovery_bound`),
-  and frame-average noisy DIP-SCI recovery theorem (`noisy_frame_average_recovery_bound`).
+- `Papers/arxiv_2406_03694/NoisyRates.lean`: Explicit $p$-independent noisy remainder sequences
+  (`noisyNoiseLead`, `noisyCrossCoeff`, `noisyEpsSqrtSeq`, `noisyAlphaSeq`, `noisyBetaSeq`,
+  `noisyGammaSeq`, `noisyUpsilonSeq`) together with non-asymptotic bounds and asymptotic decay
+  lemmas (`noisyEpsSqrtSeq_le`, `noisyCrossCoeff_le`, `noisyAlphaSeq_isBigO`,
+  `noisyBetaSeq_isLittleO`, `noisyGammaSeq_isLittleO`, `noisyUpsilonSeq_le`,
+  `noisyUpsilonSeq_isBigO`).
+- `Papers/arxiv_2406_03694/NoisyBounds.lean`: Explicit noisy upper bounds (`noisyNonasympUpperBound`,
+  `noisyUpperBound`, `noisyFrameAvgUpperBound`), full-signal noisy DIP-SCI recovery theorems
+  (`noisy_nonasymp_recovery_bound`, `noisy_recovery_bound`), and frame-average noisy DIP-SCI
+  recovery theorem (`noisy_frame_average_recovery_bound`).
 - `Papers/arxiv_2406_03694/NoisyMaskOpt.lean`: Optimal mask density for noisy full-signal recovery
   (`hasDerivAt_noisyUpperBound`, `noisyUpperBound_minimized_lt_half`) versus noisy frame-average
   recovery (`noisyFrameAvgUpperBound_strictAntiOn`, `noisyFrameAvgUpperBound_minimized_at_one`,
@@ -193,8 +208,8 @@ are documented in `## Formalization Notes` with compiling counterexamples in `Wi
 | Theorem 3.1 (Section 3.2.1, Eq. `(4)`) | `noiseless_recovery_bound` | `Noiseless.lean` |
 | Corollary 3.2 (Section 3.2.1, Eq. `(5)`) | `noiselessFrameBoundSeq_le`, `noiselessFrameBoundSeq_isBigO`, `noiseless_frame_bound_corollary` | `Noiseless.lean` |
 | Corollary 3.3 (Section 3.2.1) & Section 6.3 | `hasDerivAt_noiselessUpperBound`, `noiseless_bound_minimized_lt_half` | `Noiseless.lean` |
-| Theorem 3.4 (Section 3.2.2) & Section 6.4 | `noisy_recovery_bound`, `noisyEpsSqrtSeq_le`, `noisyGammaSeq_isLittleO` | `NoisyBounds.lean` |
-| Theorem 3.5 (Section 3.2.2) & Section 6.5 | `noisy_frame_average_recovery_bound`, `noisyUpsilonSeq_le`, `noisyUpsilonSeq_isBigO` | `NoisyBounds.lean` |
+| Theorem 3.4 (Section 3.2.2) & Section 6.4 | `noisy_recovery_bound`, `noisy_nonasymp_recovery_bound`, `noisyAlphaSeq_isBigO`, `noisyBetaSeq_isLittleO`, `noisyGammaSeq_isLittleO` | `NoisyBounds.lean`, `NoisyRates.lean` |
+| Theorem 3.5 (Section 3.2.2) & Section 6.5 | `noisy_frame_average_recovery_bound`, `noisyUpsilonSeq_le`, `noisyUpsilonSeq_isBigO` | `NoisyBounds.lean`, `NoisyRates.lean` |
 | Corollary 3.6 (Section 3.2.2) | `noisyUpperBound_minimized_lt_half`, `noisyFrameAvgUpperBound_strictAntiOn`, `noisyFrameAvgUpperBound_minimized_at_one`, `noisyFrameAvgUpperBound_gt_at_one` | `NoisyMaskOpt.lean` |
 | Section 3.2.2 (Figure 1 triangle inequality) | `frameAverage`, `repeatedAverage`, `norm_sub_le_norm_sub_repeatedAverage_add` | `Basic.lean` |
 | Section 4 (Algorithm 1, Figures 2–3) | `gdStep`, `gapStep`, `sciMatrix_mulVec_gapStep_eq`, `clipUnit`, `baggedDvpAverage`, `skipFusion`, `sciBdvpStep`, `sciBdvpRun`, `extractPatchCube`, `dvpPatchLoss`, `exists_dvpPatchMinimizer`, `reassembleScalePatches`, `IsBaggedDvpProjection`, `exists_baggedDvpProjection` | `Basic.lean`, `NoisyMaskOpt.lean` |

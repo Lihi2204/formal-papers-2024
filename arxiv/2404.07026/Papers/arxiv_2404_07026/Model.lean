@@ -1178,12 +1178,9 @@ def PrivateMessageProtocol.toBlackboardAux {k : ℕ} {X : Fin k → Type u} {Rev
       have hlt : m < k := by omega
       let idx : Fin k := ⟨m, hlt⟩
       BlackboardProtocol.round (MsgTree.sendBits (P.msgLen idx)
-        (fun x => P.sendAt m hlt prev
-          ((show X ⟨m + (0 : Fin (d + 1)).1, by omega⟩ = X idx from by congr 1) ▸ x))
+        (fun x => P.sendAt m hlt prev x)
         (fun msg r =>
-          let next := P.toBlackboardAux d (by omega)
-            (some ⟨idx, (show Rev ⟨m + (0 : Fin (d + 1)).1, by omega⟩ = Rev idx from by
-              congr 1) ▸ r, msg⟩)
+          let next := P.toBlackboardAux d (by omega) (some ⟨idx, r, msg⟩)
           (by
             have h1 : (fun j : Fin d => X ⟨k - d + j.1, by omega⟩) =
                 (fun j : Fin d => X ⟨k - (d + 1) + j.succ.1, by omega⟩) := by
@@ -1203,6 +1200,140 @@ def PrivateMessageProtocol.toBlackboard {k : ℕ} {X : Fin k → Type u} {Rev : 
     have h2 : (fun j : Fin k => Rev ⟨k - k + j.1, by omega⟩) = Rev := by
       funext j; congr 1; ext; simp
     exact h1 ▸ h2 ▸ raw)
+
+private theorem blackboard_eval_cast {k : ℕ} {X X' : Fin k → Type u} {Rev Rev' : Fin k → Type v}
+    (hX : X = X') (hRev : Rev = Rev') (π : BlackboardProtocol k X Rev)
+    (x : ∀ i, X i) (r : ∀ i, Rev i) (x' : ∀ i, X' i) (r' : ∀ i, Rev' i)
+    (hx : ∀ i, HEq (x' i) (x i)) (hr : ∀ i, HEq (r' i) (r i)) :
+    (hX ▸ hRev ▸ π).eval x' r' = π.eval x r := by
+  subst hX; subst hRev
+  have hx' : x' = x := funext fun i => eq_of_heq (hx i)
+  have hr' : r' = r := funext fun i => eq_of_heq (hr i)
+  subst hx'; subst hr'; rfl
+
+private theorem blackboard_commAt_cast {k : ℕ} {X X' : Fin k → Type u}
+    {Rev Rev' : Fin k → Type v} (hX : X = X') (hRev : Rev = Rev')
+    (π : BlackboardProtocol k X Rev) (x' : ∀ i, X' i) (r' : ∀ i, Rev' i) :
+    (hX ▸ hRev ▸ π).commAt x' r' =
+      π.commAt (fun i => (congrFun hX i).symm ▸ x' i)
+        (fun i => (congrFun hRev i).symm ▸ r' i) := by
+  subst hX; subst hRev; rfl
+
+private theorem sigma_prev_eq {k : ℕ} {X : Fin k → Type u} {Rev : Fin k → Type v}
+    (P : PrivateMessageProtocol k X Rev) (x : ∀ i, X i) (r : ∀ i, Rev i)
+    (i₁ i₂ : Fin k) (hi : i₁ = i₂) (r₁ : Rev i₁) (m₁ : Fin (P.msgLen i₁) → Bool)
+    (hr : HEq r₁ (r i₂)) (hm : HEq m₁ (P.msgAt x r i₂)) :
+    (⟨i₁, r₁, m₁⟩ : Σ i : Fin k, Rev i × (Fin (P.msgLen i) → Bool)) =
+      ⟨i₂, r i₂, P.msgAt x r i₂⟩ := by
+  subst hi; congr 1; exact Prod.ext (eq_of_heq hr) (eq_of_heq hm)
+
+private theorem PrivateMessageProtocol.sendAt_eq_msgAt {k : ℕ}
+    {X : Fin k → Type u} {Rev : Fin k → Type v} (P : PrivateMessageProtocol k X Rev)
+    (x : ∀ i, X i) (r : ∀ i, Rev i) :
+    ∀ (m : ℕ) (hlt : m < k)
+      (prev : Option (Σ (i : Fin k), Rev i × (Fin (P.msgLen i) → Bool))),
+      (∀ (hm : 0 < m), prev = some ⟨⟨m - 1, by omega⟩,
+        r ⟨m - 1, by omega⟩, P.msgAt x r ⟨m - 1, by omega⟩⟩) →
+      P.sendAt m hlt prev (x ⟨m, hlt⟩) = P.msgAt x r ⟨m, hlt⟩
+  | 0, _, _, _ => by simp [PrivateMessageProtocol.sendAt, PrivateMessageProtocol.msgAt]
+  | m' + 1, hm', prev, hprev => by
+    rw [hprev (Nat.succ_pos m')]
+    simp only [PrivateMessageProtocol.sendAt, PrivateMessageProtocol.msgAt]
+    have hi : (⟨m' + 1 - 1, by omega⟩ : Fin k) = ⟨m', Nat.lt_of_succ_lt hm'⟩ :=
+      Fin.ext (by simp)
+    split_ifs with h'
+    · exact (by rintro j rfl; rfl :
+        ∀ (j : Fin k) (hj : j = ⟨m', Nat.lt_of_succ_lt hm'⟩),
+          P.stepSend m' hm' (x ⟨m' + 1, hm'⟩) (hj ▸ r j) (hj ▸ P.msgAt x r j) =
+            P.stepSend m' hm' (x ⟨m' + 1, hm'⟩) (r ⟨m', Nat.lt_of_succ_lt hm'⟩)
+              (P.msgAt x r ⟨m', Nat.lt_of_succ_lt hm'⟩)) _ h'
+    · exact absurd hi h'
+
+private theorem PrivateMessageProtocol.eval_toBlackboardAux {k : ℕ}
+    {X : Fin k → Type u} {Rev : Fin k → Type v} (P : PrivateMessageProtocol k X Rev)
+    (x : ∀ i, X i) (r : ∀ i, Rev i) :
+    ∀ (d : ℕ) (hd : d ≤ k)
+      (prev : Option (Σ (i : Fin k), Rev i × (Fin (P.msgLen i) → Bool))),
+      (∀ (hlt : d < k), prev = some ⟨⟨k - d - 1, by omega⟩,
+        r ⟨k - d - 1, by omega⟩, P.msgAt x r ⟨k - d - 1, by omega⟩⟩) →
+      (P.toBlackboardAux d hd prev).eval
+        (fun j => x ⟨k - d + j.1, by omega⟩) (fun j => r ⟨k - d + j.1, by omega⟩) = P.eval x r
+  | 0, _, prev, hprev => by
+    simp only [PrivateMessageProtocol.toBlackboardAux, BlackboardProtocol.eval_finish,
+      PrivateMessageProtocol.eval]
+    split_ifs with hk
+    · rw [hprev hk]; simp only [Nat.sub_zero]; rfl
+    · rfl
+  | d + 1, hd, prev, hprev => by
+    simp only [PrivateMessageProtocol.toBlackboardAux, BlackboardProtocol.eval_round,
+      MsgTree.run_sendBits]
+    have hlt : k - (d + 1) < k := by omega
+    rw [blackboard_eval_cast
+      (by funext j; congr 1; exact Fin.ext (by simp only [Fin.val_succ]; omega))
+      (by funext j; congr 1; exact Fin.ext (by simp only [Fin.val_succ]; omega))
+      _ (fun j => x ⟨k - d + j.1, by omega⟩) (fun j => r ⟨k - d + j.1, by omega⟩) _ _
+      (fun j => by congr 1; exact Fin.ext (by simp only [Fin.val_succ]; omega))
+      (fun j => by congr 1; exact Fin.ext (by simp only [Fin.val_succ]; omega))]
+    refine P.eval_toBlackboardAux x r d (by omega) _ fun _ => ?_
+    congr 1
+    refine sigma_prev_eq P x r _ _ (Fin.ext (by simp; omega)) _ _ (by congr 1) ?_
+    change HEq (P.sendAt (k - (d + 1)) hlt prev (x ⟨k - (d + 1), hlt⟩))
+      (P.msgAt x r ⟨k - d - 1, by omega⟩)
+    rw [P.sendAt_eq_msgAt x r (k - (d + 1)) hlt prev fun _ => hprev (by omega)]
+    congr 1
+
+/-- **Simulation correctness (`eval`)** for `PrivateMessageProtocol.toBlackboard`
+(`def:informal-chain`): the embedded blackboard protocol computes the same bit as `P`. -/
+theorem PrivateMessageProtocol.eval_toBlackboard {k : ℕ}
+    {X : Fin k → Type u} {Rev : Fin k → Type v} (P : PrivateMessageProtocol k X Rev)
+    (x : ∀ i, X i) (r : ∀ i, Rev i) : P.toBlackboard.eval x r = P.eval x r := by
+  unfold PrivateMessageProtocol.toBlackboard
+  rw [blackboard_eval_cast (by funext j; congr 1; exact Fin.ext (by simp))
+    (by funext j; congr 1; exact Fin.ext (by simp)) (P.toBlackboardAux k le_rfl none)
+    (fun j => x ⟨k - k + j.1, by omega⟩) (fun j => r ⟨k - k + j.1, by omega⟩) x r
+    (fun j => by congr 1; exact Fin.ext (by simp))
+    (fun j => by congr 1; exact Fin.ext (by simp))]
+  exact P.eval_toBlackboardAux x r k le_rfl none (fun hlt => absurd hlt (lt_irrefl k))
+
+private theorem PrivateMessageProtocol.commAt_toBlackboardAux {k : ℕ}
+    {X : Fin k → Type u} {Rev : Fin k → Type v} (P : PrivateMessageProtocol k X Rev) :
+    ∀ (d : ℕ) (hd : d ≤ k) (prev : Option (Σ (i : Fin k), Rev i × (Fin (P.msgLen i) → Bool)))
+      (x : ∀ j : Fin d, X ⟨k - d + j.1, by omega⟩)
+      (r : ∀ j : Fin d, Rev ⟨k - d + j.1, by omega⟩),
+      (P.toBlackboardAux d hd prev).commAt x r = ∑ j : Fin d, P.msgLen ⟨k - d + j.1, by omega⟩
+  | 0, _, _, _, _ => by
+    simp [PrivateMessageProtocol.toBlackboardAux, BlackboardProtocol.commAt_finish]
+  | d + 1, hd, prev, x, r => by
+    simp only [PrivateMessageProtocol.toBlackboardAux, BlackboardProtocol.commAt_round,
+      MsgTree.transcript_length_sendBits, MsgTree.run_sendBits]
+    rw [blackboard_commAt_cast, P.commAt_toBlackboardAux d (by omega), Fin.sum_univ_succ]
+    congr 1
+    refine Finset.sum_congr rfl fun j _ => ?_
+    congr 1; exact Fin.ext (by simp only [Fin.val_succ]; omega)
+
+/-- **Communication cost equality (`commAt`)** for `PrivateMessageProtocol.toBlackboard`. -/
+theorem PrivateMessageProtocol.commAt_toBlackboard {k : ℕ}
+    {X : Fin k → Type u} {Rev : Fin k → Type v} (P : PrivateMessageProtocol k X Rev)
+    (x : ∀ i, X i) (r : ∀ i, Rev i) : P.toBlackboard.commAt x r = P.totalComm := by
+  unfold PrivateMessageProtocol.toBlackboard PrivateMessageProtocol.totalComm
+  rw [blackboard_commAt_cast, P.commAt_toBlackboardAux k le_rfl none]
+  refine Finset.sum_congr rfl fun j _ => ?_; congr 1; exact Fin.ext (by simp)
+
+/-- **Worst-case cost bound** for `PrivateMessageProtocol.toBlackboard`. -/
+theorem PrivateMessageProtocol.worstCaseCost_toBlackboard_le {k : ℕ}
+    {X : Fin k → Type u} {Rev : Fin k → Type v} [∀ i, Fintype (X i)] [∀ i, Fintype (Rev i)]
+    (P : PrivateMessageProtocol k X Rev) : P.toBlackboard.worstCaseCost ≤ P.totalComm :=
+  (BlackboardProtocol.worstCaseCost_le_iff _ _).mpr fun x r => (P.commAt_toBlackboard x r).le
+
+/-- **Exact worst-case cost** for `PrivateMessageProtocol.toBlackboard` on nonempty inputs. -/
+theorem PrivateMessageProtocol.worstCaseCost_toBlackboard {k : ℕ}
+    {X : Fin k → Type u} {Rev : Fin k → Type v} [∀ i, Fintype (X i)] [∀ i, Fintype (Rev i)]
+    [∀ i, Nonempty (X i)] [∀ i, Nonempty (Rev i)] (P : PrivateMessageProtocol k X Rev) :
+    P.toBlackboard.worstCaseCost = P.totalComm := by
+  apply le_antisymm P.worstCaseCost_toBlackboard_le
+  have x : ∀ i, X i := fun i => Classical.arbitrary (X i)
+  have r : ∀ i, Rev i := fun i => Classical.arbitrary (Rev i)
+  simpa only [P.commAt_toBlackboard x r] using P.toBlackboard.commAt_le_worstCaseCost x r
 
 /-! ### `chain_{n,k}` (`def:chain`), Conjecture 1.2, and `aug-chain_{n,k}` (`def:aug-chain`) -/
 

@@ -47,17 +47,17 @@ embeddings.
 ## Source correspondence
 
 - `sec/setup.tex`:
-  `\label{sec:setup}`, `\eqref{def Z}`, `\eqref{att ssm}`, `\eqref{att}`, `\eqref{ssm}`,
-  `\eqref{gd}`, `\eqref{wpgd}`.
+  Section 2, Eq. (1), Eq. (2), Eq. (2a), Eq. (2b),
+  Eq. (3), Eq. (4).
 - `app/simplified.tex`:
-  `\eqref{pred all app}`, `\eqref{gd=att eq 1}`, `\eqref{gd=att eq 3}`.
+  Eq. (15), Eq. (17), Eq. (21).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Matrix
 open scoped Matrix
@@ -69,26 +69,26 @@ variable {n d d_s : ℕ}
 /-! ### 1. In-context prompt and tokens -/
 
 /-- Noisy linear demonstration labels $y = X\beta + \xi \in \mathbb{R}^n$. -/
-def linearDemoLabels (X : Matrix (Fin n) (Fin d) ℝ) (β : Fin d → ℝ) (ξ : Fin n → ℝ) :
+@[expose] def linearDemoLabels (X : Matrix (Fin n) (Fin d) ℝ) (β : Fin d → ℝ) (ξ : Fin n → ℝ) :
     Fin n → ℝ :=
   X.mulVec β + ξ
 
 theorem linearDemoLabels_def (X : Matrix (Fin n) (Fin d) ℝ) (β : Fin d → ℝ) (ξ : Fin n → ℝ) :
-    linearDemoLabels X β ξ = X.mulVec β + ξ := rfl
+    linearDemoLabels X β ξ = X.mulVec β + ξ := by rfl
 
 @[simp, grind =] theorem linearDemoLabels_apply (X : Matrix (Fin n) (Fin d) ℝ) (β : Fin d → ℝ)
-    (ξ : Fin n → ℝ) (i : Fin n) : linearDemoLabels X β ξ i = X i ⬝ᵥ β + ξ i := rfl
+    (ξ : Fin n → ℝ) (i : Fin n) : linearDemoLabels X β ξ i = X i ⬝ᵥ β + ξ i := by rfl
 
 /-- Noisy linear query label $y = x^\top \beta + \xi_{\mathrm{query}} \in \mathbb{R}$. -/
-def linearQueryLabel (x β : Fin d → ℝ) (ξ_query : ℝ) : ℝ := x ⬝ᵥ β + ξ_query
+@[expose] def linearQueryLabel (x β : Fin d → ℝ) (ξ_query : ℝ) : ℝ := x ⬝ᵥ β + ξ_query
 
 @[simp, grind =] theorem linearQueryLabel_def (x β : Fin d → ℝ) (ξ_query : ℝ) :
-    linearQueryLabel x β ξ_query = x ⬝ᵥ β + ξ_query := rfl
+    linearQueryLabel x β ξ_query = x ⬝ᵥ β + ξ_query := by rfl
 
 /-- Demonstration token $z_i = [x_i^\top, y_i]^\top \in \mathbb{R}^{d+1}$. -/
 def demoToken (x_i : Fin d → ℝ) (y_i : ℝ) : Fin (d + 1) → ℝ := Fin.snoc x_i y_i
 
-theorem demoToken_def (x_i : Fin d → ℝ) (y_i : ℝ) : demoToken x_i y_i = Fin.snoc x_i y_i := rfl
+theorem demoToken_def (x_i : Fin d → ℝ) (y_i : ℝ) : demoToken x_i y_i = Fin.snoc x_i y_i := by rfl
 
 @[simp, grind =] theorem demoToken_castSucc (x_i : Fin d → ℝ) (y_i : ℝ) (k : Fin d) :
     demoToken x_i y_i k.castSucc = x_i k := by simp [demoToken]
@@ -99,7 +99,7 @@ theorem demoToken_def (x_i : Fin d → ℝ) (y_i : ℝ) : demoToken x_i y_i = Fi
 /-- Query token $z = z_{n+1} = [x^\top, 0]^\top \in \mathbb{R}^{d+1}$. -/
 def queryToken (x : Fin d → ℝ) : Fin (d + 1) → ℝ := Fin.snoc x 0
 
-theorem queryToken_def (x : Fin d → ℝ) : queryToken x = Fin.snoc x 0 := rfl
+theorem queryToken_def (x : Fin d → ℝ) : queryToken x = Fin.snoc x 0 := by rfl
 
 @[simp, grind =] theorem queryToken_castSucc (x : Fin d → ℝ) (k : Fin d) :
     queryToken x k.castSucc = x k := by simp [queryToken]
@@ -114,7 +114,7 @@ def promptMatrix (X : Matrix (Fin n) (Fin d) ℝ) (y : Fin n → ℝ) (x : Fin d
 
 theorem promptMatrix_def (X : Matrix (Fin n) (Fin d) ℝ) (y : Fin n → ℝ) (x : Fin d → ℝ) :
     promptMatrix X y x =
-      Matrix.of (Fin.snoc (fun i : Fin n ↦ demoToken (X i) (y i)) (queryToken x)) := rfl
+      Matrix.of (Fin.snoc (fun i : Fin n ↦ demoToken (X i) (y i)) (queryToken x)) := by rfl
 
 /-- Evaluation of `promptMatrix` on demonstration row `i.castSucc`. -/
 theorem promptMatrix_castSucc_row (X : Matrix (Fin n) (Fin d) ℝ) (y : Fin n → ℝ)
@@ -149,7 +149,7 @@ def maskedPromptMatrix (X : Matrix (Fin n) (Fin d) ℝ) (y : Fin n → ℝ) :
 
 theorem maskedPromptMatrix_def (X : Matrix (Fin n) (Fin d) ℝ) (y : Fin n → ℝ) :
     maskedPromptMatrix X y =
-      Matrix.of (Fin.snoc (fun i : Fin n ↦ demoToken (X i) (y i)) 0) := rfl
+      Matrix.of (Fin.snoc (fun i : Fin n ↦ demoToken (X i) (y i)) 0) := by rfl
 
 /-- Evaluation of `maskedPromptMatrix` on demonstration row `i.castSucc`. -/
 theorem maskedPromptMatrix_castSucc_row (X : Matrix (Fin n) (Fin d) ℝ) (y : Fin n → ℝ)
@@ -183,7 +183,7 @@ def causalConv (a f : Fin (n + 1) → ℝ) (i : Fin (n + 1)) : ℝ :=
 theorem causalConv_def (a f : Fin (n + 1) → ℝ) (i : Fin (n + 1)) :
     causalConv a f i = ∑ j : Fin (n + 1),
       if j.1 ≤ i.1 then f ⟨i.1 - j.1, Nat.lt_of_le_of_lt (Nat.sub_le i.1 j.1) i.2⟩ * a j
-      else 0 := rfl
+      else 0 := by rfl
 
 /-- At `Fin.last n`, `causalConv a f (Fin.last n)` splits into the first `n` terms plus
 `f 0 * a_n`. -/
@@ -204,11 +204,11 @@ def matrixCausalConv (A : Matrix (Fin (n + 1)) (Fin (d + 1)) ℝ) (f : Fin (n + 
     Matrix (Fin (n + 1)) (Fin (d + 1)) ℝ := Matrix.of fun i k ↦ causalConv (fun j ↦ A j k) f i
 
 theorem matrixCausalConv_def (A : Matrix (Fin (n + 1)) (Fin (d + 1)) ℝ) (f : Fin (n + 1) → ℝ) :
-    matrixCausalConv A f = Matrix.of fun i k ↦ causalConv (fun j ↦ A j k) f i := rfl
+    matrixCausalConv A f = Matrix.of fun i k ↦ causalConv (fun j ↦ A j k) f i := by rfl
 
 @[simp, grind =] theorem matrixCausalConv_apply (A : Matrix (Fin (n + 1)) (Fin (d + 1)) ℝ)
     (f : Fin (n + 1) → ℝ) (i : Fin (n + 1)) (k : Fin (d + 1)) :
-    matrixCausalConv A f i k = causalConv (fun j ↦ A j k) f i := rfl
+    matrixCausalConv A f i k = causalConv (fun j ↦ A j k) f i := by rfl
 
 /-- State-space model impulse response filter $f_i = C A^i B$. -/
 def ssmImpulseFilter (A : Matrix (Fin d_s) (Fin d_s) ℝ) (B C : Fin d_s → ℝ)
@@ -216,13 +216,13 @@ def ssmImpulseFilter (A : Matrix (Fin d_s) (Fin d_s) ℝ) (B C : Fin d_s → ℝ
 
 @[simp, grind =] theorem ssmImpulseFilter_def (A : Matrix (Fin d_s) (Fin d_s) ℝ)
     (B C : Fin d_s → ℝ) (i : Fin (n + 1)) :
-    ssmImpulseFilter A B C i = C ⬝ᵥ (A ^ i.1).mulVec B := rfl
+    ssmImpulseFilter A B C i = C ⬝ᵥ (A ^ i.1).mulVec B := by rfl
 
 /-- Exponential smoothing filter $f_i = \rho^i$ for decay parameter $\rho \in \mathbb{R}$. -/
 def expSmoothingFilter (ρ : ℝ) (i : Fin (n + 1)) : ℝ := ρ ^ i.1
 
 @[simp, grind =] theorem expSmoothingFilter_def (ρ : ℝ) (i : Fin (n + 1)) :
-    expSmoothingFilter ρ i = ρ ^ i.1 := rfl
+    expSmoothingFilter ρ i = ρ ^ i.1 := by rfl
 
 private lemma one_by_one_matrix_pow (ρ : ℝ) (m : ℕ) :
     (Matrix.of (fun _ _ : Fin 1 ↦ ρ)) ^ m = Matrix.of (fun _ _ : Fin 1 ↦ ρ ^ m) := by
@@ -256,7 +256,7 @@ def linearAttentionSeq (Z : Matrix (Fin (n + 1)) (Fin (d + 1)) ℝ)
 
 theorem linearAttentionSeq_def (Z : Matrix (Fin (n + 1)) (Fin (d + 1)) ℝ)
     (Wk Wq Wv : Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ) :
-    linearAttentionSeq Z Wk Wq Wv = (Z * Wq * Wkᵀ * Zᵀ) * Z * Wv := rfl
+    linearAttentionSeq Z Wk Wq Wv = (Z * Wq * Wkᵀ * Zᵀ) * Z * Wv := by rfl
 
 /-- Single-layer sequence-to-sequence H3 SSM
 $\mathrm{SSM}(Z) = (Z W_Q) \odot ((Z W_K \odot Z W_V) \ast f)$. -/
@@ -269,24 +269,24 @@ def h3SsmSeq (Z : Matrix (Fin (n + 1)) (Fin (d + 1)) ℝ)
 theorem h3SsmSeq_def (Z : Matrix (Fin (n + 1)) (Fin (d + 1)) ℝ)
     (Wk Wq Wv : Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ) (f : Fin (n + 1) → ℝ) :
     h3SsmSeq Z Wk Wq Wv f = Matrix.of fun i k ↦
-      (Z * Wq) i k * matrixCausalConv (Matrix.of fun j l ↦ (Z * Wk) j l * (Z * Wv) j l) f i k :=
+      (Z * Wq) i k * matrixCausalConv (Matrix.of fun j l ↦ (Z * Wk) j l * (Z * Wv) j l) f i k := by
   rfl
 
 @[simp, grind =] theorem h3SsmSeq_apply (Z : Matrix (Fin (n + 1)) (Fin (d + 1)) ℝ)
     (Wk Wq Wv : Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ) (f : Fin (n + 1) → ℝ)
     (i : Fin (n + 1)) (k : Fin (d + 1)) :
     h3SsmSeq Z Wk Wq Wv f i k =
-      (Z * Wq) i k * matrixCausalConv (Matrix.of fun j l ↦ (Z * Wk) j l * (Z * Wv) j l) f i k :=
+      (Z * Wq) i k * matrixCausalConv (Matrix.of fun j l ↦ (Z * Wk) j l * (Z * Wv) j l) f i k := by
   rfl
 
 /-! ### 3. Query-token prediction functions -/
 
 /-- One-step PGD query prediction $g_{\mathrm{gd}}(Z) = x^\top W X^\top y$. -/
-def pgdPred (W : Matrix (Fin d) (Fin d) ℝ) (X : Matrix (Fin n) (Fin d) ℝ)
+@[expose] def pgdPred (W : Matrix (Fin d) (Fin d) ℝ) (X : Matrix (Fin n) (Fin d) ℝ)
     (y : Fin n → ℝ) (x : Fin d → ℝ) : ℝ := x ⬝ᵥ (W * Xᵀ).mulVec y
 
 @[simp, grind =] theorem pgdPred_def (W : Matrix (Fin d) (Fin d) ℝ) (X : Matrix (Fin n) (Fin d) ℝ)
-    (y : Fin n → ℝ) (x : Fin d → ℝ) : pgdPred W X y x = x ⬝ᵥ (W * Xᵀ).mulVec y := rfl
+    (y : Fin n → ℝ) (x : Fin d → ℝ) : pgdPred W X y x = x ⬝ᵥ (W * Xᵀ).mulVec y := by rfl
 
 /-- Parameter iterate after one step of PGD on $\|y - X\beta\|_2^2$ from $\beta_0$. -/
 def pgdOneStepParam (W : Matrix (Fin d) (Fin d) ℝ) (X : Matrix (Fin n) (Fin d) ℝ)
@@ -296,7 +296,7 @@ def pgdOneStepParam (W : Matrix (Fin d) (Fin d) ℝ) (X : Matrix (Fin n) (Fin d)
 theorem pgdOneStepParam_def (W : Matrix (Fin d) (Fin d) ℝ) (X : Matrix (Fin n) (Fin d) ℝ)
     (y : Fin n → ℝ) (β₀ : Fin d → ℝ) (η : ℝ) :
     pgdOneStepParam W X y β₀ η =
-      β₀ - η • W.mulVec ((-2 : ℝ) • Xᵀ.mulVec (y - X.mulVec β₀)) := rfl
+      β₀ - η • W.mulVec ((-2 : ℝ) • Xᵀ.mulVec (y - X.mulVec β₀)) := by rfl
 
 /-- Quadratic expansion of $\|y - X\beta\|_2^2$ around $\beta = 0$. -/
 theorem empiricalSquaredLoss_eq_at_zero (X : Matrix (Fin n) (Fin d) ℝ) (y : Fin n → ℝ)
@@ -327,13 +327,13 @@ theorem dotProduct_pgdOneStepParam_zero_half (W : Matrix (Fin d) (Fin d) ℝ)
   rw [pgdOneStepParam_zero_half, pgdPred_def]
 
 /-- One-step WPGD query prediction $g_{\mathrm{wpgd}}(Z) = x^\top W X^\top (\omega \odot y)$. -/
-def wpgdPred (W : Matrix (Fin d) (Fin d) ℝ) (ω : Fin n → ℝ)
+@[expose] def wpgdPred (W : Matrix (Fin d) (Fin d) ℝ) (ω : Fin n → ℝ)
     (X : Matrix (Fin n) (Fin d) ℝ) (y : Fin n → ℝ) (x : Fin d → ℝ) : ℝ :=
   x ⬝ᵥ (W * Xᵀ).mulVec (fun i ↦ ω i * y i)
 
 @[simp, grind =] theorem wpgdPred_def (W : Matrix (Fin d) (Fin d) ℝ) (ω : Fin n → ℝ)
     (X : Matrix (Fin n) (Fin d) ℝ) (y : Fin n → ℝ) (x : Fin d → ℝ) :
-    wpgdPred W ω X y x = x ⬝ᵥ (W * Xᵀ).mulVec (fun i ↦ ω i * y i) := rfl
+    wpgdPred W ω X y x = x ⬝ᵥ (W * Xᵀ).mulVec (fun i ↦ ω i * y i) := by rfl
 
 /-- Expanded scalar sum formula for `wpgdPred`. -/
 theorem wpgdPred_eq_sum (W : Matrix (Fin d) (Fin d) ℝ) (ω : Fin n → ℝ)
@@ -370,7 +370,7 @@ theorem attPred_def (Wk Wq Wv : Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ)
     (v : Fin (d + 1) → ℝ) (X : Matrix (Fin n) (Fin d) ℝ) (y : Fin n → ℝ) (x : Fin d → ℝ) :
     attPred Wk Wq Wv v X y x =
       (Matrix.vecMul (queryToken x)
-        (Wq * Wkᵀ * (maskedPromptMatrix X y)ᵀ * maskedPromptMatrix X y * Wv)) ⬝ᵥ v := rfl
+        (Wq * Wkᵀ * (maskedPromptMatrix X y)ᵀ * maskedPromptMatrix X y * Wv)) ⬝ᵥ v := by rfl
 
 /-- Single-layer causally masked H3 SSM query prediction
 $g_{\mathrm{ssm}}(Z) = ((z^\top W_Q)^\top \odot ((Z_0 W_K \odot Z_0 W_V) \ast f)_{n+1})^\top v$. -/
@@ -389,7 +389,7 @@ theorem ssmPred_def (Wk Wq Wv : Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ)
         matrixCausalConv
           (Matrix.of fun j l ↦
             (maskedPromptMatrix X y * Wk) j l * (maskedPromptMatrix X y * Wv) j l)
-          f (Fin.last n) k) ⬝ᵥ v := rfl
+          f (Fin.last n) k) ⬝ᵥ v := by rfl
 
 /-! ### 4. Pointwise algebraic decompositions and embeddings -/
 
@@ -406,13 +406,13 @@ theorem attEffectiveWeight_def (Wk Wq Wv : Matrix (Fin (d + 1)) (Fin (d + 1)) �
     attEffectiveWeight Wk Wq Wv v =
       (Wv.mulVec v (Fin.last d)) • (Wq * Wkᵀ).submatrix Fin.castSucc Fin.castSucc +
         Matrix.vecMulVec (fun k ↦ (Wq * Wkᵀ) k.castSucc (Fin.last d))
-          (fun k ↦ (Wv.mulVec v) k.castSucc) := rfl
+          (fun k ↦ (Wv.mulVec v) k.castSucc) := by rfl
 
 @[simp, grind =] theorem attEffectiveWeight_apply (Wk Wq Wv : Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ)
     (v : Fin (d + 1) → ℝ) (k l : Fin d) :
     attEffectiveWeight Wk Wq Wv v k l =
       Wv.mulVec v (Fin.last d) * (Wq * Wkᵀ) k.castSucc l.castSucc +
-        (Wq * Wkᵀ) k.castSucc (Fin.last d) * Wv.mulVec v l.castSucc := rfl
+        (Wq * Wkᵀ) k.castSucc (Fin.last d) * Wv.mulVec v l.castSucc := by rfl
 
 /-- Residual term $\epsilon = x^\top (\bar{W} X^\top X v_1 + v_s \|y\|_2^2 w_1)$ in
 $g_{\mathrm{att}}(Z) = g_{\mathrm{gd}}(Z; \tilde{W}) + \epsilon$. -/
@@ -428,7 +428,7 @@ theorem attResidual_def (Wk Wq Wv : Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ)
       x ⬝ᵥ ((((Wq * Wkᵀ).submatrix Fin.castSucc Fin.castSucc * Xᵀ * X).mulVec
         (fun k ↦ (Wv.mulVec v) k.castSucc)) +
         ((Wv.mulVec v (Fin.last d)) * (y ⬝ᵥ y)) •
-          (fun k ↦ (Wq * Wkᵀ) k.castSucc (Fin.last d))) := rfl
+          (fun k ↦ (Wq * Wkᵀ) k.castSucc (Fin.last d))) := by rfl
 
 private lemma maskedPromptMatrix_mulVec (X : Matrix (Fin n) (Fin d) ℝ)
     (y : Fin n → ℝ) (u : Fin (d + 1) → ℝ) :
@@ -504,19 +504,19 @@ theorem attPred_eq_pgdPred_add_attResidual
   rw [h_t1, h_t2, h_t3, h_t4, h_pgd, h_res]; ring
 
 /-- Canonical key matrix $W_K = I_{d+1}$ embedding 1-step PGD into 1-layer linear attention. -/
-def attWkOfPgd : Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ := 1
+@[expose] def attWkOfPgd : Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ := 1
 
 /-- Canonical value matrix $W_V = I_{d+1}$ embedding 1-step PGD into 1-layer linear attention. -/
-def attWvOfPgd : Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ := 1
+@[expose] def attWvOfPgd : Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ := 1
 
 /-- Canonical query matrix $W_Q = \mathrm{diag}(W, 0)$ embedding $W$ into 1-layer linear attention.
 -/
-def attWqOfPgd (W : Matrix (Fin d) (Fin d) ℝ) : Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ :=
+@[expose] def attWqOfPgd (W : Matrix (Fin d) (Fin d) ℝ) : Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ :=
   Matrix.of (Fin.snoc (fun k : Fin d ↦ Fin.snoc (W k) 0) 0)
 
 /-- Canonical head $v = [0, \dots, 0, 1]^\top$ embedding 1-step PGD into 1-layer linear attention.
 -/
-def attHeadOfPgd : Fin (d + 1) → ℝ := Fin.snoc 0 1
+@[expose] def attHeadOfPgd : Fin (d + 1) → ℝ := Fin.snoc 0 1
 
 @[simp, grind =] theorem attEffectiveWeight_ofPgd (W : Matrix (Fin d) (Fin d) ℝ) :
     attEffectiveWeight (attWkOfPgd (d := d)) (attWqOfPgd W) (attWvOfPgd (d := d))
@@ -549,7 +549,7 @@ effective sample weights $\omega$ in the H3 SSM query prediction. -/
 def ssmEffectiveOmega (f : Fin (n + 1) → ℝ) : Fin n → ℝ := fun i ↦ f ⟨n - i.1, by omega⟩
 
 @[simp, grind =] theorem ssmEffectiveOmega_apply (f : Fin (n + 1) → ℝ) (i : Fin n) :
-    ssmEffectiveOmega f i = f ⟨n - i.1, by omega⟩ := rfl
+    ssmEffectiveOmega f i = f ⟨n - i.1, by omega⟩ := by rfl
 
 /-- Per-channel rank-2 matrix $W'_j = \bar{w}_{qj} (w_{vj} \bar{w}_{kj}^\top +
 w_{kj} \bar{w}_{vj}^\top) \in \mathbb{R}^{d \times d}$ for channel $j$ of the H3 SSM layer. -/
@@ -561,7 +561,7 @@ def ssmChannelMatrix (Wk Wq Wv : Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ)
 @[simp, grind =] theorem ssmChannelMatrix_apply (Wk Wq Wv : Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ)
     (j : Fin (d + 1)) (k l : Fin d) :
     ssmChannelMatrix Wk Wq Wv j k l = Wq k.castSucc j *
-      (Wv (Fin.last d) j * Wk l.castSucc j + Wk (Fin.last d) j * Wv l.castSucc j) := rfl
+      (Wv (Fin.last d) j * Wk l.castSucc j + Wk (Fin.last d) j * Wv l.castSucc j) := by rfl
 
 /-- Effective $d \times d$ WPGD preconditioner $\tilde{W} = \sum_{j=1}^{d+1} v_j W'_j$ extracted
 from $(W_K, W_Q, W_V, v)$. -/
@@ -571,7 +571,7 @@ def ssmEffectiveWeight (Wk Wq Wv : Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ)
 
 theorem ssmEffectiveWeight_def (Wk Wq Wv : Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ)
     (v : Fin (d + 1) → ℝ) :
-    ssmEffectiveWeight Wk Wq Wv v = ∑ j : Fin (d + 1), v j • ssmChannelMatrix Wk Wq Wv j := rfl
+    ssmEffectiveWeight Wk Wq Wv v = ∑ j : Fin (d + 1), v j • ssmChannelMatrix Wk Wq Wv j := by rfl
 
 @[simp, grind =] theorem ssmEffectiveWeight_apply (Wk Wq Wv : Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ)
     (v : Fin (d + 1) → ℝ) (k l : Fin d) :
@@ -588,7 +588,7 @@ def ssmQuadWeight (Wk Wq Wv : Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ)
 @[simp, grind =] theorem ssmQuadWeight_apply (Wk Wq Wv : Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ)
     (v : Fin (d + 1) → ℝ) (k : Fin d) :
     ssmQuadWeight Wk Wq Wv v k =
-      ∑ j : Fin (d + 1), v j * (Wk (Fin.last d) j * Wv (Fin.last d) j * Wq k.castSucc j) := rfl
+      ∑ j : Fin (d + 1), v j * (Wk (Fin.last d) j * Wv (Fin.last d) j * Wq k.castSucc j) := by rfl
 
 /-- Cubic-feature residual $\epsilon_1 = \tilde{\delta}(x, X, X)$ in the H3 SSM query prediction.
 -/
@@ -606,7 +606,7 @@ theorem ssmCubicResidual_def (Wk Wq Wv : Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ)
       ∑ i : Fin n, ssmEffectiveOmega f i * ∑ j : Fin (d + 1), v j *
         ((∑ k : Fin d, Wq k.castSucc j * x k) *
           (∑ l : Fin d, Wk l.castSucc j * X i l) *
-          (∑ l' : Fin d, Wv l'.castSucc j * X i l')) := rfl
+          (∑ l' : Fin d, Wv l'.castSucc j * X i l')) := by rfl
 
 /-- Quadratic-label residual $\epsilon_2 = \tilde{w}^\top x (y^\top \tilde{y})$ in the H3 SSM query
 prediction. -/
@@ -617,7 +617,7 @@ def ssmQuadResidual (Wk Wq Wv : Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ)
 theorem ssmQuadResidual_def (Wk Wq Wv : Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ)
     (v : Fin (d + 1) → ℝ) (f : Fin (n + 1) → ℝ) (y : Fin n → ℝ) (x : Fin d → ℝ) :
     ssmQuadResidual Wk Wq Wv v f y x =
-      (ssmQuadWeight Wk Wq Wv v ⬝ᵥ x) * ∑ i : Fin n, ssmEffectiveOmega f i * (y i) ^ 2 := rfl
+      (ssmQuadWeight Wk Wq Wv v ⬝ᵥ x) * ∑ i : Fin n, ssmEffectiveOmega f i * (y i) ^ 2 := by rfl
 
 /-- Total residual $\epsilon_1 + \epsilon_2 = \tilde{\delta}(x, X, X) +
 \tilde{w}^\top x (y^\top \tilde{y})$ in $g_{\mathrm{ssm}}(Z) =
@@ -631,7 +631,7 @@ theorem ssmResidual_def (Wk Wq Wv : Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ)
     (v : Fin (d + 1) → ℝ) (f : Fin (n + 1) → ℝ) (X : Matrix (Fin n) (Fin d) ℝ)
     (y : Fin n → ℝ) (x : Fin d → ℝ) :
     ssmResidual Wk Wq Wv v f X y x =
-      ssmCubicResidual Wk Wq Wv v f X x + ssmQuadResidual Wk Wq Wv v f y x := rfl
+      ssmCubicResidual Wk Wq Wv v f X x + ssmQuadResidual Wk Wq Wv v f y x := by rfl
 
 /-- Pointwise algebraic decomposition of single-layer H3 SSM into 1-step WPGD plus `ssmResidual`:
 $g_{\mathrm{ssm}}(Z) = x^\top \tilde{W} X^\top (\tilde{f} \odot y) + \epsilon_1 + \epsilon_2$. -/
@@ -714,25 +714,25 @@ theorem ssmPred_eq_wpgdPred_add_ssmResidual
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
 
 /-- Canonical query weight matrix $W_Q = I_{d+1}$ embedding 1-step WPGD into 1-layer H3 SSM. -/
-def ssmWqOfWpgd : Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ := 1
+@[expose] def ssmWqOfWpgd : Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ := 1
 
 /-- Canonical key weight matrix $W_K = \mathrm{diag}(W^\top, 0)$ embedding $W$ into 1-layer H3 SSM.
 -/
-def ssmWkOfWpgd (W : Matrix (Fin d) (Fin d) ℝ) : Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ :=
+@[expose] def ssmWkOfWpgd (W : Matrix (Fin d) (Fin d) ℝ) : Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ :=
   Matrix.of (Fin.snoc (fun k : Fin d ↦ Fin.snoc (Wᵀ k) 0) 0)
 
 /-- Canonical value matrix $W_V = \begin{bmatrix} 0 & 0 \\ \mathbf{1}_d^\top & 0 \end{bmatrix}$
 embedding 1-step WPGD into 1-layer H3 SSM. -/
-def ssmWvOfWpgd : Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ :=
+@[expose] def ssmWvOfWpgd : Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ :=
   Matrix.of (Fin.snoc (fun _ : Fin d ↦ (0 : Fin (d + 1) → ℝ))
     (Fin.snoc (fun _ : Fin d ↦ (1 : ℝ)) 0))
 
 /-- Canonical head $v = [\mathbf{1}_d^\top, 0]^\top$ embedding 1-step WPGD into 1-layer H3 SSM. -/
-def ssmHeadOfWpgd : Fin (d + 1) → ℝ := Fin.snoc (fun _ : Fin d ↦ (1 : ℝ)) 0
+@[expose] def ssmHeadOfWpgd : Fin (d + 1) → ℝ := Fin.snoc (fun _ : Fin d ↦ (1 : ℝ)) 0
 
 /-- Canonical causal filter $f = [0, \omega_n, \dots, \omega_1]^\top$ embedding sample weights
 $\omega \in \mathbb{R}^n$ into 1-layer H3 SSM. -/
-def ssmFilterOfWpgd (ω : Fin n → ℝ) : Fin (n + 1) → ℝ :=
+@[expose] def ssmFilterOfWpgd (ω : Fin n → ℝ) : Fin (n + 1) → ℝ :=
   fun r ↦ if _ : 0 < r.1 then ω ⟨n - r.1, by omega⟩ else 0
 
 @[simp, grind =] theorem ssmEffectiveOmega_ofWpgd (ω : Fin n → ℝ) :
@@ -742,7 +742,7 @@ def ssmFilterOfWpgd (ω : Fin n → ℝ) : Fin (n + 1) → ℝ :=
   simp [ssmEffectiveOmega, ssmFilterOfWpgd, hpos, hsub]
 
 @[simp, grind =] theorem ssmEffectiveOmega_ones :
-    ssmEffectiveOmega (fun _ : Fin (n + 1) ↦ (1 : ℝ)) = fun _ : Fin n ↦ (1 : ℝ) := rfl
+    ssmEffectiveOmega (fun _ : Fin (n + 1) ↦ (1 : ℝ)) = fun _ : Fin n ↦ (1 : ℝ) := by rfl
 
 @[simp, grind =] theorem ssmEffectiveWeight_ofWpgd (W : Matrix (Fin d) (Fin d) ℝ) :
     ssmEffectiveWeight (ssmWkOfWpgd W) (ssmWqOfWpgd (d := d)) (ssmWvOfWpgd (d := d))

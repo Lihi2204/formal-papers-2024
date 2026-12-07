@@ -98,7 +98,7 @@ Statement, lines 201–278):
   `IsStochasticVIOracle`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped InnerProductSpace Topology
@@ -108,7 +108,7 @@ namespace Papers.arxiv_2407_17519
 /-! ### Positive Part $|x|_+ = \max\{0, x\}$ -/
 
 /-- The positive part $|x|_+ := \max\{0, x\}$ of a real number $x \in \mathbb{R}$. -/
-def posPart (x : ℝ) : ℝ :=
+@[expose] def posPart (x : ℝ) : ℝ :=
   max 0 x
 
 /-- Definitional unfolding of `posPart`. -/
@@ -147,7 +147,7 @@ variable {n : ℕ} {Q Q' : Set (EuclideanSpace ℝ (Fin n))} {D ν Lν : ℝ}
 
 /-- Euclidean diameter bound on $Q \subseteq \mathbb{R}^n$: $\|x - y\| \le D$ for all
 $x, y \in Q$. -/
-def IsDiameterBounded (Q : Set (EuclideanSpace ℝ (Fin n))) (D : ℝ) : Prop :=
+@[expose] def IsDiameterBounded (Q : Set (EuclideanSpace ℝ (Fin n))) (D : ℝ) : Prop :=
   ∀ x ∈ Q, ∀ y ∈ Q, ‖x - y‖ ≤ D
 
 /-- Definitional unfolding of `IsDiameterBounded`. -/
@@ -192,7 +192,7 @@ lemma exists_isDiameterBounded_of_isBounded (hQ : Bornology.IsBounded Q) :
 
 /-- Monotonicity of an operator $g : \mathbb{R}^n \to \mathbb{R}^n$ on $Q$:
 $\langle g(x) - g(y), x - y \rangle \ge 0$ for all $x, y \in Q$. -/
-def IsMonotoneOn (Q : Set (EuclideanSpace ℝ (Fin n)))
+@[expose] def IsMonotoneOn (Q : Set (EuclideanSpace ℝ (Fin n)))
     (g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)) : Prop :=
   ∀ x ∈ Q, ∀ y ∈ Q, 0 ≤ ⟪g x - g y, x - y⟫_ℝ
 
@@ -225,7 +225,7 @@ lemma IsMonotoneOn.mono (hg : IsMonotoneOn Q g) (hsub : Q' ⊆ Q) : IsMonotoneOn
 /-- Hölder continuity of an operator $g : \mathbb{R}^n \to \mathbb{R}^n$ on $Q$ with exponent
 $\nu \in [0, 1]$ and constant $L_\nu \ge 0$:
 $\|g(x) - g(y)\| \le L_\nu \|x - y\|^\nu$ for all $x, y \in Q$. -/
-def IsHolderOn (Q : Set (EuclideanSpace ℝ (Fin n))) (ν Lν : ℝ)
+@[expose] def IsHolderOn (Q : Set (EuclideanSpace ℝ (Fin n))) (ν Lν : ℝ)
     (g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)) : Prop :=
   0 ≤ ν ∧ ν ≤ 1 ∧ 0 ≤ Lν ∧ ∀ x ∈ Q, ∀ y ∈ Q, ‖g x - g y‖ ≤ Lν * ‖x - y‖ ^ ν
 
@@ -301,7 +301,7 @@ variable {n : ℕ} {Q : Set (EuclideanSpace ℝ (Fin n))}
 
 /-- A point $x^* \in Q$ solves the Minty (weak) variational inequality on $Q$ for $g$ if
 $\langle g(x), x^* - x \rangle \le 0$ for all $x \in Q$. -/
-def IsMintyVISolution (Q : Set (EuclideanSpace ℝ (Fin n)))
+@[expose] def IsMintyVISolution (Q : Set (EuclideanSpace ℝ (Fin n)))
     (g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (xStar : EuclideanSpace ℝ (Fin n)) : Prop :=
   xStar ∈ Q ∧ ∀ x ∈ Q, ⟪g x, xStar - x⟫_ℝ ≤ 0
@@ -326,7 +326,7 @@ lemma IsMintyVISolution.inner_le_zero (h : IsMintyVISolution Q g xStar) (hx : x 
 
 /-- A point $x^* \in Q$ solves the Stampacchia (strong) variational inequality on $Q$ for $g$ if
 $\langle g(x^*), x^* - x \rangle \le 0$ for all $x \in Q$. -/
-def IsStampacchiaVISolution (Q : Set (EuclideanSpace ℝ (Fin n)))
+@[expose] def IsStampacchiaVISolution (Q : Set (EuclideanSpace ℝ (Fin n)))
     (g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (xStar : EuclideanSpace ℝ (Fin n)) : Prop :=
   xStar ∈ Q ∧ ∀ x ∈ Q, ⟪g xStar, xStar - x⟫_ℝ ≤ 0
@@ -585,7 +585,8 @@ variable {nu nv : ℕ}
 /-- Saddle-point condition for $\min_{u \in Q_u} \max_{v \in Q_v} f(u, v)$ on the $\ell_2$ product
 space $\mathbb{R}^{n_u} \times_2 \mathbb{R}^{n_v}$: $(u^*, v^*) \in Q_u \times Q_v$ satisfies
 $f(u^*, v) \le f(u^*, v^*) \le f(u, v^*)$ for all $u \in Q_u$ and $v \in Q_v$. -/
-def IsSaddlePoint (Qu : Set (EuclideanSpace ℝ (Fin nu))) (Qv : Set (EuclideanSpace ℝ (Fin nv)))
+@[expose] def IsSaddlePoint (Qu : Set (EuclideanSpace ℝ (Fin nu)))
+    (Qv : Set (EuclideanSpace ℝ (Fin nv)))
     (f : EuclideanSpace ℝ (Fin nu) → EuclideanSpace ℝ (Fin nv) → ℝ)
     (xStar : WithLp 2 (EuclideanSpace ℝ (Fin nu) × EuclideanSpace ℝ (Fin nv))) : Prop :=
   xStar.ofLp.1 ∈ Qu ∧ xStar.ofLp.2 ∈ Qv ∧
@@ -613,7 +614,7 @@ lemma isSaddlePoint_iff
 
 /-- Saddle-point variational operator $(u, v) \mapsto (\nabla_u f(u, v), -\nabla_v f(u, v))$ on
 $\mathbb{R}^{n_u} \times_2 \mathbb{R}^{n_v}$. -/
-def saddleOperator
+@[expose] def saddleOperator
     (gradU : EuclideanSpace ℝ (Fin nu) → EuclideanSpace ℝ (Fin nv) → EuclideanSpace ℝ (Fin nu))
     (gradV : EuclideanSpace ℝ (Fin nu) → EuclideanSpace ℝ (Fin nv) → EuclideanSpace ℝ (Fin nv))
     (x : WithLp 2 (EuclideanSpace ℝ (Fin nu) × EuclideanSpace ℝ (Fin nv))) :
@@ -639,7 +640,7 @@ lemma saddleOperator_apply
 
 /-- Canonical linear isometric equivalence between `EuclideanSpace ℝ (Fin (nu + nv))` and the
 $\ell_2$ product `WithLp 2 (EuclideanSpace ℝ (Fin nu) × EuclideanSpace ℝ (Fin nv))`. -/
-noncomputable def finAddEquivProdL2 (nu nv : ℕ) :
+@[expose] noncomputable def finAddEquivProdL2 (nu nv : ℕ) :
     EuclideanSpace ℝ (Fin (nu + nv)) ≃ₗᵢ[ℝ]
       WithLp 2 (EuclideanSpace ℝ (Fin nu) × EuclideanSpace ℝ (Fin nv)) :=
   (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ finSumFinEquiv.symm).trans
@@ -647,6 +648,7 @@ noncomputable def finAddEquivProdL2 (nu nv : ℕ) :
 
 /-- Product constraint set $Q_u \times Q_v$ transported to `EuclideanSpace ℝ (Fin (nu + nv))`
 along `finAddEquivProdL2`. -/
+@[expose]
 def saddleSet (Qu : Set (EuclideanSpace ℝ (Fin nu))) (Qv : Set (EuclideanSpace ℝ (Fin nv))) :
     Set (EuclideanSpace ℝ (Fin (nu + nv))) :=
   {z | (finAddEquivProdL2 nu nv z).ofLp.1 ∈ Qu ∧ (finAddEquivProdL2 nu nv z).ofLp.2 ∈ Qv}
@@ -666,7 +668,7 @@ lemma mem_saddleSet_iff {z : EuclideanSpace ℝ (Fin (nu + nv))} :
 
 /-- Saddle-point operator transported to `EuclideanSpace ℝ (Fin (nu + nv))` along
 `finAddEquivProdL2`. -/
-noncomputable def saddleOperatorEuclidean
+@[expose] noncomputable def saddleOperatorEuclidean
     (gradU : EuclideanSpace ℝ (Fin nu) → EuclideanSpace ℝ (Fin nv) → EuclideanSpace ℝ (Fin nu))
     (gradV : EuclideanSpace ℝ (Fin nu) → EuclideanSpace ℝ (Fin nv) → EuclideanSpace ℝ (Fin nv))
     (z : EuclideanSpace ℝ (Fin (nu + nv))) : EuclideanSpace ℝ (Fin (nu + nv)) :=
@@ -843,7 +845,8 @@ end SaddlePoint
 
 /-- Residual operator $g(x) = x - F(x)$ associated with a fixed-point problem $F(x^*) = x^*$ on
 $\mathbb{R}^n$. -/
-def fixedPointOp {n : ℕ} (F : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
+@[expose] def fixedPointOp {n : ℕ}
+    (F : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (x : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   x - F x
 
@@ -894,7 +897,7 @@ variable {n : ℕ} {Q : Set (EuclideanSpace ℝ (Fin n))}
 /-- Restricted gap (merit) function $\mathrm{Gap}(\widehat{x}) := \sup_{u \in Q}
 \langle g(u), \widehat{x} - u \rangle$ assessing the Minty variational inequality residual of
 $\widehat{x}$ on $Q$. -/
-noncomputable def viGap (Q : Set (EuclideanSpace ℝ (Fin n)))
+@[expose] noncomputable def viGap (Q : Set (EuclideanSpace ℝ (Fin n)))
     (g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (xHat : EuclideanSpace ℝ (Fin n)) : ℝ :=
   sSup ((fun u ↦ ⟪g u, xHat - u⟫_ℝ) '' Q)
@@ -1066,7 +1069,7 @@ theorem viGap_le_of_isHolderOn (hD : IsDiameterBounded Q D) (hg : IsHolderOn Q �
 
 /-- An $\varepsilon$-approximate Minty variational inequality solution $\widehat{x} \in Q$
 satisfies $\mathrm{Gap}(\widehat{x}) \le \varepsilon$. -/
-def IsApproxVISolution (Q : Set (EuclideanSpace ℝ (Fin n)))
+@[expose] def IsApproxVISolution (Q : Set (EuclideanSpace ℝ (Fin n)))
     (g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)) (ε : ℝ)
     (xHat : EuclideanSpace ℝ (Fin n)) : Prop :=
   xHat ∈ Q ∧ viGap Q g xHat ≤ ε
@@ -1102,7 +1105,7 @@ end GapAndApprox
 with uniformly bounded variance $\sigma^2$: joint measurability of $(x, \xi) \mapsto g(x, \xi)$,
 Bochner integrability and unbiasedness $\mathbb{E}_\xi[g(x, \xi)] = g(x)$, and uniform variance
 bound $\mathbb{E}_\xi[\|g(x, \xi) - g(x)\|^2] \le \sigma^2$ for all $x \in Q$. -/
-def IsStochasticVIOracle {n : ℕ} {Ξ : Type*} [MeasurableSpace Ξ]
+@[expose] def IsStochasticVIOracle {n : ℕ} {Ξ : Type*} [MeasurableSpace Ξ]
     (Q : Set (EuclideanSpace ℝ (Fin n))) (νξ : MeasureTheory.Measure Ξ)
     (g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (gStoch : EuclideanSpace ℝ (Fin n) → Ξ → EuclideanSpace ℝ (Fin n))
@@ -1271,24 +1274,19 @@ private noncomputable def witnessStochFin2 (x : EuclideanSpace ℝ (Fin 2)) (b :
 private noncomputable def witnessProbBool : Measure Bool :=
   (1 / 2 : ENNReal) • (Measure.dirac true + Measure.dirac false)
 
-private lemma abs_sqrt_sub_sqrt_le (a b : ℝ) :
+private lemma abs_sqrt_sub_sqrt_le {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
     |Real.sqrt a - Real.sqrt b| ≤ Real.sqrt |a - b| := by
   wlog hab : a ≤ b generalizing a b
   · rw [abs_sub_comm, abs_sub_comm a b]
-    exact this b a (le_of_not_ge hab)
+    exact this hb ha (le_of_not_ge hab)
   have habs : |a - b| = b - a := by rw [abs_sub_comm, abs_of_nonneg (sub_nonneg.mpr hab)]
   rw [habs, abs_sub_comm, abs_of_nonneg (sub_nonneg.mpr (Real.sqrt_le_sqrt hab))]
-  by_cases ha : a ≤ 0
-  · rw [Real.sqrt_eq_zero_of_nonpos ha, sub_zero]
-    exact Real.sqrt_le_sqrt (by linarith)
-  · push Not at ha
-    have hb : 0 ≤ b := ha.le.trans hab
-    refine Real.le_sqrt_of_sq_le ?_
-    have hprod : 0 ≤ Real.sqrt a * (Real.sqrt b - Real.sqrt a) :=
-      mul_nonneg (Real.sqrt_nonneg a) (sub_nonneg.mpr (Real.sqrt_le_sqrt hab))
-    have ha2 : Real.sqrt a * Real.sqrt a = a := Real.mul_self_sqrt ha.le
-    have hb2 : Real.sqrt b * Real.sqrt b = b := Real.mul_self_sqrt hb
-    nlinarith
+  refine Real.le_sqrt_of_sq_le ?_
+  have hprod : 0 ≤ Real.sqrt a * (Real.sqrt b - Real.sqrt a) :=
+    mul_nonneg (Real.sqrt_nonneg a) (sub_nonneg.mpr (Real.sqrt_le_sqrt hab))
+  have ha2 : Real.sqrt a * Real.sqrt a = a := Real.mul_self_sqrt ha
+  have hb2 : Real.sqrt b * Real.sqrt b = b := Real.mul_self_sqrt hb
+  nlinarith
 
 private lemma isProbabilityMeasure_witnessProbBool : IsProbabilityMeasure witnessProbBool := by
   constructor
@@ -1353,7 +1351,17 @@ theorem exists_preliminaries_witness_fin2 :
         simpa [Real.norm_eq_abs] using PiLp.norm_apply_le (x - y) 0
       rw [hr_abs, ← Real.sqrt_eq_rpow]
       have habs_eq : |(x 0 + 1) - (y 0 + 1)| = |x 0 - y 0| := by ring_nf
-      exact (abs_sqrt_sub_sqrt_le (x 0 + 1) (y 0 + 1)).trans
+      have hx0 : 0 ≤ x 0 + 1 := by
+        have h1 : |x 0| ≤ 1 := le_trans
+          (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le x 0)
+          (by simpa [Q, Metric.mem_closedBall, dist_zero_right] using hx)
+        linarith [(abs_le.mp h1).1]
+      have hy0 : 0 ≤ y 0 + 1 := by
+        have h1 : |y 0| ≤ 1 := le_trans
+          (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le y 0)
+          (by simpa [Q, Metric.mem_closedBall, dist_zero_right] using hy)
+        linarith [(abs_le.mp h1).1]
+      exact (abs_sqrt_sub_sqrt_le hx0 hy0).trans
         (habs_eq ▸ Real.sqrt_le_sqrt hcoord)
     have hs_norm : ‖s‖ ≤ 2 * ‖x - y‖ ^ (1 / 2 : ℝ) := by
       have hs_eq : ‖s‖ = ‖x - y‖ := by

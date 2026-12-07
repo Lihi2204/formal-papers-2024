@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Jonas Schulze, Jens Saak,
 "A unifying framework for ADI-like methods for linear matrix equations and beneficial
-consequences", arXiv:2406.13477 (v1), https://arxiv.org/abs/2406.13477.
+consequences", arXiv:2406.13477 (v3), https://arxiv.org/abs/2406.13477.
 Original paper copyright (c) 2024 Jonas Schulze, Jens Saak, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -14,11 +14,11 @@ public import PaperLib.NumericalAnalysis.LinearAlgebra.CommutingSplitting
 public import PaperLib.NumericalAnalysis.LinearAlgebra.Splitting
 
 /-!
-# Splitting Schemes, Algorithm 1, and Permutation Invariance (`arXiv:2406.13477v1`, §2)
+# Splitting Schemes, Algorithm 1, and Permutation Invariance (`arXiv:2406.13477v3`, §2)
 
 Formalization of Section 2 of Jonas Schulze and Jens Saak,
 *"A unifying framework for ADI-like methods for linear matrix equations and beneficial
-consequences"* (`arXiv:2406.13477v1`):
+consequences"* (`arXiv:2406.13477v3`):
 
 1. **Section 2 Intro**: consistency characterization `(∀ b x, A x = b → M x = N x + b) ↔ M - N = A`,
    fixed-point equivalence, stationary `Matrix I I ℂ` convergence via `spectralRadius < 1`, and

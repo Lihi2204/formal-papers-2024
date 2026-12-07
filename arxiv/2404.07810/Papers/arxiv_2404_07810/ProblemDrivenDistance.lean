@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yingrui Zhuang, Lin Cheng, Ning Qi, Mads R.
    Almassalkhi, Feng Liu, "Problem-Driven Scenario Reduction Framework for Power System
-   Stochastic Operation", arXiv:2404.07810 (v1), https://arxiv.org/abs/2404.07810v1, DOI:
+   Stochastic Operation", arXiv:2404.07810 (v3), https://arxiv.org/abs/2404.07810v3, DOI:
    https://doi.org/10.1109/TPWRS.2024.3523220. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ import Mathlib.Analysis.Normed.Group.Basic
 
 Formalizes Sections 2.3 and 2.4, Proposition 1, and Appendix A of Zhuang, Cheng, Qi, Almassalkhi,
 and Liu, *Problem-Driven Scenario Reduction Framework for Power System Stochastic Operation*
-(`arXiv:2404.07810v1`):
+(`arXiv:2404.07810v3`):
 
 1. **Problem space projection (`problemSpaceMatrix`)**: the pairwise scenario evaluation matrix
    `F_{ij} = F(z*_{ξᵢ}, ξⱼ)` recording the performance of each scenario-optimal decision `z*_{ξᵢ}`
@@ -52,34 +52,45 @@ and Liu, *Problem-Driven Scenario Reduction Framework for Power System Stochasti
   `problemDrivenDist_eq_zero_iff`, `problemDrivenDist_le_two_mul_lipschitz`,
   `problemDrivenDist_lt_of_norm_sub_le`, `pddBoundVal`, `pddBoundVal_def`, `pddBoundVal_apply`,
   `pddStrictBoundVal`, `pddStrictBoundVal_def`, `pddStrictBoundVal_apply`,
-  `problemDrivenDist_le_pddBoundVal_add`, `problemDrivenDist_lt_pddStrictBoundVal_add`
+  `problemDrivenDist_le_pddBoundVal_add`, `problemDrivenDist_lt_pddStrictBoundVal_add`,
+  `pddBoundVal_nonneg`, `pddBoundVal_le_two_mul`, `pddStrictBoundVal_abs_le`,
+  `problemDrivenDist_c4_pddStrictBoundVal`, `problemDrivenDist_c4_discrete`, `problemDrivenDist_c4`
 - `srOptimalityGap_le_two_mul_bound_pdd`
 
 ## Source correspondence
 
-Corresponds to `PDSR.tex` (`arXiv:2404.07810v1`, Section II-C–D,
+Corresponds to `PDSR.tex` (`arXiv:2404.07810v3`, Section II-C–D,
 Proposition 1, and Appendix A):
-- `\label{PDSR}` (problem space matrix): `problemSpaceMatrix`, `problemSpaceMatrix_diag_le`.
-- `\label{opportunity cost}`: `opportunityCost`, `opportunityCost_self`, `opportunityCost_nonneg`.
-- `\label{distance}`: `problemDrivenDist`, `problemDrivenDist_eq_problemSpaceMatrix`,
+- Section II-C (problem space matrix): `problemSpaceMatrix`, `problemSpaceMatrix_diag_le`.
+- Eq. (9): `opportunityCost`, `opportunityCost_self`, `opportunityCost_nonneg`.
+- Eq. (10): `problemDrivenDist`, `problemDrivenDist_eq_problemSpaceMatrix`,
   `problemDrivenDist_nonneg`, `problemDrivenDist_symm`.
-- `\label{distance 1}`: `regProblemDrivenDist`, `regProblemDrivenDist_eq_zero_iff`.
-- `\label{prop1}`, `\label{appendix}`: `problemDrivenDist_eq_zero_iff_of_unique_min`,
+- Eq. (24): `regProblemDrivenDist`, `regProblemDrivenDist_eq_zero_iff`.
+- Proposition 1 and Appendix A: `problemDrivenDist_eq_zero_iff_of_unique_min`,
   `problemDrivenDist_eq_zero_iff`, `problemDrivenDist_symm`,
   `problemDrivenDist_le_two_mul_lipschitz`, `problemDrivenDist_lt_of_norm_sub_le`,
-  `problemDrivenDist_le_pddBoundVal_add`, `problemDrivenDist_lt_pddStrictBoundVal_add`.
+  `problemDrivenDist_le_pddBoundVal_add`, `problemDrivenDist_lt_pddStrictBoundVal_add`,
+  `problemDrivenDist_c4_pddStrictBoundVal`, `problemDrivenDist_c4_discrete`, `problemDrivenDist_c4`.
+- Eq. (11): `srOptimalityGap_le_two_mul_bound_pdd`.
 
 ## Formalization Notes
 
-In Appendix A (`\label{appendix}`, proof of C4), the paper sets
-`\lambda(\xi_i) = 2 \sup_{z \in Z} |F(z, \xi_i)|` and states strict inequality
-`d(\zeta_k, \xi_i) < \lambda(\zeta_k) + \lambda(\xi_i)`. When `F(z, \xi) \equiv 0`, both sides
-vanish so strict inequality fails (`0 < 0` is false); `problemDrivenDist_le_pddBoundVal_add`
-proves non-strict `≤` for `pddBoundVal`, and `problemDrivenDist_lt_pddStrictBoundVal_add` proves
-strict `<` for `pddStrictBoundVal i = pddBoundVal i + 1` (see `README.md#formalization-notes`).
+1. In Appendix A (proof of Proposition 1, Property C4), the paper sets
+   `\lambda(\xi_i) = 2 \sup_{z \in Z} |F(z, \xi_i)|` and states strict inequality
+   `d(\zeta_k, \xi_i) < \lambda(\zeta_k) + \lambda(\xi_i)`. When `F(z, \xi) \equiv 0`, both sides
+   vanish so strict inequality fails (`0 < 0` is false); `problemDrivenDist_le_pddBoundVal_add`
+   proves non-strict `≤` for `pddBoundVal`, `problemDrivenDist_lt_pddStrictBoundVal_add` proves
+   strict `<` for `pddStrictBoundVal i = pddBoundVal i + 1`, and
+   `problemDrivenDist_c4_pddStrictBoundVal`, `problemDrivenDist_c4_discrete`, and
+   `problemDrivenDist_c4` establish measurability and uniform boundedness of the strict envelope.
+2. In Appendix A (proof of C1), scenario-minimizer uniqueness is left implicit when deducing
+   `z*_{ζₖ} = z*_{ξᵢ}` from vanishing opportunity costs, and consistency of `d̃` is stated "for any
+   `μ`" right after requiring `μ > 0`; Lean makes these explicit in
+   `problemDrivenDist_eq_zero_iff_of_unique_min`, `problemDrivenDist_eq_zero_iff`, and
+   `regProblemDrivenDist_eq_zero_iff` (`0 < μ`) (see `README.md#formalization-notes`).
 -/
 
-@[expose] public section
+public section
 
 open Optimization
 
@@ -93,7 +104,7 @@ variable {ι E : Type*}
 
 /-- Problem space projection matrix `F_{ij} = F(z*_{ξᵢ}, ξⱼ)` evaluating the scenario-`j`
 objective at an optimal decision `zStar i` of scenario `i`. -/
-def problemSpaceMatrix (f : E → ℝ) (G : ι → E → ℝ) (zStar : ι → E) (i j : ι) : ℝ :=
+@[expose] def problemSpaceMatrix (f : E → ℝ) (G : ι → E → ℝ) (zStar : ι → E) (i j : ι) : ℝ :=
   scenarioObj f G j (zStar i)
 
 /-- Definitional equation for `problemSpaceMatrix`. -/
@@ -103,7 +114,8 @@ lemma problemSpaceMatrix_def (f : E → ℝ) (G : ι → E → ℝ) (zStar : ι 
 /-- Evaluation equation for `problemSpaceMatrix`. -/
 @[simp, grind =]
 lemma problemSpaceMatrix_apply (f : E → ℝ) (G : ι → E → ℝ) (zStar : ι → E) (i j : ι) :
-    problemSpaceMatrix f G zStar i j = f (zStar i) + G j (zStar i) := rfl
+    problemSpaceMatrix f G zStar i j = f (zStar i) + G j (zStar i) := by
+  rw [problemSpaceMatrix_def, scenarioObj_apply]
 
 /-- Diagonal minimality of `problemSpaceMatrix`: if `zStar i ∈ Z` and `zStar j` minimizes
 `scenarioObj f G j` on `Z`, then `F_{jj} ≤ F_{ij}`. -/
@@ -114,7 +126,7 @@ theorem problemSpaceMatrix_diag_le {Z : Set E} {f : E → ℝ} {G : ι → E →
 
 /-- Directional opportunity cost `c(ζₖ, ξᵢ) = F(z*_{ζₖ}, ξᵢ) - F(z*_{ξᵢ}, ξᵢ)` incurred when
 implementing the optimal decision `zStar k` of scenario `k` under scenario `i`. -/
-def opportunityCost (f : E → ℝ) (G : ι → E → ℝ) (zStar : ι → E) (k i : ι) : ℝ :=
+@[expose] def opportunityCost (f : E → ℝ) (G : ι → E → ℝ) (zStar : ι → E) (k i : ι) : ℝ :=
   scenarioObj f G i (zStar k) - scenarioObj f G i (zStar i)
 
 /-- Definitional equation for `opportunityCost`. -/
@@ -158,7 +170,7 @@ variable {ι Ξ E : Type*}
 
 /-- Symmetric problem-driven distance (PDD) between scenarios `i` and `k`:
 `d(ξᵢ, ζₖ) = c(ζₖ, ξᵢ) + c(ξᵢ, ζₖ)`. -/
-def problemDrivenDist (f : E → ℝ) (G : ι → E → ℝ) (zStar : ι → E) (i k : ι) : ℝ :=
+@[expose] def problemDrivenDist (f : E → ℝ) (G : ι → E → ℝ) (zStar : ι → E) (i k : ι) : ℝ :=
   opportunityCost f G zStar k i + opportunityCost f G zStar i k
 
 /-- Definitional equation for `problemDrivenDist`. -/
@@ -206,7 +218,7 @@ theorem problemDrivenDist_symm (f : E → ℝ) (G : ι → E → ℝ) (zStar : �
 
 /-- Norm-regularized problem-driven distance
 `d̃(ξᵢ, ζₖ) = d(ξᵢ, ζₖ) + μ ‖ξ k - ξ i‖` (Appendix A). -/
-def regProblemDrivenDist [SeminormedAddCommGroup Ξ] (f : E → ℝ) (G : ι → E → ℝ)
+@[expose] def regProblemDrivenDist [SeminormedAddCommGroup Ξ] (f : E → ℝ) (G : ι → E → ℝ)
     (zStar : ι → E) (ξ : ι → Ξ) (μ : ℝ) (i k : ι) : ℝ :=
   problemDrivenDist f G zStar i k + μ * ‖ξ k - ξ i‖
 
@@ -401,7 +413,7 @@ theorem problemDrivenDist_lt_of_norm_sub_le [SeminormedAddCommGroup Ξ] {Z : Set
         field_simp [hNe]
 
 /-- Scenario-wise envelope `λ₀(ξᵢ) = 2 * sSup { |F(z, ξᵢ)| | z ∈ Z }` from Appendix A. -/
-noncomputable def pddBoundVal (Z : Set E) (f : E → ℝ) (G : ι → E → ℝ) (i : ι) : ℝ :=
+@[expose] noncomputable def pddBoundVal (Z : Set E) (f : E → ℝ) (G : ι → E → ℝ) (i : ι) : ℝ :=
   2 * sSup ((fun z ↦ |scenarioObj f G i z|) '' Z)
 
 /-- Definitional equation for `pddBoundVal`. -/
@@ -415,7 +427,7 @@ lemma pddBoundVal_apply (Z : Set E) (f : E → ℝ) (G : ι → E → ℝ) (i : 
 
 /-- Strictly positive scenario-wise envelope `λ(ξᵢ) = 2 * sSup { |F(z, ξᵢ)| | z ∈ Z } + 1`
 ensuring strict inequality `d(ζₖ, ξᵢ) < λ(ζₖ) + λ(ξᵢ)` even when `F ≡ 0`. -/
-noncomputable def pddStrictBoundVal (Z : Set E) (f : E → ℝ) (G : ι → E → ℝ) (i : ι) : ℝ :=
+@[expose] noncomputable def pddStrictBoundVal (Z : Set E) (f : E → ℝ) (G : ι → E → ℝ) (i : ι) : ℝ :=
   pddBoundVal Z f G i + 1
 
 /-- Definitional equation for `pddStrictBoundVal`. -/
@@ -462,6 +474,81 @@ theorem problemDrivenDist_lt_pddStrictBoundVal_add {Z : Set E} {f : E → ℝ} {
       pddStrictBoundVal Z f G k + pddStrictBoundVal Z f G i := by
   have hLe := problemDrivenDist_le_pddBoundVal_add hzStar hBdd k i
   rw [pddStrictBoundVal_apply, pddStrictBoundVal_apply]
+  linarith
+
+/-- Nonnegativity of `pddBoundVal`: `0 ≤ λ₀(ξᵢ)` unconditionally. -/
+theorem pddBoundVal_nonneg (Z : Set E) (f : E → ℝ) (G : ι → E → ℝ) (i : ι) :
+    0 ≤ pddBoundVal Z f G i := by
+  rw [pddBoundVal_apply]
+  have hSup : 0 ≤ sSup ((fun z ↦ |scenarioObj f G i z|) '' Z) :=
+    Real.sSup_nonneg fun _ ⟨_, _, hz⟩ ↦ hz ▸ abs_nonneg _
+  linarith
+
+/-- Uniform upper bound on `pddBoundVal`: if `Z` is nonempty and `|F(z, ξᵢ)| ≤ B` on `Z`,
+then `λ₀(ξᵢ) ≤ 2 * B`. -/
+theorem pddBoundVal_le_two_mul {Z : Set E} {f : E → ℝ} {G : ι → E → ℝ} {i : ι} {B : ℝ}
+    (hZ : Z.Nonempty) (hBdd : ∀ z ∈ Z, |scenarioObj f G i z| ≤ B) :
+    pddBoundVal Z f G i ≤ 2 * B := by
+  rw [pddBoundVal_apply]
+  have hNe : ((fun z ↦ |scenarioObj f G i z|) '' Z).Nonempty := hZ.image _
+  have hSup : sSup ((fun z ↦ |scenarioObj f G i z|) '' Z) ≤ B :=
+    csSup_le hNe fun _ ⟨z, hz, hEq⟩ ↦ hEq ▸ hBdd z hz
+  linarith
+
+/-- Uniform bound on `pddStrictBoundVal`: if `Z` is nonempty and `|F(z, ξᵢ)| ≤ B` on `Z`,
+then `|pddStrictBoundVal Z f G i| ≤ 2 * B + 1`. -/
+theorem pddStrictBoundVal_abs_le {Z : Set E} {f : E → ℝ} {G : ι → E → ℝ} {i : ι} {B : ℝ}
+    (hZ : Z.Nonempty) (hBdd : ∀ z ∈ Z, |scenarioObj f G i z| ≤ B) :
+    |pddStrictBoundVal Z f G i| ≤ 2 * B + 1 := by
+  have hNonneg : 0 ≤ pddBoundVal Z f G i := pddBoundVal_nonneg Z f G i
+  have hLe : pddBoundVal Z f G i ≤ 2 * B := pddBoundVal_le_two_mul hZ hBdd
+  rw [pddStrictBoundVal_apply, abs_of_nonneg (by linarith)]
+  linarith
+
+/-- Property C4 (Triangle inequality envelope) for `pddStrictBoundVal`: when `F(z, ξ)` is
+uniformly bounded on `Z × ι` and `pddBoundVal Z f G` is measurable, `pddStrictBoundVal Z f G` is
+measurable, uniformly bounded, and satisfies `d(ζₖ, ξᵢ) < λ(ζₖ) + λ(ξᵢ)`. -/
+theorem problemDrivenDist_c4_pddStrictBoundVal [MeasurableSpace ι] {Z : Set E} {f : E → ℝ}
+    {G : ι → E → ℝ} {zStar : ι → E} (hzStar : ∀ m, zStar m ∈ Z)
+    {B : ℝ} (hUnifBdd : ∀ m : ι, ∀ z ∈ Z, |scenarioObj f G m z| ≤ B)
+    (hMeas : Measurable (pddBoundVal Z f G)) :
+    Measurable (pddStrictBoundVal Z f G) ∧
+      (∃ C : ℝ, ∀ m : ι, |pddStrictBoundVal Z f G m| ≤ C) ∧
+      (∀ k i : ι, problemDrivenDist f G zStar k i <
+        pddStrictBoundVal Z f G k + pddStrictBoundVal Z f G i) := by
+  refine ⟨hMeas.add_const 1,
+    ⟨2 * B + 1, fun m ↦ pddStrictBoundVal_abs_le ⟨zStar m, hzStar m⟩ (hUnifBdd m)⟩,
+    fun k i ↦ problemDrivenDist_lt_pddStrictBoundVal_add hzStar
+      (fun m ↦ ⟨B, fun _ ⟨z, hz, hEq⟩ ↦ hEq ▸ hUnifBdd m z hz⟩) k i⟩
+
+/-- Property C4 (existential statement from Proposition 1) on any discrete measurable index space
+(in particular every finite scenario set): `pddStrictBoundVal Z f G` witnesses a measurable,
+uniformly bounded function `λ` satisfying `d(ζₖ, ξᵢ) < λ(ζₖ) + λ(ξᵢ)`. -/
+theorem problemDrivenDist_c4_discrete [MeasurableSpace ι] [DiscreteMeasurableSpace ι]
+    {Z : Set E} {f : E → ℝ} {G : ι → E → ℝ} {zStar : ι → E} (hzStar : ∀ m, zStar m ∈ Z)
+    {B : ℝ} (hUnifBdd : ∀ m : ι, ∀ z ∈ Z, |scenarioObj f G m z| ≤ B) :
+    ∃ lam : ι → ℝ, Measurable lam ∧ (∃ C : ℝ, ∀ m : ι, |lam m| ≤ C) ∧
+      ∀ k i : ι, problemDrivenDist f G zStar k i < lam k + lam i :=
+  ⟨pddStrictBoundVal Z f G,
+    problemDrivenDist_c4_pddStrictBoundVal hzStar hUnifBdd (.of_discrete)⟩
+
+/-- Property C4 (Triangle inequality envelope from Proposition 1) on an arbitrary measurable space
+`ι`: when `F(z, ξ)` is uniformly bounded on `Z × ι`, there exists a measurable, uniformly bounded
+function `λ : ι → ℝ` satisfying `d(ζₖ, ξᵢ) < λ(ζₖ) + λ(ξᵢ)`. -/
+theorem problemDrivenDist_c4 [MeasurableSpace ι] {Z : Set E} {f : E → ℝ} {G : ι → E → ℝ}
+    {zStar : ι → E} (hzStar : ∀ m, zStar m ∈ Z)
+    {B : ℝ} (hUnifBdd : ∀ m : ι, ∀ z ∈ Z, |scenarioObj f G m z| ≤ B) :
+    ∃ lam : ι → ℝ, Measurable lam ∧ (∃ C : ℝ, ∀ m : ι, |lam m| ≤ C) ∧
+      ∀ k i : ι, problemDrivenDist f G zStar k i < lam k + lam i := by
+  refine ⟨fun _ ↦ 2 * max B 0 + 1, measurable_const,
+    ⟨2 * max B 0 + 1, fun _ ↦ by rw [abs_of_nonneg (by positivity)]⟩, fun k i ↦ ?_⟩
+  have hBdd : ∀ m, BddAbove ((fun z ↦ |scenarioObj f G m z|) '' Z) :=
+    fun m ↦ ⟨B, fun _ ⟨z, hz, hEq⟩ ↦ hEq ▸ hUnifBdd m z hz⟩
+  have hLe := problemDrivenDist_le_pddBoundVal_add hzStar hBdd k i
+  have hk : pddBoundVal Z f G k ≤ 2 * max B 0 :=
+    (pddBoundVal_le_two_mul ⟨zStar k, hzStar k⟩ (hUnifBdd k)).trans (by linarith [le_max_left B 0])
+  have hi : pddBoundVal Z f G i ≤ 2 * max B 0 :=
+    (pddBoundVal_le_two_mul ⟨zStar i, hzStar i⟩ (hUnifBdd i)).trans (by linarith [le_max_left B 0])
   linarith
 
 /-- End-to-end PDSR optimality gap upper bound in terms of `problemDrivenDist`:

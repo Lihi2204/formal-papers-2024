@@ -1,14 +1,16 @@
-# Continuous Gaussian mixture solution for linear Bayesian inversion with application to Laplace priors (`arXiv:2408.16594v7`)
+# Continuous Gaussian mixture solution for linear Bayesian inversion with application to Laplace priors (`arXiv:2408.16594v1`)
+
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Formalization in Lean 4 of the mathematical results and algorithms in R. Flock, Y. Dong,
 F. Uribe, and O. Zahm, *Continuous Gaussian mixture solution for linear Bayesian inversion with
-application to Laplace priors* (`arXiv:2408.16594v7`, *Inverse Problems*, DOI
+application to Laplace priors* (`arXiv:2408.16594v1`, *Inverse Problems*, DOI
 `10.1088/1361-6420/add6cf`).
 
 ## Formalization Notes
 
 All references below are to the compiled LaTeX source
-`manuscript_7.tex` of `arXiv:2408.16594v7` (published in *Inverse
+`manuscript_7.tex` of `arXiv:2408.16594v1` (published in *Inverse
 Problems*, DOI `10.1088/1361-6420/add6cf`). Each item documents a minor formula discrepancy
 identified during formalization, gives a machine-checked counterexample on canonical carriers, and
 records the exact amended statement proved in Lean 4.
@@ -79,7 +81,7 @@ records the exact amended statement proved in Lean 4.
 - **Title**: *Continuous Gaussian mixture solution for linear Bayesian inversion with application to Laplace priors*
 - **Author(s)**: R Flock, Y Dong, F Uribe, O Zahm
 - **Copyright**: Copyright © 2025 R Flock, Y Dong, F Uribe, O Zahm (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2408.16594 (`arXiv:2408.16594v7`, compiled source `manuscript_7.tex`); DOI: https://doi.org/10.1088/1361-6420/add6cf; *Inverse Problems*
+- **Source**: https://arxiv.org/abs/2408.16594 (`arXiv:2408.16594v1`, compiled source `manuscript_7.tex`); DOI: https://doi.org/10.1088/1361-6420/add6cf; *Inverse Problems*
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

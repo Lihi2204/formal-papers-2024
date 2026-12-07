@@ -6,7 +6,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nguyen Van Tuyen, Liguo Jiao, Vu Hong Quan,
    Duong Thi Viet An, "Approximate optimality conditions and sensitivity analysis in nearly
-   convex optimization", arXiv:2410.04710, https://arxiv.org/abs/2410.04710. Original paper
+   convex optimization", arXiv:2410.04710v1, https://arxiv.org/abs/2410.04710. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Topology.Algebra.Module.FiniteDimension
 # Relative Interiors, Separation, and Intersections of Nearly Convex Sets
 
 This module establishes the finite-dimensional geometric properties of nearly convex sets used in
-Sections 2–4 of arXiv:2410.04710 (*Approximate optimality conditions and sensitivity analysis in
+Sections 2–4 of arXiv:2410.04710v1 (*Approximate optimality conditions and sensitivity analysis in
 nearly convex optimization*):
 
 1. Invariance of the relative interior `intrinsicInterior ℝ` between a nearly convex set `D`, its
@@ -41,24 +41,24 @@ nearly convex optimization*):
 
 ## Main declarations
 
-* `Papers.«arxiv-2410.04710».intrinsicInterior_closure_eq_of_convex` — `ri (closure C) = ri C` for
+* `Papers.arxiv_2410_04710.intrinsicInterior_closure_eq_of_convex` — `ri (closure C) = ri C` for
   a convex subset `C` of a finite-dimensional real normed space.
-* `Papers.«arxiv-2410.04710».IsNearlyConvex.intrinsicInterior_eq_core` — `ri D = ri C` when
+* `Papers.arxiv_2410_04710.IsNearlyConvex.intrinsicInterior_eq_core` — `ri D = ri C` when
   `C ⊆ D ⊆ closure C` and `C` is convex.
-* `Papers.«arxiv-2410.04710».intrinsicInterior_linear_image` and
-  `Papers.«arxiv-2410.04710».IsNearlyConvex.intrinsicInterior_linear_image` — linear image formula
+* `Papers.arxiv_2410_04710.Convex.intrinsicInterior_linear_image` and
+  `Papers.arxiv_2410_04710.IsNearlyConvex.intrinsicInterior_linear_image` — linear image formula
   `ri (L '' D) = L '' ri D`.
-* `Papers.«arxiv-2410.04710».IsNearlyConvexFn.mem_intrinsicInterior_epigraph_iff` —
+* `Papers.arxiv_2410_04710.IsNearlyConvexFn.mem_intrinsicInterior_epigraph_iff` —
   `(x, λ) ∈ ri (epi φ) ↔ x ∈ ri (dom φ) ∧ φ x < λ`.
-* `Papers.«arxiv-2410.04710».IsNearlyConvex.exists_proper_sep_point` — proper separation of a point
+* `Papers.arxiv_2410_04710.IsNearlyConvex.exists_proper_sep_point` — proper separation of a point
   outside `ri Ω` from a nonempty nearly convex set `Ω`.
-* `Papers.«arxiv-2410.04710».IsNearlyConvex.inter` and
-  `Papers.«arxiv-2410.04710».IsNearlyConvex.iInter_fin` — near convexity of binary and finite
+* `Papers.arxiv_2410_04710.IsNearlyConvex.inter` and
+  `Papers.arxiv_2410_04710.IsNearlyConvex.iInter_fin` — near convexity of binary and finite
   intersections under relative-interior qualification.
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2410.04710`):
+Read against `main.tex` (`arXiv:2410.04710v1`):
 
 * Proposition 2.2 (lines 229–248): `IsNearlyConvexFn.mem_intrinsicInterior_epigraph_iff` and
   `IsNearlyConvex.exists_proper_sep_point`.

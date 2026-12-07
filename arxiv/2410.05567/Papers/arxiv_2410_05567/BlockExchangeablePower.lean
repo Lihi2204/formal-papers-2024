@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zifeng Zhang, Peng Ding, Wen Zhou, Haonan
    Wang, "With random regressors, least squares inference is robust to correlated errors with
-   unknown correlation structure", arXiv:2410.05567, https://arxiv.org/abs/2410.05567v1. Original
+   unknown correlation structure", arXiv:2410.05567, https://arxiv.org/abs/2410.05567v2. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ Formalizes the eigenvalue lower bound for block-diagonal exchangeable correlatio
 $\log n / \sqrt{n}$ local-power approximation bound `localPower_blockDiag_sub_le`,
 **Corollary S.1** (`blockDiag_exchangeable_power_approx`), and **Corollary 3.1**
 (`exchangeable_power_approx`) from `ArxivVersionFinal.tex`
-(`arXiv:2410.05567v1`, Section 3 and Supplementary Materials Section C.3).
+(`arXiv:2410.05567v2`, Section 3 and Supplementary Materials Section C.3).
 
 ## Main declarations
 
@@ -962,7 +962,7 @@ theorem localPower_blockDiag_sub_le {K n : ℕ} [NeZero K] (blk : Fin K → ℕ)
   ring
 
 /-- **Corollary S.1** (`\label{corollary: power pihat_G(h, vecrho, vecr)}`,
-`arXiv:2410.05567v1` lines 3026--3044): under Assumption 1 (`RegularityConditions`) with
+`arXiv:2410.05567v2` lines 3026--3044): under Assumption 1 (`RegularityConditions`) with
 Gaussian $w_n \sim \mathcal{N}(0, I_n)$ and block-diagonal exchangeable correlation matrix
 $V_n = \mathrm{diag}(V_{1,\rho_1}, \dots, V_{1,\rho_K})$ satisfying
 $|n_k / n - r_k| \le 1/\sqrt{n}$ and $\rho_k \in [0, 1 - c_{\min}]$,
@@ -1082,7 +1082,7 @@ theorem blockDiag_exchangeable_power_approx
   ring
 
 /-- **Corollary 3.1** (`\label{corollary: power pihat_G(h,rho)}`,
-`arXiv:2410.05567v1` lines 1013--1032): specialization of Corollary S.1 to $K = 1$ with
+`arXiv:2410.05567v2` lines 1013--1032): specialization of Corollary S.1 to $K = 1$ with
 exchangeable correlation matrix $V_n = V_{1, \rho}$, yielding
 $|\mathbb{P}(L_j^{-1}\widehat{\beta}_j > z_\alpha) - \pi(h, \rho)| \lesssim
 \sqrt{\log n}\max(d_n, \log n) / \sqrt{n}$. -/

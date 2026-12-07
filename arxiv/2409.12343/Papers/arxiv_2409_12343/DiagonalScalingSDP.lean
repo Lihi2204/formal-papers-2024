@@ -23,7 +23,7 @@ import Mathlib.Analysis.Calculus.Deriv.Pow
 This module formalizes the diagonal scaling matrix (DSM) semidefinite programming (SDP) models,
 application Hessian majorization bounds, primal recovery formulas, and Burer–Monteiro
 block-coordinate maximization (BCM) updates from Section 5 and Appendix C of Aktas and Pinar
-(`arXiv:2409.12343v1`):
+(`arXiv:2409.12343v2`):
 
 1. **Hessian majorization bounds for applications**:
    - Quadratic majorization for least-squares objectives `leastSquares_diag_smooth_of_posSemidef`.

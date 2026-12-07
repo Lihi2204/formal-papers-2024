@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luis Adrián Lizama-Pérez, "Introducing a
-   Novel Quantum-Resistant Secret Key Establishment Method", arXiv:2403.00992 (v1),
+   Novel Quantum-Resistant Secret Key Establishment Method", arXiv:2403.00992 (v2),
    https://arxiv.org/abs/2403.00992. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the public parameters, private and public key structures, integer Bézout
 key representation, three-step key-establishment protocol, and algebraic key-agreement theorems
-for the secret key establishment method of Luis Adrián Lizama-Pérez (`arXiv:2403.00992v1`).
+for the secret key establishment method of Luis Adrián Lizama-Pérez (`arXiv:2403.00992v2`).
 
 ## Main declarations
 
@@ -50,7 +50,7 @@ for the secret key establishment method of Luis Adrián Lizama-Pérez (`arXiv:24
 ## Source correspondence
 
 Formalizes the key establishment algorithm and algebraic correctness of key agreement in
-`SECRET.tex` (`arXiv:2403.00992v1`).
+`SECRET.tex` (`arXiv:2403.00992v2`).
 -/
 
 @[expose] public section

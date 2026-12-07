@@ -1,9 +1,0 @@
-ℹ [9190/9196] Replayed PaperLib.NumberTheory.RiemannZeta.NymanBeurling.BaezDuarteNoor
-info: PaperLib/NumberTheory/RiemannZeta/NymanBeurling/BaezDuarteNoor.lean:148:29: Try this:
-  [apply] ring_nf
-  
-  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
-    
-  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
-✔ [9194/9196] Built Papers.arxiv_2409_16489.NoorMonoid (5.3s)
-Build completed successfully (9196 jobs).

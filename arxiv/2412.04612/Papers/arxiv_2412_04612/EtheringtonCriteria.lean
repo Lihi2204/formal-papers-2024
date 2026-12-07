@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dali Zangurashvili, "The criteria for the
    uniqueness of a weight homomorphism of a baric algebra", arXiv:2412.04612,
-   https://arxiv.org/abs/2412.04612v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2412.04612v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -26,7 +26,7 @@ system, Schafer's semi-natural basis criterion, and uniqueness criteria via Ethe
 * `Papers.arxiv_2412_04612.proposition_2_1`: bijection
   `weightHomSet K A ≃ b.etheringtonSolutions`.
 * `Papers.arxiv_2412_04612.proposition_2_2`: Etherington's criterion for baric algebras.
-* `Papers.arxiv_2412_04612.corollary_2_3`: basis-invariance of `b.etheringtonSolutions` up to
+* `Papers.arxiv_2412_04612.corollary23`: basis-invariance of `b.etheringtonSolutions` up to
   bijection.
 * `Papers.arxiv_2412_04612.theorem_2_4`: Schafer's characterization via semi-natural bases.
 * `Papers.arxiv_2412_04612.lemma_2_5`: semi-naturality of `b` iff
@@ -42,7 +42,7 @@ system, Schafer's semi-natural basis criterion, and uniqueness criteria via Ethe
 * `main.tex` (`arXiv:2412.04612`), Section 2:
   - Proposition 2.1 (lines 102–107) -> `proposition_2_1`
   - Proposition 2.2 (lines 111–113) -> `proposition_2_2`
-  - Corollary 2.3 (lines 117–119) -> `corollary_2_3`
+  - Corollary 2.3 (lines 117–119) -> `corollary23`
   - Theorem 2.4 (lines 124–130) -> `theorem_2_4`
   - Lemma 2.5 (lines 134–136) -> `lemma_2_5`
   - Theorem 2.6 (lines 141–143) -> `theorem_2_6`
@@ -86,7 +86,7 @@ theorem proposition_2_2 (b : Module.Basis ι K A) :
 
 /-- **Corollary 2.3**: For any two finite bases `b` and `b'` of `A`, the sets of nontrivial
 solutions of Etherington's system with respect to `b` and `b'` are in bijection. -/
-noncomputable def corollary_2_3 (b b' : Module.Basis ι K A) :
+noncomputable def corollary23 (b b' : Module.Basis ι K A) :
     b.etheringtonSolutions ≃ b'.etheringtonSolutions :=
   (proposition_2_1 b).symm.trans (proposition_2_1 b')
 

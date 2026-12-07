@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Amir Shakouri, Henk J. van Waarde, M. Kanat
    Camlibel, "Chebyshev centers and radii for sets induced by quadratic matrix inequalities",
-   arXiv:2403.05315v2, https://arxiv.org/abs/2403.05315v2, DOI:
+   arXiv:2403.05315v4, https://arxiv.org/abs/2403.05315v4, DOI:
    https://doi.org/10.1007/s00498-025-00424-w. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -64,16 +64,16 @@ compactness, and contraction parametrization) from Section 2.3 of `arXiv:2403.05
 Corresponds to `sn-article.tex`, Section 2.3 (lines 332–409):
 - `\pmb{\Pi}_{q,p}`, `\Pi|\Pi_{22}`, `\pmb{\Pi}_{q,p}^-`: `Matrix.PiSet`,
   `schurComplement₂₂ Matrix`, `Matrix.PiSetStrict`.
-- `\label{eq:Zp}` (`\mathcal{Z}_p(\Pi)`): `Matrix.qmiEval`, `Matrix.qmiSet`.
-- `\label{prop:qmi-a}`: `Matrix.prop_qmi_a`.
-- `\label{prop:qmi-b}`: `Matrix.prop_qmi_b` (with `Matrix.isCompact_qmiSet`).
-- `\label{prop:qmi-c}` (`\label{eq:prop:char-1}`): `Matrix.prop_qmi_c`,
+- Equation (14) (`\mathcal{Z}_p(\Pi)`): `Matrix.qmiEval`, `Matrix.qmiSet`.
+- Proposition 2(a): `Matrix.prop_qmi_a`.
+- Proposition 2(b): `Matrix.prop_qmi_b` (with `Matrix.isCompact_qmiSet`).
+- Proposition 2(c) (Equation (15)): `Matrix.prop_qmi_c`,
   `Matrix.qmiSet_eq_vadd_contraction_image`.
 - Figure 2 ellipsoid example (lines 384–387): `Matrix.ellipsoidPi`,
   `Matrix.ellipsoidPi_mem_piSetStrict`, `Matrix.mem_qmiSet_ellipsoidPi_iff`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -115,6 +115,7 @@ section BlockClasses
 
 /-- The generalized Schur complement `M₁₁ - M₁₂ M₂₂† M₂₁` of a `(q + p) × (q + p)` block matrix
 with respect to its lower-right `p × p` block. -/
+@[expose]
 def schurComplement₂₂ {q p : ℕ} (M : Matrix (Fin q ⊕ Fin p) (Fin q ⊕ Fin p) ℝ) :
     Matrix (Fin q) (Fin q) ℝ :=
   M.toBlocks₁₁ - M.toBlocks₁₂ * M.toBlocks₂₂.pinv * M.toBlocks₂₁
@@ -174,6 +175,7 @@ theorem schurComplement₂₂_eq_inv {q p : ℕ}
 
 /-- The set `\pmb{\Pi}_{q,p}` of symmetric `(q + p) × (q + p)` matrices `M` satisfying
 `M₂₂ ≤ 0`, `(M|M₂₂).PosSemidef`, and `ker M₂₂ ≤ ker M₁₂`. -/
+@[expose]
 def PiSet (q p : ℕ) : Set (Matrix (Fin q ⊕ Fin p) (Fin q ⊕ Fin p) ℝ) :=
   {M | M.IsSymm ∧ M.toBlocks₂₂ ≤ 0 ∧ (schurComplement₂₂ M).PosSemidef ∧
     LinearMap.ker M.toBlocks₂₂.mulVecLin ≤ LinearMap.ker M.toBlocks₁₂.mulVecLin}
@@ -250,6 +252,7 @@ end PiSet
 
 /-- The strict QMI block class `\pmb{\Pi}_{q,p}^- = \{ M \in \pmb{\Pi}_{q,p} : M_{22} < 0 \}`
 where `-M.toBlocks₂₂` is positive definite. -/
+@[expose]
 def PiSetStrict (q p : ℕ) : Set (Matrix (Fin q ⊕ Fin p) (Fin q ⊕ Fin p) ℝ) :=
   {M ∈ PiSet q p | (-M.toBlocks₂₂).PosDef}
 
@@ -293,6 +296,7 @@ section QmiEvalAndSets
 
 /-- The quadratic matrix form `[I; Z]ᵀ * M * [I; Z]` evaluating a QMI at
 `Z : Matrix (Fin p) (Fin q) ℝ`. -/
+@[expose]
 def qmiEval {q p : ℕ} (Z : Matrix (Fin p) (Fin q) ℝ)
     (M : Matrix (Fin q ⊕ Fin p) (Fin q ⊕ Fin p) ℝ) : Matrix (Fin q) (Fin q) ℝ :=
   (fromRows 1 Z)ᵀ * M * fromRows 1 Z
@@ -363,6 +367,7 @@ theorem qmiEval_eq_schurComplement_sub {q p : ℕ} (Z : Matrix (Fin p) (Fin q) �
 
 /-- The QMI-induced set `\mathcal{Z}_p(M) = \{Z \in \mathbb{R}^{p \times q} : qmiEval Z M ≥ 0\}`.
 -/
+@[expose]
 def qmiSet (q p : ℕ) (M : Matrix (Fin q ⊕ Fin p) (Fin q ⊕ Fin p) ℝ) :
     Set (Matrix (Fin p) (Fin q) ℝ) :=
   {Z | (qmiEval Z M).PosSemidef}
@@ -388,6 +393,7 @@ theorem mem_qmiSet_iff_le_schurComplement₂₂ {q p : ℕ}
   rw [mem_qmiSet_iff, qmiEval_eq_schurComplement_sub Z hM, Matrix.le_iff]
 
 /-- The common Chebyshev center `\hat{Z} = -M_{22}^{-1}M_{21}` of a strict QMI-induced set. -/
+@[expose]
 def qmiCenter {q p : ℕ} (M : Matrix (Fin q ⊕ Fin p) (Fin q ⊕ Fin p) ℝ) :
     Matrix (Fin p) (Fin q) ℝ :=
   -M.toBlocks₂₂⁻¹ * M.toBlocks₂₁
@@ -839,6 +845,7 @@ section Witnesses
 
 /-- Diagonal `4 × 4` QMI matrix on `Fin 1 ⊕ Fin 3` defining the 3D ellipsoid
 `z₀^2 / 4 + z₁^2 / 9 + z₂^2 / 16 ≤ 1` (Figure 2 of the source paper with semi-axes `2, 3, 4`). -/
+@[expose]
 def ellipsoidPi : Matrix (Fin 1 ⊕ Fin 3) (Fin 1 ⊕ Fin 3) ℝ :=
   fromBlocks 1 0 0
     (-diagonal fun i : Fin 3 ↦ if i.1 = 0 then 1 / 4 else if i.1 = 1 then 1 / 9 else 1 / 16)
@@ -902,6 +909,7 @@ theorem ellipsoidPi_nontrivial_witness :
 
 /-- Non-diagonal coupled `4 × 4` QMI matrix on `Fin 2 ⊕ Fin 2` with nonzero coupling block `M₁₂`,
 non-diagonal negative definite `M₂₂`, and nonzero center. -/
+@[expose]
 def coupledPi : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) ℝ :=
   fromBlocks 1 (Matrix.of fun i j : Fin 2 ↦ if i.1 = 0 ∨ j.1 = 1 then 1 else 0)
     (Matrix.of fun i j : Fin 2 ↦ if i.1 = 0 ∨ j.1 = 1 then 1 else 0)ᵀ

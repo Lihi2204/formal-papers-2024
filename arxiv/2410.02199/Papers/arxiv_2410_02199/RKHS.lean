@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
   Title: Deep Koopman-layered Model with Universal Property Based on Toeplitz Matrices
   Authors: Yuka Hashimoto, Tomoharu Iwata
-  Source: https://arxiv.org/abs/2410.02199 (arXiv:2410.02199v1)
+  Source: https://arxiv.org/abs/2410.02199 (arXiv:2410.02199v3)
   Copyright: Copyright (c) 2025 Yuka Hashimoto, Tomoharu Iwata (retained under CC BY 4.0)
   Source license: CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/)
   Disclaimer: Provided without warranties (https://creativecommons.org/licenses/by/4.0/legalcode)
@@ -25,7 +25,7 @@ import Mathlib.Analysis.SpecialFunctions.Exponential
 # Weighted Fourier Reproducing Kernel Hilbert Space and Finite Inclusion
 
 This module formalizes Appendix E.1 and the RKHS construction of Appendix E.2
-(`ap:generalization_details`) of Hashimoto–Iwata (`arXiv:2410.02199v1`), strictly inside
+(`ap:generalization_details`) of Hashimoto–Iwata (`arXiv:2410.02199v3`), strictly inside
 `namespace Papers.«arxiv-2410.02199»`.
 
 ## Main declarations

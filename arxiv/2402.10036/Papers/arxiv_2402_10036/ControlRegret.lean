@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anastasios Tsiamis, Aren Karapetyan,
    Yueshan Li, Efe C. Balta, John Lygeros, "Predictive Linear Online Tracking for Unknown
-   Targets", arXiv:2402.10036 (v1), https://arxiv.org/abs/2402.10036. Original paper copyright
+   Targets", arXiv:2402.10036 (v3), https://arxiv.org/abs/2402.10036. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,13 +21,13 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import TauCeti.Analysis.Matrix.L2OpNorm
 
 /-!
-# Dynamic Regret of PLOT and Hyperparameter Tuning (`arXiv:2402.10036v1`, Section 4 & Appendix E)
+# Dynamic Regret of PLOT and Hyperparameter Tuning (`arXiv:2402.10036v3`, Section 4 & Appendix E)
 
 Formalization of the regret decomposition (`\eqref{app_eq:regret_decomposition}`), Truncation
 Lemma E.1, Prediction Lemma E.2, Geometric-Series Lemma E.3, Dynamic Regret Theorem 4.1
 (`plot_dynamic_regret_le*`), Hyperparameter Tuning Corollary 4.2 (`plot_tuned_regret_*`), and a
 joint intended-domain non-vacuity witness (`plot_main_theorems_jointly_inhabited`) in
-`Papers.arxiv_2402_10036` under standard Lean axioms (`arXiv:2402.10036v1`, Section 4 &
+`Papers.arxiv_2402_10036` under standard Lean axioms (`arXiv:2402.10036v3`, Section 4 &
 Appendix E; see `README.md#formalization-notes` for repaired constants and corner-step
 bounds).
 -/

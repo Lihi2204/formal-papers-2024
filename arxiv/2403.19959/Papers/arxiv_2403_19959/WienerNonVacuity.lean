@@ -14,8 +14,6 @@ module
 public import PaperLib.Probability.BrownianMotion.HermiteMartingale
 public import PaperLib.Probability.FunctionalLimit.Donsker
 public import Papers.arxiv_2403_19959.AdditiveNoise
-public import Papers.arxiv_2403_19959.AdvectionNoise
-public import Papers.arxiv_2403_19959.Example2
 public import Papers.arxiv_2403_19959.ExactExamples
 public import Papers.arxiv_2403_19959.MultiplicativeNoise
 
@@ -28,6 +26,9 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2403_19959.AdvectionNoise
+import Papers.arxiv_2403_19959.Example2
+import Papers.arxiv_2403_19959.ItoUniqueness
 import TauCeti.Probability.Independence.Sup
 
 /-!
@@ -56,9 +57,9 @@ Variable Coefficients* (`arXiv:2403.19959v1`).
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2403.19959v1`): Section 2 (`\label{lemma0}`, lines 203–307) and Section 3
-  (`\label{thm1}`, `\eqref{eq1}`, `\eqref{eq1_10}`,
-  `\eqref{eq1_11}`, Proposition 1 `\label{Stochastic}`/`\label{ComposeEquation}`, lines 312–797).
+* `main.tex` (`arXiv:2403.19959v1`): Section 2 (Lemma 1, lines 203–228; Lemma 2, lines 261–307)
+  and Section 3 (Lemma 3, Eqs. (1.1), (1.2), and (1.3); Proposition 1, Eqs. (3.13)–(3.14);
+  lines 312–797).
 
 ## Formalization Notes
 
@@ -78,22 +79,50 @@ open scoped NNReal ENNReal Topology ProbabilityTheory
 
 section CondVarGuards
 
-private lemma continuous_langevinKernelWeight {B : ℝ≥0 → ℝ} (hB : Continuous B) (t : ℝ≥0) :
+private lemma intervalIntegrable_toNNReal_of_measurable_bdd {f : ℝ≥0 → ℝ}
+    (hf : Measurable f) (hf_bdd : ∀ T : ℝ≥0, ∃ M : ℝ, ∀ t ∈ Ioc 0 T, |f t| ≤ M)
+    (a b : ℝ) :
+    IntervalIntegrable (fun s : ℝ ↦ f s.toNNReal) volume a b := by
+  obtain ⟨M, hM⟩ := hf_bdd (max a.toNNReal b.toNNReal)
+  rw [intervalIntegrable_iff]
+  have : IsFiniteMeasure (volume.restrict (uIoc a b)) := ⟨by simp⟩
+  refine (integrable_const (max |f 0| (max M 0))).mono'
+    ((hf.comp measurable_real_toNNReal).aestronglyMeasurable) ?_
+  filter_upwards [ae_restrict_mem measurableSet_uIoc] with s hs
+  rw [Real.norm_eq_abs]
+  by_cases hs0 : 0 < s
+  · have hs_le : s ≤ ((max a.toNNReal b.toNNReal : ℝ≥0) : ℝ) := by
+      have hmax : s ≤ max a b := by
+        rcases mem_uIoc.mp hs with ⟨_, h2⟩ | ⟨_, h2⟩
+        · exact h2.trans (le_max_right a b)
+        · exact h2.trans (le_max_left a b)
+      exact hmax.trans (max_le
+        ((Real.le_coe_toNNReal a).trans (NNReal.coe_le_coe.mpr (le_max_left _ _)))
+        ((Real.le_coe_toNNReal b).trans (NNReal.coe_le_coe.mpr (le_max_right _ _))))
+    have hs_mem : s.toNNReal ∈ Ioc 0 (max a.toNNReal b.toNNReal) :=
+      ⟨Real.toNNReal_pos.mpr hs0, Real.toNNReal_le_iff_le_coe.mpr hs_le⟩
+    exact ((hM s.toNNReal hs_mem).trans (le_max_left M 0)).trans (le_max_right _ _)
+  · rw [Real.toNNReal_of_nonpos (not_lt.mp hs0)]
+    exact le_max_left _ _
+
+private lemma continuous_langevinKernelWeight {B : ℝ≥0 → ℝ} (hB : Measurable B)
+    (hB_bdd : ∀ T : ℝ≥0, ∃ M : ℝ, ∀ t ∈ Ioc 0 T, |B t| ≤ M) (t : ℝ≥0) :
     Continuous (langevinKernelWeight B t) := by
-  have hb : Continuous (fun r : ℝ ↦ B r.toNNReal) := hB.comp continuous_real_toNNReal
+  have hi := intervalIntegrable_toNNReal_of_measurable_bdd hB hB_bdd
   have heq : langevinKernelWeight B t =
       fun s : ℝ≥0 ↦ (∫ r in (0 : ℝ)..(t : ℝ), B r.toNNReal) -
         (∫ r in (0 : ℝ)..(s : ℝ), B r.toNNReal) := by
-    ext s; rw [langevinKernelWeight_apply, ← intervalIntegral.integral_add_adjacent_intervals
-      (hb.intervalIntegrable 0 (s : ℝ)) (hb.intervalIntegrable (s : ℝ) (t : ℝ))]; ring
+    ext s; rw [langevinKernelWeight_apply,
+      ← intervalIntegral.integral_add_adjacent_intervals (hi 0 (s : ℝ)) (hi (s : ℝ) (t : ℝ))]
+    ring
   rw [heq]
   exact continuous_const.sub
-    ((intervalIntegral.continuous_primitive (fun a b ↦ hb.intervalIntegrable a b) 0).comp
-      NNReal.continuous_coe)
+    ((intervalIntegral.continuous_primitive hi 0).comp NNReal.continuous_coe)
 
 /-- Non-negativity of the conditional variance `∫ g² - (∫ g)² / t` for a deterministic-integrand
 Brownian Itô integral conditioned on `W_t` (`t₀ ≤ t`, `0 < t`). -/
-theorem deterministicIto_condVar_nonneg {g : ℝ≥0 → ℝ} (hg : Continuous g) {t₀ t : ℝ≥0}
+theorem deterministicIto_condVar_nonneg {g : ℝ≥0 → ℝ} (hg : Measurable g)
+    (hg_bdd : ∀ T : ℝ≥0, ∃ M : ℝ, ∀ t ∈ Ioc 0 T, |g t| ≤ M) {t₀ t : ℝ≥0}
     (ht : t₀ ≤ t) (ht_pos : 0 < t) :
     0 ≤ (∫ s in (t₀ : ℝ)..(t : ℝ), (g s.toNNReal) ^ 2) -
       (∫ s in (t₀ : ℝ)..(t : ℝ), g s.toNNReal) ^ 2 / (t : ℝ) := by
@@ -104,10 +133,10 @@ theorem deterministicIto_condVar_nonneg {g : ℝ≥0 → ℝ} (hg : Continuous g
   have hnonneg :
       0 ≤ Var[deterministicItoIntegral hW g t₀ t - c • gluedWienerProcess t; stdWienerInfinitePi] :=
     variance_nonneg _ _
-  rw [variance_sub (memLp_deterministicItoIntegral hW hc hg t₀ t)
+  rw [variance_sub (memLp_deterministicItoIntegral hW hc hg hg_bdd t₀ t)
       ((hW.hasLaw_eval t).hasGaussianLaw.memLp_two.const_smul c),
-    variance_smul, covariance_smul_right, variance_deterministicItoIntegral hW hc hg ht,
-    covariance_deterministicItoIntegral_brownian hW hc hg ht,
+    variance_smul, covariance_smul_right, variance_deterministicItoIntegral hW hc hg hg_bdd ht,
+    covariance_deterministicItoIntegral_brownian hW hc hg hg_bdd ht,
     variance_brownian_eval hW t] at hnonneg
   have ht_ne : (t : ℝ) ≠ 0 := (NNReal.coe_pos.mpr ht_pos).ne'
   linarith [show (∫ s in (t₀ : ℝ)..(t : ℝ), (g s.toNNReal) ^ 2) -
@@ -118,28 +147,39 @@ theorem deterministicIto_condVar_nonneg {g : ℝ≥0 → ℝ} (hg : Continuous g
 
 /-- Non-negativity of the `.toNNReal` conditional-variance argument for the linear additive-noise
 SDE conditioned on `W_t` (`t₀ ≤ t`, `0 < t`). -/
-theorem linearAdditiveSDE_condVar_nonneg {E : ℝ≥0 → ℝ} (hE : Continuous E) (σ₀sq : ℝ≥0)
+theorem linearAdditiveSDE_condVar_nonneg {E : ℝ≥0 → ℝ} (hE : Measurable E)
+    (hE_bdd : ∀ T : ℝ≥0, ∃ M : ℝ, ∀ t ∈ Ioc 0 T, |E t| ≤ M) (σ₀sq : ℝ≥0)
     {t₀ t : ℝ≥0} (ht : t₀ ≤ t) (ht_pos : 0 < t) :
     0 ≤ (σ₀sq : ℝ) + (∫ s in (t₀ : ℝ)..(t : ℝ), (E s.toNNReal) ^ 2) -
       (∫ s in (t₀ : ℝ)..(t : ℝ), E s.toNNReal) ^ 2 / (t : ℝ) := by
-  linarith [deterministicIto_condVar_nonneg hE ht ht_pos, σ₀sq.coe_nonneg]
+  linarith [deterministicIto_condVar_nonneg hE hE_bdd ht ht_pos, σ₀sq.coe_nonneg]
 
 /-- Non-negativity of the `.toNNReal` conditional-variance argument for the second-order Langevin
 position process conditioned on `W_t` (`t₀ ≤ t`, `0 < t`). -/
-theorem langevinPosition_condVar_nonneg {B K : ℝ≥0 → ℝ} (hB : Continuous B) (hK : Continuous K)
+theorem langevinPosition_condVar_nonneg {B K : ℝ≥0 → ℝ} (hB : Measurable B)
+    (hB_bdd : ∀ T : ℝ≥0, ∃ M : ℝ, ∀ t ∈ Ioc 0 T, |B t| ≤ M) (hK : Measurable K)
+    (hK_bdd : ∀ T : ℝ≥0, ∃ M : ℝ, ∀ t ∈ Ioc 0 T, |K t| ≤ M)
     {t₀ t : ℝ≥0} (ht : t₀ ≤ t) (ht_pos : 0 < t) :
     0 ≤ (∫ s in (t₀ : ℝ)..(t : ℝ), (langevinKernelWeight B t s.toNNReal * K s.toNNReal) ^ 2) -
       (∫ s in (t₀ : ℝ)..(t : ℝ), langevinKernelWeight B t s.toNNReal * K s.toNNReal) ^ 2 /
-        (t : ℝ) :=
-  deterministicIto_condVar_nonneg ((continuous_langevinKernelWeight hB t).mul hK) ht ht_pos
+        (t : ℝ) := by
+  have hw_cont := continuous_langevinKernelWeight hB hB_bdd t
+  refine deterministicIto_condVar_nonneg (hw_cont.measurable.mul hK) (fun T ↦ ?_) ht ht_pos
+  obtain ⟨M₁, hM₁⟩ := locallyBounded_of_continuous hw_cont T
+  obtain ⟨M₂, hM₂⟩ := hK_bdd T
+  refine ⟨max M₁ 0 * max M₂ 0, fun s hs ↦ ?_⟩
+  rw [Pi.mul_apply, abs_mul]
+  exact mul_le_mul ((hM₁ s hs).trans (le_max_left _ _)) ((hM₂ s hs).trans (le_max_left _ _))
+    (abs_nonneg _) (le_max_right _ _)
 
 /-- Non-negativity of the `.toNNReal` conditional-variance argument for the second-order Langevin
 velocity process conditioned on `W_t` (`t₀ ≤ t`, `0 < t`). -/
-theorem langevinVelocity_condVar_nonneg (B : ℝ≥0 → ℝ) {K : ℝ≥0 → ℝ} (hK : Continuous K)
+theorem langevinVelocity_condVar_nonneg (B : ℝ≥0 → ℝ) {K : ℝ≥0 → ℝ} (hK : Measurable K)
+    (hK_bdd : ∀ T : ℝ≥0, ∃ M : ℝ, ∀ t ∈ Ioc 0 T, |K t| ≤ M)
     {t₀ t : ℝ≥0} (ht : t₀ ≤ t) (ht_pos : 0 < t) :
     0 ≤ (B t) ^ 2 * ((∫ s in (t₀ : ℝ)..(t : ℝ), (K s.toNNReal) ^ 2) -
       (∫ s in (t₀ : ℝ)..(t : ℝ), K s.toNNReal) ^ 2 / (t : ℝ)) :=
-  mul_nonneg (sq_nonneg _) (deterministicIto_condVar_nonneg hK ht ht_pos)
+  mul_nonneg (sq_nonneg _) (deterministicIto_condVar_nonneg hK hK_bdd ht ht_pos)
 
 end CondVarGuards
 
@@ -275,17 +315,18 @@ theorem nonvacuity_lemma1_gaussian_wiener :
       ((measurable_gluedWienerProcess t).comp measurable_snd).stronglyMeasurable
   have hc₁ : ∀ᵐ p ∂P₁, Continuous (fun t ↦ W₁ t p) :=
     .of_forall fun p ↦ continuous_gluedWienerProcess p.2
+  have h1m : Measurable (fun _ : ℝ≥0 ↦ (1 : ℝ)) := measurable_const
+  have h1b := locallyBounded_of_continuous (E := fun _ : ℝ≥0 ↦ (1 : ℝ)) continuous_const
   refine ⟨inferInstance, inferInstance, hX₀_law, hX₀_indep, hW₁, hc₁,
-    linearAdditiveSDE_isGaussianProcess hW₁ hc₁ (fun _ ↦ 1) continuous_const hX₀_law hX₀_indep 0,
+    linearAdditiveSDE_isGaussianProcess hW₁ hc₁ (fun _ ↦ 1) h1m h1b hX₀_law hX₀_indep 0,
     ?_, ?_, ?_, ?_⟩
-  · rw [linearAdditiveSDE_mean hW₁ hc₁ (fun _ ↦ 1) continuous_const hX₀_law 0 1]; norm_num
-  · rw [linearAdditiveSDE_variance hW₁ hc₁ (fun _ ↦ 1) continuous_const hX₀_law hX₀_indep
-      zero_le_one]
+  · rw [linearAdditiveSDE_mean hW₁ hc₁ (fun _ ↦ 1) h1m h1b hX₀_law 0 1]; norm_num
+  · rw [linearAdditiveSDE_variance hW₁ hc₁ (fun _ ↦ 1) h1m h1b hX₀_law hX₀_indep zero_le_one]
     norm_num
-  · rw [linearAdditiveSDE_covariance_brownian hW₁ hc₁ (fun _ ↦ 1) continuous_const hX₀_law hX₀_indep
+  · rw [linearAdditiveSDE_covariance_brownian hW₁ hc₁ (fun _ ↦ 1) h1m h1b hX₀_law hX₀_indep
       zero_le_one]; norm_num
   · filter_upwards [linearAdditiveSDE_condDistrib hW₁ hc₁ (fun _ ↦ 1) (E := fun _ ↦ 1)
-      continuous_const hX₀_law hX₀_indep zero_le_one zero_lt_one] with w hw
+      h1m h1b hX₀_law hX₀_indep zero_le_one zero_lt_one] with w hw
     rw [hw]; simp [add_comm]
 
 /-- Joint non-vacuity witness on standard Wiener space `stdWienerInfinitePi` for the second-order
@@ -338,17 +379,22 @@ theorem nonvacuity_lemma2_langevin_wiener :
   obtain ⟨hnt, hprob, hc⟩ := stdWiener_witness_base
   have hB_c : Continuous B := continuous_const.add (NNReal.continuous_coe.pow 2)
   have hK_c : Continuous K := continuous_const.add NNReal.continuous_coe
+  have hB_m : Measurable B := hB_c.measurable
+  have hB_b := locallyBounded_of_continuous hB_c
+  have hK_m : Measurable K := hK_c.measurable
+  have hK_b := locallyBounded_of_continuous hK_c
   have hB_ne : ∀ r : ℝ≥0, B r ≠ 0 := fun r ↦ by dsimp only [B]; positivity
   obtain ⟨hker, hpos_cov, hK1, hK2⟩ := langevin_quad_eval B K rfl rfl
   have hg_c : Continuous (fun s : ℝ ↦ langevinKernelWeight B 1 s.toNNReal * K s.toNNReal) :=
-    ((continuous_langevinKernelWeight hB_c 1).comp continuous_real_toNNReal).mul
+    ((continuous_langevinKernelWeight hB_m hB_b 1).comp continuous_real_toNNReal).mul
       (hK_c.comp continuous_real_toNNReal)
   have hB1 : B 1 = 2 := by dsimp only [B]; norm_num
   have hsde_quad := langevinVelocity_ae_eq_sde hW₀ hc (B := fun r : ℝ ↦ 1 + r ^ 2)
-    (by fun_prop) (fun s _ ↦ by positivity) hK_c zero_le_one
+    (by fun_prop) (fun s _ ↦ by positivity) hK_m hK_b zero_le_one
   have hsde_exp := langevinVelocity_ae_eq_sde hW₀ hc (B := Real.exp)
     (Real.contDiff_exp.of_le le_top) (fun s _ ↦ (Real.exp_pos s).ne')
-    (K := (1 : ℝ≥0 → ℝ)) continuous_const zero_le_one
+    (K := (1 : ℝ≥0 → ℝ)) measurable_const (locallyBounded_of_continuous continuous_const)
+    zero_le_one
   have hsde_exp' :
       langevinVelocity hW₀ (fun s ↦ Real.exp (s : ℝ)) 1 0 1 =ᵐ[stdWienerInfinitePi] fun ω ↦
         (∫ s in (0 : ℝ)..(1 : ℝ),
@@ -358,25 +404,28 @@ theorem nonvacuity_lemma2_langevin_wiener :
       simpa only [NNReal.coe_zero, NNReal.coe_one, Real.deriv_exp,
         div_self (Real.exp_pos _).ne', one_mul, Pi.one_apply, mul_one] using hω
   refine ⟨hnt, hprob, hB_ne, by dsimp only [B]; norm_num,
-    isItoProcess_langevinPositionPath_zero hW₀ hc hB_c hK_c 0, hsde_quad, hsde_exp',
-    langevinPosition_isGaussianProcess hW₀ hc hB_c hK_c 0 0,
-    langevinVelocity_isGaussianProcess hW₀ hc B hK_c 0,
-    langevinPosition_mean hW₀ hc hB_c hK_c 0 0 1, langevinVelocity_mean hW₀ hc B hK_c 0 1,
+    isItoProcess_langevinPositionPath_zero hW₀ hc hB_m hB_b hK_m hK_b 0, hsde_quad, hsde_exp',
+    langevinPosition_isGaussianProcess hW₀ hc hB_m hB_b hK_m hK_b 0 0,
+    langevinVelocity_isGaussianProcess hW₀ hc B hK_m hK_b 0,
+    langevinPosition_mean hW₀ hc hB_m hB_b hK_m hK_b 0 0 1,
+    langevinVelocity_mean hW₀ hc B hK_m hK_b 0 1,
     ?_, ?_, ?_, ?_, condVar_zero_one_pos hg_c (by rw [hker 0, hker 1]; dsimp only [K]; norm_num),
     ?_, ?_⟩
-  · rw [langevinPosition_variance hW₀ hc hB_c hK_c 0 zero_le_one, NNReal.coe_zero, NNReal.coe_one]
+  · rw [langevinPosition_variance hW₀ hc hB_m hB_b hK_m hK_b 0 zero_le_one,
+      NNReal.coe_zero, NNReal.coe_one]
     exact intervalIntegral.integral_pos zero_lt_one (hg_c.pow 2).continuousOn
       (fun _ _ ↦ sq_nonneg _) ⟨0, ⟨le_rfl, zero_le_one⟩, by rw [hker 0]; dsimp only [K]; norm_num⟩
-  · rw [langevinVelocity_variance hW₀ hc B hK_c zero_le_one, NNReal.coe_zero, NNReal.coe_one, hK2,
-      hB1]; norm_num
-  · rw [langevinPosition_covariance_brownian hW₀ hc hB_c hK_c 0 zero_le_one, NNReal.coe_zero,
-      NNReal.coe_one, hpos_cov]
-  · rw [langevinVelocity_covariance_brownian hW₀ hc B hK_c zero_le_one, NNReal.coe_zero,
+  · rw [langevinVelocity_variance hW₀ hc B hK_m hK_b zero_le_one, NNReal.coe_zero, NNReal.coe_one,
+      hK2, hB1]; norm_num
+  · rw [langevinPosition_covariance_brownian hW₀ hc hB_m hB_b hK_m hK_b 0 zero_le_one,
+      NNReal.coe_zero, NNReal.coe_one, hpos_cov]
+  · rw [langevinVelocity_covariance_brownian hW₀ hc B hK_m hK_b zero_le_one, NNReal.coe_zero,
       NNReal.coe_one, hK1, hB1]; norm_num
-  · filter_upwards [langevinPosition_condDistrib hW₀ hc hB_c hK_c 0 zero_le_one zero_lt_one] with
-      w hw
+  · filter_upwards [langevinPosition_condDistrib hW₀ hc hB_m hB_b hK_m hK_b 0 zero_le_one
+      zero_lt_one] with w hw
     simp only [NNReal.coe_zero, NNReal.coe_one, zero_add, div_one] at hw ⊢; rw [hw, hpos_cov]
-  · filter_upwards [langevinVelocity_condDistrib hW₀ hc B hK_c zero_le_one zero_lt_one] with w hw
+  · filter_upwards [langevinVelocity_condDistrib hW₀ hc B hK_m hK_b zero_le_one zero_lt_one] with
+      w hw
     simp only [NNReal.coe_zero, NNReal.coe_one, div_one] at hw
     rw [hw, hK1, hK2, hB1]; congr 1 <;> [ring; norm_num]
 
@@ -577,19 +626,21 @@ theorem nonvacuous_lemma1_linearAdditiveSDE_witness (x₀ : ℝ) :
       (le_sup_left : MeasurableSpace.comap Prod.fst _ ≤ ℱ 0)).stronglyMeasurable
   have hint1 : ∫ s in (0 : ℝ)..(1 : ℝ), (1 : ℝ≥0 → ℝ) s.toNNReal = 1 := by simp
   have hint2 : ∫ s in (0 : ℝ)..(1 : ℝ), ((1 : ℝ≥0 → ℝ) s.toNNReal) ^ 2 = 1 := by simp
+  have h1m : Measurable (1 : ℝ≥0 → ℝ) := measurable_const
+  have h1b := locallyBounded_of_continuous (E := (1 : ℝ≥0 → ℝ)) continuous_const
   refine ⟨Ω, inferInstance, inferInstance, P, inferInstance, ℱ, W, hW, X₀, hc, hX₀_law,
     hX₀_indep, hX₀_sm, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · simpa only [Pi.one_apply] using isItoProcess_linearAdditiveSDE_zero
-      hW (.of_forall hc) (C := 1) (E := 1) continuous_const continuous_const hX₀_sm
-  · exact linearAdditiveSDE_isGaussianProcess hW (.of_forall hc) 1 continuous_const hX₀_law
+      hW (.of_forall hc) (C := 1) (E := 1) h1m h1b h1m h1b hX₀_sm
+  · exact linearAdditiveSDE_isGaussianProcess hW (.of_forall hc) 1 h1m h1b hX₀_law
       hX₀_indep 0
-  · rw [linearAdditiveSDE_mean hW (.of_forall hc) 1 (E := 1) continuous_const hX₀_law 0 1,
+  · rw [linearAdditiveSDE_mean hW (.of_forall hc) 1 (E := 1) h1m h1b hX₀_law 0 1,
       NNReal.coe_zero, NNReal.coe_one, hint1]
-  · rw [linearAdditiveSDE_variance hW (.of_forall hc) 1 (E := 1) continuous_const hX₀_law
+  · rw [linearAdditiveSDE_variance hW (.of_forall hc) 1 (E := 1) h1m h1b hX₀_law
       hX₀_indep zero_le_one, NNReal.coe_zero, NNReal.coe_one, hint2]; norm_num
-  · rw [linearAdditiveSDE_covariance_brownian hW (.of_forall hc) 1 (E := 1) continuous_const
+  · rw [linearAdditiveSDE_covariance_brownian hW (.of_forall hc) 1 (E := 1) h1m h1b
       hX₀_law hX₀_indep zero_le_one, NNReal.coe_zero, NNReal.coe_one, hint1]
-  · refine (linearAdditiveSDE_condDistrib hW (.of_forall hc) 1 (E := 1) continuous_const hX₀_law
+  · refine (linearAdditiveSDE_condDistrib hW (.of_forall hc) 1 (E := 1) h1m h1b hX₀_law
       hX₀_indep zero_le_one zero_lt_one).mono fun w hw ↦ ?_
     rw [hw, NNReal.coe_zero, NNReal.coe_one, hint1, hint2]; dsimp only
     congr 1; · ring
@@ -627,6 +678,8 @@ theorem nonvacuous_lemma2_langevin_witness (z : ℝ) :
       fun w ↦ ProbabilityTheory.gaussianReal w 0 := by
   intro hW
   have hc := gluedWiener_ae_continuous
+  have h1m : Measurable (1 : ℝ≥0 → ℝ) := measurable_const
+  have h1b := locallyBounded_of_continuous (E := (1 : ℝ≥0 → ℝ)) continuous_const
   have hk_eq : ∀ s ∈ Ioc (0 : ℝ) 1,
       langevinKernelWeight (1 : ℝ≥0 → ℝ) 1 s.toNNReal * (1 : ℝ≥0 → ℝ) s.toNNReal = 1 - s :=
     fun s hs ↦ by simp [langevinKernelWeight_apply, Real.coe_toNNReal s hs.1.le]
@@ -650,26 +703,26 @@ theorem nonvacuous_lemma2_langevin_witness (z : ℝ) :
         (((continuous_const.sub continuous_id).pow 2).intervalIntegrable 0 1)]
     norm_num
   refine ⟨inferInstance, continuous_gluedWienerProcess,
-    isItoProcess_langevinPositionPath_zero hW hc continuous_const continuous_const z,
-    ae_hasDerivAt_langevinPositionPath hW hc continuous_const continuous_const z 0,
-    langevinPosition_isGaussianProcess hW hc continuous_const continuous_const z 0,
-    langevinVelocity_isGaussianProcess hW hc 1 continuous_const 0,
-    langevinPosition_mean hW hc continuous_const continuous_const z 0 1,
-    langevinVelocity_mean hW hc 1 continuous_const 0 1, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [langevinPosition_variance hW hc (B := 1) (K := 1) continuous_const continuous_const z
+    isItoProcess_langevinPositionPath_zero hW hc h1m h1b h1m h1b z,
+    ae_hasDerivAt_langevinPositionPath hW hc continuous_const h1m h1b z 0,
+    langevinPosition_isGaussianProcess hW hc h1m h1b h1m h1b z 0,
+    langevinVelocity_isGaussianProcess hW hc 1 h1m h1b 0,
+    langevinPosition_mean hW hc h1m h1b h1m h1b z 0 1,
+    langevinVelocity_mean hW hc 1 h1m h1b 0 1, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [langevinPosition_variance hW hc (B := 1) (K := 1) h1m h1b h1m h1b z
       zero_le_one, NNReal.coe_zero, NNReal.coe_one, hint_k2]
-  · rw [langevinVelocity_variance hW hc 1 (K := 1) continuous_const zero_le_one, NNReal.coe_zero,
+  · rw [langevinVelocity_variance hW hc 1 (K := 1) h1m h1b zero_le_one, NNReal.coe_zero,
       NNReal.coe_one]; simp
-  · rw [langevinPosition_covariance_brownian hW hc (B := 1) (K := 1) continuous_const
-      continuous_const z zero_le_one, NNReal.coe_zero, NNReal.coe_one, hint_k]
-  · rw [langevinVelocity_covariance_brownian hW hc 1 (K := 1) continuous_const zero_le_one,
+  · rw [langevinPosition_covariance_brownian hW hc (B := 1) (K := 1) h1m h1b h1m h1b
+      z zero_le_one, NNReal.coe_zero, NNReal.coe_one, hint_k]
+  · rw [langevinVelocity_covariance_brownian hW hc 1 (K := 1) h1m h1b zero_le_one,
       NNReal.coe_zero, NNReal.coe_one]; simp
-  · refine (langevinPosition_condDistrib hW hc (B := 1) (K := 1) continuous_const
-      continuous_const z zero_le_one zero_lt_one).mono fun w hw ↦ ?_
+  · refine (langevinPosition_condDistrib hW hc (B := 1) (K := 1) h1m h1b h1m h1b
+      z zero_le_one zero_lt_one).mono fun w hw ↦ ?_
     rw [hw, NNReal.coe_zero, NNReal.coe_one, hint_k, hint_k2, gaussianReal_ext_iff]
     refine ⟨by ring, ?_⟩
     rw [show (1 / 3 - (1 / 2) ^ 2 / 1 : ℝ) = ((1 / 12 : ℝ≥0) : ℝ) by norm_num, Real.toNNReal_coe]
-  · refine (langevinVelocity_condDistrib hW hc 1 (K := 1) continuous_const zero_le_one
+  · refine (langevinVelocity_condDistrib hW hc 1 (K := 1) h1m h1b zero_le_one
       zero_lt_one).mono fun w hw ↦ ?_
     rw [hw, NNReal.coe_zero, NNReal.coe_one]; simp
 

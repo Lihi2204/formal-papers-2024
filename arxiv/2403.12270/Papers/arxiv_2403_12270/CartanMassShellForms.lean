@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marc Basquens, Antonio Lasanta, Emanuel
    Mompó, Valle Varo, Eduardo J. S. Villaseñor, "Spacetime symmetries and geometric diffusion",
-   arXiv:2403.12270 (v1), https://arxiv.org/abs/2403.12270, DOI:
+   arXiv:2403.12270 (v2), https://arxiv.org/abs/2403.12270, DOI:
    https://doi.org/10.1088/1751-8121/ad5a57. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,8 +25,8 @@ import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Torsion
 /-!
 # Fréchet Exterior & Lie Derivatives, Cartan's Magic Formula, and Mass-Shell Form Conservation
 
-This module develops genuine differential-form calculus for `arXiv:2403.12270v1` (Section 3.1,
-Proposition 9, Corollary 10, and Section 3.2 eq. `\eqref{tube}`) using Mathlib's Fréchet exterior
+This module develops genuine differential-form calculus for `arXiv:2403.12270v2` (Section 3.1,
+Proposition 11, Corollary 12, and Section 3.2 Eq. (13)) using Mathlib's Fréchet exterior
 derivative `extDeriv` (`Mathlib.Analysis.Calculus.DifferentialForm.Basic`):
 
 1. **Genuine Fréchet interior product & Lie derivative on differential forms**:
@@ -42,15 +42,15 @@ derivative `extDeriv` (`Mathlib.Analysis.Calculus.DifferentialForm.Basic`):
    G_z(dV₁ + Γ_z(dz₁, V), dz₀)`), proving `extDeriv (chartTautologicalOneForm g x₀) =
    chartSymplecticTwoForm g x₀` from Levi-Civita metric compatibility and torsion-freeness
    (`extDeriv_chartTautologicalOneForm`).
-3. **Unconditional mass-shell Cartan conservation & tube exterior identity (`\eqref{tube}`)**:
+3. **Unconditional mass-shell Cartan conservation & tube exterior identity (Eq. (13))**:
    On the smooth `(2n + 1)`-dimensional local mass-shell chart `U_z × (Fin n → ℝ)` around any
    interior point `x₀ ∈ M`, pulling back `α` and `dα` along `ι_m(z, w) = (z, V(z, w))` yields
    `α_m`, `dα_m = extDeriv α_m`, `vol_m`, and `ω_m = L_m ⌟ vol_m`, proving unconditionally (with
    zero uninterpreted operators or axiom binders):
    - `lieDerivForm L_m α_m = 0`,
    - `extDeriv vol_m = 0` and `lieDerivForm L_m vol_m = 0`,
-   - `extDeriv ω_m = 0` and `lieDerivForm L_m ω_m = 0` (Corollary 10),
-   - `extDeriv (F • ω_m) = lieDerivForm L_m (F • vol_m) = (L_m F) • vol_m` (`\eqref{tube}`).
+   - `extDeriv ω_m = 0` and `lieDerivForm L_m ω_m = 0` (Corollary 12),
+   - `extDeriv (F • ω_m) = lieDerivForm L_m (F • vol_m) = (L_m F) • vol_m` (Eq. (13)).
 
 ## Main declarations
 
@@ -65,7 +65,7 @@ derivative `extDeriv` (`Mathlib.Analysis.Calculus.DifferentialForm.Basic`):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2403.12270v1`, Sections 3.1 & 3.2, lines
+* `main.tex` (`arXiv:2403.12270v2`, Sections 3.1 & 3.2, lines
   607–718).
 -/
 
@@ -591,7 +591,7 @@ private theorem contDiffAt_chartChristoffelMap_top
   exact hflip_cd.congr_of_eventuallyEq hev.symm
 
 /-- Normalization constant `c_m = (-1)^{\binom{1+n}{2}} / (n! m)` in
-`vol_m = c_m α_m ∧ (dα_m)^n` (Proposition 9, `main.tex:633`). -/
+`vol_m = c_m α_m ∧ (dα_m)^n` (Proposition 11, `main.tex:633`). -/
 @[expose] def massShellVolumeConst (n : ℕ) (m : ℝ) : ℝ :=
   (-1 : ℝ) ^ (Nat.choose (1 + n) 2) / ((Nat.factorial n : ℝ) * m)
 
@@ -600,61 +600,111 @@ theorem massShellVolumeConst_def (n : ℕ) (m : ℝ) :
       (-1 : ℝ) ^ (Nat.choose (1 + n) 2) / ((Nat.factorial n : ℝ) * m) :=
   rfl
 
-/-- **Unconditional mass-shell Cartan conservation & tube exterior identity (`main.tex:673–718`)**:
-Around every interior point `x₀ ∈ M` of a boundaryless time-oriented Lorentzian manifold
-`(M, g, τ_or)` and for every mass `m > 0`, there exist an open chart neighborhood `U_z ⊆ E` of
-`extChartAt I x₀ x₀`, a smooth mass-shell chart embedding `ι_m : E × (Fin n → ℝ) → E × E`
-parameterizing `U^m M|_{U_z}` with `G_z((ι_m (z, w)).2, (ι_m (z, w)).2) = -(m ^ 2)`, and the smooth
-local geodesic-spray vector field `L_m : E × (Fin n → ℝ) → E × (Fin n → ℝ)` satisfying
-`fderiv ℝ ι_m (z, w) (L_m (z, w)) = (V, -Γ_z(V, V))` (`V = (ι_m (z, w)).2`), such that for the
-pulled-back forms
-- `α_m(q) := (chartTautologicalOneForm g x₀ (ι_m q)).compContinuousLinearMap (fderiv ℝ ι_m q)`,
-- `dα_m(q) := (chartSymplecticTwoForm g x₀ (ι_m q)).compContinuousLinearMap (fderiv ℝ ι_m q)`,
-- `vol_m(q) := massShellVolumeConst n m • (α_m q).wedge ((dα_m q).wedgePow n)`,
-- `η_m(q) := interiorForm L_m vol_m' q`,
-every identity of Corollary 10 and Section 3.2 eq. `\eqref{tube}` holds unconditionally for all
-`q ∈ U_z ×ˢ Set.univ` with Mathlib's `extDeriv` and Fréchet `lieDerivForm`:
-1. `extDeriv α_m q = dα_m q`,
-2. `lieDerivForm L_m α_m q = 0`,
-3. `extDeriv vol_m' q = 0` and `lieDerivForm L_m vol_m' q = 0`,
-4. `extDeriv η_m q = 0` and `lieDerivForm L_m η_m q = 0`,
-5. for every `F : E × (Fin n → ℝ) → ℝ` differentiable at `q`,
-   `extDeriv (fun p ↦ F p • η_m p) q = (fderiv ℝ F q (L_m q)) • vol_m' q`. -/
-theorem exists_local_massShell_cartan_conservation [I.Boundaryless]
+private theorem cartan_dalpha_wedgePow_ne_zero
+    {g : ContMDiffNondegenerateMetric (I := I) (M := M)} {x₀ : M}
+    {U_z : Set E} (hUz_open : IsOpen U_z) (hUz_tgt : U_z ⊆ (extChartAt I x₀).target)
+    (E_z : Fin (1 + n) → E → E)
+    {ι_m : E × (Fin n → ℝ) → E × E}
+    (hι_smooth : ContDiffOn ℝ ∞ ι_m (U_z ×ˢ Set.univ))
+    (hι_fst_eq : ∀ q : E × (Fin n → ℝ), (ι_m q).1 = q.1)
+    (hπ_pair : ∀ z ∈ U_z, ∀ (w : Fin n → ℝ) (j : Fin n),
+      g.chartMetric x₀ z (E_z (Fin.natAdd 1 j) z) (ι_m (z, w)).2 = w j)
+    {z : E} (hz : z ∈ U_z) (w : Fin n → ℝ) :
+    ((chartSymplecticTwoForm g x₀ (ι_m (z, w))).compContinuousLinearMap
+      (fderiv ℝ ι_m (z, w))).wedgePow n ≠ 0 := by
+  let ψ₀ := extChartAt I x₀
+  let hUz_prod_open : IsOpen (U_z ×ˢ (Set.univ : Set (Fin n → ℝ))) := hUz_open.prod isOpen_univ
+  have hq : (z, w) ∈ U_z ×ˢ (Set.univ : Set (Fin n → ℝ)) := ⟨hz, trivial⟩
+  have hι_d : DifferentiableAt ℝ ι_m (z, w) :=
+    (hι_smooth.contDiffAt (hUz_prod_open.mem_nhds hq)).differentiableAt (by simp)
+  have hfderiv_fst : ∀ u : E × (Fin n → ℝ), (fderiv ℝ ι_m (z, w) u).1 = u.1 := by
+    intro u
+    have hfst := (ContinuousLinearMap.fst ℝ E E).hasFDerivAt.comp (z, w) hι_d.hasFDerivAt
+    have heq_fst : ((ContinuousLinearMap.fst ℝ E E) ∘ ι_m) =
+        ContinuousLinearMap.fst ℝ E (Fin n → ℝ) := funext hι_fst_eq
+    rw [heq_fst] at hfst
+    exact congrArg (fun f : (E × (Fin n → ℝ)) →L[ℝ] E ↦ f u)
+      (hfst.unique (ContinuousLinearMap.fst ℝ E (Fin n → ℝ)).hasFDerivAt)
+  have hsymm_G : ∀ a b : E, g.chartMetric x₀ z a b = g.chartMetric x₀ z b a := fun a b ↦ by
+    have hz_tgt := hUz_tgt hz
+    have hy_src := ψ₀.map_target hz_tgt
+    have r1 := g.chartMetric_extChartAt_apply hy_src a b
+    have r2 := g.chartMetric_extChartAt_apply hy_src b a
+    rw [ψ₀.right_inv hz_tgt] at r1 r2; rw [r1, r2, g.apply_comm]
+  have hpair_eq : ∀ i j : Fin n,
+      g.chartMetric x₀ z (fderiv ℝ ι_m (z, w) (0, Pi.single i 1)).2
+        (E_z (Fin.natAdd 1 j) z) = if i = j then 1 else 0 := by
+    intro i j
+    have hφ_at : HasFDerivAt (fun w' : Fin n → ℝ ↦ (z, w'))
+        (ContinuousLinearMap.inr ℝ E (Fin n → ℝ)) w :=
+      (hasFDerivAt_const z w).prodMk (hasFDerivAt_id w)
+    let L_j : (E × E) →L[ℝ] ℝ :=
+      (g.chartMetric x₀ z (E_z (Fin.natAdd 1 j) z)).comp (ContinuousLinearMap.snd ℝ E E)
+    have hcomp := (L_j.hasFDerivAt.comp (z, w) hι_d.hasFDerivAt).comp w hφ_at
+    change HasFDerivAt (fun w' ↦ L_j (ι_m (z, w'))) _ w at hcomp
+    rw [show (fun w' ↦ L_j (ι_m (z, w'))) = fun w' ↦ w' j from
+      funext fun w' ↦ hπ_pair z hz w' j] at hcomp
+    have heval := congrArg (fun f : (Fin n → ℝ) →L[ℝ] ℝ ↦ f (Pi.single i 1))
+      (hcomp.unique (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n ↦ ℝ) j).hasFDerivAt)
+    simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.inr_apply,
+      ContinuousLinearMap.proj_apply, L_j, ContinuousLinearMap.coe_snd'] at heval
+    rw [hsymm_G, heval, Pi.single_apply]; simp only [eq_comm]
+  let b_pair : Fin n × Fin 2 → E × (Fin n → ℝ) := fun p ↦
+    if p.2 = 0 then (0, Pi.single p.1 1) else (E_z (Fin.natAdd 1 p.1) z, 0)
+  have hι_fst : (ι_m (z, w)).1 = z := hι_fst_eq (z, w)
+  have h00 : ∀ i j : Fin n,
+      ((chartSymplecticTwoForm g x₀ (ι_m (z, w))).compContinuousLinearMap
+        (fderiv ℝ ι_m (z, w))) ![b_pair (i, 0), b_pair (j, 0)] = 0 := fun i j ↦ by
+    rw [ContinuousAlternatingMap.compContinuousLinearMap_apply, chartSymplecticTwoForm_apply]
+    simp [show (fderiv ℝ ι_m (z, w) (b_pair (i, 0))).1 = 0 by simp [b_pair, hfderiv_fst],
+      show (fderiv ℝ ι_m (z, w) (b_pair (j, 0))).1 = 0 by simp [b_pair, hfderiv_fst]]
+  have h01 : ∀ i j : Fin n,
+      ((chartSymplecticTwoForm g x₀ (ι_m (z, w))).compContinuousLinearMap
+        (fderiv ℝ ι_m (z, w))) ![b_pair (i, 0), b_pair (j, 1)] = if i = j then 1 else 0 :=
+    fun i j ↦ by
+      rw [ContinuousAlternatingMap.compContinuousLinearMap_apply, chartSymplecticTwoForm_apply]
+      simp only [Function.comp_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
+      rw [show (fderiv ℝ ι_m (z, w) (b_pair (i, 0))).1 = 0 by simp [b_pair, hfderiv_fst],
+        show (fderiv ℝ ι_m (z, w) (b_pair (j, 1))).1 = E_z (Fin.natAdd 1 j) z by
+          simp [b_pair, hfderiv_fst],
+        hι_fst, show b_pair (i, 0) = (0, Pi.single i 1) from rfl]
+      simp only [map_zero, zero_apply, add_zero, sub_zero]
+      exact hpair_eq i j
+  have hval := ContinuousAlternatingMap.wedgePow_apply_finProdFinEquiv
+    ((chartSymplecticTwoForm g x₀ (ι_m (z, w))).compContinuousLinearMap (fderiv ℝ ι_m (z, w)))
+    b_pair h00 h01
+  intro hzero
+  rw [hzero, ContinuousAlternatingMap.coe_zero, Pi.zero_apply] at hval
+  exact (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)) hval.symm
+
+private theorem exists_local_massShell_chart_data [I.Boundaryless]
     {g : ContMDiffNondegenerateMetric (I := I) (M := M)}
     (hg : IsLorentzianMetric n g) (τ_or : TimeOrientation g)
     {m : ℝ} (hm : 0 < m) (x₀ : M) :
-    ∃ (U_z : Set E) (ι_m : E × (Fin n → ℝ) → E × E)
+    ∃ (U_z : Set E) (E_z : Fin (1 + n) → E → E)
+      (ι_m : E × (Fin n → ℝ) → E × E)
       (L_m : E × (Fin n → ℝ) → E × (Fin n → ℝ)),
       IsOpen U_z ∧ extChartAt I x₀ x₀ ∈ U_z ∧ U_z ⊆ (extChartAt I x₀).target ∧
       ContDiffOn ℝ ∞ ι_m (U_z ×ˢ Set.univ) ∧
       ContDiffOn ℝ ∞ L_m (U_z ×ˢ Set.univ) ∧
+      Set.InjOn ι_m (U_z ×ˢ Set.univ) ∧
+      (∀ q : E × (Fin n → ℝ), (ι_m q).1 = q.1) ∧
+      (∀ z ∈ U_z, ∀ (w : Fin n → ℝ) (j : Fin n),
+        g.chartMetric x₀ z (E_z (Fin.natAdd 1 j) z) (ι_m (z, w)).2 = w j) ∧
       (∀ z ∈ U_z, ∀ w : Fin n → ℝ,
-        (ι_m (z, w)).1 = z ∧
         g.chartMetric x₀ z (ι_m (z, w)).2 (ι_m (z, w)).2 = -(m ^ 2) ∧
+        IsFutureTimelikeVector τ_or ((extChartAt I x₀).symm z)
+          ((trivializationAt E (TangentSpace I) x₀).symmL ℝ
+            ((extChartAt I x₀).symm z) (ι_m (z, w)).2) ∧
+        Function.Injective (fderiv ℝ ι_m (z, w)) ∧
         fderiv ℝ ι_m (z, w) (L_m (z, w)) =
           ((ι_m (z, w)).2,
             -chartChristoffelMap g x₀ z (ι_m (z, w)).2 (ι_m (z, w)).2)) ∧
-      (let α_m : E × (Fin n → ℝ) → (E × (Fin n → ℝ)) [⋀^Fin 1]→L[ℝ] ℝ :=
-          fun q ↦ (chartTautologicalOneForm g x₀ (ι_m q)).compContinuousLinearMap (fderiv ℝ ι_m q)
-        let dα_m : E × (Fin n → ℝ) → (E × (Fin n → ℝ)) [⋀^Fin 2]→L[ℝ] ℝ :=
-          fun q ↦ (chartSymplecticTwoForm g x₀ (ι_m q)).compContinuousLinearMap (fderiv ℝ ι_m q)
-        let vol_m : E × (Fin n → ℝ) → (E × (Fin n → ℝ)) [⋀^Fin (1 + 2 * n)]→L[ℝ] ℝ :=
-          fun q ↦ massShellVolumeConst n m • (α_m q).wedge ((dα_m q).wedgePow n)
-        let vol_m' : E × (Fin n → ℝ) → (E × (Fin n → ℝ)) [⋀^Fin (2 * n + 1)]→L[ℝ] ℝ :=
-          fun q ↦ reindexForm (finCongr (Nat.add_comm 1 (2 * n))) (vol_m q)
-        let η_m : E × (Fin n → ℝ) → (E × (Fin n → ℝ)) [⋀^Fin (2 * n)]→L[ℝ] ℝ :=
-          interiorForm L_m vol_m'
-        ∀ q ∈ U_z ×ˢ (Set.univ : Set (Fin n → ℝ)),
-          extDeriv α_m q = dα_m q ∧
-          lieDerivForm L_m α_m q = 0 ∧
-          extDeriv vol_m' q = 0 ∧
-          lieDerivForm L_m vol_m' q = 0 ∧
-          extDeriv η_m q = 0 ∧
-          lieDerivForm L_m η_m q = 0 ∧
-          ∀ (F : E × (Fin n → ℝ) → ℝ), DifferentiableAt ℝ F q →
-            extDeriv (fun p ↦ F p • η_m p) q =
-              (fderiv ℝ F q (L_m q)) • vol_m' q) := by
+      (∀ p ∈ U_z ×ˢ (Set.univ : Set (Fin n → ℝ)), ∀ u : E × (Fin n → ℝ),
+        g.chartMetric x₀ p.1
+          ((fderiv ℝ ι_m p u).2 +
+            chartChristoffelMap g x₀ p.1 (fderiv ℝ ι_m p u).1 (ι_m p).2)
+          (ι_m p).2 = 0) := by
   set ψ₀ := extChartAt I x₀
   set e₀ := trivializationAt E (TangentSpace I) x₀
   obtain ⟨U_M, E_vec, b_loc, hUM_open, hx₀_UM, hUM_src, hE_mdiff, hb_single, hb_orth, _⟩ :=
@@ -1053,12 +1103,150 @@ theorem exists_local_massShell_cartan_conservation [I.Boundaryless]
       rw [hc, ContinuousLinearMap.comp_apply]
       rfl
     rw [hchain_ι, ← hchain_Ψ, hdΨ_id]
-  refine ⟨U_z, ι_m, L_m, hUz_open, hz₀_Uz, hUz_tgt, hι_smooth, hLm_smooth,
-    fun z hz w ↦ ⟨rfl, hV_norm z hz w, hDι_Lm z hz w⟩, ?_⟩
-  intro α_m dα_m vol_m vol_m' η_m q hq
-  rcases q with ⟨z, w⟩
   have hUz_prod_open : IsOpen (U_z ×ˢ (Set.univ : Set (Fin n → ℝ))) :=
     hUz_open.prod isOpen_univ
+  have hι_injOn : Set.InjOn ι_m (U_z ×ˢ Set.univ) := by
+    rintro ⟨z₁, w₁⟩ hq₁ ⟨z₂, w₂⟩ hq₂ hEq
+    rw [← hπ_left z₁ hq₁.1 w₁, hEq, hπ_left z₂ hq₂.1 w₂]
+  have hV_fut : ∀ z ∈ U_z, ∀ w : Fin n → ℝ,
+      IsFutureTimelikeVector τ_or (ψ₀.symm z) (e₀.symmL ℝ (ψ₀.symm z) (ι_m (z, w)).2) := by
+    intro z hz w
+    have hy_UM : ψ₀.symm z ∈ U_M := hz.2
+    have hy_base : ψ₀.symm z ∈ e₀.baseSet := by
+      rw [TangentBundle.trivializationAt_baseSet, ← extChartAt_source I x₀]; exact hUM_src hy_UM
+    have hsymm_Ez : ∀ K, e₀.symmL ℝ (ψ₀.symm z) (E_z K z) =
+        b_loc (ψ₀.symm z) (Pi.single K 1) := fun K ↦ by
+      rw [e₀.symmL_continuousLinearMapAt hy_base, hb_single (ψ₀.symm z) hy_UM K]
+    have hprep : prependCoord (massShellTimeCoord m w) w =
+        ∑ K, prependCoord (massShellTimeCoord m w) w K • Pi.single K 1 := by
+      ext K; simp [Finset.sum_apply, Pi.single_apply]
+    have h_eq : e₀.symmL ℝ (ψ₀.symm z) (ι_m (z, w)).2 =
+        (massShellCoordHomeomorph hg (hb_orth (ψ₀.symm z) hy_UM) hm w).1 := by
+      dsimp only [ι_m, V_vel]; rw [map_sum]; simp_rw [map_smul, hsymm_Ez]
+      rw [massShellCoordHomeomorph_apply_coe]; conv_rhs => rw [hprep, map_sum]
+      exact Finset.sum_congr rfl fun K _ ↦ by rw [map_smul]
+    rw [h_eq]; exact (massShellCoordHomeomorph hg (hb_orth (ψ₀.symm z) hy_UM) hm w).2.2
+  have hDι_inj : ∀ z ∈ U_z, ∀ w : Fin n → ℝ,
+      Function.Injective (fderiv ℝ ι_m (z, w)) := by
+    intro z hz w
+    have hcomp_id : π_loc ∘ ι_m =ᶠ[𝓝 (z, w)] id := by
+      filter_upwards [hUz_prod_open.mem_nhds ⟨hz, trivial⟩] with p hp; exact hπ_left p.1 hp.1 p.2
+    have hι_d : DifferentiableAt ℝ ι_m (z, w) :=
+      (hι_smooth.contDiffAt (hUz_prod_open.mem_nhds ⟨hz, trivial⟩)).differentiableAt (by simp)
+    have hπ_d : DifferentiableAt ℝ π_loc (ι_m (z, w)) :=
+      (hπ_smooth.contDiffAt ((hUz_open.prod isOpen_univ).mem_nhds
+        (show ι_m (z, w) ∈ U_z ×ˢ (Set.univ : Set E) from ⟨hz, trivial⟩))).differentiableAt
+        (by simp)
+    have hcomp_deriv : (fderiv ℝ π_loc (ι_m (z, w))).comp (fderiv ℝ ι_m (z, w)) =
+        ContinuousLinearMap.id ℝ (E × (Fin n → ℝ)) := by
+      rw [← fderiv_comp (z, w) hπ_d hι_d, hcomp_id.fderiv_eq, (hasFDerivAt_id (z, w)).fderiv]
+    intro u₁ u₂ hu
+    have h := congrArg (fderiv ℝ π_loc (ι_m (z, w))) hu
+    simpa [← ContinuousLinearMap.comp_apply, hcomp_deriv] using h
+  have hCov_zero : ∀ p ∈ U_z ×ˢ (Set.univ : Set (Fin n → ℝ)), ∀ u : E × (Fin n → ℝ),
+      g.chartMetric x₀ p.1
+        ((fderiv ℝ ι_m p u).2 + chartChristoffelMap g x₀ p.1 (fderiv ℝ ι_m p u).1 (ι_m p).2)
+        (ι_m p).2 = 0 := fun p hp u ↦ by
+    have hF_const : F_norm ∘ ι_m =ᶠ[𝓝 p] fun _ ↦ -(m ^ 2) := by
+      filter_upwards [hUz_prod_open.mem_nhds hp] with r hr; exact hV_norm r.1 hr.1 r.2
+    have hdF0 : fderiv ℝ (F_norm ∘ ι_m) p u = 0 := by rw [hF_const.fderiv_eq]; simp
+    have hF_d : DifferentiableAt ℝ F_norm (ι_m p) :=
+      (hFnorm_smooth.contDiffAt ((hUz_open.prod isOpen_univ).mem_nhds
+        (hι_maps hp))).differentiableAt (by simp)
+    have hι_d : DifferentiableAt ℝ ι_m p :=
+      (hι_smooth.contDiffAt (hUz_prod_open.mem_nhds hp)).differentiableAt (by simp)
+    rw [fderiv_comp p hF_d hι_d, ContinuousLinearMap.comp_apply,
+      hFnorm_deriv p.1 hp.1 (V_vel p) (fderiv ℝ ι_m p u)] at hdF0
+    linarith
+  refine ⟨U_z, E_z, ι_m, L_m, hUz_open, hz₀_Uz, hUz_tgt, hι_smooth, hLm_smooth, hι_injOn,
+    fun _ ↦ rfl,
+    fun z hz w j ↦ by
+      simpa [π_loc, ι_m] using congrArg (fun p : E × (Fin n → ℝ) ↦ p.2 j) (hπ_left z hz w),
+    fun z hz w ↦ ⟨hV_norm z hz w, hV_fut z hz w, hDι_inj z hz w, hDι_Lm z hz w⟩, hCov_zero⟩
+
+/-- **Unconditional mass-shell Cartan conservation & tube exterior identity (`main.tex:673–718`)**:
+Around every interior point `x₀ ∈ M` of a boundaryless time-oriented Lorentzian manifold
+`(M, g, τ_or)` and for every mass `m > 0`, there exist an open chart neighborhood `U_z ⊆ E` of
+`extChartAt I x₀ x₀`, a smooth mass-shell chart embedding `ι_m : E × (Fin n → ℝ) → E × E`
+parameterizing `U^m M|_{U_z}` with future-directed timelike vectors of norm squared `-(m ^ 2)`,
+injective on `U_z ×ˢ Set.univ` with injective differential `fderiv ℝ ι_m (z, w)`, and the smooth
+local geodesic-spray vector field `L_m : E × (Fin n → ℝ) → E × (Fin n → ℝ)` satisfying
+`fderiv ℝ ι_m (z, w) (L_m (z, w)) = (V, -Γ_z(V, V))` (`V = (ι_m (z, w)).2`), such that for the
+pulled-back forms
+- `α_m(q) := (chartTautologicalOneForm g x₀ (ι_m q)).compContinuousLinearMap (fderiv ℝ ι_m q)`,
+- `dα_m(q) := (chartSymplecticTwoForm g x₀ (ι_m q)).compContinuousLinearMap (fderiv ℝ ι_m q)`,
+- `vol_m(q) := massShellVolumeConst n m • (α_m q).wedge ((dα_m q).wedgePow n)`,
+- `η_m(q) := interiorForm L_m vol_m' q`,
+every identity of Corollary 12 and Section 3.2 Eq. (13) holds unconditionally for all
+`q ∈ U_z ×ˢ Set.univ` with Mathlib's `extDeriv` and Fréchet `lieDerivForm`:
+1. `vol_m' q ≠ 0` and `η_m q ≠ 0` (non-degenerate volume and Cartan forms),
+2. `η_m q = (-(m ^ 2) * massShellVolumeConst n m) • (dα_m q).wedgePow n`,
+3. `L_m ⌟ η_m = 0` (vanishing whenever any argument equals `L_m q`),
+4. `extDeriv α_m q = dα_m q` and `lieDerivForm L_m α_m q = 0`,
+5. `extDeriv vol_m' q = 0` and `lieDerivForm L_m vol_m' q = 0`,
+6. `extDeriv η_m q = 0` and `lieDerivForm L_m η_m q = 0`,
+7. for every `F : E × (Fin n → ℝ) → ℝ` differentiable at `q`,
+   `extDeriv (fun p ↦ F p • η_m p) q = (fderiv ℝ F q (L_m q)) • vol_m' q`. -/
+theorem exists_local_massShell_cartan_conservation [I.Boundaryless]
+    {g : ContMDiffNondegenerateMetric (I := I) (M := M)}
+    (hg : IsLorentzianMetric n g) (τ_or : TimeOrientation g)
+    {m : ℝ} (hm : 0 < m) (x₀ : M) :
+    ∃ (U_z : Set E) (ι_m : E × (Fin n → ℝ) → E × E)
+      (L_m : E × (Fin n → ℝ) → E × (Fin n → ℝ)),
+      IsOpen U_z ∧ extChartAt I x₀ x₀ ∈ U_z ∧ U_z ⊆ (extChartAt I x₀).target ∧
+      ContDiffOn ℝ ∞ ι_m (U_z ×ˢ Set.univ) ∧
+      ContDiffOn ℝ ∞ L_m (U_z ×ˢ Set.univ) ∧
+      Set.InjOn ι_m (U_z ×ˢ Set.univ) ∧
+      (∀ z ∈ U_z, ∀ w : Fin n → ℝ,
+        (ι_m (z, w)).1 = z ∧
+        g.chartMetric x₀ z (ι_m (z, w)).2 (ι_m (z, w)).2 = -(m ^ 2) ∧
+        IsFutureTimelikeVector τ_or ((extChartAt I x₀).symm z)
+          ((trivializationAt E (TangentSpace I) x₀).symmL ℝ
+            ((extChartAt I x₀).symm z) (ι_m (z, w)).2) ∧
+        Function.Injective (fderiv ℝ ι_m (z, w)) ∧
+        fderiv ℝ ι_m (z, w) (L_m (z, w)) =
+          ((ι_m (z, w)).2,
+            -chartChristoffelMap g x₀ z (ι_m (z, w)).2 (ι_m (z, w)).2)) ∧
+      (let α_m : E × (Fin n → ℝ) → (E × (Fin n → ℝ)) [⋀^Fin 1]→L[ℝ] ℝ :=
+          fun q ↦ (chartTautologicalOneForm g x₀ (ι_m q)).compContinuousLinearMap (fderiv ℝ ι_m q)
+        let dα_m : E × (Fin n → ℝ) → (E × (Fin n → ℝ)) [⋀^Fin 2]→L[ℝ] ℝ :=
+          fun q ↦ (chartSymplecticTwoForm g x₀ (ι_m q)).compContinuousLinearMap (fderiv ℝ ι_m q)
+        let vol_m : E × (Fin n → ℝ) → (E × (Fin n → ℝ)) [⋀^Fin (1 + 2 * n)]→L[ℝ] ℝ :=
+          fun q ↦ massShellVolumeConst n m • (α_m q).wedge ((dα_m q).wedgePow n)
+        let vol_m' : E × (Fin n → ℝ) → (E × (Fin n → ℝ)) [⋀^Fin (2 * n + 1)]→L[ℝ] ℝ :=
+          fun q ↦ reindexForm (finCongr (Nat.add_comm 1 (2 * n))) (vol_m q)
+        let η_m : E × (Fin n → ℝ) → (E × (Fin n → ℝ)) [⋀^Fin (2 * n)]→L[ℝ] ℝ :=
+          interiorForm L_m vol_m'
+        ∀ q ∈ U_z ×ˢ (Set.univ : Set (Fin n → ℝ)),
+          vol_m' q ≠ 0 ∧
+          η_m q ≠ 0 ∧
+          η_m q = (-(m ^ 2) * massShellVolumeConst n m) • (dα_m q).wedgePow n ∧
+          (∀ (i : Fin (2 * n)) (v : Fin (2 * n) → E × (Fin n → ℝ)),
+            v i = L_m q → η_m q v = 0) ∧
+          extDeriv α_m q = dα_m q ∧
+          lieDerivForm L_m α_m q = 0 ∧
+          extDeriv vol_m' q = 0 ∧
+          lieDerivForm L_m vol_m' q = 0 ∧
+          extDeriv η_m q = 0 ∧
+          lieDerivForm L_m η_m q = 0 ∧
+          ∀ (F : E × (Fin n → ℝ) → ℝ), DifferentiableAt ℝ F q →
+            extDeriv (fun p ↦ F p • η_m p) q =
+              (fderiv ℝ F q (L_m q)) • vol_m' q) := by
+  obtain ⟨U_z, E_z, ι_m, L_m, hUz_open, hz₀_Uz, hUz_tgt, hι_smooth, hLm_smooth, hι_injOn,
+    hι_fst_eq, hπ_pair, hchart_props, hCov_zero⟩ :=
+    exists_local_massShell_chart_data hg τ_or hm x₀
+  refine ⟨U_z, ι_m, L_m, hUz_open, hz₀_Uz, hUz_tgt, hι_smooth, hLm_smooth, hι_injOn,
+    fun z hz w ↦ ⟨hι_fst_eq (z, w), (hchart_props z hz w).1, (hchart_props z hz w).2.1,
+      (hchart_props z hz w).2.2.1, (hchart_props z hz w).2.2.2⟩, ?_⟩
+  intro α_m dα_m vol_m vol_m' η_m q hq
+  rcases q with ⟨z, w⟩
+  have hz : z ∈ U_z := hq.1
+  have hUz_prod_open : IsOpen (U_z ×ˢ (Set.univ : Set (Fin n → ℝ))) :=
+    hUz_open.prod isOpen_univ
+  have hι_maps : MapsTo ι_m (U_z ×ˢ (Set.univ : Set (Fin n → ℝ))) (U_z ×ˢ (Set.univ : Set E)) :=
+    fun p hp ↦ ⟨by rw [hι_fst_eq p]; exact hp.1, trivial⟩
+  have hV_smooth : ContDiffOn ℝ ∞ (fun q ↦ (ι_m q).2) (U_z ×ˢ Set.univ) :=
+    contDiff_snd.comp_contDiffOn hι_smooth
   have hα_amb_smooth : ContDiffOn ℝ ∞ (chartTautologicalOneForm g x₀) (U_z ×ˢ Set.univ) :=
     contDiffOn_chartTautologicalOneForm g x₀ hUz_tgt
   have hdfι_smooth : ContDiffOn ℝ ∞ (fderiv ℝ ι_m) (U_z ×ˢ Set.univ) := by
@@ -1069,9 +1257,9 @@ theorem exists_local_massShell_cartan_conservation [I.Boundaryless]
     have h2 : ContDiffAt ℝ ∞ (fderiv ℝ ι_m) p :=
       hdfι_smooth.contDiffAt (hUz_prod_open.mem_nhds hp)
     have hα_eq : α_m = fun q ↦ ContinuousAlternatingMap.ofSubsingleton ℝ (E × (Fin n → ℝ)) ℝ
-        (0 : Fin 1) ((g.chartMetric x₀ q.1 (V_vel q)).comp
+        (0 : Fin 1) ((g.chartMetric x₀ q.1 (ι_m q).2).comp
           ((ContinuousLinearMap.fst ℝ E E).comp (fderiv ℝ ι_m q))) := by
-      ext q u; simp [α_m, ι_m, chartTautologicalOneForm]
+      ext q u; simp [α_m, hι_fst_eq q, chartTautologicalOneForm]
     rw [hα_eq]
     let L_iso : ((E × (Fin n → ℝ)) →L[ℝ] ℝ) →L[ℝ] ((E × (Fin n → ℝ)) [⋀^Fin 1]→L[ℝ] ℝ) :=
       (ContinuousAlternatingMap.ofSubsingletonLIE
@@ -1079,14 +1267,14 @@ theorem exists_local_massShell_cartan_conservation [I.Boundaryless]
     have hG_on : ContDiffOn ℝ ∞ (fun q : E × (Fin n → ℝ) ↦ g.chartMetric x₀ q.1)
         (U_z ×ˢ Set.univ) :=
       ((g.contDiffOn_chartMetric x₀).mono hUz_tgt).comp contDiff_fst.contDiffOn fun _ h ↦ h.1
-    have hG_at : ContDiffAt ℝ ∞ (fun q : E × (Fin n → ℝ) ↦ g.chartMetric x₀ q.1 (V_vel q)) p :=
+    have hG_at : ContDiffAt ℝ ∞ (fun q : E × (Fin n → ℝ) ↦ g.chartMetric x₀ q.1 (ι_m q).2) p :=
       (hG_on.clm_apply hV_smooth).contDiffAt (hUz_prod_open.mem_nhds hp)
     have hfst_df : ContDiffAt ℝ ∞
         (fun q ↦ (ContinuousLinearMap.fst ℝ E E).comp (fderiv ℝ ι_m q)) p :=
       (((ContinuousLinearMap.compL ℝ (E × (Fin n → ℝ)) (E × E) E).contDiff.contDiffAt.comp p
         contDiffAt_const).clm_apply h2)
     have hcomp_clm : ContDiffAt ℝ ∞
-        (fun q ↦ (g.chartMetric x₀ q.1 (V_vel q)).comp
+        (fun q ↦ (g.chartMetric x₀ q.1 (ι_m q).2).comp
           ((ContinuousLinearMap.fst ℝ E E).comp (fderiv ℝ ι_m q))) p :=
       (((ContinuousLinearMap.compL ℝ (E × (Fin n → ℝ)) E ℝ).contDiff.contDiffAt.comp p
         hG_at).clm_apply hfst_df)
@@ -1099,8 +1287,9 @@ theorem exists_local_massShell_cartan_conservation [I.Boundaryless]
       (hα_amb_smooth.contDiffAt ((hUz_open.prod isOpen_univ).mem_nhds
         (hι_maps hp))).differentiableAt (by simp)
     have hι_at : ContDiffAt ℝ ∞ ι_m p := hι_smooth.contDiffAt (hUz_prod_open.mem_nhds hp)
-    rw [extDeriv_pullback hη_diff hι_at (by simp),
-      extDeriv_chartTautologicalOneForm g x₀ (hUz_tgt hp.1) hp_int (V_vel p)]
+    have hι_eta : ι_m p = (p.1, (ι_m p).2) := Prod.ext (hι_fst_eq p) rfl
+    rw [extDeriv_pullback hη_diff hι_at (by simp), hι_eta,
+      extDeriv_chartTautologicalOneForm g x₀ (hUz_tgt hp.1) hp_int (ι_m p).2, ← hι_eta]
   have hdα_m_smooth : ContDiffOn ℝ ∞ dα_m (U_z ×ˢ Set.univ) := by
     have hdfα : ContDiffOn ℝ ∞ (fderiv ℝ α_m) (U_z ×ˢ Set.univ) := by
       have h1 := hα_m_smooth.fderivWithin hUz_prod_open.uniqueDiffOn (m := ∞) le_rfl
@@ -1112,54 +1301,37 @@ theorem exists_local_massShell_cartan_conservation [I.Boundaryless]
   have hd_dalpha_all : ∀ p ∈ U_z ×ˢ (Set.univ : Set (Fin n → ℝ)), extDeriv dα_m p = 0 := by
     intro p hp
     have hev : dα_m =ᶠ[𝓝 p] extDeriv α_m := by
-      filter_upwards [hUz_prod_open.mem_nhds hp] with r hr
-      exact (hd_alpha_all r hr).symm
+      filter_upwards [hUz_prod_open.mem_nhds hp] with r hr; exact (hd_alpha_all r hr).symm
     rw [hev.extDeriv_eq]
     exact extDeriv_extDeriv_apply (hα_m_smooth.contDiffAt (hUz_prod_open.mem_nhds hp)) (by simp)
   have hL_alpha_const : ∀ p ∈ U_z ×ˢ (Set.univ : Set (Fin n → ℝ)),
       interiorForm L_m α_m p =
         ContinuousAlternatingMap.constOfIsEmpty ℝ (E × (Fin n → ℝ)) (Fin 0) (-(m ^ 2)) := by
-    intro p hp
-    ext u
-    rw [Subsingleton.elim u ![]]
+    intro p hp; ext u; rw [Subsingleton.elim u ![]]
     change α_m p ![L_m p] = -(m ^ 2)
     dsimp only [α_m]
     rw [ContinuousAlternatingMap.compContinuousLinearMap_apply, chartTautologicalOneForm_apply]
     change g.chartMetric x₀ (ι_m p).1 (ι_m p).2 (fderiv ℝ ι_m p (L_m p)).1 = -(m ^ 2)
-    rw [hDι_Lm p.1 hp.1 p.2]
-    exact hV_norm p.1 hp.1 p.2
+    rw [(hchart_props p.1 hp.1 p.2).2.2.2, hι_fst_eq p]
+    exact (hchart_props p.1 hp.1 p.2).1
   have hL_dalpha_zero : ∀ p ∈ U_z ×ˢ (Set.univ : Set (Fin n → ℝ)),
       (dα_m p).curryLeft (L_m p) = 0 := by
-    intro p hp
-    ext u
+    intro p hp; ext u
     rw [ContinuousAlternatingMap.curryLeft_apply_apply, ContinuousAlternatingMap.coe_zero,
       Pi.zero_apply]
     dsimp only [dα_m]
     rw [ContinuousAlternatingMap.compContinuousLinearMap_apply, chartSymplecticTwoForm_apply]
-    change g.chartMetric x₀ p.1
+    change g.chartMetric x₀ (ι_m p).1
         ((fderiv ℝ ι_m p (L_m p)).2 +
-          chartChristoffelMap g x₀ p.1 (fderiv ℝ ι_m p (L_m p)).1 (V_vel p))
+          chartChristoffelMap g x₀ (ι_m p).1 (fderiv ℝ ι_m p (L_m p)).1 (ι_m p).2)
         (fderiv ℝ ι_m p (u 0)).1 -
-      g.chartMetric x₀ p.1
+      g.chartMetric x₀ (ι_m p).1
         ((fderiv ℝ ι_m p (u 0)).2 +
-          chartChristoffelMap g x₀ p.1 (fderiv ℝ ι_m p (u 0)).1 (V_vel p))
+          chartChristoffelMap g x₀ (ι_m p).1 (fderiv ℝ ι_m p (u 0)).1 (ι_m p).2)
         (fderiv ℝ ι_m p (L_m p)).1 = 0
-    rw [hDι_Lm p.1 hp.1 p.2]
-    dsimp only [ι_m]
-    rw [neg_add_cancel, map_zero, zero_apply, zero_sub, neg_eq_zero]
-    have hF_const : F_norm ∘ ι_m =ᶠ[𝓝 p] fun _ ↦ -(m ^ 2) := by
-      filter_upwards [hUz_prod_open.mem_nhds hp] with r hr
-      exact hV_norm r.1 hr.1 r.2
-    have hdF0 : fderiv ℝ (F_norm ∘ ι_m) p (u 0) = 0 := by
-      rw [hF_const.fderiv_eq]; simp
-    have hF_diff_ι : DifferentiableAt ℝ F_norm (ι_m p) :=
-      (hFnorm_smooth.contDiffAt ((hUz_open.prod isOpen_univ).mem_nhds
-        (hι_maps hp))).differentiableAt (by simp)
-    have hι_diff_p : DifferentiableAt ℝ ι_m p :=
-      (hι_smooth.contDiffAt (hUz_prod_open.mem_nhds hp)).differentiableAt (by simp)
-    rw [fderiv_comp p hF_diff_ι hι_diff_p, ContinuousLinearMap.comp_apply,
-      hFnorm_deriv p.1 hp.1 (V_vel p) (fderiv ℝ ι_m p (u 0))] at hdF0
-    linarith
+    rw [hι_fst_eq p, (hchart_props p.1 hp.1 p.2).2.2.2, neg_add_cancel, map_zero, zero_apply,
+      zero_sub, neg_eq_zero]
+    exact hCov_zero p hp (u 0)
   have hLm_diff : DifferentiableAt ℝ L_m (z, w) :=
     (hLm_smooth.contDiffAt (hUz_prod_open.mem_nhds hq)).differentiableAt (by simp)
   have hα_m_diff : DifferentiableAt ℝ α_m (z, w) :=
@@ -1169,19 +1341,15 @@ theorem exists_local_massShell_cartan_conservation [I.Boundaryless]
       hL_dalpha_zero (z, w) hq, zero_add]
     have hev : interiorForm L_m α_m =ᶠ[𝓝 (z, w)]
         fun _ ↦ ContinuousAlternatingMap.constOfIsEmpty ℝ (E × (Fin n → ℝ)) (Fin 0) (-(m ^ 2)) := by
-      filter_upwards [hUz_prod_open.mem_nhds hq] with p hp
-      exact hL_alpha_const p hp
-    rw [hev.extDeriv_eq, extDeriv_constOfIsEmpty]
-    ext v; simp
+      filter_upwards [hUz_prod_open.mem_nhds hq] with p hp; exact hL_alpha_const p hp
+    rw [hev.extDeriv_eq, extDeriv_constOfIsEmpty]; ext v; simp
   have hfinrank_Q : Module.finrank ℝ (E × (Fin n → ℝ)) = 2 * n + 1 := by
-    have hfr_E : Module.finrank ℝ E = 1 + n :=
-      finrank_tangentSpace_of_isLorentzianMetric hg x₀
-    rw [Module.finrank_prod, hfr_E, Module.finrank_fin_fun]
-    omega
+    rw [Module.finrank_prod]
+    change Module.finrank ℝ (TangentSpace I x₀) + _ = _
+    rw [finrank_tangentSpace_of_isLorentzianMetric hg x₀, Module.finrank_fin_fun]; omega
   have hd_top_zero : ∀ (θ : E × (Fin n → ℝ) → (E × (Fin n → ℝ)) [⋀^Fin (2 * n + 1)]→L[ℝ] ℝ)
-      (p : E × (Fin n → ℝ)), extDeriv θ p = 0 := by
-    intro θ p
-    exact continuousAlternatingMap_eq_zero_of_finrank_lt (by omega) (extDeriv θ p)
+      (p : E × (Fin n → ℝ)), extDeriv θ p = 0 := fun θ p ↦
+    continuousAlternatingMap_eq_zero_of_finrank_lt (by omega) (extDeriv θ p)
   have hpow_info := extDeriv_wedgePow_eq_zero_of_extDeriv_eq_zero hUz_prod_open hdα_m_smooth
     hd_dalpha_all n
   have hvol_smooth : ContDiffOn ℝ ∞ vol_m (U_z ×ˢ Set.univ) := by
@@ -1221,8 +1389,7 @@ theorem exists_local_massShell_cartan_conservation [I.Boundaryless]
       have hcons_cast :
           (Matrix.vecCons (L_m p) v ∘ finCongr (Nat.add_comm 1 (2 * (k + 1)))) =
             Matrix.vecCons (L_m p) (v ∘ Fin.cast hdeg_k) := by
-        funext r
-        rcases r with ⟨_ | j, hj⟩ <;> rfl
+        funext r; rcases r with ⟨_ | j, hj⟩ <;> rfl
       rw [hcons_cast]
       have hcurry := ContinuousAlternatingMap.curryLeft_pairedWedge (ContinuousLinearMap.mul ℝ ℝ)
         (α_m p) ((dα_m p).wedgePow (k + 1)) (L_m p) (v ∘ Fin.cast hdeg_k)
@@ -1248,8 +1415,7 @@ theorem exists_local_massShell_cartan_conservation [I.Boundaryless]
   have hd_omega_q : extDeriv η_m (z, w) = 0 := by
     have hev : η_m =ᶠ[𝓝 (z, w)]
         ((-(m ^ 2) * massShellVolumeConst n m) • fun p ↦ (dα_m p).wedgePow n) := by
-      filter_upwards [hUz_prod_open.mem_nhds hq] with p hp
-      exact hη_eq_pow p hp
+      filter_upwards [hUz_prod_open.mem_nhds hq] with p hp; exact hη_eq_pow p hp
     rw [hev.extDeriv_eq, extDeriv_smul, hpow_info.2 (z, w) hq, smul_zero]
   have hd_vol_q : extDeriv vol_m' (z, w) = 0 := hd_top_zero vol_m' (z, w)
   have hvol'_diff : DifferentiableAt ℝ vol_m' (z, w) :=
@@ -1267,23 +1433,35 @@ theorem exists_local_massShell_cartan_conservation [I.Boundaryless]
       have hη0_const : η_m =ᶠ[𝓝 (z, w)]
           fun _ ↦ ContinuousAlternatingMap.constOfIsEmpty ℝ (E × (Fin 0 → ℝ)) (Fin 0)
             (-(m ^ 2) * massShellVolumeConst 0 m) := by
-        filter_upwards [hUz_prod_open.mem_nhds hq] with p hp
-        rw [hη_eq_pow p hp]
-        ext u; simp
-      ext u
-      rw [lieDerivForm_apply, hη0_const.fderiv_eq]
-      simp
+        filter_upwards [hUz_prod_open.mem_nhds hq] with p hp; rw [hη_eq_pow p hp]; ext u; simp
+      ext u; rw [lieDerivForm_apply, hη0_const.fderiv_eq]; simp
     | succ k =>
       rw [lieDerivForm_eq_cartan (r := 2 * k + 1) hLm_diff hη_diff, hd_omega_q,
         ContinuousAlternatingMap.curryLeft_zero, zero_apply, zero_add]
-      have hfun0 : interiorForm L_m η_m = fun _ ↦ 0 :=
-        funext (interiorForm_self (r := 2 * k + 1) L_m vol_m')
-      rw [hfun0]
+      rw [show interiorForm L_m η_m = fun _ ↦ 0 from
+        funext (interiorForm_self (r := 2 * k + 1) L_m vol_m')]
       ext u; rw [extDeriv_apply (differentiableAt_const 0)]; simp
-  refine ⟨hd_alpha_all (z, w) hq, hlie_alpha, hd_vol_q, hlie_vol_q, hd_omega_q, hlie_omega_q, ?_⟩
+  have hdα_pow_ne_zero : (dα_m (z, w)).wedgePow n ≠ 0 :=
+    cartan_dalpha_wedgePow_ne_zero hUz_open hUz_tgt E_z hι_smooth hι_fst_eq hπ_pair hz w
+  have hη_ne_zero : η_m (z, w) ≠ 0 := fun hzero ↦ by
+    have hcoeff : -(m ^ 2) * massShellVolumeConst n m ≠ 0 :=
+      mul_ne_zero (neg_ne_zero.mpr (pow_ne_zero 2 hm.ne'))
+        (div_ne_zero (pow_ne_zero _ (by norm_num))
+          (mul_ne_zero (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)) hm.ne'))
+    have heq := hη_eq_pow (z, w) hq; rw [hzero] at heq
+    exact hdα_pow_ne_zero ((smul_eq_zero.mp heq.symm).resolve_left hcoeff)
+  have hvol'_ne_zero : vol_m' (z, w) ≠ 0 := fun hzero ↦ hη_ne_zero (by
+    ext v; dsimp only [η_m, interiorForm]
+    rw [ContinuousAlternatingMap.curryLeft_apply_apply, hzero]; rfl)
+  have hL_η_annihilate : ∀ (i : Fin (2 * n)) (v : Fin (2 * n) → E × (Fin n → ℝ)),
+      v i = L_m (z, w) → η_m (z, w) v = 0 := fun i v hv ↦ by
+    dsimp only [η_m, interiorForm]; rw [ContinuousAlternatingMap.curryLeft_apply_apply]
+    exact (vol_m' (z, w)).map_eq_zero_of_eq (Matrix.vecCons (L_m (z, w)) v)
+      (i := 0) (j := i.succ) (by simp [hv]) (Fin.succ_ne_zero i).symm
+  refine ⟨hvol'_ne_zero, hη_ne_zero, hη_eq_pow (z, w) hq, hL_η_annihilate,
+    hd_alpha_all (z, w) hq, hlie_alpha, hd_vol_q, hlie_vol_q, hd_omega_q, hlie_omega_q, ?_⟩
   intro F hF
-  have hFvol_diff : DifferentiableAt ℝ (fun p ↦ F p • vol_m' p) (z, w) :=
-    hF.smul hvol'_diff
+  have hFvol_diff : DifferentiableAt ℝ (fun p ↦ F p • vol_m' p) (z, w) := hF.smul hvol'_diff
   have hint_Fvol : interiorForm L_m (fun p ↦ F p • vol_m' p) = fun p ↦ F p • η_m p := by
     ext p v; rfl
   have hcartan_F := lieDerivForm_eq_cartan hLm_diff hFvol_diff

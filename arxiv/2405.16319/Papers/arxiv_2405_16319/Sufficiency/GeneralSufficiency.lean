@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Scott McCullough, Georgios Tsikalas, "The
    complete Pick property for pairs of kernels and Shimorin's factorization", arXiv:2405.16319,
-   https://arxiv.org/abs/2405.16319v2, DOI: https://doi.org/10.1112/jlms.70325. Original paper
+   https://arxiv.org/abs/2405.16319v3, DOI: https://doi.org/10.1112/jlms.70325. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.Analysis.Matrix.PosSemidef.Basic
 /-!
 # Sufficiency of Shimorin Certificates for Complete Pick Pairs
 
-This module formalizes Theorem `\label{generalsuff}` in Section 4.2 of McCullough and Tsikalas,
+This module formalizes Theorem 4.5 (generalsuff) in Section 4.2 of McCullough and Tsikalas,
 *"The complete Pick property for pairs of kernels and Shimorin's factorization"*
 (`arXiv:2405.16319`), under standard Lean axioms:
 
@@ -52,7 +52,7 @@ This module formalizes Theorem `\label{generalsuff}` in Section 4.2 of McCulloug
 
 Cites `The_complete_Pick_property_for_pairs_of_kernels_and_`
 `Shimorins_factorization.tex`:
-* `\label{generalsuff}`, `\eqref{initial}`, `\eqref{final}` (Section 4.2):
+* Theorem 4.5 (generalsuff), Eq. (4.5) (initial), Eq. (4.6) (final) (Section 4.2):
   `pickMatrix_schur_posSemidef_of_isShimorinCertificate`,
   `isCompletePickPair_of_hasShimorinCertificate`.
 -/

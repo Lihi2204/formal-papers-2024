@@ -1,5 +1,7 @@
 # Fast Comparative Analysis of Merge Trees Using Locality Sensitive Hashing (`arXiv:2409.08519`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of the mathematical definitions, algorithmic correctness
 theorems, complexity bounds, LSHability guarantees, and worked examples from Lyu, Sridharamurthy,
 Phillips, and Wang, *"Fast Comparative Analysis of Merge Trees Using Locality Sensitive Hashing"*.
@@ -9,15 +11,15 @@ Phillips, and Wang, *"Fast Comparative Analysis of Merge Trees Using Locality Se
 - **Title**: *Fast Comparative Analysis of Merge Trees Using Locality Sensitive Hashing*
 - **Author(s)**: Weiran Lyu, Raghavendra Sridharamurthy, Jeff M. Phillips, Bei Wang
 - **Copyright**: Copyright © 2024 Weiran Lyu, Raghavendra Sridharamurthy, Jeff M. Phillips, Bei Wang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2409.08519 (`arXiv:2409.08519`); DOI: https://doi.org/10.1109/TVCG.2024.3456383
+- **Source**: https://arxiv.org/abs/2409.08519 (`arXiv:2409.08519v1`); DOI: https://doi.org/10.1109/TVCG.2024.3456383
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Modules & Main Results
 
-All declarations live in `namespace Papers.arxiv_2409_08519` and are re-exported by
-`Papers/arxiv_2409_08519.lean`.
+All declarations live in `namespace Papers.arxiv_2409_08519` across the six modules under
+`Papers/arxiv_2409_08519/`.
 
 ### 1. `Papers/arxiv_2409_08519/LSH.lean` (Sections 3.2 & 4.3)
 - **LSHability Conditions 1 & 2** (`main.tex:270-271`):
@@ -25,7 +27,7 @@ All declarations live in `namespace Papers.arxiv_2409_08519` and are re-exported
     `Cslib.Probability.collisionProb_triangle`).
   - `dist_lshL1Embed` and `exists_l1_isometry_of_lsh`: explicit isometric embedding of
     `(X, 1 - s)` into Mathlib `PiLp 1`.
-- **MinHash, Jaccard Distance, Multiset Jaccard, and Banding** (`main.tex:260-281, 456-470`):
+- **MinHash, Jaccard Distance, Multiset Jaccard, and Banding** (`main.tex:253-287, 447-450`):
   - Recalls Broder's theorem (`collisionProb_minHash`), locality sensitivity
     (`isLocalitySensitive_minHash`), and the banding S-curve (`orCollisionProb_andHash_minHash`,
     `exists_sCurve_gap`) from `CslibFrontier.Probability.LocalitySensitiveHash` and
@@ -66,8 +68,11 @@ All declarations live in `namespace Papers.arxiv_2409_08519` and are re-exported
 ### 4. `Papers/arxiv_2409_08519/TreeEdit.lean` & `TreeEditBound.lean` (Section 3.3)
 - **Unit-Cost Tree Edit Distance `d_E`** (`main.tex:218-223, 293-298`):
   - `FinRootedTree`, primitive edit operations (`relabel`, `subtreeMove`, `insertLeaf`,
-    `reindex`), reversible cost-accumulating `TreeEditReach`, and `treeEditDist` (`d_E`) with
-    pseudometric axioms (`treeEditDist_self`, `treeEditDist_comm`, `treeEditDist_triangle`).
+    `insertNode` with Zhang-Shasha reparenting, `insertRoot`, `reindex`), reversible
+    cost-accumulating `TreeEditReach`, unit-cost internal-node/root deletion theorems
+    (`exists_delete_node`, `exists_delete_root`), `treeEditDist` (`d_E`) with pseudometric axioms
+    (`treeEditDist_self`, `treeEditDist_comm`, `treeEditDist_triangle`),
+    `treeEditDist_insertNode_eq_one`, and `treeEditDist_internalNode_witness`.
 - **Xu et al. Theorem 2** (`main.tex:293-298`):
   - `treeEditDist_le_of_subpathMultiset_eq`: proves that if two rooted labeled trees `T₁, T₂`
     share the same padded length-`t` subpath multiset (`t > 1`), then
@@ -140,8 +145,18 @@ All declarations live in `namespace Papers.arxiv_2409_08519` and are re-exported
    formalization implements the fixed-width Section 3.4 / 4.2 construction, while also proving the
    exact `q^r` growth of literal Algorithm 1.
 
-3. **Section 3.3 subpath-signature edit-distance bound for `t > height(T₁) + 1`
-   (`main.tex:293-298`, `arXiv:2409.08519`)**:
+3. **RMH level-shared permutations and independent-copy S-curve (`main.tex:317, 910, 1084`,
+   `arXiv:2409.08519`)**:
+   Following the worked example in Appendix B (`main.tex:1084`), `rmhFingerprintVec q` reuses a
+   single tuple of `q` random permutations `perms : Fin q → Equiv.Perm V` across recursive levels
+   (whereas Appendix A Algorithm 2 writes per-level permutations `\{\sigma^{(r)}_k\}`). In
+   addition, `orCollisionProb_banded_rmh` proves the exact LSH S-curve `1 - (1 - s_R^r)^b` by
+   banding `r · b` independent `rmhFingerprintVec q` draws, whereas partitioning the `k = q²`
+   entries of a single RMH fingerprint into `b` bands of `r = k/b` scalar coordinates (`main.tex:317`)
+   yields correlated coordinates.
+
+4. **Section 3.3 subpath-signature edit-distance bound for `t > height(T₁) + 1`
+   (`main.tex:293-298`, `arXiv:2409_08519`)**:
    `Papers.arxiv_2409_08519.treeEditDist_le_of_subpathMultiset_eq` establishes the sharp bound
    `d_E(T₁, T₂) ≤ n - min(t - 1, height(T₁) + 1)` for all `t > 1` on padded length-`t` subpath
    multisets. When `t ≤ height(T₁) + 1`, this matches `n - t + 1` verbatim; when

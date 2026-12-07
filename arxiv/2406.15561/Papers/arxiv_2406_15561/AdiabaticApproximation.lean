@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francesco Coghi, "Current fluctuations of a
-   self-interacting diffusion on a ring", arXiv:2406.15561 (v1),
-   https://arxiv.org/abs/2406.15561v1, DOI: https://doi.org/10.1088/1751-8121/ad9788. Original
+   self-interacting diffusion on a ring", arXiv:2406.15561 (v4),
+   https://arxiv.org/abs/2406.15561v4, DOI: https://doi.org/10.1088/1751-8121/ad9788. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -39,7 +39,7 @@ import Mathlib.Probability.Moments.Basic
 
 Formalization of the adiabatic Markov approximation, zero-moment Brownian reduction and current
 large deviation principle, Bloch–Fourier tridiagonal eigenvalue recurrence, and `O(2)` rotational
-symmetry from `arXiv:2406.15561v1`.
+symmetry from `arXiv:2406.15561v4`.
 
 ## Main declarations
 
@@ -69,7 +69,7 @@ symmetry from `arXiv:2406.15561v1`.
 
 ## Source correspondence
 
-* `SIDRing_JPAResub.tex` (`arXiv:2406.15561v1`):
+* `SIDRing_JPAResub.tex` (`arXiv:2406.15561v4`):
   - §2.3 Eq. (30) (`:348`): `adiabatic_zeroMoments_concentration`.
   - §3.1 Eqs. (33)–(39) (`:376–438`): `adiabatic_zeroMoments_eq_brownian` through
     `adiabatic_zeroMoments_hasLDP`, `tiltedGenerator_cexp` through

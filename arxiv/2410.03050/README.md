@@ -1,5 +1,7 @@
 # Enhancing Sharp Augmented Lagrangian Methods with Smoothing Techniques for Nonlinear Programming (`arXiv:2410.03050v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **José Luis Romero, Damián Fernández, and Germán Ariel Torres**, *"Enhancing sharp augmented Lagrangian methods with smoothing techniques for nonlinear programming"* (`arXiv:2410.03050v1`).
 
 ## Source & Attribution

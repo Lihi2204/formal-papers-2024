@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fumio Hiroshima, Noriaki Teranishi,
-   "Conjugate Operators of 1D-harmonic Oscillator", arXiv:2404.12286 (v1),
+   "Conjugate Operators of 1D-harmonic Oscillator", arXiv:2404.12286 (v3),
    https://arxiv.org/abs/2404.12286. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import TauCeti.Analysis.InnerProductSpace.LinearPMap.Constructions
 General unbounded-operator composition, commutators, reduced direct sums, series-defined functional
 calculus (`e^A`, `log A`, `arctan A`, `Log(ω 1 - A)`), conjugate/time/ultra-weak time operators,
 and weak Weyl relations for Fumio Hiroshima and Noriaki Teranishi,
-*Conjugate Operators of 1D-harmonic Oscillator* (`arXiv:2404.12286v1`).
+*Conjugate Operators of 1D-harmonic Oscillator* (`arXiv:2404.12286v3`).
 
 ## Main declarations
 
@@ -37,7 +37,7 @@ and weak Weyl relations for Fumio Hiroshima and Noriaki Teranishi,
 
 ## Source correspondence
 
-Corresponds to `CAOT2.tex` (`arXiv:2404.12286v1`):
+Corresponds to `CAOT2.tex` (`arXiv:2404.12286v3`):
 Definitions `\label{conj}`, 1.3, 2.1 (exponential series), `\label{def}`, 4.4, `\label{def-uwt}`,
 `\label{DEF}`, and `\label{im1}`. Definition 4.4 (`CAOT2.tex` line 746) writes a leading minus
 sign in the series for $\arctan(A)$; `opArctan` uses the standard series
@@ -342,7 +342,7 @@ def opLog (A : H →ₗ.[ℂ] H) : H →ₗ.[ℂ] H :=
 def opArctan (A : H →ₗ.[ℂ] H) : H →ₗ.[ℂ] H :=
   opSeries (fun k ↦ (((-1 : ℂ) ^ k / ((2 * k + 1 : ℕ) : ℂ))) • A.pow (2 * k + 1))
 
-/-- Negated-sign series literally written in Definition 4.4 of `arXiv:2404.12286v1`:
+/-- Negated-sign series literally written in Definition 4.4 of `arXiv:2404.12286v3`:
 `opArctanPaper A = -opArctan A`. -/
 def opArctanPaper (A : H →ₗ.[ℂ] H) : H →ₗ.[ℂ] H :=
   -opArctan A

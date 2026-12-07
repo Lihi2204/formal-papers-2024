@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michiel de Bondt, "The Camel-Banana
-   Problem", arXiv:2403.19667 (v1), https://arxiv.org/abs/2403.19667v1. Original paper copyright
+   Problem", arXiv:2403.19667 (v2), https://arxiv.org/abs/2403.19667v2. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Tactic.Linarith
 # Global Optimality of the UWC-Strategy (Theorem III)
 
 Formalizes **Theorem III** and exact maximum penetration distance results from Michiel de Bondt's
-*The Camel-Banana Problem* (`arXiv:2403.19667v1`, compiled source `cbt.tex` lines 32–35,
+*The Camel-Banana Problem* (`arXiv:2403.19667v2`, compiled source `cbt.tex` lines 32–35,
 404–410, and 649–688):
 - `uwcStrategy_optimal` (**Theorem III**) and `uwcStrategy_optimal_strict`: no valid execution
   starting from `initStage N` can penetrate farther into the desert than `uwcDist N`;

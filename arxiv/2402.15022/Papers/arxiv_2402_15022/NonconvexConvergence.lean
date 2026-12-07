@@ -44,9 +44,9 @@ for smooth constrained minimization problems* (`arXiv:2402.15022`,
 
 Compiled TeX `ex_article_rev2.tex` (`arXiv:2402.15022`):
 - Section 4.1 constants (lines 490–495): `mtaConstC1`, `mtaConstC2`, `mtaConstC`.
-- Theorem 4.3 (`\label{th:2}`, lines 499–585): `kktOptimalityMeasure_le_step_norm`,
+- Theorem 4.3 (lines 499–585): `kktOptimalityMeasure_le_step_norm`,
   `isKKTPoint_of_fixed_point`, `min_kktOptimalityMeasure_le_rate`, `mta_convergence_to_kkt`.
-- Remark 4.4 (`\label{rem:1}`, lines 588–590): `exists_subseq_tendsto_isKKTPoint`,
+- Remark 1 (lines 588–590): `exists_subseq_tendsto_isKKTPoint`,
   `mtaConstCZeroM`, `min_kktOptimalityMeasure_le_rate_zero_M`.
 
 ## Formalization Notes

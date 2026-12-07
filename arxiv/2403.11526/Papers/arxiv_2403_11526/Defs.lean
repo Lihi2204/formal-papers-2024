@@ -82,11 +82,12 @@ Bonzani--Mussone velocity law).
 
 ## Formalization Notes
 
-* In `\label{ass:furtheronv}`, the codomain of $\rho \mapsto \rho v'(\rho)$ is written as
-  $[0, +\infty)$, whereas `(V1)` requires $v'(\rho) \le c < 0$ almost everywhere
-  on $[0, 1]$, making $\rho v'(\rho) < 0$ for a.e. $\rho \in (0, 1]$. Both the repaired condition
-  with real codomain (`IsVelocityV2`) and the literal condition (`IsLiteralVelocityV2`) are
-  formalized; their incompatibility with `(V1)` is proved under standard Lean axioms.
+* In Assumption `(V2)` (`main.tex:275-277`), the map $\rho \mapsto \rho v'(\rho)$ is written
+  with domain and codomain $[0, +\infty)$, whereas `(V1)` (`main.tex:268-271`) only constrains $v$
+  on $[0, 1]$ and requires $v'(\rho) \le c < 0$ almost everywhere on $[0, 1]$, making
+  $\rho v'(\rho) < 0$ for a.e. $\rho \in (0, 1]$. Both the repaired condition on $[0, 1]$ with real
+  codomain (`IsVelocityV2`) and the literal condition (`IsLiteralVelocityV2`) are formalized;
+  their incompatibility with `(V1)` is proved under standard Lean axioms.
 -/
 
 public section

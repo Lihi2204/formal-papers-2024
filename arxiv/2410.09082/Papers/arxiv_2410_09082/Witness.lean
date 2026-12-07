@@ -11,9 +11,11 @@ module
 -/
 
 public import Papers.arxiv_2410_09082.Quadratic
-public import Papers.arxiv_2410_09082.GeneralLinear
 public import Papers.arxiv_2410_09082.MultiQuadratic
-public import Papers.arxiv_2410_09082.MultiQuadraticRestricted
+
+import Papers.arxiv_2410_09082.GeneralLinear
+import Papers.arxiv_2410_09082.QuadraticToMultiQuadratic
+import Papers.arxiv_2410_09082.MultiQuadraticRestricted
 
 /-!
 # Joint Non-Vacuity Witnesses for `arXiv:2410.09082`
@@ -36,7 +38,7 @@ Constructive non-vacuity checks confirming that all joint hypotheses of the main
      `hyperstability_multi_quadratic_banach_rpow_ne_zero` (Corollary 4 on `E \ {0}`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open NormedSpace
@@ -117,7 +119,7 @@ theorem witness_prodPowerModular_generalLinear :
     (A := 1 / 2) (B := 1 / 3) (by norm_num) (by norm_num) (C := ((1 / 6 : ℝ), (0 : ℝ)))
     (α₀ := 0) (θ := 1) (θ' := 1) (p := -1) (q := -1) (r := 0)
     (φ := ψ)
-    (Or.inr (Or.inl ⟨by norm_num, fun x _ _ y _ _ ↦ by
+    (Or.inr (Or.inl ⟨by norm_num, fun x _ _ y _ _ _ _ ↦ by
       have hdef : generalLinearDefect (𝕜' := ℝ) (1 / 2 : ℝ) (1 / 3 : ℝ)
           (1 / 2) (1 / 3) ((1 / 6 : ℝ), (0 : ℝ)) ψ x y = 0 := by
         rw [generalLinearDefect_def]

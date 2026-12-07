@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Scott McCullough, Georgios Tsikalas, "The
    complete Pick property for pairs of kernels and Shimorin's factorization", arXiv:2405.16319,
-   https://arxiv.org/abs/2405.16319v2, DOI: https://doi.org/10.1112/jlms.70325. Original paper
+   https://arxiv.org/abs/2405.16319v3, DOI: https://doi.org/10.1112/jlms.70325. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,9 +11,10 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Analysis.OperatorDilation.Parrott
-public import PaperLib.Analysis.ReproducingKernel.Leech
 public import Papers.arxiv_2405_16319.Defs
+
+import PaperLib.Analysis.OperatorDilation.Parrott
+import PaperLib.Analysis.ReproducingKernel.Leech
 
 import TauCeti.Analysis.Complex.PowerSeries.Polydisc
 import TauCeti.Analysis.Matrix.PosSemidef.Basic
@@ -71,21 +72,21 @@ domains `diagUnitDomain` and the complete Pick property of kernels of the form `
 
 Cites `The_complete_Pick_property_for_pairs_of_kernels_and_`
 `Shimorins_factorization.tex`:
-* `\label{restrbasic}`: `restrictEquivOfIsHolomorphicKernelOn`,
+* Lemma 2.7 (restrbasic): `restrictEquivOfIsHolomorphicKernelOn`,
   `restrictEquivOfIsHolomorphicKernelOn_apply`,
   `existsUnique_multiplier_extension_of_isHolomorphicKernelOn`,
   `existsUnique_matrixMultiplier_extension_of_isHolomorphicKernelOn`.
-* `\label{prop:Pringsheim}`: `subset_diagConvDomain_of_eqOn`,
+* Proposition 2.8 (prop:Pringsheim): `subset_diagConvDomain_of_eqOn`,
   `subset_diagConvDomain_of_eqOn_holomorphic`.
-* `\label{lem:Pringsheim}`: `exists_gt_one_summable_of_holomorphic_at_one`.
-* `\label{Abellemma}`: `summable_norm_monomial_of_norm_smul_le`,
+* Lemma 2.9 (lem:Pringsheim): `exists_gt_one_summable_of_holomorphic_at_one`.
+* Lemma 2.10 (Abellemma): `summable_norm_monomial_of_norm_smul_le`,
   `tendstoUniformlyOn_monomial_of_norm_smul_le`, `summable_norm_monomial_scaledPolydisc`,
   `tendstoUniformlyOn_monomial_of_isCompact`.
-* `\label{Omegafsup1}`: `zero_mem_diagUnitDomain`, `isCompleteReinhardt_diagUnitDomain`,
+* Lemma 2.11 (Omegafsup1): `zero_mem_diagUnitDomain`, `isCompleteReinhardt_diagUnitDomain`,
   `isOpen_diagUnitDomain`, `isConnected_diagUnitDomain`, `diagUnitDomain_const_one_finOne`,
   `diagUnitDomain_two_at_one_finOne`.
-* `\label{l:parrotf}`: `exists_fromBlocks_toEuclideanLin_opNorm_le_one`.
-* `\label{toomany0}`: `exists_mem_forall_ne_zero_of_differentiableOn`.
+* Lemma 2.12 (l:parrotf): `exists_fromBlocks_toEuclideanLin_opNorm_le_one`.
+* Lemma 3.12 (toomany0): `exists_mem_forall_ne_zero_of_differentiableOn`.
 -/
 
 public section

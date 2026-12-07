@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Saad Kriouile, Mohamad Assaad, Amira
    Alloum, Touraj Soleymani, "Optimal Denial-of-Service Attacks Against Partially-Observable
-   Real-Time Monitoring Systems", arXiv:2409.16794 (v1), https://arxiv.org/abs/2409.16794.
+   Real-Time Monitoring Systems", arXiv:2409.16794 (v2), https://arxiv.org/abs/2409.16794.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecificLimits.Basic
 # Theorem 2 Causal Optimality Synthesis, Theorem 3 Whittle Index, and Algorithm 1
 
 This module completes the single-source and Whittle-index analysis under standard Lean axioms
-(`main.tex`, `arXiv:2409.16794v1`, Sections 2.4 and 3.3):
+(`main.tex`, `arXiv:2409.16794v2`, Sections 2.4 and 3.3):
 
 * **Theorem 2 causal synthesis** (`theo:expression_threshold_policy_in_function_lambda`,
   `theo:threshold_policy`): synthesizes the Bellman optimality equation (`BellmanThreshold`), the
@@ -76,7 +76,7 @@ This module completes the single-source and Whittle-index analysis under standar
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2409.16794v1`):
+* `main.tex` (`arXiv:2409.16794v2`):
   * Section 2.4:
     `avgCausalReward_le_optimalThreshold`, `optimalThreshold_regime_one`,
     `optimalThreshold_regime_two`, `optimalThreshold_regime_three`.

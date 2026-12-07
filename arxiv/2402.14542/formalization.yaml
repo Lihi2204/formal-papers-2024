@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "Papers.arxiv_2402_14542"
-  description: "Lean 4 formalization of \"Extending the definition of single and set tolerances\" (arXiv:2402.14542v1)."
+  description: "Lean 4 formalization of \"Extending the definition of single and set tolerances\" (arXiv:2402.14542v2)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -21,10 +21,10 @@ sources:
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2024
-    url: "https://arxiv.org/abs/2402.14542v1"
+    url: "https://arxiv.org/abs/2402.14542v2"
     source_category: "arxiv"
     arxiv: "2402.14542"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     language: "en"
     note: "arXiv open-access under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/). Listed on arXiv as \"Extending the definition of set tolerances\" (arXiv:2402.14542v1); titled \"Extending the definition of single and set tolerances\" in the LaTeX source."
 

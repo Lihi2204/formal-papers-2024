@@ -97,7 +97,7 @@ All declarations below live in `namespace Papers.arxiv_2409_06866`.
   `zmod19_atMostOneSolution_bounds`, `zmod19_atMostOneSolution_approx_09987`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory MvPolynomial
 open scoped Papers.arxiv_2409_06866
@@ -110,7 +110,7 @@ section NonFieldImpossibility
 
 /-- The `{0, 1}`-valued nonzero indicator on `R`, sending `0` to `0` and every nonzero element of
 `R` to `1`. -/
-noncomputable def nonzeroIndicator (R : Type*) [Zero R] [One R] (r : R) : R :=
+@[expose] noncomputable def nonzeroIndicator (R : Type*) [Zero R] [One R] (r : R) : R :=
   @ite R (r = 0) (Classical.propDecidable (r = 0)) 0 1
 
 /-- Unfolding equation for `nonzeroIndicator`. -/
@@ -346,7 +346,7 @@ section PrimePowField
 
 /-- Canonical finite field of prime-power order `q`, constructed as the Galois field of
 characteristic `q.1.minFac` and degree `Nat.log q.1.minFac q.1`. -/
-def PrimePowField (q : {q : ℕ // IsPrimePow q}) : Type :=
+@[expose] def PrimePowField (q : {q : ℕ // IsPrimePow q}) : Type :=
   @GaloisField q.1.minFac ⟨Nat.minFac_prime q.2.ne_one⟩ (Nat.log q.1.minFac q.1)
 
 /-- Unfolding equation for `PrimePowField`. -/

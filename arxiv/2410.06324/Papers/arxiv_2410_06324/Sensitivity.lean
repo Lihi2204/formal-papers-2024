@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Connor W. Magoon, Fengyu Yang, Noam
    Aigerman, Shahar Z. Kovalsky, "Differentiation Through Black-Box Quadratic Programming
-   Solvers", arXiv:2410.06324 (v1), https://arxiv.org/abs/2410.06324. Original paper copyright
+   Solvers", arXiv:2410.06324 (v4), https://arxiv.org/abs/2410.06324. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.Analysis.Calculus.ContinuousLinearMapInverse
 # Explicit Differentiation and Local Sensitivity of Mixed Quadratic Programs
 
 Banach-space parametric sensitivity theory for nondegenerate strictly convex mixed QPs and
-formalization of **Theorem 1** (`thm:explicit_diff`) of `arXiv:2410.06324v1`:
+formalization of **Theorem 1** (`thm:explicit_diff`) of `arXiv:2410.06324v4`:
 
 1. **Matrix-inverse vector differentiation (`eqn:explicit_diff_derivation`)**: exact Fréchet,
    strict Fréchet, and $C^n$ derivatives of $\theta \mapsto K(\theta)^{-1} v(\theta)$ using

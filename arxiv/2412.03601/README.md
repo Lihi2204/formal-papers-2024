@@ -1,10 +1,12 @@
-# Relations between average shortest path length and another centralities in graphs (`arXiv:2412.03601v1`)
+# Relations between average shortest path length and another centralities in graphs (`arXiv:2412.03601v3`)
 
-Lean 4 (`v4.36.0`, `module` system) formalization of Mikhail Tuzhilin, *"Relations between average shortest path length and another centralities in graphs"* (`main.tex`, `arXiv:2412.03601v1`, DOI `10.31857/S0005231025050072`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 (`v4.36.0`, `module` system) formalization of Mikhail Tuzhilin, *"Relations between average shortest path length and another centralities in graphs"* (`main.tex`, `arXiv:2412.03601v3`, DOI `10.31857/S0005231025050072`).
 
 ## Formalization Notes
 
-All references below are to the compiled LaTeX source `main.tex` (`arXiv:2412.03601v1`).
+All references below are to the compiled LaTeX source `main.tex` (`arXiv:2412.03601v3`).
 
 ### 1. Geodetic graphs need not be even-cycle-free (Section 2, `main.tex:104`)
 
@@ -50,7 +52,7 @@ All references below are to the compiled LaTeX source `main.tex` (`arXiv:2412.03
 - **Title**: *Relations between average shortest path length and another centralities in graphs*
 - **Author(s)**: Mikhail Tuzhilin
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2412.03601 (`arXiv:2412.03601v1`); DOI: https://doi.org/10.31857/S0005231025050072; arXiv cs.SI (2024)
+- **Source**: https://arxiv.org/abs/2412.03601 (`arXiv:2412.03601v3`); DOI: https://doi.org/10.31857/S0005231025050072; arXiv cs.SI (2024)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -59,7 +61,7 @@ All references below are to the compiled LaTeX source `main.tex` (`arXiv:2412.03
 
 - **Canonical carriers**: All definitions and theorems are stated on canonical `Mathlib` and `PaperLib` `SimpleGraph` carriers (`SimpleGraph.meanDist`, `SimpleGraph.subsetMeanDist`, `SimpleGraph.closenessCentrality`, `SimpleGraph.radiality`, `SimpleGraph.stressCentrality`, `SimpleGraph.pendantCount`, `SimpleGraph.vertexClusteringCoeff`, `SimpleGraph.localClusteringCoeff`, `SimpleGraph.globalClusteringCoeff`, `SimpleGraph.IsGeodetic`, `SimpleGraph.IsPendant`, `SimpleGraph.closedNeighborSet`, `SimpleGraph.starGraph`).
 - **Scope & domain notes**:
-  - Every compiled definition, lemma, theorem, corollary, and remark in `main.tex` (`arXiv:2412.03601v1`) is formalized cleanly in `Papers/arxiv-2412.03601/`.
+  - Every compiled definition, lemma, theorem, corollary, and remark in `main.tex` (`arXiv:2412.03601v3`) is formalized cleanly in `Papers/arxiv-2412.03601/`.
   - Implicit non-degeneracy assumptions needed for denominators (`2 ≤ G.degree i` in Lemma 1, Corollary 1, and Corollary 3 sharpness; `1 ≤ G.degree i` in Lemma 2; `2 ≤ Fintype.card V` in Lemma 3 equality characterization, Lemma 4, Theorem 3, Theorem 4, Theorem 5, Corollary 5, and Theorem 6; and `3 ≤ Fintype.card V` / `3 ≤ S.card` in the isolated-vertex equality remarks of Theorem 1 and Corollary 2) are made explicit in theorem signatures.
   - At pendant vertices (`G.degree i = 1`, so `d_i * (d_i - 1) = 0`), the paper's explicit zero-division convention (`main.tex:305`) matches real division `x / 0 = 0` in Lean.
   - Compiled-source discrepancies across Section 2 (even-cycle characterization of geodetic graphs), Section 3 Theorem 1 / Corollary 2 / Theorem 2 (the `"if ... is not connected"` ambient-distance qualification, `n = 1` and non-induced isolated-vertex equality gaps, reversed `G' ⊂ G` inclusion, and telescoping typo), Theorem 3's proof (`=` vs. `≤`), and Theorem 6 (`1 / n` vs. `1 / (n - p)` normalization, dropped `1 / (n + 1)` prefactor, and pendant strictness remark) are formally refuted with concrete Lean counterexamples and amended in `## Formalization Notes`.

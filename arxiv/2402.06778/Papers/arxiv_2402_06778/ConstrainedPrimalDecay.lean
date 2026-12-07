@@ -19,7 +19,7 @@ public import Papers.arxiv_2402_06778.DisagreementBounds
 Proves the multi-agent primal-residual contraction (`ecdqn_primalRes_succ`,
 `ecdqn_primalRes_geometric_decay`) and heterogeneous disagreement bounds
 (`ecdqn_disagreement_x_succ_le`, `ecdqn_disagreement_v_succ_le`,
-`ecdqn_cum_disagreement_bounds`) for `arXiv:2402.06778v1` (Theorem 3).
+`ecdqn_cum_disagreement_bounds`) for `arXiv:2402.06778v2` (Theorem 3).
 -/
 
 namespace Papers.arxiv_2402_06778

@@ -551,9 +551,8 @@ theorem svrgRef_comp {Ω E F : Type*} (J : E → F) (x : ℕ → Ω → E) (c : 
     cases c (m + 1) ω <;> simp [ih]
 
 theorem bfsTransferredEstimator_svrgSTilde_eq {E Ω : Type*} [AddCommGroup E] [Module ℝ E]
-    {n : ℕ} (hn : 0 < n) (G : Fin n → E → E) (T : E → Set E) (lam : ℝ) (γ : ℕ → ℝ)
-    {x u wX wU : ℕ → Ω → E} {B : ℕ → Ω → Finset (Fin n)}
-    (hB : ∀ k ω, (B k ω).Nonempty)
+    {n b : ℕ} (hn : 0 < n) (hb : 1 ≤ b) (G : Fin n → E → E) (T : E → Set E) (lam : ℝ)
+    (γ : ℕ → ℝ) {x u wX wU : ℕ → Ω → E} {B : ℕ → Ω → Fin b → Fin n}
     (hu : ∀ m ω', u m ω' = MonotoneOperator.resolvent T lam (x m ω'))
     (hwu : ∀ m ω', wU m ω' = MonotoneOperator.resolvent T lam (wX m ω'))
     (k : ℕ) (ω : Ω) :
@@ -568,34 +567,33 @@ theorem bfsTransferredEstimator_svrgSTilde_eq {E Ω : Type*} [AddCommGroup E] [M
         finiteSumOp G (wU k ω) + lam⁻¹ • (wX k ω - wU k ω) := by
     rw [← bfsFiniteSumOp_def, bfsFiniteSumOp_eq_bfsOp hn, MonotoneOperator.bfsOp_apply, hwu k ω]
   have hB_w :
-      miniBatchAvg (fun i ↦ bfsSummand G T lam i (wX k ω)) (B k ω) =
-        miniBatchAvg (fun i ↦ G i (wU k ω)) (B k ω) + lam⁻¹ • (wX k ω - wU k ω) := by
+      sampleBatchAvg (fun i ↦ bfsSummand G T lam i (wX k ω)) (B k ω) =
+        sampleBatchAvg (fun i ↦ G i (wU k ω)) (B k ω) + lam⁻¹ • (wX k ω - wU k ω) := by
     simp_rw [bfsSummand_apply, ← hwu k ω]
-    rw [miniBatchAvg_add, miniBatchAvg_const (hB k ω)]
+    rw [sampleBatchAvg_add, sampleBatchAvg_const hb]
   have hB_x :
-      miniBatchAvg (fun i ↦ bfsSummand G T lam i (x k ω)) (B k ω) =
-        miniBatchAvg (fun i ↦ G i (u k ω)) (B k ω) + lam⁻¹ • (x k ω - u k ω) := by
+      sampleBatchAvg (fun i ↦ bfsSummand G T lam i (x k ω)) (B k ω) =
+        sampleBatchAvg (fun i ↦ G i (u k ω)) (B k ω) + lam⁻¹ • (x k ω - u k ω) := by
     simp_rw [bfsSummand_apply, ← hu k ω]
-    rw [miniBatchAvg_add, miniBatchAvg_const (hB k ω)]
+    rw [sampleBatchAvg_add, sampleBatchAvg_const hb]
   have hB_xp :
-      miniBatchAvg (fun i ↦ bfsSummand G T lam i (xPrev x k ω)) (B k ω) =
-        miniBatchAvg (fun i ↦ G i (xPrev u k ω)) (B k ω) +
+      sampleBatchAvg (fun i ↦ bfsSummand G T lam i (xPrev x k ω)) (B k ω) =
+        sampleBatchAvg (fun i ↦ G i (xPrev u k ω)) (B k ω) +
           lam⁻¹ • (xPrev x k ω - xPrev u k ω) := by
     simp_rw [bfsSummand_apply, ← hxp_u]
-    rw [miniBatchAvg_add, miniBatchAvg_const (hB k ω)]
+    rw [sampleBatchAvg_add, sampleBatchAvg_const hb]
   rw [bfsTransferredEstimator_apply, svrgSTilde_apply, svrgSTilde_apply, hG_w, hB_w, hB_x, hB_xp,
     add_sub_add_right_eq_sub, smul_add, smul_smul]
   abel
 
 theorem bfsTransferredEstimator_svrg_eq {E Ω : Type*} [AddCommGroup E] [Module ℝ E]
-    {n : ℕ} (hn : 0 < n) (G : Fin n → E → E) (T : E → Set E) (lam : ℝ) (γ : ℕ → ℝ)
-    {x u : ℕ → Ω → E} (c : ℕ → Ω → Bool) {B : ℕ → Ω → Finset (Fin n)}
-    (hB : ∀ k ω, (B k ω).Nonempty)
+    {n b : ℕ} (hn : 0 < n) (hb : 1 ≤ b) (G : Fin n → E → E) (T : E → Set E) (lam : ℝ)
+    (γ : ℕ → ℝ) {x u : ℕ → Ω → E} (c : ℕ → Ω → Bool) {B : ℕ → Ω → Fin b → Fin n}
     (hu : ∀ m ω', u m ω' = MonotoneOperator.resolvent T lam (x m ω'))
     (k : ℕ) (ω : Ω) :
     bfsTransferredEstimator lam γ x u (svrgSTilde G γ u (svrgRef u c) B) k ω =
       svrgSTilde (bfsSummand G T lam) γ x (svrgRef x c) B k ω := by
-  refine bfsTransferredEstimator_svrgSTilde_eq hn G T lam γ hB hu (fun m ω' ↦ ?_) k ω
+  refine bfsTransferredEstimator_svrgSTilde_eq hn hb G T lam γ hu (fun m ω' ↦ ?_) k ω
   have hu_eq : u = fun j ω'' ↦ MonotoneOperator.resolvent T lam (x j ω'') := by
     ext j ω''; exact hu j ω''
   rw [hu_eq, svrgRef_comp]
@@ -610,7 +608,7 @@ theorem isVarianceReducedEstimator_bfs_svrg {E Ω : Type*} [NormedAddCommGroup E
     (hlo : 2 * (1 - Real.sqrt (1 - Lg * ν)) / Lg < lam)
     (hhi : lam < 2 * (1 + Real.sqrt (1 - Lg * ν)) / Lg)
     {θ γ η : ℕ → ℝ} (hγ : ∀ k, γ k ≠ 1 ∧ |γ k| ≤ 1)
-    {x u : ℕ → Ω → E} {c : ℕ → Ω → Bool} {B : ℕ → Ω → Finset (Fin n)}
+    {x u : ℕ → Ω → E} {c : ℕ → Ω → Bool} {B : ℕ → Ω → Fin b → Fin n}
     (hS : IsLooplessSVRG ℱ μ n b p c B)
     (hVRKM : IsVRKM4NI G T lam θ γ η ℱ x u (svrgSTilde G γ u (svrgRef u c) B))
     (hx0 : MemLp (x 0) 2 μ) :
@@ -620,12 +618,10 @@ theorem isVarianceReducedEstimator_bfs_svrg {E Ω : Type*} [NormedAddCommGroup E
       (svrgDelta (bfsSummand G T lam) γ x (svrgRef x c) b) := by
   have hBFS : IsAveragedCocoercive (bfsLipschitzConst Lg ν lam) (bfsSummand G T lam) :=
     (le_BFS_oper_properties_c hA4 hlam_pos hlam hlo hhi).2.2
-  have hB_ne : ∀ k ω, (B k ω).Nonempty := fun k ω ↦
-    Finset.card_pos.mp (by rw [(Finset.mem_powersetCard.mp (hS.B_mem k ω)).2]; exact hS.hb_pos)
   have hest : bfsTransferredEstimator lam γ x u (svrgSTilde G γ u (svrgRef u c) B) =
       svrgSTilde (bfsSummand G T lam) γ x (svrgRef x c) B := by
     ext k ω
-    exact bfsTransferredEstimator_svrg_eq hn G T lam γ c hB_ne hVRKM.u_eq k ω
+    exact bfsTransferredEstimator_svrg_eq hn hS.hb_pos G T lam γ c hVRKM.u_eq k ω
   have hVFKM : IsVFKM (finiteSumOp (bfsSummand G T lam)) θ γ η ℱ x
       (svrgSTilde (bfsSummand G T lam) γ x (svrgRef x c) B) := by
     rw [← bfsFiniteSumOp_def, ← hest]
@@ -641,7 +637,7 @@ theorem isVarianceReducedEstimator_bfs_svrg_of_two_mul_le {E Ω : Type*} [Normed
     (hA4 : HasInclusionAssumptions Lg ν G T) (hlam_pos : 0 < lam) (h2ν : 2 * ν ≤ lam)
     (hhi : lam < 2 * (1 + Real.sqrt (1 - Lg * ν)) / Lg)
     {θ γ η : ℕ → ℝ} (hγ : ∀ k, γ k ≠ 1 ∧ |γ k| ≤ 1)
-    {x u : ℕ → Ω → E} {c : ℕ → Ω → Bool} {B : ℕ → Ω → Finset (Fin n)}
+    {x u : ℕ → Ω → E} {c : ℕ → Ω → Bool} {B : ℕ → Ω → Fin b → Fin n}
     (hS : IsLooplessSVRG ℱ μ n b p c B)
     (hVRKM : IsVRKM4NI G T lam θ γ η ℱ x u (svrgSTilde G γ u (svrgRef u c) B))
     (hx0 : MemLp (x 0) 2 μ) :
@@ -1006,7 +1002,7 @@ theorem th_AVFR4NI_svrg_convergence_expectation {E Ω : Type*} [NormedAddCommGro
     (hr : 2 < r) (hβ_pos : 0 < beta)
     (hβ_lt : beta < betaBarSublinear r (svrgRho p) (svrgTheta b p) (svrgThetaHat b p)
       (bfsLipschitzConst Lg ν lam))
-    {x u : ℕ → Ω → E} {c : ℕ → Ω → Bool} {B : ℕ → Ω → Finset (Fin n)}
+    {x u : ℕ → Ω → E} {c : ℕ → Ω → Bool} {B : ℕ → Ω → Fin b → Fin n}
     (hx0 : ∀ ω, x 0 ω = x₀)
     (hS : IsLooplessSVRG ℱ μ n b p c B)
     (hVRKM : IsVRKM4NI G T lam (sublinearTheta r) (sublinearGamma r) (sublinearEta r beta)
@@ -1066,13 +1062,11 @@ theorem th_AVFR4NI_svrg_convergence_expectation {E Ω : Type*} [NormedAddCommGro
   have hx0_L2 : MemLp (x 0) 2 μ := by
     rw [show x 0 = fun _ ↦ x₀ from funext hx0]
     exact memLp_const x₀
-  have hB_ne : ∀ k ω, (B k ω).Nonempty := fun k ω ↦
-    Finset.card_pos.mp (by rw [(Finset.mem_powersetCard.mp (hS.B_mem k ω)).2]; exact hS.hb_pos)
   have hest : bfsTransferredEstimator lam (sublinearGamma r) x u
         (svrgSTilde G (sublinearGamma r) u (svrgRef u c) B) =
       svrgSTilde (bfsSummand G T lam) (sublinearGamma r) x (svrgRef x c) B := by
     ext k ω
-    exact bfsTransferredEstimator_svrg_eq hn G T lam (sublinearGamma r) c hB_ne hVRKM.u_eq k ω
+    exact bfsTransferredEstimator_svrg_eq hn hS.hb_pos G T lam (sublinearGamma r) c hVRKM.u_eq k ω
   have hVFKM' : IsVFKM (bfsFiniteSumOp G T lam) (sublinearTheta r) (sublinearGamma r)
       (sublinearEta r beta) ℱ x
       (svrgSTilde (bfsSummand G T lam) (sublinearGamma r) x (svrgRef x c) B) := by
@@ -1096,7 +1090,7 @@ theorem th_AVFR4NI_svrg_convergence_ae {E Ω : Type*} [NormedAddCommGroup E]
     (hr : 2 < r) (hβ_pos : 0 < beta)
     (hβ_lt : beta < betaBarSublinear r (svrgRho p) (svrgTheta b p) (svrgThetaHat b p)
       (bfsLipschitzConst Lg ν lam))
-    {x u : ℕ → Ω → E} {c : ℕ → Ω → Bool} {B : ℕ → Ω → Finset (Fin n)}
+    {x u : ℕ → Ω → E} {c : ℕ → Ω → Bool} {B : ℕ → Ω → Fin b → Fin n}
     (hx0 : MemLp (x 0) 2 μ)
     (hS : IsLooplessSVRG ℱ μ n b p c B)
     (hVRKM : IsVRKM4NI G T lam (sublinearTheta r) (sublinearGamma r) (sublinearEta r beta)
@@ -1117,13 +1111,11 @@ theorem th_AVFR4NI_svrg_convergence_ae {E Ω : Type*} [NormedAddCommGroup E]
   have hr0 : 0 < r := by linarith
   have hγ : ∀ k, sublinearGamma r k ≠ 1 ∧ |sublinearGamma r k| ≤ 1 := fun k ↦
     ⟨sublinearGamma_ne_one hr0 k, sublinearGamma_abs_le_one hr0 k⟩
-  have hB_ne : ∀ k ω, (B k ω).Nonempty := fun k ω ↦
-    Finset.card_pos.mp (by rw [(Finset.mem_powersetCard.mp (hS.B_mem k ω)).2]; exact hS.hb_pos)
   have hest : bfsTransferredEstimator lam (sublinearGamma r) x u
         (svrgSTilde G (sublinearGamma r) u (svrgRef u c) B) =
       svrgSTilde (bfsSummand G T lam) (sublinearGamma r) x (svrgRef x c) B := by
     ext k ω
-    exact bfsTransferredEstimator_svrg_eq hn G T lam (sublinearGamma r) c hB_ne hVRKM.u_eq k ω
+    exact bfsTransferredEstimator_svrg_eq hn hS.hb_pos G T lam (sublinearGamma r) c hVRKM.u_eq k ω
   have hVFKM' : IsVFKM (bfsFiniteSumOp G T lam) (sublinearTheta r) (sublinearGamma r)
       (sublinearEta r beta) ℱ x
       (svrgSTilde (bfsSummand G T lam) (sublinearGamma r) x (svrgRef x c) B) := by
@@ -1145,7 +1137,7 @@ theorem th_AVFR4NI_svrg_convergence {E Ω : Type*} [NormedAddCommGroup E] [Inner
     (hr : 2 < r) (hβ_pos : 0 < beta)
     (hβ_lt : beta < betaBarSublinear r (svrgRho p) (svrgTheta b p) (svrgThetaHat b p)
       (bfsLipschitzConst Lg ν lam))
-    {x u : ℕ → Ω → E} {c : ℕ → Ω → Bool} {B : ℕ → Ω → Finset (Fin n)}
+    {x u : ℕ → Ω → E} {c : ℕ → Ω → Bool} {B : ℕ → Ω → Fin b → Fin n}
     (hx0 : ∀ ω, x 0 ω = x₀)
     (hS : IsLooplessSVRG ℱ μ n b p c B)
     (hVRKM : IsVRKM4NI G T lam (sublinearTheta r) (sublinearGamma r) (sublinearEta r beta)

@@ -666,7 +666,7 @@ theorem sseglemma_shared_noise_counterexample :
     ssegZ_zero, ssegU_zero]
 
 /-- Counterexample showing that even when `ssegHalfStepSeq ζ ζHalf` is a genuine
-martingale-difference sequence on `Bool`, reusing `ζFull k = ζ (k + 1)` in `\eqref{eq:ssegd}`
+martingale-difference sequence on `Bool`, reusing `ζFull k = ζ (k + 1)` in Eq. (50d) (`eq:ssegd`)
 violates `L1405` at `k = 1` (`1 / 2 < 1` for `α = 1 / 2`, `β = 1`, `C = 1`), demonstrating why
 `u_{k+1}` requires a fresh oracle draw (`ssegOracleSeq`) for `L1405` to hold without the extra
 `α_k C_{k-1}` term. -/

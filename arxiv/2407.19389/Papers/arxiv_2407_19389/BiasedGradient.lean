@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Feijie Wu, Xingchen Wang, Yaqing Wang,
    Tianci Liu, Lu Su, Jing Gao, "FIARSE: Model-Heterogeneous Federated Learning via
-   Importance-Aware Submodel Extraction", arXiv:2407.19389 (v1),
+   Importance-Aware Submodel Extraction", arXiv:2407.19389 (v3),
    https://arxiv.org/abs/2407.19389. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -57,7 +57,7 @@ Formalization of the Straight-Through Estimation (STE) surrogate derivation (`Ap
 ## Source correspondence
 
 Formalizes the STE gradient derivation and local update rules from
-`arXiv:2407.19389v1`:
+`arXiv:2407.19389v3`:
 - `main/algo.tex` Section 4.1 (`\label{eq:bp}`, Eq. (3)): `steProb`, `steBiasFactor`, `tcbGrad`.
 - `main/algo.tex` Section 4.2 (`\label{algo}`, Algorithm 1, lines 5–10): `localUpdateStep`,
   `localUpdateSeq`, `tcbGrad_localUpdateSeq_hadamard_thresholdMask_eq`,

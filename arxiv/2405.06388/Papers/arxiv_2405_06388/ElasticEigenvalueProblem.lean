@@ -102,19 +102,28 @@ unconstrained induction motor rotor under standard Lean axioms:
 - `ElectricEngine.tex` (`arXiv:2405.06388v1`, Section 2.1):
   three-component disjoint rotor decomposition
   $\Omega = \Omega_{\mathrm{c}} \cup \Omega_{\mathrm{s}} \cup \Omega_{\mathrm{r}}$, homogeneous
-  Newton elastodynamic balance (`eq:Newton_stress`), piecewise Hooke constitutive law (`eq:Hookes`),
-  linearized kinematic strain tensor (`eq:strain`), time-harmonic reduction $\mathbf{u}(\mathbf{x})
-  e^{i \omega t}$ to the strong eigenvalue problem (`eq:eigenvalue_problem`) with
-  $\Lambda = \omega^2$, unconstrained three-dimensional rigid-body zero-eigenvalue modes of
-  dimension six, weak variational formulation, and unit-amplitude eigenmode normalization.
-- `ElectricEngine.tex` (`arXiv:2405.06388v1`, Section 2.3,
-  `sec:solve_COMSOL`): assignment of structural steel, copper, and five-parameter transversely
-  isotropic material properties on the three rotor components and parameter-independence of the six
-  zero eigenvalues associated with rigid motions.
+  Newton elastodynamic balance (Eq. (2.1)), piecewise Hooke constitutive law (Eq. (2.2)),
+  linearized kinematic strain tensor (Eq. (2.3)), time-harmonic reduction $\mathbf{u}(\mathbf{x})
+  e^{i \omega t}$ to the strong eigenvalue problem (Eq. (2.4)) with $\Lambda = \omega^2$,
+  unconstrained three-dimensional rigid-body zero-eigenvalue modes of dimension six, weak
+  variational formulation, and unit-amplitude eigenmode normalization.
+- `ElectricEngine.tex` (`arXiv:2405.06388v1`, Section 2.3):
+  assignment of structural steel, copper, and five-parameter transversely isotropic material
+  properties on the three rotor components and parameter-independence of the six zero eigenvalues
+  associated with rigid motions.
 
 ## Formalization Notes
 
-None.
+- `SatisfiesElastodynamics`, `SatisfiesComplexElastodynamics`, and
+  `SatisfiesStrongEigenvalueProblem` include explicit spatial and second-order temporal
+  differentiability hypotheses on $\Omega$ and $\Omega \times (0, T)$ so that discontinuous
+  fields cannot satisfy the PDEs via `fderiv = 0` / `deriv = 0` totalizations.
+- Stiffness-based nonnegativity theorems (`posSemidef_rotorVoigtStiffness`,
+  `frobenius_inner_rotorStressField_self_nonneg`, `rotorElasticBilin_self_nonneg`,
+  `IsWeakEigenmode.eigenvalue_nonneg`, and
+  `IsWeakEigenmode.eigenvalue_eq_elasticBilin_of_hasUnitMassAmplitude`) require
+  `SatisfiesStrictPaperConstraint p` so that the compliance matrix is invertible and
+  `transIsoStiffnessVoigt p` avoids singular `Matrix.inv = 0` totalizations.
 -/
 
 public section
@@ -153,8 +162,7 @@ structure RotorDomain where
 $\Omega = \Omega_{\mathrm{c}} \cup \Omega_{\mathrm{s}} \cup \Omega_{\mathrm{r}}$. -/
 def RotorDomain.omega (D : RotorDomain) : Set Vec3 := D.omegaC ∪ D.omegaS ∪ D.omegaR
 
-theorem RotorDomain.omega_def (D : RotorDomain) : D.omega = D.omegaC ∪ D.omegaS ∪ D.omegaR := by
-  rfl
+theorem RotorDomain.omega_def (D : RotorDomain) : D.omega = D.omegaC ∪ D.omegaS ∪ D.omegaR := by rfl
 
 @[simp, grind =]
 theorem RotorDomain.mem_omega_iff {D : RotorDomain} {x : Vec3} :
@@ -288,12 +296,15 @@ theorem rotorVoigtStiffness_of_notMem_omega {D : RotorDomain}
 theorem isSymm_rotorVoigtStiffness (D : RotorDomain) (copper steel : IsotropicComponentModuli)
     (p : TransIsoParams) (x : Vec3) : (rotorVoigtStiffness D copper steel p x).IsSymm := by
   classical
-  unfold rotorVoigtStiffness
-  split_ifs
-  · exact copper.isSymm_stiffnessVoigt
-  · exact steel.isSymm_stiffnessVoigt
-  · rw [transIsoStiffnessVoigt_def]; exact (isSymm_transIsoComplianceVoigt p).inv
-  · exact isSymm_zero
+  by_cases hx : x ∈ D.omega
+  · rcases hx with (hxC | hxS) | hxR
+    · rw [rotorVoigtStiffness_of_mem_omegaC copper steel p hxC]
+      exact copper.isSymm_stiffnessVoigt
+    · rw [rotorVoigtStiffness_of_mem_omegaS copper steel p hxS]
+      exact steel.isSymm_stiffnessVoigt
+    · rw [rotorVoigtStiffness_of_mem_omegaR copper steel p hxR, transIsoStiffnessVoigt_def]
+      exact (isSymm_transIsoComplianceVoigt p).inv
+  · rw [rotorVoigtStiffness_of_notMem_omega copper steel p hx]; exact isSymm_zero
 
 /-- Strict positive definiteness of `rotorVoigtStiffness` at every point $x \in \Omega$ when
 copper and steel are well-posed and `HasPositiveModuli p`, `SatisfiesStrictPaperConstraint p`
@@ -310,19 +321,15 @@ theorem posDef_rotorVoigtStiffness_of_mem_omega {D : RotorDomain}
 
 /-- Positive semidefiniteness of `rotorVoigtStiffness` everywhere on $\mathbb{R}^3$ under
 `copper.IsWellPosed`, `steel.IsWellPosed`, `HasPositiveModuli p`, and
-`SatisfiesPaperConstraint p`. -/
+`SatisfiesStrictPaperConstraint p`. -/
 theorem posSemidef_rotorVoigtStiffness (D : RotorDomain) {copper steel : IsotropicComponentModuli}
     {p : TransIsoParams} (hc : copper.IsWellPosed) (hs : steel.IsWellPosed)
-    (hp : HasPositiveModuli p) (hcon : SatisfiesPaperConstraint p) (x : Vec3) :
+    (hp : HasPositiveModuli p) (hcon : SatisfiesStrictPaperConstraint p) (x : Vec3) :
     (rotorVoigtStiffness D copper steel p x).PosSemidef := by
   classical
-  unfold rotorVoigtStiffness
-  split_ifs
-  · exact hc.posSemidef_stiffnessVoigt
-  · exact hs.posSemidef_stiffnessVoigt
-  · rw [transIsoStiffnessVoigt_def]
-    exact (posSemidef_transIsoComplianceVoigt_of_satisfiesPaperConstraint hp hcon).inv
-  · exact PosSemidef.zero
+  by_cases hx : x ∈ D.omega
+  · exact (posDef_rotorVoigtStiffness_of_mem_omega hc hs hp hcon hx).posSemidef
+  · rw [rotorVoigtStiffness_of_notMem_omega copper steel p hx]; exact PosSemidef.zero
 
 /-- Piecewise Hooke Cauchy stress tensor field
 $\bm{\sigma}(\mathbf{u})(\mathbf{x}) =
@@ -339,25 +346,27 @@ theorem rotorStressField_def (D : RotorDomain) (copper steel : IsotropicComponen
 @[simp]
 theorem isSymm_rotorStressField (D : RotorDomain) (copper steel : IsotropicComponentModuli)
     (p : TransIsoParams) (u : Vec3 → Vec3) (x : Vec3) :
-    (rotorStressField D copper steel p u x).IsSymm := isSymm_applyVoigtOperator _ _
+    (rotorStressField D copper steel p u x).IsSymm :=
+  isSymm_applyVoigtOperator (rotorVoigtStiffness D copper steel p x) (strainField u x)
 
 @[simp, grind =]
 theorem rotorStressField_zero (D : RotorDomain) (copper steel : IsotropicComponentModuli)
     (p : TransIsoParams) (x : Vec3) : rotorStressField D copper steel p 0 x = 0 := by
-  rw [rotorStressField_def, strainField_zero, applyVoigtOperator_zero]
+  rw [rotorStressField_def D, strainField_zero, applyVoigtOperator_zero]
 
 theorem rotorStressField_add (D : RotorDomain) (copper steel : IsotropicComponentModuli)
     (p : TransIsoParams) {u v : Vec3 → Vec3} {x : Vec3} (hu : DifferentiableAt ℝ u x)
     (hv : DifferentiableAt ℝ v x) :
     rotorStressField D copper steel p (u + v) x =
       rotorStressField D copper steel p u x + rotorStressField D copper steel p v x := by
-  rw [rotorStressField_def, strainField_add hu hv, applyVoigtOperator_add, ← rotorStressField_def,
-    ← rotorStressField_def]
+  rw [rotorStressField_def D, strainField_add hu hv, applyVoigtOperator_add,
+    ← rotorStressField_def, ← rotorStressField_def]
 
 theorem rotorStressField_smul (D : RotorDomain) (copper steel : IsotropicComponentModuli)
     (p : TransIsoParams) {u : Vec3 → Vec3} {x : Vec3} (c : ℝ) (hu : DifferentiableAt ℝ u x) :
     rotorStressField D copper steel p (c • u) x = c • rotorStressField D copper steel p u x := by
-  rw [rotorStressField_def, strainField_smul c hu, applyVoigtOperator_smul, ← rotorStressField_def]
+  rw [rotorStressField_def D, strainField_smul c hu, applyVoigtOperator_smul,
+    ← rotorStressField_def]
 
 end RotorDomainAndHooke
 
@@ -374,49 +383,78 @@ private lemma toEuclideanLin_single_fin3 (W : Matrix (Fin 3) (Fin 3) ℝ) (i j :
   · intro hj; exact absurd (Finset.mem_univ j) hj
 
 /-- Strong-form homogeneous elastodynamic equation
-$\nabla \cdot \bm{\sigma} = \rho \partial_t^2 \mathbf{u}$ on $\Omega \times (0, T)$. -/
+$\nabla \cdot \bm{\sigma} = \rho \partial_t^2 \mathbf{u}$ on $\Omega \times (0, T)$, requiring
+spatial differentiability of displacement and stress and second-order time differentiability on
+$\Omega \times (0, T)$. -/
 def SatisfiesElastodynamics (D : RotorDomain) (copper steel : IsotropicComponentModuli)
     (p : TransIsoParams) (ρ : Vec3 → ℝ) (T : ℝ) (U : Vec3 → ℝ → Vec3) : Prop :=
-  ∀ x ∈ D.omega, ∀ t ∈ Set.Ioo 0 T,
+  (∀ x ∈ D.omega, ∀ t ∈ Set.Ioo 0 T, DifferentiableAt ℝ (fun z ↦ U z t) x) ∧
+  (∀ x ∈ D.omega, ∀ t ∈ Set.Ioo 0 T, ∀ i j : Fin 3,
+    DifferentiableAt ℝ (fun y ↦ rotorStressField D copper steel p (fun z ↦ U z t) y i j) x) ∧
+  (∀ x ∈ D.omega, ∀ t ∈ Set.Ioo 0 T,
+    DifferentiableAt ℝ (fun τ ↦ U x τ) t ∧
+      DifferentiableAt ℝ (fun s ↦ deriv (fun τ ↦ U x τ) s) t) ∧
+  (∀ x ∈ D.omega, ∀ t ∈ Set.Ioo 0 T,
     Elasticity.tensorDiv (fun y ↦ rotorStressField D copper steel p (fun z ↦ U z t) y) x =
-      ρ x • deriv (fun s ↦ deriv (fun τ ↦ U x τ) s) t
+      ρ x • deriv (fun s ↦ deriv (fun τ ↦ U x τ) s) t)
 
 theorem satisfiesElastodynamics_def (D : RotorDomain) (copper steel : IsotropicComponentModuli)
     (p : TransIsoParams) (ρ : Vec3 → ℝ) (T : ℝ) (U : Vec3 → ℝ → Vec3) :
     SatisfiesElastodynamics D copper steel p ρ T U =
-      ∀ x ∈ D.omega, ∀ t ∈ Set.Ioo 0 T,
+      ((∀ x ∈ D.omega, ∀ t ∈ Set.Ioo 0 T, DifferentiableAt ℝ (fun z ↦ U z t) x) ∧
+      (∀ x ∈ D.omega, ∀ t ∈ Set.Ioo 0 T, ∀ i j : Fin 3,
+        DifferentiableAt ℝ (fun y ↦ rotorStressField D copper steel p (fun z ↦ U z t) y i j) x) ∧
+      (∀ x ∈ D.omega, ∀ t ∈ Set.Ioo 0 T,
+        DifferentiableAt ℝ (fun τ ↦ U x τ) t ∧
+          DifferentiableAt ℝ (fun s ↦ deriv (fun τ ↦ U x τ) s) t) ∧
+      (∀ x ∈ D.omega, ∀ t ∈ Set.Ioo 0 T,
         Elasticity.tensorDiv (fun y ↦ rotorStressField D copper steel p (fun z ↦ U z t) y) x =
-          ρ x • deriv (fun s ↦ deriv (fun τ ↦ U x τ) s) t := by rfl
+          ρ x • deriv (fun s ↦ deriv (fun τ ↦ U x τ) s) t)) := by rfl
 
-@[simp, grind =]
 theorem satisfiesElastodynamics_iff {D : RotorDomain} {copper steel : IsotropicComponentModuli}
     {p : TransIsoParams} {ρ : Vec3 → ℝ} {T : ℝ} {U : Vec3 → ℝ → Vec3} :
     SatisfiesElastodynamics D copper steel p ρ T U ↔
-      ∀ x ∈ D.omega, ∀ t ∈ Set.Ioo 0 T,
+      ((∀ x ∈ D.omega, ∀ t ∈ Set.Ioo 0 T, DifferentiableAt ℝ (fun z ↦ U z t) x) ∧
+      (∀ x ∈ D.omega, ∀ t ∈ Set.Ioo 0 T, ∀ i j : Fin 3,
+        DifferentiableAt ℝ (fun y ↦ rotorStressField D copper steel p (fun z ↦ U z t) y i j) x) ∧
+      (∀ x ∈ D.omega, ∀ t ∈ Set.Ioo 0 T,
+        DifferentiableAt ℝ (fun τ ↦ U x τ) t ∧
+          DifferentiableAt ℝ (fun s ↦ deriv (fun τ ↦ U x τ) s) t) ∧
+      (∀ x ∈ D.omega, ∀ t ∈ Set.Ioo 0 T,
         Elasticity.tensorDiv (fun y ↦ rotorStressField D copper steel p (fun z ↦ U z t) y) x =
-          ρ x • deriv (fun s ↦ deriv (fun τ ↦ U x τ) s) t := Iff.rfl
+          ρ x • deriv (fun s ↦ deriv (fun τ ↦ U x τ) s) t)) := Iff.rfl
 
 /-- Strong-form linear elasticity eigenvalue equation
-$\Lambda \rho \mathbf{u} + \nabla \cdot \bm{\sigma}(\mathbf{u}) = \mathbf{0}$ on $\Omega$. -/
+$\Lambda \rho \mathbf{u} + \nabla \cdot \bm{\sigma}(\mathbf{u}) = \mathbf{0}$ on $\Omega$,
+requiring spatial differentiability of `u` and the Cauchy stress entries on $\Omega$. -/
 def SatisfiesStrongEigenvalueProblem (D : RotorDomain) (copper steel : IsotropicComponentModuli)
     (p : TransIsoParams) (ρ : Vec3 → ℝ) (Λ : ℝ) (u : Vec3 → Vec3) : Prop :=
-  ∀ x ∈ D.omega, (Λ * ρ x) • u x + Elasticity.tensorDiv (rotorStressField D copper steel p u) x = 0
+  (∀ x ∈ D.omega, DifferentiableAt ℝ u x) ∧
+  (∀ x ∈ D.omega, ∀ i j : Fin 3,
+    DifferentiableAt ℝ (fun y ↦ rotorStressField D copper steel p u y i j) x) ∧
+  (∀ x ∈ D.omega,
+    (Λ * ρ x) • u x + Elasticity.tensorDiv (rotorStressField D copper steel p u) x = 0)
 
 theorem satisfiesStrongEigenvalueProblem_def (D : RotorDomain)
     (copper steel : IsotropicComponentModuli) (p : TransIsoParams) (ρ : Vec3 → ℝ) (Λ : ℝ)
     (u : Vec3 → Vec3) :
     SatisfiesStrongEigenvalueProblem D copper steel p ρ Λ u =
-      ∀ x ∈ D.omega,
-        (Λ * ρ x) • u x + Elasticity.tensorDiv (rotorStressField D copper steel p u) x = 0 := by
-  rfl
+      ((∀ x ∈ D.omega, DifferentiableAt ℝ u x) ∧
+      (∀ x ∈ D.omega, ∀ i j : Fin 3,
+        DifferentiableAt ℝ (fun y ↦ rotorStressField D copper steel p u y i j) x) ∧
+      (∀ x ∈ D.omega,
+        (Λ * ρ x) • u x + Elasticity.tensorDiv (rotorStressField D copper steel p u) x = 0))
+    := by rfl
 
-@[simp, grind =]
 theorem satisfiesStrongEigenvalueProblem_iff {D : RotorDomain}
     {copper steel : IsotropicComponentModuli} {p : TransIsoParams} {ρ : Vec3 → ℝ} {Λ : ℝ}
     {u : Vec3 → Vec3} :
     SatisfiesStrongEigenvalueProblem D copper steel p ρ Λ u ↔
-      ∀ x ∈ D.omega,
-        (Λ * ρ x) • u x + Elasticity.tensorDiv (rotorStressField D copper steel p u) x = 0 :=
+      ((∀ x ∈ D.omega, DifferentiableAt ℝ u x) ∧
+      (∀ x ∈ D.omega, ∀ i j : Fin 3,
+        DifferentiableAt ℝ (fun y ↦ rotorStressField D copper steel p u y i j) x) ∧
+      (∀ x ∈ D.omega,
+        (Λ * ρ x) • u x + Elasticity.tensorDiv (rotorStressField D copper steel p u) x = 0)) :=
   Iff.rfl
 
 /-- Complex time-harmonic displacement ansatz
@@ -475,12 +513,21 @@ theorem complexTensorDiv_apply (S : Vec3 → Matrix (Fin 3) (Fin 3) ℂ) (x : Ve
 
 /-- Complexified homogeneous Newton elastodynamic equation
 $\nabla \cdot \tilde{\bm{\sigma}} = \rho \partial_t^2 \tilde{\mathbf{u}}$ on
-$\Omega \times (0, T)$. -/
+$\Omega \times (0, T)$, requiring spatial differentiability of displacement and complex stress
+and second-order time differentiability on $\Omega \times (0, T)$. -/
 def SatisfiesComplexElastodynamics (D : RotorDomain) (copper steel : IsotropicComponentModuli)
     (p : TransIsoParams) (ρ : Vec3 → ℝ) (T : ℝ) (Ũ : Vec3 → ℝ → Fin 3 → ℂ) : Prop :=
-  ∀ x ∈ D.omega, ∀ t ∈ Set.Ioo 0 T, ∀ i : Fin 3,
+  (∀ x ∈ D.omega, ∀ t ∈ Set.Ioo 0 T, ∀ i : Fin 3,
+    DifferentiableAt ℝ (fun z ↦ Ũ z t i) x) ∧
+  (∀ x ∈ D.omega, ∀ t ∈ Set.Ioo 0 T, ∀ i j : Fin 3,
+    DifferentiableAt ℝ
+      (fun y ↦ complexRotorStressField D copper steel p (fun z ↦ Ũ z t) y i j) x) ∧
+  (∀ x ∈ D.omega, ∀ t ∈ Set.Ioo 0 T, ∀ i : Fin 3,
+    DifferentiableAt ℝ (fun τ ↦ Ũ x τ i) t ∧
+      DifferentiableAt ℝ (fun s ↦ deriv (fun τ ↦ Ũ x τ i) s) t) ∧
+  (∀ x ∈ D.omega, ∀ t ∈ Set.Ioo 0 T, ∀ i : Fin 3,
     complexTensorDiv (fun y ↦ complexRotorStressField D copper steel p (fun z ↦ Ũ z t) y) x i =
-      (ρ x : ℂ) * deriv (fun s ↦ deriv (fun τ ↦ Ũ x τ i) s) t
+      (ρ x : ℂ) * deriv (fun s ↦ deriv (fun τ ↦ Ũ x τ i) s) t)
 
 private lemma hasDerivAt_cexp_i_omega (ω t : ℝ) :
     HasDerivAt (fun τ : ℝ ↦ Complex.exp (Complex.I * (ω : ℂ) * (τ : ℂ)))
@@ -511,12 +558,10 @@ theorem deriv_two_timeHarmonicDisplacement (u : Vec3 → Vec3) (ω : ℝ) (x : V
           rw [Complex.I_sq]; ring
 
 private lemma fderiv_ofReal_mul_const {f : Vec3 → ℝ} {x : Vec3} (hf : DifferentiableAt ℝ f x)
-    (c : ℂ) (v : Vec3) :
-    fderiv ℝ (fun y ↦ (f y : ℂ) * c) x v = (fderiv ℝ f x v : ℂ) * c := by
+    (c : ℂ) (v : Vec3) : fderiv ℝ (fun y ↦ (f y : ℂ) * c) x v = (fderiv ℝ f x v : ℂ) * c := by
   have hc : HasFDerivAt (fun y ↦ (f y : ℂ)) (Complex.ofRealCLM.comp (fderiv ℝ f x)) x :=
     Complex.ofRealCLM.hasFDerivAt.comp x hf.hasFDerivAt
-  have hfun : (fun y ↦ (f y : ℂ) * c) = c • fun y ↦ (f y : ℂ) :=
-    funext fun y ↦ mul_comm (f y : ℂ) c
+  have hfun : (fun y ↦ (f y : ℂ) * c) = c • fun y ↦ (f y : ℂ) := funext fun y ↦ mul_comm _ c
   rw [hfun, (hc.const_smul c).fderiv]; simp [mul_comm]
 
 private lemma deformationMatrix_apply_eq_fderiv_fin3 {u : Vec3 → Vec3} {x : Vec3}
@@ -543,21 +588,18 @@ private lemma complexRotorStressField_timeHarmonic (D : RotorDomain)
       ((EuclideanSpace.proj (𝕜 := ℝ) a).hasFDerivAt.comp y (hu y).hasFDerivAt).differentiableAt
     have hb : DifferentiableAt ℝ (fun z ↦ u z b) y :=
       ((EuclideanSpace.proj (𝕜 := ℝ) b).hasFDerivAt.comp y (hu y).hasFDerivAt).differentiableAt
-    rw [complexStrainField_def, Matrix.of_apply]
-    simp_rw [timeHarmonicDisplacement_apply]
+    rw [complexStrainField_def, Matrix.of_apply]; simp_rw [timeHarmonicDisplacement_apply]
     rw [fderiv_ofReal_mul_const ha e, fderiv_ofReal_mul_const hb e,
       ← deformationMatrix_apply_eq_fderiv_fin3 (hu y) a b,
       ← deformationMatrix_apply_eq_fderiv_fin3 (hu y) b a,
-      strainField_def, Matrix.infinitesimalStrain_apply]
-    push_cast; ring
+      strainField_def, Matrix.infinitesimalStrain_apply]; push_cast; ring
   unfold complexRotorStressField applyComplexVoigtOperator
   rw [rotorStressField_def, applyVoigtOperator_def]
   fin_cases i <;> fin_cases j <;>
     simp only [Elasticity.voigtToMatrix_def, Elasticity.voigtVec_def, Matrix.of_apply,
       Matrix.mulVec, dotProduct, Fin.sum_univ_six, Matrix.map_apply, hstrain,
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
-      Matrix.tail_cons, Fin.isValue] <;>
-    push_cast <;> ring
+      Matrix.tail_cons, Fin.isValue] <;> push_cast <;> ring
 
 /-- **Complex Time-Harmonic Eigenvalue Reduction**: for a differentiable spatial mode `u` with
 differentiable stress entries on $\Omega$, angular frequency $\omega \in \mathbb{R}$, and $T > 0$,
@@ -581,10 +623,11 @@ theorem satisfiesComplexElastodynamics_timeHarmonic_iff
     rw [Complex.ofReal_sum, Finset.sum_mul]
     exact Finset.sum_congr rfl fun j _ ↦ fderiv_ofReal_mul_const (hσ x hx i j) _ _
   constructor
-  · intro hpde x hx
+  · intro hpde
+    refine ⟨fun x _ ↦ hu x, hσ, fun x hx ↦ ?_⟩
     have ht : T / 2 ∈ Set.Ioo 0 T := ⟨by linarith, by linarith⟩
     ext i
-    have hi := hpde x hx (T / 2) ht i
+    have hi := hpde.2.2.2 x hx (T / 2) ht i
     rw [hdiv x hx (T / 2) i, deriv_two_timeHarmonicDisplacement,
       timeHarmonicDisplacement_apply] at hi
     have hexp : Complex.exp (Complex.I * (ω : ℂ) * ((T / 2 : ℝ) : ℂ)) ≠ 0 := Complex.exp_ne_zero _
@@ -596,15 +639,33 @@ theorem satisfiesComplexElastodynamics_timeHarmonic_iff
         Elasticity.tensorDiv (rotorStressField D copper steel p u) x i = 0 :=
       Complex.ofReal_eq_zero.mp ((mul_eq_zero.mp hmul).resolve_right hexp)
     simpa [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul] using hreal
-  · intro heig x hx t _ i
-    rw [hdiv x hx t i, deriv_two_timeHarmonicDisplacement, timeHarmonicDisplacement_apply]
-    have hi : (ω ^ 2 * ρ x) * u x i +
-        Elasticity.tensorDiv (rotorStressField D copper steel p u) x i = 0 := by
-      simpa [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul] using
-        congrFun (congrArg (·.ofLp) (heig x hx)) i
-    have hdiv_eq : Elasticity.tensorDiv (rotorStressField D copper steel p u) x i =
-        -(ω ^ 2 * ρ x * u x i) := by linarith
-    rw [hdiv_eq]; push_cast; ring
+  · intro heig
+    refine ⟨fun x _ t _ i ↦ ?_, fun x hx t _ i j ↦ ?_, fun x _ t _ i ↦ ?_, fun x hx t _ i ↦ ?_⟩
+    · have hui : DifferentiableAt ℝ (fun z ↦ u z i) x :=
+        ((EuclideanSpace.proj (𝕜 := ℝ) i).hasFDerivAt.comp x (hu x).hasFDerivAt).differentiableAt
+      exact (Complex.ofRealCLM.differentiableAt.comp x hui).mul (differentiableAt_const _)
+    · simp_rw [complexRotorStressField_timeHarmonic D copper steel p hu ω _ t i j]
+      exact (Complex.ofRealCLM.differentiableAt.comp x (hσ x hx i j)).mul (differentiableAt_const _)
+    · have hd1 : ∀ s : ℝ, HasDerivAt (fun τ ↦ timeHarmonicDisplacement u ω x τ i)
+          ((u x i : ℂ) * (Complex.exp (Complex.I * (ω : ℂ) * (s : ℂ)) * (Complex.I * (ω : ℂ))))
+          s := fun s ↦ by
+        simp_rw [timeHarmonicDisplacement_apply]
+        exact (hasDerivAt_cexp_i_omega ω s).const_mul (u x i : ℂ)
+      refine ⟨(hd1 t).differentiableAt, ?_⟩
+      have hderiv_eq : (fun s : ℝ ↦ deriv (fun τ ↦ timeHarmonicDisplacement u ω x τ i) s) =
+          fun s : ℝ ↦ (u x i : ℂ) * (Complex.exp (Complex.I * (ω : ℂ) * (s : ℂ)) *
+            (Complex.I * (ω : ℂ))) := funext fun s ↦ (hd1 s).deriv
+      rw [hderiv_eq]
+      exact (((hasDerivAt_cexp_i_omega ω t).mul_const (Complex.I * (ω : ℂ))).const_mul
+        (u x i : ℂ)).differentiableAt
+    · rw [hdiv x hx t i, deriv_two_timeHarmonicDisplacement, timeHarmonicDisplacement_apply]
+      have hi : (ω ^ 2 * ρ x) * u x i +
+          Elasticity.tensorDiv (rotorStressField D copper steel p u) x i = 0 := by
+        simpa [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul] using
+          congrFun (congrArg (·.ofLp) (heig.2.2 x hx)) i
+      have hdiv_eq : Elasticity.tensorDiv (rotorStressField D copper steel p u) x i =
+          -(ω ^ 2 * ρ x * u x i) := by linarith
+      rw [hdiv_eq]; push_cast; ring
 
 /-- Second time derivative of the real standing wave $\cos(\omega t) \mathbf{u}(\mathbf{x})$. -/
 theorem deriv_two_cos_smul (u : Vec3 → Vec3) (ω : ℝ) (x : Vec3) (t : ℝ) :
@@ -669,9 +730,10 @@ theorem satisfiesElastodynamics_cos_smul_iff
         Real.cos (ω * t) • fun y ↦ rotorStressField D copper steel p u y i j := rfl
     rw [hfun2, ((hσ x hx i j).hasFDerivAt.const_smul (Real.cos (ω * t))).fderiv]; rfl
   constructor
-  · intro hpde x hx
+  · intro hpde
+    refine ⟨fun x _ ↦ hu x, hσ, fun x hx ↦ ?_⟩
     obtain ⟨t₀, ht₀, hcos⟩ := exists_mem_Ioo_cos_mul_ne_zero hT ω
-    have heq := hpde x hx t₀ ht₀
+    have heq := hpde.2.2.2 x hx t₀ ht₀
     rw [hdiv x hx t₀, deriv_two_cos_smul, smul_smul] at heq
     have hcomb : Real.cos (ω * t₀) •
         ((ω ^ 2 * ρ x) • u x + Elasticity.tensorDiv (rotorStressField D copper steel p u) x) =
@@ -679,11 +741,32 @@ theorem satisfiesElastodynamics_cos_smul_iff
       ext i; have hi := congrFun (congrArg (·.ofLp) heq) i
       simp only [PiLp.smul_apply, PiLp.add_apply, PiLp.zero_apply, smul_eq_mul] at hi ⊢; linarith
     exact (smul_eq_zero.mp hcomb).resolve_left hcos
-  · intro heig x hx t _
-    rw [hdiv x hx t, deriv_two_cos_smul, smul_smul]; ext i
-    have hi := congrFun (congrArg (·.ofLp) (heig x hx)) i
-    simp only [PiLp.smul_apply, PiLp.add_apply, PiLp.zero_apply, smul_eq_mul] at hi ⊢
-    linarith [congrArg (Real.cos (ω * t) * ·) hi]
+  · intro heig
+    refine ⟨fun x _ t _ ↦ (hu x).const_smul (Real.cos (ω * t)), fun x hx t _ i j ↦ ?_,
+      fun x _ t _ ↦ ?_, fun x hx t _ ↦ ?_⟩
+    · have hfun : (fun y ↦ rotorStressField D copper steel p
+          (fun z ↦ Real.cos (ω * t) • u z) y i j) =
+          fun y ↦ Real.cos (ω * t) * rotorStressField D copper steel p u y i j := funext fun y ↦
+        congrFun (congrFun (rotorStressField_smul D copper steel p (Real.cos (ω * t)) (hu y)) i) j
+      rw [hfun]; exact (hσ x hx i j).const_mul (Real.cos (ω * t))
+    · have hd1 : ∀ s : ℝ, HasDerivAt (fun τ ↦ Real.cos (ω * τ) • u x)
+          ((-ω * Real.sin (ω * s)) • u x) s := fun s ↦ by
+        have hinner : HasDerivAt (fun τ : ℝ ↦ ω * τ) (ω * 1) s := (hasDerivAt_id s).const_mul ω
+        rw [mul_one] at hinner
+        have hsmul := ((Real.hasDerivAt_cos (ω * s)).comp s hinner).smul_const (u x)
+        rwa [show -Real.sin (ω * s) * ω = -ω * Real.sin (ω * s) by ring] at hsmul
+      refine ⟨(hd1 t).differentiableAt, ?_⟩
+      have hderiv_eq : (fun s ↦ deriv (fun τ ↦ Real.cos (ω * τ) • u x) s) =
+          fun s ↦ (-ω * Real.sin (ω * s)) • u x := funext fun s ↦ (hd1 s).deriv
+      rw [hderiv_eq]
+      have hinner : HasDerivAt (fun s : ℝ ↦ ω * s) (ω * 1) t := (hasDerivAt_id t).const_mul ω
+      rw [mul_one] at hinner
+      exact (((Real.hasDerivAt_sin (ω * t)).comp t hinner).const_mul (-ω)).smul_const
+        (u x) |>.differentiableAt
+    · rw [hdiv x hx t, deriv_two_cos_smul, smul_smul]; ext i
+      have hi := congrFun (congrArg (·.ofLp) (heig.2.2 x hx)) i
+      simp only [PiLp.smul_apply, PiLp.add_apply, PiLp.zero_apply, smul_eq_mul] at hi ⊢
+      linarith [congrArg (Real.cos (ω * t) * ·) hi]
 
 end ElastodynamicsAndTimeHarmonic
 
@@ -722,8 +805,8 @@ theorem isWeakEigenmode_def (D : RotorDomain) (copper steel : IsotropicComponent
     (p : TransIsoParams) (ρ : Vec3 → ℝ) (V : Submodule ℝ (Vec3 → Vec3)) (Λ : ℝ)
     (u : Vec3 → Vec3) :
     IsWeakEigenmode D copper steel p ρ V Λ u =
-      (u ∈ V ∧ ∀ v ∈ V, rotorElasticBilin D copper steel p u v = Λ * rotorMassBilin D ρ u v) := by
-  rfl
+      (u ∈ V ∧ ∀ v ∈ V, rotorElasticBilin D copper steel p u v = Λ * rotorMassBilin D ρ u v)
+    := by rfl
 
 @[simp, grind =]
 theorem isWeakEigenmode_iff {D : RotorDomain} {copper steel : IsotropicComponentModuli}
@@ -805,13 +888,13 @@ theorem rotorElasticBilin_comm (D : RotorDomain) (copper steel : IsotropicCompon
 $M(\mathbf{u}, \mathbf{v}) = M(\mathbf{v}, \mathbf{u})$. -/
 theorem rotorMassBilin_comm (D : RotorDomain) (ρ : Vec3 → ℝ) (u v : Vec3 → Vec3) :
     rotorMassBilin D ρ u v = rotorMassBilin D ρ v u := by
-  rw [rotorMassBilin_def, rotorMassBilin_def]; congr 1; ext x; rw [real_inner_comm]
+  rw [rotorMassBilin_def D, rotorMassBilin_def D]; congr 1; ext x; rw [real_inner_comm]
 
 /-- Pointwise nonnegativity of the elastic strain-energy density under `copper.IsWellPosed`,
-`steel.IsWellPosed`, `HasPositiveModuli p`, and `SatisfiesPaperConstraint p`. -/
+`steel.IsWellPosed`, `HasPositiveModuli p`, and `SatisfiesStrictPaperConstraint p`. -/
 theorem frobenius_inner_rotorStressField_self_nonneg (D : RotorDomain)
     {copper steel : IsotropicComponentModuli} {p : TransIsoParams} (hc : copper.IsWellPosed)
-    (hs : steel.IsWellPosed) (hp : HasPositiveModuli p) (hcon : SatisfiesPaperConstraint p)
+    (hs : steel.IsWellPosed) (hp : HasPositiveModuli p) (hcon : SatisfiesStrictPaperConstraint p)
     (u : Vec3 → Vec3) (x : Vec3) :
     0 ≤ ⟪rotorStressField D copper steel p u x, strainField u x⟫_ℝ := by
   obtain ⟨B, e0, e1, e2, _, hC⟩ :=
@@ -840,7 +923,7 @@ theorem frobenius_inner_rotorStressField_self_pos_of_mem_omega {D : RotorDomain}
 /-- Integral nonnegativity $B(\mathbf{u}, \mathbf{u}) \ge 0$ of the rotor elastic quadratic form. -/
 theorem rotorElasticBilin_self_nonneg (D : RotorDomain)
     {copper steel : IsotropicComponentModuli} {p : TransIsoParams} (hc : copper.IsWellPosed)
-    (hs : steel.IsWellPosed) (hp : HasPositiveModuli p) (hcon : SatisfiesPaperConstraint p)
+    (hs : steel.IsWellPosed) (hp : HasPositiveModuli p) (hcon : SatisfiesStrictPaperConstraint p)
     (u : Vec3 → Vec3) : 0 ≤ rotorElasticBilin D copper steel p u u := by
   rw [rotorElasticBilin_def]
   exact integral_nonneg fun x ↦ frobenius_inner_rotorStressField_self_nonneg D hc hs hp hcon u x
@@ -862,13 +945,13 @@ theorem IsWeakEigenmode.eigenvalue_eq_rayleigh {D : RotorDomain}
 
 /-- **Spectral Nonnegativity**: every weak eigenmode $(\Lambda, \mathbf{u})$ with
 $M(\mathbf{u}, \mathbf{u}) > 0$ satisfies $\Lambda \ge 0$ under `copper.IsWellPosed`,
-`steel.IsWellPosed`, `HasPositiveModuli p`, and `SatisfiesPaperConstraint p`. -/
+`steel.IsWellPosed`, `HasPositiveModuli p`, and `SatisfiesStrictPaperConstraint p`. -/
 theorem IsWeakEigenmode.eigenvalue_nonneg {D : RotorDomain}
     {copper steel : IsotropicComponentModuli} {p : TransIsoParams} {ρ : Vec3 → ℝ}
     {V : Submodule ℝ (Vec3 → Vec3)} {Λ : ℝ} {u : Vec3 → Vec3}
     (heig : IsWeakEigenmode D copper steel p ρ V Λ u) (hmass : 0 < rotorMassBilin D ρ u u)
     (hc : copper.IsWellPosed) (hs : steel.IsWellPosed) (hp : HasPositiveModuli p)
-    (hcon : SatisfiesPaperConstraint p) : 0 ≤ Λ := by
+    (hcon : SatisfiesStrictPaperConstraint p) : 0 ≤ Λ := by
   rw [heig.eigenvalue_eq_rayleigh hmass.ne']
   exact div_nonneg (rotorElasticBilin_self_nonneg D hc hs hp hcon u) hmass.le
 
@@ -879,7 +962,7 @@ theorem IsWeakEigenmode.eigenvalue_eq_elasticBilin_of_hasUnitMassAmplitude {D : 
     {V : Submodule ℝ (Vec3 → Vec3)} {Λ : ℝ} {u : Vec3 → Vec3}
     (heig : IsWeakEigenmode D copper steel p ρ V Λ u) (hunit : HasUnitMassAmplitude D ρ u)
     (hc : copper.IsWellPosed) (hs : steel.IsWellPosed) (hp : HasPositiveModuli p)
-    (hcon : SatisfiesPaperConstraint p) :
+    (hcon : SatisfiesStrictPaperConstraint p) :
     Λ = rotorElasticBilin D copper steel p u u ∧ 0 ≤ Λ := by
   have hΛ : Λ = rotorElasticBilin D copper steel p u u := by
     have h := heig.2 u heig.1; rw [hasUnitMassAmplitude_iff.mp hunit, mul_one] at h; exact h.symm
@@ -941,7 +1024,7 @@ theorem isWeakEigenmode_of_satisfiesStrongEigenvalueProblem {D : RotorDomain}
       ⟪Elasticity.tensorDiv (rotorStressField D copper steel p u) x, v x⟫_ℝ =
         -(Λ * (ρ x * ⟪u x, v x⟫_ℝ)) := fun x hx ↦ by
     have hdiv : Elasticity.tensorDiv (rotorStressField D copper steel p u) x =
-        -((Λ * ρ x) • u x) := eq_neg_of_add_eq_zero_right (hstrong x hx)
+        -((Λ * ρ x) • u x) := eq_neg_of_add_eq_zero_right (hstrong.2.2 x hx)
     rw [hdiv, inner_neg_left, real_inner_smul_left]; ring
   have hint_div : IntegrableOn
       (fun x ↦ ⟪Elasticity.tensorDiv (rotorStressField D copper steel p u) x, v x⟫_ℝ)
@@ -1137,7 +1220,7 @@ theorem strainField_eq_zero_of_mem_rigidBodySubspace {u : Vec3 → Vec3}
 theorem rotorStressField_eq_zero_of_mem_rigidBodySubspace (D : RotorDomain)
     (copper steel : IsotropicComponentModuli) (p : TransIsoParams) {u : Vec3 → Vec3}
     (hu : u ∈ RigidBodySubspace) (x : Vec3) : rotorStressField D copper steel p u x = 0 := by
-  rw [rotorStressField_def, strainField_eq_zero_of_mem_rigidBodySubspace hu,
+  rw [rotorStressField_def D, strainField_eq_zero_of_mem_rigidBodySubspace hu,
     applyVoigtOperator_zero]
 
 /-- Every rigid-body displacement field has identically zero stress divergence for all `p`. -/
@@ -1158,9 +1241,14 @@ theorem satisfiesStrongEigenvalueProblem_zero_of_mem_rigidBodySubspace (D : Roto
     (copper steel : IsotropicComponentModuli) (p : TransIsoParams) (ρ : Vec3 → ℝ)
     {u : Vec3 → Vec3} (hu : u ∈ RigidBodySubspace) :
     SatisfiesStrongEigenvalueProblem D copper steel p ρ 0 u := by
-  intro x _
-  rw [zero_mul, zero_smul, zero_add,
-    tensorDiv_rotorStressField_eq_zero_of_mem_rigidBodySubspace D copper steel p hu x]
+  refine ⟨fun x _ ↦ (contDiff_of_mem_rigidBodySubspace hu).differentiable (by simp) x,
+    fun x _ i j ↦ ?_, fun x _ ↦ ?_⟩
+  · have hzero : (fun y ↦ rotorStressField D copper steel p u y i j) = fun _ ↦ 0 :=
+      funext fun y ↦ by
+        simp [rotorStressField_eq_zero_of_mem_rigidBodySubspace D copper steel p hu y]
+    rw [hzero]; exact differentiableAt_const 0
+  · rw [zero_mul, zero_smul, zero_add,
+      tensorDiv_rotorStressField_eq_zero_of_mem_rigidBodySubspace D copper steel p hu x]
 
 /-- Every rigid-body mode $u \in \mathrm{RigidBodySubspace} \cap V$ is a weak eigenmode on $V$
 with $\Lambda = 0$, independently of `p`. -/
@@ -1377,20 +1465,16 @@ theorem concreteRotorDomain_omegaS_nonempty : concreteRotorDomain.omegaS.Nonempt
 theorem concreteRotorDomain_omegaR_nonempty : concreteRotorDomain.omegaR.Nonempty := by
   let x : Vec3 := WithLp.toLp 2 ![(3 / 2 : ℝ), 0, 0]
   have hr : cylRadius x = 3 / 2 := by
-    rw [cylRadius_def]
-    have hsq : x 0 ^ 2 + x 1 ^ 2 = (3 / 2 : ℝ) ^ 2 := by simp [x]
-    rw [hsq, Real.sqrt_sq (by norm_num)]
-  refine ⟨x, ?_⟩
-  simp only [Set.mem_ofPred_eq, concreteRotorDomain, hr, x]; norm_num
+    rw [cylRadius_def, show x 0 ^ 2 + x 1 ^ 2 = (3 / 2 : ℝ) ^ 2 by norm_num [x],
+      Real.sqrt_sq (by norm_num)]
+  refine ⟨x, ?_⟩; simp only [Set.mem_ofPred_eq, concreteRotorDomain, hr, x]; norm_num
 
 theorem concreteRotorDomain_omegaC_nonempty : concreteRotorDomain.omegaC.Nonempty := by
   let x : Vec3 := WithLp.toLp 2 ![(5 / 2 : ℝ), 0, 0]
   have hr : cylRadius x = 5 / 2 := by
-    rw [cylRadius_def]
-    have hsq : x 0 ^ 2 + x 1 ^ 2 = (5 / 2 : ℝ) ^ 2 := by simp [x]
-    rw [hsq, Real.sqrt_sq (by norm_num)]
-  refine ⟨x, ?_⟩
-  simp only [Set.mem_ofPred_eq, concreteRotorDomain, hr, x]; norm_num
+    rw [cylRadius_def, show x 0 ^ 2 + x 1 ^ 2 = (5 / 2 : ℝ) ^ 2 by norm_num [x],
+      Real.sqrt_sq (by norm_num)]
+  refine ⟨x, ?_⟩; simp only [Set.mem_ofPred_eq, concreteRotorDomain, hr, x]; norm_num
 
 /-- Strict positive definiteness of `rotorVoigtStiffness` at every point of `concreteRotorDomain`
 with `copperModuli`, `steelModuli`, and `groundTruthParams`. -/
@@ -1405,7 +1489,7 @@ theorem concreteRotorElasticBilin_self_nonneg (u : Vec3 → Vec3) :
     0 ≤ rotorElasticBilin concreteRotorDomain copperModuli steelModuli groundTruthParams u u :=
   rotorElasticBilin_self_nonneg concreteRotorDomain isWellPosed_copperModuli
     isWellPosed_steelModuli hasPositiveModuli_groundTruthParams
-    satisfiesPaperConstraint_groundTruthParams u
+    satisfiesStrictPaperConstraint_groundTruthParams u
 
 end ConcreteRotorInstance
 

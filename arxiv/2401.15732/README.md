@@ -1,5 +1,7 @@
 # An Advance in the Arithmetic of the Lie Groups as an Alternative to the Forms of the Campbell-Baker-Hausdorff-Dynkin Theorem (`arXiv:2401.15732v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of all definitions, operator transformation tables, main theorems,
 corollaries, twelve three-operator factorization orderings, and quantum spin-$1/2$ / $\mathfrak{so}(3)$
 models from Sunghyun Kim, Zhichen Liu, and Richard A. Klemm, *"An advance in the arithmetic of the

@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Naveen Gupta, Medha Sawhney, Arka Daw,
    Youzuo Lin, Anuj Karpatne, "A Unified Framework for Forward and Inverse Problems in
-   Subsurface Imaging using Latent Space Translations", arXiv:2410.11247 (v1),
-   https://arxiv.org/abs/2410.11247v1. Original paper copyright (c) 2025 the author(s), licensed
+   Subsurface Imaging using Latent Space Translations", arXiv:2410.11247 (v3),
+   https://arxiv.org/abs/2410.11247v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -57,16 +57,16 @@ bijective/homeomorphic latent space unification.
 
 ## Source correspondence
 
-* `arXiv:2410.11247v1`, Appendix A, Lemma 1 (Forward Latent Space
+* `arXiv:2410.11247v3`, Appendix A, Lemma 1 (Forward Latent Space
   Translation Assumption): `inducedForwardLatent`,
   `inducedForwardLatent_encode_eq_of_reconstruct_eq`, `exists_forward_latent_translation_exact`,
   `forwardOp_inducedForwardLatent_eq_of_exact`, and quantitative forward error/risk bounds.
-* `arXiv:2410.11247v1`, Appendix A, Lemma 2 (Inverse Latent Space
+* `arXiv:2410.11247v3`, Appendix A, Lemma 2 (Inverse Latent Space
   Translation Assumption): `inducedInverseLatent`,
   `inducedInverseLatent_encode_eq_of_reconstruct_eq`,
   `exists_inverse_latent_translation_of_bijective`,
   `inverseOp_inducedInverseLatent_eq_of_exact`, and quantitative inverse error/risk bounds.
-* `arXiv:2410.11247v1`, Section 3.4:
+* `arXiv:2410.11247v3`, Section 3.4:
   `inducedLatentEquiv`, `inducedLatentHomeomorph`, and `inducedLatentEquiv_unifies_gfi`.
 
 ## Formalization Notes

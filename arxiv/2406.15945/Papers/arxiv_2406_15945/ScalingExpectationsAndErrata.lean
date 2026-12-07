@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yumeng Zhang, Xiaodan Shao, Hongyu Li,
    Bruno Clerckx, Rui Zhang, "Full-Space Wireless Sensing Enabled by Multi-Sector Intelligent
-   Surfaces", arXiv:2406.15945 (v1), https://arxiv.org/abs/2406.15945. Original paper copyright
+   Surfaces", arXiv:2406.15945 (v2), https://arxiv.org/abs/2406.15945. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ public import Papers.arxiv_2406_15945.AntennaPatternsAndRates
 This module formalizes the $L = 4$ directive angular expectation `expectedRateSqL4Dir`, all
 Table I probing-power angular expectations (`expectedProbingPower*`) and Remark 4 comparisons for
 $L \in \{2, 3, 4\}$, and the formal Erratum 5 counterexamples separating the exact and leading-order
-scaling laws from printed exponent and expectation discrepancies in `arXiv:2406.15945v1`.
+scaling laws from printed exponent and expectation discrepancies in `arXiv:2406.15945v2`.
 
 ## Main declarations
 
@@ -53,13 +53,13 @@ scaling laws from printed exponent and expectation discrepancies in `arXiv:2406.
 
 ## Formalization Notes
 
-* In Section III.B `\label{eq_L_4_r}` (arXiv:2406.15945v1, line 422), the $L = 4$ squared angle
+* In Section III.B `\label{eq_L_4_r}` (arXiv:2406.15945v2, line 422), the $L = 4$ squared angle
   rate prints exponent $N^2$ instead of $N^3$, whereas `\label{eq_rate_insight2}` (line 378),
   Table I `\label{tab2}` (lines 484–486), and Appendix A.5 `\label{eq_app_rate_L4N_scaling}`
   (line 817) all scale as $N^3$. `angleRateSqLeadL4_ne_printedN2_counterexample` proves at
   $N = 8$ ($M = 2$), $\theta = \pi / 2$ with `isoGainLocal` that both `angleRateSqLead` and
   `angleRateSqExact` disagree with the printed $N^2$ expression.
-* In Section III.C Table I `\label{tab2}` (arXiv:2406.15945v1, lines 471–486), the $e(\theta)$ and
+* In Section III.C Table I `\label{tab2}` (arXiv:2406.15945v2, lines 471–486), the $e(\theta)$ and
   $\mathbb{E}_\theta\{e(\theta)\}$ columns print $N^2$ instead of $N$ (verified against
   `probingPowerExact` at $L = 2$, $M = 2$, $N = 4$ in
   `probingPowerExact_L2_iso_ne_printedN2_counterexample`), and the $L = 3$ directive expectation

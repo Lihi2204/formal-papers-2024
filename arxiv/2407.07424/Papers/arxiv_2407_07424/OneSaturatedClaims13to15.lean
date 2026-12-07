@@ -14,20 +14,20 @@ module
 public import Papers.arxiv_2407_07424.OneSaturatedClaim12
 
 /-!
-# Bad Sets and Claims 1.3–1.5 (`\label{cl1.3}`–`\label{cl1.5}`) for `1`-Saturated Subcubic Graphs
+# Bad Sets and Claims 3–5 for `1`-Saturated Subcubic Graphs
 
-This module formalizes Section 2, Claims 1.3–1.5 (`\label{cl1.3}`–`\label{cl1.5}`) of Maidoun
+This module formalizes Section 2, Claims 3–5 of Maidoun
 Mortada and Olivier Togni, *Further Results and Questions on $S$-Packing Coloring of Subcubic
 Graphs* (`arXiv:2407.07424`, *Discrete Mathematics*, 2025): properties of bad sets `W` maximizing
 `γ(W)`, distance lower bounds (`dist > 3`) in `W`, and replacement of lonely weak bad `3`-vertices.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_07424
 
 open SimpleGraph
-/-! ### 5. Bad Sets, `γ(W)`, and Claims 1.3–1.5 (`\label{cl1.3}`–`\label{cl1.5}`) -/
+/-! ### 5. Bad Sets, `γ(W)`, and Claims 3–5 -/
 
 section BadSetsAndClaims13to15
 
@@ -74,7 +74,7 @@ private lemma badNbr_ne_of_isP12Vertex [Fintype V] {G : SimpleGraph V} {S : Fins
 /-- A *bad set* `W : Finset V` of `S` in `arXiv:2407.07424` Section 2: a subset of
 $\mathcal{P}_{1,2}$-vertices containing exactly one vertex from each maximal path of type
 $\mathcal{P}_1$ or $\mathcal{P}_2$ in $G[\overline{S}]$. -/
-def IsBadSet [Fintype V] (G : SimpleGraph V) (S W : Finset V) : Prop :=
+@[expose] def IsBadSet [Fintype V] (G : SimpleGraph V) (S W : Finset V) : Prop :=
   (∀ u ∈ W, IsP12Vertex G S u) ∧
     ∀ u : V, IsP12Vertex G S u → (u ∈ W ↔ badNbr G S u ∉ W)
 
@@ -220,11 +220,11 @@ private lemma IsBadSet.swap [Fintype V] [DecidableEq V] {G : SimpleGraph V}
         · exact Or.inr ⟨hxu, hiff.mpr fun hx'W ↦ hnot (Or.inr ⟨hx'u, hx'W⟩)⟩
 
 /-- `u` is a *sib* of the bad set `W` if `u ∈ W` and `u` has a bad sibling in `W`. -/
-def IsSibIn [Fintype V] (G : SimpleGraph V) (S W : Finset V) (u : V) : Prop :=
+@[expose] def IsSibIn [Fintype V] (G : SimpleGraph V) (S W : Finset V) (u : V) : Prop :=
   u ∈ W ∧ ∃ v ∈ W, IsBadSibling G S u v
 
 /-- `u` is a *lonely vertex* of the bad set `W` if `u ∈ W` and `u` has no bad sibling in `W`. -/
-def IsLonelyIn [Fintype V] (G : SimpleGraph V) (S W : Finset V) (u : V) : Prop :=
+@[expose] def IsLonelyIn [Fintype V] (G : SimpleGraph V) (S W : Finset V) (u : V) : Prop :=
   u ∈ W ∧ ¬ ∃ v ∈ W, IsBadSibling G S u v
 
 /-- The parameter `γ(W)` counting the number of sibs of a bad set `W`. -/
@@ -572,7 +572,8 @@ theorem replaceLonelyThree_spec [Fintype V] {G : SimpleGraph V}
 whose lonely vertices are all `2`-vertices, `edist_G(u, v) > 3` whenever:
 1. `u` and `v` are non-sibling sibs of `B'` (`u ≠ v`),
 2. `u` and `v` are distinct mid bad `3`-vertices in `V \ S`, or
-3. `u` is a mid bad `3`-vertex in `V \ S` and `v` is a sib of `B'`. -/
+3. `u` is a mid bad `3`-vertex in `V \ S` and `v` is a `2`-sib of `B'` (for `3`-sibs, see
+   `errata_claim14_part3_counterexample` in `Witnesses.lean` and `README.md`). -/
 theorem claim14_dist_gt_three [Fintype V] {G : SimpleGraph V}
     [DecidableRel G.Adj] (hG : IsSaturatedSubcubic G 1) (hmin : ∀ v : V, 2 ≤ G.degree v)
     {S : Finset V} (hS : IsOptimalIndepSet G S) {B' : Finset V}

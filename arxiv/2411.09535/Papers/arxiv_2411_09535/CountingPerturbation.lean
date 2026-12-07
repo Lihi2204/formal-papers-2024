@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nataliya A. Balabanova, Manh Hong Duong,
    Christian Hilbe, "Adaptive dynamics of direct reciprocity with N rounds of memory",
-   arXiv:2411.09535 (v1), https://arxiv.org/abs/2411.09535v1. Original paper copyright (c) 2024
+   arXiv:2411.09535 (v2), https://arxiv.org/abs/2411.09535v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ import Mathlib.Topology.MetricSpace.Lipschitz
 # Counting-Strategy Perturbation Dynamics and Appendix (A.4) (Section 4.2.3)
 
 Formalizes the three-dimensional counting-strategy analysis of Section 4.2.3 (`main.tex:1568-1617`)
-and Appendix (A.4) (`main.tex:2085-2095`) of `arXiv:2411.09535v1` under standard Lean axioms:
+and Appendix (A.4) (`main.tex:2085-2095`) of `arXiv:2411.09535v2` under standard Lean axioms:
 
 * **Counting cubes, tube domain, and Eq. (A.4)**: `closedCountingCube`, `openCountingCube`,
   `countingTubeDomain`, `memory1ToCounting`, `countingDenomFactor`, the SOS lower bound

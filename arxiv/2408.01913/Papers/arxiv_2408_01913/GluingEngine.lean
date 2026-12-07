@@ -6,7 +6,7 @@ public import Papers.arxiv_2408_01913.OperatorBridge
 # Local-Patch Row-Gluing Operators and Full-Cover Estimates
 
 This module formalizes the local-patch `K` & `L` row-gluing engine underlying the multiscale
-Green's function estimates of `arXiv:2408.01913v1`:
+Green's function estimates of `arXiv:2408.01913v2`:
 
 Given a finite lattice subset `X ⊆ ℤ^d`, a row subset `G ⊆ X`, and a family of invertible local
 patches `U l ⊆ X` (`l ∈ G`), the row-glued operators `gluingLOp G U T` (`L`) and
@@ -34,14 +34,14 @@ and independent of scale `s`, `ε`, `θ`, and `E`.
 
 ## Source correspondence
 
-Corresponds to `ShiWen-manuscript.tex` (`arXiv:2408.01913v1`), Section 4.2 Step 2 & Step 3
+Corresponds to `ShiWen-manuscript.tex` (`arXiv:2408.01913v2`), Section 4.2 Step 2 & Step 3
 (`\eqref{eq1}`, `\eqref{eq3}`, Theorem `\label{1g}`, lines 1200–1598), Section 4.3 Step 2 & Step 3
 (`\eqref{eql1}`, Theorem `\label{s+1gt}`, lines 2295–2672), and Section 7 (the local-patch `K` &
 `L` gluing estimate `\eqref{et-1}` on `\tilde{\Lambda}_N''`, lines 2947–3017).
 
 ## Formalization notes
 
-Line 1541 of `ShiWen-manuscript.tex` (`arXiv:2408.01913v1`) writes `‖l - l'‖ ≥ ζ₁ / 2` before
+Line 1541 of `ShiWen-manuscript.tex` (`arXiv:2408.01913v2`) writes `‖l - l'‖ ≥ ζ₁ / 2` before
 immediately applying `ζ̃₁^{-α₁ + α₀}` on line 1543, matching the intended `ζ̃_t / 2` on line 2413;
 parameterizing Case B by a general inner separation `r_in ≥ 0` handles all scales uniformly.
 -/

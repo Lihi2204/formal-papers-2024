@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhengtang Tan, Shouchuan Zhang,
-   "Classification of quasi-affine Generalized Dynkin Diagrams with Rank $3$ and Rank $2$",
+   "Classification of quasi-affine Generalized Dynkin Diagrams with Rank 3 and Rank 2",
    arXiv:2406.12867 (v1), https://arxiv.org/abs/2406.12867. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -13,20 +13,20 @@ public import PaperLib.RepresentationTheory.NicholsAlgebra.ClassicalSubdiagrams
 public import Papers.arxiv_2406_12867.Prelims
 
 /-!
-# Section 1: Properties about Arithmetic GDD (`arXiv:2406.12867`)
+# Section 2: Properties about Arithmetic GDD (`arXiv:2406.12867`)
 
-Formalizes 100% of Section 1 (`Properties about arithmetic GDD`, `main.tex` L191–433) of Zhengtang
-Tan and Shouchuan Zhang, *"Classification of quasi-affine Generalized Dynkin Diagrams with Rank $3$
-and Rank $2$"* (`arXiv:2406.12867v1`):
+Formalizes 100% of Section 2 (`Properties about arithmetic GDD`, `main.tex` L191–433) of Zhengtang
+Tan and Shouchuan Zhang, *"Classification of quasi-affine Generalized Dynkin Diagrams with Rank 3
+and Rank 2"* (`arXiv:2406.12867v1`):
 
-* **Lemma 1.1 (`\label{mainlemma}`, `main.tex` L195–413)**: a generalized Dynkin diagram `D` of
+* **Lemma 2.1 (`main.tex` L195–413)**: a generalized Dynkin diagram `D` of
   rank `n` is a classical GDD (`IsClassicalGDD D`, defined directly from connected induced
   sub-diagrams of Rows 1–10 of Heckenberger's Table C) if and only if `D` belongs to one of
   Classical Types 1–7 (`IsClassicalType1To7GDD D`), proved under standard Lean axioms alone (`0`
   megatheorems).
 * **Individual Table C embeddings (`main.tex` L418–432)**: explicit sufficiency theorems
   `IsClassicalType1GDD.isClassicalGDD` through `IsClassicalType7GDD.isClassicalGDD` matching each
-  case in the proof of Lemma 1.1.
+  case in the proof of Lemma 2.1.
 * **Structural & arithmetic corollaries**: connectedness (`IsClassicalType1To7GDD.isConnected`),
   closure of `IsClassicalGDD` and `IsClassicalType1To7GDD` under connected induced sub-diagrams and
   connected single-vertex deletion (`main.tex` L164–165, L414), characterization of exceptional
@@ -48,7 +48,7 @@ namespace Papers.arxiv_2406_12867
 
 /-! ### 1. Individual Table C sufficiency theorems for Classical Types 1–7 (`main.tex` L418–432) -/
 
-/-- **Lemma 1.1 Sufficiency — Type 1 (`main.tex` L202–227, L418–419)**: every rank-`n` GDD (`n ≥ 2`)
+/-- **Lemma 2.1 Sufficiency — Type 1 (`main.tex` L202–227, L418–419)**: every rank-`n` GDD (`n ≥ 2`)
 of Classical Type 1 (`C_{n-1, q, S} —(q⁻²)— [q^2]`, `q^2 ≠ 1`) is a classical GDD via Row 7,
 Row 9(1, 2), and Row 10(1) of Heckenberger's Table C. -/
 theorem IsClassicalType1GDD.isClassicalGDD {K : Type*} [CommRing K] [IsDomain K] {n : ℕ}
@@ -57,7 +57,7 @@ theorem IsClassicalType1GDD.isClassicalGDD {K : Type*} [CommRing K] [IsDomain K]
   rw [isClassicalGDD_iff]
   exact (isClassicalType1To7_iff.mpr (Or.inl h)).isHeckenbergerClassical
 
-/-- **Lemma 1.1 Sufficiency — Type 2 (`main.tex` L233–257, L421)**: every rank-`n` GDD (`n ≥ 2`) of
+/-- **Lemma 2.1 Sufficiency — Type 2 (`main.tex` L233–257, L421)**: every rank-`n` GDD (`n ≥ 2`) of
 Classical Type 2 (`C_{n-1, q^2, S} —(q⁻²)— [q]`, `q^2 ≠ 1`) is a classical GDD via Row 3 and
 Row 4(1) of Heckenberger's Table C. -/
 theorem IsClassicalType2GDD.isClassicalGDD {K : Type*} [CommRing K] [IsDomain K] {n : ℕ}
@@ -66,7 +66,7 @@ theorem IsClassicalType2GDD.isClassicalGDD {K : Type*} [CommRing K] [IsDomain K]
   rw [isClassicalGDD_iff]
   exact (isClassicalType1To7_iff.mpr (Or.inr (Or.inl h))).isHeckenbergerClassical
 
-/-- **Lemma 1.1 Sufficiency — Type 3 (`main.tex` L265–290, L423)**: every rank-`n` GDD (`n ≥ 2`) of
+/-- **Lemma 2.1 Sufficiency — Type 3 (`main.tex` L265–290, L423)**: every rank-`n` GDD (`n ≥ 2`) of
 Classical Type 3 (`C_{n-1, q⁻², S} —(q^2)— [-q⁻¹]`, `q^2 ≠ 1`) is a classical GDD via Row 4(2)
 (when `q^4 ≠ 1`) and Row 3 (when `q^4 = 1`) of Heckenberger's Table C. -/
 theorem IsClassicalType3GDD.isClassicalGDD {K : Type*} [CommRing K] [IsDomain K] {n : ℕ}
@@ -75,7 +75,7 @@ theorem IsClassicalType3GDD.isClassicalGDD {K : Type*} [CommRing K] [IsDomain K]
   rw [isClassicalGDD_iff]
   exact (isClassicalType1To7_iff.mpr (Or.inr (Or.inr (Or.inl h)))).isHeckenbergerClassical
 
-/-- **Lemma 1.1 Sufficiency — Type 4 (`main.tex` L297–323, L426)**: every rank-`n` GDD (`n ≥ 2`) of
+/-- **Lemma 2.1 Sufficiency — Type 4 (`main.tex` L297–323, L426)**: every rank-`n` GDD (`n ≥ 2`) of
 Classical Type 4 (`C_{n-1, -q⁻¹, S} —(-q)— [q]`, `q ∈ R_3`) is a classical GDD via Rows 5–6 of
 Heckenberger's Table C. -/
 theorem IsClassicalType4GDD.isClassicalGDD {K : Type*} [CommRing K] [IsDomain K] {n : ℕ}
@@ -85,7 +85,7 @@ theorem IsClassicalType4GDD.isClassicalGDD {K : Type*} [CommRing K] [IsDomain K]
   exact (isClassicalType1To7_iff.mpr
     (Or.inr (Or.inr (Or.inr (Or.inl h))))).isHeckenbergerClassical
 
-/-- **Lemma 1.1 Sufficiency — Type 5 (`main.tex` L331–355, L430)**: every rank-`n` GDD (`n ≥ 3`) of
+/-- **Lemma 2.1 Sufficiency — Type 5 (`main.tex` L331–355, L430)**: every rank-`n` GDD (`n ≥ 3`) of
 Classical Type 5 (`C_{n-2, q, S}` with fork `(q⁻¹, q⁻¹, [q], [q], 1)`, `q ≠ 1`) is a classical GDD
 via Row 8(1) and Row 10(3) of Heckenberger's Table C. -/
 theorem IsClassicalType5GDD.isClassicalGDD {K : Type*} [CommRing K] [IsDomain K] {n : ℕ}
@@ -95,7 +95,7 @@ theorem IsClassicalType5GDD.isClassicalGDD {K : Type*} [CommRing K] [IsDomain K]
   exact (isClassicalType1To7_iff.mpr
     (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h)))))).isHeckenbergerClassical
 
-/-- **Lemma 1.1 Sufficiency — Type 6 (`main.tex` L363–397, L432)**: every rank-`n` GDD (`n ≥ 3`) of
+/-- **Lemma 2.1 Sufficiency — Type 6 (`main.tex` L363–397, L432)**: every rank-`n` GDD (`n ≥ 3`) of
 Classical Type 6 (`C_{n-2, q, S}` with fork `(q⁻¹, q⁻¹, [-1], [-1], q^2)`, `q^2 ≠ 1`) is a
 classical GDD via Row 9(3) and Row 10(2) of Heckenberger's Table C. -/
 theorem IsClassicalType6GDD.isClassicalGDD {K : Type*} [CommRing K] [IsDomain K] {n : ℕ}
@@ -105,7 +105,7 @@ theorem IsClassicalType6GDD.isClassicalGDD {K : Type*} [CommRing K] [IsDomain K]
   exact (isClassicalType1To7_iff.mpr
     (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h))))))).isHeckenbergerClassical
 
-/-- **Lemma 1.1 Sufficiency — Type 7 (`main.tex` L405–407)**: every rank-`n` GDD (`n ≥ 1`) of
+/-- **Lemma 2.1 Sufficiency — Type 7 (`main.tex` L405–407)**: every rank-`n` GDD (`n ≥ 1`) of
 Classical Type 7 (`C_{n, q⁻¹, S}`, `q ≠ 1`) is a classical GDD via Rows 1–2 of Heckenberger's
 Table C. -/
 theorem IsClassicalType7GDD.isClassicalGDD {K : Type*} [CommRing K] [IsDomain K] {n : ℕ}
@@ -115,9 +115,9 @@ theorem IsClassicalType7GDD.isClassicalGDD {K : Type*} [CommRing K] [IsDomain K]
   exact (isClassicalType1To7_iff.mpr
     (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr h))))))).isHeckenbergerClassical
 
-/-! ### 2. Lemma 1.1 (`\label{mainlemma}`, `main.tex` L195–433) and Section 1 consequences -/
+/-! ### 2. Lemma 2.1 (`main.tex` L195–433) and Section 2 consequences -/
 
-/-- **Lemma 1.1 (`\label{mainlemma}`, `main.tex` L195–413)**: over an integral domain `K` (in
+/-- **Lemma 2.1 (`main.tex` L195–413)**: over an integral domain `K` (in
 particular any field `K`), a generalized Dynkin diagram `D : GDD n K` is a classical GDD
 (`IsClassicalGDD D`, i.e., connected and isomorphic to an induced sub-GDD of Rows 1–10 of
 Heckenberger's Table C) if and only if `D` belongs to one of Classical Types 1–7
@@ -168,7 +168,7 @@ theorem isExceptionalGDD_iff_not_isClassicalType1To7GDD {K : Type*} [CommRing K]
     IsExceptionalGDD D ↔ D.IsConnected ∧ ¬ IsClassicalType1To7GDD D := by
   rw [isExceptionalGDD_iff, isClassicalGDD_iff_isClassicalType1To7GDD]
 
-/-- **Arithmeticity of Classical Types 1–7 (`main.tex` Section 1)**: over a field `K` of
+/-- **Arithmeticity of Classical Types 1–7 (`main.tex` Section 2)**: over a field `K` of
 characteristic zero, every GDD belonging to Classical Types 1–7 is an arithmetic GDD. -/
 theorem IsClassicalType1To7GDD.isArithmeticGDD {K : Type*} [Field K] [CharZero K] {n : ℕ}
     {D : GDD n K} (h : IsClassicalType1To7GDD D) : IsArithmeticGDD D :=
@@ -181,7 +181,7 @@ theorem IsClassicalGDD.vertexLabel_ne_one {K : Type*} [Field K] [CharZero K] {n 
   rw [isClassicalGDD_iff] at hcl
   exact hcl.vertexLabel_ne_one i
 
-/-! ### 3. Sharpness of `q ∈ R_3` (`q ≠ 1`) in Classical Type 4 & Section 1 witness -/
+/-! ### 3. Sharpness of `q ∈ R_3` (`q ≠ 1`) in Classical Type 4 & Section 2 witness -/
 
 /-- **Sharpness of `q ≠ 1` (`q ∈ R_3`, `main.tex` L183) in Classical Type 4 (`main.tex` L320)**:
 over any field `K` of characteristic zero and any `n ≥ 2`, specializing the Type 4 formula
@@ -207,7 +207,7 @@ theorem not_isClassicalGDD_type4_at_one {K : Type*} [Field K] [CharZero K] {n : 
   · rw [isArithmeticGDD_iff]
     exact not_isArithmetic_of_vertexLabel_eq_one hv_last
 
-/-- **Unconditional Section 1 Non-Vacuity Witness** (proved under standard Lean axioms alone, `0`
+/-- **Unconditional Section 2 Non-Vacuity Witness** (proved under standard Lean axioms alone, `0`
 megatheorems): over `ℚ` with `u = 2`, concrete diagrams in Classical Types 1, 2, 3, 5, 6, and 7 are
 simultaneously connected and classical GDDs (`IsClassicalGDD`), while `mkGDD2 2 2 2` is connected
 and exceptional (`IsExceptionalGDD`). -/

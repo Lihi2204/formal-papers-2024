@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Robert Christian Subroto, "Wedderburn decomposition of commutative semisimple group algebras using
-the Combinatorial Nullstellensatz", arXiv:2406.11436 (v1), https://arxiv.org/abs/2406.11436.
+the Combinatorial Nullstellensatz", arXiv:2406.11436 (v2), https://arxiv.org/abs/2406.11436.
 Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -47,7 +47,7 @@ circulant rings, and Maschke's semisimplicity criterion for circulant rings over
 
 ## Source correspondence
 
-- `CiA_paper4_v1.tex` (`arXiv:2406.11436v1`, lines 339–440):
+- `CiA_paper4_v1.tex` (`arXiv:2406.11436v2`, lines 339–440):
   - Section 2.1 (Proposition 2.2, lines 339–350):
     `standardRepresentatives`, `standardRepresentatives_def`,
     `mem_standardRepresentatives_iff`, `CirculantRing.bijOn_mk_standardRepresentatives`,
@@ -70,13 +70,13 @@ circulant rings, and Maschke's semisimplicity criterion for circulant rings over
 ## Formalization Notes
 
 - Formalization note on Theorem 2.4 (`\label{Thm-FundThmGroup}`, `CiA_paper4_v1.tex` lines
-  409–416, `arXiv:2406.11436v1`): the invariant-factor uniqueness statement omits the standard
+  409–416, `arXiv:2406.11436v2`): the invariant-factor uniqueness statement omits the standard
   condition $m_i > 1$ (without which prepending $1$ produces distinct divisibility chains such as
   $[2]$ and $[1, 2]$ for $\mathbb{Z}/2\mathbb{Z}$; see
   `not_existsUnique_dvd_chain_without_one_lt`). In `existsUnique_invariantFactorTuple`, the
   standard condition `∀ x ∈ m, 1 < x` is included, with the empty list representing trivial groups.
 - Formalization note on Lemma 3.1 (`\label{LEMMA:semisimple_condition}`, `CiA_paper4_v1.tex` lines
-  430–440, `arXiv:2406.11436v1`): in characteristic $p = 0$, literal integer coprimality
+  430–440, `arXiv:2406.11436v2`): in characteristic $p = 0$, literal integer coprimality
   $\gcd(m_i, 0) = 1$ holds only for $m_i = 1$, whereas $\mathcal{C}_{\vec{m}/k}$ is semisimple for
   all positive $m_i$ in characteristic $0$ (see `CirculantRing.isSemisimpleRing_rat_two`). All
   three standard formulations are provided: invertibility `(m i : k) ≠ 0`

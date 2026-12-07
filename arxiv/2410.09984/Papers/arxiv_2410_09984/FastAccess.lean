@@ -2,7 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Itzhaki, "Asymptotically Optimal
-   Representation of Palindromic Structure", arXiv:2410.09984, https://arxiv.org/abs/2410.09984.
+   Representation of Palindromic Structure", arXiv:2410.09984v3,
+   https://arxiv.org/abs/2410.09984v3.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,10 +24,11 @@ import Mathlib.Tactic.Ring
 
 This module proves **Corollary 5.9** and the **Main Theorem** (`main.tex:533, 625-637`) of
 Michael Itzhaki, *"Asymptotically Optimal Representation of Palindromic Structure"*
-(`arXiv:2410.09984`): for every string `w` of length `n` over an arbitrary alphabet with decidable
-equality, the entire Manacher array (all `2 * n + 1` maximal palindrome radii and lengths) can be
-represented in `O(n)` bits (`≤ 644 * n + 108` bits) with exact random access in `O(log* n)` worst-
-case lookups (`≤ 2 * Nat.logStar (2 * n + 1) + 10`).
+(`arXiv:2410.09984v3`): for every string `w` of length `n` over an arbitrary alphabet with
+decidable equality, the entire Manacher array (all `2 * n + 1` maximal palindrome radii and
+lengths) can be represented in `O(n)` bits (`≤ 896 * n + 254` bits, including all scalar headers,
+level/scale pointers, and ragged-array offsets) with exact random access in `O(log* n)` worst-case
+lookups (`≤ 2 * Nat.logStar (2 * n + 1) + 12`).
 
 ## Architecture
 
@@ -40,15 +42,15 @@ Each center `c ≤ 2 * n` is classified by `d = periodicMinPeriod w c`:
   - A `RankSelect` bit-vector of length `n / D + 1` marks each scale-`b` run at block
     `u₀ = L / D + 4`. By `distinct_maximalRuns_overlap_lt`, distinct scale-`b` runs overlap in
     `< 4 * D` positions, so their markers are separated by `≥ 12` blocks and `pred1 ((c / 2) / D)`
-    recovers `(u₀, r)` unconditionally in `≤ 6` lookups.
+    recovers `(u₀, r)` unconditionally in `≤ 8` lookups.
   - A compact array `remainders` stores `(L % D, (R - L) % D)` (`2 * b` bits per run) at rank `r`.
   - A `CFArray` (`shift = 1`) stores the block-length quotient `(R - L) / D` at `u₀` (which is
     `CFSeparated 2` because `(R₁ - L₁) / D ≤ (u₀(L₂) - u₀(L₁)) + 4 ≤ 2 * (u₀(L₂) - u₀(L₁))`).
   - Reconstructing `L = (u₀ - 4) * D + remL` and `R = L + q * D + remLen` yields
     `maxPalLen w c = min (c - 2 * L) (2 * R - c)` via `periodic_maxPalindrome_length_eq`.
 
-Summing the `O(n / 2^b + (n / 2^b) * b)` bit cost over all scales `b ≤ log₂(n / 16)` gives
-`≤ 524 * n` bits across all scales and `≤ 644 * n + 108` bits overall.
+Summing the `O(n / 2^b + (n / 2^b) * b)` bit cost plus `O((log n)^2)` scale headers/pointers
+over all scales `b ≤ log₂(n / 16)` gives `≤ 896 * n + 254` bits overall.
 
 ## Main definitions
 
@@ -67,7 +69,7 @@ Summing the `O(n / 2^b + (n / 2^b) * b)` bit cost over all scales `b ≤ log₂(
   `Cslib.Algorithms.Lean.Palindrome.manacher`.
 * `Papers.arxiv_2410_09984.CompressedManacher.querySteps_le`: worst-case `O(log* n)` lookups.
 * `Papers.arxiv_2410_09984.CompressedManacher.bitSize_le`: unconditional `O(n)` bit space
-  (`≤ 644 * w.length + 108`).
+  (`≤ 896 * w.length + 254`).
 * `Papers.arxiv_2410_09984.compressedManacher_main_theorem`: bundled Main Theorem & Corollary 5.9
   (`main.tex:533, 625-637`).
 * `Papers.arxiv_2410_09984.compressedManacher_nonPeriodic_witness`,
@@ -227,10 +229,12 @@ def ScaleTable.build [DecidableEq α] (w : List α) (b : ℕ) : ScaleTable :=
   { scale := b, blockStep := D, len := nb, rs := RankSelect.build bv, remainders := rems,
     cfRunLen := CFArray.build nb 1 nb (scaleQArr w b) }
 
-/-- Bit-space size of a `ScaleTable`: `RankSelect` + `CFArray` + `2 * b` bits per stored run
-remainder pair `(L % 2^b, (R - L) % 2^b)`. -/
+/-- Bit-space size of a `ScaleTable`: `6` scalar/field headers (`scale`, `blockStep`, `len`,
+and pointers to `rs`, `remainders`, `cfRunLen`) + `RankSelect` + `CFArray` + `2 * b` bits per
+stored run remainder pair `(L % 2^b, (R - L) % 2^b)`. -/
 def ScaleTable.bitSize (st : ScaleTable) : ℕ :=
-  st.rs.bitSize + st.cfRunLen.bitSize + st.remainders.size * (2 * st.scale)
+  6 * Nat.clog 2 (st.len + st.blockStep + st.scale + 2) +
+    st.rs.bitSize + st.cfRunLen.bitSize + st.remainders.size * (2 * st.scale)
 
 /-- **Compressed Manacher Representation** (Corollary 5.9 & Main Theorem, `main.tex:533, 625-637`):
 stores the entire Manacher array of `w` in `O(n)` bits with `O(log* n)` random access. -/
@@ -295,9 +299,12 @@ def CompressedManacher.querySteps (cm : CompressedManacher) (c : ℕ) : ℕ :=
       | none => s0 + 1 + sPred
       | some (u₀, _) => s0 + 1 + sPred + 1 + st.cfRunLen.findSteps u₀
 
-/-- Exact total bit-space size of `CompressedManacher`. -/
+/-- Exact total bit-space size of `CompressedManacher`, including `O(1)` top-level headers/pointers
+(`strLen`, `cfDirect`, `cfPeriod`, `scales`), `O((log n)^2)` per-scale table pointers, both
+`CFArray`s, and all `ScaleTable`s. -/
 def CompressedManacher.bitSize (cm : CompressedManacher) : ℕ :=
-  cm.cfDirect.bitSize + cm.cfPeriod.bitSize +
+  (4 + cm.scales.size) * Nat.clog 2 (cm.strLen + 2) +
+    cm.cfDirect.bitSize + cm.cfPeriod.bitSize +
     cm.scales.foldl (fun acc st ↦ acc + st.bitSize) 0
 
 /-! ## Geometric invariants of scale-`b` maximal runs -/
@@ -682,10 +689,10 @@ theorem CompressedManacher.query_manacher_eq [DecidableEq α] (w : Array α) {c 
   exact CompressedManacher.query_eq_radius w.toList hc'
 
 /-- **Worst-case `O(log* n)` access time** (`main.tex:533, 625-637`): every center `c ≤ 2 * n` is
-answered in at most `2 * Nat.logStar (2 * n + 1) + 10` lookups. -/
+answered in at most `2 * Nat.logStar (2 * n + 1) + 12` lookups. -/
 theorem CompressedManacher.querySteps_le [DecidableEq α] (w : List α) {c : ℕ}
     (hc : c ≤ 2 * w.length) :
-    (CompressedManacher.build w).querySteps c ≤ 2 * Nat.logStar (2 * w.length + 1) + 10 := by
+    (CompressedManacher.build w).querySteps c ≤ 2 * Nat.logStar (2 * w.length + 1) + 12 := by
   have hfindP : (CFArray.build (2 * w.length + 1) 0 w.length (periodicMinPeriod w)).find c =
       periodicMinPeriod w c :=
     CFArray.find_eq (shift := 0) (periodArray_cfSeparated w)
@@ -733,7 +740,7 @@ theorem CompressedManacher.querySteps_le [DecidableEq α] (w : List α) {c : ℕ
     rw [hget_scale]
     dsimp only
     have hsPred :
-        (ScaleTable.build w b).rs.pred1Steps ((c / 2) / (ScaleTable.build w b).blockStep) ≤ 6 :=
+        (ScaleTable.build w b).rs.pred1Steps ((c / 2) / (ScaleTable.build w b).blockStep) ≤ 8 :=
       RankSelect.pred1Steps_le _ _
     set L := maximalRunLeft w d (maxPalLeft w c) (maxPalRight w c)
     set R := maximalRunRight w d (maxPalLeft w c) (maxPalRight w c)
@@ -760,15 +767,60 @@ theorem CompressedManacher.querySteps_le [DecidableEq α] (w : List α) {c : ℕ
       omega
     omega
 
+private theorem sq_add_two_le_five_mul_two_pow_aux (k : ℕ) :
+    (k + 2) ^ 2 ≤ 5 * 2 ^ k := by
+  induction k with
+  | zero => decide
+  | succ k ih =>
+    rcases k with _ | _ | k
+    · decide
+    · decide
+    · have hpow : 5 * 2 ^ (k + 1 + 1 + 1) = 2 * (5 * 2 ^ (k + 1 + 1)) := by
+        rw [Nat.pow_succ]; ring
+      have hsq : (k + 1 + 1 + 1 + 2) ^ 2 ≤ 2 * (k + 1 + 1 + 2) ^ 2 := by
+        have h1 : (k + 1 + 1 + 1 + 2) ^ 2 = k * k + 10 * k + 25 := by ring
+        have h2 : (k + 1 + 1 + 2) ^ 2 = k * k + 8 * k + 16 := by ring
+        omega
+      omega
+
+private theorem log_add_two_sq_le_aux (m : ℕ) : (Nat.log 2 m + 2) ^ 2 ≤ 5 * m + 4 := by
+  by_cases hm : m = 0
+  · subst hm; decide
+  · have hpow : 2 ^ Nat.log 2 m ≤ m := Nat.pow_log_le_self 2 hm
+    have h1 := sq_add_two_le_five_mul_two_pow_aux (Nat.log 2 m)
+    omega
+
+private theorem clog_add_two_le_aux (m : ℕ) : Nat.clog 2 (m + 2) ≤ Nat.log 2 m + 2 := by
+  rw [Nat.clog_le_iff_le_pow Nat.one_lt_two]
+  have hlt := Nat.lt_pow_succ_log_self Nat.one_lt_two m
+  have hpow : 2 ≤ 2 ^ (Nat.log 2 m + 1) := by
+    rw [Nat.pow_succ]
+    have := Nat.one_le_two_pow (n := Nat.log 2 m)
+    omega
+  rw [Nat.pow_succ]
+  omega
+
 private theorem scaleTable_bitSize_le [DecidableEq α] (w : List α) {b : ℕ}
     (hb : 16 * 2 ^ b ≤ w.length) :
     (ScaleTable.build w b).bitSize ≤
-      258 * (w.length / 2 ^ b) + 4 * ((w.length / 2 ^ b) * b) := by
+      309 * (w.length / 2 ^ b) + 4 * ((w.length / 2 ^ b) * b) + 6 * (Nat.log 2 w.length + 3) := by
   have hD_pos : 0 < 2 ^ b := Nat.pow_pos Nat.two_pos
   have hdiv_pos : 1 ≤ w.length / 2 ^ b := (Nat.le_div_iff_mul_le hD_pos).mpr (by omega)
   have hnb_le : w.length / 2 ^ b + 1 ≤ 2 * (w.length / 2 ^ b) := by omega
   rw [ScaleTable.bitSize]
   dsimp only [ScaleTable.build]
+  have hhdr : Nat.clog 2 ((w.length / 2 ^ b + 1) + 2 ^ b + b + 2) ≤ Nat.log 2 w.length + 3 := by
+    have hle1 : w.length / 2 ^ b ≤ w.length := Nat.div_le_self w.length (2 ^ b)
+    have hle2 : b < 2 ^ b := Nat.lt_two_pow_self
+    have hsum : w.length / 2 ^ b + 1 + 2 ^ b + b + 2 ≤ 4 * (w.length + 1) := by omega
+    have hclog_mono : Nat.clog 2 (w.length / 2 ^ b + 1 + 2 ^ b + b + 2) ≤
+        Nat.clog 2 (4 * (w.length + 1)) := Nat.clog_mono_right 2 hsum
+    have hpow : 4 * (w.length + 1) ≤ 2 ^ (Nat.log 2 w.length + 3) := by
+      have hlt := Nat.lt_pow_succ_log_self Nat.one_lt_two w.length
+      rw [Nat.pow_succ] at hlt
+      rw [Nat.pow_add, show (2 : ℕ) ^ 3 = 8 by decide]
+      omega
+    exact hclog_mono.trans ((Nat.clog_le_iff_le_pow Nat.one_lt_two).mpr hpow)
   have hrs : (RankSelect.build (scaleBitVec w b)).bitSize ≤ 64 * (w.length / 2 ^ b + 1) + 64 := by
     have h := RankSelect.bitSize_le (scaleBitVec w b)
     have hsz : (scaleBitVec w b).size = w.length / 2 ^ b + 1 := by
@@ -776,7 +828,7 @@ private theorem scaleTable_bitSize_le [DecidableEq α] (w : List α) {b : ℕ}
     omega
   have hcf :
       (CFArray.build (w.length / 2 ^ b + 1) 1 (w.length / 2 ^ b + 1) (scaleQArr w b)).bitSize ≤
-        28 * (w.length / 2 ^ b + 1) + 10 := by
+        48 * (w.length / 2 ^ b + 1) + 21 := by
     have h := CFArray.bitSize_linear_le (scaleQArr_cfSeparated w b)
       (fun i _ ↦ scaleQArr_le w b i) (by omega : w.length / 2 ^ b + 1 ≤ 2 * (w.length / 2 ^ b + 1))
     omega
@@ -799,27 +851,29 @@ private theorem scaleTable_bitSize_le [DecidableEq α] (w : List α) {b : ℕ}
   omega
 
 /-- **Linear `O(n)` bit-space bound** (`main.tex:533, 625-637`):
-`(CompressedManacher.build w).bitSize ≤ 644 * w.length + 108`. -/
+`(CompressedManacher.build w).bitSize ≤ 896 * w.length + 254`. -/
 theorem CompressedManacher.bitSize_le [DecidableEq α] (w : List α) :
-    (CompressedManacher.build w).bitSize ≤ 644 * w.length + 108 := by
+    (CompressedManacher.build w).bitSize ≤ 896 * w.length + 254 := by
   have hD_bits : (CFArray.build (2 * w.length + 1) 4 w.length (directLen w)).bitSize ≤
-      68 * w.length + 74 := by
+      108 * w.length + 120 := by
     have h := CFArray.bitSize_linear_le (shift := 4) (shortOrNonPeriodic_cfSeparated w)
       (fun _ hi ↦ directLen_le_length w hi) (by omega : w.length ≤ 2 * (2 * w.length + 1))
     omega
   have hP_bits : (CFArray.build (2 * w.length + 1) 0 w.length (periodicMinPeriod w)).bitSize ≤
-      52 * w.length + 34 := by
+      92 * w.length + 64 := by
     have h := CFArray.bitSize_linear_le (shift := 0) (periodArray_cfSeparated w)
       (fun _ hi ↦ periodicMinPeriod_le_length w hi) (by omega : w.length ≤ 2 * (2 * w.length + 1))
     omega
   let numScales := if w.length < 16 then 0 else Nat.log 2 (w.length / 16) + 1
   have hscales_bits :
       (Array.ofFn (fun b : Fin numScales ↦ ScaleTable.build w b.val)).foldl
-        (fun acc st ↦ acc + st.bitSize) 0 ≤ 524 * w.length := by
+        (fun acc st ↦ acc + st.bitSize) 0 ≤
+        626 * w.length + numScales * (6 * (Nat.log 2 w.length + 3)) := by
     rw [foldl_map_add_aux, Nat.zero_add]
     have hterm : ∀ i : Fin (Array.ofFn (fun b : Fin numScales ↦ ScaleTable.build w b.val)).size,
         (Array.ofFn (fun b : Fin numScales ↦ ScaleTable.build w b.val))[i].bitSize ≤
-          258 * (w.length / 2 ^ i.val) + 4 * ((w.length / 2 ^ i.val) * i.val) := by
+          309 * (w.length / 2 ^ i.val) + 4 * ((w.length / 2 ^ i.val) * i.val) +
+            6 * (Nat.log 2 w.length + 3) := by
       intro i
       simp only [Fin.getElem_fin, Array.getElem_ofFn]
       have hi_lt : i.val < numScales := by simpa only [Array.size_ofFn] using i.isLt
@@ -840,34 +894,73 @@ theorem CompressedManacher.bitSize_le [DecidableEq α] (w : List α) :
       ∑ i : Fin (Array.ofFn (fun b : Fin numScales ↦ ScaleTable.build w b.val)).size,
           (Array.ofFn (fun b : Fin numScales ↦ ScaleTable.build w b.val))[i].bitSize
         ≤ ∑ i : Fin (Array.ofFn (fun b : Fin numScales ↦ ScaleTable.build w b.val)).size,
-            (258 * (w.length / 2 ^ i.val) + 4 * ((w.length / 2 ^ i.val) * i.val)) :=
+            (309 * (w.length / 2 ^ i.val) + 4 * ((w.length / 2 ^ i.val) * i.val) +
+              6 * (Nat.log 2 w.length + 3)) :=
           Finset.sum_le_sum fun i _ ↦ hterm i
       _ = ∑ k ∈ Finset.range numScales,
-            (258 * (w.length / 2 ^ k) + 4 * ((w.length / 2 ^ k) * k)) := by
+            (309 * (w.length / 2 ^ k) + 4 * ((w.length / 2 ^ k) * k) +
+              6 * (Nat.log 2 w.length + 3)) := by
           rw [Fin.sum_univ_eq_sum_range
-            (fun k ↦ 258 * (w.length / 2 ^ k) + 4 * ((w.length / 2 ^ k) * k)), Array.size_ofFn]
-      _ = 258 * (∑ k ∈ Finset.range numScales, w.length / 2 ^ k) +
-          4 * (∑ k ∈ Finset.range numScales, (w.length / 2 ^ k) * k) := by
-          rw [Finset.sum_add_distrib, Finset.mul_sum, Finset.mul_sum]
-      _ ≤ 258 * (2 * w.length) + 4 * (2 * w.length) :=
-          Nat.add_le_add (Nat.mul_le_mul_left 258 (sum_div_two_pow_le_aux w.length numScales))
-            (Nat.mul_le_mul_left 4 (sum_div_two_pow_mul_le_aux w.length numScales))
-      _ = 524 * w.length := by ring
+            (fun k ↦ 309 * (w.length / 2 ^ k) + 4 * ((w.length / 2 ^ k) * k) +
+              6 * (Nat.log 2 w.length + 3)), Array.size_ofFn]
+      _ = 309 * (∑ k ∈ Finset.range numScales, w.length / 2 ^ k) +
+          4 * (∑ k ∈ Finset.range numScales, (w.length / 2 ^ k) * k) +
+          numScales * (6 * (Nat.log 2 w.length + 3)) := by
+          rw [Finset.sum_add_distrib, Finset.sum_add_distrib, Finset.mul_sum, Finset.mul_sum,
+            Finset.sum_const_nat (fun _ _ ↦ rfl), Finset.card_range]
+      _ ≤ 309 * (2 * w.length) + 4 * (2 * w.length) +
+            numScales * (6 * (Nat.log 2 w.length + 3)) :=
+          Nat.add_le_add_right (Nat.add_le_add
+            (Nat.mul_le_mul_left 309 (sum_div_two_pow_le_aux w.length numScales))
+            (Nat.mul_le_mul_left 4 (sum_div_two_pow_mul_le_aux w.length numScales))) _
+      _ = 626 * w.length + numScales * (6 * (Nat.log 2 w.length + 3)) := by ring
+  have hmeta_bits :
+      (4 + numScales) * Nat.clog 2 (w.length + 2) +
+        numScales * (6 * (Nat.log 2 w.length + 3)) ≤ 70 * w.length + 70 := by
+    have hcl : Nat.clog 2 (w.length + 2) ≤ Nat.log 2 w.length + 3 :=
+      (clog_add_two_le_aux w.length).trans (by omega)
+    have hlog2 : (Nat.log 2 w.length + 3) ^ 2 ≤ 10 * w.length + 10 := by
+      have h0 := log_add_two_sq_le_aux w.length
+      have hlog_self : Nat.log 2 w.length ≤ w.length := Nat.log_le_self 2 w.length
+      have hexp : (Nat.log 2 w.length + 3) ^ 2 =
+          (Nat.log 2 w.length + 2) ^ 2 + 2 * (Nat.log 2 w.length + 2) + 1 := by ring
+      omega
+    have hns : numScales ≤ Nat.log 2 w.length + 1 := by
+      dsimp only [numScales]
+      split_ifs
+      · omega
+      · have := Nat.log_mono_right (b := 2) (by omega : w.length / 16 ≤ w.length)
+        omega
+    calc
+      (4 + numScales) * Nat.clog 2 (w.length + 2) +
+          numScales * (6 * (Nat.log 2 w.length + 3))
+        ≤ (4 + numScales) * (Nat.log 2 w.length + 3) +
+            numScales * (6 * (Nat.log 2 w.length + 3)) :=
+          Nat.add_le_add_right (Nat.mul_le_mul_left _ hcl) _
+      _ = (7 * numScales + 4) * (Nat.log 2 w.length + 3) := by ring
+      _ ≤ (7 * (Nat.log 2 w.length + 1) + 4) * (Nat.log 2 w.length + 3) :=
+          Nat.mul_le_mul_right _ (by omega)
+      _ ≤ 7 * (Nat.log 2 w.length + 3) * (Nat.log 2 w.length + 3) :=
+          Nat.mul_le_mul_right _ (by omega)
+      _ = 7 * (Nat.log 2 w.length + 3) ^ 2 := by ring
+      _ ≤ 7 * (10 * w.length + 10) := Nat.mul_le_mul_left 7 hlog2
+      _ = 70 * w.length + 70 := by ring
   rw [CompressedManacher.bitSize]
   dsimp only [CompressedManacher.build]
-  dsimp only [numScales] at hscales_bits
+  rw [Array.size_ofFn] at hscales_bits ⊢
+  dsimp only [numScales] at hscales_bits hmeta_bits ⊢
   omega
 
 /-- **Main Theorem & Corollary 5.9** (`main.tex:533, 625-637`):
 every string `w : List α` of length `n` has a `CompressedManacher` representation occupying
-`≤ 644 * n + 108` bits (`O(n)` bits) that answers every maximal palindrome radius and length query
-`c ≤ 2 * n` exactly in `≤ 2 * Nat.logStar (2 * n + 1) + 10` lookups (`O(log* n)` time). -/
+`≤ 896 * n + 254` bits (`O(n)` bits) that answers every maximal palindrome radius and length query
+`c ≤ 2 * n` exactly in `≤ 2 * Nat.logStar (2 * n + 1) + 12` lookups (`O(log* n)` time). -/
 theorem compressedManacher_main_theorem [DecidableEq α] (w : List α) :
     let cm := CompressedManacher.build w
-    cm.bitSize ≤ 644 * w.length + 108 ∧
+    cm.bitSize ≤ 896 * w.length + 254 ∧
     (∀ c ≤ 2 * w.length, cm.queryLength c = maxPalLen w c) ∧
     (∀ c ≤ 2 * w.length, cm.query c = radius w c) ∧
-    (∀ c ≤ 2 * w.length, cm.querySteps c ≤ 2 * Nat.logStar (2 * w.length + 1) + 10) :=
+    (∀ c ≤ 2 * w.length, cm.querySteps c ≤ 2 * Nat.logStar (2 * w.length + 1) + 12) :=
   ⟨CompressedManacher.bitSize_le w,
    fun _ hc ↦ CompressedManacher.queryLength_eq w hc,
    fun _ hc ↦ CompressedManacher.query_eq_radius w hc,
@@ -880,7 +973,7 @@ on a non-trivial non-periodic ternary string `[0, 1, 2, 0, 2, 1]`. -/
 theorem compressedManacher_nonPeriodic_witness :
     let w : List (Fin 3) := [0, 1, 2, 0, 2, 1]
     (∀ c ≤ 2 * w.length, ¬ IsPeriodic (maxPalindrome w c)) ∧
-    (CompressedManacher.build w).bitSize ≤ 644 * w.length + 108 ∧
+    (CompressedManacher.build w).bitSize ≤ 896 * w.length + 254 ∧
     (CompressedManacher.build w).queryLength 7 = maxPalLen w 7 := by
   dsimp only
   let w : List (Fin 3) := [0, 1, 2, 0, 2, 1]
@@ -899,7 +992,7 @@ theorem compressedManacher_periodic_witness :
     periodicMinPeriod w 20 = 1 ∧
     (CompressedManacher.build w).queryLength 20 = 20 ∧
     (CompressedManacher.build w).queryLength 41 = 41 ∧
-    (CompressedManacher.build w).bitSize ≤ 644 * 41 + 108 := by
+    (CompressedManacher.build w).bitSize ≤ 896 * 41 + 254 := by
   dsimp only
   set w : List (Fin 2) := List.replicate 20 0 ++ [1] ++ List.replicate 20 0
   have hlen : w.length = 41 := by decide

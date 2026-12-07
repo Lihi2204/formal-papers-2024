@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jerzy Dydak, "Splitting of homotopy
-   idempotents revisited", arXiv:2408.02785 (v1), https://arxiv.org/abs/2408.02785v1. Original paper
+   idempotents revisited", arXiv:2408.02785 (v2), https://arxiv.org/abs/2408.02785v2. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Group
 
 This module formalizes Section 3 ("Algebraic aspects of idempotents", `main.tex` lines 236–338)
 and the free-group conjugation lemma in Section 5 (`main.tex` lines 447–478) of Jerzy Dydak,
-*Splitting of homotopy idempotents revisited*, `arXiv:2408.02785v1`, over the canonical carriers
+*Splitting of homotopy idempotents revisited*, `arXiv:2408.02785v2`, over the canonical carriers
 `ThompsonGroupFReal` and `ThompsonGroupF.ThompsonFInfinitePresented` from `PaperLib` and
 `FreeGroup` / `IsFreeGroup` from `Mathlib`. All declarations in this module are proved under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
@@ -97,7 +97,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-- In Lemma 3.4 (`\label{GeneralConjugation}`, `main.tex` lines 277–289) of `arXiv:2408.02785v1`,
+- In Lemma 3.4 (`\label{GeneralConjugation}`, `main.tex` lines 277–289) of `arXiv:2408.02785v2`,
   the right-hand exponent is printed as $f^{m+i+1}(x)$ instead of $f^{m+1}(x)$. In the inductive
   step (applying $f$ to $x_i^{-1} f^{m-1}(x) x_i = f^m(x)$ for $i < m - 1$), both the left-hand
   and right-hand iterate counts increase by $1$, keeping their difference equal to $1$ rather

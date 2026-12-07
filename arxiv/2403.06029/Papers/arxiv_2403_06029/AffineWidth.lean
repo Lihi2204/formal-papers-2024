@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Zuyev, Lihong Feng, Peter Benner,
    "Estimates of the Kolmogorov n-width for nonlinear transformations with application to
-   distributed-parameter control systems", arXiv:2403.06029 (v1),
+   distributed-parameter control systems", arXiv:2403.06029 (v2),
    https://arxiv.org/abs/2403.06029, DOI: https://doi.org/10.1109/LCSYS.2024.3418314. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -25,7 +25,7 @@ import Mathlib.LinearAlgebra.Dimension.RankNullity
 
 This module formalizes Section 2 (`sec_auxiliary`, lines 78–172) of Alexander Zuyev, Lihong Feng,
 and Peter Benner, *Estimates of the Kolmogorov n-width for nonlinear transformations with
-application to distributed-parameter control systems* (`arXiv:2403.06029v1`).
+application to distributed-parameter control systems* (`arXiv:2403.06029v2`).
 
 We define asymmetric worst-case set approximation errors in both `ℝ≥0∞` and `ℝ`, establish the
 Hausdorff distance formula, characterize finite-dimensional linear and affine subspaces (`\cal L_n`
@@ -134,7 +134,7 @@ thickening characterization, affine-span dimension bound, and shifted-subspace t
 ## Source correspondence
 
 * `Kolmogorov-width-preprint_1_.tex` (`sec_auxiliary`, lines 78–172,
-  `arXiv:2403.06029v1`):
+  `arXiv:2403.06029v2`):
   - Asymmetric/Hausdorff distances & neighborhoods (lines 80–89):
     `Papers.«arxiv-2403.06029».eWorstSetApproxError`,
     `Papers.«arxiv-2403.06029».worstSetApproxError`,
@@ -172,7 +172,7 @@ thickening characterization, affine-span dimension bound, and shifted-subspace t
     `Papers.«arxiv-2403.06029».thickening_vadd_submodule_add_thickening_subset`.
 -/
 
-@[expose] public section
+public section
 
 open scoped NNReal ENNReal Pointwise
 
@@ -186,6 +186,7 @@ variable {E : Type*} [PseudoEMetricSpace E]
 
 /-- Extended asymmetric worst-case approximation error of `K : Set E` by `W : Set E` in
 `ℝ≥0∞`, defined as the supremum of `Metric.infEDist x W` over `x ∈ K`. -/
+@[expose]
 noncomputable def eWorstSetApproxError (K W : Set E) : ℝ≥0∞ :=
   sSup ((fun x ↦ Metric.infEDist x W) '' K)
 
@@ -250,6 +251,7 @@ variable {E : Type*} [PseudoMetricSpace E]
 
 /-- Asymmetric worst-case approximation error of `K : Set E` by `W : Set E` in `ℝ`,
 defined as `sSup ((fun x ↦ Metric.infDist x W) '' K)`. -/
+@[expose]
 noncomputable def worstSetApproxError (K W : Set E) : ℝ :=
   sSup ((fun x ↦ Metric.infDist x W) '' K)
 
@@ -409,6 +411,7 @@ theorem worstSetApproxError_eq_worstApproxError {𝕜 E : Type*} [Semiring 𝕜]
 section SubspacesAndSpan
 
 /-- Predicate characterizing linear subspaces of `𝕜`-rank at most `n`. -/
+@[expose]
 def IsLinearSubspaceOfRankLe (𝕜 E : Type*) [Semiring 𝕜] [AddCommMonoid E] [Module 𝕜 E]
     (n : ℕ) (V : Submodule 𝕜 E) : Prop :=
   Module.rank 𝕜 V ≤ n
@@ -426,6 +429,7 @@ theorem isLinearSubspaceOfRankLe_iff {𝕜 E : Type*} [Semiring 𝕜] [AddCommMo
   Iff.rfl
 
 /-- Predicate characterizing nonempty affine subspaces whose direction has `𝕜`-rank at most `n`. -/
+@[expose]
 def IsAffineSubspaceOfRankLe (𝕜 E : Type*) [Ring 𝕜] [AddCommGroup E] [Module 𝕜 E]
     (n : ℕ) (W : AffineSubspace 𝕜 E) : Prop :=
   (W : Set E).Nonempty ∧ Module.rank 𝕜 W.direction ≤ n
@@ -592,6 +596,7 @@ section ExtendedLinearWidth
 
 /-- Extended Kolmogorov $n$-width of `K : Set E` in `ℝ≥0∞`, defined without boundedness
 assumptions as the infimum of `eWorstSetApproxError K V` over submodules `V` of rank at most `n`. -/
+@[expose]
 noncomputable def eKolmogorovWidth (𝕜 : Type*) {E : Type*} [Semiring 𝕜]
     [SeminormedAddCommGroup E] [Module 𝕜 E] (K : Set E) (n : ℕ) : ℝ≥0∞ :=
   sInf { r : ℝ≥0∞ | ∃ V : Submodule 𝕜 E,
@@ -797,6 +802,7 @@ section ExtendedAffineWidth
 
 /-- Extended affine Kolmogorov $n$-width of `K : Set E` in `ℝ≥0∞`, defined as the infimum of
 `eWorstSetApproxError K W` over all nonempty affine subspaces `W` of rank at most `n`. -/
+@[expose]
 noncomputable def eAffineKolmogorovWidth (𝕜 : Type*) {E : Type*} [Ring 𝕜]
     [SeminormedAddCommGroup E] [Module 𝕜 E] (K : Set E) (n : ℕ) : ℝ≥0∞ :=
   sInf { r : ℝ≥0∞ | ∃ W : AffineSubspace 𝕜 E,
@@ -1003,6 +1009,7 @@ section RealAffineWidth
 /-- The affine Kolmogorov $n$-width $d_n(K)_E$ of `K : Set E` over a scalar ring `𝕜`: the
 infimum of `worstSetApproxError K (W : Set E)` over all nonempty affine subspaces `W` whose
 direction has rank at most `n` and whose distances on `K` are bounded above. -/
+@[expose]
 noncomputable def affineKolmogorovWidth (𝕜 : Type*) {E : Type*} [Ring 𝕜]
     [SeminormedAddCommGroup E] [Module 𝕜 E] (K : Set E) (n : ℕ) : ℝ :=
   sInf { r : ℝ | ∃ W : AffineSubspace 𝕜 E, IsAffineSubspaceOfRankLe 𝕜 E n W ∧

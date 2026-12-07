@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ronald Katende, "Decentralized Neural
-   Networks for Robust and Scalable Eigenvalue Computation", arXiv:2409.06746 (v1),
+   Networks for Robust and Scalable Eigenvalue Computation", arXiv:2409.06746 (v2),
    https://arxiv.org/abs/2409.06746. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,13 +12,13 @@ module
 public import Papers.arxiv_2409_06746.Defs
 
 /-!
-# Convergence Analysis, Spectral Contraction, and Theorem 1 Refutations (`arXiv:2409.06746v1`, §4.1)
+# Convergence Analysis, Spectral Contraction, and Theorem 1 Refutations (`arXiv:2409.06746v2`, §4.1)
 
 This module formalizes the doubly stochastic centering theory, Assumption (iii) neighbor-weight
 matrices, Laplacian spectral contraction, the proof-line inhomogeneous bound (`line 224`), and the
-exact standard-Lean-axioms Case-2 disproofs of Theorem 1 (`lines 208–213`) from Section 4.1 of
+exact standard-Lean-axioms formal disproofs of Theorem 1 (`lines 208–213`) from Section 4.1 of
 Ronald Katende, *"Decentralized Neural Networks for Robust and Scalable Eigenvalue Computation"*
-(`arXiv:2409.06746v1`).
+(`arXiv:2409.06746v2`).
 
 ## Main declarations
 
@@ -38,7 +38,7 @@ Ronald Katende, *"Decentralized Neural Networks for Robust and Scalable Eigenval
      `isMeanZeroContraction_laplacianWeightMatrix`: exact contraction rate $\rho = 1 - \delta$ from
      graph algebraic connectivity $a(\mathcal{G})$ and maximum Laplacian eigenvalue
      $\lambda_{\max}(\mathcal{G})$.
-3. **Proof-line inhomogeneous bound (`line 224`) & Case-2 refutations of Theorem 1
+3. **Proof-line inhomogeneous bound (`line 224`) & formal refutations of Theorem 1
    (`lines 208–213`)**:
    - `l2ConsensusError_matrixConsensusStep_le`, `l2ConsensusError_matrixConsensusIterate_le`,
      `l2ConsensusError_matrixConsensusIterate_le_add_const`: the sound inhomogeneous bound
@@ -62,7 +62,7 @@ Ronald Katende, *"Decentralized Neural Networks for Robust and Scalable Eigenval
 ## Source correspondence
 
 Corresponds to `Distributed_NN_Eigen_Paper.tex`
-(`arXiv:2409.06746v1`):
+(`arXiv:2409.06746v2`):
 - §4.1 Assumptions (i)–(iii) (`lines 185–196`) & Theorem 1 (`lines 208–225`).
 -/
 
@@ -422,7 +422,7 @@ theorem isMeanZeroContraction_laplacianWeightMatrix [Nontrivial V] {G : SimpleGr
 
 end MeanZeroContraction
 
-/-! ### 3. Theorem 1 Proof-Line Bound (`line 224`) & Case-2 Refutations (`lines 208–213`) -/
+/-! ### 3. Theorem 1 Proof-Line Bound (`line 224`) & Formal Refutations (`lines 208–213`) -/
 
 section Theorem1Analysis
 
@@ -621,7 +621,7 @@ theorem pairwiseConsensusError_altVec (n t : ℕ) (heven : n + 3 = 2 * t) :
     simp [altVec_apply]
     norm_num
 
-/-- **Case-2 Refutation of Theorem 1 on Literal Algorithm 1 (`localDiffUpdateIterate`,
+/-- **Formal Refutation of Theorem 1 on Literal Algorithm 1 (`localDiffUpdateIterate`,
 §4.1 lines 208–218)**:
 Under all standing Assumptions (i)–(iii) (explicit non-diagonal SPD matrix `A`, connected graph
 $G = C_{10}$, symmetric non-negative edge-supported weights $\alpha_{il} = 1/2$ summing to $1$ on
@@ -727,7 +727,7 @@ theorem thm1_refuted_localDiffUpdate (c : ℝ) :
   rw [herr 1, pairwiseConsensusError_altVec 7 5 (by norm_num)] at h1
   nlinarith
 
-/-- **Case-2 Refutation of Theorem 1 on Bipartite Assumption (iii) Matrix Update
+/-- **Formal Refutation of Theorem 1 on Bipartite Assumption (iii) Matrix Update
 (`matrixConsensusIterate`, §4.1 lines 208–225)**:
 Under all standing Assumptions (i)–(iii) on $C_{10}$, literal Assumption (iii) weights
 $\mathbf{W} = \alpha$ have eigenvalue $-1$ ($\mathrm{SLEM}(\mathbf{W}) = 1$), so even with
@@ -801,7 +801,7 @@ theorem thm1_refuted_matrixConsensus_bipartite (c : ℝ) :
   rw [herr 1, pairwiseConsensusError_altVec 7 5 (by norm_num)] at h1
   nlinarith
 
-/-- **Case-2 Refutation of Theorem 1 under Non-Constant Neural Predictors (`lines 208–225`)**:
+/-- **Formal Refutation of Theorem 1 under Non-Constant Neural Predictors (`lines 208–225`)**:
 Even when $\mathbf{W}$ is a symmetric doubly stochastic matrix with a strict mean-zero
 spectral contraction
 ($\mathrm{SLEM} < 1$, here $\mathbf{W} = \mathbf{I} - \frac{1}{10}\mathbf{L}_{C_{10}}$),

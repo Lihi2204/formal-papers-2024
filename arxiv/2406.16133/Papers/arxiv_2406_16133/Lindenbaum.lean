@@ -42,7 +42,7 @@ $\exists$-saturated maximal $\mathsf{FOL\BOX}$-consistent sets.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2406.16133v1`): Section 4 (definitions of
+- `main.tex` (`arXiv:2406.16133v2`): Section 4 (definitions of
   consistency, maximal consistency, $\exists$-saturation, and $\mathcal{MC}$;
   `\label{lemmaconsistentset1}`, and
   `\label{lemmaconsistentset2}`). Verified under standard Lean axioms.

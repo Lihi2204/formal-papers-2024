@@ -1,6 +1,6 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Themba Dube, Amartya Goswami, "On z-elements of multiplicative lattices", arXiv:2405.11670,
+Themba Dube, Amartya Goswami, "On z-elements of multiplicative lattices", arXiv:2405.11670v1,
 https://arxiv.org/abs/2405.11670. Original paper copyright (c) 2024 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -12,13 +12,13 @@ public import PaperLib.Order.MultiplicativeLattice.QuanticNucleus
 public import PaperLib.Order.MultiplicativeLattice.Regular
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
-import Mathlib.RingTheory.Ideal.Int
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 /-!
 # Section 2 and Section 3: Background and $z$-Elements of Multiplicative Lattices
 
 This module formalizes Sections 2 and 3 of Themba Dube and Amartya Goswami,
-*On $z$-elements of multiplicative lattices* (`arXiv:2405.11670`), covering:
+*On $z$-elements of multiplicative lattices* (`arXiv:2405.11670v1`), covering:
 
 - Lemma 2.1: basic properties of multiplication in a multiplicative lattice.
 - Lemma 2.2: maximal elements are prime, and every proper element lies below a
@@ -64,7 +64,7 @@ This module formalizes Sections 2 and 3 of Themba Dube and Amartya Goswami,
 
 ## Source correspondence
 
-All references are to `main.tex` (`arXiv:2405.11670`):
+All references are to `main.tex` (`arXiv:2405.11670v1`):
 - Lemma 2.1: `MultiplicativeLattice.mul_le_left`,
   `MultiplicativeLattice.mul_le_inf`, `Quantale.mul_bot`, `MultiplicativeLattice.mul_le_mul_left'`,
   `MultiplicativeLattice.mul_le_mul_right'`.
@@ -94,7 +94,7 @@ See `README.md#formalization-notes` for Lemma 3.2(6), Theorem 3.8, Proposition 3
 Proposition 3.12 (including the precise statement analysis and counterexamples in `Errata.lean`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2405_11670
 
@@ -112,7 +112,7 @@ private theorem isMaximal_eq_or_eq_top {m x : L} (hm : IsMaximal m) (hmx : m ≤
 
 /-- The set $\mathcal{M}_a^L = \{m \in \mathcal{M}(L) \mid a \le m\}$ of maximal elements above
 $a$. -/
-def maxAbove (a : L) : Set L := {m : L | IsMaximal m ∧ a ≤ m}
+@[expose] def maxAbove (a : L) : Set L := {m : L | IsMaximal m ∧ a ≤ m}
 
 /-- Definitional unfolding of `maxAbove`. -/
 theorem maxAbove_def (a : L) : maxAbove a = {m : L | IsMaximal m ∧ a ≤ m} := rfl
@@ -145,7 +145,7 @@ theorem maxAbove_bot : maxAbove (⊥ : L) = {m : L | IsMaximal m} := by
   simp
 
 /-- The basic $z$-element $\mathsf{m}_a = \bigwedge \mathcal{M}_a$ associated to $a \in L$. -/
-def basicZ (a : L) : L := sInf (maxAbove a)
+@[expose] def basicZ (a : L) : L := sInf (maxAbove a)
 
 /-- Definitional unfolding of `basicZ`. -/
 theorem basicZ_def (a : L) : basicZ a = sInf (maxAbove a) := rfl
@@ -188,9 +188,9 @@ theorem basicZ_of_isMaximal {m : L} (hm : IsMaximal m) : basicZ m = m :=
   le_antisymm (sInf_le ⟨hm, le_rfl⟩) (le_basicZ m)
 
 variable (L) in
-/-- Following Dube--Goswami (`arXiv:2405.11670`, Section 3), a multiplicative lattice $L$ is
+/-- Following Dube--Goswami (`arXiv:2405.11670v1`, Section 3), a multiplicative lattice $L$ is
 *quasi-local* if it has finitely many maximal elements. -/
-def IsQuasiLocal : Prop :=
+@[expose] def IsQuasiLocal : Prop :=
   {m : L | IsMaximal m}.Finite
 
 /-- Definitional unfolding of `IsQuasiLocal`. -/
@@ -199,7 +199,7 @@ theorem isQuasiLocal_iff : IsQuasiLocal L ↔ {m : L | IsMaximal m}.Finite := If
 
 /-- An element $x \in L$ is a *$z$-element* if for all $a, b \in L$,
 $\mathcal{M}_a = \mathcal{M}_b$ and $b \le x$ imply $a \le x$. -/
-def IsZElement (x : L) : Prop :=
+@[expose] def IsZElement (x : L) : Prop :=
   ∀ ⦃a b : L⦄, maxAbove a = maxAbove b → b ≤ x → a ≤ x
 
 /-- Definitional unfolding of `IsZElement`. -/
@@ -213,7 +213,7 @@ theorem isZElement_iff {x : L} :
 
 /-- An element $x \in L$ is a *strong $z$-element* if $x$ is the meet of a set of maximal
 elements. -/
-def IsStrongZElement (x : L) : Prop :=
+@[expose] def IsStrongZElement (x : L) : Prop :=
   ∃ S : Set L, (∀ m ∈ S, IsMaximal m) ∧ x = sInf S
 
 /-- Characterization of strong $z$-elements. -/
@@ -325,7 +325,7 @@ theorem isZElement_bot_of_isSemisimple (hss : IsSemisimple L) : IsZElement (⊥ 
 /-- **Compact-$z$-element (classical Mason / Manjarekar–Chavan definition)**: an element $x \in L$
 is a *compact $z$-element* if whenever $a, b \in L$ are compact elements with
 $\mathcal{M}_a = \mathcal{M}_b$ and $b \le x$, then $a \le x$. -/
-def IsCompactZElement (x : L) : Prop :=
+@[expose] def IsCompactZElement (x : L) : Prop :=
   ∀ ⦃a b : L⦄, IsCompactElement a → IsCompactElement b →
     maxAbove a = maxAbove b → b ≤ x → a ≤ x
 
@@ -396,7 +396,7 @@ variable {L : Type*} [CommMonoid L] [CompleteLattice L]
 variable (L) in
 /-- A multiplicative lattice $L$ is a *$pz$-multiplicative lattice* if every prime element of $L$
 is a $z$-element. -/
-def IsPZ : Prop :=
+@[expose] def IsPZ : Prop :=
   ∀ p : L, IsPrime p → IsZElement p
 
 /-- Characterization of `IsPZ`. -/
@@ -406,7 +406,7 @@ theorem isPZ_iff : IsPZ L ↔ ∀ p : L, IsPrime p → IsZElement p := Iff.rfl
 variable (L) in
 /-- A multiplicative lattice $L$ is *semi-$z$-idempotent* ($szi$-multiplicative lattice) if every
 basic $z$-element $\mathsf{m}_a$ is idempotent: $(\mathsf{m}_a)^2 = \mathsf{m}_a$. -/
-def IsSZI : Prop :=
+@[expose] def IsSZI : Prop :=
   ∀ a : L, basicZ a * basicZ a = basicZ a
 
 /-- Characterization of `IsSZI`. -/
@@ -709,7 +709,7 @@ private theorem exists_isPrime_ge_and_disjoint_of_mul_closed
 if $p$ is a minimal prime element above a compact $z$-element $x$, then $p$ is a compact
 $z$-element (i.e. $b \le p$ compact $\implies \mathsf{m}_b \le p$). Note: under the paper's
 stronger $z$-element definition $\mathsf{m}_x = x$, a minimal prime over a $z$-element need not
-satisfy $\mathsf{m}_p = p$ (counterexample in `Errata.lean` using `Ideal ℤ`). -/
+satisfy $\mathsf{m}_p = p$ (counterexample in `Errata.lean` using `Ideal ConvRatSeq`). -/
 theorem isCompactZElement_of_isMinimalPrimeOver {x p : L} (hx : IsCompactZElement x)
     (hp : IsMinimalPrimeOver x p) : IsCompactZElement p := by
   rw [isCompactZElement_iff_forall_compact_basicZ_le] at hx ⊢
@@ -761,8 +761,9 @@ theorem isCompactZElement_of_isMinimalPrimeOver {x p : L} (hx : IsCompactZElemen
 /-- **Theorem 3.8 (repaired for compact $z$-elements)**: in a semisimple multiplicative lattice,
 if $p$ is prime, then either $p$ is a compact $z$-element or there exists a maximal compact
 $z$-element below $p$, and every maximal compact $z$-element below $p$ is a prime compact
-$z$-element. (Under the paper's stronger $z$-element definition $\mathsf{m}_x = x$, Theorem 3.8
-also fails on `Ideal ℤ`; see `README.md#formalization-notes` and `Errata.lean`.) -/
+$z$-element. (Under the paper's stronger $z$-element definition $\mathsf{m}_x = x$, the
+Zorn-lemma existence step of Theorem 3.8 fails on `Ideal ConvRatSeq`; see
+`README.md#formalization-notes` and `Errata.lean`.) -/
 theorem isCompactZElement_or_maximal_below_isPrime (hss : IsSemisimple L) {p : L} (hp : IsPrime p) :
     IsCompactZElement p ∨
       ((∃ m : L, Maximal (fun x : L ↦ IsCompactZElement x ∧ x ≤ p) m) ∧

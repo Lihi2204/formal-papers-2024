@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Quentin Badolle, Ankit Gupta, Mustafa
    Khammash, "Unbiased Estimation of Second-Order Parameter Sensitivities for Stochastic
-   Reaction Networks", arXiv:2410.11471, https://arxiv.org/abs/2410.11471, DOI:
+   Reaction Networks", arXiv:2410.11471v1, https://arxiv.org/abs/2410.11471, DOI:
    https://doi.org/10.1137/24m1710097. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,19 +19,20 @@ import Mathlib.MeasureTheory.Integral.Prod
 /-!
 # Double Bernoulli Path Algorithm: First- and Second-Term Representations
 
-Formalization of Section 4.1 of Badolle–Gupta–Khammash (`arXiv:2410.11471`,
+Formalization of Section 3.1 of Badolle–Gupta–Khammash (`arXiv:2410.11471v1`,
 `main.tex`) under standard Lean axioms:
 
 1. **First-term Double BPA**: `firstTerm_eq_splitCoupling`,
-   `firstTerm_eq_splitCoupling_jumpProcess`.
+   `firstTerm_eq_splitCoupling_jumpProcess`, `firstTerm_eq_splitCoupling_outer`.
 2. **Matrix-Jacobian & Hessian symmetry (`main.tex:289-294`)**:
    `sum_partialDeriv_mul_stateDiff_sensitivity_eq`, `secondOrderCrossTerm`,
    `secondOrderCrossTerm_def`, `secondOrderPathFunctional_eq_first_plus_cross`,
    `secondOrderCrossTerm_matrix_transpose`, and `literal_secondTerm_eq_diff_vanishes`.
 3. **Adapted first-order BPA & second-term Double BPA**:
-`integral_firstOrderSensitivity_eq_double_integral`,
+   `integral_firstOrderSensitivity_eq_double_integral`,
    `integral_firstOrderSensitivity_pair_eq_splitCoupling`, `secondTerm_eq_nested_splitCoupling`,
-   `srnSplitCoupling_trajectory_fubini_fst`, and `srnSplitCoupling_trajectory_fubini_snd`.
+   `secondTerm_eq_nested_splitCoupling_outer`, `srnSplitCoupling_trajectory_fubini_fst`, and
+   `srnSplitCoupling_trajectory_fubini_snd`.
 -/
 
 public section
@@ -55,7 +56,7 @@ local instance instSFiniteSrnSplitCouplingLaw {N M d : ℕ} (net : ReactionNetwo
   have := instSigmaFiniteSrnSplitCouplingLaw net θ x₁ x₂
   exact inferInstance
 
-/-! ### 1. First-Term Double BPA Representation (`eq:first_term_thm_final`) -/
+/-! ### 1. First-Term Double BPA Representation (Section 3.1.1, Eq. (12)) -/
 
 section FirstTermDoubleBPA
 
@@ -185,7 +186,7 @@ theorem sum_propensity_stateDiff_eq_tsum (net : ReactionNetwork N M d)
     rw [intervalIntegral.integral_const_mul, hrhs ω p k hp]
   · simp only [hp, ↓reduceIte]
 
-/-- First-term Double BPA representation (`\label{eq:first_term_thm_final}`, `main.tex:282-286`). -/
+/-- First-term Double BPA representation (Eq. (12), `main.tex:282-286`). -/
 theorem firstTerm_eq_splitCoupling (net : ReactionNetwork N M d)
     {U : Set (Fin d → ℝ)} (hdyn : net.SatisfiesPropensityDynkinOn U)
     {i j : Fin d} (hreg : net.SatisfiesPropensityRegularityOn U i j)
@@ -250,6 +251,113 @@ theorem firstTerm_eq_splitCoupling_jumpProcess (net : ReactionNetwork N M d)
     rw [jumpProcess_at_jumpTime_eq hpos hp]
   · simp [hp]
 
+theorem srnSplitCoupling_intervalIntegral_sub_fubini (net : ReactionNetwork N M d)
+    {U : Set (Fin d → ℝ)} (hdyn : net.SatisfiesPropensityDynkinOn U)
+    {θ : Fin d → ℝ} (hθ : θ ∈ U) {f : (Fin N → ℕ) → ℝ} (hf : HasPolyGrowth f)
+    (x₁ x₂ : Fin N → ℕ) {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) :
+    Integrable (fun ω' ↦ ∫ s in a..b,
+        (f (jumpProcess ω' s.toNNReal).2 - f (jumpProcess ω' s.toNNReal).1))
+      (net.srnSplitCouplingLaw θ x₁ x₂) ∧
+    (∫ s in a..b, ∫ ω', (f (jumpProcess ω' s.toNNReal).2 - f (jumpProcess ω' s.toNNReal).1)
+        ∂net.srnSplitCouplingLaw θ x₁ x₂) =
+      ∫ ω', (∫ s in a..b, (f (jumpProcess ω' s.toNNReal).2 - f (jumpProcess ω' s.toNNReal).1))
+        ∂net.srnSplitCouplingLaw θ x₁ x₂ := by
+  obtain ⟨K, hK, m, hbd⟩ := hasPolyGrowth_le_mul_popLyapunov hf
+  obtain ⟨c₁, hc₁, hmom₁⟩ := integral_pairPopLyapunov_srnSplitCoupling_le hdyn m
+  let F : ℝ → (ℕ → ((Fin N → ℕ) × (Fin N → ℕ)) × ℝ≥0∞) → ℝ :=
+    fun s ω' ↦ f (jumpProcess ω' s.toNNReal).2 - f (jumpProcess ω' s.toNNReal).1
+  have hmeas_F : Measurable (Function.uncurry F) := by
+    have hjp : Measurable (fun p : ℝ × (ℕ → ((Fin N → ℕ) × (Fin N → ℕ)) × ℝ≥0∞) ↦
+        jumpProcess p.2 p.1.toNNReal) :=
+      measurable_uncurry_jumpProcess.comp
+        ((measurable_real_toNNReal.comp measurable_fst).prodMk measurable_snd)
+    exact ((measurable_of_countable fun p : (Fin N → ℕ) × (Fin N → ℕ) ↦ f p.2).comp hjp).sub
+      ((measurable_of_countable fun p : (Fin N → ℕ) × (Fin N → ℕ) ↦ f p.1).comp hjp)
+  have hle_pair (s : ℝ) (ω') :
+      |F s ω'| ≤ 2 * K * pairPopLyapunov m (jumpProcess ω' s.toNNReal) := by
+    have h1 := hbd (jumpProcess ω' s.toNNReal).1
+    have h2 := hbd (jumpProcess ω' s.toNNReal).2
+    have hle1 : popLyapunov m (jumpProcess ω' s.toNNReal).1 ≤
+        pairPopLyapunov m (jumpProcess ω' s.toNNReal) := by
+      simp only [pairPopLyapunov_apply]; exact le_add_of_nonneg_right (popLyapunov_nonneg _ _)
+    have hle2 : popLyapunov m (jumpProcess ω' s.toNNReal).2 ≤
+        pairPopLyapunov m (jumpProcess ω' s.toNNReal) := by
+      simp only [pairPopLyapunov_apply]; exact le_add_of_nonneg_left (popLyapunov_nonneg _ _)
+    dsimp only [F]
+    calc |f (jumpProcess ω' s.toNNReal).2 - f (jumpProcess ω' s.toNNReal).1|
+        ≤ |f (jumpProcess ω' s.toNNReal).2| + |f (jumpProcess ω' s.toNNReal).1| := abs_sub _ _
+      _ ≤ K * popLyapunov m (jumpProcess ω' s.toNNReal).2 +
+            K * popLyapunov m (jumpProcess ω' s.toNNReal).1 := add_le_add h2 h1
+      _ ≤ K * pairPopLyapunov m (jumpProcess ω' s.toNNReal) +
+            K * pairPopLyapunov m (jumpProcess ω' s.toNNReal) :=
+          add_le_add (mul_le_mul_of_nonneg_left hle2 hK) (mul_le_mul_of_nonneg_left hle1 hK)
+      _ = 2 * K * pairPopLyapunov m (jumpProcess ω' s.toNNReal) := by ring
+  have hprod : Integrable (Function.uncurry F)
+      ((volume.restrict (Set.uIoc a b)).prod (net.srnSplitCouplingLaw θ x₁ x₂)) := by
+    rw [Set.uIoc_of_le hab, integrable_prod_iff hmeas_F.aestronglyMeasurable]
+    have hae_int : ∀ s ∈ Set.Ioc a b, Integrable (F s) (net.srnSplitCouplingLaw θ x₁ x₂) :=
+      fun s _ ↦ Integrable.mono'
+        ((integrable_pairPopLyapunov_srnSplitCoupling hdyn hθ m s.toNNReal x₁ x₂).const_mul
+          (2 * K))
+        (((measurable_of_countable fun p : (Fin N → ℕ) × (Fin N → ℕ) ↦ f p.2 - f p.1).comp
+          (measurable_jumpProcess s.toNNReal)).aestronglyMeasurable)
+        (Filter.Eventually.of_forall fun ω' ↦ (Real.norm_eq_abs _).trans_le (hle_pair s ω'))
+    refine ⟨(ae_restrict_iff' measurableSet_Ioc).mpr (Filter.Eventually.of_forall hae_int),
+      Integrable.mono' (integrableOn_const (μ := volume) (s := Set.Ioc a b)
+          (C := 2 * K * (Real.exp (c₁ * b) * pairPopLyapunov m (x₁, x₂)))
+          measure_Ioc_lt_top.ne)
+        hmeas_F.norm.aestronglyMeasurable.integral_prod_right'
+        ((ae_restrict_iff' measurableSet_Ioc).mpr (Filter.Eventually.of_forall fun s hs ↦ by
+          rw [Real.norm_eq_abs, abs_of_nonneg (integral_nonneg fun _ ↦ norm_nonneg _)]
+          have h1 := integral_mono (hae_int s hs).norm
+            ((integrable_pairPopLyapunov_srnSplitCoupling hdyn hθ m s.toNNReal x₁ x₂).const_mul
+              (2 * K))
+            fun ω' ↦ (Real.norm_eq_abs _).trans_le (hle_pair s ω')
+          rw [integral_const_mul] at h1
+          have hexp : Real.exp (c₁ * (s.toNNReal : ℝ)) ≤ Real.exp (c₁ * b) :=
+            Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left
+              (by rw [Real.coe_toNNReal s (ha.trans hs.1.le)]; exact hs.2) hc₁)
+          exact h1.trans (mul_le_mul_of_nonneg_left ((hmom₁ θ hθ s.toNNReal x₁ x₂).trans
+            (mul_le_mul_of_nonneg_right hexp (pairPopLyapunov_nonneg _ _))) (by positivity))))⟩
+  refine ⟨by simpa only [Set.uIoc_of_le hab, Function.uncurry,
+      ← intervalIntegral.integral_of_le hab] using hprod.integral_prod_right, ?_⟩
+  simp_rw [intervalIntegral.integral_of_le hab, ← Set.uIoc_of_le hab]
+  exact integral_integral_swap hprod
+
+/-- Outer-expectation form of `firstTerm_eq_splitCoupling` (Eq. (12),
+`main.tex:284`), pulling the split-coupling expectation `∫ ω'` outside the deterministic time
+integral over `[T - (σ_{p+1} ∧ T), T - σ_p]`. -/
+theorem firstTerm_eq_splitCoupling_outer (net : ReactionNetwork N M d)
+    {U : Set (Fin d → ℝ)} (hdyn : net.SatisfiesPropensityDynkinOn U)
+    {i j : Fin d} (hreg : net.SatisfiesPropensityRegularityOn U i j)
+    {f : (Fin N → ℕ) → ℝ} (hf : HasPolyGrowth f) {θ : Fin d → ℝ} (hθ : θ ∈ U)
+    (x₀ : Fin N → ℕ) (T : ℝ≥0) :
+    (∑ k : Fin M, ∫ ω, (∫ s in (0 : ℝ)..(T : ℝ),
+      partialDeriv2 i j (net.propensity k (jumpProcess ω s.toNNReal)) θ *
+        stateDiff (net.stoich k)
+          (fun y ↦ net.expectedOutput θ y f ((T : ℝ) - s).toNNReal)
+          (jumpProcess ω s.toNNReal)) ∂net.srnLaw θ x₀) =
+      ∫ ω, (∑' p : ℕ, if jumpTime ω p < (T : ℝ≥0∞) then
+        ∑ k : Fin M, partialDeriv2 i j (net.propensity k (ω p).1) θ *
+          ∫ ω', (∫ s in ((T : ℝ) - (min (jumpTime ω (p + 1)) (T : ℝ≥0∞)).toReal)..
+            ((T : ℝ) - (jumpTime ω p).toReal),
+              (f (jumpProcess ω' s.toNNReal).2 - f (jumpProcess ω' s.toNNReal).1))
+            ∂net.srnSplitCouplingLaw θ (ω p).1 (net.srnJumpMap k (ω p).1)
+      else 0) ∂net.srnLaw θ x₀ := by
+  rw [firstTerm_eq_splitCoupling net hdyn hreg hf hθ x₀ T]
+  refine integral_congr_ae (Filter.Eventually.of_forall fun ω ↦ tsum_congr fun p ↦ ?_)
+  split_ifs with hp
+  · refine Finset.sum_congr rfl fun k _ ↦ congrArg _ ?_
+    have ha : 0 ≤ (T : ℝ) - (min (jumpTime ω (p + 1)) (T : ℝ≥0∞)).toReal :=
+      sub_nonneg.mpr (ENNReal.toReal_mono ENNReal.coe_ne_top (min_le_right _ _))
+    have hab : (T : ℝ) - (min (jumpTime ω (p + 1)) (T : ℝ≥0∞)).toReal ≤
+        (T : ℝ) - (jumpTime ω p).toReal :=
+      sub_le_sub_left (ENNReal.toReal_mono (ne_top_of_le_ne_top ENNReal.coe_ne_top
+        (min_le_right _ _)) (le_min (monotone_jumpTime ω (Nat.le_succ p)) hp.le)) _
+    exact (srnSplitCoupling_intervalIntegral_sub_fubini net hdyn hθ hf
+      (ω p).1 (net.srnJumpMap k (ω p).1) ha hab).2
+  · rfl
+
 end FirstTermDoubleBPA
 
 /-! ### 2. Matrix-Jacobian and Hessian Symmetry Identity (`main.tex:289-294`) -/
@@ -300,7 +408,7 @@ theorem secondOrderPathFunctional_eq_first_plus_cross (net : ReactionNetwork N M
             (fun y ↦ net.expectedOutput θ y f ((T : ℝ) - s).toNNReal)
             (jumpProcess ω s.toNNReal)) +
         secondOrderCrossTerm net i j θ f T ω + secondOrderCrossTerm net j i θ f T ω := by
-  simp only [ReactionNetwork.secondOrderPathFunctional_def, secondOrderCrossTerm_def,
+  simp only [ReactionNetwork.secondOrderPathFunctional_def net, secondOrderCrossTerm_def net,
     Finset.sum_add_distrib]
 
 /-- Matrix-transpose form of the `(i, j)` and `(j, i)` cross terms (`main.tex:294`). -/
@@ -310,9 +418,11 @@ theorem secondOrderCrossTerm_matrix_transpose (net : ReactionNetwork N M d)
       (net.deltaSensitivityMatrix θ x f t * net.propensityJacobian x θ) i j =
       (net.deltaSensitivityMatrix θ x f t * net.propensityJacobian x θ +
         (net.deltaSensitivityMatrix θ x f t * net.propensityJacobian x θ)ᵀ) j i := by
+  show (net.deltaSensitivityMatrix θ x f t * net.propensityJacobian x θ) j i +
+      (net.deltaSensitivityMatrix θ x f t * net.propensityJacobian x θ) i j = _
   simp only [Matrix.add_apply, Matrix.transpose_apply]
 
-/-- ## Mathematical note (`\label{eq:second_term_thm}`, `main.tex:321-322`)
+/-- ## Mathematical note (Eq. (16), `main.tex:321-322`)
 
 In the printed expansion of $\Delta_{\zeta_k} S_\theta^{(j)}(X_\theta(s), f, T - s)$ at
 `main.tex:321-322`, both sums subtract $S_\theta^{(j)}(X_\theta(s) + \zeta_k, f, T - s)$ from itself
@@ -331,11 +441,15 @@ theorem literal_secondTerm_eq_diff_vanishes (net : ReactionNetwork N M d)
         net.firstOrderSensitivity j θ
           (net.srnJumpMap k (jumpProcess ω s.toNNReal)) f ((T : ℝ) - s).toNNReal)
       ∂net.srnLaw θ x₀) = 0 :=
-  sub_self _
+  sub_self (∑ k : Fin M, ∫ ω, (∫ s in (0 : ℝ)..(T : ℝ),
+    partialDeriv i (net.propensity k (jumpProcess ω s.toNNReal)) θ *
+      net.firstOrderSensitivity j θ
+        (net.srnJumpMap k (jumpProcess ω s.toNNReal)) f ((T : ℝ) - s).toNNReal)
+    ∂net.srnLaw θ x₀)
 
 end MatrixSymmetry
 
-/-! ### 3. Adapted First-Order BPA (`eq:adapted_first_order_bpa`) & Second-Term Double BPA -/
+/-! ### 3. Adapted First-Order BPA (Section 3.1.1, Eq. (15)) & Second-Term Double BPA -/
 
 section SecondTermDoubleBPA
 
@@ -453,7 +567,7 @@ private lemma firstOrderSensitivity_eq_integral_fubini (net : ReactionNetwork N 
       (measurable_jumpProcess u.toNNReal)).aestronglyMeasurable
     (Filter.Eventually.of_forall fun ω ↦ (Real.norm_eq_abs _).trans_le (hG_le ℓ _))).symm
 
-/-- Adapted first-order BPA (`\label{eq:adapted_first_order_bpa}`, `main.tex:309-312`). -/
+/-- Adapted first-order BPA (Eq. (15), `main.tex:309-312`). -/
 theorem integral_firstOrderSensitivity_eq_double_integral (net : ReactionNetwork N M d)
     {U : Set (Fin d → ℝ)} (hU : IsOpen U) (hdyn : net.SatisfiesPropensityDynkinOn U)
     (hreg : ∀ k : Fin M, ∀ x : Fin N → ℕ, ContDiffOn ℝ 1 (net.propensity k x) U) {j : Fin d}
@@ -873,7 +987,7 @@ theorem integral_firstOrderSensitivity_pair_eq_splitCoupling (net : ReactionNetw
       intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul]
   · simp only [hq, ↓reduceIte, L]
 
-/-- Second-term Double BPA representation (`\label{eq:second_term_thm_final}`,
+/-- Second-term Double BPA representation (Eq. (21),
 `main.tex:374-381`) using nested split-coupled auxiliary processes. -/
 theorem secondTerm_eq_nested_splitCoupling (net : ReactionNetwork N M d)
     {U : Set (Fin d → ℝ)} (hU : IsOpen U) (hdyn : net.SatisfiesPropensityDynkinOn U)
@@ -940,6 +1054,276 @@ theorem secondTerm_eq_nested_splitCoupling (net : ReactionNetwork N M d)
   rw [intervalIntegral.integral_sub (hc_sens (net.srnJumpMap k (ω p).1)) (hc_sens (ω p).1)]
   exact integral_firstOrderSensitivity_pair_eq_splitCoupling net hU hdyn hreg1 hpj hf hθ
     (ω p).1 (net.srnJumpMap k (ω p).1) ENNReal.toReal_nonneg ht12 ht2T
+
+theorem srnSplitCoupling_double_intervalIntegral_sub_fubini (net : ReactionNetwork N M d)
+    {U : Set (Fin d → ℝ)} (hdyn : net.SatisfiesPropensityDynkinOn U)
+    {θ : Fin d → ℝ} (hθ : θ ∈ U) {f : (Fin N → ℕ) → ℝ} (hf : HasPolyGrowth f)
+    (x₁ x₂ : Fin N → ℕ) {T : ℝ≥0} {a b t₁ t₂ : ℝ} (ha : 0 ≤ a) (hab : a ≤ b)
+    (hbT : b ≤ (T : ℝ) - t₁) (ht₁ : 0 ≤ t₁) (ht₁₂ : t₁ ≤ t₂) :
+    Integrable (fun ω₂ ↦ ∫ u in a..b, ∫ s in t₁..min t₂ ((T : ℝ) - u),
+        (f (jumpProcess ω₂ ((T : ℝ) - s - u).toNNReal).2 -
+          f (jumpProcess ω₂ ((T : ℝ) - s - u).toNNReal).1))
+      (net.srnSplitCouplingLaw θ x₁ x₂) ∧
+    (∫ u in a..b, ∫ s in t₁..min t₂ ((T : ℝ) - u), ∫ ω₂,
+        (f (jumpProcess ω₂ ((T : ℝ) - s - u).toNNReal).2 -
+          f (jumpProcess ω₂ ((T : ℝ) - s - u).toNNReal).1)
+        ∂net.srnSplitCouplingLaw θ x₁ x₂) =
+      ∫ ω₂, (∫ u in a..b, ∫ s in t₁..min t₂ ((T : ℝ) - u),
+        (f (jumpProcess ω₂ ((T : ℝ) - s - u).toNNReal).2 -
+          f (jumpProcess ω₂ ((T : ℝ) - s - u).toNNReal).1))
+        ∂net.srnSplitCouplingLaw θ x₁ x₂ := by
+  have := instIsProbabilityMeasureSrnSplitCouplingLaw net θ x₁ x₂
+  obtain ⟨K, hK, m, hbd⟩ := hasPolyGrowth_le_mul_popLyapunov hf
+  obtain ⟨c₁, hc₁, hmom₁⟩ := integral_pairPopLyapunov_srnSplitCoupling_le hdyn m
+  let F : (ℝ × ℝ) × (ℕ → ((Fin N → ℕ) × (Fin N → ℕ)) × ℝ≥0∞) → ℝ := fun ((u, s), ω₂) ↦
+    if u ≤ (T : ℝ) - s then
+      f (jumpProcess ω₂ ((T : ℝ) - s - u).toNNReal).2 -
+        f (jumpProcess ω₂ ((T : ℝ) - s - u).toNNReal).1
+    else 0
+  have hmeas_F : Measurable F := by
+    have hjp : Measurable (fun p : (ℝ × ℝ) × (ℕ → ((Fin N → ℕ) × (Fin N → ℕ)) × ℝ≥0∞) ↦
+        jumpProcess p.2 ((T : ℝ) - p.1.2 - p.1.1).toNNReal) :=
+      measurable_uncurry_jumpProcess.comp ((measurable_real_toNNReal.comp
+        ((measurable_const.sub measurable_fst.snd).sub measurable_fst.fst)).prodMk measurable_snd)
+    exact Measurable.ite (measurableSet_le measurable_fst.fst
+        (measurable_const.sub measurable_fst.snd))
+      (((measurable_of_countable fun p : (Fin N → ℕ) × (Fin N → ℕ) ↦ f p.2).comp hjp).sub
+        ((measurable_of_countable fun p : (Fin N → ℕ) × (Fin N → ℕ) ↦ f p.1).comp hjp))
+      measurable_const
+  have hle_pair (u s : ℝ) (ω₂) : |F ((u, s), ω₂)| ≤
+      2 * K * pairPopLyapunov m (jumpProcess ω₂ ((T : ℝ) - s - u).toNNReal) := by
+    dsimp only [F]; split_ifs with hsu
+    · have h1 := hbd (jumpProcess ω₂ ((T : ℝ) - s - u).toNNReal).1
+      have h2 := hbd (jumpProcess ω₂ ((T : ℝ) - s - u).toNNReal).2
+      have hle1 : popLyapunov m (jumpProcess ω₂ ((T : ℝ) - s - u).toNNReal).1 ≤
+          pairPopLyapunov m (jumpProcess ω₂ ((T : ℝ) - s - u).toNNReal) := by
+        simp only [pairPopLyapunov_apply]; exact le_add_of_nonneg_right (popLyapunov_nonneg _ _)
+      have hle2 : popLyapunov m (jumpProcess ω₂ ((T : ℝ) - s - u).toNNReal).2 ≤
+          pairPopLyapunov m (jumpProcess ω₂ ((T : ℝ) - s - u).toNNReal) := by
+        simp only [pairPopLyapunov_apply]; exact le_add_of_nonneg_left (popLyapunov_nonneg _ _)
+      calc |f (jumpProcess ω₂ ((T : ℝ) - s - u).toNNReal).2 -
+              f (jumpProcess ω₂ ((T : ℝ) - s - u).toNNReal).1|
+          ≤ |f (jumpProcess ω₂ ((T : ℝ) - s - u).toNNReal).2| +
+              |f (jumpProcess ω₂ ((T : ℝ) - s - u).toNNReal).1| := abs_sub _ _
+        _ ≤ K * popLyapunov m (jumpProcess ω₂ ((T : ℝ) - s - u).toNNReal).2 +
+              K * popLyapunov m (jumpProcess ω₂ ((T : ℝ) - s - u).toNNReal).1 := add_le_add h2 h1
+        _ ≤ K * pairPopLyapunov m (jumpProcess ω₂ ((T : ℝ) - s - u).toNNReal) +
+              K * pairPopLyapunov m (jumpProcess ω₂ ((T : ℝ) - s - u).toNNReal) :=
+            add_le_add (mul_le_mul_of_nonneg_left hle2 hK) (mul_le_mul_of_nonneg_left hle1 hK)
+        _ = 2 * K * pairPopLyapunov m (jumpProcess ω₂ ((T : ℝ) - s - u).toNNReal) := by ring
+    · simp only [abs_zero]; exact mul_nonneg (by positivity) (pairPopLyapunov_nonneg _ _)
+  let μu := volume.restrict (Set.Ioc a b)
+  let μs := volume.restrict (Set.Ioc t₁ t₂)
+  have : IsFiniteMeasure μu := ⟨by simp [μu]⟩
+  have : IsFiniteMeasure μs := ⟨by simp [μs]⟩
+  have hprod : Integrable F ((μu.prod μs).prod (net.srnSplitCouplingLaw θ x₁ x₂)) := by
+    rw [integrable_prod_iff hmeas_F.aestronglyMeasurable]
+    have hae_int : ∀ q ∈ Set.Ioc a b ×ˢ Set.Ioc t₁ t₂,
+        Integrable (fun ω₂ ↦ F (q, ω₂)) (net.srnSplitCouplingLaw θ x₁ x₂) := fun q hq ↦
+      Integrable.mono' ((integrable_pairPopLyapunov_srnSplitCoupling hdyn hθ m
+          ((T : ℝ) - q.2 - q.1).toNNReal x₁ x₂).const_mul (2 * K))
+        ((hmeas_F.comp (measurable_const.prodMk measurable_id)).aestronglyMeasurable)
+        (Filter.Eventually.of_forall fun ω₂ ↦ (Real.norm_eq_abs _).trans_le (hle_pair q.1 q.2 ω₂))
+    have hmes : MeasurableSet (Set.Ioc a b ×ˢ Set.Ioc t₁ t₂) :=
+      measurableSet_Ioc.prod measurableSet_Ioc
+    have hconst_int : Integrable (fun _ : ℝ × ℝ ↦
+        2 * K * (Real.exp (c₁ * (T : ℝ)) * pairPopLyapunov m (x₁, x₂))) (μu.prod μs) :=
+      integrable_const _
+    rw [Measure.prod_restrict] at hconst_int ⊢
+    refine ⟨(ae_restrict_iff' hmes).mpr (Filter.Eventually.of_forall hae_int),
+      Integrable.mono' hconst_int hmeas_F.norm.aestronglyMeasurable.integral_prod_right'
+        ((ae_restrict_iff' hmes).mpr (Filter.Eventually.of_forall fun q hq ↦ by
+          rw [Real.norm_eq_abs, abs_of_nonneg (integral_nonneg fun _ ↦ norm_nonneg _)]
+          have h1 := integral_mono (hae_int q hq).norm
+            ((integrable_pairPopLyapunov_srnSplitCoupling hdyn hθ m
+              ((T : ℝ) - q.2 - q.1).toNNReal x₁ x₂).const_mul (2 * K))
+            fun ω₂ ↦ (Real.norm_eq_abs _).trans_le (hle_pair q.1 q.2 ω₂)
+          rw [integral_const_mul] at h1
+          have hrem_le : (((T : ℝ) - q.2 - q.1).toNNReal : ℝ) ≤ (T : ℝ) := by
+            rcases le_total 0 ((T : ℝ) - q.2 - q.1) with h0 | h0
+            · rw [Real.coe_toNNReal _ h0]; linarith [ha.trans hq.1.1.le, ht₁.trans hq.2.1.le]
+            · rw [Real.toNNReal_of_nonpos h0, NNReal.coe_zero]; exact T.coe_nonneg
+          have hexp : Real.exp (c₁ * (((T : ℝ) - q.2 - q.1).toNNReal : ℝ)) ≤
+              Real.exp (c₁ * (T : ℝ)) :=
+            Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left hrem_le hc₁)
+          exact h1.trans (mul_le_mul_of_nonneg_left ((hmom₁ θ hθ _ x₁ x₂).trans
+            (mul_le_mul_of_nonneg_right hexp (pairPopLyapunov_nonneg _ _))) (by positivity))))⟩
+  have hleft : ∀ u ∈ Set.Icc a b,
+      (∫ s in t₁..t₂, ∫ ω₂, F ((u, s), ω₂) ∂net.srnSplitCouplingLaw θ x₁ x₂) =
+        ∫ s in t₁..min t₂ ((T : ℝ) - u), ∫ ω₂,
+          (f (jumpProcess ω₂ ((T : ℝ) - s - u).toNNReal).2 -
+            f (jumpProcess ω₂ ((T : ℝ) - s - u).toNNReal).1)
+          ∂net.srnSplitCouplingLaw θ x₁ x₂ := by
+    intro u hu
+    have hI : IntervalIntegrable (fun s ↦ ∫ ω₂,
+        (f (jumpProcess ω₂ ((T : ℝ) - s - u).toNNReal).2 -
+          f (jumpProcess ω₂ ((T : ℝ) - s - u).toNNReal).1)
+        ∂net.srnSplitCouplingLaw θ x₁ x₂) volume t₁ (min t₂ ((T : ℝ) - u)) := by
+      have hm_s : Measurable (fun s ↦ ∫ ω₂,
+          (f (jumpProcess ω₂ ((T : ℝ) - s - u).toNNReal).2 -
+            f (jumpProcess ω₂ ((T : ℝ) - s - u).toNNReal).1)
+          ∂net.srnSplitCouplingLaw θ x₁ x₂) :=
+        ((measurable_of_countable fun p : (Fin N → ℕ) × (Fin N → ℕ) ↦ f p.2 - f p.1).comp
+          (measurable_uncurry_jumpProcess.comp ((measurable_real_toNNReal.comp
+            ((measurable_const.sub measurable_fst).sub measurable_const)).prodMk
+            measurable_snd))).stronglyMeasurable.integral_prod_right'.measurable
+      rw [intervalIntegrable_iff_integrableOn_Ioc_of_le (le_min ht₁₂ (by linarith [hu.2]))]
+      refine (integrableOn_const (C := 2 * K * (Real.exp (c₁ * (T : ℝ)) *
+          pairPopLyapunov m (x₁, x₂))) (hs := measure_Ioc_lt_top.ne)).mono'
+        hm_s.aestronglyMeasurable
+        ((ae_restrict_iff' measurableSet_Ioc).mpr (Filter.Eventually.of_forall fun s hs ↦ by
+          rw [Real.norm_eq_abs]
+          have hint_ω : Integrable (fun ω₂ ↦ f (jumpProcess ω₂ ((T : ℝ) - s - u).toNNReal).2 -
+              f (jumpProcess ω₂ ((T : ℝ) - s - u).toNNReal).1)
+              (net.srnSplitCouplingLaw θ x₁ x₂) :=
+            Integrable.mono' ((integrable_pairPopLyapunov_srnSplitCoupling hdyn hθ m
+                ((T : ℝ) - s - u).toNNReal x₁ x₂).const_mul (2 * K))
+              ((measurable_of_countable fun p : (Fin N → ℕ) × (Fin N → ℕ) ↦ f p.2 - f p.1).comp
+                (measurable_jumpProcess _)).aestronglyMeasurable
+              (Filter.Eventually.of_forall fun ω₂ ↦ by
+                have hsu : u ≤ (T : ℝ) - s := by linarith [hs.2.trans (min_le_right _ _)]
+                simpa [F, hsu] using (Real.norm_eq_abs _).trans_le (hle_pair u s ω₂))
+          have habs := norm_integral_le_integral_norm _ |>.trans (integral_mono hint_ω.norm
+            ((integrable_pairPopLyapunov_srnSplitCoupling hdyn hθ m
+              ((T : ℝ) - s - u).toNNReal x₁ x₂).const_mul (2 * K))
+            fun ω₂ ↦ by
+              have hsu : u ≤ (T : ℝ) - s := by linarith [hs.2.trans (min_le_right _ _)]
+              simpa [F, hsu] using (Real.norm_eq_abs _).trans_le (hle_pair u s ω₂))
+          rw [integral_const_mul] at habs
+          have hrem_nn : 0 ≤ (T : ℝ) - s - u := by linarith [hs.2.trans (min_le_right _ _)]
+          have hexp : Real.exp (c₁ * (((T : ℝ) - s - u).toNNReal : ℝ)) ≤
+              Real.exp (c₁ * (T : ℝ)) :=
+            Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left
+              (by rw [Real.coe_toNNReal _ hrem_nn]
+                  linarith [ha.trans hu.1, ht₁.trans hs.1.le]) hc₁)
+          exact habs.trans (mul_le_mul_of_nonneg_left ((hmom₁ θ hθ _ x₁ x₂).trans
+            (mul_le_mul_of_nonneg_right hexp (pairPopLyapunov_nonneg _ _))) (by positivity))))
+    have heq := intervalIntegral_ite_le_eq_min ht₁₂ (by linarith [hu.2]) hI
+    refine (intervalIntegral.integral_congr fun s _ ↦ ?_).trans heq
+    dsimp only [F]; split_ifs <;> simp
+  have hright_fn : ∀ᵐ ω₂ ∂(net.srnSplitCouplingLaw θ x₁ x₂),
+      (∫ u in a..b, ∫ s in t₁..t₂, F ((u, s), ω₂)) =
+        ∫ u in a..b, ∫ s in t₁..min t₂ ((T : ℝ) - u),
+          (f (jumpProcess ω₂ ((T : ℝ) - s - u).toNNReal).2 -
+            f (jumpProcess ω₂ ((T : ℝ) - s - u).toNNReal).1) := by
+    filter_upwards [ae_jumpCountAt_lt_top_srnSplitCoupling hdyn hθ x₁ x₂] with ω₂ hfin
+    have hfinT : jumpCountAt ω₂ T < ⊤ := hfin T
+    let g : (Fin N → ℕ) × (Fin N → ℕ) → ℝ := fun p ↦ f p.2 - f p.1
+    have hI_T : IntervalIntegrable (fun r ↦ g (jumpProcess ω₂ r.toNNReal)) volume 0 (T : ℝ) :=
+      intervalIntegrable_jumpProcess_of_jumpCountAt_lt_top hfinT fun _ ↦ intervalIntegrable_const
+    refine intervalIntegral.integral_congr fun u hu ↦ ?_
+    rw [Set.uIcc_of_le hab] at hu
+    have hsub : Set.uIcc t₁ (min t₂ ((T : ℝ) - u)) ⊆
+        Set.uIcc ((T : ℝ) - u - 0) ((T : ℝ) - u - (T : ℝ)) := by
+      have ht₁_le_min : t₁ ≤ min t₂ ((T : ℝ) - u) := le_min ht₁₂ (by linarith [hu.2])
+      rw [Set.uIcc_of_le ht₁_le_min, Set.uIcc_of_ge (by linarith [T.coe_nonneg])]
+      intro s hs; refine ⟨by linarith [hs.1, ha.trans hu.1], ?_⟩
+      linarith [hs.2.trans (min_le_right t₂ ((T : ℝ) - u))]
+    have hI : IntervalIntegrable (fun s ↦
+        f (jumpProcess ω₂ ((T : ℝ) - s - u).toNNReal).2 -
+          f (jumpProcess ω₂ ((T : ℝ) - s - u).toNNReal).1) volume t₁ (min t₂ ((T : ℝ) - u)) := by
+      have hcomp := (hI_T.comp_sub_left ((T : ℝ) - u)).mono_set hsub
+      convert hcomp using 2 with s; simp only [g, sub_right_comm]
+    have heq := intervalIntegral_ite_le_eq_min ht₁₂ (by linarith [hu.2]) hI
+    refine (intervalIntegral.integral_congr fun s _ ↦ ?_).trans heq
+    rfl
+  have hω_ae : ∀ᵐ ω₂ ∂(net.srnSplitCouplingLaw θ x₁ x₂),
+      (∫ p : ℝ × ℝ, F (p, ω₂) ∂(μu.prod μs)) =
+        ∫ u in a..b, ∫ s in t₁..t₂, F ((u, s), ω₂) := by
+    filter_upwards [hprod.prod_left_ae] with ω₂ hω₂
+    rw [integral_prod _ hω₂, ← intervalIntegral.integral_of_le hab]
+    refine intervalIntegral.integral_congr fun u _ ↦ ?_
+    rw [← intervalIntegral.integral_of_le ht₁₂]
+  have hint_final : Integrable (fun ω₂ ↦ ∫ u in a..b, ∫ s in t₁..min t₂ ((T : ℝ) - u),
+      (f (jumpProcess ω₂ ((T : ℝ) - s - u).toNNReal).2 -
+        f (jumpProcess ω₂ ((T : ℝ) - s - u).toNNReal).1))
+      (net.srnSplitCouplingLaw θ x₁ x₂) :=
+    (hprod.integral_prod_right.congr hω_ae).congr hright_fn
+  refine ⟨hint_final, ?_⟩
+  have hLHS : (∫ u in a..b, ∫ s in t₁..min t₂ ((T : ℝ) - u), ∫ ω₂,
+      (f (jumpProcess ω₂ ((T : ℝ) - s - u).toNNReal).2 -
+        f (jumpProcess ω₂ ((T : ℝ) - s - u).toNNReal).1)
+      ∂net.srnSplitCouplingLaw θ x₁ x₂) =
+      ∫ p : ℝ × ℝ, ∫ ω₂, F (p, ω₂) ∂net.srnSplitCouplingLaw θ x₁ x₂ ∂(μu.prod μs) := by
+    rw [integral_prod _ hprod.integral_prod_left, ← intervalIntegral.integral_of_le hab]
+    refine intervalIntegral.integral_congr fun u hu ↦ ?_
+    rw [Set.uIcc_of_le hab] at hu
+    rw [← intervalIntegral.integral_of_le ht₁₂, hleft u hu]
+  have hRHS : (∫ ω₂, ∫ p : ℝ × ℝ, F (p, ω₂) ∂(μu.prod μs) ∂net.srnSplitCouplingLaw θ x₁ x₂) =
+      ∫ ω₂, (∫ u in a..b, ∫ s in t₁..min t₂ ((T : ℝ) - u),
+        (f (jumpProcess ω₂ ((T : ℝ) - s - u).toNNReal).2 -
+          f (jumpProcess ω₂ ((T : ℝ) - s - u).toNNReal).1))
+        ∂net.srnSplitCouplingLaw θ x₁ x₂ :=
+    (integral_congr_ae hω_ae).trans (integral_congr_ae hright_fn)
+  exact hLHS.trans ((integral_integral_swap hprod).trans hRHS)
+
+/-- Outer-expectation form of `secondTerm_eq_nested_splitCoupling`
+(Eq. (21), `main.tex:376-380`), pulling the innermost split-coupling
+expectation `∫ ω₂` outside the deterministic `(u, s)` double integral. -/
+theorem secondTerm_eq_nested_splitCoupling_outer (net : ReactionNetwork N M d)
+    {U : Set (Fin d → ℝ)} (hU : IsOpen U) (hdyn : net.SatisfiesPropensityDynkinOn U)
+    {i j : Fin d} (hreg : net.SatisfiesPropensityRegularityOn U i j)
+    {f : (Fin N → ℕ) → ℝ} (hf : HasPolyGrowth f) {θ : Fin d → ℝ} (hθ : θ ∈ U)
+    (x₀ : Fin N → ℕ) (T : ℝ≥0) :
+    (∑ k : Fin M, ∫ ω, (∫ s in (0 : ℝ)..(T : ℝ),
+      partialDeriv i (net.propensity k (jumpProcess ω s.toNNReal)) θ *
+        stateDiff (net.stoich k)
+          (fun y ↦ net.firstOrderSensitivity j θ y f ((T : ℝ) - s).toNNReal)
+          (jumpProcess ω s.toNNReal)) ∂net.srnLaw θ x₀) =
+      ∫ ω, (∑' p : ℕ, if jumpTime ω p < (T : ℝ≥0∞) then
+        ∑ k : Fin M, partialDeriv i (net.propensity k (ω p).1) θ *
+          ∫ ω₁, (∑' q : ℕ,
+            if jumpTime ω₁ q < (((T : ℝ) - (jumpTime ω p).toReal).toNNReal : ℝ≥0∞) then
+              ∑ ℓ : Fin M,
+                ((partialDeriv j (net.propensity ℓ (ω₁ q).1.2) θ *
+                  ∫ ω₂, (∫ u in (jumpTime ω₁ q).toReal..
+                    (min (jumpTime ω₁ (q + 1))
+                      (((T : ℝ) - (jumpTime ω p).toReal).toNNReal : ℝ≥0∞)).toReal,
+                    ∫ s in (jumpTime ω p).toReal..
+                      min ((min (jumpTime ω (p + 1)) (T : ℝ≥0∞)).toReal) ((T : ℝ) - u),
+                      (f (jumpProcess ω₂ ((T : ℝ) - s - u).toNNReal).2 -
+                        f (jumpProcess ω₂ ((T : ℝ) - s - u).toNNReal).1))
+                    ∂net.srnSplitCouplingLaw θ (ω₁ q).1.2 (net.srnJumpMap ℓ (ω₁ q).1.2)) -
+                 (partialDeriv j (net.propensity ℓ (ω₁ q).1.1) θ *
+                  ∫ ω₂, (∫ u in (jumpTime ω₁ q).toReal..
+                    (min (jumpTime ω₁ (q + 1))
+                      (((T : ℝ) - (jumpTime ω p).toReal).toNNReal : ℝ≥0∞)).toReal,
+                    ∫ s in (jumpTime ω p).toReal..
+                      min ((min (jumpTime ω (p + 1)) (T : ℝ≥0∞)).toReal) ((T : ℝ) - u),
+                      (f (jumpProcess ω₂ ((T : ℝ) - s - u).toNNReal).2 -
+                        f (jumpProcess ω₂ ((T : ℝ) - s - u).toNNReal).1))
+                    ∂net.srnSplitCouplingLaw θ (ω₁ q).1.1 (net.srnJumpMap ℓ (ω₁ q).1.1)))
+            else 0) ∂net.srnSplitCouplingLaw θ (ω p).1 (net.srnJumpMap k (ω p).1)
+      else 0) ∂net.srnLaw θ x₀ := by
+  rw [secondTerm_eq_nested_splitCoupling net hU hdyn hreg hf hθ x₀ T]
+  refine integral_congr_ae (Filter.Eventually.of_forall fun ω ↦ tsum_congr fun p ↦ ?_)
+  split_ifs with hp
+  · refine Finset.sum_congr rfl fun k _ ↦ congrArg _ (integral_congr_ae
+      (Filter.Eventually.of_forall fun ω₁ ↦ tsum_congr fun q ↦ ?_))
+    split_ifs with hq
+    · have ht₁ : 0 ≤ (jumpTime ω p).toReal := ENNReal.toReal_nonneg
+      have ht₁₂ : (jumpTime ω p).toReal ≤ (min (jumpTime ω (p + 1)) (T : ℝ≥0∞)).toReal :=
+        ENNReal.toReal_mono (ne_top_of_le_ne_top ENNReal.coe_ne_top (min_le_right _ _))
+          (le_min (monotone_jumpTime ω (Nat.le_succ p)) hp.le)
+      have ht₂T : (min (jumpTime ω (p + 1)) (T : ℝ≥0∞)).toReal ≤ (T : ℝ) :=
+        ENNReal.toReal_mono ENNReal.coe_ne_top (min_le_right _ _)
+      have htT : (jumpTime ω p).toReal ≤ (T : ℝ) := ht₁₂.trans ht₂T
+      let rem : ℝ≥0∞ := (((T : ℝ) - (jumpTime ω p).toReal).toNNReal : ℝ≥0∞)
+      have hrem_coe : rem.toReal = (T : ℝ) - (jumpTime ω p).toReal := by
+        simp [rem, Real.coe_toNNReal _ (sub_nonneg.mpr htT)]
+      have ha : 0 ≤ (jumpTime ω₁ q).toReal := ENNReal.toReal_nonneg
+      have hab : (jumpTime ω₁ q).toReal ≤ (min (jumpTime ω₁ (q + 1)) rem).toReal :=
+        ENNReal.toReal_mono (ne_top_of_le_ne_top ENNReal.coe_ne_top (min_le_right _ _))
+          (le_min (monotone_jumpTime ω₁ (Nat.le_succ q)) hq.le)
+      have hbT : (min (jumpTime ω₁ (q + 1)) rem).toReal ≤ (T : ℝ) - (jumpTime ω p).toReal :=
+        (ENNReal.toReal_mono ENNReal.coe_ne_top (min_le_right _ _)).trans_eq hrem_coe
+      refine Finset.sum_congr rfl fun ℓ _ ↦ ?_
+      rw [(srnSplitCoupling_double_intervalIntegral_sub_fubini net hdyn hθ hf
+          (ω₁ q).1.2 (net.srnJumpMap ℓ (ω₁ q).1.2) ha hab hbT ht₁ ht₁₂).2,
+        (srnSplitCoupling_double_intervalIntegral_sub_fubini net hdyn hθ hf
+          (ω₁ q).1.1 (net.srnJumpMap ℓ (ω₁ q).1.1) ha hab hbT ht₁ ht₁₂).2]
+    · rfl
+  · rfl
 
 end SecondTermDoubleBPA
 

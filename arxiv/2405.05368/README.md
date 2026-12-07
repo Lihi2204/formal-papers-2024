@@ -1,13 +1,15 @@
 # The minimum orientable genus of the repeated Cartesian product of graphs
 
-Lean 4 formalization of Marietta Galea and John Baptist Gauci, *"The minimum orientable genus of the repeated Cartesian product of graphs"* (`arXiv:2405.05368v1`, `GaleaGauci-final-arxiv.tex`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Marietta Galea and John Baptist Gauci, *"The minimum orientable genus of the repeated Cartesian product of graphs"* (`arXiv:2405.05368v2`, `GaleaGauci-final-arxiv.tex`).
 
 ## Source & Attribution
 
 - **Title**: *The minimum orientable genus of the repeated Cartesian product of graphs*
 - **Author(s)**: Marietta Galea, John Baptist Gauci
 - **Copyright**: Copyright © 2024 Marietta Galea, John Baptist Gauci (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.05368 (`arXiv:2405.05368v1`, version `arXiv:2405.05368v1`, submitted 2024-05-08); arXiv math.CO (2024)
+- **Source**: https://arxiv.org/abs/2405.05368 (`arXiv:2405.05368v2`, version `arXiv:2405.05368v2`, submitted 2024-05-08); arXiv math.CO (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -36,7 +38,7 @@ A small number of compiled statements contain wording or parameter discrepancies
 
 ## Formalization Notes
 
-Statement discrepancies identified while formalizing Marietta Galea and John Baptist Gauci, *"The minimum orientable genus of the repeated Cartesian product of graphs"* (`arXiv:2405.05368v1`, `GaleaGauci-final-arxiv.tex`). Each item below is accompanied by a compiling counterexample on genuine graphs in `Papers/arxiv_2405_05368/ErrataCounterexamples.lean` and the corresponding repaired theorem.
+Statement discrepancies identified while formalizing Marietta Galea and John Baptist Gauci, *"The minimum orientable genus of the repeated Cartesian product of graphs"* (`arXiv:2405.05368v2`, `GaleaGauci-final-arxiv.tex`). Each item below is accompanied by a compiling counterexample on genuine graphs in `Papers/arxiv_2405_05368/ErrataCounterexamples.lean` and the corresponding repaired theorem.
 
 ### 1. Repeated-path notation in White's Proposition, Item 1 (Section 2, lines 218–221)
 

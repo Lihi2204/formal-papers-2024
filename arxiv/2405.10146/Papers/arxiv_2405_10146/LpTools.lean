@@ -26,10 +26,10 @@ import TauCeti.Analysis.Matrix.L2OpNorm
 /-!
 # Notation, $L^p$ / $L^{\ge 2}$ Calculus, Loewner Inequalities, and Asymptotics
 
-Formalization of Section 2 (`\label{sec:notation}`, Properties 1–4, Loewner matrix inequalities,
-and asymptotic domination/equivalence relations) of Arne Bouillon, Toon Ingelaere, and Giovanni
-Samaey, *Single-ensemble multilevel Monte Carlo for discrete ensemble Kalman methods*
-(`arXiv:2405.10146v1`, `ms.tex`).
+Formalization of Section 2 (Properties 1–4, Loewner matrix inequalities, and asymptotic
+domination/equivalence relations) of Arne Bouillon, Toon Ingelaere, and Giovanni Samaey,
+*Single-ensemble multilevel Monte Carlo for discrete ensemble Kalman methods*
+(`arXiv:2405.10146v2`, `ms.tex`).
 
 ## Main declarations
 
@@ -71,17 +71,17 @@ Samaey, *Single-ensemble multilevel Monte Carlo for discrete ensemble Kalman met
 
 Anchored to `ms.tex`, Section 2:
 * $L^p$ / $L^{\ge 2}$ spaces: `rvLpNorm`, `MemLpGeTwo`.
-* `\label{pr:intro:notation:holder}`: `rvLpNorm_bilin_le_of_holder`,
+* Property 1 (`ms.tex:155`, Generalized Hölder): `rvLpNorm_bilin_le_of_holder`,
   `rvLpNorm_bilin_le_two_mul`, `rvLpNorm_mul_le_of_holder`,
   `rvLpNorm_mul_le_two_mul`, `rvLpNorm_smul_le_of_holder`,
   `rvLpNorm_smul_le_two_mul`, `rvLpNorm_matrixMulVec_le_of_holder`,
   `rvLpNorm_matrixMulVec_le_two_mul`, `rvLpNorm_matrixMul_le_of_holder`,
   `rvLpNorm_matrixMul_le_two_mul`.
-* `\label{pr:intro:notation:ord}`: `norm_integral_le_integral_norm`,
+* Property 2 (`ms.tex:159`, Norm ordering): `norm_integral_le_integral_norm`,
   `integral_norm_le_rvLpNorm`, `norm_integral_le_rvLpNorm`.
-* `\label{pr:intro:notation:mono}`: `memLp_of_ae_norm_le`,
+* Property 3 (`ms.tex:163`, $L^p$ monotonicity): `memLp_of_ae_norm_le`,
   `rvLpNorm_le_of_ae_norm_le`, `rvLpNorm_le_of_norm_le`.
-* `\label{pr:intro:notation:mz}`:
+* Property 4 (`ms.tex:167`, Marcinkiewicz–Zygmund):
   `rvLpNorm_sampleMean_le_of_iIndepFun_mean_zero_real`,
   `rvLpNorm_sampleMean_le_of_iIndepFun_mean_zero_euc`,
   `rvLpNorm_sampleMean_le_of_iIndepFun_mean_zero_matrix`,
@@ -97,7 +97,7 @@ Anchored to `ms.tex`, Section 2:
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset MeasureTheory Set
 open scoped ENNReal Matrix Topology
@@ -114,7 +114,7 @@ variable {Ω E E₁ E₂ E₃ : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 
 /-- Membership in $L^{\ge 2}(\Omega, E) = \bigcap_{p \ge 2} L^p(\Omega, E)$, meaning that `u`
 belongs to `MeasureTheory.MemLp u (ENNReal.ofReal p) P` for every real exponent `p ≥ 2`. -/
-def MemLpGeTwo [NormedAddCommGroup E] (P : Measure Ω) (u : Ω → E) : Prop :=
+@[expose] def MemLpGeTwo [NormedAddCommGroup E] (P : Measure Ω) (u : Ω → E) : Prop :=
   ∀ p : ℝ, 2 ≤ p → MemLp u (ENNReal.ofReal p) P
 
 /-- Definitional expansion of `MemLpGeTwo`. -/
@@ -123,7 +123,7 @@ theorem memLpGeTwo_def [NormedAddCommGroup E] (P : Measure Ω) (u : Ω → E) :
   rfl
 
 /-- Equivalence characterization of `MemLpGeTwo`. -/
-@[simp, grind =]
+@[grind =]
 theorem memLpGeTwo_iff [NormedAddCommGroup E] {P : Measure Ω} {u : Ω → E} :
     MemLpGeTwo P u ↔ ∀ p : ℝ, 2 ≤ p → MemLp u (ENNReal.ofReal p) P :=
   Iff.rfl
@@ -364,7 +364,8 @@ section RvLpNorm
 variable {Ω E E₁ E₂ : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 
 /-- The $L^p$ norm $\|u\|_p = (\mathbb{E}[\|u\|^p])^{1/p}$ of a random variable `u : Ω → E`. -/
-noncomputable def rvLpNorm [NormedAddCommGroup E] (P : Measure Ω) (p : ℝ) (u : Ω → E) : ℝ :=
+@[expose] noncomputable def rvLpNorm [NormedAddCommGroup E] (P : Measure Ω) (p : ℝ) (u : Ω → E) :
+    ℝ :=
   (∫ ω, ‖u ω‖ ^ p ∂P) ^ (1 / p)
 
 /-- Definitional expansion of `rvLpNorm`. -/
@@ -1091,7 +1092,7 @@ theorem exists_pos_smul_one_le_of_posDef {n : Type*} [Finite n] [DecidableEq n] 
 
 /-- If `P` is positive semidefinite and `Γ` is positive definite, then `H * P * Hᵀ + Γ` is
 positive definite. -/
-theorem posDef_mul_mul_transpose_add_of_posDef {n m : Type*} [Finite n] [Fintype m]
+theorem posDef_mul_mul_transpose_add_of_posDef {n m : Type*} [Fintype m]
     (H : Matrix n m ℝ) {P : Matrix m m ℝ} {Γ : Matrix n n ℝ} (hP : P.PosSemidef) (hΓ : Γ.PosDef) :
     (H * P * Hᵀ + Γ).PosDef :=
   Matrix.PosDef.posSemidef_add (hP.mul_mul_conjTranspose_same H) hΓ
@@ -1278,12 +1279,12 @@ section Asymptotics
 /-- Asymptotic domination $f(\varepsilon) \lesssim g(\varepsilon)$ as $\varepsilon \to 0^+$: there
 exist $\varepsilon_0 > 0$ and $c > 0$ such that $f(\varepsilon) \le c\,g(\varepsilon)$ for all
 $0 < \varepsilon \le \varepsilon_0$. -/
-def AsymptoticLe (f g : ℝ → ℝ) : Prop :=
+@[expose] def AsymptoticLe (f g : ℝ → ℝ) : Prop :=
   ∃ ε₀ > 0, ∃ c > 0, ∀ ε, 0 < ε → ε ≤ ε₀ → f ε ≤ c * g ε
 
 /-- Asymptotic equivalence $f(\varepsilon) \eqsim g(\varepsilon)$ as $\varepsilon \to 0^+$:
 $f \lesssim g$ and $g \lesssim f$. -/
-def AsymptoticEquiv (f g : ℝ → ℝ) : Prop :=
+@[expose] def AsymptoticEquiv (f g : ℝ → ℝ) : Prop :=
   AsymptoticLe f g ∧ AsymptoticLe g f
 
 /-- Definitional expansion of `AsymptoticLe`. -/
@@ -1291,7 +1292,7 @@ theorem asymptoticLe_def (f g : ℝ → ℝ) :
     AsymptoticLe f g = ∃ ε₀ > 0, ∃ c > 0, ∀ ε, 0 < ε → ε ≤ ε₀ → f ε ≤ c * g ε := rfl
 
 /-- Equivalence characterization of `AsymptoticLe`. -/
-@[simp, grind =]
+@[grind =]
 theorem asymptoticLe_iff {f g : ℝ → ℝ} :
     AsymptoticLe f g ↔ ∃ ε₀ > 0, ∃ c > 0, ∀ ε, 0 < ε → ε ≤ ε₀ → f ε ≤ c * g ε := Iff.rfl
 
@@ -1300,7 +1301,7 @@ theorem asymptoticEquiv_def (f g : ℝ → ℝ) :
     AsymptoticEquiv f g = (AsymptoticLe f g ∧ AsymptoticLe g f) := rfl
 
 /-- Equivalence characterization of `AsymptoticEquiv`. -/
-@[simp, grind =]
+@[grind =]
 theorem asymptoticEquiv_iff {f g : ℝ → ℝ} :
     AsymptoticEquiv f g ↔ AsymptoticLe f g ∧ AsymptoticLe g f := Iff.rfl
 

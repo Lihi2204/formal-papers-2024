@@ -33,6 +33,12 @@ Networks* (`arXiv:2409.05575`), under standard Lean axioms.
 
 ## Main declarations
 
+* `Papers.arxiv_2409_05575.expTail_one_real`,
+  `Papers.arxiv_2409_05575.expTail_one_real_nonneg`,
+  `Papers.arxiv_2409_05575.expTail_one_real_pos`,
+  `Papers.arxiv_2409_05575.expTail_one_real_mono`,
+  `Papers.arxiv_2409_05575.abs_expTail_one_real_le`: scalar `expTail 1` formula,
+  nonnegativity, strict positivity, monotonicity, and absolute-value bound.
 * `Papers.arxiv_2409_05575.totalComm`, `Papers.arxiv_2409_05575.perronComm`,
   `Papers.arxiv_2409_05575.structPerronComm`: multiplex total communicability, Perron
   communicability, and structured Perron communicability, with `totalComm_eq_tsum`, nonnegativity,
@@ -86,7 +92,7 @@ Networks* (`arXiv:2409.05575`), under standard Lean axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2409_05575
 
@@ -212,7 +218,7 @@ noncomputable def totalComm {N L : ℕ} (A : Fin L → Matrix (Fin N) (Fin N) �
 /-- Definitional unfolding of `totalComm`. -/
 theorem totalComm_def {N L : ℕ} (A : Fin L → Matrix (Fin N) (Fin N) ℝ) (γ : ℝ) :
     totalComm A γ =
-      (fun _ ↦ (1 : ℝ)) ⬝ᵥ (NormedSpace.expTail 1 (supraAdj A γ) *ᵥ (fun _ ↦ 1)) := rfl
+      (fun _ ↦ (1 : ℝ)) ⬝ᵥ (NormedSpace.expTail 1 (supraAdj A γ) *ᵥ (fun _ ↦ 1)) := by rfl
 
 /-- Entrywise sum formula for `totalComm A γ`. -/
 theorem totalComm_eq_sum {N L : ℕ} (A : Fin L → Matrix (Fin N) (Fin N) ℝ) (γ : ℝ) :
@@ -278,7 +284,7 @@ noncomputable def perronComm {N L : ℕ} (A : Fin L → Matrix (Fin N) (Fin N) �
 /-- Definitional unfolding of `perronComm`. -/
 theorem perronComm_def {N L : ℕ} (A : Fin L → Matrix (Fin N) (Fin N) ℝ) (γ : ℝ) :
     perronComm A γ = NormedSpace.expTail 1 (Matrix.perronRoot (supraAdj A γ)) *
-      ((fun _ ↦ (1 : ℝ)) ⬝ᵥ (Matrix.wilkinsonMatrix (supraAdj A γ) *ᵥ (fun _ ↦ 1))) := rfl
+      ((fun _ ↦ (1 : ℝ)) ⬝ᵥ (Matrix.wilkinsonMatrix (supraAdj A γ) *ᵥ (fun _ ↦ 1))) := by rfl
 
 /-- Factorization `Pc_B(γ) = exp_0(ρ) (∑ y_p) (∑ x_q)` in terms of unit Perron eigenvectors. -/
 theorem perronComm_eq_expTail_mul_sum {N L : ℕ} (A : Fin L → Matrix (Fin N) (Fin N) ℝ) (γ : ℝ) :
@@ -449,7 +455,7 @@ theorem structPerronComm_le_mul_structPerronCond_div {N L : ℕ}
       have hzero : ∑ p : Fin L × Fin N, ∑ q : Fin L × Fin N,
           Matrix.sparsityProj S (0 : Matrix (Fin L × Fin N) (Fin L × Fin N) ℝ) p q = 0 := by
         simp [Matrix.sparsityProj_apply]
-      rw [hzero, mul_zero]; exact mul_nonneg (mul_nonneg (by positivity)
+      rw [hzero, mul_zero, perronCond_def]; exact mul_nonneg (mul_nonneg (by positivity)
         (expTail_one_real_nonneg (Matrix.perronRoot_nonneg B))) (div_nonneg
           (structPerronCond_nonneg B S) (div_nonneg zero_le_one (Finset.sum_nonneg fun p _ ↦
             mul_nonneg (Matrix.perronVec_nonneg Bᵀ p) (Matrix.perronVec_nonneg B p))))
@@ -468,7 +474,7 @@ noncomputable def perronProj {N L : ℕ} (A : Fin L → Matrix (Fin N) (Fin N) �
 
 /-- Definitional unfolding of `perronProj`. -/
 theorem perronProj_def {N L : ℕ} (A : Fin L → Matrix (Fin N) (Fin N) ℝ) (γ : ℝ) :
-    perronProj A γ = perronCond (supraAdj A γ) • (Matrix.wilkinsonMatrix (supraAdj A γ))ᵀ := rfl
+    perronProj A γ = perronCond (supraAdj A γ) • (Matrix.wilkinsonMatrix (supraAdj A γ))ᵀ := by rfl
 
 /-- Entrywise formula for `perronProj A γ`. -/
 @[simp, grind =]
@@ -1165,7 +1171,7 @@ theorem perronVec_supraAdj_finOne {N : ℕ} (A : Fin 1 → Matrix (Fin N) (Fin N
           change ∑ q : Fin 1 × Fin N, supraAdj A γ p q * v q = _
           refine Fintype.sum_equiv (finOneProdEquiv N) _ _ fun q ↦ ?_
           have hq : q = (0, q.2) := Prod.ext (Subsingleton.elim q.1 0) rfl
-          rw [hp, hq, supraAdj_apply_same_layer]; rfl
+          rw [hp, hq, supraAdj_apply_same_layer]; simp [v]
         rw [hsum, Pi.smul_apply, smul_eq_mul]
         simpa [Matrix.mulVec, dotProduct, v] using congrFun (Matrix.mulVec_perronVec hirr) p.2
       exact (Matrix.eq_perronVec_of_mulVec_eq_of_nonneg_norm hBirr

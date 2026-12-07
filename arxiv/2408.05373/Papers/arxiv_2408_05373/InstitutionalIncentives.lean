@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: The Anh Han, Manh Hong Duong, and Matjaz Perc,
 "Evolutionary mechanisms that promote cooperation may not promote social welfare",
-arXiv:2408.05373 (v1), https://arxiv.org/abs/2408.05373 (J. R. Soc. Interface 21, 20240547, 2024,
+arXiv:2408.05373 (v2), https://arxiv.org/abs/2408.05373 (J. R. Soc. Interface 21, 20240547, 2024,
 DOI 10.1098/rsif.2024.0547). Original paper copyright (c) 2024 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (Section 5
 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical models,
@@ -22,7 +22,7 @@ This module formalizes the institutional reward and institutional punishment mod
 cooperation equivalence, closed-form net social welfare identities, one-dimensional birth-death
 stationary product representation, monotonicity in incentive impact, efficiency trichotomy, and
 welfare-optimality versus cost-minimization analysis from Section 3.2, Discussion, and Supporting
-Information Figures S4–S6 of Han, Duong, and Perc (`arXiv:2408.05373v1`):
+Information Figures S4–S6 of Han, Duong, and Perc (`arXiv:2408.05373v2`):
 
 - **Institutional reward and punishment models (`instRewardFitness`, `instPunishFitness`,
   `instRewardPolicy`, `instPunishPolicy`)**: two-strategy well-mixed PD population (`0` = $C$,
@@ -46,13 +46,14 @@ Information Figures S4–S6 of Han, Duong, and Perc (`arXiv:2408.05373v1`):
   dilemma-strength monotonicity, and dimensional consistency**: limits as $\delta \to +\infty$ for
   $a > 1$ ($+\infty$), $a = 1$ (pure PD welfare), $0 < a < 1$ ($-\infty$), and $b > 0$ ($-\infty$);
   interior global welfare maximizer at sub-maximal cooperation; misalignment between minimal-cost
-  threshold control and social-welfare maximization for $a > 1$; $+c$ welfare shift under weaker
-  dilemma scaling $(R + c, P + c)$; and the benchmark witness separating `unnormalizedNetWelfare`
+  threshold control and social-welfare maximization for $a > 1$; $+c$ additive payoff-shift
+  covariance under $(R + c, P + c)$ (see `WeakerDilemmaWelfare.lean` for genuine weaker-dilemma
+  monotonicity as $R - P$ increases); and the benchmark witness separating `unnormalizedNetWelfare`
   from `netSocialWelfare`.
 
 ## Source correspondence
 
-Anchored to `revised1_-_clean.tex` (`arXiv:2408.05373v1`),
+Anchored to `revised1_-_clean.tex` (`arXiv:2408.05373v2`),
 Section 3.2 (*Institutional incentives*, lines 341–365), Discussion (line 408), and Supporting
 Information Figures S4–S6 (lines 510–539).
 
@@ -63,7 +64,7 @@ between `unnormalizedNetWelfare` and per-capita `netSocialWelfare`, witnessed he
 `benchmark_unnormalized_vs_net_welfare_counterexample`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2408_05373
 
@@ -81,7 +82,7 @@ noncomputable def instRewardFitness (R S T P δ : ℝ) {N : ℕ}
 theorem instRewardFitness_def (R S T P δ : ℝ) {N : ℕ}
     (n : PopulationState 2 N) (i : Fin 2) :
     instRewardFitness R S T P δ n i =
-      pairwiseFitness (pdPayoffMatrix R S T P) n i + if i = 0 then δ else 0 := rfl
+      pairwiseFitness (pdPayoffMatrix R S T P) n i + if i = 0 then δ else 0 := by rfl
 
 @[simp] theorem instRewardFitness_zero (R S T P δ : ℝ) {N : ℕ} (n : PopulationState 2 N) :
     instRewardFitness R S T P δ n 0 = pairwiseFitness (pdPayoffMatrix R S T P) n 0 + δ := by
@@ -100,7 +101,7 @@ noncomputable def instPunishFitness (R S T P δ : ℝ) {N : ℕ}
 theorem instPunishFitness_def (R S T P δ : ℝ) {N : ℕ}
     (n : PopulationState 2 N) (i : Fin 2) :
     instPunishFitness R S T P δ n i =
-      pairwiseFitness (pdPayoffMatrix R S T P) n i - if i = 1 then δ else 0 := rfl
+      pairwiseFitness (pdPayoffMatrix R S T P) n i - if i = 1 then δ else 0 := by rfl
 
 @[simp] theorem instPunishFitness_zero (R S T P δ : ℝ) {N : ℕ} (n : PopulationState 2 N) :
     instPunishFitness R S T P δ n 0 = pairwiseFitness (pdPayoffMatrix R S T P) n 0 := by
@@ -113,19 +114,26 @@ theorem instPunishFitness_def (R S T P δ : ℝ) {N : ℕ}
 /-- Per-capita institutional budget policy spending `δ / a` per cooperator (`0`). -/
 noncomputable def instRewardPolicy (δ a : ℝ) : Fin 2 → ℝ := fun i ↦ if i = 0 then δ / a else 0
 
-@[simp] theorem instRewardPolicy_zero (δ a : ℝ) : instRewardPolicy δ a 0 = δ / a := rfl
-@[simp] theorem instRewardPolicy_one (δ a : ℝ) : instRewardPolicy δ a 1 = 0 := rfl
+@[simp] theorem instRewardPolicy_zero (δ a : ℝ) : instRewardPolicy δ a 0 = δ / a := by rfl
+@[simp] theorem instRewardPolicy_one (δ a : ℝ) : instRewardPolicy δ a 1 = 0 := by rfl
 
 /-- Per-capita institutional budget policy spending `δ / b` per defector (`1`). -/
 noncomputable def instPunishPolicy (δ b : ℝ) : Fin 2 → ℝ := fun i ↦ if i = 1 then δ / b else 0
 
-@[simp] theorem instPunishPolicy_zero (δ b : ℝ) : instPunishPolicy δ b 0 = 0 := rfl
-@[simp] theorem instPunishPolicy_one (δ b : ℝ) : instPunishPolicy δ b 1 = δ / b := rfl
+@[simp] theorem instPunishPolicy_zero (δ b : ℝ) : instPunishPolicy δ b 0 = 0 := by rfl
+@[simp] theorem instPunishPolicy_one (δ b : ℝ) : instPunishPolicy δ b 1 = δ / b := by rfl
 
 /-- Equilibrium cooperation frequency $f_C$ under institutional reward. -/
 noncomputable def instRewardCoopFreq {N : ℕ} (hN : 1 ≤ N) {μ : ℝ} (hμ0 : 0 < μ) (hμ1 : μ ≤ 1)
     (β R S T P δ : ℝ) : ℝ :=
   strategyFreq (stationaryDist (by omega) hN hμ0 hμ1 β (instRewardFitness R S T P δ)) 0
+
+/-- Definitional equality for `instRewardCoopFreq`. -/
+theorem instRewardCoopFreq_def {N : ℕ} (hN : 1 ≤ N) {μ : ℝ} (hμ0 : 0 < μ) (hμ1 : μ ≤ 1)
+    (β R S T P δ : ℝ) :
+    instRewardCoopFreq hN hμ0 hμ1 β R S T P δ =
+      strategyFreq (stationaryDist (by omega) hN hμ0 hμ1 β (instRewardFitness R S T P δ)) 0 := by
+  rfl
 
 /-- Equilibrium cooperation frequency $f_C$ under institutional punishment. -/
 noncomputable def instPunishCoopFreq {N : ℕ} (hN : 1 ≤ N) {μ : ℝ} (hμ0 : 0 < μ) (hμ1 : μ ≤ 1)
@@ -420,11 +428,11 @@ def stateOfCoopCount (N : ℕ) (k : Fin (N + 1)) : PopulationState 2 N :=
 
 @[simp]
 theorem stateOfCoopCount_zero (N : ℕ) (k : Fin (N + 1)) :
-    ((stateOfCoopCount N k).1 0 : ℕ) = (k : ℕ) := rfl
+    ((stateOfCoopCount N k).1 0 : ℕ) = (k : ℕ) := by rfl
 
 @[simp]
 theorem stateOfCoopCount_one (N : ℕ) (k : Fin (N + 1)) :
-    ((stateOfCoopCount N k).1 1 : ℕ) = N - (k : ℕ) := rfl
+    ((stateOfCoopCount N k).1 1 : ℕ) = N - (k : ℕ) := by rfl
 
 /-- Equivalence between `PopulationState 2 N` and `Fin (N + 1)` indexed by cooperator count. -/
 def populationStateTwoEquivFin (N : ℕ) : PopulationState 2 N ≃ Fin (N + 1) where
@@ -446,15 +454,15 @@ def coopState (N k : ℕ) (hk : k ≤ N) : PopulationState 2 N :=
   stateOfCoopCount N ⟨k, Nat.lt_succ_of_le hk⟩
 
 @[simp]
-theorem coopState_zero (N k : ℕ) (hk : k ≤ N) : ((coopState N k hk).1 0 : ℕ) = k := rfl
+theorem coopState_zero (N k : ℕ) (hk : k ≤ N) : ((coopState N k hk).1 0 : ℕ) = k := by rfl
 
 @[simp]
-theorem coopState_one (N k : ℕ) (hk : k ≤ N) : ((coopState N k hk).1 1 : ℕ) = N - k := rfl
+theorem coopState_one (N k : ℕ) (hk : k ≤ N) : ((coopState N k hk).1 1 : ℕ) = N - k := by rfl
 
 /-- Any state `n : PopulationState 2 N` equals `coopState N (n.1 0 : ℕ) (popCount_le n 0)`. -/
 theorem eq_coopState {N : ℕ} (n : PopulationState 2 N) :
-    n = coopState N (n.1 0 : ℕ) (popCount_le n 0) :=
-  (populationStateTwoEquivFin N).injective rfl
+    n = coopState N (n.1 0 : ℕ) (popCount_le n 0) := by
+  exact (populationStateTwoEquivFin N).injective rfl
 
 private lemma coopState_eq_of_zero_eq {N k : ℕ} (hk : k ≤ N) {n : PopulationState 2 N}
     (h : (n.1 0 : ℕ) = k) : n = coopState N k hk := by
@@ -503,10 +511,22 @@ noncomputable def twoStrategyBirthRate {N : ℕ} (μ β : ℝ)
     (f : PopulationState 2 N → Fin 2 → ℝ) (k : ℕ) (hk : k < N) : ℝ :=
   stepTransitionProb μ β f (coopState N k (by omega)) 1 0
 
+/-- Definitional equality for `twoStrategyBirthRate`. -/
+theorem twoStrategyBirthRate_def {N : ℕ} (μ β : ℝ)
+    (f : PopulationState 2 N → Fin 2 → ℝ) (k : ℕ) (hk : k < N) :
+    twoStrategyBirthRate μ β f k hk =
+      stepTransitionProb μ β f (coopState N k (by omega)) 1 0 := by rfl
+
 /-- One-step death rate decreasing cooperators from `k + 1` to `k`. -/
 noncomputable def twoStrategyDeathRate {N : ℕ} (μ β : ℝ)
     (f : PopulationState 2 N → Fin 2 → ℝ) (k : ℕ) (hk : k < N) : ℝ :=
   stepTransitionProb μ β f (coopState N (k + 1) (by omega)) 0 1
+
+/-- Definitional equality for `twoStrategyDeathRate`. -/
+theorem twoStrategyDeathRate_def {N : ℕ} (μ β : ℝ)
+    (f : PopulationState 2 N → Fin 2 → ℝ) (k : ℕ) (hk : k < N) :
+    twoStrategyDeathRate μ β f k hk =
+      stepTransitionProb μ β f (coopState N (k + 1) (by omega)) 0 1 := by rfl
 
 theorem evolTransitionMatrix_coopState_succ {N : ℕ} (μ β : ℝ)
     (f : PopulationState 2 N → Fin 2 → ℝ) (k : ℕ) (hk : k < N) :
@@ -541,15 +561,41 @@ noncomputable def twoStrategyStepRatio {N : ℕ} (μ β : ℝ)
     twoStrategyBirthRate μ β f j hj / twoStrategyDeathRate μ β f j hj
   else 0
 
+/-- Definitional equality for `twoStrategyStepRatio`. -/
+theorem twoStrategyStepRatio_def {N : ℕ} (μ β : ℝ)
+    (f : PopulationState 2 N → Fin 2 → ℝ) (j : ℕ) :
+    twoStrategyStepRatio μ β f j =
+      if hj : j < N then
+        twoStrategyBirthRate μ β f j hj / twoStrategyDeathRate μ β f j hj
+      else 0 := by rfl
+
+/-- Evaluation of `twoStrategyStepRatio` for `j < N`. -/
+theorem twoStrategyStepRatio_of_lt {N : ℕ} (μ β : ℝ)
+    (f : PopulationState 2 N → Fin 2 → ℝ) {j : ℕ} (hj : j < N) :
+    twoStrategyStepRatio μ β f j =
+      twoStrategyBirthRate μ β f j hj / twoStrategyDeathRate μ β f j hj := by
+  simp [twoStrategyStepRatio, hj]
+
 /-- Unnormalized birth-death stationary weight `w_k = ∏_{j < k} (b_j / d_j)`. -/
 noncomputable def twoStrategyUnnormWeight {N : ℕ} (μ β : ℝ)
     (f : PopulationState 2 N → Fin 2 → ℝ) (k : ℕ) : ℝ :=
   ∏ j ∈ Finset.range k, twoStrategyStepRatio μ β f j
 
+/-- Definitional equality for `twoStrategyUnnormWeight`. -/
+theorem twoStrategyUnnormWeight_def {N : ℕ} (μ β : ℝ)
+    (f : PopulationState 2 N → Fin 2 → ℝ) (k : ℕ) :
+    twoStrategyUnnormWeight μ β f k = ∏ j ∈ Finset.range k, twoStrategyStepRatio μ β f j := by rfl
+
 /-- Partition function `Z = ∑_{k=0}^N w_k` normalizing the 1D birth-death stationary weights. -/
 noncomputable def twoStrategyPartitionFn (N : ℕ) (μ β : ℝ)
     (f : PopulationState 2 N → Fin 2 → ℝ) : ℝ :=
   ∑ k ∈ Finset.range (N + 1), twoStrategyUnnormWeight μ β f k
+
+/-- Definitional equality for `twoStrategyPartitionFn`. -/
+theorem twoStrategyPartitionFn_def (N : ℕ) (μ β : ℝ)
+    (f : PopulationState 2 N → Fin 2 → ℝ) :
+    twoStrategyPartitionFn N μ β f =
+      ∑ k ∈ Finset.range (N + 1), twoStrategyUnnormWeight μ β f k := by rfl
 
 theorem twoStrategyStepRatio_pos {N : ℕ} {μ : ℝ} (hμ0 : 0 < μ) (hμ1 : μ ≤ 1) (β : ℝ)
     (f : PopulationState 2 N → Fin 2 → ℝ) (j : ℕ) (hj : j < N) :
@@ -612,76 +658,75 @@ theorem stationaryDist_two_eq_prod {N : ℕ} (hN : 1 ≤ N) {μ : ℝ} (hμ0 : 0
     · have h0N : 0 < N := by omega
       let s0 := coopState N 0 hm; let s1 := coopState N 1 (by omega)
       have hout : ∀ n ∉ ({s0, s1} : Finset (PopulationState 2 N)),
-          (n.1 0 : ℕ) ≠ 0 ∧ (n.1 0 : ℕ) ≠ 1 := by
-        intro n hnot; simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hnot
-        exact ⟨fun h ↦ hnot.1 (coopState_eq_of_zero_eq _ h),
-          fun h ↦ hnot.2 (coopState_eq_of_zero_eq _ h)⟩
+          (n.1 0 : ℕ) ≠ 0 ∧ (n.1 0 : ℕ) ≠ 1 := fun n hn ↦ by
+        simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hn
+        exact ⟨fun h ↦ hn.1 (coopState_eq_of_zero_eq _ h),
+          fun h ↦ hn.2 (coopState_eq_of_zero_eq _ h)⟩
       have hsum_in := hsupp {s0, s1}
         (fun n ↦ (twoStrategyUnnormWeight μ β f (n.1 0 : ℕ) / Z) * P n s0) fun n hn ↦ by
-        obtain ⟨h0, h1⟩ := hout n hn
+        obtain ⟨_, _⟩ := hout n hn
         rw [hP0 (Or.inr (by simp only [s0, coopState_zero]; omega)), mul_zero]
       have hrow0 := hsupp {s0, s1} (fun n ↦ P s0 n) fun n hn ↦ by
-        obtain ⟨h0, h1⟩ := hout n hn
+        obtain ⟨_, _⟩ := hout n hn
         exact hP0 (Or.inl (by simp only [s0, coopState_zero]; omega))
       rw [Finset.sum_pair (coopState_ne_of_ne _ _ (by omega))] at hsum_in hrow0
       change ∑ n, _ = (twoStrategyUnnormWeight μ β f (s0.1 0 : ℕ) / Z) * P s0 s0 +
         (twoStrategyUnnormWeight μ β f (s1.1 0 : ℕ) / Z) * P s1 s0 at hsum_in
-      have hPs0 : P s0 s0 + P s0 s1 = 1 := by
-        change ∑ n, P s0 n = P s0 s0 + P s0 s1 at hrow0; exact hrow0.symm.trans hrow
+      have hPs0 : P s0 s0 + P s0 s1 = 1 :=
+        (show ∑ n, P s0 n = P s0 s0 + P s0 s1 from hrow0).symm.trans hrow
       have hdb0 := weight_mul_birth_eq_succ_mul_death hμ0 hμ1 β f 0 h0N
-      have hP01 : P s0 s1 = twoStrategyBirthRate μ β f 0 h0N :=
-        evolTransitionMatrix_coopState_succ μ β f 0 h0N
-      have hP10 : P s1 s0 = twoStrategyDeathRate μ β f 0 h0N :=
-        evolTransitionMatrix_succ_coopState μ β f 0 h0N
-      have hPs00 : P s0 s0 = 1 - P s0 s1 := by linarith
-      rw [hsum_in, hPs00, hP01, hP10, div_mul_eq_mul_div,
-        div_mul_eq_mul_div, ← add_div, div_eq_iff hZpos.ne', div_mul_cancel₀ _ hZpos.ne']
+      rw [hsum_in, show P s0 s0 = 1 - P s0 s1 by linarith,
+        show P s0 s1 = twoStrategyBirthRate μ β f 0 h0N from
+          evolTransitionMatrix_coopState_succ μ β f 0 h0N,
+        show P s1 s0 = twoStrategyDeathRate μ β f 0 h0N from
+          evolTransitionMatrix_succ_coopState μ β f 0 h0N,
+        div_mul_eq_mul_div, div_mul_eq_mul_div, ← add_div, div_eq_iff hZpos.ne',
+        div_mul_cancel₀ _ hZpos.ne']
       simp only [s0, s1, coopState_zero]; linarith
     · rcases eq_or_lt_of_le hm with hm_eq | hm_lt
       · subst m
         let sN1 := coopState N (N - 1) (by omega); let sN := coopState N N hm
         have hout : ∀ n ∉ ({sN1, sN} : Finset (PopulationState 2 N)),
-            (n.1 0 : ℕ) ≠ N - 1 ∧ (n.1 0 : ℕ) ≠ N := by
-          intro n hnot; simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hnot
-          exact ⟨fun h ↦ hnot.1 (coopState_eq_of_zero_eq _ h),
-            fun h ↦ hnot.2 (coopState_eq_of_zero_eq _ h)⟩
+            (n.1 0 : ℕ) ≠ N - 1 ∧ (n.1 0 : ℕ) ≠ N := fun n hn ↦ by
+          simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hn
+          exact ⟨fun h ↦ hn.1 (coopState_eq_of_zero_eq _ h),
+            fun h ↦ hn.2 (coopState_eq_of_zero_eq _ h)⟩
         have hsum_in := hsupp {sN1, sN}
           (fun n ↦ (twoStrategyUnnormWeight μ β f (n.1 0 : ℕ) / Z) * P n sN) fun n hn ↦ by
-          obtain ⟨h1, h2⟩ := hout n hn; have hle := popCount_le n 0
+          obtain ⟨_, _⟩ := hout n hn; have hle := popCount_le n 0
           rw [hP0 (Or.inl (by simp only [sN, coopState_zero]; omega)), mul_zero]
         have hrowN := hsupp {sN1, sN} (fun n ↦ P sN n) fun n hn ↦ by
-          obtain ⟨h1, h2⟩ := hout n hn; have hle := popCount_le n 0
+          obtain ⟨_, _⟩ := hout n hn; have hle := popCount_le n 0
           exact hP0 (Or.inr (by simp only [sN, coopState_zero]; omega))
         rw [Finset.sum_pair (coopState_ne_of_ne _ _ (by omega))] at hsum_in hrowN
         change ∑ n, _ = (twoStrategyUnnormWeight μ β f (sN1.1 0 : ℕ) / Z) * P sN1 sN +
           (twoStrategyUnnormWeight μ β f (sN.1 0 : ℕ) / Z) * P sN sN at hsum_in
-        have hPsN : P sN sN1 + P sN sN = 1 := by
-          change ∑ n, P sN n = P sN sN1 + P sN sN at hrowN; exact hrowN.symm.trans hrow
+        have hPsN : P sN sN1 + P sN sN = 1 :=
+          (show ∑ n, P sN n = P sN sN1 + P sN sN from hrowN).symm.trans hrow
         have hidxN : N - 1 + 1 = N := by omega
         have hdbN := hidxN ▸ weight_mul_birth_eq_succ_mul_death hμ0 hμ1 β f (N - 1) (by omega)
         have hP_up : P sN1 sN = twoStrategyBirthRate μ β f (N - 1) (by omega) := by
           simpa [hidxN] using evolTransitionMatrix_coopState_succ μ β f (N - 1) (by omega)
         have hP_dn : P sN sN1 = twoStrategyDeathRate μ β f (N - 1) (by omega) := by
           simpa [hidxN] using evolTransitionMatrix_succ_coopState μ β f (N - 1) (by omega)
-        have hPsNN : P sN sN = 1 - P sN sN1 := by linarith
-        rw [hsum_in, hPsNN, hP_up, hP_dn, div_mul_eq_mul_div, div_mul_eq_mul_div, ← add_div,
-          div_eq_iff hZpos.ne', div_mul_cancel₀ _ hZpos.ne']
+        rw [hsum_in, show P sN sN = 1 - P sN sN1 by linarith, hP_up, hP_dn,
+          div_mul_eq_mul_div, div_mul_eq_mul_div, ← add_div, div_eq_iff hZpos.ne',
+          div_mul_cancel₀ _ hZpos.ne']
         simp only [sN1, sN, coopState_zero]; linarith
       · let s0 := coopState N (m - 1) (by omega); let s1 := coopState N m hm
         let s2 := coopState N (m + 1) (by omega)
         have hout : ∀ n ∉ ({s0, s1, s2} : Finset (PopulationState 2 N)),
-            (n.1 0 : ℕ) ≠ m - 1 ∧ (n.1 0 : ℕ) ≠ m ∧ (n.1 0 : ℕ) ≠ m + 1 := by
-          intro n hnot; simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hnot
-          exact ⟨fun h ↦ hnot.1 (coopState_eq_of_zero_eq _ h),
-            fun h ↦ hnot.2.1 (coopState_eq_of_zero_eq _ h),
-            fun h ↦ hnot.2.2 (coopState_eq_of_zero_eq _ h)⟩
+            (n.1 0 : ℕ) ≠ m - 1 ∧ (n.1 0 : ℕ) ≠ m ∧ (n.1 0 : ℕ) ≠ m + 1 := fun n hn ↦ by
+          simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hn
+          exact ⟨fun h ↦ hn.1 (coopState_eq_of_zero_eq _ h),
+            fun h ↦ hn.2.1 (coopState_eq_of_zero_eq _ h),
+            fun h ↦ hn.2.2 (coopState_eq_of_zero_eq _ h)⟩
         have hsum_in := hsupp {s0, s1, s2}
           (fun n ↦ (twoStrategyUnnormWeight μ β f (n.1 0 : ℕ) / Z) * P n s1) fun n hn ↦ by
-          obtain ⟨h0, h1, h2⟩ := hout n hn
+          obtain ⟨_, _, _⟩ := hout n hn
           rw [hP0 (by simp only [s1, coopState_zero]; omega), mul_zero]
         have hrow1 := hsupp {s0, s1, s2} (fun n ↦ P s1 n) fun n hn ↦ by
-          obtain ⟨h0, h1, h2⟩ := hout n hn
-          exact hP0 (by simp only [s1, coopState_zero]; omega)
+          obtain ⟨_, _, _⟩ := hout n hn; exact hP0 (by simp only [s1, coopState_zero]; omega)
         have h012 : s0 ∉ ({s1, s2} : Finset (PopulationState 2 N)) := by
           simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
           exact ⟨coopState_ne_of_ne _ _ (by omega), coopState_ne_of_ne _ _ (by omega)⟩
@@ -690,8 +735,8 @@ theorem stationaryDist_two_eq_prod {N : ℕ} (hN : 1 ≤ N) {μ : ℝ} (hμ0 : 0
         change ∑ n, _ = (twoStrategyUnnormWeight μ β f (s0.1 0 : ℕ) / Z) * P s0 s1 +
           ((twoStrategyUnnormWeight μ β f (s1.1 0 : ℕ) / Z) * P s1 s1 +
             (twoStrategyUnnormWeight μ β f (s2.1 0 : ℕ) / Z) * P s2 s1) at hsum_in
-        have hPs1 : P s1 s0 + (P s1 s1 + P s1 s2) = 1 := by
-          change ∑ n, P s1 n = P s1 s0 + (P s1 s1 + P s1 s2) at hrow1; exact hrow1.symm.trans hrow
+        have hPs1 : P s1 s0 + (P s1 s1 + P s1 s2) = 1 :=
+          (show ∑ n, P s1 n = P s1 s0 + (P s1 s1 + P s1 s2) from hrow1).symm.trans hrow
         have hidxm : m - 1 + 1 = m := by omega
         have hdb1 := hidxm ▸ weight_mul_birth_eq_succ_mul_death hμ0 hμ1 β f (m - 1) (by omega)
         have hdb2 := weight_mul_birth_eq_succ_mul_death hμ0 hμ1 β f m hm_lt
@@ -699,11 +744,11 @@ theorem stationaryDist_two_eq_prod {N : ℕ} (hN : 1 ≤ N) {μ : ℝ} (hμ0 : 0
           simpa [hidxm] using evolTransitionMatrix_coopState_succ μ β f (m - 1) (by omega)
         have hP10 : P s1 s0 = twoStrategyDeathRate μ β f (m - 1) (by omega) := by
           simpa [hidxm] using evolTransitionMatrix_succ_coopState μ β f (m - 1) (by omega)
-        have hP12 : P s1 s2 = twoStrategyBirthRate μ β f m hm_lt :=
-          evolTransitionMatrix_coopState_succ μ β f m hm_lt
-        have hP21 : P s2 s1 = twoStrategyDeathRate μ β f m hm_lt :=
-          evolTransitionMatrix_succ_coopState μ β f m hm_lt
-        rw [hsum_in, hP01, hP21, show P s1 s1 = 1 - P s1 s0 - P s1 s2 by linarith, hP10, hP12,
+        rw [hsum_in, hP01, show P s2 s1 = twoStrategyDeathRate μ β f m hm_lt from
+            evolTransitionMatrix_succ_coopState μ β f m hm_lt,
+          show P s1 s1 = 1 - P s1 s0 - P s1 s2 by linarith, hP10,
+          show P s1 s2 = twoStrategyBirthRate μ β f m hm_lt from
+            evolTransitionMatrix_coopState_succ μ β f m hm_lt,
           div_mul_eq_mul_div, div_mul_eq_mul_div, div_mul_eq_mul_div, ← add_div, ← add_div,
           div_eq_iff hZpos.ne', div_mul_cancel₀ _ hZpos.ne']
         simp only [s0, s1, s2, coopState_zero]; linarith
@@ -775,14 +820,13 @@ theorem half_le_strategyFreq_of_coop_ge_defect {N : ℕ} (hN : 1 ≤ N) {μ : �
     rw [hdeath_congr (by omega : N - 1 - (N - 1 - j) = j) _ hj] at h2
     have hb1 := (twoStrategyBirthRate_pos hμ0 hμ1 β f j hj).le
     nlinarith [hd1.le, hd2.le]
-  have hw_le_of_add {a b : ℕ} (hab : a ≤ b) (hsum : a + b = N) :
-      twoStrategyUnnormWeight μ β f a ≤ twoStrategyUnnormWeight μ β f b := by
+  let w := twoStrategyUnnormWeight μ β f; let R := Finset.range (N + 1)
+  have hw_le_of_add {a b : ℕ} (hab : a ≤ b) (hsum : a + b = N) : w a ≤ w b := by
     let P := ∏ m ∈ Finset.Ico a b, twoStrategyStepRatio μ β f m
     have hP_nonneg : 0 ≤ P := Finset.prod_nonneg fun m hm ↦
       (twoStrategyStepRatio_pos hμ0 hμ1 β f m (by rw [Finset.mem_Ico] at hm; omega)).le
     have hP_refl : ∏ m ∈ Finset.Ico a b, twoStrategyStepRatio μ β f (N - 1 - m) = P :=
-      Finset.prod_bij (fun m _ ↦ N - 1 - m)
-        (fun m hm ↦ by rw [Finset.mem_Ico] at hm ⊢; omega)
+      Finset.prod_bij (fun m _ ↦ N - 1 - m) (fun m hm ↦ by rw [Finset.mem_Ico] at hm ⊢; omega)
         (fun m₁ hm₁ m₂ hm₂ heq ↦ by rw [Finset.mem_Ico] at hm₁ hm₂; omega)
         (fun m hm ↦ by
           rw [Finset.mem_Ico] at hm
@@ -796,13 +840,11 @@ theorem half_le_strategyFreq_of_coop_ge_defect {N : ℕ} (hN : 1 ≤ N) {μ : �
               (fun m hm ↦ hstep_refl m (by rw [Finset.mem_Ico] at hm; omega))
         _ = P * P := by rw [Finset.prod_mul_distrib, hP_refl]
     have hP_ge : 1 ≤ P := by nlinarith
-    calc twoStrategyUnnormWeight μ β f a = twoStrategyUnnormWeight μ β f a * 1 := (mul_one _).symm
-      _ ≤ twoStrategyUnnormWeight μ β f a * P :=
+    calc w a = w a * 1 := (mul_one _).symm
+      _ ≤ w a * P :=
           mul_le_mul_of_nonneg_left hP_ge (twoStrategyUnnormWeight_pos hμ0 hμ1 β f a (by omega)).le
-      _ = twoStrategyUnnormWeight μ β f b := Finset.prod_range_mul_prod_Ico _ hab
-  have hpair_nonneg : 0 ≤ ∑ k ∈ Finset.range (N + 1),
-      (2 * (k : ℝ) - (N : ℝ)) *
-        (twoStrategyUnnormWeight μ β f k - twoStrategyUnnormWeight μ β f (N - k)) := by
+      _ = w b := Finset.prod_range_mul_prod_Ico _ hab
+  have hpair_nonneg : 0 ≤ ∑ k ∈ R, (2 * (k : ℝ) - (N : ℝ)) * (w k - w (N - k)) := by
     refine Finset.sum_nonneg fun k hk ↦ ?_
     have hkN : k ≤ N := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
     by_cases hle : k ≤ N - k
@@ -812,28 +854,19 @@ theorem half_le_strategyFreq_of_coop_ge_defect {N : ℕ} (hN : 1 ≤ N) {μ : �
     · have hw := hw_le_of_add (by omega : N - k ≤ k) (by omega)
       have hk_real : ((N - k : ℕ) : ℝ) ≤ (k : ℝ) := by exact_mod_cast (by omega : N - k ≤ k)
       rw [Nat.cast_sub hkN] at hk_real; nlinarith
-  have hrefl_sum : ∑ k ∈ Finset.range (N + 1),
-      (2 * (k : ℝ) - (N : ℝ)) * twoStrategyUnnormWeight μ β f (N - k) =
-      -(∑ k ∈ Finset.range (N + 1),
-        (2 * (k : ℝ) - (N : ℝ)) * twoStrategyUnnormWeight μ β f k) := by
+  have hrefl_sum : ∑ k ∈ R, (2 * (k : ℝ) - (N : ℝ)) * w (N - k) =
+      -(∑ k ∈ R, (2 * (k : ℝ) - (N : ℝ)) * w k) := by
     rw [← Finset.sum_neg_distrib]
-    refine Finset.sum_bij (fun k _ ↦ N - k)
-      (fun k hk ↦ by rw [Finset.mem_range] at hk ⊢; omega)
+    refine Finset.sum_bij (fun k _ ↦ N - k) (fun k hk ↦ by rw [Finset.mem_range] at hk ⊢; omega)
       (fun k₁ hk₁ k₂ hk₂ heq ↦ by rw [Finset.mem_range] at hk₁ hk₂; omega)
       (fun m hm ↦ by
-        rw [Finset.mem_range] at hm
-        exact ⟨N - m, Finset.mem_range.mpr (by omega), by omega⟩)
+        rw [Finset.mem_range] at hm; exact ⟨N - m, Finset.mem_range.mpr (by omega), by omega⟩)
       (fun k hk ↦ by rw [Nat.cast_sub (Nat.lt_succ_iff.mp (Finset.mem_range.mp hk))]; ring)
-  have hdiff_sum : ∑ k ∈ Finset.range (N + 1),
-      (2 * (k : ℝ) - (N : ℝ)) *
-        (twoStrategyUnnormWeight μ β f k - twoStrategyUnnormWeight μ β f (N - k)) =
-      2 * ∑ k ∈ Finset.range (N + 1),
-        (2 * (k : ℝ) - (N : ℝ)) * twoStrategyUnnormWeight μ β f k := by
+  have hdiff_sum : ∑ k ∈ R, (2 * (k : ℝ) - (N : ℝ)) * (w k - w (N - k)) =
+      2 * ∑ k ∈ R, (2 * (k : ℝ) - (N : ℝ)) * w k := by
     simp_rw [mul_sub, Finset.sum_sub_distrib]; rw [hrefl_sum]; ring
-  have hnum_ge : (N : ℝ) * twoStrategyPartitionFn N μ β f ≤
-      2 * ∑ k ∈ Finset.range (N + 1), (k : ℝ) * twoStrategyUnnormWeight μ β f k := by
-    have h0 : 0 ≤ ∑ k ∈ Finset.range (N + 1),
-        (2 * (k : ℝ) - (N : ℝ)) * twoStrategyUnnormWeight μ β f k := by linarith
+  have hnum_ge : (N : ℝ) * twoStrategyPartitionFn N μ β f ≤ 2 * ∑ k ∈ R, (k : ℝ) * w k := by
+    have h0 : 0 ≤ ∑ k ∈ R, (2 * (k : ℝ) - (N : ℝ)) * w k := by linarith
     simp_rw [sub_mul, Finset.sum_sub_distrib, mul_assoc (2 : ℝ), ← Finset.mul_sum] at h0
     dsimp only [twoStrategyPartitionFn]; linarith
   rw [strategyFreq_two_eq_sum_weights hN hμ0 hμ1 β f, le_div_iff₀ (mul_pos hNpos hZpos)]; linarith
@@ -887,7 +920,9 @@ theorem continuous_stationaryDist_instReward {N : ℕ} (hN : 1 ≤ N) {μ : ℝ}
         stepTransitionProb_def, hj, ↓reduceDIte]
       refine (continuous_const.mul (continuous_const.add (continuous_const.mul (hfermi1 j hj)))).div
         (continuous_const.mul (continuous_const.add (continuous_const.mul (hfermi0 j hj))))
-        fun δ ↦ (twoStrategyDeathRate_pos hμ0 hμ1 β _ j hj).ne'
+        fun δ ↦ by
+          simpa only [twoStrategyDeathRate_def, stepTransitionProb_def] using
+            (twoStrategyDeathRate_pos hμ0 hμ1 β (instRewardFitness (N := N) R S T P δ) j hj).ne'
     · simp only [twoStrategyStepRatio, hj, ↓reduceDIte]; exact continuous_const
   have hw (k : ℕ) : Continuous fun δ ↦
       twoStrategyUnnormWeight μ β (instRewardFitness (N := N) R S T P δ) k :=
@@ -906,15 +941,16 @@ theorem continuous_stationaryDist_instReward {N : ℕ} (hN : 1 ≤ N) {μ : ℝ}
 /-- Continuity of `δ ↦ instRewardCoopFreq hN hμ0 hμ1 β R S T P δ`. -/
 theorem continuous_instRewardCoopFreq {N : ℕ} (hN : 1 ≤ N) {μ : ℝ} (hμ0 : 0 < μ) (hμ1 : μ ≤ 1)
     (β R S T P : ℝ) :
-    Continuous (fun δ ↦ instRewardCoopFreq hN hμ0 hμ1 β R S T P δ) :=
-  continuous_sum_finset _ _ fun n _ ↦
+    Continuous (fun δ ↦ instRewardCoopFreq hN hμ0 hμ1 β R S T P δ) := by
+  simp only [instRewardCoopFreq_def, strategyFreq_def]
+  exact continuous_sum_finset _ _ fun n _ ↦
     (continuous_const.mul (continuous_stationaryDist_instReward hN hμ0 hμ1 β R S T P n)).div_const _
 
 /-- Continuity of `δ ↦ instRewardNetWelfare hN hμ0 hμ1 β R S T P δ a`. -/
 theorem continuous_instRewardNetWelfare {N : ℕ} (hN : 1 ≤ N) {μ : ℝ} (hμ0 : 0 < μ) (hμ1 : μ ≤ 1)
     (β R S T P a : ℝ) :
     Continuous (fun δ ↦ instRewardNetWelfare hN hμ0 hμ1 β R S T P δ a) := by
-  simp_rw [instRewardNetWelfare_eq]
+  simp_rw [instRewardNetWelfare_eq, socialWelfare_def]
   exact (continuous_sum_finset _ _ fun n _ ↦ (continuous_const.mul
     (continuous_stationaryDist_instReward hN hμ0 hμ1 β R S T P n)).div_const _).add
     ((continuous_id.mul continuous_const).mul (continuous_instRewardCoopFreq hN hμ0 hμ1 β R S T P))
@@ -924,7 +960,7 @@ theorem continuous_instPunishNetWelfare {N : ℕ} (hN : 1 ≤ N) {μ : ℝ} (hμ
     (β R S T P b : ℝ) :
     Continuous (fun δ ↦ instPunishNetWelfare hN hμ0 hμ1 β R S T P δ b) := by
   simp_rw [instPunishNetWelfare_eq, ← instRewardStationaryDist_eq_instPunishStationaryDist,
-    ← instRewardCoopFreq_eq_instPunishCoopFreq]
+    ← instRewardCoopFreq_eq_instPunishCoopFreq, socialWelfare_def]
   exact (continuous_sum_finset _ _ fun n _ ↦ (continuous_const.mul
     (continuous_stationaryDist_instReward hN hμ0 hμ1 β R S T P n)).div_const _).sub
     ((continuous_id.mul continuous_const).mul
@@ -1001,57 +1037,44 @@ theorem strictMono_instRewardCoopFreq_delta {N : ℕ} (hN : 2 ≤ N) {μ : ℝ} 
     have hr1_pos := twoStrategyStepRatio_pos hμ0 hμ1.le β f1 1 (by omega)
     nlinarith
   let w1 := twoStrategyUnnormWeight μ β f1; let w2 := twoStrategyUnnormWeight μ β f2
-  have hdiff_pos : 0 < ∑ k₁ ∈ Finset.range (N + 1), ∑ k₂ ∈ Finset.range (N + 1),
-      ((k₂ : ℝ) - (k₁ : ℝ)) * w1 k₁ * w2 k₂ := by
-    have h2 : 2 * ∑ k₁ ∈ Finset.range (N + 1), ∑ k₂ ∈ Finset.range (N + 1),
-        ((k₂ : ℝ) - (k₁ : ℝ)) * w1 k₁ * w2 k₂ =
-        ∑ k₁ ∈ Finset.range (N + 1), ∑ k₂ ∈ Finset.range (N + 1),
-          ((k₂ : ℝ) - (k₁ : ℝ)) * (w1 k₁ * w2 k₂ - w2 k₁ * w1 k₂) := by
-      have hsym : ∑ k₁ ∈ Finset.range (N + 1), ∑ k₂ ∈ Finset.range (N + 1),
-          ((k₂ : ℝ) - (k₁ : ℝ)) * w1 k₁ * w2 k₂ =
-          ∑ k₁ ∈ Finset.range (N + 1), ∑ k₂ ∈ Finset.range (N + 1),
-            ((k₁ : ℝ) - (k₂ : ℝ)) * w1 k₂ * w2 k₁ := Finset.sum_comm
-      have hadd : ∑ k₁ ∈ Finset.range (N + 1), ∑ k₂ ∈ Finset.range (N + 1),
-          ((k₂ : ℝ) - (k₁ : ℝ)) * w1 k₁ * w2 k₂ +
-          ∑ k₁ ∈ Finset.range (N + 1), ∑ k₂ ∈ Finset.range (N + 1),
-            ((k₁ : ℝ) - (k₂ : ℝ)) * w1 k₂ * w2 k₁ =
-          ∑ k₁ ∈ Finset.range (N + 1), ∑ k₂ ∈ Finset.range (N + 1),
-            ((k₂ : ℝ) - (k₁ : ℝ)) * (w1 k₁ * w2 k₂ - w2 k₁ * w1 k₂) := by
-        simp_rw [← Finset.sum_add_distrib]
-        exact Finset.sum_congr rfl fun k₁ _ ↦ Finset.sum_congr rfl fun k₂ _ ↦ by ring
-      linarith
-    have hnonneg : ∀ k₁ ∈ Finset.range (N + 1), ∀ k₂ ∈ Finset.range (N + 1),
-        0 ≤ ((k₂ : ℝ) - (k₁ : ℝ)) * (w1 k₁ * w2 k₂ - w2 k₁ * w1 k₂) := by
-      intro k₁ hk₁ k₂ hk₂
+  let R := Finset.range (N + 1)
+  have hdiff_pos : 0 < ∑ k₁ ∈ R, ∑ k₂ ∈ R, ((k₂ : ℝ) - (k₁ : ℝ)) * w1 k₁ * w2 k₂ := by
+    have hadd : ∑ k₁ ∈ R, ∑ k₂ ∈ R, ((k₂ : ℝ) - (k₁ : ℝ)) * w1 k₁ * w2 k₂ +
+        ∑ k₁ ∈ R, ∑ k₂ ∈ R, ((k₁ : ℝ) - (k₂ : ℝ)) * w1 k₂ * w2 k₁ =
+        ∑ k₁ ∈ R, ∑ k₂ ∈ R, ((k₂ : ℝ) - (k₁ : ℝ)) * (w1 k₁ * w2 k₂ - w2 k₁ * w1 k₂) := by
+      simp_rw [← Finset.sum_add_distrib]
+      exact Finset.sum_congr rfl fun k₁ _ ↦ Finset.sum_congr rfl fun k₂ _ ↦ by ring
+    have hsym : ∑ k₁ ∈ R, ∑ k₂ ∈ R, ((k₂ : ℝ) - (k₁ : ℝ)) * w1 k₁ * w2 k₂ =
+        ∑ k₁ ∈ R, ∑ k₂ ∈ R, ((k₁ : ℝ) - (k₂ : ℝ)) * w1 k₂ * w2 k₁ := Finset.sum_comm
+    have hnonneg : ∀ k₁ ∈ R, ∀ k₂ ∈ R,
+        0 ≤ ((k₂ : ℝ) - (k₁ : ℝ)) * (w1 k₁ * w2 k₂ - w2 k₁ * w1 k₂) := fun k₁ hk₁ k₂ hk₂ ↦ by
       have hk1N : k₁ ≤ N := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk₁)
       have hk2N : k₂ ≤ N := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk₂)
       rcases le_total k₁ k₂ with hle | hge
-      · have hc := hcross_le hle hk2N; have hk : (k₁ : ℝ) ≤ (k₂ : ℝ) := by exact_mod_cast hle
+      · have hc := hcross_le hle hk2N; have : (k₁ : ℝ) ≤ (k₂ : ℝ) := by exact_mod_cast hle
         nlinarith
-      · have hc := hcross_le hge hk1N; have hk : (k₂ : ℝ) ≤ (k₁ : ℝ) := by exact_mod_cast hge
+      · have hc := hcross_le hge hk1N; have : (k₂ : ℝ) ≤ (k₁ : ℝ) := by exact_mod_cast hge
         nlinarith
     have hstrict02 : 0 < ((2 : ℝ) - (0 : ℝ)) * (w1 0 * w2 2 - w2 0 * w1 2) := by
       change 0 < (2 - 0) * (twoStrategyUnnormWeight μ β f1 0 * twoStrategyUnnormWeight μ β f2 2 -
         twoStrategyUnnormWeight μ β f2 0 * twoStrategyUnnormWeight μ β f1 2); linarith
-    have hsum_pos : 0 < ∑ k₁ ∈ Finset.range (N + 1), ∑ k₂ ∈ Finset.range (N + 1),
+    have hsum_pos : 0 < ∑ k₁ ∈ R, ∑ k₂ ∈ R,
         ((k₂ : ℝ) - (k₁ : ℝ)) * (w1 k₁ * w2 k₂ - w2 k₁ * w1 k₂) :=
       Finset.sum_pos' (fun k₁ hk₁ ↦ Finset.sum_nonneg fun k₂ hk₂ ↦ hnonneg k₁ hk₁ k₂ hk₂)
         ⟨0, Finset.mem_range.mpr (by omega), Finset.sum_pos' (fun k₂ hk₂ ↦
           hnonneg 0 (Finset.mem_range.mpr (by omega)) k₂ hk₂)
           ⟨2, Finset.mem_range.mpr (by omega), by simpa using hstrict02⟩⟩
     linarith
-  have hprod_lt :
-      (∑ k₁ ∈ Finset.range (N + 1), (k₁ : ℝ) * w1 k₁) * twoStrategyPartitionFn N μ β f2 <
-        (∑ k₂ ∈ Finset.range (N + 1), (k₂ : ℝ) * w2 k₂) * twoStrategyPartitionFn N μ β f1 := by
-    change (∑ k₁ ∈ Finset.range (N + 1), (k₁ : ℝ) * w1 k₁) * (∑ k₂ ∈ Finset.range (N + 1), w2 k₂) <
-      (∑ k₂ ∈ Finset.range (N + 1), (k₂ : ℝ) * w2 k₂) * (∑ k₁ ∈ Finset.range (N + 1), w1 k₁)
+  have hprod_lt : (∑ k₁ ∈ R, (k₁ : ℝ) * w1 k₁) * twoStrategyPartitionFn N μ β f2 <
+      (∑ k₂ ∈ R, (k₂ : ℝ) * w2 k₂) * twoStrategyPartitionFn N μ β f1 := by
+    change (∑ k₁ ∈ R, (k₁ : ℝ) * w1 k₁) * (∑ k₂ ∈ R, w2 k₂) <
+      (∑ k₂ ∈ R, (k₂ : ℝ) * w2 k₂) * (∑ k₁ ∈ R, w1 k₁)
     rw [← sub_pos]; simp only [Finset.sum_mul, Finset.mul_sum]
-    rw [Finset.sum_comm (s := Finset.range (N + 1)) (t := Finset.range (N + 1))
-      (f := fun x i ↦ (i : ℝ) * w1 i * w2 x)]
-    simp_rw [← Finset.sum_sub_distrib]
-    have hring : ∀ x i : ℕ, (i : ℝ) * w2 i * w1 x - (x : ℝ) * w1 x * w2 i =
-        ((i : ℝ) - (x : ℝ)) * w1 x * w2 i := fun _ _ ↦ by ring
-    simp_rw [hring]; exact hdiff_pos
+    rw [Finset.sum_comm (s := R) (t := R) (f := fun x i ↦ (i : ℝ) * w1 i * w2 x)]
+    simp_rw [← Finset.sum_sub_distrib,
+      show ∀ x i : ℕ, (i : ℝ) * w2 i * w1 x - (x : ℝ) * w1 x * w2 i =
+        ((i : ℝ) - (x : ℝ)) * w1 x * w2 i from fun _ _ ↦ by ring]
+    exact hdiff_pos
   dsimp only [instRewardCoopFreq]
   rw [strategyFreq_two_eq_sum_weights (by omega : 1 ≤ N) hμ0 hμ1.le β f1,
     strategyFreq_two_eq_sum_weights (by omega : 1 ≤ N) hμ0 hμ1.le β f2,
@@ -1122,18 +1145,17 @@ theorem tendsto_instRewardNetWelfare_atTop_of_gt_one {N : ℕ} (hN : 2 ≤ N) {�
   let L := min (min R S) (min T P); let c₀ := μ / ((N : ℝ) * (μ + 1))
   have hc₀ : 0 < c₀ := div_pos hμ0 (mul_pos hNpos (by linarith))
   have ha1_pos : 0 < 1 - 1 / a := by rw [sub_pos, div_lt_one (by linarith)]; exact ha
-  have hlim : Tendsto (fun δ : ℝ ↦ L + δ * ((1 - 1 / a) * c₀)) atTop atTop :=
-    Filter.tendsto_atTop_add_const_left atTop L (tendsto_id.atTop_mul_const (mul_pos ha1_pos hc₀))
-  refine tendsto_atTop_mono' atTop ?_ hlim
+  refine tendsto_atTop_mono' atTop ?_ (Filter.tendsto_atTop_add_const_left atTop L
+    (tendsto_id.atTop_mul_const (mul_pos ha1_pos hc₀)))
   filter_upwards [eventually_ge_atTop (0 : ℝ)] with δ hδ
   rw [instRewardNetWelfare_eq]
-  have hsw := (socialWelfare_pdPayoffMatrix_bounds hN R S T P
-    (stationaryDist_isProbDist (by omega : 2 ≤ 2) (by omega : 1 ≤ N) hμ0 hμ1 β
-      (instRewardFitness R S T P δ))).1
+  have hsw := (socialWelfare_pdPayoffMatrix_bounds hN R S T P (stationaryDist_isProbDist
+    (by omega : 2 ≤ 2) (by omega : 1 ≤ N) hμ0 hμ1 β (instRewardFitness R S T P δ))).1
   have hfreq := instRewardCoopFreq_ge_floor (by omega : 1 ≤ N) hμ0 hμ1 β R S T P δ
   have hterm : δ * ((1 - 1 / a) * c₀) ≤
       δ * (1 - 1 / a) * instRewardCoopFreq (by omega : 1 ≤ N) hμ0 hμ1 β R S T P δ := by
     rw [← mul_assoc]; exact mul_le_mul_of_nonneg_left hfreq (mul_nonneg hδ ha1_pos.le)
+  dsimp only [id]
   linarith
 
 /-- **Efficiency trichotomy (Regime 2, `a = 1`)**: at break-even efficiency `a = 1`, per-capita
@@ -1155,20 +1177,18 @@ theorem tendsto_instRewardNetWelfare_atBot_of_lt_one {N : ℕ} (hN : 2 ≤ N) {�
   let U := max (max R S) (max T P); let c₀ := μ / ((N : ℝ) * (μ + 1))
   have hc₀ : 0 < c₀ := div_pos hμ0 (mul_pos hNpos (by linarith))
   have hneg : 1 - 1 / a < 0 := by rw [sub_neg, one_lt_div ha0]; exact ha1
-  have hlim : Tendsto (fun δ : ℝ ↦ U + δ * ((1 - 1 / a) * c₀)) atTop atBot :=
-    Filter.tendsto_atBot_add_const_left atTop U
-      (tendsto_id.atTop_mul_const_of_neg (mul_neg_of_neg_of_pos hneg hc₀))
-  refine tendsto_atBot_mono' atTop ?_ hlim
+  refine tendsto_atBot_mono' atTop ?_ (Filter.tendsto_atBot_add_const_left atTop U
+    (tendsto_id.atTop_mul_const_of_neg (mul_neg_of_neg_of_pos hneg hc₀)))
   filter_upwards [eventually_ge_atTop (0 : ℝ)] with δ hδ
   rw [instRewardNetWelfare_eq]
-  have hsw := (socialWelfare_pdPayoffMatrix_bounds hN R S T P
-    (stationaryDist_isProbDist (by omega : 2 ≤ 2) (by omega : 1 ≤ N) hμ0 hμ1 β
-      (instRewardFitness R S T P δ))).2
+  have hsw := (socialWelfare_pdPayoffMatrix_bounds hN R S T P (stationaryDist_isProbDist
+    (by omega : 2 ≤ 2) (by omega : 1 ≤ N) hμ0 hμ1 β (instRewardFitness R S T P δ))).2
   have hfreq := instRewardCoopFreq_ge_floor (by omega : 1 ≤ N) hμ0 hμ1 β R S T P δ
   have hterm : δ * (1 - 1 / a) * instRewardCoopFreq (by omega : 1 ≤ N) hμ0 hμ1 β R S T P δ ≤
       δ * ((1 - 1 / a) * c₀) := by
     rw [← mul_assoc]
     exact mul_le_mul_of_nonpos_left hfreq (mul_nonpos_of_nonneg_of_nonpos hδ hneg.le)
+  dsimp only [id]
   linarith
 
 /-- **Universal over-punishment divergence**: for EVERY efficiency `b > 0` (even `b = 3`),
@@ -1182,21 +1202,19 @@ theorem tendsto_instPunishNetWelfare_atBot {N : ℕ} (hN : 2 ≤ N) {μ : ℝ} (
   let U := max (max R S) (max T P); let c₀ := μ / ((N : ℝ) * (μ + 1))
   have hc₀ : 0 < c₀ := div_pos hμ0 (mul_pos hNpos (by linarith))
   have hbpos : 0 < 1 + 1 / b := by positivity
-  have hlim : Tendsto (fun δ : ℝ ↦ U + δ * (-((1 + 1 / b) * c₀))) atTop atBot :=
-    Filter.tendsto_atBot_add_const_left atTop U
-      (tendsto_id.atTop_mul_const_of_neg (neg_lt_zero.mpr (mul_pos hbpos hc₀)))
-  refine tendsto_atBot_mono' atTop ?_ hlim
+  refine tendsto_atBot_mono' atTop ?_ (Filter.tendsto_atBot_add_const_left atTop U
+    (tendsto_id.atTop_mul_const_of_neg (neg_lt_zero.mpr (mul_pos hbpos hc₀))))
   filter_upwards [eventually_ge_atTop (0 : ℝ)] with δ hδ
   rw [instPunishNetWelfare_eq]
-  have hsw := (socialWelfare_pdPayoffMatrix_bounds hN R S T P
-    (stationaryDist_isProbDist (by omega : 2 ≤ 2) (by omega : 1 ≤ N) hμ0 hμ1 β
-      (instPunishFitness R S T P δ))).2
+  have hsw := (socialWelfare_pdPayoffMatrix_bounds hN R S T P (stationaryDist_isProbDist
+    (by omega : 2 ≤ 2) (by omega : 1 ≤ N) hμ0 hμ1 β (instPunishFitness R S T P δ))).2
   have hdef : c₀ ≤ 1 - instPunishCoopFreq (by omega : 1 ≤ N) hμ0 hμ1 β R S T P δ := by
     rw [← instRewardCoopFreq_eq_instPunishCoopFreq]
     exact one_sub_instRewardCoopFreq_ge_floor (by omega : 1 ≤ N) hμ0 hμ1 β R S T P δ
   have hterm : δ * ((1 + 1 / b) * c₀) ≤
       δ * (1 + 1 / b) * (1 - instPunishCoopFreq (by omega : 1 ≤ N) hμ0 hμ1 β R S T P δ) := by
     rw [← mul_assoc]; exact mul_le_mul_of_nonneg_left hdef (mul_nonneg hδ hbpos.le)
+  dsimp only [id]
   linarith
 
 /-- Any continuous welfare curve on `[0, ∞)` exceeding `W 0` at some `δ₀ > 0` and diverging to
@@ -1209,9 +1227,8 @@ theorem exists_interior_global_max_of_tendsto_atBot {W : ℝ → ℝ}
   obtain ⟨M, hM⟩ := hbot (W 0)
   let B := max M (max δ₀ 1)
   have hB_pos : 0 < B := lt_of_lt_of_le zero_lt_one (le_trans (le_max_right _ _) (le_max_right _ _))
-  obtain ⟨δ_opt, hopt_mem, hopt_max⟩ :=
-    isCompact_Icc.exists_isMaxOn (Set.nonempty_Icc.mpr hB_pos.le)
-      (hcont.mono Set.Icc_subset_Ici_self)
+  obtain ⟨δ_opt, hopt_mem, hopt_max⟩ := isCompact_Icc.exists_isMaxOn
+    (Set.nonempty_Icc.mpr hB_pos.le) (hcont.mono Set.Icc_subset_Ici_self)
   have h0_lt_opt : W 0 < W δ_opt :=
     lt_of_lt_of_le hgt (hopt_max ⟨hδ₀.le, le_trans (le_max_left _ _) (le_max_right _ _)⟩)
   have hopt_ne0 : δ_opt ≠ 0 := fun h ↦ by rw [h] at h0_lt_opt; exact lt_irrefl _ h0_lt_opt
@@ -1258,13 +1275,10 @@ theorem exists_interior_global_max_instPunish_benchmark_witness :
   have herase1 : (Finset.univ : Finset (Fin 2)).erase 1 = {0} := by decide
   have hunfold (δ : ℝ) :
       instPunishNetWelfare hN hμ0 hμ1 (2 * Real.log 2) 3 1 4 2 δ 10 =
-        (let w1 := (1 / 1000) /
-          (1 / 2 * (1 / 1000 + 999 / 2000 *
+        (let w1 := (1 / 1000) / (1 / 2 * (1 / 1000 + 999 / 2000 *
             (1 + Real.exp (-(Real.log 2 * 6) + Real.log 2 * δ * 2))⁻¹))
-         let w2 := w1 *
-          ((1 / 2 * (1 / 1000 + 999 / 2000 *
-              (1 + Real.exp (Real.log 2 * 6 - Real.log 2 * δ * 2))⁻¹)) /
-            (1 / 1000))
+         let w2 := w1 * ((1 / 2 * (1 / 1000 + 999 / 2000 *
+              (1 + Real.exp (Real.log 2 * 6 - Real.log 2 * δ * 2))⁻¹)) / (1 / 1000))
          let Z := 1 + w1 + w2
          2 * (1 / Z) + (5 / 2) * (w1 / Z) + 3 * (w2 / Z) -
            δ * (11 / 10) * (1 - (w1 / Z + 2 * (w2 / Z)) / 2)) := by
@@ -1272,8 +1286,8 @@ theorem exists_interior_global_max_instPunish_benchmark_witness :
       ← instRewardCoopFreq_eq_instPunishCoopFreq]
     simp only [instRewardCoopFreq, strategyFreq_def, socialWelfare_def]
     rw [← Equiv.sum_comp (populationStateTwoEquivFin 2).symm,
-      ← Equiv.sum_comp (populationStateTwoEquivFin 2).symm, Fin.sum_univ_three, Fin.sum_univ_three]
-    rw [show (populationStateTwoEquivFin 2).symm 0 = coopState 2 0 (by omega) from rfl,
+      ← Equiv.sum_comp (populationStateTwoEquivFin 2).symm, Fin.sum_univ_three, Fin.sum_univ_three,
+      show (populationStateTwoEquivFin 2).symm 0 = coopState 2 0 (by omega) from rfl,
       show (populationStateTwoEquivFin 2).symm 1 = coopState 2 1 (by omega) from rfl,
       show (populationStateTwoEquivFin 2).symm 2 = coopState 2 2 (by omega) from rfl,
       stationaryDist_two_eq_prod hN hμ0 hμ1 _ _ 0 (by omega),
@@ -1289,20 +1303,17 @@ theorem exists_interior_global_max_instPunish_benchmark_witness :
   have hW0 : instPunishNetWelfare hN hμ0 hμ1 (2 * Real.log 2) 3 1 4 2 0 10 < 21 / 10 := by
     rw [hunfold 0]; dsimp only
     simp only [show -(Real.log 2 * 6) + Real.log 2 * 0 * 2 = -(6 * Real.log 2) by ring,
-      show Real.log 2 * 6 - Real.log 2 * 0 * 2 = 6 * Real.log 2 by ring,
-      Real.exp_neg, hexp_pos6]
+      show Real.log 2 * 6 - Real.log 2 * 0 * 2 = 6 * Real.log 2 by ring, Real.exp_neg, hexp_pos6]
     norm_num
   have hW6 : 5 / 2 < instPunishNetWelfare hN hμ0 hμ1 (2 * Real.log 2) 3 1 4 2 6 10 := by
     rw [hunfold 6]; dsimp only
     simp only [show -(Real.log 2 * 6) + Real.log 2 * 6 * 2 = 6 * Real.log 2 by ring,
-      show Real.log 2 * 6 - Real.log 2 * 6 * 2 = -(6 * Real.log 2) by ring,
-      Real.exp_neg, hexp_pos6]
+      show Real.log 2 * 6 - Real.log 2 * 6 * 2 = -(6 * Real.log 2) by ring, Real.exp_neg, hexp_pos6]
     norm_num
   obtain ⟨δ_opt, hopt_pos, hopt_max, hopt_lt1⟩ := exists_interior_global_max_instPunish
     (by omega : 2 ≤ 2) hμ0 hμ1 (2 * Real.log 2) 3 1 4 2 (by norm_num : (0 : ℝ) < 10)
     (by norm_num : (0 : ℝ) < 6) (by linarith)
-  refine ⟨δ_opt, hopt_pos, hopt_max, ?_, hopt_lt1⟩
-  have h6 := hopt_max 6 (by norm_num); linarith
+  exact ⟨δ_opt, hopt_pos, hopt_max, by linarith [hopt_max 6 (by norm_num)], hopt_lt1⟩
 
 /-- **Cost-minimization vs. social-welfare-maximization misalignment (`1 < a`, Discussion line 408
 & Fig. S6)**. -/
@@ -1322,34 +1333,29 @@ theorem costMin_vs_welfareMax_misalignment {N : ℕ} (hN : 2 ≤ N) {μ : ℝ} (
       ∀ W_target : ℝ, ∃ δ_hi > δ_min,
         W_target < instRewardNetWelfare (by omega : 1 ≤ N) hμ0 hμ1.le β R S T P δ_hi a := by
   let fC := fun δ ↦ instRewardCoopFreq (by omega : 1 ≤ N) hμ0 hμ1.le β R S T P δ
-  have hfC_cont : Continuous fC :=
-    continuous_instRewardCoopFreq (by omega : 1 ≤ N) hμ0 hμ1.le β R S T P
-  have hfC_mono : StrictMono fC := strictMono_instRewardCoopFreq_delta hN hμ0 hμ1 hβ R S T P
+  have hfC_cont := continuous_instRewardCoopFreq (by omega : 1 ≤ N) hμ0 hμ1.le β R S T P
+  have hfC_mono := strictMono_instRewardCoopFreq_delta hN hμ0 hμ1 hβ R S T P
   have hcost_mono :=
     strictMono_instRewardExpectedCost_delta hN hμ0 hμ1 hβ R S T P (by linarith : 0 < a)
   have hivt : Set.Icc (fC 0) (fC δ₁) ⊆ fC '' Set.Icc 0 δ₁ :=
     isPreconnected_Icc.intermediate_value ⟨le_rfl, hδ₁.le⟩ ⟨hδ₁.le, le_rfl⟩ hfC_cont.continuousOn
   obtain ⟨δ_min, hδ_mem, hδ_eq⟩ := hivt (Set.Ioo_subset_Icc_self hτ)
-  have h0_lt : 0 < δ_min := by
-    by_contra hle; push Not at hle; rw [le_antisymm hle hδ_mem.1] at hδ_eq; linarith [hτ.1]
-  have hlt_1 : δ_min < δ₁ := by
-    by_contra hge; push Not at hge; rw [le_antisymm hδ_mem.2 hge] at hδ_eq; linarith [hτ.2]
-  refine ⟨δ_min, ⟨h0_lt, hlt_1⟩, hδ_eq, ?_, ?_, ?_⟩
+  have h0_lt : 0 < δ_min := lt_of_le_of_ne hδ_mem.1 fun h ↦ by rw [← h] at hδ_eq; linarith [hτ.1]
+  have hlt_1 : δ_min < δ₁ := lt_of_le_of_ne hδ_mem.2 fun h ↦ by rw [h] at hδ_eq; linarith [hτ.2]
+  refine ⟨δ_min, ⟨h0_lt, hlt_1⟩, hδ_eq, ?_, hcost_mono hδ_mem.1 hδ₁.le hlt_1, fun W_target ↦ ?_⟩
   · intro δ hδ hτ_le; rw [← hδ_eq] at hτ_le
     exact hcost_mono.monotoneOn hδ_mem.1 hδ (hfC_mono.le_iff_le.mp hτ_le)
-  · exact hcost_mono hδ_mem.1 hδ₁.le hlt_1
-  · intro W_target
-    obtain ⟨M, hM⟩ := eventually_atTop.mp ((tendsto_atTop.mp
+  · obtain ⟨M, hM⟩ := eventually_atTop.mp ((tendsto_atTop.mp
       (tendsto_instRewardNetWelfare_atTop_of_gt_one hN hμ0 hμ1.le β R S T P ha))
       (max W_target 0 + 1))
-    let δ_hi := max M (δ_min + 1)
-    refine ⟨δ_hi, by linarith [le_max_right M (δ_min + 1)], ?_⟩
-    have h1 := hM δ_hi (le_max_left M (δ_min + 1))
+    refine ⟨max M (δ_min + 1), by linarith [le_max_right M (δ_min + 1)], ?_⟩
+    have h1 := hM (max M (δ_min + 1)) (le_max_left M (δ_min + 1))
     linarith [le_max_left W_target 0]
 
-/-- **Weaker-dilemma monotonicity** (Section 3.2, line 364 & Fig. S5): shifting `(R, P) ↦
-(R + c, P + c)` in `scaledPDPayoffMatrix` leaves equilibrium cooperation invariant while shifting
-both `instRewardNetWelfare` and `instPunishNetWelfare` by `+c`. -/
+/-- **Additive payoff-shift covariance** (`scaledPDPayoffMatrix`): shifting
+`(R, P) ↦ (R + c, P + c)` preserves the dilemma-strength gap `R - P` and leaves equilibrium
+cooperation invariant while shifting both `instRewardNetWelfare` and `instPunishNetWelfare` by
+`+c` (see `WeakerDilemmaWelfare.lean` for weaker-dilemma monotonicity as `R - P` increases). -/
 theorem scaledPDPayoffMatrix_shift_welfare {N : ℕ} (hN : 2 ≤ N) {μ : ℝ} (hμ0 : 0 < μ)
     (hμ1 : μ ≤ 1) (β R P c δ a b : ℝ) :
     instRewardCoopFreq (by omega : 1 ≤ N) hμ0 hμ1 β (R + c) (P + c - 1) (R + c + 1) (P + c) δ =
@@ -1374,9 +1380,8 @@ theorem scaledPDPayoffMatrix_shift_welfare {N : ℕ} (hN : 2 ≤ N) {μ : ℝ} (
       rw [Nat.cast_sub hi, Nat.cast_one]; linarith
     simp only [pairwiseFitness_def]
     rw [div_eq_iff hN1pos.ne', add_mul, div_mul_cancel₀ _ hN1pos.ne']
-    fin_cases i <;>
-      simp only [Fin.zero_eta, Fin.mk_one, pdPayoffMatrix_apply, ↓reduceIte,
-        (by decide : (1 : Fin 2) ≠ 0), herase0, herase1, Finset.sum_singleton] at hsum_opp ⊢ <;>
+    fin_cases i <;> simp only [Fin.zero_eta, Fin.mk_one, pdPayoffMatrix_apply, ↓reduceIte,
+      (by decide : (1 : Fin 2) ≠ 0), herase0, herase1, Finset.sum_singleton] at hsum_opp ⊢ <;>
       linear_combination c * hsum_opp
   let p0 := stationaryDist (by omega) (by omega : 1 ≤ N) hμ0 hμ1 β
     (instRewardFitness R (P - 1) (R + 1) P δ)
@@ -1422,9 +1427,9 @@ theorem scaledPDPayoffMatrix_shift_welfare {N : ℕ} (hN : 2 ≤ N) {μ : ℝ} (
       ← instRewardCoopFreq_eq_instPunishCoopFreq, hstat_eq, hfreq_eq, hsw_shift]; ring
 
 /-- **Dimensional-consistency counterexample (`README.md#formalization-notes`, Section 2.3 line
-267)**: on
-`benchmarkPDMatrix` (`(1, -1, 2, 0)`) at `N = 50, μ = 1 / 1000, β = 1 / 10, a = 7 / 10, δ = 6 / 5`,
-`unnormalizedNetWelfare < -2` while `0 < netSocialWelfare`. -/
+267)**: on `benchmarkPDMatrix` (`(1, -1, 2, 0)`) at
+`N = 50, μ = 1 / 1000, β = 1 / 10, a = 7 / 10, δ = 6 / 5`, `unnormalizedNetWelfare < -2` while
+`0 < netSocialWelfare`. -/
 theorem benchmark_unnormalized_vs_net_welfare_counterexample :
     let hN : 1 ≤ 50 := by omega
     let hμ0 : (0 : ℝ) < 1 / 1000 := by norm_num
@@ -1435,9 +1440,7 @@ theorem benchmark_unnormalized_vs_net_welfare_counterexample :
   have herase0 : (Finset.univ : Finset (Fin 2)).erase 0 = {1} := by decide
   have herase1 : (Finset.univ : Finset (Fin 2)).erase 1 = {0} := by decide
   have hcast_sub (x : ℕ) : (((x - 1 : ℕ) : ℝ)) = if x = 0 then 0 else (x : ℝ) - 1 := by
-    by_cases hx : x = 0
-    · simp [hx]
-    · simp [hx, Nat.cast_sub (Nat.one_le_iff_ne_zero.mpr hx)]
+    cases x with | zero => simp | succ k => simp
   have hdom : ∀ n : PopulationState 2 50,
       instRewardFitness 1 (-1) 2 0 (6 / 5) n 1 ≤ instRewardFitness 1 (-1) 2 0 (6 / 5) n 0 := by
     intro n
@@ -1459,13 +1462,11 @@ theorem benchmark_unnormalized_vs_net_welfare_counterexample :
     refine Finset.sum_congr rfl fun n _ ↦ ?_
     have hsum : ((n.1 0 : ℕ) : ℝ) + ((n.1 1 : ℕ) : ℝ) = 50 := by
       have h := n.2; rw [Fin.sum_univ_two] at h; exact_mod_cast h
-    push_cast
-    split_ifs with h0 h1 h2
+    push_cast; split_ifs with h0 h1 h2
     · simp only [h0, h1, Nat.cast_zero, zero_add] at hsum; norm_num at hsum
     · simp [h0]
     · simp only [h2, Nat.cast_zero, add_zero] at hsum ⊢; rw [hsum]; norm_num
-    · have hy : ((n.1 1 : ℕ) : ℝ) = 50 - ((n.1 0 : ℕ) : ℝ) := by linarith
-      rw [hy]; ring
+    · rw [show ((n.1 1 : ℕ) : ℝ) = 50 - ((n.1 0 : ℕ) : ℝ) by linarith]; ring
   have hnet : instRewardNetWelfare hN hμ0 hμ1 (1 / 10) 1 (-1) 2 0 (6 / 5) (7 / 10) =
       (17 / 35) * instRewardCoopFreq hN hμ0 hμ1 (1 / 10) 1 (-1) 2 0 (6 / 5) := by
     rw [instRewardNetWelfare_eq, hsw_eq]; ring
@@ -1484,7 +1485,7 @@ theorem benchmark_unnormalized_vs_net_welfare_counterexample :
       (1 / ((50 : ℕ) : ℝ) - 1) * (((50 : ℕ) : ℝ) * ((6 / 5) / (7 / 10)) *
         instRewardCoopFreq hN hμ0 hμ1 (1 / 10) 1 (-1) 2 0 (6 / 5)) at hsub
     ring_nf at hsub; linarith
-  rw [hunnorm, hnet]; refine ⟨by linarith, by linarith⟩
+  rw [hunnorm, hnet]; exact ⟨by linarith, by linarith⟩
 
 end EfficiencyTrichotomyAndOptimality
 end Papers.arxiv_2408_05373

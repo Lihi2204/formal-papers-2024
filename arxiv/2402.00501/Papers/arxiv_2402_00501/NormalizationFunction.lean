@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francisco Daunas, Iñaki Esnaola, Samir M.
    Perlaza, H. Vincent Poor, "Equivalence of the Empirical Risk Minimization to Regularization
-   on the Family of f-Divergences", arXiv:2402.00501 (v1), https://arxiv.org/abs/2402.00501v1.
+   on the Family of f-Divergences", arXiv:2402.00501 (v2), https://arxiv.org/abs/2402.00501v2.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Basic
 /-!
 # Normalization Function and Permissible Regularization Factors
 
-This module formalizes Section IV-A of `arXiv:2402.00501v1` (Equations (18a)–(21)): the pointwise
+This module formalizes Section IV-A of `arXiv:2402.00501v2` (Equations (18a)–(21)): the pointwise
 and $Q$-almost everywhere admissible multiplier sets $\mathcal{B}, \mathcal{B}_{\mathrm{a.e.}}$,
 normalizing-multiplier predicates, permissible regularization-factor sets $\mathcal{A},
 \mathcal{A}_{\mathrm{a.e.}}$, normalization functions $N_{Q, \boldsymbol{z}}$ and

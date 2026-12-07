@@ -24,8 +24,7 @@ Up and down operators (`posetUpOp`, `posetDownOp`), iterated chains (`posetUpCha
 `le_and_degree_of_coeff_posetDownChain_ne_zero`), and symmetry (`rename_posetSkewSeries_perm`,
 `posetSkewPoly_isSymmetric`, `rename_posetDualSkewSeries_perm`, `posetDualSkewPoly_isSymmetric`)
 for Florian Schreier-Aigner, *Growth diagram proofs for the Littlewood identities*,
-`arXiv:2404.04014v1` (`Littlewood_revisited.tex`, Section 4,
-`\label{sec:vier}`), under standard Lean axioms.
+`arXiv:2404.04014v1` (`Littlewood_revisited.tex`, Section 4), under standard Lean axioms.
 -/
 
 public section

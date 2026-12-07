@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Feijie Wu, Xingchen Wang, Yaqing Wang,
    Tianci Liu, Lu Su, Jing Gao, "FIARSE: Model-Heterogeneous Federated Learning via
-   Importance-Aware Submodel Extraction", arXiv:2407.19389 (v1),
+   Importance-Aware Submodel Extraction", arXiv:2407.19389 (v3),
    https://arxiv.org/abs/2407.19389. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Positivity
 
 /-!
-# Source Counterexample for Lemma C.5 (`arXiv:2407.19389v1`, Appendix C.2)
+# Source Counterexample for Lemma C.5 (`arXiv:2407.19389v3`, Appendix C.2)
 
 Formal disproof of the un-repaired Lemma C.5 (`appendix/proof.tex` Appendix C.2, `\label{lemma:4}`,
 Eq. (64)) global-update second-moment inequality under the un-repaired stepsize constraint
@@ -35,7 +35,7 @@ Eq. (64)) global-update second-moment inequality under the un-repaired stepsize 
 ## Source correspondence
 
 Formalizes the concrete counterexample for Appendix C.2, Lemma C.5 (`\label{lemma:4}`, Eq. (64),
-lines 220–319) in `appendix/proof.tex` (`arXiv:2407.19389v1`).
+lines 220–319) in `appendix/proof.tex` (`arXiv:2407.19389v3`).
 See `README.md#formalization-notes` (Note 3) and `UpdateSecondMoment.lean` for the
 repaired bound under `η_l ≤ 1 / (6 K L √A)`.
 -/

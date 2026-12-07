@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 # Mixture Hypercontractivity
 
 Formalizes Section 8 (`Lemma \ref{hyper}`, `main.tex:1419–1524`, `1562–1563`) of Lee &
-Santana-Gijzen (`arXiv:2405.19553v1`): Gross hypercontractivity for reversible Markov semigroups
+Santana-Gijzen (`arXiv:2405.19553v2`): Gross hypercontractivity for reversible Markov semigroups
 on finite probability mixtures under generator soft decomposition and component log-Sobolev
 inequalities on `S.InCore`, lifted to general nonnegative bounded measurable observables via
 `S.core_dense`.

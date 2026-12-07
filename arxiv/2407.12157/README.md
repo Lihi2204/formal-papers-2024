@@ -1,8 +1,10 @@
-# `arXiv:2407.12157v1` — Parity-Deformed $sl(2,R)$, $su(2)$, and $so(3)$ Algebras
+# `arXiv:2407.12157v3` — Parity-Deformed $sl(2,R)$, $su(2)$, and $so(3)$ Algebras
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-This file records five local formula discrepancies found while formalizing W. S. Chung, H. Hassanabadi, L. M. Nieto, and S. Zarrinkamar, *"Parity-deformed $sl(2,R)$, $su(2)$ and $so(3)$ Algebras: a Basis for Quantum Optics and Quantum Communications Applications"*, `arXiv:2407.12157v1` (`main.tex`). In each case, the paper's underlying construction is sound (Case 1): the formalization includes both standard-Lean-axioms disproofs of the literal stated equations under all standing assumptions and proofs of the sharp repaired relations.
+This file records five local formula discrepancies found while formalizing W. S. Chung, H. Hassanabadi, L. M. Nieto, and S. Zarrinkamar, *"Parity-deformed $sl(2,R)$, $su(2)$ and $so(3)$ Algebras: a Basis for Quantum Optics and Quantum Communications Applications"*, `arXiv:2407.12157v3` (`main.tex`). In each case, the paper's underlying construction is sound (Case 1): the formalization includes both standard-Lean-axioms disproofs of the literal stated equations under all standing assumptions and proofs of the sharp repaired relations.
 
 ---
 
@@ -86,7 +88,7 @@ This file records five local formula discrepancies found while formalizing W. S.
 - **Title**: *Parity-deformed $sl(2,R)$, $su(2)$ and $so(3)$ Algebras: a Basis for Quantum Optics and Quantum Communications Applications*
 - **Author(s)**: W. S. Chung, H. Hassanabadi, L. M. Nieto, S. Zarrinkamar
 - **Copyright**: Copyright © 2025 W. S. Chung, H. Hassanabadi, L. M. Nieto, S. Zarrinkamar (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2407.12157 (`arXiv:2407.12157v1`); arXiv math-ph (2025)
+- **Source**: https://arxiv.org/abs/2407.12157 (`arXiv:2407.12157v3`); arXiv math-ph (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -94,7 +96,7 @@ This file records five local formula discrepancies found while formalizing W. S.
 ## Scope
 
 - All definitions, constructions, realizations, disproofs, and adjusted formulations are formalized under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2407_12157`, with zero `sorry`s, zero `megatheorem` axioms, and zero conjecture axioms.
-- **Classification (Case 1 — repaired source discrepancies)**: Every sound definition, algebraic realization, representation, and example in Sections 2–7 of `arXiv:2407.12157v1` (`main.tex`) is faithfully formalized, and five local formula discrepancies in the preprint are refuted under standard Lean axioms and replaced with their sharp verified identities in [Formalization Notes](#formalization-notes). (The purely heuristic discussion and bibliography in Sections 1 and 7 outside Conclusions (a)–(c) contain no additional formalizable claims.)
+- **Classification (Case 1 — repaired source discrepancies)**: Every sound definition, algebraic realization, representation, and example in Sections 2–7 of `arXiv:2407.12157v3` (`main.tex`) is faithfully formalized, and five local formula discrepancies in the preprint are refuted under standard Lean axioms and replaced with their sharp verified identities in [Formalization Notes](#formalization-notes). (The purely heuristic discussion and bibliography in Sections 1 and 7 outside Conclusions (a)–(c) contain no additional formalizable claims.)
 
 ## Canonical Shared Carriers
 

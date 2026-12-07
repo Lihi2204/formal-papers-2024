@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marianna Euler, Norbert Euler, "On
    2nd-order fully-nonlinear equations with links to 3rd-order fully-nonlinear equations",
-   arXiv:2406.07425 (v1), https://arxiv.org/abs/2406.07425v1, DOI:
+   arXiv:2406.07425 (v2), https://arxiv.org/abs/2406.07425v2, DOI:
    https://doi.org/10.46298/ocnmp.13765. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -27,7 +27,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 /-!
 # Section 4 Counterexample and Non-Linkable Equations
 
-This module formalizes the first part of Section 4 of `arXiv:2406.07425v1` under standard Lean
+This module formalizes the first part of Section 4 of `arXiv:2406.07425v2` under standard Lean
 axioms:
 
 - the zero-order potentialisation $v_x = 2^{-1/3} / u_{xx}$ linking $u_t = u_{xx}^6 / u_{xxx}^2$
@@ -50,7 +50,7 @@ axioms:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2406.07425v1`), Section 4 (lines 1043–1073):
+- `main.tex` (`arXiv:2406.07425v2`), Section 4 (lines 1043–1073):
   - Eq. (4.1) (`\label{counter-ex}`, lines 1057–1068): `sec4OriginalEq12RHS`,
     `sec4CounterExRHS`, `sec4_counterEx_potentialisation_link`,
     `sec4_no_second_order_equation_for_counterEx`,

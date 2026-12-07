@@ -87,13 +87,13 @@ All definitions and proofs are carried out under standard Lean axioms.
     `marginalL1Error`, `singleRowL1Error`, `singleColL1Error`.
   - Section 3.2, Eqs. (5)–(7), Algorithm 2: `IsBalancedMarginals`, `IsFeasiblePlan`, `cyclicIdx`,
     `multiSinkhornSeq`, `multiSinkhornHalfSeq`, `multiSinkhornSeq_one_eq_single`.
-  - Section 3.2, Eqs. (8)–(9), Eqs. (11a)–(11b): `totalMass`, `normProb`, `vecKLDiv`,
+  - Section 3.2, Eqs. (8)–(9), lines 345–347: `totalMass`, `normProb`, `vecKLDiv`,
     `matrixKLDiv`, `multiRowL1Error`, `multiColL1Error`.
   - Section 3.2, Theorem 3.1 / Theorem 3.2 parameters `Δ` and `α`, and Appendix B Lemma 3.3:
     `colSupportCount`, `maxColSupport`, `maxScore`, `minPosScore`, `scoreRatio`,
     `one_le_maxColSupport`, `scoreRatio_pos`, `scoreRatio_le_one`,
     `scoreRatio_div_maxColSupport_le_initPlan`.
-  - Appendix A, Eqs. (22)–(23): `cuturiInitPlan`, `cuturiRowStep`, `cuturiColStep`, `cuturiSeq`,
+  - Appendix A, Eqs. (21)–(22): `cuturiInitPlan`, `cuturiRowStep`, `cuturiColStep`, `cuturiSeq`,
     `cuturiHalfSeq`, `cuturiSeq_eq_mul_singleSinkhornSeq`,
     `cuturiHalfSeq_eq_mul_singleSinkhornHalfSeq`, `hasMarginals_mul_vec_iff`.
   - Structural invariants of Algorithm 2: `multiSinkhornSeq_pos`, `multiSinkhornHalfSeq_pos`,
@@ -102,7 +102,12 @@ All definitions and proofs are carried out under standard Lean axioms.
 
 ## Formalization Notes
 
-None.
+- **Zero column-weight handling (`u_j = 0`, Appendix C.1, `example_paper.tex:859`)**: When
+  `u j = 0`, the column-normalization formula in Eqs. (3) and (7) is `0 / 0`, and Appendix C.1
+  specifies that the corresponding elements are not normalized in either step. Both `singleRowStep`
+  and `singleColStep` leave columns with `u j = 0` unchanged, preserving `[0, 1]` entry bounds
+  and column-stochasticity (`∑ i, Γ_{i,j} = 1`) unconditionally for all feasible nonnegative
+  inputs (see `Papers/arxiv_2407_13917/Convergence.lean`).
 -/
 
 public section
@@ -225,36 +230,52 @@ end InitPlan
 section SingleSetSinkhorn
 
 /-- Row-normalization half-step of the Sinkhorn iteration with target row marginal `v` and
-column weight vector `u`. -/
+column weight vector `u`, leaving columns with `u j = 0` unchanged (per Appendix C.1). -/
 def singleRowStep {m n : ℕ} (v : Fin m → ℝ) (u : Fin n → ℝ)
     (Γ : Matrix (Fin m) (Fin n) ℝ) : Matrix (Fin m) (Fin n) ℝ :=
-  Matrix.of fun i j ↦ Γ i j * v i / ∑ j', Γ i j' * u j'
+  Matrix.of fun i j ↦ if u j = 0 then Γ i j else Γ i j * v i / ∑ j', Γ i j' * u j'
 
 /-- Definitional unfolding of `singleRowStep`. -/
 theorem singleRowStep_def {m n : ℕ} (v : Fin m → ℝ) (u : Fin n → ℝ)
     (Γ : Matrix (Fin m) (Fin n) ℝ) :
-    singleRowStep v u Γ = Matrix.of fun i j ↦ Γ i j * v i / ∑ j', Γ i j' * u j' := (rfl)
+    singleRowStep v u Γ =
+      Matrix.of fun i j ↦
+        if u j = 0 then Γ i j else Γ i j * v i / ∑ j', Γ i j' * u j' := (rfl)
 
 /-- Entrywise evaluation of `singleRowStep`. -/
 @[simp]
 theorem singleRowStep_apply {m n : ℕ} (v : Fin m → ℝ) (u : Fin n → ℝ)
     (Γ : Matrix (Fin m) (Fin n) ℝ) (i : Fin m) (j : Fin n) :
-    singleRowStep v u Γ i j = Γ i j * v i / ∑ j', Γ i j' * u j' := (rfl)
+    singleRowStep v u Γ i j =
+      if u j = 0 then Γ i j else Γ i j * v i / ∑ j', Γ i j' * u j' := (rfl)
+
+/-- Evaluation of `singleRowStep` on a column with `u j ≠ 0`. -/
+theorem singleRowStep_apply_of_ne_zero {m n : ℕ} (v : Fin m → ℝ) (u : Fin n → ℝ)
+    (Γ : Matrix (Fin m) (Fin n) ℝ) (i : Fin m) {j : Fin n} (hu : u j ≠ 0) :
+    singleRowStep v u Γ i j = Γ i j * v i / ∑ j', Γ i j' * u j' := by simp [hu]
+
+/-- Evaluation of `singleRowStep` on a column with `u j = 0`. -/
+theorem singleRowStep_apply_of_zero {m n : ℕ} (v : Fin m → ℝ) (u : Fin n → ℝ)
+    (Γ : Matrix (Fin m) (Fin n) ℝ) (i : Fin m) {j : Fin n} (hu : u j = 0) :
+    singleRowStep v u Γ i j = Γ i j := by simp [hu]
 
 /-- `singleRowStep` preserves entrywise nonnegativity. -/
 theorem singleRowStep_nonneg {m n : ℕ} {v : Fin m → ℝ} {u : Fin n → ℝ}
     {Γ : Matrix (Fin m) (Fin n) ℝ} (hΓ : ∀ i j, 0 ≤ Γ i j)
     (hv : ∀ i, 0 ≤ v i) (hu : ∀ j, 0 ≤ u j) (i : Fin m) (j : Fin n) :
-    0 ≤ singleRowStep v u Γ i j :=
-  div_nonneg (mul_nonneg (hΓ i j) (hv i))
-    (Finset.sum_nonneg fun j' _ ↦ mul_nonneg (hΓ i j') (hu j'))
+    0 ≤ singleRowStep v u Γ i j := by
+  rw [singleRowStep_apply]; split_ifs
+  · exact hΓ i j
+  · exact div_nonneg (mul_nonneg (hΓ i j) (hv i))
+      (Finset.sum_nonneg fun j' _ ↦ mul_nonneg (hΓ i j') (hu j'))
 
 /-- `singleRowStep` preserves entrywise strict positivity. -/
 theorem singleRowStep_pos {m n : ℕ} {v : Fin m → ℝ} {u : Fin n → ℝ}
     {Γ : Matrix (Fin m) (Fin n) ℝ} (hΓ : ∀ i j, 0 < Γ i j)
     (hv : ∀ i, 0 < v i) (hu : ∀ j, 0 < u j) (i : Fin m) (j : Fin n) :
-    0 < singleRowStep v u Γ i j :=
-  div_pos (mul_pos (hΓ i j) (hv i))
+    0 < singleRowStep v u Γ i j := by
+  rw [singleRowStep_apply_of_ne_zero _ _ _ _ (hu j).ne']
+  exact div_pos (mul_pos (hΓ i j) (hv i))
     (lt_of_lt_of_le (mul_pos (hΓ i j) (hu j))
       (Finset.single_le_sum (fun j' _ ↦ mul_nonneg (hΓ i j').le (hu j').le) (Finset.mem_univ j)))
 
@@ -280,14 +301,12 @@ theorem singleColStep_apply {m n : ℕ} (u : Fin n → ℝ) (Γ' : Matrix (Fin m
 /-- Evaluation of `singleColStep` on a column with `u j ≠ 0`. -/
 theorem singleColStep_apply_of_ne_zero {m n : ℕ} (u : Fin n → ℝ)
     (Γ' : Matrix (Fin m) (Fin n) ℝ) (i : Fin m) {j : Fin n} (hu : u j ≠ 0) :
-    singleColStep u Γ' i j = Γ' i j * u j / ∑ i', Γ' i' j * u j := by
-  simp only [singleColStep_apply, hu, ↓reduceIte]
+    singleColStep u Γ' i j = Γ' i j * u j / ∑ i', Γ' i' j * u j := by simp [hu]
 
 /-- Evaluation of `singleColStep` on a column with `u j = 0`. -/
 theorem singleColStep_apply_of_zero {m n : ℕ} (u : Fin n → ℝ)
     (Γ' : Matrix (Fin m) (Fin n) ℝ) (i : Fin m) {j : Fin n} (hu : u j = 0) :
-    singleColStep u Γ' i j = Γ' i j := by
-  simp only [singleColStep_apply, hu, ↓reduceIte]
+    singleColStep u Γ' i j = Γ' i j := by simp [hu]
 
 /-- On any column with `u j ≠ 0`, `singleColStep u Γ' i j` simplifies to
 `Γ' i j / ∑ i', Γ' i' j`. -/
@@ -301,8 +320,7 @@ theorem singleColStep_apply_eq_div {m n : ℕ} (u : Fin n → ℝ)
 theorem singleColStep_nonneg {m n : ℕ} {u : Fin n → ℝ} {Γ' : Matrix (Fin m) (Fin n) ℝ}
     (hΓ' : ∀ i j, 0 ≤ Γ' i j) (hu : ∀ j, 0 ≤ u j) (i : Fin m) (j : Fin n) :
     0 ≤ singleColStep u Γ' i j := by
-  rw [singleColStep_apply]
-  split_ifs
+  rw [singleColStep_apply]; split_ifs
   · exact hΓ' i j
   · exact div_nonneg (mul_nonneg (hΓ' i j) (hu j))
       (Finset.sum_nonneg fun i' _ ↦ mul_nonneg (hΓ' i' j) (hu j))
@@ -406,10 +424,12 @@ theorem achievedRowMarginal_singleRowStep {m n : ℕ} {v : Fin m → ℝ} {u : F
     {Γ : Matrix (Fin m) (Fin n) ℝ} {i : Fin m} (hden : achievedRowMarginal u Γ i ≠ 0) :
     achievedRowMarginal u (singleRowStep v u Γ) i = v i := by
   simp only [achievedRowMarginal_apply, singleRowStep_apply] at hden ⊢
-  have hmul : ∀ j, (Γ i j * v i / ∑ j', Γ i j' * u j') * u j =
+  have hmul : ∀ j, (if u j = 0 then Γ i j else Γ i j * v i / ∑ j', Γ i j' * u j') * u j =
       v i * (Γ i j * u j) / ∑ j', Γ i j' * u j' := fun j ↦ by
-    rw [div_mul_eq_mul_div]
-    ring
+    split_ifs with hu
+    · simp [hu]
+    · rw [div_mul_eq_mul_div]
+      ring
   simp_rw [hmul, ← Finset.sum_div, ← Finset.mul_sum]
   exact mul_div_cancel_right₀ (v i) hden
 
@@ -1100,8 +1120,10 @@ theorem cuturiRowStep_mul_vec {m n : ℕ} (v : Fin m → ℝ) (u : Fin n → ℝ
       Matrix.of fun i j ↦ singleRowStep v u Γ i j * u j := by
   ext i j
   simp only [cuturiRowStep_apply, singleRowStep_apply, Matrix.of_apply]
-  rw [div_mul_eq_mul_div]
-  ring_nf
+  split_ifs with hu
+  · simp [hu]
+  · rw [div_mul_eq_mul_div]
+    ring_nf
 
 /-- `cuturiColStep` commutes with right column scaling by `u`. -/
 theorem cuturiColStep_mul_vec {m n : ℕ} (u : Fin n → ℝ) (Γ' : Matrix (Fin m) (Fin n) ℝ) :
@@ -1247,7 +1269,7 @@ private lemma singleRowStep_pos_iff {m n : ℕ} {v : Fin m → ℝ} {u : Fin n �
   have hden : 0 < ∑ j', Γ i j' * u j' :=
     lt_of_lt_of_le (mul_pos hj₀ (hu j₀))
       (Finset.single_le_sum (fun j' _ ↦ mul_nonneg (hΓ i j') (hu j').le) (Finset.mem_univ j₀))
-  rw [singleRowStep_apply]
+  rw [singleRowStep_apply_of_ne_zero _ _ _ _ (hu j).ne']
   refine ⟨fun h ↦ ?_, fun h ↦ div_pos (mul_pos h (hv i)) hden⟩
   rcases (hΓ i j).eq_or_lt with h0 | hpos
   · simp [← h0] at h
@@ -1372,19 +1394,22 @@ theorem initPlan_crossRatio {m n : ℕ} {S : Matrix (Fin m) (Fin n) ℝ}
     (fun _ ↦ one_ne_zero) (fun j ↦ inv_ne_zero (hcol j)) (fun i j ↦ ?_) i₁ i₂ j₁ j₂
   rw [initPlan_apply, one_mul, div_eq_mul_inv]
 
-/-- Row normalization `singleRowStep v u Γ` preserves all `2 × 2` cross ratios when `v` and the
-row denominators of `Γ` are nonzero. -/
+/-- Row normalization `singleRowStep v u Γ` preserves `2 × 2` cross ratios on active columns
+(`u j₁ ≠ 0`, `u j₂ ≠ 0`) when `v` and the row denominators of `Γ` are nonzero. -/
 theorem singleRowStep_crossRatio {m n : ℕ} {v : Fin m → ℝ} {u : Fin n → ℝ}
     {Γ : Matrix (Fin m) (Fin n) ℝ} (hv : ∀ i, v i ≠ 0)
-    (hden : ∀ i, ∑ j, Γ i j * u j ≠ 0) (i₁ i₂ : Fin m) (j₁ j₂ : Fin n) :
+    (hden : ∀ i, ∑ j, Γ i j * u j ≠ 0) {j₁ j₂ : Fin n}
+    (hu₁ : u j₁ ≠ 0) (hu₂ : u j₂ ≠ 0) (i₁ i₂ : Fin m) :
     (singleRowStep v u Γ i₁ j₁ * singleRowStep v u Γ i₂ j₂) /
         (singleRowStep v u Γ i₁ j₂ * singleRowStep v u Γ i₂ j₁) =
       (Γ i₁ j₁ * Γ i₂ j₂) / (Γ i₁ j₂ * Γ i₂ j₁) := by
-  refine crossRatio_eq_of_row_col_scale
-    (r := fun i ↦ v i / ∑ j, Γ i j * u j) (c := fun _ ↦ 1)
-    (fun i ↦ div_ne_zero (hv i) (hden i)) (fun _ ↦ one_ne_zero)
-    (fun i j ↦ ?_) i₁ i₂ j₁ j₂
-  rw [singleRowStep_apply, mul_one, div_mul_eq_mul_div, mul_comm (v i) (Γ i j)]
+  let s : ℝ := (v i₁ / ∑ j, Γ i₁ j * u j) * (v i₂ / ∑ j, Γ i₂ j * u j)
+  have hs : s ≠ 0 := mul_ne_zero (div_ne_zero (hv i₁) (hden i₁)) (div_ne_zero (hv i₂) (hden i₂))
+  have h1 : singleRowStep v u Γ i₁ j₁ * singleRowStep v u Γ i₂ j₂ = s * (Γ i₁ j₁ * Γ i₂ j₂) := by
+    simp only [singleRowStep_apply, hu₁, hu₂, ↓reduceIte, s]; ring
+  have h2 : singleRowStep v u Γ i₁ j₂ * singleRowStep v u Γ i₂ j₁ = s * (Γ i₁ j₂ * Γ i₂ j₁) := by
+    simp only [singleRowStep_apply, hu₁, hu₂, ↓reduceIte, s]; ring
+  rw [h1, h2, mul_div_mul_left _ _ hs]
 
 /-- Column normalization `singleColStep u Γ'` preserves all `2 × 2` cross ratios when each
 nonzero-weight column has nonzero weighted sum. -/
@@ -1399,13 +1424,9 @@ theorem singleColStep_crossRatio {m n : ℕ} {u : Fin n → ℝ}
   refine crossRatio_eq_of_row_col_scale (r := fun _ ↦ 1)
     (c := fun j ↦ if u j = 0 then 1 else u j / ∑ i, Γ' i j * u j)
     (fun _ ↦ one_ne_zero) (fun j ↦ ?_) (fun i j ↦ ?_) i₁ i₂ j₁ j₂
-  · split_ifs with h0
-    · exact one_ne_zero
-    · exact div_ne_zero h0 (hden j h0)
+  · split_ifs with h0 <;> [exact one_ne_zero; exact div_ne_zero h0 (hden j h0)]
   · rw [singleColStep_apply, one_mul]
-    split_ifs with h0
-    · simp
-    · rw [mul_div_assoc']
+    split_ifs with h0 <;> [simp; rw [mul_div_assoc']]
 
 /-- Every half-step iterate `multiSinkhornHalfSeq S U V t` preserves the `2 × 2` cross ratios of
 `S` when `S`, `U`, and `V` are strictly positive. -/
@@ -1425,7 +1446,8 @@ theorem multiSinkhornHalfSeq_crossRatio {m n k : ℕ} [NeZero k]
     have hcol0 : ∀ j, ∑ i, S i j ≠ 0 := fun j ↦
       (lt_of_lt_of_le (hS i₁ j)
         (Finset.single_le_sum (fun i _ ↦ (hS i j).le) (Finset.mem_univ i₁))).ne'
-    rw [singleRowStep_crossRatio (fun i ↦ (hV _ i).ne') hden0, initPlan_crossRatio hcol0]
+    rw [singleRowStep_crossRatio (fun i ↦ (hV _ i).ne') hden0 (hU _ j₁).ne' (hU _ j₂).ne',
+      initPlan_crossRatio hcol0]
   | succ t ih =>
     have hpos_half := multiSinkhornHalfSeq_pos hS hU hV t
     have hpos_succ := multiSinkhornSeq_pos hS hU hV (t + 1)
@@ -1438,7 +1460,7 @@ theorem multiSinkhornHalfSeq_crossRatio {m n k : ℕ} [NeZero k]
       sum_mul_ne_zero_of_pos (fun i ↦ (hpos_half i j).le) (fun _ ↦ (hU _ j).le)
         (hpos_half i₁ j) (hU _ j)
     rw [multiSinkhornHalfSeq_eq,
-      singleRowStep_crossRatio (fun i ↦ (hV _ i).ne') hden_row,
+      singleRowStep_crossRatio (fun i ↦ (hV _ i).ne') hden_row (hU _ j₁).ne' (hU _ j₂).ne',
       multiSinkhornSeq_succ_eq_half,
       singleColStep_crossRatio hden_col, ih]
 

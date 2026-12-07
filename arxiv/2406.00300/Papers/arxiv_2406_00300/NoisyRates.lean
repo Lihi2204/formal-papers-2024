@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Parsa Moradi, Behrooz Tahmasebi, Mohammad
    Ali Maddah-Ali, "Coded Computing for Resilient Distributed Computing: A Learning-Theoretic
-   Framework", arXiv:2406.00300 (v1), https://arxiv.org/abs/2406.00300. Original paper copyright
+   Framework", arXiv:2406.00300 (v3), https://arxiv.org/abs/2406.00300. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ bounds). Main Theorems 3 and 4 (noisy), Appendix G noisy multi-output bounds, an
 witnesses live in `Papers.arxiv_2406_00300.NoisyEncoderAndMultiOutput`.
 
 ## Source correspondence
-`neurips_2024.tex` (`arXiv:2406.00300v1`):
+`neurips_2024.tex` (`arXiv:2406.00300v3`):
 * `\label{th:lit_spline_noisy}`: `thm7_utreras_noisy`, `thm7_utreras_small_lam`,
   `thm7_utreras_lam0_sharpness`, `thm7_optimalDecoder_mise_bounds`.
 * `\label{th:conv_rate_noisy}`,

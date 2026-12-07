@@ -73,10 +73,8 @@ $K_n = \mathbb{Q}(\alpha^{(1)})$:
 
 ## Source correspondence
 
-- `main.tex` (`\label{sec:lemmas}`, lines 189–276):
-  Lemma 3 (`\label{lem:rootapprox}`), Equation (3) (`\label{eq:rootapprox_prod}`),
-  Corollary 4 (`\label{cor:rootbounds}`), Equation (4) (`\label{eq:etamultiplyto1}`), and
-  Equation (5) (`\label{eq:etabounds}`).
+- `main.tex` (Section 2, lines 189–276):
+  Lemma 3, Equation (3), Corollary 4, Equation (4), and Equation (5).
 
 ## Formalization Notes
 
@@ -87,7 +85,7 @@ $O((\gamma_2 \cdots \gamma_{d-2} \gamma^2)^{-n})$ that fails for $i \in \{d - 1,
 $d = 4$ (repaired in `eta_diag_isBigO` via $\gamma_\epsilon(i)^{-n}$).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2406_01111
 
@@ -192,7 +190,7 @@ variable {d : ℕ} (F : SplitRecurrenceFamily d)
 /-- The error-term exponential growth base $\gamma_\epsilon(i)$ from Lemma 3 (`lem:rootapprox`):
 $\gamma_i^i (\prod_{k=i+1}^{d-3} \gamma_k) \gamma^2$ for $i < d - 2$, and
 $\gamma^{d-2} |\delta_{d-1}|$ for $i \in \{d - 2, d - 1\}$. -/
-noncomputable def gammaEps (i : Fin d) : ℝ :=
+@[expose] noncomputable def gammaEps (i : Fin d) : ℝ :=
   if i.1 < d - 2 then
     (F.γ i) ^ i.1 *
       (∏ k ∈ Finset.univ.filter fun k : Fin d ↦ i.1 < k.1 ∧ k.1 < d - 2, F.γ k) *
@@ -1155,13 +1153,13 @@ theorem cor_rootbounds_sub_G {i j : Fin d} (hij : i ≠ j) :
     linarith
 
 /-- The conjugate factors $\eta_j^{(i)}(n) = \alpha^{(i)}(n) - G_j(n)$ (`main.tex:261`). -/
-noncomputable def eta (n : ℕ) (i j : Fin d) : ℝ :=
+@[expose] noncomputable def eta (n : ℕ) (i j : Fin d) : ℝ :=
   F.approxRoot n i - (F.G j n : ℝ)
 
 theorem eta_def (n : ℕ) (i j : Fin d) :
     F.eta n i j = F.approxRoot n i - (F.G j n : ℝ) := rfl
 
-/-- Equation (4) (`\label{eq:etamultiplyto1}`): $\prod_{j=0}^{d-1} \eta_j^{(i)}(n) = 1$ for
+/-- Equation (4): $\prod_{j=0}^{d-1} \eta_j^{(i)}(n) = 1$ for
 $n \ge \text{rootThreshold}$. -/
 theorem prod_eta_eq_one {n : ℕ} (hn : F.rootThreshold ≤ n) (i : Fin d) :
     ∏ j : Fin d, F.eta n i j = 1 := by
@@ -1190,7 +1188,7 @@ theorem sum_log_abs_eta_eq_zero {n : ℕ} (hn : F.rootThreshold ≤ n) (i : Fin 
     fun j _ ↦ abs_ne_zero.mpr (F.eta_ne_zero hn i j)
   rw [← Real.log_prod hne, ← Finset.abs_prod, F.prod_eta_eq_one hn i, abs_one, Real.log_one]
 
-/-- Equation (5), diagonal case (`\label{eq:etabounds}`, repaired):
+/-- Equation (5), diagonal case (repaired):
 $|\eta_i^{(i)}(n)| = O(\gamma_\epsilon(i)^{-n})$ for every $i$. -/
 theorem eta_diag_isBigO (i : Fin d) :
     IsBigOSeq (fun n ↦ F.eta n i i) (fun n ↦ ((F.gammaEps i)⁻¹) ^ n) := by
@@ -1233,7 +1231,7 @@ theorem eta_diag_isBigO (i : Fin d) :
     _ = (2 / cD) * ((F.gammaEps i) ^ n)⁻¹ := by ring
     _ = (2 / cD) * ((F.gammaEps i)⁻¹) ^ n := by rw [inv_pow]
 
-/-- Equation (5), off-diagonal case (`\label{eq:etabounds}`): for $i \ne j$,
+/-- Equation (5), off-diagonal case: for $i \ne j$,
 $|\eta_j^{(i)}(n)| = \Theta(\text{pairBase}(i, j)^n)$. -/
 theorem eta_offDiag_isBigTheta {i j : Fin d} (hij : i ≠ j) :
     IsBigThetaSeq (fun n ↦ F.eta n i j)
@@ -1259,7 +1257,7 @@ theorem eta_offDiag_isBigTheta {i j : Fin d} (hij : i ≠ j) :
 /-! ### The Totally Real Number Field $K_n = \mathbb{Q}(\alpha^{(0)})$ -/
 
 /-- The univariate polynomial $f_n(X, 1)$ viewed over $\mathbb{Q}[X]$. -/
-noncomputable def polyQ (n : ℕ) : ℚ[X] :=
+@[expose] noncomputable def polyQ (n : ℕ) : ℚ[X] :=
   (thueSplitUnivar d F.G n).map (Int.castRingHom ℚ)
 
 theorem polyQ_def (n : ℕ) :

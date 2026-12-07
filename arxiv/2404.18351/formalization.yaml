@@ -43,14 +43,14 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 
 fidelity:
-  divergences: "Two boundary conditions remain tacitly assumed in parts of `main.tex` in `arXiv:2404.18351v3`: non-emptiness `[Nonempty X]` (in `WZL`, Proposition 7 `main.tex:124`, and Lemma 14 `main.tex:155`), and `0 ∉ S` in Proposition 7 (`main.tex:124`, whereas Theorem 1 `main.tex:86` and Lemma 14 `main.tex:155` include `0 ∉ S` explicitly). Formal counterexamples to the unguarded readings on the exact shared definitions are proved in Counterexamples.lean alongside the sharp repaired theorems."
+  divergences: "Two boundary conditions remain tacitly assumed in parts of `main.tex` in `arXiv:2404.18351v3`: non-emptiness `[Nonempty X]` (in `WZL`, Proposition 7 `main.tex:124`, and Lemma 14 `main.tex:155`), and `0 ∉ S` in Proposition 7 (`main.tex:124`, whereas Theorem 1 `main.tex:86` and Lemma 14 `main.tex:155` include `0 ∉ S` explicitly). Formal counterexamples to the unguarded readings on the exact shared definitions are proved in Counterexamples.lean alongside the sharp repaired theorems. Additionally, while `WeakZorn.lean`, Lemma 13 (`_mem_zf`), and the poset/domain/unique-choice reductions depend only on `{propext, Quot.sound}` (`0` `Classical.choice`), the `MvPolynomial` layers (from Definition 8 onward in `PolynomialOrder.lean`) and localization-based theorems in `MainTheorem.lean` carry `Classical.choice` in Lean's kernel axiom cone due to Mathlib's `Finsupp`/`MvPolynomial` (`AddMonoidAlgebra`) and `Set.Disjoint`, `Classical.em` instantiations of the ZF reductions, and discharging `UniqueChoicePrinciple` in `thm_main` (with witness piping certified by `rfl` in `maximalElemOfBigLocalizationMaximal_val`)."
 
 review:
   status: "agent-reviewed"

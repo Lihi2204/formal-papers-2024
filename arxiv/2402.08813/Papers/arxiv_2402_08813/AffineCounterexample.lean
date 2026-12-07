@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Berk Bozkurt, Aditya Mahajan, Ashutosh
    Nayyar, Yi Ouyang, "Model approximation in MDPs with unbounded per-step cost",
-   arXiv:2402.08813, https://arxiv.org/abs/2402.08813. Original paper copyright (c) 2024 the
+   arXiv:2402.08813v1, https://arxiv.org/abs/2402.08813v1. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -16,7 +16,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.MeasureTheory.Measure.Count
 
 /-!
-# Section 3.4 Counterexamples (`AssmOpenloop` Does Not Imply `AssmN1Alt` or `AssmN2Alt`)
+# Section 3.5 Counterexamples (`AssmOpenloop` Does Not Imply `AssmN1Alt` or `AssmN2Alt`)
 
 Counterexample formalization for `main.tex:585-586` and `691`,
 which asserted that `AssmOpenloop` implies `AssmN1Alt` and `AssmN2Alt` for every affine cost
@@ -46,7 +46,7 @@ All declarations use only standard Lean axioms (`propext`, `Classical.choice`, `
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2402.08813`, Section 3.4):
+Corresponds to `main.tex` (`arXiv:2402.08813v1`, Section 3.5):
 * `main.tex:585-586, 691`: counterexamples refuting `AssmOpenloop → AssmN1Alt / AssmN2Alt`.
 -/
 
@@ -109,7 +109,7 @@ private lemma erratum2Cost_le (sa : Bool × ℕ) : erratum2Cost sa ≤ 7 / 4 := 
   · simp only [erratum2Cost]
     linarith [erratum2Prob_pos n]
 
-/-- Original `Bool × ℕ` MDP witnessing the Section 3.4 counterexample (`main.tex:585-586, 691`):
+/-- Original `Bool × ℕ` MDP witnessing the Section 3.5 counterexample (`main.tex:585-586, 691`):
 `c(false, n) = 0`, `c(true, n) = 7/4 - 1/(n+1)`, `P(· | false, n) = δ_{false}`,
 `P(· | true, n) = (1 - 1/(n+1)) δ_{false} + (1/(n+1)) δ_{true}`, `γ = 1/2`. -/
 def erratum2OrigMDP : MDP Bool ℕ where
@@ -123,7 +123,7 @@ def erratum2OrigMDP : MDP Bool ℕ where
   γ_pos := by norm_num
   γ_lt_one := by norm_num
 
-/-- Approximate `Bool × ℕ` MDP witnessing the Section 3.4 counterexample (identical to
+/-- Approximate `Bool × ℕ` MDP witnessing the Section 3.5 counterexample (identical to
 `erratum2OrigMDP`). -/
 def erratum2HatMDP : MDP Bool ℕ := erratum2OrigMDP
 
@@ -596,11 +596,14 @@ theorem not_assmN1Alt_erratum2 :
 theorem not_assmOpenloop_implies_assmN1Alt :
     ¬ (∀ (S A : Type) [MeasurableSpace S] [MeasurableSpace A]
         (M Mhat : MDP S A) (α₁ α₂ κ : ℝ) (hα₁ : 0 < α₁) (w : S → ℝ)
-        (hDP : AssmDPSolvable M Mhat w),
-        AssmOpenloop M Mhat κ w hDP → AssmN1Alt M Mhat α₁ α₂ κ hα₁ w hDP) := by
+        (_ : ∀ s, 1 ≤ w s) (_ : Measurable w) (hDP : AssmDPSolvable M Mhat w),
+        AssmStability M Mhat κ w hDP → AssmOpenloop M Mhat κ w hDP →
+          AssmN1Alt M Mhat α₁ α₂ κ hα₁ w hDP) := by
   intro h
+  let _ := erratum2_assmDPSolvable.origDP
   exact not_assmN1Alt_erratum2 (h Bool ℕ erratum2OrigMDP erratum2HatMDP (1 / 2) 0 1
-    (by norm_num) (fun _ ↦ 1) erratum2_assmDPSolvable erratum2_assmOpenloop)
+    (by norm_num) (fun _ ↦ 1) (fun _ ↦ le_rfl) measurable_const erratum2_assmDPSolvable
+    erratum2_assmStability erratum2_assmOpenloop)
 
 /-- Concrete refutation of `AssmN2Alt` at `(α₁, α₂) = (2, 0)` despite `AssmOpenloop` holding. -/
 theorem not_assmN2Alt_erratum2 :
@@ -626,11 +629,15 @@ theorem not_assmN2Alt_erratum2 :
 /-- Universal refutation of `main.tex:585-586, 691`: `AssmOpenloop` does NOT imply `AssmN2Alt`. -/
 theorem not_assmOpenloop_implies_assmN2Alt :
     ¬ (∀ (S A : Type) [MeasurableSpace S] [MeasurableSpace A]
-        (M Mhat : MDP S A) (α₁ α₂ κ : ℝ) (w : S → ℝ) (hDP : AssmDPSolvable M Mhat w),
-        AssmOpenloop M Mhat κ w hDP → AssmN2Alt M Mhat α₁ α₂ κ w hDP) := by
+        (M Mhat : MDP S A) (α₁ α₂ κ : ℝ) (_ : 0 < α₁) (w : S → ℝ)
+        (_ : ∀ s, 1 ≤ w s) (_ : Measurable w) (hDP : AssmDPSolvable M Mhat w),
+        AssmStability M Mhat κ w hDP → AssmOpenloop M Mhat κ w hDP →
+          AssmN2Alt M Mhat α₁ α₂ κ w hDP) := by
   intro h
+  let _ := erratum2_assmDPSolvable.origDP
   exact not_assmN2Alt_erratum2 (h Bool ℕ erratum2OrigMDP erratum2HatMDP 2 0 1
-    (fun _ ↦ 1) erratum2_assmDPSolvable erratum2_assmOpenloop)
+    (by norm_num) (fun _ ↦ 1) (fun _ ↦ le_rfl) measurable_const erratum2_assmDPSolvable
+    erratum2_assmStability erratum2_assmOpenloop)
 
 end Erratum2Counterexample
 

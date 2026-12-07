@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. S. Il'yn, A. V. Kopyev, V. A. Sirota, K.
-   P. Zybin, "Stochastic identities for random isotropic fields", arXiv:2409.04131 (v1),
+   P. Zybin, "Stochastic identities for random isotropic fields", arXiv:2409.04131 (v2),
    https://arxiv.org/abs/2409.04131, DOI: https://doi.org/10.1103/PhysRevFluids.10.L022602.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -26,7 +26,7 @@ import TauCeti.LinearAlgebra.Matrix.OrthogonalGroup.Basic
 Complete formalization of the linear/functional independence claims (L255–L269) and the
 continuous-vs.-discrete symmetry separation remark (L244–L248) in Section 4 of A. S. Il'yn,
 A. V. Kopyev, V. A. Sirota, and K. P. Zybin, *Stochastic identities for random isotropic fields*
-(`arXiv:2409.04131v1`, *Phys. Rev. Fluids* 10, L022602):
+(`arXiv:2409.04131v2`, *Phys. Rev. Fluids* 10, L022602):
 
 1. **Linear independence of the five 3D Table 1 integrands**
    (`table1Integrands_linearIndependent_nonsingular`, `table1Integrands_linearIndependent`): the
@@ -42,7 +42,7 @@ A. V. Kopyev, V. A. Sirota, and K. P. Zybin, *Stochastic identities for random i
 
 ## Source correspondence
 
-* `png-PRFluids-Let_2024_invariants_v-arx.tex` (`arXiv:2409.04131v1`, Section 4):
+* `png-PRFluids-Let_2024_invariants_v-arx.tex` (`arXiv:2409.04131v2`, Section 4):
   - L244–L248 -> `IsAxisPermInvariantMatrixLaw`,
     `IsIsotropicMatrixLaw.isAxisPermInvariantMatrixLaw`,
     `exists_axisPermInvariantMatrixLaw_table1_fails`

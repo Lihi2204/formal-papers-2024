@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sarah Boufelja Y., Anthony Quinn, Robert
    Shorten, "Randomized Transport Plans via Hierarchical Fully Probabilistic Design",
-   arXiv:2408.02701 (v1), https://arxiv.org/abs/2408.02701. Original paper copyright (c) 2025
+   arXiv:2408.02701 (v2), https://arxiv.org/abs/2408.02701. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ import TauCeti.Probability.Moments.Pi
 # Diversity Index, Eligible Contracts, and Contract-Cost Markov Bounds
 
 Algorithmic fairness and diversity theory for randomized transport plans in Hierarchical Fully
-Probabilistic Design for Optimal Transport (`arXiv:2408.02701v1`), formalized on
+Probabilistic Design for Optimal Transport (`arXiv:2408.02701v2`), formalized on
 `ProbabilityMeasure (Fin m × Fin n)`, `InformationTheory.shannonEntropyReal`,
 `TauCeti.transportCost`, and `openCornerSimplex` under standard Lean axioms.
 
@@ -46,7 +46,7 @@ Probabilistic Design for Optimal Transport (`arXiv:2408.02701v1`), formalized on
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2408.02701v1`):
+Read against `main.tex` (`arXiv:2408.02701v2`):
 * `\label{simulations}`,
   `\label{def:fairness_def1}` (lines 884–982): `planPerplexity`, `diversityIndex`,
   `simplexPlanEntropy`, `parametricDiversityIndex`, `condSourcePlan`, and associated bounds.

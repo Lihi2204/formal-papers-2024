@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jack M. Buckingham, Ivo Couckuyt, Juergen
    Branke, "Bayesian Optimization for Non-Convex Two-Stage Stochastic Optimization Problems",
-   arXiv:2408.17387 (v1), https://arxiv.org/abs/2408.17387. Original paper copyright (c) 2024
+   arXiv:2408.17387 (v2), https://arxiv.org/abs/2408.17387. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -31,7 +31,7 @@ import Mathlib.SetTheory.Cardinal.Continuum
 # Joint Intended-Domain Non-Vacuity and Appendix A.4 Proof-Step Witnesses
 
 Constructs a concrete, non-degenerate witness on `[0, 1] × [0, 1] × [0, 1]` satisfying every
-hypothesis of the main theorems of `arXiv:2408.17387v1` simultaneously: Theorem 3.2 / A.17
+hypothesis of the main theorems of `arXiv:2408.17387v2` simultaneously: Theorem 3.2 / A.17
 (`jointKG_consistency_optRecommendation`), Theorem A.10 (`thm:app-joint-kg-to-zero`,
 `tendsto_ae_iSup_jointKG_zero`), Proposition A.14 (`thm:app-kbar-constant`,
 `exists_limitCov_const`), Proposition A.16 (`thm:app-fbar-minus-mubar-const-simultaneous`,

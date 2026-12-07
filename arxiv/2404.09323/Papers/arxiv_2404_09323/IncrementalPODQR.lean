@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xuejian Li, John R. Singler, Xiaoming He,
    "Incremental data compression for PDE-constrained optimization with a data assimilation
-   application", arXiv:2404.09323, https://arxiv.org/abs/2404.09323. Original paper copyright
+   application", arXiv:2404.09323v3, https://arxiv.org/abs/2404.09323v3. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,9 +19,9 @@ import TauCeti.Analysis.OperatorIdeal.ApproximationNumber.EckartYoung
 /-!
 # Incremental POD Online QR Decomposition and Core SVD Updates
 
-Formalization of Section 2.2 (`\label{incremental}`) of Xuejian Li, John R. Singler, and
+Formalization of Section 2.2 of Xuejian Li, John R. Singler, and
 Xiaoming He, "Incremental data compression for PDE-constrained optimization with a data
-assimilation application" (`arXiv:2404.09323`), built on
+assimilation application" (`arXiv:2404.09323v3`), built on
 `Papers.arxiv_2404_09323.WeightedSVD`.
 
 ## Main declarations
@@ -39,14 +39,12 @@ assimilation application" (`arXiv:2404.09323`), built on
 
 ## Source correspondence
 
-Section 2.2 (`\label{incremental}`) of `sn-article.tex`:
-`\label{start}`, `\label{CD}`, `\label{ptt}`, `\label{2dnew}`, `\label{PODupdate3}`,
-`\label{2dnew1}`, `\label{lm}`, `\label{PODupdate2}`, `\label{PODupdate}`.
+Section 2.2 of `sn-article.tex`: eqs. (9)–(17).
 
 ## Formalization notes: None.
 -/
 
-@[expose] public section
+public section
 
 open scoped InnerProductSpace ENNReal NNReal Matrix
 
@@ -56,7 +54,8 @@ section BlockMatrices
 variable {m n j l d s : ℕ}
 
 /-- Append a single column `u : Fin m → ℝ` to `U : Matrix (Fin m) (Fin j) ℝ`. -/
-def appendCol (U : Matrix (Fin m) (Fin j) ℝ) (u : Fin m → ℝ) : Matrix (Fin m) (Fin (j + 1)) ℝ :=
+@[expose] def appendCol (U : Matrix (Fin m) (Fin j) ℝ) (u : Fin m → ℝ) :
+    Matrix (Fin m) (Fin (j + 1)) ℝ :=
   Matrix.of fun i k ↦ Fin.snoc (α := fun _ ↦ ℝ) (U i) (u i) k
 
 theorem appendCol_def (U : Matrix (Fin m) (Fin j) ℝ) (u : Fin m → ℝ) :
@@ -86,7 +85,7 @@ theorem appendCol_def (U : Matrix (Fin m) (Fin j) ℝ) (u : Fin m → ℝ) :
   ext i k; refine Fin.lastCases ?_ (fun _ ↦ ?_) k <;> simp
 
 /-- Append a block `B : Matrix (Fin m) (Fin d) ℝ` of columns to `U : Matrix (Fin m) (Fin j) ℝ`. -/
-def appendCols (U : Matrix (Fin m) (Fin j) ℝ) (B : Matrix (Fin m) (Fin d) ℝ) :
+@[expose] def appendCols (U : Matrix (Fin m) (Fin j) ℝ) (B : Matrix (Fin m) (Fin d) ℝ) :
     Matrix (Fin m) (Fin (j + d)) ℝ := Matrix.of fun i k ↦ Fin.addCases (U i) (B i) k
 
 theorem appendCols_def (U : Matrix (Fin m) (Fin j) ℝ) (B : Matrix (Fin m) (Fin d) ℝ) :
@@ -101,6 +100,7 @@ theorem appendCols_def (U : Matrix (Fin m) (Fin j) ℝ) (B : Matrix (Fin m) (Fin
     appendCols U B i (Fin.natAdd j c) = B i c := by simp [appendCols_def]
 
 /-- Block-diagonal matrix `diag(W, I_d) : Matrix (Fin (j + d)) (Fin (l + d)) ℝ`. -/
+@[expose]
 def appendDiagId (W : Matrix (Fin j) (Fin l) ℝ) (d : ℕ) : Matrix (Fin (j + d)) (Fin (l + d)) ℝ :=
   Matrix.of fun r c ↦ Fin.addCases (fun r₁ ↦ Fin.addCases (fun c₁ ↦ W r₁ c₁) (fun _ ↦ 0) c)
     (fun r₂ ↦ Fin.addCases (fun _ ↦ 0) (fun c₂ ↦ (1 : Matrix (Fin d) (Fin d) ℝ) r₂ c₂) c) r
@@ -160,7 +160,7 @@ theorem appendDiagId_mul_eq_rowBlock (W : Matrix (Fin j) (Fin l) ℝ)
     simp [Matrix.mul_apply, Fin.sum_univ_add, Matrix.one_apply]
 
 /-- Truncate the final column of an `(l + 1)`-column matrix, retaining columns `0, ..., l - 1`. -/
-def svTruncateCols (A : Matrix (Fin m) (Fin (l + 1)) ℝ) : Matrix (Fin m) (Fin l) ℝ :=
+@[expose] def svTruncateCols (A : Matrix (Fin m) (Fin (l + 1)) ℝ) : Matrix (Fin m) (Fin l) ℝ :=
   Matrix.of fun i k ↦ A i k.castSucc
 
 theorem svTruncateCols_def (A : Matrix (Fin m) (Fin (l + 1)) ℝ) :
@@ -174,7 +174,7 @@ theorem svTruncateCols_def (A : Matrix (Fin m) (Fin (l + 1)) ℝ) :
     A * svTruncateCols B = svTruncateCols (A * B) := by ext i k; simp [Matrix.mul_apply]
 
 /-- Rank-`l` SV-truncated matrix `V_{(:, 1:l)} * diag(σ_{1:l}) * W_{(:, 1:l)}ᵀ`. -/
-def svTruncateMatrix (V : Matrix (Fin m) (Fin (l + 1)) ℝ) (σ : Fin (l + 1) → ℝ)
+@[expose] def svTruncateMatrix (V : Matrix (Fin m) (Fin (l + 1)) ℝ) (σ : Fin (l + 1) → ℝ)
     (W : Matrix (Fin n) (Fin (l + 1)) ℝ) : Matrix (Fin m) (Fin n) ℝ :=
   svTruncateCols V * Matrix.diagonal (Fin.init σ) * (svTruncateCols W)ᵀ
 
@@ -188,7 +188,7 @@ section OnlineQRAndUpdates
 variable {m j l d s : ℕ} {M : Matrix (Fin m) (Fin m) ℝ}
 
 /-- Weighted orthogonal projection residual `u - (V * (Vᵀ * M)) *ᵥ u` of a new snapshot `u`. -/
-def ipodResidual (M : Matrix (Fin m) (Fin m) ℝ) (V : Matrix (Fin m) (Fin l) ℝ)
+@[expose] def ipodResidual (M : Matrix (Fin m) (Fin m) ℝ) (V : Matrix (Fin m) (Fin l) ℝ)
     (u : Fin m → ℝ) : Fin m → ℝ := u - (V * (Vᵀ * M)) *ᵥ u
 
 theorem ipodResidual_def (M : Matrix (Fin m) (Fin m) ℝ) (V : Matrix (Fin m) (Fin l) ℝ)
@@ -199,7 +199,7 @@ theorem ipodResidual_def (M : Matrix (Fin m) (Fin m) ℝ) (V : Matrix (Fin m) (F
     ipodResidual M V u i = u i - ((V * (Vᵀ * M)) *ᵥ u) i := rfl
 
 /-- `M`-weighted norm `p = ‖u - V V* u‖_{ℝ^m_M}` of the iPOD projection residual. -/
-noncomputable def ipodResidualNorm (hM : M.PosDef) (V : Matrix (Fin m) (Fin l) ℝ)
+@[expose] noncomputable def ipodResidualNorm (hM : M.PosDef) (V : Matrix (Fin m) (Fin l) ℝ)
     (u : Fin m → ℝ) : ℝ :=
   ‖(WeightedEuclidean.ofVec (ipodResidual M V u) : WeightedEuclidean M hM)‖
 
@@ -212,14 +212,14 @@ theorem ipodResidualNorm_nonneg (hM : M.PosDef) (V : Matrix (Fin m) (Fin l) ℝ)
     0 ≤ ipodResidualNorm hM V u := norm_nonneg _
 
 /-- Normalized residual vector `e = p⁻¹ • (u - V V* u)` in `ℝ^m_M`. -/
-noncomputable def ipodUnitResidual (hM : M.PosDef) (V : Matrix (Fin m) (Fin l) ℝ)
+@[expose] noncomputable def ipodUnitResidual (hM : M.PosDef) (V : Matrix (Fin m) (Fin l) ℝ)
     (u : Fin m → ℝ) : Fin m → ℝ := (ipodResidualNorm hM V u)⁻¹ • ipodResidual M V u
 
 theorem ipodUnitResidual_def (hM : M.PosDef) (V : Matrix (Fin m) (Fin l) ℝ) (u : Fin m → ℝ) :
     ipodUnitResidual hM V u = (ipodResidualNorm hM V u)⁻¹ • ipodResidual M V u := rfl
 
 /-- Auxiliary `(l + 1) × (l + 1)` upper-arrow matrix `[[diag σ, b], [0, p]]` in the iPOD QR step. -/
-def ipodAuxMatrix (σ : Fin l → ℝ) (b : Fin l → ℝ) (p : ℝ) :
+@[expose] def ipodAuxMatrix (σ : Fin l → ℝ) (b : Fin l → ℝ) (p : ℝ) :
     Matrix (Fin (l + 1)) (Fin (l + 1)) ℝ :=
   Matrix.of fun r c ↦ Fin.snoc (α := fun _ ↦ ℝ)
     (fun r₁ ↦ Fin.snoc (α := fun _ ↦ ℝ) (fun c₁ ↦ Matrix.diagonal σ r₁ c₁) (b r₁) c)
@@ -244,6 +244,7 @@ theorem ipodAuxMatrix_def (σ : Fin l → ℝ) (b : Fin l → ℝ) (p : ℝ) :
     ipodAuxMatrix σ b p (Fin.last l) (Fin.last l) = p := by simp [ipodAuxMatrix_def]
 
 /-- Concrete `(l + 1) × (l + 1)` QR middle factor `[[diag σ, Vᵀ M u], [0, p]]` for `u`. -/
+@[expose]
 noncomputable def ipodQRMatrix (hM : M.PosDef) (V : Matrix (Fin m) (Fin l) ℝ) (σ : Fin l → ℝ)
     (u : Fin m → ℝ) : Matrix (Fin (l + 1)) (Fin (l + 1)) ℝ :=
   ipodAuxMatrix σ ((Vᵀ * M) *ᵥ u) (ipodResidualNorm hM V u)

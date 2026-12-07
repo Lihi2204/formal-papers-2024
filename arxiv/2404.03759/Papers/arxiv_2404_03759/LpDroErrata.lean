@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ege C. Kaya, Abolfazl Hashemi, "Localized
-   Distributional Robustness in Submodular Multi-Task Subset Selection", arXiv:2404.03759 (v1),
-   https://arxiv.org/abs/2404.03759v1, DOI: https://doi.org/10.1109/TSP.2024.3492165. Original
+   Distributional Robustness in Submodular Multi-Task Subset Selection", arXiv:2404.03759 (v3),
+   https://arxiv.org/abs/2404.03759v3, DOI: https://doi.org/10.1109/TSP.2024.3492165. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 Formalization of the $L^\infty$ and $L^1$ inner DRO equivalence refutations
 (`\eqref{eq:equivalence}`, `main.tex:189–195` and `L205`) together with the exact closed-form
 $L^1$ variational formula in *Localized Distributional Robustness in Submodular Multi-Task Subset
-Selection* (`arXiv:2404.03759v1`).
+Selection* (`arXiv:2404.03759v3`).
 
 ## Main declarations
 
@@ -35,7 +35,7 @@ Selection* (`arXiv:2404.03759v1`).
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2404.03759v1`):
+* `main.tex` (`arXiv:2404.03759v3`):
   Section 3, `\eqref{eq:equivalence}` (`L189–195`) and `L205`.
 
 ## Formalization Notes

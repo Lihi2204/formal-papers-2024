@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anastasios Vlachos, Anastasios Tsiamis,
    Aren Karapetyan, Efe C. Balta, John Lygeros, "Online Residual Learning from Offline Experts
-   for Pedestrian Tracking", arXiv:2409.04069 (v1), https://arxiv.org/abs/2409.04069. Original
+   for Pedestrian Tracking", arXiv:2409.04069 (v2), https://arxiv.org/abs/2409.04069. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Mathlib.Topology.Algebra.Module.FiniteDimension
 # Online Residual Learning (ORL): Core Definitions and Problem Formulation
 
 This module defines the mathematical objects of Vlachos, Tsiamis, Karapetyan, Balta, and Lygeros
-(*Online Residual Learning from Offline Experts for Pedestrian Tracking*, `arXiv:2409.04069v1`):
+(*Online Residual Learning from Offline Experts for Pedestrian Tracking*, `arXiv:2409.04069v2`):
 
 - **Norms and matrix-vector actions** (`Section 1`, Notation): Euclidean norm on
   `EuclideanSpace ℝ (Fin n)`, spectral norm `spectralNorm`, Frobenius norm `frobeniusNorm`, and

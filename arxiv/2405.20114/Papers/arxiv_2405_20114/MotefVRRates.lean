@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rustem Islamov, Yuan Gao, Sebastian U.
    Stich, "Towards Faster Decentralized Stochastic Optimization with Communication Compression",
-   arXiv:2405.20114 (v1), https://arxiv.org/abs/2405.20114. Original paper copyright (c) 2024
+   arXiv:2405.20114 (v2), https://arxiv.org/abs/2405.20114. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ public import Papers.arxiv_2405_20114.MotefVRLyapunov
 Formalization in Lean with standard Lean axioms of the `MoTEF-VR` rate constants (`B`, `C`, `D`),
 telescoped Cesàro gradient bound, explicit stepsize scaling `τ`, general `Ψ^0` non-convex
 convergence rate (Remark 4), initial mini-batch Lyapunov bounds, and repaired Theorem 3 from
-`arXiv:2405.20114v1`.
+`arXiv:2405.20114v2`.
 
 ## Main declarations
 

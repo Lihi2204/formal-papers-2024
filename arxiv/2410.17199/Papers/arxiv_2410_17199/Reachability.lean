@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Cyprien Tamekue, Ruiqi Chen, ShiNung Ching,
-   "On the control of recurrent neural networks using constant inputs", arXiv:2410.17199 (v1),
+   "On the control of recurrent neural networks using constant inputs", arXiv:2410.17199 (v2),
    https://arxiv.org/abs/2410.17199, DOI: https://doi.org/10.1109/TAC.2025.3615934. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -40,7 +40,7 @@ import TauCeti.Analysis.ODE.Gronwall
 /-!
 # Linear and Nonlinear Reachability, Canonical Subspaces, Contraction, and `C²` Drift
 
-Formalization of Sections 3.4 and 4 of Tamekue, Chen, and Ching (`arXiv:2410.17199v1`) under
+Formalization of Sections 3.4 and 4 of Tamekue, Chen, and Ching (`arXiv:2410.17199v2`) under
 standard Lean axioms:
 
 * **Linear reachability (`Section 3.4.1`)**: complete constant-input controllability iff `k = d`
@@ -59,7 +59,7 @@ standard Lean axioms:
 
 ## Source correspondence
 
-* `tamekue2024control.tex` (`arXiv:2410.17199v1`, L764–891):
+* `tamekue2024control.tex` (`arXiv:2410.17199v2`, L764–891):
   Section 3.4.1, Section 3.4.2, and Section 4.
 
 ## Formalization Notes

@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Justin Lidard, Haimin Hu, Asher Hancock,
    Zixu Zhang, Albert Gimó Contreras, Vikash Modi, Jonathan DeCastro, Deepak Gopinath, Guy
    Rosman, Naomi Ehrich Leonard, María Santos, Jaime Fernández Fisac, "Blending Data-Driven
-   Priors in Dynamic Games", arXiv:2402.14174 (v1), https://arxiv.org/abs/2402.14174. Original
+   Priors in Dynamic Games", arXiv:2402.14174 (v3), https://arxiv.org/abs/2402.14174. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ Non-degenerate intended-domain witness (`N = 2, n_x = 2, m_i = 1, T = 1`) jointl
 `ClosedLoopKLLQGGame.WellPosed` and `ClosedLoopKLLQGGame.HasUniqueRiccatiSolution`, together with
 compiling counterexamples for the omitted Riccati uniqueness assumption and printed sign errors in
 Theorem 1 (`thm:global_nash`) and Proposition 1 (`prop:cl_guide`) of Lidard et al., *Blending
-Data-Driven Priors in Dynamic Games* (`arXiv:2402.14174v1`).
+Data-Driven Priors in Dynamic Games* (`arXiv:2402.14174v3`).
 
 ## Main declarations
 
@@ -37,10 +37,10 @@ Data-Driven Priors in Dynamic Games* (`arXiv:2402.14174v1`).
   no feedback Nash equilibrium.
 * `Papers.arxiv_2402_14174.eqUpdateSignCounterexample`,
   `Papers.arxiv_2402_14174.eqUpdateSignCounterexample_z_ne`: counterexample to the printed sign
-  $(\kappa_t^i - \tilde{\mu}_t^i)$ in Eq. `(11)`.
+  $(\kappa_t^i - \tilde{\mu}_t^i)$ in Eq. `(12)`.
 * `Papers.arxiv_2402_14174.eqClUpdateSignCounterexample`,
   `Papers.arxiv_2402_14174.eqClUpdateSignCounterexample_Z_z_ne`: counterexample to the printed
-  signs $(K_t^i + \tilde{K}_t^i)$ and $(\kappa_t^i + \tilde{\kappa}_t^i)$ in Eq. `(14)`.
+  signs $(K_t^i + \tilde{K}_t^i)$ and $(\kappa_t^i + \tilde{\kappa}_t^i)$ in Eq. `(15)`.
 
 ## Source correspondence
 
@@ -54,13 +54,13 @@ Data-Driven Priors in Dynamic Games* (`arXiv:2402.14174v1`).
 
 ## Formalization Notes
 
-1. Theorem 1 (`\label{thm:global_nash}`, `subtex/formulation.tex` lines 442–497) omits the
+1. Theorem 1 (`subtex/formulation.tex` lines 442–497) omits the
    unique-solvability assumption on the stagewise coupled Riccati equations (`subtex/appendix.tex`
    line 257); `not_exists_fbne_omittedUniquenessCounterexample` shows no FBNE need exist without it.
-2. Eq. `(11)` (`\label{eq:update}`, `subtex/formulation.tex` line 492) writes
+2. Eq. `(12)` (`subtex/formulation.tex` line 492) writes
    $(\kappa_t^i - \tilde{\mu}_t^i)$ instead of $(\kappa_t^i + \tilde{\mu}_t^i)$
    (`eqUpdateSignCounterexample_z_ne`).
-3. Eq. `(14)` (`\label{eq:cl_update}`, `subtex/formulation.tex` lines 580–583) writes
+3. Eq. `(15)` (`subtex/formulation.tex` lines 580–583) writes
    $(K_t^i + \tilde{K}_t^i)$ and $(\kappa_t^i + \tilde{\kappa}_t^i)$ instead of
    $(K_t^i - \tilde{K}_t^i)$ and $(\kappa_t^i - \tilde{\kappa}_t^i)$
    (`eqClUpdateSignCounterexample_Z_z_ne`).
@@ -240,12 +240,12 @@ theorem coupledWitnessGame_hasUniqueRiccatiSolution_and_fbne :
 
 end Witness
 
-/-! ### 2. Source Discrepancy Counterexamples (Theorem 1, Eq. `(11)`, and Eq. `(14)`) -/
+/-! ### 2. Source Discrepancy Counterexamples (Theorem 1, Eq. `(12)`, and Eq. `(15)`) -/
 
 section ErrataCounterexamples
 
 /-- $N = 2, n_x = 2, m_i = 1, T = 1$ well-posed open-loop `KLLQGGame` satisfying every printed
-hypothesis of Theorem 1 (`thm:global_nash`) in `arXiv:2402.14174v1` while violating unique
+hypothesis of Theorem 1 (`thm:global_nash`) in `arXiv:2402.14174v3` while violating unique
 solvability of the coupled Riccati operator at stage `0` and admitting no Feedback Nash
 Equilibrium. -/
 noncomputable def omittedUniquenessCounterexample :
@@ -263,7 +263,7 @@ noncomputable def omittedUniquenessCounterexample :
   refCov _ _ := 1
 
 /-- `omittedUniquenessCounterexample` satisfies `KLLQGGame.WellPosed` (all printed assumptions of
-Theorem 1 in `arXiv:2402.14174v1`). -/
+Theorem 1 in `arXiv:2402.14174v3`). -/
 theorem omittedUniquenessCounterexample_wellPosed :
     omittedUniquenessCounterexample.WellPosed where
   initCov_psd := Matrix.PosSemidef.one
@@ -451,7 +451,7 @@ theorem not_exists_fbne_omittedUniquenessCounterexample :
   linarith
 
 /-- One-player open-loop KL-LQG game showing that the printed sign $(\kappa_t^i - \tilde{\mu}_t^i)$
-in Eq. `(11)` (`\label{eq:update}`, `subtex/formulation.tex:492`) disagrees with the true value
+in Eq. `(12)` (`subtex/formulation.tex:492`) disagrees with the true value
 vector `riccatiz`. -/
 noncomputable def eqUpdateSignCounterexample :
     KLLQGGame (Fin 1) 1 (Fin 1) (fun _ ↦ Fin 1) where
@@ -468,7 +468,7 @@ noncomputable def eqUpdateSignCounterexample :
 
 /-- In `eqUpdateSignCounterexample`, the true linear value parameter `(riccatiz ... 0 0) 0 = 1 / 3`
 strictly differs from `-1 / 3` produced by the printed $(\kappa_0 - \tilde{\mu}_0)$ sign in
-Eq. `(11)`. -/
+Eq. `(12)`. -/
 theorem eqUpdateSignCounterexample_z_ne :
     let G := eqUpdateSignCounterexample.toClosedLoop
     eqUpdateSignCounterexample.WellPosed ∧ G.HasUniqueRiccatiSolution ∧
@@ -646,8 +646,8 @@ theorem eqUpdateSignCounterexample_z_ne :
   refine ⟨hwp, hsol, hK0_val, hκ0_val, hz0_val, hpaper_val, by rw [hz0_val, hpaper_val]; norm_num⟩
 
 /-- One-player closed-loop KL-LQG game showing that the printed signs $(K_t^i + \tilde{K}_t^i)$
-and $(\kappa_t^i + \tilde{\kappa}_t^i)$ in Eq. `(14)` (`\label{eq:cl_update}`,
-`subtex/formulation.tex:580-583`) disagree with the true value matrices `riccatiZ` and `riccatiz`.
+and $(\kappa_t^i + \tilde{\kappa}_t^i)$ in Eq. `(15)` (`subtex/formulation.tex:580-583`)
+disagree with the true value matrices `riccatiZ` and `riccatiz`.
 -/
 noncomputable def eqClUpdateSignCounterexample :
     ClosedLoopKLLQGGame (Fin 1) 1 (Fin 1) (fun _ ↦ Fin 1) where
@@ -665,7 +665,7 @@ noncomputable def eqClUpdateSignCounterexample :
 
 /-- In `eqClUpdateSignCounterexample`, the true value entries `(riccatiZ ... 0 0) 0 0 = 5 / 3` and
 `(riccatiz ... 0 0) 0 = 1 / 3` strictly differ from `13 / 3` and `7 / 3` produced by the printed
-$(K_0 + \tilde{K}_0)$ and $(\kappa_0 + \tilde{\kappa}_0)$ signs in Eq. `(14)`. -/
+$(K_0 + \tilde{K}_0)$ and $(\kappa_0 + \tilde{\kappa}_0)$ signs in Eq. `(15)`. -/
 theorem eqClUpdateSignCounterexample_Z_z_ne :
     let G := eqClUpdateSignCounterexample
     G.WellPosed ∧ G.HasUniqueRiccatiSolution ∧

@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Heyang Gong, "An Information Aggregation Operator", arXiv:2401.15867 (v1),
+Heyang Gong, "An Information Aggregation Operator", arXiv:2401.15867 (v2),
 https://arxiv.org/abs/2401.15867. Original paper copyright (c) 2024 the author(s), licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -15,8 +15,8 @@ import Mathlib.Algebra.BigOperators.Field
 /-!
 # Personalized Incentive Causal Graph, DiscoSCM Instance, and Two InfoAgg Dimensions
 
-This module formalizes Section 2.2 (`\label{eg:incentive}` and Figure 1 `\label{fig:incentive}`) of
-`arXiv:2401.15867v1`:
+This module formalizes Section 2.2 (Example 2.4 and Figure 1) of
+`arXiv:2401.15867v2`:
 1. The 5-node causal diagram `IncentiveNode` (`S`, `U`, `X`, `T`, `Y`) and its directed graph
    `incentiveDigraph` with the exact 6 edges `{S → T, U → T, U → X, U → Y, T → Y, X → T}`,
    together with a topological bijection to `Fin 5` proving `incentiveDigraph.IsAcyclic`.
@@ -46,8 +46,9 @@ This module formalizes Section 2.2 (`\label{eg:incentive}` and Figure 1 `\label{
   `Papers.arxiv_2401_15867.incentiveDiscoSCM_random_group_uniform`,
   `Papers.arxiv_2401_15867.incentiveDiscoSCM_pure_group_deterministic`,
   `Papers.arxiv_2401_15867.incentiveDiscoSCM_mixed_group`,
-  `Papers.arxiv_2401_15867.incentiveDiscoSCM_layer2_eq_layer1Cond`,
+  `Papers.arxiv_2401_15867.incentiveDiscoSCM_layer2Prob_eq_sum`,
   `Papers.arxiv_2401_15867.incentiveDiscoSCM_distribution_consistent`,
+  `Papers.arxiv_2401_15867.incentiveDiscoSCM_layer2_eq_layer1Cond`,
   `Papers.arxiv_2401_15867.incentiveDiscoSCM_isDistributionConsistent`:
   concrete DiscoSCM realizing all three experiment arms and Distribution-Consistency.
 * `Papers.arxiv_2401_15867.incentiveAbductPosterior`,
@@ -58,7 +59,7 @@ This module formalizes Section 2.2 (`\label{eg:incentive}` and Figure 1 `\label{
 
 ## Source correspondence
 
-* Section 2.2 (`arXiv:2401.15867v1`, `main.tex`, lines 228–285):
+* Section 2.2 (`arXiv:2401.15867v2`, `main.tex`, lines 228–285):
   - Figure 1 and Example 2.4:
     `Papers.arxiv_2401_15867.IncentiveNode`, `Papers.arxiv_2401_15867.incentiveDigraph`,
     `Papers.arxiv_2401_15867.incentiveDigraph_isAcyclic`,
@@ -66,8 +67,9 @@ This module formalizes Section 2.2 (`\label{eg:incentive}` and Figure 1 `\label{
     `Papers.arxiv_2401_15867.incentiveDiscoSCM_random_group_uniform`,
     `Papers.arxiv_2401_15867.incentiveDiscoSCM_pure_group_deterministic`,
     `Papers.arxiv_2401_15867.incentiveDiscoSCM_mixed_group`,
-    `Papers.arxiv_2401_15867.incentiveDiscoSCM_layer2_eq_layer1Cond`,
+    `Papers.arxiv_2401_15867.incentiveDiscoSCM_layer2Prob_eq_sum`,
     `Papers.arxiv_2401_15867.incentiveDiscoSCM_distribution_consistent`,
+    `Papers.arxiv_2401_15867.incentiveDiscoSCM_layer2_eq_layer1Cond`,
     `Papers.arxiv_2401_15867.incentiveDiscoSCM_isDistributionConsistent`.
   - Two InfoAgg dimensions (lines 268–271):
     `Papers.arxiv_2401_15867.incentiveAbductPosterior`,
@@ -76,10 +78,11 @@ This module formalizes Section 2.2 (`\label{eg:incentive}` and Figure 1 `\label{
 
 ## Formalization Notes
 
-None.
+* Realizes Example 2.4 and Figure 1 over finite population `U`, feature type `Feat`, outcome type
+  `Out`, and explicit discrete noise space `IncentiveNoise = Fin 3 × Fin 2 × Fin 4 × Fin 2`.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 
@@ -100,6 +103,7 @@ inductive IncentiveNode : Type
   deriving DecidableEq, Repr
 
 /-- Explicit topological bijection `IncentiveNode ≃ Fin 5` ordering `U < S < X < T < Y`. -/
+@[expose]
 def incentiveNodeEquivFin : IncentiveNode ≃ Fin 5 where
   toFun
     | .U => 0
@@ -116,7 +120,8 @@ def incentiveNodeEquivFin : IncentiveNode ≃ Fin 5 where
   left_inv v := by cases v <;> rfl
   right_inv i := by fin_cases i <;> rfl
 
-instance : Fintype IncentiveNode :=
+/-- `Fintype` instance for `IncentiveNode` via `incentiveNodeEquivFin`. -/
+scoped instance instFintypeIncentiveNode : Fintype IncentiveNode :=
   Fintype.ofEquiv (Fin 5) incentiveNodeEquivFin.symm
 
 /-- Parent sets of each node in `IncentiveNode`:
@@ -125,6 +130,7 @@ instance : Fintype IncentiveNode :=
 - `X`: `{U}`
 - `T`: `{S, U, X}`
 - `Y`: `{U, T}` -/
+@[expose]
 def incentiveParents : IncentiveNode → Finset IncentiveNode
   | .S => ∅
   | .U => ∅
@@ -133,6 +139,7 @@ def incentiveParents : IncentiveNode → Finset IncentiveNode
   | .Y => {.U, .T}
 
 /-- The 5-node directed causal graph `incentiveDigraph` on `IncentiveNode`. -/
+@[expose]
 def incentiveDigraph : Digraph IncentiveNode where
   Adj j i := j ∈ incentiveParents i
 
@@ -170,7 +177,7 @@ universe u₁ u₂ u₃
 - `X ↦ ULift Feat` (pre-treatment features)
 - `T ↦ ULift (Fin 2)` (binary incentive treatment)
 - `Y ↦ ULift Out` (outcome variable), uniformly lifted to `Type (max u₁ u₂ u₃)`. -/
-@[reducible]
+@[expose, reducible]
 def IncentiveDom (U : Type u₁) (Feat : Type u₂) (Out : Type u₃) :
     IncentiveNode → Type (max u₁ u₂ u₃)
   | .S => ULift.{max u₁ u₂ u₃, 0} (Fin 3)
@@ -179,7 +186,8 @@ def IncentiveDom (U : Type u₁) (Feat : Type u₂) (Out : Type u₃) :
   | .T => ULift.{max u₁ u₂ u₃, 0} (Fin 2)
   | .Y => ULift.{max u₁ u₂, u₃} Out
 
-instance instDecidableEqIncentiveDom (U : Type u₁) (Feat : Type u₂) (Out : Type u₃)
+/-- `DecidableEq` instance for each node's value domain `IncentiveDom U Feat Out v`. -/
+scoped instance instDecidableEqIncentiveDom (U : Type u₁) (Feat : Type u₂) (Out : Type u₃)
     [DecidableEq U] [DecidableEq Feat] [DecidableEq Out] (v : IncentiveNode) :
     DecidableEq (IncentiveDom U Feat Out v) := by
   cases v <;> dsimp [IncentiveDom] <;> infer_instance
@@ -192,6 +200,7 @@ abbrev IncentiveNoise : Type := Fin 3 × Fin 2 × Fin 4 × Fin 2
 
 /-- Uniform noise distribution on `IncentiveNoise` (`Fin 3 × Fin 2 × Fin 4 × Fin 2`), under which
 `sNoise`, `randBit`, `mixBit`, and `yNoise` are mutually independent uniform random variables. -/
+@[expose]
 noncomputable def incentiveNoiseDist : ProbDist IncentiveNoise :=
   uniformProbDist IncentiveNoise
 
@@ -205,6 +214,7 @@ noncomputable def incentiveNoiseDist : ProbDist IncentiveNoise :=
   - for `S = ⟨2⟩` (mixed strategy group): `mixPolicy (parents ⟨.X, _⟩).down e.2.2.1`
 - `Y`: outcome `outcomeFn u (parents ⟨.T, _⟩).down e.2.2.2` determined by unit `u`, treatment `T`,
   and outcome noise `e.2.2.2`. -/
+@[expose]
 noncomputable def incentiveDiscoSCM {U : Type u₁} {Feat : Type u₂} {Out : Type u₃}
     [Fintype U] [Nonempty U]
     (unitDist : ProbDist U) (featFn : U → Feat) (purePolicy : Feat → Fin 2)
@@ -296,7 +306,7 @@ private lemma incentive_outcome_eval {U : Type u₁} {Feat : Type u₂} {Out : T
   exact ⟨hS, hU, hX, hT, hY⟩
 
 /-- Dependent assignment on a singleton node set `{v}` mapping its unique element to `val`. -/
-@[reducible]
+@[expose, reducible]
 def singletonDom (U : Type u₁) (Feat : Type u₂) (Out : Type u₃)
     (v : IncentiveNode) (val : IncentiveDom U Feat Out v) :
     ∀ i : ({v} : Finset IncentiveNode), IncentiveDom U Feat Out i.1 :=
@@ -538,7 +548,7 @@ theorem incentiveDiscoSCM_mixed_group {U : Type u₁} {Feat : Type u₂} {Out : 
 
 /-- **Interventional outcome law in `incentiveDiscoSCM`**: for every individual `u` and
 treatment `t ∈ {0, 1}`, `P(Y^d(t) = y; u)` equals the explicit structural sum over `e.2.2.2`. -/
-theorem incentiveDiscoSCM_layer2_eq_layer1Cond {U : Type u₁} {Feat : Type u₂} {Out : Type u₃}
+theorem incentiveDiscoSCM_layer2Prob_eq_sum {U : Type u₁} {Feat : Type u₂} {Out : Type u₃}
     [Fintype U] [Nonempty U] [DecidableEq U] [DecidableEq Feat] [DecidableEq Out]
     (unitDist : ProbDist U) (featFn : U → Feat) (purePolicy : Feat → Fin 2)
     (mixPolicy : Feat → Fin 4 → Fin 2) (outcomeFn : U → Fin 2 → Fin 2 → Out)
@@ -578,7 +588,7 @@ private lemma incentiveDiscoSCM_layer2_Y_eq {U : Type u₁} {Feat : Type u₂} {
       {.Y} (singletonDom U Feat Out .Y ⟨y⟩) u =
       ∑ b : Fin 2, if outcomeFn u t b = y then (1 / 2 : ℝ) else 0 := by
   intro M hacyc
-  rw [incentiveDiscoSCM_layer2_eq_layer1Cond]
+  rw [incentiveDiscoSCM_layer2Prob_eq_sum]
   have h1 : (∑ e : IncentiveNoise, if outcomeFn u t e.2.2.2 = y then M.noiseDist.1 e else 0) =
       ∑ e : IncentiveNoise, if outcomeFn u t e.2.2.2 = y then (1 / 48 : ℝ) else 0 := by
     refine Finset.sum_congr rfl fun e _ ↦ ?_
@@ -616,7 +626,7 @@ theorem incentiveDiscoSCM_distribution_consistent {U : Type u₁} {Feat : Type u
       M.layer1CondProb hacyc {.Y} (singletonDom U Feat Out .Y ⟨y⟩)
         {.T} (singletonDom U Feat Out .T ⟨t⟩) u := by
   intro M hacyc
-  rw [incentiveDiscoSCM_layer2_eq_layer1Cond, DiscoSCM.layer1CondProb_def]
+  rw [incentiveDiscoSCM_layer2Prob_eq_sum, DiscoSCM.layer1CondProb_def]
   have hev := fun e ↦ incentive_outcome_eval unitDist featFn purePolicy mixPolicy outcomeFn u e
   let tSched : Fin 3 × Fin 2 × Fin 4 → Fin 2 := fun q ↦
     if q.1 = 0 then q.2.1 else if q.1 = 1 then purePolicy (featFn u)
@@ -686,6 +696,25 @@ theorem incentiveDiscoSCM_distribution_consistent {U : Type u₁} {Feat : Type u
     hq_pos.ne'
   field_simp
 
+/-- Alias for `incentiveDiscoSCM_distribution_consistent`: under `P(T = t; u) > 0`, Layer 2
+interventional probability equals Layer 1 conditional probability. -/
+theorem incentiveDiscoSCM_layer2_eq_layer1Cond {U : Type u₁} {Feat : Type u₂} {Out : Type u₃}
+    [Fintype U] [Nonempty U] [DecidableEq U] [DecidableEq Feat] [DecidableEq Out]
+    (unitDist : ProbDist U) (featFn : U → Feat) (purePolicy : Feat → Fin 2)
+    (mixPolicy : Feat → Fin 4 → Fin 2) (outcomeFn : U → Fin 2 → Fin 2 → Out)
+    (u : U) (t : Fin 2) (y : Out)
+    (ht_pos : 0 < (incentiveDiscoSCM unitDist featFn purePolicy mixPolicy outcomeFn).layer1Prob
+      (incentiveDiscoSCM_isAcyclic unitDist featFn purePolicy mixPolicy outcomeFn)
+      {.T} (singletonDom U Feat Out .T ⟨t⟩) u) :
+    let M := incentiveDiscoSCM unitDist featFn purePolicy mixPolicy outcomeFn
+    let hacyc := incentiveDiscoSCM_isAcyclic unitDist featFn purePolicy mixPolicy outcomeFn
+    M.layer2Prob hacyc {.T} (singletonDom U Feat Out .T ⟨t⟩)
+      {.Y} (singletonDom U Feat Out .Y ⟨y⟩) u =
+      M.layer1CondProb hacyc {.Y} (singletonDom U Feat Out .Y ⟨y⟩)
+        {.T} (singletonDom U Feat Out .T ⟨t⟩) u :=
+  incentiveDiscoSCM_distribution_consistent unitDist featFn purePolicy mixPolicy outcomeFn
+    u t y ht_pos
+
 /-- `incentiveDiscoSCM` satisfies `DiscoSCM.IsDistributionConsistent` for treatment `{.T}` and
 outcome `{.Y}` across all individuals `u : U`. -/
 theorem incentiveDiscoSCM_isDistributionConsistent {U : Type u₁} {Feat : Type u₂} {Out : Type u₃}
@@ -720,6 +749,7 @@ section TwoInfoAggDimensions
 
 /-- **First InfoAgg dimension (Evidence Abduction over population `U`)**: given uniform prior on
 `U` and evidence likelihood `L : U → ℝ`, the abducted posterior $U(e)$ is `bayesPosterior`. -/
+@[expose]
 noncomputable def incentiveAbductPosterior {U : Type*} [Fintype U] [Nonempty U]
     (L : U → ℝ) (hL : ∀ u, 0 ≤ L u)
     (hpos : 0 < ∑ u, (uniformProbDist U).1 u * L u) : ProbDist U :=
@@ -789,6 +819,11 @@ $P^c(\cdot) \cupplus P(\cdot \mid U = u)$. -/
 noncomputable def personalizedTreatmentDist (priorT : ProbDist (Fin 2))
     (unitPref : ProbDist (Fin 2)) : ProbDist (Fin 2) :=
   infoAgg priorT unitPref
+
+/-- Definitional unfolding of `personalizedTreatmentDist`. -/
+theorem personalizedTreatmentDist_def (priorT unitPref : ProbDist (Fin 2)) :
+    personalizedTreatmentDist priorT unitPref = infoAgg priorT unitPref := by
+  rfl
 
 /-- Concrete non-degenerate intended-domain witness on a 2-unit, 2-feature, binary-outcome
 personalized incentive DiscoSCM verifying:

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shafiq ur Rehman, Raheela Tahir, Farhat
-   Noor, "Some Properties of Order-Divisor Graphs of Finite Groups", arXiv:2408.14104v1,
+   Noor, "Some Properties of Order-Divisor Graphs of Finite Groups", arXiv:2408.14104v2,
    https://arxiv.org/abs/2408.14104. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import TauCeti.GroupTheory.SpecificGroups.Cyclic.OrderCount
 /-!
 # Degree and Size of Order-Divisor Graphs of Dihedral Groups
 
-This module formalizes Section 4.2 of `arXiv:2408.14104v1`, establishing explicit formulas for the
+This module formalizes Section 4.2 of `arXiv:2408.14104v2`, establishing explicit formulas for the
 lower degree, upper degree, vertex degree, and edge count (size) of the order-divisor graph
 $OD(D_n)$ of the dihedral group $D_n$ (`DihedralGroup n`) for odd and even integers $n \geq 3$, as
 well as the worked examples on $OD(D_4)$ and $OD(D_5)$ (Example 31, Tables 2 and 3).

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shahar Mendelson, Grigoris Paouris, Roman
-   Vershynin, "Can we spot a fake?", arXiv:2410.18880 (v1), https://arxiv.org/abs/2410.18880.
+   Vershynin, "Can we spot a fake?", arXiv:2410.18880 (v2), https://arxiv.org/abs/2410.18880.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,10 +18,10 @@ import TauCeti.Probability.Distributions.Gaussian.Density
 import TauCeti.Probability.Distributions.Gaussian.Moments
 
 /-!
-# Upper Bound on the Detectability Radius and Proximity Test (`arXiv:2410.18880v1`)
+# Upper Bound on the Detectability Radius and Proximity Test (`arXiv:2410.18880v2`)
 
 This module formalizes Section 2, Section 2.1, Theorem 1.2 (upper bound), and Remark 2.2 of
-Mendelson, Paouris, and Vershynin, *Can we spot a fake?* (`arXiv:2410.18880v1`), under standard
+Mendelson, Paouris, and Vershynin, *Can we spot a fake?* (`arXiv:2410.18880v2`), under standard
 Lean axioms:
 
 - `smul_half_polarHalfSpaceSet_disjoint` and `half_polarHalfSpaceSet_disjoint`: disjointness of
@@ -53,7 +53,7 @@ section Disjointness
 
 variable {n : ℕ}
 
-/-- **Equation (2.2) (`\label{eq: disjoint}`, scaled form)**: for any `T ⊆ ℝⁿ` and `r > 0`, the
+/-- **Equation (2.3) (scaled form)**: for any `T ⊆ ℝⁿ` and `r > 0`, the
 dilated polar half-space intersection `(r / 2) • K` is disjoint from `r • T - (r / 2) • K`. -/
 theorem smul_half_polarHalfSpaceSet_disjoint (T : Set (EuclideanSpace ℝ (Fin n))) {r : ℝ}
     (hr : 0 < r) :
@@ -83,7 +83,7 @@ theorem smul_half_polarHalfSpaceSet_disjoint (T : Set (EuclideanSpace ℝ (Fin n
     exact hy t ht
   linarith
 
-/-- **Equation (2.2)**: for any `T ⊆ ℝⁿ`, `(1 / 2) • K` is disjoint from
+/-- **Equation (2.3)**: for any `T ⊆ ℝⁿ`, `(1 / 2) • K` is disjoint from
 `T - (1 / 2) • K`. -/
 theorem half_polarHalfSpaceSet_disjoint (T : Set (EuclideanSpace ℝ (Fin n))) :
     Disjoint ((1 / 2 : ℝ) • polarHalfSpaceSet T) (T - (1 / 2 : ℝ) • polarHalfSpaceSet T) := by

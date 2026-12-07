@@ -23,7 +23,7 @@ import Mathlib.Tactic.FinCases
 # Artinian Deletion Orders and Decomposition Formula
 
 Formalization of Section 6 ("Artinian Orders") of Nicolaides and Rowley,
-*The deletion order and Coxeter groups* (`arXiv:2407.07881v1`).
+*The deletion order and Coxeter groups* (`arXiv:2407.07881v3`).
 
 ## Main declarations
 

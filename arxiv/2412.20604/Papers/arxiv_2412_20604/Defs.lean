@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sarah Chehade, Andrea Delgado, Shuzhou
    Wang, Zhenhua Wang, "Error estimates and higher order Trotter product formulas in
-   Jordan-Banach algebras", arXiv:2412.20604, https://arxiv.org/abs/2412.20604, DOI:
-   https://doi.org/10.1016/j.laa.2025.10.032. Original paper copyright (c) 2026 the author(s),
+   Jordan-Banach algebras", arXiv:2412.20604v3, https://arxiv.org/abs/2412.20604, DOI:
+   https://doi.org/10.1016/j.laa.2025.10.032. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -18,7 +18,7 @@ public import PaperLib.Analysis.JordanBanach.JBStar
 
 Foundational operator norm bounds, second-order, third-order, and recursive higher-order
 Jordan–Trotter product definitions, algebraic Taylor polynomial relations, and Jordan-inverse /
-Jordan-unitary preservation laws for Chehade, Delgado, S. Wang, and Z. Wang (`arXiv:2412.20604`):
+Jordan-unitary preservation laws for Chehade, Delgado, S. Wang, and Z. Wang (`arXiv:2412.20604v3`):
 
 1. **Preliminary operator norm bounds**: operator norm bounds
    `‖jordanTripleMidCLM 𝕜 a c‖ ≤ 3 * ‖a‖ * ‖c‖`, `‖quadOpCLM 𝕜 a‖ ≤ 3 * ‖a‖ ^ 2`, and
@@ -59,15 +59,14 @@ Jordan-unitary preservation laws for Chehade, Delgado, S. Wang, and Z. Wang (`ar
 
 ## Source correspondence
 
-* `main_20251030.tex` (`arXiv:2412.20604`):
-  - `\label{prop:uopmop}`, `\label{notion:specialJ}` — `norm_jordanTripleMidCLM_le`,
+* `main_20251030.tex` (`arXiv:2412.20604v3`):
+  - Proposition 2.5, Eq. (2.1) — `norm_jordanTripleMidCLM_le`,
     `uopMop_norm_bounds`, `ofNormSym_jordanTriple`
-  - `\label{notion:G}`, `\label{notion:Vj}` — `trotterTarget`,
+  - Eqs. (3.1)–(3.5), Eqs. (3.10)–(3.11) — `trotterTarget`,
     `trotterJ2`, `trotterS2`, `trotterT2`, `trotterQS2Prefix`, `trotterQS2`, `trotterWTilde`,
     `trotterS2_eq_trotterQS2`
-  - `\label{notion:Q3}`, `\label{eqt:T3o:relation}` — `trotterQ3`, `trotterT3O_eq`
-  - `\label{eq:non-symmetric:approximant}`,
-    `\label{rmk:inverterbility:symmetric}` — `nonsymmTrotter`, `symmTrotter`,
+  - Eq. (4.1), Eq. (4.4) — `trotterQ3`, `trotterT3O_eq`
+  - Eq. (4.13), Remark 4.5 — `nonsymmTrotter`, `symmTrotter`,
     `isJordanInverse_trotterS2_neg`, `isJordanInverse_symmTrotter_neg`
 
 ## Formalization Notes
@@ -75,7 +74,7 @@ Jordan-unitary preservation laws for Chehade, Delgado, S. Wang, and Z. Wang (`ar
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -137,7 +136,7 @@ section SecondOrderDefs
 variable (𝕜 : Type*) {A : Type*} [RCLike 𝕜] [JordanBanachAlgebra 𝕜 A]
 
 /-- Target exponential `G(z) = exp(z • ∑ k, a k)` for a finite tuple `a : Fin m → A`. -/
-def trotterTarget {m : ℕ} (a : Fin m → A) (z : 𝕜) : A :=
+@[expose] def trotterTarget {m : ℕ} (a : Fin m → A) (z : 𝕜) : A :=
   JordanBanach.exp 𝕜 (z • ∑ k, a k)
 
 /-- Definitional formula for `trotterTarget`. -/
@@ -164,7 +163,7 @@ theorem trotterTarget_at_zero {m : ℕ} (a : Fin m → A) : trotterTarget 𝕜 a
 
 /-- Non-symmetric second-order Jordan–Trotter product approximant
 `J_2(z) = M_{exp(z a_m)} ⋯ M_{exp(z a_2)}(exp(z a_1))`. -/
-def trotterJ2 : {m : ℕ} → (Fin m → A) → 𝕜 → A
+@[expose] def trotterJ2 : {m : ℕ} → (Fin m → A) → 𝕜 → A
   | 0, _, _ => 1
   | 1, a, z => JordanBanach.exp 𝕜 (z • a 0)
   | k + 2, a, z =>
@@ -205,7 +204,7 @@ theorem trotterJ2_at_zero {m : ℕ} (a : Fin m → A) : trotterJ2 𝕜 a 0 = 1 :
 
 /-- Symmetric second-order Jordan–Trotter product approximant
 `S_2(z) = U_{exp((z/2) a_m)} ⋯ U_{exp((z/2) a_2)}(exp(z a_1))`. -/
-def trotterS2 : {m : ℕ} → (Fin m → A) → 𝕜 → A
+@[expose] def trotterS2 : {m : ℕ} → (Fin m → A) → 𝕜 → A
   | 0, _, _ => 1
   | 1, a, z => JordanBanach.exp 𝕜 (z • a 0)
   | k + 2, a, z =>
@@ -249,7 +248,7 @@ theorem trotterS2_at_zero {m : ℕ} (a : Fin m → A) : trotterS2 𝕜 a 0 = 1 :
         CommJordan.quadOp_one, one_apply_eq_self]
 
 /-- Second-order Taylor polynomial `T_2(z) = 1 + z B + (z^2 / 2) B^2` where `B = ∑ k, a k`. -/
-def trotterT2 {m : ℕ} (a : Fin m → A) (z : 𝕜) : A :=
+@[expose] def trotterT2 {m : ℕ} (a : Fin m → A) (z : 𝕜) : A :=
   let B := ∑ k, a k
   1 + z • B + ((2⁻¹ : 𝕜) * z ^ 2) • (B * B)
 
@@ -270,7 +269,7 @@ theorem trotterT2_at_zero {m : ℕ} (a : Fin m → A) : trotterT2 𝕜 a 0 = 1 :
 /-- Prefix quasi-symmetric Jordan–Trotter approximant
 `W_j(z) = U_{exp(z a_{2j}), exp(z a_{2j+1})} ⋯ U_{exp(z a_2), exp(z a_3)}(exp(z a_1))`
 for `0 ≤ j ≤ p`. -/
-def trotterQS2Prefix {p : ℕ} (a : Fin (2 * p + 1) → A) (z : 𝕜) : (j : ℕ) → j ≤ p → A
+@[expose] def trotterQS2Prefix {p : ℕ} (a : Fin (2 * p + 1) → A) (z : 𝕜) : (j : ℕ) → j ≤ p → A
   | 0, _ => JordanBanach.exp 𝕜 (z • a ⟨0, by omega⟩)
   | j + 1, hj =>
     CommJordan.jordanTriple
@@ -312,7 +311,7 @@ theorem trotterQS2Prefix_at_zero {p : ℕ} (a : Fin (2 * p + 1) → A) (j : ℕ)
 
 /-- Quasi-symmetric second-order Jordan–Trotter product formula `Q_{S_2}(z)` for odd tuple
 length `2 * p + 1`. -/
-def trotterQS2 {p : ℕ} (a : Fin (2 * p + 1) → A) (z : 𝕜) : A :=
+@[expose] def trotterQS2 {p : ℕ} (a : Fin (2 * p + 1) → A) (z : 𝕜) : A :=
   trotterQS2Prefix 𝕜 a z p le_rfl
 
 /-- Definitional formula for `trotterQS2`. -/
@@ -344,7 +343,7 @@ private lemma trotterQS2Prefix_castLE {p k : ℕ} (hk : k ≤ p) (b : Fin (2 * p
     rfl
 
 /-- Prefix second-order Taylor polynomial `\widetilde{T}_j(z)` (`0 ≤ j ≤ p`). -/
-def trotterWTilde {p : ℕ} (a : Fin (2 * p + 1) → A) (z : 𝕜) (j : ℕ) (hj : j ≤ p) : A :=
+@[expose] def trotterWTilde {p : ℕ} (a : Fin (2 * p + 1) → A) (z : 𝕜) (j : ℕ) (hj : j ≤ p) : A :=
   let B := ∑ k : Fin (2 * j + 1), a ⟨k.1, by omega⟩
   1 + z • B + ((2⁻¹ : 𝕜) * z ^ 2) • (B * B)
 
@@ -391,7 +390,7 @@ section ThirdOrderDefs
 variable (𝕜 : Type*) {A : Type*} [RCLike 𝕜] [JordanBanachAlgebra 𝕜 A]
 
 /-- Binary non-symmetric second-order approximant `J_2(z) = exp(z a) * exp(z b)`. -/
-def trotterJ2Pair (a b : A) (z : 𝕜) : A :=
+@[expose] def trotterJ2Pair (a b : A) (z : 𝕜) : A :=
   JordanBanach.exp 𝕜 (z • a) * JordanBanach.exp 𝕜 (z • b)
 
 /-- Definitional formula for `trotterJ2Pair`. -/
@@ -409,7 +408,7 @@ theorem trotterJ2Pair_eq_trotterJ2 (a b : A) (z : 𝕜) :
   rfl
 
 /-- Binary symmetric approximant `S_2(z) = U_{exp((z/2) a)}(exp(z b))`. -/
-def trotterS2Pair (a b : A) (z : 𝕜) : A :=
+@[expose] def trotterS2Pair (a b : A) (z : 𝕜) : A :=
   CommJordan.quadOp 𝕜 (JordanBanach.exp 𝕜 ((z / 2) • a)) (JordanBanach.exp 𝕜 (z • b))
 
 /-- Definitional formula for `trotterS2Pair`. -/
@@ -422,7 +421,7 @@ theorem trotterS2Pair_at_zero (a b : A) : trotterS2Pair 𝕜 a b 0 = 1 := by
   simp [trotterS2Pair_def]
 
 /-- Swapped binary symmetric approximant `\widetilde{S}_2(z) = U_{exp((z/2) b)}(exp(z a))`. -/
-def trotterS2Tilde (a b : A) (z : 𝕜) : A :=
+@[expose] def trotterS2Tilde (a b : A) (z : 𝕜) : A :=
   CommJordan.quadOp 𝕜 (JordanBanach.exp 𝕜 ((z / 2) • b)) (JordanBanach.exp 𝕜 (z • a))
 
 /-- Definitional formula for `trotterS2Tilde`. -/
@@ -440,7 +439,7 @@ theorem trotterS2Tilde_eq_swap (a b : A) (z : 𝕜) :
 
 /-- Third-order Jordan–Trotter linear combination
 `Q_3(z) = (2/3) S_2(z) + (2/3) \widetilde{S}_2(z) - (1/3) J_2(z)`. -/
-def trotterQ3 (a b : A) (z : 𝕜) : A :=
+@[expose] def trotterQ3 (a b : A) (z : 𝕜) : A :=
   (2 / 3 : 𝕜) • trotterS2Pair 𝕜 a b z + (2 / 3 : 𝕜) • trotterS2Tilde 𝕜 a b z -
     (1 / 3 : 𝕜) • trotterJ2Pair 𝕜 a b z
 
@@ -458,7 +457,7 @@ theorem trotterQ3_at_zero (a b : A) : trotterQ3 𝕜 a b 0 = 1 := by
     one_smul]
 
 /-- Third-order Taylor polynomial `T_3^o(z)` of `exp(z(a + b))`. -/
-def trotterT3O (a b : A) (z : 𝕜) : A :=
+@[expose] def trotterT3O (a b : A) (z : 𝕜) : A :=
   1 + z • (a + b) + ((2⁻¹ : 𝕜) * z ^ 2) • ((a + b) * (a + b)) +
     ((6⁻¹ : 𝕜) * z ^ 3) • ((a + b) * ((a + b) * (a + b)))
 
@@ -469,7 +468,7 @@ theorem trotterT3O_def (a b : A) (z : 𝕜) :
         ((6⁻¹ : 𝕜) * z ^ 3) • ((a + b) * ((a + b) * (a + b))) := rfl
 
 /-- Third-order Taylor polynomial `T_3^s(z)` of `trotterS2Pair 𝕜 a b z`. -/
-def trotterT3S (a b : A) (z : 𝕜) : A :=
+@[expose] def trotterT3S (a b : A) (z : 𝕜) : A :=
   1 + z • (a + b) + ((2⁻¹ : 𝕜) * z ^ 2) • ((a + b) * (a + b)) +
     z ^ 3 • ((6⁻¹ : 𝕜) • (a * (a * a) + b * (b * b)) + (2⁻¹ : 𝕜) • (a * (b * b) + (a * b) * a))
 
@@ -481,7 +480,7 @@ theorem trotterT3S_def (a b : A) (z : 𝕜) :
           (2⁻¹ : 𝕜) • (a * (b * b) + (a * b) * a)) := rfl
 
 /-- Third-order Taylor polynomial `\widetilde{T}_3^s(z)` of `trotterS2Tilde 𝕜 a b z`. -/
-def trotterT3STilde (a b : A) (z : 𝕜) : A :=
+@[expose] def trotterT3STilde (a b : A) (z : 𝕜) : A :=
   1 + z • (a + b) + ((2⁻¹ : 𝕜) * z ^ 2) • ((a + b) * (a + b)) +
     z ^ 3 • ((6⁻¹ : 𝕜) • (a * (a * a) + b * (b * b)) + (2⁻¹ : 𝕜) • (b * (a * a) + (b * a) * b))
 
@@ -493,7 +492,7 @@ theorem trotterT3STilde_def (a b : A) (z : 𝕜) :
           (2⁻¹ : 𝕜) • (b * (a * a) + (b * a) * b)) := rfl
 
 /-- Third-order Taylor polynomial `T_3^j(z)` of `trotterJ2Pair 𝕜 a b z`. -/
-def trotterT3J (a b : A) (z : 𝕜) : A :=
+@[expose] def trotterT3J (a b : A) (z : 𝕜) : A :=
   1 + z • (a + b) + ((2⁻¹ : 𝕜) * z ^ 2) • ((a + b) * (a + b)) +
     z ^ 3 • ((6⁻¹ : 𝕜) • (a * (a * a) + b * (b * b)) + (2⁻¹ : 𝕜) • (a * (b * b) + (a * a) * b))
 
@@ -578,7 +577,7 @@ section HigherOrderDefs
 
 /-- Left-nested product `((f 0 * f 1) * ⋯) * f (r - 1)` in a magma with `1`, returning `1` at
 `r = 0` and `f 0` at `r = 1`. -/
-def leftMulFold {J : Type*} [Mul J] [One J] : {r : ℕ} → (Fin r → J) → J
+@[expose] def leftMulFold {J : Type*} [Mul J] [One J] : {r : ℕ} → (Fin r → J) → J
   | 0, _ => 1
   | 1, f => f 0
   | k + 2, f => leftMulFold (fun i : Fin (k + 1) ↦ f i.castSucc) * f (Fin.last (k + 1))
@@ -615,7 +614,7 @@ theorem leftMulFold_const_one {J : Type*} [MulOneClass J] (r : ℕ) :
     | succ n => rw [leftMulFold_add_two, ih, one_mul]
 
 /-- Single recursive non-symmetric higher-order step `t ↦ leftMulFold (fun j ↦ Q (c j * t))`. -/
-def nonsymmTrotterStep (𝕜 : Type*) {J : Type*} [Mul 𝕜] [Mul J] [One J] {r : ℕ}
+@[expose] def nonsymmTrotterStep (𝕜 : Type*) {J : Type*} [Mul 𝕜] [Mul J] [One J] {r : ℕ}
     (c : Fin r → 𝕜) (Q : 𝕜 → J) (t : 𝕜) : J :=
   leftMulFold (fun j ↦ Q (c j * t))
 
@@ -632,7 +631,7 @@ theorem nonsymmTrotterStep_at_zero (𝕜 : Type*) {J : Type*} [MulZeroClass 𝕜
 
 /-- Non-symmetric higher-order Jordan–Trotter approximant `Q_n(t)`, equal to `Q₂` for `n ≤ 2` and
 constructed recursively by `nonsymmTrotterStep 𝕜 (c (k + 3))` for `n = k + 3`. -/
-def nonsymmTrotter {𝕜 J : Type*} [Mul 𝕜] [Mul J] [One J]
+@[expose] def nonsymmTrotter {𝕜 J : Type*} [Mul 𝕜] [Mul J] [One J]
     (Q₂ : 𝕜 → J) (r : ℕ → ℕ) (c : ∀ k, Fin (r k) → 𝕜) : ℕ → 𝕜 → J
   | 0 => Q₂
   | 1 => Q₂
@@ -681,7 +680,7 @@ theorem nonsymmTrotter_at_zero {𝕜 J : Type*} [MulZeroClass 𝕜] [MulOneClass
 
 /-- Right-nested quadratic chain `quadOp 𝕜 (f (l - 1)) (⋯ (quadOp 𝕜 (f 1) (f 0)))`, returning `1`
 at `l = 0` and `f 0` at `l = 1`. -/
-def quadChainFold (𝕜 : Type*) {J : Type*} [CommRing 𝕜] [NonAssocCommRing J] [Module 𝕜 J]
+@[expose] def quadChainFold (𝕜 : Type*) {J : Type*} [CommRing 𝕜] [NonAssocCommRing J] [Module 𝕜 J]
     [SMulCommClass 𝕜 J J] : {l : ℕ} → (Fin l → J) → J
   | 0, _ => 1
   | 1, f => f 0
@@ -719,7 +718,7 @@ theorem quadChainFold_const_one (𝕜 : Type*) {J : Type*} [CommRing 𝕜] [NonA
     | succ n => rw [quadChainFold_add_two, ih, CommJordan.quadOp_one, one_apply_eq_self]
 
 /-- Single recursive symmetric higher-order step `t ↦ quadChainFold 𝕜 (fun j ↦ Q (d j * t))`. -/
-def symmTrotterStep (𝕜 : Type*) {J : Type*} [CommRing 𝕜] [NonAssocCommRing J] [Module 𝕜 J]
+@[expose] def symmTrotterStep (𝕜 : Type*) {J : Type*} [CommRing 𝕜] [NonAssocCommRing J] [Module 𝕜 J]
     [SMulCommClass 𝕜 J J] {l : ℕ} (d : Fin l → 𝕜) (Q : 𝕜 → J) (t : 𝕜) : J :=
   quadChainFold 𝕜 (fun j ↦ Q (d j * t))
 
@@ -736,7 +735,7 @@ theorem symmTrotterStep_at_zero (𝕜 : Type*) {J : Type*} [CommRing 𝕜] [NonA
 
 /-- Symmetric higher-order Jordan–Trotter approximant `\widetilde{Q}_n(t)`, equal to `Q₂` for
 `n ≤ 2` and constructed recursively by `symmTrotterStep 𝕜 (d (k + 3))` for `n = k + 3`. -/
-def symmTrotter (𝕜 : Type*) {J : Type*} [CommRing 𝕜] [NonAssocCommRing J] [Module 𝕜 J]
+@[expose] def symmTrotter (𝕜 : Type*) {J : Type*} [CommRing 𝕜] [NonAssocCommRing J] [Module 𝕜 J]
     [SMulCommClass 𝕜 J J] (Q₂ : 𝕜 → J) (l : ℕ → ℕ) (d : ∀ k, Fin (l k) → 𝕜) : ℕ → 𝕜 → J
   | 0 => Q₂
   | 1 => Q₂

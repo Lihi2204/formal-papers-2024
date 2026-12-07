@@ -44,7 +44,7 @@ $q,r$-analogues of Stirling numbers of type $B$* (`arXiv:2401.08365`).
 ## Formalization Notes
 
 - `main.tex`, lines 643–658, Definition `\label{def_RGB_kind1}`
-  (`arXiv:2401.08365v2`): condition (3b) writes $(i_t, j_t - 1)$ or $(i_t, -(j_t - 1))$, which for
+  (`arXiv:2401.08365v1`): condition (3b) writes $(i_t, j_t - 1)$ or $(i_t, -(j_t - 1))$, which for
   negative $j_t$ (such as $\omega_7 = (1, -2)$ in line 680) gives $\pm(-3)$ instead of $\pm 1$, and
   omits injectivity of $t \mapsto (|i_t|, |j_t|)$ (without which words such as
   $(1, 1)(1, 2)(1, -2)$ at $n = 3$ would satisfy (1)–(3b) without corresponding to any signed

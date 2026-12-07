@@ -36,12 +36,12 @@ sharp `β = 1` bound and `L 0`-scaling refutation (`norm_sub_le_of_odeFlow_eq_at
 (`eq_of_odeFlow_eq_two_irrational`, `stubble_vary_timestep`).
 
 ## Source correspondence
-* Theorem C.1 (`\label{thm:stubble:deterministic:details}`, `sec_app_stubble.tex`, lines 7–24) —
+* Theorem C.1 (`sec_app_stubble.tex`, lines 7–24) —
   `stubble_deterministic_details`, `norm_sub_le_of_odeFlow_eq_at_dt`,
   `not_stubble_deterministic_details_unscaled`.
-* Theorem 3.6 (`\label{thm:stubble:deterministic}`, `sec_stubble.tex`, lines 159–176) —
+* Theorem 3.6 (`sec_stubble.tex`, lines 159–176) —
   `stubble_deterministic`.
-* Proposition 3.8 (`\label{stubble:propo:varytimestep}`, `sec_stubble.tex`, lines 205–215) —
+* Proposition 3.8 (`sec_stubble.tex`, lines 205–215) —
   `eq_of_odeFlow_eq_two_irrational`, `stubble_vary_timestep`,
   `stubble_vary_timestep_odeSmoothClass`.
 

@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Roberto Molinaro, Samuel Lanthaler, Bogdan
    Raonić, Tobias Rohner, Victor Armegioiu, Stephan Simonis, Dana Grund, Yannick Ramic, Zhong Yi
    Wan, Fei Sha, Siddhartha Mishra, Leonardo Zepeda-Núñez, "Generative AI for fast and accurate
-   statistical computation of fluids", arXiv:2409.18359 (v1), https://arxiv.org/abs/2409.18359.
+   statistical computation of fluids", arXiv:2409.18359 (v2), https://arxiv.org/abs/2409.18359.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import TauCeti.Probability.Distributions.Gaussian.Density
 
 Continues `ToyModel2Bessel.lean` with Gaussian small-ball bounds near the origin and
 $1$-Wasserstein convergence $\mu^{(k)} \to \mu$ (`06SL.tex`, SI §2.3.3, §2.4.5,
-`arXiv:2409.18359v1`, continued in `ToyModel2Convergence.lean`).
+`arXiv:2409.18359v2`, continued in `ToyModel2Convergence.lean`).
 
 ## Main declarations
 

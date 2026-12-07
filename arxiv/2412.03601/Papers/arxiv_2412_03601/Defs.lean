@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mikhail Tuzhilin, "Relations between
-   average shortest path length and another centralities in graphs", arXiv:2412.03601 (v1),
+   average shortest path length and another centralities in graphs", arXiv:2412.03601 (v3),
    https://arxiv.org/abs/2412.03601, DOI: https://doi.org/10.31857/S0005231025050072. Public
    domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
@@ -18,11 +18,11 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# Shared Definitions and Centrality Bridges for Tuzhilin (`arXiv:2412.03601v1`)
+# Shared Definitions and Centrality Bridges for Tuzhilin (`arXiv:2412.03601v3`)
 
 This module introduces the shared graph-theoretic notation and bridges used throughout the
 formalization of Mikhail Tuzhilin, *"Relations between average shortest path length and another
-centralities in graphs"* (`arXiv:2412.03601v1`), built directly on canonical `Mathlib` and
+centralities in graphs"* (`arXiv:2412.03601v3`), built directly on canonical `Mathlib` and
 `PaperLib` `SimpleGraph` carriers (`SimpleGraph.meanDist`, `SimpleGraph.subsetMeanDist`,
 `SimpleGraph.vertexClusteringCoeff`, `SimpleGraph.localClusteringCoeff`,
 `SimpleGraph.globalClusteringCoeff`, `SimpleGraph.closenessCentrality`, `SimpleGraph.radiality`,
@@ -46,7 +46,7 @@ centralities in graphs"* (`arXiv:2412.03601v1`), built directly on canonical `Ma
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2412.03601v1`), Section 2
+Corresponds to `main.tex` (`arXiv:2412.03601v3`), Section 2
 ("Main definitions", lines `67–105`) and Section 3 (`N(i)`, `N'(i)`, ambient `L`, and pendant
 division convention, lines `108–109`, `225`, `305`). See `README.md#formalization-notes` for
 formalization notes on the compiled source prose and theorems.

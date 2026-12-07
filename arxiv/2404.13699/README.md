@@ -1,5 +1,7 @@
 # Exponential Quantum One-Wayness and EFI Pairs (`arXiv:2404.13699`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Giulio Malavolta, Tomoyuki Morimae, Michael Walter, and Takashi Yamakawa, *"Exponential Quantum One-Wayness and EFI Pairs"* (`arXiv:2404.13699`). All definitions, theorems, lemmas, and corollaries from the paper—including full unconditional proofs of Aaronson's shadow tomography theorem (via Golden–Thompson, Matrix Multiplicative Weights, and the Quantum OR Lemma), Yan / Hhan–Morimae–Yamakawa flavor conversion, and the Morimae–Yamakawa EFI-to-SV-SI-OWSG reduction—are formalized in `namespace Papers.arxiv_2404_13699` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero custom axioms.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of Giulio Malavolta, Tomoyuki Morimae, Michael Walter, and 
 - **Title**: *Exponential Quantum One-Wayness and EFI Pairs*
 - **Author(s)**: Giulio Malavolta, Tomoyuki Morimae, Michael Walter, Takashi Yamakawa
 - **Copyright**: Copyright © 2024 Giulio Malavolta, Tomoyuki Morimae, Michael Walter, Takashi Yamakawa (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2404.13699 (`arXiv:2404.13699`)
+- **Source**: https://arxiv.org/abs/2404.13699 (`arXiv:2404.13699v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

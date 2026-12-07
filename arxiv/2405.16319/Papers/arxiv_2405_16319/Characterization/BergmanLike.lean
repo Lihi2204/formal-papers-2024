@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Scott McCullough, Georgios Tsikalas, "The
    complete Pick property for pairs of kernels and Shimorin's factorization", arXiv:2405.16319,
-   https://arxiv.org/abs/2405.16319v2, DOI: https://doi.org/10.1112/jlms.70325. Original paper
+   https://arxiv.org/abs/2405.16319v3, DOI: https://doi.org/10.1112/jlms.70325. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,18 +26,18 @@ import TauCeti.Analysis.SpecificLimits.Normed
 Bergman-like diagonal holomorphic kernels, coefficient inequalities, master-certificate formulas,
 sub-unit domains, contractive row-multiplier characterizations, and univariate cubic counterexample
 ingredients from Sections 6.2 and 7.2 of McCullough and Tsikalas, *"The complete Pick property for
-pairs of kernels and Shimorin's factorization"* (`arXiv:2405.16319v2`), proved under standard Lean
+pairs of kernels and Shimorin's factorization"* (`arXiv:2405.16319v3`), proved under standard Lean
 axioms.
 
 ## Main declarations
-* **Product Bergman-like** (`\label{finallyanex}`, `\eqref{mt-mfb}`):
+* **Product Bergman-like** (Example 6.6 (finallyanex), Eq. (6.3) (mt-mfb)):
   `prodBergmanKernel`, `prodBergmanCoeff`, `isNormalizedDiagHolomorphicKernelOn_prodBergmanKernel`,
   `prodBergmanCoeff_le_mul_sub_single`, `masterCertCoeff_prodBergmanCoeff_single`,
   `masterCertCoeff_prodBergmanCoeff_of_two_le`, `diagSeriesKernel_masterCertCoeff_prodBergmanCoeff`,
   `diagUnitDomain_masterCertCoeff_prodBergmanCoeff`, `prodBergmanRowCLM`,
   `posSemidef_one_sub_prodBergman_mul_iff_multiplierDefectKernel`,
   `isContractiveMultiplier_prodBergmanRowCLM_iff`.
-* **Ball Bergman-like** (`\label{finallyanex2}`, `\eqref{Ba}`, `\eqref{Ba:2}`):
+* **Ball Bergman-like** (Example 6.8 (finallyanex2), Eq. (6.4) (Ba), Eq. (6.5) (Ba:2)):
   `ballBergmanKernel`, `ballBergmanCoeff`, `isNormalizedDiagHolomorphicKernelOn_ballBergmanKernel`,
   `ballBergmanDefectSeq`, `ballBergmanDefectKernel`, `posSemidef_ballBergmanDefectKernel`,
   `ballBergmanKernel_eq_one_sub_div`, `ballBergmanCoeff_le_mul_sum_sub_single`,
@@ -54,8 +54,8 @@ axioms.
 
 ## Source correspondence
 `The_complete_Pick_property_for_pairs_of_kernels_and_`
-`Shimorins_factorization.tex`: `\label{finallyanex}`, `\eqref{mt-mfb}`, `\eqref{Ba}`,
-`\eqref{Ba:2}` (lines 2275–2368); `\label{necbutnotsuf}`
+`Shimorins_factorization.tex`: Example 6.6 (finallyanex), Eq. (6.3) (mt-mfb), Eq. (6.4) (Ba),
+Eq. (6.5) (Ba:2) (lines 2275–2368); Proposition 7.4 (necbutnotsuf)
 (lines 2488–2514).
 
 ## Formalization Notes

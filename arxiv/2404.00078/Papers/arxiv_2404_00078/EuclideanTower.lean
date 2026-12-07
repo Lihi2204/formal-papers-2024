@@ -78,7 +78,7 @@ lemma pieceImage_eq_Ico {Sq : Type*} (a b : ℝ) (p : SkewPiece Sq) :
 
 lemma measurableSet_pieceImage {Sq : Type*} (a b : ℝ) (p : SkewPiece Sq) :
     MeasurableSet (pieceImage a b p) := by
-  rw [pieceImage_eq_Ico]
+  rw [pieceImage_eq_Ico a b p]
   split_ifs <;> exact measurableSet_Ico
 
 /-- State of the accelerated Euclidean tower for an `E : ℝ → Finset Sq` equivariant under

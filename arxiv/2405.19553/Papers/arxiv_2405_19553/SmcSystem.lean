@@ -37,7 +37,7 @@ trajectory measure `smcTrajectory`, and basic measurability/boundedness properti
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2405.19553v1`), Algorithm 1,
+- `main.tex` (`arXiv:2405.19553v2`), Algorithm 1,
   and Notation (`§1.2`). First- and second-moment recursions and Schweizer's MSE comparison lemma
   (`Lemma \ref{l:2.2}`) reside in `Papers.arxiv_2405_19553.SmcMoments`.
 -/

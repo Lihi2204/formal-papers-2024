@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian Ferko, Eashan Iyer, Kasra
-   Mossayebi, Gregor Sanfey, "Hodge Theory for Entanglement Cohomology", arXiv:2410.12529 (v1),
-   https://arxiv.org/abs/2410.12529v1. Original paper copyright (c) 2025 the author(s), licensed
+   Mossayebi, Gregor Sanfey, "Hodge Theory for Entanglement Cohomology", arXiv:2410.12529 (v4),
+   https://arxiv.org/abs/2410.12529v4. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,7 +18,7 @@ public import Papers.arxiv_2410_12529.HodgeInnerProduct
 This module formalizes Section 3.3 (specialization of Hodge theory to entanglement cohomology,
 Hodge duality, and symmetry of entanglement Betti numbers and Poincaré polynomials; plus endpoint
 vanishing from Section 3 and Section 4) of *Hodge Theory for Entanglement Cohomology*
-(`arXiv:2410.12529v1`) under standard Lean axioms, re-exporting
+(`arXiv:2410.12529v4`) under standard Lean axioms, re-exporting
 `Papers.arxiv_2410_12529.HodgeInnerProduct` and `Papers.arxiv_2410_12529.GhzCohomology`:
 
 1. **Embedding entanglement cohomology into `HilbertCochain` and specializing Hodge theory**:
@@ -656,7 +656,7 @@ theorem ker_entanglementLaplacian (ψ : FullState α) (k : ℕ) :
 /-- Quadratic-form identity for the entanglement Hodge Laplacian:
 $\langle \omega, \Delta^{k+1}\omega \rangle = \langle \delta^k\omega, \delta^k\omega \rangle +
 \langle d^{k+1}\omega, d^{k+1}\omega \rangle$ (Section 3.3, Eqs. (108)–(115) of
-`arXiv:2410.12529v1`). -/
+`arXiv:2410.12529v4`). -/
 theorem entanglementInner_entanglementLaplacian_self (ψ : FullState α) (k : ℕ)
     (ω : EntanglementForm (pureDensityMatrix ψ) (k + 1)) :
     entanglementInner ψ (k + 1) ω (entanglementLaplacian ψ (k + 1) ω) =
@@ -754,7 +754,7 @@ theorem finrank_entanglementCohomology_zero_of_isDensityMatrix (hn : 1 ≤ n) {�
   exact Module.finrank_zero_of_subsingleton
 /-- In any $n$-partite entanglement complex ($n \ge 1$) of a density matrix $\rho$, the space of
 exact entanglement $1$-forms is one-dimensional: $\dim_{\mathbb{C}}(\mathrm{im}(d^0)) = 1$
-(Section 4 of `arXiv:2410.12529v1`). -/
+(Section 4 of `arXiv:2410.12529v4`). -/
 theorem finrank_exactFormSubmodule_one (hn : 1 ≤ n) {ρ : FullOp α} (hρ : ρ.IsDensityMatrix) :
     Module.finrank ℂ (ExactFormSubmodule ρ 1) = 1 := by
   have hrank := LinearMap.finrank_range_add_finrank_ker (entanglementDiff ρ 0)

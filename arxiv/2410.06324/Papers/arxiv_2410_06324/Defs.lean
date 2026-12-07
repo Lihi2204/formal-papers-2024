@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Connor W. Magoon, Fengyu Yang, Noam
    Aigerman, Shahar Z. Kovalsky, "Differentiation Through Black-Box Quadratic Programming
-   Solvers", arXiv:2410.06324 (v1), https://arxiv.org/abs/2410.06324. Original paper copyright
+   Solvers", arXiv:2410.06324 (v4), https://arxiv.org/abs/2410.06324. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -37,7 +37,7 @@ programs and their active-set KKT reductions, building on `Optimization.qpObj`,
 
 ## Source correspondence
 
-Formalizes the core definitions from `arXiv:2410.06324v1`:
+Formalizes the core definitions from `arXiv:2410.06324v4`:
 - `sections/preliminaries.tex`: standard QP `\label{eqn:QP}`, KKT system `\label{eqn:KKT}`,
   active set $J(\theta)$, and full KKT derivative system `\label{eqn:full_derivative}`.
 - `sections/method.tex`: reduced equality-constrained QP `\label{eqn:rQP}` and reduced KKT

@@ -40,13 +40,21 @@ All results are proved under standard Lean axioms.
 ## Source correspondence
 
 * `main.tex` (`arXiv:2410.20452v1`):
-  - `\label{theorem-1}`, `\label{exp-1}`–`\label{exp-6}`:
+  - Theorem 1, Eq. (17)–(22):
     `Papers.arxiv_2410_20452.theorem_1_peaked_stokes_exponent`.
   - Remark 1: `Papers.arxiv_2410_20452.theorem_1_excludes_corner_exponent_one`.
 
 ## Formalization Notes
 
-None.
+- The remainder term in Theorem 1 ($\eta(u) = c^2 / 2 - A |u|^\beta - R(u)$ on $(-\pi, \pi)$) is
+  rigorized via `IsConormalPeriodicRem R β` ($2\pi$-periodicity, continuity at $0$, $C^1$ on
+  $(-\pi, \pi) \setminus \{0\}$, $L^1(-\pi, \pi)$ derivative, boundedness, and $C^2$-conormal
+  bounds `HasConormalOrder R β`), which is needed for $K_\infty = -\mathcal{H}\partial_u$ to act
+  soundly and match the paper's termwise differentiation.
+- Theorem 1 and Remark 1 use the pointwise principal-value operator `periodicDtN` (covering also
+  subcritical exponents $\beta \in (0, 1/2]$ outside $H^1_{\mathrm{per}}$); see
+  `DeepWaterBridge.lean` for the formal bridge identifying `periodicDtN` with
+  `babenkoDeepWaterCLM`.
 -/
 
 public section

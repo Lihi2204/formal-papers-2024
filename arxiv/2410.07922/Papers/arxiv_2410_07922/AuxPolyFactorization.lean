@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. R. Mane, "Solutions for $k$-generalized
-   Fibonacci numbers using Fuss-Catalan numbers", arXiv:2410.07922 (v1),
-   https://arxiv.org/abs/2410.07922v1. Original paper copyright (c) 2025 the author(s), licensed
+   Fibonacci numbers using Fuss-Catalan numbers", arXiv:2410.07922 (v4),
+   https://arxiv.org/abs/2410.07922v4. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecificLimits.Basic
 This module establishes the completeness and simplicity of the $k$ Fuss-Catalan roots
 $\zeta_0, \dots, \zeta_{k-1}$ (`fibRoot k`) of the auxiliary polynomial $A_k(x)$ from Section 2
 of S. R. Mane, *Solutions for $k$-generalized Fibonacci numbers using Fuss-Catalan numbers*
-(`arXiv:2410.07922v1`):
+(`arXiv:2410.07922v4`):
 
 * Pairwise distinctness `fibRoot_injective` via functional inversion of the Lagrange series.
 * Complete linear factorization $A_k(x) = \prod_{j=0}^{k-1} (x - \zeta_j)$ over $\mathbb{C}$

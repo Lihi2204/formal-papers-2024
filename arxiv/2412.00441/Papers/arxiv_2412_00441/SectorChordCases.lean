@@ -17,7 +17,7 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
 /-!
 # Piecewise Radar Sector Chord Formula (Lemma 1)
 
-This module formalizes Lemma 1 (`\label{le:lemma_2}`, `\label{eq:lengthofline}`) from
+This module formalizes Lemma 1 (`le:lemma_2`, `eq:lengthofline`) from
 Shah, Ghatak, and Ram, *"Fine Grained Analysis and Optimization of Large Scale Automotive Radar
 Networks"* (`arXiv:2412.00441v1`), Section 3.1, comparing `paperPiecewiseLineLength` with the
 exact chord length `lineSegmentLengthInSector` and witnessing the omitted $u > R$ cap.
@@ -26,7 +26,7 @@ exact chord length `lineSegmentLengthInSector` and witnessing the omitted $u > R
 
 - `paperAlphaN`, `paperCosAlphaM`, `paperPiecewiseLineLength`: auxiliary boundary angle
   $\alpha_{\mathrm{n}}$, cosine $\cos\alpha_{\mathrm{m}}$, and piecewise formula $l(\theta, r)$
-  from `\label{eq:lengthofline}`.
+  from `eq:lengthofline`.
 - `lineSegmentLengthInSector_eq_paperPiecewiseLineLength`: proof that
   `lineSegmentLengthInSector θ r R Ω = paperPiecewiseLineLength θ r R Ω` on all valid
   non-degenerate parameter regimes away from the omitted $u > R$ cap and boundary rays.
@@ -36,14 +36,14 @@ exact chord length `lineSegmentLengthInSector` and witnessing the omitted $u > R
 ## Source correspondence
 
 - `main.tex` (`arXiv:2412.00441v1`):
-  - Section 3.1, Lemma 1 (`\label{le:lemma_2}`, `\label{eq:lengthofline}`):
+  - Section 3.1, Lemma 1 (`le:lemma_2`, `eq:lengthofline`):
     `paperAlphaN`, `paperCosAlphaM`, `paperPiecewiseLineLength`,
     `lineSegmentLengthInSector_eq_paperPiecewiseLineLength`,
     `lemma1_omitted_cap_counterexample`.
 
 ## Formalization notes
 
-- **Section 3.1, Lemma 1 (`\label{le:lemma_2}`, `eq:lengthofline`) in `arXiv:2412.00441v1`**:
+- **Section 3.1, Lemma 1 (`le:lemma_2`, `eq:lengthofline`) in `arXiv:2412.00441v1`**:
   1. *Unstated $y$-intercept substitution $u = r / \sin\theta$*: Lemma 1 states the line is
      parameterized by $(\theta, r)$, whereas `paperPiecewiseLineLength` and its regime intervals use
      $u = r / \sin\theta$.
@@ -72,7 +72,7 @@ open MeasureTheory Set
 section SectorChordCases
 
 /-- Auxiliary boundary angle $\alpha_{\mathrm{n}}(u, R, \Omega) =
-\arctan(R \sin \Omega / |R \cos \Omega - u|)$ from Lemma 1 (`\label{eq:lengthofline}`). -/
+\arctan(R \sin \Omega / |R \cos \Omega - u|)$ from Lemma 1 (`eq:lengthofline`). -/
 noncomputable def paperAlphaN (u R Ω : ℝ) : ℝ :=
   Real.arctan (R * Real.sin Ω / |R * Real.cos Ω - u|)
 
@@ -81,7 +81,7 @@ lemma paperAlphaN_def (u R Ω : ℝ) :
 
 /-- Auxiliary angle cosine $\cos \alpha_{\mathrm{m}}(\theta, u, R) =
 \frac{u}{R}\sin^2\theta + \sqrt{\frac{u^2}{R^2}(\sin^4\theta - \sin^2\theta) + \cos^2\theta}$
-from Lemma 1 (`\label{eq:lengthofline}`). -/
+from Lemma 1 (`eq:lengthofline`). -/
 noncomputable def paperCosAlphaM (θ u R : ℝ) : ℝ :=
   (u / R) * Real.sin θ ^ 2 +
     √((u / R) ^ 2 * (Real.sin θ ^ 4 - Real.sin θ ^ 2) + Real.cos θ ^ 2)
@@ -90,7 +90,7 @@ lemma paperCosAlphaM_def (θ u R : ℝ) :
     paperCosAlphaM θ u R = (u / R) * Real.sin θ ^ 2 +
       √((u / R) ^ 2 * (Real.sin θ ^ 4 - Real.sin θ ^ 2) + Real.cos θ ^ 2) := (rfl)
 
-/-- Piecewise chord-length formula $l(\theta, r)$ stated in Lemma 1 (`\label{eq:lengthofline}`)
+/-- Piecewise chord-length formula $l(\theta, r)$ stated in Lemma 1 (`eq:lengthofline`)
 of `arXiv:2412.00441v1` with $u = r / \sin\theta$. -/
 noncomputable def paperPiecewiseLineLength (θ r R Ω : ℝ) : ℝ :=
   let u := r / Real.sin θ
@@ -887,7 +887,7 @@ private lemma exactSectorChordLength_eq_paper_Ioc_pi_three_pi_div_two {θ r R Ω
         rw [ite_eq_right hsin_add.not_gt, ite_eq_left hsm, hhi_eq, max_eq_right hle_diff]
       · rw [exactSectorChordLength_def, ite_eq_right hRr, ite_eq_left ⟨hsin_add.le, not_lt.mp hsm⟩]
 
-/-- Fidelity theorem for Lemma 1 (`\label{le:lemma_2}`, `\label{eq:lengthofline}`):
+/-- Fidelity theorem for Lemma 1 (`le:lemma_2`, `eq:lengthofline`):
 `lineSegmentLengthInSector θ r R Ω` agrees with `paperPiecewiseLineLength θ r R Ω` on all
 non-degenerate parameter regimes away from the open-sector boundary rays and the omitted
 $u > R$ cap. -/
@@ -939,7 +939,7 @@ theorem lineSegmentLengthInSector_eq_paperPiecewiseLineLength {θ r R Ω : ℝ}
           hΩ0 hΩ1 hR hrpos (by linarith) (by linarith)
 
 /-- Counterexample witnessing the omitted $u > R$ full-chord cap in Lemma 1
-(`\label{eq:lengthofline}`) when $|\theta - \pi/2| < \Omega$ and
+(`eq:lengthofline`) when $|\theta - \pi/2| < \Omega$ and
 $R \max(\sin(\theta + \Omega), \sin(\theta - \Omega), \sin\theta) < r < R$:
 for $\Omega = \theta = \pi/3$, $R = 1$, and $r = 9/10$, `paperPiecewiseLineLength` evaluates to
 `0` whereas the true chord length `lineSegmentLengthInSector` is $2\sqrt{1 - (9/10)^2} > 0$. -/

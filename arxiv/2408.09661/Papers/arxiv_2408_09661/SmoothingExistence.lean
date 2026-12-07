@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mengwei Xu, Yu-Hong Dai, Xin-Wei Liu, Bo
    Wang, "Enhanced Barrier-Smoothing Technique for Bilevel Optimization with Nonsmooth
-   Mappings", arXiv:2408.09661v1, https://arxiv.org/abs/2408.09661v1. Original paper copyright (c)
+   Mappings", arXiv:2408.09661v2, https://arxiv.org/abs/2408.09661v2. Original paper copyright (c)
    2024 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -31,11 +31,11 @@ together with a genuine counterexample showing failure of Lipschitz continuity i
 
 ## Source correspondence
 
-- `arXiv:2408.09661v1`, Section 3.1 (`\label{implicit-c}`, lines 1454-1592).
+- `arXiv:2408.09661v2`, Section 3.1 (`\label{implicit-c}`, lines 1454-1592).
 
 ## Formalization Notes
 
-- In `arXiv:2408.09661v1`, Theorem 3.1 (`\label{implicit-c}`, lines 1457-1458) claims that
+- In `arXiv:2408.09661v2`, Theorem 3.1 (`\label{implicit-c}`, lines 1457-1458) claims that
   $(y_r^\rho(x), s_r^\rho(x))$ is Lipschitz continuous on $\mathbb{B}_\delta(\bar{x}) \times
   \mathbb{B}_\delta(0, \bar{\rho})$. At $r = 0^+$ along active or biactive indices, the mapping is
   only $\frac{1}{2}$-Hölder continuous in $r$ (`exists_counterexample_thm_3_1_not_lipschitz_in_r`),

@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bojan Banjac, Branko Malesevic, Milos
    Micovic, Bojana Mihailovic, Milica Savatovic, "The best possible constants approach for
-   Wilker-Cusa-Huygens inequalities via stratification", arXiv:2404.05733 (v1),
-   https://arxiv.org/abs/2404.05733v1, DOI: https://doi.org/10.2298/AADM240308012B. Original paper
+   Wilker-Cusa-Huygens inequalities via stratification", arXiv:2404.05733 (v2),
+   https://arxiv.org/abs/2404.05733v2, DOI: https://doi.org/10.2298/AADM240308012B. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,10 +26,10 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Stratified Tangent-Type Wilker–Cusa–Huygens Bounds (`arXiv:2404.05733v1`, Theorems 3–4)
+# Stratified Tangent-Type Wilker–Cusa–Huygens Bounds (`arXiv:2404.05733v2`, Theorems 3–4)
 
 This module formalizes the improvements of Mortici's Theorems 3 and 4 from Section 3 of
-Banjac–Malešević–Mićović–Mihailović–Savatović (`arXiv:2404.05733v1`):
+Banjac–Malešević–Mićović–Mihailović–Savatović (`arXiv:2404.05733v2`):
 
 1. **Improvement of Theorem 3 (`phi3`, `g3`, `A3`, `B3`)**: Lemma 6 (increasing stratification of
    `phi3`), the equivalence `phi3 p x = 0 ↔ p = g3 x` and factorization `phi3_eq_sub_mul`, the

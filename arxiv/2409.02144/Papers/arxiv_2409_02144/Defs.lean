@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Li-Chen Zhao, "Note on Dirac monopole
-   theory and Berry geometric phase", arXiv:2409.02144 (v1), https://arxiv.org/abs/2409.02144.
+   theory and Berry geometric phase", arXiv:2409.02144 (v2), https://arxiv.org/abs/2409.02144.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -46,7 +46,7 @@ and unit-sphere circuits.
 
 ## Source correspondence
 
-Corresponds to `Dirac_and_Berry_MS.tex` (`arXiv:2409.02144v1`):
+Corresponds to `Dirac_and_Berry_MS.tex` (`arXiv:2409.02144v2`):
 * Eq. (1) `\label{Hamiltonian}`: `diracHam`.
 * Eq. (2) `\label{positiveV}`: `eigenEnergyPos`, `eigenEnergyNeg`, `eigenStatePos`, `eigenStateNeg`.
 * Eq. (3) `\label{field}`: `phaseVectorPotential`, `phaseOneForm`.
@@ -58,7 +58,7 @@ Corresponds to `Dirac_and_Berry_MS.tex` (`arXiv:2409.02144v1`):
 
 ## Formalization notes
 
-Shared definitions follow `Dirac_and_Berry_MS.tex` (`arXiv:2409.02144v1`); minor derivation and sign
+Shared definitions follow `Dirac_and_Berry_MS.tex` (`arXiv:2409.02144v2`); minor derivation and sign
 notes are documented in `Papers/arxiv-2409.02144/README.md` (`## Formalization Notes`).
 -/
 

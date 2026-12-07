@@ -11,7 +11,7 @@ Formalizes the Schur-complement resolvent perturbation estimates, Hadamard–Cra
 bounds, diagonal-supremum `0`-Sobolev matrix norms, and symmetry / real-translation equivalences
 underlying the multiscale Schur-complement analysis of Yunfeng Shi and Li Wen, *Green's function
 estimates for quasi-periodic operators on `ℤ^d` with power-law long-range hopping*
-(`arXiv:2408.01913v1`).
+(`arXiv:2408.01913v2`).
 
 ## Main declarations
 
@@ -28,7 +28,7 @@ estimates for quasi-periodic operators on `ℤ^d` with power-law long-range hopp
 
 ## Source correspondence
 
-Corresponds to `ShiWen-manuscript.tex` (`arXiv:2408.01913v1`), Section 4.2 (lines 904–1195) and
+Corresponds to `ShiWen-manuscript.tex` (`arXiv:2408.01913v2`), Section 4.2 (lines 904–1195) and
 Section 4.3 (lines 1696–2292: single-block Schur perturbation lines 1785–1826 and two-block
 direct-sum Schur perturbation lines 2044–2129).
 -/

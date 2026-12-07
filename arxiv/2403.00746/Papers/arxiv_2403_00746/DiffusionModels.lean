@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antonis Papapantoleon, Jasper Rou, "A
    time-stepping deep gradient flow method for option pricing in (rough) diffusion models",
-   arXiv:2403.00746 (v1), https://arxiv.org/abs/2403.00746. Original paper copyright (c) 2025
+   arXiv:2403.00746 (v2), https://arxiv.org/abs/2403.00746. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Diffusion Model Generators in Divergence Form: Black--Scholes, Heston, and Lifted Heston
 
 This module formalizes Section 4 (`sec:examples`) of Papapantoleon and Rou
-(`arXiv:2403.00746v1`), deriving the divergence-form diffusion matrices `A` and modified drift
+(`arXiv:2403.00746v2`), deriving the divergence-form diffusion matrices `A` and modified drift
 vectors `b` and verifying symmetry and positive semi-definiteness of `A` for the Black--Scholes,
 Heston, and lifted Heston option pricing PDEs.
 

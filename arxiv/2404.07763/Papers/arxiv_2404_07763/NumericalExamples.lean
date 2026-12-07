@@ -268,25 +268,33 @@ end NoiseModels
 section ExampleOne
 
 /-- Number of trigonometric Fourier harmonic pairs in the five-mode grating benchmark. -/
-@[expose] def example41_M : ℕ := 5
+@[expose] def example41M : ℕ := 5
 /-- Number of uniform near-field measurement nodes in the five-mode grating benchmark. -/
-@[expose] def example41_N : ℕ := 256
+@[expose] def example41N : ℕ := 256
 /-- Default measurement plane height `h = 1` in the five-mode grating benchmark. -/
-@[expose] noncomputable def example41_h : ℝ := 1
+@[expose] noncomputable def example41H : ℝ := 1
 /-- Stopping tolerance `ε = 10^{-3}` in the five-mode grating benchmark. -/
-@[expose] noncomputable def example41_tol : ℝ := 1 / 1000
+@[expose] noncomputable def example41Tol : ℝ := 1 / 1000
 /-- Maximum Broyden iteration budget in the five-mode grating benchmark. -/
-@[expose] def example41_itMax : ℕ := 50
+@[expose] def example41ItMax : ℕ := 50
 /-- Zero initial Fourier parameter guess in the five-mode grating benchmark. -/
-noncomputable def example41_gamma0 : Fin 11 → ℝ := 0
+noncomputable def example41Gamma0 : Fin 11 → ℝ := 0
 
-/-- Equivalence between `example41_tol` and scientific literal `1e-3`. -/
-theorem example41_tol_eq : example41_tol = (1e-3 : ℝ) := by
-  dsimp only [example41_tol]; norm_num
+/-- Unapplied definitional equality for `example41Gamma0`. -/
+theorem example41Gamma0_def : example41Gamma0 = (0 : Fin 11 → ℝ) := by rfl
+
+/-- Equivalence between `example41Tol` and scientific literal `1e-3`. -/
+theorem example41_tol_eq : example41Tol = (1e-3 : ℝ) := by
+  dsimp only [example41Tol]; norm_num
 
 /-- Exact Fourier coefficient vector `γ^{(*)}` of the five-mode grating benchmark. -/
 noncomputable def example41Gamma : Fin 11 → ℝ :=
   ![0, 1 / 5, 1 / 10, -(1 / 5), -(1 / 10), 1 / 10, -(1 / 5), -(1 / 10), -(1 / 5), 1 / 5, -(2 / 5)]
+
+/-- Unapplied definitional equality for `example41Gamma`. -/
+theorem example41Gamma_def : example41Gamma =
+    ![0, 1 / 5, 1 / 10, -(1 / 5), -(1 / 10), 1 / 10, -(1 / 5), -(1 / 10), -(1 / 5), 1 / 5,
+      -(2 / 5)] := by rfl
 
 /-- Grating profile `f(x)` of the five-mode trigonometric benchmark. -/
 noncomputable def example41Profile (x : ℝ) : ℝ :=
@@ -437,24 +445,30 @@ end ExampleOne
 section ExampleTwo
 
 /-- Number of trigonometric Fourier harmonic pairs in the three-mode grating benchmark. -/
-@[expose] def example42_M : ℕ := 3
+@[expose] def example42M : ℕ := 3
 /-- Number of uniform near-field measurement nodes in the three-mode grating benchmark. -/
-@[expose] def example42_N : ℕ := 256
+@[expose] def example42N : ℕ := 256
 /-- Measurement plane height `h = 0.8` in the three-mode phaseless grating benchmark. -/
-@[expose] noncomputable def example42_h : ℝ := 4 / 5
+@[expose] noncomputable def example42H : ℝ := 4 / 5
 /-- Stopping tolerance `ε = 10^{-3}` in the three-mode grating benchmark. -/
-@[expose] noncomputable def example42_tol : ℝ := 1 / 1000
+@[expose] noncomputable def example42Tol : ℝ := 1 / 1000
 /-- Maximum Broyden iteration budget in the three-mode grating benchmark. -/
-@[expose] def example42_itMax : ℕ := 50
+@[expose] def example42ItMax : ℕ := 50
 /-- Zero initial Fourier parameter guess in the three-mode grating benchmark. -/
-noncomputable def example42_gamma0 : Fin 7 → ℝ := 0
+noncomputable def example42Gamma0 : Fin 7 → ℝ := 0
 
-/-- Equivalence between `example42_tol` and scientific literal `1e-3`. -/
-theorem example42_tol_eq : example42_tol = (1e-3 : ℝ) := by
-  dsimp only [example42_tol]; norm_num
+/-- Unapplied definitional equality for `example42Gamma0`. -/
+theorem example42Gamma0_def : example42Gamma0 = (0 : Fin 7 → ℝ) := by rfl
+
+/-- Equivalence between `example42Tol` and scientific literal `1e-3`. -/
+theorem example42_tol_eq : example42Tol = (1e-3 : ℝ) := by
+  dsimp only [example42Tol]; norm_num
 
 /-- Exact Fourier coefficient vector `γ^{(*)}` of the three-mode grating benchmark. -/
 noncomputable def example42Gamma : Fin 7 → ℝ := ![0, 0, 1 / 5, 1 / 10, 0, 0, 3 / 10]
+
+/-- Unapplied definitional equality for `example42Gamma`. -/
+theorem example42Gamma_def : example42Gamma = ![0, 0, 1 / 5, 1 / 10, 0, 0, 3 / 10] := by rfl
 
 /-- Grating profile `f(x)` of the three-mode phaseless benchmark. -/
 noncomputable def example42Profile (x : ℝ) : ℝ :=
@@ -506,8 +520,8 @@ theorem example42Profile_lt_h (x : ℝ) : example42Profile x < (4 / 5 : ℝ) := 
   have hx := (le_abs_self (example42Profile x)).trans (abs_example42Profile_le x)
   linarith
 
-/-- Global strict height bound `example42Profile x < example42_h`. -/
-theorem example42Profile_lt_example42_h (x : ℝ) : example42Profile x < example42_h :=
+/-- Global strict height bound `example42Profile x < example42H`. -/
+theorem example42Profile_lt_example42_h (x : ℝ) : example42Profile x < example42H :=
   example42Profile_lt_h x
 
 end ExampleTwo
@@ -570,15 +584,15 @@ private lemma nonvacuity_grid_and_noise_256 :
 placement, Fourier representation, and both phase and phaseless noise bounds. -/
 theorem example41_numerical_witness (γSeq : ℕ → Fin 11 → ℝ) :
     IsGratingProfile (2 * Real.pi) example41Profile ∧
-      example41Profile = fourierProfile example41_M example41Gamma ∧
-      (∀ x : ℝ, example41Profile x < example41_h) ∧
-      (gratingCellOmegaH example41Profile (2 * Real.pi) example41_h).Nonempty ∧
+      example41Profile = fourierProfile example41M example41Gamma ∧
+      (∀ x : ℝ, example41Profile x < example41H) ∧
+      (gratingCellOmegaH example41Profile (2 * Real.pi) example41H).Nonempty ∧
       (gratingSurfaceGamma example41Profile (2 * Real.pi)).Nonempty ∧
-      (gratingTopGammaH (2 * Real.pi) example41_h).Nonempty ∧
-      (∀ m : Fin example41_N, 0 < observationPoint example41_N (m.1 + 1) ∧
-        observationPoint example41_N (m.1 + 1) ≤ 2 * Real.pi) ∧
-      broydenStopStep example41_tol example41_itMax γSeq ≤ example41_itMax ∧
-      ∃ (umes : Fin example41_N → ℂ) (θ : Fin example41_N → ℝ),
+      (gratingTopGammaH (2 * Real.pi) example41H).Nonempty ∧
+      (∀ m : Fin example41N, 0 < observationPoint example41N (m.1 + 1) ∧
+        observationPoint example41N (m.1 + 1) ≤ 2 * Real.pi) ∧
+      broydenStopStep example41Tol example41ItMax γSeq ≤ example41ItMax ∧
+      ∃ (umes : Fin example41N → ℂ) (θ : Fin example41N → ℝ),
         umes ≠ 0 ∧ discreteL2NormReal θ = 1 ∧
           (∀ δ : ℝ,
             discreteL2Norm (noisyPhaseData umes δ θ - umes) ≤ |δ| * discreteL2Norm umes ∧
@@ -586,24 +600,24 @@ theorem example41_numerical_witness (γSeq : ℕ → Fin 11 → ℝ) :
               |δ| * discreteL2Norm umes ^ 2) :=
   ⟨isGratingProfile_example41, example41_eq_fourierProfile, example41Profile_lt_one,
     nonvacuity_cell_nonempty example41Profile_lt_one,
-    nonvacuity_surface_nonempty example41Profile, nonvacuity_top_nonempty example41_h,
+    nonvacuity_surface_nonempty example41Profile, nonvacuity_top_nonempty example41H,
     nonvacuity_grid_and_noise_256.1,
-    broydenStopStep_le example41_tol example41_itMax γSeq, nonvacuity_grid_and_noise_256.2⟩
+    broydenStopStep_le example41Tol example41ItMax γSeq, nonvacuity_grid_and_noise_256.2⟩
 
 /-- Genuine non-vacuity witness for the three-mode phaseless grating benchmark (`M = 3`,
 `N = 256`, `h = 0.8`, `ε = 10^{-3}`, `IT_Max = 50`) verifying all geometric cell conditions,
 uniform grid placement, Fourier representation, and exact noisy measurement bounds. -/
 theorem example42_numerical_witness (γSeq : ℕ → Fin 7 → ℝ) :
     IsGratingProfile (2 * Real.pi) example42Profile ∧
-      example42Profile = fourierProfile example42_M example42Gamma ∧
-      (∀ x : ℝ, example42Profile x < example42_h) ∧
-      (gratingCellOmegaH example42Profile (2 * Real.pi) example42_h).Nonempty ∧
+      example42Profile = fourierProfile example42M example42Gamma ∧
+      (∀ x : ℝ, example42Profile x < example42H) ∧
+      (gratingCellOmegaH example42Profile (2 * Real.pi) example42H).Nonempty ∧
       (gratingSurfaceGamma example42Profile (2 * Real.pi)).Nonempty ∧
-      (gratingTopGammaH (2 * Real.pi) example42_h).Nonempty ∧
-      (∀ m : Fin example42_N, 0 < observationPoint example42_N (m.1 + 1) ∧
-        observationPoint example42_N (m.1 + 1) ≤ 2 * Real.pi) ∧
-      broydenStopStep example42_tol example42_itMax γSeq ≤ example42_itMax ∧
-      ∃ (umes : Fin example42_N → ℂ) (θ : Fin example42_N → ℝ),
+      (gratingTopGammaH (2 * Real.pi) example42H).Nonempty ∧
+      (∀ m : Fin example42N, 0 < observationPoint example42N (m.1 + 1) ∧
+        observationPoint example42N (m.1 + 1) ≤ 2 * Real.pi) ∧
+      broydenStopStep example42Tol example42ItMax γSeq ≤ example42ItMax ∧
+      ∃ (umes : Fin example42N → ℂ) (θ : Fin example42N → ℝ),
         umes ≠ 0 ∧ discreteL2NormReal θ = 1 ∧
           (∀ δ : ℝ,
             discreteL2Norm (noisyPhaseData umes δ θ - umes) ≤ |δ| * discreteL2Norm umes ∧
@@ -611,9 +625,9 @@ theorem example42_numerical_witness (γSeq : ℕ → Fin 7 → ℝ) :
               |δ| * discreteL2Norm umes ^ 2) :=
   ⟨isGratingProfile_example42, example42_eq_fourierProfile, example42Profile_lt_example42_h,
     nonvacuity_cell_nonempty example42Profile_lt_example42_h,
-    nonvacuity_surface_nonempty example42Profile, nonvacuity_top_nonempty example42_h,
+    nonvacuity_surface_nonempty example42Profile, nonvacuity_top_nonempty example42H,
     nonvacuity_grid_and_noise_256.1,
-    broydenStopStep_le example42_tol example42_itMax γSeq, nonvacuity_grid_and_noise_256.2⟩
+    broydenStopStep_le example42Tol example42ItMax γSeq, nonvacuity_grid_and_noise_256.2⟩
 
 end NonVacuity
 

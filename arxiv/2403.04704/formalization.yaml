@@ -27,8 +27,9 @@ sources:
     url: "https://arxiv.org/abs/2403.04704"
     source_category: "arxiv"
     arxiv: "2403.04704"
+    arxiv_version: "v1"
     language: "en"
-    note: "arXiv open-access under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)."
+    note: "arXiv open-access under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Formalization matches the 2024 manuscript titled 'Quantum Advantage in Reversing Unknown Unitary Evolutions' (Main Text and Appendices A–C)."
 
 related_formalizations:
   - id: "https://github.com/leanprover-community/mathlib4"
@@ -43,10 +44,11 @@ automation:
         - "Gemini 4"
 
 status:
+  scope: "Complete formalization of the staged 2024 manuscript 'Quantum Advantage in Reversing Unknown Unitary Evolutions' (Main Text and Appendices A–C)."
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

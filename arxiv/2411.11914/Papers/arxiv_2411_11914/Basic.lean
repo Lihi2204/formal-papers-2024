@@ -115,8 +115,7 @@ theorem listWeaklyAvoidsBarred_def {α : Type*} [LinearOrder α] (bp : BarredPat
         StrictMono e → IsOrderIsomorphic (fun i ↦ w[e i]) bp.unbarredPattern.perm →
           ∃ f : Fin bp.perm.size → Fin w.length,
             StrictMono f ∧ IsOrderIsomorphic (fun i ↦ w[f i]) bp.perm.perm ∧
-              ∀ i, ∃ k, f k = e i :=
-  Iff.rfl
+              ∀ i, ∃ k, f k = e i := by rfl
 
 /-- Computable decidability of `listWeaklyAvoidsBarred`. -/
 instance instDecidableListWeaklyAvoidsBarred {α : Type*} [LinearOrder α]
@@ -136,8 +135,7 @@ def listAvoidsDotted {α : Type*} [LinearOrder α] (dp : DottedPattern) (w : Lis
 theorem listAvoidsDotted_def {α : Type*} [LinearOrder α] (dp : DottedPattern) (w : List α) :
     listAvoidsDotted dp w ↔
       ∀ (j : Fin dp.perm.size) (hj : j ∉ dp.dots),
-        listWeaklyAvoidsBarred (dp.barredVariant j hj) w :=
-  Iff.rfl
+        listWeaklyAvoidsBarred (dp.barredVariant j hj) w := by rfl
 
 /-- Computable decidability of `listAvoidsDotted`. -/
 instance instDecidableListAvoidsDotted {α : Type*} [LinearOrder α]
@@ -156,10 +154,10 @@ def permAvoidsDotted {n : ℕ} (dp : DottedPattern) (ω : Equiv.Perm (Fin n)) : 
   listAvoidsDotted dp ω.toWord
 
 theorem permWeaklyAvoidsBarred_def {n : ℕ} (bp : BarredPattern) (ω : Equiv.Perm (Fin n)) :
-    permWeaklyAvoidsBarred bp ω ↔ listWeaklyAvoidsBarred bp ω.toWord := Iff.rfl
+    permWeaklyAvoidsBarred bp ω ↔ listWeaklyAvoidsBarred bp ω.toWord := by rfl
 
 theorem permAvoidsDotted_def {n : ℕ} (dp : DottedPattern) (ω : Equiv.Perm (Fin n)) :
-    permAvoidsDotted dp ω ↔ listAvoidsDotted dp ω.toWord := Iff.rfl
+    permAvoidsDotted dp ω ↔ listAvoidsDotted dp ω.toWord := by rfl
 
 private def mkLen2Dotted (p : PatternPerm) (hsz : p.size = 2) (d : Fin 2) : DottedPattern where
   perm := p
@@ -461,12 +459,12 @@ termination_by inp stk _ => 2 * inp.length + stk.length
 @[simp] theorem dottedStackSortAux_nil {α : Type*} [LinearOrder α] (dp : DottedPattern)
     (stk outRev : List α) :
     dottedStackSortAux dp [] stk outRev = outRev.reverse ++ stk := by
-  rw [dottedStackSortAux]
+  rw [dottedStackSortAux.eq_1 (dp := dp)]
 
 theorem dottedStackSortAux_cons_nil {α : Type*} [LinearOrder α] (dp : DottedPattern)
     (x : α) (xs outRev : List α) :
     dottedStackSortAux dp (x :: xs) [] outRev = dottedStackSortAux dp xs [x] outRev := by
-  rw [dottedStackSortAux]
+  rw [dottedStackSortAux.eq_2 (dp := dp)]
 
 theorem dottedStackSortAux_cons_cons {α : Type*} [LinearOrder α] (dp : DottedPattern)
     (x y : α) (xs ys outRev : List α) :
@@ -475,7 +473,7 @@ theorem dottedStackSortAux_cons_cons {α : Type*} [LinearOrder α] (dp : DottedP
         dottedStackSortAux dp xs (x :: y :: ys) outRev
       else
         dottedStackSortAux dp (x :: xs) ys (y :: outRev) := by
-  rw [dottedStackSortAux]
+  rw [dottedStackSortAux.eq_3 (dp := dp)]
 
 /-- Prepending already-emitted output `pref` to the reversed output buffer factors out as
 `pref.reverse ++ ...`. -/
@@ -502,12 +500,11 @@ def dottedStackSortList {α : Type*} [LinearOrder α] (dp : DottedPattern) (l : 
   dottedStackSortAux dp l [] []
 
 theorem dottedStackSortList_def {α : Type*} [LinearOrder α] (dp : DottedPattern) (l : List α) :
-    dottedStackSortList dp l = dottedStackSortAux dp l [] [] := by
-  rw [dottedStackSortList]
+    dottedStackSortList dp l = dottedStackSortAux dp l [] [] := by rfl
 
 @[simp] theorem dottedStackSortList_nil {α : Type*} [LinearOrder α] (dp : DottedPattern) :
-    dottedStackSortList dp ([] : List α) = [] := by
-  simp [dottedStackSortList_def]
+    dottedStackSortList dp ([] : List α) = [] :=
+  dottedStackSortAux_nil dp [] []
 
 private theorem perm_dottedStackSortAux {α : Type*} [LinearOrder α] (dp : DottedPattern)
     (inp stk outRev : List α) :
@@ -552,7 +549,7 @@ def dottedStackSort (dp : DottedPattern) {n : ℕ} (ω : Equiv.Perm (Fin n)) : E
 
 @[simp] theorem toWord_dottedStackSort (dp : DottedPattern) {n : ℕ} (ω : Equiv.Perm (Fin n)) :
     (dottedStackSort dp ω).toWord = dottedStackSortList dp ω.toWord :=
-  Equiv.Perm.toWord_ofWord _ _
+  Equiv.Perm.toWord_ofWord (dottedStackSortList dp ω.toWord) _
 
 /-- The dotted pattern-avoiding stack-sorting map `s_{1\dot{2}}`. -/
 def oneDotTwoStackSort {n : ℕ} (ω : Equiv.Perm (Fin n)) : Equiv.Perm (Fin n) :=
@@ -666,7 +663,7 @@ def twoDotOneMachine {n : ℕ} (ω : Equiv.Perm (Fin n)) : Equiv.Perm (Fin n) :=
   (twoDotOneStackSort ω).stackSort
 
 theorem dottedMachine_def (dp : DottedPattern) {n : ℕ} (ω : Equiv.Perm (Fin n)) :
-    dottedMachine dp ω = (dottedStackSort dp ω).stackSort := by rw [dottedMachine]
+    dottedMachine dp ω = (dottedStackSort dp ω).stackSort := by rfl
 
 theorem oneDotTwoMachine_def {n : ℕ} (ω : Equiv.Perm (Fin n)) :
     oneDotTwoMachine ω = (oneDotTwoStackSort ω).stackSort := by rw [oneDotTwoMachine]

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Parsa Moradi, Behrooz Tahmasebi, Mohammad
    Ali Maddah-Ali, "Coded Computing for Resilient Distributed Computing: A Learning-Theoretic
-   Framework", arXiv:2406.00300 (v1), https://arxiv.org/abs/2406.00300. Original paper copyright
+   Framework", arXiv:2406.00300 (v3), https://arxiv.org/abs/2406.00300. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -49,7 +49,7 @@ the Appendix C.1 `L^2` error bound and asymptotic rate comparison for Berrut cod
   Berrut coded computing `L^2((-1, 1))` error bounds.
 
 ## Source correspondence
-`neurips_2024.tex` (`arXiv:2406.00300v1`):
+`neurips_2024.tex` (`arXiv:2406.00300v3`):
 * `\label{lem:ridge_reg_weight_upperbound}`, `\label{eq:ridge_w_2}`:
   `spdLambdaMax`, `spdLambdaMin`, `spdConditionNumber`, `matrixFrobNormSq`, `spdLambdaMin_pos`,
   `spdLambdaMin_le_quadForm`, `quadForm_le_spdLambdaMax`, `guggenheimer_cond_lt`,

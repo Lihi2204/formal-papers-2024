@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xiuyuan Cheng, Tingnan Gong, Yao Xie,
-   "Point processes with event time uncertainty", arXiv:2411.02694 (v1),
-   https://arxiv.org/abs/2411.02694v1. Original paper copyright (c) 2026 the author(s), licensed
+   "Point processes with event time uncertainty", arXiv:2411.02694 (v2),
+   https://arxiv.org/abs/2411.02694v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -29,7 +29,7 @@ initialization, exact log-likelihood baseline derivatives, one-dimensional and G
 baseline elimination equations, concrete trajectory barrier and kernel smoothness regularizers,
 and end-of-training middle-chunk SVD low-rank kernel truncation for both the time-only and
 on-network models from Section 6 and Appendix D.1 of Cheng, Gong, and Xie,
-*"Point processes with event time uncertainty"* (`arXiv:2411.02694v1`).
+*"Point processes with event time uncertainty"* (`arXiv:2411.02694v2`).
 
 ## Main declarations
 

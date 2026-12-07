@@ -49,7 +49,7 @@ Machine Learning* (`arXiv:2401.02012v1`, `02_01_notation.tex` and
 
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped BigOperators Gradient InnerProductSpace Topology
@@ -63,7 +63,7 @@ section EmpiricalRisk
 
 /-- Empirical risk `(1 / |T|) ∑_{(x, y) ∈ T} L (g x) y` of a predictor `g : X → Y` over a
 finite dataset `T : Finset (X × Y)` with loss `L : Y → Y → ℝ`. Defaults to `0` when `T = ∅`. -/
-noncomputable def empiricalRisk {X Y : Type*}
+@[expose] noncomputable def empiricalRisk {X Y : Type*}
     (T : Finset (X × Y)) (g : X → Y) (L : Y → Y → ℝ) : ℝ :=
   (∑ p ∈ T, L (g p.1) p.2) / T.card
 
@@ -122,7 +122,7 @@ end ConstraintEquivalence
 section RobustRisk
 
 /-- Predicate stating that `δStar : X` solves `argmax_{‖δ‖ ≤ r} L (g (x + δ)) y`. -/
-def IsAdversarialMaximizer {X Y : Type*} [NormedAddCommGroup X]
+@[expose] def IsAdversarialMaximizer {X Y : Type*} [NormedAddCommGroup X]
     (g : X → Y) (L : Y → Y → ℝ) (x : X) (y : Y) (r : ℝ) (δStar : X) : Prop :=
   δStar ∈ Metric.closedBall 0 r ∧
     IsMaxOn (fun δ ↦ L (g (x + δ)) y) (Metric.closedBall 0 r) δStar
@@ -133,7 +133,7 @@ lemma isAdversarialMaximizer_def {X Y : Type*} [NormedAddCommGroup X]
       (δStar ∈ Metric.closedBall 0 r ∧
         IsMaxOn (fun δ ↦ L (g (x + δ)) y) (Metric.closedBall 0 r) δStar) := rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isAdversarialMaximizer_iff {X Y : Type*} [NormedAddCommGroup X]
     (g : X → Y) (L : Y → Y → ℝ) (x : X) (y : Y) (r : ℝ) (δStar : X) :
     IsAdversarialMaximizer g L x y r δStar ↔
@@ -171,7 +171,7 @@ end IsAdversarialMaximizer
 
 /-- Minimax robust empirical risk `(1 / |T|) ∑_{(x, y) ∈ T} sup_{‖δ‖ ≤ r} L (g (x + δ)) y`.
 Defaults to `0` when `T = ∅` or when an inner perturbed loss image is unbounded above. -/
-noncomputable def robustRisk {X Y : Type*} [NormedAddCommGroup X]
+@[expose] noncomputable def robustRisk {X Y : Type*} [NormedAddCommGroup X]
     (T : Finset (X × Y)) (g : X → Y) (L : Y → Y → ℝ) (r : ℝ) : ℝ :=
   (∑ p ∈ T, sSup ((fun δ ↦ L (g (p.1 + δ)) p.2) '' Metric.closedBall 0 r)) / T.card
 
@@ -253,7 +253,7 @@ private lemma hasGradientAt_half_norm_sq {X : Type*} [NormedAddCommGroup X]
 
 /-- Inner minimization Lagrangian
 `Lcal(δ, λ) = -loss δ + λ * ((1 / 2) * ‖δ‖ ^ 2 - (1 / 2) * r ^ 2)`. -/
-noncomputable def innerAdvLagrangian {X : Type*} [NormedAddCommGroup X]
+@[expose] noncomputable def innerAdvLagrangian {X : Type*} [NormedAddCommGroup X]
     (loss : X → ℝ) (r : ℝ) (δ : X) (lam : ℝ) : ℝ :=
   -loss δ + lam * ((1 / 2 : ℝ) * ‖δ‖ ^ 2 - (1 / 2 : ℝ) * r ^ 2)
 
@@ -290,20 +290,24 @@ theorem gradient_innerAdvLagrangian {X : Type*} [NormedAddCommGroup X]
 
 /-- First-order Karush–Kuhn–Tucker optimality conditions for the inner adversarial maximization
 problem over `‖δ‖ ≤ r`. -/
+@[expose]
 def IsInnerAdvKKT {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X] [CompleteSpace X]
     (loss : X → ℝ) (r : ℝ) (δ : X) (lam : ℝ) : Prop :=
-  -gradient loss δ + lam • δ = 0 ∧ ‖δ‖ ≤ r ∧ 0 ≤ lam ∧ lam * (‖δ‖ - r) = 0
+  DifferentiableAt ℝ loss δ ∧ -gradient loss δ + lam • δ = 0 ∧ ‖δ‖ ≤ r ∧ 0 ≤ lam ∧
+    lam * (‖δ‖ - r) = 0
 
 lemma isInnerAdvKKT_def {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
     [CompleteSpace X] (loss : X → ℝ) (r : ℝ) (δ : X) (lam : ℝ) :
     IsInnerAdvKKT loss r δ lam =
-      (-gradient loss δ + lam • δ = 0 ∧ ‖δ‖ ≤ r ∧ 0 ≤ lam ∧ lam * (‖δ‖ - r) = 0) := rfl
+      (DifferentiableAt ℝ loss δ ∧ -gradient loss δ + lam • δ = 0 ∧ ‖δ‖ ≤ r ∧ 0 ≤ lam ∧
+        lam * (‖δ‖ - r) = 0) := rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isInnerAdvKKT_iff {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
     [CompleteSpace X] (loss : X → ℝ) (r : ℝ) (δ : X) (lam : ℝ) :
     IsInnerAdvKKT loss r δ lam ↔
-      -gradient loss δ + lam • δ = 0 ∧ ‖δ‖ ≤ r ∧ 0 ≤ lam ∧ lam * (‖δ‖ - r) = 0 := Iff.rfl
+      DifferentiableAt ℝ loss δ ∧ -gradient loss δ + lam • δ = 0 ∧ ‖δ‖ ≤ r ∧ 0 ≤ lam ∧
+        lam * (‖δ‖ - r) = 0 := Iff.rfl
 
 namespace IsInnerAdvKKT
 
@@ -312,10 +316,11 @@ section Accessors
 variable {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X] [CompleteSpace X]
   {loss : X → ℝ} {r : ℝ} {δ : X} {lam : ℝ}
 
-lemma stationarity (h : IsInnerAdvKKT loss r δ lam) : -gradient loss δ + lam • δ = 0 := h.1
-lemma primal_feas (h : IsInnerAdvKKT loss r δ lam) : ‖δ‖ ≤ r := h.2.1
-lemma dual_feas (h : IsInnerAdvKKT loss r δ lam) : 0 ≤ lam := h.2.2.1
-lemma compl_slackness (h : IsInnerAdvKKT loss r δ lam) : lam * (‖δ‖ - r) = 0 := h.2.2.2
+lemma differentiableAt (h : IsInnerAdvKKT loss r δ lam) : DifferentiableAt ℝ loss δ := h.1
+lemma stationarity (h : IsInnerAdvKKT loss r δ lam) : -gradient loss δ + lam • δ = 0 := h.2.1
+lemma primal_feas (h : IsInnerAdvKKT loss r δ lam) : ‖δ‖ ≤ r := h.2.2.1
+lemma dual_feas (h : IsInnerAdvKKT loss r δ lam) : 0 ≤ lam := h.2.2.2.1
+lemma compl_slackness (h : IsInnerAdvKKT loss r δ lam) : lam * (‖δ‖ - r) = 0 := h.2.2.2.2
 
 lemma norm_eq_of_lam_pos (h : IsInnerAdvKKT loss r δ lam) (hlam : 0 < lam) : ‖δ‖ = r := by
   rcases mul_eq_zero.mp h.compl_slackness with h0 | hsub
@@ -395,7 +400,7 @@ theorem isInnerAdvKKT_of_isLocalMaxOn {X : Type*} [NormedAddCommGroup X]
       rwa [IsLocalMaxOn, nhdsWithin_eq_nhds.mpr hnhds] at hmax
     have hg0 : gradient loss δStar = 0 := (InnerProductSpace.toDual ℝ X).injective
       (by simpa using hloc.hasFDerivAt_eq_zero hdiff.hasGradientAt.hasFDerivAt)
-    exact ⟨0, by simp [hg0], hnorm_le, le_rfl, zero_mul _⟩
+    exact ⟨0, hdiff, by simp [hg0], hnorm_le, le_rfl, zero_mul _⟩
   · set g := gradient loss δStar
     set lam := ⟪g, δStar⟫_ℝ / r ^ 2
     have hinner_neg : ⟪g, -δStar⟫_ℝ ≤ 0 := inner_gradient_neg_self_nonpos hr heq hdiff hmax
@@ -450,7 +455,7 @@ theorem isInnerAdvKKT_of_isLocalMaxOn {X : Type*} [NormedAddCommGroup X]
         _ = 0 := by rw [hgw_zero, hw_orth, mul_zero, sub_zero]
     have hstat : -g + lam • δStar = 0 := by
       have hgw : g = lam • δStar := sub_eq_zero.mp hw_zero; rw [hgw, neg_add_cancel]
-    exact ⟨lam, hstat, hnorm_le, hlam_nonneg, by rw [heq, sub_self, mul_zero]⟩
+    exact ⟨lam, hdiff, hstat, hnorm_le, hlam_nonneg, by rw [heq, sub_self, mul_zero]⟩
 
 /-- Every differentiable inner adversarial maximizer `δStar` of `L (f θ (x + ·)) y` on
 `closedBall 0 r` (`0 < r`) satisfies `IsInnerAdvKKT`. -/
@@ -608,6 +613,7 @@ section MarginChannel
 
 /-- Signed Euclidean margin distance `(⟪w, z⟫_ℝ + b) / ‖w‖` from `z` to `{u | ⟪w, u⟫_ℝ + b = 0}`.
 Defaults to `0` if `w = 0`. -/
+@[expose]
 noncomputable def signedMarginDist {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
     (w : X) (b : ℝ) (z : X) : ℝ :=
   (⟪w, z⟫_ℝ + b) / ‖w‖
@@ -845,7 +851,7 @@ theorem robustOpt_fin2_witness :
         innerSL_apply_apply, InnerProductSpace.toDual_apply_apply, inner_smul_left, conj_trivial,
         smul_eq_mul, nsmul_eq_mul, Nat.cast_ofNat]
       rw [hδStar_inner]; ring
-    refine ⟨?_, hδStar_norm.le, by norm_num, by rw [hδStar_norm]; norm_num⟩
+    refine ⟨hgrad.differentiableAt, ?_, hδStar_norm.le, by norm_num, by rw [hδStar_norm]; norm_num⟩
     rw [hgrad.gradient]
     have h50 : (50 : ℝ) • δStar = (2 : ℝ) • w := by
       simp only [δStar, hw_norm, smul_smul]; norm_num [r]
@@ -921,7 +927,7 @@ theorem envelope_kkt_fin2_witness :
     exact (innerSL ℝ e₀).hasFDerivAt
   have hkkt : IsInnerAdvKKT (Φ 0) 1 (δMap 0) 1 := by
     rw [isInnerAdvKKT_iff, hgrad_Φ0.gradient, hδ0, he₀_norm, one_smul, neg_add_cancel]
-    exact ⟨rfl, le_rfl, zero_le_one, by norm_num⟩
+    exact ⟨hδ0 ▸ hgrad_Φ0.differentiableAt, rfl, le_rfl, zero_le_one, by norm_num⟩
   have hδ : HasFDerivAt δMap Dδ 0 := by
     have hpoly : HasFDerivAt (fun θ : ℝ ↦ 1 - θ ^ 2) (0 : ℝ →L[ℝ] ℝ) 0 := by
       simpa using (((hasFDerivAt_id (0 : ℝ)).pow 2).const_sub 1)

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Edith J. Zhang, James Scott, Qiang Du, Mason A. Porter,
-"Ginzburg--Landau Functionals in the Large-Graph Limit", arXiv:2408.00422 (v8),
+"Ginzburg--Landau Functionals in the Large-Graph Limit", arXiv:2408.00422 (v2),
 https://arxiv.org/abs/2408.00422. Original paper copyright (c) 2025 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -24,7 +24,7 @@ import Mathlib.Topology.Instances.EReal.Lemmas
 This module formalizes Section 6.1.2 ("Limit (3): `GL^{W_n}_ε →_Γ GL^W_ε`", lines 811–985) and
 the corresponding minimizer convergence framework (Section 7 setup, lines 1102–1128) of
 Zhang--Scott--Du--Porter (*Ginzburg--Landau Functionals in the Large-Graph Limit*,
-`arXiv:2408.00422v8`), establishing:
+`arXiv:2408.00422v2`), establishing:
 
 1. **Precompactness and narrow-limit boundedness**:
    - `isBoundedYoungMeasure_of_tendstoNarrowly` and
@@ -63,7 +63,7 @@ Zhang--Scott--Du--Porter (*Ginzburg--Landau Functionals in the Large-Graph Limit
 ## Source correspondence
 
 Corresponds to `GL-reformatted-v8-clean-arXiv.tex`
-(`arXiv:2408.00422v8`), Section 6.1.2 (`\label{sec: limit (3)}`, lines 811–985) and Section 7
+(`arXiv:2408.00422v2`), Section 6.1.2 (`\label{sec: limit (3)}`, lines 811–985) and Section 7
 setup (lines 1102–1128).
 
 ## Source notes

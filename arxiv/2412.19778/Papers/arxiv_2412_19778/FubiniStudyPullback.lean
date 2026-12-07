@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Viktor Mirjanić and Challenger Mishra, "Symbolic Approximations to Ricci-flat Metrics Via Extrinsic
-Symmetries of Calabi-Yau Hypersurfaces", arXiv:2412.19778 (v1), https://arxiv.org/abs/2412.19778.
+Symmetries of Calabi-Yau Hypersurfaces", arXiv:2412.19778 (v2), https://arxiv.org/abs/2412.19778.
 Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -23,9 +23,9 @@ import Mathlib.RingTheory.MvPolynomial.EulerIdentity
 Formalization of the affine Fubini–Study metric matrix, hypersurface pullback determinant
 identities, and closed-form integration weights from Viktor Mirjanić and Challenger Mishra,
 *"Symbolic Approximations to Ricci-flat Metrics Via Extrinsic Symmetries of Calabi-Yau
-Hypersurfaces"* (`arXiv:2412.19778v1`):
+Hypersurfaces"* (`arXiv:2412.19778v2`):
 
-## Source correspondence (`arXiv:2412.19778v1`)
+## Source correspondence (`arXiv:2412.19778v2`)
 
 1. **Affine Fubini–Study Hermitian matrices and Kähler form bridge** (`body.tex` §2.3):
    `rawFubiniStudyMatrix`, `normalizedFubiniStudyMatrix`, `kahlerMetricMatrix`,
@@ -34,13 +34,13 @@ Hypersurfaces"* (`arXiv:2412.19778v1`):
    `kahlerMetricMatrix_pullback_affineChart_fubiniStudyKahlerForm`,
    `det_kahlerMetricMatrix_pullback_affineChart_fubiniStudyKahlerForm`,
    `kahlerMetricMatrix_realIDelDelBar`, `kahlerMetricMatrix_realIDelDelBar_symm`.
-2. **Pullback Jacobian and Fubini–Study determinant identity** (`appendix.tex` §A.1, Lemma A.3,
-   `\label{lemm:pullbacked_fs_det}`): `hypersurfacePullbackJacobian`,
+2. **Pullback Jacobian and Fubini–Study determinant identity** (`appendix.tex` §A.1, Lemma A.3):
+   `hypersurfacePullbackJacobian`,
    `hypersurfacePullbackJacobian_mul_conjTranspose_det`,
    `conjTranspose_mul_inv_mul_hypersurfacePullbackJacobian`, `pullbacked_fs_det_general`,
    `pullbacked_fs_det`, `pullbacked_fs_det_eq_grad_sum`.
-3. **Integration weights identity and $\sigma$-measure** (`body.tex` §3.3.1, Theorem 3.4,
-   `\label{thm:closed_form_w}`, `\label{eq:sigma_measure}`, and Theorem A.4):
+3. **Integration weights identity and $\sigma$-measure** (`body.tex` §3.3.1, Theorem 3.4, Eq. (3.3),
+   and Theorem A.4):
    `integrationWeight`, `sigmaMeasure`, `closed_form_w`, `closed_form_w_scaled`.
 
 ## Formalization notes
@@ -50,7 +50,7 @@ prints `+` instead of `-` before the rank-one projector term, and line 59 prints
 `(1 + ‖z‖²)^{n - 1}` instead of `(1 + ‖z‖²)^n`. Both are corrected in the formalized proofs.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open Finset Matrix Set Topology
@@ -64,7 +64,7 @@ section AffineFubiniStudy
 
 /-- The raw affine Fubini–Study Hermitian metric matrix
 `g_FS(z) = (1 + ‖z‖²)⁻¹ I - (1 + ‖z‖²)⁻² (z† ⊗ z)` on `Fin n → ℂ`. -/
-def rawFubiniStudyMatrix {n : ℕ} (z : Fin n → ℂ) : Matrix (Fin n) (Fin n) ℂ :=
+@[expose] def rawFubiniStudyMatrix {n : ℕ} (z : Fin n → ℂ) : Matrix (Fin n) (Fin n) ℂ :=
   ((1 / (TauCeti.fsR2 z : ℂ)) • (1 : Matrix (Fin n) (Fin n) ℂ)) -
     ((1 / (TauCeti.fsR2 z : ℂ) ^ 2) • Matrix.vecMulVec (star z) z)
 
@@ -83,7 +83,7 @@ theorem rawFubiniStudyMatrix_apply {n : ℕ} (z : Fin n → ℂ) (a b : Fin n) :
   simp [rawFubiniStudyMatrix_def, Matrix.one_apply, Matrix.vecMulVec_apply]
 
 /-- The `π`-normalized affine Fubini–Study metric matrix `g_FS^{(π)}(z) = π⁻¹ g_FS(z)`. -/
-def normalizedFubiniStudyMatrix {n : ℕ} (z : Fin n → ℂ) : Matrix (Fin n) (Fin n) ℂ :=
+@[expose] def normalizedFubiniStudyMatrix {n : ℕ} (z : Fin n → ℂ) : Matrix (Fin n) (Fin n) ℂ :=
   ((Real.pi : ℂ)⁻¹) • rawFubiniStudyMatrix z
 
 /-- Definitional unfolding of `normalizedFubiniStudyMatrix`. -/
@@ -97,7 +97,7 @@ theorem normalizedFubiniStudyMatrix_apply {n : ℕ} (z : Fin n → ℂ) (a b : F
 
 /-- The Hermitian metric matrix `g_α(z) = (1/2) hermMat α z` associated to a smooth real `2`-form
 `α` on an open subset `U ⊆ Fin n → ℂ`. -/
-def kahlerMetricMatrix {n : ℕ} {U : TopologicalSpace.Opens (Fin n → ℂ)}
+@[expose] def kahlerMetricMatrix {n : ℕ} {U : TopologicalSpace.Opens (Fin n → ℂ)}
     (α : TauCeti.SmoothTwoForm 𝓘(ℝ, Fin n → ℂ) U) (z : U) : Matrix (Fin n) (Fin n) ℂ :=
   (2 : ℂ)⁻¹ • TauCeti.hermMat α z
 
@@ -287,7 +287,7 @@ section PullbackDeterminant
 /-- The `d × (d + 1)` hypersurface pullback Jacobian matrix `J` on the affine patch `Z₀ = 1`
 where the last coordinate is eliminated via `Q(1, z_1, …, z_{d+1}) = 0`:
 rows `0 ≤ i < d` have `1` in column `i`, `-u_{i+1} / u_{d+1}` in column `d`, and `0` elsewhere. -/
-def hypersurfacePullbackJacobian {d : ℕ} (grad : Fin (d + 1) → ℂ) :
+@[expose] def hypersurfacePullbackJacobian {d : ℕ} (grad : Fin (d + 1) → ℂ) :
     Matrix (Fin d) (Fin (d + 1)) ℂ :=
   Matrix.of fun i k ↦
     Fin.lastCases (-grad (Fin.castSucc i) / grad (Fin.last d))
@@ -718,7 +718,7 @@ section IntegrationWeights
 
 /-- Local coordinate ratio `w = det(g_fl) / det(ι* g_FS)` defining the integration weight
 of a Calabi–Yau hypersurface metric. -/
-def integrationWeight (detFlat detFS : ℝ) : ℝ :=
+@[expose] def integrationWeight (detFlat detFS : ℝ) : ℝ :=
   detFlat / detFS
 
 /-- Definitional unfolding of `integrationWeight`. -/
@@ -726,7 +726,7 @@ theorem integrationWeight_def (detFlat detFS : ℝ) :
     integrationWeight detFlat detFS = detFlat / detFS := rfl
 
 /-- Pointwise Monge–Ampère residual (`σ`-measure) `L_σ = |1 - det(ĝ) / det(g_fl)|`. -/
-def sigmaMeasure (detHat detFlat : ℝ) : ℝ :=
+@[expose] def sigmaMeasure (detHat detFlat : ℝ) : ℝ :=
   |1 - detHat / detFlat|
 
 /-- Definitional unfolding of `sigmaMeasure`. -/

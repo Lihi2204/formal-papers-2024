@@ -1,16 +1,18 @@
-# First-order Logic with Being a Thesis Modal Operator (`arXiv:2406.16133v1`)
+# First-order Logic with Being a Thesis Modal Operator (`arXiv:2406.16133v2`)
 
-Lean 4 formalization of Marcin Łyczak, *"First-order Logic with Being a Thesis Modal Operator"*, `arXiv:2406.16133v1` (`math.LO`, submitted 2024-06-23, https://arxiv.org/abs/2406.16133).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
-All declarations live inside `namespace Papers.arxiv_2406_16133` and are verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external `megatheorem` axioms or unproved conjecture hypotheses. Four mathematical discrepancies in `arXiv:2406.16133v1` (omission of $\Box$-freeness in schema `(!)` on line 119, unstated cardinality side-conditions in Lemma 1 on lines 176–183, $\exists$-saturation of arbitrary model truth sets in the proof of the final theorem on line 266, and target-variable freshness in $\Diamond \exists x A(x) \to \Diamond A(y/x)$ on line 62) are documented with compiling counterexamples and adjusted formulations in `## Formalization Notes` and `Papers/arxiv_2406_16133/Errata.lean`.
+Lean 4 formalization of Marcin Łyczak, *"First-order Logic with Being a Thesis Modal Operator"*, `arXiv:2406.16133v2` (`math.LO`, submitted 2024-06-23, https://arxiv.org/abs/2406.16133).
+
+All declarations live inside `namespace Papers.arxiv_2406_16133` and are verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external `megatheorem` axioms or unproved conjecture hypotheses. Four mathematical discrepancies in `arXiv:2406.16133v2` (omission of $\Box$-freeness in schema `(!)` on line 119, unstated cardinality side-conditions in Lemma 1 on lines 176–183, $\exists$-saturation of arbitrary model truth sets in the proof of the final theorem on line 266, and target-variable freshness in $\Diamond \exists x A(x) \to \Diamond A(y/x)$ on line 62) are documented with compiling counterexamples and adjusted formulations in `## Formalization Notes` and `Papers/arxiv_2406_16133/Errata.lean`.
 
 ## Formalization Notes
 
-- **Paper**: Marcin Łyczak, *First-order Logic with Being a Thesis Modal Operator*, `arXiv:2406.16133v1` (`math.LO`, 2024-06-23, https://arxiv.org/abs/2406.16133).
+- **Paper**: Marcin Łyczak, *First-order Logic with Being a Thesis Modal Operator*, `arXiv:2406.16133v2` (`math.LO`, 2024-06-23, https://arxiv.org/abs/2406.16133).
 - **Compiled source**: `main.tex`.
 - **Counterexamples module**: `Papers/arxiv_2406_16133/Errata.lean` (verified under standard Lean axioms).
 
-The notes below record four mathematical discrepancies in the compiled source of `arXiv:2406.16133v1`, together with self-contained counterexamples on genuine first-order modal carriers in `Papers/arxiv_2406_16133/Errata.lean` and the corresponding repairs used in the formalization.
+The notes below record four mathematical discrepancies in the compiled source of `arXiv:2406.16133v2`, together with self-contained counterexamples on genuine first-order modal carriers in `Papers/arxiv_2406_16133/Errata.lean` and the corresponding repairs used in the formalization.
 
 ---
 
@@ -71,7 +73,7 @@ The notes below record four mathematical discrepancies in the compiled source of
 - **Title**: *First-order Logic with Being a Thesis Modal Operator*
 - **Author(s)**: Marcin Łyczak
 - **Copyright**: Copyright © 2024 Marcin Łyczak (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2406.16133 (`arXiv:2406.16133`, version `arXiv:2406.16133v1`); arXiv math.LO (2024)
+- **Source**: https://arxiv.org/abs/2406.16133 (`arXiv:2406.16133`, version `arXiv:2406.16133v2`); arXiv math.LO (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

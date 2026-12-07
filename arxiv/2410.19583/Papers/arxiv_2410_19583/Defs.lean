@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Attila Joó, "Hindrance from a wasteful
-   partial linkage", arXiv:2410.19583v1, https://arxiv.org/abs/2410.19583. Original paper
+   partial linkage", arXiv:2410.19583v2, https://arxiv.org/abs/2410.19583. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ public import Mathlib.Combinatorics.SimpleGraph.VertexCover
 
 Core definitions and structural APIs for webs, separators, hindrances, partial linkages,
 reversed digraphs, alternating/augmenting trails, popular vs. unpopular vertices, and bipartite
-hindrances for Attila Joó, *Hindrance from a wasteful partial linkage* (`arXiv:2410.19583v1`,
+hindrances for Attila Joó, *Hindrance from a wasteful partial linkage* (`arXiv:2410.19583v2`,
 Sections 1, 2, and 4), formalized under standard Lean axioms.
 
 ## Main declarations
@@ -39,22 +39,22 @@ Sections 1, 2, and 4), formalized under standard Lean axioms.
   with the infinite complete bipartite benchmark on `ℕ`.
 - `Papers.arxiv_2410_19583.wastefulHindranceConjecture_implies_finitary_pair_hindered`:
   instantiation of the canonical open conjecture `Matroid.WastefulHindranceConjecture`
-  (`PaperLib.Combinatorics.InfiniteMatroid.Hindrance`) for Section 4 (`arXiv:2410.19583v1`,
+  (`PaperLib.Combinatorics.InfiniteMatroid.Hindrance`) for Section 4 (`arXiv:2410.19583v2`,
   lines 778–788).
 
 ## Source correspondence
 
-- Section 1 (`arXiv:2410.19583v1`): bipartite hindrances (`IsBipartiteHindranceSet`,
+- Section 1 (`arXiv:2410.19583v2`): bipartite hindrances (`IsBipartiteHindranceSet`,
   `IsBipartiteHindered`, `IsSimpleBipartiteHindered`), infinite complete bipartite benchmark
   (`isBipartiteHindranceSet_completeGraph_nat`), subset-separator characterization of hindered
   webs (`isHindered_of_subset_separator`), and cardinality criterion for wastefulness
   (`isWasteful_of_card_B_lt_card_A`).
-- Section 2 (`arXiv:2410.19583v1`): webs and hindrances (`Web`, `IsSeparator`, `IsHindrance`,
+- Section 2 (`arXiv:2410.19583v2`): webs and hindrances (`Web`, `IsSeparator`, `IsHindrance`,
   `IsHindered`), partial linkages (`IsPartialLinkage`, `IsWasteful`, `PartiallyLinkedWeb`,
   `hatA`, `hatB`), reversed digraph and alternating trails (`revDigraph`, `IsAlternatingTrail`,
   `StronglyDisjointPair`, `AreStronglyDisjoint`, `IsAugmentingTrail`, `popularSet`,
   `unpopularSet`).
-- Section 4 (`arXiv:2410.19583v1`): canonical matroid waves, hindrances, and wasteful hindrance
+- Section 4 (`arXiv:2410.19583v2`): canonical matroid waves, hindrances, and wasteful hindrance
   conjecture (`Matroid.IsWaveSet`, `Matroid.IsHindrance`, `Matroid.IsHindered`,
   `Matroid.WastefulHindranceConjecture` in `PaperLib.Combinatorics.InfiniteMatroid.Hindrance`),
   and `wastefulHindranceConjecture_implies_finitary_pair_hindered`.
@@ -1017,7 +1017,7 @@ end BipartiteHindrance
 section MatroidConjecture
 
 /-- Conditional corollary of the canonical open conjecture `Matroid.WastefulHindranceConjecture`
-(`PaperLib.Combinatorics.InfiniteMatroid.Hindrance`, corresponding to `arXiv:2410.19583v1`,
+(`PaperLib.Combinatorics.InfiniteMatroid.Hindrance`, corresponding to `arXiv:2410.19583v2`,
 Section 4, lines 778–788): assuming `Matroid.WastefulHindranceConjecture.{u}`, any finitary
 matroids `M, N : Matroid α` (`α : Type u`) on a common ground set `M.E = N.E` admitting a common
 independent set `I` with `(M.contract I).cRank < (N.contract I).cRank` satisfy

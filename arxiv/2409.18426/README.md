@@ -1,10 +1,12 @@
 # Dual Cone Gradient Descent for Training Physics-Informed Neural Networks
 
-Lean 4 formalization of Youngsik Hwang and Dong-Young Lim, *Dual Cone Gradient Descent for Training Physics-Informed Neural Networks* (`arXiv:2409.18426v1`), anchored to the compiled LaTeX source `main_neurips.tex`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Youngsik Hwang and Dong-Young Lim, *Dual Cone Gradient Descent for Training Physics-Informed Neural Networks* (`arXiv:2409.18426v2`), anchored to the compiled LaTeX source `main_neurips.tex`.
 
 ## Formalization Notes
 
-All citations below refer to the compiled LaTeX source `main_neurips.tex` (`arXiv:2409.18426v1`). Every item is backed by compiling Lean counterexamples on canonical inner product spaces (`EuclideanSpace ℝ (Fin 2)` and general `E`) in [DualCone.lean](Papers/arxiv_2409_18426/DualCone.lean), [Unification.lean](Papers/arxiv_2409_18426/Unification.lean), [Convergence.lean](Papers/arxiv_2409_18426/Convergence.lean), and [Witnesses.lean](Papers/arxiv_2409_18426/Witnesses.lean), together with its repaired formal statement.
+All citations below refer to the compiled LaTeX source `main_neurips.tex` (`arXiv:2409.18426v2`). Every item is backed by compiling Lean counterexamples on canonical inner product spaces (`EuclideanSpace ℝ (Fin 2)` and general `E`) in [DualCone.lean](Papers/arxiv_2409_18426/DualCone.lean), [Unification.lean](Papers/arxiv_2409_18426/Unification.lean), [Convergence.lean](Papers/arxiv_2409_18426/Convergence.lean), and [Witnesses.lean](Papers/arxiv_2409_18426/Witnesses.lean), together with its repaired formal statement.
 
 ---
 
@@ -74,7 +76,7 @@ All citations below refer to the compiled LaTeX source `main_neurips.tex` (`arXi
 - **Title**: *Dual Cone Gradient Descent for Training Physics-Informed Neural Networks*
 - **Author(s)**: Youngsik Hwang, Dong-Young Lim
 - **Copyright**: Copyright © 2024 Youngsik Hwang, Dong-Young Lim (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2409.18426 (`arXiv:2409.18426v1`); arXiv cs.LG (2024)
+- **Source**: https://arxiv.org/abs/2409.18426 (`arXiv:2409.18426v2`); arXiv cs.LG (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -87,7 +89,7 @@ All citations below refer to the compiled LaTeX source `main_neurips.tex` (`arXi
 
 ## Source Mapping
 
-| Source Location (`arXiv:2409.18426v1`) | Description | Lean Declarations | Module |
+| Source Location (`arXiv:2409.18426v2`) | Description | Lean Declarations | Module |
 |:--- |:--- |:--- |:--- |
 | Sec. 2 (Eqs. (1)–(2)) | Empirical PINN MSE losses and gradient sum | `pinnMeanSqLoss`, `pinnTotalLoss`, `gradient_pinnMeanSqLoss`, `gradient_pinnTotalLoss_unit` | `DualCone.lean` |
 | Sec. 3 | Conflicting gradients and angle characterization | `AreConflicting`, `areConflicting_iff_pi_div_two_lt_angle` | `DualCone.lean` |

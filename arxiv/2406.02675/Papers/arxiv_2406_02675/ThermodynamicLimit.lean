@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Masataka Watanabe, "On perturbation around
-   closed exclusion processes", arXiv:2406.02675 (v1), https://arxiv.org/abs/2406.02675v1, DOI:
+   closed exclusion processes", arXiv:2406.02675 (v3), https://arxiv.org/abs/2406.02675v3, DOI:
    https://doi.org/10.21468/SciPostPhys.17.3.092. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -13,7 +13,7 @@ module
 public import Papers.arxiv_2406_02675.KinkLocalization
 
 /-!
-# Bulk Density Thermodynamic Limit of the Open ASEP-LK (`arXiv:2406.02675v1`, Section 4.2)
+# Bulk Density Thermodynamic Limit of the Open ASEP-LK (`arXiv:2406.02675v3`, Section 4.2)
 
 Genuine thermodynamic-limit convergence of the cumulative sector-weight tail ratio (Section 4.2,
 eq. (4.25)) and of the leading-order stationary single-site particle number density

@@ -79,18 +79,17 @@ directed-network flow carriers (`TauCeti.Assignment`, `TauCeti.Flow`, `TauCeti.a
 ## Source correspondence
 
 - `main.tex` (`arXiv:2409.08385v1`):
-  - Section 7 (`\label{sec:example}`, `(23)` `\eqref{state-prob-fn}`): `contestSuccessProb`,
+  - Section 7 (`main.tex:578–591`, `(23)` at `main.tex:582–591`): `contestSuccessProb`,
     `contestStateProb`, `contestStateProb_nonneg`, `contestStateProb_sum_eq_one`,
     `contestSuccessProb_binary_cases`.
-  - Section 8.1:
-    - `(24)` `\eqref{mod:max-flow-recourse}`: `scaledCap`, `maxFlowRecourse`,
+  - Section 8.1 (`main.tex:675–749`):
+    - `(24)` (`main.tex:679–685`): `scaledCap`, `maxFlowRecourse`,
       `maxFlowRecourse_eq_minCut`, `concaveOn_maxFlowRecourse`.
-    - `(26)`–`(27)` `\eqref{mod:pen-based-max-flow-recourse}`,
-      `\eqref{mod:mean-pen-based-max-flow-recourse}`: `penalizedMaxFlowRecourse`,
+    - `(26)`–`(27)` (`main.tex:712–726`): `penalizedMaxFlowRecourse`,
       `convexOn_penalizedMaxFlowRecourse`,
       `maxFlowRecourse_le_penalizedMaxFlowRecourse_of_binary`,
       `penalizedMaxFlowRecourse_eq_maxFlowRecourse_of_binary`.
-    - `(28)`–`(29)` `\eqref{mod:max-prob-epi}`, `\eqref{mod:epi-defender-benders-example}`:
+    - `(28)`–`(29)` (`main.tex:730–748`):
       `MaxFlowDualFeasible`, `maxFlowDual_weak_duality`, `treeMaxFlowAttackerFeasible`,
       `treeMaxFlowAttackerFeasible.expectedMaxFlow_ge`, `treeMaxFlowDefenderFeasible`,
       `MaxFlowStandardDualFeasible`, `maxFlowStandardDual_weak_duality`,
@@ -104,7 +103,7 @@ See `README.md#formalization-notes`, `Papers.arxiv_2409_08385.SeriesNetwork`, an
 `(28)`–`(29)`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2409_08385
 
@@ -116,7 +115,7 @@ open TauCeti Optimization
 section MaxFlowRecourse
 
 /-- Scaled arc capacity assignment `e ↦ cap e * ξ ⟨v, w, e⟩` on arrow family `Q`. -/
-def scaledCap {V : Type*} {Q : V → V → Type*}
+@[expose] def scaledCap {V : Type*} {Q : V → V → Type*}
     (cap : Assignment Q ℝ) (ξ : (Σ v w, Q v w) → ℝ) : Assignment Q ℝ :=
   fun v w e ↦ cap e * ξ ⟨v, w, e⟩
 
@@ -132,7 +131,7 @@ variable {V : Type*} {Q : V → V → Type*} [Fintype V] [∀ v w, Fintype (Q v 
 
 /-- Maximum `s`–`t` flow value on arrow family `Q` with nominal capacities `cap` under capacity
 multiplier vector `ξ : (Σ v w, Q v w) → ℝ`. -/
-noncomputable def maxFlowRecourse (cap : Assignment Q ℝ) (s t : V)
+@[expose] noncomputable def maxFlowRecourse (cap : Assignment Q ℝ) (s t : V)
     (ξ : (Σ v w, Q v w) → ℝ) : ℝ :=
   sSup ((fun f : Flow (scaledCap cap ξ) s t ↦ f.toBoundedFlow.val) '' Set.univ)
 
@@ -216,7 +215,7 @@ theorem concaveOn_maxFlowRecourse {cap : Assignment Q ℝ} (hcap : 0 ≤ cap)
 
 /-- Cormican–Morton–Wood penalized maximum-flow recourse
 `sup_{f : Flow cap s t} (f.toBoundedFlow.val - ∑ v w e, (1 - ξ ⟨v, w, e⟩) * f.toFun e)`. -/
-noncomputable def penalizedMaxFlowRecourse (cap : Assignment Q ℝ) (s t : V)
+@[expose] noncomputable def penalizedMaxFlowRecourse (cap : Assignment Q ℝ) (s t : V)
     (ξ : (Σ v w, Q v w) → ℝ) : ℝ :=
   sSup ((fun f : Flow cap s t ↦
     f.toBoundedFlow.val - ∑ v : V, ∑ w : V, ∑ e : Q v w, (1 - ξ ⟨v, w, e⟩) * f.toFun e) ''
@@ -424,7 +423,7 @@ theorem penalizedMaxFlowRecourse_eq_maxFlowRecourse_of_binary
 /-- Dual feasibility for `penalizedMaxFlowRecourse` with node potentials `α : V → ℝ` (`α s = 0`,
 `α t = 1`) and arc duals `β : Assignment Q ℝ` (`β ≥ 0`) at expected availability `ξbar`:
 `0 ≤ α v - α w + β e + (1 - ξbar ⟨v, w, e⟩)` for every arc `e : Q v w`. -/
-def MaxFlowDualFeasible (V : Type*) (Q : V → V → Type*) (s t : V)
+@[expose] def MaxFlowDualFeasible (V : Type*) (Q : V → V → Type*) (s t : V)
     (ξbar : (Σ v w, Q v w) → ℝ) (α : V → ℝ) (β : Assignment Q ℝ) : Prop :=
   α s = 0 ∧ α t = 1 ∧ (∀ v w (e : Q v w), 0 ≤ β e) ∧
     ∀ v w (e : Q v w), 0 ≤ α v - α w + β e + (1 - ξbar ⟨v, w, e⟩)
@@ -504,7 +503,7 @@ theorem maxFlowDual_weak_duality {cap : Assignment Q ℝ} (hcap : 0 ≤ cap)
 partition tree `T`: at each leaf `Δ`, `(α Δ, β Δ)` is dual-feasible for `penalizedMaxFlowRecourse`
 at `cellMean (p att) Δ`, `∑ cap * β Δ ≤ leafVal Δ`, and
 `PartTree.treeEpiEval (p att) leafVal T ≤ θ₀`. -/
-def treeMaxFlowAttackerFeasible {Att : Type*}
+@[expose] def treeMaxFlowAttackerFeasible {Att : Type*}
     (cap : Assignment Q ℝ) (s t : V) (Vset : Set Att)
     (p : Att → ((Σ v w, Q v w) → ℝ) → ℝ)
     (T : PartTree ((Σ v w, Q v w) → ℝ))
@@ -593,7 +592,7 @@ theorem treeMaxFlowAttackerFeasible.expectedMaxFlow_ge
 
 /-- Standard dual feasibility `(α, β)` for `maxFlowRecourse cap s t ξ`: `α s = 0`, `α t = 1`,
 `β ≥ 0`, and `α w - α v ≤ β e` on every directed arc `e : Q v w`. -/
-def MaxFlowStandardDualFeasible (V : Type*) (Q : V → V → Type*) (s t : V)
+@[expose] def MaxFlowStandardDualFeasible (V : Type*) (Q : V → V → Type*) (s t : V)
     (α : V → ℝ) (β : Assignment Q ℝ) : Prop :=
   α s = 0 ∧ α t = 1 ∧ (∀ v w (e : Q v w), 0 ≤ β e) ∧
     ∀ v w (e : Q v w), 0 ≤ α v - α w + β e
@@ -656,7 +655,7 @@ theorem maxFlowStandardDual_weak_duality {cap : Assignment Q ℝ} {ξ : (Σ v w,
 attacker plan family `Vfin`, each leaf cut `(αhat Δ att, βhat Δ att)` is standard max-flow dual
 feasible and `θ₀` is upper-bounded for each `att ∈ Vfin` by the recursive tree evaluation of
 scaled cut capacities `∑ u, ∑ w, ∑ e, scaledCap cap (cellMean (p x att) Δ) e * βhat Δ att e`. -/
-def treeMaxFlowDefenderFeasible {Def Att : Type*}
+@[expose] def treeMaxFlowDefenderFeasible {Def Att : Type*}
     (cap : Assignment Q ℝ) (s t : V) (Xset : Set Def)
     (p : Def → Att → ((Σ v w, Q v w) → ℝ) → ℝ)
     (T : PartTree ((Σ v w, Q v w) → ℝ)) (Vfin : Finset Att)
@@ -799,7 +798,7 @@ section ContestAndExamples
 
 /-- Contest success survival probability: `1` if `ℓ' = 0`, `0` if `ℓ = 0` and `ℓ' ≠ 0`, and
 `ℓ / (ℓ + ℓ')` otherwise. -/
-noncomputable def contestSuccessProb (ℓ ℓ' : ℝ) : ℝ :=
+@[expose] noncomputable def contestSuccessProb (ℓ ℓ' : ℝ) : ℝ :=
   if ℓ' = 0 then 1 else if ℓ = 0 then 0 else ℓ / (ℓ + ℓ')
 
 lemma contestSuccessProb_def (ℓ ℓ' : ℝ) :
@@ -810,7 +809,7 @@ lemma contestSuccessProb_def (ℓ ℓ' : ℝ) :
 
 /-- Binary component state probability for outcome `ω ∈ Fin 2` (`1` = available, `0` = failed)
 under defense level `ℓ` and attack level `ℓ'`. -/
-noncomputable def contestStateProb (ω : Fin 2) (ℓ ℓ' : ℝ) : ℝ :=
+@[expose] noncomputable def contestStateProb (ω : Fin 2) (ℓ ℓ' : ℝ) : ℝ :=
   if ω = 1 then contestSuccessProb ℓ ℓ' else 1 - contestSuccessProb ℓ ℓ'
 
 lemma contestStateProb_def (ω : Fin 2) (ℓ ℓ' : ℝ) :

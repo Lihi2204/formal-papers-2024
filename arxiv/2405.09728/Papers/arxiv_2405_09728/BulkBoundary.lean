@@ -6,8 +6,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: K. Monkman, J. Sirker, "Hidden zero modes
-   and topology of multiband non-Hermitian systems", arXiv:2405.09728 (v4),
-   https://arxiv.org/abs/2405.09728v4, DOI: https://doi.org/10.1103/PhysRevLett.134.056601.
+   and topology of multiband non-Hermitian systems", arXiv:2405.09728 (v3),
+   https://arxiv.org/abs/2405.09728v3, DOI: https://doi.org/10.1103/PhysRevLett.134.056601.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.Analysis.Fredholm.SelfAdjoint
 /-!
 # Bulk--Boundary Correspondence, K-Splitting, and SVD Hidden Zero Modes
 
-This module formalizes Sections 1--5 of Monkman and Sirker (`arXiv:2405.09728v4`):
+This module formalizes Sections 1--5 of Monkman and Sirker (`arXiv:2405.09728v3`):
 
 1. **Hermitian singular values, Bloch winding numbers, and real-spectrum triviality
    (Sections 1--2, L42, Eqs. 54--56, L58)**:
@@ -79,13 +79,13 @@ This module formalizes Sections 1--5 of Monkman and Sirker (`arXiv:2405.09728v4`
 
 ## Source correspondence
 
-Monkman and Sirker (`arXiv:2405.09728v4`, `hidden_arxiv_v4.tex`):
+Monkman and Sirker (`arXiv:2405.09728v3`, `hidden_arxiv_v4.tex`):
 Sections 1--5 (lines 42, 46--161), Eqs. (54)--(56), (64), (74), (79), (133), (138), (140), (142),
 (145)--(147), (154), and (159). All results are proved under standard Lean axioms.
 
 ## Formalization notes
 
-Line 76 (`hidden_arxiv_v4.tex:76`, `arXiv:2405.09728v4`) writes `\ker(H^\dagger) = \ker(H^T)` as
+Line 76 (`hidden_arxiv_v4.tex:76`, `arXiv:2405.09728v3`) writes `\ker(H^\dagger) = \ker(H^T)` as
 a subspace identity. This fails for non-real hopping coefficients
 (`ker_adjoint_ne_ker_transpose_counterexample`). Entrywise conjugation `vecHardyConj` yields an
 antilinear isometric isomorphism `ker(H†) ≃ₗᵢ⋆[ℂ] ker(H^T)` (and `ℝ`-linear isometric

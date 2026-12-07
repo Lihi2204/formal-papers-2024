@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jonathan M. Fraser, "On variants of the
-   Furstenberg set problem", arXiv:2409.03678v1, https://arxiv.org/abs/2409.03678v1, DOI:
+   Furstenberg set problem", arXiv:2409.03678v2, https://arxiv.org/abs/2409.03678v2, DOI:
    https://doi.org/10.1090/proc/17521. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,10 +13,10 @@ module
 public import Papers.arxiv_2409_03678.Defs
 
 /-!
-# Box-Dimension Lower Bounds for Furstenberg Sets (`arXiv:2409.03678v1`, Section 2)
+# Box-Dimension Lower Bounds for Furstenberg Sets (`arXiv:2409.03678v2`, Section 2)
 
 Formalizes Theorem 1.1 of Jonathan M. Fraser, *On variants of the
-Furstenberg set problem* (`arXiv:2409.03678v1`), establishing the sharp general lower bounds
+Furstenberg set problem* (`arXiv:2409.03678v2`), establishing the sharp general lower bounds
 $\overline{\dim}_{\mathrm{B}}(X) \ge \max\{s, t + 1 - d\}$ and
 $\underline{\dim}_{\mathrm{B}}(X) \ge \max\{s, t + 1 - d\}$ for bounded sets
 $X \subseteq \mathbb{R}^d$ ($d \ge 2$) meeting a nonempty collection of lines $\mathcal{L}$ of

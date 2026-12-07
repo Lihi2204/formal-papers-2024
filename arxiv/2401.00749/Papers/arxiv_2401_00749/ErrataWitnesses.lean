@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Victor Peña, Michael Jauch, "Properties of
    the generalized inverse Gaussian with applications to Monte Carlo simulation and distribution
-   function evaluation", arXiv:2401.00749 (v1), https://arxiv.org/abs/2401.00749. Original paper
+   function evaluation", arXiv:2401.00749 (v3), https://arxiv.org/abs/2401.00749. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.Probability.Distributions.InverseGaussian.Moments
 # Verified Source Discrepancy Counterexamples
 
 This module formalizes compiling genuine-carrier counterexamples and sharp repairs for five
-mathematical discrepancies verified in Peña and Jauch (`arXiv:2401.00749v1`), working under
+mathematical discrepancies verified in Peña and Jauch (`arXiv:2401.00749v3`), working under
 standard Lean axioms.
 
 ## Main declarations
@@ -55,7 +55,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-* `output.tex` (`arXiv:2401.00749v1`), Proposition 3
+* `output.tex` (`arXiv:2401.00749v3`), Proposition 3
   (lines 415--508), Algorithm 1 (line 611), Algorithm 3 (line 659), Appendix B.2
   (lines 747, 783; roadmap Section 3.2), and Appendix B.3 (lines 843--866; roadmap Section 4).
 -/

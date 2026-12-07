@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Linfeng Ye, Shayan Mohajer Hamidi, Renhao
    Tan, En-Hui Yang, "Bayes Conditional Distribution Estimation for Knowledge Distillation Based
-   on Conditional Mutual Information", arXiv:2401.08732 (v1), https://arxiv.org/abs/2401.08732v1.
+   on Conditional Mutual Information", arXiv:2401.08732 (v2), https://arxiv.org/abs/2401.08732v2.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ Population classification risk disintegration, Bayes optimality of the Bayes con
 probability distribution (BCPD) $P_X^*$, the Yang–Ye classification error-rate upper bound,
 unbiasedness of one-hot label vectors, empirical risk under dataset measures, maximum
 log-likelihood equivalence, knowledge distillation (KD) cross-entropy and KL decompositions, and
-zero-shot omitted-class target preservation for `arXiv:2401.08732v1`, formalized under standard
+zero-shot omitted-class target preservation for `arXiv:2401.08732v2`, formalized under standard
 Lean axioms.
 
 ## Main results
@@ -54,7 +54,7 @@ Lean axioms.
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2401.08732v1`):
+In `main.tex` (`arXiv:2401.08732v2`):
 * Section 3.2 (`\label{eq:risk}`, `main.tex:161-191`): population disintegration, BCPD
   optimality, Yang–Ye upper bound, one-hot unbiasedness, and `empDatasetMeasure`.
 * Section 3.3 (`\label{eq:LLloss}`, `main.tex:194-205`), Appendix A.6

@@ -12,9 +12,10 @@ module
 -/
 
 public import CslibFrontier.Probability.LocalitySensitiveHash.MinHash
+public import Mathlib.Analysis.Normed.Lp.PiLp
 public import Mathlib.Data.Fintype.Perm
-public import Papers.arxiv_2409_08519.LSH
 public import Papers.arxiv_2409_08519.MergeTree
+import Papers.arxiv_2409_08519.LSH
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Data.Finset.Card
@@ -1180,49 +1181,49 @@ def firstInOrder (π : List ℕ) (S : Finset ℕ) : Option ℕ :=
   π.find? fun x => x ∈ S
 
 /-- Permutation `π₁` of `{1, ..., 10}` (`main.tex:1017`). -/
-def appendixB_pi1 : List ℕ := [3, 2, 4, 1, 5, 6, 7, 8, 9, 10]
+def appendixBPi1 : List ℕ := [3, 2, 4, 1, 5, 6, 7, 8, 9, 10]
 
 /-- Permutation `π₂` of `{1, ..., 10}` (`main.tex:1020`). -/
-def appendixB_pi2 : List ℕ := [4, 5, 3, 6, 8, 9, 10, 2, 1, 7]
+def appendixBPi2 : List ℕ := [4, 5, 3, 6, 8, 9, 10, 2, 1, 7]
 
 /-- Permutation `π₃` of `{1, ..., 10}` (`main.tex:1023`). -/
-def appendixB_pi3 : List ℕ := [1, 3, 5, 2, 4, 7, 9, 6, 8, 10]
+def appendixBPi3 : List ℕ := [1, 3, 5, 2, 4, 7, 9, 6, 8, 10]
 
 /-- Permutation `π₄` of `{1, ..., 10}` (`main.tex:1026`). -/
-def appendixB_pi4 : List ℕ := [1, 4, 7, 6, 5, 3, 8, 2, 9, 10]
+def appendixBPi4 : List ℕ := [1, 4, 7, 6, 5, 3, 8, 2, 9, 10]
 
 /-- Input set `S₁ = {1, 2, 3}` (`{a, b, c}`, `main.tex:991`). -/
-def appendixB_S1 : Finset ℕ := {1, 2, 3}
+def appendixBS1 : Finset ℕ := {1, 2, 3}
 
 /-- Input set `S₂ = {2, 5}` (`{b, e}`, `main.tex:991`). -/
-def appendixB_S2 : Finset ℕ := {2, 5}
+def appendixBS2 : Finset ℕ := {2, 5}
 
 /-- Input set `S₃ = {1, 4, 5}` (`{d, e, a}`, `main.tex:991`). -/
-def appendixB_S3 : Finset ℕ := {1, 4, 5}
+def appendixBS3 : Finset ℕ := {1, 4, 5}
 
 /-- **Appendix B arithmetic slip witness (`main.tex:1055`)**: under `π₂ = [4,5,3,6,8,9,10,2,1,7]`
 and `S₃ = {1, 4, 5}`, the first element of `S₃` occurring in `π₂` is `4` (at position `1`), not
 `1` (at position `9`). -/
 theorem appendixB_h2_S3 :
-    firstInOrder appendixB_pi2 appendixB_S3 = some 4 ∧
-      firstInOrder appendixB_pi2 appendixB_S3 ≠ some 1 := by
+    firstInOrder appendixBPi2 appendixBS3 = some 4 ∧
+      firstInOrder appendixBPi2 appendixBS3 ≠ some 1 := by
   decide
 
 /-- All 12 exact Round-1 hashes of Appendix B (`main.tex:1054-1057`), confirming the other 11
 printed values verbatim and `h₂(S₃) = 4`. -/
 theorem appendixB_round1_exact :
-    firstInOrder appendixB_pi1 appendixB_S1 = some 3 ∧
-      firstInOrder appendixB_pi1 appendixB_S2 = some 2 ∧
-      firstInOrder appendixB_pi1 appendixB_S3 = some 4 ∧
-      firstInOrder appendixB_pi2 appendixB_S1 = some 3 ∧
-      firstInOrder appendixB_pi2 appendixB_S2 = some 5 ∧
-      firstInOrder appendixB_pi2 appendixB_S3 = some 4 ∧
-      firstInOrder appendixB_pi3 appendixB_S1 = some 1 ∧
-      firstInOrder appendixB_pi3 appendixB_S2 = some 5 ∧
-      firstInOrder appendixB_pi3 appendixB_S3 = some 1 ∧
-      firstInOrder appendixB_pi4 appendixB_S1 = some 1 ∧
-      firstInOrder appendixB_pi4 appendixB_S2 = some 5 ∧
-      firstInOrder appendixB_pi4 appendixB_S3 = some 1 := by
+    firstInOrder appendixBPi1 appendixBS1 = some 3 ∧
+      firstInOrder appendixBPi1 appendixBS2 = some 2 ∧
+      firstInOrder appendixBPi1 appendixBS3 = some 4 ∧
+      firstInOrder appendixBPi2 appendixBS1 = some 3 ∧
+      firstInOrder appendixBPi2 appendixBS2 = some 5 ∧
+      firstInOrder appendixBPi2 appendixBS3 = some 4 ∧
+      firstInOrder appendixBPi3 appendixBS1 = some 1 ∧
+      firstInOrder appendixBPi3 appendixBS2 = some 5 ∧
+      firstInOrder appendixBPi3 appendixBS3 = some 1 ∧
+      firstInOrder appendixBPi4 appendixBS1 = some 1 ∧
+      firstInOrder appendixBPi4 appendixBS2 = some 5 ∧
+      firstInOrder appendixBPi4 appendixBS3 = some 1 := by
   decide
 
 /-- Verification of Round 2 on the printed reorganized sets `S₄ = {3,2,4}`, `S₅ = {3,5,1}`,
@@ -1233,7 +1234,7 @@ theorem appendixB_printed_round2 :
     let S5_printed : Finset ℕ := {3, 5, 1}
     let S6 : Finset ℕ := {1, 5}
     let S7 : Finset ℕ := {1, 5}
-    let pis := [appendixB_pi1, appendixB_pi2, appendixB_pi3, appendixB_pi4]
+    let pis := [appendixBPi1, appendixBPi2, appendixBPi3, appendixBPi4]
     ([S4, S5_printed, S6, S7].flatMap fun S =>
       pis.map fun π => (firstInOrder π S).getD 0) =
       [3, 4, 3, 4, 3, 5, 1, 1, 1, 5, 1, 1, 1, 5, 1, 1] := by
@@ -1242,8 +1243,8 @@ theorem appendixB_printed_round2 :
 /-- Corrected end-to-end 2-level RMH fingerprint for Appendix B using exact `h₂(S₃) = 4`
 (yielding `S₅ = {3, 5, 4}` and final signature `[3,4,3,4,3,4,3,4,1,5,1,1,1,5,1,1]`). -/
 theorem appendixB_corrected_fingerprint :
-    let pis := [appendixB_pi1, appendixB_pi2, appendixB_pi3, appendixB_pi4]
-    let inputs := [appendixB_S1, appendixB_S2, appendixB_S3]
+    let pis := [appendixBPi1, appendixBPi2, appendixBPi3, appendixBPi4]
+    let inputs := [appendixBS1, appendixBS2, appendixBS3]
     let reorg : List (Finset ℕ) :=
       pis.map fun π => (inputs.map fun S => (firstInOrder π S).getD 0).toFinset
     (reorg.flatMap fun S => pis.map fun π => (firstInOrder π S).getD 0) =

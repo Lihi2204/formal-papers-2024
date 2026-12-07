@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christopher L. Baldwin, "Sub-ballistic
-   operator growth in spin chains with heavy-tailed random fields", arXiv:2409.17242 (v1),
+   operator growth in spin chains with heavy-tailed random fields", arXiv:2409.17242 (v2),
    https://arxiv.org/abs/2409.17242, DOI: https://doi.org/10.1103/PhysRevB.111.184204. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,7 +20,7 @@ public import Mathlib.Analysis.InnerProductSpace.Spectrum
 This module introduces the spectral eigenbasis, real eigenvalues, and orthogonal rank-1
 eigenprojectors of self-adjoint single-site operators on `LocalSpace d`, together with the
 time-dependent nearest-neighbor disordered spin-chain structure `DisorderedSpinChain N d` from
-Baldwin (`arXiv:2409.17242v1`, Sec. II.A & Sec. III), its forgetful coercion to
+Baldwin (`arXiv:2409.17242v2`, Sec. II.A & Sec. III), its forgetful coercion to
 `NearestNeighborChain N d`, and its horizon-$T$ time-reversal operation.
 
 ## Main declarations
@@ -53,7 +53,7 @@ Baldwin (`arXiv:2409.17242v1`, Sec. II.A & Sec. III), its forgetful coercion to
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2409.17242v1`):
+- `main.tex` (`arXiv:2409.17242v2`):
   - Sec. II.A (`\label{eq:general_Hamiltonian_form}`–`\label{eq:local_norm_bound}`) and Sec. III
     (`\label{eq:local_term_gap_bound}`): `DisorderedSpinChain`, `localEigval`, `localEigproj`.
   - Sec. II.B (`\label{eq:basis_operators_definition}`,

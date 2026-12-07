@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maciej Blaszak, Krzysztof Marciniak,
-   "Algebraic curves as a source of separable multi-Hamiltonian systems", arXiv:2401.04673 (v1),
+   "Algebraic curves as a source of separable multi-Hamiltonian systems", arXiv:2401.04673 (v2),
    https://arxiv.org/abs/2401.04673, DOI: https://doi.org/10.46298/ocnmp.12861. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,7 +23,7 @@ import Mathlib.Tactic.FieldSimp
 # Liouville Integrability and Separability from Planar Algebraic Curves
 
 Under standard Lean axioms, this module formalizes Section 2 of Błaszak–Marciniak
-(`arXiv:2401.04673v1`), constructing $n$-dimensional Liouville integrable and separable
+(`arXiv:2401.04673v2`), constructing $n$-dimensional Liouville integrable and separable
 Hamiltonian systems from $n$-parameter planar algebraic curves on $2n$-dimensional product
 Poisson phase spaces (`Fin (n + n) → ℝ`), analyzing additive Hamilton–Jacobi separation, and
 deriving Benenti–Stäckel systems together with their companion recursion operator.

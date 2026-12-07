@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniele Lotito, Miriam Aquaro, Chiara
    Marullo, "Learning in Associative Networks through Pavlovian Dynamics", arXiv:2405.03823
-   (v1), https://arxiv.org/abs/2405.03823. Original paper copyright (c) 2024 the author(s),
+   (v3), https://arxiv.org/abs/2405.03823. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -25,7 +25,7 @@ import TauCeti.Analysis.SpecialFunctions.Hyperbolic
 
 Formalization of Section `\ref{sec:prob}` (*Characterization of the steady state*) of
 Lotito–Aquaro–Marullo, *Learning in Associative Networks through Pavlovian Dynamics*
-(`arXiv:2405.03823v1`), covering the stochastic synaptic trajectory, expectation and variance
+(`arXiv:2405.03823v3`), covering the stochastic synaptic trajectory, expectation and variance
 recurrences, derived independence from `iIndepFun`, steady-state mean and variance limits,
 small-`\varepsilon` expansion, normalized Frobenius fluctuation norm, and a canonical
 `Measure.infinitePi` non-uniform witness.
@@ -47,7 +47,7 @@ small-`\varepsilon` expansion, normalized Frobenius fluctuation norm, and a cano
   `map_eval_canonicalPatternMeasure`, `exists_nonuniform_steadyState_witness`.
 
 ## Source correspondence
-In `Arxiv-NEURCOMP-D-24-00105-Source.tex` (`arXiv:2405.03823v1`,
+In `Arxiv-NEURCOMP-D-24-00105-Source.tex` (`arXiv:2405.03823v3`,
 Section `\ref{sec:prob}`, lines 341–447; `eq:gen_Hebb_matrix_element`, `eq:vj`,
 `eq:var_esplicit`, `eq:var_implicit`, `eq:variance_taylor`, `eq:matrixelement_variance`,
 `eq:frob_distance`).

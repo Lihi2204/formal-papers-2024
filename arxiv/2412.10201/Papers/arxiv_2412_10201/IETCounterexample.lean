@@ -18,25 +18,25 @@ import Mathlib.NumberTheory.Real.Irrational
 /-!
 # Pairwise-Independent 3-IET Subshift Counterexample
 
-This module formalizes the explicit counterexample for Example `\ref{exampleIET}` of
+This module formalizes the explicit counterexample for Example 4.2 of
 `main.tex` (`arXiv:2412.10201v1`) when `{a, b}` is linearly
 independent over `ℚ` while `{1, a, b}` is rationally dependent: at `a = √2 / 4` and `b = 1 / 2`,
 the 3-interval exchange coding subshift `ietSubshift` admits distinct doubly-asymptotic points.
 
 ## Main declarations
 
-- `Papers.«arxiv-2412.10201».exists_doublyAsymptotic_ietSubshift_of_pair_indep`:
+- `Papers.arxiv_2412_10201.exists_doublyAsymptotic_ietSubshift_of_pair_indep`:
   for `a = √2 / 4` and `b = 1 / 2`, `{a, b}` is linearly independent over `ℚ`, yet `ietSubshift`
   admits a distinct doubly-asymptotic pair.
 
 ## Source correspondence
 
-- `main.tex`, `\label{exampleIET}` (line 726):
+- `main.tex`, Example 4.2 (line 726):
   counterexample showing why `1` cannot be omitted from the rational-independence condition on
   `{1, a, b}`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2412_10201
 

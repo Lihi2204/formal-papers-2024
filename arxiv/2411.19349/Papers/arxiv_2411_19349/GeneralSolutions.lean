@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrei D. Polyanin, Nikolay A. Kudryashov,
    "Exact solutions and reductions of nonlinear Schr\"odinger equations with delay",
-   arXiv:2411.19349 (v1), https://arxiv.org/abs/2411.19349v1. Original paper copyright (c) 2024
+   arXiv:2411.19349 (v2), https://arxiv.org/abs/2411.19349v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 /-!
 # General Exact Solutions and Reductions of Nonlinear Schrödinger Equations with Delay
 
-Formalizes Sections 3.1, 3.2, and 3.3 (including Remarks 3 and 4) of `arXiv:2411.19349v1`:
+Formalizes Sections 3.1, 3.2, and 3.3 (including Remarks 3 and 4) of `arXiv:2411.19349v2`:
 1. Constant-amplitude traveling waves `u(x, t) = C₁ exp(i (C₂ x + C₃ + (F(C₁, C₁) - k C₂²) t))`.
 2. Time-periodic solutions `r = r₀(x)`, `φ = C₁ t + θ(x)`, angular momentum first integral
    `r₀² θ_x = C₂`, autonomous radial ODE, energy first integral, and implicit quadrature.
@@ -45,7 +45,7 @@ Formalizes Sections 3.1, 3.2, and 3.3 (including Remarks 3 and 4) of `arXiv:2411
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2411.19349v1`), Section 3.1 (`\label{eq05ab}`,
+- `main.tex` (`arXiv:2411.19349v2`), Section 3.1 (`\label{eq05ab}`,
   lines 397–410), Section 3.2 (`\label{eq05}`–`\label{eq08**}`, Remark 3, lines 411–456), and
   Section 3.3 (`\label{eq09}`–`\label{eq12}`, Remark 4, lines 457–504).
 

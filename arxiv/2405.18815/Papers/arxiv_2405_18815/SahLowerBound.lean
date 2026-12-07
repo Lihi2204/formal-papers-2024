@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dev Chheda, Ram Goel, Eddie Qiao, "Number
    of Independent Sets in Regular and Irregular Graphs: A 31 Year Journey", arXiv:2405.18815
-   (v1), https://arxiv.org/abs/2405.18815. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2405.18815. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -17,7 +17,7 @@ public import Papers.arxiv_2405_18815.SahAnalytic
 # Sah–Sawhney–Stoner–Zhao Lower Bounds for $P_G(\lambda)$ and $i(G)$
 
 Formalizes the general vertex-degree lower bound on the hard-core partition function
-$P_G(\lambda)$ and its unweighted specialization $i(G)$ in `arXiv:2405.18815v1`, together with
+$P_G(\lambda)$ and its unweighted specialization $i(G)$ in `arXiv:2405.18815v2`, together with
 full equality characterization: equality holds if and only if $G$ is a disjoint union of cliques.
 
 ## Main declarations

@@ -1,14 +1,16 @@
-# Zeros and $S$-Units in Sums of Terms of Recurrence Sequences in Function Fields (`arXiv:2408.09448v1`)
+# Zeros and $S$-Units in Sums of Terms of Recurrence Sequences in Function Fields (`arXiv:2408.09448v2`)
 
-Lean 4 formalization of Darsana N and S. S. Rout, *"Zeros and $S$-units in sums of terms of recurrence sequences in function fields"*, `arXiv:2408.09448v1`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Darsana N and S. S. Rout, *"Zeros and $S$-units in sums of terms of recurrence sequences in function fields"*, `arXiv:2408.09448v2`.
 
 ## Formalization Notes
 
-All references below correspond to the compiled LaTeX source `main.tex` of `arXiv:2408.09448v1`.
+All references below correspond to the compiled LaTeX source `main.tex` of `arXiv:2408.09448v2`.
 
 ### 1. Theorem 2.2 (`main.tex` lines 157–179) and Subsection 5.1 (`main.tex` line 472): Omitted One-Constant-Index Family in Necessity Direction
 
-- **Source location**: Section 2, Theorem 2.2 (`main.tex` lines 157–179) and Section 5, Subsection 5.1 (`main.tex` lines 461–472, `arXiv:2408.09448v1`).
+- **Source location**: Section 2, Theorem 2.2 (`main.tex` lines 157–179) and Section 5, Subsection 5.1 (`main.tex` lines 461–472, `arXiv:2408.09448v2`).
 - **Note**: Theorem 2.2 states that if $U_n + V_m + W_\ell = 0$ (Eq. (10)) has solutions $(n, m, \ell) \in \mathbb{N}^3$ satisfying $a_i \alpha_i^n + b_j \beta_j^m + c_k \gamma_k^\ell \neq 0$ (Eq. (11)) with unbounded $\max(n, m, \ell)$, then either Eq. (13) or Eq. (14) holds with $1 \le t_1 \le d_1$, $1 \le t_2 \le d_2$, and $1 \le t_3 \le d_3$. However, when one recurrence vanishes at a fixed index (for instance $W_{\ell_0} = 0$ when $d_3 \ge 3$) and $U_n + V_m = 0$ along an infinite arithmetic progression, Eq. (10) and Eq. (11) can hold for all sufficiently large $t$ even when the characteristic roots of $W$ are multiplicatively independent from those of $U$ and $V$, so no nonempty subset of $W$ cancels against a nonempty subset of $U$ or $V$.
 - **Lean counterexample**: `Papers.arxiv_2408_09448.erratum1_omitted_constant_index_family` in `Papers/arxiv-2408.09448/Counterexamples.lean`, taking over $\mathbb{C}(x)$ ($d_1 = 2, d_2 = 2, d_3 = 3$):
   $$U_n = (x - 1)^n + (x - 2)^n, \quad V_m = -(x - 1)^m - (x - 2)^m, \quad W_\ell = (x - 3)^\ell + (x - 4)^\ell - 2(x - 5)^\ell,$$
@@ -17,7 +19,7 @@ All references below correspond to the compiled LaTeX source `main.tex` of `arXi
 
 ### 2. Theorem 2.2 (`main.tex` lines 172–178) and Propositions 5.2–5.3 (`main.tex` lines 329–331, 376–378): Uncoupled Arithmetic Progressions in Sufficiency Direction
 
-- **Source location**: Section 2, Theorem 2.2 (Eq. (13), Eq. (14), `main.tex` lines 172–178) and Section 5, Propositions 5.2 and 5.3 (`main.tex` lines 329–331, 376–378, `arXiv:2408.09448v1`).
+- **Source location**: Section 2, Theorem 2.2 (Eq. (13), Eq. (14), `main.tex` lines 172–178) and Section 5, Propositions 5.2 and 5.3 (`main.tex` lines 329–331, 376–378, `arXiv:2408.09448v2`).
 - **Note**: Equations (13) and (14) index the blocks $U^{(1)}$ and $U^{(2)}$ (and likewise $V^{(1)}, V^{(2)}$ and $W^{(1)}, W^{(2)}$) by separate linear forms in $m$ and $\ell$ without requiring the index progressions for blocks of the same recurrence to agree or requiring positive step sizes. When those progressions have disjoint images in $\mathbb{N}$, Eq. (13) or Eq. (14) can hold identically for all $(m, \ell) \in \mathbb{N}^2$ even when $U_n + V_m + W_\ell = 0$ has no solutions in $\mathbb{N}^3$.
 - **Lean counterexample**: `Papers.arxiv_2408_09448.erratum2_uncoupled_progression_no_solutions` in `Papers/arxiv-2408.09448/Counterexamples.lean`, taking over $\mathbb{C}(x)$ ($d_1 = d_2 = d_3 = 2$, satisfying $d_1 \ge d_2 \ge d_3$ and $d_1 < d_2 + d_3$):
   $$U_n = (x - 1)^n + (x - 2)^n, \quad V_m = -(x - 1)^{2m} + 2(x - 3)^{2m}, \quad W_\ell = -(x - 2)^{2\ell+1} - 2(x - 3)^{2\ell},$$
@@ -26,35 +28,35 @@ All references below correspond to the compiled LaTeX source `main.tex` of `arXi
 
 ### 3. Proposition 5.3 (`main.tex` lines 416–437): Third-Block Summation Range
 
-- **Source location**: Section 5, proof of Proposition 5.3 (`main.tex` lines 416–437, `arXiv:2408.09448v1`).
+- **Source location**: Section 5, proof of Proposition 5.3 (`main.tex` lines 416–437, `arXiv:2408.09448v2`).
 - **Note**: Lines 416–437 index the third paired block over $d_1 + 1 \le u \le (d_2 + d_3 - d_1)/2$. Under the ordering $d_1 \ge d_2 \ge d_3$ (`main.tex` line 473) and $d_1 < d_2 + d_3$, exact integer arithmetic gives $d_2 + d_3 - d_1 \le d_1 < 2(d_1 + 1)$, so $(d_2 + d_3 - d_1)/2 < d_1 + 1$ and that summation interval is empty (the intended third-block cardinality is $(d_2 + d_3 - d_1)/2$, corresponding after root relabeling to $t + 1 \le u \le d_2$). More generally, without prior relabeling, the blocks require arbitrary subset partitions of the characteristic roots rather than fixed prefix/suffix index slices.
 - **Lean counterexample**: `Papers.arxiv_2408_09448.erratum3_prop53_index_range_counterexample` in `Papers/arxiv-2408.09448/Counterexamples.lean` (proving the integer inequality for all $d_1 \ge d_2 \ge d_3$ with $d_1 < d_2 + d_3$ and instantiating concrete order-$2$ non-degenerate recurrences over $\mathbb{C}(x)$).
 - **Formalized statement**: `ThreeRecurrenceMatching`, `proposition3_twoTerm_lt_add_of_lt`, and `proposition3_twoTerm_lt_add` in `Papers/arxiv-2408.09448/ThreeRecurrencePartition.lean`.
 
 ### 4. Lemma 5.1 (`main.tex` lines 318–322): Step-Sign Condition over $\mathbb{N}^2$
 
-- **Source location**: Section 5, Lemma 5.1 (`main.tex` lines 318–322, `arXiv:2408.09448v1`).
+- **Source location**: Section 5, Lemma 5.1 (`main.tex` lines 318–322, `arXiv:2408.09448v2`).
 - **Note**: Lemma 5.1 restricts solutions to $(n, m) \in \mathbb{N}^2$ and states that $\max(n, m) \le C$ unless there exist integers $n_0, m_0, r, s$ with $rs \neq 0$ matching $(a_i \alpha_i^{n_0}, \alpha_i^r)$ with $(b_i \beta_i^{m_0}, \beta_i^s)$, adding *"In this case, we have infinitely many solutions."* While $rs \neq 0$ yields infinitely many solutions in $\mathbb{Z}^2$, over $\mathbb{N}^2$ opposite-sign steps ($rs < 0$) yield only finitely many solutions in $\mathbb{N}^2$; infinitely many solutions in $\mathbb{N}^2$ require $r$ and $s$ to have the same sign (equivalently $r > 0$ and $s > 0$ with $n_0, m_0 \in \mathbb{N}$).
 - **Lean counterexample**: `Papers.arxiv_2408_09448.erratum4_lemma51_negative_step_counterexample` in `Papers/arxiv-2408.09448/Counterexamples.lean`, taking $U_n = (x - 1)^n + (x - 2)^n$ and $V_m = (x - 1)^{-m} + (x - 2)^{-m}$ over $\mathbb{C}(x)$, which satisfy all hypotheses of Lemma 5.1 and the matching relation with $(n_0, m_0, r, s) = (0, 0, 1, -1)$ ($rs = -1 \neq 0$), yet $U_n = V_m$ has only the single solution $(0, 0)$ in $\mathbb{N}^2$.
 - **Formalized statement**: `fuchs_petho_two_recurrence_eq` and `infinite_solutions_two_recurrence_iff` in `Papers/arxiv-2408.09448/TwoRecurrence.lean`, requiring $0 < r$ and $0 < s$.
 
 ### 5. Remark 2.3 (`main.tex` line 182): Sign Typo in $V_m$
 
-- **Source location**: Section 2, Remark 2.3 (`main.tex` lines 182–187, `arXiv:2408.09448v1`).
+- **Source location**: Section 2, Remark 2.3 (`main.tex` lines 182–187, `arXiv:2408.09448v2`).
 - **Note**: Line 182 defines $V_m = (x - t)^m + 2(x - 2t)^m$ alongside $U_n = (x - t)^n + (x - 2t)^n$ and $W_\ell = (x - 2t)^\ell - 2(x - t)^\ell$, whereas line 186 writes $(x - 2t)^n - 2(x - 2t)^n + (x - 2t)^n = 0$. With $+2(x - 2t)^m$ on line 182, the diagonal sum is $U_n + V_n + W_n = 4(x - 2t)^n \neq 0$ for every $n \in \mathbb{N}$.
 - **Lean counterexample**: `Papers.arxiv_2408_09448.erratum5_remark23_sign_typo` in `Papers/arxiv-2408.09448/Counterexamples.lean` ($t = 1$ over $\mathbb{C}(x)$).
 - **Formalized statement**: `remark2_3_threeTerm_cancellation_example` in `Papers/arxiv-2408.09448/Theorem2.lean` (with $V_m = (x - t)^m - 2(x - 2t)^m$).
 
 ### 6. Remark 5.5 (`main.tex` lines 501–509): Equal-Step Progression Derivation
 
-- **Source location**: Section 5, Remark 5.5 (`main.tex` lines 501–509, `arXiv:2408.09448v1`).
+- **Source location**: Section 5, Remark 5.5 (`main.tex` lines 501–509, `arXiv:2408.09448v2`).
 - **Note**: From pairwise multiplicative dependence $\alpha_i^{s_i} = \beta_i^{r_i}$ and $\alpha_i^{t_i} = \gamma_i^{k_i}$ with $r_i < s_i$ and $t_i < k_i$, lines 502–504 write $(\beta_i / \alpha_i)^{r_i} = (\gamma_i / \alpha_i)^{t_i} = 1$ and deduce an equal-step solution family $(n_0 + h u, m_0 + h u, \ell_0 + h u)$. In fact $\alpha_i^{s_i} = \beta_i^{r_i}$ gives $(\beta_i / \alpha_i)^{r_i} = \alpha_i^{s_i - r_i}$, which for $\alpha_i \notin k^*$ and $r_i < s_i$ is never $1$; an infinite progression requires scaled steps $(n_0 + p u, m_0 + q u, \ell_0 + w u)$ satisfying $\beta_i^q = \alpha_i^p$ and $\gamma_i^w = \alpha_i^p$ uniformly across $1 \le i \le d$.
 - **Lean counterexample**: `Papers.arxiv_2408_09448.erratum6_remark55_step_derivation` in `Papers/arxiv-2408.09448/Counterexamples.lean`, taking the order-$2$ non-degenerate recurrences $U_n = (x - 1)^{2n} + (x - 2)^{2n}$, $V_m = (x - 1)^{4m} + (x - 2)^{4m}$, and $W_\ell = -2(x - 1)^\ell - 2(x - 2)^\ell$ over $\mathbb{C}(x)$, which vanish termwise at $(0, 0, 0)$ and satisfy $\alpha_i^2 = \beta_i^1$ and $\alpha_i^1 = \gamma_i^2$ ($1 < 2$), while $U_h + V_h + W_h \neq 0$ for every $h > 0$ (and $U_{2u} + V_u + W_{4u} = 0$ for every $u \in \mathbb{N}$).
 - **Formalized statement**: `remark5_mulDep_equal_step_family` (when $(\beta_i / \alpha_i)^{r_i} = (\gamma_i / \alpha_i)^{t_i} = 1$) and `remark5_mulDep_scaled_step_family` (general synchronized steps $\beta_i^q = \alpha_i^p$, $\gamma_i^w = \alpha_i^p$) in `Papers/arxiv-2408.09448/Theorem2.lean`.
 
 ### 7. Lemma 3.1(b),(f) (`main.tex` lines 198, 204, 208): Zero-Sum and Zero-Evaluation Cases under $\mathcal{H}(0) = \infty$
 
-- **Source location**: Section 3, line 198 and Lemma 3.1(b),(f) (`main.tex` lines 204, 208, `arXiv:2408.09448v1`).
+- **Source location**: Section 3, line 198 and Lemma 3.1(b),(f) (`main.tex` lines 204, 208, `arXiv:2408.09448v2`).
 - **Note**: Line 198 explicitly defines $\mathcal{H}(0) = \infty$. Under that convention, for $f, g \in L^*$, the upper bound $\mathcal{H}(f + g) \le \mathcal{H}(f) + \mathcal{H}(g)$ in Lemma 3.1(b) fails when $g = -f$ ($\mathcal{H}(0) = \infty > 2\mathcal{H}(f)$), and the identity $\mathcal{H}(P(f)) = \deg P \cdot \mathcal{H}(f)$ in Lemma 3.1(f) fails when $f \in k^*$ is a root of $P \in k[T] \setminus \{0\}$ ($\mathcal{H}(0) = \infty \neq \deg P \cdot 0$); when $f \notin k$ and $k$ is algebraically closed, $P(f) \neq 0$ holds automatically.
 - **Lean counterexample**: `Papers.arxiv_2408_09448.erratum7_lemma31_zero_value_counterexample` in `Papers/arxiv-2408.09448/Counterexamples.lean` (taking $f = x - 1, g = -(x - 1) \in \mathbb{C}(x)^*$ for (b), and $f = 1 \in \mathbb{C}(x)^*, P(T) = T - 1$ for (f)).
 - **Formalized statement**: `height_add_le` (assuming $f + g \neq 0$), `height_poly_aeval` (assuming $P(f) \neq 0$), and `height_poly_aeval_of_notMem_range` (proving $P(f) \neq 0$ and the height identity whenever $f \notin k$) in `Papers/arxiv-2408.09448/Preliminaries.lean`.
@@ -64,7 +66,7 @@ All references below correspond to the compiled LaTeX source `main.tex` of `arXi
 - **Title**: *Zeros and $S$-units in sums of terms of recurrence sequences in function fields*
 - **Author(s)**: Darsana N, S. S. Rout
 - **Copyright**: Copyright © 2024 Darsana N, S. S. Rout (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2408.09448 (`arXiv:2408.09448v1`); arXiv math.NT (2024)
+- **Source**: https://arxiv.org/abs/2408.09448 (`arXiv:2408.09448v2`); arXiv math.NT (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -76,7 +78,7 @@ All references below correspond to the compiled LaTeX source `main.tex` of `arXi
   - Function fields, places, genus, principal/pole divisors, $S$-units, and global/extended heights use `TauCeti.IsFunctionField`, `TauCeti.Place`, `TauCeti.genus`, `TauCeti.Place.sUnits`, `TauCeti.Divisor.globalHeight`, and `TauCeti.Divisor.extGlobalHeight`, with Proposition 3.2 derived from `TauCeti.Divisor.brownawell_masser_isAlgClosed` (`PaperLib.FieldTheory.FunctionField.BrownawellMasser`).
   - Simple linear recurrences and Binet expansions use `LinearRecurrence` and `LinearRecurrence.binetSeq` (`PaperLib.Algebra.LinearRecurrence.BinetOperator`).
   - Following standard function-field conventions (as in Heintze [14]), multiplicative independence of algebraic functions in $L/k$ is modeled modulo the constant subgroup $k^*$ via `TauCeti.IsMulIndepModConstants` (`PaperLib.NumberTheory.FunctionField.ShiftedUnitGcd`).
-- **Amended statements**: Statement and proof-step discrepancies in Lemma 3.1, Lemma 5.1, Propositions 5.2–5.3, Theorem 2.2, Remark 2.3, and Remark 5.5 of `arXiv:2408.09448v1` are formalized in sharp amended form alongside compiling counterexamples over $\mathbb{C}(x)$ in `Papers/arxiv-2408.09448/Counterexamples.lean` (see `## Formalization Notes`).
+- **Amended statements**: Statement and proof-step discrepancies in Lemma 3.1, Lemma 5.1, Propositions 5.2–5.3, Theorem 2.2, Remark 2.3, and Remark 5.5 of `arXiv:2408.09448v2` are formalized in sharp amended form alongside compiling counterexamples over $\mathbb{C}(x)$ in `Papers/arxiv-2408.09448/Counterexamples.lean` (see `## Formalization Notes`).
 
 ## Module Structure
 
@@ -91,7 +93,7 @@ All references below correspond to the compiled LaTeX source `main.tex` of `arXi
 
 ## Source-to-Lean Correspondence
 
-| Compiled Source (`arXiv:2408.09448v1`) | Lean Declaration(s) | Module | Notes |
+| Compiled Source (`arXiv:2408.09448v2`) | Lean Declaration(s) | Module | Notes |
 | --- | --- | --- | --- |
 | Sec. 1, Eqs. (1)–(3) | `IsNonDegenerate`, `existsUnique_binetCoeff_of_simpleRecurrence`, `splittingField_isFunctionField` | `Preliminaries` | Distinct-root Binet expansion and splitting field |
 | Sec. 3, Eqs. (15)–(16) | `projectiveHeight`, `projectiveHeight_one_pair`, `projectiveHeight_smul` | `Preliminaries` | Projective height in `WithTop ℕ` agreeing with `extGlobalHeight` |

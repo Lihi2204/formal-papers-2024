@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dev Chheda, Ram Goel, Eddie Qiao, "Number
    of Independent Sets in Regular and Irregular Graphs: A 31 Year Journey", arXiv:2405.18815
-   (v1), https://arxiv.org/abs/2405.18815. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2405.18815. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -18,7 +18,7 @@ import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
 /-!
 # Shared Graph Carriers, Component Predicates, and Unbalanced $K_{a,b}$ Evaluations
 
-Core definitions and API for formalizing `arXiv:2405.18815v1` (*Number of Independent Sets in
+Core definitions and API for formalizing `arXiv:2405.18815v2` (*Number of Independent Sets in
 Regular and Irregular Graphs: A 31 Year Journey*, Chheda–Goel–Qiao 2024) on canonical
 `Mathlib.Combinatorics.SimpleGraph` and `PaperLib` carriers.
 

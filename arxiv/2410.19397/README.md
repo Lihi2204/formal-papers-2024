@@ -1,5 +1,7 @@
 # Formalization of *A collocation heat polynomials method for one-dimensional inverse Stefan problems* (`arXiv:2410.19397v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record minor typographical and notational discrepancies identified while formalizing Orazbek Narbek, Samat A. Kassabek, and Targyn Nauryz, *A collocation heat polynomials method for one-dimensional inverse Stefan problems* (`arXiv:2410.19397v1`, `Solution_of_the_inverse_Stefan_problems_by_HPM.tex`). All equation numbers below refer to the compiled equation numbers in the preprint PDF (Eqs. (1)–(2) in Section 1, Eqs. (3)–(8) in Section 2, Eq. (9) in Section 4, and Eq. (10) in Section 4.1).

@@ -27,8 +27,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Tubular Potential Existence for 1D Equilibria and Incompressible Modulation Blow-Up
 
-Formalization of Section 2.2.2 (`\label{Sect:proof}`, equations (23)–(27)) and Section 2.2.3
-(equations (28)–(33)) of Nickeler and Kraus, *Rings, shells, and arc structures around B[e]
+Formalization of Section 2.2.2 (equations (22)–(26)) and Section 2.2.3
+(equations (27)–(31)) of Nickeler and Kraus, *Rings, shells, and arc structures around B[e]
 supergiants: I. Classical tools of non-linear hydrodynamics* (`arXiv:2401.08416v1`).
 
 ## Main declarations
@@ -37,24 +37,28 @@ supergiants: I. Classical tools of non-linear hydrodynamics* (`arXiv:2401.08416v
   `hasDerivAt_tubularBump_zero`: smooth radial cutoff $\exp(-\varepsilon^2/(\varepsilon_0^2 -
   \varepsilon^2))$ supported on $(-\varepsilon_0, \varepsilon_0)$.
 * `tubularPotential`, `hornig_fleischer_tubular_potential`: Hornig–Fleischer tubular potential
-  (eq. (27)) $\Pi(\varepsilon, s) = (\int_0^s V_s(\tilde{s})\,d\tilde{s} + \varepsilon
+  (eq. (26)) $\Pi(\varepsilon, s) = (\int_0^s V_s(\tilde{s})\,d\tilde{s} + \varepsilon
   V_\varepsilon(s))\,\exp(-\varepsilon^2/(\varepsilon_0^2 - \varepsilon^2))$ and its partial
   derivatives along $\varepsilon = 0$.
-* `tubularChart`, `hornig_fleischer_curve_gradient_extension`, `exists_tubular_curve_potential_at`:
-  existence and gradient reconstruction $\nabla \Pi|_L = (-\Omega_w, -\rho)$ (eqs. (23)–(26)) along
-  a regular curve $L$ in the $(\psi, \phi)$ plane via tubular coordinates.
+* `tubularChart`, `hornig_fleischer_curve_gradient_extension`, `exists_tubular_curve_potential_at`,
+  `exists_tubular_curve_potential`:
+  existence and gradient reconstruction $\nabla \Pi|_L = (-\Omega_w, -\rho)$ (eqs. (22)–(26)) along
+  a regular curve $L$ in the $(\psi, \phi)$ plane via tubular coordinates (both point-locally at
+  a single parameter $s$ and globally on $\mathbb{R}^2$ across a non-overlapping
+  $\varepsilon_0$-tube).
 * `time_dependent_incompressible_euler`, `time_dependent_incompressible_euler_iff`:
-  time-dependent 3D incompressible Euler momentum equation in streaming-vector variables (eq. (28)),
+  time-dependent 3D incompressible Euler momentum equation in streaming-vector variables (eq. (27)),
   $\nabla \Pi = \mathbf{w} \times (\nabla \times \mathbf{w}) - \sqrt{\rho}\,\partial_t \mathbf{w}$.
 * `incompressible_separable_momentum_expansion`, `incompressible_separable_modulation_ode`,
   `incompressible_modulation_blowup_solution`, `incompressible_modulation_ode_unique`:
   separable amplitude modulation $\mathbf{w}(t, x) = w_1(t)\,\mathbf{w}_0(x)$,
-  $\Pi(t, x) = \Pi_1(t)\,\Pi_0(x)$ (eqs. (29)–(31)), finite-time singularity
+  $\Pi(t, x) = \Pi_1(t)\,\Pi_0(x)$ (eqs. (28)–(30)), finite-time singularity
   $w_1(t) = w_{10}/(t_0 - t)$ as $t \to t_0^-$, and decay as $t \to -\infty$.
 * `incompressible_modulation_with_gravity`, `incompressible_modulation_gravity_mass_evolution`:
-  separable modulation with time-dependent central mass $M_*(t) = M_0\,w_1(t)^2$ (eqs. (32)–(33)).
-* `exists_nontrivial_tubular_and_modulation_witness`: joint non-vacuity witness on a circular
-  curve in $\mathbb{R}^2$ and linearly independent 3D flow/gravity vectors in $\mathbb{R}^3$.
+  separable modulation with time-dependent central mass $M_*(t) = M_0\,w_1(t)^2$ (eq. (31)).
+* `exists_nontrivial_tubular_and_modulation_witness`, `exists_nontrivial_global_tubular_potential`:
+  joint and global non-vacuity witnesses on a circular curve in $\mathbb{R}^2$ and linearly
+  independent 3D flow/gravity vectors in $\mathbb{R}^3$.
 -/
 
 public section
@@ -159,10 +163,10 @@ private def ortho2CLE {e₁ e₂ : EuclideanSpace ℝ (Fin 2)}
   continuous_toFun := by fun_prop
   continuous_invFun := by fun_prop
 
-/-! ### 1. Tubular bump function and Hornig–Fleischer potential (Section 2.2.2, eqs. (23)–(27)) -/
+/-! ### 1. Tubular bump function and Hornig–Fleischer potential (Section 2.2.2, eqs. (22)–(26)) -/
 
 /-- Smooth radial tubular bump cutoff $\exp(-\varepsilon^2 / (\varepsilon_0^2 - \varepsilon^2))$
-for $|\varepsilon| < \varepsilon_0$ and $0$ for $|\varepsilon| \ge \varepsilon_0$ (eq. (27)). -/
+for $|\varepsilon| < \varepsilon_0$ and $0$ for $|\varepsilon| \ge \varepsilon_0$ (eq. (26)). -/
 def tubularBump (ε₀ ε : ℝ) : ℝ :=
   if |ε| < ε₀ then Real.exp (-(ε ^ 2 / (ε₀ ^ 2 - ε ^ 2))) else 0
 
@@ -244,7 +248,7 @@ theorem hasDerivAt_tubularBump_zero {ε₀ : ℝ} (hε₀ : 0 < ε₀) :
   simpa [hzero] using hdiff.hasDerivAt
 
 /-- Hornig–Fleischer tubular potential in local arc-length and normal-distance coordinates
-$(\varepsilon, s)$ (eq. (27)):
+$(\varepsilon, s)$ (eq. (26)):
 $\Pi(\varepsilon, s) = \left[\int_0^s V_s(\tilde{s})\,d\tilde{s} + \varepsilon V_\varepsilon(s)
 \right] \exp\!\left(-\frac{\varepsilon^2}{\varepsilon_0^2 - \varepsilon^2}\right)$
 inside the $\varepsilon_0$-tube and $0$ outside. -/
@@ -264,7 +268,7 @@ theorem tubularPotential_apply (ε₀ : ℝ) (Vs Vε : ℝ → ℝ) (ε s : ℝ)
       ((∫ u in (0 : ℝ)..s, Vs u) + ε * Vε s) * tubularBump ε₀ ε := by
   unfold tubularPotential; rfl
 
-/-- **Hornig–Fleischer tubular potential properties (Section 2.2.2, eqs. (25)–(27)).**
+/-- **Hornig–Fleischer tubular potential properties (Section 2.2.2, eq. (26)).**
 For $\varepsilon_0 > 0$ and continuous tangential component $V_s$:
 1. $\Pi(\varepsilon, s) = 0$ for $|\varepsilon| \ge \varepsilon_0$,
 2. $\partial_s \Pi(0, s) = V_s(s)$,
@@ -311,7 +315,7 @@ theorem tubularChart_apply (γ e_ε : ℝ → EuclideanSpace ℝ (Fin 2)) (p : �
     tubularChart γ e_ε p = γ p.2 + p.1 • e_ε p.2 := by
   unfold tubularChart; rfl
 
-/-- **Gradient reconstruction on a 1D equilibrium curve (Section 2.2.2, eqs. (23)–(27)).**
+/-- **Gradient reconstruction on a 1D equilibrium curve (Section 2.2.2, eqs. (22)–(26)).**
 Along a regular unit-speed curve $\gamma : \mathbb{R} \to \mathbb{R}^2$ with unit tangent
 $\mathbf{e}_s(s)$ and orthogonal unit normal $\mathbf{e}_\varepsilon(s)$, any potential $\Pi$
 differentiable at $\gamma(s)$ that agrees with the Hornig–Fleischer tubular potential
@@ -374,7 +378,7 @@ theorem hornig_fleischer_curve_gradient_extension {ε₀ : ℝ}
   · simp [hgrad_eq, V]
 
 /-- **Existence of a Cartesian potential $\Pi(\psi, \phi)$ near a $C^1$ curve $L$
-(Section 2.2.2, eqs. (23)–(27)).**
+(Section 2.2.2, eqs. (22)–(26)).**
 If $\gamma, \mathbf{e}_\varepsilon$ are $C^1$ at $s$, then the tubular coordinate map
 $(\varepsilon', s') \mapsto \gamma(s') + \varepsilon'\,\mathbf{e}_\varepsilon(s')$ is locally
 invertible around $(0, s)$, and pulling back `tubularPotential ε₀ Vs Vε` along its local inverse
@@ -492,10 +496,181 @@ theorem exists_tubular_curve_potential_at {ε₀ : ℝ}
     hε₀ hγ horth hs_unit hε_unit hVs_cont hPi_diff hPi_tub_s hPi_tub_ε
   exact ⟨PiPot, hPi_diff, hPi_chart_ev, hgrad, hgrad0, hgrad1⟩
 
+/-- **Global Hornig–Fleischer potential along a non-overlapping $\varepsilon_0$-tube around $L$
+(Section 2.2.2, eqs. (22)–(26)).**
+Given an open parameter domain $I \subseteq \mathbb{R}$, a $C^1$ unit-speed curve
+$\gamma : \mathbb{R} \to \mathbb{R}^2$ on $I$ with unit tangent $\mathbf{e}_s$ and $C^1$
+orthogonal unit normal $\mathbf{e}_\varepsilon$, continuous tangential component $V_s$, and normal
+component $V_\varepsilon$ differentiable on $I$, assume that the $\varepsilon_0$-tube
+`tubularChart γ e_ε` is injective on $\{(\varepsilon, s) \mid |\varepsilon| < \varepsilon_0,\,
+s \in I\}$ (the non-overlapping $\varepsilon_0$-hose assumption). Then there exists a single
+global potential $\Pi : \mathbb{R}^2 \to \mathbb{R}$ such that:
+1. $\Pi \equiv 0$ identically outside the $\varepsilon_0$-tube,
+2. inside the $\varepsilon_0$-tube, $\Pi(\gamma(s) + \varepsilon\,\mathbf{e}_\varepsilon(s)) =
+   \mathrm{tubularPotential}\,\varepsilon_0\,V_s\,V_\varepsilon\,\varepsilon\,s$,
+3. at every point $\gamma(s)$ ($s \in I$) along the curve $L$, $\Pi$ is differentiable with
+   $\nabla \Pi(\gamma(s)) = (-\Omega_w(s), -\rho(s))$. -/
+theorem exists_tubular_curve_potential {ε₀ : ℝ} {I : Set ℝ}
+    {γ e_s e_ε : ℝ → EuclideanSpace ℝ (Fin 2)} {Ω_w ρ : ℝ → ℝ}
+    (hε₀ : 0 < ε₀)
+    (hI : IsOpen I)
+    (hγ_c1 : ∀ s ∈ I, ContDiffAt ℝ 1 γ s)
+    (he_ε_c1 : ∀ s ∈ I, ContDiffAt ℝ 1 e_ε s)
+    (hγ : ∀ s ∈ I, HasDerivAt γ (e_s s) s)
+    (horth : ∀ s ∈ I, ⟪e_s s, e_ε s⟫_ℝ = 0)
+    (hs_unit : ∀ s ∈ I, ‖e_s s‖ = 1)
+    (hε_unit : ∀ s ∈ I, ‖e_ε s‖ = 1)
+    (hVs_cont : Continuous (fun s' ↦
+      ⟪(WithLp.toLp 2 ![-Ω_w s', -ρ s'] : EuclideanSpace ℝ (Fin 2)), e_s s'⟫_ℝ))
+    (hVε_diff : ∀ s ∈ I, DifferentiableAt ℝ (fun s' ↦
+      ⟪(WithLp.toLp 2 ![-Ω_w s', -ρ s'] : EuclideanSpace ℝ (Fin 2)), e_ε s'⟫_ℝ) s)
+    (hInj : Set.InjOn (tubularChart γ e_ε)
+      {p : ℝ × ℝ | |p.1| < ε₀ ∧ p.2 ∈ I}) :
+    ∃ PiPot : EuclideanSpace ℝ (Fin 2) → ℝ,
+      (∀ q ∉ tubularChart γ e_ε '' {p : ℝ × ℝ | |p.1| < ε₀ ∧ p.2 ∈ I}, PiPot q = 0) ∧
+      (∀ p : ℝ × ℝ, |p.1| < ε₀ → p.2 ∈ I →
+        PiPot (tubularChart γ e_ε p) =
+          tubularPotential ε₀
+            (fun u ↦ ⟪(WithLp.toLp 2 ![-Ω_w u, -ρ u] : EuclideanSpace ℝ (Fin 2)), e_s u⟫_ℝ)
+            (fun u ↦ ⟪(WithLp.toLp 2 ![-Ω_w u, -ρ u] : EuclideanSpace ℝ (Fin 2)), e_ε u⟫_ℝ)
+            p.1 p.2) ∧
+      (∀ s ∈ I,
+        DifferentiableAt ℝ PiPot (γ s) ∧
+        ∇ PiPot (γ s) = WithLp.toLp 2 ![-Ω_w s, -ρ s] ∧
+        ∇ PiPot (γ s) 0 = -Ω_w s ∧
+        ∇ PiPot (γ s) 1 = -ρ s) := by
+  classical
+  let V : ℝ → EuclideanSpace ℝ (Fin 2) := fun u ↦ WithLp.toLp 2 ![-Ω_w u, -ρ u]
+  let Vs : ℝ → ℝ := fun u ↦ ⟪V u, e_s u⟫_ℝ
+  let Vε : ℝ → ℝ := fun u ↦ ⟪V u, e_ε u⟫_ℝ
+  let T : Set (ℝ × ℝ) := {p : ℝ × ℝ | |p.1| < ε₀ ∧ p.2 ∈ I}
+  let PiPot : EuclideanSpace ℝ (Fin 2) → ℝ := fun q ↦
+    if h : ∃ p ∈ T, tubularChart γ e_ε p = q then
+      let p := Classical.choose h
+      tubularPotential ε₀ Vs Vε p.1 p.2
+    else 0
+  have hT_eq : T = Set.Ioo (-ε₀) ε₀ ×ˢ I := by
+    ext p
+    simp [T, abs_lt, Set.mem_prod, Set.mem_Ioo]
+  have hT_open : IsOpen T := by
+    rw [hT_eq]
+    exact isOpen_Ioo.prod hI
+  have hPi_out : ∀ q ∉ tubularChart γ e_ε '' T, PiPot q = 0 := by
+    intro q hq
+    have hnot : ¬ ∃ p ∈ T, tubularChart γ e_ε p = q := fun ⟨p, hp, hpq⟩ ↦ hq ⟨p, hp, hpq⟩
+    simp only [PiPot, hnot, ↓reduceDIte]
+  have hPi_tube : ∀ p ∈ T, PiPot (tubularChart γ e_ε p) = tubularPotential ε₀ Vs Vε p.1 p.2 := by
+    intro p hp
+    have hex : ∃ p' ∈ T, tubularChart γ e_ε p' = tubularChart γ e_ε p := ⟨p, hp, rfl⟩
+    dsimp only [PiPot]
+    simp only [hex, ↓reduceDIte]
+    have hspec := Classical.choose_spec hex
+    have heq_p : Classical.choose hex = p := hInj hspec.1 hp hspec.2
+    rw [heq_p]
+  refine ⟨PiPot, hPi_out, fun p hp1 hp2 ↦ hPi_tube p ⟨hp1, hp2⟩, ?_⟩
+  intro s hs
+  let e : (ℝ × ℝ) ≃L[ℝ] EuclideanSpace ℝ (Fin 2) := ortho2CLE (hε_unit s hs) (hs_unit s hs)
+    (by rw [real_inner_comm]; exact horth s hs)
+  have hchart_c1 : ContDiffAt ℝ 1 (tubularChart γ e_ε) ((0 : ℝ), s) := by
+    have h1 : ContDiffAt ℝ 1 (fun p : ℝ × ℝ ↦ γ p.2) ((0 : ℝ), s) :=
+      (hγ_c1 s hs).comp ((0 : ℝ), s) contDiffAt_snd
+    have h2 : ContDiffAt ℝ 1 (fun p : ℝ × ℝ ↦ p.1 • e_ε p.2) ((0 : ℝ), s) :=
+      contDiffAt_fst.smul ((he_ε_c1 s hs).comp ((0 : ℝ), s) contDiffAt_snd)
+    exact h1.add h2
+  have hderiv_snd : HasFDerivAt (fun p : ℝ × ℝ ↦ γ p.2)
+      ((ContinuousLinearMap.toSpanSingleton ℝ (e_s s)).comp
+        (ContinuousLinearMap.snd ℝ ℝ ℝ)) ((0 : ℝ), s) :=
+    (hγ s hs).hasFDerivAt.comp ((0 : ℝ), s)
+      (hasFDerivAt_snd (𝕜 := ℝ) (E := ℝ) (F := ℝ) (p := ((0 : ℝ), s)))
+  have hderiv_fst : HasFDerivAt (fun p : ℝ × ℝ ↦ p.1 • e_ε p.2)
+      ((0 : ℝ) • ((fderiv ℝ e_ε s).comp (ContinuousLinearMap.snd ℝ ℝ ℝ)) +
+        (ContinuousLinearMap.fst ℝ ℝ ℝ).smulRight (e_ε s)) ((0 : ℝ), s) :=
+    (hasFDerivAt_fst (𝕜 := ℝ) (E := ℝ) (F := ℝ) (p := ((0 : ℝ), s))).smul
+      (((he_ε_c1 s hs).differentiableAt (by norm_num)).hasFDerivAt.comp ((0 : ℝ), s)
+        (hasFDerivAt_snd (𝕜 := ℝ) (E := ℝ) (F := ℝ) (p := ((0 : ℝ), s))))
+  have hchart_fderiv : HasFDerivAt (tubularChart γ e_ε)
+      (e : (ℝ × ℝ) →L[ℝ] EuclideanSpace ℝ (Fin 2)) ((0 : ℝ), s) := by
+    have hsum : HasFDerivAt (tubularChart γ e_ε)
+        (((ContinuousLinearMap.toSpanSingleton ℝ (e_s s)).comp
+          (ContinuousLinearMap.snd ℝ ℝ ℝ)) +
+          ((0 : ℝ) • ((fderiv ℝ e_ε s).comp (ContinuousLinearMap.snd ℝ ℝ ℝ)) +
+            (ContinuousLinearMap.fst ℝ ℝ ℝ).smulRight (e_ε s))) ((0 : ℝ), s) :=
+      hderiv_snd.add hderiv_fst
+    refine hsum.congr_fderiv ?_
+    ext ⟨dε, ds⟩
+    · simp [e, ortho2CLE]
+    · simp [e, ortho2CLE]
+  have hstrict : HasStrictFDerivAt (tubularChart γ e_ε)
+      (e : (ℝ × ℝ) →L[ℝ] EuclideanSpace ℝ (Fin 2)) ((0 : ℝ), s) :=
+    hchart_c1.hasStrictFDerivAt hchart_fderiv (by norm_num)
+  let locInv : EuclideanSpace ℝ (Fin 2) → ℝ × ℝ :=
+    hstrict.localInverse (tubularChart γ e_ε) e ((0 : ℝ), s)
+  have hchart0 : tubularChart γ e_ε ((0 : ℝ), s) = γ s := by simp [tubularChart_apply]
+  have hinv_strict : HasStrictFDerivAt locInv
+      (e.symm : EuclideanSpace ℝ (Fin 2) →L[ℝ] ℝ × ℝ) (γ s) := by
+    simpa [locInv, hchart0] using hstrict.to_localInverse
+  have htub_diff :
+      DifferentiableAt ℝ (fun p : ℝ × ℝ ↦ tubularPotential ε₀ Vs Vε p.1 p.2) ((0 : ℝ), s) := by
+    have h1 : DifferentiableAt ℝ (fun p : ℝ × ℝ ↦ (∫ u in (0 : ℝ)..p.2, Vs u) + p.1 * Vε p.2)
+        ((0 : ℝ), s) := by
+      have hint : HasDerivAt (fun s' ↦ ∫ u in (0 : ℝ)..s', Vs u) (Vs s) s :=
+        intervalIntegral.integral_hasDerivAt_right
+          (hVs_cont.intervalIntegrable 0 s) (hVs_cont.stronglyMeasurableAtFilter _ _)
+          hVs_cont.continuousAt
+      exact (hint.differentiableAt.comp ((0 : ℝ), s)
+          (differentiableAt_snd (𝕜 := ℝ) (p := ((0 : ℝ), s)))).add
+        ((differentiableAt_fst (𝕜 := ℝ) (p := ((0 : ℝ), s))).mul
+          ((hVε_diff s hs).comp ((0 : ℝ), s)
+            (differentiableAt_snd (𝕜 := ℝ) (p := ((0 : ℝ), s)))))
+    have h2 : DifferentiableAt ℝ (fun p : ℝ × ℝ ↦ tubularBump ε₀ p.1) ((0 : ℝ), s) := by
+      change DifferentiableAt ℝ ((tubularBump ε₀) ∘ Prod.fst) ((0 : ℝ), s)
+      exact ((contDiff_tubularBump hε₀).differentiable (by simp) 0).comp (((0 : ℝ), s) : ℝ × ℝ)
+        (differentiableAt_fst (𝕜 := ℝ) (p := ((0 : ℝ), s)))
+    exact h1.mul h2
+  have hsymm_at : locInv (γ s) = ((0 : ℝ), s) := by
+    rw [← hchart0]
+    exact hstrict.localInverse_apply_image
+  have hcomp_diff :
+      DifferentiableAt ℝ (fun q ↦ tubularPotential ε₀ Vs Vε (locInv q).1 (locInv q).2) (γ s) := by
+    change DifferentiableAt ℝ ((fun p : ℝ × ℝ ↦ tubularPotential ε₀ Vs Vε p.1 p.2) ∘ locInv) (γ s)
+    exact (hsymm_at ▸ htub_diff).comp (γ s) hinv_strict.differentiableAt
+  have hlocInv_in_T : ∀ᶠ q in 𝓝 (γ s), locInv q ∈ T := by
+    have h0s : ((0 : ℝ), s) ∈ T := ⟨by simpa using hε₀, hs⟩
+    have hnhds : T ∈ 𝓝 ((0 : ℝ), s) := hT_open.mem_nhds h0s
+    rw [← hsymm_at] at hnhds
+    exact hinv_strict.continuousAt.preimage_mem_nhds hnhds
+  have hright_ev : ∀ᶠ q in 𝓝 (γ s), tubularChart γ e_ε (locInv q) = q := by
+    simpa [locInv, hchart0] using hstrict.eventually_right_inverse
+  have hPi_ev :
+      PiPot =ᶠ[𝓝 (γ s)] fun q ↦ tubularPotential ε₀ Vs Vε (locInv q).1 (locInv q).2 := by
+    filter_upwards [hlocInv_in_T, hright_ev] with q hqT hq_eq
+    calc PiPot q = PiPot (tubularChart γ e_ε (locInv q)) := by rw [hq_eq]
+      _ = tubularPotential ε₀ Vs Vε (locInv q).1 (locInv q).2 := hPi_tube (locInv q) hqT
+  have hPi_diff : DifferentiableAt ℝ PiPot (γ s) :=
+    hcomp_diff.congr_of_eventuallyEq hPi_ev
+  have hPi_chart_ev : (fun p ↦ PiPot (tubularChart γ e_ε p)) =ᶠ[𝓝 ((0 : ℝ), s)]
+      fun p ↦ tubularPotential ε₀ Vs Vε p.1 p.2 := by
+    have h0s : ((0 : ℝ), s) ∈ T := ⟨by simpa using hε₀, hs⟩
+    filter_upwards [hT_open.mem_nhds h0s] with p hp
+    exact hPi_tube p hp
+  have hPi_tub_s : (fun s' ↦ PiPot (γ s')) =ᶠ[𝓝 s] fun s' ↦ tubularPotential ε₀ Vs Vε 0 s' := by
+    have hcont : ContinuousAt (fun s' : ℝ ↦ ((0 : ℝ), s')) s :=
+      continuousAt_const.prodMk continuousAt_id
+    filter_upwards [hcont.preimage_mem_nhds hPi_chart_ev] with s' hs'
+    simpa [tubularChart_apply] using hs'
+  have hPi_tub_ε : (fun ε' ↦ PiPot (γ s + ε' • e_ε s)) =ᶠ[𝓝 0]
+      fun ε' ↦ tubularPotential ε₀ Vs Vε ε' s := by
+    have hcont : ContinuousAt (fun ε' : ℝ ↦ (ε', s)) 0 := continuousAt_id.prodMk continuousAt_const
+    filter_upwards [hcont.preimage_mem_nhds hPi_chart_ev] with ε' hε'
+    simpa [tubularChart_apply] using hε'
+  obtain ⟨hgrad, hgrad0, hgrad1⟩ := hornig_fleischer_curve_gradient_extension
+    hε₀ (hγ s hs) (horth s hs) (hs_unit s hs) (hε_unit s hs) hVs_cont hPi_diff hPi_tub_s hPi_tub_ε
+  exact ⟨hPi_diff, hgrad, hgrad0, hgrad1⟩
+
 /-! ### 2. Time-dependent incompressible amplitude modulation and blow-up (Section 2.2.3) -/
 
 /-- **Time-dependent 3D incompressible Euler equation in streaming-vector form (Section 2.2.3,
-eq. (28), forward direction).**
+eq. (27), forward direction).**
 For stationary density $\rho(x) > 0$ ($\partial_t \rho = 0$), vanishing external force, velocity
 $\mathbf{v}(t, x) = \rho(x)^{-1/2}\,\mathbf{w}(t, x)$ satisfying $\langle \mathbf{w}(t, x),
 \nabla \rho(x) \rangle = 0$, the ideal Euler momentum equation yields
@@ -579,7 +754,7 @@ theorem time_dependent_incompressible_euler {ρ : Vec3 → ℝ} {p : ℝ → Vec
           Real.sqrt (ρ x) • deriv (fun s ↦ w s x) t := by rw [hsum]
 
 /-- **Equivalence form of the time-dependent incompressible Euler equation (Section 2.2.3,
-eq. (28), $\Leftrightarrow$).** -/
+eq. (27), $\Leftrightarrow$).** -/
 theorem time_dependent_incompressible_euler_iff {ρ : Vec3 → ℝ} {p : ℝ → Vec3 → ℝ}
     {w : ℝ → Vec3 → Vec3} {t : ℝ} {x : Vec3}
     (hρpos : 0 < ρ x)
@@ -649,7 +824,7 @@ theorem time_dependent_incompressible_euler_iff {ρ : Vec3 → ℝ} {p : ℝ →
                   Real.sqrt (ρ x) • deriv (fun s ↦ w s x) t) - ∇ (p t) x := by abel
           _ = -∇ (p t) x := by rw [hpi, sub_self, zero_sub]
 
-/-- Separable ansatz expansion (Section 2.2.3, eq. (29)): for $\mathbf{w}(t, x) =
+/-- Separable ansatz expansion (Section 2.2.3, eq. (28)): for $\mathbf{w}(t, x) =
 w_1(t)\,\mathbf{w}_0(x)$ and $\Pi(t, x) = \Pi_1(t)\,\Pi_0(x)$,
 $\nabla \Pi(t, x) = \Pi_1(t)\,\nabla \Pi_0(x)$ and
 $\mathbf{w} \times (\nabla \times \mathbf{w}) - \sqrt{\rho}\,\partial_t \mathbf{w} =
@@ -670,13 +845,13 @@ theorem incompressible_separable_momentum_expansion (ρ : Vec3 → ℝ) (w₀ : 
       hw₁.hasDerivAt.smul_const (w₀ x)
     rw [vecCurl_const_smul_aux, crossProduct3D_smul_smul_aux, ← sq, hdt.deriv, smul_comm]
 
-/-- **Separable incompressible amplitude modulation ODE (Section 2.2.3, eqs. (29)–(31)).**
+/-- **Separable incompressible amplitude modulation ODE (Section 2.2.3, eqs. (28)–(30)).**
 Under the separable ansatz $\mathbf{w}(t, x) = w_1(t)\,\mathbf{w}_0(x)$,
 $\Pi(t, x) = \Pi_1(t)\,\Pi_0(x)$ and the spatial profile compatibility equation
 $\nabla \Pi_0(x) = \mathbf{w}_0(x) \times (\nabla \times \mathbf{w}_0)(x) -
-\sqrt{\rho(x)}\,\mathbf{w}_0(x)$ (eq. (30)), linear independence of
+\sqrt{\rho(x)}\,\mathbf{w}_0(x)$ (eq. (29)), linear independence of
 $\mathbf{w}_0(x) \times (\nabla \times \mathbf{w}_0)(x)$ and $\sqrt{\rho(x)}\,\mathbf{w}_0(x)$
-forces $\Pi_1(t) = w_1(t)^2$ and $\dot{w}_1(t) = w_1(t)^2$ (eq. (31)). -/
+forces $\Pi_1(t) = w_1(t)^2$ and $\dot{w}_1(t) = w_1(t)^2$ (eq. (30)). -/
 theorem incompressible_separable_modulation_ode {ρ : Vec3 → ℝ} {w₀ : Vec3 → Vec3}
     {Pi₀ : Vec3 → ℝ} {w₁ Pi₁ : ℝ → ℝ} {t : ℝ} {x : Vec3}
     (hw₁ : DifferentiableAt ℝ w₁ t)
@@ -705,7 +880,7 @@ theorem incompressible_separable_modulation_ode {ρ : Vec3 → ℝ} {w₀ : Vec3
   exact ⟨sub_eq_zero.mp h0, by linarith⟩
 
 /-- **Finite-time blow-up and asymptotic decay of the modulation amplitude (Section 2.2.3,
-eq. (31)).**
+eq. (30)).**
 For $w_{10} \ne 0$, the exact solution $w_1(t) = w_{10} / (t_0 - t)$ satisfies
 $\dot{w}_1(t) = w_{10}^{-1}\,w_1(t)^2$ (so $w_1(t)^2 = w_{10}\,\dot{w}_1(t)$), develops a
 finite-time singularity $w_1(t) \to +\infty$ and $\Pi_1(t) = w_1(t)^2 \to +\infty$ as
@@ -766,7 +941,7 @@ theorem incompressible_modulation_blowup_solution {w₁₀ t₀ : ℝ} (hw₁₀
       simpa [div_eq_mul_inv] using hinv_atBot.const_mul w₁₀
     simpa using hw_atBot.pow 2
 
-/-- Uniqueness of the separable Riccati blow-up solution (eq. (31)): on any open interval $I$
+/-- Uniqueness of the separable Riccati blow-up solution (eq. (30)): on any open interval $I$
 where $w_1$ is differentiable, nonvanishing, and satisfies $\dot{w}_1 = c\,w_1^2$ ($c \ne 0$),
 $w_1(t) = c^{-1} / (t_0 - t)$ with blow-up time $t_0 = t_1 + (c\,w_1(t_1))^{-1}$ for every
 $t_1, t \in I$. -/
@@ -826,13 +1001,13 @@ theorem incompressible_modulation_ode_unique {w₁ : ℝ → ℝ} {I : Set ℝ} 
     _ = c⁻¹ / ((t₁ + (c * w₁ t₁)⁻¹) - t) := by rw [mul_inv, div_eq_mul_inv]
 
 /-- **Separable amplitude modulation with time-dependent central mass $M_*(t)$ (Section 2.2.3,
-eqs. (32)–(33)).**
+eq. (31)).**
 Including the radial gravitational force $-\frac{G M_*(t)\,\rho(x)}{\|x\|^2}\,\mathbf{e}_r$ with
 spatial profile compatibility equation
 $\nabla \Pi_0(x) = \mathbf{w}_0(x) \times (\nabla \times \mathbf{w}_0)(x) -
-\sqrt{\rho(x)}\,\mathbf{w}_0(x) - \frac{G M_0\,\rho(x)}{\|x\|^2}\,\mathbf{e}_r$ (eq. (32)),
+\sqrt{\rho(x)}\,\mathbf{w}_0(x) - \frac{G M_0\,\rho(x)}{\|x\|^2}\,\mathbf{e}_r$ (eq. (31)),
 linear independence of the three spatial force/vorticity vectors ($M_0 \ne 0$) forces
-$\Pi_1(t) = w_1(t)^2$, $\dot{w}_1(t) = w_1(t)^2$, and $M_*(t) = M_0\,w_1(t)^2$ (eq. (33)). -/
+$\Pi_1(t) = w_1(t)^2$, $\dot{w}_1(t) = w_1(t)^2$, and $M_*(t) = M_0\,w_1(t)^2$ (eq. (31)). -/
 theorem incompressible_modulation_with_gravity {ρ : Vec3 → ℝ} {w₀ : Vec3 → Vec3}
     {Pi₀ : Vec3 → ℝ} {w₁ Pi₁ M_star : ℝ → ℝ} {e_r : Vec3} {G M₀ : ℝ} {t : ℝ} {x : Vec3}
     (hw₁ : DifferentiableAt ℝ w₁ t)
@@ -884,7 +1059,7 @@ theorem incompressible_modulation_with_gravity {ρ : Vec3 → ℝ} {w₀ : Vec3 
   exact ⟨hPi, by linarith, hM⟩
 
 /-- **Time-dependent stellar mass evolution $M_*(t) = M_0\,\dot{w}_1(t)$ (Section 2.2.3,
-eq. (33)).**
+eq. (31)).**
 For $w_1(t) = w_{10} / (t_0 - t)$ ($t_0 \ne 0$) and $M_*(t) = M_0\,\dot{w}_1(t)$:
 1. $M_*(t) = M_0\,w_{10} / (t_0 - t)^2$ for $t \ne t_0$,
 2. When $w_{10} / t_0^2 = 1$ (e.g., $w_{10} = 1$ and $t_0^2 = 1$), $M_*(0) = M_0$,
@@ -1095,5 +1270,159 @@ theorem exists_nontrivial_tubular_and_modulation_witness :
       simpa using h0
     · have h1 := congr_arg (fun u : Vec3 ↦ u 1) hc
       simpa using h1
+
+/-- **Global non-vacuity witness for Section 2.2.2 (`exists_tubular_curve_potential`).**
+On the open unit-circle arc $\gamma(s) = (\cos s, \sin s)$, $s \in (-\pi, \pi)$, with radial
+width $\varepsilon_0 = 1/2$, $\Omega_w = 2$, and $\rho = 3$, the $\varepsilon_0$-tube is
+non-overlapping and admits a single global potential $\Pi : \mathbb{R}^2 \to \mathbb{R}$ vanishing
+outside the tube, matching `tubularPotential` inside the tube, and satisfying
+$\nabla \Pi(\gamma(s)) = (-2, -3)$ at every point along the arc. -/
+theorem exists_nontrivial_global_tubular_potential :
+    let γ : ℝ → EuclideanSpace ℝ (Fin 2) := fun s ↦ WithLp.toLp 2 ![Real.cos s, Real.sin s]
+    let e_s : ℝ → EuclideanSpace ℝ (Fin 2) := fun s ↦ WithLp.toLp 2 ![-Real.sin s, Real.cos s]
+    let e_ε : ℝ → EuclideanSpace ℝ (Fin 2) := fun s ↦ WithLp.toLp 2 ![-Real.cos s, -Real.sin s]
+    let I : Set ℝ := Set.Ioo (-Real.pi) Real.pi
+    let T : Set (ℝ × ℝ) := {p : ℝ × ℝ | |p.1| < (1 / 2 : ℝ) ∧ p.2 ∈ I}
+    ∃ PiPot : EuclideanSpace ℝ (Fin 2) → ℝ,
+      (∀ q ∉ tubularChart γ e_ε '' T, PiPot q = 0) ∧
+      (∀ p : ℝ × ℝ, |p.1| < (1 / 2 : ℝ) → p.2 ∈ I →
+        PiPot (tubularChart γ e_ε p) =
+          tubularPotential (1 / 2 : ℝ)
+            (fun u ↦ ⟪(WithLp.toLp 2 ![(-2 : ℝ), -3] : EuclideanSpace ℝ (Fin 2)), e_s u⟫_ℝ)
+            (fun u ↦ ⟪(WithLp.toLp 2 ![(-2 : ℝ), -3] : EuclideanSpace ℝ (Fin 2)), e_ε u⟫_ℝ)
+            p.1 p.2) ∧
+      (∀ s ∈ I,
+        DifferentiableAt ℝ PiPot (γ s) ∧
+        ∇ PiPot (γ s) = WithLp.toLp 2 ![(-2 : ℝ), -3] ∧
+        ∇ PiPot (γ s) ≠ 0) := by
+  let e0 : EuclideanSpace ℝ (Fin 2) := single 0 1
+  let e1 : EuclideanSpace ℝ (Fin 2) := single 1 1
+  let γ : ℝ → EuclideanSpace ℝ (Fin 2) := fun s ↦ WithLp.toLp 2 ![Real.cos s, Real.sin s]
+  let e_s : ℝ → EuclideanSpace ℝ (Fin 2) := fun s ↦ WithLp.toLp 2 ![-Real.sin s, Real.cos s]
+  let e_ε : ℝ → EuclideanSpace ℝ (Fin 2) := fun s ↦ WithLp.toLp 2 ![-Real.cos s, -Real.sin s]
+  let I : Set ℝ := Set.Ioo (-Real.pi) Real.pi
+  let T : Set (ℝ × ℝ) := {p : ℝ × ℝ | |p.1| < (1 / 2 : ℝ) ∧ p.2 ∈ I}
+  have hγ_eq : γ = fun s ↦ Real.cos s • e0 + Real.sin s • e1 := by
+    ext s i; fin_cases i <;> simp [γ, e0, e1]
+  have he_ε_eq : e_ε = fun s ↦ (-Real.cos s) • e0 + (-Real.sin s) • e1 := by
+    ext s i; fin_cases i <;> simp [e_ε, e0, e1]
+  have hε₀ : (0 : ℝ) < 1 / 2 := by norm_num
+  have hI : IsOpen I := isOpen_Ioo
+  have hγ_c1 : ∀ s ∈ I, ContDiffAt ℝ 1 γ s := fun s _ ↦ by
+    rw [hγ_eq]
+    exact (Real.contDiff_cos.contDiffAt.smul contDiffAt_const).add
+      (Real.contDiff_sin.contDiffAt.smul contDiffAt_const)
+  have he_ε_c1 : ∀ s ∈ I, ContDiffAt ℝ 1 e_ε s := fun s _ ↦ by
+    rw [he_ε_eq]
+    exact (Real.contDiff_cos.contDiffAt.neg.smul contDiffAt_const).add
+      (Real.contDiff_sin.contDiffAt.neg.smul contDiffAt_const)
+  have hγ_deriv : ∀ s ∈ I, HasDerivAt γ (e_s s) s := fun s _ ↦ by
+    rw [hγ_eq]
+    have hd := ((Real.hasDerivAt_cos s).smul_const e0).add
+      ((Real.hasDerivAt_sin s).smul_const e1)
+    convert hd using 2
+    ext i; fin_cases i <;> simp [e_s, e0, e1]
+  have horth : ∀ s ∈ I, ⟪e_s s, e_ε s⟫_ℝ = 0 := fun s _ ↦ by
+    rw [PiLp.inner_apply, Fin.sum_univ_two]
+    simp only [e_s, e_ε, RCLike.inner_apply, conj_trivial, Matrix.cons_val_zero,
+      Matrix.cons_val_one]
+    ring
+  have hs_unit : ∀ s ∈ I, ‖e_s s‖ = 1 := fun s _ ↦ by
+    rw [EuclideanSpace.norm_eq, Fin.sum_univ_two]
+    simp [e_s]
+  have hε_unit : ∀ s ∈ I, ‖e_ε s‖ = 1 := fun s _ ↦ by
+    rw [EuclideanSpace.norm_eq, Fin.sum_univ_two]
+    simp [e_ε]
+  have hVs_cont : Continuous (fun s' ↦
+      ⟪(WithLp.toLp 2 ![-(fun _ : ℝ ↦ (2 : ℝ)) s', -(fun _ : ℝ ↦ (3 : ℝ)) s'] :
+        EuclideanSpace ℝ (Fin 2)), e_s s'⟫_ℝ) := by
+    have heq : (fun s' ↦ ⟪(WithLp.toLp 2 ![-(fun _ : ℝ ↦ (2 : ℝ)) s',
+        -(fun _ : ℝ ↦ (3 : ℝ)) s'] : EuclideanSpace ℝ (Fin 2)), e_s s'⟫_ℝ) =
+        fun s' ↦ (-2 : ℝ) * (-Real.sin s') + (-3 : ℝ) * Real.cos s' := funext fun s' ↦ by
+      rw [PiLp.inner_apply, Fin.sum_univ_two]
+      simp [e_s, mul_comm]
+    rw [heq]
+    fun_prop
+  have hVε_diff : ∀ s ∈ I, DifferentiableAt ℝ (fun s' ↦
+      ⟪(WithLp.toLp 2 ![-(fun _ : ℝ ↦ (2 : ℝ)) s', -(fun _ : ℝ ↦ (3 : ℝ)) s'] :
+        EuclideanSpace ℝ (Fin 2)), e_ε s'⟫_ℝ) s := fun s _ ↦ by
+    have heq : (fun s' ↦ ⟪(WithLp.toLp 2 ![-(fun _ : ℝ ↦ (2 : ℝ)) s',
+        -(fun _ : ℝ ↦ (3 : ℝ)) s'] : EuclideanSpace ℝ (Fin 2)), e_ε s'⟫_ℝ) =
+        fun s' ↦ (-2 : ℝ) * (-Real.cos s') + (-3 : ℝ) * (-Real.sin s') := funext fun s' ↦ by
+      rw [PiLp.inner_apply, Fin.sum_univ_two]
+      simp [e_ε, mul_comm]
+    rw [heq]
+    fun_prop
+  have hnorm_chart : ∀ p : ℝ × ℝ, |p.1| < (1 / 2 : ℝ) →
+      ‖tubularChart γ e_ε p‖ = 1 - p.1 := fun p hp ↦ by
+    have hpos : 0 < 1 - p.1 := by linarith [(abs_lt.mp hp).2]
+    have hsq : ‖tubularChart γ e_ε p‖ ^ 2 = (1 - p.1) ^ 2 := by
+      rw [PiLp.norm_sq_eq_of_L2, Fin.sum_univ_two]
+      have h0 : tubularChart γ e_ε p 0 = (1 - p.1) * Real.cos p.2 := by
+        simp [tubularChart_apply, γ, e_ε]; ring
+      have h1 : tubularChart γ e_ε p 1 = (1 - p.1) * Real.sin p.2 := by
+        simp [tubularChart_apply, γ, e_ε]; ring
+      rw [h0, h1]
+      simp only [Real.norm_eq_abs, sq_abs]
+      nlinarith [Real.sin_sq_add_cos_sq p.2]
+    nlinarith [norm_nonneg (tubularChart γ e_ε p)]
+  have hInj : Set.InjOn (tubularChart γ e_ε) T := by
+    intro p₁ hp₁ p₂ hp₂ heq
+    have h1 : 1 - p₁.1 = 1 - p₂.1 := by
+      rw [← hnorm_chart p₁ hp₁.1, ← hnorm_chart p₂ hp₂.1, heq]
+    have hε_eq : p₁.1 = p₂.1 := by linarith
+    have hpos : 1 - p₁.1 ≠ 0 := by linarith [(abs_lt.mp hp₁.1).2]
+    have hc0 : Real.cos p₁.2 = Real.cos p₂.2 := by
+      have h := congr_arg (fun q : EuclideanSpace ℝ (Fin 2) ↦ q 0) heq
+      have ha : tubularChart γ e_ε p₁ 0 = (1 - p₁.1) * Real.cos p₁.2 := by
+        simp [tubularChart_apply, γ, e_ε]; ring
+      have hb : tubularChart γ e_ε p₂ 0 = (1 - p₁.1) * Real.cos p₂.2 := by
+        simp [tubularChart_apply, γ, e_ε, hε_eq]; ring
+      rw [ha, hb] at h
+      exact mul_left_cancel₀ hpos h
+    have hs0 : Real.sin p₁.2 = Real.sin p₂.2 := by
+      have h := congr_arg (fun q : EuclideanSpace ℝ (Fin 2) ↦ q 1) heq
+      have ha : tubularChart γ e_ε p₁ 1 = (1 - p₁.1) * Real.sin p₁.2 := by
+        simp [tubularChart_apply, γ, e_ε]; ring
+      have hb : tubularChart γ e_ε p₂ 1 = (1 - p₁.1) * Real.sin p₂.2 := by
+        simp [tubularChart_apply, γ, e_ε, hε_eq]; ring
+      rw [ha, hb] at h
+      exact mul_left_cancel₀ hpos h
+    have habs_eq : |p₁.2| = |p₂.2| := by
+      apply Real.strictAntiOn_cos.injOn
+      · exact ⟨abs_nonneg _, (abs_lt.mpr hp₁.2).le⟩
+      · exact ⟨abs_nonneg _, (abs_lt.mpr hp₂.2).le⟩
+      · simp [Real.cos_abs, hc0]
+    have hs_eq : p₁.2 = p₂.2 := by
+      rcases abs_eq_abs.mp habs_eq with h | h
+      · exact h
+      · have hsin0 : Real.sin p₁.2 = 0 := by
+          have hneg : Real.sin p₁.2 = -Real.sin p₁.2 := by
+            calc Real.sin p₁.2 = Real.sin p₂.2 := hs0
+              _ = Real.sin (-p₁.2) := by rw [h, neg_neg]
+              _ = -Real.sin p₁.2 := Real.sin_neg p₁.2
+          linarith
+        have hp10 : p₁.2 = 0 := by
+          rcases lt_trichotomy p₁.2 0 with hlt | heq0 | hgt
+          · have hpos_neg : 0 < Real.sin (-p₁.2) :=
+              Real.sin_pos_of_pos_of_lt_pi (neg_pos.mpr hlt) (by linarith [hp₁.2.1])
+            rw [Real.sin_neg, hsin0, neg_zero] at hpos_neg
+            exact absurd hpos_neg (lt_irrefl 0)
+          · exact heq0
+          · have hpos_s : 0 < Real.sin p₁.2 := Real.sin_pos_of_pos_of_lt_pi hgt hp₁.2.2
+            rw [hsin0] at hpos_s
+            exact absurd hpos_s (lt_irrefl 0)
+        linarith
+    exact Prod.ext hε_eq hs_eq
+  obtain ⟨PiPot, hOut, hIn, hGrad⟩ := exists_tubular_curve_potential hε₀ hI hγ_c1 he_ε_c1
+    hγ_deriv horth hs_unit hε_unit hVs_cont hVε_diff hInj
+  refine ⟨PiPot, hOut, fun p hp1 hp2 ↦ ?_, fun s hs ↦ ?_⟩
+  · simpa using hIn p hp1 hp2
+  · obtain ⟨hd, hg, _, _⟩ := hGrad s hs
+    refine ⟨hd, by simpa using hg, ?_⟩
+    intro h0
+    have hc := congr_arg (fun u : EuclideanSpace ℝ (Fin 2) ↦ u 0) h0
+    rw [hg] at hc
+    simp at hc
 
 end Papers.arxiv_2401_08416

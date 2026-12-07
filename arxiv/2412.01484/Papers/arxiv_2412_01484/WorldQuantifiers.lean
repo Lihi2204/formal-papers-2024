@@ -20,8 +20,8 @@ public import Papers.arxiv_2412_01484.SymbolOccurrences
 This module proves Russell's reduction equivalence, defines the global
 existential and universal world quantifiers $\mathsf{E}_x$ and $\mathsf{A}_x$ inside
 $\mathsf{FOHL}^{\mathsf{F,P}}_{\lambda,\iota}$ (repairing the nominal-binding step in
-`\label{thm::Interpolation}`), and proves the validity of the Barcan formula
-(`\label{fig::Examples}(c)`).
+Theorem 10, `main.tex:811`), and proves the validity of the Barcan formula
+(Figure 3(c), `main.tex:465-492`).
 
 ## Main declarations
 
@@ -41,7 +41,7 @@ $\mathsf{FOHL}^{\mathsf{F,P}}_{\lambda,\iota}$ (repairing the nominal-binding st
 
 ## Formalization Notes
 
-- `\label{thm::Interpolation}` attempts to bind eliminated nominals in
+- Theorem 10 (`main.tex:811`) attempts to bind eliminated nominals in
   `(\texttt{L}\,{\imath_2^t}')`, `(\texttt{R}\,{\imath_2^t}')`, `(\texttt{L}\,\neg{@\imath^t})`,
   and `(\texttt{R}\,\neg{@\imath^t})` via $\downarrow_{\bm{x}}$, which fixes $\bm{x}$ to the
   evaluation world rather than quantifying over worlds; `Form.univWorld` and `Form.exWorld` provide
@@ -355,7 +355,7 @@ theorem sat_univWorld {M : TenseModel.{u, v, w, u₁, u₂} Pred Cons Nom} {t : 
 
 end WorldQuantifierLemmas
 
-/-- Validity of the Barcan formula (`\label{fig::Examples}(c)`):
+/-- Validity of the Barcan formula (Figure 3(c), `main.tex:465-492`):
 $\mathsf{F}(\exists x\,\varphi) \to \exists x\,\mathsf{F}\varphi$. -/
 theorem valid_barcan (x : ℕ) (φ : Form Pred Cons Nom) :
     Valid.{u, v, w, u₁, u₂} ((Form.future (.ex x φ)).imp (.ex x (.future φ))) := by

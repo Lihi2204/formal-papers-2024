@@ -439,7 +439,7 @@ private lemma card_blockSuffix_three {n : ℕ} {T : Finset (Fin n)} (hlen : (blo
     rfl
   rw [card_blockSuffix, card_blockSuffix, hd1, hd2]; simp
 
-/-- **Three blocks with middle block of size `1`** (`\label{prop:3block_w}`, generalized without
+/-- **Three blocks with middle block of size `1`** (Lemma 5.1, generalized without
 requiring `0 ∉ T`): if `T` has `3` blocks and `(blocks T)[1]` has size `1`, then
 `Matroid.lowerSchubertMatroid T` is threshold. -/
 theorem prop_threeBlocks_midBlock_one_isThreshold {n : ℕ} {T : Finset (Fin n)}
@@ -861,7 +861,7 @@ theorem threshold_iff_twoUniformAsummable {α : Type*} (M : Matroid α) [M.Finit
     have hlen0 : (blocks T).length ≤ 2 := by rw [hT, blocks_empty]; simp
     exact h2le hlen0
 
-/-- `DecidableEq`-free `Set` union/intersection form of `\label{thrm:2-trade}`. -/
+/-- `DecidableEq`-free `Set` union/intersection form of Theorem D. -/
 theorem threshold_iff_set_two_trade {α : Type*} (M : Matroid α) [M.Finite] (hk : 0 < M.rank) :
     M.IsThreshold ↔ ∀ B₁ B₂ D₁ D₂ : Finset α, M.IsBase (B₁ : Set α) → M.IsBase (B₂ : Set α) →
       (D₁ : Set α) ⊆ M.E → D₁.card = M.rank → ¬ M.IsBase (D₁ : Set α) →
@@ -869,7 +869,7 @@ theorem threshold_iff_set_two_trade {α : Type*} (M : Matroid α) [M.Finite] (hk
       ((B₁ : Set α) ∪ B₂ ≠ (D₁ : Set α) ∪ D₂ ∨ (B₁ : Set α) ∩ B₂ ≠ (D₁ : Set α) ∩ D₂) := by
   rw [threshold_iff_twoUniformAsummable M hk, isUniformAsummable_two_iff_set_union_or_inter]
 
-/-- Pairwise union/intersection `Finset` form of `\label{thrm:2-trade}`. -/
+/-- Pairwise union/intersection `Finset` form of Theorem D. -/
 theorem threshold_iff_two_trade {α : Type*} [DecidableEq α] (M : Matroid α) [M.Finite]
     (hk : 0 < M.rank) :
     M.IsThreshold ↔ ∀ B₁ B₂ D₁ D₂ : Finset α, M.IsBase (B₁ : Set α) → M.IsBase (B₂ : Set α) →

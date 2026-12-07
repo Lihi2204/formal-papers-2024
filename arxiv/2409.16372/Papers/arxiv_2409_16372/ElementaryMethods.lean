@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rohan Bolle, Ibrahim Jarra, Jeffery A.
    Secrest, "An Exposition on the Kaniadakis \kappa-Deformed Decay Differential Equation",
-   arXiv:2409.16372 (v1), https://arxiv.org/abs/2409.16372. Original paper copyright (c) 2024
+   arXiv:2409.16372 (v2), https://arxiv.org/abs/2409.16372. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,11 +22,11 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 
 /-!
-# Elementary Solution Methods for the $\kappa$-Deformed Decay ODE (`arXiv:2409.16372v1`, §3)
+# Elementary Solution Methods for the $\kappa$-Deformed Decay ODE (`arXiv:2409.16372v2`, §3)
 
 Formalizes the five elementary methods solving the $\kappa$-deformed decay initial-value problem
 $\sqrt{1 + \kappa^2 x^2}\,f'(x) + f(x) = 0$, $f(0) = 1$, from Section 3 (§§3.1–3.5) of Bolle,
-Jarra, and Secrest (`arXiv:2409.16372v1`): direct substitution, separation of variables in the
+Jarra, and Secrest (`arXiv:2409.16372v2`): direct substitution, separation of variables in the
 physical coordinate $x$, separation of variables in the $\kappa$-number coordinate
 $x_{\{\kappa\}}$, the integrating-factor method, and the WKBJ exponential ansatz.
 
@@ -70,7 +70,7 @@ $x_{\{\kappa\}}$, the integrating-factor method, and the WKBJ exponential ansatz
 
 ## Source correspondence
 
-* `IOPLaTeXGuidelines.tex` (`arXiv:2409.16372v1`):
+* `IOPLaTeXGuidelines.tex` (`arXiv:2409.16372v2`):
   - Lines 218–226 (§3.1 Direct Substitution): `hasDerivAt_kExp_neg_rpow`,
     `directSubstitution_kExp_neg`, `directSubstitution_kExp_neg_mul_sqrt`.
   - Lines 229–251 (§3.2 Separation of Variables I): `separation_of_variables_general`,
@@ -94,7 +94,7 @@ $x_{\{\kappa\}}$, the integrating-factor method, and the WKBJ exponential ansatz
 
 See `Papers/arxiv-2409.16372/README.md` (`## Formalization Notes`) and
 `Papers/arxiv-2409.16372/Counterexamples.lean` for discrepancies in
-`IOPLaTeXGuidelines.tex` (`arXiv:2409.16372v1`) within §§3.4–3.5
+`IOPLaTeXGuidelines.tex` (`arXiv:2409.16372v2`) within §§3.4–3.5
 (lines 295–305 and line 333).
 -/
 

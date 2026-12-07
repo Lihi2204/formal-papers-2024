@@ -22,7 +22,7 @@ sources:
     url: "https://arxiv.org/abs/2412.05352"
     source_category: "arxiv"
     arxiv: "2412.05352"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     doi: "10.1002/jgt"
 
 related_formalizations:

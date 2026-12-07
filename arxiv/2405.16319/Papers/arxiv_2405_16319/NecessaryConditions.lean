@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Scott McCullough, Georgios Tsikalas, "The
    complete Pick property for pairs of kernels and Shimorin's factorization", arXiv:2405.16319,
-   https://arxiv.org/abs/2405.16319v2, DOI: https://doi.org/10.1112/jlms.70325. Original paper
+   https://arxiv.org/abs/2405.16319v3, DOI: https://doi.org/10.1112/jlms.70325. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,9 +13,9 @@ module
 
 public import PaperLib.Analysis.ReproducingKernel.CompletePick
 public import PaperLib.Analysis.ReproducingKernel.Holomorphic
-public import PaperLib.Analysis.ReproducingKernel.Leech
 public import PaperLib.Analysis.ReproducingKernel.Multipliers
-public import Papers.arxiv_2405_16319.Defs
+
+import PaperLib.Analysis.ReproducingKernel.Leech
 
 import PaperLib.Analysis.SeveralComplexVariables.HurwitzZeroFree
 import TauCeti.Analysis.Matrix.PosSemidef.Basic
@@ -26,7 +26,7 @@ import TauCeti.LinearAlgebra.Matrix.SchurComplement
 
 This module establishes the general necessary conditions for a pair of scalar reproducing kernels
 `(k, ℓ)` to satisfy the complete Pick property from McCullough and Tsikalas, *"The complete Pick
-property for pairs of kernels and Shimorin's factorization"* (`arXiv:2405.16319v2`):
+property for pairs of kernels and Shimorin's factorization"* (`arXiv:2405.16319v3`):
 
 1. **Shimorin's factorization necessity**: `diag_ne_zero_of_isCompletePickPair` and
    `exists_posSemidef_mul_of_isCompletePickPair'`, establishing `ℓ = k * g` for some
@@ -61,16 +61,16 @@ property for pairs of kernels and Shimorin's factorization"* (`arXiv:2405.16319v
 
 Cites `The_complete_Pick_property_for_pairs_of_kernels_and_`
 `Shimorins_factorization.tex`:
-* `\label{Shimnec}`: `exists_posSemidef_mul_of_isCompletePickPair'`.
-* `\label{generalnec}`, `\eqref{generalnecpos}`:
+* Theorem 1.9 (Shimnec): `exists_posSemidef_mul_of_isCompletePickPair'`.
+* Theorem 1.10 (generalnec), Eq. (1.11) (generalnecpos):
   `exists_posSemidef_mul_zeroKernel_of_isCompletePickPair`.
-* `\label{CPsplit}`: `zero_restrictions_of_isCompletePickPair`,
+* Proposition 7.1 (CPsplit): `zero_restrictions_of_isCompletePickPair`,
   `zero_restrictions_of_isCompletePickPair_of_diag_ne_zero`.
 * Section 7.1 (lines 2433–2439): `ne_zero_of_isCompletePickPair_of_holomorphic`.
-* `\label{Schurpreserves}`: `isCompletePickPair_schurKernel`,
+* Theorem 7.3 (Schurpreserves): `isCompletePickPair_schurKernel`,
   `isCompletePickPair_schurKernel_any`, `isCompletePickPair_zeroKernel_singleton`,
   `isCompletePickPair_zeroKernel_of_finite`.
-* `\eqref{somewhatbetternec}` (lines 2477–2482):
+* Eq. (7.3) (somewhatbetternec) (lines 2477–2482):
   `posSemidef_div_of_isMultInvariant_of_posSemidef_quotients`,
   `posSemidef_div_of_isMultInvariant_ofKernel_of_posSemidef_quotients`.
 

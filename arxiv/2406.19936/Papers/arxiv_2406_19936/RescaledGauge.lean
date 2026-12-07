@@ -23,7 +23,7 @@ import Mathlib.Analysis.Convex.Star
 
 This module formalizes Section 2.3 and Appendices B.2–B.4 of
 Callum J. R. Murphy-Barltrop, Reetam Majumder, and Jordan Richards,
-*Deep Learning of Multivariate Extremes via a Geometric Representation* (`arXiv:2406.19936v1`).
+*Deep Learning of Multivariate Extremes via a Geometric Representation* (`arXiv:2406.19936v2`).
 
 ## Main declarations
 
@@ -57,7 +57,7 @@ Callum J. R. Murphy-Barltrop, Reetam Majumder, and Jordan Richards,
 
 ## Source correspondence
 
-`main_JASA.tex` (`arXiv:2406.19936v1`):
+`main_JASA.tex` (`arXiv:2406.19936v2`):
 - Proposition 2.2 (`\label{prop:g_lowerbound}`): `prop_g_lowerbound`,
   `prop_g_lowerbound_of_hasGaugeConvergence`.
 - Proposition 2.3 (`\label{prop:limit_set_properties}`, Appendix B.2): `limitSetOfRadial`,

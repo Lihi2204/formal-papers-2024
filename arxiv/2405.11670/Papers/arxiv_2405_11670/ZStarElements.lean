@@ -1,6 +1,6 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Themba Dube, Amartya Goswami, "On z-elements of multiplicative lattices", arXiv:2405.11670,
+Themba Dube, Amartya Goswami, "On z-elements of multiplicative lattices", arXiv:2405.11670v1,
 https://arxiv.org/abs/2405.11670. Original paper copyright (c) 2024 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -15,7 +15,7 @@ import Mathlib.Order.OrderIsoNat
 # Section 5: Distinguished Classes of $z$-$\star$ Elements
 
 This module formalizes Section 5 of Themba Dube and Amartya Goswami,
-*On $z$-elements of multiplicative lattices* (`arXiv:2405.11670`), introducing and analyzing the
+*On $z$-elements of multiplicative lattices* (`arXiv:2405.11670v1`), introducing and analyzing the
 five distinguished subclasses of $z$-elements:
 
 - $z$-strongly irreducible (`IsZStronglyIrreducible`) and $z$-irreducible (`IsZIrreducible`)
@@ -48,26 +48,26 @@ five distinguished subclasses of $z$-elements:
 
 ## Main declarations
 
-- `MultiplicativeLattice.IsZStronglyIrreducible`, `MultiplicativeLattice.IsZIrreducible`,
-  `MultiplicativeLattice.IsZNoetherian`, `MultiplicativeLattice.IsZPrime`,
-  `MultiplicativeLattice.IsMinimalZPrime`, `MultiplicativeLattice.IsZSemiprime`,
-  `MultiplicativeLattice.IsZPrimary`.
-- `MultiplicativeLattice.IsZStronglyIrreducible.isZIrreducible`,
-  `MultiplicativeLattice.isZStronglyIrreducible_iff_and`,
-  `MultiplicativeLattice.isZIrreducible_iff_and`,
-  `MultiplicativeLattice.exists_minimal_isZStronglyIrreducible_ge`,
-  `MultiplicativeLattice.total_of_forall_isZStronglyIrreducible`,
-  `MultiplicativeLattice.exists_finset_inf_isZIrreducible_of_isZNoetherian`.
-- `MultiplicativeLattice.isZPrime_iff_and_of_isSZI`,
-  `MultiplicativeLattice.exists_isMinimalZPrime`,
-  `MultiplicativeLattice.finite_isMinimalZPrime_of_isZNoetherian`.
-- `MultiplicativeLattice.isZSemiprime_iff_and_of_isSZI`,
-  `MultiplicativeLattice.isZPrime_iff_isZSemiprime_and_isZStronglyIrreducible`,
-  `MultiplicativeLattice.isZPrimary_iff_and_of_isSZI`.
+- `Papers.arxiv_2405_11670.IsZStronglyIrreducible`, `Papers.arxiv_2405_11670.IsZIrreducible`,
+  `Papers.arxiv_2405_11670.IsZNoetherian`, `Papers.arxiv_2405_11670.IsZPrime`,
+  `Papers.arxiv_2405_11670.IsMinimalZPrime`, `Papers.arxiv_2405_11670.IsZSemiprime`,
+  `Papers.arxiv_2405_11670.IsZPrimary`.
+- `Papers.arxiv_2405_11670.IsZStronglyIrreducible.isZIrreducible`,
+  `Papers.arxiv_2405_11670.isZStronglyIrreducible_iff_and`,
+  `Papers.arxiv_2405_11670.isZIrreducible_iff_and`,
+  `Papers.arxiv_2405_11670.exists_minimal_isZStronglyIrreducible_ge`,
+  `Papers.arxiv_2405_11670.total_of_forall_isZStronglyIrreducible`,
+  `Papers.arxiv_2405_11670.exists_finset_inf_isZIrreducible_of_isZNoetherian`.
+- `Papers.arxiv_2405_11670.isZPrime_iff_and_of_isSZI`,
+  `Papers.arxiv_2405_11670.exists_isMinimalZPrime`,
+  `Papers.arxiv_2405_11670.finite_isMinimalZPrime_of_isZNoetherian`.
+- `Papers.arxiv_2405_11670.isZSemiprime_iff_and_of_isSZI`,
+  `Papers.arxiv_2405_11670.isZPrime_iff_isZSemiprime_and_isZStronglyIrreducible`,
+  `Papers.arxiv_2405_11670.isZPrimary_iff_and_of_isSZI`.
 
 ## Source correspondence
 
-All references are to `main.tex` (`arXiv:2405.11670`):
+All references are to `main.tex` (`arXiv:2405.11670v1`):
 - Lemma 5.1: `IsPrime.isStronglyIrreducible`, `IsZStronglyIrreducible.isZIrreducible`.
 - Proposition 5.2: `isZStronglyIrreducible_iff_and`, `isZIrreducible_iff_and`.
 - Proposition 5.3: `exists_minimal_isZStronglyIrreducible_ge`.
@@ -85,7 +85,7 @@ All references are to `main.tex` (`arXiv:2405.11670`):
 None for the theorem statements of Section 5. See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2405_11670
 
@@ -97,7 +97,7 @@ variable {L : Type*} [CompleteLattice L]
 
 /-- An element $s \in L$ is *strongly irreducible* (meet-prime) if $a \wedge b \le s$ implies
 $a \le s$ or $b \le s$ for all $a, b \in L$. -/
-def IsStronglyIrreducible (s : L) : Prop :=
+@[expose] def IsStronglyIrreducible (s : L) : Prop :=
   ∀ ⦃a b : L⦄, a ⊓ b ≤ s → a ≤ s ∨ b ≤ s
 
 /-- Characterization of strongly irreducible elements. -/
@@ -107,7 +107,7 @@ theorem isStronglyIrreducible_iff {s : L} :
 
 /-- An element $s \in L$ is *irreducible* (meet-irreducible) if $a \wedge b = s$ implies
 $a = s$ or $b = s$ for all $a, b \in L$. -/
-def IsIrreducible (s : L) : Prop :=
+@[expose] def IsIrreducible (s : L) : Prop :=
   ∀ ⦃a b : L⦄, a ⊓ b = s → a = s ∨ b = s
 
 /-- Characterization of irreducible elements. -/
@@ -123,7 +123,7 @@ theorem IsStronglyIrreducible.isIrreducible {s : L} (hs : IsStronglyIrreducible 
 
 /-- An element $s \in L$ is *$z$-strongly irreducible* if $s \in \mathcal{Z}(L)$ and for all
 $a, b \in \mathcal{Z}(L)$, $a \wedge b \le s$ implies $a \le s$ or $b \le s$. -/
-def IsZStronglyIrreducible (s : L) : Prop :=
+@[expose] def IsZStronglyIrreducible (s : L) : Prop :=
   IsZElement s ∧ ∀ ⦃a b : L⦄, IsZElement a → IsZElement b → a ⊓ b ≤ s → a ≤ s ∨ b ≤ s
 
 /-- Characterization of `IsZStronglyIrreducible`. -/
@@ -135,7 +135,7 @@ theorem isZStronglyIrreducible_iff {s : L} :
 
 /-- An element $s \in L$ is *$z$-irreducible* if $s \in \mathcal{Z}(L)$ and for all
 $a, b \in \mathcal{Z}(L)$, $a \wedge b = s$ implies $a = s$ or $b = s$. -/
-def IsZIrreducible (s : L) : Prop :=
+@[expose] def IsZIrreducible (s : L) : Prop :=
   IsZElement s ∧ ∀ ⦃a b : L⦄, IsZElement a → IsZElement b → a ⊓ b = s → a = s ∨ b = s
 
 /-- Characterization of `IsZIrreducible`. -/
@@ -166,7 +166,7 @@ theorem total_of_forall_isZStronglyIrreducible
 variable (L) in
 /-- A complete lattice $L$ is *$z$-Noetherian* if every ascending chain of $z$-elements in $L$ is
 eventually stationary (equivalently, `WellFoundedGT {x : L // IsZElement x}`). -/
-def IsZNoetherian : Prop :=
+@[expose] def IsZNoetherian : Prop :=
   ∀ f : ℕ → L, Monotone f → (∀ n, IsZElement (f n)) → ∃ N, ∀ n ≥ N, f n = f N
 
 /-- Characterization of `IsZNoetherian` via `WellFoundedGT` on the subtype of $z$-elements. -/
@@ -237,7 +237,7 @@ irreducible. -/
 theorem IsPrime.isStronglyIrreducible {p : L} (hp : IsPrime p) : IsStronglyIrreducible p :=
   fun a b h ↦ hp.2 a b ((mul_le_inf a b).trans h)
 
-/-- **Proposition 5.2 (`\label{eqsi}`, strongly irreducible part)**: an element $s$ of a
+/-- **Proposition 5.2 (strongly irreducible part)**: an element $s$ of a
 multiplicative lattice $L$ is $z$-strongly irreducible if and only if $s$ is strongly irreducible
 and a $z$-element of $L$. -/
 theorem isZStronglyIrreducible_iff_and {s : L} :
@@ -254,7 +254,7 @@ theorem isZStronglyIrreducible_iff_and {s : L} :
   · rintro ⟨hsi, hsz⟩
     exact ⟨hsz, fun _ _ _ _ h ↦ hsi h⟩
 
-/-- **Proposition 5.2 (`\label{eqsi}`, irreducible part)**: an element $s$ of a multiplicative
+/-- **Proposition 5.2 (irreducible part)**: an element $s$ of a multiplicative
 lattice $L$ is $z$-irreducible if and only if $s$ is irreducible and a $z$-element of $L$. -/
 theorem isZIrreducible_iff_and {s : L} :
     IsZIrreducible s ↔ IsIrreducible s ∧ IsZElement s := by
@@ -317,7 +317,7 @@ variable {L : Type*} [CommMonoid L] [CompleteLattice L]
 
 /-- An element $r \in L$ is *primary* if $x y \le r$ implies $x \le r$ or $y^n \le r$ for some
 $n \ge 1$. -/
-def IsPrimary (r : L) : Prop :=
+@[expose] def IsPrimary (r : L) : Prop :=
   ∀ ⦃x y : L⦄, x * y ≤ r → x ≤ r ∨ ∃ n : ℕ, 0 < n ∧ y ^ n ≤ r
 
 /-- Characterization of primary elements. -/
@@ -331,7 +331,7 @@ theorem IsPrime.isPrimary {p : L} (hp : IsPrime p) : IsPrimary p :=
 
 /-- A proper $z$-element $p \in L$ is *$z$-prime* if for all $a, b \in \mathcal{Z}(L)$,
 $a b \le p$ implies $a \le p$ or $b \le p$. -/
-def IsZPrime (p : L) : Prop :=
+@[expose] def IsZPrime (p : L) : Prop :=
   p ≠ ⊤ ∧ IsZElement p ∧ ∀ ⦃a b : L⦄, IsZElement a → IsZElement b → a * b ≤ p → a ≤ p ∨ b ≤ p
 
 /-- Characterization of `IsZPrime`. -/
@@ -348,7 +348,7 @@ theorem IsZPrime.of_isPrime_of_isZElement {p : L} (hp : IsPrime p) (hpz : IsZEle
 
 /-- A $z$-prime element $p$ is a *minimal $z$-prime* if no $z$-prime element lies strictly
 below $p$. -/
-def IsMinimalZPrime (p : L) : Prop := Minimal IsZPrime p
+@[expose] def IsMinimalZPrime (p : L) : Prop := Minimal IsZPrime p
 
 /-- Characterization of minimal $z$-prime elements. -/
 theorem isMinimalZPrime_iff {p : L} :
@@ -356,7 +356,7 @@ theorem isMinimalZPrime_iff {p : L} :
 
 /-- A proper $z$-element $q \in L$ is *$z$-semiprime* if for all $a \in \mathcal{Z}(L)$,
 $a^2 \le q$ implies $a \le q$. -/
-def IsZSemiprime (q : L) : Prop :=
+@[expose] def IsZSemiprime (q : L) : Prop :=
   q ≠ ⊤ ∧ IsZElement q ∧ ∀ ⦃a : L⦄, IsZElement a → a ^ 2 ≤ q → a ≤ q
 
 /-- Characterization of `IsZSemiprime`. -/
@@ -367,7 +367,7 @@ theorem isZSemiprime_iff {q : L} :
 
 /-- An element $r \in L$ is *$z$-primary* if $r \in \mathcal{Z}(L)$ and for all
 $x, y \in \mathcal{Z}(L)$, $x y \le r$ implies $x \le r$ or $y^n \le r$ for some $n \ge 1$. -/
-def IsZPrimary (r : L) : Prop :=
+@[expose] def IsZPrimary (r : L) : Prop :=
   IsZElement r ∧
     ∀ ⦃x y : L⦄, IsZElement x → IsZElement y → x * y ≤ r →
       x ≤ r ∨ ∃ n : ℕ, 0 < n ∧ y ^ n ≤ r

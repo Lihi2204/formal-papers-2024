@@ -1,6 +1,8 @@
-# Formalization of *Absolutely Continuous Representing Measures of Moment Sequences with an Emphasis on the Regularity of the Densities* (`arXiv:2411.03145v1`)
+# Formalization of *Absolutely Continuous Representing Measures of Moment Sequences with an Emphasis on the Regularity of the Densities* (`arXiv:2411.03145v2`)
 
-This directory contains a complete Lean 4 formalization of all compiled mathematical definitions, examples, lemmas, propositions, theorems, and corollaries in Sections 2–4 of Philipp J. di Dio, *"Absolutely Continuous Representing Measures of Moment Sequences with an Emphasis on the Regularity of the Densities"* (`arXiv:2411.03145v1`, Section 5 being a narrative summary of Sections 2–4), together with reusable moment-problem foundations in `PaperLib`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+This directory contains a complete Lean 4 formalization of all compiled mathematical definitions, examples, lemmas, propositions, theorems, and corollaries in Sections 2–4 of Philipp J. di Dio, *"Absolutely Continuous Representing Measures of Moment Sequences with an Emphasis on the Regularity of the Densities"* (`arXiv:2411.03145v2`, Section 5 being a narrative summary of Sections 2–4), together with reusable moment-problem foundations in `PaperLib`.
 
 Every compiled claim in Sections 2–4 holds on canonical carriers either verbatim or with sharp missing hypotheses / corrected formulas documented, witnessed by formal counterexamples, and proved in `## Formalization Notes` below.
 
@@ -9,7 +11,7 @@ Every compiled claim in Sections 2–4 holds on canonical carriers either verbat
 - **Title**: *Absolutely Continuous Representing Measures of Moment Sequences with an Emphasis on the Regularity of the Densities*
 - **Author(s)**: Philipp J. di Dio
 - **Copyright**: Copyright © 2024 Philipp J. di Dio (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2411.03145 (`arXiv:2411.03145v1`); arXiv math.FA (2024)
+- **Source**: https://arxiv.org/abs/2411.03145 (`arXiv:2411.03145v2`); arXiv math.FA (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -47,7 +49,7 @@ Every compiled claim in Sections 2–4 holds on canonical carriers either verbat
 
 ## Formalization Notes
 
-All references below cite `main.tex` (`arXiv:2411.03145v1`). Every counterexample and sharp repair is verified in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+All references below cite `main.tex` (`arXiv:2411.03145v2`). Every counterexample and sharp repair is verified in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 1. **Atom count $k \ge 0$ vs. $k \ge 1$ in Theorem 2.5 (`main.tex:352-364`)**
    - **Discrepancy**: Theorem 2.5 allows an arbitrary finite-dimensional subspace $\mathcal{V}$ of measurable functions without requiring $1 \in \mathcal{V}$, yet states $k \in \mathbb{N}$ ($1 \le k \le n$) positive coefficients $c_i > 0$. When $1 \notin \mathcal{V}$, the zero functional $L = 0$ can lie in the interior of the moment cone and forces $k = 0$ (matching $k \in \mathbb{N}_0$ in Richter's Theorem 2.4 at `main.tex:339`).

@@ -38,7 +38,7 @@ the literal unrestricted `O(log q)` conclusion of Lemma 2.2.
 
 ## Source correspondence
 
-- `PNMLB.tex` (`arXiv:2404.17250v1`), Section 2, Lemma 2.2 (`\label{approximateL}`, lines 294–309).
+- `PNMLB.tex` (`arXiv:2404.17250v1`), Section 2, Lemma 2.2 (lines 294–309).
 
 ## Formalization Notes
 

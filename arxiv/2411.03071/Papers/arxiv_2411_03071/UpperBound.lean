@@ -271,7 +271,7 @@ noncomputable def estimate {d : ℕ} (s : AlgoState d) : EuclideanSpace ℝ (Fin
 @[simp]
 theorem estimate_apply {d : ℕ} (s : AlgoState d) (j : Fin d) :
     s.estimate j = (2 : ℝ) ^ s.scale * (s.rel j : ℝ) := by
-  simp [estimate]
+  rw [show s.estimate = WithLp.toLp 2 fun k ↦ (2 : ℝ) ^ s.scale * (s.rel k : ℝ) from rfl]
 
 /-- Estimate of the initial state is `0`. -/
 @[simp]

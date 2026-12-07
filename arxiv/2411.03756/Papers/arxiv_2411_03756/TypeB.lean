@@ -190,7 +190,7 @@ theorem isTypeBDeformation_iff {n : ℕ}
   Iff.rfl
 
 /-- Predicate that `B` is a non-degenerate deformation of `\mathrm{Cox}_{\mathcal{B}}(n)`
-(Eq. `\label{typeB}`): `IsTypeBDeformation B` together with at least one hyperplane in every
+(Eq. (2)): `IsTypeBDeformation B` together with at least one hyperplane in every
 Type `B_n` root direction. -/
 def IsNondegTypeBDeformation {n : ℕ}
     (B : Finset (AffineHyperplane ℝ (EuclideanSpace ℝ (Fin n)))) : Prop :=

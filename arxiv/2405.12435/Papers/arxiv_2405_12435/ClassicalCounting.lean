@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Toufik Mansour, Mark Shattuck, "Avoidance
-   of vincular patterns by Catalan words", arXiv:2405.12435 (v1),
+   of vincular patterns by Catalan words", arXiv:2405.12435 (v2),
    https://arxiv.org/abs/2405.12435. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ This module completes the closed-form enumerations of classical-equivalent vincu
 Catalan words (`2-12`, `3-12`, `23-1`, together with the combined counting packages for types
 `(1, 2)` and `(2, 1)`) and establishes the explicit run-relocation bijection between `C_n(11-1)`
 and `C_n(1-11)` preserving both largest-letter and last-letter statistics, from Toufik Mansour
-and Mark Shattuck, *"Avoidance of vincular patterns by Catalan words"* (`arXiv:2405.12435v1`),
+and Mark Shattuck, *"Avoidance of vincular patterns by Catalan words"* (`arXiv:2405.12435v2`),
 proved under standard Lean axioms:
 
 - **Fibonacci and ternary closed forms for `1 ≤ n`**:

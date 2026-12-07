@@ -26,7 +26,7 @@ import TauCeti.Analysis.SpecialFunctions.Pow.Integral
 # Counterexamples Refuting Source Discrepancies on Genuine Carriers
 
 Genuine-carrier counterexamples refuting each mathematical discrepancy in Oleh Lopushansky's
-preprint (`arXiv:2405.09775v1`, `oll2024.tex`):
+preprint (`arXiv:2405.09775v2`, `oll2024.tex`):
 1. Def `\ref{Bes0}` (`L170`): Bergh–Löfström modulus failure on
    `lebesgueZeroInfCouple ℝ ℝ volume`.
 2. Thm `\ref{t2.1}` (`L207, L216, L219, L221, L277, L287, L310, L337`) on

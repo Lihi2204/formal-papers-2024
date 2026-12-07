@@ -1,12 +1,14 @@
 # A Simple but Effective Bushfire Model: Analysis and Real-Time Simulations
 
-Lean 4 formalization of the mathematical content of `arXiv:2402.15753v1`, proved under standard
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical content of `arXiv:2402.15753v2`, proved under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
 Source paper: Serena Dipierro, Enrico Valdinoci, Glen Wheeler, and Valentina-Mira Wheeler,
-*A simple but effective bushfire model: analysis and real-time simulations*, `arXiv:2402.15753v1`.
+*A simple but effective bushfire model: analysis and real-time simulations*, `arXiv:2402.15753v2`.
 
 ### 1. Normalization of the Wind and Convection Term in Equation (3.1) (`paper1b.tex`, lines 347–351 and 422–423)
 
@@ -45,7 +47,7 @@ last summand:
 - **Title**: *A simple but effective bushfire model: analysis and real-time simulations*
 - **Author(s)**: Serena Dipierro, Enrico Valdinoci, Glen Wheeler, Valentina-Mira Wheeler
 - **Copyright**: Copyright © 2024 Serena Dipierro, Enrico Valdinoci, Glen Wheeler, Valentina-Mira Wheeler (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2402.15753 (`arXiv:2402.15753v1`); arXiv math.AP (2024)
+- **Source**: https://arxiv.org/abs/2402.15753 (`arXiv:2402.15753v2`); arXiv math.AP (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -61,7 +63,7 @@ conjecture hypotheses.
   memory-dependent effective ignition temperature (1.3) and vanishing of combustion upon fuel
   depletion, the zero-wind pyrogenic convection reduction (Footnote 1), and the pointwise
   heat-equation supersolution inequality (`IsBushfireSolutionAt.sub_laplacian_nonneg`).
-- **Section 2 (numerical validation boundary)**: Section 2 of `arXiv:2402.15753v1` reports C++ /
+- **Section 2 (numerical validation boundary)**: Section 2 of `arXiv:2402.15753v2` reports C++ /
   FreeFEM++ finite-element simulations compared with CSIRO field and laboratory fire experiments
   (Figures 1–4) and contains no mathematical theorems or proofs.
 - **Sections 3–4 (`Papers/arxiv_2402_15753/LevelSetGeometry.lean`,

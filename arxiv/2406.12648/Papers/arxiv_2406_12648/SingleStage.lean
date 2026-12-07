@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Munther A. Dahleh, Thibaut Horel, M. Umar
    B. Niazi, "Mitigating Information Asymmetry in Two-Stage Contracts with Non-Myopic Agents",
-   arXiv:2406.12648 (v1), https://arxiv.org/abs/2406.12648. Original paper copyright (c) 2024
+   arXiv:2406.12648 (v2), https://arxiv.org/abs/2406.12648. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -45,12 +45,12 @@ and the two-stage contract under incomplete information with truthful play (Defi
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2406.12648v1`, Section 2.2–2.3):
+- `main.tex` (`arXiv:2406.12648v2`, Section 2.2–2.3):
   eq. (2) and eq. (10).
 
 ## Formalization Notes
 
-- Remark 1 in Section 2.2 of `arXiv:2406.12648v1` states that continuity of `\rho` and boundedness
+- Remark 1 in Section 2.2 of `arXiv:2406.12648v2` states that continuity of `\rho` and boundedness
   of `a \mapsto \rho(a) / a` suffice for complete-information Stackelberg equilibrium attainment
   under standing Assumption 1 (`U \in \{\mathbb{R}, \mathbb{R}_+^*\}`). When
   `U = (0, \infty)` (e.g., `A = U = \Theta = (0, \infty)`, `\phi(a) = a^2 / 2`, `\rho(a) = -a`),

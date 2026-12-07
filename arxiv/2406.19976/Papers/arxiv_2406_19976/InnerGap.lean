@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rui Pan, Dylan Zhang, Hanning Zhang,
    Xingyuan Pan, Minrui Xu, Jipeng Zhang, Renjie Pi, Xiaoyu Wang, Tong Zhang, "ScaleBiO:
-   Scalable Bilevel Optimization for LLM Data Reweighting", arXiv:2406.19976 (v1),
+   Scalable Bilevel Optimization for LLM Data Reweighting", arXiv:2406.19976 (v2),
    https://arxiv.org/abs/2406.19976. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -51,7 +51,7 @@ gradient mismatch bounds, and the initial reduced objective suboptimality bound.
 
 ## Source correspondence
 
-From `acl_latex.tex` (`arXiv:2406.19976v1`), Appendix D
+From `acl_latex.tex` (`arXiv:2406.19976v2`), Appendix D
 (`acl_latex.tex:880-1043`): inner auxiliary gap smoothness and conditional one-step descent, primal
 envelope quadratic growth/PL bounds, outer gradient approximation error, and initial reduced gap.
 -/

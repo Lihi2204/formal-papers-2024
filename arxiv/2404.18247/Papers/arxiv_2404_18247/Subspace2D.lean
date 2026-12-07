@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gabriel Lopes Cardoso, Damián Mayorga Peña,
    Suresh Nampuri, "Classical integrability in the presence of a cosmological constant: analytic
-   and machine learning results", arXiv:2404.18247 (v1), https://arxiv.org/abs/2404.18247, DOI:
+   and machine learning results", arXiv:2404.18247 (v3), https://arxiv.org/abs/2404.18247, DOI:
    https://doi.org/10.1002/prop.202400267. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,9 +24,9 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
-# Separated Subspace of 2D Solutions (`arXiv:2404.18247v1`, Section 2.1)
+# Separated Subspace of 2D Solutions (`arXiv:2404.18247v3`, Section 2.1)
 
-Formalization of Section `\ref{sec:subsol}` of Cardoso–Mayorga Peña–Nampuri (`arXiv:2404.18247v1`)
+Formalization of Section `\ref{sec:subsol}` of Cardoso–Mayorga Peña–Nampuri (`arXiv:2404.18247v3`)
 under standard Lean axioms: reduction of the flat 2D field equations `(1654)-(1669)` to the
 separable ansatz `rhot(ρ, v) = h(ρ) g(v)`, `twoSigma(ρ, v) = S(ρ)`, `M(ρ, v) = M₀(ρ)` (`A_v = 0`),
 `g'' = -α g`, closed-form integration of `2Σ`, the `V = 0` current `A_ρ = C / h`, and the
@@ -34,7 +34,7 @@ basis normalization obstruction and repaired trace constraints (Erratum #1).
 
 ## Source correspondence
 
-- `fortschr.tex` (`arXiv:2404.18247v1`),
+- `fortschr.tex` (`arXiv:2404.18247v3`),
   Section `\ref{sec:subsol}` (lines `313-419`).
 -/
 

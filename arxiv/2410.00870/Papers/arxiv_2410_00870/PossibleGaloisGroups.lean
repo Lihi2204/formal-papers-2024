@@ -59,7 +59,7 @@ groups of distinct orders.
 
 ## Source correspondence
 
-Corresponds to `dodecics-v2.tex` (`arXiv:2410.00870v2`),
+Corresponds to `dodecics-v2.tex` (`arXiv:2410.00870v3`),
 Subsections `\label{G12a}` and `\label{G12b}`, lines 231–394.
 
 ## Formalization Notes

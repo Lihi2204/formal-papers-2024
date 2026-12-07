@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Petr Blaschke, "Coval description of the
-   boundary of a numerical range and the secondary values of a matrix", arXiv:2410.03744 (v1),
+   boundary of a numerical range and the secondary values of a matrix", arXiv:2410.03744 (v3),
    https://arxiv.org/abs/2410.03744. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.RingTheory.Polynomial.Vieta
 
 Formalization of Section 4.4 ("Secondary values") and the Centroid Proposition of Petr Blaschke's
 *Coval description of the boundary of a numerical range and the secondary values of a matrix*
-(`arXiv:2410.03744v1`). The Section 5 "Missing case of Theorem T2" analysis lives in
+(`arXiv:2410.03744v3`). The Section 5 "Missing case of Theorem T2" analysis lives in
 `Papers/arxiv_2410_03744/MissingCaseT2.lean`.
 
 ## Main declarations

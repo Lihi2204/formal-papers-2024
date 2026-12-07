@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Disha Hegde, Mohamed Adil, Jon Cockayne,
-   "Calibrated Computation-Aware Gaussian Processes", arXiv:2410.08796 (v1),
-   https://arxiv.org/abs/2410.08796v1. Original paper copyright (c) 2025 the author(s), licensed
+   "Calibrated Computation-Aware Gaussian Processes", arXiv:2410.08796 (v2),
+   https://arxiv.org/abs/2410.08796v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ This module formalizes probabilistic stationary iterative methods (PSIMs), the i
 precision downdate recurrence for completely consistent linear stationary iterations, end-to-end
 strong calibration of computation-aware Gaussian processes driven by completely consistent PSIMs,
 and the forward Gauss–Seidel splitting, downdate simplification, and global convergence on
-symmetric positive-definite Gramians from `arXiv:2410.08796v1`, verified under standard Lean
+symmetric positive-definite Gramians from `arXiv:2410.08796v2`, verified under standard Lean
 axioms.
 
 In particular, `isStronglyCalibrated_psim` establishes strong calibration of completely consistent
@@ -52,7 +52,7 @@ diagonalizability condition cited in `main.tex:283`.
 
 ## Source correspondence
 
-* `main.tex` and `supplement.tex` (`arXiv:2410.08796v1`):
+* `main.tex` and `supplement.tex` (`arXiv:2410.08796v2`):
   * `\label{sec:PIMs}`, `\label{eq:psim_cov}` (`main.tex:266-289`): `psimStep`, `psimMean`,
     `psimCov`, `psimMean_eq_sum`, `psimStep_iterate_eq`,
     `map_psimStep_iterate_multivariateGaussian`, `isStronglyCalibrated_psim`.

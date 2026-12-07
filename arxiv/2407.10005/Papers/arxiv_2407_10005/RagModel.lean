@@ -17,7 +17,7 @@ public import TauCeti.Probability.Distributions.Gaussian.Affine
 /-!
 # Retrieval-Augmented Generation (RAG) Linear Data Model
 
-Formalizes the RAG correlated linear data model (`\eqref{data rag}`, `\eqref{data rag app}`),
+Formalizes the RAG correlated linear data model (Eq. (9), Eq. (35)),
 its canonical product construction, conditional and marginal row Gaussian laws, and verification
 of Assumptions 1 and 2 together with demonstration exchangeability (`HasExchangeableDemos`).
 
@@ -37,15 +37,15 @@ of Assumptions 1 and 2 together with demonstration exchangeability (`HasExchange
 
 ## Source correspondence
 
-* `sec/main.tex`: lines 33–43 (`\eqref{data rag}`).
-* `app/proof_rag.tex`: lines 1–36 (`\eqref{data rag app}`).
+* `sec/main.tex`: lines 33–43 (Eq. (9)).
+* `app/proof_rag.tex`: lines 1–36 (Eq. (35)).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -59,15 +59,16 @@ namespace Papers.arxiv_2407_10005
 section RagDataDistribution
 
 /-- Base product measure for independent `(x, β, (g₁, …, gₙ))` with `N(0, I_d)` factors. -/
-def ragSignalBase (n d : ℕ) : Measure (EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d) ×
-    (Fin n → EuclideanSpace ℝ (Fin d))) :=
+@[expose] def ragSignalBase (n d : ℕ) :
+    Measure (EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d) ×
+      (Fin n → EuclideanSpace ℝ (Fin d))) :=
   (stdGaussian (EuclideanSpace ℝ (Fin d))).prod
     ((stdGaussian (EuclideanSpace ℝ (Fin d))).prod
       (Measure.pi fun _ : Fin n ↦ stdGaussian (EuclideanSpace ℝ (Fin d))))
 
 theorem ragSignalBase_def (n d : ℕ) : ragSignalBase n d =
     (stdGaussian (EuclideanSpace ℝ (Fin d))).prod ((stdGaussian (EuclideanSpace ℝ (Fin d))).prod
-      (Measure.pi fun _ : Fin n ↦ stdGaussian (EuclideanSpace ℝ (Fin d)))) := rfl
+      (Measure.pi fun _ : Fin n ↦ stdGaussian (EuclideanSpace ℝ (Fin d)))) := by rfl
 
 /-- `ragSignalBase n d` is a probability measure. -/
 instance isProbabilityMeasure_ragSignalBase (n d : ℕ) :
@@ -75,13 +76,13 @@ instance isProbabilityMeasure_ragSignalBase (n d : ℕ) :
   rw [ragSignalBase_def]; infer_instance
 
 /-- Latent-to-observable RAG signal map sending `(x, β, G)` to `((α x + γ gᵢ)ᵢ, x, β)`. -/
-def ragSignalMap {n d : ℕ} (α γ : ℝ) :
+@[expose] def ragSignalMap {n d : ℕ} (α γ : ℝ) :
     EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d) × (Fin n → EuclideanSpace ℝ (Fin d)) →
       Matrix (Fin n) (Fin d) ℝ × (Fin d → ℝ) × (Fin d → ℝ) :=
   fun p ↦ (Matrix.of fun i k ↦ α * p.1 k + γ * p.2.2 i k, p.1.ofLp, p.2.1.ofLp)
 
 theorem ragSignalMap_def {n d : ℕ} (α γ : ℝ) : ragSignalMap (n := n) (d := d) α γ = fun p ↦
-    (Matrix.of fun i k ↦ α * p.1 k + γ * p.2.2 i k, p.1.ofLp, p.2.1.ofLp) := rfl
+    (Matrix.of fun i k ↦ α * p.1 k + γ * p.2.2 i k, p.1.ofLp, p.2.1.ofLp) := by rfl
 
 private lemma measurable_ofLp {d : ℕ} :
     Measurable (fun u : EuclideanSpace ℝ (Fin d) ↦ u.ofLp) :=
@@ -100,12 +101,12 @@ theorem measurable_ragSignalMap {n d : ℕ} (α γ : ℝ) :
       (measurable_ofLp.comp ((measurable_pi_apply i).comp (measurable_snd.comp measurable_snd)))))
 
 /-- Joint law of `(X, x, β)` in the RAG linear model with parameters `(α, γ)`. -/
-def ragSignalLaw (n d : ℕ) (α γ : ℝ) :
+@[expose] def ragSignalLaw (n d : ℕ) (α γ : ℝ) :
     Measure (Matrix (Fin n) (Fin d) ℝ × (Fin d → ℝ) × (Fin d → ℝ)) :=
   (ragSignalBase n d).map (ragSignalMap α γ)
 
 theorem ragSignalLaw_def (n d : ℕ) (α γ : ℝ) :
-    ragSignalLaw n d α γ = (ragSignalBase n d).map (ragSignalMap α γ) := rfl
+    ragSignalLaw n d α γ = (ragSignalBase n d).map (ragSignalMap α γ) := by rfl
 
 /-- `ragSignalLaw n d α γ` is a probability measure. -/
 instance isProbabilityMeasure_ragSignalLaw (n d : ℕ) (α γ : ℝ) :
@@ -113,12 +114,12 @@ instance isProbabilityMeasure_ragSignalLaw (n d : ℕ) (α γ : ℝ) :
   rw [ragSignalLaw_def]; infer_instance
 
 /-- Joint law of `(ξ₁, …, ξₙ, ξ_query)` as i.i.d. `N(0, σ²)`. -/
-def ragNoiseLaw (n : ℕ) (σ : ℝ) : Measure (Fin (n + 1) → ℝ) :=
+@[expose] def ragNoiseLaw (n : ℕ) (σ : ℝ) : Measure (Fin (n + 1) → ℝ) :=
   Measure.pi fun _ : Fin (n + 1) ↦ gaussianReal 0 (NNReal.mk (σ ^ 2) (sq_nonneg σ))
 
 theorem ragNoiseLaw_def (n : ℕ) (σ : ℝ) :
     ragNoiseLaw n σ =
-      Measure.pi fun _ : Fin (n + 1) ↦ gaussianReal 0 (NNReal.mk (σ ^ 2) (sq_nonneg σ)) := rfl
+      Measure.pi fun _ : Fin (n + 1) ↦ gaussianReal 0 (NNReal.mk (σ ^ 2) (sq_nonneg σ)) := by rfl
 
 /-- `ragNoiseLaw n σ` is a probability measure. -/
 instance isProbabilityMeasure_ragNoiseLaw (n : ℕ) (σ : ℝ) :
@@ -131,12 +132,12 @@ instance isProbabilityMeasure_ragNoiseLaw (n : ℕ) (σ : ℝ) :
 
 /-- Canonical pushforward law of `((X, x, β), noiseCoord ξ ξ_query)` for the retrieval-augmented
 Gaussian linear model. -/
-def ragDataLaw (n d : ℕ) (α γ σ : ℝ) :
+@[expose] def ragDataLaw (n d : ℕ) (α γ σ : ℝ) :
     Measure ((Matrix (Fin n) (Fin d) ℝ × (Fin d → ℝ) × (Fin d → ℝ)) × (Fin (n + 1) → ℝ)) :=
   ((ragSignalBase n d).prod (ragNoiseLaw n σ)).map (Prod.map (ragSignalMap α γ) id)
 
 theorem ragDataLaw_def (n d : ℕ) (α γ σ : ℝ) : ragDataLaw n d α γ σ =
-    ((ragSignalBase n d).prod (ragNoiseLaw n σ)).map (Prod.map (ragSignalMap α γ) id) := rfl
+    ((ragSignalBase n d).prod (ragNoiseLaw n σ)).map (Prod.map (ragSignalMap α γ) id) := by rfl
 
 /-- Factorization of `ragDataLaw` as the product of `ragSignalLaw` and `ragNoiseLaw`. -/
 theorem ragDataLaw_eq_prod (n d : ℕ) (α γ σ : ℝ) :
@@ -150,7 +151,7 @@ instance isProbabilityMeasure_ragDataLaw (n d : ℕ) (α γ σ : ℝ) :
   rw [ragDataLaw_eq_prod]; infer_instance
 
 /-- Predicate asserting that `(X, x, β, ξ, ξ_query)` on `(Ω, P)` follow `ragDataLaw n d α γ σ`. -/
-def IsRagLinearData {Ω : Type*} [MeasurableSpace Ω] {n d : ℕ} (P : Measure Ω)
+@[expose] def IsRagLinearData {Ω : Type*} [MeasurableSpace Ω] {n d : ℕ} (P : Measure Ω)
     (α γ σ : ℝ) (X : Ω → Matrix (Fin n) (Fin d) ℝ) (x β : Ω → Fin d → ℝ)
     (ξ : Ω → Fin n → ℝ) (ξ_query : Ω → ℝ) : Prop :=
   HasLaw (fun ω ↦ ((X ω, x ω, β ω), noiseCoord (ξ ω) (ξ_query ω))) (ragDataLaw n d α γ σ) P
@@ -264,7 +265,8 @@ private lemma ragSignalBase_map_latentPack (n d : ℕ) :
   congr 1; push_cast; simp [Finset.sum_neg_distrib, ← Finset.sum_div]; ring
 
 /-- Latent factor matrix `L` mapping `(G, x, β)` to `(X, x, β)`. -/
-def ragLatentMatrix (n d : ℕ) (α γ : ℝ) : Matrix (DataCoordIdx n d) (DataCoordIdx n d) ℝ :=
+@[expose] def ragLatentMatrix (n d : ℕ) (α γ : ℝ) :
+    Matrix (DataCoordIdx n d) (DataCoordIdx n d) ℝ :=
   Matrix.of fun u v ↦ match u, v with
     | Sum.inl (i, k), Sum.inl (i', k') => if i = i' ∧ k = k' then γ else 0
     | Sum.inl (_, k), Sum.inr (Sum.inl k') => if k = k' then α else 0

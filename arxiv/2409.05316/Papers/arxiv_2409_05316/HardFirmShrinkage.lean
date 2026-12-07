@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Masahiro Yukawa, "Continuous Relaxation of
-   Discontinuous Shrinkage Operator: Proximal Inclusion and Conversion", arXiv:2409.05316 (v1),
+   Discontinuous Shrinkage Operator: Proximal Inclusion and Conversion", arXiv:2409.05316 (v4),
    https://arxiv.org/abs/2409.05316, DOI: https://doi.org/10.1109/OJSP.2025.3579646. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,55 +22,73 @@ import Mathlib.Analysis.Convex.Segment
 
 This module formalizes Section IV-A (and the one-dimensional selection non-surjectivity witness of
 Section IV-B) of Masahiro Yukawa, *"Continuous Relaxation of Discontinuous Shrinkage Operator:
-Proximal Inclusion and Conversion"*, arXiv:2409.05316v1, under standard Lean axioms:
+Proximal Inclusion and Conversion"*, `arXiv:2409.05316v4` (`paper_ojsp_accept.tex`, *IEEE Open
+Journal of Signal Processing*, 2025), under standard Lean axioms:
 
-- **$\ell_0$ pseudo-norm and hard shrinkage**: properness, lower semicontinuity, failure of finite
-  $\rho$-weak convexity, closed-form $\mathbf{Prox}_{\|\cdot\|_0}$, and selection property of
-  $\mathrm{hard}_{\sqrt{2}}$.
+- **Scaled $\ell_0$ pseudo-norm $g_\tau = \frac{\tau^2}{2}\|\cdot\|_0$ and hard shrinkage
+  $\mathrm{hard}_\tau$ ($\tau > 0$, with $\tau = \sqrt{2}$ recovering $\|\cdot\|_0$)**:
+  properness, lower semicontinuity, failure of finite $\rho$-weak convexity, closed-form
+  $\mathbf{Prox}_{g_\tau}$, and selection property of $\mathrm{hard}_\tau$.
 - **MC penalty and $1$-weakly-convex envelope**: continuity and $(1 / \lambda_2)$-weak convexity of
-  $\varphi_{\lambda_2}^{\mathrm{MC}}$, Fenchel conjugate of $\|\cdot\|_0 + \frac{1}{2}|\cdot|^2$,
-  and $\widetilde{\|\cdot\|}_0 = \sqrt{2}\,\varphi_{\sqrt{2}}^{\mathrm{MC}}$.
+  $\varphi_{\lambda_2}^{\mathrm{MC}}$, Fenchel conjugate of $g_\tau + \frac{1}{2}|\cdot|^2$,
+  and $\widetilde{g}_\tau = \tau\,\varphi_\tau^{\mathrm{MC}}$.
 - **Envelope proximity operator, unique maximal monotone extension, and non-surjectivity**:
-  closed-form $\mathbf{Prox}_{\widetilde{\|\cdot\|}_0}$, strict inclusion at $\sqrt{2}$ vs.
-  equality at $0$, uniqueness of $\mathbf{Prox}_{\widetilde{\|\cdot\|}_0}$ as a maximally monotone
-  extension of $\mathrm{hard}_{\sqrt{2}}$, and non-surjectivity of selections.
+  closed-form $\mathbf{Prox}_{\widetilde{g}_\tau}$, strict inclusion at $\tau$ vs. equality at
+  $0$, uniqueness of $\mathbf{Prox}_{\widetilde{g}_\tau}$ as a maximally monotone extension of
+  $\mathrm{hard}_\tau$, and non-surjectivity of selections.
 - **Firm shrinkage conversion and $\delta \downarrow 0$ limit**:
   $\mathrm{s\text{-}Prox}_{\lambda_1 \varphi_{\lambda_2}^{\mathrm{MC}}} =
   \mathrm{firm}_{\lambda_1, \lambda_2}$, conversion identity
-  $\mathrm{s\text{-}Prox}_{\widetilde{\|\cdot\|}_0 / (\delta + 1)} =
-  \mathrm{firm}_{\sqrt{2} / (\delta + 1), \sqrt{2}}$, pointwise convergence to
-  $\mathrm{hard}_{\sqrt{2}}(x)$ for $|x| \ne \sqrt{2}$, and threshold discrepancy at $\pm\sqrt{2}$.
+  $\mathrm{s\text{-}Prox}_{\widetilde{g}_\tau / (\delta + 1)} =
+  \mathrm{firm}_{\tau / (\delta + 1), \tau}$, global pointwise convergence to
+  $\widehat{\mathrm{hard}}_\tau(x) = x\,\mathbf{1}_{|x| \ge \tau} \in \mathbf{Prox}_{g_\tau}(x)$
+  (coinciding with $\mathrm{hard}_\tau(x)$ for $|x| \ne \tau$), and discontinuity at $|x| = \tau$.
 
 ## Main declarations
 
-- `l0Penalty`, `hardShrinkage`, `not_isWeaklyConvexExt_l0Penalty`, `proxSet_l0Penalty`,
-  `isSelection_hardShrinkage_l0Penalty`
-- `mcPenalty`, `fenchelConjugate_l0Penalty_add_halfNormSq_ite`,
+- `l0PenaltyReal`, `l0Penalty`, `scaledL0PenaltyReal`, `scaledL0Penalty`, `hardShrinkage`,
+  `not_isWeaklyConvexExt_scaledL0Penalty`, `not_isWeaklyConvexExt_l0Penalty`,
+  `proxSet_scaledL0Penalty`, `proxSet_l0Penalty`,
+  `isSelection_hardShrinkage_scaledL0Penalty`, `isSelection_hardShrinkage_l0Penalty`
+- `mcPenalty`, `fenchelConjugate_scaledL0Penalty_add_halfNormSq_ite`,
+  `fenchelConjugate_l0Penalty_add_halfNormSq_ite`,
+  `weaklyConvexEnv_scaledL0Penalty_piecewise`, `weaklyConvexEnv_scaledL0Penalty_eq`,
   `weaklyConvexEnv_l0Penalty_piecewise`, `weaklyConvexEnv_l0Penalty_eq`,
-  `inGamma0_weaklyConvexEnv_l0Penalty_add_halfNormSq`, `proxSet_weaklyConvexEnv_l0Penalty`,
+  `inGamma0_weaklyConvexEnv_scaledL0Penalty_add_halfNormSq`,
+  `inGamma0_weaklyConvexEnv_l0Penalty_add_halfNormSq`,
+  `proxSet_weaklyConvexEnv_scaledL0Penalty`, `proxSet_weaklyConvexEnv_l0Penalty`,
+  `proxSet_scaledL0Penalty_zero_eq_proxSet_weaklyConvexEnv`,
   `proxSet_l0Penalty_zero_eq_proxSet_weaklyConvexEnv`,
+  `unique_isMaximalMonotone_extension_hardShrinkage_of_pos`,
   `unique_isMaximalMonotone_extension_hardShrinkage`,
+  `range_ne_univ_of_isSelection_proxSet_weaklyConvexEnv_scaledL0Penalty`,
   `range_ne_univ_of_isSelection_proxSet_weaklyConvexEnv_l0Penalty`
-- `firmShrinkage`, `sProx_mul_mcPenalty_eq_firmShrinkage`, `sProx_weaklyConvexEnv_l0Penalty_div`,
+- `firmShrinkage`, `sProx_mul_mcPenalty_eq_firmShrinkage`,
+  `sProx_weaklyConvexEnv_scaledL0Penalty_div`, `sProx_weaklyConvexEnv_l0Penalty_div`,
+  `proxConversion_weaklyConvexEnv_scaledL0Penalty_eq_firmShrinkage`,
   `proxConversion_weaklyConvexEnv_l0Penalty_eq_firmShrinkage`,
-  `tendsto_firmShrinkage_ite_lt_sqrt_two`, `tendsto_firmShrinkage_hardShrinkage_of_abs_ne`,
+  `tendsto_firmShrinkage_ite_lt`, `tendsto_firmShrinkage_ite_lt_sqrt_two`,
+  `tendsto_firmShrinkage_hardShrinkage_of_abs_ne'`,
+  `tendsto_firmShrinkage_hardShrinkage_of_abs_ne`,
+  `not_tendsto_firmShrinkage_hardShrinkage_at_threshold`,
   `not_tendsto_firmShrinkage_hardShrinkage_sqrt_two`,
   `not_tendsto_firmShrinkage_hardShrinkage_neg_sqrt_two`
 
 ## Source correspondence
 
-Read against `weaklyconvex.tex` (arXiv:2409.05316v1, lines
-1080–1330 and 1741): `\label{subsec:l0_mc}`, Eq. (11), Eq. (12), Eq. (13), and Eq. (14).
+Read against `paper_ojsp_accept.tex` (`arXiv:2409.05316v4`, Section IV-A and Section IV-B, lines
+1300–1675 and 2201): Eq. (14), Eq. (16), Eq. (19), Eq. (20), and Eq. (21).
 
 ## Formalization Notes
 
-- At $x = \pm\sqrt{2}$ (`weaklyconvex.tex`, lines 1325–1328, arXiv:2409.05316v1),
-  $\mathrm{firm}_{\sqrt{2}/(\delta+1),\sqrt{2}}(\pm\sqrt{2}) = \pm\sqrt{2} \ne 0 =
-  \mathrm{hard}_{\sqrt{2}}(\pm\sqrt{2})$ for all $\delta > 0$
-  (`not_tendsto_firmShrinkage_hardShrinkage_sqrt_two`,
-  `not_tendsto_firmShrinkage_hardShrinkage_neg_sqrt_two`); globally the limit is the selection
-  $x \mapsto \mathbf{1}_{|x| \ge \sqrt{2}}\,x \in \mathbf{Prox}_{\|\cdot\|_0}(x)$
-  (`tendsto_firmShrinkage_ite_lt_sqrt_two`).
+- In `paper_ojsp_accept.tex` (lines 1483–1492, `arXiv:2409.05316v4`), the pointwise limit as
+  $\delta \downarrow 0$ is $\widehat{\mathrm{hard}}_\tau(x) = x\,\mathbf{1}(|x| \ge \tau) \in
+  \mathbf{Prox}_{g_\tau}(x)$ (`tendsto_firmShrinkage_ite_lt`), which agrees with
+  $\mathrm{hard}_\tau(x) = x\,\mathbf{1}(|x| > \tau)$ whenever $|x| \ne \tau$
+  (`tendsto_firmShrinkage_hardShrinkage_of_abs_ne'`) and equals $\pm\tau \ne 0 =
+  \mathrm{hard}_\tau(\pm\tau)$ at the threshold $|x| = \tau$
+  (`not_tendsto_firmShrinkage_hardShrinkage_at_threshold`,
+  `not_tendsto_firmShrinkage_hardShrinkage_at_neg_threshold`).
 -/
 
 public section
@@ -85,19 +103,17 @@ open TauCeti (fenchelConjugate)
 open VariationalAnalysis (InGamma0 IsProperPotential halfNormSq)
 
 private lemma sqrt_two_pos : (0 : ℝ) < Real.sqrt 2 := Real.sqrt_pos.mpr zero_lt_two
-private lemma one_lt_sqrt_two : (1 : ℝ) < Real.sqrt 2 := by
-  simpa using Real.sqrt_lt_sqrt zero_le_one one_lt_two
 private lemma sq_sqrt_two : (Real.sqrt 2) ^ 2 = 2 := Real.sq_sqrt zero_le_two
 
-private lemma abs_le_sqrt_two_iff {x : ℝ} : |x| ≤ Real.sqrt 2 ↔ x ^ 2 ≤ 2 := by
-  rw [← sq_le_sq₀ (abs_nonneg x) (Real.sqrt_nonneg 2), sq_abs, sq_sqrt_two]
+private lemma abs_le_iff_sq_le {τ x : ℝ} (hτ : 0 ≤ τ) : |x| ≤ τ ↔ x ^ 2 ≤ τ ^ 2 := by
+  rw [← sq_le_sq₀ (abs_nonneg x) hτ, sq_abs]
 
-private lemma abs_lt_sqrt_two_iff {x : ℝ} : |x| < Real.sqrt 2 ↔ x ^ 2 < 2 := by
-  rw [← sq_lt_sq₀ (abs_nonneg x) (Real.sqrt_nonneg 2), sq_abs, sq_sqrt_two]
+private lemma abs_lt_iff_sq_lt {τ x : ℝ} (hτ : 0 ≤ τ) : |x| < τ ↔ x ^ 2 < τ ^ 2 := by
+  rw [← sq_lt_sq₀ (abs_nonneg x) hτ, sq_abs]
 
-private lemma abs_eq_sqrt_two_iff {x : ℝ} : |x| = Real.sqrt 2 ↔ x ^ 2 = 2 :=
-  ⟨fun h ↦ by rw [← sq_abs, h, sq_sqrt_two], fun h ↦ le_antisymm
-    (abs_le_sqrt_two_iff.mpr h.le) (not_lt.mp fun hlt ↦ (abs_lt_sqrt_two_iff.mp hlt).ne h)⟩
+private lemma abs_eq_iff_sq_eq {τ x : ℝ} (hτ : 0 ≤ τ) : |x| = τ ↔ x ^ 2 = τ ^ 2 :=
+  ⟨fun h ↦ by rw [← sq_abs, h], fun h ↦ le_antisymm ((abs_le_iff_sq_le hτ).mpr h.le)
+    (not_lt.mp fun hlt ↦ ((abs_lt_iff_sq_lt hτ).mp hlt).ne h)⟩
 
 private lemma sign_mul_abs (x : ℝ) : Real.sign x * |x| = x := by
   rcases lt_trichotomy x 0 with hx | rfl | hx
@@ -122,7 +138,7 @@ private lemma ereal_div_coe_eq_inv_mul {c : ℝ} (hc : 0 < c) (a : EReal) :
       EReal.coe_mul_top_of_pos (inv_pos.mpr hc)]
   | coe _ => rw [← EReal.coe_div, ← EReal.coe_mul]; congr 1; ring
 
-/-! ### 1. The $\ell_0$ pseudo-norm and hard shrinkage operator -/
+/-! ### 1. The $\ell_0$ pseudo-norm, scaled penalty $g_\tau$, and hard shrinkage operator -/
 
 /-- Real-valued $\ell_0$ pseudo-norm on $\mathbb{R}$, taking value $0$ at $0$ and $1$ elsewhere. -/
 noncomputable def l0PenaltyReal (x : ℝ) : ℝ := if x = 0 then 0 else 1
@@ -140,33 +156,88 @@ theorem l0Penalty_def : l0Penalty = fun x : ℝ ↦ (l0PenaltyReal x : EReal) :=
 @[simp] theorem l0Penalty_zero : l0Penalty 0 = 0 := by simp [l0Penalty_apply]
 theorem l0Penalty_of_ne_zero {x : ℝ} (hx : x ≠ 0) : l0Penalty x = 1 := by simp [l0Penalty_apply, hx]
 
+/-- Real-valued scaled $\ell_0$ penalty $g_\tau(x) = \frac{\tau^2}{2}\|x\|_0$ on $\mathbb{R}$. -/
+noncomputable def scaledL0PenaltyReal (τ x : ℝ) : ℝ := if x = 0 then 0 else τ ^ 2 / 2
+theorem scaledL0PenaltyReal_def (τ : ℝ) :
+    scaledL0PenaltyReal τ = fun x : ℝ ↦ if x = 0 then 0 else τ ^ 2 / 2 := by rfl
+@[simp, grind =]
+theorem scaledL0PenaltyReal_apply (τ x : ℝ) :
+    scaledL0PenaltyReal τ x = if x = 0 then 0 else τ ^ 2 / 2 := by rfl
+
+theorem scaledL0PenaltyReal_nonneg (τ x : ℝ) : 0 ≤ scaledL0PenaltyReal τ x := by
+  rw [scaledL0PenaltyReal_apply]; split_ifs <;> positivity
+
+theorem scaledL0PenaltyReal_sqrt_two : scaledL0PenaltyReal (Real.sqrt 2) = l0PenaltyReal := by
+  ext x; simp [scaledL0PenaltyReal_apply, l0PenaltyReal_apply]
+
+/-- Extended-real scaled $\ell_0$ penalty $g_\tau(x) = \frac{\tau^2}{2}\|x\|_0 : \mathbb{R} \to
+\overline{\mathbb{R}}$. -/
+noncomputable def scaledL0Penalty (τ x : ℝ) : EReal := (scaledL0PenaltyReal τ x : EReal)
+theorem scaledL0Penalty_def (τ : ℝ) :
+    scaledL0Penalty τ = fun x : ℝ ↦ (scaledL0PenaltyReal τ x : EReal) := by rfl
+@[grind =] theorem scaledL0Penalty_apply (τ x : ℝ) :
+    scaledL0Penalty τ x = (scaledL0PenaltyReal τ x : EReal) := by rfl
+@[simp] theorem scaledL0Penalty_zero (τ : ℝ) : scaledL0Penalty τ 0 = 0 := by
+  simp [scaledL0Penalty_apply]
+theorem scaledL0Penalty_of_ne_zero (τ : ℝ) {x : ℝ} (hx : x ≠ 0) :
+    scaledL0Penalty τ x = ((τ ^ 2 / 2 : ℝ) : EReal) := by simp [scaledL0Penalty_apply, hx]
+theorem scaledL0Penalty_eq_mul_l0Penalty (τ x : ℝ) :
+    scaledL0Penalty τ x = ((τ ^ 2 / 2 : ℝ) : EReal) * l0Penalty x := by
+  rw [scaledL0Penalty_apply, l0Penalty_apply, ← EReal.coe_mul]
+  congr 1; simp only [scaledL0PenaltyReal_apply, l0PenaltyReal_apply]; split_ifs <;> ring
+theorem scaledL0Penalty_sqrt_two : scaledL0Penalty (Real.sqrt 2) = l0Penalty := by
+  ext x; simp [scaledL0Penalty_apply, l0Penalty_apply]
+
+/-- Properness of the scaled $\ell_0$ penalty $g_\tau$. -/
+theorem isProperPotential_scaledL0Penalty (τ : ℝ) : IsProperPotential (scaledL0Penalty τ) :=
+  VariationalAnalysis.isProperPotential_iff.mpr
+    ⟨fun x ↦ by rw [scaledL0Penalty_apply]; exact EReal.coe_ne_bot _, 0, by simp⟩
+
 /-- Properness of the extended-real $\ell_0$ pseudo-norm. -/
-theorem isProperPotential_l0Penalty : IsProperPotential l0Penalty := by
-  exact VariationalAnalysis.isProperPotential_iff.mpr
-    ⟨fun x ↦ by rw [l0Penalty_apply]; exact EReal.coe_ne_bot _, 0, by simp⟩
+theorem isProperPotential_l0Penalty : IsProperPotential l0Penalty :=
+  scaledL0Penalty_sqrt_two ▸ isProperPotential_scaledL0Penalty (Real.sqrt 2)
+
+/-- Lower semicontinuity of $g_\tau$ on $\mathbb{R}$. -/
+theorem lowerSemicontinuous_scaledL0Penalty (τ : ℝ) :
+    LowerSemicontinuous (scaledL0Penalty τ) := by
+  intro x a ha; rcases eq_or_ne x 0 with rfl | hx
+  · rw [scaledL0Penalty_zero] at ha
+    exact Filter.Eventually.of_forall fun z ↦
+      ha.trans_le (by rw [scaledL0Penalty_apply]
+                      exact EReal.coe_nonneg.mpr (scaledL0PenaltyReal_nonneg τ z))
+  · rw [scaledL0Penalty_of_ne_zero τ hx] at ha
+    filter_upwards [eventually_ne_nhds hx] with z hz using by rwa [scaledL0Penalty_of_ne_zero τ hz]
 
 /-- Lower semicontinuity of the extended-real $\ell_0$ pseudo-norm on $\mathbb{R}$. -/
-theorem lowerSemicontinuous_l0Penalty : LowerSemicontinuous l0Penalty := by
-  intro x a ha; rcases eq_or_ne x 0 with rfl | hx
-  · rw [l0Penalty_zero] at ha
-    exact Filter.Eventually.of_forall fun z ↦
-      ha.trans_le (by rw [l0Penalty_apply]; exact EReal.coe_nonneg.mpr (l0PenaltyReal_nonneg z))
-  · rw [l0Penalty_of_ne_zero hx] at ha
-    filter_upwards [eventually_ne_nhds hx] with z hz using by rwa [l0Penalty_of_ne_zero hz]
+theorem lowerSemicontinuous_l0Penalty : LowerSemicontinuous l0Penalty :=
+  scaledL0Penalty_sqrt_two ▸ lowerSemicontinuous_scaledL0Penalty (Real.sqrt 2)
 
-/-- Failure of $\rho$-weak convexity of $\|\cdot\|_0$ for every finite $\rho \in \mathbb{R}$. -/
-theorem not_isWeaklyConvexExt_l0Penalty : ∀ ρ : ℝ, ¬ IsWeaklyConvexExt ρ l0Penalty := by
-  intro ρ hwc; rw [l0Penalty_def, isWeaklyConvexExt_coe_iff] at hwc
+/-- Failure of $\rho$-weak convexity of $g_\tau$ for every $\tau > 0$ and $\rho \in \mathbb{R}$. -/
+theorem not_isWeaklyConvexExt_scaledL0Penalty {τ : ℝ} (hτ : 0 < τ) :
+    ∀ ρ : ℝ, ¬ IsWeaklyConvexExt ρ (scaledL0Penalty τ) := by
+  intro ρ hwc; rw [scaledL0Penalty_def, isWeaklyConvexExt_coe_iff] at hwc
   let d : ℝ := |ρ| + 1; have hd_pos : 0 < d := by positivity
-  let y : ℝ := d⁻¹; have hy_pos : 0 < y := inv_pos.mpr hd_pos
+  let y : ℝ := τ * d⁻¹; have hy_pos : 0 < y := by positivity
   have hmid_ne : (2⁻¹ : ℝ) * y ≠ 0 := by positivity
   have hconv := hwc.2 (Set.mem_univ (0 : ℝ)) (Set.mem_univ y)
     (by norm_num : (0 : ℝ) ≤ 2⁻¹) (by norm_num : (0 : ℝ) ≤ 2⁻¹) (by norm_num)
-  simp only [smul_eq_mul, l0PenaltyReal_apply, mul_zero, zero_add, ↓reduceIte, hy_pos.ne',
+  simp only [smul_eq_mul, scaledL0PenaltyReal_apply, mul_zero, zero_add, ↓reduceIte, hy_pos.ne',
     hmid_ne, Real.norm_eq_abs, sq_abs] at hconv
-  have hρy : 4 ≤ ρ * y ^ 2 := by nlinarith
-  have hy_cancel : y ^ 2 * d ^ 2 = 1 := by dsimp [y]; field_simp [hd_pos.ne']
-  nlinarith [mul_le_mul_of_nonneg_right hρy (sq_nonneg d), le_abs_self ρ, abs_nonneg ρ]
+  have hρy : 2 * τ ^ 2 ≤ ρ * y ^ 2 := by nlinarith
+  have hy_cancel : y ^ 2 * d ^ 2 = τ ^ 2 := by dsimp [y]; field_simp [hd_pos.ne']
+  have hτ2 : 0 < τ ^ 2 := sq_pos_of_pos hτ
+  have hle : 2 * d ^ 2 * τ ^ 2 ≤ |ρ| * τ ^ 2 := by
+    calc 2 * d ^ 2 * τ ^ 2 = 2 * τ ^ 2 * d ^ 2 := by ring
+      _ ≤ (ρ * y ^ 2) * d ^ 2 := mul_le_mul_of_nonneg_right hρy (sq_nonneg d)
+      _ = ρ * (y ^ 2 * d ^ 2) := by ring
+      _ = ρ * τ ^ 2 := by rw [hy_cancel]
+      _ ≤ |ρ| * τ ^ 2 := mul_le_mul_of_nonneg_right (le_abs_self ρ) hτ2.le
+  have h2d : 2 * d ^ 2 ≤ |ρ| := le_of_mul_le_mul_right hle hτ2
+  nlinarith [abs_nonneg ρ]
+
+/-- Failure of $\rho$-weak convexity of $\|\cdot\|_0$ for every finite $\rho \in \mathbb{R}$. -/
+theorem not_isWeaklyConvexExt_l0Penalty : ∀ ρ : ℝ, ¬ IsWeaklyConvexExt ρ l0Penalty :=
+  scaledL0Penalty_sqrt_two ▸ not_isWeaklyConvexExt_scaledL0Penalty sqrt_two_pos
 
 /-- Hard shrinkage operator $\mathrm{hard}_\lambda(x) = 0$ if $|x| \le \lambda$, else $x$. -/
 noncomputable def hardShrinkage (lam x : ℝ) : ℝ := if |x| ≤ lam then 0 else x
@@ -181,45 +252,47 @@ theorem hardShrinkage_of_abs_le {lam x : ℝ} (hx : |x| ≤ lam) : hardShrinkage
 theorem hardShrinkage_of_lt_abs {lam x : ℝ} (hx : lam < |x|) : hardShrinkage lam x = x := by
   exact ite_eq_right_iff.mpr fun h ↦ (not_le_of_gt hx h).elim
 
-/-- Closed-form set-valued proximity operator of the $\ell_0$ pseudo-norm on $\mathbb{R}$. -/
-theorem proxSet_l0Penalty (x : ℝ) :
-    proxSet l0Penalty x =
-      if |x| < Real.sqrt 2 then {0} else if |x| = Real.sqrt 2 then {0, x} else {x} := by
-  let Φ : ℝ → ℝ := fun y ↦ l0PenaltyReal y + 2⁻¹ * (x - y) ^ 2
+/-- Closed-form set-valued proximity operator of $g_\tau = \frac{\tau^2}{2}\|\cdot\|_0$ on
+$\mathbb{R}$ for $\tau > 0$. -/
+theorem proxSet_scaledL0Penalty {τ : ℝ} (hτ : 0 < τ) (x : ℝ) :
+    proxSet (scaledL0Penalty τ) x =
+      if |x| < τ then {0} else if |x| = τ then {0, x} else {x} := by
+  let Φ : ℝ → ℝ := fun y ↦ scaledL0PenaltyReal τ y + 2⁻¹ * (x - y) ^ 2
   have hΦ0 : Φ 0 = 2⁻¹ * x ^ 2 := by simp [Φ]
-  have hΦ_ge (y : ℝ) : min (2⁻¹ * x ^ 2) 1 ≤ Φ y := by
-    dsimp [Φ]; rw [l0PenaltyReal_apply]; split_ifs with hy
+  have hΦ_ge (y : ℝ) : min (2⁻¹ * x ^ 2) (τ ^ 2 / 2) ≤ Φ y := by
+    dsimp [Φ]; rw [scaledL0PenaltyReal_apply]; split_ifs with hy
     · subst hy; exact (min_le_left _ _).trans (by linarith)
     · exact (min_le_right _ _).trans (by nlinarith [sq_nonneg (x - y)])
-  have hΦ_gt {y : ℝ} (hy0 : y ≠ 0) (hyx : y ≠ x) : 1 < Φ y := by
-    dsimp [Φ]; simp only [l0PenaltyReal_apply, hy0, ↓reduceIte]
+  have hΦ_gt {y : ℝ} (hy0 : y ≠ 0) (hyx : y ≠ x) : τ ^ 2 / 2 < Φ y := by
+    dsimp [Φ]; simp only [scaledL0PenaltyReal_apply, hy0, ↓reduceIte]
     nlinarith [sq_pos_of_ne_zero (sub_ne_zero.mpr (Ne.symm hyx))]
   ext p; rw [mem_proxSet_iff]
-  have hmem : (∀ y : ℝ, l0Penalty p + ((2⁻¹ * ‖x - p‖ ^ 2 : ℝ) : EReal) ≤
-      l0Penalty y + ((2⁻¹ * ‖x - y‖ ^ 2 : ℝ) : EReal)) ↔ ∀ y : ℝ, Φ p ≤ Φ y :=
+  have hmem : (∀ y : ℝ, scaledL0Penalty τ p + ((2⁻¹ * ‖x - p‖ ^ 2 : ℝ) : EReal) ≤
+      scaledL0Penalty τ y + ((2⁻¹ * ‖x - y‖ ^ 2 : ℝ) : EReal)) ↔ ∀ y : ℝ, Φ p ≤ Φ y :=
     forall_congr' fun y ↦ by
-      rw [l0Penalty_apply, l0Penalty_apply, ← EReal.coe_add, ← EReal.coe_add, EReal.coe_le_coe_iff,
-        Real.norm_eq_abs, Real.norm_eq_abs, sq_abs, sq_abs]
+      rw [scaledL0Penalty_apply, scaledL0Penalty_apply, ← EReal.coe_add, ← EReal.coe_add,
+        EReal.coe_le_coe_iff, Real.norm_eq_abs, Real.norm_eq_abs, sq_abs, sq_abs]
   rw [hmem]; split_ifs with hlt heq
-  · have hx2 : x ^ 2 < 2 := abs_lt_sqrt_two_iff.mp hlt
+  · have hx2 : x ^ 2 < τ ^ 2 := (abs_lt_iff_sq_lt hτ.le).mp hlt
     rw [Set.mem_singleton_iff]
     refine ⟨fun hp ↦ by_contra fun hp0 ↦ ?_, fun hp y ↦ ?_⟩
-    · have h0 := hp 0; dsimp [Φ] at h0; simp only [l0PenaltyReal_apply, hp0, ↓reduceIte] at h0
+    · have h0 := hp 0
+      dsimp [Φ] at h0; simp only [scaledL0PenaltyReal_apply, hp0, ↓reduceIte] at h0
       nlinarith [sq_nonneg (x - p)]
     · rw [hp, hΦ0]; exact (le_min le_rfl (by linarith)).trans (hΦ_ge y)
-  · have hx2 : x ^ 2 = 2 := abs_eq_sqrt_two_iff.mp heq
-    have hx0 : x ≠ 0 := fun h0 ↦ by rw [h0] at hx2; norm_num at hx2
+  · have hx2 : x ^ 2 = τ ^ 2 := (abs_eq_iff_sq_eq hτ.le).mp heq
+    have hx0 : x ≠ 0 := fun h0 ↦ by rw [h0] at hx2; nlinarith [sq_pos_of_pos hτ]
     rw [Set.mem_insert_iff, Set.mem_singleton_iff]
     refine ⟨fun hp ↦ or_iff_not_imp_left.mpr fun hp0 ↦ by_contra fun hpx ↦ ?_, fun hp y ↦ ?_⟩
     · linarith [hp 0, hΦ0, hΦ_gt hp0 hpx]
     · rcases hp with hp | hp <;> rw [hp]
       · rw [hΦ0]; exact (le_min le_rfl (by linarith)).trans (hΦ_ge y)
-      · have hΦx : Φ x = 1 := by simp [Φ, hx0]
+      · have hΦx : Φ x = τ ^ 2 / 2 := by simp [Φ, hx0]
         rw [hΦx]; exact (le_min (by linarith) le_rfl).trans (hΦ_ge y)
-  · have hgt : Real.sqrt 2 < |x| := lt_of_le_of_ne (not_lt.mp hlt) (Ne.symm heq)
-    have hx2 : 2 < x ^ 2 := not_le.mp (mt abs_le_sqrt_two_iff.mpr (not_le_of_gt hgt))
-    have hx0 : x ≠ 0 := fun h0 ↦ by rw [h0] at hx2; norm_num at hx2
-    have hΦx : Φ x = 1 := by simp [Φ, hx0]
+  · have hgt : τ < |x| := lt_of_le_of_ne (not_lt.mp hlt) (Ne.symm heq)
+    have hx2 : τ ^ 2 < x ^ 2 := not_le.mp (mt (abs_le_iff_sq_le hτ.le).mpr (not_le_of_gt hgt))
+    have hx0 : x ≠ 0 := fun h0 ↦ by rw [h0] at hx2; nlinarith [sq_nonneg τ]
+    have hΦx : Φ x = τ ^ 2 / 2 := by simp [Φ, hx0]
     rw [Set.mem_singleton_iff]
     refine ⟨fun hp ↦ by_contra fun hpx ↦ ?_, fun hp y ↦ ?_⟩
     · by_cases hp0 : p = 0
@@ -227,15 +300,27 @@ theorem proxSet_l0Penalty (x : ℝ) :
       · linarith [hp x, hΦx, hΦ_gt hp0 hpx]
     · rw [hp, hΦx]; exact (le_min (by linarith) le_rfl).trans (hΦ_ge y)
 
+/-- Closed-form set-valued proximity operator of the $\ell_0$ pseudo-norm on $\mathbb{R}$. -/
+theorem proxSet_l0Penalty (x : ℝ) :
+    proxSet l0Penalty x =
+      if |x| < Real.sqrt 2 then {0} else if |x| = Real.sqrt 2 then {0, x} else {x} :=
+  scaledL0Penalty_sqrt_two ▸ proxSet_scaledL0Penalty sqrt_two_pos x
+
+/-- Hard shrinkage $\mathrm{hard}_\tau$ is a selection of $\mathbf{Prox}_{g_\tau}$ for every
+$\tau > 0$. -/
+theorem isSelection_hardShrinkage_scaledL0Penalty {τ : ℝ} (hτ : 0 < τ) :
+    IsSelection (hardShrinkage τ) (proxSet (scaledL0Penalty τ)) := by
+  refine isSelection_iff.mpr fun x ↦ ?_; rw [proxSet_scaledL0Penalty hτ, hardShrinkage_apply]
+  by_cases hlt : |x| < τ
+  · simp [hlt, hlt.le]
+  · by_cases heq : |x| = τ
+    · simp [heq]
+    · simp [hlt, heq, show ¬ |x| ≤ τ from fun h ↦ heq (le_antisymm h (not_lt.mp hlt))]
+
 /-- Hard shrinkage $\mathrm{hard}_{\sqrt{2}}$ is a selection of $\mathbf{Prox}_{\|\cdot\|_0}$. -/
 theorem isSelection_hardShrinkage_l0Penalty :
-    IsSelection (hardShrinkage (Real.sqrt 2)) (proxSet l0Penalty) := by
-  refine isSelection_iff.mpr fun x ↦ ?_; rw [proxSet_l0Penalty, hardShrinkage_apply]
-  by_cases hlt : |x| < Real.sqrt 2
-  · simp [hlt, hlt.le]
-  · by_cases heq : |x| = Real.sqrt 2
-    · simp [heq]
-    · simp [hlt, heq, show ¬ |x| ≤ Real.sqrt 2 from fun h ↦ heq (le_antisymm h (not_lt.mp hlt))]
+    IsSelection (hardShrinkage (Real.sqrt 2)) (proxSet l0Penalty) :=
+  scaledL0Penalty_sqrt_two ▸ isSelection_hardShrinkage_scaledL0Penalty sqrt_two_pos
 
 /-! ### 2. Minimax concave penalty and the $1$-weakly-convex envelope of $\|\cdot\|_0$ -/
 
@@ -320,78 +405,105 @@ theorem isWeaklyConvexExt_mcPenalty {lam2 : ℝ} (hlam2 : 0 < lam2) :
   exact ((inGamma0_add_coe_mul_halfNormSq_iff (E := ℝ)).mp
     (inGamma0_mcPenalty_add_inv_halfNormSq hlam2)).2.2
 
+/-- Exact Fenchel conjugate of $g_\tau + \frac{1}{2}|\cdot|^2$ on $\mathbb{R}$ for
+$\tau > 0$. -/
+theorem fenchelConjugate_scaledL0Penalty_add_halfNormSq {τ : ℝ} (_hτ : 0 < τ) (u : ℝ) :
+    fenchelConjugate (innerₗ ℝ) (fun y ↦ scaledL0Penalty τ y + halfNormSq y) u =
+      ((max 0 (|u| ^ 2 / 2 - τ ^ 2 / 2) : ℝ) : EReal) := by
+  have hg (y : ℝ) : scaledL0Penalty τ y + halfNormSq y =
+      ((scaledL0PenaltyReal τ y + y ^ 2 / 2 : ℝ) : EReal) := by
+    rw [scaledL0Penalty_apply, VariationalAnalysis.halfNormSq_apply, Real.norm_eq_abs, sq_abs,
+      ← EReal.coe_add]; congr 1; ring
+  rw [sq_abs]; refine le_antisymm (TauCeti.fenchelConjugate_le (innerₗ ℝ) fun y ↦ ?_) ?_
+  · rw [innerₗ_apply_apply, real_inner_eq_mul, hg y, ← EReal.coe_sub, EReal.coe_le_coe_iff,
+      scaledL0PenaltyReal_apply]
+    split_ifs with hy
+    · subst hy; simp
+    · exact (by nlinarith [sq_nonneg (y - u)] :
+        y * u - (τ ^ 2 / 2 + y ^ 2 / 2) ≤ u ^ 2 / 2 - τ ^ 2 / 2).trans (le_max_right _ _)
+  · rcases le_or_gt (u ^ 2 / 2 - τ ^ 2 / 2) 0 with hle | hgt
+    · rw [max_eq_left hle]
+      have h0 := TauCeti.sub_le_fenchelConjugate (innerₗ ℝ)
+        (fun y ↦ scaledL0Penalty τ y + halfNormSq y) 0 u
+      rw [innerₗ_apply_apply, real_inner_eq_mul, zero_mul, EReal.coe_zero, hg 0] at h0
+      simpa using h0
+    · rw [max_eq_right hgt.le]
+      have hu0 : u ≠ 0 := fun h ↦ by rw [h] at hgt; nlinarith [sq_nonneg τ]
+      have hu := TauCeti.sub_le_fenchelConjugate (innerₗ ℝ)
+        (fun y ↦ scaledL0Penalty τ y + halfNormSq y) u u
+      rw [innerₗ_apply_apply, real_inner_eq_mul, hg u, scaledL0PenaltyReal_apply,
+        ite_eq_right_iff.mpr fun h ↦ (hu0 h).elim, ← EReal.coe_sub] at hu
+      convert hu using 2; ring
+
 /-- Exact Fenchel conjugate of $\|\cdot\|_0 + \frac{1}{2}|\cdot|^2$ on $\mathbb{R}$. -/
 theorem fenchelConjugate_l0Penalty_add_halfNormSq (u : ℝ) :
     fenchelConjugate (innerₗ ℝ) (fun y ↦ l0Penalty y + halfNormSq y) u =
       ((max 0 (|u| ^ 2 / 2 - 1) : ℝ) : EReal) := by
-  have hg (y : ℝ) : l0Penalty y + halfNormSq y = ((l0PenaltyReal y + y ^ 2 / 2 : ℝ) : EReal) := by
-    rw [l0Penalty_apply, VariationalAnalysis.halfNormSq_apply, Real.norm_eq_abs, sq_abs,
-      ← EReal.coe_add]; congr 1; ring
-  rw [sq_abs]; refine le_antisymm (TauCeti.fenchelConjugate_le (innerₗ ℝ) fun y ↦ ?_) ?_
-  · rw [innerₗ_apply_apply, real_inner_eq_mul, hg y, ← EReal.coe_sub, EReal.coe_le_coe_iff,
-      l0PenaltyReal_apply]
-    split_ifs with hy
-    · subst hy; simp
-    · exact (by nlinarith [sq_nonneg (y - u)] : y * u - (1 + y ^ 2 / 2) ≤ u ^ 2 / 2 - 1).trans
-        (le_max_right _ _)
-  · rcases le_or_gt (u ^ 2 / 2 - 1) 0 with hle | hgt
-    · rw [max_eq_left hle]
-      have h0 := TauCeti.sub_le_fenchelConjugate (innerₗ ℝ) (fun y ↦ l0Penalty y + halfNormSq y) 0 u
-      rw [innerₗ_apply_apply, real_inner_eq_mul, zero_mul, EReal.coe_zero, hg 0] at h0
-      simpa using h0
-    · rw [max_eq_right hgt.le]
-      have hu0 : u ≠ 0 := fun h ↦ by rw [h] at hgt; norm_num at hgt
-      have hu := TauCeti.sub_le_fenchelConjugate (innerₗ ℝ) (fun y ↦ l0Penalty y + halfNormSq y) u u
-      rw [innerₗ_apply_apply, real_inner_eq_mul, hg u, l0PenaltyReal_apply,
-        ite_eq_right_iff.mpr fun h ↦ (hu0 h).elim, ← EReal.coe_sub] at hu
-      convert hu using 2; ring
+  have h := fenchelConjugate_scaledL0Penalty_add_halfNormSq sqrt_two_pos u
+  rw [scaledL0Penalty_sqrt_two, sq_sqrt_two] at h
+  simpa [show (2 : ℝ) / 2 = 1 by norm_num] using h
+
+/-- Piecewise threshold form of $(g_\tau + \frac{1}{2}|\cdot|^2)^\star$ for $\tau > 0$. -/
+theorem fenchelConjugate_scaledL0Penalty_add_halfNormSq_ite {τ : ℝ} (hτ : 0 < τ) (u : ℝ) :
+    fenchelConjugate (innerₗ ℝ) (fun y ↦ scaledL0Penalty τ y + halfNormSq y) u =
+      ((if |u| ≤ τ then 0 else u ^ 2 / 2 - τ ^ 2 / 2 : ℝ) : EReal) := by
+  rw [fenchelConjugate_scaledL0Penalty_add_halfNormSq hτ, sq_abs]; congr 1; split_ifs with hu
+  · exact max_eq_left (by linarith [(abs_le_iff_sq_le hτ.le).mp hu])
+  · exact max_eq_right (by linarith [not_le.mp (mt (abs_le_iff_sq_le hτ.le).mpr hu)])
 
 /-- Piecewise threshold form of $(\|\cdot\|_0 + \frac{1}{2}|\cdot|^2)^\star$. -/
 theorem fenchelConjugate_l0Penalty_add_halfNormSq_ite (u : ℝ) :
     fenchelConjugate (innerₗ ℝ) (fun y ↦ l0Penalty y + halfNormSq y) u =
       ((if |u| ≤ Real.sqrt 2 then 0 else u ^ 2 / 2 - 1 : ℝ) : EReal) := by
-  rw [fenchelConjugate_l0Penalty_add_halfNormSq, sq_abs]; congr 1; split_ifs with hu
-  · exact max_eq_left (by linarith [abs_le_sqrt_two_iff.mp hu])
-  · exact max_eq_right (by linarith [not_le.mp (mt abs_le_sqrt_two_iff.mpr hu)])
+  have h := fenchelConjugate_scaledL0Penalty_add_halfNormSq_ite sqrt_two_pos u
+  rw [scaledL0Penalty_sqrt_two, sq_sqrt_two] at h
+  simpa [show (2 : ℝ) / 2 = 1 by norm_num] using h
+
+/-- Properness of $(g_\tau + \frac{1}{2}|\cdot|^2)^\star$ for $\tau > 0$. -/
+theorem isProperPotential_fenchelConjugate_scaledL0Penalty_add_halfNormSq {τ : ℝ}
+    (hτ : 0 < τ) :
+    IsProperPotential (fenchelConjugate (innerₗ ℝ) (fun y ↦ scaledL0Penalty τ y + halfNormSq y)) :=
+  VariationalAnalysis.isProperPotential_iff.mpr
+    ⟨fun u ↦ by rw [fenchelConjugate_scaledL0Penalty_add_halfNormSq hτ]; exact EReal.coe_ne_bot _,
+      0, by rw [fenchelConjugate_scaledL0Penalty_add_halfNormSq hτ]; exact EReal.coe_ne_top _⟩
 
 /-- Properness of the Fenchel conjugate $(\|\cdot\|_0 + \frac{1}{2}|\cdot|^2)^\star$. -/
 theorem isProperPotential_fenchelConjugate_l0Penalty_add_halfNormSq :
-    IsProperPotential (fenchelConjugate (innerₗ ℝ) (fun y ↦ l0Penalty y + halfNormSq y)) := by
-  exact VariationalAnalysis.isProperPotential_iff.mpr
-    ⟨fun u ↦ by rw [fenchelConjugate_l0Penalty_add_halfNormSq]; exact EReal.coe_ne_bot _,
-      0, by rw [fenchelConjugate_l0Penalty_add_halfNormSq]; exact EReal.coe_ne_top _⟩
+    IsProperPotential (fenchelConjugate (innerₗ ℝ) (fun y ↦ l0Penalty y + halfNormSq y)) :=
+  scaledL0Penalty_sqrt_two ▸
+    isProperPotential_fenchelConjugate_scaledL0Penalty_add_halfNormSq sqrt_two_pos
 
-/-- Piecewise closed-form formula for $\widetilde{\|\cdot\|}_0$. -/
-theorem weaklyConvexEnv_l0Penalty_piecewise (x : ℝ) :
-    weaklyConvexEnv l0Penalty x =
-      ((if |x| ≤ Real.sqrt 2 then Real.sqrt 2 * |x| - x ^ 2 / 2 else 1 : ℝ) : EReal) := by
-  let h : ℝ → EReal := fenchelConjugate (innerₗ ℝ) (fun y ↦ l0Penalty y + halfNormSq y)
-  have hh (u : ℝ) : h u = ((max 0 (u ^ 2 / 2 - 1) : ℝ) : EReal) := by
-    dsimp [h]; rw [fenchelConjugate_l0Penalty_add_halfNormSq, sq_abs]
-  let B : ℝ → ℝ := fun z ↦ if |z| ≤ Real.sqrt 2 then Real.sqrt 2 * |z| else 1 + z ^ 2 / 2
+/-- Piecewise closed-form formula for $\widetilde{g}_\tau$ ($\tau > 0$). -/
+theorem weaklyConvexEnv_scaledL0Penalty_piecewise {τ : ℝ} (hτ : 0 < τ) (x : ℝ) :
+    weaklyConvexEnv (scaledL0Penalty τ) x =
+      ((if |x| ≤ τ then τ * |x| - x ^ 2 / 2 else τ ^ 2 / 2 : ℝ) : EReal) := by
+  let h : ℝ → EReal := fenchelConjugate (innerₗ ℝ) (fun y ↦ scaledL0Penalty τ y + halfNormSq y)
+  have hh (u : ℝ) : h u = ((max 0 (u ^ 2 / 2 - τ ^ 2 / 2) : ℝ) : EReal) := by
+    dsimp [h]; rw [fenchelConjugate_scaledL0Penalty_add_halfNormSq hτ, sq_abs]
+  let B : ℝ → ℝ := fun z ↦ if |z| ≤ τ then τ * |z| else τ ^ 2 / 2 + z ^ 2 / 2
   have hbiconj : fenchelConjugate (innerₗ ℝ) h x = ((B x : ℝ) : EReal) := by
     refine le_antisymm (TauCeti.fenchelConjugate_le (innerₗ ℝ) fun u ↦ ?_) ?_
     · rw [innerₗ_apply_apply, real_inner_eq_mul, hh u, ← EReal.coe_sub, EReal.coe_le_coe_iff]
       have hmul : u * x ≤ |x| * |u| :=
         (le_abs_self (u * x)).trans_eq (by rw [abs_mul, mul_comm])
       dsimp [B]; split_ifs with hx
-      · by_cases hu : |u| ≤ Real.sqrt 2
-        · nlinarith [le_max_left 0 (u ^ 2 / 2 - 1), abs_nonneg x]
+      · by_cases hu : |u| ≤ τ
+        · nlinarith [le_max_left 0 (u ^ 2 / 2 - τ ^ 2 / 2), abs_nonneg x]
         · push Not at hu
-          have hprod : 0 ≤ (|u| - Real.sqrt 2) * ((|u| + Real.sqrt 2) / 2 - |x|) :=
+          have hprod : 0 ≤ (|u| - τ) * ((|u| + τ) / 2 - |x|) :=
             mul_nonneg (by linarith) (by linarith)
-          nlinarith [le_max_right 0 (u ^ 2 / 2 - 1), sq_abs u, sq_sqrt_two]
-      · nlinarith [le_max_right 0 (u ^ 2 / 2 - 1), sq_nonneg (u - x)]
+          nlinarith [le_max_right 0 (u ^ 2 / 2 - τ ^ 2 / 2), sq_abs u]
+      · nlinarith [le_max_right 0 (u ^ 2 / 2 - τ ^ 2 / 2), sq_nonneg (u - x)]
     · dsimp [B]; split_ifs with hx
-      · let u : ℝ := if 0 ≤ x then Real.sqrt 2 else -Real.sqrt 2
-        have hu2 : u ^ 2 = 2 := by dsimp [u]; split_ifs <;> linear_combination sq_sqrt_two
-        have hux : u * x = Real.sqrt 2 * |x| := by
+      · let u : ℝ := if 0 ≤ x then τ else -τ
+        have hu2 : u ^ 2 = τ ^ 2 := by dsimp [u]; split_ifs <;> ring
+        have hux : u * x = τ * |x| := by
           dsimp [u]; split_ifs with h0
           · rw [abs_of_nonneg h0]
           · rw [abs_of_neg (not_le.mp h0)]; ring
         have hsub := TauCeti.sub_le_fenchelConjugate (innerₗ ℝ) h u x
         rw [innerₗ_apply_apply, real_inner_eq_mul, hh u, hu2, hux] at hsub; simpa using hsub
-      · have hx2 : 2 < x ^ 2 := not_le.mp (mt abs_le_sqrt_two_iff.mpr hx)
+      · have hx2 : τ ^ 2 < x ^ 2 := not_le.mp (mt (abs_le_iff_sq_le hτ.le).mpr hx)
         have hsub := TauCeti.sub_le_fenchelConjugate (innerₗ ℝ) h x x
         rw [innerₗ_apply_apply, real_inner_eq_mul, hh x, max_eq_right (by linarith),
           ← EReal.coe_sub] at hsub
@@ -400,100 +512,133 @@ theorem weaklyConvexEnv_l0Penalty_piecewise (x : ℝ) :
     hbiconj, VariationalAnalysis.halfNormSq_apply, Real.norm_eq_abs, sq_abs, ← EReal.coe_sub]
   congr 1; dsimp [B]; split_ifs <;> ring
 
+/-- Piecewise closed-form formula for $\widetilde{\|\cdot\|}_0$. -/
+theorem weaklyConvexEnv_l0Penalty_piecewise (x : ℝ) :
+    weaklyConvexEnv l0Penalty x =
+      ((if |x| ≤ Real.sqrt 2 then Real.sqrt 2 * |x| - x ^ 2 / 2 else 1 : ℝ) : EReal) := by
+  have h := weaklyConvexEnv_scaledL0Penalty_piecewise sqrt_two_pos x
+  rw [scaledL0Penalty_sqrt_two, sq_sqrt_two] at h
+  simpa [show (2 : ℝ) / 2 = 1 by norm_num] using h
+
+/-- Representation $\widetilde{g}_\tau(x) = \tau\,\varphi_\tau^{\mathrm{MC}}(x)$ for $\tau > 0$. -/
+theorem weaklyConvexEnv_scaledL0Penalty_eq {τ : ℝ} (hτ : 0 < τ) (x : ℝ) :
+    weaklyConvexEnv (scaledL0Penalty τ) x = (τ : EReal) * mcPenalty τ x := by
+  rw [weaklyConvexEnv_scaledL0Penalty_piecewise hτ, mcPenalty_apply, mcPenaltyReal_apply,
+    ← EReal.coe_mul]
+  congr 1; split_ifs with hx <;> field_simp [hτ.ne']
+
 /-- Representation $\widetilde{\|\cdot\|}_0(x) = \sqrt{2}\,\varphi_{\sqrt{2}}^{\mathrm{MC}}(x)$. -/
 theorem weaklyConvexEnv_l0Penalty_eq (x : ℝ) :
-    weaklyConvexEnv l0Penalty x = ((Real.sqrt 2 : ℝ) : EReal) * mcPenalty (Real.sqrt 2) x := by
-  rw [weaklyConvexEnv_l0Penalty_piecewise, mcPenalty_apply, mcPenaltyReal_apply, ← EReal.coe_mul]
-  congr 1; split_ifs with hx
-  · field_simp [sqrt_two_pos.ne']
-  · linear_combination -2⁻¹ * sq_sqrt_two
+    weaklyConvexEnv l0Penalty x = ((Real.sqrt 2 : ℝ) : EReal) * mcPenalty (Real.sqrt 2) x :=
+  scaledL0Penalty_sqrt_two ▸ weaklyConvexEnv_scaledL0Penalty_eq sqrt_two_pos x
+
+/-- Membership $\widetilde{g}_\tau + \frac{1}{2}|\cdot|^2 \in \Gamma_0(\mathbb{R})$ for
+$\tau > 0$. -/
+theorem inGamma0_weaklyConvexEnv_scaledL0Penalty_add_halfNormSq {τ : ℝ} (hτ : 0 < τ) :
+    InGamma0 (fun x : ℝ ↦ weaklyConvexEnv (scaledL0Penalty τ) x + halfNormSq x) :=
+  inGamma0_weaklyConvexEnv_add_halfNormSq
+    (isProperPotential_fenchelConjugate_scaledL0Penalty_add_halfNormSq hτ)
 
 /-- Membership $\widetilde{\|\cdot\|}_0 + \frac{1}{2}|\cdot|^2 \in \Gamma_0(\mathbb{R})$. -/
 theorem inGamma0_weaklyConvexEnv_l0Penalty_add_halfNormSq :
-    InGamma0 (fun x : ℝ ↦ weaklyConvexEnv l0Penalty x + halfNormSq x) := by
-  exact inGamma0_weaklyConvexEnv_add_halfNormSq
-    isProperPotential_fenchelConjugate_l0Penalty_add_halfNormSq
+    InGamma0 (fun x : ℝ ↦ weaklyConvexEnv l0Penalty x + halfNormSq x) :=
+  scaledL0Penalty_sqrt_two ▸ inGamma0_weaklyConvexEnv_scaledL0Penalty_add_halfNormSq sqrt_two_pos
 
-/-! ### 3. Proximity operator of $\widetilde{\|\cdot\|}_0$, unique maximal monotone extension,
+/-! ### 3. Proximity operator of $\widetilde{g}_\tau$, unique maximal monotone extension,
 and selection non-surjectivity -/
 
 private lemma closure_convexHull_zero_pair (x : ℝ) :
     closure (convexHull ℝ ({0, x} : Set ℝ)) = Set.uIcc 0 x := by
   rw [convexHull_pair, segment_eq_uIcc, isClosed_uIcc.closure_eq]
 
-/-- Closed-form proximity operator of $\widetilde{\|\cdot\|}_0$ in terms of `Set.uIcc 0 x`. -/
-theorem proxSet_weaklyConvexEnv_l0Penalty_uIcc (x : ℝ) :
-    proxSet (weaklyConvexEnv l0Penalty) x =
-      if |x| < Real.sqrt 2 then {0} else if |x| = Real.sqrt 2 then Set.uIcc 0 x else {x} := by
-  let w : ℝ → ℝ := fun y ↦ if |y| ≤ Real.sqrt 2 then Real.sqrt 2 * |y| - y ^ 2 / 2 else 1
+/-- Closed-form proximity operator of $\widetilde{g}_\tau$ ($\tau > 0$) in terms of
+`Set.uIcc 0 x`. -/
+theorem proxSet_weaklyConvexEnv_scaledL0Penalty_uIcc {τ : ℝ} (hτ : 0 < τ) (x : ℝ) :
+    proxSet (weaklyConvexEnv (scaledL0Penalty τ)) x =
+      if |x| < τ then {0} else if |x| = τ then Set.uIcc 0 x else {x} := by
+  let w : ℝ → ℝ := fun y ↦ if |y| ≤ τ then τ * |y| - y ^ 2 / 2 else τ ^ 2 / 2
   let q : ℝ → ℝ := fun y ↦
-    if |y| ≤ Real.sqrt 2 then Real.sqrt 2 * |y| - x * y else 1 + y ^ 2 / 2 - x * y
+    if |y| ≤ τ then τ * |y| - x * y else τ ^ 2 / 2 + y ^ 2 / 2 - x * y
   have hobj (y : ℝ) : w y + 2⁻¹ * (x - y) ^ 2 = x ^ 2 / 2 + q y := by
     dsimp [w, q]; split_ifs <;> ring
   ext p; rw [mem_proxSet_iff]
-  have hmem : (∀ y : ℝ, weaklyConvexEnv l0Penalty p + ((2⁻¹ * ‖x - p‖ ^ 2 : ℝ) : EReal) ≤
-      weaklyConvexEnv l0Penalty y + ((2⁻¹ * ‖x - y‖ ^ 2 : ℝ) : EReal)) ↔ ∀ y : ℝ, q p ≤ q y :=
+  have hmem : (∀ y : ℝ, weaklyConvexEnv (scaledL0Penalty τ) p + ((2⁻¹ * ‖x - p‖ ^ 2 : ℝ) : EReal) ≤
+      weaklyConvexEnv (scaledL0Penalty τ) y + ((2⁻¹ * ‖x - y‖ ^ 2 : ℝ) : EReal)) ↔
+      ∀ y : ℝ, q p ≤ q y :=
     forall_congr' fun y ↦ by
-      rw [weaklyConvexEnv_l0Penalty_piecewise, weaklyConvexEnv_l0Penalty_piecewise,
+      rw [weaklyConvexEnv_scaledL0Penalty_piecewise hτ,
+        weaklyConvexEnv_scaledL0Penalty_piecewise hτ,
         ← EReal.coe_add, ← EReal.coe_add, EReal.coe_le_coe_iff, Real.norm_eq_abs,
         Real.norm_eq_abs, sq_abs, sq_abs]
       change w p + 2⁻¹ * (x - p) ^ 2 ≤ w y + 2⁻¹ * (x - y) ^ 2 ↔ q p ≤ q y
       rw [hobj p, hobj y]; exact add_le_add_iff_left (x ^ 2 / 2)
   rw [hmem]
-  have hq_nonneg (hx : |x| ≤ Real.sqrt 2) (y : ℝ) : 0 ≤ q y := by
+  have hq_nonneg (hx : |x| ≤ τ) (y : ℝ) : 0 ≤ q y := by
     dsimp [q]; split_ifs with hy_le
     · nlinarith [(le_abs_self (x * y)).trans_eq (abs_mul x y), abs_nonneg y]
-    · nlinarith [abs_le_sqrt_two_iff.mp hx, sq_nonneg (y - x)]
+    · nlinarith [(abs_le_iff_sq_le hτ.le).mp hx, sq_nonneg (y - x)]
   split_ifs with hlt heq
   · rw [Set.mem_singleton_iff]
     refine ⟨fun hp ↦ by_contra fun hp0 ↦ ?_,
-      fun hp y ↦ by rw [hp]; simpa [q] using hq_nonneg hlt.le y⟩
-    have hp_zero : q p ≤ 0 := (hp 0).trans_eq (by simp [q])
+      fun hp y ↦ by rw [hp]; simpa [q, hτ.le] using hq_nonneg hlt.le y⟩
+    have hp_zero : q p ≤ 0 := (hp 0).trans_eq (by simp [q, hτ.le])
     dsimp [q] at hp_zero; split_ifs at hp_zero with hp_le
     · nlinarith [(le_abs_self (x * p)).trans_eq (abs_mul x p), abs_pos.mpr hp0]
-    · nlinarith [abs_lt_sqrt_two_iff.mp hlt, sq_nonneg (p - x)]
-  · have hx2 : x ^ 2 = 2 := abs_eq_sqrt_two_iff.mp heq
-    have hq_iff : (∀ y, q p ≤ q y) ↔ |p| ≤ Real.sqrt 2 ∧ Real.sqrt 2 * |p| = x * p := by
+    · nlinarith [(abs_lt_iff_sq_lt hτ.le).mp hlt, sq_nonneg (p - x)]
+  · have hx2 : x ^ 2 = τ ^ 2 := (abs_eq_iff_sq_eq hτ.le).mp heq
+    have hq_iff : (∀ y, q p ≤ q y) ↔ |p| ≤ τ ∧ τ * |p| = x * p := by
       refine ⟨fun hp ↦ ?_, fun ⟨hp_le, hp_eq⟩ y ↦ ?_⟩
-      · have hp0 : q p ≤ 0 := (hp 0).trans_eq (by simp [q])
-        have hp_le : |p| ≤ Real.sqrt 2 := by_contra fun hgt ↦ by
+      · have hp0 : q p ≤ 0 := (hp 0).trans_eq (by simp [q, hτ.le])
+        have hp_le : |p| ≤ τ := by_contra fun hgt ↦ by
           dsimp [q] at hp0; rw [ite_eq_right_iff.mpr fun h ↦ (hgt h).elim] at hp0
           nlinarith [sq_pos_of_ne_zero (sub_ne_zero.mpr (fun h : p = x ↦ hgt (h ▸ heq.le)))]
         dsimp [q] at hp0; rw [ite_eq_left_iff.mpr fun h ↦ (h hp_le).elim] at hp0
-        have hxp : x * p ≤ Real.sqrt 2 * |p| := heq ▸ (le_abs_self (x * p)).trans_eq (abs_mul x p)
+        have hxp : x * p ≤ τ * |p| := heq ▸ (le_abs_self (x * p)).trans_eq (abs_mul x p)
         exact ⟨hp_le, by linarith⟩
       · have hqp : q p = 0 := by
           dsimp [q]; rw [ite_eq_left_iff.mpr fun h ↦ (h hp_le).elim, hp_eq, sub_self]
         rw [hqp]; exact hq_nonneg heq.le y
     rw [hq_iff]; rcases eq_or_eq_neg_of_abs_eq heq with rfl | rfl
-    · rw [Set.uIcc_of_le (Real.sqrt_nonneg 2), Set.mem_Icc]
-      refine ⟨fun ⟨h1, h2⟩ ↦ ⟨by nlinarith [sqrt_two_pos, abs_nonneg p], (le_abs_self p).trans h1⟩,
-        fun ⟨h1, h2⟩ ↦ ⟨abs_le.mpr ⟨by linarith [Real.sqrt_nonneg 2], h2⟩,
-          by rw [abs_of_nonneg h1]⟩⟩
-    · rw [Set.uIcc_of_ge (neg_nonpos.mpr (Real.sqrt_nonneg 2)), Set.mem_Icc]
-      refine ⟨fun ⟨h1, h2⟩ ↦ ⟨(abs_le.mp h1).1, by nlinarith [sqrt_two_pos, abs_nonneg p]⟩,
-        fun ⟨h1, h2⟩ ↦ ⟨abs_le.mpr ⟨h1, by linarith [Real.sqrt_nonneg 2]⟩,
-          by rw [abs_of_nonpos h2]; ring⟩⟩
-  · have hgt : Real.sqrt 2 < |x| := lt_of_le_of_ne (not_lt.mp hlt) (Ne.symm heq)
-    have hqx : q x = 1 - x ^ 2 / 2 := by
+    · rw [Set.uIcc_of_le hτ.le, Set.mem_Icc]
+      refine ⟨fun ⟨h1, h2⟩ ↦ ⟨by nlinarith [abs_nonneg p], (le_abs_self p).trans h1⟩,
+        fun ⟨h1, h2⟩ ↦ ⟨abs_le.mpr ⟨by linarith, h2⟩, by rw [abs_of_nonneg h1]⟩⟩
+    · rw [Set.uIcc_of_ge (neg_nonpos.mpr hτ.le), Set.mem_Icc]
+      refine ⟨fun ⟨h1, h2⟩ ↦ ⟨(abs_le.mp h1).1, by nlinarith [abs_nonneg p]⟩,
+        fun ⟨h1, h2⟩ ↦ ⟨abs_le.mpr ⟨h1, by linarith⟩, by rw [abs_of_nonpos h2]; ring⟩⟩
+  · have hgt : τ < |x| := lt_of_le_of_ne (not_lt.mp hlt) (Ne.symm heq)
+    have hqx : q x = τ ^ 2 / 2 - x ^ 2 / 2 := by
       dsimp [q]; rw [ite_eq_right_iff.mpr fun h ↦ (not_le_of_gt hgt h).elim]; ring
     have hqx_lt {y : ℝ} (hyx : y ≠ x) : q x < q y := by
       rw [hqx]; dsimp [q]; split_ifs with hy
-      · have hprod : 0 < (|x| - Real.sqrt 2) * ((|x| + Real.sqrt 2) / 2 - |y|) :=
+      · have hprod : 0 < (|x| - τ) * ((|x| + τ) / 2 - |y|) :=
           mul_pos (by linarith) (by linarith)
-        nlinarith [(le_abs_self (x * y)).trans_eq (abs_mul x y), sq_abs x, sq_sqrt_two]
+        nlinarith [(le_abs_self (x * y)).trans_eq (abs_mul x y), sq_abs x]
       · nlinarith [sq_pos_of_ne_zero (sub_ne_zero.mpr hyx)]
     rw [Set.mem_singleton_iff]
     exact ⟨fun hp ↦ by_contra fun hpx ↦ (hqx_lt hpx).not_ge (hp x),
       fun hp y ↦ by rw [hp]; exact if hy : y = x then hy ▸ le_rfl else (hqx_lt hy).le⟩
+
+/-- Closed-form proximity operator of $\widetilde{\|\cdot\|}_0$ in terms of `Set.uIcc 0 x`. -/
+theorem proxSet_weaklyConvexEnv_l0Penalty_uIcc (x : ℝ) :
+    proxSet (weaklyConvexEnv l0Penalty) x =
+      if |x| < Real.sqrt 2 then {0} else if |x| = Real.sqrt 2 then Set.uIcc 0 x else {x} :=
+  scaledL0Penalty_sqrt_two ▸ proxSet_weaklyConvexEnv_scaledL0Penalty_uIcc sqrt_two_pos x
+
+/-- Closed-form set-valued proximity operator of $\widetilde{g}_\tau$ ($\tau > 0$) via
+$\overline{\mathrm{conv}}\{0, x\}$. -/
+theorem proxSet_weaklyConvexEnv_scaledL0Penalty {τ : ℝ} (hτ : 0 < τ) (x : ℝ) :
+    proxSet (weaklyConvexEnv (scaledL0Penalty τ)) x =
+      if |x| < τ then {0}
+      else if |x| = τ then closure (convexHull ℝ ({0, x} : Set ℝ)) else {x} := by
+  rw [proxSet_weaklyConvexEnv_scaledL0Penalty_uIcc hτ, closure_convexHull_zero_pair]
 
 /-- Closed-form set-valued proximity operator of $\widetilde{\|\cdot\|}_0$ via
 $\overline{\mathrm{conv}}\{0, x\}$. -/
 theorem proxSet_weaklyConvexEnv_l0Penalty (x : ℝ) :
     proxSet (weaklyConvexEnv l0Penalty) x =
       if |x| < Real.sqrt 2 then {0}
-      else if |x| = Real.sqrt 2 then closure (convexHull ℝ ({0, x} : Set ℝ)) else {x} := by
-  rw [proxSet_weaklyConvexEnv_l0Penalty_uIcc, closure_convexHull_zero_pair]
+      else if |x| = Real.sqrt 2 then closure (convexHull ℝ ({0, x} : Set ℝ)) else {x} :=
+  scaledL0Penalty_sqrt_two ▸ proxSet_weaklyConvexEnv_scaledL0Penalty sqrt_two_pos x
 
 /-- Threshold interval $\mathbf{Prox}_{\widetilde{\|\cdot\|}_0}(\sqrt{2}) = [0, \sqrt{2}]$. -/
 theorem proxSet_weaklyConvexEnv_l0Penalty_sqrt_two :
@@ -505,44 +650,142 @@ theorem proxSet_weaklyConvexEnv_l0Penalty_neg_sqrt_two :
     proxSet (weaklyConvexEnv l0Penalty) (-Real.sqrt 2) = Set.Icc (-Real.sqrt 2) 0 := by
   rw [proxSet_weaklyConvexEnv_l0Penalty_uIcc, abs_neg, abs_of_pos sqrt_two_pos]; simp
 
+/-- Pointwise proximal inclusion $\mathbf{Prox}_{g_\tau}(x) \subseteq
+\mathbf{Prox}_{\widetilde{g}_\tau}(x)$ for all $\tau > 0$ and $x \in \mathbb{R}$. -/
+theorem proxSet_scaledL0Penalty_subset_proxSet_weaklyConvexEnv {τ : ℝ} (hτ : 0 < τ) (x : ℝ) :
+    proxSet (scaledL0Penalty τ) x ⊆ proxSet (weaklyConvexEnv (scaledL0Penalty τ)) x :=
+  proxSet_subset_proxSet_weaklyConvexEnv (isProperPotential_scaledL0Penalty τ)
+    (isProperPotential_fenchelConjugate_scaledL0Penalty_add_halfNormSq hτ) x
+
 /-- Pointwise proximal inclusion $\mathbf{Prox}_{\|\cdot\|_0}(x) \subseteq
 \mathbf{Prox}_{\widetilde{\|\cdot\|}_0}(x)$ for all $x \in \mathbb{R}$. -/
 theorem proxSet_l0Penalty_subset_proxSet_weaklyConvexEnv (x : ℝ) :
-    proxSet l0Penalty x ⊆ proxSet (weaklyConvexEnv l0Penalty) x := by
-  exact proxSet_subset_proxSet_weaklyConvexEnv isProperPotential_l0Penalty
-    isProperPotential_fenchelConjugate_l0Penalty_add_halfNormSq x
+    proxSet l0Penalty x ⊆ proxSet (weaklyConvexEnv l0Penalty) x :=
+  scaledL0Penalty_sqrt_two ▸ proxSet_scaledL0Penalty_subset_proxSet_weaklyConvexEnv sqrt_two_pos x
+
+/-- Strict proximal inclusion $\mathbf{Prox}_{g_\tau}(\tau) \subsetneq
+\mathbf{Prox}_{\widetilde{g}_\tau}(\tau)$ for $\tau > 0$. -/
+theorem proxSet_scaledL0Penalty_ssubset_threshold {τ : ℝ} (hτ : 0 < τ) :
+    proxSet (scaledL0Penalty τ) τ ⊂ proxSet (weaklyConvexEnv (scaledL0Penalty τ)) τ := by
+  refine Set.ssubset_iff_subset_ne.mpr
+    ⟨proxSet_scaledL0Penalty_subset_proxSet_weaklyConvexEnv hτ τ, fun heq ↦ ?_⟩
+  have hmem : τ / 2 ∈ proxSet (weaklyConvexEnv (scaledL0Penalty τ)) τ := by
+    rw [proxSet_weaklyConvexEnv_scaledL0Penalty_uIcc hτ, abs_of_pos hτ]
+    simp only [lt_irrefl, ↓reduceIte, Set.uIcc_of_le hτ.le, Set.mem_Icc]
+    exact ⟨by linarith, by linarith⟩
+  rw [← heq, proxSet_scaledL0Penalty hτ, abs_of_pos hτ] at hmem
+  simp only [lt_irrefl, ↓reduceIte, Set.mem_insert_iff, Set.mem_singleton_iff] at hmem
+  exact hmem.elim (fun h ↦ by linarith) (fun h ↦ by linarith)
 
 /-- Strict proximal inclusion $\mathbf{Prox}_{\|\cdot\|_0}(\sqrt{2}) \subsetneq
 \mathbf{Prox}_{\widetilde{\|\cdot\|}_0}(\sqrt{2})$. -/
 theorem proxSet_l0Penalty_ssubset_sqrt_two :
-    proxSet l0Penalty (Real.sqrt 2) ⊂ proxSet (weaklyConvexEnv l0Penalty) (Real.sqrt 2) := by
-  refine Set.ssubset_iff_subset_ne.mpr
-    ⟨proxSet_l0Penalty_subset_proxSet_weaklyConvexEnv (Real.sqrt 2), fun heq ↦ ?_⟩
-  have hmem : (1 : ℝ) ∈ proxSet (weaklyConvexEnv l0Penalty) (Real.sqrt 2) := by
-    rw [proxSet_weaklyConvexEnv_l0Penalty_uIcc, abs_of_pos sqrt_two_pos]
-    simp only [lt_irrefl, ↓reduceIte, Set.uIcc_of_le (Real.sqrt_nonneg 2), Set.mem_Icc]
-    exact ⟨zero_le_one, one_lt_sqrt_two.le⟩
-  rw [← heq, proxSet_l0Penalty, abs_of_pos sqrt_two_pos] at hmem
-  simp only [lt_irrefl, ↓reduceIte, Set.mem_insert_iff, Set.mem_singleton_iff] at hmem
-  exact hmem.elim (by norm_num) one_lt_sqrt_two.ne
+    proxSet l0Penalty (Real.sqrt 2) ⊂ proxSet (weaklyConvexEnv l0Penalty) (Real.sqrt 2) :=
+  scaledL0Penalty_sqrt_two ▸ proxSet_scaledL0Penalty_ssubset_threshold sqrt_two_pos
+
+/-- Equality of proximity sets $\mathbf{Prox}_{g_\tau}(0) =
+\mathbf{Prox}_{\widetilde{g}_\tau}(0) = \{0\}$ at the origin for $\tau > 0$. -/
+theorem proxSet_scaledL0Penalty_zero_eq_proxSet_weaklyConvexEnv {τ : ℝ} (hτ : 0 < τ) :
+    proxSet (scaledL0Penalty τ) 0 = proxSet (weaklyConvexEnv (scaledL0Penalty τ)) 0 := by
+  rw [proxSet_scaledL0Penalty hτ, proxSet_weaklyConvexEnv_scaledL0Penalty hτ]; simp [hτ]
 
 /-- Equality of proximity sets $\mathbf{Prox}_{\|\cdot\|_0}(0) =
 \mathbf{Prox}_{\widetilde{\|\cdot\|}_0}(0) = \{0\}$ at the origin. -/
 theorem proxSet_l0Penalty_zero_eq_proxSet_weaklyConvexEnv :
-    proxSet l0Penalty 0 = proxSet (weaklyConvexEnv l0Penalty) 0 := by
-  rw [proxSet_l0Penalty, proxSet_weaklyConvexEnv_l0Penalty]; simp
+    proxSet l0Penalty 0 = proxSet (weaklyConvexEnv l0Penalty) 0 :=
+  scaledL0Penalty_sqrt_two ▸ proxSet_scaledL0Penalty_zero_eq_proxSet_weaklyConvexEnv sqrt_two_pos
+
+/-- Hard shrinkage $\mathrm{hard}_\tau$ is a selection of $\mathbf{Prox}_{\widetilde{g}_\tau}$
+for $\tau > 0$. -/
+theorem isSelection_hardShrinkage_weaklyConvexEnv_of_pos {τ : ℝ} (hτ : 0 < τ) :
+    IsSelection (hardShrinkage τ) (proxSet (weaklyConvexEnv (scaledL0Penalty τ))) :=
+  (isSelection_hardShrinkage_scaledL0Penalty hτ).proxSet_weaklyConvexEnv
+    (isProperPotential_scaledL0Penalty τ)
 
 /-- Hard shrinkage $\mathrm{hard}_{\sqrt{2}}$ is a selection of
 $\mathbf{Prox}_{\widetilde{\|\cdot\|}_0}$. -/
 theorem isSelection_hardShrinkage_weaklyConvexEnv :
-    IsSelection (hardShrinkage (Real.sqrt 2)) (proxSet (weaklyConvexEnv l0Penalty)) := by
-  exact isSelection_hardShrinkage_l0Penalty.proxSet_weaklyConvexEnv isProperPotential_l0Penalty
+    IsSelection (hardShrinkage (Real.sqrt 2)) (proxSet (weaklyConvexEnv l0Penalty)) :=
+  scaledL0Penalty_sqrt_two ▸ isSelection_hardShrinkage_weaklyConvexEnv_of_pos sqrt_two_pos
+
+/-- Maximal monotonicity of $\mathbf{Prox}_{\widetilde{g}_\tau}$ for $\tau > 0$. -/
+theorem isMaximalMonotone_proxSet_weaklyConvexEnv_scaledL0Penalty {τ : ℝ} (hτ : 0 < τ) :
+    IsMaximalMonotone (proxSet (weaklyConvexEnv (scaledL0Penalty τ))) :=
+  (isMaximalCyclicallyMonotone_proxSet_weaklyConvexEnv
+    (isProperPotential_fenchelConjugate_scaledL0Penalty_add_halfNormSq hτ)).isMaximalMonotone
 
 /-- Maximal monotonicity of $\mathbf{Prox}_{\widetilde{\|\cdot\|}_0}$. -/
 theorem isMaximalMonotone_proxSet_weaklyConvexEnv_l0Penalty :
-    IsMaximalMonotone (proxSet (weaklyConvexEnv l0Penalty)) := by
-  exact (isMaximalCyclicallyMonotone_proxSet_weaklyConvexEnv
-    isProperPotential_fenchelConjugate_l0Penalty_add_halfNormSq).isMaximalMonotone
+    IsMaximalMonotone (proxSet (weaklyConvexEnv l0Penalty)) :=
+  scaledL0Penalty_sqrt_two ▸
+    isMaximalMonotone_proxSet_weaklyConvexEnv_scaledL0Penalty sqrt_two_pos
+
+/-- **Unique maximally monotone extension of $\mathrm{hard}_\tau$ ($\tau > 0$)**:
+$\mathbf{Prox}_{\widetilde{g}_\tau}$ is maximally monotone, admits $\mathrm{hard}_\tau$ as a
+selection, and coincides with every maximally monotone operator $A : \mathbb{R} \to
+\mathcal{P}(\mathbb{R})$ of which $\mathrm{hard}_\tau$ is a selection. -/
+theorem unique_isMaximalMonotone_extension_hardShrinkage_of_pos {τ : ℝ} (hτ : 0 < τ) :
+    IsMaximalMonotone (proxSet (weaklyConvexEnv (scaledL0Penalty τ))) ∧
+      IsSelection (hardShrinkage τ) (proxSet (weaklyConvexEnv (scaledL0Penalty τ))) ∧
+      ∀ A : ℝ → Set ℝ, IsMaximalMonotone A →
+        IsSelection (hardShrinkage τ) A →
+        A = proxSet (weaklyConvexEnv (scaledL0Penalty τ)) := by
+  refine ⟨isMaximalMonotone_proxSet_weaklyConvexEnv_scaledL0Penalty hτ,
+    isSelection_hardShrinkage_weaklyConvexEnv_of_pos hτ, fun A hA hsel ↦ ?_⟩
+  have hray {B : ℝ → Set ℝ} (hm : IsSetMonotone B) (h0 : (0 : ℝ) ∈ B 0)
+      (hid : ∀ z, τ < z → z ∈ B z) :
+      (∀ y ∈ B τ, y ∈ Set.Icc 0 τ) ∧ ∀ x, τ < x → ∀ y ∈ B x, y = x := by
+    refine ⟨fun y hy ↦ ⟨by nlinarith [mono_mul_nonneg hm hy h0], by_contra fun hgt ↦ ?_⟩,
+      fun x hx y hy ↦ by_contra fun hyx ↦ ?_⟩
+    · push Not at hgt; let z : ℝ := (τ + y) / 2
+      have hmz := mono_mul_nonneg hm hy (hid z (by dsimp [z]; linarith))
+      nlinarith [show τ - z < 0 by dsimp [z]; linarith, show 0 < y - z by dsimp [z]; linarith]
+    · rcases lt_or_gt_of_ne hyx with hy_lt | hy_gt
+      · let z : ℝ := max ((τ + x) / 2) ((y + x) / 2)
+        have hτz : τ < z := lt_of_lt_of_le (by linarith) (le_max_left _ _)
+        have hyz : y < z := lt_of_lt_of_le (by linarith) (le_max_right _ _)
+        have hzx : z < x := max_lt (by linarith) (by linarith)
+        nlinarith [mono_mul_nonneg hm hy (hid z hτz)]
+      · let z : ℝ := (x + y) / 2
+        have hmz := mono_mul_nonneg hm hy (hid z (by dsimp [z]; linarith))
+        nlinarith [show x - z < 0 by dsimp [z]; linarith, show 0 < y - z by dsimp [z]; linarith]
+  have hmono : IsSetMonotone A := hA.isSetMonotone
+  have h0_mem {z : ℝ} (hz : |z| ≤ τ) : (0 : ℝ) ∈ A z := by
+    have h := hsel.mem z; rwa [hardShrinkage_of_abs_le hz] at h
+  have hid_mem {z : ℝ} (hz : τ < |z|) : z ∈ A z := by
+    have h := hsel.mem z; rwa [hardShrinkage_of_lt_abs hz] at h
+  let A_neg : ℝ → Set ℝ := fun z ↦ {w | -w ∈ A (-z)}
+  have hmono_neg : IsSetMonotone A_neg := MonotoneOperator.isSetMonotone_iff.mpr fun x z y w hy hw ↦
+    by rw [real_inner_eq_mul]; nlinarith [mono_mul_nonneg hmono hy hw]
+  have hpos_ray :=
+    hray hmono (h0_mem (by simp [hτ.le])) fun z hz ↦ hid_mem (lt_abs.mpr (.inl hz))
+  have hneg_ray := hray hmono_neg (by simpa [A_neg] using h0_mem (by simp [hτ.le]))
+    fun z hz ↦ by simpa [A_neg] using hid_mem (z := -z) (lt_abs.mpr (.inr (by linarith)))
+  have hsub (x : ℝ) : A x ⊆ proxSet (weaklyConvexEnv (scaledL0Penalty τ)) x := by
+    intro y hy; rw [proxSet_weaklyConvexEnv_scaledL0Penalty_uIcc hτ]
+    split_ifs with hlt heq
+    · obtain ⟨hx_lo, hx_hi⟩ := abs_lt.mp hlt
+      let z₁ : ℝ := (x + τ) / 2; let z₂ : ℝ := (x - τ) / 2
+      have hm₁ := mono_mul_nonneg hmono hy
+        (h0_mem (z := z₁) (abs_le.mpr ⟨by dsimp [z₁]; linarith, by dsimp [z₁]; linarith⟩))
+      have hm₂ := mono_mul_nonneg hmono hy
+        (h0_mem (z := z₂) (abs_le.mpr ⟨by dsimp [z₂]; linarith, by dsimp [z₂]; linarith⟩))
+      rw [Set.mem_singleton_iff]
+      nlinarith [show x - z₁ < 0 by dsimp [z₁]; linarith, show 0 < x - z₂ by dsimp [z₂]; linarith]
+    · rcases eq_or_eq_neg_of_abs_eq heq with rfl | rfl
+      · rw [Set.uIcc_of_le hτ.le]; exact hpos_ray.1 y hy
+      · rw [Set.uIcc_of_ge (neg_nonpos.mpr hτ.le), Set.mem_Icc]
+        have hn := hneg_ray.1 (-y) (by simpa [A_neg] using hy)
+        exact ⟨by linarith [hn.2], by linarith [hn.1]⟩
+    · have hgt : τ < |x| := lt_of_le_of_ne (not_lt.mp hlt) (Ne.symm heq)
+      rw [Set.mem_singleton_iff]; rcases lt_abs.mp hgt with hx_gt | hx_lt
+      · exact hpos_ray.2 x hx_gt y hy
+      · have hn := hneg_ray.2 (-x) hx_lt (-y) (by simpa [A_neg] using hy); linarith
+  have hmono_env := (isMaximalMonotone_proxSet_weaklyConvexEnv_scaledL0Penalty hτ).isSetMonotone
+  ext x u
+  exact ⟨fun hu ↦ hsub x hu,
+    fun hu ↦ hA.mem_of_monotone fun y _ hv ↦ MonotoneOperator.isSetMonotone_iff.mp hmono_env hu
+      (hsub y hv)⟩
 
 /-- **Unique maximally monotone extension of $\mathrm{hard}_{\sqrt{2}}$**:
 $\mathbf{Prox}_{\widetilde{\|\cdot\|}_0}$ is maximally monotone, admits $\mathrm{hard}_{\sqrt{2}}$
@@ -553,88 +796,39 @@ theorem unique_isMaximalMonotone_extension_hardShrinkage :
       IsSelection (hardShrinkage (Real.sqrt 2)) (proxSet (weaklyConvexEnv l0Penalty)) ∧
       ∀ A : ℝ → Set ℝ, IsMaximalMonotone A →
         IsSelection (hardShrinkage (Real.sqrt 2)) A →
-        A = proxSet (weaklyConvexEnv l0Penalty) := by
-  refine ⟨isMaximalMonotone_proxSet_weaklyConvexEnv_l0Penalty,
-    isSelection_hardShrinkage_weaklyConvexEnv, fun A hA hsel ↦ ?_⟩
-  let s : ℝ := Real.sqrt 2; have hs_pos : 0 < s := sqrt_two_pos
-  have hray {B : ℝ → Set ℝ} (hm : IsSetMonotone B) (h0 : (0 : ℝ) ∈ B 0)
-      (hid : ∀ z, s < z → z ∈ B z) :
-      (∀ y ∈ B s, y ∈ Set.Icc 0 s) ∧ ∀ x, s < x → ∀ y ∈ B x, y = x := by
-    refine ⟨fun y hy ↦ ⟨by nlinarith [mono_mul_nonneg hm hy h0], by_contra fun hgt ↦ ?_⟩,
-      fun x hx y hy ↦ by_contra fun hyx ↦ ?_⟩
-    · push Not at hgt; let z : ℝ := (s + y) / 2
-      have hmz := mono_mul_nonneg hm hy (hid z (by dsimp [z]; linarith))
-      nlinarith [show s - z < 0 by dsimp [z]; linarith, show 0 < y - z by dsimp [z]; linarith]
-    · rcases lt_or_gt_of_ne hyx with hy_lt | hy_gt
-      · let z : ℝ := max ((s + x) / 2) ((y + x) / 2)
-        have hsz : s < z := lt_of_lt_of_le (by linarith) (le_max_left _ _)
-        have hyz : y < z := lt_of_lt_of_le (by linarith) (le_max_right _ _)
-        have hzx : z < x := max_lt (by linarith) (by linarith)
-        nlinarith [mono_mul_nonneg hm hy (hid z hsz)]
-      · let z : ℝ := (x + y) / 2
-        have hmz := mono_mul_nonneg hm hy (hid z (by dsimp [z]; linarith))
-        nlinarith [show x - z < 0 by dsimp [z]; linarith, show 0 < y - z by dsimp [z]; linarith]
-  have hmono : IsSetMonotone A := hA.isSetMonotone
-  have h0_mem {z : ℝ} (hz : |z| ≤ s) : (0 : ℝ) ∈ A z := by
-    have h := hsel.mem z; rwa [hardShrinkage_of_abs_le hz] at h
-  have hid_mem {z : ℝ} (hz : s < |z|) : z ∈ A z := by
-    have h := hsel.mem z; rwa [hardShrinkage_of_lt_abs hz] at h
-  let A_neg : ℝ → Set ℝ := fun z ↦ {w | -w ∈ A (-z)}
-  have hmono_neg : IsSetMonotone A_neg := MonotoneOperator.isSetMonotone_iff.mpr fun x z y w hy hw ↦
-    by rw [real_inner_eq_mul]; nlinarith [mono_mul_nonneg hmono hy hw]
-  have hpos_ray :=
-    hray hmono (h0_mem (by simp [hs_pos.le])) fun z hz ↦ hid_mem (lt_abs.mpr (.inl hz))
-  have hneg_ray := hray hmono_neg (by simpa [A_neg] using h0_mem (by simp [hs_pos.le]))
-    fun z hz ↦ by simpa [A_neg] using hid_mem (z := -z) (lt_abs.mpr (.inr (by linarith)))
-  have hsub (x : ℝ) : A x ⊆ proxSet (weaklyConvexEnv l0Penalty) x := by
-    intro y hy; rw [proxSet_weaklyConvexEnv_l0Penalty_uIcc]
-    change y ∈ if |x| < s then {0} else if |x| = s then Set.uIcc 0 x else {x}
-    split_ifs with hlt heq
-    · obtain ⟨hx_lo, hx_hi⟩ := abs_lt.mp hlt
-      let z₁ : ℝ := (x + s) / 2; let z₂ : ℝ := (x - s) / 2
-      have hm₁ := mono_mul_nonneg hmono hy
-        (h0_mem (z := z₁) (abs_le.mpr ⟨by dsimp [z₁]; linarith, by dsimp [z₁]; linarith⟩))
-      have hm₂ := mono_mul_nonneg hmono hy
-        (h0_mem (z := z₂) (abs_le.mpr ⟨by dsimp [z₂]; linarith, by dsimp [z₂]; linarith⟩))
-      rw [Set.mem_singleton_iff]
-      nlinarith [show x - z₁ < 0 by dsimp [z₁]; linarith, show 0 < x - z₂ by dsimp [z₂]; linarith]
-    · rcases eq_or_eq_neg_of_abs_eq heq with rfl | rfl
-      · rw [Set.uIcc_of_le hs_pos.le]; exact hpos_ray.1 y hy
-      · rw [Set.uIcc_of_ge (neg_nonpos.mpr hs_pos.le), Set.mem_Icc]
-        have hn := hneg_ray.1 (-y) (by simpa [A_neg] using hy)
-        exact ⟨by linarith [hn.2], by linarith [hn.1]⟩
-    · have hgt : s < |x| := lt_of_le_of_ne (not_lt.mp hlt) (Ne.symm heq)
-      rw [Set.mem_singleton_iff]; rcases lt_abs.mp hgt with hx_gt | hx_lt
-      · exact hpos_ray.2 x hx_gt y hy
-      · have hn := hneg_ray.2 (-x) hx_lt (-y) (by simpa [A_neg] using hy); linarith
-  have hmono_env := isMaximalMonotone_proxSet_weaklyConvexEnv_l0Penalty.isSetMonotone
-  ext x u
-  exact ⟨fun hu ↦ hsub x hu,
-    fun hu ↦ hA.mem_of_monotone fun y _ hv ↦ MonotoneOperator.isSetMonotone_iff.mp hmono_env hu
-      (hsub y hv)⟩
+        A = proxSet (weaklyConvexEnv l0Penalty) :=
+  scaledL0Penalty_sqrt_two ▸ unique_isMaximalMonotone_extension_hardShrinkage_of_pos sqrt_two_pos
+
+/-- Every selection $U : \mathbb{R} \to \mathbb{R}$ of $\mathbf{Prox}_{\widetilde{g}_\tau}$
+($\tau > 0$) is non-surjective onto $\mathbb{R}$. -/
+theorem range_ne_univ_of_isSelection_proxSet_weaklyConvexEnv_scaledL0Penalty {τ : ℝ} (hτ : 0 < τ)
+    {U : ℝ → ℝ} (hU : IsSelection U (proxSet (weaklyConvexEnv (scaledL0Penalty τ)))) :
+    Set.range U ≠ Set.univ := by
+  have honly {x : ℝ} (hpos : 0 < U x) (hlt : U x < τ) : x = τ := by
+    have hmem := hU.mem x; rw [proxSet_weaklyConvexEnv_scaledL0Penalty_uIcc hτ] at hmem
+    split_ifs at hmem with hx_lt hx_eq
+    · rw [Set.mem_singleton_iff] at hmem; linarith
+    · rcases eq_or_eq_neg_of_abs_eq hx_eq with rfl | rfl
+      · rfl
+      · rw [Set.uIcc_of_ge (neg_nonpos.mpr hτ.le), Set.mem_Icc] at hmem
+        linarith [hmem.2]
+    · rw [Set.mem_singleton_iff] at hmem
+      have hgt : τ < |x| := lt_of_le_of_ne (not_lt.mp hx_lt) (Ne.symm hx_eq)
+      rw [← hmem, abs_of_pos hpos] at hgt; linarith
+  intro hrange
+  obtain ⟨x₁, hx₁⟩ : (τ / 3 : ℝ) ∈ Set.range U := hrange ▸ Set.mem_univ _
+  obtain ⟨x₂, hx₂⟩ : (2 * τ / 3 : ℝ) ∈ Set.range U := hrange ▸ Set.mem_univ _
+  have hs₁ : x₁ = τ := honly (by linarith) (by linarith)
+  have hs₂ : x₂ = τ := honly (by linarith) (by linarith)
+  rw [hs₁] at hx₁; rw [hs₂] at hx₂; linarith
 
 /-- Every selection $U : \mathbb{R} \to \mathbb{R}$ of $\mathbf{Prox}_{\widetilde{\|\cdot\|}_0}$
 is non-surjective onto $\mathbb{R}$. -/
 theorem range_ne_univ_of_isSelection_proxSet_weaklyConvexEnv_l0Penalty {U : ℝ → ℝ}
     (hU : IsSelection U (proxSet (weaklyConvexEnv l0Penalty))) :
-    Set.range U ≠ Set.univ := by
-  have honly {x : ℝ} (hpos : 0 < U x) (hlt : U x < Real.sqrt 2) : x = Real.sqrt 2 := by
-    have hmem := hU.mem x; rw [proxSet_weaklyConvexEnv_l0Penalty_uIcc] at hmem
-    split_ifs at hmem with hx_lt hx_eq
-    · rw [Set.mem_singleton_iff] at hmem; linarith
-    · rcases eq_or_eq_neg_of_abs_eq hx_eq with rfl | rfl
-      · rfl
-      · rw [Set.uIcc_of_ge (neg_nonpos.mpr (Real.sqrt_nonneg 2)), Set.mem_Icc] at hmem
-        linarith [hmem.2]
-    · rw [Set.mem_singleton_iff] at hmem
-      have hgt : Real.sqrt 2 < |x| := lt_of_le_of_ne (not_lt.mp hx_lt) (Ne.symm hx_eq)
-      rw [← hmem, abs_of_pos hpos] at hgt; linarith
-  intro hrange
-  obtain ⟨x₁, hx₁⟩ : (1 / 3 : ℝ) ∈ Set.range U := hrange ▸ Set.mem_univ _
-  obtain ⟨x₂, hx₂⟩ : (2 / 3 : ℝ) ∈ Set.range U := hrange ▸ Set.mem_univ _
-  have hs₁ : x₁ = Real.sqrt 2 := honly (by linarith) (by linarith [one_lt_sqrt_two])
-  have hs₂ : x₂ = Real.sqrt 2 := honly (by linarith) (by linarith [one_lt_sqrt_two])
-  rw [hs₁] at hx₁; rw [hs₂] at hx₂; linarith
+    Set.range U ≠ Set.univ :=
+  range_ne_univ_of_isSelection_proxSet_weaklyConvexEnv_scaledL0Penalty sqrt_two_pos
+    (by simpa [scaledL0Penalty_sqrt_two] using hU)
 
 /-! ### 4. Firm shrinkage operator and proximal conversion of $\widetilde{\|\cdot\|}_0$ -/
 
@@ -774,92 +968,151 @@ theorem monotone_firmShrinkage {lam1 lam2 : ℝ} (hlam1 : 0 < lam1) (hlt : lam1 
   · exact le_rfl
   · nlinarith [mono_mul_nonneg hmono_prox (hsel.mem y) (hsel.mem x)]
 
+/-- **Proximal conversion of $\widetilde{g}_\tau$ to firm shrinkage** for $\tau > 0$ and
+$\delta > 0$. -/
+theorem sProx_weaklyConvexEnv_scaledL0Penalty_div_add_one {τ : ℝ} (hτ : 0 < τ)
+    {δ : ℝ} (hδ : 0 < δ) :
+    sProx (fun x ↦ (((δ + 1)⁻¹ : ℝ) : EReal) * weaklyConvexEnv (scaledL0Penalty τ) x) =
+      firmShrinkage (τ / (δ + 1)) τ := by
+  have hc : 0 < δ + 1 := by linarith
+  have hfun : (fun x ↦ (((δ + 1)⁻¹ : ℝ) : EReal) * weaklyConvexEnv (scaledL0Penalty τ) x) =
+      fun x ↦ ((τ / (δ + 1) : ℝ) : EReal) * mcPenalty τ x :=
+    funext fun x ↦ by
+      rw [weaklyConvexEnv_scaledL0Penalty_eq hτ, mcPenalty_apply, ← EReal.coe_mul, ← EReal.coe_mul,
+        ← EReal.coe_mul]; congr 1; ring
+  rw [hfun, sProx_mul_mcPenalty_eq_firmShrinkage (div_pos hτ hc) (div_lt_self hτ (by linarith))]
+
 /-- **Proximal conversion of $\widetilde{\|\cdot\|}_0$ to firm shrinkage** for $\delta > 0$. -/
 theorem sProx_weaklyConvexEnv_l0Penalty_div_add_one {δ : ℝ} (hδ : 0 < δ) :
     sProx (fun x ↦ (((δ + 1)⁻¹ : ℝ) : EReal) * weaklyConvexEnv l0Penalty x) =
-      firmShrinkage (Real.sqrt 2 / (δ + 1)) (Real.sqrt 2) := by
-  have hc : 0 < δ + 1 := by linarith
-  have hfun : (fun x ↦ (((δ + 1)⁻¹ : ℝ) : EReal) * weaklyConvexEnv l0Penalty x) =
-      fun x ↦ ((Real.sqrt 2 / (δ + 1) : ℝ) : EReal) * mcPenalty (Real.sqrt 2) x :=
-    funext fun x ↦ by
-      rw [weaklyConvexEnv_l0Penalty_eq, mcPenalty_apply, ← EReal.coe_mul, ← EReal.coe_mul,
-        ← EReal.coe_mul]; congr 1; ring
-  rw [hfun, sProx_mul_mcPenalty_eq_firmShrinkage (div_pos sqrt_two_pos hc)
-    (div_lt_self sqrt_two_pos (by linarith))]
+      firmShrinkage (Real.sqrt 2 / (δ + 1)) (Real.sqrt 2) :=
+  scaledL0Penalty_sqrt_two ▸
+    sProx_weaklyConvexEnv_scaledL0Penalty_div_add_one sqrt_two_pos hδ
+
+/-- Division-form proximal conversion identity for $\widetilde{g}_\tau / (\delta + 1)$
+($\tau > 0$). -/
+theorem sProx_weaklyConvexEnv_scaledL0Penalty_div {τ : ℝ} (hτ : 0 < τ) {δ : ℝ} (hδ : 0 < δ) :
+    sProx (fun x ↦ weaklyConvexEnv (scaledL0Penalty τ) x / ((δ + 1 : ℝ) : EReal)) =
+      firmShrinkage (τ / (δ + 1)) τ := by
+  simpa only [ereal_div_coe_eq_inv_mul (by linarith : 0 < δ + 1)] using
+    sProx_weaklyConvexEnv_scaledL0Penalty_div_add_one hτ hδ
 
 /-- Division-form proximal conversion identity for $\widetilde{\|\cdot\|}_0 / (\delta + 1)$. -/
 theorem sProx_weaklyConvexEnv_l0Penalty_div {δ : ℝ} (hδ : 0 < δ) :
     sProx (fun x ↦ weaklyConvexEnv l0Penalty x / ((δ + 1 : ℝ) : EReal)) =
-      firmShrinkage (Real.sqrt 2 / (δ + 1)) (Real.sqrt 2) := by
-  simpa only [ereal_div_coe_eq_inv_mul (by linarith : 0 < δ + 1)] using
-    sProx_weaklyConvexEnv_l0Penalty_div_add_one hδ
+      firmShrinkage (Real.sqrt 2 / (δ + 1)) (Real.sqrt 2) :=
+  scaledL0Penalty_sqrt_two ▸ sProx_weaklyConvexEnv_scaledL0Penalty_div sqrt_two_pos hδ
+
+/-- **Double-inversion proximal conversion identity for $\widetilde{g}_\tau$ ($\tau > 0$)**. -/
+theorem proxConversion_weaklyConvexEnv_scaledL0Penalty_eq_firmShrinkage {τ : ℝ} (hτ : 0 < τ)
+    {δ : ℝ} (hδ : 0 < δ) (x : ℝ) :
+    opInv (opAdd (opInv (proxSet (weaklyConvexEnv (scaledL0Penalty τ)))) (opSmul δ (ofFun id)))
+        ((δ + 1) • x) =
+      {firmShrinkage (τ / (δ + 1)) τ x} := by
+  rw [proxConversion_set_eq (inGamma0_weaklyConvexEnv_scaledL0Penalty_add_halfNormSq hτ) hδ x,
+    sProx_weaklyConvexEnv_scaledL0Penalty_div_add_one hτ hδ]
 
 /-- **Double-inversion proximal conversion identity for $\widetilde{\|\cdot\|}_0$**. -/
 theorem proxConversion_weaklyConvexEnv_l0Penalty_eq_firmShrinkage {δ : ℝ} (hδ : 0 < δ) (x : ℝ) :
     opInv (opAdd (opInv (proxSet (weaklyConvexEnv l0Penalty))) (opSmul δ (ofFun id)))
         ((δ + 1) • x) =
-      {firmShrinkage (Real.sqrt 2 / (δ + 1)) (Real.sqrt 2) x} := by
-  rw [proxConversion_set_eq inGamma0_weaklyConvexEnv_l0Penalty_add_halfNormSq hδ x,
-    sProx_weaklyConvexEnv_l0Penalty_div_add_one hδ]
+      {firmShrinkage (Real.sqrt 2 / (δ + 1)) (Real.sqrt 2) x} :=
+  scaledL0Penalty_sqrt_two ▸
+    proxConversion_weaklyConvexEnv_scaledL0Penalty_eq_firmShrinkage sqrt_two_pos hδ x
 
 /-! ### 5. Pointwise $\delta \downarrow 0$ limit and threshold discrepancy -/
 
-/-- Exact value of converted firm shrinkage at $|x| = \sqrt{2}$ for every $\delta > 0$. -/
-theorem firmShrinkage_of_abs_eq_sqrt_two {δ x : ℝ} (hδ : 0 < δ) (hx : |x| = Real.sqrt 2) :
-    firmShrinkage (Real.sqrt 2 / (δ + 1)) (Real.sqrt 2) x = x := by
-  have hlt : Real.sqrt 2 / (δ + 1) < Real.sqrt 2 := div_lt_self sqrt_two_pos (by linarith)
+/-- Exact value of converted firm shrinkage at $|x| = \tau$ for $\tau > 0$ and $\delta > 0$. -/
+theorem firmShrinkage_of_abs_eq {τ δ x : ℝ} (hτ : 0 < τ) (hδ : 0 < δ) (hx : |x| = τ) :
+    firmShrinkage (τ / (δ + 1)) τ x = x := by
+  have hlt : τ / (δ + 1) < τ := div_lt_self hτ (by linarith)
   rw [firmShrinkage_apply, hx, ite_eq_right_iff.mpr fun h ↦ (not_le_of_gt hlt h).elim,
     ite_eq_left_iff.mpr fun h ↦ (h le_rfl).elim, mul_div_assoc,
     div_self (sub_ne_zero.mpr hlt.ne'), mul_one, ← hx, sign_mul_abs]
+
+/-- Exact value of converted firm shrinkage at $|x| = \sqrt{2}$ for every $\delta > 0$. -/
+theorem firmShrinkage_of_abs_eq_sqrt_two {δ x : ℝ} (hδ : 0 < δ) (hx : |x| = Real.sqrt 2) :
+    firmShrinkage (Real.sqrt 2 / (δ + 1)) (Real.sqrt 2) x = x :=
+  firmShrinkage_of_abs_eq sqrt_two_pos hδ hx
+
+/-- **Global pointwise $\delta \downarrow 0$ limit of converted firm shrinkage** for arbitrary
+$\tau > 0$: $\lim_{\delta \downarrow 0} \mathrm{firm}_{\tau/(\delta+1), \tau}(x) =
+\widehat{\mathrm{hard}}_\tau(x) = x\,\mathbf{1}(|x| \ge \tau) \in \mathbf{Prox}_{g_\tau}(x)$. -/
+theorem tendsto_firmShrinkage_ite_lt {τ : ℝ} (hτ : 0 < τ) (x : ℝ) :
+    Tendsto (fun δ : ℝ ↦ firmShrinkage (τ / (δ + 1)) τ x)
+        (nhdsWithin 0 (Set.Ioi 0)) (nhds (if |x| < τ then 0 else x)) ∧
+      (if |x| < τ then 0 else x) ∈ proxSet (scaledL0Penalty τ) x := by
+  refine ⟨?_, by rw [proxSet_scaledL0Penalty hτ]; split_ifs <;> simp⟩
+  split_ifs with hx_lt
+  · have hca : ContinuousAt (fun δ : ℝ ↦ τ / (δ + 1)) 0 :=
+      continuousAt_const.div (continuousAt_id.add continuousAt_const) (by norm_num)
+    have hcont : Tendsto (fun δ : ℝ ↦ τ / (δ + 1)) (nhds 0) (nhds τ) := by
+      simpa using hca.tendsto
+    have hev : (fun δ : ℝ ↦ firmShrinkage (τ / (δ + 1)) τ x) =ᶠ[
+        nhdsWithin 0 (Set.Ioi 0)] fun _ ↦ (0 : ℝ) := by
+      filter_upwards [nhdsWithin_le_nhds (hcont.eventually (lt_mem_nhds hx_lt))] with δ hδ
+      exact ite_eq_left_iff.mpr fun h ↦ (h hδ.le).elim
+    exact tendsto_const_nhds.congr' hev.symm
+  · have hx_ge : τ ≤ |x| := not_lt.mp hx_lt
+    have hev : (fun δ : ℝ ↦ firmShrinkage (τ / (δ + 1)) τ x) =ᶠ[
+        nhdsWithin 0 (Set.Ioi 0)] fun _ ↦ x := by
+      filter_upwards [self_mem_nhdsWithin] with δ (hδ : 0 < δ)
+      rcases eq_or_lt_of_le hx_ge with heq | hgt
+      · exact firmShrinkage_of_abs_eq hτ hδ heq.symm
+      · have hlt1 : τ / (δ + 1) < |x| := (div_lt_self hτ (by linarith)).trans hgt
+        rw [firmShrinkage_apply, ite_eq_right_iff.mpr fun h ↦ (not_le_of_gt hlt1 h).elim,
+          ite_eq_right_iff.mpr fun h ↦ (not_le_of_gt hgt h).elim]
+    exact tendsto_const_nhds.congr' hev.symm
 
 /-- **Global pointwise $\delta \downarrow 0$ limit of converted firm shrinkage**. -/
 theorem tendsto_firmShrinkage_ite_lt_sqrt_two (x : ℝ) :
     Tendsto (fun δ : ℝ ↦ firmShrinkage (Real.sqrt 2 / (δ + 1)) (Real.sqrt 2) x)
         (nhdsWithin 0 (Set.Ioi 0)) (nhds (if |x| < Real.sqrt 2 then 0 else x)) ∧
-      (if |x| < Real.sqrt 2 then 0 else x) ∈ proxSet l0Penalty x := by
-  refine ⟨?_, by rw [proxSet_l0Penalty]; split_ifs <;> simp⟩
-  split_ifs with hx_lt
-  · have hca : ContinuousAt (fun δ : ℝ ↦ Real.sqrt 2 / (δ + 1)) 0 :=
-      continuousAt_const.div (continuousAt_id.add continuousAt_const) (by norm_num)
-    have hcont : Tendsto (fun δ : ℝ ↦ Real.sqrt 2 / (δ + 1)) (nhds 0) (nhds (Real.sqrt 2)) := by
-      simpa using hca.tendsto
-    have hev : (fun δ : ℝ ↦ firmShrinkage (Real.sqrt 2 / (δ + 1)) (Real.sqrt 2) x) =ᶠ[
-        nhdsWithin 0 (Set.Ioi 0)] fun _ ↦ (0 : ℝ) := by
-      filter_upwards [nhdsWithin_le_nhds (hcont.eventually (lt_mem_nhds hx_lt))] with δ hδ
-      exact ite_eq_left_iff.mpr fun h ↦ (h hδ.le).elim
-    exact tendsto_const_nhds.congr' hev.symm
-  · have hx_ge : Real.sqrt 2 ≤ |x| := not_lt.mp hx_lt
-    have hev : (fun δ : ℝ ↦ firmShrinkage (Real.sqrt 2 / (δ + 1)) (Real.sqrt 2) x) =ᶠ[
-        nhdsWithin 0 (Set.Ioi 0)] fun _ ↦ x := by
-      filter_upwards [self_mem_nhdsWithin] with δ (hδ : 0 < δ)
-      rcases eq_or_lt_of_le hx_ge with heq | hgt
-      · exact firmShrinkage_of_abs_eq_sqrt_two hδ heq.symm
-      · have hlt1 : Real.sqrt 2 / (δ + 1) < |x| :=
-          (div_lt_self sqrt_two_pos (by linarith)).trans hgt
-        rw [firmShrinkage_apply, ite_eq_right_iff.mpr fun h ↦ (not_le_of_gt hlt1 h).elim,
-          ite_eq_right_iff.mpr fun h ↦ (not_le_of_gt hgt h).elim]
-    exact tendsto_const_nhds.congr' hev.symm
+      (if |x| < Real.sqrt 2 then 0 else x) ∈ proxSet l0Penalty x :=
+  scaledL0Penalty_sqrt_two ▸ tendsto_firmShrinkage_ite_lt sqrt_two_pos x
+
+/-- **Pointwise convergence to $\mathrm{hard}_\tau(x)$ away from $|x| = \tau$** ($\tau > 0$). -/
+theorem tendsto_firmShrinkage_hardShrinkage_of_abs_ne' {τ x : ℝ} (hτ : 0 < τ) (hx : |x| ≠ τ) :
+    Tendsto (fun δ : ℝ ↦ firmShrinkage (τ / (δ + 1)) τ x)
+      (nhdsWithin 0 (Set.Ioi 0)) (nhds (hardShrinkage τ x)) := by
+  have heq : (if |x| < τ then 0 else x) = hardShrinkage τ x := by
+    rw [hardShrinkage_apply]; by_cases hlt : |x| < τ
+    · simp [hlt, hlt.le]
+    · simp [hlt, show ¬ |x| ≤ τ from fun h ↦ hx (le_antisymm h (not_lt.mp hlt))]
+  simpa only [heq] using (tendsto_firmShrinkage_ite_lt hτ x).1
 
 /-- **Pointwise convergence to $\mathrm{hard}_{\sqrt{2}}(x)$ away from $|x| = \sqrt{2}$**. -/
 theorem tendsto_firmShrinkage_hardShrinkage_of_abs_ne {x : ℝ} (hx : |x| ≠ Real.sqrt 2) :
     Tendsto (fun δ : ℝ ↦ firmShrinkage (Real.sqrt 2 / (δ + 1)) (Real.sqrt 2) x)
-      (nhdsWithin 0 (Set.Ioi 0)) (nhds (hardShrinkage (Real.sqrt 2) x)) := by
-  have heq : (if |x| < Real.sqrt 2 then 0 else x) = hardShrinkage (Real.sqrt 2) x := by
-    rw [hardShrinkage_apply]; by_cases hlt : |x| < Real.sqrt 2
-    · simp [hlt, hlt.le]
-    · simp [hlt, show ¬ |x| ≤ Real.sqrt 2 from fun h ↦ hx (le_antisymm h (not_lt.mp hlt))]
-  simpa only [heq] using (tendsto_firmShrinkage_ite_lt_sqrt_two x).1
+      (nhdsWithin 0 (Set.Ioi 0)) (nhds (hardShrinkage (Real.sqrt 2) x)) :=
+  tendsto_firmShrinkage_hardShrinkage_of_abs_ne' sqrt_two_pos hx
 
-private lemma not_tendsto_firmShrinkage_of_abs_eq {x : ℝ} (hx : |x| = Real.sqrt 2) :
-    ¬ Tendsto (fun δ : ℝ ↦ firmShrinkage (Real.sqrt 2 / (δ + 1)) (Real.sqrt 2) x)
-      (nhdsWithin 0 (Set.Ioi 0)) (nhds (hardShrinkage (Real.sqrt 2) x)) := by
+private lemma not_tendsto_firmShrinkage_of_abs_eq {τ x : ℝ} (hτ : 0 < τ) (hx : |x| = τ) :
+    ¬ Tendsto (fun δ : ℝ ↦ firmShrinkage (τ / (δ + 1)) τ x)
+      (nhdsWithin 0 (Set.Ioi 0)) (nhds (hardShrinkage τ x)) := by
   intro htend
-  have ht1 := (tendsto_firmShrinkage_ite_lt_sqrt_two x).1
+  have ht1 := (tendsto_firmShrinkage_ite_lt hτ x).1
   rw [hx, ite_eq_right_iff.mpr fun h ↦ (lt_irrefl _ h).elim] at ht1
   have : (nhdsWithin (0 : ℝ) (Set.Ioi 0)).NeBot := nhdsWithin_Ioi_neBot le_rfl
   have heq := tendsto_nhds_unique ht1 htend
   rw [hardShrinkage_of_abs_le hx.le] at heq; rw [heq, abs_zero] at hx
-  exact sqrt_two_pos.ne hx
+  exact hτ.ne hx
+
+/-- **Threshold discrepancy counterexample at $x = \tau$ ($\tau > 0$)**. -/
+theorem not_tendsto_firmShrinkage_hardShrinkage_at_threshold {τ : ℝ} (hτ : 0 < τ) :
+    (∀ δ > 0, firmShrinkage (τ / (δ + 1)) τ τ = τ) ∧
+      hardShrinkage τ τ = 0 ∧
+      ¬ Tendsto (fun δ : ℝ ↦ firmShrinkage (τ / (δ + 1)) τ τ)
+        (nhdsWithin 0 (Set.Ioi 0)) (nhds (hardShrinkage τ τ)) :=
+  ⟨fun _ hδ ↦ firmShrinkage_of_abs_eq hτ hδ (abs_of_pos hτ),
+    hardShrinkage_of_abs_le (abs_of_pos hτ).le,
+    not_tendsto_firmShrinkage_of_abs_eq hτ (abs_of_pos hτ)⟩
+
+/-- Symmetric threshold discrepancy at $x = -\tau$ ($\tau > 0$). -/
+theorem not_tendsto_firmShrinkage_hardShrinkage_at_neg_threshold {τ : ℝ} (hτ : 0 < τ) :
+    ¬ Tendsto (fun δ : ℝ ↦ firmShrinkage (τ / (δ + 1)) τ (-τ))
+      (nhdsWithin 0 (Set.Ioi 0)) (nhds (hardShrinkage τ (-τ))) :=
+  not_tendsto_firmShrinkage_of_abs_eq hτ (by rw [abs_neg, abs_of_pos hτ])
 
 /-- **Threshold discrepancy counterexample at $x = \sqrt{2}$**. -/
 theorem not_tendsto_firmShrinkage_hardShrinkage_sqrt_two :
@@ -867,14 +1120,12 @@ theorem not_tendsto_firmShrinkage_hardShrinkage_sqrt_two :
       hardShrinkage (Real.sqrt 2) (Real.sqrt 2) = 0 ∧
       ¬ Tendsto (fun δ : ℝ ↦ firmShrinkage (Real.sqrt 2 / (δ + 1)) (Real.sqrt 2) (Real.sqrt 2))
         (nhdsWithin 0 (Set.Ioi 0)) (nhds (hardShrinkage (Real.sqrt 2) (Real.sqrt 2))) :=
-  ⟨fun _ hδ ↦ firmShrinkage_of_abs_eq_sqrt_two hδ (abs_of_pos sqrt_two_pos),
-    hardShrinkage_of_abs_le (abs_of_pos sqrt_two_pos).le,
-    not_tendsto_firmShrinkage_of_abs_eq (abs_of_pos sqrt_two_pos)⟩
+  not_tendsto_firmShrinkage_hardShrinkage_at_threshold sqrt_two_pos
 
 /-- Symmetric threshold discrepancy at $x = -\sqrt{2}$. -/
 theorem not_tendsto_firmShrinkage_hardShrinkage_neg_sqrt_two :
     ¬ Tendsto (fun δ : ℝ ↦ firmShrinkage (Real.sqrt 2 / (δ + 1)) (Real.sqrt 2) (-Real.sqrt 2))
-      (nhdsWithin 0 (Set.Ioi 0)) (nhds (hardShrinkage (Real.sqrt 2) (-Real.sqrt 2))) := by
-  exact not_tendsto_firmShrinkage_of_abs_eq (by rw [abs_neg, abs_of_pos sqrt_two_pos])
+      (nhdsWithin 0 (Set.Ioi 0)) (nhds (hardShrinkage (Real.sqrt 2) (-Real.sqrt 2))) :=
+  not_tendsto_firmShrinkage_hardShrinkage_at_neg_threshold sqrt_two_pos
 
 end Papers.arxiv_2409_05316

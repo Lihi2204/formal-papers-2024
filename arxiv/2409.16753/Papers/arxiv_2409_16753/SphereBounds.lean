@@ -1,8 +1,8 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Usman Mushrraf, "Perfect Hermitian rank-metric codes", arXiv:2409.16753 (v1),
-https://arxiv.org/abs/2409.16753v1. Original paper copyright (c) 2025 the author, licensed under
+Usman Mushrraf, "Perfect Hermitian rank-metric codes", arXiv:2409.16753 (v2),
+https://arxiv.org/abs/2409.16753v2. Original paper copyright (c) 2025 the author, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
 and proofs translated and formalized in Lean 4; no endorsement by the original author is implied.
@@ -23,7 +23,7 @@ import TauCeti.LinearAlgebra.Matrix.Rank
 # Sphere and Ball Cardinalities and Bounds in `H_n(q^2)` (`arXiv:2409.16753`)
 
 This module formalizes all results of Section 2 from Usman Mushrraf,
-*"Perfect Hermitian rank-metric codes"* (`arXiv:2409.16753v1`):
+*"Perfect Hermitian rank-metric codes"* (`arXiv:2409.16753v2`):
 
 1. **Gaussian `q^2`-binomial bounds**: for `0 ≤ m ≤ n` and `q ≥ 2`,
    `q ^ (2 * m * (n - m)) ≤ qBinom (q ^ 2) n m ≤ q ^ (2 * m * (n - m) + 2)`
@@ -55,7 +55,7 @@ This module formalizes all results of Section 2 from Usman Mushrraf,
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2409.16753v1`, Section 2):
+* `main.tex` (`arXiv:2409.16753v2`, Section 2):
   * Gaussian binomial product formula (lines 170–171): `qBinom_eq_prod_Icc`.
   * Lemma 2.1 (, lines 173–189): `pow_le_qBinom`, `pow_le_qBinom_sq`,
     `qBinom_sq_le_pow`.

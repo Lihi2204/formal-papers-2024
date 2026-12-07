@@ -1,5 +1,7 @@
 # Model-Checking Positive Equality-Free Logic on a Fixed Structure (Direttissima)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Manuel Bodirsky, Marcin Kozik, Florent Madelaine, Barnaby Martin, and Michał Wrona, *Model-checking positive equality free logic on a fixed structure (direttissima)* (`arXiv:2408.13840v1`).
 
 Every definition, lemma, proposition, theorem, corollary, and remark in the compiled LaTeX source `main.tex` is formalized under `namespace Papers.arxiv_2408_13840` and exported through `Papers/arxiv_2408_13840.lean`, proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`, zero new axioms, and zero megatheorems. Two subtle discrepancies in intermediate appendix statements (Lemma 13 and the literal all-different wording of Corollary 5 and Lemma 17) are documented in `## Formalization Notes` together with compiling Lean counterexamples and sharp repairs from which all downstream results follow verbatim.

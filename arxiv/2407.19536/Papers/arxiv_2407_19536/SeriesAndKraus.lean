@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: L. L. Salcedo, "Reduction of unitary
-   operators, quantum graphs and quantum channels", arXiv:2407.19536 (v1),
-   https://arxiv.org/abs/2407.19536v1, DOI: https://doi.org/10.1088/1751-8121/ada2c8. Original
+   operators, quantum graphs and quantum channels", arXiv:2407.19536 (v2),
+   https://arxiv.org/abs/2407.19536v2, DOI: https://doi.org/10.1088/1751-8121/ada2c8. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -54,7 +54,7 @@ projection limit `(2.48)` / `eq:1.38a` via `(2.51)` / `eq:1.40`).
 * `paper.v2.tex` Section 2.1: equation `(2.7)` (`eq:1.20`, lines 566-573).
 * `paper.v2.tex` Section 2.3: `(2.43)` (`eq:1.10a`), `(2.45)` (`eq:1.10`), `(2.44)`, Theorem 3
   (`th:3`, `(2.46)` / `eq:1.1c`, lines 1234-1267), Proposition 5 (`pr:4`, `(2.47)` / `eq:1.37`,
-  `(2.48)` / `eq:1.38a`, `(2.51)` / `eq:1.40`, lines 1277-1330), `arXiv:2407.19536v1`.
+  `(2.48)` / `eq:1.38a`, `(2.51)` / `eq:1.40`, lines 1277-1330), `arXiv:2407.19536v2`.
 
 ## Formalization Notes
 

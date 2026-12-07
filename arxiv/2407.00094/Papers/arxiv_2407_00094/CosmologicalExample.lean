@@ -31,7 +31,7 @@ import TauCeti.LinearAlgebra.QuadraticForm.Real
 # Example 21: FLRW-Type Cosmological $m$-Kropina Spacetime
 
 This module formalizes Example 21 (`\begin{ex}\label{example}`) of Sjors Heefer, *Berwald
-$m$-Kropina spaces of arbitrary signature: Metrizability and Ricci-flatness* (`arXiv:2407.00094v3`),
+$m$-Kropina spaces of arbitrary signature: Metrizability and Ricci-flatness* (`arXiv:2407.00094v2`),
 under standard Lean axioms.
 
 Given a smooth positive scale factor $a : \mathbb{R} \to \mathbb{R}$, a constant $c > 0$, and an

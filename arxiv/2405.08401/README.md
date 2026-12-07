@@ -1,5 +1,7 @@
 # Realtime Global Optimization of a Fail-Safe Emergency Stop Maneuver (`arXiv:2405.08401v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical model, integral reformulation, precomputed antiderivative algorithm, and asymptotic complexity analysis from F. Duerr, J. Ziehn, R. Kohlhaas, M. Roschani, M. Ruf, and J. Beyerer, *"Realtime Global Optimization of a Fail-Safe Emergency Stop Maneuver for Arbitrary Electrical / Electronical Failures in Automated Driving"* (`arXiv:2405.08401v1`).
 
 ## Formalization Notes

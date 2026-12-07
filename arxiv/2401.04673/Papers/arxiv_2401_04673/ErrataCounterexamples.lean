@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maciej Blaszak, Krzysztof Marciniak,
-   "Algebraic curves as a source of separable multi-Hamiltonian systems", arXiv:2401.04673 (v1),
+   "Algebraic curves as a source of separable multi-Hamiltonian systems", arXiv:2401.04673 (v2),
    https://arxiv.org/abs/2401.04673, DOI: https://doi.org/10.46298/ocnmp.12861. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -26,7 +26,7 @@ Under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), this m
 concrete curves of Section 6 (Examples 14 and 15) directly to `blockSeparationCurve`
 and `shiftedBlockSeparationCurve` from `MiuraMaps.lean`, and proves compiling counterexamples
 for every typographical discrepancy identified in `main.tex`
-(`arXiv:2401.04673v1`) directly on the paper's canonical definitions.
+(`arXiv:2401.04673v2`) directly on the paper's canonical definitions.
 
 ## Main declarations
 

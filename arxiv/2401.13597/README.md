@@ -1,10 +1,12 @@
-# Base-extension Semantics for Modal Logic (`arXiv:2401.13597v1`)
+# Base-extension Semantics for Modal Logic (`arXiv:2401.13597v2`)
 
-Lean 4 formalization of Timo Eckhardt and David J. Pym, *Base-extension Semantics for Modal Logic* (`arXiv:2401.13597v1`), proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Timo Eckhardt and David J. Pym, *Base-extension Semantics for Modal Logic* (`arXiv:2401.13597v2`), proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-All notes below refer strictly to the compiled TeX source `modalPTS.tex` of Timo Eckhardt and David J. Pym, *Base-extension Semantics for Modal Logic* (`arXiv:2401.13597v1`).
+All notes below refer strictly to the compiled TeX source `modalPTS.tex` of Timo Eckhardt and David J. Pym, *Base-extension Semantics for Modal Logic* (`arXiv:2401.13597v2`).
 
 ### 1. Definition 11 (lines 448–466): Modal-Relation Conditions `(c)` and `(d)`
 
@@ -45,14 +47,14 @@ Under the `llncs` theorem counter in `modalPTS.tex`, the modal-relation definiti
 - **Title**: *Base-extension Semantics for Modal Logic*
 - **Author(s)**: Timo Eckhardt, David J. Pym
 - **Copyright**: Copyright © 2024 Timo Eckhardt, David J. Pym (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2401.13597 (`arXiv:2401.13597v1`); arXiv math.LO (2024)
+- **Source**: https://arxiv.org/abs/2401.13597 (`arXiv:2401.13597v2`); arXiv math.LO (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint `modalPTS.tex` (`arXiv:2401.13597v1`). No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint `modalPTS.tex` (`arXiv:2401.13597v2`). No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This formalization covers all definitions, lemmas, propositions, theorems, counterexamples, and Appendix results from `modalPTS.tex` (`arXiv:2401.13597v1`) inside `namespace Papers.arxiv_2401_13597`, proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero extra axioms or `sorry`s.
+This formalization covers all definitions, lemmas, propositions, theorems, counterexamples, and Appendix results from `modalPTS.tex` (`arXiv:2401.13597v2`) inside `namespace Papers.arxiv_2401_13597`, proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero extra axioms or `sorry`s.
 
 Where the literal TeX text requires refinement for soundness—specifically clauses `(c)` and `(d)` of Definition 11, the converse implications in Lemma 14 for `K`/`K4`/`KT`, and the prose distinction between completeness and soundness for `S5` in Section 7—the formalization proves both compiling counterexamples to the unguarded literal statements and sharp amended theorems; see `## Formalization Notes`.
 

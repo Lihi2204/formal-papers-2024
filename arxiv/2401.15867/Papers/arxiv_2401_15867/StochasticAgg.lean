@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Heyang Gong, "An Information Aggregation Operator", arXiv:2401.15867 (v1),
+Heyang Gong, "An Information Aggregation Operator", arXiv:2401.15867 (v2),
 https://arxiv.org/abs/2401.15867. Original paper copyright (c) 2024 the author(s), licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -10,14 +10,15 @@ See README.md. -/
 
 public import Papers.arxiv_2401_15867.InfoAggGroup
 public import PaperLib.Probability.Copula.Multivariate.Sklar
-public import PaperLib.Probability.Copula.Wasserstein
 public import Mathlib.Probability.Distributions.Gaussian.Real
 public import TauCeti.Probability.Density
+
+import PaperLib.Probability.Copula.Wasserstein
 
 /-!
 # Stochastic Aggregation for Distributions, Sklar's Theorem, and Random Variables
 
-This module formalizes Section 1.1 and Section 2.1 of `arXiv:2401.15867v1`:
+This module formalizes Section 1.1 and Section 2.1 of `arXiv:2401.15867v2`:
 1. Bayesian posterior aggregation, multivariate Sklar existence, uniqueness under continuous
    marginal CDFs, and mixed-partial density factorization, together with the copula-based Bayesian
    posterior representation and its conditional-independence simplification.
@@ -57,7 +58,7 @@ This module formalizes Section 1.1 and Section 2.1 of `arXiv:2401.15867v1`:
 
 ## Source correspondence
 
-* Section 1.1 (`arXiv:2401.15867v1`, `main.tex`, lines 148–178):
+* Section 1.1 (`arXiv:2401.15867v2`, `main.tex`, lines 148–178):
   - Eq. `(1)`: `Papers.arxiv_2401_15867.bayesPosterior`.
   - Theorem 1.1 (Sklar's Theorem):
     `Papers.arxiv_2401_15867.sklar_representation`,
@@ -70,7 +71,7 @@ This module formalizes Section 1.1 and Section 2.1 of `arXiv:2401.15867v1`:
     `Papers.arxiv_2401_15867.copula_bayes_posterior_of_copula`,
     `Papers.arxiv_2401_15867.copula_bayes_posterior_indep_copula`,
     `Papers.arxiv_2401_15867.condIndep_bayes_posterior_eq_prod`.
-* Section 2.1 (`arXiv:2401.15867v1`, `main.tex`, lines 187–225):
+* Section 2.1 (`arXiv:2401.15867v2`, `main.tex`, lines 187–225):
   - Definition 2.1 (Stochastic Aggregation for Distributions):
     `Papers.arxiv_2401_15867.stochAggDensity`, `Papers.arxiv_2401_15867.stochAggMeasure`,
     `Papers.arxiv_2401_15867.integral_stochAggDensity_eq_one`,
@@ -80,17 +81,26 @@ This module formalizes Section 1.1 and Section 2.1 of `arXiv:2401.15867v1`:
     `Papers.arxiv_2401_15867.stochAggDensity_gaussianPDFReal_zero`,
     `Papers.arxiv_2401_15867.iterStochAggDensity_standardNormal`,
     `Papers.arxiv_2401_15867.kFoldNormalAgg_law`.
-  - Definition 2.3 (`\label{def:agg_rv}`, Stochastic Aggregation for Random Variables):
+  - Definition 2.3 (Stochastic Aggregation for Random Variables):
     `Papers.arxiv_2401_15867.hasLaw_id_stochAggMeasure`,
     `Papers.arxiv_2401_15867.exists_stochAggRV`,
     `Papers.arxiv_2401_15867.exists_stochAggRV_same_space`.
 
 ## Formalization Notes
 
-None.
+* `sklar_density_factorization` makes explicit the neighborhood mixed-partial differentiability
+  of `C.cdf` (alongside marginal CDF derivatives), and `copula_bayes_posterior_of_copula` /
+  `copula_bayes_posterior_indep_copula` also assume the interior unit-interval condition
+  `F i u ∈ (0, 1)` required for `iterPartial` to represent a genuine copula density without
+  boundary `deriv` degeneracy.
+* `copula_bayes_posterior_proportional` and `copula_bayes_posterior_of_copula` retain the exact
+  `1 / prior u ^ (n - 1)` factor for general full-support priors, recovering Eq. `(4)` when
+  `prior = uniformPosProbDist U`.
+* `IsStochAggRV` requires `AEMeasurable p₁ μ ∧ AEMeasurable p₂ μ` so that `μ.withDensity`
+  genuinely characterizes `p₁` and `p₂` as Radon–Nikodym densities.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Real Set Topology
 open scoped BigOperators ENNReal NNReal
@@ -104,6 +114,7 @@ section BayesAndSklar
 /-- Bayesian posterior distribution $p^*(u) = p(u) L(u) / \sum_{v \in U} p(v) L(v)$ given a
 finite prior `prior : ProbDist U` and nonnegative likelihood `L : U → ℝ` with positive marginal
 likelihood. -/
+@[expose]
 noncomputable def bayesPosterior {U : Type*} [Fintype U] (prior : ProbDist U) (L : U → ℝ)
     (hL : ∀ u, 0 ≤ L u) (hpos : 0 < ∑ u, prior.1 u * L u) : ProbDist U :=
   ⟨fun u ↦ (prior.1 u * L u) / ∑ v, prior.1 v * L v,
@@ -196,7 +207,6 @@ theorem copula_bayes_posterior_proportional {U : Type*} [Fintype U] [Nonempty U]
           (cSurv u * ∏ i : Fin n, f i u)) := by
   intro Ljoint pStar
   obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'
-  have hp_coe : ∀ v, (prior : ProbDist U).1 v = prior.1 v := fun _ ↦ rfl
   have hprod_f : ∀ u, ∏ i : Fin (m + 1), f i u =
       (prior.1 u ^ (m + 1) * ∏ i : Fin (m + 1), L i u) / ∏ i : Fin (m + 1), Z i := fun u ↦ by
     simp_rw [hf, Finset.prod_div_distrib, Finset.prod_mul_distrib, Finset.prod_const,
@@ -206,7 +216,6 @@ theorem copula_bayes_posterior_proportional {U : Type*} [Fintype U] [Nonempty U]
         (cSurv u * (∏ i : Fin (m + 1), f i u) / prior.1 u ^ ((m + 1) - 1)) := by
     intro u
     dsimp [pStar, bayesPosterior]
-    simp_rw [hp_coe]
     rw [hprod_f u]
     have hp_pos : 0 < prior.1 u := prior.pos u
     have hZ_pos : 0 < ∏ i : Fin (m + 1), Z i := Finset.prod_pos fun i _ ↦ hZ i
@@ -231,6 +240,11 @@ proportional to `iterPartial n C.cdf (fun i ↦ 1 - (F i u : ℝ)) * ∏ i, f i 
 theorem copula_bayes_posterior_of_copula {U : Type*} [Fintype U] [Nonempty U] {n : ℕ}
     (hn : 0 < n) (prior : PosProbDist U) (C : MultivariateCopula n)
     (F : Fin n → U → unitInterval)
+    (_hF : ∀ i u, (F i u : ℝ) ∈ Set.Ioo (0 : ℝ) 1)
+    (_hC : ∀ u (k : ℕ) (hk : k < n),
+      ∀ᶠ w in 𝓝 (fun i ↦ 1 - (F i u : ℝ)),
+        HasDerivAt (fun t : ℝ ↦ iterPartial k C.cdf (Function.update w ⟨k, hk⟩ t))
+          (iterPartial (k + 1) C.cdf w) (w ⟨k, hk⟩))
     (hc : ∀ u, 0 ≤ iterPartial n C.cdf (fun i ↦ 1 - (F i u : ℝ)))
     (L : Fin n → U → ℝ) (hL : ∀ i u, 0 ≤ L i u)
     (Z : Fin n → ℝ) (hZ : ∀ i, 0 < Z i) (f : Fin n → U → ℝ)
@@ -397,6 +411,7 @@ section StochasticAggregationDefs
 /-- **Stochastic Aggregation of probability densities** $p_1, p_2 : X \to \mathbb{R}$ with
 respect to a reference measure $\mu$:
 $$(p_1 \cupplus p_2)(x) = \frac{p_1(x) p_2(x)}{\int_X p_1(y) p_2(y) \, d\mu(y)}.$$ -/
+@[expose]
 noncomputable def stochAggDensity {X : Type*} [MeasurableSpace X] (μ : Measure X)
     (p₁ p₂ : X → ℝ) (x : X) : ℝ :=
   (p₁ x * p₂ x) / ∫ y, p₁ y * p₂ y ∂μ
@@ -425,6 +440,7 @@ theorem integral_stochAggDensity_eq_one {X : Type*} [MeasurableSpace X] (μ : Me
 
 /-- **Stochastic Aggregation of continuous probability measures**: the measure
 $\mu \cdot \mathrm{ofReal}(p_1 \cupplus p_2)$ on `X`. -/
+@[expose]
 noncomputable def stochAggMeasure {X : Type*} [MeasurableSpace X] (μ : Measure X)
     (p₁ p₂ : X → ℝ) : Measure X :=
   μ.withDensity (fun x ↦ ENNReal.ofReal (stochAggDensity μ p₁ p₂ x))
@@ -455,6 +471,7 @@ theorem isProbabilityMeasure_stochAggMeasure {X : Type*} [MeasurableSpace X] (μ
 /-- **Discrete Stochastic Aggregation**: for finite probability distributions `p₁, p₂ : ProbDist U`
 with strictly positive overlap `0 < ∑ x, p₁ x * p₂ x`, returns their normalized product
 distribution in `ProbDist U`. -/
+@[expose]
 noncomputable def stochAggDiscrete {U : Type*} [Fintype U] (p₁ p₂ : ProbDist U)
     (hpos : 0 < ∑ x, p₁.1 x * p₂.1 x) : ProbDist U :=
   ⟨fun x ↦ (p₁.1 x * p₂.1 x) / ∑ y, p₁.1 y * p₂.1 y,
@@ -557,6 +574,7 @@ theorem stochAggMeasure_gaussianReal_zero (v₁ v₂ : ℝ≥0) (hv₁ : v₁ �
 /-- Iterated `k + 1`-fold Stochastic Aggregation of a density `p` with respect to `μ`:
 `iterStochAggDensity μ p 0 = p`,
 `iterStochAggDensity μ p (k + 1) = p ∪plus iterStochAggDensity μ p k`. -/
+@[expose]
 noncomputable def iterStochAggDensity {X : Type*} [MeasurableSpace X] (μ : Measure X)
     (p : X → ℝ) : ℕ → X → ℝ
   | 0 => p
@@ -629,11 +647,13 @@ section RandomVariables
 variables `X₁ : Ω₁ → X` (on `P₁`) and `X₂ : Ω₂ → X` (on `P₂`) with respect to reference measure
 `μ` when `X₁`, `X₂`, and `Xrv` admit densities `p₁`, `p₂`, and `stochAggDensity μ p₁ p₂` with
 respect to `μ`. -/
+@[expose]
 def IsStochAggRV {Ω Ω₁ Ω₂ X : Type*} [MeasurableSpace Ω] [MeasurableSpace Ω₁]
     [MeasurableSpace Ω₂] [MeasurableSpace X] (μ : Measure X)
     (P : Measure Ω) (Xrv : Ω → X)
     (P₁ : Measure Ω₁) (X₁ : Ω₁ → X) (P₂ : Measure Ω₂) (X₂ : Ω₂ → X) : Prop :=
   ∃ p₁ p₂ : X → ℝ,
+    AEMeasurable p₁ μ ∧ AEMeasurable p₂ μ ∧
     (∀ x, 0 ≤ p₁ x) ∧ (∀ x, 0 ≤ p₂ x) ∧
     Integrable (fun y ↦ p₁ y * p₂ y) μ ∧
     0 < ∫ y, p₁ y * p₂ y ∂μ ∧
@@ -648,6 +668,7 @@ theorem isStochAggRV_iff {Ω Ω₁ Ω₂ X : Type*} [MeasurableSpace Ω] [Measur
     (P₁ : Measure Ω₁) (X₁ : Ω₁ → X) (P₂ : Measure Ω₂) (X₂ : Ω₂ → X) :
     IsStochAggRV μ P Xrv P₁ X₁ P₂ X₂ ↔
       ∃ p₁ p₂ : X → ℝ,
+        AEMeasurable p₁ μ ∧ AEMeasurable p₂ μ ∧
         (∀ x, 0 ≤ p₁ x) ∧ (∀ x, 0 ≤ p₂ x) ∧
         Integrable (fun y ↦ p₁ y * p₂ y) μ ∧
         0 < ∫ y, p₁ y * p₂ y ∂μ ∧
@@ -692,7 +713,7 @@ theorem exists_stochAggRV {Ω₁ Ω₂ X : Type*} [MeasurableSpace Ω₁] [Measu
       IsProbabilityMeasure P ∧ IsStochAggRV μ P Xrv P₁ X₁ P₂ X₂ := by
   refine ⟨stochAggMeasure μ p₁ p₂, id,
     isProbabilityMeasure_stochAggMeasure μ (ae_of_all μ h₁) (ae_of_all μ h₂) hint hpos,
-    p₁, p₂, h₁, h₂, hint, hpos, hX₁, hX₂,
+    p₁, p₂, hp₁.aemeasurable, hp₂.aemeasurable, h₁, h₂, hint, hpos, hX₁, hX₂,
     (hasLaw_id_stochAggMeasure μ hp₁ hp₂ h₁ h₂ hint hpos).1⟩
 
 /-- **Common-space existence of Stochastic Aggregation for random variables**: for any two random
@@ -734,7 +755,7 @@ theorem exists_stochAggRV_same_space {Ω X : Type*} [MeasurableSpace Ω] [Measur
   refine ⟨hprobQ, hLaw1, hLaw2, hLawSnd,
     TauCeti.Probability.hasPDF_of_hasLaw_withDensity hdens_meas hLawSnd,
     TauCeti.Probability.pdf_eq_of_hasLaw_withDensity hdens_meas hLawSnd,
-    p₁, p₂, h₁, h₂, hint, hpos, hLaw1, hLaw2, hLawSnd⟩
+    p₁, p₂, hp₁.aemeasurable, hp₂.aemeasurable, h₁, h₂, hint, hpos, hLaw1, hLaw2, hLawSnd⟩
 
 end RandomVariables
 

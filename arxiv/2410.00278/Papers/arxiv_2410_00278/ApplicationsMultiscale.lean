@@ -23,7 +23,7 @@ import TauCeti.Probability.Distributions.Gaussian.Moments
 /-!
 # Multiscale SDE Homogenization, Joint Multiscale PINN Loss, and 5D SDE Example
 
-Formalizes Section 4.3 of `arXiv:2410.00278v1` (Pavliotis–Spacek–Stoltz–Vaes) under standard
+Formalizes Section 4.3 of `arXiv:2410.00278v2` (Pavliotis–Spacek–Stoltz–Vaes) under standard
 Lean axioms: generic homogenized coefficients, Dirichlet polarization, resolvent-gradient
 commutativity, `multiscalePinnLoss`, and the 5D multiscale SDE example (Gaussian invariance,
 $\mathcal{L}^*_\alpha = \mathcal{L}_{-\alpha}$, Poisson solutions, and

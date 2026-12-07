@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Erica Bertolini, Hyungrok Kim, "Strings as
-   Hyper-Fractons", arXiv:2410.11678 (v1), https://arxiv.org/abs/2410.11678, DOI:
+   Hyper-Fractons", arXiv:2410.11678 (v3), https://arxiv.org/abs/2410.11678, DOI:
    https://doi.org/10.1007/JHEP10(2025)058. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,18 +22,18 @@ import Mathlib.MeasureTheory.Integral.Prod
 /-!
 # Polyharmonic Equations and $p$-Form Electrodynamics
 
-This module formalizes Section 4.1 (`\label{ssec:polyharmonic}`, `forme-frattoniche2.tex`,
+This module formalizes Section 4.1 (`forme-frattoniche2.tex`,
 lines 301–335) and the general $p$-form action, equations of motion, Gauss law,
 symmetric/traceless multipole moments, and closed-string charge vanishing of Section 4.2
 (`forme-frattoniche2.tex`, lines 336–374, 421–431) of Erica Bertolini and Hyungrok Kim,
-*"Strings as Hyper-Fractons"* (`arXiv:2410.11678v1`), proved under standard Lean axioms:
+*"Strings as Hyper-Fractons"* (`arXiv:2410.11678v3`), proved under standard Lean axioms:
 
 1. **Polyharmonic equation (`Section 4.1`, `forme-frattoniche2.tex`, lines 301–335)**:
    $\Delta^m E = \rho$ admits the exact cokernel characterization
    `polyharmonic_poly_mem_iff`, an infinite tower of conserved moments
    $Q^{(l,n)} = \int |x|^{2n} x^{\langle i_1}\dots x^{i_l\rangle}\rho$ for all $l \ge 0$ and
    $0 \le n < m$ (`polyharmonic_conserved_moments`, repairing the literal $|x|^n$ weight in
-   `\label{eq:polyharmonic_conserved_moments}`, disproved by
+   `Eq. (41)`, disproved by
    `polyharmonic_literal_norm_pow_counterexample`), specializing for $m = 1$ (Poisson equation) to
    all harmonic polynomials (`poisson_harmonic_conserved`), and satisfies `IsHyperFractonic`
    (`isHyperFractonic_polyharmonicKernel`).
@@ -52,12 +52,12 @@ symmetric/traceless multipole moments, and closed-string charge vanishing of Sec
 
 ## Source correspondence
 
-* Section 4.1 (`\label{ssec:polyharmonic}`, `forme-frattoniche2.tex`, lines 301–335).
+* Section 4.1 (`forme-frattoniche2.tex`, lines 301–335).
 * Section 4.2 (`forme-frattoniche2.tex`, lines 336–374, 421–431).
 
 ## Formalization Notes
 
-* In `\label{eq:polyharmonic_conserved_moments}` (`forme-frattoniche2.tex`, line 327), the radial
+* In `Eq. (41)` (`forme-frattoniche2.tex`, line 327), the radial
   weight in $Q^{(l,n)}$ is printed as $|x|^n$ rather than $|x|^{2n}$ (compare lines 207 and 319).
   Here `polyharmonic_conserved_moments` uses $|x|^{2n}$, and
   `polyharmonic_literal_norm_pow_counterexample` constructs a smooth ($C^\infty$) compactly
@@ -355,7 +355,7 @@ private lemma polyharmonicOp_congr_open {d : ℕ} {U : Set (Space d)} (hU : IsOp
     exact polyharmonicOp_congr_open hU m (fun y hy ↦ laplacianField_congr_open hU hfg hy) hx
 
 /-- **Counterexample to the literal `|x|^n` radial exponent in
-`\label{eq:polyharmonic_conserved_moments}` (`forme-frattoniche2.tex`, line 327)**:
+`Eq. (41)` (`forme-frattoniche2.tex`, line 327)**:
 for `d = 2`, `m = 2`, `l = 0`, and `n = 1` (`1 < 2`), there exists a smooth ($C^\infty$)
 compactly supported scalar field $E : \mathbb{R}^2 \to \mathbb{R}$ such that
 $\int_{\mathbb{R}^2} \|x\| \cdot \Delta^2 E(x)\,dx \neq 0$, disproving the printed
@@ -1308,7 +1308,7 @@ theorem pForm_conserved_traceless_moments {d q l : ℕ}
   pForm_conserved_sym_moments (tracelessSymTensor_le_symTensor d (l + 1) hS) E hE_alt
     hE_smooth hE_supp tail
 
-/-- **Closed string total vector charge vanishes (`eq. (40)`)**: for any $C^1$ closed loop
+/-- **Closed string total vector charge vanishes (`eq. (49)`)**: for any $C^1$ closed loop
 $\gamma : [0, 1] \to \mathbb{R}^d$ with $\gamma(1) = \gamma(0)$, the integrated string current
 $\oint_\gamma dx^i = \int_0^1 \dot\gamma^i(t)\,dt = 0$. -/
 theorem closed_string_charge_eq_zero {d : ℕ} (γ : ℝ → Space d)

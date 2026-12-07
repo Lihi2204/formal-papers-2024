@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Iñaki Garay, Etera R. Livine, "Geometric
-   Formula for 2d Ising Zeros: Examples & Numerics", arXiv:2409.11109v2,
-   https://arxiv.org/abs/2409.11109v2, DOI: https://doi.org/10.1016/j.geomphys.2024.105406.
+   Formula for 2d Ising Zeros: Examples & Numerics", arXiv:2409.11109v4,
+   https://arxiv.org/abs/2409.11109v4, DOI: https://doi.org/10.1016/j.geomphys.2024.105406.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,12 +16,12 @@ import Mathlib.Geometry.Euclidean.Triangle
 # Flexible Double Pyramid: Convex and Concave 3D Ising Zeros
 
 Formalizes Section II (`\label{sec:doubleP}`, Figures 11–12) of Iñaki Garay and Etera R. Livine,
-*Geometric Formula for 2d Ising Zeros: Examples & Numerics* (`arXiv:2409.11109v2`), under standard
+*Geometric Formula for 2d Ising Zeros: Examples & Numerics* (`arXiv:2409.11109v4`), under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Dihedral-sign sensitivity (Section III.C,
 Figure 18) is proved in `Papers/arxiv_2409_11109/FlexibleDoublePyramidSigns.lean`.
 
 ## Source correspondence
-- Section II (`\label{sec:doubleP}`, lines 1429–1833) of `arXiv:2409.11109v2`
+- Section II (`\label{sec:doubleP}`, lines 1429–1833) of `arXiv:2409.11109v4`
   (`IsingCheck-arxiv-vf.tex`).
 
 ## Formalization Notes

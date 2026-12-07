@@ -1,12 +1,14 @@
-# Formalization of `arXiv:2409.04287v1` (`Papers.arxiv_2409_04287`)
+# Formalization of `arXiv:2409.04287v2` (`Papers.arxiv_2409_04287`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-The notes below record six mathematical discrepancies between the compiled text of Dinh Van Duong and Tuan Anh Dao, *Sharp higher-order $L^2$-asymptotic expansion of solutions to $\sigma$-evolution equations with different damping types* (`arXiv:2409.04287v1`, `main.tex`), and what holds mathematically under the paper's standing assumptions. All counterexamples below compile in Lean 4 on genuine `BesselPotentialSpace` / `EuclideanSpace` carriers under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+The notes below record six mathematical discrepancies between the compiled text of Dinh Van Duong and Tuan Anh Dao, *Sharp higher-order $L^2$-asymptotic expansion of solutions to $\sigma$-evolution equations with different damping types* (`arXiv:2409.04287v2`, `main.tex`), and what holds mathematically under the paper's standing assumptions. All counterexamples below compile in Lean 4 on genuine `BesselPotentialSpace` / `EuclideanSpace` carriers under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 1. High-frequency profile bounds (Lemma 3.6) for $\mathcal{A}_0^k, \mathcal{A}_1^k$ require $\sigma_1 > 0$
 
-- **Source location**: `arXiv:2409.04287v1`, `main.tex`, Lemma 3.6 (lines 593–602; proof lines 604–625), where the hypothesis states $0 \le \sigma_1 < \sigma / 2 < \sigma_2 \le \sigma$.
+- **Source location**: `arXiv:2409.04287v2`, `main.tex`, Lemma 3.6 (lines 593–602; proof lines 604–625), where the hypothesis states $0 \le \sigma_1 < \sigma / 2 < \sigma_2 \le \sigma$.
 - **Mathematical issue**: While the $\mathcal{B}_0^k, \mathcal{B}_1^k$ estimates hold for all $0 \le \sigma_1 < \sigma / 2 < \sigma_2 \le \sigma$ (and Lemma 3.6 is only invoked for $\mathcal{A}_0^k, \mathcal{A}_1^k$ in Theorem 2.1 when $\sigma_1 > 0$), the $\mathcal{A}_0^k, \mathcal{A}_1^k$ estimates fail at $\sigma_1 = 0$ once $k \ge 1$ because $e^{\lambda_2^0(r, a, b) t}$ reduces to $e^{-t}$ without high-frequency spatial decay, while differentiation in $a$ introduces unbounded polynomial factors $r^{2(\sigma_2 - \sigma_1)}$.
 - **Verified counterexamples**:
   - `lemma2_6_A0_sigma1_zero_unbounded` in [ExplicitProfiles.lean](Papers/arxiv_2409_04287/ExplicitProfiles.lean): for any $n \ge 1$, $\sigma \ge 1$, $s \ge 0$, $\sigma_2 \in \mathbb{R}$ at $\sigma_1 = 0, k = 1, t = 1$, $|\xi|^s |\mathcal{A}_0^1(1, |\xi|)| \chi_{\mathrm{H}}(|\xi|)$ is not essentially bounded on $\mathbb{R}^n$ (growing like $|\xi|^{s + 2\sigma} e^{-1}$).
@@ -15,14 +17,14 @@ The notes below record six mathematical discrepancies between the compiled text 
 
 ### 2. Origin exponential sum in Lemma 3.3 (equations (27) and (29)) at $(j, m) = (0, 0)$ requires $h = 0$
 
-- **Source location**: `arXiv:2409.04287v1`, `main.tex`, Lemma 3.3 (lines 446–462; equations (27) on line 458 and (29) on line 460), which writes $\sum_{h=1}^{j+m} C^*_h (|\xi|^{2(\sigma - \sigma_1)} t)^h$ and $\sum_{h=1}^{j+m} C^*_h (|\xi|^{2\sigma_1} t)^h$ for all $j, m \ge 0$.
+- **Source location**: `arXiv:2409.04287v2`, `main.tex`, Lemma 3.3 (lines 446–462; equations (27) on line 458 and (29) on line 460), which writes $\sum_{h=1}^{j+m} C^*_h (|\xi|^{2(\sigma - \sigma_1)} t)^h$ and $\sum_{h=1}^{j+m} C^*_h (|\xi|^{2\sigma_1} t)^h$ for all $j, m \ge 0$.
 - **Mathematical issue**: When $(j, m) = (0, 0)$, the empty sum $\sum_{h=1}^{0}$ evaluates to $0$, whereas $\partial_a^0 \partial_b^0 e^{\lambda_1^0 t}\big|_{(0,0)} = e^{-|\xi|^{2(\sigma-\sigma_1)} t} > 0$ and $\partial_a^0 \partial_b^0 e^{\lambda_2^0 t}\big|_{(0,0)} = e^{-|\xi|^{2\sigma_1} t} > 0$ (corresponding to the $h = 0$ constant term $C^*_0 = 1$). Proposition 3.1 later uses the correct summation range $0 \le h \le j + m$.
 - **Counterexample**: `lemma2_3_zero_zero_errata_counterexample` in [LowFreqEstimates.lean](Papers/arxiv_2409_04287/LowFreqEstimates.lean) proves explicitly at $(j, m) = (0, 0)$, $\sigma = 1$, $\sigma_1 = 1/4$, $\sigma_2 = 3/4$, $r = \varepsilon^*(1, 1/4, 3/4)$, and $t = 1$ that both origin derivatives are strictly nonzero while any sum over $h \in [1, 0]$ vanishes identically.
 - **Formalized sharp resolution**: `lemma2_3_exp_charRoot1_zero` and `lemma2_3_exp_charRoot2_zero` formalize the $0 \le h \le j + m$ range for all $j, m \in \mathbb{N}$, while `lemma2_3_exp_charRoot1_zero_pos` and `lemma2_3_exp_charRoot2_zero_pos` prove the paper's exact $\sum_{h=1}^{j+m}$ formula whenever $1 \le j + m$.
 
 ### 3. Lower bounds in Theorems 2.1 and 2.2 (equations (8) and (11)) hold for large times $t \ge T_0$, not for all $t \ge 1$
 
-- **Source location**: `arXiv:2409.04287v1`, `main.tex`, Theorems 2.1 and 2.2 (equation (8) on line 228 with $t \ge 1$ on line 230, and equation (11) on line 276 with $t \ge 1$ on line 278), where the lower inequalities are stated for all $t \ge 1$ even though Section 3.4 only derives a positive lower bound from Lemma 3.8 as $t \to \infty$.
+- **Source location**: `arXiv:2409.04287v2`, `main.tex`, Theorems 2.1 and 2.2 (equation (8) on line 228 with $t \ge 1$ on line 230, and equation (11) on line 276 with $t \ge 1$ on line 278), where the lower inequalities are stated for all $t \ge 1$ even though Section 3.4 only derives a positive lower bound from Lemma 3.8 as $t \to \infty$.
 - **Mathematical issue**: For any fixed initial data $(u_0, u_1) \in \mathcal{D}_s$ with $P_1 \ne 0$, the leading asymptotic term $\mathcal{J}_1(t)$ behaves like $c |P_1| t^{-\gamma}$ while the remainder terms $\mathcal{J}_2, \mathcal{J}_3, \mathcal{J}_4$ are $o(t^{-\gamma})$ as $t \to \infty$, yielding $C_1(u_0, u_1) (1 + t)^{-\gamma}$ only for $t \ge T_0(u_0, u_1) \ge 1$. At $t = 1$ (already at $k = 0$), non-zero Schwartz data $(u_0, u_1) \in \mathcal{D}_0$ with $P_1 = 1 \ne 0$ can match the fundamental solution profiles at $t = 1$ so closely that the $L^2$ residual vanishes identically at $t = 1$.
 - **Verified counterexamples**:
   - `lowerEs2_1_t1_zero_residual`, `lowerEs2_1_t1_counterexample_concrete`, and `lowerEs2_1_t1_counterexample` in [LowerBoundCounterexamples.lean](Papers/arxiv_2409_04287/LowerBoundCounterexamples.lean) construct Schwartz data at $(n, \sigma, \sigma_1, \sigma_2, k, s) = (5, 4, 1, 3, 0, 0)$ with $P_1 = 1 \ne 0$ whose `errorFourierA` vanishes almost everywhere at $t = 1$.
@@ -31,7 +33,7 @@ The notes below record six mathematical discrepancies between the compiled text 
 
 ### 4. Lower bound in Theorem 2.2 (equation (11), $\sigma_1 = 0$) requires $P_0 + P_1 \ne 0$ when $k = 0$ or $\sigma_2 = \sigma$
 
-- **Source location**: `arXiv:2409.04287v1`, `main.tex`, Theorem 2.2 (lines 264–279; equation (11) on line 276), which states $P_1 \ne 0$ unconditionally across all $k \ge 0$ and $\sigma / 2 < \sigma_2 \le \sigma$.
+- **Source location**: `arXiv:2409.04287v2`, `main.tex`, Theorem 2.2 (lines 264–279; equation (11) on line 276), which states $P_1 \ne 0$ unconditionally across all $k \ge 0$ and $\sigma / 2 < \sigma_2 \le \sigma$.
 - **Mathematical issue**: At $\sigma_1 = 0$, the leading low-frequency coefficients of $-\partial_a^j \partial_b^m \widehat{K_0^2}(t, r, 0, 0)$ and $\partial_a^j \partial_b^m \widehat{K_1^1}(t, r, 0, 0)$ behave differently in two sub-regimes:
   - When $k \ge 1$ and $\sigma / 2 < \sigma_2 < \sigma$, the $(k, 0)$ derivative of $-\widehat{K_0^2}$ has vanishing constant polynomial term $C_0^*(0) = 0$ (`prop2_1_neg_kernelHat02_zero_k0`), so $P_1 \ne 0$ alone drives the leading rate $t^{-n/(4\sigma) - s/(2\sigma) - k\sigma_2/\sigma}$.
   - However, when $k = 0$ (where $-\widehat{K_0^2}(t, r, 0, 0) = \widehat{K_1^1}(t, r, 0, 0) = e^{-r^{2\sigma} t}$) or when $\sigma_2 = \sigma$ (where the diagonal identity `prop2_1_neg_kernelHat02_zero_diag` forces the order-$k$ sum of $-\widehat{K_0^2}$ to equal $e^{-r^{2\sigma} t} r^{2k\sigma}$, matching $\widehat{K_1^1}$), the two leading terms carry $P_0$ and $P_1$ with identical signs and multiply to $(P_0 + P_1) e^{-r^{2\sigma} t} r^{2k\sigma_2}$. If $P_0 + P_1 = 0$ with $P_1 \ne 0$, the leading modes cancel completely for all $t$.
@@ -42,7 +44,7 @@ The notes below record six mathematical discrepancies between the compiled text 
 
 ### 5. Typographical omissions in Remark 2.1 (`main.tex` lines 241 and 247)
 
-- **Source location**: `arXiv:2409.04287v1`, `main.tex`, Remark 2.1 (lines 232–262; equation (9) and formulas on lines 241 and 247).
+- **Source location**: `arXiv:2409.04287v2`, `main.tex`, Remark 2.1 (lines 232–262; equation (9) and formulas on lines 241 and 247).
 - **Mathematical issue**:
   1. Line 241 displays $e^{-|\xi|^{2(\sigma - \sigma_1)}}$ in $\mathcal{A}_0^1(t, \xi)$ instead of $e^{-|\xi|^{2(\sigma - \sigma_1)} t}$ (omitting the time factor $t$).
   2. Line 247 displays $(1 + |\xi|^{\sigma - 2\sigma_1})$ inside $\mathcal{A}_0^2(t, \xi)$ instead of $(1 + |\xi|^{2(\sigma - 2\sigma_1)})$ (omitting the factor $2$ in the exponent).
@@ -50,7 +52,7 @@ The notes below record six mathematical discrepancies between the compiled text 
 
 ### 6. Two-dimensional Faà di Bruno formula (Lemma 3.1) requires $1 \le j + m$ and $0 < b_{1,\rho} + b_{2,\rho}$
 
-- **Source location**: `arXiv:2409.04287v1`, `main.tex`, Lemma 3.1 (lines 331–355), which states the two-dimensional composition formula for all $j, m \in \mathbb{N}$ with index set $\mathcal{S}_{\ell, h}^{j,m}(a, b)$ requiring $a_\rho > 0$ and strict lexicographic ordering of $(b_{1,\rho}, b_{2,\rho})$, but without explicitly excluding $(j, m) = (0, 0)$ or $(b_{1,\rho}, b_{2,\rho}) = (0, 0)$.
+- **Source location**: `arXiv:2409.04287v2`, `main.tex`, Lemma 3.1 (lines 331–355), which states the two-dimensional composition formula for all $j, m \in \mathbb{N}$ with index set $\mathcal{S}_{\ell, h}^{j,m}(a, b)$ requiring $a_\rho > 0$ and strict lexicographic ordering of $(b_{1,\rho}, b_{2,\rho})$, but without explicitly excluding $(j, m) = (0, 0)$ or $(b_{1,\rho}, b_{2,\rho}) = (0, 0)$.
 - **Mathematical issue**:
   1. When $(j, m) = (0, 0)$, the outer sum $\sum_{\ell=1}^{j+m} = \sum_{\ell=1}^{0}$ is empty and evaluates to $0$, whereas $\partial_{x_1}^0 \partial_{x_2}^0 (f \circ g)(x_1, x_2) = f(g(x_1, x_2))$ need not vanish. (In the proof of Lemma 3.3, the paper itself applies this formula with $h + m \ge 1$ and handles $(0, 0)$ separately.)
   2. In $\mathcal{S}_{\ell, h}^{j,m}(a, b)$, if $(b_{1,\rho}, b_{2,\rho}) = (0, 0)$ were permitted, a zero-order block with any $a_1 > 0$ would leave $\sum_{\rho} a_\rho b_{1,\rho} = j$ and $\sum_{\rho} a_\rho b_{2,\rho} = m$ unchanged while inflating $\ell = \sum_{\rho} a_\rho$ and introducing spurious terms.
@@ -61,14 +63,14 @@ The notes below record six mathematical discrepancies between the compiled text 
 - **Title**: *Sharp higher-order $L^2$-asymptotic expansion of solutions to $\sigma$-evolution equations with different damping types*
 - **Author(s)**: Dinh Van Duong, Tuan Anh Dao
 - **Copyright**: Copyright © 2024 Dinh Van Duong, Tuan Anh Dao (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2409.04287 (`arXiv:2409.04287v1`); arXiv math.AP (2024)
+- **Source**: https://arxiv.org/abs/2409.04287 (`arXiv:2409.04287v2`); arXiv math.AP (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview
 
-This directory formalizes Dinh Van Duong and Tuan Anh Dao's paper *Sharp higher-order $L^2$-asymptotic expansion of solutions to $\sigma$-evolution equations with different damping types* (`arXiv:2409.04287v1`) for the Cauchy problem
+This directory formalizes Dinh Van Duong and Tuan Anh Dao's paper *Sharp higher-order $L^2$-asymptotic expansion of solutions to $\sigma$-evolution equations with different damping types* (`arXiv:2409.04287v2`) for the Cauchy problem
 
 $$u_{tt} + (-\Delta)^\sigma u + (-\Delta)^{\sigma_1} u_t + (-\Delta)^{\sigma_2} u_t = 0, \qquad u(0, x) = u_0(x), \quad u_t(0, x) = u_1(x)$$
 

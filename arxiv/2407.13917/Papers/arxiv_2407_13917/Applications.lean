@@ -55,18 +55,18 @@ plans in `Defs.lean`. All definitions and proofs are carried out under standard 
 - `example_paper.tex` (`arXiv:2407.13917v1`):
   - Section 3.2 & Section 3.3: `stackedMarginal_isBalancedMarginals`,
     `isPosLinearFeasible_iff_exists_feasiblePlan`.
-  - Section 4.2, Eqs. (18)/(18a)–(18d): `tspSESystem`, `isPosLinearFeasible_tspSESystem_iff`,
+  - Section 4.2, Eqs. (17)/(17a)–(17d): `tspSESystem`, `isPosLinearFeasible_tspSESystem_iff`,
     `exists_marginalMatrix_of_tspSE`.
-  - Section 4.2, Eq. (19): `tspPRISystem`, `isPosLinearFeasible_tspPRISystem_iff`,
+  - Section 4.2, Eq. (18): `tspPRISystem`, `isPosLinearFeasible_tspPRISystem_iff`,
     `exists_marginalMatrix_of_tspPRI`.
-  - Section 5.2, Eqs. (20)/(20a)–(20c): `partialGMSystem`,
+  - Section 5.2, Eqs. (19a)–(19c): `partialGMSystem`,
     `isPosLinearFeasible_partialGMSystem_iff`, `exists_marginalMatrix_of_partialGM`.
-  - Section 6.2 & Section 6.4, Eq. (21): `portfolioSystem`,
+  - Section 6.2 & Section 6.4, Eq. (20): `portfolioSystem`,
     `isPosLinearFeasible_portfolioSystem_iff`, `exists_marginalMatrix_of_portfolioFeasible`,
     `exists_marginalMatrix_sp500_benchmark`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -85,12 +85,12 @@ def flattenMatrix {m n : ℕ} (X : Matrix (Fin m) (Fin n) ℝ) : Fin (m * n) →
 /-- Definitional unfolding of `flattenMatrix`. -/
 theorem flattenMatrix_def {m n : ℕ} (X : Matrix (Fin m) (Fin n) ℝ) :
     flattenMatrix X =
-      fun idx ↦ X (finProdFinEquiv.symm idx).1 (finProdFinEquiv.symm idx).2 := rfl
+      fun idx ↦ X (finProdFinEquiv.symm idx).1 (finProdFinEquiv.symm idx).2 := by rfl
 
 /-- Entrywise evaluation of `flattenMatrix`. -/
 @[simp]
 theorem flattenMatrix_apply {m n : ℕ} (X : Matrix (Fin m) (Fin n) ℝ) (idx : Fin (m * n)) :
-    flattenMatrix X idx = X (finProdFinEquiv.symm idx).1 (finProdFinEquiv.symm idx).2 := rfl
+    flattenMatrix X idx = X (finProdFinEquiv.symm idx).1 (finProdFinEquiv.symm idx).2 := by rfl
 
 /-- Evaluation of `flattenMatrix X` at `finProdFinEquiv (i, j)`. -/
 theorem flattenMatrix_finProdFinEquiv {m n : ℕ} (X : Matrix (Fin m) (Fin n) ℝ)
@@ -103,12 +103,12 @@ def unflattenVec {m n : ℕ} (x : Fin (m * n) → ℝ) : Matrix (Fin m) (Fin n) 
 
 /-- Definitional unfolding of `unflattenVec`. -/
 theorem unflattenVec_def {m n : ℕ} (x : Fin (m * n) → ℝ) :
-    unflattenVec x = Matrix.of fun i j ↦ x (finProdFinEquiv (i, j)) := rfl
+    unflattenVec x = Matrix.of fun i j ↦ x (finProdFinEquiv (i, j)) := by rfl
 
 /-- Entrywise evaluation of `unflattenVec`. -/
 @[simp]
 theorem unflattenVec_apply {m n : ℕ} (x : Fin (m * n) → ℝ) (i : Fin m) (j : Fin n) :
-    unflattenVec x i j = x (finProdFinEquiv (i, j)) := rfl
+    unflattenVec x i j = x (finProdFinEquiv (i, j)) := by rfl
 
 /-- Unflattening a flattened matrix recovers the original matrix. -/
 @[simp]
@@ -279,7 +279,7 @@ def tspSESystem (n : ℕ) [NeZero n] (s e : Fin n) : PosLinearSystem 0 0 (n + n 
 /-- Entrywise evaluation of the equality target vector `f` of `tspSESystem`. -/
 @[simp]
 theorem tspSESystem_f_apply (n : ℕ) [NeZero n] (s e : Fin n) (row : Fin (n + n + 2)) :
-    (tspSESystem n s e).f row = 1 := rfl
+    (tspSESystem n s e).f row = 1 := by rfl
 
 private lemma forall_tspSE_rows (n : ℕ) [NeZero n] (s e : Fin n)
     (P : (Fin (n * n) → ℝ) → ℝ → Prop) :
@@ -356,7 +356,7 @@ def tspPRISystem (n : ℕ) [NeZero n] (s e p : Fin n) (m : ℕ) :
 @[simp]
 theorem tspPRISystem_f_apply (n : ℕ) [NeZero n] (s e p : Fin n) (m : ℕ)
     (row : Fin (n + n + 3)) :
-    (tspPRISystem n s e p m).f row = 1 := rfl
+    (tspPRISystem n s e p m).f row = 1 := by rfl
 
 private lemma forall_tspPRI_rows (n : ℕ) [NeZero n] (s e p : Fin n) (m : ℕ)
     (P : (Fin (n * n) → ℝ) → ℝ → Prop) :
@@ -499,23 +499,23 @@ def portfolioSystem (n : ℕ) (C : Finset (Fin n)) (p : ℝ) (hp : 0 ≤ p) :
 @[simp]
 theorem portfolioSystem_C_apply (n : ℕ) (C : Finset (Fin n)) (p : ℝ) (hp : 0 ≤ p)
     (i : Fin 1) (j : Fin n) :
-    (portfolioSystem n C p hp).C i j = if j ∈ C then 1 else 0 := rfl
+    (portfolioSystem n C p hp).C i j = if j ∈ C then 1 else 0 := by rfl
 
 /-- Entrywise evaluation of the covering lower bound `d` of `portfolioSystem`. -/
 @[simp]
 theorem portfolioSystem_d_apply (n : ℕ) (C : Finset (Fin n)) (p : ℝ) (hp : 0 ≤ p) (i : Fin 1) :
-    (portfolioSystem n C p hp).d i = p := rfl
+    (portfolioSystem n C p hp).d i = p := by rfl
 
 /-- Entrywise evaluation of the equality matrix `E` of `portfolioSystem`. -/
 @[simp]
 theorem portfolioSystem_E_apply (n : ℕ) (C : Finset (Fin n)) (p : ℝ) (hp : 0 ≤ p)
     (i : Fin 1) (j : Fin n) :
-    (portfolioSystem n C p hp).E i j = 1 := rfl
+    (portfolioSystem n C p hp).E i j = 1 := by rfl
 
 /-- Entrywise evaluation of the equality target `f` of `portfolioSystem`. -/
 @[simp]
 theorem portfolioSystem_f_apply (n : ℕ) (C : Finset (Fin n)) (p : ℝ) (hp : 0 ≤ p) (i : Fin 1) :
-    (portfolioSystem n C p hp).f i = 1 := rfl
+    (portfolioSystem n C p hp).f i = 1 := by rfl
 
 /-- Positive linear feasibility of `portfolioSystem n C p hp` at `x` is equivalent to
 portfolio feasibility `IsPortfolioFeasible n C p x`. -/

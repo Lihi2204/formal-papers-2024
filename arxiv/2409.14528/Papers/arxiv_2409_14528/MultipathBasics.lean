@@ -26,7 +26,7 @@ and multipaths, and formalizes:
 - Corollary `cor:circ` (circuits of a multipath matroid);
 - Remark `rmk:circ` (heredity of multipath matroids under taking subgraphs).
 
-All declarations live strictly inside `namespace Papers.«arxiv-2409.14528»`.
+All declarations live strictly inside `namespace Papers.arxiv_2409_14528`.
 -/
 
 public section

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yu Zhang, Bing-Zhao Li, "The Graph
-   Fractional Fourier Transform in Hilbert Space", arXiv:2403.10527 (v1),
+   Fractional Fourier Transform in Hilbert Space", arXiv:2403.10527 (v4),
    https://arxiv.org/abs/2403.10527. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 Formalization of Section III.2 (Properties 1–9, Remark L413, Remark L466 on cyclic graph DFT/DFRFT,
 Proposition 1 `\label{pro1}`, Corollary 1), Section III.3 (Examples 1–4 `\label{sec3.1}`), and
 Appendices A & B of Yu Zhang and
-Bing-Zhao Li, *"The Graph Fractional Fourier Transform in Hilbert Space"* (`arXiv:2403.10527v1`).
+Bing-Zhao Li, *"The Graph Fractional Fourier Transform in Hilbert Space"* (`arXiv:2403.10527v4`).
 Appendix A establishes the principal-branch identities `principalLog_eq`, `principalCpow_eq_exp`,
 `principalLog_neg_real`, and `diagMatrixPow`, while Appendix B establishes the spectral expansions
 `hasSum_spectral_expansion` and `hasSum_dfrftOp_spectral_expansion`.

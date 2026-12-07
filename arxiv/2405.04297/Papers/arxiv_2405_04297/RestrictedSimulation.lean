@@ -43,7 +43,9 @@ Froleyks, Yu, Biere, and Heljanko, *Certifying Phase Abstraction* (`arXiv:2405.0
 - `restrictedSim_of_stratifiedSim` (Proposition `prop:strat`)
 - `isWitnessCircuit_of_stratifiedKWitness` (Proposition `prop:kwit`)
 - `isWitnessCircuit_of_rewrite` (Proposition, `main.tex:742-746`)
-- `isWitnessCircuit_of_reduced` (Theorem `thm:reduced`, with latch-freshness hypothesis)
+- `isWitnessCircuit_of_reduced` (Theorem `thm:reduced`, with latch-freshness hypothesis),
+  `isWitnessCircuit_freshened_of_reduced`, `isSafe_of_witness_reduced` (unconditional up to
+  alpha-renaming)
 -/
 
 public section
@@ -174,7 +176,9 @@ theorem trans_semIndep_of_transEquiv {C C' : Circuit ι κ}
 
 /-- Lemma `lem:konly_f` (`main.tex:1299-1309`): under the transition condition of restricted
 simulation, `f'_l` for `l ∈ L ∩ L'` semantically depends only on common variables
-`(I ∩ I') ∪ (L ∩ L')`. -/
+`(I ∩ I') ∪ (L ∩ L')`. (Literal `main.tex:1303-1304` writes "latches in `L ∩ L'`" omitting
+common inputs `I ∩ I'`; the proof at `main.tex:1307-1308` and `lem:fext` require common variables
+`(I ∩ I') ∪ (L ∩ L')`.) -/
 theorem trans_dependsOn_common {C C' : Circuit ι κ}
     (hTrans : ∀ l ∈ C.latches ∩ C'.latches, SemEquiv (C.trans l) (C'.trans l))
     {l : κ} (hl : l ∈ C.latches ∩ C'.latches) :
@@ -411,7 +415,7 @@ theorem Circuit.coiStep_mono (C : Circuit ι κ) {S₁ S₂ : Finset (ι ⊕ κ)
 /-- `S ⊆ C.coiStep S`. -/
 theorem Circuit.subset_coiStep (C : Circuit ι κ) (S : Finset (ι ⊕ κ)) : S ⊆ C.coiStep S := by
   intro v hv
-  simp [Circuit.coiStep, hv]
+  exact Finset.mem_union_left _ (Finset.mem_union_right (vars C.prop) hv)
 
 /-- Cone of influence `coi(P)` of the property `C.prop` (`def:reduced`, `main.tex:520-526`),
 computed as the least fixed point of `coiStep` via `C.latches.card + 1` iterations. -/
@@ -623,6 +627,161 @@ theorem isWitnessCircuit_of_reduced {C W : Circuit ι κ}
         exact hW.sim.trans_equiv l (Finset.mem_inter.mpr ⟨hlRed, hlW⟩)
       prop_imp := hW.sim.prop_imp }
   inductiveInv := hW.inductiveInv
+
+/-- Alpha-renaming map on latches that moves any latch in `S` into a fresh right-summand copy
+while leaving all remaining latches in `Sum.inl`. -/
+def freshenLatch (S : Finset κ) (l : κ) : κ ⊕ κ :=
+  if l ∈ S then .inr l else .inl l
+
+/-- Evaluation of `freshenLatch S` on `l ∈ S`. -/
+theorem freshenLatch_of_mem {S : Finset κ} {l : κ} (hl : l ∈ S) :
+    freshenLatch S l = .inr l := by
+  simp only [freshenLatch, hl, ↓reduceIte]
+
+/-- Evaluation of `freshenLatch S` on `l ∉ S`. -/
+theorem freshenLatch_of_notMem {S : Finset κ} {l : κ} (hl : l ∉ S) :
+    freshenLatch S l = .inl l := by
+  simp only [freshenLatch, hl, ↓reduceIte]
+
+/-- `freshenLatch S` is injective. -/
+theorem freshenLatch_injective (S : Finset κ) :
+    Function.Injective (freshenLatch S) := by
+  intro l₁ l₂ h
+  by_cases h₁ : l₁ ∈ S <;> by_cases h₂ : l₂ ∈ S
+  · rw [freshenLatch_of_mem h₁, freshenLatch_of_mem h₂] at h
+    exact Sum.inr.inj h
+  · rw [freshenLatch_of_mem h₁, freshenLatch_of_notMem h₂] at h
+    cases h
+  · rw [freshenLatch_of_notMem h₁, freshenLatch_of_mem h₂] at h
+    cases h
+  · rw [freshenLatch_of_notMem h₁, freshenLatch_of_notMem h₂] at h
+    exact Sum.inl.inj h
+
+/-- Alpha-renaming map on latches that moves any latch dropped by COI reduction
+(`C.latches \ C.reducedCircuit.latches`) into a fresh right-summand copy while leaving all
+remaining latches (in particular, `C.reducedCircuit.latches`) in `Sum.inl`. -/
+abbrev coiFreshenLatch (C : Circuit ι κ) : κ → κ ⊕ κ :=
+  freshenLatch (C.latches \ C.reducedCircuit.latches)
+
+/-- Up to alpha-renaming colliding dropped latches (`coiFreshenLatch`), Theorem `thm:reduced`
+(`main.tex:726-731`) holds unconditionally with no freshness hypothesis: any witness circuit `W`
+of `C.reducedCircuit` yields a witness circuit `W.map id (coiFreshenLatch C)` of
+`C.map id Sum.inl`. -/
+theorem isWitnessCircuit_freshened_of_reduced {C W : Circuit ι κ}
+    (hW : IsWitnessCircuit W C.reducedCircuit) :
+    IsWitnessCircuit (W.map id (coiFreshenLatch C)) (C.map id Sum.inl) := by
+  let C₁ := C.map id (Sum.inl : κ → κ ⊕ κ)
+  let W₁ := W.map id (coiFreshenLatch C)
+  have hInj : Function.Injective (coiFreshenLatch C) := freshenLatch_injective _
+  have hAgreeCommon : ∀ (σ : ι ⊕ (κ ⊕ κ) → Bool),
+      ∀ v ∈ commonVars C.reducedCircuit W,
+        (σ ∘ Sum.map id (Sum.inl : κ → κ ⊕ κ)) v =
+          (σ ∘ Sum.map id (coiFreshenLatch C)) v := by
+    intro σ v hv
+    cases v with
+    | inl i => rfl
+    | inr k =>
+      have hkRed : k ∈ C.reducedCircuit.latches := (Finset.mem_inter.mp hv).1
+      have hkNotDrop : k ∉ C.latches \ C.reducedCircuit.latches := fun hsd =>
+        (Finset.mem_sdiff.mp hsd).2 hkRed
+      simp only [Function.comp_apply, Sum.map_inr, coiFreshenLatch,
+        freshenLatch_of_notMem hkNotDrop]
+  refine ⟨hW.stratified.map hInj, ⟨?_, ?_, ?_⟩, ?_⟩
+  · intro l₂ hl
+    rcases Finset.mem_inter.mp hl with ⟨hlC₁, hlW₁⟩
+    rcases Finset.mem_image.mp (by simpa [C₁] using hlC₁) with ⟨l, hlC, rfl⟩
+    rcases Finset.mem_image.mp (by simpa [W₁] using hlW₁) with ⟨l', hlW', hEq⟩
+    have hl'NotDrop : l' ∉ C.latches \ C.reducedCircuit.latches := by
+      intro hsd
+      rw [coiFreshenLatch, freshenLatch_of_mem hsd] at hEq
+      cases hEq
+    have hlEq : l' = l := by
+      rw [coiFreshenLatch, freshenLatch_of_notMem hl'NotDrop] at hEq
+      exact Sum.inl.inj hEq
+    subst l'
+    have hlRed : l ∈ C.reducedCircuit.latches := by
+      by_contra hnot
+      exact hl'NotDrop (Finset.mem_sdiff.mpr ⟨hlC, hnot⟩)
+    have hlInter : l ∈ C.reducedCircuit.latches ∩ W.latches :=
+      Finset.mem_inter.mpr ⟨hlRed, hlW'⟩
+    change SemEquiv (C₁.reset (.inl l)) (W₁.reset (.inl l))
+    have hWReset : W₁.reset (.inl l) = W₁.reset (coiFreshenLatch C l) := by
+      rw [coiFreshenLatch, freshenLatch_of_notMem hl'NotDrop]
+    rw [hWReset, C.map_reset_eq Sum.inl_injective hlC,
+      W.map_reset_eq hInj hlW', semEquiv_iff]
+    intro σ
+    rw [eval_relabel, eval_relabel]
+    have hDep : DependsOn (fun τ => eval τ (W.reset l)) (commonVars C.reducedCircuit W) :=
+      dependsOn_of_forall_semIndep
+        (fun _ hv => reset_semIndep_of_resetEquiv hW.sim.reset_equiv hlInter hv)
+    have h1 := (hW.sim.reset_equiv l hlInter).eval_eq (σ ∘ Sum.map id Sum.inl)
+    have h2 := hDep (hAgreeCommon σ)
+    exact h1.trans h2
+  · intro l₂ hl
+    rcases Finset.mem_inter.mp hl with ⟨hlC₁, hlW₁⟩
+    rcases Finset.mem_image.mp (by simpa [C₁] using hlC₁) with ⟨l, hlC, rfl⟩
+    rcases Finset.mem_image.mp (by simpa [W₁] using hlW₁) with ⟨l', hlW', hEq⟩
+    have hl'NotDrop : l' ∉ C.latches \ C.reducedCircuit.latches := by
+      intro hsd
+      rw [coiFreshenLatch, freshenLatch_of_mem hsd] at hEq
+      cases hEq
+    have hlEq : l' = l := by
+      rw [coiFreshenLatch, freshenLatch_of_notMem hl'NotDrop] at hEq
+      exact Sum.inl.inj hEq
+    subst l'
+    have hlRed : l ∈ C.reducedCircuit.latches := by
+      by_contra hnot
+      exact hl'NotDrop (Finset.mem_sdiff.mpr ⟨hlC, hnot⟩)
+    have hlInter : l ∈ C.reducedCircuit.latches ∩ W.latches :=
+      Finset.mem_inter.mpr ⟨hlRed, hlW'⟩
+    change SemEquiv (C₁.trans (.inl l)) (W₁.trans (.inl l))
+    have hWTrans : W₁.trans (.inl l) = W₁.trans (coiFreshenLatch C l) := by
+      rw [coiFreshenLatch, freshenLatch_of_notMem hl'NotDrop]
+    rw [hWTrans, C.map_trans_eq Sum.inl_injective hlC,
+      W.map_trans_eq hInj hlW', semEquiv_iff]
+    intro σ
+    rw [eval_relabel, eval_relabel]
+    have hDep : DependsOn (fun τ => eval τ (W.trans l)) (commonVars C.reducedCircuit W) :=
+      trans_dependsOn_common hW.sim.trans_equiv hlInter
+    have h1 := (hW.sim.trans_equiv l hlInter).eval_eq (σ ∘ Sum.map id Sum.inl)
+    have h2 := hDep (hAgreeCommon σ)
+    exact h1.trans h2
+  · rw [semImp_iff]
+    intro σ hQ
+    rw [Circuit.map_prop, eval_relabel] at hQ ⊢
+    have hP := hW.sim.prop_imp.eval_eq_true _ hQ
+    rw [Circuit.reducedCircuit_prop] at hP
+    rw [← hP]
+    apply eval_congr
+    intro v hv
+    cases v with
+    | inl i => rfl
+    | inr k =>
+      have hkC : k ∈ C.latches := C.prop_vars (.inr k) hv
+      have hkCoi : Sum.inr k ∈ C.coi := C.vars_prop_subset_coi hv
+      have hkRed : k ∈ C.reducedCircuit.latches :=
+        Finset.mem_filter.mpr ⟨hkC, hkCoi⟩
+      have hkNotDrop : k ∉ C.latches \ C.reducedCircuit.latches := fun hsd =>
+        (Finset.mem_sdiff.mp hsd).2 hkRed
+      simp only [Function.comp_apply, Sum.map_inr, coiFreshenLatch,
+        freshenLatch_of_notMem hkNotDrop]
+  · rw [Circuit.inductiveInvariant_iff]
+    refine ⟨?_, ?_⟩
+    · intro σ hR
+      rw [Circuit.isResetState_map_iff hInj] at hR
+      rw [Circuit.map_prop, eval_relabel]
+      exact hW.inductiveInv.init hR
+    · intro σ σ' hQ hStep
+      rw [Circuit.isStep_map_iff hInj] at hStep
+      rw [Circuit.map_prop, eval_relabel] at hQ ⊢
+      exact hW.inductiveInv.step hQ hStep
+
+/-- Unconditional safety corollary of `thm:reduced` (`main.tex:726-731`): any witness circuit of
+`C.reducedCircuit` guarantees `C.IsSafe` without a latch-freshness assumption. -/
+theorem isSafe_of_witness_reduced {C W : Circuit ι κ}
+    (hW : IsWitnessCircuit W C.reducedCircuit) : C.IsSafe :=
+  (C.isSafe_map_iff Function.injective_id Sum.inl_injective).mp
+    (safe_of_isWitnessCircuit (isWitnessCircuit_freshened_of_reduced hW))
 
 end RestrictedSim
 

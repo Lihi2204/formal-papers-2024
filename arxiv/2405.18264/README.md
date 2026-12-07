@@ -1,15 +1,17 @@
-# Formalization of arXiv:2405.18264v1 — *Bollobás–Erdős–Tuza conjecture for graphs with no induced $K_{s,t}$*
+# Formalization of arXiv:2405.18264v2 — *Bollobás–Erdős–Tuza conjecture for graphs with no induced $K_{s,t}$*
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-All statements and proofs match the source preprint (`arXiv:2405.18264v1`) without mathematical divergences.
+All statements and proofs match the source preprint (`arXiv:2405.18264v2`) without mathematical divergences.
 
 ## Source & Attribution
 
 - **Title**: *Bollobás–Erdős–Tuza conjecture for graphs with no induced $K_{s,t}$*
 - **Author(s)**: Xinbu Cheng and Zixiang Xu
 - **Copyright**: Copyright © 2024 Xinbu Cheng, Zixiang Xu (retained under CC BY 4.0)
-- **Source**: [arXiv:2405.18264v1](https://arxiv.org/abs/2405.18264v1) (`arXiv:2405.18264v1`, `math.CO`, 2024-05-28; LaTeX source `main.tex`)
+- **Source**: [arXiv:2405.18264v2](https://arxiv.org/abs/2405.18264v2) (`arXiv:2405.18264v2`, `math.CO`, 2024-05-28; LaTeX source `main.tex`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) ([legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The source paper and this adapted formalization are provided as-is without warranties of any kind (see Section 5 of CC BY 4.0 at [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: These Lean 4 modules, and `README.md` constitute an AI-generated Lean 4 formalization adapted from the source preprint (translating and formalizing the mathematical definitions, statements, and proofs). No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -18,7 +20,7 @@ All statements and proofs match the source preprint (`arXiv:2405.18264v1`) witho
 
 - **Root umbrella**: [`Papers/arxiv-2405.18264.lean`](Papers/arxiv_2405_18264/) (`Papers.arxiv_2405_18264`)
 - **Reusable graph-theoretic dependency**: [`PaperLib/Combinatorics/SimpleGraph/IndepHitting.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Combinatorics/SimpleGraph/IndepHitting.lean)
-- **Coverage & Axiom Status**: Formalizes every compiled theorem, claim, conjecture, and remark result in `main.tex` (`arXiv:2405.18264v1`), excluding the two uncompiled `\begin{comment}...\end{comment}` blocks in the TeX source. All proved theorems compile with `0` errors, `0` warnings, `0` `sorry`s, and strictly under standard Lean axioms (`[propext, Classical.choice, Quot.sound]`). The open Bollobás–Erdős–Tuza and induced even-cycle conjectures are defined purely as `Prop` predicates (`SimpleGraph.BollobasErdosTuzaConjecture`, `SimpleGraph.InducedEvenCycleBETConjecture`), never as axioms.
+- **Coverage & Axiom Status**: Formalizes every compiled theorem, claim, conjecture, and remark result in `main.tex` (`arXiv:2405.18264v2`), excluding the two uncompiled `\begin{comment}...\end{comment}` blocks in the TeX source. All proved theorems compile with `0` errors, `0` warnings, `0` `sorry`s, and strictly under standard Lean axioms (`[propext, Classical.choice, Quot.sound]`). The open Bollobás–Erdős–Tuza and induced even-cycle conjectures are defined purely as `Prop` predicates (`SimpleGraph.BollobasErdosTuzaConjecture`, `SimpleGraph.InducedEvenCycleBETConjecture`), never as axioms.
 
 ## Mathematical Overview
 

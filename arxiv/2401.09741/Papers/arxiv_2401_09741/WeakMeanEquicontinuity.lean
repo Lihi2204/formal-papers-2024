@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhongxuan Yang, Xiaojun Huang, "A note on
-   weak mean equicontinuity and strong mean sensitivity", arXiv:2401.09741v1,
+   weak mean equicontinuity and strong mean sensitivity", arXiv:2401.09741v2,
    https://arxiv.org/abs/2401.09741. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Topology.Instances.AddCircle.DenseSubgroup
 This module establishes the empirical-measure preliminaries of Section 2.2 and the structural and
 ergodic properties of weakly mean equicontinuous dynamical systems from Section 3 of Zhongxuan Yang
 and Xiaojun Huang, *"A note on weak mean equicontinuity and strong mean sensitivity"*,
-`arXiv:2401.09741v1`:
+`arXiv:2401.09741v2`:
 
 1. Nonemptiness and $T$-invariance of empirical limit measures $M_x$, and equivalence between
    observable-generic points (`IsGenericObsPt`) and generic points (`Dynamics.IsGenericPoint`).

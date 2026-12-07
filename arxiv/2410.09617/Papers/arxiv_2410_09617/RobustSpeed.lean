@@ -161,8 +161,7 @@ theorem GraphPartition.isSuitableForRobustAt_def (P : GraphPartition) (k : ℕ) 
         (∀ᶠ n in atTop, P.allowed (G n)) →
         ∃ G' : ∀ n, SimpleGraph (Fin n),
           (∀ᶠ n in atTop, G' n ≤ G n ∧ (turanGraph m k).Free (G' n)) ∧
-          (fun n ↦ (editDist (G n) (G' n) : ℝ)) =o[atTop] (fun n ↦ (n : ℝ) ^ 2)) :=
-  Iff.rfl
+          (fun n ↦ (editDist (G n) (G' n) : ℝ)) =o[atTop] (fun n ↦ (n : ℝ) ^ 2)) := by rfl
 
 /-- A `GraphPartition` is **suitable for robust Turán-type functions** if either sufficiently
 large complete graphs are allowed or `P.IsSuitableForRobustAt k` holds for some `k`. -/
@@ -170,9 +169,8 @@ def GraphPartition.IsSuitableForRobust (P : GraphPartition) : Prop :=
   (∀ᶠ n in atTop, P.allowed (⊤ : SimpleGraph (Fin n))) ∨ ∃ k : ℕ, P.IsSuitableForRobustAt k
 
 theorem GraphPartition.isSuitableForRobust_def (P : GraphPartition) :
-    P.IsSuitableForRobust ↔
-      (∀ᶠ n in atTop, P.allowed (⊤ : SimpleGraph (Fin n))) ∨ ∃ k : ℕ, P.IsSuitableForRobustAt k :=
-  Iff.rfl
+    P.IsSuitableForRobust ↔ (∀ᶠ n in atTop, P.allowed (⊤ : SimpleGraph (Fin n))) ∨
+      ∃ k : ℕ, P.IsSuitableForRobustAt k := by rfl
 
 /-- Every partition suitable at `k` is also suitable for robust Turán-type functions at `k`. -/
 theorem GraphPartition.IsSuitableAt.isSuitableForRobustAt {P : GraphPartition} {k : ℕ}

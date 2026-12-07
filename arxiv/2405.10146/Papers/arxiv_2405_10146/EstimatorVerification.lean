@@ -13,19 +13,20 @@ module
 
 public import Papers.arxiv_2405_10146.Framework
 public import Papers.arxiv_2405_10146.SampleStatistics
-public import TauCeti.Analysis.Matrix.L2OpNorm
+
+import TauCeti.Analysis.Matrix.L2OpNorm
 
 /-!
 # Verification of Estimator Regularity for Sample Means and (Cross-)Covariances
 
-Formalization of the estimator regularity proofs in Appendix A (`\label{sec:apdx-proofs}`,
-pp. 14–15) of Arne Bouillon, Toon Ingelaere, and Giovanni Samaey, *Single-ensemble multilevel
-Monte Carlo for discrete ensemble Kalman methods* (`arXiv:2405.10146v1`,
-`ms.tex`), proved under standard Lean axioms:
+Formalization of the estimator regularity proofs in Appendix A (`ms.tex`, pp. 14–15) of
+Arne Bouillon, Toon Ingelaere, and Giovanni Samaey, *Single-ensemble multilevel Monte Carlo
+for discrete ensemble Kalman methods* (`arXiv:2405.10146v2`, `ms.tex`), proved under standard
+Lean axioms:
 
 1. **Uniform local $L^p$-boundedness of admissible model families**: `IsLocallyBoundedFamily`,
    `IsHierarchyMember`, and `IsModelHierarchy.isLocallyBoundedFamily` (extracting uniform local
-   $L^p$ bounds across both $\{G_\ell\}_\ell$ and `G` from `\label{ass:frame:def:G}`).
+   $L^p$ bounds across both $\{G_\ell\}_\ell$ and `G` from Assumption 1, `ms.tex:219`).
 2. **Self-adjoint covariance carriers and $L^p$ bridges**: `selfAdjointCov` and
    `selfAdjointSampleCov` valued in `selfAdjoint (Matrix (Fin d) (Fin d) ℝ)` under
    `Matrix.Norms.L2Operator`, positive semidefiniteness, and `AEStronglyMeasurable`, `MemLp`,
@@ -58,16 +59,16 @@ Monte Carlo for discrete ensemble Kalman methods* (`arXiv:2405.10146v1`,
 ## Source correspondence
 
 Anchored to `ms.tex`, Appendix A:
-* `\label{ass:frame:def:G}`(ii) (uniform local $L^p$-boundedness across hierarchy and limit):
+* Assumption 1(ii) (`ms.tex:219`, uniform local $L^p$-boundedness across hierarchy and limit):
   `IsLocallyBoundedFamily`, `IsHierarchyMember`, `IsModelHierarchy.isLocallyBoundedFamily`.
-* `\label{rem:apdx-proofs:ipm:cov}` (symmetric positive-semidefinite covariance carriers):
+* Remark 5 (`ms.tex:540`, symmetric positive-semidefinite covariance carriers):
   `selfAdjointCov`, `selfAdjointSampleCov`, `posSemidef_selfAdjointCov`,
   `posSemidef_selfAdjointSampleCov`.
-* `\label{lmm:apdx-proofs:theta:E}` (verification of `\label{ass:frame:def:theta}` for
+* Lemma 6 (`ms.tex:527`, verification of Assumption 3 for
   $\mathbb{E}[\cdot]$ and $E(\cdot)$): `isEstimatorRegular_meanVec_state`,
   `isEstimatorRegular_meanVec_model`.
-* Unnamed covariance lemma in Appendix A (`ms.tex`, lines 533–538; verification of
-  `\label{ass:frame:def:theta}` for $\mathbb{C}[\cdot]$, $\mathbb{C}[g(\cdot)]$, and
+* Lemma 7 (`ms.tex:533–538`, verification of
+  Assumption 3 for $\mathbb{C}[\cdot]$, $\mathbb{C}[g(\cdot)]$, and
   $\mathbb{C}[\cdot, g(\cdot)]$): `isEstimatorRegular_cov_state`,
   `isEstimatorRegular_selfAdjointCov_state`, `isEstimatorRegular_cov_model`,
   `isEstimatorRegular_selfAdjointCov_model`, `isEstimatorRegular_crossCov_state_model`,

@@ -62,7 +62,7 @@ In `main.tex` (`arXiv:2404.13559`):
 
 ## Formalization Notes
 
-None in this module (the degree-`1` sharpness witness for `\label{thm:mu_exp_sum}` is formalized
+None in this module (the degree-`1` sharpness witness for Theorem 2.2 is formalized
 in `Papers/arxiv_2404_13559/Errata.lean`).
 -/
 

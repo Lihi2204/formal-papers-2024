@@ -9,20 +9,21 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2411_07496.MajorizationAndTrajectories
 public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Papers.arxiv_2411_07496.Defs
 
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
 import Mathlib.Analysis.InnerProductSpace.Calculus
+import Papers.arxiv_2411_07496.MajorizationAndTrajectories
 
 /-!
-# Initial Theoretical Analysis and Iterate Bounds for `FADMM` (`arXiv:2411.07496`)
+# Initial Theoretical Analysis and Iterate Bounds for `FADMM` (`arXiv:2411.07496v2`)
 
 First-order optimality conditions for the smoothed `y`-subproblem, dual difference control, uniform
 primal-dual iterate boundedness, two-sided bounds and positivity of the modified augmented
 numerator `U` and multiplier sequences `(λ^t, α^t)`, curvature modulus scaling, and genuine-carrier
 counterexamples for `ξ > 1` and `A = 0` in Ganzhao Yuan, *ADMM for Structured Fractional
-Minimization* (`arXiv:2411.07496`).
+Minimization* (`arXiv:2411.07496v2`).
 
 ## Main declarations
 
@@ -42,22 +43,21 @@ Minimization* (`arXiv:2411.07496`).
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2411.07496`):
-* `\label{lemma:zz}` (`main.tex:457, 1353-1375`): `lemma_zz`.
-* `\label{lemma:bound:dual}` (`main.tex:463, 1378-1402`): `lemma_bound_dual`.
-* `\label{lemma:bounded:xyz}` (`main.tex:469, 1404-1427`): `norm_z_le_dualBound`,
-  `lemma_bounded_xyz`.
-* `\label{lemma:positive}` and `main.tex:475, 486, 1430-1486`: `modAugNumReal_ge_vDown`,
+Read against `main.tex` (`arXiv:2411.07496v2`):
+* Lemma 5.3 (`main.tex:485, 1419–1443`): `lemma_zz`.
+* Lemma 5.4 (`main.tex:491, 1444–1469`): `lemma_bound_dual`.
+* Lemma 5.5 (`main.tex:497, 1470–1495`): `norm_z_le_dualBound`, `lemma_bounded_xyz`.
+* Lemma 5.6 (`main.tex:503–505, 1496–1553`): `modAugNumReal_ge_vDown`,
   `modAugNumReal_le_vUpGen`, `lemma_positive_paper`, `modAugNumReal_pos`, `modAugLagD_pos`.
-* `\label{lemma:beta:beta}` (`main.tex:491, 1488-1535`): `lemma_beta_beta_D`, `lemma_beta_beta_Q`.
+* Lemma 5.9 (`main.tex:519–533, 1559–1601`): `lemma_beta_beta_D`, `lemma_beta_beta_Q`.
 
 ## Formalization notes
 
-* `\label{lemma:positive}` (`main.tex:476, 1450`) states the upper-bound constant `v̄ = 24 z̄²`
-  using `β^t ≤ 2 β^{t-1}` (valid for `ξ ≤ 1`), whereas `\label{alg:main}` allows `ξ ∈ (0, ∞)`;
+* Lemma 5.6 (`main.tex:503–505, 1496–1553`) states the upper-bound constant `v̄ = 24 z̄²`
+  using `β^t ≤ 2 β^{t-1}` (valid for `ξ ≤ 1`), whereas Algorithm 1 allows `ξ ∈ (0, ∞)`;
   refuted at `ξ = 100` by `lemma_positive_vUpPaper_counterexample` and repaired for all `ξ > 0` by
   `modAugNumReal_le_vUpGen`.
-* `\label{lemma:beta:beta}`(c) (`main.tex:492, 1516`) asserts `∃ ℓ_ > 0, β^t ℓ_ ≤ ℓ(β^t)` without
+* Lemma 5.9(d) (`main.tex:519–533, 1559–1601`) asserts `∃ ℓ_ > 0, β^t ℓ_ ≤ ℓ(β^t)` without
   excluding `A = 0`; refuted at `A = 0` by `lemma_beta_beta_zero_op_counterexample` and proved for
   `A ≠ 0` (`ellLow A = ‖A‖ ^ 2 > 0`) in `lemma_beta_beta_D` and `lemma_beta_beta_Q`.
 See `Papers/arxiv_2411_07496/README.md` (`## Formalization Notes`).
@@ -537,7 +537,7 @@ theorem lemma_positive_paper {f : X → ℝ} {δ : X → EReal} {g : X → ℝ} 
   linarith [div_le_div_of_nonneg_right hv (penaltySeq_pos hβ₀ hsc.1.le p t).le]
 
 /-- Strict positivity `0 < modAugNumReal` for all `t : ℕ` under `IsLargeInitialPenalty`
-(`main.tex:486`). -/
+(`main.tex:503–505, 514`). -/
 theorem modAugNumReal_pos {f : X → ℝ} {δ : X → EReal} {g : X → ℝ} {A : X →L[ℝ] Y}
     {h : Y → ℝ} {d : X → ℝ} {C_h β₀ ξ θ p χ d_low d_up F_low F_up : ℝ}
     (hδ_bot : ∀ u : X, δ u ≠ ⊥) (hconv_h : ConvexOn ℝ Set.univ h) (hC : 0 ≤ C_h)
@@ -561,7 +561,7 @@ theorem modAugNumReal_pos {f : X → ℝ} {δ : X → EReal} {g : X → ℝ} {A 
     div_le_div_of_nonneg_left hv_nn hβ₀ (penaltySeq_ge_initial hβ₀.le hsc.1.le p t)]
 
 /-- Strict positivity `0 < modAugLagD` for all `t : ℕ` under `IsLargeInitialPenalty`
-(`main.tex:486`). -/
+(`main.tex:503–505, 514`). -/
 theorem modAugLagD_pos {f : X → ℝ} {δ : X → EReal} {g : X → ℝ} {A : X →L[ℝ] Y}
     {h : Y → ℝ} {d : X → ℝ} {C_h β₀ ξ θ p χ d_low d_up F_low F_up : ℝ}
     (hδ_bot : ∀ u : X, δ u ≠ ⊥) (hconv_h : ConvexOn ℝ Set.univ h) (hC : 0 ≤ C_h)
@@ -584,22 +584,22 @@ end LemmaPositive
 
 /-! ### Multiplier Bounds and Curvature Modulus Scaling -/
 
-/-- Uniform positive lower bound `λ_` on the Dinkelbach multiplier `λ^t` (`main.tex:1505`). -/
+/-- Uniform positive lower bound `λ_` on the Dinkelbach multiplier `λ^t` (`main.tex:1576`). -/
 def lamDown (β₀ χ z_up d_low d_up F_low : ℝ) : ℝ :=
   (F_low * d_low - vDown χ z_up / β₀) / d_up
 
 theorem lamDown_def (β₀ χ z_up d_low d_up F_low : ℝ) :
     lamDown β₀ χ z_up d_low d_up F_low = (F_low * d_low - vDown χ z_up / β₀) / d_up := by rfl
 
-/-- Uniform upper bound `λ̄` on the Dinkelbach multiplier `λ^t` (`main.tex:1505`). -/
+/-- Uniform upper bound `λ̄` on the Dinkelbach multiplier `λ^t` (`main.tex:1575`). -/
 def lamUp (β₀ ξ z_up d_low d_up F_up : ℝ) : ℝ :=
   (F_up * d_up + vUpGen ξ z_up / β₀) / d_low
 
 theorem lamUp_def (β₀ ξ z_up d_low d_up F_up : ℝ) :
     lamUp β₀ ξ z_up d_low d_up F_up = (F_up * d_up + vUpGen ξ z_up / β₀) / d_low := by rfl
 
-/-- Uniform positive lower bound `α_` on the quadratic-transform multiplier `α^t` (`main.tex:1511`).
--/
+/-- Uniform positive lower bound `α_` on the quadratic-transform multiplier `α^t`
+(`main.tex:1583`). -/
 def alphaDown {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
     [NormedAddCommGroup Y] [NormedSpace ℝ Y]
     (A : X →L[ℝ] Y) (y₀ : Y) (β₀ ξ z_up x_up d_low d_up F_up : ℝ) : ℝ :=
@@ -614,7 +614,7 @@ theorem alphaDown_def {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
         (F_up * d_up + 2 * z_up * (‖A‖ * x_up + ‖y₀‖) +
           (β₀ / 2) * (‖A‖ * x_up + ‖y₀‖) ^ 2) := by rfl
 
-/-- Uniform upper bound `ᾱ` on the quadratic-transform multiplier `α^t` (`main.tex:1511`). -/
+/-- Uniform upper bound `ᾱ` on the quadratic-transform multiplier `α^t` (`main.tex:1582`). -/
 def alphaUp (β₀ χ z_up d_low d_up F_low : ℝ) : ℝ :=
   Real.sqrt d_up / (F_low * d_low - vDown χ z_up / β₀)
 
@@ -622,15 +622,14 @@ theorem alphaUp_def (β₀ χ z_up d_low d_up F_low : ℝ) :
     alphaUp β₀ χ z_up d_low d_up F_low =
       Real.sqrt d_up / (F_low * d_low - vDown χ z_up / β₀) := by rfl
 
-/-- Lower curvature-scaling factor `ℓ_ = ‖A‖²` in `\label{lemma:beta:beta}`(c) (`main.tex:1519`). -/
+/-- Lower curvature-scaling factor `ℓ_ = ‖A‖²` in Lemma 5.9(d) (`main.tex:1589, 1595`). -/
 def ellLow {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
     [NormedAddCommGroup Y] [NormedSpace ℝ Y] (A : X →L[ℝ] Y) : ℝ := ‖A‖ ^ 2
 
 theorem ellLow_def {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
     [NormedAddCommGroup Y] [NormedSpace ℝ Y] (A : X →L[ℝ] Y) : ellLow A = ‖A‖ ^ 2 := by rfl
 
-/-- Upper curvature-scaling factor `ℓ̄` for `FADMM-D` in `\label{lemma:beta:beta}`(c)
-(`main.tex:1519`). -/
+/-- Upper curvature-scaling factor `ℓ̄` for `FADMM-D` in Lemma 5.9(d) (`main.tex:1590`). -/
 def ellUpD {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
     [NormedAddCommGroup Y] [NormedSpace ℝ Y]
     (A : X →L[ℝ] Y) (L_f W_d β₀ ξ z_up d_low d_up F_up : ℝ) : ℝ :=
@@ -642,8 +641,7 @@ theorem ellUpD_def {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
     ellUpD A L_f W_d β₀ ξ z_up d_low d_up F_up =
       L_f / β₀ + ‖A‖ ^ 2 + lamUp β₀ ξ z_up d_low d_up F_up * W_d / β₀ := by rfl
 
-/-- Upper curvature-scaling factor `ℓ̄` for `FADMM-Q` in `\label{lemma:beta:beta}`(c)
-(`main.tex:1525`). -/
+/-- Upper curvature-scaling factor `ℓ̄` for `FADMM-Q` in Lemma 5.9(d) (`main.tex:1596`). -/
 def ellUpQ {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
     [NormedAddCommGroup Y] [NormedSpace ℝ Y]
     (A : X →L[ℝ] Y) (y₀ : Y) (L_f W_d β₀ ξ z_up x_up d_low d_up F_up : ℝ) : ℝ :=
@@ -660,7 +658,7 @@ section LemmaBetaBeta
 variable {X Y : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X] [CompleteSpace X]
   [NormedAddCommGroup Y] [InnerProductSpace ℝ Y] [CompleteSpace Y]
 
-/-- Multiplier bounds and curvature scaling for `FADMM-D` (`\label{lemma:beta:beta}`(b, c)). -/
+/-- Multiplier bounds and curvature scaling for `FADMM-D` (Lemma 5.9(b, d)). -/
 theorem lemma_beta_beta_D {f : X → ℝ} {δ : X → EReal} {g : X → ℝ} {A : X →L[ℝ] Y}
     {h : Y → ℝ} {d : X → ℝ} {L_f W_d C_h β₀ ξ θ p χ d_low d_up F_low F_up : ℝ}
     (hδ_bot : ∀ u : X, δ u ≠ ⊥) (hL_f : 0 ≤ L_f) (hW_d : 0 ≤ W_d)
@@ -729,7 +727,7 @@ theorem lemma_beta_beta_D {f : X → ℝ} {δ : X → EReal} {g : X → ℝ} {A 
         _ ≤ _ := mul_le_mul_of_nonneg_right hβ_ge (by positivity)
     linarith
 
-/-- Multiplier bounds and curvature scaling for `FADMM-Q` (`\label{lemma:beta:beta}`(b, c)). -/
+/-- Multiplier bounds and curvature scaling for `FADMM-Q` (Lemma 5.9(c, d)). -/
 theorem lemma_beta_beta_Q {f : X → ℝ} {δ : X → EReal} {g : X → ℝ} {A : X →L[ℝ] Y}
     {h : Y → ℝ} {d : X → ℝ} {L_f W_d C_h x_up β₀ ξ θ p χ d_low d_up F_low F_up : ℝ}
     (hδ_bot : ∀ u : X, δ u ≠ ⊥) (hL_f : 0 ≤ L_f) (hW_d : 0 ≤ W_d)
@@ -852,7 +850,7 @@ theorem lemma_beta_beta_Q {f : X → ℝ} {δ : X → EReal} {g : X → ℝ} {A 
 
 end LemmaBetaBeta
 
-/-! ### Counterexamples (`\label{lemma:positive}` and `\label{lemma:beta:beta}`) -/
+/-! ### Counterexamples (Lemma 5.6 and Lemma 5.9(d)) -/
 
 private lemma counterexample_base_props
     (A : EuclideanSpace ℝ (Fin 1) →L[ℝ] EuclideanSpace ℝ (Fin 1))
@@ -918,7 +916,7 @@ private lemma counterexample_base_props
       dsimp only [d]; rw [inner_zero_left, add_zero]
       linarith [mul_nonneg (div_nonneg hW zero_le_two) (sq_nonneg ‖u - 0‖)]⟩
 
-/-- Counterexample for `\label{lemma:positive}` (`main.tex:476, 1450`): on
+/-- Counterexample for Lemma 5.6 (`main.tex:503–505, 1496–1553`): on
 `EuclideanSpace ℝ (Fin 1)` with `ξ = 100 > 1`, all standing assumptions hold yet at `t = 1` the
 stated constant `v̄ = 24 z̄²` fails strictly (`1 + 24 / 2020 < 141 / 40`). -/
 theorem lemma_positive_vUpPaper_counterexample :
@@ -1003,7 +1001,7 @@ theorem lemma_positive_vUpPaper_counterexample :
     norm_num [β₀, ξ]
   rw [hU₁, hzb, vUpPaper_def, penaltySeq_one]; norm_num [β₀, ξ]
 
-/-- Counterexample for `\label{lemma:beta:beta}`(c) (`main.tex:492, 1516`): when `A = 0`, all
+/-- Counterexample for Lemma 5.9(d) (`main.tex:519–533, 1559–1601`): when `A = 0`, all
 standing assumptions hold yet `curvModulusD` stays constant (`= 2`) while `penaltySeq → ∞`. -/
 theorem lemma_beta_beta_zero_op_counterexample :
     let E := EuclideanSpace ℝ (Fin 1)

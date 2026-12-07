@@ -1,9 +1,11 @@
 # Equivalence of Constacyclic Codes with Shift Constants of Different Orders (`arXiv:2403.04600v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Reza Dastbasteh, Farzad Padashnick, Pedro M. Crespo, Markus Grassl, and
 Javad Sharafi, *Equivalence of constacyclic codes with shift constants of different orders*
-([`arXiv:2403.04600v1`](https://arxiv.org/abs/2403.04600)), in `namespace Papers.arxiv_2403_04600`,
-exported via [`Papers/arxiv_2403_04600.lean`](Papers/arxiv_2403_04600/).
+([`arXiv:2403.04600v1`](https://arxiv.org/abs/2403.04600)), in `namespace Papers.arxiv_2403_04600`
+under [`Papers/arxiv_2403_04600/`](Papers/arxiv_2403_04600/).
 
 ## Source & Attribution
 
@@ -25,11 +27,16 @@ exported via [`Papers/arxiv_2403_04600.lean`](Papers/arxiv_2403_04600/).
 - **Section 5 minimum-distance hypotheses**: All algebraic statements in Section 5 (equivalence-graph
   reductions, explicit $q$-cyclotomic cosets and cardinalities, constacyclicity, exact dimensions,
   strict inclusions, intersections, splitting-field root existence, Hermitian duals, and dual
-  containment) are proved without extra assumptions. The code-parameter propagation theorems in
-  [`ExamplesA.lean`](Papers/arxiv_2403_04600/ExamplesA.lean) and [`ExamplesB.lean`](Papers/arxiv_2403_04600/ExamplesB.lean) take explicit
-  minimum-distance lower-bound hypotheses matching the Magma-computed base code distances reported
-  in `arXiv:2403.04600v1`, and derive every derived classical and binary quantum parameter in
-  Examples 5.1–5.6 and Tables 1–2 inside Lean.
+  containment) are proved without extra assumptions; in Example 5.6(1), the upper bound
+  `d(C^{⊥_H}) ≤ 28` (`d ∈ {26, 28}` for the `[111, 54, d]_4` Hermitian dual) is also proved
+  unconditionally via explicit weight-28 codeword certificates (`example_4_6_1_dual_minDist_le_28`).
+  The code-parameter propagation theorems in [`ExamplesA.lean`](Papers/arxiv_2403_04600/ExamplesA.lean)
+  and [`ExamplesB.lean`](Papers/arxiv_2403_04600/ExamplesB.lean) (retaining declaration prefixes
+  `example_4_1_*`–`example_4_6_*` for Examples 5.1–5.6) take explicit minimum-distance
+  lower-bound hypotheses matching the Magma-computed base code distances reported in
+  `arXiv:2403.04600v1` (which exceed algebraic bounds and required multi-day to 70-CPU-year
+  searches in Magma), and derive every derived classical and binary quantum parameter in Examples
+  5.1–5.6 and Tables 1–2 inside Lean.
 - **Unenumerated secondary codes and minor notation slip**: In Section 5, the source text notes
   in prose the existence of 56 additional classical codes (lines 793–797), further "trivially
   derived" codes (lines 906–908), and 90 additional binary quantum codes via secondary
@@ -59,7 +66,8 @@ exported via [`Papers/arxiv_2403_04600.lean`](Papers/arxiv_2403_04600/).
 | [`QuantumBridge.lean`](Papers/arxiv_2403_04600/QuantumBridge.lean) | Sec. 5, CRSS stabilizer bridge & Dastbasteh–Lisoněk Hermitian self-dual extension | `pauliSymplecticWeight_gf4SymplecticEquiv`, `symplecticPairing_gf4SymplecticEquiv`, `calderbank_quantum_code_of_hermitianDual_le`, `calderbank_quantum_code_of_isHermitianSelfDual`, `dastbasteh_lisonek_selfDual_extension` |
 | [`DefiningSets.lean`](Papers/arxiv_2403_04600/DefiningSets.lean) | Sec. 2 (Rem. 2.1), Sec. 5 defining-set generator/dimension, $\mathbb{F}_4$ DFT Hermitian duals | `cyclotomicCosetMod_eq_toFinset_of_cycle`, `exists_isPrimitiveRoot_pow_eq_unit`, `finrank_constacyclicCodeOfDefiningSet`, `constacyclicCodeOfDefiningSet_strictAnti`, `hermitianDual_constacyclicCodeOfDefiningSet`, `hermitianDual_lt_constacyclicCodeOfDefiningSet` |
 | [`ExamplesA.lean`](Papers/arxiv_2403_04600/ExamplesA.lean) | Sec. 5, Exs. 5.1–5.4, Table 1 (L921, L923–929, L931, L934–939), Table 2 (L1005) | `example_4_1_*`, `example_4_2_*`, `example_4_3_*`, `example_4_4_1_*`, `example_4_4_2_*` |
-| [`ExamplesB.lean`](Papers/arxiv_2403_04600/ExamplesB.lean) | Sec. 5, Exs. 5.5–5.6, Table 1 (L930, L932, L941–947), Table 2 (L1006–1008) | `example_4_5_1_*`, `example_4_5_2_*`, `example_4_5_3_*`, `example_4_6_1_*`, `example_4_6_2_*` |
+| [`F4PolyWitness.lean`](Papers/arxiv_2403_04600/F4PolyWitness.lean) | Sec. 5, Ex. 5.6(1) explicit $\mathbb{F}_4$ weight-28 codeword certificates | `e461_dual_minDist_le_28_of_dual_eq` |
+| [`ExamplesB.lean`](Papers/arxiv_2403_04600/ExamplesB.lean) | Sec. 5, Exs. 5.5–5.6, Table 1 (L930, L932, L941–947), Table 2 (L1006–1008) | `example_4_5_1_*`, `example_4_5_2_*`, `example_4_5_3_*`, `example_4_6_1_*`, `example_4_6_1_dual_minDist_le_28`, `example_4_6_2_*` |
 
 ## Formalization Notes
 

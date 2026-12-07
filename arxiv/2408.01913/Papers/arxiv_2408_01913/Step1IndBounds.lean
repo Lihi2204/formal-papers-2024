@@ -8,7 +8,7 @@ public import Papers.arxiv_2408_01913.Step1IndPack
 Proves the `(s - 1)`-good and `s`-good finite-volume Green's function bounds, complex-phase
 stability estimates, collar separation bounds, and single-block / two-block direct-sum Schur
 perturbation estimates `< δ_s^5` required for the inductive Step 1 (`s → s + 1`, `s ≥ 1`) in
-`arXiv:2408.01913v1` (`ShiWen-manuscript.tex`, Section 4.3 Step 1, lines 1621–2292).
+`arXiv:2408.01913v2` (`ShiWen-manuscript.tex`, Section 4.3 Step 1, lines 1621–2292).
 
 ## Main declarations
 

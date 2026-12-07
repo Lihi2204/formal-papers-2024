@@ -28,15 +28,15 @@ of conjecture axioms.
 
 - `isZeroFreeRectDirichlet`: zero-free rectangle $(\sigma_0, 1] \times [t - Y - 2, t + Y + 2]$ for
   $L(s, \chi)$ when $\chi \neq 1$ and $\sigma_0 \ge 1 / 2$.
-- `card_largeLogDerivFinset_ge`: **Theorem 1.4 (`\label{thm4}`, Dirichlet-GRH headline)** —
+- `card_largeLogDerivFinset_ge`: **Theorem 1.4 (Dirichlet-GRH headline)** —
   for every `A > 0`, `x > 0`, and `ε > 0`, for all sufficiently large primes `q`,
   `((largeLogDerivFinset A q x).card : ℝ) ≥ (q : ℝ) ^ (1 - exp (-x) - ε)`.
 
 ## Source correspondence
 
 - `PNMLB.tex` (`arXiv:2404.17250v1`):
-  - Theorem 1.4 (`\label{thm4}`, lines 214–220: `"Assuming GRH."`) and Section 6
-    (`\label{proofthm4}`, line 649: `"Assuming GRH, we can neglect the contribution from ..."`).
+  - Theorem 1.4 (lines 214–220: `"Assuming GRH."`) and Section 6
+    (line 649: `"Assuming GRH, we can neglect the contribution from ..."`).
 
 ## Formalization Notes
 
@@ -64,7 +64,7 @@ theorem isZeroFreeRectDirichlet {q : ℕ} [NeZero q] {χ : DirichletCharacter �
   isZeroFreeRectDirichlet_of_riemannHypothesis
     (PaperLib.DirichletCharacter.riemannHypothesis χ) hχ hσ₀ t Y
 
-/-- **Theorem 1.4 (`\label{thm4}`, Dirichlet-GRH headline)**: for every `A > 0`, `x > 0`, and
+/-- **Theorem 1.4 (Dirichlet-GRH headline)**: for every `A > 0`, `x > 0`, and
 `ε > 0`, for all sufficiently large primes `q`,
 `((largeLogDerivFinset A q x).card : ℝ) ≥ (q : ℝ) ^ (1 - exp (-x) - ε)`.
 

@@ -14,28 +14,29 @@ module
 public import Papers.arxiv_2412_01414.ParamSubst
 
 /-!
-# Tennant's T-Theory of Term-Forming Operators (`GT_NFFOLI`, `GT_CFOLI`, `LA`, `HA`)
+# Tennant's T-Theory of Term-Forming Operators (`GTNFFOLI`, `GTCFOLI`, `LA`, `HA`)
 
 Formalization of Section 3.2 of Andrzej Indrzejczak, *"Towards Proof-Theoretic Formulation of
 the General Theory of Term-Forming Operators"* (`arXiv:2412.01414`, lines 554–848):
 
-- Sequent calculi `GT_NFFOLI R`, `GT_CFOLI R`, and `GT_CFOLI_pure R`, plus their parameter
+- Sequent calculi `GTNFFOLI R`, `GTCFOLI R`, and `GTCFOLIPure R`, plus their parameter
   substitution closure (`ParamSubstClosed`).
 - Equivalence of Tennant's elimination rules `(⇒τE1–3)` and left rules `(τ⇒1–3)` in
-  `GT_NFFOLI R` (`freeElim_iff_freeLeft`).
-- Lambert's Axiom `LA` (`∀y (y = τx φ(x) ↔ ∀x (φ(x) ↔ x R y))`), cut-free in `GT_NFFOLI R` and
-  `GT_CFOLI R`; Hintikka's Axiom `HA` (`t = τx φ(x) ↔ ∀x (φ(x) ↔ x R t)`), cut-free in
-  `GT_CFOLI R`; and full provability equivalence of `GT_CFOLI R` with `GCI + HA` and `GCI + LA`.
-- Cut-free derivability of `EXT`, `AV`, and the converse of `EXT` in `GT_CFOLI R` and
-  (conditional on `E(τx φ(x))`) in `GT_NFFOLI R`.
-- Fixed-point collapse `∀x (φ(x) ↔ x R τx φ(x))` in `GT_CFOLI R`, yielding classical inconsistency
+  `GTNFFOLI R` (`freeElim_iff_freeLeft`).
+- Lambert's Axiom `LA` (`∀y (y = τx φ(x) ↔ ∀x (φ(x) ↔ x R y))`), cut-free in `GTNFFOLI R` and
+  `GTCFOLI R`; Hintikka's Axiom `HA` (`t = τx φ(x) ↔ ∀x (φ(x) ↔ x R t)`), cut-free in
+  `GTCFOLI R`; and full provability equivalence of `GTCFOLI R` with `GCI + HA` and `GCI + LA`.
+- Cut-free derivability of `EXT` and `AV` in `GTCFOLI R` and (conditional on `E(τx φ(x))`) in
+  `GTNFFOLI R`, plus unconditional cut-free derivability of the converse of `EXT` in both
+  `GTCFOLI R` and `GTNFFOLI R`.
+- Fixed-point collapse `∀x (φ(x) ↔ x R τx φ(x))` in `GTCFOLI R`, yielding classical inconsistency
   (`⟨0, 0⟩`) for `R = (=)` (iota contradiction) and `R = (∈)` (unrestricted comprehension and
   Russell's paradox).
 
 ## Main declarations
 
-- `IsTennantRel`, `isTennantRel_eq`, `isTennantRel_pred2`, `GT_NFFOLI`, `GT_CFOLI`,
-  `GT_CFOLI_pure`, `paramSubstClosed_gt_nffoli`, `paramSubstClosed_gt_cfoli`,
+- `IsTennantRel`, `isTennantRel_eq`, `isTennantRel_pred2`, `GTNFFOLI`, `GTCFOLI`,
+  `GTCFOLIPure`, `paramSubstClosed_gt_nffoli`, `paramSubstClosed_gt_cfoli`,
   `paramSubstClosed_gt_cfoli_pure`
 - `IsFreeVariantDeriv`, `IsFreeElimDeriv`, `IsFreeLeftDeriv`, `freeL1_of_freeE1`,
   `freeL2_of_freeE2`, `freeL3_of_freeE3`, `freeE1_of_freeL1`, `freeE2_of_freeL2`,
@@ -59,9 +60,12 @@ the General Theory of Term-Forming Operators"* (`arXiv:2412.01414`, lines 554–
 
 - In `main.tex` lines 583 and 646, the side condition of `(⇒τ)` omits `a ∉ params(t)`; repaired in
   `TFODeriv.tennantFreeR` and `TFODeriv.tennantClassR` (see `README.md#formalization-notes`).
+- In `main.tex` line 746, `EXT` and `AV` in `GTNFFOLI` require `E(τx φ(x))`
+  (`TTheoryCounterexamples`, `not_gt_nffoli_proves_unconditional_ext`,
+  `not_gt_nffoli_proves_unconditional_av`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2412_01414
 
@@ -209,15 +213,16 @@ private theorem map_classical_deriv {spec₁ spec₂ : CalcSpec P ar}
       Proves spec₂ ⟨instBVarFormula x (.param b) φ ::ₘ Γ, Δ⟩ →
       Proves spec₂ ⟨.eq t (.tfo x φ) ::ₘ Γ, Δ⟩)
     (hno : spec₁.freeLogic = false ∧ spec₁.strictPred = false ∧ spec₁.hasRefPrime = false ∧
-      spec₁.hasRefN = false ∧ spec₁.has1LL = false ∧ spec₁.hasExt = false ∧
-      spec₁.hasAV = false ∧ spec₁.hasExtAV = false ∧ spec₁.hasWitnessParam = false ∧
-      spec₁.freeTennantRel = none ∧ spec₁.hasQuineEq = false ∧ spec₁.hasNFAbs = false ∧
-      spec₁.has3LL = false ∧ spec₁.hasNFTennant = false ∧ spec₁.has2LLPrime = false ∧
-      spec₁.has3LLPrime = false ∧ spec₁.has2LLDoublePrime = false ∧ spec₁.hasTr = false ∧
-      spec₁.hasE = false ∧ spec₁.has3LLPrimeRestricted = false)
+      spec₁.hasRefN = false ∧ spec₁.has1LL = false ∧ spec₁.has2LLRestricted = false ∧
+      spec₁.hasExt = false ∧ spec₁.hasAV = false ∧ spec₁.hasExtAV = false ∧
+      spec₁.hasWitnessParam = false ∧ spec₁.freeTennantRel = none ∧
+      spec₁.hasQuineEq = false ∧ spec₁.hasNFAbs = false ∧ spec₁.has3LL = false ∧
+      spec₁.hasNFTennant = false ∧ spec₁.has2LLPrime = false ∧ spec₁.has3LLPrime = false ∧
+      spec₁.has2LLDoublePrime = false ∧ spec₁.hasTr = false ∧ spec₁.hasE = false ∧
+      spec₁.has3LLPrimeRestricted = false)
     {s : Sequent P ar} (d : TFODeriv spec₁ s) : Proves spec₂ s := by
   rcases hno with ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17,
-    h18, h19, h20⟩
+    h18, h19, h20, h21⟩
   induction d with
   | ax φ Γ Δ => exact ⟨.ax φ Γ Δ⟩
   | extraAx hs => exact hax hs
@@ -248,14 +253,14 @@ private theorem map_classical_deriv {spec₁ spec₂ : CalcSpec P ar}
   | tennantClassR hr _ _ _ ht hf _ _ ih₁ ih₂ => exact htenR hr ht hf ih₁ ih₂
   | tennantClassL1 hr _ _ _ ht _ _ ih₁ ih₂ => exact htenL1 hr ht ih₁ ih₂
   | tennantClassL2 hr _ _ _ ht _ _ ih₁ ih₂ => exact htenL2 hr ht ih₁ ih₂
-  | oneLL h | allLF h | allRF h | exLF h | exRF h | strict h | refPrime h | refN h | ext h
-  | av h | extAV h | witnessParam h | tennantFreeR h | tennantFreeE1 h | tennantFreeE2 h
-  | tennantFreeE3 h | tennantFreeL1 h | tennantFreeL2 h | tennantFreeL3 h | quineEqR _ h
-  | quineEqL _ h | nfAbsL _ h | nfAbsR _ h | threeLL _ h | nfTennantR _ h | nfTennantL1 _ h
-  | nfTennantL2 _ h | twoLLPrime _ h | threeLLPrime h | twoLLDoublePrime _ h | trRule h
-  | eRule h | threeLLPrimeRestricted h _ _ _ _ _ _ _ _ _ _ _ _ _ =>
+  | twoLLRestricted h | oneLL h | allLF h | allRF h | exLF h | exRF h | strict h | refPrime h
+  | refN h | ext h | av h | extAV h | witnessParam h | tennantFreeR h | tennantFreeE1 h
+  | tennantFreeE2 h | tennantFreeE3 h | tennantFreeL1 h | tennantFreeL2 h | tennantFreeL3 h
+  | quineEqR _ h | quineEqL _ h | nfAbsL _ h | nfAbsR _ h | threeLL _ h | nfTennantR _ h
+  | nfTennantL1 _ h | nfTennantL2 _ h | twoLLPrime _ h | threeLLPrime h | twoLLDoublePrime _ h
+  | trRule h | eRule h | threeLLPrimeRestricted h _ _ _ _ _ _ _ _ _ _ _ _ _ =>
     simp only [h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18,
-      h19, h20] at h
+      h19, h20, h21] at h
     cases h
 
 /-! ### Binary Relation Templates and T-Theory Sequent Calculi -/
@@ -312,36 +317,37 @@ private theorem isTennantRel_not_mem_params
   intro h; have := hR.params_subset s₁ s₂ h; simp only [Finset.mem_union] at this
   exact this.elim ha₁ ha₂
 
-/-- Negative free T-theory sequent calculus `GT_NFFOLI R`, extending `GNFI` with Tennant's
+/-- Negative free T-theory sequent calculus `GTNFFOLI R`, extending `GNFI` with Tennant's
 rules `(⇒τ)`, `(⇒τE1)`, `(⇒τE2)`, `(⇒τE3)`, `(τ⇒1)`, `(τ⇒2)`, `(τ⇒3)`. -/
-def GT_NFFOLI (R : TFOTerm P ar → TFOTerm P ar → TFOFormula P ar) : CalcSpec P ar :=
+@[expose]
+def GTNFFOLI (R : TFOTerm P ar → TFOTerm P ar → TFOFormula P ar) : CalcSpec P ar :=
   { GNFI with freeTennantRel := some R }
 
-/-- Classical T-theory sequent calculus `GT_CFOLI R`, extending `GCI` with Tennant's rules
+/-- Classical T-theory sequent calculus `GTCFOLI R`, extending `GCI` with Tennant's rules
 `(⇒τ)`, `(τ⇒)_1`, `(τ⇒)_2`. -/
-def GT_CFOLI (R : TFOTerm P ar → TFOTerm P ar → TFOFormula P ar) : CalcSpec P ar :=
+def GTCFOLI (R : TFOTerm P ar → TFOTerm P ar → TFOFormula P ar) : CalcSpec P ar :=
   { GCI with classicalTennantRel := some R }
 
-/-- Pure classical T-theory sequent calculus `GT_CFOLI_pure R`, extending `GPCI` with Tennant's
+/-- Pure classical T-theory sequent calculus `GTCFOLIPure R`, extending `GPCI` with Tennant's
 rules `(⇒τ)`, `(τ⇒)_1`, `(τ⇒)_2`. -/
-def GT_CFOLI_pure (R : TFOTerm P ar → TFOTerm P ar → TFOFormula P ar) : CalcSpec P ar :=
+def GTCFOLIPure (R : TFOTerm P ar → TFOTerm P ar → TFOFormula P ar) : CalcSpec P ar :=
   { GPCI with classicalTennantRel := some R }
 
 private theorem proves_of_withoutCut_gt_cfoli
     {R : TFOTerm P ar → TFOTerm P ar → TFOFormula P ar} {s : Sequent P ar}
-    (h : CutFreeProves (GT_CFOLI R) s) : Proves (GT_CFOLI R) s :=
+    (h : CutFreeProves (GTCFOLI R) s) : Proves (GTCFOLI R) s :=
   let ⟨d⟩ := h
-  map_classical_deriv (spec₁ := (GT_CFOLI R).withoutCut) (spec₂ := GT_CFOLI R)
+  map_classical_deriv (spec₁ := (GTCFOLI R).withoutCut) (spec₂ := GTCFOLI R)
     (fun h ↦ nomatch h) rfl rfl rfl (fun hs ↦ ⟨.extraAx hs⟩)
     (fun hc ↦ nomatch hc)
     (fun hr ht hf ⟨d₁⟩ ⟨d₂⟩ ↦
-      (⟨.tennantClassR (spec := GT_CFOLI R) hr _ _ _ ht hf d₁ d₂⟩ : Proves (GT_CFOLI R) _))
+      (⟨.tennantClassR (spec := GTCFOLI R) hr _ _ _ ht hf d₁ d₂⟩ : Proves (GTCFOLI R) _))
     (fun hr ht ⟨d₁⟩ ⟨d₂⟩ ↦
-      (⟨.tennantClassL1 (spec := GT_CFOLI R) hr _ _ _ ht d₁ d₂⟩ : Proves (GT_CFOLI R) _))
+      (⟨.tennantClassL1 (spec := GTCFOLI R) hr _ _ _ ht d₁ d₂⟩ : Proves (GTCFOLI R) _))
     (fun hr ht ⟨d₁⟩ ⟨d₂⟩ ↦
-      (⟨.tennantClassL2 (spec := GT_CFOLI R) hr _ _ _ ht d₁ d₂⟩ : Proves (GT_CFOLI R) _))
+      (⟨.tennantClassL2 (spec := GTCFOLI R) hr _ _ _ ht d₁ d₂⟩ : Proves (GTCFOLI R) _))
     ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl,
-      rfl, rfl⟩ d
+      rfl, rfl, rfl⟩ d
 
 private theorem proves_of_gci_withAxioms {A : Set (Sequent P ar)} {spec₂ : CalcSpec P ar}
     (hcut : spec₂.allowCut = true) (hpure : spec₂.pureQuant = true → False)
@@ -355,46 +361,46 @@ private theorem proves_of_gci_withAxioms {A : Set (Sequent P ar)} {spec₂ : Cal
     (fun _ {_ _ _ _ _} ⟨d₁⟩ ⟨d₂⟩ ↦ ⟨.cut hcut d₁ d₂⟩)
     (fun hr ↦ nomatch hr) (fun hr ↦ nomatch hr) (fun hr ↦ nomatch hr)
     ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl,
-      rfl, rfl⟩ d
+      rfl, rfl, rfl⟩ d
 
-/-- Parameter-renaming closure of `GT_NFFOLI R` whenever `R` is substitution-equivariant. -/
+/-- Parameter-renaming closure of `GTNFFOLI R` whenever `R` is substitution-equivariant. -/
 theorem paramSubstClosed_gt_nffoli
     {R : TFOTerm P ar → TFOTerm P ar → TFOFormula P ar} (hR : IsTennantRel R) :
-    ParamSubstClosed (GT_NFFOLI R) where
+    ParamSubstClosed (GTNFFOLI R) where
   extraAxioms_closed hs := False.elim hs
   isStratified_closed h := False.elim h
   tennantRel_closed hrel b₁ b₂ s t := by
     rcases hrel with h | h; · cases h; exact hR.substParam b₁ b₂ s t
     · nomatch h
 
-/-- Parameter-renaming closure of `GT_CFOLI R` whenever `R` is substitution-equivariant. -/
+/-- Parameter-renaming closure of `GTCFOLI R` whenever `R` is substitution-equivariant. -/
 theorem paramSubstClosed_gt_cfoli
     {R : TFOTerm P ar → TFOTerm P ar → TFOFormula P ar} (hR : IsTennantRel R) :
-    ParamSubstClosed (GT_CFOLI R) where
+    ParamSubstClosed (GTCFOLI R) where
   extraAxioms_closed hs := False.elim hs
   isStratified_closed h := False.elim h
   tennantRel_closed hrel b₁ b₂ s t := by
     rcases hrel with h | h; · nomatch h
     · cases h; exact hR.substParam b₁ b₂ s t
 
-/-- Parameter-renaming closure of `GT_CFOLI_pure R` whenever `R` is substitution-equivariant. -/
+/-- Parameter-renaming closure of `GTCFOLIPure R` whenever `R` is substitution-equivariant. -/
 theorem paramSubstClosed_gt_cfoli_pure
     {R : TFOTerm P ar → TFOTerm P ar → TFOFormula P ar} (hR : IsTennantRel R) :
-    ParamSubstClosed (GT_CFOLI_pure R) where
+    ParamSubstClosed (GTCFOLIPure R) where
   extraAxioms_closed hs := False.elim hs
   isStratified_closed h := False.elim h
   tennantRel_closed hrel b₁ b₂ s t := by
     rcases hrel with h | h; · nomatch h
     · cases h; exact hR.substParam b₁ b₂ s t
 
-/-! ### Equivalence of `(⇒τE1–3)` and `(τ⇒1–3)` in `GT_NFFOLI R` -/
+/-! ### Equivalence of `(⇒τE1–3)` and `(τ⇒1–3)` in `GTNFFOLI R` -/
 
-/-- Parameterized predicate selecting derivations in `GT_NFFOLI R` that use at most the
+/-- Parameterized predicate selecting derivations in `GTNFFOLI R` that use at most the
 elimination rules `(⇒τE1–3)` (when `allowElim = true`) and/or left rules `(τ⇒1–3)`
 (when `allowLeft = true`). -/
 def IsFreeVariantDeriv (allowElim allowLeft : Bool)
     {R : TFOTerm P ar → TFOTerm P ar → TFOFormula P ar}
-    {s : Sequent P ar} : TFODeriv (GT_NFFOLI R) s → Prop
+    {s : Sequent P ar} : TFODeriv (GTNFFOLI R) s → Prop
   | .ax _ _ _ | .extraAx _ => True
   | .weakL _ d | .weakR _ d | .contrL _ d | .contrR _ d
   | .negL d | .negR d | .andL d | .orR d | .impR d
@@ -427,48 +433,48 @@ def IsFreeVariantDeriv (allowElim allowLeft : Bool)
         IsFreeVariantDeriv allowElim allowLeft d₂
   | _ => False
 
-/-- Predicate holding when a derivation in `GT_NFFOLI R` uses only Tennant's right-elimination
+/-- Predicate holding when a derivation in `GTNFFOLI R` uses only Tennant's right-elimination
 rules `(⇒τE1)`, `(⇒τE2)`, `(⇒τE3)` (without `(τ⇒1)`, `(τ⇒2)`, `(τ⇒3)`). -/
 def IsFreeElimDeriv {R : TFOTerm P ar → TFOTerm P ar → TFOFormula P ar}
-    {s : Sequent P ar} (d : TFODeriv (GT_NFFOLI R) s) : Prop :=
+    {s : Sequent P ar} (d : TFODeriv (GTNFFOLI R) s) : Prop :=
   IsFreeVariantDeriv true false d
 
-/-- Predicate holding when a derivation in `GT_NFFOLI R` uses only Tennant's left introduction
+/-- Predicate holding when a derivation in `GTNFFOLI R` uses only Tennant's left introduction
 rules `(τ⇒1)`, `(τ⇒2)`, `(τ⇒3)` (without `(⇒τE1)`, `(⇒τE2)`, `(⇒τE3)`). -/
 def IsFreeLeftDeriv {R : TFOTerm P ar → TFOTerm P ar → TFOFormula P ar}
-    {s : Sequent P ar} (d : TFODeriv (GT_NFFOLI R) s) : Prop :=
+    {s : Sequent P ar} (d : TFODeriv (GTNFFOLI R) s) : Prop :=
   IsFreeVariantDeriv false true d
 
 private theorem isFreeVariantDeriv_castAnt {e l : Bool}
     {R : TFOTerm P ar → TFOTerm P ar → TFOFormula P ar}
     {Γ₁ Γ₂ Δ : Multiset (TFOFormula P ar)} {h : Γ₁ = Γ₂}
-    {d : TFODeriv (GT_NFFOLI R) ⟨Γ₁, Δ⟩} (hd : IsFreeVariantDeriv e l d) :
+    {d : TFODeriv (GTNFFOLI R) ⟨Γ₁, Δ⟩} (hd : IsFreeVariantDeriv e l d) :
     IsFreeVariantDeriv e l (d.castAnt h) := by
   subst h; exact hd
 
 private theorem isFreeVariantDeriv_castSuc {e l : Bool}
     {R : TFOTerm P ar → TFOTerm P ar → TFOFormula P ar}
     {Γ Δ₁ Δ₂ : Multiset (TFOFormula P ar)} {h : Δ₁ = Δ₂}
-    {d : TFODeriv (GT_NFFOLI R) ⟨Γ, Δ₁⟩} (hd : IsFreeVariantDeriv e l d) :
+    {d : TFODeriv (GTNFFOLI R) ⟨Γ, Δ₁⟩} (hd : IsFreeVariantDeriv e l d) :
     IsFreeVariantDeriv e l (d.castSuc h) := by
   subst h; exact hd
 
 private theorem isFreeVariantDeriv_contrL {e l : Bool}
     {R : TFOTerm P ar → TFOTerm P ar → TFOFormula P ar}
     {φ : TFOFormula P ar} {Γ Δ : Multiset (TFOFormula P ar)}
-    (d : TFODeriv (GT_NFFOLI R) ⟨φ ::ₘ φ ::ₘ Γ, Δ⟩) (hd : IsFreeVariantDeriv e l d) :
+    (d : TFODeriv (GTNFFOLI R) ⟨φ ::ₘ φ ::ₘ Γ, Δ⟩) (hd : IsFreeVariantDeriv e l d) :
     IsFreeVariantDeriv e l (.contrL φ d) := hd
 
 private theorem isFreeVariantDeriv_contrR {e l : Bool}
     {R : TFOTerm P ar → TFOTerm P ar → TFOFormula P ar}
     {φ : TFOFormula P ar} {Γ Δ : Multiset (TFOFormula P ar)}
-    (d : TFODeriv (GT_NFFOLI R) ⟨Γ, φ ::ₘ φ ::ₘ Δ⟩) (hd : IsFreeVariantDeriv e l d) :
+    (d : TFODeriv (GTNFFOLI R) ⟨Γ, φ ::ₘ φ ::ₘ Δ⟩) (hd : IsFreeVariantDeriv e l d) :
     IsFreeVariantDeriv e l (.contrR φ d) := hd
 
 private theorem isFreeVariantDeriv_contrLList {e l : Bool}
     {R : TFOTerm P ar → TFOTerm P ar → TFOFormula P ar} :
     ∀ (xs : List (TFOFormula P ar)) {Γ Δ : Multiset (TFOFormula P ar)}
-      (d : TFODeriv (GT_NFFOLI R)
+      (d : TFODeriv (GTNFFOLI R)
         ⟨(xs : Multiset (TFOFormula P ar)) + (xs : Multiset (TFOFormula P ar)) + Γ, Δ⟩),
       IsFreeVariantDeriv e l d → IsFreeVariantDeriv e l (contrLList xs d)
   | [], _, _, _, hd => by simp only [contrLList]; exact hd
@@ -482,7 +488,7 @@ private theorem isFreeVariantDeriv_contrLList {e l : Bool}
 private theorem isFreeVariantDeriv_contrRList {e l : Bool}
     {R : TFOTerm P ar → TFOTerm P ar → TFOFormula P ar} :
     ∀ (xs : List (TFOFormula P ar)) {Γ Δ : Multiset (TFOFormula P ar)}
-      (d : TFODeriv (GT_NFFOLI R)
+      (d : TFODeriv (GTNFFOLI R)
         ⟨Γ, (xs : Multiset (TFOFormula P ar)) + (xs : Multiset (TFOFormula P ar)) + Δ⟩),
       IsFreeVariantDeriv e l d → IsFreeVariantDeriv e l (contrRList xs d)
   | [], _, _, _, hd => by simp only [contrRList]; exact hd
@@ -496,7 +502,7 @@ private theorem isFreeVariantDeriv_contrRList {e l : Bool}
 private theorem isFreeVariantDeriv_contrLMultiset {e l : Bool}
     {R : TFOTerm P ar → TFOTerm P ar → TFOFormula P ar}
     (Ψ Γ Δ : Multiset (TFOFormula P ar))
-    {d : TFODeriv (GT_NFFOLI R) ⟨Ψ + Ψ + Γ, Δ⟩}
+    {d : TFODeriv (GTNFFOLI R) ⟨Ψ + Ψ + Γ, Δ⟩}
     (hd : IsFreeVariantDeriv e l d) : IsFreeVariantDeriv e l (contrLMultiset Ψ Γ Δ d) :=
   isFreeVariantDeriv_castAnt
     (isFreeVariantDeriv_contrLList Ψ.toList _ (isFreeVariantDeriv_castAnt hd))
@@ -504,7 +510,7 @@ private theorem isFreeVariantDeriv_contrLMultiset {e l : Bool}
 private theorem isFreeVariantDeriv_contrRMultiset {e l : Bool}
     {R : TFOTerm P ar → TFOTerm P ar → TFOFormula P ar}
     (Ψ Γ Δ : Multiset (TFOFormula P ar))
-    {d : TFODeriv (GT_NFFOLI R) ⟨Γ, Ψ + Ψ + Δ⟩}
+    {d : TFODeriv (GTNFFOLI R) ⟨Γ, Ψ + Ψ + Δ⟩}
     (hd : IsFreeVariantDeriv e l d) : IsFreeVariantDeriv e l (contrRMultiset Ψ Γ Δ d) :=
   isFreeVariantDeriv_castSuc
     (isFreeVariantDeriv_contrRList Ψ.toList _ (isFreeVariantDeriv_castSuc hd))
@@ -512,8 +518,8 @@ private theorem isFreeVariantDeriv_contrRMultiset {e l : Bool}
 private theorem isFreeVariantDeriv_cutSameCtx {e l : Bool}
     {R : TFOTerm P ar → TFOTerm P ar → TFOFormula P ar}
     {φ : TFOFormula P ar} {Γ Δ : Multiset (TFOFormula P ar)}
-    {d₁ : TFODeriv (GT_NFFOLI R) ⟨Γ, φ ::ₘ Δ⟩}
-    {d₂ : TFODeriv (GT_NFFOLI R) ⟨φ ::ₘ Γ, Δ⟩}
+    {d₁ : TFODeriv (GTNFFOLI R) ⟨Γ, φ ::ₘ Δ⟩}
+    {d₂ : TFODeriv (GTNFFOLI R) ⟨φ ::ₘ Γ, Δ⟩}
     (hd₁ : IsFreeVariantDeriv e l d₁) (hd₂ : IsFreeVariantDeriv e l d₂) :
     IsFreeVariantDeriv e l (cutSameCtx rfl d₁ d₂) := by
   unfold cutSameCtx
@@ -524,105 +530,105 @@ private theorem isFreeVariantDeriv_cutSameCtx {e l : Bool}
         (isFreeVariantDeriv_contrRMultiset _ _ _
           (isFreeVariantDeriv_castSuc (isFreeVariantDeriv_castAnt hcut)))))
 
-/-- Deriving Tennant's left rule `(τ⇒1)` in `GT_NFFOLI R` from `(⇒τE1)`. -/
+/-- Deriving Tennant's left rule `(τ⇒1)` in `GTNFFOLI R` from `(⇒τE1)`. -/
 theorem freeL1_of_freeE1 {R : TFOTerm P ar → TFOTerm P ar → TFOFormula P ar}
     (x b : ℕ) (t : TFOTerm P ar) (ht : LocallyClosedTerm t)
     {φ : TFOFormula P ar} {Γ Δ : Multiset (TFOFormula P ar)}
-    (d₁ : TFODeriv (GT_NFFOLI R) ⟨Γ, existsTerm (.param b) ::ₘ Δ⟩)
-    (d₂ : TFODeriv (GT_NFFOLI R) ⟨Γ, instBVarFormula x (.param b) φ ::ₘ Δ⟩)
-    (d₃ : TFODeriv (GT_NFFOLI R) ⟨R (.param b) t ::ₘ Γ, Δ⟩)
+    (d₁ : TFODeriv (GTNFFOLI R) ⟨Γ, existsTerm (.param b) ::ₘ Δ⟩)
+    (d₂ : TFODeriv (GTNFFOLI R) ⟨Γ, instBVarFormula x (.param b) φ ::ₘ Δ⟩)
+    (d₃ : TFODeriv (GTNFFOLI R) ⟨R (.param b) t ::ₘ Γ, Δ⟩)
     (hd₁ : IsFreeElimDeriv d₁) (hd₂ : IsFreeElimDeriv d₂) (hd₃ : IsFreeElimDeriv d₃) :
-    ∃ d : TFODeriv (GT_NFFOLI R) ⟨.eq t (.tfo x φ) ::ₘ Γ, Δ⟩, IsFreeElimDeriv d := by
+    ∃ d : TFODeriv (GTNFFOLI R) ⟨.eq t (.tfo x φ) ::ₘ Γ, Δ⟩, IsFreeElimDeriv d := by
   let eqTerm := TFOFormula.eq t (.tfo x φ)
-  let he1 : TFODeriv (GT_NFFOLI R) ⟨eqTerm ::ₘ Γ, R (.param b) t ::ₘ Δ⟩ :=
+  let he1 : TFODeriv (GTNFFOLI R) ⟨eqTerm ::ₘ Γ, R (.param b) t ::ₘ Δ⟩ :=
     .tennantFreeE1 rfl x b t ht (.weakL eqTerm d₁) (.weakL eqTerm d₂) (.ax eqTerm Γ Δ)
-  let dw3 : TFODeriv (GT_NFFOLI R) ⟨R (.param b) t ::ₘ eqTerm ::ₘ Γ, Δ⟩ :=
+  let dw3 : TFODeriv (GTNFFOLI R) ⟨R (.param b) t ::ₘ eqTerm ::ₘ Γ, Δ⟩ :=
     castAntAC (.weakL eqTerm d₃)
   have hhe1 : IsFreeVariantDeriv true false he1 := ⟨rfl, hd₁, hd₂, trivial⟩
   have hdw3 : IsFreeVariantDeriv true false dw3 := isFreeVariantDeriv_castAnt hd₃
   exact ⟨cutSameCtx rfl he1 dw3, isFreeVariantDeriv_cutSameCtx hhe1 hdw3⟩
 
-/-- Deriving Tennant's left rule `(τ⇒2)` in `GT_NFFOLI R` from `(⇒τE2)`. -/
+/-- Deriving Tennant's left rule `(τ⇒2)` in `GTNFFOLI R` from `(⇒τE2)`. -/
 theorem freeL2_of_freeE2 {R : TFOTerm P ar → TFOTerm P ar → TFOFormula P ar}
     (x : ℕ) (t : TFOTerm P ar) (ht : LocallyClosedTerm t)
     {φ : TFOFormula P ar} {Γ Δ : Multiset (TFOFormula P ar)}
-    (d : TFODeriv (GT_NFFOLI R) ⟨existsTerm t ::ₘ Γ, Δ⟩)
+    (d : TFODeriv (GTNFFOLI R) ⟨existsTerm t ::ₘ Γ, Δ⟩)
     (hd : IsFreeElimDeriv d) :
-    ∃ d' : TFODeriv (GT_NFFOLI R) ⟨.eq t (.tfo x φ) ::ₘ Γ, Δ⟩, IsFreeElimDeriv d' := by
+    ∃ d' : TFODeriv (GTNFFOLI R) ⟨.eq t (.tfo x φ) ::ₘ Γ, Δ⟩, IsFreeElimDeriv d' := by
   let eqTerm := TFOFormula.eq t (.tfo x φ)
-  let he2 : TFODeriv (GT_NFFOLI R) ⟨eqTerm ::ₘ Γ, existsTerm t ::ₘ Δ⟩ :=
+  let he2 : TFODeriv (GTNFFOLI R) ⟨eqTerm ::ₘ Γ, existsTerm t ::ₘ Δ⟩ :=
     .tennantFreeE2 rfl x t ht (.ax eqTerm Γ Δ)
-  let dw : TFODeriv (GT_NFFOLI R) ⟨existsTerm t ::ₘ eqTerm ::ₘ Γ, Δ⟩ :=
+  let dw : TFODeriv (GTNFFOLI R) ⟨existsTerm t ::ₘ eqTerm ::ₘ Γ, Δ⟩ :=
     castAntAC (.weakL eqTerm d)
   have hhe2 : IsFreeVariantDeriv true false he2 := ⟨rfl, trivial⟩
   have hdw : IsFreeVariantDeriv true false dw := isFreeVariantDeriv_castAnt hd
   exact ⟨cutSameCtx rfl he2 dw, isFreeVariantDeriv_cutSameCtx hhe2 hdw⟩
 
-/-- Deriving Tennant's left rule `(τ⇒3)` in `GT_NFFOLI R` from `(⇒τE3)`. -/
+/-- Deriving Tennant's left rule `(τ⇒3)` in `GTNFFOLI R` from `(⇒τE3)`. -/
 theorem freeL3_of_freeE3 {R : TFOTerm P ar → TFOTerm P ar → TFOFormula P ar}
     (x b : ℕ) (t : TFOTerm P ar) (ht : LocallyClosedTerm t)
     {φ : TFOFormula P ar} {Γ Δ : Multiset (TFOFormula P ar)}
-    (d₁ : TFODeriv (GT_NFFOLI R) ⟨Γ, R (.param b) t ::ₘ Δ⟩)
-    (d₂ : TFODeriv (GT_NFFOLI R) ⟨instBVarFormula x (.param b) φ ::ₘ Γ, Δ⟩)
+    (d₁ : TFODeriv (GTNFFOLI R) ⟨Γ, R (.param b) t ::ₘ Δ⟩)
+    (d₂ : TFODeriv (GTNFFOLI R) ⟨instBVarFormula x (.param b) φ ::ₘ Γ, Δ⟩)
     (hd₁ : IsFreeElimDeriv d₁) (hd₂ : IsFreeElimDeriv d₂) :
-    ∃ d : TFODeriv (GT_NFFOLI R) ⟨.eq t (.tfo x φ) ::ₘ Γ, Δ⟩, IsFreeElimDeriv d := by
+    ∃ d : TFODeriv (GTNFFOLI R) ⟨.eq t (.tfo x φ) ::ₘ Γ, Δ⟩, IsFreeElimDeriv d := by
   let eqTerm := TFOFormula.eq t (.tfo x φ)
-  let he3 : TFODeriv (GT_NFFOLI R) ⟨eqTerm ::ₘ Γ, instBVarFormula x (.param b) φ ::ₘ Δ⟩ :=
+  let he3 : TFODeriv (GTNFFOLI R) ⟨eqTerm ::ₘ Γ, instBVarFormula x (.param b) φ ::ₘ Δ⟩ :=
     .tennantFreeE3 rfl x b t ht (.weakL eqTerm d₁) (.ax eqTerm Γ Δ)
-  let dw2 : TFODeriv (GT_NFFOLI R) ⟨instBVarFormula x (.param b) φ ::ₘ eqTerm ::ₘ Γ, Δ⟩ :=
+  let dw2 : TFODeriv (GTNFFOLI R) ⟨instBVarFormula x (.param b) φ ::ₘ eqTerm ::ₘ Γ, Δ⟩ :=
     castAntAC (.weakL eqTerm d₂)
   have hhe3 : IsFreeVariantDeriv true false he3 := ⟨rfl, hd₁, trivial⟩
   have hdw2 : IsFreeVariantDeriv true false dw2 := isFreeVariantDeriv_castAnt hd₂
   exact ⟨cutSameCtx rfl he3 dw2, isFreeVariantDeriv_cutSameCtx hhe3 hdw2⟩
 
-/-- Deriving Tennant's right-elimination rule `(⇒τE1)` in `GT_NFFOLI R` from `(τ⇒1)`. -/
+/-- Deriving Tennant's right-elimination rule `(⇒τE1)` in `GTNFFOLI R` from `(τ⇒1)`. -/
 theorem freeE1_of_freeL1 {R : TFOTerm P ar → TFOTerm P ar → TFOFormula P ar}
     (x b : ℕ) (t : TFOTerm P ar) (ht : LocallyClosedTerm t)
     {φ : TFOFormula P ar} {Γ Δ : Multiset (TFOFormula P ar)}
-    (d₁ : TFODeriv (GT_NFFOLI R) ⟨Γ, existsTerm (.param b) ::ₘ Δ⟩)
-    (d₂ : TFODeriv (GT_NFFOLI R) ⟨Γ, instBVarFormula x (.param b) φ ::ₘ Δ⟩)
-    (d₃ : TFODeriv (GT_NFFOLI R) ⟨Γ, .eq t (.tfo x φ) ::ₘ Δ⟩)
+    (d₁ : TFODeriv (GTNFFOLI R) ⟨Γ, existsTerm (.param b) ::ₘ Δ⟩)
+    (d₂ : TFODeriv (GTNFFOLI R) ⟨Γ, instBVarFormula x (.param b) φ ::ₘ Δ⟩)
+    (d₃ : TFODeriv (GTNFFOLI R) ⟨Γ, .eq t (.tfo x φ) ::ₘ Δ⟩)
     (hd₁ : IsFreeLeftDeriv d₁) (hd₂ : IsFreeLeftDeriv d₂) (hd₃ : IsFreeLeftDeriv d₃) :
-    ∃ d : TFODeriv (GT_NFFOLI R) ⟨Γ, R (.param b) t ::ₘ Δ⟩, IsFreeLeftDeriv d := by
+    ∃ d : TFODeriv (GTNFFOLI R) ⟨Γ, R (.param b) t ::ₘ Δ⟩, IsFreeLeftDeriv d := by
   let rbt := R (.param b) t
-  let hl1 : TFODeriv (GT_NFFOLI R) ⟨.eq t (.tfo x φ) ::ₘ Γ, rbt ::ₘ Δ⟩ :=
+  let hl1 : TFODeriv (GTNFFOLI R) ⟨.eq t (.tfo x φ) ::ₘ Γ, rbt ::ₘ Δ⟩ :=
     .tennantFreeL1 rfl x b t ht
       (castSucAC (.weakR rbt d₁)) (castSucAC (.weakR rbt d₂)) (.ax rbt Γ Δ)
-  let dw3 : TFODeriv (GT_NFFOLI R) ⟨Γ, .eq t (.tfo x φ) ::ₘ rbt ::ₘ Δ⟩ :=
+  let dw3 : TFODeriv (GTNFFOLI R) ⟨Γ, .eq t (.tfo x φ) ::ₘ rbt ::ₘ Δ⟩ :=
     castSucAC (.weakR rbt d₃)
   have hhl1 : IsFreeVariantDeriv false true hl1 :=
     ⟨rfl, isFreeVariantDeriv_castSuc hd₁, isFreeVariantDeriv_castSuc hd₂, trivial⟩
   have hdw3 : IsFreeVariantDeriv false true dw3 := isFreeVariantDeriv_castSuc hd₃
   exact ⟨cutSameCtx rfl dw3 hl1, isFreeVariantDeriv_cutSameCtx hdw3 hhl1⟩
 
-/-- Deriving Tennant's right-elimination rule `(⇒τE2)` in `GT_NFFOLI R` from `(τ⇒2)`. -/
+/-- Deriving Tennant's right-elimination rule `(⇒τE2)` in `GTNFFOLI R` from `(τ⇒2)`. -/
 theorem freeE2_of_freeL2 {R : TFOTerm P ar → TFOTerm P ar → TFOFormula P ar}
     (x : ℕ) (t : TFOTerm P ar) (ht : LocallyClosedTerm t)
     {φ : TFOFormula P ar} {Γ Δ : Multiset (TFOFormula P ar)}
-    (d : TFODeriv (GT_NFFOLI R) ⟨Γ, .eq t (.tfo x φ) ::ₘ Δ⟩)
+    (d : TFODeriv (GTNFFOLI R) ⟨Γ, .eq t (.tfo x φ) ::ₘ Δ⟩)
     (hd : IsFreeLeftDeriv d) :
-    ∃ d' : TFODeriv (GT_NFFOLI R) ⟨Γ, existsTerm t ::ₘ Δ⟩, IsFreeLeftDeriv d' := by
-  let hl2 : TFODeriv (GT_NFFOLI R) ⟨.eq t (.tfo x φ) ::ₘ Γ, existsTerm t ::ₘ Δ⟩ :=
+    ∃ d' : TFODeriv (GTNFFOLI R) ⟨Γ, existsTerm t ::ₘ Δ⟩, IsFreeLeftDeriv d' := by
+  let hl2 : TFODeriv (GTNFFOLI R) ⟨.eq t (.tfo x φ) ::ₘ Γ, existsTerm t ::ₘ Δ⟩ :=
     .tennantFreeL2 rfl x t ht (.ax (existsTerm t) Γ Δ)
-  let dw : TFODeriv (GT_NFFOLI R) ⟨Γ, .eq t (.tfo x φ) ::ₘ existsTerm t ::ₘ Δ⟩ :=
+  let dw : TFODeriv (GTNFFOLI R) ⟨Γ, .eq t (.tfo x φ) ::ₘ existsTerm t ::ₘ Δ⟩ :=
     castSucAC (.weakR (existsTerm t) d)
   have hhl2 : IsFreeVariantDeriv false true hl2 := ⟨rfl, trivial⟩
   have hdw : IsFreeVariantDeriv false true dw := isFreeVariantDeriv_castSuc hd
   exact ⟨cutSameCtx rfl dw hl2, isFreeVariantDeriv_cutSameCtx hdw hhl2⟩
 
-/-- Deriving Tennant's right-elimination rule `(⇒τE3)` in `GT_NFFOLI R` from `(τ⇒3)`. -/
+/-- Deriving Tennant's right-elimination rule `(⇒τE3)` in `GTNFFOLI R` from `(τ⇒3)`. -/
 theorem freeE3_of_freeL3 {R : TFOTerm P ar → TFOTerm P ar → TFOFormula P ar}
     (x b : ℕ) (t : TFOTerm P ar) (ht : LocallyClosedTerm t)
     {φ : TFOFormula P ar} {Γ Δ : Multiset (TFOFormula P ar)}
-    (d₁ : TFODeriv (GT_NFFOLI R) ⟨Γ, R (.param b) t ::ₘ Δ⟩)
-    (d₂ : TFODeriv (GT_NFFOLI R) ⟨Γ, .eq t (.tfo x φ) ::ₘ Δ⟩)
+    (d₁ : TFODeriv (GTNFFOLI R) ⟨Γ, R (.param b) t ::ₘ Δ⟩)
+    (d₂ : TFODeriv (GTNFFOLI R) ⟨Γ, .eq t (.tfo x φ) ::ₘ Δ⟩)
     (hd₁ : IsFreeLeftDeriv d₁) (hd₂ : IsFreeLeftDeriv d₂) :
-    ∃ d : TFODeriv (GT_NFFOLI R) ⟨Γ, instBVarFormula x (.param b) φ ::ₘ Δ⟩,
+    ∃ d : TFODeriv (GTNFFOLI R) ⟨Γ, instBVarFormula x (.param b) φ ::ₘ Δ⟩,
       IsFreeLeftDeriv d := by
   let ψb := instBVarFormula x (.param b) φ
-  let hl3 : TFODeriv (GT_NFFOLI R) ⟨.eq t (.tfo x φ) ::ₘ Γ, ψb ::ₘ Δ⟩ :=
+  let hl3 : TFODeriv (GTNFFOLI R) ⟨.eq t (.tfo x φ) ::ₘ Γ, ψb ::ₘ Δ⟩ :=
     .tennantFreeL3 rfl x b t ht (castSucAC (.weakR ψb d₁)) (.ax ψb Γ Δ)
-  let dw2 : TFODeriv (GT_NFFOLI R) ⟨Γ, .eq t (.tfo x φ) ::ₘ ψb ::ₘ Δ⟩ :=
+  let dw2 : TFODeriv (GTNFFOLI R) ⟨Γ, .eq t (.tfo x φ) ::ₘ ψb ::ₘ Δ⟩ :=
     castSucAC (.weakR ψb d₂)
   have hhl3 : IsFreeVariantDeriv false true hl3 :=
     ⟨rfl, isFreeVariantDeriv_castSuc hd₁, trivial⟩
@@ -633,41 +639,41 @@ private theorem free_variant_switch {R : TFOTerm P ar → TFOTerm P ar → TFOFo
     (e₁ l₁ e₂ l₂ : Bool)
     (he : e₁ = true → ∀ {x b t}, LocallyClosedTerm t →
       ∀ {φ : TFOFormula P ar} {Γ Δ : Multiset (TFOFormula P ar)}
-      (d₁ : TFODeriv (GT_NFFOLI R) ⟨Γ, existsTerm (.param b) ::ₘ Δ⟩)
-      (d₂ : TFODeriv (GT_NFFOLI R) ⟨Γ, instBVarFormula x (.param b) φ ::ₘ Δ⟩)
-      (d₃ : TFODeriv (GT_NFFOLI R) ⟨Γ, .eq t (.tfo x φ) ::ₘ Δ⟩),
+      (d₁ : TFODeriv (GTNFFOLI R) ⟨Γ, existsTerm (.param b) ::ₘ Δ⟩)
+      (d₂ : TFODeriv (GTNFFOLI R) ⟨Γ, instBVarFormula x (.param b) φ ::ₘ Δ⟩)
+      (d₃ : TFODeriv (GTNFFOLI R) ⟨Γ, .eq t (.tfo x φ) ::ₘ Δ⟩),
       IsFreeVariantDeriv e₂ l₂ d₁ → IsFreeVariantDeriv e₂ l₂ d₂ → IsFreeVariantDeriv e₂ l₂ d₃ →
-      ∃ d : TFODeriv (GT_NFFOLI R) ⟨Γ, R (.param b) t ::ₘ Δ⟩, IsFreeVariantDeriv e₂ l₂ d)
+      ∃ d : TFODeriv (GTNFFOLI R) ⟨Γ, R (.param b) t ::ₘ Δ⟩, IsFreeVariantDeriv e₂ l₂ d)
     (he2 : e₁ = true → ∀ {x t}, LocallyClosedTerm t →
       ∀ {φ : TFOFormula P ar} {Γ Δ : Multiset (TFOFormula P ar)}
-      (d : TFODeriv (GT_NFFOLI R) ⟨Γ, .eq t (.tfo x φ) ::ₘ Δ⟩), IsFreeVariantDeriv e₂ l₂ d →
-      ∃ d' : TFODeriv (GT_NFFOLI R) ⟨Γ, existsTerm t ::ₘ Δ⟩, IsFreeVariantDeriv e₂ l₂ d')
+      (d : TFODeriv (GTNFFOLI R) ⟨Γ, .eq t (.tfo x φ) ::ₘ Δ⟩), IsFreeVariantDeriv e₂ l₂ d →
+      ∃ d' : TFODeriv (GTNFFOLI R) ⟨Γ, existsTerm t ::ₘ Δ⟩, IsFreeVariantDeriv e₂ l₂ d')
     (he3 : e₁ = true → ∀ {x b t}, LocallyClosedTerm t →
       ∀ {φ : TFOFormula P ar} {Γ Δ : Multiset (TFOFormula P ar)}
-      (d₁ : TFODeriv (GT_NFFOLI R) ⟨Γ, R (.param b) t ::ₘ Δ⟩)
-      (d₂ : TFODeriv (GT_NFFOLI R) ⟨Γ, .eq t (.tfo x φ) ::ₘ Δ⟩),
+      (d₁ : TFODeriv (GTNFFOLI R) ⟨Γ, R (.param b) t ::ₘ Δ⟩)
+      (d₂ : TFODeriv (GTNFFOLI R) ⟨Γ, .eq t (.tfo x φ) ::ₘ Δ⟩),
       IsFreeVariantDeriv e₂ l₂ d₁ → IsFreeVariantDeriv e₂ l₂ d₂ →
-      ∃ d : TFODeriv (GT_NFFOLI R) ⟨Γ, instBVarFormula x (.param b) φ ::ₘ Δ⟩,
+      ∃ d : TFODeriv (GTNFFOLI R) ⟨Γ, instBVarFormula x (.param b) φ ::ₘ Δ⟩,
         IsFreeVariantDeriv e₂ l₂ d)
     (hl : l₁ = true → ∀ {x b t}, LocallyClosedTerm t →
       ∀ {φ : TFOFormula P ar} {Γ Δ : Multiset (TFOFormula P ar)}
-      (d₁ : TFODeriv (GT_NFFOLI R) ⟨Γ, existsTerm (.param b) ::ₘ Δ⟩)
-      (d₂ : TFODeriv (GT_NFFOLI R) ⟨Γ, instBVarFormula x (.param b) φ ::ₘ Δ⟩)
-      (d₃ : TFODeriv (GT_NFFOLI R) ⟨R (.param b) t ::ₘ Γ, Δ⟩),
+      (d₁ : TFODeriv (GTNFFOLI R) ⟨Γ, existsTerm (.param b) ::ₘ Δ⟩)
+      (d₂ : TFODeriv (GTNFFOLI R) ⟨Γ, instBVarFormula x (.param b) φ ::ₘ Δ⟩)
+      (d₃ : TFODeriv (GTNFFOLI R) ⟨R (.param b) t ::ₘ Γ, Δ⟩),
       IsFreeVariantDeriv e₂ l₂ d₁ → IsFreeVariantDeriv e₂ l₂ d₂ → IsFreeVariantDeriv e₂ l₂ d₃ →
-      ∃ d : TFODeriv (GT_NFFOLI R) ⟨.eq t (.tfo x φ) ::ₘ Γ, Δ⟩, IsFreeVariantDeriv e₂ l₂ d)
+      ∃ d : TFODeriv (GTNFFOLI R) ⟨.eq t (.tfo x φ) ::ₘ Γ, Δ⟩, IsFreeVariantDeriv e₂ l₂ d)
     (hl2 : l₁ = true → ∀ {x t}, LocallyClosedTerm t →
       ∀ {φ : TFOFormula P ar} {Γ Δ : Multiset (TFOFormula P ar)}
-      (d : TFODeriv (GT_NFFOLI R) ⟨existsTerm t ::ₘ Γ, Δ⟩), IsFreeVariantDeriv e₂ l₂ d →
-      ∃ d' : TFODeriv (GT_NFFOLI R) ⟨.eq t (.tfo x φ) ::ₘ Γ, Δ⟩, IsFreeVariantDeriv e₂ l₂ d')
+      (d : TFODeriv (GTNFFOLI R) ⟨existsTerm t ::ₘ Γ, Δ⟩), IsFreeVariantDeriv e₂ l₂ d →
+      ∃ d' : TFODeriv (GTNFFOLI R) ⟨.eq t (.tfo x φ) ::ₘ Γ, Δ⟩, IsFreeVariantDeriv e₂ l₂ d')
     (hl3 : l₁ = true → ∀ {x b t}, LocallyClosedTerm t →
       ∀ {φ : TFOFormula P ar} {Γ Δ : Multiset (TFOFormula P ar)}
-      (d₁ : TFODeriv (GT_NFFOLI R) ⟨Γ, R (.param b) t ::ₘ Δ⟩)
-      (d₂ : TFODeriv (GT_NFFOLI R) ⟨instBVarFormula x (.param b) φ ::ₘ Γ, Δ⟩),
+      (d₁ : TFODeriv (GTNFFOLI R) ⟨Γ, R (.param b) t ::ₘ Δ⟩)
+      (d₂ : TFODeriv (GTNFFOLI R) ⟨instBVarFormula x (.param b) φ ::ₘ Γ, Δ⟩),
       IsFreeVariantDeriv e₂ l₂ d₁ → IsFreeVariantDeriv e₂ l₂ d₂ →
-      ∃ d : TFODeriv (GT_NFFOLI R) ⟨.eq t (.tfo x φ) ::ₘ Γ, Δ⟩, IsFreeVariantDeriv e₂ l₂ d)
-    {s : Sequent P ar} (d : TFODeriv (GT_NFFOLI R) s) (hd : IsFreeVariantDeriv e₁ l₁ d) :
-    ∃ d' : TFODeriv (GT_NFFOLI R) s, IsFreeVariantDeriv e₂ l₂ d' := by
+      ∃ d : TFODeriv (GTNFFOLI R) ⟨.eq t (.tfo x φ) ::ₘ Γ, Δ⟩, IsFreeVariantDeriv e₂ l₂ d)
+    {s : Sequent P ar} (d : TFODeriv (GTNFFOLI R) s) (hd : IsFreeVariantDeriv e₁ l₁ d) :
+    ∃ d' : TFODeriv (GTNFFOLI R) s, IsFreeVariantDeriv e₂ l₂ d' := by
   induction d with
   | ax φ Γ Δ => exact ⟨.ax φ Γ Δ, trivial⟩
   | extraAx hs => exact ⟨.extraAx hs, trivial⟩
@@ -705,29 +711,29 @@ private theorem free_variant_switch {R : TFOTerm P ar → TFOTerm P ar → TFOFo
     let ⟨d₁', h₁'⟩ := ih₁ hd.1; let ⟨d₂', h₂'⟩ := ih₂ hd.2.1; let ⟨d₃', h₃'⟩ := ih₃ hd.2.2
     exact ⟨.tennantFreeR hr x a t ht hfr d₁' d₂' d₃', h₁', h₂', h₃'⟩
   | tennantFreeE1 hrel _ _ _ ht _ _ _ ih₁ ih₂ ih₃ =>
-    simp only [GT_NFFOLI, Option.some.injEq] at hrel; subst hrel
+    simp only [GTNFFOLI, Option.some.injEq] at hrel; subst hrel
     let ⟨d₁', h₁'⟩ := ih₁ hd.2.1; let ⟨d₂', h₂'⟩ := ih₂ hd.2.2.1; let ⟨d₃', h₃'⟩ := ih₃ hd.2.2.2
     exact he hd.1 ht d₁' d₂' d₃' h₁' h₂' h₃'
   | tennantFreeE2 _ _ _ ht _ ih => let ⟨d', h'⟩ := ih hd.2; exact he2 hd.1 ht d' h'
   | tennantFreeE3 hrel _ _ _ ht _ _ ih₁ ih₂ =>
-    simp only [GT_NFFOLI, Option.some.injEq] at hrel; subst hrel
+    simp only [GTNFFOLI, Option.some.injEq] at hrel; subst hrel
     let ⟨d₁', h₁'⟩ := ih₁ hd.2.1; let ⟨d₂', h₂'⟩ := ih₂ hd.2.2; exact he3 hd.1 ht d₁' d₂' h₁' h₂'
   | tennantFreeL1 hrel _ _ _ ht _ _ _ ih₁ ih₂ ih₃ =>
-    simp only [GT_NFFOLI, Option.some.injEq] at hrel; subst hrel
+    simp only [GTNFFOLI, Option.some.injEq] at hrel; subst hrel
     let ⟨d₁', h₁'⟩ := ih₁ hd.2.1; let ⟨d₂', h₂'⟩ := ih₂ hd.2.2.1; let ⟨d₃', h₃'⟩ := ih₃ hd.2.2.2
     exact hl hd.1 ht d₁' d₂' d₃' h₁' h₂' h₃'
   | tennantFreeL2 _ _ _ ht _ ih => let ⟨d', h'⟩ := ih hd.2; exact hl2 hd.1 ht d' h'
   | tennantFreeL3 hrel _ _ _ ht _ _ ih₁ ih₂ =>
-    simp only [GT_NFFOLI, Option.some.injEq] at hrel; subst hrel
+    simp only [GTNFFOLI, Option.some.injEq] at hrel; subst hrel
     let ⟨d₁', h₁'⟩ := ih₁ hd.2.1; let ⟨d₂', h₂'⟩ := ih₂ hd.2.2; exact hl3 hd.1 ht d₁' d₂' h₁' h₂'
   | _ => exact False.elim hd
 
 /-- Full calculus equivalence between the right-elimination presentation `(⇒τE1–3)` and the
-left-rule presentation `(τ⇒1–3)` of `GT_NFFOLI R`. -/
+left-rule presentation `(τ⇒1–3)` of `GTNFFOLI R`. -/
 theorem freeElim_iff_freeLeft {R : TFOTerm P ar → TFOTerm P ar → TFOFormula P ar}
     (s : Sequent P ar) :
-    (∃ d : TFODeriv (GT_NFFOLI R) s, IsFreeElimDeriv d) ↔
-      (∃ d : TFODeriv (GT_NFFOLI R) s, IsFreeLeftDeriv d) := by
+    (∃ d : TFODeriv (GTNFFOLI R) s, IsFreeElimDeriv d) ↔
+      (∃ d : TFODeriv (GTNFFOLI R) s, IsFreeLeftDeriv d) := by
   refine ⟨fun ⟨d, hd⟩ ↦ free_variant_switch true false false true
       (fun _ {x b t} ht {φ Γ Δ} d₁ d₂ d₃ h₁ h₂ h₃ ↦ freeE1_of_freeL1 x b t ht d₁ d₂ d₃ h₁ h₂ h₃)
       (fun _ {x t} ht {φ Γ Δ} d' h' ↦ freeE2_of_freeL2 x t ht d' h')
@@ -785,13 +791,13 @@ private theorem hintikka_inst_iff
       .iff (instBVarFormula x (.param a) φ) (R (.param a) t) := by
   simp only [instBVarFormula, isTennantRel_instBVar_left hR x (.param a) t ht]
 
-/-- Cut-free derivability of Lambert's Axiom `LA` in `GT_NFFOLI R` (for atomic relation `R`
+/-- Cut-free derivability of Lambert's Axiom `LA` in `GTNFFOLI R` (for atomic relation `R`
 strict in its left argument). -/
 theorem gt_nffoli_proves_lambert
     {R : TFOTerm P ar → TFOTerm P ar → TFOFormula P ar} (hR : IsTennantRel R)
     (hR_strict : ∀ a t, IsAtomicWithArg (.param a) (R (.param a) t))
     (x : ℕ) (φ : TFOFormula P ar) :
-    CutFreeProves (GT_NFFOLI R) ⟨0, {lambertAxiomFormula R x φ}⟩ := by
+    CutFreeProves (GTNFFOLI R) ⟨0, {lambertAxiomFormula R x φ}⟩ := by
   unfold lambertAxiomFormula
   set y := freshParam (freeBVarsFormula φ ∪ {x}); let b := freshParam (paramsFormula φ)
   let a := freshParam (paramsFormula φ ∪ {b})
@@ -857,12 +863,12 @@ theorem gt_nffoli_proves_lambert
       rw [hintikka_inst_iff hR x a φ (.param b) (locallyClosedTerm_param b)]
       exact .iffL (axFrom (R (.param a) (.param b))) (axFrom (instBVarFormula x (.param a) φ))
 
-/-- Forward direction of Hintikka's Axiom in `GT_CFOLI R`:
+/-- Forward direction of Hintikka's Axiom in `GTCFOLI R`:
 `t = τx φ(x) ⇒ ∀x (φ(x) ↔ x R t)` is cut-free provable. -/
 theorem gt_cfoli_proves_hintikka_mp
     {R : TFOTerm P ar → TFOTerm P ar → TFOFormula P ar} (hR : IsTennantRel R)
     (x : ℕ) (φ : TFOFormula P ar) (t : TFOTerm P ar) (ht : LocallyClosedTerm t) :
-    CutFreeProves (GT_CFOLI R)
+    CutFreeProves (GTCFOLI R)
       ⟨{.eq t (.tfo x φ)}, {.all x (.iff φ (R (.bvar x) t))}⟩ := by
   let a := freshParam (paramsFormula φ ∪ paramsTerm t)
   have ha : a ∉ paramsFormula φ ∪ paramsTerm t := freshParam_not_mem _
@@ -885,12 +891,12 @@ theorem gt_cfoli_proves_hintikka_mp
       (Γ := {R (.param a) t}) (Δ := {instBVarFormula x (.param a) φ})
       (axFrom (R (.param a) t)) (axFrom (instBVarFormula x (.param a) φ))))
 
-/-- Converse direction of Hintikka's Axiom in `GT_CFOLI R`:
+/-- Converse direction of Hintikka's Axiom in `GTCFOLI R`:
 `∀x (φ(x) ↔ x R t) ⇒ t = τx φ(x)` is cut-free provable. -/
 theorem gt_cfoli_proves_hintikka_mpr
     {R : TFOTerm P ar → TFOTerm P ar → TFOFormula P ar} (hR : IsTennantRel R)
     (x : ℕ) (φ : TFOFormula P ar) (t : TFOTerm P ar) (ht : LocallyClosedTerm t) :
-    CutFreeProves (GT_CFOLI R)
+    CutFreeProves (GTCFOLI R)
       ⟨{.all x (.iff φ (R (.bvar x) t))}, {.eq t (.tfo x φ)}⟩ := by
   let a := freshParam (paramsFormula φ ∪ paramsTerm t)
   have ha : a ∉ paramsFormula φ ∪ paramsTerm t := freshParam_not_mem _
@@ -904,30 +910,30 @@ theorem gt_cfoli_proves_hintikka_mpr
     rintro ψ rfl; simp only [paramsFormula, Finset.mem_union, not_or]
     exact ⟨haφ, isTennantRel_not_mem_params hR (by simp [paramsTerm]) hat⟩
   refine ⟨.tennantClassR rfl x a t ht hfresh ?_ ?_⟩
-  · refine castAntAC (allL1 (spec := (GT_CFOLI R).withoutCut) rfl x (.param a)
+  · refine castAntAC (allL1 (spec := (GTCFOLI R).withoutCut) rfl x (.param a)
       (locallyClosedTerm_param a) (fun _ ↦ isParamTerm_param a)
       (φ := .iff φ (R (.bvar x) t)) (Γ := {instBVarFormula x (.param a) φ}) ?_)
     rw [hintikka_inst_iff hR x a φ t ht]
     exact .iffL (axFrom (instBVarFormula x (.param a) φ)) (axFrom (R (.param a) t))
-  · refine castAntAC (allL1 (spec := (GT_CFOLI R).withoutCut) rfl x (.param a)
+  · refine castAntAC (allL1 (spec := (GTCFOLI R).withoutCut) rfl x (.param a)
       (locallyClosedTerm_param a) (fun _ ↦ isParamTerm_param a)
       (φ := .iff φ (R (.bvar x) t)) (Γ := {R (.param a) t}) ?_)
     rw [hintikka_inst_iff hR x a φ t ht]
     exact .iffL (axFrom (R (.param a) t)) (axFrom (instBVarFormula x (.param a) φ))
 
-/-- Cut-free derivability of Hintikka's Axiom `HA` in `GT_CFOLI R`. -/
+/-- Cut-free derivability of Hintikka's Axiom `HA` in `GTCFOLI R`. -/
 theorem gt_cfoli_proves_hintikka
     {R : TFOTerm P ar → TFOTerm P ar → TFOFormula P ar} (hR : IsTennantRel R)
     (x : ℕ) (φ : TFOFormula P ar) (t : TFOTerm P ar) (ht : LocallyClosedTerm t) :
-    CutFreeProves (GT_CFOLI R) ⟨0, {hintikkaAxiomFormula R x φ t}⟩ := by
+    CutFreeProves (GTCFOLI R) ⟨0, {hintikkaAxiomFormula R x φ t}⟩ := by
   rcases gt_cfoli_proves_hintikka_mp hR x φ t ht with ⟨dmp⟩
   rcases gt_cfoli_proves_hintikka_mpr hR x φ t ht with ⟨dmpr⟩; exact ⟨.iffR dmp dmpr⟩
 
-/-- Cut-free derivability of Lambert's Axiom `LA` in `GT_CFOLI R`. -/
+/-- Cut-free derivability of Lambert's Axiom `LA` in `GTCFOLI R`. -/
 theorem gt_cfoli_proves_lambert
     {R : TFOTerm P ar → TFOTerm P ar → TFOFormula P ar} (hR : IsTennantRel R)
     (x : ℕ) (φ : TFOFormula P ar) :
-    CutFreeProves (GT_CFOLI R) ⟨0, {lambertAxiomFormula R x φ}⟩ := by
+    CutFreeProves (GTCFOLI R) ⟨0, {lambertAxiomFormula R x φ}⟩ := by
   unfold lambertAxiomFormula
   set y := freshParam (freeBVarsFormula φ ∪ {x})
   let b := freshParam (paramsFormula φ)
@@ -1022,14 +1028,14 @@ theorem gci_ha_tennantClassL2
   have dc := TFODeriv.cut (spec := GCI.withAxioms (hintikkaAxioms R)) rfl dmp dall
   exact ⟨(dc.castAnt (Multiset.singleton_add _ _)).castSuc (zero_add Δ)⟩
 
-/-- Equivalence of `GT_CFOLI R` with `GCI` extended by Hintikka's Axiom `HA`. -/
+/-- Equivalence of `GTCFOLI R` with `GCI` extended by Hintikka's Axiom `HA`. -/
 theorem gt_cfoli_iff_gci_hintikka
     {R : TFOTerm P ar → TFOTerm P ar → TFOFormula P ar} (hR : IsTennantRel R)
     (s : Sequent P ar) :
-    Proves (GT_CFOLI R) s ↔ Proves (GCI.withAxioms (hintikkaAxioms R)) s := by
+    Proves (GTCFOLI R) s ↔ Proves (GCI.withAxioms (hintikkaAxioms R)) s := by
   constructor
   · rintro ⟨d⟩
-    exact map_classical_deriv (spec₁ := GT_CFOLI R) (spec₂ := GCI.withAxioms (hintikkaAxioms R))
+    exact map_classical_deriv (spec₁ := GTCFOLI R) (spec₂ := GCI.withAxioms (hintikkaAxioms R))
       (fun h ↦ by cases h) rfl rfl rfl
       (fun hs ↦ Nonempty.intro (.extraAx (Set.mem_union_left _ hs)))
       (fun _ {_ _ _ _ _} ⟨d₁⟩ ⟨d₂⟩ ↦ Nonempty.intro (.cut rfl d₁ d₂))
@@ -1037,18 +1043,18 @@ theorem gt_cfoli_iff_gci_hintikka
       (fun hrel ht ⟨d₁⟩ ⟨d₂⟩ ↦ by cases hrel; exact gci_ha_tennantClassL1 hR _ _ _ ht d₁ d₂)
       (fun hrel ht ⟨d₁⟩ ⟨d₂⟩ ↦ by cases hrel; exact gci_ha_tennantClassL2 hR _ _ _ ht d₁ d₂)
       ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl,
-        rfl, rfl⟩ d
+        rfl, rfl, rfl⟩ d
   · rintro ⟨d⟩
-    refine proves_of_gci_withAxioms (spec₂ := GT_CFOLI R)
+    refine proves_of_gci_withAxioms (spec₂ := GTCFOLI R)
       rfl (fun h ↦ by cases h) rfl rfl rfl ?_ d
     rintro _ ⟨x, φ, t, ht, rfl⟩
     exact proves_of_withoutCut_gt_cfoli (gt_cfoli_proves_hintikka hR x φ t ht)
 
-/-- Equivalence of `GT_CFOLI R` with `GCI` extended by Lambert's Axiom `LA`. -/
+/-- Equivalence of `GTCFOLI R` with `GCI` extended by Lambert's Axiom `LA`. -/
 theorem gt_cfoli_iff_gci_lambert
     {R : TFOTerm P ar → TFOTerm P ar → TFOFormula P ar} (hR : IsTennantRel R)
     (s : Sequent P ar) :
-    Proves (GT_CFOLI R) s ↔ Proves (GCI.withAxioms (lambertAxioms R)) s := by
+    Proves (GTCFOLI R) s ↔ Proves (GCI.withAxioms (lambertAxioms R)) s := by
   rw [gt_cfoli_iff_gci_hintikka hR]
   constructor
   · rintro ⟨d⟩
@@ -1077,11 +1083,11 @@ theorem gt_cfoli_iff_gci_lambert
 
 /-! ### Derivability of `EXT`, `AV`, and the Converse of `EXT` -/
 
-/-- Cut-free derivability of `EXT` (`∀x (φ(x) ↔ ψ(x)) ⇒ τx φ(x) = τx ψ(x)`) in `GT_CFOLI R`. -/
+/-- Cut-free derivability of `EXT` (`∀x (φ(x) ↔ ψ(x)) ⇒ τx φ(x) = τx ψ(x)`) in `GTCFOLI R`. -/
 theorem gt_cfoli_proves_ext
     {R : TFOTerm P ar → TFOTerm P ar → TFOFormula P ar}
     (x : ℕ) {φ ψ : TFOFormula P ar} (hφ : freeBVarsFormula φ ⊆ {x}) :
-    CutFreeProves (GT_CFOLI R)
+    CutFreeProves (GTCFOLI R)
       ⟨{.all x (.iff φ ψ)}, {.eq (.tfo x φ) (.tfo x ψ)}⟩ := by
   have htφ : LocallyClosedTerm (.tfo x φ) := locallyClosedTerm_tfo_of_subset hφ
   let a := freshParam (paramsFormula φ ∪ paramsFormula ψ)
@@ -1097,11 +1103,11 @@ theorem gt_cfoli_proves_ext
     exact freshParam_not_mem (paramsFormula φ ∪ paramsFormula ψ)
       (by simpa only [paramsFormula] using h)
   refine ⟨.tennantClassR rfl x a (.tfo x φ) htφ hfresh ?_ ?_⟩
-  · refine castAntAC (allL1 (spec := (GT_CFOLI R).withoutCut) rfl x (.param a)
+  · refine castAntAC (allL1 (spec := (GTCFOLI R).withoutCut) rfl x (.param a)
       (locallyClosedTerm_param a) (fun _ ↦ isParamTerm_param a) (φ := φ.iff ψ)
       (Γ := {instBVarFormula x (.param a) ψ}) ?_)
     simp only [instBVarFormula]
-    have dref : TFODeriv (GT_CFOLI R).withoutCut
+    have dref : TFODeriv (GTCFOLI R).withoutCut
         ⟨.eq (.tfo x φ) (.tfo x φ) ::ₘ instBVarFormula x (.param a) φ ::ₘ
           instBVarFormula x (.param a) ψ ::ₘ {instBVarFormula x (.param a) ψ},
           {R (.param a) (.tfo x φ)}⟩ :=
@@ -1114,11 +1120,11 @@ theorem gt_cfoli_proves_ext
       (axFrom (instBVarFormula x (.param a) ψ) (hΓ := by simp) (hΔ := by simp))
       (.ref rfl (.tfo x φ) htφ dref)
   · refine castAntAC
-      (allL1 (spec := (GT_CFOLI R).withoutCut) rfl x (.param a)
+      (allL1 (spec := (GTCFOLI R).withoutCut) rfl x (.param a)
         (locallyClosedTerm_param a) (fun _ ↦ isParamTerm_param a)
         (φ := φ.iff ψ) (Γ := {R (.param a) (.tfo x φ)}) ?_)
     simp only [instBVarFormula]
-    have dref : TFODeriv (GT_CFOLI R).withoutCut
+    have dref : TFODeriv (GTCFOLI R).withoutCut
         ⟨.eq (.tfo x φ) (.tfo x φ) ::ₘ R (.param a) (.tfo x φ) ::ₘ 0,
           instBVarFormula x (.param a) φ ::ₘ instBVarFormula x (.param a) ψ ::ₘ
             {instBVarFormula x (.param a) ψ}⟩ :=
@@ -1131,13 +1137,13 @@ theorem gt_cfoli_proves_ext
       (.ref rfl (.tfo x φ) htφ dref)
       (axFrom (instBVarFormula x (.param a) ψ) (hΓ := by simp) (hΔ := by simp))
 
-/-- Cut-free derivability of `AV` (`⇒ τx φ₁(x) = τy φ₂(y)`) in `GT_CFOLI R` for alphabetic
+/-- Cut-free derivability of `AV` (`⇒ τx φ₁(x) = τy φ₂(y)`) in `GTCFOLI R` for alphabetic
 variants `τx φ₁(x)` and `τy φ₂(y)`. -/
 theorem gt_cfoli_proves_av
     {R : TFOTerm P ar → TFOTerm P ar → TFOFormula P ar}
     {x y : ℕ} {φ₁ φ₂ : TFOFormula P ar}
     (hφ₁ : freeBVarsFormula φ₁ ⊆ {x}) (halpha : IsAlphaVariant x φ₁ y φ₂) :
-    CutFreeProves (GT_CFOLI R) ⟨0, {.eq (.tfo x φ₁) (.tfo y φ₂)}⟩ := by
+    CutFreeProves (GTCFOLI R) ⟨0, {.eq (.tfo x φ₁) (.tfo y φ₂)}⟩ := by
   have ht₁ : LocallyClosedTerm (.tfo x φ₁) := locallyClosedTerm_tfo_of_subset hφ₁
   let a := freshParam (paramsFormula φ₁ ∪ paramsFormula φ₂)
   rcases freshParam_pair_not_mem φ₁ φ₂ with ⟨ha₁, ha₂⟩
@@ -1150,27 +1156,27 @@ theorem gt_cfoli_proves_av
     exact ⟨ha₂, ha₁⟩
   refine ⟨.tennantClassR rfl y a (.tfo x φ₁) ht₁ hfresh ?_ ?_⟩
   · rw [← halpha a ha₁ ha₂]
-    have dref : TFODeriv (GT_CFOLI R).withoutCut
+    have dref : TFODeriv (GTCFOLI R).withoutCut
         ⟨.eq (.tfo x φ₁) (.tfo x φ₁) ::ₘ instBVarFormula x (.param a) φ₁ ::ₘ 0,
           R (.param a) (.tfo x φ₁) ::ₘ 0⟩ :=
       .tennantClassL1 rfl x a (.tfo x φ₁) ht₁ (R := R) (φ := φ₁)
         (axFrom (instBVarFormula x (.param a) φ₁)) (axFrom (R (.param a) (.tfo x φ₁)))
     exact .ref rfl (.tfo x φ₁) ht₁ dref
   · rw [← halpha a ha₁ ha₂]
-    have dref : TFODeriv (GT_CFOLI R).withoutCut
+    have dref : TFODeriv (GTCFOLI R).withoutCut
         ⟨.eq (.tfo x φ₁) (.tfo x φ₁) ::ₘ R (.param a) (.tfo x φ₁) ::ₘ 0,
           instBVarFormula x (.param a) φ₁ ::ₘ 0⟩ :=
       .tennantClassL2 rfl x a (.tfo x φ₁) ht₁ (R := R) (φ := φ₁)
         (axFrom (R (.param a) (.tfo x φ₁))) (axFrom (instBVarFormula x (.param a) φ₁))
     exact .ref rfl (.tfo x φ₁) ht₁ dref
 
-/-- Cut-free derivability of `EXT` in `GT_NFFOLI R` (conditional on `E(τx φ(x))`, for atomic
+/-- Cut-free derivability of `EXT` in `GTNFFOLI R` (conditional on `E(τx φ(x))`, for atomic
 relation `R` strict in its left argument). -/
 theorem gt_nffoli_proves_ext
     {R : TFOTerm P ar → TFOTerm P ar → TFOFormula P ar}
     (hR_strict : ∀ a t, IsAtomicWithArg (.param a) (R (.param a) t))
     (x : ℕ) {φ ψ : TFOFormula P ar} (hφ : freeBVarsFormula φ ⊆ {x}) :
-    CutFreeProves (GT_NFFOLI R)
+    CutFreeProves (GTNFFOLI R)
       ⟨{existsTerm (.tfo x φ), .all x (.iff φ ψ)}, {.eq (.tfo x φ) (.tfo x ψ)}⟩ := by
   have htφ : LocallyClosedTerm (.tfo x φ) := locallyClosedTerm_tfo_of_subset hφ
   let a := freshParam (paramsFormula φ ∪ paramsFormula ψ)
@@ -1190,7 +1196,7 @@ theorem gt_nffoli_proves_ext
         (by simpa only [paramsFormula] using h)
   refine ⟨.tennantFreeR rfl x a (.tfo x φ) htφ hfresh (axFrom (existsTerm (.tfo x φ))) ?_ ?_⟩
   · refine castAntAC
-      (allLF1 (spec := (GT_NFFOLI R).withoutCut) rfl x (.param a)
+      (allLF1 (spec := (GTNFFOLI R).withoutCut) rfl x (.param a)
         (locallyClosedTerm_param a) (fun _ ↦ isParamTerm_param a) (φ := φ.iff ψ)
         (Γ := instBVarFormula x (.param a) ψ ::ₘ {existsTerm (.tfo x φ)}) ?_)
     simp only [instBVarFormula]
@@ -1200,7 +1206,7 @@ theorem gt_nffoli_proves_ext
         instBVarFormula x (.param a) ψ ::ₘ {existsTerm (.tfo x φ)})
       (Δ := {R (.param a) (.tfo x φ)}) ?_ ?_)
     · exact axFrom (instBVarFormula x (.param a) ψ) (hΓ := by simp) (hΔ := by simp)
-    · have dref : TFODeriv (GT_NFFOLI R).withoutCut
+    · have dref : TFODeriv (GTNFFOLI R).withoutCut
           ⟨.eq (.tfo x φ) (.tfo x φ) ::ₘ instBVarFormula x (.param a) φ ::ₘ
             instBVarFormula x (.param a) ψ ::ₘ existsTerm (.param a) ::ₘ
             instBVarFormula x (.param a) ψ ::ₘ {existsTerm (.tfo x φ)},
@@ -1218,7 +1224,7 @@ theorem gt_nffoli_proves_ext
   · refine .contrL (R (.param a) (.tfo x φ))
       (.strict rfl (.param a) (locallyClosedTerm_param a) (hR_strict a (.tfo x φ)) ?_)
     exact castAntAC
-      (allLF1 (spec := (GT_NFFOLI R).withoutCut) rfl x (.param a)
+      (allLF1 (spec := (GTNFFOLI R).withoutCut) rfl x (.param a)
         (locallyClosedTerm_param a) (fun _ ↦ isParamTerm_param a) (φ := φ.iff ψ)
         (Γ := R (.param a) (.tfo x φ) ::ₘ {existsTerm (.tfo x φ)}) (by
           simp only [instBVarFormula]
@@ -1227,7 +1233,7 @@ theorem gt_nffoli_proves_ext
             (Γ := existsTerm (.param a) ::ₘ
               R (.param a) (.tfo x φ) ::ₘ {existsTerm (.tfo x φ)})
             (Δ := {instBVarFormula x (.param a) ψ}) ?_ ?_)
-          · have dref : TFODeriv (GT_NFFOLI R).withoutCut
+          · have dref : TFODeriv (GTNFFOLI R).withoutCut
                 ⟨.eq (.tfo x φ) (.tfo x φ) ::ₘ existsTerm (.param a) ::ₘ
                   R (.param a) (.tfo x φ) ::ₘ {existsTerm (.tfo x φ)},
                   instBVarFormula x (.param a) φ ::ₘ instBVarFormula x (.param a) ψ ::ₘ
@@ -1238,7 +1244,7 @@ theorem gt_nffoli_proves_ext
                 (Δ := instBVarFormula x (.param a) φ ::ₘ instBVarFormula x (.param a) ψ ::ₘ
                   {instBVarFormula x (.param a) ψ})
                 (axFrom (R (.param a) (.tfo x φ))) (axFrom (instBVarFormula x (.param a) φ))
-            have drefN : TFODeriv (GT_NFFOLI R).withoutCut
+            have drefN : TFODeriv (GTNFFOLI R).withoutCut
                 ⟨existsTerm (.tfo x φ) ::ₘ existsTerm (.param a) ::ₘ
                   R (.param a) (.tfo x φ) ::ₘ {existsTerm (.tfo x φ)},
                   instBVarFormula x (.param a) φ ::ₘ instBVarFormula x (.param a) ψ ::ₘ
@@ -1251,12 +1257,12 @@ theorem gt_nffoli_proves_ext
               (castAntAC drefN))
           · exact axFrom (instBVarFormula x (.param a) ψ) (hΓ := by simp) (hΔ := by simp)))
 
-/-- Cut-free derivability of `AV` in `GT_NFFOLI R` (conditional on `E(τx φ₁(x))`). -/
+/-- Cut-free derivability of `AV` in `GTNFFOLI R` (conditional on `E(τx φ₁(x))`). -/
 theorem gt_nffoli_proves_av
     {R : TFOTerm P ar → TFOTerm P ar → TFOFormula P ar}
     {x y : ℕ} {φ₁ φ₂ : TFOFormula P ar}
     (hφ₁ : freeBVarsFormula φ₁ ⊆ {x}) (halpha : IsAlphaVariant x φ₁ y φ₂) :
-    CutFreeProves (GT_NFFOLI R)
+    CutFreeProves (GTNFFOLI R)
       ⟨{existsTerm (.tfo x φ₁)}, {.eq (.tfo x φ₁) (.tfo y φ₂)}⟩ := by
   have ht₁ : LocallyClosedTerm (.tfo x φ₁) := locallyClosedTerm_tfo_of_subset hφ₁
   let a := freshParam (paramsFormula φ₁ ∪ paramsFormula φ₂)
@@ -1271,7 +1277,7 @@ theorem gt_nffoli_proves_av
     rintro χ rfl h; rw [paramsFormula_existsTerm] at h; exact ha₁ h
   refine ⟨.tennantFreeR rfl y a (.tfo x φ₁) ht₁ hfresh (axFrom (existsTerm (.tfo x φ₁))) ?_ ?_⟩
   · rw [← halpha a ha₁ ha₂]
-    have dref : TFODeriv (GT_NFFOLI R).withoutCut
+    have dref : TFODeriv (GTNFFOLI R).withoutCut
         ⟨.eq (.tfo x φ₁) (.tfo x φ₁) ::ₘ existsTerm (.param a) ::ₘ
           instBVarFormula x (.param a) φ₁ ::ₘ {existsTerm (.tfo x φ₁)},
           R (.param a) (.tfo x φ₁) ::ₘ 0⟩ :=
@@ -1281,7 +1287,7 @@ theorem gt_nffoli_proves_av
       (Γ := existsTerm (.param a) ::ₘ {instBVarFormula x (.param a) φ₁})
       (castAntAC (.refN rfl (.tfo x φ₁) ht₁ dref)))
   · rw [← halpha a ha₁ ha₂]
-    have dref : TFODeriv (GT_NFFOLI R).withoutCut
+    have dref : TFODeriv (GTNFFOLI R).withoutCut
         ⟨.eq (.tfo x φ₁) (.tfo x φ₁) ::ₘ R (.param a) (.tfo x φ₁) ::ₘ
           {existsTerm (.tfo x φ₁)}, instBVarFormula x (.param a) φ₁ ::ₘ 0⟩ :=
       .tennantFreeL3 rfl x a (.tfo x φ₁) ht₁ (φ := φ₁)
@@ -1290,11 +1296,11 @@ theorem gt_nffoli_proves_av
       (castAntAC (.refN rfl (.tfo x φ₁) ht₁ dref)))
 
 /-- Cut-free derivability of the converse of `EXT`
-(`τx φ(x) = τx ψ(x) ⇒ ∀x (φ(x) ↔ ψ(x))`) in `GT_CFOLI R`. -/
+(`τx φ(x) = τx ψ(x) ⇒ ∀x (φ(x) ↔ ψ(x))`) in `GTCFOLI R`. -/
 theorem gt_cfoli_proves_ext_converse
     {R : TFOTerm P ar → TFOTerm P ar → TFOFormula P ar}
     (x : ℕ) {φ ψ : TFOFormula P ar} (hφ : freeBVarsFormula φ ⊆ {x}) :
-    CutFreeProves (GT_CFOLI R)
+    CutFreeProves (GTCFOLI R)
       ⟨{.eq (.tfo x φ) (.tfo x ψ)}, {.all x (.iff φ ψ)}⟩ := by
   have htφ : LocallyClosedTerm (.tfo x φ) := locallyClosedTerm_tfo_of_subset hφ
   let a := freshParam (paramsFormula φ ∪ paramsFormula ψ)
@@ -1310,14 +1316,14 @@ theorem gt_cfoli_proves_ext_converse
       (by simpa only [paramsFormula, paramsTerm] using h)
   refine ⟨.allR rfl x a hfresh ?_⟩
   simp only [instBVarFormula]; refine .iffR ?_ ?_
-  · have dref : TFODeriv (GT_CFOLI R).withoutCut
+  · have dref : TFODeriv (GTCFOLI R).withoutCut
         ⟨.eq (.tfo x φ) (.tfo x φ) ::ₘ {instBVarFormula x (.param a) φ},
           R (.param a) (.tfo x φ) ::ₘ instBVarFormula x (.param a) ψ ::ₘ 0⟩ :=
       .tennantClassL1 rfl x a (.tfo x φ) htφ (φ := φ)
         (axFrom (instBVarFormula x (.param a) φ)) (axFrom (R (.param a) (.tfo x φ)))
     exact castAntAC (.tennantClassL2 rfl x a (.tfo x φ) htφ (φ := ψ)
       (.ref rfl (.tfo x φ) htφ dref) (axFrom (instBVarFormula x (.param a) ψ)))
-  · have dref : TFODeriv (GT_CFOLI R).withoutCut
+  · have dref : TFODeriv (GTCFOLI R).withoutCut
         ⟨.eq (.tfo x φ) (.tfo x φ) ::ₘ R (.param a) (.tfo x φ) ::ₘ
           {instBVarFormula x (.param a) ψ}, instBVarFormula x (.param a) φ ::ₘ 0⟩ :=
       .tennantClassL2 rfl x a (.tfo x φ) htφ (φ := φ)
@@ -1325,13 +1331,13 @@ theorem gt_cfoli_proves_ext_converse
     exact castAntAC (.tennantClassL1 rfl x a (.tfo x φ) htφ (φ := ψ)
       (axFrom (instBVarFormula x (.param a) ψ)) (.ref rfl (.tfo x φ) htφ dref))
 
-/-- Cut-free derivability of the converse of `EXT` in `GT_NFFOLI R`
-(conditional on `E(τx φ(x))`). -/
+/-- Cut-free derivability of the converse of `EXT`
+(`τx φ(x) = τx ψ(x) ⇒ ∀x (φ(x) ↔ ψ(x))`) in `GTNFFOLI R`. -/
 theorem gt_nffoli_proves_ext_converse
     {R : TFOTerm P ar → TFOTerm P ar → TFOFormula P ar}
     (x : ℕ) {φ ψ : TFOFormula P ar} (hφ : freeBVarsFormula φ ⊆ {x}) :
-    CutFreeProves (GT_NFFOLI R)
-      ⟨{existsTerm (.tfo x φ), .eq (.tfo x φ) (.tfo x ψ)}, {.all x (.iff φ ψ)}⟩ := by
+    CutFreeProves (GTNFFOLI R)
+      ⟨{.eq (.tfo x φ) (.tfo x ψ)}, {.all x (.iff φ ψ)}⟩ := by
   have htφ : LocallyClosedTerm (.tfo x φ) := locallyClosedTerm_tfo_of_subset hφ
   let a := freshParam (paramsFormula φ ∪ paramsFormula ψ)
   rcases freshParam_pair_not_mem φ ψ with ⟨haφ, haψ⟩
@@ -1347,9 +1353,10 @@ theorem gt_nffoli_proves_ext_converse
     · rw [paramsFormula_existsTerm] at h; exact haφ h
     · exact freshParam_not_mem (paramsFormula φ ∪ paramsFormula ψ)
         (by simpa only [paramsFormula, paramsTerm] using h)
-  refine ⟨.allRF rfl x a hfresh ?_⟩
+  refine ⟨.contrL (.eq (.tfo x φ) (.tfo x ψ))
+    (.tennantFreeL2 rfl x (.tfo x φ) htφ (.allRF rfl x a hfresh ?_))⟩
   simp only [instBVarFormula]; refine .iffR ?_ ?_
-  · have dref : TFODeriv (GT_NFFOLI R).withoutCut
+  · have dref : TFODeriv (GTNFFOLI R).withoutCut
         ⟨.eq (.tfo x φ) (.tfo x φ) ::ₘ existsTerm (.param a) ::ₘ
           instBVarFormula x (.param a) φ ::ₘ {existsTerm (.tfo x φ)},
           R (.param a) (.tfo x φ) ::ₘ instBVarFormula x (.param a) ψ ::ₘ 0⟩ :=
@@ -1360,7 +1367,7 @@ theorem gt_nffoli_proves_ext_converse
       (castAntAC (.refN rfl (.tfo x φ) htφ dref)))
     exact castAntAC (.tennantFreeL3 rfl x a (.tfo x φ) htφ (φ := ψ)
       dref' (axFrom (instBVarFormula x (.param a) ψ)))
-  · have dref : TFODeriv (GT_NFFOLI R).withoutCut
+  · have dref : TFODeriv (GTNFFOLI R).withoutCut
         ⟨.eq (.tfo x φ) (.tfo x φ) ::ₘ R (.param a) (.tfo x φ) ::ₘ
           instBVarFormula x (.param a) ψ ::ₘ {existsTerm (.tfo x φ)},
           instBVarFormula x (.param a) φ ::ₘ 0⟩ :=
@@ -1378,14 +1385,14 @@ theorem gt_nffoli_proves_ext_converse
 
 /-! ### Fixed-Point Collapse and Classical Inconsistencies (`R = (=)` and `R = (∈)`) -/
 
-/-- Fixed-point collapse in `GT_CFOLI R`: instantiating Hintikka's Axiom `HA` at `t = τx φ(x)`
+/-- Fixed-point collapse in `GTCFOLI R`: instantiating Hintikka's Axiom `HA` at `t = τx φ(x)`
 and applying `(Ref)` proves `∀x (φ(x) ↔ x R τx φ(x))`. -/
 theorem gt_cfoli_proves_fixedPoint
     {R : TFOTerm P ar → TFOTerm P ar → TFOFormula P ar} (hR : IsTennantRel R)
     (x : ℕ) {φ : TFOFormula P ar} (hφ : freeBVarsFormula φ ⊆ {x}) :
-    Proves (GT_CFOLI R) ⟨0, {.all x (.iff φ (R (.bvar x) (.tfo x φ)))}⟩ := by
+    Proves (GTCFOLI R) ⟨0, {.all x (.iff φ (R (.bvar x) (.tfo x φ)))}⟩ := by
   have ht : LocallyClosedTerm (.tfo x φ) := locallyClosedTerm_tfo_of_subset hφ
-  rcases proves_refl_eq (spec := GT_CFOLI R) rfl (t := .tfo x φ) ht with ⟨drefl⟩
+  rcases proves_refl_eq (spec := GTCFOLI R) rfl (t := .tfo x φ) ht with ⟨drefl⟩
   rcases proves_of_withoutCut_gt_cfoli (gt_cfoli_proves_hintikka_mp hR x φ (.tfo x φ) ht)
     with ⟨dmp'⟩
   exact Nonempty.intro (cutClosed rfl drefl (dmp'.castAnt rfl))
@@ -1393,10 +1400,10 @@ theorem gt_cfoli_proves_fixedPoint
 /-- Iota relation `R(s, t) := (s = t)`. -/
 def iotaRel : TFOTerm P ar → TFOTerm P ar → TFOFormula P ar := fun s t ↦ .eq s t
 
-/-- **Iota contradiction (`R = (=)`)**: in `GT_CFOLI iotaRel`, for any predicate symbol `pA`,
+/-- **Iota contradiction (`R = (=)`)**: in `GTCFOLI iotaRel`, for any predicate symbol `pA`,
 instantiating `φ(x) = A(x) ∧ ¬A(x)` yields the empty sequent `⟨0, 0⟩`. -/
 theorem gt_cfoli_iota_inconsistent (pA : P) :
-    Proves (GT_CFOLI (P := P) (ar := ar) iotaRel) ⟨0, 0⟩ := by
+    Proves (GTCFOLI (P := P) (ar := ar) iotaRel) ⟨0, 0⟩ := by
   let atomA (t : TFOTerm P ar) : TFOFormula P ar := .pred pA (fun _ ↦ t)
   let φ : TFOFormula P ar := .and (atomA (.bvar 0)) (.neg (atomA (.bvar 0)))
   let iotaTerm : TFOTerm P ar := .tfo 0 φ; let eqId : TFOFormula P ar := .eq iotaTerm iotaTerm
@@ -1411,19 +1418,19 @@ theorem gt_cfoli_iota_inconsistent (pA : P) :
       instBVarFormula 0 iotaTerm (.iff φ (iotaRel (.bvar 0) iotaTerm)) = .iff contra eqId := by
     simp only [φ, contra, atomA, iotaRel, eqId, instBVarFormula, instBVarTerm, ↓reduceIte,
       instBVarTerm_not_mem (hx := by rw [ht]; simp)]
-  have d_all_l : TFODeriv (GT_CFOLI iotaRel)
+  have d_all_l : TFODeriv (GTCFOLI iotaRel)
       ⟨{.all 0 (.iff φ (iotaRel (.bvar 0) iotaTerm))}, {.iff contra eqId}⟩ := by
     refine .allL rfl 0 iotaTerm ht (fun h ↦ by cases h) ?_; rw [hinst]; exact .ax _ 0 0
-  rcases proves_refl_eq (spec := GT_CFOLI iotaRel) rfl iotaTerm ht with ⟨drefl⟩
-  have d_iff_l : TFODeriv (GT_CFOLI iotaRel) ⟨{.iff contra eqId, eqId}, {contra}⟩ :=
+  rcases proves_refl_eq (spec := GTCFOLI iotaRel) rfl iotaTerm ht with ⟨drefl⟩
+  have d_iff_l : TFODeriv (GTCFOLI iotaRel) ⟨{.iff contra eqId, eqId}, {contra}⟩ :=
     .iffL (.weakR contra (.ax eqId 0 {contra})) (castAntAC (.weakL eqId (.ax contra {eqId} 0)))
   have d_contra := cutClosed rfl drefl (cutClosed rfl (cutClosed rfl dfp d_all_l) d_iff_l)
   exact ⟨cutClosed rfl d_contra (.andL (castAntAC (.negL (.ax (atomA iotaTerm) 0 0))))⟩
 
 /-- **Pure-equality iota contradiction (`R = (=)`)**: even over an empty predicate signature,
-instantiating `φ(x) := ¬(x = x)` in `GT_CFOLI iotaRel` yields the empty sequent `⟨0, 0⟩`. -/
+instantiating `φ(x) := ¬(x = x)` in `GTCFOLI iotaRel` yields the empty sequent `⟨0, 0⟩`. -/
 theorem gt_cfoli_iota_inconsistent_pure :
-    Proves (GT_CFOLI (P := P) (ar := ar) iotaRel) ⟨0, 0⟩ := by
+    Proves (GTCFOLI (P := P) (ar := ar) iotaRel) ⟨0, 0⟩ := by
   let φ : TFOFormula P ar := .neg (.eq (.bvar 0) (.bvar 0))
   let iotaTerm : TFOTerm P ar := .tfo 0 φ; let eqId : TFOFormula P ar := .eq iotaTerm iotaTerm
   have hφ : freeBVarsFormula φ ⊆ {0} := fun _ hz ↦ by
@@ -1435,7 +1442,7 @@ theorem gt_cfoli_iota_inconsistent_pure :
         .iff (.neg eqId) eqId := by
     simp only [φ, iotaRel, eqId, instBVarFormula, instBVarTerm, ↓reduceIte,
       instBVarTerm_not_mem (hx := by rw [ht]; simp)]
-  have d_all_l : TFODeriv (GT_CFOLI iotaRel)
+  have d_all_l : TFODeriv (GTCFOLI iotaRel)
       ⟨{.all 0 (.iff φ (iotaRel (.bvar 0) iotaTerm))}, {.iff (.neg eqId) eqId}⟩ := by
     refine .allL rfl 0 iotaTerm ht (fun h ↦ by cases h) ?_; rw [hinst]; exact .ax _ 0 0
   exact ⟨cutClosed rfl (cutClosed rfl dfp d_all_l)
@@ -1445,20 +1452,20 @@ theorem gt_cfoli_iota_inconsistent_pure :
 def memRel (memPred : P) : TFOTerm P ar → TFOTerm P ar → TFOFormula P ar :=
   fun s t ↦ .pred memPred (fun i ↦ if i.val = 0 then s else t)
 
-/-- **Unrestricted comprehension (`R = (∈)`)**: in `GT_CFOLI (memRel memPred)` for a binary
+/-- **Unrestricted comprehension (`R = (∈)`)**: in `GTCFOLI (memRel memPred)` for a binary
 membership predicate `ar memPred = 2`, every formula `φ(y)` with `freeBVarsFormula φ ⊆ {y}`
 satisfies `∀y (y ∈ {y | φ(y)} ↔ φ(y))`. -/
 theorem gt_cfoli_comprehension (memPred : P) (_hmem : ar memPred = 2) (y : ℕ)
     {φ : TFOFormula P ar} (hφ : freeBVarsFormula φ ⊆ {y}) :
-    Proves (GT_CFOLI (memRel memPred))
+    Proves (GTCFOLI (memRel memPred))
       ⟨0, {.all y (.iff φ (memRel memPred (.bvar y) (.tfo y φ)))}⟩ :=
   gt_cfoli_proves_fixedPoint (isTennantRel_pred2 memPred) y hφ
 
-/-- **Russell's paradox (`R = (∈)`)**: in `GT_CFOLI (memRel memPred)` for a binary membership
+/-- **Russell's paradox (`R = (∈)`)**: in `GTCFOLI (memRel memPred)` for a binary membership
 predicate `ar memPred = 2`, instantiating unrestricted comprehension at `φ(y) = ¬(y ∈ y)`
 yields the empty sequent `⟨0, 0⟩`. -/
 theorem gt_cfoli_russell_inconsistent (memPred : P) (hmem : ar memPred = 2) :
-    Proves (GT_CFOLI (P := P) (ar := ar) (memRel memPred)) ⟨0, 0⟩ := by
+    Proves (GTCFOLI (P := P) (ar := ar) (memRel memPred)) ⟨0, 0⟩ := by
   let φ : TFOFormula P ar := .neg (memRel memPred (.bvar 0) (.bvar 0))
   let russellSet : TFOTerm P ar := .tfo 0 φ
   let rInR : TFOFormula P ar := memRel memPred russellSet russellSet
@@ -1477,7 +1484,7 @@ theorem gt_cfoli_russell_inconsistent (memPred : P) (hmem : ar memPred = 2) :
       simp only [memRel, instBVarFormula, rInR]; congr 1; funext i; split_ifs <;>
         simp [instBVarTerm, instBVarTerm_not_mem (hx := by rw [ht]; simp)]
     simp only [instBVarFormula, h1, h2]
-  have d_all_l : TFODeriv (GT_CFOLI (memRel memPred))
+  have d_all_l : TFODeriv (GTCFOLI (memRel memPred))
       ⟨{.all 0 (.iff φ (memRel memPred (.bvar 0) russellSet))}, {.iff (.neg rInR) rInR}⟩ := by
     refine .allL rfl 0 russellSet ht (fun h ↦ by cases h) ?_; rw [hinst]; exact .ax _ 0 0
   exact ⟨cutClosed rfl (cutClosed rfl dcomp d_all_l)

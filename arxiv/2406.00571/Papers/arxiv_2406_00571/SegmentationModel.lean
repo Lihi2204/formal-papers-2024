@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Elisha Dayag, Kevin Bui, Fredrick Park,
    Jack Xin, "An Image Segmentation Model with Transformed Total Variation", arXiv:2406.00571
-   (v1), https://arxiv.org/abs/2406.00571v1. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2406.00571v2. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -19,7 +19,7 @@ public import Papers.arxiv_2406_00571.SimplexProjection
 Formalizes the Section 2 discrete TV and Transformed Total Variation (TTV) image segmentation
 models, the closed-form phase-intensity `c_k` update, and existence of global minimizers from
 Elisha Dayag, Kevin Bui, Fredrick Park, and Jack Xin, *An Image Segmentation Model with
-Transformed Total Variation*, `arXiv:2406.00571v1` (`https://arxiv.org/abs/2406.00571v1`).
+Transformed Total Variation*, `arXiv:2406.00571v2` (`https://arxiv.org/abs/2406.00571v2`).
 
 ## Main declarations
 
@@ -34,7 +34,7 @@ Transformed Total Variation*, `arXiv:2406.00571v1` (`https://arxiv.org/abs/2406.
 
 ## Source correspondence
 
-`arXiv:2406.00571v1` (`conference_101719.tex`), Section 2:
+`arXiv:2406.00571v2` (`conference_101719.tex`), Section 2:
 
 * Discrete TV and TTV segmentation models  (lines 127–142):
   `fidelityInner`, `isotropicTVNorm`, `tvSegmentationEnergy`, `ttvGradNorm`,

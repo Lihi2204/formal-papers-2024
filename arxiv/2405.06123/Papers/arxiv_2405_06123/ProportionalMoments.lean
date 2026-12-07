@@ -30,8 +30,8 @@ import TauCeti.Analysis.SpecialFunctions.Exp.Limits
 This module formalizes Sections 6.2 and 6.3 of Di Crescenzo and Paraggio (`arXiv:2405.06123v1`)
 for proportional time-inhomogeneous rates `λ(t) = ρ μ(t)` (`ρ > 0`) under standard Lean axioms:
 
-1. **Conditional Moments, Convexity, and Dispersion for `Y(t)` (Section 6.2, `\label{mYprop}`,
-   `\label{tab:Tabella2}`, `\label{m2Yprop}`)**:
+1. **Conditional Moments, Convexity, and Dispersion for `Y(t)` (Section 6.2, Eq. (35),
+   Eq. (36))**:
    Closed forms `phiYFun_prop`, `meanY_prop`, `secondMomentY_prop`, `varY_prop`, `fanoY_prop`,
    `cvY_prop`, strict monotonicity, second derivative `hasDerivWithinAt_deriv_meanY_prop`,
    convexity/concavity criteria `convexOn_meanY_prop` and `concaveOn_meanY_prop`, the sharp
@@ -48,8 +48,8 @@ for proportional time-inhomogeneous rates `λ(t) = ρ μ(t)` (`ρ > 0`) under st
 
 ## Source correspondence
 
-* `Paper-MMAS-arXiv.tex`, Section 6 (`\label{Section9}`):
-  - Section 6.2 (`\label{mYprop}`, `\label{tab:Tabella2}`, `\label{m2Yprop}`): `meanY_prop`,
+* `Paper-MMAS-arXiv.tex`, Section 6:
+  - Section 6.2 (Eq. (35), Eq. (36)): `meanY_prop`,
     `hasDerivWithinAt_deriv_meanY_prop`, `convexOn_meanY_prop`, `concaveOn_meanY_prop`,
     `meanX_gt_meanY_iff_prop`, `meanY_lt_meanX_prop`, `secondMomentY_prop`, `varY_prop`,
     `fanoY_prop`, `cvY_prop`, `tendsto_Y_moments_prop_of_tendsto`,
@@ -61,7 +61,7 @@ for proportional time-inhomogeneous rates `λ(t) = ρ μ(t)` (`ρ > 0`) under st
 
 ## Formalization notes
 
-* Erratum #8 (Table 2, `\label{tab:Tabella2}`): for `0 < ρ < 1`, `m_X(t; j) > m_Y(t; j)` is
+* Erratum #8 (Table 2): for `0 < ρ < 1`, `m_X(t; j) > m_Y(t; j)` is
   equivalent to `M(t) < log(1 / (2 - ρ)) / (ρ - 1)`, not `>` (`erratum_prop_table2_counterexample`).
 * Erratum #9 (Section 6.2): for `0 < ρ < 1`, `lim_{t → ∞} m_{2,Y}(t; j)` has numerator
   `j (j (ρ - 1) - ρ (ρ + 1))`, not `j (j (ρ - 1) + (3 - 5 ρ) ρ)`
@@ -145,7 +145,7 @@ theorem phiYFun_prop {mu : ℝ → ℝ} (rho : ℝ) (hmu : ContinuousOn mu (Set.
     rw [Set.uIcc_of_le ht] at hτ
     rw [etaFun_prop 1 hmu hτ.1, sub_self, zero_mul, Real.exp_zero, mul_one, one_mul]
 
-/-- **Eq. `\label{mYprop}`**: closed-form conditional expected value `m_Y(t; j)` for `t ≥ 0`. -/
+/-- **Eq. (35)**: closed-form conditional expected value `m_Y(t; j)` for `t ≥ 0`. -/
 theorem meanY_prop (P : Measure Ω) [IsProbabilityMeasure P] (X Y : ℝ → Ω → ℕ)
     {mu : ℝ → ℝ} {rho : ℝ} (hrho : 0 < rho) (hmu : ContinuousOn mu (Set.Ici 0))
     (hmu_nn : ∀ t ≥ 0, 0 ≤ mu t) (j : ℕ)
@@ -266,7 +266,7 @@ theorem concaveOn_meanY_prop (P : Measure Ω) [IsProbabilityMeasure P] (X Y : �
       (monotoneOn_cumInact hmu hmu_nn ha.le hb.le hab) (sub_nonpos.mpr h1)))
     (Real.exp_pos _).le (mul_nonneg (Nat.cast_nonneg _) (hmu_nn a ha.le))
 
-/-- **Sharp Table 2 equivalence (`\label{tab:Tabella2}`, fixing Erratum #8)**: for `0 < ρ < 2`,
+/-- **Sharp Table 2 equivalence (fixing Erratum #8)**: for `0 < ρ < 2`,
 `1 ≤ j`, and `t ≥ 0`, `m_X(t; j) > m_Y(t; j)` iff `M(t) < log(1 / (2 - ρ)) / (ρ - 1)` (`ρ ≠ 1`)
 or `M(t) < 1` (`ρ = 1`). -/
 theorem meanX_gt_meanY_iff_prop (P : Measure Ω) [IsProbabilityMeasure P] (X Y : ℝ → Ω → ℕ)
@@ -298,7 +298,7 @@ theorem meanX_gt_meanY_iff_prop (P : Measure Ω) [IsProbabilityMeasure P] (X Y :
     simp only [sub_self, zero_mul, Real.exp_zero, mul_one, gt_iff_lt,
       mul_lt_iff_lt_one_right hj_pos]
 
-/-- Second regime of Table 2 (`\label{tab:Tabella2}`): when `2 ≤ ρ`, `m_Y(t; j) < m_X(t; j)` for
+/-- Second regime of Table 2: when `2 ≤ ρ`, `m_Y(t; j) < m_X(t; j)` for
 all `t ≥ 0` (`1 ≤ j`). -/
 theorem meanY_lt_meanX_prop (P : Measure Ω) [IsProbabilityMeasure P] (X Y : ℝ → Ω → ℕ)
     {mu : ℝ → ℝ} {rho : ℝ} (hle2 : 2 ≤ rho)
@@ -319,7 +319,7 @@ theorem meanY_lt_meanX_prop (P : Measure Ω) [IsProbabilityMeasure P] (X Y : ℝ
   rw [← sub_pos, hdiff]
   exact mul_pos (div_pos hj_pos hr1) (by nlinarith [Real.exp_pos ((rho - 1) * cumInact mu t)])
 
-/-- **Erratum #8 counterexample (Table 2, `\label{tab:Tabella2}`)**: for `ρ = 1 / 2`, `μ ≡ 1`,
+/-- **Erratum #8 counterexample (Table 2)**: for `ρ = 1 / 2`, `μ ≡ 1`,
 `j = 1`, `t = 3`, `M(3) > log(1 / (2 - ρ)) / (ρ - 1)` holds yet `m_X(3; 1) ≤ m_Y(3; 1)`. -/
 theorem erratum_prop_table2_counterexample :
     ∃ (P : Measure CanonicalSpace) (_ : IsProbabilityMeasure P)
@@ -385,7 +385,7 @@ theorem gammaFun_prop {mu : ℝ → ℝ} (rho : ℝ) (hmu : ContinuousOn mu (Set
       simp; ring
     exact sub_eq_zero.mp (eq_on_Ici_zero hg (by simp [g]) ht)
 
-/-- **Eq. `\label{m2Yprop}`**: closed-form conditional second moment `m_{2,Y}(t; j)` for `t ≥ 0`. -/
+/-- **Eq. (36)**: closed-form conditional second moment `m_{2,Y}(t; j)` for `t ≥ 0`. -/
 theorem secondMomentY_prop (P : Measure Ω) [IsProbabilityMeasure P] (X Y : ℝ → Ω → ℕ)
     {mu : ℝ → ℝ} {rho : ℝ} (hrho : 0 < rho) (hmu : ContinuousOn mu (Set.Ici 0))
     (hmu_nn : ∀ t ≥ 0, 0 ≤ mu t) (j : ℕ)
@@ -1033,7 +1033,7 @@ theorem hasDerivWithinAt_covXY_prop_zero (P : Measure Ω) [IsProbabilityMeasure 
     rw [mixedMoment_prop P X Y hrho hmu hmu_nn j (le_refl 0)]; simp
   rw [hmX0, hmY0, hm2X0, hmXY0]; ring
 
-/-- **Definition `\label{coeffr}` (fixing Erratum #10)**: closed-form adimensional correlation
+/-- **Definition 4.1 (fixing Erratum #10)**: closed-form adimensional correlation
 index `r(t; j)` for `1 ≤ j`, `t ≥ 0`, and `0 < M(t)`, with `2 / (j(ρ - 1))` when `ρ ≠ 1`. -/
 theorem corrIndex_prop (P : Measure Ω) [IsProbabilityMeasure P] (X Y : ℝ → Ω → ℕ)
     {mu : ℝ → ℝ} {rho : ℝ} (hrho : 0 < rho) (hmu : ContinuousOn mu (Set.Ici 0))

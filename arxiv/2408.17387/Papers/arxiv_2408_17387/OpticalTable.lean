@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jack M. Buckingham, Ivo Couckuyt, Juergen
    Branke, "Bayesian Optimization for Non-Convex Two-Stage Stochastic Optimization Problems",
-   arXiv:2408.17387 (v1), https://arxiv.org/abs/2408.17387. Original paper copyright (c) 2024
+   arXiv:2408.17387 (v2), https://arxiv.org/abs/2408.17387. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 # Analytical Solution for the Optical Table Test Problem
 
 This module formalizes the forced second-order linear differential equation for the four-spring
-optical table test problem from Appendix E.2 of arXiv:2408.17387v1:
+optical table test problem from Appendix E.2 of arXiv:2408.17387v2:
 
 * The forced differential equation (Eq. 38, `eq:app-optical-table-ode`) and simple harmonic
   floor forcing (Eq. 39, `eq:app-optical-table-floorshm`).
@@ -34,7 +34,7 @@ optical table test problem from Appendix E.2 of arXiv:2408.17387v1:
   plus superposition with the steady-state response.
 * Counterexamples witnessing the constant-offset and discriminant-threshold slips in the
   printed expressions of Eq. 40–41 (`eq:app-optical-table-solution`,
-  `eq:app-optical-table-solution-transient`) of arXiv:2408.17387v1.
+  `eq:app-optical-table-solution-transient`) of arXiv:2408.17387v2.
 
 All results are proved under standard Lean axioms.
 -/

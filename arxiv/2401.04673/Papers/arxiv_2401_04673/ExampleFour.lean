@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maciej Blaszak, Krzysztof Marciniak,
-   "Algebraic curves as a source of separable multi-Hamiltonian systems", arXiv:2401.04673 (v1),
+   "Algebraic curves as a source of separable multi-Hamiltonian systems", arXiv:2401.04673 (v2),
    https://arxiv.org/abs/2401.04673, DOI: https://doi.org/10.46298/ocnmp.12861. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 
 Formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of the
 explicit two-block bi-Hamiltonian Stäckel example in Section 5 of Błaszak–Marciniak
-(`arXiv:2401.04673v1`), covering Example 4. Formalized errata counterexamples and
+(`arXiv:2401.04673v2`), covering Example 4. Formalized errata counterexamples and
 block-curve identifications live in `Papers/arxiv_2401_04673/ErrataCounterexamples.lean`, and
 Poisson compatibility and pencil Jacobi identities live in
 `Papers/arxiv_2401_04673/ExamplesPoissonPencil.lean`.
@@ -38,7 +38,7 @@ Poisson compatibility and pencil Jacobi identities live in
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2401.04673v1`):
+From `main.tex` (`arXiv:2401.04673v2`):
 - `\label{E3}`, `\label{ela2}`:
   two-block ($n = 2, m = 2, n_1 = n_2 = 1, \alpha = 1$) algebraic curves, $s = 1$ Miura map,
   conformally flat Hamiltonians $(h_1, h_2)$, Poisson operators $(\pi_0, \pi_1)$,

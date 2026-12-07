@@ -1,5 +1,7 @@
 # Conservation of the Passband Signal Amplitude Using a Filter Based on the Fast Fourier Transform Algorithm (`arXiv:2407.13414v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Flávio Dalossa Freire and Isabel Gebauer Soares**, *"Conservation of
 the passband signal amplitude using a filter based on the Fast Fourier Transform algorithm"*
 (`arXiv:2407.13414v1`, submitted 2024-07-18).

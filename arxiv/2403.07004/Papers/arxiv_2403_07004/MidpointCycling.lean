@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vaclav Voracek, Tomas Werner, "Convergence
-   of Some Convex Message Passing Algorithms to a Fixed Point", arXiv:2403.07004 (v1),
+   of Some Convex Message Passing Algorithms to a Fixed Point", arXiv:2403.07004 (v2),
    https://arxiv.org/abs/2403.07004. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -48,7 +48,7 @@ an unconstrained pointwise maximum of 13 affine functions in $\mathbb{R}^3$.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2403.07004v1`), Section 4
+- `main.tex` (`arXiv:2403.07004v2`), Section 4
   (`\ref{sec:midpoint}`): Proposition on cycling of the mid-point rule, Table
   `\ref{tab:midpoint_points}`, Inequalities `\ref{eq:midpoint_hyperplanes}`, and Equation
   `\ref{eq:fun-cycle}`.

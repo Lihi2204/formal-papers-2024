@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tim Tsz-Kit Lau, Weijian Li, Chenwei Xu,
    Han Liu, Mladen Kolar, "Communication-Efficient Adaptive Batch Size Strategies for
-   Distributed Local Gradient Methods", arXiv:2406.13936 (v1), https://arxiv.org/abs/2406.13936v1.
+   Distributed Local Gradient Methods", arXiv:2406.13936 (v2), https://arxiv.org/abs/2406.13936v2.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,12 +22,12 @@ import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.MeasureTheory.Measure.Count
 
 /-!
-# Exponent Counterexample and Concrete Adaptive Minibatch Local SGD (`arXiv:2406.13936v1`)
+# Exponent Counterexample and Concrete Adaptive Minibatch Local SGD (`arXiv:2406.13936v2`)
 
 This module establishes two concrete genuine-carrier results under standard Lean axioms for
 Tim Tsz-Kit Lau, Weijian Li, Chenwei Xu, Han Liu, and Mladen Kolar,
 *Communication-Efficient Adaptive Batch Size Strategies for Distributed Local Gradient Methods*
-(`arXiv:2406.13936v1`):
+(`arXiv:2406.13936v2`):
 
 1. A scalar smooth strongly convex counterexample refuting the unrepaired factor of $10$ in the
    exponential decay rate $-\frac{\mu K}{10 L (H M + \eta^2)}$ printed in Theorem 1, uniformly
@@ -83,7 +83,7 @@ Tim Tsz-Kit Lau, Weijian Li, Chenwei Xu, Han Liu, and Mladen Kolar,
 
 ## Formalization Notes
 
-* Theorem 1 (`\label{thm:conv_strong_cvx}`, `main_batch_local.tex:926-934`, `arXiv:2406.13936v1`)
+* Theorem 1 (`\label{thm:conv_strong_cvx}`, `main_batch_local.tex:926-934`, `arXiv:2406.13936v2`)
   states the exponential convergence factor $\exp\bigl(-\frac{\mu K}{10 L (H M + \eta^2)}\bigr)$
   under the step-size bound $\alpha \le \frac{1}{10 L (H M + \eta^2)}$ and geometric output
   weights proportional to $(1 - \mu \alpha / 2)^{-k}$. As noted in the paper's own proof

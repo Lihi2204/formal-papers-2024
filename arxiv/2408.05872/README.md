@@ -1,5 +1,7 @@
 # Polynomials with factors of the form $(x^q-a)$ with roots modulo every integer
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of Bhawesh Mishra's paper characterizing when a finite product $\prod_{j=1}^l (x^q - a_j) \in \mathbb{Z}[x]$ (for an odd prime $q$ and non-zero $q$-free integers $a_1, \dots, a_l \notin \{-1, 1\}$ with $k \ge 2$ distinct prime divisors) is intersective, i.e. admits a root modulo every positive integer.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Formalization in Lean 4 under standard Lean axioms (`propext`, `Classical.choice
 - **Title**: *Polynomials with factors of the form $(x^q-a)$ with roots modulo every integer*
 - **Author(s)**: Bhawesh Mishra
 - **Copyright**: Copyright © 2025 Bhawesh Mishra (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2408.05872 (`arXiv:2408.05872`); DOI: https://doi.org/10.1080/00927872.2024.2362332; Communications in Algebra. Volume 52, 2024 - Issue 11. pp. 4946-4954 (Rank #172)
+- **Source**: https://arxiv.org/abs/2408.05872 (`arXiv:2408.05872v2`); DOI: https://doi.org/10.1080/00927872.2024.2362332; Communications in Algebra. Volume 52, 2024 - Issue 11. pp. 4946-4954 (Rank #172)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

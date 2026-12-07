@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Uditnarayan Kouskiya and Amit Acharya,
    "Inviscid Burgers as a degenerate elliptic problem", arXiv:2401.08814 (2024-01-16),
-   https://arxiv.org/abs/2401.08814v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2401.08814v6. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4 (licensed under Apache-2.0); no
@@ -23,7 +23,7 @@ Converse deduction of the spatial integral conservation law from the piecewise P
 Rankine–Hugoniot jump conditions across finitely many non-intersecting interfaces, extension
 across finitely many crossing and shock-interaction times, Half N-wave and N-wave mass
 conservation, and refutation of the sign typo in `\label{eq:int_conv_u}`, from Appendix C.3 of
-Kouskiya and Acharya, *Inviscid Burgers as a degenerate elliptic problem* (`arXiv:2401.08814v1`,
+Kouskiya and Acharya, *Inviscid Burgers as a degenerate elliptic problem* (`arXiv:2401.08814v6`,
 `new_appendix.tex`).
 
 ## Main declarations
@@ -50,7 +50,7 @@ Kouskiya and Acharya, *Inviscid Burgers as a degenerate elliptic problem* (`arXi
 
 ## Source correspondence
 
-- Source paper: `new_appendix.tex` (`arXiv:2401.08814v1`).
+- Source paper: `new_appendix.tex` (`arXiv:2401.08814v6`).
 - Section `\subsection{Burgers equation and the jump condition imply...}` and
   `\label{eq:int_conv_u}`: all declarations in `ConverseConservationAndErratum`.
 
@@ -64,7 +64,7 @@ Kouskiya and Acharya, *Inviscid Burgers as a degenerate elliptic problem* (`arXi
   `integral_conservation_of_multiInterface_pde_rh` integrates across finitely many crossing and
   interaction instants $0 = t^*_0 < \cdots < t^*_{n+1} = T$.
 - **Sign discrepancy in `\label{eq:int_conv_u}`** (`new_appendix.tex:260–261`,
-  `arXiv:2401.08814v1`): the printed equation writes `+` in front of
+  `arXiv:2401.08814v6`): the printed equation writes `+` in front of
   $\int_0^t (F(r, z) - F(l, z))\,dz$ instead of `-`; refuted in
   `conservIntegralPrinted_rarefaction_counterexample`.
 -/

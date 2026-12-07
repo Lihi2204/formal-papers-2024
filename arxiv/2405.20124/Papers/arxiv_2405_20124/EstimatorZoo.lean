@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Man-Chung Yue, Yves Rychener, Daniel Kuhn,
    Viet Anh Nguyen, "A Geometric Unification of Distributionally Robust Covariance Estimators:
-   Shrinking the Spectrum by Inflating the Ambiguity Set", arXiv:2405.20124 (v1),
+   Shrinking the Spectrum by Inflating the Ambiguity Set", arXiv:2405.20124 (v3),
    https://arxiv.org/abs/2405.20124. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -35,7 +35,7 @@ import Mathlib.Tactic.Ring
 # Explicit Distributionally Robust Covariance Estimators (KL, Wasserstein, Fisher–Rao)
 
 This module synthesizes the explicit distributionally robust covariance shrinkage estimators of
-Section 4 (`arXiv:2405.20124v1`) and connects them to the unconditional Theorem 1 / Table 2
+Section 4 (`arXiv:2405.20124v3`) and connects them to the unconditional Theorem 1 / Table 2
 framework under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. Unconditional Table 2 identification (`eigenvalueMap_genDiv_eq_tableAEigMap`) and unconditional

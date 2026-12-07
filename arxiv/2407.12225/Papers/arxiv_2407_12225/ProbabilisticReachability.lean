@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Saber Jafarpour, Zishun Liu, Yongxin Chen,
-   "Probabilistic Reachability Analysis of Stochastic Control Systems", arXiv:2407.12225 (v1),
-   https://arxiv.org/abs/2407.12225v1. Original paper copyright (c) 2024 the author(s), licensed
+   "Probabilistic Reachability Analysis of Stochastic Control Systems", arXiv:2407.12225 (v2),
+   https://arxiv.org/abs/2407.12225v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,9 +19,9 @@ import PaperLib.LinearAlgebra.Matrix.Metzler
 import PaperLib.Probability.LinearQuadraticGaussian.Picard
 
 /-!
-# Probabilistic Reachable Sets, Case Studies, and Linear SDE Witness (`arXiv:2407.12225v1`)
+# Probabilistic Reachable Sets, Case Studies, and Linear SDE Witness (`arXiv:2407.12225v2`)
 
-Formalizes Sections VI, VII, and VIII-A of Jafarpour, Liu, and Chen (`arXiv:2407.12225v1`):
+Formalizes Sections VI, VII, and VIII-A of Jafarpour, Liu, and Chen (`arXiv:2407.12225v2`):
 Theorem 2 (`\label{thm: PRS}`, `\eqref{eq:dPRS}`), tightness monotonicity, minimum-distance
 membership equivalence and convexity of the distance oracle, Proposition 2,
 Proposition 3, and the 2D `MultiWienerSpace (Fin 2)` witness for
@@ -48,7 +48,7 @@ Proposition 3, and the 2D `MultiWienerSpace (Fin 2)` witness for
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2407.12225v1`):
+* `main.tex` (`arXiv:2407.12225v2`):
   * Section VI (`\label{thm: PRS}`, `\eqref{eq:dPRS}`): `thm_prob_reachable_set`,
     `thm_prob_reachable_set_of_continuous`, `probReachableSet_tightness_mono`,
     `mem_add_closedBall_iff_infDist_le`, `convexOn_dist_of_convex`.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Berk Bozkurt, Aditya Mahajan, Ashutosh
    Nayyar, Yi Ouyang, "Model approximation in MDPs with unbounded per-step cost",
-   arXiv:2402.08813, https://arxiv.org/abs/2402.08813. Original paper copyright (c) 2024 the
+   arXiv:2402.08813v1, https://arxiv.org/abs/2402.08813v1. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -45,7 +45,7 @@ All declarations use only standard Lean axioms (`propext`, `Classical.choice`, `
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2402.08813`, Sections 5.3–5.4):
+Corresponds to `main.tex` (`arXiv:2402.08813v1`, Sections 5.3–5.4):
 `cor:AIS_sup` (`1184-1221`) and Section 5.4 (`1225-1268`).
 
 ## Formalization Notes
@@ -194,7 +194,7 @@ private lemma kernel_integral_sub_le_tv (M Mhat : MDP S A) {w : S → ℝ} {v : 
     rwa [minkowskiRel_ipmSetTV, ipmDist_ipmSetTV_eq_etvDist,
       show (v₁Sub : S → ℝ) = (v : S → ℝ) from hv1_eq] at h1
 
-/-- `Corollary \ref{cor:AIS_sup}`, part 1 (`main.tex:1187-1197`) in `ℝ≥0∞`. -/
+/-- `Corollary 1`, part 1 (`main.tex:1187-1197`) in `ℝ≥0∞`. -/
 theorem cor_AIS_sup_tv {M Mhat : MDP S A} {w : S → ℝ} (hw : ∀ s, 1 ≤ w s) (α₁ α₂ : ℝ)
     (hα₁ : 0 < α₁) {κ : ℝ} (hDP : AssmDPSolvable M Mhat w) (hStab : AssmStability M Mhat κ w hDP)
     (hopen : AssmOpenloop M Mhat κ w hDP) {πhatstar : Kernel S A} [IsMarkovKernel πhatstar]
@@ -215,7 +215,7 @@ theorem cor_AIS_sup_tv {M Mhat : MDP S A} {w : S → ℝ} (hw : ∀ s, 1 ≤ w s
     (kernel_integral_sub_le_tv M Mhat (mem_valueSet_iff.mp hDP.hatOptVal_mem).1)
   exact h1.trans (mul_le_mul_of_nonneg_left h2 zero_le)
 
-/-- `Corollary \ref{cor:AIS_sup}`, part 1 (`main.tex:1187-1197`) in finite `ℝ` using `tvDist`. -/
+/-- `Corollary 1`, part 1 (`main.tex:1187-1197`) in finite `ℝ` using `tvDist`. -/
 theorem cor_AIS_sup_tv_of_ne_top {M Mhat : MDP S A} {w : S → ℝ} (hw : ∀ s, 1 ≤ w s) (α₁ α₂ : ℝ)
     (hα₁ : 0 < α₁) {κ : ℝ} (hDP : AssmDPSolvable M Mhat w) (hStab : AssmStability M Mhat κ w hDP)
     (hopen : AssmOpenloop M Mhat κ w hDP) {πhatstar : Kernel S A} [IsMarkovKernel πhatstar]
@@ -268,7 +268,7 @@ private lemma kernel_integral_sub_le_was_of_ne_top [MetricSpace S] (M Mhat : MDP
   rw [minkowskiRel_ipmSetWas] at h0
   exact h0.trans (by gcongr; exact ipmDist_ipmSetWas_le_wassersteinEDist hm_orig hm_hat)
 
-/-- `Corollary \ref{cor:AIS_sup}`, part 2 (`main.tex:1199-1208`) under `lipSemi \hat V^\star ≠ ⊤`
+/-- `Corollary 1`, part 2 (`main.tex:1199-1208`) under `lipSemi \hat V^\star ≠ ⊤`
 on any `[MetricSpace S] [MeasurableSpace S]`. -/
 theorem cor_AIS_sup_was_of_lip_ne_top [MetricSpace S] {M Mhat : MDP S A} {w : S → ℝ}
     (hw : ∀ s, 1 ≤ w s) (α₁ α₂ : ℝ) (hα₁ : 0 < α₁) {κ : ℝ} (hDP : AssmDPSolvable M Mhat w)
@@ -290,7 +290,7 @@ theorem cor_AIS_sup_was_of_lip_ne_top [MetricSpace S] {M Mhat : MDP S A} {w : S 
     (kernel_integral_sub_le_was_of_ne_top M Mhat hopen.openLoop_orig hopen.openLoop_hat
       hDP.hatOptValSub hlip)
 
-/-- `Corollary \ref{cor:AIS_sup}`, part 2 (`main.tex:1199-1208`) in `ℝ≥0∞` on any Polish Borel
+/-- `Corollary 1`, part 2 (`main.tex:1199-1208`) in `ℝ≥0∞` on any Polish Borel
 metric space, valid without assuming `lipSemi \hat V^\star ≠ ⊤`. -/
 theorem cor_AIS_sup_was [MetricSpace S] [PolishSpace S] [BorelSpace S] {M Mhat : MDP S A}
     {w : S → ℝ} (hw : ∀ s, 1 ≤ w s) (α₁ α₂ : ℝ) (hα₁ : 0 < α₁) {κ : ℝ}
@@ -317,7 +317,7 @@ theorem cor_AIS_sup_was [MetricSpace S] [PolishSpace S] [BorelSpace S] {M Mhat :
   · exact cor_AIS_sup_was_of_lip_ne_top hw α₁ α₂ hα₁ hDP hStab hopen hπhat_gr
       hπhat_stM hπhat_stH hlip
 
-/-- `Corollary \ref{cor:AIS_sup}`, part 2 (`main.tex:1199-1208`) in finite `ℝ` form. -/
+/-- `Corollary 1`, part 2 (`main.tex:1199-1208`) in finite `ℝ` form. -/
 theorem cor_AIS_sup_was_of_ne_top [MetricSpace S] {M Mhat : MDP S A} {w : S → ℝ}
     (hw : ∀ s, 1 ≤ w s) (α₁ α₂ : ℝ) (hα₁ : 0 < α₁) {κ : ℝ} (hDP : AssmDPSolvable M Mhat w)
     (hStab : AssmStability M Mhat κ w hDP) (hopen : AssmOpenloop M Mhat κ w hDP)
@@ -335,7 +335,7 @@ theorem cor_AIS_sup_was_of_ne_top [MetricSpace S] {M Mhat : MDP S A} {w : S → 
     (cor_AIS_sup_was_of_lip_ne_top hw α₁ α₂ hα₁ hDP hStab hopen hπhat_gr hπhat_stM hπhat_stH hlip)
     hcost hlip hwas
 
-/-- `Corollary \ref{cor:AIS_sup}`, part 3 (`main.tex:1209-1220`): weighted TV in `ℝ≥0∞`. -/
+/-- `Corollary 1`, part 3 (`main.tex:1209-1220`): weighted TV in `ℝ≥0∞`. -/
 theorem cor_AIS_sup_wtv {M Mhat : MDP S A} {w : S → ℝ} (hw : ∀ s, 1 ≤ w s) (α₁ α₂ : ℝ)
     (hα₁ : 0 < α₁) {κ : ℝ} (hDP : AssmDPSolvable M Mhat w) (hStab : AssmStability M Mhat κ w hDP)
     (hopen : AssmOpenloop M Mhat κ w hDP) {πhatstar : Kernel S A} [IsMarkovKernel πhatstar]
@@ -361,7 +361,7 @@ theorem cor_AIS_sup_wtv {M Mhat : MDP S A} {w : S → ℝ} (hw : ∀ s, 1 ≤ w 
       ((hopen.openLoop_orig a).openLoop_kernel_mem_probWeightedSet s)
       ((hopen.openLoop_hat a).openLoop_kernel_mem_probWeightedSet s)]
 
-/-- `Corollary \ref{cor:AIS_sup}`, part 3 (`main.tex:1209-1220`) in finite `ℝ`. -/
+/-- `Corollary 1`, part 3 (`main.tex:1209-1220`) in finite `ℝ`. -/
 theorem cor_AIS_sup_wtv_of_ne_top {M Mhat : MDP S A} {w : S → ℝ} (hw : ∀ s, 1 ≤ w s) (α₁ α₂ : ℝ)
     (hα₁ : 0 < α₁) {κ : ℝ} (hDP : AssmDPSolvable M Mhat w) (hStab : AssmStability M Mhat κ w hDP)
     (hopen : AssmOpenloop M Mhat κ w hDP) {πhatstar : Kernel S A} [IsMarkovKernel πhatstar]

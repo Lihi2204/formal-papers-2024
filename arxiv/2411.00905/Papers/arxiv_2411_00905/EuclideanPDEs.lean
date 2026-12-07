@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hans Harder, Feliks Nüske, Friedrich M.
    Philipp, Manuel Schaller, Karl Worthmann, Sebastian Peitz, "Group-Convolutional Extended
-   Dynamic Mode Decomposition", arXiv:2411.00905v2, https://arxiv.org/abs/2411.00905, DOI:
+   Dynamic Mode Decomposition", arXiv:2411.00905v3, https://arxiv.org/abs/2411.00905, DOI:
    https://doi.org/10.1016/j.physd.2025.134725. Original paper copyright (c) 2024-2025 the authors,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ import TauCeti.Analysis.Calculus.Gradient
 
 Formalization of the Euclidean-equivariant partial differential equation examples and the
 Koopman eigenfunction residual metric in Harder, Nüske, Philipp, Schaller, Worthmann, and Peitz,
-*Group-Convolutional Extended Dynamic Mode Decomposition* (`arXiv:2411.00905v2`):
+*Group-Convolutional Extended Dynamic Mode Decomposition* (`arXiv:2411.00905v3`):
 
 - the left action of the Euclidean rigid-motion group `E ≃ᵃⁱ[ℝ] E` (shifts, rotations, and
   reflections) on scalar and vector spatial fields `E → F`, together with its commutation laws
@@ -82,7 +82,7 @@ Koopman eigenfunction residual metric in Harder, Nüske, Philipp, Schaller, Wort
 
 ## Source correspondence
 
-- `convolutional_edmd.tex` (`arXiv:2411.00905v2`):
+- `convolutional_edmd.tex` (`arXiv:2411.00905v3`):
   - `\label{eq:ks}` & Euclidean-group PDE symmetry in `\label{sec:preliminaries}`:
     `euclideanFieldAct`, `euclideanFieldMulAction`,
     `norm_gradient_euclideanFieldAct`, `laplacian_euclideanFieldAct`,

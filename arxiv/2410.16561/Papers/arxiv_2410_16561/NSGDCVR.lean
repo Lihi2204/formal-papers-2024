@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tao Sun, Xinwang Liu, Kun Yuan, "Revisiting
    Gradient Normalization and Clipping for Nonconvex SGD under Heavy-Tailed Noise: Necessity,
-   Sufficiency, and Acceleration", arXiv:2410.16561 (v1), https://arxiv.org/abs/2410.16561.
+   Sufficiency, and Acceleration", arXiv:2410.16561 (v4), https://arxiv.org/abs/2410.16561.
    Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -34,7 +34,7 @@ import Mathlib.Probability.Process.Filtration
 import Mathlib.Tactic.Positivity
 
 /-!
-# Convergence Rate of NSGDC-VR (`arXiv:2410.16561v1`, Theorem 4)
+# Convergence Rate of NSGDC-VR (`arXiv:2410.16561v4`, Theorem 4)
 
 This module formalizes Theorem 4 for Normalized Stochastic Gradient Descent
 with Clipping and Variance Reduction (`nsgdcvrW` / `nsgdcvrM`) under
@@ -43,7 +43,7 @@ using strictly standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`
 
 ## Main declarations
 
-* `theorem_th2_c_nsgdcvr`: Theorem 4 of `arXiv:2410.16561v1`.
+* `theorem_th2_c_nsgdcvr`: Theorem 4 of `arXiv:2410.16561v4`.
 
 ## Source correspondence
 
@@ -943,7 +943,7 @@ private lemma nsgdcvr_bias_noise_le {σ p L g0 T : ℝ} (hσ : 0 < σ) (hp1 : 1 
     have hbias := hbias_le.trans_eq (by rw [hbias_pow])
     linarith only [hbias, hnoise, hrhs_nn]
 
-/-- Convergence rate of NSGDC-VR (`\label{th2-c}`, Theorem 4 of `arXiv:2410.16561v1`) under
+/-- Convergence rate of NSGDC-VR (`\label{th2-c}`, Theorem 4 of `arXiv:2410.16561v4`) under
 individual Lipschitz smoothness and heavy-tailed stochastic gradient noise. -/
 theorem theorem_th2_c_nsgdcvr {Ω E Ξ : Type*} {mΩ : MeasurableSpace Ω}
     {μ : Measure Ω} [IsProbabilityMeasure μ] [NormedAddCommGroup E] [InnerProductSpace ℝ E]

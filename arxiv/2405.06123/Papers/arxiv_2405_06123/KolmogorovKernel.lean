@@ -14,6 +14,8 @@ module
 public import Papers.arxiv_2405_06123.Model
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -49,8 +51,8 @@ uniform all-order polynomial moment bounds on `[0, T]` under standard Lean axiom
 
 ## Source correspondence
 
-* `Paper-MMAS-arXiv.tex`, Section 2 (`\label{Section2}`),
-  non-explosivity discussion (line 135) and Eqs. `\label{probeqdiff}`–`\label{condini}`.
+* `Paper-MMAS-arXiv.tex`, Section 2,
+  non-explosivity discussion (line 135) and Eqs. (2)–(3).
 -/
 
 public section
@@ -965,5 +967,484 @@ theorem uniform_moment_bound_stateProb {Ω : Type*} [MeasurableSpace Ω] (P : Me
   gcongr
 
 end KolmogorovKernel
+
+section TwoParameterKernel
+
+/-- Two-parameter Markov transition probability `P(s, t; p, q)` from state `p = (n₀, k₀)` at time
+`s` to state `q = (n, k)` at time `t` (`0 ≤ s ≤ t`), obtained by time-shifting the rates by `s`
+and translating the inactive count by `k₀`. -/
+@[expose] noncomputable def transKernel (lam mu : ℝ → ℝ) (s t : ℝ) (p q : ℕ × ℕ) : ℝ :=
+  if t ≤ s then (if p = q then 1 else 0)
+  else if p.2 ≤ q.2 then
+    kolmogorovKernel (fun τ ↦ lam (s + τ)) (fun τ ↦ mu (s + τ)) p.1 (t - s) q.1 (q.2 - p.2)
+  else 0
+
+/-- Unapplied definitional unfolding of `transKernel`. -/
+theorem transKernel_def (lam mu : ℝ → ℝ) :
+    transKernel lam mu = fun s t p q ↦
+      if t ≤ s then (if p = q then 1 else 0)
+      else if p.2 ≤ q.2 then
+        kolmogorovKernel (fun τ ↦ lam (s + τ)) (fun τ ↦ mu (s + τ)) p.1 (t - s) q.1 (q.2 - p.2)
+      else 0 := by rfl
+
+/-- Pointwise evaluation of `transKernel`. -/
+theorem transKernel_apply (lam mu : ℝ → ℝ) (s t : ℝ) (p q : ℕ × ℕ) :
+    transKernel lam mu s t p q =
+      if t ≤ s then (if p = q then 1 else 0)
+      else if p.2 ≤ q.2 then
+        kolmogorovKernel (fun τ ↦ lam (s + τ)) (fun τ ↦ mu (s + τ)) p.1 (t - s) q.1 (q.2 - p.2)
+      else 0 := by rfl
+
+/-- Identity property at `t = s`: `transKernel lam mu s s p q = δ_{p, q}`. -/
+@[simp]
+theorem transKernel_self (lam mu : ℝ → ℝ) (s : ℝ) (p q : ℕ × ℕ) :
+    transKernel lam mu s s p q = if p = q then 1 else 0 := by
+  simp [transKernel]
+
+/-- Simplified form of `transKernel` for `s ≤ t`. -/
+theorem transKernel_eq_ite_of_le (lam mu : ℝ → ℝ) {s t : ℝ} (hst : s ≤ t) (p q : ℕ × ℕ) :
+    transKernel lam mu s t p q =
+      if p.2 ≤ q.2 then
+        kolmogorovKernel (fun τ ↦ lam (s + τ)) (fun τ ↦ mu (s + τ)) p.1 (t - s) q.1 (q.2 - p.2)
+      else 0 := by
+  by_cases hts : t ≤ s
+  · obtain rfl : t = s := le_antisymm hts hst
+    simp only [transKernel, le_refl, ↓reduceIte, sub_self, kolmogorovKernel_zero]
+    by_cases heq : p = q
+    · simp [heq]
+    · rw [ite_eq_right_iff.mpr (fun h ↦ (heq h).elim)]
+      split_ifs with _ h'
+      · exfalso; exact heq (Prod.ext h'.1.symm (by omega))
+      · rfl
+      · rfl
+  · simp [transKernel, hts]
+
+/-- Starting from `(j, 0)` at time `0`, `transKernel` recovers `kolmogorovKernel`. -/
+theorem transKernel_zero_left (lam mu : ℝ → ℝ) (j : ℕ) {t : ℝ} (ht : 0 ≤ t) (n k : ℕ) :
+    transKernel lam mu 0 t (j, 0) (n, k) = kolmogorovKernel lam mu j t n k := by
+  rw [transKernel_eq_ite_of_le lam mu ht]; simp
+
+/-- Inactives never decrease: `transKernel lam mu s t p q = 0` whenever `q.2 < p.2`. -/
+theorem transKernel_eq_zero_of_lt_snd (lam mu : ℝ → ℝ) (s t : ℝ) {p q : ℕ × ℕ}
+    (hq : q.2 < p.2) : transKernel lam mu s t p q = 0 := by
+  rw [transKernel_apply]
+  split_ifs with _ h2
+  · exact absurd h2 (fun he ↦ by rw [he] at hq; omega)
+  · rfl
+  · omega
+  · rfl
+
+/-- Total population `X + Y` never decreases: `transKernel lam mu s t p q = 0` whenever
+`s ≤ t` and `q.1 + q.2 < p.1 + p.2`. -/
+theorem transKernel_eq_zero_of_lt_add (lam mu : ℝ → ℝ) {s t : ℝ} (hst : s ≤ t)
+    {p q : ℕ × ℕ} (hq : q.1 + q.2 < p.1 + p.2) : transKernel lam mu s t p q = 0 := by
+  rw [transKernel_eq_ite_of_le lam mu hst]
+  split_ifs
+  · exact kolmogorovKernel_eq_zero_of_not_mem_reachable _ _ _ _ (by simp; omega)
+  · rfl
+
+private lemma continuousOn_shift {f : ℝ → ℝ} (hf : ContinuousOn f (Set.Ici 0)) {s : ℝ}
+    (hs : 0 ≤ s) : ContinuousOn (fun τ ↦ f (s + τ)) (Set.Ici 0) :=
+  hf.comp (continuous_const.add continuous_id).continuousOn fun _ hτ ↦ add_nonneg hs hτ
+
+private lemma nonneg_shift {f : ℝ → ℝ} (hf : ∀ t ≥ 0, 0 ≤ f t) {s : ℝ} (hs : 0 ≤ s) :
+    ∀ τ ≥ 0, 0 ≤ f (s + τ) := fun _ hτ ↦ hf _ (add_nonneg hs hτ)
+
+/-- Nonnegativity of `transKernel` for `s ≥ 0`. -/
+theorem transKernel_nonneg {lam mu : ℝ → ℝ}
+    (hlam_nn : ∀ t ≥ 0, 0 ≤ lam t) (hmu_nn : ∀ t ≥ 0, 0 ≤ mu t)
+    {s : ℝ} (hs : 0 ≤ s) (t : ℝ) (p q : ℕ × ℕ) :
+    0 ≤ transKernel lam mu s t p q := by
+  by_cases hst : s ≤ t
+  · rw [transKernel_eq_ite_of_le lam mu hst]
+    split_ifs
+    · exact kolmogorovKernel_nonneg (nonneg_shift hlam_nn hs) (nonneg_shift hmu_nn hs)
+        p.1 q.1 (q.2 - p.2) (sub_nonneg.mpr hst)
+    · exact le_rfl
+  · rw [transKernel_apply, ite_eq_left_iff.mpr (fun h ↦ (h (le_of_not_ge hst)).elim)]
+    split_ifs <;> norm_num
+
+/-- Row stochasticity (`HasSum _ 1`) of `transKernel` for `0 ≤ s ≤ t`. -/
+theorem hasSum_transKernel_eq_one {lam mu : ℝ → ℝ}
+    (hlam : ContinuousOn lam (Set.Ici 0)) (hmu : ContinuousOn mu (Set.Ici 0))
+    (hlam_nn : ∀ t ≥ 0, 0 ≤ lam t) (hmu_nn : ∀ t ≥ 0, 0 ≤ mu t)
+    {s t : ℝ} (hs : 0 ≤ s) (hst : s ≤ t) (p : ℕ × ℕ) :
+    HasSum (fun q : ℕ × ℕ ↦ transKernel lam mu s t p q) 1 := by
+  have h1 := hasSum_kolmogorovKernel_eq_one (continuousOn_shift hlam hs)
+    (continuousOn_shift hmu hs) (nonneg_shift hlam_nn hs) (nonneg_shift hmu_nn hs)
+    p.1 (sub_nonneg.mpr hst)
+  let f : ℕ × ℕ → ℕ × ℕ := fun r ↦ (r.1, p.2 + r.2)
+  have hf_inj : Function.Injective f := fun r₁ r₂ hr ↦
+    Prod.ext (by simpa [f] using congrArg Prod.fst hr)
+      (by have := congrArg Prod.snd hr; dsimp [f] at this; omega)
+  rw [← hf_inj.hasSum_iff]
+  · refine h1.congr_fun fun r ↦ ?_
+    simp [f, transKernel_eq_ite_of_le lam mu hst]
+  · intro q hq
+    exact transKernel_eq_zero_of_lt_snd lam mu s t <| by
+      by_contra! hle; exact hq ⟨(q.1, q.2 - p.2), Prod.ext rfl (by dsimp [f]; omega)⟩
+
+/-- Summability of `transKernel lam mu s t p` for `0 ≤ s ≤ t`. -/
+theorem summable_transKernel {lam mu : ℝ → ℝ}
+    (hlam : ContinuousOn lam (Set.Ici 0)) (hmu : ContinuousOn mu (Set.Ici 0))
+    (hlam_nn : ∀ t ≥ 0, 0 ≤ lam t) (hmu_nn : ∀ t ≥ 0, 0 ≤ mu t)
+    {s t : ℝ} (hs : 0 ≤ s) (hst : s ≤ t) (p : ℕ × ℕ) :
+    Summable (fun q : ℕ × ℕ ↦ transKernel lam mu s t p q) :=
+  (hasSum_transKernel_eq_one hlam hmu hlam_nn hmu_nn hs hst p).summable
+
+/-- Total probability conservation `∑' q, transKernel lam mu s t p q = 1` for `0 ≤ s ≤ t`. -/
+theorem tsum_transKernel_eq_one {lam mu : ℝ → ℝ}
+    (hlam : ContinuousOn lam (Set.Ici 0)) (hmu : ContinuousOn mu (Set.Ici 0))
+    (hlam_nn : ∀ t ≥ 0, 0 ≤ lam t) (hmu_nn : ∀ t ≥ 0, 0 ≤ mu t)
+    {s t : ℝ} (hs : 0 ≤ s) (hst : s ≤ t) (p : ℕ × ℕ) :
+    (∑' q : ℕ × ℕ, transKernel lam mu s t p q) = 1 :=
+  (hasSum_transKernel_eq_one hlam hmu hlam_nn hmu_nn hs hst p).tsum_eq
+
+/-- Forward Kolmogorov differential equation for `transKernel` on `[s, ∞)`. -/
+theorem hasDerivWithinAt_transKernel {lam mu : ℝ → ℝ}
+    (hlam : ContinuousOn lam (Set.Ici 0)) (hmu : ContinuousOn mu (Set.Ici 0))
+    {s u : ℝ} (hs : 0 ≤ s) (hsu : s ≤ u) (p q : ℕ × ℕ) :
+    HasDerivWithinAt (fun v ↦ transKernel lam mu s v p q)
+      ((if 1 ≤ q.1 then ((q.1 - 1 : ℕ) : ℝ) * lam u * transKernel lam mu s u p (q.1 - 1, q.2)
+        else 0) +
+       (if 1 ≤ q.2 then
+          ((q.1 + 1 : ℕ) : ℝ) * mu u * transKernel lam mu s u p (q.1 + 1, q.2 - 1)
+        else 0) -
+       (q.1 : ℝ) * (lam u + mu u) * transKernel lam mu s u p q)
+      (Set.Ici s) u := by
+  by_cases hpq : p.2 ≤ q.2
+  · have hker := hasDerivWithinAt_kolmogorovKernel (continuousOn_shift hlam hs)
+      (continuousOn_shift hmu hs) p.1 q.1 (q.2 - p.2) (sub_nonneg.mpr hsu)
+    have hsub : HasDerivWithinAt (fun v : ℝ ↦ v - s) 1 (Set.Ici s) u := by
+      simpa using (hasDerivWithinAt_id u (Set.Ici s)).sub_const s
+    have hcomp := hker.comp u hsub (fun _ hv ↦ sub_nonneg.mpr hv)
+    simp only [Function.comp_def] at hcomp
+    have h1 : (if 1 ≤ q.1 then ((q.1 - 1 : ℕ) : ℝ) * lam u *
+          transKernel lam mu s u p (q.1 - 1, q.2) else 0) =
+        (if 1 ≤ q.1 then ((q.1 - 1 : ℕ) : ℝ) * lam u *
+          kolmogorovKernel (fun τ ↦ lam (s + τ)) (fun τ ↦ mu (s + τ))
+            p.1 (u - s) (q.1 - 1) (q.2 - p.2) else 0) := by
+      split_ifs with hq1
+      · rw [transKernel_eq_ite_of_le lam mu hsu, ite_eq_left_iff.mpr (fun h ↦ (h hpq).elim)]
+      · rfl
+    have h2 : (if 1 ≤ q.2 then ((q.1 + 1 : ℕ) : ℝ) * mu u *
+          transKernel lam mu s u p (q.1 + 1, q.2 - 1) else 0) =
+        (if 1 ≤ q.2 - p.2 then ((q.1 + 1 : ℕ) : ℝ) * mu u *
+          kolmogorovKernel (fun τ ↦ lam (s + τ)) (fun τ ↦ mu (s + τ))
+            p.1 (u - s) (q.1 + 1) (q.2 - p.2 - 1) else 0) := by
+      by_cases hlt : p.2 < q.2
+      · have hq2 : 1 ≤ q.2 := by omega
+        have hq2' : 1 ≤ q.2 - p.2 := by omega
+        rw [ite_eq_left_iff.mpr (fun h ↦ (h hq2).elim),
+          ite_eq_left_iff.mpr (fun h ↦ (h hq2').elim), transKernel_eq_ite_of_le lam mu hsu,
+          ite_eq_left_iff.mpr (fun h ↦ (h (by dsimp; omega)).elim)]
+        simp only [show q.2 - 1 - p.2 = q.2 - p.2 - 1 by omega]
+      · split_ifs with hq2 hq2'
+        · omega
+        · rw [transKernel_eq_zero_of_lt_snd lam mu s u (by dsimp; omega), mul_zero]
+        · omega
+        · rfl
+    have h3 : transKernel lam mu s u p q =
+        kolmogorovKernel (fun τ ↦ lam (s + τ)) (fun τ ↦ mu (s + τ))
+          p.1 (u - s) q.1 (q.2 - p.2) := by
+      rw [transKernel_eq_ite_of_le lam mu hsu, ite_eq_left_iff.mpr (fun h ↦ (h hpq).elim)]
+    have hderiv_eq : HasDerivWithinAt
+        (fun v ↦ kolmogorovKernel (fun τ ↦ lam (s + τ)) (fun τ ↦ mu (s + τ))
+          p.1 (v - s) q.1 (q.2 - p.2))
+        ((if 1 ≤ q.1 then ((q.1 - 1 : ℕ) : ℝ) * lam u * transKernel lam mu s u p (q.1 - 1, q.2)
+          else 0) +
+         (if 1 ≤ q.2 then
+            ((q.1 + 1 : ℕ) : ℝ) * mu u * transKernel lam mu s u p (q.1 + 1, q.2 - 1)
+          else 0) -
+         (q.1 : ℝ) * (lam u + mu u) * transKernel lam mu s u p q)
+        (Set.Ici s) u := by
+      rw [h1, h2, h3]; convert hcomp using 1; simp only [mul_one, add_sub_cancel]
+    exact hderiv_eq.congr
+      (fun v hv ↦ (transKernel_eq_ite_of_le lam mu hv p q).trans
+        (ite_eq_left_iff.mpr (fun h ↦ (h hpq).elim)))
+      ((transKernel_eq_ite_of_le lam mu hsu p q).trans
+        (ite_eq_left_iff.mpr (fun h ↦ (h hpq).elim)))
+  · have hlt : q.2 < p.2 := by omega
+    have hzero : ∀ v ∈ Set.Ici s, transKernel lam mu s v p q = 0 :=
+      fun v _ ↦ transKernel_eq_zero_of_lt_snd lam mu s v hlt
+    have hp1 : transKernel lam mu s u p (q.1 - 1, q.2) = 0 :=
+      transKernel_eq_zero_of_lt_snd lam mu s u (by dsimp; omega)
+    have hp2 : transKernel lam mu s u p (q.1 + 1, q.2 - 1) = 0 :=
+      transKernel_eq_zero_of_lt_snd lam mu s u (by dsimp; omega)
+    have hp3 : transKernel lam mu s u p q = 0 := transKernel_eq_zero_of_lt_snd lam mu s u hlt
+    simpa [hp1, hp2, hp3] using (hasDerivWithinAt_const u (Set.Ici s) 0).congr hzero (hzero u hsu)
+
+/-- Infinitesimal transition-rate right-derivative of `transKernel` at `u = s⁺`
+(Eq. (1)). -/
+theorem hasDerivWithinAt_transKernel_self {lam mu : ℝ → ℝ}
+    (hlam : ContinuousOn lam (Set.Ici 0)) (hmu : ContinuousOn mu (Set.Ici 0))
+    {s : ℝ} (hs : 0 ≤ s) (p q : ℕ × ℕ) :
+    HasDerivWithinAt (fun v ↦ transKernel lam mu s v p q)
+      (transitionRate lam mu p q s) (Set.Ici s) s := by
+  have h := hasDerivWithinAt_transKernel hlam hmu hs le_rfl p q
+  convert h using 1
+  simp only [transKernel_self, transitionRate_apply]
+  by_cases h1 : q = (p.1 + 1, p.2)
+  · rw [h1]
+    have ha : p ≠ (p.1 + 1 + 1, p.2 - 1) := fun he ↦ by have := congrArg Prod.fst he; omega
+    have hb : p ≠ (p.1 + 1, p.2) := fun he ↦ by have := congrArg Prod.fst he; omega
+    simp [ha, hb]
+  · by_cases h2 : 1 ≤ p.1 ∧ q = (p.1 - 1, p.2 + 1)
+    · rw [h2.2]
+      have ha : (p.1 - 1, p.2 + 1) ≠ (p.1 + 1, p.2) :=
+        fun he ↦ by have := congrArg Prod.snd he; omega
+      have hb : p ≠ (p.1 - 1 - 1, p.2 + 1) := fun he ↦ by have := congrArg Prod.snd he; omega
+      have hc : p ≠ (p.1 - 1, p.2 + 1) := fun he ↦ by have := congrArg Prod.snd he; omega
+      simp [ha, h2.1, hb, hc, show p.1 - 1 + 1 = p.1 by omega]
+    · by_cases h3 : q = p
+      · rw [h3, ite_eq_right_iff.mpr (fun hx ↦ (h1 (h3.trans hx)).elim),
+          ite_eq_right_iff.mpr (fun hx ↦ (h2 ⟨hx.1, h3.trans hx.2⟩).elim),
+          ite_eq_left_iff.mpr (fun hx ↦ (hx rfl).elim)]
+        by_cases hp1 : 1 ≤ p.1 <;> by_cases hp2 : 1 ≤ p.2
+        · have ha : p ≠ (p.1 - 1, p.2) := fun he ↦ by have := congrArg Prod.fst he; omega
+          have hb : p ≠ (p.1 + 1, p.2 - 1) := fun he ↦ by have := congrArg Prod.fst he; omega
+          simp [hp1, hp2, ha, hb]
+        · have ha : p ≠ (p.1 - 1, p.2) := fun he ↦ by have := congrArg Prod.fst he; omega
+          simp [hp1, hp2, ha]
+        · have hb : p ≠ (p.1 + 1, p.2 - 1) := fun he ↦ by have := congrArg Prod.fst he; omega
+          simp [hp1, hp2, hb]
+        · simp [hp1, hp2]
+      · have ha : ¬ (1 ≤ q.1 ∧ p = (q.1 - 1, q.2)) := fun ⟨_, hx⟩ ↦
+          h1 (Prod.ext (by have := congrArg Prod.fst hx; omega) (congrArg Prod.snd hx).symm)
+        have hb : ¬ (1 ≤ q.2 ∧ p = (q.1 + 1, q.2 - 1)) := fun ⟨hk', hx⟩ ↦
+          h2 ⟨by have := congrArg Prod.fst hx; omega,
+            Prod.ext (by have := congrArg Prod.fst hx; omega)
+              (by have := congrArg Prod.snd hx; omega)⟩
+        have hc : p ≠ q := fun hx ↦ h3 hx.symm
+        rw [ite_eq_right_iff.mpr (fun hx ↦ (h1 hx).elim),
+          ite_eq_right_iff.mpr (fun hx ↦ (h2 hx).elim),
+          ite_eq_right_iff.mpr (fun hx ↦ (h3 hx).elim)]
+        split_ifs <;> simp_all
+
+private lemma eq_of_kolmogorov_forward_ode {lam mu : ℝ → ℝ}
+    (hlam : ContinuousOn lam (Set.Ici 0)) (hmu : ContinuousOn mu (Set.Ici 0))
+    (F G : ℝ → ℕ → ℕ → ℝ) (h0 : ∀ n k : ℕ, F 0 n k = G 0 n k)
+    (hF : ∀ t ≥ 0, ∀ n k : ℕ, HasDerivWithinAt (fun s ↦ F s n k)
+      ((if 1 ≤ n then ((n - 1 : ℕ) : ℝ) * lam t * F t (n - 1) k else 0) +
+       (if 1 ≤ k then ((n + 1 : ℕ) : ℝ) * mu t * F t (n + 1) (k - 1) else 0) -
+       (n : ℝ) * (lam t + mu t) * F t n k) (Set.Ici 0) t)
+    (hG : ∀ t ≥ 0, ∀ n k : ℕ, HasDerivWithinAt (fun s ↦ G s n k)
+      ((if 1 ≤ n then ((n - 1 : ℕ) : ℝ) * lam t * G t (n - 1) k else 0) +
+       (if 1 ≤ k then ((n + 1 : ℕ) : ℝ) * mu t * G t (n + 1) (k - 1) else 0) -
+       (n : ℝ) * (lam t + mu t) * G t n k) (Set.Ici 0) t) :
+    ∀ t ≥ 0, ∀ n k : ℕ, F t n k = G t n k := by
+  suffices h : ∀ m : ℕ, ∀ n k : ℕ, n + 2 * k = m → ∀ t ≥ 0, F t n k = G t n k from
+    fun t ht n k ↦ h (n + 2 * k) n k rfl t ht
+  intro m
+  induction m using Nat.strong_induction_on with
+  | ind m ih =>
+    intro n k hm t ht
+    let diff : ℝ → ℝ := fun u ↦ F u n k - G u n k
+    let g : ℝ → ℝ := fun u ↦ rateExp lam mu n u * diff u
+    have hg_deriv : ∀ u ∈ Set.Ici (0 : ℝ), HasDerivWithinAt g 0 (Set.Ici 0) u := by
+      intro u hu
+      have hp1 :
+          (if 1 ≤ n then ((n - 1 : ℕ) : ℝ) * lam u * F u (n - 1) k else 0) =
+          (if 1 ≤ n then ((n - 1 : ℕ) : ℝ) * lam u * G u (n - 1) k else 0) := by
+        split_ifs with hn1
+        · rw [ih ((n - 1) + 2 * k) (by omega) (n - 1) k rfl u hu]
+        · rfl
+      have hp2 :
+          (if 1 ≤ k then ((n + 1 : ℕ) : ℝ) * mu u * F u (n + 1) (k - 1) else 0) =
+          (if 1 ≤ k then ((n + 1 : ℕ) : ℝ) * mu u * G u (n + 1) (k - 1) else 0) := by
+        split_ifs with hk1
+        · rw [ih ((n + 1) + 2 * (k - 1)) (by omega) (n + 1) (k - 1) rfl u hu]
+        · rfl
+      have hd_diff : HasDerivWithinAt diff (-(n : ℝ) * (lam u + mu u) * diff u) (Set.Ici 0) u := by
+        convert (hF u hu n k).sub (hG u hu n k) using 1; rw [hp1, hp2]; simp only [diff]; ring
+      convert (hasDerivWithinAt_rateExp hlam hmu n hu).mul hd_diff using 1; simp only [diff]; ring
+    have hgt : g t = 0 := by
+      rw [eq_on_Ici_of_hasDerivWithinAt_zero hg_deriv ht]
+      simp [g, diff, h0 n k]
+    exact sub_eq_zero.mp ((mul_eq_zero.mp hgt).resolve_left (rateExp_pos lam mu n t).ne')
+
+/-- **Chapman–Kolmogorov semigroup identity** (`HasSum` form):
+`∑' m, transKernel lam mu s r p m * transKernel lam mu r t m q = transKernel lam mu s t p q`
+for `0 ≤ s ≤ r ≤ t`. -/
+theorem hasSum_transKernel_mul_transKernel {lam mu : ℝ → ℝ}
+    (hlam : ContinuousOn lam (Set.Ici 0)) (hmu : ContinuousOn mu (Set.Ici 0))
+    {s r t : ℝ} (hs : 0 ≤ s) (hsr : s ≤ r) (hrt : r ≤ t) (p q : ℕ × ℕ) :
+    HasSum (fun m : ℕ × ℕ ↦ transKernel lam mu s r p m * transKernel lam mu r t m q)
+      (transKernel lam mu s t p q) := by
+  let S (n k : ℕ) : Finset (ℕ × ℕ) := Finset.range (n + k + 1) ×ˢ Finset.range (k + 1)
+  have hsupport : ∀ (u : ℝ) (hru : r ≤ u) (n k : ℕ) (m : ℕ × ℕ), m ∉ S n k →
+      transKernel lam mu s r p m * transKernel lam mu r u m (n, k) = 0 := by
+    intro u hru n k m hm
+    have hnot : ¬ (m.1 + m.2 ≤ n + k ∧ m.2 ≤ k) := fun ⟨h1, h2⟩ ↦
+      hm (Finset.mem_product.mpr ⟨Finset.mem_range.mpr (by omega), Finset.mem_range.mpr (by omega)⟩)
+    rcases not_and_or.mp hnot with h1 | h2
+    · rw [transKernel_eq_zero_of_lt_add lam mu hru (by dsimp; omega), mul_zero]
+    · rw [transKernel_eq_zero_of_lt_snd lam mu r u (by dsimp; omega), mul_zero]
+  suffices hfin : ∀ (τ : ℝ) (hτ : 0 ≤ τ) (n k : ℕ),
+      (∑ m ∈ S n k, transKernel lam mu s r p m * transKernel lam mu r (r + τ) m (n, k)) =
+        transKernel lam mu s (r + τ) p (n, k) by
+    have hsub := hfin (t - r) (sub_nonneg.mpr hrt) q.1 q.2
+    rw [add_sub_cancel] at hsub; rw [← hsub]
+    exact hasSum_sum_of_ne_finset_zero (fun m hm ↦ hsupport t hrt q.1 q.2 m hm)
+  intro τ hτ n k
+  let F : ℝ → ℕ → ℕ → ℝ := fun u n' k' ↦
+    ∑ m ∈ S n' k', transKernel lam mu s r p m * transKernel lam mu r (r + u) m (n', k')
+  let G : ℝ → ℕ → ℕ → ℝ := fun u n' k' ↦ transKernel lam mu s (r + u) p (n', k')
+  have h0 : ∀ n' k' : ℕ, F 0 n' k' = G 0 n' k' := fun n' k' ↦ by
+    simp only [F, G, add_zero, transKernel_self]
+    rw [Finset.sum_eq_single (n', k')]
+    · simp
+    · intro m _ hm; simp [ite_eq_right_iff.mpr (fun h ↦ (hm h).elim)]
+    · intro h
+      exact (h (Finset.mem_product.mpr ⟨Finset.mem_range.mpr (by omega),
+        Finset.mem_range.mpr (by omega)⟩)).elim
+  have hF : ∀ u ≥ 0, ∀ n' k' : ℕ, HasDerivWithinAt (fun v ↦ F v n' k')
+      ((if 1 ≤ n' then ((n' - 1 : ℕ) : ℝ) * lam (r + u) * F u (n' - 1) k' else 0) +
+       (if 1 ≤ k' then ((n' + 1 : ℕ) : ℝ) * mu (r + u) * F u (n' + 1) (k' - 1) else 0) -
+       (n' : ℝ) * (lam (r + u) + mu (r + u)) * F u n' k') (Set.Ici 0) u := by
+    intro u hu n' k'
+    have hsum_deriv : HasDerivWithinAt (fun v ↦ F v n' k')
+        (∑ m ∈ S n' k', transKernel lam mu s r p m *
+          ((if 1 ≤ n' then ((n' - 1 : ℕ) : ℝ) * lam (r + u) *
+              transKernel lam mu r (r + u) m (n' - 1, k') else 0) +
+           (if 1 ≤ k' then ((n' + 1 : ℕ) : ℝ) * mu (r + u) *
+              transKernel lam mu r (r + u) m (n' + 1, k' - 1) else 0) -
+           (n' : ℝ) * (lam (r + u) + mu (r + u)) * transKernel lam mu r (r + u) m (n', k')))
+        (Set.Ici 0) u := by
+      refine HasDerivWithinAt.fun_sum fun m _ ↦ ?_
+      have hd := hasDerivWithinAt_transKernel hlam hmu (hs.trans hsr)
+        (le_add_of_nonneg_right hu) m (n', k')
+      have hadd : HasDerivWithinAt (fun v : ℝ ↦ r + v) 1 (Set.Ici 0) u := by
+        simpa using (hasDerivWithinAt_id u (Set.Ici 0)).const_add r
+      have hcomp := (hd.comp u hadd (fun _ hv ↦ le_add_of_nonneg_right hv)).const_mul
+        (transKernel lam mu s r p m)
+      simpa [Function.comp_def] using hcomp
+    have hsub1 : S (n' - 1) k' ⊆ S n' k' := fun m hm ↦ by
+      simp only [S, Finset.mem_product, Finset.mem_range] at hm ⊢; omega
+    have hsub2 (hk1 : 1 ≤ k') : S (n' + 1) (k' - 1) ⊆ S n' k' := fun m hm ↦ by
+      simp only [S, Finset.mem_product, Finset.mem_range] at hm ⊢; omega
+    have hF1 : (if 1 ≤ n' then ((n' - 1 : ℕ) : ℝ) * lam (r + u) * F u (n' - 1) k' else 0) =
+        ∑ m ∈ S n' k', transKernel lam mu s r p m *
+          (if 1 ≤ n' then ((n' - 1 : ℕ) : ℝ) * lam (r + u) *
+            transKernel lam mu r (r + u) m (n' - 1, k') else 0) := by
+      split_ifs with hn1
+      · simp only [F, Finset.sum_subset hsub1 (fun m _ hm' ↦
+          hsupport (r + u) (le_add_of_nonneg_right hu) (n' - 1) k' m hm'), Finset.mul_sum]
+        exact Finset.sum_congr rfl fun _ _ ↦ by ring
+      · simp
+    have hF2 : (if 1 ≤ k' then ((n' + 1 : ℕ) : ℝ) * mu (r + u) * F u (n' + 1) (k' - 1) else 0) =
+        ∑ m ∈ S n' k', transKernel lam mu s r p m *
+          (if 1 ≤ k' then ((n' + 1 : ℕ) : ℝ) * mu (r + u) *
+            transKernel lam mu r (r + u) m (n' + 1, k' - 1) else 0) := by
+      split_ifs with hk1
+      · simp only [F, Finset.sum_subset (hsub2 hk1) (fun m _ hm' ↦
+          hsupport (r + u) (le_add_of_nonneg_right hu) (n' + 1) (k' - 1) m hm'), Finset.mul_sum]
+        exact Finset.sum_congr rfl fun _ _ ↦ by ring
+      · simp
+    have hF3 : (n' : ℝ) * (lam (r + u) + mu (r + u)) * F u n' k' =
+        ∑ m ∈ S n' k', transKernel lam mu s r p m *
+          ((n' : ℝ) * (lam (r + u) + mu (r + u)) * transKernel lam mu r (r + u) m (n', k')) := by
+      simp only [F, Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
+    convert hsum_deriv using 1
+    rw [hF1, hF2, hF3, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
+    exact Finset.sum_congr rfl fun _ _ ↦ by ring
+  have hG : ∀ u ≥ 0, ∀ n' k' : ℕ, HasDerivWithinAt (fun v ↦ G v n' k')
+      ((if 1 ≤ n' then ((n' - 1 : ℕ) : ℝ) * lam (r + u) * G u (n' - 1) k' else 0) +
+       (if 1 ≤ k' then ((n' + 1 : ℕ) : ℝ) * mu (r + u) * G u (n' + 1) (k' - 1) else 0) -
+       (n' : ℝ) * (lam (r + u) + mu (r + u)) * G u n' k') (Set.Ici 0) u := by
+    intro u hu n' k'
+    have hd := hasDerivWithinAt_transKernel hlam hmu hs (hsr.trans (le_add_of_nonneg_right hu))
+      p (n', k')
+    have hadd : HasDerivWithinAt (fun v : ℝ ↦ r + v) 1 (Set.Ici 0) u := by
+      simpa using (hasDerivWithinAt_id u (Set.Ici 0)).const_add r
+    simpa [G, Function.comp_def] using
+      hd.comp u hadd (fun _ hv ↦ hsr.trans (le_add_of_nonneg_right hv))
+  exact eq_of_kolmogorov_forward_ode (continuousOn_shift hlam (hs.trans hsr))
+    (continuousOn_shift hmu (hs.trans hsr)) F G h0 hF hG τ hτ n k
+
+/-- **Chapman–Kolmogorov semigroup identity** (`tsum` form). -/
+theorem tsum_transKernel_mul_transKernel {lam mu : ℝ → ℝ}
+    (hlam : ContinuousOn lam (Set.Ici 0)) (hmu : ContinuousOn mu (Set.Ici 0))
+    {s r t : ℝ} (hs : 0 ≤ s) (hsr : s ≤ r) (hrt : r ≤ t) (p q : ℕ × ℕ) :
+    (∑' m : ℕ × ℕ, transKernel lam mu s r p m * transKernel lam mu r t m q) =
+      transKernel lam mu s t p q :=
+  (hasSum_transKernel_mul_transKernel hlam hmu hs hsr hrt p q).tsum_eq
+
+/-- For continuous nonnegative rates `lam` and `mu` on `[0, ∞)`, `transKernel lam mu` satisfies
+`IsMarkovTransitionKernel lam mu`. -/
+theorem isMarkovTransitionKernel_transKernel {lam mu : ℝ → ℝ}
+    (hlam : ContinuousOn lam (Set.Ici 0)) (hmu : ContinuousOn mu (Set.Ici 0))
+    (hlam_nn : ∀ t ≥ 0, 0 ≤ lam t) (hmu_nn : ∀ t ≥ 0, 0 ≤ mu t) :
+    IsMarkovTransitionKernel lam mu (transKernel lam mu) where
+  self s _ p q := transKernel_self lam mu s p q
+  nonneg _ t hs _ p q := transKernel_nonneg hlam_nn hmu_nn hs t p q
+  hasSum_one _ _ hs hst p := hasSum_transKernel_eq_one hlam hmu hlam_nn hmu_nn hs hst p
+  chapman_kolmogorov _ _ _ hs hsr hrt p q :=
+    hasSum_transKernel_mul_transKernel hlam hmu hs hsr hrt p q
+  deriv_self _ hs p q := hasDerivWithinAt_transKernel_self hlam hmu hs p q
+  deriv_forward _ _ hs hsu p q := hasDerivWithinAt_transKernel hlam hmu hs hsu p q
+
+/-- **Uniqueness of the two-parameter Markov transition kernel**: when `lam` and `mu` are
+continuous on `[0, ∞)`, any `K` satisfying `IsMarkovTransitionKernel lam mu K` agrees with
+`transKernel lam mu` for all `0 ≤ s ≤ t`. -/
+theorem eq_transKernel_of_isMarkovTransitionKernel {lam mu : ℝ → ℝ}
+    (hlam : ContinuousOn lam (Set.Ici 0)) (hmu : ContinuousOn mu (Set.Ici 0))
+    {K : ℝ → ℝ → (ℕ × ℕ) → (ℕ × ℕ) → ℝ} (hK : IsMarkovTransitionKernel lam mu K)
+    {s t : ℝ} (hs : 0 ≤ s) (hst : s ≤ t) (p q : ℕ × ℕ) :
+    K s t p q = transKernel lam mu s t p q := by
+  let F : ℝ → ℕ → ℕ → ℝ := fun τ n k ↦ K s (s + τ) p (n, k)
+  let G : ℝ → ℕ → ℕ → ℝ := fun τ n k ↦ transKernel lam mu s (s + τ) p (n, k)
+  have h0 : ∀ n k : ℕ, F 0 n k = G 0 n k := fun n k ↦ by simp [F, G, hK.self s hs p (n, k)]
+  have hF : ∀ u ≥ 0, ∀ n k : ℕ, HasDerivWithinAt (fun v ↦ F v n k)
+      ((if 1 ≤ n then ((n - 1 : ℕ) : ℝ) * lam (s + u) * F u (n - 1) k else 0) +
+       (if 1 ≤ k then ((n + 1 : ℕ) : ℝ) * mu (s + u) * F u (n + 1) (k - 1) else 0) -
+       (n : ℝ) * (lam (s + u) + mu (s + u)) * F u n k) (Set.Ici 0) u := by
+    intro u hu n k
+    have hd := hK.deriv_forward s (s + u) hs (le_add_of_nonneg_right hu) p (n, k)
+    have hadd : HasDerivWithinAt (fun v : ℝ ↦ s + v) 1 (Set.Ici 0) u := by
+      simpa using (hasDerivWithinAt_id u (Set.Ici 0)).const_add s
+    simpa [F, Function.comp_def] using hd.comp u hadd (fun _ hv ↦ le_add_of_nonneg_right hv)
+  have hG : ∀ u ≥ 0, ∀ n k : ℕ, HasDerivWithinAt (fun v ↦ G v n k)
+      ((if 1 ≤ n then ((n - 1 : ℕ) : ℝ) * lam (s + u) * G u (n - 1) k else 0) +
+       (if 1 ≤ k then ((n + 1 : ℕ) : ℝ) * mu (s + u) * G u (n + 1) (k - 1) else 0) -
+       (n : ℝ) * (lam (s + u) + mu (s + u)) * G u n k) (Set.Ici 0) u := by
+    intro u hu n k
+    have hd := hasDerivWithinAt_transKernel hlam hmu hs (le_add_of_nonneg_right hu) p (n, k)
+    have hadd : HasDerivWithinAt (fun v : ℝ ↦ s + v) 1 (Set.Ici 0) u := by
+      simpa using (hasDerivWithinAt_id u (Set.Ici 0)).const_add s
+    simpa [G, Function.comp_def] using hd.comp u hadd (fun _ hv ↦ le_add_of_nonneg_right hv)
+  simpa [F, G, add_sub_cancel] using eq_of_kolmogorov_forward_ode (continuousOn_shift hlam hs)
+    (continuousOn_shift hmu hs) F G h0 hF hG (t - s) (sub_nonneg.mpr hst) q.1 q.2
+
+/-- For any `IsTwoDimBirthDeathProcess` with continuous intensities on `[0, ∞)`, the inactive count
+`Y(t)` is almost surely nondecreasing between any two fixed times `0 ≤ s ≤ t`. -/
+theorem ae_inactives_mono {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
+    [IsProbabilityMeasure P] (X Y : ℝ → Ω → ℕ) {lam mu : ℝ → ℝ}
+    (hlam : ContinuousOn lam (Set.Ici 0)) (hmu : ContinuousOn mu (Set.Ici 0))
+    (j : ℕ) [IsTwoDimBirthDeathProcess P X Y lam mu j]
+    {s t : ℝ} (hs : 0 ≤ s) (hst : s ≤ t) :
+    ∀ᵐ ω ∂P, Y s ω ≤ Y t ω := by
+  obtain ⟨K, hK_ker, hK_proc⟩ := IsTwoDimBirthDeathProcess.markov_kernel
+    (P := P) (X := X) (Y := Y) (lam := lam) (mu := mu) (j := j)
+  rw [ae_iff]
+  have hsub : {ω | ¬ Y s ω ≤ Y t ω} ⊆
+      ⋃ p : ℕ × ℕ, ⋃ q : {q : ℕ × ℕ // q.2 < p.2},
+        {ω | (X s ω, Y s ω) = p ∧ (X t ω, Y t ω) = q.1} := by
+    intro ω hω; simp only [Set.mem_ofPred_eq, not_le] at hω
+    exact Set.mem_iUnion.mpr ⟨(X s ω, Y s ω),
+      Set.mem_iUnion.mpr ⟨⟨(X t ω, Y t ω), hω⟩, ⟨rfl, rfl⟩⟩⟩
+  refine measure_mono_null hsub (measure_iUnion_null fun p ↦ measure_iUnion_null fun q ↦ ?_)
+  have hreal : P.real {ω | (X s ω, Y s ω) = p ∧ (X t ω, Y t ω) = q.1} = 0 := by
+    have hmk := hK_proc 0 Fin.elim0 Fin.elim0 s t p q.1 (fun i ↦ Fin.elim0 i) hs hst
+    have hset1 : {ω | (∀ i : Fin 0, (X (Fin.elim0 i) ω, Y (Fin.elim0 i) ω) = Fin.elim0 i) ∧
+        (X s ω, Y s ω) = p ∧ (X t ω, Y t ω) = q.1} =
+        {ω | (X s ω, Y s ω) = p ∧ (X t ω, Y t ω) = q.1} := by ext ω; simp
+    rw [hset1] at hmk
+    rw [hmk, eq_transKernel_of_isMarkovTransitionKernel hlam hmu hK_ker hs hst p q.1,
+      transKernel_eq_zero_of_lt_snd lam mu s t q.2, mul_zero]
+  rw [measureReal_def, ENNReal.toReal_eq_zero_iff] at hreal
+  exact hreal.resolve_right (measure_ne_top P _)
+
+end TwoParameterKernel
 
 end Papers.arxiv_2405_06123

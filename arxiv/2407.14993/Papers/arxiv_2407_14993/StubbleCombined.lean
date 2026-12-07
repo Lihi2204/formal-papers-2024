@@ -19,27 +19,35 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 /-!
 # Estimator Classes and Combined Stubble Lower Bounds
 
-Formalizes under standard Lean axioms the estimator measurability classes and combined expected
-squared-error minimax lower bounds in the stubble model (`arXiv:2407.14993v1`, Section 3.4):
+Formalizes under standard Lean axioms the combined expected squared-error minimax lower bounds in
+the stubble model (`arXiv:2407.14993v1`, Section 3.4):
 `PointwiseEstimator`, `SupEstimator`, `JointMeasurableEstimator`,
-`combine_prob_det_expectation_sq`, Corollary 3.11 (`stubble_combined_nice`), Remark 3.12(iv)
+`combine_prob_det_expectation_sq`, `combine_prob_det_expectation_sq_outer`,
+Corollary 3.11 (`stubble_combined_nice` and `stubble_combined_nice_measurable`), Remark 3.12(iv)
 (`stubble_rate_compare_iff`), `div_log_mono_on_exp_one`, `onlyn_pt_alg`, `onlyn_sup_alg`, and
-Corollary 3.13 (`stubble_combined_nice_onlyn`).
+Corollary 3.13 (`stubble_combined_nice_onlyn` and `stubble_combined_nice_onlyn_measurable`).
 
 ## Source correspondence
 
 * Estimator classes & combined expected squared-error helper (`sec_stubble.tex`) —
   `PointwiseEstimator`, `SupEstimator`, `JointMeasurableEstimator`,
-  `combine_prob_det_expectation_sq`.
-* Corollary 3.11 (`\label{cor:stubble:nice}`, `sec_stubble.tex`) — `stubble_combined_nice`.
-* Remark 3.12(iv) (`\label{eq:stubble:nice:compare}`, `sec_stubble.tex`) —
+  `combine_prob_det_expectation_sq`, `combine_prob_det_expectation_sq_outer`.
+* Corollary 3.11 (`sec_stubble.tex`) — `stubble_combined_nice`,
+  `stubble_combined_nice_measurable`.
+* Remark 3.12(iv) (`sec_stubble.tex`, line 282) —
   `stubble_rate_compare_iff`.
-* Corollary 3.13 (`\label{cor:stubble:nice:onlyn}`, `sec_stubble.tex`) —
-  `stubble_combined_nice_onlyn`.
+* Corollary 3.13 (`sec_stubble.tex`) —
+  `stubble_combined_nice_onlyn`, `stubble_combined_nice_onlyn_measurable`.
 
 ## Formalization Notes
 
-None.
+For arbitrary (possibly non-measurable) estimators `fHat : (Fin n → ℝ^d) → (ℝ^d → ℝ^d)`, the
+lower Lebesgue integral `∫⁻` need not satisfy Markov's inequality. The unrestricted theorems
+`stubble_combined_nice` and `stubble_combined_nice_onlyn` quantify over all functions `fHat` using
+the outer Lebesgue integral `outerLintegral` (the exact expectation analogue of outer measure
+`Measure.real` used in `stubble_probabilistic`), which equals `∫⁻` on every `AEMeasurable`
+integrand (`outerLintegral_eq_lintegral`). The `*_measurable` specializations recover the plain
+`∫⁻` bounds over `PointwiseEstimator`, `SupEstimator`, and `JointMeasurableEstimator`.
 -/
 
 public section
@@ -203,11 +211,61 @@ lemma combine_prob_det_expectation_sq {Obs Param : Type*} [MeasurableSpace Obs]
     (by positivity)] : _ = ENNReal.ofReal (4 * C_prob ^ 2 + 8 * C_det ^ 2) * Risk).trans_le
     (mul_le_mul_left (ENNReal.ofReal_le_ofReal hC_ge) Risk))
 
+/-- Unrestricted outer-expectation version of `combine_prob_det_expectation_sq`, quantifying over
+all functions `fHat : Obs → Param` without measurability restrictions. -/
+lemma combine_prob_det_expectation_sq_outer {Obs Param : Type*} [MeasurableSpace Obs]
+    [Nonempty Param] {Θ : Set Param} {P : Param → Measure Obs}
+    (hP : ∀ θ ∈ Θ, IsProbabilityMeasure (P θ)) {ρ : Param → Param → ℝ≥0∞}
+    {C_prob C_det C r_prob r_det r_goal : ℝ} (hC_prob : 0 < C_prob) (hC_det : 0 < C_det)
+    (hr_prob : 0 ≤ r_prob) (hr_det : 0 ≤ r_det) (hr_goal : 0 ≤ r_goal)
+    (hgoal_le : r_goal ≤ C_det * r_det) (hC_ge : 4 * C_prob ^ 2 + 8 * C_det ^ 2 ≤ C)
+    (hprob : (1 / 4 : ℝ) ≤ ⨅ fHat : Obs → Param, ⨆ θ : Θ,
+      (P θ.1).real {y | ENNReal.ofReal r_prob ≤ ENNReal.ofReal C_prob * ρ (fHat y) θ.1})
+    (hdet : (1 / 2 : ℝ) ≤ ⨅ fHat : Obs → Param, ⨆ θ : Θ,
+      (P θ.1).real {y | ENNReal.ofReal (r_det / 2) ≤ ρ (fHat y) θ.1}) :
+    ENNReal.ofReal (r_prob ^ 2 + r_goal ^ 2) ≤
+      ENNReal.ofReal C * ⨅ fHat : Obs → Param, ⨆ θ : Θ,
+        outerLintegral (P θ.1) (fun y ↦ ρ (fHat y) θ.1 ^ (2 : ℝ)) := by
+  have hprob_est : (1 / 4 : ℝ) ≤ ⨅ fHat : Obs → Param, ⨆ θ : Θ,
+      (P θ.1).real {y | ENNReal.ofReal (r_prob / C_prob) ≤ ρ (fHat y) θ.1} := by
+    have hb : BddBelow (Set.range fun g : Obs → Param ↦ ⨆ θ : Θ,
+        (P θ.1).real {y | ENNReal.ofReal r_prob ≤ ENNReal.ofReal C_prob * ρ (g y) θ.1}) :=
+      ⟨0, by rintro _ ⟨_, rfl⟩; exact Real.iSup_nonneg fun _ ↦ measureReal_nonneg⟩
+    refine le_ciInf fun fHat ↦ (hprob.trans (ciInf_le hb fHat)).trans ?_
+    by_cases hΘ : Nonempty Θ
+    · refine ciSup_le fun θ ↦ ?_; have := hP θ.1 θ.2
+      have hb2 : BddAbove (Set.range fun θ' : Θ ↦
+          (P θ'.1).real {y | ENNReal.ofReal (r_prob / C_prob) ≤ ρ (fHat y) θ'.1}) :=
+        ⟨1, by rintro _ ⟨θ', rfl⟩; have := hP θ'.1 θ'.2
+               exact (measureReal_mono (subset_univ _)).trans_eq probReal_univ⟩
+      exact (measureReal_mono fun y hy ↦ ofReal_div_le_of_mul_le hC_prob hy).trans (le_ciSup hb2 θ)
+    · have : IsEmpty Θ := not_nonempty_iff.mp hΘ; simp
+  set Risk : ℝ≥0∞ :=
+    ⨅ fHat : Obs → Param, ⨆ θ : Θ, outerLintegral (P θ.1) (fun y ↦ ρ (fHat y) θ.1 ^ (2 : ℝ))
+  have he1 := reduction_to_expectation_sq_outer hP id (div_nonneg hr_prob hC_prob.le) (by norm_num)
+    hprob_est
+  have he2 := reduction_to_expectation_sq_outer hP id (div_nonneg hr_det zero_le_two) (by norm_num)
+    hdet
+  dsimp only [id_eq] at he1 he2
+  have hm1 : ENNReal.ofReal (r_prob ^ 2) ≤ ENNReal.ofReal (4 * C_prob ^ 2) * Risk := by
+    have h := mul_le_mul_right he1 (ENNReal.ofReal (4 * C_prob ^ 2))
+    rwa [← ENNReal.ofReal_mul (by positivity), show 4 * C_prob ^ 2 * (1 / 4 * (r_prob / C_prob) ^ 2)
+      = r_prob ^ 2 by field_simp [hC_prob.ne']] at h
+  have hm2 : ENNReal.ofReal (r_goal ^ 2) ≤ ENNReal.ofReal (8 * C_det ^ 2) * Risk := by
+    have h := mul_le_mul_right he2 (ENNReal.ofReal (8 * C_det ^ 2))
+    rw [← ENNReal.ofReal_mul (by positivity)] at h
+    exact (ENNReal.ofReal_le_ofReal
+      ((pow_le_pow_left₀ hr_goal hgoal_le 2).trans_eq (by ring))).trans h
+  rw [ENNReal.ofReal_add (sq_nonneg _) (sq_nonneg _)]
+  exact (add_le_add hm1 hm2).trans ((by rw [← add_mul, ← ENNReal.ofReal_add (by positivity)
+    (by positivity)] : _ = ENNReal.ofReal (4 * C_prob ^ 2 + 8 * C_det ^ 2) * Risk).trans_le
+    (mul_le_mul_left (ENNReal.ofReal_le_ofReal hC_ge) Risk))
+
 /-! ### 2. Combined expected squared-error lower bounds (Corollaries 3.11 & 3.13) -/
 
 /-- **Corollary 3.11**: combined expected squared-error minimax lower
 bounds in the stubble model under equidistant observation times and bounded per-trajectory sample
-counts. -/
+counts, quantifying over all estimators `fHat` via outer Lebesgue expectation `outerLintegral`. -/
 theorem stubble_combined_nice {d nMax : ℕ} (hd : 0 < d) (hnMax : 0 < nMax) {β : ℝ} (hβ : 1 ≤ β)
     {L : Fin (strictFloorNat β + 1) → ℝ} {Lβ Cnoise Ccvr : ℝ}
     (hL : ∀ k, 0 < L k) (hLβ : 0 < Lβ) :
@@ -221,21 +279,27 @@ theorem stubble_combined_nice {d nMax : ℕ} (hd : 0 < d) (hnMax : 0 < nMax) {β
         dt ≤ C⁻¹ → C ≤ (n : ℝ) * dt ^ 2 →
         (∀ x₀ ∈ unitCube d,
           ENNReal.ofReal (((n : ℝ) * dt ^ 2) ^ (-(2 * β / (2 * β + (d : ℝ)))) + dt ^ (2 * β)) ≤
-            ENNReal.ofReal C * ⨅ fHat : PointwiseEstimator n d x₀,
-              ⨆ f : odeSmoothClass d β L Lβ,
-                ∫⁻ y, pointwiseLoss x₀ (fHat.1 y) f.1 ^ (2 : ℝ)
-                  ∂(obsLaw (stubbleObs nObs xInit t f.1) P)) ∧
+            ENNReal.ofReal C *
+              ⨅ fHat : (Fin n → EuclideanSpace ℝ (Fin d)) →
+                  (EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)),
+                ⨆ f : odeSmoothClass d β L Lβ,
+                  outerLintegral (obsLaw (stubbleObs nObs xInit t f.1) P)
+                    (fun y ↦ pointwiseLoss x₀ (fHat y) f.1 ^ (2 : ℝ))) ∧
         (ENNReal.ofReal ((((n : ℝ) * dt ^ 2) / Real.log ((n : ℝ) * dt ^ 2)) ^
             (-(2 * β / (2 * β + (d : ℝ)))) + dt ^ (2 * β)) ≤
-          ENNReal.ofReal C * ⨅ fHat : SupEstimator n d (unitCube d),
-            ⨆ f : odeSmoothClass d β L Lβ,
-              ∫⁻ y, supLoss (unitCube d) (fHat.1 y) f.1 ^ (2 : ℝ)
-                ∂(obsLaw (stubbleObs nObs xInit t f.1) P)) ∧
+          ENNReal.ofReal C *
+            ⨅ fHat : (Fin n → EuclideanSpace ℝ (Fin d)) →
+                (EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)),
+              ⨆ f : odeSmoothClass d β L Lβ,
+                outerLintegral (obsLaw (stubbleObs nObs xInit t f.1) P)
+                  (fun y ↦ supLoss (unitCube d) (fHat y) f.1 ^ (2 : ℝ))) ∧
         (ENNReal.ofReal (((n : ℝ) * dt ^ 2) ^ (-(2 * β / (2 * β + (d : ℝ)))) + dt ^ (2 * β)) ≤
-          ENNReal.ofReal C * ⨅ fHat : JointMeasurableEstimator n d,
-            ⨆ f : odeSmoothClass d β L Lβ,
-              ∫⁻ y, euclideanLpLoss (unitCube d) 2 (fHat.1 y) f.1 ^ (2 : ℝ)
-                ∂(obsLaw (stubbleObs nObs xInit t f.1) P)) := by
+          ENNReal.ofReal C *
+            ⨅ fHat : (Fin n → EuclideanSpace ℝ (Fin d)) →
+                (EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)),
+              ⨆ f : odeSmoothClass d β L Lβ,
+                outerLintegral (obsLaw (stubbleObs nObs xInit t f.1) P)
+                  (fun y ↦ euclideanLpLoss (unitCube d) 2 (fHat y) f.1 ^ (2 : ℝ))) := by
   have hd_pos : (0 : ℝ) < (d : ℝ) := Nat.cast_pos.mpr hd
   have hβ_pos : 0 < β := zero_lt_one.trans_le hβ
   let γ : ℝ := 2 * β + (d : ℝ); have hγ_pos : 0 < γ := by dsimp [γ]; positivity
@@ -353,9 +417,6 @@ theorem stubble_combined_nice {d nMax : ℕ} (hd : 0 < d) (hnMax : 0 < nMax) {β
     exact_mod_cast hfl ((obsIndexEquiv nObs k).2.1 + 1 : ℕ) (xInit (obsIndexEquiv nObs k).1)
   have hC_comb : 4 * (K_n * C_prob) ^ 2 + 8 * C_det ^ 2 ≤ C :=
     (((le_max_right _ _).trans ((le_max_right _ _).trans (le_max_right _ _))).trans hCraw_le)
-  have hcont_smooth : ∀ f ∈ odeSmoothClass d β L Lβ, ContinuousOn f (unitCube d) := fun f hf ↦
-    (continuous_of_mem_holderClassVec hβ (fun k ↦ (hL k).le) hLβ.le
-      (by rwa [odeSmoothClass_def] at hf)).continuousOn
   have hsq_rpow : ∀ {w : ℝ}, 0 ≤ w → (w ^ (-(β / γ))) ^ 2 = w ^ (-(2 * β / γ)) := fun {w} hw ↦ by
     rw [← Real.rpow_natCast _ 2, ← Real.rpow_mul hw]; congr 1; push_cast; ring
   have hsq_dt : (dt ^ β) ^ 2 = dt ^ (2 * β) := by
@@ -364,9 +425,9 @@ theorem stubble_combined_nice {d nMax : ℕ} (hd : 0 < d) (hnMax : 0 < nMax) {β
     hdet_all 0 (mem_unitCube_iff.mpr fun _ ↦ ⟨le_rfl, zero_le_one⟩) dt hdt_Cdet
   refine ⟨fun x₀ hx₀ ↦ ?_, ?_, ?_⟩
   · obtain ⟨f₀, hf₀, f₁, hf₁, hfl, hpt_x₀, _⟩ := hdet_all x₀ hx₀ dt hdt_Cdet
-    have hc := combine_prob_det_expectation_sq (P := fun f ↦ obsLaw (stubbleObs nObs xInit t f) P)
-      (fun _ _ ↦ instIsProbabilityMeasureObsLaw _ P) (Estim := PointwiseEstimator n d x₀)
-      ⟨0, measurable_const⟩ (fun _ hfHat f _ ↦ (measurable_pointwiseLoss x₀ f _ hfHat).aemeasurable)
+    have hc := combine_prob_det_expectation_sq_outer
+      (P := fun f ↦ obsLaw (stubbleObs nObs xInit t f) P)
+      (fun _ _ ↦ instIsProbabilityMeasureObsLaw _ P)
       (mul_pos hK_n_pos hC_prob) hC_det (by positivity) (norm_nonneg _)
       (Real.rpow_nonneg hdt_pos.le β) hpt_x₀ hC_comb
       (hlift_prob (pointwiseLoss x₀) hrate_u (hprob_pt x₀ hx₀))
@@ -377,27 +438,77 @@ theorem stubble_combined_nice {d nMax : ℕ} (hd : 0 < d) (hnMax : 0 < nMax) {β
       rw [← dist_eq_norm, ← edist_dist, supLoss_def]
       exact le_biSup (fun x ↦ edist (f₀_z x) (f₁_z x))
         (mem_unitCube_iff.mpr fun _ ↦ ⟨le_rfl, zero_le_one⟩)
-    have hc := combine_prob_det_expectation_sq (P := fun f ↦ obsLaw (stubbleObs nObs xInit t f) P)
-      (fun _ _ ↦ instIsProbabilityMeasureObsLaw _ P) (Estim := SupEstimator n d (unitCube d))
-      ⟨0, zero_mem_supEstimator n d (unitCube d)⟩
-      (fun _ hfHat f hf ↦ ((mem_supEstimator_iff.mp hfHat) f (hcont_smooth f hf)).aemeasurable)
+    have hc := combine_prob_det_expectation_sq_outer
+      (P := fun f ↦ obsLaw (stubbleObs nObs xInit t f) P)
+      (fun _ _ ↦ instIsProbabilityMeasureObsLaw _ P)
       (mul_pos hK_n_pos hC_prob) hC_det (by positivity) (by positivity)
       (Real.rpow_nonneg hdt_pos.le β) (mul_div_cancel₀ _ hC_det.ne').ge hC_comb
       (hlift_prob (supLoss (unitCube d)) hrate_ulog hprob_sup)
       (master_deterministic_sup (fTarget := id) (P := P) hf₀_z hf₁_z (hobs_eq_of_flow hfl_z)
         (by positivity) hsup_sep)
     rwa [hsq_rpow (div_pos hu_pos hlogu_pos).le, hsq_dt] at hc
-  · have hc := combine_prob_det_expectation_sq (P := fun f ↦ obsLaw (stubbleObs nObs xInit t f) P)
-      (fun _ _ ↦ instIsProbabilityMeasureObsLaw _ P) (Estim := JointMeasurableEstimator n d)
-      ⟨0, measurable_const⟩
-      (fun _ hfHat f hf ↦ (measurable_euclideanLpLoss_of_continuousOn (measurableSet_unitCube d)
-        two_pos (hcont_smooth f hf) hfHat).aemeasurable)
+  · have hc := combine_prob_det_expectation_sq_outer
+      (P := fun f ↦ obsLaw (stubbleObs nObs xInit t f) P)
+      (fun _ _ ↦ instIsProbabilityMeasureObsLaw _ P)
       (mul_pos hK_n_pos hC_prob) hC_det (by positivity) (by positivity)
       (Real.rpow_nonneg hdt_pos.le β) (mul_div_cancel₀ _ hC_det.ne').ge hC_comb
       (hlift_prob (euclideanLpLoss (unitCube d) 2) hrate_u hprob_lp)
       (master_deterministic_lp (fTarget := id) (P := P) hf₀_z hf₁_z (hobs_eq_of_flow hfl_z)
         one_le_two (by positivity) (ofReal_div_le_of_mul_le hC_det hlp_z))
     rwa [hsq_rpow hu_pos.le, hsq_dt] at hc
+
+/-- **Corollary 3.11 (measurable `∫⁻` specialization)**: recovers the plain Lebesgue-integral
+minimax bounds over `PointwiseEstimator`, `SupEstimator`, and `JointMeasurableEstimator` directly
+from `stubble_combined_nice` via `outerLintegral_eq_lintegral`. -/
+theorem stubble_combined_nice_measurable {d nMax : ℕ} (hd : 0 < d) (hnMax : 0 < nMax) {β : ℝ}
+    (hβ : 1 ≤ β) {L : Fin (strictFloorNat β + 1) → ℝ} {Lβ Cnoise Ccvr : ℝ}
+    (hL : ∀ k, 0 < L k) (hLβ : 0 < Lβ) :
+    ∃ C > (0 : ℝ),
+      ∀ {m : ℕ}, 0 < m → ∀ {nObs : Fin m → ℕ}, (∀ j, 0 < nObs j) → maxObsCount nObs ≤ nMax →
+      ∀ {xInit : Fin m → EuclideanSpace ℝ (Fin d)} {T : Fin m → ℝ}
+        {t : (j : Fin m) → Fin (nObs j) → ℝ} {dt : ℝ}
+        {P : Measure (EuclideanSpace ℝ (Fin d))} [IsProbabilityMeasure P],
+        HasNoiseKLBound P Cnoise → HasCover xInit Ccvr → IsEquidistantTime T t dt →
+        let n : ℕ := ∑ j : Fin m, nObs j
+        dt ≤ C⁻¹ → C ≤ (n : ℝ) * dt ^ 2 →
+        (∀ x₀ ∈ unitCube d,
+          ENNReal.ofReal (((n : ℝ) * dt ^ 2) ^ (-(2 * β / (2 * β + (d : ℝ)))) + dt ^ (2 * β)) ≤
+            ENNReal.ofReal C * ⨅ fHat : PointwiseEstimator n d x₀,
+              ⨆ f : odeSmoothClass d β L Lβ,
+                ∫⁻ y, pointwiseLoss x₀ (fHat.1 y) f.1 ^ (2 : ℝ)
+                  ∂(obsLaw (stubbleObs nObs xInit t f.1) P)) ∧
+        (ENNReal.ofReal ((((n : ℝ) * dt ^ 2) / Real.log ((n : ℝ) * dt ^ 2)) ^
+            (-(2 * β / (2 * β + (d : ℝ)))) + dt ^ (2 * β)) ≤
+          ENNReal.ofReal C * ⨅ fHat : SupEstimator n d (unitCube d),
+            ⨆ f : odeSmoothClass d β L Lβ,
+              ∫⁻ y, supLoss (unitCube d) (fHat.1 y) f.1 ^ (2 : ℝ)
+                ∂(obsLaw (stubbleObs nObs xInit t f.1) P)) ∧
+        (ENNReal.ofReal (((n : ℝ) * dt ^ 2) ^ (-(2 * β / (2 * β + (d : ℝ)))) + dt ^ (2 * β)) ≤
+          ENNReal.ofReal C * ⨅ fHat : JointMeasurableEstimator n d,
+            ⨆ f : odeSmoothClass d β L Lβ,
+              ∫⁻ y, euclideanLpLoss (unitCube d) 2 (fHat.1 y) f.1 ^ (2 : ℝ)
+                ∂(obsLaw (stubbleObs nObs xInit t f.1) P)) := by
+  obtain ⟨C, hC, hmain⟩ :=
+    stubble_combined_nice (Cnoise := Cnoise) (Ccvr := Ccvr) hd hnMax hβ hL hLβ
+  refine ⟨C, hC, fun {m} hm {nObs} hnObs hnMax_le {xInit T t dt P} _ hNoise hCover hequi ↦ ?_⟩
+  intro n hdt hu
+  obtain ⟨hpt, hsup, hl2⟩ := hmain hm hnObs hnMax_le hNoise hCover hequi hdt hu
+  have hcont : ∀ f ∈ odeSmoothClass d β L Lβ, ContinuousOn f (unitCube d) := fun f hf ↦
+    (continuous_of_mem_holderClassVec hβ (fun k ↦ (hL k).le) hLβ.le
+      (by rwa [odeSmoothClass_def] at hf)).continuousOn
+  refine ⟨fun x₀ hx₀ ↦ (hpt x₀ hx₀).trans (mul_le_mul_right (le_iInf fun fHat ↦ ?_) _),
+    hsup.trans (mul_le_mul_right (le_iInf fun fHat ↦ ?_) _),
+    hl2.trans (mul_le_mul_right (le_iInf fun fHat ↦ ?_) _)⟩
+  · refine (iInf_le _ fHat.1).trans (iSup_mono fun f ↦ ?_)
+    rw [outerLintegral_eq_lintegral]
+    exact ((measurable_pointwiseLoss x₀ f.1 _ fHat.2).pow_const 2).aemeasurable
+  · refine (iInf_le _ fHat.1).trans (iSup_mono fun f ↦ ?_)
+    rw [outerLintegral_eq_lintegral]
+    exact (((mem_supEstimator_iff.mp fHat.2) f.1 (hcont f.1 f.2)).pow_const 2).aemeasurable
+  · refine (iInf_le _ fHat.1).trans (iSup_mono fun f ↦ ?_)
+    rw [outerLintegral_eq_lintegral]
+    exact ((measurable_euclideanLpLoss_of_continuousOn (measurableSet_unitCube d) two_pos
+      (hcont f.1 f.2) fHat.2).pow_const 2).aemeasurable
 
 /-- **Remark 3.12(iv)**: equivalence characterizing when the
 probabilistic squared-error rate dominates the deterministic discretization rate. -/
@@ -532,7 +643,8 @@ lemma onlyn_sup_alg {d : ℕ} (hd : 0 < d) {β n_r dt : ℝ} (hβ : 1 ≤ β) (h
 
 /-- **Corollary 3.13**: step-size-independent expected
 squared-error minimax lower bounds in the stubble model depending only on the total sample size
-`n = ∑ j, nObs j`. -/
+`n = ∑ j, nObs j`, quantifying over all estimators `fHat` via outer Lebesgue expectation
+`outerLintegral`. -/
 theorem stubble_combined_nice_onlyn {d nMax : ℕ} (hd : 0 < d) (hnMax : 0 < nMax) {β : ℝ}
     (hβ : 1 ≤ β) {L : Fin (strictFloorNat β + 1) → ℝ} {Lβ Cnoise Ccvr : ℝ}
     (hL : ∀ k, 0 < L k) (hLβ : 0 < Lβ) :
@@ -546,20 +658,26 @@ theorem stubble_combined_nice_onlyn {d nMax : ℕ} (hd : 0 < d) (hnMax : 0 < nMa
         dt ≤ C⁻¹ → C ≤ (n : ℝ) * dt ^ 2 →
         (∀ x₀ ∈ unitCube d,
           ENNReal.ofReal ((n : ℝ) ^ (-(2 * β / (2 * (β + 1) + (d : ℝ))))) ≤
-            ENNReal.ofReal C * ⨅ fHat : PointwiseEstimator n d x₀,
-              ⨆ f : odeSmoothClass d β L Lβ,
-                ∫⁻ y, pointwiseLoss x₀ (fHat.1 y) f.1 ^ (2 : ℝ)
-                  ∂(obsLaw (stubbleObs nObs xInit t f.1) P)) ∧
+            ENNReal.ofReal C *
+              ⨅ fHat : (Fin n → EuclideanSpace ℝ (Fin d)) →
+                  (EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)),
+                ⨆ f : odeSmoothClass d β L Lβ,
+                  outerLintegral (obsLaw (stubbleObs nObs xInit t f.1) P)
+                    (fun y ↦ pointwiseLoss x₀ (fHat y) f.1 ^ (2 : ℝ))) ∧
         (ENNReal.ofReal (((n : ℝ) / Real.log (n : ℝ)) ^ (-(2 * β / (2 * (β + 1) + (d : ℝ))))) ≤
-          ENNReal.ofReal C * ⨅ fHat : SupEstimator n d (unitCube d),
-            ⨆ f : odeSmoothClass d β L Lβ,
-              ∫⁻ y, supLoss (unitCube d) (fHat.1 y) f.1 ^ (2 : ℝ)
-                ∂(obsLaw (stubbleObs nObs xInit t f.1) P)) ∧
+          ENNReal.ofReal C *
+            ⨅ fHat : (Fin n → EuclideanSpace ℝ (Fin d)) →
+                (EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)),
+              ⨆ f : odeSmoothClass d β L Lβ,
+                outerLintegral (obsLaw (stubbleObs nObs xInit t f.1) P)
+                  (fun y ↦ supLoss (unitCube d) (fHat y) f.1 ^ (2 : ℝ))) ∧
         (ENNReal.ofReal ((n : ℝ) ^ (-(2 * β / (2 * (β + 1) + (d : ℝ))))) ≤
-          ENNReal.ofReal C * ⨅ fHat : JointMeasurableEstimator n d,
-            ⨆ f : odeSmoothClass d β L Lβ,
-              ∫⁻ y, euclideanLpLoss (unitCube d) 2 (fHat.1 y) f.1 ^ (2 : ℝ)
-                ∂(obsLaw (stubbleObs nObs xInit t f.1) P)) := by
+          ENNReal.ofReal C *
+            ⨅ fHat : (Fin n → EuclideanSpace ℝ (Fin d)) →
+                (EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)),
+              ⨆ f : odeSmoothClass d β L Lβ,
+                outerLintegral (obsLaw (stubbleObs nObs xInit t f.1) P)
+                  (fun y ↦ euclideanLpLoss (unitCube d) 2 (fHat y) f.1 ^ (2 : ℝ))) := by
   have hβ_pos : 0 < β := zero_lt_one.trans_le hβ
   obtain ⟨C₀, hC₀, hnice⟩ :=
     stubble_combined_nice (Cnoise := Cnoise) (Ccvr := Ccvr) hd hnMax hβ hL hLβ
@@ -588,6 +706,58 @@ theorem stubble_combined_nice_onlyn {d nMax : ℕ} (hd : 0 < d) (hnMax : 0 < nMa
         (mul_le_mul_left (ENNReal.ofReal_le_ofReal (le_max_right _ _)) _))
   · exact (ENNReal.ofReal_le_ofReal hpt_alg).trans
       (hl2_n.trans (mul_le_mul_left (ENNReal.ofReal_le_ofReal hC₀_le) _))
+
+/-- **Corollary 3.13 (measurable `∫⁻` specialization)**: recovers the plain Lebesgue-integral
+minimax bounds over `PointwiseEstimator`, `SupEstimator`, and `JointMeasurableEstimator` directly
+from `stubble_combined_nice_onlyn` via `outerLintegral_eq_lintegral`. -/
+theorem stubble_combined_nice_onlyn_measurable {d nMax : ℕ} (hd : 0 < d) (hnMax : 0 < nMax)
+    {β : ℝ} (hβ : 1 ≤ β) {L : Fin (strictFloorNat β + 1) → ℝ} {Lβ Cnoise Ccvr : ℝ}
+    (hL : ∀ k, 0 < L k) (hLβ : 0 < Lβ) :
+    ∃ C > (0 : ℝ),
+      ∀ {m : ℕ}, 0 < m → ∀ {nObs : Fin m → ℕ}, (∀ j, 0 < nObs j) → maxObsCount nObs ≤ nMax →
+      ∀ {xInit : Fin m → EuclideanSpace ℝ (Fin d)} {T : Fin m → ℝ}
+        {t : (j : Fin m) → Fin (nObs j) → ℝ} {dt : ℝ}
+        {P : Measure (EuclideanSpace ℝ (Fin d))} [IsProbabilityMeasure P],
+        HasNoiseKLBound P Cnoise → HasCover xInit Ccvr → IsEquidistantTime T t dt →
+        let n : ℕ := ∑ j : Fin m, nObs j
+        dt ≤ C⁻¹ → C ≤ (n : ℝ) * dt ^ 2 →
+        (∀ x₀ ∈ unitCube d,
+          ENNReal.ofReal ((n : ℝ) ^ (-(2 * β / (2 * (β + 1) + (d : ℝ))))) ≤
+            ENNReal.ofReal C * ⨅ fHat : PointwiseEstimator n d x₀,
+              ⨆ f : odeSmoothClass d β L Lβ,
+                ∫⁻ y, pointwiseLoss x₀ (fHat.1 y) f.1 ^ (2 : ℝ)
+                  ∂(obsLaw (stubbleObs nObs xInit t f.1) P)) ∧
+        (ENNReal.ofReal (((n : ℝ) / Real.log (n : ℝ)) ^ (-(2 * β / (2 * (β + 1) + (d : ℝ))))) ≤
+          ENNReal.ofReal C * ⨅ fHat : SupEstimator n d (unitCube d),
+            ⨆ f : odeSmoothClass d β L Lβ,
+              ∫⁻ y, supLoss (unitCube d) (fHat.1 y) f.1 ^ (2 : ℝ)
+                ∂(obsLaw (stubbleObs nObs xInit t f.1) P)) ∧
+        (ENNReal.ofReal ((n : ℝ) ^ (-(2 * β / (2 * (β + 1) + (d : ℝ))))) ≤
+          ENNReal.ofReal C * ⨅ fHat : JointMeasurableEstimator n d,
+            ⨆ f : odeSmoothClass d β L Lβ,
+              ∫⁻ y, euclideanLpLoss (unitCube d) 2 (fHat.1 y) f.1 ^ (2 : ℝ)
+                ∂(obsLaw (stubbleObs nObs xInit t f.1) P)) := by
+  obtain ⟨C, hC, hmain⟩ :=
+    stubble_combined_nice_onlyn (Cnoise := Cnoise) (Ccvr := Ccvr) hd hnMax hβ hL hLβ
+  refine ⟨C, hC, fun {m} hm {nObs} hnObs hnMax_le {xInit T t dt P} _ hNoise hCover hequi ↦ ?_⟩
+  intro n hdt hu
+  obtain ⟨hpt, hsup, hl2⟩ := hmain hm hnObs hnMax_le hNoise hCover hequi hdt hu
+  have hcont : ∀ f ∈ odeSmoothClass d β L Lβ, ContinuousOn f (unitCube d) := fun f hf ↦
+    (continuous_of_mem_holderClassVec hβ (fun k ↦ (hL k).le) hLβ.le
+      (by rwa [odeSmoothClass_def] at hf)).continuousOn
+  refine ⟨fun x₀ hx₀ ↦ (hpt x₀ hx₀).trans (mul_le_mul_right (le_iInf fun fHat ↦ ?_) _),
+    hsup.trans (mul_le_mul_right (le_iInf fun fHat ↦ ?_) _),
+    hl2.trans (mul_le_mul_right (le_iInf fun fHat ↦ ?_) _)⟩
+  · refine (iInf_le _ fHat.1).trans (iSup_mono fun f ↦ ?_)
+    rw [outerLintegral_eq_lintegral]
+    exact ((measurable_pointwiseLoss x₀ f.1 _ fHat.2).pow_const 2).aemeasurable
+  · refine (iInf_le _ fHat.1).trans (iSup_mono fun f ↦ ?_)
+    rw [outerLintegral_eq_lintegral]
+    exact (((mem_supEstimator_iff.mp fHat.2) f.1 (hcont f.1 f.2)).pow_const 2).aemeasurable
+  · refine (iInf_le _ fHat.1).trans (iSup_mono fun f ↦ ?_)
+    rw [outerLintegral_eq_lintegral]
+    exact ((measurable_euclideanLpLoss_of_continuousOn (measurableSet_unitCube d) two_pos
+      (hcont f.1 f.2) fHat.2).pow_const 2).aemeasurable
 
 end
 end Papers.arxiv_2407_14993

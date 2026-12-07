@@ -1,11 +1,11 @@
 module
 
 public import Mathlib.Analysis.Asymptotics.Defs
-public import Mathlib.GroupTheory.Perm.ViaEmbedding
 public import Papers.arxiv_2412_12413.ParsevalCounting
 
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.GroupTheory.Perm.ViaEmbedding
 import Mathlib.Tactic.Positivity
 
 /- Source paper attribution (adapted work):
@@ -49,15 +49,15 @@ measurements restricted to low-rank subspaces"*, `arXiv:2412.12413v1` (continuin
 
 - Source TeX (`arXiv:2412.12413v1`),
   `Suboptimality-projective-measurements-restricted-low-rank-subspaces.tex`:
-  - Appendix A.4 (`\label{secappendix:combinatorial}`, Lemma `\ref{lem:counting_cycles}`,
-    Lemma `\ref{lem:asymptotic_bound_T}`): `doubleOrbit_mul_diagCycleWeight_le`,
-    `doubleOrbit_mul_diagCycleWeight_sub_le`, `doubleOrbit_mul_higherCycleWeight_le`,
-    `doubleOrbitCast`, `isBigO_doubleOrbit_mul_diagCycleWeight_sub`,
+  - Appendix A.4 (lines 2536–2742, Lemma 16 at line 2603 and Lemma 17 at line 2702):
+    `doubleOrbit_mul_diagCycleWeight_le`, `doubleOrbit_mul_diagCycleWeight_sub_le`,
+    `doubleOrbit_mul_higherCycleWeight_le`, `doubleOrbitCast`,
+    `isBigO_doubleOrbit_mul_diagCycleWeight_sub`,
     `isBigOWith_doubleOrbit_mul_higherCycleWeight`, `isBigO_doubleOrbit_mul_higherCycleWeight`,
     `counting_cycles_same_length`, `sum_norm_counting_cycles_higher`, `counting_cycles_higher`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Viktor Mirjanić and Challenger Mishra, "Symbolic Approximations to Ricci-flat Metrics Via Extrinsic
-Symmetries of Calabi-Yau Hypersurfaces", arXiv:2412.19778 (v1), https://arxiv.org/abs/2412.19778.
+Symmetries of Calabi-Yau Hypersurfaces", arXiv:2412.19778 (v2), https://arxiv.org/abs/2412.19778.
 Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -28,12 +28,12 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 Formalization of the incomplete-Beta local Kähler potential on the Fermat complex torus
 `Z₁³ + Z₂³ + Z₃³ = 0` from Viktor Mirjanić and Challenger Mishra, *"Symbolic Approximations to
-Ricci-flat Metrics Via Extrinsic Symmetries of Calabi-Yau Hypersurfaces"* (`arXiv:2412.19778v1`,
-`body.tex` §5, `\label{prop:flat_kahler_torus}`):
+Ricci-flat Metrics Via Extrinsic Symmetries of Calabi-Yau Hypersurfaces"* (`arXiv:2412.19778v2`,
+`body.tex` §5, Proposition 5.1):
 
-## Source correspondence (`arXiv:2412.19778v1`)
+## Source correspondence (`arXiv:2412.19778v2`)
 
-- Section 5, Proposition 5.1 (`\label{prop:flat_kahler_torus}`, `body.tex:498-509`).
+- Section 5, Proposition 5.1 (`body.tex:498-509`).
 
 ## Formalization notes
 
@@ -54,7 +54,7 @@ factor-of-9 scaling of the unscaled expression.
   formula `‖Beta(-x³; 1/3, 1/3)‖²` yields `9 ‖Ω(x)‖²`.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open Filter Finset MeasureTheory Matrix Set Topology
@@ -195,7 +195,7 @@ theorem wirtDelBar_wirtDel_normSq_of_hasDerivAt {F : ℂ → ℂ} {Ω_val x : �
 /-- Line-segment parametrization of the incomplete Beta integral
 `Beta(w; 1/3, 1/3) = ∫_0^w ζ^{-2/3} (1 - ζ)^{-2/3} dζ`:
 `∫_0^1 w (t w)^{-2/3} (1 - t w)^{-2/3} dt`. -/
-def torusIncompleteBeta (w : ℂ) : ℂ :=
+@[expose] def torusIncompleteBeta (w : ℂ) : ℂ :=
   ∫ t in (0 : ℝ)..1, w * ((t : ℂ) * w) ^ (-(2 / 3 : ℂ)) * (1 - (t : ℂ) * w) ^ (-(2 / 3 : ℂ))
 
 /-- Definitional unfolding of `torusIncompleteBeta`. -/
@@ -491,7 +491,7 @@ theorem hasDerivAt_torusIncompleteBeta {w₀ : ℂ} (hw₀ : 0 < w₀.re ∧ w�
 
 /-- Holomorphic top-form coefficient `Ω(x) = e^{-2πi/3} (1 + x³)^{-2/3}` on the affine chart
 `x = Z₂ / Z₁` of the Fermat complex torus `Z₁³ + Z₂³ + Z₃³ = 0`. -/
-def torusHolomorphicTopForm (x : ℂ) : ℂ :=
+@[expose] def torusHolomorphicTopForm (x : ℂ) : ℂ :=
   Complex.exp (-(2 * Real.pi * Complex.I / 3)) * (1 + x ^ 3) ^ (-(2 / 3 : ℂ))
 
 /-- Definitional unfolding of `torusHolomorphicTopForm`. -/
@@ -501,7 +501,7 @@ theorem torusHolomorphicTopForm_def (x : ℂ) :
 
 /-- Local flat Kähler potential `K_♭(x) = (1 / 9) ‖Beta(-x³; 1/3, 1/3)‖²` on the Fermat complex
 torus, including the `1 / 9 = |-1/3|²` Jacobian prefactor. -/
-def torusFlatPotential (x : ℂ) : ℝ :=
+@[expose] def torusFlatPotential (x : ℂ) : ℝ :=
   (1 / 9 : ℝ) * ‖torusIncompleteBeta (-x ^ 3)‖ ^ 2
 
 /-- Definitional unfolding of `torusFlatPotential`. -/

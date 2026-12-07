@@ -1,5 +1,7 @@
 # Fields of $U$-Invariants of Matrix Tuples (`arXiv:2404.04944`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of A. N. Panov, *"Fields of $U$-invariants of matrix tuples"* (`arXiv:2404.04944`), constructing explicit systems of free generators for the rational function fields $K(\mathrm{Mat}(n))^U$ and $K(\mathrm{Mat}(n)^{\oplus m})^U$ of invariants under the adjoint action of the upper unitriangular subgroup $U = \mathrm{UT}(n) \le \mathrm{GL}(n, K)$.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of A. N. Panov, *"Fields of $U$-invariants of matrix tuples
 - **Title**: *Fields of $U$-invariants of matrix tuples*
 - **Author(s)**: A. N. Panov
 - **Copyright**: Copyright © 2024 A. N. Panov (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2404.04944 (`arXiv:2404.04944`)
+- **Source**: https://arxiv.org/abs/2404.04944 (`arXiv:2404.04944v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

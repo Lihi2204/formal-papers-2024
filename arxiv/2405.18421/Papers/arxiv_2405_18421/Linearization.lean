@@ -61,14 +61,14 @@ Nak-seung Patrick Hyun, *"Bifurcations in Latch-Mediated Spring Actuation (LaMSA
 
 ## Source correspondence
 
-* Equation (7) (`\label{eq:jacobian}`, `initial_submission.tex:377-409`):
+* Equation (7) (`initial_submission.tex:377-409`):
   `latchedJacobian`, `hasFDerivAt_latchedVectorField`,
   `fderiv_latchedVectorField_eq_latchedJacobian`, `jacobianA`, `jacobianB`, `jacobianGamma`,
   `jacobianDelta`, `displayed_jacobian_ne_true_jacobian`,
   `displayed_jacobian_ne_true_jacobian_interior`.
-* Equation (8) (`\label{eq:eigen}`, `initial_submission.tex:413-425`):
+* Equation (8) (`initial_submission.tex:413-425`):
   `latchedCharPoly`, `det_sub_latchedJacobian`, `latchedCharPoly_eq_zero_iff_exists_eigenvector`.
-* Lemma 3.3 (`\label{lem:saddles}`, `initial_submission.tex:428-483`):
+* Lemma 3.3 (`initial_submission.tex:428-483`):
   `hasRealSaddleEigenvalues_iff_isInSaddleSet_of_disc_nonneg`, `hasRealSaddleEigenvalues_iff`,
   `hasRealSaddleEigenvalues_iff_exists_opposite_eigenvectors`,
   `trueJacobian_hasRealSaddleEigenvalues_of_movingLatchedEquilibrium`,
@@ -79,14 +79,14 @@ Nak-seung Patrick Hyun, *"Bifurcations in Latch-Mediated Spring Actuation (LaMSA
 
 ## Formalization Notes
 
-1. In Equation (7) (`\label{eq:jacobian}`, `initial_submission.tex:377-409`), the Fréchet
+1. In Equation (7) (`initial_submission.tex:377-409`), the Fréchet
    derivative of `latchedVectorField` at $x^* = (p^*, 0, l^*, 0)^\top$ genuinely has the block
    form `latchedJacobian` (`hasFDerivAt_latchedVectorField`), but the displayed algebraic
    expressions for $\mathrm{A}, \mathrm{B}, \Gamma, \Delta$ in lines 389–408 disagree with the
    true partial derivatives (`displayed_jacobian_ne_true_jacobian`). Under the true Jacobian,
    every moving equilibrium satisfies $h_1 = 0$ and $h_2 > 0$
    (`trueJacobian_hasRealSaddleEigenvalues_of_movingLatchedEquilibrium`).
-2. In Lemma 3.3 (`\label{lem:saddles}`, `initial_submission.tex:428-483`), Case 2 of the proof
+2. In Lemma 3.3 (`initial_submission.tex:428-483`), Case 2 of the proof
    (`h_1 > 0 ∧ h_2 > 0`) uses Descartes' Rule of Signs to assert that
    $\lambda^4 - h_2\lambda^2 + h_1$ always has two positive and two negative real roots. When
    $h_1 > 0$, $h_2 > 0$, and $h_2^2 - 4h_1 < 0$, the polynomial has no real roots
@@ -94,7 +94,7 @@ Nak-seung Patrick Hyun, *"Bifurcations in Latch-Mediated Spring Actuation (LaMSA
    restores the exact biconditional (`hasRealSaddleEigenvalues_iff_isInSaddleSet_of_disc_nonneg`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2405_18421
 
@@ -102,7 +102,7 @@ namespace Papers.arxiv_2405_18421
 
 /-- The exact partial derivative $\mathrm{A}_{\mathrm{true}} = \frac{\partial f_2}{\partial p}$
 of `latchedVectorField` at $x^* = (p^*, 0, l^*, 0)^\top$. -/
-noncomputable def trueJacobianA (m M R k p₀ F_L p l : ℝ) : ℝ :=
+@[expose] noncomputable def trueJacobianA (m M R k p₀ F_L p l : ℝ) : ℝ :=
   let denom := l ^ 2 * m + M * (p - R) ^ 2;
   (-l) * (F_L * M * (l ^ 2 * m - M * (p - R) ^ 2) +
     M * k * l * m * (R - p) * (R + p - 2 * p₀) + k * l ^ 3 * m ^ 2) / (m * denom ^ 2)
@@ -115,7 +115,7 @@ lemma trueJacobianA_def (m M R k p₀ F_L p l : ℝ) :
 
 /-- The exact partial derivative $\mathrm{B}_{\mathrm{true}} = \frac{\partial f_2}{\partial l}$
 of `latchedVectorField` at $x^* = (p^*, 0, l^*, 0)^\top$. -/
-noncomputable def trueJacobianB (m M R k p₀ F_L p l : ℝ) : ℝ :=
+@[expose] noncomputable def trueJacobianB (m M R k p₀ F_L p l : ℝ) : ℝ :=
   let denom := l ^ 2 * m + M * (p - R) ^ 2;
   M * (p - R) * (F_L * (l ^ 2 * m - M * (p - R) ^ 2) +
     2 * k * l * m * (p - R) * (p₀ - p)) / (m * denom ^ 2)
@@ -128,7 +128,7 @@ lemma trueJacobianB_def (m M R k p₀ F_L p l : ℝ) :
 
 /-- The exact partial derivative $\Gamma_{\mathrm{true}} = \frac{\partial f_4}{\partial p}$
 of `latchedVectorField` at $x^* = (p^*, 0, l^*, 0)^\top$. -/
-noncomputable def trueJacobianGamma (m M R k p₀ F_L p l : ℝ) : ℝ :=
+@[expose] noncomputable def trueJacobianGamma (m M R k p₀ F_L p l : ℝ) : ℝ :=
   let denom := l ^ 2 * m + M * (p - R) ^ 2;
   l * (2 * F_L * M * l * (p - R) + k * M * (p - R) ^ 2 * (p₀ - R) +
     k * l ^ 2 * m * (2 * p - p₀ - R)) / denom ^ 2
@@ -141,7 +141,7 @@ lemma trueJacobianGamma_def (m M R k p₀ F_L p l : ℝ) :
 
 /-- The exact partial derivative $\Delta_{\mathrm{true}} = \frac{\partial f_4}{\partial l}$
 of `latchedVectorField` at $x^* = (p^*, 0, l^*, 0)^\top$. -/
-noncomputable def trueJacobianDelta (m M R k p₀ F_L p l : ℝ) : ℝ :=
+@[expose] noncomputable def trueJacobianDelta (m M R k p₀ F_L p l : ℝ) : ℝ :=
   let denom := l ^ 2 * m + M * (p - R) ^ 2;
   (-(p - R)) * (2 * F_L * M * l * (p - R) +
     k * (p₀ - p) * (M * (p - R) ^ 2 - l ^ 2 * m)) / denom ^ 2
@@ -155,8 +155,8 @@ lemma trueJacobianDelta_def (m M R k p₀ F_L p l : ℝ) :
 /-- The $4 \times 4$ linearized Jacobian matrix
 $$J = \begin{bmatrix} 0 & 1 & 0 & 0 \\ \mathrm{A} & 0 & \mathrm{B} & 0 \\
 0 & 0 & 0 & 1 \\ \Gamma & 0 & \Delta & 0 \end{bmatrix}$$
-from Equation (7) (`\label{eq:jacobian}`, `initial_submission.tex:378-383`). -/
-def latchedJacobian (A B Gamma Delta : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
+from Equation (7) (`initial_submission.tex:378-383`). -/
+@[expose] def latchedJacobian (A B Gamma Delta : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
   Matrix.of ![![0, 1, 0, 0], ![A, 0, B, 0], ![0, 0, 0, 1], ![Gamma, 0, Delta, 0]]
 
 private lemma hasFDerivAt_coord (i : Fin 4) (x : Fin 4 → ℝ) :
@@ -295,7 +295,7 @@ private lemma hasFDerivAt_activeContactForce {m M R k p₀ F_L p l : ℝ}
     ring
 
 /-- **Equation (7) (True Fréchet derivative of the latched vector field)**
-(`\label{eq:jacobian}`, `initial_submission.tex:377-384`): at any stationary state
+(`initial_submission.tex:377-384`): at any stationary state
 $x^* = (p^*, 0, l^*, 0)^\top$ with positive masses $m, M > 0$ and non-zero effective mass
 denominator $\frac{(R - p^*)^2}{m} + \frac{l^{*2}}{M} \neq 0$, the Fréchet derivative of
 `latchedVectorField` equals the $4 \times 4$ block matrix `latchedJacobian` evaluated at the
@@ -458,7 +458,7 @@ theorem hasFDerivAt_unlatchedVectorField (m M k p₀ F_L : ℝ) (x : Fin 4 → �
 /-! ### Displayed Jacobian Entries in `initial_submission.tex:389-408` -/
 
 /-- Displayed entry $\mathrm{A}$ in Equation (7) (`initial_submission.tex:389-391`). -/
-noncomputable def jacobianA (m M R k p₀ F_L p l : ℝ) : ℝ :=
+@[expose] noncomputable def jacobianA (m M R k p₀ F_L p l : ℝ) : ℝ :=
   let denom := l ^ 2 * m + M * (p - R) ^ 2
   (-1 / m ^ 2) *
     (k * m +
@@ -479,7 +479,7 @@ lemma jacobianA_def (m M R k p₀ F_L p l : ℝ) :
               p ^ 2 * (k * (p₀ - 2 * R)) - p ^ 3 * k) / denom ^ 2) := rfl
 
 /-- Displayed entry $\mathrm{B}$ in Equation (7) (`initial_submission.tex:394`). -/
-noncomputable def jacobianB (m M R F_L p l : ℝ) : ℝ :=
+@[expose] noncomputable def jacobianB (m M R F_L p l : ℝ) : ℝ :=
   let denom := l ^ 2 * m + M * (p - R) ^ 2
   F_L * M * (l ^ 2 * m - M * (p - R) ^ 2) * (p - R) / (m * denom ^ 2)
 
@@ -489,7 +489,7 @@ lemma jacobianB_def (m M R F_L p l : ℝ) :
       F_L * M * (l ^ 2 * m - M * (p - R) ^ 2) * (p - R) / (m * denom ^ 2) := rfl
 
 /-- Displayed entry $\Gamma$ in Equation (7) (`initial_submission.tex:405-408`). -/
-noncomputable def jacobianGamma (m M R k p₀ F_L p l : ℝ) : ℝ :=
+@[expose] noncomputable def jacobianGamma (m M R k p₀ F_L p l : ℝ) : ℝ :=
   let denom := l ^ 2 * m + M * (p - R) ^ 2
   l *
     (2 * F_L * l * m * M * (p - R) +
@@ -505,7 +505,7 @@ lemma jacobianGamma_def (m M R k p₀ F_L p l : ℝ) :
           k * l ^ 2 * m ^ 2 * (2 * p - p₀ - R)) / denom ^ 2 := rfl
 
 /-- Displayed entry $\Delta$ in Equation (7) (`initial_submission.tex:397-398`). -/
-noncomputable def jacobianDelta (m M R k p₀ F_L p l : ℝ) : ℝ :=
+@[expose] noncomputable def jacobianDelta (m M R k p₀ F_L p l : ℝ) : ℝ :=
   let denom := l ^ 2 * m + M * (p - R) ^ 2
   F_L * l * (m - 2 * l ^ 2 * m - 2 * M * (p - R) ^ 2) / denom ^ 2 +
     k * (p₀ - p) * (-l ^ 2 * m + M * (p - R) ^ 2) * (p - R)
@@ -518,12 +518,12 @@ lemma jacobianDelta_def (m M R k p₀ F_L p l : ℝ) :
 
 /-- Variant of displayed entry $\Delta$ when both terms in `initial_submission.tex:397-398` are
 placed over the common denominator $(l^{*2}m + M(p^* - R)^2)^2$. -/
-noncomputable def jacobianDeltaAlt (m M R k p₀ F_L p l : ℝ) : ℝ :=
+@[expose] noncomputable def jacobianDeltaAlt (m M R k p₀ F_L p l : ℝ) : ℝ :=
   let denom := l ^ 2 * m + M * (p - R) ^ 2
   (F_L * l * (m - 2 * l ^ 2 * m - 2 * M * (p - R) ^ 2) +
     k * (p₀ - p) * (-l ^ 2 * m + M * (p - R) ^ 2) * (p - R)) / denom ^ 2
 
-/-- **Errata witness for Equation (7)** (`initial_submission.tex:389-408`): at the stationary
+/-- **Discrepancy witness for Equation (7)** (`initial_submission.tex:389-408`): at the stationary
 origin equilibrium $(0, 0, 0, 0)^\top$ with $F_L = 0$ and the Section 5 parameters
 $(m, M, R, k, p_0) = (1, 5, 5, 1, 10)$, the true partial derivative $\Delta_{\mathrm{true}}$ of
 `latchedVectorField` equals $2/5 > 0$, whereas the displayed $\Delta$ equals $-6250 < 0$ (and
@@ -542,11 +542,11 @@ theorem displayed_jacobian_ne_true_jacobian :
 
 /-- The biquadratic characteristic polynomial function
 $P(\lambda) = \lambda^4 - (\mathrm{A} + \Delta)\lambda^2 + (\mathrm{A}\Delta - \mathrm{B}\Gamma)$
-from Equation (8) (`\label{eq:eigen}`, `initial_submission.tex:424`). -/
-def latchedCharPoly (A B Gamma Delta lam : ℝ) : ℝ :=
+from Equation (8) (`initial_submission.tex:424`). -/
+@[expose] def latchedCharPoly (A B Gamma Delta lam : ℝ) : ℝ :=
   lam ^ 4 - (A + Delta) * lam ^ 2 + (A * Delta - B * Gamma)
 
-/-- **Equation (8)** (`\label{eq:eigen}`, `initial_submission.tex:413-425`): the characteristic
+/-- **Equation (8)** (`initial_submission.tex:413-425`): the characteristic
 determinant $|\lambda I - J|$ of the $4 \times 4$ Jacobian matrix $J$ in Equation (7) simplifies to
 $\lambda^4 - (\mathrm{A} + \Delta)\lambda^2 + (\mathrm{A}\Delta - \mathrm{B}\Gamma)$. -/
 theorem det_sub_latchedJacobian (A B Gamma Delta lam : ℝ) :
@@ -569,7 +569,7 @@ theorem latchedCharPoly_eq_zero_iff_exists_eigenvector (A B Gamma Delta lam : �
 
 /-- The constant term $h_1 = \mathrm{A}\Delta - \mathrm{B}\Gamma$ of the characteristic polynomial
 Equation (8) (`initial_submission.tex:433`). -/
-def saddleH1 (A B Gamma Delta : ℝ) : ℝ :=
+@[expose] def saddleH1 (A B Gamma Delta : ℝ) : ℝ :=
   A * Delta - B * Gamma
 
 lemma saddleH1_def (A B Gamma Delta : ℝ) :
@@ -577,7 +577,7 @@ lemma saddleH1_def (A B Gamma Delta : ℝ) :
 
 /-- The quadratic coefficient $h_2 = \mathrm{A} + \Delta$ of the characteristic polynomial
 Equation (8) (`initial_submission.tex:433`). -/
-def saddleH2 (A Delta : ℝ) : ℝ :=
+@[expose] def saddleH2 (A Delta : ℝ) : ℝ :=
   A + Delta
 
 lemma saddleH2_def (A Delta : ℝ) :
@@ -587,7 +587,7 @@ lemma latchedCharPoly_eq_invariants (A B Gamma Delta lam : ℝ) :
     latchedCharPoly A B Gamma Delta lam =
       lam ^ 4 - saddleH2 A Delta * lam ^ 2 + saddleH1 A B Gamma Delta := rfl
 
-/-- **Interior errata witness for Equation (7)** (`initial_submission.tex:389-408`): at the
+/-- **Interior discrepancy witness for Equation (7)** (`initial_submission.tex:389-408`): at the
 interior moving latched equilibrium $p^* = 1/8$, $l^* = 3/8$, $F_L^* = -9/4$ with parameters
 $(m, M, R, k, p_0) = (2, 2, 5/8, 1, 25/8)$, the true Jacobian satisfies $h_1 = 0$ whereas the
 displayed Jacobian formulas yield $h_1 > 0$. -/
@@ -610,8 +610,8 @@ theorem displayed_jacobian_ne_true_jacobian_interior :
   norm_num
 
 /-- Membership in the set $S = \{(p^*, F_L^*) \mid h_1 < 0 \vee (h_1 \ge 0 \wedge h_2 > 0)\}$
-from Lemma 3.3 (`\label{lem:saddles}`, `initial_submission.tex:431`). -/
-def IsInSaddleSet (h₁ h₂ : ℝ) : Prop :=
+from Lemma 3.3 (`initial_submission.tex:431`). -/
+@[expose] def IsInSaddleSet (h₁ h₂ : ℝ) : Prop :=
   h₁ < 0 ∨ (0 ≤ h₁ ∧ 0 < h₂)
 
 @[simp]
@@ -622,7 +622,7 @@ lemma isInSaddleSet_iff (h₁ h₂ : ℝ) :
 /-- A biquadratic characteristic polynomial $\lambda^4 - h_2\lambda^2 + h_1 = 0$ has real saddle
 eigenvalues (at least one pair of real eigenvalues of opposite signs $\lambda_1 < 0 < \lambda_2$,
 `initial_submission.tex:448-476`). -/
-def HasRealSaddleEigenvalues (h₁ h₂ : ℝ) : Prop :=
+@[expose] def HasRealSaddleEigenvalues (h₁ h₂ : ℝ) : Prop :=
   ∃ lam₁ < 0, ∃ lam₂ > 0,
     lam₁ ^ 4 - h₂ * lam₁ ^ 2 + h₁ = 0 ∧ lam₂ ^ 4 - h₂ * lam₂ ^ 2 + h₁ = 0
 
@@ -703,7 +703,7 @@ theorem hasRealSaddleEigenvalues_iff_exists_opposite_eigenvectors (A B Gamma Del
     latchedCharPoly_eq_zero_iff_exists_eigenvector]
 
 /-- **Lemma 3.3 (Repaired under real quadratic roots $h_2^2 - 4h_1 \ge 0$)**
-(`\label{lem:saddles}`, `initial_submission.tex:428-483`): when the characteristic polynomial
+(`initial_submission.tex:428-483`): when the characteristic polynomial
 factors over $\mathbb{R}$ as $(\lambda^2 - r_1)(\lambda^2 - r_2) = 0$ with $r_1, r_2 \in \mathbb{R}$
 (equivalently $h_2^2 - 4h_1 \ge 0$, as assumed in `initial_submission.tex:461`), the fixed point
 has opposite-sign real eigenvalues if and only if $(h_1, h_2)$ satisfies `IsInSaddleSet`. -/
@@ -716,12 +716,13 @@ theorem hasRealSaddleEigenvalues_iff_isInSaddleSet_of_disc_nonneg {h₁ h₂ : �
 /-- For the true Fréchet derivative of `latchedVectorField`, the invariant $h_1 = A\Delta - B\Gamma$
 vanishes identically along every moving latched equilibrium $(p^*, F_L^*)$ with $p^* \in [0, R)$. -/
 theorem trueSaddleH1_eq_zero_of_movingLatchedEquilibrium {m M R k p₀ F_L p : ℝ}
-    (hm : 0 < m) (hM : 0 < M) (hpR : p < R)
+    (hm : 0 < m) (hM : 0 < M) (hp₀_ge : 0 ≤ p) (hpR : p < R)
     (heq : IsMovingLatchedEquilibrium m M R k p₀ F_L p) :
     let l := latchPosOfProjPos R p
     saddleH1 (trueJacobianA m M R k p₀ F_L p l) (trueJacobianB m M R k p₀ F_L p l)
       (trueJacobianGamma m M R k p₀ F_L p l) (trueJacobianDelta m M R k p₀ F_L p l) = 0 := by
   intro l
+  have _ := hp₀_ge
   have hRp : R - p ≠ 0 := (sub_pos.mpr hpR).ne'
   set D := l ^ 2 * m + M * (p - R) ^ 2 with hD_def
   have hden : D ≠ 0 := by
@@ -745,11 +746,12 @@ theorem trueSaddleH1_eq_zero_of_movingLatchedEquilibrium {m M R k p₀ F_L p : �
 strictly positive along every moving latched equilibrium $p^* \in [0, R)$, equal to
 $\frac{k((p_0 - R)l^{*2} + (p_0 - p^*)(R - p^*)^2)}{(R - p^*)(M(R - p^*)^2 + m l^{*2})}$. -/
 theorem trueSaddleH2_pos_of_movingLatchedEquilibrium {m M R k p₀ F_L p : ℝ}
-    (hm : 0 < m) (hM : 0 < M) (hk : 0 < k) (hp₀ : R < p₀) (hpR : p < R)
+    (hm : 0 < m) (hM : 0 < M) (hk : 0 < k) (hp₀ : R < p₀) (hp₀_ge : 0 ≤ p) (hpR : p < R)
     (heq : IsMovingLatchedEquilibrium m M R k p₀ F_L p) :
     let l := latchPosOfProjPos R p
     0 < saddleH2 (trueJacobianA m M R k p₀ F_L p l) (trueJacobianDelta m M R k p₀ F_L p l) := by
   intro l
+  have _ := hp₀_ge
   have hRp_pos : 0 < R - p := sub_pos.mpr hpR
   set D := l ^ 2 * m + M * (p - R) ^ 2 with hD_def
   have hden_pos : 0 < D :=
@@ -780,7 +782,7 @@ theorem trueSaddleH2_pos_of_movingLatchedEquilibrium {m M R k p₀ F_L p : ℝ}
 $S$ and has genuine real saddle eigenvalues under the true Fréchet derivative of
 `latchedVectorField`. -/
 theorem trueJacobian_hasRealSaddleEigenvalues_of_movingLatchedEquilibrium {m M R k p₀ F_L p : ℝ}
-    (hm : 0 < m) (hM : 0 < M) (hk : 0 < k) (hp₀ : R < p₀) (hpR : p < R)
+    (hm : 0 < m) (hM : 0 < M) (hk : 0 < k) (hp₀ : R < p₀) (hp₀_ge : 0 ≤ p) (hpR : p < R)
     (heq : IsMovingLatchedEquilibrium m M R k p₀ F_L p) :
     let l := latchPosOfProjPos R p
     let h₁ := saddleH1 (trueJacobianA m M R k p₀ F_L p l) (trueJacobianB m M R k p₀ F_L p l)
@@ -788,8 +790,8 @@ theorem trueJacobian_hasRealSaddleEigenvalues_of_movingLatchedEquilibrium {m M R
     let h₂ := saddleH2 (trueJacobianA m M R k p₀ F_L p l) (trueJacobianDelta m M R k p₀ F_L p l)
     IsInSaddleSet h₁ h₂ ∧ HasRealSaddleEigenvalues h₁ h₂ := by
   dsimp only
-  have hh₁ := trueSaddleH1_eq_zero_of_movingLatchedEquilibrium hm hM hpR heq
-  have hh₂ := trueSaddleH2_pos_of_movingLatchedEquilibrium hm hM hk hp₀ hpR heq
+  have hh₁ := trueSaddleH1_eq_zero_of_movingLatchedEquilibrium hm hM hp₀_ge hpR heq
+  have hh₂ := trueSaddleH2_pos_of_movingLatchedEquilibrium hm hM hk hp₀ hp₀_ge hpR heq
   refine ⟨Or.inr ⟨hh₁.ge, hh₂⟩, ?_⟩
   rw [hasRealSaddleEigenvalues_iff]
   right

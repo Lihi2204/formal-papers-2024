@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Unique Subedi, Ambuj Tewari, "Controlling
    Statistical, Discretization, and Truncation Errors in Learning Fourier Linear Operators",
-   arXiv:2408.09004 (v1), https://arxiv.org/abs/2408.09004v1. Original paper copyright (c) 2024
+   arXiv:2408.09004 (v2), https://arxiv.org/abs/2408.09004v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import TauCeti.Topology.Instances.AddCircle.UnitAddTorus
 # Fourier Linear Operator Classes and Symmetrized Real Fourier Basis Functions
 
 This module formalizes the operator classes of Section 3 and Appendix D
-of `arXiv:2408.09004v1`:
+of `arXiv:2408.09004v2`:
 
 * rank-one Fourier operators $\varphi_m \otimes \varphi_{-m}$, bounded Fourier linear operators
   $T = \sum_{m \in \mathbb{Z}^d} \lambda_m (\varphi_m \otimes \varphi_{-m})$, finite-rank
@@ -40,7 +40,7 @@ of `arXiv:2408.09004v1`:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2408.09004v1`), Section 3 (`main.tex:282-356`),
+* `main.tex` (`arXiv:2408.09004v2`), Section 3 (`main.tex:282-356`),
   Section 3.3 (`main.tex:382-391`), Appendix D (`main.tex:848`), and Appendix E
   (`main.tex:1091-1095`).
 

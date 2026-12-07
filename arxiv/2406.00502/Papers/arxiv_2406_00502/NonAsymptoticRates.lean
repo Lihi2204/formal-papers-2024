@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hoang Phuc Hau Luu, Hanlin Yu, Bernardo
    Williams, Petrus Mikkola, Marcelo Hartmann, Kai Puolamäki, Arto Klami,
-   "Non-geodesically-convex optimization in the Wasserstein space", arXiv:2406.00502v1,
+   "Non-geodesically-convex optimization in the Wasserstein space", arXiv:2406.00502v3,
    https://arxiv.org/abs/2406.00502. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -48,7 +48,7 @@ Euler scheme on $\mathcal{P}_2(\mathbb{R}^d)$:
 
 ## Source correspondence
 
-* `arXiv:2406.00502v1` (`plain.tex`, Section 4.2 and Appendix B.5–B.6):
+* `arXiv:2406.00502v3` (`plain.tex`, Section 4.2 and Appendix B.5–B.6):
   `\label{thm:gradientmapping}`, `\label{assmption:HHessian}`, `\label{thm:frechetnonasymp}`,
   `\label{subsect:proofgradmap}`, `\label{subsect:prooffretnonasym}`, `\label{eq:subFinclusion}`,
   `\label{eq:disFreeval}`–`\label{eq:somthingelsewww}`.

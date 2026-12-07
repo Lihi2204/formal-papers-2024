@@ -28,7 +28,7 @@ $j \in \{d - 2, d - 1\}$ (Section 3.1 of Hilgart, `arXiv:2406.01111v1`):
    $|\det(\text{badJMinor1 } n)| = \Theta(n^{d-4}(\gamma_{d-3}/\gamma)^n)$.
 -/
 
-@[expose] public section
+public section
 
 open Filter Module NumberField NumberField.InfinitePlace NumberField.Units
 open Polynomial TauCeti.GlobalNumberFields TauCeti.NumberField TauCeti.NumberField.Units
@@ -215,7 +215,7 @@ noncomputable def badJMinor2 (n : ℕ) : Matrix (Fin (d - 3)) (Fin (d - 3)) ℝ 
 /-- The $(d - 2) \times (d - 2)$ minor obtained from $W_U$ by deleting the last row and column
 $d - 4$: columns $0, \dots, d - 5$ are $\mathbf{l}_0, \dots, \mathbf{l}_{d-5}$, column $d - 4$ is
 $\mathbf{1}$, and column $d - 3$ is $\mathbf{l}_{d-2}$, on rows $0, \dots, d - 3$. -/
-noncomputable def badJMinor1 (n : ℕ) : Matrix (Fin (d - 2)) (Fin (d - 2)) ℝ :=
+@[expose] noncomputable def badJMinor1 (n : ℕ) : Matrix (Fin (d - 2)) (Fin (d - 2)) ℝ :=
   Matrix.of fun r c ↦
     if c.1 = d - 4 then 1
     else if c.1 = d - 3 then

@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Ibrahim Bouzalmat, Benoîte de Saporta,
 and Solym M. Manou-Abi, "Estimating parameters of continuous-time multi-chain hidden Markov
-models for infectious diseases", arXiv:2403.18875 (v1), https://arxiv.org/abs/2403.18875.
+models for infectious diseases", arXiv:2403.18875 (v2), https://arxiv.org/abs/2403.18875.
 Original paper copyright (c) 2024 the author(s), licensed under Creative Commons Attribution
 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -32,7 +32,7 @@ This module formalizes the global exponential Lyapunov convergence proof of Theo
 genuine continuous-time Markov chain semigroup expectations `eiyExpectation`, the Section 4.1
 (`\label{sec:complete}`) finite-horizon truncation error bounds on `eiyExpectation`, and the
 Section 4.1 (`\label{table1}`, `\label{fig2}`) benchmark verification of Bouzalmat, de Saporta,
-and Manou-Abi (`arXiv:2403.18875v1`) under standard Lean axioms.
+and Manou-Abi (`arXiv:2403.18875v2`) under standard Lean axioms.
 
 ## Main declarations
 

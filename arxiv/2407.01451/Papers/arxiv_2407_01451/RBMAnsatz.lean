@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Penghua Chen, Bowen Yan, Shawn X. Cui,
    "Representing arbitrary ground states of the toric code by a restricted Boltzmann machine",
-   arXiv:2407.01451 (v1), https://arxiv.org/abs/2407.01451v1, DOI:
+   arXiv:2407.01451 (v3), https://arxiv.org/abs/2407.01451v3, DOI:
    https://doi.org/10.1103/PhysRevB.111.045101. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Sections 3 and 4 (Equations (5)–(14)) and Figures 2–3 of Penghua Chen,
 Bowen Yan, and Shawn X. Cui, *Representing arbitrary ground states of the toric code by a
-restricted Boltzmann machine* (`arXiv:2407.01451v1`).
+restricted Boltzmann machine* (`arXiv:2407.01451v3`).
 
 ## Main declarations
 

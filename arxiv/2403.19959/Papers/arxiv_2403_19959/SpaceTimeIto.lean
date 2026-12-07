@@ -11,7 +11,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2403_19959.ItoChainRule
+public import PaperLib.Probability.StochasticCalculus.ItoFormula.ItoProcess.Basic
+public import Mathlib.Analysis.Calculus.ContDiff.Basic
+public import Mathlib.Analysis.Calculus.Deriv.Basic
 
 import PaperLib.Probability.StochasticCalculus.ItoIntegral.Elementary
 import PaperLib.Probability.StochasticCalculus.LocalIntegral.Localization
@@ -20,12 +22,13 @@ import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.SpecialFunctions.Bernstein
 import Mathlib.Geometry.Manifold.PartitionOfUnity
 import Mathlib.Topology.ContinuousMap.Compact
+import Papers.arxiv_2403_19959.ItoChainRule
 
 /-!
 # Space-Time `C²` Itô Formula
 
 This module proves the space-time `C²` Itô formula (`isItoProcess_comp_spaceTime`) used in
-Section 3 (`\eqref{SDE2}`, `\eqref{SDE21}`) of `arXiv:2403.19959v1` on canonical
+Section 3 (Eqs. (3.2) and (3.5)) of `arXiv:2403.19959v1` on canonical
 `ProbabilityTheory.IsItoProcess` carriers:
 
 1. **Separable Bernstein space-time approximation (`bernstein_approx_spaceTime`)**:

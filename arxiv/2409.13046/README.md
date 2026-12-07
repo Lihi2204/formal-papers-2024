@@ -1,13 +1,15 @@
-# High Dimensional Space Oddity (`arXiv:2409.13046v1`)
+# High Dimensional Space Oddity (`arXiv:2409.13046v2`)
 
-Lean 4 formalization of *High Dimensional Space Oddity* by Haim Bar and Vladimir Pozdnyakov (`arXiv:2409.13046v1`). Every numbered proposition and corollary, together with all geometric shadow identities, spherical cap surface area formulas, worked examples, hypercube concentration bounds, and Gaussian shell asymptotics in Sections 1–6 of `SpaceOddityArxiv1.tex`, is formalized and proved in `namespace Papers.arxiv_2409_13046` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *High Dimensional Space Oddity* by Haim Bar and Vladimir Pozdnyakov (`arXiv:2409.13046v2`). Every numbered proposition and corollary, together with all geometric shadow identities, spherical cap surface area formulas, worked examples, hypercube concentration bounds, and Gaussian shell asymptotics in Sections 1–6 of `SpaceOddityArxiv1.tex`, is formalized and proved in `namespace Papers.arxiv_2409_13046` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
 - **Title**: *High Dimensional Space Oddity*
 - **Author(s)**: Haim Bar, Vladimir Pozdnyakov
 - **Copyright**: Copyright © 2024 Haim Bar, Vladimir Pozdnyakov (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2409.13046 (`arXiv:2409.13046v1`); arXiv math.PR (2024)
+- **Source**: https://arxiv.org/abs/2409.13046 (`arXiv:2409.13046v2`); arXiv math.PR (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` documentation are an AI-generated mathematical formalization adapted from the source preprint. Mathematical statements and proofs have been translated and formalized in Lean 4, with minor display adjustments documented under `## Formalization Notes` below. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -35,7 +37,7 @@ All declarations live in `namespace Papers.arxiv_2409_13046` and are exported by
 
 ## Formalization Notes
 
-All four numbered core statements in Section 4 of `arXiv:2409.13046v1` (`SpaceOddityArxiv1.tex`: Proposition 1, Proposition 2, Corollary 1, and Corollary 2) hold as stated without modification. While formalizing the geometric cap discussions and intermediate display equations in `SpaceOddityArxiv1.tex`, the following minor formula discrepancies were noted and adjusted in the auxiliary lemmas, each backed by a compiling shared-carrier counterexample:
+All four numbered core statements in Section 4 of `arXiv:2409.13046v2` (`SpaceOddityArxiv1.tex`: Proposition 1, Proposition 2, Corollary 1, and Corollary 2) hold as stated without modification. While formalizing the geometric cap discussions and intermediate display equations in `SpaceOddityArxiv1.tex`, the following minor formula discrepancies were noted and adjusted in the auxiliary lemmas, each backed by a compiling shared-carrier counterexample:
 
 1. **Pole normalization in the spherical cap descriptions on $S^{n-1}(R)$ (Section 3, Figure 3)**
    - *Source text*: For $\mathbf{v} \in S^{n-1}(R)$ (as depicted in Figure 3), the text writes $C_d(\epsilon, \mathbf{v}) = \{\mathbf{x} \in S^{n-1}(R) : \mathbf{x}\cdot\mathbf{v} \ge \epsilon\}$, $C_r(r, \mathbf{v}) = \{\mathbf{x} \in S^{n-1}(R) : \|\mathbf{x} - \mathbf{v}\| \le r\}$, and $C_a(\theta, \mathbf{v}) = \{\mathbf{x} \in S^{n-1}(R) : \arccos(\mathbf{x}\cdot\mathbf{v}) \le \theta\}$ with $0 \le r \le \sqrt{R}$, stating that $r = 2R\sin(\theta/2)$ and $\epsilon = R\cos(\theta)$ give the same cap.

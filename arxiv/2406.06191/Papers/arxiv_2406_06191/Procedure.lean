@@ -25,15 +25,15 @@ This module formalizes Section 4 of Hilgart and Ziegler
    irrationality of `cfMu b = log √b / log ε` for nonsquare `b ≥ 2`.
 2. Continued-fraction upper bound `c_{n₁}`.
 3. Squarefree part `Π` of `x_n^2 - 1`, a counterexample (`(a, b, x, y, z) = (14, 3, 15, 4, 26)`)
-   to the literal `c_l` denominator `2 √Π` on line 408 of `main.tex`, and the repaired bound
-   `c_l = ⌊log γ_n / log(2 √Π)⌋` from Algorithm line 556.
-4. Baker–Davenport reduction of `\label{eq:linearform_gamma}` to `c_{n₂}` and the rational square
+   to the literal `c_l` denominator `2 √Π` in Section 4 (before Eq. (13)), and the repaired bound
+   `c_l = ⌊log γ_n / log(2 √Π)⌋` from Algorithm 1 (line 22).
+4. Baker–Davenport reduction of Eq. (13) to `c_{n₂}` and the rational square
    criterion `((x_{n'}^2 - 1) / (x_n^2 - 1)) = (y' / y)^2`.
 5. Implementation remarks (Remark 4.2: `m < c log m → m < 2 c log c` and `Φ^{k-1} ≤ q_k`) and
    elimination of the square-`b` and diagonal (`a = b`) boundary cases for Theorem 1.3.
 -/
 
-@[expose] public section
+public section
 
 open Real GenContFract IntermediateField
 
@@ -43,7 +43,7 @@ namespace Papers.arxiv_2406_06191
 
 /-- Fundamental unit `ε > 1` of the quadratic number field `ℚ[√b]`, defined via the minimal
 positive solution `(minPellFourM b, minPellFourN b)` to `M^2 - b N^2 = ±4`. -/
-noncomputable def quadFieldUnit (b : ℕ) : ℝ := Pell.quadraticFundamentalUnit b
+@[expose] noncomputable def quadFieldUnit (b : ℕ) : ℝ := Pell.quadraticFundamentalUnit b
 
 /-- Definitional formula for `quadFieldUnit`. -/
 @[simp, grind =]
@@ -496,8 +496,8 @@ theorem exists_quadFieldUnit_power_of_pell_one {b z x : ℕ} (hb : 2 ≤ b)
 
 /-! ### Continued-Fraction Upper Bound `c_{n₁}` -/
 
-/-- Constant `c₀ = c_m (c₁^2 b + c₁) / log ε` in `\label{eq:linearform_CF}`. -/
-noncomputable def cfConstC0 (b : ℕ) (Cm : ℝ) : ℝ :=
+/-- Constant `c₀ = c_m (c₁^2 b + c₁) / log ε` in Eq. (12). -/
+@[expose] noncomputable def cfConstC0 (b : ℕ) (Cm : ℝ) : ℝ :=
   Cm * (cOne b (quadFieldUnit b) ^ 2 * (b : ℝ) + cOne b (quadFieldUnit b)) /
     Real.log (quadFieldUnit b)
 
@@ -507,7 +507,7 @@ lemma cfConstC0_def (b : ℕ) (Cm : ℝ) :
         Real.log (quadFieldUnit b) := rfl
 
 /-- Continued-fraction target `μ = log √b / log ε` in Section 4. -/
-noncomputable def cfMu (b : ℕ) : ℝ :=
+@[expose] noncomputable def cfMu (b : ℕ) : ℝ :=
   Real.log (Real.sqrt b) / Real.log (quadFieldUnit b)
 
 lemma cfMu_def (b : ℕ) :
@@ -689,15 +689,15 @@ theorem irrational_cfMu {b : ℕ} (hb : 2 ≤ b) (hsq : ¬ IsSquare (b : ℤ)) :
     (-p) q hexp
   exact hq0 hind.2
 
-/-- Continued-fraction bound `c_{n₁}` on the smaller exponent `n₁` (Algorithm line 536). -/
-noncomputable def cfBoundN1 (b : ℕ) (Cm : ℝ) (k : ℕ) : ℕ :=
+/-- Continued-fraction bound `c_{n₁}` on the smaller exponent `n₁` (Algorithm 1, line 12). -/
+@[expose] noncomputable def cfBoundN1 (b : ℕ) (Cm : ℝ) (k : ℕ) : ℕ :=
   Nat.floor
     ((Real.log (((cfMu b).convergent k).den : ℝ) + Real.log (cfConstC0 b Cm) +
       Real.log (2 + ((Finset.Ico 0 k).sup fun j ↦ (cfMu b).partialQuotient j : ℕ) : ℝ)) /
       (2 * Real.log (quadFieldUnit b)))
 
-/-- **Continued-fraction bound for `n₁`** (`\label{eq:linearform_CF}` -> `n₁ ≤ cfBoundN1 b Cm k`):
-when `q_k > m₂ - m₁ ≥ 1` (`k ≥ 1`), combining `\label{eq:linearform_CF}` with
+/-- **Continued-fraction bound for `n₁`** (Eq. (12) -> `n₁ ≤ cfBoundN1 b Cm k`):
+when `q_k > m₂ - m₁ ≥ 1` (`k ≥ 1`), combining Eq. (12) with
 `irrational_cfMu` and `one_div_add_two_mul_lt_abs_sub_mul_of_lt` bounds `n₁ ≤ cfBoundN1 b Cm k`. -/
 theorem smaller_exp_le_cfBoundN1 {b k m₁ n₁ m₂ n₂ : ℕ} {Cm : ℝ}
     (hb : 2 ≤ b) (hsq : ¬ IsSquare (b : ℤ))
@@ -757,10 +757,10 @@ theorem smaller_exp_le_cfBoundN1 {b k m₁ n₁ m₂ n₂ : ℕ} {Cm : ℝ}
     linarith only [hlog]
   exact Nat.le_floor hdiv.le
 
-/-! ### Squarefree Part `Π` and `c_l` Upper Bound (`main.tex:408` Erratum & Repair) -/
+/-! ### Squarefree Part `Π` and `c_l` Upper Bound (Section 4 Display Before Eq. (13)) -/
 
-/-- Squarefree part `Π = ∏_{α_i odd} p_i` of `N = ∏ p_i^{α_i}` (`main.tex` line 403). -/
-def squarefreePart (N : ℕ) : ℕ :=
+/-- Squarefree part `Π = ∏_{α_i odd} p_i` of `N = ∏ p_i^{α_i}` (Section 4). -/
+@[expose] def squarefreePart (N : ℕ) : ℕ :=
   ∏ p ∈ N.primeFactors.filter (fun p ↦ Odd (N.factorization p)), p
 
 /-- Positivity of `squarefreePart N`. -/
@@ -818,7 +818,7 @@ private lemma prod_primes_dvd {S : Finset ℕ} {a : ℕ}
       rwa [heq]
     exact hcop.mul_dvd_of_dvd_of_dvd hp_info.2 hS_dvd
 
-/-- Lower bound `Π ≤ a` whenever `x^2 - 1 = a * y^2` (`x ≥ 2`, `a, y ≥ 1`, `main.tex:401`). -/
+/-- Lower bound `Π ≤ a` whenever `x^2 - 1 = a * y^2` (`x ≥ 2`, `a, y ≥ 1`, Section 4). -/
 lemma squarefreePart_le_of_eq_mul_sq {x a y : ℕ} (_hx : 2 ≤ x) (ha : 1 ≤ a) (hy : 1 ≤ y)
     (heq : x ^ 2 - 1 = a * y ^ 2) : squarefreePart (x ^ 2 - 1) ≤ a := by
   have ha0 : a ≠ 0 := by omega
@@ -851,7 +851,7 @@ lemma two_le_squarefreePart_sq_sub_one {x : ℕ} (hx : 2 ≤ x) :
   have hkx : k + 1 ≤ x := by nlinarith
   nlinarith
 
-/-- **Counterexample to the literal `c_l` bound on line 408 of `main.tex`**:
+/-- **Counterexample to the literal `c_l` bound in Section 4 (before Eq. (13))**:
 at `(a, b, x, y, z) = (14, 3, 15, 4, 26)`, `(15, 4, 26)` is a simultaneous solution with
 `x + y √a = δ_a ^ 1` (`l = 1`) and `Π = squarefreePart 224 = 14`, yet
 `⌊log(15 + √224) / (2 √14)⌋ = 0 < 1 = l`. -/
@@ -938,7 +938,7 @@ theorem exists_not_line408_cl_bound :
     rw [hfl0']
     decide
 
-/-- **Repaired `c_l` upper bound (`Algorithm` line 556)**:
+/-- **Repaired `c_l` upper bound (Algorithm 1, line 22)**:
 `l ≤ ⌊log γ_n / log(2 √Π)⌋` where `γ_n = x + √(x^2 - 1)` and `Π = squarefreePart (x^2 - 1)`. -/
 theorem exp_le_floor_log_gamma_div_log_two_sqrt_squarefreePart {x a y l : ℕ}
     (hx : 2 ≤ x) (ha : 1 ≤ a) (hy : 1 ≤ y) (heq : x ^ 2 - 1 = a * y ^ 2)
@@ -996,8 +996,8 @@ theorem exp_le_floor_log_gamma_div_log_two_sqrt_squarefreePart {x a y l : ℕ}
 
 /-! ### Baker–Davenport Reduction & Square-Ratio Criterion -/
 
-/-- **Linear form `\label{eq:linearform_gamma}`**: substituting `δ_a = γ_n^{1/l}` into the second
-solution's linear form `\label{eq:linearformbyeps}` yields
+/-- **Linear form Eq. (13)**: substituting `δ_a = γ_n^{1/l}` into the second
+solution's linear form Eq. (9) yields
 `0 < -m₂ log γ_n + (l n₂) log ε - l log √b < l (c₁^2 b + c₁) ε^{-2 n₂}`. -/
 theorem linearForm_gamma_of_second_sol {b l m₂ n₂ : ℕ} {δ γ ε : ℝ}
     (hl : 1 ≤ l) (hγ_eq : γ = δ ^ l)
@@ -1022,8 +1022,8 @@ theorem linearForm_gamma_of_second_sol {b l m₂ n₂ : ℕ} {δ γ ε : ℝ}
   linarith [show (l : ℝ) * ((cOne b ε ^ 2 * (b : ℝ) + cOne b ε) * ε ^ (-2 * (n₂ : ℤ))) =
     (l : ℝ) * (cOne b ε ^ 2 * (b : ℝ) + cOne b ε) * ε ^ (-2 * (n₂ : ℤ)) by ring]
 
-/-- **Baker–Davenport reduced bound for `n₂`** (Algorithm line 580):
-applying `bakerDavenportReduction` to `\label{eq:linearform_gamma}` yields
+/-- **Baker–Davenport reduced bound for `n₂`** (Section 4, Algorithm 1):
+applying `bakerDavenportReduction` to Eq. (13) yields
 `n₂ ≤ ⌊log(2 κ q c₂(l)) / (l c₃(l))⌋`. -/
 theorem second_exp_le_bd_reduced_bound {b l m₂ n₂ N q : ℕ} {γ ε κ : ℝ}
     (hb : 2 ≤ b) (hl : 1 ≤ l) (hγ : 1 < γ) (hε : 1 < ε)
@@ -1082,7 +1082,7 @@ theorem second_exp_le_bd_reduced_bound {b l m₂ n₂ N q : ℕ} {γ ε κ : ℝ
     linarith only [hbd', heq_mul]
   exact Nat.le_floor hn2_le
 
-/-- **Square-ratio identity (`main.tex:441`)**: if `(x₁, y₁, z₁)` and `(x₂, y₂, z₂)` both solve
+/-- **Square-ratio identity (Section 4)**: if `(x₁, y₁, z₁)` and `(x₂, y₂, z₂)` both solve
 `IsSimultaneousSol a b` with `2 ≤ x₁`, then `((x₂ : ℚ)^2 - 1) / ((x₁ : ℚ)^2 - 1) = (y₂ / y₁)^2`.
 -/
 theorem isSquare_rat_sub_one_div_iff {a b x₁ y₁ z₁ x₂ y₂ z₂ : ℕ}
@@ -1146,7 +1146,7 @@ private lemma log_le_half_of_pos {u : ℝ} (hu : 0 < u) : Real.log u ≤ u / 2 :
     rw [sub_sq, Real.sq_sqrt hu.le]; ring
   linarith
 
-/-- **Section 4 Remark 4.2 (`main.tex:734`)**: for `c ≥ e` and `m ≥ 1`, `m < c log m` implies
+/-- **Section 4, Remark 4.2**: for `c ≥ e` and `m ≥ 1`, `m < c log m` implies
 `m < 2 c log c`. -/
 theorem lt_two_mul_mul_log_of_lt_mul_log {c m : ℝ} (hc : Real.exp 1 ≤ c) (hm : 1 ≤ m)
     (hlt : m < c * Real.log m) : m < 2 * c * Real.log c := by
@@ -1181,7 +1181,7 @@ private lemma goldenRatio_pow_le_fib_add_two :
       exact_mod_cast Nat.fib_add_two (n := n + 2)
     linarith
 
-/-- **Section 4 Remark 4.2 (`main.tex:736`)**: for any irrational `μ` and `k ≥ 1`, the `k`-th
+/-- **Section 4, Remark 4.2**: for any irrational `μ` and `k ≥ 1`, the `k`-th
 convergent denominator satisfies `Φ^{k-1} ≤ q_k`, so `⌊log c_m / log Φ⌋ + 1` convergents suffice
 to reach `q_k ≥ c_m`. -/
 theorem goldenRatio_pow_sub_one_le_den_convergent {μ : ℝ} (hμ : Irrational μ)

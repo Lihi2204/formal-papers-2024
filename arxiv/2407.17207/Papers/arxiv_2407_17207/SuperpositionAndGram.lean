@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kapil Goswami, Gagan Anekonda Veereshi,
    Peter Schmelcher, Rick Mukherjee, "Solving The Travelling Salesman Problem Using A Single
-   Qubit", arXiv:2407.17207, https://arxiv.org/abs/2407.17207, DOI:
+   Qubit", arXiv:2407.17207v1, https://arxiv.org/abs/2407.17207, DOI:
    https://doi.org/10.1088/2058-9565/ae1e9a. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -18,7 +18,7 @@ public import Mathlib.LinearAlgebra.Matrix.Rank
 # Superposition Expansion, Routing-Chart Counts, and Gram System Analysis
 
 Formalizes Section 2.3 Step III(b) of *Solving The Travelling Salesman Problem Using A Single
-Qubit* (`arXiv:2407.17207`, `main.tex:223–316`), including the exact combinatorial count of
+Qubit* (`arXiv:2407.17207v1`, `main.tex:223–316`), including the exact combinatorial count of
 independent rotation operators, the layer-`L₁` superposition identity, and rigorous analysis
 (both positive and negative) of the deviation states `|P_{22}^j⟩` and penultimate-layer Gram
 system `ℰ X = K`.
@@ -35,10 +35,13 @@ system `ℰ X = K`.
   `0 < s_{12} < π/2` the rotated state `U^d_{12-22} |P_{1j}⟩` does **not** lie on the meridian
   `P_{22} - P_0` (formalizing a discrepancy in `main.tex:257–265`, Eq. (12)).
 * `penultimateGramMatrix_isHermitian`, `penultimateGramMatrix_posSemidef`,
-  `gram_system_iff_decomposition`: Hermitian positive-semidefinite Gram structure and exact
-  equivalence between `ℰ X = K` and `∑ X_k |P_{k1}⟩ = |g⟩`.
-* `gram_invertible_three_cities`, `overcomplete_span_ge_four`: for `N = 3`, `{|P_{21}⟩, |P_{31}⟩}`
-  is a basis of `ℂ²` and `ℰ` is invertible; for `N ≥ 4`, `{|P_{21}⟩, ..., |P_{N1}⟩}` spans `ℂ²`.
+  `penultimateGramMatrix_mulVec_of_eq`, `eq_of_penultimateGramMatrix_mulVec`: Hermitian
+  positive-semidefinite Gram structure and exact equivalence between `ℰ X = K` and
+  `∑ X_k |P_{k1}⟩ = |g⟩`.
+* `gram_invertible_three_cities`, `cityState_northPole_of_pi_div_two`,
+  `gram_degenerate_at_north_pole`, `overcomplete_span_ge_four`: for `N = 3`, `{|P_{21}⟩, |P_{31}⟩}`
+  is a basis of `ℂ²` and `ℰ` is invertible (sharp at `π/2`); for `N ≥ 4`,
+  `{|P_{21}⟩, ..., |P_{N1}⟩}` spans `ℂ²`.
 * `penultimateGramMatrix_rank_le_two`, `det_penultimateGramMatrix_eq_zero`,
   `gram_system_nonunique_ge_four`, `gram_ordering_not_determined`: for **every** `N ≥ 4`,
   `rank(ℰ) ≤ 2`, `det(ℰ) = 0` unconditionally, `ℰ X = K` has infinitely many solutions, and
@@ -525,6 +528,49 @@ theorem gram_invertible_three_cities (B : Fin 3 → Fin 3 → ℝ)
   have hdiff : penultimateGramMatrix B *ᵥ (X - X₀) = 0 := by
     rw [Matrix.mulVec_sub, hX, penultimateGramMatrix_mulVec_of_eq B g X₀ hX₀, sub_self]
   exact sub_eq_zero.1 (hker _ hdiff)
+
+/-- At the polar endpoint `B j.succ 0 = π / 2`, the auxiliary state `|P_{j1}⟩` collapses to the
+north pole `|0⟩` (`blochState 0 0`), independent of the city index `j`. -/
+theorem cityState_northPole_of_pi_div_two {n : ℕ} (B : Fin (n + 1) → Fin (n + 1) → ℝ)
+    {j : Fin n} (hj : B j.succ 0 = Real.pi / 2) :
+    cityState B j.succ 0 = blochState 0 0 := by
+  rw [cityState_ne B (Fin.succ_ne_zero j), hj, sub_self]
+  ext i
+  fin_cases i <;> simp
+
+/-- **Sharpness of `< π/2` polar bound (`main.tex:168, 309`)**: whenever two distinct non-initial
+cities `j ≠ k` reach the endpoint `B j.succ 0 = B k.succ 0 = π/2`, their penultimate states
+coincide at the north pole `|0⟩` and `det(ℰ) = 0` even for `N = 3`. -/
+theorem gram_degenerate_at_north_pole {n : ℕ} (B : Fin (n + 1) → Fin (n + 1) → ℝ)
+    {j k : Fin n} (hjk : j ≠ k)
+    (hj : B j.succ 0 = Real.pi / 2) (hk : B k.succ 0 = Real.pi / 2) :
+    cityState B j.succ 0 = cityState B k.succ 0 ∧ (penultimateGramMatrix B).det = 0 := by
+  have hst : cityState B j.succ 0 = cityState B k.succ 0 := by
+    rw [cityState_northPole_of_pi_div_two B hj, cityState_northPole_of_pi_div_two B hk]
+  refine ⟨hst, ?_⟩
+  let v : Fin n → ℂ := fun m => if m = j then 1 else if m = k then -1 else 0
+  have hv_ne : v ≠ 0 := by
+    intro h0
+    have := congrFun h0 j
+    simp [v] at this
+  have hmul : penultimateGramMatrix B *ᵥ v = 0 := by
+    ext r
+    simp only [Matrix.mulVec, dotProduct, penultimateGramMatrix_apply, Pi.zero_apply]
+    have hj_mem : j ∈ (Finset.univ : Finset (Fin n)) := Finset.mem_univ j
+    rw [← Finset.add_sum_erase _ _ hj_mem]
+    have hk_mem : k ∈ (Finset.univ.erase j : Finset (Fin n)) :=
+      Finset.mem_erase.2 ⟨hjk.symm, Finset.mem_univ k⟩
+    rw [← Finset.add_sum_erase _ _ hk_mem]
+    have hrest :
+        ∑ m ∈ (Finset.univ.erase j).erase k,
+          ⟪cityState B r.succ 0, cityState B m.succ 0⟫_ℂ * v m = 0 := by
+      refine Finset.sum_eq_zero fun m hm => ?_
+      have hmk : m ≠ k := (Finset.mem_erase.1 hm).1
+      have hmj : m ≠ j := (Finset.mem_erase.1 (Finset.mem_erase.1 hm).2).1
+      simp [v, hmj, hmk]
+    rw [hrest, add_zero]
+    simp [v, hjk.symm, hst]
+  exact Matrix.exists_mulVec_eq_zero_iff.1 ⟨v, hv_ne, hmul⟩
 
 /-- For `N ≥ 4` (`n ≥ 2`), the penultimate-layer states `{|P_{21}⟩, ..., |P_{N1}⟩}` span `ℂ²`
 (forming an overcomplete generating family, `main.tex:309`). -/

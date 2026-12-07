@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. R. Mane, "Solutions for $k$-generalized
-   Fibonacci numbers using Fuss-Catalan numbers", arXiv:2410.07922 (v1),
-   https://arxiv.org/abs/2410.07922v1. Original paper copyright (c) 2025 the author(s), licensed
+   Fibonacci numbers using Fuss-Catalan numbers", arXiv:2410.07922 (v4),
+   https://arxiv.org/abs/2410.07922v4. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ public import PaperLib.Combinatorics.Enumerative.Perrin
 # Special Recurrence Sequences: Narayana, Padovan, and Perrin Numbers
 
 This module formalizes Sections 9.4--9.6 of S. R. Mane, *Solutions for $k$-generalized Fibonacci
-numbers using Fuss-Catalan numbers* (`arXiv:2410.07922v1`):
+numbers using Fuss-Catalan numbers* (`arXiv:2410.07922v4`):
 
 * **Section 9.4 (Narayana sequence)**: `genRecurrence_narayana_eq`,
   `narayanaSeq`, `narayanaSeq_eq_basis_combo`, `narayanaSeq_eq_basis_last`,
@@ -108,7 +108,7 @@ theorem genRecurrence_narayana_eq (R : Type*) [CommSemiring R] :
     ext i; fin_cases i <;> rfl
   rw [genRecurrence_def, LinearRecurrence.narayanaRec_def, hcoeffs]
 
-/-- The Narayana sequence $N(n)$ (`\label{eq:Narayana_rec}` of `arXiv:2410.07922v1`):
+/-- The Narayana sequence $N(n)$ (`\label{eq:Narayana_rec}` of `arXiv:2410.07922v4`):
 $N(0) = N(1) = N(2) = 1$, $N(n) = N(n - 1) + N(n - 3)$ for $n \ge 3$. -/
 @[expose]
 noncomputable def narayanaSeq (R : Type*) [CommSemiring R] : ℕ → R :=
@@ -174,7 +174,7 @@ theorem narayanaBasisInt_one_eq (R : Type*) [CommRing R] (n : ℤ) :
   simpa [Fin.sum_univ_two, sub_sub] using hb
 
 /-- Basis combination $N(n) = W_0^N(n) + W_1^N(n) + W_2^N(n)$
-(Section 9.4, eq. (9.6) of `arXiv:2410.07922v1`). -/
+(Section 9.4, eq. (9.6) of `arXiv:2410.07922v4`). -/
 theorem narayanaSeq_eq_basis_combo (R : Type*) [CommSemiring R] (n : ℕ) :
     narayanaSeq R n =
       basisGenSeq (![1, 0, 1] : Fin 3 → R) 0 n +
@@ -183,7 +183,7 @@ theorem narayanaSeq_eq_basis_combo (R : Type*) [CommSemiring R] (n : ℕ) :
   rw [narayanaSeq_eq_genSeq, genSeq_eq_sum_basisGenSeq, Fin.sum_univ_three]
   simp
 
-/-- Shift identity $N(n) = W_2^N(n + 2)$ (Section 9.4, eq. (9.6) of `arXiv:2410.07922v1`). -/
+/-- Shift identity $N(n) = W_2^N(n + 2)$ (Section 9.4, eq. (9.6) of `arXiv:2410.07922v4`). -/
 theorem narayanaSeq_eq_basis_last (R : Type*) [CommSemiring R] (n : ℕ) :
     narayanaSeq R n = basisGenSeq (![1, 0, 1] : Fin 3 → R) 2 (n + 2) := by
   rw [narayanaSeq_eq_genSeq]
@@ -205,7 +205,7 @@ theorem narayanaSeq_eq_basis_last (R : Type*) [CommSemiring R] (n : ℕ) :
     hshift_rec hw2 hw3 hw4 n).symm
 
 /-- Pair multinomial and closed binomial sum for $W_2^N(n + 2) = N(n)$
-(Section 9.4, eq. (9.7) of `arXiv:2410.07922v1`):
+(Section 9.4, eq. (9.7) of `arXiv:2410.07922v4`):
 $W_2^N(n + 2) = \sum_{i_1 + 3 i_3 = n} \binom{i_1 + i_3}{i_1, i_3}
 = \sum_{i_3 = 0}^{\lfloor n/3 \rfloor} \binom{n - 2 i_3}{i_3}$. -/
 theorem narayanaBasis_last_eq_sum_choose (R : Type*) [CommSemiring R] (n : ℕ) :
@@ -313,7 +313,7 @@ end Narayana
 
 section Padovan
 
-/-- The Padovan sequence $P(n)$ (`\label{eq:Padovan_rec}` of `arXiv:2410.07922v1`):
+/-- The Padovan sequence $P(n)$ (`\label{eq:Padovan_rec}` of `arXiv:2410.07922v4`):
 $P(0) = P(1) = P(2) = 1$, $P(n) = P(n - 2) + P(n - 3)$ for $n \ge 3$. -/
 @[expose]
 noncomputable def padovanSeq (R : Type*) [CommSemiring R] : ℕ → R :=
@@ -418,7 +418,7 @@ theorem padovanBasisInt_one_eq (R : Type*) [CommRing R] (n : ℤ) :
   simpa [Fin.sum_univ_two, sub_sub] using hb
 
 /-- Basis combination $P(n) = W_0^P(n) + W_1^P(n) + W_2^P(n)$
-(Section 9.5, eq. (9.9) of `arXiv:2410.07922v1`). -/
+(Section 9.5, eq. (9.9) of `arXiv:2410.07922v4`). -/
 theorem padovanSeq_eq_basis_combo (R : Type*) [CommSemiring R] (n : ℕ) :
     padovanSeq R n =
       basisGenSeq (![0, 1, 1] : Fin 3 → R) 0 n +
@@ -427,7 +427,7 @@ theorem padovanSeq_eq_basis_combo (R : Type*) [CommSemiring R] (n : ℕ) :
   rw [padovanSeq_def, genSeq_eq_sum_basisGenSeq, Fin.sum_univ_three]
   simp
 
-/-- Shift identity $P(n) = W_2^P(n + 4)$ (Section 9.5, eq. (9.9) of `arXiv:2410.07922v1`). -/
+/-- Shift identity $P(n) = W_2^P(n + 4)$ (Section 9.5, eq. (9.9) of `arXiv:2410.07922v4`). -/
 theorem padovanSeq_eq_basis_last (R : Type*) [CommSemiring R] (n : ℕ) :
     padovanSeq R n = basisGenSeq (![0, 1, 1] : Fin 3 → R) 2 (n + 4) := by
   rw [padovanSeq_def]
@@ -451,7 +451,7 @@ theorem padovanSeq_eq_basis_last (R : Type*) [CommSemiring R] (n : ℕ) :
     hshift_rec hw4 hw5 hw6 n).symm
 
 /-- Multinomial sum formula for $W_2^P(n + 2)$ (`\label{eq:F_Padovan}`, eq. (9.10) of
-`arXiv:2410.07922v1`):
+`arXiv:2410.07922v4`):
 $W_2^P(n + 2) = \sum_{2 i_2 + 3 i_3 = n} \binom{i_2 + i_3}{i_2, i_3}$. -/
 theorem basisGenSeq_padovan_eq_multinomial (R : Type*) [CommSemiring R] (n : ℕ) :
     basisGenSeq (![0, 1, 1] : Fin 3 → R) 2 (n + 2) =
@@ -534,7 +534,7 @@ end Padovan
 
 section Perrin
 
-/-- The Perrin sequence $Q(n)$ (`\label{eq:Perrin_rec}` of `arXiv:2410.07922v1`):
+/-- The Perrin sequence $Q(n)$ (`\label{eq:Perrin_rec}` of `arXiv:2410.07922v4`):
 $Q(0) = 3, Q(1) = 0, Q(2) = 2$, and $Q(n) = Q(n - 2) + Q(n - 3)$ for $n \ge 3$. -/
 @[expose]
 noncomputable def perrinSeq (R : Type*) [CommSemiring R] : ℕ → R :=
@@ -596,7 +596,7 @@ theorem perrinSeq_eq_basis_combo (R : Type*) [CommSemiring R] (n : ℕ) :
   simp
 
 /-- Shift identity $Q(n) = 3 W_2^P(n + 2) - W_2^P(n)$ (Section 9.6, eq. (9.12) of
-`arXiv:2410.07922v1`). -/
+`arXiv:2410.07922v4`). -/
 theorem perrinSeq_eq_sub_basis_last (R : Type*) [CommRing R] (n : ℕ) :
     perrinSeq R n =
       3 * basisGenSeq (![0, 1, 1] : Fin 3 → R) 2 (n + 2) -
@@ -626,7 +626,7 @@ theorem perrinSeq_eq_sub_basis_last (R : Type*) [CommRing R] (n : ℕ) :
     hv_rec hv0 hv1 hv2 n).symm
 
 /-- Linear combination expressing Perrin numbers via Padovan numbers
-(Section 9.6, line 963 of `arXiv:2410.07922v1`):
+(Section 9.6, line 963 of `arXiv:2410.07922v4`):
 $Q(n) = 4 P(n) + 2 P(n + 1) - 3 P(n + 2)$. -/
 theorem perrinSeq_eq_padovan_combo (R : Type*) [CommRing R] (n : ℕ) :
     perrinSeq R n =

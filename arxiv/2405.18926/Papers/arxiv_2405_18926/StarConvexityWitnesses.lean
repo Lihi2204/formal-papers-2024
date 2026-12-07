@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Slavomír Hanzely, Farshed Abdukhakimov,
    Martin Takáč, "Newton Method Revisited: Global Convergence Rates up to $\mathcal
    {O}\left(k^{-3} \right)$ for Stepsize Schedules and Linesearch Procedures", arXiv:2405.18926
-   (v1), https://arxiv.org/abs/2405.18926. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2405.18926. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 Positive witness `isUniformlyStarConvex_half_norm_sq` (`s = 2`, `μ_2 = 1`) and genuine-carrier
 counterexamples documenting the four source discrepancies in Theorem 7 and Appendix F of
-`UN.tex` (`arXiv:2405.18926v1`).
+`UN.tex` (`arXiv:2405.18926v2`).
 -/
 
 public section
@@ -158,7 +158,7 @@ theorem isUniformlyStarConvex_half_norm_sq {d : ℕ} (x_star : EuclideanSpace �
 /-! ### Compiled-TeX discrepancy counterexamples (Theorem 7 and Appendix F) -/
 
 /-- Counterexample showing `rnSeq` (`\rn{}`) does not achieve the OPTAMI/regTaylor rate claimed in
-Theorem 7 (`\label{th:optami_superlinear}`, `UN.tex`, lines 700–706 and 1139, `arXiv:2405.18926v1`)
+Theorem 7 (`\label{th:optami_superlinear}`, `UN.tex`, lines 700–706 and 1139, `arXiv:2405.18926v2`)
 with `q = 3, M_q = 1, σ = 1, s = 2, μ_s = 1`: on `f(z) = (1 / 2) ‖z‖^2` on
 `EuclideanSpace ℝ (Fin 1)` from `x₀ = e₀`,
 `f(rnSeq f 3 1 x₀ 1) - f 0 = 9 / 32 > (3 - √5) / 4 = (1 - η̂₀)(f x₀ - f 0)`. -/
@@ -241,7 +241,7 @@ theorem exists_counterexample_optami_rnSeq :
   dsimp [η₀]; linarith
 
 /-- Counterexample showing the `1 / (p + 1)!` Taylor remainder constant claimed in Appendix F
-(`UN.tex`, line 1145, `arXiv:2405.18926v1`) fails already for `p = 2, ν = 0, M_q = 1`: on
+(`UN.tex`, line 1145, `arXiv:2405.18926v2`) fails already for `p = 2, ν = 0, M_q = 1`: on
 `φ(t) = (1 / 2) t^2 + (1 / 100) √(1 + 100 t^2)`, `1 ≤ φ''(t) ≤ 2` gives
 `IsLocalHessianHolder f 0 1` and `IsUniformlyStarConvex f 0 2 (1 / 2)`, yet at `x = 0, y = e₀`,
 `f y + (1 / (2 + 1)!) * ‖y - x‖_x^2 < secondOrderTaylor f x y`. -/
@@ -353,7 +353,7 @@ theorem exists_counterexample_optami_factorial_const :
   linarith
 
 /-- Counterexample showing `0 < μ_s` is necessary in Theorem 7 (`\label{th:optami_superlinear}`,
-`UN.tex`, line 1155, `arXiv:2405.18926v1`): when `μ_s = 0` (`s = 2, q = 2, C = 1, r = 1`),
+`UN.tex`, line 1155, `arXiv:2405.18926v2`): when `μ_s = 0` (`s = 2, q = 2, C = 1, r = 1`),
 `starConvexRatePoly` has no positive root on `Ioc 0 1`; and on `f(z) = (1 / 2) ‖z‖^2` with
 `σ = 0, M_q = 0, μ_s = 1`, `regTaylorStep f 0 0 x₀` reaches the minimizer in one step with
 `starConvexRateRoot 3 2 1 0 ‖x₀ - 0‖_{x₀} = 1`. -/
@@ -390,7 +390,7 @@ theorem exists_counterexample_optami_mu_zero :
     · rw [hstep0, sub_self]
 
 /-- Counterexample showing `secondOrderTaylor` (`Φ_x(y)`) cannot replace `localThirdOrderTaylor`
-(`Φ^{(3)}_x(y)`) when `p = 3` (`UN.tex`, lines 1142–1145, `arXiv:2405.18926v1`): on
+(`Φ^{(3)}_x(y)`) when `p = 3` (`UN.tex`, lines 1142–1145, `arXiv:2405.18926v2`): on
 `φ(t) = (1 / 2) t^2 + (1 / 2) t^3 + (1 / 4) t^4` (`IsLocalThirdDerivHolder f 1 96`,
 `IsUniformlyStarConvex f 0 2 (1 / 24)`, `IsMinOn f univ 0`), at `x = 0` both the `regTaylorModel`
 majorization at `σ = M_q` (`y₁ = (1 / 100) e₀`) and the `(M_q / (3 + 1)!)` lower Taylor bound

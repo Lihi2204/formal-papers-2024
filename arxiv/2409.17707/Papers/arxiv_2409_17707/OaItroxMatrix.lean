@@ -39,7 +39,7 @@ orthogonal projection onto $\Gamma_Z$ (Theorem 1).
   `periodicDiagSum_elemDiv_dopplerVec`, `norm_opaaf_eq_norm_periodicDiagSum_elemDiv_neg`,
   `erratum_eq23_neg_freq_counterexample`, `erratum_eq23_neg_freq_counterexample_three_quarters`:
   periodic diagonal sum identities for the O-PAAF and counterexamples to the literal
-  negative-frequency branch of Equation (23).
+  negative-frequency branch of Equation (31).
 * `Papers.arxiv_2409_17707.oaSubmatrix`, `oaSubmatrix_zero_right`, `oaSubmatrix_zero_left`,
   `oaSubmatrix_zero_zero`, `norm_opaaf_zero_eq_periodicDiagSum_oaSubmatrix`,
   `norm_opaaf_pos_eq_periodicDiagSum_oaSubmatrix`,
@@ -58,10 +58,10 @@ orthogonal projection onto $\Gamma_Z$ (Theorem 1).
 
 ## Source correspondence
 
-* Section IV.B, Equations (20)--(21) (`\label{Opt_OS_ISL}`, lines 734--745)
+* Section IV.B, Equations (28)--(29) (lines 734--745)
   and Remark 4 (lines 1026--1029): `discretizedIslOAF`, `discretizedIslOAF_nonneg`,
   `discretizedIslOAF_one_eq_islAF`.
-* Section IV.B, Equations (22)--(24) (`\label{equation_DS}`, lines 748--816): `periodicDiag`,
+* Section IV.B, Equations (30)--(32) (lines 748--816): `periodicDiag`,
   `periodicDiagSum`, `vecOuter`,
   `periodicDiagSum_hadamard_dopplerVec`, `periodicDiagSum_elemDiv_dopplerVec`,
   `norm_opaaf_eq_norm_periodicDiagSum_elemDiv_neg`,
@@ -69,8 +69,8 @@ orthogonal projection onto $\Gamma_Z$ (Theorem 1).
   `oaSubmatrix_zero_left`, `oaSubmatrix_zero_zero`,
   `norm_opaaf_zero_eq_periodicDiagSum_oaSubmatrix`, `norm_opaaf_pos_eq_periodicDiagSum_oaSubmatrix`,
   `norm_opaaf_neg_eq_periodicDiagSum_oaSubmatrix`.
-* Section IV.B, Equations (25)--(28) (`\label{equation_X_a}`, lines 819--892) and Theorem 1
-  (`\label{theorem ITROX 1}`, lines 894--948): `oaVecX`, `oaVecY`, `oaBlockMatrix`,
+* Section IV.B, Equations (33)--(36) (lines 819--892) and Theorem 1
+  (lines 894--948): `oaVecX`, `oaVecY`, `oaBlockMatrix`,
   `oaBlockMatrix_apply_eq_vecOuter`, `InLambda`, `inConstrainedZone`, `InGammaZ`,
   `projBlockZeroDiag`, `projGammaZ`, `periodicDiag_projBlockZeroDiag_of_not_constrained`,
   `periodicDiagSum_projBlockZeroDiag_of_not_constrained`,
@@ -84,7 +84,7 @@ orthogonal projection onto $\Gamma_Z$ (Theorem 1).
 
 ## Formalization notes
 
-* In Section IV.B, Equation (23) (`\label{equation_DS_OS}`, line 771), the paper writes
+* In Section IV.B, Equation (31) (line 771), the paper writes
   $|\widetilde{AF}_{\mathbf{a}}(\tau, f)| = |\mathrm{DS}(\mathbf{a}(\mathbf{a} \oslash
   \mathbf{f})^\mathrm{H}, N - \tau)|$ for $f < 0$ where
   $\mathbf{f} = [1, \zeta_N^f, \ldots, \zeta_N^{f(N-1)}]^\mathrm{T}$. Expanding the periodic
@@ -96,14 +96,14 @@ orthogonal projection onto $\Gamma_Z$ (Theorem 1).
   `erratum_eq23_neg_freq_counterexample_three_quarters` at $N = 3$, $\tau = 1$, $f = -3/4$). As
   confirmed by Case III on line 815, the steering vector must be evaluated at $-f = |f|$
   (`norm_opaaf_eq_norm_periodicDiagSum_elemDiv_neg`).
-* In Section IV.B, Theorem 1, Case III (`\label{theorem ITROX 1}`, line 916), the paper writes
+* In Section IV.B, Theorem 1, Case III (line 916), the paper writes
   "for $m \neq 0$ or $n \neq 0$, $\mathbf{Y}_{m,n} = \mathbf{X}_{m,n}$". This disjunction keeps the
   boundary blocks $\mathbf{Y}_{0,n}$ ($n \neq 0$) and $\mathbf{Y}_{m,0}$ ($m \neq 0$) unprojected,
   violating the constrained-zone zero-sum condition of $\Gamma_Z$
   (`erratum_theorem1_caseIII_or_counterexample` for $M = 2, N = 2, Z = 1, f_\delta = 0$,
   $\mathbf{a} = [1, 1]^\mathrm{T}$, where $\mathrm{DS}(\mathbf{Y}_{0,1}, 1) = 2 \neq 0$). Only
   interior blocks with $m \neq 0$ and $n \neq 0$ remain unchanged (`projGammaZ_of_ne_zero`).
-* In Section IV.B, Theorem 1 (`\label{theorem ITROX 1}`, line 895), the paper states that Cases
+* In Section IV.B, Theorem 1 (line 895), the paper states that Cases
   I--III construct the projection of an arbitrary $\mathbf{X} \in \Lambda$ onto $\Gamma_Z$. Because
   Case I preserves the $\tau = 0$ diagonal unmodified, the image `projGammaZ Z X` satisfies the
   $\tau = 0$ constraints of $\Gamma_Z$ when $\mathbf{X} = \mathbf{X}_{\mathbf{a}}$
@@ -236,7 +236,7 @@ theorem discretizedIslOAF_one_eq_islAF {N : ℕ} [NeZero N] (a : Fin N → ℂ) 
     exact sum_Icc_neg_invariant (F_r : ℤ) (fun m : ℤ ↦ ‖paaf a τ m‖ ^ 2)
   simp_rw [hneg]; ring
 
-/-! ### Section IV.B: Periodic Diagonals, Periodic Diagonal Sum, and Equations (22)--(24) -/
+/-! ### Section IV.B: Periodic Diagonals, Periodic Diagonal Sum, and Equations (30)--(32) -/
 
 /-- The $k$-th periodic diagonal $\mathrm{diag}(\mathbf{A}, k)$ of an $N \times N$ complex matrix
 $\mathbf{A}$, defined by
@@ -394,7 +394,7 @@ private theorem opaaf_three_one (a : Fin 3 → ℂ) (f : ℝ) :
   simp only [Fin.val_zero, Fin.val_one, Fin.val_two, Nat.cast_zero, mul_zero, zetaPow_zero,
     Nat.cast_one, mul_one, Nat.cast_ofNat]
 
-/-- Counterexample showing that the literal negative-frequency branch of Equation (23),
+/-- Counterexample showing that the literal negative-frequency branch of Equation (31),
 $|\widetilde{AF}_{\mathbf{a}}(\tau, f)| =
 |\mathrm{DS}(\mathbf{a}(\mathbf{a} \oslash \mathbf{f}(f))^\mathrm{H}, N - \tau)|$ for $f < 0$, fails
 when $\mathbf{f}$ is evaluated at the signed negative frequency $f$ rather than $-f = |f|$:
@@ -451,7 +451,7 @@ theorem erratum_eq23_neg_freq_counterexample :
   have hsin_pos : 0 < Real.sin (Real.pi / 3) := by rw [Real.sin_pi_div_three]; positivity
   linarith
 
-/-- Second counterexample to the literal negative-frequency branch of Equation (23) using the
+/-- Second counterexample to the literal negative-frequency branch of Equation (31) using the
 unimodular sequence $\mathbf{a} = [1, 1, i]^\mathrm{T}$ at $N = 3$, $\tau = 1$, $f = -3/4 < 0$:
 $|\widetilde{AF}_{\mathbf{a}}(1, -3/4)| = 1$ whereas
 $|\mathrm{DS}(\mathbf{a}(\mathbf{a} \oslash \mathbf{f}(-3/4))^\mathrm{H}, 3 - 1)| = \sqrt{5}$. -/

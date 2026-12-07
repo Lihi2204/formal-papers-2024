@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arnaud Mayeux, "Conjecture: the set of
-   prime numbers is supernatural", arXiv:2412.12041 (v1), https://arxiv.org/abs/2412.12041v1.
+   prime numbers is supernatural", arXiv:2412.12041 (v2), https://arxiv.org/abs/2412.12041v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ This module formalizes the minimal word length of a natural function (Definition
 the preservation lemmas for strictly increasing and constant functions under `+`, `×`, and `∧`
 (Lemmas 1.8–1.10), the dichotomy that every natural function is either constant or strictly
 increasing (Proposition 1.6), and Remark 1.11 on `n ↦ n^n` from Section 1 of Arnaud Mayeux,
-*Conjecture: the set of prime numbers is supernatural* (`arXiv:2412.12041v1`).
+*Conjecture: the set of prime numbers is supernatural* (`arXiv:2412.12041v2`).
 
 ## Main declarations
 
@@ -40,10 +40,9 @@ increasing (Proposition 1.6), and Remark 1.11 on `n ↦ n^n` from Section 1 of A
 
 ## Source correspondence
 
-- `Mayeux_Hard_Conjecture.tex`: Section 1, Proposition 1.6
-  (`\label{increa}`, lines 254–291), Definition 1.7 (lines 260–262), Lemma 1.8 (`\label{lem0}`,
-  lines 270–274), Lemma 1.9 (`\label{lem1}`, lines 276–280), Lemma 1.10 (`\label{lem2}`,
-  lines 282–286), and Remark 1.11 (lines 293–295).
+- `Mayeux_Hard_Conjecture.tex`: Section 1, Proposition 1.6 (lines 254–291), Definition 1.7
+  (lines 260–262), Lemma 1.8 (lines 270–274), Lemma 1.9 (lines 276–280), Lemma 1.10
+  (lines 282–286), and Remark 1.11 (lines 293–295).
 
 ## Formalization Notes
 

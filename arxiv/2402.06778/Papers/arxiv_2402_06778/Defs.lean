@@ -24,7 +24,7 @@ import TauCeti.Analysis.Matrix.Frobenius
 
 Core definitions, canonical carrier bridges, mixing-matrix assumptions, multi-agent convex smooth
 coercive objective setup, step-size quantities, inverse-Hessian/Hessian spectral bounds, and the
-unconstrained DQN and equality-constrained EC-DQN recurrences for `arXiv:2402.06778v1`
+unconstrained DQN and equality-constrained EC-DQN recurrences for `arXiv:2402.06778v2`
 (*Distributed Quasi-Newton Method for Multi-Agent Optimization*, Ola Shorinwa & Mac Schwager),
 formalized under standard Lean axioms.
 
@@ -47,9 +47,9 @@ formalized under standard Lean axioms.
 
 ## Source correspondence
 
-* `sections/preliminaries.tex` (`arXiv:2402.06778v1`): `AgentState`, `agentMean`,
+* `sections/preliminaries.tex` (`arXiv:2402.06778v2`): `AgentState`, `agentMean`,
   `IsCompatibleMixing`.
-* `sections/problem.tex` (`arXiv:2402.06778v1`): `aggAvgObj` (`\label{eq:global_prob_uncons}`),
+* `sections/problem.tex` (`arXiv:2402.06778v2`): `aggAvgObj` (`\label{eq:global_prob_uncons}`),
   `aggSumObj` (`\label{eq:global_prob_cons}`), `IsSmoothConvexCoercive`
   (`\label{assm:smooth_objective}`), `exists_isMinOn_of_continuous_coercive`
   (`\label{assm:solvable_problem}`), `IsConsensusMixing` (`\label{assm:mixing_matrix}`).

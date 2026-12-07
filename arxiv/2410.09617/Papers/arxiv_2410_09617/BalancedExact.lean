@@ -19,23 +19,23 @@ import Mathlib.Tactic.Positivity
 /-!
 # Exact Extremal Theorem for Balanced Parameters and Edge-Critical Partitions
 
-Formalization of Claim 4.5 and Theorem 4.3 (`exact_of_isEdgeCritical`, both `a ≥ 0` and literal
+Formalization of Claim 4.4 and Theorem 4.1 (`exact_of_isEdgeCritical`, both `a ≥ 0` and literal
 `a > 0` formulations) from Section 4 of Dániel Gerbner, Hilal Hama Karim, and Gaurav Kucheriya,
 *On Turán-type problems and the abstract chromatic number*
 (`main.tex`, lines 320–360), proved under standard Lean axioms.
 
 ## Main declarations
 
-- **Claim 4.5 (`Papers.«arxiv-2410.09617»`)**: `claim_no_adj_good_goodOrBad`.
-- **Theorem 4.3**:
+- **Claim 4.4 (`Papers.«arxiv-2410.09617»`)**: `claim_no_adj_good_goodOrBad`.
+- **Theorem 4.1**:
   `GraphParameter.IsBalancedForNonneg.exact_of_isEdgeCritical`,
   `GraphParameter.IsBalancedFor.exact_of_isEdgeCritical`.
 
 ## Source correspondence
 
 Corresponds to `main.tex` (in `Papers.«arxiv-2410.09617»`):
-- Lines 347–355 (`Claim 4.5`): `claim_no_adj_good_goodOrBad`.
-- Lines 320–360 (`Theorem 4.3`):
+- Lines 347–355 (`Claim 4.4`): `claim_no_adj_good_goodOrBad`.
+- Lines 320–360 (`Theorem 4.1`):
   `GraphParameter.IsBalancedForNonneg.exact_of_isEdgeCritical`,
   `GraphParameter.IsBalancedFor.exact_of_isEdgeCritical`.
 -/
@@ -227,7 +227,7 @@ private lemma not_adj_of_good_and_ext_deg {n ℓ q d_miss : ℕ} (hℓ : 2 ≤ �
     i.2 hmin_card (Fin.ne_of_val_ne (by dsimp [x₀, y₀]; omega)) hx₀_mod hy₀_mod
   exact hfree (iso.symm.toCopy.isContained.trans hcont_sup)
 
-/-- **Claim 4.5**: in an `(ℓ * q, ℓ)`-critical-free `n`-vertex graph `G` partitioned into `ℓ ≥ 2`
+/-- **Claim 4.4**: in an `(ℓ * q, ℓ)`-critical-free `n`-vertex graph `G` partitioned into `ℓ ≥ 2`
 parts by `c : Fin n → Fin ℓ`, let `A i` be the set of vertices in part `i` missing at most `d_miss`
 cross-part edges, and `B i` be the set of vertices in part `i` with at least `d_int` internal
 neighbors in part `i`. Under quantitative part-size and degree-balance bounds, no `u ∈ A i` is
@@ -641,7 +641,7 @@ private lemma eq_comap_of_near_balanced {h : GraphParameter} {n ℓ q z_err : �
     linarith
   exact eq_of_le_of_editDist_eq_zero hGn_le_T hed_TGn
 
-/-- **Theorem 4.3 (`a ≥ 0` formulation)**: if `h` is weakly `k`-ESS-stable and balanced with
+/-- **Theorem 4.1 (`a ≥ 0` formulation)**: if `h` is weakly `k`-ESS-stable and balanced with
 non-negative exponent (`h.IsBalancedForNonneg k`), and `P` is an edge-critical `GraphPartition`
 with abstract chromatic number `k`, then for all sufficiently large `n` there exists an `n`-vertex
 complete `(k - 1)`-partite graph `T` such that `partitionTuranFun h n P = h T`. -/
@@ -730,7 +730,7 @@ theorem GraphParameter.IsBalancedForNonneg.exact_of_isEdgeCritical {h : GraphPar
     exact ⟨T, hT_min.isCompleteMultipartiteWithParts,
       hGn_eq.symm.trans (congrArg (fun G' : SimpleGraph (Fin n) ↦ h G') hTGn.symm)⟩
 
-/-- **Theorem 4.3 (`a > 0` literal formulation)**: specialization of
+/-- **Theorem 4.1 (`a > 0` literal formulation)**: specialization of
 `GraphParameter.IsBalancedForNonneg.exact_of_isEdgeCritical` to `GraphParameter.IsBalancedFor`. -/
 theorem GraphParameter.IsBalancedFor.exact_of_isEdgeCritical {h : GraphParameter} {k : ℕ}
     {P : GraphPartition} (hStab : h.IsWeaklyESSStable k) (hBal : h.IsBalancedFor k)

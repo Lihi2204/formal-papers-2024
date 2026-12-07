@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Field-Independent $\kappa_y = 0$ Energy Ladder and $1+1$ Chiral Anomaly Structure
 
-Formalization of Section III.C (`\label{sec:ZEM in E field}`, lines 402–430) and Figure 1(b) of
+Formalization of Section III.C (lines 402–430) and Figure 1(b) of
 `manuscript.tex`.
 We evaluate the special functions $R$ and $V$ at the Dirac point $\kappa_y = 0$
 ($\mu = \lambda = 0$), derive the valley-independent second-order $\kappa_y = 0$ differential
@@ -73,14 +73,14 @@ $\Delta_{v'}(F, \kappa_y, -\varepsilon, L) = -\Delta_v(F, \kappa_y, \varepsilon,
 
 ## Source correspondence
 
-* `manuscript.tex` (`\label{sec:ZEM in E field}`, lines 402–430,
-  and `\label{fig:HoneycombLatticeChiralAnomaly}`, lines 98–101):
-  - Eq.:
+* `manuscript.tex` (Section III.C, lines 402–430,
+  and Figure 1, lines 98–101):
+  - Eq. (47):
     `zeroKyBSecondOrderRes`, `SolvesValleyDirac.phiB_shifted_ode_zero_ky`.
-  - Eq.:
+  - Eq. (48):
     `zeroKyTrigProfile`, `zeroKyTrigProfile_ode`, `zeroKyFieldSpinor`,
     `solvesValleyDirac_zeroKyFieldSpinor`.
-  - Eqs.,, and ladder
+  - Eqs. (49)–(50) and ladder
     $\varepsilon = \pi n / L$: `zeroKyBoundaryDet`, `zeroKyBoundaryDet_eq_neg_sin`,
     `rvDispersionDet_zero_ky`, `zeroKyLadderEnergy`,
     `exists_nontrivial_isValleyDiracMode_zero_ky_iff_ladder`, `zeroKyLadderSpinor`.
@@ -92,7 +92,14 @@ $\Delta_{v'}(F, \kappa_y, -\varepsilon, L) = -\Delta_v(F, \kappa_y, \varepsilon,
 
 ## Formalization Notes
 
-None.
+1. The edge-localization theorems in this module (`tendsto_left_edge_prob_zemPlus_K`,
+   `tendsto_right_edge_prob_zemPlus_K`, `tendsto_left_edge_prob_zemPlus_KPrime`,
+   `tendsto_right_edge_prob_zemPlus_KPrime`) formalize the paper's zero-field ZEM (`zemPlus`)
+   turning-point heuristic. The full nonzero-field ($F \neq 0$) dispersion-root existence and
+   uniqueness, convergence $\varepsilon_0(\kappa_y) \to \pm\mathrm{sign}(v)FL/2$,
+   `electricModeSpinor` $L^2$ edge localization, and the counterexample
+   `erratum_chiralAnomaly_band_sign_K_valley` for the sign reversal in `manuscript.tex` line 429
+   are formalized in `Papers/arxiv_2409_04595/ChiralAnomalyAsymptotics.lean`.
 -/
 
 public section
@@ -509,7 +516,7 @@ theorem rvDispersionDet_zero_ky (v : Valley) {F : ℝ} (hF : F ≠ 0) (ε L : �
         rw [hexp_sin, hsin_v]; ring
     _ = _ := by rw [hsv_sq, one_mul]
 
-/-- **Erratum 4 counterexample** (`manuscript.tex`, Eq. (25)): multiplying `rvDispersionDet
+/-- **Erratum 4 counterexample** (`manuscript.tex`, Eq. (30)): multiplying `rvDispersionDet
 .KPrime` by the
 fixed-$+$ regularizing phase $\exp(i F (\xi_1^2 + \xi_2^2)/2)$ (rather than the valley-dependent
 phase $\exp(\mathrm{sign}(v) i F (\xi_1^2 + \xi_2^2)/2)$) fails to make the product purely real at

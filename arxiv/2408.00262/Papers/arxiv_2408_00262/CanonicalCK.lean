@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jim de Groot, Ian Shillito, Ranald
    Clouston, "Semantical Analysis of Intuitionistic Modal Logics between CK and IK",
-   arXiv:2408.00262 (v1), https://arxiv.org/abs/2408.00262v1. Original paper copyright (c) 2025
+   arXiv:2408.00262 (v3), https://arxiv.org/abs/2408.00262v3. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ public import Mathlib.Data.Fintype.Card
 # Formal System, Segments, and Strong Completeness for Constructive Modal Logic `CK`
 
 Formalization of Sections III and IV of Jim de Groot, Ian Shillito, and Ranald Clouston,
-*"Semantical Analysis of Intuitionistic Modal Logics between CK and IK"*, `arXiv:2408.00262v1`
+*"Semantical Analysis of Intuitionistic Modal Logics between CK and IK"*, `arXiv:2408.00262v3`
 (`LICS2025-revision.tex`, lines 505–905), together with strong
 completeness of the diamond-free fragment $\mathsf{CK}_{\Box}$ over birelational $\mathsf{CK}$
 frames used in Section VII. All declarations and proofs hold unconditionally under standard Lean
@@ -63,7 +63,7 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source correspondence
 
-- Source file: `LICS2025-revision.tex` (`arXiv:2408.00262v1`).
+- Source file: `LICS2025-revision.tex` (`arXiv:2408.00262v3`).
 - Section III (`\label{sec:consK}`, lines 505–658):
   - Generalized Hilbert rules `\label{rule:Ax}`,
     `\label{rule:El}` (lines 543–582): `ck_rule_ax`, `ck_rule_mp`, `ck_rule_nec`, `ck_rule_el`.

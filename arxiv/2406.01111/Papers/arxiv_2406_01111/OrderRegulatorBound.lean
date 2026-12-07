@@ -40,7 +40,7 @@ $\mathfrak{D}$ of $K$, there exists an explicit constant $c(d) > 0$ depending on
 that $c(d) \log |d_{\mathfrak{D}}| \le R_{\mathfrak{D}}$.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Module NumberField NumberField.InfinitePlace NumberField.Units
 open NumberField.Units.dirichletUnitTheorem Polynomial TauCeti.GlobalNumberFields
@@ -55,7 +55,7 @@ variable {K : Type*} [Field K] [NumberField K]
 
 /-- The subgroup of `(𝓞 K)ˣ` consisting of units belonging (together with their inverse) to an
 order `O : NumberFieldOrder K`. -/
-def orderUnitsSubgroup (O : NumberFieldOrder K) : Subgroup (𝓞 K)ˣ where
+@[expose] def orderUnitsSubgroup (O : NumberFieldOrder K) : Subgroup (𝓞 K)ˣ where
   carrier := {u : (𝓞 K)ˣ | (u : 𝓞 K) ∈ O.toRingOfIntegers ∧
     ((u⁻¹ : (𝓞 K)ˣ) : 𝓞 K) ∈ O.toRingOfIntegers}
   mul_mem' hu hv := ⟨O.toRingOfIntegers.mul_mem hu.1 hv.1, by

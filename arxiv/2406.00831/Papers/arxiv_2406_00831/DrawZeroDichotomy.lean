@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sayar Karmakar, Moumanti Podder, Souvik
    Roy, Soumyarup Sadhukhan, "Percolation games on rooted, edge-weighted random trees",
-   arXiv:2406.00831, https://arxiv.org/abs/2406.00831v1. Original paper copyright (c) 2024 the
+   arXiv:2406.00831, https://arxiv.org/abs/2406.00831v2. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -13,19 +13,19 @@ module
 public import Papers.arxiv_2406_00831.GameRecurrences
 
 /-!
-# Dichotomy and Zero-Propagation for Draw Probabilities (`Theorem~\ref{thm:2}`)
+# Dichotomy and Zero-Propagation for Draw Probabilities (Theorem 4.2)
 
-This module formalizes `Theorem~\ref{thm:2}` of `arXiv:2406.00831v1`, characterizing how
+This module formalizes Theorem 4.2 of `arXiv:2406.00831v2`, characterizing how
 $d_{i,j} = 0$ propagates across $(i,j) \in \{1, \dots, \kappa - 1\}^2$ when the offspring PGF
 $G$ is strictly increasing on $[0, 1]$:
 
-1. $p_{-1}, p_0, p_1 > 0$ (`\eqref{draw_1}`): either $d_{i,j} = 0$ for all $(i,j)$, or
+1. $p_{-1}, p_0, p_1 > 0$ (part (i)): either $d_{i,j} = 0$ for all $(i,j)$, or
    $d_{i,j} > 0$ for all $(i,j)$.
-2. $p_{-1} = 0 < p_0, p_1$ (`\eqref{draw_2}`): symmetry $d_{i,j} = 0 \iff d_{j,i} = 0$ and upward
+2. $p_{-1} = 0 < p_0, p_1$ (part (ii)): symmetry $d_{i,j} = 0 \iff d_{j,i} = 0$ and upward
    zero-propagation.
-3. $p_1 = 0 < p_{-1}, p_0$ (`\eqref{draw_3}`): symmetry $d_{i,j} = 0 \iff d_{j,i} = 0$ and
+3. $p_1 = 0 < p_{-1}, p_0$ (part (iii)): symmetry $d_{i,j} = 0 \iff d_{j,i} = 0$ and
    downward zero-propagation.
-4. $p_0 = 0 < p_{-1}, p_1$ (`\eqref{draw_4}`): $d_{i_1, j_1} = 0 \iff d_{i_2, j_2} = 0$ whenever
+4. $p_0 = 0 < p_{-1}, p_1$ (part (iv)): $d_{i_1, j_1} = 0 \iff d_{i_2, j_2} = 0$ whenever
    $(i_1 - i_2) + (j_1 - j_2)$ is even.
 
 ## Main declarations
@@ -33,13 +33,13 @@ $G$ is strictly increasing on $[0, 1]$:
 - `Papers.arxiv_2406_00831.drawProb_of_boundary`: boundary vanishing $d_{i,j} = 0$.
 - `Papers.arxiv_2406_00831.drawProb_eq_zero_iff_weighted_sum`: weighted draw-zero criterion.
 - `Papers.arxiv_2406_00831.thm_2_part1`–`Papers.arxiv_2406_00831.thm_2_part4` and
-  `Papers.arxiv_2406_00831.thm_2` (`Theorem~\ref{thm:2}`).
+  `Papers.arxiv_2406_00831.thm_2` (Theorem 4.2).
 - `Papers.arxiv_2406_00831.strictMonoOn_pgf_Icc_dirac_two`: non-vacuity for $\chi = \delta_2$.
 
 ## Source correspondence
 
-- `arXiv:2406.00831v1` §4 (`Theorem~\ref{thm:2}`): `thm_2_part1`–`thm_2_part4`, `thm_2`.
-- `arXiv:2406.00831v1` §6.4 (`\eqref{draw_0_equiv_cond_1}`–`\eqref{p_{0}_draw_eq_1}`):
+- `arXiv:2406.00831v2` §4 (Theorem 4.2): `thm_2_part1`–`thm_2_part4`, `thm_2`.
+- `arXiv:2406.00831v2` §6.4 (Eq. (6.25)–§6.4 line 1281):
   `drawProb_eq_zero_iff_weighted_sum` and regime proofs.
 
 ## Formalization Notes
@@ -47,7 +47,7 @@ $G$ is strictly increasing on $[0, 1]$:
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -82,7 +82,7 @@ theorem drawProb_of_boundary (κ : ℕ) {i j : ℕ} (h : i = 0 ∨ κ ≤ i ∨ 
     rw [winProb_of_loss_boundary χ hpm1 hp0 hp1 hsum κ hwin hloss,
       lossProb_of_loss_boundary χ hpm1 hp0 hp1 hsum κ hwin hloss]; ring
 
-/-- Weighted-sum characterization (`\eqref{draw_0_equiv_cond_1}`, `\eqref{draw_0_equiv_cond_14}`):
+/-- Weighted-sum characterization (Eq. (6.25), Eq. (6.38)):
 when $G$ is strictly increasing on $[0, 1]$ and $1 \le i, j < \kappa$,
 $$d_{i,j} = 0 \iff p_1 d_{j, i+1} + p_0 d_{j, i} + p_{-1} d_{j, i-1} = 0.$$ -/
 theorem drawProb_eq_zero_iff_weighted_sum
@@ -150,7 +150,7 @@ private lemma drawProb_p0_zero_ind_step {P P' Q₁ Q₂ : Prop} {a b : ℕ}
   exact ⟨fun h ↦ hstep.trans (ih.1 (hev.mpr h)),
     fun h ↦ hstep.trans (ih.2 (fun h' ↦ h (hev.mp h')))⟩
 
-/-! ### 2. Part (i): strictly positive edge-weight probabilities (`\eqref{draw_1}`) -/
+/-! ### 2. Part (i): strictly positive edge-weight probabilities (part (i)) -/
 
 section Theorem2Regimes
 
@@ -190,7 +190,7 @@ private lemma drawProb_succ_left_of_pos (hpm1_pos : 0 < pm1) (hp0_pos : 0 < p0) 
     rw [Nat.add_sub_cancel] at h1
     exact (hsym j i hj0 hjκ hi0 (by omega)).mp h1
 
-/-- **`Theorem~\ref{thm:2}` part `\eqref{draw_1}`**: when $p_{-1}, p_0, p_1 > 0$ and $G$ is
+/-- **Theorem 4.2 part (i)**: when $p_{-1}, p_0, p_1 > 0$ and $G$ is
 strictly increasing on $[0, 1]$, either $d_{i,j} = 0$ for all interior pairs $(i,j)$, or else
 $d_{i,j} > 0$ for all interior pairs $(i,j)$. -/
 theorem thm_2_part1 (κ : ℕ) (hpm1_pos : 0 < pm1) (hp0_pos : 0 < p0) (hp1_pos : 0 < p1) :
@@ -228,7 +228,7 @@ private lemma drawProb_eq_zero_iff_two_of_pm1_zero (hpm1_zero : pm1 = 0) (hp0_po
   exact two_nonneg_weighted_sum_eq_zero hp1_pos hp0_pos
     (drawProb_nonneg _ _ _ _ _ _ _) (drawProb_nonneg _ _ _ _ _ _ _)
 
-/-- **`Theorem~\ref{thm:2}` part `\eqref{draw_2}`**: when $p_{-1} = 0$ and $p_0, p_1 > 0$,
+/-- **Theorem 4.2 part (ii)**: when $p_{-1} = 0$ and $p_0, p_1 > 0$,
 $d_{i,j} = 0 \iff d_{j,i} = 0$ on $\{1, \dots, \kappa - 1\}^2$, draw-zero propagates to
 $(i+1, j)$ and $(i, j+1)$ in the interior, and along the $\kappa - 1$ boundaries. -/
 theorem thm_2_part2 (κ : ℕ) (hpm1_zero : pm1 = 0) (hp0_pos : 0 < p0) (hp1_pos : 0 < p1) :
@@ -268,7 +268,7 @@ private lemma drawProb_eq_zero_iff_two_of_p1_zero (hp1_zero : p1 = 0) (hpm1_pos 
   exact two_nonneg_weighted_sum_eq_zero hp0_pos hpm1_pos
     (drawProb_nonneg _ _ _ _ _ _ _) (drawProb_nonneg _ _ _ _ _ _ _)
 
-/-- **`Theorem~\ref{thm:2}` part `\eqref{draw_3}`**: when $p_1 = 0$ and $p_{-1}, p_0 > 0$,
+/-- **Theorem 4.2 part (iii)**: when $p_1 = 0$ and $p_{-1}, p_0 > 0$,
 $d_{i,j} = 0 \iff d_{j,i} = 0$ on $\{1, \dots, \kappa - 1\}^2$, draw-zero propagates to
 $(i-1, j)$ and $(i, j-1)$ in the interior, and along the $1$-boundaries. -/
 theorem thm_2_part3 (κ : ℕ) (hp1_zero : p1 = 0) (hpm1_pos : 0 < pm1) (hp0_pos : 0 < p0) :
@@ -299,7 +299,7 @@ theorem thm_2_part3 (κ : ℕ) (hp1_zero : p1 = 0) (hpm1_pos : 0 < pm1) (hp0_pos
     exact (hsymm 1 (i - 1) le_rfl (by omega) (by omega) (by omega)).mp
       ((hrec i 1 (by omega) hiκ le_rfl (by omega)).mp h).2
 
-/-! ### 4. Part (iv): vanishing zero-step probability (`\eqref{draw_4}`) -/
+/-! ### 4. Part (iv): vanishing zero-step probability (part (iv)) -/
 
 private lemma drawProb_eq_zero_iff_two_of_p0_zero (hp0_zero : p0 = 0) (hpm1_pos : 0 < pm1)
     (hp1_pos : 0 < p1) (κ i j : ℕ) (hi0 : 1 ≤ i) (hiκ : i < κ) (hj0 : 1 ≤ j) (hjκ : j < κ) :
@@ -381,7 +381,7 @@ private lemma drawProb_p0_zero_equiv_base (κ : ℕ) (hp0_zero : p0 = 0) (hpm1_p
           exact drawProb_p0_zero_ind_step (hs.trans hd.symm) (by omega)
             (ih _ (by omega) (i - 2) 1 rfl (by omega) (by omega) le_rfl (by omega))
 
-/-- **`Theorem~\ref{thm:2}` part `\eqref{draw_4}`**: when $p_0 = 0$ and $p_{-1}, p_1 > 0$,
+/-- **Theorem 4.2 part (iv)**: when $p_0 = 0$ and $p_{-1}, p_1 > 0$,
 $d_{i_1, j_1} = 0 \iff d_{i_2, j_2} = 0$ whenever $(i_1 - i_2) + (j_1 - j_2)$ is even. -/
 theorem thm_2_part4 (κ : ℕ) (hp0_zero : p0 = 0) (hpm1_pos : 0 < pm1) (hp1_pos : 0 < p1) :
     ∀ i₁ j₁ i₂ j₂, 1 ≤ i₁ → i₁ < κ → 1 ≤ j₁ → j₁ < κ →
@@ -400,9 +400,9 @@ theorem thm_2_part4 (κ : ℕ) (hp0_zero : p0 = 0) (hpm1_pos : 0 < pm1) (hp1_pos
   · exact (h1.1 hev).trans (h2.1 (heven_diff.mp hev)).symm
   · exact (h1.2 hev).trans (h2.2 (fun h ↦ hev (heven_diff.mpr h))).symm
 
-/-! ### 5. Complete `Theorem~\ref{thm:2}` and non-vacuity benchmark -/
+/-! ### 5. Complete Theorem 4.2 and non-vacuity benchmark -/
 
-/-- **`Theorem~\ref{thm:2}`** of `arXiv:2406.00831v1`: complete four-regime dichotomy and
+/-- **Theorem 4.2** of `arXiv:2406.00831v2`: complete four-regime dichotomy and
 propagation characterization for $d_{i,j} = 0$ when $G$ is strictly increasing on $[0, 1]$. -/
 theorem thm_2 (κ : ℕ) :
     (0 < pm1 → 0 < p0 → 0 < p1 →
@@ -439,7 +439,7 @@ theorem thm_2 (κ : ℕ) :
 end Theorem2Regimes
 
 /-- Non-vacuity benchmark: the $2$-regular offspring distribution $\chi = \delta_2$ satisfies the
-strict monotonicity hypothesis `StrictMonoOn (pgf id χ) (Icc 0 1)` of `Theorem~\ref{thm:2}`. -/
+strict monotonicity hypothesis `StrictMonoOn (pgf id χ) (Icc 0 1)` of Theorem 4.2. -/
 theorem strictMonoOn_pgf_Icc_dirac_two :
     StrictMonoOn (TauCeti.Probability.pgf id (Measure.dirac (2 : ℕ))) (Icc (0 : ℝ) 1) := by
   rw [strictMonoOn_pgf_Icc_iff]

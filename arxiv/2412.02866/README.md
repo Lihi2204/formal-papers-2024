@@ -1,5 +1,7 @@
 # A Note on the No-$(d+2)$-on-a-Sphere Problem (`arXiv:2412.02866v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All main results of `arXiv:2412.02866v1` (Theorem 1.1, Lemma 2.2, Lemma 3.3, the Section 3 sphere-crossing Observation, Theorem 4.1, and the Section 4 sphere-only planar bound) hold as stated. Below we record two minor boundary-hypothesis omissions in cited auxiliary results from the literature; neither affects any downstream proof in `arXiv:2412.02866v1`.

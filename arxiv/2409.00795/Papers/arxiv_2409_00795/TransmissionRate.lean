@@ -6,7 +6,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adithya Rajnarayanan, Manoj Kumar,
    Abdessamad Tridane, "Analysis of a mathematical model for malaria using data-driven
-   approach", arXiv:2409.00795 (v1), https://arxiv.org/abs/2409.00795. Original paper copyright
+   approach", arXiv:2409.00795 (v2), https://arxiv.org/abs/2409.00795. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -47,7 +47,7 @@ altitudes, and exact global maximization at `T = 25 °C` and `h = ξ * √(ln 2)
 
 ## Source correspondence
 
-- Source: `new1.tex` (`arXiv:2409.00795v1`), Subsection 2.4:
+- Source: `new1.tex` (`arXiv:2409.00795v2`), Subsection 2.4:
   - Equation `(2.3)` (`new1.tex:346`): `transmissionRate`.
   - Equation `(2.4)` (`new1.tex:356`): `avgTransmissionRate`, `avgTransmissionRate_eq_mul`.
   - Sea-level and high-altitude vanishing (`new1.tex:352`): `transmissionRate_alt_zero`,

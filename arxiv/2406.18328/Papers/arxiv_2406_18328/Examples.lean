@@ -34,26 +34,35 @@ This module formalizes Figure 1 (`main.tex:89-119`) and provides:
      (`P(a) = 1/2`, `P(bb) = 1/2`) where literal Algorithm 2 + Algorithm 3 + DFS on `fullTree d`
      for every `d ≥ 2` yields `m_lit(q₀, a) = 1 ≠ 1/2`, `π_lit(q₀, a) = 2/3 ≠ 1/2`, and exploding
      `π_lit(q_{bb}) = 3/2 ≠ 1`, refuting Lemmas 2–3 and Theorem 1 (`main.tex:442-467`).
-   * `theorem1_requires_pos_pathProb`: a 2-state everywhere-proper PDFA with a zero-probability
-     transition where `dfsStopEst` at the zero-probability child stays `0` for all `d` and does
-     not converge to the target stopping probability `1`.
-   * `lemma2_requires_proper_pdfa`: a 1-state improper PDFA (`π(q₀) = 0, π(q₀, a) = 1`) where
-     `dfsTransEst` stays `0` for all `d` and does not converge to `1`.
+   * `theorem1_requires_pos_pathProb`: a pair of 2- and 3-state everywhere-proper PDFAs
+     (`cexZeroBranchPDFA`, `cexZeroBranchAltPDFA`) with identical `stringProb` and
+     `pathProb [0] = 0` but distinct stopping probabilities (`1` vs `0`) at `mtr start [0]`
+     (where `dfsPathProb [0] = 0` at every depth), showing estimator-independent
+     unidentifiability regardless of `0 / 0` convention.
+   * `lemma2_requires_proper_pdfa`: a 3-state division-by-zero-free improper PDFA
+     (`cexImproperPDFA`, with `π(q₀) = 1/2`, `π(q₀, 0) = 1/4` to halting state `q₁`,
+     `π(q₀, 1) = 1/4` to non-halting loop `q₂`) where `∑ b, m(q₀, b) = 1/4 > 0` and
+     `dfsTransEst [] 0 = 1/2` for all `d ≥ 1`, failing to converge to both `P([0] Σ*) = 1/4`
+     (Lemma 2) and `π(q₀, 0) = 1/4` (Theorem 1).
    * `literal_alg6_rejects_zero_error_merge`: under literal Algorithm 6 (`s_min ← 0`,
      `score < s_min`, `main.tex:284, 287`), even a zero-error self-merge on `fig1PDFA` is rejected.
+   * `consistencyDist_zero_stopEst_singularity`: concrete witness of the `0 / 0 = 0` singularity in
+     Equation (1) (`consistencyDist` vs `pathConsistencyDist`) when `P xb = 0` and
+     `0 < dfsPathProb P T xb`.
 
 ## Main definitions
 
-* `fig1PDFA`: the 3-state PDFA from Figure 1 (`main.tex:89-119`).
-* `cexLemma1PDFA`, `cexLiteralLimitPDFA`, `cexZeroBranchPDFA`, `cexImproperPDFA`: concrete PDFA
-  counterexamples.
+* `fig1PDFA`, `fig1RootApproxPDFA`: the 3-state PDFA from Figure 1 (`main.tex:89-119`) and a
+  root-only 1-state hypothesis producing a counterexample `[1]`.
+* `cexLemma1PDFA`, `cexLiteralLimitPDFA`, `cexZeroBranchPDFA`, `cexZeroBranchAltPDFA`,
+  `cexImproperPDFA`: concrete PDFA counterexamples.
 
 ## Main results
 
 * `fig1PDFA_isEverywhereProper`, `fig1PDFA_pathProb_pos`, `nonvacuity_main_theorems`.
 * `literal_alg23_refutes_lemma1`, `literal_alg23_refutes_lemma2_lemma3_theorem1`.
 * `theorem1_requires_pos_pathProb`, `lemma2_requires_proper_pdfa`,
-  `literal_alg6_rejects_zero_error_merge`.
+  `literal_alg6_rejects_zero_error_merge`, `consistencyDist_zero_stopEst_singularity`.
 -/
 
 public section
@@ -134,6 +143,20 @@ theorem fig1PDFA_sample_probs :
     simp [Cslib.FLTS.mtr, fig1PDFA]
     norm_num
 
+/-- A 1-state hypothesis matching `fig1PDFA` on `[]` (`π(λ) = 1/10`) while differing on `[1]`
+(`0 ≠ 9/50`), giving a concrete Section 3.3 counterexample witness on `fullTree 0`. -/
+noncomputable def fig1RootApproxPDFA : PDFA Unit (Fin 2) where
+  start := ()
+  tr _ _ := ()
+  transProb _ a :=
+    match a with
+    | 0 => 9 / 10
+    | 1 => 0
+  stopProb _ := 1 / 10
+  transProb_nonneg _ a := by fin_cases a <;> norm_num
+  stopProb_nonneg _ := by norm_num
+  sum_prob _ := by simp [Fin.sum_univ_two]; norm_num
+
 /-- **Unconditional non-degenerate joint-hypothesis non-vacuity witness**: on the 3-state Figure 1
 PDFA and the exhausting full-tree sequence `fullTree d = extendFringe^[d] root`, Lemmas 1–3,
 Theorem 1 (both Repair 1 and Lookahead Repair 2), and the Section 3.3 counterexample parsing
@@ -142,9 +165,13 @@ theorem nonvacuity_main_theorems :
     fig1PDFA.IsEverywhereProper ∧
     (∀ d x, x ∈ (PrefixTree.fullTree d).nodes →
       dfsStringProb fig1PDFA.stringProb (PrefixTree.fullTree d) x = fig1PDFA.stringProb x) ∧
+    (∀ d : ℕ, dfsStopEst fig1PDFA.stringProb (PrefixTree.fullTree d) [] = fig1PDFA.stringProb []) ∧
     (∀ a : Fin 2,
       Tendsto (fun d ↦ dfsTransEst fig1PDFA.stringProb (PrefixTree.fullTree d) [] a)
         atTop (𝓝 (prefixProb fig1PDFA.stringProb [a]))) ∧
+    (∀ x : List (Fin 2), ∀ a : Fin 2,
+      Tendsto (fun d ↦ repairedWeight fig1PDFA.stringProb (PrefixTree.fullTree d) x a)
+        atTop (𝓝 (prefixProb fig1PDFA.stringProb (x ++ [a])))) ∧
     (∀ x : List (Fin 2), ∀ a : Fin 2,
       Tendsto (fun d ↦ dfsStopEst fig1PDFA.stringProb (PrefixTree.fullTree d) x)
         atTop (𝓝 (fig1PDFA.stopProb (fig1PDFA.mtr fig1PDFA.start x))) ∧
@@ -154,15 +181,47 @@ theorem nonvacuity_main_theorems :
       Tendsto (fun d ↦ dfsStopEstLookahead fig1PDFA.stringProb (PrefixTree.fullTree d) x)
         atTop (𝓝 (fig1PDFA.stopProb (fig1PDFA.mtr fig1PDFA.start x))) ∧
       Tendsto (fun d ↦ dfsTransEstLookahead fig1PDFA.stringProb (PrefixTree.fullTree d) x a)
-        atTop (𝓝 (fig1PDFA.transProb (fig1PDFA.mtr fig1PDFA.start x) a))) := by
-  refine ⟨fig1PDFA_isEverywhereProper,
+        atTop (𝓝 (fig1PDFA.transProb (fig1PDFA.mtr fig1PDFA.start x) a))) ∧
+    ((∀ y ∈ (PrefixTree.fullTree 0).nodes,
+        |fig1PDFA.stringProb y - fig1RootApproxPDFA.stringProb y| ≤ 1 / 10) ∧
+      IsCounterexample fig1PDFA.stringProb fig1RootApproxPDFA (1 / 10) [1] ∧
+      ([1] : List (Fin 2)) ∉ (PrefixTree.fullTree 0).nodes ∧
+      ∃! i : ℕ, i < ([1] : List (Fin 2)).length ∧
+        ([1] : List (Fin 2)).take i ∈ (PrefixTree.fullTree 0).nodes ∧
+        ([1] : List (Fin 2)).take (i + 1) ∉ (PrefixTree.fullTree 0).nodes) := by
+  have hagree : ∀ y ∈ (PrefixTree.fullTree (α := Fin 2) 0).nodes,
+      |fig1PDFA.stringProb y - fig1RootApproxPDFA.stringProb y| ≤ 1 / 10 := by
+    intro y hy
+    rw [PrefixTree.fullTree_zero, PrefixTree.mem_root_iff] at hy
+    subst hy
+    have h1 : fig1PDFA.stringProb [] = 1 / 10 := fig1PDFA_sample_probs.1
+    have h2 : fig1RootApproxPDFA.stringProb [] = 1 / 10 := by
+      rw [PDFA.stringProb_nil]
+      rfl
+    rw [h1, h2, sub_self, abs_zero]
+    norm_num
+  have hcex : IsCounterexample fig1PDFA.stringProb fig1RootApproxPDFA (1 / 10) [1] := by
+    rw [isCounterexample_iff]
+    have h1 : fig1PDFA.stringProb [1] = 9 / 50 := fig1PDFA_sample_probs.2.1
+    have h2 : fig1RootApproxPDFA.stringProb [1] = 0 := by
+      rw [PDFA.stringProb_eq_stringProbFrom, PDFA.stringProbFrom_cons]
+      have htp : fig1RootApproxPDFA.transProb () 1 = 0 := rfl
+      rw [htp, zero_mul]
+    rw [h1, h2, sub_zero, abs_of_pos (by norm_num)]
+    norm_num
+  have hparse := counterexample_hits_undefined hagree hcex
+  exact ⟨fig1PDFA_isEverywhereProper,
     fun d x hx ↦ lemma1_dfs_stringProb_eq_of_pdfa fig1PDFA (PrefixTree.fullTree d) hx,
+    fun d ↦ lemma2_root_stopEst_eq fig1PDFA.stringProb (PrefixTree.fullTree d),
     fun a ↦ lemma2_root_transEst_tendsto fig1PDFA_isEverywhereProper.isProper.isStringDist
       PrefixTree.fullTree_isExhausting a,
-    fun x a ↦ theorem1_pdfa fig1PDFA_isEverywhereProper PrefixTree.fullTree_isExhausting
+    fun x a ↦ lemma3_weight_tendsto fig1PDFA.stringProb_nonneg fig1PDFA.summable_stringProb
+      PrefixTree.fullTree_isExhausting x a,
+    fun x a ↦ theorem1_pdfa fig1PDFA_isEverywhereProper.isProper PrefixTree.fullTree_isExhausting
       (fig1PDFA_pathProb_pos x) a,
-    fun x a ↦ theorem1_lookahead_pdfa fig1PDFA_isEverywhereProper PrefixTree.fullTree_isExhausting
-      (fig1PDFA_pathProb_pos x) a⟩
+    fun x a ↦ theorem1_lookahead_pdfa fig1PDFA_isEverywhereProper.isProper
+      PrefixTree.fullTree_isExhausting (fig1PDFA_pathProb_pos x) a,
+    hagree, hcex, hparse.1, hparse.2⟩
 
 /-! ### Counterexample 1: Literal Algorithm 2 + Algorithm 3 Refutes Lemma 1 -/
 
@@ -279,18 +338,111 @@ private theorem cexLemma1PDFA_stringProb_eval (x : List (Fin 2)) :
       | nil => norm_num
       | cons _ _ => simp
 
-theorem cexLemma1PDFA_isProper : cexLemma1PDFA.IsProper := by
-  rw [PDFA.isProper_iff]
-  have hsupp : ∀ x : List (Fin 2), x ∉ ({[1], [0, 0], [0, 0, 0]} : Finset (List (Fin 2))) →
-      cexLemma1PDFA.stringProb x = 0 := by
-    intro x hx
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hx
-    rw [cexLemma1PDFA_stringProb_eval]
-    simp [hx.1, hx.2.1, hx.2.2]
-  rw [tsum_eq_sum hsupp]
-  rw [Finset.sum_insert (by decide), Finset.sum_insert (by decide), Finset.sum_singleton]
-  simp only [cexLemma1PDFA_stringProb_eval]
-  norm_num
+theorem cexLemma1PDFA_isEverywhereProper : cexLemma1PDFA.IsEverywhereProper := by
+  rw [PDFA.isEverywhereProper_iff]
+  intro q
+  fin_cases q
+  · dsimp
+    rw [PDFA.isProperFrom_iff, show (0 : Fin 5) = cexLemma1PDFA.start from rfl]
+    simp_rw [← PDFA.stringProb_eq_stringProbFrom]
+    have hsupp : ∀ x : List (Fin 2),
+        x ∉ ({[1], [0, 0], [0, 0, 0]} : Finset (List (Fin 2))) →
+        cexLemma1PDFA.stringProb x = 0 := by
+      intro x hx
+      simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hx
+      rw [cexLemma1PDFA_stringProb_eval]
+      simp [hx.1, hx.2.1, hx.2.2]
+    rw [tsum_eq_sum hsupp, Finset.sum_insert (by decide), Finset.sum_insert (by decide),
+      Finset.sum_singleton]
+    simp only [cexLemma1PDFA_stringProb_eval]
+    norm_num
+  · dsimp
+    rw [PDFA.isProperFrom_iff]
+    have heval : ∀ x : List (Fin 2), cexLemma1PDFA.stringProbFrom 1 x =
+        if x = [0] then (3 / 4 : ℝ) else if x = [0, 0] then 1 / 4 else 0 := by
+      intro x
+      cases x with
+      | nil => simp [PDFA.stringProbFrom_nil, cexLemma1PDFA]
+      | cons a r =>
+        match a with
+        | 0 =>
+          rw [PDFA.stringProbFrom_cons]
+          have htr : cexLemma1PDFA.tr 1 0 = 2 := rfl
+          have htp : cexLemma1PDFA.transProb 1 0 = 1 := rfl
+          rw [htr, htp, one_mul]
+          cases r with
+          | nil => simp [PDFA.stringProbFrom_nil, cexLemma1PDFA]
+          | cons a₂ r₂ =>
+            match a₂ with
+            | 0 =>
+              rw [PDFA.stringProbFrom_cons]
+              have htr2 : cexLemma1PDFA.tr 2 0 = 3 := rfl
+              have htp2 : cexLemma1PDFA.transProb 2 0 = 1 / 4 := rfl
+              rw [htr2, htp2, cexLemma1PDFA_stringProbFrom_three_four 3 (Or.inl rfl)]
+              cases r₂ with
+              | nil => norm_num
+              | cons _ _ => simp
+            | 1 =>
+              rw [PDFA.stringProbFrom_cons]
+              have htp2 : cexLemma1PDFA.transProb 2 1 = 0 := rfl
+              rw [htp2, zero_mul]
+              simp
+        | 1 =>
+          rw [PDFA.stringProbFrom_cons]
+          have htp : cexLemma1PDFA.transProb 1 1 = 0 := rfl
+          rw [htp, zero_mul]
+          simp
+    have hsupp : ∀ x : List (Fin 2), x ∉ ({[0], [0, 0]} : Finset (List (Fin 2))) →
+        cexLemma1PDFA.stringProbFrom 1 x = 0 := by
+      intro x hx
+      simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hx
+      rw [heval]
+      simp [hx.1, hx.2]
+    rw [tsum_eq_sum hsupp, Finset.sum_insert (by decide), Finset.sum_singleton]
+    simp only [heval]
+    norm_num
+  · dsimp
+    rw [PDFA.isProperFrom_iff]
+    have heval : ∀ x : List (Fin 2), cexLemma1PDFA.stringProbFrom 2 x =
+        if x = [] then (3 / 4 : ℝ) else if x = [0] then 1 / 4 else 0 := by
+      intro x
+      cases x with
+      | nil => simp [PDFA.stringProbFrom_nil, cexLemma1PDFA]
+      | cons a r =>
+        match a with
+        | 0 =>
+          rw [PDFA.stringProbFrom_cons]
+          have htr : cexLemma1PDFA.tr 2 0 = 3 := rfl
+          have htp : cexLemma1PDFA.transProb 2 0 = 1 / 4 := rfl
+          rw [htr, htp, cexLemma1PDFA_stringProbFrom_three_four 3 (Or.inl rfl)]
+          cases r with
+          | nil => norm_num
+          | cons _ _ => simp
+        | 1 =>
+          rw [PDFA.stringProbFrom_cons]
+          have htp : cexLemma1PDFA.transProb 2 1 = 0 := rfl
+          rw [htp, zero_mul]
+          simp
+    have hsupp : ∀ x : List (Fin 2), x ∉ ({[], [0]} : Finset (List (Fin 2))) →
+        cexLemma1PDFA.stringProbFrom 2 x = 0 := by
+      intro x hx
+      simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hx
+      rw [heval]
+      simp [hx.1, hx.2]
+    rw [tsum_eq_sum hsupp, Finset.sum_insert (by decide), Finset.sum_singleton]
+    simp only [heval]
+    norm_num
+  · dsimp
+    rw [PDFA.isProperFrom_iff]
+    simp_rw [cexLemma1PDFA_stringProbFrom_three_four 3 (Or.inl rfl)]
+    rw [tsum_ite_eq]
+  · dsimp
+    rw [PDFA.isProperFrom_iff]
+    simp_rw [cexLemma1PDFA_stringProbFrom_three_four 4 (Or.inr rfl)]
+    rw [tsum_ite_eq]
+
+theorem cexLemma1PDFA_isProper : cexLemma1PDFA.IsProper :=
+  cexLemma1PDFA_isEverywhereProper.isProper
 
 private theorem sum_filter_of_support {P : List (Fin 2) → ℝ}
     {S : Finset (List (Fin 2))} (hsupp : ∀ y, y ∉ S → P y = 0)
@@ -657,95 +809,367 @@ noncomputable def cexZeroBranchPDFA : PDFA (Fin 2) (Fin 2) where
   sum_prob q := by
     fin_cases q <;> simp [Fin.sum_univ_two] ; norm_num
 
-/-- **Sharpness of `0 < A.pathProb x` in Theorem 1** (`main.tex:466`): on the 2-state
-everywhere-proper PDFA `cexZeroBranchPDFA`, the child `[0]` created by `ExtendFringe` has
-`A.pathProb [0] = 0`, true stopping probability `stopProb (mtr [0]) = 1`, and repaired DFS
-stopping estimate `0` for every depth `d`, which does not converge to `1`. -/
+/-- A 3-state everywhere-proper PDFA generating the exact same string distribution as
+`cexZeroBranchPDFA` (`P(λ) = 1/2`, `P(b) = 1/2`), while giving the zero-probability child
+`mtr [0]` stopping probability `0` (`π(q₁) = 0`) instead of `1`. -/
+noncomputable def cexZeroBranchAltPDFA : PDFA (Fin 3) (Fin 2) where
+  start := 0
+  tr q a :=
+    match q, a with
+    | 0, 0 => 1
+    | 0, 1 => 2
+    | 1, _ => 2
+    | 2, _ => 2
+  transProb q a :=
+    match q, a with
+    | 0, 0 => 0
+    | 0, 1 => 1 / 2
+    | 1, 0 => 1
+    | 1, 1 => 0
+    | 2, _ => 0
+  stopProb q :=
+    match q with
+    | 0 => 1 / 2
+    | 1 => 0
+    | 2 => 1
+  transProb_nonneg q a := by
+    fin_cases q <;> fin_cases a <;> norm_num
+  stopProb_nonneg q := by
+    fin_cases q <;> norm_num
+  sum_prob q := by
+    fin_cases q <;> simp [Fin.sum_univ_two]; norm_num
+
+private theorem cexZeroBranchPDFA_stringProbFrom_one (x : List (Fin 2)) :
+    cexZeroBranchPDFA.stringProbFrom 1 x = if x = [] then 1 else 0 := by
+  cases x with
+  | nil => simp [PDFA.stringProbFrom_nil, cexZeroBranchPDFA]
+  | cons a r =>
+    rw [PDFA.stringProbFrom_cons]
+    have htp : cexZeroBranchPDFA.transProb 1 a = 0 := by fin_cases a <;> rfl
+    rw [htp, zero_mul]
+    simp
+
+private theorem cexZeroBranchPDFA_stringProb_eval (x : List (Fin 2)) :
+    cexZeroBranchPDFA.stringProb x =
+      if x = [] then (1 / 2 : ℝ) else if x = [1] then 1 / 2 else 0 := by
+  rw [PDFA.stringProb_eq_stringProbFrom]
+  change cexZeroBranchPDFA.stringProbFrom 0 x = _
+  cases x with
+  | nil => simp [PDFA.stringProbFrom_nil, cexZeroBranchPDFA]
+  | cons a r =>
+    match a with
+    | 0 =>
+      rw [PDFA.stringProbFrom_cons]
+      have htp : cexZeroBranchPDFA.transProb 0 0 = 0 := rfl
+      rw [htp, zero_mul]
+      simp
+    | 1 =>
+      rw [PDFA.stringProbFrom_cons]
+      have htr : cexZeroBranchPDFA.tr 0 1 = 1 := rfl
+      have htp : cexZeroBranchPDFA.transProb 0 1 = 1 / 2 := rfl
+      rw [htr, htp, cexZeroBranchPDFA_stringProbFrom_one]
+      cases r with
+      | nil => norm_num
+      | cons _ _ => simp
+
+private theorem cexZeroBranchAltPDFA_stringProbFrom_two (x : List (Fin 2)) :
+    cexZeroBranchAltPDFA.stringProbFrom 2 x = if x = [] then 1 else 0 := by
+  cases x with
+  | nil => simp [PDFA.stringProbFrom_nil, cexZeroBranchAltPDFA]
+  | cons a r =>
+    rw [PDFA.stringProbFrom_cons]
+    have htp : cexZeroBranchAltPDFA.transProb 2 a = 0 := by fin_cases a <;> rfl
+    rw [htp, zero_mul]
+    simp
+
+private theorem cexZeroBranchAltPDFA_stringProbFrom_one (x : List (Fin 2)) :
+    cexZeroBranchAltPDFA.stringProbFrom 1 x = if x = [0] then 1 else 0 := by
+  cases x with
+  | nil => simp [PDFA.stringProbFrom_nil, cexZeroBranchAltPDFA]
+  | cons a r =>
+    match a with
+    | 0 =>
+      rw [PDFA.stringProbFrom_cons]
+      have htr : cexZeroBranchAltPDFA.tr 1 0 = 2 := rfl
+      have htp : cexZeroBranchAltPDFA.transProb 1 0 = 1 := rfl
+      rw [htr, htp, one_mul, cexZeroBranchAltPDFA_stringProbFrom_two]
+      cases r with
+      | nil => simp
+      | cons _ _ => simp
+    | 1 =>
+      rw [PDFA.stringProbFrom_cons]
+      have htp : cexZeroBranchAltPDFA.transProb 1 1 = 0 := rfl
+      rw [htp, zero_mul]
+      simp
+
+private theorem cexZeroBranchAltPDFA_stringProb_eval (x : List (Fin 2)) :
+    cexZeroBranchAltPDFA.stringProb x =
+      if x = [] then (1 / 2 : ℝ) else if x = [1] then 1 / 2 else 0 := by
+  rw [PDFA.stringProb_eq_stringProbFrom]
+  change cexZeroBranchAltPDFA.stringProbFrom 0 x = _
+  cases x with
+  | nil => simp [PDFA.stringProbFrom_nil, cexZeroBranchAltPDFA]
+  | cons a r =>
+    match a with
+    | 0 =>
+      rw [PDFA.stringProbFrom_cons]
+      have htp : cexZeroBranchAltPDFA.transProb 0 0 = 0 := rfl
+      rw [htp, zero_mul]
+      simp
+    | 1 =>
+      rw [PDFA.stringProbFrom_cons]
+      have htr : cexZeroBranchAltPDFA.tr 0 1 = 2 := rfl
+      have htp : cexZeroBranchAltPDFA.transProb 0 1 = 1 / 2 := rfl
+      rw [htr, htp, cexZeroBranchAltPDFA_stringProbFrom_two]
+      cases r with
+      | nil => norm_num
+      | cons _ _ => simp
+
+/-- **Sharpness of `0 < A.pathProb x` in Theorem 1** (`main.tex:466`): the two everywhere-proper
+PDFAs `cexZeroBranchPDFA` and `cexZeroBranchAltPDFA` induce the exact same string distribution
+`stringProb`, both have `pathProb [0] = 0` (and Algorithm 4's denominator `dfsPathProb ... [0] = 0`
+at every depth `d`), yet have distinct target stopping probabilities `1 ≠ 0` at `mtr start [0]`.
+Hence no estimator using only string probabilities `P = A.stringProb` (regardless of any `0 / 0`
+totalization convention) can converge to the true stopping probability on both PDFAs. -/
 theorem theorem1_requires_pos_pathProb :
     cexZeroBranchPDFA.IsEverywhereProper ∧
+    cexZeroBranchAltPDFA.IsEverywhereProper ∧
+    cexZeroBranchPDFA.stringProb = cexZeroBranchAltPDFA.stringProb ∧
     cexZeroBranchPDFA.pathProb [0] = 0 ∧
+    cexZeroBranchAltPDFA.pathProb [0] = 0 ∧
     cexZeroBranchPDFA.stopProb (cexZeroBranchPDFA.mtr cexZeroBranchPDFA.start [0]) = 1 ∧
-    (∀ d : ℕ, dfsStopEst cexZeroBranchPDFA.stringProb (PrefixTree.fullTree d) [0] = 0) ∧
-    ¬ Tendsto
-        (fun d ↦ dfsStopEst cexZeroBranchPDFA.stringProb (PrefixTree.fullTree d) [0])
-        atTop
-        (𝓝 (cexZeroBranchPDFA.stopProb
-          (cexZeroBranchPDFA.mtr cexZeroBranchPDFA.start [0]))) := by
-  have hprop : cexZeroBranchPDFA.IsEverywhereProper :=
+    cexZeroBranchAltPDFA.stopProb
+      (cexZeroBranchAltPDFA.mtr cexZeroBranchAltPDFA.start [0]) = 0 ∧
+    (∀ d : ℕ, dfsPathProb cexZeroBranchPDFA.stringProb (PrefixTree.fullTree d) [0] = 0) ∧
+    (∀ est : (List (Fin 2) → ℝ) → ℕ → ℝ,
+      ¬ (Tendsto (est cexZeroBranchPDFA.stringProb) atTop
+            (𝓝 (cexZeroBranchPDFA.stopProb
+              (cexZeroBranchPDFA.mtr cexZeroBranchPDFA.start [0]))) ∧
+          Tendsto (est cexZeroBranchAltPDFA.stringProb) atTop
+            (𝓝 (cexZeroBranchAltPDFA.stopProb
+              (cexZeroBranchAltPDFA.mtr cexZeroBranchAltPDFA.start [0]))))) := by
+  have hprop1 : cexZeroBranchPDFA.IsEverywhereProper :=
     cexZeroBranchPDFA.isEverywhereProper_of_stopProb_pos_lower_bound (ε := 1 / 2) (by norm_num)
       fun q ↦ by fin_cases q <;> simp [cexZeroBranchPDFA] ; norm_num
-  have hpath0 : cexZeroBranchPDFA.pathProb [0] = 0 := by
+  have hprop2 : cexZeroBranchAltPDFA.IsEverywhereProper := by
+    rw [PDFA.isEverywhereProper_iff]
+    intro q
+    fin_cases q
+    · dsimp
+      rw [PDFA.isProperFrom_iff, show (0 : Fin 3) = cexZeroBranchAltPDFA.start from rfl]
+      simp_rw [← PDFA.stringProb_eq_stringProbFrom]
+      have hsupp : ∀ x : List (Fin 2), x ∉ ({[], [1]} : Finset (List (Fin 2))) →
+          cexZeroBranchAltPDFA.stringProb x = 0 := by
+        intro x hx
+        simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hx
+        rw [cexZeroBranchAltPDFA_stringProb_eval]
+        simp [hx.1, hx.2]
+      rw [tsum_eq_sum hsupp, Finset.sum_insert (by decide), Finset.sum_singleton]
+      simp only [cexZeroBranchAltPDFA_stringProb_eval]
+      norm_num
+    · dsimp
+      rw [PDFA.isProperFrom_iff]
+      simp_rw [cexZeroBranchAltPDFA_stringProbFrom_one]
+      rw [tsum_ite_eq]
+    · dsimp
+      rw [PDFA.isProperFrom_iff]
+      simp_rw [cexZeroBranchAltPDFA_stringProbFrom_two]
+      rw [tsum_ite_eq]
+  have hPeq : cexZeroBranchPDFA.stringProb = cexZeroBranchAltPDFA.stringProb := by
+    funext x
+    rw [cexZeroBranchPDFA_stringProb_eval, cexZeroBranchAltPDFA_stringProb_eval]
+  have hpath1 : cexZeroBranchPDFA.pathProb [0] = 0 := by
     rw [PDFA.pathProb_eq_pathProbFrom]
     simp [cexZeroBranchPDFA]
-  have hP0 : cexZeroBranchPDFA.stringProb [0] = 0 := by
-    rw [PDFA.stringProb_eq_pathProb_mul_stopProb, hpath0, zero_mul]
-  have hstop_all : ∀ d : ℕ,
-      dfsStopEst cexZeroBranchPDFA.stringProb (PrefixTree.fullTree d) [0] = 0 := by
-    intro d
-    rw [dfsStopEst_eq_div, hP0, zero_div]
-  have htrue : cexZeroBranchPDFA.stopProb
+  have hpath2 : cexZeroBranchAltPDFA.pathProb [0] = 0 := by
+    rw [PDFA.pathProb_eq_pathProbFrom]
+    simp [cexZeroBranchAltPDFA]
+  have htrue1 : cexZeroBranchPDFA.stopProb
       (cexZeroBranchPDFA.mtr cexZeroBranchPDFA.start [0]) = 1 := rfl
-  refine ⟨hprop, hpath0, htrue, hstop_all, ?_⟩
-  intro ht
-  have ht0 : Tendsto
-      (fun d ↦ dfsStopEst cexZeroBranchPDFA.stringProb (PrefixTree.fullTree d) [0])
-      atTop (𝓝 0) := by
-    simp_rw [hstop_all]
-    exact tendsto_const_nhds
-  have heq := tendsto_nhds_unique ht0 ht
-  rw [htrue] at heq
+  have htrue2 : cexZeroBranchAltPDFA.stopProb
+      (cexZeroBranchAltPDFA.mtr cexZeroBranchAltPDFA.start [0]) = 0 := rfl
+  have hden0 : ∀ d : ℕ,
+      dfsPathProb cexZeroBranchPDFA.stringProb (PrefixTree.fullTree d) [0] = 0 := by
+    intro d
+    have hstep := dfsPathProb_append_singleton cexZeroBranchPDFA.stringProb
+      (PrefixTree.fullTree d) [] 0
+    simp only [List.nil_append, dfsPathProb_nil, one_mul] at hstep
+    have hw0 : repairedWeight cexZeroBranchPDFA.stringProb (PrefixTree.fullTree d) [] 0 = 0 := by
+      rw [repairedWeight_eq_sum]
+      refine Finset.sum_eq_zero fun y hy ↦ ?_
+      rw [Finset.mem_filter] at hy
+      rcases hy.2 with ⟨r, rfl⟩
+      rw [cexZeroBranchPDFA_stringProb_eval]
+      simp
+    rw [hstep, dfsTransEst_eq_normalize, hw0, mul_zero]
+  refine ⟨hprop1, hprop2, hPeq, hpath1, hpath2, htrue1, htrue2, hden0, ?_⟩
+  rintro est ⟨ht1, ht2⟩
+  rw [← hPeq, htrue2] at ht2
+  rw [htrue1] at ht1
+  have heq := tendsto_nhds_unique ht1 ht2
   norm_num at heq
 
 /-! ### Counterexample 4: Sharpness of Properness in Lemma 2 and Theorem 1 -/
 
-/-- A 1-state improper PDFA satisfying `∑ a, π(q, a) + π(q) = 1` with `π(q₀) = 0` and
-`π(q₀, a) = 1`, for which every finite string has probability `0`. -/
-def cexImproperPDFA : PDFA Unit Unit where
-  start := ()
-  tr _ _ := ()
-  transProb _ _ := 1
-  stopProb _ := 0
-  transProb_nonneg _ _ := zero_le_one
-  stopProb_nonneg _ := le_rfl
-  sum_prob _ := by simp
+/-- A 3-state improper PDFA satisfying `∑ a, π(q, a) + π(q) = 1` with `π(q₀) = 1/2`,
+`π(q₀, 0) = 1/4` transitioning to halting state `q₁` (`π(q₁) = 1`), and `π(q₀, 1) = 1/4`
+transitioning to a non-halting loop state `q₂` (`π(q₂) = 0`, `π(q₂, 0) = 1`). Every string
+has exact probability `P(λ) = 1/2`, `P([0]) = 1/4`, and `0` otherwise, so `∑' x, P(x) = 3/4 < 1`.
+-/
+noncomputable def cexImproperPDFA : PDFA (Fin 3) (Fin 2) where
+  start := 0
+  tr q a :=
+    match q, a with
+    | 0, 0 => 1
+    | 0, 1 => 2
+    | 1, _ => 1
+    | 2, _ => 2
+  transProb q a :=
+    match q, a with
+    | 0, 0 => 1 / 4
+    | 0, 1 => 1 / 4
+    | 1, _ => 0
+    | 2, 0 => 1
+    | 2, 1 => 0
+  stopProb q :=
+    match q with
+    | 0 => 1 / 2
+    | 1 => 1
+    | 2 => 0
+  transProb_nonneg q a := by
+    fin_cases q <;> fin_cases a <;> norm_num
+  stopProb_nonneg q := by
+    fin_cases q <;> norm_num
+  sum_prob q := by
+    fin_cases q <;> simp [Fin.sum_univ_two]; norm_num
+
+private theorem cexImproperPDFA_stringProbFrom_one (x : List (Fin 2)) :
+    cexImproperPDFA.stringProbFrom 1 x = if x = [] then 1 else 0 := by
+  cases x with
+  | nil => simp [PDFA.stringProbFrom_nil, cexImproperPDFA]
+  | cons a r =>
+    rw [PDFA.stringProbFrom_cons]
+    have htp : cexImproperPDFA.transProb 1 a = 0 := by fin_cases a <;> rfl
+    rw [htp, zero_mul]
+    simp
+
+private theorem cexImproperPDFA_stringProbFrom_two (x : List (Fin 2)) :
+    cexImproperPDFA.stringProbFrom 2 x = 0 := by
+  induction x with
+  | nil => simp [PDFA.stringProbFrom_nil, cexImproperPDFA]
+  | cons a r ih =>
+    rw [PDFA.stringProbFrom_cons]
+    have htr : cexImproperPDFA.tr 2 a = 2 := by fin_cases a <;> rfl
+    rw [htr, ih, mul_zero]
+
+private theorem cexImproperPDFA_stringProb_eval (x : List (Fin 2)) :
+    cexImproperPDFA.stringProb x =
+      if x = [] then (1 / 2 : ℝ) else if x = [0] then 1 / 4 else 0 := by
+  rw [PDFA.stringProb_eq_stringProbFrom]
+  change cexImproperPDFA.stringProbFrom 0 x = _
+  cases x with
+  | nil => simp [PDFA.stringProbFrom_nil, cexImproperPDFA]
+  | cons a r =>
+    match a with
+    | 0 =>
+      rw [PDFA.stringProbFrom_cons]
+      have htr : cexImproperPDFA.tr 0 0 = 1 := rfl
+      have htp : cexImproperPDFA.transProb 0 0 = 1 / 4 := rfl
+      rw [htr, htp, cexImproperPDFA_stringProbFrom_one]
+      cases r with
+      | nil => norm_num
+      | cons _ _ => simp
+    | 1 =>
+      rw [PDFA.stringProbFrom_cons]
+      have htr : cexImproperPDFA.tr 0 1 = 2 := rfl
+      rw [htr, cexImproperPDFA_stringProbFrom_two, mul_zero]
+      simp
 
 /-- **Sharpness of properness in Lemma 2 and Theorem 1** (`main.tex:86, 444, 466`): on the
-improper 1-state PDFA `cexImproperPDFA`, every finite string has probability `0`, so
-`dfsTransEst` is `0` for all `d` and fails to converge to the true transition probability `1`. -/
+3-state improper PDFA `cexImproperPDFA`, for every `d ≥ 1` Algorithm 5's normalization
+denominator `s = ∑ b, m(q₀, b) = 1/4` is strictly positive (zero division by zero), yet
+`dfsTransEst [] 0 = 1/2` for all `d ≥ 1`, failing to converge to both `prefixProb P [0] = 1/4`
+(Lemma 2) and `transProb 0 0 = 1/4` (Theorem 1). -/
 theorem lemma2_requires_proper_pdfa :
     ¬ cexImproperPDFA.IsProper ∧
-    (∀ d : ℕ, dfsTransEst cexImproperPDFA.stringProb (PrefixTree.fullTree d) [] () = 0) ∧
+    0 < prefixProb cexImproperPDFA.stringProb [0] ∧
+    prefixProb cexImproperPDFA.stringProb [0] = 1 / 4 ∧
+    (∀ d ≥ 1,
+      ∑ b : Fin 2, repairedWeight cexImproperPDFA.stringProb (PrefixTree.fullTree d) [] b =
+        1 / 4 ∧
+      dfsTransEst cexImproperPDFA.stringProb (PrefixTree.fullTree d) [] 0 = 1 / 2) ∧
     ¬ Tendsto
-        (fun d ↦ dfsTransEst cexImproperPDFA.stringProb (PrefixTree.fullTree d) [] ())
-        atTop (𝓝 (cexImproperPDFA.transProb cexImproperPDFA.start ())) := by
-  have hP0 : ∀ x : List Unit, cexImproperPDFA.stringProb x = 0 := by
-    intro x
-    rw [PDFA.stringProb_eq_pathProb_mul_stopProb]
-    simp [cexImproperPDFA]
+        (fun d ↦ dfsTransEst cexImproperPDFA.stringProb (PrefixTree.fullTree d) [] 0)
+        atTop (𝓝 (prefixProb cexImproperPDFA.stringProb [0])) ∧
+    ¬ Tendsto
+        (fun d ↦ dfsTransEst cexImproperPDFA.stringProb (PrefixTree.fullTree d) [] 0)
+        atTop (𝓝 (cexImproperPDFA.transProb cexImproperPDFA.start 0)) := by
+  let P := cexImproperPDFA.stringProb
+  let S : Finset (List (Fin 2)) := {[], [0]}
+  have hsupp : ∀ y, y ∉ S → P y = 0 := by
+    intro y hy
+    simp only [S, Finset.mem_insert, Finset.mem_singleton, not_or] at hy
+    rw [show P y = cexImproperPDFA.stringProb y from rfl, cexImproperPDFA_stringProb_eval]
+    simp [hy.1, hy.2]
   have hnotprop : ¬ cexImproperPDFA.IsProper := by
     rw [PDFA.isProper_iff]
     intro hp
-    simp_rw [hP0] at hp
-    simp at hp
-  have htr0 : ∀ d : ℕ,
-      dfsTransEst cexImproperPDFA.stringProb (PrefixTree.fullTree d) [] () = 0 := by
-    intro d
-    rw [dfsTransEst_eq_normalize]
-    have hw0 : repairedWeight cexImproperPDFA.stringProb (PrefixTree.fullTree d) [] () = 0 := by
-      rw [repairedWeight_eq_sum]
-      exact Finset.sum_eq_zero fun y _ ↦ hP0 y
-    rw [hw0, mul_zero]
-  refine ⟨hnotprop, htr0, ?_⟩
-  intro ht
-  have ht0 : Tendsto
-      (fun d ↦ dfsTransEst cexImproperPDFA.stringProb (PrefixTree.fullTree d) [] ())
-      atTop (𝓝 0) := by
-    simp_rw [htr0]
-    exact tendsto_const_nhds
-  have heq := tendsto_nhds_unique ht0 ht
-  have htrue : cexImproperPDFA.transProb cexImproperPDFA.start () = 1 := rfl
-  rw [htrue] at heq
-  norm_num at heq
+    have htsum : ∑' x : List (Fin 2), cexImproperPDFA.stringProb x = 3 / 4 := by
+      rw [tsum_eq_sum hsupp, Finset.sum_insert (by decide), Finset.sum_singleton]
+      change P [] + P [0] = 3 / 4
+      simp only [P, cexImproperPDFA_stringProb_eval]
+      norm_num
+    rw [htsum] at hp
+    norm_num at hp
+  have hpref0 : prefixProb P [0] = 1 / 4 := by
+    rw [prefixProb_eq_tsum]
+    have hsupp0 : ∀ w : List (Fin 2), w ∉ ({[]} : Finset (List (Fin 2))) → P ([0] ++ w) = 0 := by
+      intro w hw
+      rw [Finset.mem_singleton] at hw
+      change cexImproperPDFA.stringProb ([0] ++ w) = 0
+      rw [cexImproperPDFA_stringProb_eval]
+      simp [hw]
+    rw [tsum_eq_sum hsupp0, Finset.sum_singleton]
+    simp [P, cexImproperPDFA_stringProb_eval]
+  have hev : ∀ d ≥ 1,
+      ∑ b : Fin 2, repairedWeight P (PrefixTree.fullTree d) [] b = 1 / 4 ∧
+      dfsTransEst P (PrefixTree.fullTree d) [] 0 = 1 / 2 := by
+    intro d hd
+    let T := PrefixTree.fullTree (α := Fin 2) d
+    have hST : S ⊆ T.nodes := by
+      intro y hy
+      rw [PrefixTree.mem_fullTree_iff]
+      simp only [S, Finset.mem_insert, Finset.mem_singleton] at hy
+      rcases hy with rfl | rfl <;> simp; omega
+    have hw0 : repairedWeight P T [] 0 = 1 / 4 := by
+      rw [repairedWeight_eq_sum, sum_filter_of_support hsupp hST]
+      have hf : S.filter (fun y ↦ ([] ++ [0]) <+: y) = {[0]} := by decide
+      rw [hf, Finset.sum_singleton]
+      simp [P, cexImproperPDFA_stringProb_eval]
+    have hw1 : repairedWeight P T [] 1 = 0 := by
+      rw [repairedWeight_eq_sum, sum_filter_of_support hsupp hST]
+      have hf : S.filter (fun y ↦ ([] ++ [1]) <+: y) = ∅ := by decide
+      rw [hf, Finset.sum_empty]
+    have hsum_w : ∑ b : Fin 2, repairedWeight P T [] b = 1 / 4 := by
+      rw [Fin.sum_univ_two, hw0, hw1, add_zero]
+    have hPnil : P [] = 1 / 2 := by simp [P, cexImproperPDFA_stringProb_eval]
+    have htr0 : dfsTransEst P T [] 0 = 1 / 2 := by
+      rw [dfsTransEst_eq_normalize, dfsStopEst_eq_div, dfsPathProb_nil, div_one,
+        hPnil, hsum_w, hw0]
+      norm_num
+    exact ⟨hsum_w, htr0⟩
+  have ht_half : Tendsto (fun d ↦ dfsTransEst P (PrefixTree.fullTree d) [] 0) atTop (𝓝 (1 / 2)) :=
+    tendsto_const_nhds.congr' (Filter.eventually_atTop.2 ⟨1, fun d hd ↦ (hev d hd).2.symm⟩)
+  refine ⟨hnotprop, by rw [hpref0]; norm_num, hpref0, hev, ?_, ?_⟩
+  · intro ht
+    have heq := tendsto_nhds_unique ht_half ht
+    rw [hpref0] at heq
+    norm_num at heq
+  · intro ht
+    have heq := tendsto_nhds_unique ht_half ht
+    have htrue : cexImproperPDFA.transProb cexImproperPDFA.start 0 = 1 / 4 := rfl
+    rw [htrue] at heq
+    norm_num at heq
 
 /-! ### Counterexample 5: Literal Algorithm 6 (`s_min ← 0`, `score < s_min`) -/
 
@@ -761,5 +1185,72 @@ theorem literal_alg6_rejects_zero_error_merge :
     consistencyDist_self_eq_zero fig1PDFA.stringProb_nonneg
       (fig1PDFA.sum_stringProb_finset_le_one _) (PrefixTree.fullTree 1).nil_mem,
     not_literalAlg6Admits _ _ _ _ _⟩
+
+/-! ### Counterexample 6: Zero-Denominator Singularity in Equation (1) (`consistencyDist`) -/
+
+/-- Concrete witness of the `0 / 0 = 0` singularity in Equation (1) (`main.tex:268`,
+`consistencyDist`): on `cexLiteralLimitPDFA.stringProb` and `T = PrefixTree.fullTree 2`,
+the node `xb = [1]` has `P([1]) = 0` and `dfsStopEst P T [1] = 0`, while
+`dfsPathProb P T [1] = 1/2 > 0` and `dfsStopEst P T [0] = 1 > 0`. Mathlib's `0 / 0 = 0` forces
+`consistencyDist P T [0] [1] = 0` (making `Consistent P T 0 [0] [1]` hold vacuously), whereas
+`pathConsistencyDist P T [0] [1] = 1/2 > 0`. -/
+theorem consistencyDist_zero_stopEst_singularity :
+    let P := cexLiteralLimitPDFA.stringProb
+    let T := PrefixTree.fullTree (α := Fin 2) 2
+    P [1] = 0 ∧
+    0 < dfsPathProb P T [1] ∧
+    0 < dfsStopEst P T [0] ∧
+    Consistent P T 0 [0] [1] ∧
+    consistencyDist P T [0] [1] = 0 ∧
+    pathConsistencyDist P T [0] [1] = 1 / 2 := by
+  let P := cexLiteralLimitPDFA.stringProb
+  let T := PrefixTree.fullTree (α := Fin 2) 2
+  let S : Finset (List (Fin 2)) := {[0], [1, 1]}
+  have hsupp : ∀ y, y ∉ S → P y = 0 := by
+    intro y hy
+    simp only [S, Finset.mem_insert, Finset.mem_singleton, not_or] at hy
+    rw [show P y = cexLiteralLimitPDFA.stringProb y from rfl, cexLiteralLimitPDFA_stringProb_eval]
+    simp [hy.1, hy.2]
+  have hST : S ⊆ T.nodes := by
+    intro y hy
+    rw [PrefixTree.mem_fullTree_iff]
+    simp only [S, Finset.mem_insert, Finset.mem_singleton] at hy
+    rcases hy with rfl | rfl <;> decide
+  have hw0 : repairedWeight P T [] 0 = 1 / 2 := by
+    rw [repairedWeight_eq_sum, sum_filter_of_support hsupp hST]
+    have hf : S.filter (fun y ↦ ([] ++ [0]) <+: y) = {[0]} := by decide
+    rw [hf, Finset.sum_singleton]
+    simp [P, cexLiteralLimitPDFA_stringProb_eval]
+  have hw1 : repairedWeight P T [] 1 = 1 / 2 := by
+    rw [repairedWeight_eq_sum, sum_filter_of_support hsupp hST]
+    have hf : S.filter (fun y ↦ ([] ++ [1]) <+: y) = {[1, 1]} := by decide
+    rw [hf, Finset.sum_singleton]
+    simp [P, cexLiteralLimitPDFA_stringProb_eval]
+  have hPnil : P [] = 0 := by simp [P, cexLiteralLimitPDFA_stringProb_eval]
+  have hP0 : P [0] = 1 / 2 := by simp [P, cexLiteralLimitPDFA_stringProb_eval]
+  have hP1 : P [1] = 0 := by simp [P, cexLiteralLimitPDFA_stringProb_eval]
+  have hp0 : dfsPathProb P T [0] = 1 / 2 := by
+    have hstep := dfsPathProb_append_singleton P T [] 0
+    simp only [List.nil_append, dfsPathProb_nil, one_mul] at hstep
+    rw [hstep, dfsTransEst_eq_normalize, dfsStopEst_eq_div, dfsPathProb_nil, div_one, hPnil,
+      Fin.sum_univ_two, hw0, hw1]
+    norm_num
+  have hp1 : dfsPathProb P T [1] = 1 / 2 := by
+    have hstep := dfsPathProb_append_singleton P T [] 1
+    simp only [List.nil_append, dfsPathProb_nil, one_mul] at hstep
+    rw [hstep, dfsTransEst_eq_normalize, dfsStopEst_eq_div, dfsPathProb_nil, div_one, hPnil,
+      Fin.sum_univ_two, hw0, hw1]
+    norm_num
+  have hstop0 : dfsStopEst P T [0] = 1 := by
+    rw [dfsStopEst_eq_div, hp0, hP0]
+    norm_num
+  have hsing := consistencyDist_lt_pathConsistencyDist_of_zero_stopEst
+    (P := P) (T := T) (xr := [0]) (xb := [1]) hP1
+    (by rw [hp1]; norm_num) (by rw [hstop0]; norm_num)
+  have hpathDist : pathConsistencyDist P T [0] [1] = 1 / 2 := by
+    rw [pathConsistencyDist_eq, hp1, hstop0, hP1]
+    norm_num
+  refine ⟨hP1, by rw [hp1]; norm_num, by rw [hstop0]; norm_num, ?_, hsing.1, hpathDist⟩
+  rw [consistent_iff, hsing.1]
 
 end Papers.arxiv_2406_18328

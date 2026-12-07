@@ -999,10 +999,12 @@ theorem expectedLogRank_orcIndexLaw_le {N : ℕ} [NeZero N] (P : Kernel W W) [Is
     simpa using (integrable_mul_rnDensity_iff P Q w hac (g := fun _ ↦ (1 : ℝ))).mpr
       (integrable_const 1)
   have h1 : ∫ x, rnDensity P Q w x ∂Q = 1 := integral_rnDensity P Q w hac
-  have hklFun_int : Integrable (fun x ↦ klFun (rnDensity P Q w x)) Q :=
-    (InformationTheory.integrable_klFun_rnDeriv_iff hac).mpr hllr
-  have hKL_eq : pointwiseKL P Q w = ∫ x, klFun (rnDensity P Q w x) ∂Q :=
-    InformationTheory.toReal_klDiv_eq_integral_klFun hac
+  have hklFun_int : Integrable (fun x ↦ klFun (rnDensity P Q w x)) Q := by
+    simp only [rnDensity_def]
+    exact (InformationTheory.integrable_klFun_rnDeriv_iff hac).mpr hllr
+  have hKL_eq : pointwiseKL P Q w = ∫ x, klFun (rnDensity P Q w x) ∂Q := by
+    simp only [pointwiseKL_def, rnDensity_def]
+    exact InformationTheory.toReal_klDiv_eq_integral_klFun hac
   have hkl_int : Integrable
       (fun x ↦ rnDensity P Q w x * max (Real.log (rnDensity P Q w x)) 0) Q := by
     have hmeas : Measurable (fun x ↦ rnDensity P Q w x * max (Real.log (rnDensity P Q w x)) 0) :=

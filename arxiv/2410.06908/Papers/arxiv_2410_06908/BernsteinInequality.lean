@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ivan Gadjev, Parvan Parvanov, Rumen
    Uluchev, "Higher Order Approximation of Functions by Modified Goodman-Sharma Operators",
-   arXiv:2410.06908v1, https://arxiv.org/abs/2410.06908v1. Original paper copyright (c) 2024 the
+   arXiv:2410.06908v2, https://arxiv.org/abs/2410.06908v2. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -49,7 +49,7 @@ for $n \ge 2$ and $f \in C([0, 1])$, proved using standard Lean axioms.
 
 ## Source correspondence
 
-- `main.tex` (arXiv:2410.06908v1):
+- `main.tex` (arXiv:2410.06908v2):
   Section 4, Lemma 4.2 (Eq. (4.2)). In `main.tex` (line 860,
   Eq. (4.10)), the proof of Lemma 4.2 claims $b_n(x) \le 4.5\,n$ on $[0, 1]$ by bounding
   $h_1 \le n/2$, overlooking the factor of $2$ in $b_n(x) = 4(n-1) + 2 \sum \max(-B_{n,k}, 0)$.

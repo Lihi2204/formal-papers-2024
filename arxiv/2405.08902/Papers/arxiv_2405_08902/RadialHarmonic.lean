@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: David Kalaj, "Minimization of Dirichlet
    energy of j−degree mappings between annuli", arXiv:2405.08902,
-   https://arxiv.org/abs/2405.08902v1, DOI: https://doi.org/10.1016/j.na.2024.113671. Original
+   https://arxiv.org/abs/2405.08902v2, DOI: https://doi.org/10.1016/j.na.2024.113671. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ $F = G^{-1}$, the
 critical squeezing-harmonic mapping $g^\diamond$, its global $C^1$ regularity
 and vanishing Jacobian on the squeezing annulus, and the Figure 1 numerical benchmarks from David
 Kalaj, *Minimization of Dirichlet energy of $j$-degree mappings between annuli*
-(`arXiv:2405.08902v1`, Section 2 and Section 4.1).
+(`arXiv:2405.08902v2`, Section 2 and Section 4.1).
 
 ## Main declarations
 
@@ -72,7 +72,7 @@ Kalaj, *Minimization of Dirichlet energy of $j$-degree mappings between annuli*
 
 ## Source correspondence
 
-Corresponds to `arXiv:2405.08902v1` (`DegreeJEnergy.tex`), Sections 2 and 4.1:
+Corresponds to `arXiv:2405.08902v2` (`DegreeJEnergy.tex`), Sections 2 and 4.1:
 
 * `\label{pm}`,
   `\label{kina}`: `Papers.arxiv_2405_08902.stationaryConst`,
@@ -94,7 +94,7 @@ Corresponds to `arXiv:2405.08902v1` (`DegreeJEnergy.tex`), Sections 2 and 4.1:
 
 ## Formalization Notes
 
-* Section 4.1, `\label{kina}` (`arXiv:2405.08902v1`, line 442): writes
+* Section 4.1, `\label{kina}` (`arXiv:2405.08902v2`, line 442): writes
   $F(\tau) = r \exp(\int_1^\tau (s^2 + c_1)^{-1/2}\,ds)$, both omitting the factor $j^2$
   multiplying $s^2$ inside the square root and inserting an extraneous leading factor $r$ (since
   $F(1) = 1$, whereas the RHS evaluates to $r > 1$ at $\tau = 1$). Disproved at
@@ -628,7 +628,7 @@ theorem stationaryInverseProfile_eq_exp_integral {j : ℕ} {r R τ : ℝ}
   rw [hlog, Real.exp_log (zero_lt_one.trans_le ht.1), ← hGt,
     stationaryInverseProfile_stationaryRadialProfile hj hr hR hnb ht]
 
-/-- Disproof of the literal `\label{kina}` display from Section 4.1 of `arXiv:2405.08902v1`
+/-- Disproof of the literal `\label{kina}` display from Section 4.1 of `arXiv:2405.08902v2`
 ($F(\tau) = r \exp(\int_1^\tau (s^2 + c_1)^{-1/2}\,ds)$): at $j = 2, r = 2, R = 17 / 8, \tau = 1$,
 the RHS evaluates to $2$ while `stationaryInverseProfile 2 2 (17 / 8) 1 = 1`. -/
 theorem stationaryInverseProfile_ne_paper_kina :

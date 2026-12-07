@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hongyu Li, Bruno Clerckx, "Non-Reciprocal
    Beyond Diagonal RIS: Multiport Network Models and Performance Benefits in Full-Duplex
-   Systems", arXiv:2411.04370 (v1), https://arxiv.org/abs/2411.04370v1. Original paper copyright
+   Systems", arXiv:2411.04370 (v2), https://arxiv.org/abs/2411.04370v2. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,11 +16,11 @@ public import Papers.arxiv_2411_04370.ChannelReduction
 import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
-# Channel-Strength Bounds, Alignment Conditions, and Reciprocal Design (`arXiv:2411.04370v1`)
+# Channel-Strength Bounds, Alignment Conditions, and Reciprocal Design (`arXiv:2411.04370v2`)
 
 This module formalizes Sections IV.B and IV.C of Hongyu Li and Bruno Clerckx,
 *Non-Reciprocal Beyond Diagonal RIS: Multiport Network Models and Performance Benefits in
-Full-Duplex Systems* (`arXiv:2411.04370v1`):
+Full-Duplex Systems* (`arXiv:2411.04370v2`):
 
 1. **Section IV.B Upper Bounds** (Eqs. (30), (32), (34), (36)):
    `strengthSS_D_le_maxStrengthSS_D`, `strengthSS_U_le_maxStrengthSS_U`,

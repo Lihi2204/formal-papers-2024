@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Ondrej Maxian, Aleksandar Donev, "A
    simulation platform for slender, semiflexible, and inextensible fibers with Brownian
    hydrodynamics and steric repulsion", arXiv:2408.15913 (v2; initial submission v1),
-   https://arxiv.org/abs/2408.15913v2.
+   https://arxiv.org/abs/2408.15913v3.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 This module constructs and verifies the exact spectral collocation integration matrix
 $\boldsymbol{\mathcal{X}}$ and differentiation matrix $\mathbf{D}_{N_x}$ of Section 2.2 in
-Maxian and Donev (`arXiv:2408.15913v2`), proving their polynomial exactness, invertibility on
+Maxian and Donev (`arXiv:2408.15913v3`), proving their polynomial exactness, invertibility on
 arbitrary injective (in particular Type-1 Chebyshev) grids, differentiation–integration
 compatibility, nullspace characterizations, discrete bending-force translation invariance, and
 exact continuum–discrete Euler–Bernoulli bending energy equivalence on polynomial centerlines.
@@ -58,7 +58,7 @@ exact continuum–discrete Euler–Bernoulli bending energy equivalence on polyn
 
 ## Source correspondence
 
-Corresponds to `NonLocalHydroTemporal.tex` (`arXiv:2408.15913v2`),
+Corresponds to `NonLocalHydroTemporal.tex` (`arXiv:2408.15913v3`),
 Section 2.2 (`\label{sec:SpatDisc}`, Eq. `\eqref{eq:Xmap}`, lines 297--302; Eq. `\eqref{eq:Edisc}`,
 lines 318--338).
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nicholas P. Nurre, Saeid Tafazzol, Ehsan
    Taheri, "Expanding the Class of Quadratic Control-Lyapunov Functions for Low-Thrust
-   Trajectory Optimization", arXiv:2408.14412 (v1), https://arxiv.org/abs/2408.14412v1. Original
+   Trajectory Optimization", arXiv:2408.14412 (v2), https://arxiv.org/abs/2408.14412v2. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -42,7 +42,7 @@ the ascending-node quadrant check and short-way-round angular error), the five b
 error vectors $\bm{w}_{\mathrm{A}}, \dots, \bm{w}_{\mathrm{E}}$, and the exact time derivatives of
 $\bm{h}$ and $\bm{e}$ along powered and unperturbed trajectories from Nicholas P. Nurre, Saeid
 Tafazzol, and Ehsan Taheri, *Expanding the Class of Quadratic Control-Lyapunov Functions for
-Low-Thrust Trajectory Optimization* (`arXiv:2408.14412v1`).
+Low-Thrust Trajectory Optimization* (`arXiv:2408.14412v2`).
 
 ## Main declarations
 

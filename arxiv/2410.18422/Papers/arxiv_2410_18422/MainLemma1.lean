@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Emily Casey, "Quantitative control on the
-   Carleson $\varepsilon$-function determines regularity", arXiv:2410.18422 (v1),
-   https://arxiv.org/abs/2410.18422v1. Original paper copyright (c) 2024 the author(s), licensed
+   Carleson $\varepsilon$-function determines regularity", arXiv:2410.18422 (v2),
+   https://arxiv.org/abs/2410.18422v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -26,7 +26,7 @@ import Papers.arxiv_2410_18422.UnitDiskWitness
 The Triangle Lemma, binary line-address counting lemma, Iterated Triangle Lemma, Dyadic Scales
 Theorem, and Main Lemma 1 (directed Hausdorff excess from good approximating lines to
 $\partial\Omega \cap B(x_0, r)$) from Section 3 of Emily Casey, *"Quantitative control on the
-Carleson $\varepsilon$-function determines regularity"*, `arXiv:2410.18422v1`.
+Carleson $\varepsilon$-function determines regularity"*, `arXiv:2410.18422v2`.
 
 ## Main declarations
 - `triangle_lemma`, `triangle_lemma_literal_subscript_counterexample`.
@@ -49,7 +49,7 @@ Carleson $\varepsilon$-function determines regularity"*, `arXiv:2410.18422v1`.
 
 ## Formalization Notes
 - In Lemma 6 (`\label{LEM: Triangle Lemma}`, line 1258 of
-  `main.tex`, `arXiv:2410.18422v1`), the third displayed inequality
+  `main.tex`, `arXiv:2410.18422v2`), the third displayed inequality
   prints $L_{k+1}^j$ instead of $L_k^j$, whereas the preceding display (line 1249) and the proof
   (lines 1383–1411) use $L_k^j$. `triangle_lemma` formalizes the corrected statement with $L_k^j$,
   and `triangle_lemma_literal_subscript_counterexample` proves that the literal $L_{k+1}^j$

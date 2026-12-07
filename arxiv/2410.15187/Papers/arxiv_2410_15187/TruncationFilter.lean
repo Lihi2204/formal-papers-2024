@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dhrubajyoti Ghosh, Tucker McElroy,
    Soumendra Lahiri, "Polyspectral Mean Estimation of General Nonlinear Processes",
-   arXiv:2410.15187 (v1, arXiv:2410.15187v1), https://arxiv.org/abs/2410.15187. Original paper
+   arXiv:2410.15187 (v1, arXiv:2410.15187v2), https://arxiv.org/abs/2410.15187. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -12,7 +12,7 @@ module
 public import Papers.arxiv_2410_15187.CrossOrderExpansion
 
 /-!
-# Pure-Filter Block DFT Sum Bounds and Product-Mean Cumulant Expansion (`arXiv:2410.15187v1`)
+# Pure-Filter Block DFT Sum Bounds and Product-Mean Cumulant Expansion (`arXiv:2410.15187v2`)
 
 Implements the pure-filter block DFT sum bounds and mixed-process product-mean cumulant expansion
 used to control the truncation variance in Section 4 (`\label{thm:lin-test}`) under standard Lean

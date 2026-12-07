@@ -19,8 +19,8 @@ import Mathlib.Topology.MetricSpace.Bounded
 /-!
 # Internally Connected Partition Property of Euclidean Spaces
 
-Formalization of the internally connected partition property (`\ref{sec:continuous_connected}`) and
-Appendix B (`\ref{sec:euclidean}`, `\ref{prp:euclidean}`) of Ery Arias-Castro and Elizabeth Coda,
+Formalization of the internally connected partition property (Section 4.1) and
+Appendix B (Proposition 5) of Ery Arias-Castro and Elizabeth Coda,
 *An Axiomatic Definition of Hierarchical Clustering* (`arXiv:2407.03574v1`):
 
 - `HasInternallyConnectedPartitionProperty`: existence at every scale $r > 0$ of a locally finite
@@ -53,7 +53,7 @@ Appendix B (`\ref{sec:euclidean}`, `\ref{prp:euclidean}`) of Ery Arias-Castro an
 - `Papers.arxiv_2407_03574.hasInternallyConnectedPartitionProperty_euclideanSpace`
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_03574
 
@@ -63,35 +63,36 @@ open Function
 
 section PartitionProperty
 
+universe u
+
 /-- A metric space $\Omega$ has the internally connected partition property if it is connected and
 for every $r > 0$ there exists a locally finite partition $\{A_i\}$ of $\Omega$ having the
 internally connected property such that each cell $A_i$ is connected with connected interior,
 satisfies $A_i \subseteq \overline{\mathrm{int}(A_i)}$, and is bounded with diameter at most
 $r$. -/
-def HasInternallyConnectedPartitionProperty (Ω : Type*) [MetricSpace Ω] : Prop :=
+def HasInternallyConnectedPartitionProperty (Ω : Type u) [MetricSpace Ω] : Prop :=
   ConnectedSpace Ω ∧
-    ∀ r > (0 : ℝ), ∃ (ι : Type) (A : ι → Set Ω),
+    ∀ r > (0 : ℝ), ∃ (ι : Type u) (A : ι → Set Ω),
       Pairwise (Disjoint on A) ∧ (⋃ i, A i) = Set.univ ∧ LocallyFinite A ∧
       HasInternallyConnectedProperty (Set.range A) ∧
       (∀ i, IsConnected (A i)) ∧ (∀ i, IsConnected (interior (A i))) ∧
       (∀ i, A i ⊆ closure (interior (A i))) ∧
       (∀ i, Bornology.IsBounded (A i) ∧ Metric.diam (A i) ≤ r)
 
-lemma hasInternallyConnectedPartitionProperty_def (Ω : Type*) [MetricSpace Ω] :
+lemma hasInternallyConnectedPartitionProperty_def (Ω : Type u) [MetricSpace Ω] :
     HasInternallyConnectedPartitionProperty Ω =
       (ConnectedSpace Ω ∧
-        ∀ r > (0 : ℝ), ∃ (ι : Type) (A : ι → Set Ω),
+        ∀ r > (0 : ℝ), ∃ (ι : Type u) (A : ι → Set Ω),
           Pairwise (Disjoint on A) ∧ (⋃ i, A i) = Set.univ ∧ LocallyFinite A ∧
           HasInternallyConnectedProperty (Set.range A) ∧
           (∀ i, IsConnected (A i)) ∧ (∀ i, IsConnected (interior (A i))) ∧
           (∀ i, A i ⊆ closure (interior (A i))) ∧
-          (∀ i, Bornology.IsBounded (A i) ∧ Metric.diam (A i) ≤ r)) := rfl
+          (∀ i, Bornology.IsBounded (A i) ∧ Metric.diam (A i) ≤ r)) := by rfl
 
-@[simp, grind =]
-lemma hasInternallyConnectedPartitionProperty_iff {Ω : Type*} [MetricSpace Ω] :
+lemma hasInternallyConnectedPartitionProperty_iff {Ω : Type u} [MetricSpace Ω] :
     HasInternallyConnectedPartitionProperty Ω ↔
       ConnectedSpace Ω ∧
-        ∀ r > (0 : ℝ), ∃ (ι : Type) (A : ι → Set Ω),
+        ∀ r > (0 : ℝ), ∃ (ι : Type u) (A : ι → Set Ω),
           Pairwise (Disjoint on A) ∧ (⋃ i, A i) = Set.univ ∧ LocallyFinite A ∧
           HasInternallyConnectedProperty (Set.range A) ∧
           (∀ i, IsConnected (A i)) ∧ (∀ i, IsConnected (interior (A i))) ∧
@@ -115,7 +116,8 @@ noncomputable def shiftGridOrigin : (d : ℕ) → (Fin d → ℤ) → (Fin d →
       Fin.lastCases (kd : ℝ) fun j =>
         if Even kd then shiftGridOrigin d k' j else shiftGridOrigin d k' j - 1 / 2 ^ d
 
-@[simp] lemma shiftGridOrigin_zero (k : Fin 0 → ℤ) (i : Fin 0) : shiftGridOrigin 0 k i = 0 := rfl
+@[simp] lemma shiftGridOrigin_zero (k : Fin 0 → ℤ) (i : Fin 0) :
+    shiftGridOrigin 0 k i = 0 := by rfl
 
 @[simp] lemma shiftGridOrigin_succ_last (d : ℕ) (k : Fin (d + 1) → ℤ) :
     shiftGridOrigin (d + 1) k (Fin.last d) = (k (Fin.last d) : ℝ) := by simp [shiftGridOrigin]
@@ -131,7 +133,8 @@ def shiftGridCell (d : ℕ) (k : Fin d → ℤ) : Set (EuclideanSpace ℝ (Fin d
   {x | ∀ i, shiftGridOrigin d k i ≤ x i ∧ x i < shiftGridOrigin d k i + 1}
 
 lemma shiftGridCell_def (d : ℕ) (k : Fin d → ℤ) :
-    shiftGridCell d k = {x | ∀ i, shiftGridOrigin d k i ≤ x i ∧ x i < shiftGridOrigin d k i + 1} :=
+    shiftGridCell d k =
+      {x | ∀ i, shiftGridOrigin d k i ≤ x i ∧ x i < shiftGridOrigin d k i + 1} := by
   rfl
 
 @[simp, grind =] lemma mem_shiftGridCell {d : ℕ} {k : Fin d → ℤ} {x : EuclideanSpace ℝ (Fin d)} :
@@ -526,7 +529,9 @@ private lemma areNeighbors_shiftGridCell_same_last {d : ℕ}
       exact ⟨x, (hmem_iff x).mpr ⟨hπx.symm ▸ hu, by simp [x]⟩, hπx⟩
     rw [← himg]; exact hconn.image π hπ_cont.continuousOn
   have hint₀ : IsConnected (interior (closure A₀ ∪ closure B₀)) :=
-    ih A₀ ⟨Fin.init k, rfl⟩ B₀ ⟨Fin.init k', rfl⟩ hproj_conn
+    areNeighbors_iff.mp
+      (hasInternallyConnectedProperty_iff.mp ih A₀ ⟨Fin.init k, rfl⟩ B₀ ⟨Fin.init k', rfl⟩
+        hproj_conn)
   have hint_eq :
       interior (closure (shiftGridCell (d + 1) k) ∪ closure (shiftGridCell (d + 1) k')) =
         {x | π x ∈ interior (closure A₀ ∪ closure B₀) ∧
@@ -765,12 +770,15 @@ private lemma areNeighbors_shiftGridCell_succ_last {d : ℕ} {k k' : Fin (d + 1)
 /-- The shifted brick-wall grid has the internally connected property in every dimension. -/
 theorem hasInternallyConnectedProperty_shiftGridCell (d : ℕ) :
     HasInternallyConnectedProperty (Set.range (shiftGridCell d)) := by
+  rw [hasInternallyConnectedProperty_iff]
   induction d with
   | zero =>
       rintro _ ⟨k, rfl⟩ _ ⟨k', rfl⟩ _; rw [Subsingleton.elim k k']
       exact areNeighbors_self_of_isConnected_interior
         (isConnected_interior_shiftGridCell 0 k') (shiftGridCell_subset_closure_interior 0 k')
   | succ d ih =>
+      have ih' : HasInternallyConnectedProperty (Set.range (shiftGridCell d)) :=
+        hasInternallyConnectedProperty_iff.mpr ih
       rintro _ ⟨k, rfl⟩ _ ⟨k', rfl⟩ hconn
       rcases nonempty_closure_inter_of_isConnected_union
           (isConnected_shiftGridCell (d + 1) k).nonempty
@@ -784,13 +792,14 @@ theorem hasInternallyConnectedProperty_shiftGridCell (d : ℕ) :
         exact_mod_cast hlast_k'.1.trans hlast_k.2
       rcases (by omega : k (Fin.last d) = k' (Fin.last d) ∨ k' (Fin.last d) = k (Fin.last d) + 1 ∨
           k (Fin.last d) = k' (Fin.last d) + 1) with hlast | hk' | hk
-      · exact areNeighbors_shiftGridCell_same_last ih hlast hconn
+      · exact areNeighbors_shiftGridCell_same_last ih' hlast hconn
       · exact areNeighbors_shiftGridCell_succ_last hk' hconn
       · exact (areNeighbors_shiftGridCell_succ_last hk (by simpa [Set.union_comm] using hconn)).symm
 
 /-- Every Euclidean space $\mathbb{R}^d$ has the internally connected partition property. -/
 theorem hasInternallyConnectedPartitionProperty_euclideanSpace (d : ℕ) :
     HasInternallyConnectedPartitionProperty (EuclideanSpace ℝ (Fin d)) := by
+  rw [hasInternallyConnectedPartitionProperty_iff]
   refine ⟨inferInstance, fun r hr => ?_⟩
   let s : ℝ := r / (2 * Real.sqrt ((d : ℝ) + 1))
   have hs : 0 < s := div_pos hr (by positivity)
@@ -804,12 +813,14 @@ theorem hasInternallyConnectedPartitionProperty_euclideanSpace (d : ℕ) :
   · intro x; rcases locallyFinite_shiftGridCell d (φ.symm x) with ⟨U, hU, hfin⟩
     refine ⟨φ '' U, by simpa using φ.isOpenMap.image_mem_nhds hU, hfin.subset ?_⟩
     rintro k ⟨y, ⟨z, hzk, rfl⟩, w, hwU, hzw⟩; rw [← φ.injective hzw] at hzk; exact ⟨w, hzk, hwU⟩
-  · rintro _ ⟨k, rfl⟩ _ ⟨k', rfl⟩ hconn
+  · rw [hasInternallyConnectedProperty_iff]
+    rintro _ ⟨k, rfl⟩ _ ⟨k', rfl⟩ hconn
     have hconn' : IsConnected (closure (shiftGridCell d k) ∪ closure (shiftGridCell d k')) := by
       have himg : φ '' (closure (shiftGridCell d k) ∪ closure (shiftGridCell d k')) =
           closure (A k) ∪ closure (A k') := by simp [A, Set.image_union, Homeomorph.image_closure]
       rw [← himg] at hconn; exact φ.isConnected_image.mp hconn
-    have hnb := hasInternallyConnectedProperty_shiftGridCell d _ ⟨k, rfl⟩ _ ⟨k', rfl⟩ hconn'
+    have hnb := hasInternallyConnectedProperty_iff.mp
+      (hasInternallyConnectedProperty_shiftGridCell d) _ ⟨k, rfl⟩ _ ⟨k', rfl⟩ hconn'
     rw [areNeighbors_def] at hnb ⊢
     have himg : φ '' interior (closure (shiftGridCell d k) ∪ closure (shiftGridCell d k')) =
         interior (closure (A k) ∪ closure (A k')) := by

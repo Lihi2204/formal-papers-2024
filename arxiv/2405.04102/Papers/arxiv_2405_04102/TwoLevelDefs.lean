@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Isaac Grosof, Yige Hong, Mor
    Harchol-Balter, "Analysis of Markovian Arrivals and Service with Applications to Intermittent
-   Overload", arXiv:2405.04102 (v1), https://arxiv.org/abs/2405.04102. Original paper copyright
+   Overload", arXiv:2405.04102 (v4), https://arxiv.org/abs/2405.04102. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2405_04102.Defs
 # Two-Level Arrival Queue, Relative Arrivals, and Drift Lemmas
 
 This module formalizes the two-level Markov-modulated arrival queue with exponential service
-from Section 3 (`main.tex:325-584`, Subsections 3.1–3.5) of `arXiv:2405.04102v1`:
+from Section 3 (`main.tex:325-584`, Subsections 3.1–3.5) of `arXiv:2405.04102v4`:
 
 1. **Two-level arrival model** (`highPhase`, `lowPhase`, `oppPhase`, `TwoLevelQueue`):
    phases $H, L$ on `Fin 2`, arrival rates $\lambda_H \ge \lambda_L \ge 0$ ($\lambda_H > 0$),
@@ -54,11 +54,11 @@ All declarations in this module hold under standard Lean axioms.
 
 ## Source correspondence
 
-* `arXiv:2405.04102v1`, Section 3.1: Eq. (1) (`main.tex:352-355`),
+* `arXiv:2405.04102v4`, Section 3.1: Eq. (1) (`main.tex:352-355`),
   Eqs. (2)–(3) (`main.tex:363-380`).
-* `arXiv:2405.04102v1`, Section 3.3: Definition 3.1 (`main.tex:428-435`),
+* `arXiv:2405.04102v4`, Section 3.3: Definition 3.1 (`main.tex:428-435`),
   Eqs. (5)–(6) (`main.tex:447-461`).
-* `arXiv:2405.04102v1`, Sections 3.4–3.5: Definition 3.2 (`main.tex:474-478`),
+* `arXiv:2405.04102v4`, Sections 3.4–3.5: Definition 3.2 (`main.tex:474-478`),
   Lemma 3.2 (`main.tex:504-518`), Lemma 3.3 (`main.tex:521-584`).
 
 ## Formalization Notes

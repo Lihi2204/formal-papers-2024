@@ -27,7 +27,7 @@ import TauCeti.Analysis.Matrix.Sqrt
 # Laplace Prior Mixture Formulas, Log Posterior Mixing Density, Gradient, and Hessian
 
 This module formalizes Section 3.1 (Equations `(16)`--`(18)`) and Appendix C.1 (Equations
-`(32)`--`(33)` and the Hessian formula) of Flock, Dong, Uribe, and Zahm (`arXiv:2408.16594v7`)
+`(32)`--`(33)` and the Hessian formula) of Flock, Dong, Uribe, and Zahm (`arXiv:2408.16594v1`)
 under standard Lean axioms:
 
 1. **Product-form Laplace prior and exponential mixing density (`Section 3.1`)**:

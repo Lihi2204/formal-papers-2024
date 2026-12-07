@@ -40,9 +40,9 @@ solvable Lie group $\mathrm{Sol} = (\mathbb{R}^3, e^{2z}\,dx^2 + e^{-2z}\,dy^2 +
 
 ## Source correspondence
 
-* `\label{sec-preliminaries}` (`main.tex`, Section 2):
-  - `\label{isometries-SOL}`: `xTransIsom`, `yTransIsom`, `zDilatIsom`.
-  - `\label{isometries-bis-SOL}`: `xReflIsom`, `yReflIsom`, `xyNegIsom`, `xyNegSwapIsom`.
+* Section 2 (`main.tex:153`):
+  - Eq. (2.1): `xTransIsom`, `yTransIsom`, `zDilatIsom`.
+  - Eq. (2.2): `xReflIsom`, `yReflIsom`, `xyNegIsom`, `xyNegSwapIsom`.
   - Global orthonormal frame (`main.tex`, lines 188--191): `e1`, `e2`, `e3`,
     `orthonormal_solFrame`, `frameOrthonormalBasis`.
 
@@ -52,7 +52,7 @@ solvable Lie group $\mathrm{Sol} = (\mathbb{R}^3, e^{2z}\,dx^2 + e^{-2z}\,dy^2 +
   $(x, y, z) \cdot (x', y', z') = (e^z x' + x,\, e^{-z} y' + y,\, z' + z)$, switching the signs
   in the horizontal exponential factors relative to $g_{\mathrm{Sol}} = e^{2z}\,dx^2 + e^{-2z}\,dy^2
   + dz^2$. Left multiplication by $(0, 0, 1)$ in that display sends $(x', y', z') \mapsto
-  (e x', e^{-1} y', z' + 1)$ and scales $e^{2z}\,dx^2$ by $e^4$, whereas `\label{isometries-SOL}`
+  (e x', e^{-1} y', z' + 1)$ and scales $e^{2z}\,dx^2$ by $e^4$, whereas Eq. (2.1)
   (line 174) states the true left-translation isometry $(x, y, z) \mapsto (e^{-c} x, e^c y, z + c)$.
   This is witnessed by `switchedLeftMul` and `not_inner_mfderiv_switchedLeftMul`.
 -/

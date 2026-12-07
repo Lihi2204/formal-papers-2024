@@ -79,6 +79,7 @@ theorem poissonRateOne_def (y : MonotoneCadlagHalfLine) :
     poissonRateOne y =
       ⨅ (ydot : ℝ → ℝ) (_ : HasLocallyIntegrableDeriv y ydot),
         ∫⁻ r in Set.Ioi (0 : ℝ), ENNReal.ofReal (poissonEntropy (ydot r)) := by
+  let _ := y.toSkorokhod
   rw [poissonRateOne]
 
 /-- Additive decomposition $\mathcal{I}(y) = \sum_{\alpha} \mathcal{I}_1(y_\alpha)$ of the
@@ -155,6 +156,7 @@ theorem poissonPartitionCost_def (y : MonotoneCadlagHalfLine) (n : ℕ) (t : Fin
         (((t k.succ : ℝ) - (t k.castSucc : ℝ)) *
           poissonEntropy ((y (t k.succ) - y (t k.castSucc)) /
             ((t k.succ : ℝ) - (t k.castSucc : ℝ)))) := by
+  let _ := y.toSkorokhod
   rw [poissonPartitionCost]
 
 private lemma measurable_poissonEntropy : Measurable poissonEntropy := by

@@ -18,7 +18,7 @@ public import Papers.arxiv_2412_01484.Substitution
 # Countermodels for the $\downarrow_{\bm{x}}(\dots)[\bm{j}_2/\bm{x}]$ Interpolation Rules
 
 Two-world countermodels refuting the four interpolation clauses using
-$\downarrow_{\bm{x}}(\dots)[\bm{j}_2/\bm{x}]$ in `\label{thm::Interpolation}` (Section 5 of
+$\downarrow_{\bm{x}}(\dots)[\bm{j}_2/\bm{x}]$ in Theorem 10 (`main.tex:811`, Section 5 of
 Indrzejczak and Zawidzki, `arXiv:2412.01484v1`): $(\texttt{L}{\imath^t_2}')$,
 $(\texttt{R}{\imath^t_2}')$, $(\texttt{L}\neg{@\imath}^t)$, and $(\texttt{R}\neg{@\imath}^t)$.
 
@@ -32,7 +32,7 @@ $(\texttt{R}{\imath^t_2}')$, $(\texttt{L}\neg{@\imath}^t)$, and $(\texttt{R}\neg
 - `Papers.arxiv_2412_01484.not_valid_rNegAtIota_claimedInterp`:
   refutes $(\texttt{R}\neg{@\imath}^t)$.
 
-## Source correspondence & errata
+## Source correspondence
 
 - `main.tex` lines 862, 865, 874, 876, and 918–929.
 - Replacing the fresh nominal $\bm{j}_2$ with $\bm{x}$ bound by $\downarrow_{\bm{x}}$ binds

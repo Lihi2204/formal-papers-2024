@@ -28,7 +28,7 @@ This module continues `Papers/arxiv_2409_08734/PointwiseCore.lean`, formalizing 
 standard axioms the iterative pointwise properties, conjugation symmetry, half-plane Hermitian
 extension, unit-phase gauge invariance, and degree-5 critical polynomial characterization of
 Wolf, Kindermann, Resmerita, and Vese, *Applications of multiscale hierarchical decomposition to
-blind deconvolution* (`arXiv:2409.08734v1`, Section 3).
+blind deconvolution* (`arXiv:2409.08734v5`, Section 3).
 
 ## Main declarations
 
@@ -58,15 +58,15 @@ blind deconvolution* (`arXiv:2409.08734v1`, Section 3).
 
 ## Formalization Notes
 
-* In Lemma 3.7(ii) (`arXiv:2409.08734v1`, Section 3, p. 10), the statement writes
+* In Lemma 3.7(ii) (`arXiv:2409.08734v5`, Section 3, p. 10), the statement writes
   $\mathrm{sgn}(\hat u_{n+1}) = \mathrm{sgn}(\hat f)$ (while its proof checks
   $\mathrm{sgn}(\hat U_n(x)) = \mathrm{sgn}(\hat f(x))$). Whenever $0 < |z| \le \sqrt{a_0 b_0}$,
   the optimal increment vanishes so $\mathrm{sgn}(p_n^*) = 0 \ne \mathrm{sgn}(z)$; see
   `burgerScherzerU_sgn_counterexample` in `PointwiseCore.lean`.
-* In eq. (3.13) (`arXiv:2409.08734v1`, Section 3, p. 9), $\lambda_{n+1}\Delta^s$ is printed in
+* In eq. (3.13) (`arXiv:2409.08734v5`, Section 3, p. 9), $\lambda_{n+1}\Delta^s$ is printed in
   place of $a_{n+1} = \lambda_{n+1}\Delta^r$; see `repairedNextU_eq_pOptimal_add` and
   `printedNextU_counterexample`.
-* In eqs. (3.14)–(3.15) (`arXiv:2409.08734v1`, Section 3, p. 10), $a_n$ appears in the cubic and
+* In eqs. (3.14)–(3.15) (`arXiv:2409.08734v5`, Section 3, p. 10), $a_n$ appears in the cubic and
   quadratic $(q + q_n)$ terms where $a_{n+1}$ is required; see
   `firstOrderOpt_iff_repairedQuintic_eq_zero` and `printedQuintic_counterexample`.
 -/

@@ -315,7 +315,7 @@ private def CompressedBlockRun.refl {L : Type u} {Γ : Type v} {P : Type w} {d :
 private def CompressedBlockRun.single {L : Type u} {Γ : Type v} {P : Type w} {d : ℕ}
     [DecidableEq L] [Fintype Γ] [DecidableEq Γ] [Fintype P]
     {A : ThresholdAutomaton L Γ P} {D : ThresholdDomain P d}
-    (hsep : D.UnitSeparated A.resilience) (hunit : A.UnitUpdates)
+    (hnonempty : D.IntervalsNonempty A.resilience) (hunit : A.UnitUpdates)
     {σ₁ σ₂ : Config L Γ P} {r : Rule L Γ P} (htr : (counterSystem A).Tr σ₁ r σ₂) :
     CompressedBlockRun A D σ₁ σ₂ where
   p := σ₁.p
@@ -358,7 +358,7 @@ private def CompressedBlockRun.single {L : Type u} {Γ : Type v} {P : Type w} {d
     have hi0 : i = 0 := by simp at hi; omega
     subst hi0
     obtain ⟨hadm, hrmem, _, _, _, hsh⟩ := counterSystem_tr_iff.mp htr
-    exact concrete_to_abs_sharedStep hsep hunit hadm hrmem hsh
+    exact concrete_to_abs_sharedStep hnonempty hunit hadm hrmem hsh
   const_if_gt_one := fun i hi hc => by
     have hi0 : i = 0 := by simp at hi; omega
     subst hi0; simp at hc
@@ -636,7 +636,7 @@ private lemma mtr_monotone_balance {L : Type u} {Γ : Type v} {P : Type w}
 private lemma compress_const_segment {L : Type u} {Γ : Type v} {P : Type w} {d : ℕ}
     [Finite L] [DecidableEq L] [Fintype Γ] [DecidableEq Γ] [Fintype P]
     {A : ThresholdAutomaton L Γ P} {D : ThresholdDomain P d}
-    (hcov : D.CoversTA A) (hsep : D.UnitSeparated A.resilience) (hunit : A.UnitUpdates)
+    (hcov : D.CoversTA A) (hnonempty : D.IntervalsNonempty A.resilience) (hunit : A.UnitUpdates)
     (hmono : A.IsMonotone) (hacyc : A.ControlFlowAcyclic)
     {σ₁ σ₂ : Config L Γ P} {rs : List (Rule L Γ P)} {ss : List (Config L Γ P)}
     (hadm : A.Admissible σ₁.p)
@@ -645,7 +645,7 @@ private lemma compress_const_segment {L : Type u} {Γ : Type v} {P : Type w} {d 
     ∃ run : CompressedBlockRun A D σ₁ σ₂, run.crs.length ≤ A.rules.card := by
   classical
   have _ : Fintype L := Fintype.ofFinite L
-  have hord := hsep.strictlyOrdered
+  have hord := hnonempty.strictlyOrdered
   set gBar : Γ → Fin (d + 2) := (σ₁.toAbsConfig D).g
   obtain ⟨hp_eq, hmem_all, hk_bal, hg_bal⟩ := mtr_monotone_balance hmono hex.to_mTr
   -- Every rule appearing in `rs` has its abstract guard satisfied at `gBar`, with `gBar → gBar`.
@@ -668,7 +668,7 @@ private lemma compress_const_segment {L : Type u} {Γ : Type v} {P : Type w} {d 
       change AbsGuard.eval (D.absGuard r.guard) gBar
       rw [← hgi]
       exact hg_eval
-    · have hsh := concrete_to_abs_sharedStep hsep hunit htr.1 htr.2.1 htr.2.2.2.2.2
+    · have hsh := concrete_to_abs_sharedStep hnonempty hunit htr.1 htr.2.1 htr.2.2.2.2.2
       have hgj' : (fun x => D.abstractVal (ss[i]'(by rw [hex.length]; omega)).p
           ((ss[i + 1]'(by rw [hex.length]; omega)).g x)) = gBar := by
         rw [← htr.2.2.1]; exact hgj
@@ -1075,19 +1075,19 @@ private lemma intervalPotential_lt_of_le_ne {Γ : Type v} {d : ℕ} [Fintype Γ]
 
 /-- **Bounded Compression Theorem for Monotone Acyclic Threshold Automata**:
 every concrete execution of a monotone (`uv ≥ 0, τ = ∅`) control-flow acyclic TA with unit updates
-and unit-separated thresholds compresses to a `CompressedBlockRun` of length at most
+and interval integer-nonemptiness compresses to a `CompressedBlockRun` of length at most
 `monotoneAcyclicBound A d`. -/
 theorem monotone_acyclic_compress {L : Type u} {Γ : Type v} {P : Type w} {d : ℕ}
     [Finite L] [DecidableEq L] [Fintype Γ] [DecidableEq Γ] [Fintype P]
     {A : ThresholdAutomaton L Γ P} {D : ThresholdDomain P d}
-    (hcov : D.CoversTA A) (hsep : D.UnitSeparated A.resilience) (hunit : A.UnitUpdates)
+    (hcov : D.CoversTA A) (hnonempty : D.IntervalsNonempty A.resilience) (hunit : A.UnitUpdates)
     (hmono : A.IsMonotone) (hacyc : A.ControlFlowAcyclic)
     {σ₁ σ₂ : Config L Γ P} {rs : List (Rule L Γ P)} {ss : List (Config L Γ P)}
     (hadm : A.Admissible σ₁.p)
     (hex : (counterSystem A).Execution σ₁ rs σ₂ ss) :
     ∃ run : CompressedBlockRun A D σ₁ σ₂, run.crs.length ≤ monotoneAcyclicBound A d := by
   have _ : Fintype L := Fintype.ofFinite L
-  have hord := hsep.strictlyOrdered
+  have hord := hnonempty.strictlyOrdered
   -- Monotonicity of `toAbsConfig.g` along any execution.
   have hstep_le : ∀ {s₁ s₂ : Config L Γ P} {r : Rule L Γ P},
       (counterSystem A).Tr s₁ r s₂ →
@@ -1135,13 +1135,14 @@ theorem monotone_acyclic_compress {L : Type u} {Γ : Type v} {P : Type w} {d : �
         have hle2 : intervalPotential ((ss'[i]'hi).toAbsConfig D).g ≤
             intervalPotential (s₂.toAbsConfig D).g := Finset.sum_le_sum fun x _ => h2 x
         omega
-      obtain ⟨run, hlen⟩ := compress_const_segment hcov hsep hunit hmono hacyc hs1_adm hex' hconst
+      obtain ⟨run, hlen⟩ :=
+        compress_const_segment hcov hnonempty hunit hmono hacyc hs1_adm hex' hconst
       exact ⟨run, by simpa using hlen⟩
     | succ Δ ih =>
       intro s₁ s₂ rs' ss' hs1_adm hex' hΔ
       by_cases hconst_all : ∀ s ∈ ss', (s.toAbsConfig D).g = (s₁.toAbsConfig D).g
       · obtain ⟨run, hlen⟩ :=
-          compress_const_segment hcov hsep hunit hmono hacyc hs1_adm hex' hconst_all
+          compress_const_segment hcov hnonempty hunit hmono hacyc hs1_adm hex' hconst_all
         refine ⟨run, le_trans hlen ?_⟩
         nlinarith
       · -- Find the first index `t + 1` in `ss'` where `toAbsConfig.g` differs from `s₁`.
@@ -1177,11 +1178,11 @@ theorem monotone_acyclic_compress {L : Type u} {Γ : Type v} {P : Type w} {d : �
           have : iMin.val ≤ j := hle
           omega
         obtain ⟨runPref, hlenPref⟩ :=
-          compress_const_segment hcov hsep hunit hmono hacyc hs1_adm hex_pref hconst_pref
+          compress_const_segment hcov hnonempty hunit hmono hacyc hs1_adm hex_pref hconst_pref
         -- Single boundary step `ss'[t] → ss'[t + 1]` strictly increases `intervalPotential`.
         have htr_mid : (counterSystem A).Tr (ss'[t]'(by have := hex'.length; omega))
             (rs'[t]'ht_lt) (ss'[t + 1]'(by have := hex'.length; omega)) := hex'.trans t ht_lt
-        let runMid := CompressedBlockRun.single hsep hunit htr_mid
+        let runMid := CompressedBlockRun.single hnonempty hunit htr_mid
         -- Suffix `[t + 1 ..]` has strictly smaller potential gap `≤ Δ`.
         have hex_suff := hex'.drop (t + 1) (by have := hex'.length; omega)
         have hst_mem : ss'[t]'(by have := hex'.length; omega) ∈ ss'.take (t + 1) := by

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Difeng Cai, Edmond Chow, Yuanzhe Xi,
-   "Posterior Covariance Structures in Gaussian Processes", arXiv:2408.07379 (v1),
-   https://arxiv.org/abs/2408.07379v1. Original paper copyright (c) 2025 the author(s), licensed
+   "Posterior Covariance Structures in Gaussian Processes", arXiv:2408.07379 (v2),
+   https://arxiv.org/abs/2408.07379v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -27,7 +27,7 @@ Sherman–Morrison–Woodbury identity (Section 3.4), geometric posterior covari
 variance indicators (Section 3.5), cost-equivalent rank formula (Section 4.5), Adaptive Factorized
 Nyström (AFN) preconditioner block Cholesky factorization (Section 4.6), and the exponential prior
 covariance kernel contrast (Section 4.7) from `main.tex`
-(`arXiv:2408.07379v1`).
+(`arXiv:2408.07379v2`).
 
 ## Main declarations
 
@@ -67,7 +67,7 @@ covariance kernel contrast (Section 4.7) from `main.tex`
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2408.07379v1`):
+Anchored to `main.tex` (`arXiv:2408.07379v2`):
 - Section 3.3: benchmark estimates $\eta_1, \eta_2, \eta_3$
   (`caseIEstimateUpper`, `caseIEstimateLower`, `caseIIEstimate`,
   `caseIEstimateLower_le_caseIEstimateUpper`, `exists_caseIEstimateLower_neg`).

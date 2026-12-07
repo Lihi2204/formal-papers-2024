@@ -25,7 +25,7 @@ Formalization of the continuous-time hard-sphere trajectory on $[0, \tau^*)$ fro
 Galilean translation covariance, and pre-collisional entry gluing `IsHardSphereFlowFrom` from
 Section 4.3 (`main.tex:1259–1660`) of Théophile Dolmaire and
 Juan J. L. Velázquez, *Collapse of inelastic hard spheres in dimension $d \geq 2$*
-(`arXiv:2402.13803v1`), under standard Lean axioms.
+(`arXiv:2402.13803v2`), under standard Lean axioms.
 
 ## Main declarations
 

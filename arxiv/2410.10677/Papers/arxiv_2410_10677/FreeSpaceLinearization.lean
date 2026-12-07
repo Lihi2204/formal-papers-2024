@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anil Kumar Karn and Arindam Mandal,
-   "A generalization of Lipschitz mappings", arXiv:2410.10677 (v1),
-   https://arxiv.org/abs/2410.10677v1. Original paper copyright (c) 2024 the author(s), licensed
+   "A generalization of Lipschitz mappings", arXiv:2410.10677 (v2),
+   https://arxiv.org/abs/2410.10677v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,7 +18,7 @@ import Mathlib.Analysis.Normed.Module.HahnBanach
 # Extensively Bounded Free Spaces and Universal Linearization
 
 Formalization of Section 4 and Subsection 4.1 of Anil Kumar Karn and Arindam Mandal,
-*A generalization of Lipschitz mappings*, `arXiv:2410.10677v1` (`merge.tex`, lines 397–474): the
+*A generalization of Lipschitz mappings*, `arXiv:2410.10677v2` (`merge.tex`, lines 397–474): the
 Dirac evaluation functional $\delta_x^e \in (M^e)^*$ and map $\delta_M^e : M \to (M^e)^*$, the
 extensively bounded free space $F_e(M) = \overline{\mathrm{span}}\{\delta_x^e : x \in M\}$, the
 universal linearization isometric isomorphism

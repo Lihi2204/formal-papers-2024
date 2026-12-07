@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Masahiro Yukawa, "Continuous Relaxation of
-   Discontinuous Shrinkage Operator: Proximal Inclusion and Conversion", arXiv:2409.05316 (v1),
+   Discontinuous Shrinkage Operator: Proximal Inclusion and Conversion", arXiv:2409.05316 (v4),
    https://arxiv.org/abs/2409.05316, DOI: https://doi.org/10.1109/OJSP.2025.3579646. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -19,9 +19,10 @@ import TauCeti.Analysis.Convex.FenchelMoreau
 /-!
 # Proximal Inclusion, Maximal Cyclic Monotonicity, and Weakly Convex Envelopes
 
-This module formalizes Section III-A and Section III-B of Masahiro Yukawa, *"Continuous
-Relaxation of Discontinuous Shrinkage Operator: Proximal Inclusion and Conversion"*,
-arXiv:2409.05316v1, under standard Lean axioms:
+This module formalizes Sections III-A and III-B of Masahiro Yukawa, *"Continuous Relaxation of
+Discontinuous Shrinkage Operator: Proximal Inclusion and Conversion"*, `arXiv:2409.05316v4`
+(`paper_ojsp_accept.tex`, *IEEE Open Journal of Signal Processing*, 2025), under standard Lean
+axioms:
 
 - **Convex subdifferentials and $1$-weakly-convex proximity operators**: equivalence between
   $T = \partial \psi$ ($\psi \in \Gamma_0(\mathcal{H})$) and $T = \mathbf{Prox}_\varphi$
@@ -36,13 +37,15 @@ arXiv:2409.05316v1, under standard Lean axioms:
   pointwise (transferring selections of $\mathbf{Prox}_f$ to $\mathbf{Prox}_{\widetilde{f}}$).
 - **Weak-convexity trichotomy and boundary behavior**: maximal cyclic monotonicity for
   $\varrho \le 1$, single-valued $(1 - \varrho)^{-1}$-Lipschitz $\mathrm{s\text{-}Prox}_f$ for
-  $\varrho < 1$, non-maximality and existential strict proximal inclusion via the two-parameter
-  Brøndsted–Rockafellar theorem when $f + \frac{1}{2}\|\cdot\|^2 \notin \Gamma_0(\mathcal{H})$,
-  and emptiness of $\mathbf{Prox}_f$ when $(f + \frac{1}{2}\|\cdot\|^2)^\star$ is improper.
+  $\varrho < 1$, failure of maximal monotonicity (`¬ IsMaximalMonotone (proxSet f)`) and
+  existential strict proximal inclusion via the two-parameter Brøndsted–Rockafellar theorem when
+  $f + \frac{1}{2}\|\cdot\|^2 \notin \Gamma_0(\mathcal{H})$, and emptiness of $\mathbf{Prox}_f$
+  when $(f + \frac{1}{2}\|\cdot\|^2)^\star$ is improper.
 
 ## Main declarations
 
-- `exists_subdifferential_inGamma0_iff_exists_proxSet`,
+- `inGamma0_fenchelConjugate_sub_add_halfNormSq`,
+  `exists_subdifferential_inGamma0_iff_exists_proxSet`,
   `subdifferential_eq_proxSet_fenchelConjugate_sub`,
   `proxSet_eq_subdifferential_fenchelConjugate_add`, `eq_fenchelConjugate_sub_halfNormSq_iff`,
   `exists_add_const_of_subdifferential_eq_proxSet`,
@@ -53,31 +56,33 @@ arXiv:2409.05316v1, under standard Lean axioms:
   `weaklyConvexEnv_eq_self_iff_inGamma0`, `isMaximalCyclicallyMonotone_proxSet_weaklyConvexEnv`
 - `isMaximalCyclicallyMonotone_proxSet_of_le_one`,
   `isMaximalCyclicallyMonotone_and_lipschitzWith_sProx_of_lt_one`,
-  `not_isMaximalCyclicallyMonotone_proxSet`, `exists_ssubset_proxSet_weaklyConvexEnv`,
-  `not_isMaximalCyclicallyMonotone_and_exists_ssubset_of_gt_one`, `cappedQuadCap`,
+  `not_isMaximalCyclicallyMonotone_proxSet`, `not_isMaximalMonotone_proxSet`,
+  `not_isMaximalMonotone_of_exists_ssubset`, `exists_ssubset_proxSet_weaklyConvexEnv`,
+  `not_isMaximalCyclicallyMonotone_and_exists_ssubset_of_gt_one`,
+  `not_isMaximalMonotone_and_exists_ssubset_of_gt_one`,
+  `exists_ssubset_and_not_isMaximalMonotone_of_gt_one`, `cappedQuadCap`,
   `corollary_1b_pointwise_strict_counterexample`,
   `corollary_1b_nonminimal_modulus_counterexample`
 
 ## Source correspondence
 
-Read against `weaklyconvex.tex` (arXiv:2409.05316v1, lines
-630–894): Proposition 1, Remark 1, Theorem 1,
-Corollary 1, and Remark 2.
+Read against `paper_ojsp_accept.tex` (`arXiv:2409.05316v4`, Sections III-A and III-B, lines
+760–1104): Proposition 1, Remark 1, Theorem 1, Corollary 1, and Remark 2.
 
 ## Formalization Notes
 
-1. Proposition 1 (`\label{proposition:max_cyc_mono_weak_convexity}`, lines 668–670,
-   arXiv:2409.05316v1): arbitrary simultaneous witnesses $(\psi, \varphi)$ satisfy
+1. Proposition 1 (`paper_ojsp_accept.tex`, lines 796–798, `arXiv:2409.05316v4`): arbitrary
+   simultaneous witnesses $(\psi, \varphi)$ satisfy
    $\varphi = \psi^\star - \frac{1}{2}\|\cdot\|^2 + c$ for some $c \in \mathbb{R}$
    (`exists_add_const_of_subdifferential_eq_proxSet`; counterexample in
    `exists_subdifferential_eq_proxSet_ne_fenchelConjugate_sub`).
-2. Corollary 1(b) (`\label{corollary:prox_weak_convexity}`, lines 853–858, arXiv:2409.05316v1):
-   $\varrho > 1$ implicitly requires $f + \frac{1}{2}\|\cdot\|^2 \notin \Gamma_0(\mathcal{H})$
-   (`corollary_1b_nonminimal_modulus_counterexample`), and under that hypothesis strict inclusion
-   $\mathbf{Prox}_f(x) \subsetneq \mathbf{Prox}_{\widetilde{f}}(x)$ holds for *some*
-   $x \in \mathcal{H}$ (`exists_ssubset_proxSet_weaklyConvexEnv`) rather than every $x$, as
-   witnessed by $f(x) = \min(2|x| - x^2, 1)$ at $x = 0$
-   (`corollary_1b_pointwise_strict_counterexample`).
+2. Corollary 1(2) (`paper_ojsp_accept.tex`, lines 1051–1065, `arXiv:2409.05316v4`):
+   `not_isMaximalMonotone_proxSet` and `exists_ssubset_proxSet_weaklyConvexEnv` establish
+   existential strict inclusion and non-maximal-monotonicity without Assumption (ii), confirming
+   the footnote in Corollary 1(2); companion witnesses for why non-minimal $\varrho > 1$ or
+   pointwise strict inclusion at every $x \in \mathcal{H}$ fails are recorded in
+   `corollary_1b_nonminimal_modulus_counterexample` and
+   `corollary_1b_pointwise_strict_counterexample`.
 -/
 
 public section
@@ -611,6 +616,72 @@ theorem not_isMaximalCyclicallyMonotone_and_exists_ssubset_of_gt_one {f : H → 
     simpa only [EReal.coe_one, one_mul] using hmin 1 hρ
   exact ⟨not_isMaximalCyclicallyMonotone_proxSet hf hlsc hnot,
     fun hconj ↦ exists_ssubset_proxSet_weaklyConvexEnv hf hlsc hconj hnot⟩
+
+/-- Strict inclusion $\mathbf{Prox}_f(\hat{x}) \subsetneq \mathbf{Prox}_{\widetilde{f}}(\hat{x})$
+at some $\hat{x} \in H$ directly prevents $\mathbf{Prox}_f$ from being maximally monotone. -/
+theorem not_isMaximalMonotone_of_exists_ssubset {f : H → EReal} (hf : IsProperPotential f)
+    (hconj : IsProperPotential (fenchelConjugate (innerₗ H) (fun y ↦ f y + halfNormSq y)))
+    (hss : ∃ x : H, proxSet f x ⊂ proxSet (weaklyConvexEnv f) x) :
+    ¬ MonotoneOperator.IsMaximalMonotone (proxSet f) := by
+  intro hmax
+  obtain ⟨x, hx⟩ := hss
+  have hmono : MonotoneOperator.IsSetMonotone (proxSet (weaklyConvexEnv f)) :=
+    (isMaximalCyclicallyMonotone_proxSet_weaklyConvexEnv hconj).isSetMonotone
+  have hsub_all : ∀ y : H, proxSet f y ⊆ proxSet (weaklyConvexEnv f) y :=
+    proxSet_subset_proxSet_weaklyConvexEnv hf hconj
+  have hsup : proxSet (weaklyConvexEnv f) x ⊆ proxSet f x := fun u hu ↦
+    hmax.mem_of_monotone fun y v hv ↦ hmono hu (hsub_all y hv)
+  exact hx.not_subset hsup
+
+/-- **Supercritical regime ($f + \frac{1}{2}\|\cdot\|^2 \notin \Gamma_0(H)$) — failure of maximal
+monotonicity**: if $f$ is proper and lower semicontinuous and
+$f + \frac{1}{2}\|\cdot\|^2 \notin \Gamma_0(H)$, then $\mathbf{Prox}_f$ is not maximally
+monotone. -/
+theorem not_isMaximalMonotone_proxSet {f : H → EReal} (hf : IsProperPotential f)
+    (hlsc : LowerSemicontinuous f)
+    (hnot : ¬ InGamma0 (fun y ↦ f y + halfNormSq y)) :
+    ¬ MonotoneOperator.IsMaximalMonotone (proxSet f) := by
+  by_cases hconj : IsProperPotential (fenchelConjugate (innerₗ H) (fun y ↦ f y + halfNormSq y))
+  · exact not_isMaximalMonotone_of_exists_ssubset hf hconj
+      (exists_ssubset_proxSet_weaklyConvexEnv hf hlsc hconj hnot)
+  · intro hmax
+    obtain ⟨⟨x, p⟩, hp⟩ := hmax.graph_nonempty
+    have hemp := (proxSet_eq_empty_of_not_isProperPotential_conjugate hf hconj x).2
+    rw [MonotoneOperator.mem_graph_iff, hemp] at hp
+    exact hp
+
+/-- **Minimal-modulus $\varrho > 1$ supercritical specialization (maximal monotonicity)**: if
+$f + \frac{\varrho}{2}\|\cdot\|^2 \in \Gamma_0(H)$ with minimal weak-convexity modulus
+$\varrho > 1$, then $\mathbf{Prox}_f$ is not maximally monotone; moreover, provided that
+$(f + \frac{1}{2}\|\cdot\|^2)^\star$ is proper, $\mathbf{Prox}_f(x) \subsetneq
+\mathbf{Prox}_{\widetilde{f}}(x)$ holds for some $x \in H$. -/
+theorem not_isMaximalMonotone_and_exists_ssubset_of_gt_one {f : H → EReal} {ρ : ℝ}
+    (hρ : 1 < ρ) (hfρ : InGamma0 (fun y ↦ f y + (ρ : EReal) * halfNormSq y))
+    (hmin : ∀ α < ρ, ¬ InGamma0 (fun y ↦ f y + (α : EReal) * halfNormSq y)) :
+    ¬ MonotoneOperator.IsMaximalMonotone (proxSet f) ∧
+      (IsProperPotential (fenchelConjugate (innerₗ H) (fun y ↦ f y + halfNormSq y)) →
+        ∃ x : H, proxSet f x ⊂ proxSet (weaklyConvexEnv f) x) := by
+  obtain ⟨hf, hlsc, -⟩ := inGamma0_add_coe_mul_halfNormSq_iff.mp hfρ
+  have hnot : ¬ InGamma0 (fun y ↦ f y + halfNormSq y) := by
+    simpa only [EReal.coe_one, one_mul] using hmin 1 hρ
+  exact ⟨not_isMaximalMonotone_proxSet hf hlsc hnot,
+    fun hconj ↦ exists_ssubset_proxSet_weaklyConvexEnv hf hlsc hconj hnot⟩
+
+/-- **Corollary 1(2) (supercritical strict proximal inclusion and non-maximal monotonicity)**:
+if $f + \frac{\varrho}{2}\|\cdot\|^2 \in \Gamma_0(H)$ for $\varrho > 1$ with
+$f + \frac{1}{2}\|\cdot\|^2 \notin \Gamma_0(H)$ and $(f + \frac{1}{2}\|\cdot\|^2)^\star$ proper,
+then there exists $\hat{x} \in H$ with
+$\mathbf{Prox}_f(\hat{x}) \subsetneq \mathbf{Prox}_{\widetilde{f}}(\hat{x})$, and consequently
+$\mathbf{Prox}_f$ is not maximally monotone. -/
+theorem exists_ssubset_and_not_isMaximalMonotone_of_gt_one {f : H → EReal} {ρ : ℝ}
+    (_hρ : 1 < ρ) (hfρ : InGamma0 (fun y ↦ f y + (ρ : EReal) * halfNormSq y))
+    (hnot : ¬ InGamma0 (fun y ↦ f y + halfNormSq y))
+    (hconj : IsProperPotential (fenchelConjugate (innerₗ H) (fun y ↦ f y + halfNormSq y))) :
+    (∃ x : H, proxSet f x ⊂ proxSet (weaklyConvexEnv f) x) ∧
+      ¬ MonotoneOperator.IsMaximalMonotone (proxSet f) := by
+  obtain ⟨hf, hlsc, -⟩ := inGamma0_add_coe_mul_halfNormSq_iff.mp hfρ
+  exact ⟨exists_ssubset_proxSet_weaklyConvexEnv hf hlsc hconj hnot,
+    not_isMaximalMonotone_proxSet hf hlsc hnot⟩
 
 end WeakConvexityTrichotomy
 

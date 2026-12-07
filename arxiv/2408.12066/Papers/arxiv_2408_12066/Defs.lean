@@ -36,7 +36,7 @@ bipartite ribbon graphs (`TauCeti.BipartiteRibbonGraph`):
 4. **Graph connections and loop monodromy (`GraphConnection`, `GLConnection`)**: matrix-valued and
    `GL_N`-valued connections on `Γ` together with oriented cycle monodromy `GLConnection.monodromy`.
 
-Multiwebs, blowup matchings, and edge/vertex sign permutations (Eqs. (8)–(11)) are formalized in
+Multiwebs, blowup matchings, and edge/vertex sign permutations (Eqs. (10)–(13)) are formalized in
 `Papers.arxiv_2408_12066.Blowup`.
 
 ## Main declarations
@@ -49,13 +49,12 @@ Multiwebs, blowup matchings, and edge/vertex sign permutations (Eqs. (8)–(11))
 
 ## Source correspondence
 
-- `main.tex`, `arXiv:2408.12066v1`, Section II.A
-  (`\label{sec:webs_and_traces}`, lines 197–267 and 339–348).
+- `main.tex`, `arXiv:2408.12066v1`, Section II.A (lines 197–267 and 339–348).
 
 ## Formalization Notes
 
 None in this module (see `WebTrace.lean` and `README.md#formalization-notes` for the transpose
-convention in Eq. (3)).
+convention in Eq. (6)).
 -/
 
 public section
@@ -407,11 +406,15 @@ def clickBlack (cil : Ciliation Γ) (b₀ : Γ.B) : Ciliation Γ where
 @[simp]
 theorem clickBlack_firstBlack_self (cil : Ciliation Γ) (b₀ : Γ.B) :
     (cil.clickBlack b₀).firstBlack b₀ = rotBInvFiber Γ b₀ (cil.firstBlack b₀) := by
-  simp [clickBlack]
+  change (if h : b₀ = b₀ then h ▸ rotBInvFiber Γ b₀ (cil.firstBlack b₀) else
+    cil.firstBlack b₀) = _
+  simp
 
 theorem clickBlack_firstBlack_of_ne (cil : Ciliation Γ) {b b₀ : Γ.B} (h : b ≠ b₀) :
     (cil.clickBlack b₀).firstBlack b = cil.firstBlack b := by
-  simp [clickBlack, h]
+  change (if h' : b = b₀ then h' ▸ rotBInvFiber Γ b₀ (cil.firstBlack b₀) else
+    cil.firstBlack b) = _
+  simp [h]
 
 @[simp]
 theorem clickBlack_firstWhite (cil : Ciliation Γ) (b₀ : Γ.B) :
@@ -427,11 +430,15 @@ def clickWhite (cil : Ciliation Γ) (w₀ : Γ.W) : Ciliation Γ where
 @[simp]
 theorem clickWhite_firstWhite_self (cil : Ciliation Γ) (w₀ : Γ.W) :
     (cil.clickWhite w₀).firstWhite w₀ = rotWFiber Γ w₀ (cil.firstWhite w₀) := by
-  simp [clickWhite]
+  change (if h : w₀ = w₀ then h ▸ rotWFiber Γ w₀ (cil.firstWhite w₀) else
+    cil.firstWhite w₀) = _
+  simp
 
 theorem clickWhite_firstWhite_of_ne (cil : Ciliation Γ) {w w₀ : Γ.W} (h : w ≠ w₀) :
     (cil.clickWhite w₀).firstWhite w = cil.firstWhite w := by
-  simp [clickWhite, h]
+  change (if h' : w = w₀ then h' ▸ rotWFiber Γ w₀ (cil.firstWhite w₀) else
+    cil.firstWhite w) = _
+  simp [h]
 
 @[simp]
 theorem clickWhite_firstBlack (cil : Ciliation Γ) (w₀ : Γ.W) :
@@ -553,8 +560,8 @@ def GLConnection.monodromy {Γ : BipartiteRibbonGraph.{u}} {N n : ℕ} {R : Type
 theorem GLConnection.monodromy_def {Γ : BipartiteRibbonGraph.{u}} {N n : ℕ} {R : Type v}
     [CommRing R] (Φ : GLConnection Γ N R) (L : BipartiteLoop Γ n) :
     Φ.monodromy L =
-      (List.ofFn fun r : Fin n ↦ Φ (L.forwardEdge r) * (Φ (L.backwardEdge r))⁻¹).prod := by
-  rfl
+      (List.ofFn fun r : Fin n ↦ Φ (L.forwardEdge r) * (Φ (L.backwardEdge r))⁻¹).prod :=
+  by rfl
 
 /-- Underlying `N × N` matrix of `GLConnection.monodromy`. -/
 def GLConnection.monodromyMatrix {Γ : BipartiteRibbonGraph.{u}} {N n : ℕ} {R : Type v} [CommRing R]

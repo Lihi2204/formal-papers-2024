@@ -19,7 +19,7 @@ import Mathlib.Tactic.Positivity
 /-!
 # Section 4 Example 4.3: Non-Ergodic Glued Two-Copy Reversed L-Surface (`ex23`)
 
-This module formalizes Example 4.3 (`\label{ex23}`, `paper-ids-bcy.tex:1550–1579`, Figure 16) of
+This module formalizes Example 4.3 (`paper-ids-bcy.tex:1550–1579`, Figure 16) of
 Section 4 of `arXiv:2404.00078` (*Irreversible and dissipative systems*, J. Beck, W. W. L. Chen,
 Y. Yang):
 
@@ -961,7 +961,7 @@ private lemma one_le_twoCopyPhaseMeasure_R1 {b α : ℝ} (hb0 : 0 < b) (hb1 : b 
     _ = P₀.phaseMeasure Clean₀ := hm₀_eq.symm.trans hClean_meas.symm
     _ ≤ twoCopyPhaseMeasure R₁ := hle_R₁
 
-/-- **Example 4.3 (`\label{ex23}`, `paper-ids-bcy.tex:1550–1579`)**: for `0 < α < b < 1` and
+/-- **Example 4.3 (`paper-ids-bcy.tex:1550–1579`)**: for `0 < α < b < 1` and
 `Irrational α`, `twoCopyRecurrentSet b α` decomposes into two disjoint measurable subsets `R₁` and
 `R₂` (`R₁ ∪ R₂ = twoCopyRecurrentSet b α`), each of `twoCopyPhaseMeasure ≥ 1 > 0`, such that the
 semiflow `twoCopyFlowDom b α t ht` never maps any point of `R₁` into `R₂` or any point of `R₂` into

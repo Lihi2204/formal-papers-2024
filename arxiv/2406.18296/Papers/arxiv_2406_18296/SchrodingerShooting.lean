@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Katarzyna Sławińska, "Kink-kink solutions
-   in BPS impurity models", arXiv:2406.18296 (v1), https://arxiv.org/abs/2406.18296. Original
+   in BPS impurity models", arXiv:2406.18296 (v2), https://arxiv.org/abs/2406.18296. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 Formalizes global well-posedness, parametric continuity, and Sturm shooting of arbitrarily many
 distinct odd `L²` bound states in symmetric deep potential wells for Section 3.2 of
-*Kink-kink solutions in BPS impurity models* (`arXiv:2406.18296v1`):
+*Kink-kink solutions in BPS impurity models* (`arXiv:2406.18296v2`):
 1. Global linear IVP `schrodingerIVP` via `TauCeti.dysonSeriesLeft`, uniqueness, odd symmetry,
    and uniform continuity in spectral parameter `E`.
 2. Multi-mode shooting (`exists_distinct_odd_eigenmodes_of_well`).

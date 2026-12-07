@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bojan Banjac, Branko Malesevic, Milos
    Micovic, Bojana Mihailovic, Milica Savatovic, "The best possible constants approach for
-   Wilker-Cusa-Huygens inequalities via stratification", arXiv:2404.05733 (v1),
-   https://arxiv.org/abs/2404.05733v1, DOI: https://doi.org/10.2298/AADM240308012B. Original paper
+   Wilker-Cusa-Huygens inequalities via stratification", arXiv:2404.05733 (v2),
+   https://arxiv.org/abs/2404.05733v2, DOI: https://doi.org/10.2298/AADM240308012B. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,10 +22,10 @@ import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Topology.Algebra.Order.Field
 
 /-!
-# Section 2 Preliminaries, Repaired Theorems, and Errata (`arXiv:2404.05733v1`)
+# Section 2 Preliminaries, Repaired Theorems, and Errata (`arXiv:2404.05733v2`)
 
 This module formalizes Section 2 of Banjac, Malešević, Mićović, Mihailović, and Savatović
-(`arXiv:2404.05733v1`), covering:
+(`arXiv:2404.05733v2`), covering:
 
 1. **Refutations of the literal open-interval minimax claims**: explicit piecewise
    families `counterexampleThm7` and `counterexampleThm7'` (with exact right-endpoint limits
@@ -64,7 +64,7 @@ This module formalizes Section 2 of Banjac, Malešević, Mićović, Mihailović,
 
 ## Source correspondence
 
-* `arXiv.TeX` (`arXiv:2404.05733v1`):
+* `arXiv.TeX` (`arXiv:2404.05733v2`):
   * Theorem 7 (`\label{Existence_and_Uniqueness}`, lines 211–239):
     `theorem7_literal_false`, `theorem7_repaired`
   * Theorem 7' (lines 246–272): `theorem7'_literal_false`, `theorem7'_repaired`

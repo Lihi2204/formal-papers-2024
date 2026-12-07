@@ -1,16 +1,18 @@
-# Entropy-conservative high-order methods for high-enthalpy gas flows (`arXiv:2403.16882v1`)
+# Entropy-conservative high-order methods for high-enthalpy gas flows (`arXiv:2403.16882v2`)
 
-Lean 4 formalization of the mathematical definitions, thermodynamic models, entropy-conservative and entropy-stable numerical flux derivations, tabulation algorithms, and asymptotic error-convergence theorems in Georgii Oblapenko and Manuel Torrilhon, *"Entropy-conservative high-order methods for high-enthalpy gas flows"* (`arXiv:2403.16882v1`), built on shared `Mathlib` and `PaperLib` foundations and proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical definitions, thermodynamic models, entropy-conservative and entropy-stable numerical flux derivations, tabulation algorithms, and asymptotic error-convergence theorems in Georgii Oblapenko and Manuel Torrilhon, *"Entropy-conservative high-order methods for high-enthalpy gas flows"* (`arXiv:2403.16882v2`), built on shared `Mathlib` and `PaperLib` foundations and proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
 
 ## Formalization Notes
 
-The notes below record four typographical discrepancies in printed equations and algorithms of `sn-article.tex` (`arXiv:2403.16882v1`, Georgii Oblapenko and Manuel Torrilhon, *"Entropy-conservative high-order methods for high-enthalpy gas flows"*, 2024). All four are minor, localized formula discrepancies (Case 1): each literal printed formula is shown not to hold as stated by an explicit Lean 4 counterexample theorem under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), and each sharp amended formula is verified and used throughout the formalization.
+The notes below record four typographical discrepancies in printed equations and algorithms of `sn-article.tex` (`arXiv:2403.16882v2`, Georgii Oblapenko and Manuel Torrilhon, *"Entropy-conservative high-order methods for high-enthalpy gas flows"*, 2024). All four are minor, localized formula discrepancies (Case 1): each literal printed formula is shown not to hold as stated by an explicit Lean 4 counterexample theorem under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), and each sharp amended formula is verified and used throughout the formalization.
 
 ---
 
 ### 1. Cut-off oscillator vibrational specific heat missing $1/Z_{\mathrm{vibr}}$ normalization
 
-- **Source location**: Section 2.1, displayed equation at `sn-article.tex:132` (`arXiv:2403.16882v1`).
+- **Source location**: Section 2.1, displayed equation at `sn-article.tex:132` (`arXiv:2403.16882v2`).
 - **Printed formula**:
   $$c_{v,\mathrm{vibr}} = \frac{1}{m Z_{\mathrm{vibr}}}\frac{1}{k T^2} \left( \sum_{i=0}^{i_{\max}} \varepsilon_{v,i}^2 \exp\left(-\frac{\varepsilon_{v,i}}{k T}\right) - \left(\sum_{i=0}^{i_{\max}} \varepsilon_{v,i} \exp\left(-\frac{\varepsilon_{v,i}}{k T}\right)\right)^2 \right).$$
 - **Note**: The factor $1 / Z_{\mathrm{vibr}}$ is omitted before the squared first moment $\bigl(\sum_{i=0}^{i_{\max}} \varepsilon_{v,i}\exp(-\varepsilon_{v,i}/(kT))\bigr)^2$. Because $Z_{\mathrm{vibr}} \ne 1$ in general, the printed expression is not the variance of $\varepsilon_{v,i}$ under the Boltzmann distribution, can become strictly negative at positive physical parameters, and disagrees with $\mathrm{d}\varepsilon_{\mathrm{vibr}}/\mathrm{d}T$.
@@ -23,7 +25,7 @@ The notes below record four typographical discrepancies in printed equations and
 
 ### 2. Partial-cell slope denominator $\Delta T$ vs. $T - T_N$ in the tabulated entropy integral
 
-- **Source location**: Section 3.2, `\label{eq:eta_compute}` at `sn-article.tex:381`, and Section 3.4, `\label{alg:fluxes}` at `sn-article.tex:569` (`arXiv:2403.16882v1`). (Additionally, line 383 omits parentheses around $T - T_{\min}$ in $\lfloor T - T_{\min}/\Delta T \rfloor$ and line 569 omits the subscript $i$ on $\ln(T / T_A[I_{T,i}])$.)
+- **Source location**: Section 3.2, `\label{eq:eta_compute}` at `sn-article.tex:381`, and Section 3.4, `\label{alg:fluxes}` at `sn-article.tex:569` (`arXiv:2403.16882v2`). (Additionally, line 383 omits parentheses around $T - T_{\min}$ in $\lfloor T - T_{\min}/\Delta T \rfloor$ and line 569 omits the subscript $i$ on $\ln(T / T_A[I_{T,i}])$.)
 - **Printed formula**:
   $$\eta(T) = \sum_{i=0}^{N-1} \eta_i + \left(c_{v,N} - \frac{(c_v(T) - c_{v,N}) T_N}{\Delta T}\right) \ln\left(\frac{T}{T_N}\right) + (c_v(T) - c_{v,N}).$$
 - **Note**: On the partial cell $[T_N, T] \subseteq [T_N, T_{N+1})$, the linear interpolant of $c_v$ has slope $(c_{v,N+1} - c_{v,N})/\Delta T = (c_v(T) - c_{v,N}) / (T - T_N)$ for $T > T_N$. Using $c_v(T) - c_{v,N}$ in the numerator together with $\Delta T$ in the denominator scales the slope by $(T - T_N) / \Delta T$ instead of $1$, so the formula fails to equal $\int_{T_{\min}}^T (c_{v,\mathrm{lin}}(\tau) / \tau)\,\mathrm{d}\tau$ whenever $c_{v,N+1} \ne c_{v,N}$ and $T \in (T_N, T_{N+1})$.
@@ -35,7 +37,7 @@ The notes below record four typographical discrepancies in printed equations and
 
 ### 3. Right-endpoint factor $T_A[i]$ vs. $T_A[i-1]$ in Algorithm 1
 
-- **Source location**: Section 3.4, `\label{alg:tables}` (Algorithm 1), recurrence step at `sn-article.tex:544` (`arXiv:2403.16882v1`).
+- **Source location**: Section 3.4, `\label{alg:tables}` (Algorithm 1), recurrence step at `sn-article.tex:544` (`arXiv:2403.16882v2`).
 - **Printed formula**:
   $$\eta_A[i] \gets \eta_A[i-1] + \left(c_{v,A}[i-1] - \frac{(c_{v,A}[i] - c_{v,A}[i-1]) T_A[i]}{\Delta T}\right) \ln\left(\frac{T_A[i]}{T_A[i-1]}\right) + (c_{v,A}[i] - c_{v,A}[i-1]).$$
 - **Note**: Compared with the exact single-cell integral over $[T_A[i-1], T_A[i]]$ in `sn-article.tex:385`, the linear intercept term multiplies the slope $(c_{v,A}[i] - c_{v,A}[i-1]) / \Delta T$ by the right endpoint $T_A[i]$ instead of the left endpoint $T_A[i-1]$. Consequently, the recurrence fails to match $\int_{T_{\min}}^{T_A[i]} (c_{v,\mathrm{lin}}(\tau)/\tau)\,\mathrm{d}\tau$ and can produce negative cumulative entropy increments for positive $c_v$.
@@ -48,7 +50,7 @@ The notes below record four typographical discrepancies in printed equations and
 
 ### 4. Near-diagonal midpoint sign $(T_+ - T_-)/2$ vs. $(T_- + T_+)/2$ in Algorithm 2
 
-- **Source location**: Section 3.4, `\label{alg:fluxes}` (Algorithm 2), line at `sn-article.tex:572` (`arXiv:2403.16882v1`).
+- **Source location**: Section 3.4, `\label{alg:fluxes}` (Algorithm 2), line at `sn-article.tex:572` (`arXiv:2403.16882v2`).
 - **Printed formula**:
   $$\overline{T} \gets (T_+ - T_-) / 2 \qquad \text{inside the branch } |T_+ - T_-| < r.$$
 - **Note**: As stated in the prose immediately following Algorithm 2 (`sn-article.tex:585`), the near-diagonal fallback is intended to evaluate derivatives at the arithmetic mean $\overline{T} = (T_- + T_+)/2$. With a minus sign, $\overline{T} = (T_+ - T_-)/2$ vanishes on the diagonal $T_- = T_+$ (causing division by zero in $\overline{c_v} / \overline{T}$, which under Lean totalized division yields $0 \ne c_{v,\mathrm{lin}}(T)/T$) and evaluates at negative temperatures whenever $T_+ < T_-$.
@@ -68,7 +70,7 @@ In Section 3.1 (`sn-article.tex:228`), the authors explicitly omit the constant 
 - **Title**: *Entropy-conservative high-order methods for high-enthalpy gas flows*
 - **Author(s)**: Georgii Oblapenko, Manuel Torrilhon
 - **Copyright**: Copyright © 2024 Georgii Oblapenko, Manuel Torrilhon (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2403.16882 (`arXiv:2403.16882v1`); arXiv physics.flu-dyn (2024)
+- **Source**: https://arxiv.org/abs/2403.16882 (`arXiv:2403.16882v2`); arXiv physics.flu-dyn (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -76,7 +78,7 @@ In Section 3.1 (`sn-article.tex:228`), the authors explicitly omit the constant 
 ## Scope
 
 - **Axiomatic basis**: Every theorem, lemma, corollary, non-vacuity witness, and discrepancy counterexample in `Papers.arxiv_2403_16882` and `PaperLib.NumericalAnalysis.SummationByParts.KineticEnergyPreserving` is verified strictly **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
-- **Covered source scope**: All compiled mathematical definitions, thermodynamic closures (calorically perfect, rigid-rotor diatomic, infinite harmonic oscillator, and cut-off harmonic/anharmonic oscillator models including $\mathrm{O}_2$ and $\mathrm{N}_2$ dissociation cut-offs), entropy variables and Hessian positivity, exact two-point entropy-conservative flux derivation, Theorems 1–3, Lemma 1, Remark 1, Algorithms 1–2, Section 3.6 dissipative fluxes, Section 4.1.1 calorically perfect exactness, and Section 4.1.2 $O((\Delta T)^2)$ piecewise-linear convergence for $\mathrm{O}_2$ flows in `sn-article.tex` (`arXiv:2403.16882v1`).
+- **Covered source scope**: All compiled mathematical definitions, thermodynamic closures (calorically perfect, rigid-rotor diatomic, infinite harmonic oscillator, and cut-off harmonic/anharmonic oscillator models including $\mathrm{O}_2$ and $\mathrm{N}_2$ dissociation cut-offs), entropy variables and Hessian positivity, exact two-point entropy-conservative flux derivation, Theorems 1–3, Lemma 1, Remark 1, Algorithms 1–2, Section 3.6 dissipative fluxes, Section 4.1.1 calorically perfect exactness, and Section 4.1.2 $O((\Delta T)^2)$ piecewise-linear convergence for $\mathrm{O}_2$ flows in `sn-article.tex` (`arXiv:2403.16882v2`).
 - **Printed-formula discrepancies repaired**: Four printed typographical discrepancies in `sn-article.tex` (Section 2.1 line 132, Section 3.2 line 381 / Section 3.4 line 569, Section 3.4 line 544, and Section 3.4 line 572) are formalized both as exact public counterexamples refuting the literal printed formulas and via sharp amended definitions used in the main theorems; see `## Formalization Notes`.
 - **Computational benchmarks and PDE plots**: Empirical timing tables (Julia/Mutation++ CPU nanoseconds in Section 4.1.3) and numerical Trixi.jl / DLR TAU solver plots (Sections 4.1–4.4) are experimental solver benchmarks rather than mathematical theorems and are not replicated as code benchmarks in Lean, while the mathematical statements for the flow models in Sections 4.1.1–4.1.2 are formalized in full.
 

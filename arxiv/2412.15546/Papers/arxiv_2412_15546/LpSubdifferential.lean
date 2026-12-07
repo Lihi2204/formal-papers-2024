@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
    Zhao-Rong Lai, Xiaotian Wu, Liangda Fang, Ziliang Chen, and Cheng Li,
    "De-singularity Subgradient for the $q$-th-Powered $\ell_p$-Norm Weber Location Problem",
-   arXiv:2412.15546 (v1), https://arxiv.org/abs/2412.15546.
+   arXiv:2412.15546 (v2), https://arxiv.org/abs/2412.15546.
    Original paper copyright (c) 2024 the authors, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 # $\ell_p$ Gradients, Hölder Duality, Subdifferentials, and Reverse Young Inequalities
 
 Analytic derivatives, Hölder duality, exact subdifferentials of $z \mapsto \|z - a\|_p$, and
-reverse-exponent Young inequalities for `arXiv:2412.15546v1` on `EuclideanSpace ℝ (Fin d)`.
+reverse-exponent Young inequalities for `arXiv:2412.15546v2` on `EuclideanSpace ℝ (Fin d)`.
 
 ## Main declarations
 
@@ -40,7 +40,7 @@ reverse-exponent Young inequalities for `arXiv:2412.15546v1` on `EuclideanSpace 
 
 ## Source correspondence
 
-- `arXiv:2412.15546v1` (`AAAI_qppnwaws.tex`):
+- `arXiv:2412.15546v2` (`AAAI_qppnwaws.tex`):
   - Section 3.2 & Supplementary Section B.3:
     gradients and subdifferentials of $\|\cdot - a\|_p$, Hölder duality.
   - Supplementary Section B.1: `rpow_mul_rpow_ge_add_div`.

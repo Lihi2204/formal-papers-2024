@@ -16,27 +16,29 @@ public import Mathlib.Probability.ConditionalExpectation
 /-!
 # Loopless-SVRG and SAGA Estimators for Forward-Reflected Operators
 
-This module formalizes the loopless-SVRG estimator and the without-replacement two-batch SAGA
-estimator for the forward-reflected operator difference $S^k = G x^k - \gamma_k G x^{k-1}$ in
-Quoc Tran-Dinh, *Variance-Reduced Fast Krasnoselkii-Mann Methods for Finite-Sum Root-Finding
-Problems* (`arXiv:2406.02413v4`), proving their conditional unbiasedness, conditional variance
-bounds, and coupled $(1 - \gamma_k)^{-2}$ variance-reduction recursions.
+This module formalizes the loopless-SVRG estimator and the two-batch SAGA estimator for the
+forward-reflected operator difference $S^k = G x^k - \gamma_k G x^{k-1}$ in Quoc Tran-Dinh,
+*Variance-Reduced Fast Krasnoselkii-Mann Methods for Finite-Sum Root-Finding Problems*
+(`arXiv:2406.02413v4`), proving their conditional unbiasedness, conditional variance bounds, and
+coupled $(1 - \gamma_k)^{-2}$ variance-reduction recursions.
 
 ## Main declarations
 
+- `sampleBatchAvg`: empirical average over an i.i.d. with-replacement mini-batch `Fin b → Fin n`.
 - `svrgRef`, `svrgSTilde`, `svrgDelta`, `svrgRho`, `svrgTheta`, `svrgThetaHat`: loopless-SVRG
   reference sequence $w^k$, stochastic estimator $\widetilde{S}^k$, variance proxy $\Delta_k$,
   and variance-reduction parameters.
 - `IsLooplessSVRG`: stochastic sampling assumptions for loopless-SVRG (Bernoulli reference switch
-  and independent uniform without-replacement mini-batch).
+  and independent uniform with-replacement mini-batch $\mathcal{B}_k$).
 - `le_SVRG_estimator_eqs`, `isVarianceReducedEstimator_svrg`: conditional unbiasedness, variance
   dominance, recursion (`eq:SVRG_vr_properties`), and instantiation of
   `IsVarianceReducedEstimator` (`le:SVRG_estimator`).
 - `sagaTable`, `sagaSTilde`, `sagaDelta`, `sagaRho`, `sagaTheta`, `sagaThetaHat`: SAGA component
   table $\widehat{G}^k_i$, stochastic estimator $\widetilde{S}^k$, variance proxy $\Delta_k$, and
   variance-reduction parameters.
-- `IsTwoBatchSAGA`: repaired two-batch without-replacement SAGA sampling assumptions (independent
-  table-refresh batch $\widehat{\mathcal{B}}_k$ and evaluation batch $\mathcal{B}_k$).
+- `IsTwoBatchSAGA`: two-batch SAGA sampling assumptions (independent uniform without-replacement
+  table-refresh batch $\widehat{\mathcal{B}}_k$ and independent uniform with-replacement
+  evaluation batch $\mathcal{B}_k$).
 - `le_SAGA_estimator_eqs`, `isVarianceReducedEstimator_saga`: conditional unbiasedness, variance
   dominance, recursion (`eq:SAGA_vr_properties`), and instantiation of
   `IsVarianceReducedEstimator` (`le:SAGA_estimator`).
@@ -185,59 +187,59 @@ private lemma component_vr_young_bound {E : Type*} [NormedAddCommGroup E] [Inner
         add_le_add_right (mul_le_mul_of_nonneg_left h2 (by positivity)) _
     _ = _ := by rw [hc_eq, hu_norm, hd2_norm]; simp only [d1]; ring
 
-private lemma stronglyMeasurable_miniBatchAvg {Ω E ι : Type*}
-    [NormedAddCommGroup E] [NormedSpace ℝ E] {m : MeasurableSpace Ω}
-    {v : ι → Ω → E} (s : Finset ι) (hv : ∀ i ∈ s, StronglyMeasurable[m] (v i)) :
-    StronglyMeasurable[m] (fun ω ↦ miniBatchAvg (fun i ↦ v i ω) s) := by
-  simp only [miniBatchAvg_def]; exact (Finset.stronglyMeasurable_fun_sum s hv).const_smul _
+private lemma stronglyMeasurable_sampleBatchAvg {Ω E : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℝ E] {m : MeasurableSpace Ω} {n b : ℕ}
+    {v : Fin n → Ω → E} (s : Fin b → Fin n) (hv : ∀ i, StronglyMeasurable[m] (v i)) :
+    StronglyMeasurable[m] (fun ω ↦ sampleBatchAvg (fun i ↦ v i ω) s) := by
+  simp only [sampleBatchAvg_def]
+  exact (Finset.stronglyMeasurable_fun_sum Finset.univ fun j _ ↦ hv (s j)).const_smul _
 
-private lemma memLp_miniBatchAvg {Ω E ι : Type*}
-    [NormedAddCommGroup E] [NormedSpace ℝ E] {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
-    {v : ι → Ω → E} (s : Finset ι) (hv : ∀ i ∈ s, MemLp (v i) 2 μ) :
-    MemLp (fun ω ↦ miniBatchAvg (fun i ↦ v i ω) s) 2 μ := by
-  simp only [miniBatchAvg_def]; exact (memLp_finsetSum s hv).const_smul _
+private lemma memLp_sampleBatchAvg {Ω E : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℝ E] {mΩ : MeasurableSpace Ω} {μ : Measure Ω} {n b : ℕ}
+    {v : Fin n → Ω → E} (s : Fin b → Fin n) (hv : ∀ i, MemLp (v i) 2 μ) :
+    MemLp (fun ω ↦ sampleBatchAvg (fun i ↦ v i ω) s) 2 μ := by
+  simp only [sampleBatchAvg_def]
+  exact (memLp_finsetSum Finset.univ fun j _ ↦ hv (s j)).const_smul _
 
-private lemma condExp_miniBatch_unbiased_and_var {Ω E : Type*}
+private lemma condExp_sampleBatch_unbiased_and_var {Ω E : Type*}
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
     {mB m₂ mF mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsFiniteMeasure μ]
     (hmB : mB ≤ mΩ) (hm₂ : m₂ ≤ mΩ) (hmF : mF ≤ m₂)
-    {n b : ℕ} (hb1 : 1 ≤ b) (hbn : b ≤ n) {B : Ω → Finset (Fin n)}
-    (hB_mem : ∀ ω, B ω ∈ (Finset.univ : Finset (Fin n)).powersetCard b)
-    (hB_meas₁ : ∀ s ∈ (Finset.univ : Finset (Fin n)).powersetCard b,
-      MeasurableSet[mB] {ω | B ω = s})
-    (hB_unif : ∀ s ∈ (Finset.univ : Finset (Fin n)).powersetCard b,
-      μ.real {ω | B ω = s} = (Nat.choose n b : ℝ)⁻¹)
+    {n b : ℕ} (hn1 : 1 ≤ n) (hb1 : 1 ≤ b) {B : Ω → Fin b → Fin n}
+    (hB_meas₁ : ∀ s : Fin b → Fin n, MeasurableSet[mB] {ω | B ω = s})
+    (hB_unif : ∀ s : Fin b → Fin n, μ.real {ω | B ω = s} = ((n : ℝ) ^ b)⁻¹)
     (hindep : Indep mB m₂ μ) {X : Fin n → Ω → E}
     (hX_meas : ∀ i, StronglyMeasurable[m₂] (X i)) (hX_L2 : ∀ i, MemLp (X i) 2 μ)
     {err : Ω → E}
-    (herr_eq : ∀ ω, err ω = miniBatchAvg (fun i ↦ X i ω) (B ω) - (n : ℝ)⁻¹ • ∑ i : Fin n, X i ω)
+    (herr_eq : ∀ ω, err ω =
+      sampleBatchAvg (fun i ↦ X i ω) (B ω) - (n : ℝ)⁻¹ • ∑ i : Fin n, X i ω)
     (herr_int : Integrable err μ) {Δ : Ω → ℝ} (hΔ_int : Integrable Δ μ)
     (hΔ_eq : ∀ ω, ((n : ℝ) * b)⁻¹ * ∑ i : Fin n, ‖X i ω‖ ^ 2 = Δ ω) :
     (μ[err | mF] =ᵐ[μ] 0) ∧ (μ[(fun ω ↦ ‖err ω‖ ^ 2) | mF] ≤ᵐ[μ] μ[Δ | mF]) := by
-  let P : Finset (Finset (Fin n)) := (Finset.univ : Finset (Fin n)).powersetCard b
-  let U : Finset (Fin n) := Finset.univ
-  have hbU : b ≤ #U := by simpa [U] using hbn
+  let P : Finset (Fin b → Fin n) := Finset.univ
   let meanX : Ω → E := fun ω ↦ (n : ℝ)⁻¹ • ∑ i : Fin n, X i ω
   have hmean_meas : StronglyMeasurable[m₂] meanX :=
     (Finset.stronglyMeasurable_fun_sum Finset.univ fun i _ ↦ hX_meas i).const_smul _
   have hmean_int : Integrable meanX μ :=
     (integrable_finsetSum Finset.univ fun i _ ↦ (hX_L2 i).integrable one_le_two).smul _
   have hunb_m₂ : μ[err | m₂] =ᵐ[μ] 0 := by
-    let f1 : Finset (Fin n) → Ω → E := fun s ω ↦ miniBatchAvg (fun i ↦ X i ω) s
-    have hce1 := condExp_finset_indep_eq hmB hm₂ hB_mem hB_meas₁ hindep (f := f1)
-      (fun s _ ↦ stronglyMeasurable_miniBatchAvg s fun i _ ↦ hX_meas i)
-      (fun s _ ↦ (memLp_miniBatchAvg s fun i _ ↦ hX_L2 i).integrable one_le_two)
-    have hce : μ[(fun ω ↦ miniBatchAvg (fun i ↦ X i ω) (B ω)) | m₂] =ᵐ[μ] meanX := by
+    let f1 : (Fin b → Fin n) → Ω → E := fun s ω ↦ sampleBatchAvg (fun i ↦ X i ω) s
+    have hce1 := condExp_finset_indep_eq hmB hm₂ (fun ω ↦ Finset.mem_univ (B ω))
+      (fun s _ ↦ hB_meas₁ s) hindep (f := f1)
+      (fun s _ ↦ stronglyMeasurable_sampleBatchAvg s hX_meas)
+      (fun s _ ↦ (memLp_sampleBatchAvg s hX_L2).integrable one_le_two)
+    have hce : μ[(fun ω ↦ sampleBatchAvg (fun i ↦ X i ω) (B ω)) | m₂] =ᵐ[μ] meanX := by
       filter_upwards [hce1] with ω hω
       rw [hω, show ∑ s ∈ P, μ.real {ω' | B ω' = s} • f1 s ω =
-          (Nat.choose #U b : ℝ)⁻¹ • ∑ s ∈ U.powersetCard b, miniBatchAvg (fun i ↦ X i ω) s by
-        rw [Finset.smul_sum]; refine Finset.sum_congr rfl fun s hs ↦ ?_; simp [f1, U, hB_unif s hs]]
-      rw [miniBatchAvg_powersetCard_eq hb1 hbU (fun i ↦ X i ω), miniBatchAvg_def]; simp [U, meanX]
-    have hmb_int : Integrable (fun ω ↦ miniBatchAvg (fun i ↦ X i ω) (B ω)) μ := by
-      rw [show (fun ω ↦ miniBatchAvg (fun i ↦ X i ω) (B ω)) = fun ω ↦ err ω + meanX ω by
+          ((n : ℝ) ^ b)⁻¹ • ∑ s : Fin b → Fin n, sampleBatchAvg (fun i ↦ X i ω) s by
+        rw [Finset.smul_sum]; refine Finset.sum_congr rfl fun s _ ↦ ?_
+        simp [f1, hB_unif s]]
+      exact sampleBatchAvg_unif_sum hn1 hb1 (fun i ↦ X i ω)
+    have hmb_int : Integrable (fun ω ↦ sampleBatchAvg (fun i ↦ X i ω) (B ω)) μ := by
+      rw [show (fun ω ↦ sampleBatchAvg (fun i ↦ X i ω) (B ω)) = fun ω ↦ err ω + meanX ω by
         ext ω; rw [herr_eq ω]; simp [meanX]]
       exact herr_int.add hmean_int
-    rw [show err = (fun ω ↦ miniBatchAvg (fun i ↦ X i ω) (B ω)) - meanX from funext herr_eq]
+    rw [show err = (fun ω ↦ sampleBatchAvg (fun i ↦ X i ω) (B ω)) - meanX from funext herr_eq]
     filter_upwards [condExp_sub hmb_int hmean_int m₂, hce] with ω hs hc
     simp only [Pi.sub_apply, Pi.zero_apply] at hs ⊢
     rw [condExp_of_stronglyMeasurable hm₂ hmean_meas hmean_int] at hs; rw [hs, hc, sub_self]
@@ -245,31 +247,23 @@ private lemma condExp_miniBatch_unbiased_and_var {Ω E : Type*}
     (condExp_condExp_of_le (m₀ := mΩ) (μ := μ) hmF hm₂ (f := err)).symm.trans
       ((condExp_congr_ae (m₀ := mΩ) hunb_m₂).trans (by simp [condExp_zero]))
   have hvar_m₂ : μ[(fun ω ↦ ‖err ω‖ ^ 2) | m₂] ≤ᵐ[μ] Δ := by
-    let f2 : Finset (Fin n) → Ω → ℝ := fun s ω ↦
-      ‖miniBatchAvg (fun i ↦ X i ω) s - miniBatchAvg (fun i ↦ X i ω) U‖ ^ 2
-    have hce2 := condExp_finset_indep_eq hmB hm₂ hB_mem hB_meas₁ hindep (f := f2)
-      (fun s _ ↦ ((stronglyMeasurable_miniBatchAvg s fun i _ ↦ hX_meas i).sub
-        (stronglyMeasurable_miniBatchAvg U fun i _ ↦ hX_meas i)).norm.pow 2)
-      (fun s _ ↦ ((memLp_miniBatchAvg s fun i _ ↦ hX_L2 i).sub
-        (memLp_miniBatchAvg U fun i _ ↦ hX_L2 i)).integrable_norm_pow (by norm_num))
+    let f2 : (Fin b → Fin n) → Ω → ℝ := fun s ω ↦
+      ‖sampleBatchAvg (fun i ↦ X i ω) s - meanX ω‖ ^ 2
+    have hce2 := condExp_finset_indep_eq hmB hm₂ (fun ω ↦ Finset.mem_univ (B ω))
+      (fun s _ ↦ hB_meas₁ s) hindep (f := f2)
+      (fun s _ ↦ ((stronglyMeasurable_sampleBatchAvg s hX_meas).sub hmean_meas).norm.pow 2)
+      (fun s _ ↦ (((memLp_sampleBatchAvg s hX_L2).sub
+          ((memLp_finsetSum Finset.univ fun i _ ↦ hX_L2 i).const_smul ((n : ℝ)⁻¹)))
+        |>.integrable_norm_pow (by norm_num)))
     rw [show (fun ω ↦ ‖err ω‖ ^ 2) = fun ω ↦ f2 (B ω) ω by
-      ext ω; simp [f2, U, herr_eq ω, miniBatchAvg_def]]
+      ext ω; simp [f2, herr_eq ω, meanX]]
     filter_upwards [hce2] with ω hω
     rw [hω, ← hΔ_eq ω, show ∑ s ∈ P, μ.real {ω' | B ω' = s} • f2 s ω =
-        (Nat.choose #U b : ℝ)⁻¹ * ∑ s ∈ U.powersetCard b,
-          ‖miniBatchAvg (fun i ↦ X i ω) s - miniBatchAvg (fun i ↦ X i ω) U‖ ^ 2 by
-      rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun s hs ↦ ?_
-      simp [U, f2, hB_unif s hs, smul_eq_mul]]
-    calc
-      _ ≤ ((#U : ℝ)⁻¹ * ∑ i ∈ U, ‖X i ω - miniBatchAvg (fun j ↦ X j ω) U‖ ^ 2) / (b : ℝ) :=
-          inv_choose_mul_sum_powersetCard_norm_miniBatchAvg_sub_sq_le hb1 hbU (fun i ↦ X i ω)
-      _ ≤ ((#U : ℝ)⁻¹ * ∑ i ∈ U, ‖X i ω‖ ^ 2) / (b : ℝ) :=
-          div_le_div_of_nonneg_right
-            (mul_le_mul_of_nonneg_left (sum_norm_sub_miniBatchAvg_sq_le U (fun i ↦ X i ω))
-              (by positivity)) (Nat.cast_nonneg b)
-      _ = ((n : ℝ) * b)⁻¹ * ∑ i : Fin n, ‖X i ω‖ ^ 2 := by
-          have : (#U : ℝ) = n := by simp [U]
-          rw [this]; simp only [U]; ring
+        ((n : ℝ) ^ b)⁻¹ * ∑ s : Fin b → Fin n,
+          ‖sampleBatchAvg (fun i ↦ X i ω) s - meanX ω‖ ^ 2 by
+      rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun s _ ↦ ?_
+      simp [f2, hB_unif s, smul_eq_mul]]
+    exact inv_pow_mul_sum_sampleBatchAvg_sub_sq_le hn1 hb1 (fun i ↦ X i ω)
   exact ⟨hunb, (condExp_condExp_of_le (m₀ := mΩ) (μ := μ) hmF hm₂
     (f := fun ω ↦ ‖err ω‖ ^ 2)).symm.le.trans
       (condExp_mono (m₀ := mΩ) (m := mF) (integrable_condExp (m₀ := mΩ) (m := m₂)) hΔ_int hvar_m₂)⟩
@@ -278,20 +272,18 @@ private lemma vr_estimator_unb_and_var {Ω E : Type*}
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
     {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ] {ℱ : Filtration ℕ mΩ}
     {n b : ℕ} {L : ℝ} {G : Fin n → E → E} (hG : IsAveragedCocoercive L G) (γ : ℕ → ℝ)
-    {x : ℕ → Ω → E} {B : ℕ → Ω → Finset (Fin n)} {k : ℕ} (hb1 : 1 ≤ b) (hbn : b ≤ n)
-    (hB_mem : ∀ j ω, B j ω ∈ (Finset.univ : Finset (Fin n)).powersetCard b)
+    {x : ℕ → Ω → E} {B : ℕ → Ω → Fin b → Fin n} {k : ℕ} (hn1 : 1 ≤ n) (hb1 : 1 ≤ b)
     (hB_meas : ∀ j, Measurable[ℱ (j + 1)] (B j))
-    (hB_unif : ∀ s ∈ (Finset.univ : Finset (Fin n)).powersetCard b,
-      μ.real {ω | B k ω = s} = (Nat.choose n b : ℝ)⁻¹)
+    (hB_unif : ∀ s : Fin b → Fin n, μ.real {ω | B k ω = s} = ((n : ℝ) ^ b)⁻¹)
     {m₂ : MeasurableSpace Ω} (hm₂ : m₂ ≤ mΩ) (hmFk : ℱ k ≤ m₂)
     (hB_indep : Indep (MeasurableSpace.comap (B k) inferInstance) m₂ μ)
     (hx_meas : ∀ j, StronglyMeasurable[ℱ j] (x j)) (hx_L2 : ∀ j, MemLp (x j) 2 μ)
     {z : Fin n → Ω → E} (hz_meas : ∀ i, StronglyMeasurable[m₂] (z i))
     (hz_L2 : ∀ i, MemLp (z i) 2 μ) {sTilde : Ω → E} (hsTilde_L2 : MemLp sTilde 2 μ)
     (hsTilde_eq : ∀ ω, sTilde ω =
-      miniBatchAvg (fun i ↦ G i (x k ω)) (B k ω) -
-        γ k • miniBatchAvg (fun i ↦ G i (xPrev x k ω)) (B k ω) -
-        (1 - γ k) • miniBatchAvg (fun i ↦ z i ω) (B k ω) +
+      sampleBatchAvg (fun i ↦ G i (x k ω)) (B k ω) -
+        γ k • sampleBatchAvg (fun i ↦ G i (xPrev x k ω)) (B k ω) -
+        (1 - γ k) • sampleBatchAvg (fun i ↦ z i ω) (B k ω) +
         ((1 - γ k) * (n : ℝ)⁻¹) • ∑ i : Fin n, z i ω)
     {Δ : Ω → ℝ} (hΔ_int : Integrable Δ μ)
     (hΔ_eq : ∀ ω, Δ ω = ((n : ℝ) * b)⁻¹ *
@@ -301,21 +293,21 @@ private lemma vr_estimator_unb_and_var {Ω E : Type*}
       μ[Δ | ℱ k]) := by
   let X : Fin n → Ω → E := fun i ω ↦ G i (x k ω) - γ k • G i (xPrev x k ω) - (1 - γ k) • z i ω
   have herr_eq : ∀ ω, sTilde ω - exactSOp (finiteSumOp G) γ (fun m ↦ x m ω) k =
-      miniBatchAvg (fun i ↦ X i ω) (B k ω) - (n : ℝ)⁻¹ • ∑ i : Fin n, X i ω := by
+      sampleBatchAvg (fun i ↦ X i ω) (B k ω) - (n : ℝ)⁻¹ • ∑ i : Fin n, X i ω := by
     intro ω
-    have hmb : miniBatchAvg (fun i ↦ X i ω) (B k ω) =
-        miniBatchAvg (fun i ↦ G i (x k ω)) (B k ω) -
-          γ k • miniBatchAvg (fun i ↦ G i (xPrev x k ω)) (B k ω) -
-          (1 - γ k) • miniBatchAvg (fun i ↦ z i ω) (B k ω) := by
-      simp only [X, miniBatchAvg_sub, miniBatchAvg_smul]
+    have hmb : sampleBatchAvg (fun i ↦ X i ω) (B k ω) =
+        sampleBatchAvg (fun i ↦ G i (x k ω)) (B k ω) -
+          γ k • sampleBatchAvg (fun i ↦ G i (xPrev x k ω)) (B k ω) -
+          (1 - γ k) • sampleBatchAvg (fun i ↦ z i ω) (B k ω) := by
+      simp only [X, sampleBatchAvg_sub, sampleBatchAvg_smul]
     have hfull : (n : ℝ)⁻¹ • ∑ i : Fin n, X i ω = finiteSumOp G (x k ω) -
         γ k • finiteSumOp G (xPrev x k ω) - ((1 - γ k) * (n : ℝ)⁻¹) • ∑ i : Fin n, z i ω := by
       simp only [X, finiteSumOp_apply, Finset.sum_sub_distrib, ← Finset.smul_sum, smul_sub,
         smul_smul, mul_comm (n : ℝ)⁻¹]
     rw [hsTilde_eq, exactSOp_apply, ← xPrev_apply, hmb, hfull]; abel
-  exact condExp_miniBatch_unbiased_and_var (mΩ := mΩ)
-    (((hB_meas k).comap_le).trans (ℱ.le (k + 1))) hm₂ hmFk hb1 hbn (hB_mem k)
-    (fun s _ ↦ ⟨{s}, measurableSet_singleton s, rfl⟩) hB_unif hB_indep
+  exact condExp_sampleBatch_unbiased_and_var (mΩ := mΩ)
+    (((hB_meas k).comap_le).trans (ℱ.le (k + 1))) hm₂ hmFk hn1 hb1
+    (fun s ↦ ⟨{s}, measurableSet_singleton s, rfl⟩) hB_unif hB_indep
     (fun i ↦ ((hG.stronglyMeasurable_component i ((hx_meas k).mono hmFk)).sub
       ((hG.stronglyMeasurable_component i
         ((stronglyMeasurable_xPrev hx_meas k).mono hmFk)).const_smul (γ k))).sub
@@ -457,31 +449,31 @@ theorem svrgRef_def {Ω E : Type*} (x : ℕ → Ω → E) (c : ℕ → Ω → Bo
 /-- Loopless-SVRG estimator $\widetilde{S}^k$ (`eq:SVRG_estimator`):
 $(1 - \gamma_k)(G w^k - G_{\mathcal{B}_k} w^k) + G_{\mathcal{B}_k} x^k -
 \gamma_k G_{\mathcal{B}_k} x^{k-1}$. -/
-noncomputable def svrgSTilde {Ω E : Type*} [AddCommGroup E] [Module ℝ E] {n : ℕ}
+noncomputable def svrgSTilde {Ω E : Type*} [AddCommGroup E] [Module ℝ E] {n b : ℕ}
     (G : Fin n → E → E) (γ : ℕ → ℝ) (x w : ℕ → Ω → E)
-    (B : ℕ → Ω → Finset (Fin n)) (k : ℕ) (ω : Ω) : E :=
-  (1 - γ k) • (finiteSumOp G (w k ω) - miniBatchAvg (fun i ↦ G i (w k ω)) (B k ω)) +
-    miniBatchAvg (fun i ↦ G i (x k ω)) (B k ω) -
-    γ k • miniBatchAvg (fun i ↦ G i (xPrev x k ω)) (B k ω)
+    (B : ℕ → Ω → Fin b → Fin n) (k : ℕ) (ω : Ω) : E :=
+  (1 - γ k) • (finiteSumOp G (w k ω) - sampleBatchAvg (fun i ↦ G i (w k ω)) (B k ω)) +
+    sampleBatchAvg (fun i ↦ G i (x k ω)) (B k ω) -
+    γ k • sampleBatchAvg (fun i ↦ G i (xPrev x k ω)) (B k ω)
 
-theorem svrgSTilde_def {Ω E : Type*} [AddCommGroup E] [Module ℝ E] {n : ℕ}
-    (G : Fin n → E → E) (γ : ℕ → ℝ) (x w : ℕ → Ω → E) (B : ℕ → Ω → Finset (Fin n)) :
+theorem svrgSTilde_def {Ω E : Type*} [AddCommGroup E] [Module ℝ E] {n b : ℕ}
+    (G : Fin n → E → E) (γ : ℕ → ℝ) (x w : ℕ → Ω → E) (B : ℕ → Ω → Fin b → Fin n) :
     svrgSTilde G γ x w B = fun k ω ↦
-      (1 - γ k) • (finiteSumOp G (w k ω) - miniBatchAvg (fun i ↦ G i (w k ω)) (B k ω)) +
-        miniBatchAvg (fun i ↦ G i (x k ω)) (B k ω) -
-        γ k • miniBatchAvg (fun i ↦ G i (xPrev x k ω)) (B k ω) := by rfl
+      (1 - γ k) • (finiteSumOp G (w k ω) - sampleBatchAvg (fun i ↦ G i (w k ω)) (B k ω)) +
+        sampleBatchAvg (fun i ↦ G i (x k ω)) (B k ω) -
+        γ k • sampleBatchAvg (fun i ↦ G i (xPrev x k ω)) (B k ω) := by rfl
 
-@[simp] theorem svrgSTilde_apply {Ω E : Type*} [AddCommGroup E] [Module ℝ E] {n : ℕ}
+@[simp] theorem svrgSTilde_apply {Ω E : Type*} [AddCommGroup E] [Module ℝ E] {n b : ℕ}
     (G : Fin n → E → E) (γ : ℕ → ℝ) (x w : ℕ → Ω → E)
-    (B : ℕ → Ω → Finset (Fin n)) (k : ℕ) (ω : Ω) :
+    (B : ℕ → Ω → Fin b → Fin n) (k : ℕ) (ω : Ω) :
     svrgSTilde G γ x w B k ω =
-      (1 - γ k) • (finiteSumOp G (w k ω) - miniBatchAvg (fun i ↦ G i (w k ω)) (B k ω)) +
-        miniBatchAvg (fun i ↦ G i (x k ω)) (B k ω) -
-        γ k • miniBatchAvg (fun i ↦ G i (xPrev x k ω)) (B k ω) := by rfl
+      (1 - γ k) • (finiteSumOp G (w k ω) - sampleBatchAvg (fun i ↦ G i (w k ω)) (B k ω)) +
+        sampleBatchAvg (fun i ↦ G i (x k ω)) (B k ω) -
+        γ k • sampleBatchAvg (fun i ↦ G i (xPrev x k ω)) (B k ω) := by rfl
 
-theorem svrgSTilde_zero {Ω E : Type*} [AddCommGroup E] [Module ℝ E] {n : ℕ}
+theorem svrgSTilde_zero {Ω E : Type*} [AddCommGroup E] [Module ℝ E] {n b : ℕ}
     (G : Fin n → E → E) (γ : ℕ → ℝ) (x : ℕ → Ω → E) (c : ℕ → Ω → Bool)
-    (B : ℕ → Ω → Finset (Fin n)) (ω : Ω) :
+    (B : ℕ → Ω → Fin b → Fin n) (ω : Ω) :
     svrgSTilde G γ x (svrgRef x c) B 0 ω =
       exactSOp (finiteSumOp G) γ (fun m ↦ x m ω) 0 := by
   rw [svrgSTilde_apply, svrgRef_zero, xPrev_apply, xPrev_zero, exactSOp_zero, smul_sub,
@@ -585,33 +577,32 @@ end SVRGParamBounds
 /-- Stochastic sampling specification for the loopless-SVRG estimator (`eq:SVRG_estimator`,
 `eq:SG_estimator_w`, `le:SVRG_estimator`): at each step $k \ge 1$, the Bernoulli switch
 $c_k$ has success probability $p \in (0, 1)$ and is independent of $\mathcal{F}_k$, the
-mini-batch $\mathcal{B}_k$ is drawn uniformly without replacement from $b$-element subsets of
-$\mathrm{Fin}\, n$ ($1 \le b \le n$) independently of $\mathcal{F}_k \sqcup \sigma(c_k)$, and
+mini-batch $\mathcal{B}_k$ is drawn i.i.d. uniformly with replacement from
+`Fin b → Fin n` ($1 \le n$, $1 \le b$) independently of $\mathcal{F}_k \sqcup \sigma(c_k)$, and
 both $c_k$ and $\mathcal{B}_k$ are $\mathcal{F}_{k+1}$-measurable (with $\mathcal{B}_0$ also
-$\mathcal{F}_1$-measurable on $b$-element subsets). -/
+$\mathcal{F}_1$-measurable). -/
 structure IsLooplessSVRG {Ω : Type*} {mΩ : MeasurableSpace Ω}
     (ℱ : Filtration ℕ mΩ) (μ : Measure Ω) (n b : ℕ) (p : ℝ)
-    (c : ℕ → Ω → Bool) (B : ℕ → Ω → Finset (Fin n)) : Prop where
+    (c : ℕ → Ω → Bool) (B : ℕ → Ω → Fin b → Fin n) : Prop where
+  hn_pos : 1 ≤ n
   hb_pos : 1 ≤ b
-  hb_le : b ≤ n
   hp_pos : 0 < p
   hp_lt_one : p < 1
   c_meas : ∀ k ≥ 1, Measurable[ℱ (k + 1)] (c k)
   c_indep : ∀ k ≥ 1, Indep (MeasurableSpace.comap (c k) inferInstance) (ℱ k) μ
   c_prob_true : ∀ k ≥ 1, μ.real {ω | c k ω = true} = p
-  B_mem : ∀ k ω, B k ω ∈ (Finset.univ : Finset (Fin n)).powersetCard b
   B_meas : ∀ k, Measurable[ℱ (k + 1)] (B k)
   B_indep : ∀ k ≥ 1, Indep (MeasurableSpace.comap (B k) inferInstance)
     (ℱ k ⊔ MeasurableSpace.comap (c k) inferInstance) μ
-  B_unif : ∀ k ≥ 1, ∀ s ∈ (Finset.univ : Finset (Fin n)).powersetCard b,
-    μ.real {ω | B k ω = s} = (Nat.choose n b : ℝ)⁻¹
+  B_unif : ∀ k ≥ 1, ∀ s : Fin b → Fin n,
+    μ.real {ω | B k ω = s} = ((n : ℝ) ^ b)⁻¹
 
 section SVRGMeasAndLp
 
 variable {Ω E : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} {ℱ : Filtration ℕ mΩ}
 
 theorem IsLooplessSVRG.c_prob_false [IsProbabilityMeasure μ]
-    {n b : ℕ} {p : ℝ} {c : ℕ → Ω → Bool} {B : ℕ → Ω → Finset (Fin n)}
+    {n b : ℕ} {p : ℝ} {c : ℕ → Ω → Bool} {B : ℕ → Ω → Fin b → Fin n}
     (hS : IsLooplessSVRG ℱ μ n b p c B) {k : ℕ} (hk : 1 ≤ k) :
     μ.real {ω | c k ω = false} = 1 - p := by
   have htrue : MeasurableSet {ω | c k ω = true} :=
@@ -654,24 +645,24 @@ theorem memLp_svrgRef [NormedAddCommGroup E] [NormedSpace ℝ E]
 theorem stronglyMeasurable_svrgSTilde [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {n b : ℕ} {L : ℝ} {G : Fin n → E → E}
     (hG : IsAveragedCocoercive L G) (γ : ℕ → ℝ) {x w : ℕ → Ω → E}
-    {B : ℕ → Ω → Finset (Fin n)}
+    {B : ℕ → Ω → Fin b → Fin n}
     (hx : ∀ k, StronglyMeasurable[ℱ k] (x k))
     (hw : ∀ k, StronglyMeasurable[ℱ (k + 1)] (w k))
-    (hB_mem : ∀ k ω, B k ω ∈ (Finset.univ : Finset (Fin n)).powersetCard b)
     (hB_meas : ∀ k, Measurable[ℱ (k + 1)] (B k)) (k : ℕ) :
     StronglyMeasurable[ℱ (k + 1)] (svrgSTilde G γ x w B k) := by
-  let f : Finset (Fin n) → Ω → E := fun s ω ↦
-    (1 - γ k) • (finiteSumOp G (w k ω) - miniBatchAvg (fun i ↦ G i (w k ω)) s) +
-      miniBatchAvg (fun i ↦ G i (x k ω)) s - γ k • miniBatchAvg (fun i ↦ G i (xPrev x k ω)) s
+  let f : (Fin b → Fin n) → Ω → E := fun s ω ↦
+    (1 - γ k) • (finiteSumOp G (w k ω) - sampleBatchAvg (fun i ↦ G i (w k ω)) s) +
+      sampleBatchAvg (fun i ↦ G i (x k ω)) s -
+      γ k • sampleBatchAvg (fun i ↦ G i (xPrev x k ω)) s
   rw [show svrgSTilde G γ x w B k = fun ω ↦ f (B k ω) ω from funext (svrgSTilde_apply G γ x w B k)]
-  refine stronglyMeasurable_finset_select (hB_mem k)
+  refine stronglyMeasurable_finset_select (fun ω ↦ Finset.mem_univ (B k ω))
     (fun s _ ↦ hB_meas k (measurableSet_singleton s)) (f := f) fun s _ ↦ ?_
   exact ((((hG.stronglyMeasurable_finiteSumOp (hw k)).sub
-    (stronglyMeasurable_miniBatchAvg s fun i _ ↦
+    (stronglyMeasurable_sampleBatchAvg s fun i ↦
       hG.stronglyMeasurable_component i (hw k))).const_smul (1 - γ k)).add
-    (stronglyMeasurable_miniBatchAvg s fun i _ ↦
+    (stronglyMeasurable_sampleBatchAvg s fun i ↦
       hG.stronglyMeasurable_component i ((hx k).mono (ℱ.mono (Nat.le_succ k))))).sub
-    ((stronglyMeasurable_miniBatchAvg s fun i _ ↦ hG.stronglyMeasurable_component i
+    ((stronglyMeasurable_sampleBatchAvg s fun i ↦ hG.stronglyMeasurable_component i
       ((stronglyMeasurable_xPrev hx k).mono (ℱ.mono (Nat.le_succ k)))).const_smul (γ k))
 
 theorem stronglyMeasurable_svrgDelta [NormedAddCommGroup E] [InnerProductSpace ℝ E]
@@ -686,26 +677,26 @@ theorem stronglyMeasurable_svrgDelta [NormedAddCommGroup E] [InnerProductSpace �
 theorem memLp_svrgSTilde_step [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [IsFiniteMeasure μ] {n b : ℕ} {L : ℝ} {G : Fin n → E → E}
     (hG : IsAveragedCocoercive L G) (γ : ℕ → ℝ) {x w : ℕ → Ω → E}
-    {B : ℕ → Ω → Finset (Fin n)} {k : ℕ}
+    {B : ℕ → Ω → Fin b → Fin n} {k : ℕ}
     (hxk : MemLp (x k) 2 μ) (hxpk : MemLp (xPrev x k) 2 μ) (hwk : MemLp (w k) 2 μ)
-    (hBk_mem : ∀ ω, B k ω ∈ (Finset.univ : Finset (Fin n)).powersetCard b)
     (hBk_meas : Measurable (B k)) :
     MemLp (svrgSTilde G γ x w B k) 2 μ := by
-  let f : Finset (Fin n) → Ω → E := fun s ω ↦
-    (1 - γ k) • (finiteSumOp G (w k ω) - miniBatchAvg (fun i ↦ G i (w k ω)) s) +
-      miniBatchAvg (fun i ↦ G i (x k ω)) s - γ k • miniBatchAvg (fun i ↦ G i (xPrev x k ω)) s
+  let f : (Fin b → Fin n) → Ω → E := fun s ω ↦
+    (1 - γ k) • (finiteSumOp G (w k ω) - sampleBatchAvg (fun i ↦ G i (w k ω)) s) +
+      sampleBatchAvg (fun i ↦ G i (x k ω)) s -
+      γ k • sampleBatchAvg (fun i ↦ G i (xPrev x k ω)) s
   rw [show svrgSTilde G γ x w B k = fun ω ↦ f (B k ω) ω from funext (svrgSTilde_apply G γ x w B k)]
-  refine memLp_finset_select hBk_mem (fun s _ ↦ hBk_meas (measurableSet_singleton s)) (f := f)
-    fun s _ ↦ ?_
+  refine memLp_finset_select (fun ω ↦ Finset.mem_univ (B k ω))
+    (fun s _ ↦ hBk_meas (measurableSet_singleton s)) (f := f) fun s _ ↦ ?_
   exact ((((hG.memLp_finiteSumOp hwk).sub
-    (memLp_miniBatchAvg s fun i _ ↦ hG.memLp_component i hwk)).const_smul (1 - γ k)).add
-    (memLp_miniBatchAvg s fun i _ ↦ hG.memLp_component i hxk)).sub
-    ((memLp_miniBatchAvg s fun i _ ↦ hG.memLp_component i hxpk).const_smul (γ k))
+    (memLp_sampleBatchAvg s fun i ↦ hG.memLp_component i hwk)).const_smul (1 - γ k)).add
+    (memLp_sampleBatchAvg s fun i ↦ hG.memLp_component i hxk)).sub
+    ((memLp_sampleBatchAvg s fun i ↦ hG.memLp_component i hxpk).const_smul (γ k))
 
 theorem memLp_x_and_svrgSTilde [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [IsFiniteMeasure μ] {n b : ℕ} {p L : ℝ} {G : Fin n → E → E}
     (hG : IsAveragedCocoercive L G) {θ γ η : ℕ → ℝ} {x : ℕ → Ω → E}
-    {c : ℕ → Ω → Bool} {B : ℕ → Ω → Finset (Fin n)}
+    {c : ℕ → Ω → Bool} {B : ℕ → Ω → Fin b → Fin n}
     (hS : IsLooplessSVRG ℱ μ n b p c B)
     (hVFKM : IsVFKM (finiteSumOp G) θ γ η ℱ x (svrgSTilde G γ x (svrgRef x c) B))
     (hx0 : MemLp (x 0) 2 μ) :
@@ -715,7 +706,7 @@ theorem memLp_x_and_svrgSTilde [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   have hc_m : ∀ k ≥ 1, Measurable (c k) := fun k hk ↦ (hS.c_meas k hk).mono (ℱ.le (k + 1)) le_rfl
   have hB_m : ∀ k, Measurable (B k) := fun k ↦ (hS.B_meas k).mono (ℱ.le (k + 1)) le_rfl
   have hpair := memLp_vfkm_of_step hVFKM hx0 (P := fun k ↦ MemLp (svrgRef x c k) 2 μ) hx0
-    (fun m hxm hxp hwm ↦ memLp_svrgSTilde_step hG γ hxm hxp hwm (hS.B_mem m) (hB_m m))
+    (fun m hxm hxp hwm ↦ memLp_svrgSTilde_step hG γ hxm hxp hwm (hB_m m))
     (fun m hxm hwm ↦ by
       let f : Bool → Ω → E := fun b_val ω ↦ if b_val then x m ω else svrgRef x c m ω
       rw [show svrgRef x c (m + 1) = fun ω ↦ f (c (m + 1) ω) ω from funext (svrgRef_succ x c m)]
@@ -724,7 +715,7 @@ theorem memLp_x_and_svrgSTilde [NormedAddCommGroup E] [InnerProductSpace ℝ E]
         (fun b_val _ ↦ hc_m (m + 1) (by omega) (measurableSet_singleton b_val)) (f := f)
         fun b_val _ ↦ by cases b_val <;> simp [f, hxm, hwm])
   exact ⟨fun k ↦ (hpair k).1, fun k ↦ (hpair k).2, fun k ↦ memLp_svrgSTilde_step hG γ
-    (hpair k).1 (memLp_xPrev (fun j ↦ (hpair j).1) k) (hpair k).2 (hS.B_mem k) (hB_m k)⟩
+    (hpair k).1 (memLp_xPrev (fun j ↦ (hpair j).1) k) (hpair k).2 (hB_m k)⟩
 
 theorem integrable_svrgDelta [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [IsFiniteMeasure μ] {n : ℕ} {L : ℝ} {G : Fin n → E → E}
@@ -748,7 +739,7 @@ lagged $U_{k-1}$ term. -/
 theorem le_SVRG_estimator_eqs [CompleteSpace E] [IsProbabilityMeasure μ] {n b : ℕ} {p L : ℝ}
     {G : Fin n → E → E} (hG : IsAveragedCocoercive L G) {γ : ℕ → ℝ}
     (hγ_ne : ∀ k, γ k ≠ 1) {x : ℕ → Ω → E} {c : ℕ → Ω → Bool}
-    {B : ℕ → Ω → Finset (Fin n)} (hS : IsLooplessSVRG ℱ μ n b p c B)
+    {B : ℕ → Ω → Fin b → Fin n} (hS : IsLooplessSVRG ℱ μ n b p c B)
     (hx_meas : ∀ k, StronglyMeasurable[ℱ k] (x k))
     (hx_L2 : ∀ k, MemLp (x k) 2 μ) {k : ℕ} (hk : 1 ≤ k) :
     (μ[(fun ω ↦ svrgSTilde G γ x (svrgRef x c) B k ω -
@@ -781,13 +772,13 @@ theorem le_SVRG_estimator_eqs [CompleteSpace E] [IsProbabilityMeasure μ] {n b :
     cases b_val
     · simpa [f] using (stronglyMeasurable_svrgRef (mΩ := mΩ) hx_meas hS.c_meas m).mono hmFk_le_mFC
     · simpa [f] using (hx_meas m).mono ((ℱ.mono (Nat.le_succ m)).trans hmFk_le_mFC)
-  have h_unb_var := vr_estimator_unb_and_var (mΩ := mΩ) hG γ hS.hb_pos hS.hb_le
-    hS.B_mem hS.B_meas (hS.B_unif k hk) hmFC_le hmFk_le_mFC (hS.B_indep k hk)
+  have h_unb_var := vr_estimator_unb_and_var (mΩ := mΩ) hG γ hS.hn_pos hS.hb_pos
+    hS.B_meas (hS.B_unif k hk) hmFC_le hmFk_le_mFC (hS.B_indep k hk)
     hx_meas hx_L2 (z := fun i ω ↦ G i (w k ω))
     (fun i ↦ hG.stronglyMeasurable_component i hwk_mFC)
     (fun i ↦ hG.memLp_component (mΩ := mΩ) i (hw_L2 k))
     (memLp_svrgSTilde_step (mΩ := mΩ) hG γ (hx_L2 k) (memLp_xPrev (mΩ := mΩ) hx_L2 k)
-      (hw_L2 k) (hS.B_mem k) ((hS.B_meas k).mono (ℱ.le (k + 1)) le_rfl))
+      (hw_L2 k) ((hS.B_meas k).mono (ℱ.le (k + 1)) le_rfl))
     (fun ω ↦ by
       rw [svrgSTilde_apply, finiteSumOp_apply, smul_sub, smul_smul,
         mul_comm (1 - γ k) (n : ℝ)⁻¹]; abel)
@@ -873,7 +864,7 @@ theorem le_SVRG_estimator_eqs [CompleteSpace E] [IsProbabilityMeasure μ] {n b :
 theorem isVarianceReducedEstimator_svrg [CompleteSpace E] [IsProbabilityMeasure μ]
     {n b : ℕ} {p L : ℝ} {G : Fin n → E → E} (hG : IsAveragedCocoercive L G) {θ γ η : ℕ → ℝ}
     (hγ : ∀ k, γ k ≠ 1 ∧ |γ k| ≤ 1) {x : ℕ → Ω → E} {c : ℕ → Ω → Bool}
-    {B : ℕ → Ω → Finset (Fin n)} (hS : IsLooplessSVRG ℱ μ n b p c B)
+    {B : ℕ → Ω → Fin b → Fin n} (hS : IsLooplessSVRG ℱ μ n b p c B)
     (hVFKM : IsVFKM (finiteSumOp G) θ γ η ℱ x (svrgSTilde G γ x (svrgRef x c) B))
     (hx0 : MemLp (x 0) 2 μ) :
     IsVarianceReducedEstimator G γ ℱ μ x (svrgSTilde G γ x (svrgRef x c) B)
@@ -901,7 +892,7 @@ theorem isVarianceReducedEstimator_svrg [CompleteSpace E] [IsProbabilityMeasure 
 
 end SVRGMainTheorems
 
-/-! ### Repaired Two-Batch Without-Replacement SAGA Estimator (`subsec:SAGA_estimator`) -/
+/-! ### Repaired Two-Batch SAGA Estimator (`subsec:SAGA_estimator`) -/
 
 /-- SAGA component table $\widehat{G}^k_i$ (`eq:SAGA_ref_points`, repaired with independent
 table-refresh batch $\widehat{\mathcal{B}}_k$): initialized at $\widehat{G}^0_i = G_i x^0$ and
@@ -933,35 +924,35 @@ theorem sagaTable_def {Ω E : Type*} {n : ℕ} (G : Fin n → E → E) (x : ℕ 
 $\frac{1 - \gamma_k}{n} \sum_{i=0}^{n-1} \widehat{G}^k_i +
 G_{\mathcal{B}_k} x^k - \gamma_k G_{\mathcal{B}_k} x^{k-1} -
 (1 - \gamma_k) \widehat{G}^k_{\mathcal{B}_k}$. -/
-noncomputable def sagaSTilde {Ω E : Type*} [AddCommGroup E] [Module ℝ E] {n : ℕ}
+noncomputable def sagaSTilde {Ω E : Type*} [AddCommGroup E] [Module ℝ E] {n b : ℕ}
     (G : Fin n → E → E) (γ : ℕ → ℝ) (x : ℕ → Ω → E)
-    (table : ℕ → Ω → Fin n → E) (B : ℕ → Ω → Finset (Fin n)) (k : ℕ) (ω : Ω) : E :=
+    (table : ℕ → Ω → Fin n → E) (B : ℕ → Ω → Fin b → Fin n) (k : ℕ) (ω : Ω) : E :=
   ((1 - γ k) * (n : ℝ)⁻¹) • ∑ i : Fin n, table k ω i +
-    miniBatchAvg (fun i ↦ G i (x k ω)) (B k ω) -
-    γ k • miniBatchAvg (fun i ↦ G i (xPrev x k ω)) (B k ω) -
-    (1 - γ k) • miniBatchAvg (fun i ↦ table k ω i) (B k ω)
+    sampleBatchAvg (fun i ↦ G i (x k ω)) (B k ω) -
+    γ k • sampleBatchAvg (fun i ↦ G i (xPrev x k ω)) (B k ω) -
+    (1 - γ k) • sampleBatchAvg (fun i ↦ table k ω i) (B k ω)
 
-theorem sagaSTilde_def {Ω E : Type*} [AddCommGroup E] [Module ℝ E] {n : ℕ}
+theorem sagaSTilde_def {Ω E : Type*} [AddCommGroup E] [Module ℝ E] {n b : ℕ}
     (G : Fin n → E → E) (γ : ℕ → ℝ) (x : ℕ → Ω → E)
-    (table : ℕ → Ω → Fin n → E) (B : ℕ → Ω → Finset (Fin n)) :
+    (table : ℕ → Ω → Fin n → E) (B : ℕ → Ω → Fin b → Fin n) :
     sagaSTilde G γ x table B = fun k ω ↦
       ((1 - γ k) * (n : ℝ)⁻¹) • ∑ i : Fin n, table k ω i +
-        miniBatchAvg (fun i ↦ G i (x k ω)) (B k ω) -
-        γ k • miniBatchAvg (fun i ↦ G i (xPrev x k ω)) (B k ω) -
-        (1 - γ k) • miniBatchAvg (fun i ↦ table k ω i) (B k ω) := by rfl
+        sampleBatchAvg (fun i ↦ G i (x k ω)) (B k ω) -
+        γ k • sampleBatchAvg (fun i ↦ G i (xPrev x k ω)) (B k ω) -
+        (1 - γ k) • sampleBatchAvg (fun i ↦ table k ω i) (B k ω) := by rfl
 
-@[simp] theorem sagaSTilde_apply {Ω E : Type*} [AddCommGroup E] [Module ℝ E] {n : ℕ}
+@[simp] theorem sagaSTilde_apply {Ω E : Type*} [AddCommGroup E] [Module ℝ E] {n b : ℕ}
     (G : Fin n → E → E) (γ : ℕ → ℝ) (x : ℕ → Ω → E)
-    (table : ℕ → Ω → Fin n → E) (B : ℕ → Ω → Finset (Fin n)) (k : ℕ) (ω : Ω) :
+    (table : ℕ → Ω → Fin n → E) (B : ℕ → Ω → Fin b → Fin n) (k : ℕ) (ω : Ω) :
     sagaSTilde G γ x table B k ω =
       ((1 - γ k) * (n : ℝ)⁻¹) • ∑ i : Fin n, table k ω i +
-        miniBatchAvg (fun i ↦ G i (x k ω)) (B k ω) -
-        γ k • miniBatchAvg (fun i ↦ G i (xPrev x k ω)) (B k ω) -
-        (1 - γ k) • miniBatchAvg (fun i ↦ table k ω i) (B k ω) := by rfl
+        sampleBatchAvg (fun i ↦ G i (x k ω)) (B k ω) -
+        γ k • sampleBatchAvg (fun i ↦ G i (xPrev x k ω)) (B k ω) -
+        (1 - γ k) • sampleBatchAvg (fun i ↦ table k ω i) (B k ω) := by rfl
 
-theorem sagaSTilde_zero {Ω E : Type*} [AddCommGroup E] [Module ℝ E] {n : ℕ}
+theorem sagaSTilde_zero {Ω E : Type*} [AddCommGroup E] [Module ℝ E] {n b : ℕ}
     (G : Fin n → E → E) (γ : ℕ → ℝ) (x : ℕ → Ω → E)
-    (Bhat B : ℕ → Ω → Finset (Fin n)) (ω : Ω) :
+    (Bhat : ℕ → Ω → Finset (Fin n)) (B : ℕ → Ω → Fin b → Fin n) (ω : Ω) :
     sagaSTilde G γ x (sagaTable G x Bhat) B 0 ω =
       exactSOp (finiteSumOp G) γ (fun m ↦ x m ω) 0 := by
   rw [sagaSTilde_apply, xPrev_apply, xPrev_zero, exactSOp_zero, finiteSumOp_apply, smul_smul,
@@ -1093,16 +1084,16 @@ theorem sagaThetaHat_le_four_mul_div {n b : ℕ} (hb : 1 ≤ b) (hbn : b ≤ n) 
 
 end SAGAParamBounds
 
-/-- Repaired two-batch without-replacement SAGA sampling specification (`eq:SAGA_estimator`,
-`eq:SAGA_ref_points`, `le:SAGA_estimator`): at each step $k \ge 1$, the table-refresh mini-batch
+/-- Two-batch SAGA sampling specification (`eq:SAGA_estimator`, `eq:SAGA_ref_points`,
+`le:SAGA_estimator`): at each step $k \ge 1$, the table-refresh mini-batch
 $\widehat{\mathcal{B}}_k$ is drawn uniformly without replacement from $b$-element subsets of
 $\mathrm{Fin}\, n$ ($1 \le b \le n$) independently of $\mathcal{F}_k$, the evaluation mini-batch
-$\mathcal{B}_k$ is drawn uniformly without replacement from $b$-element subsets of
-$\mathrm{Fin}\, n$ independently of $\mathcal{F}_k \sqcup \sigma(\widehat{\mathcal{B}}_k)$,
-and both $\widehat{\mathcal{B}}_k$ and $\mathcal{B}_k$ are $\mathcal{F}_{k+1}$-measurable. -/
+$\mathcal{B}_k$ is drawn i.i.d. uniformly with replacement from `Fin b → Fin n` independently of
+$\mathcal{F}_k \sqcup \sigma(\widehat{\mathcal{B}}_k)$, and both $\widehat{\mathcal{B}}_k$ and
+$\mathcal{B}_k$ are $\mathcal{F}_{k+1}$-measurable. -/
 structure IsTwoBatchSAGA {Ω : Type*} {mΩ : MeasurableSpace Ω}
     (ℱ : Filtration ℕ mΩ) (μ : Measure Ω) (n b : ℕ)
-    (Bhat B : ℕ → Ω → Finset (Fin n)) : Prop where
+    (Bhat : ℕ → Ω → Finset (Fin n)) (B : ℕ → Ω → Fin b → Fin n) : Prop where
   hb_pos : 1 ≤ b
   hb_le : b ≤ n
   Bhat_mem : ∀ k ω, Bhat k ω ∈ (Finset.univ : Finset (Fin n)).powersetCard b
@@ -1110,12 +1101,11 @@ structure IsTwoBatchSAGA {Ω : Type*} {mΩ : MeasurableSpace Ω}
   Bhat_indep : ∀ k ≥ 1, Indep (MeasurableSpace.comap (Bhat k) inferInstance) (ℱ k) μ
   Bhat_unif : ∀ k ≥ 1, ∀ s ∈ (Finset.univ : Finset (Fin n)).powersetCard b,
     μ.real {ω | Bhat k ω = s} = (Nat.choose n b : ℝ)⁻¹
-  B_mem : ∀ k ω, B k ω ∈ (Finset.univ : Finset (Fin n)).powersetCard b
   B_meas : ∀ k, Measurable[ℱ (k + 1)] (B k)
   B_indep : ∀ k ≥ 1, Indep (MeasurableSpace.comap (B k) inferInstance)
     (ℱ k ⊔ MeasurableSpace.comap (Bhat k) inferInstance) μ
-  B_unif : ∀ k ≥ 1, ∀ s ∈ (Finset.univ : Finset (Fin n)).powersetCard b,
-    μ.real {ω | B k ω = s} = (Nat.choose n b : ℝ)⁻¹
+  B_unif : ∀ k ≥ 1, ∀ s : Fin b → Fin n,
+    μ.real {ω | B k ω = s} = ((n : ℝ) ^ b)⁻¹
 
 section SAGAMeasAndLp
 
@@ -1161,27 +1151,26 @@ theorem memLp_sagaTable [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 theorem stronglyMeasurable_sagaSTilde [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {n b : ℕ} {L : ℝ} {G : Fin n → E → E} (hG : IsAveragedCocoercive L G) (γ : ℕ → ℝ)
-    {x : ℕ → Ω → E} {table : ℕ → Ω → Fin n → E} {B : ℕ → Ω → Finset (Fin n)}
+    {x : ℕ → Ω → E} {table : ℕ → Ω → Fin n → E} {B : ℕ → Ω → Fin b → Fin n}
     (hx : ∀ k, StronglyMeasurable[ℱ k] (x k))
     (htable : ∀ k i, StronglyMeasurable[ℱ (k + 1)] (fun ω ↦ table k ω i))
-    (hB_mem : ∀ k ω, B k ω ∈ (Finset.univ : Finset (Fin n)).powersetCard b)
     (hB_meas : ∀ k, Measurable[ℱ (k + 1)] (B k)) (k : ℕ) :
     StronglyMeasurable[ℱ (k + 1)] (sagaSTilde G γ x table B k) := by
-  let f : Finset (Fin n) → Ω → E := fun s ω ↦
+  let f : (Fin b → Fin n) → Ω → E := fun s ω ↦
     ((1 - γ k) * (n : ℝ)⁻¹) • ∑ i : Fin n, table k ω i +
-      miniBatchAvg (fun i ↦ G i (x k ω)) s -
-      γ k • miniBatchAvg (fun i ↦ G i (xPrev x k ω)) s -
-      (1 - γ k) • miniBatchAvg (fun i ↦ table k ω i) s
+      sampleBatchAvg (fun i ↦ G i (x k ω)) s -
+      γ k • sampleBatchAvg (fun i ↦ G i (xPrev x k ω)) s -
+      (1 - γ k) • sampleBatchAvg (fun i ↦ table k ω i) s
   rw [show sagaSTilde G γ x table B k = fun ω ↦ f (B k ω) ω from
     funext (sagaSTilde_apply G γ x table B k)]
-  refine stronglyMeasurable_finset_select (hB_mem k)
+  refine stronglyMeasurable_finset_select (fun ω ↦ Finset.mem_univ (B k ω))
     (fun s _ ↦ hB_meas k (measurableSet_singleton s)) (f := f) fun s _ ↦ ?_
   exact ((((Finset.stronglyMeasurable_fun_sum Finset.univ fun i _ ↦ htable k i).const_smul _).add
-    (stronglyMeasurable_miniBatchAvg s fun i _ ↦
+    (stronglyMeasurable_sampleBatchAvg s fun i ↦
       hG.stronglyMeasurable_component i ((hx k).mono (ℱ.mono (Nat.le_succ k))))).sub
-    ((stronglyMeasurable_miniBatchAvg s fun i _ ↦ hG.stronglyMeasurable_component i
+    ((stronglyMeasurable_sampleBatchAvg s fun i ↦ hG.stronglyMeasurable_component i
       ((stronglyMeasurable_xPrev hx k).mono (ℱ.mono (Nat.le_succ k)))).const_smul (γ k))).sub
-    ((stronglyMeasurable_miniBatchAvg s fun i _ ↦ htable k i).const_smul (1 - γ k))
+    ((stronglyMeasurable_sampleBatchAvg s fun i ↦ htable k i).const_smul (1 - γ k))
 
 theorem stronglyMeasurable_sagaDelta [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {n b : ℕ} {L : ℝ} {G : Fin n → E → E} (hG : IsAveragedCocoercive L G) (γ : ℕ → ℝ)
@@ -1194,30 +1183,29 @@ theorem stronglyMeasurable_sagaDelta [NormedAddCommGroup E] [InnerProductSpace �
 theorem memLp_sagaSTilde_step [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [IsFiniteMeasure μ] {n b : ℕ} {L : ℝ} {G : Fin n → E → E}
     (hG : IsAveragedCocoercive L G) (γ : ℕ → ℝ) {x : ℕ → Ω → E}
-    {table : ℕ → Ω → Fin n → E} {B : ℕ → Ω → Finset (Fin n)} {k : ℕ}
+    {table : ℕ → Ω → Fin n → E} {B : ℕ → Ω → Fin b → Fin n} {k : ℕ}
     (hxk : MemLp (x k) 2 μ) (hxpk : MemLp (xPrev x k) 2 μ)
     (htablek : ∀ i, MemLp (fun ω ↦ table k ω i) 2 μ)
-    (hBk_mem : ∀ ω, B k ω ∈ (Finset.univ : Finset (Fin n)).powersetCard b)
     (hBk_meas : Measurable (B k)) :
     MemLp (sagaSTilde G γ x table B k) 2 μ := by
-  let f : Finset (Fin n) → Ω → E := fun s ω ↦
+  let f : (Fin b → Fin n) → Ω → E := fun s ω ↦
     ((1 - γ k) * (n : ℝ)⁻¹) • ∑ i : Fin n, table k ω i +
-      miniBatchAvg (fun i ↦ G i (x k ω)) s -
-      γ k • miniBatchAvg (fun i ↦ G i (xPrev x k ω)) s -
-      (1 - γ k) • miniBatchAvg (fun i ↦ table k ω i) s
+      sampleBatchAvg (fun i ↦ G i (x k ω)) s -
+      γ k • sampleBatchAvg (fun i ↦ G i (xPrev x k ω)) s -
+      (1 - γ k) • sampleBatchAvg (fun i ↦ table k ω i) s
   rw [show sagaSTilde G γ x table B k = fun ω ↦ f (B k ω) ω from
     funext (sagaSTilde_apply G γ x table B k)]
-  refine memLp_finset_select hBk_mem (fun s _ ↦ hBk_meas (measurableSet_singleton s)) (f := f)
-    fun s _ ↦ ?_
+  refine memLp_finset_select (fun ω ↦ Finset.mem_univ (B k ω))
+    (fun s _ ↦ hBk_meas (measurableSet_singleton s)) (f := f) fun s _ ↦ ?_
   exact ((((memLp_finsetSum Finset.univ fun i _ ↦ htablek i).const_smul _).add
-    (memLp_miniBatchAvg s fun i _ ↦ hG.memLp_component i hxk)).sub
-    ((memLp_miniBatchAvg s fun i _ ↦ hG.memLp_component i hxpk).const_smul (γ k))).sub
-    ((memLp_miniBatchAvg s fun i _ ↦ htablek i).const_smul (1 - γ k))
+    (memLp_sampleBatchAvg s fun i ↦ hG.memLp_component i hxk)).sub
+    ((memLp_sampleBatchAvg s fun i ↦ hG.memLp_component i hxpk).const_smul (γ k))).sub
+    ((memLp_sampleBatchAvg s fun i ↦ htablek i).const_smul (1 - γ k))
 
 theorem memLp_x_and_sagaSTilde [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [IsFiniteMeasure μ] {n b : ℕ} {L : ℝ} {G : Fin n → E → E}
     (hG : IsAveragedCocoercive L G) {θ γ η : ℕ → ℝ} {x : ℕ → Ω → E}
-    {Bhat B : ℕ → Ω → Finset (Fin n)}
+    {Bhat : ℕ → Ω → Finset (Fin n)} {B : ℕ → Ω → Fin b → Fin n}
     (hS : IsTwoBatchSAGA ℱ μ n b Bhat B)
     (hVFKM : IsVFKM (finiteSumOp G) θ γ η ℱ x (sagaSTilde G γ x (sagaTable G x Bhat) B))
     (hx0 : MemLp (x 0) 2 μ) :
@@ -1229,7 +1217,7 @@ theorem memLp_x_and_sagaSTilde [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   have hpair := memLp_vfkm_of_step hVFKM hx0
     (P := fun k ↦ ∀ i, MemLp (fun ω ↦ sagaTable G x Bhat k ω i) 2 μ)
     (fun i ↦ hG.memLp_component i hx0)
-    (fun m hxm hxp htm ↦ memLp_sagaSTilde_step hG γ hxm hxp htm (hS.B_mem m) (hB_m m))
+    (fun m hxm hxp htm ↦ memLp_sagaSTilde_step hG γ hxm hxp htm (hB_m m))
     (fun m hxm htm i ↦ by
       let f : Finset (Fin n) → Ω → E := fun s ω ↦
         if i ∈ s then G i (x m ω) else sagaTable G x Bhat m ω i
@@ -1239,7 +1227,7 @@ theorem memLp_x_and_sagaSTilde [NormedAddCommGroup E] [InnerProductSpace ℝ E]
         (fun s _ ↦ hBhat_m (m + 1) (measurableSet_singleton s)) (f := f) fun s _ ↦ ?_
       by_cases his : i ∈ s <;> simp [f, his, hG.memLp_component i hxm, htm i])
   exact ⟨fun k ↦ (hpair k).1, fun k ↦ (hpair k).2, fun k ↦ memLp_sagaSTilde_step hG γ
-    (hpair k).1 (memLp_xPrev (fun j ↦ (hpair j).1) k) (hpair k).2 (hS.B_mem k) (hB_m k)⟩
+    (hpair k).1 (memLp_xPrev (fun j ↦ (hpair j).1) k) (hpair k).2 (hB_m k)⟩
 
 theorem integrable_sagaDelta [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [IsFiniteMeasure μ] {n : ℕ} {L : ℝ} {G : Fin n → E → E}
@@ -1258,7 +1246,8 @@ variable {Ω E : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} {ℱ : Filt
 
 private lemma condExp_sagaDelta_succ_eq [IsFiniteMeasure μ]
     {n b : ℕ} {L : ℝ} {G : Fin n → E → E} (hG : IsAveragedCocoercive L G) (γ : ℕ → ℝ)
-    {x : ℕ → Ω → E} {Bhat B : ℕ → Ω → Finset (Fin n)} (hS : IsTwoBatchSAGA ℱ μ n b Bhat B)
+    {x : ℕ → Ω → E} {Bhat : ℕ → Ω → Finset (Fin n)} {B : ℕ → Ω → Fin b → Fin n}
+    (hS : IsTwoBatchSAGA ℱ μ n b Bhat B)
     (hx_meas : ∀ k, StronglyMeasurable[ℱ k] (x k))
     (hx_L2 : ∀ k, MemLp (x k) 2 μ) (m : ℕ) :
     μ[sagaDelta G γ x (sagaTable G x Bhat) b (m + 1) | ℱ (m + 1)] =ᵐ[μ]
@@ -1358,12 +1347,13 @@ private lemma condExp_sagaDelta_succ_eq [IsFiniteMeasure μ]
   linear_combination (Sd - Sa) * hchoose_rel
 
 /-- All three conditional variance-reduction properties (`eq:SAGA_vr_properties` in
-`le:SAGA_estimator`) for the repaired two-batch without-replacement SAGA estimator
-$\widetilde{S}^k$ (`sagaSTilde`) and variance proxy $\Delta_k$ (`sagaDelta`), including the
-exact $\gamma_{k-1}^2$ factor in the lagged $U_{k-1}$ term. -/
+`le:SAGA_estimator`) for the repaired two-batch SAGA estimator $\widetilde{S}^k$ (`sagaSTilde`)
+and variance proxy $\Delta_k$ (`sagaDelta`), including the exact $\gamma_{k-1}^2$ factor in the
+lagged $U_{k-1}$ term. -/
 theorem le_SAGA_estimator_eqs [CompleteSpace E] [IsProbabilityMeasure μ] {n b : ℕ} {L : ℝ}
     {G : Fin n → E → E} (hG : IsAveragedCocoercive L G) {γ : ℕ → ℝ} (hγ_ne : ∀ k, γ k ≠ 1)
-    {x : ℕ → Ω → E} {Bhat B : ℕ → Ω → Finset (Fin n)} (hS : IsTwoBatchSAGA ℱ μ n b Bhat B)
+    {x : ℕ → Ω → E} {Bhat : ℕ → Ω → Finset (Fin n)} {B : ℕ → Ω → Fin b → Fin n}
+    (hS : IsTwoBatchSAGA ℱ μ n b Bhat B)
     (hx_meas : ∀ k, StronglyMeasurable[ℱ k] (x k))
     (hx_L2 : ∀ k, MemLp (x k) 2 μ) {k : ℕ} (hk : 1 ≤ k) :
     (μ[(fun ω ↦ sagaSTilde G γ x (sagaTable G x Bhat) B k ω -
@@ -1399,11 +1389,11 @@ theorem le_SAGA_estimator_eqs [CompleteSpace E] [IsProbabilityMeasure μ] {n b :
     · simpa [f, his] using
         (stronglyMeasurable_sagaTable (mΩ := mΩ) hG hx_meas hS.Bhat_mem hS.Bhat_meas m i).mono
           hmFk_le_mFB
-  have h_unb_var := vr_estimator_unb_and_var (mΩ := mΩ) hG γ hS.hb_pos hS.hb_le
-    hS.B_mem hS.B_meas (hS.B_unif k hk) hmFB_le hmFk_le_mFB (hS.B_indep k hk)
+  have h_unb_var := vr_estimator_unb_and_var (mΩ := mΩ) hG γ (le_trans hS.hb_pos hS.hb_le)
+    hS.hb_pos hS.B_meas (hS.B_unif k hk) hmFB_le hmFk_le_mFB (hS.B_indep k hk)
     hx_meas hx_L2 htk_mFB (ht_L2 k)
     (memLp_sagaSTilde_step (mΩ := mΩ) hG γ (hx_L2 k) (memLp_xPrev (mΩ := mΩ) hx_L2 k)
-      (ht_L2 k) (hS.B_mem k) ((hS.B_meas k).mono (ℱ.le (k + 1)) le_rfl))
+      (ht_L2 k) ((hS.B_meas k).mono (ℱ.le (k + 1)) le_rfl))
     (fun ω ↦ by rw [sagaSTilde_apply]; abel)
     (integrable_sagaDelta (mΩ := mΩ) hG γ b hx_L2 ht_L2 k)
     (fun ω ↦ sagaDelta_apply G γ x table b k ω)
@@ -1442,7 +1432,8 @@ theorem le_SAGA_estimator_eqs [CompleteSpace E] [IsProbabilityMeasure μ] {n b :
 `IsTwoBatchSAGA`, and `∀ k, γ k ≠ 1 ∧ |γ k| ≤ 1`. -/
 theorem isVarianceReducedEstimator_saga [CompleteSpace E] [IsProbabilityMeasure μ]
     {n b : ℕ} {L : ℝ} {G : Fin n → E → E} (hG : IsAveragedCocoercive L G) {θ γ η : ℕ → ℝ}
-    (hγ : ∀ k, γ k ≠ 1 ∧ |γ k| ≤ 1) {x : ℕ → Ω → E} {Bhat B : ℕ → Ω → Finset (Fin n)}
+    (hγ : ∀ k, γ k ≠ 1 ∧ |γ k| ≤ 1) {x : ℕ → Ω → E}
+    {Bhat : ℕ → Ω → Finset (Fin n)} {B : ℕ → Ω → Fin b → Fin n}
     (hS : IsTwoBatchSAGA ℱ μ n b Bhat B)
     (hVFKM : IsVFKM (finiteSumOp G) θ γ η ℱ x (sagaSTilde G γ x (sagaTable G x Bhat) B))
     (hx0 : MemLp (x 0) 2 μ) :

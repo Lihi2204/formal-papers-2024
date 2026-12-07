@@ -35,14 +35,14 @@ orthogonality lemmas used in model equivalence and strong convexity.
 ## Source correspondence
 
 - `app/simplified.tex`:
-  `\eqref{risk gap}`, `\eqref{risk gap ssm}`, `\eqref{cvx eq 1}`.
+  Eq. (19), Eq. (24), Eq. (25).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Matrix
 open scoped Matrix NNReal

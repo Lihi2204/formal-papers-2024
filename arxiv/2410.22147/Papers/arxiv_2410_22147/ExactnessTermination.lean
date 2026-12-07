@@ -44,10 +44,9 @@ and Weninger (`arXiv:2410.22147v1`):
 Formalizes `section_decbranching.tex`, lines 386–451
 (`arXiv:2410.22147v1`):
 
-- `\label{assumption:DBproof}`,
-  `\label{assumption:DBproof:exact}` (`section_decbranching.tex:393-400`):
+- Assumption 4.4 and Assumption 4.4(i) (`section_decbranching.tex:393-400`):
   `DeltaDBNodeAction`, `runDeltaDBNode_spec`.
-- `\label{Theorem:DBterminatesexact}` (`section_decbranching.tex:407-445`): `runDeltaDB`,
+- Theorem 4.5 (`section_decbranching.tex:407-445`): `runDeltaDB`,
   `deltaDB_terminates_exact`.
 - Infeasible-MIP remark (`section_decbranching.tex:447-451`): `deltaDB_eq_none_iff_infeasible`.
 
@@ -442,7 +441,7 @@ noncomputable def runDeltaDB {k : ℕ} {n ℓ m : Fin k → Type*} {mRow : Type*
     (fun xy h q j ↦ (bds.choose_spec.choose_spec.choose_spec.choose_spec.2 xy h q j).2)
     step (DeltaDBNode.root k mRow) none
 
-/-- **Theorem 4.5 (`\label{Theorem:DBterminatesexact}`, `section_decbranching.tex:407-445`)**:
+/-- **Theorem 4.5 (`section_decbranching.tex:407-445`)**:
 under Assumption 4.4 (`IsBoundedLPRelaxation D` and exact arithmetic / subproblem solving `step`),
 for any `k`-block MIP `D` whose continuous constraint matrix `D.toMixedIntegerProblem.A` is
 `Δ`-regular (`0 < Δ`), $\Delta$-Decomposition Branching (`runDeltaDB`) terminates in finitely
@@ -498,7 +497,8 @@ theorem deltaDB_terminates_exact {k : ℕ} {n ℓ m : Fin k → Type*} {mRow : T
     exact ⟨(sigmaPack xy.1, sigmaPack xy.2),
       (D.mem_toMixedIntegerProblem_feasibleSet_iff xy.1 xy.2).mpr hxy⟩
   obtain ⟨uvDelta, huv_opt, huv_xgrid, huv_ygrid⟩ :=
-    P.exists_isOptimal_mem_scaledIntPoints hA hP_bdd hP_ne
+    P.exists_isOptimal_mem_scaledIntPoints hA
+      (P.bddBelow_objective_of_isBounded_lpRelaxation hP_bdd) hP_ne
   let xyDelta : (∀ q, n q → ℝ) × (∀ q, ℓ q → ℝ) := (sigmaUnpack uvDelta.1, sigmaUnpack uvDelta.2)
   have hxyDelta_opt : D.IsOptimal xyDelta := by
     rw [← D.toMixedIntegerProblem_isOptimal_iff]

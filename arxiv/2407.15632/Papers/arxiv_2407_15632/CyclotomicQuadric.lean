@@ -11,11 +11,11 @@ module
 -/
 
 public import Papers.arxiv_2407_15632.EllipticQuadric
-public import Mathlib.LinearAlgebra.QuadraticForm.Isometry
-public import Mathlib.LinearAlgebra.QuadraticForm.Prod
 public import TauCeti.LinearAlgebra.QuadraticForm.TotallyIsotropic
 
 import Mathlib.FieldTheory.ChevalleyWarning
+import Mathlib.LinearAlgebra.QuadraticForm.Isometry
+import Mathlib.LinearAlgebra.QuadraticForm.Prod
 import PaperLib.FieldTheory.QuadraticForm.FiniteWitt.UInvariant
 
 /-!
@@ -26,16 +26,16 @@ This module formalizes Section 2 (`arXiv:2407.15632v1`, lines 195–275) of Bao,
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Zero counts and two-valued character sums of nonsingular quadrics**
-   (`IsHyperbolicQuadraticForm`, `IsEllipticQuadraticForm`, Lemma 2.3 / `\label{QF}` part 3,
-   Lemma 2.4 / `\label{PDS1}`): characteristic-free zero count
+   (`IsHyperbolicQuadraticForm`, `IsEllipticQuadraticForm`, Lemma 2.3 part 3,
+   Lemma 2.4): characteristic-free zero count
    $(q^m - \varepsilon)(q^{m-1} + \varepsilon)$ and Riesz-polar two-valued character sum
    evaluation on $2m$-dimensional finite-field quadratic spaces, specialization to
    `ellipticTraceNormForm` ($\varepsilon = -1$), and concrete boundary and non-self-dual
    counterexamples ($m = 1$ giving $\lambda = -q < 0$, and $x_0 x_1 + x_2^2 + 2 x_3^2$ over
    $\mathbb{F}_5$).
 2. **Cyclotomic decomposition of the elliptic quadric** (`cyclotomicClass`,
-   `ellipticZeroIndexSet`, `ellipticCyclotomicUnion`, Definition 2.2, Lemma 2.5 / `\label{QF1}`,
-   Lemma 2.6 / `\label{PDS2}`): partition of the nonzero zeros of `ellipticTraceNormForm` into
+   `ellipticZeroIndexSet`, `ellipticCyclotomicUnion`, Definition 2.2, Lemma 2.5,
+   Lemma 2.6): partition of the nonzero zeros of `ellipticTraceNormForm` into
    $(q^{m-1} - 1)/(q - 1)$ cyclotomic classes of order $(q^m - 1)/(q - 1)$ and evaluation of its
    nontrivial additive character sums.
 
@@ -43,37 +43,37 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 * `IsHyperbolicQuadraticForm`, `IsEllipticQuadraticForm`, `stdHyperbolicForm`,
   `isElliptic_ellipticTraceNormForm`: hyperbolic and elliptic quadratic forms in even dimension
-  and Lemma 2.3 (`\label{QF}`, part 3).
+  and Lemma 2.3 (part 3).
 * `card_zeros_of_isNonsingular`, `sum_polar_char_zeros_of_isNonsingular`,
-  `sum_mulAddChar_zeros_ellipticTraceNormForm`: Lemma 2.4 (`\label{PDS1}`).
+  `sum_mulAddChar_zeros_ellipticTraceNormForm`: Lemma 2.4.
 * `elliptic_m_one_lambda_neg`, `nonSelfDualCounterexampleForm`,
   `nonSelfDualCounterexample_witness`: boundary and non-self-dual counterexamples to Lemma 2.4.
 * `cyclotomicClass`, `ellipticZeroIndexSet`, `ellipticCyclotomicUnion`,
   `zeros_ellipticTraceNormForm_eq_ellipticCyclotomicUnion`, `card_ellipticZeroIndexSet`,
   `card_and_symm_ellipticCyclotomicUnion`, `sum_mulAddChar_ellipticCyclotomicUnion`:
-  Definition 2.2, Lemma 2.5 (`\label{QF1}`), and Lemma 2.6 (`\label{PDS2}`).
+  Definition 2.2, Lemma 2.5, and Lemma 2.6.
 
 ## Source correspondence
 
-* `main.tex` lines 195–199 (Lemma 2.3, `\label{QF}`, part 3):
+* `main.tex` lines 195–199 (Lemma 2.3, part 3):
   `isElliptic_ellipticTraceNormForm`.
-* `main.tex` lines 206–220 (Lemma 2.4, `\label{PDS1}`):
+* `main.tex` lines 206–220 (Lemma 2.4):
   `IsHyperbolicQuadraticForm`, `IsEllipticQuadraticForm`, `card_zeros_of_isNonsingular`,
   `sum_polar_char_zeros_of_isNonsingular`, `sum_mulAddChar_zeros_ellipticTraceNormForm`.
-* `main.tex` lines 227–275 (Definition 2.2, Lemma 2.5 `\label{QF1}`,
-  Lemma 2.6 `\label{PDS2}`): `cyclotomicClass`, `ellipticZeroIndexSet`,
+* `main.tex` lines 227–275 (Definition 2.2, Lemma 2.5,
+  Lemma 2.6): `cyclotomicClass`, `ellipticZeroIndexSet`,
   `ellipticCyclotomicUnion`, `zeros_ellipticTraceNormForm_eq_ellipticCyclotomicUnion`,
   `card_ellipticZeroIndexSet`, `card_and_symm_ellipticCyclotomicUnion`,
   `sum_mulAddChar_ellipticCyclotomicUnion`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_15632
 
 open Finset QuadraticMap
 
-/-! ### 4. Nonsingular Quadrics in Dimension `2m` and Lemma 2.4 (`\label{PDS1}`) -/
+/-! ### 4. Nonsingular Quadrics in Dimension `2m` and Lemma 2.4 -/
 
 section NonsingularQuadricsPDS1
 
@@ -113,14 +113,14 @@ private theorem neg_pow_card_eq' {F E : Type*} [Field F] [Fintype F]
 
 /-- A quadratic form `Q` on a finite-dimensional `K`-space `V` is of *hyperbolic type* if it
 admits a totally isotropic subspace `W` of half the ambient dimension (`2 * dim W = dim V`). -/
-def IsHyperbolicQuadraticForm {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
+@[expose] def IsHyperbolicQuadraticForm {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
     (Q : QuadraticForm K V) : Prop :=
   ∃ W : Submodule K V, QuadraticMap.IsTotallyIsotropic Q W ∧
     2 * Module.finrank K W = Module.finrank K V
 
 /-- A quadratic form `Q` on a finite-dimensional `K`-space `V` is of *elliptic type* if every
 totally isotropic subspace `W` satisfies `2 * dim W + 2 ≤ dim V` and equality holds for some `W`. -/
-def IsEllipticQuadraticForm {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
+@[expose] def IsEllipticQuadraticForm {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
     (Q : QuadraticForm K V) : Prop :=
   (∀ W : Submodule K V, QuadraticMap.IsTotallyIsotropic Q W →
     2 * Module.finrank K W + 2 ≤ Module.finrank K V) ∧
@@ -134,7 +134,7 @@ def stdHyperbolicForm (K : Type*) [Field K] : QuadraticForm K (K × K) :=
 /-- Evaluation formula for `stdHyperbolicForm`. -/
 @[simp]
 theorem stdHyperbolicForm_apply (K : Type*) [Field K] (p : K × K) :
-    stdHyperbolicForm K p = p.1 * p.2 := rfl
+    stdHyperbolicForm K p = p.1 * p.2 := by rfl
 
 /-- Polar form formula for `stdHyperbolicForm`. -/
 @[simp]
@@ -757,7 +757,10 @@ private theorem sum_polar_char_all_of_isNonsingular {K V : Type*} [Field K] [Fin
       have ha_ex : ∃ a : K, canonicalAddChar K a ≠ 1 := by
         by_contra hall; push Not at hall
         exact AddChar.FiniteField.isPrimitive_stdAddChar K one_ne_zero
-          (DFunLike.ext _ _ fun x ↦ by simp only [AddChar.mulShift_one, one_apply]; exact hall x)
+          (DFunLike.ext _ _ fun x ↦ by
+            simp only [AddChar.mulShift_one, one_apply]
+            rw [← canonicalAddChar_apply]
+            exact hall x)
       obtain ⟨a, ha⟩ := ha_ex
       obtain ⟨v₀', hv₀'⟩ := hex
       let v₀ : V := (a * (QuadraticMap.polar Q b v₀')⁻¹) • v₀'
@@ -828,7 +831,7 @@ private theorem sum_polar_char_all_of_isNonsingular {K V : Type*} [Field K] [Fin
   · rw [hqm]; ring
   · rw [hqm]; ring
 
-/-- Lemma 2.4 (`\label{PDS1}`, zero count): for any nonsingular quadratic form `Q` on a
+/-- Lemma 2.4 (zero count): for any nonsingular quadratic form `Q` on a
 `2 * m`-dimensional space `V` (`1 ≤ m`) over a finite field `K` (`q = Fintype.card K`), the
 nonzero zero-locus `X = {x ∈ V | x ≠ 0 ∧ Q x = 0}` has cardinality
 `(q ^ m - ε) * (q ^ (m - 1) + ε)`, where `ε = 1` if `Q` is hyperbolic and `ε = -1` if `Q` is
@@ -876,7 +879,7 @@ theorem card_zeros_of_isNonsingular {K V : Type*} [Field K] [Fintype K] [Decidab
     push_cast; linear_combination hall + hqm + hε_sq + (ε₀ : ℂ) * hqm'
   exact Int.cast_injective hcast
 
-/-- Lemma 2.4 (`\label{PDS1}`, character sum): for any nonsingular quadratic form `Q` on a
+/-- Lemma 2.4 (character sum): for any nonsingular quadratic form `Q` on a
 `2 * m`-dimensional space `V` (`1 ≤ m`) over a finite field `K` (`q = Fintype.card K`) and any
 nonzero `b : V`, the Riesz-polar additive character `x ↦ canonicalAddChar K (polar Q b x)` summed
 over `X = {x ∈ V | x ≠ 0 ∧ Q x = 0}` equals `ε * q ^ (m - 1) * (q - 1) - 1` if `Q b = 0`, and
@@ -923,7 +926,7 @@ theorem sum_polar_char_zeros_of_isNonsingular {K V : Type*} [Field K] [Fintype K
   · simp only [hQb, ↓reduceIte] at hall ⊢; push_cast; linear_combination hall
   · simp only [hQb, ↓reduceIte] at hall ⊢; push_cast; linear_combination hall
 
-/-- Lemma 2.3 (`\label{QF}`, part 3): `ellipticTraceNormForm K F E hEF` is of elliptic type. -/
+/-- Lemma 2.3 (part 3): `ellipticTraceNormForm K F E hEF` is of elliptic type. -/
 theorem isElliptic_ellipticTraceNormForm (K F E : Type*) [Field K]
     [Field F] [Fintype F] [Field E] [Fintype E] [Algebra K F] [Algebra F E]
     [Algebra K E] [IsScalarTower K F E] (hEF : Module.finrank F E = 2) :
@@ -954,7 +957,7 @@ theorem isElliptic_ellipticTraceNormForm (K F E : Type*) [Field K]
     linarith
   · rfl
 
-/-- Lemma 2.4 (`\label{PDS1}`, specialized to `ellipticTraceNormForm` where `ε = -1`): for any
+/-- Lemma 2.4 (specialized to `ellipticTraceNormForm` where `ε = -1`): for any
 nonzero `b : E`, `∑ x ∈ X, mulAddChar E b x` equals `q ^ (m - 1) - 1 - q ^ m` if `Q b = 0`, and
 `q ^ (m - 1) - 1` otherwise. -/
 theorem sum_mulAddChar_zeros_ellipticTraceNormForm (K F E : Type*) [Field K] [Fintype K]
@@ -1008,7 +1011,7 @@ theorem sum_mulAddChar_zeros_ellipticTraceNormForm (K F E : Type*) [Field K] [Fi
   · simp only [hQb, ↓reduceIte]; push_cast; linear_combination -hqm'
   · simp only [hQb, ↓reduceIte]; push_cast; ring
 
-/-- Erratum witness (i) for Lemma 2.4 (`\label{PDS1}`): at `m = 1, ε = -1`, the formal parameter
+/-- Boundary witness (i) for Lemma 2.4: at `m = 1, ε = -1`, the formal parameter
 expression `q^(2m - 2) - q^(m - 1) * (q - 1) - 2` evaluates to `-q < 0` while `X = ∅`. -/
 theorem elliptic_m_one_lambda_neg (K F E : Type*) [Field K] [Fintype K] [DecidableEq K]
     [Field F] [Fintype F] [Field E] [Fintype E] [DecidableEq E]
@@ -1022,7 +1025,7 @@ theorem elliptic_m_one_lambda_neg (K F E : Type*) [Field K] [Fintype K] [Decidab
   refine ⟨by simp; ring, ?_⟩
   rw [← Finset.card_eq_zero, card_zeros_ellipticTraceNormForm, hm]; simp
 
-/-- Erratum witness (ii) for Lemma 2.4 (`\label{PDS1}`): for the non-self-dual nonsingular
+/-- Discrepancy witness (ii) for Lemma 2.4: for the non-self-dual nonsingular
 elliptic quadratic form `Q(x) = x₀ * x₁ + x₂ ^ 2 + 2 * x₃ ^ 2` on `Fin 4 → ZMod 5` (`m = 2`,
 `ε = -1`), `b = ![1, 1, 1, 2] ≠ 0` satisfies `Q b = 0`, yet the Euclidean inner-product character
 sum `∑ x ∈ X, ψ(b · x)` equals `4` rather than `-21`. -/
@@ -1242,7 +1245,7 @@ theorem biUnion_cyclotomicClass {E : Type*} [Field E] [Fintype E] [DecidableEq E
   rw [natCast_natMod, Nat.mod_eq_of_lt (Nat.mod_lt r hN0), Nat.mod_add_div,
     ← Units.val_pow_eq_pow_val, hpow_r]; rfl
 
-/-- The index set `I = {0 ≤ i < (q^m - 1)/(q - 1) | Tr_{F/K}(ω^i) = 0}` (`\label{QF1}`). -/
+/-- The index set `I = {0 ≤ i < (q^m - 1)/(q - 1) | Tr_{F/K}(ω^i) = 0}` (Lemma 2.5). -/
 noncomputable def ellipticZeroIndexSet (K F : Type*) [Field K] [Fintype K] [DecidableEq K]
     [Field F] [Fintype F] [Algebra K F] (ω : Fˣ) : Finset ℕ :=
   (Finset.range ((Fintype.card F - 1) / (Fintype.card K - 1))).filter fun i ↦
@@ -1254,6 +1257,20 @@ noncomputable def ellipticCyclotomicUnion (K F E : Type*) [Field K] [Fintype K] 
     [Algebra K F] (α : Eˣ) (ω : Fˣ) : Finset E :=
   (ellipticZeroIndexSet K F ω).biUnion fun i ↦
     cyclotomicClass α ((Fintype.card F - 1) / (Fintype.card K - 1)) i
+
+/-- Membership characterization for `ellipticZeroIndexSet`. -/
+theorem mem_ellipticZeroIndexSet (K F : Type*) [Field K] [Fintype K] [DecidableEq K]
+    [Field F] [Fintype F] [Algebra K F] (ω : Fˣ) (i : ℕ) :
+    i ∈ ellipticZeroIndexSet K F ω ↔
+      i < (Fintype.card F - 1) / (Fintype.card K - 1) ∧ Algebra.trace K F ((ω : F) ^ i) = 0 := by
+  exact Finset.mem_filter.trans (and_congr_left' Finset.mem_range)
+
+/-- Defining equation of `ellipticCyclotomicUnion`. -/
+theorem ellipticCyclotomicUnion_def (K F E : Type*) [Field K] [Fintype K] [DecidableEq K]
+    [Field F] [Fintype F] [Field E] [Fintype E] [DecidableEq E]
+    [Algebra K F] (α : Eˣ) (ω : Fˣ) :
+    ellipticCyclotomicUnion K F E α ω = (ellipticZeroIndexSet K F ω).biUnion fun i ↦
+      cyclotomicClass α ((Fintype.card F - 1) / (Fintype.card K - 1)) i := by rfl
 
 private theorem ellipticCyclotomicParams (K F E : Type*) [Field K] [Fintype K]
     [Field F] [Fintype F] [Field E] [Fintype E]
@@ -1283,7 +1300,7 @@ private theorem ellipticCyclotomicParams (K F E : Type*) [Field K] [Fintype K]
   exact ⟨hF_card, hE_card, hN_mul, hN_pos, ⟨_, hfacE⟩,
     by rw [hfacE, Nat.mul_div_cancel_left _ hN_pos]⟩
 
-/-- Lemma 2.5 (`\label{QF1}`, part 1): for primitive `α : Eˣ` and `ω = α ^ (q ^ m + 1)`, the
+/-- Lemma 2.5 (part 1): for primitive `α : Eˣ` and `ω = α ^ (q ^ m + 1)`, the
 nonzero zero-locus of `ellipticTraceNormForm` equals `ellipticCyclotomicUnion K F E α ω`. -/
 theorem zeros_ellipticTraceNormForm_eq_ellipticCyclotomicUnion (K F E : Type*) [Field K]
     [Fintype K] [DecidableEq K] [Field F] [Fintype F] [Field E] [Fintype E] [DecidableEq E]
@@ -1338,7 +1355,7 @@ theorem zeros_ellipticTraceNormForm_eq_ellipticCyclotomicUnion (K F E : Type*) [
     rw [natCast_natMod, Nat.mod_eq_of_lt hiN]
     exact ⟨Finset.mem_univ _, pow_ne_zero _ α.ne_zero, by rw [hQ_pow, htr0, mul_zero]⟩
 
-/-- Lemma 2.5 (`\label{QF1}`, part 2): the index set `ellipticZeroIndexSet K F ω` has
+/-- Lemma 2.5 (part 2): the index set `ellipticZeroIndexSet K F ω` has
 cardinality `(q ^ (m - 1) - 1) / (q - 1)`. -/
 theorem card_ellipticZeroIndexSet (K F E : Type*) [Field K] [Fintype K] [DecidableEq K]
     [Field F] [Fintype F] [Field E] [Fintype E]
@@ -1376,7 +1393,7 @@ theorem card_ellipticZeroIndexSet (K F E : Type*) [Field K] [Fintype K] [Decidab
       _ = (q ^ m + 1) * (q ^ (m - 1) - 1) := heq_card.symm
   rw [← hcancel, Nat.mul_div_cancel _ (by omega : 0 < q - 1)]
 
-/-- Lemma 2.6 (`\label{PDS2}`, cardinality and symmetry): `ellipticCyclotomicUnion K F E α ω` has
+/-- Lemma 2.6 (cardinality and symmetry): `ellipticCyclotomicUnion K F E α ω` has
 size `(q ^ m + 1) * (q ^ (m - 1) - 1)`, excludes `0`, and is closed under negation. -/
 theorem card_and_symm_ellipticCyclotomicUnion (K F E : Type*) [Field K] [Fintype K] [DecidableEq K]
     [Field F] [Fintype F] [Field E] [Fintype E] [DecidableEq E]
@@ -1394,7 +1411,7 @@ theorem card_and_symm_ellipticCyclotomicUnion (K F E : Type*) [Field K] [Fintype
   refine ⟨card_zeros_ellipticTraceNormForm K F E hEF, by simp, fun x ↦ ?_⟩
   simp only [Finset.mem_filter, Finset.mem_univ, true_and, neg_ne_zero, QuadraticMap.map_neg]
 
-/-- Lemma 2.6 (`\label{PDS2}`, character sum): for any nonzero `b : E`, the additive character
+/-- Lemma 2.6 (character sum): for any nonzero `b : E`, the additive character
 sum of `ellipticCyclotomicUnion K F E α ω` under `φ_b = mulAddChar E b` equals
 `(q ^ (m - 1) - 1) - q ^ m` if `b ∈ ellipticCyclotomicUnion K F E α ω`, and `q ^ (m - 1) - 1`
 otherwise. -/

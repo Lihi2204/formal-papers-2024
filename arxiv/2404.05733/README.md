@@ -1,11 +1,13 @@
-# Formalization of `arXiv:2404.05733v1`
+# Formalization of `arXiv:2404.05733v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 This folder contains a Lean 4 formalization of the mathematical results from:
 
 > Bojan Banjac, Branko Malešević, Miloš Mićović, Bojana Mihailović, and Milica Savatović,
 > *"The best possible constants approach for Wilker-Cusa-Huygens inequalities via stratification"*,
 > *Applicable Analysis and Discrete Mathematics* **18**(1) (2024), 244–288.
-> `arXiv:2404.05733v1` | DOI: `10.2298/AADM240308012B`
+> `arXiv:2404.05733v2` | DOI: `10.2298/AADM240308012B`
 
 All formalized claims are verified under **standard Lean axioms** (`propext`, `Classical.choice`,
 `Quot.sound`) strictly inside `namespace Papers.arxiv_2404_05733`.
@@ -17,7 +19,7 @@ All formalized claims are verified under **standard Lean axioms** (`propext`, `C
 - **Title**: *The best possible constants approach for Wilker-Cusa-Huygens inequalities via stratification*
 - **Author(s)**: Bojan Banjac, Branko Malesevic, Milos Micovic, Bojana Mihailovic, Milica Savatovic
 - **Copyright**: Copyright © 2024 Bojan Banjac, Branko Malesevic, Milos Micovic, Bojana Mihailovic, Milica Savatovic (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2404.05733 (`arXiv:2404.05733v1`); DOI: https://doi.org/10.2298/AADM240308012B; Applicable Analysis and Discrete Mathematics 18(1), 244-288,   (2024)
+- **Source**: https://arxiv.org/abs/2404.05733 (`arXiv:2404.05733v2`); DOI: https://doi.org/10.2298/AADM240308012B; Applicable Analysis and Discrete Mathematics 18(1), 244-288,   (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -26,12 +28,12 @@ All formalized claims are verified under **standard Lean axioms** (`propext`, `C
 
 ## Formalization Notes
 
-1. **Stratified minimax theorems (`Theorem 7` and `Theorem 7'`, `arXiv.TeX:211-272`, `arXiv:2404.05733v1`)**:
+1. **Stratified minimax theorems (`Theorem 7` and `Theorem 7'`, `arXiv.TeX:211-272`, `arXiv:2404.05733v2`)**:
    - **Literal open-interval formulation**: As printed in `arXiv.TeX:211-239` (Theorem 7, citing Theorem 1 of Malešević–Mihailović 2021) and `arXiv.TeX:246-272` (Theorem 7', citing Theorem 1' of Malešević–Mihailović 2021), the hypotheses require continuity of $\varphi_p(x)$ and $\varphi_p(b-)$ in $p$ only on the open parameter interval $(c, d)$ (omitting closed-interval endpoint continuity on $[c, d]$), omit boundary comparisons between $|\varphi_c(x)|$ and $\varphi_c(b-)$ and between $\varphi_d(x)$ and $-\varphi_d(b-)$ (and in Theorem 7'(c), `arXiv.TeX:255`, write $\varphi_p(x) < 0$ near $a$), while asserting uniqueness across all $p \in \mathbb{R}^+$.
    - **Disproofs & standing-hypothesis non-vacuity**: `Papers.arxiv_2404_05733.theorem7_literal_false` (on `counterexampleThm7` / `counterexampleThm7Boundary`) and `Papers.arxiv_2404_05733.theorem7'_literal_false` (on `counterexampleThm7'` / `counterexampleThm7'Boundary`) in [Errata.lean](Papers/arxiv_2404_05733/Errata.lean) prove under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) that all literal hypotheses hold on $(a, b) = (0, 1)$ and $(c, d) = (1, 2)$ while no $p_0 \in (0, \infty)$ solves $|\varphi_{p_0}(t^{(p_0)})| = \varphi_{p_0}(1-)$. `Papers.arxiv_2404_05733.stratifiedMinimax_repaired_nonvacuous` provides explicit polynomial witnesses satisfying the repaired hypotheses.
    - **Sharp repair & downstream results**: Adding closed-interval continuity on $[c, d]$ and the endpoint boundary comparisons yields `Papers.arxiv_2404_05733.theorem7_repaired` and `Papers.arxiv_2404_05733.theorem7'_repaired` (via `PaperLib.Analysis.Real.StratifiedMinimax`), under which all downstream results in the paper—Statements 1–6, Propositions 1–6, Lemmas 1–11, Appendices A1–A7, and Mortici's Theorems 1–6—hold unconditionally.
 
-2. **Section 2.2 MTP multiple-angle and Maclaurin formulas (`arXiv.TeX:449-473, 572-584`, `arXiv:2404.05733v1`)**:
+2. **Section 2.2 MTP multiple-angle and Maclaurin formulas (`arXiv.TeX:449-473, 572-584`, `arXiv:2404.05733v2`)**:
    - **Multiple-angle index sign in Eq. `(2)` and Eq. `(*)`**: Table 1 (`arXiv.TeX:399-444`, formalized in `Papers.arxiv_2404_05733.table1_product_to_sum`) uses $(n + m - 2k)x$, i.e., $(q_i + r_i - 2k)x$, whereas Eq. `(2)` (`arXiv.TeX:456`) and the definition of $t$ after Eq. `(*)` (`arXiv.TeX:584`) print $(q_i - r_i - 2k)x$. `Papers.arxiv_2404_05733.eq2_literal_sign_false` verifies that $(q - r - 2k)x$ fails for $(q, r) = (0, 3)$ at $x = \pi / 4 \in (0, \pi / 2)$ ($\sqrt{2}/2 \neq \sqrt{2}/4$), whereas $(q + r - 2k)x$ holds identically.
    - **Strictness, argument variable, and domain in Eq. `(*)`**: Eq. `(*)` (`arXiv.TeX:572-584`) writes strict inequalities `>` / `<` (whereas equality holds at $t = 0$ and at the radius endpoints $t = \pm\sqrt{(n+3)(n+4)}$ as stated in Lemma 1, `arXiv.TeX:504-565`), writes $T^{\cos,0}(x)$ / $T^{\sin,0}(x)$ instead of $T^{\cos,0}(t)$ / $T^{\sin,0}(t)$, and omits the sign condition $t \ge 0$ (for sine) and radius bound $|t| \le \sqrt{(n+3)(n+4)}$. `Papers.arxiv_2404_05733.eq_star_literal_strict_false` records counterexamples to the strict/unrestricted literal inequalities, while `Papers.arxiv_2404_05733.lemma1_mtp_tejlor` proves the exact non-strict Lemma 1 bounds used in Appendices A1–A7 and Sections 5–6.
 

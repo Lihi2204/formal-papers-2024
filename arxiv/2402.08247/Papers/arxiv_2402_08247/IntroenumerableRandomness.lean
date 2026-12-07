@@ -11,13 +11,15 @@ module
 -/
 
 public import PaperLib.Computability.AlgorithmicRandomness.Schnorr
-public import Papers.arxiv_2402_08247.ArithmeticalHierarchy
-public import Papers.arxiv_2402_08247.AutoreducibilityMeasure
-public import Papers.arxiv_2402_08247.RandomnessHierarchy
+public import PaperLib.Computability.TuringDegree.Enumeration.HyperEnumeration
+public import Papers.arxiv_2402_08247.Defs
 
 import PaperLib.Computability.KolmogorovComplexity.Invariance
 import PaperLib.Computability.KolmogorovComplexity.PrefixCode
 import PaperLib.Computability.KolmogorovComplexity.PrefixMachine
+import Papers.arxiv_2402_08247.ArithmeticalHierarchy
+import Papers.arxiv_2402_08247.AutoreducibilityMeasure
+import Papers.arxiv_2402_08247.RandomnessHierarchy
 import TauCeti.Computability.Primrec.Bitwise
 import TauCeti.Computability.Primrec.FiniteSet
 import TauCeti.Computability.RE
@@ -65,13 +67,13 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2402.08247v1`):
-- Section 2 (`\label{Cor_mea}`, lines 209–216):
+- Section 2 (Lemma 2.6, lines 209–216):
   `fairCoinMeasure_uniformlyIntroenumerableEDegree_eq_zero`,
   `fairCoinMeasure_introenumerableEDegree_eq_zero` (unconditional measure-zero proofs)
 - Section 3 (lines 279–338):
-  - Theorem 3.5 (`\label{Thm_W3R}`, lines 279–291)
-  - Theorem 3.6 (`\label{Thm_intro}`, lines 298–304)
-  - Theorem 3.7 (`\label{Thm_No1}`, lines 308–318)
+  - Theorem 3.5 (lines 279–291)
+  - Theorem 3.6 (lines 298–304)
+  - Theorem 3.7 (lines 308–318)
   - Theorem 3.8 (lines 322–338)
 
 ## Formalization Notes
@@ -79,7 +81,7 @@ Corresponds to `main.tex` (`arXiv:2402.08247v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2402_08247
 
@@ -91,7 +93,7 @@ open PaperLib PaperLib.Computability PaperLib.Enumeration
 section WordSet
 
 /-- The finite subset of `ℕ` represented by a finite binary string `σ : List Bool`. -/
-def wordSet (σ : List Bool) : Set ℕ := {x : ℕ | ∃ h : x < σ.length, σ[x] = true}
+@[expose] def wordSet (σ : List Bool) : Set ℕ := {x : ℕ | ∃ h : x < σ.length, σ[x] = true}
 
 /-- Definitional unfolding of `wordSet`. -/
 theorem wordSet_def (σ : List Bool) :
@@ -1467,7 +1469,7 @@ end CompressionAndOneRandom
 
 /-! ### Unconditional Lemma 2.6 measure-zero corollaries -/
 
-/-- **Lemma 2.6 (`\label{Cor_mea}`, uniformly introenumerable e-degrees)**: Unconditionally under
+/-- **Lemma 2.6 (uniformly introenumerable e-degrees)**: Unconditionally under
 standard Lean axioms, the class of sets of uniformly introenumerable enumeration degree has
 fair-coin measure `0`. -/
 theorem fairCoinMeasure_uniformlyIntroenumerableEDegree_eq_zero :
@@ -1476,7 +1478,7 @@ theorem fairCoinMeasure_uniformlyIntroenumerableEDegree_eq_zero :
     (fun _ hX hrand ↦ not_hasUniformlyIntroenumerableEDegree_of_isWeaklyNRandom_three hrand hX)
     (fairCoinMeasure_not_isWeaklyNRandom 3)
 
-/-- **Lemma 2.6 (`\label{Cor_mea}`, introenumerable e-degrees)**: Unconditionally under standard
+/-- **Lemma 2.6 (introenumerable e-degrees)**: Unconditionally under standard
 Lean axioms, the class of sets of introenumerable enumeration degree has fair-coin measure `0`. -/
 theorem fairCoinMeasure_introenumerableEDegree_eq_zero :
     fairCoinMeasure {X : ℕ → Bool | HasIntroenumerableEDegree (seqToSet X)} = 0 :=

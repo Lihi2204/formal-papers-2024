@@ -1,5 +1,7 @@
 # Amortized Analysis of Leftist Heaps (`arXiv:2411.11051`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Berry Schoenmakers, *Amortized Analysis of Leftist Heaps* (`arXiv:2411.11051v1`, full version extended with Appendix B). All theorems, lemmas, and equations of the paper — including the cited golden-tree and Kaldewaij–Schoenmakers lemmas — are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) using `Mathlib`'s canonical `BinaryTree`, `WithTop`, `Real.goldenRatio`, `Real.logb`, and `Nat.fib` types.
 
 ## Source & Attribution

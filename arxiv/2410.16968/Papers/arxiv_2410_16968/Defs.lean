@@ -31,7 +31,7 @@ import Mathlib.Tactic.Positivity
 
 This module establishes the foundational types, sampling schemes, minimizer schemes, gamechanger
 characterizations, and exact expected density formulas from Section 1 of Shay Golan and Arseny M.
-Shur, *Expected Density of Random Minimizers* (`arXiv:2410.16968v1`, `CC BY 4.0`), under standard
+Shur, *Expected Density of Random Minimizers* (`arXiv:2410.16968v2`, `CC BY 4.0`), under standard
 Lean axioms.
 
 ## Main declarations
@@ -52,7 +52,7 @@ Lean axioms.
 ## Source correspondence
 
 Corresponds to Section 1 (`Introduction`, `Notation and definitions`, and `Density of minimizers`)
-of `arxiv.tex` (`arXiv:2410.16968v1`):
+of `arxiv.tex` (`arXiv:2410.16968v2`):
 - Fixed-length $\sigma$-ary strings and $\mathrm{Perm}(\sigma, k)$: `WordLen`, `sliceAt`,
   `sliceWord`, `kmerAt`, `OrderPerm`.
 - Sampling schemes, markup density $D_{\mathcal{S}}(n)$, and trivial lower bound $D_{\mathcal{S}}

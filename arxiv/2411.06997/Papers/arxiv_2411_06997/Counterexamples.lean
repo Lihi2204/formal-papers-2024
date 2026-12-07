@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maurizio Ceseri, Roberto Natalini, Mario
    Pezzella, "An Integro-Differential Model of Cadmium Yellow Photodegradation",
-   arXiv:2411.06997v2, https://arxiv.org/abs/2411.06997v2, DOI: https://doi.org/10.1137/24m1709704.
+   arXiv:2411.06997v1, https://arxiv.org/abs/2411.06997v1, DOI: https://doi.org/10.1137/24m1709704.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,21 +11,23 @@ module
    authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2411_06997.ExperimentsAndSensitivity
 public import Papers.arxiv_2411_06997.PredictorCorrector
+public import Papers.arxiv_2411_06997.WellPosedness
 
+import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 import Mathlib.Analysis.Calculus.SmoothSeries
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
-import Papers.arxiv_2411_06997.WellPosedness
 
 /-!
 # Counterexamples for Errata in the Cadmium Yellow Photodegradation Model and Discretization
 
 Compiling counterexamples under standard Lean axioms establishing the four errata in Sections 2
-and 3 of Maurizio Ceseri, Roberto Natalini, and Mario Pezzella, *An Integro-differential Model of
-Cadmium Yellow Photodegradation*
-(`Ceseri_Natalini_Pezzella_Preprint.tex`). Every counterexample
-satisfies all remaining original hypotheses of the informal claim it refutes.
+and 3 and the sharpness of the quasimonotone hypotheses in Sections 4 and 5 of Maurizio Ceseri,
+Roberto Natalini, and Mario Pezzella, *An Integro-differential Model of Cadmium Yellow
+Photodegradation* (`Ceseri_Natalini_Pezzella_Preprint.tex`). Every counterexample satisfies all
+remaining original hypotheses of the informal claim it refutes.
 
 ## Main declarations
 
@@ -40,28 +42,35 @@ satisfies all remaining original hypotheses of the informal claim it refutes.
 - **Erratum 4 ($C^1$ quadrature barrier for the repaired Predictor–Corrector scheme)**:
   `exists_contDiff_one_irradiance_not_pcSol_quadratic_bound`,
   `exists_contDiff_one_absorpG_not_pcSol_quadratic_bound`.
+- **Sharpness of Sections 4–5 quasimonotone hypotheses**:
+  `exists_not_mono_mu_of_irradiance_gt_one`,
+  `exists_not_mono_nu_of_irradiance_gt_one`,
+  `exists_not_anti_water_of_absorpDiff_neg`.
 
 ## Source correspondence
 
-- Section 2 (`\label{sec:M_Model}`, `\eqref{eq:5}`, `line 172`) and Subsection 2.1
-  (`\label{subsec:Adim_Model}`, `\eqref{eqref:parametri_ADIM}`,
-  `\eqref{eq:Continuous_model:ADIM}`–`\eqref{eq:Adimensional_I}`, `lines 185–214`): dimensional
-  vs. dimensionless equations (`exists_isDimSolution_not_isDimSolutionLiteral`).
-- Section 3 (`\label{sec:Num_Method}`, `\eqref{eq:PC method ADIM}`, `lines 227–240`; positivity
-  and monotonicity theorem and proof, `lines 244–249`): literal Predictor–Corrector monotonicity
-  and accumulator positivity (`exists_not_antitone_pcLiteralSol`, `pcGamma_zero_irradiance`,
+- Section 2 (Equation (2.3), `line 172`) and Subsection 2.1 (Equation (2.4) and
+  Equations (2.7)–(2.8), `lines 185–214`): dimensional vs. dimensionless equations
+  (`exists_isDimSolution_not_isDimSolutionLiteral`).
+- Section 3 (Equation (3.10), `lines 227–240`; positivity and monotonicity theorem and proof,
+  `lines 244–249`): literal Predictor–Corrector monotonicity and accumulator positivity
+  (`exists_not_antitone_pcLiteralSol`, `pcGamma_zero_irradiance`,
   `pcLiteralGamma_zero_irradiance`).
-- Subsection 3.1 (Theorem `\ref{thm:convergence}`, `lines 254–260`): global second-order error
-  bound $\Theta (\Delta z^2 + \Delta t^2 + \Delta\lambda^2)$
+- Subsection 3.1 (Theorem 3.2, `lines 254–260`): global second-order error bound
+  $\Theta (\Delta z^2 + \Delta t^2 + \Delta\lambda^2)$
   (`exists_contDiff_not_pcLiteralSol_quadratic_bound`,
   `exists_contDiff_one_irradiance_not_pcSol_quadratic_bound`,
   `exists_contDiff_one_absorpG_not_pcSol_quadratic_bound`).
+- Section 4 (`lines 450, 565`) and Section 5 (`lines 618–626`): necessity of $I \in [0, 1]$ and
+  $0 \le \varepsilon_\nu$ for general parameter monotonicity
+  (`exists_not_mono_mu_of_irradiance_gt_one`, `exists_not_mono_nu_of_irradiance_gt_one`,
+  `exists_not_anti_water_of_absorpDiff_neg`).
 
 ## Formalization notes
 
-- **Note 1 (spurious $\mu$ in Equation (2.2), `line 172`)**: Inserting $\mu$ inside the
+- **Note 1 (spurious $\mu$ in Equation (2.3), `line 172`)**: Inserting $\mu$ inside the
   dimensional Beer–Lambert exponential before $\mu = L c^{\mathrm{ref}}
-  \varepsilon_g^{\mathrm{ref}}$ is defined in Equation (2.3) (`line 187`) causes
+  \varepsilon_g^{\mathrm{ref}}$ is defined in Equation (2.4) (`line 187`) causes
   literal rescaling to produce attenuation $\mu^2$ rather than $\mu$. Whenever $\mu \ne 1$
   (witnessed at $\mu = 2$ with strictly positive physical scales and constant positive
   real-analytic profiles), the classical solution of `IsDimSolution` rescales to
@@ -75,7 +84,7 @@ satisfies all remaining original hypotheses of the informal claim it refutes.
   $[0, 1]$ while yielding $\gamma_{n+1}^j = 0$ (`pcGamma_zero_irradiance`,
   `pcLiteralGamma_zero_irradiance`), refuting the proof's strict claim $\gamma_{n+1}^j > 0$
   (`line 248`).
-- **Note 3 (degenerate $j = 0$ spatial sum in Equation (3.2), `lines 231–232`,
+- **Note 3 (degenerate $j = 0$ spatial sum in Equation (3.10), `lines 231–232`,
   breaking Theorem 3.2)**: At $j = 0$, the literal formula
   $(\Delta z / 2)(c_n^0 + 2 \sum_{r=1}^{j-1} c_n^r + c_n^j)$ evaluates to $\Delta z \cdot c_n^0$
   instead of $0$, creating an $\Omega(\Delta z)$ surface error that prevents quadratic convergence
@@ -89,9 +98,16 @@ satisfies all remaining original hypotheses of the informal claim it refutes.
   $w, \varepsilon_\nu, \varepsilon_g$ (`exists_contDiff_one_irradiance_not_pcSol_quadratic_bound`)
   and when $I, w, \varepsilon_\nu$ are constant real-analytic while $\varepsilon_g \in C^1([0, 1])$
   (`exists_contDiff_one_absorpG_not_pcSol_quadratic_bound`).
+- **Note 5 (sharpness of quasimonotone hypotheses $I \in [0, 1]$ and $0 \le \varepsilon_\nu$)**:
+  In the photoinhibiting regime $I > 1$, increasing $\mu$
+  (`exists_not_mono_mu_of_irradiance_gt_one`)
+  or $\nu$ (`exists_not_mono_nu_of_irradiance_gt_one`) can strictly decrease both $c(z, t)$ and
+  `continuousRelOverallConc`; at $\nu = 1/4$ where $\varepsilon_\nu < 0$, general water
+  antitonicity $w_1 \le w_2 \implies c_2 \le c_1$ fails
+  (`exists_not_anti_water_of_absorpDiff_neg`).
 -/
 
-@[expose] public section
+public section
 
 open Set MeasureTheory intervalIntegral
 open scoped BigOperators ContDiff
@@ -221,7 +237,8 @@ theorem exists_not_antitone_pcLiteralSol :
     Nat.one_pos, Nat.one_pos, Nat.one_pos, Nat.zero_le 1, zero_lt_one, zero_lt_one,
     contDiff_const, contDiff_const, contDiff_const, contDiff_const,
     fun _ _ ↦ zero_le_one, fun hant ↦ ?_⟩
-  have hle : pcLiteralSol 1 1 wn f1 f1 f1 1 1 1 1 0 ≤ 1 := hant (Nat.zero_le 1)
+  have hle : pcLiteralSol 1 1 wn f1 f1 f1 1 1 1 1 0 ≤ 1 :=
+    (hant (Nat.zero_le 1)).trans_eq (pcLiteralSol_zero ..)
   have hb0_pos :
       0 < eilersPeeters (pcLiteralBeta 1 f1 f1 f1 1 1 (pcLiteralSol 1 1 wn f1 f1 f1 1 1 1 0) 0 0) :=
     eilersPeeters_pos_iff.mpr (by rw [pcLiteralBeta_def]; exact adimIntensity_pos zero_lt_one)
@@ -859,6 +876,590 @@ theorem exists_contDiff_one_absorpG_not_pcSol_quadratic_bound :
   rw [meshNode_self hN, hc11, hpc] at hspec
   exact hspec
 
-end
+/-! ### 5. Sharpness of Quasimonotone Hypotheses in Sections 4–5 -/
 
+private lemma continuousOn_spatialIntegral_ce {c : ℝ → ℝ → ℝ}
+    (hc : ContinuousOn (Function.uncurry c) (Icc 0 1 ×ˢ Icc 0 1)) :
+    ContinuousOn (fun t ↦ ∫ z in (0 : ℝ)..1, c z t) (Icc 0 1) := by
+  let clamp : ℝ → ℝ := fun x ↦ max 0 (min 1 x)
+  have hclamp : Continuous clamp := continuous_const.max (continuous_const.min continuous_id)
+  have hc_ext : Continuous (fun p : ℝ × ℝ ↦ c (clamp p.2) (clamp p.1)) :=
+    hc.comp_continuous ((hclamp.comp continuous_snd).prodMk (hclamp.comp continuous_fst))
+      fun _ ↦ ⟨⟨le_max_left _ _, max_le zero_le_one (min_le_left _ _)⟩,
+        ⟨le_max_left _ _, max_le zero_le_one (min_le_left _ _)⟩⟩
+  refine (contDiff_zero.mp ((contDiff_zero.mpr hc_ext).parametric_intervalIntegral :
+    ContDiff ℝ (0 : ℕ∞) (fun t : ℝ ↦ ∫ z in (0 : ℝ)..1, c (clamp z) (clamp t)))).continuousOn.congr
+    fun t ht ↦ intervalIntegral.integral_congr fun z hz ↦ by
+      rw [uIcc_of_le (zero_le_one' ℝ)] at hz
+      simp only [clamp, min_eq_right hz.2, max_eq_right hz.1,
+        min_eq_right ht.2, max_eq_right ht.1]
+
+private lemma continuousOn_vieRate_slice_ce {ξ μ : ℝ} {w I ε_ν ε_g : ℝ → ℝ} {c : ℝ → ℝ → ℝ}
+    (hc : IsVIESolution ξ μ w I ε_ν ε_g c) (hI : ContinuousOn I (Icc 0 1))
+    (hν : ContinuousOn ε_ν (Icc 0 1)) (hg : ContinuousOn ε_g (Icc 0 1))
+    {z : ℝ} (hz : z ∈ Icc 0 1) :
+    ContinuousOn (fun τ ↦ wavelengthRate μ I ε_ν ε_g z (∫ ζ in (0 : ℝ)..z, c ζ τ))
+      (Icc 0 1) := by
+  let clamp : ℝ → ℝ := fun x ↦ max 0 (min 1 x)
+  have hclamp : Continuous clamp := continuous_const.max (continuous_const.min continuous_id)
+  have hc_ext : Continuous (fun p : ℝ × ℝ ↦ c (clamp p.2) (clamp p.1)) :=
+    hc.continuousOn.comp_continuous
+      ((hclamp.comp continuous_snd).prodMk (hclamp.comp continuous_fst))
+      fun _ ↦ ⟨⟨le_max_left _ _, max_le zero_le_one (min_le_left _ _)⟩,
+        ⟨le_max_left _ _, max_le zero_le_one (min_le_left _ _)⟩⟩
+  have hM : Continuous (fun τ : ℝ ↦ ∫ ζ in (0 : ℝ)..z, c (clamp ζ) (clamp τ)) :=
+    contDiff_zero.mp ((contDiff_zero.mpr hc_ext).parametric_intervalIntegral :
+      ContDiff ℝ (0 : ℕ∞) (fun τ : ℝ ↦ ∫ ζ in (0 : ℝ)..z, c (clamp ζ) (clamp τ)))
+  refine ((continuous_wavelengthRate μ hI hν hg).comp
+    ((continuous_const (y := z)).prodMk hM)).continuousOn.congr fun τ hτ ↦ ?_
+  dsimp only [Function.comp_apply, Function.uncurry]; congr 1
+  refine intervalIntegral.integral_congr fun ζ hζ ↦ ?_
+  rw [uIcc_of_le hz.1] at hζ
+  simp only [clamp, min_eq_right (hζ.2.trans hz.2), max_eq_right hζ.1,
+    min_eq_right hτ.2, max_eq_right hτ.1]
+
+private lemma continuousOn_sol_slice {ξ μ : ℝ} {w I ε_ν ε_g : ℝ → ℝ} {c : ℝ → ℝ → ℝ}
+    (hc : IsVIESolution ξ μ w I ε_ν ε_g c) (a b : ℝ) {τ : ℝ} (ha : 0 ≤ a) (hb : b ≤ 1)
+    (hτ : τ ∈ Icc 0 1) :
+    ContinuousOn (fun ζ ↦ c ζ τ) (Icc a b) :=
+  hc.continuousOn.comp (continuousOn_id.prodMk (continuousOn_const (c := τ)))
+    fun _ hζ ↦ ⟨⟨ha.trans hζ.1, hζ.2.trans hb⟩, hτ⟩
+
+private lemma continuousOverallConc_lt_of_le {c₁ c₂ : ℝ → ℝ → ℝ}
+    (hc₁ : ContinuousOn (Function.uncurry c₁) (Icc 0 1 ×ˢ Icc 0 1))
+    (hc₂ : ContinuousOn (Function.uncurry c₂) (Icc 0 1 ×ˢ Icc 0 1))
+    (hle : ∀ z ∈ Icc (0 : ℝ) 1, ∀ t ∈ Icc (0 : ℝ) 1, c₂ z t ≤ c₁ z t)
+    (hlt : c₂ 1 1 < c₁ 1 1) :
+    continuousOverallConc c₂ < continuousOverallConc c₁ := by
+  rw [continuousOverallConc_def, continuousOverallConc_def, ← sub_pos]
+  have hdiff_cont : ContinuousOn (Function.uncurry fun z t ↦ c₁ z t - c₂ z t)
+      (Icc 0 1 ×ˢ Icc 0 1) := hc₁.sub hc₂
+  have hslice_cont : ContinuousOn (fun t ↦ ∫ z in (0 : ℝ)..1, (c₁ z t - c₂ z t)) (Icc 0 1) :=
+    continuousOn_spatialIntegral_ce hdiff_cont
+  have hslice_nn : ∀ t ∈ Icc (0 : ℝ) 1, 0 ≤ ∫ z in (0 : ℝ)..1, (c₁ z t - c₂ z t) :=
+    fun t ht ↦ intervalIntegral.integral_nonneg zero_le_one fun z hz ↦
+      sub_nonneg.mpr (hle z hz t ht)
+  have hslice_pos1 : 0 < ∫ z in (0 : ℝ)..1, (c₁ z 1 - c₂ z 1) :=
+    intervalIntegral.integral_pos zero_lt_one
+      (hdiff_cont.comp (continuousOn_id.prodMk (continuousOn_const (c := (1 : ℝ))))
+        fun _ hz ↦ ⟨hz, right_mem_Icc.mpr zero_le_one⟩)
+      (fun z hz ↦ sub_nonneg.mpr (hle z (Ioc_subset_Icc_self hz) 1 (right_mem_Icc.mpr zero_le_one)))
+      ⟨1, right_mem_Icc.mpr zero_le_one, sub_pos.mpr hlt⟩
+  have houter : 0 < ∫ t in (0 : ℝ)..1, ∫ z in (0 : ℝ)..1, (c₁ z t - c₂ z t) :=
+    intervalIntegral.integral_pos zero_lt_one hslice_cont
+      (fun t ht ↦ hslice_nn t (Ioc_subset_Icc_self ht))
+      ⟨1, right_mem_Icc.mpr zero_le_one, hslice_pos1⟩
+  have hint_c : ∀ t ∈ Icc (0 : ℝ) 1,
+      IntervalIntegrable (fun z ↦ c₁ z t) volume 0 1 ∧
+      IntervalIntegrable (fun z ↦ c₂ z t) volume 0 1 := fun t ht ↦
+    ⟨(hc₁.comp (continuousOn_id.prodMk (continuousOn_const (c := t)))
+        fun _ hz ↦ ⟨hz, ht⟩).intervalIntegrable_of_Icc zero_le_one,
+      (hc₂.comp (continuousOn_id.prodMk (continuousOn_const (c := t)))
+        fun _ hz ↦ ⟨hz, ht⟩).intervalIntegrable_of_Icc zero_le_one⟩
+  have hcongr : EqOn (fun t ↦ ∫ z in (0 : ℝ)..1, (c₁ z t - c₂ z t))
+      (fun t ↦ (∫ z in (0 : ℝ)..1, c₁ z t) - ∫ z in (0 : ℝ)..1, c₂ z t) (uIcc 0 1) := by
+    intro t ht; rw [uIcc_of_le (zero_le_one' ℝ)] at ht
+    exact intervalIntegral.integral_sub (hint_c t ht).1 (hint_c t ht).2
+  have hi1 : ContinuousOn (fun t ↦ ∫ z in (0 : ℝ)..1, c₁ z t) (Icc 0 1) :=
+    continuousOn_spatialIntegral_ce hc₁
+  have hi2 : ContinuousOn (fun t ↦ ∫ z in (0 : ℝ)..1, c₂ z t) (Icc 0 1) :=
+    continuousOn_spatialIntegral_ce hc₂
+  rw [intervalIntegral.integral_congr hcongr,
+    intervalIntegral.integral_sub (hi1.intervalIntegrable_of_Icc zero_le_one)
+      (hi2.intervalIntegrable_of_Icc zero_le_one)] at houter
+  exact houter
+
+/-- Sharpness of $I \in [0, 1]$ for $\mu$-monotonicity: in the photoinhibiting regime $I \equiv 4
+> 1$ (even with $0 \le \varepsilon_\nu$), increasing $\mu$ from $0$ to $1/4$ strictly decreases
+both $c(1, 1)$ and `continuousRelOverallConc`. -/
+theorem exists_not_mono_mu_of_irradiance_gt_one :
+    let u : ℝ → ℝ := fun _ ↦ 1
+    let I : ℝ → ℝ := fun _ ↦ 4
+    let ε_ν : ℝ → ℝ := adimAbsorpDiff 1 u u
+    (∀ l ∈ Icc (0 : ℝ) 1, 0 ≤ ε_ν l) ∧
+      continuousSol 1 (1 / 4) u I ε_ν u 1 1 < continuousSol 1 0 u I ε_ν u 1 1 ∧
+      continuousRelOverallConc u I u u 1 0 1 1 (1 / 4) 1 <
+        continuousRelOverallConc u I u u 1 0 1 1 0 1 := by
+  intro u I ε_ν
+  have hε_ν0 : ∀ l : ℝ, ε_ν l = 0 := fun l ↦ by
+    dsimp only [ε_ν, u]; rw [adimAbsorpDiff_def]; norm_num
+  have hεν_cont : ContinuousOn ε_ν (Icc 0 1) :=
+    (continuousOn_const (c := (0 : ℝ))).congr fun l _ ↦ hε_ν0 l
+  let c₁ := continuousSol 1 0 u I ε_ν u
+  let c₂ := continuousSol 1 (1 / 4) u I ε_ν u
+  have hv1 : IsVIESolution 1 0 u I ε_ν u c₁ :=
+    isVIESolution_continuousSol continuousOn_const continuousOn_const hεν_cont continuousOn_const
+  have hv2 : IsVIESolution 1 (1 / 4) u I ε_ν u c₂ :=
+    isVIESolution_continuousSol continuousOn_const continuousOn_const hεν_cont continuousOn_const
+  have hadim_ge : ∀ z ∈ Icc (0 : ℝ) 1, 1 ≤ 4 * Real.exp (-(1 / 4) * z) := fun z hz ↦ by
+    have h1 : (3 / 4 : ℝ) ≤ Real.exp (-(1 / 4 : ℝ)) := by
+      linarith [Real.add_one_le_exp (-(1 / 4 : ℝ))]
+    have h2 : Real.exp (-(1 / 4 : ℝ)) ≤ Real.exp (-(1 / 4) * z) :=
+      Real.exp_le_exp.mpr (by nlinarith [hz.2])
+    linarith
+  have hadim_le : ∀ z ∈ Icc (0 : ℝ) 1, 4 * Real.exp (-(1 / 4) * z) ≤ 4 := fun z hz ↦ by
+    have h1 : Real.exp (-(1 / 4) * z) ≤ 1 := Real.exp_le_one_iff.mpr (by nlinarith [hz.1])
+    linarith
+  have hrate_c1 : ∀ z m : ℝ, wavelengthRate 0 I ε_ν u z m = eilersPeeters 4 := fun z m ↦ by
+    rw [wavelengthRate_def]; simp [adimIntensity_def, I]
+  have hrate_c2 : ∀ z m : ℝ,
+      wavelengthRate (1 / 4) I ε_ν u z m = eilersPeeters (4 * Real.exp (-(1 / 4) * z)) :=
+    fun z m ↦ by rw [wavelengthRate_def]; simp [adimIntensity_def, hε_ν0, I, u]
+  have hle : ∀ z ∈ Icc (0 : ℝ) 1, ∀ t ∈ Icc (0 : ℝ) 1, c₂ z t ≤ c₁ z t := fun z hz t ht ↦ by
+    rw [hv2.eq_exp hz ht, hv1.eq_exp hz ht, Real.exp_le_exp]
+    have hint : ∫ τ in (0 : ℝ)..t, wavelengthRate 0 I ε_ν u z (∫ ζ in (0 : ℝ)..z, c₁ ζ τ) ≤
+        ∫ τ in (0 : ℝ)..t, wavelengthRate (1 / 4) I ε_ν u z (∫ ζ in (0 : ℝ)..z, c₂ ζ τ) := by
+      simp_rw [hrate_c1, hrate_c2]
+      exact intervalIntegral.integral_mono_on ht.1 intervalIntegrable_const intervalIntegrable_const
+        fun _ _ ↦ strictAntiOn_eilersPeeters_Ici.antitoneOn (hadim_ge z hz) (by norm_num)
+          (hadim_le z hz)
+    dsimp only [u]; nlinarith
+  have hlt11 : c₂ 1 1 < c₁ 1 1 := by
+    rw [hv2.eq_exp (right_mem_Icc.mpr zero_le_one) (right_mem_Icc.mpr zero_le_one),
+      hv1.eq_exp (right_mem_Icc.mpr zero_le_one) (right_mem_Icc.mpr zero_le_one),
+      Real.exp_lt_exp]
+    have hlt_ep : eilersPeeters 4 < eilersPeeters (4 * Real.exp (-(1 / 4) * 1)) := by
+      have hlt4 : 4 * Real.exp (-(1 / 4) * (1 : ℝ)) < 4 := by
+        have hlt1 : Real.exp (-(1 / 4 : ℝ)) < 1 := Real.exp_lt_one_iff.mpr (by norm_num)
+        linarith
+      exact strictAntiOn_eilersPeeters_Ici (hadim_ge 1 (right_mem_Icc.mpr zero_le_one))
+        (by norm_num) hlt4
+    have h1 : ∫ τ in (0 : ℝ)..1, wavelengthRate 0 I ε_ν u 1 (∫ ζ in (0 : ℝ)..1, c₁ ζ τ) =
+        eilersPeeters 4 := by simp [hrate_c1]
+    have h2 : ∫ τ in (0 : ℝ)..1,
+        wavelengthRate (1 / 4) I ε_ν u 1 (∫ ζ in (0 : ℝ)..1, c₂ ζ τ) =
+        eilersPeeters (4 * Real.exp (-(1 / 4) * 1)) := by
+      have hcon : ∀ τ, wavelengthRate (1 / 4) I ε_ν u 1 (∫ ζ in (0 : ℝ)..1, c₂ ζ τ) =
+          eilersPeeters (4 * Real.exp (-(1 / 4) * 1)) := fun τ ↦ hrate_c2 1 _
+      simp_rw [hcon]; simp
+    rw [h1, h2]; dsimp only [u]; linarith
+  refine ⟨fun l _ ↦ by rw [hε_ν0], hlt11, ?_⟩
+  rw [continuousRelOverallConc_def, continuousRelOverallConc_def]
+  exact div_lt_div_of_pos_right (continuousOverallConc_lt_of_le hv1.continuousOn hv2.continuousOn
+    hle hlt11) hv1.continuousOverallConc_pos
+
+/-- Sharpness of $I \in [0, 1]$ for $\nu$-monotonicity: in the photoinhibiting regime $I \equiv 4
+> 1$, increasing $\nu$ from $0$ to $1/4$ strictly decreases both $c(1, 1)$ and
+`continuousRelOverallConc`. -/
+theorem exists_not_mono_nu_of_irradiance_gt_one :
+    let u : ℝ → ℝ := fun _ ↦ 1
+    let z0 : ℝ → ℝ := fun _ ↦ 0
+    let I : ℝ → ℝ := fun _ ↦ 4
+    continuousSol 1 (1 / 4) u I (adimAbsorpDiff (1 / 4) u z0) z0 1 1 <
+        continuousSol 1 (1 / 4) u I (adimAbsorpDiff 0 u z0) z0 1 1 ∧
+      continuousRelOverallConc u I u z0 0 (1 / 4) 1 (1 / 4) (1 / 4) 1 <
+        continuousRelOverallConc u I u z0 0 (1 / 4) 1 0 (1 / 4) 1 := by
+  intro u z0 I
+  let ε₁ := adimAbsorpDiff 0 u z0
+  let ε₂ := adimAbsorpDiff (1 / 4) u z0
+  have hε₁ : ∀ l : ℝ, ε₁ l = 0 := fun l ↦ by
+    dsimp only [ε₁, u, z0]; rw [adimAbsorpDiff_def]; norm_num
+  have hε₂ : ∀ l : ℝ, ε₂ l = 1 / 4 := fun l ↦ by
+    dsimp only [ε₂, u, z0]; rw [adimAbsorpDiff_def]; norm_num
+  have hε₁_cont : ContinuousOn ε₁ (Icc 0 1) :=
+    (continuousOn_const (c := (0 : ℝ))).congr fun l _ ↦ hε₁ l
+  have hε₂_cont : ContinuousOn ε₂ (Icc 0 1) :=
+    (continuousOn_const (c := (1 / 4 : ℝ))).congr fun l _ ↦ hε₂ l
+  let c₁ := continuousSol 1 (1 / 4) u I ε₁ z0
+  let c₂ := continuousSol 1 (1 / 4) u I ε₂ z0
+  have hv1 : IsVIESolution 1 (1 / 4) u I ε₁ z0 c₁ :=
+    isVIESolution_continuousSol continuousOn_const continuousOn_const hε₁_cont continuousOn_const
+  have hv2 : IsVIESolution 1 (1 / 4) u I ε₂ z0 c₂ :=
+    isVIESolution_continuousSol continuousOn_const continuousOn_const hε₂_cont continuousOn_const
+  have hc2_mem : ∀ ζ ∈ Icc (0 : ℝ) 1, ∀ τ ∈ Icc (0 : ℝ) 1,
+      (1 / 4 : ℝ) ≤ c₂ ζ τ ∧ c₂ ζ τ ≤ 1 := by
+    intro ζ hζ τ hτ
+    have hb := hv2.exp_bounds hζ hτ
+    have hc1 := hv2.le_one hζ hτ (by dsimp only [u]; norm_num)
+      (fun _ _ ↦ by dsimp only [I]; norm_num)
+    have hexp_ge : (1 / 4 : ℝ) ≤ Real.exp (-1 : ℝ) := by
+      have h12 : (1 / 2 : ℝ) ≤ Real.exp (-(1 / 2 : ℝ)) := by
+        linarith [Real.add_one_le_exp (-(1 / 2 : ℝ))]
+      have heq : Real.exp (-1 : ℝ) = Real.exp (-(1 / 2 : ℝ)) ^ 2 := by
+        rw [← Real.exp_nat_mul]; norm_num
+      rw [heq]; nlinarith
+    have hge_m1 : (-1 : ℝ) ≤ -|(1 : ℝ) * u ζ| * τ := by
+      dsimp only [u]; rw [one_mul, abs_one]; linarith [hτ.2]
+    exact ⟨hexp_ge.trans ((Real.exp_le_exp.mpr hge_m1).trans hb.1), hc1⟩
+  have hm_bounds : ∀ z ∈ Icc (0 : ℝ) 1, ∀ τ ∈ Icc (0 : ℝ) 1,
+      z / 4 ≤ (∫ ζ in (0 : ℝ)..z, c₂ ζ τ) ∧ (∫ ζ in (0 : ℝ)..z, c₂ ζ τ) ≤ 1 := by
+    intro z hz τ hτ
+    have hsub := continuousOn_sol_slice hv2 0 z le_rfl hz.2 hτ
+    refine ⟨?_, ?_⟩
+    · calc z / 4 = ∫ _ in (0 : ℝ)..z, (1 / 4 : ℝ) := by simp [div_eq_mul_inv]
+        _ ≤ ∫ ζ in (0 : ℝ)..z, c₂ ζ τ :=
+          intervalIntegral.integral_mono_on hz.1 intervalIntegrable_const
+            (hsub.intervalIntegrable_of_Icc hz.1)
+            fun ζ hζ ↦ (hc2_mem ζ ⟨hζ.1, hζ.2.trans hz.2⟩ τ hτ).1
+    · calc ∫ ζ in (0 : ℝ)..z, c₂ ζ τ ≤ ∫ _ in (0 : ℝ)..z, (1 : ℝ) :=
+            intervalIntegral.integral_mono_on hz.1 (hsub.intervalIntegrable_of_Icc hz.1)
+              intervalIntegrable_const fun ζ hζ ↦ (hc2_mem ζ ⟨hζ.1, hζ.2.trans hz.2⟩ τ hτ).2
+        _ = z := by simp
+        _ ≤ 1 := hz.2
+  have hrate_le : ∀ z ∈ Icc (0 : ℝ) 1, ∀ τ ∈ Icc (0 : ℝ) 1,
+      eilersPeeters 4 ≤ wavelengthRate (1 / 4) I ε₂ z0 z (∫ ζ in (0 : ℝ)..z, c₂ ζ τ) := by
+    intro z hz τ hτ
+    have ⟨hm_lo, hm_hi⟩ := hm_bounds z hz τ hτ
+    have hm_nn : 0 ≤ ∫ ζ in (0 : ℝ)..z, c₂ ζ τ := le_trans (by positivity [hz.1]) hm_lo
+    have hge1 : 1 ≤ 4 * Real.exp (-(1 / 4) * ((1 / 4) * ∫ ζ in (0 : ℝ)..z, c₂ ζ τ)) := by
+      have h1 : (3 / 4 : ℝ) ≤ Real.exp (-(1 / 4 : ℝ)) := by
+        linarith [Real.add_one_le_exp (-(1 / 4 : ℝ))]
+      have h2 : Real.exp (-(1 / 4 : ℝ)) ≤
+          Real.exp (-(1 / 4) * ((1 / 4) * ∫ ζ in (0 : ℝ)..z, c₂ ζ τ)) :=
+        Real.exp_le_exp.mpr (by nlinarith)
+      linarith
+    have hle4 : 4 * Real.exp (-(1 / 4) * ((1 / 4) * ∫ ζ in (0 : ℝ)..z, c₂ ζ τ)) ≤ 4 := by
+      have h1 : Real.exp (-(1 / 4) * ((1 / 4) * ∫ ζ in (0 : ℝ)..z, c₂ ζ τ)) ≤ 1 :=
+        Real.exp_le_one_iff.mpr (by nlinarith)
+      linarith
+    rw [wavelengthRate_def]
+    have hconst : ∀ l : ℝ, eilersPeeters (adimIntensity (1 / 4) I ε₂ z0 l z
+        (∫ ζ in (0 : ℝ)..z, c₂ ζ τ)) =
+        eilersPeeters (4 * Real.exp (-(1 / 4) * ((1 / 4) * ∫ ζ in (0 : ℝ)..z, c₂ ζ τ))) :=
+      fun l ↦ by simp [adimIntensity_def, hε₂, I, z0]
+    simp_rw [hconst]; simp only [intervalIntegral.integral_const, sub_zero, one_smul]
+    exact strictAntiOn_eilersPeeters_Ici.antitoneOn hge1 (by norm_num) hle4
+  have hle : ∀ z ∈ Icc (0 : ℝ) 1, ∀ t ∈ Icc (0 : ℝ) 1, c₂ z t ≤ c₁ z t := by
+    intro z hz t ht
+    rw [hv2.eq_exp hz ht, hv1.eq_exp hz ht, Real.exp_le_exp]
+    have hc1_rate : ∫ τ in (0 : ℝ)..t,
+        wavelengthRate (1 / 4) I ε₁ z0 z (∫ ζ in (0 : ℝ)..z, c₁ ζ τ) = t * eilersPeeters 4 := by
+      have hcon : ∀ τ, wavelengthRate (1 / 4) I ε₁ z0 z (∫ ζ in (0 : ℝ)..z, c₁ ζ τ) =
+          eilersPeeters 4 := fun τ ↦ by
+        rw [wavelengthRate_def]; simp [adimIntensity_def, hε₁, I, z0]
+      simp_rw [hcon]; simp [smul_eq_mul]
+    have hcont_r := continuousOn_vieRate_slice_ce hv2 continuousOn_const hε₂_cont
+      continuousOn_const hz
+    have hint2 : t * eilersPeeters 4 ≤
+        ∫ τ in (0 : ℝ)..t, wavelengthRate (1 / 4) I ε₂ z0 z (∫ ζ in (0 : ℝ)..z, c₂ ζ τ) := by
+      calc t * eilersPeeters 4 = ∫ _ in (0 : ℝ)..t, eilersPeeters 4 := by simp [smul_eq_mul]
+        _ ≤ ∫ τ in (0 : ℝ)..t,
+              wavelengthRate (1 / 4) I ε₂ z0 z (∫ ζ in (0 : ℝ)..z, c₂ ζ τ) :=
+            intervalIntegral.integral_mono_on ht.1 intervalIntegrable_const
+              ((hcont_r.mono (Icc_subset_Icc_right ht.2)).intervalIntegrable_of_Icc ht.1)
+              fun τ hτ ↦ hrate_le z hz τ ⟨hτ.1, hτ.2.trans ht.2⟩
+    rw [hc1_rate]; dsimp only [u]; linarith
+  have hlt11 : c₂ 1 1 < c₁ 1 1 := by
+    rw [hv2.eq_exp (right_mem_Icc.mpr zero_le_one) (right_mem_Icc.mpr zero_le_one),
+      hv1.eq_exp (right_mem_Icc.mpr zero_le_one) (right_mem_Icc.mpr zero_le_one),
+      Real.exp_lt_exp]
+    have hc1_rate : ∫ τ in (0 : ℝ)..1,
+        wavelengthRate (1 / 4) I ε₁ z0 1 (∫ ζ in (0 : ℝ)..1, c₁ ζ τ) = eilersPeeters 4 := by
+      have hcon : ∀ τ, wavelengthRate (1 / 4) I ε₁ z0 1 (∫ ζ in (0 : ℝ)..1, c₁ ζ τ) =
+          eilersPeeters 4 := fun τ ↦ by
+        rw [wavelengthRate_def]; simp [adimIntensity_def, hε₁, I, z0]
+      simp_rw [hcon]; simp
+    have hupper : ∀ τ ∈ Icc (0 : ℝ) 1,
+        wavelengthRate (1 / 4) I ε₂ z0 1 (∫ ζ in (0 : ℝ)..1, c₂ ζ τ) ≥
+          eilersPeeters (4 * Real.exp (-(1 / 64))) := fun τ hτ ↦ by
+      have ⟨hm_lo, _⟩ := hm_bounds 1 (right_mem_Icc.mpr zero_le_one) τ hτ
+      have harg : -(1 / 4) * ((1 / 4) * ∫ ζ in (0 : ℝ)..1, c₂ ζ τ) ≤ -(1 / 64 : ℝ) := by
+        linarith
+      have hge1 : 1 ≤ 4 * Real.exp (-(1 / 64 : ℝ)) := by
+        have h1 : (3 / 4 : ℝ) ≤ Real.exp (-(1 / 64 : ℝ)) := by
+          linarith [Real.add_one_le_exp (-(1 / 64 : ℝ))]
+        linarith
+      have hle_exp : 4 * Real.exp (-(1 / 4) * ((1 / 4) * ∫ ζ in (0 : ℝ)..1, c₂ ζ τ)) ≤
+          4 * Real.exp (-(1 / 64 : ℝ)) :=
+        mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr harg) (by norm_num)
+      have hge_exp : 1 ≤ 4 * Real.exp (-(1 / 4) * ((1 / 4) * ∫ ζ in (0 : ℝ)..1, c₂ ζ τ)) := by
+        have hm_hi := (hm_bounds 1 (right_mem_Icc.mpr zero_le_one) τ hτ).2
+        have h1 : (3 / 4 : ℝ) ≤ Real.exp (-(1 / 4 : ℝ)) := by
+          linarith [Real.add_one_le_exp (-(1 / 4 : ℝ))]
+        have h2 : Real.exp (-(1 / 4 : ℝ)) ≤
+            Real.exp (-(1 / 4) * ((1 / 4) * ∫ ζ in (0 : ℝ)..1, c₂ ζ τ)) :=
+          Real.exp_le_exp.mpr (by nlinarith)
+        linarith
+      rw [wavelengthRate_def]
+      have hconst : ∀ l : ℝ, eilersPeeters (adimIntensity (1 / 4) I ε₂ z0 l 1
+          (∫ ζ in (0 : ℝ)..1, c₂ ζ τ)) =
+          eilersPeeters (4 * Real.exp (-(1 / 4) * ((1 / 4) * ∫ ζ in (0 : ℝ)..1, c₂ ζ τ))) :=
+        fun l ↦ by simp [adimIntensity_def, hε₂, I, z0]
+      simp_rw [hconst]; simp only [intervalIntegral.integral_const, sub_zero, one_smul]
+      exact strictAntiOn_eilersPeeters_Ici.antitoneOn hge_exp hge1 hle_exp
+    have hlt_ep : eilersPeeters 4 < eilersPeeters (4 * Real.exp (-(1 / 64))) := by
+      have hge1 : 1 ≤ 4 * Real.exp (-(1 / 64 : ℝ)) := by
+        linarith [Real.add_one_le_exp (-(1 / 64 : ℝ))]
+      have hlt4 : 4 * Real.exp (-(1 / 64 : ℝ)) < 4 := by
+        have h1 : Real.exp (-(1 / 64 : ℝ)) < 1 := Real.exp_lt_one_iff.mpr (by norm_num)
+        linarith
+      exact strictAntiOn_eilersPeeters_Ici hge1 (by norm_num) hlt4
+    have hint_ge : eilersPeeters (4 * Real.exp (-(1 / 64))) ≤
+        ∫ τ in (0 : ℝ)..1, wavelengthRate (1 / 4) I ε₂ z0 1 (∫ ζ in (0 : ℝ)..1, c₂ ζ τ) := by
+      have hcont_r := continuousOn_vieRate_slice_ce hv2 continuousOn_const hε₂_cont
+        continuousOn_const (right_mem_Icc.mpr zero_le_one)
+      calc eilersPeeters (4 * Real.exp (-(1 / 64)))
+          = ∫ _ in (0 : ℝ)..1, eilersPeeters (4 * Real.exp (-(1 / 64))) := by simp
+        _ ≤ ∫ τ in (0 : ℝ)..1,
+              wavelengthRate (1 / 4) I ε₂ z0 1 (∫ ζ in (0 : ℝ)..1, c₂ ζ τ) :=
+            intervalIntegral.integral_mono_on zero_le_one intervalIntegrable_const
+              (hcont_r.intervalIntegrable_of_Icc zero_le_one) hupper
+    rw [hc1_rate]; dsimp only [u]; linarith
+  refine ⟨hlt11, ?_⟩
+  rw [continuousRelOverallConc_def, continuousRelOverallConc_def]
+  exact div_lt_div_of_pos_right (continuousOverallConc_lt_of_le hv1.continuousOn hv2.continuousOn
+    hle hlt11) hv1.continuousOverallConc_pos
+
+/-- Sharpness of $0 \le \varepsilon_\nu$ for water-profile antitonicity: at the BCT ratio $\nu =
+1/4$ with `bctAbsorpG (1/4)` (so `adimAbsorpDiff < 0`) and $I \equiv 1 \in [0, 1]$, there exist
+continuous nonnegative humidity profiles $0 \le w_1 \le w_2$ on $[0, 1]$ such that the
+higher-water solution exceeds the lower-water solution at $(z, t) = (1, 1)$. -/
+theorem exists_not_anti_water_of_absorpDiff_neg :
+    let u : ℝ → ℝ := fun _ ↦ 1
+    let ε_g : ℝ → ℝ := bctAbsorpG (1 / 4) u
+    let ε_ν : ℝ → ℝ := adimAbsorpDiff (1 / 4) u ε_g
+    ∃ w₁ w₂ : ℝ → ℝ,
+      ContinuousOn w₁ (Icc 0 1) ∧ ContinuousOn w₂ (Icc 0 1) ∧
+        (∀ z ∈ Icc (0 : ℝ) 1, 0 ≤ w₁ z ∧ w₁ z ≤ w₂ z) ∧
+        (∀ l ∈ Icc (0 : ℝ) 1, ε_ν l < 0) ∧
+        continuousSol 1000 (1 / 2) w₁ u ε_ν ε_g 1 1 <
+          continuousSol 1000 (1 / 2) w₂ u ε_ν ε_g 1 1 := by
+  intro u ε_g ε_ν
+  let w₁ : ℝ → ℝ := fun z ↦ max 0 (4 * z - 3) / 1000
+  let w₂ : ℝ → ℝ := fun z ↦ max (w₁ z) (min 1 (4 * (1 - z)))
+  have hw₁_cont : Continuous w₁ :=
+    ((continuous_const.max ((continuous_const.mul continuous_id).sub continuous_const)).div_const
+      1000)
+  have hw₂_cont : Continuous w₂ :=
+    hw₁_cont.max (continuous_const.min (continuous_const.mul (continuous_const.sub continuous_id)))
+  have hw₁_zero : ∀ z ∈ Icc (0 : ℝ) (3 / 4), w₁ z = 0 := fun z hz ↦ by
+    dsimp only [w₁]; rw [max_eq_left (by linarith [hz.2]), zero_div]
+  have hw₂_one : ∀ z ∈ Icc (0 : ℝ) (3 / 4), w₂ z = 1 := fun z hz ↦ by
+    dsimp only [w₂]
+    rw [hw₁_zero z hz, min_eq_left (by linarith [hz.2]), max_eq_right zero_le_one]
+  have hw_at_one : w₁ 1 = 1 / 1000 ∧ w₂ 1 = 1 / 1000 := by
+    have h1 : w₁ 1 = 1 / 1000 := by dsimp only [w₁]; norm_num
+    have h2 : w₂ 1 = 1 / 1000 := by dsimp only [w₂]; rw [h1]; norm_num
+    exact ⟨h1, h2⟩
+  have hε_g_eq : ∀ l : ℝ, ε_g l = 4 := fun l ↦ by
+    dsimp only [ε_g, u]; rw [bctAbsorpG_bctNu]; norm_num
+  have hε_ν_eq : ∀ l : ℝ, ε_ν l = -(15 / 4) := fun l ↦ by
+    dsimp only [ε_ν, ε_g, u]; rw [adimAbsorpDiff_bctNu_bctAbsorpG]; norm_num
+  have hεg_cont : ContinuousOn ε_g (Icc 0 1) :=
+    (continuousOn_const (c := (4 : ℝ))).congr fun l _ ↦ hε_g_eq l
+  have hεν_cont : ContinuousOn ε_ν (Icc 0 1) :=
+    (continuousOn_const (c := -(15 / 4 : ℝ))).congr fun l _ ↦ hε_ν_eq l
+  let c₁ := continuousSol 1000 (1 / 2) w₁ u ε_ν ε_g
+  let c₂ := continuousSol 1000 (1 / 2) w₂ u ε_ν ε_g
+  have hv1 : IsVIESolution 1000 (1 / 2) w₁ u ε_ν ε_g c₁ :=
+    isVIESolution_continuousSol hw₁_cont.continuousOn continuousOn_const hεν_cont hεg_cont
+  have hv2 : IsVIESolution 1000 (1 / 2) w₂ u ε_ν ε_g c₂ :=
+    isVIESolution_continuousSol hw₂_cont.continuousOn continuousOn_const hεν_cont hεg_cont
+  have hw1_nn : ∀ z, 0 ≤ w₁ z := fun z ↦ div_nonneg (le_max_left _ _) (by norm_num)
+  have hw2_nn : ∀ z, 0 ≤ w₂ z := fun z ↦ (hw1_nn z).trans (le_max_left _ _)
+  have hc1_eq_one : ∀ ζ ∈ Icc (0 : ℝ) (3 / 4), ∀ τ ∈ Icc (0 : ℝ) 1, c₁ ζ τ = 1 := by
+    intro ζ hζ τ hτ
+    rw [hv1.eq_exp ⟨hζ.1, hζ.2.trans (by norm_num)⟩ hτ, hw₁_zero ζ hζ, mul_zero, zero_mul,
+      Real.exp_zero]
+  have hm1_ge : ∀ τ ∈ Icc (0 : ℝ) 1, (3 / 4 : ℝ) ≤ ∫ ζ in (0 : ℝ)..1, c₁ ζ τ := by
+    intro τ hτ
+    have hc_sub1 := continuousOn_sol_slice hv1 0 (3 / 4) le_rfl (by norm_num) hτ
+    have hc_sub2 := continuousOn_sol_slice hv1 (3 / 4) 1 (by norm_num) le_rfl hτ
+    have hsplit := (intervalIntegral.integral_add_adjacent_intervals
+      (μ := volume) (a := 0) (b := 3 / 4) (c := 1)
+      (hc_sub1.intervalIntegrable_of_Icc (by norm_num))
+      (hc_sub2.intervalIntegrable_of_Icc (by norm_num))).symm
+    have hint1 : ∫ ζ in (0 : ℝ)..(3 / 4), c₁ ζ τ = 3 / 4 := by
+      have hcon : EqOn (fun ζ ↦ c₁ ζ τ) (fun _ ↦ 1) (uIcc 0 (3 / 4)) := fun ζ hζ ↦ by
+        rw [uIcc_of_le (by norm_num)] at hζ; exact hc1_eq_one ζ hζ τ hτ
+      rw [intervalIntegral.integral_congr hcon]; simp
+    have hint2 : 0 ≤ ∫ ζ in (3 / 4 : ℝ)..1, c₁ ζ τ :=
+      intervalIntegral.integral_nonneg (by norm_num) fun ζ hζ ↦
+        (hv1.pos ⟨(by norm_num : (0 : ℝ) ≤ 3 / 4).trans hζ.1, hζ.2⟩ hτ).le
+    linarith
+  have hrate1_lb : ∀ τ ∈ Icc (0 : ℝ) 1,
+      (832 / 1193 : ℝ) ≤ wavelengthRate (1 / 2) u ε_ν ε_g 1 (∫ ζ in (0 : ℝ)..1, c₁ ζ τ) := by
+    intro τ hτ
+    have hm1 := hm1_ge τ hτ
+    have hsub := continuousOn_sol_slice hv1 0 1 le_rfl le_rfl hτ
+    have hm1_le : ∫ ζ in (0 : ℝ)..1, c₁ ζ τ ≤ 1 := by
+      calc ∫ ζ in (0 : ℝ)..1, c₁ ζ τ ≤ ∫ _ in (0 : ℝ)..1, (1 : ℝ) :=
+            intervalIntegral.integral_mono_on zero_le_one
+              (hsub.intervalIntegrable_of_Icc zero_le_one) intervalIntegrable_const
+              fun ζ hζ ↦
+                hv1.le_one hζ hτ (mul_nonneg (by norm_num) (hw1_nn ζ)) (fun _ _ ↦ zero_le_one)
+        _ = 1 := by simp
+    have hadim_ge : (13 / 32 : ℝ) ≤
+        adimIntensity (1 / 2) u ε_ν ε_g 0 1 (∫ ζ in (0 : ℝ)..1, c₁ ζ τ) := by
+      rw [adimIntensity_def, hε_ν_eq, hε_g_eq]; dsimp only [u]; rw [one_mul, one_mul]
+      have hlin : (13 / 32 : ℝ) ≤ Real.exp (-(19 / 32 : ℝ)) := by
+        linarith [Real.add_one_le_exp (-(19 / 32 : ℝ))]
+      exact hlin.trans (Real.exp_le_exp.mpr (by linarith))
+    have hadim_le : adimIntensity (1 / 2) u ε_ν ε_g 0 1 (∫ ζ in (0 : ℝ)..1, c₁ ζ τ) ≤ 1 := by
+      rw [adimIntensity_def, hε_ν_eq, hε_g_eq]; dsimp only [u]
+      rw [one_mul, one_mul, Real.exp_le_one_iff]; linarith
+    have hmono := monotoneOn_eilersPeeters_Icc ⟨by norm_num, by norm_num⟩ ⟨by linarith, hadim_le⟩
+      hadim_ge
+    have heq13 : eilersPeeters (13 / 32) = 832 / 1193 := by rw [eilersPeeters_def]; norm_num
+    rw [wavelengthRate_def]
+    have hconst : ∀ l : ℝ, eilersPeeters (adimIntensity (1 / 2) u ε_ν ε_g l 1
+        (∫ ζ in (0 : ℝ)..1, c₁ ζ τ)) =
+        eilersPeeters (adimIntensity (1 / 2) u ε_ν ε_g 0 1 (∫ ζ in (0 : ℝ)..1, c₁ ζ τ)) :=
+      fun l ↦ by simp only [adimIntensity_def, hε_ν_eq, hε_g_eq, u]
+    simp_rw [hconst]; simp only [intervalIntegral.integral_const, sub_zero, one_smul]; linarith
+  have hc2_small : ∀ ζ ∈ Icc (0 : ℝ) (3 / 4), ∀ τ ∈ Icc (1 / 10 : ℝ) 1,
+      c₂ ζ τ ≤ 1 / 10 := by
+    intro ζ hζ τ hτ
+    have hζ1 : ζ ∈ Icc (0 : ℝ) 1 := ⟨hζ.1, hζ.2.trans (by norm_num)⟩
+    have hτ1 : τ ∈ Icc (0 : ℝ) 1 := ⟨(by norm_num : (0 : ℝ) ≤ 1 / 10).trans hτ.1, hτ.2⟩
+    have hrate_ge : ∀ s ∈ Icc (0 : ℝ) τ,
+        (32 / 257 : ℝ) ≤ wavelengthRate (1 / 2) u ε_ν ε_g ζ (∫ x in (0 : ℝ)..ζ, c₂ x s) := by
+      intro s hs
+      have hs1 : s ∈ Icc (0 : ℝ) 1 := ⟨hs.1, hs.2.trans hτ1.2⟩
+      have hm_nn : 0 ≤ ∫ x in (0 : ℝ)..ζ, c₂ x s :=
+        intervalIntegral.integral_nonneg hζ.1 fun x hx ↦
+          (hv2.pos ⟨hx.1, hx.2.trans hζ1.2⟩ hs1).le
+      have hsub := continuousOn_sol_slice hv2 0 ζ le_rfl hζ1.2 hs1
+      have hm_le : ∫ x in (0 : ℝ)..ζ, c₂ x s ≤ ζ := by
+        calc ∫ x in (0 : ℝ)..ζ, c₂ x s ≤ ∫ _ in (0 : ℝ)..ζ, (1 : ℝ) :=
+              intervalIntegral.integral_mono_on hζ.1 (hsub.intervalIntegrable_of_Icc hζ.1)
+                intervalIntegrable_const fun x hx ↦
+                  hv2.le_one ⟨hx.1, hx.2.trans hζ1.2⟩ hs1 (mul_nonneg (by norm_num) (hw2_nn x))
+                    (fun _ _ ↦ zero_le_one)
+          _ = ζ := by simp
+      have hadim_ge : (1 / 16 : ℝ) ≤
+          adimIntensity (1 / 2) u ε_ν ε_g 0 ζ (∫ x in (0 : ℝ)..ζ, c₂ x s) := by
+        rw [adimIntensity_def, hε_ν_eq, hε_g_eq]; dsimp only [u]; rw [one_mul]
+        have h34 : (1 / 4 : ℝ) ≤ Real.exp (-(3 / 4 : ℝ)) := by
+          linarith [Real.add_one_le_exp (-(3 / 4 : ℝ))]
+        have hsq : (1 / 16 : ℝ) ≤ Real.exp (-(3 / 2 : ℝ)) := by
+          have heq : Real.exp (-(3 / 2 : ℝ)) = Real.exp (-(3 / 4 : ℝ)) ^ 2 := by
+            rw [← Real.exp_nat_mul]; norm_num
+          rw [heq]; nlinarith
+        exact hsq.trans (Real.exp_le_exp.mpr (by nlinarith [hζ.2]))
+      have hadim_le : adimIntensity (1 / 2) u ε_ν ε_g 0 ζ (∫ x in (0 : ℝ)..ζ, c₂ x s) ≤ 1 := by
+        rw [adimIntensity_def, hε_ν_eq, hε_g_eq]; dsimp only [u]
+        rw [one_mul, Real.exp_le_one_iff]; nlinarith [hζ.1]
+      have hmono := monotoneOn_eilersPeeters_Icc ⟨by norm_num, by norm_num⟩ ⟨by linarith, hadim_le⟩
+        hadim_ge
+      have heq16 : eilersPeeters (1 / 16) = 32 / 257 := by rw [eilersPeeters_def]; norm_num
+      rw [wavelengthRate_def]
+      have hconst : ∀ l : ℝ, eilersPeeters (adimIntensity (1 / 2) u ε_ν ε_g l ζ
+          (∫ x in (0 : ℝ)..ζ, c₂ x s)) =
+          eilersPeeters (adimIntensity (1 / 2) u ε_ν ε_g 0 ζ (∫ x in (0 : ℝ)..ζ, c₂ x s)) :=
+        fun l ↦ by simp only [adimIntensity_def, hε_ν_eq, hε_g_eq, u]
+      simp_rw [hconst]; simp only [intervalIntegral.integral_const, sub_zero, one_smul]; linarith
+    have hint_ge : (1 / 10 : ℝ) * (32 / 257) ≤
+        ∫ s in (0 : ℝ)..τ, wavelengthRate (1 / 2) u ε_ν ε_g ζ (∫ x in (0 : ℝ)..ζ, c₂ x s) := by
+      have hcont_r := continuousOn_vieRate_slice_ce hv2 continuousOn_const hεν_cont hεg_cont hζ1
+      calc (1 / 10 : ℝ) * (32 / 257) ≤ τ * (32 / 257) := by nlinarith [hτ.1]
+        _ = ∫ _ in (0 : ℝ)..τ, (32 / 257 : ℝ) := by simp [smul_eq_mul]; ring
+        _ ≤ ∫ s in (0 : ℝ)..τ,
+              wavelengthRate (1 / 2) u ε_ν ε_g ζ (∫ x in (0 : ℝ)..ζ, c₂ x s) :=
+            intervalIntegral.integral_mono_on hτ1.1 intervalIntegrable_const
+              ((hcont_r.mono (Icc_subset_Icc_right hτ1.2)).intervalIntegrable_of_Icc hτ1.1)
+              hrate_ge
+    rw [hv2.eq_exp hζ1 hτ1, hw₂_one ζ hζ, mul_one]
+    have hexp_le : Real.exp (-(3200 / 257 : ℝ)) ≤ 1 / 10 := by
+      rw [Real.exp_neg, inv_le_iff_one_le_mul₀ (Real.exp_pos _)]
+      linarith [Real.add_one_le_exp (3200 / 257 : ℝ)]
+    exact (Real.exp_le_exp.mpr (by linarith)).trans hexp_le
+  have hrate2_ub : ∀ τ ∈ Icc (1 / 10 : ℝ) 1,
+      wavelengthRate (1 / 2) u ε_ν ε_g 1 (∫ ζ in (0 : ℝ)..1, c₂ ζ τ) ≤ 5 / 9 := by
+    intro τ hτ
+    have hτ1 : τ ∈ Icc (0 : ℝ) 1 := ⟨(by norm_num : (0 : ℝ) ≤ 1 / 10).trans hτ.1, hτ.2⟩
+    have hsub1 := continuousOn_sol_slice hv2 0 (3 / 4) le_rfl (by norm_num) hτ1
+    have hsub2 := continuousOn_sol_slice hv2 (3 / 4) 1 (by norm_num) le_rfl hτ1
+    have hm2_le : ∫ ζ in (0 : ℝ)..1, c₂ ζ τ ≤ 13 / 40 := by
+      have hsplit := (intervalIntegral.integral_add_adjacent_intervals
+        (μ := volume) (a := 0) (b := 3 / 4) (c := 1)
+        (hsub1.intervalIntegrable_of_Icc (by norm_num))
+        (hsub2.intervalIntegrable_of_Icc (by norm_num))).symm
+      have hint1 : ∫ ζ in (0 : ℝ)..(3 / 4), c₂ ζ τ ≤ (3 / 4) * (1 / 10) := by
+        calc ∫ ζ in (0 : ℝ)..(3 / 4), c₂ ζ τ ≤ ∫ _ in (0 : ℝ)..(3 / 4), (1 / 10 : ℝ) :=
+              intervalIntegral.integral_mono_on (by norm_num)
+                (hsub1.intervalIntegrable_of_Icc (by norm_num)) intervalIntegrable_const
+                fun ζ hζ ↦ hc2_small ζ hζ τ hτ
+          _ = (3 / 4) * (1 / 10) := by simp [smul_eq_mul]
+      have hint2 : ∫ ζ in (3 / 4 : ℝ)..1, c₂ ζ τ ≤ 1 / 4 := by
+        calc ∫ ζ in (3 / 4 : ℝ)..1, c₂ ζ τ ≤ ∫ _ in (3 / 4 : ℝ)..1, (1 : ℝ) :=
+              intervalIntegral.integral_mono_on (by norm_num)
+                (hsub2.intervalIntegrable_of_Icc (by norm_num)) intervalIntegrable_const
+                fun ζ hζ ↦ hv2.le_one ⟨(by norm_num : (0 : ℝ) ≤ 3 / 4).trans hζ.1, hζ.2⟩ hτ1
+                  (mul_nonneg (by norm_num) (hw2_nn ζ)) (fun _ _ ↦ zero_le_one)
+          _ = 1 / 4 := by norm_num
+      linarith
+    have hadim_le : adimIntensity (1 / 2) u ε_ν ε_g 0 1 (∫ ζ in (0 : ℝ)..1, c₂ ζ τ) ≤
+        3 / 10 := by
+      rw [adimIntensity_def, hε_ν_eq, hε_g_eq]; dsimp only [u]; rw [one_mul, one_mul]
+      have harg : (1 / 2 : ℝ) * (-(15 / 4) * (∫ ζ in (0 : ℝ)..1, c₂ ζ τ) + 4) ≥ 89 / 64 := by
+        linarith
+      have hexp_ge : (10 / 3 : ℝ) ≤ Real.exp (89 / 64 : ℝ) := by
+        have hsum := Real.sum_le_exp_of_nonneg (x := (89 / 64 : ℝ)) (by norm_num) 3
+        simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, zero_add,
+          Nat.factorial, pow_zero, pow_one, Nat.cast_one, div_one] at hsum
+        norm_num at hsum ⊢; linarith
+      rw [show -(1 / 2 : ℝ) * (-(15 / 4) * (∫ ζ in (0 : ℝ)..1, c₂ ζ τ) + 4) =
+          -((1 / 2 : ℝ) * (-(15 / 4) * (∫ ζ in (0 : ℝ)..1, c₂ ζ τ) + 4)) by ring, Real.exp_neg]
+      have hle_exp :
+          (Real.exp ((1 / 2 : ℝ) * (-(15 / 4) * (∫ ζ in (0 : ℝ)..1, c₂ ζ τ) + 4)))⁻¹ ≤
+            (Real.exp (89 / 64 : ℝ))⁻¹ :=
+        (inv_le_inv₀ (Real.exp_pos _) (Real.exp_pos _)).mpr (Real.exp_le_exp.mpr harg)
+      have hinv : (Real.exp (89 / 64 : ℝ))⁻¹ ≤ 3 / 10 := by
+        rw [inv_le_iff_one_le_mul₀ (Real.exp_pos _)]; linarith
+      exact hle_exp.trans hinv
+    have hmono := monotoneOn_eilersPeeters_Icc
+      ⟨adimIntensity_nonneg (by dsimp only [u]; norm_num), by linarith⟩
+      ⟨by norm_num, by norm_num⟩ hadim_le
+    have heq310 : eilersPeeters (3 / 10) ≤ 5 / 9 := by rw [eilersPeeters_def]; norm_num
+    rw [wavelengthRate_def]
+    have hconst : ∀ l : ℝ, eilersPeeters (adimIntensity (1 / 2) u ε_ν ε_g l 1
+        (∫ ζ in (0 : ℝ)..1, c₂ ζ τ)) =
+        eilersPeeters (adimIntensity (1 / 2) u ε_ν ε_g 0 1 (∫ ζ in (0 : ℝ)..1, c₂ ζ τ)) :=
+      fun l ↦ by simp only [adimIntensity_def, hε_ν_eq, hε_g_eq, u]
+    simp_rw [hconst]; simp only [intervalIntegral.integral_const, sub_zero, one_smul]; linarith
+  have hint1_ge : (832 / 1193 : ℝ) ≤
+      ∫ τ in (0 : ℝ)..1, wavelengthRate (1 / 2) u ε_ν ε_g 1 (∫ ζ in (0 : ℝ)..1, c₁ ζ τ) := by
+    have hcont_r := continuousOn_vieRate_slice_ce hv1 continuousOn_const hεν_cont hεg_cont
+      (right_mem_Icc.mpr zero_le_one)
+    calc (832 / 1193 : ℝ) = ∫ _ in (0 : ℝ)..1, (832 / 1193 : ℝ) := by simp
+      _ ≤ ∫ τ in (0 : ℝ)..1,
+            wavelengthRate (1 / 2) u ε_ν ε_g 1 (∫ ζ in (0 : ℝ)..1, c₁ ζ τ) :=
+          intervalIntegral.integral_mono_on zero_le_one intervalIntegrable_const
+            (hcont_r.intervalIntegrable_of_Icc zero_le_one) hrate1_lb
+  have hint2_le :
+      ∫ τ in (0 : ℝ)..1, wavelengthRate (1 / 2) u ε_ν ε_g 1 (∫ ζ in (0 : ℝ)..1, c₂ ζ τ) ≤
+        3 / 5 := by
+    have hcont_r := continuousOn_vieRate_slice_ce hv2 continuousOn_const hεν_cont hεg_cont
+      (right_mem_Icc.mpr zero_le_one)
+    have hsubA : ContinuousOn
+        (fun τ ↦ wavelengthRate (1 / 2) u ε_ν ε_g 1 (∫ ζ in (0 : ℝ)..1, c₂ ζ τ))
+        (Icc 0 (1 / 10)) :=
+      hcont_r.mono (Icc_subset_Icc_right (by norm_num))
+    have hsubB : ContinuousOn
+        (fun τ ↦ wavelengthRate (1 / 2) u ε_ν ε_g 1 (∫ ζ in (0 : ℝ)..1, c₂ ζ τ))
+        (Icc (1 / 10) 1) :=
+      hcont_r.mono (Icc_subset_Icc (by norm_num) le_rfl)
+    have hsplit := (intervalIntegral.integral_add_adjacent_intervals
+      (μ := volume) (a := 0) (b := 1 / 10) (c := 1)
+      (hsubA.intervalIntegrable_of_Icc (by norm_num))
+      (hsubB.intervalIntegrable_of_Icc (by norm_num))).symm
+    have hi1 : ∫ τ in (0 : ℝ)..(1 / 10),
+        wavelengthRate (1 / 2) u ε_ν ε_g 1 (∫ ζ in (0 : ℝ)..1, c₂ ζ τ) ≤ 1 / 10 := by
+      calc ∫ τ in (0 : ℝ)..(1 / 10),
+            wavelengthRate (1 / 2) u ε_ν ε_g 1 (∫ ζ in (0 : ℝ)..1, c₂ ζ τ)
+          ≤ ∫ _ in (0 : ℝ)..(1 / 10), (1 : ℝ) :=
+            intervalIntegral.integral_mono_on (by norm_num)
+              (hsubA.intervalIntegrable_of_Icc (by norm_num))
+              intervalIntegrable_const fun τ _ ↦ wavelengthRate_le_one _ _ _ _ _ _
+        _ = 1 / 10 := by simp
+    have hi2 : ∫ τ in (1 / 10 : ℝ)..1,
+        wavelengthRate (1 / 2) u ε_ν ε_g 1 (∫ ζ in (0 : ℝ)..1, c₂ ζ τ) ≤ (9 / 10) * (5 / 9) := by
+      calc ∫ τ in (1 / 10 : ℝ)..1,
+            wavelengthRate (1 / 2) u ε_ν ε_g 1 (∫ ζ in (0 : ℝ)..1, c₂ ζ τ)
+          ≤ ∫ _ in (1 / 10 : ℝ)..1, (5 / 9 : ℝ) :=
+            intervalIntegral.integral_mono_on (by norm_num)
+              (hsubB.intervalIntegrable_of_Icc (by norm_num))
+              intervalIntegrable_const fun τ hτ ↦ hrate2_ub τ hτ
+        _ = (9 / 10) * (5 / 9) := by norm_num
+    linarith
+  refine ⟨w₁, w₂, hw₁_cont.continuousOn, hw₂_cont.continuousOn,
+    fun z _ ↦ ⟨hw1_nn z, le_max_left _ _⟩, fun l _ ↦ by rw [hε_ν_eq]; norm_num, ?_⟩
+  change c₁ 1 1 < c₂ 1 1
+  rw [hv1.eq_exp (right_mem_Icc.mpr zero_le_one) (right_mem_Icc.mpr zero_le_one),
+    hv2.eq_exp (right_mem_Icc.mpr zero_le_one) (right_mem_Icc.mpr zero_le_one),
+    hw_at_one.1, hw_at_one.2, Real.exp_lt_exp]
+  linarith
+
+end
 end Papers.arxiv_2411_06997

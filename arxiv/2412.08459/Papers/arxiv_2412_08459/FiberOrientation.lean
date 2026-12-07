@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Stjepan Salatovic, Sebastian Krumscheid,
    Florian Wittemann, Luise Kärger, "Reliable Uncertainty Quantification for Fiber Orientation
    in Composite Molding Processes using Multilevel Polynomial Surrogates", arXiv:2412.08459
-   (v1), https://arxiv.org/abs/2412.08459. Original paper copyright (c) 2025 the author(s),
+   (v3), https://arxiv.org/abs/2412.08459. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -33,7 +33,7 @@ Fluid-mechanical channel flow properties, Cross-WLF viscosity monotonicity and s
 bounds, orientation tensor state-space convexity and closure identities, spectral bounds and
 extremal characterizations for fractional anisotropy, and closed-form matrix-exponential
 solutions to the Folgar-Tucker and anisotropic rotary diffusion equations formalized from
-`arXiv:2412.08459v1` under standard Lean axioms.
+`arXiv:2412.08459v3` under standard Lean axioms.
 
 ## Main declarations
 
@@ -68,14 +68,14 @@ solutions to the Folgar-Tucker and anisotropic rotary diffusion equations formal
 ## Source correspondence
 
 * `sec:fluid_dynamics`, `eq:hp`, `eq:visc`, `eq:zero_visc`, `eq:velocity_grad`
-  (`arXiv:2412.08459v1` Sec. 2.1-2.2, 4): channel flow series convergence, viscosity properties,
+  (`arXiv:2412.08459v3` Sec. 2.1-2.2, 4): channel flow series convergence, viscosity properties,
   velocity gradient kinematics, and particle shape factor bounds.
 * `sec:fiber_orientation`, `eq:S_+`, `eq:jeffery`, `eq:fte`, `eq:ard`, `eq:iard_diff_tensor`
-  (`arXiv:2412.08459v1` Sec. 2.3): admissible orientation tensor space, hybrid closure
+  (`arXiv:2412.08459v3` Sec. 2.3): admissible orientation tensor space, hybrid closure
   identities, and Jeffery/FTE/ARD/iARD evolution properties.
-* `sec:experiments`, `eq:fa` (`arXiv:2412.08459v1` Sec. 4): spectral norm properties and
+* `sec:experiments`, `eq:fa` (`arXiv:2412.08459v3` Sec. 4): spectral norm properties and
   extremal characterization of fractional anisotropy.
-* `apx:analytical_sols` (`arXiv:2412.08459v1` App. A): Kronecker/vectorization identities and
+* `apx:analytical_sols` (`arXiv:2412.08459v3` App. A): Kronecker/vectorization identities and
   analytical matrix-exponential trajectories for FTE and ARD.
 -/
 

@@ -61,10 +61,9 @@ theorem reduceTermAllCPC_bounded (D : Finset ℚ) (d : ℕ) {Δ_C M_C L_C : ℕ}
       RawPoly.WF r (cpcLocalDivLookup D d ((r, idxPts), μ)).1 ∧
       ∀ u ∈ (cpcLocalDivLookup D d ((r, idxPts), μ)).1, u.1.length ≤ μ.length)
     (hdiv_bnd : ∀ inp,
-      let out := cpcLocalDivLookup D d inp
-      out.1.length ≤ L_C ∧ out.2.length ≤ L_C ∧
-      (∀ t ∈ out.1, t.2.den ∣ Δ_C ∧ t.2.num.natAbs ≤ M_C) ∧
-      (∀ s ∈ out.2, s.1.2.den ∣ Δ_C ∧ s.1.2.num.natAbs ≤ M_C ∧
+      (cpcLocalDivLookup D d inp).1.length ≤ L_C ∧ (cpcLocalDivLookup D d inp).2.length ≤ L_C ∧
+      (∀ t ∈ (cpcLocalDivLookup D d inp).1, t.2.den ∣ Δ_C ∧ t.2.num.natAbs ≤ M_C) ∧
+      (∀ s ∈ (cpcLocalDivLookup D d inp).2, s.1.2.den ∣ Δ_C ∧ s.1.2.num.natAbs ≤ M_C ∧
         s.2.length ≤ L_C ∧ ∀ t ∈ s.2, t.2.den ∣ Δ_C ∧ t.2.num.natAbs ≤ M_C))
     (n' : ℕ) (net' : RawNet) {N deg Δ M : ℕ} (hΔ : 1 ≤ Δ) (hnN : n' ≤ N) (hdeg : deg ≤ d)
     (t : RawTerm) (htw : RawMonom.WF N t.1) (htnz : t.2 ≠ 0) (htl : t.1.length = deg)

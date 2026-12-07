@@ -26,17 +26,17 @@ This module formalizes the four-point $L^4$-semigroup correlation decay estimate
 (`\eqref{eq:estimate_decay}`, `\eqref{eq:decay_estimate_2}`), bilinear triangular Fubini and
 $L^2(\mathbf{P})$ membership of `heSingle` for general measurable lag weights with
 $(1 - u)|w(u)| \in L^1(0, 1)$, and the sharp repaired continuity estimate of Lemma A.1
-(`\label{lemma:regularity_asym_var}`) for `arXiv:2410.00278v1` under standard Lean axioms.
+(`\label{lemma:regularity_asym_var}`) for `arXiv:2410.00278v2` under standard Lean axioms.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2410.00278v1`), Appendix A (`\label{lemma:regularity_asym_var}`,
+* `main.tex` (`arXiv:2410.00278v2`), Appendix A (`\label{lemma:regularity_asym_var}`,
   `\eqref{eq:statement}`, `\eqref{eq:rewrite_var_estimator}`, `\eqref{eq:estimate_decay}`,
   `\eqref{eq:decay_estimate_2}`, lines 1950–2086).
 
 ## Formalization notes
 
-* In `arXiv:2410.00278v1`, `\eqref{eq:statement}` states $K^{-1}$ scaling for the uncentered
+* In `arXiv:2410.00278v2`, `\eqref{eq:statement}` states $K^{-1}$ scaling for the uncentered
   second moment $\mathbf{E}[|\widehat{\rho}^{\mathrm{HE}}_{K, T}|^2]$ rather than
   $\mathrm{Var}(\widehat{\rho}^{\mathrm{HE}}_{K, T})$ and writes the weight-factor prefactor as
   $2 / \lambda_4$ instead of $4 / \lambda_4^2$. Here `limsup_integral_sq_heSingle_le` proves the

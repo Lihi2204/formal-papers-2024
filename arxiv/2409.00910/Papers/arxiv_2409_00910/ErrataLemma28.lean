@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eric Bahuaud, Sharmila Gunasekaran, Hari K
    Kunduri, Eric Woolgar, "Extreme 5-dimensional black holes with SU(2)-symmetric horizons",
-   arXiv:2409.00910 (v1), https://arxiv.org/abs/2409.00910. Original paper copyright (c) 2024
+   arXiv:2409.00910 (v2), https://arxiv.org/abs/2409.00910. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ import TauCeti.Geometry.Manifold.VectorField.Prod
 # Erratum 1: Disconnected Counterexample to Lemma 2.8
 
 This module formalizes a concrete counterexample to Lemma 2.8 (`\label{lemma2.8}`, line 338)
-of `main.tex` (`arXiv:2409.00910v1`), showing that Lemma 2.8 is
+of `main.tex` (`arXiv:2409.00910v2`), showing that Lemma 2.8 is
 false without the omitted assumption that the Lie group $G$ is connected.
 
 On the compact Hausdorff 3-dimensional disconnected Lie group
@@ -42,7 +42,7 @@ every $m \ne 0$, yet $X$ is not left-invariant.
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2409.00910v1`):
+In `main.tex` (`arXiv:2409.00910v2`):
 * `\label{lemma2.8}` (line 338): `erratum_lemma2_8_disconnected_counterexample`.
 
 ## Formalization Notes

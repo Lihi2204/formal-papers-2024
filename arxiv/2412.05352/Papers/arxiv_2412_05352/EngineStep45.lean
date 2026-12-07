@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuping Gao, Songling Shan, Guanghui Wang,
    "Vertex‐Distinguishing and Sum‐Distinguishing Edge Coloring of Regular Graphs",
-   arXiv:2412.05352v1, https://arxiv.org/abs/2412.05352, DOI: https://doi.org/10.1002/jgt.70049.
+   arXiv:2412.05352v2, https://arxiv.org/abs/2412.05352, DOI: https://doi.org/10.1002/jgt.70049.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2412_05352.EngineStep12
 /-!
 # Regular Precoloring Completion Engine: Steps 4 and 5
 
-This module formalizes Steps 4 and 5 of Section 3 of Gao, Shan, and Wang (`arXiv:2412.05352v1`)
+This module formalizes Steps 4 and 5 of Section 3 of Gao, Shan, and Wang (`arXiv:2412.05352v2`)
 under standard Lean axioms:
 
 - **Step 4 (`exists_step4_extend_new_colors`)**: selects `C₃ ⊆ P \ C₂` of size

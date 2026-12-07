@@ -1,5 +1,7 @@
 # Generalized Hyperbolicity, Stability and Expansivity for Operators on Locally Convex Spaces
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Nilson C. Bernardes Jr., Blas M. Caraballo, Udayan B. Darji, Vinícius V. Fávaro, and Alfred Peris, *Generalized hyperbolicity, stability and expansivity for operators on locally convex spaces*, `arXiv:2403.02843v2` (`arXiv:2403.02843`; *Journal of Functional Analysis*, 2025, DOI: https://doi.org/10.1016/j.jfa.2024.110696).
 
 ## Formalization Notes

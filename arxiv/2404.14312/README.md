@@ -1,13 +1,15 @@
 # Structure-Preserving Neural Networks for the Regularized Entropy-Based Closure of the Boltzmann Moment System
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All citations below refer to the compiled LaTeX source `main.tex`
-of `arXiv:2404.14312v1`.
+of `arXiv:2404.14312v3`.
 
 ### 1. Missing factor `m_0` in the ansatz relation and middle error estimate
 
-- **Source location (`arXiv:2404.14312v1`)**:
+- **Source location (`arXiv:2404.14312v3`)**:
   - Section 3.2, Eq. `eq_rel_f_f_tilde` (`main.tex:445`):
     `f^\gamma_u = \exp(-\frac{\gamma}{2} \|(\alpha_u^\gamma)_\#\|^2) \widetilde{f}_u^\gamma`.
   - Section 3.3.1, Theorem 4 (`theo_reg_ansatz_error`), Eq. `eq:ugamma-diffs` (`main.tex:601–602`):
@@ -26,7 +28,7 @@ of `arXiv:2404.14312v1`.
 
 ### 2. Missing factor `1 / m_0` in the outer moment reconstruction error bound
 
-- **Source location (`arXiv:2404.14312v1`)**:
+- **Source location (`arXiv:2404.14312v3`)**:
   - Section 3.3.1, Theorem 4 (`theo_reg_ansatz_error`), Eq. `eq:ugamma-diffs` (`main.tex:602`):
     `\|u^\gamma - u\| \le u_0 (\gamma M + (n+1) (\frac{n+1}{|\mathbb{S}^2|})^{1/2} (1 - \exp(-\frac{\gamma}{2} M^2)))`.
   - Appendix B.7 (`main.tex:1780`):
@@ -43,7 +45,7 @@ of `arXiv:2404.14312v1`.
 
 ### 3. Extraneous factor `u_0` in the perspective-extension gradient with respect to `u_\#`
 
-- **Source location (`arXiv:2404.14312v1`)**:
+- **Source location (`arXiv:2404.14312v3`)**:
   - Section 4.1, Eq. `eq_alpha_0_approx` (`main.tex:697–698`):
     `\nabla_{u_\#} h^p(u) = u_0 \nabla_w \hat{h}^p(\overline{u}_\#) \equiv u_0 \beta_{\overline{u}_\#}^p`.
 - **Note**: Differentiating `h^p(u) = u_0 \hat{h}^p(u_\# / u_0) + (u_0 / m_0) \log u_0` (`eq_extend_approximation`, `main.tex:681`) with respect to `u_\#` cancels the prefactor `u_0` against the chain-rule factor `1 / u_0`:
@@ -59,7 +61,7 @@ of `arXiv:2404.14312v1`.
 - **Title**: *Structure-preserving neural networks for the regularized entropy-based closure of the Boltzmann moment system*
 - **Author(s)**: Steffen Schotthöfer, M. Paul Laiu, Martin Frank, Cory D. Hauck
 - **Copyright**: Copyright © 2024 Steffen Schotthöfer, M. Paul Laiu, Martin Frank, Cory D. Hauck (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2404.14312 (`arXiv:2404.14312v1`); arXiv math.NA (2024)
+- **Source**: https://arxiv.org/abs/2404.14312 (`arXiv:2404.14312v3`); arXiv math.NA (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -67,7 +69,7 @@ of `arXiv:2404.14312v1`.
 ## Overview & Scope
 
 This directory contains a Lean 4 formalization of the mathematical theory in Sections 2–4 and
-Appendices A–B of `arXiv:2404.14312v1`, proved under standard Lean axioms (`propext`,
+Appendices A–B of `arXiv:2404.14312v3`, proved under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`) with zero additional axioms or `sorry`s.
 
 - **Formalized scope**: All mathematical definitions (Definitions 1–4), lemmas (Lemmas 1–4),

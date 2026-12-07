@@ -27,7 +27,7 @@ import TauCeti.Probability.Distributions.Wishart.Determinant
 
 Unconditional finite-sample and asymptotic performance guarantees for the Gaussian InfoMat
 estimator $\hat{\mathrm{I}}_{G,i,j}$ (Proposition 4,
-`ISIT.tex:352-360` and Appendix A.3, `ISIT.tex:714-739` in `arXiv:2405.16463v1`):
+`ISIT.tex:352-360` and Appendix C, `ISIT.tex:714-739` in `arXiv:2405.16463v1`):
 
 * `Papers.arxiv_2405_16463.integral_log_chiSquaredMeasure` and
   `Papers.arxiv_2405_16463.variance_log_chiSquaredMeasure`: exact Bartlett log-chi-squared
@@ -48,7 +48,7 @@ estimator $\hat{\mathrm{I}}_{G,i,j}$ (Proposition 4,
 
 ## Source correspondence
 
-* `\label{prop:gaussian_estiamtor}` (`ISIT.tex:352-360` and Appendix A.3 `ISIT.tex:714-739` in
+* Proposition 4 (`ISIT.tex:352-360` and Appendix C, `ISIT.tex:714-739` in
   `arXiv:2405.16463v1`): `abs_expectation_gaussianInfoMatEstimator_sub_le`,
   `tendsto_expectation_gaussianInfoMatEstimator`,
   `variance_gaussianInfoMatEstimator_le`, `isBigO_variance_gaussianInfoMatEstimator`,
@@ -58,7 +58,7 @@ estimator $\hat{\mathrm{I}}_{G,i,j}$ (Proposition 4,
 
 None in the statement of Proposition 4; see `README.md#formalization-notes` for minor typographic
 notes on the
-Appendix A.3 proof formulas (`ISIT.tex:719-721`).
+Appendix C proof formulas (`ISIT.tex:719-721`).
 -/
 
 public section
@@ -941,7 +941,7 @@ private lemma gaussianInfoMatEntry_eq_comb
   ring
 
 /-- **Finite-sample variance bound for the Gaussian InfoMat estimator (Proposition 4,
-`ISIT.tex:352-360` and Appendix A.3 `ISIT.tex:714-739`)**:
+`ISIT.tex:352-360` and Appendix C, `ISIT.tex:714-739`)**:
 for $N \ge 2 d m + 3$ i.i.d. centered Gaussian trajectories in $\mathbb{R}^{d_x} \times
 \mathbb{R}^{d_y}$ with $d = \max(d_x, d_y)$ and positive-definite joint covariance $K$,
 $$\mathrm{Var}[\hat{\mathrm{I}}_{G,i,j}] \le \frac{16 d m}{N - 2 d m - 1}.$$ -/
@@ -1026,7 +1026,7 @@ theorem variance_gaussianInfoMatEstimator_le
     _ = 16 * ((max dx dy : ℝ) * m) / ((N : ℝ) - 2 * (max dx dy : ℝ) * m - 1) := by ring
 
 /-- **Finite-sample bias bound for the Gaussian InfoMat estimator (Proposition 4,
-`ISIT.tex:352-360` and Appendix A.3 `ISIT.tex:714-739`)**:
+`ISIT.tex:352-360` and Appendix C, `ISIT.tex:714-739`)**:
 for $N \ge 2 d m + 3$ i.i.d. centered Gaussian trajectories in $\mathbb{R}^{d_x} \times
 \mathbb{R}^{d_y}$ with $d = \max(d_x, d_y)$ and positive-definite joint covariance $K$,
 $$|\mathbb{E}[\hat{\mathrm{I}}_{G,i,j}] - \mathrm{I}_{G,i,j}| \le

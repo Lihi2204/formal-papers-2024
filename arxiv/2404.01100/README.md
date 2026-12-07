@@ -1,15 +1,17 @@
-# Finite Sample Frequency Domain Identification (`arXiv:2404.01100v1`)
+# Finite Sample Frequency Domain Identification (`arXiv:2404.01100v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical definitions, assumptions, lemmas, and theorems of
 Anastasios Tsiamis, Mohamed Abdalmoaty, Roy S. Smith, and John Lygeros, *"Finite Sample Frequency
-Domain Identification"* (`arXiv:2404.01100v1`, 2024).
+Domain Identification"* (`arXiv:2404.01100v2`, 2024).
 
 ## Formalization Notes
 
 During the Lean 4 formalization of **Anastasios Tsiamis, Mohamed Abdalmoaty, Roy S. Smith, and John
-Lygeros**, *"Finite Sample Frequency Domain Identification"* (`arXiv:2404.01100v1`), four minor
+Lygeros**, *"Finite Sample Frequency Domain Identification"* (`arXiv:2404.01100v2`), four minor
 statement discrepancies were identified in the compiled LaTeX source. Each item below cites the
-exact source location in `arXiv:2404.01100v1`, links to a compiling counterexample on the paper's
+exact source location in `arXiv:2404.01100v2`, links to a compiling counterexample on the paper's
 carriers in `Papers/arxiv-2404.01100/Errata.lean`, and records the adjusted formulations used in the
 formalization.
 
@@ -104,7 +106,7 @@ formalization.
 - **Title**: *Finite Sample Frequency Domain Identification*
 - **Author(s)**: Anastasios Tsiamis, Mohamed Abdalmoaty, Roy S. Smith, John Lygeros
 - **Copyright**: Copyright © 2024 Anastasios Tsiamis, Mohamed Abdalmoaty, Roy S. Smith, John Lygeros (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2404.01100 (`arXiv:2404.01100v1`); arXiv eess.SY (2024)
+- **Source**: https://arxiv.org/abs/2404.01100 (`arXiv:2404.01100v2`); arXiv eess.SY (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -112,7 +114,7 @@ formalization.
 ## Scope
 
 All definitions, intermediate lemmas, and main theorems in the compiled source of
-`arXiv:2404.01100v1` (`main.tex`, `macros.tex`, `sections/introduction.tex`,
+`arXiv:2404.01100v2` (`main.tex`, `macros.tex`, `sections/introduction.tex`,
 `sections/formulation.tex`, `sections/analysis.tex`, and `sections/appendix.tex`) are formalized
 inside `namespace Papers.arxiv_2404_01100` and proved under **standard Lean axioms**
 (`propext`, `Classical.choice`, `Quot.sound`), with zero external megatheorems and zero
@@ -122,7 +124,7 @@ open-conjecture hypotheses.
   numerical experiments and empirical error plots in Section 5 (`figures/discretized_function_plot.pdf`
   and `figures/whole_function_plot.pdf`) are numerical illustrations of Theorems 1 and 3 rather
   than mathematical theorem statements, and are outside the scope of theorem formalization.
-- **Statement discrepancies**: Four minor statement discrepancies in `arXiv:2404.01100v1` (a
+- **Statement discrepancies**: Four minor statement discrepancies in `arXiv:2404.01100v2` (a
   missing $\sqrt{d_u}$ dimension factor in the stacked deterministic transient operator norm, an
   omitted $\exp(\cdot)$ wrapper on the right-hand side of the Hanson–Wright MGF bound, coordinate
   independence across noise channels for Hanson–Wright concentration, and circular wraparound
@@ -149,7 +151,7 @@ open-conjecture hypotheses.
 
 ## Source-to-Lean Correspondence
 
-| Source Item (`arXiv:2404.01100v1`) | Lean Declaration(s) (`Papers.arxiv_2404_01100`) |
+| Source Item (`arXiv:2404.01100v2`) | Lean Declaration(s) (`Papers.arxiv_2404_01100`) |
 |:--- |:--- |
 | Assumption 1 (Noise) | `IsSubgaussianNoise`, `IsSquareSummableFilter`, `filteredNoise` |
 | Assumption 2 (Input Bound) | `IsBoundedInput` |

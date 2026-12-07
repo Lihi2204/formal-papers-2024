@@ -665,7 +665,7 @@ private lemma thermalAreaLaw_of_boundary_bound {D : ℕ} {S : Type*} [Fintype S]
     [Nonempty S] {Λ A B : Finset (Site D)} (hBox : IsLatticeBox Λ) (hAB : Disjoint A B)
     (hUnion : A ∪ B = Λ) {Φ : TauCeti.QuantumSpin.Interaction ℂ (Site D) S} {m₁ : ℕ}
     {g α β C : ℝ} (hg : 0 ≤ g) (hα : ((D : ℝ) + 1) / 2 < α) (hβ : 0 < β) (hC : 0 ≤ C)
-    (hDecay : HasPowerLawDecay Φ Λ g α)
+    (hDecay : HasOffDiagPowerLawDecay Φ Λ g α)
     (hBoundary : ∀ Z ∈ Λ.powerset.attach.filter (fun Z : Λ.powerset ↦
         ((Z : Finset (Site D)) ∩ A).Nonempty ∧ ((Z : Finset (Site D)) ∩ B).Nonempty),
       gibbsBoundaryTerm hAB hUnion Φ β Z ≤
@@ -675,7 +675,6 @@ private lemma thermalAreaLaw_of_boundary_bound {D : ℕ} {S : Type*} [Fintype S]
     bipartiteMutualInfo hAB hUnion (Matrix.gibbsDensity (Φ.localHamiltonian Λ) β⁻¹) ≤
       β * ((Fintype.card S : ℝ) ^ (2 * m₁) * g * C * latticeInvPowSum D (2 * α - 1)) *
         ((boundary Λ A).card : ℝ) := by
-  have hα_pos : 0 < α := by linarith [Nat.cast_nonneg (α := ℝ) D]
   let F := Λ.powerset.attach.filter (fun Z : Λ.powerset ↦
     ((Z : Finset (Site D)) ∩ A).Nonempty ∧ ((Z : Finset (Site D)) ∩ B).Nonempty)
   have hSum1 : ∑ Z ∈ F, gibbsBoundaryTerm hAB hUnion Φ β Z ≤
@@ -736,19 +735,16 @@ private lemma thermalAreaLaw_of_boundary_bound {D : ℕ} {S : Type*} [Fintype S]
             fun _ _ ↦ rfl)
   have hSum3 : ∑ i ∈ A, ∑ j ∈ B, (manhattanDist i j : ℝ) ^ (-α) * pairCoupling Φ Λ i j ≤
       g * ∑ i ∈ A, ∑ j ∈ B, (manhattanDist i j : ℝ) ^ (-2 * α) := by
-    rw [hasPowerLawDecay_def] at hDecay
+    rw [hasOffDiagPowerLawDecay_def] at hDecay
     rw [Finset.mul_sum]; refine Finset.sum_le_sum fun i hiA ↦ ?_
     rw [Finset.mul_sum]; refine Finset.sum_le_sum fun j hjB ↦ ?_
     have hij : i ≠ j := fun heq ↦ Finset.disjoint_left.mp hAB hiA (heq ▸ hjB)
     have hdpos : (0 : ℝ) < manhattanDist i j := by
       exact_mod_cast (manhattanDist_pos_iff i j).mpr hij
-    have hpow_le : (manhattanDist i j : ℝ) ^ α ≤ (1 + (manhattanDist i j : ℝ)) ^ α :=
-      Real.rpow_le_rpow hdpos.le (by linarith) hα_pos.le
     have hdec : pairCoupling Φ Λ i j ≤ g * (manhattanDist i j : ℝ) ^ (-α) :=
       (hDecay i (hUnion ▸ Finset.mem_union_left B hiA)
-        j (hUnion ▸ Finset.mem_union_right A hjB)).trans
-        ((div_le_div_of_nonneg_left hg (Real.rpow_pos_of_pos hdpos α) hpow_le).trans_eq
-          (by rw [div_eq_mul_inv, Real.rpow_neg hdpos.le]))
+        j (hUnion ▸ Finset.mem_union_right A hjB) hij).trans_eq
+        (by rw [div_eq_mul_inv, Real.rpow_neg hdpos.le])
     calc _ ≤ (manhattanDist i j : ℝ) ^ (-α) * (g * (manhattanDist i j : ℝ) ^ (-α)) :=
           mul_le_mul_of_nonneg_left hdec (by positivity)
       _ = g * ((manhattanDist i j : ℝ) ^ (-α) * (manhattanDist i j : ℝ) ^ (-α)) := by ring
@@ -837,16 +833,16 @@ private lemma union_inter_eq_self {L : Type*} [DecidableEq L] {Λ A B Z : Finset
   · exact Or.inl ⟨hx, hxA⟩
   · exact Or.inr ⟨hx, hxB⟩
 
-/-- Conditional thermal area law for a $2$-local long-range Hamiltonian on a finite lattice box
-$\Lambda = A \sqcup B$ with power-law decay exponent $\alpha > (D + 1) / 2$ and single-site
-clustering: the Gibbs mutual information at inverse temperature $\beta > 0$ obeys
-$\mathcal{I}_{\rho_\beta}(A : B) \le \beta\, |\mathrm{S}|^2 g C C(\alpha, D)\, |\partial A|$.
--/
-theorem thermalAreaLaw_twoLocal {D : ℕ} {S : Type*} [Fintype S] [DecidableEq S] [Nonempty S]
-    {Λ A B : Finset (Site D)} (hBox : IsLatticeBox Λ) (hAB : Disjoint A B)
+/-- Off-diagonal decay form of the conditional thermal area law for a $2$-local long-range
+Hamiltonian on a finite lattice box $\Lambda = A \sqcup B$ with $\alpha > (D + 1) / 2$ and
+single-site clustering, requiring only the off-diagonal pair-coupling bound
+$J_{i,j} \le g / d_{i,j}^\alpha$ for $i \neq j$ (covering unrescaled models in the
+nonextensive regime $(D + 1) / 2 < \alpha \le D$). -/
+theorem thermalAreaLaw_twoLocal_of_offDiag {D : ℕ} {S : Type*} [Fintype S] [DecidableEq S]
+    [Nonempty S] {Λ A B : Finset (Site D)} (hBox : IsLatticeBox Λ) (hAB : Disjoint A B)
     (hUnion : A ∪ B = Λ) {Φ : TauCeti.QuantumSpin.Interaction ℂ (Site D) S}
     (hTwo : IsKLocal Φ 2) {g α β C : ℝ} (hg : 0 ≤ g) (hα : ((D : ℝ) + 1) / 2 < α)
-    (hβ : 0 < β) (hC : 0 ≤ C) (hDecay : HasPowerLawDecay Φ Λ g α)
+    (hβ : 0 < β) (hC : 0 ≤ C) (hDecay : HasOffDiagPowerLawDecay Φ Λ g α)
     (hCluster : ∀ ⦃i j : Site D⦄ (hi : i ∈ Λ) (hj : j ∈ Λ), i ≠ j →
       ∀ (Oi : Matrix (({i} : Finset (Site D)) → S) (({i} : Finset (Site D)) → S) ℂ)
         (Oj : Matrix (({j} : Finset (Site D)) → S) (({j} : Finset (Site D)) → S) ℂ),
@@ -888,6 +884,32 @@ theorem thermalAreaLaw_twoLocal {D : ℕ} {S : Type*} [Fintype S] [DecidableEq S
         (fun heq : i = j ↦ Finset.disjoint_left.mp hAB hiA (heq ▸ hjB)) Oi Oj
   simpa only [← hi_eq, ← hj_eq] using hbd
 
+/-- Conditional thermal area law for a $2$-local long-range Hamiltonian on a finite lattice box
+$\Lambda = A \sqcup B$ with power-law decay exponent $\alpha > (D + 1) / 2$ and single-site
+clustering: the Gibbs mutual information at inverse temperature $\beta > 0$ obeys
+$\mathcal{I}_{\rho_\beta}(A : B) \le \beta\, |\mathrm{S}|^2 g C C(\alpha, D)\, |\partial A|$.
+-/
+theorem thermalAreaLaw_twoLocal {D : ℕ} {S : Type*} [Fintype S] [DecidableEq S] [Nonempty S]
+    {Λ A B : Finset (Site D)} (hBox : IsLatticeBox Λ) (hAB : Disjoint A B)
+    (hUnion : A ∪ B = Λ) {Φ : TauCeti.QuantumSpin.Interaction ℂ (Site D) S}
+    (hTwo : IsKLocal Φ 2) {g α β C : ℝ} (hg : 0 ≤ g) (hα : ((D : ℝ) + 1) / 2 < α)
+    (hβ : 0 < β) (hC : 0 ≤ C) (hDecay : HasPowerLawDecay Φ Λ g α)
+    (hCluster : ∀ ⦃i j : Site D⦄ (hi : i ∈ Λ) (hj : j ∈ Λ), i ≠ j →
+      ∀ (Oi : Matrix (({i} : Finset (Site D)) → S) (({i} : Finset (Site D)) → S) ℂ)
+        (Oj : Matrix (({j} : Finset (Site D)) → S) (({j} : Finset (Site D)) → S) ℂ),
+      ‖corFun Λ (Matrix.gibbsDensity (Φ.localHamiltonian Λ) β⁻¹)
+          (TauCeti.QuantumSpin.inclusion (Finset.singleton_subset_iff.mpr hi) Oi)
+          (TauCeti.QuantumSpin.inclusion (Finset.singleton_subset_iff.mpr hj) Oj)‖ ≤
+        C / (manhattanDist i j : ℝ) ^ α *
+          ‖TauCeti.QuantumSpin.inclusion (Finset.singleton_subset_iff.mpr hi) Oi‖ *
+          ‖TauCeti.QuantumSpin.inclusion (Finset.singleton_subset_iff.mpr hj) Oj‖) :
+    bipartiteMutualInfo hAB hUnion (Matrix.gibbsDensity (Φ.localHamiltonian Λ) β⁻¹) ≤
+      β * ((Fintype.card S : ℝ) ^ 2 * g * C * latticeInvPowSum D (2 * α - 1)) *
+        ((boundary Λ A).card : ℝ) :=
+  have hα_nn : 0 ≤ α := by linarith [Nat.cast_nonneg (α := ℝ) D]
+  thermalAreaLaw_twoLocal_of_offDiag hBox hAB hUnion hTwo hg hα hβ hC
+    (hDecay.offDiag hg hα_nn) hCluster
+
 /-- Coarse local-dimension form of `thermalAreaLaw_twoLocal` with prefactor
 `(Fintype.card S : ℝ) ^ 4`, obtained since `1 ≤ Fintype.card S` implies
 `(Fintype.card S : ℝ) ^ 2 ≤ (Fintype.card S : ℝ) ^ 4`. -/
@@ -915,16 +937,15 @@ theorem thermalAreaLaw_twoLocal_pow_four {D : ℕ} {S : Type*} [Fintype S] [Deci
   refine (thermalAreaLaw_twoLocal hBox hAB hUnion hTwo hg hα hβ hC hDecay hCluster).trans ?_
   gcongr
 
-/-- Conditional thermal area law for a general $k$-local long-range Hamiltonian on a finite
-lattice box $\Lambda = A \sqcup B$ with power-law decay exponent $\alpha > (D + 1) / 2$ and
-power-law clustering on disjoint nonempty subsets $X, Y \subseteq \Lambda$ of size at most
-$k$: $\mathcal{I}_{\rho_\beta}(A : B) \le \beta\, |\mathrm{S}|^{2k} g C C(\alpha, D)\,
-|\partial A|$. -/
-theorem thermalAreaLaw_kLocal {D : ℕ} {S : Type*} [Fintype S] [DecidableEq S] [Nonempty S]
-    {Λ A B : Finset (Site D)} (hBox : IsLatticeBox Λ) (hAB : Disjoint A B)
+/-- Off-diagonal decay form of the conditional thermal area law for a general $k$-local
+long-range Hamiltonian on a finite lattice box $\Lambda = A \sqcup B$ with
+$\alpha > (D + 1) / 2$ and power-law clustering on disjoint nonempty subsets of size at most
+$k$. -/
+theorem thermalAreaLaw_kLocal_of_offDiag {D : ℕ} {S : Type*} [Fintype S] [DecidableEq S]
+    [Nonempty S] {Λ A B : Finset (Site D)} (hBox : IsLatticeBox Λ) (hAB : Disjoint A B)
     (hUnion : A ∪ B = Λ) {Φ : TauCeti.QuantumSpin.Interaction ℂ (Site D) S} {k : ℕ}
     (hk : IsKLocal Φ k) {g α β C : ℝ} (hg : 0 ≤ g) (hα : ((D : ℝ) + 1) / 2 < α)
-    (hβ : 0 < β) (hC : 0 ≤ C) (hDecay : HasPowerLawDecay Φ Λ g α)
+    (hβ : 0 < β) (hC : 0 ≤ C) (hDecay : HasOffDiagPowerLawDecay Φ Λ g α)
     (hCluster : ∀ ⦃X Y : Finset (Site D)⦄ (hXΛ : X ⊆ Λ) (hYΛ : Y ⊆ Λ),
       Disjoint X Y → X.Nonempty → Y.Nonempty → X.card ≤ k → Y.card ≤ k →
       ∀ (OX : Matrix (X → S) (X → S) ℂ) (OY : Matrix (Y → S) (Y → S) ℂ),
@@ -951,6 +972,32 @@ theorem thermalAreaLaw_kLocal {D : ℕ} {S : Type*} [Fintype S] [DecidableEq S] 
   exact boundary_term_le_of_clustering hAB hUnion hC Z Finset.inter_subset_right
     Finset.inter_subset_right (union_inter_eq_self hUnion (Finset.mem_powerset.1 Z.2))
     hZA_ne hZB_ne hZA_le fun OX OY ↦ hCluster _ _ hZ_disj hZA_ne hZB_ne hZA_le hZB_le OX OY
+
+/-- Conditional thermal area law for a general $k$-local long-range Hamiltonian on a finite
+lattice box $\Lambda = A \sqcup B$ with power-law decay exponent $\alpha > (D + 1) / 2$ and
+power-law clustering on disjoint nonempty subsets $X, Y \subseteq \Lambda$ of size at most
+$k$: $\mathcal{I}_{\rho_\beta}(A : B) \le \beta\, |\mathrm{S}|^{2k} g C C(\alpha, D)\,
+|\partial A|$. -/
+theorem thermalAreaLaw_kLocal {D : ℕ} {S : Type*} [Fintype S] [DecidableEq S] [Nonempty S]
+    {Λ A B : Finset (Site D)} (hBox : IsLatticeBox Λ) (hAB : Disjoint A B)
+    (hUnion : A ∪ B = Λ) {Φ : TauCeti.QuantumSpin.Interaction ℂ (Site D) S} {k : ℕ}
+    (hk : IsKLocal Φ k) {g α β C : ℝ} (hg : 0 ≤ g) (hα : ((D : ℝ) + 1) / 2 < α)
+    (hβ : 0 < β) (hC : 0 ≤ C) (hDecay : HasPowerLawDecay Φ Λ g α)
+    (hCluster : ∀ ⦃X Y : Finset (Site D)⦄ (hXΛ : X ⊆ Λ) (hYΛ : Y ⊆ Λ),
+      Disjoint X Y → X.Nonempty → Y.Nonempty → X.card ≤ k → Y.card ≤ k →
+      ∀ (OX : Matrix (X → S) (X → S) ℂ) (OY : Matrix (Y → S) (Y → S) ℂ),
+      ‖corFun Λ (Matrix.gibbsDensity (Φ.localHamiltonian Λ) β⁻¹)
+          (TauCeti.QuantumSpin.inclusion hXΛ OX)
+          (TauCeti.QuantumSpin.inclusion hYΛ OY)‖ ≤
+        C / (setDist X Y : ℝ) ^ α *
+          ‖TauCeti.QuantumSpin.inclusion hXΛ OX‖ *
+          ‖TauCeti.QuantumSpin.inclusion hYΛ OY‖) :
+    bipartiteMutualInfo hAB hUnion (Matrix.gibbsDensity (Φ.localHamiltonian Λ) β⁻¹) ≤
+      β * ((Fintype.card S : ℝ) ^ (2 * k) * g * C * latticeInvPowSum D (2 * α - 1)) *
+        ((boundary Λ A).card : ℝ) :=
+  have hα_nn : 0 ≤ α := by linarith [Nat.cast_nonneg (α := ℝ) D]
+  thermalAreaLaw_kLocal_of_offDiag hBox hAB hUnion hk hg hα hβ hC
+    (hDecay.offDiag hg hα_nn) hCluster
 
 /-- Unrestricted-support corollary of `thermalAreaLaw_kLocal`: assuming power-law clustering for
 all disjoint nonempty subsets $X, Y \subseteq \Lambda$ without support-cardinality restriction.

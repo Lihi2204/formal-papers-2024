@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maojiang Tian, Minyang Chen, Wei Du, Yang
    Tang, Yaochu Jin, Gary G. Yen, "A Composite Decomposition Method for Large-Scale Global
-   Optimization", arXiv:2403.01192 (v1), https://arxiv.org/abs/2403.01192v1. Original paper
+   Optimization", arXiv:2403.01192 (v2), https://arxiv.org/abs/2403.01192v2. Original paper
    copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -26,12 +26,12 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Shifted-Permuted Coordinate Slices and Separable Basis Functions (`arXiv:2403.01192v1`, Sec. IV.A)
+# Shifted-Permuted Coordinate Slices and Separable Basis Functions (`arXiv:2403.01192v2`, Sec. IV.A)
 
 Formalization of the coordinate shift, permutation, and slice operators and the seven separable
 CEC'2013 and BNS basis functions underlying the BMS benchmark suite in Section IV.A of Tian, Chen,
 Du, Tang, Jin, and Yen, *"A Composite Decomposition Method for Large-Scale Global Optimization"*
-(`arXiv:2403.01192v1`):
+(`arXiv:2403.01192v2`):
 1. **Shift, permutation, and slice infrastructure**: `shiftedPermVec`, `vecSlice`, `bmsSliceIdx`,
    `bmsSliceSet`, `bmsSliceFinset`, `bmsSepQuartersSet`, covering-slice zero-difference recovery,
    slice pullback separability (`isArgminSeparableOn_comp_slice`, `isCoordSeparableOn_comp_slice`),
@@ -56,7 +56,7 @@ Du, Tang, Jin, and Yen, *"A Composite Decomposition Method for Large-Scale Globa
 
 ## Source correspondence
 
-Anchored to `TAI_template.tex` (`arXiv:2403.01192v1`, Section IV.A,
+Anchored to `TAI_template.tex` (`arXiv:2403.01192v2`, Section IV.A,
 Table II `\label{tab BMS}`, lines 887–964):
 - Shifted-permuted slices `z = x - o` and `z(P_a : P_b)` (lines 943–955): `shiftedPermVec`,
   `vecSlice`, `bmsSliceIdx`, `bmsSliceSet`, `bmsSliceFinset`, `bmsSepQuartersSet`.

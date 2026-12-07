@@ -1,10 +1,12 @@
 # Formalization of *Some exact constants for bilateral approximations in quasi-normed groups*
 
-Lean 4 formalization of Oleh Lopushansky's preprint *"Some exact constants for bilateral approximations in quasi-normed groups"* (`arXiv:2405.09775v1`, `math.FA`). All definitions, theorems, examples, and counterexamples are proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero extra axioms.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Oleh Lopushansky's preprint *"Some exact constants for bilateral approximations in quasi-normed groups"* (`arXiv:2405.09775v2`, `math.FA`). All definitions, theorems, examples, and counterexamples are proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero extra axioms.
 
 ## Formalization Notes
 
-All notes below refer to the compiled source `oll2024.tex` of Oleh Lopushansky, *"Some exact constants for bilateral approximations in quasi-normed groups"* (`arXiv:2405.09775v1`). Every counterexample below compiles with zero `sorry`s under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `Papers/arxiv_2405_09775/Counterexamples.lean`, alongside the sharp corrected theorems across the paper modules.
+All notes below refer to the compiled source `oll2024.tex` of Oleh Lopushansky, *"Some exact constants for bilateral approximations in quasi-normed groups"* (`arXiv:2405.09775v2`). Every counterexample below compiles with zero `sorry`s under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `Papers/arxiv_2405_09775/Counterexamples.lean`, alongside the sharp corrected theorems across the paper modules.
 
 ### Summary of Statement Discrepancies
 
@@ -91,7 +93,7 @@ All notes below refer to the compiled source `oll2024.tex` of Oleh Lopushansky, 
 - **Title**: *Some exact constants for bilateral approximations in quasi-normed groups*
 - **Author(s)**: Oleh Lopushansky
 - **Copyright**: Copyright © 2024 Oleh Lopushansky (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.09775 (`arXiv:2405.09775v1`, formalized from `oll2024.tex`); arXiv math.FA (2024)
+- **Source**: https://arxiv.org/abs/2405.09775 (`arXiv:2405.09775v2`, formalized from `oll2024.tex`); arXiv math.FA (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -99,7 +101,7 @@ All notes below refer to the compiled source `oll2024.tex` of Oleh Lopushansky, 
 ## Scope & Honest Accounting
 
 - **Axiom profile**: Strictly standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) across every paper module and supporting `PaperLib` module.
-- **Mathematical repairs & counterexamples**: Several printed formulas in `arXiv:2405.09775v1` (notably the printed constants $c_{s,\tau}$ and $C_{\theta,q}$, the Bergh–Löfström quasi-triangle modulus, the reiteration target smoothness exponent, strict vs. non-strict `< t` in $E(t, f) = f^*(t)$, the off-diagonal identification of Lorentz spaces $L^{s^{-1},\tau}_\mu$ with Lebesgue spaces $L^{\tau/s}_\mu$, the $2/(\pi t)$ Chebyshev constant, and unshifted/non-homogeneous norms in Examples 1–2) fail in the printed form. Rather than weakening or modifying the underlying theory silently, the formalization proves the sharp corrected theorems across `Basic.lean`, `LebesgueLorentz.lean`, `BilateralApprox.lean`, and the example modules, and provides compiling genuine-carrier counterexamples in `Counterexamples.lean` refuting each discrepancy (see [Formalization Notes](#formalization-notes)).
+- **Mathematical repairs & counterexamples**: Several printed formulas in `arXiv:2405.09775v2` (notably the printed constants $c_{s,\tau}$ and $C_{\theta,q}$, the Bergh–Löfström quasi-triangle modulus, the reiteration target smoothness exponent, strict vs. non-strict `< t` in $E(t, f) = f^*(t)$, the off-diagonal identification of Lorentz spaces $L^{s^{-1},\tau}_\mu$ with Lebesgue spaces $L^{\tau/s}_\mu$, the $2/(\pi t)$ Chebyshev constant, and unshifted/non-homogeneous norms in Examples 1–2) fail in the printed form. Rather than weakening or modifying the underlying theory silently, the formalization proves the sharp corrected theorems across `Basic.lean`, `LebesgueLorentz.lean`, `BilateralApprox.lean`, and the example modules, and provides compiling genuine-carrier counterexamples in `Counterexamples.lean` refuting each discrepancy (see [Formalization Notes](#formalization-notes)).
 - **Graphical plots**: Figures 1–3 in the preprint render 3D surface plots of $c_{s,\tau}$ and numerical plots for the inverse Gaussian example; the plotting graphics themselves are outside formalization scope, while the exact inverse Gaussian density, parameters ($C = 10, m = 2, l = 4, s = \tau = 2$), constant comparisons, Lorentz membership, and bilateral bounds are proved in `ExamplesSpectralProb.lean`.
 
 ## Module Structure

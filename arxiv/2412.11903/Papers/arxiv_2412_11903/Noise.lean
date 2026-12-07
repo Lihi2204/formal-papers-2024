@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Valentin Vankov Iliev, "On the Protection
-   Against Noise for Measurement-Based Quantum Computation", arXiv:2412.11903 (v1),
+   Against Noise for Measurement-Based Quantum Computation", arXiv:2412.11903 (v2),
    https://arxiv.org/abs/2412.11903. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ public import PaperLib.InformationTheory.KullbackLeibler.MutualInformation
 
 This module formalizes Section 3 (`\label{10}`, *"The Noise"*) of Valentin Vankov Iliev,
 *"On the Protection Against Noise for Measurement-Based Quantum Computation"*
-(`arXiv:2412.11903v1`).
+(`arXiv:2412.11903v2`).
 
 ## Main definitions and results
 

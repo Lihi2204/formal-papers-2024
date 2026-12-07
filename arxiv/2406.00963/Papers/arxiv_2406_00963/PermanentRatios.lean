@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mark Skandera, Daniel Soskin, "Permanental
    Inequalities for Totally Positive Matrices", arXiv:2406.00963,
-   https://arxiv.org/abs/2406.00963v2, DOI: https://doi.org/10.37236/13098. Original paper
+   https://arxiv.org/abs/2406.00963v1, DOI: https://doi.org/10.37236/13098. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Papers.arxiv_2406_00963.MonomialOrder
 # Boundedness Criteria and Factorial Bounds for Ratios of Permanents
 
 Formalizes Section 3 and the permanental Koteljanskii ratio bounds of `arXiv:2406.00963`
-(`arXiv:2406.00963v2`):
+(`arXiv:2406.00963v1`):
 ratios of products of generalized-submatrix permanents, Proposition 3.1,
 Theorem 3.3, Corollary 3.4 and the `4 × 4` example,
 Corollary 3.5, and the permanental Koteljanskii ratio bounds.
@@ -48,7 +48,7 @@ Corollary 3.5, and the permanental Koteljanskii ratio bounds.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2406.00963v2`):
+* `main.tex` (`arXiv:2406.00963v1`):
   - `\label{eq:mainratio}`,
     `\label{eq:ST0}` (ll. 1618–1664) -> `multisetUnion_example_1124_1233`, `permSeqProd`,
     `permRatio`, `MultisetUnionEq`, `multisetUnionEq_iff_multisetSeqUnion`

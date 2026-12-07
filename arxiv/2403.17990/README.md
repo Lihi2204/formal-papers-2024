@@ -1,5 +1,7 @@
 # Noncommutative Hölder Inequality for Weak Schatten Classes (`arXiv:2403.17990`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Yi C. Huang and Sijie Luo, *On noncommutative Hölder inequality of Sukochev and Zanin for weak Schatten class* (`arXiv:2403.17990`, publication date `2024-03-26`; no `vN` version suffix is recorded in the staged metadata `SOURCE_LICENSE.txt`).
 
 ## Formalization Notes
@@ -46,7 +48,7 @@ The constant `1` in Theorem 1.4 (and equivalently `sukochevZaninConst p q` in Th
 - **Title**: *On noncommutative Hölder inequality of Sukochev and Zanin for weak Schatten class*
 - **Authors / Creators**: Yi C. Huang (`ORCID: 0000-0002-1297-7674`) and Sijie Luo
 - **Copyright**: Copyright © 2024 Yi C. Huang and Sijie Luo (retained under CC BY 4.0; the LaTeX article template header in `HuaY-LuoSJ-HolderSchatten.ltx` also notes `Copyright by Yi HUANG`)
-- **Source**: [https://arxiv.org/abs/2403.17990](https://arxiv.org/abs/2403.17990) (`arXiv:2403.17990`, `math.FA`, publication date `2024-03-26`; no DOI supplied)
+- **Source**: [https://arxiv.org/abs/2403.17990](https://arxiv.org/abs/2403.17990) (`arXiv:2403.17990v1`, `math.FA`, publication date `2024-03-26`; no DOI supplied)
 - **License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The original preprint and adapted formalization are provided without warranties or representations of any kind, as set forth in Section 5 of the CC BY 4.0 legal code.
 - **Adaptation / Modification Notice**: This Lean 4 formalization (`Papers/arxiv_2403_17990.lean`, `Papers/arxiv_2403_17990/*.lean`, and `README.md`) is an AI-generated adaptation derived from the source LaTeX preprint `HuaY-LuoSJ-HolderSchatten.ltx`.

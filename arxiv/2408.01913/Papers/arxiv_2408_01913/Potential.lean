@@ -41,7 +41,7 @@ Formalizes Section 1 (`\eqref{vdefn}`, `\eqref{dc}`, Remark `\label{v1}`), Secti
 Section 4.2 (Remark `\label{dsq1}`), Section 4.3 (`\eqref{dqs1+}`), and the Appendix proofs
 concerning Remarks `\label{v1}` and `\label{dsq1}` of Yunfeng Shi and Li Wen, *Green's function
 estimates for quasi-periodic operators on $\mathbb{Z}^d$ with power-law long-range hopping*
-(`arXiv:2408.01913v1`).
+(`arXiv:2408.01913v2`).
 -/
 
 public section

@@ -1,5 +1,7 @@
 # Formalization of arXiv:2409.16545v2 — *Equivalence of Rigid Motions and Relative Equilibria in the $N$-Body Problem on the Two-Sphere*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Paper**: Toshiaki Fujiwara, Ernesto Pérez-Chavela, and Shuqiang Zhu, *Equivalence of Rigid Motions and Relative Equilibria in the $N$-Body Problem on the Two-Sphere* ([arXiv:2409.16545v2](https://arxiv.org/abs/2409.16545), *Nonlinearity*, 2025, DOI: [10.1088/1361-6544/add232](https://doi.org/10.1088/1361-6544/add232))
 - **Source**: `20250309Rigid-motion-revisionEPCTF.tex` (`arXiv:2409.16545v2`)
 - **Modules**: `Papers/arxiv_2409_16545/{Setting,Symmetrical,Asymmetrical,SphericalRigidity,EuclideanRigidity,NewtonianR3}.lean` (namespace `Papers.arxiv_2409_16545`)

@@ -1,5 +1,7 @@
 # An Insightful Approach to Bearings-Only Tracking in Log-Polar Coordinates (`arXiv:2406.19599v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory, exact post-manoeuvre moment derivations, manoeuvre
 splitting kinematics, modified unscented Kalman filter (`CFE-UKF`), non-Gaussianity moment
 monitoring metrics, and log-range variance initialisation analysis from `arXiv:2406.19599v1`.

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Radu Curticapean, Daniel Neuen, "Counting
-   Small Induced Subgraphs: Hardness via Fourier Analysis", arXiv:2407.07051,
+   Small Induced Subgraphs: Hardness via Fourier Analysis", arXiv:2407.07051v3,
    https://arxiv.org/abs/2407.07051. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,8 +27,8 @@ import TauCeti.GroupTheory.Perm.Inversion
 # Active Vertex-Cover Pattern Precomputation (`activePatterns`)
 
 This module defines the executable `k`-only precomputation `activePatterns Φ k` and establishes
-its combinatorial correctness helpers used in `TreewidthDPAlg` to prove Theorem 3.8
-(`thm:algorithm-alternating-enumerator-vc`) and the Section 5.1 all-even algorithm:
+its combinatorial correctness helpers used in `TreewidthDPAlg` to prove Theorem 3.9
+(`thm:algorithm-alternating-enumerator-vc`) and Corollary 5.5 (the all-even algorithm):
 
 * `SInt`, `SRat`, `sRatToRat`, `sRatAdd`, `sRatNeg`, `sRatDivNat`: executable signed-rational
   arithmetic with `Primrec` and `ComputableInPolyTime` conversions to `ℚ`.

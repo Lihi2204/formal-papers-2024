@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: David Kalaj, "Minimization of Dirichlet
    energy of j−degree mappings between annuli", arXiv:2405.08902,
-   https://arxiv.org/abs/2405.08902v1, DOI: https://doi.org/10.1016/j.na.2024.113671. Original
+   https://arxiv.org/abs/2405.08902v2, DOI: https://doi.org/10.1016/j.na.2024.113671. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Analysis.InnerProductSpace.Harmonic.Constructions
 
 This module assembles the complete main theorem (`\label{theoj}`, Theorem 1.1) of David Kalaj,
 *Minimization of Dirichlet energy of $j$-degree mappings between annuli*
-(`arXiv:2405.08902v1`, Section 1.4):
+(`arXiv:2405.08902v2`, Section 1.4):
 
 1. **Radial harmonic existence criterion**: for $0 < j$, $1 < r$, and $1 < R$, there exists a
    $j$-degree radial harmonic mapping from $\mathbb{A}(1, r)$ onto $\mathbb{A}(1, R)$ if and
@@ -55,7 +55,7 @@ This module assembles the complete main theorem (`\label{theoj}`, Theorem 1.1) o
 
 ## Source correspondence
 
-Corresponds to `arXiv:2405.08902v1` (`DegreeJEnergy.tex`), Section 1.4 (`\label{theoj}`,
+Corresponds to `arXiv:2405.08902v2` (`DegreeJEnergy.tex`), Section 1.4 (`\label{theoj}`,
 Theorem 1.1).
 
 ## Formalization Notes

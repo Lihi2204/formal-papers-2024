@@ -454,7 +454,7 @@ variable [IsAlgClosed K] [DecidableEq K] [IsAlgClosed L] (D_L : Derivation K L L
 include hχ hn hdiscr hf₂ hF₀ hfact hF_tr hcop hinjI hsolI hfullI hy_fin_inj hy_fin_split
   hy_inf_inj hy_inf_split
 
-/-- **Theorem 4.3 (`\label{justifyint}`, `main.tex:976-1006`)**: Abel's integral formula for
+/-- **Theorem 4.3 (`main.tex:976-1006`)**: Abel's integral formula for
 $v = \sum_{i \in I} \int f(x_i, y_i)\,dx_i$. -/
 theorem abel_formula_v [CharZero E] (D_E : Derivation K E E)
     (hDE : ∀ z : L, D_E (algebraMap L E z) = algebraMap L E (D_L z)) (L_fin : K → κ_fin → E)
@@ -702,7 +702,7 @@ variable [IsAlgClosed L] [DecidableEq L] (D_L : Derivation K L L) (hdiscr : (biv
 include hdiscr hf₂ hF₀ hconst hfact hF_tr hcop hinjI hsolI hfullI
 
 omit [Field E] [Algebra K E] [Algebra A E] in
-/-- Vanishing of $\varPi(S) = 0$ (`\eqref{Pizero}`) and $dv = 0$ on $\Omega$ when
+/-- Vanishing of $\varPi(S) = 0$ (Equation (5.1)) and $dv = 0$ on $\Omega$ when
 $\deg(f_2 F_0) = 0$. -/
 theorem abel_dv_eq_zero_of_mem_omega :
     ((f₂ * F₀).map (algebraMap K L)).roots.toFinset = ∅ ∧
@@ -756,7 +756,7 @@ theorem abel_dv_eq_zero_of_mem_omega :
     hinjI hsolI hfullI
   exact ⟨hrootsL, hpi_rat, by rw [hdv, hrootsL, hpi_rat]; simp⟩
 
-/-- **Proposition 5.3(1) (`\label{NewtonCor}`, `main.tex:1389-1402`)**: Full constancy of Abel's
+/-- **Proposition 5.3(1) (`main.tex:1389-1402`)**: Full constancy of Abel's
 differential $dv = 0$ and Abel's integral $v = C$ (`D_E v = 0`) for every form in $\Omega$. -/
 theorem abel_dv_and_v_const_of_mem_omega [DecidableEq K] [CharZero E] (D_E : Derivation K E E)
     {κ_fin : Type*} (s_fin : Finset κ_fin) (y_fin : K → κ_fin → puiseuxField K)
@@ -1058,7 +1058,7 @@ private theorem elliptic_at_infty_branch (a b γ : F) :
       = (sP F (5 / 2) 1 * sh) * (1 + (y_0⁻¹ - 1)) + (sP F (5 / 2) 1 * y_0⁻¹) * R_γ := by ring
     _ = sP F 3 γ + (sP F 3 γ * (y_0⁻¹ - 1) + (sP F (5 / 2) 1 * y_0⁻¹) * R_γ) := by rw [h52]; ring
 
-/-- **Example 4.5 (`\label{NewEx3a}`, `\eqref{S0xEx}`, `\eqref{SinfxEx}`, `main.tex:1024-1113`)**:
+/-- **Example 4.5 (Equations (4.7) and (4.8), `main.tex:1024-1113`)**:
 Abel's integral formula for $\sum_{i=1}^4 \int \frac{dx_i}{x_i y_i}$ on $y^2 = x^3 + 1$. -/
 theorem example_4_5_integral {a b c : F} (hb_add : b + c ≠ 0) (hb_sub : b - c ≠ 0)
     (L_pos L_neg C : F) :
@@ -1117,7 +1117,7 @@ theorem example_4_5_integral {a b c : F} (hb_add : b + c ≠ 0) (hb_sub : b - c 
   rw [map_add, map_sub, hLp, hLn, hC, add_zero, map_add, map_sub]; field_simp [hb_add, hb_sub, hbc]
   ring
 
-/-- **Example 4.6 (`\label{NewEx3b}`, `main.tex:1115-1147`)**: Abel's integral formula for
+/-- **Example 4.6 (`main.tex:1115-1147`)**: Abel's integral formula for
 $\sum_{i=1}^4 \int \frac{dx_i}{x_i^2 y_i}$ on $y^2 = x^3 + 1$. -/
 theorem example_4_6_integral {a b c : F} (hb_add : b + c ≠ 0) (hb_sub : b - c ≠ 0)
     (L_pos L_neg C : F) :

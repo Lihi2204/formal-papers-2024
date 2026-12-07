@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xuejian Li, John R. Singler, Xiaoming He,
    "Incremental data compression for PDE-constrained optimization with a data assimilation
-   application", arXiv:2404.09323, https://arxiv.org/abs/2404.09323. Original paper copyright
+   application", arXiv:2404.09323v3, https://arxiv.org/abs/2404.09323v3. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,21 +19,21 @@ import PaperLib.Analysis.EllipticBoundarySystems.KornElasticity
 # Concrete 2D Navier–Stokes Gradient Error Witness
 
 Non-vacuity witness on the 2D unit disc (`nsUnitDisc2D`) verifying joint consistency and
-non-degeneracy of all hypotheses and conclusions of Theorem `thm2`
-(`Papers.arxiv_2404_09323.NavierStokesPDE.ns_pde_gradient_error_bound`) from Section 4.2.2
-(`\label{NGD}`) of Xuejian Li, John R. Singler, and Xiaoming He, "Incremental data compression for
-PDE-constrained optimization with a data assimilation application" (`arXiv:2404.09323`).
+non-degeneracy of all hypotheses and conclusions of Theorem 8
+(`Papers.arxiv_2404_09323.NavierStokesPDE.ns_pde_gradient_error_bound`) from Section 4.2.2 of
+Xuejian Li, John R. Singler, and Xiaoming He, "Incremental data compression for PDE-constrained
+optimization with a data assimilation application" (`arXiv:2404.09323v3`).
 
 ## Main declarations
 
 * `Papers.arxiv_2404_09323.NavierStokesPDE.nsUnitDisc2D`: open 2D unit disc `B(0, 1) ⊆ ℝ²`.
 * `Papers.arxiv_2404_09323.NavierStokesPDE.ns_2d_gradient_error_witness`: non-degenerate 2D
-  Navier–Stokes forward/adjoint trajectory witness with nonzero gradient error obeying `thm2`.
+  Navier–Stokes forward/adjoint trajectory witness with nonzero gradient error obeying Theorem 8.
 
 ## Formalization notes: None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -226,7 +226,7 @@ private lemma fwd_oneMode_step_eq {Ω : Opens (EuclideanSpace ℝ (Fin 2))}
     hdu0 htri0 hvisc
 
 /-- Open 2D unit disc `B(0, 1) ⊆ ℝ²` used for the concrete Navier–Stokes witness. -/
-def nsUnitDisc2D : Opens (EuclideanSpace ℝ (Fin 2)) :=
+@[expose] def nsUnitDisc2D : Opens (EuclideanSpace ℝ (Fin 2)) :=
   ⟨Metric.ball 0 1, Metric.isOpen_ball⟩
 
 private lemma nsUnitDisc2D_bounded :
@@ -489,9 +489,9 @@ private lemma witnessNS_bound :
 /-- **Concrete 2D Navier–Stokes intended-domain non-vacuity witness**: on `nsUnitDisc2D`,
 there exist a nonzero solenoidal velocity mode `w ∈ V(Ω)`, finite-element pair `(V_h, Q_h)` with
 `H¹` basis `φ`, time step `0 < τ < τ_max`, forcing `f`, exact/compressed forward trajectories
-`uExactVec ≠ uApproxVec`, exact/compressed mixed adjoint trajectories solving `\label{NSeqnfordv}`,
-`\label{NSeqnback}`, `\label{NSApp}`, positive HS error `0 < ε`, and nonzero gradient error
-`0 < ‖ξ‖_{L²}` obeying `ns_pde_gradient_error_bound`. -/
+`uExactVec ≠ uApproxVec`, exact/compressed mixed adjoint trajectories solving eqs. (36), (38), and
+(41), positive HS error `0 < ε`, and nonzero gradient error `0 < ‖ξ‖_{L²}` obeying
+`ns_pde_gradient_error_bound`. -/
 theorem ns_2d_gradient_error_witness :
     have hb : IsBounded (nsUnitDisc2D : Set (EuclideanSpace ℝ (Fin 2))) := Metric.isBounded_ball
     ∃ (V_h : Submodule ℝ (SobolevH10Vec nsUnitDisc2D))

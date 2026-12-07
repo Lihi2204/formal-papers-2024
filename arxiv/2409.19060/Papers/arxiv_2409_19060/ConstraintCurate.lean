@@ -24,9 +24,9 @@ public section
 /-!
 # Adaptive Privacy Budget Allocation for Constraint-Based CURATE: Core Bounds and DP-CI Test
 
-Formalizes Section 3.1 (`\label{sec3.1}`, CI test count bounds, per-order Advanced Composition
+Formalizes Section 3.1 (CI test count bounds, per-order Advanced Composition
 budget update, the three-region randomized Laplace DP-CI test, and Lemma 1) and Appendix A
-(`\label{appA}`, Proof of Lemma 1) of Bhattacharjee and Tandon (2024),
+(Proof of Lemma 1) of Bhattacharjee and Tandon (2024),
 *CURATE: Scaling-up Differentially Private Causal Graph Discovery* (`arXiv:2409.19060v1`).
 -/
 
@@ -74,6 +74,29 @@ def orderCondTests {d : ℕ} (G : SimpleGraph (Fin d)) [DecidableRel G.Adj] (i :
   G.edgeFinset.biUnion fun e ↦
     ((Finset.univ.filter (fun v : Fin d ↦ v ∉ e)).powersetCard i).map
       ⟨Prod.mk e, Prod.mk_right_injective e⟩
+
+lemma orderCondTests_def {d : ℕ} (G : SimpleGraph (Fin d)) [DecidableRel G.Adj] (i : ℕ) :
+    orderCondTests G i =
+      G.edgeFinset.biUnion fun e ↦
+        ((Finset.univ.filter (fun v : Fin d ↦ v ∉ e)).powersetCard i).map
+          ⟨Prod.mk e, Prod.mk_right_injective e⟩ := by rfl
+
+lemma mem_orderCondTests {d : ℕ} (G : SimpleGraph (Fin d)) [DecidableRel G.Adj] (i : ℕ)
+    (p : Sym2 (Fin d) × Finset (Fin d)) :
+    p ∈ orderCondTests G i ↔
+      p.1 ∈ G.edgeFinset ∧ p.2.card = i ∧ ∀ v ∈ p.2, v ∉ p.1 := by
+  rw [orderCondTests_def, Finset.mem_biUnion]
+  constructor
+  · rintro ⟨e, he, hp⟩
+    rcases Finset.mem_map.mp hp with ⟨S, hS, hEq⟩
+    rcases Finset.mem_powersetCard.mp hS with ⟨hsub, hcard⟩
+    subst hEq
+    exact ⟨he, hcard, fun v hv ↦ (Finset.mem_filter.mp (hsub hv)).2⟩
+  · rintro ⟨he, hcard, hnot⟩
+    refine ⟨p.1, he, Finset.mem_map.mpr ⟨p.2, Finset.mem_powersetCard.mpr ⟨?_, hcard⟩, ?_⟩⟩
+    · intro v hv
+      exact Finset.mem_filter.mpr ⟨Finset.mem_univ v, hnot v hv⟩
+    · cases p; rfl
 
 private lemma card_filter_not_mem_edge {d : ℕ} (G : SimpleGraph (Fin d))
     {e : Sym2 (Fin d)} (he : e ∈ G.edgeSet) :
@@ -770,7 +793,7 @@ theorem cb_curate_lemma1_typeII {f T β₁ β₂ Δ₁ ε c₂ : ℝ}
   have htail := laplace_typeII_tail_le hΔ hε hT hβ₂ hf
   linarith
 
-/-- **Lemma 1 (`\label{cb_curate_lemma1}`, main.tex:238–246 & Appendix A, main.tex:436–494)**:
+/-- **Lemma 1 (`main.tex:238–246` & Appendix A, `main.tex:436–494`)**:
 simultaneous relative Type-I and Type-II error probability upper bounds for the three-region
 Laplace DP-CI test at order `i` with privacy budget `ε` and `ℓ₁`-sensitivity `Δ₁`. -/
 theorem cb_curate_lemma1 {f T β₁ β₂ Δ₁ ε c₁ c₂ : ℝ}

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luka Milićević, "Good bounds for sets
-   lacking skew corners", arXiv:2404.07180, https://arxiv.org/abs/2404.07180v1. Original paper
+   lacking skew corners", arXiv:2404.07180, https://arxiv.org/abs/2404.07180v2. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Analysis.MeanInequalitiesPow
 # Gowers–Hölder Inequalities, Grid Norms, and the Kelley–Meka Binomial Inequality
 
 This module formalizes the Gowers–Hölder and binomial inequalities in Luka Milićević's paper
-*Good bounds for sets lacking skew corners* (`arXiv:2404.07180v1`) in Lean with standard axioms:
+*Good bounds for sets lacking skew corners* (`arXiv:2404.07180v2`) in Lean with standard axioms:
 
 1. **Finite averaging, generalized Hölder, `L^p` monotonicity, and multilinearity API**:
    linearity, triangle, Fubini, independent-product, two-function Hölder, finite Cauchy–Schwarz,
@@ -70,7 +70,7 @@ This module formalizes the Gowers–Hölder and binomial inequalities in Luka Mi
 
 ## Formalization Notes
 
-In `arXiv:2404.07180v1`, Lemma 10 (`main.tex` lines 430–431) states the even-index binomial bound
+In `arXiv:2404.07180v2`, Lemma 10 (`main.tex` lines 430–431) states the even-index binomial bound
 for all positive integers `1 ≤ r ≤ r'` and `ε > 0` with `r' ≥ 2 ε⁻¹ r`. As recorded in
 `README.md#formalization-notes`, the inequality requires `2 ≤ r` and `ε ≤ 1`:
 `not_kelleyMeka_binomial_ineq_r_eq_one_half` and

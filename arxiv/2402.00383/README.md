@@ -1,5 +1,7 @@
 # Schur Rings over Free Abelian Group of Rank Two (`arXiv:2402.00383`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Gang Chen, Jiawei He, and Zhiman Wu, *Schur rings over Free Abelian Group of Rank Two* (`arXiv:2402.00383`, DOI: `10.1016/j.jalgebra.2024.07.042`, *Journal of Algebra*).
 
 ## Overview & Scope
@@ -81,7 +83,7 @@ We formalize the general theory of Schur rings over arbitrary (including infinit
 - **Title**: *Schur rings over free Abelian group of rank two*
 - **Author(s)**: Gang Chen, Jiawei He, Zhiman Wu
 - **Copyright**: Copyright © 2025 Gang Chen, Jiawei He, Zhiman Wu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2402.00383 (`arXiv:2402.00383`); DOI: https://doi.org/10.1016/j.jalgebra.2024.07.042; Journal of Algebra
+- **Source**: https://arxiv.org/abs/2402.00383 (`arXiv:2402.00383v1`); DOI: https://doi.org/10.1016/j.jalgebra.2024.07.042; Journal of Algebra
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2402.07842v1`: Uncertainty Lower Bound for the Position–Momentum Coupled Harmonic Oscillator
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Yamen Hamdouni, *"Exact lower bound of the uncertainty principle product for the harmonic oscillator with position-momentum coupling"* (`arXiv:2402.07842v1`, `main.tex`).
 
 ## Source & Attribution

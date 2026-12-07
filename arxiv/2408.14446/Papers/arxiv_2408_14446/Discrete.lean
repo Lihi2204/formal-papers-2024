@@ -51,7 +51,7 @@ probabilistic foundations for restricted random permutations under the Mallows m
 
 ## Source correspondence
 
-Corresponds to `6v_perm4.tex` (`arXiv:2408.14446v1`):
+Corresponds to `6v_perm4.tex` (`arXiv:2408.14446v2`):
 * `\label{Definition_convex_array}`: `indicatorMatrix`, `IsConvexArray`, `colMin`, `colMax`,
   `rowMin`, `rowMax`.
 * `\label{Def_restrictions_6v}`, `\label{eq_def_permuton}`: `DiscreteGrid`, `inDiscreteDomain`,

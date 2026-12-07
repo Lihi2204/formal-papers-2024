@@ -45,7 +45,7 @@ five-step pulsed-power-load active-ramp shipboard power system (SPS) witness.
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2407.14917v1`):
+In `main.tex` (`arXiv:2407.14917v2`):
 - Section 5 (`\label{Sec: Simulation}`, lines 219–252):
   - Single-PGM / single-PCM energy conservation and weight trade-offs (Figs. 4–5,
     `\label{P_batt vs Weights}`, `\label{Gen_Power vs Weights}`): `singleNodeFeasibleSet`,

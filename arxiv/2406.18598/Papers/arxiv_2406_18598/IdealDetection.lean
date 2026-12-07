@@ -18,41 +18,40 @@ public import Papers.arxiv_2406_18598.ChannelModel
 
 Formalizes Section III.A.1 of Safi, Dabiri, Cheng, Tavakkolnia, and Haas (`arXiv:2406.18598v1`)
 under standard Lean axioms, covering symbol-by-symbol maximum-likelihood (ML) OOK detection with
-perfect channel state information (`h_1`, `θ_x`, `θ_y`), average BER integral (`\eqref{e2}`), and
+perfect channel state information (`h_1`, `θ_x`, `θ_y`), average BER integral (Eq. (23)), and
 exact, linearized, and Gaussian `Q`-function conditional bit-error probability approximations.
 
 ## Main declarations
 
 - `Papers.arxiv_2406_18598.idealLikelihoodProd`, `idealDecisionStat`, `idealDecisionThreshold`,
   `ideal_ml_iff_decision_rule`, and `ideal_ml_one_iff_decision_rule`: joint conditional likelihood
-  product and log-likelihood-ratio decision rule (`\eqref{f1}` ↔ `\eqref{f2}`).
+  product and log-likelihood-ratio decision rule (Eq. (21) ↔ Eq. (22)).
 - `Papers.arxiv_2406_18598.idealAvgBer` & `idealCondBer`: average and conditional BER
-  (`\eqref{e2}`, `\eqref{e3}`).
+  (Eqs. (23), (24)).
 - `Papers.arxiv_2406_18598.idealCondErr10Exact`, `idealCondErr10Linear`,
   `ideal_ml_err10_iff_uniform`, `ideal_condErr10_linear_iff`, `idealCondErr01Exact`,
   `idealCondErr01Linear`, `ideal_ml_err01_iff`, and `ideal_condErr01_linear_iff`: error events
-  derived from `\eqref{f2}` and small-noise linearizations (`\eqref{k1}`, `\eqref{k2}`).
+  derived from Eq. (22) and small-noise linearizations (Eqs. (25), (26)).
 - `Papers.arxiv_2406_18598.gaussianReal_add_lt_zero_eq_gaussianQ`,
   `gaussianReal_sub_gt_zero_eq_gaussianQ`, `idealCondErr10GaussianQ`, `idealCondErr01GaussianQ`,
   `ideal_condErr10_gaussianQ`, `ideal_condErr01_gaussianQ`, `idealCondErr10PaperTypo`, and
   `idealCondErr01PaperTypo`: exact Gaussian tail probabilities and `Q`-function BER formulas
-  (`\eqref{k3}`, `\eqref{k4}`).
+  (Eqs. (27), (28)).
 
 ## Source correspondence
 
-- `CubeSat_data_detection.tex` (`arXiv:2406.18598v1`), Section III.A.1 (`\subsubsection{Ideal Data
-  Detection}`), equations `\eqref{f1}`, `\eqref{f2}`, `\eqref{e2}`, `\eqref{e3}`, `\eqref{k1}`,
-  `\eqref{k2}`, `\eqref{k3}`, and `\eqref{k4}`.
+- `CubeSat_data_detection.tex` (`arXiv:2406.18598v1`), Section III.A.1 (Ideal Data Detection),
+  Eqs. (21), (22), (23), (24), (25), (26), (27), and (28).
 
 ## Formalization Notes
 
-- In `\eqref{k3}` and `\eqref{k4}` (`CubeSat_data_detection.tex:538, 564`), the denominators of
+- In Eqs. (27) and (28) (`CubeSat_data_detection.tex:538, 564`), the denominators of
   the Gaussian `Q`-functions print the noise variances `N_a^2 σ_0^2 + σ_s^2 ∑_{i,j} h_{ij}` and
   `N_a^2 σ_0^2` without the square roots `√(·)` required by the standard Gaussian tail function.
   `idealCondErr10GaussianQ` and `idealCondErr01GaussianQ` use the corrected standard-deviation
   denominators, whereas `idealCondErr10PaperTypo` and `idealCondErr01PaperTypo` record the
   verbatim formulas as printed.
-- In `\eqref{k1}` (`CubeSat_data_detection.tex:487–502`) and `\eqref{k2}`
+- In Eq. (25) (`CubeSat_data_detection.tex:487–502`) and Eq. (26)
   (`CubeSat_data_detection.tex:516–522`), clearing per-detector positive weights inside the double
   sum converts a positively weighted sum into an unweighted sum;
   `idealDecisionStat_sub_threshold_at_one`, `idealCondErr10NoQuad_eq_neg_weighted_sum`, and
@@ -68,10 +67,10 @@ open MeasureTheory ProbabilityTheory Real
 
 public section
 
-/-! ### Ideal Symbol-by-Symbol ML Data Detection (`\eqref{f1}`–`\eqref{f2}`) -/
+/-! ### Ideal Symbol-by-Symbol ML Data Detection (Eqs. (21)–(22)) -/
 
 /-- Joint conditional likelihood product `∏_{i=1}^{N_a} ∏_{j=1}^{N_a} p(r_{ij}[k] | h_{ij}; s[k])`
-across the `N_a × N_a` APD array (`\eqref{f1}`). -/
+across the `N_a × N_a` APD array (Eq. (21)). -/
 noncomputable def idealLikelihoodProd {N_a : ℕ} (μ σ_s_sq σ_0_sq : ℝ)
     (h : Fin N_a → Fin N_a → ℝ) (s_k : ℝ) (r : Fin N_a → Fin N_a → ℝ) : ℝ :=
   ∏ i : Fin N_a, ∏ j : Fin N_a, conditionalSignalPdf μ σ_s_sq σ_0_sq (h i j) s_k (r i j)
@@ -82,7 +81,7 @@ theorem idealLikelihoodProd_def {N_a : ℕ} (μ σ_s_sq σ_0_sq : ℝ)
       ∏ i : Fin N_a, ∏ j : Fin N_a, conditionalSignalPdf μ σ_s_sq σ_0_sq (h i j) s_k (r i j) := by
   unfold idealLikelihoodProd; rfl
 
-/-- Left-hand log-likelihood-ratio test statistic in `\eqref{f2}` for ideal ML OOK detection. -/
+/-- Left-hand log-likelihood-ratio test statistic in Eq. (22) for ideal ML OOK detection. -/
 noncomputable def idealDecisionStat {N_a : ℕ} (μ σ_s_sq σ_0_sq : ℝ)
     (h r : Fin N_a → Fin N_a → ℝ) : ℝ :=
   ∑ i : Fin N_a, ∑ j : Fin N_a,
@@ -99,7 +98,7 @@ theorem idealDecisionStat_def {N_a : ℕ} (μ σ_s_sq σ_0_sq : ℝ)
           (σ_0_sq * σ_s_sq * h i j + σ_0_sq ^ 2) := by
   unfold idealDecisionStat; rfl
 
-/-- Right-hand threshold `∑_{i,j} ln(σ_0^2 / (σ_s^2 h_{ij} + σ_0^2))` in `\eqref{f2}` for ideal ML
+/-- Right-hand threshold `∑_{i,j} ln(σ_0^2 / (σ_s^2 h_{ij} + σ_0^2))` in Eq. (22) for ideal ML
 OOK detection. -/
 noncomputable def idealDecisionThreshold {N_a : ℕ} (σ_s_sq σ_0_sq : ℝ)
     (h : Fin N_a → Fin N_a → ℝ) : ℝ :=
@@ -170,8 +169,8 @@ private lemma two_mul_log_pdf_zero_sub_one {μ σ_s_sq σ_0_sq h_ij : ℝ}
     ring
   linarith
 
-/-- Equivalence between the ideal ML likelihood criterion (`\eqref{f1}`) and the closed-form
-log-likelihood-ratio decision rule (`\eqref{f2}`). -/
+/-- Equivalence between the ideal ML likelihood criterion (Eq. (21)) and the closed-form
+log-likelihood-ratio decision rule (Eq. (22)). -/
 theorem ideal_ml_iff_decision_rule {N_a : ℕ} {μ σ_s_sq σ_0_sq : ℝ}
     (hσ0 : 0 < σ_0_sq) (hσs : 0 ≤ σ_s_sq)
     {h : Fin N_a → Fin N_a → ℝ} (hh : ∀ i j, 0 ≤ h i j)
@@ -224,7 +223,7 @@ theorem ideal_ml_iff_decision_rule {N_a : ℕ} {μ σ_s_sq σ_0_sq : ℝ}
   · intro hlt
     linarith
 
-/-- Symmetric ML decision rule (`\eqref{f2}`): deciding `ŝ[k] = 1` (`p(r | 1) > p(r | 0)`) holds
+/-- Symmetric ML decision rule (Eq. (22)): deciding `ŝ[k] = 1` (`p(r | 1) > p(r | 0)`) holds
 if and only if `idealDecisionStat < idealDecisionThreshold`. -/
 theorem ideal_ml_one_iff_decision_rule {N_a : ℕ} {μ σ_s_sq σ_0_sq : ℝ}
     (hσ0 : 0 < σ_0_sq) (hσs : 0 ≤ σ_s_sq)
@@ -278,10 +277,10 @@ theorem ideal_ml_one_iff_decision_rule {N_a : ℕ} {μ σ_s_sq σ_0_sq : ℝ}
   · intro hlt
     linarith
 
-/-! ### Average and Conditional BER (`\eqref{e2}`, `\eqref{e3}`, `\eqref{k1}`–`\eqref{k4}`) -/
+/-! ### Average and Conditional BER (Eq. (23), Eq. (24), Eqs. (25)–(28)) -/
 
 /-- Average bit-error rate `P_e^{ML}` obtained by integrating `P_{e|h_1,θ_x,θ_y}^{ML}
-f_{h_1}(h_1) f_{θ_x}(θ_x) f_{θ_y}(θ_y)` over `(0, ∞)^3` (`\eqref{e2}`). -/
+f_{h_1}(h_1) f_{θ_x}(θ_x) f_{θ_y}(θ_y)` over `(0, ∞)^3` (Eq. (23)). -/
 noncomputable def idealAvgBer (peCond : ℝ → ℝ → ℝ → ℝ)
     (f_h1 f_θx f_θy : ℝ → ℝ) : ℝ :=
   ∫ θ_y in Set.Ioi (0 : ℝ),
@@ -298,7 +297,7 @@ theorem idealAvgBer_def (peCond : ℝ → ℝ → ℝ → ℝ) (f_h1 f_θx f_θy
   unfold idealAvgBer; rfl
 
 /-- Conditional bit-error probability
-`P_{e|h_1,θ_x,θ_y}^{ML} = p_0 P_{e|01}^{ML} + p_1 P_{e|10}^{ML}` (`\eqref{e3}`). -/
+`P_{e|h_1,θ_x,θ_y}^{ML} = p_0 P_{e|01}^{ML} + p_1 P_{e|10}^{ML}` (Eq. (24)). -/
 def idealCondBer (p_0 p_1 pe01 pe10 : ℝ) : ℝ :=
   p_0 * pe01 + p_1 * pe10
 
@@ -311,7 +310,7 @@ theorem idealCondBer_half (pe01 pe10 : ℝ) :
   rw [idealCondBer_def]
   ring
 
-/-- Quadratic decision variable in `\eqref{k1}` whose positivity defines the bit-`1` error
+/-- Quadratic decision variable in Eq. (25) whose positivity defines the bit-`1` error
 event `P_{e|10}^{ML}`. -/
 noncomputable def idealCondErr10Exact {N_a : ℕ} (μ σ_s_sq σ_0_sq : ℝ)
     (h n : Fin N_a → Fin N_a → ℝ) : ℝ :=
@@ -332,7 +331,7 @@ theorem idealCondErr10Exact_def {N_a : ℕ} (μ σ_s_sq σ_0_sq : ℝ)
   unfold idealCondErr10Exact; rfl
 
 /-- Exact weighted expansion of `idealDecisionStat - idealDecisionThreshold` under bit-`1`
-reception `r_{ij} = μ h_{ij} + n_{ij}` (`\eqref{f2}` → `\eqref{k1}`). -/
+reception `r_{ij} = μ h_{ij} + n_{ij}` (Eq. (22) → Eq. (25)). -/
 theorem idealDecisionStat_sub_threshold_at_one {N_a : ℕ} {μ σ_s_sq σ_0_sq : ℝ}
     (hσ0 : 0 < σ_0_sq) (hσs : 0 ≤ σ_s_sq)
     {h : Fin N_a → Fin N_a → ℝ} (hh : ∀ i j, 0 ≤ h i j)
@@ -355,8 +354,8 @@ theorem idealDecisionStat_sub_threshold_at_one {N_a : ℕ} {μ σ_s_sq σ_0_sq :
   ring
 
 /-- Under uniform channel gain `h_{ij} = h_0 ≥ 0` (in particular for `N_a = 1`), the exact bit-`1`
-ML error event `idealDecisionStat > idealDecisionThreshold` in `\eqref{f2}` is equivalent to
-`idealCondErr10Exact > 0` in `\eqref{k1}`. -/
+ML error event `idealDecisionStat > idealDecisionThreshold` in Eq. (22) is equivalent to
+`idealCondErr10Exact > 0` in Eq. (25). -/
 theorem ideal_ml_err10_iff_uniform {N_a : ℕ} {μ σ_s_sq σ_0_sq h_0 : ℝ}
     (hσ0 : 0 < σ_0_sq) (hσs : 0 ≤ σ_s_sq) (hh0 : 0 ≤ h_0)
     {h : Fin N_a → Fin N_a → ℝ} (hh : ∀ i j, h i j = h_0)
@@ -380,7 +379,7 @@ theorem ideal_ml_err10_iff_uniform {N_a : ℕ} {μ σ_s_sq σ_0_sq h_0 : ℝ}
     0 < idealCondErr10Exact μ σ_s_sq σ_0_sq h n
   rw [← sub_pos, hdiff, div_pos_iff_of_pos_right hden_pos]
 
-/-- Linearized decision variable obtained from `\eqref{k1}` by dropping the `n_{ij}^2[k]`
+/-- Linearized decision variable obtained from Eq. (25) by dropping the `n_{ij}^2[k]`
 quadratic noise term. -/
 noncomputable def idealCondErr10NoQuad {N_a : ℕ} (μ σ_s_sq σ_0_sq : ℝ)
     (h n : Fin N_a → Fin N_a → ℝ) : ℝ :=
@@ -411,7 +410,7 @@ theorem idealCondErr10Exact_eq_noQuad_sub {N_a : ℕ} (μ σ_s_sq σ_0_sq : ℝ)
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   ring
 
-/-- Unweighted linear decision statistic in `\eqref{k1}` (lines 495–502). -/
+/-- Unweighted linear decision statistic in Eq. (25) (lines 495–502). -/
 noncomputable def idealCondErr10Linear {N_a : ℕ} (μ σ_s_sq σ_0_sq : ℝ)
     (h n : Fin N_a → Fin N_a → ℝ) : ℝ :=
   ∑ i : Fin N_a, ∑ j : Fin N_a,
@@ -431,7 +430,7 @@ theorem idealCondErr10Linear_def {N_a : ℕ} (μ σ_s_sq σ_0_sq : ℝ)
   unfold idealCondErr10Linear; rfl
 
 /-- Exact algebraic factorization of `idealCondErr10NoQuad` as a negatively weighted sum of the
-linear terms in `\eqref{k1}`. -/
+linear terms in Eq. (25). -/
 theorem idealCondErr10NoQuad_eq_neg_weighted_sum {N_a : ℕ} {μ σ_s_sq σ_0_sq : ℝ}
     (hμ : 0 < μ) (hσ0 : 0 < σ_0_sq) (hσs : 0 ≤ σ_s_sq)
     {h : Fin N_a → Fin N_a → ℝ} (hh : ∀ i j, 0 < h i j)
@@ -452,7 +451,7 @@ theorem idealCondErr10NoQuad_eq_neg_weighted_sum {N_a : ℕ} {μ σ_s_sq σ_0_sq
   field_simp [hden]
   ring
 
-/-- Equivalence between the dropped-`n^2` inequality in `\eqref{k1}` and `idealCondErr10Linear < 0`
+/-- Equivalence between the dropped-`n^2` inequality in Eq. (25) and `idealCondErr10Linear < 0`
 under uniform channel gain `h i j = h_0 > 0` (in particular for `N_a = 1`). -/
 theorem ideal_condErr10_linear_iff {N_a : ℕ} {μ σ_s_sq σ_0_sq h_0 : ℝ}
     (hμ : 0 < μ) (hσ0 : 0 < σ_0_sq) (hσs : 0 ≤ σ_s_sq) (hh0 : 0 < h_0)
@@ -489,7 +488,7 @@ theorem ideal_condErr10_linear_iff {N_a : ℕ} {μ σ_s_sq σ_0_sq h_0 : ℝ}
   · intro hlt
     exact Or.inl ⟨hw_pos, hlt⟩
 
-/-- Quadratic decision variable in `\eqref{k2}` whose negativity defines the bit-`0` error
+/-- Quadratic decision variable in Eq. (26) whose negativity defines the bit-`0` error
 event `P_{e|01}^{ML}`. -/
 noncomputable def idealCondErr01Exact {N_a : ℕ} (μ σ_s_sq σ_0_sq : ℝ)
     (h n : Fin N_a → Fin N_a → ℝ) : ℝ :=
@@ -510,7 +509,7 @@ theorem idealCondErr01Exact_def {N_a : ℕ} (μ σ_s_sq σ_0_sq : ℝ)
   unfold idealCondErr01Exact; rfl
 
 /-- Exact identity `idealDecisionStat - idealDecisionThreshold = idealCondErr01Exact` under
-bit-`0` reception `r_{ij} = n_{ij}` (`\eqref{f2}` → `\eqref{k2}`). -/
+bit-`0` reception `r_{ij} = n_{ij}` (Eq. (22) → Eq. (26)). -/
 theorem idealDecisionStat_sub_threshold_at_zero {N_a : ℕ} (μ σ_s_sq σ_0_sq : ℝ)
     (h n : Fin N_a → Fin N_a → ℝ) :
     idealDecisionStat μ σ_s_sq σ_0_sq h n - idealDecisionThreshold σ_s_sq σ_0_sq h =
@@ -523,14 +522,14 @@ theorem idealDecisionStat_sub_threshold_at_zero {N_a : ℕ} (μ σ_s_sq σ_0_sq 
   ring
 
 /-- Equivalence between the bit-`0` ML error event `idealDecisionStat < idealDecisionThreshold`
-in `\eqref{f2}` and `idealCondErr01Exact < 0` in `\eqref{k2}`. -/
+in Eq. (22) and `idealCondErr01Exact < 0` in Eq. (26). -/
 theorem ideal_ml_err01_iff {N_a : ℕ} (μ σ_s_sq σ_0_sq : ℝ)
     (h n : Fin N_a → Fin N_a → ℝ) :
     idealDecisionStat μ σ_s_sq σ_0_sq h n < idealDecisionThreshold σ_s_sq σ_0_sq h ↔
       idealCondErr01Exact μ σ_s_sq σ_0_sq h n < 0 := by
   rw [← sub_lt_zero, idealDecisionStat_sub_threshold_at_zero]
 
-/-- Linearized decision variable obtained from `\eqref{k2}` by dropping the `n_{ij}^2[k]`
+/-- Linearized decision variable obtained from Eq. (26) by dropping the `n_{ij}^2[k]`
 quadratic noise term. -/
 noncomputable def idealCondErr01NoQuad {N_a : ℕ} (μ σ_s_sq σ_0_sq : ℝ)
     (h n : Fin N_a → Fin N_a → ℝ) : ℝ :=
@@ -560,7 +559,7 @@ theorem idealCondErr01Exact_eq_noQuad_sub {N_a : ℕ} (μ σ_s_sq σ_0_sq : ℝ)
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   ring
 
-/-- Unweighted linear decision statistic in `\eqref{k2}` (lines 516–522). -/
+/-- Unweighted linear decision statistic in Eq. (26) (lines 516–522). -/
 noncomputable def idealCondErr01Linear {N_a : ℕ} (μ σ_s_sq σ_0_sq : ℝ)
     (h n : Fin N_a → Fin N_a → ℝ) : ℝ :=
   ∑ i : Fin N_a, ∑ j : Fin N_a,
@@ -578,7 +577,7 @@ theorem idealCondErr01Linear_def {N_a : ℕ} (μ σ_s_sq σ_0_sq : ℝ)
   unfold idealCondErr01Linear; rfl
 
 /-- Exact algebraic factorization of `idealCondErr01NoQuad` as a negatively weighted sum of the
-linear terms in `\eqref{k2}`. -/
+linear terms in Eq. (26). -/
 theorem idealCondErr01NoQuad_eq_neg_weighted_sum {N_a : ℕ} {μ σ_s_sq σ_0_sq : ℝ}
     (hμ : 0 < μ) (hσ0 : 0 < σ_0_sq) (hσs : 0 ≤ σ_s_sq)
     {h : Fin N_a → Fin N_a → ℝ} (hh : ∀ i j, 0 < h i j)
@@ -599,7 +598,7 @@ theorem idealCondErr01NoQuad_eq_neg_weighted_sum {N_a : ℕ} {μ σ_s_sq σ_0_sq
   field_simp [hden1, hden2]
   ring
 
-/-- Equivalence between the dropped-`n^2` inequality in `\eqref{k2}` and `idealCondErr01Linear > 0`
+/-- Equivalence between the dropped-`n^2` inequality in Eq. (26) and `idealCondErr01Linear > 0`
 under uniform channel gain `h i j = h_0 > 0` (in particular for `N_a = 1`). -/
 theorem ideal_condErr01_linear_iff {N_a : ℕ} {μ σ_s_sq σ_0_sq h_0 : ℝ}
     (hμ : 0 < μ) (hσ0 : 0 < σ_0_sq) (hσs : 0 ≤ σ_s_sq) (hh0 : 0 < h_0)
@@ -666,8 +665,8 @@ theorem gaussianReal_add_lt_zero_eq_gaussianQ {v : NNReal} (hv : 0 < v) (c : ℝ
   simp only [Measure.real, hmap]
   exact gaussianReal_sub_gt_zero_eq_gaussianQ hv c
 
-/-- Deterministic threshold offset in the linearized bit-`1` error probability (`\eqref{k1}`,
-`\eqref{k3}`). -/
+/-- Deterministic threshold offset in the linearized bit-`1` error probability (Eq. (25),
+Eq. (27)). -/
 noncomputable def idealCondErr10Threshold {N_a : ℕ} (μ σ_s_sq σ_0_sq : ℝ)
     (h : Fin N_a → Fin N_a → ℝ) : ℝ :=
   ∑ i : Fin N_a, ∑ j : Fin N_a,
@@ -707,7 +706,7 @@ theorem idealCondErr10NoiseVar_def {N_a : ℕ} (σ_s_sq σ_0_sq : ℝ)
       (N_a : ℝ) ^ 2 * σ_0_sq + σ_s_sq * ∑ i : Fin N_a, ∑ j : Fin N_a, h i j := by
   unfold idealCondErr10NoiseVar; rfl
 
-/-- Corrected Gaussian `Q`-function approximation for `P_{e|10}^{ML}` (`\eqref{k3}`) with the
+/-- Corrected Gaussian `Q`-function approximation for `P_{e|10}^{ML}` (Eq. (27)) with the
 standard-deviation denominator `√(N_a^2 σ_0^2 + σ_s^2 ∑_{i,j} h_{ij})`. -/
 noncomputable def idealCondErr10GaussianQ {N_a : ℕ} (μ σ_s_sq σ_0_sq : ℝ)
     (h : Fin N_a → Fin N_a → ℝ) : ℝ :=
@@ -721,7 +720,7 @@ theorem idealCondErr10GaussianQ_def {N_a : ℕ} (μ σ_s_sq σ_0_sq : ℝ)
         Real.sqrt (idealCondErr10NoiseVar σ_s_sq σ_0_sq h)) := by
   unfold idealCondErr10GaussianQ; rfl
 
-/-- Verbatim printed expression for `P_{e|10}^{ML}` in `\eqref{k3}` omitting `Real.sqrt` in the
+/-- Verbatim printed expression for `P_{e|10}^{ML}` in Eq. (27) omitting `Real.sqrt` in the
 denominator. -/
 noncomputable def idealCondErr10PaperTypo {N_a : ℕ} (μ σ_s_sq σ_0_sq : ℝ)
     (h : Fin N_a → Fin N_a → ℝ) : ℝ :=
@@ -736,7 +735,7 @@ theorem idealCondErr10PaperTypo_def {N_a : ℕ} (μ σ_s_sq σ_0_sq : ℝ)
   unfold idealCondErr10PaperTypo; rfl
 
 /-- Evaluation of the linearized bit-`1` Gaussian tail probability in terms of
-`idealCondErr10GaussianQ` (`\eqref{k3}`). -/
+`idealCondErr10GaussianQ` (Eq. (27)). -/
 theorem ideal_condErr10_gaussianQ {N_a : ℕ} {μ σ_s_sq σ_0_sq : ℝ}
     (hNa : 0 < N_a) (hσ0 : 0 < σ_0_sq) (hσs : 0 ≤ σ_s_sq)
     {h : Fin N_a → Fin N_a → ℝ} (hh : ∀ i j, 0 ≤ h i j) :
@@ -754,8 +753,8 @@ theorem ideal_condErr10_gaussianQ {N_a : ℕ} {μ σ_s_sq σ_0_sq : ℝ}
   rw [gaussianReal_add_lt_zero_eq_gaussianQ hv_pos,
     Real.coe_toNNReal _ hvar_pos.le, idealCondErr10GaussianQ_def]
 
-/-- Deterministic threshold offset in the linearized bit-`0` error probability (`\eqref{k2}`,
-`\eqref{k4}`). -/
+/-- Deterministic threshold offset in the linearized bit-`0` error probability (Eq. (26),
+Eq. (28)). -/
 noncomputable def idealCondErr01Threshold {N_a : ℕ} (μ σ_s_sq σ_0_sq : ℝ)
     (h : Fin N_a → Fin N_a → ℝ) : ℝ :=
   ∑ i : Fin N_a, ∑ j : Fin N_a,
@@ -790,7 +789,7 @@ theorem idealCondErr01NoiseVar_def (N_a : ℕ) (σ_0_sq : ℝ) :
     idealCondErr01NoiseVar N_a σ_0_sq = (N_a : ℝ) ^ 2 * σ_0_sq := by
   unfold idealCondErr01NoiseVar; rfl
 
-/-- Corrected Gaussian `Q`-function approximation for `P_{e|01}^{ML}` (`\eqref{k4}`) with the
+/-- Corrected Gaussian `Q`-function approximation for `P_{e|01}^{ML}` (Eq. (28)) with the
 standard-deviation denominator `√(N_a^2 σ_0^2)`. -/
 noncomputable def idealCondErr01GaussianQ {N_a : ℕ} (μ σ_s_sq σ_0_sq : ℝ)
     (h : Fin N_a → Fin N_a → ℝ) : ℝ :=
@@ -804,7 +803,7 @@ theorem idealCondErr01GaussianQ_def {N_a : ℕ} (μ σ_s_sq σ_0_sq : ℝ)
         Real.sqrt (idealCondErr01NoiseVar N_a σ_0_sq)) := by
   unfold idealCondErr01GaussianQ; rfl
 
-/-- Verbatim printed expression for `P_{e|01}^{ML}` in `\eqref{k4}` omitting `Real.sqrt` in the
+/-- Verbatim printed expression for `P_{e|01}^{ML}` in Eq. (28) omitting `Real.sqrt` in the
 denominator. -/
 noncomputable def idealCondErr01PaperTypo {N_a : ℕ} (μ σ_s_sq σ_0_sq : ℝ)
     (h : Fin N_a → Fin N_a → ℝ) : ℝ :=
@@ -819,7 +818,7 @@ theorem idealCondErr01PaperTypo_def {N_a : ℕ} (μ σ_s_sq σ_0_sq : ℝ)
   unfold idealCondErr01PaperTypo; rfl
 
 /-- Evaluation of the linearized bit-`0` Gaussian tail probability in terms of
-`idealCondErr01GaussianQ` (`\eqref{k4}`). -/
+`idealCondErr01GaussianQ` (Eq. (28)). -/
 theorem ideal_condErr01_gaussianQ {N_a : ℕ} {μ σ_s_sq σ_0_sq : ℝ}
     (hNa : 0 < N_a) (hσ0 : 0 < σ_0_sq) (h : Fin N_a → Fin N_a → ℝ) :
     (gaussianReal 0 (Real.toNNReal (idealCondErr01NoiseVar N_a σ_0_sq))).real

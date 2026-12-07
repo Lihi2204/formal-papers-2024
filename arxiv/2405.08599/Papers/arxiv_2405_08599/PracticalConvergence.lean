@@ -60,9 +60,9 @@ based analysis"* (`arXiv:2405.08599v1`).
 Corresponds to `manuscript.tex`:
 - Lemmas 2–3: lines 514–568.
 - Lemma 4: lines 571–576.
-- Lemma 5 (`\label{le:bound}`, Eq. (22) `\label{eq:instant}`) and appendix proof: lines 581–587,
+- Lemma 5 (Eq. (22)) and appendix proof: lines 581–587,
   944–989.
-- Theorem 2 (`\label{the:ppt}`, Eq. (23) `\label{eq:practical}`) and proof: lines 589–599.
+- Theorem 2 (Eq. (23)) and proof: lines 589–599.
 -/
 
 public section
@@ -315,7 +315,7 @@ private lemma ppt_layer_one_error_le [Fintype V] {G : SimpleGraph V} [DecidableR
     (by simpa using hts_le)
     (by simpa using ht)
 
-/-- Lemma 5 (`\label{le:bound}`, Eq. (22) `\label{eq:instant}`): layer-by-layer upper error bound
+/-- Lemma 5 (Eq. (22)): layer-by-layer upper error bound
 along PPT trajectories: for every layer index `ℓ ≥ 1`, every vertex
 `i ∈ longestShortestPathLayer G w S ℓ`, and every `t ≥ ℓ * T_s`, the state error satisfies
 `errorVec G w S (x t) i ≤ ℓ * (δ / (1 + δ)) * eMax (errorVec G w S (x 0))`. -/
@@ -405,7 +405,7 @@ theorem ppt_layer_error_le [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
       (fun s hs ↦ hderiv_le s (hge_ℓ s hs))
       hsucc_bound ht
 
-/-- Lemma 5 (`\label{le:bound}`, Eq. (22) `\label{eq:instant}`): unified layer-by-layer error bound
+/-- Lemma 5 (Eq. (22)): unified layer-by-layer error bound
 across all layers `ℓ : ℕ` (including `ℓ = 0` on `S`): for every
 `i ∈ longestShortestPathLayer G w S ℓ` and `t ≥ ℓ * T_s`,
 `errorVec G w S (x t) i ≤ ℓ * (δ / (1 + δ)) * eMax (errorVec G w S (x 0))`. -/
@@ -428,7 +428,7 @@ theorem ppt_layer_error_le_all [Fintype V] {G : SimpleGraph V} [DecidableRel G.A
     simp
   · exact ppt_layer_error_le hG hε hδ hx_cont hx_deriv hS0 hx₀ hpos hi ht
 
-/-- Theorem 2 (`\label{the:ppt}`, Eq. (23) `\label{eq:practical}`): practical pre-specified
+/-- Theorem 2 (Eq. (23)): practical pre-specified
 finite-time (PPT) per-node convergence bound: under `IsDBMCGraph`, `IsTBG`, `0 < δ`, zero initial
 source states, and `IsOverestimateInit`, every vertex `i : V` satisfies
 `|errorVec G w S (x t) i| ≤ maxShortestPathHops G w S i * (δ / (1 + δ)) *
@@ -461,7 +461,7 @@ theorem ppt_abs_errorVec_le_per_node [Fintype V] {G : SimpleGraph V} [DecidableR
   exact ppt_layer_error_le_all hG hε hδ hx_cont hx_deriv hS0 hx₀
     (mem_longestShortestPathLayer_iff G w S _ i |>.mpr rfl) ht_layer
 
-/-- Theorem 2 (`\label{the:ppt}`, Eq. (23) `\label{eq:practical}`): uniform diameter-level
+/-- Theorem 2 (Eq. (23)): uniform diameter-level
 practical pre-specified finite-time (PPT) convergence bound: for all
 `t ≥ (effectiveDiameter G w S - 1) * T_s` and all `i : V`,
 `|errorVec G w S (x t) i| ≤ (effectiveDiameter G w S - 1) * (δ / (1 + δ)) *
@@ -572,7 +572,7 @@ theorem pptSol_abs_errorVec_le_diameter [Fintype V] {G : SimpleGraph V} [Decidab
     (by simpa [pptSol_init] using hS0) (by simpa [pptSol_init] using hx₀) ht i
 
 /-- **Joint Non-Vacuity Witness**: simultaneous realization of all standing and Section III.A
-hypotheses and Theorem 2 (`\label{the:ppt}`, Eqs. (22)–(23)) conclusions on the 9-node benchmark
+hypotheses and Theorem 2 (Eqs. (22)–(23)) conclusions on the 9-node benchmark
 graph of Figure 2 with `T_s = 4`, `ε = tbgPoly4`,
 `δ = 1 / 10`, zero source initialization, strict non-source overestimates (`0 < eMax`), and
 explicit convergence bounds for `t ≥ 8` (`(effectiveDiameter - 1) * T_s = 2 * 4 = 8`). -/

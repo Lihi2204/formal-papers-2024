@@ -1,5 +1,7 @@
 # Equi-affine minimal-degree moving frames for polynomial curves (`arXiv:2402.06610v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Hoon Hong and Irina A. Kogan, *"Equi-affine minimal-degree moving frames
 for polynomial curves"* (`arXiv:2402.06610v2`, `arXiv-2024-07-11.tex` and worked example files
 `ex_EAMFM.tex`, `ex_EMCM.tex`, `ex_ES.tex`, `ex_ES1.tex`, `ex_ES2.tex`, `ex_MMC.tex`).

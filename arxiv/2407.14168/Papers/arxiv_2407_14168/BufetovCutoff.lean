@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhaofeng Lin, Yanqi Qiu, Kai Wang, "Number
-   rigid determinantal point processes induced by generalized Cantor sets", arXiv:2407.14168,
+   rigid determinantal point processes induced by generalized Cantor sets", arXiv:2407.14168v1,
    https://arxiv.org/abs/2407.14168. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,32 +32,32 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Integral
 This module formalizes Bufetov's logarithmic radial cutoff functions $\phi^{(r,R)}$ and the
 one-dimensional calculus, improper integrability, and radial product-domain invariance lemmas
 used in Section 3 of Zhaofeng Lin, Yanqi Qiu, and Kai Wang, *Number rigid determinantal point
-processes induced by generalized Cantor sets* (`arXiv:2407.14168`).
+processes induced by generalized Cantor sets* (`arXiv:2407.14168v1`).
 
 ## Main declarations
 
-- `Papers.«arxiv-2407.14168».bufetovCutoff`: Bufetov's logarithmic cutoff $\phi^{(r,R)}$ on
+- `Papers.arxiv_2407_14168.bufetovCutoff`: Bufetov's logarithmic cutoff $\phi^{(r,R)}$ on
   $\mathbb{R}$.
-- `Papers.«arxiv-2407.14168».bufetovCutoff_def`,
-  `Papers.«arxiv-2407.14168».bufetovCutoff_eq_one_of_abs_le`,
-  `Papers.«arxiv-2407.14168».bufetovCutoff_eq_zero_of_abs_ge`,
-  `Papers.«arxiv-2407.14168».bufetovCutoff_eq_sub_of_lt`: unfolding and piecewise evaluation
+- `Papers.arxiv_2407_14168.bufetovCutoff_def`,
+  `Papers.arxiv_2407_14168.bufetovCutoff_eq_one_of_abs_le`,
+  `Papers.arxiv_2407_14168.bufetovCutoff_eq_zero_of_abs_ge`,
+  `Papers.arxiv_2407_14168.bufetovCutoff_eq_sub_of_lt`: unfolding and piecewise evaluation
   identities for `bufetovCutoff`.
-- `Papers.«arxiv-2407.14168».continuous_bufetovCutoff`,
-  `Papers.«arxiv-2407.14168».measurable_bufetovCutoff`,
-  `Papers.«arxiv-2407.14168».hasCompactSupport_bufetovCutoff`: regularity and compact support of
+- `Papers.arxiv_2407_14168.continuous_bufetovCutoff`,
+  `Papers.arxiv_2407_14168.measurable_bufetovCutoff`,
+  `Papers.arxiv_2407_14168.hasCompactSupport_bufetovCutoff`: regularity and compact support of
   $\phi^{(r,R)}$.
-- `Papers.«arxiv-2407.14168».abs_log_one_add_sub_le`: Lipschitz comparison between
+- `Papers.arxiv_2407_14168.abs_log_one_add_sub_le`: Lipschitz comparison between
   $\log(1 + u - r)$ and $\log u$ for $u > r > 0$.
-- `Papers.«arxiv-2407.14168».integrableOn_log_div_sub_one_sq`,
-  `Papers.«arxiv-2407.14168».integrableOn_log_one_add_div_sq`,
-  `Papers.«arxiv-2407.14168».integrableOn_log_div_sub_one_sq_mul_log_one_add`:
+- `Papers.arxiv_2407_14168.integrableOn_log_div_sub_one_sq`,
+  `Papers.arxiv_2407_14168.integrableOn_log_one_add_div_sq`,
+  `Papers.arxiv_2407_14168.integrableOn_log_div_sub_one_sq_mul_log_one_add`:
   one-dimensional improper integrability estimates for logarithmic kernels.
-- `Papers.«arxiv-2407.14168».rpow_log_one_add_mul_le`: fractional power subadditivity bound for
+- `Papers.arxiv_2407_14168.rpow_log_one_add_mul_le`: fractional power subadditivity bound for
   $\log^\delta(1 + R(1 + t))$.
-- `Papers.«arxiv-2407.14168».integrableOn_abs_prod_Ioo`,
-  `Papers.«arxiv-2407.14168».setIntegral_abs_prod_Ioo`,
-  `Papers.«arxiv-2407.14168».integrableOn_abs_prod_Ioo_Ioi`: four-quadrant product-domain
+- `Papers.arxiv_2407_14168.integrableOn_abs_prod_Ioo`,
+  `Papers.arxiv_2407_14168.setIntegral_abs_prod_Ioo`,
+  `Papers.arxiv_2407_14168.integrableOn_abs_prod_Ioo_Ioi`: four-quadrant product-domain
   integrability and integral formulas for radially symmetric kernels.
 
 ## Source correspondence

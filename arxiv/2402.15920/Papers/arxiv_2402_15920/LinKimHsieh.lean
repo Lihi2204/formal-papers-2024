@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eric A. Carlen, Michael P. Loss, "On an
-   inequality of Lin, Kim and Hsieh and Strong Subadditivity", arXiv:2402.15920 (v1),
+   inequality of Lin, Kim and Hsieh and Strong Subadditivity", arXiv:2402.15920 (v2),
    https://arxiv.org/abs/2402.15920. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import PaperLib.Analysis.Matrix.Loewner.Basic
 
 This module formalizes Lemma 2.1 (`\label{key}`, `\eqref{LKH5}`) and the quadratic-form contraction
 estimate (`\eqref{LKH61}`) of Eric A. Carlen and Michael P. Loss, *"On an inequality of Lin, Kim
-and Hsieh and Strong Subadditivity"* (`arXiv:2402.15920v1`), showing that for any vector
+and Hsieh and Strong Subadditivity"* (`arXiv:2402.15920v2`), showing that for any vector
 $\Psi : d_1 \times d_2 \to \mathbb{k}$ and any unit vector $\Phi : d_2 \times d_3 \to \mathbb{k}$
 with $\sigma_3 = \mathrm{tr}_2[|\Phi\rangle\langle\Phi|]$ invertible, for all sufficiently small
 $\epsilon > 0$ (explicitly $\epsilon \le (\lambda_{\min}(\sigma_3) / |d_2|)^2$),

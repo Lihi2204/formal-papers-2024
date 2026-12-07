@@ -25,6 +25,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import Mathlib.Geometry.Manifold.PartitionOfUnity
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -42,8 +43,8 @@ traveling-wave and dispersive wave profiles used in the stochastic reductions of
 
 1. **Classical deterministic KdV–Burgers and linear KdV PDE predicates**
    (`SolvesDetKdVBurgers`, `SolvesDetKdVBurgersOn`, `SolvesDetLinearKdV`,
-   `SolvesDetLinearKdVOn`): classical solutions of `\eqref{eq01}`, `\eqref{eq010}`, and the
-   deterministic counterpart of `\eqref{eq1_11}`, guarded with joint space-time `ContDiff ℝ 2`
+   `SolvesDetLinearKdVOn`): classical solutions of Eq. (3.1), Eq. (3.3), and the
+   deterministic counterpart of Eq. (1.3), guarded with joint space-time `ContDiffOn ℝ 2`
    regularity and spatial `ContDiff ℝ 3` regularity so that no `deriv` is ever evaluated at a
    non-differentiable point.
 2. **Spatial shift and affine-rescaling derivative lemmas** (`contDiff_shift_add`,
@@ -65,12 +66,12 @@ traveling-wave and dispersive wave profiles used in the stochastic reductions of
      concrete counterexamples to `(3.12)` and Example 1 as printed, paired with the exact
      `μ = 1 / 2` deterministic repair.
 4. **Variable-coefficient Burgers profile** (`expBurgersWave`,
-   `expBurgersWave_solvesDetKdVBurgers`): Example 3 (`\eqref{eqex01_2}`, lines 756–770), proving
+   `expBurgersWave_solvesDetKdVBurgers`): Example 3 (Eq. (3.32), lines 756–770), proving
    that `V(t, x) = 2 / (1 + exp(-1 - x - exp(t)))` solves
    `∂_t V = exp(t) ∂_{xx} V + exp(t) V ∂_x V` with initial profile `2 / (1 + exp(-2 - x))`.
 5. **Dispersive linear KdV wave** (`linearKdVDispWave`,
    `linearKdVDispWave_solvesDetLinearKdV`): smooth, spatially bounded, non-constant exact
-   solution of the constant-coefficient linear KdV equation for `\eqref{eq1_11}` and
+   solution of the constant-coefficient linear KdV equation for Eq. (1.3) and
    Proposition 1.
 -/
 
@@ -79,7 +80,7 @@ public section
 noncomputable section
 
 open Set Function
-open scoped ContDiff
+open scoped ContDiff Topology
 
 namespace Papers.arxiv_2403_19959
 
@@ -88,6 +89,7 @@ namespace Papers.arxiv_2403_19959
 /-- Classical solution predicate for the variable-coefficient deterministic KdV–Burgers equation
 `∂_t U = δ(t) ∂_{xxx} U + μ(t) ∂_{xx} U + β(t) U ∂_x U + α(t) ∂_x U + γ(t) U` on all of
 `ℝ × ℝ`, bundling joint `C²` space-time regularity and spatial `C³` regularity at every time. -/
+@[nolint defsWithUnderscore]
 def SolvesDetKdVBurgers (δ μ β α γ : ℝ → ℝ) (U : ℝ → ℝ → ℝ) : Prop :=
   ContDiff ℝ 2 (Function.uncurry U) ∧
   (∀ t : ℝ, ContDiff ℝ 3 (U t)) ∧
@@ -149,12 +151,68 @@ theorem SolvesDetKdVBurgers.pde {δ μ β α γ : ℝ → ℝ} {U : ℝ → ℝ 
       γ t * U t x :=
   h.2.2 t x
 
+private lemma exists_contDiff_extension_Icc {t₀ T : ℝ} {U : ℝ → ℝ → ℝ} {s : Set ℝ}
+    (hs_open : IsOpen s) (hs_sub : Set.Icc t₀ T ⊆ s)
+    (hU : ContDiffOn ℝ 2 (Function.uncurry U) (s ×ˢ Set.univ)) :
+    ∃ U_ext : ℝ → ℝ → ℝ,
+      ContDiff ℝ 2 (Function.uncurry U_ext) ∧
+      (∀ t ∈ Set.Icc t₀ T, ∀ x : ℝ, U_ext t x = U t x) ∧
+      (∀ t ∈ Set.Icc t₀ T, ∀ x : ℝ,
+        deriv (fun r ↦ U_ext r x) t = deriv (fun r ↦ U r x) t) := by
+  classical
+  obtain ⟨U₁, hU₁_open, hsub₁, hcl₁⟩ :=
+    normal_exists_closure_subset isClosed_Icc hs_open hs_sub
+  obtain ⟨U₂, hU₂_open, hsub₂, hcl₂⟩ :=
+    normal_exists_closure_subset isClosed_Icc hU₁_open hsub₁
+  have hdisj_cut : Disjoint U₁ᶜ (closure U₂) := by
+    rw [disjoint_left]
+    intro x hx1 hx2
+    exact hx1 (hcl₂ hx2)
+  obtain ⟨χ, hχ_cd, -, hχ0, hχ1⟩ := exists_contDiff_zero_iff_one_iff_of_isClosed (n := 2)
+    hU₁_open.isClosed_compl isClosed_closure hdisj_cut
+  let U_ext : ℝ → ℝ → ℝ := fun t x ↦ if t ∈ s then χ t * U t x else 0
+  have hχ_one_U₂ : ∀ t ∈ U₂, χ t = 1 := fun t ht ↦ (hχ1 t).mp (subset_closure ht)
+  have hχ_zero_compl : ∀ t ∈ (closure U₁)ᶜ, χ t = 0 :=
+    fun t ht ↦ (hχ0 t).mp (fun h ↦ ht (subset_closure h))
+  have h_eq_s : Set.EqOn (Function.uncurry U_ext)
+      (fun p : ℝ × ℝ ↦ χ p.1 * Function.uncurry U p) (s ×ˢ Set.univ) := fun p hp ↦ by
+    simp only [Function.uncurry, U_ext, hp.1, ↓reduceIte]
+  have hUext_on_s : ContDiffOn ℝ 2 (Function.uncurry U_ext) (s ×ˢ Set.univ) :=
+    (((hχ_cd.comp contDiff_fst).contDiffOn).mul hU).congr h_eq_s
+  have h_eq_compl : Set.EqOn (Function.uncurry U_ext)
+      (fun _ ↦ (0 : ℝ)) ((closure U₁)ᶜ ×ˢ Set.univ) := fun p hp ↦ by
+    dsimp only [Function.uncurry, U_ext]
+    split_ifs
+    · simp [hχ_zero_compl p.1 hp.1]
+    · rfl
+  have hUext_on_compl : ContDiffOn ℝ 2 (Function.uncurry U_ext) ((closure U₁)ᶜ ×ˢ univ) :=
+    (contDiffOn_const (c := (0 : ℝ))).congr h_eq_compl
+  have hUext_cd : ContDiff ℝ 2 (Function.uncurry U_ext) := by
+    rw [contDiff_iff_contDiffAt]
+    intro p
+    by_cases hp : p.1 ∈ s
+    · exact hUext_on_s.contDiffAt ((hs_open.prod isOpen_univ).mem_nhds ⟨hp, mem_univ _⟩)
+    · have hp_compl : p.1 ∈ (closure U₁)ᶜ := fun h ↦ hp (hcl₁ h)
+      exact hUext_on_compl.contDiffAt
+        ((isClosed_closure.isOpen_compl.prod isOpen_univ).mem_nhds ⟨hp_compl, mem_univ _⟩)
+  refine ⟨U_ext, hUext_cd, fun t ht x ↦ ?_, fun t ht x ↦ ?_⟩
+  · have hts : t ∈ s := hs_sub ht
+    have htχ : χ t = 1 := hχ_one_U₂ t (hsub₂ ht)
+    simp only [U_ext, hts, ↓reduceIte, htχ, one_mul]
+  · have hev : (fun r ↦ U_ext r x) =ᶠ[𝓝 t] fun r ↦ U r x := by
+      filter_upwards [(hU₂_open.inter hs_open).mem_nhds ⟨hsub₂ ht, hs_sub ht⟩] with r hr
+      simp only [U_ext, hr.2, ↓reduceIte, hχ_one_U₂ r hr.1, one_mul]
+    exact hev.deriv_eq
+
 /-- Classical solution predicate for the variable-coefficient deterministic KdV–Burgers equation
 on the compact time interval `[t₀, T]` and all `x ∈ ℝ`, bundling joint `C²` space-time
-regularity and spatial `C³` regularity. -/
+regularity on an open neighborhood `s ×ˢ ℝ` of `[t₀, T] ×ˢ ℝ` and spatial `C³` regularity on
+`[t₀, T]`. -/
+@[nolint defsWithUnderscore]
 def SolvesDetKdVBurgersOn (t₀ T : ℝ) (δ μ β α γ : ℝ → ℝ) (U : ℝ → ℝ → ℝ) : Prop :=
-  ContDiff ℝ 2 (Function.uncurry U) ∧
-  (∀ t : ℝ, ContDiff ℝ 3 (U t)) ∧
+  (∃ s : Set ℝ, IsOpen s ∧ Set.Icc t₀ T ⊆ s ∧
+    ContDiffOn ℝ 2 (Function.uncurry U) (s ×ˢ Set.univ)) ∧
+  (∀ t ∈ Set.Icc t₀ T, ContDiff ℝ 3 (U t)) ∧
   ∀ t ∈ Set.Icc t₀ T, ∀ x : ℝ,
     deriv (fun s ↦ U s x) t =
       δ t * deriv (fun y ↦ deriv (fun z ↦ deriv (U t) z) y) x +
@@ -166,8 +224,9 @@ def SolvesDetKdVBurgersOn (t₀ T : ℝ) (δ μ β α γ : ℝ → ℝ) (U : ℝ
 /-- Unapplied definitional characterization of `SolvesDetKdVBurgersOn`. -/
 theorem solvesDetKdVBurgersOn_def :
     SolvesDetKdVBurgersOn = fun t₀ T δ μ β α γ U ↦
-      ContDiff ℝ 2 (Function.uncurry U) ∧
-      (∀ t : ℝ, ContDiff ℝ 3 (U t)) ∧
+      (∃ s : Set ℝ, IsOpen s ∧ Set.Icc t₀ T ⊆ s ∧
+        ContDiffOn ℝ 2 (Function.uncurry U) (s ×ˢ Set.univ)) ∧
+      (∀ t ∈ Set.Icc t₀ T, ContDiff ℝ 3 (U t)) ∧
       ∀ t ∈ Set.Icc t₀ T, ∀ x : ℝ,
         deriv (fun s ↦ U s x) t =
           δ t * deriv (fun y ↦ deriv (fun z ↦ deriv (U t) z) y) x +
@@ -181,8 +240,9 @@ theorem solvesDetKdVBurgersOn_def :
 @[simp]
 theorem solvesDetKdVBurgersOn_iff (t₀ T : ℝ) (δ μ β α γ : ℝ → ℝ) (U : ℝ → ℝ → ℝ) :
     SolvesDetKdVBurgersOn t₀ T δ μ β α γ U ↔
-      ContDiff ℝ 2 (Function.uncurry U) ∧
-      (∀ t : ℝ, ContDiff ℝ 3 (U t)) ∧
+      (∃ s : Set ℝ, IsOpen s ∧ Set.Icc t₀ T ⊆ s ∧
+        ContDiffOn ℝ 2 (Function.uncurry U) (s ×ˢ Set.univ)) ∧
+      (∀ t ∈ Set.Icc t₀ T, ContDiff ℝ 3 (U t)) ∧
       ∀ t ∈ Set.Icc t₀ T, ∀ x : ℝ,
         deriv (fun s ↦ U s x) t =
           δ t * deriv (fun y ↦ deriv (fun z ↦ deriv (U t) z) y) x +
@@ -192,15 +252,38 @@ theorem solvesDetKdVBurgersOn_iff (t₀ T : ℝ) (δ μ β α γ : ℝ → ℝ) 
           γ t * U t x :=
   Iff.rfl
 
-/-- Joint `C²` space-time regularity extracted from `SolvesDetKdVBurgersOn`. -/
+/-- Joint `C²` space-time regularity on `[t₀, T] × ℝ` extracted from `SolvesDetKdVBurgersOn`. -/
 theorem SolvesDetKdVBurgersOn.contDiff_uncurry {t₀ T : ℝ} {δ μ β α γ : ℝ → ℝ} {U : ℝ → ℝ → ℝ}
-    (h : SolvesDetKdVBurgersOn t₀ T δ μ β α γ U) : ContDiff ℝ 2 (Function.uncurry U) :=
+    (h : SolvesDetKdVBurgersOn t₀ T δ μ β α γ U) :
+    ContDiffOn ℝ 2 (Function.uncurry U) (Set.Icc t₀ T ×ˢ Set.univ) :=
+  let ⟨_, _, hs_sub, hU⟩ := h.1
+  hU.mono (Set.prod_mono_left hs_sub)
+
+/-- Joint `C²` space-time regularity on an open neighborhood of `[t₀, T] × ℝ` extracted from
+`SolvesDetKdVBurgersOn`. -/
+theorem SolvesDetKdVBurgersOn.contDiffOn_uncurry {t₀ T : ℝ} {δ μ β α γ : ℝ → ℝ} {U : ℝ → ℝ → ℝ}
+    (h : SolvesDetKdVBurgersOn t₀ T δ μ β α γ U) :
+    ∃ s : Set ℝ, IsOpen s ∧ Set.Icc t₀ T ⊆ s ∧
+      ContDiffOn ℝ 2 (Function.uncurry U) (s ×ˢ Set.univ) :=
   h.1
 
-/-- Spatial `C³` regularity at time `t` extracted from `SolvesDetKdVBurgersOn`. -/
+/-- Global `C²` space-time cutoff extension agreeing with `U` and its time derivative on
+`[t₀, T] × ℝ`, extracted from `SolvesDetKdVBurgersOn`. -/
+theorem SolvesDetKdVBurgersOn.exists_contDiff_extension {t₀ T : ℝ} {δ μ β α γ : ℝ → ℝ}
+    {U : ℝ → ℝ → ℝ} (h : SolvesDetKdVBurgersOn t₀ T δ μ β α γ U) :
+    ∃ U_ext : ℝ → ℝ → ℝ,
+      ContDiff ℝ 2 (Function.uncurry U_ext) ∧
+      (∀ t ∈ Set.Icc t₀ T, ∀ x : ℝ, U_ext t x = U t x) ∧
+      (∀ t ∈ Set.Icc t₀ T, ∀ x : ℝ,
+        deriv (fun r ↦ U_ext r x) t = deriv (fun r ↦ U r x) t) := by
+  obtain ⟨s, hs_open, hs_sub, hU⟩ := h.1
+  exact exists_contDiff_extension_Icc hs_open hs_sub hU
+
+/-- Spatial `C³` regularity at time `t ∈ [t₀, T]` extracted from `SolvesDetKdVBurgersOn`. -/
 theorem SolvesDetKdVBurgersOn.contDiff_space {t₀ T : ℝ} {δ μ β α γ : ℝ → ℝ} {U : ℝ → ℝ → ℝ}
-    (h : SolvesDetKdVBurgersOn t₀ T δ μ β α γ U) (t : ℝ) : ContDiff ℝ 3 (U t) :=
-  h.2.1 t
+    (h : SolvesDetKdVBurgersOn t₀ T δ μ β α γ U) {t : ℝ} (ht : t ∈ Set.Icc t₀ T) :
+    ContDiff ℝ 3 (U t) :=
+  h.2.1 t ht
 
 /-- Pointwise KdV–Burgers PDE identity on `[t₀, T]` extracted from `SolvesDetKdVBurgersOn`. -/
 theorem SolvesDetKdVBurgersOn.pde {t₀ T : ℝ} {δ μ β α γ : ℝ → ℝ} {U : ℝ → ℝ → ℝ}
@@ -218,11 +301,13 @@ classical solution on any time interval `[t₀, T]`. -/
 theorem SolvesDetKdVBurgers.solvesDetKdVBurgersOn {δ μ β α γ : ℝ → ℝ} {U : ℝ → ℝ → ℝ}
     (h : SolvesDetKdVBurgers δ μ β α γ U) (t₀ T : ℝ) :
     SolvesDetKdVBurgersOn t₀ T δ μ β α γ U :=
-  ⟨h.1, h.2.1, fun t _ x ↦ h.2.2 t x⟩
+  ⟨⟨Set.univ, isOpen_univ, Set.subset_univ _, h.1.contDiffOn⟩,
+    fun t _ ↦ h.2.1 t, fun t _ x ↦ h.2.2 t x⟩
 
 /-- Classical solution predicate for the variable-coefficient linear KdV equation
 `∂_t U = δ(t) ∂_{xxx} U + μ(t) ∂_{xx} U + α(t) ∂_x U + γ(t) U` on all of `ℝ × ℝ`, bundling
 joint `C²` space-time regularity and spatial `C³` regularity. -/
+@[nolint defsWithUnderscore]
 def SolvesDetLinearKdV (δ μ α γ : ℝ → ℝ) (U : ℝ → ℝ → ℝ) : Prop :=
   ContDiff ℝ 2 (Function.uncurry U) ∧
   (∀ t : ℝ, ContDiff ℝ 3 (U t)) ∧
@@ -281,10 +366,13 @@ theorem SolvesDetLinearKdV.pde {δ μ α γ : ℝ → ℝ} {U : ℝ → ℝ → 
   h.2.2 t x
 
 /-- Classical solution predicate for the variable-coefficient linear KdV equation on `[t₀, T]`
-and all `x ∈ ℝ`, bundling joint `C²` space-time regularity and spatial `C³` regularity. -/
+and all `x ∈ ℝ`, bundling joint `C²` space-time regularity on an open neighborhood `s ×ˢ ℝ` of
+`[t₀, T] ×ˢ ℝ` and spatial `C³` regularity on `[t₀, T]`. -/
+@[nolint defsWithUnderscore]
 def SolvesDetLinearKdVOn (t₀ T : ℝ) (δ μ α γ : ℝ → ℝ) (U : ℝ → ℝ → ℝ) : Prop :=
-  ContDiff ℝ 2 (Function.uncurry U) ∧
-  (∀ t : ℝ, ContDiff ℝ 3 (U t)) ∧
+  (∃ s : Set ℝ, IsOpen s ∧ Set.Icc t₀ T ⊆ s ∧
+    ContDiffOn ℝ 2 (Function.uncurry U) (s ×ˢ Set.univ)) ∧
+  (∀ t ∈ Set.Icc t₀ T, ContDiff ℝ 3 (U t)) ∧
   ∀ t ∈ Set.Icc t₀ T, ∀ x : ℝ,
     deriv (fun s ↦ U s x) t =
       δ t * deriv (fun y ↦ deriv (fun z ↦ deriv (U t) z) y) x +
@@ -295,8 +383,9 @@ def SolvesDetLinearKdVOn (t₀ T : ℝ) (δ μ α γ : ℝ → ℝ) (U : ℝ →
 /-- Unapplied definitional characterization of `SolvesDetLinearKdVOn`. -/
 theorem solvesDetLinearKdVOn_def :
     SolvesDetLinearKdVOn = fun t₀ T δ μ α γ U ↦
-      ContDiff ℝ 2 (Function.uncurry U) ∧
-      (∀ t : ℝ, ContDiff ℝ 3 (U t)) ∧
+      (∃ s : Set ℝ, IsOpen s ∧ Set.Icc t₀ T ⊆ s ∧
+        ContDiffOn ℝ 2 (Function.uncurry U) (s ×ˢ Set.univ)) ∧
+      (∀ t ∈ Set.Icc t₀ T, ContDiff ℝ 3 (U t)) ∧
       ∀ t ∈ Set.Icc t₀ T, ∀ x : ℝ,
         deriv (fun s ↦ U s x) t =
           δ t * deriv (fun y ↦ deriv (fun z ↦ deriv (U t) z) y) x +
@@ -309,8 +398,9 @@ theorem solvesDetLinearKdVOn_def :
 @[simp]
 theorem solvesDetLinearKdVOn_iff (t₀ T : ℝ) (δ μ α γ : ℝ → ℝ) (U : ℝ → ℝ → ℝ) :
     SolvesDetLinearKdVOn t₀ T δ μ α γ U ↔
-      ContDiff ℝ 2 (Function.uncurry U) ∧
-      (∀ t : ℝ, ContDiff ℝ 3 (U t)) ∧
+      (∃ s : Set ℝ, IsOpen s ∧ Set.Icc t₀ T ⊆ s ∧
+        ContDiffOn ℝ 2 (Function.uncurry U) (s ×ˢ Set.univ)) ∧
+      (∀ t ∈ Set.Icc t₀ T, ContDiff ℝ 3 (U t)) ∧
       ∀ t ∈ Set.Icc t₀ T, ∀ x : ℝ,
         deriv (fun s ↦ U s x) t =
           δ t * deriv (fun y ↦ deriv (fun z ↦ deriv (U t) z) y) x +
@@ -319,15 +409,38 @@ theorem solvesDetLinearKdVOn_iff (t₀ T : ℝ) (δ μ α γ : ℝ → ℝ) (U :
           γ t * U t x :=
   Iff.rfl
 
-/-- Joint `C²` space-time regularity extracted from `SolvesDetLinearKdVOn`. -/
+/-- Joint `C²` space-time regularity on `[t₀, T] × ℝ` extracted from `SolvesDetLinearKdVOn`. -/
 theorem SolvesDetLinearKdVOn.contDiff_uncurry {t₀ T : ℝ} {δ μ α γ : ℝ → ℝ} {U : ℝ → ℝ → ℝ}
-    (h : SolvesDetLinearKdVOn t₀ T δ μ α γ U) : ContDiff ℝ 2 (Function.uncurry U) :=
+    (h : SolvesDetLinearKdVOn t₀ T δ μ α γ U) :
+    ContDiffOn ℝ 2 (Function.uncurry U) (Set.Icc t₀ T ×ˢ Set.univ) :=
+  let ⟨_, _, hs_sub, hU⟩ := h.1
+  hU.mono (Set.prod_mono_left hs_sub)
+
+/-- Joint `C²` space-time regularity on an open neighborhood of `[t₀, T] × ℝ` extracted from
+`SolvesDetLinearKdVOn`. -/
+theorem SolvesDetLinearKdVOn.contDiffOn_uncurry {t₀ T : ℝ} {δ μ α γ : ℝ → ℝ} {U : ℝ → ℝ → ℝ}
+    (h : SolvesDetLinearKdVOn t₀ T δ μ α γ U) :
+    ∃ s : Set ℝ, IsOpen s ∧ Set.Icc t₀ T ⊆ s ∧
+      ContDiffOn ℝ 2 (Function.uncurry U) (s ×ˢ Set.univ) :=
   h.1
 
-/-- Spatial `C³` regularity at time `t` extracted from `SolvesDetLinearKdVOn`. -/
+/-- Global `C²` space-time cutoff extension agreeing with `U` and its time derivative on
+`[t₀, T] × ℝ`, extracted from `SolvesDetLinearKdVOn`. -/
+theorem SolvesDetLinearKdVOn.exists_contDiff_extension {t₀ T : ℝ} {δ μ α γ : ℝ → ℝ}
+    {U : ℝ → ℝ → ℝ} (h : SolvesDetLinearKdVOn t₀ T δ μ α γ U) :
+    ∃ U_ext : ℝ → ℝ → ℝ,
+      ContDiff ℝ 2 (Function.uncurry U_ext) ∧
+      (∀ t ∈ Set.Icc t₀ T, ∀ x : ℝ, U_ext t x = U t x) ∧
+      (∀ t ∈ Set.Icc t₀ T, ∀ x : ℝ,
+        deriv (fun r ↦ U_ext r x) t = deriv (fun r ↦ U r x) t) := by
+  obtain ⟨s, hs_open, hs_sub, hU⟩ := h.1
+  exact exists_contDiff_extension_Icc hs_open hs_sub hU
+
+/-- Spatial `C³` regularity at time `t ∈ [t₀, T]` extracted from `SolvesDetLinearKdVOn`. -/
 theorem SolvesDetLinearKdVOn.contDiff_space {t₀ T : ℝ} {δ μ α γ : ℝ → ℝ} {U : ℝ → ℝ → ℝ}
-    (h : SolvesDetLinearKdVOn t₀ T δ μ α γ U) (t : ℝ) : ContDiff ℝ 3 (U t) :=
-  h.2.1 t
+    (h : SolvesDetLinearKdVOn t₀ T δ μ α γ U) {t : ℝ} (ht : t ∈ Set.Icc t₀ T) :
+    ContDiff ℝ 3 (U t) :=
+  h.2.1 t ht
 
 /-- Pointwise linear KdV PDE identity on `[t₀, T]` extracted from `SolvesDetLinearKdVOn`. -/
 theorem SolvesDetLinearKdVOn.pde {t₀ T : ℝ} {δ μ α γ : ℝ → ℝ} {U : ℝ → ℝ → ℝ}
@@ -343,7 +456,8 @@ theorem SolvesDetLinearKdVOn.pde {t₀ T : ℝ} {δ μ α γ : ℝ → ℝ} {U :
 theorem SolvesDetLinearKdV.solvesDetLinearKdVOn {δ μ α γ : ℝ → ℝ} {U : ℝ → ℝ → ℝ}
     (h : SolvesDetLinearKdV δ μ α γ U) (t₀ T : ℝ) :
     SolvesDetLinearKdVOn t₀ T δ μ α γ U :=
-  ⟨h.1, h.2.1, fun t _ x ↦ h.2.2 t x⟩
+  ⟨⟨Set.univ, isOpen_univ, Set.subset_univ _, h.1.contDiffOn⟩,
+    fun t _ ↦ h.2.1 t, fun t _ x ↦ h.2.2 t x⟩
 
 /-- Equivalence between `SolvesDetLinearKdV` and `SolvesDetKdVBurgers` with vanishing Burgers
 coefficient `β = 0`. -/
@@ -452,6 +566,7 @@ private lemma hasDerivAt_const_add_mul (b a x : ℝ) :
 /-! ### 3. Hyperbolic secant/tangent calculus and KdV–Burgers traveling waves -/
 
 /-- Real hyperbolic secant `sech x = (cosh x)⁻¹`. -/
+@[nolint defsWithUnderscore]
 def sech (x : ℝ) : ℝ :=
   (Real.cosh x)⁻¹
 
@@ -519,6 +634,7 @@ theorem contDiff_sech {n : WithTop ℕ∞} : ContDiff ℝ n sech := by
 
 /-- Constant-coefficient KdV–Burgers traveling-wave profile solving
 `∂_t U = δ ∂_{xxx} U + μ ∂_{xx} U + β U ∂_x U`. -/
+@[nolint defsWithUnderscore]
 def kdvBurgersTravelingWave (δ μ β t x : ℝ) : ℝ :=
   (3 * μ ^ 2 / (25 * β * δ)) * sech (μ / (10 * δ) * x + 6 * μ ^ 3 / (250 * δ ^ 2) * t) ^ 2 +
     (6 * μ ^ 2 / (25 * β * δ)) * Real.tanh (μ / (10 * δ) * x + 6 * μ ^ 3 / (250 * δ ^ 2) * t) +
@@ -547,6 +663,7 @@ theorem kdvBurgersTravelingWave_apply (δ μ β t x : ℝ) :
 
 /-- Constant-coefficient KdV–Burgers traveling-wave profile with opposite dispersion/advection
 signs, solving `∂_t U = -δ ∂_{xxx} U + μ ∂_{xx} U - β U ∂_x U`. -/
+@[nolint defsWithUnderscore]
 def kdvBurgersPaperWave (δ μ β t x : ℝ) : ℝ :=
   (3 * μ ^ 2 / (25 * β * δ)) * sech (μ / (10 * δ) * x - 6 * μ ^ 3 / (250 * δ ^ 2) * t) ^ 2 -
     (6 * μ ^ 2 / (25 * β * δ)) * Real.tanh (μ / (10 * δ) * x - 6 * μ ^ 3 / (250 * δ ^ 2) * t) +
@@ -900,6 +1017,7 @@ theorem solvesDetKdVBurgers_example1_repaired :
 /-- Exact traveling-front profile `V(t, x) = 2 / (1 + exp(-1 - x - exp(t)))` for the
 exponentially weighted variable-coefficient Burgers equation
 `∂_t V = exp(t) ∂_{xx} V + exp(t) V ∂_x V`. -/
+@[nolint defsWithUnderscore]
 def expBurgersWave (t x : ℝ) : ℝ :=
   2 / (1 + Real.exp (-1 - x - Real.exp t))
 
@@ -1033,6 +1151,7 @@ theorem expBurgersWave_solvesDetKdVBurgers :
 /-- Exact dispersive traveling-wave profile
 `v(t, x) = exp((γ - μ k²) t) cos(k x + (α k - δ k³) t)` for the constant-coefficient linear KdV
 equation `∂_t v = δ ∂_{xxx} v + μ ∂_{xx} v + α ∂_x v + γ v`. -/
+@[nolint defsWithUnderscore]
 def linearKdVDispWave (δ μ α γ k t x : ℝ) : ℝ :=
   Real.exp ((γ - μ * k ^ 2) * t) * Real.cos (k * x + (α * k - δ * k ^ 3) * t)
 

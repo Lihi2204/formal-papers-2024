@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sara Checcoli, Arno Fehm, "On Widmer’s
-   criteria for the Northcott property", arXiv:2401.03730, https://arxiv.org/abs/2401.03730,
+   criteria for the Northcott property", arXiv:2401.03730v2, https://arxiv.org/abs/2401.03730v2,
    DOI: https://doi.org/10.1090/proc/16926. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ import TauCeti.NumberTheory.Height.FiniteOrder
 # Pseudo-Algebraically Closed Fields with the Northcott Property
 
 This module formalizes Section 4 ("PAC fields with the Northcott property revisited") of Sara
-Checcoli and Arno Fehm, *On Widmer's criteria for the Northcott property*, `arXiv:2401.03730`
+Checcoli and Arno Fehm, *On Widmer's criteria for the Northcott property*, `arXiv:2401.03730v2`
 (Proceedings of the American Mathematical Society).
 
 ## Main declarations
@@ -52,7 +52,7 @@ Checcoli and Arno Fehm, *On Widmer's criteria for the Northcott property*, `arXi
 - `main.tex`, Section 4:
   - Section 1 definition (`main.tex:73–76`): `northcott_absLogHeight₁_iff_forall_pos_lt_finite`,
     `northcott_absLogHeight₁_of_numberField`.
-  - Lemma 7 (`\label{lem:lindisj}`, `main.tex:340–355`):
+  - Lemma 7 (`main.tex:340–355`):
     `eventually_lt_absLogHeight₁_of_pairwise_linearDisjoint`,
     `tendsto_sInf_absLogHeight₁_atTop`, `liminf_iInf_absLogHeight₁_eq_top`,
     `liminf_sInf_absLogHeight₁_eq_top`.

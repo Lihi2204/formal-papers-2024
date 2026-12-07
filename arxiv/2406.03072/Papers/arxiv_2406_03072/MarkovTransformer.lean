@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ashok Vardhan Makkuva, Marco Bondaschi,
    Chanakya Ekbote, Adway Girish, Alliot Nagle, Hyeji Kim, Michael Gastpar, "Local to Global:
-   Learning Dynamics and Effect of Initialization for Transformers", arXiv:2406.03072 (v1),
-   https://arxiv.org/abs/2406.03072v1. Original paper copyright (c) 2024 the author(s), licensed
+   Learning Dynamics and Effect of Initialization for Transformers", arXiv:2406.03072 (v2),
+   https://arxiv.org/abs/2406.03072v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -49,9 +49,9 @@ cross-entropy next-token prediction loss.
 
 ## Source correspondence
 
-- `arXiv:2406.03072v1`, `background.tex`: stationary binary Markov chain
+- `arXiv:2406.03072v2`, `background.tex`: stationary binary Markov chain
   `(π(p, q), P(p, q))`, entropy rate `H(x_{n+1} | x_n)`, and marginal entropy `H(π)`.
-- `arXiv:2406.03072v1`, `till_canonical.tex` (`\label{thm:globalmin_tie}`, Eqs. 8-12):
+- `arXiv:2406.03072v2`, `till_canonical.tex` (`\label{thm:globalmin_tie}`, Eqs. 8-12):
   single-layer weight-tied transformer forward pass,
   population cross-entropy loss, global minimum theorem, and bad local minimum theorem for
   `p + q > 1`.

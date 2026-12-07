@@ -3,12 +3,12 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sabia Asghar, Qiyao Peng, Etelvina
    Javierre, Fred J. Vermolen, "Convergence of the Immersed Interface Method in Linear
-   Elasticity", arXiv:2410.10436, https://arxiv.org/abs/2410.10436, DOI:
-   https://doi.org/10.1007/s44007-026-00211-2. Original paper copyright (c) 2026 the author(s),
-   licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
-   warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
-   mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
-   original authors is implied. See README.md.
+   Elasticity", arXiv:2410.10436v2, https://arxiv.org/abs/2410.10436, DOI:
+   https://doi.org/10.1007/s44007-026-00211-2. Original paper copyright (c) 2024-2026 the
+   author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
+   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
+   endorsement by the original authors is implied. See README.md.
 -/
 
 public import PaperLib.Analysis.EllipticBoundarySystems.BoundaryTrace
@@ -53,10 +53,9 @@ domains (`sn-article.tex`, Section 3 and Appendix).
 ## Source correspondence
 
 Cites `sn-article.tex`:
-* `\label{sec:3}`, `(WF_{v_p})` (lines 274--286) — `IsWeakAuxElasticSolution`,
+* Section 3, `(WF_{v_p})` (lines 274--286) — `IsWeakAuxElasticSolution`,
   `frobenius_hookeStressENu_pointwiseStrain`.
-* `\label{lemma: uniqueness of v_p}` / `\label{existence}` (lines 288--291) and
-  `\label{Appendix}` (lines 680--710) — `uniqueness_weakAuxElasticSolution`,
+* Lemma 1 (lines 288--291) and Appendix (lines 680--710) — `uniqueness_weakAuxElasticSolution`,
   `existsUnique_weakAuxElasticSolution_of_lift`,
   `lemma1_existsUnique_weakAuxElasticSolution_of_lift`, `cutoffExtensionH1Vec`,
   `exists_rightInverseLift_of_contDiffOn`,
@@ -218,9 +217,9 @@ private lemma eq_zero_of_dirichletElasticBilin_eq_zero {d : ℕ}
     exact not_lt_of_ge hle (mul_pos (mul_pos hα hw_pos) hw_pos)
   exact norm_le_zero_iff.mp hw_norm_zero.le
 
-/-- **Lemma 1 (Uniqueness, `\label{lemma: uniqueness of v_p}`)**: for `1 ≤ d ≤ 3`, `E > 0`, and
-`-1 < ν < 1 / 2` on a bounded Lipschitz domain `Ω ⊆ ℝ^d`, at most one weak auxiliary displacement
-`v ∈ H¹(Ω; ℝ^d)` satisfies `(WF_{v_p})` for a given boundary trace `g`. -/
+/-- **Lemma 1 (Uniqueness)**: for `1 ≤ d ≤ 3`, `E > 0`, and `-1 < ν < 1 / 2` on a bounded
+Lipschitz domain `Ω ⊆ ℝ^d`, at most one weak auxiliary displacement `v ∈ H¹(Ω; ℝ^d)` satisfies
+`(WF_{v_p})` for a given boundary trace `g`. -/
 theorem uniqueness_weakAuxElasticSolution {d : ℕ} (hd1 : 1 ≤ d) (hd3 : d ≤ 3)
     {Ω : TopologicalSpace.Opens (EuclideanSpace ℝ (Fin d))}
     (hΩ : MeasureTheory.IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin d))))
@@ -320,11 +319,10 @@ private lemma opNorm_elasticRhs_le {d : ℕ}
         congrArg (fun r ↦ (2 * |μ| + |lam| * (d : ℝ)) * ‖vP‖ * r)
           (norm_sobolevH10VecInclL_w1p0 (d := d) (Ω := Ω) φ)
 
-/-- **Lemma 1 (Existence, uniqueness, and lift stability, `\label{lemma: uniqueness of v_p}`)**:
-for `1 ≤ d ≤ 3`, `E > 0`, and `-1 < ν < 1 / 2` on a bounded Lipschitz domain `Ω ⊆ ℝ^d`, there
-exists `C_stab > 0` depending only on `(Ω, E, ν)` such that for every boundary lift
-`vP ∈ H¹(Ω; ℝ^d)`, there exists a unique weak solution `v ∈ H¹(Ω; ℝ^d)` with trace `γ(vP)` and
-`‖v‖ ≤ C_stab * ‖vP‖`. -/
+/-- **Lemma 1 (Existence, uniqueness, and lift stability)**: for `1 ≤ d ≤ 3`, `E > 0`, and
+`-1 < ν < 1 / 2` on a bounded Lipschitz domain `Ω ⊆ ℝ^d`, there exists `C_stab > 0` depending
+only on `(Ω, E, ν)` such that for every boundary lift `vP ∈ H¹(Ω; ℝ^d)`, there exists a unique
+weak solution `v ∈ H¹(Ω; ℝ^d)` with trace `γ(vP)` and `‖v‖ ≤ C_stab * ‖vP‖`. -/
 theorem existsUnique_weakAuxElasticSolution_of_lift {d : ℕ} (hd1 : 1 ≤ d) (hd3 : d ≤ 3)
     {Ω : TopologicalSpace.Opens (EuclideanSpace ℝ (Fin d))}
     (hΩ : MeasureTheory.IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin d))))
@@ -379,8 +377,7 @@ theorem existsUnique_weakAuxElasticSolution_of_lift {d : ℕ} (hd1 : 1 ≤ d) (h
     hw hv_sol⟩, fun w hw ↦ ?_⟩
   rwa [uniqueness_weakAuxElasticSolution hd1 hd3 hΩ hE hν_low hν_high hw hv_sol]
 
-/-- General Hilbert-space well-posedness and stability of `(WF_{v_p})`
-(`\label{lemma: uniqueness of v_p}`), synonymous with
+/-- General Hilbert-space well-posedness and stability of `(WF_{v_p})` (Lemma 1), synonymous with
 `existsUnique_weakAuxElasticSolution_of_lift`. -/
 theorem lemma1_existsUnique_weakAuxElasticSolution_of_lift {d : ℕ} (hd1 : 1 ≤ d) (hd3 : d ≤ 3)
     {Ω : TopologicalSpace.Opens (EuclideanSpace ℝ (Fin d))}
@@ -755,12 +752,12 @@ theorem exists_rightInverseLift_of_contDiffOn {d : ℕ}
           (hcut_bound hB hψ hψB) (mul_nonneg hCri.le (by linarith [norm_nonneg trOp]))
       _ = C_lift * B := by dsimp only [C_lift]; ring
 
-/-- **Lemma 1 for smooth `C¹` boundary traces (`\label{lemma: uniqueness of v_p}`)**: on a
-bounded Lipschitz domain `Ω ⊆ ℝ^d` (`1 ≤ d ≤ 3`) with `E > 0` and `-1 < ν < 1 / 2`, there exists
-`C_sol > 0` (independent of `ψ` and `B`) such that for every `ψ` that is `C¹` on an open
-neighborhood `V` of `K₀` (`∂Ω ⊆ interior K₀`) with `‖ψ x‖ ≤ B` and `‖Dψ(x)‖ ≤ B` on `K₀`, there
-exists a unique weak auxiliary displacement `v ∈ H¹(Ω; ℝ^d)` solving `(WF_{v_p})` with boundary
-trace `-ψ|_{∂Ω}` (matching `-cutoffExtensionH1Vec`), and `‖v‖ ≤ C_sol * B`. -/
+/-- **Lemma 1 for smooth `C¹` boundary traces**: on a bounded Lipschitz domain `Ω ⊆ ℝ^d`
+(`1 ≤ d ≤ 3`) with `E > 0` and `-1 < ν < 1 / 2`, there exists `C_sol > 0` (independent of `ψ` and
+`B`) such that for every `ψ` that is `C¹` on an open neighborhood `V` of `K₀`
+(`∂Ω ⊆ interior K₀`) with `‖ψ x‖ ≤ B` and `‖Dψ(x)‖ ≤ B` on `K₀`, there exists a unique weak
+auxiliary displacement `v ∈ H¹(Ω; ℝ^d)` solving `(WF_{v_p})` with boundary trace `-ψ|_{∂Ω}`
+(matching `-cutoffExtensionH1Vec`), and `‖v‖ ≤ C_sol * B`. -/
 theorem lemma1_existsUnique_weakAuxElasticSolution_of_contDiffOn {d : ℕ}
     (hd : 0 < d) (hd3 : d ≤ 3)
     {Ω : TopologicalSpace.Opens (EuclideanSpace ℝ (Fin d))}

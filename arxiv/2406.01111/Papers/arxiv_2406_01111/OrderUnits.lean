@@ -10,6 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2406_01111.OrderRegulatorBound
 public import Papers.arxiv_2406_01111.RegulatorBounds
 
 /-!
@@ -33,7 +34,7 @@ $K_n = \mathbb{Q}(\alpha^{(0)})$ (`main.tex:305–334`):
    $G_n = \langle -1, \eta_0^{(0)}, \dots, \eta_{d-2}^{(0)} \rangle$.
 -/
 
-@[expose] public section
+public section
 
 open Filter Module NumberField NumberField.InfinitePlace NumberField.Units
 open Polynomial TauCeti.GlobalNumberFields TauCeti.NumberField TauCeti.NumberField.Units
@@ -77,7 +78,7 @@ namespace SplitRecurrenceFamily
 variable {d : ℕ} (F : SplitRecurrenceFamily d)
 
 /-- The canonical generator $\alpha = \text{AdjoinRoot.root}(f_n(X, 1)) \in K_n$. -/
-noncomputable def alphaGen (n : ℕ) : F.FieldK n :=
+@[expose] noncomputable def alphaGen (n : ℕ) : F.FieldK n :=
   AdjoinRoot.root (F.polyQ n)
 
 theorem alphaGen_def (n : ℕ) :
@@ -117,7 +118,7 @@ noncomputable def alphaPrimElem {n : ℕ} (hn : F.rootThreshold ≤ n) :
   ⟨⟨F.alphaGen n, F.isIntegral_alphaGen n⟩, F.adjoin_alphaGen_eq_top n⟩
 
 /-- The order $\mathcal{O}_n = \mathbb{Z}[\alpha^{(0)}]$ of $K_n = \mathbb{Q}(\alpha^{(0)})$. -/
-noncomputable def orderAlpha {n : ℕ} (hn : F.rootThreshold ≤ n) :
+@[expose] noncomputable def orderAlpha {n : ℕ} (hn : F.rootThreshold ≤ n) :
     have : Fact (Irreducible (F.polyQ n)) := ⟨F.irreducible_polyQ hn⟩
     NumberFieldOrder (F.FieldK n) := by
   have : Fact (Irreducible (F.polyQ n)) := ⟨F.irreducible_polyQ hn⟩
@@ -521,8 +522,8 @@ noncomputable def etaUnit {n : ℕ} (hn : F.rootThreshold ≤ n) (j : Fin d) :
 
 /-- Every unit $\eta_j^{(0)}(n)$ lies in `orderUnitsSubgroup (F.orderAlpha hn)`. -/
 theorem etaUnit_mem_orderUnitsSubgroup {n : ℕ} (hn : F.rootThreshold ≤ n) (j : Fin d) :
-    have : Fact (Irreducible (F.polyQ n)) := ⟨F.irreducible_polyQ hn⟩
-    F.etaUnit hn j ∈ orderUnitsSubgroup (F.orderAlpha hn) := by
+    (have : Fact (Irreducible (F.polyQ n)) := ⟨F.irreducible_polyQ hn⟩
+    F.etaUnit hn j ∈ orderUnitsSubgroup (F.orderAlpha hn)) := by
   have : Fact (Irreducible (F.polyQ n)) := ⟨F.irreducible_polyQ hn⟩
   have hmem : ∀ k : Fin d, F.alphaGen n - (F.G k n : F.FieldK n) ∈
       (F.orderAlpha hn).toSubalgebra := by
@@ -540,7 +541,7 @@ theorem etaUnit_mem_orderUnitsSubgroup {n : ℕ} (hn : F.rootThreshold ≤ n) (j
 
 /-- Bijection between `Fin d` and the $d$ real infinite places of $K_n$ sending $i$ to the place
 induced by `F.realEmbeddingK hn i`. -/
-noncomputable def equivPlaceK {n : ℕ} (hn : F.rootThreshold ≤ n) :
+@[expose] noncomputable def equivPlaceK {n : ℕ} (hn : F.rootThreshold ≤ n) :
     have : Fact (Irreducible (F.polyQ n)) := ⟨F.irreducible_polyQ hn⟩
     Fin d ≃ InfinitePlace (F.FieldK n) := by
   have : Fact (Irreducible (F.polyQ n)) := ⟨F.irreducible_polyQ hn⟩

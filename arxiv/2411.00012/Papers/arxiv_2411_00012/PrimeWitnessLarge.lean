@@ -20,7 +20,7 @@ import Mathlib.Tactic.NormNum.Prime
 Formalization in Lean 4 under standard Lean axioms of the explicit prime-sum lower bound for
 $n \ge 28663$ and the resulting non-squareness of $P_n = \prod_{k=1}^n (k^2 + 1)$ for all
 $n \ge 28663$, bridging the asymptotic bound of Thang Pang Ern,
-*Finding Squares in a Product involving Squares*, `arXiv:2411.00012v1`
+*Finding Squares in a Product involving Squares*, `arXiv:2411.00012v2`
 (`main.tex`), to finite interval elimination.
 
 ## Main declarations

@@ -43,14 +43,23 @@ $B \neq 0$ and concrete non-vacuity witnesses. All results are proved under stan
 ## Source correspondence
 
 * `main.tex` (`arXiv:2410.20452v1`):
-  - `\label{theorem-2}`, `\label{Grant-eq}`:
+  - Theorem 2, Eq. (11):
     `Papers.arxiv_2410_20452.theorem_2_subleading_coeff_vanishing`,
     `Papers.arxiv_2410_20452.theorem_2_subleading_exponent`.
   - Remark 2: `Papers.arxiv_2410_20452.remark_2_subleading_profile_contDiffAt_one`.
 
 ## Formalization Notes
 
-None.
+- As in `LeadingExponent.lean`, the subleading remainder in Theorem 2 is rigorized via
+  `IsConormalPeriodicRem R μ` so that $K_\infty = -\mathcal{H}\partial_u$ acts soundly, and
+  `periodicDtN` is formally bridged to `babenkoDeepWaterCLM` in `DeepWaterBridge.lean`.
+- `main.tex` states Theorem 2 with arbitrary $B \in \mathbb{R}$; `theorem_2_nondegeneracy_sharpness`
+  shows that re-indexing with $B' = 0$ and $\mu' = 4 / 3$ satisfies all hypotheses while
+  `grantFn (4 / 3) ≠ 0`. We formalize both the unrestricted form
+  `theorem_2_subleading_coeff_vanishing` and the non-degenerate specialization
+  `theorem_2_subleading_exponent` under $B \neq 0$.
+- In `remark_2_subleading_profile_contDiffAt_one`, $C^1$ regularity of $\eta(u) + A|u|^{2/3}$ is
+  established on $(-\pi, \pi)$ and at $0$ directly from `IsConormalPeriodicRem R μ`.
 -/
 
 public section

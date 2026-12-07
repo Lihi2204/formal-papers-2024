@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kapil Goswami, Gagan Anekonda Veereshi,
    Peter Schmelcher, Rick Mukherjee, "Solving The Travelling Salesman Problem Using A Single
-   Qubit", arXiv:2407.17207, https://arxiv.org/abs/2407.17207, DOI:
+   Qubit", arXiv:2407.17207v1, https://arxiv.org/abs/2407.17207, DOI:
    https://doi.org/10.1088/2058-9565/ae1e9a. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -18,7 +18,7 @@ import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 # Bloch-Sphere Encoding, Pauli Rotations, and Quantum Time Functional
 
 Formalizes Section 2.3 (Steps I, II, III(a)) of *Solving The Travelling Salesman Problem Using A
-Single Qubit* (`arXiv:2407.17207`, `main.tex:144–212`), including verified formalization notes on
+Single Qubit* (`arXiv:2407.17207v1`, `main.tex:144–212`), including verified formalization notes on
 the literal phase factor in Eq. `eqn_psi` and the literal rotation angle in Eq. `U`.
 
 ## Main results

@@ -57,7 +57,7 @@ on $\mathbb{R}^n$ with $1 \le \sigma$ and $0 \le \sigma_1 < \sigma / 2 < \sigma_
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2409.04287v1`), Section 2.1
+Corresponds to `main.tex` (`arXiv:2409.04287v2`), Section 2.1
 (`Main.Eq.2`, `Main.Eq.2_Fourier`, `Linear_Asym`, `Linear_Asym_1`) and Section 3.1
 (`Main.Eq.1_Fourier`, `repre1`, `repre2`), formalized under standard Lean axioms.
 

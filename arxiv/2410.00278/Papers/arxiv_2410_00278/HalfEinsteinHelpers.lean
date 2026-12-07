@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Analytic, $L^4$/$L^2$ Product, and Itô Calculus Helpers for Half-Einstein Decomposition
 
 Supporting analytic, measure-theoretic, predictability, and multidimensional Itô-linearity helpers
-used in `HalfEinsteinMartingale` and `HalfEinsteinIBP` for Proposition 2.6 in `arXiv:2410.00278v1`
+used in `HalfEinsteinMartingale` and `HalfEinsteinIBP` for Proposition 2.6 in `arXiv:2410.00278v2`
 (*Neural network approaches for variance reduction in fluctuation formulas* by G. A. Pavliotis,
 R. Spacek, G. Stoltz, and U. Vaes):
 
@@ -31,7 +31,7 @@ R. Spacek, G. Stoltz, and U. Vaes):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2410.00278v1`), Section 2, proof of Proposition 2.6
+* `main.tex` (`arXiv:2410.00278v2`), Section 2, proof of Proposition 2.6
   (`\label{prop:var_standard_HE}`, lines 830–915 and 954–965).
 
 ## Formalization notes

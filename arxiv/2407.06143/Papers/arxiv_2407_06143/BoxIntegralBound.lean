@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adrian Göß, Robert Burlacu, Alexander
-   Martin, "Parabolic Approximation & Relaxation for MINLP", arXiv:2407.06143 (v1),
+   Martin, "Parabolic Approximation & Relaxation for MINLP", arXiv:2407.06143 (v2),
    https://arxiv.org/abs/2407.06143. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -49,7 +49,7 @@ nonpositive Lebesgue integral over `D'`, under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `arXiv:2407.06143v1`:
+Corresponds to `arXiv:2407.06143v2`:
 
 - `approximation.tex` (Lemma `le:g-upper-bound`, lines 185–195) and
   `appendix.tex` (§A.4 `subsec:proof-le-g-upper-bound`, lines 182–256).

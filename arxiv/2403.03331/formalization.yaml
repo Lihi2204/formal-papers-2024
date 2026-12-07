@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2403.03331"
     source_category: "arxiv"
     arxiv: "2403.03331"
-    arxiv_version: "v3"
+    arxiv_version: "v2"
     doi: "10.1007/s10107-025-02261-w"
 
 related_formalizations:

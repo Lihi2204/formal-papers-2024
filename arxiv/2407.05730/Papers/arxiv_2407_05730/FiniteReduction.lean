@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Jan van den Heuvel and Xinyi Xu, "Multi-Colouring of Kneser Graphs: Notes on Stahl's Conjecture",
-arXiv:2407.05730 (v1), https://arxiv.org/abs/2407.05730v1. Original paper copyright (c) 2024 the
+arXiv:2407.05730 (v2), https://arxiv.org/abs/2407.05730v2. Original paper copyright (c) 2024 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the finite-reduction theorem and threshold estimates for Stahl's conjecture
 on multi-colorings of Kneser graphs `SimpleGraph.kneserGraph (Fin n) k` from Jan van den Heuvel and
-Xinyi Xu, *Multi-Colouring of Kneser Graphs: Notes on Stahl's Conjecture* (`arXiv:2407.05730v1`),
+Xinyi Xu, *Multi-Colouring of Kneser Graphs: Notes on Stahl's Conjecture* (`arXiv:2407.05730v2`),
 under standard Lean axioms:
 
 1. **Hilton–Milner bound and explicit threshold functions**: the Hilton–Milner bound
@@ -79,7 +79,7 @@ All declarations below live in `namespace Papers.arxiv_2407_05730`:
 
 ## Source correspondence
 
-Corresponds to `arXiv:2407.05730v1` (`intro.tex` lines 99–127 and `proof3.tex` lines 1–223):
+Corresponds to `arXiv:2407.05730v2` (`intro.tex` lines 99–127 and `proof3.tex` lines 1–223):
 - Definitions of `α*`, `n₀(k)`, `q₀(n, k)` (`proof3.tex:55,78,106`): `kneserHiltonMilnerBound`,
   `stahlN0`, `stahlQ0Rat`, `stahlQ0`, `one_le_stahlQ0`, `coe_stahlQ0_eq_floor`.
 - Lemma 3.3 (`proof3.tex:5–7,57–101`): `add_le_multiChromaticNumber_kneserGraph_of_stahlQ0_lt`,
@@ -102,7 +102,7 @@ Corresponds to `arXiv:2407.05730v1` (`intro.tex` lines 99–127 and `proof3.tex`
 - Corollary 3.7 (`proof3.tex:220–222`): `multiChromaticNumber_kneserGraph_le_pred_propagate`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Finset
 open SimpleGraph
@@ -116,6 +116,7 @@ section ThresholdDefs
 /-- The Hilton–Milner upper bound `(n - 1).choose (k - 1) - (n - k - 1).choose (k - 1) + 1` on the
 cardinality of a non-star independent set in `kneserGraph (Fin n) k` for `1 ≤ k` and
 `2 * k + 1 ≤ n`. -/
+@[expose]
 def kneserHiltonMilnerBound (n k : ℕ) : ℕ :=
   (n - 1).choose (k - 1) - (n - k - 1).choose (k - 1) + 1
 
@@ -125,6 +126,7 @@ theorem kneserHiltonMilnerBound_def (n k : ℕ) :
 
 /-- Explicit cubic ground-set threshold `k ^ 3 - k ^ 2 + 2 * k - 2` above which Kneser
 multi-chromatic numbers step upward by at least `q` as `n` increases by `1`. -/
+@[expose]
 def stahlN0 (k : ℕ) : ℕ := k ^ 3 - k ^ 2 + 2 * k - 2
 
 /-- Definitional unfolding of `stahlN0`. -/
@@ -142,6 +144,7 @@ theorem two_mul_add_two_le_stahlN0 {k : ℕ} (hk : 2 ≤ k) : 2 * k + 2 ≤ stah
   rw [stahlN0_def]; omega
 
 /-- Unrounded rational expression underlying the multiplicity threshold `stahlQ0`. -/
+@[expose]
 def stahlQ0Rat (n k : ℕ) : ℚ :=
   ((k - 1 : ℕ) * (n - 2 * k + 1 : ℕ) : ℚ) / (n - k : ℕ) +
     ((k - 1 : ℕ) * (n - 2 * k : ℕ) * (n - 1 : ℕ) *
@@ -158,6 +161,7 @@ theorem stahlQ0Rat_def (n k : ℕ) :
 
 /-- Explicit multiplicity threshold `⌊stahlQ0Rat n k⌋` for `2 ≤ k` and `2 * k + 1 ≤ n` (defaulting
 to `1` outside that domain). -/
+@[expose]
 def stahlQ0 (n k : ℕ) : ℕ :=
   if 2 ≤ k ∧ 2 * k + 1 ≤ n then (⌊stahlQ0Rat n k⌋).toNat else 1
 

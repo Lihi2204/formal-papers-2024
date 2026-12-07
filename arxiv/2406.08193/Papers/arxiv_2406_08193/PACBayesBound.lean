@@ -70,7 +70,10 @@ theorem hasSubgaussianMGF_genError_sampleMeasure (μ : Measure Z) [IsProbability
     ext; push_cast; rw [sub_sub_cancel, norm_one]; norm_num
   have hsubG_one : HasSubgaussianMGF g (1 / 4 : ℝ≥0) μ := by
     rw [← hlen]; exact hasSubgaussianMGF_of_mem_Icc_of_integral_eq_zero hg_meas.aemeasurable
-      (ae_of_all μ fun z ↦ ⟨by linarith [(hℓ z w).2], by linarith [(hℓ z w).1]⟩) hg_int
+      (ae_of_all μ fun z ↦
+        ⟨by linarith [(isUnitBoundedLoss_iff.mp hℓ z w).2],
+          by linarith [(isUnitBoundedLoss_iff.mp hℓ z w).1]⟩)
+      hg_int
   have hsubG_coord : ∀ i ∈ (Finset.univ : Finset (Fin n)),
       HasSubgaussianMGF (fun s : Fin n → Z ↦ g (s i)) (1 / 4 : ℝ≥0) (sampleMeasure μ n) :=
     fun i _ ↦ by
@@ -192,6 +195,7 @@ theorem measurable_genErr (μ : Measure Z) [IsProbabilityMeasure μ] {n : ℕ} {
     rw [lipschitzWith_iff_dist_le_mul]; intro w w'
     simpa [Real.dist_eq, dist_eq_norm, Real.coe_toNNReal L hL_nn] using
       hL.abs_populationRisk_sub_le (hint w) (hint w')
+  simp_rw [genError_def]
   refine (hlip.continuous.measurable.comp measurable_snd).sub ?_
   simp_rw [empiricalRisk_def]; exact Measurable.const_mul (Finset.measurable_sum Finset.univ fun i
     _ ↦ hℓ_meas.comp (((measurable_pi_apply i).comp measurable_fst).prodMk measurable_snd)) _
@@ -312,8 +316,7 @@ omit [MeasurableSpace Z] [NormedAddCommGroup W] [OpensMeasurableSpace W] in
 theorem sq_mrcExpectation_le {N : ℕ} (P : Kernel W W) (Q : Measure W) (w : W) (c : Fin N → W)
     (f : Fin N → ℝ) :
     mrcExpectation P Q w c f ^ 2 ≤ mrcExpectation P Q w c (fun k ↦ f k ^ 2) := by
-  change ((∑ i : Fin N, f i * rnDensity P Q w (c i)) / ∑ i : Fin N, rnDensity P Q w (c i)) ^ 2 ≤
-    (∑ i : Fin N, f i ^ 2 * rnDensity P Q w (c i)) / ∑ i : Fin N, rnDensity P Q w (c i)
+  rw [mrcExpectation_def, mrcExpectation_def]
   by_cases hsum : ∑ i : Fin N, rnDensity P Q w (c i) = 0
   · simp [hsum]
   · have hsum_pos : 0 < ∑ i : Fin N, rnDensity P Q w (c i) :=
@@ -342,8 +345,8 @@ theorem mrcExpectation_le_log_card_add_log_avg_exp {M : ℕ} (hM : 1 ≤ M) (P :
     rw [← Real.log_mul hM_pos.ne' (mul_pos (inv_pos.mpr hM_pos) (hM_pos.trans_le hsum_ge)).ne',
       mul_inv_cancel_left₀ hM_pos.ne']]
   by_cases hρ : ∑ i : Fin M, rnDensity P Q w (c i) = 0
-  · change (∑ i : Fin M, g i * rnDensity P Q w (c i)) / ∑ i : Fin M, rnDensity P Q w (c i) ≤ _
-    rw [hρ, div_zero]; exact Real.log_nonneg ((Nat.one_le_cast.mpr hM).trans hsum_ge)
+  · rw [mrcExpectation_def, hρ, div_zero]
+    exact Real.log_nonneg ((Nat.one_le_cast.mpr hM).trans hsum_ge)
   · refine (mrcExpectation_mono P Q w c fun k ↦ ?_).trans_eq (mrcExpectation_const P Q w c _ hρ)
     rw [← Real.log_exp (g k)]
     exact Real.log_le_log (Real.exp_pos _)
@@ -377,12 +380,12 @@ theorem isPermEquivariantPrecision_pointwise (q : W → W → W) :
 /-- `noPrecision` is permutation-equivariant. -/
 theorem isPermEquivariantPrecision_noPrecision [NormedAddCommGroup W] :
     IsPermEquivariantPrecision (fun _ ↦ (noPrecision : W → (Fin _ → W) → Fin _ → W)) :=
-  fun _ _ _ _ _ ↦ rfl
+  fun _ _ _ _ _ ↦ by simp
 
 /-- `fullPrecision` is permutation-equivariant. -/
 theorem isPermEquivariantPrecision_fullPrecision [NormedAddCommGroup W] :
     IsPermEquivariantPrecision (fun _ ↦ (fullPrecision : W → (Fin _ → W) → Fin _ → W)) :=
-  fun _ _ _ _ _ ↦ rfl
+  fun _ _ _ _ _ ↦ by simp
 
 variable [MeasurableSpace W]
 
@@ -443,7 +446,7 @@ theorem mrcExpectation_le_orcExpectation_of_nonneg {N : ℕ} [NeZero N] (P : Ker
     (Q : Measure W) (w : W) (c : Fin N → W) {f : Fin N → ℝ} (hf : ∀ k, 0 ≤ f k) :
     mrcExpectation P Q w c f ≤ orcExpectation P Q w c f := by
   rw [orcExpectation_def]; split_ifs with hρ
-  · change (∑ i : Fin N, f i * rnDensity P Q w (c i)) / ∑ i : Fin N, rnDensity P Q w (c i) ≤ f 0
+  · rw [mrcExpectation_def]
     simp [hρ, hf 0]
   · exact le_rfl
 

@@ -1,5 +1,7 @@
 # Forbidden subgraphs generating a finite set of graphs with minimum degree three and large girth
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Yoshimi Egawa and Michitaka Furuya,
 *Forbidden subgraphs generating a finite set of graphs with minimum degree three and large girth*,
 `arXiv:2404.10996v1` (`2024-04-16`), built on `SimpleGraph` and related graph carriers from

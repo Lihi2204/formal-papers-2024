@@ -53,7 +53,7 @@ for `ComputeGradient`, `ComputeBatchAnySampling`, and `ComputeBatchDifferenceAny
 
 ## Source correspondence
 
-From `neurips_2024.tex` (`arXiv:2405.15545v1`):
+From `neurips_2024.tex` (`arXiv:2405.15545v2`):
 * `\label{algorithm:ga_asynch_main_diff}`, `\label{thm:batch}`: `computeBatchDiffOut`,
   `computeBatchDiff_finishTime_le`, `computeBatchOut`, `computeBatch_finishTime_le`.
 * `\label{algorithm:ga_asynch_main_new}`,

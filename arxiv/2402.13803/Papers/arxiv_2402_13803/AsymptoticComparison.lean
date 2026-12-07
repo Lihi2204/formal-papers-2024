@@ -23,7 +23,7 @@ import Mathlib.Analysis.Asymptotics.Theta
 Formalization of the consecutive `(0, 1) → (0, 2)` subsequence bridge and the general asymptotic
 comparison estimates for inter-collision times, excess separations, and normal relative velocities
 from Section 3.3 of Théophile Dolmaire and Juan J. L.
-Velázquez, *Collapse of inelastic hard spheres in dimension $d \geq 2$* (`arXiv:2402.13803v1`),
+Velázquez, *Collapse of inelastic hard spheres in dimension $d \geq 2$* (`arXiv:2402.13803v2`),
 proved under standard Lean axioms. Angular/tangential comparison and second-order remainders are
 formalized in `Papers/arxiv_2402_13803/AsymptoticComparisonVel.lean`, and the non-vanishing and
 Zhou–Kadanoff regimes in `Papers/arxiv_2402_13803/AsymptoticRegimes.lean`.

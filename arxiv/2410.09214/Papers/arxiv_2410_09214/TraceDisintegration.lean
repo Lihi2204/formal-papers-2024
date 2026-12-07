@@ -30,15 +30,13 @@ Lean axioms.
 
 ## Main declarations & source correspondence
 
-- Lines 1591–1743 (`\label{thm:reconstruct_normaltrace}`, `\label{eq:disint_equality}`,
-  `\label{eq:tau_weak_1}`, `\label{eq:almost_tausing}`):
+- Lines 1591–1743:
   `realSingularMeasurePart_anzellottiPairingFrontierDist_eq_zero`,
   `absolutelyContinuous_tau_anzellottiPairingFrontierDist`,
   `variation_anzellottiPairingFrontierDist_levelSet_eq_zero`,
   `integrableOn_integral_parallelTraceMeasure`, `integral_Ioi_parallelTraceMeasure_eq`,
   `integrableOn_normalTraceW1Infty_parallelSet`, and `integral_Ioi_normalTraceW1Infty_parallelSet`.
-- Lines 1753–1797 (`\label{thm:averaged_trace}`, `\label{eq:normaltrace_averaged_limit}`,
-  `\label{eq:diff_disint_prelimit}`): `setIntegral_collar_anzellottiPairingFrontierDist_eq`,
+- Lines 1753–1797: `setIntegral_collar_anzellottiPairingFrontierDist_eq`,
   `tendsto_averaged_collar_anzellottiPairingFrontierDist`, `collarPairingMeasure`,
   `tendsto_integral_collarPairingMeasure_c1`,
   `existsUnique_hasNormalTraceMeasure_of_collarLimInf_lt_top`,
@@ -100,8 +98,8 @@ private lemma polarDecomposition_ae (ν : SignM n) :
 
 end Helpers
 
-/-! ### 3. Absolute continuity of `τ` and coarea reconstruction (Theorem 4.1,
-`\label{thm:reconstruct_normaltrace}`) -/
+/-! ### 3. Absolute continuity of `τ` and coarea reconstruction (Theorem 4.1
+) -/
 
 section CoareaReconstruction
 variable {n : ℕ}
@@ -387,7 +385,7 @@ private lemma ae_slice_integral_c1_eq_zero_of_weak_deriv (Ω : Opens (Euc (Fin n
   rw [h2, h1, add_zero] at hsum
   exact ((lintegral_eq_zero_iff hfg_meas.eNorm).mp hsum.symm).mono fun _ ht ↦ eNorm_eq_zero.mp ht
 
-/-- **Theorem 4.1(a) (`\label{thm:reconstruct_normaltrace}`, `main.tex` lines 1615 & 1646–1732)**:
+/-- **Theorem 4.1(a) (`main.tex` lines 1615 & 1646–1732)**:
 for any $\mathbf{F} \in \mathcal{DM}^{\mathrm{ext}}(\Omega)$, open $U \Subset \Omega$, and level-set
 disintegration $(\tau, \mu_t)$ of `anzellottiPairingFrontierDist Ω F U`, the singular part
 `realSingularMeasurePart volume τ` vanishes identically. -/
@@ -533,7 +531,7 @@ theorem integrableOn_integral_parallelTraceMeasure (Ω : Opens (Euc (Fin n))) {F
       (isConcentratedOn_iff.mp (hdis.concentrated_levelSet ht))).mono
       fun x hx ↦ indicator_of_mem (not_not.mp hx).1 φ)
 
-/-- **Theorem 4.1(c) (`\label{thm:reconstruct_normaltrace}`, bounded Borel coarea reconstruction,
+/-- **Theorem 4.1(c) (bounded Borel coarea reconstruction,
 `main.tex` lines 1599–1600)**: for any Borel function `φ` bounded on `U`,
 $\int_0^\infty (\int_{\partial U^t} \varphi\,\mathrm{d}(\mathbf{F} \cdot \nu)_{\partial U^t})\,
 \mathrm{d}t = \int_U \varphi\,\mathrm{d}(\overline{\nabla d_U \cdot \mathbf{F}} \mathbin{\llcorner}
@@ -581,8 +579,7 @@ theorem integrableOn_normalTraceW1Infty_parallelSet (Ω : Opens (Euc (Fin n))) {
     (measure_eq_zero_iff_ae_notMem.mp hN0).mono fun t htnot htpos ↦
       ((hmain t ⟨htpos, htnot⟩).2.2 u).symm
 
-/-- **Theorem 4.1(b) (`\label{thm:reconstruct_normaltrace}`, `\label{eq:disint_equality}`,
-`main.tex` lines 1591–1597)**: for every $u \in W^{1,\infty}(\Omega)$,
+/-- **Theorem 4.1(b) (`main.tex` lines 1591–1597)**: for every $u \in W^{1,\infty}(\Omega)$,
 $\int_0^\infty \langle \mathbf{F} \cdot \nu, u \rangle_{\partial U^t}\,\mathrm{d}t =
 \int_U u\,\mathrm{d}(\overline{\nabla d_U \cdot \mathbf{F}} \mathbin{\llcorner} U)$. -/
 theorem integral_Ioi_normalTraceW1Infty_parallelSet (Ω : Opens (Euc (Fin n))) {F : VecM n}
@@ -598,13 +595,13 @@ theorem integral_Ioi_normalTraceW1Infty_parallelSet (Ω : Opens (Euc (Fin n))) {
 
 end CoareaReconstruction
 
-/-! ### 4. Averaged collar normal-trace limit and measure representation (Theorem 4.4,
-`\label{thm:averaged_trace}`) -/
+/-! ### 4. Averaged collar normal-trace limit and measure representation (Theorem 4.4
+) -/
 
 section AveragedCollarTrace
 variable {n : ℕ}
 
-/-- **Collar pre-limit coarea identity (`\label{eq:diff_disint_prelimit}`, `main.tex` line 1778)**:
+/-- **Collar pre-limit coarea identity (`main.tex` line 1778)**:
 because `τ ≪ volume` has no atoms, for **every** $\varepsilon > 0$ (with zero exceptional set) and
 every $u \in W^{1,\infty}(\Omega)$,
 $\int_{U \setminus \overline{U^\varepsilon}} u\,\mathrm{d}(\overline{\nabla d_U \cdot \mathbf{F}}
@@ -700,8 +697,8 @@ theorem setIntegral_collar_anzellottiPairingFrontierDist_eq (Ω : Opens (Euc (Fi
     · rw [indicator_of_notMem (show t ∉ Ioi 0 from ht_pos),
         indicator_of_notMem (fun (hI : t ∈ Ioo 0 ε) ↦ ht_pos hI.1)]
 
-/-- **Theorem 4.4(a) (`\label{thm:averaged_trace}`, `\label{eq:normaltrace_averaged_limit}`,
-`main.tex` lines 1753–1760)**: for any $\mathbf{F} \in \mathcal{DM}^{\mathrm{ext}}(\Omega)$, open
+/-- **Theorem 4.4(a) (`main.tex` lines 1753–1760)**: for any $\mathbf{F} \in
+\mathcal{DM}^{\mathrm{ext}}(\Omega)$, open
 $U \Subset \Omega$, and $u \in W^{1,\infty}(\Omega)$,
 $\varepsilon^{-1} \int_{U \setminus \overline{U^\varepsilon}} u\,\mathrm{d}(\overline{\nabla d_U
 \cdot \mathbf{F}} \mathbin{\llcorner} U) \to \langle \mathbf{F} \cdot \nu, u \rangle_{\partial U}$
@@ -765,7 +762,7 @@ theorem tendsto_integral_collarPairingMeasure_c1 (Ω : Opens (Euc (Fin n))) {F :
   congr 1; exact VectorMeasure.setIntegral_congr_fun fun x hx ↦
     w1pTopRep_w1pTopOfBoundedLipschitz_of_mem Ω _ (hUΩ.subset hx.1)
 
-/-- **Theorem 4.4(b) (`\label{thm:averaged_trace}`, measure-representation criterion, `main.tex`
+/-- **Theorem 4.4(b) (measure-representation criterion, `main.tex`
 lines 1761–1766)**: if `collarLimInf (anzellottiPairingFrontierDist Ω F U).variation U < ⊤`
 (equivalently $U \in \mathcal{O}_{|\overline{\nabla d_U \cdot \mathbf{F}} \mathbin{\llcorner} U|}$),
 then there exists a unique signed Radon measure `ν` representing the normal trace on `∂U`,
@@ -911,7 +908,7 @@ theorem existsUnique_hasNormalTraceMeasure_of_collarLimInf_lt_top (Ω : Opens (E
     exact ENNReal.ofReal_le_ofReal hreal_le
   exact ⟨ν, hν, hν_fr, hν_var, fun ν' hν' ↦ hν'.unique Ω.isOpen hν⟩
 
-/-- Literal `Filter.liminf` spelling of Theorem 4.4(b) (`\label{thm:averaged_trace}`, `main.tex`
+/-- Literal `Filter.liminf` spelling of Theorem 4.4(b) (`main.tex`
 lines 1762–1766). -/
 theorem existsUnique_hasNormalTraceMeasure_of_liminf_lt_top (Ω : Opens (Euc (Fin n)))
     {F : VecM n} (hF : IsExtendedDivMeasure (Ω : Set (Euc (Fin n))) F) {U : Set (Euc (Fin n))}

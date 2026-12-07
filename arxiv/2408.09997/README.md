@@ -1,5 +1,7 @@
 # Forbidden Paths and Cycles in the Undirected Underlying Graph of a 2-qBMG (`arXiv:2408.09997v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of Annachiara Korchmaros, *"Forbidden paths and cycles in the undirected underlying graph of a 2-quasi best match graph"* (`arXiv:2408.09997v1`, `manuscript.tex`).
 
 ## Formalization Notes

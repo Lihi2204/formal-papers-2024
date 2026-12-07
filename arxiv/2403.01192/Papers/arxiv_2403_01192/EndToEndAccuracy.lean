@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maojiang Tian, Minyang Chen, Wei Du, Yang
    Tang, Yaochu Jin, Gary G. Yen, "A Composite Decomposition Method for Large-Scale Global
-   Optimization", arXiv:2403.01192 (v1), https://arxiv.org/abs/2403.01192v1. Original paper
+   Optimization", arXiv:2403.01192 (v2), https://arxiv.org/abs/2403.01192v2. Original paper
    copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -59,7 +59,7 @@ problem `fig1InteriorFun` over `[1, 5]⁷`:
 
 ## Source correspondence
 
-Anchored to `TAI_template.tex` (`arXiv:2403.01192v1`, Section III):
+Anchored to `TAI_template.tex` (`arXiv:2403.01192v2`, Section III):
 - Algorithm 1 (`\label{algorithm_CSG}`, lines 502–563) and Figure 1 (`\label{pic4}`, lines 565–574).
 - Algorithm 2 (`\label{algorithm_GSVD}`, lines 577–603) and Algorithm 3 (`\label{algorithm_MSVD}`,
   lines 661–679).

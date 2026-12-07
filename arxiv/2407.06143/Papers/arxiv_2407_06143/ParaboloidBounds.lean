@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adrian Göß, Robert Burlacu, Alexander
-   Martin, "Parabolic Approximation & Relaxation for MINLP", arXiv:2407.06143 (v1),
+   Martin, "Parabolic Approximation & Relaxation for MINLP", arXiv:2407.06143 (v2),
    https://arxiv.org/abs/2407.06143. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 # Paraboloid Lipschitz Bounds and Box Vertex Lower Bound
 
 Formalization of Lemma `le:p-Lipschitz` and Lemma `le:g-lower-bound` from `approximation.tex`
-(proofs in `appendix.tex`) of Göß, Burlacu, and Martin (`arXiv:2407.06143v1`), together with the
+(proofs in `appendix.tex`) of Göß, Burlacu, and Martin (`arXiv:2407.06143v2`), together with the
 convex hull and Carathéodory representation of a hyperrectangle by its vertices.
 
 ## Main declarations

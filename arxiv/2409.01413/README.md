@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2409.01413`: Probabilistic Iterative Hard Thresholding for Sparse Learning
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Compiled source: `main_rev_coap.tex` (`arXiv:2409.01413v2`,
@@ -217,12 +219,16 @@ are formalized and proved directly without Eq. (18) across
   non-vacuity witness `Papers.arxiv_2409_01413.errata_lemma3_standing_hypotheses_nonvacuous`
   (`Lemma3Disproof.lean`), together with `Papers.arxiv_2409_01413.errata_thm2_cond_delta_b_impossible_at_zero`
   (`ErrataAlgorithm.lean`).
-- **Treatment:** Because the hypothesis bundle is universally unsatisfiable, the vacuous literal Lemma 3 implication is
-  omitted (zero `(hFalse : ...) → ...` wrappers); the triangle step-comparison bound
+- **Treatment:** Downstream results not formalized (depend on Lemma 3): because the hypothesis
+  bundle is universally unsatisfiable, the vacuous literal Lemma 3 implication and its intermediate
+  invocation of Eq. (18) inside Theorem 3 Case 1(a) (`main_rev_coap.tex:946–956`) are omitted
+  (zero `(hFalse : ...) → ...` wrappers). The triangle step-comparison bound
   `norm_sub_pihtTrialPoint_true_le` and universal $\sqrt{3}\,\delta$ bound
-  `norm_sub_pihtTrialPoint_le_sqrt_three` are proved in `Algorithm.lean`, and **Theorem 3**
-  (`DriftTheorem.lean`) bypasses Eq. (18) completely, proving Case 1(a) acceptance
-  and decrease directly via `subspaceClippedTrialPoint_accepted_of_large_grad`.
+  `norm_sub_pihtTrialPoint_le_sqrt_three` are proved in `Algorithm.lean`, and all compiled main
+  theorems — including **Theorem 3** (`DriftTheorem.lean`) and **Theorem 4** — bypass Eq. (18)
+  completely, proving Case 1(a) acceptance and decrease directly via
+  `Papers.arxiv_2409_01413.subspaceClippedTrialPoint_accepted_of_large_grad`
+  (`DriftTheoremStep.lean`).
 
 ### 11. Insufficiency of $\eta_2 \ge 3\kappa_f\alpha$ in Theorem 3 Case 2(b)
 
@@ -322,25 +328,6 @@ are formalized and proved directly without Eq. (18) across
   $x^* \in C_K$, $I_{\mathcal{I}}(x^*) \subseteq S$, and $[\nabla f(x^*)]_S = 0$, and implies
   Basic Feasibility and $\bar{L}$-stationarity whenever either $\|x^*\|_0 = K$ (full support) or
   $[\nabla f(x^*)]_i = 0$ for all $i \notin S$ (`ae_clusterPt_isBasicFeasible_and_isLStationary*`).
-
-## Refuted Key Results
-
-- **Lemma 3 (`main_rev_coap.tex:704–729`, `arXiv:2409.01413`)**:
-  disproved in `Papers.arxiv_2409_01413.errata_lemma3_cond_delta_b_impossible`,
-  `Papers.arxiv_2409_01413.errata_lemma3_cond_delta_b_firstOrder_impossible`,
-  `Papers.arxiv_2409_01413.errata_lemma3_hypotheses_unsatisfiable`, and
-  `Papers.arxiv_2409_01413.errata_lemma3_firstOrder_hypotheses_unsatisfiable`
-  (`Lemma3Disproof.lean`; see also `Papers.arxiv_2409_01413.errata_thm2_cond_delta_b_impossible_at_zero`
-  in `ErrataAlgorithm.lean` and `Papers.arxiv_2409_01413.norm_sub_pihtTrialPoint_le_sqrt_three` in
-  `Algorithm.lean`), with standing-hypothesis non-vacuity witness
-  `Papers.arxiv_2409_01413.errata_lemma3_standing_hypotheses_nonvacuous` (`Lemma3Disproof.lean`).
-  Downstream results not formalized (depend on refuted Lemma 3): the
-  vacuous literal Lemma 3 implication and its intermediate invocation of
-  Eq. (18) inside Theorem 3 Case 1(a) (`main_rev_coap.tex:946–956`) are omitted;
-  all compiled main theorems — including **Theorem 3** and
-  **Theorem 4** — are proved directly without Eq. (18) via
-  `Papers.arxiv_2409_01413.subspaceClippedTrialPoint_accepted_of_large_grad`
-  (`DriftTheoremStep.lean`).
 
 ## Source & Attribution
 
@@ -473,5 +460,5 @@ plots (`accuracy_k.png`, `target_k.png`, `adv5.png`, `Mean_over_K.png`, `accepta
 | Remark 1 (L1043–1045) | `exists_prob_thresholds`, `driftThreshold` | `DriftTheoremSetup.lean` | Explicit thresholds $\theta_0 \in (0, 1)$ |
 | Theorem 4, Part 1 (L1049–1067) | `ae_liminf_norm_subspaceProj_gradient_eq_zero`, `ae_summable_radius_on_large_grad`, `ae_tendsto_norm_subspaceProj_gradient_zero_of_eventually_subset`, `_of_firstOrderAccuracy`, `_of_const_support` | `ConvergenceStep1.lean`, `Convergence.lean` | Unconditional `liminf = 0`; `Tendsto 0` under support stabilization (Formalization notes 13–14) |
 | Theorem 4, Part 2 (L1054–1132) | `pht_support_recovery_of_subseq`, `ae_clusterPt_isBasicFeasible_and_isLStationary`, `_of_firstOrderAccuracy`, `_of_const_support` | `Stationarity.lean` | Full-support or off-support-zero guard for BF & $\bar{L}$-stationarity (Note 15) |
-| Counterexamples & formal refutations (1–15) | `errata_*` (4 in `ErrataBasic.lean`, 6 in `ErrataAlgorithm.lean`, 4 in `Errata.lean`), `errata_lemma3_*` (5 in `Lemma3Disproof.lean`), `errata_thm3_no_support_stabilization_stochastic` | `ErrataBasic.lean`, `ErrataAlgorithm.lean`, `Errata.lean`, `Lemma3Disproof.lean`, `StochasticCounterexample*.lean` | See `## Formalization Notes` and `## Refuted Key Results` |
+| Counterexamples & formal refutations (1–15) | `errata_*` (4 in `ErrataBasic.lean`, 6 in `ErrataAlgorithm.lean`, 4 in `Errata.lean`), `errata_lemma3_*` (5 in `Lemma3Disproof.lean`), `errata_thm3_no_support_stabilization_stochastic` | `ErrataBasic.lean`, `ErrataAlgorithm.lean`, `Errata.lean`, `Lemma3Disproof.lean`, `StochasticCounterexample*.lean` | See `## Formalization Notes` |
 | Joint non-vacuity witnesses | `piht_fin_two_quadratic_benchmark`, `piht_fin_two_model_accurate_benchmark`, `stochastic_piht_joint_instantiation` | `Algorithm.lean`, `StochasticInstantiation.lean` | Non-degenerate 2D deterministic and stochastic PIHT runs |

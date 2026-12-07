@@ -47,7 +47,7 @@ maximality problem (`\label{prob:lines}`).
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2410.12387v1`), §4 (`\label{sec:thin}`,
+* `main.tex` (`arXiv:2410.12387v2`), §4 (`\label{sec:thin}`,
   lines 525–628): `\eqref{eq:thinpoints}`, `\label{thm:thin}`, and `\label{prob:lines}`.
 -/
 

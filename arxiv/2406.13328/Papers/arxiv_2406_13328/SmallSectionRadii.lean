@@ -66,7 +66,7 @@ In `maing.tex`:
 
 ## Formalization Notes
 
-In `maing.tex` (`arXiv:2406.13328v1`):
+In `maing.tex` (`arXiv:2406.13328v2`):
 1. At `maing.tex:195`, the formula for $\psi_2(\alpha,\beta)$ omits the factor $\alpha^2$ in the
    first term under the radical, writing `(2 - \beta)^2` instead of `\alpha^2 (2 - \beta)^2`
    (`psi2Paper` vs. `psi2True`). This leads to the erroneous threshold $\alpha \le 0.5376$ at

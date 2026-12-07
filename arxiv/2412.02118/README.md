@@ -1,5 +1,7 @@
 # Algebraic Properties of Indigenous Semirings (`arXiv:2412.02118`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Source inspected: `main.tex` (staged from `arXiv:2412.02118`, DOI `10.1142/S2811007225500051`).
@@ -29,7 +31,7 @@ In [`IndigenousSemirings.lean`](Papers/arxiv_2412_02118/IndigenousSemirings.lean
 - **Title**: *Algebraic properties of Indigenous semirings*
 - **Author(s)**: Hussein Behzadipour, Henk Koppelaar, Peyman Nasehpour
 - **Copyright**: Copyright © 2025 Hussein Behzadipour, Henk Koppelaar, Peyman Nasehpour (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2412.02118 (`arXiv:2412.02118`); DOI: https://doi.org/10.1142/S2811007225500051; Published (math.AC, DOI 10.1142/S2811007225500051)
+- **Source**: https://arxiv.org/abs/2412.02118 (`arXiv:2412.02118v2`); DOI: https://doi.org/10.1142/S2811007225500051; Published (math.AC, DOI 10.1142/S2811007225500051)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

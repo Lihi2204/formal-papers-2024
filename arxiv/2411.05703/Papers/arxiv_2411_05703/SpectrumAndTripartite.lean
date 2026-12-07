@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mithilesh Kumar, "On properties of Schmidt
-   Decomposition", arXiv:2411.05703 (v1), https://arxiv.org/abs/2411.05703. Original paper
+   Decomposition", arXiv:2411.05703 (v2), https://arxiv.org/abs/2411.05703. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ Schmidt decomposable states (**Theorem 1**, its equal-dimension full-spectrum co
 criterion (**Theorem 2**, `\label{thm:tripartite}`, positive commutativity, and the two
 counterexamples to the unedited statement), and the properties of the 3-qubit $\lvert W\rangle$
 state (`main.tex`, lines 124–242) for Mithilesh Kumar, *"On properties of Schmidt Decomposition"*,
-`arXiv:2411.05703v1`.
+`arXiv:2411.05703v2`.
 
 ## Main declarations
 

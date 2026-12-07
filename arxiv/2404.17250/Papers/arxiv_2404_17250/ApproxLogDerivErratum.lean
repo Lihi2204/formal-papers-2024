@@ -19,8 +19,8 @@ import TauCeti.NumberTheory.DirichletCharacter.LFunction.LogDeriv
 /-!
 # Counterexample to the Literal `O(log q)` Bound of Lemma 2.2 Under Unbounded `Y`
 
-This module formally refutes the literal Part 1 conclusion of Lemma 2.2 (`\label{approximateL}`,
-`PNMLB.tex:294-309`) when no upper bound on `Y` relative to `q` is
+This module formally refutes the literal Part 1 conclusion of Lemma 2.2
+(`PNMLB.tex:294-309`) when no upper bound on `Y` relative to `q` is
 imposed, showing that `‖logDeriv χ.LFunction (σ_A(q) + iξ)‖ ≤ C * Real.log q / (σ_A(q) - σ₀)`
 cannot hold uniformly over all `Y ≥ 3` and `ξ ∈ [t - Y, t + Y]` even for `q = 3` and `χ ≠ 1`
 under `χ.RiemannHypothesis` (or `GeneralizedRiemannHypothesis`), using only standard Lean axioms
@@ -38,7 +38,7 @@ under `χ.RiemannHypothesis` (or `GeneralizedRiemannHypothesis`), using only sta
 
 ## Source correspondence
 
-- `PNMLB.tex` (`arXiv:2404.17250v1`), Section 2, Lemma 2.2 (`\label{approximateL}`, lines 294–309).
+- `PNMLB.tex` (`arXiv:2404.17250v1`), Section 2, Lemma 2.2 (lines 294–309).
 
 ## Formalization Notes
 

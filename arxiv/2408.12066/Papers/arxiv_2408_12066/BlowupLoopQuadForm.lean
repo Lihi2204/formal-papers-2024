@@ -34,7 +34,7 @@ Connects rank-`N` blowup matchings `M : BlowupMatching Γ N` and the lifted refe
 3. **Reference ciliation factorization (`invQuadForm_blowup_diff`, `permSign_blowupMatching_eq`)**:
    proves `invQuadForm R.ciliation (blowupDiffCycle M R) = permSignZ2 (M.matchingPerm bIdx wIdx) +
    (M.totalInversions R.ciliation : ZMod 2) + permSignZ2 ((R.liftBlowup N).matchingPerm bIdx wIdx)`,
-   yielding the exact unit sign factorization used in Theorem 2 (`thm:dks_on_surfaces`).
+   yielding the exact unit sign factorization used in Theorem 3.
 
 ## Main declarations
 
@@ -48,9 +48,8 @@ Connects rank-`N` blowup matchings `M : BlowupMatching Γ N` and the lifted refe
 
 ## Source correspondence
 
-- `main.tex`, `arXiv:2408.12066v1`, Section II.A (Eqs. (9)–(11)),
-  Section IV (`\label{thm:dks_on_surfaces}` and `\label{sec:proof_main_thm}`, lines 655–687,
-  817–960).
+- `main.tex`, `arXiv:2408.12066v1`, Section II.A (Eqs. (11)–(13)),
+  Section IV (Theorem 3 and Section IV.B, lines 655–687, 817–960).
 -/
 
 public section
@@ -288,8 +287,7 @@ def blowupDiffChain {N : ℕ} (M : BlowupMatching Γ N) (R : DimerCover Γ) (e :
 
 @[simp]
 theorem blowupDiffChain_apply {N : ℕ} (M : BlowupMatching Γ N) (R : DimerCover Γ) (e : Γ.E) :
-    blowupDiffChain M R e = (M.multiplicity e : ZMod 2) + (N : ZMod 2) * dimerChain R e := by
-  rfl
+    blowupDiffChain M R e = (M.multiplicity e : ZMod 2) + (N : ZMod 2) * dimerChain R e := by rfl
 
 private lemma multiplicity_liftBlowup {N : ℕ} (R : DimerCover Γ) (e : Γ.E)
     [Decidable (e ∈ R.edges)] :
@@ -339,8 +337,7 @@ def blowupDiffCycle {N : ℕ} (M : BlowupMatching Γ N) (R : DimerCover Γ) : Cy
 
 @[simp]
 theorem coe_blowupDiffCycle {N : ℕ} (M : BlowupMatching Γ N) (R : DimerCover Γ) :
-    (blowupDiffCycle M R).1 = blowupDiffChain M R := by
-  rfl
+    (blowupDiffCycle M R).1 = blowupDiffChain M R := by rfl
 
 @[simp]
 theorem blowupDiffCycle_liftBlowup_self {N : ℕ} (R : DimerCover Γ) :
@@ -834,7 +831,7 @@ theorem sign_liftBlowup_matchingPerm {n N : ℕ} (bIdx : Fin n ≃ Γ.B) (wIdx :
     exact (neg_one_pow_nat_eq_zmod2 N).symm
 
 /-- Reference-ciliation quadratic-form factorization of a blowup matching `M` relative to
-`R.liftBlowup N` (Theorem 2, Section IV):
+`R.liftBlowup N` (Theorem 3, Section IV):
 `invQuadForm R.ciliation (blowupDiffCycle M R) = permSignZ2 (M.matchingPerm bIdx wIdx) +
 (M.totalInversions R.ciliation : ZMod 2) + permSignZ2 ((R.liftBlowup N).matchingPerm bIdx wIdx)`. -/
 theorem invQuadForm_blowup_diff {n N : ℕ} (bIdx : Fin n ≃ Γ.B) (wIdx : Fin n ≃ Γ.W)
@@ -906,7 +903,7 @@ theorem invQuadForm_blowup_diff {n N : ℕ} (bIdx : Fin n ≃ Γ.B) (wIdx : Fin 
     rw [hM']
 
 /-- Exact unit sign factorization for a rank-`N` blowup matching `M` relative to `R.liftBlowup N`
-(Eqs. (663)–(685) & (821) of `main.tex`):
+(`main.tex:663–685, 821`):
 `(M.matchingPerm bIdx wIdx).sign * ((R.liftBlowup N).matchingPerm bIdx wIdx).sign =
 M.blowupSignUnits R.ciliation * (-1 : ℤˣ) ^ (invQuadForm R.ciliation (blowupDiffCycle M R)).val`. -/
 theorem permSign_blowupMatching_eq {n N : ℕ} (bIdx : Fin n ≃ Γ.B) (wIdx : Fin n ≃ Γ.W)

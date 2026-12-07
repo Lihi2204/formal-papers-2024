@@ -49,7 +49,7 @@ self-maps, and the algebraic trivial-orbifold-covering property for permutation 
 
 ## Source correspondence
 
-Corresponds to Section 1 of `arXiv:2401.06956v1` (`main.tex`):
+Corresponds to Section 1 of `arXiv:2401.06956v9` (`main.tex`):
 - Equations `\ref{RHF}`, `\ref{DC}`, `\ref{RHF-1}` (lines 211–221):
   `totalBranching`, `IsCandidateBranchingDatum`, `totalBranching_eq_sum_sub_card`.
 - Conjecture 1 (lines 227–229): `PrimeDegreeConjecture`.

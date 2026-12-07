@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Aamir Sohail, Mohsen Heidari, S.
    Sandeep Pradhan, "Quantum Natural Stochastic Pairwise Coordinate Descent", arXiv:2407.13858
-   (v1), https://arxiv.org/abs/2407.13858v1. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2407.13858v2. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -19,7 +19,7 @@ public import Papers.arxiv_2407_13858.Defs
 
 This module formalizes the one-shot ensemble quantum Fisher information matrix (E-QFIM) estimator
 of Sohail, Heidari, and Pradhan, *Quantum Natural Stochastic Pairwise Coordinate Descent*
-(`arXiv:2407.13858v1`), under standard Lean axioms:
+(`arXiv:2407.13858v2`), under standard Lean axioms:
 
 1. **Sequential measurement for anticommutators (Lemma 2, `lem:seq_meas_anticommutator`)**:
    eigenprojectors `invProjPlus`/`invProjMinus`, Born probabilities `pPlus`/`pMinus`,
@@ -57,7 +57,7 @@ of Sohail, Heidari, and Pradhan, *Quantum Natural Stochastic Pairwise Coordinate
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -72,20 +72,23 @@ section SeqMeasAnticommutator
 variable {ι : Type*}
 
 /-- Positive (`+1`) eigenprojector `A₊ = (1/2) (I + A)` of an involution `A`. -/
+@[expose]
 def invProjPlus [DecidableEq ι] (A : Matrix ι ι ℂ) : Matrix ι ι ℂ := (1 / 2 : ℂ) • (1 + A)
 
 /-- Negative (`-1`) eigenprojector `A₋ = (1/2) (I - A)` of an involution `A`. -/
+@[expose]
 def invProjMinus [DecidableEq ι] (A : Matrix ι ι ℂ) : Matrix ι ι ℂ := (1 / 2 : ℂ) • (1 - A)
 
 /-- Eigenprojector indexed by `b : Bool` (`true ↦ A₊`, `false ↦ A₋`). -/
+@[expose]
 def invProj [DecidableEq ι] (A : Matrix ι ι ℂ) (b : Bool) : Matrix ι ι ℂ :=
   if b then invProjPlus A else invProjMinus A
 
 @[simp] lemma invProj_true [DecidableEq ι] (A : Matrix ι ι ℂ) :
-    invProj A true = invProjPlus A := rfl
+    invProj A true = invProjPlus A := by rfl
 
 @[simp] lemma invProj_false [DecidableEq ι] (A : Matrix ι ι ℂ) :
-    invProj A false = invProjMinus A := rfl
+    invProj A false = invProjMinus A := by rfl
 
 lemma invProjPlus_add_invProjMinus [DecidableEq ι] (A : Matrix ι ι ℂ) :
     invProjPlus A + invProjMinus A = 1 := by
@@ -158,20 +161,23 @@ lemma invProjMinus_posSemidef [Fintype ι] [DecidableEq ι] {A : Matrix ι ι �
   invProj_posSemidef hA hA2 false
 
 /-- Born probability `P(A = +1) = Re Tr(A₊ ρ)`. -/
+@[expose]
 def pPlus [Fintype ι] [DecidableEq ι] (A ρ : Matrix ι ι ℂ) : ℝ := (invProjPlus A * ρ).trace.re
 
 /-- Born probability `P(A = -1) = Re Tr(A₋ ρ)`. -/
+@[expose]
 def pMinus [Fintype ι] [DecidableEq ι] (A ρ : Matrix ι ι ℂ) : ℝ := (invProjMinus A * ρ).trace.re
 
 /-- Born probability `P(A = ±1)` indexed by `b : Bool`. -/
+@[expose]
 def invProb [Fintype ι] [DecidableEq ι] (A : Matrix ι ι ℂ) (b : Bool) (ρ : Matrix ι ι ℂ) : ℝ :=
   (invProj A b * ρ).trace.re
 
 @[simp] lemma invProb_true [Fintype ι] [DecidableEq ι] (A ρ : Matrix ι ι ℂ) :
-    invProb A true ρ = pPlus A ρ := rfl
+    invProb A true ρ = pPlus A ρ := by rfl
 
 @[simp] lemma invProb_false [Fintype ι] [DecidableEq ι] (A ρ : Matrix ι ι ℂ) :
-    invProb A false ρ = pMinus A ρ := rfl
+    invProb A false ρ = pMinus A ρ := by rfl
 
 private lemma trace_proj_mul_rho_mul_proj [Fintype ι] [DecidableEq ι] {A ρ : Matrix ι ι ℂ}
     (hA2 : A * A = 1) (b : Bool) :
@@ -209,23 +215,26 @@ lemma pMinus_nonneg [Fintype ι] [DecidableEq ι] {A ρ : Matrix ι ι ℂ}
   invProb_nonneg hA hA2 hρ.posSemidef false
 
 /-- Post-measurement collapsed state `ρ(A₊) = P(A = +1)⁻¹ A₊ ρ A₊` (`0` when `pPlus A ρ = 0`). -/
+@[expose]
 def postStatePlus [Fintype ι] [DecidableEq ι] (A ρ : Matrix ι ι ℂ) : Matrix ι ι ℂ :=
   ((pPlus A ρ : ℂ)⁻¹) • (invProjPlus A * ρ * invProjPlus A)
 
 /-- Post-measurement collapsed state `ρ(A₋) = P(A = -1)⁻¹ A₋ ρ A₋` (`0` when `pMinus A ρ = 0`). -/
+@[expose]
 def postStateMinus [Fintype ι] [DecidableEq ι] (A ρ : Matrix ι ι ℂ) : Matrix ι ι ℂ :=
   ((pMinus A ρ : ℂ)⁻¹) • (invProjMinus A * ρ * invProjMinus A)
 
 /-- Post-measurement collapsed state indexed by `b : Bool`. -/
+@[expose]
 def invPostState [Fintype ι] [DecidableEq ι] (A : Matrix ι ι ℂ) (b : Bool) (ρ : Matrix ι ι ℂ) :
     Matrix ι ι ℂ :=
   ((invProb A b ρ : ℂ)⁻¹) • (invProj A b * ρ * invProj A b)
 
 @[simp] lemma invPostState_true [Fintype ι] [DecidableEq ι] (A ρ : Matrix ι ι ℂ) :
-    invPostState A true ρ = postStatePlus A ρ := rfl
+    invPostState A true ρ = postStatePlus A ρ := by rfl
 
 @[simp] lemma invPostState_false [Fintype ι] [DecidableEq ι] (A ρ : Matrix ι ι ℂ) :
-    invPostState A false ρ = postStateMinus A ρ := rfl
+    invPostState A false ρ = postStateMinus A ρ := by rfl
 
 lemma postStatePlus_eq_zero_of_pPlus_eq_zero [Fintype ι] [DecidableEq ι] {A ρ : Matrix ι ι ℂ}
     (hp : pPlus A ρ = 0) : postStatePlus A ρ = 0 := by simp [postStatePlus, hp]
@@ -326,10 +335,11 @@ section Algorithm2AndLemma3
 abbrev Coord (d L : ℕ) : Type := Fin L × Fin d
 
 /-- Spin value `±1` associated with a binary measurement outcome `b : Bool`. -/
+@[expose]
 def spinVal (b : Bool) : ℝ := if b then 1 else -1
 
-@[simp] lemma spinVal_true : spinVal true = 1 := rfl
-@[simp] lemma spinVal_false : spinVal false = -1 := rfl
+@[simp] lemma spinVal_true : spinVal true = 1 := by rfl
+@[simp] lemma spinVal_false : spinVal false = -1 := by rfl
 
 lemma abs_spinVal (b : Bool) : |spinVal b| = 1 := by cases b <;> norm_num [spinVal]
 
@@ -355,6 +365,7 @@ private lemma layerProd_mul_conjTranspose_self {d L : ℕ} (C : LayeredPQC d L)
 
 /-- Single-measurement Born probability of outcome `s : Bool` after layers `0 .. k.1` along
 `C.sigmaOp k.1 k.2`. -/
+@[expose]
 def singleMeasProb {d L : ℕ} (C : LayeredPQC d L) (θ : Coord d L → ℝ)
     (k : Coord d L) (φ : QubitIdx d → ℂ) (s : Bool) : ℝ :=
   invProb (C.sigmaOp k.1 k.2) s
@@ -400,6 +411,7 @@ lemma sum_spinVal_mul_singleMeasProb {d L : ℕ} (C : LayeredPQC d L) (θ : Coor
 
 /-- Sequential-measurement joint probability of outcomes `(u, w)` on pure state `|φ⟩`: measure
 `Σ_{k₁}` after `k₁.1` layers, evolve through layers `k₁.1 .. k₂.1`, and measure `Σ_{k₂}`. -/
+@[expose]
 def seqMeasProb {d L : ℕ} (C : LayeredPQC d L) (θ : Coord d L → ℝ)
     (k₁ k₂ : Coord d L) (φ : QubitIdx d → ℂ) (p : Bool × Bool) : ℝ :=
   invProb (C.sigmaOp k₁.1 k₁.2) p.1
@@ -559,6 +571,7 @@ lemma sum_spinVal_mul_seqMeasProb {d L : ℕ} (C : LayeredPQC d L) (θ : Coord d
 
 /-- Joint probability distribution of the 4 i.i.d. input states and 6 measurement outcomes of
 Algorithm 2. -/
+@[expose]
 def qfimSampleProb {χ : Type*} [Fintype χ] {d L : ℕ}
     (C : LayeredPQC d L) (θ : Coord d L → ℝ)
     (E : PureEnsemble χ (QubitIdx d)) (k₁ k₂ : Coord d L)
@@ -703,17 +716,20 @@ lemma sum_qfimSampleProb {χ : Type*} [Fintype χ] {d L : ℕ}
   exact h
 
 /-- Diagonal estimator `z₁₁ = (1 - u₁ u₂) / 4` of Algorithm 2. -/
+@[expose]
 def z11Est (ω : QFIMOutcome) : ℝ :=
   let (_, _, u₁, _, u₂, _) := ω
   (1 - spinVal u₁ * spinVal u₂) / 4
 
 /-- Diagonal estimator `z₂₂ = (1 - v₁ v₂) / 4` of Algorithm 2. -/
+@[expose]
 def z22Est (ω : QFIMOutcome) : ℝ :=
   let (v₁, v₂, _, _, _, _) := ω
   (1 - spinVal v₁ * spinVal v₂) / 4
 
 /-- Off-diagonal estimator `z₁₂ = (u₁ w₁ + u₂ w₂) / 8 - (u₁ + u₂)(v₁ + v₂) / 16`
 of Algorithm 2. -/
+@[expose]
 def z12Est (ω : QFIMOutcome) : ℝ :=
   let (v₁, v₂, u₁, w₁, u₂, w₂) := ω
   (spinVal u₁ * spinVal w₁ + spinVal u₂ * spinVal w₂) / 8 -
@@ -838,6 +854,7 @@ end Algorithm2AndLemma3
 section FullEstimatorAndTheorem2
 
 /-- Canonical layer-ordered pair `(k₁, k₂)` with `k₁.1.1 ≤ k₂.1.1`. -/
+@[expose]
 def orderedPair {d L : ℕ} (i j : Coord d L) : Coord d L × Coord d L :=
   if i.1.1 ≤ j.1.1 then (i, j) else (j, i)
 
@@ -856,12 +873,14 @@ lemma orderedPair_fst_ne_snd {d L : ℕ} {i j : Coord d L} (hij : i ≠ j) :
   unfold orderedPair; split_ifs <;> [exact hij; exact hij.symm]
 
 /-- Regularized `2 × 2` submatrix `Z̃_{[k₁, k₂]}` of Algorithm 2. -/
+@[expose]
 def zTildeSubmat (c : ℕ) (β : ℝ) (ω : QFIMOutcome) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of
     ![![z11Est ω / ((c : ℝ) - 1) + β, z12Est ω],
       ![z12Est ω, z22Est ω / ((c : ℝ) - 1) + β]]
 
 /-- Sparse embedding of a `2 × 2` matrix `M` onto `{i, j} × {i, j}` (`0` elsewhere). -/
+@[expose]
 def embedSubmat {κ : Type*} [DecidableEq κ] (i j : κ) (M : Matrix (Fin 2) (Fin 2) ℝ) :
     Matrix κ κ ℝ :=
   Matrix.of fun r s ↦
@@ -924,6 +943,7 @@ private lemma sum_smul_embedSubmat {α κ : Type*} [DecidableEq κ] (s : Finset 
   split_ifs <;> simp
 
 /-- Sparse `c × c` matrix `Z̃(i, j)` embedding `zTildeSubmat c β ω` at `orderedPair i j`. -/
+@[expose]
 def zTildeMat {d L : ℕ} (c : ℕ) (β : ℝ) (i j : Coord d L) (ω : QFIMOutcome) :
     Matrix (Coord d L) (Coord d L) ℝ :=
   embedSubmat (orderedPair i j).1 (orderedPair i j).2 (zTildeSubmat c β ω)
@@ -1159,6 +1179,7 @@ open scoped Matrix.Norms.L2Operator
 
 /-- Shifted `2 × 2` block `Z̃_{[k₁, k₂]} - (2 β / c) I₂` appearing in the 2-QNSCD update rule
 (Remark 2, `rem:beta`, Equation `eqn:2QNSCDfinalequivalent`). -/
+@[expose]
 def shiftedZSubmat (c : ℕ) (β : ℝ) (ω : QFIMOutcome) : Matrix (Fin 2) (Fin 2) ℝ :=
   zTildeSubmat c β ω - (2 * β / (c : ℝ)) • (1 : Matrix (Fin 2) (Fin 2) ℝ)
 

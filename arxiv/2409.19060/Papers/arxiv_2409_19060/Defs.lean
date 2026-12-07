@@ -14,23 +14,28 @@ public import PaperLib.Analysis.CalculusOfVariations.RankOneConvex
 public import PaperLib.Analysis.Matrix.LowRankTangent
 public import PaperLib.InformationTheory.DifferentialPrivacy.Indistinguishability
 public import PaperLib.Probability.GraphicalModel.BayesianNetwork
+public import Papers.arxiv_2409_19060.PGMFactorization
 public import Mathlib.Analysis.Matrix.Normed
 public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 public import Mathlib.LinearAlgebra.Matrix.Hadamard
 public import Mathlib.LinearAlgebra.Matrix.Trace
 public import TauCeti.Analysis.SpecialFunctions.Exponential
 
+import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
+import Mathlib.MeasureTheory.Measure.Count
+import Mathlib.Probability.Distributions.Gaussian.Real
+
 namespace Papers.arxiv_2409_19060
 
 open MeasureTheory ProbabilityTheory InformationTheory
-open scoped Matrix NNReal
+open scoped Matrix NNReal ENNReal
 
 public section
 
 /-!
 # Preliminaries on Causal Graph Discovery, Differential Privacy, and NOTEARS
 
-Formalizes Section 2 (`\label{prelim}`, Definitions 1–4 and the NOTEARS continuous acyclicity
+Formalizes Section 2 (Definitions 1–4 and the NOTEARS continuous acyclicity
 objective and clipped-gradient `ℓ₂`-sensitivity bounds) of Bhattacharjee and Tandon (2024),
 *CURATE: Scaling-up Differentially Private Causal Graph Discovery* (`arXiv:2409.19060v1`).
 -/
@@ -40,68 +45,155 @@ section PGMAndCGD
 variable {d n : ℕ} {α : Fin d → Type*}
 
 /-- **Faithfulness assumption (Section 2, Definition 1, main.tex:175)**:
-every conditional independence `(F_a ⊥_P F_b | S)` in `p` implies graphical `d`-separation
-`(v_a ⊥_G v_b | S)` in `D` for distinct nodes `a ≠ b` outside `S`. -/
-def IsFaithfulPGM [∀ v, Fintype (α v)]
-    (D : Digraph (Fin d)) (p : (∀ v : Fin d, α v) → ℝ) : Prop :=
-  ∀ (hp : IsProbDist p) (a b : Fin d) (S : Set (Fin d)),
-    a ∉ S → b ∉ S → a ≠ b → configCondIndep hp {a} {b} S → D.DSeparated {a} {b} S
+every conditional independence `(F_a ⊥_P F_b | S)` under the joint probability measure `P` over
+arbitrary measurable feature spaces `α v` implies graphical `d`-separation `(v_a ⊥_G v_b | S)` in
+`D` for distinct nodes `a ≠ b` outside `S`. -/
+def IsFaithfulPGM [∀ v, MeasurableSpace (α v)]
+    (D : Digraph (Fin d)) (P : Measure (∀ v : Fin d, α v)) : Prop :=
+  ∀ (a b : Fin d) (S : Set (Fin d)),
+    a ∉ S → b ∉ S → a ≠ b →
+      blockCondIndep (fun v (x : ∀ w, α w) ↦ x v) P {a} {b} S → D.DSeparated {a} {b} S
 
-lemma isFaithfulPGM_def [∀ v, Fintype (α v)]
-    (D : Digraph (Fin d)) (p : (∀ v : Fin d, α v) → ℝ) :
-    IsFaithfulPGM D p =
-      (∀ (hp : IsProbDist p) (a b : Fin d) (S : Set (Fin d)),
-        a ∉ S → b ∉ S → a ≠ b → configCondIndep hp {a} {b} S → D.DSeparated {a} {b} S) := by rfl
+lemma isFaithfulPGM_def [∀ v, MeasurableSpace (α v)]
+    (D : Digraph (Fin d)) (P : Measure (∀ v : Fin d, α v)) :
+    IsFaithfulPGM D P =
+      (∀ (a b : Fin d) (S : Set (Fin d)),
+        a ∉ S → b ∉ S → a ≠ b →
+          blockCondIndep (fun v (x : ∀ w, α w) ↦ x v) P {a} {b} S →
+            D.DSeparated {a} {b} S) := by rfl
 
-lemma isFaithfulPGM_iff [∀ v, Fintype (α v)]
-    (D : Digraph (Fin d)) (p : (∀ v : Fin d, α v) → ℝ) :
-    IsFaithfulPGM D p ↔
-      ∀ (hp : IsProbDist p) (a b : Fin d) (S : Set (Fin d)),
-        a ∉ S → b ∉ S → a ≠ b → configCondIndep hp {a} {b} S → D.DSeparated {a} {b} S := by rfl
+lemma isFaithfulPGM_iff [∀ v, MeasurableSpace (α v)]
+    (D : Digraph (Fin d)) (P : Measure (∀ v : Fin d, α v)) :
+    IsFaithfulPGM D P ↔
+      ∀ (a b : Fin d) (S : Set (Fin d)),
+        a ∉ S → b ∉ S → a ≠ b →
+          blockCondIndep (fun v (x : ∀ w, α w) ↦ x v) P {a} {b} S →
+            D.DSeparated {a} {b} S := by rfl
 
 /-- **Definition 1 (Probabilistic Graphical Model, Section 2, main.tex:171–176)**:
 a directed graph `D` on `d` feature vertices is a probabilistic graphical model for a joint
-distribution `p` over `∀ v : Fin d, α v` when `p` factorizes into parent-conditioned factors
-`∏ v, K v (x|_{Pa(v)}) (x v)` and satisfies the faithfulness condition `IsFaithfulPGM D p`. -/
-def IsProbabilisticGraphicalModel [∀ v, Fintype (α v)]
-    (D : Digraph (Fin d)) (p : (∀ v : Fin d, α v) → ℝ) : Prop :=
-  HasBayesianFactorization D p ∧ IsFaithfulPGM D p
+distribution `P` over arbitrary measurable feature spaces `∀ v : Fin d, α v` when `P`
+decomposes as `∏ v, P(x_v | x_{Pa(v)})` and satisfies the faithfulness condition
+`IsFaithfulPGM D P`. -/
+def IsProbabilisticGraphicalModel [∀ v, MeasurableSpace (α v)]
+    (D : Digraph (Fin d)) (P : Measure (∀ v : Fin d, α v)) : Prop :=
+  HasMeasureBayesianFactorization D P ∧ IsFaithfulPGM D P
 
-lemma isProbabilisticGraphicalModel_def [∀ v, Fintype (α v)]
-    (D : Digraph (Fin d)) (p : (∀ v : Fin d, α v) → ℝ) :
-    IsProbabilisticGraphicalModel D p =
-      (HasBayesianFactorization D p ∧ IsFaithfulPGM D p) := by rfl
+lemma isProbabilisticGraphicalModel_def [∀ v, MeasurableSpace (α v)]
+    (D : Digraph (Fin d)) (P : Measure (∀ v : Fin d, α v)) :
+    IsProbabilisticGraphicalModel D P =
+      (HasMeasureBayesianFactorization D P ∧ IsFaithfulPGM D P) := by rfl
 
-@[simp]
-lemma isProbabilisticGraphicalModel_iff [∀ v, Fintype (α v)]
-    (D : Digraph (Fin d)) (p : (∀ v : Fin d, α v) → ℝ) :
-    IsProbabilisticGraphicalModel D p ↔
-      HasBayesianFactorization D p ∧ IsFaithfulPGM D p := by rfl
+lemma isProbabilisticGraphicalModel_iff [∀ v, MeasurableSpace (α v)]
+    (D : Digraph (Fin d)) (P : Measure (∀ v : Fin d, α v)) :
+    IsProbabilisticGraphicalModel D P ↔
+      HasMeasureBayesianFactorization D P ∧ IsFaithfulPGM D P := by rfl
 
-lemma IsProbabilisticGraphicalModel.hasBayesianFactorization [∀ v, Fintype (α v)]
-    {D : Digraph (Fin d)} {p : (∀ v : Fin d, α v) → ℝ}
-    (hPGM : IsProbabilisticGraphicalModel D p) : HasBayesianFactorization D p :=
+lemma IsProbabilisticGraphicalModel.hasMeasureBayesianFactorization
+    [∀ v, MeasurableSpace (α v)] {D : Digraph (Fin d)} {P : Measure (∀ v : Fin d, α v)}
+    (hPGM : IsProbabilisticGraphicalModel D P) : HasMeasureBayesianFactorization D P :=
   hPGM.1
 
-lemma IsProbabilisticGraphicalModel.isFaithfulPGM [∀ v, Fintype (α v)]
-    {D : Digraph (Fin d)} {p : (∀ v : Fin d, α v) → ℝ}
-    (hPGM : IsProbabilisticGraphicalModel D p) : IsFaithfulPGM D p :=
+lemma IsProbabilisticGraphicalModel.isFaithfulPGM
+    [∀ v, MeasurableSpace (α v)] {D : Digraph (Fin d)} {P : Measure (∀ v : Fin d, α v)}
+    (hPGM : IsProbabilisticGraphicalModel D P) : IsFaithfulPGM D P :=
   hPGM.2
 
-/-- An acyclic probabilistic graphical model satisfies the directed global Markov property
-(Lauritzen–Verma–Pearl): every `d`-separation in `D` yields conditional independence under `p`. -/
-theorem IsProbabilisticGraphicalModel.isDirectedGlobalMarkov
-    [∀ v, Fintype (α v)]
-    {D : Digraph (Fin d)} {p : (∀ v : Fin d, α v) → ℝ}
-    (hPGM : IsProbabilisticGraphicalModel D p) (hp : IsProbDist p) (hD : D.IsAcyclic) :
-    IsDirectedGlobalMarkov D (configCondIndep hp) :=
-  HasBayesianFactorization.isDirectedGlobalMarkov hp hD hPGM.hasBayesianFactorization
+/-- Every acyclic probabilistic graphical model defines a probability measure. -/
+theorem IsProbabilisticGraphicalModel.isProbabilityMeasure
+    [∀ v, MeasurableSpace (α v)] {D : Digraph (Fin d)} {P : Measure (∀ v : Fin d, α v)}
+    (hPGM : IsProbabilisticGraphicalModel D P) (hD : D.IsAcyclic) :
+    IsProbabilityMeasure P :=
+  hPGM.hasMeasureBayesianFactorization.isProbabilityMeasure hD
 
-/-- Non-vacuity witness for `IsProbabilisticGraphicalModel` on a nontrivial `Fin 2` DAG `0 → 1`. -/
+/-- An acyclic probabilistic graphical model satisfies the directed global Markov property
+(Lauritzen–Verma–Pearl): every `d`-separation in `D` yields conditional independence under `P`. -/
+theorem IsProbabilisticGraphicalModel.isDirectedGlobalMarkov
+    [∀ v, MeasurableSpace (α v)] {D : Digraph (Fin d)} {P : Measure (∀ v : Fin d, α v)}
+    (hPGM : IsProbabilisticGraphicalModel D P) (hD : D.IsAcyclic) :
+    IsDirectedGlobalMarkov D (blockCondIndep (fun v (x : ∀ w, α w) ↦ x v) P) :=
+  hPGM.hasMeasureBayesianFactorization.isDirectedGlobalMarkov hD
+
+/-- Finite-alphabet specialization bridge for Bayesian factorization: any discrete PMF
+factorization `HasBayesianFactorization D p` induces `HasMeasureBayesianFactorization` with
+respect to counting reference measures on `hp.toPMF.toMeasure`. -/
+theorem hasMeasureBayesianFactorization_of_discrete
+    [∀ v, Fintype (α v)] [∀ v, MeasurableSpace (α v)] [∀ v, DiscreteMeasurableSpace (α v)]
+    {D : Digraph (Fin d)} {p : (∀ v : Fin d, α v) → ℝ}
+    (hp : IsProbDist p) (hfac : HasBayesianFactorization D p) :
+    HasMeasureBayesianFactorization D hp.toPMF.toMeasure := by
+  classical
+  rcases hfac with ⟨Kd, hKd, rfl⟩
+  let ν : ∀ v : Fin d, Measure (α v) := fun _ ↦ Measure.count
+  let K : ∀ v : Fin d, (∀ w : D.inNeighborSet v, α w.1) → α v → ℝ≥0∞ :=
+    fun v u a ↦ ENNReal.ofReal (Kd v u a)
+  have hsing_pi : ∀ x : ∀ v : Fin d, α v, MeasurableSet ({x} : Set (∀ v : Fin d, α v)) := fun x ↦ by
+    have hx_pi : ({x} : Set (∀ v : Fin d, α v)) = Set.univ.pi (fun v ↦ {x v}) := by
+      ext y; simp [funext_iff]
+    rw [hx_pi]
+    exact MeasurableSet.univ_pi fun v ↦ MeasurableSet.of_discrete
+  let _ : MeasurableSingletonClass (∀ v : Fin d, α v) := ⟨hsing_pi⟩
+  rw [hasMeasureBayesianFactorization_iff]
+  refine ⟨ν, fun _ ↦ inferInstance, K, ?_, ?_⟩
+  · rw [isCondDensityFamily_iff]
+    refine ⟨fun v ↦ ?_, fun v u ↦ ?_⟩
+    · have hsing_dom : ∀ p : (∀ w : D.inNeighborSet v, α w.1) × α v,
+          MeasurableSet ({p} : Set ((∀ w : D.inNeighborSet v, α w.1) × α v)) := fun ⟨pa, a⟩ ↦ by
+        have hp_prod : ({(pa, a)} : Set ((∀ w : D.inNeighborSet v, α w.1) × α v)) =
+            ({pa} : Set (∀ w : D.inNeighborSet v, α w.1)) ×ˢ ({a} : Set (α v)) := by
+          ext ⟨pa', a'⟩; simp
+        have hpa_m : MeasurableSet ({pa} : Set (∀ w : D.inNeighborSet v, α w.1)) := by
+          have hpi : ({pa} : Set (∀ w : D.inNeighborSet v, α w.1)) =
+              Set.univ.pi (fun w ↦ {pa w}) := by
+            ext q; simp [funext_iff]
+          rw [hpi]
+          exact MeasurableSet.univ_pi fun _ ↦ MeasurableSet.of_discrete
+        rw [hp_prod]
+        exact hpa_m.prod MeasurableSet.of_discrete
+      let _ : MeasurableSingletonClass ((∀ w : D.inNeighborSet v, α w.1) × α v) := ⟨hsing_dom⟩
+      exact Measurable.of_discrete
+    · rw [lintegral_count, tsum_fintype,
+        ← ENNReal.ofReal_sum_of_nonneg (fun a _ ↦ hKd.nonneg v u a),
+        hKd.sum_eq_one v u, ENNReal.ofReal_one]
+  · refine Measure.ext_of_singleton fun x ↦ ?_
+    rw [hp.toPMF.toMeasure_apply_singleton x (hsing_pi x), hp.toPMF_apply, bayesianJointDist_apply,
+      withDensity_apply (bayesianJointDensity D K) (hsing_pi x),
+      lintegral_singleton, bayesianJointDensity_apply]
+    have hcnt : (Measure.pi ν) {x} = 1 := by
+      have hx_pi : ({x} : Set (∀ v : Fin d, α v)) = Set.univ.pi (fun v ↦ {x v}) := by
+        ext y; simp [funext_iff]
+      rw [hx_pi, Measure.pi_pi]
+      exact Finset.prod_eq_one fun v _ ↦ Measure.count_singleton (x v)
+    rw [hcnt, mul_one,
+      ENNReal.ofReal_prod_of_nonneg (fun v _ ↦ hKd.nonneg v (fun w ↦ x w.1) (x v))]
+
+/-- Finite-alphabet specialization bridge for faithfulness: `configCondIndep hp` faithfulness
+transfers directly to `IsFaithfulPGM D hp.toPMF.toMeasure`. -/
+theorem isFaithfulPGM_of_discrete
+    [∀ v, Fintype (α v)] [∀ v, MeasurableSpace (α v)] [∀ v, DiscreteMeasurableSpace (α v)]
+    {D : Digraph (Fin d)} {p : (∀ v : Fin d, α v) → ℝ} (hp : IsProbDist p)
+    (hfaith : ∀ (a b : Fin d) (S : Set (Fin d)),
+      a ∉ S → b ∉ S → a ≠ b → configCondIndep hp {a} {b} S → D.DSeparated {a} {b} S) :
+    IsFaithfulPGM D hp.toPMF.toMeasure := by
+  intro a b S ha hb hab hci
+  exact hfaith a b S ha hb hab ((configCondIndep_iff_blockCondIndep hp {a} {b} S).mpr hci)
+
+/-- Combined finite-alphabet bridge for Definition 1 (`IsProbabilisticGraphicalModel`). -/
+theorem isProbabilisticGraphicalModel_of_discrete
+    [∀ v, Fintype (α v)] [∀ v, MeasurableSpace (α v)] [∀ v, DiscreteMeasurableSpace (α v)]
+    {D : Digraph (Fin d)} {p : (∀ v : Fin d, α v) → ℝ} (hp : IsProbDist p)
+    (hfac : HasBayesianFactorization D p)
+    (hfaith : ∀ (a b : Fin d) (S : Set (Fin d)),
+      a ∉ S → b ∉ S → a ≠ b → configCondIndep hp {a} {b} S → D.DSeparated {a} {b} S) :
+    IsProbabilisticGraphicalModel D hp.toPMF.toMeasure :=
+  ⟨hasMeasureBayesianFactorization_of_discrete hp hfac, isFaithfulPGM_of_discrete hp hfaith⟩
+
+/-- Non-vacuity witness for discrete `IsProbabilisticGraphicalModel` on a nontrivial `Fin 2`
+DAG `0 → 1`. -/
 theorem exists_isProbabilisticGraphicalModel_fin_two :
-    ∃ (D : Digraph (Fin 2)) (p : (Fin 2 → Bool) → ℝ),
-      D ≠ ⊥ ∧ D.IsAcyclic ∧ IsProbDist p ∧
-        IsProbabilisticGraphicalModel (α := fun _ ↦ Bool) D p := by
+    ∃ (D : Digraph (Fin 2)) (p : (Fin 2 → Bool) → ℝ) (hp : IsProbDist p),
+      D ≠ ⊥ ∧ D.IsAcyclic ∧
+        IsProbabilisticGraphicalModel (α := fun _ ↦ Bool) D hp.toPMF.toMeasure := by
   let D : Digraph (Fin 2) := ⟨fun u v ↦ u = 0 ∧ v = 1⟩
   let p : (Fin 2 → Bool) → ℝ := fun x ↦ if x 1 = x 0 then 3 / 8 else 1 / 8
   let e : Bool × Bool ≃ (Fin 2 → Bool) :=
@@ -161,9 +253,7 @@ theorem exists_isProbabilisticGraphicalModel_fin_two :
       rw [Fintype.sum_equiv e.symm _
         (fun z ↦ if z.1 = true ∧ z.2 = true then (if z.2 = z.1 then (3 / 8 : ℝ) else 1 / 8)
           else 0)
-        (fun y ↦ by
-          dsimp only [e, p]
-          simp [and_comm])]
+        (fun y ↦ by dsimp only [e, p]; simp [and_comm])]
       simp only [Fintype.sum_prod_type, Fintype.sum_bool]
       norm_num
     have hs2 : cylinderMarginal p (∅ : Set (Fin 2)) (fun _ ↦ true) = 1 := by
@@ -186,8 +276,9 @@ theorem exists_isProbabilisticGraphicalModel_fin_two :
       norm_num
     rw [hs1, hs2, hs3, hs4]
     norm_num
-  have hfaith : IsFaithfulPGM (α := fun _ ↦ Bool) D p := by
-    intro hp' a b S ha hb hab hci
+  have hfaith : ∀ (a b : Fin 2) (S : Set (Fin 2)),
+      a ∉ S → b ∉ S → a ≠ b → configCondIndep hp {a} {b} S → D.DSeparated {a} {b} S := by
+    intro a b S ha hb hab hci
     have hS : S = ∅ := by
       ext v
       fin_cases a <;> fin_cases b <;> fin_cases v <;> simp_all
@@ -195,9 +286,374 @@ theorem exists_isProbabilisticGraphicalModel_fin_two :
     fin_cases a <;> fin_cases b
     · exact absurd rfl hab
     · exact absurd hci hnot01
-    · exact absurd ((isSemiGraphoid_configCondIndep hp').symm hci) hnot01
+    · exact absurd ((isSemiGraphoid_configCondIndep hp).symm hci) hnot01
     · exact absurd rfl hab
-  exact ⟨D, p, hDne, hDacyc, hp, ⟨K, hK, hjoint⟩, hfaith⟩
+  exact ⟨D, p, hp, hDne, hDacyc,
+    isProbabilisticGraphicalModel_of_discrete hp ⟨K, hK, hjoint⟩ hfaith⟩
+
+/-- Continuous non-vacuity witness for `IsProbabilisticGraphicalModel` on a nontrivial `Fin 2`
+DAG `0 → 1` with Gaussian conditional densities `X₀ ~ N(0, 1)` and `X₁ | X₀ ~ N(X₀, 1)`. -/
+theorem exists_isProbabilisticGraphicalModel_gaussian_fin_two :
+    ∃ (D : Digraph (Fin 2)) (P : Measure (Fin 2 → ℝ)),
+      D ≠ ⊥ ∧ D.IsAcyclic ∧ IsProbabilityMeasure P ∧
+        IsProbabilisticGraphicalModel (α := fun _ ↦ ℝ) D P := by
+  let D : Digraph (Fin 2) := ⟨fun u v ↦ u = 0 ∧ v = 1⟩
+  let ν : ∀ _ : Fin 2, Measure ℝ := fun _ ↦ volume
+  let K : ∀ v : Fin 2, (∀ _ : D.inNeighborSet v, ℝ) → ℝ → ℝ≥0∞ := fun v u x ↦
+    if hv : v = 1 then
+      ENNReal.ofReal (gaussianPDFReal (u ⟨0, Digraph.mem_inNeighborSet_iff.mpr ⟨rfl, hv⟩⟩) 1 x)
+    else
+      ENNReal.ofReal (gaussianPDFReal 0 1 x)
+  let P : Measure (Fin 2 → ℝ) := (Measure.pi ν).withDensity (bayesianJointDensity D K)
+  have hDne : D ≠ ⊥ := fun h ↦ by
+    have hadj : D.Adj 0 1 := ⟨rfl, rfl⟩
+    rw [h] at hadj
+    exact hadj
+  have hDacyc : D.IsAcyclic := by
+    have hlt : ∀ {a b : Fin 2}, Relation.TransGen D.Adj a b → a < b := by
+      intro a b hab
+      induction hab with
+      | single h => rcases h with ⟨rfl, rfl⟩; decide
+      | tail _ h ih => rcases h with ⟨rfl, rfl⟩; exact lt_trans ih (by decide)
+    intro v hv
+    exact lt_irrefl v (hlt hv)
+  have hK : IsCondDensityFamily D ν K := by
+    rw [isCondDensityFamily_iff]
+    refine ⟨fun v ↦ ?_, fun v u ↦ ?_⟩
+    · rcases eq_or_ne v 0 with rfl | hv0
+      · have hfn : Function.uncurry (K 0) = fun p ↦ ENNReal.ofReal (gaussianPDFReal 0 1 p.2) := by
+          funext p; dsimp only [Function.uncurry, K]; simp
+        rw [hfn]
+        exact ENNReal.measurable_ofReal.comp ((measurable_gaussianPDFReal 0 1).comp measurable_snd)
+      · have hv1 : v = 1 := Fin.eq_one_of_ne_zero v hv0
+        subst hv1
+        have hfn : Function.uncurry (K 1) =
+            fun p ↦ ENNReal.ofReal
+              (gaussianPDFReal (p.1 ⟨0, Digraph.mem_inNeighborSet_iff.mpr ⟨rfl, rfl⟩⟩) 1 p.2) := by
+          funext p; dsimp only [Function.uncurry, K]; simp
+        rw [hfn]
+        have hmap : Measurable (fun p : (∀ _ : D.inNeighborSet 1, ℝ) × ℝ ↦
+            (p.1 ⟨0, Digraph.mem_inNeighborSet_iff.mpr ⟨rfl, rfl⟩⟩, ((1 : ℝ≥0), p.2))) :=
+          ((measurable_pi_apply
+            (⟨0, Digraph.mem_inNeighborSet_iff.mpr ⟨rfl, rfl⟩⟩ : D.inNeighborSet 1)).comp
+            measurable_fst).prodMk (measurable_const.prodMk measurable_snd)
+        exact ENNReal.measurable_ofReal.comp (measurable_uncurry_gaussianPDFReal.comp hmap)
+    · rcases eq_or_ne v 0 with rfl | hv0
+      · simp only [K, ν, Fin.isValue, Fin.reduceEq, ↓reduceDIte]
+        exact lintegral_gaussianPDFReal_eq_one 0 one_ne_zero
+      · have hv1 : v = 1 := Fin.eq_one_of_ne_zero v hv0
+        subst hv1
+        simp only [K, ν, Fin.isValue, ↓reduceDIte]
+        exact lintegral_gaussianPDFReal_eq_one _ one_ne_zero
+  have hfac : HasMeasureBayesianFactorization D P :=
+    hasMeasureBayesianFactorization_iff D P |>.mpr ⟨ν, inferInstance, K, hK, rfl⟩
+  have : IsProbabilityMeasure P := hfac.isProbabilityMeasure hDacyc
+  have hm_dens : Measurable (bayesianJointDensity (α := fun _ ↦ ℝ) D K) := by
+    have hK_m := ((isCondDensityFamily_iff D ν K).mp hK).1
+    have hfn : bayesianJointDensity (α := fun _ ↦ ℝ) D K =
+        fun x ↦ ∏ v : Fin 2, Function.uncurry (K v) (fun w ↦ x w.1, x v) := by
+      funext x
+      rw [bayesianJointDensity_apply]
+      rfl
+    rw [hfn]
+    exact Finset.measurable_prod Finset.univ fun v _ ↦ (hK_m v).comp
+      ((measurable_pi_iff.mpr fun w ↦ measurable_pi_apply w.1).prodMk (measurable_pi_apply v))
+  let e : ℝ × ℝ ≃ᵐ (Fin 2 → ℝ) :=
+    { toFun := fun p i ↦ if i = 0 then p.1 else p.2
+      invFun := fun x ↦ (x 0, x 1)
+      left_inv := fun ⟨_, _⟩ ↦ rfl
+      right_inv := fun x ↦ funext fun i ↦ by fin_cases i <;> rfl
+      measurable_toFun := measurable_pi_iff.mpr fun i ↦ by
+        fin_cases i <;> simp [measurable_fst, measurable_snd]
+      measurable_invFun := (measurable_pi_apply 0).prodMk (measurable_pi_apply 1) }
+  have hmp_e : MeasurePreserving e (volume.prod volume) (Measure.pi ν) := by
+    refine ⟨e.measurable, (Measure.pi_eq fun S hS ↦ ?_).symm⟩
+    rw [Measure.map_apply e.measurable (MeasurableSet.univ_pi hS)]
+    have hpre : e ⁻¹' Set.univ.pi S = S 0 ×ˢ S 1 := by
+      ext ⟨a, b⟩
+      simp only [Set.mem_preimage, Set.mem_pi, Set.mem_univ, forall_true_left, Set.mem_prod, e,
+        MeasurableEquiv.coe_mk, Equiv.coe_fn_mk]
+      exact ⟨fun h ↦ ⟨h 0, h 1⟩, fun h i ↦ by fin_cases i <;> simp [h]⟩
+    rw [hpre, Measure.prod_prod, Fin.prod_univ_two]
+  have hneg_dens : ∀ x : Fin 2 → ℝ, bayesianJointDensity D K (-x) = bayesianJointDensity D K x := by
+    intro x
+    simp only [bayesianJointDensity_apply, Fin.prod_univ_two, K, Fin.isValue,
+      Fin.reduceEq, ↓reduceDIte, Pi.neg_apply, gaussianPDFReal]
+    congr 2 <;> ring_nf
+  have hmp_neg : MeasurePreserving (Neg.neg : (Fin 2 → ℝ) → (Fin 2 → ℝ))
+      (Measure.pi ν) (Measure.pi ν) := by
+    refine ⟨measurable_neg, (Measure.pi_eq fun S hS ↦ ?_).symm⟩
+    rw [Measure.map_apply measurable_neg (MeasurableSet.univ_pi hS)]
+    have hpre : (Neg.neg : (Fin 2 → ℝ) → (Fin 2 → ℝ)) ⁻¹' Set.univ.pi S =
+        Set.univ.pi (fun i ↦ Neg.neg ⁻¹' S i) := by
+      ext x; simp
+    rw [hpre, Measure.pi_pi]
+    refine Finset.prod_congr rfl fun i _ ↦ ?_
+    exact (Measure.measurePreserving_neg (volume : Measure ℝ)).measure_preimage
+      (hS i).nullMeasurableSet
+  have hP_neg : ∀ {s : Set (Fin 2 → ℝ)}, MeasurableSet s → P (Neg.neg ⁻¹' s) = P s := by
+    intro s hs
+    simp only [P, withDensity_apply (bayesianJointDensity D K) (measurable_neg hs),
+      withDensity_apply (bayesianJointDensity D K) hs]
+    rw [← lintegral_indicator (measurable_neg hs), ← lintegral_indicator hs]
+    have hind : (Neg.neg ⁻¹' s).indicator (bayesianJointDensity D K) =
+        fun x ↦ s.indicator (bayesianJointDensity D K) (-x) := by
+      ext x
+      by_cases hx : -x ∈ s
+      · rw [Set.indicator_of_mem (show x ∈ Neg.neg ⁻¹' s from hx), Set.indicator_of_mem hx,
+          hneg_dens]
+      · rw [Set.indicator_of_notMem (show x ∉ Neg.neg ⁻¹' s from hx), Set.indicator_of_notMem hx]
+    rw [hind]
+    exact hmp_neg.lintegral_comp (hm_dens.indicator hs)
+  have hzero0 : P {x : Fin 2 → ℝ | x 0 = 0} = 0 := by
+    have hpi : (Measure.pi ν) {x : Fin 2 → ℝ | x 0 = 0} = 0 := by
+      have hset : {x : Fin 2 → ℝ | x 0 = 0} =
+          Set.univ.pi (fun i : Fin 2 ↦ if i = 0 then ({0} : Set ℝ) else Set.univ) := by
+        ext x; simp
+      rw [hset, Measure.pi_pi, Fin.prod_univ_two]
+      simp [ν]
+    exact withDensity_absolutelyContinuous (Measure.pi ν) (bayesianJointDensity D K) hpi
+  have hzero1 : P {x : Fin 2 → ℝ | x 1 = 0} = 0 := by
+    have hpi : (Measure.pi ν) {x : Fin 2 → ℝ | x 1 = 0} = 0 := by
+      have hset : {x : Fin 2 → ℝ | x 1 = 0} =
+          Set.univ.pi (fun i : Fin 2 ↦ if i = 1 then ({0} : Set ℝ) else Set.univ) := by
+        ext x; simp
+      rw [hset, Measure.pi_pi, Fin.prod_univ_two]
+      simp [ν]
+    exact withDensity_absolutelyContinuous (Measure.pi ν) (bayesianJointDensity D K) hpi
+  let t₀ : Set (Fin 2 → ℝ) := {x | 0 < x 0}
+  let t₁ : Set (Fin 2 → ℝ) := {x | 0 < x 1}
+  have ht₀_m : MeasurableSet t₀ := (measurable_pi_apply 0) measurableSet_Ioi
+  have ht₁_m : MeasurableSet t₁ := (measurable_pi_apply 1) measurableSet_Ioi
+  have hPt₀ : P t₀ = 1 / 2 := by
+    have hneg_pre : Neg.neg ⁻¹' t₀ = {x : Fin 2 → ℝ | x 0 < 0} := by
+      ext x; simp [t₀]
+    have hlt : P {x : Fin 2 → ℝ | x 0 < 0} = P t₀ := hneg_pre ▸ hP_neg ht₀_m
+    have hdisj : Disjoint t₀ {x : Fin 2 → ℝ | x 0 < 0} :=
+      Set.disjoint_left.mpr fun x hx1 hx2 ↦
+        lt_asymm (show 0 < x 0 from hx1) (show x 0 < 0 from hx2)
+    have hunion : t₀ ∪ {x : Fin 2 → ℝ | x 0 < 0} = ({x : Fin 2 → ℝ | x 0 = 0})ᶜ := by
+      ext x; simp [t₀, lt_or_lt_iff_ne, eq_comm]
+    have hsum : P t₀ + P {x : Fin 2 → ℝ | x 0 < 0} = 1 := by
+      have hz0_m : MeasurableSet ({x : Fin 2 → ℝ | x 0 = 0}) :=
+        (measurable_pi_apply 0) (measurableSet_singleton 0)
+      rw [← measure_union hdisj ((measurable_pi_apply 0) measurableSet_Iio), hunion,
+        measure_compl hz0_m (measure_ne_top P _), hzero0, measure_univ, tsub_zero]
+    rw [hlt] at hsum
+    have hreal : (P t₀).toReal = 1 / 2 := by
+      have hs := congrArg ENNReal.toReal hsum
+      rw [ENNReal.toReal_add (measure_ne_top P _) (measure_ne_top P _), ENNReal.toReal_one] at hs
+      linarith
+    rw [← ENNReal.ofReal_toReal (measure_ne_top P t₀), hreal,
+      ENNReal.ofReal_div_of_pos (by norm_num), ENNReal.ofReal_one, ENNReal.ofReal_ofNat]
+  have hPt₁ : P t₁ = 1 / 2 := by
+    have hneg_pre : Neg.neg ⁻¹' t₁ = {x : Fin 2 → ℝ | x 1 < 0} := by
+      ext x; simp [t₁]
+    have hlt : P {x : Fin 2 → ℝ | x 1 < 0} = P t₁ := hneg_pre ▸ hP_neg ht₁_m
+    have hdisj : Disjoint t₁ {x : Fin 2 → ℝ | x 1 < 0} :=
+      Set.disjoint_left.mpr fun x hx1 hx2 ↦
+        lt_asymm (show 0 < x 1 from hx1) (show x 1 < 0 from hx2)
+    have hunion : t₁ ∪ {x : Fin 2 → ℝ | x 1 < 0} = ({x : Fin 2 → ℝ | x 1 = 0})ᶜ := by
+      ext x; simp [t₁, lt_or_lt_iff_ne, eq_comm]
+    have hsum : P t₁ + P {x : Fin 2 → ℝ | x 1 < 0} = 1 := by
+      have hz1_m : MeasurableSet ({x : Fin 2 → ℝ | x 1 = 0}) :=
+        (measurable_pi_apply 1) (measurableSet_singleton 0)
+      rw [← measure_union hdisj ((measurable_pi_apply 1) measurableSet_Iio), hunion,
+        measure_compl hz1_m (measure_ne_top P _), hzero1, measure_univ, tsub_zero]
+    rw [hlt] at hsum
+    have hreal : (P t₁).toReal = 1 / 2 := by
+      have hs := congrArg ENNReal.toReal hsum
+      rw [ENNReal.toReal_add (measure_ne_top P _) (measure_ne_top P _), ENNReal.toReal_one] at hs
+      linarith
+    rw [← ENNReal.ofReal_toReal (measure_ne_top P t₁), hreal,
+      ENNReal.ofReal_div_of_pos (by norm_num), ENNReal.ofReal_one, ENNReal.ofReal_ofNat]
+  have hgt_quarter : (1 / 4 : ℝ≥0∞) < P (t₀ ∩ t₁) := by
+    let Apos : Set (Fin 2 → ℝ) := t₀ ∩ t₁
+    let Aneg : Set (Fin 2 → ℝ) := {x : Fin 2 → ℝ | 0 < x 0 ∧ x 1 < 0}
+    let Azero : Set (Fin 2 → ℝ) := {x : Fin 2 → ℝ | 0 < x 0 ∧ x 1 = 0}
+    have hApos_m : MeasurableSet Apos := ht₀_m.inter ht₁_m
+    have hAneg_m : MeasurableSet Aneg := ht₀_m.inter ((measurable_pi_apply 1) measurableSet_Iio)
+    have hAzero_m : MeasurableSet Azero :=
+      ht₀_m.inter ((measurable_pi_apply 1) (measurableSet_singleton 0))
+    have hAzero_meas : P Azero = 0 :=
+      measure_mono_null (fun x (hx : 0 < x 0 ∧ x 1 = 0) ↦ hx.2) hzero1
+    have hpart : P Apos + P Aneg = P t₀ := by
+      have hdisj1 : Disjoint Apos Aneg :=
+        Set.disjoint_left.mpr fun x (hx1 : x ∈ t₀ ∩ t₁) (hx2 : 0 < x 0 ∧ x 1 < 0) ↦
+          lt_asymm (show 0 < x 1 from hx1.2) hx2.2
+      have hdisj2 : Disjoint (Apos ∪ Aneg) Azero :=
+        Set.disjoint_left.mpr fun x hx1 (hx2 : 0 < x 0 ∧ x 1 = 0) ↦ by
+          rcases hx1 with (hx1 : x ∈ t₀ ∩ t₁) | (hx1 : 0 < x 0 ∧ x 1 < 0)
+          · exact ne_of_gt (show 0 < x 1 from hx1.2) hx2.2
+          · exact ne_of_lt hx1.2 hx2.2
+      have hunion : t₀ = (Apos ∪ Aneg) ∪ Azero := by
+        ext x
+        simp only [Apos, Aneg, Azero, t₀, t₁, Set.mem_union, Set.mem_inter_iff, Set.mem_ofPred_eq]
+        constructor
+        · intro hx0
+          rcases lt_trichotomy (x 1) 0 with hx1 | hx1 | hx1
+          · exact Or.inl (Or.inr ⟨hx0, hx1⟩)
+          · exact Or.inr ⟨hx0, hx1⟩
+          · exact Or.inl (Or.inl ⟨hx0, hx1⟩)
+        · rintro ((⟨hx0, _⟩ | ⟨hx0, _⟩) | ⟨hx0, _⟩) <;> exact hx0
+      rw [hunion, measure_union hdisj2 hAzero_m, measure_union hdisj1 hAneg_m, hAzero_meas,
+        add_zero]
+    let S : Set (ℝ × ℝ) := Set.Ioi 0 ×ˢ Set.Ioi 0
+    have hS_m : MeasurableSet S := measurableSet_Ioi.prod measurableSet_Ioi
+    let f : ℝ × ℝ → ℝ≥0∞ := fun p ↦
+      ENNReal.ofReal (gaussianPDFReal 0 1 p.1) * ENNReal.ofReal (gaussianPDFReal p.1 1 p.2)
+    let g : ℝ × ℝ → ℝ≥0∞ := fun p ↦ f (p.1, -p.2)
+    have hf_eq : f = bayesianJointDensity D K ∘ e := by
+      funext ⟨a, b⟩
+      simp [f, bayesianJointDensity_apply, Fin.prod_univ_two, K, e]
+    have hm_f : Measurable f := hf_eq ▸ hm_dens.comp e.measurable
+    have hm_g : Measurable g :=
+      hm_f.comp (measurable_fst.prodMk (measurable_neg.comp measurable_snd))
+    have hP_pos : P Apos = ∫⁻ p in S, f p ∂(volume.prod volume) := by
+      have hpre : e ⁻¹' Apos = S := by
+        ext ⟨a, b⟩; simp [Apos, S, t₀, t₁, e]
+      dsimp only [P]
+      rw [withDensity_apply (bayesianJointDensity D K) hApos_m, ← lintegral_indicator hApos_m]
+      have hpre_ind : ∀ p, Apos.indicator (bayesianJointDensity D K) (e p) =
+          S.indicator f p := by
+        intro p
+        by_cases hp : p ∈ S
+        · have he : e p ∈ Apos := by simpa [← hpre] using hp
+          rw [Set.indicator_of_mem he, Set.indicator_of_mem hp, hf_eq, Function.comp_apply]
+        · have he : e p ∉ Apos := fun h ↦ hp (by simpa [← hpre] using h)
+          rw [Set.indicator_of_notMem he, Set.indicator_of_notMem hp]
+      rw [← hmp_e.lintegral_comp (hm_dens.indicator hApos_m)]
+      simp_rw [hpre_ind]
+      exact lintegral_indicator hS_m f
+    let flip2 : ℝ × ℝ → ℝ × ℝ := fun p ↦ (p.1, -p.2)
+    have hmp_flip2 : MeasurePreserving flip2 (volume.prod volume) (volume.prod volume) :=
+      (MeasurePreserving.id volume).prod (Measure.measurePreserving_neg volume)
+    have hP_neg' : P Aneg = ∫⁻ p in S, g p ∂(volume.prod volume) := by
+      have hpre : e ⁻¹' Aneg = flip2 ⁻¹' S := by
+        ext ⟨a, b⟩; simp [Aneg, S, flip2, e]
+      dsimp only [P]
+      rw [withDensity_apply (bayesianJointDensity D K) hAneg_m, ← lintegral_indicator hAneg_m]
+      have hpre_ind : ∀ p : ℝ × ℝ, Aneg.indicator (bayesianJointDensity D K) (e p) =
+          S.indicator g (flip2 p) := by
+        rintro ⟨a, b⟩
+        by_cases hp : flip2 (a, b) ∈ S
+        · have he : e (a, b) ∈ Aneg := (Set.ext_iff.mp hpre (a, b)).mpr hp
+          rw [Set.indicator_of_mem he, Set.indicator_of_mem hp]
+          dsimp only [g, flip2]
+          rw [neg_neg, hf_eq, Function.comp_apply]
+        · have he : e (a, b) ∉ Aneg := fun h ↦ hp ((Set.ext_iff.mp hpre (a, b)).mp h)
+          rw [Set.indicator_of_notMem he, Set.indicator_of_notMem hp]
+      rw [← hmp_e.lintegral_comp (hm_dens.indicator hAneg_m)]
+      simp_rw [hpre_ind]
+      rw [hmp_flip2.lintegral_comp (hm_g.indicator hS_m), lintegral_indicator hS_m]
+    have hlt_pt : ∀ p ∈ S, g p < f p := by
+      rintro ⟨a, b⟩ ⟨ha, hb⟩
+      have ha_pos : 0 < a := ha
+      have hb_pos : 0 < b := hb
+      have h0_pos : 0 < gaussianPDFReal 0 1 a := gaussianPDFReal_pos 0 1 a one_ne_zero
+      have h1_lt : gaussianPDFReal a 1 (-b) < gaussianPDFReal a 1 b := by
+        simp only [gaussianPDFReal, NNReal.coe_one, mul_one]
+        have hpref : 0 < (Real.sqrt (2 * Real.pi))⁻¹ :=
+          inv_pos.mpr (Real.sqrt_pos.mpr (by positivity))
+        refine mul_lt_mul_of_pos_left (Real.exp_strictMono ?_) hpref
+        have hsq : (b - a) ^ 2 < (-b - a) ^ 2 := by nlinarith
+        linarith
+      have hr_lt : gaussianPDFReal 0 1 a * gaussianPDFReal a 1 (-b) <
+          gaussianPDFReal 0 1 a * gaussianPDFReal a 1 b :=
+        mul_lt_mul_of_pos_left h1_lt h0_pos
+      have hr_pos : 0 < gaussianPDFReal 0 1 a * gaussianPDFReal a 1 b :=
+        mul_pos h0_pos (gaussianPDFReal_pos a 1 b one_ne_zero)
+      dsimp only [f, g]
+      rw [← ENNReal.ofReal_mul (gaussianPDFReal_nonneg _ _ _),
+        ← ENNReal.ofReal_mul (gaussianPDFReal_nonneg _ _ _)]
+      exact ENNReal.ofReal_lt_ofReal_iff hr_pos |>.mpr hr_lt
+    have hlt_meas : P Aneg < P Apos := by
+      by_contra hle
+      push Not at hle
+      have heq_int : ∫⁻ p in S, f p ∂(volume.prod volume) =
+          ∫⁻ p in S, g p ∂(volume.prod volume) :=
+        le_antisymm (hP_pos ▸ hP_neg' ▸ hle)
+          (setLIntegral_mono_ae' hS_m (ae_of_all _ fun p hp ↦ (hlt_pt p hp).le))
+      have hfin : ∫⁻ p in S, g p ∂(volume.prod volume) ≠ ⊤ :=
+        hP_neg' ▸ measure_ne_top P Aneg
+      have hae_le : g ≤ᵐ[(volume.prod volume).restrict S] f :=
+        (ae_restrict_iff' hS_m).mpr (ae_of_all _ fun p hp ↦ (hlt_pt p hp).le)
+      have hsub0 : ∫⁻ p in S, (f p - g p) ∂(volume.prod volume) = 0 := by
+        rw [lintegral_sub hm_g hfin hae_le, heq_int, tsub_self]
+      have hae_sub : ∀ᵐ p ∂((volume.prod volume).restrict S), f p - g p = 0 :=
+        (lintegral_eq_zero_iff (hm_f.sub hm_g)).mp hsub0
+      have hnull : (volume.prod volume) S = 0 := by
+        have hne_m : MeasurableSet {p : ℝ × ℝ | f p - g p ≠ 0} :=
+          ((hm_f.sub hm_g) (measurableSet_singleton 0)).compl
+        have hinter : {p : ℝ × ℝ | f p - g p ≠ 0} ∩ S = S := by
+          ext p
+          exact ⟨fun h ↦ h.2, fun hp ↦ ⟨ne_of_gt (tsub_pos_of_lt (hlt_pt p hp)), hp⟩⟩
+        rw [← hinter, ← Measure.restrict_apply hne_m]
+        exact ae_iff.mp hae_sub
+      have hS_pos : (volume.prod volume) S = ⊤ := by
+        simp [S, Measure.prod_prod, Real.volume_Ioi]
+      exact ENNReal.top_ne_zero (hS_pos.symm.trans hnull)
+    have hlt2 : P Apos + P Aneg < P Apos + P Apos :=
+      ENNReal.add_lt_add_left (measure_ne_top P Apos) hlt_meas
+    rw [hpart, hPt₀] at hlt2
+    by_contra hle4
+    push Not at hle4
+    have hle2 : P Apos + P Apos ≤ 1 / 4 + 1 / 4 := add_le_add hle4 hle4
+    have hhalf : (1 / 4 : ℝ≥0∞) + 1 / 4 = 1 / 2 := by
+      rw [← ENNReal.ofReal_ofNat 4, ← ENNReal.ofReal_ofNat 2, ← ENNReal.ofReal_one,
+        ← ENNReal.ofReal_div_of_pos (by norm_num), ← ENNReal.ofReal_div_of_pos (by norm_num),
+        ← ENNReal.ofReal_add (by norm_num) (by norm_num)]
+      norm_num
+    exact lt_irrefl (1 / 2 : ℝ≥0∞) (hlt2.trans_le (hle2.trans_eq hhalf))
+  have hnot01 : ¬ blockCondIndep (fun v (x : Fin 2 → ℝ) ↦ x v) P {0} {1} ∅ := by
+    intro hCI
+    have ht₀_b : MeasurableSet[TauCeti.Probability.blockSigma
+        (fun v (x : Fin 2 → ℝ) ↦ x v) {0}] t₀ := by
+      rw [TauCeti.Probability.blockSigma_def]
+      exact le_iSup₂ (f := fun v (_ : v ∈ ({0} : Set (Fin 2))) ↦
+        MeasurableSpace.comap (fun x : Fin 2 → ℝ ↦ x v) inferInstance)
+        0 (Set.mem_singleton 0) t₀ ⟨Set.Ioi 0, measurableSet_Ioi, rfl⟩
+    have ht₁_b : MeasurableSet[TauCeti.Probability.blockSigma
+        (fun v (x : Fin 2 → ℝ) ↦ x v) {1}] t₁ := by
+      rw [TauCeti.Probability.blockSigma_def]
+      exact le_iSup₂ (f := fun v (_ : v ∈ ({1} : Set (Fin 2))) ↦
+        MeasurableSpace.comap (fun x : Fin 2 → ℝ ↦ x v) inferInstance)
+        1 (Set.mem_singleton 1) t₁ ⟨Set.Ioi 0, measurableSet_Ioi, rfl⟩
+    have hbot : TauCeti.Probability.blockSigma
+        (fun v (x : Fin 2 → ℝ) ↦ x v) (∅ : Set (Fin 2)) = ⊥ := by
+      simp [TauCeti.Probability.blockSigma_def]
+    have h_ae := hCI ht₀_b ht₁_b
+    have hind_int : ∀ {s : Set (Fin 2 → ℝ)}, MeasurableSet s →
+        (∫ x, s.indicator (fun _ ↦ (1 : ℝ)) x ∂P) = P.real s := fun hs ↦ by
+      rw [integral_indicator hs, setIntegral_const, smul_eq_mul, mul_one]
+    rw [hbot, condExp_bot, condExp_bot, condExp_bot] at h_ae
+    simp_rw [hind_int (ht₀_m.inter ht₁_m), hind_int ht₀_m, hind_int ht₁_m] at h_ae
+    obtain ⟨x, hx⟩ := Filter.Eventually.exists h_ae
+    simp only [Pi.mul_apply] at hx
+    have hmul : P (t₀ ∩ t₁) = P t₀ * P t₁ := by
+      rw [← ENNReal.ofReal_toReal (measure_ne_top P (t₀ ∩ t₁)), ← Measure.real_def, hx,
+        ENNReal.ofReal_mul measureReal_nonneg, Measure.real_def, Measure.real_def,
+        ENNReal.ofReal_toReal (measure_ne_top P t₀),
+        ENNReal.ofReal_toReal (measure_ne_top P t₁)]
+    rw [hPt₀, hPt₁] at hmul
+    have hq : (1 / 2 : ℝ≥0∞) * (1 / 2) = 1 / 4 := by
+      rw [← ENNReal.ofReal_ofNat 4, ← ENNReal.ofReal_ofNat 2, ← ENNReal.ofReal_one,
+        ← ENNReal.ofReal_div_of_pos (by norm_num), ← ENNReal.ofReal_div_of_pos (by norm_num),
+        ← ENNReal.ofReal_mul (by norm_num)]
+      norm_num
+    rw [hmul, hq] at hgt_quarter
+    exact lt_irrefl _ hgt_quarter
+  have hfaith : IsFaithfulPGM (α := fun _ ↦ ℝ) D P := by
+    intro a b S ha hb hab hci
+    have hS : S = ∅ := by
+      ext v; fin_cases a <;> fin_cases b <;> fin_cases v <;> simp_all
+    subst hS
+    fin_cases a <;> fin_cases b
+    · exact absurd rfl hab
+    · exact absurd hci hnot01
+    · exact absurd ((isSemiGraphoid_blockCondIndep fun v ↦ measurable_pi_apply v).symm hci) hnot01
+    · exact absurd rfl hab
+  exact ⟨D, P, hDne, hDacyc, inferInstance, hfac, hfaith⟩
 
 /-- **Definition 2 (Causal Graph Discovery, Section 2, main.tex:177–179)**:
 A deterministic causal graph discovery (CGD) algorithm maps an `n`-sample observational dataset

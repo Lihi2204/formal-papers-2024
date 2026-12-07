@@ -54,20 +54,19 @@ spherical-radial integral representation, `z`-uniform Slater condition, Proposit
 `Differentiability_Gaussian_Mixture_Models.tex` (`arXiv:2411.02721`,
 2026-07-08):
 
-* `\label{sec:theory}`, `\label{eqeta0}`, `\label{eq:condProb}`, `\label{function_e}`,
-  `\label{assumption1}`, `\label{exp:Prob}`: `covMat`, `gmmKernel`, `gmmMeasure`,
+* Section 2.3 and Eqs. (5)–(9): `covMat`, `gmmKernel`, `gmmMeasure`,
   `BoundedMixtureParams`, `condProb`, `probFun`, `radialProb`, `IsUniformSlaterAt`.
-* `\label{prop:econtinua}` (Proposition 1): `measurable_radialProb`,
+* Proposition 1 (Section 3): `measurable_radialProb`,
   `continuousAt_radialProb_of_isUniformSlaterAt`.
-* `\label{def:growthcon}` (Definition 1): `HasExpGrowthAt`.
+* Definition 1 (Section 3): `HasExpGrowthAt`.
 
 ## Formalization notes
 
-* `\label{eqeta0}` (Section 2.3): writes `Σ(c) := L(c)ᵀ L(c)`, which conflicts with `L Lᵀ = Σ` in
-  `\label{SECTION_SRD_GAUSSIAN}` and the conditional representation `ξ | {C = c} = z(c) + R L(c) Θ`
+* Eq. (5) (Section 2.3): writes `Σ(c) := L(c)ᵀ L(c)`, which conflicts with `L Lᵀ = Σ` in
+  Section 2.1 and the conditional representation `ξ | {C = c} = z(c) + R L(c) Θ`
   (covariance `L(c) L(c)ᵀ`). Here `covMat L c = L c * (L c)ᵀ`.
-* `\label{prop:econtinua}` (Proposition 1): the second part omits the continuity of `g(·, z)` and
-  convexity of `g(x, ·)` used in its own proof (`Appendix A`); we include both hypotheses.
+* Proposition 1 (Section 3): the second part omits the continuity of `g(·, z)` and
+  convexity of `g(x, ·)` used in its own proof (Appendix A); we include both hypotheses.
 -/
 
 public section
@@ -430,13 +429,11 @@ theorem probFun_le_one [MeasurableSpace C] (ν : Measure C) [IsProbabilityMeasur
     (g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m) → ℝ)
     (x : EuclideanSpace ℝ (Fin n)) :
     probFun ν z L g x ≤ 1 := by
-  by_cases hint : Integrable (fun c ↦ condProb z L g c x) ν
-  · calc probFun ν z L g x = ∫ c, condProb z L g c x ∂ν := probFun_apply ν z L g x
-      _ ≤ ∫ _ : C, (1 : ℝ) ∂ν :=
-          integral_mono hint (integrable_const 1) fun c ↦ condProb_le_one z L g c x
-      _ = 1 := by simp
-  · rw [probFun_apply, integral_undef hint]
-    exact zero_le_one
+  calc probFun ν z L g x = ∫ c, condProb z L g c x ∂ν := probFun_apply ν z L g x
+    _ ≤ ∫ _ : C, (1 : ℝ) ∂ν :=
+        integral_mono_of_nonneg (Filter.Eventually.of_forall fun c ↦ condProb_nonneg z L g c x)
+          (integrable_const 1) (Filter.Eventually.of_forall fun c ↦ condProb_le_one z L g c x)
+    _ = 1 := by simp
 
 /-- Under measurability of `z`, `L`, and `g x`, `Φ(x) = (gmmMeasure ν z L).real {ξ | g(x, ξ) ≤ 0}`.
 -/

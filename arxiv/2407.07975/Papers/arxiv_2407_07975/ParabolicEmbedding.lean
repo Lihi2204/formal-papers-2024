@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Robert Nicolaides, Peter Rowley, "The
    Bruhat Order of a Finite Coxeter Group and Elnitsky Tilings", arXiv:2407.07975,
-   https://arxiv.org/abs/2407.07975v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2407.07975v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Linarith
 Formalizes the parabolic permutation construction `φ_≪^J` on minimal right coset representatives
 `ʲW` of a standard parabolic subgroup `W_J`, together with Lemma 3.3, Theorems 1.5 and 1.6, and
 Theorem 1.1 of Robert Nicolaides and Peter Rowley, *The Bruhat Order of a Finite Coxeter Group and
-Elnitsky Tilings* (`arXiv:2407.07975v1`), plus compiling counterexamples for three convention and
+Elnitsky Tilings* (`arXiv:2407.07975v2`), plus compiling counterexamples for three convention and
 hypothesis discrepancies in the source paper.
 
 ## Main declarations

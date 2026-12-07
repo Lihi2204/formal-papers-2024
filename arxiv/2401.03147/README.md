@@ -1,5 +1,7 @@
 # A Fast Offline/Online Forward Solver for Stationary Transport Equation (`arXiv:2401.03147v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of Jingyi Fu and Min Tang, *A fast offline/online forward solver for stationary transport equation with multiple inflow boundary conditions and varying coefficients* (`arXiv:2401.03147v1`), organized across 17 submodules inside `namespace Papers.arxiv_2401_03147` and exported via `Papers/arxiv_2401_03147.lean`.
 
 ## Source & Attribution

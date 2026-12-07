@@ -23,11 +23,11 @@ import TauCeti.LinearAlgebra.Matrix.Rank
 
 Formalization of Subsection 6.2 (*The Ehrhart polynomial of the tocyclotope*, lines 1176–1257)
 of Eleon Bach, Matthias Beck, and Sophie Rehberg, *Acyclotopes and Tocyclotopes*
-(`arXiv:2409.15227v1`) under standard Lean axioms:
+(`arXiv:2409.15227v2`) under standard Lean axioms:
 
 - **Spanning sets & minimal component count**: `signedSpanningSubsets`,
   `minPseudoForestCompCount`, `isIntegralBinet_of_connected_basis`.
-- **Dual column independence & minor-gcd duality Corollary** (`arXiv:2409.15227v1`, lines
+- **Dual column independence & minor-gcd duality Corollary** (`arXiv:2409.15227v2`, lines
   1204–1210): `linearIndependent_cols_signedDualMatrix_iff`,
   `submatrixMinorGcd_signedDualMatrix_mul`, `submatrixMinorGcd_signedDualMatrix_eq_nat_div`,
   `submatrixMinorGcd_signedDualMatrix_eq_div`.
@@ -161,7 +161,7 @@ theorem map_spanningColSubsets_incidenceMatrix {V E : Type*} [Fintype V] [Decida
 
 /-- The minimal number $\mathrm{pc}(F) + \mathrm{lc}(F)$ of pseudo-tree components plus
 loop-tree components among bases (maximal pseudo-forests) $F \subseteq S$ of `Γ.signedMatroid`
-(`arXiv:2409.15227v1`, line 1191). -/
+(`arXiv:2409.15227v2`, line 1191). -/
 noncomputable def minPseudoForestCompCount {V E : Type*} [DecidableEq V]
     (Γ : SignedBidirectedGraph V E) (S : Finset E) : ℕ :=
   sInf {k : ℕ | ∃ F : Finset E, F ⊆ S ∧ Γ.signedMatroid.IsBase (F : Set E) ∧
@@ -501,7 +501,7 @@ theorem minPseudoForestCompCount_univ_eq_one_of_not_hasHalfedge {V E : Type*} [F
 end SpanningAndComponents
 
 /-! ### 2. Corollary: Dual Independence and Minor-GCD Duality
-(`arXiv:2409.15227v1`, lines 1204–1210) -/
+(`arXiv:2409.15227v2`, lines 1204–1210) -/
 
 section SignedDualMinorGcdCorollary
 
@@ -542,7 +542,7 @@ private lemma sdiff_map_equiv {E : Type*} [Fintype E] [DecidableEq E]
       eE.apply_symm_apply k⟩,
     fun ⟨a, ha, hka⟩ ⟨b, hb, hkb⟩ ↦ ha (eE.injective (hka.trans hkb.symm) ▸ hb)⟩
 
-/-- **Dual Column Independence Corollary** (`arXiv:2409.15227v1`, lines 1204–1206): columns `J`
+/-- **Dual Column Independence Corollary** (`arXiv:2409.15227v2`, lines 1204–1206): columns `J`
 of `(signedDualMatrix hInt)` are `ℝ`-linearly independent if and only if the complement
 `Finset.univ \ J` is spanning in `Γ.signedMatroid`. -/
 theorem linearIndependent_cols_signedDualMatrix_iff {V E : Type*} [Finite V] [DecidableEq V]
@@ -605,7 +605,7 @@ private lemma submatrixMinorGcd_signedDualMatrix_aux {V E : Type*} [Fintype V] [
     exact Int.natAbs_pos.mpr (Matrix.minorGcd_ne_zero_iff.mpr hrow)
   exact ⟨hmul, hpos⟩
 
-/-- **Multiplicative Minor-GCD Duality Corollary** (`arXiv:2409.15227v1`, lines 1206–1209):
+/-- **Multiplicative Minor-GCD Duality Corollary** (`arXiv:2409.15227v2`, lines 1206–1209):
 for any linearly independent column subset `J` of `signedDualMatrix hInt`,
 `g(J) * g(A_Γ) = g(S)` where `S = E \ J`. -/
 theorem submatrixMinorGcd_signedDualMatrix_mul {V E : Type*} [Fintype V] [DecidableEq V]
@@ -622,7 +622,7 @@ theorem submatrixMinorGcd_signedDualMatrix_mul {V E : Type*} [Fintype V] [Decida
         ((Finset.univ \ J).map eE.toEmbedding) :=
   (submatrixMinorGcd_signedDualMatrix_aux hInv hInt eV eE eTc hJ).1
 
-/-- **Natural-number division Minor-GCD Duality Corollary** (`arXiv:2409.15227v1`,
+/-- **Natural-number division Minor-GCD Duality Corollary** (`arXiv:2409.15227v2`,
 equation (1208)): `g(J) = g(S) / g(A_Γ)`. -/
 theorem submatrixMinorGcd_signedDualMatrix_eq_nat_div {V E : Type*} [Fintype V] [DecidableEq V]
     [Fintype E] [DecidableEq E] {Γ : SignedBidirectedGraph V E}
@@ -639,7 +639,7 @@ theorem submatrixMinorGcd_signedDualMatrix_eq_nat_div {V E : Type*} [Fintype V] 
   obtain ⟨hmul, hpos⟩ := submatrixMinorGcd_signedDualMatrix_aux hInv hInt eV eE eTc hJ
   exact Nat.eq_div_of_mul_eq_left hpos.ne' hmul
 
-/-- **Rational division Minor-GCD Duality Corollary** (`arXiv:2409.15227v1`, equation (1208)):
+/-- **Rational division Minor-GCD Duality Corollary** (`arXiv:2409.15227v2`, equation (1208)):
 `(g(J) : ℚ) = (g(S) : ℚ) / (g(A_Γ) : ℚ)`. -/
 theorem submatrixMinorGcd_signedDualMatrix_eq_div {V E : Type*} [Fintype V] [DecidableEq V]
     [Fintype E] [DecidableEq E] {Γ : SignedBidirectedGraph V E}
@@ -740,7 +740,7 @@ private lemma spanningMinorGcd_incidenceMatrix_eq_matrix {V E : Type*} [Fintype 
     simp [Matrix.submatrix_apply, Matrix.reindex_apply, g]
   rw [hsub, Matrix.minorGcd_submatrix_equiv]
 
-/-- **Lemma 6.5** (`\label{lem:gofSforsignedgraphs}`, `arXiv:2409.15227v1`, lines 1218–1230):
+/-- **Lemma 6.5** (`\label{lem:gofSforsignedgraphs}`, `arXiv:2409.15227v2`, lines 1218–1230):
 for any spanning set `S ∈ signedSpanningSubsets Γ`, there exists a maximal signed pseudo-forest
 (base) `F ⊆ S` minimizing `pc(F) + lc(F)` such that
 `g(A_{Γ|_S}) = g(A_{Γ|_F}) = 2 ^ (pc(F) + lc(F)) = 2 ^ minPseudoForestCompCount Γ S`. -/
@@ -887,7 +887,7 @@ private lemma minorGcd_incidenceMatrix_eq_ite {V E : Type*} [Fintype V] [Decidab
   · simp [hH, minPseudoForestCompCount_univ_eq_one_of_not_hasHalfedge Γ τ hconn hrank hH]
 
 /-- For a connected full-rank signed graph `Γ`, `g(A_Γ) = 1` if and only if `Γ` contains a
-halfedge (`arXiv:2409.15227v1`, lines 1242–1244). -/
+halfedge (`arXiv:2409.15227v2`, lines 1242–1244). -/
 theorem minorGcd_incidenceMatrix_eq_one_iff_hasHalfedge {V E : Type*} [Fintype V] [DecidableEq V]
     [Fintype E] (Γ : SignedBidirectedGraph V E) [IsLooplessLinks Γ]
     (τ : E → Bool) (hconn : Γ.toLinkGraph.Connected)
@@ -898,7 +898,7 @@ theorem minorGcd_incidenceMatrix_eq_one_iff_hasHalfedge {V E : Type*} [Fintype V
   by_cases hH : Γ.HasHalfedge <;> simp [hH]
 
 /-- For a connected full-rank signed graph `Γ`, `g(A_Γ) = 2` if and only if `Γ` contains no
-halfedges (`arXiv:2409.15227v1`, line 1244). -/
+halfedges (`arXiv:2409.15227v2`, line 1244). -/
 theorem minorGcd_incidenceMatrix_eq_two_iff_not_hasHalfedge {V E : Type*} [Fintype V]
     [DecidableEq V] [Fintype E] (Γ : SignedBidirectedGraph V E) [IsLooplessLinks Γ]
     (τ : E → Bool) (hconn : Γ.toLinkGraph.Connected)
@@ -960,7 +960,7 @@ private lemma ehrCount_signedTocyclotope_eq_sum_spanning {V E : Type*} [Fintype 
   · intro S hS
     rw [spanningMinorGcd_incidenceMatrix_eq Γ τ hrank eV eE hS, Finset.card_map]
 
-/-- **Theorem 6.3 (Halfedge Case)** (`\label{thm:signedtocyclotopeehr}`, `arXiv:2409.15227v1`,
+/-- **Theorem 6.3 (Halfedge Case)** (`\label{thm:signedtocyclotopeehr}`, `arXiv:2409.15227v2`,
 lines 1180–1186): if `Γ` is connected of full rank, contains a halfedge, and `T` is a connected
 basis containing a halfedge, then
 $\mathrm{ehr}_{\mathcal{Z}([\mathbf{I} \mid -\mathbf{B}^T])}(t) =
@@ -987,7 +987,7 @@ theorem ehrCount_signedTocyclotope_of_hasHalfedge {V E : Type*} [Fintype V] [Dec
   rw [ehrCount_signedTocyclotope_eq_sum_spanning Γ τ hrank hInv hInt eV eE t, hA1]
   simp [Nat.div_one]
 
-/-- **Theorem 6.3 (No-Halfedge Case)** (`\label{thm:signedtocyclotopeehr}`, `arXiv:2409.15227v1`,
+/-- **Theorem 6.3 (No-Halfedge Case)** (`\label{thm:signedtocyclotopeehr}`, `arXiv:2409.15227v2`,
 lines 1180–1188): if `Γ` is connected of full rank without halfedges, and `T` is a connected
 basis, then
 $\mathrm{ehr}_{\mathcal{Z}([\mathbf{I} \mid -\mathbf{B}^T])}(t) =
@@ -1017,7 +1017,7 @@ theorem ehrCount_signedTocyclotope_of_not_hasHalfedge {V E : Type*} [Fintype V] 
   rw [hk, pow_succ', Nat.add_sub_cancel, Nat.mul_div_right _ (by decide)]
 
 /-- **Theorem 6.3 (Ehrhart Polynomial of the Signed Tocyclotope)**
-(`\label{thm:signedtocyclotopeehr}`, `arXiv:2409.15227v1`, lines 1180–1192): for any connected
+(`\label{thm:signedtocyclotopeehr}`, `arXiv:2409.15227v2`, lines 1180–1192): for any connected
 full-rank signed bidirected graph `Γ` and any connected basis `T` (containing a halfedge if
 `Γ.HasHalfedge`), the Ehrhart count at dilation `t` equals the piecewise combinatorial sum
 over `signedSpanningSubsets Γ`. -/
@@ -1042,7 +1042,7 @@ theorem ehrCount_signedTocyclotope {V E : Type*} [Fintype V] [DecidableEq V] [Fi
   · simp only [hH, ↓reduceIte]
     exact ehrCount_signedTocyclotope_of_not_hasHalfedge Γ τ hconn hrank hH hBase hconnT t
 
-/-- The Ehrhart polynomial of the signed tocyclotope of `Γ` (`arXiv:2409.15227v1`, lines
+/-- The Ehrhart polynomial of the signed tocyclotope of `Γ` (`arXiv:2409.15227v2`, lines
 1185–1190), independent of biorientation `τ` and basis choice `T`. -/
 noncomputable def signedTocyclotopeEhrPoly {V E : Type*} [DecidableEq V] [Fintype E]
     (Γ : SignedBidirectedGraph V E) : ℝ[X] := by
@@ -1066,7 +1066,7 @@ theorem signedTocyclotopeEhrPoly_def {V E : Type*} [DecidableEq V] [Fintype E]
   unfold signedTocyclotopeEhrPoly; rfl
 
 /-- Evaluating `signedTocyclotopeEhrPoly Γ` at `t : ℕ` yields `ehrCount (signedTocyclotope hInt) t`,
-proving invariance across choices of `T` and `τ` (`arXiv:2409.15227v1`, lines 1152–1153). -/
+proving invariance across choices of `T` and `τ` (`arXiv:2409.15227v2`, lines 1152–1153). -/
 theorem eval_signedTocyclotopeEhrPoly {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E]
     [DecidableEq E] (Γ : SignedBidirectedGraph V E) [IsLooplessLinks Γ]
     (τ : E → Bool) {T : Set E} (hconn : Γ.toLinkGraph.Connected)

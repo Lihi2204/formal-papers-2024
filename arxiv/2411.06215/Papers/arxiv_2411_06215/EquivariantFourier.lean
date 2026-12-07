@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
    Peter Grindrod and Ka Man Yim, "Dynamical Systems On Generalised Klein Bottles",
-   arXiv:2411.06215 (v1), https://arxiv.org/abs/2411.06215. Original paper copyright (c) 2024
+   arXiv:2411.06215 (v2), https://arxiv.org/abs/2411.06215. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import TauCeti.Topology.Instances.AddCircle.UnitAddTorus
 
 This module formalizes Appendix C ("Technical lemmas for group actions and symmetries") of
 Peter Grindrod and Ka Man Yim, *Dynamical Systems On Generalised Klein Bottles*
-(`arXiv:2411.06215v1`).
+(`arXiv:2411.06215v2`).
 
 ## Main declarations
 
@@ -59,7 +59,7 @@ Peter Grindrod and Ka Man Yim, *Dynamical Systems On Generalised Klein Bottles*
   `EquivariantProjection.cocycle_map_mul_eq_add_iff_forall_eq_one`,
   `EquivariantProjection.kleinLinearHom_unique`,
   `EquivariantProjection.kleinAffineHom_smul_sumElim`.
-* `\label{lem:symmetry_fourier}` and `\label{eq:torus_sym_fourier_operator}`:
+* Lemma C.1 and Eq. (64):
   `EquivariantProjection.dualSymmetryOp`, `EquivariantProjection.mFourierCoeff_torusSymmetryOp`,
   `EquivariantProjection.mFourierCoeff_torusSymmetryOp_continuousRep`,
   `EquivariantProjection.torusAffine_equivariant_iff_mFourierCoeff_mem_ker`,
@@ -67,15 +67,15 @@ Peter Grindrod and Ka Man Yim, *Dynamical Systems On Generalised Klein Bottles*
   `EquivariantProjection.torusAffine_equivariant_iff_mFourierCoeff_mem_ker_complex`,
   `EquivariantProjection.torusSymmetryOp_invFourierFinsupp`,
   `EquivariantProjection.mFourierCoeff_torusSymmetryOp_invFourierFinsupp`.
-* `\label{lem:block}`: `EquivariantProjection.dualFreqAction`,
+* Remark C.2: `EquivariantProjection.dualFreqAction`,
   `EquivariantProjection.finite_dualFreqOrbit`,
   `EquivariantProjection.dualSymmetryOp_eq_on_invariant`,
   `EquivariantProjection.dualSymmetryOpRestrict`,
   `EquivariantProjection.finsuppEquivOrbitDirectSum`,
   `EquivariantProjection.finsuppEquivOrbitDirectSum_dualSymmetryOpFinsupp`.
-* `\label{lem:symmetry}` and `\label{eq:general_symmetry_operator}`:
+* Lemma C.2 and Eq. (66):
   `EquivariantProjection.symmetryOp`, `EquivariantProjection.mem_ker_symmetryOp_iff`.
-* `\label{rmk:laplacian}`: `EquivariantProjection.groupoidCoboundary`,
+* Remark C.3: `EquivariantProjection.groupoidCoboundary`,
   `EquivariantProjection.groupoidCoboundary_one_eq_zero_iff`,
   `EquivariantProjection.sum_inner_groupoidCoboundary_eq`,
   `EquivariantProjection.adjoint_comp_groupoidCoboundaryEuclidean`.

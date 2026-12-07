@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kimia Kazemian, Yahya Sattar, Sarah Dean,
-   "Random Features Approximation for Control-Affine Systems", arXiv:2406.06514 (v1),
-   https://arxiv.org/abs/2406.06514v1. Original paper copyright (c) 2024 the author(s), licensed
+   "Random Features Approximation for Control-Affine Systems", arXiv:2406.06514 (v2),
+   https://arxiv.org/abs/2406.06514v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ import Papers.arxiv_2406_06514.CompoundKernels
 # Affine Posterior Factorizations and Robust SOCP Bridges
 
 Formalization of Appendix B.2 and the kernel/RF second-order cone
-program instantiation of Appendix D.1 of `arXiv:2406.06514v1`
+program instantiation of Appendix D.1 of `arXiv:2406.06514v2`
 (*Random Features Approximation for Control-Affine Systems*, Kazemian–Sattar–Dean, L4DC 2024)
 under standard Lean axioms:
 
@@ -72,7 +72,7 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-* `root.tex` (`arXiv:2406.06514v1`), Appendix B.2
+* `root.tex` (`arXiv:2406.06514v2`), Appendix B.2
   (`affinenessinu`) and Appendix D.1 (`sec:BLR-SOCP`).
 
 ## Formalization notes

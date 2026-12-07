@@ -18,22 +18,25 @@ import Mathlib.Data.Fintype.Prod
 /-!
 # Counterexamples for Source Discrepancies
 
-This module provides compiling counterexample theorems under standard Lean axioms for the four
-repairable (Case-1) discrepancies identified in `main.tex`
+This module provides compiling counterexample theorems under standard Lean axioms for the
+localized discrepancies identified in `main.tex`
 (`arXiv:2405.04297`):
 
 - `reducedCex_not_isWitness`, `reducedCex_inter_ne`: `thm:reduced` (`main.tex:726-731`,
   `1388-1389`) without latch freshness `Disjoint (C.latches \ C.reducedCircuit.latches) W.latches`;
-- `periodicSignal_missing_delay_counterexample`: `def:ps` (`main.tex:361`) omitting `+ d`,
-  breaking Appendix Lemma 2 (`main.tex:1431`) when `d > 0`;
+- `periodicSignal_missing_delay_counterexample`,
+  `periodicSignal_missing_delay_k0_pos_counterexample`: `def:ps` (`main.tex:361`) omitting `+ d`,
+  breaking Lemma 6 (`main.tex:1431`) when `d > 0` both for `k^0 = 0` (`d = δ`) and `k^0 = 1 ∈ ℕ⁺`;
 - `literalUnfolded_cubeLasso_and_loopInv_counterexample`,
   `literalUnfolded_nfolded_counterexample`, `deterministic_nInput_unfolding_entropy_obstruction`:
-  literal `def:unfold` (`main.tex:420-435`) breaking Appendix Lemma 1, Appendix Lemma 2,
+  literal `def:unfold` (`main.tex:420-435`) breaking Lemma 5, Lemma 6,
   `thm:nfolded`, and the input-history cardinality bound for `|I| ≥ 1, n ≥ 2`;
 - `literalFoldedWitness_q3_counterexample`, `literalFoldedWitness_resetN_counterexample`,
-  `literalFoldedWitness_inputDepQ_counterexample`: literal `def:unfoldwit` (`main.tex:810-889`)
-  reversed `q^3` indices (`L868-870`), premature `s_l = s'_l` auxiliary latch reset (`L837`),
-  and unquantified `Q'(J^0, ...)` (`L879`).
+  `literalFoldedWitness_inputDepQ_counterexample`, `literalFoldedWitness_inputDepQ_full_q0_q8`:
+  literal `def:unfoldwit` (`main.tex:810-889`) reversed `q^3` indices (`L868-870`), premature
+  `s_l = s'_l` auxiliary latch reset (`L837`), and unquantified `Q'(J^0, ...)` (`L879`);
+- `lem_konly_f_common_input_counterexample`: literal `lem:konly_f` (`main.tex:1303-1304`)
+  omitting common inputs `I ∩ I'`.
 -/
 
 public section
@@ -229,7 +232,7 @@ def delayCexLitPhases : Fin 2 → SignalTarget (Fin 1)
   | ⟨0, _⟩ => .inl false
   | ⟨1, _⟩ => .inl true
 
-/-- Counterexample for `def:ps` (`main.tex:361`) and Appendix Lemma 2 (`main.tex:1431`): with
+/-- Counterexample for `def:ps` (`main.tex:361`) and Lemma 6 (`main.tex:1431`): with
 `d = 1, n = 2, δ = 1, ω = 1, k^0 = 0, k^1 = 1`, `delayCexLitPhases = [false, true]` satisfies
 `c_{i + j*n} ⇒ (l ≃ v^i)` (literal `main.tex:361` without `+ d`), yet on a reset state of the
 1-forwarded 2-unfolded circuit (which satisfies the unfolded loop invariant `φ`), `l^0 = true ≠
@@ -295,6 +298,202 @@ theorem periodicSignal_missing_delay_counterexample :
       (by omega) (by omega) ∅ (fun _ h => absurd h (Finset.notMem_empty _))).1
     refine ⟨σ, hReset, hInv.init hReset, ?_⟩
     simp [σ, delayCexLitPhases]
+
+/-- Single-latch toggling clock circuit (`r_0 = ⊥`, `f_0 = ¬l_0`) witnessing that `def:ps`
+(`main.tex:361`) without `+ d` also fails when `k^0 ∈ ℕ⁺` (`k^0 = 1`). -/
+def delayCexClockCircuit : Circuit Empty (Fin 1) where
+  inputs := ∅
+  latches := {0}
+  reset _ := ⊥
+  trans _ := Proposition.neg (.atom (.inr 0))
+  prop := ⊤
+  reset_vars _ _ _ hv := by simp at hv
+  trans_vars _ _ v hv := by
+    simp only [vars_neg, vars_atom, Finset.mem_singleton] at hv
+    subst hv
+    simp
+  prop_vars _ hv := by simp at hv
+
+/-- Cube lasso of `delayCexClockCircuit` with stem `δ = 3` and loop `ω = 1`:
+`c_0 = {¬0}, c_1 = {0}, c_2 = {¬0}, c_3 = {0}, c_4 = {¬0}`. -/
+def delayCexClockLasso : CubeLasso delayCexClockCircuit 3 1 where
+  cubes i := ⟨{(0, decide (i.1 % 2 = 1))}, by
+    intro v; cases decide (i.1 % 2 = 1) <;> simp⟩
+  cubes_latches i lit hlit := by
+    simp only [Finset.mem_singleton] at hlit
+    subst hlit
+    simp [delayCexClockCircuit]
+  init σ hR := by
+    have h0 := hR.apply (l := 0) (by simp [delayCexClockCircuit])
+    simp only [delayCexClockCircuit, eval_bot] at h0
+    rw [Cube.satisfies_iff]
+    intro lit hlit
+    simp only [Finset.mem_singleton] at hlit
+    subst hlit
+    simp [Literal.eval, h0]
+  step i σ σ' hsat hStep := by
+    rw [Cube.satisfies_iff] at hsat ⊢
+    have hprev := hsat (0, decide (i.1 % 2 = 1)) (by simp)
+    simp only [Literal.eval, Function.comp_apply] at hprev
+    have hst := hStep.apply (l := 0) (by simp [delayCexClockCircuit])
+    simp only [delayCexClockCircuit, eval_neg, eval_atom] at hst
+    intro lit hlit
+    simp only [Finset.mem_singleton] at hlit
+    subst hlit
+    have hval : σ (.inr 0) = decide (i.1 % 2 = 1) := by simpa using hprev
+    have hmod : (!decide (i.1 % 2 = 1)) = decide ((i.1 + 1) % 2 = 1) := by
+      rcases i with ⟨iv, hiv⟩
+      match iv, hiv with
+      | 0, _ => simp
+      | 1, _ => simp
+      | 2, _ => simp
+      | 3, _ => simp
+    simp [Literal.eval, hst, hval, hmod]
+  loopBack σ σ' hsat hStep := by
+    rw [Cube.satisfies_iff] at hsat ⊢
+    have hprev := hsat (0, false) (by simp)
+    simp only [Literal.eval, Function.comp_apply] at hprev
+    have hst := hStep.apply (l := 0) (by simp [delayCexClockCircuit])
+    simp only [delayCexClockCircuit, eval_neg, eval_atom] at hst
+    intro lit hlit
+    simp only [Finset.mem_singleton] at hlit
+    subst hlit
+    have hval : σ (.inr 0) = false := by simpa using hprev
+    simp [Literal.eval, hst, hval]
+
+/-- Phase pattern `[false, true]` satisfying literal `main.tex:361` (without `+ d`) for
+`d = 1, n = 2, δ = 3, ω = 1, k^0 = 1 ∈ ℕ⁺, k^1 = 1 ∈ ℕ⁺`. -/
+def delayCexClockLitPhases : Fin 2 → SignalTarget (Fin 1)
+  | ⟨0, _⟩ => .inl false
+  | ⟨1, _⟩ => .inl true
+
+/-- Counterexample for `def:ps` (`main.tex:361`) and Lemma 6 (`main.tex:1431`) with strictly
+positive `k^0 = 1 ∈ ℕ⁺` (`d = 1, n = 2, δ = 3, ω = 1, k^1 = 1`): `delayCexClockLitPhases`
+satisfies `c_{i + j*n} ⇒ (l ≃ v^i)`, yet on a reset state of the 1-forwarded 2-unfolded circuit
+satisfying `φ`, `l^0 = true ≠ false = v^0`. -/
+theorem periodicSignal_missing_delay_k0_pos_counterexample :
+    let d := 1
+    let n := 2
+    let δ := 3
+    let ω := 1
+    let k0 := 1
+    let k1 := 1
+    0 < n ∧ d ≤ δ ∧ 0 < k0 ∧ 0 < k1 ∧ k0 * n + d = δ ∧ k1 * n = ω + 1 ∧
+    (∀ (i : Fin n) (j : Fin (k0 + k1)) (τ : Fin 1 → Bool),
+      (delayCexClockLasso.cubes ⟨i.1 + j.1 * n, by omega⟩).Satisfies τ →
+      τ 0 = (delayCexClockLitPhases i).evalLatch τ) ∧
+    ∃ σ : UnfoldIn (ForwardIn Empty d) Empty n ⊕
+        UnfoldLatch (ForwardIn Empty d) (ForwardLatch (Fin 1) d) Empty n → Bool,
+      (unfoldedCircuit (α := Empty) (β := Empty) (forwardedCircuit delayCexClockCircuit d) n
+        (by omega)).IsResetState σ ∧
+      eval σ (unfoldedLoopInvariant (α := Empty) (β := Empty) (by omega : 0 < n)
+        (by omega : d ≤ δ) delayCexClockLasso (δ' := 1) (ω' := 0) (by omega)
+        (by omega)) = true ∧
+      σ (.inr (.phase ⟨0, by omega⟩ (.main 0))) ≠
+        eval σ (liftSignalTarget (ι := Empty) (β := Empty) d n ⟨0, by omega⟩
+          (delayCexClockLitPhases ⟨0, by omega⟩)).toForm := by
+  refine ⟨by omega, by omega, by omega, by omega, by omega, by omega, ?_, ?_⟩
+  · intro i j τ hsat
+    rw [Cube.satisfies_iff] at hsat
+    have h := hsat (0, decide ((i.1 + j.1 * 2) % 2 = 1)) (by simp [delayCexClockLasso])
+    simp only [Literal.eval] at h
+    have hτ : τ 0 = decide ((i.1 + j.1 * 2) % 2 = 1) := by simpa using h
+    rcases i with ⟨iv, hiv⟩
+    rcases j with ⟨jv, hjv⟩
+    match iv, hiv, jv, hjv with
+    | 0, _, 0, _ => simpa [delayCexClockLitPhases] using hτ
+    | 0, _, 1, _ => simpa [delayCexClockLitPhases] using hτ
+    | 1, _, 0, _ => simpa [delayCexClockLitPhases] using hτ
+    | 1, _, 1, _ => simpa [delayCexClockLitPhases] using hτ
+  · let σ : UnfoldIn (ForwardIn Empty 1) Empty 2 ⊕
+        UnfoldLatch (ForwardIn Empty 1) (ForwardLatch (Fin 1) 1) Empty 2 → Bool
+      | .inl i => nomatch i
+      | .inr (.histIn _ x) => nomatch x
+      | .inr (.extra b) => nomatch b
+      | .inr (.phase ⟨0, _⟩ (.hist _ _)) => false
+      | .inr (.phase ⟨0, _⟩ (.main _)) => true
+      | .inr (.phase ⟨1, _⟩ (.hist _ _)) => false
+      | .inr (.phase ⟨1, _⟩ (.main _)) => false
+    have hReset : (unfoldedCircuit (α := Empty) (β := Empty)
+        (forwardedCircuit delayCexClockCircuit 1) 2 (by omega)).IsResetState σ := by
+      rw [unfoldedCircuit_isResetState_iff]
+      constructor
+      · rw [Circuit.isResetState_iff]
+        intro l hl
+        simp only [forwardedCircuit_latches, Finset.mem_union, Finset.mem_image,
+          Finset.mem_product, Finset.mem_univ, true_and] at hl
+        rcases hl with ⟨l0, _, rfl⟩ | ⟨⟨t, l0⟩, _, rfl⟩
+        · have hl0 : l0 = 0 := Subsingleton.elim l0 0
+          subst hl0
+          simp [forwardedCircuit_reset_main_pos, delayCexClockCircuit, eval_relabel, σ]
+        · have ht : t = 0 := Subsingleton.elim t 0
+          have hl0 : l0 = 0 := Subsingleton.elim l0 0
+          subst ht hl0
+          simp [forwardedCircuit_reset_hist_zero, delayCexClockCircuit, eval_relabel, σ]
+      · intro p
+        have hp : p = ⟨0, by omega⟩ := Fin.ext (by omega)
+        subst hp
+        rw [Circuit.isStep_iff]
+        intro l hl
+        simp only [forwardedCircuit_latches, Finset.mem_union, Finset.mem_image,
+          Finset.mem_product, Finset.mem_univ, true_and] at hl
+        rcases hl with ⟨l0, _, rfl⟩ | ⟨⟨t, l0⟩, _, rfl⟩
+        · have hl0 : l0 = 0 := Subsingleton.elim l0 0
+          subst hl0
+          simp [forwardedCircuit_trans_main, delayCexClockCircuit, eval_relabel, σ]
+        · have ht : t = 0 := Subsingleton.elim t 0
+          have hl0 : l0 = 0 := Subsingleton.elim l0 0
+          subst ht hl0
+          simp [forwardedCircuit_trans_hist, σ]
+    have hInd := unfoldedLoopInvariant_inductive (α := Empty) (β := Empty) (by omega : 0 < 2)
+      (by omega : 1 ≤ 3) delayCexClockLasso (δ' := 1) (ω' := 0) (by omega) (by omega)
+      ∅ (fun _ h => absurd h (Finset.notMem_empty _))
+    refine ⟨σ, hReset, hInd.1.init hReset, ?_⟩
+    simp [σ, delayCexClockLitPhases]
+
+/-- Verification that the repaired `PeriodicSignal` (with `+ d`) succeeds on
+`delayCexClockCircuit` / `delayCexClockLasso` with `k^0 = 1 ≥ 1`. -/
+theorem delayCexClock_repaired_k0_pos_periodicSignal :
+    let sig : ∀ l ∈ delayCexClockCircuit.latches, PeriodicSignal delayCexClockLasso l 1 2 :=
+      fun l _ =>
+        { hn := by omega
+          hd := by omega
+          phases := fun i => if i.1 = 0 then .inl true else .inl false
+          phases_latches := fun _ _ _ h => by split_ifs at h
+          k0 := 1
+          k1 := 1
+          hk1_pos := by omega
+          hδ := by omega
+          hω := by omega
+          periodic := fun i j τ hsat => by
+            rw [Cube.satisfies_iff] at hsat
+            have h := hsat (0, decide ((1 + i.1 + j.1 * 2) % 2 = 1))
+              (by simp [delayCexClockLasso])
+            simp only [Literal.eval] at h
+            have hτ : τ 0 = decide ((1 + i.1 + j.1 * 2) % 2 = 1) := by simpa using h
+            have hl0 : l = 0 := Subsingleton.elim l 0
+            subst hl0
+            rcases i with ⟨iv, hiv⟩
+            rcases j with ⟨jv, hjv⟩
+            match iv, hiv, jv, hjv with
+            | 0, _, 0, _ => simpa using hτ
+            | 0, _, 1, _ => simpa using hτ
+            | 1, _, 0, _ => simpa using hτ
+            | 1, _, 1, _ => simpa using hτ }
+    let C' := unfoldedCircuit (α := Empty) (β := Empty)
+      (forwardedCircuit delayCexClockCircuit 1) 2 (by omega)
+    let φ := unfoldedLoopInvariant (α := Empty) (β := Empty) (by omega : 0 < 2)
+      (by omega : 1 ≤ 3) delayCexClockLasso (δ' := 1) (ω' := 0) (by omega) (by omega)
+    C'.InductiveInvariant φ ∧
+    ∀ σ, eval σ φ = true →
+      ∀ l (hl : l ∈ delayCexClockCircuit.latches) (p : Fin 2),
+        σ (.inr (.phase p (.main l))) =
+          eval σ (liftSignalTarget (ι := Empty) (β := Empty) 1 2 p
+            ((sig l hl).phases p)).toForm := by
+  intro sig C' φ
+  exact unfoldedLoopInvariant_inductive (α := Empty) (β := Empty) (by omega : 0 < 2)
+    (by omega : 1 ≤ 3) delayCexClockLasso (δ' := 1) (ω' := 0) (by omega) (by omega)
+    delayCexClockCircuit.latches sig
 
 end DelayOffsetCounterexample
 
@@ -389,8 +588,8 @@ theorem mod4Circuit_stratified : mod4Circuit.Stratified := by
   refine ⟨fun _ => 0, fun l _ => Or.inr fun k hk => ?_⟩
   simp [mod4Circuit] at hk
 
-/-- Counterexample for literal `def:unfold` (`main.tex:420-435`) falsifying Appendix Lemma 1
-(`main.tex:1405-1414`) and Appendix Lemma 2 (`main.tex:1429-1434`): on the 2-bit mod-4 counter
+/-- Counterexample for literal `def:unfold` (`main.tex:420-435`) falsifying Lemma 5
+(`main.tex:1405-1414`) and Lemma 6 (`main.tex:1429-1434`): on the 2-bit mod-4 counter
 `mod4Circuit` (`I = ∅`, `n = 2`), literal unfolding starts at `(L^0, L^1) = (00, 01)` (`c'_0`),
 steps in one transition to `(L^0, L^1) = (10, 01)` (where `L^1 = 01 ≠ 11 = c_3`), and therefore
 leaves the unfolded loop invariant `c'_0 ∨ c'_1` (`(00, 01) ∨ (10, 11)`). -/
@@ -1058,13 +1257,10 @@ theorem inputDepWitness_isWitness :
       · simp [huf]
       · simp [hjt]
 
-/-- Counterexample for unquantified `Q'(J^0, ...)` in `q^5` (`main.tex:879`): `inputDepWitness` is
-a valid witness circuit of `unfoldedCircuit inputDepBaseCircuit 2`, yet in `W` (when `b^3 = true`,
-`e^0 = false` so `i = 0 < n - 1`, `u = true`, `j = true`, `L = 0`), the literal unquantified
-`Q'(J^0, ...)` holds at `σ`, while after a single valid transition `σ → σ'` of `W` with
-`j' = false`, `u` is held (`e^0 = false` so `u' = u = true`), `e^0' = true` (`i' = 1`), and
-`Q'(J^0', ...)` fails at `σ'`. -/
-theorem literalFoldedWitness_inputDepQ_counterexample :
+/-- Counterexample for unquantified `Q'(J^0, ...)` in `q^5` (`main.tex:879`) verifying that all
+remaining conjuncts (`q^0`–`q^4`, `q^6`–`q^8`) hold simultaneously at `σ` before literal `q^5`
+fails after one step at `σ'`. -/
+theorem literalFoldedWitness_inputDepQ_full_q0_q8 :
     let W := foldedWitnessCircuit inputDepBaseCircuit 2 (by omega) (by omega) inputDepWitness
       inputDepWitness_isWitness.stratified
     let C' := unfoldedCircuit (α := Fin 1) (β := Fin 1) inputDepBaseCircuit 2 (by omega)
@@ -1074,6 +1270,16 @@ theorem literalFoldedWitness_inputDepQ_counterexample :
         (winMapVal C'.latches (i.1 + 1) (by omega) τ)) inputDepWitness.prop
     ∃ σ σ',
       W.IsStep σ σ' ∧
+      eval (fStateAt 2 ⟨0, by omega⟩ σ) inputDepBaseCircuit.prop = true ∧
+      σ (.inr (.initB ⟨0, by omega⟩)) = true ∧
+      (∀ k : Fin 3, σ (.inr (.initB ⟨k.1 + 1, by omega⟩)) = true →
+        σ (.inr (.initB ⟨k.1, by omega⟩)) = true) ∧
+      (∀ k : Fin 3, σ (.inr (.initB ⟨k.1 + 1, by omega⟩)) = true →
+        inputDepBaseCircuit.IsStep (fStateAt 2 ⟨k.1 + 1, by omega⟩ σ)
+          (fStateAt 2 ⟨k.1, by omega⟩ σ)) ∧
+      (∀ k : Fin 3, σ (.inr (.initB ⟨k.1 + 1, by omega⟩)) = false →
+        σ (.inr (.initB ⟨k.1, by omega⟩)) = true →
+          inputDepBaseCircuit.IsResetState (fStateAt 2 ⟨k.1, by omega⟩ σ)) ∧
       σ (.inr (.initB ⟨3, by omega⟩)) = true ∧
       σ (.inr (.phaseE ⟨0, by omega⟩)) = false ∧
       σ' (.inr (.phaseE ⟨0, by omega⟩)) = true ∧
@@ -1100,6 +1306,12 @@ theorem literalFoldedWitness_inputDepQ_counterexample :
     | .inr (.holdJ _) => true
     | .inr (.initB _) => true
     | .inr (.phaseE _) => true
+  have hL : ∀ (k : Fin 4) (l : Fin 1), eval σ (fLAt 2 k l) = false := by
+    intro k l
+    rcases k with ⟨kv, hkv⟩
+    match kv, hkv with
+    | 0, _ => simpa [σ] using eval_fLAt_zero (by omega) l σ
+    | kv' + 1, hkv => simpa using eval_fLAt_succ ⟨kv', by omega⟩ hkv l σ
   have h0Mem : UnfoldLatch.phase (0 : Fin 2) (0 : Fin 1) ∈ C'.latches := by
     rw [unfoldedCircuit_latches]
     exact Finset.mem_union_left _ (Finset.mem_image.mpr
@@ -1112,7 +1324,8 @@ theorem literalFoldedWitness_inputDepQ_counterexample :
     rw [unfoldedCircuit_latches]
     simp only [Finset.mem_union, Finset.mem_image, not_or]
     exact ⟨(by rintro ⟨_, _, hc⟩; cases hc), (by rintro ⟨_, _, hc⟩; cases hc)⟩
-  refine ⟨σ, σ', ?_, rfl, rfl, rfl, ?_, ?_⟩
+  refine ⟨σ, σ', ?_, ?_, rfl, fun _ _ => rfl, ?_, fun k h => by simp [σ] at h,
+    rfl, rfl, rfl, ?_, ?_⟩
   · rw [Circuit.isStep_iff]
     intro l _
     cases l with
@@ -1146,13 +1359,17 @@ theorem literalFoldedWitness_inputDepQ_counterexample :
       | phase _ x => exact nomatch x
       | extra a =>
         have hnotC' : UnfoldIn.extra a ∉ C'.inputs := by
-          rw [unfoldedCircuit_inputs]
-          simp [inputDepBaseCircuit]
+          rw [unfoldedCircuit_inputs]; simp [inputDepBaseCircuit]
         rw [loadInMapForm_of_notMem _ _ _ _ hnotC']
         simp [σ, σ']
     | auxN l' =>
       rw [foldedWitnessCircuit_trans_auxN]
       simp [σ, σ']
+  · simp [inputDepBaseCircuit, hL 0 0]
+  · intro k _
+    rw [Circuit.isStep_iff]
+    intro l _
+    simp [inputDepBaseCircuit, hL ⟨k.1, by omega⟩ l]
   · simp only [evalLitQ5, inputDepWitness, eval_and, eval_or, eval_neg, eval_atom,
       Sum.elim_inl, Sum.elim_inr]
     rw [winMapVal_of_mem _ _ _ _ h0Mem, winMapVal_of_mem _ _ _ _ h1Mem,
@@ -1176,6 +1393,62 @@ theorem literalFoldedWitness_inputDepQ_counterexample :
       eval_fLAt_succ ⟨2, by omega⟩, eval_fLAt_succ ⟨1, by omega⟩]
     rfl
 
+/-- Counterexample for unquantified `Q'(J^0, ...)` in `q^5` (`main.tex:879`): `inputDepWitness` is
+a valid witness circuit of `unfoldedCircuit inputDepBaseCircuit 2`, yet in `W` (when `b^3 = true`,
+`e^0 = false` so `i = 0 < n - 1`, `u = true`, `j = true`, `L = 0`), the literal unquantified
+`Q'(J^0, ...)` holds at `σ`, while after a single valid transition `σ → σ'` of `W` with
+`j' = false`, `u` is held (`e^0 = false` so `u' = u = true`), `e^0' = true` (`i' = 1`), and
+`Q'(J^0', ...)` fails at `σ'`. -/
+theorem literalFoldedWitness_inputDepQ_counterexample :
+    let W := foldedWitnessCircuit inputDepBaseCircuit 2 (by omega) (by omega) inputDepWitness
+      inputDepWitness_isWitness.stratified
+    let C' := unfoldedCircuit (α := Fin 1) (β := Fin 1) inputDepBaseCircuit 2 (by omega)
+    let evalLitQ5 : (FoldIn Empty (Fin 1) 2 ⊕ FoldLatch Empty (Fin 1) (Fin 1) (Fin 1) 2 → Bool) →
+        Fin 2 → Bool := fun τ i =>
+      eval (Sum.elim (fun j => τ (.inl (.extra j)))
+        (winMapVal C'.latches (i.1 + 1) (by omega) τ)) inputDepWitness.prop
+    ∃ σ σ',
+      W.IsStep σ σ' ∧
+      σ (.inr (.initB ⟨3, by omega⟩)) = true ∧
+      σ (.inr (.phaseE ⟨0, by omega⟩)) = false ∧
+      σ' (.inr (.phaseE ⟨0, by omega⟩)) = true ∧
+      evalLitQ5 σ ⟨0, by omega⟩ = true ∧
+      evalLitQ5 σ' ⟨1, by omega⟩ = false := by
+  rcases literalFoldedWitness_inputDepQ_full_q0_q8 with
+    ⟨σ, σ', hStep, _, _, _, _, _, hb3, he0, he0', hq0, hq1⟩
+  exact ⟨σ, σ', hStep, hb3, he0, he0', hq0, hq1⟩
+
 end LiteralFoldedWitnessCounterexamples
+
+/-! ### 5. Note on literal `lem:konly_f` wording (`main.tex:1303-1304`) -/
+
+section LemKonlyFCounterexample
+
+/-- Single-latch circuit whose transition `f_0 = x_0` depends on its primary input `x_0`. -/
+def lemKonlyFCexCircuit : Circuit (Fin 1) (Fin 1) where
+  inputs := {0}
+  latches := {0}
+  reset _ := ⊥
+  trans _ := .atom (.inl 0)
+  prop := ⊤
+  reset_vars _ _ _ hv := by simp at hv
+  trans_vars _ _ v hv := by
+    simp only [vars_atom, Finset.mem_singleton] at hv
+    subst hv; simp
+  prop_vars _ hv := by simp at hv
+
+/-- Counterexample showing `lem:konly_f` (`main.tex:1303-1304`) cannot omit common inputs `I ∩ I'`:
+`lemKonlyFCexCircuit` simulates itself under `RestrictedSim`, yet `f_0` depends on the common
+input `0 ∈ I ∩ I'`. -/
+theorem lem_konly_f_common_input_counterexample :
+    RestrictedSim lemKonlyFCexCircuit lemKonlyFCexCircuit ∧
+    ¬ SemIndep (lemKonlyFCexCircuit.trans 0) (.inl 0) := by
+  refine ⟨⟨fun _ _ => SemEquiv.refl _, fun _ _ => SemEquiv.refl _, ?_⟩, ?_⟩
+  · rw [semImp_iff]; intro _ h; exact h
+  · intro hind
+    have h := (semIndep_iff.mp hind) (fun _ => false)
+    simp [lemKonlyFCexCircuit] at h
+
+end LemKonlyFCounterexample
 
 end Papers.arxiv_2405_04297

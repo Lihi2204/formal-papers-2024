@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Zuyev, Lihong Feng, Peter Benner,
    "Estimates of the Kolmogorov n-width for nonlinear transformations with application to
-   distributed-parameter control systems", arXiv:2403.06029 (v1),
+   distributed-parameter control systems", arXiv:2403.06029 (v2),
    https://arxiv.org/abs/2403.06029, DOI: https://doi.org/10.1109/LCSYS.2024.3418314. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,22 +20,22 @@ public import Mathlib.Analysis.InnerProductSpace.l2Space
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.MeasureTheory.Function.L2Space
 public import Mathlib.MeasureTheory.Function.LpSpace.Basic
+public import TauCeti.Analysis.Semigroups.Basic
 
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Function.LpSpace.Indicator
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 import TauCeti.Analysis.Fourier.SineSeries
-import TauCeti.Analysis.Semigroups.Basic
 import TauCeti.Analysis.Semigroups.GrowthBound
 
 /-!
-# Counterexamples for Source Discrepancies in `arXiv:2403.06029v1`
+# Counterexamples for Source Discrepancies in `arXiv:2403.06029v2`
 
 This module provides compiling Lean 4 counterexamples on genuine carriers for the two source
 discrepancies in Alexander Zuyev, Lihong Feng, and Peter Benner, *Estimates of the Kolmogorov
 n-width for nonlinear transformations with application to distributed-parameter control systems*
-(`Kolmogorov-width-preprint_1_.tex`, `arXiv:2403.06029v1`):
+(`Kolmogorov-width-preprint_1_.tex`, `arXiv:2403.06029v2`):
 
 1. **Strict open-neighborhood inclusion in Lemma 4 (`lem4`, lines 196–227) when $\pi_0 = 0$**:
    For $\pi(x) = \ell_0 + \pi_0(x) + F(x)$ with $X = Y = \mathbb{R}$, $\ell_0 = 0$, $\pi_0 = 0$,
@@ -61,7 +61,7 @@ n-width for nonlinear transformations with application to distributed-parameter 
 All results are proved under standard Lean axioms.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2403_06029
 
@@ -248,7 +248,7 @@ theorem contDiff_schrodingerGroundMu : ContDiff ℝ ⊤ schrodingerGroundMu := b
 theorem schrodingerGroundMu_boundary :
     schrodingerGroundMu 0 = 0 ∧ schrodingerGroundMu 1 = 0 ∧
       deriv^[2] schrodingerGroundMu 0 = 0 ∧ deriv^[2] schrodingerGroundMu 1 = 0 := by
-  rw [schrodingerGroundMu_eq_beamEigFun]; exact (isBeamOperatorDomain_beamEigFun 1 0).2
+  rw [schrodingerGroundMu_eq_beamEigFun]; exact beamEigFun_boundary 1 0
 
 theorem abs_schrodingerGroundMu_le_sqrt_two (z : ℝ) :
     |schrodingerGroundMu z| ≤ Real.sqrt 2 := by
@@ -1128,28 +1128,58 @@ we have $d_0(K)_{L^2(0, T)} = 1$ so the Corollary 2 upper bound with $\|\mu\|_{L
 $\frac{1}{99} < \frac{102}{10000}$, whereas the terminal reachable set $\mathcal{R}_T(\phi_0) =
 \{\phi_T(u_+), \phi_T(u_-)\}$ satisfies $d_0(\mathcal{R}_T(\phi_0))_H > \frac{102}{10000}$. -/
 theorem corollary2_dn_schrodinger_false_with_L2Norm :
-    let T : ℝ := (1 : ℝ) / 10000
-    let r : ℝ := 1
-    let μNorm : ℝ := ‖memLp_schrodingerGroundMu_real.toLp schrodingerGroundMu‖
-    let uPlus : ℝ → ℝ := fun _ ↦ 1 / Real.sqrt T
-    let uMinus : ℝ → ℝ := fun _ ↦ -(1 / Real.sqrt T)
-    let uPlusLp : Lp ℝ 2 (volume.restrict (Set.Ioo 0 T)) :=
-      Lp.const 2 (volume.restrict (Set.Ioo 0 T)) (1 / Real.sqrt T)
-    let uMinusLp : Lp ℝ 2 (volume.restrict (Set.Ioo 0 T)) :=
-      Lp.const 2 (volume.restrict (Set.Ioo 0 T)) (-(1 / Real.sqrt T))
-    let K : Set (Lp ℝ 2 (volume.restrict (Set.Ioo 0 T))) := {uPlusLp, uMinusLp}
-    let B_R : SchrodingerH →L[ℝ] SchrodingerH := schrodingerGroundMulOp.restrictScalars ℝ
-    let φTPlus : SchrodingerH :=
-      volterraTrajectory schrodingerSemigroup B_R schrodingerGroundState uPlus T
-    let φTMinus : SchrodingerH :=
-      volterraTrajectory schrodingerSemigroup B_R schrodingerGroundState uMinus T
-    μNorm = 1 ∧ ‖schrodingerGroundState‖ = 1 ∧
+    ‖memLp_schrodingerGroundMu_real.toLp schrodingerGroundMu‖ = 1 ∧
+      ‖schrodingerGroundState‖ = 1 ∧
+      (∀ u ∈
+          ({Lp.const 2 (volume.restrict (Set.Ioo (0 : ℝ) ((1 : ℝ) / 10000)))
+              (1 / Real.sqrt ((1 : ℝ) / 10000)),
+            Lp.const 2 (volume.restrict (Set.Ioo (0 : ℝ) ((1 : ℝ) / 10000)))
+              (-(1 / Real.sqrt ((1 : ℝ) / 10000)))} :
+            Set (Lp ℝ 2 (volume.restrict (Set.Ioo (0 : ℝ) ((1 : ℝ) / 10000))))),
+        ‖u‖ ≤ (1 : ℝ)) ∧
+      (1 : ℝ) / 10000 <
+        1 / (‖memLp_schrodingerGroundMu_real.toLp schrodingerGroundMu‖ ^ 2 * (1 : ℝ) ^ 2) ∧
+      ‖memLp_schrodingerGroundMu_real.toLp schrodingerGroundMu‖ * ‖schrodingerGroundState‖ *
+          Real.sqrt ((1 : ℝ) / 10000) *
+          affineKolmogorovWidth ℝ
+            ({Lp.const 2 (volume.restrict (Set.Ioo (0 : ℝ) ((1 : ℝ) / 10000)))
+                (1 / Real.sqrt ((1 : ℝ) / 10000)),
+              Lp.const 2 (volume.restrict (Set.Ioo (0 : ℝ) ((1 : ℝ) / 10000)))
+                (-(1 / Real.sqrt ((1 : ℝ) / 10000)))} :
+              Set (Lp ℝ 2 (volume.restrict (Set.Ioo (0 : ℝ) ((1 : ℝ) / 10000))))) 0 +
+        (‖memLp_schrodingerGroundMu_real.toLp schrodingerGroundMu‖ ^ 2 *
+            ‖schrodingerGroundState‖ * ((1 : ℝ) / 10000) * (1 : ℝ) ^ 2) /
+          (1 - ‖memLp_schrodingerGroundMu_real.toLp schrodingerGroundMu‖ *
+            Real.sqrt ((1 : ℝ) / 10000) * 1) <
+        affineKolmogorovWidth ℝ
+          ({volterraTrajectory schrodingerSemigroup (schrodingerGroundMulOp.restrictScalars ℝ)
+              schrodingerGroundState (fun _ ↦ 1 / Real.sqrt ((1 : ℝ) / 10000))
+              ((1 : ℝ) / 10000),
+            volterraTrajectory schrodingerSemigroup (schrodingerGroundMulOp.restrictScalars ℝ)
+              schrodingerGroundState (fun _ ↦ -(1 / Real.sqrt ((1 : ℝ) / 10000)))
+              ((1 : ℝ) / 10000)} :
+            Set SchrodingerH) 0 := by
+  let T : ℝ := (1 : ℝ) / 10000
+  let r : ℝ := 1
+  let μNorm : ℝ := ‖memLp_schrodingerGroundMu_real.toLp schrodingerGroundMu‖
+  let uPlus : ℝ → ℝ := fun _ ↦ 1 / Real.sqrt T
+  let uMinus : ℝ → ℝ := fun _ ↦ -(1 / Real.sqrt T)
+  let uPlusLp : Lp ℝ 2 (volume.restrict (Set.Ioo 0 T)) :=
+    Lp.const 2 (volume.restrict (Set.Ioo 0 T)) (1 / Real.sqrt T)
+  let uMinusLp : Lp ℝ 2 (volume.restrict (Set.Ioo 0 T)) :=
+    Lp.const 2 (volume.restrict (Set.Ioo 0 T)) (-(1 / Real.sqrt T))
+  let K : Set (Lp ℝ 2 (volume.restrict (Set.Ioo 0 T))) := {uPlusLp, uMinusLp}
+  let B_R : SchrodingerH →L[ℝ] SchrodingerH := schrodingerGroundMulOp.restrictScalars ℝ
+  let φTPlus : SchrodingerH :=
+    volterraTrajectory schrodingerSemigroup B_R schrodingerGroundState uPlus T
+  let φTMinus : SchrodingerH :=
+    volterraTrajectory schrodingerSemigroup B_R schrodingerGroundState uMinus T
+  change μNorm = 1 ∧ ‖schrodingerGroundState‖ = 1 ∧
       (∀ u ∈ K, ‖u‖ ≤ r) ∧ T < 1 / (μNorm ^ 2 * r ^ 2) ∧
       μNorm * ‖schrodingerGroundState‖ * Real.sqrt T * affineKolmogorovWidth ℝ K 0 +
         (μNorm ^ 2 * ‖schrodingerGroundState‖ * T * r ^ 2) /
           (1 - μNorm * Real.sqrt T * r) <
-        affineKolmogorovWidth ℝ ({φTPlus, φTMinus} : Set SchrodingerH) 0 := by
-  intro T r μNorm uPlus uMinus uPlusLp uMinusLp K B_R φTPlus φTMinus
+        affineKolmogorovWidth ℝ ({φTPlus, φTMinus} : Set SchrodingerH) 0
   have hT_pos : 0 < T := by norm_num [T]
   have hfin : Fact (volume.restrict (Set.Ioo 0 T) Set.univ < ⊤) :=
     ⟨by rw [Measure.restrict_apply_univ, Real.volume_Ioo, sub_zero]; exact ENNReal.ofReal_lt_top⟩

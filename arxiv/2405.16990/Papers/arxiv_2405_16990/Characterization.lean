@@ -348,7 +348,7 @@ section FrameAndRieszCharacterization
 variable {H ι : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
 /-- Three-way characterization of sequences `g` forming a biframe with a given frame `f` on a
-complex Hilbert space (`Theorem 5.3` / `\label{69}`). -/
+complex Hilbert space (Theorem 5.3). -/
 theorem theorem_69_tfae {f g : ι → H} {A₁ B₁ : ℝ} (hf : IsHilbertFrame ℂ f A₁ B₁) :
     [ (∃ B₂ : ℝ, IsBesselFamily ℂ g B₂) ∧ IsBiframe ℂ f g,
       ∃ (Q : H →L[ℂ] H) (h : ι → H) (Bh : ℝ),

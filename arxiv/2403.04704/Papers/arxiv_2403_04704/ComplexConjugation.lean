@@ -9,14 +9,18 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Data.ZMod.Defs
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-public import Papers.arxiv_2403_04704.ClockShift
+public import Mathlib.LinearAlgebra.UnitaryGroup
 import CslibFrontier.Foundations.LinearAlgebra.Matrix.UnitaryGroup
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Data.Fintype.Perm
 import Mathlib.LinearAlgebra.Matrix.Permutation
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2403_04704.ClockShift
 
 /-!
 # Parallel Complex Conjugation of Unknown Unitary Operators (Miyazaki et al. 2019)

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antonio Padilla, Robert G. C. Smith,
-   "Smoothed asymptotics: from number theory to QFT", arXiv:2401.10981 (v1),
+   "Smoothed asymptotics: from number theory to QFT", arXiv:2401.10981 (v2),
    https://arxiv.org/abs/2401.10981. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -41,9 +41,9 @@ closure, rescaling, and `SchwartzMap ℝ ℝ` bridge lemmas.
 
 ## Source correspondence
 
-- `QFT1PRDv1revised.tex` (`arXiv:2401.10981v1`):
-  Section 2.2 (`\label{SectTaosmoothasymptotics}`, lines 237–324) and
-  Section 3.1.1 (`\label{sec:ilis}`, equation `\eqref{gammanint}` and lines 490–495).
+- `QFT1PRDv1revised.tex` (`arXiv:2401.10981v2`):
+  Section 2.2 (lines 237–324) and
+  Section 3.1.1 (Eq. (56) and lines 490–495).
 
 ## Formalization Notes
 

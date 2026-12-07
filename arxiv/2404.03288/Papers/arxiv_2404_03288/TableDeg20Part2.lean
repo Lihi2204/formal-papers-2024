@@ -38,225 +38,225 @@ Formalizes rows `24`–`45` of `tab:totallyPositive20` and `tab:SalemDegree40` i
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_03288
 
 open Polynomial
 
 /-- Lowest-to-highest integer coefficients of degree-`20` polynomial `24` (Table 3). -/
-def deg20Row24QCoeffs : List ℤ :=
+@[expose] def deg20Row24QCoeffs : List ℤ :=
   [1, -70, 1695, -20868, 152619, -724426, 2364663, -5525218, 9508912, -12302416, 12137855,
     -9217226, 5412340, -2457641, 858625, -228191, 45213, -6457, 627, -37, 1]
 
 /-- Descending top-half coefficients of degree-`40` Salem polynomial `24` (Table 7). -/
-def deg20Row24PHalfCoeffs : List ℤ :=
+@[expose] def deg20Row24PHalfCoeffs : List ℤ :=
   [1, 3, 1, -16, -57, -119, -184, -231, -251, -250, -236, -209, -162, -93, -11, 70, 143, 208,
     265, 307, 323]
 
 /-- Lowest-to-highest integer coefficients of degree-`20` polynomial `25` (Table 3). -/
-def deg20Row25QCoeffs : List ℤ :=
+@[expose] def deg20Row25QCoeffs : List ℤ :=
   [1, -62, 1455, -17884, 132678, -643778, 2152040, -5140987, 9016474, -11844671, 11825157,
     -9059466, 5353767, -2441857, 855625, -227810, 45184, -6456, 627, -37, 1]
 
 /-- Descending top-half coefficients of degree-`40` Salem polynomial `25` (Table 7). -/
-def deg20Row25PHalfCoeffs : List ℤ :=
+@[expose] def deg20Row25PHalfCoeffs : List ℤ :=
   [1, 3, 1, -15, -52, -105, -154, -176, -164, -137, -128, -161, -232, -312, -368, -386, -375,
     -356, -344, -341, -341]
 
 /-- Lowest-to-highest integer coefficients of degree-`20` polynomial `26` (Table 3). -/
-def deg20Row26QCoeffs : List ℤ :=
+@[expose] def deg20Row26QCoeffs : List ℤ :=
   [1, -62, 1447, -17762, 131945, -641477, 2147726, -5135825, 9012408, -11842546, 11824430,
     -9059310, 5353748, -2441856, 855625, -227810, 45184, -6456, 627, -37, 1]
 
 /-- Descending top-half coefficients of degree-`40` Salem polynomial `26` (Table 7). -/
-def deg20Row26PHalfCoeffs : List ℤ :=
+@[expose] def deg20Row26PHalfCoeffs : List ℤ :=
   [1, 3, 1, -15, -52, -105, -154, -175, -157, -112, -67, -46, -52, -67, -69, -52, -29, -20, -32,
     -53, -63]
 
 /-- Lowest-to-highest integer coefficients of degree-`20` polynomial `27` (Table 3). -/
-def deg20Row27QCoeffs : List ℤ :=
+@[expose] def deg20Row27QCoeffs : List ℤ :=
   [1, -60, 1408, -17503, 131115, -639982, 2146096, -5134715, 9011936, -11842425, 11824413,
     -9059309, 5353748, -2441856, 855625, -227810, 45184, -6456, 627, -37, 1]
 
 /-- Descending top-half coefficients of degree-`40` Salem polynomial `27` (Table 7). -/
-def deg20Row27PHalfCoeffs : List ℤ :=
+@[expose] def deg20Row27PHalfCoeffs : List ℤ :=
   [1, 3, 1, -15, -52, -105, -154, -175, -157, -111, -62, -34, -36, -61, -94, -122, -137, -138,
     -129, -118, -113]
 
 /-- Lowest-to-highest integer coefficients of degree-`20` polynomial `28` (Table 3). -/
-def deg20Row28QCoeffs : List ℤ :=
+@[expose] def deg20Row28QCoeffs : List ℤ :=
   [1, -60, 1414, -17554, 131289, -640293, 2146416, -5134910, 9012005, -11842438, 11824414,
     -9059309, 5353748, -2441856, 855625, -227810, 45184, -6456, 627, -37, 1]
 
 /-- Descending top-half coefficients of degree-`40` Salem polynomial `28` (Table 7). -/
-def deg20Row28PHalfCoeffs : List ℤ :=
+@[expose] def deg20Row28PHalfCoeffs : List ℤ :=
   [1, 3, 1, -15, -52, -105, -154, -175, -157, -111, -61, -27, -11, -1, 13, 26, 23, -7, -57, -104,
     -123]
 
 /-- Lowest-to-highest integer coefficients of degree-`20` polynomial `29` (Table 3). -/
-def deg20Row29QCoeffs : List ℤ :=
+@[expose] def deg20Row29QCoeffs : List ℤ :=
   [1, -60, 1412, -17543, 131268, -640275, 2146409, -5134909, 9012005, -11842438, 11824414,
     -9059309, 5353748, -2441856, 855625, -227810, 45184, -6456, 627, -37, 1]
 
 /-- Descending top-half coefficients of degree-`40` Salem polynomial `29` (Table 7). -/
-def deg20Row29PHalfCoeffs : List ℤ :=
+@[expose] def deg20Row29PHalfCoeffs : List ℤ :=
   [1, 3, 1, -15, -52, -105, -154, -175, -157, -111, -61, -27, -11, 0, 20, 51, 84, 107, 116, 116,
     115]
 
 /-- Lowest-to-highest integer coefficients of degree-`20` polynomial `30` (Table 3). -/
-def deg20Row30QCoeffs : List ℤ :=
+@[expose] def deg20Row30QCoeffs : List ℤ :=
   [1, -62, 1455, -17940, 133322, -646788, 2159643, -5152669, 9028084, -11852371, 11828596,
     -9060487, 5353960, -2441878, 855626, -227810, 45184, -6456, 627, -37, 1]
 
 /-- Descending top-half coefficients of degree-`40` Salem polynomial `30` (Table 7). -/
-def deg20Row30PHalfCoeffs : List ℤ :=
+@[expose] def deg20Row30PHalfCoeffs : List ℤ :=
   [1, 3, 1, -15, -52, -105, -153, -169, -139, -75, -8, 30, 26, -7, -39, -42, -2, 75, 166, 239,
     267]
 
 /-- Lowest-to-highest integer coefficients of degree-`20` polynomial `31` (Table 3). -/
-def deg20Row31QCoeffs : List ℤ :=
+@[expose] def deg20Row31QCoeffs : List ℤ :=
   [1, -66, 1585, -19552, 143642, -686103, 2256284, -5313756, 9215903, -12008396, 11921723,
     -9100380, 5366077, -2444417, 855974, -227838, 45185, -6456, 627, -37, 1]
 
 /-- Descending top-half coefficients of degree-`40` Salem polynomial `31` (Table 7). -/
-def deg20Row31PHalfCoeffs : List ℤ :=
+@[expose] def deg20Row31PHalfCoeffs : List ℤ :=
   [1, 3, 1, -15, -51, -101, -149, -184, -212, -251, -311, -384, -453, -512, -571, -640, -709,
     -754, -761, -744, -733]
 
 /-- Lowest-to-highest integer coefficients of degree-`20` polynomial `32` (Table 3). -/
-def deg20Row32QCoeffs : List ℤ :=
+@[expose] def deg20Row32QCoeffs : List ℤ :=
   [1, -68, 1654, -20212, 146725, -694588, 2271354, -5331914, 9231150, -12017410, 11925456,
     -9101438, 5366272, -2444438, 855975, -227838, 45185, -6456, 627, -37, 1]
 
 /-- Descending top-half coefficients of degree-`40` Salem polynomial `32` (Table 7). -/
-def deg20Row32PHalfCoeffs : List ℤ :=
+@[expose] def deg20Row32PHalfCoeffs : List ℤ :=
   [1, 3, 1, -15, -51, -101, -148, -177, -185, -178, -159, -126, -78, -20, 41, 100, 153, 192, 211,
     214, 213]
 
 /-- Lowest-to-highest integer coefficients of degree-`20` polynomial `33` (Table 3). -/
-def deg20Row33QCoeffs : List ℤ :=
+@[expose] def deg20Row33QCoeffs : List ℤ :=
   [1, -66, 1573, -19318, 141878, -678944, 2238431, -5284481, 9183119, -11982813, 11907718,
     -9095036, 5364688, -2444183, 855951, -227837, 45185, -6456, 627, -37, 1]
 
 /-- Descending top-half coefficients of degree-`40` Salem polynomial `33` (Table 7). -/
-def deg20Row33PHalfCoeffs : List ℤ :=
+@[expose] def deg20Row33PHalfCoeffs : List ℤ :=
   [1, 3, 1, -15, -51, -100, -142, -159, -151, -136, -131, -138, -147, -153, -164, -191, -230,
     -263, -275, -270, -265]
 
 /-- Lowest-to-highest integer coefficients of degree-`20` polynomial `34` (Table 3). -/
-def deg20Row34QCoeffs : List ℤ :=
+@[expose] def deg20Row34QCoeffs : List ℤ :=
   [1, -62, 1487, -18606, 138825, -671175, 2225814, -5270879, 9173209, -11977932, 11906123,
     -9094706, 5364649, -2444181, 855951, -227837, 45185, -6456, 627, -37, 1]
 
 /-- Descending top-half coefficients of degree-`40` Salem polynomial `34` (Table 7). -/
-def deg20Row34PHalfCoeffs : List ℤ :=
+@[expose] def deg20Row34PHalfCoeffs : List ℤ :=
   [1, 3, 1, -15, -51, -100, -142, -157, -138, -92, -30, 37, 97, 136, 144, 120, 72, 10, -54, -104,
     -123]
 
 /-- Lowest-to-highest integer coefficients of degree-`20` polynomial `35` (Table 3). -/
-def deg20Row35QCoeffs : List ℤ :=
+@[expose] def deg20Row35QCoeffs : List ℤ :=
   [1, -76, 1772, -20895, 148578, -696202, 2267276, -5317092, 9208666, -11996815, 11913062,
     -9096425, 5364922, -2444206, 855952, -227837, 45185, -6456, 627, -37, 1]
 
 /-- Descending top-half coefficients of degree-`40` Salem polynomial `35` (Table 7). -/
-def deg20Row35PHalfCoeffs : List ℤ :=
+@[expose] def deg20Row35PHalfCoeffs : List ℤ :=
   [1, 3, 1, -15, -51, -100, -141, -154, -137, -108, -86, -73, -52, -7, 58, 120, 158, 168, 162,
     154, 151]
 
 /-- Lowest-to-highest integer coefficients of degree-`20` polynomial `36` (Table 3). -/
-def deg20Row36QCoeffs : List ℤ :=
+@[expose] def deg20Row36QCoeffs : List ℤ :=
   [1, -66, 1577, -19400, 142556, -681799, 2245421, -5295224, 9193950, -11990136, 11911051,
     -9096041, 5364880, -2444204, 855952, -227837, 45185, -6456, 627, -37, 1]
 
 /-- Descending top-half coefficients of degree-`40` Salem polynomial `36` (Table 7). -/
-def deg20Row36PHalfCoeffs : List ℤ :=
+@[expose] def deg20Row36PHalfCoeffs : List ℤ :=
   [1, 3, 1, -15, -51, -100, -141, -152, -127, -82, -41, -18, -8, 4, 28, 61, 94, 120, 138, 149,
     153]
 
 /-- Lowest-to-highest integer coefficients of degree-`20` polynomial `37` (Table 3). -/
-def deg20Row37QCoeffs : List ℤ :=
+@[expose] def deg20Row37QCoeffs : List ℤ :=
   [1, -62, 1481, -18369, 136344, -659041, 2192000, -5211706, 9104529, -11923421, 11876144,
     -9083310, 5361716, -2443694, 855904, -227835, 45185, -6456, 627, -37, 1]
 
 /-- Descending top-half coefficients of degree-`40` Salem polynomial `37` (Table 7). -/
-def deg20Row37PHalfCoeffs : List ℤ :=
+@[expose] def deg20Row37PHalfCoeffs : List ℤ :=
   [1, 3, 1, -15, -51, -98, -129, -116, -55, 25, 82, 92, 67, 40, 34, 44, 48, 29, -9, -46, -61]
 
 /-- Lowest-to-highest integer coefficients of degree-`20` polynomial `38` (Table 3). -/
-def deg20Row38QCoeffs : List ℤ :=
+@[expose] def deg20Row38QCoeffs : List ℤ :=
   [1, -60, 1420, -17773, 133485, -651191, 2178655, -5196994, 9093749, -11918141, 11874441,
     -9082964, 5361676, -2443692, 855904, -227835, 45185, -6456, 627, -37, 1]
 
 /-- Descending top-half coefficients of degree-`40` Salem polynomial `38` (Table 7). -/
-def deg20Row38PHalfCoeffs : List ℤ :=
+@[expose] def deg20Row38PHalfCoeffs : List ℤ :=
   [1, 3, 1, -15, -51, -98, -129, -114, -43, 61, 151, 178, 117, -18, -174, -278, -269, -135, 73,
     260, 335]
 
 /-- Lowest-to-highest integer coefficients of degree-`20` polynomial `39` (Table 3). -/
-def deg20Row39QCoeffs : List ℤ :=
+@[expose] def deg20Row39QCoeffs : List ℤ :=
   [1, -68, 1638, -20224, 149359, -718438, 2376431, -5614086, 9737224, -12654056, 12503537,
     -9486362, 5555367, -2512751, 873873, -231142, 45592, -6486, 628, -37, 1]
 
 /-- Descending top-half coefficients of degree-`40` Salem polynomial `39` (Table 7). -/
-def deg20Row39PHalfCoeffs : List ℤ :=
+@[expose] def deg20Row39PHalfCoeffs : List ℤ :=
   [1, 3, 2, -9, -34, -71, -113, -154, -192, -227, -256, -274, -276, -260, -227, -181, -128, -77,
     -36, -10, -1]
 
 /-- Lowest-to-highest integer coefficients of degree-`20` polynomial `40` (Table 3). -/
-def deg20Row40QCoeffs : List ℤ :=
+@[expose] def deg20Row40QCoeffs : List ℤ :=
   [1, -64, 1556, -19562, 146576, -711572, 2365794, -5603303, 9729912, -12650724, 12502532,
     -9486170, 5555346, -2512750, 873873, -231142, 45592, -6486, 628, -37, 1]
 
 /-- Descending top-half coefficients of degree-`40` Salem polynomial `40` (Table 7). -/
-def deg20Row40PHalfCoeffs : List ℤ :=
+@[expose] def deg20Row40PHalfCoeffs : List ℤ :=
   [1, 3, 2, -9, -34, -71, -113, -153, -187, -214, -233, -244, -248, -247, -243, -239, -238, -243,
     -253, -263, -267]
 
 /-- Lowest-to-highest integer coefficients of degree-`20` polynomial `41` (Table 3). -/
-def deg20Row41QCoeffs : List ℤ :=
+@[expose] def deg20Row41QCoeffs : List ℤ :=
   [1, -66, 1609, -20128, 149612, -720881, 2383541, -5625507, 9748752, -12661742, 12506975,
     -9487383, 5555560, -2512772, 873874, -231142, 45592, -6486, 628, -37, 1]
 
 /-- Descending top-half coefficients of degree-`40` Salem polynomial `41` (Table 7). -/
-def deg20Row41PHalfCoeffs : List ℤ :=
+@[expose] def deg20Row41PHalfCoeffs : List ℤ :=
   [1, 3, 2, -9, -34, -71, -112, -147, -167, -165, -137, -89, -38, -4, 2, -19, -58, -106, -154,
     -191, -205]
 
 /-- Lowest-to-highest integer coefficients of degree-`20` polynomial `42` (Table 3). -/
-def deg20Row42QCoeffs : List ℤ :=
+@[expose] def deg20Row42QCoeffs : List ℤ :=
   [1, -66, 1669, -21258, 158148, -755964, 2472712, -5775760, 9923750, -12806213, 12592623,
     -9523924, 5566671, -2515119, 874201, -231169, 45593, -6486, 628, -37, 1]
 
 /-- Descending top-half coefficients of degree-`40` Salem polynomial `42` (Table 7). -/
-def deg20Row42PHalfCoeffs : List ℤ :=
+@[expose] def deg20Row42PHalfCoeffs : List ℤ :=
   [1, 3, 2, -9, -33, -66, -99, -123, -132, -124, -100, -66, -32, -8, 2, 0, -9, -22, -36, -47, -51]
 
 /-- Lowest-to-highest integer coefficients of degree-`20` polynomial `43` (Table 3). -/
-def deg20Row43QCoeffs : List ℤ :=
+@[expose] def deg20Row43QCoeffs : List ℤ :=
   [1, -66, 1625, -20528, 153272, -738161, 2432511, -5715893, 9862764, -12762865, 12570979,
     -9516380, 5564877, -2514842, 874176, -231168, 45593, -6486, 628, -37, 1]
 
 /-- Descending top-half coefficients of degree-`40` Salem polynomial `43` (Table 7). -/
-def deg20Row43PHalfCoeffs : List ℤ :=
+@[expose] def deg20Row43PHalfCoeffs : List ℤ :=
   [1, 3, 2, -9, -33, -65, -94, -111, -114, -106, -89, -65, -38, -14, 4, 18, 33, 50, 66, 77, 81]
 
 /-- Lowest-to-highest integer coefficients of degree-`20` polynomial `44` (Table 3). -/
-def deg20Row44QCoeffs : List ℤ :=
+@[expose] def deg20Row44QCoeffs : List ℤ :=
   [1, -66, 1615, -20263, 150950, -728125, 2407163, -5674984, 9818381, -12729583, 12553535,
     -9510015, 5563295, -2514587, 874152, -231167, 45593, -6486, 628, -37, 1]
 
 /-- Descending top-half coefficients of degree-`40` Salem polynomial `44` (Table 7). -/
-def deg20Row44PHalfCoeffs : List ℤ :=
+@[expose] def deg20Row44PHalfCoeffs : List ℤ :=
   [1, 3, 2, -9, -33, -64, -88, -93, -78, -53, -29, -11, 3, 15, 22, 18, 3, -16, -30, -36, -37]
 
 /-- Lowest-to-highest integer coefficients of degree-`20` polynomial `45` (Table 3). -/
-def deg20Row45QCoeffs : List ℤ :=
+@[expose] def deg20Row45QCoeffs : List ℤ :=
   [1, -60, 1430, -18026, 136173, -667539, 2242486, -5365891, 9406401, -12332084, 12272639,
     -9364014, 5507696, -2499292, 871199, -230788, 45564, -6485, 628, -37, 1]
 
 /-- Descending top-half coefficients of degree-`40` Salem polynomial `45` (Table 7). -/
-def deg20Row45PHalfCoeffs : List ℤ :=
+@[expose] def deg20Row45PHalfCoeffs : List ℤ :=
   [1, 3, 2, -8, -28, -52, -71, -81, -85, -86, -80, -62, -33, -1, 26, 46, 63, 78, 89, 95, 97]
 
 end Papers.arxiv_2404_03288

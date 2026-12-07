@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rom Pinchasi, "A Note on Lenses in
-   Arrangements of Pairwise Intersecting Circles in the Plane", arXiv:2403.05270,
-   https://arxiv.org/abs/2403.05270, DOI: https://doi.org/10.37236/12054. Original paper
+   Arrangements of Pairwise Intersecting Circles in the Plane", arXiv:2403.05270v1,
+   https://arxiv.org/abs/2403.05270v1, DOI: https://doi.org/10.37236/12054. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,9 +18,9 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 /-!
 # Tightness Construction of `2n - 2` Lenses for All `n ≥ 4`
 
-Formalizes the tightness construction of Theorem 1 (`\label{theorem:lenses}`, Section 1
-lines 150–162 & Figure `\ref{fig:tight}`) of Rom Pinchasi, *"A note on lenses in arrangements of
-pairwise intersecting circles in the plane"* (`arXiv:2403.05270`):
+Formalizes the tightness construction of Theorem 1 (Section 1
+lines 150–162 & Figure 1) of Rom Pinchasi, *"A note on lenses in arrangements of
+pairwise intersecting circles in the plane"* (`arXiv:2403.05270v1`):
 
 For every `n ≥ 4`, `tightFamily n` consists of two large symmetric circles `tightBigLeft n`,
 `tightBigRight n` and `n - 2` smaller circles `tightSmall n k` (`0 ≤ k < n - 2`) arranged
@@ -36,8 +36,7 @@ at least `2n - 2` lenses.
 
 ## Source correspondence
 
-* `lenses_int_circles.tex` (Section 1, lines 150–162,
-  Figure `\ref{fig:tight}`).
+* `lenses_int_circles.tex` (Section 1, lines 150–162, Figure 1).
 
 ## Formalization notes
 
@@ -51,7 +50,7 @@ namespace Papers.arxiv_2403_05270
 open EuclideanGeometry Set
 open scoped EuclideanGeometry
 
-/-! ### 3. Tightness Construction for All `n ≥ 4` (Theorem 1, Figure `\ref{fig:tight}`) -/
+/-! ### 3. Tightness Construction for All `n ≥ 4` (Theorem 1, Figure 1) -/
 
 private noncomputable def tightScale (n : ℕ) : ℝ := 100 * ((n - 2 : ℕ) : ℝ)
 

@@ -12,7 +12,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Papers.arxiv_2412_16448.Basic
-public import Papers.arxiv_2412_16448.CycleWalk
+import Papers.arxiv_2412_16448.CycleWalk
 public import Papers.arxiv_2412_16448.SpiralChain
 
 import Mathlib.Analysis.Real.Pi.Bounds
@@ -25,7 +25,7 @@ import Mathlib.Data.Finset.Sort
 # Universal TSP on the Plane: Zig-Zag Competitive Ratio and Case B Lower Bound
 
 This module formalizes Section 5 of Cosmas Kravaris, *"Lower bounds for the universal TSP on the
-plane"* (`main.tex`, lines 356–380):
+plane"* (`main.tex`, lines 453–491):
 
 1. **First zig-zag scenario (`zigzag_first_scenario`)**: when the radial-ray walk of a spiral
    chain alternates `m` times between a center ray and rays at cyclic distance `s^2 + 1`, the
@@ -38,8 +38,8 @@ plane"* (`main.tex`, lines 356–380):
    `orderCost S / tsp S ≥ (1 / 2000) · s`.
 3. **Case B lower bound (`caseB_lower_bound`)**: if some dyadic square `Q` of `[0, 1]^2` contains
    no backtrack of length `l` and width `w` (`0 < w < l ≤ 0.01 M^(-4)`, `M > 180^2`, `4 ∣ M`),
-   homothety rescaling to `[0, 1]^2` produces a subset `S ⊆ [0, 1]^2` with `2 ≤ |S| ≤ M` and
-   competitive ratio `≥ 10^(-4) max(M^(1/3), √|S|)`.
+   homothety rescaling to `[0, 1]^2` produces a subset `S ⊆ [0, 1]^2` with
+   `2 ≤ |S| ≤ 10 M^(2/3)` and competitive ratio `≥ (1 / 20000) max(M^(1/3), √|S|)`.
 
 ## Main declarations
 
@@ -49,14 +49,14 @@ plane"* (`main.tex`, lines 356–380):
 
 ## Source correspondence
 
-- `main.tex`, Section 5 (lines 356–380).
+- `main.tex`, Section 5 (lines 453–491).
 
 ## Formalization Notes
 
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2412_16448
 
@@ -870,9 +870,9 @@ private theorem spiralRadius_interval_bound {M s start : ℕ} (hM : 180 ^ 2 < M)
   dsimp only [δ] at hR_end_le hrel hdiff_le
   exact ⟨hR_end_le, by linarith [hrel, hdiff_le]⟩
 
-/-! ### First and second zig-zag scenarios (Section 5, lines 372–380) -/
+/-! ### First and second zig-zag scenarios (Section 5, lines 480–491) -/
 
-/-- **First zig-zag scenario** (`main.tex` lines 372–375): when `chain.rayIdx` alternates `m` times
+/-- **First zig-zag scenario** (`main.tex` lines 480–484): when `chain.rayIdx` alternates `m` times
 between `center` and `center ± (s^2 + 1)`, the `2m`-point set `S` satisfies `S.card = 2 * m`,
 `orderCost S ≥ m · s^2 / (2M)`, `tsp S ≤ 4`, and `orderCost S / tsp S ≥ (1 / 1000) · s`. -/
 theorem zigzag_first_scenario {M : ℕ} (hM : 180 ^ 2 < M)
@@ -967,7 +967,7 @@ theorem zigzag_first_scenario {M : ℕ} (hM : 180 ^ 2 < M)
     _ ≤ (s : ℝ) / 102 := by linarith
     _ ≤ @orderCost UnitSquare _ le S := hcost_ge
 
-/-- **Second zig-zag scenario** (`main.tex` lines 376–380): when `chain.rayIdx` visits a single
+/-- **Second zig-zag scenario** (`main.tex` lines 485–490): when `chain.rayIdx` visits a single
 ray `val` `m` times (`s ≤ 9 * m`) inside `[start, start + s^3)`, pairing each visit with its
 immediate successor on `val ± 1` yields a `2m`-point set `S` with `S.card = 2 * m`,
 `orderCost S ≥ m · (0.1 / M)`, `tsp S ≤ 12 / M`, and `orderCost S / tsp S ≥ (1 / 2000) · s`. -/
@@ -1354,16 +1354,17 @@ private theorem ratio_bound_of_cube_root {M s : ℕ} {c₁ c₂ : ℝ} (r : ℝ)
     (1 / 20000 : ℝ) * ((M : ℝ) ^ ((1 : ℝ) / 3)) ≤ r ∧ (1 / 20000 : ℝ) * Real.sqrt c₁ ≤ r :=
   ⟨by linarith, le_trans (mul_le_mul_of_nonneg_left hsqrt (by norm_num)) hr₂⟩
 
-/-- **Case B lower bound** (`main.tex` lines 148 & 380): if some dyadic square `Q` at scale `t`
-contains no backtrack of length `l` and width `w` (`0 < w < l ≤ 0.01 M^(-4)`, `M > 180^2`,
-`4 ∣ M`), then there exists `S ⊆ [0, 1]^2` with `2 ≤ S.card ≤ M` and competitive ratio
+/-- **Case B lower bound** (`main.tex`, Proposition 2.1, lines 224–225 & Section 5, lines
+480–491): if some dyadic square `Q` at scale `t` contains no backtrack of length `l` and width `w`
+(`0 < w < l ≤ 0.01 M^(-4)`, `M > 180^2`, `4 ∣ M`), then there exists `S ⊆ [0, 1]^2` with
+`2 ≤ S.card`, `(S.card : ℝ) ≤ 10 * M^(2/3)`, and competitive ratio
 `@orderCost UnitSquare _ le S / tsp S ≥ (1 / 20000) · max(M^(1/3), √|S|)`. -/
 theorem caseB_lower_bound {M : ℕ} (hM : 180 ^ 2 < M) (hM4 : 4 ∣ M)
     {l w : ℝ} (hw_pos : 0 < w) (hwl : w < l) (hl : l ≤ (1 / 100 : ℝ) / (M : ℝ) ^ 4)
     (le : LinearOrder UnitSquare)
     (hcaseB : ∃ (t : ℕ) (Q : DyadicSquare t), ¬ ContainsBacktrack M le Q l w) :
     ∃ S : Finset UnitSquare,
-      2 ≤ S.card ∧ S.card ≤ M ∧
+      2 ≤ S.card ∧ (S.card : ℝ) ≤ 10 * (M : ℝ) ^ ((2 : ℝ) / 3) ∧
       (1 / 20000 : ℝ) * ((M : ℝ) ^ ((1 : ℝ) / 3)) ≤ @orderCost UnitSquare _ le S / tsp S ∧
       (1 / 20000 : ℝ) * Real.sqrt (S.card : ℝ) ≤ @orderCost UnitSquare _ le S / tsp S := by
   rcases hcaseB with ⟨t, Q, hno_btQ⟩
@@ -1431,29 +1432,32 @@ theorem caseB_lower_bound {M : ℕ} (hM : 180 ^ 2 < M) (hM4 : 4 ∣ M)
     let S := S₀.image (embedDyadic Q)
     have hS_card : S.card = 2 * m₀ := by
       rw [Finset.card_image_of_injective _ (embedDyadic_injective Q), hS₀_card]
-    have hS_le_M : S.card ≤ M := by
-      have h2 : 2 * m₀ ≤ s * (M / s) := Nat.mul_le_mul (by omega) (Nat.min_le_right m (M / s))
-      exact le_trans (by omega) (le_trans h2 (Nat.mul_div_le M s))
+    have hcard_real : (S.card : ℝ) ≤ 2 * ((M / s : ℕ) : ℝ) := by
+      exact_mod_cast (by omega : S.card ≤ 2 * (M / s))
+    have hMs_real : ((M / s : ℕ) : ℝ) * (s : ℝ) ≤ (M : ℝ) := by
+      exact_mod_cast (by have := Nat.mul_div_le M s; nlinarith : (M / s) * s ≤ M)
+    have hS_le_M23 : (S.card : ℝ) ≤ 10 * (M : ℝ) ^ ((2 : ℝ) / 3) := by
+      have hsplit : (M : ℝ) = (M : ℝ) ^ ((2 : ℝ) / 3) * (M : ℝ) ^ ((1 : ℝ) / 3) := by
+        rw [← Real.rpow_add (by positivity : (0 : ℝ) < M)]; norm_num
+      have hdiv : ((M / s : ℕ) : ℝ) ≤ 5 * (M : ℝ) ^ ((2 : ℝ) / 3) := by
+        refine le_of_mul_le_mul_right ?_
+          (by positivity : (0 : ℝ) < (1 / 5 : ℝ) * (M : ℝ) ^ ((1 : ℝ) / 3))
+        have hmul := mul_le_mul_of_nonneg_left hs_rpow (Nat.cast_nonneg (M / s))
+        nlinarith [hMs_real, hsplit]
+      linarith
     have hS_sqrt : Real.sqrt (S.card : ℝ) ≤ 16 * (s : ℝ) := by
-      have h1 : (S.card : ℝ) ≤ 256 * (s : ℝ) ^ 2 := by
-        have hMs_real : (s : ℝ) * ((M / s : ℕ) : ℝ) ≤ (M : ℝ) := by
-          exact_mod_cast Nat.mul_div_le M s
-        have hM_le_s3 : (M : ℝ) ≤ 125 * (s : ℝ) ^ 3 := by
-          have h5s : (M : ℝ) ^ ((1 : ℝ) / 3) ≤ 5 * (s : ℝ) := by linarith
-          calc (M : ℝ) = ((M : ℝ) ^ ((1 : ℝ) / 3)) ^ (3 : ℝ) := by
-                rw [← Real.rpow_mul (by positivity)]; norm_num
-            _ ≤ (5 * (s : ℝ)) ^ (3 : ℝ) := Real.rpow_le_rpow (by positivity) h5s (by norm_num)
-            _ = 125 * (s : ℝ) ^ 3 := by norm_cast; ring
-        have hs_pos : (0 : ℝ) < (s : ℝ) := by exact_mod_cast (by omega : 0 < s)
-        have hdiv : ((M / s : ℕ) : ℝ) ≤ 125 * (s : ℝ) ^ 2 := by nlinarith
-        have hcard_real : (S.card : ℝ) ≤ 2 * ((M / s : ℕ) : ℝ) := by
-          exact_mod_cast (by omega : S.card ≤ 2 * (M / s))
-        nlinarith
-      exact Real.sqrt_le_iff.mpr ⟨by positivity, by linarith⟩
+      have hM_le_s3 : (M : ℝ) ≤ 125 * (s : ℝ) ^ 3 := by
+        have h5s : (M : ℝ) ^ ((1 : ℝ) / 3) ≤ 5 * (s : ℝ) := by linarith
+        have h := Real.rpow_le_rpow (by positivity) h5s (by norm_num : (0 : ℝ) ≤ 3)
+        rw [← Real.rpow_mul (by positivity)] at h; norm_num at h
+        nlinarith [show ((5 : ℝ) * s) ^ (3 : ℝ) = 125 * (s : ℝ) ^ 3 by norm_cast; ring]
+      have hs_pos : (0 : ℝ) < (s : ℝ) := by exact_mod_cast (by omega : 0 < s)
+      have hdiv : ((M / s : ℕ) : ℝ) ≤ 125 * (s : ℝ) ^ 2 := by nlinarith
+      exact Real.sqrt_le_iff.mpr ⟨by positivity, by nlinarith⟩
     have hratio_eq := embedDyadic_ratio Q le S₀
     obtain ⟨hb1, hb2⟩ := ratio_bound_of_cube_root (@orderCost UnitSquare _ le S / tsp S)
       hs_rpow hS_sqrt (by rw [hratio_eq]; linarith) (by rw [hratio_eq]; linarith)
-    exact ⟨S, by omega, hS_le_M, hb1, hb2⟩
+    exact ⟨S, by omega, hS_le_M23, hb1, hb2⟩
   · let m₀ := min m s
     have hm₀_ge1 : 1 ≤ m₀ := le_min (by omega) (by omega)
     have hsm₀ : s ≤ 9 * m₀ := by
@@ -1471,16 +1475,22 @@ theorem caseB_lower_bound {M : ℕ} (hM : 180 ^ 2 < M) (hM4 : 4 ∣ M)
     have hS_card : S.card = 2 * m₀ := by
       rw [Finset.card_image_of_injective _ (embedDyadic_injective Q), hS₀_card]
     have hm₀_le : m₀ ≤ s := Nat.min_le_right m s
-    have hS_le_M : S.card ≤ M := by
-      have hs_le : s ≤ M / 50 := le_trans (Nat.le_self_pow (by omega) s) hs3
-      have h50 : 50 * (M / 50) ≤ M := Nat.mul_div_le M 50; omega
+    have hcard_real : (S.card : ℝ) ≤ 2 * (s : ℝ) := by
+      rw [hS_card]; exact_mod_cast (by omega : 2 * m₀ ≤ 2 * s)
+    have hS_le_M23 : (S.card : ℝ) ≤ 10 * (M : ℝ) ^ ((2 : ℝ) / 3) := by
+      have hM1 : (1 : ℝ) ≤ (M : ℝ) := by exact_mod_cast (by omega : 1 ≤ M)
+      have hs3_M : (s : ℝ) ^ 3 ≤ (M : ℝ) := by exact_mod_cast le_trans hs3 (Nat.div_le_self M 50)
+      have hs_r : (s : ℝ) ≤ (M : ℝ) ^ ((1 : ℝ) / 3) := by
+        have h := Real.rpow_le_rpow (by positivity) hs3_M (by norm_num : (0 : ℝ) ≤ 1 / 3)
+        rw [← Real.rpow_natCast (s : ℝ) 3, ← Real.rpow_mul (Nat.cast_nonneg s)] at h
+        norm_num at h; exact h
+      have hle23 := Real.rpow_le_rpow_of_exponent_le hM1 (show (1 : ℝ) / 3 ≤ 2 / 3 by norm_num)
+      linarith [show (0 : ℝ) ≤ (M : ℝ) ^ ((2 : ℝ) / 3) by positivity]
     have hS_sqrt : Real.sqrt (S.card : ℝ) ≤ 2 * (s : ℝ) := by
-      have hcard_real : (S.card : ℝ) ≤ 2 * (s : ℝ) := by
-        rw [hS_card]; exact_mod_cast (by omega : 2 * m₀ ≤ 2 * s)
       have hs_real : (8 : ℝ) ≤ (s : ℝ) := by exact_mod_cast hs8
       exact Real.sqrt_le_iff.mpr ⟨by positivity, by nlinarith⟩
     have hratio_eq := embedDyadic_ratio Q le S₀
     obtain ⟨hb1, hb2⟩ := ratio_bound_of_cube_root (@orderCost UnitSquare _ le S / tsp S)
       hs_rpow hS_sqrt (by rw [hratio_eq]; linarith) (by rw [hratio_eq]; linarith)
-    exact ⟨S, by omega, hS_le_M, hb1, hb2⟩
+    exact ⟨S, by omega, hS_le_M23, hb1, hb2⟩
 end Papers.arxiv_2412_16448

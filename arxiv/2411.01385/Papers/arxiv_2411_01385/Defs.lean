@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hong Sheng Tan, "Optimal Cosine Polynomials
-   for Riemann Zeta Zero-Free Region", arXiv:2411.01385v1, https://arxiv.org/abs/2411.01385v1.
+   for Riemann Zeta Zero-Free Region", arXiv:2411.01385v2, https://arxiv.org/abs/2411.01385v2.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -54,11 +54,11 @@ associated with classical zero-free regions of the Riemann zeta function.
 
 ## Source correspondence
 
-* `arXiv:2411.01385v1`, Section 1 (`\label{sec1}`, lines 108--165): admissible set $C_n$
+* `arXiv:2411.01385v2`, Section 1 (`\label{sec1}`, lines 108--165): admissible set $C_n$
   (`cosinePolySet`), functional $v(f)$ (`vFunctional`),
   extremal constants $V_n$ (`VConst`) and $V$ (`VInf`), Fejér bound $A(n)$ (`fejerBound`),
   normalized slice (`normalizedCosinePolySet`), and $\chi_n(a)$ (`chi`).
-* `arXiv:2411.01385v1`, Section 2.1 (`\label{df2.1}`, lines 371--382): double-root admissible subset
+* `arXiv:2411.01385v2`, Section 2.1 (`\label{df2.1}`, lines 371--382): double-root admissible subset
   $C_n^0$ (`cosinePolyZeroSet`) and `HasDoubleCosineRoot`.
 
 ## Formalization Notes

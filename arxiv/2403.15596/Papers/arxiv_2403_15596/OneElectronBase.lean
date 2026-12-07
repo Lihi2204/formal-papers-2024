@@ -35,7 +35,7 @@ Hamiltonian, marginalized outer-product kernel, and exact `B̃` / `B̃⁺` pseud
 Appendix C.1–C.2 (`\label{sect:oneelectron}`, lines 1063–1277, 1350–1370) of
 `mainREVISED.tex` (Harish S. Bhat, Hardeep Bassi, Karnamohit Ranka,
 and Christine M. Isborn, *Incorporating Memory into Propagation of 1-Electron Reduced Density
-Matrices*, `arXiv:2403.15596v2`), proved under standard Lean axioms.
+Matrices*, `arXiv:2403.15596v4`), proved under standard Lean axioms.
 
 ## Main declarations
 

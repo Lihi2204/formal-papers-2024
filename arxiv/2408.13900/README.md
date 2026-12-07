@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2408.13900v1`: *Undecidability of expansions of Laurent series fields by cyclic discrete subgroups*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete Lean 4 formalization of Leo Gitin's paper *Undecidability of expansions of Laurent series fields by cyclic discrete subgroups* (`arXiv:2408.13900v1`, Proceedings of the 14th Panhellenic Logic Symposium, 2024, pp. 79–84). Every definition, lemma, proposition, example, remark, and theorem from the compiled paper is formalized and proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

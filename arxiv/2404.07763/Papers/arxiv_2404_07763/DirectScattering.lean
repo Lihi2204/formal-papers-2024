@@ -23,17 +23,17 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Direct Scattering Problem, Rayleigh Splitting, and Total-Field Regularity
 
-Section 2 (`\eqref{SF}`–`\eqref{BVP}` and Proposition 2.1) of *Near-field reconstruction of
+Section 2 (Eqs. (2.5)–(2.10) and Proposition 2.1) of *Near-field reconstruction of
 periodic structures with superimposed illumination* (`arXiv:2404.07763v1`):
 
 1. **Truncated-cell BVP and Proposition 2.1**: `IsTotalFieldBVPSolution`, unconditional unique
    solvability `existsUnique_totalFieldBVP`, and canonical variational solution
    `directTotalFieldH1`.
-2. **Rayleigh splitting (`\eqref{RE1}`)**: finite propagating vs. exponentially decaying
+2. **Rayleigh splitting (Eq. (2.8))**: finite propagating vs. exponentially decaying
    evanescent decomposition `rayleighExpansion_eq_propagating_add_evanescent` and
    `rayleighExpansion_eq_propFinset_add_evan` under non-resonance `rayleighBeta ≠ 0`, together with
    `ne_zero_of_lt_abs_quasiFreq`.
-3. **Analytic scattered field and total field (`\eqref{SF}`–`\eqref{RE}`)**: `scatteredTopTrace`,
+3. **Analytic scattered field and total field (Eqs. (2.5)–(2.7))**: `scatteredTopTrace`,
    `gratingCellFullForm_sub_incident_eq_zero`, global real-analytic scattered field
    `scatteredField` on `Ω_f` glued across `y = h` to its Rayleigh expansion, and total field
    `totalField` with continuity up to `{y = f(x)}`, `C²` regularity and Helmholtz equation on
@@ -129,10 +129,10 @@ private lemma integral_exp_quasiFreq_sub_ds {Λ : ℝ} (hΛ : 0 < Λ) (α : ℝ)
       Complex.exp_int_mul_two_pi_mul_I, Complex.ofReal_zero, mul_zero, Complex.exp_zero,
       sub_self, mul_zero, ite_eq_right_iff.mpr fun h ↦ absurd h hnm]
 
-/-! ### 1. Variational BVP (`\eqref{BVP}`) and Proposition 2.1 -/
+/-! ### 1. Variational BVP (Eq. (2.10)) and Proposition 2.1 -/
 
 /-- Variational formulation of the truncated-cell direct scattering boundary value problem
-`\eqref{BVP}` for the total field `u ∈ H^1_{qp}(Ω_h)` under superposed illumination `u^I`. -/
+Eq. (2.10) for the total field `u ∈ H^1_{qp}(Ω_h)` under superposed illumination `u^I`. -/
 def IsTotalFieldBVPSolution {Λ h H : ℝ} (hΛ : 0 < Λ) {f : ℝ → ℝ} (hf : IsGratingProfile Λ f)
     (_hfh : ∀ x, f x < h) (hhH : h < H) (κ θ : ℝ) (n₀ : ℤ)
     (u : PeriodicGrating.QuasiPeriodicGratingH1 hf.continuous Λ h (κ * Real.sin θ)) : Prop :=
@@ -162,9 +162,9 @@ theorem isTotalFieldBVPSolution_iff {Λ h H : ℝ} (hΛ : 0 < Λ) {f : ℝ → �
           PeriodicGrating.gratingBoundaryRhs hf.continuous hΛ h (κ * Real.sin θ)
             (incidentBoundaryMismatch hΛ κ θ n₀ hhH) v := Iff.rfl
 
-/-- **Proposition 2.1 (Unconditional well-posedness of `\eqref{BVP}`)**: for every `Λ > 0`,
+/-- **Proposition 2.1 (Unconditional well-posedness of Eq. (2.10))**: for every `Λ > 0`,
 `C²_{per}(0, Λ)` grating profile `f < h < H`, positive wavenumber `κ > 0`, incidence angle `θ`,
-and evanescent order `n₀`, the variational problem `\eqref{BVP}` admits a unique solution
+and evanescent order `n₀`, the variational problem Eq. (2.10) admits a unique solution
 `u ∈ H^1_{qp}(Ω_h)`. -/
 theorem existsUnique_totalFieldBVP {Λ h H : ℝ} (hΛ : 0 < Λ) {f : ℝ → ℝ}
     (hf : IsGratingProfile Λ f) (hfh : ∀ x, f x < h) (hhH : h < H) {κ : ℝ} (hκ : 0 < κ)
@@ -176,7 +176,7 @@ theorem existsUnique_totalFieldBVP {Λ h H : ℝ} (hΛ : 0 < Λ) {f : ℝ → �
       (κ * Real.sin θ) (incidentBoundaryMismatch hΛ κ θ n₀ hhH)
 
 /-- Canonical unique variational solution `u ∈ H^1_{qp}(Ω_h)` of the direct scattering boundary
-value problem `\eqref{BVP}`. -/
+value problem Eq. (2.10). -/
 def directTotalFieldH1 {Λ h H : ℝ} (hΛ : 0 < Λ) {f : ℝ → ℝ} (hf : IsGratingProfile Λ f)
     (hfh : ∀ x, f x < h) (hhH : h < H) {κ : ℝ} (hκ : 0 < κ) (θ : ℝ) (n₀ : ℤ) :
     PeriodicGrating.QuasiPeriodicGratingH1 hf.continuous Λ h (κ * Real.sin θ) :=
@@ -198,7 +198,7 @@ theorem eq_directTotalFieldH1_of_isTotalFieldBVPSolution {Λ h H : ℝ} (hΛ : 0
     u = directTotalFieldH1 hΛ hf hfh hhH hκ θ n₀ :=
   (existsUnique_totalFieldBVP hΛ hf hfh hhH hκ θ n₀).choose_spec.2 u hu
 
-/-! ### 2. Rayleigh Expansion Splitting (`\eqref{RE1}`) -/
+/-! ### 2. Rayleigh Expansion Splitting (Eq. (2.8)) -/
 
 /-- Non-resonance equivalence (`κ ≥ 0`): `β_n ≠ 0` if and only if `|α_n| ≠ κ`. -/
 theorem rayleighBeta_ne_zero_iff {Λ α κ : ℝ} (hκ : 0 ≤ κ) (n : ℤ) :
@@ -304,7 +304,7 @@ private lemma rayleighTerm_eq_evan {Λ α κ h : ℝ} (hκ : 0 ≤ κ) {n : ℤ}
   simp only [Complex.ofReal_mul]
   rw [← mul_assoc Complex.I, Complex.I_mul_I]; ring
 
-/-- **Rayleigh splitting (`\eqref{RE1}` — finite propagating sum + evanescent series)**:
+/-- **Rayleigh splitting (Eq. (2.8) — finite propagating sum + evanescent series)**:
 for `h < p 1`, `κ ≥ 0`, `Λ > 0`, `rayleighExpansion` decomposes into the finite sum over
 propagating/grazing orders `|α_n| ≤ κ` and the infinite series over evanescent orders
 `κ < |α_n|`. Under non-resonance `∀ n, rayleighBeta Λ α κ n ≠ 0`, every
@@ -364,7 +364,7 @@ theorem rayleighExpansion_eq_propFinset_add_evan {Λ α κ h : ℝ} (hΛ : 0 < �
   · have hlt := not_le.mp (mt (mem_propagatingModesFinset_iff hΛ α κ).mpr hn)
     simp only [hn, ite_false, hlt, ite_true, zero_add]
 
-/-- **Rayleigh splitting (`\eqref{RE1}`) under non-resonance**: when `κ ≥ 0` and
+/-- **Rayleigh splitting (Eq. (2.8)) under non-resonance**: when `κ ≥ 0` and
 `∀ n, rayleighBeta Λ α κ n ≠ 0` (equivalently `|α_n| ≠ κ`), `rayleighExpansion` splits cleanly
 into propagating modes (`|α_n| < κ`) and evanescent modes (`κ < |α_n|`) for `h < p 1`. -/
 theorem rayleighExpansion_eq_propagating_add_evanescent {Λ α κ h : ℝ} (hΛ : 0 < Λ)
@@ -401,7 +401,7 @@ theorem rayleighExpansion_eq_propagating_add_evanescent {Λ α κ h : ℝ} (hΛ 
         (hn ((mem_propagatingModesFinset_iff hΛ α κ).mpr hlt.le)).elim
   rw [hfin]
 
-/-! ### 3. Analytic Scattered Field and Total Field (`\eqref{SF}`–`\eqref{RE}`) -/
+/-! ### 3. Analytic Scattered Field and Total Field (Eqs. (2.5)–(2.7)) -/
 
 /-- Top-boundary `H^{1/2}` trace `u^s|_{Γ_h} = u|_{Γ_h} - u^I|_{Γ_h}` along `y = h < H`. -/
 def scatteredTopTrace {Λ h H : ℝ} (hΛ : 0 < Λ) {f : ℝ → ℝ} (hf : IsGratingProfile Λ f)
@@ -512,8 +512,8 @@ private lemma exists_scatteredField_glued {Λ h H : ℝ} (hΛ : 0 < Λ) {f : ℝ
       (gratingCellFullForm_sub_incident_eq_zero hΛ hf hfh hhH hκ θ n₀)
 
 /-- Canonical real-analytic `α`-quasi-periodic scattered field `u^s : ℝ² → ℂ` on the upper
-grating domain `Ω_f` satisfying `\eqref{SF}` and the upward-radiating Rayleigh expansion
-`\eqref{RE}` above `y = h`. -/
+grating domain `Ω_f` satisfying Eq. (2.5) and the upward-radiating Rayleigh expansion
+Eq. (2.7) above `y = h`. -/
 def scatteredField {Λ h H : ℝ} (hΛ : 0 < Λ) {f : ℝ → ℝ} (hf : IsGratingProfile Λ f)
     (hfh : ∀ x, f x < h) (hhH : h < H) {κ : ℝ} (hκ : 0 < κ) (θ : ℝ) (n₀ : ℤ)
     (p : EuclideanSpace ℝ (Fin 2)) : ℂ :=
@@ -536,7 +536,7 @@ theorem scatteredField_contDiffOn {Λ h H : ℝ} (hΛ : 0 < Λ) {f : ℝ → ℝ
   (scatteredField_analyticOnNhd hΛ hf hfh hhH hκ θ n₀).contDiffOn
     (PeriodicGrating.isOpen_gratingUpperStrip hf.continuous).uniqueDiffOn
 
-/-- Pointwise Helmholtz equation `Δ u^s + κ² u^s = 0` (`\eqref{SF}`) on `Ω_f`. -/
+/-- Pointwise Helmholtz equation `Δ u^s + κ² u^s = 0` (Eq. (2.5)) on `Ω_f`. -/
 theorem scatteredField_helmholtz {Λ h H : ℝ} (hΛ : 0 < Λ) {f : ℝ → ℝ}
     (hf : IsGratingProfile Λ f) (hfh : ∀ x, f x < h) (hhH : h < H) {κ : ℝ} (hκ : 0 < κ)
     (θ : ℝ) (n₀ : ℤ) {p : EuclideanSpace ℝ (Fin 2)}
@@ -575,7 +575,7 @@ theorem scatteredField_quasiPeriodic {Λ h H : ℝ} (hΛ : 0 < Λ) {f : ℝ → 
         scatteredField hΛ hf hfh hhH hκ θ n₀ p :=
   (exists_scatteredField_glued hΛ hf hfh hhH hκ θ n₀).choose_spec.2.2.1 p hp
 
-/-- Exterior Rayleigh expansion identity (`\eqref{RE}`) for `scatteredField` above `y = h`. -/
+/-- Exterior Rayleigh expansion identity (Eq. (2.7)) for `scatteredField` above `y = h`. -/
 theorem scatteredField_eq_rayleighExpansion {Λ h H : ℝ} (hΛ : 0 < Λ) {f : ℝ → ℝ}
     (hf : IsGratingProfile Λ f) (hfh : ∀ x, f x < h) (hhH : h < H) {κ : ℝ} (hκ : 0 < κ)
     (θ : ℝ) (n₀ : ℤ) {p : EuclideanSpace ℝ (Fin 2)} (hp : h < p 1) :
@@ -630,7 +630,7 @@ theorem totalField_eq_zero_of_le {Λ h H : ℝ} (hΛ : 0 < Λ) {f : ℝ → ℝ}
     totalField hΛ hf hfh hhH hκ θ n₀ p = 0 :=
   ite_eq_right_iff.mpr fun hlt ↦ (hp.not_gt hlt).elim
 
-/-- Homogeneous Dirichlet boundary condition `u(x, f(x)) = 0` (`\eqref{DBC}`). -/
+/-- Homogeneous Dirichlet boundary condition `u(x, f(x)) = 0` (Eq. (2.6)). -/
 @[simp]
 theorem totalField_eq_zero_on_boundary {Λ h H : ℝ} (hΛ : 0 < Λ) {f : ℝ → ℝ}
     (hf : IsGratingProfile Λ f) (hfh : ∀ x, f x < h) (hhH : h < H) {κ : ℝ} (hκ : 0 < κ)

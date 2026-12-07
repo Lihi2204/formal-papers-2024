@@ -1,14 +1,16 @@
-# Formalization of `arXiv:2411.13486v1` — *Around Krygin-Atkinson, Shneiberg theorems, the recurrence with zero integrals*
+# Formalization of `arXiv:2411.13486v2` — *Around Krygin-Atkinson, Shneiberg theorems, the recurrence with zero integrals*
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
 The notes below record one statement discrepancy encountered while formalizing Valery V. Ryzhikov,
 *"Around Krygin-Atkinson, Shneiberg theorems, the recurrence with zero integrals"*
-(`arXiv:2411.13486v1`, `main.tex`, lines 1–466).
+(`arXiv:2411.13486v2`, `main.tex`, lines 1–466).
 
 ### 1. Theorem C — Conservativity or Atomlessness on Standard $\sigma$-Finite Spaces
 
-- **Source location**: `arXiv:2411.13486v1`, `main.tex`,
+- **Source location**: `arXiv:2411.13486v2`, `main.tex`,
   Section 3 (*Remarks — Infinite Krygin-Atkinson Theorem*), Theorem C and its proof
   (English text lines 151–165; Russian text lines 367–382).
 - **Note**: Theorem C states that if $(X, \mu)$ is a standard space with
@@ -50,14 +52,14 @@ The notes below record one statement discrepancy encountered while formalizing V
 - **Title**: *Around Krygin-Atkinson, Shneiberg theorems, the recurrence with zero integrals*
 - **Author(s)**: Valery V. Ryzhikov
 - **Copyright**: Copyright © 2024 Valery V. Ryzhikov (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2411.13486 (`arXiv:2411.13486v1`); arXiv math.DS (2024)
+- **Source**: https://arxiv.org/abs/2411.13486 (`arXiv:2411.13486v2`); arXiv math.DS (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Verification Scope
 
-- **Compiled source**: `main.tex` (`arXiv:2411.13486v1`, lines 1–466, covering the English text and matching Russian text prior to `\end{document}`).
+- **Compiled source**: `main.tex` (`arXiv:2411.13486v2`, lines 1–466, covering the English text and matching Russian text prior to `\end{document}`).
 - **Root export module**: [`Papers/arxiv_2411_13486.lean`](Papers/arxiv_2411_13486/) (`namespace Papers.arxiv_2411_13486`).
 - **Shared library foundations used**:
   - `TauCeti.MeasureTheory.Measure.Haar.UnitAddTorus`
@@ -70,7 +72,7 @@ The notes below record one statement discrepancy encountered while formalizing V
   - `PaperLib.MeasureTheory.Constructions.MeasurableProjection`
   - `PaperLib.Analysis.LectureErgodicTransformations.PointwiseErgodic`
   - `PaperLib.Probability.Combinatorics.LittlewoodOfford`
-- **Axiom & formalization status**: `0` `sorry`s, proved strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Every formalizable definition, lemma, proposition, and theorem in Sections 1–3 of `arXiv:2411.13486v1` is formalized and proved on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers, together with concrete intended-domain non-vacuity witnesses and a formal counterexample and repair for Theorem C (see `## Formalization Notes`).
+- **Axiom & formalization status**: `0` `sorry`s, proved strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Every formalizable definition, lemma, proposition, and theorem in Sections 1–3 of `arXiv:2411.13486v2` is formalized and proved on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers, together with concrete intended-domain non-vacuity witnesses and a formal counterexample and repair for Theorem C (see `## Formalization Notes`).
 
 ## Mathematical Highlights
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: James Yang, Trevor Hastie, "A Fast
    Coordinate Descent Method for High-Dimensional Non-Negative Least Squares using a Unified
-   Sparse Regression Framework", arXiv:2410.03014 (v1), https://arxiv.org/abs/2410.03014.
+   Sparse Regression Framework", arXiv:2410.03014 (v2), https://arxiv.org/abs/2410.03014.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,12 +18,12 @@ import Papers.arxiv_2410_03014.BoxReduction
 import PaperLib.Optimization.Convex.PolyhedralRegression.Sparsity
 
 /-!
-# Sparsity of Polyhedral Regression Applications (arXiv:2410.03014v1)
+# Sparsity of Polyhedral Regression Applications (arXiv:2410.03014v2)
 
 Formalization of the polyhedral sparse regression applications in Section 3.3 ("Applications on
 sparse regression models") of James Yang and Trevor Hastie, *A Fast Coordinate Descent Method for
 High-Dimensional Non-Negative Least Squares using a Unified Sparse Regression Framework*
-(`arXiv:2410.03014v1`), together with canonical bridges to `NNLS.IsPrimalOptimal`:
+(`arXiv:2410.03014v2`), together with canonical bridges to `NNLS.IsPrimalOptimal`:
 
 - **Non-negative least squares (NNLS)**: `nnls_sparse` proves that every NNLS problem admits a
   solution with at most `X.rank` strictly positive entries; `isNNLSSol_iff_nnls_isPrimalOptimal`

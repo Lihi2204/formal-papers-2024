@@ -1,15 +1,17 @@
 # Equivalence of Empirical Risk Minimization to Regularization on the Family of $f$-Divergences
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Francisco Daunas, Iñaki Esnaola, Samir M. Perlaza, and H. Vincent Poor**,
 *Equivalence of the Empirical Risk Minimization to Regularization on the Family of $f$-Divergences*,
-`arXiv:2402.00501v1` (2024), under standard Lean axioms.
+`arXiv:2402.00501v2` (2024), under standard Lean axioms.
 
 ## Source & Attribution
 
 - **Title**: *Equivalence of the Empirical Risk Minimization to Regularization on the Family of $f$-Divergences*
 - **Author(s)**: Francisco Daunas, Iñaki Esnaola, Samir M. Perlaza, H. Vincent Poor
 - **Copyright**: Copyright © 2024 Francisco Daunas, Iñaki Esnaola, Samir M. Perlaza, H. Vincent Poor (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2402.00501 (`arXiv:2402.00501v1`); arXiv stat.ML (2024)
+- **Source**: https://arxiv.org/abs/2402.00501 (`arXiv:2402.00501v2`); arXiv stat.ML (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -17,7 +19,7 @@ Lean 4 formalization of **Francisco Daunas, Iñaki Esnaola, Samir M. Perlaza, an
 ## Scope & Mathematical Overview
 
 This directory formalizes the mathematical definitions, theorems, corollaries, lemmas, and worked
-examples of `arXiv:2402.00501v1` under standard Lean axioms (`propext`, `Classical.choice`,
+examples of `arXiv:2402.00501v2` under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`), with all paper-specific declarations placed in `namespace Papers.arxiv_2402_00501`:
 
 - **Empirical Risk Minimization (Section II)**: Given a model space $\mathcal{M}$ (including the
@@ -80,11 +82,11 @@ examples of `arXiv:2402.00501v1` under standard Lean axioms (`propext`, `Classic
 
 ## Formalization Notes
 
-Several compiled formulas and lemmas in `arXiv:2402.00501v1` do not hold literally as printed on
+Several compiled formulas and lemmas in `arXiv:2402.00501v2` do not hold literally as printed on
 all intended-domain instances satisfying the paper's standing assumptions; each has a compiling
 standard-Lean-axioms counterexample theorem and a sharp repaired theorem in `Papers.arxiv_2402_00501`:
 
-- **Section III-C, Theorem 1 (`\label{Theo_f_ERMRadNik}`, `ISIT_2024a__Arxiv_V2.tex:370-393`, `arXiv:2402.00501v1`)**:
+- **Section III-C, Theorem 1 (`\label{Theo_f_ERMRadNik}`, `ISIT_2024a__Arxiv_V2.tex:370-393`, `arXiv:2402.00501v2`)**:
   `Papers.arxiv_2402_00501.theo_f_ERMRadNik_Ioi_counterexample` (repaired in
   `Papers.arxiv_2402_00501.integrable_risk_and_gen_optimalMeasure_of_Ici`,
   `Papers.arxiv_2402_00501.theo_f_ERMRadNik_on_support`,
@@ -96,12 +98,12 @@ standard-Lean-axioms counterexample theorem and a sharp repaired theorem in `Pap
   `Papers.arxiv_2402_00501.theo_f_ERMRadNik_lintegral_on_support`,
   `Papers.arxiv_2402_00501.theo_f_ERMRadNik_lintegral_on_support_of_fDivAtZero_eq_top`, and
   `Papers.arxiv_2402_00501.theo_f_ERMRadNik_lintegral_of_integrable_risk_of_fDivAtZero_eq_top`).
-- **Section III-D3, Eq. (14b) (`\label{Eq_f_Jeff_dPdQ}`, `ISIT_2024a__Arxiv_V2.tex:531-534`, `arXiv:2402.00501v1`)**:
+- **Section III-D3, Eq. (14b) (`\label{Eq_f_Jeff_dPdQ}`, `ISIT_2024a__Arxiv_V2.tex:531-534`, `arXiv:2402.00501v2`)**:
   `Papers.arxiv_2402_00501.jeffreysPrintedDensity_counterexample` (repaired in
   `Papers.arxiv_2402_00501.ermFDROptimalDensity_jeffreysGenDerivInv`,
   `Papers.arxiv_2402_00501.ermFDROptimalMeasure_jeffreys_isUniqueMinimizer`, and
   `Papers.arxiv_2402_00501.ermFDROptimalMeasure_jeffreys_fDiv_isUniqueMinimizer`).
-- **Section IV, Lemma 2 (`\label{lemm_InfDevKfDR}`, `ISIT_2024a__Arxiv_V2.tex:710-713`, `arXiv:2402.00501v1`)**:
+- **Section IV, Lemma 2 (`\label{lemm_InfDevKfDR}`, `ISIT_2024a__Arxiv_V2.tex:710-713`, `arXiv:2402.00501v2`)**:
   `Papers.arxiv_2402_00501.lemm_InfDevKfDR_counterexample_kl` and
   `Papers.arxiv_2402_00501.kl_normalizationFun_strictAntiOn` (repaired in
   `Papers.arxiv_2402_00501.strictMonoOn_normalizationFun_of_pos`,
@@ -109,20 +111,20 @@ standard-Lean-axioms counterexample theorem and a sharp repaired theorem in `Pap
   `Papers.arxiv_2402_00501.continuousOn_normalizationFun_of_lowerBdd`,
   `Papers.arxiv_2402_00501.continuousOn_normalizationFun_of_Iio_of_pos_ae`, and
   `Papers.arxiv_2402_00501.revKL_normalizationFun_strictMonoOn`).
-- **Section IV, Eq. (22) (`ISIT_2024a__Arxiv_V2.tex:724`, `arXiv:2402.00501v1`)**:
+- **Section IV, Eq. (22) (`ISIT_2024a__Arxiv_V2.tex:724`, `arXiv:2402.00501v2`)**:
   `Papers.arxiv_2402_00501.eq22_normalizationFun_tStar_counterexample` (repaired in
   `Papers.arxiv_2402_00501.eq22_repaired_least_eq_inf`).
-- **Section IV, Lemma 3 and Eq. (24) (`ISIT_2024a__Arxiv_V2.tex:731-748`, `arXiv:2402.00501v1`)**:
+- **Section IV, Lemma 3 and Eq. (24) (`ISIT_2024a__Arxiv_V2.tex:731-748`, `arXiv:2402.00501v2`)**:
   `Papers.arxiv_2402_00501.lemm_fDR_kset_counterexample_chiSq` and
   `Papers.arxiv_2402_00501.lemm_fDR_kset_jensenShannon_omittedDiv_counterexample` (repaired in
   `Papers.arxiv_2402_00501.lemm_fDR_kset_repaired`,
   `Papers.arxiv_2402_00501.lemm_fDR_kset_ae_repaired`, and
   `Papers.arxiv_2402_00501.lemm_fDR_kset_integrableBetaSet`).
-- **Section IV, Lemma 4 and Line-790 Hellinger Remark (`ISIT_2024a__Arxiv_V2.tex:778-790`, `arXiv:2402.00501v1`)**:
+- **Section IV, Lemma 4 and Line-790 Hellinger Remark (`ISIT_2024a__Arxiv_V2.tex:778-790`, `arXiv:2402.00501v2`)**:
   `Papers.arxiv_2402_00501.lemm_fDR_No_minRegF_nneg_counterexample` and
   `Papers.arxiv_2402_00501.hellinger_gamma5_2_no_solution_counterexample` (repaired in
   `Papers.arxiv_2402_00501.lemm_fDR_No_minRegF_nneg_repaired`).
-- **Section V, Theorem 2 (`\label{Theo_ERMfDRType1To2}`, Eqs. (30)–(31), `ISIT_2024a__Arxiv_V2.tex:822-840`, `arXiv:2402.00501v1`) and Example 3 (`\label{Ex4_Type2}`, `Example4Type_II.tex:21`)**:
+- **Section V, Theorem 2 (`\label{Theo_ERMfDRType1To2}`, Eqs. (30)–(31), `ISIT_2024a__Arxiv_V2.tex:822-840`, `arXiv:2402.00501v2`) and Example 3 (`\label{Ex4_Type2}`, `Example4Type_II.tex:21`)**:
   `Papers.arxiv_2402_00501.theo_ERMfDRType1To2_printedSign_counterexample` and
   `Papers.arxiv_2402_00501.theo_ERMfDRType1To2_minValue_shift_counterexample` (repaired in
   `Papers.arxiv_2402_00501.transformedRiskFun_density_eq`,
@@ -135,7 +137,7 @@ standard-Lean-axioms counterexample theorem and a sharp repaired theorem in `Pap
   `Papers.arxiv_2402_00501.example4_equivalence_fDiv_isUniqueMinimizer`).
 
 Below are the detailed mathematical analyses of these seven statement discrepancies in
-`arXiv:2402.00501v1` together with their standard-Lean-axioms counterexamples and sharp repaired
+`arXiv:2402.00501v2` together with their standard-Lean-axioms counterexamples and sharp repaired
 theorems:
 
 1. **Section III-C, Theorem 1 (`\label{Theo_f_ERMRadNik}`, `ISIT_2024a__Arxiv_V2.tex:370-393`) — Omitted Integrability Condition When $f$ Only Lives on $(0, \infty)$ with $f(0^+) = +\infty$**:
@@ -195,7 +197,7 @@ theorems:
 
 ## Section-to-Module Mapping
 
-| Paper Section (`arXiv:2402.00501v1`) | Lean Module | Key Declarations |
+| Paper Section (`arXiv:2402.00501v2`) | Lean Module | Key Declarations |
 | :--- | :--- | :--- |
 | Section II: Empirical Risk Minimization Problem (`\label{sec:ERMproblem}`, Eqs. (1)–(5)) | `Papers.arxiv_2402_00501.EmpiricalRisk` | `EuclideanModelSet`, `empiricalRisk`, `empiricalRisk_nonneg`, `empiricalRisk_eq_zero_iff`, `ermSolutionSet`, `ermSolutionSet_nonempty_of_finite`, `exists_ermSolutionSet_empty_Ioi`, `exists_ermSolutionSet_empty_euclidean`, `exists_ermSolutionSet_empty` |
 | Section III-A & III-B: Expected Empirical Risk, $f$-Divergence, and ERM-$f$DR Problem (`\label{sec:ERMfDR}`, Definitions 1–2, Eqs. (6)–(9)) | `Papers.arxiv_2402_00501.EmpiricalRisk` | `expectedEmpiricalRisk`, `expectedEmpiricalRisk_rnDeriv`, `fDivergence`, `fDivergence_nonneg`, `ofReal_fDivergence_eq_fDiv`, `fDivergence_eq_toReal_fDiv`, `ofReal_fDivergence_eq_fDiv_of_tendsto_zero`, `integrable_comp_rnDeriv_of_fDiv_ne_top`, `ae_rnDeriv_pos_of_fDiv_ne_top`, `acProbSimplex`, `ermFDRObjective`, `ermFDRObjectiveFDiv` |

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: F. Blaschke, T. Romańczukiewicz, K.
    Sławińska, A. Wereszczyński, "Oscillons from $Q$-balls through renormalization",
-   arXiv:2410.24109 (v1), https://arxiv.org/abs/2410.24109v1. Original paper copyright (c) 2024
+   arXiv:2410.24109 (v2), https://arxiv.org/abs/2410.24109v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -28,7 +28,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 Small-amplitude ($\lambda_1 = \varepsilon c_1$, $\lambda_2 = \varepsilon c_2$, $\varepsilon \to 0$)
 asymptotics for `twoQBall`, its first partial derivatives and Lorentzian gradient defects, and the
 bridge `rgResidual_isBigO_of_csgResidual` from complex sine-Gordon solutions to
-$\mathcal{O}(\varepsilon^4)$ residuals of the universal RG $Q$-ball PDE in `arXiv:2410.24109v1`,
+$\mathcal{O}(\varepsilon^4)$ residuals of the universal RG $Q$-ball PDE in `arXiv:2410.24109v2`,
 under standard Lean axioms.
 
 ## Main declarations

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted from: Hongnan Chen, Fenglin Huang, Sihui Zhang, "On the length of an
-   arithmetic progression of the form 3^x+2^y", arXiv:2401.14125 (2024-01-25),
-   https://arxiv.org/abs/2401.14125. Copyright (c) 2024 the authors, licensed
+   arithmetic progression of the form 3^x+2^y", arXiv:2401.14125v1 (2024-01-25),
+   https://arxiv.org/abs/2401.14125v1. Copyright (c) 2024 the authors, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/, legalcode:
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without
    warranties (Section 5). Modifications: AI-generated Lean 4 formalization
@@ -22,7 +22,7 @@ import Papers.arxiv_2401_14125.WeakDominance
 # Maximum Length of an Arithmetic Progression of the Form `3^x + 2^y`
 
 Main theorem of Hongnan Chen, Fenglin Huang, and Sihui Zhang (*On the length of an arithmetic
-progression of the form $3^x+2^y$*, `arXiv:2401.14125`): no arithmetic progression of integers of
+progression of the form $3^x+2^y$*, `arXiv:2401.14125v1`): no arithmetic progression of integers of
 the form `3 ^ x + 2 ^ y` (`x, y : ℕ`) has length `7` or greater, and the maximum achievable length
 is `6` (realized by `3, 5, 7, 9, 11, 13`).
 
@@ -43,7 +43,7 @@ is `6` (realized by `3, 5, 7, 9, 11, 13`).
 ## Source correspondence
 
 * `On-the-length-of-an-arithmetic-progression.tex`
-  (`arXiv:2401.14125`), Section 1 (Theorem 1.2) and Section 2 (line 471):
+  (`arXiv:2401.14125v1`), Section 1 (Theorem 1.2) and Section 2 (line 471):
   `Papers.arxiv_2401_14125.not_existsThreePowAddTwoPowAP_seven`,
   `Papers.arxiv_2401_14125.length_le_six_of_existsThreePowAddTwoPowAP`,
   `Papers.arxiv_2401_14125.existsThreePowAddTwoPowAP_iff_le_six`,

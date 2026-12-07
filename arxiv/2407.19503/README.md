@@ -1,6 +1,8 @@
-# Discrete Spectrum Analysis of Vector OFDM Signals (`arXiv:2407.19503v1`)
+# Discrete Spectrum Analysis of Vector OFDM Signals (`arXiv:2407.19503v2`)
 
-Lean 4 formalization of Xiang-Gen Xia and Wei Wang, *Discrete Spectrum Analysis of Vector OFDM Signals* (`arXiv:2407.19503v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Xiang-Gen Xia and Wei Wang, *Discrete Spectrum Analysis of Vector OFDM Signals* (`arXiv:2407.19503v2`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
@@ -22,7 +24,7 @@ Lean 4 formalization of Xiang-Gen Xia and Wei Wang, *Discrete Spectrum Analysis 
 - **Title**: *Discrete Spectrum Analysis of Vector OFDM Signals*
 - **Author(s)**: Xiang-Gen Xia, Wei Wang
 - **Copyright**: Copyright © 2025 Xiang-Gen Xia, Wei Wang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2407.19503 (`arXiv:2407.19503v1`); arXiv eess.SP (2025)
+- **Source**: https://arxiv.org/abs/2407.19503 (`arXiv:2407.19503v2`); arXiv eess.SP (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -35,6 +37,6 @@ Lean 4 formalization of Xiang-Gen Xia and Wei Wang, *Discrete Spectrum Analysis 
 
 ## Scope & Notes
 
-- Every definition, derivation step, Theorem 1, the linear precoding system `(10)` and its unique solvability, arbitrary-subset discrete spectrum precoding (Abstract, Section I, and Section IV), the over-allocated precoding parametrization, and the analytical zero-spectrum properties tested in Section III (`paper_1c.tex` of `arXiv:2407.19503v1`, including compiled Figs. 1, 2, and 5) are formalized under standard Lean axioms.
+- Every definition, derivation step, Theorem 1, the linear precoding system `(10)` and its unique solvability, arbitrary-subset discrete spectrum precoding (Abstract, Section I, and Section IV), the over-allocated precoding parametrization, and the analytical zero-spectrum properties tested in Section III (`paper_1c.tex` of `arXiv:2407.19503v2`, including compiled Figs. 1, 2, and 5) are formalized under standard Lean axioms.
 - Empirical Monte Carlo magnitude averages and peak-to-average power ratio (PAPR) plots in Section III (compiled Figs. 3, 4, 6, and 7, `paper_1c.tex` lines 388–418 and 437–472) are numerical simulation figures rather than formal mathematical propositions and are not formalized.
-- Two statement/index discrepancies in `arXiv:2407.19503v1` (the fullness claim for `M > 1` on lines 260–265, resolved with compiling Lean counterexamples and a 1-sparse repair, and component/subcarrier index typos on lines 431–432, 444, and 469, resolved directly in `vofdmSpectrum_last_32_zero_of_precoded`) are documented in `## Formalization Notes`.
+- Two statement/index discrepancies in `arXiv:2407.19503v2` (the fullness claim for `M > 1` on lines 260–265, resolved with compiling Lean counterexamples and a 1-sparse repair, and component/subcarrier index typos on lines 431–432, 444, and 469, resolved directly in `vofdmSpectrum_last_32_zero_of_precoded`) are documented in `## Formalization Notes`.

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Guoming Li, Jian Yang, Shangsong Liang,
    Dongsheng Luo, "Polynomial Selection in Spectral Graph Neural Networks: An Error-Sum of
-   Function Slices Approach", arXiv:2404.15354 (v1), https://arxiv.org/abs/2404.15354, DOI:
+   Function Slices Approach", arXiv:2404.15354 (v2), https://arxiv.org/abs/2404.15354, DOI:
    https://doi.org/10.1145/3696410.3714760. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -28,7 +28,7 @@ import Mathlib.Topology.Algebra.Polynomial
 This module formalizes the continuous `L²([0, 2])` and discrete Frobenius least-squares polynomial
 approximants `T_{0:D}(·; f)`, their approximation errors `ε`, and the one-layer spectral GNN
 construction error `ξ` from Definitions 3.2 and 3.3 of Li, Yang, Liang, and Luo
-(`arXiv:2404.15354v1`).
+(`arXiv:2404.15354v2`).
 
 ## Main declarations
 

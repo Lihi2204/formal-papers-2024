@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jingze Ding, Zijian Zhou, Xiaodan Shao,
    Bingli Jiao, Rui Zhang, "Movable Antenna-Aided Near-Field Integrated Sensing and
-   Communication", arXiv:2412.19470 (v1), https://arxiv.org/abs/2412.19470, DOI:
+   Communication", arXiv:2412.19470 (v2), https://arxiv.org/abs/2412.19470, DOI:
    https://doi.org/10.1109/TWC.2025.3584833. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 # Difference-of-Concave Decomposition and Component Concavity
 
 This module formalizes the first part of Section III-A2 (`MA_ISAC.tex:184-220`) of
-`arXiv:2412.19470v1`: rank-one covariance lifting C3 $\leftrightarrow$ C3a--C3c (problems
+`arXiv:2412.19470v2`: rank-one covariance lifting C3 $\leftrightarrow$ C3a--C3c (problems
 (20)--(21)), the printed objective $\widetilde{\mathrm{WSR}}$ (equations (22), (23)--(28)) alongside
 the repaired coherent difference-of-concave (DC) decomposition matching `weightedSumRateMat`, the
 real trace-inner-product linear functional `scaGradCLM`, and concavity of all printed and coherent

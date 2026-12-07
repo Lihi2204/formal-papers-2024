@@ -20,7 +20,7 @@ import Mathlib.Tactic.Linarith
 Formalizes the downward matching postcondition `MatchPost`, correctness of `matchDown`, absence of
 pre-existing full-depth matches on `attach` / `splitEdge`, and exact updates of `kmersCount` in
 Theorem `\label{t:compute_rand}` of Shay Golan and Arseny M. Shur, *Expected Density of Random
-Minimizers* (`arXiv:2410.16968v1`, `CC BY 4.0`), under standard Lean axioms.
+Minimizers* (`arXiv:2410.16968v2`, `CC BY 4.0`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -32,7 +32,7 @@ Minimizers* (`arXiv:2410.16968v1`, `CC BY 4.0`), under standard Lean axioms.
 
 Corresponds to the downward search and $k$-mer novelty case analysis in the proof of Theorem
 `\label{t:compute_rand}` (Section 2, lines 199–235) of `arxiv.tex`
-(`arXiv:2410.16968v1`).
+(`arXiv:2410.16968v2`).
 
 ## Formalization Notes
 

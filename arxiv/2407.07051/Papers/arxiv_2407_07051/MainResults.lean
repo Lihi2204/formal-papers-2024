@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Radu Curticapean, Daniel Neuen, "Counting
-   Small Induced Subgraphs: Hardness via Fourier Analysis", arXiv:2407.07051,
+   Small Induced Subgraphs: Hardness via Fourier Analysis", arXiv:2407.07051v3,
    https://arxiv.org/abs/2407.07051. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,14 +22,14 @@ import Mathlib.Tactic.Ring
 # Main Hardness Theorems & Corollaries: Hamming Weights, Small Image & All-Even (Sections 4.4–5)
 
 This module completes the main hardness theorems and corollaries of Curticapean and Neuen
-(`arXiv:2407.07051`), building on `MainResultsCore`:
+(`arXiv:2407.07051v3`), building on `MainResultsCore`:
 
 * `counterexample_intro_hardness_hw_zero`, `thm_intro_hardness_hw`, `cor_hardness_hw`:
-  Theorem 1.4 (`thm:intro-hardness-hw`, with zero-invariant counterexample and sharp repair) and
-  Corollary 4.12 (`cor:hardness-hw`).
-* `cor_hardness_monotone_small_image`: Corollary 4.15 (`cor:hardness-monotone-small-image`).
+  Theorem 1.5 (`thm:intro-hardness-hw`, with zero-invariant counterexample and sharp repair) and
+  Corollary 4.25 (`cor:hardness-hw`).
+* `cor_hardness_monotone_small_image`: Corollary 4.29 (`cor:hardness-monotone-small-image`).
 * `cor_hardness_alleven`, `thm_intro_hardness_alleven`, `cor_hardness_alleven_small`:
-  Corollary 5.2, Theorem 1.5 (`thm:intro-hardness-alleven-small`), and Corollary 5.6
+  Corollary 5.4, Theorem 1.6 (`thm:intro-hardness-alleven-small`), and Corollary 5.10
   (`cor:hardness-alleven-small`).
 * Unconditional non-degenerate joint-hypothesis non-vacuity witnesses (`nonvacuity_*`).
 -/
@@ -41,7 +41,7 @@ namespace Papers.arxiv_2407_07051
 open Cslib.Complexity Turing.MultiTapeTM SimpleGraph Finset Cslib.BitString
 open scoped BigOperators
 
-/-! ### Section 5: Avoided Hamming Weights & Small Image (Corollaries 4.12 & 4.15, Theorem 1.4) -/
+/-! ### Section 5: Avoided Hamming Weights & Small Image (Corollaries 4.25 & 4.29, Theorem 1.5) -/
 
 section HammingWeightsAndSmallImage
 
@@ -72,7 +72,7 @@ For every `δ : ℝ` and every `k : ℕ`, the identically zero `k`-vertex graph 
 `#IndSub(Φ₀ → G) = 0` is computable in constant `O(1) = O((n + 1)^(δ · 0 / k))` time on a
 multi-tape Turing machine (unconditionally, under standard Lean axioms). Hence the hypothesis
 `0 < Φ.avoidedHW k` (implicit in `cor:hardness-hw` via `0 < d` and `d · k ≤ β_Φ`) is necessary for
-Theorem 1.4. -/
+Theorem 1.5. -/
 theorem counterexample_intro_hardness_hw_zero (δ : ℝ) (k : ℕ) :
     ∃ Φ₀ : GraphInvariant ℚ,
       Φ₀.IsKVertex k ∧
@@ -104,7 +104,7 @@ theorem counterexample_intro_hardness_hw_zero (δ : ℝ) (k : ℕ) :
   simp only [Nat.cast_zero, mul_zero, zero_div, Real.rpow_zero, mul_one]
   linarith [Nat.cast_nonneg (α := ℝ) c]
 
-/-- **Theorem 1.4 (`thm:intro-hardness-hw`, sharp repair with `0 < β_Φ(k)`)**:
+/-- **Theorem 1.5 (`thm:intro-hardness-hw`, sharp repair with `0 < β_Φ(k)`)**:
 1. Assuming `ETH`, there is `δ > 0` such that for every `k ≥ 1` and every `k`-vertex graph
    invariant `Φ : GraphInvariant ℚ` with `0 < Φ.avoidedHW k`, no deterministic TM computes
    `#IndSub(Φ → G)` in time `O((n + 1)^(δ · β_Φ(k) / k))`.
@@ -205,7 +205,7 @@ theorem thm_intro_hardness_hw :
         hHne⟩
     exact sharpW1Hard_of_exists_tw_altEnum hcomp hex_tw
 
-/-- **Corollary 4.12 (`cor:hardness-hw`)**:
+/-- **Corollary 4.25 (`cor:hardness-hw`)**:
 1. Assuming `ETH`, there exist `N₀ ≥ 1` and `δ > 0` such that for all `k ≥ N₀`, `0 < d ≤ k / 2`,
    and every `k`-vertex graph invariant `Φ : GraphInvariant ℚ` with `β_Φ ≥ d · k`, no deterministic
    TM computes `#IndSub(Φ → G)` in time `O((n + 1)^(δ · d))`.
@@ -233,7 +233,7 @@ theorem cor_hardness_hw :
   have hmul := mul_le_mul_of_nonneg_left hd_le hδ_pos.le
   linarith [show δ * ((Φ.avoidedHW k : ℝ) / (k : ℝ)) = δ * (Φ.avoidedHW k : ℝ) / (k : ℝ) by ring]
 
-/-- **Corollary 4.15 (`cor:hardness-monotone-small-image`)**:
+/-- **Corollary 4.29 (`cor:hardness-monotone-small-image`)**:
 1. Assuming `ETH`, there exist `N₀ ≥ 1` and `δ > 0` such that for all `k ≥ N₀` and every `k`-vertex
    graph invariant `Φ : GraphInvariant ℚ` that is monotone and not `k`-trivial, no deterministic TM
    computes `#IndSub(Φ → G)` in time `O((n + 1)^(δ · k / ι_Φ(k)))`.
@@ -333,11 +333,11 @@ theorem cor_hardness_monotone_small_image :
 
 end HammingWeightsAndSmallImage
 
-/-! ### Section 6: The All-Even Property & Filtering (Corollaries 5.2 & 5.6, Theorem 1.5) -/
+/-! ### Section 6: The All-Even Property & Filtering (Corollaries 5.4 & 5.10, Theorem 1.6) -/
 
 section AllEvenHardness
 
-/-- **Corollary 5.2 (`cor:hardness-alleven`)**:
+/-- **Corollary 5.4 (`cor:hardness-alleven`)**:
 1. Assuming `ETH`, there exist `N₀ ≥ 1` and `δ > 0` such that for every `k ≥ N₀`, no deterministic
    TM computes `#IndSub(Φ_even^{(k)} → G)` in time `O((n + 1)^(δ · k))`.
 2. `#ParIndSub(Φ_even)` is `#W[1]`-hard. -/
@@ -391,7 +391,7 @@ theorem cor_hardness_alleven :
       (fun t => (alternating_enumerator_alleven_ne_zero_iff (HSeq t)).mpr
         (exists_balanced_bipartite (kSeq t)).choose_spec.1)
 
-/-- **Theorem 1.5 (`thm:intro-hardness-alleven-small`)**: All-`k` (`k ≥ 1`) fine-grained (`ETH`)
+/-- **Theorem 1.6 (`thm:intro-hardness-alleven-small`)**: All-`k` (`k ≥ 1`) fine-grained (`ETH`)
 and parameterized (`#W[1]`) hardness for the all-even property `Φ_even`. -/
 theorem thm_intro_hardness_alleven :
     (ETH → ∃ δ : ℝ, 0 < δ ∧
@@ -511,7 +511,7 @@ private theorem sqrt_two_sub_eps_pow_le_two_pow_sub {ε : ℝ} (hε0 : 0 < ε) (
     _ = ((2 ^ (k.choose 2 - (k * k / 4 + d)) : ℕ) : ℝ) := by
         rw [Nat.cast_pow, Nat.cast_ofNat, ← Real.rpow_natCast]
 
-/-- **Corollary 5.6 (`cor:hardness-alleven-small`)**: For every `0 < ε < 1`:
+/-- **Corollary 5.10 (`cor:hardness-alleven-small`)**: For every `0 < ε < 1`:
 1. Assuming `ETH`, there exist `N₀ ≥ 1` and `δ > 0` such that for every `k ≥ N₀` and every
    `k`-vertex graph invariant `Φ : GraphInvariant ℚ` with
    `1 ≤ |supp_k(Φ · Φ_even)| ≤ (√2 - ε)^(k.choose 2)`, no deterministic TM computes
@@ -659,8 +659,8 @@ private theorem atMostOneEdgeProp_bot (k : ℕ) : atMostOneEdgeProp.toFun k ⊥ 
     apply h
     convert (by simp : #(⊥ : SimpleGraph (Fin k)).edgeFinset ≤ 1)
 
-/-- Unconditional non-degenerate joint-hypothesis witness for Theorems 1.2, 1.3, 1.4, and
-Corollary 4.15: on `k = 3`, the slice `Φ = atMostOneEdgeProp.slice 3` is a `3`-vertex graph
+/-- Unconditional non-degenerate joint-hypothesis witness for Theorems 1.3, 1.4, 1.5, and
+Corollary 4.29: on `k = 3`, the slice `Φ = atMostOneEdgeProp.slice 3` is a `3`-vertex graph
 property that is simultaneously monotone (`IsMonotonePropOn 3`, `IsMonotoneInvOn 3`), fully
 symmetric (`IsFullySymmetricOn 3`), non-`3`-trivial, avoids strictly positive Hamming weights
 (`Φ.avoidedHW 3 = 2 > 0`), and has small image (`Φ.imageSizeSubOne 3 = 1`). -/
@@ -768,7 +768,7 @@ private noncomputable def triangleFreeProp : GraphInvariant ℚ where
       · exact ⟨e.symm.toEmbedding.comp f⟩
     simp [hiff]
 
-/-- Unconditional non-degenerate joint-hypothesis witness for Theorem 1.1
+/-- Unconditional non-degenerate joint-hypothesis witness for Theorem 1.2
 (`thm_intro_hardness_small` and `thm_intro_hardness_hereditary`): there exists a graph invariant
 `Φ : GraphInvariant ℚ` (triangle-freeness) that is hereditary (`IsHereditary`), not meager
 (`¬ IsMeager`), and whose `k = 4` slice satisfies `1 ≤ |supp_4| ≤ (2 - 1/50)^6`
@@ -881,7 +881,7 @@ theorem nonvacuity_hereditary_and_sparse :
   have hpow : (56 : ℝ) ≤ (2 - (1 / 50 : ℝ)) ^ 6 := by norm_num
   exact h56R.trans hpow
 
-/-- Unconditional non-degenerate joint-hypothesis witness for Corollary 5.6
+/-- Unconditional non-degenerate joint-hypothesis witness for Corollary 5.10
 (`cor_hardness_alleven_small`): on `k = 4`, `Φ = atMostOneEdgeProp.slice 4` satisfies
 `1 ≤ |supp_4(Φ · Φ_even)| = 1 ≤ (√2 - 1/10)^6`. -/
 theorem nonvacuity_alleven_small :

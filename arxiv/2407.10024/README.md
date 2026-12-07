@@ -1,16 +1,18 @@
 # Counting Pairs of Cycles Whose Product Is a Permutation with Restricted Cycle Lengths
 
-Lean 4 formalization of `arXiv:2407.10024v1` by Miklós Bóna and Boris Pittel.
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2407.10024v3` by Miklós Bóna and Boris Pittel.
 
 ## Formalization Notes
 
-Three mathematical statement discrepancies were identified while formalizing Miklós Bóna and Boris Pittel, *"Counting pairs of cycles whose product is a permutation with restricted cycle lengths"*, `arXiv:2407.10024v1` (`2024-07-13`, https://arxiv.org/abs/2407.10024) — concerning a subscript typo `$p_1(A^c) := 0$` vs `$p_{-1}(A^c) := 0$` in Theorem 1.1(a), the parity restriction on $q_N(\mathcal{E})$ and factor of $2$ in $q_N(\mathcal{O}) \sim 2(\pi N / 2)^{-1/2}$ in Theorem 1.1, and the odd-$N$ parity requirement for the asymptotic bound derived via $q_{N+1}(\mathcal{E})$ in Theorem 3.2. Each item below cites the exact location in `main.tex` (`arXiv:2407.10024v1`) and pairs a compiling Lean 4 counterexample on the paper's canonical permutation and probability carriers with the corresponding sharp amended theorem.
+Three mathematical statement discrepancies were identified while formalizing Miklós Bóna and Boris Pittel, *"Counting pairs of cycles whose product is a permutation with restricted cycle lengths"*, `arXiv:2407.10024v3` (`2024-07-13`, https://arxiv.org/abs/2407.10024) — concerning a subscript typo `$p_1(A^c) := 0$` vs `$p_{-1}(A^c) := 0$` in Theorem 1.1(a), the parity restriction on $q_N(\mathcal{E})$ and factor of $2$ in $q_N(\mathcal{O}) \sim 2(\pi N / 2)^{-1/2}$ in Theorem 1.1, and the odd-$N$ parity requirement for the asymptotic bound derived via $q_{N+1}(\mathcal{E})$ in Theorem 3.2. Each item below cites the exact location in `main.tex` (`arXiv:2407.10024v3`) and pairs a compiling Lean 4 counterexample on the paper's canonical permutation and probability carriers with the corresponding sharp amended theorem.
 
 ---
 
 ### 1. Boundary Convention `$p_1(A^c) := 0$` vs `$p_{-1}(A^c) := 0$` in Theorem 1.1(a)
 
-- **Compiled source location (`arXiv:2407.10024v1`)**: Section 1.2, Theorem 1.1(a) (Eq. (1.6)), `main.tex` lines 170–174, compared with Section 2(a) (Eq. (2.11)), `main.tex` lines 393–401.
+- **Compiled source location (`arXiv:2407.10024v3`)**: Section 1.2, Theorem 1.1(a) (Eq. (1.6)), `main.tex` lines 170–174, compared with Section 2(a) (Eq. (2.11)), `main.tex` lines 393–401.
 - **Note**: After displaying
   $$q_N(A) = \frac{N}{N + 1} \sum_{\substack{k + \ell = N \\ 0 \le k, \ell \le N}} (-1)^\ell \binom{N}{\ell}^{-1} p_k(A) \bigl(p_\ell(A^c) - p_{\ell - 1}(A^c)\bigr),$$
   line 174 specifies the boundary values as `$p_0(A) = p_0(A^c) = 1$, $p_1(A^c) := 0$; for $k, \ell \ge 1$, $p_k(A),\, p_\ell(A^c)$ are given by Eq. (1.3)`. By contrast, the derivation in Section 2(a) (line 393) states `$p_0(A^c) := 1$ and $p_{-1}(A^c) := 0$` so that $[v^\ell] e^{-F_A(v)} = [v^\ell](1 - v)e^{F_{A^c}(v)} = p_\ell(A^c) - p_{\ell - 1}(A^c)$ for all $\ell \ge 0$. In line 174, `$p_1(A^c) := 0$` is a typographic omission of the minus sign in the subscript `$-1$`: whenever $1 \in A^c$, the unique permutation of $[1]$ has a single $1$-cycle so $p_1(A^c) = 1 \ne 0$, and overriding $p_1(A^c) = 0$ alters the $\ell = 1$ and $\ell = 2$ summands in Eq. (1.6). For $A = \mathcal{E}$ ($A^c = \mathcal{O}$), setting $p_1(A^c) = 0$ (with $p_{-1}(A^c) = 0$) makes the right-hand side of Eq. (1.6) equal to $1/2$ at $N = 1$ and $2/3$ at $N = 2$, whereas $q_1(\mathcal{E}) = q_2(\mathcal{E}) = 0$.
@@ -21,7 +23,7 @@ Three mathematical statement discrepancies were identified while formalizing Mik
 
 ### 2. Parity Restriction for $q_N(\mathcal{E})$ and Factor of $2$ for $q_N(\mathcal{O})$ in Theorem 1.1
 
-- **Compiled source location (`arXiv:2407.10024v1`)**: Section 1.2, Theorem 1.1, `main.tex` lines 186–187:
+- **Compiled source location (`arXiv:2407.10024v3`)**: Section 1.2, Theorem 1.1, `main.tex` lines 186–187:
   > `In each of the above sums the dominant terms are those with the smallest admissible k. Consequently q_N(\mathcal E), q_N(\mathcal O) \sim (\pi N/2)^{-1/2}, as N \to \infty.`
 - **Note**:
   1. **Even-degree restriction for $q_N(\mathcal{E})$**: Because the cycle lengths of any permutation of $[N]$ sum to $N$, no permutation of odd degree $N = 2m + 1$ can have only even cycle lengths; thus $q_{2m+1}(\mathcal{E}) = 0$ for every $m \in \mathbb{N}$ (`Papers.arxiv_2407_10024.cycleProdProb_evenPos_of_odd`), and $q_N(\mathcal{E}) \sim (\pi N / 2)^{-1/2}$ holds along **even** integers $N = 2m \to \infty$ (matching the `N even` condition in Eq. (1.7) on line 178) rather than along unrestricted $N \in \mathbb{N}$.
@@ -40,7 +42,7 @@ Three mathematical statement discrepancies were identified while formalizing Mik
 
 ### 3. Odd-$N$ Parity Requirement for $q_{N+1}(\mathcal{E})$ in Theorem 3.2
 
-- **Compiled source location (`arXiv:2407.10024v1`)**: Section 3, Theorem 3.2 and its proof, `main.tex` lines 620–629.
+- **Compiled source location (`arXiv:2407.10024v3`)**: Section 3, Theorem 3.2 and its proof, `main.tex` lines 620–629.
 - **Note**: Theorem 3.2 states that the number of permutations in $\mathfrak{S}_N$ (written `length n` on lines 620 and 622) requiring at least $\lceil (N + 1) / 2 \rceil$ block transpositions to sort is at least $N! \, q_{N+1}(\mathcal{E})$, and concludes that the fraction of such permutations in $\mathfrak{S}_N$ is asymptotically at least $1 / \sqrt{\pi N / 2}$ because (lines 627–629) $q_{N+1}(\mathcal{E})$ is asymptotically equal to $(\pi N / 2)^{-1/2}$ by Theorem 1.1. While the exact counting inequality
   $$\#\bigl\{u \in \mathfrak{S}_N \;\big|\; \lceil (N + 1) / 2 \rceil \le \mathrm{btd}(u)\bigr\} \ge N! \, q_{N+1}(\mathcal{E})$$
   holds unconditionally for every $N \in \mathbb{N}$, the lower-bound quantity $q_{N+1}(\mathcal{E})$ is nonzero only when $N + 1$ is even, i.e., when $N$ is **odd**: for every even $N = 2m$, $N + 1 = 2m + 1$ is odd and therefore $q_{N+1}(\mathcal{E}) = 0$. Thus $q_{N+1}(\mathcal{E}) \sim (\pi N / 2)^{-1/2}$ does not hold over unrestricted $N \to \infty$ (failing along all even $N$), whereas along odd lengths $N = 2m + 1 \to \infty$ one has $q_{(2m+1)+1}(\mathcal{E}) \sim (\pi (2m + 1) / 2)^{-1/2}$ and consequently the sorting fraction `hardBtdFraction (2 * m + 1)` is asymptotically at least $1 / \sqrt{\pi (2m + 1) / 2}$.
@@ -54,21 +56,21 @@ Three mathematical statement discrepancies were identified while formalizing Mik
 - **Title**: *Counting pairs of cycles whose product is a permutation with restricted cycle lengths*
 - **Authors**: Miklós Bóna and Boris Pittel
 - **Copyright**: Copyright © 2024 Miklós Bóna and Boris Pittel (retained under CC BY 4.0)
-- **Source**: https://arxiv.org/abs/2407.10024 (`arXiv:2407.10024v1`, dated 2024-07-13)
+- **Source**: https://arxiv.org/abs/2407.10024 (`arXiv:2407.10024v3`, dated 2024-07-13)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`, https://creativecommons.org/licenses/by/4.0/; full legal code at https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The original paper is provided without warranties of any kind, as set forth in Section 5 of CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: `Papers/arxiv_2407_10024.lean`, `Papers/arxiv_2407_10024/*.lean`, and `README.md` constitute an AI-generated Lean 4 formalization adapted from `arXiv:2407.10024v1` by translating and proving its mathematical definitions, lemmas, theorems, and appendices in Lean 4 (together with formal counterexamples and repaired statements documented in `## Formalization Notes`). No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: `Papers/arxiv_2407_10024.lean`, `Papers/arxiv_2407_10024/*.lean`, and `README.md` constitute an AI-generated Lean 4 formalization adapted from `arXiv:2407.10024v3` by translating and proving its mathematical definitions, lemmas, theorems, and appendices in Lean 4 (together with formal counterexamples and repaired statements documented in `## Formalization Notes`). No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This formalization covers all definitions, numbered and unnumbered formulas, lemmas, theorems, remarks, and appendix derivations proved or developed across Sections 1–4 and Appendices 1–2 of `arXiv:2407.10024v1`, inside `namespace Papers.arxiv_2407_10024`:
+This formalization covers all definitions, numbered and unnumbered formulas, lemmas, theorems, remarks, and appendix derivations proved or developed across Sections 1–4 and Appendices 1–2 of `arXiv:2407.10024v3`, inside `namespace Papers.arxiv_2407_10024`:
 
 - **Included cited prerequisites**: All three external results invoked as active proof steps in the paper — Frobenius / Pittel–Zagier conjugacy-class convolution with the Murnaghan–Nakayama rule on hook diagrams (Section 2), Bafna–Pevzner's odd-cycle lower bound Lemma 3.1 (Section 3), and Christie's block-interchange distance identity $\mathrm{bid}(u) = (N + 1 - \nu(C(u))) / 2$ (Section 4) — are proved in full from first principles on `Equiv.Perm (Fin N)`. Moreover, the algebraic identity equating the derangement double sum Eq. (1.11) and the inclusion-exclusion sum Eq. (1.12) (noted at the end of Section 1.2 as lacking a direct formal proof in the preprint) is proved both bijectively and purely algebraically (`derangement_double_sum_eq_inclusion_exclusion`).
-- **Contextual survey remarks**: Passing literature-survey bounds mentioned only as background motivation in Section 3 (Eriksson et al.'s upper bound $\mathrm{td}(N) \le \lfloor 2N/3 \rfloor$ and general reversal value $\mathrm{btd}(N \cdots 2 1) = \lceil (N + 1)/2 \rceil$, Elias–Hartman's $N = 4k + 1 \ge 17$ example, Boccara / Bóna–Pittel's single-odd-cycle count $2N!/(N + 2)$, and Cranston et al.'s cut-and-paste bound) are narrative context rather than theorems of `arXiv:2407.10024v1` and are not formalized as standalone theorems (though the reversal benchmark at $N = 3$ and the single-odd-cycle lower bound $\mathrm{btd}(u) \ge \lfloor N/2 \rfloor$ are included).
+- **Contextual survey remarks**: Passing literature-survey bounds mentioned only as background motivation in Section 3 (Eriksson et al.'s upper bound $\mathrm{td}(N) \le \lfloor 2N/3 \rfloor$ and general reversal value $\mathrm{btd}(N \cdots 2 1) = \lceil (N + 1)/2 \rceil$, Elias–Hartman's $N = 4k + 1 \ge 17$ example, Boccara / Bóna–Pittel's single-odd-cycle count $2N!/(N + 2)$, and Cranston et al.'s cut-and-paste bound) are narrative context rather than theorems of `arXiv:2407.10024v3` and are not formalized as standalone theorems (though the reversal benchmark at $N = 3$ and the single-odd-cycle lower bound $\mathrm{btd}(u) \ge \lfloor N/2 \rfloor$ are included).
 
 ## Module Overview & Source Mapping
 
-| Source section & references (`arXiv:2407.10024v1`) | Module | Key Lean declarations (`namespace Papers.arxiv_2407_10024`) |
+| Source section & references (`arXiv:2407.10024v3`) | Module | Key Lean declarations (`namespace Papers.arxiv_2407_10024`) |
 |:--- |:--- |:--- |
 | Section 1.1 (Eqs. (1.1)–(1.5)), Section 1.2 (Eq. (1.8), $p_N(\mathcal{D})$, Eq. (1.10)), Section 2(a) complement series | `Papers/arxiv_2407_10024/RestrictedPermutations.lean` | `IsAPerm`, `permCount`, `permProb`, `permProbShift`, `cycleGenSeries`, `permCount_eq_factorial_mul_coeff_exp`, `permProb_eq_coeff_exp`, `permProb_eq_sum_boundedMultFinset`, `permProb_posCompl_eq_sum_exactMultFinset`, `hasSum_cycleGenSeries_evenPos_real`, `hasSum_cycleGenSeries_oddPos_real`, `hasSum_cycleGenSeries_divPos_real`, `permProb_evenPos_of_even`, `permProb_oddPos_of_even`, `permProb_oddPos_of_odd`, `permProb_divPos_of_dvd`, `permProb_derangementSet` |
 | Section 2 (Eqs. (2.1)–(2.7), Lemma 2.1) | `Papers/arxiv_2407_10024/HookCharacters.lean` | `fullCycles`, `card_fullCycles`, `conjClassSpechtChar`, `classTupleProductProb`, `classTupleProductProb_eq_sum_specht`, `spechtDim_eq_factorial_div_prod_hookLength`, `spechtCharValue_indiscrete_eq_zero_of_ne_hook`, `spechtCharValue_hookPartition_indiscrete`, `finrank_spechtModule_hookPartition_arm`, `cycleTypePoly`, `spechtCharValue_hookPartition_eq_coeff`, `spechtChar_hookPartition_eq_coeff`, `twoCycleProductProb`, `twoCycleProductProb_eq_sum_arm` |

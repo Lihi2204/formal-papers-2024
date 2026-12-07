@@ -1,14 +1,16 @@
-# Formalization of *Decoherence Implies Information Gain* (`arXiv:2402.16740v1`)
+# Formalization of *Decoherence Implies Information Gain* (`arXiv:2402.16740v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-The notes below record three remark-level statement discrepancies identified during formalization of Dorje C. Brody and Lane P. Hughston, *"Decoherence Implies Information Gain"* (`arXiv:2402.16740v1`, `main.tex`). None of these discrepancies affects Propositions 1–4 under the paper's standing assumptions; in each case we document the compiled source statement, give an explicit Lean-verified counterexample satisfying the relevant assumptions, and prove the sharp equivalence in Lean.
+The notes below record three remark-level statement discrepancies identified during formalization of Dorje C. Brody and Lane P. Hughston, *"Decoherence Implies Information Gain"* (`arXiv:2402.16740v2`, `main.tex`). None of these discrepancies affects Propositions 1–4 under the paper's standing assumptions; in each case we document the compiled source statement, give an explicit Lean-verified counterexample satisfying the relevant assumptions, and prove the sharp equivalence in Lean.
 
 ---
 
 ### 1. Equality Condition in the Cauchy–Schwarz Inequality for $\mathbb{E}[|XY|]$
 
-- **Source location**: `main.tex` (`arXiv:2402.16740v1`), lines 246–252.
+- **Source location**: `main.tex` (`arXiv:2402.16740v2`), lines 246–252.
 - **Source statement**: For $X, Y \in \mathcal{L}^2$, the paper writes
   $$|\mathbb{E}[XY]| \le \mathbb{E}[|XY|] \le \|X\|_2 \|Y\|_2,$$
   "with equality on the right if and only if $X$ and $Y$ are linearly dependent."
@@ -21,7 +23,7 @@ The notes below record three remark-level statement discrepancies identified dur
 
 ### 2. Equality Condition in the Complex Expectation Triangle Inequality
 
-- **Source location**: `main.tex` (`arXiv:2402.16740v1`), lines 277–281.
+- **Source location**: `main.tex` (`arXiv:2402.16740v2`), lines 277–281.
 - **Source statement**: For any complex-valued random variable $Z$ with integrable real and imaginary parts, the paper states
   $$\mathbb{E}[|Z|] \ge |\mathbb{E}[Z]|,$$
   "with equality only if $Z$ is constant."
@@ -34,7 +36,7 @@ The notes below record three remark-level statement discrepancies identified dur
 
 ### 3. Equality Under Independence of $\{\pi_i\}$ and $\{\phi_i\}$
 
-- **Source location**: `main.tex` (`arXiv:2402.16740v1`), lines 294–295 (referring to `\label{inequality for matrix elements of state}`, lines 284–287).
+- **Source location**: `main.tex` (`arXiv:2402.16740v2`), lines 294–295 (referring to `\label{inequality for matrix elements of state}`, lines 284–287).
 - **Source statement**: Following the bound $|\rho_{ij}| \le \mathbb{E}\!\left[|\sqrt{\pi_i \pi_j}\, e^{\mathrm{i}(\phi_i - \phi_j)}|\right] = \mathbb{E}[\sqrt{\pi_i \pi_j}]$, the paper remarks: "If $\{\pi_i\}$ and $\{\phi_i\}$ are independent, then the leftmost inequality of \eqref{inequality for matrix elements of state} is an equality, but we still obtain \eqref{basic inequality} for $i \neq j$."
 - **Note**: Under independence of the families $\{\pi_i\}$ and $\{\phi_i\}$, the matrix element factors as $\rho_{ij} = \mathbb{E}[\sqrt{\pi_i \pi_j}] \cdot \mathbb{E}[e^{\mathrm{i}(\phi_i - \phi_j)}]$, so $|\rho_{ij}| = \mathbb{E}[\sqrt{\pi_i \pi_j}] \cdot |\mathbb{E}[e^{\mathrm{i}(\phi_i - \phi_j)}]|$. Since $|\mathbb{E}[e^{\mathrm{i}(\phi_i - \phi_j)}]| \le 1$ with equality if and only if $e^{\mathrm{i}(\phi_i - \phi_j)}$ is almost surely constant, independence alone gives $|\rho_{ij}| = \mathbb{E}[\sqrt{\pi_i \pi_j}]$ if and only if $\mathbb{E}[\sqrt{\pi_i \pi_j}] = 0$ or $e^{\mathrm{i}(\phi_i - \phi_j)}$ is almost surely constant. When the phase difference $\phi_i - \phi_j$ varies non-trivially modulo $2\pi$, the leftmost inequality remains strict even under independence.
 - **Lean counterexample & adjusted formulation (`Papers/arxiv_2402_16740/SpecialCases.lean`)**:
@@ -46,14 +48,14 @@ The notes below record three remark-level statement discrepancies identified dur
 - **Title**: *Decoherence Implies Information Gain*
 - **Author(s)**: Dorje C. Brody, Lane P. Hughston
 - **Copyright**: Copyright © 2024 Dorje C. Brody, Lane P. Hughston (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2402.16740 (`arXiv:2402.16740v1`); DOI: https://doi.org/10.1103/PhysRevResearch.7.L012040; Physical Review Research 7, L012040 (2025)
+- **Source**: https://arxiv.org/abs/2402.16740 (`arXiv:2402.16740v2`); DOI: https://doi.org/10.1103/PhysRevResearch.7.L012040; Physical Review Research 7, L012040 (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Overview & Verification Scope
 
-This directory contains a formalization in Lean 4 of Dorje C. Brody and Lane P. Hughston, *"Decoherence Implies Information Gain"* (`arXiv:2402.16740v1`, `main.tex`). All definitions, theorems, and counterexamples are proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no custom axioms, external theorems, or open conjectures. All Lean declarations live strictly inside `namespace Papers.arxiv_2402_16740`.
+This directory contains a formalization in Lean 4 of Dorje C. Brody and Lane P. Hughston, *"Decoherence Implies Information Gain"* (`arXiv:2402.16740v2`, `main.tex`). All definitions, theorems, and counterexamples are proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no custom axioms, external theorems, or open conjectures. All Lean declarations live strictly inside `namespace Papers.arxiv_2402_16740`.
 
 ### Formalized Results
 

@@ -15,7 +15,7 @@ public import Papers.arxiv_2402_09287.FiniteEigenvalues
 /-!
 # Explicit Nonzero Eigenvalues for Small Powers ($n = 1, 2, 3, 4$)
 
-This module formalizes Theorem `\ref{T:ev}` of Ransford and Tsedenbayar (`arXiv:2402.09287v4`,
+This module formalizes Theorem `\ref{T:ev}` of Ransford and Tsedenbayar (`arXiv:2402.09287v1`,
 Section 2, lines 214–222), determining the exact nonzero eigenvalues of $\mathrm{Re}(V)$,
 $\mathrm{Im}(V^2)$, $\mathrm{Re}(V^3)$, and $\mathrm{Im}(V^4)$ from the determinantal
 characterization $\det(A - \mu B) = 0$.
@@ -34,7 +34,7 @@ characterization $\det(A - \mu B) = 0$.
 
 ## Source correspondence
 
-- `paper_v4.tex` (`arXiv:2402.09287v4`), Section 2
+- `paper_v4.tex` (`arXiv:2402.09287v1`), Section 2
   (`\label{S:eigenvalues}`):
   - Theorem `\ref{T:ev}` (lines 214–222)
 -/

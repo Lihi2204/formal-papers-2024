@@ -944,6 +944,55 @@ theorem det_padovanRecipMat_of_rec {x : ℕ → A} {u : A} (hu : x 0 * u = 1)
     | m + 4 =>
       rw [det_padovanRecipMat_aux, ih (m + 2) (by omega), ih (m + 1) (by omega), hx (m + 1)]
 
+/-- Explicit inverse of the first component $\psi_{0,0} = 1 + 2j$ over a field $K$ with
+$\mathrm{char}(K) \neq 3$. -/
+lemma padovanSpinor_zero_fst_mul_inv {K : Type*} [Field K] (h3 : (3 : K) ≠ 0) :
+    padovanSpinor K 0 0 * mkHyp (-(3 : K)⁻¹) (2 * (3 : K)⁻¹) = 1 := by
+  have h0 : padovanSpinor K 0 0 = mkHyp (1 : K) 2 := by simp [padovanSpinor_zero]
+  rw [h0]
+  refine QuadraticAlgebra.ext ?_ ?_
+  · simp only [QuadraticAlgebra.re_mul, mkHyp_re, mkHyp_im, QuadraticAlgebra.re_one]
+    field_simp
+    norm_num
+  · simp only [QuadraticAlgebra.im_mul, mkHyp_re, mkHyp_im, QuadraticAlgebra.im_one]
+    field_simp
+    norm_num
+
+/-- Theorem 21 (a) (Equation (42)) specialized to the invertible first component $\psi_{n,0}$
+over any field $K$ with $\mathrm{char}(K) \neq 3$ (e.g. $\mathbb{Q}$, $\mathbb{R}$,
+$\mathbb{C}$). -/
+theorem det_padovanRecipMat_padovanSpinor_fst {K : Type*} [Field K] (h3 : (3 : K) ≠ 0)
+    (n : ℕ) :
+    (padovanRecipMat (padovanSpinor K 0 0) (padovanSpinor K 1 0) (padovanSpinor K 2 0)
+      (mkHyp (-(3 : K)⁻¹) (2 * (3 : K)⁻¹)) n).det = padovanSpinor K n 0 :=
+  det_padovanRecipMat_of_rec (x := fun k => padovanSpinor K k 0)
+    (padovanSpinor_zero_fst_mul_inv h3)
+    (fun k => congrFun (padovanSpinor_recurrence K k) 0) n
+
+/-- Explicit inverse of the second component $\phi_{0,1} = 2j$ over a field $K$ with
+$\mathrm{char}(K) \neq 2$. -/
+lemma perrinSpinor_zero_snd_mul_inv {K : Type*} [Field K] (h2 : (2 : K) ≠ 0) :
+    perrinSpinor K 0 1 * mkHyp 0 ((2 : K)⁻¹) = 1 := by
+  have h0 : perrinSpinor K 0 1 = mkHyp (0 : K) 2 := by simp [perrinSpinor_zero]
+  rw [h0]
+  refine QuadraticAlgebra.ext ?_ ?_
+  · simp only [QuadraticAlgebra.re_mul, mkHyp_re, mkHyp_im, QuadraticAlgebra.re_one]
+    field_simp
+    norm_num
+  · simp only [QuadraticAlgebra.im_mul, mkHyp_re, mkHyp_im, QuadraticAlgebra.im_one]
+    simp
+
+/-- Theorem 21 (b) (Equation (43)) specialized to the invertible second component $\phi_{n,1}$
+over any field $K$ with $\mathrm{char}(K) \neq 2$ (e.g. $\mathbb{Q}$, $\mathbb{R}$,
+$\mathbb{C}$). -/
+theorem det_padovanRecipMat_perrinSpinor_snd {K : Type*} [Field K] (h2 : (2 : K) ≠ 0)
+    (n : ℕ) :
+    (padovanRecipMat (perrinSpinor K 0 1) (perrinSpinor K 1 1) (perrinSpinor K 2 1)
+      (mkHyp 0 ((2 : K)⁻¹)) n).det = perrinSpinor K n 1 :=
+  det_padovanRecipMat_of_rec (x := fun k => perrinSpinor K k 1)
+    (perrinSpinor_zero_snd_mul_inv h2)
+    (fun k => congrFun (perrinSpinor_recurrence K k) 1) n
+
 end Determinants
 
 end Papers.arxiv_2405_13163

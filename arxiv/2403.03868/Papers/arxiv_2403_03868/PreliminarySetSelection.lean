@@ -36,14 +36,14 @@ Selection-Conditional Coverage* (`arXiv:2403.03868v3`), under standard Lean axio
      (`\widetilde{R}_{n+j}^{(2)}`), exact reductions `refSet_prelimSetSelection_of_lt` and
      `refSet_prelimSetSelection_of_gt`, `+\infty`-augmented quantiles `prelimQuantile1` and
      `prelimQuantile2`, and tractable prediction set `prelimSelectivePredictionSet`
-     (`\label{eq:conf_pred_set}`, **Algorithm 3** `\label{alg:ps}`).
+     (Section 4.3, **Algorithm 3**).
    - **Proposition 5**: superset inclusion
      `jomiPredictionSet_subset_prelimSelectivePredictionSet` and excess-region bound
      `prelimSelectivePredictionSet_diff_subset`, coverage monotonicity
      `HasStrongSelectionCoverage.mono_predictionSet`, coverage transfer
      `prelimSelective_hasStrongSelectionCoverage`, and a nonempty-reference counterexample
      `exists_not_jomi_subset_unaugmented_prelimSelective` to omitting `\cup \{+\infty\}` in
-     `\label{def_ps_q}`.
+     Section 4.3 `q_{j,1}, q_{j,2}`.
 
 ## Main declarations
 
@@ -66,34 +66,34 @@ Selection-Conditional Coverage* (`arXiv:2403.03868v3`), under standard Lean axio
 
 ## Source correspondence
 
-- `\label{eq:CP_prelim}` (`implementation.tex:565-596`): `prelimRank`, `prelimEta`,
+- Section 4.3 preliminary conformal set (`implementation.tex:565-596`): `prelimRank`, `prelimEta`,
   `prelimEtaMinus`, `prelimEtaPlus`, `prelimPredictionSet`, `prelimSetSelection`,
   `isCalibPermInvariant_prelimSetSelection`.
 - `appendix.tex:2147, 2165, 2187, 2194`: `orderStatistic_update_eq_of_lt_of_le`,
   `orderStatistic_update_eq_minus_of_lt_of_gt`, `orderStatistic_update_eq_plus_of_gt_of_le`,
   `orderStatistic_update_eq_of_gt_of_gt`.
-- `\label{eq:conf_pred_set}`, **Algorithm 3** (`\label{alg:ps}`,
-  `implementation.tex:601-624, 652-682`, `appendix.tex:2142-2145, 2175, 2182-2185, 2202`):
+- Section 4.3, **Algorithm 3** (`implementation.tex:601-624, 652-682`,
+  `appendix.tex:2142-2145, 2175, 2182-2185, 2202`):
   `prelimRefSet1`, `prelimRefSet2`, `refSet_prelimSetSelection_of_lt`,
   `refSet_prelimSetSelection_of_gt`, `prelimQuantile1`, `prelimQuantile2`,
   `prelimSelectivePredictionSet`.
-- **Proposition 5** (`\label{prop:conf_pred}`, `implementation.tex:628-640`,
-  `appendix.tex:2122-2204`): `jomiPredictionSet_subset_prelimSelectivePredictionSet`,
+- **Proposition 5** (`implementation.tex:628-640`, `appendix.tex:2122-2204`):
+  `jomiPredictionSet_subset_prelimSelectivePredictionSet`,
   `prelimSelectivePredictionSet_diff_subset`, `prelimSelective_hasStrongSelectionCoverage`,
   `exists_not_jomi_subset_unaugmented_prelimSelective`.
 
 ## Formalization note
 
-In `\label{def_ps_q}` (`implementation.tex:612-624`), the displays for `q_{j,1}` and `q_{j,2}`
-omit `\cup \{+\infty\}` inside `\mathrm{Quantile}(1 - \alpha; \cdot)`, whereas the proof in
+In Section 4.3 (`implementation.tex:612-624`), the displays for `q_{j,1}` and `q_{j,2}` omit
+`\cup \{+\infty\}` inside `\mathrm{Quantile}(1 - \alpha; \cdot)`, whereas the proof in
 `appendix.tex:2175, 2202` explicitly retains `\cup \{\infty\}` so that `q_{j,1}` and `q_{j,2}`
-match the JOMI quantile `\label{eq:PI_cond}` on `\widetilde{R}_{n+j}^{(1)}` and
+match the Section 3.2 JOMI quantile on `\widetilde{R}_{n+j}^{(1)}` and
 `\widetilde{R}_{n+j}^{(2)}`. Without `\cup \{+\infty\}`, the superset claim
 `\widehat{C}_{\alpha,n+j} \subseteq \widehat{C}_{\alpha,n+j}^{\mathrm{ps}}` of Proposition 5 can
 fail even when the reference set is nonempty (whenever
 `(1 - \alpha)(|R| + 1) > |R|`). We define `prelimQuantile1` and `prelimQuantile2` via
 `augmentedQuantile`, prove Proposition 5, and provide
-`exists_not_jomi_subset_unaugmented_prelimSelective`; see `Papers/arxiv_2403_03868/README.md`.
+`exists_not_jomi_subset_unaugmented_prelimSelective`; see `README.md`.
 -/
 
 public section
@@ -191,7 +191,7 @@ theorem prelimEta_comp_perm (S : 𝒳 → 𝒴 → ℝ) (K : ℕ) (hK₁ : 1 ≤
 
 /-- First-stage preliminary conformal prediction set
 `\widehat{C}_{\beta,n+j}^{\mathrm{prelim}} = \{y \in \mathcal{Y} : S(X_{n+j}, y) \le \eta\}`
-(`\label{eq:CP_prelim}`, `implementation.tex:560-565`). -/
+(Section 4.3, `implementation.tex:560-565`). -/
 def prelimPredictionSet (S : 𝒳 → 𝒴 → ℝ) (K : ℕ) (hK₁ : 1 ≤ K) (hK₂ : K ≤ n)
     (dc : Fin n → 𝒳 × 𝒴) (dt : Fin m → 𝒳) (j : Fin m) : Set 𝒴 :=
   {y : 𝒴 | S (dt j) y ≤ prelimEta S K hK₁ hK₂ dc}
@@ -566,7 +566,7 @@ theorem refSet_prelimSetSelection_of_gt (L : 𝒳 → ℝ → Bool) (S : 𝒳 �
     exact ⟨fun ⟨hL, hS⟩ ↦ Or.inr ⟨hsi, hL, hS⟩,
       fun h ↦ h.elim (fun ⟨hle, _⟩ ↦ False.elim (hni hle)) fun ⟨_, hL, hS⟩ ↦ ⟨hL, hS⟩⟩
 
-/-- Repaired lower-tail quantile `q_{j,1}` (`\label{def_ps_q}` with `\cup \{+\infty\}` per
+/-- Repaired lower-tail quantile `q_{j,1}` (Section 4.3, with `\cup \{+\infty\}` per
 `appendix.tex:2175`). -/
 noncomputable def prelimQuantile1 (V : 𝒳 → 𝒴 → ℝ) (L : 𝒳 → ℝ → Bool) (S : 𝒳 → 𝒴 → ℝ)
     (K : ℕ) (hKmin : 2 ≤ K) (hK₂ : K ≤ n) (𝔖 : Set (Finset (Fin m)))
@@ -581,7 +581,7 @@ theorem prelimQuantile1_def (V : 𝒳 → 𝒴 → ℝ) (L : 𝒳 → ℝ → Bo
       augmentedQuantile (1 - α) (prelimRefSet1 L S K hKmin hK₂ 𝔖 dc dt j)
         (fun i : Fin n ↦ V (dc i).1 (dc i).2) := by rfl
 
-/-- Repaired upper-tail quantile `q_{j,2}` (`\label{def_ps_q}` with `\cup \{+\infty\}` per
+/-- Repaired upper-tail quantile `q_{j,2}` (Section 4.3, with `\cup \{+\infty\}` per
 `appendix.tex:2202`). -/
 noncomputable def prelimQuantile2 (V : 𝒳 → 𝒴 → ℝ) (L : 𝒳 → ℝ → Bool) (S : 𝒳 → 𝒴 → ℝ)
     (K : ℕ) (hK₁ : 1 ≤ K) (hKmax : K + 1 ≤ n) (𝔖 : Set (Finset (Fin m)))
@@ -597,7 +597,7 @@ theorem prelimQuantile2_def (V : 𝒳 → 𝒴 → ℝ) (L : 𝒳 → ℝ → Bo
         (fun i : Fin n ↦ V (dc i).1 (dc i).2) := by rfl
 
 /-- Tractable conservative JOMI selective prediction set `\widehat{C}_{\alpha,n+j}^{\mathrm{ps}}`
-(`\label{eq:conf_pred_set}`, `implementation.tex:601-607, 652-682`). -/
+(Section 4.3, `implementation.tex:601-607, 652-682`). -/
 def prelimSelectivePredictionSet (V : 𝒳 → 𝒴 → ℝ) (L : 𝒳 → ℝ → Bool) (S : 𝒳 → 𝒴 → ℝ)
     (K : ℕ) (hKmin : 2 ≤ K) (hKmax : K + 1 ≤ n) (𝔖 : Set (Finset (Fin m)))
     (dc : Fin n → 𝒳 × 𝒴) (dt : Fin m → 𝒳) (α : ℝ) (j : Fin m) : Set 𝒴 :=
@@ -633,7 +633,7 @@ theorem mem_prelimSelectivePredictionSet_iff (V : 𝒳 → 𝒴 → ℝ) (L : �
       ((V (dt j) y : EReal) ≤ prelimQuantile2 V L S K (by omega) hKmax 𝔖 dc dt α j ∧
         prelimEtaPlus S K hKmax dc < S (dt j) y) := by rfl
 
-/-- Superset guarantee of `\label{prop:conf_pred}` (`implementation.tex:631-633`,
+/-- Superset guarantee of **Proposition 5** (`implementation.tex:631-633`,
 `appendix.tex:2122-2204`): `\widehat{C}_{\alpha,n+j} \subseteq
 \widehat{C}_{\alpha,n+j}^{\mathrm{ps}}`. -/
 theorem jomiPredictionSet_subset_prelimSelectivePredictionSet (V : 𝒳 → 𝒴 → ℝ)
@@ -653,7 +653,7 @@ theorem jomiPredictionSet_subset_prelimSelectivePredictionSet (V : 𝒳 → 𝒴
       exact Or.inr ⟨by rwa [prelimQuantile2_def], hgt⟩
     · exact Or.inl (Or.inl ⟨hge, hle⟩)
 
-/-- Excess-region bound of `\label{prop:conf_pred}` (`implementation.tex:634-637`): every point in
+/-- Excess-region bound of **Proposition 5** (`implementation.tex:634-637`): every point in
 `\widehat{C}_{\alpha,n+j}^{\mathrm{ps}} \setminus \widehat{C}_{\alpha,n+j}` has first-stage score
 lying in `[\eta^-, \eta^+]`. -/
 theorem prelimSelectivePredictionSet_diff_subset (V : 𝒳 → 𝒴 → ℝ)
@@ -687,7 +687,7 @@ theorem HasStrongSelectionCoverage.mono_predictionSet {Ω : Type*} [MeasurableSp
   intro hne
   exact (hcov hne).trans (measureReal_mono fun ω hω ↦ hsub ω hω)
 
-/-- Selective coverage transfer (`\label{prop:conf_pred}`, `implementation.tex:622-633`): whenever
+/-- Selective coverage transfer (**Proposition 5**, `implementation.tex:622-633`): whenever
 `jomiPredictionSet` satisfies `HasStrongSelectionCoverage` at level `\alpha` for
 `prelimSetSelection`, the tractable superset `prelimSelectivePredictionSet` also satisfies
 `HasStrongSelectionCoverage` at level `\alpha`. -/
@@ -714,8 +714,8 @@ theorem prelimSelective_hasStrongSelectionCoverage {Ω : Type*} [MeasurableSpace
     jomiPredictionSet_subset_prelimSelectivePredictionSet V L S K hK₁ hK₂ hKmin hKmax 𝔖
       (fun i ↦ Zcalib i ω) (fun r ↦ (Ztest r ω).1) α j
 
-/-- Nonempty-reference counterexample to omitting `\cup \{+\infty\}` in `\label{def_ps_q}`
-(`implementation.tex:609-620`): for `n = 3`, `m = 1`, `\beta = 1 / 2`
+/-- Nonempty-reference counterexample to omitting `\cup \{+\infty\}` in Section 4.3
+(`q_{j,1}, q_{j,2}`, `implementation.tex:609-620`): for `n = 3`, `m = 1`, `\beta = 1 / 2`
 (`K = \mathrm{prelimRank}(1 / 2, 3) = 2`), and `\alpha = 1 / 5`, there exist genuine score
 functions `S, V`, calibration/test data, and a selected test unit `j = 0` such that
 `prelimRefSet1` is nonempty (`#prelimRefSet1 = 3`), yet `jomiPredictionSet` is not contained in

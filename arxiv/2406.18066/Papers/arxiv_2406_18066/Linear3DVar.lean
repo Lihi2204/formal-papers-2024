@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eviatar Bach, Ricardo Baptista, Enoch Luk,
-   Andrew Stuart, "Learning Optimal Filters Using Variational Inference", arXiv:2406.18066 (v1),
+   Andrew Stuart, "Learning Optimal Filters Using Variational Inference", arXiv:2406.18066 (v3),
    https://arxiv.org/abs/2406.18066. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ unbiasedness, multi-step state-estimation error covariance propagation (for both
 filter mean and the perturbed-observation trajectory), and the observation covariance identities
 (together with 1D Gaussian product-measure realizations) from Appendix A.1 of Eviatar Bach,
 Ricardo Baptista, Enoch Luk, and Andrew Stuart, *Learning Optimal Filters Using Variational
-Inference*, arXiv:2406.18066 (v1), under standard Lean axioms.
+Inference*, arXiv:2406.18066 (v3), under standard Lean axioms.
 
 ## Main declarations
 

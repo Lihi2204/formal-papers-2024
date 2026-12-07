@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jack M. Buckingham, Ivo Couckuyt, Juergen
    Branke, "Bayesian Optimization for Non-Convex Two-Stage Stochastic Optimization Problems",
-   arXiv:2408.17387 (v1), https://arxiv.org/abs/2408.17387. Original paper copyright (c) 2024
+   arXiv:2408.17387 (v2), https://arxiv.org/abs/2408.17387. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -31,7 +31,7 @@ import Mathlib.Topology.Metrizable.CompletelyMetrizable
 # Asymptotic Consistency of Joint Knowledge Gradient (Section 3.1 & Appendix A.4)
 
 Formalizes Appendix A.4 and Theorem 3.2 (`thm:jointkg-consistency` /
-`thm:app-jointkg-consistent`, Theorem A.17) of `arXiv:2408.17387v1`: `advantageVar` and
+`thm:app-jointkg-consistent`, Theorem A.17) of `arXiv:2408.17387v2`: `advantageVar` and
 `claim_advantage_tail_bound` (Claim L1258–1260); `tendsto_uniform_twoStageCrossCov_sub_zero`,
 `limitCovConst`, `twoStageCov_limitCov_eq_const_ae_simultaneous`, and `exists_limitCov_const`
 (Prop. A.14, `thm:app-kbar-constant`); `limitMeanOffset`, `twoStageObj_eq_limitMean_add_const_ae`,

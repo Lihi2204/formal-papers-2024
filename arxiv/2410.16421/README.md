@@ -1,5 +1,7 @@
 # Weighted $L_\infty$ Asymptotic Characterisation of Perturbed Autonomous Linear Ordinary and Stochastic Differential Equations: Part I -- ODEs (`arXiv:2410.16421v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of the compiled mathematical definitions, lemmas, and theorems from John A. D. Appleby and Emmet Lawless (`arXiv:2410.16421v1`, dated 21 October 2024), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

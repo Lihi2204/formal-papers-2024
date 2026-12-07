@@ -1,5 +1,7 @@
 # Gauss-Newton Min-Max Optimization (`arXiv:2404.07172v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of Neel Mishra, Bamdev Mishra, Pratik
 Jawanpuria, and Pawan Kumar, *"A Gauss-Newton Approach for Min-Max Optimization in Generative
 Adversarial Networks"* (`arXiv:2404.07172v1`).
@@ -155,9 +157,11 @@ theorem in `Papers.arxiv_2404_07172`.
   Algorithm 1 need not converge to $\bar{p}$ on any neighborhood.
 - **Lean counterexamples**:
   1. `Papers.arxiv_2404_07172.not_eigenvalues_one_add_sigma_norm_lt_one_of_one_lt_lam`
-     (`Papers/arxiv_2404_07172/SaddleSpectrum.lean`): for any $\lambda > 1$, $h > 0$, and eigenvalue
-     $\xi$ of $U$ with $\mathrm{Re}(\xi) < 0$, $\sigma = h(1/\lambda - 1)$ satisfies Eq. (11)
-     while $\|1 + \sigma \xi\| > 1$.
+     (`Papers/arxiv_2404_07172/SaddleSpectrum.lean`): exhibits an explicit counterexample witness
+     ($U = -I_1 \in \mathbb{R}^{1 \times 1}$, $h = 1 > 0$, $\lambda = 2 > 1$) where $U$ is spectrally
+     negative definite (unique eigenvalue $\xi = -1$), $\sigma = h(1/\lambda - 1) = -1/2$ satisfies
+     Eq. (11) ($-1/2 < \mathrm{hurwitzStepBound}(-1) = 2$), yet $I + \sigma U$ has eigenvalue
+     $3/2$ with $\|3/2\| \ge 1$.
   2. `Papers.arxiv_2404_07172.decoupledStableGame` (`Papers/arxiv_2404_07172/Convergence.lean`,
      $f(x_0, y_0) = -x_0^2 + y_0^2$): $(0, 0)$ is stationary (`minimaxVec_decoupledStableGame_zero`)
      and $v'(0, 0) = -2 I_2$ has double eigenvalue $-2 < 0$
@@ -187,15 +191,14 @@ theorem in `Papers.arxiv_2404_07172`.
 - **Formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)**:
   All mathematical definitions, equations, algorithms, spectral stability criteria, local $R$-linear
   convergence theorems, explicit counterexamples/repairs, and per-step operation complexity bounds in
-  Sections 1–3 and Section 4.3 of `main.tex` (`arXiv:2404.07172v1`).
+  Sections 1–3 and Section 4.4 of `main.tex` (`arXiv:2404.07172v1`).
   Every declaration compiles with zero `sorry`s and zero custom axioms (`#print axioms`).
-- **Out of formal scope**: Sections 4.1–4.2 (empirical image-generation experiments and wall-clock
-  benchmarks on MNIST, FashionMNIST, CIFAR10, FFHQ, and LSUN).
+- **Out of formal scope**: Sections 4.1–4.3 (empirical image-generation experiments and wall-clock
+  benchmarks on MNIST, FashionMNIST, CIFAR10, FFHQ, and LSUN) and the empirical timing numbers in
+  Section 4.4.
 
 ## Module Overview
 
-- [Papers/arxiv_2404_07172.lean](Papers/arxiv_2404_07172/) (`Papers.arxiv_2404_07172`): Umbrella
-  module re-exporting all four paper modules.
 - [FixedPointRate.lean](Papers/arxiv_2404_07172/FixedPointRate.lean): Spectral radius `spectralRadiusCLM` of bounded
   $\mathbb{R}$-linear endomorphisms, Gelfand operator-norm decay
   `exists_opNorm_pow_le_of_spectralRadiusCLM_lt`, Ostrowski local $R$-linear convergence
@@ -245,4 +248,4 @@ theorem in `Papers.arxiv_2404_07172`.
 | Sec. 3, Lemma 2 (lines 368–381) | `precondMatrix_mul_minimaxJacobianMatrix_of_stationary`, `isSpectralNegDef_precondMatrix_mul_minimaxJacobianMatrix`, `exists_lam_lt_one_isSpectralNegDef_precondMatrix_mul`, `not_isSpectralNegDef_precondMatrix_mul_skewBilinearGame`, `not_isSpectralNegDef_precondMatrix_mul_bilinearSaddleGame` |
 | Sec. 3, Lemma 3, Eq. (11), Eq. (10) | `hurwitzStepBound`, `norm_one_add_smul_lt_one_iff`, `eigenvalues_one_add_sigma_norm_lt_one_iff`, `complexifiedSpectrum_one_add_sigma_norm_lt_one_iff`, `not_eigenvalues_one_add_sigma_norm_lt_one_of_one_lt_lam` |
 | Sec. 3, Corollary 2 (lines 396–401) | `eigenvalues_fderiv_fixedPointMap_norm_lt_one_iff`, `fixedPointMap_locally_convergent`, `algOneIter_locally_convergent`, `exists_stepSize_algOneIter_locally_convergent`, `algOneIter_locally_convergent_of_maxMinPosDef`, `algOneIter_descentAscent_locally_convergent_of_minMaxPosDef`, `not_tendsto_algOneIter_large_step`, `coupledQuadraticGame_algOneIter_convergence_witness` |
-| Sec. 4.3, complexity analysis | `algOneFlopCount`, `algOneFlopCount_eq`, `algOneFlopCount_isBigO` |
+| Sec. 4.4, complexity analysis | `algOneFlopCount`, `algOneFlopCount_eq`, `algOneFlopCount_isBigO` |

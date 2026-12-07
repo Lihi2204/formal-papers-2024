@@ -35,7 +35,7 @@ Formalizes Section 7 (`§7`, `§7.1`, `§7.2`) of Anil Damle, Silke Glas, Alex T
 None for the declarations in this module.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -162,6 +162,7 @@ section KahanMatrix
 
 /-- The `n × n` Kahan matrix `K_n(c, s)` (`eq.kahanmat`): upper triangular with diagonal `c^i`
 and strict upper entries `-c^i s`, where `c^2 + s^2 = 1` and `c, s > 0`. -/
+@[expose]
 def kahanMat (n : ℕ) (c s : ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun i j ↦
     if i.1 < j.1 then -(c ^ i.1 * s)

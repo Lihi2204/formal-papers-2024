@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shlomi Vituri, Meir Feder, "Universal Batch
-   Learning Under The Misspecification Setting", arXiv:2405.07252 (v1),
+   Learning Under The Misspecification Setting", arXiv:2405.07252 (v2),
    https://arxiv.org/abs/2405.07252. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 # Regret Bounds for Combined Batch and Online Learning
 
 Formalization of Section V-A-2 (`Bounding the Min-Max Regret`, `main.tex:705-743`) of
-`arXiv:2405.07252v1`:
+`arXiv:2405.07252v2`:
 * I.i.d. product sequence models `iidModel` and single-letter divergence `singleDiv` /
   `singleSetDiv` / `iidEpsShell` (`main.tex:708,714`);
 * Chain rules `combPriorCondMutualInfo_eq_sum_priorCondMutualInfo` (`main.tex:749-750`) and

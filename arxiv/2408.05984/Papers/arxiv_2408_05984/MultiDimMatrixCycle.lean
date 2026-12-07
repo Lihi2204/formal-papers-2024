@@ -59,7 +59,7 @@ Sergey Kitaev and Dun Qiu, *"On a family of universal cycles for multi-dimension
   `martin_greedy_example_fin2_len3`
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2408_05984
 
@@ -133,7 +133,7 @@ lemma MultiDimArray.sliceEquiv_apply {d : ℕ} (hd : 1 ≤ d) (dims : Fin d → 
     MultiDimArray.sliceEquiv hd dims α M t idx =
       M fun i ↦
         if h : i.1 < d - 1 then idx ⟨i.1, h⟩
-        else Fin.cast (congrArg dims (lastIndex_eq_of_not_lt hd h)) t :=
+        else Fin.cast (congrArg dims (lastIndex_eq_of_not_lt hd h)) t := by
   rfl
 
 /-- Inverse evaluation of `MultiDimArray.sliceEquiv`. -/
@@ -143,7 +143,7 @@ lemma MultiDimArray.sliceEquiv_symm_apply {d : ℕ} (hd : 1 ≤ d) (dims : Fin d
       MultiDimArray (d - 1) (fun i : Fin (d - 1) ↦ dims (initIndex hd i)) α)
     (idx : ∀ i : Fin d, Fin (dims i)) :
     (MultiDimArray.sliceEquiv hd dims α).symm f idx =
-      f (idx (lastIndex hd)) (fun i : Fin (d - 1) ↦ idx (initIndex hd i)) :=
+      f (idx (lastIndex hd)) (fun i : Fin (d - 1) ↦ idx (initIndex hd i)) := by
   rfl
 
 /-- The number of $(d - 1)$-dimensional $n_1 \times \cdots \times n_{d-1}$ arrays over a finite
@@ -180,7 +180,7 @@ lemma MultiDimArray.cyclicSliceWindow_def {d : ℕ} (hd : 1 ≤ d) (dims : Fin d
             Fin.cast (by rw [hi, Function.update_self])
               ⟨(pos + (idx (lastIndex hd)).1) % L, Nat.mod_lt _ hL⟩
           else
-            Fin.cast (by rw [Function.update_of_ne hi]) (idx i) :=
+            Fin.cast (by rw [Function.update_of_ne hi]) (idx i) := by
   rfl
 
 /-- Assemble a cyclic $d$-dimensional array of last-axis length `L` from an `L`-tuple of
@@ -226,7 +226,7 @@ theorem MultiDimArray.sliceEquiv_cyclicSliceWindow_ofSliceFn {d : ℕ} (hd : 1 �
 cycle** for $d$-dimensional $n_1 \times \cdots \times n_d$ matrices over a finite alphabet `α` if
 `L = |α| ^ (n_1 ⋯ n_d) > 0` and its `L` cyclic sliding windows of depth `n_d` along the last axis
 biject onto all $d$-dimensional $n_1 \times \cdots \times n_d$ matrices over `α`. -/
-def IsMultiDimMatrixUniversalCycle {d : ℕ} (hd : 1 ≤ d) (dims : Fin d → ℕ) (α : Type*)
+@[expose] def IsMultiDimMatrixUniversalCycle {d : ℕ} (hd : 1 ≤ d) (dims : Fin d → ℕ) (α : Type*)
     [Fintype α] {L : ℕ} (U : MultiDimArray d (Function.update dims (lastIndex hd) L) α) :
     Prop :=
   L = (Fintype.card α) ^ (∏ i : Fin d, dims i) ∧ ∃ hL : 0 < L,
@@ -238,7 +238,7 @@ lemma isMultiDimMatrixUniversalCycle_def {d : ℕ} (hd : 1 ≤ d) (dims : Fin d 
     IsMultiDimMatrixUniversalCycle hd dims α U =
       (L = (Fintype.card α) ^ (∏ i : Fin d, dims i) ∧ ∃ hL : 0 < L,
         Function.Bijective
-          (fun pos : Fin L ↦ MultiDimArray.cyclicSliceWindow hd dims hL U pos.1)) :=
+          (fun pos : Fin L ↦ MultiDimArray.cyclicSliceWindow hd dims hL U pos.1)) := by
   rfl
 
 /-- Characterization of `IsMultiDimMatrixUniversalCycle`. -/
@@ -325,7 +325,7 @@ lemma martinGreedyStep_def (k n : ℕ) (w : List (Fin k)) :
     martinGreedyStep k n w =
       ((List.finRange k).find? fun a : Fin k ↦
         let cand := w.drop (w.length - (n - 1)) ++ [a]
-        cand.length == n && !decide (cand <:+: w)).map fun a ↦ w ++ [a] :=
+        cand.length == n && !decide (cand <:+: w)).map fun a ↦ w ++ [a] := by
   rfl
 
 private lemma mem_left_of_finRange_eq_append {k : ℕ} {l₁ l₂ : List (Fin k)} {a b : Fin k}
@@ -473,7 +473,7 @@ def martinGreedyCycle (k n : ℕ) : List (Fin k) :=
 /-- Definitional unfolding of `martinGreedyCycle`. -/
 lemma martinGreedyCycle_def (k n : ℕ) :
     martinGreedyCycle k n =
-      (martinGreedyIter k n (k ^ n)).take ((martinGreedyIter k n (k ^ n)).length - (n - 1)) :=
+      (martinGreedyIter k n (k ^ n)).take ((martinGreedyIter k n (k ^ n)).length - (n - 1)) := by
   rfl
 
 /-- Step-by-step verification of Martin's greedy algorithm for `k = 3` and `n = 2` (Section 1.2 of

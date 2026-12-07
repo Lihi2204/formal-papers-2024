@@ -23,7 +23,7 @@ import Mathlib.Analysis.Calculus.Deriv.Slope
 Parallel-body geometry and $C^1$ radial boundary regularity from Section 2
 (`\label{SectionMorseTheor}`, lines 238–262) of Nasonov–Panina–Siersma,
 *Concurrent normals problem for convex polytopes and Euclidean distance degree*
-(`arXiv:2406.01773v1`), formalized under standard Lean axioms:
+(`arXiv:2406.01773v2`), formalized under standard Lean axioms:
 
 - **Parallel body and $C^1$ half-squared distance**: `parallelBody P ε`
   ($P + \varepsilon \overline B$), 1-Lipschitz nearest-point projection
@@ -47,7 +47,7 @@ Parallel-body geometry and $C^1$ radial boundary regularity from Section 2
 
 ## Source correspondence
 
-Read against `ConcNormals.tex` (`arXiv:2406.01773v1`), Section 2:
+Read against `ConcNormals.tex` (`arXiv:2406.01773v2`), Section 2:
 - Lines 246–254: `parallelBody`, `halfDistSq`, `radialBoundary`, `sqdRadial`,
   `contMDiff_one_radialBoundary`, `contMDiff_one_sqdRadial`.
 

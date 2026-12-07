@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Petar Veličković, Christos
    Perivolaropoulos, Federico Barbero, Razvan Pascanu, "Softmax is not Enough (for Sharp Size
-   Generalisation)", arXiv:2410.01104 (v1), https://arxiv.org/abs/2410.01104v1. Original paper
+   Generalisation)", arXiv:2410.01104 (v3), https://arxiv.org/abs/2410.01104v3. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 # Deep Transformer Architectural Collapse and Logarithmic Decay Impossibility
 
 Formalization of Remarks B.2 and B.3 of Veličković, Perivolaropoulos, Barbero, and Pascanu
-("Softmax is not Enough (for Sharp Size Generalisation)", `arXiv:2410.01104v1`) in Lean with
+("Softmax is not Enough (for Sharp Size Generalisation)", `arXiv:2410.01104v3`) in Lean with
 standard Lean axioms:
 
 1. **Deep BERT, causal GPT, and residual collapse**: `bert_layer_eq_of_weights_eq`,

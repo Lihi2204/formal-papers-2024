@@ -732,7 +732,7 @@ private lemma norm_charFun_cornerLimitFieldReal_zero_dirac_one :
   dsimp only [ν]
   rw [h1, h2, ← Real.exp_add]; congr 1; ring
 
-/-- **Disproof of literal Theorem 1 (`\label{thm:LTMA}`, `main.tex` L218–222)**: under all
+/-- **Disproof of literal Theorem 1 (`main.tex` L218–222)**: under all
 standing and local hypotheses of Theorem 1 (`ν = Measure.dirac 1`, `g = realLineExpAbs`,
 `X = idMovingAverageRealJoint ν g'`), `Λ` and `X` are centered with `0 < cov[X 0, X 0]`, yet
 `S_{T, 0}` does NOT converge in distribution to `-idMovingAverageReal ν (wholeLineEval g) 0`,
@@ -1013,7 +1013,7 @@ theorem disproof_literal_example4_convergence :
     rw [h1, Real.exp_eq_exp] at h_norm_eq
     linarith [integral_one_sub_cos_expNegAbs_real_pos]
 
-/-- **Disproof of literal Theorem 2 (`\label{thm:LTMAd}`, `main.tex` L291–297)** for every `d ≥ 1`:
+/-- **Disproof of literal Theorem 2 (`main.tex` L291–297)** for every `d ≥ 1`:
 under all standing and local hypotheses of Theorem 2 (`ν = Measure.dirac 1`, `g_j = realLineExpAbs`,
 `X = idMovingAverageJoint d ν F`), `Λ` and `X` are centered, `F` is antipersistent and
 hyperuniform, with `0 < cov[X 0, X 0]`, yet the sample box integral `S_{T, 0}` does NOT converge in

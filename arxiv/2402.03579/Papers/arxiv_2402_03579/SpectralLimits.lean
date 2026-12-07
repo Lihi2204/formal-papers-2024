@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Artem Vysogorets, Anna Dawid, Julia Kempe,
-   "Deconstructing the Goldilocks Zone of Neural Network Initialization", arXiv:2402.03579 (v1),
+   "Deconstructing the Goldilocks Zone of Neural Network Initialization", arXiv:2402.03579 (v2),
    https://arxiv.org/abs/2402.03579. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Topology.Algebra.Order.Field
 # Eigenvalues of Expected G-Term, Rank-One Interlacing, and Cold-Softmax Limits
 
 This module formalizes Appendices `\ref{App:EigenvaluesEG}` and `\ref{App:Limit}` of Vysogorets,
-Dawid, and Kempe (`arXiv:2402.03579v1`):
+Dawid, and Kempe (`arXiv:2402.03579v2`):
 
 1. **Eigenstructure of the expected G-term** (`App:EigenvaluesEG`, `main.tex:387-394`):
    vanishing of the smallest eigenvalue of $\mathrm{diag}(p) - pp^\top$ on the simplex, and the
@@ -68,7 +68,7 @@ Dawid, and Kempe (`arXiv:2402.03579v1`):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2402.03579v1`):
+* `main.tex` (`arXiv:2402.03579v2`):
   Appendix `\ref{App:EigenvaluesEG}` (lines 384–396) and Appendix `\ref{App:Limit}`
   (lines 397–423).
 

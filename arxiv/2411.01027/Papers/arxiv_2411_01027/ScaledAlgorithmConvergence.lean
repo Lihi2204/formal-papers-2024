@@ -16,8 +16,8 @@ public import Papers.arxiv_2411_01027.AlgorithmConvergence
 /-!
 # Convergence of Scaled PnP-ISTA and Scaled PnP-FISTA (Kernel Denoisers) & Witnesses
 
-This module formalizes Scaled PnP-ISTA and Scaled PnP-FISTA (`\eqref{gradD}`, Section 2,
-Section 4 `\label{thm:convg}`, and Section 5) for nonsymmetric kernel denoisers `W = D⁻¹ K` from
+This module formalizes Scaled PnP-ISTA and Scaled PnP-FISTA (Eq. (7), Section 2,
+Section 4 Theorem 4.1, and Section 5) for nonsymmetric kernel denoisers `W = D⁻¹ K` from
 Arghya Sinha and Kunal N. Chaudhury, *"On the Strong Convexity of PnP Regularization Using Linear
 Denoisers"* (`arXiv:2411.01027v1`), together with concrete `Fin 2` non-vacuity witnesses for both
 symmetric and nonsymmetric algorithms.
@@ -43,10 +43,10 @@ symmetric and nonsymmetric algorithms.
 
 ## Source correspondence
 
-- `mansucript.tex`, Section 2 (`\eqref{gradD}`, lines 233–240) and Section 4 (lines 428–438):
+- `mansucript.tex`, Section 2 (Eq. (7), lines 233–240) and Section 4 (lines 428–438):
   `scaledPnpIstaStep`, `scaledPnpIstaIter`, `scaledPnpFistaState`, `scaledPnpFistaX`,
   `scaledPnpFistaY`.
-- `mansucript.tex`, Theorem 4.1 (`\label{thm:convg}`, lines 430–433) and Conclusion (line 473):
+- `mansucript.tex`, Theorem 4.1 (lines 430–433) and Conclusion (line 473):
   `scaledPnpIsta_tendsto`, `scaledPnpFista_tendsto`, and repaired inpainting, deblurring, and
   superresolution specializations.
 
@@ -75,7 +75,7 @@ private lemma toEuclideanLin_ofLp_scaled {r s : ℕ} (A : Matrix (Fin r) (Fin s)
     (A.toEuclideanLin x).ofLp = A *ᵥ x.ofLp := by
   simp [Matrix.toEuclideanLin, Matrix.toLpLin_apply]
 
-/-- One Scaled PnP-ISTA update step (`\eqref{eq:pnp-ista}` with `\eqref{gradD}`):
+/-- One Scaled PnP-ISTA update step (Eq. (3) with Eq. (7)):
 `x ↦ W (x - γ ∇_D ℓ_A(x))`, where `W = D⁻¹ K` and `∇_D ℓ_A(x) = D⁻¹ Aᵀ (A x - b)`. -/
 noncomputable def scaledPnpIstaStep (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (K : Matrix (Fin n) (Fin n) ℝ) (γ : ℝ≥0)
@@ -266,7 +266,8 @@ private lemma kernelPnPObj_toReal_eq_compositeObj_sqrt (A : Matrix (Fin m) (Fin 
       (ψ := fun w ↦ (((γ : ℝ)⁻¹ : ℝ) : EReal) * symmDenoiserReg (symmKernelMatrix K) w)
       ((isProper_inv_smul_symmDenoiserReg
         hK.isSymmContractionMatrix_symmKernelMatrix hγ).ne_bot _) hψdom]
-    exact (hK.kernelPnPObj_eq_symmPnPObj_sqrt A b (γ : ℝ)⁻¹ u).symm
+    rw [hK.kernelPnPObj_eq_symmPnPObj_sqrt, symmPnPObj_def]
+    rfl
   rw [← heq, EReal.toReal_coe]
 
 /-- **Scaled PnP-ISTA `O(1 / k)` convergence rate in the `D`-weighted norm**. -/
@@ -432,6 +433,19 @@ noncomputable def scaledPnpFistaY (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (K : Matrix (Fin n) (Fin n) ℝ) (γ : ℝ≥0)
     (x₀ : EuclideanSpace ℝ (Fin n)) (k : ℕ) : EuclideanSpace ℝ (Fin n) :=
   (scaledPnpFistaState A b K γ x₀ k).2
+
+/-- Definitional characterization of `scaledPnpFistaState`. -/
+theorem scaledPnpFistaState_def (A : Matrix (Fin m) (Fin n) ℝ)
+    (b : EuclideanSpace ℝ (Fin m)) (K : Matrix (Fin n) (Fin n) ℝ) (γ : ℝ≥0)
+    (x₀ : EuclideanSpace ℝ (Fin n)) (k : ℕ) :
+    scaledPnpFistaState A b K γ x₀ k =
+      Nat.casesOn k (x₀, x₀) fun j ↦
+        let p := scaledPnpFistaState A b K γ x₀ j
+        let xNext := scaledPnpIstaStep A b K γ p.2
+        (xNext,
+          xNext + ((TauCeti.nesterovWeight j - 1) / TauCeti.nesterovWeight (j + 1)) •
+            (xNext - p.1)) := by
+  cases k <;> rfl
 
 /-- Definitional unfolding of `scaledPnpFistaX`. -/
 theorem scaledPnpFistaX_def (A : Matrix (Fin m) (Fin n) ℝ)
@@ -731,6 +745,7 @@ theorem pnpIsta_pnpFista_fin_two_witness (b : EuclideanSpace ℝ (Fin 1)) :
     ext i
     fin_cases i <;> simp [W, Matrix.mulVec, dotProduct, Fin.sum_univ_two] <;> norm_num
   have hAinp : IsInpaintingMatrix A := by
+    rw [isInpaintingMatrix_iff]
     refine ⟨fun i j ↦ ?_, fun i ↦ ?_, ⟨0, 0, ?_⟩⟩
     · fin_cases i; fin_cases j <;> simp [A]
     · fin_cases i; simp [A]
@@ -799,6 +814,7 @@ theorem scaledPnp_fin_two_nonsym_witness (b : EuclideanSpace ℝ (Fin 1)) :
     rw [pow_one]
     fin_cases i <;> fin_cases j <;> simp [K]
   have hAinp : IsInpaintingMatrix A := by
+    rw [isInpaintingMatrix_iff]
     refine ⟨fun i j ↦ ?_, fun i ↦ ?_, ⟨0, 0, ?_⟩⟩
     · fin_cases i; fin_cases j <;> simp [A]
     · fin_cases i; simp [A]

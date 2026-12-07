@@ -1,5 +1,7 @@
 # Graph Polynomials: Some Questions on the Edge (`arXiv:2406.15746v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Graham Farr and Kerri Morgan, *"Graph polynomials: some questions on the
 edge"* (`arXiv:2406.15746v1`, compiled LaTeX source
 `gph-polys-qns-on-edge-v3.1.tex`, submitted 22 June 2024), carried

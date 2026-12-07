@@ -12,42 +12,59 @@ proofs translated and formalized in Lean 4; no endorsement by the original autho
 See README.md. -/
 
 public import Papers.arxiv_2401_15941.PredictorCorrector
+public import Papers.arxiv_2401_15941.TVBLimiters
 
 /-!
-# Discrete Total-Energy Conservation, Algorithm 1, and Non-Equilibrium 2D Witnesses
+# General $\mathcal{Q}^{\mathbf{k}}$ and $\mathcal{Q}^0$ Conservation and $\mathcal{Q}^1$ Limiters
 
-Formalization under standard Lean axioms of discrete stage and cumulative multi-stage total-energy
-conservation, conservative LDG flux
-assembly bridges on 2D periodic and homogeneous Neumann grids, the full multi-stage $\mathcal{Q}^0$
-IMEX-LDG updating procedure in Algorithm 1, and concrete 2D intended-domain
-non-vacuity witnesses (including an exact rational non-equilibrium 2D periodic predictor-corrector
-trajectory separating non-conservative predictor states from exact corrector energy conservation)
-from Sections 3.3–3.4 and 3.6 of Zheng, Tang, Zhang, and Xiong (`arXiv:2401.15941v1`, 2024-01-29).
+Formalization under standard Lean axioms of:
+- discrete stage and cumulative multi-stage total-energy conservation in both $\mathcal{Q}^0$
+  matrix form and general $\mathcal{Q}^{\mathbf{k}}$ ($k_1, k_2 \in \{0, 1, 2\}$) variational LDG
+  form;
+- $\mathcal{Q}^0$ multi-stage Algorithm 1 (`IsAlgorithmQ0Step`) and exact total-energy
+  conservation;
+- $L^2$ modal projection of the 2D positivity-preserving (`ppLimiter2D`) and generalized TVB minmod
+  (`tvbLimiter2D`) limiters onto $\mathcal{Q}^1$ (including exact cell-mean conservation on
+  $\mathcal{Q}^1$ and $\mathcal{Q}^2$ non-conservation corresponding to Example 4.3); and
+- concrete 2D intended-domain non-vacuity witnesses (Theorem 1 and non-equilibrium $\mathcal{Q}^0$
+  trajectory)
+from Sections 3.3–3.6 of Zheng, Tang, Zhang, and Xiong (`arXiv:2401.15941v1`, 2024-01-29).
 
 ## Main declarations
 
-- **Discrete total-energy conservation**:
+- **$\mathcal{Q}^0$ discrete total-energy conservation**:
   `sum_discreteCorrectorRhsQ_eq_zero`, `discreteCorrectorQ_conservation`,
   `discreteHighOrderCorrector_conservation`, `sum_fluxVec_periodic2D_eq_zero`,
   `sum_fluxVec_neumann2D_eq_zero`.
-- **Algorithm 1**:
-  `algStageSigma`, `IsAlgorithmQ0Step`,
-  `isAlgorithmQ0Step_total_energy_conserved`.
+- **$\mathcal{Q}^0$ Algorithm 1**:
+  `algStageSigma`, `IsAlgorithmQ0Step`, `isAlgorithmQ0Step_total_energy_conserved`.
 - **Intended-domain non-vacuity witnesses**:
   `witness_theorem1_neumann2D_two_two`,
   `witness_algorithmQ0Step_nonEquilibrium_periodic2D`.
+- **General $\mathcal{Q}^{\mathbf{k}}$ discrete total-energy conservation**:
+  `variationalCorrectorRhsQQk_const_one_eq_zero`, `variationalCorrectorStageQk_conservation`,
+  `variationalHighOrderCorrectorQk_conservation`,
+  `variationalHighOrderCorrectorPeriodic2DQk_conservation`,
+  `variationalHighOrderCorrectorNeumann2DQk_conservation`,
+  `variationalFirstOrderCorrectorPeriodic2DQk_conservation`,
+  `variationalFirstOrderCorrectorNeumann2DQk_conservation`.
+- **Modal projection and $\mathcal{Q}^1$ PP/TVB limiters**:
+  `projectLocalToQk`, `projectLocalToQk_mean`, `evalLocalQk_q1`, `applyPPLimiter2DQ1`,
+  `applyPPLimiter2DQ1_conserves_mean`, `applyTVBLimiter2DPeriodicQ1`,
+  `applyTVBLimiter2DPeriodicQ1_conserves_mean`, `applyQ2Limiter_nonconservative_example`.
 
 ## Source correspondence
 
 - `main.tex` (`arXiv:2401.15941v1`, 2024-01-29):
-  -  (lines 545–556),  (lines 631–638):
-    `sum_discreteCorrectorRhsQ_eq_zero`, `discreteCorrectorQ_conservation`,
-    `discreteHighOrderCorrector_conservation`, `sum_fluxVec_periodic2D_eq_zero`,
-    `sum_fluxVec_neumann2D_eq_zero`.
-  - Theorem 1  (lines 714–716): `witness_theorem1_neumann2D_two_two`.
-  - Algorithm 1  (lines 812–837): `algStageSigma`,
-    `IsAlgorithmQ0Step`, `isAlgorithmQ0Step_total_energy_conserved`,
-    `witness_algorithmQ0Step_nonEquilibrium_periodic2D`.
+  - Eq. (3.2)–(3.3) (lines 489–556), Eq. (3.5) (lines 575–598), Eq. (3.8) (lines 631–638):
+    $\mathcal{Q}^0$ and $\mathcal{Q}^{\mathbf{k}}$ total-energy conservation theorems.
+  - Section 3.5 (lines 719–809) & Example 4.3 (line 1069):
+    `projectLocalToQk`, `applyPPLimiter2DQ1`, `applyTVBLimiter2DPeriodicQ1`,
+    `applyQ2Limiter_nonconservative_example`.
+  - Theorem 1 (lines 714–716): `witness_theorem1_neumann2D_two_two`.
+  - Algorithm 1 (lines 812–837): `IsAlgorithmQ0Step`,
+    `witness_algorithmQ0Step_nonEquilibrium_periodic2D` (for general $\mathcal{Q}^{\mathbf{k}}$
+    with limiters, see `AlgorithmQk.lean`).
 
 ## Formalization Notes
 
@@ -555,5 +572,383 @@ theorem witness_algorithmQ0Step_nonEquilibrium_periodic2D :
   · change (5747 / 32 : ℝ) + 2 ≠ 2881 / 16 + 1; norm_num
 
 end NonVacuityWitnesses
+
+/-! ### General $\mathcal{Q}^{\mathbf{k}}$ Discrete Total-Energy Conservation -/
+
+section GeneralQkConservation
+
+/-- When the explicit total-energy flux functional `opE j` and the LDG divergence operator `ldgL`
+vanish against the constant function `1`, `variationalCorrectorRhsQQk` vanishes against `1`. -/
+theorem variationalCorrectorRhsQQk_const_one_eq_zero {ι : Type*} {k₁ k₂ : Fin 3} {s : ℕ}
+    (tab : IMEXButcherTableau s) (γ₀ : ℝ)
+    (ldgL : (ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂) → (ι → QkCellCoeff k₁ k₂) → ℝ)
+    (hL : ∀ w, ldgL w (fun _ ↦ constQkCellCoeff 1) = 0)
+    (opE : Fin s → (ι → QkCellCoeff k₁ k₂) → ℝ)
+    (hopE : ∀ j, opE j (fun _ ↦ constQkCellCoeff 1) = 0)
+    (wStage : Fin s → ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂) (i : Fin s) :
+    variationalCorrectorRhsQQk tab ldgL γ₀ opE wStage i (fun _ ↦ constQkCellCoeff 1) = 0 := by
+  rw [variationalCorrectorRhsQQk_def]
+  refine Finset.sum_eq_zero fun j _ ↦ ?_
+  rw [hopE j, hL (wStage j), mul_zero, sub_zero, mul_zero, mul_zero, add_zero]
+
+/-- Stage total-energy conservation for `IsVariationalCorrectorStageQk` over any degree
+`(k₁, k₂) : Fin 3 × Fin 3`: when `0 < hx`, `0 < hy`, `dt ≠ 0`, `ldgL w 1 = 0`, and `rhsQ 1 = 0`,
+total energy `∑ c, (hx * hy) * (E c (0, 0) + T c (0, 0))` equals `∑ c, (hx * hy) * Qn c (0, 0)`. -/
+theorem variationalCorrectorStageQk_conservation {ι : Type*} [Fintype ι] {k₁ k₂ : Fin 3}
+    {hx hy dt aii α₀ γ₀ : ℝ} (hhx : 0 < hx) (hhy : 0 < hy) (hdt : dt ≠ 0)
+    {ldgK : (ι → QkCellCoeff k₁ k₂) → (ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂) → ℝ}
+    {ldgL : (ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂) → (ι → QkCellCoeff k₁ k₂) → ℝ}
+    {σPred : ι → ℝ × ℝ → ℝ} {rhsE rhsQ : (ι → QkCellCoeff k₁ k₂) → ℝ}
+    {En Qn E Q T : ι → QkCellCoeff k₁ k₂} {p w : ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂}
+    (hL : ldgL w (fun _ ↦ constQkCellCoeff 1) = 0)
+    (hrhsQ : rhsQ (fun _ ↦ constQkCellCoeff 1) = 0)
+    (hstage : IsVariationalCorrectorStageQk hx hy ldgK ldgL dt aii α₀ γ₀ σPred
+      rhsE rhsQ En Qn E Q T p w) :
+    ∑ c : ι, (hx * hy) * (E c (0, 0) + T c (0, 0)) = ∑ c : ι, (hx * hy) * Qn c (0, 0) := by
+  rw [isVariationalCorrectorStageQk_def] at hstage
+  rcases hstage with ⟨_, hQ, hT, _, _⟩
+  have h1 := hQ (fun _ ↦ constQkCellCoeff 1)
+  rw [hL, mul_zero, mul_zero, hrhsQ, add_zero, l2InnerQk_const_one hhx hhy] at h1
+  have hdiff : ∑ c : ι, (hx * hy) * (Q c (0, 0) - Qn c (0, 0)) = 0 :=
+    (mul_eq_zero.mp h1).resolve_left (one_div_ne_zero hdt)
+  have hQeq : ∑ c : ι, (hx * hy) * Q c (0, 0) = ∑ c : ι, (hx * hy) * Qn c (0, 0) := by
+    simp_rw [mul_sub, Finset.sum_sub_distrib] at hdiff
+    linarith
+  have hET : ∀ c, (hx * hy) * (E c (0, 0) + T c (0, 0)) = (hx * hy) * Q c (0, 0) := fun c ↦ by
+    rw [hT]; ring
+  simp_rw [hET]
+  exact hQeq
+
+/-- Multi-stage total-energy conservation for `IsVariationalHighOrderCorrectorQk` over any degree
+`(k₁, k₂) : Fin 3 × Fin 3`: when `0 < hx`, `0 < hy`, `dt ≠ 0`, `opE j 1 = 0`, and `ldgL _ 1 = 0`,
+`∑ c, (hx * hy) * (Enext c (0, 0) + Tnext c (0, 0)) = ∑ c, (hx * hy) * Qn c (0, 0)`. -/
+theorem variationalHighOrderCorrectorQk_conservation {ι : Type*} [Fintype ι] {k₁ k₂ : Fin 3}
+    {s : ℕ} (tab : IMEXButcherTableau s) {hx hy dt α₀ γ₀ : ℝ}
+    (hhx : 0 < hx) (hhy : 0 < hy) (hdt : dt ≠ 0)
+    {ldgK : (ι → QkCellCoeff k₁ k₂) → (ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂) → ℝ}
+    {ldgL : (ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂) → (ι → QkCellCoeff k₁ k₂) → ℝ}
+    (hL : ∀ w, ldgL w (fun _ ↦ constQkCellCoeff 1) = 0)
+    {opG opE : Fin s → (ι → QkCellCoeff k₁ k₂) → ℝ}
+    (hopE : ∀ j, opE j (fun _ ↦ constQkCellCoeff 1) = 0)
+    {σStage : Fin s → ι → ℝ × ℝ → ℝ}
+    {EStage TStage : Fin s → ι → QkCellCoeff k₁ k₂}
+    {pStage wStage : Fin s → ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂}
+    {En Qn Enext Qnext Tnext : ι → QkCellCoeff k₁ k₂}
+    {pnext wnext : ι → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂}
+    (hcor : IsVariationalHighOrderCorrectorQk tab hx hy ldgK ldgL dt α₀ γ₀ opG opE σStage
+      EStage TStage pStage wStage En Qn Enext Qnext Tnext pnext wnext) :
+    ∑ c : ι, (hx * hy) * (Enext c (0, 0) + Tnext c (0, 0)) = ∑ c : ι, (hx * hy) * Qn c (0, 0) := by
+  rw [isVariationalHighOrderCorrectorQk_def] at hcor
+  rcases hcor with ⟨_, hQ, hT, _, _⟩
+  have h1 := hQ (fun _ ↦ constQkCellCoeff 1)
+  rw [l2InnerQk_const_one hhx hhy] at h1
+  have hrhs0 : ∑ j : Fin s, (tab.explicit.weights j * (opE j (fun _ ↦ constQkCellCoeff 1) -
+      γ₀ * ldgL (wStage j) (fun _ ↦ constQkCellCoeff 1)) +
+      tab.implicit.weights j * (γ₀ * ldgL (wStage j) (fun _ ↦ constQkCellCoeff 1))) = 0 := by
+    refine Finset.sum_eq_zero fun j _ ↦ ?_
+    rw [hopE j, hL (wStage j), mul_zero, sub_zero, mul_zero, mul_zero, add_zero]
+  rw [hrhs0] at h1
+  have hdiff : ∑ c : ι, (hx * hy) * (Qnext c (0, 0) - Qn c (0, 0)) = 0 :=
+    (mul_eq_zero.mp h1).resolve_left (one_div_ne_zero hdt)
+  have hQeq : ∑ c : ι, (hx * hy) * Qnext c (0, 0) = ∑ c : ι, (hx * hy) * Qn c (0, 0) := by
+    simp_rw [mul_sub, Finset.sum_sub_distrib] at hdiff
+    linarith
+  have hET : ∀ c, (hx * hy) * (Enext c (0, 0) + Tnext c (0, 0)) = (hx * hy) * Qnext c (0, 0) :=
+    fun c ↦ by rw [hT]; ring
+  simp_rw [hET]
+  exact hQeq
+
+/-- Multi-stage $\mathcal{Q}^{\mathbf{k}}$ total-energy conservation on a 2D periodic grid with
+assembled `periodic2DQkOpE` and `ldgLPeriodic2DQk`. -/
+theorem variationalHighOrderCorrectorPeriodic2DQk_conservation {Nx Ny : ℕ} [NeZero Nx] [NeZero Ny]
+    {k₁ k₂ : Fin 3} {s : ℕ} (tab : IMEXButcherTableau s) {hx hy dt α₀ γ₀ κ : ℝ}
+    (hhx : 0 < hx) (hhy : 0 < hy) (hdt : dt ≠ 0)
+    (Dr : Fin s → ZMod Nx × ZMod Ny → ℝ × ℝ → ℝ)
+    (TFlux : Fin s → ZMod Nx × ZMod Ny → QkCellCoeff k₁ k₂)
+    (rFlux pFlux : Fin s → ZMod Nx × ZMod Ny → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂)
+    {opG : Fin s → (ZMod Nx × ZMod Ny → QkCellCoeff k₁ k₂) → ℝ}
+    {σStage : Fin s → ZMod Nx × ZMod Ny → ℝ × ℝ → ℝ}
+    {EStage TStage : Fin s → ZMod Nx × ZMod Ny → QkCellCoeff k₁ k₂}
+    {pStage wStage : Fin s → ZMod Nx × ZMod Ny → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂}
+    {En Qn Enext Qnext Tnext : ZMod Nx × ZMod Ny → QkCellCoeff k₁ k₂}
+    {pnext wnext : ZMod Nx × ZMod Ny → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂}
+    (hcor : IsVariationalHighOrderCorrectorQk tab hx hy
+      (ldgKPeriodic2DQk hx hy) (ldgLPeriodic2DQk hx hy) dt α₀ γ₀ opG
+      (fun j ↦ periodic2DQkOpE hx hy κ (Dr j) (TFlux j) (rFlux j) (pFlux j)) σStage
+      EStage TStage pStage wStage En Qn Enext Qnext Tnext pnext wnext) :
+    ∑ c : ZMod Nx × ZMod Ny, (hx * hy) * (Enext c (0, 0) + Tnext c (0, 0)) =
+      ∑ c : ZMod Nx × ZMod Ny, (hx * hy) * Qn c (0, 0) :=
+  variationalHighOrderCorrectorQk_conservation tab hhx hhy hdt
+    (fun w ↦ ldgLPeriodic2DQk_const_one hx hy w)
+    (fun j ↦ periodic2DQkOpE_const_one hx hy κ (Dr j) (TFlux j) (rFlux j) (pFlux j)) hcor
+
+/-- Multi-stage $\mathcal{Q}^{\mathbf{k}}$ total-energy conservation on a 2D homogeneous Neumann
+grid with assembled `neumann2DQkOpE` and `ldgLNeumann2DQk`. -/
+theorem variationalHighOrderCorrectorNeumann2DQk_conservation {Nx Ny : ℕ}
+    {k₁ k₂ : Fin 3} {s : ℕ} (tab : IMEXButcherTableau s) {hx hy dt α₀ γ₀ κ : ℝ}
+    (hhx : 0 < hx) (hhy : 0 < hy) (hdt : dt ≠ 0)
+    (Dr : Fin s → Fin Nx × Fin Ny → ℝ × ℝ → ℝ)
+    (TFlux : Fin s → Fin Nx × Fin Ny → QkCellCoeff k₁ k₂)
+    (rFlux pFlux : Fin s → Fin Nx × Fin Ny → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂)
+    {opG : Fin s → (Fin Nx × Fin Ny → QkCellCoeff k₁ k₂) → ℝ}
+    {σStage : Fin s → Fin Nx × Fin Ny → ℝ × ℝ → ℝ}
+    {EStage TStage : Fin s → Fin Nx × Fin Ny → QkCellCoeff k₁ k₂}
+    {pStage wStage : Fin s → Fin Nx × Fin Ny → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂}
+    {En Qn Enext Qnext Tnext : Fin Nx × Fin Ny → QkCellCoeff k₁ k₂}
+    {pnext wnext : Fin Nx × Fin Ny → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂}
+    (hcor : IsVariationalHighOrderCorrectorQk tab hx hy
+      (ldgKNeumann2DQk hx hy) (ldgLNeumann2DQk hx hy) dt α₀ γ₀ opG
+      (fun j ↦ neumann2DQkOpE hx hy κ (Dr j) (TFlux j) (rFlux j) (pFlux j)) σStage
+      EStage TStage pStage wStage En Qn Enext Qnext Tnext pnext wnext) :
+    ∑ c : Fin Nx × Fin Ny, (hx * hy) * (Enext c (0, 0) + Tnext c (0, 0)) =
+      ∑ c : Fin Nx × Fin Ny, (hx * hy) * Qn c (0, 0) :=
+  variationalHighOrderCorrectorQk_conservation tab hhx hhy hdt
+    (fun w ↦ ldgLNeumann2DQk_const_one hx hy w)
+    (fun j ↦ neumann2DQkOpE_const_one hx hy κ (Dr j) (TFlux j) (rFlux j) (pFlux j)) hcor
+
+/-- First-order $\mathcal{Q}^{\mathbf{k}}$ total-energy conservation on a 2D periodic grid. -/
+theorem variationalFirstOrderCorrectorPeriodic2DQk_conservation {Nx Ny : ℕ} [NeZero Nx] [NeZero Ny]
+    {k₁ k₂ : Fin 3} {hx hy dt α₀ γ₀ κ : ℝ} (hhx : 0 < hx) (hhy : 0 < hy) (hdt : dt ≠ 0)
+    (Dr : ZMod Nx × ZMod Ny → ℝ × ℝ → ℝ) (TFlux : ZMod Nx × ZMod Ny → QkCellCoeff k₁ k₂)
+    (rFlux pFlux : ZMod Nx × ZMod Ny → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂)
+    {σPred : ZMod Nx × ZMod Ny → ℝ × ℝ → ℝ}
+    {opG : (ZMod Nx × ZMod Ny → QkCellCoeff k₁ k₂) → ℝ}
+    {En Qn : ZMod Nx × ZMod Ny → QkCellCoeff k₁ k₂}
+    {pn wn : ZMod Nx × ZMod Ny → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂}
+    {Enext Qnext Tnext : ZMod Nx × ZMod Ny → QkCellCoeff k₁ k₂}
+    {pnext wnext : ZMod Nx × ZMod Ny → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂}
+    (hcor : IsVariationalFirstOrderCorrectorQk hx hy
+      (ldgKPeriodic2DQk hx hy) (ldgLPeriodic2DQk hx hy) dt α₀ γ₀ σPred opG
+      (periodic2DQkOpE hx hy κ Dr TFlux rFlux pFlux) En Qn pn wn Enext Qnext Tnext pnext wnext) :
+    ∑ c : ZMod Nx × ZMod Ny, (hx * hy) * (Enext c (0, 0) + Tnext c (0, 0)) =
+      ∑ c : ZMod Nx × ZMod Ny, (hx * hy) * Qn c (0, 0) := by
+  have hst := (isVariationalFirstOrderCorrectorQk_iff_stage hx hy
+    (ldgKPeriodic2DQk hx hy) (ldgLPeriodic2DQk hx hy) dt α₀ γ₀ σPred opG
+    (periodic2DQkOpE hx hy κ Dr TFlux rFlux pFlux) En Qn pn wn
+    Enext Qnext Tnext pnext wnext).mp hcor
+  refine variationalCorrectorStageQk_conservation hhx hhy hdt
+    (ldgLPeriodic2DQk_const_one hx hy wnext) ?_ hst
+  exact variationalCorrectorRhsQQk_const_one_eq_zero imexOrder1Tableau γ₀
+    (ldgLPeriodic2DQk hx hy) (fun w ↦ ldgLPeriodic2DQk_const_one hx hy w) _
+    (fun _ ↦ periodic2DQkOpE_const_one hx hy κ Dr TFlux rFlux pFlux) _ 1
+
+/-- First-order $\mathcal{Q}^{\mathbf{k}}$ total-energy conservation on a 2D homogeneous Neumann
+grid. -/
+theorem variationalFirstOrderCorrectorNeumann2DQk_conservation {Nx Ny : ℕ}
+    {k₁ k₂ : Fin 3} {hx hy dt α₀ γ₀ κ : ℝ} (hhx : 0 < hx) (hhy : 0 < hy) (hdt : dt ≠ 0)
+    (Dr : Fin Nx × Fin Ny → ℝ × ℝ → ℝ) (TFlux : Fin Nx × Fin Ny → QkCellCoeff k₁ k₂)
+    (rFlux pFlux : Fin Nx × Fin Ny → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂)
+    {σPred : Fin Nx × Fin Ny → ℝ × ℝ → ℝ}
+    {opG : (Fin Nx × Fin Ny → QkCellCoeff k₁ k₂) → ℝ}
+    {En Qn : Fin Nx × Fin Ny → QkCellCoeff k₁ k₂}
+    {pn wn : Fin Nx × Fin Ny → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂}
+    {Enext Qnext Tnext : Fin Nx × Fin Ny → QkCellCoeff k₁ k₂}
+    {pnext wnext : Fin Nx × Fin Ny → QkCellCoeff k₁ k₂ × QkCellCoeff k₁ k₂}
+    (hcor : IsVariationalFirstOrderCorrectorQk hx hy
+      (ldgKNeumann2DQk hx hy) (ldgLNeumann2DQk hx hy) dt α₀ γ₀ σPred opG
+      (neumann2DQkOpE hx hy κ Dr TFlux rFlux pFlux) En Qn pn wn Enext Qnext Tnext pnext wnext) :
+    ∑ c : Fin Nx × Fin Ny, (hx * hy) * (Enext c (0, 0) + Tnext c (0, 0)) =
+      ∑ c : Fin Nx × Fin Ny, (hx * hy) * Qn c (0, 0) := by
+  have hst := (isVariationalFirstOrderCorrectorQk_iff_stage hx hy
+    (ldgKNeumann2DQk hx hy) (ldgLNeumann2DQk hx hy) dt α₀ γ₀ σPred opG
+    (neumann2DQkOpE hx hy κ Dr TFlux rFlux pFlux) En Qn pn wn
+    Enext Qnext Tnext pnext wnext).mp hcor
+  refine variationalCorrectorStageQk_conservation hhx hhy hdt
+    (ldgLNeumann2DQk_const_one hx hy wnext) ?_ hst
+  exact variationalCorrectorRhsQQk_const_one_eq_zero imexOrder1Tableau γ₀
+    (ldgLNeumann2DQk hx hy) (fun w ↦ ldgLNeumann2DQk_const_one hx hy w) _
+    (fun _ ↦ neumann2DQkOpE_const_one hx hy κ Dr TFlux rFlux pFlux) _ 1
+
+end GeneralQkConservation
+
+/-! ### Modal Projection and $\mathcal{Q}^1$ PP / TVB Limiter Integration -/
+
+section QkLimiterOperators
+
+/-- Orthogonal $L^2$ projection of a local cell function `f : ℝ → ℝ → ℝ` on
+`(-hx / 2, hx / 2) × (-hy / 2, hy / 2)` onto modal $\mathcal{Q}^{\mathbf{k}}$ coefficients
+`QkCellCoeff k₁ k₂`. -/
+noncomputable def projectLocalToQk {k₁ k₂ : Fin 3} (hx hy : ℝ) (f : ℝ → ℝ → ℝ) :
+    QkCellCoeff k₁ k₂ :=
+  fun mn ↦
+    (1 / (cellNormSq1D hx ⟨mn.1.1, by omega⟩ * cellNormSq1D hy ⟨mn.2.1, by omega⟩)) *
+      ∫ ξ in (-hx / 2)..(hx / 2), ∫ η in (-hy / 2)..(hy / 2),
+        f ξ η * cellBasis2D 0 0 hx hy ⟨mn.1.1, by omega⟩ ⟨mn.2.1, by omega⟩ (ξ, η)
+
+/-- Definitional unfolding of `projectLocalToQk`. -/
+theorem projectLocalToQk_def {k₁ k₂ : Fin 3} (hx hy : ℝ) (f : ℝ → ℝ → ℝ) :
+    projectLocalToQk (k₁ := k₁) (k₂ := k₂) hx hy f =
+      fun mn ↦
+        (1 / (cellNormSq1D hx ⟨mn.1.1, by omega⟩ * cellNormSq1D hy ⟨mn.2.1, by omega⟩)) *
+          ∫ ξ in (-hx / 2)..(hx / 2), ∫ η in (-hy / 2)..(hy / 2),
+            f ξ η * cellBasis2D 0 0 hx hy ⟨mn.1.1, by omega⟩ ⟨mn.2.1, by omega⟩ (ξ, η) := by
+  rfl
+
+/-- The `(0, 0)` modal coefficient of `projectLocalToQk hx hy f` equals the exact cell average
+`(1 / (hx * hy)) * ∫∫ f`. -/
+theorem projectLocalToQk_mean {k₁ k₂ : Fin 3} (hx hy : ℝ) (f : ℝ → ℝ → ℝ) :
+    (projectLocalToQk (k₁ := k₁) (k₂ := k₂) hx hy f) (0, 0) =
+      (1 / (hx * hy)) * ∫ ξ in (-hx / 2)..(hx / 2), ∫ η in (-hy / 2)..(hy / 2), f ξ η := by
+  rw [projectLocalToQk]
+  have hx0 : cellNormSq1D hx ⟨(0 : Fin (k₁.1 + 1)).1, by omega⟩ = hx := cellNormSq1D_zero hx
+  have hy0 : cellNormSq1D hy ⟨(0 : Fin (k₂.1 + 1)).1, by omega⟩ = hy := cellNormSq1D_zero hy
+  have h0x : (⟨(0 : Fin (k₁.1 + 1)).1, by omega⟩ : Fin 3) = 0 := rfl
+  have h0y : (⟨(0 : Fin (k₂.1 + 1)).1, by omega⟩ : Fin 3) = 0 := rfl
+  have hb0 : ∀ q : ℝ × ℝ,
+      cellBasis2D 0 0 hx hy ⟨(0 : Fin (k₁.1 + 1)).1, by omega⟩
+        ⟨(0 : Fin (k₂.1 + 1)).1, by omega⟩ q = 1 := fun q ↦ by
+    rw [h0x, h0y, cellBasis2D_apply, cellBasis1D_zero, cellBasis1D_zero, mul_one]
+  simp only [hb0, mul_one]
+  rw [hx0, hy0]
+
+/-- Explicit bilinear expansion of `evalLocalQk hx hy u (ξ, η)` for `u : QkCellCoeff 1 1`. -/
+theorem evalLocalQk_q1 (hx hy : ℝ) (u : QkCellCoeff 1 1) (ξ η : ℝ) :
+    evalLocalQk hx hy u (ξ, η) =
+      u (0, 0) + u (1, 0) * (ξ / hx) + u (0, 1) * (η / hy) +
+        u (1, 1) * (ξ / hx) * (η / hy) := by
+  rw [evalLocalQk_def, Fintype.sum_prod_type]
+  change ∑ m : Fin 2, ∑ n : Fin 2,
+    u (m, n) * cellBasis2D 0 0 hx hy ⟨m.1, by omega⟩ ⟨n.1, by omega⟩ (ξ, η) = _
+  have h0 : (⟨(0 : Fin 2).1, by omega⟩ : Fin 3) = 0 := rfl
+  have h1 : (⟨(1 : Fin 2).1, by omega⟩ : Fin 3) = 1 := rfl
+  simp only [Fin.sum_univ_two, h0, h1, cellBasis2D_apply, cellBasis1D_zero, cellBasis1D_one,
+    sub_zero]
+  ring
+
+private lemma intervalIntegral_symmetric_linear (h : ℝ) :
+    (∫ x in (-h / 2)..(h / 2), x / h) = 0 := by
+  have hxint : (∫ x in (-h / 2)..(h / 2), x) = 0 := by rw [integral_id]; ring
+  calc
+    (∫ x in (-h / 2)..(h / 2), x / h) = (∫ x in (-h / 2)..(h / 2), x) / h :=
+      intervalIntegral.integral_div h (fun x ↦ x)
+    _ = 0 / h := by rw [hxint]
+    _ = 0 := zero_div h
+
+private lemma evalLocalQk_q1_integral {hx hy : ℝ} (u : QkCellCoeff 1 1) :
+    (∫ ξ in (-hx / 2)..(hx / 2), ∫ η in (-hy / 2)..(hy / 2),
+      evalLocalQk hx hy u (ξ, η)) = hx * hy * u (0, 0) := by
+  simp_rw [evalLocalQk_q1]
+  have hinner : ∀ ξ : ℝ, (∫ η in (-hy / 2)..(hy / 2),
+      (u (0, 0) + u (1, 0) * (ξ / hx) + u (0, 1) * (η / hy) +
+        u (1, 1) * (ξ / hx) * (η / hy))) =
+      hy * (u (0, 0) + u (1, 0) * (ξ / hx)) := fun ξ ↦ by
+    let a : ℝ := u (0, 0) + u (1, 0) * (ξ / hx)
+    let b : ℝ := u (0, 1) + u (1, 1) * (ξ / hx)
+    have hsplit : (fun η ↦ u (0, 0) + u (1, 0) * (ξ / hx) + u (0, 1) * (η / hy) +
+        u (1, 1) * (ξ / hx) * (η / hy)) = fun η ↦ a + b * (η / hy) := funext fun η ↦ by
+      dsimp [a, b]; ring
+    rw [hsplit]
+    have hadd := intervalIntegral.integral_add (a := -hy / 2) (b := hy / 2)
+      (μ := MeasureTheory.volume) (f := fun _ ↦ a) (g := fun η ↦ b * (η / hy))
+      intervalIntegrable_const (((continuous_id'.div_const hy).const_mul b).intervalIntegrable _ _)
+    rw [hadd, intervalIntegral.integral_const_mul, intervalIntegral_symmetric_linear hy, mul_zero,
+      add_zero, intervalIntegral.integral_const, smul_eq_mul]
+    dsimp [a]; ring
+  simp_rw [hinner, intervalIntegral.integral_const_mul]
+  have haddx := intervalIntegral.integral_add (a := -hx / 2) (b := hx / 2)
+    (μ := MeasureTheory.volume) (f := fun _ ↦ u (0, 0)) (g := fun ξ ↦ u (1, 0) * (ξ / hx))
+    intervalIntegrable_const
+    (((continuous_id'.div_const hx).const_mul (u (1, 0))).intervalIntegrable _ _)
+  rw [haddx, intervalIntegral.integral_const_mul, intervalIntegral_symmetric_linear hx, mul_zero,
+    add_zero, intervalIntegral.integral_const, smul_eq_mul]
+  ring
+
+/-- 2D positivity-preserving limiter `ppLimiter2D` projected onto modal $\mathcal{Q}^1$
+coefficients `QkCellCoeff 1 1`. -/
+noncomputable def applyPPLimiter2DQ1 {ι : Type*} (hx hy : ℝ) (pts : Finset (ℝ × ℝ))
+    (uCold : ℝ) (u : ι → QkCellCoeff 1 1) (c : ι) : QkCellCoeff 1 1 :=
+  projectLocalToQk hx hy
+    (ppLimiter2D 0 0 hx hy (u c (0, 0)) (u c (1, 0)) (u c (0, 1)) uCold pts
+      (fun ξ η ↦ evalLocalQk hx hy (u c) (ξ, η)))
+
+/-- Definitional unfolding of `applyPPLimiter2DQ1`. -/
+theorem applyPPLimiter2DQ1_def {ι : Type*} (hx hy : ℝ) (pts : Finset (ℝ × ℝ))
+    (uCold : ℝ) (u : ι → QkCellCoeff 1 1) (c : ι) :
+    applyPPLimiter2DQ1 hx hy pts uCold u c =
+      projectLocalToQk hx hy
+        (ppLimiter2D 0 0 hx hy (u c (0, 0)) (u c (1, 0)) (u c (0, 1)) uCold pts
+          (fun ξ η ↦ evalLocalQk hx hy (u c) (ξ, η))) := by
+  rfl
+
+/-- Whenever `uCold ≤ u c (0, 0)` and `0 < hx, 0 < hy`, `applyPPLimiter2DQ1` exactly conserves
+the cell average `(0, 0)` modal coefficient. -/
+theorem applyPPLimiter2DQ1_conserves_mean {ι : Type*} {hx hy : ℝ} (hhx : 0 < hx) (hhy : 0 < hy)
+    (pts : Finset (ℝ × ℝ)) {uCold : ℝ} {u : ι → QkCellCoeff 1 1} {c : ι}
+    (havg : uCold ≤ u c (0, 0)) :
+    applyPPLimiter2DQ1 hx hy pts uCold u c (0, 0) = u c (0, 0) := by
+  rw [applyPPLimiter2DQ1, projectLocalToQk_mean hx hy]
+  have h02 : 0 - hx / 2 = -hx / 2 := by ring
+  have h03 : 0 + hx / 2 = hx / 2 := by ring
+  have h04 : 0 - hy / 2 = -hy / 2 := by ring
+  have h05 : 0 + hy / 2 = hy / 2 := by ring
+  have hint := ppLimiter2D_conserves_mean_of_ge (x_c := 0) (y_c := 0) (α₁ := u c (1, 0))
+    (α₂ := u c (0, 1)) (uCold := uCold) pts hhx hhy havg
+    (by simpa [h02, h03, h04, h05] using evalLocalQk_q1_integral (u c))
+  rw [h02, h03, h04, h05] at hint
+  rw [hint, one_div, inv_mul_cancel_left₀ (mul_ne_zero hhx.ne' hhy.ne')]
+
+/-- 2D periodic generalized TVB minmod limiter `tvbLimiter2D` projected onto modal
+$\mathcal{Q}^1$ coefficients `QkCellCoeff 1 1`. -/
+noncomputable def applyTVBLimiter2DPeriodicQ1 {Nx Ny : ℕ}
+    (M θ hTvb hx hy : ℝ) (u : ZMod Nx × ZMod Ny → QkCellCoeff 1 1)
+    (c : ZMod Nx × ZMod Ny) : QkCellCoeff 1 1 :=
+  projectLocalToQk hx hy
+    (tvbLimiter2D M θ hTvb 0 0 hx hy
+      (u c (0, 0)) (u (c.1 - 1, c.2) (0, 0)) (u (c.1 + 1, c.2) (0, 0))
+      (u (c.1, c.2 - 1) (0, 0)) (u (c.1, c.2 + 1) (0, 0))
+      (fun ξ η ↦ evalLocalQk hx hy (u c) (ξ, η)))
+
+/-- Definitional unfolding of `applyTVBLimiter2DPeriodicQ1`. -/
+theorem applyTVBLimiter2DPeriodicQ1_def {Nx Ny : ℕ}
+    (M θ hTvb hx hy : ℝ) (u : ZMod Nx × ZMod Ny → QkCellCoeff 1 1)
+    (c : ZMod Nx × ZMod Ny) :
+    applyTVBLimiter2DPeriodicQ1 M θ hTvb hx hy u c =
+      projectLocalToQk hx hy
+        (tvbLimiter2D M θ hTvb 0 0 hx hy
+          (u c (0, 0)) (u (c.1 - 1, c.2) (0, 0)) (u (c.1 + 1, c.2) (0, 0))
+          (u (c.1, c.2 - 1) (0, 0)) (u (c.1, c.2 + 1) (0, 0))
+          (fun ξ η ↦ evalLocalQk hx hy (u c) (ξ, η))) := by
+  rfl
+
+/-- For any `0 < hx, 0 < hy`, `applyTVBLimiter2DPeriodicQ1` unconditionally preserves the cell
+average `(0, 0)` modal coefficient on $\mathcal{Q}^1$ polynomials. -/
+theorem applyTVBLimiter2DPeriodicQ1_conserves_mean {Nx Ny : ℕ}
+    (M θ hTvb : ℝ) {hx hy : ℝ} (hhx : 0 < hx) (hhy : 0 < hy)
+    (u : ZMod Nx × ZMod Ny → QkCellCoeff 1 1) (c : ZMod Nx × ZMod Ny) :
+    applyTVBLimiter2DPeriodicQ1 M θ hTvb hx hy u c (0, 0) = u c (0, 0) := by
+  rw [applyTVBLimiter2DPeriodicQ1, projectLocalToQk_mean hx hy]
+  have hfn : (fun ξ η ↦ evalLocalQk hx hy (u c) (ξ, η)) =
+      fun x y ↦ u c (0, 0) + u c (1, 0) * ((x - 0) / hx) + u c (0, 1) * ((y - 0) / hy) +
+        u c (1, 1) * ((x - 0) / hx) * ((y - 0) / hy) := funext fun x ↦ funext fun y ↦ by
+    rw [evalLocalQk_q1]; ring
+  rw [hfn]
+  have hint := tvbLimiter2D_q1_conserves_mean (M := M) (θ := θ) (hTvb := hTvb)
+    (x_c := 0) (y_c := 0) (uBar := u c (0, 0)) (uBarW := u (c.1 - 1, c.2) (0, 0))
+    (uBarE := u (c.1 + 1, c.2) (0, 0)) (uBarS := u (c.1, c.2 - 1) (0, 0))
+    (uBarN := u (c.1, c.2 + 1) (0, 0)) (α₁ := u c (1, 0)) (α₂ := u c (0, 1))
+    (α₁₂ := u c (1, 1)) hhx hhy
+  have hx_neg : (0 : ℝ) - hx / 2 = -hx / 2 := by ring
+  have hx_pos : (0 : ℝ) + hx / 2 = hx / 2 := by ring
+  have hy_neg : (0 : ℝ) - hy / 2 = -hy / 2 := by ring
+  have hy_pos : (0 : ℝ) + hy / 2 = hy / 2 := by ring
+  rw [hx_neg, hx_pos, hy_neg, hy_pos] at hint
+  rw [hint, one_div, inv_mul_cancel_left₀ (mul_ne_zero hhx.ne' hhy.ne')]
+
+/-- Non-conservation of the naive 2D TVB limiter on $\mathcal{Q}^2$ (Example 4.3,
+`main.tex:1069`): `tvbLimiter2D_q2_nonconservative_witness` shifted to `projectLocalToQk` (`k = 2`)
+alters the cell mean from `0` to `-1 / 12`. -/
+theorem applyQ2Limiter_nonconservative_example :
+    (projectLocalToQk (k₁ := 2) (k₂ := 2) 1 1
+      (fun _ y ↦ y ^ 2 - 1 / 12)) (0, 0) = 0 ∧
+      (projectLocalToQk (k₁ := 2) (k₂ := 2) 1 1
+        (tvbLimiter2D (1 / 10) (3 / 2) 1 0 0 1 1 0 0 0 0 0
+          (fun _ y ↦ y ^ 2 - 1 / 12))) (0, 0) = -1 / 12 := by
+  have hw := tvbLimiter2D_q2_nonconservative_witness
+  simp only [projectLocalToQk_mean 1 1, one_mul, div_one]
+  refine ⟨?_, ?_⟩
+  · simpa using hw.1
+  · simpa using hw.2
+
+end QkLimiterOperators
 
 end Papers.arxiv_2401_15941

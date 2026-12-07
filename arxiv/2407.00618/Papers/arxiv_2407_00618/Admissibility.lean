@@ -31,10 +31,12 @@ Formalization of Section 2 of Mabrouk and Ncib (`arXiv:2407.00618v1`):
   `IsSuperFlexibleSuper.isSuperLieAdmissibleSuper`,
   `IsSuperAssociativeSuper.isSuperFlexibleSuper`.
 - Examples 2.1–2.3: `coordGrading`, `decompositionCoordGrading`, `coordBilin`, `ex21Mul`,
-  `ex21RepairedMul`, `ex21Bracket_isSuperLieSuperalgebra`, `ex22Mul`, `ex23Bracket`.
+  `ex21Mul_isSuperLeftSymmetricSuper`, `ex21Mul_not_isSuperRightSymmetricSuper`,
+  `ex21Mul_not_isSuperFlexibleSuper`, `ex21Mul_isSuperLieAdmissibleSuper`, `ex21RepairedMul`,
+  `ex21Bracket_isSuperLieSuperalgebra`, `ex22Mul`, `ex23Bracket`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_00618
 
@@ -136,7 +138,7 @@ theorem IsSuperLieSuperalgebra.isRightSuperLeibnizSuper (h : IsSuperLieSuperalge
 
 /-- Remark 2.2 (even parity `γ = 0`): a Super-Lie superalgebra of parity `0` defines an even
 `LieSuperalgebra R ℳ`. -/
-@[instance_reducible] def IsSuperLieSuperalgebra.toLieSuperalgebra
+@[expose, instance_reducible] def IsSuperLieSuperalgebra.toLieSuperalgebra
     (h : IsSuperLieSuperalgebra ℳ 0 br) : LieSuperalgebra R ℳ where
   bracket := br
   bracket_mem_grading {i j x y} hx hy := by simpa [add_zero] using h.1 hx hy
@@ -261,7 +263,7 @@ private lemma isSuperLieAdmissibleSuper_of_jacobi (hmul : IsHomogeneousBilinearM
   ⟨hmul, isHomogeneousBilinearMap_superLieAdmissibleBracket hmul,
     fun {_ _} {_ _} hx hy ↦ superLieAdmissibleBracket_skew mul hx hy, hjac⟩
 
-/-- Theorem 2.1 (`\label{left-sym-to-Lie-super}`, left-symmetric case): every
+/-- Theorem 2.1 (left-symmetric case): every
 Super-left-symmetric superalgebra of parity `γ` is Super-Lie admissible. -/
 theorem IsSuperLeftSymmetricSuper.isSuperLieAdmissibleSuper
     (h : IsSuperLeftSymmetricSuper ℳ γ mul) : IsSuperLieAdmissibleSuper ℳ γ mul :=
@@ -269,7 +271,7 @@ theorem IsSuperLeftSymmetricSuper.isSuperLieAdmissibleSuper
     rw [superLieAdmissibleBracket_jacobi_eq_associators h.1 hx hy hz,
       h.2 z hx hy, h.2 x hy hz, h.2 y hz hx]; simp
 
-/-- Theorem 2.1 (`\label{left-sym-to-Lie-super}`, right-symmetric case): every
+/-- Theorem 2.1 (right-symmetric case): every
 Super-right-symmetric superalgebra of parity `γ` is Super-Lie admissible. -/
 theorem IsSuperRightSymmetricSuper.isSuperLieAdmissibleSuper
     (h : IsSuperRightSymmetricSuper ℳ γ mul) : IsSuperLieAdmissibleSuper ℳ γ mul :=
@@ -386,6 +388,7 @@ theorem pi_single_mem_coordGrading {R : Type*} [Semiring R] {n : ℕ} (p : Fin n
   rw [Pi.single_apply]; split_ifs with h <;> [exact absurd (congrArg p h) hb; rfl]
 
 /-- Coordinate-wise homogeneous projection onto `coordGrading R p i`. -/
+@[expose]
 def coordProj (R : Type*) [Semiring R] {n : ℕ} (p : Fin n → ZMod 2) (i : ZMod 2) :
     (Fin n → R) →ₗ[R] (Fin n → R) where
   toFun v a := if p a = i then v a else 0
@@ -431,6 +434,7 @@ noncomputable def decompositionCoordGrading (R : Type*) [Ring R] {n : ℕ} (p : 
           from Subtype.ext (coordProj_of_mem_same y.2), map_zero, zero_add])
 
 /-- Bilinear map on `Fin n → R` defined by structure constants `c : Fin n → Fin n → Fin n → R`. -/
+@[expose]
 def coordBilin (R : Type*) [CommRing R] {n : ℕ} (c : Fin n → Fin n → Fin n → R) :
     (Fin n → R) →ₗ[R] (Fin n → R) →ₗ[R] (Fin n → R) :=
   LinearMap.mk₂ R (fun u v k ↦ ∑ a : Fin n, ∑ b : Fin n, u a * v b * c a b k)
@@ -471,7 +475,8 @@ private lemma coord_hom_two {n : ℕ} {p : Fin n → ZMod 2} {a₁ b₁ k₁ a�
 
 /-- Parity assignment `p = ![0, 1]` on `Fin 2 → R` for Example 2.1 (`e₁` even, `e₂` odd). -/
 def ex21Parity : Fin 2 → ZMod 2 := ![0, 1]
-noncomputable instance instDecompositionEx21 (R : Type*) [Ring R] :
+/-- Superspace direct-sum decomposition for `ex21Parity`. -/
+noncomputable scoped instance instDecompositionEx21 (R : Type*) [Ring R] :
     DirectSum.Decomposition (coordGrading R ex21Parity) := decompositionCoordGrading R ex21Parity
 
 /-- Product `μ(e₁, e₂) = -μ(e₂, e₁) = e₁`, `μ(e₂, e₂) = e₂`, `μ(e₁, e₁) = 0` from Example 2.1. -/
@@ -502,6 +507,61 @@ theorem ex21Mul_not_isSuperAssociativeSuper (R : Type*) [CommRing R] (h2 : (2 : 
   have hass0 := sub_eq_zero.mpr (hass (Pi.single 1 1) (Pi.single 1 1) (Pi.single 0 1))
   rw [← LinearMap.mulAssociator_apply, ex21Mul_associator_e2_e2_e1] at hass0
   have h0 := congrFun hass0 0; simp [h2] at h0
+
+/-- Example 2.1 (`ex21Mul R`) is a Super-left-symmetric superalgebra of parity `1`. -/
+theorem ex21Mul_isSuperLeftSymmetricSuper (R : Type*) [CommRing R] :
+    IsSuperLeftSymmetricSuper (coordGrading R ex21Parity) 1 (ex21Mul R) := by
+  refine ⟨ex21Mul_isHomogeneousBilinearMap R, fun {i j} {x y} z hx hy ↦ ?_⟩
+  have hk11 : koszulSign (1 + 1 : ZMod 2) (1 + 1) = 1 := by decide
+  have hk12 : koszulSign (1 : ZMod 2) (1 + 1) = 1 := by decide
+  have hk21 : koszulSign (1 + 1 : ZMod 2) 1 = 1 := by decide
+  rcases eq_zero_or_eq_one i with rfl | rfl <;> rcases eq_zero_or_eq_one j with rfl | rfl
+  · have hx1 := hx 1 (by decide : ex21Parity 1 ≠ 0)
+    have hy1 := hy 1 (by decide : ex21Parity 1 ≠ 0)
+    ext k; fin_cases k <;> simp [LinearMap.mulAssociator_apply, ex21Mul, Fin.sum_univ_two,
+      shiftedKoszulSign_def, hx1, hy1]
+  · have hx1 := hx 1 (by decide : ex21Parity 1 ≠ 0)
+    have hy0 := hy 0 (by decide : ex21Parity 0 ≠ 1)
+    ext k; (fin_cases k <;> simp [LinearMap.mulAssociator_apply, ex21Mul, Fin.sum_univ_two,
+      shiftedKoszulSign_def, hx1, hy0, hk12]); ring
+  · have hx0 := hx 0 (by decide : ex21Parity 0 ≠ 1)
+    have hy1 := hy 1 (by decide : ex21Parity 1 ≠ 0)
+    ext k; (fin_cases k <;> simp [LinearMap.mulAssociator_apply, ex21Mul, Fin.sum_univ_two,
+      shiftedKoszulSign_def, hx0, hy1, hk21]); ring
+  · have hx0 := hx 0 (by decide : ex21Parity 0 ≠ 1)
+    have hy0 := hy 0 (by decide : ex21Parity 0 ≠ 1)
+    ext k; fin_cases k <;> simp [LinearMap.mulAssociator_apply, ex21Mul, Fin.sum_univ_two,
+      shiftedKoszulSign_def, hx0, hy0, hk11] <;> ring
+
+/-- Example 2.1 fails Super-right-symmetry whenever `(2 : R) ≠ 0`
+(`ass_μ(e₂, e₂, e₁) = -2 • e₁ ≠ 0 = ass_μ(e₂, e₁, e₂)`). -/
+theorem ex21Mul_not_isSuperRightSymmetricSuper (R : Type*) [CommRing R] (h2 : (2 : R) ≠ 0) :
+    ¬ IsSuperRightSymmetricSuper (coordGrading R ex21Parity) 1 (ex21Mul R) := by
+  intro ⟨_, hrs⟩
+  have h := hrs (Pi.single 1 1)
+    (pi_single_mem_coordGrading ex21Parity 1 (1 : R))
+    (pi_single_mem_coordGrading ex21Parity 0 (1 : R))
+  rw [ex21Mul_associator_e2_e2_e1] at h
+  have h0 := congrFun h 0
+  simp [LinearMap.mulAssociator_apply, ex21Mul, Fin.sum_univ_two, h2] at h0
+
+/-- Example 2.1 fails Super-flexibility whenever `(2 : R) ≠ 0`
+(`ass_μ(e₂, e₂, e₁) = -2 • e₁ ≠ 0 = ±ass_μ(e₁, e₂, e₂)`). -/
+theorem ex21Mul_not_isSuperFlexibleSuper (R : Type*) [CommRing R] (h2 : (2 : R) ≠ 0) :
+    ¬ IsSuperFlexibleSuper (coordGrading R ex21Parity) 1 (ex21Mul R) := by
+  intro ⟨_, hfl⟩
+  have h := hfl
+    (pi_single_mem_coordGrading ex21Parity 1 (1 : R))
+    (pi_single_mem_coordGrading ex21Parity 1 (1 : R))
+    (pi_single_mem_coordGrading ex21Parity 0 (1 : R))
+  rw [ex21Mul_associator_e2_e2_e1] at h
+  have h0 := congrFun h 0
+  simp [LinearMap.mulAssociator_apply, ex21Mul, Fin.sum_univ_two, h2] at h0
+
+/-- By Theorem 2.1 (left-symmetric case), `ex21Mul R` is Super-Lie admissible of parity `1`. -/
+theorem ex21Mul_isSuperLieAdmissibleSuper (R : Type*) [CommRing R] :
+    IsSuperLieAdmissibleSuper (coordGrading R ex21Parity) 1 (ex21Mul R) :=
+  (ex21Mul_isSuperLeftSymmetricSuper R).isSuperLieAdmissibleSuper
 
 /-- Repaired odd product `μ'(e₁, e₂) = e₁`, `μ'(e₂, e₂) = e₂`, and `0` on other basis pairs. -/
 def ex21RepairedMul (R : Type*) [CommRing R] : (Fin 2 → R) →ₗ[R] (Fin 2 → R) →ₗ[R] (Fin 2 → R) :=
@@ -582,7 +642,8 @@ theorem ex21RepairedMul_isSuperLieAdmissibleSuper (R : Type*) [CommRing R] :
 
 /-- Parity assignment `p = ![0, 0, 1]` on `Fin 3 → R` for Example 2.2 (`e₁, e₂` even, `e₃` odd). -/
 def ex22Parity : Fin 3 → ZMod 2 := ![0, 0, 1]
-noncomputable instance instDecompositionEx22 (R : Type*) [Ring R] :
+/-- Superspace direct-sum decomposition for `ex22Parity`. -/
+noncomputable scoped instance instDecompositionEx22 (R : Type*) [Ring R] :
     DirectSum.Decomposition (coordGrading R ex22Parity) := decompositionCoordGrading R ex22Parity
 
 /-- Odd bilinear product `μ(e₁, e₂) = -μ(e₂, e₁) = e₃` on `Fin 3 → R` from Example 2.2. -/
@@ -615,7 +676,8 @@ theorem ex22Mul_isSuperCommutativeSuper (R : Type*) [CommRing R] :
 
 /-- Parity assignment `p = ![0, 1, 1]` on `Fin 3 → R` for Example 2.3 (`e₁` even, `e₂, e₃` odd). -/
 def ex23Parity : Fin 3 → ZMod 2 := ![0, 1, 1]
-noncomputable instance instDecompositionEx23 (R : Type*) [Ring R] :
+/-- Superspace direct-sum decomposition for `ex23Parity`. -/
+noncomputable scoped instance instDecompositionEx23 (R : Type*) [Ring R] :
     DirectSum.Decomposition (coordGrading R ex23Parity) := decompositionCoordGrading R ex23Parity
 
 /-- Odd super-skewsymmetric bracket `[e₂, e₃] = -[e₃, e₂] = e₂` on `Fin 3 → R` from

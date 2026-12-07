@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ryu Sasaki, "Towards verifications of
-   Krylov complexity", arXiv:2403.06391 (v1), https://arxiv.org/abs/2403.06391v1, DOI:
+   Krylov complexity", arXiv:2403.06391 (v2), https://arxiv.org/abs/2403.06391v2, DOI:
    https://doi.org/10.1093/ptep/ptae073. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ import TauCeti.Analysis.Normed.Algebra.MatrixExponential
 # Krylov Moments, Lanczos Coefficients, and Krylov Complexity
 
 Formalizes the second half of `\label{sec:set}` of Ryu Sasaki, *Towards verifications of Krylov
-complexity* (`arXiv:2403.06391v1`): moments `\mu_m` (`\eqref{mu2mdef}`), explicit Lanczos
+complexity* (`arXiv:2403.06391v2`): moments `\mu_m` (`\eqref{mu2mdef}`), explicit Lanczos
 coefficient identities `\eqref{b123}` and scaling `\eqref{scaling}`, the
 scaling obstruction for the Hankel determinant formula, the tridiagonal
 Jacobi moment-to-Lanczos recursion, the Heisenberg operator expansion
@@ -48,7 +48,7 @@ Jacobi moment-to-Lanczos recursion, the Heisenberg operator expansion
 
 - `main.tex` `\label{sec:set}` (`main.tex:350-425`), equations
   `\eqref{mu2mdef}`--`\eqref{Heisensol}`
-  (`arXiv:2403.06391v1`).
+  (`arXiv:2403.06391v2`).
 
 ## Formalization Notes
 

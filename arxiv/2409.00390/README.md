@@ -1,13 +1,15 @@
-# Formalization of `arXiv:2409.00390v1`
+# Formalization of `arXiv:2409.00390v2`
 
-Lean 4 formalization under standard Lean axioms of Elisabete Barreiro, Saïd Benayadi, and Carla Rizzo, *"Bialgebra theory for nearly associative algebras and LR-algebras: Equivalence, characterization, and LR-Yang-Baxter equation"* (`arXiv:2409.00390v1`), covering Sections 2–7 of `main.tex` (with verified counterexamples and repaired forms for printed source discrepancies, plus a standard-Lean-axioms disproof of the Example 7.13 `LRYBE` claim; see `## Formalization Notes`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization under standard Lean axioms of Elisabete Barreiro, Saïd Benayadi, and Carla Rizzo, *"Bialgebra theory for nearly associative algebras and LR-algebras: Equivalence, characterization, and LR-Yang-Baxter equation"* (`arXiv:2409.00390v2`), covering Sections 2–7 of `main.tex` (with verified counterexamples and repaired forms for printed source discrepancies, plus a standard-Lean-axioms disproof of the Example 7.13 `LRYBE` claim; see `## Formalization Notes`).
 
 ## Source & Attribution
 
 - **Title**: *Bialgebra theory for nearly associative algebras and LR-algebras: Equivalence, characterization, and LR-Yang-Baxter equation*
 - **Author(s)**: Elisabete Barreiro, Saïd Benayadi, Carla Rizzo
 - **Copyright**: Copyright © 2025 Elisabete Barreiro, Saïd Benayadi, Carla Rizzo (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2409.00390 (`arXiv:2409.00390v1`); DOI: https://doi.org/10.1016/j.laa.2025.02.017; Linear Algebra and its Applications 711 (2025), 84–125
+- **Source**: https://arxiv.org/abs/2409.00390 (`arXiv:2409.00390v2`); DOI: https://doi.org/10.1016/j.laa.2025.02.017; Linear Algebra and its Applications 711 (2025), 84–125
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -16,7 +18,7 @@ Lean 4 formalization under standard Lean axioms of Elisabete Barreiro, Saïd Ben
 
 All definitions, lemmas, propositions, theorems, corollaries, concrete examples, and source-discrepancy counterexamples in `Papers.arxiv_2409_00390` and its supporting `PaperLib` modules are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external axiom assumptions.
 
-Where `main.tex` (`arXiv:2409.00390v1`) contains typographical discrepancies or omitted hypotheses, both compiling counterexamples on genuine finite-dimensional carriers and proofs of the repaired statements are formalized:
+Where `main.tex` (`arXiv:2409.00390v2`) contains typographical discrepancies or omitted hypotheses, both compiling counterexamples on genuine finite-dimensional carriers and proofs of the repaired statements are formalized:
 
 1. **Definition 2.5(3) (`main.tex`, line 432) — Typo in the Lie–Poisson–Jordan derivation law**:
    - **Printed statement**: Prints $[x, y \bullet z] = [x, y] \bullet z + y \bullet [x, y]$ for all $x, y, z \in A$, repeating $y$ in the final factor instead of $z$. Even on the $3$-dimensional associative (hence nearly associative and flexible) algebra of $2 \times 2$ upper-triangular matrices over $\mathbb{Q}$, the printed equation fails, whereas the derivation law $[x, y \bullet z] = [x, y] \bullet z + y \bullet [x, z]$ holds.

@@ -13,7 +13,7 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Dror Chawin, Ishay Haviv,
-"Nearly Orthogonal Sets over Finite Fields", arXiv:2402.08274 (v1),
+"Nearly Orthogonal Sets over Finite Fields", arXiv:2402.08274 (v2),
 https://arxiv.org/abs/2402.08274. Original paper copyright (c) 2024 the author(s),
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -40,7 +40,7 @@ import Mathlib.Tactic.Ring
 # Orthogonal Representations of Graphs, Clique Covers, and Biclique-Free Graphs
 
 This module formalizes Section 4.4 (*Orthogonal Representations*) of
-Dror Chawin and Ishay Haviv, *Nearly Orthogonal Sets over Finite Fields* (`arXiv:2402.08274v1`)
+Dror Chawin and Ishay Haviv, *Nearly Orthogonal Sets over Finite Fields* (`arXiv:2402.08274v2`)
 under standard Lean axioms:
 
 1. **Orthogonal representations and minimum orthogonal dimension $\xi_{\mathbb{F}}(G)$**:

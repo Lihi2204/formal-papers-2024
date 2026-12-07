@@ -22,9 +22,10 @@ sources:
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2024
-    url: "https://arxiv.org/abs/2410.04998v2"
+    url: "https://arxiv.org/abs/2410.04998v1"
     source_category: "arxiv"
-    arxiv: "2410.04998v2"
+    arxiv: "2410.04998"
+    arxiv_version: "v1"
     submitted_date: "2024-11-26"
     doi: "10.1088/1361-6420/ad92a1"
     venue: "Inverse Problems"

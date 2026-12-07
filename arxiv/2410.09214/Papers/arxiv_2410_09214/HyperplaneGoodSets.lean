@@ -18,24 +18,22 @@ import Mathlib.Order.Filter.AtTopBot.CountablyGenerated
 /-!
 # Good Coordinate Hyperplanes, Collar Slice Bounds, and Adapted Open Cubes
 
-This module formalizes Definitions 7.8–7.9 (`\label{defn:good_hyperplanes}`) and the first part
-of Lemma 7.10 (`\label{eq:cube_eta_bound}`, `\label{eq:corner_small}`, `\label{eq:cube_eta_unique}`)
+This module formalizes Definitions 7.8–7.9 and the first part
+of Lemma 7.10
 of Gui-Qiang G. Chen, Christopher Irving, and Monica Torres, *Extended Divergence-Measure Fields,
 the Gauss-Green Formula and Cauchy Fluxes* (`arXiv:2410.09214v1`), under standard Lean axioms.
 
 ## Main declarations & source correspondence
 
-- **Good coordinate hyperplanes and collar slice bounds** (Definitions 7.8–7.9,
-  `\label{defn:good_hyperplanes}`, lines 2910–2957):
+- **Good coordinate hyperplanes and collar slice bounds** (Definitions 7.8–7.9, lines 2910–2957):
   `badHyperplaneSetMu`, `volume_badHyperplaneSetMu`, `hyperplaneCollarLimit`,
   `tendstoWeakStarOn_coordHalfSpacePos_of_notMem`, `tendstoWeakStarOn_coordHalfSpaceNeg_of_notMem`,
   `variation_extendedCauchyFluxMeasure_coordHalfSpacePos_le`,
   `variation_extendedCauchyFluxMeasure_coordHalfSpaceNeg_le`,
   `lintegral_hyperplaneCollarLimit_le`, `integrable_hyperplaneCollarLimit_toReal`,
   `badHyperplaneSetSigma`, `countable_badHyperplaneSetSigma`, `volume_badHyperplaneSetSigma`.
-- **Strong adaptedness and two-sided collar weak-* limits on good cubes** (Lemma 7.10,
-  `\label{eq:cube_eta_bound}`, `\label{eq:corner_small}`, `\label{eq:cube_eta_unique}`,
-  lines 2959–3043):
+- **Strong adaptedness and two-sided collar weak-* limits on good cubes** (Lemma 7.10, lines
+2959–3043):
   `HasNullCubeTwoSkeleton`, `cubeCollarLimit`, `cubeCollarLimit_cubeTwoSkeleton`,
   `cubeCollarLimit_restrict_coordHyperplane_lower`,
   `cubeCollarLimit_restrict_coordHyperplane_upper`, `openCube_mem_strongAdaptedOpenClass`,
@@ -464,7 +462,7 @@ section GoodCubeCollarLimits
 
 variable {n : ℕ}
 
-/-- Condition `\eqref{eq:corner_small}` ($\mu_{H_{i,+}^{a_i}}^{n-1}(\partial^2 Q) =
+/-- Condition Eq. (7.54) ($\mu_{H_{i,+}^{a_i}}^{n-1}(\partial^2 Q) =
 \mu_{H_{i,-}^{b_i}}^{n-1}(\partial^2 Q) = 0$ for all $i$) ensuring that face collar limits place
 zero mass on the cube $2$-skeleton `cubeTwoSkeleton a b`. -/
 def HasNullCubeTwoSkeleton (Ω : Set (Euc (Fin n))) (μ : Measure (Euc (Fin n)))
@@ -582,7 +580,7 @@ private lemma cubeCollarLimit_restrict_coordHyperplane_side {Ω : Set (Euc (Fin 
       measure_mono_null (hsub_skel (b j) (Or.inr rfl)) (hskel j).2, add_zero]
   · intro hi; exact False.elim (hi (Finset.mem_univ i))
 
-/-- Lower-face restriction identity (`\eqref{eq:cube_eta_bound}`, line 2977):
+/-- Lower-face restriction identity (Eqs. (7.56)–(7.57), line 2977):
 $\mu_Q^{n-1} \mathbin{\llcorner} (\partial H_{i,+}^{a_i} \cap \partial Q) =
 \mu_{H_{i,+}^{a_i}}^{n-1} \mathbin{\llcorner} (\partial H_{i,+}^{a_i} \cap \partial Q)$. -/
 theorem cubeCollarLimit_restrict_coordHyperplane_lower {Ω : Set (Euc (Fin n))}
@@ -593,7 +591,7 @@ theorem cubeCollarLimit_restrict_coordHyperplane_lower {Ω : Set (Euc (Fin n))}
         (coordHyperplane i (a i) ∩ frontier (openCube a b)) :=
   cubeCollarLimit_restrict_coordHyperplane_side hab hskel i false
 
-/-- Upper-face restriction identity (`\eqref{eq:cube_eta_bound}`, line 2979):
+/-- Upper-face restriction identity (Eqs. (7.56)–(7.57), line 2979):
 $\mu_Q^{n-1} \mathbin{\llcorner} (\partial H_{i,-}^{b_i} \cap \partial Q) =
 \mu_{H_{i,-}^{b_i}}^{n-1} \mathbin{\llcorner} (\partial H_{i,-}^{b_i} \cap \partial Q)$. -/
 theorem cubeCollarLimit_restrict_coordHyperplane_upper {Ω : Set (Euc (Fin n))}
@@ -1031,7 +1029,7 @@ theorem isCollarWeakStarLimit_compl_closure_openCube_eq {Ω : Set (Euc (Fin n))}
     ((hν_nhds p).comp_tendsto heps_nhds)
 
 /-- **Interior collar weak-* convergence on a good cube** (Lemma 7.10,
-`\eqref{eq:cube_eta_unique}`). -/
+Eq. (7.55)). -/
 theorem tendstoWeakStarOn_openCube {Ω : Set (Euc (Fin n))} (hΩ : IsOpen Ω)
     {μ : Measure (Euc (Fin n))} [IsFiniteMeasure μ] {a b : Fin n → ℝ}
     (hab : ∀ i : Fin n, a i < b i) (hQΩ : IsCompactlyContained (openCube a b) Ω)
@@ -1047,7 +1045,7 @@ theorem tendstoWeakStarOn_openCube {Ω : Set (Euc (Fin n))} (hΩ : IsOpen Ω)
     fun _ hν ↦ isCollarWeakStarLimit_openCube_eq hΩ hab hQΩ hgood hskel hν
 
 /-- **Exterior collar weak-* convergence on a good cube** (Lemma 7.10,
-`\eqref{eq:cube_eta_unique}`): `(closure (openCube a b))ᶜ \ closure (parallelSet ... ε)` has
+Eq. (7.55)): `(closure (openCube a b))ᶜ \ closure (parallelSet... ε)` has
 the same weak-* limit `cubeCollarLimit Ω μ a b` as the interior collar of `openCube a b`. -/
 theorem tendstoWeakStarOn_compl_closure_openCube {Ω : Set (Euc (Fin n))} (hΩ : IsOpen Ω)
     {μ : Measure (Euc (Fin n))} [IsFiniteMeasure μ] {a b : Fin n → ℝ}
@@ -1062,8 +1060,8 @@ theorem tendstoWeakStarOn_compl_closure_openCube {Ω : Set (Euc (Fin n))} (hΩ :
     (compl_closure_openCube_mem_globalStrongAdaptedOpenClass hΩ hab hQΩ hgood)
     fun _ hν ↦ isCollarWeakStarLimit_compl_closure_openCube_eq hΩ hab hQΩ hgood hskel hν
 
-/-- **Unique two-sided collar weak-* limit measure on a good cube** (Lemma 7.10,
-`\label{eq:cube_eta_bound}`, `\label{eq:cube_eta_unique}`). -/
+/-- **Unique two-sided collar weak-* limit measure on a good cube** (Lemma 7.10
+). -/
 theorem existsUnique_cubeCollarLimit {Ω : Set (Euc (Fin n))} (hΩ : IsOpen Ω)
     {μ : Measure (Euc (Fin n))} [IsFiniteMeasure μ] {a b : Fin n → ℝ}
     (hab : ∀ i : Fin n, a i < b i) (hQΩ : IsCompactlyContained (openCube a b) Ω)

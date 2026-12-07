@@ -62,11 +62,11 @@ Anchored to `arXiv:2407.17519v2` (`cas-sc-template.tex`, Section 3.2, lines 548�
   `integral_stochUMPL_init_le_norm_add_sigma` (amended step-size bounds).
 
 For mathematical notes on the $(k + 1)$-iterate indexing and two-step oracle noise adjustments
-in Algorithm 2 and Lemma 4, see `Papers/arxiv_2407_17519/README.md` (`## Formalization Notes`,
+in Algorithm 2 and Lemma 4, see `README.md` (`## Formalization Notes`,
 Section 3).
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset MeasureTheory ProbabilityTheory Set
 open scoped InnerProductSpace Topology
@@ -80,7 +80,8 @@ section RecurrenceAndInvariants
 variable {n : ℕ} {Ξ : Type*}
 
 /-- Initial step-size scale $L_0 = \|g(z_0, \xi_{z_0})\|$ sampled at $z_0$. -/
-noncomputable def stochUMPInitL (gStoch : EuclideanSpace ℝ (Fin n) → Ξ → EuclideanSpace ℝ (Fin n))
+@[expose] noncomputable def stochUMPInitL
+    (gStoch : EuclideanSpace ℝ (Fin n) → Ξ → EuclideanSpace ℝ (Fin n))
     (z₀ : EuclideanSpace ℝ (Fin n)) (ξ₀ : Ξ) : ℝ := ‖gStoch z₀ ξ₀‖
 
 /-- Definitional unfolding of `stochUMPInitL`. -/
@@ -99,7 +100,7 @@ variable (Q : Set (EuclideanSpace ℝ (Fin n)))
   (D : ℝ) (z₀ : EuclideanSpace ℝ (Fin n)) (L₀ : ℝ) (ξZ ξW : ℕ → Ξ)
 
 /-- Sample-path state recurrence `(z_k, L_k)` of the stochastic Universal Mirror Proximal method. -/
-noncomputable def stochUMPIter : ℕ → EuclideanSpace ℝ (Fin n) × ℝ
+@[expose] noncomputable def stochUMPIter : ℕ → EuclideanSpace ℝ (Fin n) × ℝ
   | 0 => (z₀, L₀)
   | k + 1 =>
     let p := stochUMPIter k
@@ -120,7 +121,7 @@ theorem stochUMPIter_succ (k : ℕ) :
       (zNext, umpNextL D p.2 (gStoch w (ξW k)) w p.1 zNext) := rfl
 
 /-- Proximal center sequence `z_k` of the stochastic Universal Mirror Proximal method. -/
-noncomputable def stochUMPZ (k : ℕ) : EuclideanSpace ℝ (Fin n) :=
+@[expose] noncomputable def stochUMPZ (k : ℕ) : EuclideanSpace ℝ (Fin n) :=
   (stochUMPIter Q gStoch D z₀ L₀ ξZ ξW k).1
 
 /-- Definitional unfolding of `stochUMPZ`. -/
@@ -132,7 +133,7 @@ theorem stochUMPZ_def (k : ℕ) :
 theorem stochUMPZ_zero : stochUMPZ Q gStoch D z₀ L₀ ξZ ξW 0 = z₀ := rfl
 
 /-- Adaptive regularization parameter sequence `L_k` of the stochastic UMP method. -/
-noncomputable def stochUMPL (k : ℕ) : ℝ := (stochUMPIter Q gStoch D z₀ L₀ ξZ ξW k).2
+@[expose] noncomputable def stochUMPL (k : ℕ) : ℝ := (stochUMPIter Q gStoch D z₀ L₀ ξZ ξW k).2
 
 /-- Definitional unfolding of `stochUMPL`. -/
 theorem stochUMPL_def (k : ℕ) :
@@ -143,7 +144,7 @@ theorem stochUMPL_def (k : ℕ) :
 theorem stochUMPL_zero : stochUMPL Q gStoch D z₀ L₀ ξZ ξW 0 = L₀ := rfl
 
 /-- Extragradient intermediate sequence `w_k = proxMin Q (gStoch z_k (ξZ k)) z_k L_k`. -/
-noncomputable def stochUMPW (k : ℕ) : EuclideanSpace ℝ (Fin n) :=
+@[expose] noncomputable def stochUMPW (k : ℕ) : EuclideanSpace ℝ (Fin n) :=
   proxMin Q (gStoch (stochUMPZ Q gStoch D z₀ L₀ ξZ ξW k) (ξZ k))
     (stochUMPZ Q gStoch D z₀ L₀ ξZ ξW k) (stochUMPL Q gStoch D z₀ L₀ ξZ ξW k)
 
@@ -174,7 +175,7 @@ theorem stochUMPL_succ (k : ℕ) :
         (stochUMPZ Q gStoch D z₀ L₀ ξZ ξW (k + 1)) := rfl
 
 /-- Ergodic `(k + 1)`-iterate average $\widehat{w}_k = \frac{1}{k + 1}\sum_{i=0}^k w_i$. -/
-noncomputable def stochUMPAvg (k : ℕ) : EuclideanSpace ℝ (Fin n) :=
+@[expose] noncomputable def stochUMPAvg (k : ℕ) : EuclideanSpace ℝ (Fin n) :=
   ((k + 1 : ℝ)⁻¹) • ∑ i ∈ Finset.range (k + 1), stochUMPW Q gStoch D z₀ L₀ ξZ ξW i
 
 /-- Definitional unfolding of `stochUMPAvg`. -/
@@ -244,7 +245,7 @@ section MeasurabilityAndIndependence
 
 /-- Finite-history state map computing `(z_k, L_k)` from `(L₀, (ξZ_0, ξW_0), ...,
 (ξZ_{k-1}, ξW_{k-1}))`. -/
-noncomputable def stochUMPHistIter {n : ℕ} {Ξ : Type*}
+@[expose] noncomputable def stochUMPHistIter {n : ℕ} {Ξ : Type*}
     (Q : Set (EuclideanSpace ℝ (Fin n)))
     (gStoch : EuclideanSpace ℝ (Fin n) → Ξ → EuclideanSpace ℝ (Fin n))
     (D : ℝ) (z₀ : EuclideanSpace ℝ (Fin n)) :
@@ -258,7 +259,7 @@ noncomputable def stochUMPHistIter {n : ℕ} {Ξ : Type*}
     (zNext, umpNextL D p.2 (gStoch w xi.2) w p.1 zNext)
 
 /-- Finite-history intermediate-point map computing `w_k` from history and `ξZ_k`. -/
-noncomputable def stochUMPHistW {n : ℕ} {Ξ : Type*}
+@[expose] noncomputable def stochUMPHistW {n : ℕ} {Ξ : Type*}
     (Q : Set (EuclideanSpace ℝ (Fin n)))
     (gStoch : EuclideanSpace ℝ (Fin n) → Ξ → EuclideanSpace ℝ (Fin n))
     (D : ℝ) (z₀ : EuclideanSpace ℝ (Fin n)) (k : ℕ)
@@ -330,7 +331,7 @@ theorem measurable_stochUMPHistW {n : ℕ} {Ξ : Type*} [MeasurableSpace Ξ]
 
 /-- Interleaved noise stream packing `(ξ₀, (ξZ 0, ξW 0), (ξZ 1, ξW 1), ...)` into a single
 `ℕ`-indexed sequence of random variables. -/
-def stochUMPStream {Ω Ξ : Type*} (ξ₀ : Ω → Ξ) (ξZ ξW : ℕ → Ω → Ξ) : ℕ → Ω → Ξ
+@[expose] def stochUMPStream {Ω Ξ : Type*} (ξ₀ : Ω → Ξ) (ξZ ξW : ℕ → Ω → Ξ) : ℕ → Ω → Ξ
   | 0 => ξ₀
   | m + 1 => if m % 2 = 0 then ξZ (m / 2) else ξW (m / 2)
 
@@ -369,8 +370,8 @@ theorem stochUMPStream_eq_self {Ω Ξ : Type*} (ξ : ℕ → Ω → Ξ) :
 
 /-- Extracts `(initFn r_0, ((r_1, r_2), ..., (r_{2k-1}, r_{2k})))` from a finite prefix
 `r : Finset.range N → Ξ` whenever `2 * k + 1 ≤ N`. -/
-noncomputable def stochUMPRangeHist {Ξ : Type*} (initFn : Ξ → ℝ) (k N : ℕ) (hk : 2 * k + 1 ≤ N)
-    (r : Finset.range N → Ξ) : ℝ × (Fin k → Ξ × Ξ) :=
+@[expose] noncomputable def stochUMPRangeHist {Ξ : Type*} (initFn : Ξ → ℝ) (k N : ℕ)
+    (hk : 2 * k + 1 ≤ N) (r : Finset.range N → Ξ) : ℝ × (Fin k → Ξ × Ξ) :=
   (initFn (r ⟨0, Finset.mem_range.mpr (by omega)⟩),
     fun j : Fin k ↦
       (r ⟨2 * j.1 + 1, Finset.mem_range.mpr (by omega)⟩,

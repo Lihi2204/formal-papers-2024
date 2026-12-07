@@ -1,5 +1,7 @@
 # Analysis of the Particle Relaxation Method for Generating Uniform Particle Distributions in Smoothed Particle Hydrodynamics (`arXiv:2403.00623v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record mathematical statement discrepancies identified in `ex_article.tex` (`arXiv:2403.00623v1`) during formalization, together with constructive counterexamples verified in [`Papers/arxiv_2403_00623/Errata.lean`](Papers/arxiv_2403_00623/Errata.lean).

@@ -1,5 +1,7 @@
 # Modeling and Control of the Rodwheel (`arXiv:2401.08666v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Luc Jaulin, *Modeling and control of the rodwheel* (`arXiv:2401.08666v1`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2401_08666`.
 
 ## Formalization Notes

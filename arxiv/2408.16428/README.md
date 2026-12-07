@@ -1,14 +1,16 @@
-# Formalization of `arXiv:2408.16428v1` — *Collapsing Constructive and Intuitionistic Modal Logics*
+# Formalization of `arXiv:2408.16428v2` — *Collapsing Constructive and Intuitionistic Modal Logics*
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Complete, `sorry`-free Lean 4 formalization (under standard Lean axioms `propext`,
 `Classical.choice`, `Quot.sound`) of Leonardo Pacheco, *Collapsing Constructive and Intuitionistic
-Modal Logics* ([arXiv:2408.16428v1](https://arxiv.org/abs/2408.16428),
+Modal Logics* ([arXiv:2408.16428v2](https://arxiv.org/abs/2408.16428),
 `collapsing-c-and-i.tex`).
 
 ## Formalization Notes
 
 The notes below record statement and proof-detail discrepancies identified while formalizing
-Leonardo Pacheco, *Collapsing Constructive and Intuitionistic Modal Logics* (`arXiv:2408.16428v1`,
+Leonardo Pacheco, *Collapsing Constructive and Intuitionistic Modal Logics* (`arXiv:2408.16428v2`,
 `collapsing-c-and-i.tex`). Each item cites the exact compiled
 LaTeX location, provides a compiling Lean 4 counterexample on genuine models/frames satisfying all
 standing assumptions of the paper, and identifies the amended definition and theorems in
@@ -18,7 +20,7 @@ standing assumptions of the paper, and identifies the amended definition and the
 
 ### 1. $\Diamond$-Satisfaction Clause and Fallible-World Guard in Proposition 6
 
-- **Compiled source location (`arXiv:2408.16428v1`)**: `collapsing-c-and-i.tex`, Section 2,
+- **Compiled source location (`arXiv:2408.16428v2`)**: `collapsing-c-and-i.tex`, Section 2,
   line 187 (inductive definition of $M, w \models \Diamond\varphi$) and lines 233–236
   (Proposition 6 `\label{lem::classical-diamonds}`).
 - **Note**:
@@ -62,7 +64,7 @@ standing assumptions of the paper, and identifies the amended definition and the
 
 ### 2. Forward Confluence Formula in Prose vs. Figure 1
 
-- **Compiled source location (`arXiv:2408.16428v1`)**: `collapsing-c-and-i.tex`, Section 2,
+- **Compiled source location (`arXiv:2408.16428v2`)**: `collapsing-c-and-i.tex`, Section 2,
   line 194 (definition of forward confluence).
 - **Note**: Line 194 writes:
   > "The relation $R$ is forward confluent iff $w R v$ and $w \preceq w'$ implies there is $v'$ such that $v \preceq w' R v'$."
@@ -89,7 +91,7 @@ standing assumptions of the paper, and identifies the amended definition and the
 
 ### 3. Formalization Notes on Compiled Proof Details
 
-- **Compiled source locations (`arXiv:2408.16428v1`)**: `collapsing-c-and-i.tex`, Section 2,
+- **Compiled source locations (`arXiv:2408.16428v2`)**: `collapsing-c-and-i.tex`, Section 2,
   line 283 (proof of Proposition 9 `\label{prop::confluence-is-necessary-kb}`) and Section 3.2,
   line 520 (proof of Lemma 18 `\label{lem::verbose-proof-for-box}`).
 - **Note**:
@@ -125,7 +127,7 @@ standing assumptions of the paper, and identifies the amended definition and the
 
 - **Title**: *Collapsing Constructive and Intuitionistic Modal Logics*
 - **Author**: Leonardo Pacheco (Institute of Discrete Mathematics and Geometry, TU Wien)
-- **Source**: https://arxiv.org/abs/2408.16428 (`arXiv:2408.16428v1`, `arXiv math.LO`, publication
+- **Source**: https://arxiv.org/abs/2408.16428 (`arXiv:2408.16428v2`, `arXiv math.LO`, publication
   date `2024-08-29`)
 - **Copyright**: Copyright © 2024 Leonardo Pacheco (retained by the original author under CC BY 4.0).
 - **Source Paper License**: [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/) ([legal code](https://creativecommons.org/licenses/by/4.0/legalcode))
@@ -165,7 +167,7 @@ standing assumptions of the paper, and identifies the amended definition and the
 
 ## Section-to-Module Mapping
 
-| Source Location (`arXiv:2408.16428v1`) | Lean 4 Module | Key Contents (`namespace Arxiv240816428`) |
+| Source Location (`arXiv:2408.16428v2`) | Lean 4 Module | Key Contents (`namespace Arxiv240816428`) |
 |:--- |:--- |:--- |
 | Section 2 (Syntax, `intTautologies`, axiom schemas) & Section 4 (`4_□`..`D`) | `Papers.arxiv_2408_16428.Syntax` | `Arxiv240816428.BimodalFormula`, `Arxiv240816428.embedBimodal`, `intTautologies`, `boxPreimage`, `diaPreimage`, `kBoxAx`..`dAx`, `fourTransBoxAx`, `*Schema` |
 | Section 2 (Modal logics, `CK`-models, confluence) & Section 4 (Extensions, frame validity) | `Papers.arxiv_2408_16428.Defs` | `ModalLogic`, `ckLogic`..`is5Logic`, `mpClosure`, `CKFrame`, `CKModel`, `Satisfies`, `IsForwardConfluent`, `IsBackwardConfluent`, `CKValid`..`IKBValid`, `CKFrame.Validates` |

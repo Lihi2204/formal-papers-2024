@@ -43,7 +43,7 @@ its left-edge return map `origamiEdgeMap O α` on a finite connected origami
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_00078
 
@@ -55,6 +55,7 @@ section BridgeAndLeftContinuous
 variable {Sq : Type*}
 
 /-- Fractional residue in `(0, 1]` via ceiling: `fractIoc x = x - (⌈x⌉ - 1)`. -/
+@[expose]
 noncomputable def fractIoc (x : ℝ) : ℝ := x - ((⌈x⌉ - 1 : ℤ) : ℝ)
 
 lemma fractIoc_def (x : ℝ) : fractIoc x = x - ((⌈x⌉ - 1 : ℤ) : ℝ) := rfl
@@ -81,6 +82,7 @@ lemma fractIoc_eq_fract {x : ℝ} (hx : ∀ k : ℤ, x ≠ k) : fractIoc x = Int
   dsimp only [fractIoc, Int.fract]; rw [hc]; push_cast; ring
 
 /-- Left-continuous version of `origamiEdgeMap O α` on `Sq × (0, 1]`. -/
+@[expose]
 noncomputable def origamiEdgeMapLeft (O : Dynamics.Origami Sq) (α : ℝ) (p : Sq × ℝ) : Sq × ℝ :=
   (O.σa ((O.σb ^ (⌈p.2 + α⌉ - 1).toNat) p.1), fractIoc (p.2 + α))
 
@@ -89,6 +91,7 @@ lemma origamiEdgeMapLeft_def (O : Dynamics.Origami Sq) (α : ℝ) (p : Sq × ℝ
       (O.σa ((O.σb ^ (⌈p.2 + α⌉ - 1).toNat) p.1), fractIoc (p.2 + α)) := rfl
 
 /-- Left-continuous version of `origamiEdgeInv O α` on `Sq × (0, 1]`. -/
+@[expose]
 noncomputable def origamiEdgeInvLeft (O : Dynamics.Origami Sq) (α : ℝ) (p : Sq × ℝ) : Sq × ℝ :=
   ((O.σb ^ (-(⌈p.2 - α⌉ - 1)).toNat)⁻¹ (O.σa⁻¹ p.1), fractIoc (p.2 - α))
 
@@ -97,6 +100,7 @@ lemma origamiEdgeInvLeft_def (O : Dynamics.Origami Sq) (α : ℝ) (p : Sq × ℝ
       ((O.σb ^ (-(⌈p.2 - α⌉ - 1)).toNat)⁻¹ (O.σa⁻¹ p.1), fractIoc (p.2 - α)) := rfl
 
 /-- Circle lift of the right-continuous edge map `origamiEdgeMap O α` to `Sq × AddCircle 1`. -/
+@[expose]
 noncomputable def origamiEdgeMapCircle (O : Dynamics.Origami Sq) (α : ℝ)
     (p : Sq × AddCircle (1 : ℝ)) : Sq × AddCircle (1 : ℝ) :=
   (O.σa ((O.σb ^ ⌊(AddCircle.equivIco (1 : ℝ) 0 p.2 : ℝ) + α⌋.toNat) p.1),
@@ -109,6 +113,7 @@ lemma origamiEdgeMapCircle_def (O : Dynamics.Origami Sq) (α : ℝ)
         (↑α : AddCircle (1 : ℝ)) + p.2) := rfl
 
 /-- Circle lift of the left-continuous edge map `origamiEdgeMapLeft O α` to `Sq × AddCircle 1`. -/
+@[expose]
 noncomputable def origamiEdgeMapCircleLeft (O : Dynamics.Origami Sq) (α : ℝ)
     (p : Sq × AddCircle (1 : ℝ)) : Sq × AddCircle (1 : ℝ) :=
   (O.σa ((O.σb ^ (⌈(AddCircle.equivIoc (1 : ℝ) 0 p.2 : ℝ) + α⌉ - 1).toNat) p.1),
@@ -121,6 +126,7 @@ lemma origamiEdgeMapCircleLeft_def (O : Dynamics.Origami Sq) (α : ℝ)
         (↑α : AddCircle (1 : ℝ)) + p.2) := rfl
 
 /-- Circle lift of the right-continuous inverse edge map `origamiEdgeInv O α`. -/
+@[expose]
 noncomputable def origamiEdgeInvCircle (O : Dynamics.Origami Sq) (α : ℝ)
     (p : Sq × AddCircle (1 : ℝ)) : Sq × AddCircle (1 : ℝ) :=
   ((O.σb ^ (-⌊(AddCircle.equivIco (1 : ℝ) 0 p.2 : ℝ) - α⌋).toNat)⁻¹ (O.σa⁻¹ p.1),
@@ -133,6 +139,7 @@ lemma origamiEdgeInvCircle_def (O : Dynamics.Origami Sq) (α : ℝ)
         p.2 - (↑α : AddCircle (1 : ℝ))) := rfl
 
 /-- Circle lift of the left-continuous inverse edge map `origamiEdgeInvLeft O α`. -/
+@[expose]
 noncomputable def origamiEdgeInvCircleLeft (O : Dynamics.Origami Sq) (α : ℝ)
     (p : Sq × AddCircle (1 : ℝ)) : Sq × AddCircle (1 : ℝ) :=
   ((O.σb ^ (-(⌈(AddCircle.equivIoc (1 : ℝ) 0 p.2 : ℝ) - α⌉ - 1)).toNat)⁻¹ (O.σa⁻¹ p.1),
@@ -265,6 +272,7 @@ private lemma ae_eq_of_supp_compl {α β : Type*} [MeasurableSpace α] {μ : Mea
   ae_iff.mpr (measure_mono_null (fun x hx ↦ mt (h x) hx) hS)
 
 /-- Canonical measurable projection from `Sq × AddCircle 1` to `Sq × [0, 1) ⊆ Sq × ℝ`. -/
+@[expose]
 noncomputable def fromCircle (p : Sq × AddCircle (1 : ℝ)) : Sq × ℝ :=
   (p.1, (AddCircle.equivIco (1 : ℝ) 0 p.2 : ℝ))
 
@@ -272,6 +280,7 @@ lemma fromCircle_def (p : Sq × AddCircle (1 : ℝ)) :
     fromCircle p = (p.1, (AddCircle.equivIco (1 : ℝ) 0 p.2 : ℝ)) := rfl
 
 /-- Canonical quotient map from `Sq × ℝ` to `Sq × AddCircle 1`. -/
+@[expose]
 noncomputable def toCircle (p : Sq × ℝ) : Sq × AddCircle (1 : ℝ) :=
   (p.1, (p.2 : AddCircle (1 : ℝ)))
 
@@ -397,6 +406,7 @@ end CircleBridge
 section UniformMeasuresAndPreserving
 
 /-- Uniform probability measure on `Sq × [0, 1)` normalized by `(Fintype.card Sq)⁻¹`. -/
+@[expose]
 noncomputable def origamiEdgeMeasure (Sq : Type*) [Fintype Sq] [MeasurableSpace Sq] :
     Measure (Sq × ℝ) :=
   ((Fintype.card Sq : ℝ≥0∞)⁻¹) • (Measure.count.prod (volume.restrict (Ico (0 : ℝ) 1)))
@@ -406,6 +416,7 @@ lemma origamiEdgeMeasure_def (Sq : Type*) [Fintype Sq] [MeasurableSpace Sq] :
       ((Fintype.card Sq : ℝ≥0∞)⁻¹) • (Measure.count.prod (volume.restrict (Ico (0 : ℝ) 1))) := rfl
 
 /-- Uniform probability measure on `Sq × AddCircle 1` normalized by `(Fintype.card Sq)⁻¹`. -/
+@[expose]
 noncomputable def origamiEdgeCircleMeasure (Sq : Type*) [Fintype Sq] [MeasurableSpace Sq] :
     Measure (Sq × AddCircle (1 : ℝ)) :=
   ((Fintype.card Sq : ℝ≥0∞)⁻¹) • (Measure.count.prod AddCircle.haarAddCircle)
@@ -1037,6 +1048,7 @@ private lemma measurable_flowWithHoriz [MeasurableSpace Sq] [MeasurableSingleton
       (hx'.prodMk (measurable_fract.comp ((measurable_snd.comp ha).add (hx'.const_mul α)))))
 
 /-- Uniform probability measure on `Sq × [0, 1) × [0, 1)` normalized by `(Fintype.card Sq)⁻¹`. -/
+@[expose]
 noncomputable def origamiFlowMeasure (Sq : Type*) [Fintype Sq] [MeasurableSpace Sq] :
     Measure (Sq × ℝ × ℝ) :=
   ((Fintype.card Sq : ℝ≥0∞)⁻¹) •

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ha Pham, Florian Faucher, Damien Fournier,
    Hélène Barucq, Laurent Gizon, "Assembling algorithm for Green's tensors and absorbing
-   boundary conditions for Galbrun's equation in radial symmetry", arXiv:2401.17080 (v1),
+   boundary conditions for Galbrun's equation in radial symmetry", arXiv:2401.17080 (v2),
    https://arxiv.org/abs/2401.17080. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ non-vacuity of the absorbing boundary condition (ABC) Taylor error estimates on
 `canonicalSolarBackground`, and provides compiling genuine-carrier counterexamples for five
 printed formula discrepancies in `sections/3.forward.tex` of Ha Pham, Florian Faucher, Damien
 Fournier, Hélène Barucq, and Laurent Gizon, *Assembling algorithm for Green's tensors and
-absorbing boundary conditions for Galbrun's equation in radial symmetry* (`arXiv:2401.17080v1`),
+absorbing boundary conditions for Galbrun's equation in radial symmetry* (`arXiv:2401.17080v2`),
 under standard Lean axioms.
 
 ## Main declarations
@@ -63,7 +63,7 @@ under standard Lean axioms.
 ## Formalization Notes
 
 Documents and constructs genuine-carrier counterexamples for five typographical discrepancies in
-`sections/3.forward.tex` of `arXiv:2401.17080v1`:
+`sections/3.forward.tex` of `arXiv:2401.17080v2`:
 1. The $\ell = 0$ coefficient line prints $r^2 \hat{q}_3 = \dots$ instead of $\hat{q}_3 = \dots$.
 2. Equation `conjmodalODErhs` prints a minus sign on the right-hand side instead of a plus sign.
 3. Equation `eq:rbc-equivalent:origin-conj` omits the tilde on the left-hand side

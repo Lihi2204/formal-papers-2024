@@ -1,5 +1,7 @@
 # SLERP-TVDRK (STVDRK) Methods for Ordinary Differential Equations on Spheres
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *SLERP-TVDRK (STVDRK) Methods for Ordinary Differential Equations on
 Spheres* by Shingyu Leung, Wai Ming Chau, and Young Kyu Lee (`arXiv:2410.10420`,
 *Journal of Scientific Computing*, 2024).
@@ -9,7 +11,7 @@ Spheres* by Shingyu Leung, Wai Ming Chau, and Young Kyu Lee (`arXiv:2410.10420`,
 - **Title**: *SLERP-TVDRK (STVDRK) Methods for Ordinary Differential Equations on Spheres*
 - **Author(s)**: Shingyu Leung, Wai Ming Chau, Young Kyu Lee
 - **Copyright**: Copyright © 2024 Shingyu Leung, Wai Ming Chau, Young Kyu Lee (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.10420 (`arXiv:2410.10420`); DOI: https://doi.org/10.1007/s10915-024-02702-2; *Journal of Scientific Computing*
+- **Source**: https://arxiv.org/abs/2410.10420 (`arXiv:2410.10420v1`); DOI: https://doi.org/10.1007/s10915-024-02702-2; *Journal of Scientific Computing*
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Neelkamal Bhuyan, Debankur Mukherjee, Adam
-   Wierman, "Optimal Decentralized Smoothed Online Convex Optimization", arXiv:2411.08355 (v1),
+   Wierman, "Optimal Decentralized Smoothed Online Convex Optimization", arXiv:2411.08355 (v2),
    https://arxiv.org/abs/2411.08355. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ regularized online balanced descent (ROBD) hyperparameters, edge dissimilarity m
 and hindsight-optimal costs, and the instance-independent asymptotic competitive ratio from:
 
 * Neelkamal Bhuyan, Debankur Mukherjee, and Adam Wierman, *Optimal Decentralized Smoothed Online
-  Convex Optimization*, arXiv:2411.08355v1.
+  Convex Optimization*, arXiv:2411.08355v2.
 
 ## Main declarations
 
@@ -45,18 +45,16 @@ and hindsight-optimal costs, and the instance-independent asymptotic competitive
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2411.08355v1`):
+From `main.tex` (`arXiv:2411.08355v2`):
 
-* Section `\ref{sec:model_prelims}`, Definition (Dissimilarity Costs,
-  `\eqref{eqn: dissimilarity_cost_defn}`) and Remark (`main.tex:153-158`):
+* Section 2, Definition 2.1 (Dissimilarity Costs, Eq. (2.1)) and Remark 2.2 (`main.tex:153-158`):
   `IsDissimilarityMatrix`, `edgeDissimCost`, `IsDissimilarityMatrix.rank_eq`,
   `edgeDissimCost_pos_of_ne`.
-* Section `\ref{sec:model_prelims}` (`\eqref{eqn: cumulative_obj}`): `AgentSpace`, `EdgeSpace`,
+* Section 2 (Eq. (2.3)): `AgentSpace`, `EdgeSpace`,
   `prevAction`, `roundDissimCost`, `roundHittingPlusDissim`, `roundSwitchingCost`, `totalCost`,
   `optTotalCost`.
-* Section `\ref{sec:model_prelims}`, Definition (Asymptotic Competitive Ratio,
-  `\eqref{eqn: CR_defn}`): `HasAsymptoticCR`.
-* Algorithm `\ref{alg:ACORD}` and Theorem `\ref{main_thm:CR}`: `robdLambda`, `crStar`, `robdQ`,
+* Section 2, Definition 2.4 (Asymptotic Competitive Ratio, Eq. (2.4)): `HasAsymptoticCR`.
+* Algorithm 1 (ACORD) and Theorem 3.1: `robdLambda`, `crStar`, `robdQ`,
   `minMu`, `minRobdLambda`, `minMuPlusRobdLambda`, `maxMuPlusRobdLambda`.
 
 ## Formalization Notes

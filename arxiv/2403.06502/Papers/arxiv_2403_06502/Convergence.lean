@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kananart Kuwaranancharoen, Lei Xin, Shreyas
    Sundaram, "Scalable Distributed Optimization of Multi-Dimensional Functions Despite Byzantine
-   Adversaries", arXiv:2403.06502 (v1), https://arxiv.org/abs/2403.06502v1, DOI:
+   Adversaries", arXiv:2403.06502 (v2), https://arxiv.org/abs/2403.06502v2, DOI:
    https://doi.org/10.1109/TSIPN.2024.3379844. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -18,7 +18,7 @@ public import Papers.arxiv_2403_06502.GradientStep
 # Envelope Bounds, Finite-Time Convergence, and Main Convergence Theorems
 
 Formalizes the convergence-region proofs of Kuwaranancharoen, Xin, and Sundaram
-(`arXiv:2403.06502v1`) for `alg: DMM_filter` (`((2d + 1)F + 1)`-robustness) and `alg: D_filter`
+(`arXiv:2403.06502v2`) for `alg: DMM_filter` (`((2d + 1)F + 1)`-robustness) and `alg: D_filter`
 (`(2F + 1)`-robustness): bounding sequence `φ[k]` (`phiInit`, `phiBound`, `nuCoeff`,
 `lem: two bounds`), sequence contradiction (`not_exists_sq_update_seq`, `lem: update imp`),
 finite-time ball convergence (`prop: finite time`), asymptotic convergence (`dmm_convergence`,

@@ -24,8 +24,8 @@ import TauCeti.Probability.Distributions.Gaussian.Independence
 /-!
 # Gaussian Approximation and Sample Covariance Estimator of the InfoMat
 
-Formalization of Section 3.1 (`\label{sec:gaussian_approx}`, Lemma 1 `\label{lemma:gaussian_form}`,
-equations (9)–(10), and Algorithm 1 `\label{alg:infomat_est}`) and Appendix A.4 (`ISIT.tex:742-755`)
+Formalization of Section 3 (`ISIT.tex:290-339`, Lemma 1,
+equations (9)–(10), and Algorithm 1) and Appendix D (`ISIT.tex:742-755`)
 of Tsur and Permuter (`arXiv:2405.16463v1`):
 
 1. **Entropy decompositions of InfoMat entries (Lemma 1 Part 1, Eq. (9))**:
@@ -74,14 +74,14 @@ of Tsur and Permuter (`arXiv:2405.16463v1`):
 
 ## Source correspondence
 
-* `\label{lemma:gaussian_form}`, `\label{eq:cmi_entropies}` (`ISIT.tex:298-304` and Appendix A.4
+* Lemma 1 Part 1, Eq. (9) (`ISIT.tex:298-304` and Appendix D,
   `ISIT.tex:742-753` in `arXiv:2405.16463v1`): `condMutualInfoRVReal_infoMat_eq_shannonEntropy`,
   `gaussianCondMutualInfo_eq_diffEntropy_comb`, `gaussianInfoMatEntry_eq_diffEntropy_comb`.
-* `\label{eq:cmi_entropies_gaussian}` (`ISIT.tex:305-311` and `ISIT.tex:754-755` in
+* Lemma 1 Part 2, Eq. (10) (`ISIT.tex:305-311` and Appendix D, `ISIT.tex:754-755` in
   `arXiv:2405.16463v1`): `prefixCovSubmatrix`, `gaussianInfoMatEntry`, `gaussianInfoMat`,
   `gaussianInfoMatEntry_eq_gaussianCondMutualInfo`, `gaussianInfoMatEntry_nonneg`,
   `gaussianInfoMat_transpose`, `infoMat_eq_ofReal_gaussianInfoMat`.
-* `\label{alg:infomat_est}` (`ISIT.tex:313-339` in `arXiv:2405.16463v1`): `sampleJointCovMatrix`,
+* Algorithm 1 (`ISIT.tex:313-339` in `arXiv:2405.16463v1`): `sampleJointCovMatrix`,
   `blockPartitionX`, `blockPartitionY`, `gaussianInfoMatEstimator`,
   `gaussianInfoMatEstimatorFromSeq`, `gaussianInfoMatEstimator_nonneg`,
   `tendsto_gaussianInfoMatEstimator_ae`.
@@ -146,7 +146,7 @@ private lemma prefixSnocEquiv_apply_seqPrefix {Ω α : Type*} {m : ℕ}
     congr 1
     exact Fin.ext hki.symm
 
-/-- **Lemma 1 Part 1 (`\label{eq:cmi_entropies}`, discrete Shannon entropy decomposition)**:
+/-- **Lemma 1 Part 1 (Eq. (9), discrete Shannon entropy decomposition)**:
 on finite alphabets `α, β`, the `(i, j)` InfoMat entry decomposes into four joint Shannon
 entropies:
 `I(X_i; Y_j | X^{i-1}, Y^{j-1}) = H(X^i, Y^{j-1}) + H(X^{i-1}, Y^j) - H(X^{i-1}, Y^{j-1}) -
@@ -212,7 +212,7 @@ theorem condMutualInfoRVReal_infoMat_eq_shannonEntropy
   rw [condMutualInfoRVReal_eq_joint (hX i) (hY j) hW, h1, h2, h12]
   ring
 
-/-- **Lemma 1 Part 1 (`\label{eq:cmi_entropies}`, Gaussian differential entropy decomposition)**:
+/-- **Lemma 1 Part 1 (Eq. (9), Gaussian differential entropy decomposition)**:
 for any positive-definite joint covariance matrix `R` on `ιY ⊕ (ιX ⊕ ιZ)` and arbitrary marginal
 means, `gaussianCondMutualInfo R` equals the four-term differential entropy combination
 `(h(Y, X) - h(Y)) - (h(Y, X, Z) - h(Y, Z))`. -/
@@ -310,7 +310,7 @@ theorem gaussianInfoMat_apply {m dx dy : ℕ}
     (i j : Fin m) :
     gaussianInfoMat K i j = gaussianInfoMatEntry K i j := by rfl
 
-/-- **Lemma 1 Part 1 (`\label{eq:cmi_entropies}`, prefix differential entropy form)**:
+/-- **Lemma 1 Part 1 (Eq. (9), prefix differential entropy form)**:
 for positive-definite `K`, `gaussianInfoMatEntry K i j` equals the four-term centered multivariate
 Gaussian differential entropy combination
 `(h(X^i, Y^{j-1}) + h(X^{i-1}, Y^j)) - h(X^{i-1}, Y^{j-1}) - h(X^i, Y^j)`. -/
@@ -777,7 +777,7 @@ private lemma condMutualInfoRV_gaussian_blocks
   rw [ENNReal.ofReal_add hnonneg_B hnonneg_cmi] at hsum_eq
   exact (ENNReal.add_right_inj ENNReal.ofReal_ne_top).mp hsum_eq.symm
 
-/-- **Lemma 1 Part 2 (`\label{eq:cmi_entropies_gaussian}`, Gaussian InfoMat identity)**:
+/-- **Lemma 1 Part 2 (Eq. (10), Gaussian InfoMat identity)**:
 if the joint length-`m` process `(X^m, Y^m)` has centered multivariate Gaussian law
 `multivariateGaussian 0 K` with positive-definite covariance matrix `K`, then every entry of
 `infoMat X Y P` equals `ENNReal.ofReal (gaussianInfoMatEntry K i j)`. -/

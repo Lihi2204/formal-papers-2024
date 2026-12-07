@@ -10,7 +10,6 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2404_03917.Defs
 public import Papers.arxiv_2404_03917.FractionalDerivativeL2
 
 import Mathlib.Analysis.Real.Pi.Bounds
@@ -18,15 +17,16 @@ import Mathlib.MeasureTheory.Function.LpSpace.Indicator
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 import Mathlib.MeasureTheory.Measure.OpenPos
+import Papers.arxiv_2404_03917.Defs
 import Papers.arxiv_2404_03917.FractionalDerivativeLp
 import TauCeti.MeasureTheory.Function.Lp.Norm
 
 /-!
 # Formal Counterexamples to Source Discrepancies in `arXiv:2404.03917`
 
-Machine-checked counterexamples on canonical carriers demonstrating the two mathematical
+Machine-checked counterexamples on canonical carriers demonstrating the three mathematical
 discrepancies in Section 4 of K. Yu. Osipenko,
-*Recovery of differential operators from a noisy Fourier transform* (`arXiv:2404.03917`), under
+*Recovery of differential operators from a noisy Fourier transform* (`arXiv:2404.03917v1`), under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Printed admissibility condition Eq. (20) (`main.tex` lines 534 and 697)**:
@@ -48,6 +48,15 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
    line 568 bound on $\varepsilon$) and proves $\|\Lambda_{1/4}^{4/2} x_\varepsilon\|_{L^2}^2 > 1$,
    while `errata_theorem_3_printed_line_594_identity_false` refutes the printed algebraic
    equality on line 594.
+3. **Printed $\lambda_2$ formula in Corollary 4 (`main.tex` line 705)**:
+   Corollary 4 prints an extraneous factor of $|\alpha|$ in the numerator of $\lambda_2$
+   compared to the specialization of Theorem 3 at $\mu = 2\nu$.
+   `errata_corollary_4_printed_lambda2_ne` exhibits this discrepancy at $d = 2$,
+   $\alpha = (1/2, 0)$, $\nu = 1$, $\delta = 2\pi$, and
+   `errata_corollary_4_printed_lambda2_no_multiplier` proves that at $\xi = (1, 0)$, even with
+   the repaired symbol weight $\prod_{j=1}^d |\xi_j|^{2\alpha_j}$, **no** complex value
+   $z = a(\xi) \in \mathbb{C}$ satisfies the printed admissibility condition with the printed
+   $\lambda_2$.
 
 ## Main declarations
 
@@ -55,16 +64,22 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
   `Papers.arxiv_2404_03917.errata_theorem_3_printed_condition_counterexample`,
   `Papers.arxiv_2404_03917.printedFracDiffExtremalFourier`,
   `Papers.arxiv_2404_03917.errata_theorem_3_printed_xEps_fails_admissibility`,
-  `Papers.arxiv_2404_03917.errata_theorem_3_printed_line_594_identity_false`.
+  `Papers.arxiv_2404_03917.errata_theorem_3_printed_line_594_identity_false`,
+  `Papers.arxiv_2404_03917.printedCor4Lambda2`,
+  `Papers.arxiv_2404_03917.errata_corollary_4_printed_lambda2_ne`,
+  `Papers.arxiv_2404_03917.errata_corollary_4_printed_lambda2_no_multiplier`.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2404.03917`, Section 4, lines 534 and 697):
+- `main.tex` (`arXiv:2404.03917v1`, Section 4, lines 534 and 697):
   `errata_theorem_3_printed_condition_no_multiplier`,
   `errata_theorem_3_printed_condition_counterexample`.
-- `main.tex` (`arXiv:2404.03917`, Section 4, lines 580–604):
+- `main.tex` (`arXiv:2404.03917v1`, Section 4, lines 580–604):
   `printedFracDiffExtremalFourier`, `errata_theorem_3_printed_xEps_fails_admissibility`,
   `errata_theorem_3_printed_line_594_identity_false`.
+- `main.tex` (`arXiv:2404.03917v1`, Section 4, line 705):
+  `printedCor4Lambda2`, `errata_corollary_4_printed_lambda2_ne`,
+  `errata_corollary_4_printed_lambda2_no_multiplier`.
 -/
 
 public section
@@ -74,7 +89,7 @@ open scoped ENNReal
 
 namespace Papers.arxiv_2404_03917
 
-/-! ### Erratum 1: Printed Weight $\psi_\theta^\eta(\xi)$ in `\eqref{aaa}` (`main.tex` 534, 697) -/
+/-! ### Discrepancy 1: Printed Weight $\psi_\theta^\eta(\xi)$ in Eq. (20) (`main.tex` 534, 697) -/
 
 section ErratumPrintedMultiplierCondition
 
@@ -101,11 +116,11 @@ private lemma one_div_add_le_complex_bracket {L1 L2 : ℝ} (hL1 : 0 < L1) (hL2 :
   rw [hrew]
   exact div_nonneg (by positivity) hprod.le
 
-/-- **Counterexample to `\eqref{aaa}` (`main.tex` lines 534 and 697)**: at $d = 2$,
+/-- **Counterexample to Eq. (20) (`main.tex` lines 534 and 697)**: at $d = 2$,
 $\alpha = (1, 1)$, $\mu = \theta = 2$, $\eta = 2$, $\nu = 3$, $\delta = 1$ (which satisfy all
 hypotheses $2\nu \ge \mu > 0$ and $0 < |\alpha| < \nu$), at $\xi = (1, 1)$ **every** complex
 number $z \in \mathbb{C}$ strictly violates the printed inequality ($> 1$). Hence the set of
-multipliers $a : \mathbb{R}^2 \to \mathbb{C}$ satisfying the printed `\eqref{aaa}` is empty. -/
+multipliers $a : \mathbb{R}^2 \to \mathbb{C}$ satisfying the printed Eq. (20) is empty. -/
 theorem errata_theorem_3_printed_condition_no_multiplier :
     let d := 2
     let α : Fin 2 → ℝ := ![1, 1]
@@ -197,7 +212,7 @@ theorem errata_theorem_3_printed_condition_counterexample :
 
 end ErratumPrintedMultiplierCondition
 
-/-! ### Erratum 2: Printed Extremal $x_\varepsilon$ in Theorem 3 (`main.tex` lines 580–604) -/
+/-! ### Discrepancy 2: Printed Extremal $x_\varepsilon$ in Theorem 3 (`main.tex` lines 580–604) -/
 
 section ErratumPrintedExtremalTestFunction
 
@@ -205,7 +220,7 @@ section ErratumPrintedExtremalTestFunction
 indicator of $B_\varepsilon = B(\widehat{\xi}_\varepsilon, \varepsilon)$ scaled by
 $\frac{\delta}{\sqrt{\mathrm{mes}\, B_\varepsilon}}
 (1 + d\varepsilon^\nu (\delta^2 / (2\pi)^d)^{\mu / (2\nu)})^{-1/2}$. -/
-noncomputable def printedFracDiffExtremalFourier (d : ℕ) (α : Fin d → ℝ)
+@[expose] noncomputable def printedFracDiffExtremalFourier (d : ℕ) (α : Fin d → ℝ)
     (μ ν δ ε : ℝ) : EuclideanSpace ℝ (Fin d) → ℂ :=
   let ξhat : EuclideanSpace ℝ (Fin d) := (WithLp.equiv 2 (Fin d → ℝ)).symm fun j ↦
     (absAlpha α) ^ (-1 / μ) * ((2 * Real.pi) ^ d / δ ^ 2) ^ (1 / (2 * ν)) * (α j) ^ (1 / μ) -
@@ -512,5 +527,115 @@ theorem errata_theorem_3_printed_line_594_identity_false :
   norm_num
 
 end ErratumPrintedExtremalTestFunction
+
+/-! ### Discrepancy 3: Printed $\lambda_2$ Formula in Corollary 4 (`main.tex` line 705) -/
+
+section ErratumPrintedCorollary4Lambda2
+
+/-- The printed Lagrange parameter $\lambda_2$ in Corollary 4 (`main.tex` line 705),
+which carries an extraneous factor of $|\alpha|$ compared to `lambda2FracDiff d α (2 * ν) ν δ`. -/
+@[expose] noncomputable def printedCor4Lambda2 (d : ℕ) (α : Fin d → ℝ) (ν δ : ℝ) : ℝ :=
+  (absAlpha α / ν) * ((2 * Real.pi) ^ d / (absAlpha α * δ ^ 2)) ^ (absAlpha α / ν - 1) *
+    ∏ j ∈ Finset.univ.filter (fun j ↦ α j ≠ 0), (α j) ^ (α j / ν)
+
+/-- **Counterexample to the printed $\lambda_2$ in Corollary 4 (`main.tex` line 705)**:
+at $d = 2$, $\alpha = (1/2, 0)$, $\nu = 1$, $\delta = 2\pi$ (satisfying $0 < |\alpha| = 1/2 < \nu$),
+the printed formula evaluates to $1/4$, whereas the specialization of Theorem 3 at $\mu = 2\nu$
+(`lambda2FracDiff`) evaluates to $1/2$. -/
+theorem errata_corollary_4_printed_lambda2_ne :
+    let d := 2
+    let α : Fin 2 → ℝ := ![1 / 2, 0]
+    let ν : ℝ := 1
+    let δ : ℝ := 2 * Real.pi
+    printedCor4Lambda2 d α ν δ = 1 / 4 ∧
+      lambda2FracDiff d α (2 * ν) ν δ = 1 / 2 ∧
+      printedCor4Lambda2 d α ν δ ≠ lambda2FracDiff d α (2 * ν) ν δ := by
+  intro d α ν δ
+  have hα : ∀ j : Fin 2, 0 ≤ α j := fun j ↦ by fin_cases j <;> norm_num [α]
+  have habs : absAlpha α = 1 / 2 := by simp [absAlpha_def, α, Fin.sum_univ_two]
+  have hfilter : Finset.univ.filter (fun j : Fin 2 ↦ α j ≠ 0) = {0} := by
+    ext j; fin_cases j <;> simp [α]
+  have hprod : (∏ j ∈ Finset.univ.filter (fun j : Fin 2 ↦ α j ≠ 0), (α j) ^ (α j / ν)) =
+      (1 / 2 : ℝ) ^ (1 / 2 : ℝ) := by
+    rw [hfilter, Finset.prod_singleton]; simp [α, ν]
+  have hratio : (2 * Real.pi) ^ d / (absAlpha α * δ ^ 2) = 2 := by
+    have hpi : (2 * Real.pi) ^ 2 ≠ 0 := (pow_pos Real.two_pi_pos 2).ne'
+    dsimp [d, δ]; rw [habs]; field_simp [hpi]
+  have hrpow_mul : (2 : ℝ) ^ (-(1 / 2 : ℝ)) * (1 / 2 : ℝ) ^ (1 / 2 : ℝ) = 1 / 2 := by
+    rw [show (1 / 2 : ℝ) = (2 : ℝ)⁻¹ by norm_num, Real.inv_rpow (by norm_num),
+      ← Real.rpow_neg (by norm_num), ← Real.rpow_add (by norm_num)]
+    norm_num
+  have hprinted : printedCor4Lambda2 d α ν δ = 1 / 4 := by
+    rw [printedCor4Lambda2, hprod, hratio, habs]
+    dsimp [ν]
+    rw [show (1 / 2 : ℝ) / 1 - 1 = -(1 / 2 : ℝ) by norm_num, mul_assoc, hrpow_mul]
+    norm_num
+  have htrue : lambda2FracDiff d α (2 * ν) ν δ = 1 / 2 := by
+    rw [lambda2FracDiff_two_mul_eq hα (by rw [habs]; norm_num) (by norm_num [ν])
+      (by dsimp [δ]; exact Real.two_pi_pos), hprod, hratio, habs]
+    dsimp [ν]
+    rw [show (1 / 2 : ℝ) / 1 - 1 = -(1 / 2 : ℝ) by norm_num, mul_assoc, hrpow_mul]
+    norm_num
+  refine ⟨hprinted, htrue, ?_⟩
+  rw [hprinted, htrue]; norm_num
+
+/-- **Unsatisfiability of Corollary 4's admissibility inequality under the printed $\lambda_2$
+(`main.tex` line 705)**: at $d = 2$, $\alpha = (1/2, 0)$, $\nu = 1$, $\delta = 2\pi$, and
+$\xi = (1, 0)$, even with the repaired symbol weight $\prod_{j=1}^d |\xi_j|^{2\alpha_j}$,
+**every** $z \in \mathbb{C}$ strictly violates the inequality ($> 1$) when $\lambda_2$ is taken
+as `printedCor4Lambda2`. -/
+theorem errata_corollary_4_printed_lambda2_no_multiplier :
+    let d := 2
+    let α : Fin 2 → ℝ := ![1 / 2, 0]
+    let ν : ℝ := 1
+    let δ : ℝ := 2 * Real.pi
+    let ξ : EuclideanSpace ℝ (Fin 2) := (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![1, 0]
+    ∀ z : ℂ, 1 < (∏ j : Fin d, |ξ j| ^ (2 * α j)) *
+      (‖1 - z‖ ^ 2 / (printedCor4Lambda2 d α ν δ * (psiTheta d (2 * ν) ξ) ^ ν) +
+        ‖z‖ ^ 2 / ((2 * Real.pi) ^ d * lambda1FracDiff d α (2 * ν) ν δ)) := by
+  intro d α ν δ ξ z
+  have hα : ∀ j : Fin 2, 0 ≤ α j := fun j ↦ by fin_cases j <;> norm_num [α]
+  have habs : absAlpha α = 1 / 2 := by simp [absAlpha_def, α, Fin.sum_univ_two]
+  have hfilter : Finset.univ.filter (fun j : Fin 2 ↦ α j ≠ 0) = {0} := by
+    ext j; fin_cases j <;> simp [α]
+  have hprod_alpha : (∏ j ∈ Finset.univ.filter (fun j : Fin 2 ↦ α j ≠ 0), (α j) ^ (α j / ν)) =
+      (1 / 2 : ℝ) ^ (1 / 2 : ℝ) := by
+    rw [hfilter, Finset.prod_singleton]; simp [α, ν]
+  have hratio : (2 * Real.pi) ^ d / (absAlpha α * δ ^ 2) = 2 := by
+    have hpi : (2 * Real.pi) ^ 2 ≠ 0 := (pow_pos Real.two_pi_pos 2).ne'
+    dsimp [d, δ]; rw [habs]; field_simp [hpi]
+  have hL1 : (2 * Real.pi) ^ d * lambda1FracDiff d α (2 * ν) ν δ = 1 / 2 := by
+    have hpi : (2 * Real.pi) ^ d ≠ 0 := (pow_pos Real.two_pi_pos d).ne'
+    rw [lambda1FracDiff_two_mul_eq hα (by rw [habs]; norm_num) (by norm_num [ν])
+      (by dsimp [δ]; exact Real.two_pi_pos), hprod_alpha, hratio, habs]
+    dsimp [ν]
+    have hpow1 : (2 : ℝ) ^ (1 / 2 / 1 : ℝ) * (1 / 2 : ℝ) ^ (1 / 2 : ℝ) = 1 := by
+      rw [show (1 / 2 / 1 : ℝ) = 1 / 2 by norm_num, ← Real.mul_rpow (by norm_num) (by norm_num)]
+      norm_num
+    calc
+      (2 * Real.pi) ^ d *
+          (1 / (2 * Real.pi) ^ d * (1 - 1 / 2 / 1) * (2 : ℝ) ^ (1 / 2 / 1 : ℝ) *
+            (1 / 2 : ℝ) ^ (1 / 2 : ℝ))
+        = (1 - 1 / 2 / 1) * ((2 : ℝ) ^ (1 / 2 / 1 : ℝ) * (1 / 2 : ℝ) ^ (1 / 2 : ℝ)) := by
+            field_simp [hpi]
+      _ = 1 / 2 := by rw [hpow1]; norm_num
+  have hψ : (psiTheta d (2 * ν) ξ) ^ ν = 1 := by
+    have h0 : ξ 0 = 1 := rfl
+    have h1 : ξ 1 = 0 := rfl
+    change ((∑ j : Fin 2, |ξ j| ^ (2 * (1 : ℝ))) ^ (2 / (2 * (1 : ℝ)))) ^ (1 : ℝ) = 1
+    simp [Fin.sum_univ_two, h0, h1]
+  have hL2 : printedCor4Lambda2 d α ν δ * (psiTheta d (2 * ν) ξ) ^ ν = 1 / 4 := by
+    rw [errata_corollary_4_printed_lambda2_ne.1, hψ, mul_one]
+  have hweight : (∏ j : Fin d, |ξ j| ^ (2 * α j)) = 1 := by
+    have h0 : ξ 0 = 1 := rfl
+    have h1 : ξ 1 = 0 := rfl
+    dsimp [d]
+    simp [Fin.prod_univ_two, h0, h1, α]
+  rw [hweight, hL1, hL2, one_mul]
+  have hbr := one_div_add_le_complex_bracket (by norm_num : (0 : ℝ) < 1 / 2)
+    (by norm_num : (0 : ℝ) < 1 / 4) z
+  linarith
+
+end ErratumPrintedCorollary4Lambda2
 
 end Papers.arxiv_2404_03917

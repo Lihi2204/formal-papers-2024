@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Youbang Sun, Shixiang Chen, Alfredo Garcia,
    Shahin Shahrampour, "Retraction-Free Decentralized Non-convex Optimization with Orthogonal
-   Constraints", arXiv:2405.11590 (v1), https://arxiv.org/abs/2405.11590. Original paper
+   Constraints", arXiv:2405.11590 (v2), https://arxiv.org/abs/2405.11590. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Papers.arxiv_2405_11590.MeritCalculus
 
 /-!
-# Counterexample for Omitted Basin Minimality (`arXiv:2405.11590v1`)
+# Counterexample for Omitted Basin Minimality (`arXiv:2405.11590v2`)
 
 Concrete counterexample on `Matrix (Fin 3) (Fin 1) ℝ` satisfying `IsConnectedMixingNetwork`,
 `HasSmoothLocalObjectives`, and `HasLocalRiemannianPL` around `S = {±e₃}` with `f_S^* = 0`,
@@ -805,7 +805,7 @@ private theorem landingField_xBad_pos (lam : ℝ) :
 
 /-- Genuine-carrier counterexample to Lemma 4.8 (`lem:KL-QG`, `root.tex:616-619`), Lemma A.8
 (`lem:descent_lemma`, `appendix.tex:235-239`), and Lemma 4.10 (`lem:bound_y_PL`,
-`root.tex:646-662` in `arXiv:2405.11590v1`) when local basin minimality (`HasLocalBasinMinOn`) is
+`root.tex:646-662` in `arXiv:2405.11590v2`) when local basin minimality (`HasLocalBasinMinOn`) is
 omitted: there exist a connected 2-agent mixing network `(G_net, W)`, smooth `C³` objectives `f`
 satisfying `HasSmoothLocalObjectives L G (1 / 4) f`, a Stiefel local-minimizer set `S` with value
 `0` satisfying `HasLocalRiemannianPL μ δ 0 S (globalObj f)` with `δ ≤ 1`, and a Stiefel point

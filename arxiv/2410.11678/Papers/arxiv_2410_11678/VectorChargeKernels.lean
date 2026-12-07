@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Erica Bertolini, Hyungrok Kim, "Strings as
-   Hyper-Fractons", arXiv:2410.11678 (v1), https://arxiv.org/abs/2410.11678, DOI:
+   Hyper-Fractons", arXiv:2410.11678 (v3), https://arxiv.org/abs/2410.11678, DOI:
    https://doi.org/10.1007/JHEP10(2025)058. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -17,10 +17,10 @@ public import Papers.arxiv_2410_11678.VectorChargeFractons
 
 This module constructs intrinsic `GaussKernel` realizations on $\square^{\vee 2}$ and
 $\square^{\odot 2}$ for the rank-2 vector-charge fracton models of `Table 1` (Models 3–4) and
-Section 3.2 (`eqs. (25)–(28)`) of Erica Bertolini and Hyungrok Kim, *"Strings as Hyper-Fractons"*
-(`arXiv:2410.11678v1`), building on `VectorChargeFractons` and proved under standard Lean axioms:
+Section 3.2 (`eqs. (29)–(34)`) of Erica Bertolini and Hyungrok Kim, *"Strings as Hyper-Fractons"*
+(`arXiv:2410.11678v3`), building on `VectorChargeFractons` and proved under standard Lean axioms:
 
-* **Traceless symmetric 2-tensor vector-charge kernel (`Table 1`, Model 4 & `eqs. (26)–(27)`)**:
+* **Traceless symmetric 2-tensor vector-charge kernel (`Table 1`, Model 4 & `eqs. (30)–(32)`)**:
   `tracelessSym2VectorKernel`, agreement with `tracelessSym2VectorChargeOp`
   (`gaussLawOp_tracelessSym2VectorKernel_eq`), and `IsFractonic` classification in $d \ge 3$
   (`isFractonic_tracelessSym2VectorKernel`).
@@ -30,9 +30,9 @@ Section 3.2 (`eqs. (25)–(28)`) of Erica Bertolini and Hyungrok Kim, *"Strings 
 
 ## Source correspondence
 
-* Section 1, `Table 1` (`forme-frattoniche2.tex`, lines 41–67): Pretko rank-2 vector-charge
+* Section 1, `Table 1` (`forme-frattoniche2.tex`, lines 46–67): Pretko rank-2 vector-charge
   theories without and with trace constraint.
-* Section 3.2 (`forme-frattoniche2.tex`, lines 266–298): `eqs. (25)–(28)`.
+* Section 3.2 (`forme-frattoniche2.tex`, lines 266–298): `eqs. (29)–(34)`.
 
 ## Formalization Notes
 
@@ -224,7 +224,7 @@ private lemma subrepVectorKernel_annihilates_poly {d m : ℕ}
 
 /-- Intrinsic rank-1 `GaussKernel` on $\square^{\vee 2}$ (`tracelessSymTensor d 2`) with vector
 charge ($n_S = d$) realizing $\partial_i E^{\langle ij\rangle} = \rho^j$
-(`Section 3.2`, `eq. (26)`). -/
+(`Section 3.2`, `eq. (30)`). -/
 noncomputable def tracelessSym2VectorKernel (d : ℕ) :
     GaussKernel d 1 (Module.finrank ℝ (tracelessSymTensor d 2)) d :=
   fun idx a A ↦ ((Module.finBasis ℝ (tracelessSymTensor d 2)) A).1 ![idx 0, a]
@@ -256,7 +256,7 @@ theorem gaussLawOp_tracelessSym2VectorKernel_eq {d : ℕ}
   exact h
 
 /-- **`IsFractonic` classification of the traceless symmetric 2-tensor vector-charge theory
-(`Section 3.2`, `eq. (27)` & `Table 1`, Model 4)**: in spatial dimension $d \ge 3$,
+(`Section 3.2`, `eq. (32)` & `Table 1`, Model 4)**: in spatial dimension $d \ge 3$,
 `tracelessSym2VectorKernel d` is fractonic (nontrivial trace moment $Q^{(1)}$ at $l = 1$, and zero
 conserved moments for all $l > 2$). -/
 theorem isFractonic_tracelessSym2VectorKernel {d : ℕ} (hd : 3 ≤ d) :

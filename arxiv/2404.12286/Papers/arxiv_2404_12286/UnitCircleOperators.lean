@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fumio Hiroshima, Noriaki Teranishi,
-   "Conjugate Operators of 1D-harmonic Oscillator", arXiv:2404.12286 (v1),
+   "Conjugate Operators of 1D-harmonic Oscillator", arXiv:2404.12286 (v3),
    https://arxiv.org/abs/2404.12286. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Analysis.PSeries
 # Classification of Conjugate Operators on the Unit Circle: `𝒯_{∂𝔻}` (Theorem 6.4)
 
 Formalization of Section 6.3 (**Theorem 6.4 (`\label{Y3}`)**) of Fumio Hiroshima and
-Noriaki Teranishi, *Conjugate Operators of 1D-harmonic Oscillator* (`arXiv:2404.12286v1`).
+Noriaki Teranishi, *Conjugate Operators of 1D-harmonic Oscillator* (`arXiv:2404.12286v3`).
 
 For `ω ∈ ∂𝔻` (`‖ω‖ = 1`) and `m ≥ 1`, the operator
 `L_{m, ω} = (i / m) (Log(ω 1 - L^m) - Log(ω̄ 1 - (L*)^m))`
@@ -44,7 +44,7 @@ contained in `{φ ∈ ℓ¹(ℕ) | ∀ l < m, ∑' j, ω̄^j φ(l + m j) = 0}`, 
 
 ## Source correspondence
 
-Corresponds to `CAOT2.tex` (`arXiv:2404.12286v1`):
+Corresponds to `CAOT2.tex` (`arXiv:2404.12286v3`):
 Section 6 (lines 2050–2113; the `\iffalse...\fi` block at lines 2114–2154 is excluded).
 -/
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xinhao Fan, Shreesh P Mysore, "Quantifying
    information stored in synaptic connections rather than in firing activities of neural
-   networks", arXiv:2411.17692 (v1), https://arxiv.org/abs/2411.17692v1. Original paper copyright
+   networks", arXiv:2411.17692 (v2), https://arxiv.org/abs/2411.17692v2. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ Model definitions and closed-form moment-matching parameter expressions for dens
 connectivity storing independent multivariate log-normal data patterns under standard Lean axioms,
 following Section 2 and Section 5.2 of Xinhao Fan and Shreesh P Mysore, *Quantifying information
 stored in synaptic connections rather than in firing activities of neural networks*
-(`arXiv:2411.17692v1`).
+(`arXiv:2411.17692v2`).
 
 ## Main declarations
 
@@ -50,7 +50,7 @@ stored in synaptic connections rather than in firing activities of neural networ
   , , ,
   , , , and
   Section  of `manuscript.tex`
-  (`arXiv:2411.17692v1`).
+  (`arXiv:2411.17692v2`).
 
 ## Formalization Notes
 

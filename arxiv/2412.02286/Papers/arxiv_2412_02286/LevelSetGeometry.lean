@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: David Levin, José M. Ramón, Juan
    Ruiz-Alvarez, Dionisio F. Yáñez, "Weighted Essentially Non-Oscillatory Shepard method",
-   arXiv:2412.02286, https://arxiv.org/abs/2412.02286v3. Original paper copyright (c) 2024 the
+   arXiv:2412.02286, https://arxiv.org/abs/2412.02286v1. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -38,7 +38,7 @@ near $C^2$ level sets.
 
 ## Source correspondence
 
-`nonlinearshepard_v3.tex` (`arXiv:2412.02286v3`):
+`nonlinearshepard_v3.tex` (`arXiv:2412.02286v1`):
 * Piecewise jump definition: `piecewiseJumpFunc` and its sign-branch simp
   lemmas.
 * Discontinuity capture: `exists_node_in_smooth_region_of_normal_ball`,
@@ -47,7 +47,7 @@ near $C^2$ level sets.
 
 ## Formalization Notes
 
-Statement discrepancies in `arXiv:2412.02286v3` are documented with standing-assumption
+Statement discrepancies in `arXiv:2412.02286v1` are documented with standing-assumption
 counterexamples and sharp repairs in `README.md#formalization-notes`. In particular, the
 discontinuity-capture estimate requires the evaluation point $x_0$ to lie at
 distance strictly greater than $2h$ from $\Gamma$ (e.g., distance $\ge (2 + 2\varepsilon_0)h$ or

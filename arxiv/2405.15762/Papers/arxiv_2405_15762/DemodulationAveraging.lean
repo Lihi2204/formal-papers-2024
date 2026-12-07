@@ -45,15 +45,14 @@ formalizes the counterexamples for the printed expansion and time-scaling discre
 ## Source correspondence
 
 Corresponds to `VSS_2024_SMC-NES_v10.tex` (`arXiv:2405.15762`),
-Section II-A (`\label{eq:hatG1_20240318}`–`\label{eq:hatG2_v2_20240318}`), Section II-C (line
-425), Section II-D (`\label{eq:period_T}`–`\label{eq:dotTildeTheta_v2_20240319}`), and
-Section II-E (`\label{eq:dotXav_event_1}`–`\label{eq:hatGav_event_1}`).
+Section II-A (Eqs. (30)–(39)), Section II-C (line 425), Section II-D (Eqs. (59)–(62)), and
+Section II-E (Eqs. (65)–(69)).
 
 ## Formalization Notes
 
 Documents and formalizes the printed sign/index errors in `ℋᵢⱼ(t)` and `δᵢ(t)` (Section II-A,
-lines 279–337) and the missing `ω` chain-rule factor in `\label{eq:dotHatG_v2_20240319}` (line
-440); see `README.md#formalization-notes`.
+lines 279–337) and the missing `ω` chain-rule factor in Eq. (61) (line 440); see
+`README.md#formalization-notes`.
 -/
 
 namespace Papers.arxiv_2405_15762
@@ -918,7 +917,7 @@ theorem average_augmented_rhs_eq {g : DuopolyGame} {p : NESParams} {T : ℝ}
   field_simp [hTpos.ne']
   ring
 
-/-! ## 4. Exact Time-Scaling Chain Rule (Erratum 2) -/
+/-! ## 4. Exact Time-Scaling Chain Rule (Discrepancy 2) -/
 
 /-- Exact chain rule for time-scaling `t̄ = ω t`: `(d/dt̄) f(t̄ / ω) = (1 / ω) f'(t̄ / ω)`. -/
 theorem deriv_comp_div_omega {f : ℝ → ℝ} {ω tBar : ℝ}
@@ -949,7 +948,7 @@ theorem timeScaled_chain_rule_discrepancy (ω₁' ω tBar : ℝ) (hω : ω ≠ 0
   rw [harg]
   field_simp [hω]
 
-/-! ## 5. Counterexamples to Verbatim Printed Expansion Formulas (Erratum 1) -/
+/-! ## 5. Counterexamples to Verbatim Printed Expansion Formulas (Discrepancy 1) -/
 
 /-- Verbatim printed formula for `ℋ₁₁(t)` from Section II-A (lines 279–282), containing `+`
 instead of `-` before `cos((ω₁ + ω₂) t)`. -/
@@ -1018,7 +1017,7 @@ theorem delta1Printed_def (g : DuopolyGame) (p : NESParams) (θStar : Fin 2 → 
       (g.h12₁ * p.a₂ / 2) * Real.cos (p.ω₂ * t) +
       (g.h12₁ * p.a₂ / 2) * Real.cos ((2 * p.ω₁ + p.ω₂) * t) := by rfl
 
-private lemma erratum1_witness_props :
+private lemma discrepancy1_witness_props :
     let g : DuopolyGame := ⟨-2, 0, 1, 0, 0, 0, 0, -2, 1, 0, 0, 0⟩
     let p : NESParams := ⟨1, 1, 1, 1, 2, 1, 1⟩
     g.IsStrictlyConcaveSelf ∧ Assumption1 g p.K₁ p.K₂ ∧ g.h22₁ = 0 ∧ g.h11₂ = 0 ∧
@@ -1061,7 +1060,7 @@ theorem exists_scriptH11Printed_ne_exact :
       scriptH11Printed g p θStar t ≠ scriptH11 g p θStar t := by
   let g : DuopolyGame := ⟨-2, 0, 1, 0, 0, 0, 0, -2, 1, 0, 0, 0⟩
   let p : NESParams := ⟨1, 1, 1, 1, 2, 1, 1⟩
-  obtain ⟨hconc, hA1, hh22, hh11, ha1, ha2, hω, hT, hNE⟩ := erratum1_witness_props
+  obtain ⟨hconc, hA1, hh22, hh11, ha1, ha2, hω, hT, hNE⟩ := discrepancy1_witness_props
   refine ⟨g, p, 2 * Real.pi, g.nashEquilibrium, 0, hconc, hA1, hh22, hh11, ha1, ha2, hω, hT,
     rfl, ?_⟩
   rw [hNE, scriptH11Printed_def, scriptH11_def]
@@ -1079,7 +1078,7 @@ theorem exists_delta1Printed_nonzero_mean :
       (1 / T) * ∫ t in (0 : ℝ)..T, delta1 g p g.nashEquilibrium t = 0 := by
   let g : DuopolyGame := ⟨-2, 0, 1, 0, 0, 0, 0, -2, 1, 0, 0, 0⟩
   let p : NESParams := ⟨1, 1, 1, 1, 2, 1, 1⟩
-  obtain ⟨hconc, hA1, hh22, hh11, ha1, ha2, hω, hT, hNE⟩ := erratum1_witness_props
+  obtain ⟨hconc, hA1, hh22, hh11, ha1, ha2, hω, hT, hNE⟩ := discrepancy1_witness_props
   refine ⟨g, p, 2 * Real.pi, hconc, hA1, hh22, hh11, ha1, ha2, hω, hT, hNE, ?_, ?_⟩
   · rw [hNE]
     have hfun : (fun t ↦ delta1Printed g p 0 t) =

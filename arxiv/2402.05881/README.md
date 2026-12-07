@@ -1,12 +1,14 @@
 # Localized and Distributed Beyond Diagonal Reconfigurable Intelligent Surfaces with Lossy Interconnections: Modeling and Optimization
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-The notes below record two statement discrepancies identified while formalizing `arXiv:2402.05881v1` (*Localized and Distributed Beyond Diagonal Reconfigurable Intelligent Surfaces with Lossy Interconnections: Modeling and Optimization*, Matteo Nerini, Golsa Ghiaasi, and Bruno Clerckx), together with their Lean counterexamples and amended statements in `Papers/arxiv_2402_05881/ScalingGains.lean`.
+The notes below record two statement discrepancies identified while formalizing `arXiv:2402.05881v2` (*Localized and Distributed Beyond Diagonal Reconfigurable Intelligent Surfaces with Lossy Interconnections: Modeling and Optimization*, Matteo Nerini, Golsa Ghiaasi, and Bruno Clerckx), together with their Lean counterexamples and amended statements in `Papers/arxiv_2402_05881/ScalingGains.lean`.
 
 ### 1. Section III, Proposition 1 (`\label{pro:bounds}`, `main.tex` lines 309–323)
 
-- **Compiled source statement (`arXiv:2402.05881v1`, Section III, lines 309–314)**: For $N$ different positive real numbers collected in $\boldsymbol{\xi} \in \mathbb{R}_+^{N \times 1}$ and any non-zero exponent $p \in \mathbb{R}_*$, the generalized mean $M_p(\boldsymbol{\xi}) = (\sum_{n=1}^N [\boldsymbol{\xi}]_n^p / N)^{1/p}$ satisfies
+- **Compiled source statement (`arXiv:2402.05881v2`, Section III, lines 309–314)**: For $N$ different positive real numbers collected in $\boldsymbol{\xi} \in \mathbb{R}_+^{N \times 1}$ and any non-zero exponent $p \in \mathbb{R}_*$, the generalized mean $M_p(\boldsymbol{\xi}) = (\sum_{n=1}^N [\boldsymbol{\xi}]_n^p / N)^{1/p}$ satisfies
   $$\min(\boldsymbol{\xi}) < M_{-p}(\boldsymbol{\xi}) < \sqrt[p]{N}\,\min(\boldsymbol{\xi}).$$
 - **Note**: Allowing $p \in \mathbb{R}_* = \mathbb{R} \setminus \{0\}$ includes $p < 0$, for which the map $x \mapsto x^{1/p}$ reverses orientation in the proof's step from $\sum_{n=1}^N [\boldsymbol{\xi}]_n^{-p} > \min(\boldsymbol{\xi})^{-p}$ to $M_{-p}(\boldsymbol{\xi}) < N^{1/p}\min(\boldsymbol{\xi})$. Specifically, for $N = 2$, $\boldsymbol{\xi} = (1, 2)$, and $p = -1 \in \mathbb{R}_*$, one has $\min(\boldsymbol{\xi}) = 1$, $M_{-(-1)}(\boldsymbol{\xi}) = M_1(\boldsymbol{\xi}) = 3/2$, and $2^{1/(-1)}\min(\boldsymbol{\xi}) = 1/2$, so $M_{-p}(\boldsymbol{\xi}) < N^{1/p}\min(\boldsymbol{\xi})$ fails.
 - **Lean counterexample & amended statements (`Papers/arxiv_2402_05881/ScalingGains.lean`)**:
@@ -15,7 +17,7 @@ The notes below record two statement discrepancies identified while formalizing 
 
 ### 2. Section III-D, Distributed vs. Localized Gain Comparison (`main.tex` lines 518–523)
 
-- **Compiled source statement (`arXiv:2402.05881v1`, Section III-D, lines 518–523)**: After deriving $\mathcal{G}^{\mathrm{FC}} = \left(\frac{d_R d_T}{M_{-a}(\mathbf{d}_R) M_{-a}(\mathbf{d}_T)}\right)^a$, the text states that this expression indicates $\mathcal{G}^{\mathrm{FC}} \ge \mathcal{G}^{\mathrm{SC}}$ by the Cauchy–Schwarz inequality.
+- **Compiled source statement (`arXiv:2402.05881v2`, Section III-D, lines 518–523)**: After deriving $\mathcal{G}^{\mathrm{FC}} = \left(\frac{d_R d_T}{M_{-a}(\mathbf{d}_R) M_{-a}(\mathbf{d}_T)}\right)^a$, the text states that this expression indicates $\mathcal{G}^{\mathrm{FC}} \ge \mathcal{G}^{\mathrm{SC}}$ by the Cauchy–Schwarz inequality.
 - **Note**: The Cauchy–Schwarz inequality $\left(\sum_{n=1}^N ([\mathbf{d}_R]_n[\mathbf{d}_T]_n)^{-a/2}\right)^2 \le \left(\sum_{n=1}^N [\mathbf{d}_R]_n^{-a}\right)\left(\sum_{n=1}^N [\mathbf{d}_T]_n^{-a}\right)$ gives $M_{-a}(\mathbf{d}_R) M_{-a}(\mathbf{d}_T) \le M_{-a/2}(\mathbf{d}_R \odot \mathbf{d}_T)$ for $a > 0$, which yields $\mathcal{G}^{\mathrm{FC}} \ge \tilde{\mathcal{G}}^{\mathrm{SC}}$ for the generalized-mean approximation $\tilde{\mathcal{G}}^{\mathrm{SC}} = \left(\frac{d_R d_T}{M_{-a/2}(\mathbf{d}_R \odot \mathbf{d}_T)}\right)^a$ defined in `\eqref{eq:G-SC-approx}`, rather than for the exact Rayleigh-fading gain $\mathcal{G}^{\mathrm{SC}} = \mathrm{E}[P_R^{\mathrm{Dis\text{-}SC}}] / \mathrm{E}[P_R^{\mathrm{Loc\text{-}SC}}]$. Whenever $\mathbf{d}_R = \mathbf{d}_T$ has non-constant positive entries, Cauchy–Schwarz holds with equality ($\mathcal{G}^{\mathrm{FC}} = \tilde{\mathcal{G}}^{\mathrm{SC}}$), while $\mathcal{G}^{\mathrm{Dis}} < \mathcal{G}^{\mathrm{Loc}}$ implies $\mathcal{G}^{\mathrm{FC}} < \mathcal{G}^{\mathrm{SC}}$. Concretely, for $N = 2$, $C_0 = 1$, $a = 2$, $d_R = d_T = 1$, and $\mathbf{d}_R = \mathbf{d}_T = (1, 2)$, one has $\mathcal{G}^{\mathrm{FC}} = \frac{25}{64}$ whereas $\mathcal{G}^{\mathrm{SC}} = \frac{17/16 + \pi^2/32}{2 + \pi^2/8} > \frac{25}{64}$ (since $\frac{9}{8}\pi^2 < 18$).
 - **Lean counterexample & amended statements (`Papers/arxiv_2402_05881/ScalingGains.lean`)**:
   - Counterexample: `Papers.arxiv_2402_05881.gainFC_lt_gainSC_counterexample`.
@@ -26,14 +28,14 @@ The notes below record two statement discrepancies identified while formalizing 
 - **Title**: *Localized and Distributed Beyond Diagonal Reconfigurable Intelligent Surfaces with Lossy Interconnections: Modeling and Optimization*
 - **Author(s)**: Matteo Nerini, Golsa Ghiaasi, Bruno Clerckx
 - **Copyright**: Copyright © 2024 Matteo Nerini, Golsa Ghiaasi, Bruno Clerckx (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2402.05881 (`arXiv:2402.05881v1`); arXiv cs.IT (2024)
+- **Source**: https://arxiv.org/abs/2402.05881 (`arXiv:2402.05881v2`); arXiv cs.IT (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This directory formalizes the mathematical content of Sections II–VI of `arXiv:2402.05881v1` inside `namespace Papers.arxiv_2402_05881` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms or external megatheorems. Section VII of the preprint reports numerical evaluations and simulation plots and contains no additional mathematical theorems. Two minor statement discrepancies in Section III (Proposition 1 and Subsection III-D) are documented in `## Formalization Notes` with explicit Lean counterexamples and sharp amended statements.
+This directory formalizes the mathematical content of Sections II–VI of `arXiv:2402.05881v2` inside `namespace Papers.arxiv_2402_05881` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms or external megatheorems. Section VII of the preprint reports numerical evaluations and simulation plots and contains no additional mathematical theorems. Two minor statement discrepancies in Section III (Proposition 1 and Subsection III-D) are documented in `## Formalization Notes` with explicit Lean counterexamples and sharp amended statements.
 
 ## Section-to-Module Mapping
 

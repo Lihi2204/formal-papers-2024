@@ -47,8 +47,7 @@ cells from Sections 3.1–3.2 of Zheng, Tang, Zhang, and Xiong (`arXiv:2401.1594
 ## Source correspondence
 
 - `main.tex` (`arXiv:2401.15941v1`, 2024-01-29):
-  - Section 3.1 (, ,
-    , lines 416–456): jumps, averages, and `cellBasis1D`/`cellBasis2D`.
+  - Section 3.1 (lines 416–456): jumps, averages, and `cellBasis1D`/`cellBasis2D`.
   - Section 3.2 (lines 527–540): alternating fluxes `altScalarFlux`, `altVectorNormalFlux`,
     central flux `centralDiffusionFlux`, and mean-value nonlinear fluxes `conductionFluxAux`
     and `materialDiffusionFlux`.

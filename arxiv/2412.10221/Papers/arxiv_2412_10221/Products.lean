@@ -27,7 +27,7 @@ import Mathlib.Topology.Algebra.Module.Spaces.ContinuousLinearMap
 /-!
 # Products of Weak Asplund and Asplund Locally Convex Spaces
 
-This module formalizes Sections 2 and 3 (`\label{Application}` and `\label{Questions}`) of
+This module formalizes Sections 2 and 3 (`main.tex` lines 274–464) of
 Jerzy Kąkol and Arkady Leiderman, *"On the product of Weak Asplund locally convex spaces"*
 (`arXiv:2412.10221v1`), together with concrete intended-domain witnesses.
 
@@ -300,7 +300,7 @@ theorem theorem_2 {A : Type*} (E : A → Type*)
       (Function.surjective_eval β) hcov).mp (hG x₀ hx₀)
   exact ⟨πβ x₀, bornDifferentiableAt_iff_differentiableAt.mp hdiff_β⟩
 
-/-- **Theorem 2.4 (`\label{theorem_map}`, Eyland–Sharp 1991, Theorem 1.3)**: Let $X$ be a Fréchet
+/-- **Theorem 2.4 (Eyland–Sharp 1991, Theorem 1.3)**: Let $X$ be a Fréchet
 space, $Y$ a regular real topological linear space, and $T : X \to Y$ a continuous, linear, open,
 and surjective mapping.
 (1) If $X$ is $\mathrm{WASP}$, then so is $Y$.
@@ -692,7 +692,7 @@ def ProblemProduct1 : Prop :=
     [IsTopologicalAddGroup E] [ContinuousSMul ℝ E] [LocallyConvexSpace ℝ E] [T2Space E],
     IsAsplundLCS E → IsAsplundLCS (E × ℝ)
 
-/-- **Eyland–Sharp Conjecture 4.0 (1992; Section 3, following `\label{problem_product1}`)**:
+/-- **Eyland–Sharp Conjecture 4.0 (1992; Section 3, following Question 3.1)**:
 Let $E$ be a Hausdorff Baire locally convex space. If $E$ is Asplund, is $E \times \mathbb{R}$ also
 Asplund? (Open conjecture.) -/
 def EylandSharpConjecture40 : Prop :=
@@ -866,8 +866,8 @@ def ProblemProduct3WASP : Prop :=
     [IsTopologicalAddGroup F] [ContinuousSMul ℝ F] [LocallyConvexSpace ℝ F] [T2Space F],
     IsWeakAsplundLCS (E × F) → IsWeakAsplundLCS E
 
-/-- **Positive resolution of Question 3.3 for Fréchet spaces (Section 3, via Theorem 2.4
-`\label{theorem_map}`)**: If $E$ and $F$ are Fréchet spaces and $E \times F$ is Asplund
+/-- **Positive resolution of Question 3.3 for Fréchet spaces (Section 3, via Theorem 2.4)**:
+If $E$ and $F$ are Fréchet spaces and $E \times F$ is Asplund
 (respectively, Weak Asplund), then $E$ is Asplund (respectively, Weak Asplund). -/
 theorem problemProduct3_of_frechet (E F : Type*) [AddCommGroup E] [Module ℝ E] [UniformSpace E]
     [hE : IsFrechetSpace ℝ E] [AddCommGroup F] [Module ℝ F] [UniformSpace F]
@@ -881,7 +881,7 @@ theorem problemProduct3_of_frechet (E F : Type*) [AddCommGroup E] [Module ℝ E]
     fun _ ↦ (theorem_map (ContinuousLinearMap.fst ℝ E F) isOpenMap_fst
       (fun x ↦ ⟨(x, 0), rfl⟩)).1 inferInstance⟩
 
-/-- **Remark 3.4 (`\label{remark}`, counterexample to the quotient dual-separability claim in
+/-- **Remark 3.4 (counterexample to the quotient dual-separability claim in
 Wu–Wang–Cheng–Lee 1996, Theorem 7.1)**: Let $E = \mathbb{N} \to_0 \mathbb{R}$ endowed with its
 finest locally convex topology. Then $E$ is a Hausdorff locally convex space whose strong dual
 $E^*$ is separable, yet there exists a continuous seminorm $p$ on $E$ with kernel

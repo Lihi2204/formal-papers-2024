@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pedro Valdeira, João Xavier, Cláudia
    Soares, Yuejie Chi, "Communication-efficient Vertical Federated Learning via Compressed Error
-   Feedback", arXiv:2406.14420 (v1), https://arxiv.org/abs/2406.14420. Original paper copyright
+   Feedback", arXiv:2406.14420 (v3), https://arxiv.org/abs/2406.14420. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import Mathlib.MeasureTheory.Measure.Dirac.Basic
 
 Explicit multi-client, multi-sample, `Measure.infinitePi` joint non-vacuity witnesses for Theorem 1
 (`efvfl_nonconvex_convergence`) using deterministic Top-$k$ compression and for repaired Theorem 2
-(`efvfl_pl_convergence`) using stochastic QSGD quantization (`arXiv:2406.14420v1`), proved under
+(`efvfl_pl_convergence`) using stochastic QSGD quantization (`arXiv:2406.14420v3`), proved under
 standard Lean axioms.
 
 ## Main declarations

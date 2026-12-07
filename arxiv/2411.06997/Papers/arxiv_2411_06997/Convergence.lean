@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maurizio Ceseri, Roberto Natalini, Mario
    Pezzella, "An Integro-Differential Model of Cadmium Yellow Photodegradation",
-   arXiv:2411.06997v2, https://arxiv.org/abs/2411.06997v2, DOI: https://doi.org/10.1137/24m1709704.
+   arXiv:2411.06997v1, https://arxiv.org/abs/2411.06997v1, DOI: https://doi.org/10.1137/24m1709704.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -58,10 +58,9 @@ Photodegradation* (`arXiv:2411.06997`,
 
 - Section 2 Remark (`lines 177–179`): non-local spatial variation without spatial diffusion under
   spatially uniform humidity and initial concentration (`const_water_spatial_variation`).
-- Subsection 3.1 (`lines 251–279`): Theorem `\ref{thm:convergence}` (`lines 254–260`), convergence
-  toy problem `\eqref{eq:toy_problem_convergence}` (`lines 264–269`), discrete mean space-time
-  error `\eqref{eq:Error}` (`lines 271–274`), and first-order solo predictor
-  `\eqref{eq:solo_predictor}` (`lines 275–278`).
+- Subsection 3.1 (`lines 251–279`): Theorem 3.2 (`lines 254–260`), convergence toy problem in
+  Equation (3.11) (`lines 264–269`), discrete mean space-time error in Equation (3.12)
+  (`lines 271–274`), and first-order solo predictor in Equation (3.13) (`lines 275–278`).
 
 ## Formalization notes
 
@@ -642,11 +641,12 @@ theorem IsVIESolution.exists_predOnlySol_linear_error_bound
     refine sliceMaxErr_le_iff.mpr fun r hr ↦ ?_
     have hv_b : ∀ s ≤ N_z, |u m s| ≤ Real.exp (|ξ| * M_w) :=
       fun s hs ↦ abs_predOnlySol_le_exp hMw_nn hx₀ hNt hN_lam hs hm.le
+    dsimp only [u]; rw [predOnlySol_succ]
     refine (hstep₁ hNz hNt hN_lam hm hv_b (sliceMaxErr_nonneg c u N_z N_t m)
       (fun s hs ↦ abs_sub_le_sliceMaxErr c u hs) r hr).trans_eq ?_
     dsimp only [δ]; ring
   have he_bound := bounded_discrete_gronwall (natCast_mul_meshStep hNt) (meshStep_nonneg N_t)
-    hK₁_nn hδ_nn (sliceMaxErr_zero hc (fun _ ↦ rfl) N_z N_t).le he_step n hn
+    hK₁_nn hδ_nn (sliceMaxErr_zero hc (fun _ ↦ predOnlySol_zero ..) N_z N_t).le he_step n hn
   refine (abs_sub_le_sliceMaxErr c u hj).trans (he_bound.trans ?_)
   have hs_nn : 0 ≤ meshStep N_z + meshStep N_t + meshStep N_lam :=
     add_nonneg (add_nonneg (meshStep_nonneg N_z) (meshStep_nonneg N_t)) (meshStep_nonneg N_lam)
@@ -941,7 +941,7 @@ theorem IsVIESolution.exists_pcSol_quadratic_error_bound
       (fun s hs ↦ abs_sub_le_sliceMaxErr c u hs) r hr).trans_eq ?_
     dsimp only [δ, σ₂]; ring
   have he_bound := bounded_discrete_gronwall (natCast_mul_meshStep hNt) (meshStep_nonneg N_t)
-    hK₂_nn hδ_nn (sliceMaxErr_zero hc (fun _ ↦ rfl) N_z N_t).le he_step n hn
+    hK₂_nn hδ_nn (sliceMaxErr_zero hc (fun _ ↦ pcSol_zero ..) N_z N_t).le he_step n hn
   refine (abs_sub_le_sliceMaxErr c u hj).trans (he_bound.trans ?_)
   calc Real.exp K₂ * δ
       = (Real.exp K₂ * C₂) * σ₂ := by dsimp only [δ]; ring

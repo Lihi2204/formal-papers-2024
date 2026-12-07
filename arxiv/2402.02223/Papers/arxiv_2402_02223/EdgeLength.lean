@@ -19,7 +19,7 @@ Weighted edge lengths `edgeLength`, total length `totalLength`, normalized avera
 `avgLength`, double-counting identity `∑ k, x_k(M) = ∑ e, ℓ(e)`, and the concrete paper
 benchmark matchings (`ABBCAC`, `ABCBAC`, and `AABCDDDCBCBA`) for Andrzej Dudek,
 Jarosław Grytczuk, and Andrzej Ruciński, *Largest bipartite sub-matchings of a random ordered
-matching or a problem with socks* (`arXiv:2402.02223v1`, `main.tex`).
+matching or a problem with socks* (`arXiv:2402.02223v2`, `main.tex`).
 
 ## Main declarations
 

@@ -12,6 +12,7 @@ module
 -/
 
 public import «Papers».lipics_mfcs_2024_10.CircuitModel
+public import «Papers».lipics_mfcs_2024_10.DlogtimeToFO
 
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.BigOperators.Ring.Finset
@@ -214,7 +215,7 @@ inductive MemCircOfFamily {p : ℕ} (F : LayeredCircuitFam p) :
     ∀ q : ℕ, Set ((Fin q → ℕ) → ℕ) :=
   fun q ↦ {f | @MemCircOfFamily p F q f}
 
-private theorem inODEAlg_comp_cons {hasMul : Bool} {mode : ODEMode}
+theorem inODEAlg_comp_cons {hasMul : Bool} {mode : ODEMode}
     {extra : ∀ p, Set ((Fin p → ℕ) → ℕ)} {p q : ℕ}
     {g : (Fin (p + 1) → ℕ) → ℕ} {h0 : (Fin q → ℕ) → ℕ} {hs : Fin p → (Fin q → ℕ) → ℕ}
     (hg : InODEAlg hasMul mode extra g)
@@ -866,7 +867,7 @@ private theorem inODEAlg_mulConst {hasMul : Bool} {mode : ODEMode}
       funext v; ring
     rw [heq]; exact inODEAlg_of_bin .add ih (.proj 1 0)
 
-private theorem inODEAlg_encodeBitAt {hasMul : Bool} {mode : ODEMode}
+theorem inODEAlg_encodeBitAt {hasMul : Bool} {mode : ODEMode}
     {extra : ∀ p, Set ((Fin p → ℕ) → ℕ)} (p : ℕ) :
     InODEAlg hasMul mode extra (fun w : Fin (p + 1) → ℕ ↦ encodeBitAt (w 0) (Fin.tail w)) := by
   let nFn : (Fin (p + 1) → ℕ) → ℕ := fun w ↦ binLen (argSum p (Fin.tail w))
@@ -988,16 +989,19 @@ private theorem inODEAlg_extraTer {hasMul : Bool} {mode : ODEMode} {p q : ℕ}
 
 theorem evalLayerFn_le_one {p : ℕ} (F : LayeredCircuitFam p) (ℓ : ℕ) (w : Fin (p + 1) → ℕ) :
     evalLayerFn F ℓ w ≤ 1 := by
-  dsimp only [evalLayerFn]; split_ifs <;> omega
+  by_cases h : w 0 < (F.circ (binLen (argSum p (Fin.tail w)))).width
+  · simp only [evalLayerFn, h, ↓reduceDIte]; split_ifs <;> omega
+  · simp only [evalLayerFn, h, ↓reduceDIte]; omega
 
-private theorem evalLayerFn_cons {p : ℕ} (F : LayeredCircuitFam p) (ℓ a : ℕ) (v : Fin p → ℕ) :
+theorem evalLayerFn_cons {p : ℕ} (F : LayeredCircuitFam p) (ℓ a : ℕ) (v : Fin p → ℕ) :
     evalLayerFn F ℓ (Fin.cons a v) =
       if h : a < (F.circ (binLen (argSum p v))).width then
         if (F.circ (binLen (argSum p v))).evalLayer
             (encodeArgs (binLen (argSum p v)) v) ℓ ⟨a, h⟩
         then 1 else 0
-      else 0 := by
-  dsimp only [evalLayerFn]; rw [Fin.cons_zero, Fin.tail_cons]
+      else 0 :=
+  show evalLayerFn F ℓ (Fin.cons a v) = _ from by
+    dsimp only [evalLayerFn]; rw [Fin.cons_zero, Fin.tail_cons]
 
 /-- Unified inductive layer evaluation for Proposition 28 (`F.IsPureAC`) and Proposition 31
 (`mode = .ode2Star`). -/
@@ -1452,10 +1456,11 @@ theorem inTCDLWith_of_computes {p : ℕ} {F : LayeredCircuitFam p}
 
 /-! ### Immediate Uniform Completeness Consequences (`FAC⁰ ⊆ ACDL`, `FTC⁰ ⊆ TCDL*`) -/
 
-/-- `FAC⁰ ⊆ ACDL` (via Proposition 28 + Remark 27). -/
+/-- `FAC⁰ ⊆ ACDL` (via Barrington–Immerman–Straubing + Proposition 28 + Remark 27). -/
 theorem inACDL_of_inFAC0 {p : ℕ} {f : (Fin p → ℕ) → ℕ} (hf : InFAC0 f) : InACDL f :=
   let ⟨_, hAC, hU, hC⟩ := hf
-  inACDL_of_inACDLWith_foUniform hU (inACDLWith_of_computes hAC hC)
+  inACDL_of_inACDLWith_foUniform (isFOUniform_of_isDlogtimeUniform hU)
+    (inACDLWith_of_computes hAC hC)
 
 /-- `FAC⁰ ⊆ A₀` (completeness direction of Theorem 8). -/
 theorem inA0_of_inFAC0 {p : ℕ} {f : (Fin p → ℕ) → ℕ} (hf : InFAC0 f) : InA0 f :=
@@ -1465,10 +1470,11 @@ theorem inA0_of_inFAC0 {p : ℕ} {f : (Fin p → ℕ) → ℕ} (hf : InFAC0 f) :
 theorem inACDL1_of_inFAC0 {p : ℕ} {f : (Fin p → ℕ) → ℕ} (hf : InFAC0 f) : InACDL1 f :=
   (inACDL_iff_inACDL1 f).mp (inACDL_of_inFAC0 hf)
 
-/-- `FTC⁰ ⊆ TCDL*` (via Proposition 31 + Remark 27). -/
+/-- `FTC⁰ ⊆ TCDL*` (via Barrington–Immerman–Straubing + Proposition 31 + Remark 27). -/
 theorem inTCDLStar_of_inFTC0 {p : ℕ} {f : (Fin p → ℕ) → ℕ} (hf : InFTC0 f) : InTCDLStar f :=
   let ⟨_, hU, hC⟩ := hf
-  inTCDLStar_of_inTCDLWith_foUniform hU (inTCDLWith_of_computes hC)
+  inTCDLStar_of_inTCDLWith_foUniform (isFOUniform_of_isDlogtimeUniform hU)
+    (inTCDLWith_of_computes hC)
 
 /-- `FTC⁰ ⊆ TC₀`. -/
 theorem inTC0_of_inFTC0 {p : ℕ} {f : (Fin p → ℕ) → ℕ} (hf : InFTC0 f) : InTC0 f :=

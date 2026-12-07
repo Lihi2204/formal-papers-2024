@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Zuyev, Peter Benner, "Iterative
    approximations of periodic trajectories for nonlinear systems with discontinuous inputs",
-   arXiv:2401.00310 (v1), https://arxiv.org/abs/2401.00310v1, DOI:
+   arXiv:2401.00310 (v4), https://arxiv.org/abs/2401.00310v4, DOI:
    https://doi.org/10.1109/LCSYS.2025.3579409. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Simple Iteration Method for Nonlinear Boundary Value Problems
 
 This module formalizes the periodic extension and linear periodic uniqueness results of Section 1
-and the simple iteration method of Section 2 of Zuyev and Benner (`arXiv:2401.00310v1`):
+and the simple iteration method of Section 2 of Zuyev and Benner (`arXiv:2401.00310v4`):
 
 - Periodic extension $\tilde x : \mathbb{R} \to \mathbb{R}^n$ of a trajectory on $[0, \tau]$
   (`periodicExtendTraj`) and existence and uniqueness of periodic Carathéodory solutions in the

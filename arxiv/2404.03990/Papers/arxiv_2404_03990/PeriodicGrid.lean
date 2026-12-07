@@ -43,10 +43,10 @@ This module formalizes Sections 3.1 and 3.2 of Rainey Lyons, Grigor Nika, and Ad
 
 - Section 3.1 (lines 271--280): `Grid2D`, `IsPeriodic2D`, `periodic2DEquivGrid`, `meshNode`,
   `meshCell`, `volume_real_meshCell`, `cellAverageInit`, `discreteInner`, `discreteL2Norm`.
-- Section 3.2, `\label{Eq:CircConv}` (line 284): `circConv`, `discreteKernelMass`.
-- Section 3.2, `\label{Eq:CircConv_Commute}` (line 290): `discreteInner_circConv_comm`,
+- Section 3.2, Eq. (13) (`nonlocal_CHv2.tex:284`): `circConv`, `discreteKernelMass`.
+- Section 3.2, Eq. (14) (`nonlocal_CHv2.tex:290`): `discreteInner_circConv_comm`,
   `neg_discreteInner_circConv_add_eq`.
-- Section 3.2, `\label{Eq:CircConvBound}` (line 294): `abs_discreteInner_circConv_le`,
+- Section 3.2, Eq. (15) (`nonlocal_CHv2.tex:294`): `abs_discreteInner_circConv_le`,
   `abs_discreteInner_circConv_self_le`.
 
 ## Formalization Notes

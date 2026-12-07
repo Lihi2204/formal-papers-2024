@@ -10,13 +10,14 @@ module
    source preprint; no endorsement by the original authors is implied.
 -/
 
-public import Papers.arxiv_2401_11548.StepProbability
 public import Papers.arxiv_2401_11548.TrajectoryMeasure
+
+import Papers.arxiv_2401_11548.StepProbability
 
 /-!
 # Generalized Pólya–Eggenberger Urn Model for Uniform Clustering Attachment
 
-Formalization of Section 6 (`\label{sec4}`, Algorithm 1 `\label{alg:1}`) of `arXiv:2401.11548v1`:
+Formalization of Section 6 (Algorithm 1) of `arXiv:2401.11548v1`:
 1. Urn representation `UrnState` (`white = #(Ẽ_n ∩ E_n)` white balls,
    `black = #(Ẽ_n \ (Ẽ_n ∩ E_n))` black balls), active-vertex recovery `urnActiveVertexNat` and
    `urnActiveVertexReal`, and graph extraction `caUrnOfGraph` / `caUrnAt`.
@@ -45,22 +46,22 @@ Formalization of Section 6 (`\label{sec4}`, Algorithm 1 `\label{alg:1}`) of `arX
 
 ## Source correspondence (`CA-08.tex`, `arXiv:2401.11548v1`)
 
-- Section 6 (`\label{sec4}`, lines 794–818): `UrnState`, `urnActiveVertexNat`,
+- Section 6 (lines 794–818): `UrnState`, `urnActiveVertexNat`,
   `urnActiveVertexReal`, `caUrnOfGraph`, `caUrnAt`.
-- Algorithm 1 (`\label{alg:1}`, lines 822–853): `caUrnStepWhite`, `caUrnStepBlack`, `caUrnStep`,
+- Algorithm 1 (lines 822–853): `caUrnStepWhite`, `caUrnStepBlack`, `caUrnStep`,
   `caUrnTriangleCount`, `caUrnAt_caAppendStep_pair_of_adj`,
   `caUrnAt_caAppendStep_pair_of_not_adj`, `caUrnStepPMF_eq_map_caStepPMF`.
-- Table 1 (`\label{tab1}`, lines 889–916): `card_cliqueFinset_complete_three`,
+- Table 1 (lines 889–916): `card_cliqueFinset_complete_three`,
   `card_cliqueFinset_complete_seventeen`, `card_cliqueFinset_complete_fiftyone`.
 
 ## Formalization Notes
 
-- Algorithm 1 (`\label{alg:1}`, `CA-08.tex:845`): the update formula writes `#Ẽ_{n+1}` inside the
+- Algorithm 1 (`CA-08.tex:845`): the update formula writes `#Ẽ_{n+1}` inside the
   square root on the right-hand side instead of `#Ẽ_n`; `urn_subscript_typo_counterexample`
   demonstrates on `K₃` that `#Ẽ_n` gives `6` whereas `#Ẽ_{n+1}` gives `7`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2401_11548
 
@@ -86,20 +87,20 @@ structure UrnState where
 deriving DecidableEq
 
 /-- Total number of balls `white + black` (`#Ẽ_n`) in the urn. -/
-def UrnState.total (u : UrnState) : ℕ := u.white + u.black
+@[expose] def UrnState.total (u : UrnState) : ℕ := u.white + u.black
 
 /-- Definitional unfolding of `UrnState.total`. -/
 @[simp, grind =] lemma UrnState.total_def (u : UrnState) : u.total = u.white + u.black := rfl
 
 /-- Exact integer recovery `(1 + Nat.sqrt (1 + 8 * u.total)) / 2` of `#Ṽ_n` from `#Ẽ_n`. -/
-def urnActiveVertexNat (u : UrnState) : ℕ := (1 + Nat.sqrt (1 + 8 * u.total)) / 2
+@[expose] def urnActiveVertexNat (u : UrnState) : ℕ := (1 + Nat.sqrt (1 + 8 * u.total)) / 2
 
 /-- Definitional unfolding of `urnActiveVertexNat`. -/
 lemma urnActiveVertexNat_def (u : UrnState) :
     urnActiveVertexNat u = (1 + Nat.sqrt (1 + 8 * u.total)) / 2 := rfl
 
 /-- Real-valued recovery `(1 / 2) * (1 + Real.sqrt (1 + 8 * u.total))` of `#Ṽ_n` from `#Ẽ_n`. -/
-noncomputable def urnActiveVertexReal (u : UrnState) : ℝ :=
+@[expose] noncomputable def urnActiveVertexReal (u : UrnState) : ℝ :=
   (1 / 2 : ℝ) * (1 + Real.sqrt (1 + 8 * (u.total : ℝ)))
 
 /-- Definitional unfolding of `urnActiveVertexReal`. -/
@@ -131,12 +132,14 @@ theorem urnActiveVertexReal_eq_nat {u : UrnState} {v : ℕ} (hv : 1 ≤ v)
   rw [urnActiveVertexReal_eq_of_total hv htot, urnActiveVertexNat_eq_of_total hv htot]
 
 /-- Extract `(white, black)` urn counts from a finite graph `G` under `uniformAttachmentFun`. -/
+@[expose]
 noncomputable def caUrnOfGraph {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     [DecidableRel G.Adj] : UrnState where
   white := (completeEdgeFinset (activeVertexFinset G uniformAttachmentFun) ∩ G.edgeFinset).card
   black := (completeEdgeFinset (activeVertexFinset G uniformAttachmentFun) \ G.edgeFinset).card
 
 /-- Extract `(white, black)` urn counts from `G : SimpleGraph (V₀ ⊕ ℕ)` at step `n`. -/
+@[expose]
 noncomputable def caUrnAt {V₀ : Type*} [Fintype V₀] [DecidableEq V₀] (n : ℕ)
     (G : SimpleGraph (V₀ ⊕ ℕ)) [DecidableRel G.Adj] : UrnState where
   white := (caActiveCompleteEdges V₀ uniformAttachmentFun n G ∩
@@ -191,15 +194,15 @@ section AlgorithmOne
 
 /-- Urn transition when a white ball (`ξ ≤ u.white`) is drawn: add `2` white balls and
 `urnActiveVertexNat u - 2` black balls (`#Ṽ_n` balls in total, since `2 + (#Ṽ_n - 2) = #Ṽ_n`). -/
-def caUrnStepWhite (u : UrnState) : UrnState where
+@[expose] def caUrnStepWhite (u : UrnState) : UrnState where
   white := u.white + 2
   black := u.black + (urnActiveVertexNat u - 2)
 
 /-- Urn transition when a black ball (`u.white < ξ`) is drawn: urn contents are unchanged. -/
-def caUrnStepBlack (u : UrnState) : UrnState := u
+@[expose] def caUrnStepBlack (u : UrnState) : UrnState := u
 
 /-- Algorithm 1 one-step urn update for variate `ξ ∈ {1, ..., u.total}`. -/
-def caUrnStep (u : UrnState) (ξ : ℕ) : UrnState :=
+@[expose] def caUrnStep (u : UrnState) (ξ : ℕ) : UrnState :=
   if ξ ≤ u.white then caUrnStepWhite u else caUrnStepBlack u
 
 /-- Definitional unfolding of `caUrnStep`. -/
@@ -234,11 +237,11 @@ theorem total_caUrnStepWhite {u : UrnState} {v : ℕ} (hv : 2 ≤ v)
     _ = (v + 1) * (v + 1 - 1) / 2 := h5.symm
 
 /-- Triangle count readout `Δ₁ + #Ṽ_n - #Ṽ₁` from the urn state. -/
-def caUrnTriangleCount (Δ₁ v₁ : ℕ) (u : UrnState) : ℕ :=
+@[expose] def caUrnTriangleCount (Δ₁ v₁ : ℕ) (u : UrnState) : ℕ :=
   Δ₁ + urnActiveVertexNat u - v₁
 
 /-- Real-valued triangle count formula `Δ₁ - #Ṽ₁ + (1 / 2) * (1 + √(1 + 8 #Ẽ_n))`. -/
-noncomputable def caUrnTriangleCountReal (Δ₁ v₁ : ℕ) (u : UrnState) : ℝ :=
+@[expose] noncomputable def caUrnTriangleCountReal (Δ₁ v₁ : ℕ) (u : UrnState) : ℝ :=
   (Δ₁ : ℝ) - (v₁ : ℝ) + urnActiveVertexReal u
 
 /-- Agreement between integer and real urn triangle count readouts on valid states. -/

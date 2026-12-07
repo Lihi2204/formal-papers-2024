@@ -21,17 +21,16 @@ Formalizes Section III-B of Seyed Mohammad Azimi-Abarghouyi and Lav R. Varshney,
 
 1. Complex-to-real multiple-access channel equivalence:
    `y_m = ∑_k h_{mk} x_k + z_m` (`x_k` real) iff `Y = H X + Z`.
-2. Effective decoding noise decomposition (`isit_arXiv2.tex:329`) and **Theorem 1** (`\label{bopt}`,
+2. Effective decoding noise decomposition (`isit_arXiv2.tex:329`) and **Theorem 1** (Eq. (9),
    `isit_arXiv2.tex:337-355`): positive definiteness of `(1 / SNR) I + H Hᵀ`, completing the
    square, global optimality and uniqueness of `b_opt`, and minimum DMSE via the matrix inversion
-   lemma (`\label{dmse_mil}`, `isit_arXiv2.tex:358-365`).
+   lemma (Eqs. (11)–(12), `isit_arXiv2.tex:358-365`).
 3. **Remark 1** (`isit_arXiv2.tex:369-371`: exact lattice decoding when effective noise lies in
    the Voronoi protection region) and **Remark 2** (`isit_arXiv2.tex:373-376`: additive error
    propagation under lattice decoding error).
-4. Layer-2 receiver global update error decomposition (`\label{decode_error_add}`,
-   `isit_arXiv2.tex:380-398`), spatial and statistical unbiasedness, **Theorem 2**
-   (`isit_arXiv2.tex:433-454`: global optimality and uniqueness of `η_opt`), and minimum QMSE
-   (`Eq. (16)`, `isit_arXiv2.tex:457-460`).
+4. Layer-2 receiver global update error decomposition (Eq. (14), `isit_arXiv2.tex:380-398`),
+   spatial and statistical unbiasedness, **Theorem 2** (`isit_arXiv2.tex:433-454`: global
+   optimality and uniqueness of `η_opt`), and minimum QMSE (Eq. (19), `isit_arXiv2.tex:457-460`).
 5. Positive definiteness of `(I + SNR Hᵀ H)⁻¹` and strict convexity of the relaxed integer
    coefficient selection problem (`isit_arXiv2.tex:470-475`).
 
@@ -71,7 +70,7 @@ Corresponds to `isit_arXiv2.tex` (`arXiv:2403.01023v1`):
 - `isit_arXiv2.tex:369-376` (Remarks 1 & 2):
   `decodedLatticePoint_eq_integerComb_of_noise_mem_voronoi`,
   `globalUpdateEstimate_of_decodingError`.
-- `isit_arXiv2.tex:380-460` (`\label{model_estimate}`, Theorem 2):
+- `isit_arXiv2.tex:380-460` (Eqs. (13)–(16), (19), Theorem 2):
   `globalUpdateEstimate_error_decomposition`, `sum_globalUpdateEstimate_eq`,
   `qmse_optimalEta_le`, `qmse_eq_qmse_optimalEta_iff`, `qmse_optimalEta_eq`,
   `qmse_optimalEta_nonneg`.
@@ -96,7 +95,7 @@ section ComplexToRealChannel
 
 /-- Equivalence between the complex baseband received signal `y_{mj} = ∑_k h_{mk} x_{kj} + z_{mj}`
 (for real-valued `X ∈ ℝ^{K × s}`) and the stacked real matrix equation `Y = H X + Z`
-(`\eqref{realsignal}`, `isit_arXiv2.tex:287-300`). -/
+(Eq. (5), `isit_arXiv2.tex:287-300`). -/
 theorem complexToRealSignal_eq_realReceivedSignal {M K s : ℕ}
     (Hc : Matrix (Fin M) (Fin K) ℂ) (X : Matrix (Fin K) (Fin s) ℝ)
     (Zc Yc : Matrix (Fin M) (Fin s) ℂ)
@@ -135,6 +134,7 @@ theorem equalizedScaledSignal_eq_integerComb_add_noise {M K s : ℕ} {P sq : ℝ
   set c2 : ℝ := Real.sqrt (P / (1 + 2 * sq))
   rw [equalizedScaledSignal_def, realReceivedSignal_def, effectiveDecodingNoise_def]
   ext j
+  simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, equalizeSignal_apply]
   change c1 * (b ᵥ* (H * X + Z)) j =
     (a ᵥ* WBar) j + (c1 * ((b ᵥ* H - a) ᵥ* X) j + c1 * (b ᵥ* Z) j)
   simp only [Matrix.vecMul, dotProduct, Matrix.add_apply, Matrix.mul_apply, Pi.sub_apply, hX,
@@ -246,8 +246,8 @@ theorem dmse_sub_optimalEqualizer_eq {M K : ℕ}
   have hA_det : IsUnit A.det := (Matrix.isUnit_iff_isUnit_det A).mp hA_pd.isUnit
   let bOpt := optimalEqualizer H snr a
   have hAbOpt : A *ᵥ bOpt = H *ᵥ a := by
-    change A *ᵥ (A⁻¹ *ᵥ (H *ᵥ a)) = H *ᵥ a
-    rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv A hA_det, Matrix.one_mulVec]
+    rw [show bOpt = A⁻¹ *ᵥ (H *ᵥ a) from optimalEqualizer_def H snr a, Matrix.mulVec_mulVec,
+      Matrix.mul_nonsing_inv A hA_det, Matrix.one_mulVec]
   have hquad : ∀ u : Fin (M + M) → ℝ,
       (∑ k : Fin K, ((u ᵥ* H) k - a k) ^ 2) + snr⁻¹ * ∑ r : Fin (M + M), u r ^ 2 =
         u ⬝ᵥ (A *ᵥ u) - 2 * (u ⬝ᵥ (H *ᵥ a)) + a ⬝ᵥ a := fun u ↦ by
@@ -292,7 +292,7 @@ theorem dmse_sub_optimalEqualizer_eq {M K : ℕ}
   rw [hsymm_bilinear, hAbOpt]
   ring
 
-/-- **Theorem 1 (Optimality)** (`\label{bopt}`, `isit_arXiv2.tex:337-355`): for any given
+/-- **Theorem 1 (Optimality)** (Eq. (9), `isit_arXiv2.tex:337-355`): for any given
 coefficient vector `a`, `b_opt = ((1 / SNR) I + H Hᵀ)⁻¹ H a` globally minimizes `DMSE(a, b)`
 over all `b ∈ ℝ^{2M}` whenever `0 ≤ 1 + 2 σ_q^2` and `0 < SNR`. -/
 theorem dmse_optimalEqualizer_le {M K : ℕ}
@@ -307,7 +307,7 @@ theorem dmse_optimalEqualizer_le {M K : ℕ}
     exact mul_nonneg hsq hpos
   linarith
 
-/-- **Theorem 1 (Uniqueness)** (`\label{bopt}`, `isit_arXiv2.tex:337-355`): when `0 < 1 + 2 σ_q^2`
+/-- **Theorem 1 (Uniqueness)** (Eq. (9), `isit_arXiv2.tex:337-355`): when `0 < 1 + 2 σ_q^2`
 and `0 < SNR`, `DMSE(a, b) = DMSE(a, b_opt)` holds if and only if `b = b_opt`. -/
 theorem dmse_eq_dmse_optimalEqualizer_iff {M K : ℕ}
     (H : Matrix (Fin (M + M)) (Fin K) ℝ) {sq : ℝ} (hsq : 0 < 1 + 2 * sq)
@@ -325,7 +325,7 @@ theorem dmse_eq_dmse_optimalEqualizer_iff {M K : ℕ}
     linarith
   · rintro rfl; rfl
 
-/-- Minimum DMSE in subtraction form (`\eqref{dmse_mil}`, `isit_arXiv2.tex:358-360`):
+/-- Minimum DMSE in subtraction form (Eq. (11), `isit_arXiv2.tex:358-360`):
 `DMSE(a, b_opt) = (1 + 2 σ_q^2) aᵀ [I - Hᵀ ((1 / SNR) I + H Hᵀ)⁻¹ H] a`. -/
 theorem dmse_optimalEqualizer_eq_sub_form {M K : ℕ}
     (H : Matrix (Fin (M + M)) (Fin K) ℝ) (sq : ℝ) {snr : ℝ} (hsnr : 0 < snr)
@@ -349,6 +349,7 @@ theorem dmse_optimalEqualizer_eq_sub_form {M K : ℕ}
   have hbOpt_quad : optimalEqualizer H snr a ⬝ᵥ (A *ᵥ optimalEqualizer H snr a) =
       a ⬝ᵥ ((Hᵀ * A⁻¹ * H) *ᵥ a) := by
     have hAb : A *ᵥ optimalEqualizer H snr a = H *ᵥ a := by
+      rw [optimalEqualizer_def]
       change A *ᵥ (A⁻¹ *ᵥ (H *ᵥ a)) = H *ᵥ a
       rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv A hA_det, Matrix.one_mulVec]
     have hHa : H *ᵥ a = a ᵥ* Hᵀ := by
@@ -370,7 +371,7 @@ theorem dmse_optimalEqualizer_eq_sub_form {M K : ℕ}
     ring
   rw [hsub, Matrix.sub_mulVec, Matrix.one_mulVec, dotProduct_sub]
 
-/-- Woodbury matrix inversion identity (`\eqref{dmsee}`, `isit_arXiv2.tex:361-365`):
+/-- Woodbury matrix inversion identity (Eq. (12), `isit_arXiv2.tex:361-365`):
 `I - Hᵀ ((1 / SNR) I + H Hᵀ)⁻¹ H = (I + SNR Hᵀ H)⁻¹`. -/
 theorem one_sub_transpose_mul_inv_eq_inv_one_add {M K : ℕ}
     (H : Matrix (Fin (M + M)) (Fin K) ℝ) {snr : ℝ} (hsnr : 0 < snr) :
@@ -400,7 +401,7 @@ theorem one_sub_transpose_mul_inv_eq_inv_one_add {M K : ℕ}
     _ = 1 := by
           rw [hAA, Matrix.mul_one, add_sub_cancel_right]
 
-/-- Minimum DMSE in Woodbury form (`\eqref{dmsee}`, `isit_arXiv2.tex:363-365`):
+/-- Minimum DMSE in Woodbury form (Eq. (12), `isit_arXiv2.tex:363-365`):
 `DMSE(a, b_opt) = (1 + 2 σ_q^2) aᵀ (I + SNR Hᵀ H)⁻¹ a`. -/
 theorem dmse_optimalEqualizer_eq_woodbury_form {M K : ℕ}
     (H : Matrix (Fin (M + M)) (Fin K) ℝ) (sq : ℝ) {snr : ℝ} (hsnr : 0 < snr)
@@ -459,8 +460,8 @@ end RemarksOneAndTwo
 
 section LayerTwoAggregationAndTheorem2
 
-/-- Exact global model update error decomposition (`\label{decode_error_add}`,
-`isit_arXiv2.tex:392-398`): when decoding succeeds (`u_dec = ∑_k a_k Δw̄_k`),
+/-- Exact global model update error decomposition (Eq. (14), `isit_arXiv2.tex:392-398`):
+when decoding succeeds (`u_dec = ∑_k a_k Δw̄_k`),
 `Δw_G = (1 / (1ᵀ a)) ∑_k a_k Δw_k + (∑_k a_k Δŵ_k + ∑_k a_k ε_k) / (η 1ᵀ a) -
 (∑_k a_k σ_k Δŵ_k) / (1ᵀ a)`. -/
 theorem globalUpdateEstimate_error_decomposition {K s : ℕ}
@@ -627,7 +628,7 @@ theorem qmse_eq_qmse_optimalEta_iff {K : ℕ} {sq : ℝ} (hsq : 0 < 1 + sq)
     · exact inv_injective (sub_eq_zero.mp (sq_eq_zero_iff.mp h3))
   · rintro rfl; rfl
 
-/-- Minimum QMSE formula (`Eq. (16)`, `isit_arXiv2.tex:457-460`):
+/-- Minimum QMSE formula (Eq. (19), `isit_arXiv2.tex:457-460`):
 `QMSE(a, η_opt) = (1 / (1ᵀ a)^2) (aᵀ diag(σ^2) a - (aᵀ diag(σ) a)^2 / ((1 + σ_q^2) ‖a‖^2))`. -/
 theorem qmse_optimalEta_eq {K : ℕ} {sq : ℝ} (hsq : 0 < 1 + sq)
     (σ a : Fin K → ℝ) (ha : ∑ k : Fin K, a k ^ 2 ≠ 0) :
@@ -665,7 +666,7 @@ theorem qmse_optimalEta_eq {K : ℕ} {sq : ℝ} (hsq : 0 < 1 + sq)
       _ = S2 - S1 ^ 2 / ((1 + sq) * S0) := by ring
   rw [hexp]
 
-/-- Nonnegativity of `QMSE(a, η_opt)` via Cauchy–Schwarz (`Eq. (16)`, `isit_arXiv2.tex:459`). -/
+/-- Nonnegativity of `QMSE(a, η_opt)` via Cauchy–Schwarz (Eq. (19), `isit_arXiv2.tex:459`). -/
 theorem qmse_optimalEta_nonneg {K : ℕ} {sq : ℝ} (hsq : 0 ≤ sq)
     (σ a : Fin K → ℝ) (ha : ∑ k : Fin K, a k ^ 2 ≠ 0) :
     0 ≤ qmse sq σ a (optimalEta sq σ a) := by
@@ -765,8 +766,9 @@ theorem invOneAddSnrTransposeMul_posDef {M K : ℕ}
 
 /-- Convexity of the relaxed feasible set `{a ∈ ℝ^K : ∀ k, 1 ≤ a_k}` (`isit_arXiv2.tex:473-475`). -/
 theorem convex_coeffRelaxedSet (K : ℕ) : Convex ℝ (coeffRelaxedSet K) := by
-  intro a ha b hb u v hu hv huv k
+  intro a ha b hb u v hu hv huv
   simp only [mem_coeffRelaxedSet_iff] at ha hb ⊢
+  intro k
   calc 1 = u * 1 + v * 1 := by linarith
     _ ≤ u * a k + v * b k :=
       add_le_add (mul_le_mul_of_nonneg_left (ha k) hu) (mul_le_mul_of_nonneg_left (hb k) hv)

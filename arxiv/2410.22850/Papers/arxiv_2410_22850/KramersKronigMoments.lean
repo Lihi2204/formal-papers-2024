@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. Curcio, G. Dattoli, E. Di Palma, P.
    Natalini, P. E. Ricci, "Nearly cosine series and generalized trigonometric functions",
-   arXiv:2410.22850 (v1), https://arxiv.org/abs/2410.22850. Original paper copyright (c) 2024
+   arXiv:2410.22850 (v2), https://arxiv.org/abs/2410.22850. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -33,7 +33,7 @@ import TauCeti.MeasureTheory.Integral.OddSymmetric
 # Appendices A and B: Kramers–Kronig Relations and Second-Moment Divergence
 
 Formalization of Appendices A and B and Figure 6 (`main.tex:583-692`) of Curcio, Dattoli, Di
-Palma, Natalini, and Ricci (`arXiv:2410.22850v1`):
+Palma, Natalini, and Ricci (`arXiv:2410.22850v2`):
 
 1. **Appendix A — Elementary Lorentzian Hilbert transform pair (Eq 43, `main.tex:626-633`)**:
    `lorentzianSymm`, `lorentzianAsymm`, `hilbertTransformPV_lorentzianSymm`, and
@@ -57,7 +57,7 @@ Palma, Natalini, and Ricci (`arXiv:2410.22850v1`):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2410.22850v1`, lines 583–692):
+* `main.tex` (`arXiv:2410.22850v2`, lines 583–692):
   `\label{GrindEQ__43_}` (`lorentzianSymm`, `lorentzianAsymm`,
   `hilbertTransformPV_lorentzianSymm`, `hilbertTransformPV_lorentzianAsymm`),
   `\label{GrindEQ__40a_}`–`\label{GrindEQ__42_}` (`hilbertTransformPV_nearlyCos`,

@@ -47,7 +47,7 @@ characteristic rays in `(x + y, x - y)` and Picard/Gronwall iteration, supportin
 
 ## Source correspondence
 
-* `IEEE-mov-hor-obs.tex` (`arXiv:2401.02516v1`, Section III):
+* `IEEE-mov-hor-obs.tex` (`arXiv:2401.02516v2`, Section III):
   * Uniqueness in Theorem 4 (L389-395) for `\label{eq:parabolicKernelCond1}`--
     `\label{eq:parabolicKernelCond3}` (L378-382).
 -/

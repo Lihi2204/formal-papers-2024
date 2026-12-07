@@ -37,17 +37,17 @@ frame $\{E_1, E_2, E_3\}$ of $\mathrm{Sol}$ for `arXiv:2404.01963` (v1).
 
 ## Source correspondence
 
-* `\label{sec-preliminaries}` (`main.tex`, Section 2):
+* Section 2 (`main.tex:153`):
   - Lie brackets (`main.tex`, line 195): `mlieBracket_e1_e2`, `mlieBracket_e2_e3`,
     `mlieBracket_e1_e3`.
-  - `\label{Derivate-Ei-Ej}`: `leviCivita_e1_e1` through `leviCivita_e3_e3`.
-  - `\label{curv-1}` and `\label{curv-2}`: `curvatureTensor_e1_e2_e1` through
+  - Eq. (2.3): `leviCivita_e1_e1` through `leviCivita_e3_e3`.
+  - Eqs. (2.4) and (2.5): `curvatureTensor_e1_e2_e1` through
     `curvatureTensor_e2_e3_e3`, `curvatureTensor_sol_eq`, `riemannFour`,
     `riemannFour_e1_e2_e1_e2`, `riemannFour_e1_e3_e1_e3`, `riemannFour_e2_e3_e2_e3`.
-  - `\label{T}` and `\label{nablaTV}`: `curveVelocityWithin_sol_eq`, `curveVelocity_sol_eq`,
+  - Eqs. (2.6) and (2.8): `curveVelocityWithin_sol_eq`, `curveVelocity_sol_eq`,
     `alongCurveWithin_sol_eq`, `alongCurve_sol_eq`.
-* `\label{Sec-proofs}` (`main.tex`, Section 4):
-  - `\label{curv-3}`: `riemannFour_T_N_T_N`, `riemannFour_T_N_T_B`, `riemannFour_B_T_B_T`,
+* Section 4 (`main.tex:326`):
+  - Eq. (4.2): `riemannFour_T_N_T_N`, `riemannFour_T_N_T_B`, `riemannFour_B_T_B_T`,
     `riemannFour_B_N_N_T`, `riemannFour_B_N_B_T`.
 
 ## Formalization notes

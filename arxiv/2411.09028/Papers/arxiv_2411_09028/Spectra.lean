@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jon Harrison, Clare Pruss, "Circulant
-   graphs as an example of discrete quantum unique ergodicity", arXiv:2411.09028 (v1),
+   graphs as an example of discrete quantum unique ergodicity", arXiv:2411.09028 (v2),
    https://arxiv.org/abs/2411.09028. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Mathlib.RingTheory.RootsOfUnity.Complex
 /-!
 # Spectra and Eigenvalue Multiplicities of Circulant Graphs
 
-This module formalizes Section 3 of Harrison and Pruss (`arXiv:2411.09028v1`): trigonometric
+This module formalizes Section 3 of Harrison and Pruss (`arXiv:2411.09028v2`): trigonometric
 eigenvalues and real/rotated Fourier eigenbases of `circulantGraphFin n a`, the cyclotomic
 root-of-unity multiplicity classification for prime-order 4-regular circulant graphs, the
 `C_{13}(2, 3)` quadruple-multiplicity witness, and a standard-Lean-axioms disproof of the

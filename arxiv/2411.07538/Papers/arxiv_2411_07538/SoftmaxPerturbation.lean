@@ -26,21 +26,21 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 Row-wise `1`-Lipschitz continuity of `softmaxMatrix`, pre-attention score and Softmax kernel
 perturbation bounds under `W^Q`, `W^K`, and joint `(W^Q, W^K)` perturbations, and Frobenius upper
 bounds on `softmaxScoreGradSample`, `softmaxGradWQ`, and `softmaxGradWK` (`arXiv:2411.07538v1`,
-Appendix 1.2, `\label{lemma:attention}`).
+Appendix 1.2, Lemma 2).
 
 ## Main declarations
 
-- Row-wise Softmax & score/kernel perturbations (`\label{lemma:attention}`(1)–(3)):
+- Row-wise Softmax & score/kernel perturbations (Lemma 2(1)–(3)):
   `frobNorm_softmaxMatrix_sub_le`, `frobNorm_softmaxMatrix_sub_le_mul_card`,
   `frobNorm_softmaxScore_sub_{WQ,WK}_le`, `frobNorm_softmaxKernel_sub_{WQ,WK,QKV}_le`,
   `frobNorm_softmaxAttentionKernels_sub_{WQ,WK}_le`.
-- Score-gradient and `W^Q`/`W^K` gradient upper bounds (`\label{lemma:attention}`(4)–(5)):
+- Score-gradient and `W^Q`/`W^K` gradient upper bounds (Lemma 2(4)–(5)):
   `frobNorm_softmaxScoreGradSample_le`, `frobNorm_softmaxGrad{WQ,WK}_sample_le`,
   `frobNorm_softmaxGrad{WQ,WK}_le`, `frobNorm_softmaxGrad{WQ,WK}_le_of_pos`.
 
 ## Source correspondence
 
-- Appendix 1.2 (`\label{lemma:attention}`): Softmax kernel perturbation bounds and query/key
+- Appendix 1.2 (Lemma 2): Softmax kernel perturbation bounds and query/key
   gradient norm bounds.
 
 ## Formalization notes

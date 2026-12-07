@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michele Caprio, "Optimal Transport for
-   $ε$-Contaminated Credal Sets: To the Memory of Sayan Mukherjee", arXiv:2410.03267 (v1),
+   $ε$-Contaminated Credal Sets: To the Memory of Sayan Mukherjee", arXiv:2410.03267 (v3),
    https://arxiv.org/abs/2410.03267. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ import Mathlib.Analysis.Normed.Group.InfiniteSum
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 
 /-!
-# Source Discrepancy Counterexamples (`arXiv:2410.03267v1`)
+# Source Discrepancy Counterexamples (`arXiv:2410.03267v3`)
 
 Kernel-checked shared-carrier counterexamples accompanying the boundary-condition and statement
 notes in `Papers/arxiv_2410_03267/README.md` (`## Formalization Notes`):

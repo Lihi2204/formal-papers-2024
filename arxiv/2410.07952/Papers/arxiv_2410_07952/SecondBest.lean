@@ -30,7 +30,7 @@ import Mathlib.Topology.Order.DenselyOrdered
 
 This module formalizes Section 5 ("Second-best Eco-driving Incentive Mechanism") and Appendix A.1
 of Niazi, Cho, Dahleh, Dong, and Wu (2025), *Eco-driving Incentive Mechanisms for Mitigating
-Emissions in Urban Transportation* (`arXiv:2410.07952v1`).
+Emissions in Urban Transportation* (`arXiv:2410.07952v2`).
 
 ## Main declarations
 
@@ -65,7 +65,7 @@ Emissions in Urban Transportation* (`arXiv:2410.07952v1`).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2410.07952v1`):
+- `main.tex` (`arXiv:2410.07952v2`):
   - Section 5.1 (`\label{def:IC}`, differential equation L608, Appendix A.1 `\label{eq:IC-def2}`):
     `IsTruthful`, `reportingCost`, `reportingMargin`,
     `isTruthful_iff_concaveOn_and_supergradient`, `isTruthful_of_concaveOn_of_hasDerivWithinAt`,

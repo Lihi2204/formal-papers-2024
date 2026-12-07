@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Justin Le,
-   "Generative Modeling with Diffusion", arXiv:2412.10948 (v1),
+   "Generative Modeling with Diffusion", arXiv:2412.10948 (v2),
    https://arxiv.org/abs/2412.10948. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -18,7 +18,7 @@ public import «Papers».arxiv_2412_10948.Schedule
 
 This module formalizes Appendix B (`\label{sec:time_discretization}`, Algorithm 3
 `\label{discretization_algo}`) of Justin Le, *"Generative Modeling with Diffusion"*,
-`arXiv:2412.10948v1`, including the linear-$\beta$ noise schedule, the literal Algorithm 3
+`arXiv:2412.10948v2`, including the linear-$\beta$ noise schedule, the literal Algorithm 3
 formula, its discrepancy with $\beta(t_n) = \sqrt{1 - e^{-2t_n}}$, and the repaired cumulative-time
 discretization.
 
@@ -43,14 +43,14 @@ discretization.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2412.10948v1`):
+Corresponds to `main.tex` (`arXiv:2412.10948v2`):
 * Appendix B (`\label{sec:time_discretization}`, Algorithm 3 `\label{discretization_algo}`):
   `linearBetaSchedule`, `algo3StepSize`, `algo3Time`, `repairedScheduleTime`,
   `repairedScheduleStepSize`, and `repairedTimeGrid`.
 
 ## Formalization notes
 
-* In Appendix B (Algorithm 3, `\label{discretization_algo}`) of `arXiv:2412.10948v1`, the step
+* In Appendix B (Algorithm 3, `\label{discretization_algo}`) of `arXiv:2412.10948v2`, the step
   sizes are specified as $\Delta t_n = -\frac{1}{2}\ln(1 - \beta_n)$ and summed into
   $t_n = \sum_{k=1}^n \Delta t_k$, omitting the square on $\beta_n$ in
   $\beta_n = \sqrt{1 - e^{-2t_n}}$ and applying the cumulative-time inverse formula to $\Delta t_n$
@@ -59,7 +59,7 @@ Corresponds to `main.tex` (`arXiv:2412.10948v1`):
   $t_n = -\frac{1}{2}\ln(1 - \beta_n^2)$ for $n \ge 1$ (`repairedScheduleTime`) with increments
   $\Delta t_n = t_n - t_{n-1}$ (`repairedScheduleStepSize`) recovers $\beta(t_n) = \beta_n$ for
   all $1 \le n \le N$ (`repairedTimeGrid_beta_eq`).
-* In Appendix B (`\label{sec:time_discretization}`) of `arXiv:2412.10948v1`, the text states
+* In Appendix B (`\label{sec:time_discretization}`) of `arXiv:2412.10948v2`, the text states
   that $\Delta t_n$ increases with respect to $n$. For the repaired cumulative schedule,
   $\Delta t_n$ is strictly increasing for $2 \le n \le N$
   (`strictMonoOn_repairedScheduleStepSize_ge_two`), whereas $\Delta t_1 < \Delta t_2$ holds for
@@ -158,7 +158,7 @@ theorem linearBetaSchedule_bounds {N : ℕ} (hN : 2 ≤ N) {β₁ βN : ℝ}
   ⟨linearBetaSchedule_pos hN hβ₁ hβ hn₁, linearBetaSchedule_lt_one hN hβ hβN hnN⟩
 
 /-- Literal step-size expression $\Delta t_n = -\frac{1}{2}\ln(1 - \beta_n)$ written in
-Appendix B (Algorithm 3) of `arXiv:2412.10948v1`. -/
+Appendix B (Algorithm 3) of `arXiv:2412.10948v2`. -/
 def algo3StepSize (N : ℕ) (β₁ βN : ℝ) (n : ℕ) : ℝ :=
   -(1 / 2) * Real.log (1 - linearBetaSchedule N β₁ βN n)
 
@@ -172,7 +172,7 @@ theorem algo3StepSize_apply (N : ℕ) (β₁ βN : ℝ) (n : ℕ) :
     algo3StepSize N β₁ βN n = -(1 / 2) * Real.log (1 - linearBetaSchedule N β₁ βN n) := rfl
 
 /-- Literal cumulative time sum $t_n = \sum_{k=1}^n \Delta t_k$ from Appendix B (Algorithm 3) of
-`arXiv:2412.10948v1`. -/
+`arXiv:2412.10948v2`. -/
 def algo3Time (N : ℕ) (β₁ βN : ℝ) (n : ℕ) : ℝ :=
   ∑ k ∈ Finset.Icc 1 n, algo3StepSize N β₁ βN k
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adrian Göß, Robert Burlacu, Alexander
-   Martin, "Parabolic Approximation & Relaxation for MINLP", arXiv:2407.06143 (v1),
+   Martin, "Parabolic Approximation & Relaxation for MINLP", arXiv:2407.06143 (v2),
    https://arxiv.org/abs/2407.06143. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import Mathlib.Tactic.Ring
 # Core Definitions for Parabolic Approximation and MIP Model
 
 Foundational definitions for the one-sided parabolic approximation framework of Göß, Burlacu,
-and Martin (`arXiv:2407.06143v1`), covering paraboloids and their partial derivatives, the
+and Martin (`arXiv:2407.06143v2`), covering paraboloids and their partial derivatives, the
 approximation conditions `(C1)` and `(C2)`, `ℓ¹`-Lipschitz continuity on boxes via `PiLp 1`,
 discretization grids, neighbor sets, and both the literal and repaired mixed-integer linear
 programs for computing paraboloid approximations.
@@ -50,7 +50,7 @@ programs for computing paraboloid approximations.
 
 ## Source correspondence
 
-Corresponds to `arXiv:2407.06143v1`:
+Corresponds to `arXiv:2407.06143v2`:
 
 - `introduction.tex` (§1.2): `Paraboloid`, `l1Norm`.
 - `approximation.tex` (§2, `(C1)`, `(C2)`): `l1LipschitzOn`, `maxParaboloid`,

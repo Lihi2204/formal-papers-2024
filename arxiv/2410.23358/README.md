@@ -1,5 +1,7 @@
 # Counting the Fission Trees and Nonabelian Hodge Graphs (Untwisted Case) (`arXiv:2410.23358`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Philip Boalch's paper *Counting the fission trees and nonabelian Hodge graphs (untwisted case)* (`arXiv:2410.23358v3`, *J. Geom. Phys.* 214 (2025) 105512), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero external axioms.
 
 ## Formalization Notes

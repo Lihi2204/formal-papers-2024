@@ -3,14 +3,16 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Travis E. Gibson, Sawal Acharya, Anjali Parashar, Joseph E. Gaudio, and Anuradha M. Annaswamy,
 "On the stability of gradient descent with second order dynamics for time-varying cost
-functions", arXiv:2405.13765 (v1), https://arxiv.org/abs/2405.13765. Original paper copyright
+functions", arXiv:2405.13765 (v3), https://arxiv.org/abs/2405.13765. Original paper copyright
 (c) 2024-2025 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original authors is implied.
 See README.md. -/
 
-public import PaperLib.Optimization.FirstOrder.StrongSmooth
+public import PaperLib.Optimization.FirstOrder.Smoothness
+
+import PaperLib.Optimization.FirstOrder.StrongSmooth
 
 /-!
 # Preliminaries: High-Order Tuner Dynamics, Assumptions, and Convexity Lemmas
@@ -19,7 +21,7 @@ Formalization of the discrete-time High-Order Tuner (HT) dynamics, standing smoo
 convexity, and common-minimizer assumptions, Appendix A convex optimization lemmas, and
 shared Lyapunov functions and one-step quadratic expansion from Gibson, Acharya, Parashar,
 Gaudio, and Annaswamy (*On the stability of gradient descent with second order dynamics for
-time-varying cost functions*, `arXiv:2405.13765v1`, Section 2 and Appendix A).
+time-varying cost functions*, `arXiv:2405.13765v3`, Section 2 and Appendix A).
 
 ## Main declarations
 
@@ -110,42 +112,41 @@ time-varying cost functions*, `arXiv:2405.13765v1`, Section 2 and Appendix A).
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2405.13765v1`):
+From `main.tex` (`arXiv:2405.13765v3`):
 
-- Section 2, `\eqref{eq:hot}`, `\eqref{eq:hota}`–`\eqref{eq:hotc}`, `\eqref{eq:hyperparameters}`:
+- Section 2, Eqs. (1a)–(1c) and Eq. (2):
   `Papers.arxiv_2405_13765.IsHighOrderTuner`, `Papers.arxiv_2405_13765.htPair`,
   `Papers.arxiv_2405_13765.htY`, `Papers.arxiv_2405_13765.htZ`,
   `Papers.arxiv_2405_13765.htX`.
-- Section 2, `\label{def:convex}`, `\label{def:smooth}`, `\label{strongly_convex_defi}`:
+- Section 2, Definitions 1–3:
   `ConvexOn`, `TauCeti.HasLipschitzGrad`,
   `Papers.arxiv_2405_13765.strongConvexOn_iff_forall_add_inner_add_half_le`.
-- Section 2, `\label{assump:1}`–`\label{assump:3}`:
+- Section 2, Assumptions 1–3:
   `Papers.arxiv_2405_13765.IsSmoothConvexBounded`,
   `Papers.arxiv_2405_13765.HasCommonMinimizer`,
   `Papers.arxiv_2405_13765.IsSmoothnessUpperBound`.
-- Appendix A, `\label{focc_property}`:
+- Appendix A, Lemma A.1:
   `Papers.arxiv_2405_13765.convexOn_first_order_condition`.
-- Appendix A, `\label{lem:smooth}`:
+- Appendix A, Lemma A.2:
   `Papers.arxiv_2405_13765.hasLipschitzGrad_iff_quad_upper_bound`.
-- Appendix A, `\label{lem:strong}`:
+- Appendix A, Lemma A.3:
   `Papers.arxiv_2405_13765.strongConvexOn_grad_mono`.
-- Appendix A, `\label{lem:coercivity}`:
+- Appendix A, Lemma A.4:
   `Papers.arxiv_2405_13765.smoothConvex_cocoercive`.
-- Appendix A, `\label{lem:coercivity_strong}`:
+- Appendix A, Lemma A.5:
   `Papers.arxiv_2405_13765.strongSmooth_cocoercive`.
-- Appendix A, `\label{lem:dist_min}`:
+- Appendix A, Lemma A.6:
   `Papers.arxiv_2405_13765.smoothConvex_dist_min`.
-- Appendix A, `\label{lem:dist_min_strong}`:
+- Appendix A, Lemma A.7:
   `Papers.arxiv_2405_13765.strongConvex_dist_min`.
-- Appendix A, `\label{lem:bubeck}`:
+- Appendix A, Lemma A.8:
   `Papers.arxiv_2405_13765.bubeck_smooth_convex_ineq`.
-- Appendix A, `\label{cor:bubeck}`:
+- Appendix A, Corollary A.8.1:
   `Papers.arxiv_2405_13765.bubeck_minimizer_ineq`.
-- Appendix A, `\label{lem:bubeck_lambda}`:
+- Appendix A, Lemma A.9:
   `Papers.arxiv_2405_13765.bubeck_lambda_ineq`,
   `Papers.arxiv_2405_13765.bubeck_lambda_normP_ineq`.
-- Section 2.1–2.3, `\eqref{eq:thm1_lyap}`, `\eqref{eq:thm2:conditions}`,
-  `\eqref{eq:thm2:c5-c7}`, `\eqref{eq:thm2:lyap}`, `\eqref{eq:rho_t}`:
+- Sections 2.1–2.3, Eq. (4), Eqs. (15)–(17), Eqs. (25a)–(25b):
   `Papers.arxiv_2405_13765.lyapV`, `Papers.arxiv_2405_13765.lyapW`,
   `Papers.arxiv_2405_13765.thm2C5`, `Papers.arxiv_2405_13765.thm2C6`,
   `Papers.arxiv_2405_13765.thm2C7`, `Papers.arxiv_2405_13765.thm2D7`,
@@ -155,7 +156,7 @@ From `main.tex` (`arXiv:2405.13765v1`):
   `Papers.arxiv_2405_13765.quadForm_nonpos_of_four_mul_le`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -181,16 +182,16 @@ def IsHighOrderTuner (g : ℕ → E → E) (γ μ β normP : ℕ → ℝ) (x y z
     y (t + 1) = x t - (μ t / normP t) • g t (x t) ∧
     z (t + 1) = z t - (γ t / normP t) • g t (x t)
 
-/-- Defining predicate for `Optimization.HighOrderTuner.IsHighOrderTuner`. -/
+/-- Defining predicate for `Papers.arxiv_2405_13765.IsHighOrderTuner`. -/
 theorem isHighOrderTuner_def (g : ℕ → E → E) (γ μ β normP : ℕ → ℝ) (x y z : ℕ → E) :
     IsHighOrderTuner g γ μ β normP x y z =
       (∀ t : ℕ,
         x t = β t • z t + (1 - β t) • y t ∧
         y (t + 1) = x t - (μ t / normP t) • g t (x t) ∧
-        z (t + 1) = z t - (γ t / normP t) • g t (x t)) := rfl
+        z (t + 1) = z t - (γ t / normP t) • g t (x t)) := by rfl
 
-/-- Characterization of `Optimization.HighOrderTuner.IsHighOrderTuner`. -/
-@[simp, grind =]
+/-- Characterization of `Papers.arxiv_2405_13765.IsHighOrderTuner`. -/
+@[grind =]
 theorem isHighOrderTuner_iff {g : ℕ → E → E} {γ μ β normP : ℕ → ℝ} {x y z : ℕ → E} :
     IsHighOrderTuner g γ μ β normP x y z ↔
       ∀ t : ℕ,
@@ -250,17 +251,17 @@ def htPair (g : ℕ → E → E) (γ μ β normP : ℕ → ℝ) (y₀ z₀ : E) 
     let x := β t • p.2 + (1 - β t) • p.1
     (x - (μ t / normP t) • g t x, p.2 - (γ t / normP t) • g t x)
 
-/-- Defining formula for `Optimization.HighOrderTuner.htPair`. -/
+/-- Defining formula for `Papers.arxiv_2405_13765.htPair`. -/
 theorem htPair_def (g : ℕ → E → E) (γ μ β normP : ℕ → ℝ) (y₀ z₀ : E) (t : ℕ) :
     htPair g γ μ β normP y₀ z₀ t =
       Nat.rec (y₀, z₀) (fun s p ↦
         let x := β s • p.2 + (1 - β s) • p.1
-        (x - (μ s / normP s) • g s x, p.2 - (γ s / normP s) • g s x)) t := rfl
+        (x - (μ s / normP s) • g s x, p.2 - (γ s / normP s) • g s x)) t := by rfl
 
 /-- Initial pair `htPair g γ μ β normP y₀ z₀ 0 = (y₀, z₀)`. -/
 @[simp]
 theorem htPair_zero (g : ℕ → E → E) (γ μ β normP : ℕ → ℝ) (y₀ z₀ : E) :
-    htPair g γ μ β normP y₀ z₀ 0 = (y₀, z₀) := rfl
+    htPair g γ μ β normP y₀ z₀ 0 = (y₀, z₀) := by rfl
 
 /-- Recursive step for `htPair g γ μ β normP y₀ z₀ (t + 1)`. -/
 @[simp]
@@ -268,57 +269,57 @@ theorem htPair_succ (g : ℕ → E → E) (γ μ β normP : ℕ → ℝ) (y₀ z
     htPair g γ μ β normP y₀ z₀ (t + 1) =
       let p := htPair g γ μ β normP y₀ z₀ t
       let x := β t • p.2 + (1 - β t) • p.1
-      (x - (μ t / normP t) • g t x, p.2 - (γ t / normP t) • g t x) := rfl
+      (x - (μ t / normP t) • g t x, p.2 - (γ t / normP t) • g t x) := by rfl
 
 /-- Constructive `y_t` trajectory sequence starting from `(y₀, z₀)`. -/
 def htY (g : ℕ → E → E) (γ μ β normP : ℕ → ℝ) (y₀ z₀ : E) (t : ℕ) : E :=
   (htPair g γ μ β normP y₀ z₀ t).1
 
-/-- Defining formula for `Optimization.HighOrderTuner.htY`. -/
+/-- Defining formula for `Papers.arxiv_2405_13765.htY`. -/
 theorem htY_def (g : ℕ → E → E) (γ μ β normP : ℕ → ℝ) (y₀ z₀ : E) (t : ℕ) :
-    htY g γ μ β normP y₀ z₀ t = (htPair g γ μ β normP y₀ z₀ t).1 := rfl
+    htY g γ μ β normP y₀ z₀ t = (htPair g γ μ β normP y₀ z₀ t).1 := by rfl
 
 /-- Initial value `htY g γ μ β normP y₀ z₀ 0 = y₀`. -/
 @[simp]
 theorem htY_zero (g : ℕ → E → E) (γ μ β normP : ℕ → ℝ) (y₀ z₀ : E) :
-    htY g γ μ β normP y₀ z₀ 0 = y₀ := rfl
+    htY g γ μ β normP y₀ z₀ 0 = y₀ := by rfl
 
 /-- Constructive `z_t` trajectory sequence starting from `(y₀, z₀)`. -/
 def htZ (g : ℕ → E → E) (γ μ β normP : ℕ → ℝ) (y₀ z₀ : E) (t : ℕ) : E :=
   (htPair g γ μ β normP y₀ z₀ t).2
 
-/-- Defining formula for `Optimization.HighOrderTuner.htZ`. -/
+/-- Defining formula for `Papers.arxiv_2405_13765.htZ`. -/
 theorem htZ_def (g : ℕ → E → E) (γ μ β normP : ℕ → ℝ) (y₀ z₀ : E) (t : ℕ) :
-    htZ g γ μ β normP y₀ z₀ t = (htPair g γ μ β normP y₀ z₀ t).2 := rfl
+    htZ g γ μ β normP y₀ z₀ t = (htPair g γ μ β normP y₀ z₀ t).2 := by rfl
 
 /-- Initial value `htZ g γ μ β normP y₀ z₀ 0 = z₀`. -/
 @[simp]
 theorem htZ_zero (g : ℕ → E → E) (γ μ β normP : ℕ → ℝ) (y₀ z₀ : E) :
-    htZ g γ μ β normP y₀ z₀ 0 = z₀ := rfl
+    htZ g γ μ β normP y₀ z₀ 0 = z₀ := by rfl
 
 /-- Constructive `x_t` trajectory sequence starting from `(y₀, z₀)`. -/
 def htX (g : ℕ → E → E) (γ μ β normP : ℕ → ℝ) (y₀ z₀ : E) (t : ℕ) : E :=
   β t • htZ g γ μ β normP y₀ z₀ t + (1 - β t) • htY g γ μ β normP y₀ z₀ t
 
-/-- Defining formula for `Optimization.HighOrderTuner.htX`. -/
+/-- Defining formula for `Papers.arxiv_2405_13765.htX`. -/
 theorem htX_def (g : ℕ → E → E) (γ μ β normP : ℕ → ℝ) (y₀ z₀ : E) (t : ℕ) :
     htX g γ μ β normP y₀ z₀ t =
-      β t • htZ g γ μ β normP y₀ z₀ t + (1 - β t) • htY g γ μ β normP y₀ z₀ t := rfl
+      β t • htZ g γ μ β normP y₀ z₀ t + (1 - β t) • htY g γ μ β normP y₀ z₀ t := by rfl
 
 /-- Extrapolation formula `htX_t = β_t htZ_t + (1 - β_t) htY_t`. -/
 theorem htX_eq (g : ℕ → E → E) (γ μ β normP : ℕ → ℝ) (y₀ z₀ : E) (t : ℕ) :
     htX g γ μ β normP y₀ z₀ t =
-      β t • htZ g γ μ β normP y₀ z₀ t + (1 - β t) • htY g γ μ β normP y₀ z₀ t := rfl
+      β t • htZ g γ μ β normP y₀ z₀ t + (1 - β t) • htY g γ μ β normP y₀ z₀ t := by rfl
 
 /-- Primary update formula `htY_{t+1} = htX_t - (μ_t / normP_t) g_t(htX_t)`. -/
 theorem htY_succ (g : ℕ → E → E) (γ μ β normP : ℕ → ℝ) (y₀ z₀ : E) (t : ℕ) :
     htY g γ μ β normP y₀ z₀ (t + 1) =
-      htX g γ μ β normP y₀ z₀ t - (μ t / normP t) • g t (htX g γ μ β normP y₀ z₀ t) := rfl
+      htX g γ μ β normP y₀ z₀ t - (μ t / normP t) • g t (htX g γ μ β normP y₀ z₀ t) := by rfl
 
 /-- Momentum update formula `htZ_{t+1} = htZ_t - (γ_t / normP_t) g_t(htX_t)`. -/
 theorem htZ_succ (g : ℕ → E → E) (γ μ β normP : ℕ → ℝ) (y₀ z₀ : E) (t : ℕ) :
     htZ g γ μ β normP y₀ z₀ (t + 1) =
-      htZ g γ μ β normP y₀ z₀ t - (γ t / normP t) • g t (htX g γ μ β normP y₀ z₀ t) := rfl
+      htZ g γ μ β normP y₀ z₀ t - (γ t / normP t) • g t (htX g γ μ β normP y₀ z₀ t) := by rfl
 
 /-- The constructive sequence `(htX, htY, htZ)` satisfies `IsHighOrderTuner`. -/
 theorem isHighOrderTuner_ht (g : ℕ → E → E) (γ μ β normP : ℕ → ℝ) (y₀ z₀ : E) :
@@ -422,14 +423,14 @@ def IsSmoothConvexBounded (f : ℕ → E → ℝ) (g : ℕ → E → E) (L : ℕ
   (∀ t : ℕ, ConvexOn ℝ Set.univ (f t) ∧ TauCeti.HasLipschitzGrad (L t) (f t) (g t)) ∧
     BddAbove (Set.range L)
 
-/-- Defining predicate for `Optimization.HighOrderTuner.IsSmoothConvexBounded`. -/
+/-- Defining predicate for `Papers.arxiv_2405_13765.IsSmoothConvexBounded`. -/
 theorem isSmoothConvexBounded_def (f : ℕ → E → ℝ) (g : ℕ → E → E) (L : ℕ → ℝ) :
     IsSmoothConvexBounded f g L =
       ((∀ t : ℕ, ConvexOn ℝ Set.univ (f t) ∧ TauCeti.HasLipschitzGrad (L t) (f t) (g t)) ∧
-        BddAbove (Set.range L)) := rfl
+        BddAbove (Set.range L)) := by rfl
 
-/-- Characterization of `Optimization.HighOrderTuner.IsSmoothConvexBounded`. -/
-@[simp, grind =]
+/-- Characterization of `Papers.arxiv_2405_13765.IsSmoothConvexBounded`. -/
+@[grind =]
 theorem isSmoothConvexBounded_iff {f : ℕ → E → ℝ} {g : ℕ → E → E} {L : ℕ → ℝ} :
     IsSmoothConvexBounded f g L ↔
       (∀ t : ℕ, ConvexOn ℝ Set.univ (f t) ∧ TauCeti.HasLipschitzGrad (L t) (f t) (g t)) ∧
@@ -470,12 +471,12 @@ section CommonMinimizerAndUpperBound
 def HasCommonMinimizer {E : Type*} (f : ℕ → E → ℝ) (xStar : E) : Prop :=
   ∀ t : ℕ, IsMinOn (f t) Set.univ xStar
 
-/-- Defining predicate for `Optimization.HighOrderTuner.HasCommonMinimizer`. -/
+/-- Defining predicate for `Papers.arxiv_2405_13765.HasCommonMinimizer`. -/
 theorem hasCommonMinimizer_def {E : Type*} (f : ℕ → E → ℝ) (xStar : E) :
-    HasCommonMinimizer f xStar = (∀ t : ℕ, IsMinOn (f t) Set.univ xStar) := rfl
+    HasCommonMinimizer f xStar = (∀ t : ℕ, IsMinOn (f t) Set.univ xStar) := by rfl
 
-/-- Characterization of `Optimization.HighOrderTuner.HasCommonMinimizer`. -/
-@[simp, grind =]
+/-- Characterization of `Papers.arxiv_2405_13765.HasCommonMinimizer`. -/
+@[grind =]
 theorem hasCommonMinimizer_iff {E : Type*} {f : ℕ → E → ℝ} {xStar : E} :
     HasCommonMinimizer f xStar ↔ ∀ t : ℕ, IsMinOn (f t) Set.univ xStar := Iff.rfl
 
@@ -503,13 +504,13 @@ above (`normP ∈ ℓ_∞`). -/
 def IsSmoothnessUpperBound (L normP : ℕ → ℝ) : Prop :=
   (∀ t : ℕ, L t ≤ normP t) ∧ BddAbove (Set.range normP)
 
-/-- Defining predicate for `Optimization.HighOrderTuner.IsSmoothnessUpperBound`. -/
+/-- Defining predicate for `Papers.arxiv_2405_13765.IsSmoothnessUpperBound`. -/
 theorem isSmoothnessUpperBound_def (L normP : ℕ → ℝ) :
     IsSmoothnessUpperBound L normP =
-      ((∀ t : ℕ, L t ≤ normP t) ∧ BddAbove (Set.range normP)) := rfl
+      ((∀ t : ℕ, L t ≤ normP t) ∧ BddAbove (Set.range normP)) := by rfl
 
-/-- Characterization of `Optimization.HighOrderTuner.IsSmoothnessUpperBound`. -/
-@[simp, grind =]
+/-- Characterization of `Papers.arxiv_2405_13765.IsSmoothnessUpperBound`. -/
+@[grind =]
 theorem isSmoothnessUpperBound_iff {L normP : ℕ → ℝ} :
     IsSmoothnessUpperBound L normP ↔
       (∀ t : ℕ, L t ≤ normP t) ∧ BddAbove (Set.range normP) := Iff.rfl
@@ -749,46 +750,46 @@ section LyapunovScalars
 def thm2C5 (γ μ ξ lam : ℕ → ℝ) (t : ℕ) : ℝ :=
   γ t ^ 2 + ξ (t + 1) * (γ t - μ t) ^ 2 - (1 + lam t) * γ t
 
-/-- Defining formula for `Optimization.HighOrderTuner.thm2C5`. -/
+/-- Defining formula for `Papers.arxiv_2405_13765.thm2C5`. -/
 theorem thm2C5_def (γ μ ξ lam : ℕ → ℝ) (t : ℕ) :
-    thm2C5 γ μ ξ lam t = γ t ^ 2 + ξ (t + 1) * (γ t - μ t) ^ 2 - (1 + lam t) * γ t := rfl
+    thm2C5 γ μ ξ lam t = γ t ^ 2 + ξ (t + 1) * (γ t - μ t) ^ 2 - (1 + lam t) * γ t := by rfl
 
 /-- Coefficient `c_6 := 2 (ξ_{t+1} (γ_t - μ_t) + γ_t)`. -/
 def thm2C6 (γ μ ξ : ℕ → ℝ) (t : ℕ) : ℝ :=
   2 * (ξ (t + 1) * (γ t - μ t) + γ t)
 
-/-- Defining formula for `Optimization.HighOrderTuner.thm2C6`. -/
+/-- Defining formula for `Papers.arxiv_2405_13765.thm2C6`. -/
 theorem thm2C6_def (γ μ ξ : ℕ → ℝ) (t : ℕ) :
-    thm2C6 γ μ ξ t = 2 * (ξ (t + 1) * (γ t - μ t) + γ t) := rfl
+    thm2C6 γ μ ξ t = 2 * (ξ (t + 1) * (γ t - μ t) + γ t) := by rfl
 
 /-- Coefficient `c_7 := ξ_{t+1} - ξ_t / (1 - β_t) ^ 2`. -/
 def thm2C7 (ξ β : ℕ → ℝ) (t : ℕ) : ℝ :=
   ξ (t + 1) - ξ t / (1 - β t) ^ 2
 
-/-- Defining formula for `Optimization.HighOrderTuner.thm2C7`. -/
+/-- Defining formula for `Papers.arxiv_2405_13765.thm2C7`. -/
 theorem thm2C7_def (ξ β : ℕ → ℝ) (t : ℕ) :
-    thm2C7 ξ β t = ξ (t + 1) - ξ t / (1 - β t) ^ 2 := rfl
+    thm2C7 ξ β t = ξ (t + 1) - ξ t / (1 - β t) ^ 2 := by rfl
 
 /-- Cleared-denominator coefficient `d_7 := ξ_{t+1} (1 - β_t) ^ 2 - ξ_t`. -/
 def thm2D7 (ξ β : ℕ → ℝ) (t : ℕ) : ℝ :=
   ξ (t + 1) * (1 - β t) ^ 2 - ξ t
 
-/-- Defining formula for `Optimization.HighOrderTuner.thm2D7`. -/
+/-- Defining formula for `Papers.arxiv_2405_13765.thm2D7`. -/
 theorem thm2D7_def (ξ β : ℕ → ℝ) (t : ℕ) :
-    thm2D7 ξ β t = ξ (t + 1) * (1 - β t) ^ 2 - ξ t := rfl
+    thm2D7 ξ β t = ξ (t + 1) * (1 - β t) ^ 2 - ξ t := by rfl
 
 /-- Quadratic stability condition `c_5 < 0` and `c_7 - c_6 ^ 2 / (4 c_5) ≤ 0`. -/
 def thm2QuadCond (γ μ β ξ lam : ℕ → ℝ) (t : ℕ) : Prop :=
   thm2C5 γ μ ξ lam t < 0 ∧ thm2C7 ξ β t - thm2C6 γ μ ξ t ^ 2 / (4 * thm2C5 γ μ ξ lam t) ≤ 0
 
-/-- Defining predicate for `Optimization.HighOrderTuner.thm2QuadCond`. -/
+/-- Defining predicate for `Papers.arxiv_2405_13765.thm2QuadCond`. -/
 theorem thm2QuadCond_def (γ μ β ξ lam : ℕ → ℝ) (t : ℕ) :
     thm2QuadCond γ μ β ξ lam t =
       (thm2C5 γ μ ξ lam t < 0 ∧
-        thm2C7 ξ β t - thm2C6 γ μ ξ t ^ 2 / (4 * thm2C5 γ μ ξ lam t) ≤ 0) := rfl
+        thm2C7 ξ β t - thm2C6 γ μ ξ t ^ 2 / (4 * thm2C5 γ μ ξ lam t) ≤ 0) := by rfl
 
-/-- Characterization of `Optimization.HighOrderTuner.thm2QuadCond`. -/
-@[simp, grind =]
+/-- Characterization of `Papers.arxiv_2405_13765.thm2QuadCond`. -/
+@[grind =]
 theorem thm2QuadCond_iff {γ μ β ξ lam : ℕ → ℝ} {t : ℕ} :
     thm2QuadCond γ μ β ξ lam t ↔
       thm2C5 γ μ ξ lam t < 0 ∧
@@ -848,9 +849,9 @@ theorem thm2QuadCond.beta_ne_one {γ μ β ξ lam : ℕ → ℝ} {t : ℕ}
 def prop2Rho (μ σ normP : ℕ → ℝ) (t : ℕ) : ℝ :=
   (μ t / 2) * (σ t / normP t)
 
-/-- Defining formula for `Optimization.HighOrderTuner.prop2Rho`. -/
+/-- Defining formula for `Papers.arxiv_2405_13765.prop2Rho`. -/
 theorem prop2Rho_def (μ σ normP : ℕ → ℝ) (t : ℕ) :
-    prop2Rho μ σ normP t = (μ t / 2) * (σ t / normP t) := rfl
+    prop2Rho μ σ normP t = (μ t / 2) * (σ t / normP t) := by rfl
 
 /-- Nonnegativity of `prop2Rho` when `0 ≤ μ t`, `0 ≤ σ t`, and `0 ≤ normP t`. -/
 theorem prop2Rho_nonneg {μ σ normP : ℕ → ℝ} {t : ℕ}
@@ -870,12 +871,12 @@ def prop2Omega (μ β ν σ normP : ℕ → ℝ) (t : ℕ) : ℝ :=
     ((prop2Rho μ σ normP t * ν t * (1 - (1 - β t) ^ 2)) /
       (prop2Rho μ σ normP t * (1 - β t) ^ 2 + ν t * (1 - (1 - β t) ^ 2)))
 
-/-- Defining formula for `Optimization.HighOrderTuner.prop2Omega`. -/
+/-- Defining formula for `Papers.arxiv_2405_13765.prop2Omega`. -/
 theorem prop2Omega_def (μ β ν σ normP : ℕ → ℝ) (t : ℕ) :
     prop2Omega μ β ν σ normP t =
       min ((1 - ν t) * (1 - (1 - β t) ^ 2))
         ((prop2Rho μ σ normP t * ν t * (1 - (1 - β t) ^ 2)) /
-          (prop2Rho μ σ normP t * (1 - β t) ^ 2 + ν t * (1 - (1 - β t) ^ 2))) := rfl
+          (prop2Rho μ σ normP t * (1 - β t) ^ 2 + ν t * (1 - (1 - β t) ^ 2))) := by rfl
 
 /-- Nonnegativity of `prop2Omega` under `β_t ∈ [0, 1]`, `ν_t ∈ [0, 1]`, and `0 ≤ μ_t, σ_t, normP_t`.
 -/
@@ -935,9 +936,9 @@ variable {E : Type*} [NormedAddCommGroup E]
 def lyapV (xStar : E) (y z : ℕ → E) (t : ℕ) : ℝ :=
   ‖z t - xStar‖ ^ 2 + ‖y t - z t‖ ^ 2
 
-/-- Defining formula for `Optimization.HighOrderTuner.lyapV`. -/
+/-- Defining formula for `Papers.arxiv_2405_13765.lyapV`. -/
 theorem lyapV_def (xStar : E) (y z : ℕ → E) (t : ℕ) :
-    lyapV xStar y z t = ‖z t - xStar‖ ^ 2 + ‖y t - z t‖ ^ 2 := rfl
+    lyapV xStar y z t = ‖z t - xStar‖ ^ 2 + ‖y t - z t‖ ^ 2 := by rfl
 
 /-- Nonnegativity of `lyapV xStar y z t`. -/
 theorem lyapV_nonneg (xStar : E) (y z : ℕ → E) (t : ℕ) :
@@ -947,15 +948,15 @@ theorem lyapV_nonneg (xStar : E) (y z : ℕ → E) (t : ℕ) :
 /-- Time-shift identity for `lyapV` starting at time `T`. -/
 @[simp]
 theorem lyapV_shift (xStar : E) (y z : ℕ → E) (T t : ℕ) :
-    lyapV xStar (fun s ↦ y (s + T)) (fun s ↦ z (s + T)) t = lyapV xStar y z (t + T) := rfl
+    lyapV xStar (fun s ↦ y (s + T)) (fun s ↦ z (s + T)) t = lyapV xStar y z (t + T) := by rfl
 
 /-- Weighted Lyapunov candidate `W_t = ‖z_t - xStar‖ ^ 2 + ξ_t ‖y_t - z_t‖ ^ 2`. -/
 def lyapW (ξ : ℕ → ℝ) (xStar : E) (y z : ℕ → E) (t : ℕ) : ℝ :=
   ‖z t - xStar‖ ^ 2 + ξ t * ‖y t - z t‖ ^ 2
 
-/-- Defining formula for `Optimization.HighOrderTuner.lyapW`. -/
+/-- Defining formula for `Papers.arxiv_2405_13765.lyapW`. -/
 theorem lyapW_def (ξ : ℕ → ℝ) (xStar : E) (y z : ℕ → E) (t : ℕ) :
-    lyapW ξ xStar y z t = ‖z t - xStar‖ ^ 2 + ξ t * ‖y t - z t‖ ^ 2 := rfl
+    lyapW ξ xStar y z t = ‖z t - xStar‖ ^ 2 + ξ t * ‖y t - z t‖ ^ 2 := by rfl
 
 /-- Specialization `W_t = V_t` when `ξ_t = 1` for all `t`. -/
 @[simp, grind =]
@@ -972,7 +973,7 @@ theorem lyapW_nonneg {ξ : ℕ → ℝ} (xStar : E) (y z : ℕ → E) {t : ℕ} 
 @[simp]
 theorem lyapW_shift (ξ : ℕ → ℝ) (xStar : E) (y z : ℕ → E) (T t : ℕ) :
     lyapW (fun s ↦ ξ (s + T)) xStar (fun s ↦ y (s + T)) (fun s ↦ z (s + T)) t =
-      lyapW ξ xStar y z (t + T) := rfl
+      lyapW ξ xStar y z (t + T) := by rfl
 
 end LyapunovNormed
 

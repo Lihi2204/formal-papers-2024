@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: V. Druskin, S. Moskow, and M. Zaslavsky,
    "ROM inversion of monostatic data lifted to full MIMO", arXiv:2407.00822,
-   https://arxiv.org/abs/2407.00822v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2407.00822v3. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 This module formalizes the Lippmann–Schwinger inversion, residual defect bounds, and Tikhonov
 Galerkin discretization components of Section 3 ("Step 1: The LSL algorithm for SISO data") of
 V. Druskin, S. Moskow, and M. Zaslavsky, *ROM inversion of monostatic data lifted to full MIMO*
-(`arXiv:2407.00822v1`), under standard Lean axioms.
+(`arXiv:2407.00822v3`), under standard Lean axioms.
 
 ## Main declarations
 

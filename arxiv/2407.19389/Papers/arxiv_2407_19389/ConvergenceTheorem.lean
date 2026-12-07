@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Feijie Wu, Xingchen Wang, Yaqing Wang,
    Tianci Liu, Lu Su, Jing Gao, "FIARSE: Model-Heterogeneous Federated Learning via
-   Importance-Aware Submodel Extraction", arXiv:2407.19389 (v1),
+   Importance-Aware Submodel Extraction", arXiv:2407.19389 (v3),
    https://arxiv.org/abs/2407.19389. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -54,7 +54,7 @@ Formalizes `main/convergence.tex` Section 5 (Theorem 5.4 `\label{theo:algo}`, Eq
 `\label{eq:theorem_main}`) and `appendix/proof.tex` Appendix C.3 (Eqs. (93)–(112), including
 `\label{eq:46}` Eq. (93), `\label{eq:54}` Eq. (103), `\label{eq:57}` Eq. (107),
 `\label{eq:59}` Eq. (108), and `\label{eq:60}` Eq. (109)) of `arXiv:2407.19389`
-(`arXiv:2407.19389v1`), along with the multi-round client sampling trajectory from
+(`arXiv:2407.19389v3`), along with the multi-round client sampling trajectory from
 `main/algo.tex` Section 4.2 (Algorithm 1, `\label{algo}`).
 
 Theorem 5.4 requires three repairs documented in `README.md#formalization-notes` and proved

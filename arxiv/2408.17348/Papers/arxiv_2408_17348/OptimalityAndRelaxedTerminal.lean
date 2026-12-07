@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Moritz Heinlein, Sankaranarayanan
    Subramanian, Sergio Lucia, "Robust Model Predictive Control Exploiting Monotonicity
-   Properties", arXiv:2408.17348 (v1), https://arxiv.org/abs/2408.17348, DOI:
+   Properties", arXiv:2408.17348 (v3), https://arxiv.org/abs/2408.17348, DOI:
    https://doi.org/10.1109/TAC.2025.3558137. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ import Mathlib.Topology.Order.OrderClosed
 # Global Minimizer Attainment, Optimal MPC Invariance, and Relaxed-Terminal MPC
 
 Formalizes three core results of Sections III and IV-A of Heinlein, Subramanian, and Lucia
-(`arXiv:2408.17348v1`):
+(`arXiv:2408.17348v3`):
 
 ## Main declarations
 
@@ -43,14 +43,14 @@ Formalizes three core results of Sections III and IV-A of Heinlein, Subramanian,
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2408.17348v1`):
+Corresponds to `main.tex` (`arXiv:2408.17348v3`):
 - Optimization problems `\label{eq:Closed_Loop}` and `\label{eq:Closed_Loop_Tube}`: Section 1 below.
 - Closed-loop control laws `π_N^{CL}` / `π_N^{CL_d}` (lines 1020 and 1145): Section 2 below.
 - Relaxed terminal constraint `\label{eq:RCIS_relax}` (lines 1010–1014): Section 3 below.
 
 ## Formalization Notes
 
-In lines 1020 and 1145 of `arXiv:2408.17348v1`, the optimal control law is printed as `u_0^{0*}`;
+In lines 1020 and 1145 of `arXiv:2408.17348v3`, the optimal control law is printed as `u_0^{0*}`;
 since subregion indices are 1-based (`s ∈ {1, ..., μ_s}`), the initial control input is
 `u 0 (sFirst μ_s)`. See `README.md#formalization-notes`.
 -/

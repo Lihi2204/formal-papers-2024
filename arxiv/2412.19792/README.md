@@ -1,22 +1,24 @@
-# InfAlign: Inference-Aware Language Model Alignment (`arXiv:2412.19792v1`)
+# InfAlign: Inference-Aware Language Model Alignment (`arXiv:2412.19792v5`)
+
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical definitions, lemmas, theorems, and corollaries in
 Ananth Balashankar et al., *InfAlign: Inference-aware language model alignment*
-(`arXiv:2412.19792v1`).
+(`arXiv:2412.19792v5`).
 
 ## Source & Attribution
 
 - **Title**: *InfAlign: Inference-aware language model alignment*
 - **Author(s)**: Ananth Balashankar, Ziteng Sun, Jonathan Berant, Jacob Eisenstein, Michael Collins, Adrian Hutter, Jong Lee, Chirag Nagpal, Flavien Prost, Aradhana Sinha, Ananda Theertha Suresh, Ahmad Beirami
 - **Copyright**: Copyright © 2025 Ananth Balashankar, Ziteng Sun, Jonathan Berant, Jacob Eisenstein, Michael Collins, Adrian Hutter, Jong Lee, Chirag Nagpal, Flavien Prost, Aradhana Sinha, Ananda Theertha Suresh, Ahmad Beirami (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2412.19792 (`arXiv:2412.19792v1`); arXiv cs.LG (2025)
+- **Source**: https://arxiv.org/abs/2412.19792 (`arXiv:2412.19792v5`); arXiv cs.LG (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All theoretical results in Sections 2–4 and Appendices B–C of `arXiv:2412.19792v1` are formalized
+All theoretical results in Sections 2–4 and Appendices B–C of `arXiv:2412.19792v5` are formalized
 inside `namespace Papers.arxiv_2412_19792` on canonical `MeasureTheory.Measure`,
 `InformationTheory.klDiv`, `InformationTheory.discreteKLDiv`, `ProbabilityTheory.IsProbDist`,
 `ProbabilityTheory.argmaxFin`, `ProbabilityTheory.cdf`, `ProbabilityTheory.kolmogorovSmirnovDist`,
@@ -24,7 +26,7 @@ inside `namespace Papers.arxiv_2412_19792` on canonical `MeasureTheory.Measure`,
 and `EuclideanSpace ℝ (Fin d)` carriers, using only standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`). Empirical sections (Section 5, Appendices D–G, and
 simulation plots) contain experimental evaluations rather than mathematical theorems and are not
-formalized. Two minor, repairable discrepancies in `arXiv:2412.19792v1` — the missing
+formalized. Two minor, repairable discrepancies in `arXiv:2412.19792v5` — the missing
 full-support condition in Lemma 1 (`thm:exisitence_informal`) and the KL direction and constant
 sign in Appendix C (`prop:role-of-KL`) — are documented under `## Formalization Notes` below,
 each with a formally proved counterexample and a sharp repaired theorem, together with the
@@ -32,25 +34,25 @@ continuity hypothesis in Corollary 2 (`cor:coupled_won`).
 
 ## Formalization Notes
 
-1. **Support condition in Lemma 1 (`thm:exisitence_informal`, `main.tex:542-549`, `app_proof.tex:20-26`, `arXiv:2412.19792v1`)**
+1. **Support condition in Lemma 1 (`thm:exisitence_informal`, `main.tex:542-549`, `app_proof.tex:20-26`, `arXiv:2412.19792v5`)**
    - **Compiled claim**: Lemma 1 asserts that for *any* base policy $\pi_{\mathrm{ref}}$, reward model $r$, inference-time procedure $\mathcal{T}$, and $\beta > 0$, there exists a real-valued reward function $\mathcal{R}_{r, \pi_{\mathrm{ref}}, \mathcal{T}} : \mathcal{X} \times \mathcal{Y} \to \mathbb{R}$ such that the maximizer of KL-regularized RL with reward $\mathcal{R}$ solves the InfAlign problem (`app_proof.tex:25` sets $\mathcal{R}(x, y) = \beta \log(\pi^*_{\mathcal{T}}(y \mid x) / \pi_{\mathrm{ref}}(y \mid x))$).
    - **Discrepancy**: For a general (even continuous) inference-time procedure $\mathcal{T}$, the unique InfAlign maximizer $\pi^*_{\mathcal{T}}$ can assign probability $0$ to an output $y$ where $\pi_{\mathrm{ref}}(y \mid x) > 0$, making $\log(\pi^*_{\mathcal{T}}(y \mid x) / \pi_{\mathrm{ref}}(y \mid x)) = -\infty \notin \mathbb{R}$. Because any real-valued reward $\mathcal{R} : \mathcal{X} \times \mathcal{Y} \to \mathbb{R}$ induces a Gibbs maximizer $\pi^*_{\mathcal{R}, \beta}$ with strictly positive density $\exp(\mathcal{R}/\beta)/Z > 0$ everywhere on the support of $\pi_{\mathrm{ref}}$, no real-valued reward transformation can recover $\pi^*_{\mathcal{T}}$ when $\pi^*_{\mathcal{T}}$ has strictly smaller support than $\pi_{\mathrm{ref}}$.
    - **Counterexample (`Papers.arxiv_2412_19792.disproof_existence_reward_transform_unrestricted`, standard Lean axioms)**: On $\mathcal{Y} = \{\mathrm{false}, \mathrm{true}\}$ with uniform $\pi_{\mathrm{ref}} = (\tfrac{1}{2}, \tfrac{1}{2})$, reward $r(\mathrm{false}) = 0$, $r(\mathrm{true}) = 1$, $\beta = \tfrac{1}{10}$, and the continuous procedure $\mathcal{T}(p, 1 - p) = (\sqrt{p}, 1 - \sqrt{p})$, the unique InfAlign maximizer is $\delta_{\mathrm{true}}$ (putting mass $0$ on $\mathrm{false}$), which cannot be the KL-regularized RL maximizer for any real-valued reward $\mathcal{R} : \mathrm{Unit} \times \mathrm{Bool} \to \mathbb{R}$.
    - **Sharp repair**: Assuming $\pi^*_{\mathcal{T}}$ has full support relative to $\pi_{\mathrm{ref}}$ (i.e., $\pi_{\mathrm{ref}} \ll \pi^*_{\mathcal{T}}$), the construction $\mathcal{R}(x, y) = \beta \log \frac{\mathrm{d}\pi^*_{\mathcal{T}}}{\mathrm{d}\pi_{\mathrm{ref}}}(y)$ is well-defined and yields $\pi^*_{\mathcal{T}}$ as the unique KL-regularized RL maximizer (`Papers.arxiv_2412_19792.exists_reward_transform_of_fullSupport`). Moreover, under the differentiability assumption of Theorem 1 (`lem:coupled`), full support holds automatically (`Papers.arxiv_2412_19792.exists_reward_transform_of_differentiable`).
 
-2. **KL divergence direction and constant sign in Appendix C (`prop:role-of-KL`, `main.tex:763-787`, `arXiv:2412.19792v1`)**
+2. **KL divergence direction and constant sign in Appendix C (`prop:role-of-KL`, `main.tex:763-787`, `arXiv:2412.19792v5`)**
    - **Compiled claim**: Appendix C defines the bilevel objective with the reverse KL divergence $\mathcal{L}_{\mathrm{bilevel}, \beta}(\theta) := D_{\mathrm{KL}}(\pi_\theta \| p) + \frac{1}{\beta} \mathcal{L}_{\mathrm{ro}}(\theta)$ (`main.tex:764`, where $p = \pi_{\theta^*_{\mathrm{sft}}}$) and states (`prop:role-of-KL`, `main.tex:773-776`) that $\theta^*_{\mathrm{bilevel}, \beta} = \theta^*_{\mathrm{multitask}, \beta}$ for all $\beta \in \mathbb{R}$.
    - **Discrepancy**: For a log-linear exponential family $\pi_\theta(y \mid x) = \exp(\theta^\top g(x, y) - A(\theta; x))$, the reverse KL divergence is $D_{\mathrm{KL}}(\pi_\theta \| p) = \mathbb{E}_{x \sim \mu}[A(\theta^*_{\mathrm{sft}}; x) - A(\theta; x) - (\theta^*_{\mathrm{sft}} - \theta)^\top \nabla_\theta A(\theta; x)]$, whereas the Bregman expression written in `eq:bregman` (`main.tex:781`), $\mathbb{E}_{x \sim \mu}[A(\theta; x) - A(\theta^*_{\mathrm{sft}}; x) - (\theta - \theta^*_{\mathrm{sft}})^\top \nabla_\theta A(\theta^*_{\mathrm{sft}}; x)]$, is the *forward* KL divergence $D_{\mathrm{KL}}(p \| \pi_\theta)$. Consequently, the bilevel objective with reverse KL $D_{\mathrm{KL}}(\pi_\theta \| p)$ does not in general share minimizers with $\mathcal{L}_{\mathrm{multitask}, \beta}$. In addition, `eq:last_ineq` (`main.tex:783`) writes $+\mathcal{L}_{\mathrm{sft}}(\theta^*_{\mathrm{sft}})$ in place of $-\mathcal{L}_{\mathrm{sft}}(\theta^*_{\mathrm{sft}})$, and $1/\beta$ requires $\beta \neq 0$.
    - **Counterexample (`Papers.arxiv_2412_19792.disproof_role_of_KL_reverse`, standard Lean axioms)**: For the 1-dimensional Bernoulli log-linear model ($\mathcal{X} = \{*\}$, $\mathcal{Y} = \{\mathrm{false}, \mathrm{true}\}$, $g(\mathrm{false}) = 0$, $g(\mathrm{true}) = 1$, uniform SFT data so $\theta^*_{\mathrm{sft}} = 0$, reward $r(\mathrm{false}) = 0$, $r(\mathrm{true}) = 1$, and $\beta = 1$), the reverse-KL bilevel objective has unique global minimizer $\theta^*_{\mathrm{bilevel}, 1} = 1$, whereas the multi-task objective has unique global minimizer $\theta^*_{\mathrm{multitask}, 1} = \log(\sqrt{2} + 1) \neq 1$.
    - **Sharp repair**: Replacing $D_{\mathrm{KL}}(\pi_\theta \| p)$ with the forward KL divergence $D_{\mathrm{KL}}(p \| \pi_\theta)$ yields the exact identity $D_{\mathrm{KL}}(p \| \pi_\theta) + \frac{1}{\beta} \mathcal{L}_{\mathrm{ro}}(\theta) = \mathcal{L}_{\mathrm{multitask}, \beta}(\theta) - \mathcal{L}_{\mathrm{sft}}(\theta^*_{\mathrm{sft}})$ (`Papers.arxiv_2412_19792.bilevelLossForwardKL_eq_multitaskLoss_sub_sft`), and hence exact equivalence of global minimizers for every nonzero $\beta : \mathbb{R}^\times$ (`Papers.arxiv_2412_19792.thm_role_of_KL_forward_repair`).
 
-3. **Policy-level and density-level coupled fixed-point equations in Corollary 2 (`cor:coupled_won`, `ctrl_new.tex:246-267`, `arXiv:2412.19792v1`)**
+3. **Policy-level and density-level coupled fixed-point equations in Corollary 2 (`cor:coupled_won`, `ctrl_new.tex:246-267`, `arXiv:2412.19792v5`)**
    - **Density-level variational characterization**: `Papers.arxiv_2412_19792.cor_coupled_bon` and `Papers.arxiv_2412_19792.cor_coupled_won` (in `CoupledFixedPoint.lean`, with non-vacuity witnesses `nonvacuity_cor_coupled_bon` and `nonvacuity_cor_coupled_won`) derive the coupled fixed-point equations for continuous, strictly positive probability densities `f` (`IsContPosDensity f`) on `[0, 1]` maximizing `bonFunctional N g - β * densityKL g` (respectively `wonFunctional N g - β * densityKL g`).
    - **Policy-level derivation from `IsInfAlignMaximizer`**: In `BestWorstOfN.lean`, `Papers.arxiv_2412_19792.cor_coupled_bon_of_infAlignMaximizer` and `Papers.arxiv_2412_19792.cor_coupled_won_of_infAlignMaximizer` (with non-vacuity witness `nonvacuity_cor_coupled_policy_bon_won`) derive both the density fixed-point equation and the reward-transform equation $\Phi(u) = \Phi_{\mathrm{opt}}(u) + C$ on $[0, 1]$ directly from policy-level `IsInfAlignMaximizer` optimality of `ctrlPolicy μ_ref Φ r β x` on any continuous language model `(r, μ_ref)` whenever `Φ` is measurable and continuous on `[0, 1]`.
 
 ## Module Map
 
-| Module | Paper Coverage (`arXiv:2412.19792v1`) | Key Declarations |
+| Module | Paper Coverage (`arXiv:2412.19792v5`) | Key Declarations |
 | :--- | :--- | :--- |
 | [Defs.lean](Papers/arxiv_2412_19792/Defs.lean) | Sections 2, 4 (`def:kl_rl`, `def:calibrate_reward`, `def:win_rate`, `def:pp_wr`, `lem:pp_wr`, `def:kl-constrained-ppwr`, `def:calibrated_transformation`, `alg:practical_algorithm`) | `winIndicator`, `calibratedReward`, `winRate`, `inferenceWinRate`, `klRegRLObj`, `gibbsPolicy`, `infAlignObj`, `IsContinuousPolicy`, `IsCalibratedProcedure`, `ctrlTransformedReward`, `expTiltTransform`, `empiricalCalibratedReward`, `practicalCTRLPolicy` |
 | [KLRegularizedRL.lean](Papers/arxiv_2412_19792/KLRegularizedRL.lean) | Section 3 & Appendix B.1–B.2 (`lem:kl_rl`, `thm:exisitence_informal`, `lem:coupled`, `cor:no_inference_procedure`) | `klRegRL_gibbs_maximizer`, `klRegRL_gibbs_unique`, `cor_no_inference_procedure`, `disproof_existence_reward_transform_unrestricted`, `exists_reward_transform_of_fullSupport`, `thm_coupled_infAlign_solution`, `exists_reward_transform_of_differentiable`, `nonvacuity_thm_coupled_infAlign_solution` |

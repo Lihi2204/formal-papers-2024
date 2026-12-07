@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rémi Abgrall, Miaosen Jiao, Yongle Liu,
    Kailiang Wu, "Bound-preserving Point-Average-Moment PolynomiAl-interpreted (PAMPA) scheme:
-   One-dimensional case", arXiv:2410.14292 (v2), https://arxiv.org/abs/2410.14292. Original paper
+   One-dimensional case", arXiv:2410.14292 (v4), https://arxiv.org/abs/2410.14292. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -68,11 +68,11 @@ standard axioms.
 
 ## Source correspondence
 
-* Subsection 3.4 (`\label{EulerGQL}`, lines 573–593 of `PAMPA_blending.tex`, `arXiv:2410.14292v2`):
+* Subsection 3.4 (`\label{EulerGQL}`, lines 573–593 of `PAMPA_blending.tex`, `arXiv:2410.14292v4`):
   reduction of GQL internal-energy blending constraints to minimizing $Q(\nu) / |P(\nu)|$ and
   optimality characterization (`two_mul_dotProduct_gqlVec`, `gql_blend_bound_iff`,
   `optimalGqlRatio`, `optimalGqlBlend`, `isGreatest_optimalGqlBlend`).
-* Appendix A (`\label{appendix:A}`, lines 904–939 of `PAMPA_blending.tex`, `arXiv:2410.14292v2`):
+* Appendix A (`\label{appendix:A}`, lines 904–939 of `PAMPA_blending.tex`, `arXiv:2410.14292v4`):
   homogenization into $2 \times 2$ symmetric matrices (`quadMatrix`,
   `quadPoly_div_abs_eq_dotProduct_div_abs`), positive definiteness (`posDef_quadMatrix_iff`),
   whitening $C = B^{-1/2} A B^{-1/2}$ (`whitenedMatrix`, `isHermitian_whitenedMatrix`), Rayleigh

@@ -1,5 +1,7 @@
 # Formalization of *Asymptotic and Finite Sample Analysis of Nonexpansive Stochastic Approximations with Markovian Noise*
 
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ethan Blaser and Shangtong Zhang, *Asymptotic and Finite Sample Analysis of Nonexpansive Stochastic Approximations with Markovian Noise* (`arXiv:2409.19546v5`), proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and no external axioms.
 
 ## Source & Attribution

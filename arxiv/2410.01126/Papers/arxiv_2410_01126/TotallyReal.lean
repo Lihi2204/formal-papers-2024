@@ -28,7 +28,7 @@ import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 /-!
 # Totally Real Polynomial Root Separation Bounds
 
-Formalization of the totally real root separation bounds in `arXiv:2410.01126v1` (Knapp and
+Formalization of the totally real root separation bounds in `arXiv:2410.01126v2` (Knapp and
 Yip, *Upper Bounds on Polynomial Root Separation*): Lemma 3.4, Wendel's Gamma inequality, the
 explicit `6.33 / n` bound, the asymptotic `C_real n / n` bound (`C_real n → 2 * e`), and the
 sharp arithmetic-progression family `totallyRealSharpPoly`.
@@ -45,7 +45,7 @@ sharp arithmetic-progression family `totallyRealSharpPoly`.
 
 ## Formalization notes
 
-* Section 3, line 269 (`\label{eq:mOfGLowerBound}` in `arXiv:2410.01126v1`) asserts that in the
+* Section 3, line 269 (`\label{eq:mOfGLowerBound}` in `arXiv:2410.01126v2`) asserts that in the
   opposite-sign case with `β ≤ 0` and `|β| ≤ r / 2`,
   `∏_{i=1}^T |β + r i| * ∏_{j=1}^S |β - r j| ≥ r^(n-1) ∏_{i=1}^T (i-1/2) ∏_{j=1}^S (j+1/2)`.
   This fails when `β = 0` and `T < S` (e.g. `(x-2)x(x+2)(x+4)(x+6)(x+8)` has `n=6`, `r=2`,
@@ -1054,7 +1054,7 @@ theorem totallyRealSeparation_const_of_all_roots_real {f : ℝ[X]} (hf : f.Monic
     (hasSignature_natDegree_zero_of_all_roots_real hf.ne_zero hsep hreal)
 
 /-- Counterexample to the literal inequality in Section 3 (`\label{eq:mOfGLowerBound}`, line 269
-of `arXiv:2410.01126v1`): `g(x) = (x - 2)x(x + 2)(x + 4)(x + 6)(x + 8)` is monic, separable, and
+of `arXiv:2410.01126v2`): `g(x) = (x - 2)x(x + 2)(x + 4)(x + 6)(x + 8)` is monic, separable, and
 totally real of degree `6`, with `r = 2`, `β = 0 ≤ 0`, `T = 1`, `S = 4`, yet `M(g) = 768 < 945`. -/
 theorem eq_mOfGLowerBound_counterexample :
     let gR : ℝ[X] := (X - 2) * X * (X + 2) * (X + 4) * (X + 6) * (X + 8)

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Juan Vidal Alegría, Ove Edfors, "Channel
-   Orthogonalization in Panel-Based LIS", arXiv:2405.01919 (v1),
-   https://arxiv.org/abs/2405.01919v1. Original paper copyright (c) 2025 the author(s), licensed
+   Orthogonalization in Panel-Based LIS", arXiv:2405.01919 (v2),
+   https://arxiv.org/abs/2405.01919v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -29,7 +29,7 @@ import Mathlib.LinearAlgebra.Matrix.ToLin
 
 This module provides shared definitions and canonical-carrier bridges for the Lean 4 formalization
 of Juan Vidal Alegría and Ove Edfors, *"Channel Orthogonalization in Panel-Based LIS"*,
-`arXiv:2405.01919v1`, under standard Lean axioms.
+`arXiv:2405.01919v2`, under standard Lean axioms.
 
 All unitary matrices use Mathlib's canonical `Matrix.unitaryGroup`, semi-unitary matrices (the
 complex Stiefel manifold) use `Matrix.semiUnitarySet` from

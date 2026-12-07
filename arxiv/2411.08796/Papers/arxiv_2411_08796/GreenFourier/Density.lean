@@ -45,11 +45,11 @@ Lebesgue transition density `levyOUTransitionDensity`, discounted Green kernel d
 
 ## Source correspondence
 
-* `crocce_mordecki_OSP_jumps.tex` (`arXiv:2411.08796v1`,
-  `\label{section:application}`, `lines 821–826`, `848`, `865–869`).
+* `crocce_mordecki_OSP_jumps.tex` (`arXiv:2411.08796v1`, Section 4,
+  `lines 821–826`, `848`, `865–869`).
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open Filter Function MeasureTheory ProbabilityTheory Set TopologicalSpace
@@ -69,13 +69,15 @@ noncomputable def levyOUGreenFourier (α γ σ lam β x z : ℝ) : ℂ :=
 /-- Definitional unfolding of `ProbabilityTheory.levyOUGreenFourier`. -/
 theorem levyOUGreenFourier_def (α γ σ lam β x : ℝ) :
     levyOUGreenFourier α γ σ lam β x = fun z ↦
-      ∫ t in Ioi (0 : ℝ), (Real.exp (-α * t) : ℂ) * levyOUCharFun γ σ lam β x t z := rfl
+      ∫ t in Ioi (0 : ℝ), (Real.exp (-α * t) : ℂ) * levyOUCharFun γ σ lam β x t z := by
+  funext z; rw [levyOUGreenFourier]
 
 /-- Pointwise evaluation of `ProbabilityTheory.levyOUGreenFourier`. -/
 @[simp, grind =]
 theorem levyOUGreenFourier_apply (α γ σ lam β x z : ℝ) :
     levyOUGreenFourier α γ σ lam β x z =
-      ∫ t in Ioi (0 : ℝ), (Real.exp (-α * t) : ℂ) * levyOUCharFun γ σ lam β x t z := rfl
+      ∫ t in Ioi (0 : ℝ), (Real.exp (-α * t) : ℂ) * levyOUCharFun γ σ lam β x t z := by
+  rw [levyOUGreenFourier]
 
 private lemma measurable_levyOUProcess_eval (γ σ lam β x : ℝ) {t : ℝ} (ht : 0 ≤ t) :
     Measurable (fun ω : LevyOUNoiseSpace ↦ levyOUProcess γ σ lam β x t ω) := by
@@ -190,7 +192,8 @@ theorem levyOUTransitionDensity_def (γ σ lam β x t y : ℝ) :
         ∫ ν, gaussianPDFReal (x * Real.exp (-γ * t) + jumpDrivenOU γ lam β t ν)
             (ornsteinUhlenbeckVar γ σ t.toNNReal) y
           ∂(((volume.restrict (Ioi (0 : ℝ))).prod (expJumpLevyMeasure lam β)).poissonLaw)
-      else 0 := rfl
+      else 0 := by
+  rw [levyOUTransitionDensity]
 
 /-- At nonpositive times `t ≤ 0`, `ProbabilityTheory.levyOUTransitionDensity` vanishes. -/
 @[simp, grind =]
@@ -214,13 +217,15 @@ noncomputable def levyOUGreenDensity (α γ σ lam β x y : ℝ) : ℝ :=
 /-- Definitional unfolding of `ProbabilityTheory.levyOUGreenDensity`. -/
 theorem levyOUGreenDensity_def (α γ σ lam β x : ℝ) :
     levyOUGreenDensity α γ σ lam β x = fun y ↦
-      ∫ t in Ioi (0 : ℝ), Real.exp (-α * t) * levyOUTransitionDensity γ σ lam β x t y := rfl
+      ∫ t in Ioi (0 : ℝ), Real.exp (-α * t) * levyOUTransitionDensity γ σ lam β x t y := by
+  funext y; rw [levyOUGreenDensity]
 
 /-- Pointwise evaluation of `ProbabilityTheory.levyOUGreenDensity`. -/
 @[simp, grind =]
 theorem levyOUGreenDensity_apply (α γ σ lam β x y : ℝ) :
     levyOUGreenDensity α γ σ lam β x y =
-      ∫ t in Ioi (0 : ℝ), Real.exp (-α * t) * levyOUTransitionDensity γ σ lam β x t y := rfl
+      ∫ t in Ioi (0 : ℝ), Real.exp (-α * t) * levyOUTransitionDensity γ σ lam β x t y := by
+  rw [levyOUGreenDensity]
 
 private lemma measurable_jumpDrivenOU_uncurry (γ lam β : ℝ) :
     Measurable (fun q : Measure (ℝ × ℝ) × ℝ ↦ jumpDrivenOU γ lam β (max q.2 0) q.1) := by

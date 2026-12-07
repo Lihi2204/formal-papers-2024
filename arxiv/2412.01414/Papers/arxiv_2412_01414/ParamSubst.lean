@@ -45,7 +45,7 @@ optional Tennant relations are preserved under parameter renaming `[b₁ / b₂]
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2412_01414
 
@@ -110,7 +110,7 @@ structure ParamSubstClosed (spec : CalcSpec P ar) : Prop where
   /-- Stratification predicate is closed under parameter renaming. -/
   isStratified_closed :
     ∀ {b₁ b₂ : ℕ} {φ : TFOFormula P ar},
-      spec.isStratified φ → spec.isStratified (substParamFormula b₁ b₂ φ)
+      φ ∈ spec.isStratified → substParamFormula b₁ b₂ φ ∈ spec.isStratified
   /-- Optional Tennant relations commute with parameter renaming. -/
   tennantRel_closed :
     ∀ {R : TFOTerm P ar → TFOTerm P ar → TFOFormula P ar},
@@ -122,7 +122,7 @@ structure ParamSubstClosed (spec : CalcSpec P ar) : Prop where
 or custom stratification predicates. -/
 theorem paramSubstClosed_of_standard {spec : CalcSpec P ar}
     (hex : spec.extraAxioms = ∅)
-    (hstrat : spec.isStratified = fun _ ↦ False)
+    (hstrat : spec.isStratified = ∅)
     (hft : spec.freeTennantRel = none)
     (hct : spec.classicalTennantRel = none) :
     ParamSubstClosed spec where
@@ -497,6 +497,22 @@ theorem exists_substParam_deriv {spec : CalcSpec P ar} (hclosed : ParamSubstClos
         ((locallyClosedTerm_substParam b₁ b₂ t₁).mpr ht₁)
         ((locallyClosedTerm_substParam b₁ b₂ t₂).mpr ht₂)
         ((isAtomic_substParam b₁ b₂ _).mpr hatom) hd₁c hd₂c)
+        (by simp only [substParamMultiset_cons, substParamFormula_instBVarFormula]),
+        by
+          rw [height_castSeq]; change max _ _ + 1 ≤ k
+          simp only [hd₁c, hd₂c, height_castSeq]; omega⟩
+    | twoLLRestricted h2llr x t₁ t₂ ht₁ ht₂ hcond d₁ d₂ =>
+      change max d₁.height d₂.height + 1 ≤ k at hk
+      rcases ih (k - 1) (by omega) d₁ (by omega) b₁ b₂ with ⟨d₁', hd₁'⟩
+      rcases ih (k - 1) (by omega) d₂ (by omega) b₁ b₂ with ⟨d₂', hd₂'⟩
+      let hd₁c := castSeq d₁' (by simp only [substParamMultiset_cons, substParamFormula]; rfl)
+      let hd₂c := castSeq d₂' (by
+        simp only [substParamMultiset_cons, substParamFormula_instBVarFormula]; rfl)
+      exact ⟨castSeq (.twoLLRestricted h2llr x (substParamTerm b₁ b₂ t₁)
+        (substParamTerm b₁ b₂ t₂)
+        ((locallyClosedTerm_substParam b₁ b₂ t₁).mpr ht₁)
+        ((locallyClosedTerm_substParam b₁ b₂ t₂).mpr ht₂)
+        (isTwoLLRestricted_substParam hcond) hd₁c hd₂c)
         (by simp only [substParamMultiset_cons, substParamFormula_instBVarFormula]),
         by
           rw [height_castSeq]; change max _ _ + 1 ≤ k

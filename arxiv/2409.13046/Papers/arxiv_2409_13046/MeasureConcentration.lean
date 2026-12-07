@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Haim Bar, Vladimir Pozdnyakov, "High
-   Dimensional Space Oddity", arXiv:2409.13046 (v1), https://arxiv.org/abs/2409.13046. Original
+   Dimensional Space Oddity", arXiv:2409.13046 (v2), https://arxiv.org/abs/2409.13046. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ import TauCeti.Probability.Distributions.Chi.Gaussian
 
 This module formalizes the discrete hypercube concentration results and the continuous standard
 multivariate Gaussian shell concentration results of Bar and Pozdnyakov, *High Dimensional Space
-Oddity* (`arXiv:2409.13046v1`), under standard Lean axioms.
+Oddity* (`arXiv:2409.13046v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -66,7 +66,7 @@ Oddity* (`arXiv:2409.13046v1`), under standard Lean axioms.
 
 ## Formalization Notes
 
-* In `SpaceOddity.tex` lines 515–516 (`arXiv:2409.13046v1`), a parenthetical states that a
+* In `SpaceOddity.tex` lines 515–516 (`arXiv:2409.13046v2`), a parenthetical states that a
   univariate standard normal variable $x$ has "expected length $1$" while writing
   $|x_i|=\sqrt{x_i^2}$; in fact $\mathbb{E}[x_i^2] = 1$ whereas
   $\mathbb{E}[|x_i|] = \sqrt{2/\pi}$; see `Papers/arxiv_2409_13046/README.md`.

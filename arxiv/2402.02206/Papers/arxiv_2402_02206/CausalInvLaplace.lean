@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: L. M. Farrell, D. Eaton, P. Chitnelawong,
    K. Bencheikh, B. P. van Zyl, "Preserving the Hermiticity of the One-Body Density Matrix for a
-   Non-Interacting Fermi Gas", arXiv:2402.02206v1, https://arxiv.org/abs/2402.02206, DOI:
+   Non-Interacting Fermi Gas", arXiv:2402.02206v3, https://arxiv.org/abs/2402.02206, DOI:
    https://doi.org/10.1088/1751-8121/ad74be. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ This module develops the causal distributional inverse Laplace transform `HasCau
 the totalized operator `causalInvLaplace`, establishes uniqueness via Lerch's theorem and causal
 order lifting, and proves the shifted Bessel--exponential inversion formula across all spatial
 dimensions $d \in \mathbb{N}$ and real shift parameters $\xi \in \mathbb{R}$ (including
-$\nu = d/2 + \xi - 1 \le -1$) for `arXiv:2402.02206v1` under standard Lean axioms.
+$\nu = d/2 + \xi - 1 \le -1$) for `arXiv:2402.02206v3` under standard Lean axioms.
 
 ## Main declarations
 

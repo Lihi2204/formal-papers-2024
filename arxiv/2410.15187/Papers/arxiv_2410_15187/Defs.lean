@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dhrubajyoti Ghosh, Tucker McElroy,
    Soumendra Lahiri, "Polyspectral Mean Estimation of General Nonlinear Processes",
-   arXiv:2410.15187 (v1, arXiv:2410.15187v1), https://arxiv.org/abs/2410.15187. Original paper
+   arXiv:2410.15187 (v1, arXiv:2410.15187v2), https://arxiv.org/abs/2410.15187. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -16,12 +16,12 @@ import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 
 /-!
-# Core Definitions for Polyspectral Mean Estimation (`arXiv:2410.15187v1`)
+# Core Definitions for Polyspectral Mean Estimation (`arXiv:2410.15187v2`)
 
 Defines the canonical torus domains, Assumption A[r], weight regularity predicates (`eq:sym-g`,
 `eq:g-cond`, boundedness, and a.e. continuity), polyspectral means `M_g(f_k)` (`\eqref{psp-m}`)
 and estimators `\widehat{M_g(f_k)}` (`\eqref{eq:polyHat}`), `L^p` integrability, and odd-`T` /
-boundary imaginary-part decompositions for `arXiv:2410.15187v1` under standard Lean axioms.
+boundary imaginary-part decompositions for `arXiv:2410.15187v2` under standard Lean axioms.
 -/
 
 @[expose] public section

@@ -150,6 +150,7 @@ bitmask) per snapshot. -/
 
 theorem wordSpace_build_eq (el : EpochLog) :
     (build el).wordSpace = el.keys.length + 6 * el.snaps.length := by
+  rcases el with ⟨keys, snaps⟩
   simp [wordSpace, build]
 
 theorem wordSpace_build_le {w : ℕ} {el : EpochLog}

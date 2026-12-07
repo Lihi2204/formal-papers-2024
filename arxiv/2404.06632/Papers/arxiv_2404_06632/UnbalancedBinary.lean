@@ -10,7 +10,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oliver Johnson, Lampros Gavalakis, Ioannis
    Kontoyiannis, "Relative entropy bounds for sampling with and without replacement",
-   arXiv:2404.06632v2, https://arxiv.org/abs/2404.06632v2, DOI: https://doi.org/10.1017/jpr.2025.27.
+   arXiv:2404.06632v1, https://arxiv.org/abs/2404.06632v1, DOI: https://doi.org/10.1017/jpr.2025.27.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 Inverse-count asymmetry quantities, exact relative entropy on the unbalanced binary urn
 `(1, n - 1)`, its scaling limit, and the unique crossover fraction `s* ∈ (0.883, 0.884)` from the
 introduction of Oliver Johnson, Lampros Gavalakis, and Ioannis Kontoyiannis,
-*Relative entropy bounds for sampling with and without replacement* (arXiv:2404.06632v2).
+*Relative entropy bounds for sampling with and without replacement* (arXiv:2404.06632v1).
 
 All declarations reside in `namespace Papers.arxiv_2404_06632`.
 

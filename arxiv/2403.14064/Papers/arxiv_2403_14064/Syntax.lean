@@ -1,9 +1,9 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Mario Carneiro, "Lean4Lean: Verifying a
-   Typechecker for Lean, in Lean", arXiv:2403.14064, https://arxiv.org/abs/2403.14064. Original
-   paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
+   Adapted (AI-generated Lean 4 formalization) from: Mario Carneiro, "Lean4Lean: Towards a
+   Verified Typechecker for Lean, in Lean", arXiv:2403.14064, https://arxiv.org/abs/2403.14064.
+   Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,7 +17,7 @@ public import Mathlib.Data.List.Forall2
 
 This module formalizes the core syntactic objects of Section 2.1 (`main.tex:144-185`) and the
 local context translation structures of Section 3.1 (`main.tex:391-409`) of Mario Carneiro,
-*Lean4Lean: Verifying a Typechecker for Lean, in Lean* (`arXiv:2403.14064`):
+*Lean4Lean: Towards a Verified Typechecker for Lean, in Lean* (`arXiv:2403.14064`):
 
 - `VLevel`: universe level expressions, semantics (`VLevel.eval`), well-formedness (`VLevel.WF`),
   extensional equivalence (`VLevel.Equiv`), and level instantiation (`VLevel.inst`).

@@ -69,7 +69,7 @@ Decision-Dependent Random Capacities* (`arXiv:2409.08403`), proved under standar
 ## Source correspondence
 
 Corresponds to `ArXiV.tex`:
-- Section 6.3 (`\label{results}`, Fig `\ref{fig:3}`, lines 570–586): square grid benchmark
+- Section 6.3 (Figure 3, lines 570–586): square grid benchmark
   networks (`3 × 3` through `8 × 8` with `30, 56, 90, 132, 182, 240` arcs) and `Det-Opt-Bin`,
   `Det-Opt`, and `Uniform` parameter regimes.
 
@@ -78,7 +78,7 @@ Corresponds to `ArXiV.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2409_08403
 
@@ -91,7 +91,7 @@ internal grid cells `.inr (.inr (i, j))` with `(i, j) : Fin r × Fin c`. -/
 abbrev GridVertex (r c : ℕ) : Type := Unit ⊕ Unit ⊕ (Fin r × Fin c)
 
 /-- Source vertex `s` of `GridVertex r c`. -/
-def GridVertex.source (r c : ℕ) : GridVertex r c := .inl ()
+@[expose] def GridVertex.source (r c : ℕ) : GridVertex r c := .inl ()
 
 lemma GridVertex.source_def (r c : ℕ) : GridVertex.source r c = .inl () := rfl
 
@@ -99,7 +99,7 @@ lemma GridVertex.source_def (r c : ℕ) : GridVertex.source r c = .inl () := rfl
     GridVertex.source r c = .inl () := rfl
 
 /-- Sink vertex `t` of `GridVertex r c`. -/
-def GridVertex.sink (r c : ℕ) : GridVertex r c := .inr (.inl ())
+@[expose] def GridVertex.sink (r c : ℕ) : GridVertex r c := .inr (.inl ())
 
 lemma GridVertex.sink_def (r c : ℕ) : GridVertex.sink r c = .inr (.inl ()) := rfl
 
@@ -107,7 +107,8 @@ lemma GridVertex.sink_def (r c : ℕ) : GridVertex.sink r c = .inr (.inl ()) := 
     GridVertex.sink r c = .inr (.inl ()) := rfl
 
 /-- Internal grid cell `(i, j)` of `GridVertex r c`. -/
-def GridVertex.cell {r c : ℕ} (i : Fin r) (j : Fin c) : GridVertex r c := .inr (.inr (i, j))
+@[expose] def GridVertex.cell {r c : ℕ} (i : Fin r) (j : Fin c) : GridVertex r c :=
+  .inr (.inr (i, j))
 
 lemma GridVertex.cell_def {r c : ℕ} (i : Fin r) (j : Fin c) :
     GridVertex.cell i j = .inr (.inr (i, j)) := rfl
@@ -125,7 +126,7 @@ inductive GridArc (r c : ℕ) : Type
   deriving DecidableEq
 
 /-- Equivalence partitioning internal grid arcs into Up, Down, Left, and Right steps. -/
-def internalArcEquiv (r c : ℕ) :
+@[expose] def internalArcEquiv (r c : ℕ) :
     {e : (Fin r × Fin c) × (Fin r × Fin c) //
       (Combinatorics.Grid.rectGridGraph r c).Adj e.1 e.2} ≃
       (Fin (r - 1) × Fin c) ⊕ (Fin (r - 1) × Fin c) ⊕
@@ -204,7 +205,7 @@ def internalArcEquiv (r c : ℕ) :
 
 /-- Explicit equivalence splitting `GridArc r c` into directional internal edges, source arcs, and
 sink arcs. -/
-def gridArcEquiv (r c : ℕ) :
+@[expose] def gridArcEquiv (r c : ℕ) :
     GridArc r c ≃
       (Fin (r - 1) × Fin c) ⊕ (Fin (r - 1) × Fin c) ⊕
         (Fin r × Fin (c - 1)) ⊕ (Fin r × Fin (c - 1)) ⊕ Fin r ⊕ Fin r where
@@ -238,7 +239,7 @@ instance instFintypeGridArc (r c : ℕ) : Fintype (GridArc r c) :=
   Fintype.ofEquiv _ (gridArcEquiv r c).symm
 
 /-- Source vertex of a grid arc when `0 < c`. -/
-def GridArc.src {r c : ℕ} (hc : 0 < c) : GridArc r c → GridVertex r c
+@[expose] def GridArc.src {r c : ℕ} (hc : 0 < c) : GridArc r c → GridVertex r c
   | .internal e => .inr (.inr e.1.1)
   | .source _ => .inl ()
   | .sink i => .inr (.inr (i, ⟨c - 1, Nat.sub_lt hc Nat.zero_lt_one⟩))
@@ -262,7 +263,7 @@ lemma GridArc.src_def {r c : ℕ} (hc : 0 < c) (k : GridArc r c) :
     GridArc.src hc (.sink i) = .inr (.inr (i, ⟨c - 1, Nat.sub_lt hc Nat.zero_lt_one⟩)) := rfl
 
 /-- Target vertex of a grid arc when `0 < c`. -/
-def GridArc.dst {r c : ℕ} (hc : 0 < c) : GridArc r c → GridVertex r c
+@[expose] def GridArc.dst {r c : ℕ} (hc : 0 < c) : GridArc r c → GridVertex r c
   | .internal e => .inr (.inr e.1.2)
   | .source i => .inr (.inr (i, ⟨0, hc⟩))
   | .sink _ => .inr (.inl ())
@@ -286,7 +287,7 @@ lemma GridArc.dst_def {r c : ℕ} (hc : 0 < c) (k : GridArc r c) :
     GridArc.dst hc (.sink i) = .inr (.inl ()) := rfl
 
 /-- `r × c` grid interdiction network with `GridVertex r c`, `GridArc r c`, and capacities `u`. -/
-def gridInterdictionNetwork (r c : ℕ) (_hr : 0 < r) (hc : 0 < c) (u : GridArc r c → ℝ)
+@[expose] def gridInterdictionNetwork (r c : ℕ) (_hr : 0 < r) (hc : 0 < c) (u : GridArc r c → ℝ)
     (hu : ∀ k : GridArc r c, 0 ≤ u k) :
     InterdictionNetwork (GridVertex r c) (GridArc r c) where
   src := GridArc.src hc
@@ -329,7 +330,7 @@ lemma gridInterdictionNetwork_def (r c : ℕ) (hr : 0 < r) (hc : 0 < c) (u : Gri
     (gridInterdictionNetwork r c hr hc u hu).cap = u := rfl
 
 /-- Finite set of internal (interdictable) grid arcs in `GridArc r c`. -/
-def gridInternalArcs (r c : ℕ) : Finset (GridArc r c) :=
+@[expose] def gridInternalArcs (r c : ℕ) : Finset (GridArc r c) :=
   Finset.univ.map ⟨GridArc.internal, fun _ _ h ↦ GridArc.internal.inj h⟩
 
 lemma gridInternalArcs_def (r c : ℕ) :
@@ -369,7 +370,7 @@ theorem card_gridArc_benchmarks :
     card_gridArc_square 7 (by decide), card_gridArc_square 8 (by decide)]; norm_num
 
 /-- **Det-Opt-Bin** hardening parameter: `a_k = L` on hardened arcs `k ∈ H` and `0` elsewhere. -/
-def detOptBinParam {A : Type*} [DecidableEq A] (L : ℕ) (H : Finset A) (k : A) : ℝ :=
+@[expose] def detOptBinParam {A : Type*} [DecidableEq A] (L : ℕ) (H : Finset A) (k : A) : ℝ :=
   if k ∈ H then (L : ℝ) else 0
 
 lemma detOptBinParam_def {A : Type*} [DecidableEq A] (L : ℕ) (H : Finset A) (k : A) :
@@ -380,7 +381,7 @@ lemma detOptBinParam_def {A : Type*} [DecidableEq A] (L : ℕ) (H : Finset A) (k
     detOptBinParam L H k = if k ∈ H then (L : ℝ) else 0 := rfl
 
 /-- **Det-Opt** hardening parameter: `a_k = 1` on hardened arcs `k ∈ H` and `0` elsewhere. -/
-def detOptParam {A : Type*} [DecidableEq A] (H : Finset A) (k : A) : ℝ :=
+@[expose] def detOptParam {A : Type*} [DecidableEq A] (H : Finset A) (k : A) : ℝ :=
   if k ∈ H then 1 else 0
 
 lemma detOptParam_def {A : Type*} [DecidableEq A] (H : Finset A) (k : A) :
@@ -391,7 +392,7 @@ lemma detOptParam_def {A : Type*} [DecidableEq A] (H : Finset A) (k : A) :
 
 /-- **Uniform** hardening parameter: `a_k = (b^A L) / |A'|` on failable arcs `k ∈ A'` and `0`
 elsewhere. -/
-noncomputable def uniformInterdictionParam {A : Type*} [DecidableEq A] (bA : ℝ) (L : ℕ)
+@[expose] noncomputable def uniformInterdictionParam {A : Type*} [DecidableEq A] (bA : ℝ) (L : ℕ)
     (A' : Finset A) (k : A) : ℝ :=
   if k ∈ A' then (bA * (L : ℝ)) / (A'.card : ℝ) else 0
 

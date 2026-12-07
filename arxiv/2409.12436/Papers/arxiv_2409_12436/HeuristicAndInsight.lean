@@ -69,13 +69,12 @@ Corresponds to `Manuscript.tex` (`arXiv:2409.12436`):
   `caopGreedyRound_integerBendersCut_valid`, `flopFacilityMax`, `flopGreedyRound`,
   `flopGreedyRound_mem_flopDecisionSpace`, `flopGreedyRound_eq_self`, `msmflpGreedyRound`,
   `msmflpGreedyRound_mem_msmflpDecisionSpace`, `msmflpGreedyRound_eq_self`.
-- Section 3.2.4 (`\label{sec:implement}`, Eqs. `(34)`–`(35)`): `stabilizeIterate`,
+- Section 3.2.4 (Implementation, Eqs. `(34)`–`(35)`): `stabilizeIterate`,
   `updateStabilizer`, `stabilizeIterate_mem_polyhedralRelaxSet`,
   `updateStabilizer_mem_polyhedralRelaxSet`, `stabilizeIterate_mem_convexHull`,
   `updateStabilizer_mem_convexHull`, `abs_stabilizeIterate_sub`, `abs_updateStabilizer_sub`,
   `stage1_stopping_criterion_bound`.
-- Section 6, Eqs. `(48)`–`(49)`, Constraint `(50)`, and Model `[SAFLP]` (`\label{model:SAFLP}`,
-  Eqs. `(51a)`–`(51b)`):
+- Section 6, Eqs. `(48)`–`(49)`, Constraint `(50)`, and Model `[SAFLP]` (Eqs. `(51a)`–`(51b)`):
   `IsCooperativeScenario`, `cooperativeScenarios`, `mem_cooperativeScenarios_iff_eq_of_unique`,
   `IsSAFLPSPFeasible`, `saflpSpOptVal`, `isCooperativeScenario_iff_spOptVal_eq_saflpSpOptVal`,
   `IsReducedADPPFeasible`, `reducedADPPOptVal`, `reducedADPPOptVal_eq_adppOptVal`,

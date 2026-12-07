@@ -1,14 +1,16 @@
-# Beyond Diagonal Reconfigurable Intelligent Surfaces in Wideband OFDM Communications (`arXiv:2405.07297v1`)
+# Beyond Diagonal Reconfigurable Intelligent Surfaces in Wideband OFDM Communications (`arXiv:2405.07297v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical definitions, circuit models, frequency-domain channel
 diagonalization, two-stage continuous and discrete optimization frameworks, and architectural
 benchmark comparisons from Hongyu Li, Matteo Nerini, Shanpu Shen, and Bruno Clerckx, *Beyond
 Diagonal Reconfigurable Intelligent Surfaces in Wideband OFDM Communications: Circuit-Based
-Modeling and Optimization* (`arXiv:2405.07297v1`).
+Modeling and Optimization* (`arXiv:2405.07297v2`).
 
 ## Formalization Notes
 
-The notes below record one minor mathematical discrepancy identified while formalizing Hongyu Li, Matteo Nerini, Shanpu Shen, and Bruno Clerckx, *Beyond Diagonal Reconfigurable Intelligent Surfaces in Wideband OFDM Communications: Circuit-Based Modeling and Optimization* (`arXiv:2405.07297v1`; `FINAL_VERSION.tex`).
+The notes below record one minor mathematical discrepancy identified while formalizing Hongyu Li, Matteo Nerini, Shanpu Shen, and Bruno Clerckx, *Beyond Diagonal Reconfigurable Intelligent Surfaces in Wideband OFDM Communications: Circuit-Based Modeling and Optimization* (`arXiv:2405.07297v2`; `FINAL_VERSION.tex`).
 
 ### 1. Open-Interval Image of the Sigmoidal Reparameterization $F_4$ (`\label{eq:mapping}`, `FINAL_VERSION.tex:549-603`)
 
@@ -25,7 +27,7 @@ The notes below record one minor mathematical discrepancy identified while forma
 - **Title**: *Beyond Diagonal Reconfigurable Intelligent Surfaces in Wideband OFDM Communications: Circuit-Based Modeling and Optimization*
 - **Author(s)**: Hongyu Li, Matteo Nerini, Shanpu Shen, Bruno Clerckx
 - **Copyright**: Copyright © 2024 Hongyu Li, Matteo Nerini, Shanpu Shen, Bruno Clerckx (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.07297 (`arXiv:2405.07297v1`); arXiv eess.SP (2024)
+- **Source**: https://arxiv.org/abs/2405.07297 (`arXiv:2405.07297v2`); arXiv eess.SP (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -34,7 +36,7 @@ The notes below record one minor mathematical discrepancy identified while forma
 
 All definitions, propositions, algebraic derivations, optimization reformulations, convergence
 guarantees, and benchmark dominance relations in Sections I–V and the Appendix of
-`FINAL_VERSION.tex` (`arXiv:2405.07297v1`) are formalized in Lean 4
+`FINAL_VERSION.tex` (`arXiv:2405.07297v2`) are formalized in Lean 4
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - **SISO-OFDM Signal & Channel Model (Sections I–II & Appendix, eqs. (1)–(8), (39)–(46))**:

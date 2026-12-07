@@ -5,7 +5,7 @@ public import Papers.arxiv_2408_01913.IdsCollarGluing
 /-!
 # Finite-Volume Gluing on Resonant-Excised Enlarged Boxes
 
-This module formalizes the core finite-volume gluing step of Section 7 of `arXiv:2408.01913v1`
+This module formalizes the core finite-volume gluing step of Section 7 of `arXiv:2408.01913v2`
 (`ShiWen-manuscript.tex`):
 
 1. **Goodness after block excision (`ids_good_set_sdiff_blocks`)**: removing all scale-`(s + 1)`
@@ -25,7 +25,7 @@ This module formalizes the core finite-volume gluing step of Section 7 of `arXiv
 
 ## Source correspondence
 
-Corresponds to `ShiWen-manuscript.tex` (`arXiv:2408.01913v1`), Section 7 (`\eqref{idsql}`,
+Corresponds to `ShiWen-manuscript.tex` (`arXiv:2408.01913v2`), Section 7 (`\eqref{idsql}`,
 `\eqref{et-1}`, lines 2911–3017).
 -/
 

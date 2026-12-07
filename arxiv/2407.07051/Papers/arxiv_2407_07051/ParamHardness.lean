@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Radu Curticapean, Daniel Neuen, "Counting
-   Small Induced Subgraphs: Hardness via Fourier Analysis", arXiv:2407.07051,
+   Small Induced Subgraphs: Hardness via Fourier Analysis", arXiv:2407.07051v3,
    https://arxiv.org/abs/2407.07051. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,14 +32,14 @@ import TauCeti.Computability.Partrec.List
 import TauCeti.Computability.Primrec.Bitwise
 
 /-!
-# Parameterized Hardness: Theorem 3.6 (`thm:hardness-w`) and Section 7 Conjecture
+# Parameterized Hardness: Theorem 3.7 (`thm:hardness-w`) and Conjecture 7.1
 
 This module completes the parameterized counting hardness pipeline under standard Lean axioms:
 
 * `parColSub_to_parIndSub_rat`, `parColSub_to_parIndSub_zmod`: inclusion-exclusion FPT Turing
   reductions from `#ParColSub(ℋ)` to `#ParIndSub(Φ)` over `ℚ` and `ZMod p`.
-* `hardness_w_rat`, `hardness_w_mod`: **Theorem 3.6 (`thm:hardness-w`)** parts (a) and (b).
-* `curticapeanDN25_conjecture`: Section 7 open conjecture (`[CurticapeanDN25, Conjecture 4.2]`).
+* `hardness_w_rat`, `hardness_w_mod`: **Theorem 3.7 (`thm:hardness-w`)** parts (a) and (b).
+* `curticapeanDN25Conjecture`: **Conjecture 7.1** (`[CurticapeanDN25, Conjecture 4.2]`).
 -/
 
 public section
@@ -1189,7 +1189,7 @@ theorem parColSub_to_parIndSub_zmod (p : ℕ) [Fact p.Prime] {Φ : GraphInvarian
 
 end InclusionExclusionReduction
 
-/-! ### Section 3: Theorem 3.6 (`thm:hardness-w`) and Section 7 Conjecture -/
+/-! ### Section 3: Theorem 3.7 (`thm:hardness-w`) and Section 7 Conjecture -/
 
 section Theorem36AndConjecture
 
@@ -1250,7 +1250,7 @@ private theorem isComputable_activeEnumRat {Φ : GraphInvariant ℚ}
       (primrec_encList (primrec_encPair primrec_encNat primrec_encNat))
   exact isComputable_of_computable_enc (henc_sg.to_comp.comp henum_c)
 
-/-- **Theorem 3.6 (`thm:hardness-w`), part (a)**: let `(H_t)` be a sequence of finite graphs of
+/-- **Theorem 3.7 (`thm:hardness-w`), part (a)**: let `(H_t)` be a sequence of finite graphs of
 unbounded treewidth and `Φ : GraphInvariant ℚ` be a computable graph invariant with `Φ↓(H_t) ≠ 0`
 for all `t`. Then `#ParIndSub(Φ)` is `#W[1]`-hard. -/
 theorem hardness_w_rat {Φ : GraphInvariant ℚ} (hΦ : ComputableGraphInvariantRat Φ)
@@ -1364,7 +1364,7 @@ private theorem isComputable_activeEnumZMod (p : ℕ) [NeZero p] {Φ : GraphInva
       (primrec_encList (primrec_encPair primrec_encNat primrec_encNat))
   exact isComputable_of_computable_enc (henc_sg.to_comp.comp henum_c)
 
-/-- **Theorem 3.6 (`thm:hardness-w`), part (b)**: let `p` be prime, `(H_t)` be a sequence of finite
+/-- **Theorem 3.7 (`thm:hardness-w`), part (b)**: let `p` be prime, `(H_t)` be a sequence of finite
 graphs of unbounded treewidth, and `Φ : GraphInvariant (ZMod p)` be a computable graph invariant
 with `Φ↓(H_t) ≠ 0` in `ZMod p` for all `t`. Then `#_p ParIndSub(Φ)` is `Mod_p W[1]`-hard. -/
 theorem hardness_w_mod (p : ℕ) [Fact p.Prime] {Φ : GraphInvariant (ZMod p)}
@@ -1429,11 +1429,11 @@ theorem hardness_w_mod (p : ℕ) [Fact p.Prime] {Φ : GraphInvariant (ZMod p)}
     (fun F hF => by rcases hF with ⟨_, _, _, _, hne⟩; exact hne)
   exact hstep2.trans_parsimonious_left hstep1
 
-/-- **Section 7 Open Conjecture (`[CurticapeanDN25, Conjecture 4.2]`)**: if `Φ` is a computable
+/-- **Conjecture 7.1 (`[CurticapeanDN25, Conjecture 4.2]`)**: if `Φ` is a computable
 graph property and `(H_k)` is a sequence of finite graphs of unbounded vertex cover number with
 `Φ↓(H_k) ≠ 0` for all `k`, then `#ParIndSub(Φ)` is `#W[1]`-hard. Stated strictly as a `Prop`
 definition (never assumed as an axiom). -/
-@[expose] def curticapeanDN25_conjecture : Prop :=
+@[expose] def curticapeanDN25Conjecture : Prop :=
   ∀ (Φ : GraphInvariant ℚ),
     Φ.IsGraphProperty →
     ComputableGraphInvariantRat Φ →

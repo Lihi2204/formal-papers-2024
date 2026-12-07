@@ -78,6 +78,22 @@ noncomputable def evalQIPoly {n : ℕ} (z : Fin n → ℂ) (p : QIPoly) : ℂ :=
 def varietyOfQISystem (n : ℕ) (P : List QIPoly) : Set (Fin n → ℂ) :=
   {z : Fin n → ℂ | ∀ p ∈ P, evalQIPoly z p = 0}
 
+theorem evalQICoeff_def (c : QICoeff) :
+    evalQICoeff c = ((c.1.1 : ℂ) / ((c.1.2 + 1 : ℕ) : ℂ)) +
+      ((c.2.1 : ℂ) / ((c.2.2 + 1 : ℕ) : ℂ)) * Complex.I := by rfl
+
+theorem evalMonomial_def {n : ℕ} (z : Fin n → ℂ) (exps : List ℕ) :
+    evalMonomial z exps = (exps.foldl
+      (fun (st : ℕ × ℂ) e ↦
+        (st.1 + 1, st.2 * (if hj : st.1 < n then (z ⟨st.1, hj⟩) ^ e else 1)))
+      (0, 1)).2 := by rfl
+
+theorem evalQIPoly_def {n : ℕ} (z : Fin n → ℂ) (p : QIPoly) :
+    evalQIPoly z p = p.foldl (fun acc m ↦ acc + evalQICoeff m.2 * evalMonomial z m.1) 0 := by rfl
+
+theorem varietyOfQISystem_def (n : ℕ) (P : List QIPoly) :
+    varietyOfQISystem n P = {z : Fin n → ℂ | ∀ p ∈ P, evalQIPoly z p = 0} := by rfl
+
 private noncomputable def mvPolyOfMonomial (n : ℕ) (exps : List ℕ) : MvPolynomial (Fin n) ℂ :=
   (exps.foldl
     (fun (st : ℕ × MvPolynomial (Fin n) ℂ) e ↦
@@ -158,61 +174,61 @@ theorem isAlgebraicVariety_varietyOfQISystem (n : ℕ) (P : List QIPoly) :
 /-! #### Ordered-ring term & formula constructors with transparent Gödel-code recurrences -/
 
 /-- Ordered-ring language `Language.ring.sum Language.order`. -/
-abbrev L_oring : Language.{0, 0} := Language.ring.sum Language.order
-/-- Left language inclusion `Language.ring →ᴸ L_oring`. -/
-abbrev inlR : Language.ring →ᴸ L_oring := LHom.sumInl
-/-- Right language inclusion `Language.order →ᴸ L_oring`. -/
-abbrev inrO : Language.order →ᴸ L_oring := LHom.sumInr
+abbrev lOring : Language.{0, 0} := Language.ring.sum Language.order
+/-- Left language inclusion `Language.ring →ᴸ lOring`. -/
+abbrev inlR : Language.ring →ᴸ lOring := LHom.sumInl
+/-- Right language inclusion `Language.order →ᴸ lOring`. -/
+abbrev inrO : Language.order →ᴸ lOring := LHom.sumInr
 
-/-- Bound variable `&i` in `L_oring`. -/
-def rVarTerm {k : ℕ} (i : Fin k) : L_oring.Term (Empty ⊕ Fin k) :=
+/-- Bound variable `&i` in `lOring`. -/
+def rVarTerm {k : ℕ} (i : Fin k) : lOring.Term (Empty ⊕ Fin k) :=
   Term.var (Sum.inr i)
 
-/-- Constant `0` term in `L_oring`. -/
-def rZeroTerm {k : ℕ} : L_oring.Term (Empty ⊕ Fin k) :=
+/-- Constant `0` term in `lOring`. -/
+def rZeroTerm {k : ℕ} : lOring.Term (Empty ⊕ Fin k) :=
   Term.func (inlR.onFunction FirstOrder.Ring.zeroFunc) ![]
 
-/-- Constant `1` term in `L_oring`. -/
-def rOneTerm {k : ℕ} : L_oring.Term (Empty ⊕ Fin k) :=
+/-- Constant `1` term in `lOring`. -/
+def rOneTerm {k : ℕ} : lOring.Term (Empty ⊕ Fin k) :=
   Term.func (inlR.onFunction FirstOrder.Ring.oneFunc) ![]
 
-/-- Unary negation term in `L_oring`. -/
-def rNegTerm {k : ℕ} (t : L_oring.Term (Empty ⊕ Fin k)) : L_oring.Term (Empty ⊕ Fin k) :=
+/-- Unary negation term in `lOring`. -/
+def rNegTerm {k : ℕ} (t : lOring.Term (Empty ⊕ Fin k)) : lOring.Term (Empty ⊕ Fin k) :=
   Term.func (inlR.onFunction FirstOrder.Ring.negFunc) ![t]
 
-/-- Binary addition term in `L_oring`. -/
-def rAddTerm {k : ℕ} (t₁ t₂ : L_oring.Term (Empty ⊕ Fin k)) :
-    L_oring.Term (Empty ⊕ Fin k) :=
+/-- Binary addition term in `lOring`. -/
+def rAddTerm {k : ℕ} (t₁ t₂ : lOring.Term (Empty ⊕ Fin k)) :
+    lOring.Term (Empty ⊕ Fin k) :=
   Term.func (inlR.onFunction FirstOrder.Ring.addFunc) ![t₁, t₂]
 
-/-- Binary multiplication term in `L_oring`. -/
-def rMulTerm {k : ℕ} (t₁ t₂ : L_oring.Term (Empty ⊕ Fin k)) :
-    L_oring.Term (Empty ⊕ Fin k) :=
+/-- Binary multiplication term in `lOring`. -/
+def rMulTerm {k : ℕ} (t₁ t₂ : lOring.Term (Empty ⊕ Fin k)) :
+    lOring.Term (Empty ⊕ Fin k) :=
   Term.func (inlR.onFunction FirstOrder.Ring.mulFunc) ![t₁, t₂]
 
-/-- Positive natural numeral `d + 1` in `L_oring`. -/
-def rPosNatTerm {k : ℕ} : ℕ → L_oring.Term (Empty ⊕ Fin k)
+/-- Positive natural numeral `d + 1` in `lOring`. -/
+def rPosNatTerm {k : ℕ} : ℕ → lOring.Term (Empty ⊕ Fin k)
   | 0 => rOneTerm
   | d + 1 => rAddTerm (rPosNatTerm d) rOneTerm
 
-/-- Natural numeral `d` in `L_oring`. -/
-def rNatTerm {k : ℕ} : ℕ → L_oring.Term (Empty ⊕ Fin k)
+/-- Natural numeral `d` in `lOring`. -/
+def rNatTerm {k : ℕ} : ℕ → lOring.Term (Empty ⊕ Fin k)
   | 0 => rZeroTerm
   | d + 1 => rAddTerm (rNatTerm d) rOneTerm
 
-/-- Integer numeral `z` in `L_oring`. -/
-def rIntTerm {k : ℕ} : ℤ → L_oring.Term (Empty ⊕ Fin k)
+/-- Integer numeral `z` in `lOring`. -/
+def rIntTerm {k : ℕ} : ℤ → lOring.Term (Empty ⊕ Fin k)
   | Int.ofNat n => rNatTerm n
   | Int.negSucc n => rNegTerm (rNatTerm (n + 1))
 
-/-- Atomic inequality `t₁ ≤ t₂` in `L_oring`. -/
-def rLeFormula {k : ℕ} (t₁ t₂ : L_oring.Term (Empty ⊕ Fin k)) :
-    L_oring.BoundedFormula Empty k :=
+/-- Atomic inequality `t₁ ≤ t₂` in `lOring`. -/
+def rLeFormula {k : ℕ} (t₁ t₂ : lOring.Term (Empty ⊕ Fin k)) :
+    lOring.BoundedFormula Empty k :=
   BoundedFormula.rel (inrO.onRelation (leSymb : Language.order.Relations 2)) ![t₁, t₂]
 
-/-- Strict inequality `t₁ < t₂` in `L_oring`. -/
-def rLtFormula {k : ℕ} (t₁ t₂ : L_oring.Term (Empty ⊕ Fin k)) :
-    L_oring.BoundedFormula Empty k :=
+/-- Strict inequality `t₁ < t₂` in `lOring`. -/
+def rLtFormula {k : ℕ} (t₁ t₂ : lOring.Term (Empty ⊕ Fin k)) :
+    lOring.BoundedFormula Empty k :=
   rLeFormula t₁ t₂ ⊓ (t₁ =' t₂).not
 
 theorem rVarTerm_def {k : ℕ} (i : Fin k) : rVarTerm i = Term.var (Sum.inr i) := by rfl
@@ -223,13 +239,13 @@ theorem rZeroTerm_def {k : ℕ} :
 theorem rOneTerm_def {k : ℕ} :
     rOneTerm (k := k) = Term.func (inlR.onFunction FirstOrder.Ring.oneFunc) ![] := by rfl
 
-theorem rNegTerm_def {k : ℕ} (t : L_oring.Term (Empty ⊕ Fin k)) :
+theorem rNegTerm_def {k : ℕ} (t : lOring.Term (Empty ⊕ Fin k)) :
     rNegTerm t = Term.func (inlR.onFunction FirstOrder.Ring.negFunc) ![t] := by rfl
 
-theorem rAddTerm_def {k : ℕ} (t₁ t₂ : L_oring.Term (Empty ⊕ Fin k)) :
+theorem rAddTerm_def {k : ℕ} (t₁ t₂ : lOring.Term (Empty ⊕ Fin k)) :
     rAddTerm t₁ t₂ = Term.func (inlR.onFunction FirstOrder.Ring.addFunc) ![t₁, t₂] := by rfl
 
-theorem rMulTerm_def {k : ℕ} (t₁ t₂ : L_oring.Term (Empty ⊕ Fin k)) :
+theorem rMulTerm_def {k : ℕ} (t₁ t₂ : lOring.Term (Empty ⊕ Fin k)) :
     rMulTerm t₁ t₂ = Term.func (inlR.onFunction FirstOrder.Ring.mulFunc) ![t₁, t₂] := by rfl
 
 theorem rPosNatTerm_zero {k : ℕ} : rPosNatTerm (k := k) 0 = rOneTerm := by rfl
@@ -248,12 +264,12 @@ theorem rIntTerm_ofNat {k : ℕ} (n : ℕ) :
 theorem rIntTerm_negSucc {k : ℕ} (n : ℕ) :
     rIntTerm (k := k) (Int.negSucc n) = rNegTerm (rNatTerm (n + 1)) := by rfl
 
-theorem rLeFormula_def {k : ℕ} (t₁ t₂ : L_oring.Term (Empty ⊕ Fin k)) :
+theorem rLeFormula_def {k : ℕ} (t₁ t₂ : lOring.Term (Empty ⊕ Fin k)) :
     rLeFormula t₁ t₂ =
       BoundedFormula.rel (inrO.onRelation (leSymb : Language.order.Relations 2)) ![t₁, t₂] := by
   rfl
 
-theorem rLtFormula_def {k : ℕ} (t₁ t₂ : L_oring.Term (Empty ⊕ Fin k)) :
+theorem rLtFormula_def {k : ℕ} (t₁ t₂ : lOring.Term (Empty ⊕ Fin k)) :
     rLtFormula t₁ t₂ = rLeFormula t₁ t₂ ⊓ (t₁ =' t₂).not := by rfl
 
 /-- Local `FirstOrder.Ring.CompatibleRing` structure on `ℝ`. -/
@@ -273,7 +289,7 @@ private lemma rRealize_zero :
   rw [rZeroTerm, Term.realize_func]
   dsimp only [inlR]
   have hvec : (fun i : Fin 0 ↦ Term.realize (Sum.elim Empty.elim xs)
-      ((![] : Fin 0 → L_oring.Term (Empty ⊕ Fin k)) i)) = ![] := funext fun i ↦ i.elim0
+      ((![] : Fin 0 → lOring.Term (Empty ⊕ Fin k)) i)) = ![] := funext fun i ↦ i.elim0
   rw [hvec, LHom.map_onFunction]
   exact CompatibleRing.funMap_zero _
 
@@ -282,11 +298,11 @@ private lemma rRealize_one :
   rw [rOneTerm, Term.realize_func]
   dsimp only [inlR]
   have hvec : (fun i : Fin 0 ↦ Term.realize (Sum.elim Empty.elim xs)
-      ((![] : Fin 0 → L_oring.Term (Empty ⊕ Fin k)) i)) = ![] := funext fun i ↦ i.elim0
+      ((![] : Fin 0 → lOring.Term (Empty ⊕ Fin k)) i)) = ![] := funext fun i ↦ i.elim0
   rw [hvec, LHom.map_onFunction]
   exact CompatibleRing.funMap_one _
 
-private lemma rRealize_neg (t : L_oring.Term (Empty ⊕ Fin k)) :
+private lemma rRealize_neg (t : lOring.Term (Empty ⊕ Fin k)) :
     (rNegTerm t).realize (Sum.elim Empty.elim xs) = -(t.realize (Sum.elim Empty.elim xs)) := by
   rw [rNegTerm, Term.realize_func]
   dsimp only [inlR]
@@ -295,7 +311,7 @@ private lemma rRealize_neg (t : L_oring.Term (Empty ⊕ Fin k)) :
   rw [hvec, LHom.map_onFunction]
   exact CompatibleRing.funMap_neg _
 
-private lemma rRealize_add (t₁ t₂ : L_oring.Term (Empty ⊕ Fin k)) :
+private lemma rRealize_add (t₁ t₂ : lOring.Term (Empty ⊕ Fin k)) :
     (rAddTerm t₁ t₂).realize (Sum.elim Empty.elim xs) =
       t₁.realize (Sum.elim Empty.elim xs) + t₂.realize (Sum.elim Empty.elim xs) := by
   rw [rAddTerm, Term.realize_func]
@@ -306,7 +322,7 @@ private lemma rRealize_add (t₁ t₂ : L_oring.Term (Empty ⊕ Fin k)) :
   rw [hvec, LHom.map_onFunction]
   exact CompatibleRing.funMap_add _
 
-private lemma rRealize_mul (t₁ t₂ : L_oring.Term (Empty ⊕ Fin k)) :
+private lemma rRealize_mul (t₁ t₂ : lOring.Term (Empty ⊕ Fin k)) :
     (rMulTerm t₁ t₂).realize (Sum.elim Empty.elim xs) =
       t₁.realize (Sum.elim Empty.elim xs) * t₂.realize (Sum.elim Empty.elim xs) := by
   rw [rMulTerm, Term.realize_func]
@@ -339,7 +355,7 @@ private lemma rRealize_int (z : ℤ) :
   | ofNat n => simp [rIntTerm, rRealize_nat]
   | negSucc n => simp [rIntTerm, rRealize_neg, rRealize_nat, Int.cast_negSucc]
 
-private lemma rRealize_lt (t₁ t₂ : L_oring.Term (Empty ⊕ Fin k)) :
+private lemma rRealize_lt (t₁ t₂ : lOring.Term (Empty ⊕ Fin k)) :
     (rLtFormula t₁ t₂).Realize Empty.elim xs ↔
       t₁.realize (Sum.elim Empty.elim xs) < t₂.realize (Sum.elim Empty.elim xs) := by
   dsimp [rLtFormula]
@@ -352,33 +368,33 @@ private lemma rRealize_lt (t₁ t₂ : L_oring.Term (Empty ⊕ Fin k)) :
         ![Term.realize (Sum.elim Empty.elim xs) t₁,
           Term.realize (Sum.elim Empty.elim xs) t₂] := by ext i; fin_cases i <;> rfl
     rw [hvec, show inrO.onRelation (leSymb : Language.order.Relations 2) =
-      (leSymb : L_oring.Relations 2) from rfl]
-    exact relMap_leSymb (L := L_oring) (M := ℝ) _
+      (leSymb : lOring.Relations 2) from rfl]
+    exact relMap_leSymb (L := lOring) (M := ℝ) _
   rw [hle, lt_iff_le_and_ne]
 
 end RealizeLocalSyntax
 
 /-! #### Complex arithmetic on pairs of ordered-ring terms -/
 
-/-- Complex multiplication on pairs of real `L_oring` terms. -/
+/-- Complex multiplication on pairs of real `lOring` terms. -/
 def cpxMulTerm {k : ℕ}
-    (p q : L_oring.Term (Empty ⊕ Fin k) × L_oring.Term (Empty ⊕ Fin k)) :
-    L_oring.Term (Empty ⊕ Fin k) × L_oring.Term (Empty ⊕ Fin k) :=
+    (p q : lOring.Term (Empty ⊕ Fin k) × lOring.Term (Empty ⊕ Fin k)) :
+    lOring.Term (Empty ⊕ Fin k) × lOring.Term (Empty ⊕ Fin k) :=
   (rAddTerm (rMulTerm p.1 q.1) (rNegTerm (rMulTerm p.2 q.2)),
    rAddTerm (rMulTerm p.1 q.2) (rMulTerm p.2 q.1))
 
-/-- Complex natural power on pairs of real `L_oring` terms. -/
+/-- Complex natural power on pairs of real `lOring` terms. -/
 def cpxPowTerm {k : ℕ}
-    (p : L_oring.Term (Empty ⊕ Fin k) × L_oring.Term (Empty ⊕ Fin k)) :
-    ℕ → L_oring.Term (Empty ⊕ Fin k) × L_oring.Term (Empty ⊕ Fin k)
+    (p : lOring.Term (Empty ⊕ Fin k) × lOring.Term (Empty ⊕ Fin k)) :
+    ℕ → lOring.Term (Empty ⊕ Fin k) × lOring.Term (Empty ⊕ Fin k)
   | 0 => (rOneTerm, rZeroTerm)
   | e + 1 => cpxMulTerm (cpxPowTerm p e) p
 
 /-- Complex monomial term pair for an exponent list `exps`. -/
 def monomialCpxTerm {k : ℕ} (n offset : ℕ) (hoff : offset + 2 * n ≤ k)
-    (exps : List ℕ) : L_oring.Term (Empty ⊕ Fin k) × L_oring.Term (Empty ⊕ Fin k) :=
+    (exps : List ℕ) : lOring.Term (Empty ⊕ Fin k) × lOring.Term (Empty ⊕ Fin k) :=
   (exps.foldl
-    (fun (st : ℕ × (L_oring.Term (Empty ⊕ Fin k) × L_oring.Term (Empty ⊕ Fin k))) e ↦
+    (fun (st : ℕ × (lOring.Term (Empty ⊕ Fin k) × lOring.Term (Empty ⊕ Fin k))) e ↦
       (st.1 + 1,
        cpxMulTerm st.2
          (if hj : st.1 < n then
@@ -391,8 +407,8 @@ def monomialCpxTerm {k : ℕ} (n offset : ℕ) (hoff : offset + 2 * n ≤ k)
 /-- Denominator-cleared real/imaginary/denominator terms for `p : QIPoly`. -/
 def polyClearedTerm {k : ℕ} (n offset : ℕ) (hoff : offset + 2 * n ≤ k)
     (p : QIPoly) :
-    (L_oring.Term (Empty ⊕ Fin k) × L_oring.Term (Empty ⊕ Fin k)) ×
-      L_oring.Term (Empty ⊕ Fin k) :=
+    (lOring.Term (Empty ⊕ Fin k) × lOring.Term (Empty ⊕ Fin k)) ×
+      lOring.Term (Empty ⊕ Fin k) :=
   p.foldl
     (fun acc m ↦
       let a := m.2.1.1
@@ -411,7 +427,7 @@ def polyClearedTerm {k : ℕ} (n offset : ℕ) (hoff : offset + 2 * n ≤ k)
 
 /-- Bounded formula asserting membership in `varietyOfQISystem n P`. -/
 def varietyFormula {k : ℕ} (n offset : ℕ) (hoff : offset + 2 * n ≤ k)
-    (P : List QIPoly) : L_oring.BoundedFormula Empty k :=
+    (P : List QIPoly) : lOring.BoundedFormula Empty k :=
   P.foldl
     (fun φ p ↦
       let cl := polyClearedTerm n offset hoff p
@@ -420,7 +436,7 @@ def varietyFormula {k : ℕ} (n offset : ℕ) (hoff : offset + 2 * n ≤ k)
 
 /-- Bounded formula asserting membership in `unitTorus m`. -/
 def unitTorusFormula {k : ℕ} (offset : ℕ) :
-    ∀ (m : ℕ), offset + 2 * m ≤ k → L_oring.BoundedFormula Empty k
+    ∀ (m : ℕ), offset + 2 * m ≤ k → lOring.BoundedFormula Empty k
   | 0, _ => ⊤
   | m + 1, hm =>
     let vx := rVarTerm ⟨offset + 2 * m, by omega⟩
@@ -430,9 +446,9 @@ def unitTorusFormula {k : ℕ} (offset : ℕ) :
 
 /-- Euclidean squared-distance term along `coords`. -/
 def sumSqCoordsTerm {k : ℕ} (n d : ℕ) (hk : 2 * n + 1 + 2 * d ≤ k)
-    (coords : List ℕ) : L_oring.Term (Empty ⊕ Fin k) :=
+    (coords : List ℕ) : lOring.Term (Empty ⊕ Fin k) :=
   (coords.foldl
-    (fun (st : ℕ × L_oring.Term (Empty ⊕ Fin k)) c ↦
+    (fun (st : ℕ × lOring.Term (Empty ⊕ Fin k)) c ↦
       if h : st.1 < d ∧ c < n then
         let dx := rAddTerm (rVarTerm ⟨2 * n + 1 + 2 * st.1, by omega⟩)
           (rNegTerm (rVarTerm ⟨2 * c, by omega⟩))
@@ -444,9 +460,9 @@ def sumSqCoordsTerm {k : ℕ} (n d : ℕ) (hk : 2 * n + 1 + 2 * d ≤ k)
 
 /-- Coordinate-equality bounded formula along `coords`. -/
 def projEqFormula {k : ℕ} (n d : ℕ) (hk : 2 * n + 1 + 2 * d + 2 * n ≤ k)
-    (coords : List ℕ) : L_oring.BoundedFormula Empty k :=
+    (coords : List ℕ) : lOring.BoundedFormula Empty k :=
   (coords.foldl
-    (fun (st : ℕ × L_oring.BoundedFormula Empty k) c ↦
+    (fun (st : ℕ × lOring.BoundedFormula Empty k) c ↦
       if h : st.1 < d ∧ c < n then
         let eqRe := rVarTerm ⟨2 * n + 1 + 2 * d + 2 * c, by omega⟩ ='
           rVarTerm ⟨2 * n + 1 + 2 * st.1, by omega⟩
@@ -457,19 +473,19 @@ def projEqFormula {k : ℕ} (n d : ℕ) (hk : 2 * n + 1 + 2 * d + 2 * n ≤ k)
     (0, ⊤)).2
 
 /-- Iterated existential quantifier over `m` inner bound variables. -/
-def iterEx : ∀ {k m : ℕ}, L_oring.BoundedFormula Empty (k + m) →
-    L_oring.BoundedFormula Empty k
+def iterEx : ∀ {k m : ℕ}, lOring.BoundedFormula Empty (k + m) →
+    lOring.BoundedFormula Empty k
   | _, 0, φ => φ
   | k, m + 1, φ => iterEx (k := k) (m := m) φ.ex
 
 /-- Iterated universal quantifier over `m` inner bound variables. -/
-def iterAll : ∀ {k m : ℕ}, L_oring.BoundedFormula Empty (k + m) →
-    L_oring.BoundedFormula Empty k
+def iterAll : ∀ {k m : ℕ}, lOring.BoundedFormula Empty (k + m) →
+    lOring.BoundedFormula Empty k
   | _, 0, φ => φ
   | k, m + 1, φ => iterAll (k := k) (m := m) φ.all
 
 /-- Iterated existential closure producing a sentence from `m` bound variables. -/
-def iterEx0 : ∀ {m : ℕ}, L_oring.BoundedFormula Empty m → L_oring.Sentence
+def iterEx0 : ∀ {m : ℕ}, lOring.BoundedFormula Empty m → lOring.Sentence
   | 0, φ => φ
   | _ + 1, φ => iterEx0 φ.ex
 
@@ -520,24 +536,24 @@ def zariskiDenseRCFSentenceComponents (n : ℕ) (comps : List (List QIPoly × �
   comps.foldl (fun σ c ↦ σ ⊓ zariskiDenseRCFSentenceCoordFree n c.2 c.1) ⊤
 
 theorem cpxMulTerm_def {k : ℕ}
-    (p q : L_oring.Term (Empty ⊕ Fin k) × L_oring.Term (Empty ⊕ Fin k)) :
+    (p q : lOring.Term (Empty ⊕ Fin k) × lOring.Term (Empty ⊕ Fin k)) :
     cpxMulTerm p q =
       (rAddTerm (rMulTerm p.1 q.1) (rNegTerm (rMulTerm p.2 q.2)),
        rAddTerm (rMulTerm p.1 q.2) (rMulTerm p.2 q.1)) := by rfl
 
 theorem cpxPowTerm_zero {k : ℕ}
-    (p : L_oring.Term (Empty ⊕ Fin k) × L_oring.Term (Empty ⊕ Fin k)) :
+    (p : lOring.Term (Empty ⊕ Fin k) × lOring.Term (Empty ⊕ Fin k)) :
     cpxPowTerm p 0 = (rOneTerm, rZeroTerm) := by rfl
 
 theorem cpxPowTerm_succ {k : ℕ}
-    (p : L_oring.Term (Empty ⊕ Fin k) × L_oring.Term (Empty ⊕ Fin k)) (e : ℕ) :
+    (p : lOring.Term (Empty ⊕ Fin k) × lOring.Term (Empty ⊕ Fin k)) (e : ℕ) :
     cpxPowTerm p (e + 1) = cpxMulTerm (cpxPowTerm p e) p := by rfl
 
 theorem monomialCpxTerm_def {k : ℕ} (n offset : ℕ) (hoff : offset + 2 * n ≤ k)
     (exps : List ℕ) :
     monomialCpxTerm n offset hoff exps =
       (exps.foldl
-        (fun (st : ℕ × (L_oring.Term (Empty ⊕ Fin k) × L_oring.Term (Empty ⊕ Fin k))) e ↦
+        (fun (st : ℕ × (lOring.Term (Empty ⊕ Fin k) × lOring.Term (Empty ⊕ Fin k))) e ↦
           (st.1 + 1,
            cpxMulTerm st.2
              (if hj : st.1 < n then
@@ -586,7 +602,7 @@ theorem sumSqCoordsTerm_def {k : ℕ} (n d : ℕ) (hk : 2 * n + 1 + 2 * d ≤ k)
     (coords : List ℕ) :
     sumSqCoordsTerm n d hk coords =
       (coords.foldl
-        (fun (st : ℕ × L_oring.Term (Empty ⊕ Fin k)) c ↦
+        (fun (st : ℕ × lOring.Term (Empty ⊕ Fin k)) c ↦
           if h : st.1 < d ∧ c < n then
             let dx := rAddTerm (rVarTerm ⟨2 * n + 1 + 2 * st.1, by omega⟩)
               (rNegTerm (rVarTerm ⟨2 * c, by omega⟩))
@@ -600,7 +616,7 @@ theorem projEqFormula_def {k : ℕ} (n d : ℕ) (hk : 2 * n + 1 + 2 * d + 2 * n 
     (coords : List ℕ) :
     projEqFormula n d hk coords =
       (coords.foldl
-        (fun (st : ℕ × L_oring.BoundedFormula Empty k) c ↦
+        (fun (st : ℕ × lOring.BoundedFormula Empty k) c ↦
           if h : st.1 < d ∧ c < n then
             let eqRe := rVarTerm ⟨2 * n + 1 + 2 * d + 2 * c, by omega⟩ ='
               rVarTerm ⟨2 * n + 1 + 2 * st.1, by omega⟩
@@ -610,21 +626,21 @@ theorem projEqFormula_def {k : ℕ} (n d : ℕ) (hk : 2 * n + 1 + 2 * d + 2 * n 
           else (st.1 + 1, st.2))
         (0, ⊤)).2 := by rfl
 
-theorem iterEx_zero {k : ℕ} (φ : L_oring.BoundedFormula Empty (k + 0)) :
+theorem iterEx_zero {k : ℕ} (φ : lOring.BoundedFormula Empty (k + 0)) :
     iterEx (k := k) (m := 0) φ = φ := by rfl
 
-theorem iterEx_succ {k m : ℕ} (φ : L_oring.BoundedFormula Empty (k + (m + 1))) :
+theorem iterEx_succ {k m : ℕ} (φ : lOring.BoundedFormula Empty (k + (m + 1))) :
     iterEx (k := k) (m := m + 1) φ = iterEx (k := k) (m := m) φ.ex := by rfl
 
-theorem iterAll_zero {k : ℕ} (φ : L_oring.BoundedFormula Empty (k + 0)) :
+theorem iterAll_zero {k : ℕ} (φ : lOring.BoundedFormula Empty (k + 0)) :
     iterAll (k := k) (m := 0) φ = φ := by rfl
 
-theorem iterAll_succ {k m : ℕ} (φ : L_oring.BoundedFormula Empty (k + (m + 1))) :
+theorem iterAll_succ {k m : ℕ} (φ : lOring.BoundedFormula Empty (k + (m + 1))) :
     iterAll (k := k) (m := m + 1) φ = iterAll (k := k) (m := m) φ.all := by rfl
 
-theorem iterEx0_zero (φ : L_oring.BoundedFormula Empty 0) : iterEx0 φ = φ := by rfl
+theorem iterEx0_zero (φ : lOring.BoundedFormula Empty 0) : iterEx0 φ = φ := by rfl
 
-theorem iterEx0_succ {m : ℕ} (φ : L_oring.BoundedFormula Empty (m + 1)) :
+theorem iterEx0_succ {m : ℕ} (φ : lOring.BoundedFormula Empty (m + 1)) :
     iterEx0 φ = iterEx0 φ.ex := by rfl
 
 theorem zariskiDenseRCFSentenceCoords_def (n : ℕ) (coords : List ℕ) (P : List QIPoly) :
@@ -666,7 +682,7 @@ theorem zariskiDenseRCFSentenceComponents_def (n : ℕ) (comps : List (List QIPo
 /-! #### Semantic Realization of the First-Order `RCF` Sentences in `ℝ` -/
 
 private noncomputable def realizeCpx {k : ℕ} (xs : Fin k → ℝ)
-    (p : L_oring.Term (Empty ⊕ Fin k) × L_oring.Term (Empty ⊕ Fin k)) : ℂ :=
+    (p : lOring.Term (Empty ⊕ Fin k) × lOring.Term (Empty ⊕ Fin k)) : ℂ :=
   ⟨p.1.realize (Sum.elim Empty.elim xs), p.2.realize (Sum.elim Empty.elim xs)⟩
 
 private def tupleAt {k : ℕ} (xs : Fin k → ℝ) (n offset : ℕ) (hoff : offset + 2 * n ≤ k) :
@@ -674,7 +690,7 @@ private def tupleAt {k : ℕ} (xs : Fin k → ℝ) (n offset : ℕ) (hoff : offs
   fun j ↦ ⟨xs ⟨offset + 2 * j.1, by omega⟩, xs ⟨offset + 2 * j.1 + 1, by omega⟩⟩
 
 private lemma realizeCpx_cpxMul {k : ℕ} (xs : Fin k → ℝ)
-    (p q : L_oring.Term (Empty ⊕ Fin k) × L_oring.Term (Empty ⊕ Fin k)) :
+    (p q : lOring.Term (Empty ⊕ Fin k) × lOring.Term (Empty ⊕ Fin k)) :
     realizeCpx xs (cpxMulTerm p q) = realizeCpx xs p * realizeCpx xs q := by
   apply Complex.ext
   · simp [realizeCpx, cpxMulTerm, rRealize_add, rRealize_mul, rRealize_neg, Complex.mul_re,
@@ -682,7 +698,7 @@ private lemma realizeCpx_cpxMul {k : ℕ} (xs : Fin k → ℝ)
   · simp [realizeCpx, cpxMulTerm, rRealize_add, rRealize_mul, Complex.mul_im]
 
 private lemma realizeCpx_cpxPow {k : ℕ} (xs : Fin k → ℝ)
-    (p : L_oring.Term (Empty ⊕ Fin k) × L_oring.Term (Empty ⊕ Fin k)) (e : ℕ) :
+    (p : lOring.Term (Empty ⊕ Fin k) × lOring.Term (Empty ⊕ Fin k)) (e : ℕ) :
     realizeCpx xs (cpxPowTerm p e) = (realizeCpx xs p) ^ e := by
   induction e with
   | zero =>
@@ -695,10 +711,10 @@ private lemma realizeCpx_monomial {k : ℕ} (xs : Fin k → ℝ) (n offset : ℕ
     realizeCpx xs (monomialCpxTerm n offset hoff exps) =
       evalMonomial (tupleAt xs n offset hoff) exps := by
   have haux : ∀ (l : List ℕ) (j : ℕ)
-      (q : L_oring.Term (Empty ⊕ Fin k) × L_oring.Term (Empty ⊕ Fin k)),
+      (q : lOring.Term (Empty ⊕ Fin k) × lOring.Term (Empty ⊕ Fin k)),
       realizeCpx xs
         (l.foldl
-          (fun (st : ℕ × (L_oring.Term (Empty ⊕ Fin k) × L_oring.Term (Empty ⊕ Fin k))) e ↦
+          (fun (st : ℕ × (lOring.Term (Empty ⊕ Fin k) × lOring.Term (Empty ⊕ Fin k))) e ↦
             (st.1 + 1,
              cpxMulTerm st.2
                (if hj : st.1 < n then
@@ -738,8 +754,8 @@ private lemma realize_polyCleared {k : ℕ} (xs : Fin k → ℝ) (n offset : ℕ
         ((cl.2.realize (Sum.elim Empty.elim xs) : ℝ) : ℂ) *
           evalQIPoly (tupleAt xs n offset hoff) p := by
   have haux : ∀ (l : QIPoly)
-      (acc : (L_oring.Term (Empty ⊕ Fin k) × L_oring.Term (Empty ⊕ Fin k)) ×
-        L_oring.Term (Empty ⊕ Fin k))
+      (acc : (lOring.Term (Empty ⊕ Fin k) × lOring.Term (Empty ⊕ Fin k)) ×
+        lOring.Term (Empty ⊕ Fin k))
       (S : ℂ),
       0 < acc.2.realize (Sum.elim Empty.elim xs) →
       realizeCpx xs acc.1 = ((acc.2.realize (Sum.elim Empty.elim xs) : ℝ) : ℂ) * S →
@@ -799,8 +815,8 @@ private lemma realize_polyCleared {k : ℕ} (xs : Fin k → ℝ) (n offset : ℕ
                 ((m.2.2.1 : ℂ) / ((db + 1 : ℕ) : ℂ)) * Complex.I)
             field_simp [hda_ne, hdb_ne]
           rw [hc, mul_assoc]
-        have hlin : ∀ (u v : L_oring.Term (Empty ⊕ Fin k) × L_oring.Term (Empty ⊕ Fin k))
-            (c₁ c₂ : L_oring.Term (Empty ⊕ Fin k)),
+        have hlin : ∀ (u v : lOring.Term (Empty ⊕ Fin k) × lOring.Term (Empty ⊕ Fin k))
+            (c₁ c₂ : lOring.Term (Empty ⊕ Fin k)),
             realizeCpx xs
               (rAddTerm (rMulTerm c₁ u.1) (rMulTerm c₂ v.1),
                rAddTerm (rMulTerm c₁ u.2) (rMulTerm c₂ v.2)) =
@@ -836,7 +852,7 @@ private lemma realize_varietyFormula {k : ℕ} (xs : Fin k → ℝ) (n offset : 
     have hne : (((polyClearedTerm n offset hoff p).2.realize (Sum.elim Empty.elim xs) : ℝ) : ℂ) ≠
         0 := Complex.ofReal_ne_zero.2 hpos.ne'
     exact ⟨fun h ↦ h.resolve_left hne, fun h ↦ Or.inr h⟩
-  have haux : ∀ (L : List QIPoly) (φ₀ : L_oring.BoundedFormula Empty k),
+  have haux : ∀ (L : List QIPoly) (φ₀ : lOring.BoundedFormula Empty k),
       (L.foldl
         (fun φ p ↦
           let cl := polyClearedTerm n offset hoff p
@@ -888,9 +904,9 @@ private lemma realize_sumSqCoordsTerm {k : ℕ} (xs : Fin k → ℝ) (n : ℕ) (
   let z := tupleAt xs d (2 * n + 1) hk
   let x₀ := tupleAt xs n 0 (by omega)
   have haux : ∀ (cs : List ℕ) (idx : ℕ) (hidx : idx + cs.length = d)
-      (hcs : ∀ c ∈ cs, c < n) (acc : L_oring.Term (Empty ⊕ Fin k)),
+      (hcs : ∀ c ∈ cs, c < n) (acc : lOring.Term (Empty ⊕ Fin k)),
       (cs.foldl
-        (fun (st : ℕ × L_oring.Term (Empty ⊕ Fin k)) c ↦
+        (fun (st : ℕ × lOring.Term (Empty ⊕ Fin k)) c ↦
           if h : st.1 < d ∧ c < n then
             let dx := rAddTerm (rVarTerm ⟨2 * n + 1 + 2 * st.1, by omega⟩)
               (rNegTerm (rVarTerm ⟨2 * c, by omega⟩))
@@ -944,9 +960,9 @@ private lemma realize_projEqFormula {k : ℕ} (xs : Fin k → ℝ) (n : ℕ) (co
   let y := tupleAt xs n (2 * n + 1 + 2 * d) hk
   let z := tupleAt xs d (2 * n + 1) (by omega)
   have haux : ∀ (cs : List ℕ) (idx : ℕ) (hidx : idx + cs.length = d)
-      (hcs : ∀ c ∈ cs, c < n) (φ₀ : L_oring.BoundedFormula Empty k),
+      (hcs : ∀ c ∈ cs, c < n) (φ₀ : lOring.BoundedFormula Empty k),
       (cs.foldl
-        (fun (st : ℕ × L_oring.BoundedFormula Empty k) c ↦
+        (fun (st : ℕ × lOring.BoundedFormula Empty k) c ↦
           if h : st.1 < d ∧ c < n then
             let eqRe := rVarTerm ⟨2 * n + 1 + 2 * d + 2 * c, by omega⟩ ='
               rVarTerm ⟨2 * n + 1 + 2 * st.1, by omega⟩
@@ -1020,7 +1036,7 @@ private lemma finAppend_right {α : Type*} {k : ℕ} (xs : Fin k → α) :
       exact (Fin.snoc_castSucc (α := fun _ ↦ α) _ _ _).trans (finAppend_right xs (Fin.init ys) i)
 
 private lemma realize_iterEx_iff {k : ℕ} (xs : Fin k → ℝ) :
-    ∀ {m : ℕ} (φ : L_oring.BoundedFormula Empty (k + m)),
+    ∀ {m : ℕ} (φ : lOring.BoundedFormula Empty (k + m)),
       (iterEx (k := k) (m := m) φ).Realize Empty.elim xs ↔
         ∃ ys : Fin m → ℝ, φ.Realize Empty.elim (finAppend xs ys)
   | 0, φ => ⟨fun h ↦ ⟨Fin.elim0, h⟩, fun ⟨_, h⟩ ↦ h⟩
@@ -1035,7 +1051,7 @@ private lemma realize_iterEx_iff {k : ℕ} (xs : Fin k → ℝ) :
       exact ⟨Fin.init ys, ys (Fin.last m), h⟩
 
 private lemma realize_iterAll_iff {k : ℕ} (xs : Fin k → ℝ) :
-    ∀ {m : ℕ} (φ : L_oring.BoundedFormula Empty (k + m)),
+    ∀ {m : ℕ} (φ : lOring.BoundedFormula Empty (k + m)),
       (iterAll (k := k) (m := m) φ).Realize Empty.elim xs ↔
         ∀ ys : Fin m → ℝ, φ.Realize Empty.elim (finAppend xs ys)
   | 0, φ => ⟨fun h _ ↦ h, fun h ↦ h Fin.elim0⟩
@@ -1050,7 +1066,7 @@ private lemma realize_iterAll_iff {k : ℕ} (xs : Fin k → ℝ) :
       simpa [finAppend, Fin.init_snoc, Fin.snoc_last] using h
 
 private lemma realize_iterEx0_iff :
-    ∀ {m : ℕ} (φ : L_oring.BoundedFormula Empty m),
+    ∀ {m : ℕ} (φ : lOring.BoundedFormula Empty m),
       (ℝ ⊨ iterEx0 φ) ↔ ∃ xs : Fin m → ℝ, φ.Realize Empty.elim xs
   | 0, φ => by
     dsimp only [iterEx0, Sentence.Realize, Formula.Realize]
@@ -1312,7 +1328,7 @@ theorem real_realize_zariskiDenseRCFSentenceCoordFree_iff {n d : ℕ} {P : List 
   intro _ _
   let V := varietyOfQISystem n P
   have hV_cl : IsAlgebraicVariety V := isAlgebraicVariety_varietyOfQISystem n P
-  have hfold_or : ∀ (L : List (List ℕ)) (σ₀ : L_oring.Sentence),
+  have hfold_or : ∀ (L : List (List ℕ)) (σ₀ : lOring.Sentence),
       (ℝ ⊨ L.foldl (fun σ coords ↦ σ ⊔ zariskiDenseRCFSentenceCoords n coords P) σ₀) ↔
         (ℝ ⊨ σ₀) ∨ ∃ coords ∈ L, ℝ ⊨ zariskiDenseRCFSentenceCoords n coords P := by
     intro L
@@ -1321,12 +1337,12 @@ theorem real_realize_zariskiDenseRCFSentenceCoordFree_iff {n d : ℕ} {P : List 
     | cons c cs ih =>
       intro σ₀
       simp only [List.foldl_cons, ih, List.mem_cons]
-      have hsup : (ℝ ⊨ (σ₀ ⊔ zariskiDenseRCFSentenceCoords n c P : L_oring.Sentence)) ↔
+      have hsup : (ℝ ⊨ (σ₀ ⊔ zariskiDenseRCFSentenceCoords n c P : lOring.Sentence)) ↔
           (ℝ ⊨ σ₀) ∨ (ℝ ⊨ zariskiDenseRCFSentenceCoords n c P) := by
         simp [Sentence.Realize, Formula.Realize]
       rw [hsup]
       simp only [exists_eq_or_imp, or_assoc]
-  have hbot : ¬ (ℝ ⊨ (⊥ : L_oring.Sentence)) := by simp [Sentence.Realize, Formula.Realize]
+  have hbot : ¬ (ℝ ⊨ (⊥ : lOring.Sentence)) := by simp [Sentence.Realize, Formula.Realize]
   rw [zariskiDenseRCFSentenceCoordFree, hfold_or, or_iff_right hbot,
     proposition_3_5_coordFree hV_cl hV_irr hV_dim]
   constructor
@@ -1412,7 +1428,7 @@ theorem real_realize_zariskiDenseRCFSentenceComponents_iff {n : ℕ} {V : Set (F
     (ℝ ⊨ zariskiDenseRCFSentenceComponents n comps) ↔
       ZariskiDenseIn (V ∩ unitTorus n) V := by
   intro _ _
-  have hfold_and : ∀ (L : List (List QIPoly × ℕ)) (σ₀ : L_oring.Sentence),
+  have hfold_and : ∀ (L : List (List QIPoly × ℕ)) (σ₀ : lOring.Sentence),
       (ℝ ⊨ L.foldl (fun σ c ↦ σ ⊓ zariskiDenseRCFSentenceCoordFree n c.2 c.1) σ₀) ↔
         (ℝ ⊨ σ₀) ∧ ∀ c ∈ L, ℝ ⊨ zariskiDenseRCFSentenceCoordFree n c.2 c.1 := by
     intro L
@@ -1421,12 +1437,12 @@ theorem real_realize_zariskiDenseRCFSentenceComponents_iff {n : ℕ} {V : Set (F
     | cons c cs ih =>
       intro σ₀
       simp only [List.foldl_cons, ih, List.mem_cons]
-      have hinf : (ℝ ⊨ (σ₀ ⊓ zariskiDenseRCFSentenceCoordFree n c.2 c.1 : L_oring.Sentence)) ↔
+      have hinf : (ℝ ⊨ (σ₀ ⊓ zariskiDenseRCFSentenceCoordFree n c.2 c.1 : lOring.Sentence)) ↔
           (ℝ ⊨ σ₀) ∧ (ℝ ⊨ zariskiDenseRCFSentenceCoordFree n c.2 c.1) := by
         simp [Sentence.Realize, Formula.Realize]
       rw [hinf]
       simp only [forall_eq_or_imp, and_assoc]
-  have htop : ℝ ⊨ (⊤ : L_oring.Sentence) := by simp [Sentence.Realize, Formula.Realize]
+  have htop : ℝ ⊨ (⊤ : lOring.Sentence) := by simp [Sentence.Realize, Formula.Realize]
   rw [zariskiDenseRCFSentenceComponents, hfold_and, and_iff_right htop]
   let S : Set (Set (Fin n → ℂ)) := {W | ∃ c ∈ comps, varietyOfQISystem n c.1 = W}
   have hSf : S.Finite := by

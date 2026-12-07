@@ -1,5 +1,7 @@
 # Virtual Braids and Cluster Algebras (`arXiv:2408.12684v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Andrey Egorov, *"Virtual braids and cluster algebras"*
 (`arXiv:2408.12684v1`), covering Sections 1–6 (cluster mutations, Hikami–Inoue $R$-operators,
 birational representations of the virtual braid group $VB_n$, flat braid group $FB_n$, and flat
@@ -85,6 +87,9 @@ formalizations.
   $(-1, \dots, -1)$ regularity theorems—hold over an arbitrary ground field `K` (including finite
   characteristic). Only the rational-coordinate examples $w_1, \dots, w_5$ and the Formalization Notes 1–3
   numerical counterexamples are instantiated over `ℚ` (or `[CharZero K]`).
+- **Cluster seed predicate**: `IsRationalClusterSeed` matches the paper's literal definition
+  (`AlgebraicIndependent K s.x` and antisymmetric `s.B`); `initialClusterSeed` generates
+  `RatFun K N` and all constructed operators are `BirationalOp` automorphisms of `RatFun K N`.
 - **Discrepancies handled**: Three statement discrepancies in `arXiv:2408.12684v1` are documented
   with compiling counterexamples and repaired proofs in `## Formalization Notes`.
 
@@ -92,7 +97,7 @@ formalizations.
 
 ### Supporting `PaperLib` Modules
 
-- `PaperLib/GroupTheory/Braid/VirtualBraid.lean`: presentation of `Braid.VirtualBraidGroup n`
+- `PaperLib/GroupTheory/Braid/VirtualBraid/Basic.lean`: presentation of `Braid.VirtualBraidGroup n`
   ($VB_n$), universal property, canonical maps to/from `TauCeti.BraidGroup n`,
   `WeldedBraidGroup n`, `Equiv.Perm (Fin n)`, and `Multiplicative ℤ`, and non-degeneracy of
   generators.
@@ -105,7 +110,6 @@ formalizations.
 
 ### Paper Modules (`Papers/arxiv_2408_12684/`)
 
-- `Papers/arxiv_2408_12684.lean`: public umbrella exporting all seven paper modules.
 - `Papers/arxiv_2408_12684/RatFunBirational.lean`: rational function fields `RatFun K n`,
   generators `rfX`, birational automorphism group `BirationalOp K n`, constructors
   `BirationalOp.ofAlgIndepPair` / `ofInverseFractions`, and single-valued specialization engine
@@ -133,10 +137,19 @@ formalizations.
 ## Verification
 
 ```bash
-lake build \
-  PaperLib.GroupTheory.Braid.VirtualBraid \
-  PaperLib.GroupTheory.Braid.FlatBraid \
-  PaperLib.GroupTheory.Braid.FlatVirtualBraid
-lake exe runLinter --no-build
-lake exe axioms --module Papers.arxiv_2408_12684
+lake build Papers_arxiv_2408_12684
+lake exe runLinter --no-build \
+  Papers.arxiv_2408_12684.RatFunBirational \
+  Papers.arxiv_2408_12684.ClusterMutations \
+  Papers.arxiv_2408_12684.VirtualBraidRep \
+  Papers.arxiv_2408_12684.FlatBraidRep \
+  Papers.arxiv_2408_12684.CrossSectionBridges \
+  Papers.arxiv_2408_12684.ForbiddenRelationsA \
+  Papers.arxiv_2408_12684.ForbiddenRelationsB
+lake exe axioms \
+  --module Papers.arxiv_2408_12684.ClusterMutations \
+  --module Papers.arxiv_2408_12684.VirtualBraidRep \
+  --module Papers.arxiv_2408_12684.FlatBraidRep \
+  --module Papers.arxiv_2408_12684.ForbiddenRelationsA \
+  --module Papers.arxiv_2408_12684.ForbiddenRelationsB
 ```

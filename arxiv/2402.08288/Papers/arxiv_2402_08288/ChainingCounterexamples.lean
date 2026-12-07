@@ -25,7 +25,7 @@ import TauCeti.Probability.Distributions.Gaussian.Multivariate
 # Section 5 Chaining Counterexamples (`arXiv:2402.08288`)
 
 Formalizes the two counterexamples for Section 5 (`main.tex`,
-L1077–1090 and L1138–1144), documented in `Papers/arxiv-2402.08288/README.md`:
+L1077–1090 and L1138–1144), documented in `README.md`:
 
 * `diagCov2`: the `2 × 2` anisotropic diagonal covariance matrix `diag(M^2, 1)`.
 * `counterexample_literal_talagrand_mm_appendix`: refutation of the literal truncated majorizing
@@ -36,7 +36,7 @@ L1077–1090 and L1138–1144), documented in `Papers/arxiv-2402.08288/README.md
   chaining bound `lem:application_talagrand_MM` (`main.tex:1138-1144`) on `N(0, diag(M^2, 1))`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2402_08288
 
@@ -48,6 +48,7 @@ open scoped BigOperators ENNReal NNReal RealInnerProductSpace
 section Counterexamples
 
 /-- Diagonal 2×2 matrix `diag(M^2, 1)` used to witness the `λ_1 / λ_2 → ∞` obstruction. -/
+@[expose]
 noncomputable def diagCov2 (M : ℝ) : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![M ^ 2, 1]
 
 lemma diagCov2_def (M : ℝ) : diagCov2 M = Matrix.diagonal ![M ^ 2, 1] := rfl
@@ -123,29 +124,30 @@ private lemma satisfiesBasicAssumption_diagGaussian {M : ℝ} (hM : 0 < M) :
     exact withDensity_absolutelyContinuous _ _
   exact ⟨⟨hL4L2, hsym, hac, hcov ▸ hS_pd⟩, hvar⟩
 
-/-- **Case-1 Counterexample 1** (`main.tex:1077-1090`, Theorem `thm_TalagrandMM_Appendix`):
-for every `L : ℝ` and every `L₁ > 0`, on `T = unitBall 2` under `μ = stdGaussian` on `ℝ²`
-(satisfying `SatisfiesBasicAssumption`), let `S = ∫ g, sup_{t ∈ T} ⟪g, t⟫ ∂μ > 0`. Fixing
-`δ k = 2 ^ (-k)` and the constant index `s k = s₀` (chosen before any partition sequence `A`),
-both literal hypotheses of `main.tex:1080` and `main.tex:1084` hold for all `k ≥ 1`, yet *every*
-admissible partition sequence `A` of `T` violates `main.tex:1088` for some `k ≥ 1` and `t ∈ T`. -/
+/-- **Literal-Statement Counterexample 1** (`main.tex:1077-1090`, Theorem
+`thm_TalagrandMM_Appendix`): for every `L : ℝ` and every `L₁ > 0`, on `T = unitBall 2` under
+`μ = stdGaussian` on `ℝ²` (satisfying `SatisfiesBasicAssumption`), let
+`S = ∫ g, sup_{t ∈ T} ⟪g, t⟫ ∂μ > 0`. Fixing `δ k = 2 ^ (-k)` and the constant index `s k = s₀`
+(chosen before any partition sequence `A`), both literal hypotheses of `main.tex:1080` and
+`main.tex:1084` hold for all `k ≥ 1`, yet *every* admissible partition sequence `A` of `T` violates
+`main.tex:1088` for some `k ≥ 1` and `t ∈ T`. -/
 theorem counterexample_literal_talagrand_mm_appendix (L L₁ : ℝ) (hL₁ : 0 < L₁) :
-    let μ := stdGaussian (EuclideanSpace ℝ (Fin 2))
-    let T := unitBall 2
-    let S : ℝ := ∫ g, sSup ((fun t ↦ ⟪g, t⟫) '' T) ∂μ
-    SatisfiesBasicAssumption μ ((3 : ℝ) ^ (1 / 4 : ℝ)) ∧ 0 < S ∧
-    ∃ (δ : ℕ → ℝ) (s : ℕ → ℕ),
-      (∀ k : ℕ, 1 ≤ k → 0 < δ k) ∧
-      (∀ k : ℕ, 1 ≤ k → ∀ t ∈ T,
-        ∫ g, sSup ((fun u ↦ |⟪g, t⟫ - ⟪g, u⟫|) ''
-          {u ∈ T | marginalStd μ (t - u) ≤ δ k}) ∂μ ≤ (2 : ℝ) ^ (-(k : ℝ)) * S) ∧
-      (∀ k : ℕ, 1 ≤ k → L * S * (2 : ℝ) ^ (-((s k : ℝ) / 2) - (k : ℝ)) ≤ δ k) ∧
-      ∀ (A : ℕ → Finset (Set (EuclideanSpace ℝ (Fin 2)))),
-        IsAdmissiblePartitionSeq T A →
-        ∃ k : ℕ, 1 ≤ k ∧ ∃ t ∈ T,
-          ENNReal.ofReal (L₁ * S * (2 : ℝ) ^ (-(k : ℝ))) <
-            ∑' j, ENNReal.ofReal ((2 : ℝ) ^ (((s k + j : ℕ) : ℝ) / 2)) *
-              quasiEDiam (fun u v ↦ marginalStd μ (u - v)) (cellOf A (s k + j) t) := by
+    (let μ := stdGaussian (EuclideanSpace ℝ (Fin 2))
+     let T := unitBall 2
+     let S : ℝ := ∫ g, sSup ((fun t ↦ ⟪g, t⟫) '' T) ∂μ
+     SatisfiesBasicAssumption μ ((3 : ℝ) ^ (1 / 4 : ℝ)) ∧ 0 < S ∧
+     ∃ (δ : ℕ → ℝ) (s : ℕ → ℕ),
+       (∀ k : ℕ, 1 ≤ k → 0 < δ k) ∧
+       (∀ k : ℕ, 1 ≤ k → ∀ t ∈ T,
+         ∫ g, sSup ((fun u ↦ |⟪g, t⟫ - ⟪g, u⟫|) ''
+           {u ∈ T | marginalStd μ (t - u) ≤ δ k}) ∂μ ≤ (2 : ℝ) ^ (-(k : ℝ)) * S) ∧
+       (∀ k : ℕ, 1 ≤ k → L * S * (2 : ℝ) ^ (-((s k : ℝ) / 2) - (k : ℝ)) ≤ δ k) ∧
+       ∀ (A : ℕ → Finset (Set (EuclideanSpace ℝ (Fin 2)))),
+         IsAdmissiblePartitionSeq T A →
+         ∃ k : ℕ, 1 ≤ k ∧ ∃ t ∈ T,
+           ENNReal.ofReal (L₁ * S * (2 : ℝ) ^ (-(k : ℝ))) <
+             ∑' j, ENNReal.ofReal ((2 : ℝ) ^ (((s k + j : ℕ) : ℝ) / 2)) *
+               quasiEDiam (fun u v ↦ marginalStd μ (u - v)) (cellOf A (s k + j) t)) := by
   intro μ T S
   have hbasic : SatisfiesBasicAssumption μ ((3 : ℝ) ^ (1 / 4 : ℝ)) :=
     satisfiesBasicAssumption_stdGaussian 2
@@ -351,21 +353,21 @@ theorem counterexample_literal_talagrand_mm_appendix (L L₁ : ℝ) (hL₁ : 0 <
                 (ofReal_le_quasiEDiam (d := fun u v ↦ marginalStd μ (u - v)) hi_in hj_in))
     exact ((ENNReal.ofReal_lt_ofReal_iff (by positivity)).mpr hlt_real).trans_le hterm0
 
-/-- **Case-1 Counterexample 2** (`main.tex:1138-1144`, literal `B_2^d` chaining application):
-for any `C > 0` and `s₀ : ℕ`, taking `μ = N(0, diag(M^2, 1))` on `ℝ^2` with `M = C * 2^(2^s₀) + 1`
-satisfies `SatisfiesBasicAssumption μ (3^(1/4))`, has smallest eigenvalue `λ_2 = 1`, yet *every*
-admissible partition sequence `A` of `unitBall 2` contains `t ∈ unitBall 2` with
-`C < Δ_{L₂(μ)}(A_{s₀}(t))`. -/
+/-- **Literal-Statement Counterexample 2** (`main.tex:1138-1144`, literal `B_2^d` chaining
+application): for any `C > 0` and `s₀ : ℕ`, taking `μ = N(0, diag(M^2, 1))` on `ℝ^2` with
+`M = C * 2^(2^s₀) + 1` satisfies `SatisfiesBasicAssumption μ (3^(1/4))`, has smallest eigenvalue
+`λ_2 = 1`, yet *every* admissible partition sequence `A` of `unitBall 2` contains `t ∈ unitBall 2`
+with `C < Δ_{L₂(μ)}(A_{s₀}(t))`. -/
 theorem counterexample_literal_application_talagrand_mm (C : ℝ) (hC : 0 < C) (s₀ : ℕ) :
     ∃ (M : ℝ), 0 < M ∧
-      let μ := multivariateGaussian (0 : EuclideanSpace ℝ (Fin 2)) (diagCov2 M)
-      SatisfiesBasicAssumption μ ((3 : ℝ) ^ (1 / 4 : ℝ)) ∧
-      orderedEigenvalue (TauCeti.covMatrix μ) 2 = 1 ∧
-      ∀ (A : ℕ → Finset (Set (EuclideanSpace ℝ (Fin 2)))),
-        IsAdmissiblePartitionSeq (unitBall 2) A →
-        ∃ t ∈ unitBall 2,
-          ENNReal.ofReal C <
-            quasiEDiam (fun u v ↦ marginalStd μ (u - v)) (cellOf A s₀ t) := by
+      (let μ := multivariateGaussian (0 : EuclideanSpace ℝ (Fin 2)) (diagCov2 M)
+       SatisfiesBasicAssumption μ ((3 : ℝ) ^ (1 / 4 : ℝ)) ∧
+       orderedEigenvalue (TauCeti.covMatrix μ) 2 = 1 ∧
+       ∀ (A : ℕ → Finset (Set (EuclideanSpace ℝ (Fin 2)))),
+         IsAdmissiblePartitionSeq (unitBall 2) A →
+         ∃ t ∈ unitBall 2,
+           ENNReal.ofReal C <
+             quasiEDiam (fun u v ↦ marginalStd μ (u - v)) (cellOf A s₀ t)) := by
   let K : ℕ := admissibleCard s₀
   have hK_rpos : (0 : ℝ) < (K : ℝ) := Nat.cast_pos.mpr (admissibleCard_pos s₀)
   refine ⟨C * (K : ℝ) + 1, by positivity, ?_⟩

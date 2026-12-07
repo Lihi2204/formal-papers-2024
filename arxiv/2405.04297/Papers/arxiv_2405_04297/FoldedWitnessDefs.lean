@@ -1052,7 +1052,8 @@ theorem mem_foldedLatches_origL (C : Circuit ι κ) (n : ℕ) (hn : 0 < n)
     (W' : Circuit (UnfoldIn ι α n) (UnfoldLatch ι κ β n)) {l : κ} (hl : l ∈ C.latches) :
     FoldLatch.origL l ∈ foldedLatches C n hn W' := by
   simp only [foldedLatches, Finset.mem_union]
-  left; left; left; left; left; left; exact Finset.mem_image_of_mem _ hl
+  left; left; left; left; left; left
+  exact Finset.mem_image.mpr ⟨l, hl, rfl⟩
 
 theorem mem_foldedLatches_shiftIn (C : Circuit ι κ) (n : ℕ) (hn : 0 < n)
     (W' : Circuit (UnfoldIn ι α n) (UnfoldLatch ι κ β n)) (k : Fin (2 * n - 1))
@@ -1082,19 +1083,22 @@ theorem mem_foldedLatches_holdJ (C : Circuit ι κ) (n : ℕ) (hn : 0 < n)
     (hj : j ∈ W'.inputs) :
     FoldLatch.holdJ j ∈ foldedLatches C n hn W' := by
   simp only [foldedLatches, Finset.mem_union]
-  left; left; right; exact Finset.mem_image_of_mem _ hj
+  left; left; right
+  exact Finset.mem_image.mpr ⟨j, hj, rfl⟩
 
 theorem mem_foldedLatches_initB (C : Circuit ι κ) (n : ℕ) (hn : 0 < n)
     (W' : Circuit (UnfoldIn ι α n) (UnfoldLatch ι κ β n)) (k : Fin (2 * n)) :
     FoldLatch.initB k ∈ foldedLatches C n hn W' := by
   simp only [foldedLatches, Finset.mem_union]
-  left; right; exact Finset.mem_image_of_mem _ (Finset.mem_univ k)
+  left; right
+  exact Finset.mem_image.mpr ⟨k, Finset.mem_univ k, rfl⟩
 
 theorem mem_foldedLatches_phaseE (C : Circuit ι κ) (n : ℕ) (hn : 0 < n)
     (W' : Circuit (UnfoldIn ι α n) (UnfoldLatch ι κ β n)) (j : Fin (n - 1)) :
     FoldLatch.phaseE j ∈ foldedLatches C n hn W' := by
   simp only [foldedLatches, Finset.mem_union]
-  right; exact Finset.mem_image_of_mem _ (Finset.mem_univ j)
+  right
+  exact Finset.mem_image.mpr ⟨j, Finset.mem_univ j, rfl⟩
 
 @[simp] theorem foldedWitnessCircuit_prop (C : Circuit ι κ) (n : ℕ) (hn : 0 < n) (hn2 : 2 ≤ n)
     (W' : Circuit (UnfoldIn ι α n) (UnfoldLatch ι κ β n)) (hStratW' : W'.Stratified) :
@@ -1144,31 +1148,40 @@ theorem mem_foldedLatches_phaseE (C : Circuit ι κ) (n : ℕ) (hn : 0 < n)
 @[simp] theorem foldedWitnessCircuit_trans_initB_zero (C : Circuit ι κ) (n : ℕ) (hn : 0 < n)
     (hn2 : 2 ≤ n) (W' : Circuit (UnfoldIn ι α n) (UnfoldLatch ι κ β n))
     (hStratW' : W'.Stratified) :
-    (foldedWitnessCircuit C n hn hn2 W' hStratW').trans (.initB ⟨0, by omega⟩) = ⊤ := by
-  simp [foldedWitnessCircuit]
+    (foldedWitnessCircuit C n hn hn2 W' hStratW').trans (.initB ⟨0, by omega⟩) = ⊤ :=
+  show (foldedWitnessCircuit C n hn hn2 W' hStratW').trans (.initB ⟨0, by omega⟩) = ⊤ from by
+    simp [foldedWitnessCircuit]
 
 @[simp] theorem foldedWitnessCircuit_trans_initB_succ (C : Circuit ι κ) (n : ℕ) (hn : 0 < n)
     (hn2 : 2 ≤ n) (W' : Circuit (UnfoldIn ι α n) (UnfoldLatch ι κ β n)) (hStratW' : W'.Stratified)
     (k : Fin (2 * n - 1)) :
     (foldedWitnessCircuit C n hn hn2 W' hStratW').trans (.initB ⟨k.1 + 1, by omega⟩) =
-      .atom (.inr (.initB ⟨k.1, by omega⟩)) := by
-  simp [foldedWitnessCircuit]
+      .atom (.inr (.initB ⟨k.1, by omega⟩)) :=
+  show (foldedWitnessCircuit C n hn hn2 W' hStratW').trans (.initB ⟨k.1 + 1, by omega⟩) =
+      .atom (.inr (.initB ⟨k.1, by omega⟩)) from by
+    simp [foldedWitnessCircuit]
 
 @[simp] theorem foldedWitnessCircuit_trans_phaseE_zero (C : Circuit ι κ) (n : ℕ) (hn : 0 < n)
     (hn2 : 2 ≤ n) (W' : Circuit (UnfoldIn ι α n) (UnfoldLatch ι κ β n))
     (hStratW' : W'.Stratified) :
     (foldedWitnessCircuit C n hn hn2 W' hStratW').trans (.phaseE ⟨0, by omega⟩) =
       .and (.atom (.inr (.initB ⟨n, by omega⟩)))
-        (.neg (.atom (.inr (.phaseE ⟨n - 2, by omega⟩)))) := by
-  simp [foldedWitnessCircuit]
+        (.neg (.atom (.inr (.phaseE ⟨n - 2, by omega⟩)))) :=
+  show (foldedWitnessCircuit C n hn hn2 W' hStratW').trans (.phaseE ⟨0, by omega⟩) =
+      .and (.atom (.inr (.initB ⟨n, by omega⟩)))
+        (.neg (.atom (.inr (.phaseE ⟨n - 2, by omega⟩)))) from by
+    simp [foldedWitnessCircuit]
 
 @[simp] theorem foldedWitnessCircuit_trans_phaseE_succ (C : Circuit ι κ) (n : ℕ) (hn : 0 < n)
     (hn2 : 2 ≤ n) (W' : Circuit (UnfoldIn ι α n) (UnfoldLatch ι κ β n)) (hStratW' : W'.Stratified)
     (j : Fin (n - 2)) :
     (foldedWitnessCircuit C n hn hn2 W' hStratW').trans (.phaseE ⟨j.1 + 1, by omega⟩) =
       .and (.atom (.inr (.phaseE ⟨j.1, by omega⟩)))
-        (.neg (.atom (.inr (.phaseE ⟨n - 2, by omega⟩)))) := by
-  simp [foldedWitnessCircuit]
+        (.neg (.atom (.inr (.phaseE ⟨n - 2, by omega⟩)))) :=
+  show (foldedWitnessCircuit C n hn hn2 W' hStratW').trans (.phaseE ⟨j.1 + 1, by omega⟩) =
+      .and (.atom (.inr (.phaseE ⟨j.1, by omega⟩)))
+        (.neg (.atom (.inr (.phaseE ⟨n - 2, by omega⟩)))) from by
+    simp [foldedWitnessCircuit]
 
 theorem foldedWitnessCircuit_trans_auxN (C : Circuit ι κ) (n : ℕ) (hn : 0 < n) (hn2 : 2 ≤ n)
     (W' : Circuit (UnfoldIn ι α n) (UnfoldLatch ι κ β n)) (hStratW' : W'.Stratified)

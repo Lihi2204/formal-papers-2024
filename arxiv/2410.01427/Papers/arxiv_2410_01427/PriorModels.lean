@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ryan Martin, "Regularized e-processes:
-   Anytime valid inference with knowledge-based efficiency gains", arXiv:2410.01427 (v2),
+   Anytime valid inference with knowledge-based efficiency gains", arXiv:2410.01427 (v4),
    https://arxiv.org/abs/2410.01427, DOI: https://doi.org/10.3150/25-bej1939. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -24,7 +24,7 @@ import TauCeti.Probability.Distributions.Gaussian.ChiSquared
 Gaussian surprise possibility contours, finite universal regularizers, linear
 $\varepsilon$-contamination credal models (`ProbabilityTheory.contaminationNeighborhood`), Walley
 constant-odds-ratio regularizers, and moment and tail-probability possibility contours
-(`arXiv:2410.01427v2`).
+(`arXiv:2410.01427v4`).
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ constant-odds-ratio regularizers, and moment and tail-probability possibility co
 
 ## Source correspondence
 
-Reference: `imeval.tex` (`arXiv:2410.01427v2`):
+Reference: `imeval.tex` (`arXiv:2410.01427v4`):
 - `\label{SS:gains}`, `\label{re:prob.to.poss}`: `gaussianSurpriseContour`,
   `probToPossContour_neg_sq_gaussianReal_eq`, `probToPossContour_gaussianPDFReal_eq`.
 - `\label{A:other}`: `finiteUniversalRegularizer`, `isRegularizer_finiteUniversalRegularizer`,

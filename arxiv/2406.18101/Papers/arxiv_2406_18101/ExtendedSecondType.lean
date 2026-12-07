@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 # Dressed Cauchy Kernel and Second-Type Recurrences (Section 2.3)
 
 Formalization of the dressed Cauchy kernel `M^+ = M + C(m)` and its shift and continuous
-evolution laws (`\label{2pKP-cm-5}`, `\eqref{2dpKP-U+}`, `\eqref{2pKP-M+}`) from Section 2.3 of
+evolution laws (Proposition 2.3, Eq. (2.25), Eq. (2.26)) from Section 2.3 of
 `arXiv:2406.18101v1`:
 
 1. **Dressed Cauchy kernel (`dressedCauchyMatrix`)**: `M^+(n, m, x) = M(n, m, x) + C(m)`, with
@@ -32,10 +32,10 @@ evolution laws (`\label{2pKP-cm-5}`, `\eqref{2dpKP-U+}`, `\eqref{2pKP-M+}`) from
    `\widehat{M}^+ = M^+ + r \widehat{s}^T + C(m + 1) - C(m)` and `x`-derivative
    `M^+_x = r s^T` (valid for arbitrary `C : ℤ → Matrix (Fin N) (Fin N) ℂ`, generalizing
    the source's commutation assumption `C(m) K = K C(m)` and `C(m) L = L C(m)`).
-2. **Dressed auxiliary vectors (`\eqref{2pKP-M+}`)**: Continuous `x`-derivatives and forward
+2. **Dressed auxiliary vectors (Eq. (2.26))**: Continuous `x`-derivatives and forward
    `(n, m)`-shift laws for `u_\alpha = (I + M^+)^{-1} K^\alpha r` and
    `w_\beta = s^T L^\beta (I + M^+)^{-1}`.
-3. **Dressed scalar entries (`\eqref{2dpKP-U+}`)**: Recurrence relations for
+3. **Dressed scalar entries (Eq. (2.25))**: Recurrence relations for
    `U_{\alpha,\beta} = s^T L^\beta (I + M^+)^{-1} K^\alpha r`.
 
 ## Main declarations
@@ -51,11 +51,11 @@ evolution laws (`\label{2pKP-cm-5}`, `\eqref{2dpKP-U+}`, `\eqref{2pKP-M+}`) from
 
 ## Source correspondence
 
-Corresponds to Section 2.3 (`\label{2pKP-cm-5}`, `\eqref{2dpKP-U+}`, `\eqref{2pKP-M+}`) of
+Corresponds to Section 2.3 (Proposition 2.3, Eq. (2.25), Eq. (2.26)) of
 `arXiv:2406.18101v1`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2406_18101
 
@@ -67,6 +67,7 @@ section DressedCauchyKernel
 
 /-- Dressed Cauchy kernel `M^+(n, m, x) = M(n, m, x) + C(m)` obtained by adding an
 `(n, x)`-independent matrix `C(m)` to the Cauchy matrix `M(n, m, x)`. -/
+@[expose]
 def dressedCauchyMatrix {N : ℕ} (M : ℤ → ℤ → ℝ → Matrix (Fin N) (Fin N) ℂ)
     (C : ℤ → Matrix (Fin N) (Fin N) ℂ) (n m : ℤ) (x : ℝ) : Matrix (Fin N) (Fin N) ℂ :=
   M n m x + C m

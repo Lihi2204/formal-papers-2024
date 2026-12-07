@@ -83,23 +83,45 @@ private theorem acyclic_of_rank {V : Type*} {G : WeightedCircuit V} (rank : V �
 /-! ### Section 3.2 (`main.tex:277, 303`): True-only `known_α` summary collision -/
 
 /-- The true-only `known_α` set described in Section 3.2 (`main.tex:277`), recording only bag
-vertices evaluated to `true` that are already witnessed inside `U`. -/
+vertices evaluated to `true` that are already deduced from `α` on their inputs inside `U`. -/
 def trueOnlyKnown {V : Type*} (G : WeightedCircuit V) (U X : Finset V) (α : V → Bool) : Set V :=
   {u : V | u ∈ X ∧ α u = true ∧
-    (G.IsInput u ∨ G.gate u = .and ∨ ∃ v ∈ U, G.graph.Adj v u ∧ α v = true)}
+    (G.IsInput u ∨
+      (G.gate u = .and ∧ ∀ v : V, G.graph.Adj v u → v ∈ U ∧ α v = true) ∨
+      (G.gate u = .or ∧ ∃ v ∈ U, G.graph.Adj v u ∧ α v = true))}
+
+/-- Membership characterization for `trueOnlyKnown`. -/
+theorem mem_trueOnlyKnown_iff {V : Type*} (G : WeightedCircuit V) (U X : Finset V)
+    (α : V → Bool) {u : V} :
+    u ∈ trueOnlyKnown G U X α ↔
+      u ∈ X ∧ α u = true ∧
+      (G.IsInput u ∨
+        (G.gate u = .and ∧ ∀ v : V, G.graph.Adj v u → v ∈ U ∧ α v = true) ∨
+        (G.gate u = .or ∧ ∃ v ∈ U, G.graph.Adj v u ∧ α v = true)) :=
+  by rfl
 
 /-- **Section 3.2 counterexample (`main.tex:277, 303`)**: on a 5-vertex cyclic monotone circuit
 with strictly positive input costs (`c(0) = 1, c(1) = 10, c(4) = 1`), on proper subtree
-`U = {0, 1, 2, 3}` with separator bag `X = {2, 3}`, two locally valid (Definition 3.2), acyclic
-partial evaluations `α₁, α₂` have identical bag values, identical true-only `known` sets, and
-identical induced reachability on `X`. Yet `α₂` is strictly cheaper on `U` (`1 < 10`) and cannot
-be extended to any valid satisfying evaluation of `G` (since `4 ∈ V_out` forces `β 4 = true` and
-falsifies the AND gate `3 = AND(0, 2, 4)`), whereas `α₁` extends to the unique optimal acyclic
-evaluation of `G`. The repaired `HasWitnessIn` separates them at vertex `3`. -/
+`U = {0, 1, 2, 3}` with separator bag `X = {2, 3}` (realized by a `SubtreeEdgeSep` nice-tree
+subtree `T` with `3 ∈ X` and no edges from `U \ X` outside `U`), two locally valid
+(Definition 3.2), output-consistent, forgotten-witness-justified, acyclic partial evaluations
+`α₁, α₂` have identical bag values, identical true-only `known` sets, and identical induced
+reachability on `X`. Yet `α₂` is strictly cheaper on `U` (`1 < 10`) and cannot be extended to any
+valid satisfying evaluation of `G` (since `4 ∈ V_out` forces `β 4 = true` and falsifies the AND
+gate `3 = AND(0, 2, 4)`), whereas `α₁` extends to the unique optimal acyclic evaluation of `G`.
+The repaired `HasWitnessIn` separates them at vertex `3`. -/
 theorem counterexample_trueOnly_known :
     ∃ (G : WeightedCircuit (Fin 5)) (U X : Finset (Fin 5)) (α₁ α₂ : Fin 5 → Bool),
       (∀ u, G.IsInput u → 0 < G.cost u) ∧
       X ⊆ U ∧
+      (3 : Fin 5) ∈ X ∧
+      (∀ u ∈ U \ X, ∀ v : Fin 5, v ∉ U → ¬ G.underlyingGraph.Adj u v) ∧
+      (∀ u ∈ U \ X, NeedsWitness G u (α₁ u) → HasWitnessIn G U α₁ u) ∧
+      (∀ u ∈ U \ X, NeedsWitness G u (α₂ u) → HasWitnessIn G U α₂ u) ∧
+      (∀ u ∈ U, u ∈ G.outputs → α₁ u = true) ∧
+      (∀ u ∈ U, u ∈ G.outputs → α₂ u = true) ∧
+      (∃ T : SimpleGraph.NiceTree (Fin 5),
+        SubtreeEdgeSep G.underlyingGraph T ∧ T.subtreeVerts = U ∧ T.bag = X) ∧
       G.IsLocallyValidPartialEval (U : Set (Fin 5)) α₁ ∧
       G.IsLocallyValidPartialEval (U : Set (Fin 5)) α₂ ∧
       Relation.Acyclic (inducedSubtreeEdge G U α₁) ∧
@@ -266,6 +288,52 @@ theorem counterexample_trueOnly_known :
         · exact hβv
         · change β 3 = true at hβv; rw [hβ3] at hβv; cases hβv
       rw [hcost_eq, hcost_eq]; simp [α₁, hβ0, hβ1, hβ4]
+  have hsep : ∀ u ∈ U \ X, ∀ v : Fin 5, v ∉ U → ¬ G.underlyingGraph.Adj u v := by
+    intro u hu v hv hadj
+    rw [underlyingGraph_adj_iff] at hadj
+    rcases hadj.2 with h | h <;> rcases h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
+        ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
+      simp [U, X] at hu hv
+  have hwit1 : ∀ u ∈ U \ X, NeedsWitness G u (α₁ u) → HasWitnessIn G U α₁ u := by
+    intro u hu hnw
+    rw [needsWitness_iff] at hnw
+    fin_cases u <;> simp [U, X] at hu
+    · exact absurd hin0 hnw.1
+    · exact absurd hin1 hnw.1
+  have hwit2 : ∀ u ∈ U \ X, NeedsWitness G u (α₂ u) → HasWitnessIn G U α₂ u := by
+    intro u hu hnw
+    rw [needsWitness_iff] at hnw
+    fin_cases u <;> simp [U, X] at hu
+    · exact absurd hin0 hnw.1
+    · exact absurd hin1 hnw.1
+  let T : SimpleGraph.NiceTree (Fin 5) :=
+    .forget 1 (.introduce 1 (.forget 0 (.introduce 0 (.introduce 3 (.introduce 2 .leaf)))))
+  have hT_sub : T.subtreeVerts = U := by decide
+  have hT_bag : T.bag = X := by decide
+  have hT_sep : SubtreeEdgeSep G.underlyingGraph T := by
+    rw [subtreeEdgeSep_iff]
+    refine ⟨by decide, fun u hu v huv ↦ ?_, fun u v huv hu hv ↦ ?_⟩
+    · rw [hT_sub, hT_bag] at hu
+      rw [hT_sub]
+      by_contra hvU
+      exact hsep u hu v hvU huv
+    · rw [hT_sub] at hu hv
+      rw [underlyingGraph_adj_iff] at huv
+      have h123 : insert 1 (SimpleGraph.NiceTree.forget 0
+          (.introduce 0 (.introduce 3 (.introduce 2 .leaf)))).bag =
+          ({1, 2, 3} : Finset (Fin 5)) := by
+        decide
+      have h023 : insert 0 (SimpleGraph.NiceTree.introduce 3 (.introduce 2 .leaf)).bag =
+          ({0, 2, 3} : Finset (Fin 5)) := by
+        decide
+      have hcov : ({u, v} : Finset (Fin 5)) ⊆ {1, 2, 3} ∨
+          ({u, v} : Finset (Fin 5)) ⊆ {0, 2, 3} := by
+        rcases huv.2 with h | h <;> rcases h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
+            ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
+          first | (simp [U] at hu hv; done) | decide
+      rcases hcov with h | h
+      · exact Or.inr (Or.inl (by rw [h123]; exact h))
+      · exact Or.inr (Or.inr (Or.inr (Or.inl (by rw [h023]; exact h))))
   refine ⟨G, U, X, α₁, α₂, fun u hu ↦ by
       fin_cases u
       · norm_num [G]
@@ -273,7 +341,11 @@ theorem counterexample_trueOnly_known :
       · exact absurd hu hnin2
       · exact absurd hu hnin3
       · norm_num [G],
-    by decide, hlv1, hlv2, hacyc1, hacyc2,
+    by decide, by decide, hsep, hwit1, hwit2,
+    fun u hu huo ↦ by fin_cases u <;> simp [U, G, α₁] at hu huo ⊢,
+    fun u hu huo ↦ by fin_cases u <;> simp [U, G, α₂] at hu huo ⊢,
+    ⟨T, hT_sep, hT_sub, hT_bag⟩,
+    hlv1, hlv2, hacyc1, hacyc2,
     fun x hx ↦ by
       simp only [X, Finset.mem_insert, Finset.mem_singleton] at hx
       rcases hx with rfl | rfl <;> rfl, ?_,
@@ -286,13 +358,13 @@ theorem counterexample_trueOnly_known :
     · rintro ⟨hx, hx1, _⟩
       simp only [X, Finset.mem_insert, Finset.mem_singleton] at hx
       rcases hx with rfl | rfl
-      · exact ⟨by simp [X], rfl, Or.inr (Or.inr ⟨0, by simp [U], Or.inl ⟨rfl, rfl⟩, rfl⟩)⟩
+      · exact ⟨by simp [X], rfl, Or.inr (Or.inr ⟨rfl, 0, by simp [U], Or.inl ⟨rfl, rfl⟩, rfl⟩)⟩
       · simp [α₁] at hx1
     · rintro ⟨hx, hx2, _⟩
       simp only [X, Finset.mem_insert, Finset.mem_singleton] at hx
       rcases hx with rfl | rfl
       · exact ⟨by simp [X], rfl,
-          Or.inr (Or.inr ⟨1, by simp [U], Or.inr (Or.inl ⟨rfl, rfl⟩), rfl⟩)⟩
+          Or.inr (Or.inr ⟨rfl, 1, by simp [U], Or.inr (Or.inl ⟨rfl, rfl⟩), rfl⟩)⟩
       · simp [α₂] at hx2
   · intro β hβU hβsat
     have hβ0 : β 0 = true := hβU 0 (by simp [U])
@@ -869,14 +941,17 @@ theorem rule6_counterexample_forced_cycle :
       | tail _ h0 => have := hstep h0; omega
 
 /-- **Proposition 4.1, Rule 6 counterexample (AND out-neighbor of `vₙ`, `main.tex:333`)**: even
-when `v₁` has a dedicated positive-cost input `1`, if `v₁` feeds an AND output gate `4`, then `G`
-has no acyclic satisfying evaluation (since `v₁` must be `false` by `rule6_eval_false_of_acyclic`),
-while `G.deleteVertex 3` becomes satisfiable. -/
+when `vₙ = 3` is a non-output vertex with a dedicated non-output positive-cost input `1`, if `vₙ`
+feeds an AND output gate `4`, then `G` has no acyclic satisfying evaluation (since `vₙ` must be
+`false` by `rule6_eval_false_of_acyclic`), while `G.deleteVertex 3` becomes satisfiable. -/
 theorem rule6_counterexample_and_outneighbor :
     ∃ (G : WeightedCircuit (Fin 5)),
       (∀ x, G.IsInput x → 0 < G.cost x) ∧
       G.gate 2 = .or ∧ G.gate 3 = .and ∧ G.graph.Adj 2 3 ∧ G.graph.Adj 3 2 ∧
-      G.IsInput 1 ∧ G.graph.Adj 1 3 ∧ (∀ w, G.graph.Adj 1 w → w = 3) ∧
+      (3 : Fin 5) ∉ G.outputs ∧
+      G.IsInput 1 ∧ (1 : Fin 5) ∉ G.outputs ∧
+      G.graph.Adj 1 3 ∧ (∀ w, G.graph.Adj 1 w → w = 3) ∧
+      (∃ w, G.graph.Adj 3 w ∧ G.gate w = .and) ∧
       (∀ α, ¬ (G.IsSatisfyingEval α ∧ G.IsAcyclicEval α)) ∧
       (∃ α', (G.deleteVertex 3).IsSatisfyingEval α' ∧ (G.deleteVertex 3).IsAcyclicEval α') := by
   let G : WeightedCircuit (Fin 5) :=
@@ -898,8 +973,8 @@ theorem rule6_counterexample_and_outneighbor :
       · exact absurd hu hnin2
       · exact absurd hu hnin3
       · exact absurd hu hnin4,
-    rfl, rfl, by simp [G], by simp [G], hin1, by simp [G],
-    fun w hw ↦ by fin_cases w <;> simp [G] at hw; rfl, ?_, ?_⟩
+    rfl, rfl, by simp [G], by simp [G], by simp [G], hin1, by simp [G], by simp [G],
+    fun w hw ↦ by fin_cases w <;> simp [G] at hw; rfl, ⟨4, by simp [G], rfl⟩, ?_, ?_⟩
   · rintro α ⟨hsat, hacyc⟩
     have hα4 : α 4 = true := (satisfies_iff G α).mp hsat.satisfies 4 rfl
     have hα3 : α 3 = true := (hsat.valid.and_iff hnin4 rfl).mp hα4 3 (by simp [G])

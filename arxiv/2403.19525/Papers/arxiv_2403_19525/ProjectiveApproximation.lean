@@ -11,19 +11,19 @@ module
 -/
 
 public import Papers.arxiv_2403_19525.Admissibility
-public import Papers.arxiv_2403_19525.Classical
 public import Papers.arxiv_2403_19525.IntuitionisticKripke
 public import Papers.arxiv_2403_19525.Unification
 public import Papers.arxiv_2403_19525.UniformInterpolant
 
+import Papers.arxiv_2403_19525.Classical
 import Mathlib.Data.Finset.Image
 
 /-!
 # Projective Approximation, Finitary Unification, and Primality Separation for Extensions of IPC
 
-Completion of Section 5 (`\label{sec-rel-proj-approximation}`), the Section 2–4 synthesis on
+Completion of Section 5 (`aiml.tex:2190–2462`), the Section 2–4 synthesis on
 `A ↔ ⌈A⌉_par`, and the Section 6 weak-extendability and primality observations of
-`arXiv:2403.19525` (`arXiv:2403.19525v1`) under standard Lean axioms:
+`arXiv:2403.19525` (`arXiv:2403.19525v2`) under standard Lean axioms:
 
 - Exact equivalence between `par`-projectivity of `A` and standard Ghilardi projectivity of
   `A ↔ upwardApproxPar A` (in IPC) and `A ↔ upwardApproxParCPC A` (in CPC).
@@ -33,11 +33,11 @@ Completion of Section 5 (`\label{sec-rel-proj-approximation}`), the Section 2–
   (`not_exists_impDepth_zero_and_mod_eq_univ_par`,
   `not_exists_impDepth_zero_and_mod_eq_univ_fin1`).
 - **Projective Approximation Relative to `Γ`** (`exists_finset_gammaProjective_approx`,
-  `\label{par-proj-approx-general}`): over a finite atom type `Var ⊕ Par`, for every finite
+  Theorem 5): over a finite atom type `Var ⊕ Par`, for every finite
   formula set `Γ` and every formula `A`, there exists a finite set `Π : Finset` of `Γ`-projective
   formulas in IPC such that `∅ ⊢_IPC (⋁ Π) → A` and `GammaAdmissibleSet Γ A ↑Π`.
 - **Finitary Unification of Parametric Extensions of IPC** (`hasFinitaryUnification_ipcExt` and
-  `hasFinitaryUnification_ipc`, `\label{par-proj-approx}`): over a finite atom type `Var ⊕ Par`,
+  `hasFinitaryUnification_ipc`, Theorem 6): over a finite atom type `Var ⊕ Par`,
   every parametric extension `ipcExt E` (`E ∈ ℒ(par)`) of intuitionistic propositional logic — and
   in particular IPC itself — has finitary unification type.
 - Weak extendability (`IsWeaklyExtendable`) and prime formulas (`IsPrimeFormula`): every
@@ -60,13 +60,13 @@ Completion of Section 5 (`\label{sec-rel-proj-approximation}`), the Section 2–
   formula-level `B`- and `Γ`-extendability across world universes.
 - `not_exists_impDepth_zero_and_mod_eq_univ_par`,
   `not_exists_impDepth_zero_and_mod_eq_univ_fin1`: concrete counterexample on `Var ⊕ Par` (and on
-  `Fin 1 ⊕ Fin 1`) to the unrestricted `n = 0` case of `\label{modA-downward-closed}`.
+  `Fin 1 ⊕ Fin 1`) to the unrestricted `n = 0` case of Lemma 10.
 - `exists_depth_le_eProjective_interpolant`: single-pair semantic construction of a depth-`≤ n`
   `E`-projective interpolant `B_E^θ` between `E` and `A` whenever `∅ ⊢_IPC E → θ(A)`.
 - `exists_finset_gammaProjective_approx`: projective approximation relative to finite `Γ`
-  (`\label{par-proj-approx-general}`).
+  (Theorem 5).
 - `hasFinitaryUnification_ipcExt`, `hasFinitaryUnification_ipc`: finitary unification type of all
-  parametric extensions of intuitionistic propositional logic (`\label{par-proj-approx}`).
+  parametric extensions of intuitionistic propositional logic (Theorem 6).
 - `IsWeaklyExtendable`, `IsPrimeFormula`, `IsBExtendable.isWeaklyExtendable`,
   `IsWeaklyExtendable.isPrimeFormula`, `IsBExtendable.isPrimeFormula`,
   `isPrimeFormula_neg_imp_or`, `not_isWeaklyExtendable_neg_imp_or`,
@@ -78,19 +78,19 @@ Completion of Section 5 (`\label{sec-rel-proj-approximation}`), the Section 2–
 
 ## Source correspondence
 
-- `aiml.tex` (`arXiv:2403.19525v1`):
+- `aiml.tex` (`arXiv:2403.19525v2`):
   - Section 2 (`aiml.tex:1852`):
     `isParProjective_ipc_iff_isProjective_biimp_upwardApproxPar`,
     `isParProjective_cpc_iff_isProjective_biimp_upwardApproxParCPC`.
-  - `\label{def-Gamma-extendable}` (`aiml.tex:2231–2232`):
+  - Definition 2 (`aiml.tex:2231–2232`):
     `isClassBExtendable_modelClass_iff_isBExtendable`,
     `isClassGammaExtendable_modelClass_iff_isGammaExtendable`.
-  - `\label{modA-downward-closed}` (`aiml.tex:2318–2324`, `n = 0` boundary):
+  - Lemma 10 (`aiml.tex:2318–2324`, `n = 0` boundary):
     `not_exists_impDepth_zero_and_mod_eq_univ_par`,
     `not_exists_impDepth_zero_and_mod_eq_univ_fin1`.
-  - `\label{par-proj-approx-general}` (`aiml.tex:2327–2334`):
+  - Theorem 5 (`aiml.tex:2327–2334`):
     `exists_finset_gammaProjective_approx`.
-  - `\label{par-proj-approx}` (`aiml.tex:2391–2393`):
+  - Theorem 6 (`aiml.tex:2391–2393`):
     `hasFinitaryUnification_ipcExt`, `hasFinitaryUnification_ipc`.
   - Section 6 Question 3 and Footnote 6 (`aiml.tex:2679–2683`):
     `IsWeaklyExtendable`, `IsPrimeFormula`, `IsBExtendable.isPrimeFormula`,
@@ -98,7 +98,7 @@ Completion of Section 5 (`\label{sec-rel-proj-approximation}`), the Section 2–
     `not_isBExtendable_top_neg_imp_or`.
 -/
 
-@[expose] public section
+public section
 
 universe u v
 
@@ -112,8 +112,8 @@ section BiimpProjectivitySynthesis
 variable {Var Par : Type u}
 
 /-- In intuitionistic propositional logic, `A` is `par`-projective if and only if
-`A ↔ upwardApproxPar A` is projective (`aiml.tex:1852`, `\label{lem-proj-par-proj}`, and
-`\label{lem-par-proj-proj}`). -/
+`A ↔ upwardApproxPar A` is projective (`aiml.tex:1852`, Lemma 2, and
+Corollary 2). -/
 theorem isParProjective_ipc_iff_isProjective_biimp_upwardApproxPar
     (A : IntFormula (Var ⊕ Par)) :
     IsParProjective (∅ : Set (IntFormula (Var ⊕ Par))) A ↔
@@ -123,7 +123,7 @@ theorem isParProjective_ipc_iff_isProjective_biimp_upwardApproxPar
 
 /-- In classical propositional logic, `A ↔ upwardApproxParCPC A` is projective for every formula
 `A`, and `par`-projectivity of `A` is equivalent to projectivity of `A ↔ upwardApproxParCPC A`
-(`aiml.tex:1852`, `\label{lem-proj-par-proj}`, and `\label{classical-proj-all-2}`). -/
+(`aiml.tex:1852`, Lemma 2, and Theorem 3). -/
 theorem isParProjective_cpc_iff_isProjective_biimp_upwardApproxParCPC
     (A : IntFormula (Var ⊕ Par)) :
     IsParProjective (ClassicIntProvable.dneSet (Var ⊕ Par)) A ↔
@@ -141,7 +141,7 @@ variable {Var Par : Type u}
 
 /-- Equivalence between class-level `B`-extendability of the model class `{K | K.Valid A}` (in any
 world universe `Type v`) and formula-level `B`-extendability `IsBExtendable B A`
-(`\label{def-Gamma-extendable}`). -/
+(Definition 2, `aiml.tex:2231–2232`). -/
 theorem isClassBExtendable_modelClass_iff_isBExtendable (A B : IntFormula (Var ⊕ Par)) :
     IsClassBExtendable B {K : RootedKripkePoset.{u, v} (Var ⊕ Par) | K.Valid A} ↔
       IsBExtendable B A := by
@@ -173,7 +173,7 @@ theorem isClassGammaExtendable_modelClass_iff_isGammaExtendable
   exists_congr fun B ↦ and_congr_right fun _ ↦ isClassBExtendable_modelClass_iff_isBExtendable A B
 
 /-- Counterexample on `Var ⊕ Par` to the unrestricted `n = 0` case of
-`\label{modA-downward-closed}`: `Set.univ` is `≤_0`-downward closed yet equals `{K | K.Valid A}`
+Lemma 10 (`aiml.tex:2318–2324`): `Set.univ` is `≤_0`-downward closed yet equals `{K | K.Valid A}`
 for no formula `A` of implication depth `≤ 0`. -/
 theorem not_exists_impDepth_zero_and_mod_eq_univ_par :
     RootedKripkePoset.IsDownwardClosed 0
@@ -184,7 +184,7 @@ theorem not_exists_impDepth_zero_and_mod_eq_univ_par :
 
 /-- Concrete instance on `Var = Fin 1`, `Par = Fin 1` (satisfying Section 5's standing finite
 nonempty atom-set convention) refuting the unrestricted `n = 0` case of
-`\label{modA-downward-closed}`. -/
+Lemma 10 (`aiml.tex:2318–2324`). -/
 theorem not_exists_impDepth_zero_and_mod_eq_univ_fin1 :
     RootedKripkePoset.IsDownwardClosed 0
         (Set.univ : Set (RootedKripkePoset.{0, 0} (Fin 1 ⊕ Fin 1))) ∧
@@ -199,7 +199,7 @@ end ModelClassExtendabilityBridge
 section ProjectiveApproximation
 variable {Var Par : Type u}
 
-/-- Single-pair construction in the proof of `\label{par-proj-approx-general}`: given
+/-- Single-pair construction in the proof of Theorem 5 (`aiml.tex:2338–2346`): given
 `[Finite (Var ⊕ Par)]`, `E ∈ ℒ(par)`, `θ` with `∅ ⊢_IPC E → θ(A)`, and `n` satisfying `1 ≤ n`,
 `A.impDepth ≤ n`, and `E.impDepth < n`, there exists a formula `B` of implication depth `≤ n` that
 is `E`-projective in IPC, provably implies `A`, and satisfies `∅ ⊢_IPC E → θ(B)`. -/
@@ -244,7 +244,7 @@ theorem exists_depth_le_eProjective_interpolant [Finite (Var ⊕ Par)]
     exact (valid_kripkeSubst_iff θ K B).mp hKB
   exact ⟨B, hBdepth, hBproj, hBA, hEθB⟩
 
-/-- **Projective Approximation Relative to `Γ`** (`\label{par-proj-approx-general}`): over a finite
+/-- **Projective Approximation Relative to `Γ`** (Theorem 5, `aiml.tex:2327–2334`): over a finite
 atom type `Var ⊕ Par`, for every finite set of formulas `Γ` and every formula `A`, there exists a
 finite set `Pset : Finset (IntFormula (Var ⊕ Par))` of `Γ`-projective formulas in IPC such that
 `∅ ⊢_IPC (⋁ Pset) → A` and `GammaAdmissibleSet Γ A ↑Pset`. -/
@@ -297,7 +297,7 @@ end ProjectiveApproximation
 section FinitaryUnificationIPC
 variable {Var Par : Type u}
 
-/-- **Finitary Unification Type of Parametric Extensions of IPC** (`\label{par-proj-approx}`):
+/-- **Finitary Unification Type of Parametric Extensions of IPC** (Theorem 6, `aiml.tex:2391–2393`):
 over a finite atom type `Var ⊕ Par`, for every parametric formula `E ∈ ℒ(par)`, the intuitionistic
 `par`-extension `ipcExt E` has finitary unification type (`HasFinitaryUnification (ipcExt E)`). -/
 theorem hasFinitaryUnification_ipcExt [Finite (Var ⊕ Par)]
@@ -482,7 +482,7 @@ variable {Var Par : Type u}
 
 /-- A formula `A` is *weakly extendable* (`aiml.tex:2679`) if every finite rooted Kripke poset `K`
 weakly validating `A` admits a variant (`∅`-variant) `K'` validating `A`. -/
-def IsWeaklyExtendable (A : IntFormula (Var ⊕ Par)) : Prop :=
+@[expose] def IsWeaklyExtendable (A : IntFormula (Var ⊕ Par)) : Prop :=
   ∀ K : RootedKripkePoset.{u, 0} (Var ⊕ Par), K.WeaklyValid A →
     ∃ K' : RootedKripkePoset.{u, 0} (Var ⊕ Par), K'.IsVariant K ∧ K'.Valid A
 
@@ -506,7 +506,7 @@ theorem IsBExtendable.isWeaklyExtendable {A : IntFormula (Var ⊕ Par)}
 
 /-- A formula `A` is *prime* in IPC (`aiml.tex:2680–2681`) if `∅ ⊢_IPC A → (B ∨ C)` implies
 `∅ ⊢_IPC A → B` or `∅ ⊢_IPC A → C` for all formulas `B, C`. -/
-def IsPrimeFormula (A : IntFormula (Var ⊕ Par)) : Prop :=
+@[expose] def IsPrimeFormula (A : IntFormula (Var ⊕ Par)) : Prop :=
   ∀ B C : IntFormula (Var ⊕ Par),
     IntProvable (∅ : Set (IntFormula (Var ⊕ Par))) (A.imp (B.or C)) →
       IntProvable (∅ : Set (IntFormula (Var ⊕ Par))) (A.imp B) ∨

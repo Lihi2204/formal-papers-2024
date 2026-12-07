@@ -22,7 +22,7 @@ public import TauCeti.MeasureTheory.Measure.Haar.MultHaar
 # Coincidence of Exponential-Type Approximation Scales with Besov Spaces `B_{p,τ}^s(ℝ^d)`
 
 This module completes Section 4, Example 1 of Oleh Lopushansky's paper
-(`arXiv:2405.09775v1`, `oll2024.tex` lines 773–778) across **all** `0 < τ ≤ ∞` (`τ ≠ 0`,
+(`arXiv:2405.09775v2`, `oll2024.tex` lines 773–778) across **all** `0 < τ ≤ ∞` (`τ ≠ 0`,
 including the quasi-Banach regime `0 < τ < 1`) and `s > 0`, `1 ≤ p < ∞`, `0 < d`:
 
 * `besovQuasiNorm`: direct `ℓ^τ(2^{sj} ‖u.block j‖_{L^p})` quasi-norm on

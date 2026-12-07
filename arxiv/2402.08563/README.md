@@ -1,11 +1,13 @@
 # Denoising Diffusion Restoration Tackles Forward and Inverse Problems for the Laplace Operator
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Denoising Diffusion Restoration Tackles Forward and Inverse Problems for the Laplace Operator*
 - **Author(s)**: Amartya Mukherjee, Melissa M. Stadt, Lena Podina, Mohammad Kohandel, Jun Liu
 - **Copyright**: Copyright © 2024 Amartya Mukherjee, Melissa M. Stadt, Lena Podina, Mohammad Kohandel, Jun Liu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2402.08563 (`arXiv:2402.08563v1`); arXiv cs.LG (2024)
+- **Source**: https://arxiv.org/abs/2402.08563 (`arXiv:2402.08563v2`); arXiv cs.LG (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -13,7 +15,7 @@
 ## Overview & Mathematical Scope
 
 This directory contains a Lean 4 formalization of the mathematical definitions, propositions,
-theorems, appendix proofs, and analytical dataset solution families from `arXiv:2402.08563v1`,
+theorems, appendix proofs, and analytical dataset solution families from `arXiv:2402.08563v2`,
 including compiling counterexamples and sharp repairs for statement discrepancies identified in
 the source manuscript (see `## Formalization Notes` below). Empirical GPU training runs, runtime
 measurements, benchmark MAE tables, and narrative discussion (Sections 4.2, 5, and 6;
@@ -165,49 +167,15 @@ assumptions from Sections 5.1–5.2 formalized).
 | Section 4.1 & Appendix F.1 (`sec:nn_data`) | Dirichlet boundary envelope and arbitrary-width 3-hidden-layer $\tanh$ MLP ansatz | `Papers/arxiv_2402_08563/NeuralAnsatz.lean` |
 | Appendix F.2 (`app:analytical`, `app:type6`) | Analytical Poisson solution pairs Types 1–6 and Figure 4–9 instances | `Papers/arxiv_2402_08563/AnalyticalSolutions.lean` |
 
-## Refuted Key Results
-
-- `thm:greens_distribution` (`colt2024-sample.tex:150–163`, `arXiv:2402.08563v1`): Literal free-space
-  variance $\sigma_f^2 K(x, y)$ refuted for Dirichlet PDE solutions on $\partial\Omega$ and at
-  $(1/2, 1/2)$ by `Papers.arxiv_2402_08563.thm_greens_distribution_false_on_boundary`,
-  `Papers.arxiv_2402_08563.thm_greens_distribution_false_on_boundary_spectral`,
-  `Papers.arxiv_2402_08563.thm_greens_distribution_false_at_center_spectral`, and
-  `Papers.arxiv_2402_08563.thm_greens_distribution_false_at_center_const_noise` (with
-  standing-hypothesis non-vacuity witnesses
-  `Papers.arxiv_2402_08563.thm_greens_distribution_standing_nonvacuity`,
-  `Papers.arxiv_2402_08563.thm_greens_distribution_boundary_nonvacuity`, and
-  `Papers.arxiv_2402_08563.thm_greens_distribution_const_noise_nonvacuity`; sharply repaired via
-  `Papers.arxiv_2402_08563.thm_greens_distribution_dirichlet_spectral_hasLaw` and
-  `Papers.arxiv_2402_08563.thm_greens_distribution_dirichlet_variance_tendsto`).
-- `prop:variational_forward` (`colt2024-sample.tex:241–246`, `arXiv:2402.08563v1`): Main-text
-  Equation (21) marginal variance $\sigma_f^2 \overline{\mathbf{K}}^{(n,m)}$ refuted by
-  `Papers.arxiv_2402_08563.prop_variational_forward_false_literal`,
-  `Papers.arxiv_2402_08563.prop_variational_forward_bind_ne_main_text`, and
-  `Papers.arxiv_2402_08563.prop_variational_forward_stepT_bind_ne_main_text` (with
-  standing-hypothesis non-vacuity
-  `Papers.arxiv_2402_08563.prop_variational_forward_standing_nonvacuity` and Appendix E repair
-  `Papers.arxiv_2402_08563.prop_variational_forward_bind`,
-  `Papers.arxiv_2402_08563.forwardVariationalStepT_bind`).
-- `prop:variational_inverse` (`colt2024-sample.tex:290–295`, `arXiv:2402.08563v1`): Main-text
-  Equation (28) marginal variance $\sigma_{n,m}^2$ refuted by
-  `Papers.arxiv_2402_08563.prop_variational_inverse_false_literal`,
-  `Papers.arxiv_2402_08563.prop_variational_inverse_bind_ne_main_text`, and
-  `Papers.arxiv_2402_08563.prop_variational_inverse_stepT_bind_ne_main_text` (with
-  standing-hypothesis non-vacuity
-  `Papers.arxiv_2402_08563.prop_variational_inverse_standing_nonvacuity` and Appendix D repair
-  `Papers.arxiv_2402_08563.prop_variational_inverse_bind`,
-  `Papers.arxiv_2402_08563.inverseVariationalStepT_bind`).
-
-**Downstream results not formalized (depend on refuted `thm:greens_distribution`,
-`prop:variational_forward`, or `prop:variational_inverse`):** None — Theorem 3 (`thm:dst_u_var`)
-and Propositions 4–5 (via the Appendix D–E derivations) hold directly and are fully formalized
-under standard Lean axioms.
-
 ## Formalization Notes
 
 All discrepancies below are statement or intermediate-step issues identified in the compiled LaTeX
-source of `arXiv:2402.08563v1` (`colt2024-sample.tex`); each is accompanied by compiling
-counterexamples and sharp repaired theorems proved under standard Lean axioms.
+source of `arXiv:2402.08563v2` (`colt2024-sample.tex`); each is accompanied by compiling
+counterexamples and sharp repaired theorems proved under standard Lean axioms. No downstream
+results were left unformalized due to the literal statement discrepancies in
+`thm:greens_distribution`, `prop:variational_forward`, or `prop:variational_inverse`: Theorem 3
+(`thm:dst_u_var`) and Propositions 4–5 (via the Appendix D–E derivations) hold directly and are
+fully formalized under standard Lean axioms.
 
 1. **Free-space vs. Dirichlet Green's variance kernel in Theorem 2 (`thm:greens_distribution`)**:
    - **Location**: Section 2.3.1, Theorem 2 (`\label{thm:greens_distribution}`, Equations (7)–(8),
@@ -285,11 +253,13 @@ counterexamples and sharp repaired theorems proved under standard Lean axioms.
      `Papers.arxiv_2402_08563.prop_variational_inverse_standing_nonvacuity`
      (`VariationalInverse.lean`) — evaluating at the Section 5.1–5.2 parameters
      ($\sigma_f = 10^{-6}$ / $\sigma_{1,1} = 10^{-6}$, $\sigma_T = 2 > 1$, mode $(1, 1)$).
-   - **Repaired statements**: `forwardVariationalStepT_marginal`, `forwardLowNoise_marginal`,
-     `forwardHighNoise_marginal`, `prop_variational_forward_bind`,
+   - **Repaired statements**: `Papers.arxiv_2402_08563.forwardVariationalStepT_bind`,
+     `forwardVariationalStepT_marginal`, `forwardLowNoise_marginal`,
+     `forwardHighNoise_marginal`, `Papers.arxiv_2402_08563.prop_variational_forward_bind`,
      `prop_variational_forward_marginal`, `prop_variational_forward_hasLaw`
-     (`VariationalForward.lean`) and `inverseVariationalStepT_marginal`, `inverseLowNoise_marginal`,
-     `inverseHighNoise_marginal`, `prop_variational_inverse_bind`,
+     (`VariationalForward.lean`) and `Papers.arxiv_2402_08563.inverseVariationalStepT_bind`,
+     `inverseVariationalStepT_marginal`, `inverseLowNoise_marginal`,
+     `inverseHighNoise_marginal`, `Papers.arxiv_2402_08563.prop_variational_inverse_bind`,
      `prop_variational_inverse_marginal`, `prop_variational_inverse_hasLaw`
      (`VariationalInverse.lean`) establish the Appendix D–E marginal laws
      $\mathcal{N}(\overline{\mathbf{u}}_0^{(n,m)}, \sigma_t^2)$ and

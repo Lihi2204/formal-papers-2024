@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
    Linjian Ma, Matthew Fishman, Miles Stoudenmire, Edgar Solomonik,
    "Approximate Contraction of Arbitrary Tensor Networks with a Flexible and Efficient Density
-   Matrix Algorithm", arXiv:2406.09769 (v1), https://arxiv.org/abs/2406.09769, DOI
+   Matrix Algorithm", arXiv:2406.09769 (v3), https://arxiv.org/abs/2406.09769, DOI
    10.22331/q-2024-12-27-1580, Quantum 8, 1580 (2024). Original paper copyright (c) 2024 the
    authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -13,7 +13,7 @@ module
 public import PaperLib.Combinatorics.SimpleGraph.RootedTree
 
 /-!
-# Contraction Trees and Embedding Trees (`arXiv:2406.09769v1`)
+# Contraction Trees and Embedding Trees (`arXiv:2406.09769v3`)
 
 Graph partitionings, binary contraction trees, sub-contraction paths, and MPS/comb embedding
 trees with their canonical `SimpleGraph` realizations (`IsTree` and vertex degrees):

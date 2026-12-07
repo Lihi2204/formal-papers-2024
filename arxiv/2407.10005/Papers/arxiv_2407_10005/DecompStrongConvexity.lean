@@ -38,7 +38,7 @@ Formalizes Lemma 2 of Section 2 (`sec/setup.tex`) and Appendix A (`app/simplifie
 
 ## Source correspondence
 
-* `sec/setup.tex`: `\label{lemma cvx 2}`.
+* `sec/setup.tex`: Lemma 2.
 * `app/simplified.tex`: Proof of Lemma 2.
 
 ## Formalization Notes
@@ -49,7 +49,7 @@ $\beta = \beta_1' + \beta_2'$, and $X^\top X = \Sigma_X + (X^\top X - \Sigma_X)$
 Lemma 2 without modification).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

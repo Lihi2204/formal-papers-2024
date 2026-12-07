@@ -1,5 +1,7 @@
 # Single-Sided All-at-Once $\tau$-Preconditioning for Non-Local Evolutionary Equations (`arXiv:2404.13974v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Xuelei Lin, Jiamei Dong, and Sean Hon, *"A single-sided all-at-once preconditioning for linear system from a non-local evolutionary equation with weakly singular kernels"*, `arXiv:2404.13974v1` (2024).
 
 ## Source & Attribution

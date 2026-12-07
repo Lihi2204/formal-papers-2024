@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lucky Li, "Reinforcement Learning for a
-   Discrete-Time Linear-Quadratic Control Problem with an Application", arXiv:2412.05906 (v1),
-   https://arxiv.org/abs/2412.05906v1. Original paper copyright (c) 2024 the author(s), licensed
+   Discrete-Time Linear-Quadratic Control Problem with an Application", arXiv:2412.05906 (v2),
+   https://arxiv.org/abs/2412.05906v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -25,7 +25,7 @@ import TauCeti.MeasureTheory.Constructions.EuclideanSpace
 This module formalizes the closed-form solution of the exploratory linear-quadratic (LQ) control
 problem with terminal surplus penalty `QT = mat2 1 (-1) (-1) 1` (`\label{thm:Q}`, and Appendix
 Section C) in
-`LQMVL20250202.tex` (`arXiv:2412.05906v1`), together with:
+`LQMVL20250202.tex` (`arXiv:2412.05906v2`), together with:
 1. the counterexample refuting the un-correlated `A \bar A + C \bar C` formula in
    `\label{eq:optimal_j}`–`\label{eq:optimal_policy}` (`thm_Q_paper_counterexample`);
 2. the two-dimensional Schur-complement degeneracy proof (`thm_Q_dim_two_degenerate`); and
@@ -50,12 +50,12 @@ Section C) in
 ## Source correspondence
 
 * Section 2 and Appendix
-  Section C of `LQMVL20250202.tex` (`arXiv:2412.05906v1`).
+  Section C of `LQMVL20250202.tex` (`arXiv:2412.05906v2`).
 
 ## Formalization Notes
 
 * In `\label{thm:Q}` and Appendix Section C
-  of `arXiv:2412.05906v1`, the off-diagonal factor writes `A \bar A + C \bar C` instead of
+  of `arXiv:2412.05906v2`, the off-diagonal factor writes `A \bar A + C \bar C` instead of
   `A \bar A + \rho C \bar C`, and `\label{thm:Q}` omits the scalar-control restriction `m = 1`
   (for `m = 2` with invertible `Bᵀ B + Dᵀ D`, `r₁ = 0` identically). See
   `thm_Q_paper_counterexample` and `thm_Q_dim_two_degenerate`.

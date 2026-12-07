@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Verónica Becher, Olivier Carton, and Santiago Figueira, "Rauzy complexity and block entropy",
-arXiv:2406.18383 (v1), https://arxiv.org/abs/2406.18383v1. Original paper copyright (c) 2025 the
+arXiv:2406.18383 (v2), https://arxiv.org/abs/2406.18383v2. Original paper copyright (c) 2025 the
 authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original authors
@@ -32,14 +32,14 @@ negation-shift reduction (`Lemma~\ref{lem:simplification}`).
   (`Theorem~\ref{thm:subadditive}`).
 
 ## Source correspondence
-In `rauzydim_R2.tex` (`arXiv:2406.18383v1`), Section 3:
+In `rauzydim_R2.tex` (`arXiv:2406.18383v2`), Section 3:
 - `Lemma~\ref{lem:simplification}`: `lem_simplification_lower`, `lem_simplification_upper`,
   `lem_simplification`.
 - `Theorem~\ref{thm:subadditive}`: `thm_subadditive_lower`, `thm_subadditive_upper`,
   `thm_subadditive`.
 
 ## Formalization Notes
-See `README.md#formalization-notes` for two statement discrepancies in `arXiv:2406.18383v1`
+See `README.md#formalization-notes` for two statement discrepancies in `arXiv:2406.18383v2`
 concerning the unnumbered marginal display on line 548 and the cylinder-measure product formula
 on line 1062.
 -/

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kaïs Ammari, Eric Bonnetier, Alessandro
    Duca, "Networks of sign-changing metamaterials: existence and spectral properties",
-   arXiv:2407.06661 (v1), https://arxiv.org/abs/2407.06661. Original paper copyright (c) 2024
+   arXiv:2407.06661 (v2), https://arxiv.org/abs/2407.06661. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (Section 5; see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2407_06661.StarDirichlet
 /-!
 # General Multiphase Dirichlet Star-Graph Networks
 
-This module formalizes Section 2.2 of Ammari--Bonnetier--Duca (`arXiv:2407.06661v1`), proving
+This module formalizes Section 2.2 of Ammari--Bonnetier--Duca (`arXiv:2407.06661v2`), proving
 pointwise Young-inequality $T$-coercivity and unique weak solvability for equilateral and general
 unequal-length multiphase star networks with variable continuous and broken Sobolev
 `StarH1Hat` conductivities (Theorem 2.3 and Corollary 2.4), together with a concrete inhomogeneous

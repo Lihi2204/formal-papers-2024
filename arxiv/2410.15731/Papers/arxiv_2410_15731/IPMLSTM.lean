@@ -50,7 +50,7 @@ lines 323–365 and 1295–1308):
    LSTM-generated Newton directions, proves strict positivity preservation `0 < x_i, 0 < z_i` for
    all `K : ℕ`, and establishes valid strictly positive Stage-2 `ClassicIPMFractionStep`
    warm-starts (`stageTwo_warmStart_pos`).
-5. **Steepest-descent conditioning rate (Appendix C.5.3, eq. (43))**:
+5. **Steepest-descent conditioning rate (Appendix C.5.3, eq. (32))**:
    Proves the exact one-step steepest-descent contraction `(1 - 2 / (κ(J)^2 + 1))^2`, multi-step
    `t`-step decay via `Optimization.cyclicSteepestDescent`, and strict rate `< 1` for invertible
    Newton Jacobians on nonempty KKT spaces.
@@ -79,7 +79,8 @@ lines 323–365 and 1295–1308):
   `ClassicNLP.isExactNewtonStep_iff_symmRuizSeq_normalGram_mulVec`,
   `ClassicNLP.l2CondNumber_diagEquilibrate_normalGram_le_symmRuizSeq`,
   `ClassicNLP.l2CondNumber_diagEquilibrate_normalGram_le_sq`.
-- `stageOneStep`, `stageOneRun`, `stageOneRun_pos`, `stageTwo_warmStart_pos`.
+- `stageOneStep`, `stageOneStep_stepSize_bounds`, `stageOneRun`, `stageOneRun_pos`,
+  `stageTwo_warmStart_pos`.
 - `quadLeastSquaresObj_classicNewton_steepestDescent_le`,
   `quadLeastSquaresObj_classicNewton_csd_le_pow`, `classicNewton_steepestDescent_rate_lt_one`.
 - `fin2WitnessLstm`, `fin2_ipmLstm_witness`.
@@ -98,9 +99,9 @@ lines 323–365 and 1295–1308):
   `ClassicNLP.isExactNewtonStep_iff_symmRuizSeq_normalGram_mulVec`,
   `ClassicNLP.l2CondNumber_diagEquilibrate_normalGram_le_symmRuizSeq`,
   `ClassicNLP.l2CondNumber_diagEquilibrate_normalGram_le_sq`.
-- Two-stage IPM-LSTM framework (lines 360–365): `stageOneStep`, `stageOneRun`,
-  `stageOneRun_pos`, `stageTwo_warmStart_pos`.
-- Steepest-descent conditioning rate (eq. (43), lines 1295–1308):
+- Two-stage IPM-LSTM framework (lines 360–365): `stageOneStep`, `stageOneStep_stepSize_bounds`,
+  `stageOneRun`, `stageOneRun_pos`, `stageTwo_warmStart_pos`.
+- Steepest-descent conditioning rate (eq. (32), lines 1295–1308):
   `quadLeastSquaresObj_classicNewton_steepestDescent_le`,
   `quadLeastSquaresObj_classicNewton_csd_le_pow`, `classicNewton_steepestDescent_rate_lt_one`.
 
@@ -110,7 +111,7 @@ None for Sections 3.3–3.4 and Appendix C.5.3.
 
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators Matrix ContDiff RealInnerProductSpace Gradient Matrix.Norms.L2Operator
 
@@ -124,7 +125,8 @@ variable {ι : Type*} [Fintype ι]
 
 /-- Gradient `Jᵀ (J y + F)` of the least-squares objective
 `\phi(y) = \frac{1}{2} \| J y + F \|_2^2`. -/
-noncomputable def phiGrad (J : Matrix ι ι ℝ) (F y : EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι :=
+@[expose] noncomputable def phiGrad (J : Matrix ι ι ℝ) (F y : EuclideanSpace ℝ ι) :
+    EuclideanSpace ℝ ι :=
   Optimization.euclideanLin Jᵀ (Optimization.euclideanLin J y + F)
 
 /-- Definitional unfolding of `phiGrad`. -/
@@ -191,7 +193,7 @@ structure CoordWiseLstmOptimizer (hidDim : ℕ) where
 namespace CoordWiseLstmOptimizer
 
 /-- Total number of scalar learnable parameters in a `CoordWiseLstmOptimizer hidDim`. -/
-def paramCount {hidDim : ℕ} (net : CoordWiseLstmOptimizer hidDim) : ℕ :=
+@[expose] def paramCount {hidDim : ℕ} (net : CoordWiseLstmOptimizer hidDim) : ℕ :=
   net.cell.paramCount + net.readout.paramCount
 
 /-- Definitional unfolding of `CoordWiseLstmOptimizer.paramCount`. -/
@@ -202,7 +204,7 @@ theorem paramCount_def {hidDim : ℕ} (net : CoordWiseLstmOptimizer hidDim) :
 `hidDim * (4 * hidDim + 13) + 1` scalar parameters, independent of problem dimension. -/
 theorem paramCount_eq {hidDim : ℕ} (net : CoordWiseLstmOptimizer hidDim) :
     net.paramCount = hidDim * (4 * hidDim + 13) + 1 := by
-  rw [paramCount_def, NeuralNetwork.LstmCell.paramCount_eq,
+  rw [net.paramCount_def, NeuralNetwork.LstmCell.paramCount_eq,
     NeuralNetwork.AffineLayer.paramCount_eq]
   ring
 
@@ -213,7 +215,7 @@ variable {hidDim : ℕ} {ι : Type*} [Fintype ι]
 /-- Single coordinate-wise LSTM cell step acting across all coordinates `i : ι` on `(y, states)`,
 feeding `![y.ofLp i, (phiGrad J F y).ofLp i]` into `net.cell.step` and reading out
 `y_next = WithLp.toLp 2 (fun i ↦ net.readout.eval (hc_next i).1 0)`. -/
-noncomputable def stepState (net : CoordWiseLstmOptimizer hidDim) (J : Matrix ι ι ℝ)
+@[expose] noncomputable def stepState (net : CoordWiseLstmOptimizer hidDim) (J : Matrix ι ι ℝ)
     (F : EuclideanSpace ℝ ι)
     (ys : EuclideanSpace ℝ ι × (ι → (Fin hidDim → ℝ) × (Fin hidDim → ℝ))) :
     EuclideanSpace ℝ ι × (ι → (Fin hidDim → ℝ) × (Fin hidDim → ℝ)) :=
@@ -371,7 +373,7 @@ theorem continuous_stepState (net : CoordWiseLstmOptimizer hidDim) (J : Matrix �
 
 /-- Unroll the coordinate-wise LSTM optimizer for `T` steps starting from zero primal-dual
 direction `y₀ = 0` and zero hidden/cell states, returning all `T + 1` state pairs. -/
-noncomputable def unrollStates (net : CoordWiseLstmOptimizer hidDim) (J : Matrix ι ι ℝ)
+@[expose] noncomputable def unrollStates (net : CoordWiseLstmOptimizer hidDim) (J : Matrix ι ι ℝ)
     (F : EuclideanSpace ℝ ι) (T : ℕ) :
     Fin (T + 1) → EuclideanSpace ℝ ι × (ι → (Fin hidDim → ℝ) × (Fin hidDim → ℝ)) :=
   Fin.induction (0, fun _ ↦ (0, 0)) (fun _ s ↦ net.stepState J F s)
@@ -381,7 +383,10 @@ noncomputable def unrollStates (net : CoordWiseLstmOptimizer hidDim) (J : Matrix
 theorem unrollStates_zero (net : CoordWiseLstmOptimizer hidDim) (J : Matrix ι ι ℝ)
     (F : EuclideanSpace ℝ ι) (T : ℕ) :
     net.unrollStates J F T 0 = (0, fun _ ↦ (0, 0)) := by
-  simp [unrollStates]
+  unfold unrollStates
+  exact Fin.induction_zero (motive := fun _ ↦
+    EuclideanSpace ℝ ι × (ι → (Fin hidDim → ℝ) × (Fin hidDim → ℝ)))
+    (0, fun _ ↦ (0, 0)) (fun _ s ↦ net.stepState J F s)
 
 /-- Successor recurrence of `unrollStates` at step `t : Fin T`. -/
 @[simp, grind =]
@@ -389,10 +394,13 @@ theorem unrollStates_succ (net : CoordWiseLstmOptimizer hidDim) (J : Matrix ι �
     (F : EuclideanSpace ℝ ι) (T : ℕ) (t : Fin T) :
     net.unrollStates J F T t.succ =
       net.stepState J F (net.unrollStates J F T t.castSucc) := by
-  simp [unrollStates]
+  unfold unrollStates
+  exact Fin.induction_succ (motive := fun _ ↦
+    EuclideanSpace ℝ ι × (ι → (Fin hidDim → ℝ) × (Fin hidDim → ℝ)))
+    (0, fun _ ↦ (0, 0)) (fun _ s ↦ net.stepState J F s) t
 
 /-- Sequence of `T` least-squares iterate estimates `(y_1, ..., y_T)` produced by `net`. -/
-noncomputable def evalSeq (net : CoordWiseLstmOptimizer hidDim) (J : Matrix ι ι ℝ)
+@[expose] noncomputable def evalSeq (net : CoordWiseLstmOptimizer hidDim) (J : Matrix ι ι ℝ)
     (F : EuclideanSpace ℝ ι) (T : ℕ) (t : Fin T) : EuclideanSpace ℝ ι :=
   (net.unrollStates J F T t.succ).1
 
@@ -409,7 +417,7 @@ theorem evalSeq_apply (net : CoordWiseLstmOptimizer hidDim) (J : Matrix ι ι �
 
 /-- Final approximate least-squares solution `y_T` returned after `T` LSTM cells starting from
 `y₀ = 0` and zero hidden/cell states. -/
-noncomputable def solveLS (net : CoordWiseLstmOptimizer hidDim) (J : Matrix ι ι ℝ)
+@[expose] noncomputable def solveLS (net : CoordWiseLstmOptimizer hidDim) (J : Matrix ι ι ℝ)
     (F : EuclideanSpace ℝ ι) (T : ℕ) : EuclideanSpace ℝ ι :=
   (net.unrollStates J F T (Fin.last T)).1
 
@@ -423,7 +431,7 @@ theorem solveLS_def (net : CoordWiseLstmOptimizer hidDim) (J : Matrix ι ι ℝ)
 theorem solveLS_zero (net : CoordWiseLstmOptimizer hidDim) (J : Matrix ι ι ℝ)
     (F : EuclideanSpace ℝ ι) :
     net.solveLS J F 0 = 0 := by
-  rw [solveLS_def, Fin.last_zero, unrollStates_zero]
+  rw [net.solveLS_def, Fin.last_zero, net.unrollStates_zero]
 
 /-- For `0 < T`, `net.solveLS J F T` equals the final entry of `net.evalSeq J F T`. -/
 theorem solveLS_eq_last (net : CoordWiseLstmOptimizer hidDim) (J : Matrix ι ι ℝ)
@@ -500,7 +508,7 @@ namespace ClassicNLP
 
 /-- Approximate Newton direction computed by running `T` cells of `net` on the least-squares
 problem for `P` at centering parameter `σ` and primal-dual iterate `w`. -/
-noncomputable def solveNewtonLS {n m hidDim : ℕ} (P : ClassicNLP n m)
+@[expose] noncomputable def solveNewtonLS {n m hidDim : ℕ} (P : ClassicNLP n m)
     (net : CoordWiseLstmOptimizer hidDim) (T : ℕ) (σ : ℝ) (w : KKTVec n m) : KKTVec n m :=
   net.solveLS (P.kktJacobian w) (P.perturbedResidual σ w) T
 
@@ -535,7 +543,7 @@ variable {n m hidDim : ℕ}
 /-- Per-instance self-supervised training loss averaging
 `\frac{1}{2} \| J^k y_{k,t} + F^k \|_2^2` over `K` outer iterates `wSeq` and `T` LSTM unrolling
 steps (guarded to `0` when `K = 0` or `T = 0`). -/
-noncomputable def instanceTrainingLoss (P : ClassicNLP n m) (σ : ℝ) {K : ℕ}
+@[expose] noncomputable def instanceTrainingLoss (P : ClassicNLP n m) (σ : ℝ) {K : ℕ}
     (wSeq : Fin K → KKTVec n m) (net : CoordWiseLstmOptimizer hidDim) (T : ℕ) : ℝ :=
   if K = 0 ∨ T = 0 then 0
   else (1 / (K : ℝ)) * ∑ k : Fin K, (1 / (T : ℝ)) * ∑ t : Fin T,
@@ -558,18 +566,18 @@ theorem instanceTrainingLoss_def (P : ClassicNLP n m) (σ : ℝ) {K : ℕ}
 theorem instanceTrainingLoss_zero_outer (P : ClassicNLP n m) (σ : ℝ)
     (wSeq : Fin 0 → KKTVec n m) (net : CoordWiseLstmOptimizer hidDim) (T : ℕ) :
     instanceTrainingLoss P σ wSeq net T = 0 := by
-  simp [instanceTrainingLoss_def]
+  simp [instanceTrainingLoss_def P σ wSeq net T]
 
 /-- When `T = 0`, `instanceTrainingLoss` vanishes. -/
 @[simp, grind =]
 theorem instanceTrainingLoss_zero_inner (P : ClassicNLP n m) (σ : ℝ) {K : ℕ}
     (wSeq : Fin K → KKTVec n m) (net : CoordWiseLstmOptimizer hidDim) :
     instanceTrainingLoss P σ wSeq net 0 = 0 := by
-  simp [instanceTrainingLoss_def]
+  simp [instanceTrainingLoss_def P σ wSeq net 0]
 
 /-- Averaged self-supervised training loss over a dataset `M : Fin N → ClassicNLP n m` of `N`
 standard-form NLP instances (guarded to `0` when `N = 0`). -/
-noncomputable def trainingLoss {N K : ℕ} (M : Fin N → ClassicNLP n m) (σ : ℝ)
+@[expose] noncomputable def trainingLoss {N K : ℕ} (M : Fin N → ClassicNLP n m) (σ : ℝ)
     (wSeq : Fin N → Fin K → KKTVec n m) (net : CoordWiseLstmOptimizer hidDim) (T : ℕ) : ℝ :=
   if N = 0 then 0
   else (1 / (N : ℝ)) * ∑ i : Fin N, instanceTrainingLoss (M i) σ (wSeq i) net T
@@ -586,13 +594,13 @@ theorem trainingLoss_def {N K : ℕ} (M : Fin N → ClassicNLP n m) (σ : ℝ)
 theorem trainingLoss_zero_dataset {K : ℕ} (M : Fin 0 → ClassicNLP n m) (σ : ℝ)
     (wSeq : Fin 0 → Fin K → KKTVec n m) (net : CoordWiseLstmOptimizer hidDim) (T : ℕ) :
     trainingLoss M σ wSeq net T = 0 := by
-  simp [trainingLoss_def]
+  simp [trainingLoss_def M σ wSeq net T]
 
 /-- Nonnegativity of `instanceTrainingLoss`. -/
 theorem instanceTrainingLoss_nonneg (P : ClassicNLP n m) (σ : ℝ) {K : ℕ}
     (wSeq : Fin K → KKTVec n m) (net : CoordWiseLstmOptimizer hidDim) (T : ℕ) :
     0 ≤ instanceTrainingLoss P σ wSeq net T := by
-  rw [instanceTrainingLoss_def]
+  rw [instanceTrainingLoss_def P σ wSeq net T]
   split_ifs
   · exact le_rfl
   · refine mul_nonneg (by positivity) (Finset.sum_nonneg fun k _ ↦ ?_)
@@ -618,7 +626,7 @@ theorem instanceTrainingLoss_eq_zero_iff (P : ClassicNLP n m) (σ : ℝ) {K T : 
       ∀ (k : Fin K) (t : Fin T),
         P.IsExactNewtonStep σ (wSeq k)
           (net.evalSeq (P.kktJacobian (wSeq k)) (P.perturbedResidual σ (wSeq k)) T t) := by
-  rw [instanceTrainingLoss_def]
+  rw [instanceTrainingLoss_def P σ wSeq net T]
   have hKT : ¬ (K = 0 ∨ T = 0) := by omega
   rw [ite_eq_right_iff.mpr fun h ↦ absurd h hKT]
   have hKpos : (0 : ℝ) < 1 / (K : ℝ) := by positivity
@@ -665,7 +673,7 @@ variable {n m : ℕ}
 namespace ClassicNLP
 
 /-- Normal-equation Gram matrix `J(w)ᵀ J(w)` of the KKT Jacobian at `w : KKTVec n m`. -/
-noncomputable def normalGram (P : ClassicNLP n m) (w : KKTVec n m) :
+@[expose] noncomputable def normalGram (P : ClassicNLP n m) (w : KKTVec n m) :
     Matrix (Fin n ⊕ Fin m ⊕ Fin n) (Fin n ⊕ Fin m ⊕ Fin n) ℝ :=
   (P.kktJacobian w)ᵀ * P.kktJacobian w
 
@@ -676,7 +684,7 @@ theorem normalGram_def (P : ClassicNLP n m) (w : KKTVec n m) :
 /-- The normal-equation Gram matrix `P.normalGram w` is symmetric. -/
 theorem normalGram_isSymm (P : ClassicNLP n m) (w : KKTVec n m) :
     (P.normalGram w).IsSymm := by
-  rw [normalGram_def, Matrix.IsSymm, Matrix.transpose_mul, Matrix.transpose_transpose]
+  rw [P.normalGram_def, Matrix.IsSymm, Matrix.transpose_mul, Matrix.transpose_transpose]
 
 /-- The normal-equation Gram matrix `P.normalGram w` is positive semidefinite. -/
 theorem normalGram_posSemidef (P : ClassicNLP n m) (w : KKTVec n m) :
@@ -697,7 +705,7 @@ theorem normalGram_posDef_of_isUnit (P : ClassicNLP n m) {w : KKTVec n m}
 `κ(Jᵀ J) = κ(J)^2`. -/
 theorem l2CondNumber_normalGram (P : ClassicNLP n m) (w : KKTVec n m) :
     (P.normalGram w).l2CondNumber = (P.kktJacobian w).l2CondNumber ^ 2 := by
-  rw [normalGram_def, Matrix.l2CondNumber_transpose_mul_self]
+  rw [P.normalGram_def, Matrix.l2CondNumber_transpose_mul_self]
 
 /-- Every symmetric Ruiz iterate `(P.normalGram w).symmRuizSeq r` is symmetric. -/
 theorem isSymm_symmRuizSeq_normalGram (P : ClassicNLP n m) (w : KKTVec n m) (r : ℕ) :
@@ -782,8 +790,9 @@ section TwoStageFramework
 variable {n m hidDim : ℕ}
 
 /-- Single Stage-1 IPM-LSTM iteration: approximates the perturbed Newton direction using `T`
-cells of `net` and updates `w` via the fraction-to-boundary rule with parameter `τ`. -/
-noncomputable def stageOneStep (P : ClassicNLP n m) (net : CoordWiseLstmOptimizer hidDim)
+cells of `net` and updates `w` via the `[0, 1]`-capped fraction-to-boundary rule with parameter
+`τ`. -/
+@[expose] noncomputable def stageOneStep (P : ClassicNLP n m) (net : CoordWiseLstmOptimizer hidDim)
     (T : ℕ) (σ τ : ℝ) (w : KKTVec n m) : KKTVec n m :=
   ClassicIPMFractionStep w (P.solveNewtonLS net T σ w) τ
 
@@ -792,9 +801,24 @@ theorem stageOneStep_def (P : ClassicNLP n m) (net : CoordWiseLstmOptimizer hidD
     (T : ℕ) (σ τ : ℝ) (w : KKTVec n m) :
     stageOneStep P net T σ τ w = ClassicIPMFractionStep w (P.solveNewtonLS net T σ w) τ := rfl
 
+/-- For `0 ≤ τ < 1` and strictly positive `x, z`, both fraction-to-boundary step sizes used in
+`stageOneStep` lie in `[0, τ] ⊆ [0, 1)`. -/
+theorem stageOneStep_stepSize_bounds (P : ClassicNLP n m) (net : CoordWiseLstmOptimizer hidDim)
+    (T : ℕ) (σ : ℝ) {τ : ℝ} (hτ0 : 0 ≤ τ) (hτ1 : τ < 1) {w : KKTVec n m}
+    (hx : ∀ i : Fin n, 0 < (primalPart w).ofLp i)
+    (hz : ∀ i : Fin n, 0 < (boundDualPart w).ofLp i) :
+    let y := P.solveNewtonLS net T σ w
+    (0 ≤ τ * classicStepToBoundary (primalPart w) (primalPart y) ∧
+      τ * classicStepToBoundary (primalPart w) (primalPart y) ≤ τ ∧
+      τ * classicStepToBoundary (primalPart w) (primalPart y) < 1) ∧
+    (0 ≤ τ * classicStepToBoundary (boundDualPart w) (boundDualPart y) ∧
+      τ * classicStepToBoundary (boundDualPart w) (boundDualPart y) ≤ τ ∧
+      τ * classicStepToBoundary (boundDualPart w) (boundDualPart y) < 1) :=
+  classicIPMFractionStep_stepSize_bounds hτ0 hτ1 hx hz
+
 /-- Multi-step Stage-1 IPM-LSTM trajectory performing `K` outer fraction-to-boundary iterations
 starting from initial point `w₀`. -/
-noncomputable def stageOneRun (P : ClassicNLP n m) (net : CoordWiseLstmOptimizer hidDim)
+@[expose] noncomputable def stageOneRun (P : ClassicNLP n m) (net : CoordWiseLstmOptimizer hidDim)
     (T : ℕ) (σ τ : ℝ) (w₀ : KKTVec n m) : ℕ → KKTVec n m
   | 0 => w₀
   | k + 1 => stageOneStep P net T σ τ (stageOneRun P net T σ τ w₀ k)
@@ -819,7 +843,7 @@ theorem stageOneRun_add (P : ClassicNLP n m) (net : CoordWiseLstmOptimizer hidDi
       stageOneRun P net T σ τ (stageOneRun P net T σ τ w₀ k₁) k₂ := by
   induction k₂ with
   | zero => rfl
-  | succ k₂ ih => rw [← Nat.add_assoc, stageOneRun_succ, stageOneRun_succ, ih]
+  | succ k₂ ih => rw [← Nat.add_assoc, stageOneRun_succ P net, stageOneRun_succ P net, ih]
 
 /-- For every damping parameter `0 ≤ τ < 1` and strictly positive initial point (`0 < x₀, 0 < z₀`),
 every Stage-1 iterate `stageOneRun P net T σ τ w₀ K` preserves strict positivity `0 < x_i` and
@@ -870,7 +894,7 @@ theorem one_le_l2CondNumber_kktJacobian {n m : ℕ} (hnm : 0 < n ∨ 0 < m)
     (P : ClassicNLP n m) {w : KKTVec n m} (hJ : IsUnit (P.kktJacobian w)) :
     1 ≤ (P.kktJacobian w).l2CondNumber := by
   have _ : Nonempty (Fin n ⊕ Fin m ⊕ Fin n) := nonempty_kktIdx hnm
-  exact Matrix.one_le_l2CondNumber hJ
+  exact Matrix.one_le_l2CondNumber (A := P.kktJacobian w) hJ
 
 /-- Strict contraction factor bounds `0 ≤ (1 - 2 / (κ(J)^2 + 1))^2 < 1` whenever `0 < n ∨ 0 < m`
 and `IsUnit (P.kktJacobian w)`. -/

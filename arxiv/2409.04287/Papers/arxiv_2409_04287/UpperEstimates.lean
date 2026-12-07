@@ -42,7 +42,7 @@ spaces `H^{s}(EuclideanSpace ℝ (Fin n))` under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2409.04287v1`), Section 3.4:
+Corresponds to `main.tex` (`arXiv:2409.04287v2`), Section 3.4:
 the proof of `UpperEs2.1` in Theorem `Linear_Asym` and the proof of `UpperEs2.2` in Theorem
 `Linear_Asym_1`, formalized under standard Lean axioms.
 

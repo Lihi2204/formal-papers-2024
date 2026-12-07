@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nicholas P. Nurre, Saeid Tafazzol, Ehsan
    Taheri, "Expanding the Class of Quadratic Control-Lyapunov Functions for Low-Thrust
-   Trajectory Optimization", arXiv:2408.14412 (v1), https://arxiv.org/abs/2408.14412v1. Original
+   Trajectory Optimization", arXiv:2408.14412 (v2), https://arxiv.org/abs/2408.14412v2. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -49,7 +49,7 @@ sphere, and the exact partial and joint Fréchet derivatives and closed-loop Lya
 $\dot{V}_{\mathrm{E}} \le 0$ (strictly negative whenever $\nabla_{\bm{v}} V_{\mathrm{E}} \neq
 \bm{0}$) for arbitrary symmetric weighting matrices $\bm{K}$ (covering both diagonal $\bm{K}_1$ and
 full $\bm{K}_2$) from Nicholas P. Nurre, Saeid Tafazzol, and Ehsan Taheri, *Expanding the Class of
-Quadratic Control-Lyapunov Functions for Low-Thrust Trajectory Optimization* (`arXiv:2408.14412v1`).
+Quadratic Control-Lyapunov Functions for Low-Thrust Trajectory Optimization* (`arXiv:2408.14412v2`).
 
 ## Main declarations
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: David Kalaj, "Minimization of Dirichlet
    energy of j−degree mappings between annuli", arXiv:2405.08902,
-   https://arxiv.org/abs/2405.08902v1, DOI: https://doi.org/10.1016/j.na.2024.113671. Original
+   https://arxiv.org/abs/2405.08902v2, DOI: https://doi.org/10.1016/j.na.2024.113671. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 This helper module establishes the polar first-order ODE reduction and one-dimensional radial
 profile uniqueness needed for the equality characterization in Section 4.3 (`\subsection{The
 equality part}`) of David Kalaj, *Minimization of Dirichlet energy of $j$-degree mappings between
-annuli* (`arXiv:2405.08902v1`):
+annuli* (`arXiv:2405.08902v2`):
 
 * Boundary sphere modulus recovery (`norm_eq_on_spheres_of_continuousOn_of_w1p0`) and closure
   mapping (`mapsTo_closure_openAnnulus_of_ae_of_continuousOn`) for continuous maps in
@@ -51,7 +51,7 @@ annuli* (`arXiv:2405.08902v1`):
 
 ## Source correspondence
 
-Corresponds to `arXiv:2405.08902v1` (`DegreeJEnergy.tex`), Section 4.3 (lines 455–460).
+Corresponds to `arXiv:2405.08902v2` (`DegreeJEnergy.tex`), Section 4.3 (lines 455–460).
 
 ## Formalization Notes
 

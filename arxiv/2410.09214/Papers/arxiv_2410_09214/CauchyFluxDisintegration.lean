@@ -35,18 +35,18 @@ Fluxes* (`arXiv:2410.09214v1`), under standard Lean axioms.
   `frontierDist_coordHalfSpacePos`, `frontierDist_coordHalfSpaceNeg`,
   `parallelSet_coordHalfSpacePos`, `parallelSet_coordHalfSpaceNeg`,
   `compl_closure_parallelSet_coordHalfSpacePos`, `exteriorCollar_parallelSet_coordHalfSpacePos_eq`.
-- **Level-set disintegration of collar weak-* limits** (`\label{lem:disint_flux}`, lines 2670–2749):
+- **Level-set disintegration of collar weak-* limits** (lines 2670–2749):
   `mem_globalStrongAdaptedOpenClass_of_tendstoWeakStarOn`,
   `mem_strongAdaptedOpenClass_of_tendstoWeakStarOn`,
   `ae_tendstoWeakStarOn_parallelSet_of_disintegration`, `exists_ae_collarWeakStarLimit_parallelSet`,
   `ae_tendstoWeakStarOn_coordHalfSpace`, `exists_complement_collarWeakStarLimit_ne_slice`.
-- **Hausdorff area bounds** (Remark 7.5, `\label{rem:eta_bound_lp}`, lines 2751–2768):
+- **Hausdorff area bounds** (Remark 7.5, lines 2751–2768):
   `abs_cauchyFlux_le_setIntegral_hausdorff`,
   `ae_abs_cauchyFlux_parallelSet_le_setIntegral_hausdorff`.
 
 ## Formalization notes
 
-- In Lemma 7.4 (`arXiv:2410.09214v1`, Section 7.1, lines 2688 and 2746, `\label{lem:disint_flux}`),
+- In Lemma 7.4 (`arXiv:2410.09214v1`, Section 7.1, lines 2688 and 2746),
   the proof identifies the exterior collar of $\overline{U^t}$ with
   $U^{t-\varepsilon} \setminus \overline{U^t}$. In general, the open $\varepsilon$-collar of
   $(\overline{U^t})^{\mathrm{c}}$ equals $(U^t)^{-\varepsilon} \setminus \overline{U^t} \subseteq
@@ -1189,7 +1189,7 @@ section HausdorffAreaBounds
 
 variable {n : ℕ}
 
-/-- **Hausdorff area bound for a Cauchy flux** (Remark 7.5, `\label{rem:eta_bound_lp}`). -/
+/-- **Hausdorff area bound for a Cauchy flux** (Remark 7.5). -/
 theorem abs_cauchyFlux_le_setIntegral_hausdorff {Ω V S : Set (Euc (Fin n))}
     {σ : SignedMeasure (Euc (Fin n))} {μ ν : Measure (Euc (Fin n))}
     {ℱ : Set (Euc (Fin n)) → Set (Euc (Fin n)) → ℝ} {h : Euc (Fin n) → ℝ}

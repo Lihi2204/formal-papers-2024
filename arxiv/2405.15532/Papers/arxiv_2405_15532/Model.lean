@@ -42,9 +42,9 @@ Table 3 numerical parameter sets.
 ## Source correspondence
 
 - `paper.tex` (`arXiv:2405.15532v1`):
-  Section 2 (`\label{S2}`, `\label{E2.1}`, Table 1),
-  Section 4 (`\label{S4}`, `\label{E4.1}`),
-  Section 8 (`\label{S8}`, Table 3).
+  Section 2 (Eq. (1), Table 1),
+  Section 4 (Eq. (8)),
+  Section 8 (Table 3).
 
 ## Formalization notes
 
@@ -174,7 +174,9 @@ theorem schrReducedReaction_two (r : EpidemicRates) (y : Fin 3 → ℝ) :
 cancel identically, leaving `Λ - ∑ i, η_i y_i`. -/
 theorem sum_schrReaction (r : EpidemicRates) (y : Fin 4 → ℝ) :
     ∑ i : Fin 4, schrReaction r y i = r.Λ - ∑ i : Fin 4, schrDeathRate r i * y i := by
-  simp [Fin.sum_univ_four]
+  rw [Fin.sum_univ_four, Fin.sum_univ_four, schrReaction_zero r, schrReaction_one r,
+    schrReaction_two r, schrReaction_three r, schrDeathRate_zero r, schrDeathRate_one r,
+    schrDeathRate_two r, schrDeathRate_three r]
   ring
 
 /-- Reaction Jacobian matrix `J` of the 4-compartment SCHR model at `y = (S, C, H, R)`. -/
@@ -239,7 +241,8 @@ theorem schrReducedJacobian_def (r : EpidemicRates) (y : Fin 3 → ℝ) :
 theorem schrTransmission_add_schrTransition (r : EpidemicRates) (y : Fin 4 → ℝ) :
     schrTransmission r y + schrTransition r = schrJacobian r y := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [schrTransmission, schrTransition, schrJacobian] <;> ring
+  fin_cases i <;> fin_cases j <;>
+    simp [schrTransmission_def r, schrTransition_def r, schrJacobian_def r] <;> ring
 
 /-- Basic reproduction number `R₀ = β Λ / (η₁ (η₂ + σ + γ₁))` of the 4-compartment SCHR model. -/
 noncomputable def basicReproductionNumber (r : EpidemicRates) : ℝ :=

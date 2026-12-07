@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yumeng Zhang, Xiaodan Shao, Hongyu Li,
    Bruno Clerckx, Rui Zhang, "Full-Space Wireless Sensing Enabled by Multi-Sector Intelligent
-   Surfaces", arXiv:2406.15945 (v1), https://arxiv.org/abs/2406.15945. Original paper copyright
+   Surfaces", arXiv:2406.15945 (v2), https://arxiv.org/abs/2406.15945. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -48,13 +48,13 @@ element positions, and the Section II.B coordinate-conversion errata.
 
 ## Formalization Notes
 
-* In Section II.B `\label{eq_global_sensor1}` (arXiv:2406.15945v1, line 180), the local origin
+* In Section II.B `\label{eq_global_sensor1}` (arXiv:2406.15945v2, line 180), the local origin
   position writes $M_{\mathrm{I/S}}$ instead of $M = \max(M_{\mathrm{I}}, M_{\mathrm{S}})$
   despite taking $\mathbf{p}_{\mathrm{c}, l}$ with radius factor $M / (2\tan(\pi / L))$;
   `rotToLocal_transpose_neg_sectorCenterGlobal_max` proves the general formula and
   `rotToLocal_transpose_neg_sectorCenterGlobal_ne_printed_asymmetric` separates the two when
   $M_{\mathrm{I}} \neq M_{\mathrm{S}}$.
-* In Section II.B (arXiv:2406.15945v1, line 188), the text prints $2\tan(\pi / L) / M$ instead
+* In Section II.B (arXiv:2406.15945v2, line 188), the text prints $2\tan(\pi / L) / M$ instead
   of the reciprocal $M / (2\tan(\pi / L))$ as the Euclidean distance from the global origin to
   $\mathbf{p}_{\mathrm{c}, l}$ in `\label{eq_global_sensor2}`; `norm_sectorCenterGlobal_eq` and
   `dist_sectorCenterGlobal_ne_printed_reciprocal` verify the discrepancy at $L = 3$, $M = 2$.

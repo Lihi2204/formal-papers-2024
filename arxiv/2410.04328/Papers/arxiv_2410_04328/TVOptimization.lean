@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yu-Shin Huang, Peter Just, Hanyun Yin,
    Krishna Narayanan, Ruihong Huang, Chao Tian, "OD-Stega: LLM-Based Relatively Secure
-   Steganography via Optimized Distributions", arXiv:2410.04328 (v1),
-   https://arxiv.org/abs/2410.04328v1. Original paper copyright (c) 2026 the author(s), licensed
+   Steganography via Optimized Distributions", arXiv:2410.04328 (v2),
+   https://arxiv.org/abs/2410.04328v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -37,7 +37,7 @@ provided in `Papers.arxiv_2410_04328.TVClosedForm`.
 
 ## Source correspondence
 
-In `ARR2025May_July.tex` (`arXiv:2410.04328v1`): Section 3.1–3.2 and Appendix E
+In `ARR2025May_July.tex` (`arXiv:2410.04328v2`): Section 3.1–3.2 and Appendix E
 (`\label{pf:TV_solution}`, `\label{eq:TV_first_problem1}`–
 `\label{eq:TV_second_problem6}`, lines 639–743).
 

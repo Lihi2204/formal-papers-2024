@@ -19,19 +19,19 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 This module formalizes the Fathi (1989) / Artigue (2017, Theorem 2.3) existence theorem for a
 compatible self-similar bi-Lipschitz hyperbolic metric on any compact metric space admitting a
-two-sided expansive homeomorphism (`arXiv:2412.10201`, §1 and §2), proved in Lean with standard
+two-sided expansive homeomorphism (`arXiv:2412.10201v1`, §1 and §2), proved in Lean with standard
 axioms via Frink's (1937) metrization lemma and Fathi's adapted supremum metric, together with
 non-vacuity and separation witnesses.
 
 ## Main declarations
 
-- `Papers.«arxiv-2412.10201».exists_compatible_selfSimilar_biLipschitz_metric`:
+- `Papers.arxiv_2412_10201.exists_compatible_selfSimilar_biLipschitz_metric`:
   existence of a compatible self-similar bi-Lipschitz metric for any two-sided expansive
   homeomorphism on a compact metric space.
-- `Papers.«arxiv-2412.10201».exists_nontrivial_isSelfSimilarMetric_and_isBiLipschitzMetric`,
-  `Papers.«arxiv-2412.10201».not_isExpansiveHyperbolicMetric_refl_real`,
-  `Papers.«arxiv-2412.10201».not_isSelfSimilarMetric_refl_real`,
-  `Papers.«arxiv-2412.10201».isBiLipschitzMetric_one_refl_real`:
+- `Papers.arxiv_2412_10201.exists_nontrivial_isSelfSimilarMetric_and_isBiLipschitzMetric`,
+  `Papers.arxiv_2412_10201.not_isExpansiveHyperbolicMetric_refl_real`,
+  `Papers.arxiv_2412_10201.not_isSelfSimilarMetric_refl_real`,
+  `Papers.arxiv_2412_10201.isBiLipschitzMetric_one_refl_real`:
   non-vacuity and separation witnesses on `twoSidedShift Bool` and `Homeomorph.refl ℝ`.
 
 ## Source correspondence
@@ -41,7 +41,7 @@ Corresponds to `main.tex` (`arXiv:2412.10201v1`):
   (Fathi 1989 and Artigue 2017, Theorem 2.3).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2412_10201
 

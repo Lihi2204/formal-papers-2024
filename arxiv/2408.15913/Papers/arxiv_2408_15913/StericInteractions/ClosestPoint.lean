@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Ondrej Maxian, Aleksandar Donev, "A
    simulation platform for slender, semiflexible, and inextensible fibers with Brownian
    hydrodynamics and steric repulsion", arXiv:2408.15913 (v2; initial submission v1),
-   https://arxiv.org/abs/2408.15913v2.
+   https://arxiv.org/abs/2408.15913v3.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Analysis.RCLike.Basic
 
 This file formalizes under standard Lean axioms Section 4.2 (`\eqref{eq:NewtonMin}`) and
 Appendix B.2 (`\label{sec:Newton}`, `\eqref{eq:NewtG}`, Steps 1–5) of Maxian and Donev
-(`arXiv:2408.15913v2`, initial submission `arXiv:2408.15913v1`): the squared inter-fiber
+(`arXiv:2408.15913v3`, initial submission `arXiv:2408.15913v1`): the squared inter-fiber
 distance objective, its analytical gradient and Fréchet derivative, eigenvalue-clamped symmetric
 positive-definite inverse Hessian modification (together with a counterexample to the literal
 printed formula in Step 2), active boundary index sets and reduced directions, Euclidean step-norm
@@ -72,7 +72,7 @@ strict objective decrease.
 ## Formalization notes
 
 * In Appendix B.2 Step 2 (`NonLocalHydroTemporal.tex:1136`,
-  `arXiv:2408.15913v2` and `arXiv:2408.15913v1`), when $\lambda_{\min} < \lambda_{\max} /
+  `arXiv:2408.15913v3` and `arXiv:2408.15913v3`), when $\lambda_{\min} < \lambda_{\max} /
   \kappa_{\max}$, the printed formula sets $\lambda_{\min}^* \leftarrow \kappa_{\max}
   \lambda_{\max}$
   instead of the condition-number floor $\lambda_{\min}^* \leftarrow \lambda_{\max} / \kappa_{\max}$

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pintu Bhunia, Raj Kumar Nayak, "Numerical
-   Radius Inequalities via Orlicz function", arXiv:2408.12848, https://arxiv.org/abs/2408.12848.
+   Radius Inequalities via Orlicz function", arXiv:2408.12848v1, https://arxiv.org/abs/2408.12848.
    Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -17,7 +17,7 @@ public import Papers.arxiv_2408_12848.OrliczPrelims
 
 This module formalizes the main Orlicz-function numerical radius inequalities and their power,
 exponential, and classical specializations from Section 2 (Theorems 2.14–2.26) of Pintu Bhunia and
-Raj Kumar Nayak, *Numerical Radius Inequalities via Orlicz function* (`arXiv:2408.12848`).
+Raj Kumar Nayak, *Numerical Radius Inequalities via Orlicz function* (`arXiv:2408.12848v1`).
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ Raj Kumar Nayak, *Numerical Radius Inequalities via Orlicz function* (`arXiv:240
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2408.12848`):
+Read against `main.tex` (`arXiv:2408.12848v1`):
 - Theorem 2.14: `orlicz_numericalRadius_sq_le_general_mixed`.
 - Corollary 2.15 & Corollary 2.16: `numericalRadius_sq_le_general_mixed`,
   `numericalRadius_sq_le_third_modulus`.
@@ -66,14 +66,14 @@ Read against `main.tex` (`arXiv:2408.12848`):
 
 ## Formalization Notes
 
-- In Theorem 2.17 (`\label{th 3}`, line 381 of `main.tex`), the second displayed inequality prints
+- In Theorem 2.17 (`main.tex:381`), the second displayed inequality prints
   a stray `w` before
   `\left\|\frac{\alpha}{4}\phi(|T^*|^2) + (1-\frac{3\alpha}{4})\phi(|T|^2)\right\|`; line 401
   proves the norm bound stated in `orlicz_numericalRadius_sq_le_convex_combination_second` by
   replacing $T$ with $T^*$.
 -/
 
-@[expose] public section
+public section
 
 open Filter Topology Set
 open scoped InnerProduct InnerProductSpace ComplexConjugate ComplexStarModule NNReal
@@ -115,8 +115,9 @@ private lemma norm_cfc_apply_sq_eq_re_inner {A : E →L[ℂ] E} {h : ℝ → ℝ
     ← ContinuousLinearMap.comp_apply (f := cfc h A), hmul, inner_re_symm]
 
 private lemma cfc_id_eq_self {A : E →L[ℂ] E} (hA : 0 ≤ A) :
-    cfc OrliczFunction.id A = A :=
-  cfc_id' ℝ A (ContinuousLinearMap.nonneg_iff_isPositive.mp hA).isSelfAdjoint
+    cfc OrliczFunction.id A = A := by
+  rw [OrliczFunction.coe_id]
+  exact cfc_id' ℝ A (ContinuousLinearMap.nonneg_iff_isPositive.mp hA).isSelfAdjoint
 
 private lemma cfc_sqrt_sq_eq_self {A : E →L[ℂ] E} (hA : 0 ≤ A) :
     cfc (fun s ↦ Real.sqrt s ^ 2) A = A := by
@@ -468,7 +469,8 @@ theorem numericalRadius_sq_le_general_mixed (T : E →L[ℂ] E) {g h : ℝ → �
   have hH2 : cfc OrliczFunction.id (cfc (fun s ↦ h s ^ 2) (T†).modulus) =
       cfc (fun s ↦ h s ^ 2) (T†).modulus :=
     cfc_id_eq_self (cfc_nonneg_of_nonneg_fun (fun _ _ ↦ sq_nonneg _) (T†).modulus_nonneg)
-  simpa only [OrliczFunction.id_apply, hG4, hH4, hG2, hH2] using hmain
+  rw [hG4, hH4, hG2, hH2] at hmain
+  simpa only [OrliczFunction.id_apply] using hmain
 
 /-- **Corollary 2.16**: specializing Corollary 2.15 to `g = h = Real.sqrt` and `f ≡ 1 / 2` yields
 `T.numericalRadius ^ 2 ≤ (1 / 12) * ‖T.modulus ^ 2 + (T†).modulus ^ 2‖ +
@@ -1075,7 +1077,7 @@ theorem orlicz_numericalRadius_sq_le_min_half (T : E →L[ℂ] E) (φ : OrliczFu
     rw [min_add_add_right, ← mul_min_of_nonneg _ _ (by norm_num : (0 : ℝ) ≤ 1 / 2)]
   exact hmin ▸ le_min hb1 hb2
 
-/-- **Remark 2.23 (Eq. 2.11)**: specializing Theorem 2.22 to `φ(t) = t ^ r` (`r ≥ 1`) gives
+/-- **Remark 2.23 (Eq. 2.5)**: specializing Theorem 2.22 to `φ(t) = t ^ r` (`r ≥ 1`) gives
 `T.numericalRadius ^ (2 * r) ≤ (1 / 2) * min ((T.modulus ∘L (T†).modulus).numericalRadius ^ r)
 ((T ^ 2).numericalRadius ^ r) + (1 / 4) * ‖T.modulus ^ (2 * r) + (T†).modulus ^ (2 * r)‖`. -/
 theorem rpow_numericalRadius_sq_le_min_half (T : E →L[ℂ] E) {r : ℝ} (hr : 1 ≤ r) :
@@ -1091,16 +1093,16 @@ theorem rpow_numericalRadius_sq_le_min_half (T : E →L[ℂ] E) {r : ℝ} (hr : 
     have hspec : spectrum ℝ A ⊆ Ici 0 := fun _ ht ↦ spectrum_nonneg_of_nonneg hA ht
     have hA2 : A ^ 2 = cfc (fun s : ℝ ↦ s ^ 2) A := by
       rw [cfc_pow (fun s : ℝ ↦ s) 2 A (by fun_prop), cfc_id' ℝ A hAsa]
-    change cfc (fun s : ℝ ↦ s ^ r) (A ^ 2) = A ^ (2 * r)
-    rw [CFC.rpow_eq_cfc_real hA, hA2, ← cfc_comp (fun s : ℝ ↦ s ^ r) (fun s : ℝ ↦ s ^ 2) A]
+    rw [OrliczFunction.coe_rpow r hr, CFC.rpow_eq_cfc_real hA, hA2,
+      ← cfc_comp (fun s : ℝ ↦ s ^ r) (fun s : ℝ ↦ s ^ 2) A]
     refine cfc_congr fun s hs ↦ ?_
     dsimp only [Function.comp_apply]
     rw [← Real.rpow_natCast s 2, ← Real.rpow_mul (hspec hs), Nat.cast_ofNat]
   have hw_pow : (T.numericalRadius ^ 2) ^ r = T.numericalRadius ^ (2 * r) := by
     rw [← Real.rpow_natCast T.numericalRadius 2,
       ← Real.rpow_mul T.numericalRadius_nonneg, Nat.cast_ofNat]
-  simpa only [OrliczFunction.rpow_apply, hw_pow, hcfc_rpow T.modulus_nonneg,
-    hcfc_rpow (T†).modulus_nonneg] using h
+  rw [hcfc_rpow T.modulus_nonneg, hcfc_rpow (T†).modulus_nonneg] at h
+  simpa only [OrliczFunction.rpow_apply, hw_pow] using h
 
 /-- **Theorem 2.24**: for `T : E →L[ℂ] E` and any Orlicz function `φ`,
 `φ (T.numericalRadius ^ 2) ≤ (1 / 2) * min (φ ((T.modulus ∘L (T†).modulus).numericalRadius))
@@ -1151,7 +1153,7 @@ theorem orlicz_numericalRadius_sq_le_min_half_outside (T : E →L[ℂ] E) (φ : 
     rw [min_add_add_right, ← mul_min_of_nonneg _ _ (by norm_num : (0 : ℝ) ≤ 1 / 2)]
   exact hmin ▸ le_min hb1 hb2
 
-/-- **Corollary 2.25 (Eq. 2.12)**: specializing Theorem 2.24 to `φ(t) = e^t - 1` yields
+/-- **Corollary 2.25 (Eq. 2.6)**: specializing Theorem 2.24 to `φ(t) = e^t - 1` yields
 `T.numericalRadius ^ 2 ≤ Real.log ((1 / 2) * Real.exp ((T ^ 2).numericalRadius) +
 (1 / 2) * Real.exp ((1 / 2) * ‖(T†) ∘L T + T ∘L (T†)‖)) ≤ (1 / 2) * ‖(T†) ∘L T + T ∘L (T†)‖`. -/
 theorem exp_numericalRadius_sq_le_sq (T : E →L[ℂ] E) :
@@ -1187,7 +1189,7 @@ theorem exp_numericalRadius_sq_le_sq (T : E →L[ℂ] E) :
       ≤ Real.log (Real.exp C) := Real.log_le_log (by positivity) hsum_le
     _ = C := Real.log_exp C
 
-/-- **Corollary 2.25 (Eq. 2.13)**: specializing Theorem 2.24 to `φ(t) = e^t - 1` yields
+/-- **Corollary 2.25 (Eq. 2.7)**: specializing Theorem 2.24 to `φ(t) = e^t - 1` yields
 `T.numericalRadius ^ 2 ≤
 Real.log ((1 / 2) * Real.exp ((T.modulus ∘L (T†).modulus).numericalRadius) +
 (1 / 2) * Real.exp ((1 / 2) * ‖(T†) ∘L T + T ∘L (T†)‖)) ≤ (1 / 2) * ‖(T†) ∘L T + T ∘L (T†)‖`. -/
@@ -1227,7 +1229,7 @@ theorem exp_numericalRadius_sq_le_modulus_prod (T : E →L[ℂ] E) :
       ≤ Real.log (Real.exp C) := Real.log_le_log (by positivity) hsum_le
     _ = C := Real.log_exp C
 
-/-- **Corollary 2.26 (Eq. 2.14)**: applying `φ(t) = e^{t^2} - 1` with Buzano's inequality yields
+/-- **Corollary 2.26 (Eq. 2.8)**: applying `φ(t) = e^{t^2} - 1` with Buzano's inequality yields
 `T.numericalRadius ^ 4 ≤ Real.log ((1 / 2) * Real.exp ((T ^ 2).numericalRadius ^ 2) +
 (1 / 2) * Real.exp ((1 / 2) * ‖T.modulus ^ 4 + (T†).modulus ^ 4‖)) ≤
 (1 / 2) * ‖T.modulus ^ 4 + (T†).modulus ^ 4‖`. -/
@@ -1284,7 +1286,7 @@ theorem exp_numericalRadius_pow_four_le (T : E →L[ℂ] E) :
     have h2 := OrliczFunction.expSqSubOne.map_midpoint_le
       (mul_nonneg (norm_nonneg (T x)) (norm_nonneg ((T†) x))) (norm_nonneg ⟪x, (T ^ 2) x⟫_ℂ)
     have h3 : OrliczFunction.expSqSubOne (‖T x‖ * ‖(T†) x‖) ≤
-        OrliczFunction.expSqSubOne.toFun (Real.sqrt C) := by
+        OrliczFunction.expSqSubOne (Real.sqrt C) := by
       simp only [OrliczFunction.expSqSubOne_apply, mul_pow, Real.sq_sqrt (by positivity : 0 ≤ C)]
       exact sub_le_sub_right (Real.exp_le_exp.mpr hp4) 1
     have h4 : OrliczFunction.expSqSubOne ‖⟪x, (T ^ 2) x⟫_ℂ‖ ≤

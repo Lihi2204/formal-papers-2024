@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lucky Li, "Reinforcement Learning for a
-   Discrete-Time Linear-Quadratic Control Problem with an Application", arXiv:2412.05906 (v1),
-   https://arxiv.org/abs/2412.05906v1. Original paper copyright (c) 2024 the author(s), licensed
+   Discrete-Time Linear-Quadratic Control Problem with an Application", arXiv:2412.05906 (v2),
+   https://arxiv.org/abs/2412.05906v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ This module defines the shared probability-space model of correlated white noise
 exploratory linear-quadratic (LQ) control parameters, the one-dimensional mean--variance
 asset-liability management (MV-ALM) parameters, state transition equations, and both the paper's
 and repaired backward Riccati operators from `LQMVL20250202.tex`
-(`arXiv:2412.05906v1`).
+(`arXiv:2412.05906v2`).
 
 ## Main declarations
 
@@ -58,7 +58,7 @@ and repaired backward Riccati operators from `LQMVL20250202.tex`
 
 * Section 2, Section 3,
   Section 4.1, Section 5, and Appendix A of
-  `LQMVL20250202.tex` (`arXiv:2412.05906v1`).
+  `LQMVL20250202.tex` (`arXiv:2412.05906v2`).
 
 ## Formalization Notes
 

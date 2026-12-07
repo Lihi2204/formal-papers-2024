@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gabriel Lopes Cardoso, Damián Mayorga Peña,
    Suresh Nampuri, "Classical integrability in the presence of a cosmological constant: analytic
-   and machine learning results", arXiv:2404.18247 (v1), https://arxiv.org/abs/2404.18247, DOI:
+   and machine learning results", arXiv:2404.18247 (v3), https://arxiv.org/abs/2404.18247, DOI:
    https://doi.org/10.1002/prop.202400267. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,10 +26,10 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
-# Explicit Counterexamples for Source Discrepancies (`arXiv:2404.18247v1`)
+# Explicit Counterexamples for Source Discrepancies (`arXiv:2404.18247v3`)
 
 Machine-checked counterexamples establishing the four mathematical discrepancies identified in
-Cardoso–Mayorga Peña–Nampuri (`arXiv:2404.18247v1`):
+Cardoso–Mayorga Peña–Nampuri (`arXiv:2404.18247v3`):
 
 1. **Erratum 1** (`fortschr.tex:398,404`, Section `\ref{sec:subsol}`):
    No pair of real `C²` solutions `h₁, h₂` of `h'' = lam * α * h` (`lam * α = ±1`) satisfies
@@ -53,7 +53,7 @@ Cardoso–Mayorga Peña–Nampuri (`arXiv:2404.18247v1`):
 
 ## Source correspondence
 
-- `fortschr.tex` (`arXiv:2404.18247v1`):
+- `fortschr.tex` (`arXiv:2404.18247v3`):
   lines `398, 404` (`sec:subsol`), `609-658` (`sec:modLP`), `1890` (`sec:A`), and `1902, 1905`
   (`sec:A`).
 -/

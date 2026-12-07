@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julia Liebert, Federico Castillo,
    Jean-Philippe Labbé, Tomasz Maciazek, Christian Schilling, "Solving one-body ensemble
-   N-representability problems with spin", arXiv:2412.01805 (v1),
-   https://arxiv.org/abs/2412.01805v1, DOI: https://doi.org/10.22331/q-2025-12-02-1921. Original
+   N-representability problems with spin", arXiv:2412.01805 (v2),
+   https://arxiv.org/abs/2412.01805v2, DOI: https://doi.org/10.22331/q-2025-12-02-1921. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,19 +31,21 @@ import Mathlib.Tactic.Ring
 
 Formalization of configuration spin-validity, ballot-number multiplicities, the highest-weight
 configuration `i_0`, and the stability-shift poset construction from Sections 3.1–3.2 of
-Liebert–Castillo–Labbé–Maciazek–Schilling (`arXiv:2412.01805v1`), under standard Lean axioms
+Liebert–Castillo–Labbé–Maciazek–Schilling (`arXiv:2412.01805v2`), under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Spin validity and multiplicities**: `OrbitalConfig.unpairedCount`,
    `OrbitalConfig.IsSpinValid`, `spinMultiplicity` via `TauCeti.SU2.ballotMultiplicity` matching
    `C(N_u, (N_u - 2S)/2) - C(N_u, (N_u - 2S)/2 - 1)`, and `SpinConfigState`.
-2. **Highest-weight configuration**: `highestWeightConfig` (`Eq. \eqref{eq:Lambda-hwv}`), its
+2. **Highest-weight configuration**: `highestWeightConfig` (`w-spin-v5quantum.tex:349`), its
    uniqueness (`spinMultiplicity = 1`), and its poset minimality (`highestWeightConfig_le`).
 3. **Stability lower-configuration family**: `exists_spinValid_lt_of_unpairedCount_gt` constructs
    `r` distinct spin-valid configurations strictly below any `c` with `twoS < c.unpairedCount`,
    underpinning the stability multiplicity-one theorem for valid lineups.
 4. **Non-vacuity witnesses**: `spinMultiplicity 3` equals `4` for `(1,1,2,2,3,4,5,6,7)` in
-   `N = 9, S = 3/2`, and spin-validity of the `S = 0` and `S = 3/2` erratum configurations.
+   `N = 9, S = 3/2` (`spinMultiplicity_cfg9_112234567`; spin-validity of the `S = 0` and `S = 3/2`
+   discrepancy configurations is verified in `fig4_singlet_hasse_witness` and
+   `fig3_generic_hasse_witness` in `ConfigExamples.lean`).
 
 ## Main declarations
 
@@ -62,8 +64,8 @@ Liebert–Castillo–Labbé–Maciazek–Schilling (`arXiv:2412.01805v1`), under
 
 ## Source correspondence
 
-* `w-spin-v5quantum.tex` (`arXiv:2412.01805v1`), Section 3.1
-  (`\label{eq:Lambda-hwv}`, `\label{eq:stability1}`–`\label{eq:stability3}`) and
+* `w-spin-v5quantum.tex` (`arXiv:2412.01805v2`), Section 3.1
+  (`w-spin-v5quantum.tex:349,362`, stability conditions Eqs. (26)–(28)) and
   Section 3.2 (multiplicity formula `m_i`, `N = 9, S = 3/2` witness, stability `m_i = 1` claim).
 
 ## Formalization Notes
@@ -85,8 +87,7 @@ section SpinMultiplicity
 
 /-- Definitional expansion of `OrbitalConfig.unpairedCount`. -/
 theorem OrbitalConfig.unpairedCount_def {N d : ℕ} (c : OrbitalConfig N d) :
-    c.unpairedCount = (Finset.univ.filter fun i : Fin d ↦ c.occ i = 1).card := by
-  rw [OrbitalConfig.unpairedCount]
+    c.unpairedCount = (Finset.univ.filter fun i : Fin d ↦ c.occ i = 1).card := rfl
 
 /-- Orbital swapping preserves the number of singly occupied orbitals. -/
 @[simp]
@@ -143,6 +144,7 @@ theorem OrbitalConfig.even_sub_unpairedCount {N d : ℕ} (c : OrbitalConfig N d)
 /-- Definitional expansion of `OrbitalConfig.IsSpinValid`. -/
 theorem OrbitalConfig.isSpinValid_def {N d : ℕ} (twoS : ℕ) (c : OrbitalConfig N d) :
     c.IsSpinValid twoS ↔ twoS ≤ c.unpairedCount ∧ Even (c.unpairedCount - twoS) := by
+  show c.IsSpinValid twoS ↔ _
   rw [OrbitalConfig.IsSpinValid]
 
 instance instDecidablePredIsSpinValid (N d twoS : ℕ) :
@@ -161,15 +163,22 @@ def spinMultiplicity {N d : ℕ} (twoS : ℕ) (c : OrbitalConfig N d) : ℕ :=
 theorem spinMultiplicity_def {N d : ℕ} (twoS : ℕ) (c : OrbitalConfig N d) :
     spinMultiplicity twoS c = if c.IsSpinValid twoS then
       TauCeti.SU2.ballotMultiplicity c.unpairedCount ((c.unpairedCount - twoS) / 2)
-    else 0 := by rw [spinMultiplicity]
+    else 0 := by
+  show spinMultiplicity twoS c = _
+  rw [spinMultiplicity]
 
 /-- Positivity of `spinMultiplicity` characterizes `OrbitalConfig.IsSpinValid`. -/
 theorem spinMultiplicity_pos_iff {N d : ℕ} (twoS : ℕ) (c : OrbitalConfig N d) :
     0 < spinMultiplicity twoS c ↔ c.IsSpinValid twoS := by
   rw [spinMultiplicity_def]
-  split_ifs with h
-  · exact ⟨fun _ ↦ h, fun _ ↦ TauCeti.SU2.ballotMultiplicity_pos (by have := h.1; omega)⟩
-  · simp [h]
+  by_cases h : c.IsSpinValid twoS
+  · rw [ite_eq_left_iff.mpr (fun hnot ↦ absurd h hnot)]
+    have hsub : 2 * ((c.unpairedCount - twoS) / 2) ≤ c.unpairedCount := by
+      have hle := h.1
+      omega
+    exact ⟨fun _ ↦ h, fun _ ↦ TauCeti.SU2.ballotMultiplicity_pos hsub⟩
+  · rw [ite_eq_right_iff.mpr (fun hyes ↦ absurd hyes h)]
+    exact ⟨fun hpos ↦ absurd hpos (Nat.not_lt_zero 0), fun hc ↦ absurd hc h⟩
 
 /-- Exact binomial-difference multiplicity formula for spin-valid configurations:
 `1` when `twoS = c.unpairedCount`, and
@@ -309,10 +318,14 @@ theorem highestWeightConfig_isSpinValid (N twoS d : ℕ) (hle : twoS ≤ N)
 theorem spinMultiplicity_highestWeightConfig_eq_one (N twoS d : ℕ) (hle : twoS ≤ N)
     (heven : Even (N - twoS)) (hd : (N + twoS) / 2 ≤ d) :
     spinMultiplicity twoS (highestWeightConfig N twoS d hle heven hd) = 1 := by
-  rw [spinMultiplicity_def,
-    ite_eq_left_iff.mpr (fun h ↦ absurd (highestWeightConfig_isSpinValid N twoS d hle heven hd) h),
-    highestWeightConfig_unpairedCount, Nat.sub_self, Nat.zero_div,
-    TauCeti.SU2.ballotMultiplicity_zero]
+  have hval : (highestWeightConfig N twoS d hle heven hd).IsSpinValid twoS :=
+    highestWeightConfig_isSpinValid N twoS d hle heven hd
+  have hu : (highestWeightConfig N twoS d hle heven hd).unpairedCount = twoS :=
+    highestWeightConfig_unpairedCount N twoS d hle heven hd
+  rw [spinMultiplicity_def]
+  simp only [hval, ↓reduceIte]
+  rw [hu, Nat.sub_self, Nat.zero_div]
+  exact TauCeti.SU2.ballotMultiplicity_zero twoS
 
 private lemma prefix_sum_occ_split {N d : ℕ} (c : OrbitalConfig N d) (k : Fin d) :
     let S₁ := (Finset.Iic k).filter fun i : Fin d ↦ c.occ i = 1
@@ -652,16 +665,16 @@ section MultiplicityWitness
 
 /-- The `N = 9, S = 3/2` configuration `(1,1,2,2,3,4,5,6,7)` from Section 3.2
 (`w-spin-v5quantum.tex:400`). -/
-def cfg9_112234567 : OrbitalConfig 9 9 :=
+def cfg9112234567 : OrbitalConfig 9 9 :=
   ⟨![0, 0, 1, 1, 2, 3, 4, 5, 6], by decide, by decide⟩
 
 /-- The configuration `(1,1,2,2,3,4,5,6,7)` for `N = 9, S = 3/2` (`twoS = 3`) is spin-valid
-with `unpairedCount = 5` and exact multiplicity `spinMultiplicity 3 cfg9_112234567 = 4`. -/
+with `unpairedCount = 5` and exact multiplicity `spinMultiplicity 3 cfg9112234567 = 4`. -/
 theorem spinMultiplicity_cfg9_112234567 :
-    cfg9_112234567.unpairedCount = 5 ∧ cfg9_112234567.IsSpinValid 3 ∧
-      spinMultiplicity 3 cfg9_112234567 = 4 := by
-  have hu : cfg9_112234567.unpairedCount = 5 := by decide
-  have hv : cfg9_112234567.IsSpinValid 3 := by decide
+    cfg9112234567.unpairedCount = 5 ∧ cfg9112234567.IsSpinValid 3 ∧
+      spinMultiplicity 3 cfg9112234567 = 4 := by
+  have hu : cfg9112234567.unpairedCount = 5 := by decide
+  have hv : cfg9112234567.IsSpinValid 3 := by decide
   refine ⟨hu, hv, ?_⟩
   rw [spinMultiplicity_eq_choose_sub hv, hu]
   decide

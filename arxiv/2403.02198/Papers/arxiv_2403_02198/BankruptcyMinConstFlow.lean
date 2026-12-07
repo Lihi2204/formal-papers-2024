@@ -47,7 +47,7 @@ lemma cash_eq_zero_of_overdue_pp_fp {I : IDMInstance} {variant : PaymentVariant}
 
 lemma cash_step_eq (I : IDMInstance) (σ : Schedule) (v t : ℕ) (ht1 : 1 ≤ t) :
     I.cash σ v t = I.cash σ v (t - 1) + I.incoming σ v t - I.outgoing σ v t := by
-  dsimp only [IDMInstance.cash_eq, IDMInstance.cashWithBailout_eq]
+  rw [I.cash_eq σ v t, I.cash_eq σ v (t - 1), I.cashWithBailout_eq, I.cashWithBailout_eq]
   have hsplit : Finset.Icc 1 t = insert t (Finset.Icc 1 (t - 1)) := by
     ext x; simp only [Finset.mem_Icc, Finset.mem_insert]; omega
   have hnotmem : t ∉ Finset.Icc 1 (t - 1) := by simp; omega
@@ -427,6 +427,7 @@ lemma thm2PPFPRedCore_total_initAssets {ds : List ℕ} (hev : ds.length % 2 = 0)
 
 lemma fin_debts_sum_eq_list_sum (I : IDMInstance) (f : Debt → ℚ) :
     (∑ e : Fin I.debts.length, f I.debts[e]) = (I.debts.map f).sum := by
+  change (∑ e : Fin I.debts.length, f I.debts[e]) = (I.debts.map f).sum
   rw [Fin.sum_univ_def]
   conv_rhs => rw [← List.map_getElem_finRange (l := I.debts)]
   rw [List.map_map]

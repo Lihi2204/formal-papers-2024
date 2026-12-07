@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: M. Baradaran, L. M. Nieto, S. Zarrinkamar,
    "Dirac Equation with Space Contributions Embedded in a Quantum-Corrected Gravitational
-   Field", arXiv:2408.10598 (v1), https://arxiv.org/abs/2408.10598v1, DOI:
+   Field", arXiv:2408.10598 (v3), https://arxiv.org/abs/2408.10598v3, DOI:
    https://doi.org/10.1016/j.aop.2025.170033. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -34,7 +34,7 @@ This module formalizes the geometric, algebraic, and spinorial carriers from Sec
 opening potential definition of Section 3 of:
 M. Baradaran, L. M. Nieto, and S. Zarrinkamar,
 *Dirac Equation with Space Contributions Embedded in a Quantum-Corrected Gravitational Field*,
-`arXiv:2408.10598v1` (Ann. Phys. 478, 170033 (2025)).
+`arXiv:2408.10598v3` (Ann. Phys. 478, 170033 (2025)).
 
 ## Main declarations
 
@@ -57,7 +57,7 @@ M. Baradaran, L. M. Nieto, and S. Zarrinkamar,
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2408.10598v1`):
+* `main.tex` (`arXiv:2408.10598v3`):
   - Section `\label{sec2}`: Eqs. (2.2)–(2.4), (2.6)–(2.7), and $R_1, R_2$ radial substitutions.
   - Section `\label{sect:BAEZhang}`: Eq. `\label{zr}` (`quantumCorrectedPotential`).
 

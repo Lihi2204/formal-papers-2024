@@ -1,10 +1,12 @@
 # Inter-city infections and the role of size heterogeneity in containment strategies
 
-Lean 4 formalization of **arXiv:2402.03100v1** (main text `JTB_ELS_Main_content.tex` and supplementary material `JTB_Supplementary_material.tex`).
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **arXiv:2402.03100v4** (main text `JTB_ELS_Main_content.tex` and supplementary material `JTB_Supplementary_material.tex`).
 
 ## Formalization Notes
 
-The notes below record mathematical discrepancies identified in the compiled LaTeX source of **arXiv:2402.03100v1** (*Inter-city infections and the role of size heterogeneity in containment strategies*, by Viktor Bezborodov, Tyll Krueger, Cornelia Pokalyuk, Piotr Szymański, and Aurélien Velleret), together with compiling counterexamples and amended statements proved in Lean 4.
+The notes below record mathematical discrepancies identified in the compiled LaTeX source of **arXiv:2402.03100v4** (*Inter-city infections and the role of size heterogeneity in containment strategies*, by Viktor Bezborodov, Tyll Krueger, Cornelia Pokalyuk, Piotr Szymański, and Aurélien Velleret), together with compiling counterexamples and amended statements proved in Lean 4.
 
 ---
 
@@ -67,7 +69,7 @@ The notes below record mathematical discrepancies identified in the compiled LaT
 - **Title**: *Inter-city infections and the role of size heterogeneity in containment strategies*
 - **Author(s)**: Viktor Bezborodov, Tyll Krueger, Cornelia Pokalyuk, Piotr Szymański, Aurélien Velleret
 - **Copyright**: Copyright © 2025 Viktor Bezborodov, Tyll Krueger, Cornelia Pokalyuk, Piotr Szymański, Aurélien Velleret (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2402.03100 (`arXiv:2402.03100v1`); arXiv physics.soc-ph (2025)
+- **Source**: https://arxiv.org/abs/2402.03100 (`arXiv:2402.03100v4`); arXiv physics.soc-ph (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -75,9 +77,9 @@ The notes below record mathematical discrepancies identified in the compiled LaT
 ## Scope & Verification
 
 - **Axioms**: Every definition and theorem in `Papers.arxiv_2402_03100` is verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry` placeholders and zero external axioms.
-- **Mathematical coverage**: Formalizes all mathematical models, propositions, lemmas, and analytical derivations across `JTB_ELS_Main_content.tex` and `JTB_Supplementary_material.tex` of `arXiv:2402.03100v1`, including Propositions `V2`, `L2`, `ineq`, `Red_spec`, `p_Comp3`, and `Spec`, Lemma `Proj`, the exponential edge-probability derivations, Pareto and log-normal moment theory, empirical degree proxies, log-scale OLS calibration and $R^2$ decomposition, Heyde–Seneta log-scale regression slope recovery, the multi-type branching expectation identity (`\eqref{Muk}`), backward/forward rank-one survival identification, Strategy-`(P)` backward–forward spectral duality vs. Strategy-`(U)` non-duality, eigenvector centrality properties, and joint Pareto/log-normal witnesses.
+- **Mathematical coverage**: Formalizes all mathematical models, propositions, lemmas, and analytical derivations across `JTB_ELS_Main_content.tex` and `JTB_Supplementary_material.tex` of `arXiv:2402.03100v4`, including Propositions `V2`, `L2`, `ineq`, `Red_spec`, `p_Comp3`, and `Spec`, Lemma `Proj`, the exponential edge-probability derivations, Pareto and log-normal moment theory, empirical degree proxies, log-scale OLS calibration and $R^2$ decomposition, Heyde–Seneta log-scale regression slope recovery, the multi-type branching expectation identity (`\eqref{Muk}`), backward/forward rank-one survival identification, Strategy-`(P)` backward–forward spectral duality vs. Strategy-`(U)` non-duality, eigenvector centrality properties, and joint Pareto/log-normal witnesses.
 - **Empirical / numerical sections**: Empirical census tables, mobility-dataset parameter fits for France, Poland, and Japan, Monte Carlo graph simulations, and simulation figures (descriptive and numerical parts of `sec_data_analysis` and `sec_factors`) are empirical/numerical studies rather than mathematical theorems; the analytical formulas underlying those sections are proved.
-- **Source discrepancies**: Four mathematical discrepancies verified in `arXiv:2402.03100v1`—together with compiling counterexamples and proved repairs—are documented in `## Formalization Notes`.
+- **Source discrepancies**: Four mathematical discrepancies verified in `arXiv:2402.03100v4`—together with compiling counterexamples and proved repairs—are documented in `## Formalization Notes`.
 
 ## Module Map
 

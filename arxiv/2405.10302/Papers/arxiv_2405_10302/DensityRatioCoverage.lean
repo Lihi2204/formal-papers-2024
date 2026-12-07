@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiawei Ge, Debarghya Mukherjee, Jianqing
    Fan, "Optimal Aggregation of Prediction Intervals under Unsupervised Domain Shift",
-   arXiv:2405.10302 (v1), https://arxiv.org/abs/2405.10302. Original paper copyright (c) 2024
+   arXiv:2405.10302 (v2), https://arxiv.org/abs/2405.10302. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Papers.arxiv_2405_10302.ShrinkageAndChernoff
 # Section 2 (Part II): Shrinkage Level (`lem:shrinkage`) and Target Coverage (`thm:PI_coverage`)
 
 Formalization of the Step 2 shrinkage lemma and coverage theorem (`Density_ratio_3.tex:124-142`,
-`Appendix.tex:76-318`) from Ge, Mukherjee, and Fan (`arXiv:2405.10302v1`), *Optimal Aggregation of
+`Appendix.tex:76-318`) from Ge, Mukherjee, and Fan (`arXiv:2405.10302v2`), *Optimal Aggregation of
 Prediction Intervals under Unsupervised Domain Shift*:
 
 - **Lemma `lem:shrinkage`** (`Density_ratio_3.tex:124-131`, `Appendix.tex:76-205`):

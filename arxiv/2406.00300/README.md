@@ -1,13 +1,15 @@
-# Formalization of `arXiv:2406.00300v1`: Learning-Theoretic Coded Computing (`LeTCC`)
+# Formalization of `arXiv:2406.00300v3`: Learning-Theoretic Coded Computing (`LeTCC`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
 - **Title**: *Coded Computing for Resilient Distributed Computing: A Learning-Theoretic Framework*
 - **Authors**: Parsa Moradi, Behrooz Tahmasebi, Mohammad Ali Maddah-Ali
-- **Source Version**: `arXiv:2406.00300v1` (`neurips_2024.tex`)
+- **Source Version**: `arXiv:2406.00300v3` (`neurips_2024.tex`)
 
 Below are mathematical discrepancies identified in the compiled statements and proof derivations of
-`arXiv:2406.00300v1`, together with their mechanized counterexamples on the canonical carriers and
+`arXiv:2406.00300v3`, together with their mechanized counterexamples on the canonical carriers and
 the amended statements proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 None of these items alter the paper's asymptotic convergence rates in `N`.
 
@@ -184,14 +186,14 @@ None of these items alter the paper's asymptotic convergence rates in `N`.
 - **Title**: *Coded Computing for Resilient Distributed Computing: A Learning-Theoretic Framework*
 - **Author(s)**: Parsa Moradi, Behrooz Tahmasebi, Mohammad Ali Maddah-Ali
 - **Copyright**: Copyright © 2026 Parsa Moradi, Behrooz Tahmasebi, Mohammad Ali Maddah-Ali (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2406.00300 (`arXiv:2406.00300v1`); 38th Conference on Neural Information Processing Systems (NeurIPS 2024)
+- **Source**: https://arxiv.org/abs/2406.00300 (`arXiv:2406.00300v3`); 38th Conference on Neural Information Processing Systems (NeurIPS 2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview
 
-This directory contains a complete Lean 4 formalization (in `namespace Papers.arxiv_2406_00300`) of the mathematical framework, Sobolev/RKHS foundations, smoothing-spline decoder theory, ridge-regularized encoder theory, convergence rates, and multi-output extensions in `arXiv:2406.00300v1`.
+This directory contains a complete Lean 4 formalization (in `namespace Papers.arxiv_2406_00300`) of the mathematical framework, Sobolev/RKHS foundations, smoothing-spline decoder theory, ridge-regularized encoder theory, convergence rates, and multi-output extensions in `arXiv:2406.00300v3`.
 
 - **Canonical Carriers**:
   - Euclidean spaces `Vec d := EuclideanSpace ℝ (Fin d)` (`Mathlib.Analysis.InnerProductSpace.PiL2`).
@@ -256,4 +258,4 @@ This directory contains a complete Lean 4 formalization (in `namespace Papers.ar
 
 - **Non-theorem empirical and complexity sections**: Section 5 (Experimental Results, MNIST/CIFAR-10/ViT empirical plots), Appendix C.2 (complexity comparison), Appendix D (Lagrange coded computing numerical plots), Appendix E (hyperparameter sensitivity plots), and Appendix F (coded image visualizations) present empirical benchmarks and runtime discussions rather than mathematical theorems, and are therefore outside the formalized theorem inventory.
 - **Noisy $S$-dependence**: Under only the base grid hypothesis $\Delta_{\max} / \Delta_{\min} \le B$, Section 4, Theorem 4 holds unconditionally at rate $O_S(N^{-3/5})$ with an explicit polynomial factor $(S + 1)^{83/20}$ (`thm4_conv_rate_noisy`), whereas the uniform $O((S + 1)^{8/5} N^{-3/5})$ scaling holds whenever all realized straggler subsets $\mathcal{F}(\omega)$ maintain bounded surviving mesh ratio $\Delta_{\max}^{\mathcal{F}(\omega)} / \Delta_{\min}^{\mathcal{F}(\omega)} \le B_{\mathrm{surv}}$ (`thm4_conv_rate_noisy_of_survMeshRatio`, witnessed for arbitrary $S \ge 1$ in `survMeshRatio_nonvacuous_arbitrary_S`).
-- **Formalization notes**: Seven mathematical discrepancies in `arXiv:2406.00300v1` (interior minimum knot gap $2 / N$ vs. $2 / (N - 1)$, left-endpoint shift $(t - a)^j$ in the Kimeldorf–Wahba kernel, $(b - a)$ scaling in Ragozin's $L$, pure-noise spline $S_\lambda(\varepsilon)$ and large-$\lambda_0$ growth in Utreras's bound, noisy residual zero-crossing / $C(\lambda_0)$ ratio monotonicity / surviving-grid $S$-dependence in Theorem 2, $q > 0$ and $K + 4$ vs. $K$ nullspace positivity in Proposition 1 & Lemma 6, and $O(S^4 N^{-2})$ vs. $O((S + 1)^6 N^{-2})$ in Appendix C.1 Berrut coded computing) are documented with mechanized counterexamples and amended theorems in [Formalization Notes](#formalization-notes).
+- **Formalization notes**: Seven mathematical discrepancies in `arXiv:2406.00300v3` (interior minimum knot gap $2 / N$ vs. $2 / (N - 1)$, left-endpoint shift $(t - a)^j$ in the Kimeldorf–Wahba kernel, $(b - a)$ scaling in Ragozin's $L$, pure-noise spline $S_\lambda(\varepsilon)$ and large-$\lambda_0$ growth in Utreras's bound, noisy residual zero-crossing / $C(\lambda_0)$ ratio monotonicity / surviving-grid $S$-dependence in Theorem 2, $q > 0$ and $K + 4$ vs. $K$ nullspace positivity in Proposition 1 & Lemma 6, and $O(S^4 N^{-2})$ vs. $O((S + 1)^6 N^{-2})$ in Appendix C.1 Berrut coded computing) are documented with mechanized counterexamples and amended theorems in [Formalization Notes](#formalization-notes).

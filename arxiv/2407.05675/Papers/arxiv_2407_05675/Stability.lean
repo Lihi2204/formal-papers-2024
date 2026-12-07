@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daiki Tsuzuki, Kentaro Ohki, "Low-rank
    approximated Kalman filter using Oja's principal component flow for discrete-time linear
-   systems", arXiv:2407.05675, https://arxiv.org/abs/2407.05675v1. Original paper copyright (c)
+   systems", arXiv:2407.05675, https://arxiv.org/abs/2407.05675v2. Original paper copyright (c)
    2024 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,7 +26,7 @@ import TauCeti.LinearAlgebra.Matrix.Charpoly.FinTwo
 This module formalizes Proposition 6, Theorem 1, error-covariance boundedness equivalence, and a
 concrete numerical-witness instantiation from Sections 3.2 and 4 of Daiki Tsuzuki and Kentaro Ohki,
 *Low-rank approximated Kalman filter using Oja's principal component flow for discrete-time linear
-systems* (`arXiv:2407.05675v1`), proved under standard Lean axioms.
+systems* (`arXiv:2407.05675v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -45,9 +45,12 @@ systems* (`arXiv:2407.05675v1`), proved under standard Lean axioms.
   is Schur stable if and only if $r \ge r'$, where $r'$ is the number of Hurwitz-unstable
   eigenvalues ($\mathrm{Re}(\lambda) \ge 0$) of $A$.
 - **Error-covariance boundedness equivalence**:
-  `bddAbove_lowRankErrorCovStep_iterate_iff_isSchurStable`, proving that for stationary gain $F$
-  and $Q_{\mathrm{eff}} \succ 0$, the one-step prediction error covariance iteration is uniformly
-  norm-bounded if and only if $A_d (I_n - \bar{U} F C)$ is Schur stable.
+  `bddAbove_lowRankErrorCovStep_iterate_iff_isSchurStable`,
+  `bddAbove_lowRankErrorCov_const_iff_isSchurStable`, and
+  `bddAbove_lowRankErrorCov_const_iff_rank_le`, proving that under $Q_{\mathrm{eff}} \succ 0$ both
+  the stationary-gain Lyapunov iteration and the full time-varying low-rank error-covariance
+  sequence $\tilde{V}_{k|k-1}$ (`lowRankErrorCov`) are uniformly norm-bounded if and only if
+  $A_d (I_n - \bar{U} \tilde{F}_{\bar{U}} C)$ is Schur stable (equivalently, $r \ge r'$).
 - **Concrete Section 4 witness (`exists_lowRankKalmanFilter_fin_three_witness`)**:
   an explicit $3 \times 3$ continuous-time system with $r' = 2$ unstable modes and $r = 2$,
   verifying jointly that reachability, observability, $\bar{U} \in \mathcal{U}(A, 2)$, positive
@@ -63,7 +66,9 @@ Corresponds to `SICE24.tex`:
   `unstableEigenvalueCount`, `lowRankClosedLoop_isSchurStable_iff`,
   `lowRankClosedLoop_isSchurStable_iff_of_posDef_noiseCov`.
 - Error-covariance boundedness remark (Section 3.1/3.2, lines 266–268 & 416):
-  `bddAbove_lowRankErrorCovStep_iterate_iff_isSchurStable`.
+  `bddAbove_lowRankErrorCovStep_iterate_iff_isSchurStable`,
+  `bddAbove_lowRankErrorCov_const_iff_isSchurStable`,
+  `bddAbove_lowRankErrorCov_const_iff_rank_le`.
 - Section 4 numerical verification (lines 433–478):
   `exists_lowRankKalmanFilter_fin_three_witness`.
 
@@ -72,7 +77,7 @@ Corresponds to `SICE24.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_05675
 
@@ -87,6 +92,7 @@ variable {n p r : Type*} [Fintype n] [DecidableEq n] [Fintype p] [Fintype r]
 /-- Closed-loop error transition matrix $A_d (I_n - U F C) \in \mathbb{R}^{n \times n}$ of the
 low-rank Kalman filter for basis $U \in \mathbb{R}^{n \times r}$ and gain
 $F \in \mathbb{R}^{r \times p}$. -/
+@[expose]
 def lowRankClosedLoop (Ad : Matrix n n ℝ) (C : Matrix p n ℝ) (U : Matrix n r ℝ)
     (F : Matrix r p ℝ) : Matrix n n ℝ :=
   Ad * (1 - U * F * C)
@@ -103,16 +109,6 @@ theorem lowRankClosedLoop_apply (Ad : Matrix n n ℝ) (C : Matrix p n ℝ) (U : 
     lowRankClosedLoop Ad C U F i j = (Ad * ((1 : Matrix n n ℝ) - U * F * C)) i j := rfl
 
 end ClosedLoopDefs
-
-end Papers.arxiv_2407_05675
-
-end
-
-public section
-
-namespace Papers.arxiv_2407_05675
-
-open Filter Matrix Polynomial Set Topology
 
 section EigenvalueDecomposition
 
@@ -747,6 +743,62 @@ private lemma re_star_dotProduct_map_mulVec_le_frobenius {n : Type*} [Fintype n]
           refine congrArg (‖M‖ * ·) (Finset.sum_congr rfl fun i _ ↦ ?_)
           rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply, sq, sq]
 
+private lemma exists_conjTranspose_eigenvector {n : Type*} [Fintype n]
+    {Acl : Matrix n n ℝ} {z : ℂ} {v : n → ℂ} (hv : v ≠ 0)
+    (heig : Acl.map (algebraMap ℝ ℂ) *ᵥ v = z • v) :
+    ∃ w : n → ℂ, w ≠ 0 ∧ (Acl.map (algebraMap ℝ ℂ))ᴴ *ᵥ w = star z • w := by
+  classical
+  let Aclℂ : Matrix n n ℂ := Acl.map (algebraMap ℝ ℂ)
+  have hdet_z : (Matrix.scalar n z - Aclℂ).det = 0 := by
+    rw [← Matrix.exists_mulVec_eq_zero_iff]
+    refine ⟨v, hv, ?_⟩
+    have hmul : Matrix.scalar n z *ᵥ v = z • v := by
+      rw [Matrix.scalar_apply]; ext i; rw [Matrix.mulVec_diagonal]; rfl
+    rw [Matrix.sub_mulVec, hmul, heig, sub_self]
+  have hdet_star : (Matrix.scalar n (star z) - Aclℂᴴ).det = 0 := by
+    have hconj : Matrix.scalar n (star z) - Aclℂᴴ = (Matrix.scalar n z - Aclℂ)ᴴ := by
+      ext i j
+      by_cases hij : i = j
+      · subst hij; simp [Matrix.scalar_apply, Aclℂ]
+      · simp [Matrix.scalar_apply, hij, Ne.symm hij, Aclℂ]
+    rw [hconj, Matrix.det_conjTranspose, hdet_z, star_zero]
+  rw [← Matrix.exists_mulVec_eq_zero_iff] at hdet_star
+  obtain ⟨w, hw_ne, hw0⟩ := hdet_star
+  refine ⟨w, hw_ne, ?_⟩
+  have hmul : Matrix.scalar n (star z) *ᵥ w = star z • w := by
+    rw [Matrix.scalar_apply]; ext i; rw [Matrix.mulVec_diagonal]; rfl
+  rw [Matrix.sub_mulVec, hmul, sub_eq_zero] at hw0
+  exact hw0.symm
+
+private lemma re_star_dotProduct_conj_pow_eq {n : Type*} [Fintype n] [DecidableEq n]
+    {Acl : Matrix n n ℝ} {z : ℂ} {w : n → ℂ}
+    (hw_eig : (Acl.map (algebraMap ℝ ℂ))ᴴ *ᵥ w = star z • w) (j : ℕ) (M₀ : Matrix n n ℝ) :
+    (star w ⬝ᵥ ((Acl ^ j * M₀ * (Aclᵀ) ^ j).map (algebraMap ℝ ℂ) *ᵥ w)).re =
+      ((‖z‖ ^ 2) ^ j) * (star w ⬝ᵥ (M₀.map (algebraMap ℝ ℂ) *ᵥ w)).re := by
+  let φ : Matrix n n ℝ →+* Matrix n n ℂ := (algebraMap ℝ ℂ).mapMatrix
+  let Aclℂ : Matrix n n ℂ := φ Acl
+  have hw_eig' : Aclℂᴴ *ᵥ w = star z • w := hw_eig
+  have hAclT_map : φ (Aclᵀ) = Aclℂᴴ := by
+    ext i j; simp [φ, Aclℂ, Matrix.conjTranspose_apply]
+  have hpow_w : ∀ k : ℕ, (Aclℂᴴ) ^ k *ᵥ w = (star z) ^ k • w := fun k ↦ by
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      rw [pow_succ', ← Matrix.mulVec_mulVec, ih, Matrix.mulVec_smul, hw_eig', smul_smul, ← pow_succ]
+  change (star w ⬝ᵥ (φ (Acl ^ j * M₀ * (Aclᵀ) ^ j) *ᵥ w)).re = _
+  rw [map_mul, map_mul, map_pow, map_pow, hAclT_map, ← Matrix.mulVec_mulVec,
+    ← Matrix.mulVec_mulVec, hpow_w j]
+  have hstar_mul :
+      star w ⬝ᵥ (Aclℂ ^ j *ᵥ (φ M₀ *ᵥ ((star z) ^ j • w))) =
+        star ((Aclℂᴴ) ^ j *ᵥ w) ⬝ᵥ (φ M₀ *ᵥ ((star z) ^ j • w)) := by
+    rw [Matrix.dotProduct_mulVec, ← Matrix.conjTranspose_conjTranspose (Aclℂ ^ j),
+      ← Matrix.star_mulVec, Matrix.conjTranspose_pow, Matrix.dotProduct_mulVec]
+  rw [hstar_mul, hpow_w j, Matrix.mulVec_smul, dotProduct_smul, star_smul, smul_dotProduct,
+    star_pow, star_star, smul_eq_mul, smul_eq_mul, ← mul_assoc, ← mul_pow,
+    RCLike.star_def, ← Complex.normSq_eq_conj_mul_self, ← Complex.ofReal_pow,
+    Complex.re_ofReal_mul, Complex.normSq_eq_norm_sq]
+  rfl
+
 /-- **Error-covariance boundedness equivalence (Section 3.1/3.2)**: for a stationary basis $\bar{U}$
 and gain $F$ with effective innovation-and-process noise covariance
 $Q_{\mathrm{eff}} = G_d G_d^\top + (A_d \bar{U} F) M (A_d \bar{U} F)^\top \succ 0$ and
@@ -792,59 +844,17 @@ theorem bddAbove_lowRankErrorCovStep_iterate_iff_isSchurStable {n p m r : Type*}
     by_contra hge
     rw [not_lt] at hge
     let φ : Matrix n n ℝ →+* Matrix n n ℂ := (algebraMap ℝ ℂ).mapMatrix
-    let Aclℂ : Matrix n n ℂ := φ Acl
     let Qℂ : Matrix n n ℂ := φ Qeff
     let P₀ℂ : Matrix n n ℂ := φ P₀
-    obtain ⟨w, hw_ne, hw_eig⟩ : ∃ w : n → ℂ, w ≠ 0 ∧ Aclℂᴴ *ᵥ w = star z • w := by
-      have hdet_z : (Matrix.scalar n z - Aclℂ).det = 0 := by
-        rw [← Matrix.exists_mulVec_eq_zero_iff]
-        refine ⟨v, hv, ?_⟩
-        have hmul : Matrix.scalar n z *ᵥ v = z • v := by
-          rw [Matrix.scalar_apply]; ext i; rw [Matrix.mulVec_diagonal]; rfl
-        have heig' : Aclℂ *ᵥ v = z • v := heig
-        rw [Matrix.sub_mulVec, hmul, heig', sub_self]
-      have hdet_star : (Matrix.scalar n (star z) - Aclℂᴴ).det = 0 := by
-        have hconj :
-            Matrix.scalar n (star z) - Aclℂᴴ = (Matrix.scalar n z - Aclℂ)ᴴ := by
-          ext i j
-          by_cases hij : i = j
-          · subst hij; simp [Matrix.scalar_apply, Aclℂ]
-          · simp [Matrix.scalar_apply, hij, Ne.symm hij, Aclℂ]
-        rw [hconj, Matrix.det_conjTranspose, hdet_z, star_zero]
-      rw [← Matrix.exists_mulVec_eq_zero_iff] at hdet_star
-      obtain ⟨w, hw_ne, hw0⟩ := hdet_star
-      refine ⟨w, hw_ne, ?_⟩
-      have hmul : Matrix.scalar n (star z) *ᵥ w = star z • w := by
-        rw [Matrix.scalar_apply]; ext i; rw [Matrix.mulVec_diagonal]; rfl
-      rw [Matrix.sub_mulVec, hmul, sub_eq_zero] at hw0
-      exact hw0.symm
-    have hAclT_map : φ (Aclᵀ) = Aclℂᴴ := by
-      ext i j
-      simp [φ, Aclℂ, Matrix.conjTranspose_apply]
-    have hpow_w : ∀ j : ℕ, (Aclℂᴴ) ^ j *ᵥ w = (star z) ^ j • w := fun j ↦ by
-      induction j with
-      | zero => simp
-      | succ j ih =>
-        rw [pow_succ', ← Matrix.mulVec_mulVec, ih, Matrix.mulVec_smul, hw_eig, smul_smul,
-          ← pow_succ]
+    obtain ⟨w, hw_ne, hw_eig⟩ := exists_conjTranspose_eigenvector hv heig
     have hQ_pos : 0 < (star w ⬝ᵥ (Qℂ *ᵥ w)).re :=
       re_star_dotProduct_map_mulVec_pos hQeff hw_ne
     have hP₀_nonneg : 0 ≤ (star w ⬝ᵥ (P₀ℂ *ᵥ w)).re :=
       re_star_dotProduct_map_mulVec_nonneg hP₀ w
     have hquad_step : ∀ (j : ℕ) (M₀ : Matrix n n ℝ),
         (star w ⬝ᵥ (φ (Acl ^ j * M₀ * (Aclᵀ) ^ j) *ᵥ w)).re =
-          ((‖z‖ ^ 2) ^ j) * (star w ⬝ᵥ (φ M₀ *ᵥ w)).re := fun j M₀ ↦ by
-      rw [map_mul, map_mul, map_pow, map_pow, hAclT_map, ← Matrix.mulVec_mulVec,
-        ← Matrix.mulVec_mulVec, hpow_w j]
-      have hstar_mul :
-          star w ⬝ᵥ (Aclℂ ^ j *ᵥ (φ M₀ *ᵥ ((star z) ^ j • w))) =
-            star ((Aclℂᴴ) ^ j *ᵥ w) ⬝ᵥ (φ M₀ *ᵥ ((star z) ^ j • w)) := by
-        rw [Matrix.dotProduct_mulVec, ← Matrix.conjTranspose_conjTranspose (Aclℂ ^ j),
-          ← Matrix.star_mulVec, Matrix.conjTranspose_pow, Matrix.dotProduct_mulVec]
-      rw [hstar_mul, hpow_w j, Matrix.mulVec_smul, dotProduct_smul, star_smul, smul_dotProduct,
-        star_pow, star_star, smul_eq_mul, smul_eq_mul, ← mul_assoc, ← mul_pow,
-        RCLike.star_def, ← Complex.normSq_eq_conj_mul_self, ← Complex.ofReal_pow,
-        Complex.re_ofReal_mul, Complex.normSq_eq_norm_sq]
+          ((‖z‖ ^ 2) ^ j) * (star w ⬝ᵥ (φ M₀ *ᵥ w)).re :=
+      fun j M₀ ↦ re_star_dotProduct_conj_pow_eq hw_eig j M₀
     have hquad_V : ∀ k : ℕ,
         (k : ℝ) * (star w ⬝ᵥ (Qℂ *ᵥ w)).re ≤ (star w ⬝ᵥ (φ (V k) *ᵥ w)).re := fun k ↦ by
       rw [hV_closed k, map_add, Matrix.add_mulVec, dotProduct_add, Complex.add_re, hquad_step k P₀,
@@ -932,6 +942,365 @@ theorem bddAbove_lowRankErrorCovStep_iterate_iff_isSchurStable {n p m r : Type*}
             linarith
         _ = C₀ ^ 2 * ‖Qeff‖ / (1 - η ^ 2) := by ring
     exact (norm_add_le _ _).trans (add_le_add h1 h2)
+
+private lemma tendsto_matrix_mul_stab {a b c : Type*} [Fintype b] {α : Type*} {l : Filter α}
+    {f : α → Matrix a b ℝ} {g : α → Matrix b c ℝ} {M : Matrix a b ℝ} {N : Matrix b c ℝ}
+    (hf : Tendsto f l (𝓝 M)) (hg : Tendsto g l (𝓝 N)) :
+    Tendsto (fun x ↦ f x * g x) l (𝓝 (M * N)) :=
+  (continuous_fst.matrix_mul continuous_snd).continuousAt.tendsto.comp (hf.prodMk_nhds hg)
+
+private lemma tendsto_matrix_transpose_stab {a b : Type*} {α : Type*} {l : Filter α}
+    {f : α → Matrix a b ℝ} {M : Matrix a b ℝ} (hf : Tendsto f l (𝓝 M)) :
+    Tendsto (fun x ↦ (f x)ᵀ) l (𝓝 Mᵀ) :=
+  tendsto_pi_nhds.mpr fun i ↦ tendsto_pi_nhds.mpr fun j ↦
+    tendsto_pi_nhds.mp (tendsto_pi_nhds.mp hf j) i
+
+private def tvProd {n : Type*} [Fintype n] [DecidableEq n]
+    (A : ℕ → Matrix n n ℝ) (k : ℕ) : ℕ → Matrix n n ℝ
+  | 0 => 1
+  | m + 1 => A (k + m) * tvProd A k m
+
+private lemma tendsto_tvProd {n : Type*} [Fintype n] [DecidableEq n]
+    {A : ℕ → Matrix n n ℝ} {Ahat : Matrix n n ℝ} (hA : Tendsto A atTop (𝓝 Ahat)) (m : ℕ) :
+    Tendsto (fun k ↦ tvProd A k m) atTop (𝓝 (Ahat ^ m)) := by
+  induction m with
+  | zero => simp [tvProd]
+  | succ m ih =>
+    rw [pow_succ']
+    exact tendsto_matrix_mul_stab (hA.comp (tendsto_add_atTop_nat m)) ih
+
+private lemma tv_cov_expansion {n : Type*} [Fintype n] [DecidableEq n]
+    {A Q V : ℕ → Matrix n n ℝ} (hV : ∀ k : ℕ, V (k + 1) = A k * V k * (A k)ᵀ + Q k)
+    (k m : ℕ) :
+    V (k + m) = tvProd A k m * V k * (tvProd A k m)ᵀ +
+      ∑ j ∈ Finset.range m,
+        tvProd A (k + j + 1) (m - 1 - j) * Q (k + j) *
+          (tvProd A (k + j + 1) (m - 1 - j))ᵀ := by
+  induction m with
+  | zero => simp [tvProd]
+  | succ m ih =>
+    rw [← add_assoc, hV (k + m), ih]
+    have hfirst :
+        A (k + m) * (tvProd A k m * V k * (tvProd A k m)ᵀ) * (A (k + m))ᵀ =
+          tvProd A k (m + 1) * V k * (tvProd A k (m + 1))ᵀ := by
+      simp only [tvProd, Matrix.transpose_mul, Matrix.mul_assoc]
+    have hsum :
+        A (k + m) *
+            (∑ j ∈ Finset.range m,
+              tvProd A (k + j + 1) (m - 1 - j) * Q (k + j) *
+                (tvProd A (k + j + 1) (m - 1 - j))ᵀ) *
+            (A (k + m))ᵀ + Q (k + m) =
+          ∑ j ∈ Finset.range (m + 1),
+            tvProd A (k + j + 1) (m + 1 - 1 - j) * Q (k + j) *
+              (tvProd A (k + j + 1) (m + 1 - 1 - j))ᵀ := by
+      rw [Matrix.mul_sum, Matrix.sum_mul, Finset.sum_range_succ]
+      congr 1
+      · refine Finset.sum_congr rfl fun j hj ↦ ?_
+        have hjm : j < m := Finset.mem_range.mp hj
+        have hsub : m + 1 - 1 - j = (m - 1 - j) + 1 := by omega
+        have hidx : (k + j + 1) + (m - 1 - j) = k + m := by omega
+        rw [hsub, tvProd, hidx]
+        simp only [Matrix.transpose_mul, Matrix.mul_assoc]
+      · simp [tvProd]
+    rw [Matrix.mul_add, Matrix.add_mul, hfirst, add_assoc, hsum]
+
+private lemma tendsto_sum_finset {ι M : Type*} [AddCommMonoid M] [TopologicalSpace M]
+    [ContinuousAdd M] (s : Finset ι) {f : ℕ → ι → M} {L : ι → M}
+    (hf : ∀ i ∈ s, Tendsto (fun k ↦ f k i) atTop (𝓝 (L i))) :
+    Tendsto (fun k ↦ ∑ i ∈ s, f k i) atTop (𝓝 (∑ i ∈ s, L i)) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simpa using tendsto_const_nhds
+  | insert a s ha ih =>
+    simp only [Finset.sum_insert ha]
+    exact (hf a (Finset.mem_insert_self a s)).add
+      (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
+
+open scoped Matrix.Norms.Frobenius in
+private lemma exists_nat_frobenius_norm_sub_lt {a b : Type*} [Fintype a] [Fintype b]
+    {f : ℕ → Matrix a b ℝ} {M : Matrix a b ℝ} (hf : Tendsto f atTop (𝓝 M))
+    {η : ℝ} (hη : 0 < η) :
+    ∃ K : ℕ, ∀ k ≥ K, ‖f k - M‖ < η := by
+  have h1 : ∀ i j, Tendsto (fun k ↦ (f k i j - M i j) ^ 2) atTop (𝓝 0) := fun i j ↦ by
+    have hij :=
+      ((tendsto_pi_nhds.mp (tendsto_pi_nhds.mp hf i) j).sub (tendsto_const_nhds (x := M i j))).pow
+        2
+    simpa using hij
+  have hsq : Tendsto (fun k ↦ ∑ i : a, ∑ j : b, (f k i j - M i j) ^ 2) atTop (𝓝 0) := by
+    simpa using tendsto_sum_finset Finset.univ fun i _ ↦
+      tendsto_sum_finset Finset.univ fun j _ ↦ h1 i j
+  have hnorm : Tendsto (fun k ↦ ‖f k - M‖) atTop (𝓝 0) := by
+    have heq : (fun k ↦ ‖f k - M‖) =
+        fun k ↦ Real.sqrt (∑ i : a, ∑ j : b, (f k i j - M i j) ^ 2) := by
+      ext k; rw [Matrix.frobenius_norm_def, Real.sqrt_eq_rpow]; simp [Real.norm_eq_abs, sq_abs]
+    rw [heq]; simpa [Function.comp_def] using Real.continuous_sqrt.continuousAt.tendsto.comp hsq
+  obtain ⟨K, hK⟩ := Metric.tendsto_atTop.mp hnorm η hη
+  exact ⟨K, fun k hk ↦ by simpa [Real.dist_eq, abs_of_nonneg (norm_nonneg _)] using hK k hk⟩
+
+open scoped Matrix.Norms.Frobenius in
+private lemma exists_frobenius_norm_bdd_of_tendsto {a b : Type*} [Fintype a] [Fintype b]
+    {f : ℕ → Matrix a b ℝ} {M : Matrix a b ℝ} (hf : Tendsto f atTop (𝓝 M)) :
+    ∃ B : ℝ, 1 ≤ B ∧ ∀ k : ℕ, ‖f k‖ ≤ B := by
+  obtain ⟨K, hK⟩ := exists_nat_frobenius_norm_sub_lt hf one_pos
+  refine ⟨max (1 + ‖M‖)
+    ((Finset.range (K + 1)).sup' ⟨0, Finset.mem_range.mpr (Nat.succ_pos _)⟩ fun j ↦ ‖f j‖),
+    (by linarith [norm_nonneg M] : (1 : ℝ) ≤ 1 + ‖M‖).trans (le_max_left _ _), fun k ↦ ?_⟩
+  by_cases hk : k ≤ K
+  · exact (Finset.le_sup' (fun j ↦ ‖f j‖) (Finset.mem_range.mpr (by omega))).trans
+      (le_max_right _ _)
+  · calc ‖f k‖ = ‖(f k - M) + M‖ := by simp
+      _ ≤ ‖f k - M‖ + ‖M‖ := norm_add_le _ _
+      _ ≤ 1 + ‖M‖ := by linarith [hK k (Nat.le_of_not_ge hk)]
+      _ ≤ _ := le_max_left _ _
+
+/-- **Time-varying error-covariance boundedness equivalence (Section 3.1/3.2)**:
+for a constant principal equilibrium $\bar{U}$, under reachability and observability of
+$(A_{\bar{U}}, G_{\bar{U}}, C_{\bar{U}})$, $M \succ 0$, $R_0 \succeq 0$, $P_0 \succeq 0$, and
+steady-state effective noise covariance
+$Q_{\mathrm{eff}} = G_d G_d^\top + (A_d \bar{U} \tilde{F}_{\bar{U}}) M
+(A_d \bar{U} \tilde{F}_{\bar{U}})^\top \succ 0$, the actual low-rank error-covariance sequence
+$\tilde{V}_{k|k-1}$ (`lowRankErrorCov`) with time-varying gains
+$\tilde{F}_k \to \tilde{F}_{\bar{U}}$ is uniformly bounded in Frobenius norm if and only if the
+steady-state closed-loop matrix $A_d (I_n - \bar{U} \tilde{F}_{\bar{U}} C)$ is Schur stable. -/
+theorem bddAbove_lowRankErrorCov_const_iff_isSchurStable {n p m r : Type*}
+    [Fintype n] [DecidableEq n] [Fintype p] [DecidableEq p]
+    [Fintype m] [Fintype r] [DecidableEq r]
+    {Ad : Matrix n n ℝ} {Gd : Matrix n m ℝ} {C : Matrix p n ℝ} {M : Matrix p p ℝ}
+    {Ubar : Matrix n r ℝ} {R₀ : Matrix r r ℝ} {P₀ : Matrix n n ℝ}
+    (hReach : Matrix.IsControllable (reducedStateMat Ad Ubar) (reducedNoiseMat Gd Ubar))
+    (hObs : Matrix.IsObservable (reducedStateMat Ad Ubar) (reducedObsMat C Ubar))
+    (hM : M.PosDef) (hR₀ : R₀.PosSemidef) (hP₀ : P₀.PosSemidef)
+    (hQeff : (Gd * Gdᵀ + (Ad * Ubar * lowRankSteadyStateGain Ad Gd C M Ubar) * M *
+      (Ad * Ubar * lowRankSteadyStateGain Ad Gd C M Ubar)ᵀ).PosDef) :
+    (let V := lowRankErrorCov Ad Gd C M (fun _ ↦ Ubar) R₀ P₀
+      open scoped Matrix.Norms.Frobenius in
+      BddAbove (Set.range fun k : ℕ ↦ ‖V k‖)) ↔
+      (lowRankClosedLoop Ad C Ubar (lowRankSteadyStateGain Ad Gd C M Ubar)).IsSchurStable := by
+  open scoped Matrix.Norms.Frobenius in
+  let V : ℕ → Matrix n n ℝ := lowRankErrorCov Ad Gd C M (fun _ ↦ Ubar) R₀ P₀
+  let F : ℕ → Matrix r p ℝ := fun k ↦ lowRankGainSeq Ad Gd C M (fun _ ↦ Ubar) R₀ k
+  let Fhat : Matrix r p ℝ := lowRankSteadyStateGain Ad Gd C M Ubar
+  let Acl : ℕ → Matrix n n ℝ := fun k ↦ lowRankClosedLoop Ad C Ubar (F k)
+  let AclHat : Matrix n n ℝ := lowRankClosedLoop Ad C Ubar Fhat
+  let Q : ℕ → Matrix n n ℝ := fun k ↦ Gd * Gdᵀ + (Ad * Ubar * F k) * M * (Ad * Ubar * F k)ᵀ
+  let Qhat : Matrix n n ℝ := Gd * Gdᵀ + (Ad * Ubar * Fhat) * M * (Ad * Ubar * Fhat)ᵀ
+  have hF_lim : Tendsto F atTop (𝓝 Fhat) := by
+    have h1 := tendsto_kalmanGainSeq_kalmanSteadyStateGain hReach hObs hM hR₀
+    simpa only [F, Fhat, lowRankGainSeq_const_eq_kalmanGainSeq,
+      lowRankSteadyStateGain_def, lowRankSteadyStateCov_def, lowRankKalmanGain_def,
+      kalmanSteadyStateGain_def, reducedNoiseMat_mul_transpose] using h1
+  have hAcl_lim : Tendsto Acl atTop (𝓝 AclHat) := by
+    have hmul : Tendsto (fun k ↦ Ubar * F k * C) atTop (𝓝 (Ubar * Fhat * C)) :=
+      tendsto_matrix_mul_stab
+        (tendsto_matrix_mul_stab (tendsto_const_nhds (x := Ubar)) hF_lim)
+        (tendsto_const_nhds (x := C))
+    exact tendsto_matrix_mul_stab (tendsto_const_nhds (x := Ad))
+      ((tendsto_const_nhds (x := (1 : Matrix n n ℝ))).sub hmul)
+  have hQ_lim : Tendsto Q atTop (𝓝 Qhat) := by
+    have hL : Tendsto (fun k ↦ Ad * Ubar * F k) atTop (𝓝 (Ad * Ubar * Fhat)) :=
+      tendsto_matrix_mul_stab (tendsto_const_nhds (x := Ad * Ubar)) hF_lim
+    have hterm : Tendsto (fun k ↦ (Ad * Ubar * F k) * M * (Ad * Ubar * F k)ᵀ) atTop
+        (𝓝 ((Ad * Ubar * Fhat) * M * (Ad * Ubar * Fhat)ᵀ)) :=
+      tendsto_matrix_mul_stab (tendsto_matrix_mul_stab hL (tendsto_const_nhds (x := M)))
+        (tendsto_matrix_transpose_stab hL)
+    exact (tendsto_const_nhds (x := Gd * Gdᵀ)).add hterm
+  have hV_step : ∀ k : ℕ, V (k + 1) = Acl k * V k * (Acl k)ᵀ + Q k := fun k ↦ by
+    dsimp only [V, Acl, Q, F]
+    rw [lowRankErrorCov_succ, lowRankErrorCovStep_def, lowRankClosedLoop_def, add_assoc]
+  constructor
+  · rintro ⟨B, hB⟩
+    rw [Matrix.isSchurStable_iff_forall_eigenvalue_norm_lt_one]
+    intro z v hv heig
+    by_contra hge
+    rw [not_lt] at hge
+    let φ : Matrix n n ℝ →+* Matrix n n ℂ := (algebraMap ℝ ℂ).mapMatrix
+    let Qℂ : Matrix n n ℂ := φ Qhat
+    obtain ⟨w, hw_ne, hw_eig⟩ := exists_conjTranspose_eigenvector hv heig
+    have hQ_pos : 0 < (star w ⬝ᵥ (Qℂ *ᵥ w)).re :=
+      re_star_dotProduct_map_mulVec_pos hQeff hw_ne
+    have hquad_step : ∀ j : ℕ,
+        (star w ⬝ᵥ (φ (AclHat ^ j * Qhat * (AclHatᵀ) ^ j) *ᵥ w)).re =
+          ((‖z‖ ^ 2) ^ j) * (star w ⬝ᵥ (Qℂ *ᵥ w)).re :=
+      fun j ↦ re_star_dotProduct_conj_pow_eq hw_eig j Qhat
+    obtain ⟨m, hm⟩ :=
+      exists_nat_gt ((max B 0 * ∑ i : n, ‖w i‖ ^ 2) / (star w ⬝ᵥ (Qℂ *ᵥ w)).re)
+    let S_m : ℕ → Matrix n n ℝ := fun k ↦
+      ∑ j ∈ Finset.range m,
+        tvProd Acl (k + j + 1) (m - 1 - j) * Q (k + j) *
+          (tvProd Acl (k + j + 1) (m - 1 - j))ᵀ
+    let L_m : Matrix n n ℝ :=
+      ∑ j ∈ Finset.range m, AclHat ^ (m - 1 - j) * Qhat * (AclHatᵀ) ^ (m - 1 - j)
+    have hS_lim : Tendsto S_m atTop (𝓝 L_m) := by
+      refine tendsto_sum_finset _ fun j _ ↦ ?_
+      have hP : Tendsto (fun k ↦ tvProd Acl (k + j + 1) (m - 1 - j)) atTop
+          (𝓝 (AclHat ^ (m - 1 - j))) :=
+        (tendsto_tvProd hAcl_lim (m - 1 - j)).comp (tendsto_add_atTop_nat (j + 1))
+      have hQ_j : Tendsto (fun k ↦ Q (k + j)) atTop (𝓝 Qhat) :=
+        hQ_lim.comp (tendsto_add_atTop_nat j)
+      simpa only [← Matrix.transpose_pow] using
+        tendsto_matrix_mul_stab (tendsto_matrix_mul_stab hP hQ_j)
+          (tendsto_matrix_transpose_stab hP)
+    have hquad_S_le : ∀ k : ℕ,
+        (star w ⬝ᵥ (φ (S_m k) *ᵥ w)).re ≤ max B 0 * ∑ i : n, ‖w i‖ ^ 2 := fun k ↦ by
+      have hVk_psd : (V k).PosSemidef :=
+        posSemidef_lowRankErrorCov Ad Gd C (fun _ ↦ Ubar) R₀ hP₀ hM.posSemidef k
+      have hrem_nn : 0 ≤ (star w ⬝ᵥ (φ (tvProd Acl k m * V k * (tvProd Acl k m)ᵀ) *ᵥ w)).re :=
+        re_star_dotProduct_map_mulVec_nonneg (hVk_psd.mul_mul_conjTranspose_same _) w
+      have hVkm_eq := tv_cov_expansion hV_step k m
+      have hquad_Vkm :
+          (star w ⬝ᵥ (φ (S_m k) *ᵥ w)).re ≤ (star w ⬝ᵥ (φ (V (k + m)) *ᵥ w)).re := by
+        rw [hVkm_eq, map_add, Matrix.add_mulVec, dotProduct_add, Complex.add_re]
+        linarith
+      have hVkm_bd : ‖V (k + m)‖ ≤ max B 0 := le_trans (hB ⟨k + m, rfl⟩) (le_max_left _ _)
+      have hquad_le := re_star_dotProduct_map_mulVec_le_frobenius (V (k + m)) w
+      have hsum_nn : 0 ≤ ∑ i : n, ‖w i‖ ^ 2 := Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+      exact hquad_Vkm.trans (hquad_le.trans (mul_le_mul_of_nonneg_right hVkm_bd hsum_nn))
+    have hquad_L_lim :
+        Tendsto (fun k ↦ (star w ⬝ᵥ (φ (S_m k) *ᵥ w)).re) atTop
+          (𝓝 ((star w ⬝ᵥ (φ L_m *ᵥ w)).re)) := by
+      have hre : ∀ M₀ : Matrix n n ℝ, (star w ⬝ᵥ (φ M₀ *ᵥ w)).re =
+          ∑ i : n, ∑ j : n, (star (w i) * ((M₀ i j : ℂ) * w j)).re := fun M₀ ↦ by
+        simp [dotProduct, Matrix.mulVec, φ, Finset.mul_sum, Complex.re_sum]
+      simp only [hre]
+      refine tendsto_sum_finset Finset.univ fun i _ ↦ tendsto_sum_finset Finset.univ fun j _ ↦ ?_
+      have hij := tendsto_pi_nhds.mp (tendsto_pi_nhds.mp hS_lim i) j
+      exact Complex.continuous_re.continuousAt.tendsto.comp
+        (tendsto_const_nhds.mul ((Complex.continuous_ofReal.continuousAt.tendsto.comp hij).mul
+          tendsto_const_nhds))
+    have hquad_L_le : (star w ⬝ᵥ (φ L_m *ᵥ w)).re ≤ max B 0 * ∑ i : n, ‖w i‖ ^ 2 :=
+      le_of_tendsto hquad_L_lim (Eventually.of_forall hquad_S_le)
+    have hquad_L_ge : (m : ℝ) * (star w ⬝ᵥ (Qℂ *ᵥ w)).re ≤ (star w ⬝ᵥ (φ L_m *ᵥ w)).re := by
+      dsimp only [L_m]
+      rw [map_sum, Matrix.sum_mulVec, dotProduct_sum, Complex.re_sum]
+      calc (m : ℝ) * (star w ⬝ᵥ (Qℂ *ᵥ w)).re
+          = ∑ _j ∈ Finset.range m, (star w ⬝ᵥ (Qℂ *ᵥ w)).re := by simp [nsmul_eq_mul]
+        _ ≤ ∑ j ∈ Finset.range m,
+              (star w ⬝ᵥ (φ (AclHat ^ (m - 1 - j) * Qhat * (AclHatᵀ) ^ (m - 1 - j)) *ᵥ w)).re := by
+            refine Finset.sum_le_sum fun j _ ↦ ?_
+            rw [hquad_step (m - 1 - j)]
+            have hpow_ge : (1 : ℝ) ≤ (‖z‖ ^ 2) ^ (m - 1 - j) := one_le_pow₀ (one_le_pow₀ hge)
+            nlinarith
+    have hm_mul : max B 0 * ∑ i : n, ‖w i‖ ^ 2 < (m : ℝ) * (star w ⬝ᵥ (Qℂ *ᵥ w)).re :=
+      (div_lt_iff₀ hQ_pos).mp hm
+    linarith
+  · intro hschur
+    obtain ⟨C₀, hC₀, η, hη, hpow⟩ := hschur.exists_frobenius_pow_bound
+    have hpow0 : Tendsto (fun m : ℕ ↦ C₀ * η ^ m) atTop (𝓝 0) := by
+      simpa using (tendsto_const_nhds (x := C₀)).mul
+        (tendsto_pow_atTop_nhds_zero_of_lt_one hη.1.le hη.2)
+    obtain ⟨N₀, hN₀⟩ := Metric.tendsto_atTop.mp hpow0 (1 / 4) (by norm_num)
+    let N : ℕ := max N₀ 1
+    have hAclHat_N : ‖AclHat ^ N‖ ≤ 1 / 4 := by
+      have h1 := hpow N
+      have h2 := hN₀ N (le_max_left _ _)
+      rw [Real.dist_eq, sub_zero, abs_of_nonneg (mul_nonneg hC₀.le (pow_nonneg hη.1.le N))] at h2
+      linarith
+    obtain ⟨K₀, hK₀⟩ := exists_nat_frobenius_norm_sub_lt (tendsto_tvProd hAcl_lim N)
+      (by norm_num : (0 : ℝ) < 1 / 4)
+    have hPhi_bd : ∀ k ≥ K₀, ‖tvProd Acl k N‖ ≤ 1 / 2 := fun k hk ↦ by
+      calc ‖tvProd Acl k N‖ = ‖(tvProd Acl k N - AclHat ^ N) + AclHat ^ N‖ := by simp
+        _ ≤ ‖tvProd Acl k N - AclHat ^ N‖ + ‖AclHat ^ N‖ := norm_add_le _ _
+        _ ≤ 1 / 4 + 1 / 4 := add_le_add (hK₀ k hk).le hAclHat_N
+        _ = 1 / 2 := by norm_num
+    obtain ⟨M_A, hMA_ge, hMA⟩ := exists_frobenius_norm_bdd_of_tendsto hAcl_lim
+    obtain ⟨M_Q, hMQ_ge, hMQ⟩ := exists_frobenius_norm_bdd_of_tendsto hQ_lim
+    have htri : ∀ X Y : Matrix n n ℝ, ‖X * Y * Xᵀ‖ ≤ ‖X‖ ^ 2 * ‖Y‖ := fun X Y ↦ by
+      calc ‖X * Y * Xᵀ‖ ≤ ‖X * Y‖ * ‖Xᵀ‖ := Matrix.frobenius_norm_mul _ _
+        _ ≤ (‖X‖ * ‖Y‖) * ‖Xᵀ‖ :=
+            mul_le_mul_of_nonneg_right (Matrix.frobenius_norm_mul _ _) (norm_nonneg _)
+        _ = ‖X‖ ^ 2 * ‖Y‖ := by rw [Matrix.frobenius_norm_transpose]; ring
+    let M_1 : ℝ := max ‖(1 : Matrix n n ℝ)‖ 1
+    have hM1_nn : 0 ≤ M_1 := (zero_le_one : (0 : ℝ) ≤ 1).trans (le_max_right _ _)
+    have htv_bd : ∀ k m : ℕ, m ≤ N → ‖tvProd Acl k m‖ ≤ M_1 * M_A ^ N := fun k m hm ↦ by
+      have hpow_le : ∀ k m : ℕ, ‖tvProd Acl k m‖ ≤ M_1 * M_A ^ m := fun k m ↦ by
+        induction m with
+        | zero => simp only [tvProd, pow_zero, mul_one]; exact le_max_left _ _
+        | succ m ih =>
+          rw [tvProd]
+          calc ‖Acl (k + m) * tvProd Acl k m‖
+              ≤ ‖Acl (k + m)‖ * ‖tvProd Acl k m‖ := Matrix.frobenius_norm_mul _ _
+            _ ≤ M_A * (M_1 * M_A ^ m) :=
+                mul_le_mul (hMA (k + m)) ih (norm_nonneg _) (by linarith)
+            _ = M_1 * M_A ^ (m + 1) := by rw [pow_succ]; ring
+      exact (hpow_le k m).trans (mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hMA_ge hm) hM1_nn)
+    let C_step : ℝ := (N : ℝ) * (M_1 * M_A ^ N) ^ 2 * M_Q
+    let B₀ : ℝ := max (4 / 3 * C_step)
+      ((Finset.range (K₀ + N)).sup' ⟨0, Finset.mem_range.mpr (by omega)⟩ fun j ↦ ‖V j‖)
+    have hV_bd : ∀ k : ℕ, ‖V k‖ ≤ B₀ := fun k ↦ by
+      induction k using Nat.strong_induction_on with
+      | ind k ih =>
+        by_cases hk : k < K₀ + N
+        · exact (Finset.le_sup' (fun j ↦ ‖V j‖) (Finset.mem_range.mpr hk)).trans
+            (le_max_right _ _)
+        · let k₀ : ℕ := k - N
+          have hk₀_eq : k = k₀ + N := by omega
+          have hk₀_lt : k₀ < k := by omega
+          rw [hk₀_eq, tv_cov_expansion hV_step k₀ N]
+          have h1 : ‖tvProd Acl k₀ N * V k₀ * (tvProd Acl k₀ N)ᵀ‖ ≤ (1 / 4) * ‖V k₀‖ :=
+            (htri _ _).trans ((mul_le_mul_of_nonneg_right
+              (pow_le_pow_left₀ (norm_nonneg _) (hPhi_bd k₀ (by omega)) 2)
+              (norm_nonneg _)).trans_eq (by ring))
+          have h2 :
+              ‖∑ j ∈ Finset.range N,
+                tvProd Acl (k₀ + j + 1) (N - 1 - j) * Q (k₀ + j) *
+                  (tvProd Acl (k₀ + j + 1) (N - 1 - j))ᵀ‖ ≤ C_step := by
+            refine (norm_sum_le _ _).trans
+              ((Finset.sum_le_sum (g := fun _ ↦ (M_1 * M_A ^ N) ^ 2 * M_Q)
+                fun j _ ↦ ?_).trans_eq (by simp [C_step, mul_assoc]))
+            exact (htri _ _).trans (mul_le_mul
+              (pow_le_pow_left₀ (norm_nonneg _) (htv_bd (k₀ + j + 1) (N - 1 - j) (by omega)) 2)
+              (hMQ (k₀ + j)) (norm_nonneg _) (by positivity))
+          have hB₀_ge : 4 / 3 * C_step ≤ B₀ := le_max_left _ _
+          have hk₀_bd : ‖V k₀‖ ≤ B₀ := ih k₀ hk₀_lt
+          exact (norm_add_le _ _).trans (by linarith)
+    exact ⟨B₀, by rintro _ ⟨k, rfl⟩; exact hV_bd k⟩
+
+/-- **Rank criterion for error-covariance boundedness (`SICE24.tex:416`)**:
+for a sampled-data controllable continuous-time system $(A, G)$ with $h > 0$, $(C, A_d)$ observable,
+$\det H \ne 0$, principal equilibrium $\bar{U} \in \mathcal{U}(A, r)$, $R_0 \succeq 0$, and
+$P_0 \succeq 0$, the actual low-rank error-covariance sequence $\tilde{V}_{k|k-1}$
+(`lowRankErrorCov`) is uniformly bounded in Frobenius norm if and only if $r \ge r'$, where
+$r' = \mathrm{unstableEigenvalueCount}(A)$. -/
+theorem bddAbove_lowRankErrorCov_const_iff_rank_le {n p q r : Type*}
+    [Fintype n] [DecidableEq n] [Fintype p] [DecidableEq p]
+    [Fintype q] [Fintype r] [DecidableEq r]
+    {A : Matrix n n ℝ} {G : Matrix n q ℝ} {C : Matrix p n ℝ} {H : Matrix p p ℝ}
+    {Ubar : Matrix n r ℝ} {R₀ : Matrix r r ℝ} {P₀ : Matrix n n ℝ} {h : ℝ}
+    (hh : 0 < h) (hctrl : Matrix.IsControllable A G)
+    (hObs : Matrix.IsObservable (discretizedStateMat A h) C)
+    (hH : H.det ≠ 0) (hUbar : Ubar ∈ ojaPrincipalSet A)
+    (hR₀ : R₀.PosSemidef) (hP₀ : P₀.PosSemidef) :
+    (let Ad := discretizedStateMat A h
+      let Gd := discretizedNoiseMat A G h
+      let V := lowRankErrorCov Ad Gd C (obsNoiseCov H) (fun _ ↦ Ubar) R₀ P₀
+      open scoped Matrix.Norms.Frobenius in
+      BddAbove (Set.range fun k : ℕ ↦ ‖V k‖)) ↔
+      unstableEigenvalueCount A ≤ Fintype.card r := by
+  let Ad := discretizedStateMat A h
+  let Gd := discretizedNoiseMat A G h
+  let M := obsNoiseCov H
+  have hM : M.PosDef := posDef_obsNoiseCov_of_det_ne_zero hH
+  have hQ_pd : (Gd * Gdᵀ).PosDef := by
+    rw [mul_transpose_discretizedNoiseMat A G hh.le]
+    exact posDef_discretizedNoiseCov_of_isControllable hctrl hh
+  have hReach_red : Matrix.IsControllable (reducedStateMat Ad Ubar) (reducedNoiseMat Gd Ubar) :=
+    isControllable_reduced_of_posDef_noiseCov Ad hQ_pd
+      (Matrix.mem_stiefelMatrixSet_iff.mp hUbar.1.1)
+  have hObs_red : Matrix.IsObservable (reducedStateMat Ad Ubar) (reducedObsMat C Ubar) :=
+    isObservable_reduced_of_isObservable_discretized hObs hUbar.1
+  have hQeff : (Gd * Gdᵀ + (Ad * Ubar * lowRankSteadyStateGain Ad Gd C M Ubar) * M *
+      (Ad * Ubar * lowRankSteadyStateGain Ad Gd C M Ubar)ᵀ).PosDef := by
+    have hpsd := Matrix.PosSemidef.mul_mul_conjTranspose_same hM.posSemidef
+      (Ad * Ubar * lowRankSteadyStateGain Ad Gd C M Ubar)
+    rw [Matrix.conjTranspose_eq_transpose_of_trivial] at hpsd
+    refine Matrix.PosDef.of_dotProduct_mulVec_pos
+      (hQ_pd.isHermitian.add hpsd.isHermitian) fun x hx ↦ ?_
+    have h1 := hQ_pd.dotProduct_mulVec_pos hx
+    have h2 := hpsd.dotProduct_mulVec_nonneg x
+    simp only [Matrix.add_mulVec, dotProduct_add]
+    linarith
+  exact (bddAbove_lowRankErrorCov_const_iff_isSchurStable hReach_red hObs_red hM hR₀ hP₀
+    hQeff).trans (lowRankClosedLoop_isSchurStable_iff_of_posDef_noiseCov hh hctrl hObs hUbar hM)
 
 end ErrorCovarianceBoundedness
 

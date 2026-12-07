@@ -1,5 +1,7 @@
 # Formalization of *The networked input-output economic problem* (`arXiv:2412.13564v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Minh Hoang Trinh, Nhat-Minh Le-Phan, and Hyo-Sung Ahn, *The networked input-output economic problem* (`arXiv:2412.13564v2`), covering the Perron–Frobenius, Hawkins–Simon, and networked input–output preliminaries (Section I), the distributed matrix-weighted update algorithms for closed and open models (Section II), and the five-agent, three-industry numerical examples (Section III).
 
 ## Formalization Notes

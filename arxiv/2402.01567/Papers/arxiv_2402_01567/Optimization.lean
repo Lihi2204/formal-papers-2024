@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kwangjun Ahn, Zhiyu Zhang, Yunbum Kook, Yan
    Dai, "Understanding Adam Optimizer via Online Learning of Updates: Adam is FTRL in Disguise",
-   arXiv:2402.01567 (v1), https://arxiv.org/abs/2402.01567. Original paper copyright (c) 2024
+   arXiv:2402.01567 (v2), https://arxiv.org/abs/2402.01567. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,10 +22,10 @@ public import Papers.arxiv_2402_01567.Defs
 public import Papers.arxiv_2402_01567.AdamFtrl
 
 /-!
-# Stochastic Optimization Guarantees via Online Learning of Updates (`arXiv:2402.01567v1`)
+# Stochastic Optimization Guarantees via Online Learning of Updates (`arXiv:2402.01567v2`)
 
 Formalizes the Online Learning of Updates (OLU) stochastic nonconvex optimization reduction from
-Ahn, Zhang, Kook, and Dai (`arXiv:2402.01567v1`) for `C^1` objectives `F : ℝ^d → ℝ` and the
+Ahn, Zhang, Kook, and Dai (`arXiv:2402.01567v2`) for `C^1` objectives `F : ℝ^d → ℝ` and the
 regularized sparse hinge-loss landscape, proved under standard Lean axioms.
 
 ## Source correspondence & errata

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arman Adibi, Sanjeev Kulkarni, H. Vincent
    Poor, Taposh Banerjee, Vahid Tarokh, "Asymptotically Optimal Change Detection for
-   Unnormalized Pre- and Post-Change Distributions", arXiv:2410.14615 (v1),
+   Unnormalized Pre- and Post-Change Distributions", arXiv:2410.14615 (v2),
    https://arxiv.org/abs/2410.14615. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Probability.StrongLaw
 
 This module formalizes the detection-delay analysis of Algorithm 1 in Adibi et al.,
 *Asymptotically Optimal Change Detection for Unnormalized Pre- and Post-Change Distributions*
-(`arXiv:2410.14615v1`), under standard Lean axioms:
+(`arXiv:2410.14615v2`), under standard Lean axioms:
 
 - Post-change mean identity `integral_lpaIncrement_postChange`, oracle sample-average variance
   bounds `variance_oracleAverage_eq`, `variance_oracleAverage_le`,

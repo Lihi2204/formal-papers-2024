@@ -60,19 +60,19 @@ fourth-moment matrix identity from Appendix B.2 (`app/proof_iid.tex`) of Li, Raw
 
 ## Source correspondence
 
-* Appendix B.1, `\label{moment 2n}` (`app/proof_moment.tex:6-9`) ->
+* Appendix B.1, Eq. (26) (`app/proof_moment.tex:6-9`) ->
   `integral_pow_two_mul_gaussianReal_zero`, `integral_pow_two_mul_gaussianReal_sq`.
-* Appendix B.1, `\label{moment 4}` (`app/proof_moment.tex:21-30`) ->
+* Appendix B.1, Eq. (27) (`app/proof_moment.tex:21-30`) ->
   `integral_quad_mul_quad_stdGaussian`, `integral_quad_sq_stdGaussian`.
-* Appendix B.1, `\label{cross moment 4}` (`app/proof_moment.tex:32-43`) ->
+* Appendix B.1, Eq. (28) (`app/proof_moment.tex:32-43`) ->
   `integral_cross_moment_four_stdGaussian`, `paperCrossMomentFour`,
   `integral_cross_moment_four_sub_paper`, `integral_cross_moment_four_eq_paper_fin1`,
   `integral_cross_moment_four_ne_paper_fin2`.
-* Appendix B.1, `\label{moment 6 eq 1}` (`app/proof_moment.tex:45-60`) ->
+* Appendix B.1, Eq. (29) (`app/proof_moment.tex:45-60`) ->
   `integral_pow_four_mul_norm_sq_stdGaussian`, `integral_sq_mul_sq_mul_norm_sq_stdGaussian`,
   `integral_quad_mul_quad_norm_sq_stdGaussian`, `integral_quad_sq_norm_sq_stdGaussian`,
   `integral_quad_norm_pow_four_stdGaussian`.
-* Appendix B.1, `\label{moment 8 eq 1}` (`app/proof_moment.tex:78-99`) ->
+* Appendix B.1, Eq. (31) (`app/proof_moment.tex:78-99`) ->
   `integral_pow_four_mul_norm_pow_four_stdGaussian`,
   `integral_sq_mul_sq_mul_norm_pow_four_stdGaussian`,
   `integral_quad_mul_quad_norm_pow_four_stdGaussian`,
@@ -83,14 +83,14 @@ fourth-moment matrix identity from Appendix B.2 (`app/proof_iid.tex`) of Li, Raw
 
 ## Formalization Notes
 
-* `app/proof_moment.tex:32-43` (`\eqref{cross moment 4}`): the literal expression
+* `app/proof_moment.tex:32-43` (Eq. (28)): the literal expression
   `3 tr(Λ_W^2) + (d + 4) tr(W Wᵀ) + tr(W^2)` omits off-diagonal trace and `tr(W)^2` cross
   terms when $d \ge 2$; `integral_cross_moment_four_stdGaussian` proves the exact identity
   $2\mathrm{tr}(W)^2 + (d+4)\mathrm{tr}(W W^\top) + 2\mathrm{tr}(W^2)$
   and `integral_cross_moment_four_ne_paper_fin2` proves disagreement at $d = 2, W = I_2$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -1070,7 +1070,8 @@ theorem integral_quad_sq_norm_pow_four_stdGaussian (W : Matrix (Fin d) (Fin d) �
 variable {n : ℕ}
 
 /-- The `n × d` sample matrix whose rows are `n` vectors in `EuclideanSpace ℝ (Fin d)`. -/
-def sampleMatrix (X_bar : Fin n → EuclideanSpace ℝ (Fin d)) : Matrix (Fin n) (Fin d) ℝ :=
+@[expose] def sampleMatrix (X_bar : Fin n → EuclideanSpace ℝ (Fin d)) :
+    Matrix (Fin n) (Fin d) ℝ :=
   Matrix.of fun l i ↦ (X_bar l) i
 
 @[simp]

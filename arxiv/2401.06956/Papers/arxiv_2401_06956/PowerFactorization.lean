@@ -50,7 +50,7 @@ Corollaries 1.1–1.3 (`Co-1`–`Co-3`) and `CanSplitInto` lemmas, and Theorem 2
 
 ## Source correspondence
 
-Corresponds to `arXiv:2401.06956v1` (`main.tex`, lines 233–259,
+Corresponds to `arXiv:2401.06956v9` (`main.tex`, lines 233–259,
 328–356). Lemma 1 (lines 328–337) omits $r \neq 0$; for $r = 0$, $g^0$ is constant,
 witnessed by `localMultiplicity_pow_zero_counterexample` for $g(z) = z + 1$ at $z_0 = 0$.
 -/

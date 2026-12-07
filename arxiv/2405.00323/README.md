@@ -1,5 +1,7 @@
 # Stability Analysis of a Three-Dimensional System of Topp Model with Diabetes (`arXiv:2405.00323v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the discrete-time three-dimensional Topp model of glucose ($x$), insulin
 ($y$), and pancreatic $\beta$-cell mass ($z$) dynamics studied by Z. S. Boxonov and U. A. Rozikov
 (`RB-GIB.tex`, `arXiv:2405.00323v1`). All declarations live inside

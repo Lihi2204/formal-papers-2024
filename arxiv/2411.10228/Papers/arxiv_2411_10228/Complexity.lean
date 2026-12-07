@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Siddhartha Kumar, Mohammad Hossein
    Moghaddam, Andreas Wolfgang, Tommy Svensson, "Path Assignment in Mesh Networks at the Edge of
-   Wireless Networks", arXiv:2411.10228 (v1), https://arxiv.org/abs/2411.10228v1. Original paper
+   Wireless Networks", arXiv:2411.10228 (v2), https://arxiv.org/abs/2411.10228v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ This module formalizes Section III-C (`\label{sec:complexity-analysis}`, Theorem
 `\label{thm:time-complexity}`), Appendix A (`\label{sec:proof-theorem}`, Algorithm 1
 `\label{alg:pseudo-algorithm}`, Equations (4)–(11) `\label{eq:13}`–`\label{eq:20}`), and Section IV
 Table II of Kumar, Moghaddam, Wolfgang, and Svensson,
-*Path Assignment in Mesh Networks at the Edge of Wireless Networks* (`arXiv:2411.10228v1`):
+*Path Assignment in Mesh Networks at the Edge of Wireless Networks* (`arXiv:2411.10228v2`):
 
 - **Algorithm 1 line-by-line cost (`SearchTree.dfsOpCount`)**: recursive operation counter on any
   `SearchTree α` counting Lines 1, 2, 4, 6, 7, 10, 11, 12, and 13 verbatim, proved by structural

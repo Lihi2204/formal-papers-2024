@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eduard Emelyanov, Nazife Erkursun-Ozcan,
    Svetlana Gorokhova, "Collective order boundedness of sets of operators between ordered vector
-   spaces", arXiv:2410.17030 (v1), https://arxiv.org/abs/2410.17030v1. Original paper copyright
+   spaces", arXiv:2410.17030 (v4), https://arxiv.org/abs/2410.17030v4. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Analysis.Normed.Operator.BanachSteinhaus
 # Applications of Collective Order Boundedness to Commutative Operator Semigroups
 
 This module formalizes the beginning of Section 3 (`Proposition 3.1` and `Theorem 3.2`) of
-`arXiv:2410.17030v1`: commutative operator semigroups, collective (weak) compactness above a
+`arXiv:2410.17030v4`: commutative operator semigroups, collective (weak) compactness above a
 (weakly) compact operator in a collectively order to norm bounded commutative semigroup, and
 strong convergence of the Eberlein ergodic net over the strong operator topology closure
 `sotClosure (convexHull ℝ 𝒢)` for collectively almost order bounded commutative semigroups on
@@ -62,10 +62,10 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source correspondence
 
-- `Section 3` (`arXiv:2410.17030v1`, lines 438–455): `IsCommOpSemigroup`,
+- `Section 3` (`arXiv:2410.17030v4`, lines 438–455): `IsCommOpSemigroup`,
   `IsCommLinearOpSemigroup`, `IsCollCompact`, `IsCollCompactLinear`, `IsCollWeaklyCompact`,
   `IsCollWeaklyCompactLinear`, `opSemigroupLinearDivLe`.
-- `Proposition 3.1` (`arXiv:2410.17030v1`, lines 449–466):
+- `Proposition 3.1` (`arXiv:2410.17030v4`, lines 449–466):
   `isCollCompact_above_convexHull_of_isCollOrderToNormBounded`,
   `isCollCompact_above_of_isCollOrderToNormBounded`,
   `isCollWeaklyCompact_above_convexHull_of_isCollOrderToNormBounded`,
@@ -74,7 +74,7 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
   `isCollCompactLinear_above_of_isCollOrderToNormBounded`,
   `isCollWeaklyCompactLinear_above_convexHull_of_isCollOrderToNormBounded`,
   `isCollWeaklyCompactLinear_above_of_isCollOrderToNormBounded`.
-- `Theorem 3.2` (`arXiv:2410.17030v1`, lines 468–485):
+- `Theorem 3.2` (`arXiv:2410.17030v4`, lines 468–485):
   `isBoundedCommConvexOpSemigroup_sotClosure_convexHull_of_isCollAlmostOrderBounded`,
   `isBoundedCommConvexOpSemigroup_closure_convexHull_of_isCollAlmostOrderBounded`,
   `exists_eberleinProj_of_isCollAlmostOrderBounded`,

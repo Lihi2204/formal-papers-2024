@@ -1,7 +1,9 @@
-# Polynomial Approximation of Noisy Functions (`arXiv:2410.02317v2`)
+# Polynomial Approximation of Noisy Functions (`arXiv:2410.02317v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Takeru Matsuda and Yuji Nakatsukasa, *"Polynomial approximation of noisy
-functions"* (`arXiv:2410.02317v2`).
+functions"* (`arXiv:2410.02317v3`).
 
 All definitions and theorems are proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`), with zero `sorry`s and no custom axioms or external axiomatized theorems.
@@ -11,7 +13,7 @@ All definitions and theorems are proved under standard Lean axioms (`propext`, `
 - **Title**: *Polynomial approximation of noisy functions*
 - **Author(s)**: Takeru Matsuda, Yuji Nakatsukasa
 - **Copyright**: Copyright © 2025 Takeru Matsuda, Yuji Nakatsukasa (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.02317 (`arXiv:2410.02317v2`); DOI: https://doi.org/10.1007/s00211-025-01485-4; *Numerische Mathematik* (2025)
+- **Source**: https://arxiv.org/abs/2410.02317 (`arXiv:2410.02317v3`); DOI: https://doi.org/10.1007/s00211-025-01485-4; *Numerische Mathematik* (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

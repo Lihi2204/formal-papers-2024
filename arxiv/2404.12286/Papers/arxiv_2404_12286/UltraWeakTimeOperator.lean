@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fumio Hiroshima, Noriaki Teranishi,
-   "Conjugate Operators of 1D-harmonic Oscillator", arXiv:2404.12286 (v1),
+   "Conjugate Operators of 1D-harmonic Oscillator", arXiv:2404.12286 (v3),
    https://arxiv.org/abs/2404.12286. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,13 +16,13 @@ public import Papers.arxiv_2404_12286.AngleTimeOperator
 # Ultra-Weak Time Operators from Angle Operators (Theorem 4.7)
 
 Formalization of **Theorem 4.7 (`\label{47}`)** from Section 4.1 of Fumio Hiroshima and
-Noriaki Teranishi, *Conjugate Operators of 1D-harmonic Oscillator* (`arXiv:2404.12286v1`).
+Noriaki Teranishi, *Conjugate Operators of 1D-harmonic Oscillator* (`arXiv:2404.12286v3`).
 
 ## Main declarations
 
 - `opS01`, `angleUWT0`, `angleUWT1`, `angleUWT`: the direct-sum operator `S_0 ⊕ S_1` on
   `D(S_0) ⊔ D(S_1) ⊂ ℓ²(ℕ)` and its symmetric sesquilinear forms `𝒯_0`, `𝒯_1`, and
-  `𝒯 = 𝒯_0 ⊕ 𝒯_1` (with the sesquilinear slot typo in `arXiv:2404.12286v1` line 902 repaired).
+  `𝒯 = 𝒯_0 ⊕ 𝒯_1` (with the sesquilinear slot typo in `arXiv:2404.12286v3` line 902 repaired).
 - `ultraWeakTimeOperator_angleUWT`: `𝒯` is an ultra-weak time operator of `N` on `ℓ²(ℕ)`.
 - `opH0Restr`, `opH1Restr`, `opH01`, `angleUWTL2_0`, `angleUWTL2_1`, `angleUWTL2`: the
   direct-sum angle operator `h_0|_{ℳ_0} ⊕ h_1|_{ℳ_1}` on `ℳ_0 ⊔ ℳ_1 ⊂ L²(ℝ)` and the
@@ -33,7 +33,7 @@ Noriaki Teranishi, *Conjugate Operators of 1D-harmonic Oscillator* (`arXiv:2404.
 
 ## Source correspondence
 
-Corresponds to `CAOT2.tex` (`arXiv:2404.12286v1`):
+Corresponds to `CAOT2.tex` (`arXiv:2404.12286v3`):
 Section 4.1 (lines 898–963).
 -/
 
@@ -97,7 +97,7 @@ def angleUWT0 : opS0.domain →ₗ⋆[ℂ] opS0.domain →ₗ[ℂ] ℂ :=
   symmSesqForm opS0
 
 /-- Sesquilinear form `𝒯_1[φ, ψ] = (1/2) (⟪S_1 φ, ψ⟫ + ⟪φ, S_1 ψ⟫)` on `D(S_1) × D(S_1)`
-(with the sesquilinear typo `(ψ, S_1 φ)` in `arXiv:2404.12286v1` line 902 repaired to
+(with the sesquilinear typo `(ψ, S_1 φ)` in `arXiv:2404.12286v3` line 902 repaired to
 `(φ, S_1 ψ)`). -/
 @[expose]
 def angleUWT1 : opS1.domain →ₗ⋆[ℂ] opS1.domain →ₗ[ℂ] ℂ :=

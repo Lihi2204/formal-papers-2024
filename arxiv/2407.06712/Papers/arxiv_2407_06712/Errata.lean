@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arsenii Mustafin, Aleksei Pakharev, Alex
    Olshevsky, Ioannis Ch. Paschalidis, "MDP Geometry, Normalization and Reward Balancing
-   Solvers", arXiv:2407.06712 (v1), https://arxiv.org/abs/2407.06712. Original paper copyright
+   Solvers", arXiv:2407.06712 (v4), https://arxiv.org/abs/2407.06712. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 Machine-checked counterexamples on canonical Markov Decision Process carriers (`PMF`, `Policy`,
 `SampleSpace`, `sampleMeasure`, `rbsSeq`, `stochRbsReward`, `stochRbsGreedyPolicy`,
 `cumStochNoise`) for the compiled mathematical statement discrepancies in *MDP Geometry,
-Normalization and Reward Balancing Solvers* (`arXiv:2407.06712v1`) documented in
+Normalization and Reward Balancing Solvers* (`arXiv:2407.06712v4`) documented in
 `README.md#formalization-notes`, together with a joint non-vacuity witness on a
 non-degenerate multi-state stochastic MDP, proved under standard Lean axioms.
 

@@ -1,12 +1,14 @@
 # Optimal Matrix-Mimetic Tensor Algebras via Variable Projection (`arXiv:2406.06942`)
 
-Lean 4 formalization of the mathematical definitions, constructions, lemmas, theorems, corollaries, and analytical examples of **Elizabeth Newman and Katherine Keegan**, *Optimal Matrix-Mimetic Tensor Algebras via Variable Projection* (`arXiv:2406.06942v2`, 2025-07-29; *SIAM Journal on Matrix Analysis and Applications*, DOI: `10.1137/24m1702635`), verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical definitions, constructions, lemmas, theorems, corollaries, and analytical examples of **Elizabeth Newman and Katherine Keegan**, *Optimal Matrix-Mimetic Tensor Algebras via Variable Projection* (`arXiv:2406.06942v1`, 2025-07-29; *SIAM Journal on Matrix Analysis and Applications*, DOI: `10.1137/24m1702635`), verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-**Paper**: Elizabeth Newman and Katherine Keegan, *Optimal Matrix-Mimetic Tensor Algebras via Variable Projection*, `arXiv:2406.06942v2` (*SIAM Journal on Matrix Analysis and Applications*, 2025-07-29, DOI: https://doi.org/10.1137/24m1702635).
+**Paper**: Elizabeth Newman and Katherine Keegan, *Optimal Matrix-Mimetic Tensor Algebras via Variable Projection*, `arXiv:2406.06942v1` (*SIAM Journal on Matrix Analysis and Applications*, 2025-07-29, DOI: https://doi.org/10.1137/24m1702635).
 
-The notes below record mathematical statement and derivation discrepancies identified in the compiled LaTeX source of `arXiv:2406.06942v2`, together with the corresponding machine-checked counterexamples and amended theorems proved in `Papers.arxiv_2406_06942` under standard Lean axioms.
+The notes below record mathematical statement and derivation discrepancies identified in the compiled LaTeX source of `arXiv:2406.06942v1`, together with the corresponding machine-checked counterexamples and amended theorems proved in `Papers.arxiv_2406_06942` under standard Lean axioms.
 
 ---
 
@@ -95,7 +97,7 @@ The notes below record mathematical statement and derivation discrepancies ident
 - **Title**: *Optimal Matrix-Mimetic Tensor Algebras via Variable Projection*
 - **Author(s)**: Elizabeth Newman, Katherine Keegan
 - **Copyright**: Copyright © 2025 Elizabeth Newman, Katherine Keegan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2406.06942v2 (`arXiv:2406.06942v2`, 2025-07-29); DOI: https://doi.org/10.1137/24m1702635; *SIAM Journal on Matrix Analysis and Applications*
+- **Source**: https://arxiv.org/abs/2406.06942v1 (`arXiv:2406.06942v1`, 2025-07-29); DOI: https://doi.org/10.1137/24m1702635; *SIAM Journal on Matrix Analysis and Applications*
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

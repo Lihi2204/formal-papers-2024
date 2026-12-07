@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matteo Nerini, Bruno Clerckx,
-   "Dual-Polarized Beyond Diagonal RIS", arXiv:2412.16097 (v1),
+   "Dual-Polarized Beyond Diagonal RIS", arXiv:2412.16097 (v2),
    https://arxiv.org/abs/2412.16097. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ complex Gaussian Rayleigh fading measures $\tilde{\mathbf{h}} \sim \mathcal{CN}(
 \mathcal{CN}(\mathbf{0}, \mathbf{I}_N)^{\otimes 2}$ using
 `TauCeti.Probability.properComplexGaussianMeasure`, and delegates coordinate moments, pairwise
 independence, and subset-sum expectations used in Section III of Nerini and Clerckx,
-*Dual-Polarized Beyond Diagonal RIS* (`arXiv:2412.16097v1`), to
+*Dual-Polarized Beyond Diagonal RIS* (`arXiv:2412.16097v2`), to
 `PaperLib.Probability.Gaussian.ProperComplexIndependence`, under standard Lean axioms.
 
 ## Main declarations

@@ -1,4 +1,6 @@
-# Formalization of `arXiv:2412.19889` — Cauchy-Type Identities Through Collocation Matrices
+# Formalization of `arXiv:2412.19889v1` — Cauchy-Type Identities Through Collocation Matrices
+
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of every compiled definition, theorem, remark, and example in Pablo Diaz and Esmeralda Mainar, *"Cauchy-type identities through collocation matrices"* (`arXiv:2412.19889v1`, `main.tex`). All formalized claims, sharp source repairs, counterexamples (under standard Lean axioms), and joint non-vacuity witnesses are proved without `sorry` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero extra or external axioms.
 
@@ -25,7 +27,6 @@ The paper develops a unified analytic framework deriving Cauchy-type Schur-polyn
 
 ## Module Structure
 
-- [`Papers/arxiv-2412.19889.lean`](Papers/arxiv_2412_19889/) — root export module (`Papers.arxiv_2412_19889`).
 - [`Defs.lean`](Papers/arxiv_2412_19889/Defs.lean) — `collocationMatrix`, `vandermondeDet`, `collocationCoeff`, `hookFactorial`, `evenPartitions`, `oddPartitions`, Schur/bialternant evaluation APIs, `injectiveTupleEquiv`, `partitionBetaEquiv`, and Maclaurin/parity derivative lemmas.
 - [`MainTheorem.lean`](Papers/arxiv_2412_19889/MainTheorem.lean) — Theorem 1 (determinant, restricted, full, `AnalyticOn`, and real-interval variants), remark symmetries, and general even/odd parity reductions.
 - [`AlgebraicExamples.lean`](Papers/arxiv_2412_19889/AlgebraicExamples.lean) — Examples 1–5 (including sharp repairs for Cauchy determinant signs, polynomial degree threshold, and polynomial truncation, plus `(1 + x^2)⁻¹` sign exponent).
@@ -54,7 +55,7 @@ The paper develops a unified analytic framework deriving Cauchy-type Schur-polyn
 
 ## Formalization Notes
 
-Seven localized mathematical discrepancies were observed in `main.tex` (`arXiv:2412.19889v1`); each is Case-1 repairable: every literal discrepancy has a formal counterexample proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) in `Papers/arxiv-2412.19889/Errata.lean`, together with its sharp repaired statement and all downstream consequences proved in `MainTheorem.lean`, `AlgebraicExamples.lean`, and `TranscendentalExamples.lean`.
+Seven localized mathematical discrepancies were observed in `main.tex` (`arXiv:2412.19889v1`), each admitting a direct local repair: every literal discrepancy has a formal counterexample proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) in `Papers/arxiv_2412_19889/Errata.lean`, together with its sharp repaired statement and all downstream consequences proved in `MainTheorem.lean`, `AlgebraicExamples.lean`, and `TranscendentalExamples.lean`.
 
 | # | Source location (`main.tex`, `arXiv:2412.19889v1`) | Adjustment needed | Counterexample (`Errata.lean`) | Repaired Lean theorem(s) |
 | :--- | :--- | :--- | :--- | :--- |
@@ -85,5 +86,10 @@ Seven localized mathematical discrepancies were observed in `main.tex` (`arXiv:2
 ```bash
 lake build
 lake exe runLinter --no-build
-lake env .lake/build/bin/module-system 'Papers.arxiv_2412_19889'
+lake exe module-system \
+  Papers.arxiv_2412_19889.Defs \
+  Papers.arxiv_2412_19889.MainTheorem \
+  Papers.arxiv_2412_19889.AlgebraicExamples \
+  Papers.arxiv_2412_19889.TranscendentalExamples \
+  Papers.arxiv_2412_19889.Errata
 ```

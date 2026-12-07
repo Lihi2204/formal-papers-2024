@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paula Belzig, Li Gao, Graeme Smith, Peixue
-   Wu, "Reverse-Type Data Processing Inequality", arXiv:2411.19890,
+   Wu, "Reverse-Type Data Processing Inequality", arXiv:2411.19890v3,
    https://arxiv.org/abs/2411.19890, DOI: https://doi.org/10.1007/s00220-025-05474-4. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -18,10 +18,10 @@ public import TauCeti.LinearAlgebra.Matrix.Pauli
 import TauCeti.Analysis.Matrix.Entropy
 
 /-!
-# Explicit Quantum Channel Families and Bloch Parameterization (`arXiv:2411.19890`)
+# Explicit Quantum Channel Families and Bloch Parameterization (`arXiv:2411.19890v3`)
 
 Canonical definitions, Stinespring dilations, and basic identities for the channel families and
-qubit parameterization used in `arXiv:2411.19890`:
+qubit parameterization used in `arXiv:2411.19890v3`:
 - `posSemidef_fin_two_iff`, `posDef_fin_two_iff`: $2 \times 2$ Hermitian positivity criteria.
 - `blochState`, `qubitAuxF`: qubit Bloch-ball states and the auxiliary BKM function $f(x)$.
 - `depolarizingChannel`: $d$-dimensional depolarizing channel $\mathcal{D}_p$.
@@ -706,6 +706,10 @@ section Erasure
 /-- Isometric embedding `m → Option m` sending `j ↦ some j`. -/
 def someIso (m : Type*) [DecidableEq m] : Matrix (Option m) m ℂ :=
   Matrix.of fun o j ↦ if o = some j then 1 else 0
+
+@[simp, grind =]
+theorem someIso_apply (m : Type*) [DecidableEq m] (o : Option m) (j : m) :
+    someIso m o j = if o = some j then 1 else 0 := by rfl
 
 theorem someIso_conjTranspose_mul_self (m : Type*) [Fintype m] [DecidableEq m] :
     (someIso m)ᴴ * someIso m = 1 := by

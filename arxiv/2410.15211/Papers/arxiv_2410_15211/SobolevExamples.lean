@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yaogan Mensah, "Vector Fourier analysis on
-   compact groups and Assiamoua spaces", arXiv:2410.15211 (v1), https://arxiv.org/abs/2410.15211v1.
+   compact groups and Assiamoua spaces", arXiv:2410.15211 (v2), https://arxiv.org/abs/2410.15211v2.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import TauCeti.RepresentationTheory.Continuous.Unitary.Equivalence
 
 This module formalizes under standard Lean axioms the non-Hilbert Banach counterexamples to the
 unrepaired forms of Theorem 7.1(1)–(2) of Yaogan Mensah's paper *Vector Fourier analysis on
-compact groups and Assiamoua spaces* (`arXiv:2410.15211v1`), classifies the unitary dual of the
+compact groups and Assiamoua spaces* (`arXiv:2410.15211v2`), classifies the unitary dual of the
 circle group `Multiplicative (AddCircle (1 : ℝ))`, and exhibits joint intended-domain non-vacuity
 witnesses on both the non-abelian discrete group $S_3$ (`Equiv.Perm (Fin 3)`) and the infinite
 compact connected abelian group `Multiplicative (AddCircle (1 : ℝ))`.
@@ -56,7 +56,7 @@ compact connected abelian group `Multiplicative (AddCircle (1 : ℝ))`.
 
 ## Source correspondence
 
-* Section 7, Theorem 7.1(1)–(2) (`arXiv:2410.15211v1`, lines 237–241): sharpness of the Hilbert
+* Section 7, Theorem 7.1(1)–(2) (`arXiv:2410.15211v2`, lines 237–241): sharpness of the Hilbert
   hypothesis on `A` established by `erratum_sobolev_norm_le_non_hilbert_counterexample`,
   `erratum_sobolev_not_continuous_embedding_non_hilbert`, and
   `erratum_sobolev_not_complete_non_hilbert`.
@@ -65,7 +65,7 @@ compact connected abelian group `Multiplicative (AddCircle (1 : ℝ))`.
 
 ## Formalization Notes
 
-* Section 7, Theorem 7.1(1)–(2) (`arXiv:2410.15211v1`, lines 237–241): the theorem asserts for any
+* Section 7, Theorem 7.1(1)–(2) (`arXiv:2410.15211v2`, lines 237–241): the theorem asserts for any
   complex Banach space `A` that $H_\gamma^s(G, A)$ is complete and continuously embeds into
   $L^2(G, A)$ with $\|f\|_{L^2(G, A)} \le \|f\|_{H_\gamma^s(G, A)}$. Both the norm inequality
   (already on $G = \mathbb{Z}/2\mathbb{Z}$, $A = \ell^1_2$) and the boundedness and completeness

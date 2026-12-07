@@ -22,7 +22,7 @@ Pathwise Langevin / Ornstein–Uhlenbeck trajectory driven by an arbitrary càdl
 `ℓ : ℝ → ℝ` (`ornsteinUhlenbeckDrivenPath`), together with càdlàg regularity, preservation of
 jump sizes and spectral positivity, the pathwise integral Langevin equations (with both `X_s`
 and `X_{s^-}` integrands), pathwise uniqueness among càdlàg solutions, and the deterministic
-semigroup flow property (`\eqref{eq:orn-uhl-sde}`–`\eqref{eq:orn-uhl-sde-sol}` in Section 4 of
+semigroup flow property (`Eq. (15)`–`Eq. (16)` in Section 4 of
 `arXiv:2411.08796v1`).
 
 ## Main declarations
@@ -39,12 +39,11 @@ semigroup flow property (`\eqref{eq:orn-uhl-sde}`–`\eqref{eq:orn-uhl-sde-sol}`
 
 ## Source correspondence
 
-* `crocce_mordecki_OSP_jumps.tex` (`arXiv:2411.08796v1`,
-  `\label{section:application}`, `\label{eq:orn-uhl-sde}`, `\label{eq:orn-uhl-sde-sol}`,
+* `crocce_mordecki_OSP_jumps.tex` (`arXiv:2411.08796v1`, Section 4, `Eq. (15)`, `Eq. (16)`,
   `lines 744–753`).
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open Filter Function MeasureTheory ProbabilityTheory Set TopologicalSpace
@@ -181,7 +180,8 @@ theorem ornsteinUhlenbeckDrivenPath_def (γ x : ℝ) (ℓ : ℝ → ℝ) (t : �
     ornsteinUhlenbeckDrivenPath γ x ℓ t =
       if t ≤ 0 then x
       else Real.exp (-γ * t) * x + (ℓ t - Real.exp (-γ * t) * ℓ 0) -
-        γ * ∫ s in (0 : ℝ)..t, Real.exp (-γ * (t - s)) * (ℓ s - ℓ 0) := rfl
+        γ * ∫ s in (0 : ℝ)..t, Real.exp (-γ * (t - s)) * (ℓ s - ℓ 0) := by
+  rw [ornsteinUhlenbeckDrivenPath]
 
 @[simp, grind =]
 theorem ornsteinUhlenbeckDrivenPath_of_nonpos (γ x : ℝ) (ℓ : ℝ → ℝ) {t : ℝ} (ht : t ≤ 0) :
@@ -361,7 +361,7 @@ theorem ornsteinUhlenbeckDrivenPath_eq_integral (γ x : ℝ) {ℓ : ℝ → ℝ}
   have hCt := ornsteinUhlenbeckDrivenPath_eq_add_ouDriftPart γ x ℓ ht
   rw [← hC_eq] at hCt; linarith
 
-/-- **Pathwise integral Langevin equation with predictable left limits (`\eqref{eq:orn-uhl-sde}`)**:
+/-- **Pathwise integral Langevin equation with predictable left limits (`Eq. (15)`)**:
 for any càdlàg driving path `ℓ` with `ℓ 0 = 0` and `t ≥ 0`, `X := ornsteinUhlenbeckDrivenPath γ x ℓ`
 satisfies `X t = x - γ * ∫ s in 0..t, pathLeftLim X s + ℓ t`. -/
 theorem ornsteinUhlenbeckDrivenPath_eq_integral_pathLeftLim (γ x : ℝ) {ℓ : ℝ → ℝ}
@@ -377,7 +377,7 @@ theorem ornsteinUhlenbeckDrivenPath_eq_integral_pathLeftLim (γ x : ℝ) {ℓ : 
   rw [intervalIntegral.integral_congr_ae_restrict hae]
 
 /-- **Uniqueness of càdlàg solutions to the pathwise integral Langevin equation
-(`\eqref{eq:orn-uhl-sde-sol}`)**: if `Y` is càdlàg on `[0, ∞)` and satisfies
+(`Eq. (16)`)**: if `Y` is càdlàg on `[0, ∞)` and satisfies
 `Y t = x - γ * ∫ s in 0..t, pathLeftLim Y s + ℓ t` for all `t ≥ 0` with càdlàg `ℓ` and `ℓ 0 = 0`,
 then `Y t = ornsteinUhlenbeckDrivenPath γ x ℓ t` for all `t ≥ 0`. -/
 theorem eq_ornsteinUhlenbeckDrivenPath_of_integral_pathLeftLim (γ x : ℝ) {ℓ Y : ℝ → ℝ}

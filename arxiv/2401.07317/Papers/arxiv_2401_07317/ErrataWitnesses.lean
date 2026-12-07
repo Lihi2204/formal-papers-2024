@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Walter Briec, "Remarks on some Limit
    Geometric Properties related to an Idempotent and Non-Associative Algebraic Structure",
-   arXiv:2401.07317, https://arxiv.org/abs/2401.07317v1. Original paper copyright (c) 2025 the
+   arXiv:2401.07317, https://arxiv.org/abs/2401.07317v2. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ public import Papers.arxiv_2401_07317.ParallelAndHyperplanes
 # Formalization Notes Counterexamples
 
 Collects machine-checked counterexamples on genuine canonical carriers satisfying the standing and
-local hypotheses of `main.tex` (`arXiv:2401.07317v1`) for each
+local hypotheses of `main.tex` (`arXiv:2401.07317v2`) for each
 statement discrepancy documented in `README.md#formalization-notes`. The corresponding sharp
 repaired theorems are proved under standard Lean axioms in `IdempotentSpaces.lean`,
 `TrigAndComplex.lean`, `LimitLines.lean`, and `ParallelAndHyperplanes.lean`.
@@ -164,7 +164,7 @@ theorem erratum_4_subspace_line_requires_endpoints_mem :
 /-- For `x = (3, -2, 1)` and `y = (1, -1, 1)` (`lines 1991–2005` and `2418–2447`), at `δ = 0` we
 have `(0, 0, 1) ∉ 𝒟^∞(x, y)` and `z_0 = 1 x ⊞ 0 x ⊞ (-0) y ⊞ 0 y = x ≠ (0, 0, 1)`, while at
 `δ = -1` we have `z_{-1} = 1 x ⊞ (-1) x ⊞ 1 y ⊞ 0 y = y = (1, -1, 1) ≠ (-3, 2, 1)`
-(`arXiv:2401.07317v1`). -/
+(`arXiv:2401.07317v2`). -/
 theorem erratum_5_halfLine_3d_zero_not_mem :
     let x : Fin 3 → ℝ := ![3, -2, 1]
     let y : Fin 3 → ℝ := ![1, -1, 1]
@@ -286,7 +286,7 @@ theorem erratum_7_parallel_lemma_trailing_le_c :
 
 /-- On `I = [0, 2]` at `p = 2 ∈ (1, ∞)`, the nonzero disjoint-support indicators `f = 1_{[0, 1]}`
 and `g = 1_{(1, 2]}` in `L_2(λ|_I)` attain equality in `∫_I |f ⊞ g|^p dλ ≤ ∫_I |f|^p dλ +
-∫_I |g|^p dλ`, refuting strict `<` in the `line 892` display of `arXiv:2401.07317v1`. -/
+∫_I |g|^p dλ`, refuting strict `<` in the `line 892` display of `arXiv:2401.07317v2`. -/
 theorem erratum_8_lp_integral_not_strict_lt :
     let I : Set ℝ := Icc 0 2
     let p : ℝ≥0∞ := 2
@@ -355,7 +355,7 @@ theorem erratum_8_lp_integral_not_strict_lt :
 
 /-- For the distinct horizontal `ϝ`-parallel lines `𝒟^∞((2, 0), (0, 0))` and `ℰ^∞((2, 1), (0, 1))`
 in `ℝ²`, `x ⊟ y = (2, 0) = u ⊟ v`, yet `𝒟_+(x, y)` and `ℰ_+(u', v')` have second coordinates `0`
-and `1` respectively and are non-empty and disjoint (`line 2454` of `arXiv:2401.07317v1`). -/
+and `1` respectively and are non-empty and disjoint (`line 2454` of `arXiv:2401.07317v2`). -/
 theorem erratum_9_parallel_halfLine_requires_agreeSupport_eq :
     let x : Fin 2 → ℝ := ![2, 0]; let y : Fin 2 → ℝ := ![0, 0]
     let u : Fin 2 → ℝ := ![2, 1]; let v : Fin 2 → ℝ := ![0, 1]
@@ -395,7 +395,7 @@ theorem erratum_9_parallel_halfLine_requires_agreeSupport_eq :
 give `0` and `8` (`0 ≠ 8`), resolving `α(a) = 0` (`line 1632`) makes `8 ∉ α(C_∞(0, 1])` (while
 `α⁻¹(0) = α⁻¹(8) = a`), and every single-valued `f` agreeing with the five segment formulas with
 `f a = 0` maps `C_∞(0, 1]` onto `[0, 8)` rather than `[0, 8]` (`lines 1626–1634` of
-`arXiv:2401.07317v1`). -/
+`arXiv:2401.07317v2`). -/
 theorem erratum_10_alphaMap_codomain_Ico :
     sqPtA ∈ segment ℝ sqPtA sqPtB ∩ segment ℝ sqPtH sqPtA ∧
     sqPtA 1 = 0 ∧ 8 + sqPtA 1 = 8 ∧ sqPtA 1 ≠ 8 + sqPtA 1 ∧
@@ -445,7 +445,7 @@ theorem erratum_10_alphaMap_codomain_Ico :
 /-- At `z = 1` and `w = 1` (`a = 1, b = 0, c = 1, d = 0`) and `p = 1`, `z ·_1 w = 1` and
 `z ⊠ w = 1`, whereas literal Eq. (1727) evaluates to `i ≠ 1`, literal Eq. (1729) evaluates to
 `0 ≠ 1`, and literal Eq. (1731–1732) evaluates to `0 ≠ 1` and is not the `p → ∞` limit of
-`z ·_p w` (`lines 1727–1732` of `arXiv:2401.07317v1`). -/
+`z ·_p w` (`lines 1727–1732` of `arXiv:2401.07317v2`). -/
 theorem erratum_11_cPhiMul_cBoxMul_real_part :
     let z : ℂ := 1
     let w : ℂ := 1

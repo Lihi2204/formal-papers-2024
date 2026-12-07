@@ -26,6 +26,7 @@ sources:
     url: "https://arxiv.org/abs/2404.08512"
     source_category: "arxiv"
     arxiv: "2404.08512"
+    arxiv_version: "v1"
     submitted_date: "2025-09-10"
     doi: "10.1002/cpa.70011"
     venue: "Communications on Pure and Applied Mathematics"

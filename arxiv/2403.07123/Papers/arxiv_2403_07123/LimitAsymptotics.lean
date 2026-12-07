@@ -48,14 +48,14 @@ integrability APIs for downstream Mellin-integral applications:
 
 ## Source correspondence (`C_H_Zeta.tex`)
 
-- Lemma `lem1` (L1157–1168): `abel_summation_formula`, `abel_summation_formula_one`.
-- Lemma `lemAnk` (L1182–1258) and Eq. `(5)` (L1260–1265): `sum_Icc_periodicHarmonic_mul`,
+- Lemma 3.1 (L1157–1168): `abel_summation_formula`, `abel_summation_formula_one`.
+- Lemma 3.3 (L1182–1258) and Eq. (25) (L1260–1265): `sum_Icc_periodicHarmonic_mul`,
   `isBigO_harmonic_sub_log_sub_gamma`, `isBigO_shiftedHarmonic_sub_log_sub_stieltjesConst`,
   `lemma_lemAnk`.
 
 ## Formalization notes
 
-The statement of Lemma `lemAnk` holds, while intermediate proof equations at L1214, L1228, and
+The statement of Lemma 3.3 holds, while intermediate proof equations at L1214, L1228, and
 L1244–1245 contain coefficient discrepancies repaired here via `sum_Icc_periodicHarmonic_mul`.
 -/
 
@@ -351,7 +351,7 @@ theorem sum_Icc_periodicHarmonic_mul {k N : ℕ} (hk : 1 ≤ k) (hN : 1 ≤ N) :
     rw [shiftedHarmonic_nat_div_re, Nat.sub_add_cancel hN]
   rw [hpart1, hpart2, hpart3]
 
-/-! ### 3. Quantitative Asymptotics of $H_N$, $H_N(a)$, and Lemma `lemAnk` -/
+/-! ### 3. Quantitative Asymptotics of $H_N$, $H_N(a)$, and Lemma 3.3 -/
 
 /-- Explicit $(N + a)^{-1}$ tail bound for the shifted harmonic number $H_N(a)$ when $a > 0$:
 $|\mathrm{Re}(H_N(a)) - \log(N + a) - \mathrm{Re}(\gamma(0, a))| \le (N + a)^{-1}$ for all
@@ -449,7 +449,7 @@ private lemma abs_shiftedHarmonic_le_of_pos {m k N : ℕ} (hm : 1 ≤ m) (hk : 1
   · have hlog := Harmonic.genHarmonic_one_le_one_add_log (by omega : 1 ≤ N - 1)
     linarith
 
-/-- Asymptotic estimate for the modular harmonic partial sums (`lemAnk`): for $k \ge 1$,
+/-- Asymptotic estimate for the modular harmonic partial sums (Lemma 3.3 / Eq. (25)): for $k \ge 1$,
 $$E(x, k) = \sum_{n \le x} A_n(k) - \frac{x}{k}\log x - \frac{x}{k}(\gamma - 1) - C_k
 = O(\log x) \quad (x \to \infty).$$
 -/

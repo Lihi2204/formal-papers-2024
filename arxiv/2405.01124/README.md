@@ -1,13 +1,15 @@
-# Investigating Self-Supervised Image Denoising with Denaturation (`arXiv:2405.01124v1`)
+# Investigating Self-Supervised Image Denoising with Denaturation (`arXiv:2405.01124v5`)
 
-Lean 4 formalization of the mathematical theory in Hiroki Waida, Kimihiro Yamazaki, Atsushi Tokuhisa, Mutsuyo Wada, and Yuichiro Wada, *"Investigating Self-Supervised Image Denoising with Denaturation"* (`arXiv:2405.01124v1`), proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and no additional axioms.
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical theory in Hiroki Waida, Kimihiro Yamazaki, Atsushi Tokuhisa, Mutsuyo Wada, and Yuichiro Wada, *"Investigating Self-Supervised Image Denoising with Denaturation"* (`arXiv:2405.01124v5`), proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and no additional axioms.
 
 ## Source & Attribution
 
 - **Title**: *Investigating Self-Supervised Image Denoising with Denaturation*
 - **Author(s)**: Hiroki Waida, Kimihiro Yamazaki, Atsushi Tokuhisa, Mutsuyo Wada, Yuichiro Wada
 - **Copyright**: Copyright © 2024 Hiroki Waida, Kimihiro Yamazaki, Atsushi Tokuhisa, Mutsuyo Wada, Yuichiro Wada (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.01124 (`arXiv:2405.01124v1`); arXiv stat.ML (2024)
+- **Source**: https://arxiv.org/abs/2405.01124 (`arXiv:2405.01124v5`); arXiv stat.ML (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -20,21 +22,21 @@ Lean 4 formalization of the mathematical theory in Hiroki Waida, Kimihiro Yamaza
 
 ## Formalization Notes
 
-1. **Proposition 1 (`thm:guarantee for population minimizer`, `main_arxiv_v3.tex:309–317`, Appendix A.1, `main_arxiv_v3.tex:1441–1476`, `arXiv:2405.01124v1`)**:
+1. **Proposition 1 (`thm:guarantee for population minimizer`, `main_arxiv_v3.tex:309–317`, Appendix A.1, `main_arxiv_v3.tex:1441–1476`, `arXiv:2405.01124v5`)**:
    - The source statement asserts that under Assumption 1 (and a.e. right-continuity of $t \mapsto f^*(\widetilde{\bm{y}}_0, t)$ at $t = 0$), any measurable population risk minimizer $f^*$ satisfies $\mathbb{E}_{\bm{y}_0}[f^*(\bm{y}_0, 0) \mid \bm{x}_0] = \bm{x}_0$.
    - In addition to the initial normalization $\phi_0(\bm{x}_0) = \bm{x}_0$ (Section 2.1, line 155), $L^2$ integrability of $\bm{y}_\tau$ and $\phi_\tau(\bm{x}_0)$ (used in the least-squares expansion at lines 1456–1458), and measurability of $\tau$ and $\phi_{\cdot}(\bm{x}_0)$, passing from the almost-sure optimality identity $f^*(\bm{y}_0, \tau) = \phi_\tau(\bm{x}_0)$ to $\lim_{t \downarrow 0} f^*(\bm{y}_0, t) = \lim_{t \downarrow 0} \phi_t(\bm{x}_0)$ (lines 1464–1469) requires that every right-neighborhood $(0, \varepsilon)$ of $0$ carries strictly positive probability under the distribution of $\tau$.
    - **Counterexample & repaired theorem**: `Papers.arxiv_2405_01124.counterexample_prop1_without_zero_support` (`PopulationMinimizer.lean`) constructs a probability space with $\tau \equiv 1 \in (0, 1]$ satisfying Assumption 1(A)–(C), $\phi_0(\bm{x}_0) = \bm{x}_0$, $L^2$ integrability, global population risk minimization with zero loss, and everywhere right-continuity at $t = 0$, yet $\|\mathbb{E}[f^*(\bm{y}_0, 0)] - \bm{x}_0\|_2 = 1$. Adding the positive support condition yields `Papers.arxiv_2405_01124.guarantee_for_population_minimizer` and `Papers.arxiv_2405_01124.guarantee_for_population_minimizer_of_ae_map` (`PopulationMinimizer.lean`), instantiated non-vacuously by `Papers.arxiv_2405_01124.exists_nonvacuous_prop1_witness` (`NonVacuity.lean`).
 
-2. **Lemma 1 (`lem:uniform boundedness`, `main_arxiv_v3.tex:1490`), missing cross term, and ambient dimension factor $\sqrt{d}$ in Appendix A.2 (`main_arxiv_v3.tex:348, 1503, 1531, 1578, 1603, 1646, 1786, 1801`, `arXiv:2405.01124v1`)**:
+2. **Lemma 1 (`lem:uniform boundedness`, `main_arxiv_v3.tex:1490`), missing cross term, and ambient dimension factor $\sqrt{d}$ in Appendix A.2 (`main_arxiv_v3.tex:348, 1503, 1531, 1578, 1603, 1646, 1786, 1801`, `arXiv:2405.01124v5`)**:
    - Lemma 1 (line 1490) displays $\sup_{\bm{u} \in U, \bm{v} \in V, t \in (0, 1]} \|f(\bm{u}, t) - \bm{v}\|_2^2 \le L^2(B_1^2 + 1) + B_2^2$, omitting the cross term $2 L \sqrt{B_1^2 + 1}\, B_2$ that its own proof derives at line 1507 as $(L\sqrt{B_1^2 + 1} + B_2)^2$.
    - Moreover, Theorem 1 (lines 340–343) defines $\mathcal{F}$ by coordinatewise $L$-Lipschitzness $|f_k(\bm{u}_1, t_1) - f_k(\bm{u}_2, t_2)| \le L \sqrt{\|\bm{u}_1 - \bm{u}_2\|_2^2 + |t_1 - t_2|^2}$ for $k \in \{1, \dots, d\}$. Summing squares over the $d$ coordinates gives $\|f(\bm{u}_1, t_1) - f(\bm{u}_2, t_2)\|_2 \le L \sqrt{d} \sqrt{\|\bm{u}_1 - \bm{u}_2\|_2^2 + |t_1 - t_2|^2}$, introducing an extra $\sqrt{d}$ factor (or $d$ when squared) in: Lemma 1 / $B$ (lines 348, 1503, 1531, 1603, sharp bound `sharpUniformLossRadius d L B₁ B₂` $= (L\sqrt{d(B_1^2 + 1)} + B_2)^2$); Equation (10) (`eq:proof theorem 1 eq 2`, line 1578, sharp bound $d L^2 N^{-1} \sum_{i=1}^N \tau_i^2$); Equation (18) (`eq:proof theorem 1 eq 7.2`, line 1646, factor $2 L \sqrt{d(B_1^2 + 1)}$); and Equation (32) (line 1801, rescaling by $L^{-1} d^{-1}$ in Equation (31), line 1791).
    - **Counterexamples & repaired theorems**: `Papers.arxiv_2405_01124.counterexample_lem1_missing_cross_term` (`CoveringAndRademacher.lean`) witnesses both $d = 1$ ($\|f(\bm{u}, t) - \bm{v}\|_2^2 = 4 > 3$) and $d = 2$ ($\|f(\bm{u}, t) - \bm{0}\|_2^2 = 6 > 3 = (L\sqrt{B_1^2 + 1} + B_2)^2$); `Papers.arxiv_2405_01124.counterexample_eq10_missing_dim_factor` (`NonVacuity.lean`) witnesses Eq. (10) at $d = 2$ ($2 > 1$). Repaired bounds are `uniform_boundedness_sharp` (`CoveringAndRademacher.lean`), `uniform_convergence_u_statistics_of_radius` and `uniform_convergence_u_statistics` (`UniformConvergence.lean`, using `sharpUniformLossRadius d L (√d) B₂`), `conditionalLossRademacher_le` (`UniformConvergence.lean`), and `erm_time_shift_sq_le` (`NonAsymptoticBound.lean`). Because Theorem 1's constant $C > 0$ may depend on $d, L, B_1, B_2$, `non_asymptotic_erm_bound` holds as stated.
 
-3. **Lemma 2 (`lem:uniform convergence for u-statistics`, Appendix A.2 & Appendix A.3, `arXiv:2405.01124v1`)**:
+3. **Lemma 2 (`lem:uniform convergence for u-statistics`, Appendix A.2 & Appendix A.3, `arXiv:2405.01124v5`)**:
    - The source statement of Lemma 2 is phrased with a high-probability bound uniformly over all $f \in \mathcal{F}$ (with $\delta \ge 0$ and the un-repaired radius $B$). However, uniform convergence over `lipschitzModelClass d L` at rate $O(M^{-1/2})$ does not hold in general dimension; moreover, the paper's own proof of Lemma 2 (Appendix A.3, Eq. (29)) applies Hoeffding's inequality to a fixed function $f^* \in \mathcal{F}$, and the proof of Theorem 1 (Appendix A.2, Eq. (14)) only uses the bound for a fixed near-minimizer $f^* \in \mathcal{F}$ alongside the uniform-over-$\mathcal{F}$ Rademacher complexity term in $N$.
    - **Repaired theorem**: `Papers.arxiv_2405_01124.uniform_convergence_u_statistics_of_radius` and `Papers.arxiv_2405_01124.uniform_convergence_u_statistics` (`UniformConvergence.lean`) fix `fStar ∈ lipschitzModelClass d L` outside the high-probability event (pointwise in `fStar`, matching Eq. (14) and Eq. (29) in the paper), require `0 < δ ≤ 1`, and use `sharpUniformLossRadius d L (√d) B₂` from Lemma 1. This suffices for Theorem 1 (`non_asymptotic_erm_bound`).
 
-4. **Lemma 5 (`citelem:von lemma`, `main_arxiv_v3.tex:1767–1776`, Appendix A.4, `arXiv:2405.01124v1`)**:
+4. **Lemma 5 (`citelem:von lemma`, `main_arxiv_v3.tex:1767–1776`, Appendix A.4, `arXiv:2405.01124v5`)**:
    - The source restatement of Theorem 18 in von Luxburg & Bousquet (*JMLR* 5, 2004) omits the uniform boundedness / basepoint assumption on $\widetilde{\mathcal{G}}$; every constant function $g \equiv K$ is $1$-Lipschitz on $[0, 1]$, making the unanchored Rademacher supremum unbounded.
    - **Counterexample & repaired theorem**: `Papers.arxiv_2405_01124.counterexample_lem5_unbounded` (`CoveringAndRademacher.lean`) shows at $N = 1$ that the unanchored $1$-Lipschitz Rademacher average set is not bounded above and finite two-element subclasses exceed any $C \in \mathbb{R}$. The repaired bound `empiricalRademacherComplexity_boundedLipschitzIcc_le` over `boundedLipschitzIcc` (`CoveringAndRademacher.lean`) suffices for Lemmas 3 and 4 because $f(\bm{0}, 0) = \bm{0}$ keeps the induced classes uniformly bounded on $[0, 1]$.
 
@@ -54,7 +56,7 @@ All declarations live in `namespace Papers.arxiv_2405_01124`:
 
 ## Source Correspondence
 
-| Source label (`arXiv:2405.01124v1`, `main_arxiv_v3.tex`) | Lean declaration(s) in `Papers.arxiv_2405_01124` |
+| Source label (`arXiv:2405.01124v5`, `main_arxiv_v3.tex`) | Lean declaration(s) in `Papers.arxiv_2405_01124` |
 | :--- | :--- |
 | Section 2.1, Section 4.1 (`assumption:assumptions`) | `denaturationDataAssumption` |
 | Section 3.1 (`eq:time-aware denoising model`) | `populationTimeAwareLoss`, `IsPopulationRiskMinimizer` |

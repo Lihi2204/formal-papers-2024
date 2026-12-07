@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ryu Sasaki, "Towards verifications of
-   Krylov complexity", arXiv:2403.06391 (v1), https://arxiv.org/abs/2403.06391v1, DOI:
+   Krylov complexity", arXiv:2403.06391 (v2), https://arxiv.org/abs/2403.06391v2, DOI:
    https://doi.org/10.1093/ptep/ptae073. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -17,7 +17,7 @@ public import PaperLib.Analysis.OrthogonalPolynomials.Hahn
 # Exact Krylov Moments for the Hahn and Racah Discrete Systems
 
 Formalizes Section 5.4 of Ryu Sasaki, *Towards verifications of Krylov
-complexity* (`arXiv:2403.06391v1`): the Hahn (`\eqref{Hn}`) and Racah (`\eqref{Ra}`) finite
+complexity* (`arXiv:2403.06391v2`): the Hahn (`\eqref{Hn}`) and Racah (`\eqref{Ra}`) finite
 discrete birth-death systems, verified under standard Lean axioms using
 `Polynomial.hahnPoly`, `Hypergeometric.racahPolynomial`, and
 `Hypergeometric.map_sum_eq_smul_of_bidiagonal`.
@@ -35,7 +35,7 @@ discrete birth-death systems, verified under standard Lean axioms using
 ## Source correspondence
 
 - `main.tex` `\label{sec:HnRa}` (`main.tex:1099-1161`), equations `\eqref{Hn}` and `\eqref{Ra}`
-  (`arXiv:2403.06391v1`).
+  (`arXiv:2403.06391v2`).
 
 ## Formalization Notes
 

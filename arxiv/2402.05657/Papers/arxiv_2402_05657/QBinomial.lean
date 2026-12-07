@@ -43,7 +43,7 @@ of words*, `arXiv:2402.05657`).
 ## Source correspondence
 
 - `parikh.tex`:
-  - Section 1 (`\label{def:qbin}`, lines 140–150):
+  - Section 1 (Definition 1.1, lines 140–150):
     `qBinRev`, `qBinomial`, `qBinomial_def`, `qBinomial_nil_right`, `qBinomial_nil_cons`,
     `qBinomial_nil_left`, `qBinomial_concat_concat`, `qBinomial_concat_of_ne`,
     `qBinomial_concat_eq`, `qBinomialEval`.
@@ -56,7 +56,7 @@ of words*, `arXiv:2402.05657`).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2402_05657
 
@@ -73,10 +73,10 @@ def tri (r : ℤ) : ℤ := r * (r + 1) / 2
 def triNat (n : ℕ) : ℕ := n * (n + 1) / 2
 
 /-- Definitional unfolding of `tri`. -/
-lemma tri_def (r : ℤ) : tri r = r * (r + 1) / 2 := rfl
+lemma tri_def (r : ℤ) : tri r = r * (r + 1) / 2 := by rfl
 
 /-- Definitional unfolding of `triNat`. -/
-lemma triNat_def (n : ℕ) : triNat n = n * (n + 1) / 2 := rfl
+lemma triNat_def (n : ℕ) : triNat n = n * (n + 1) / 2 := by rfl
 
 private lemma two_dvd_mul_add_one_int (r : ℤ) : (2 : ℤ) ∣ r * (r + 1) := by
   rcases Int.even_or_odd r with ⟨k, rfl⟩ | ⟨k, rfl⟩
@@ -96,9 +96,9 @@ lemma two_mul_tri (r : ℤ) : 2 * tri r = r * (r + 1) :=
 lemma two_mul_triNat (n : ℕ) : 2 * triNat n = n * (n + 1) :=
   Nat.mul_div_cancel' (two_dvd_mul_add_one_nat n)
 
-@[simp] lemma tri_zero : tri 0 = 0 := rfl
-@[simp] lemma tri_neg_one : tri (-1) = 0 := rfl
-@[simp] lemma triNat_zero : triNat 0 = 0 := rfl
+@[simp] lemma tri_zero : tri 0 = 0 := by rfl
+@[simp] lemma tri_neg_one : tri (-1) = 0 := by rfl
+@[simp] lemma triNat_zero : triNat 0 = 0 := by rfl
 
 @[simp] lemma triNat_succ (n : ℕ) : triNat (n + 1) = triNat n + (n + 1) := by
   apply Nat.eq_of_mul_eq_mul_left Nat.zero_lt_two
@@ -181,7 +181,7 @@ private lemma qBinRev_eq_zero_of_length_lt :
 noncomputable def qBinomial (u v : List α) : Polynomial ℕ := qBinRev u.reverse v.reverse
 
 /-- Definitional unfolding of `qBinomial` in terms of `qBinRev`. -/
-lemma qBinomial_def (u v : List α) : qBinomial u v = qBinRev u.reverse v.reverse := rfl
+lemma qBinomial_def (u v : List α) : qBinomial u v = qBinRev u.reverse v.reverse := by rfl
 
 @[simp, grind =] lemma qBinomial_nil_right (u : List α) : qBinomial u [] = 1 := by
   simp [qBinomial]
@@ -409,7 +409,7 @@ noncomputable def qBinomialInt (u v : List α) : Polynomial ℤ :=
 
 /-- Definitional unfolding of `qBinomialInt`. -/
 lemma qBinomialInt_def (u v : List α) :
-    qBinomialInt u v = (qBinomial u v).map (Nat.castRingHom ℤ) := rfl
+    qBinomialInt u v = (qBinomial u v).map (Nat.castRingHom ℤ) := by rfl
 
 @[simp, grind =] lemma coeff_qBinomialInt (u v : List α) (k : ℕ) :
     (qBinomialInt u v).coeff k = ((qBinomial u v).coeff k : ℤ) := by simp [qBinomialInt]
@@ -461,7 +461,7 @@ noncomputable def qBinomialEval {R : Type*} [Semiring R] (q : R) (u v : List α)
 
 /-- Definitional unfolding of `qBinomialEval`. -/
 lemma qBinomialEval_def {R : Type*} [Semiring R] (q : R) (u v : List α) :
-    qBinomialEval q u v = (qBinomial u v).eval₂ (Nat.castRingHom R) q := rfl
+    qBinomialEval q u v = (qBinomial u v).eval₂ (Nat.castRingHom R) q := by rfl
 
 /-- Over $\mathbb{N}$, `qBinomialEval` coincides with `Polynomial.eval`. -/
 lemma qBinomialEval_nat (q : ℕ) (u v : List α) :
@@ -515,7 +515,7 @@ noncomputable def qBinomialInvEval (u v : List α) : LaurentPolynomial ℤ :=
 /-- Definitional unfolding of `qBinomialInvEval`. -/
 lemma qBinomialInvEval_def (u v : List α) :
     qBinomialInvEval u v =
-      (qBinomialInt u v).eval₂ LaurentPolynomial.C (LaurentPolynomial.T (-1)) := rfl
+      (qBinomialInt u v).eval₂ LaurentPolynomial.C (LaurentPolynomial.T (-1)) := by rfl
 
 /-- Relation between `qBinomialInvEval` and `LaurentPolynomial.invert` of `toLaurent`. -/
 lemma qBinomialInvEval_eq_invert_toLaurent (u v : List α) :

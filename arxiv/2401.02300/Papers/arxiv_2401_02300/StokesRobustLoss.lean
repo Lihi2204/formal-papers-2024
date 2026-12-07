@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marcin Łoś, Tomasz Służalec, Paweł Maczuga,
    Askold Vilkha, Carlos Uriarte, Maciej Paszyński, "Collocation-based Robust Variational
-   Physics-Informed Neural Networks (CRVPINN)", arXiv:2401.02300 (v1),
+   Physics-Informed Neural Networks (CRVPINN)", arXiv:2401.02300 (v3),
    https://arxiv.org/abs/2401.02300. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Tactic
 
 This module formalizes Section 3.6.3 (`main.tex:1486–1543`, eqs. (80)–(83)) of
 *Collocation-based Robust Variational Physics-Informed Neural Networks (CRVPINN)*
-(`arXiv:2401.02300v1`) under standard Lean axioms:
+(`arXiv:2401.02300v3`) under standard Lean axioms:
 
 1. **7-component discrete Stokes residual** (`stokesResidual7`, eqs. (80) & (82)):
    `RES_{6a}`–`RES_{6g}` and its inner-product pairing with test functions in `StokesTilde N`.

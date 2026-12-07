@@ -1,10 +1,12 @@
 # Addition Theorems for Spin-Weighted Spherical Harmonics
 
-Lean 4 formalization of Alessandro Monteverdi and Elizabeth Winstanley, *Some addition theorems for spin-weighted spherical harmonics*, `arXiv:2410.23201v1` (2024).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Alessandro Monteverdi and Elizabeth Winstanley, *Some addition theorems for spin-weighted spherical harmonics*, `arXiv:2410.23201v2` (2024).
 
 ## Formalization Notes
 
-All notes below refer to the compiled text of `swsh.tex` in `arXiv:2410.23201v1`. Each discrepancy is accompanied by a compiling Lean 4 counterexample on admissible integer-spin quantum numbers and regular spherical coordinates ($\sin \theta \ne 0$, $\sin \theta' \ne 0$, $\sin(\phi - \phi') \ne 0$) in [`Papers/arxiv_2410_23201/Errata.lean`](Papers/arxiv_2410_23201/Errata.lean).
+All notes below refer to the compiled text of `swsh.tex` in `arXiv:2410.23201v2`. Each discrepancy is accompanied by a compiling Lean 4 counterexample on admissible integer-spin quantum numbers and regular spherical coordinates ($\sin \theta \ne 0$, $\sin \theta' \ne 0$, $\sin(\phi - \phi') \ne 0$) in [`Papers/arxiv_2410_23201/Errata.lean`](Papers/arxiv_2410_23201/Errata.lean).
 
 ### 1. Phase Factor in the Addition Theorem (`\label{thm:addition}`, eq. `(3.8)`)
 
@@ -63,14 +65,14 @@ All notes below refer to the compiled text of `swsh.tex` in `arXiv:2410.23201v1`
 - **Title**: *Some addition theorems for spin-weighted spherical harmonics*
 - **Author(s)**: Alessandro Monteverdi, Elizabeth Winstanley
 - **Copyright**: Copyright © 2024 Alessandro Monteverdi, Elizabeth Winstanley (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.23201 (`arXiv:2410.23201v1`); arXiv math-ph (2024)
+- **Source**: https://arxiv.org/abs/2410.23201 (`arXiv:2410.23201v2`); arXiv math-ph (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Formalized version**: `arXiv:2410.23201v1` (`swsh.tex`, Sections III–V).
+- **Formalized version**: `arXiv:2410.23201v2` (`swsh.tex`, Sections III–V).
 - **Scope**: Formalizes all definitions, ladder identities, Euler-angle parameterizations, two-point addition theorems, coincidence limits, and equal-spin reductions for both integer and half-integer spin weights $s, s', m, \ell$, together with explicit counterexamples and amended statements for five sign/phase discrepancies in the preprint.
 - **Namespace**: All declarations live in `namespace Papers.arxiv_2410_23201` and are exported through `Papers/arxiv_2410_23201.lean`.
 
@@ -81,9 +83,9 @@ All notes below refer to the compiled text of `swsh.tex` in `arXiv:2410.23201v1`
 - [`Papers/arxiv_2410_23201/WignerAddition.lean`](Papers/arxiv_2410_23201/WignerAddition.lean): Relative $\mathrm{SU}(2)$ rotations (`rotZ`, `rotY`, `relRot` on `TauCeti.SU2`), Euler angles `eulerAngles` ($\alpha, \beta, \gamma$) satisfying eqs. `(3.7a)`–`(3.7c)`, homogeneous-polynomial $\mathrm{SU}(2)$ representation matrices `repMatrix`, the SWSH addition theorem `swsh_addition_theorem`, and its coincidence sum `swsh_coincidence_sum`.
 - [`Papers/arxiv_2410_23201/AdditionTheorems.lean`](Papers/arxiv_2410_23201/AdditionTheorems.lean): The five first-derivative and azimuthal-weighted two-point addition theorems (`swsh_addition_deriv_theta`, `swsh_addition_mul_m`, `swsh_addition_deriv_theta_both`, `swsh_addition_mul_m_sq`, `swsh_addition_mul_m_deriv_theta`).
 - [`Papers/arxiv_2410_23201/CoincidenceTheorems.lean`](Papers/arxiv_2410_23201/CoincidenceTheorems.lean): The five coincidence-limit addition theorems (`swsh_coincidence_deriv_theta` through `swsh_coincidence_mul_m_deriv_theta`), the five equal-spin ($s' = s$) reductions (`swsh_same_spin_deriv_theta` through `swsh_same_spin_mul_m_deriv_theta`), and non-vacuity witnesses (`witness_int_spin_admissible`, `witness_halfInt_spin_admissible`).
-- [`Papers/arxiv_2410_23201/Errata.lean`](Papers/arxiv_2410_23201/Errata.lean): Compiling counterexamples on admissible integer-spin configurations refuting the five sign/phase discrepancies in `arXiv:2410.23201v1` (see `## Formalization Notes`).
+- [`Papers/arxiv_2410_23201/Errata.lean`](Papers/arxiv_2410_23201/Errata.lean): Compiling counterexamples on admissible integer-spin configurations refuting the five sign/phase discrepancies in `arXiv:2410.23201v2` (see `## Formalization Notes`).
 
-## Correspondence with `arXiv:2410.23201v1`
+## Correspondence with `arXiv:2410.23201v2`
 
 | Source location (`swsh.tex`) | Lean declaration(s) |
 |:--- |:--- |

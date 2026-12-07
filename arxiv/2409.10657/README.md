@@ -1,5 +1,7 @@
 # Underapproximating Safe Domains of Attraction for Discrete-Time Systems (`arXiv:2409.10657`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Mohamed Serry and Jun Liu, *"Underapproximating Safe Domains of Attraction for Discrete-Time Systems Using Implicit Representations of Backward Reachable Sets"* (`arXiv:2409.10657`).
 
 ## Formalization Notes
@@ -40,7 +42,7 @@ The notes below record two minor positivity boundary conditions in Section VI (*
 - **Title**: *Underapproximating Safe Domains of Attraction for Discrete-Time Systems Using Implicit Representations of Backward Reachable Sets*
 - **Author(s)**: Mohamed Serry, Jun Liu
 - **Copyright**: Copyright © 2025 Mohamed Serry, Jun Liu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2409.10657 (`arXiv:2409.10657`); arXiv math.OC (2025)
+- **Source**: https://arxiv.org/abs/2409.10657 (`arXiv:2409.10657v3`); arXiv math.OC (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

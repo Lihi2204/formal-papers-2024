@@ -23,6 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2404.06233"
     source_category: "arxiv"
     arxiv: "2404.06233"
+    arxiv_version: "v3"
     doi: "10.46298/entics.14870"
     venue: "Electronic Notes in Theoretical Informatics and Computer Science, Volume 4 - Proceedings of MFPS XL (December 11, 2024) entics:14870"
 

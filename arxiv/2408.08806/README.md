@@ -1,5 +1,7 @@
 # Predictive Performance of Power Posteriors (`arXiv:2408.08806`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of Yann McLatchie, Edwin Fong, David T. Frazier, and Jeremias Knoblauch, *"Predictive performance of power posteriors"* (`arXiv:2408.08806v2`, 2025).
 
 ## Formalization Notes

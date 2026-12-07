@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ivan Titov, "Variants of Solovay
-   reducibility", arXiv:2410.15563, https://arxiv.org/abs/2410.15563v1. Original paper copyright
+   reducibility", arXiv:2410.15563, https://arxiv.org/abs/2410.15563v3. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.Computability.SingleOracle.Primrec
 # Left-Limit Convergence and Left-c.e. Equivalence for $\mathbb{R}$-Translation Functions
 
 This module formalizes the remaining results of Section 1.4 of Ivan Titov's preprint
-*Variants of Solovay reducibility* (`arXiv:2410.15563v1`) under standard Lean axioms, building on
+*Variants of Solovay reducibility* (`arXiv:2410.15563v3`) under standard Lean axioms, building on
 `Monotonization.lean`:
 
 - **Left-limit convergence**: `monotoneRTranslation_tendsto_of_tendsto`.
@@ -48,7 +48,7 @@ This module formalizes the remaining results of Section 1.4 of Ivan Titov's prep
 
 ## Source correspondence
 
-- `Artikel.tex` (`arXiv:2410.15563v1`, Section 1.4):
+- `Artikel.tex` (`arXiv:2410.15563v3`, Section 1.4):
   `\label{real-monotone-function-left-to-limit}`,
   `\label{leftce-standalone-real}`.
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yeyuan Chen, Zihan Zhang, "Explicit Folded
    Reed-Solomon and Multiplicity Codes Achieve Relaxed Generalized Singleton Bounds",
-   arXiv:2408.15925 (v1), https://arxiv.org/abs/2408.15925v1. Original paper copyright (c) 2025
+   arXiv:2408.15925 (v3), https://arxiv.org/abs/2408.15925v3. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -31,7 +31,7 @@ import Mathlib.Tactic.Positivity
 /-!
 # List-Recovery Lower and Upper Bounds for Folded Reed-Solomon Codes
 
-This module formalizes Section 3.1 of Chen and Zhang (`arXiv:2408.15925v1`), establishing:
+This module formalizes Section 3.1 of Chen and Zhang (`arXiv:2408.15925v3`), establishing:
 1. The cyclic-interval balanced family and linear-independence construction (`cl:distinct`) proving
    non-list-recoverability at `⌈(L + 1 - ℓ)(n - p) / (L + 1)⌉ / n`
    (`not_isListRecoverable_ceil_frs`) and the sharp repaired forms of `thm:listrec`

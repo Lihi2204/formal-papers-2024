@@ -13,6 +13,8 @@ module
 public import Papers.arxiv_2408_05185.MultiParametricLinear
 public import Papers.arxiv_2408_05185.Models
 
+import Mathlib.Tactic.FinCases
+
 /-!
 # Multi-Parametric Linear Programming Theory and Matrix Assembly for Screening
 
@@ -34,9 +36,9 @@ Tsang):
 
 ## Source correspondence
 
-- `arxiv_ver.tex`: Section 4.1 (`\label{UC:MPP_LP}` Eq. `(13)`,
-  Definition 1 Eqs. `(14)`–`(15)`, Lemma 3, Theorem 1 `\label{affine}`, and Eq. `(17)`), together
-  with Figure 4 (`\label{fig: MPP_region}`, `MPP_region.jpg`).
+- `arxiv_ver.tex`: Section 4.1 (Eq. `(13)`,
+  Definition 1 Eqs. `(14)`–`(15)`, Lemma 3, Theorem 1, and Eq. `(17)`), together
+  with Figure 4 (`MPP_region.jpg`).
 
 ## Formalization Notes
 
@@ -44,7 +46,7 @@ None in the general MPLP theory; see `ScreeningMplp.lean` and `MultiAreaModel.le
 screening-model notes.
 -/
 
-@[expose] public section
+public section
 
 open Matrix Set
 open scoped BigOperators
@@ -221,7 +223,7 @@ theorem concaveOn_and_piecewiseAffine_neg_add_affine {m n p : ℕ}
 
 /-- Convexity/concavity, critical-region affinity, finite max/min-affine representation, and
 continuity for paired lower and upper parametric optimal value functions `(fMin, fMax)`. -/
-@[reducible] def PiecewiseAffineBounds {m n p : ℕ}
+@[expose, reducible] def PiecewiseAffineBounds {m n p : ℕ}
     (aMin aMax : Fin n → ℝ) (A : Matrix (Fin m) (Fin n) ℝ) (b : Fin m → ℝ)
     (F : Matrix (Fin m) (Fin p) ℝ) (Θ : Set (Fin p → ℝ)) (fMin fMax : (Fin p → ℝ) → ℝ) : Prop :=
   (ConvexOn ℝ Θ fMin ∧
@@ -452,22 +454,22 @@ theorem col3Unpack_def {N : ℕ} (y : Fin (N + N + N) → ℝ) :
     col3Unpack y =
       (fun i ↦ y (col3Equiv N (Sum.inl (Sum.inl i))),
        fun i ↦ y (col3Equiv N (Sum.inl (Sum.inr i))),
-       fun i ↦ y (col3Equiv N (Sum.inr i))) := rfl
+       fun i ↦ y (col3Equiv N (Sum.inr i))) := by rfl
 
 /-- First block projection of `col3Unpack`. -/
 @[simp]
 theorem col3Unpack_fst {N : ℕ} (y : Fin (N + N + N) → ℝ) (i : Fin N) :
-    (col3Unpack y).1 i = y (col3Equiv N (Sum.inl (Sum.inl i))) := rfl
+    (col3Unpack y).1 i = y (col3Equiv N (Sum.inl (Sum.inl i))) := by rfl
 
 /-- Second block projection of `col3Unpack`. -/
 @[simp]
 theorem col3Unpack_snd_fst {N : ℕ} (y : Fin (N + N + N) → ℝ) (i : Fin N) :
-    (col3Unpack y).2.1 i = y (col3Equiv N (Sum.inl (Sum.inr i))) := rfl
+    (col3Unpack y).2.1 i = y (col3Equiv N (Sum.inl (Sum.inr i))) := by rfl
 
 /-- Third block projection of `col3Unpack`. -/
 @[simp]
 theorem col3Unpack_snd_snd {N : ℕ} (y : Fin (N + N + N) → ℝ) (i : Fin N) :
-    (col3Unpack y).2.2 i = y (col3Equiv N (Sum.inr i)) := rfl
+    (col3Unpack y).2.2 i = y (col3Equiv N (Sum.inr i)) := by rfl
 
 @[simp]
 lemma col3Unpack_pack {N : ℕ} (abc : (Fin N → ℝ) × (Fin N → ℝ) × (Fin N → ℝ)) :
@@ -493,7 +495,7 @@ def ptdfOffsetAffine {N M : ℕ} (G : PowerGrid N M) (j : Fin M) (sgn : ℝ) :
 @[simp]
 lemma ptdfOffsetAffine_apply {N M : ℕ} (G : PowerGrid N M) (j : Fin M) (sgn : ℝ)
     (lHat : Fin N → ℝ) :
-    ptdfOffsetAffine G j sgn lHat = -sgn * ∑ i, G.ptdf i j * lHat i := rfl
+    ptdfOffsetAffine G j sgn lHat = -sgn * ∑ i, G.ptdf i j * lHat i := by rfl
 
 /-- Derives `PiecewiseAffineBounds` for PTDF-based screening infima and suprema from feasibility
 and objective-offset equivalences. -/
@@ -519,5 +521,188 @@ theorem piecewiseAffine_ptdf_screening {N M m n : ℕ} (G : PowerGrid N M) (j : 
       (hoptMax lHat hl))
 
 end MatrixHelpers
+
+/-! ### Non-Degenerate Multi-Region MPLP Critical-Region Witness -/
+
+section CriticalRegionWitness
+
+/-- **Multi-Region MPLP Critical-Region Witness (Definition 1 and Lemma 3)**: on the 1D
+two-constraint MPLP `min {-y | y ≤ 1, y ≤ θ}` over `Θ = [0, 2]`, discharges primal attainment
+and strict complementarity via `Optimization.mem_mplpDualFeasible_iff`, invokes
+`mplp_criticalRegion_partition_and_convex`, and verifies three distinct nonempty critical regions
+`{1}` (for `θ < 1`), `{0, 1}` (at `θ = 1`), and `{0}` (for `θ > 1`) together with Definition 1
+active/inactive sets and optimal values. -/
+theorem twoRegionMplp_criticalRegion_witness :
+    let a : Fin 1 → ℝ := ![-1]
+    let A : Matrix (Fin 2) (Fin 1) ℝ := Matrix.of ![![1], ![1]]
+    let b : Fin 2 → ℝ := ![1, 0]
+    let F : Matrix (Fin 2) (Fin 1) ℝ := Matrix.of ![![0], ![1]]
+    let Θ : Set (Fin 1 → ℝ) := {θ | 0 ≤ θ 0 ∧ θ 0 ≤ 2}
+    Pairwise (Function.onFun Disjoint (Optimization.mplpCriticalRegion a A b F Θ)) ∧
+      (⋃ s₀ : Finset (Fin 2), Optimization.mplpCriticalRegion a A b F Θ s₀) = Θ ∧
+      (∀ θ ∈ Θ, ∃! s₀ : Finset (Fin 2), θ ∈ Optimization.mplpCriticalRegion a A b F Θ s₀) ∧
+      (∀ s₀ : Finset (Fin 2), Convex ℝ (Optimization.mplpCriticalRegion a A b F Θ s₀)) ∧
+      ![0] ∈ Optimization.mplpCriticalRegion a A b F Θ {1} ∧
+      ![1] ∈ Optimization.mplpCriticalRegion a A b F Θ {0, 1} ∧
+      ![2] ∈ Optimization.mplpCriticalRegion a A b F Θ {0} ∧
+      (0 : Fin 2) ∈ Optimization.mplpInactiveSet a A b F ![0] ∧
+      (1 : Fin 2) ∈ Optimization.mplpInactiveSet a A b F ![2] ∧
+      Optimization.mplpOptVal a A b F ![0] = 0 ∧
+      Optimization.mplpOptVal a A b F ![2] = -1 := by
+  intro a A b F Θ
+  have hΘ : Convex ℝ Θ := by
+    rw [convex_iff_add_mem]
+    intro x hx y hy c₁ c₂ hc₁ hc₂ hsum
+    simp only [Θ, mem_ofPred_eq, Pi.add_apply, Pi.smul_apply, smul_eq_mul] at hx hy ⊢
+    exact ⟨by nlinarith [hx.1, hy.1], by nlinarith [hx.2, hy.2]⟩
+  have hfeas_iff : ∀ θ (y : Fin 1 → ℝ),
+      y ∈ Optimization.mplpFeasible A b F θ ↔ y 0 ≤ 1 ∧ y 0 ≤ θ 0 := by
+    intro θ y
+    rw [Optimization.mem_mplpFeasible_iff, Fin.forall_fin_two]
+    simp [A, b, F, Matrix.mulVec, dotProduct]
+  have hyStar_opt : ∀ θ, ![min 1 (θ 0)] ∈ Optimization.mplpOptSet a A b F θ := by
+    intro θ
+    refine ⟨(hfeas_iff θ ![min 1 (θ 0)]).mpr ⟨min_le_left _ _, min_le_right _ _⟩, fun z hz ↦ ?_⟩
+    obtain ⟨hz1, hz2⟩ := (hfeas_iff θ z).mp hz
+    have hzm : z 0 ≤ min 1 (θ 0) := le_min hz1 hz2
+    simp only [a, dotProduct, Fin.sum_univ_one, Matrix.cons_val_zero, neg_mul, one_mul,
+      neg_le_neg_iff]
+    exact hzm
+  have hopt_eq : ∀ θ (y : Fin 1 → ℝ),
+      y ∈ Optimization.mplpOptSet a A b F θ → y 0 = min 1 (θ 0) := by
+    intro θ y hy
+    have h1 := (hyStar_opt θ).dotProduct_le hy.mem_mplpFeasible
+    have h2 := hy.dotProduct_le (hyStar_opt θ).mem_mplpFeasible
+    simp only [a, dotProduct, Fin.sum_univ_one, Matrix.cons_val_zero, neg_mul, one_mul,
+      neg_le_neg_iff] at h1 h2
+    linarith
+  have hval : ∀ θ, Optimization.mplpOptVal a A b F θ = -min 1 (θ 0) := by
+    intro θ
+    have h := (hyStar_opt θ).dotProduct_eq_mplpOptVal
+    simp only [a, dotProduct, Fin.sum_univ_one, Matrix.cons_val_zero, neg_mul, one_mul] at h
+    exact h.symm
+  have hact_lt : ∀ {θ : Fin 1 → ℝ}, θ 0 < 1 →
+      Optimization.mplpActiveSet a A b F θ = {1} := by
+    intro θ hθ
+    ext i
+    rw [Optimization.mem_mplpActiveSet_iff, Finset.mem_singleton]
+    fin_cases i <;> dsimp
+    · simp only [Fin.reduceEq, iff_false, not_forall]
+      refine ⟨![min 1 (θ 0)], hyStar_opt θ, ?_⟩
+      simp only [A, b, F, Matrix.mulVec, dotProduct, Fin.sum_univ_one, Matrix.of_apply,
+        Matrix.cons_val_zero, one_mul, zero_mul, add_zero, min_eq_right (le_of_lt hθ)]
+      linarith
+    · simp only [iff_true]
+      intro y hy
+      simp only [A, b, F, Matrix.mulVec, dotProduct, Fin.sum_univ_one, Matrix.of_apply,
+        Matrix.cons_val_one, Matrix.cons_val_zero, one_mul, zero_add]
+      rw [hopt_eq θ y hy, min_eq_right (le_of_lt hθ)]
+  have hact_gt : ∀ {θ : Fin 1 → ℝ}, 1 < θ 0 →
+      Optimization.mplpActiveSet a A b F θ = {0} := by
+    intro θ hθ
+    ext i
+    rw [Optimization.mem_mplpActiveSet_iff, Finset.mem_singleton]
+    fin_cases i <;> dsimp
+    · simp only [iff_true]
+      intro y hy
+      simp only [A, b, F, Matrix.mulVec, dotProduct, Fin.sum_univ_one, Matrix.of_apply,
+        Matrix.cons_val_zero, one_mul, zero_mul, add_zero]
+      rw [hopt_eq θ y hy, min_eq_left (le_of_lt hθ)]
+    · simp only [Fin.reduceEq, iff_false, not_forall]
+      refine ⟨![min 1 (θ 0)], hyStar_opt θ, ?_⟩
+      simp only [A, b, F, Matrix.mulVec, dotProduct, Fin.sum_univ_one, Matrix.of_apply,
+        Matrix.cons_val_one, Matrix.cons_val_zero, one_mul, zero_add, min_eq_left (le_of_lt hθ)]
+      linarith
+  have hact_eq : ∀ {θ : Fin 1 → ℝ}, θ 0 = 1 →
+      Optimization.mplpActiveSet a A b F θ = {0, 1} := by
+    intro θ hθ
+    ext i
+    rw [Optimization.mem_mplpActiveSet_iff, Finset.mem_insert, Finset.mem_singleton]
+    fin_cases i <;> dsimp
+    · simp only [Fin.reduceEq, or_false, iff_true]
+      intro y hy
+      simp only [A, b, F, Matrix.mulVec, dotProduct, Fin.sum_univ_one, Matrix.of_apply,
+        Matrix.cons_val_zero, one_mul, zero_mul, add_zero]
+      rw [hopt_eq θ y hy, hθ, min_self]
+    · simp only [or_true, iff_true]
+      intro y hy
+      simp only [A, b, F, Matrix.mulVec, dotProduct, Fin.sum_univ_one, Matrix.of_apply,
+        Matrix.cons_val_one, Matrix.cons_val_zero, one_mul, zero_add]
+      rw [hopt_eq θ y hy, hθ, min_self]
+  have hdual : ∀ μ : Fin 2 → ℝ,
+      0 ≤ μ 0 → 0 ≤ μ 1 → μ 0 + μ 1 = 1 → μ ∈ Optimization.mplpDualFeasible a A := by
+    intro μ h0 h1 hsum
+    rw [Optimization.mem_mplpDualFeasible_iff]
+    refine ⟨fun j ↦ by fin_cases j <;> assumption, ?_⟩
+    ext k
+    obtain rfl : k = 0 := Subsingleton.elim k 0
+    simp only [Pi.add_apply, Pi.zero_apply, Matrix.mulVec_transpose, Matrix.vecMul, dotProduct,
+      Fin.sum_univ_two, A, a, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+      mul_one]
+    linarith
+  have hsc : ∀ s₀ : Finset (Fin 2), ∀ θ ∈ Optimization.mplpCriticalRegion a A b F Θ s₀,
+      ∃ μ ∈ Optimization.mplpDualFeasible a A,
+        -(b + F *ᵥ θ) ⬝ᵥ μ = Optimization.mplpOptVal a A b F θ ∧ ∀ j ∈ s₀, 0 < μ j := by
+    intro s₀ θ hθ
+    rw [Optimization.mem_mplpCriticalRegion_iff] at hθ
+    rcases lt_trichotomy (θ 0) 1 with hlt | heq | hgt
+    · have hs₀ : s₀ = {1} := hθ.2.symm.trans (hact_lt hlt)
+      subst hs₀
+      refine ⟨![0, 1], hdual ![0, 1] le_rfl zero_le_one (by norm_num), ?_, fun j hj ↦ ?_⟩
+      · rw [hval θ, min_eq_right (le_of_lt hlt)]
+        simp [b, F, dotProduct]
+      · simp only [Finset.mem_singleton] at hj
+        subst hj
+        norm_num
+    · have hs₀ : s₀ = {0, 1} := hθ.2.symm.trans (hact_eq heq)
+      subst hs₀
+      refine ⟨![1 / 2, 1 / 2], hdual ![1 / 2, 1 / 2] (by norm_num) (by norm_num) (by norm_num),
+        ?_, fun j hj ↦ ?_⟩
+      · rw [hval θ, heq, min_self]
+        simp [b, F, dotProduct, heq]
+        ring
+      · simp only [Finset.mem_insert, Finset.mem_singleton] at hj
+        rcases hj with rfl | rfl <;> norm_num
+    · have hs₀ : s₀ = {0} := hθ.2.symm.trans (hact_gt hgt)
+      subst hs₀
+      refine ⟨![1, 0], hdual ![1, 0] zero_le_one le_rfl (by norm_num), ?_, fun j hj ↦ ?_⟩
+      · rw [hval θ, min_eq_left (le_of_lt hgt)]
+        simp [b, F, dotProduct]
+      · simp only [Finset.mem_singleton] at hj
+        subst hj
+        norm_num
+  obtain ⟨hpair, hunion, huniq, hconv⟩ :=
+    mplp_criticalRegion_partition_and_convex a A b F Θ hΘ
+      (fun θ _ ↦ ⟨![min 1 (θ 0)], hyStar_opt θ⟩) hsc
+  have hr0 : ![0] ∈ Optimization.mplpCriticalRegion a A b F Θ {1} := by
+    rw [Optimization.mem_mplpCriticalRegion_iff]
+    exact ⟨⟨by norm_num, by norm_num⟩, hact_lt (by norm_num)⟩
+  have hr1 : ![1] ∈ Optimization.mplpCriticalRegion a A b F Θ {0, 1} := by
+    rw [Optimization.mem_mplpCriticalRegion_iff]
+    exact ⟨⟨by norm_num, by norm_num⟩, hact_eq (by norm_num)⟩
+  have hr2 : ![2] ∈ Optimization.mplpCriticalRegion a A b F Θ {0} := by
+    rw [Optimization.mem_mplpCriticalRegion_iff]
+    exact ⟨⟨by norm_num, by norm_num⟩, hact_gt (by norm_num)⟩
+  have hinact0 : (0 : Fin 2) ∈ Optimization.mplpInactiveSet a A b F ![0] := by
+    rw [Optimization.mem_mplpInactiveSet_iff]
+    have hopt0 : (![0] : Fin 1 → ℝ) ∈ Optimization.mplpOptSet a A b F ![0] := by
+      simpa [show min (1 : ℝ) ((![0] : Fin 1 → ℝ) 0) = 0 by norm_num] using hyStar_opt ![0]
+    refine ⟨![0], hopt0, ?_⟩
+    simp [A, b, F, Matrix.mulVec, dotProduct]
+  have hinact2 : (1 : Fin 2) ∈ Optimization.mplpInactiveSet a A b F ![2] := by
+    rw [Optimization.mem_mplpInactiveSet_iff]
+    have hopt2 : (![1] : Fin 1 → ℝ) ∈ Optimization.mplpOptSet a A b F ![2] := by
+      simpa [show min (1 : ℝ) ((![2] : Fin 1 → ℝ) 0) = 1 by norm_num] using hyStar_opt ![2]
+    refine ⟨![1], hopt2, ?_⟩
+    simp [A, b, F, Matrix.mulVec, dotProduct]
+  have hval0 : Optimization.mplpOptVal a A b F ![0] = 0 := by
+    rw [hval ![0]]
+    norm_num
+  have hval2 : Optimization.mplpOptVal a A b F ![2] = -1 := by
+    rw [hval ![2]]
+    norm_num
+  exact ⟨hpair, hunion, huniq, hconv, hr0, hr1, hr2, hinact0, hinact2, hval0, hval2⟩
+
+end CriticalRegionWitness
 
 end Papers.arxiv_2408_05185

@@ -23,6 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2407.07379"
     source_category: "arxiv"
     arxiv: "2407.07379"
+    arxiv_version: "v2"
     submitted_date: "2025-07-08"
     updated_date: "2025-07-09"
 
@@ -46,14 +47,14 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 
 fidelity:
-  divergences: "Minor sign, subscript, and basepoint-translation slips in source derivations and Section 3.4 formulas, documented with counterexamples and sharp repaired theorems in README.md (Formalization Notes)."
+  divergences: "Minor sign, subscript, basepoint-translation, and Section 1 Lipschitz arc-length reparametrization regularity notes, documented with counterexamples and sharp repaired theorems in README.md (Formalization Notes)."
 
 review:
   status: "agent-reviewed"

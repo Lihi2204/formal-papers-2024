@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2410.07993`: Uniform Discrepancy Bound for Almost Colour-Balanced Perfect Matchings
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Lawrence Hollom, *"A uniform bound on almost colour-balanced perfect matchings in colour-balanced cliques"* (`arXiv:2410.07993`, `main.tex`, submitted 2024-10-10).
 
 All definitions, intermediate constructions, lemmas, shared-carrier counterexamples, nonvacuity witnesses, and main theorems (`thm_warm_up_lt`, `thm_warm_up`, `thm_pardey`, `thm_main`, `thm_main_two_mul_n_mul_k`, and `pardeyRautenbach_uniform_at_k`) are proved under **Standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms, zero allowlisted megatheorems, and zero `sorry` placeholders. The two open research questions in `sec:conclusion` (`main.tex:L513-536`, comparing local vs. global minima of `f` and asking for `H`-factor analogues) are open questions posed by the author rather than proved theorems, while `conj:pardey` (`main.tex:L67-77`) is formalized as `SimpleGraph.EdgeLabeling.PardeyRautenbachConjecture` (`PaperLib.Combinatorics.EdgeColoring.BalancedMatching`).
@@ -9,7 +11,7 @@ All definitions, intermediate constructions, lemmas, shared-carrier counterexamp
 - **Title**: *A uniform bound on almost colour-balanced perfect matchings in colour-balanced cliques*
 - **Author(s)**: Lawrence Hollom
 - **Copyright**: Copyright © 2024 Lawrence Hollom (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.07993 (`arXiv:2410.07993`); arXiv math.CO (2024)
+- **Source**: https://arxiv.org/abs/2410.07993 (`arXiv:2410.07993v1`); arXiv math.CO (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (including `## Formalization Notes`) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

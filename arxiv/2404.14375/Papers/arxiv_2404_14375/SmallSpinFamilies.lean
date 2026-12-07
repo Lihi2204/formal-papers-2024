@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dragomir Ž. Đoković, "Two classes of
    Hadamard matrices of Goethals-Seidel type", arXiv:2404.14375,
-   https://arxiv.org/abs/2404.14375v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2404.14375v3. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Section 2 ("Parameters and Hadamard matrices of spin type for $v < 100$",
 `main.tex` lines 191–426) of Dragomir Ž. Đoković, *"Two classes of Hadamard matrices of
-Goethals-Seidel type"* (`arXiv:2404.14375v1`):
+Goethals-Seidel type"* (`arXiv:2404.14375v3`):
 
 1. **Complete classification of spin-type parameter sets for `v < 100`** (`main.tex` line 193):
    `spinParamSetsLt100` (all 42 quadruples `(v, k₀, k, lam)` with `v < 100` satisfying

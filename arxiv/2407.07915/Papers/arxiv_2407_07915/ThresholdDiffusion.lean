@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Beth M. Stokes, Tim Rogers, Richard James,
    "Speed and shape of population fronts with density-dependent diffusion", arXiv:2407.07915
-   (v1), https://arxiv.org/abs/2407.07915v1, DOI: https://doi.org/10.1007/s11538-024-01381-2.
+   (v2), https://arxiv.org/abs/2407.07915v2, DOI: https://doi.org/10.1007/s11538-024-01381-2.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -38,7 +38,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Threshold-Dependent Diffusion: Flux Approximation, Variational Bound, and Front Profile
 
-Formalizes Section 3.3 of Stokes, Rogers, and James (`arXiv:2407.07915v1`)
+Formalizes Section 3.3 of Stokes, Rogers, and James (`arXiv:2407.07915v2`)
 for the threshold diffusion coefficient `D(u) = max(0, u - θ)` with `0 < θ < 1` and logistic
 reaction `f(u) = u * (1 - u)`:
 - Flux-variable ODE `w(w' - c) + f D = 0` for `w = D v`.
@@ -69,7 +69,7 @@ reaction `f(u) = u * (1 - u)`:
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2407.07915v1`, Section ):
+From `main.tex` (`arXiv:2407.07915v2`, Section ):
 * Line 277: `thresholdDiffusion`.
 * Line 283 (flux ODE): `IsFluxODE`, `isFluxODE_of_isReducedPhaseODE`.
 * Lines 285–292 (trial function `s̃`): `fluxApproxW`, `hasDerivAt_fluxApproxW_at_theta`,

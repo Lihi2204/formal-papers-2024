@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rom Pinchasi, "A Note on Lenses in
-   Arrangements of Pairwise Intersecting Circles in the Plane", arXiv:2403.05270,
-   https://arxiv.org/abs/2403.05270, DOI: https://doi.org/10.37236/12054. Original paper
+   Arrangements of Pairwise Intersecting Circles in the Plane", arXiv:2403.05270v1,
+   https://arxiv.org/abs/2403.05270v1, DOI: https://doi.org/10.37236/12054. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 
 Formalizes the first without-loss-of-generality reduction in Section 1 of Rom Pinchasi,
 *"A note on lenses in arrangements of pairwise intersecting circles in the plane"*
-(`arXiv:2403.05270`, lines 210–236):
+(`arXiv:2403.05270v1`, lines 210–236):
 
 * **Nested-disc elimination (`nested_disc_no_lens`, `exists_noNestedDiscs_subfamily`)**:
   If `C₁, C₂ ∈ F` are distinct circles in a pairwise intersecting family `F` and the closed disc
@@ -39,8 +39,7 @@ Formalizes the first without-loss-of-generality reduction in Section 1 of Rom Pi
 
 ## Source correspondence
 
-* `lenses_int_circles.tex` (Section 1, lines 210–236,
-  Figure `\ref{fig:not_contained}`).
+* `lenses_int_circles.tex` (Section 1, lines 210–236, Figure 2).
 
 ## Formalization notes
 

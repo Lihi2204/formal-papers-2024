@@ -1,8 +1,10 @@
 # Relative Sizes of Iterated Sumsets (`arXiv:2412.18598`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-All items below refer to `main.tex` in `arXiv:2412.18598v2` (revised 2025-01-05).
+All items below refer to `main.tex` in `arXiv:2412.18598v3` (revised 2025-01-05).
 
 ### 1. Ambient group in Theorem 1.2 (`main.tex`, line 113)
 
@@ -36,14 +38,14 @@ All items below refer to `main.tex` in `arXiv:2412.18598v2` (revised 2025-01-05)
 - **Title**: *Relative sizes of iterated sumsets*
 - **Author(s)**: Noah Kravitz
 - **Copyright**: Copyright © 2025 Noah Kravitz (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2412.18598 (`arXiv:2412.18598v2`, revised 2025-01-05); DOI: https://doi.org/10.1016/j.jnt.2025.01.007; *Journal of Number Theory*
+- **Source**: https://arxiv.org/abs/2412.18598 (`arXiv:2412.18598v3`, revised 2025-01-05); DOI: https://doi.org/10.1016/j.jnt.2025.01.007; *Journal of Number Theory*
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint (`arXiv:2412.18598v2`). No endorsement by or affiliation with the original author or copyright holder is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint (`arXiv:2412.18598v3`). No endorsement by or affiliation with the original author or copyright holder is implied.
 
 ## Overview & Scope
 
-This directory contains a complete, `sorry`-free Lean 4 formalization of Noah Kravitz's paper *Relative sizes of iterated sumsets* (`arXiv:2412.18598v2`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This directory contains a complete, `sorry`-free Lean 4 formalization of Noah Kravitz's paper *Relative sizes of iterated sumsets* (`arXiv:2412.18598v3`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 All theorems, propositions, and lemmas from Sections 1–4 of the paper are formalized on standard Mathlib additive-group and finset sumset types (`Finset G`, `h • A`, `Equiv.Perm (Fin n)`), using the coordinatewise relative-order predicate `HasSameRelOrder`. Two minor statement adjustments in Section 3 (making the ambient group `ℤ` explicit in `thm_extension` and correcting the parameter bounds on `v_i` in `Z(u, v, w)`) and two minor proof-step slips in Sections 2.2 and 4.2 are documented with compiling Lean counterexamples in `## Formalization Notes`.
 

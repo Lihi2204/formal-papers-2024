@@ -23,7 +23,7 @@ import Mathlib.Topology.ContinuousMap.Weierstrass
 # Smooth Weighted Approximation and Corollary A.3 for General Lag Weights
 
 This module extends Proposition 2.6 from $C^2([0, 1])$ lag weights to general measurable weights
-with $\zeta_w < \infty$ for `arXiv:2410.00278v1` under standard Lean axioms:
+with $\zeta_w < \infty$ for `arXiv:2410.00278v2` under standard Lean axioms:
 
 1. **Smooth weighted $L^2((1 - u)\,\mathrm{d}u)$ approximation**
    (`exists_contDiffOn_heWeightFactor_sub_lt`): approximation of any measurable weight $w$ with
@@ -38,7 +38,7 @@ with $\zeta_w < \infty$ for `arXiv:2410.00278v1` under standard Lean axioms:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2410.00278v1`), Appendix A (`\label{corollary:generalization}`,
+* `main.tex` (`arXiv:2410.00278v2`), Appendix A (`\label{corollary:generalization}`,
   lines 2092–2167).
 -/
 

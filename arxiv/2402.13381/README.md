@@ -1,5 +1,7 @@
 # Formalization of `arxiv-2402.13381`: *Tree Quasi-Separable Matrices*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization under standard Lean axioms (zero `sorry`s, zero megatheorems or conditional
 conjecture hypotheses) of the staged preprint `arXiv:2402.13381v2`
 (`main.tex`: Nithin Govindarajan, Shivkumar Chandrasekaran, and Patrick Dewilde,

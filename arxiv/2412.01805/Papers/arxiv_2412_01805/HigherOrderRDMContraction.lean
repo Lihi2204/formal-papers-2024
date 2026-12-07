@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julia Liebert, Federico Castillo,
    Jean-Philippe Labbé, Tomasz Maciazek, Christian Schilling, "Solving one-body ensemble
-   N-representability problems with spin", arXiv:2412.01805 (v1),
-   https://arxiv.org/abs/2412.01805v1, DOI: https://doi.org/10.22331/q-2025-12-02-1921. Original
+   N-representability problems with spin", arXiv:2412.01805 (v2),
+   https://arxiv.org/abs/2412.01805v2, DOI: https://doi.org/10.22331/q-2025-12-02-1921. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,14 +29,14 @@ import TauCeti.Analysis.Matrix.Spectrum
 /-!
 # Contraction Conditions for Higher-Order Reduced Density Matrices
 
-Formalization of Section 5.3 (`Eqs. (47)–(48)`) of Liebert–Castillo–Labbé–Maciazek–Schilling
-(`arXiv:2412.01805v1`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+Formalization of Section 5.3 (`Eqs. (61)–(63)`) of Liebert–Castillo–Labbé–Maciazek–Schilling
+(`arXiv:2412.01805v2`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Ordered multi-fermion Fock operators**: `fockCreateList`, `fockAnnihilList`,
    `fockCreateSubset`, `fockAnnihilSubset`, Hilbert adjointness (`inner_fockCreateSubset_eq`),
    Slater basis projector identities, sorted insertion formulas, and
    `oneBody_basisFun_coeff_smul`.
-2. **Normalized `p`-particle partial trace and contraction (`Eqs. (47)–(48)`)**:
+2. **Normalized `p`-particle partial trace and contraction (`Eqs. (61)–(63)`)**:
    `pPartialTraceOp`, `trace_pPartialTraceOp_eq`, Hermiticity
    (`pPartialTraceOp_matrix_isHermitian`), positivity (`pPartialTraceOp_matrix_posSemidef`),
    `pBodyOrbitalRDM`, `relaxedPRDMSet`, `pBodyOrbitalRDM_mem_relaxedOrbitalRDMs`, and
@@ -44,7 +44,7 @@ Formalization of Section 5.3 (`Eqs. (47)–(48)`) of Liebert–Castillo–Labbé
 
 ## Source correspondence
 
-* `w-spin-v5quantum.tex` (`arXiv:2412.01805v1`), Section 5.3
+* `w-spin-v5quantum.tex` (`arXiv:2412.01805v2`), Section 5.3
   (`w-spin-v5quantum.tex:683–705`).
 
 ## Formalization Notes
@@ -625,7 +625,7 @@ end MultiFermionOperators
 section PartialTraceAndContraction
 
 /-- Exact normalized `p`-particle partial trace `\binom{N}{p} \mathrm{Tr}_{N-p}[\Gamma]`,
-mapping `N`-fermion operators to `p`-fermion operators (`Eq. (47)`). -/
+mapping `N`-fermion operators to `p`-fermion operators (`Eq. (61)`). -/
 noncomputable def pPartialTraceOp (N p d : ℕ) :
     (FermionHilbertSpace N d →ₗ[ℂ] FermionHilbertSpace N d) →ₗ[ℂ]
       (FermionHilbertSpace p d →ₗ[ℂ] FermionHilbertSpace p d) where
@@ -1078,8 +1078,8 @@ theorem pPartialTraceOp_one_comm_spinSz {N d : ℕ}
       exact fullOneRDM_eq_zero_of_ne_spin hcomm (ofLex a).1 (ofLex b).1 hspin
     rw [hfull, mul_zero, mul_zero]
 
-/-- Contraction map `\mu^{(p)}` from `p`-fermion operators to `d × d` orbital 1RDMs (`Eq. (48)`).
--/
+/-- Contraction map `\mu^{(p)}` from `p`-fermion operators to `d × d` orbital 1RDMs
+(`Eqs. (62)–(63)`). -/
 noncomputable def pBodyOrbitalRDM (N p d : ℕ)
     (Γp : FermionHilbertSpace p d →ₗ[ℂ] FermionHilbertSpace p d) : Matrix (Fin d) (Fin d) ℂ :=
   ((Nat.choose (N - 1) (p - 1) : ℝ)⁻¹ : ℂ) • orbitalRDM p d Γp
@@ -1170,7 +1170,7 @@ theorem pBodyOrbitalRDM_pPartialTraceOp_eq {N p d : ℕ} (hp : 1 ≤ p) (hpN : p
     LinearMap.add_comp, LinearMap.add_comp, map_add, map_add, hone, hone, ← mul_add, ← mul_assoc,
     hmul, one_mul]
 
-/-- Relaxed `w`-ensemble `p`-particle RDM set `\overline{\mathcal{E}}^p_{N,S,M}(w)` (`Eq. (47)`).
+/-- Relaxed `w`-ensemble `p`-particle RDM set `\overline{\mathcal{E}}^p_{N,S,M}(w)` (`Eq. (61)`).
 -/
 noncomputable def relaxedPRDMSet (N twoS : ℕ) (twoM : ℤ) (d : ℕ)
     (hlo : -(twoS : ℤ) ≤ twoM) (hhi : twoM ≤ (twoS : ℤ))
@@ -1261,7 +1261,7 @@ theorem relaxedPRDMSet_pPartialTrace_one_comm_spinSz {N twoS : ℕ} {twoM : ℤ}
   rcases mem_relaxedPRDMSet_iff.mp hΓ1 with ⟨Γ, _, rfl⟩
   exact pPartialTraceOp_one_comm_spinSz (sectorEmbedOp_comm_spinSz N twoS twoM d hlo hhi hpar Γ)
 
-/-- **Contraction condition (`Eq. (48)`)**: for `1 ≤ p ≤ N`, the contraction map `μ^{(p)}` sends
+/-- **Contraction condition (`Eq. (62)`)**: for `1 ≤ p ≤ N`, the contraction map `μ^{(p)}` sends
 every `Γ^{(p)} ∈ \overline{\mathcal{E}}^p_{N,S,M}(w)` into `\overline{\mathcal{L}}^1_{N,S}(w)`.
 -/
 theorem pBodyOrbitalRDM_mem_relaxedOrbitalRDMs {N twoS : ℕ} {twoM : ℤ} {d : ℕ}
@@ -1276,7 +1276,7 @@ theorem pBodyOrbitalRDM_mem_relaxedOrbitalRDMs {N twoS : ℕ} {twoM : ℤ} {d : 
   rw [sectorOrbitalRDMLin_apply, sectorOrbitalRDM_eq_orbitalRDM,
     pBodyOrbitalRDM_pPartialTraceOp_eq hp hpN]
 
-/-- **Spectral polytope contraction condition (`Eq. (48)`)**: for `1 ≤ p ≤ N` and nonnegative
+/-- **Spectral polytope contraction condition (`Eq. (62)`)**: for `1 ≤ p ≤ N` and nonnegative
 antitone weights `w`, the ordered eigenvalues of `pBodyOrbitalRDM N p d Γp` for any
 `Γp ∈ relaxedPRDMSet ... p (zeroPadWeights hr w)` belong to `spectralPolytopeVRep N twoS d r w`.
 -/

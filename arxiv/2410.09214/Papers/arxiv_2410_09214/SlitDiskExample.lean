@@ -27,18 +27,18 @@ remark showing that distributional normal traces of smooth divergence-free vecto
 to localize on shared open boundary portions when two domains agree only at the level of their
 boundaries rather than locally as open sets, under standard Lean axioms:
 
-* **Slit disk vs. upper half-disk**: for $V = B_1(0) \setminus \{(x_1, 0) : x_1 \ge 0\}$,
-  $U = \{x \in V : x_2 > 0\} = B_1(0)^+$, $A = \{x \in B_1(0) : x_1 > 0\}$, and the smooth
+* **Slit disk vs. upper half-disk**: for $V = B_1(0) \setminus \{(x_1, 0): x_1 \ge 0\}$,
+  $U = \{x \in V: x_2 > 0\} = B_1(0)^+$, $A = \{x \in B_1(0): x_1 > 0\}$, and the smooth
   constant vertical field $\mathbf{F}(x) = e_2 = (0, 1) \in \mathcal{DM}^\infty_{\mathrm{loc}}
   (\mathbb{R}^2)$, we have $U \subseteq V$ and
-  $A \cap \partial U = A \cap \partial V = \{(x_1, 0) : 0 < x_1 < 1\}$, while
+  $A \cap \partial U = A \cap \partial V = \{(x_1, 0): 0 < x_1 < 1\}$, while
   $\mathcal{L}^2(B_1(0) \setminus V) = 0$ implies
   $\langle \mathbf{F} \cdot \nu, \varphi \rangle_{\partial V} =
   \langle \mathbf{F} \cdot \nu, \varphi \rangle_{\partial B_1(0)}$ for all
   $\varphi \in C^1_{\mathrm{c}}(\mathbb{R}^2)$, yielding
   $(\mathbf{F} \cdot \nu)_{\partial V} \mathbin{\llcorner} (A \cap \partial V) = 0$ whereas
   $(\mathbf{F} \cdot \nu)_{\partial U} \mathbin{\llcorner} (A \cap \partial U) =
-  \mathcal{H}^1 \mathbin{\llcorner} \{(x_1, 0) : 0 < x_1 < 1\} \neq 0$.
+  \mathcal{H}^1 \mathbin{\llcorner} \{(x_1, 0): 0 < x_1 < 1\} \neq 0$.
 * **Sharpness of local set equality**: the hypothesis $U \cap A = V \cap A$ in normal-trace
   localization cannot be weakened to $A \cap \partial U = A \cap \partial V$, even when
   $U \subseteq V$ and $\mathbf{F}$ is smooth and divergence-free.
@@ -68,7 +68,7 @@ boundaries rather than locally as open sets, under standard Lean axioms:
 ## Source correspondence
 
 * Source: `arXiv:2410.09214v1` (`main.tex`).
-* Example 5.2 (`\label{eq:localisation_counterexample2}`, Eqs. 5.20–5.27, lines 1944–1970):
+* Example 5.2 (Eqs. 5.20–5.27, lines 1944–1970):
   `slitDisk`, `upperHalfDisk`, `rightOpenDisk`, `openSlitSegment`, `verticalConstField`,
   `upperHalfDisk_eq_ball_inter`, `upperHalfDisk_subset_slitDisk`,
   `rightOpenDisk_inter_frontier_upperHalfDisk`, `rightOpenDisk_inter_frontier_slitDisk`,
@@ -79,8 +79,8 @@ boundaries rather than locally as open sets, under standard Lean axioms:
   `slitDiskTraceMeasure_restrict_rightOpenDisk_inter_frontier`,
   `upperHalfDiskTraceMeasure_restrict_rightOpenDisk_inter_frontier`,
   `upperHalfDiskTraceMeasure_restrict_ne_slitDiskTraceMeasure`.
-* Remark 5.4 (sharpness of $U \cap A = V \cap A$ in Theorem 5.3 `\label{thm:localisation}`,
-  lines 2038–2045): `exists_subset_and_inter_frontier_eq_and_normalTrace_restrict_ne`.
+* Remark 5.4 (sharpness of $U \cap A = V \cap A$ in Theorem 5.3 lines 2038–2045):
+`exists_subset_and_inter_frontier_eq_and_normalTrace_restrict_ne`.
 
 ## Formalization notes
 

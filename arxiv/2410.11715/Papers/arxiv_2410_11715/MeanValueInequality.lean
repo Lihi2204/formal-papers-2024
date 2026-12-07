@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian Rose, "Gaussian upper heat kernel
    bounds and Faber-Krahn inequalities on graphs", arXiv:2410.11715,
-   https://arxiv.org/abs/2410.11715v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2410.11715v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Discrete De Giorgi-Grigor'yan Iteration and Mean Value Inequality on Graphs
 
 This module formalizes Subsections 3.2 and 3.3 of Christian Rose, *Gaussian upper heat kernel
-bounds and Faber-Krahn inequalities on graphs* (`arXiv:2410.11715v1`), establishing the discrete
+bounds and Faber-Krahn inequalities on graphs* (`arXiv:2410.11715v2`), establishing the discrete
 elementary pointwise estimate at a single vertex, the relative Faber-Krahn De Giorgi iteration
 step on concentric intrinsic balls, and the $\ell^2$-mean value inequality for non-negative heat
 subsolutions on locally finite weighted graphs, under standard Lean axioms.
@@ -39,7 +39,7 @@ subsolutions on locally finite weighted graphs, under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2410.11715v1`), Subsections 3.2
+Corresponds to `main.tex` (`arXiv:2410.11715v2`), Subsections 3.2
 and 3.3 (`main.tex:1028–1508`, and
 `\label{thm:mv}`).
 

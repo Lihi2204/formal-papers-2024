@@ -1,4 +1,6 @@
-# Partition Function Approach to Non-Gaussian Likelihoods (`arXiv:2411.13625v1`)
+# Partition Function Approach to Non-Gaussian Likelihoods (`arXiv:2411.13625v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the statistical-mechanics and information-theoretic framework for Bayesian
 inference developed by Rebecca Maria Kuntz, Heinrich von Campe, Tobias Röspel, Maximilian Philipp
@@ -10,7 +12,7 @@ The notes below record four algebraic discrepancies and one normalization adjust
 the compiled LaTeX source (`partition_info_new.tex`) of Rebecca Maria Kuntz, Heinrich von Campe,
 Tobias Röspel, Maximilian Philipp Herzog, and Björn Malte Schäfer, *Partition function approach to
 non-Gaussian likelihoods: information theory and state variables for Bayesian inference*
-(`arXiv:2411.13625v1`), together with their corrected identities and formal counterexamples in
+(`arXiv:2411.13625v2`), together with their corrected identities and formal counterexamples in
 [`CosmologyApplication.lean`](Papers/arxiv_2411_13625/CosmologyApplication.lean).
 
 ---
@@ -119,7 +121,7 @@ non-Gaussian likelihoods: information theory and state variables for Bayesian in
 - **Title**: *Partition function approach to non-Gaussian likelihoods: information theory and state variables for Bayesian inference*
 - **Author(s)**: Rebecca Maria Kuntz, Heinrich von Campe, Tobias Röspel, Maximilian Philipp Herzog, Björn Malte Schäfer
 - **Copyright**: Copyright © 2025 Rebecca Maria Kuntz, Heinrich von Campe, Tobias Röspel, Maximilian Philipp Herzog, Björn Malte Schäfer (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2411.13625 (`arXiv:2411.13625v1`); DOI: https://doi.org/10.33232/001c.131858; arXiv cond-mat.stat-mech (2025)
+- **Source**: https://arxiv.org/abs/2411.13625 (`arXiv:2411.13625v2`); DOI: https://doi.org/10.33232/001c.131858; arXiv cond-mat.stat-mech (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -127,7 +129,7 @@ non-Gaussian likelihoods: information theory and state variables for Bayesian in
 ## Formalization Scope
 
 - **Mathematical coverage**: Formalizes all mathematical constructions and analytical derivations
-  across Sections 1–8 of `arXiv:2411.13625v1` (`partition_info_new.tex`),
+  across Sections 1–8 of `arXiv:2411.13625v2` (`partition_info_new.tex`),
   including Jeffreys volume invariance, exponential-family Fisher information, Bayes partition
   functions, parametric tempering and Jarzynski non-equilibrium work identities, Gaussian
   thermodynamic potentials and fluctuation-dissipation relations, reversible state transformations,
@@ -139,7 +141,7 @@ non-Gaussian likelihoods: information theory and state variables for Bayesian in
   benchmark table in Section 8 are empirical illustrations outside the scope of the formal proof
   development.
 - **Formalization notes**: Four algebraic discrepancies and one normalization repair in the
-  compiled preprint (`arXiv:2411.13625v1`) are documented with counterexamples and corrected
+  compiled preprint (`arXiv:2411.13625v2`) are documented with counterexamples and corrected
   statements in `## Formalization Notes`.
 
 ## Module Map

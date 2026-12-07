@@ -1,11 +1,13 @@
-# Lean 4 Formalization of `arXiv:2412.11554v1` (HP-ACCORD)
+# Lean 4 Formalization of `arXiv:2412.11554v4` (HP-ACCORD)
+
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Learning Massive-scale Partial Correlation Networks in Clinical Multi-omics Studies with HP-ACCORD*
 - **Author(s)**: Sungdong Lee, Joshua Bang, Youngrae Kim, Hyungwon Choi, Sang-Yun Oh, Joong-Ho Won
 - **Copyright**: Copyright © 2025 Sungdong Lee, Joshua Bang, Youngrae Kim, Hyungwon Choi, Sang-Yun Oh, Joong-Ho Won (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2412.11554 (`arXiv:2412.11554v1`); accepted for publication in *Annals of Applied Statistics* (arXiv stat.ML, 2025)
+- **Source**: https://arxiv.org/abs/2412.11554 (`arXiv:2412.11554v4`); accepted for publication in *Annals of Applied Statistics* (arXiv stat.ML, 2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -16,7 +18,7 @@
 
 This formalization covers **all** compiled mathematical definitions, constructions, lemmas,
 propositions, theorems, corollaries, and proofs in both top-level LaTeX sources (`main.tex` and
-`supp.tex`) of `arXiv:2412.11554v1`, verified under **standard Lean axioms** (`propext`,
+`supp.tex`) of `arXiv:2412.11554v4`, verified under **standard Lean axioms** (`propext`,
 `Classical.choice`, `Quot.sound`) with zero `sorry`s, zero `megatheorem`s, and zero open-conjecture
 axioms.
 
@@ -29,7 +31,7 @@ debiased ACCORD consistency (`accord_debiased_subgaussian_consistency`)—are fo
 
 ## Formalization Notes
 
-Four source statements in `arXiv:2412.11554v1` contain edge-case or missing-factor discrepancies;
+Four source statements in `arXiv:2412.11554v4` contain edge-case or missing-factor discrepancies;
 each has an explicit standard-Lean-axioms counterexample and a sharp repaired theorem covering all
 downstream results (detailed below with full derivations and exact TeX lines):
 
@@ -52,7 +54,7 @@ downstream results (detailed below with full derivations and exact TeX lines):
 This section records verified mathematical discrepancies found during Lean 4 formalization of
 Sungdong Lee, Joshua Bang, Youngrae Kim, Hyungwon Choi, Sang-Yun Oh, and Joong-Ho Won,
 *"Learning Massive-scale Partial Correlation Networks in Clinical Multi-omics Studies with
-HP-ACCORD"* (`arXiv:2412.11554v1`, compiled via both `main.tex` and `supp.tex`).
+HP-ACCORD"* (`arXiv:2412.11554v4`, compiled via both `main.tex` and `supp.tex`).
 
 Every discrepancy below is classified as a repairable statement/hypotheses/constant omission:
 each original compiled claim is refuted by an explicit finite-dimensional or probabilistic
@@ -66,7 +68,7 @@ and a sharp repaired theorem together with all downstream results is proved in
 
 ---
 
-### 1. `Lemma A.1(1)` (`draft/A1-proofs.tex:37-44`, `arXiv:2412.11554v1`)
+### 1. `Lemma A.1(1)` (`draft/A1-proofs.tex:37-44`, `arXiv:2412.11554v4`)
 
 - **Compiled claim**: For any $S = \frac{1}{n}X^T X$ and
   $\lambda \ge 0$, problem `(3.2)` *"has either a unique solution or an (uncountably) infinite number
@@ -90,7 +92,7 @@ and a sharp repaired theorem together with all downstream results is proved in
 
 ---
 
-### 2. `Theorem 3.2` (`draft/03-algorithm.tex:72-75`, `arXiv:2412.11554v1`)
+### 2. `Theorem 3.2` (`draft/03-algorithm.tex:72-75`, `arXiv:2412.11554v4`)
 
 - **Compiled claim**: `draft/03-algorithm.tex:72` defines a matrix
   $X \in \mathbb{R}^{n \times p}$ ($p \ge n$) as having columns in general position if the affine
@@ -126,7 +128,7 @@ and a sharp repaired theorem together with all downstream results is proved in
 
 ---
 
-### 3. `Corollary 4.1` (`draft/04-theory.tex:160-169`, `arXiv:2412.11554v1`)
+### 3. `Corollary 4.1` (`draft/04-theory.tex:160-169`, `arXiv:2412.11554v4`)
 
 - **Compiled claim** (`draft/04-theory.tex:167`): Under the hypotheses
   of Theorem 4.3, the debiased estimator $\breve{\Omega}$ satisfies
@@ -150,7 +152,7 @@ and a sharp repaired theorem together with all downstream results is proved in
 
 ---
 
-### 4. `Corollary A.2` (`draft/A1-proofs.tex:1132-1143`, `arXiv:2412.11554v1`)
+### 4. `Corollary A.2` (`draft/A1-proofs.tex:1132-1143`, `arXiv:2412.11554v4`)
 
 - **Compiled claim** (`draft/A1-proofs.tex:1135`): Under the
   conditions of Corollary A.1 (with standardized $4m$-th moment bound

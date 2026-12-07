@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Parsa Moradi, Behrooz Tahmasebi, Mohammad
    Ali Maddah-Ali, "Coded Computing for Resilient Distributed Computing: A Learning-Theoretic
-   Framework", arXiv:2406.00300 (v1), https://arxiv.org/abs/2406.00300. Original paper copyright
+   Framework", arXiv:2406.00300 (v3), https://arxiv.org/abs/2406.00300. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ Corollaries 4--5), and the reproducing kernel Hilbert space structure and Taylor
 formula on `(a, b)` (Proposition 2).
 
 ## Source correspondence
-`neurips_2024.tex` (`arXiv:2406.00300v1`):
+`neurips_2024.tex` (`arXiv:2406.00300v3`):
 * `\label{eq:max_dist_st}`, `\label{eq:delta_max_stset}`: `betaExtKnot`, `betaDeltaMax`,
   `betaDeltaMin`, `subBetaDeltaMax`, `subBetaDeltaMin`, `subBetaDeltaMax_le`,
   `betaDeltaMin_le_subBetaDeltaMin`, `subBetaMeshRatio_le`, `betaDeltaMin_lt_two_div_sub_one`,

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Toufik Mansour, Mark Shattuck, "Avoidance
-   of vincular patterns by Catalan words", arXiv:2405.12435 (v1),
+   of vincular patterns by Catalan words", arXiv:2405.12435 (v2),
    https://arxiv.org/abs/2405.12435. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Data.Nat.Choose.Bounds
 
 This module formalizes the trivariate functional equation and Chebyshev `U` generating function
 for the `31-2` vincular pattern in Section 3.3 of Toufik Mansour and Mark Shattuck, *"Avoidance
-of vincular patterns by Catalan words"* (`arXiv:2405.12435v1`), proved under standard Lean axioms:
+of vincular patterns by Catalan words"* (`arXiv:2405.12435v2`), proved under standard Lean axioms:
 
 - **Trivariate functional equation** (`w312Trivar_eq`): functional equation for `w(t; x, y)` on
   `|t| < 1 / 16`, `|x| ≤ 3 / 2`, `|y| ≤ 3 / 2`.

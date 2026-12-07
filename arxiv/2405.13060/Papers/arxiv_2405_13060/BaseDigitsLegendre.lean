@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chaim Goodman-Strauss, "Remark on Pascal's
-   Triangle", arXiv:2405.13060 (v1), https://arxiv.org/abs/2405.13060. Original paper copyright
+   Triangle", arXiv:2405.13060 (v2), https://arxiv.org/abs/2405.13060. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import TauCeti.NumberTheory.Padics.Factorial
 # Place-Value Digits, Legendre's Formula, and Theorem 3
 
 This module formalizes the place-value and factorial valuation results of Chaim Goodman-Strauss,
-*Remark on Pascal's Triangle* (`arXiv:2405.13060v1`, `remarkonpascalstriangle.tex`, lines 165–227):
+*Remark on Pascal's Triangle* (`arXiv:2405.13060v2`, `remarkonpascalstriangle.tex`, lines 165–227):
 the floor formula for base-`b` digits ("A lemma"), Legendre's 1808 prime-power series for `v_p(n!)`
 ("Another lemma"), and their telescoping combination proving `v_p(n!) = (n - N) / (p - 1)`
 (Theorem 3).

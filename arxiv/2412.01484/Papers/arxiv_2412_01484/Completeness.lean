@@ -15,6 +15,7 @@ public import Papers.arxiv_2412_01484.BranchModel
 public import Papers.arxiv_2412_01484.Derivations
 public import Papers.arxiv_2412_01484.Soundness
 public import Papers.arxiv_2412_01484.FormulaEncoding
+public import Papers.arxiv_2412_01484.FrameClassRules
 
 import Mathlib.Basic.Countable.Basic
 import Mathlib.Data.Finset.Dedup
@@ -108,9 +109,10 @@ private inductive SatTask (Pred : ℕ → Type u) (Cons : Type v) (Nom : Type w)
   | negLambda (j : Nom) (x : ℕ) (b : ObjAtom Cons) (ψ : Form Pred Cons Nom)
   | refObj (b : ObjAtom Cons)
   | replRule (b₁ b₂ : ObjAtom Cons) (φ φ' : Form Pred Cons Nom)
+  | axRule (j : Nom) (α : Form Pred Cons Nom)
 
 private abbrev SatTaskKey (Pred : ℕ → Type u) (Cons : Type v) (Nom : Type w) :=
-  Fin 31 × Option (Form Pred Cons Nom) × Option (Form Pred Cons Nom) ×
+  Fin 32 × Option (Form Pred Cons Nom) × Option (Form Pred Cons Nom) ×
     Option (ObjAtom Cons) × Option (ObjAtom Cons) ×
     Option Nom × Option Nom × Option Nom × ℕ × ℕ
 
@@ -147,6 +149,7 @@ private def satTaskKey {Pred : ℕ → Type u} {Cons : Type v} {Nom : Type w} :
   | .negLambda j x b ψ => (28, some ψ, none, some b, none, some j, none, none, x, 0)
   | .refObj b => (29, none, none, some b, none, none, none, none, 0, 0)
   | .replRule b₁ b₂ φ φ' => (30, some φ, some φ', some b₁, some b₂, none, none, none, 0, 0)
+  | .axRule j α => (31, some α, none, none, none, some j, none, none, 0, 0)
 
 private lemma satTaskKey_injective {Pred : ℕ → Type u} {Cons : Type v} {Nom : Type w} :
     Function.Injective (satTaskKey (Pred := Pred) (Cons := Cons) (Nom := Nom)) := by
@@ -174,13 +177,13 @@ private lemma enumSatTask_surjective {Pred : ℕ → Type u} {Cons : Type v} {No
   exact Classical.choose_spec (exists_surjective_nat (SatTask Pred Cons Nom))
 
 private def Consistent {Pred : ℕ → Type u} {Cons : Type v} {Nom : Type w}
-    (B : Set (Form Pred Cons Nom)) : Prop :=
-  ¬ ClosedTab .tchflkPrimeAtBot B
+    (Ax B : Set (Form Pred Cons Nom)) : Prop :=
+  ¬ ClosedTabAx Ax .tchflkPrimeAtBot B
 
 private lemma consistent_branch_exists {Pred : ℕ → Type u} {Cons : Type v} {Nom : Type w}
-    {B : Set (Form Pred Cons Nom)} {cs : List (Set (Form Pred Cons Nom))}
-    (hstep : RuleStep .tchflkPrimeAtBot B cs) (hc : Consistent B) :
-    ∃ C ∈ cs, Consistent (B ∪ C) := by
+    {Ax B : Set (Form Pred Cons Nom)} {cs : List (Set (Form Pred Cons Nom))}
+    (hstep : RuleStepAx Ax .tchflkPrimeAtBot B cs) (hc : Consistent Ax B) :
+    ∃ C ∈ cs, Consistent Ax (B ∪ C) := by
   by_contra h
   push Not at h
   exact hc (.step B cs hstep fun C hC ↦ Classical.not_not.mp (h C hC))
@@ -202,7 +205,7 @@ private lemma freshNom_notMem {Nom : Type w} [Infinite Nom] {s : Set Nom} (hs : 
   exact fun hm ↦ h (hs.mem_toFinset.mpr hm)
 
 private noncomputable def taskStep {Pred : ℕ → Type u} {Cons : Type v} {Nom : Type w}
-    [Infinite Nom] (B : Set (Form Pred Cons Nom))
+    [Infinite Nom] (Ax : Set (Form Pred Cons Nom)) (B : Set (Form Pred Cons Nom))
     (hFinF : (BranchFVars B).Finite) (hFinN : (BranchNoms B).Finite)
     (t : SatTask Pred Cons Nom) : Option (List (Set (Form Pred Cons Nom))) := by
   classical
@@ -323,133 +326,142 @@ private noncomputable def taskStep {Pred : ℕ → Type u} {Cons : Type v} {Nom 
         Form.IsObjRepl b₁ b₂ φ φ' then
       some [{φ'}]
     else none
+  | .axRule j α =>
+    if α ∈ Ax ∧ j ∈ BranchNoms B then some [{.atNom j α}] else none
 
 private lemma taskStep_ruleStep {Pred : ℕ → Type u} {Cons : Type v} {Nom : Type w}
-    [Infinite Nom] (B : Set (Form Pred Cons Nom))
+    [Infinite Nom] (Ax : Set (Form Pred Cons Nom)) (B : Set (Form Pred Cons Nom))
     (hFinF : (BranchFVars B).Finite) (hFinN : (BranchNoms B).Finite)
     (t : SatTask Pred Cons Nom) {cs : List (Set (Form Pred Cons Nom))}
-    (h : taskStep B hFinF hFinN t = some cs) :
-    RuleStep .tchflkPrimeAtBot B cs := by
+    (h : taskStep Ax B hFinF hFinN t = some cs) :
+    RuleStepAx Ax .tchflkPrimeAtBot B cs := by
   cases t with
   | negElim j φ =>
     dsimp only [taskStep] at h; split_ifs at h with hc; injection h with h; subst h
-    exact .negElim .tchflkPrimeAtBot B j φ hc
+    exact .base (.negElim .tchflkPrimeAtBot B j φ hc)
   | negNeg j φ =>
     dsimp only [taskStep] at h; split_ifs at h with hc; injection h with h; subst h
-    exact .negNeg .tchflkPrimeAtBot B j φ hc
+    exact .base (.negNeg .tchflkPrimeAtBot B j φ hc)
   | conj j φ ψ =>
     dsimp only [taskStep] at h; split_ifs at h with hc; injection h with h; subst h
-    exact .conj .tchflkPrimeAtBot B j φ ψ hc
+    exact .base (.conj .tchflkPrimeAtBot B j φ ψ hc)
   | negConj j φ ψ =>
     dsimp only [taskStep] at h; split_ifs at h with hc; injection h with h; subst h
-    exact .negConj .tchflkPrimeAtBot B j φ ψ hc
+    exact .base (.negConj .tchflkPrimeAtBot B j φ ψ hc)
   | ex j x φ =>
     dsimp only [taskStep] at h; split_ifs at h with hc; injection h with h; subst h
-    exact .ex .tchflkPrimeAtBot B j x (freshFVar hFinF) φ hc (freshFVar_notMem hFinF)
+    exact .base (.ex .tchflkPrimeAtBot B j x (freshFVar hFinF) φ hc (freshFVar_notMem hFinF))
   | negEx j x b φ =>
     dsimp only [taskStep] at h; split_ifs at h with hc; injection h with h; subst h
-    exact .negEx .tchflkPrimeAtBot B j x b φ hc.1 hc.2
+    exact .base (.negEx .tchflkPrimeAtBot B j x b φ hc.1 hc.2)
   | future j φ =>
     dsimp only [taskStep] at h; split_ifs at h with hc; injection h with h; subst h
-    exact .future .tchflkPrimeAtBot B j (freshNom hFinN) φ hc (freshNom_notMem hFinN)
+    exact .base (.future .tchflkPrimeAtBot B j (freshNom hFinN) φ hc (freshNom_notMem hFinN))
   | negFuture j₁ j₂ φ =>
     dsimp only [taskStep] at h; split_ifs at h with hc; injection h with h; subst h
-    exact .negFuture .tchflkPrimeAtBot B j₁ j₂ φ hc.1 hc.2
+    exact .base (.negFuture .tchflkPrimeAtBot B j₁ j₂ φ hc.1 hc.2)
   | past j φ =>
     dsimp only [taskStep] at h; split_ifs at h with hc; injection h with h; subst h
-    exact .past .tchflkPrimeAtBot B j (freshNom hFinN) φ hc (freshNom_notMem hFinN)
+    exact .base (.past .tchflkPrimeAtBot B j (freshNom hFinN) φ hc (freshNom_notMem hFinN))
   | negPast j₁ j₂ φ =>
     dsimp only [taskStep] at h; split_ifs at h with hc; injection h with h; subst h
-    exact .negPast .tchflkPrimeAtBot B j₁ j₂ φ hc.1 hc.2
+    exact .base (.negPast .tchflkPrimeAtBot B j₁ j₂ φ hc.1 hc.2)
   | gl j₁ j₂ φ =>
     dsimp only [taskStep] at h; split_ifs at h with hc; injection h with h; subst h
-    exact .gl .tchflkPrimeAtBot B j₁ j₂ φ hc
+    exact .base (.gl .tchflkPrimeAtBot B j₁ j₂ φ hc)
   | negGl j₁ j₂ φ =>
     dsimp only [taskStep] at h; split_ifs at h with hc; injection h with h; subst h
-    exact .negGl .tchflkPrimeAtBot B j₁ j₂ φ hc
+    exact .base (.negGl .tchflkPrimeAtBot B j₁ j₂ φ hc)
   | refJ j =>
     dsimp only [taskStep] at h; split_ifs at h with hc; injection h with h; subst h
-    exact .refJ .tchflkPrimeAtBot B j hc
+    exact .base (.refJ .tchflkPrimeAtBot B j hc)
   | nomRule j₁ j₂ φ =>
     dsimp only [taskStep] at h; split_ifs at h with hc; injection h with h; subst h
-    exact .nomRule .tchflkPrimeAtBot B j₁ j₂ φ hc.1 hc.2
+    exact .base (.nomRule .tchflkPrimeAtBot B j₁ j₂ φ hc.1 hc.2)
   | bridge j₁ j₂ j₃ =>
     dsimp only [taskStep] at h; split_ifs at h with hc; injection h with h; subst h
-    exact .bridge .tchflkPrimeAtBot B j₁ j₂ j₃ hc.1 hc.2
+    exact .base (.bridge .tchflkPrimeAtBot B j₁ j₂ j₃ hc.1 hc.2)
   | down j x φ =>
     dsimp only [taskStep] at h; split_ifs at h with hc; injection h with h; subst h
-    exact .down .tchflkPrimeAtBot B j x φ hc
+    exact .base (.down .tchflkPrimeAtBot B j x φ hc)
   | negDown j x φ =>
     dsimp only [taskStep] at h; split_ifs at h with hc; injection h with h; subst h
-    exact .negDown .tchflkPrimeAtBot B j x φ hc
+    exact .base (.negDown .tchflkPrimeAtBot B j x φ hc)
   | eqRule j b₁ b₂ =>
     dsimp only [taskStep] at h; split_ifs at h with hc; injection h with h; subst h
-    exact .eqRule .tchflkPrimeAtBot B j b₁ b₂ hc.1 hc.2.1 hc.2.2
+    exact .base (.eqRule .tchflkPrimeAtBot B j b₁ b₂ hc.1 hc.2.1 hc.2.2)
   | negEq j b₁ b₂ =>
     dsimp only [taskStep] at h; split_ifs at h with hc; injection h with h; subst h
-    exact .negEq .tchflkPrimeAtBot B j b₁ b₂ hc.1 hc.2.1 hc.2.2
+    exact .base (.negEq .tchflkPrimeAtBot B j b₁ b₂ hc.1 hc.2.1 hc.2.2)
   | iota1O j x y ψ φ =>
     dsimp only [taskStep] at h; split_ifs at h with hc; injection h with h; subst h
-    exact .iota1O .tchflkPrimeAtBot B j x y (freshFVar hFinF) ψ φ hc (freshFVar_notMem hFinF)
+    exact .base (.iota1O .tchflkPrimeAtBot B j x y (freshFVar hFinF) ψ φ hc
+      (freshFVar_notMem hFinF))
   | iota2OPrime j x y b₁ b₂ ψ φ =>
     dsimp only [taskStep] at h; split_ifs at h with hc; injection h with h; subst h
-    exact .iota2OPrime .tchflkPrimeAtBot B j x y b₁ b₂ ψ φ rfl hc.1 hc.2.1 hc.2.2
+    exact .base (.iota2OPrime .tchflkPrimeAtBot B j x y b₁ b₂ ψ φ rfl hc.1 hc.2.1 hc.2.2)
   | negIotaO j x y b ψ φ =>
     dsimp only [taskStep] at h; split_ifs at h with hc; injection h with h; subst h
-    exact .negIotaO .tchflkPrimeAtBot B j x y (freshFVar hFinF) b ψ φ hc.1 hc.2
-      (freshFVar_notMem hFinF)
+    exact .base (.negIotaO .tchflkPrimeAtBot B j x y (freshFVar hFinF) b ψ φ hc.1 hc.2
+      (freshFVar_notMem hFinF))
   | iota1T j x φ =>
     dsimp only [taskStep] at h; split_ifs at h with hc; injection h with h; subst h
-    exact .iota1T .tchflkPrimeAtBot B j x φ hc
+    exact .base (.iota1T .tchflkPrimeAtBot B j x φ hc)
   | iota2TPrime j₁ j₂ x φ =>
     dsimp only [taskStep] at h; split_ifs at h with hc; injection h with h; subst h
-    exact .iota2TPrime .tchflkPrimeAtBot B j₁ j₂ x φ rfl hc.1 hc.2
+    exact .base (.iota2TPrime .tchflkPrimeAtBot B j₁ j₂ x φ rfl hc.1 hc.2)
   | negIotaT j x φ =>
     dsimp only [taskStep] at h; split_ifs at h with hc; injection h with h; subst h
-    exact .negIotaT .tchflkPrimeAtBot B j (freshNom hFinN) x φ hc (freshNom_notMem hFinN)
+    exact .base (.negIotaT .tchflkPrimeAtBot B j (freshNom hFinN) x φ hc (freshNom_notMem hFinN))
   | atIotaT j x φ ψ =>
     dsimp only [taskStep] at h; split_ifs at h with hc; injection h with h; subst h
-    exact .atIotaT .tchflkPrimeAtBot B j (freshNom hFinN) x φ ψ hc (freshNom_notMem hFinN)
+    exact .base (.atIotaT .tchflkPrimeAtBot B j (freshNom hFinN) x φ ψ hc (freshNom_notMem hFinN))
   | negAtIotaT j₁ j₂ x φ ψ =>
     dsimp only [taskStep] at h; split_ifs at h with hc; injection h with h; subst h
-    exact .negAtIotaT .tchflkPrimeAtBot B j₁ j₂ x φ ψ hc.1 hc.2
+    exact .base (.negAtIotaT .tchflkPrimeAtBot B j₁ j₂ x φ ψ hc.1 hc.2)
   | lambdaRule j x b ψ =>
     dsimp only [taskStep] at h; split_ifs at h with hc; injection h with h; subst h
-    exact .lambdaRule .tchflkPrimeAtBot B j x b ψ hc.1 hc.2
+    exact .base (.lambdaRule .tchflkPrimeAtBot B j x b ψ hc.1 hc.2)
   | negLambda j x b ψ =>
     dsimp only [taskStep] at h; split_ifs at h with hc; injection h with h; subst h
-    exact .negLambda .tchflkPrimeAtBot B j x b ψ hc.1 hc.2
+    exact .base (.negLambda .tchflkPrimeAtBot B j x b ψ hc.1 hc.2)
   | refObj b =>
     dsimp only [taskStep] at h; split_ifs at h with hc; injection h with h; subst h
-    exact .refObj .tchflkPrimeAtBot B b hc
+    exact .base (.refObj .tchflkPrimeAtBot B b hc)
   | replRule b₁ b₂ φ φ' =>
     dsimp only [taskStep] at h; split_ifs at h with hc; injection h with h; subst h
-    exact .replRule .tchflkPrimeAtBot B b₁ b₂ φ φ' hc.1 hc.2.1 hc.2.2.1 hc.2.2.2.1 hc.2.2.2.2
+    exact .base (.replRule .tchflkPrimeAtBot B b₁ b₂ φ φ'
+      hc.1 hc.2.1 hc.2.2.1 hc.2.2.2.1 hc.2.2.2.2)
+  | axRule j α =>
+    dsimp only [taskStep] at h; split_ifs at h with hc; injection h with h; subst h
+    exact .axRule .tchflkPrimeAtBot B α j hc.1 hc.2
 
-private structure ChainState (Pred : ℕ → Type u) (Cons : Type v) (Nom : Type w) where
+private structure ChainState {Pred : ℕ → Type u} {Cons : Type v} {Nom : Type w}
+    (Ax : Set (Form Pred Cons Nom)) where
   B : Set (Form Pred Cons Nom)
   fin : B.Finite
-  cons : Consistent B
+  cons : Consistent Ax B
 
 private noncomputable def nextChainState {Pred : ℕ → Type u} {Cons : Type v} {Nom : Type w}
-    [Infinite Nom] (st : ChainState Pred Cons Nom) (t : SatTask Pred Cons Nom) :
-    ChainState Pred Cons Nom := by
+    [Infinite Nom] {Ax : Set (Form Pred Cons Nom)}
+    (st : ChainState Ax) (t : SatTask Pred Cons Nom) : ChainState Ax := by
   classical
   have hFinF : (BranchFVars st.B).Finite := finite_branchFVars_of_finite st.fin
   have hFinN : (BranchNoms st.B).Finite := finite_branchNoms_of_finite st.fin
-  exact match h : taskStep st.B hFinF hFinN t with
+  exact match h : taskStep Ax st.B hFinF hFinN t with
   | none => st
   | some cs =>
-    have hstep := taskStep_ruleStep st.B hFinF hFinN t h
+    have hstep := taskStep_ruleStep Ax st.B hFinF hFinN t h
     have hex := consistent_branch_exists hstep st.cons
     let C := Classical.choose hex
     have hC := Classical.choose_spec hex
     { B := st.B ∪ C
-      fin := st.fin.union (ruleStep_finite_conclusions hstep C hC.1)
+      fin := st.fin.union (ruleStepAx_finite_conclusions hstep C hC.1)
       cons := hC.2 }
 
 private lemma subset_nextChainState {Pred : ℕ → Type u} {Cons : Type v} {Nom : Type w}
-    [Infinite Nom] (st : ChainState Pred Cons Nom) (t : SatTask Pred Cons Nom) :
+    [Infinite Nom] {Ax : Set (Form Pred Cons Nom)}
+    (st : ChainState Ax) (t : SatTask Pred Cons Nom) :
     st.B ⊆ (nextChainState st t).B := by
   dsimp only [nextChainState]
   split
@@ -457,9 +469,10 @@ private lemma subset_nextChainState {Pred : ℕ → Type u} {Cons : Type v} {Nom
   · exact Set.subset_union_left
 
 private lemma nextChainState_fired {Pred : ℕ → Type u} {Cons : Type v} {Nom : Type w}
-    [Infinite Nom] (st : ChainState Pred Cons Nom) (t : SatTask Pred Cons Nom)
+    [Infinite Nom] {Ax : Set (Form Pred Cons Nom)}
+    (st : ChainState Ax) (t : SatTask Pred Cons Nom)
     {cs : List (Set (Form Pred Cons Nom))}
-    (h : taskStep st.B (finite_branchFVars_of_finite st.fin)
+    (h : taskStep Ax st.B (finite_branchFVars_of_finite st.fin)
       (finite_branchNoms_of_finite st.fin) t = some cs) :
     ∃ C ∈ cs, C ⊆ (nextChainState st t).B := by
   dsimp only [nextChainState]
@@ -471,20 +484,22 @@ private lemma nextChainState_fired {Pred : ℕ → Type u} {Cons : Type v} {Nom 
     rw [h] at heq
     injection heq with heq'
     subst heq'
-    have hstep := taskStep_ruleStep st.B (finite_branchFVars_of_finite st.fin)
+    have hstep := taskStep_ruleStep Ax st.B (finite_branchFVars_of_finite st.fin)
       (finite_branchNoms_of_finite st.fin) t h
     have hex := consistent_branch_exists hstep st.cons
     exact ⟨Classical.choose hex, (Classical.choose_spec hex).1, Set.subset_union_right⟩
 
 private noncomputable def satChain {Pred : ℕ → Type u} {Cons : Type v} {Nom : Type w}
     [∀ n, Countable (Pred n)] [Countable Cons] [Countable Nom] [Infinite Nom]
-    (st₀ : ChainState Pred Cons Nom) (j₀ : Nom) : ℕ → ChainState Pred Cons Nom
+    {Ax : Set (Form Pred Cons Nom)} (st₀ : ChainState Ax) (j₀ : Nom) :
+    ℕ → ChainState Ax
   | 0 => st₀
   | n + 1 => nextChainState (satChain st₀ j₀ n) (enumSatTask j₀ (Nat.unpair n).1)
 
 private lemma satChain_mono {Pred : ℕ → Type u} {Cons : Type v} {Nom : Type w}
     [∀ n, Countable (Pred n)] [Countable Cons] [Countable Nom] [Infinite Nom]
-    (st₀ : ChainState Pred Cons Nom) (j₀ : Nom) {m n : ℕ} (hmn : m ≤ n) :
+    {Ax : Set (Form Pred Cons Nom)} (st₀ : ChainState Ax) (j₀ : Nom)
+    {m n : ℕ} (hmn : m ≤ n) :
     (satChain st₀ j₀ m).B ⊆ (satChain st₀ j₀ n).B := by
   induction n with
   | zero =>
@@ -497,18 +512,20 @@ private lemma satChain_mono {Pred : ℕ → Type u} {Cons : Type v} {Nom : Type 
 
 private noncomputable def limitBranch {Pred : ℕ → Type u} {Cons : Type v} {Nom : Type w}
     [∀ n, Countable (Pred n)] [Countable Cons] [Countable Nom] [Infinite Nom]
-    (st₀ : ChainState Pred Cons Nom) (j₀ : Nom) : Set (Form Pred Cons Nom) :=
+    {Ax : Set (Form Pred Cons Nom)} (st₀ : ChainState Ax) (j₀ : Nom) :
+    Set (Form Pred Cons Nom) :=
   ⋃ n : ℕ, (satChain st₀ j₀ n).B
 
 private lemma stage_of_mem_limit {Pred : ℕ → Type u} {Cons : Type v} {Nom : Type w}
     [∀ n, Countable (Pred n)] [Countable Cons] [Countable Nom] [Infinite Nom]
-    {st₀ : ChainState Pred Cons Nom} {j₀ : Nom} {φ : Form Pred Cons Nom}
+    {Ax : Set (Form Pred Cons Nom)} {st₀ : ChainState Ax} {j₀ : Nom}
+    {φ : Form Pred Cons Nom}
     (h : φ ∈ limitBranch st₀ j₀) : ∃ n : ℕ, φ ∈ (satChain st₀ j₀ n).B :=
   Set.mem_iUnion.mp h
 
 private lemma stage_of_nom_limit {Pred : ℕ → Type u} {Cons : Type v} {Nom : Type w}
     [∀ n, Countable (Pred n)] [Countable Cons] [Countable Nom] [Infinite Nom]
-    {st₀ : ChainState Pred Cons Nom} {j₀ j : Nom}
+    {Ax : Set (Form Pred Cons Nom)} {st₀ : ChainState Ax} {j₀ j : Nom}
     (h : j ∈ BranchNoms (limitBranch st₀ j₀)) :
     ∃ n : ℕ, j ∈ BranchNoms (satChain st₀ j₀ n).B := by
   rcases mem_branchNoms_iff.mp h with ⟨φ, hφ, hj⟩
@@ -517,7 +534,8 @@ private lemma stage_of_nom_limit {Pred : ℕ → Type u} {Cons : Type v} {Nom : 
 
 private lemma stage_of_obj_limit {Pred : ℕ → Type u} {Cons : Type v} {Nom : Type w}
     [∀ n, Countable (Pred n)] [Countable Cons] [Countable Nom] [Infinite Nom]
-    {st₀ : ChainState Pred Cons Nom} {j₀ : Nom} {b : ObjAtom Cons}
+    {Ax : Set (Form Pred Cons Nom)} {st₀ : ChainState Ax} {j₀ : Nom}
+    {b : ObjAtom Cons}
     (h : b ∈ BranchObjAtoms (limitBranch st₀ j₀)) :
     ∃ n : ℕ, b ∈ BranchObjAtoms (satChain st₀ j₀ n).B := by
   rw [mem_branchObjAtoms_iff] at h
@@ -539,9 +557,10 @@ private lemma right_le_nat_pair (a b : ℕ) : b ≤ Nat.pair a b := by
 
 private lemma task_fired_in_limit {Pred : ℕ → Type u} {Cons : Type v} {Nom : Type w}
     [∀ n, Countable (Pred n)] [Countable Cons] [Countable Nom] [Infinite Nom]
-    (st₀ : ChainState Pred Cons Nom) (j₀ : Nom) (t : SatTask Pred Cons Nom) (m : ℕ)
+    {Ax : Set (Form Pred Cons Nom)} (st₀ : ChainState Ax) (j₀ : Nom)
+    (t : SatTask Pred Cons Nom) (m : ℕ)
     {cs : List (Set (Form Pred Cons Nom))}
-    (h : ∀ n ≥ m, taskStep (satChain st₀ j₀ n).B
+    (h : ∀ n ≥ m, taskStep Ax (satChain st₀ j₀ n).B
       (finite_branchFVars_of_finite (satChain st₀ j₀ n).fin)
       (finite_branchNoms_of_finite (satChain st₀ j₀ n).fin) t = some cs) :
     ∃ C ∈ cs, C ⊆ limitBranch st₀ j₀ := by
@@ -559,7 +578,7 @@ private lemma task_fired_in_limit {Pred : ℕ → Type u} {Cons : Type v} {Nom :
 
 private lemma limitBranch_isHintikka {Pred : ℕ → Type u} {Cons : Type v} {Nom : Type w}
     [∀ n, Countable (Pred n)] [Countable Cons] [Countable Nom] [Infinite Nom]
-    (st₀ : ChainState Pred Cons Nom) (j₀ : Nom)
+    {Ax : Set (Form Pred Cons Nom)} (st₀ : ChainState Ax) (j₀ : Nom)
     (hneN : (BranchNoms st₀.B).Nonempty) (hneO : (BranchObjAtoms st₀.B).Nonempty) :
     IsHintikkaBranch (limitBranch st₀ j₀) := by
   have hsub0 : st₀.B ⊆ limitBranch st₀ j₀ :=
@@ -608,10 +627,10 @@ private lemma limitBranch_isHintikka {Pred : ℕ → Type u} {Cons : Type v} {No
     let n := max n₁ n₂
     have hn₁' := satChain_mono st₀ j₀ (Nat.le_max_left n₁ n₂) hn₁
     have hn₂' := satChain_mono st₀ j₀ (Nat.le_max_right n₁ n₂) hn₂
-    exact (satChain st₀ j₀ n).cons (.step _ _ (.close .tchflkPrimeAtBot _ φ hn₁' hn₂')
+    exact (satChain st₀ j₀ n).cons (.step _ _ (.base (.close .tchflkPrimeAtBot _ φ hn₁' hn₂'))
       fun C hC ↦ by rw [List.mem_singleton] at hC; subst hC; exact .closed _ (by simp))
   · rcases stage_of_mem_limit h1 with ⟨n, hn⟩
-    exact (satChain st₀ j₀ n).cons (.step _ _ (.closeAt .tchflkPrimeAtBot _ j rfl hn)
+    exact (satChain st₀ j₀ n).cons (.step _ _ (.base (.closeAt .tchflkPrimeAtBot _ j rfl hn))
       fun C hC ↦ by rw [List.mem_singleton] at hC; subst hC; exact .closed _ (by simp))
   · rcases stage_of_mem_limit h1 with ⟨m, hm⟩
     rcases task_fired_in_limit st₀ j₀ (.negElim j φ) m (fun n hmn ↦ by
@@ -641,7 +660,7 @@ private lemma limitBranch_isHintikka {Pred : ℕ → Type u} {Cons : Type v} {No
     have hmn : m ≤ n := right_le_nat_pair k m
     have htask : enumSatTask j₀ (Nat.unpair n).1 = .ex j x φ := by rw [Nat.unpair_pair, hk]
     let a := freshFVar (finite_branchFVars_of_finite (satChain st₀ j₀ n).fin)
-    have hfire : taskStep (satChain st₀ j₀ n).B
+    have hfire : taskStep Ax (satChain st₀ j₀ n).B
         (finite_branchFVars_of_finite (satChain st₀ j₀ n).fin)
         (finite_branchNoms_of_finite (satChain st₀ j₀ n).fin)
         (enumSatTask j₀ (Nat.unpair n).1) =
@@ -665,7 +684,7 @@ private lemma limitBranch_isHintikka {Pred : ℕ → Type u} {Cons : Type v} {No
     have hmn : m ≤ n := right_le_nat_pair k m
     have htask : enumSatTask j₀ (Nat.unpair n).1 = .future j φ := by rw [Nat.unpair_pair, hk]
     let i := freshNom (finite_branchNoms_of_finite (satChain st₀ j₀ n).fin)
-    have hfire : taskStep (satChain st₀ j₀ n).B
+    have hfire : taskStep Ax (satChain st₀ j₀ n).B
         (finite_branchFVars_of_finite (satChain st₀ j₀ n).fin)
         (finite_branchNoms_of_finite (satChain st₀ j₀ n).fin)
         (enumSatTask j₀ (Nat.unpair n).1) =
@@ -689,7 +708,7 @@ private lemma limitBranch_isHintikka {Pred : ℕ → Type u} {Cons : Type v} {No
     have hmn : m ≤ n := right_le_nat_pair k m
     have htask : enumSatTask j₀ (Nat.unpair n).1 = .past j φ := by rw [Nat.unpair_pair, hk]
     let i := freshNom (finite_branchNoms_of_finite (satChain st₀ j₀ n).fin)
-    have hfire : taskStep (satChain st₀ j₀ n).B
+    have hfire : taskStep Ax (satChain st₀ j₀ n).B
         (finite_branchFVars_of_finite (satChain st₀ j₀ n).fin)
         (finite_branchNoms_of_finite (satChain st₀ j₀ n).fin)
         (enumSatTask j₀ (Nat.unpair n).1) =
@@ -768,7 +787,7 @@ private lemma limitBranch_isHintikka {Pred : ℕ → Type u} {Cons : Type v} {No
     have hmn : m ≤ n := right_le_nat_pair k m
     have htask : enumSatTask j₀ (Nat.unpair n).1 = .iota1O j x y ψ φ := by rw [Nat.unpair_pair, hk]
     let a := freshFVar (finite_branchFVars_of_finite (satChain st₀ j₀ n).fin)
-    have hfire : taskStep (satChain st₀ j₀ n).B
+    have hfire : taskStep Ax (satChain st₀ j₀ n).B
         (finite_branchFVars_of_finite (satChain st₀ j₀ n).fin)
         (finite_branchNoms_of_finite (satChain st₀ j₀ n).fin)
         (enumSatTask j₀ (Nat.unpair n).1) =
@@ -804,7 +823,7 @@ private lemma limitBranch_isHintikka {Pred : ℕ → Type u} {Cons : Type v} {No
     have htask : enumSatTask j₀ (Nat.unpair n).1 = .negIotaO j x y b ψ φ := by
       rw [Nat.unpair_pair, hk]
     let a := freshFVar (finite_branchFVars_of_finite (satChain st₀ j₀ n).fin)
-    have hfire : taskStep (satChain st₀ j₀ n).B
+    have hfire : taskStep Ax (satChain st₀ j₀ n).B
         (finite_branchFVars_of_finite (satChain st₀ j₀ n).fin)
         (finite_branchNoms_of_finite (satChain st₀ j₀ n).fin)
         (enumSatTask j₀ (Nat.unpair n).1) =
@@ -844,7 +863,7 @@ private lemma limitBranch_isHintikka {Pred : ℕ → Type u} {Cons : Type v} {No
     have htask : enumSatTask j₀ (Nat.unpair n).1 = .negIotaT j x φ := by
       rw [Nat.unpair_pair, hk]
     let i := freshNom (finite_branchNoms_of_finite (satChain st₀ j₀ n).fin)
-    have hfire : taskStep (satChain st₀ j₀ n).B
+    have hfire : taskStep Ax (satChain st₀ j₀ n).B
         (finite_branchFVars_of_finite (satChain st₀ j₀ n).fin)
         (finite_branchNoms_of_finite (satChain st₀ j₀ n).fin)
         (enumSatTask j₀ (Nat.unpair n).1) =
@@ -865,7 +884,7 @@ private lemma limitBranch_isHintikka {Pred : ℕ → Type u} {Cons : Type v} {No
     have htask : enumSatTask j₀ (Nat.unpair n).1 = .atIotaT j x φ ψ := by
       rw [Nat.unpair_pair, hk]
     let i := freshNom (finite_branchNoms_of_finite (satChain st₀ j₀ n).fin)
-    have hfire : taskStep (satChain st₀ j₀ n).B
+    have hfire : taskStep Ax (satChain st₀ j₀ n).B
         (finite_branchFVars_of_finite (satChain st₀ j₀ n).fin)
         (finite_branchNoms_of_finite (satChain st₀ j₀ n).fin)
         (enumSatTask j₀ (Nat.unpair n).1) =
@@ -928,24 +947,41 @@ private lemma limitBranch_isHintikka {Pred : ℕ → Type u} {Cons : Type v} {No
     rw [List.mem_singleton] at hC; subst hC
     exact hsub rfl
 
+private lemma limitBranch_ax {Pred : ℕ → Type u} {Cons : Type v} {Nom : Type w}
+    [∀ n, Countable (Pred n)] [Countable Cons] [Countable Nom] [Infinite Nom]
+    {Ax : Set (Form Pred Cons Nom)} (st₀ : ChainState Ax) (j₀ : Nom)
+    {α : Form Pred Cons Nom} {j : Nom}
+    (hα : α ∈ Ax) (hj : j ∈ BranchNoms (limitBranch st₀ j₀)) :
+    .atNom j α ∈ limitBranch st₀ j₀ := by
+  rcases stage_of_nom_limit hj with ⟨m, hm⟩
+  rcases task_fired_in_limit st₀ j₀ (.axRule j α) m (fun n hmn ↦ by
+    simp [taskStep, hα, branchNoms_mono (satChain_mono st₀ j₀ hmn) hm]; rfl) with ⟨C, hC, hsub⟩
+  rw [List.mem_singleton] at hC; subst hC
+  exact hsub rfl
+
 end HintikkaSaturation
 
 /-! ### Completeness Theorem -/
 
 section Completeness
 
-/-- Public Hintikka saturation theorem: any finite nominal-nonempty consistent formula set
-embeds into a Hintikka branch over countable restricted predicate/constant signatures and `ℕ`
-nominals. -/
-theorem exists_hintikka_of_consistent_finite {Pred : ℕ → Type u} {Cons : Type v}
-    {Nom : Type w} [Infinite Nom] {Γ : Set (Form Pred Cons Nom)}
-    (hFin : Γ.Finite) (hNoms : (BranchNoms Γ).Nonempty)
-    (hCons : ¬ ClosedTab .tchflkPrimeAtBot Γ) :
+/-- Public Hintikka saturation theorem with zero-premise axiom rules: any finite nominal-nonempty
+consistent formula set under an arbitrary set `Ax` of symbol-free axioms embeds into a Hintikka
+branch over countable restricted predicate/constant signatures and `ℕ` nominals where every
+pulled-back axiom holds at every branch nominal. -/
+theorem exists_hintikka_of_consistent_finite_ax {Pred : ℕ → Type u} {Cons : Type v}
+    {Nom : Type w} [Infinite Nom] {Ax : Set (Form Pred Cons Nom)}
+    (hAx : ∀ α ∈ Ax, α.preds = ∅ ∧ α.consSet = ∅ ∧ α.noms = ∅)
+    {Γ : Set (Form Pred Cons Nom)} (hFin : Γ.Finite) (hNoms : (BranchNoms Γ).Nonempty)
+    (hCons : ¬ ClosedTabAx Ax .tchflkPrimeAtBot Γ) :
     ∃ (Pred₀ : ℕ → Type) (Cons₀ : Type)
       (fP : ∀ {n : ℕ}, Pred₀ n → Pred n) (fC : Cons₀ → Cons) (fN : ℕ → Nom)
       (B₀ : Set (Form Pred₀ Cons₀ ℕ)), IsHintikkaBranch B₀ ∧
       (∀ {n : ℕ}, Function.Injective (@fP n)) ∧ Function.Injective fC ∧
-        Function.Injective fN ∧ ∀ φ ∈ Γ, ∃ φ₀ ∈ B₀, φ₀.mapSymbols fP fC fN = φ := by
+        Function.Injective fN ∧
+      (∀ φ ∈ Γ, ∃ φ₀ ∈ B₀, φ₀.mapSymbols fP fC fN = φ) ∧
+      (∀ α ∈ Ax, ∃ α₀ : Form Pred₀ Cons₀ ℕ,
+        α₀.mapSymbols fP fC fN = α ∧ ∀ n₀ ∈ BranchNoms B₀, .atNom n₀ α₀ ∈ B₀) := by
   classical
   let sP : Set (Σ n, Pred n) := ⋃ φ ∈ Γ, φ.preds
   have hFinP : sP.Finite := Set.Finite.biUnion hFin fun φ _ ↦ φ.finite_preds
@@ -991,6 +1027,15 @@ theorem exists_hintikka_of_consistent_finite {Pred : ℕ → Type u} {Cons : Typ
       rcases hcovN j hmem with ⟨k, hk⟩
       have hex : ∃ k' : ℕ, fN k' = j := ⟨k, hk⟩
       exact ⟨hex.choose, by dsimp only [gN]; split_ifs; rfl, hex.choose_spec⟩
+  have hspecAx (α : Form Pred Cons Nom) (hα : α ∈ Ax) :
+      ∃ α₀ : Form (FinitePred LP) (FiniteCons LC) ℕ,
+        α.restrictSymbols gP gC gN = some α₀ ∧
+        α₀.mapSymbols (toFinitePred LP) (toFiniteCons LC) fN = α := by
+    rcases hAx α hα with ⟨hp, hc, hn⟩
+    exact Form.restrictSymbols_spec (toFinitePred LP) (toFiniteCons LC) fN gP gC gN α
+      (fun {n} P hP ↦ by rw [hp] at hP; exact absurd hP (Set.notMem_empty _))
+      (fun c hc' ↦ by rw [hc] at hc'; exact absurd hc' (Set.notMem_empty _))
+      (fun j hj ↦ by rw [hn] at hj; exact absurd hj (Set.notMem_empty _))
   let Γ₀ : Set (Form (FinitePred LP) (FiniteCons LC) ℕ) :=
     {φ₀ | ∃ φ ∈ Γ, φ.restrictSymbols gP gC gN = some φ₀}
   have himg : (fun φ₀ ↦ φ₀.mapSymbols (toFinitePred LP) (toFiniteCons LC) fN) '' Γ₀ = Γ := by
@@ -1014,17 +1059,20 @@ theorem exists_hintikka_of_consistent_finite {Pred : ℕ → Type u} {Cons : Typ
     simp only [proj, hφ, ↓reduceDIte]
     have hsp := (Classical.choose_spec (hspec φ hφ)).1
     exact Option.some.inj (hsp.symm.trans hres)
-  have hConsΓ₀ : Consistent Γ₀ := fun hc ↦
-    hCons (himg ▸ ClosedTab.mapSymbols (toFinitePred LP) (toFiniteCons LC) fN hfN hc)
+  let Ax₀ : Set (Form (FinitePred LP) (FiniteCons LC) ℕ) :=
+    {α₀ | α₀.mapSymbols (toFinitePred LP) (toFiniteCons LC) fN ∈ Ax}
+  have hConsΓ₀ : Consistent Ax₀ Γ₀ := fun hc ↦
+    hCons (himg ▸ ClosedTabAx.mapSymbols (toFinitePred LP) (toFiniteCons LC) fN hfN
+      (fun _ hα₀ ↦ hα₀) hc)
   have hFinF₀ : (BranchFVars Γ₀).Finite := finite_branchFVars_of_finite hFinΓ₀
   let a₀ : ℕ := freshFVar hFinF₀
   have ha₀ : a₀ ∉ BranchFVars Γ₀ := freshFVar_notMem hFinF₀
   let Binit : Set (Form (FinitePred LP) (FiniteCons LC) ℕ) := Γ₀ ∪ {.eq (.fvar a₀) (.fvar a₀)}
-  have hConsInit : Consistent Binit := fun hc ↦
+  have hConsInit : Consistent Ax₀ Binit := fun hc ↦
     hConsΓ₀ (.step Γ₀ [{.eq (.fvar a₀) (.fvar a₀)}]
-      (.ned .tchflkPrimeAtBot Γ₀ a₀ ha₀)
+      (.base (.ned .tchflkPrimeAtBot Γ₀ a₀ ha₀))
       fun C hC ↦ by rw [List.mem_singleton] at hC; subst hC; exact hc)
-  let st₀ : ChainState (FinitePred LP) (FiniteCons LC) ℕ :=
+  let st₀ : ChainState Ax₀ :=
     { B := Binit, fin := hFinΓ₀.union (Set.finite_singleton _), cons := hConsInit }
   have hneN_init : (BranchNoms st₀.B).Nonempty := by
     rcases hNoms with ⟨j, hj⟩
@@ -1041,10 +1089,33 @@ theorem exists_hintikka_of_consistent_finite {Pred : ℕ → Type u} {Cons : Typ
   let B₀ := limitBranch st₀ 0
   have hB₀ : IsHintikkaBranch B₀ := limitBranch_isHintikka st₀ 0 hneN_init hneO_init
   refine ⟨FinitePred LP, FiniteCons LC, toFinitePred LP, toFiniteCons LC, fN, B₀, hB₀,
-    fun {n} ↦ toFinitePred_injective hndP, toFiniteCons_injective hndC, hfN, fun φ hφ ↦ ?_⟩
-  rcases hspec φ hφ with ⟨φ₀, hres, hmap⟩
-  refine ⟨φ₀, ?_, hmap⟩
-  exact Set.subset_iUnion (fun i ↦ (satChain st₀ 0 i).B) 0 (Set.mem_union_left _ ⟨φ, hφ, hres⟩)
+    fun {n} ↦ toFinitePred_injective hndP, toFiniteCons_injective hndC, hfN,
+    fun φ hφ ↦ ?_, fun α hα ↦ ?_⟩
+  · rcases hspec φ hφ with ⟨φ₀, hres, hmap⟩
+    refine ⟨φ₀, ?_, hmap⟩
+    exact Set.subset_iUnion (fun i ↦ (satChain st₀ 0 i).B) 0 (Set.mem_union_left _ ⟨φ, hφ, hres⟩)
+  · rcases hspecAx α hα with ⟨α₀, _, hmap⟩
+    have hα₀ : α₀ ∈ Ax₀ := show α₀.mapSymbols _ _ _ ∈ Ax from hmap.symm ▸ hα
+    exact ⟨α₀, hmap, fun n₀ hn₀ ↦ limitBranch_ax st₀ 0 hα₀ hn₀⟩
+
+/-- Public Hintikka saturation theorem: any finite nominal-nonempty consistent formula set
+embeds into a Hintikka branch over countable restricted predicate/constant signatures and `ℕ`
+nominals. -/
+theorem exists_hintikka_of_consistent_finite {Pred : ℕ → Type u} {Cons : Type v}
+    {Nom : Type w} [Infinite Nom] {Γ : Set (Form Pred Cons Nom)}
+    (hFin : Γ.Finite) (hNoms : (BranchNoms Γ).Nonempty)
+    (hCons : ¬ ClosedTab .tchflkPrimeAtBot Γ) :
+    ∃ (Pred₀ : ℕ → Type) (Cons₀ : Type)
+      (fP : ∀ {n : ℕ}, Pred₀ n → Pred n) (fC : Cons₀ → Cons) (fN : ℕ → Nom)
+      (B₀ : Set (Form Pred₀ Cons₀ ℕ)), IsHintikkaBranch B₀ ∧
+      (∀ {n : ℕ}, Function.Injective (@fP n)) ∧ Function.Injective fC ∧
+        Function.Injective fN ∧ ∀ φ ∈ Γ, ∃ φ₀ ∈ B₀, φ₀.mapSymbols fP fC fN = φ := by
+  have hConsAx : ¬ ClosedTabAx (∅ : Set (Form Pred Cons Nom)) .tchflkPrimeAtBot Γ :=
+    fun h ↦ hCons (closedTabAx_empty_iff.mp h)
+  rcases exists_hintikka_of_consistent_finite_ax (Ax := ∅)
+      (fun _ h ↦ absurd h (Set.notMem_empty _)) hFin hNoms hConsAx with
+    ⟨Pred₀, Cons₀, fP, fC, fN, B₀, hB₀, hfP, hfC, hfN, hmem, _⟩
+  exact ⟨Pred₀, Cons₀, fP, fC, fN, B₀, hB₀, @hfP, hfC, hfN, hmem⟩
 
 /-- Semantic equivalence of $\varphi$ and $@_{\bm{j}}\varphi$ when
 $\bm{j} \notin \mathrm{NOM}(\varphi)$. -/
@@ -1324,7 +1395,7 @@ theorem closedTab_tchflkCutAtBot_to_withCut {Pred : ℕ → Type u} {Cons : Type
     | ned a ha =>
       exact .step B _ (.ned .tchflkAtBot B a ha) fun C hC ↦ ih C hC
 
-/-- Cut Admissibility (`\label{prop::cut}`, for $\mathscr{TC}'$ with `@_j ⊥ / ⊥`):
+/-- Cut Admissibility (`Proposition 8`, for $\mathscr{TC}'$ with `@_j ⊥ / ⊥`):
 if $\varphi$ is `NoFreeBinders` and has a closed tableau with `(cut)` from
 $\{\neg@_{\bm{j}}\varphi\}$ (with $\bm{j} \notin \mathrm{NOM}(\varphi)$), then $\varphi$ has a
 cut-free `tchflkPrimeAtBot` proof. -/
@@ -1356,9 +1427,9 @@ theorem cut_admissible_tchflkCutAtBot {Pred : ℕ → Type u} {Cons : Type v} {N
     (hcut : TabProof .tchflkCutAtBot φ) : TabProof .tchflkPrimeAtBot φ :=
   completeness_tchflkPrimeAtBot.{u, v, w, 0, 0} hnfb (tabProof_valid.{u, v, w, 0, 0} hcut)
 
-/-- Equivalence Theorem (`\label{lem::equivalence}`, repaired for `@_j ⊥ / ⊥`): over an infinite
-nominal vocabulary and on `NoFreeBinders` formulas, a formula is provable in $\mathscr{TC}'_\bot$
-if and only if it is provable in $\mathscr{TC}_\bot + (\mathsf{cut})$. -/
+/-- Equivalence Theorem (`Lemma 9`, repaired for `@_j ⊥ / ⊥`): over an infinite nominal vocabulary
+and on `NoFreeBinders` formulas, a formula is provable in $\mathscr{TC}'_\bot$ if and only if it is
+provable in $\mathscr{TC}_\bot + (\mathsf{cut})$. -/
 theorem tabProof_tchflkPrimeAtBot_iff_tchflkCutAtBot {Pred : ℕ → Type u} {Cons : Type v}
     {Nom : Type w} [Infinite Nom] {φ : Form Pred Cons Nom} (hnfb : φ.NoFreeBinders) :
     TabProof .tchflkPrimeAtBot φ ↔ TabProof .tchflkCutAtBot φ := by

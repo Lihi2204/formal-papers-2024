@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lucky Li, "Reinforcement Learning for a
-   Discrete-Time Linear-Quadratic Control Problem with an Application", arXiv:2412.05906 (v1),
-   https://arxiv.org/abs/2412.05906v1. Original paper copyright (c) 2024 the author(s), licensed
+   Discrete-Time Linear-Quadratic Control Problem with an Application", arXiv:2412.05906 (v2),
+   https://arxiv.org/abs/2412.05906v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ This module formalizes the one-step conditional quadratic expectation (`\label{l
 Appendix A), positive-definiteness of the Riccati control matrix `G`, the one-step
 entropy-regularized Bellman variational problem, and the explicit counterexample refuting the
 un-correlated off-diagonal formula in Appendix A of
-`LQMVL20250202.tex` (`arXiv:2412.05906v1`).
+`LQMVL20250202.tex` (`arXiv:2412.05906v2`).
 
 ## Main declarations
 
@@ -52,7 +52,7 @@ un-correlated off-diagonal formula in Appendix A of
 ## Source correspondence
 
 * Section 2 (Bellman equation) and Appendix A of
-  `LQMVL20250202.tex` (`arXiv:2412.05906v1`).
+  `LQMVL20250202.tex` (`arXiv:2412.05906v2`).
 
 ## Formalization Notes
 

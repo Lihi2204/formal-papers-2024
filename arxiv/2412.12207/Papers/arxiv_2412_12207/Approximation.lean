@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Konstantin A. Rybakov, "Spectral
-   Representation and Simulation of Fractional Brownian Motion", arXiv:2412.12207 (v1),
+   Representation and Simulation of Fractional Brownian Motion", arXiv:2412.12207 (v2),
    https://arxiv.org/abs/2412.12207, DOI: https://doi.org/10.3390/computation13010019. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -30,7 +30,7 @@ import Mathlib.Probability.Moments.CovarianceBilin
 # Approximate Representation of Fractional Brownian Motion, Error Decomposition, and Cholesky
 
 Formalizes Section 8 (`\label{secSpFBM}`) of Konstantin A. Rybakov, *Spectral Representation and
-Simulation of Fractional Brownian Motion* (`arXiv:2412.12207v1`, *Computation* 2025, 13(1), 19):
+Simulation of Fractional Brownian Motion* (`arXiv:2412.12207v2`, *Computation* 2025, 13(1), 19):
 truncated strong and weak spectral approximations $\tilde B_H$ and $\hat B_H$, non-commutativity of
 matrix truncation and multiplication, exact $L^2(\mathbb{T}^2)$ covariance error decomposition
 $\varepsilon^2 = \varepsilon_1^2 + \varepsilon_2^2$ via Parseval's identity and orthogonality,
@@ -62,7 +62,7 @@ canonical Brownian motion and Legendre bases. All results are proved under stand
 
 ## Source correspondence
 
-`Rybakov_arXiv_v2.tex` (`arXiv:2412.12207v1`, published in
+`Rybakov_arXiv_v2.tex` (`arXiv:2412.12207v2`, published in
 *Computation* 2025, 13(1), 19):
 * Section 8 (`\label{secSpFBM}`, L873–1047): `\label{eqSpFBMFiniteApprox}`,
   `\label{eqSpFBMFiniteOperApprox}`, `\label{eqSpFBMApprox}`, truncation non-commutativity (L897),

@@ -18,7 +18,7 @@ import Mathlib.Data.Nat.Factorization.Basic
 # Cases (1)–(5) of Theorem 1.2 for Quadrinomials
 
 This module proves the exact index non-divisibility equivalences for Cases (1)–(5) of
-Theorem 1.2 of Chatterjee and Kumar (`arXiv:2408.14524v1`):
+Theorem 1.2 of Chatterjee and Kumar (`arXiv:2408.14524v2`):
 
 * Case (1) (`p ∣ a`, `p ∣ b`, `p ∣ c`): `prime_not_dvd_index_quadrinomial_case1`.
 * Case (2) (`p ∣ a`, `p ∣ b`, `p ∤ c`): `prime_not_dvd_index_quadrinomial_case2`.
@@ -40,7 +40,7 @@ Theorem 1.2 of Chatterjee and Kumar (`arXiv:2408.14524v1`):
 
 ## Formalization Notes
 
-* Case (3) omits the extraneous condition $p^2 \nmid (ab - c)$ from `arXiv:2408.14524v1` line 169.
+* Case (3) omits the extraneous condition $p^2 \nmid (ab - c)$ from `arXiv:2408.14524v2` line 169.
 -/
 
 public section

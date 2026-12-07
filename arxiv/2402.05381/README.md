@@ -1,5 +1,7 @@
 # Palindromic Periodicities (`arXiv:2402.05381v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Jamie Simpson's *Palindromic Periodicities* (`arXiv:2402.05381v2`, submitted `2024-02-07`, updated `2024-04-30`, `main.tex`). All results are proved in `namespace Papers.arxiv_2402_05381` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`); no non-standard axioms or external unproved pillars are used.
 
 Scope notes:

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daiki Suruga, "Direct sum theorems beyond
-   query complexity", arXiv:2408.15570, https://arxiv.org/abs/2408.15570, DOI:
+   query complexity", arXiv:2408.15570v1, https://arxiv.org/abs/2408.15570, DOI:
    https://doi.org/10.1109/ISIT63088.2025.11195428. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -20,7 +20,7 @@ import Mathlib.Data.Fintype.Sum
 # Quantum Density States, CPTP Channels, Instruments, and Oracle Families
 
 Section 2.2 (`Preliminaries.tex:56–126`, Figures 1 and 2) of Daiki Suruga, *Direct sum theorems
-beyond query complexity* (`arXiv:2408.15570`), including positive-semidefinite trace identities
+beyond query complexity* (`arXiv:2408.15570v1`), including positive-semidefinite trace identities
 (`posSemidef_trace_eq_ofReal_re`).
 -/
 
@@ -1262,8 +1262,7 @@ noncomputable def ofClassical {X Y : Type*} [Fintype X] [DecidableEq X]
 @[simp] theorem chan_ofClassical {X Y : Type*} [Fintype X] [DecidableEq X]
     [Fintype Y] [DecidableEq Y] (N : ClassicalOracle Θ X Y) (θ : Θ) :
     (ofClassical N).chan θ =
-      QuantumChannel.ofClassical (N.prob θ) (N.prob_nonneg θ) (N.sum_prob θ) := by
-  rfl
+      QuantumChannel.ofClassical (N.prob θ) (N.prob_nonneg θ) (N.sum_prob θ) := by rfl
 
 end QuantumOracle
 

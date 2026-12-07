@@ -1,5 +1,7 @@
 # Lean 4 Formalization of *Perspicacious $l_p$ norm parameters* (`arXiv:2404.02310v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, zero-`sorry` Lean 4 formalization of **arXiv:2404.02310v1**, *"Perspicacious $l_p$ norm parameters"*, by Christopher O'Neill, Vadim Ponomarenko, and Eric Ren.
 
 ## Source & Attribution
@@ -29,7 +31,7 @@ Through the homogeneous scaling profile $\mu(r, t) = \left\|\left(\frac{1 - r}{a
 | `Papers/arxiv_2404_02310/R0Props.lean` | 373 | Global minimizer `rMin`, **Lemma 3**, closed-form identity for $P(t)$, and $|P(t)| > \frac{1}{a_2} \iff t > 2$ |
 | `Papers/arxiv_2404_02310/Density.lean` | 892 | Inhomogeneous 1D Kronecker lemma, **Proposition 1**, and **Proposition 2** |
 | `Papers/arxiv_2404_02310/SparseInterval.lean` | 1,333 | Quantitative straddling-gap lattice isolation and **Proposition 3** |
-| `Papers/arxiv_2404_02310/EdgeCases.lean` | 735 | **Lemma 4**, **Lemma 5**, **Corollary 1**, **Lemma 6**, **Corollary 2**, and **Proposition 4** |
+| `Papers/arxiv_2404_02310/EdgeCases.lean` | 733 | **Lemma 4**, **Lemma 5**, **Corollary 1**, **Lemma 6**, **Corollary 2**, and **Proposition 4** |
 | `Papers/arxiv_2404_02310/MainTheorem.lean` | 166 | **Theorem 1** (both coordinate and intrinsic `embeddingDimension = 2` forms) and **Remark 1** ($t = 2$ and $\mathcal{T} = r_0^{-1}(\mathbb{Q}) \cap (2, \infty)$) |
 | `Papers/arxiv_2404_02310/FermatCorollary.lean` | 404 | Morgan's rational-exponent FLT reduction via polynomial GCD on $\mathbb{Q}[X]$ and complex two-circle root-norm uniqueness; **Corollary 3** |
 | `Papers/arxiv_2404_02310/Examples.lean` | 311 | **Example 1**: general $r_0(\log_{a_2/(a_1+a_2)}(1/2)) = \frac{a_2}{a_1+a_2}$, exact $P(t_0)$, and complete analysis of $S = \langle 2, 7 \rangle$ |

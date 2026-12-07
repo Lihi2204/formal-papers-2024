@@ -66,18 +66,18 @@ $r \bmod n$-parts $p_{(r, n)}$ of a polynomial.
     `diagonalProd`, `det_diagonal_eq_diagonalProd`, `nonnegMonomialPreservingPolys`,
     `cyclicPermMatrix`, `cyclicPermMatrix_fin3_eq`, `fundamentalMonomial`,
     `fundamentalMonomial_fin3_eq`.
-  - Definition 2.1 (`\label{indexsets}`, lines 105–116):
+  - Definition 2.1 (Equation (3), lines 105–116):
     `residueIndexSet`, `residueModPart`, `coeff_residueModPart`.
   - Remark 2.2 (lines 119–128): `residueIndexSet_eq_empty_of_lt`,
     `residueModPart_of_natDegree_lt`.
-  - Observation 2.3 (`\label{obs:rpartsum}`, lines 131–135): `sum_residueModPart_eq_self`.
+  - Observation 2.3 (lines 131–135): `sum_residueModPart_eq_self`.
 
 ## Formalization Notes
 
 None for Sections 1–2.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators Matrix Polynomial
 
@@ -221,14 +221,14 @@ def permAct {n : ℕ} {α : Type*} (σ : Equiv.Perm (Fin n)) (x : Fin n → α) 
 
 @[simp]
 theorem permAct_apply {n : ℕ} {α : Type*} (σ : Equiv.Perm (Fin n)) (x : Fin n → α) (i : Fin n) :
-    permAct σ x i = x (σ i) := rfl
+    permAct σ x i = x (σ i) := by rfl
 
 @[simp]
 theorem permAct_one {n : ℕ} {α : Type*} (x : Fin n → α) :
-    permAct (1 : Equiv.Perm (Fin n)) x = x := rfl
+    permAct (1 : Equiv.Perm (Fin n)) x = x := by rfl
 
 theorem permAct_mul {n : ℕ} {α : Type*} (σ τ : Equiv.Perm (Fin n)) (x : Fin n → α) :
-    permAct (σ * τ) x = permAct τ (permAct σ x) := rfl
+    permAct (σ * τ) x = permAct τ (permAct σ x) := by rfl
 
 /-- Multiplying a vector on the left by `σ.permMatrix R` yields `permAct σ x`. -/
 theorem permMatrix_mulVec_eq_permAct {n : ℕ} {R : Type*} [CommRing R]
@@ -260,7 +260,7 @@ def IsMonomialMatrix {n : ℕ} {R : Type*} [CommRing R] (A : Matrix (Fin n) (Fin
 theorem isMonomialMatrix_def {n : ℕ} {R : Type*} [CommRing R] (A : Matrix (Fin n) (Fin n) R) :
     IsMonomialMatrix A =
       (∃ (x : Fin n → R) (σ : Equiv.Perm (Fin n)),
-        (∀ i, IsUnit (x i)) ∧ A = Matrix.diagonal x * σ.permMatrix R) := rfl
+        (∀ i, IsUnit (x i)) ∧ A = Matrix.diagonal x * σ.permMatrix R) := by rfl
 
 @[simp]
 theorem isMonomialMatrix_iff {n : ℕ} {R : Type*} [CommRing R] {A : Matrix (Fin n) (Fin n) R} :
@@ -297,37 +297,73 @@ theorem IsMonomialMatrix.exists_mem_monomialGroup {n : ℕ} {R : Type*} [CommRin
     simp [h, hinv]
 
 /-- A square matrix `A : Matrix (Fin n) (Fin n) R` over an ordered commutative ring `R` is a
-*nonnegative monomial matrix* if `A = Matrix.diagonal x * σ.permMatrix R` for some `x : Fin n → R`
-with `∀ i, 0 ≤ x i` and some permutation `σ : Equiv.Perm (Fin n)`. -/
+*nonnegative monomial matrix* if `A = Matrix.diagonal x * σ.permMatrix R` for some invertible
+nonnegative diagonal entries `x : Fin n → R` (`∀ i, IsUnit (x i)` and `∀ i, 0 ≤ x i`) and
+permutation `σ : Equiv.Perm (Fin n)` (equivalently, `IsMonomialMatrix A` and `∀ i j, 0 ≤ A i j`).
+-/
 def IsNonnegMonomialMatrix {n : ℕ} {R : Type*} [CommRing R] [PartialOrder R]
     (A : Matrix (Fin n) (Fin n) R) : Prop :=
   ∃ (x : Fin n → R) (σ : Equiv.Perm (Fin n)),
-    (∀ i, 0 ≤ x i) ∧ A = Matrix.diagonal x * σ.permMatrix R
+    (∀ i, IsUnit (x i)) ∧ (∀ i, 0 ≤ x i) ∧ A = Matrix.diagonal x * σ.permMatrix R
 
 theorem isNonnegMonomialMatrix_def {n : ℕ} {R : Type*} [CommRing R] [PartialOrder R]
     (A : Matrix (Fin n) (Fin n) R) :
     IsNonnegMonomialMatrix A =
       (∃ (x : Fin n → R) (σ : Equiv.Perm (Fin n)),
-        (∀ i, 0 ≤ x i) ∧ A = Matrix.diagonal x * σ.permMatrix R) := rfl
+        (∀ i, IsUnit (x i)) ∧ (∀ i, 0 ≤ x i) ∧ A = Matrix.diagonal x * σ.permMatrix R) := by rfl
 
 @[simp]
 theorem isNonnegMonomialMatrix_iff {n : ℕ} {R : Type*} [CommRing R] [PartialOrder R]
     {A : Matrix (Fin n) (Fin n) R} :
     IsNonnegMonomialMatrix A ↔
       ∃ (x : Fin n → R) (σ : Equiv.Perm (Fin n)),
-        (∀ i, 0 ≤ x i) ∧ A = Matrix.diagonal x * σ.permMatrix R := Iff.rfl
+        (∀ i, IsUnit (x i)) ∧ (∀ i, 0 ≤ x i) ∧ A = Matrix.diagonal x * σ.permMatrix R := Iff.rfl
+
+/-- Every nonnegative monomial matrix is a monomial matrix. -/
+theorem IsNonnegMonomialMatrix.isMonomialMatrix {n : ℕ} {R : Type*} [CommRing R] [PartialOrder R]
+    {A : Matrix (Fin n) (Fin n) R} (hA : IsNonnegMonomialMatrix A) :
+    IsMonomialMatrix A := by
+  rcases hA with ⟨x, σ, hx_unit, _, rfl⟩
+  exact ⟨x, σ, hx_unit, rfl⟩
 
 /-- Every nonnegative monomial matrix over a partially ordered commutative ring is entrywise
 nonnegative. -/
 theorem IsNonnegMonomialMatrix.nonneg {n : ℕ} {R : Type*} [CommRing R] [PartialOrder R]
     {A : Matrix (Fin n) (Fin n) R} (hA : IsNonnegMonomialMatrix A) :
     ∀ i j, 0 ≤ A i j := by
-  rcases hA with ⟨x, σ, hx, rfl⟩
+  rcases hA with ⟨x, σ, _, hx, rfl⟩
   intro i j
   rw [Matrix.diagonal_mul, permMatrix_apply_eq, mul_ite, mul_one, mul_zero]
   split_ifs
   · exact hx i
   · exact le_rfl
+
+/-- A matrix is a nonnegative monomial matrix if and only if it is a monomial matrix and
+entrywise nonnegative. -/
+theorem isNonnegMonomialMatrix_iff_isMonomialMatrix_and_nonneg {n : ℕ} {R : Type*} [CommRing R]
+    [PartialOrder R] {A : Matrix (Fin n) (Fin n) R} :
+    IsNonnegMonomialMatrix A ↔ IsMonomialMatrix A ∧ ∀ i j, 0 ≤ A i j := by
+  constructor
+  · intro hA
+    exact ⟨hA.isMonomialMatrix, hA.nonneg⟩
+  · rintro ⟨⟨x, σ, hx_unit, rfl⟩, hnonneg⟩
+    refine ⟨x, σ, hx_unit, fun i ↦ ?_, rfl⟩
+    have hi := hnonneg i (σ i)
+    rwa [Matrix.diagonal_mul, permMatrix_apply_eq, ite_eq_left rfl, mul_one] at hi
+
+/-- Over a partially ordered field `K` (such as `ℝ`), `A` is a nonnegative monomial matrix if and
+only if `A = Matrix.diagonal x * σ.permMatrix K` with strictly positive diagonal entries
+`∀ i, 0 < x i`. -/
+theorem isNonnegMonomialMatrix_iff_pos {n : ℕ} {K : Type*} [Field K] [PartialOrder K]
+    {A : Matrix (Fin n) (Fin n) K} :
+    IsNonnegMonomialMatrix A ↔
+      ∃ (x : Fin n → K) (σ : Equiv.Perm (Fin n)),
+        (∀ i, 0 < x i) ∧ A = Matrix.diagonal x * σ.permMatrix K := by
+  constructor
+  · rintro ⟨x, σ, hx_unit, hx_nonneg, rfl⟩
+    exact ⟨x, σ, fun i ↦ lt_of_le_of_ne (hx_nonneg i) (hx_unit i).ne_zero.symm, rfl⟩
+  · rintro ⟨x, σ, hx_pos, rfl⟩
+    exact ⟨x, σ, fun i ↦ (hx_pos i).ne'.isUnit, fun i ↦ (hx_pos i).le, rfl⟩
 
 /-- The product $\alpha_x = \det D_x = \prod_{k=1}^n x_k$ of the entries of a vector
 `x : Fin n → R`. -/
@@ -335,7 +371,7 @@ def diagonalProd {n : ℕ} {R : Type*} [CommMonoid R] (x : Fin n → R) : R :=
   ∏ k : Fin n, x k
 
 theorem diagonalProd_def {n : ℕ} {R : Type*} [CommMonoid R] (x : Fin n → R) :
-    diagonalProd x = ∏ k : Fin n, x k := rfl
+    diagonalProd x = ∏ k : Fin n, x k := by rfl
 
 /-- $\alpha_x = \det D_x$ for any vector `x : Fin n → R` over a commutative ring `R`. -/
 theorem det_diagonal_eq_diagonalProd {n : ℕ} {R : Type*} [CommRing R] (x : Fin n → R) :
@@ -384,7 +420,7 @@ def cyclicPermMatrix (R : Type*) [Zero R] [One R] (n : ℕ) : Matrix (Fin n) (Fi
   (finRotate n).permMatrix R
 
 theorem cyclicPermMatrix_def (R : Type*) [Zero R] [One R] (n : ℕ) :
-    cyclicPermMatrix R n = (finRotate n).permMatrix R := rfl
+    cyclicPermMatrix R n = (finRotate n).permMatrix R := by rfl
 
 @[simp]
 theorem cyclicPermMatrix_apply {R : Type*} [Zero R] [One R] {n : ℕ} (i j : Fin n) :
@@ -404,13 +440,13 @@ theorem cyclicPermMatrix_fin3_eq (R : Type*) [Zero R] [One R] :
   fin_cases i <;> fin_cases j <;> simp [cyclicPermMatrix_apply]
 
 /-- The fundamental monomial matrix $K_x = D_x C_n \in \mathsf{M}_n(R)$ associated to a vector
-`x : Fin n → R` (Equation `\eqref{fundamental_monomial}`). -/
+`x : Fin n → R` (Equation (2)). -/
 def fundamentalMonomial {n : ℕ} (R : Type*) [Semiring R] (x : Fin n → R) :
     Matrix (Fin n) (Fin n) R :=
   Matrix.diagonal x * cyclicPermMatrix R n
 
 theorem fundamentalMonomial_def {n : ℕ} (R : Type*) [Semiring R] (x : Fin n → R) :
-    fundamentalMonomial R x = Matrix.diagonal x * cyclicPermMatrix R n := rfl
+    fundamentalMonomial R x = Matrix.diagonal x * cyclicPermMatrix R n := by rfl
 
 @[simp]
 theorem fundamentalMonomial_apply {n : ℕ} {R : Type*} [Semiring R] (x : Fin n → R) (i j : Fin n) :
@@ -430,12 +466,30 @@ theorem fundamentalMonomial_fin3_eq {R : Type*} [Semiring R] (x : Fin 3 → R) :
   ext i j
   fin_cases i <;> fin_cases j <;> simp [fundamentalMonomial_apply]
 
-/-- If every entry of `x` is nonnegative, then `fundamentalMonomial R x` is a nonnegative
-monomial matrix. -/
+/-- If every entry of `x` is nonnegative, then `fundamentalMonomial R x` is entrywise
+nonnegative. -/
+theorem fundamentalMonomial_nonneg {n : ℕ} {R : Type*} [Semiring R] [PartialOrder R]
+    {x : Fin n → R} (hx : ∀ i, 0 ≤ x i) :
+    ∀ i j, 0 ≤ fundamentalMonomial R x i j := by
+  intro i j
+  rw [fundamentalMonomial_apply]
+  split_ifs
+  · exact hx i
+  · exact le_rfl
+
+/-- If every entry of `x` is a unit and nonnegative, then `fundamentalMonomial R x` is a
+nonnegative monomial matrix. -/
 theorem fundamentalMonomial_isNonnegMonomialMatrix {n : ℕ} {R : Type*} [CommRing R]
-    [PartialOrder R] {x : Fin n → R} (hx : ∀ i, 0 ≤ x i) :
+    [PartialOrder R] {x : Fin n → R} (hx_unit : ∀ i, IsUnit (x i)) (hx : ∀ i, 0 ≤ x i) :
     IsNonnegMonomialMatrix (fundamentalMonomial R x) :=
-  ⟨x, finRotate n, hx, rfl⟩
+  ⟨x, finRotate n, hx_unit, hx, rfl⟩
+
+/-- Over a partially ordered field `K`, if every entry of `x` is strictly positive, then
+`fundamentalMonomial K x` is a nonnegative monomial matrix. -/
+theorem fundamentalMonomial_isNonnegMonomialMatrix_of_pos {n : ℕ} {K : Type*} [Field K]
+    [PartialOrder K] {x : Fin n → K} (hx : ∀ i, 0 < x i) :
+    IsNonnegMonomialMatrix (fundamentalMonomial K x) :=
+  isNonnegMonomialMatrix_iff_pos.mpr ⟨x, finRotate n, hx, rfl⟩
 
 /-- If every entry of `x` is a unit, then `fundamentalMonomial R x` is a monomial matrix. -/
 theorem fundamentalMonomial_isMonomialMatrix {n : ℕ} {R : Type*} [CommRing R]
@@ -453,7 +507,7 @@ def residueIndexSet (m n r : ℕ) : Finset ℕ :=
   (Finset.range (m + 1)).filter fun k ↦ k % n = r
 
 theorem residueIndexSet_def (m n r : ℕ) :
-    residueIndexSet m n r = (Finset.range (m + 1)).filter fun k ↦ k % n = r := rfl
+    residueIndexSet m n r = (Finset.range (m + 1)).filter fun k ↦ k % n = r := by rfl
 
 @[simp]
 theorem mem_residueIndexSet_iff {m n r k : ℕ} :
@@ -467,7 +521,7 @@ noncomputable def residueModPart {R : Type*} [Semiring R] (p : R[X]) (n r : ℕ)
 
 theorem residueModPart_def {R : Type*} [Semiring R] (p : R[X]) (n r : ℕ) :
     residueModPart p n r =
-      ∑ k ∈ residueIndexSet p.natDegree n r, Polynomial.C (p.coeff k) * Polynomial.X ^ k := rfl
+      ∑ k ∈ residueIndexSet p.natDegree n r, Polynomial.C (p.coeff k) * Polynomial.X ^ k := by rfl
 
 /-- Coefficient formula for `residueModPart p n r`: the `k`-th coefficient is `p.coeff k` when
 `k % n = r` and `0` otherwise. -/

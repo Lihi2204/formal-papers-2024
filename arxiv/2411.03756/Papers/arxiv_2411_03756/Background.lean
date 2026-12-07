@@ -54,7 +54,7 @@ Arrangements Via Levels of Regions*).
 
 ## Formalization notes
 
-- Theorem 2.3 (`\label{thm:terao}`, line 185) states that for a rational arrangement $\mathcal{A}$
+- Theorem 2.3 (line 185) states that for a rational arrangement $\mathcal{A}$
   in $\mathbb{R}^n$ and a "sufficiently large prime power $q$", $\chi_{\mathcal{A}}(q)$ equals
   the number of points in $\mathbb{F}_q^n$ outside $\bigcup_{H \in \mathcal{A}} H$. As shown in
   `HyperplaneArrangement.not_exists_card_threshold_charPolySet_eval` (recorded in

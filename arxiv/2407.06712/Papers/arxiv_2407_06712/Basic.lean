@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arsenii Mustafin, Aleksei Pakharev, Alex
    Olshevsky, Ioannis Ch. Paschalidis, "MDP Geometry, Normalization and Reward Balancing
-   Solvers", arXiv:2407.06712 (v1), https://arxiv.org/abs/2407.06712. Original paper copyright
+   Solvers", arXiv:2407.06712 (v4), https://arxiv.org/abs/2407.06712. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ Foundational definitions and properties for finite discounted Markov Decision Pr
 $\mathcal{M} = \langle \mathcal{S}, \mathcal{A}, \mathrm{st}, \mathcal{P}, \mathcal{R}, \gamma
 \rangle$ where each action $a \in \mathcal{A}$ is assigned to a unique state $\mathrm{st}(a) \in
 \mathcal{S}$, following Section 2 of *MDP Geometry, Normalization and Reward Balancing Solvers*
-(`arXiv:2407.06712v1`).
+(`arXiv:2407.06712v4`).
 
 ## Main declarations
 

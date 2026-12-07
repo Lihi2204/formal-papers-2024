@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anil Kumar Karn and Arindam Mandal,
-   "A generalization of Lipschitz mappings", arXiv:2410.10677 (v1),
-   https://arxiv.org/abs/2410.10677v1. Original paper copyright (c) 2024 the author(s), licensed
+   "A generalization of Lipschitz mappings", arXiv:2410.10677 (v2),
+   https://arxiv.org/abs/2410.10677v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,7 +17,7 @@ import Mathlib.Analysis.Normed.Operator.Banach
 # Lipschitz Inclusions, Norm Non-Equivalence, and Sequence Space Examples
 
 Formalization of Remark 3.7, Remark 3.8, and Example 3.9 from Section 3 of Anil Kumar Karn and
-Arindam Mandal, *A generalization of Lipschitz mappings*, `arXiv:2410.10677v1` (`merge.tex`, lines
+Arindam Mandal, *A generalization of Lipschitz mappings*, `arXiv:2410.10677v2` (`merge.tex`, lines
 369–393): the contractive inclusion $\mathrm{Lip}_0(M, Y) \hookrightarrow E_c(M, Y)$, the
 isometric embeddings $L(X, Y) \hookrightarrow \mathrm{Lip}_0(X, Y) \hookrightarrow E_c(X, Y)$,
 non-equivalence of $\mathrm{Lip}(\cdot)$ and $\|\cdot\|_e$ on $[0, 1]$ with proper closure via

@@ -1,5 +1,7 @@
 # Formalization of *A note on the Taylor estimates of iterated paraproducts* (`arXiv:2409.10817v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record two technical discrepancies identified in Masato Hoshino's preprint *"A note on the Taylor estimates of iterated paraproducts"* (`arXiv:2409.10817v1`, submitted `2024-09-16`, `main.tex`), together with compiling Lean 4 counterexamples in `Papers/arxiv-2409.10817/ErrataWitnesses.lean` and sharp amended statements proved under standard Lean axioms.

@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Saber Jafarpour, Zishun Liu, Yongxin Chen,
-   "Probabilistic Reachability Analysis of Stochastic Control Systems", arXiv:2407.12225 (v1),
-   https://arxiv.org/abs/2407.12225v1. Original paper copyright (c) 2024 the author(s), licensed
+   "Probabilistic Reachability Analysis of Stochastic Control Systems", arXiv:2407.12225 (v2),
+   https://arxiv.org/abs/2407.12225v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -29,9 +29,9 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 import TauCeti.MeasureTheory.Integral.Prod
 
 /-!
-# Time-Varying Linear Gaussian Tightness System (`arXiv:2407.12225v1`, Section V-E)
+# Time-Varying Linear Gaussian Tightness System (`arXiv:2407.12225v2`, Section V-E)
 
-Formalizes the time-varying linear Gaussian system from Section V-E of `arXiv:2407.12225v1`:
+Formalizes the time-varying linear Gaussian system from Section V-E of `arXiv:2407.12225v2`:
 `dX_t = c_t X_t dt + \sigma_t dW_t`, `\dot{x}_t = c_t x_t` with `X_0 = x_0`, establishing
 `HasBoundedSystemRates`, the exact deterministic exponential solution `e^{\psi_t} x_0`, the
 exact coordinatewise Itô integral representation of `X_t - x_t`, zero mean deviation, covariance
@@ -58,7 +58,7 @@ and a concrete `MultiWienerSpace` non-vacuity witness via `Picard`.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2407.12225v1`, Section V-E):
+* `main.tex` (`arXiv:2407.12225v2`, Section V-E):
   * Time-varying linear system `dX_t = c_t X_t dt + \sigma_t dW_t`, `\dot{x}_t = c_t x_t`:
     `timeVaryingLinearDrift`, `timeVaryingLinearDiffusion`,
     `hasBoundedSystemRates_timeVaryingLinear`.

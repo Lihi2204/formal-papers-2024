@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kosio Beshkov, Gaute T. Einevoll, "A rank
    decomposition for the topological classification of neural representations", arXiv:2404.19710
-   (v1), https://arxiv.org/abs/2404.19710. Original paper copyright (c) 2024 the author(s),
+   (v3), https://arxiv.org/abs/2404.19710. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -18,7 +18,7 @@ public import Papers.arxiv_2404_19710.RankDecomposition
 /-!
 # Combinatorial Perspective on Codeword Domains and Topology-Destroying Network Constructions
 
-This module formalizes Section 3 of Beshkov and Einevoll (arXiv:2404.19710v1), covering the
+This module formalizes Section 3 of Beshkov and Einevoll (arXiv:2404.19710v3), covering the
 combinatorial enumeration of binary codeword domains by codeword size, the asymptotic vanishing of
 the uniform-draw fraction of topologically destructive codeword domains in wide networks, the rank
 behavior of narrow versus wide single-layer ReLU networks, and the explicit weight-matrix

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arnaud Mayeux, "Conjecture: the set of
-   prime numbers is supernatural", arXiv:2412.12041 (v1), https://arxiv.org/abs/2412.12041v1.
+   prime numbers is supernatural", arXiv:2412.12041 (v2), https://arxiv.org/abs/2412.12041v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,10 +20,10 @@ public import Papers.arxiv_2412_12041.Monotonicity
 # The Supernatural Prime Conjecture, Partial Evidence, and Implications
 
 This module formalizes the main conjecture of Arnaud Mayeux,
-*Conjecture: the set of prime numbers is supernatural* (`arXiv:2412.12041v1`), its reformulation
+*Conjecture: the set of prime numbers is supernatural* (`arXiv:2412.12041v2`), its reformulation
 in terms of natural and supernatural subsets of `ℕ+`, the four unconditional partial cases
 (polynomial functions, exponential-plus-constant functions `n ↦ a^n + b`, Fermat's function
-`n ↦ 2^(2^n) + 1`, and the 89 experimental functions), the conditional implications
+`n ↦ 2^(2^n) + 1`, and all experimental functions from Section 4), the conditional implications
 (infinitely many composite values for every non-constant natural function, infinitely many
 composite Fermat numbers, and the consequence of the negation), and the extension to Knuth's
 up-arrow hyperoperations.
@@ -48,11 +48,9 @@ up-arrow hyperoperations.
 
 ## Source correspondence
 
-- `Mayeux_Hard_Conjecture.tex`: Section 2, Conjecture 2.1
-  (`\label{conj}`, lines 305–308), Proposition 2.2 (`\label{evidence}`, lines 310–325),
-  Subsection 2.2 (lines 327–330); Section 3, Proposition 3.1 (`\label{infini}`, lines 339–345),
-  Corollary 3.2 (`\label{Fermatcor}`, lines 347–352), Proposition 3.3 (`\label{incredi}`,
-  lines 354–359), and Remark 3.4 (lines 361–362).
+- `Mayeux_Hard_Conjecture.tex`: Section 2, Conjecture 2.1 (lines 305–308), Proposition 2.2
+  (lines 310–325), Subsection 2.2 (lines 327–330); Section 3, Proposition 3.1 (lines 339–345),
+  Corollary 3.2 (lines 347–352), Proposition 3.3 (lines 354–359), and Remark 3.4 (lines 361–362).
 
 ## Formalization Notes
 
@@ -362,7 +360,7 @@ theorem infinitely_many_composite_fermat_pnat_of_conjecture
   rw [heq]
   exact himg_inf
 
-/-- Corollary 3.2 (`\label{Fermatcor}`, on `ℕ`): Assuming Conjecture 2.1, there are infinitely
+/-- Corollary 3.2 (on `ℕ`): Assuming Conjecture 2.1, there are infinitely
 many `n : ℕ` such that `Nat.fermatNumber n = 2^(2^n) + 1` is composite. -/
 theorem infinitely_many_composite_fermat_of_conjecture
     (hconj : MayeuxPrimeSupernaturalConjecture) :

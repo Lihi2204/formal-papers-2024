@@ -1,13 +1,15 @@
 # Wavespeed Selection and Interstitial Gap Formation in an Acid-Mediated Cancer Invasion Model
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of
 the analytical models, traveling-wave ordinary differential equation analysis, wavespeed selection
-mechanisms, and large-death-rate matched asymptotic expansion from `arXiv:2411.12232v1`.
+mechanisms, and large-death-rate matched asymptotic expansion from `arXiv:2411.12232v2`.
 
 ## Formalization Notes
 
 The notes below record two statement discrepancies identified in the compiled LaTeX source
-(`article.tex`, `arXiv:2411.12232v1`) of Yuhui Chen and Michael C.
+(`article.tex`, `arXiv:2411.12232v2`) of Yuhui Chen and Michael C.
 Dallaston, *Wavespeed selection and interstitial gap formation in an acid-mediated cancer invasion
 model*, together with compiling Lean 4 counterexamples and amended formulations.
 
@@ -85,7 +87,7 @@ model*, together with compiling Lean 4 counterexamples and amended formulations.
 - **Title**: *Wavespeed selection and interstitial gap formation in an acid-mediated cancer invasion model*
 - **Author(s)**: Yuhui Chen, Michael C. Dallaston
 - **Copyright**: Copyright © 2025 Yuhui Chen, Michael C. Dallaston (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2411.12232 (`arXiv:2411.12232v1`); arXiv math.AP (2025)
+- **Source**: https://arxiv.org/abs/2411.12232 (`arXiv:2411.12232v2`); arXiv math.AP (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -137,5 +139,5 @@ and the logarithmic interstitial gap width $z_I - z_0 \sim \delta^{-1/2}\pi \sim
   structures, asymptotic prefactors (`outerPrefactorA0`, `innerPrefactorAI`), and limit formulas
   (`tendsto_outerEll_outerU0`, `tendsto_innerEll_innerFastSolution_atBot`,
   `canonical_asymptotic_wavespeed_and_gap`) are formalized unconditionally.
-* Two statement discrepancies in `arXiv:2411.12232v1` are documented with compiling counterexamples
+* Two statement discrepancies in `arXiv:2411.12232v2` are documented with compiling counterexamples
   and amended theorems in `## Formalization Notes`.

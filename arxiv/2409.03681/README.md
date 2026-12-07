@@ -1,11 +1,13 @@
 # Space-Efficient Algorithm for Integer Programming with Few Constraints
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Lars Rohwedder and Karol Węgrzycki,
 *Space-Efficient Algorithm for Integer Programming with Few Constraints* (`arXiv:2409.03681`).
 
 All definitions, mathematical proofs, counterexamples, and multi-tape Turing-machine / WordRAM
-complexity certificates live in `namespace Papers.arxiv_2409_03681`, re-exported via
-`Papers/arxiv_2409_03681.lean`. Every theorem—including the full Lenstra–Kannan–Frank–Tardos
+complexity certificates live in `namespace Papers.arxiv_2409_03681` across the 35 submodules in
+`Papers/arxiv_2409_03681/`. Every theorem—including the full Lenstra–Kannan–Frank–Tardos
 `n^{O(n)} \cdot \mathrm{poly}(I)`-time, polynomial-space integer programming subroutine
 (Theorem 4)—is proved unconditionally under standard Lean axioms with zero `sorry`s and zero
 megatheorem axioms.
@@ -15,7 +17,7 @@ megatheorem axioms.
 - **Title**: *Space-Efficient Algorithm for Integer Programming with Few Constraints*
 - **Author(s)**: Lars Rohwedder, Karol Węgrzycki
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2409.03681 (`arXiv:2409.03681`)
+- **Source**: https://arxiv.org/abs/2409.03681 (`arXiv:2409.03681v1`)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -31,8 +33,8 @@ Every numbered definition, equation, algorithm, lemma, and theorem in compiled
 | Equation (1) `eq:ilp` (`502–511`) | `IsFeasible`, `objVal`, `IsBounded`, `IsOptimal`, `EqILPInput`, `IneqILPInput`, `eqILP_iff_ineqILP` | `Defs.lean` | Standard equality & inequality ILP forms |
 | **Theorem 1** `thm:main` (`554–564`, proof `801–810`) | `solveEqILP`, `solveEqILP_spec`, `mainTimeFactor_le_pow`, `mainTimeFactor_le_rpow`, `solveEqILP_factorTimePolySpace`, `thm_main`, `thm_main_nonvacuity_witness` | `MainCore.lean`, `Main.lean` | `(m \Delta)^{O(m(\log m + \log\log \Delta))} \cdot \mathrm{poly}(I)` time, `poly(I)` space + concrete witness |
 | WordRAM remark (`576–580`) | `EqILPHasOptimal`, `EqILPFeasible`, `thm_main_wordRAM_decision` | `Main.lean` | Uniform logarithmic-word WordRAM decision corollary via `Cslib.WordRAM` |
-| **Theorem 2** `lem:test` (`603–609`) | `coeffTest_small_field_counterexample`, `coeff_eq_dft_sum`, `coeff_eq_zero_iff_dft_sum`, `coeffTestZMod_eq_decide`, `coeffTestZMod_time_and_space` | `CoeffTest.lean` | See Formalization Note 1 (field-size / primitive root assumption) |
-| **Theorem 3** `caratheodory` (`632–639`) | `two_pow_l0Norm_le_of_isLexMinOptimal`, `le_gammaReal_of_two_pow_le`, `caratheodory_lexMinOptimal` | `Caratheodory.lean` | Eisenbrand–Shmonin sparsity bound `\Gamma = 2m \log_2(4m\Delta)` |
+| **Theorem 2** `lem:test` (`603–609`) | `coeffTest_small_field_counterexample`, `coeff_eq_dft_sum`, `coeff_eq_zero_iff_dft_sum`, `coeffTestZMod_eq_decide`, `coeffTestZMod_time_and_space`, `coeffTestZModByDeg_eq_decide`, `coeffTestZModByDeg_time_and_space` | `CoeffTest.lean` | See Formalization Note 1 (field-size / primitive root assumption) |
+| **Theorem 3** `caratheodory` (`632–639`) | `two_pow_l0Norm_le_of_isLexMinOptimal`, `le_gammaReal_of_two_pow_le`, `caratheodory_lexMinOptimal` | `Caratheodory.lean` | Eisenbrand–Shmonin sparsity bound `\Gamma = 2(m+1)(\log_2(m+1) + \log_2\Delta + 2)` |
 | **Theorem 4** `thm:lenstra` (`644–650`) | `lenstraFeas_spec`, `lenstraOpt_spec`, `lenstraOptIneq_spec`, `lkTimeFactor_le_pow`, `lenstraOptIneqCertificate_factorTimePolySpace`, `thm_lenstra` | `LenstraKannan.lean`, `LenstraKannanPoly.lean` | Unconditional Lenstra–Kannan–Frank–Tardos `n^{O(n)} \cdot \mathrm{poly}(I)` time, `poly(I)` space |
 | **Lemma 5** `lem:simple` & **Algorithm 1** `alg:main` (`681–714`) | `strict_support_base_case_counterexample`, `branchAlg`, `branchAlg_sound`, `branchAlg_eq_some_of_isLexMinOptimal`, `branchAlg_gamma_correct`, `branchSolve_eq_branchAlg`, `branchSolveCertificate_factorTimePolySpace` | `Branching.lean`, `BranchingList.lean`, `BranchingComplexity.lean` | See Formalization Note 2 (base-case `\lVert x \rVert_0 \le s`) |
 | **Definition 6** `def:candidates` & **Lemma 7** `lem:candidates` (`786–797`, proof `823–838`) | `IsUniformCandidateSupportSet`, `uniform_candidate_support_not_poly_in_m_delta`, `IsCandidateSupportSet`, `candidateSupportSet_isCandidateSupportSet`, `card_candidateSupportSet_le_pow`, `candidateEnum_factor_le_pow`, `streamCandidates_factorTimePolySpace`, `candidateEnum_factorTimePolySpace` | `Candidates.lean` | See Formalization Note 3 (`c`-parameterized candidate set `C(A, c)`) |
@@ -55,9 +57,11 @@ axioms:
    standard DFT assumption from Jin–Vyas–Williams (2021, Lemma 3.2)—a primitive `N`-th root of
    unity `\omega \in \mathbb{F}` with `d < N` and `(N : \mathbb{F}) \neq 0`—exact coefficient
    extraction holds (`Papers.arxiv_2409_03681.coeff_eq_dft_sum`,
-   `Papers.arxiv_2409_03681.coeff_eq_zero_iff_dft_sum`), together with the streaming
-   polynomial-space mod-`p` multi-tape Turing-machine certificate
-   `Papers.arxiv_2409_03681.coeffTestZMod_time_and_space`.
+   `Papers.arxiv_2409_03681.coeff_eq_zero_iff_dft_sum`), together with the uniform streaming
+   polynomial-space mod-`p` multi-tape Turing-machine certificates
+   `Papers.arxiv_2409_03681.coeffTestZMod_time_and_space` and
+   `Papers.arxiv_2409_03681.coeffTestZModByDeg_time_and_space` (with universal constants `C` and
+   `d_exp` independent of `p`, `N`, `\omega`, `invT`, `t`, `evalF`, `cEval`, `T`, and `S`).
 
 2. **Base-case support inequality in Algorithm 1 (`alg:main`, `main.tex:700`, `arXiv:2409.03681`)**:
    Line 700 of Algorithm 1 states the base case `s = 1` with strict support equality
@@ -90,8 +94,7 @@ axioms:
 
 ## Module Architecture
 
-The formalization comprises 35 submodules in `Papers/arxiv_2409_03681/` re-exported by
-`Papers/arxiv_2409_03681.lean`:
+The formalization comprises 35 submodules in `Papers/arxiv_2409_03681/`:
 
 - **Core ILP & Sparsity**: `Defs.lean`, `Caratheodory.lean` (Equation `(1)`, Theorem 3, Lemma 8).
 - **Coefficient Testing, Branching & Candidate Enumeration**: `CoeffTest.lean` (Theorem 2),
@@ -126,7 +129,8 @@ The formalization comprises 35 submodules in `Papers/arxiv_2409_03681/` re-expor
 
 ```bash
 lake build
-lake exe module-system Papers.arxiv_2409_03681
-lake exe axioms --module Papers.arxiv_2409_03681
+lake exe module-system Papers.arxiv_2409_03681.Main Papers.arxiv_2409_03681.CoeffTest
+lake exe axioms --module Papers.arxiv_2409_03681.Main
+lake exe axioms --module Papers.arxiv_2409_03681.CoeffTest
 lake exe runLinter --no-build
 ```

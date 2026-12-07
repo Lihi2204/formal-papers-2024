@@ -12,7 +12,6 @@ module
 
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Data.Matrix.Basic
-public import Mathlib.Data.Matrix.Diagonal
 public import Mathlib.Data.Matrix.Mul
 public import Papers.arxiv_2406_01303.Behaviours
 import Mathlib.Algebra.BigOperators.Fin
@@ -25,6 +24,7 @@ import Mathlib.Analysis.Calculus.Deriv.Pi
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.Deriv.Shift
+import Mathlib.Data.Matrix.Diagonal
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
@@ -61,19 +61,20 @@ axioms.
 
 ## Source correspondence
 
-- Definition 2.9 (line 242): `ContMachine`, `ContMachine.φA`, `ContMachine.φE`,
-  `ContMachine.ofProjections`.
-- Example 2.10 (`\label{ex:ISO}`, lines 246--273): `ISOBehaviourSection`, `isoBehaviourSheaf`,
+- Definition 2.9 (`Behavioural_arxiv.tex:242-244`): `ContMachine`, `ContMachine.φA`,
+  `ContMachine.φE`, `ContMachine.ofProjections`.
+- Example 2.10 (`Behavioural_arxiv.tex:246-273`): `ISOBehaviourSection`, `isoBehaviourSheaf`,
   `isoMachine`, `IsISOSolOnIcc`, `isoIntervalSolEquiv`.
-- Section 3.1 and Figure 1 (lines 280--359): `massSpringJ2`, `massSpringQ2`, `massSpringEnergy`,
-  `massSpringJ3`, `massSpringQ3`, `massSpring_portHamiltonian_of_extended`,
+- Section 3.1 and Figure 1 (`Behavioural_arxiv.tex:280-359`): `massSpringJ2`, `massSpringQ2`,
+  `massSpringEnergy`, `massSpringJ3`, `massSpringQ3`, `massSpring_portHamiltonian_of_extended`,
   `massSpring_extended_same_port_dynamics`.
-- Definition 3.1 and Remark 3.2 (lines 365--384): `ContMachineHom`, `Category ContMachine`,
-  `ContMachine.swap`, `ContMachine.swapIso`.
-- Definition 3.3 (lines 388--390): `ContMachine.mono_iff`, `ContMachine.IsSubsystem`.
-- Lemma 3.4 (lines 394--399): `constSheaf`, `nonempty_constSheaf_iso_iff`,
+- Definition 3.1 and Remark 3.2 (`Behavioural_arxiv.tex:365-384`): `ContMachineHom`,
+  `Category ContMachine`, `ContMachine.swap`, `ContMachine.swapIso`.
+- Definition 3.3 (`Behavioural_arxiv.tex:388-390`): `ContMachine.mono_iff`,
+  `ContMachine.IsSubsystem`.
+- Lemma 3.4 (`Behavioural_arxiv.tex:394-399`): `constSheaf`, `nonempty_constSheaf_iso_iff`,
   `nonempty_constSheaf_iso_of_unique`.
-- Definition 3.5 (`\label{def:prt-control}`, lines 403--411): `IsPortControlledSystem`.
+- Definition 3.5 (`Behavioural_arxiv.tex:403-411`): `IsPortControlledSystem`.
 
 ## Formalization Notes
 
@@ -107,7 +108,7 @@ axioms.
   as witnessed on `Fin 1` and `Fin 2` by `not_nonempty_constSheaf_iso_fin1_fin2`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2406_01303
 
@@ -132,12 +133,12 @@ namespace ContMachine
 
 /-- First port projection $\varphi_{\mathfrak{A}} : \mathfrak{B} \to \mathfrak{A}$ of a
 continuous machine. -/
-def φA (M : ContMachine) : M.B ⟶ M.A :=
+@[expose] def φA (M : ContMachine) : M.B ⟶ M.A :=
   M.φ ≫ ContIntervalSheaf.prodFst
 
 /-- Second port projection $\varphi_{\mathfrak{E}} : \mathfrak{B} \to \mathfrak{E}$ of a
 continuous machine. -/
-def φE (M : ContMachine) : M.B ⟶ M.E :=
+@[expose] def φE (M : ContMachine) : M.B ⟶ M.E :=
   M.φ ≫ ContIntervalSheaf.prodSnd
 
 /-- The reading morphism $\varphi$ of a continuous machine is the product pairing of
@@ -149,7 +150,7 @@ theorem φ_eq_prodLift (M : ContMachine) :
 /-- Construct a continuous machine from its three sheaves and the two component projections
 $\varphi_{\mathfrak{A}} : \mathfrak{B} \to \mathfrak{A}$ and
 $\varphi_{\mathfrak{E}} : \mathfrak{B} \to \mathfrak{E}$. -/
-def ofProjections (B E A : ContIntervalSheaf)
+@[expose] def ofProjections (B E A : ContIntervalSheaf)
     (φA : B ⟶ A) (φE : B ⟶ E) : ContMachine where
   B := B
   E := E
@@ -212,7 +213,7 @@ theorem ext_apply {n m : ℕ} {f : ℝ × (Fin n → ℝ) × (Fin m → ℝ) →
 
 /-- Restriction of an `ISOBehaviourSection` along a morphism $s : \tau_0 \to \tau_1$ in
 $\mathbf{Int}$. -/
-def shift {n m : ℕ} {f : ℝ × (Fin n → ℝ) × (Fin m → ℝ) → (Fin n → ℝ)}
+@[expose] def shift {n m : ℕ} {f : ℝ × (Fin n → ℝ) × (Fin m → ℝ) → (Fin n → ℝ)}
     {τ₁ τ₀ : ContInterval} (s : τ₀ ⟶ τ₁) (p : ISOBehaviourSection n m f τ₁) :
     ISOBehaviourSection n m f τ₀ where
   state t := p.state ⟨t.1 + s.offset, s.add_offset_mem_Icc t.2⟩
@@ -248,7 +249,7 @@ def shift {n m : ℕ} {f : ℝ × (Fin n → ℝ) × (Fin m → ℝ) → (Fin n 
 @[simp] theorem shift_id {n m : ℕ} {f : ℝ × (Fin n → ℝ) × (Fin m → ℝ) → (Fin n → ℝ)}
     {τ : ContInterval} (p : ISOBehaviourSection n m f τ) : p.shift (𝟙 τ) = p :=
   ext_apply (fun t ↦ congr_arg p.state (Subtype.ext (add_zero t.1)))
-    p.control.shift_id (sub_zero p.shiftTime)
+    (p.control.shift_id) (sub_zero p.shiftTime)
 
 /-- Shifting an `ISOBehaviourSection` along a composite morphism acts contravariantly. -/
 @[simp] theorem shift_comp {n m : ℕ} {f : ℝ × (Fin n → ℝ) × (Fin m → ℝ) → (Fin n → ℝ)}
@@ -264,7 +265,7 @@ end ISOBehaviourSection
 /-- Continuous interval sheaf $\mathfrak{B}_{f,g}$ of solutions $(x, u, \vartheta)$ to the
 controlled differential equation $\dot{x}(t) = f(t - \vartheta, x(t), u(t))$ with $C^1$ state
 and continuous control. -/
-def isoBehaviourSheaf (n m : ℕ)
+@[expose] def isoBehaviourSheaf (n m : ℕ)
     (f : ℝ × (Fin n → ℝ) × (Fin m → ℝ) → (Fin n → ℝ)) (hf : Continuous f) :
     ContIntervalSheaf where
   presheaf :=
@@ -368,7 +369,7 @@ theorem isoBehaviourSheaf_obj (n m : ℕ) (f : ℝ × (Fin n → ℝ) × (Fin m 
     (isoBehaviourSheaf n m f hf).presheaf.map s.op p = p.shift s := rfl
 
 /-- Output curve of an ISO behaviour section evaluated through a continuous output map $g$. -/
-def isoOutputCurve {n m p : ℕ} {f : ℝ × (Fin n → ℝ) × (Fin m → ℝ) → (Fin n → ℝ)}
+@[expose] def isoOutputCurve {n m p : ℕ} {f : ℝ × (Fin n → ℝ) × (Fin m → ℝ) → (Fin n → ℝ)}
     (g : ℝ × (Fin n → ℝ) × (Fin m → ℝ) → (Fin p → ℝ)) (hg : Continuous g)
     {τ : ContInterval} (s : ISOBehaviourSection n m f τ) : ContCurve p τ where
   toFun t := g (t.1 - s.shiftTime, s.state t, s.control t)
@@ -380,7 +381,7 @@ def isoOutputCurve {n m p : ℕ} {f : ℝ × (Fin n → ℝ) × (Fin m → ℝ) 
 input projection $\varphi_{\mathfrak{A}}(x, u, \vartheta) = (u, \vartheta)$ and output
 projection $\varphi_{\mathfrak{E}}(x, u, \vartheta) = (g(\cdot - \vartheta, x, u),
 \vartheta)$. -/
-def isoMachine (n m p : ℕ)
+@[expose] def isoMachine (n m p : ℕ)
     (f : ℝ × (Fin n → ℝ) × (Fin m → ℝ) → (Fin n → ℝ))
     (g : ℝ × (Fin n → ℝ) × (Fin m → ℝ) → (Fin p → ℝ))
     (hf : Continuous f) (hg : Continuous g) : ContMachine :=
@@ -445,7 +446,7 @@ theorem isoMachine_A (n m p : ℕ) (f : ℝ × (Fin n → ℝ) × (Fin m → ℝ
 system $\dot{x}(t) = f(t, x(t), u(t))$, $y(t) = g(t, x(t), u(t))$, where $x$ extends to a $C^1$
 curve on an open neighborhood $(t_0 - \varepsilon, t_1 + \varepsilon)$ and $u, y$ are continuous
 on $[t_0, t_1]$. -/
-def IsISOSolOnIcc (n m p : ℕ)
+@[expose] def IsISOSolOnIcc (n m p : ℕ)
     (f : ℝ × (Fin n → ℝ) × (Fin m → ℝ) → (Fin n → ℝ))
     (g : ℝ × (Fin n → ℝ) × (Fin m → ℝ) → (Fin p → ℝ))
     (t₀ t₁ : ℝ)
@@ -478,7 +479,7 @@ theorem IsISOSolOnIcc_def (n m p : ℕ)
 /-- Bijection between solutions $(x, u, y)$ of the nonlinear input-state-output system on
 $[t_0, t_1]$ ($t_0 \le t_1$) and sections of `ISOBehaviourSection` of length $t_1 - t_0$ with
 shift parameter $\vartheta = -t_0$. -/
-def isoIntervalSolEquiv (n m p : ℕ)
+@[expose] def isoIntervalSolEquiv (n m p : ℕ)
     (f : ℝ × (Fin n → ℝ) × (Fin m → ℝ) → (Fin n → ℝ))
     (g : ℝ × (Fin n → ℝ) × (Fin m → ℝ) → (Fin p → ℝ))
     (hg : Continuous g) {t₀ t₁ : ℝ} (h : t₀ ≤ t₁) :
@@ -627,17 +628,17 @@ open Matrix
 
 /-- Skew-symmetric interconnection matrix $J_2 = \begin{bmatrix} 0 & 1 \\ -1 & 0 \end{bmatrix}$
 of the closed planar mass-spring system. -/
-noncomputable def massSpringJ2 : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] noncomputable def massSpringJ2 : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of ![![0, 1], ![-1, 0]]
 
 /-- Energy Hessian matrix $Q_2(k, m) = \mathrm{diag}(k, m^{-1})$ of the closed planar
 mass-spring system with spring constant $k$ and point mass $m$. -/
-noncomputable def massSpringQ2 (k m : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] noncomputable def massSpringQ2 (k m : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.diagonal ![k, m⁻¹]
 
 /-- Total mechanical energy $H(x, p) = \frac{k}{2} x^2 + \frac{p^2}{2m}$ of the closed planar
 mass-spring system. -/
-noncomputable def massSpringEnergy (k m : ℝ) (z : Fin 2 → ℝ) : ℝ :=
+@[expose] noncomputable def massSpringEnergy (k m : ℝ) (z : Fin 2 → ℝ) : ℝ :=
   (k / 2) * (z 0) ^ 2 + (z 1) ^ 2 / (2 * m)
 
 /-- Definitional unfolding of `massSpringEnergy`. -/
@@ -678,11 +679,11 @@ private theorem massSpring_output_dotProduct (k m : ℝ) (z : Fin 2 → ℝ) :
   simp [massSpringQ2, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
 
 /-- Port-Hamiltonian emergence from the extended planar mass-spring system: along any trajectory
-$z = (x, p, \upsilon)$ of $\dot{z} = J_3 Q_3(k, m, \kappa(t)) z$, setting $x_p = (x, p)$,
-$u(t) = \kappa(t) \upsilon(t)$, and $y(t) = -\dot{\upsilon}(t)$ yields the port-Hamiltonian state
-equation, output equation $y = [0, 1]^\top Q_2 x_p = p / m$, and power balance
-$\frac{\mathrm{d}}{\mathrm{d}t} H(x_p(t)) = u(t) y(t)$ for $m \neq 0$. -/
-theorem massSpring_portHamiltonian_of_extended (k m : ℝ) (κ : ℝ → ℝ)
+$z = (x, p, \upsilon)$ of $\dot{z} = J_3 Q_3(k, m, \kappa(t)) z$ with $m \neq 0$, setting
+$x_p = (x, p)$, $u(t) = \kappa(t) \upsilon(t)$, and $y(t) = -\dot{\upsilon}(t)$ yields the
+port-Hamiltonian state equation, output equation $y = [0, 1]^\top Q_2 x_p = p / m$, and power
+balance $\frac{\mathrm{d}}{\mathrm{d}t} H(x_p(t)) = u(t) y(t)$. -/
+theorem massSpring_portHamiltonian_of_extended (k m : ℝ) (hm : m ≠ 0) (κ : ℝ → ℝ)
     (z : ℝ → (Fin 3 → ℝ))
     (hz : ∀ t, HasDerivAt z ((massSpringJ3 * massSpringQ3 k m (κ t)) *ᵥ z t) t) :
     let x_p : ℝ → (Fin 2 → ℝ) := fun t ↦ ![z t 0, z t 1]
@@ -690,7 +691,7 @@ theorem massSpring_portHamiltonian_of_extended (k m : ℝ) (κ : ℝ → ℝ)
     let y : ℝ → ℝ := fun t ↦ -deriv (fun s ↦ z s 2) t
     (∀ t, HasDerivAt x_p ((massSpringJ2 * massSpringQ2 k m) *ᵥ x_p t + ![0, u t]) t) ∧
       (∀ t, y t = ![(0 : ℝ), 1] ⬝ᵥ (massSpringQ2 k m *ᵥ x_p t) ∧ y t = z t 1 / m) ∧
-      (m ≠ 0 → ∀ t, HasDerivAt (fun s ↦ massSpringEnergy k m (x_p s)) (u t * y t) t) := by
+      (∀ t, HasDerivAt (fun s ↦ massSpringEnergy k m (x_p s)) (u t * y t) t) := by
   intro x_p u y
   have hcomp : ∀ (t : ℝ) (i : Fin 3),
       HasDerivAt (fun s ↦ z s i) (((massSpringJ3 * massSpringQ3 k m (κ t)) *ᵥ z t) i) t :=
@@ -701,7 +702,7 @@ theorem massSpring_portHamiltonian_of_extended (k m : ℝ) (κ : ℝ → ℝ)
     simpa [massSpringJ3_mul_Q3_mulVec] using hcomp t 1
   have h2 : ∀ t, HasDerivAt (fun s ↦ z s 2) (-(m⁻¹ * z t 1)) t := fun t ↦ by
     simpa [massSpringJ3_mul_Q3_mulVec] using hcomp t 2
-  refine ⟨fun t ↦ hasDerivAt_pi.mpr fun i ↦ ?_, fun t ↦ ?_, fun hm t ↦ ?_⟩
+  refine ⟨fun t ↦ hasDerivAt_pi.mpr fun i ↦ ?_, fun t ↦ ?_, fun t ↦ ?_⟩
   · fin_cases i
     · simpa [x_p, u, massSpringJ2_mul_Q2_mulVec] using h0 t
     · simpa [x_p, u, massSpringJ2_mul_Q2_mulVec] using h1 t
@@ -715,11 +716,11 @@ theorem massSpring_portHamiltonian_of_extended (k m : ℝ) (κ : ℝ → ℝ)
     convert (((h0 t).pow 2).const_mul (k / 2)).add (((h1 t).pow 2).div_const (2 * m)) using 1
     rw [hy]; dsimp [u]; field_simp [hm]; ring
 
-/-- Input-product invariance for extended mass-spring models: two extended trajectories
-$(z_1, \kappa_1)$ and $(z_2, \kappa_2)$ with identical mass position $x$, momentum $p$, and force
-product $\kappa_1 \upsilon_1 = \kappa_2 \upsilon_2$ induce identical port-Hamiltonian triples
-$(x_p, u, y)$. -/
-theorem massSpring_extended_same_port_dynamics (k m : ℝ)
+/-- Input-product invariance for extended mass-spring models: for $m \neq 0$, two extended
+trajectories $(z_1, \kappa_1)$ and $(z_2, \kappa_2)$ with identical mass position $x$, momentum $p$,
+and force product $\kappa_1 \upsilon_1 = \kappa_2 \upsilon_2$ induce identical port-Hamiltonian
+triples $(x_p, u, y)$. -/
+theorem massSpring_extended_same_port_dynamics (k m : ℝ) (hm : m ≠ 0)
     (κ₁ κ₂ : ℝ → ℝ) (z₁ z₂ : ℝ → (Fin 3 → ℝ))
     (hz₁ : ∀ t, HasDerivAt z₁ ((massSpringJ3 * massSpringQ3 k m (κ₁ t)) *ᵥ z₁ t) t)
     (hz₂ : ∀ t, HasDerivAt z₂ ((massSpringJ3 * massSpringQ3 k m (κ₂ t)) *ᵥ z₂ t) t)
@@ -728,8 +729,8 @@ theorem massSpring_extended_same_port_dynamics (k m : ℝ)
     (fun t ↦ ![z₁ t 0, z₁ t 1]) = (fun t ↦ ![z₂ t 0, z₂ t 1]) ∧
       (fun t ↦ κ₁ t * z₁ t 2) = (fun t ↦ κ₂ t * z₂ t 2) ∧
       (fun t ↦ -deriv (fun s ↦ z₁ s 2) t) = (fun t ↦ -deriv (fun s ↦ z₂ s 2) t) := by
-  have hy₁ := (massSpring_portHamiltonian_of_extended k m κ₁ z₁ hz₁).2.1
-  have hy₂ := (massSpring_portHamiltonian_of_extended k m κ₂ z₂ hz₂).2.1
+  have hy₁ := (massSpring_portHamiltonian_of_extended k m hm κ₁ z₁ hz₁).2.1
+  have hy₂ := (massSpring_portHamiltonian_of_extended k m hm κ₂ z₂ hz₂).2.1
   refine ⟨funext fun t ↦ ?_, funext hu_eq, funext fun t ↦ ?_⟩
   · rw [hx_eq t, hp_eq t]
   · have h1 := (hy₁ t).2; have h2 := (hy₂ t).2; dsimp at h1 h2; rw [h1, h2, hp_eq t]
@@ -753,7 +754,7 @@ namespace ContMachineHom
 
 /-- Underlying behaviour-sheaf morphism $\beta : \mathcal{M}.\mathfrak{B} \to
 \mathcal{M}'.\mathfrak{B}$ of a morphism of continuous machines. -/
-def β {M M' : ContMachine} : ContMachineHom M M' → (M.B ⟶ M'.B)
+@[expose] def β {M M' : ContMachine} : ContMachineHom M M' → (M.B ⟶ M'.B)
   | .direct β _ _ _ _ => β
   | .swapped β _ _ _ _ => β
 
@@ -814,7 +815,7 @@ namespace ContMachine
 
 /-- Swapping the two port sheaves $\mathfrak{E}$ and $\mathfrak{A}$ (and projections
 $\varphi_{\mathfrak{E}}$ and $\varphi_{\mathfrak{A}}$) of a continuous machine. -/
-def swap (M : ContMachine) : ContMachine :=
+@[expose] def swap (M : ContMachine) : ContMachine :=
   ofProjections M.B M.A M.E M.φE M.φA
 
 /-- Behaviour sheaf of `M.swap` is `M.B`. -/
@@ -827,10 +828,12 @@ def swap (M : ContMachine) : ContMachine :=
 @[simp] theorem swap_A (M : ContMachine) : M.swap.A = M.E := rfl
 
 /-- First port projection of `M.swap` is `M.φE`. -/
-@[simp] theorem swap_φA (M : ContMachine) : M.swap.φA = M.φE := by simp [swap]
+@[simp] theorem swap_φA (M : ContMachine) : M.swap.φA = M.φE :=
+  ofProjections_φA M.B M.A M.E M.φE M.φA
 
 /-- Second port projection of `M.swap` is `M.φA`. -/
-@[simp] theorem swap_φE (M : ContMachine) : M.swap.φE = M.φA := by simp [swap]
+@[simp] theorem swap_φE (M : ContMachine) : M.swap.φE = M.φA :=
+  ofProjections_φE M.B M.A M.E M.φE M.φA
 
 /-- Canonical isomorphism between a continuous machine $M$ and its port-swapped machine
 $M.\mathrm{swap}$. -/
@@ -843,7 +846,7 @@ def swapIso (M : ContMachine) : M ≅ M.swap where
 end ContMachine
 
 /-- Initial empty continuous interval sheaf assigning `PEmpty` to every interval. -/
-def emptySheaf : ContIntervalSheaf where
+@[expose] def emptySheaf : ContIntervalSheaf where
   presheaf :=
     { obj := fun _ ↦ PEmpty
       map := fun _ ↦ TypeCat.ofHom PEmpty.elim
@@ -997,7 +1000,7 @@ theorem mono_β_of_mono {M M' : ContMachine} {Φ : M ⟶ M'} (hΦ : Mono Φ) : M
 
 /-- A continuous machine $\mathcal{M}$ is a subsystem of $\mathcal{M}'$ if there exists a
 categorical monomorphism $\Phi : \mathcal{M} \hookrightarrow \mathcal{M}'$. -/
-def IsSubsystem (M M' : ContMachine) : Prop := ∃ Φ : M ⟶ M', Mono Φ
+@[expose] def IsSubsystem (M M' : ContMachine) : Prop := ∃ Φ : M ⟶ M', Mono Φ
 
 /-- Definitional unfolding of `ContMachine.IsSubsystem`. -/
 theorem IsSubsystem_def (M M' : ContMachine) :
@@ -1017,7 +1020,7 @@ end ContMachine
 
 /-- Constant continuous interval sheaf $\underline{X}$ assigning the set $X$ to every interval
 and the identity map to every interval inclusion. -/
-def constSheaf (X : Type) : ContIntervalSheaf where
+@[expose] def constSheaf (X : Type) : ContIntervalSheaf where
   presheaf :=
     { obj := fun _ ↦ X
       map := fun _ ↦ 𝟙 X
@@ -1032,7 +1035,7 @@ def constSheaf (X : Type) : ContIntervalSheaf where
     (constSheaf X).presheaf.map f x = x := rfl
 
 /-- Sheaf morphism between constant continuous interval sheaves induced by $f : X \to Y$. -/
-def constSheafHom {X Y : Type} (f : X → Y) : constSheaf X ⟶ constSheaf Y where
+@[expose] def constSheafHom {X Y : Type} (f : X → Y) : constSheaf X ⟶ constSheaf Y where
   natTrans := { app := fun _ ↦ TypeCat.ofHom f, naturality := fun {_ _} _ ↦ rfl }
 
 /-- Evaluation of `constSheafHom f` on a section. -/

@@ -71,19 +71,19 @@ a finite directed network `Q : V → V → Type*` (`TauCeti.Assignment`, `TauCet
 
 Formalizes Section 3.1 ("Mathematical Formulations") and the non-uniqueness remark in the
 Conclusion of `main.tex` (`arXiv:2408.17196v1`):
-* Complementarity and feasible set (`\label{eq:compl}`–`\label{eq:demand}`):
+* Complementarity and feasible set (Section 3.1, complementarity and capacity/demand conditions):
   `PathFlow`, `pathCost`, `edgeLoad`, `IsFeasiblePathFlow`, `feasiblePathFlows`,
   `IsAvailablePath`, `IsEquilibriumPathFlow`, `isEquilibriumPathFlow_iff_eq_zero_or_le`.
-* Variational inequality (`\label{eq:vi}`) and VI-to-equilibrium lemma (`\label{lem:vi_to_equil}`):
+* Variational inequality (Section 3.1) and Lemma 1 (VI implies equilibrium):
   `IsVISol`, `isEquilibriumPathFlow_of_isVISol`.
-* Linear programming (`\label{eq:opt}`) and main theorem: `totalTravelCost`,
-  `convex_feasiblePathFlows`, `isCompact_feasiblePathFlows`, `IsLPMinPathFlow`,
-  `isVISol_iff_isLPMinPathFlow`, `isEquilibriumPathFlow_of_isLPMinPathFlow`,
+* Linear programming (Section 3.1) and Theorem 3.1 (existence of equilibrium LP minimizer):
+  `totalTravelCost`, `convex_feasiblePathFlows`, `isCompact_feasiblePathFlows`,
+  `IsLPMinPathFlow`, `isVISol_iff_isLPMinPathFlow`, `isEquilibriumPathFlow_of_isLPMinPathFlow`,
   `exists_isLPMinPathFlow`, `exists_isEquilibriumPathFlow_and_isLPMinPathFlow`.
 * Non-uniqueness and cost gap (Conclusion): `exists_nonunique_equilibrium_strict_cost_gap`.
 -/
 
-@[expose] public section
+public section
 namespace Papers.arxiv_2408_17196
 open Finset
 
@@ -98,7 +98,8 @@ abbrev PathFlow (Q : V → V → Type*) (orig : I → V) (dest : J → V) :=
 
 /-- The fixed additive travel cost `pathCost cost p` of a simple directed path `p`, given by the
 sum of arrow travel costs `TauCeti.walkCost cost p.1` along its traversed arrows. -/
-def pathCost (cost : TauCeti.Assignment Q ℝ) {s t : V} (p : TauCeti.SimplePath Q s t) : ℝ :=
+@[expose] def pathCost (cost : TauCeti.Assignment Q ℝ) {s t : V}
+    (p : TauCeti.SimplePath Q s t) : ℝ :=
   TauCeti.walkCost cost p.1
 theorem pathCost_def (cost : TauCeti.Assignment Q ℝ) {s t : V} (p : TauCeti.SimplePath Q s t) :
     pathCost cost p = TauCeti.walkCost cost p.1 := rfl
@@ -127,7 +128,7 @@ theorem pathCost_nonneg {cost : TauCeti.Assignment Q ℝ} (hcost : 0 ≤ cost) {
 
 /-- Path flow obtained from `x` by adding `δ` to the flow on the single simple path `p` of
 origin-destination pair `(i, j)` while leaving all other path flows unchanged. -/
-noncomputable def addSinglePathFlow {orig : I → V} {dest : J → V}
+@[expose] noncomputable def addSinglePathFlow {orig : I → V} {dest : J → V}
     (x : PathFlow Q orig dest) (i : I) (j : J)
     (p : TauCeti.SimplePath Q (orig i) (dest j)) (δ : ℝ) : PathFlow Q orig dest := by
   classical
@@ -180,7 +181,7 @@ theorem addSinglePathFlow_apply_of_ne {orig : I → V} {dest : J → V}
 
 /-- Path flow obtained from `x` by shifting flow `δ` from path `p` to path `p'` for the same
 origin-destination pair `(i, j)`. -/
-noncomputable def shiftPathFlow {orig : I → V} {dest : J → V}
+@[expose] noncomputable def shiftPathFlow {orig : I → V} {dest : J → V}
     (x : PathFlow Q orig dest) (i : I) (j : J)
     (p p' : TauCeti.SimplePath Q (orig i) (dest j)) (δ : ℝ) : PathFlow Q orig dest :=
   addSinglePathFlow (addSinglePathFlow x i j p (-δ)) i j p' δ
@@ -233,7 +234,7 @@ variable {V : Type*} {Q : V → V → Type*} {I J : Type*}
 
 /-- Aggregate arc load induced by a multi-commodity path flow `x`, obtained by summing the
 per-pair projected path flows `TauCeti.pathFlowToArc` via `TauCeti.totalArcFlow`. -/
-noncomputable def edgeLoad (x : PathFlow Q orig dest) : TauCeti.Assignment Q ℝ :=
+@[expose] noncomputable def edgeLoad (x : PathFlow Q orig dest) : TauCeti.Assignment Q ℝ :=
   TauCeti.totalArcFlow (fun k : I × J ↦
     TauCeti.pathFlowToArc (s := fun k' : I × J ↦ orig k'.1) (t := fun k' : I × J ↦ dest k'.2)
       (fun k' ↦ x k'.1 k'.2) k)
@@ -293,8 +294,8 @@ theorem continuous_edgeLoad_apply {u v : V} (e : Q u v) :
       (continuous_apply p).comp ((continuous_apply j).comp (continuous_apply i))
 
 /-- Total travel cost `∑ i, ∑ j, ∑ p, x i j p * pathCost cost p` of a path flow `x`. -/
-noncomputable def totalTravelCost (cost : TauCeti.Assignment Q ℝ) (x : PathFlow Q orig dest) :
-    ℝ :=
+@[expose] noncomputable def totalTravelCost (cost : TauCeti.Assignment Q ℝ)
+    (x : PathFlow Q orig dest) : ℝ :=
   ∑ i : I, ∑ j : J, ∑ p ∈ TauCeti.simplePathFinset Q (orig i) (dest j),
     x i j p * pathCost cost p
 theorem totalTravelCost_def (cost : TauCeti.Assignment Q ℝ) (x : PathFlow Q orig dest) :
@@ -394,7 +395,7 @@ theorem totalTravelCost_shiftPathFlow (cost : TauCeti.Assignment Q ℝ)
 /-- Feasibility of a path flow `x` with respect to arrow capacities `cap` and origin-destination
 demands `demand`: every path flow is nonnegative, aggregate arc loads do not exceed capacities,
 and the path flows for each pair `(i, j)` sum to `demand i j`. -/
-def IsFeasiblePathFlow (cap : TauCeti.Assignment Q ℝ) (demand : I → J → ℝ)
+@[expose] def IsFeasiblePathFlow (cap : TauCeti.Assignment Q ℝ) (demand : I → J → ℝ)
     (x : PathFlow Q orig dest) : Prop :=
   (∀ i j p, 0 ≤ x i j p) ∧ edgeLoad x ≤ cap ∧
     (∀ i j, ∑ p ∈ TauCeti.simplePathFinset Q (orig i) (dest j), x i j p = demand i j)
@@ -426,7 +427,7 @@ theorem IsFeasiblePathFlow.le_demand {cap : TauCeti.Assignment Q ℝ} {demand : 
 
 /-- The feasible set `X` of all path flows satisfying nonnegativity, arc capacity bounds, and
 origin-destination demand equations. -/
-def feasiblePathFlows (cap : TauCeti.Assignment Q ℝ) (demand : I → J → ℝ) :
+@[expose] def feasiblePathFlows (cap : TauCeti.Assignment Q ℝ) (demand : I → J → ℝ) :
     Set (PathFlow Q orig dest) := {x | IsFeasiblePathFlow cap demand x}
 theorem feasiblePathFlows_def (cap : TauCeti.Assignment Q ℝ) (demand : I → J → ℝ) :
     feasiblePathFlows (orig := orig) (dest := dest) cap demand =
@@ -533,8 +534,8 @@ theorem isFeasiblePathFlow_cap_of_totalDemand
 /-- A simple path `p` from `orig i` to `dest j` is *available* at path flow `x` if there exists a
 strictly positive increment `δ > 0` such that adding `δ` along every arrow of `p` stays within the
 capacity `cap`. -/
-def IsAvailablePath (cap : TauCeti.Assignment Q ℝ) (x : PathFlow Q orig dest) {i : I} {j : J}
-    (p : TauCeti.SimplePath Q (orig i) (dest j)) : Prop :=
+@[expose] def IsAvailablePath (cap : TauCeti.Assignment Q ℝ) (x : PathFlow Q orig dest)
+    {i : I} {j : J} (p : TauCeti.SimplePath Q (orig i) (dest j)) : Prop :=
   ∃ δ > 0, ∀ ⦃u v : V⦄ (e : Q u v),
     (⟨u, v, e⟩ : Σ a b, Q a b) ∈ p.1.arrows → edgeLoad x e + δ ≤ cap e
 
@@ -616,7 +617,7 @@ theorem isFeasiblePathFlow_shiftPathFlow {cap : TauCeti.Assignment Q ℝ} {deman
 /-- User-equilibrium (nonlinear complementarity) condition for a path flow `x`: `x` is feasible
 and for every origin-destination pair `(i, j)`, every path `p`, and every available path `p'`,
 `(pathCost cost p' - pathCost cost p) * x i j p ≥ 0`. -/
-def IsEquilibriumPathFlow (cap cost : TauCeti.Assignment Q ℝ) (demand : I → J → ℝ)
+@[expose] def IsEquilibriumPathFlow (cap cost : TauCeti.Assignment Q ℝ) (demand : I → J → ℝ)
     (x : PathFlow Q orig dest) : Prop :=
   IsFeasiblePathFlow cap demand x ∧
     ∀ (i : I) (j : J) (p p' : TauCeti.SimplePath Q (orig i) (dest j)),
@@ -662,7 +663,7 @@ theorem isEquilibriumPathFlow_iff_eq_zero_or_le {cap cost : TauCeti.Assignment Q
 
 /-- Variational inequality formulation of the path-flow problem: `x` is feasible and
 `∑ i, ∑ j, ∑ p, pathCost cost p * (x' i j p - x i j p) ≥ 0` for every feasible `x'`. -/
-def IsVISol (cap cost : TauCeti.Assignment Q ℝ) (demand : I → J → ℝ)
+@[expose] def IsVISol (cap cost : TauCeti.Assignment Q ℝ) (demand : I → J → ℝ)
     (x : PathFlow Q orig dest) : Prop :=
   IsFeasiblePathFlow cap demand x ∧
     ∀ x' : PathFlow Q orig dest, IsFeasiblePathFlow cap demand x' →
@@ -714,7 +715,7 @@ theorem isEquilibriumPathFlow_of_isVISol {cap cost : TauCeti.Assignment Q ℝ}
 
 /-- Linear programming minimality for path flows: `x` is feasible and minimizes
 `totalTravelCost cost` over all feasible path flows. -/
-def IsLPMinPathFlow (cap cost : TauCeti.Assignment Q ℝ) (demand : I → J → ℝ)
+@[expose] def IsLPMinPathFlow (cap cost : TauCeti.Assignment Q ℝ) (demand : I → J → ℝ)
     (x : PathFlow Q orig dest) : Prop :=
   IsFeasiblePathFlow cap demand x ∧
     ∀ x' : PathFlow Q orig dest, IsFeasiblePathFlow cap demand x' →

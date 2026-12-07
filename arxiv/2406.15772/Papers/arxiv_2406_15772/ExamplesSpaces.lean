@@ -20,7 +20,7 @@ import Papers.arxiv_2406_15772.Product
 This module formalizes the cylindrical Cartesian product examples in `EuclideanSpace ℝ (Fin 2) × ℝ`
 and the planar semicircle-plus-three-segments subspace example separating center/radius from
 quasi-center/quasi-radius in Badra and Singh, *Center and radius of a subset of metric space*
-(`arXiv:2406.15772v1`), proved under standard Lean axioms.
+(`arXiv:2406.15772v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -37,9 +37,9 @@ quasi-center/quasi-radius in Badra and Singh, *Center and radius of a subset of 
 
 ## Source correspondence
 
-- `arXiv:2406.15772v1`, Section 4, Example (`\label{4.7.}`, lines 513–525):
+- `arXiv:2406.15772v2`, Section 4, Example (`\label{4.7.}`, lines 513–525):
   `example_4_7_cylinders`, `example_4_7_cylinders_euclidean`.
-- `arXiv:2406.15772v1`, Section 6, Example (`\label{5.3}`, lines 836–838):
+- `arXiv:2406.15772v2`, Section 6, Example (`\label{5.3}`, lines 836–838):
   `SemicircleSegmentsSpace`, `example_5_3_semicircle_segments`.
 
 ## Formalization Notes

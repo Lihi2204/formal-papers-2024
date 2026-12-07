@@ -1,5 +1,7 @@
 # Global and local minima of $\alpha$-Brjuno functions (`arXiv:2401.17679v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of A. Bakhtawar, C. Carminati, and S. Marmi, *"Global and local minima of $\alpha$-Brjuno functions"* (`arXiv:2401.17679v2`, DOI `10.1007/s00605-025-02074-1`, *Monatshefte für Mathematik*, 2025), constructed from the compiled LaTeX source `BCM.tex` (1,586 compiled lines, Sections 1–5) under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 All compiled definitions, constructions, intermediate lemmas, propositions, steps, theorems, corollaries, examples, and remarks across Sections 1–5 are formalized in `namespace Papers.arxiv_2401_17679` on shared canonical continued fraction and generalized Gauss–Kuzmin carriers from `PaperLib` and `Mathlib`, including direct Lean proofs of Balazard–Martin Theorem 1.1 (`CaseAlphaOne`) and Marmi–Moussa–Yoccoz Lemma 1.8 (`MMYComparison`). Open problems in the paper are stated as `Prop` definitions: Conjecture 1.3 (`Papers.arxiv_2401_17679.LocalMinimaConjecture`) and Question 5.9 (`Papers.arxiv_2401_17679.MatchingMinAttainedQuestion`, `Papers.arxiv_2401_17679.MatchingInfContinuousQuestion`).

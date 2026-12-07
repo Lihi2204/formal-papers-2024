@@ -1,5 +1,7 @@
 # Longitudinal Efficient Adjustment Sets for Time-Varying Treatment Effect Estimation in Nonparametric Causal Graphical Models
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Longitudinal efficient adjustment sets for time-varying treatment effect estimation in nonparametric causal graphical models* (`arXiv:2410.01000v2`), verified completely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero custom axioms.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of *Longitudinal efficient adjustment sets for time-varying
 - **Title**: *Longitudinal efficient adjustment sets for time-varying treatment effect estimation in nonparametric causal graphical models* (arXiv metadata title: *Efficient adjustment sets for time-dependent treatment effect estimation in nonparametric causal graphical model*)
 - **Author(s)**: David Adenyo, Mireille E. Schnitzer, David Berger, Jason R. Guertin, Bernard Candas, Denis Talbot
 - **Copyright**: Copyright © 2025 David Adenyo, Mireille E. Schnitzer, David Berger, Jason R. Guertin, Bernard Candas, Denis Talbot (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.01000 (`arXiv:2410.01000v2`, `Main.tex`, 6 authors; bundled `main.tex` is `arXiv:2410.01000v1`, 5 authors with Bernard Candas omitted, `X_{01}`–`X_{12}` covariate notation, and Theorem 4.4 claiming uniform optimality, which was downgraded to a Section 5 conjecture in v2); arXiv math.ST (2025)
+- **Source**: https://arxiv.org/abs/2410.01000 (`arXiv:2410.01000v2`, `Main.tex`, 6 authors; bundled `main.tex` is `arXiv:2410.01000v2`, 5 authors with Bernard Candas omitted, `X_{01}`–`X_{12}` covariate notation, and Theorem 4.4 claiming uniform optimality, which was downgraded to a Section 5 conjecture in v2); arXiv math.ST (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

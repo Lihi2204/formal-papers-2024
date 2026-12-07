@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julia Jansson, Ottmar Cronie, "Comparison
    of Point Process Learning and its special case Takacs-Fiksel estimation", arXiv:2405.19523
-   (v1), https://arxiv.org/abs/2405.19523. Original paper copyright (c) 2024 the author(s),
+   (v3), https://arxiv.org/abs/2405.19523. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -32,7 +32,7 @@ import Mathlib.Probability.Independence.Integration
 # Monte-Carlo Cross-Validation Limit (Theorem 2 and Corollary 1)
 
 Formalization of Section 3 Theorem 2 (`\label{thm:TF}`) and Corollary 1
-(`\label{cor:ConditionsThm}`) of Jansson–Cronie (`arXiv:2405.19523v1`), proving convergence in
+(`\label{cor:ConditionsThm}`) of Jansson–Cronie (`arXiv:2405.19523v3`), proving convergence in
 probability of scaled Monte-Carlo CV errors (`p_k = 1 / √k`) to the Takacs–Fiksel innovation
 error, plus the Poisson–Bernoulli witness `bernoulliThinningCV` and Gibbs/hard-core bounds.
 
@@ -47,7 +47,7 @@ error, plus the Poisson–Bernoulli witness `bernoulliThinningCV` and Gibbs/hard
 
 ## Source correspondence & errata
 
-- `main.tex` (`arXiv:2405.19523v1`), Section 3 (`\label{thm:TF}`,
+- `main.tex` (`arXiv:2405.19523v3`), Section 3 (`\label{thm:TF}`,
   `\label{cor:ConditionsThm}`) and Appendix A.1.1 (`\label{s:proofTF}`, `\label{s:proofCor}`).
 - Theorem 2 (`main.tex:714-730`) requires `X` finite a.s. (used implicitly at `2061-2065`);
   Corollary 1 (`main.tex:763-770, 3322-3328`) needs a uniform positive lower bound on the

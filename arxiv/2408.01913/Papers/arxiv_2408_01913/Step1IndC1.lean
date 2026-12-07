@@ -9,7 +9,7 @@ import Mathlib.Analysis.Analytic.Constructions
 
 Proves the shared inductive Step-1 determinant-perturbation and Schur-domain lemmas together with
 the separated-regime root selection and `ScalePropD`/`ScalePropF` verification (`step1_ind_caseC1`)
-for `s → s + 1` (`s ≥ 1`) in `arXiv:2408.01913v1` (`ShiWen-manuscript.tex`, Section 4.3 Step 1,
+for `s → s + 1` (`s ≥ 1`) in `arXiv:2408.01913v2` (`ShiWen-manuscript.tex`, Section 4.3 Step 1,
 lines 1621–1904).
 
 ## Main declarations

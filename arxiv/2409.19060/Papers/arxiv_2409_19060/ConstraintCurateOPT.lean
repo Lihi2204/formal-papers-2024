@@ -35,7 +35,7 @@ Formalizes Equations `(2)`–`(3)` and Algorithm 1 in Section 3.1 of Bhattacharj
 
 section ErrorSurrogateObjective
 
-/-- Multi-order surrogate error objective `(2)` (`\label{edgeerror}`, main.tex:250):
+/-- Multi-order surrogate error objective `(2)` (main.tex:250):
 `∏_{j=i}^{d-2} q₁(j) + (1 - ∏_{j=i}^{d-2} (1 - q₂(j)))`. -/
 def multiOrderErrorSurrogate (i d : ℕ) (q₁ q₂ : ℕ → ℝ) : ℝ :=
   (∏ j ∈ Finset.Icc i (d - 2), q₁ j) + (1 - ∏ j ∈ Finset.Icc i (d - 2), (1 - q₂ j))
@@ -60,7 +60,7 @@ theorem multiOrderErrorSurrogate_mem_Icc {i d : ℕ} {q₁ q₂ : ℕ → ℝ}
       (fun j hj ↦ sub_le_self 1 (hq j hj).2.1)
   exact ⟨by linarith, by linarith⟩
 
-/-- Instantiated CURATE surrogate objective `(3)` (`\label{prberreq}`, main.tex:259) as a
+/-- Instantiated CURATE surrogate objective `(3)` (main.tex:259) as a
 function of the per-order privacy budget schedule `ε : ℕ → ℝ`. -/
 noncomputable def curateOptObjective (i d : ℕ) (c₁ c₂ : ℕ → ℝ) (T β₁ β₂ Δ₁ : ℝ)
     (ε : ℕ → ℝ) : ℝ :=
@@ -90,7 +90,7 @@ end ErrorSurrogateObjective
 section BudgetOptimizationProblem
 
 /-- Guarded feasibility predicate for `OPT(ε_Total^{(i)}, e_i, i)` in Equation `(3)`
-(`\label{prberreq}`, main.tex:256–264). -/
+(main.tex:256–264). -/
 def IsFeasibleCurateBudget (i d : ℕ) (t : ℕ → ℝ) (εTot δ' : ℝ) (ε : ℕ → ℝ) : Prop :=
   2 ≤ d ∧ 0 < δ' ∧ δ' < 1 ∧ (∀ j, 0 ≤ ε j) ∧
     (∀ j ∈ Finset.Icc i (d - 2), j + 1 ≤ d - 2 → ε (j + 1) ≤ ε j) ∧
@@ -301,8 +301,8 @@ end BudgetOptimizationProblem
 
 section Algorithm1RemainingBudget
 
-/-- Recursive remaining budget `ε_Total^{(k)}` in Algorithm 1 (`\label{online_CURATE_algo}`,
-main.tex:290–305): `ε_Total - ∑_{j < k} orderCurateEps (t j) (εExec j) δ'`. -/
+/-- Recursive remaining budget `ε_Total^{(k)}` in Algorithm 1 (`main.tex:290–305`):
+`ε_Total - ∑_{j < k} orderCurateEps (t j) (εExec j) δ'`. -/
 noncomputable def adaptiveRemainingBudget (εTot δ' : ℝ) (t εExec : ℕ → ℝ) (k : ℕ) : ℝ :=
   εTot - ∑ j ∈ Finset.range k, orderCurateEps (t j) (εExec j) δ'
 
@@ -320,7 +320,7 @@ theorem adaptiveRemainingBudget_succ (εTot δ' : ℝ) (t εExec : ℕ → ℝ) 
   rw [adaptiveRemainingBudget_def, remainingBudgetNext_def, adaptiveRemainingBudget_def,
     Finset.sum_range_succ]; ring
 
-/-- **Algorithm 1 Adaptive Budget Invariant** (`\label{online_CURATE_algo}`, main.tex:293–306):
+/-- **Algorithm 1 Adaptive Budget Invariant** (`main.tex:293–306`):
 when `2 ≤ d`, `0 < δ' < 1`, `εTot ≥ 0`, and each `εPlan i` is feasible for `ε_Total^{(i)}`,
 the remaining budget stays nonnegative for all `k ≤ d - 1`, cumulative leakage never exceeds
 `εTot`, and each executed leakage matches `t j * (εPlan j j)^2 + εPlan j j * √(2 t_j log(1/δ'))`. -/
@@ -486,7 +486,7 @@ theorem measurable_composeAdaptiveK_param {α Z W : Type*}
     rw [heq_bind]; exact hstep_meas.lintegral_kernel_prod_right
 
 /-- **Cumulative Differential Privacy of Constraint-Based CURATE** (Section 3.1, main.tex:228–229,
-Figure 2 `\label{curate_composition}`, Algorithm 1 `\label{online_CURATE_algo}`, main.tex:305–310):
+Figure 2, Algorithm 1, `main.tex:305–310`):
 if at every order `j ∈ [0, m]` (`m ≤ d - 2`, `2 ≤ d`) each of the `tNat j` adaptive CI tests is
 jointly measurable in `(prevO, prevT)`, probability-valued, and pure `(ε j)`-DP (`ε j ≥ 0`), then
 under the Advanced-Composition budget constraints (`0 < δ' ≤ 1`), the joint multi-order execution

@@ -25,7 +25,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 /-!
 # Electric-Field Valley Dirac ODEs, Gauge Transformations, and $R,V$ General Solution
 
-Formalization of Section II (`\label{sec:Analytical solutions}`, lines 184–250) of
+Formalization of Section II (lines 184–250) of
 `manuscript.tex`: shifted coordinates $\alpha = \varepsilon + F x$
 and
 $\xi = \varepsilon/F + x$, sublattice-$A$ elimination, second-order $x$-ODE and $\xi$-ODE, two-stage
@@ -593,7 +593,7 @@ theorem rvFieldSpinor_apply_one_eq_rvR_rvV (v : Valley) (F κ_y ε : ℝ) (c₁ 
   rw [rvFieldSpinor_apply_one, rvSeries_eq_mul_rvR_add_mul_rvV]
 /-- Upper component $\phi_A$ of `rvFieldSpinor` at any point $\xi \neq 0$ written explicitly in
 terms of `rvR`, `rvV`, and their derivatives `deriv (fun z ↦ rvR z ...)` and
-`deriv (fun z ↦ rvV z ...)`, matching `\label{eq:DiracEquation4GNRSingleComponentphiAEfieldGenSol}`.
+`deriv (fun z ↦ rvV z ...)`, matching Eq. (26).
 -/
 theorem rvFieldSpinor_apply_zero_eq_deriv_rvR_rvV (v : Valley) {F : ℝ} (hF : F ≠ 0)
     (κ_y ε : ℝ) (c₁ c₂ : ℂ) {x : ℝ} (hξ : shiftedCoord F ε x ≠ 0) :

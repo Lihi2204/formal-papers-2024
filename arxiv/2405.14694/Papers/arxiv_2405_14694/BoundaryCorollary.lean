@@ -12,11 +12,13 @@ module
 
 public import Papers.arxiv_2405_14694.MainTheorem
 
+import PaperLib.Analysis.DeBrangesRovnyak.PolynomialDensity
+
 /-!
 # Examples 4.1–4.2, Corollary 1.2 (Boundary Case on $\mathbb{T}$), and Counterexamples
 
 Formalizes the concrete point-mass examples (Examples 4.1 and 4.2, lines 496–506) and the
-Chevrot–Guillot–Ransford boundary-measure corollary (Corollary 1.2, `\label{c1}`, lines 189–191
+Chevrot–Guillot–Ransford boundary-measure corollary (Corollary 1.2, lines 189–191
 and 511–528) deduced from Theorem 1.3 (`MainTheorem.lean`), together with compiling
 counterexamples documenting the compiled-source discrepancies recorded in
 `README.md#formalization-notes`.
@@ -26,14 +28,14 @@ counterexamples documenting the compiled-source discrepancies recorded in
 * `Papers.«arxiv-2405.14694».example_delta_zero`: Example 4.1 (`μ = δ_0`, `A_0 = 1/√2`, `B_0 = 0`).
 * `Papers.«arxiv-2405.14694».example_delta_half`: Example 4.2 (`μ = δ_{1/2}`,
   `A_{1/2} = √((9 - √65) / 2)`, `B_{1/2} = (9 - √65) / 4`).
-* `Papers.«arxiv-2405.14694».sameHilbertSubspaceOfHardy_circle_iff`: Corollary 1.2 (`\label{c1}`),
+* `Papers.«arxiv-2405.14694».sameHilbertSubspaceOfHardy_circle_iff`: Corollary 1.2,
   deducing the boundary-measure characterization on `Metric.sphere (0 : ℂ) 1` from Theorem 1.3.
 * `Papers.«arxiv-2405.14694».erratum_theorem_1_1_two_isometry_counterexample`: counterexample
-  to the missing factor of `2` in Theorem 1.1 (`\label{t1.1}`, line 187).
+  to the missing factor of `2` in Theorem 1.1 (line 187).
 * `Papers.«arxiv-2405.14694».erratum_proposition_3_1_mate_arg_counterexample`: counterexample
   to `\arg(\rho) = \arg(\beta + \overline{c}\gamma)` in Proposition 3.1's proof (line 387).
 * `Papers.«arxiv-2405.14694».erratum_theorem_1_3_lambda_zero_counterexample`: counterexample
-  to `|A_0|^2 = 1 / (1 + |\alpha|^2)` in Theorem 1.3 (`\label{t1}`, lines 198 & 471).
+  to `|A_0|^2 = 1 / (1 + |\alpha|^2)` in Theorem 1.3 (lines 198 & 471).
 -/
 
 public section
@@ -162,9 +164,62 @@ theorem example_delta_half :
     (by simp) hA_sq fun w hw ↦ ?_
   rw [hB_val, symbolDiskFun_rationalMultiplier _ _ _ _ hw]
 
-/-- **Corollary 1.2 (`\label{c1}`, Chevrot–Guillot–Ransford boundary characterization,
+private lemma isNonExtremeSymbol_of_sameHilbertSubspaceOfHardy
+    {μ : MeasureTheory.Measure ℂ} [MeasureTheory.IsFiniteMeasure μ]
+    {hμ : μ (Metric.closedBall (0 : ℂ) 1)ᶜ = 0}
+    {b : TauCeti.hardyMultiplierAlgebra}
+    {hb : ‖(b : MeasureTheory.Lp ℂ ∞ (AddCircle.haarAddCircle (T := 1)))‖ ≤ 1}
+    (hsame : SameHilbertSubspaceOfHardy μ hμ b hb) :
+    IsNonExtremeSymbol b := by
+  let B := Complex.hInftyBoundaryEquiv.symm b
+  have hb_eq : b = Complex.hInftyBoundaryEquiv B :=
+    (Complex.hInftyBoundaryEquiv.apply_symm_apply b).symm
+  have hB_mem :
+      B ∈ Metric.closedBall (0 : Complex.HInftyBanachAlg (Metric.ball (0 : ℂ) 1)) 1 := by
+    rw [Metric.mem_closedBall, dist_zero_right]
+    rw [← Complex.norm_hInftyBoundaryEquiv B, ← hb_eq]
+    exact hb
+  have hpoly : ∀ n : ℕ, TauCeti.hardyBasis n ∈
+      LinearMap.range ((DeBrangesRovnyak.DeBrangesRovnyakSpace.toHardy B :
+        DeBrangesRovnyak.DeBrangesRovnyakSpace B →L[ℂ] TauCeti.HardySpace) :
+          DeBrangesRovnyak.DeBrangesRovnyakSpace B →ₗ[ℂ] TauCeti.HardySpace) := by
+    intro n
+    have hmem := (hsame.1 (TauCeti.hardyBasis n)).mp (dirichletMonomial hμ n).2
+    change _ ∈ (DeBrangesRovnyak.DeBrangesRovnyakSpace.toHardy B).range
+    rw [DeBrangesRovnyak.DeBrangesRovnyakSpace.range_toHardy]
+    have hdef : DeBrangesRovnyak.defectOp B = defectContractionOp b := by
+      rw [DeBrangesRovnyak.defectOp_def, defectContractionOp_def,
+        DeBrangesRovnyak.analyticToeplitz_def, ← hb_eq]
+      rfl
+    simpa only [defectSqrtOp_def, hdef] using hmem
+  have hB_non : B ∉ extremePoints ℝ
+      (Metric.closedBall (0 : Complex.HInftyBanachAlg (Metric.ball (0 : ℂ) 1)) 1) :=
+    (DeBrangesRovnyak.DeBrangesRovnyakSpace.containsPolynomials_iff_not_mem_extremePoints
+      hB_mem).mp hpoly
+  refine ⟨by rwa [Metric.mem_closedBall, dist_zero_right], fun h ↦ hB_non ?_⟩
+  let L := Complex.hInftyBoundaryEquiv.toLinearEquiv.restrictScalars ℝ
+  have himg : L '' Metric.closedBall
+      (0 : Complex.HInftyBanachAlg (Metric.ball (0 : ℂ) 1)) 1 =
+      Metric.closedBall (0 : TauCeti.hardyMultiplierAlgebra) 1 := by
+    ext x
+    constructor
+    · rintro ⟨X, hX, rfl⟩
+      rw [Metric.mem_closedBall, dist_zero_right] at hX ⊢
+      change ‖(Complex.hInftyBoundaryEquiv X : LinfT)‖ ≤ 1
+      rwa [Complex.norm_hInftyBoundaryEquiv]
+    · intro hx
+      refine ⟨Complex.hInftyBoundaryEquiv.symm x, ?_,
+        Complex.hInftyBoundaryEquiv.apply_symm_apply x⟩
+      rw [Metric.mem_closedBall, dist_zero_right] at hx ⊢
+      rw [← Complex.norm_hInftyBoundaryEquiv (Complex.hInftyBoundaryEquiv.symm x),
+        Complex.hInftyBoundaryEquiv.apply_symm_apply]
+      exact hx
+  rw [← himg, ← image_extremePoints L] at h
+  exact (L.injective.mem_set_image).mp (hb_eq ▸ h)
+
+/-- **Corollary 1.2 (Chevrot–Guillot–Ransford boundary characterization,
 lines 189–191 and 511–528)**: For a finite positive Borel measure `μ` supported on the unit
-circle `Metric.sphere (0 : ℂ) 1` and a non-extreme symbol `b` in the unit ball of `H^∞(𝕋)`,
+circle `Metric.sphere (0 : ℂ) 1` and a symbol `b` in the unit ball of `H^∞(𝕋)`,
 `D(μ) = ℋ(b)` with equality of norms if and only if either `μ = 0` and `b = 0`, or there exist
 `c > 0`, `λ ∈ Metric.sphere (0 : ℂ) 1`, and `γ, β ∈ ℂ` with `β ≠ 0`, `γ ≠ 0`, `‖β‖ + ‖γ‖ = 1`,
 `c = ‖γ‖^2 / ‖β‖`, `λ = \overline{β} / ‖β‖`, `μ = ENNReal.ofReal c • Measure.dirac λ`, and
@@ -173,8 +228,7 @@ theorem sameHilbertSubspaceOfHardy_circle_iff
     {μ : MeasureTheory.Measure ℂ} [MeasureTheory.IsFiniteMeasure μ]
     (hμ_circle : μ (Metric.sphere (0 : ℂ) 1)ᶜ = 0)
     (b : TauCeti.hardyMultiplierAlgebra)
-    (hb : ‖(b : MeasureTheory.Lp ℂ ∞ (AddCircle.haarAddCircle (T := 1)))‖ ≤ 1)
-    (hne : IsNonExtremeSymbol b) :
+    (hb : ‖(b : MeasureTheory.Lp ℂ ∞ (AddCircle.haarAddCircle (T := 1)))‖ ≤ 1) :
     let hμ : μ (Metric.closedBall (0 : ℂ) 1)ᶜ = 0 :=
       measure_mono_null (Set.compl_subset_compl.mpr Metric.sphere_subset_closedBall) hμ_circle
     SameHilbertSubspaceOfHardy μ hμ b hb ↔
@@ -193,9 +247,11 @@ theorem sameHilbertSubspaceOfHardy_circle_iff
   dsimp only
   let hμ : μ (Metric.closedBall (0 : ℂ) 1)ᶜ = 0 :=
     measure_mono_null (Set.compl_subset_compl.mpr Metric.sphere_subset_closedBall) hμ_circle
-  rw [sameHilbertSubspaceOfHardy_iff hμ b hb hne]
   constructor
-  · rintro (h0 | ⟨α, lam, A, hα, _, hmeas, hA, hb_eq⟩)
+  · intro hsame
+    have hne := isNonExtremeSymbol_of_sameHilbertSubspaceOfHardy hsame
+    rcases (sameHilbertSubspaceOfHardy_iff hμ b hb hne).mp hsame with
+      h0 | ⟨α, lam, A, hα, _, hmeas, hA, hb_eq⟩
     · exact Or.inl h0
     · right
       have hα_pos : 0 < ‖α‖ ^ 2 := sq_pos_of_pos (norm_pos_iff.mpr hα)
@@ -235,10 +291,10 @@ theorem sameHilbertSubspaceOfHardy_circle_iff
       · rw [hA_eq, hβ_norm, mul_div_cancel_right₀ _ hr_pos.ne']
       · rw [hβ_norm, hβ_eq, map_mul, Complex.conj_ofReal, starRingEnd_self_apply,
           mul_div_cancel_left₀ _ (Complex.ofReal_ne_zero.mpr hr_pos.ne')]
-  · rintro (h0 | ⟨c, lam, γ, β, hc, hlam_sph, hβ_ne, hγ_ne, hsum1, hc_eq, hlam_eq, hmeas, hb_eq⟩)
-    · exact Or.inl h0
-    · right
-      have hlam_norm : ‖lam‖ = 1 := by simpa [Metric.mem_sphere] using hlam_sph
+  · rintro (⟨rfl, rfl⟩ |
+      ⟨c, lam, γ, β, hc, hlam_sph, hβ_ne, hγ_ne, hsum1, hc_eq, hlam_eq, hmeas, hb_eq⟩)
+    · exact (sameHilbertSubspaceOfHardy_zero_iff 0 hb).mpr rfl
+    · have hlam_norm : ‖lam‖ = 1 := by simpa [Metric.mem_sphere] using hlam_sph
       have hlam_mem : lam ∈ Metric.closedBall (0 : ℂ) 1 := by
         rw [mem_closedBall_zero_iff]; exact hlam_norm.le
       have hβ_pos : 0 < ‖β‖ := norm_pos_iff.mpr hβ_ne
@@ -285,7 +341,8 @@ theorem sameHilbertSubspaceOfHardy_circle_iff
       have hγ_sq : ‖γ‖ ^ 2 = dirichletASq α lam := by
         rw [dirichletASq_eq_mul_dirichletRatio hα hlam_mem, ← hr_eq, hα_sq, hc_eq,
           div_mul_cancel₀ _ hβ_pos.ne']
-      refine ⟨α, lam, γ, hα, hlam_mem, ?_, hγ_sq, fun w hw ↦ ?_⟩
+      refine sameHilbertSubspaceOfHardy_of_pointMass_params
+        hμ hb hα hlam_mem ?_ hγ_sq fun w hw ↦ ?_
       · rw [hmeas, hα_sq]
       · rw [hb_eq w hw, ← hB_eq]
 
@@ -293,7 +350,7 @@ end ExamplesAndCorollary
 
 section ErrataCounterexamples
 
-/-- **Erratum 1 counterexample (`Theorem 1.1`, `\label{t1.1}`, line 187)**:
+/-- **Erratum 1 counterexample (`Theorem 1.1`, line 187)**:
 For `c = 0`, `β = 1/2`, `γ = 1/2`, the rational symbol `b(z) = (z/2) / (1 - z/2)` has `‖β‖ < 1`
 and satisfies `1 + ‖β‖^2 - ‖c‖^2 - ‖γ‖^2 = 1 = 2 * ‖β + star c * γ‖` (so `S|_{\mathcal{H}(b)}` is a
 `2`-isometry by `isTwoIsometry_deBrangesRovnyakShift_iff`), whereas the paper's stated equation
@@ -307,7 +364,7 @@ theorem erratum_theorem_1_1_two_isometry_counterexample :
   dsimp only
   norm_num
 
-/-- **Erratum 1b counterexample (`Theorem 1.1`, `\label{t1.1}`, line 187, constant symbol)**:
+/-- **Erratum 1b counterexample (`Theorem 1.1`, line 187, constant symbol)**:
 For the non-extreme symbol `b = 0` (`S^* b = 0`, so `Δ_{S|_{\mathcal{H}(0)}} = 0`), the shift
 `S|_{\mathcal{H}(0)}` is an isometry (hence a `2`-isometry), yet `b = 0` cannot be written as
 `(c + γ z) / (1 - β z)` with `‖β‖ < 1` and `1 + ‖β‖^2 - ‖c‖^2 - ‖γ‖^2 = 2 * ‖β + star c * γ‖`. -/
@@ -384,7 +441,7 @@ theorem erratum_proposition_3_1_mate_arg_counterexample :
       exact h1
     rw [hσ, Complex.arg_real_mul _ (inv_pos.mpr hρ)]
 
-/-- **Erratum 3 counterexample (`Theorem 1.3`, `\label{t1}`, lines 195–200 and 470–471)**:
+/-- **Erratum 3 counterexample (`Theorem 1.3`, lines 195–200 and 470–471)**:
 For `α = 2` (`μ = 4 δ_0`, `λ = 0`), `D(4 δ_0) = ℋ(b)` holds with equality of norms for
 `b(z) = (2 / √5) z` (`|A_0|^2 = |α|^2 / (1 + |α|^2) = 4/5`), whereas the paper's formula
 `1 / (1 + |α|^2)` gives `1/5 ≠ 4/5`. -/

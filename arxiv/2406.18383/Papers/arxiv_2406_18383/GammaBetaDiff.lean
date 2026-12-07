@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Verónica Becher, Olivier Carton, and Santiago Figueira, "Rauzy complexity and block entropy",
-arXiv:2406.18383 (v1), https://arxiv.org/abs/2406.18383v1. Original paper copyright (c) 2025 the
+arXiv:2406.18383 (v2), https://arxiv.org/abs/2406.18383v2. Original paper copyright (c) 2025 the
 authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original authors
@@ -36,7 +36,7 @@ Proof of `Proposition~\ref{prop:gamma-beta}`, `Lemma~\ref{lem:snake}`, and
   Rauzy complexity functions (`Proposition~\ref{prop:gamma-beta}`).
 
 ## Source correspondence
-In `rauzydim_R2.tex` (`arXiv:2406.18383v1`), Sections 1 and 5:
+In `rauzydim_R2.tex` (`arXiv:2406.18383v2`), Sections 1 and 5:
 - `Proposition~\ref{prop:gamma-beta}` (Section 1, lines 365–368; Section 5, lines 1217–1252):
   `prop_gamma_beta_witness`, `prop_gamma_beta`.
 - `Lemma~\ref{lem:snake}` (Section 5, lines 1115–1164):

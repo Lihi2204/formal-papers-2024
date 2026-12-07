@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2409.03607"
-  description: "Lean 4 formalization of \"Variance reduction in Texas hold'em and in video poker\" (arXiv:2409.03607v1)."
+  description: "Lean 4 formalization of \"Variance reduction in Texas hold'em and in video poker\" (arXiv:2409.03607v2)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -12,17 +12,17 @@ sources:
   - title: "Variance reduction in Texas hold'em and in video poker"
     authors:
       - "Stewart N. Ethier"
-    id: "https://arxiv.org/abs/2409.03607v1"
+    id: "https://arxiv.org/abs/2409.03607v2"
     type: "article"
     relationship: "formalizes"
     license: "CC-BY-4.0"
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2024
-    url: "https://arxiv.org/abs/2409.03607v1"
+    url: "https://arxiv.org/abs/2409.03607v2"
     source_category: "arxiv"
     arxiv: "2409.03607"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     venue: "arXiv math.PR (2024)"
 
 related_formalizations:

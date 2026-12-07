@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jean-François Marckert, Ludovic Morin, "The
-   Sylvester question in $\mathbb{R}^d$: convex sets with a flat floor", arXiv:2411.08456 (v1),
+   Sylvester question in $\mathbb{R}^d$: convex sets with a flat floor", arXiv:2411.08456 (v2),
    https://arxiv.org/abs/2411.08456, DOI: https://doi.org/10.1214/YY-TN. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -16,7 +16,7 @@ public import Papers.arxiv_2411_08456.TwoDimDecompBase
 # Affine Normalization and 2D Geometric Decomposition at an Apex
 
 This module proves the two core geometric ingredients for Theorem `theo:peigne` (Section 3.1 of
-Marckert and Morin, `arXiv:2411.08456v1`, lines 676–698):
+Marckert and Morin, `arXiv:2411.08456v2`, lines 676–698):
 
 - `Q_leftDom_eq` and `Q_rightDom_eq`: affine invariance identities expressing the convex-position
   probabilities in `leftDom G t` and `rightDom G t` (relative to the segments `S_1` and `S_2`) as

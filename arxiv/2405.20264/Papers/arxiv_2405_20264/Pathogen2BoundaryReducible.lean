@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Clotilde Djuikem, Julien Arino,
-   "Transmission of multiple pathogens across species", arXiv:2405.20264 (v1),
+   "Transmission of multiple pathogens across species", arXiv:2405.20264 (v2),
    https://arxiv.org/abs/2405.20264, DOI: https://doi.org/10.1007/s11538-025-01469-3.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Reducible Pathogen-2 Boundary Stability at `R_0^2 ≤ 1` (`arXiv:2405.20264v1`)
+# Reducible Pathogen-2 Boundary Stability at `R_0^2 ≤ 1` (`arXiv:2405.20264v2`)
 
 This module completes the boundary analysis of `th:exist-mixed-EP` at `R_0^2 ≤ 1` when
 cross-species pathogen-2 transmission is reducible:

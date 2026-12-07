@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Javier Pavez-Cornejo, "On the
    abelianization of certain groups of formal power series", arXiv:2407.14019,
-   https://arxiv.org/abs/2407.14019v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2407.14019v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -68,7 +68,7 @@ under standard Lean axioms:
 
 ## Formalization Notes
 
-* Section 3.4, Proposition 3.4.3 (`arXiv:2407.14019v1`, line 1216, under "Let `R` be a domain" on
+* Section 3.4, Proposition 3.4.3 (`arXiv:2407.14019v2`, line 1216, under "Let `R` be a domain" on
   line 1188): deducing `\alpha_{2k-1} = 0` from `2 \alpha_{2k-1} = 0` requires `(2 : R) ≠ 0`. Over
   `R = \mathbb{F}_2` (`ZMod 2`) at `k = 3`, `(x + x^3 + O(x^6))^2 = x + x^5 + O(x^6)` has order `4`
   in `\mathcal{J}_3^6(\mathbb{F}_2)` while `\mathbb{F}_2^3` has exponent `2`, so no injective

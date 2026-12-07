@@ -21,7 +21,7 @@ real-analytic and Diophantine bounds in `Procedure.lean`, `CertMatveev.lean`, `C
 then `AtMostOneSolution a b` holds for all `lo ≤ b ≤ hi` (`2 ≤ b ≤ 10000`) and `b < a`.
 -/
 
-@[expose] public section
+public section
 
 open Real
 
@@ -172,7 +172,7 @@ private lemma log_le_of_fp_bounds {a b k : ℕ} {X : ℝ}
 
 /-- **Soundness of `verifyBDPower`**:
 when `verifyBDPower` returns `true` on valid 224-bit enclosures for `log γ`, `log ε / log γ`, and
-`(l * log √b) / log γ` together with `(l * n₂ : ℝ) < nBd` and `\label{eq:linearform_gamma}`, we have
+`(l * log √b) / log γ` together with `(l * n₂ : ℝ) < nBd` and Eq. (13), we have
 `n₂ ≤ cn2`. -/
 theorem verifyBDPower_sound {b M N l qNext cn2 lGamLo muNLo muNHi tauLo tauHi nBd m₂ n₂ : ℕ}
     {γ : ℝ} (hb : 2 ≤ b) (hsq : ¬ IsSquare (b : ℤ))

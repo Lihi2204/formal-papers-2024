@@ -33,20 +33,22 @@ import Mathlib.RingTheory.LocalRing.MaximalIdeal.Basic
 # Zero, Maximal, and Coprime-Vanishing Prime Ideals $P_m$ in $\mathcal{A}$
 
 This module formalizes the zero and maximal prime ideals, the family of coprime-vanishing prime
-ideals $P_m$, their minimal generating sets, and failure of the Bézout property for
-$\mathcal{A} = \mathrm{ArithmeticFunction}\;\mathbb{C}$ from Section 2 (lines 248–370) of Goswami,
-Kleyn, and Porrill, *"On structures of the ring of arithmetical functions: prime ideals and beyond"*
-(`arXiv:2410.10824`):
+ideals $P_m$, their ideal-sum decomposition, their minimal generating sets, and failure of the
+Bézout property for $\mathcal{A} = \mathrm{ArithmeticFunction}\;\mathbb{C}$ from Section 3
+(lines 260, 299–305, 316–362, 400–522) of Goswami, Kleyn, and Porrill, *"Some structural aspects
+of the ring of arithmetical functions: prime ideals and beyond"* (`arXiv:2410.10824v2`):
 
 * **Zero and maximal prime ideals**: primality of `⊥` and of the unique maximal ideal
   `IsLocalRing.maximalIdeal (ArithmeticFunction ℂ)`.
 * **Coprime-vanishing prime ideals $P_m$**: for each $m \in \mathbb{N}$, the ideal
   `coprimeVanishingIdeal m` of arithmetic functions vanishing at all $n$ with $\gcd(m, n) = 1$, its
   realization as the kernel of a completely multiplicative twist endomorphism proving primality, its
-  principal generator $\delta_p$ when $m = p$ is prime, its minimal generating set
+  ideal-sum decomposition $P_m = P_{q_1} + \cdots + P_{q_k}$ for $m \ne 0$, its principal generator
+  $\delta_p$ when $m = p$ is prime, its minimal generating set
   $\{\delta_q \mid q \in \mathrm{primeFactors}(m)\}$ of exact minimum cardinality
-  $|\mathrm{primeFactors}(m)|$ for $m \ne 0$, and the corollary that $\mathcal{A}$ is not a Bézout
-  domain (witnessed by non-principality of $P_6$).
+  $|\mathrm{primeFactors}(m)|$ for $m \ne 0$ (derived from the general surjective prime-evaluation
+  lower bound on ideal generators), and the corollary that $\mathcal{A}$ is not a Bézout domain
+  (witnessed by non-principality of $P_6$).
 
 ## Main declarations
 
@@ -55,34 +57,45 @@ Kleyn, and Porrill, *"On structures of the ring of arithmetical functions: prime
   `IsLocalRing.maximalIdeal (ArithmeticFunction ℂ)`.
 * `Papers.arxiv_2410_10824.coprimeVanishingIdeal`,
   `Papers.arxiv_2410_10824.isPrime_coprimeVanishingIdeal`,
+  `Papers.arxiv_2410_10824.coprimeVanishingIdeal_eq_sum_primeFactors`,
+  `Papers.arxiv_2410_10824.coprimeVanishingIdeal_prod_prime_pow_eq_sum`,
   `Papers.arxiv_2410_10824.coprimeVanishingIdeal_eq_span_single_of_prime`,
-  `Papers.arxiv_2410_10824.isPrincipal_coprimeVanishingIdeal_of_prime`: definition, primality, and
-  prime principality of $P_m$.
+  `Papers.arxiv_2410_10824.isPrincipal_coprimeVanishingIdeal_of_prime`: definition, primality,
+  ideal-sum decomposition, and prime principality of $P_m$.
 * `Papers.arxiv_2410_10824.coprimeVanishingIdeal_eq_span_primeFactors`,
   `Papers.arxiv_2410_10824.fg_coprimeVanishingIdeal`,
+  `Papers.arxiv_2410_10824.le_card_of_span_eq_of_surjective_eval_prime`,
   `Papers.arxiv_2410_10824.card_primeFactors_le_card_of_span_eq_coprimeVanishingIdeal`,
   `Papers.arxiv_2410_10824.coprimeVanishingIdeal_prod_prime_pow`,
   `Papers.arxiv_2410_10824.le_card_of_span_eq_coprimeVanishingIdeal_prod_prime_pow`: explicit
-  basis generators and sharp lower bound on generator cardinality for $P_m$.
+  basis generators, general surjective prime-evaluation lower bound on generator count, and sharp
+  lower bound on generator cardinality for $P_m$.
 * `Papers.arxiv_2410_10824.not_isPrincipal_coprimeVanishingIdeal_six`,
   `Papers.arxiv_2410_10824.not_isBezout_complex`: non-principality of $P_6$ and failure of the
   Bézout property for `ArithmeticFunction ℂ`.
 
 ## Source correspondence
 
-* Source file: `saar.tex` (`arXiv:2410.10824`, lines 248–370):
-  * Line 248 (zero and maximal prime ideals): `isPrime_bot_complex`, `isPrime_maximalIdeal_complex`.
-  * `\label{P_m}` (lines 259–275): `coprimeVanishingIdeal`, `mem_coprimeVanishingIdeal_iff`,
+* Source file: `saar.tex` (`arXiv:2410.10824v2`, Section 3):
+  * Line 260 (zero and maximal prime ideals): `isPrime_bot_complex`, `isPrime_maximalIdeal_complex`.
+  * Definition 3.3, Remark 3.4, Corollary 3.7, Corollary 3.13 (lines 299–305, 316–321, 400–405):
+    `coprimeVanishingIdeal`, `mem_coprimeVanishingIdeal_iff`,
     `mem_coprimeVanishingIdeal_iff_ne_zero`, `coprimeVanishingIdeal_zero`,
     `coprimeVanishingIdeal_one`, `isPrime_coprimeVanishingIdeal`.
-  * `\label{ppid}` (lines 277–295): `single_mem_coprimeVanishingIdeal_iff_of_prime`,
+  * Proposition 3.9 (lines 332–362):
+    `coprimeVanishingIdeal_eq_sum_primeFactors`, `coprimeVanishingIdeal_prod_prime_pow_eq_sum`.
+  * Proposition 3.14 (lines 407–425):
+    `single_mem_coprimeVanishingIdeal_iff_of_prime`,
     `coprimeVanishingIdeal_eq_span_single_of_prime`, `isPrincipal_coprimeVanishingIdeal_of_prime`.
-  * `\label{P_m generators}` (lines 297–362): `coprimeVanishingIdeal_eq_span_primeFactors`,
+  * Corollary 3.15 (lines 426–433):
+    `coprimeVanishingIdeal_eq_span_primeFactors`, `coprimeVanishingIdeal_prod_prime_pow`.
+  * Lemma 3.16 (lines 435–486):
+    `le_card_of_span_eq_of_surjective_eval_prime`.
+  * Proposition 3.17 (lines 488–500):
     `fg_coprimeVanishingIdeal`, `card_primeFactors_le_card_of_span_eq_coprimeVanishingIdeal`,
-    `coprimeVanishingIdeal_prod_prime_pow`,
     `le_card_of_span_eq_coprimeVanishingIdeal_prod_prime_pow`.
-  * Lines 364–370 (non-Bézout corollary): `not_isPrincipal_coprimeVanishingIdeal_six`,
-    `not_isBezout_complex`.
+  * Corollary 3.19 (lines 516–522, non-Bézout corollary):
+    `not_isPrincipal_coprimeVanishingIdeal_six`, `not_isBezout_complex`.
 
 ## Formalization Notes
 
@@ -92,7 +105,7 @@ Kleyn, and Porrill, *"On structures of the ring of arithmetical functions: prime
   `ArithmeticFunction ℂ` (`mem_coprimeVanishingIdeal_iff_ne_zero`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2410_10824
 
@@ -157,7 +170,7 @@ private lemma isCompletelyMultiplicative_coprimeIndicator (m : ℕ) :
 
 /-- For `m : ℕ`, the ideal $P_m = \{f \in \mathcal{A} \mid \forall n,\; \gcd(m, n) = 1 \implies
 f(n) = 0\}$ in `ArithmeticFunction ℂ`. -/
-def coprimeVanishingIdeal (m : ℕ) : Ideal (ArithmeticFunction ℂ) where
+@[expose] def coprimeVanishingIdeal (m : ℕ) : Ideal (ArithmeticFunction ℂ) where
   carrier := {f | ∀ n : ℕ, m.gcd n = 1 → f n = 0}
   zero_mem' _ _ := rfl
   add_mem' hf hg n hcop := by simp [hf n hcop, hg n hcop]
@@ -336,21 +349,47 @@ theorem coprimeVanishingIdeal_eq_span_primeFactors {m : ℕ} (hm : m ≠ 0) :
     obtain ⟨hqp, hqm, _⟩ := Nat.mem_primeFactors.mp hq
     exact (single_mem_coprimeVanishingIdeal_iff_of_prime hqp).mpr hqm
 
+/-- For every nonzero `m : ℕ` (in particular for `2 ≤ m`), `coprimeVanishingIdeal m` equals the
+sum of the principal prime ideals `coprimeVanishingIdeal q` over `q ∈ m.primeFactors`. -/
+theorem coprimeVanishingIdeal_eq_sum_primeFactors {m : ℕ} (hm : m ≠ 0) :
+    coprimeVanishingIdeal m = ∑ q ∈ m.primeFactors, coprimeVanishingIdeal q := by
+  classical
+  refine le_antisymm ?_ ?_
+  · rw [coprimeVanishingIdeal_eq_span_primeFactors hm, Ideal.span_le]
+    rintro _ ⟨q, hq, rfl⟩
+    obtain ⟨hqp, _⟩ := Nat.mem_primeFactors.mp hq
+    have hq_mem : single q (1 : ℂ) ∈ coprimeVanishingIdeal q :=
+      (single_mem_coprimeVanishingIdeal_iff_of_prime hqp).mpr dvd_rfl
+    have hle : coprimeVanishingIdeal q ≤ ∑ r ∈ m.primeFactors, coprimeVanishingIdeal r := by
+      rw [← Finset.add_sum_erase m.primeFactors coprimeVanishingIdeal hq, Ideal.add_eq_sup]
+      exact le_sup_left
+    exact hle hq_mem
+  · refine Finset.sum_induction coprimeVanishingIdeal (· ≤ coprimeVanishingIdeal m)
+      (fun I J hI hJ ↦ by rw [Ideal.add_eq_sup]; exact sup_le hI hJ) bot_le fun q hq ↦ ?_
+    obtain ⟨_, hqm, _⟩ := Nat.mem_primeFactors.mp hq
+    exact fun f hf n hcop ↦ hf n (Nat.eq_one_of_dvd_one (hcop ▸ Nat.gcd_dvd_gcd_of_dvd_left n hqm))
+
 /-- For every nonzero `m : ℕ`, `coprimeVanishingIdeal m` is a finitely generated ideal. -/
 theorem fg_coprimeVanishingIdeal {m : ℕ} (hm : m ≠ 0) : (coprimeVanishingIdeal m).FG := by
   classical
   refine ⟨m.primeFactors.image fun q ↦ single q (1 : ℂ), ?_⟩
   rw [Finset.coe_image, ← coprimeVanishingIdeal_eq_span_primeFactors hm]
 
-private lemma card_le_of_le_maximalIdeal_of_single_mem {I : Ideal (ArithmeticFunction ℂ)}
-    (hI1 : ∀ f ∈ I, f 1 = 0) {T : Finset ℕ} (hT_prime : ∀ p ∈ T, p.Prime)
-    (hT_mem : ∀ p ∈ T, single p (1 : ℂ) ∈ I)
+/-- If `I` is a proper ideal of `ArithmeticFunction ℂ` and `q : Fin k → ℕ` is a tuple of primes
+such that the evaluation map `f ↦ (fun i ↦ f (q i))` from `I` to `Fin k → ℂ` is surjective, then
+every finite generating set `S` of `I` has cardinality at least `k`. -/
+theorem le_card_of_span_eq_of_surjective_eval_prime {I : Ideal (ArithmeticFunction ℂ)}
+    (hI : I ≠ ⊤) {k : ℕ} {q : Fin k → ℕ} (hq_prime : ∀ i, (q i).Prime)
+    (hsurj : Function.Surjective fun f : I ↦ fun i : Fin k ↦ (f : ArithmeticFunction ℂ) (q i))
     {S : Finset (ArithmeticFunction ℂ)}
     (hS : Ideal.span (S : Set (ArithmeticFunction ℂ)) = I) :
-    T.card ≤ S.card := by
+    k ≤ S.card := by
   classical
-  let ev : ArithmeticFunction ℂ → (T → ℂ) := fun g p ↦ g p.1
-  let W : Submodule ℂ (T → ℂ) := Submodule.span ℂ ((S.image ev : Finset (T → ℂ)) : Set (T → ℂ))
+  have hI1 : ∀ f ∈ I, f 1 = 0 := fun f hf ↦
+    mem_maximalIdeal_iff_apply_one_eq_zero.mp (IsLocalRing.le_maximalIdeal hI hf)
+  let ev : ArithmeticFunction ℂ → (Fin k → ℂ) := fun g i ↦ g (q i)
+  let W : Submodule ℂ (Fin k → ℂ) :=
+    Submodule.span ℂ ((S.image ev : Finset (Fin k → ℂ)) : Set (Fin k → ℂ))
   have hev_mem : ∀ h ∈ Ideal.span (S : Set (ArithmeticFunction ℂ)), h ∈ I ∧ ev h ∈ W := by
     intro h hh
     refine Submodule.span_induction (p := fun h _ ↦ h ∈ I ∧ ev h ∈ W)
@@ -360,9 +399,9 @@ private lemma card_le_of_le_maximalIdeal_of_single_mem {I : Ideal (ArithmeticFun
       (fun x y _ _ hx hy ↦ ⟨I.add_mem hx.1 hy.1, W.add_mem hx.2 hy.2⟩)
       (fun a x _ hx ↦ ⟨I.mul_mem_left a hx.1, ?_⟩) hh
     have hmul_ev : ev (a * x) = (a 1) • ev x := by
-      ext ⟨p, hpT⟩
-      have hp : p.Prime := hT_prime p hpT
-      change (a * x) p = a 1 * x p
+      ext i
+      have hp : (q i).Prime := hq_prime i
+      change (a * x) (q i) = a 1 * x (q i)
       rw [ArithmeticFunction.mul_apply, Nat.sum_divisorsAntidiagonal fun u v ↦ a u * x v,
         hp.sum_divisors, Nat.div_self hp.pos, Nat.div_one, hI1 x hx.1, mul_zero, zero_add]
     rw [smul_eq_mul, hmul_ev]
@@ -370,28 +409,14 @@ private lemma card_le_of_le_maximalIdeal_of_single_mem {I : Ideal (ArithmeticFun
   have hW_top : W = ⊤ := by
     rw [Submodule.eq_top_iff']
     intro v
-    let f : ArithmeticFunction ℂ := ∑ p ∈ T.attach, single p.1 (v p)
-    have hf_mem : f ∈ I := by
-      refine I.sum_mem fun p _ ↦ ?_
-      have hsingle : single p.1 (v p) = single 1 (v p) * single p.1 (1 : ℂ) := by
-        rw [single_mul, one_mul, mul_one]
-      rw [hsingle]
-      exact I.mul_mem_left _ (hT_mem p.1 p.2)
-    have hev_f : ev f = v := by
-      ext ⟨q, hqT⟩
-      change (∑ p ∈ T.attach, single p.1 (v p)) q = v ⟨q, hqT⟩
-      rw [finset_sum_apply, Finset.sum_eq_single ⟨q, hqT⟩]
-      · exact single_apply_self (hT_prime q hqT).ne_zero _
-      · intro p _ hpq
-        have hval : q ≠ p.1 := fun heq ↦ hpq (Subtype.ext heq.symm)
-        exact single_apply_of_ne hval _
-      · exact fun hnot ↦ (hnot (Finset.mem_attach T ⟨q, hqT⟩)).elim
+    obtain ⟨⟨f, hf_mem⟩, hfv⟩ := hsurj v
+    have hev_f : ev f = v := hfv
     rw [← hev_f]
     exact (hev_mem f (hS.symm ▸ hf_mem)).2
-  have hcard_T : T.card = Module.finrank ℂ (⊤ : Submodule ℂ (T → ℂ)) := by
-    rw [finrank_top, Module.finrank_pi ℂ, Fintype.card_coe]
-  rw [hcard_T, ← hW_top]
-  exact (finrank_span_le_card ((S.image ev : Finset (T → ℂ)) : Set (T → ℂ))).trans <| by
+  have hcard_k : k = Module.finrank ℂ (⊤ : Submodule ℂ (Fin k → ℂ)) := by
+    rw [finrank_top, Module.finrank_pi ℂ, Fintype.card_fin]
+  rw [hcard_k, ← hW_top]
+  exact (finrank_span_le_card ((S.image ev : Finset (Fin k → ℂ)) : Set (Fin k → ℂ))).trans <| by
     rw [Finset.toFinset_coe]
     exact Finset.card_image_le
 
@@ -400,13 +425,31 @@ at least `m.primeFactors.card`. -/
 theorem card_primeFactors_le_card_of_span_eq_coprimeVanishingIdeal {m : ℕ}
     {S : Finset (ArithmeticFunction ℂ)}
     (hS : Ideal.span (S : Set (ArithmeticFunction ℂ)) = coprimeVanishingIdeal m) :
-    m.primeFactors.card ≤ S.card :=
-  card_le_of_le_maximalIdeal_of_single_mem (I := coprimeVanishingIdeal m)
-    (fun _ hf ↦ hf 1 (Nat.gcd_one_right m))
-    (fun _ hp ↦ (Nat.mem_primeFactors.mp hp).1)
-    (fun _ hp ↦ (single_mem_coprimeVanishingIdeal_iff_of_prime
-      (Nat.mem_primeFactors.mp hp).1).mpr (Nat.mem_primeFactors.mp hp).2.1)
-    hS
+    m.primeFactors.card ≤ S.card := by
+  classical
+  let T := m.primeFactors
+  let e := T.equivFin
+  let q : Fin T.card → ℕ := fun i ↦ (e.symm i).1
+  have hq_prime : ∀ i, (q i).Prime := fun i ↦ (Nat.mem_primeFactors.mp (e.symm i).2).1
+  have hq_dvd : ∀ i, q i ∣ m := fun i ↦ (Nat.mem_primeFactors.mp (e.symm i).2).2.1
+  have hq_inj : Function.Injective q := fun i j hij ↦ e.symm.injective (Subtype.ext hij)
+  refine le_card_of_span_eq_of_surjective_eval_prime
+    (isPrime_coprimeVanishingIdeal m).ne_top hq_prime (fun v ↦ ?_) hS
+  let f : ArithmeticFunction ℂ := ∑ i : Fin T.card, single (q i) (v i)
+  refine ⟨⟨f, ?_⟩, ?_⟩
+  · refine (coprimeVanishingIdeal m).sum_mem fun i _ ↦ ?_
+    have hsingle : single (q i) (v i) = single 1 (v i) * single (q i) (1 : ℂ) := by
+      rw [single_mul, one_mul, mul_one]
+    rw [hsingle]
+    exact (coprimeVanishingIdeal m).mul_mem_left _
+      ((single_mem_coprimeVanishingIdeal_iff_of_prime (hq_prime i)).mpr (hq_dvd i))
+  · ext j
+    change (∑ i : Fin T.card, single (q i) (v i)) (q j) = v j
+    rw [finset_sum_apply, Finset.sum_eq_single j]
+    · exact single_apply_self (hq_prime j).ne_zero _
+    · intro i _ hij
+      exact single_apply_of_ne (fun h ↦ hij (hq_inj h.symm)) _
+    · exact fun hj ↦ (hj (Finset.mem_univ j)).elim
 
 private lemma primeFactors_prod_prime_pow {k : ℕ} {q α : Fin k → ℕ}
     (hq_prime : ∀ i, (q i).Prime) (hα : ∀ i, 1 ≤ α i) :
@@ -423,6 +466,32 @@ private lemma primeFactors_prod_prime_pow {k : ℕ} {q α : Fin k → ℕ}
     refine ⟨hq_prime i, ?_, hm0⟩
     exact (dvd_pow_self (q i) (by have := hα i; omega)).trans
       (Finset.dvd_prod_of_mem _ (Finset.mem_univ i))
+
+/-- For a prime-power product $m = \prod_{i : \mathrm{Fin}\;k} q_i^{\alpha_i}$ with primes $q_i$
+and exponents $\alpha_i \ge 1$, `coprimeVanishingIdeal m` equals the ideal sum
+`∑ i : Fin k, coprimeVanishingIdeal (q i)`. -/
+theorem coprimeVanishingIdeal_prod_prime_pow_eq_sum {k : ℕ} {q α : Fin k → ℕ}
+    (hq_prime : ∀ i, (q i).Prime) (hα : ∀ i, 1 ≤ α i) :
+    coprimeVanishingIdeal (∏ i : Fin k, q i ^ α i) =
+      ∑ i : Fin k, coprimeVanishingIdeal (q i) := by
+  classical
+  have hm0 : (∏ i : Fin k, q i ^ α i) ≠ 0 :=
+    Finset.prod_ne_zero_iff.mpr fun i _ ↦ pow_ne_zero (α i) (hq_prime i).ne_zero
+  rw [coprimeVanishingIdeal_eq_sum_primeFactors hm0, primeFactors_prod_prime_pow hq_prime hα]
+  refine le_antisymm ?_ ?_
+  · refine Finset.sum_induction coprimeVanishingIdeal
+      (· ≤ ∑ i : Fin k, coprimeVanishingIdeal (q i))
+      (fun I J hI hJ ↦ by rw [Ideal.add_eq_sup]; exact sup_le hI hJ) bot_le fun r hr ↦ ?_
+    obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hr
+    rw [← Finset.add_sum_erase Finset.univ (fun j ↦ coprimeVanishingIdeal (q j))
+      (Finset.mem_univ i), Ideal.add_eq_sup]
+    exact le_sup_left
+  · refine Finset.sum_induction (fun i ↦ coprimeVanishingIdeal (q i))
+      (· ≤ ∑ r ∈ Finset.univ.image q, coprimeVanishingIdeal r)
+      (fun I J hI hJ ↦ by rw [Ideal.add_eq_sup]; exact sup_le hI hJ) bot_le fun i _ ↦ ?_
+    rw [← Finset.add_sum_erase (Finset.univ.image q) coprimeVanishingIdeal
+      (Finset.mem_image_of_mem q (Finset.mem_univ i)), Ideal.add_eq_sup]
+    exact le_sup_left
 
 /-- For a prime-power product $m = \prod_{i : \mathrm{Fin}\;k} q_i^{\alpha_i}$ with primes $q_i$
 and exponents $\alpha_i \ge 1$, `coprimeVanishingIdeal m` is spanned by

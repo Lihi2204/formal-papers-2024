@@ -1,8 +1,10 @@
-# Formalization of *LLL Algorithm for Lattice Basis Reduction* (`arXiv:2410.22196v1`)
+# Formalization of *LLL Algorithm for Lattice Basis Reduction* (`arXiv:2410.22196v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-The notes below record statements in Alex Kalbach and Ted Chinburg, *LLL Algorithm for Lattice Basis Reduction* (`arXiv:2410.22196v1`, `main.tex`) where the compiled formulation differs from the mathematically sharp statement under the paper's standing hypotheses.
+The notes below record statements in Alex Kalbach and Ted Chinburg, *LLL Algorithm for Lattice Basis Reduction* (`arXiv:2410.22196v2`, `main.tex`) where the compiled formulation differs from the mathematically sharp statement under the paper's standing hypotheses.
 
 ### 1. Missing `v ≠ 0` hypothesis in Lemma 5.1 (`main.tex:644-646`)
 
@@ -17,14 +19,14 @@ The notes below record statements in Alex Kalbach and Ted Chinburg, *LLL Algorit
 - **Title**: *LLL Algorithm for Lattice Basis Reduction*
 - **Author(s)**: Alex Kalbach, Ted Chinburg
 - **Copyright**: Copyright © 2024 Alex Kalbach, Ted Chinburg (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.22196 (`arXiv:2410.22196v1`); arXiv math.NT (2024)
+- **Source**: https://arxiv.org/abs/2410.22196 (`arXiv:2410.22196v2`); arXiv math.NT (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Mathematical Scope
 
-This directory contains a complete Lean 4 formalization of Alex Kalbach and Ted Chinburg, *LLL Algorithm for Lattice Basis Reduction* (`arXiv:2410.22196v1`, `main.tex`), verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
+This directory contains a complete Lean 4 formalization of Alex Kalbach and Ted Chinburg, *LLL Algorithm for Lattice Basis Reduction* (`arXiv:2410.22196v2`, `main.tex`), verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 All definitions, propositions, lemmas, theorems, and worked numerical examples across Sections 1–6.1 are formalized in `namespace Papers.arxiv_2410_22196`:
 

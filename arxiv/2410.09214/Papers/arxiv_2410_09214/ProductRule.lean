@@ -40,15 +40,15 @@ and Monica Torres, *Extended Divergence-Measure Fields, the Gauss-Green Formula 
 
 ## Source correspondence
 
-- Lines 747–834, Theorem 2.7 (`\label{productrule}`, Eqs. `\label{productrule1}`,
-  `\label{eq:pairing_limit}`, `\label{eq:product_measure_bound}`):
+- Lines 747–834, Theorem 2.7 (Eqs.
+  ):
   `isExtendedDivMeasure_w1pTop_smul`, `anzellottiPairing`, `divMeasure_w1pTop_smul`,
   `tendsto_integral_mollified_gradient_anzellottiPairing`, and `variation_anzellottiPairing_le`.
-- Lines 835–852, Remark 2.8 (`\label{productrulesmooth}`):
+- Lines 835–852, Remark 2.8:
   `anzellottiPairing_eq_withDensity_of_contDiffOn`, `anzellottiPairing_eq_withDensity_of_contDiff`,
   and `divMeasure_w1pTop_smul_of_contDiffOn`.
-- Lines 854–889, Corollary 2.9 (`\label{cor:normaltrace_lipschitz_extension}`) and
-  Eq. 2.22 (`\label{eq:trace_balance_law}`): `normalTraceW1Infty`, `normalTraceW1InftyCLM`,
+- Lines 854–889, Corollary 2.9 and
+  Eq. 2.22: `normalTraceW1Infty`, `normalTraceW1InftyCLM`,
   `normalTraceW1Infty_eq_neg_integral_sub`, `normalTraceW1Infty_eq_normalTraceC1`,
   `normalTraceW1Infty_eq_integral_of_hasNormalTraceMeasure`, `abs_normalTraceW1Infty_le_add`,
   `abs_normalTraceW1Infty_le`, and `normalTraceW1Infty_w1pTopOne`.

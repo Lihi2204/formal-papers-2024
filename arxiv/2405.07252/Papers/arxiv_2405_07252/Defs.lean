@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shlomi Vituri, Meir Feder, "Universal Batch
-   Learning Under The Misspecification Setting", arXiv:2405.07252 (v1),
+   Learning Under The Misspecification Setting", arXiv:2405.07252 (v2),
    https://arxiv.org/abs/2405.07252. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 # Foundations for Universal Batch Learning Under Misspecification
 
 Core definitions and API for unsupervised universal batch learning under model misspecification
-with log-loss (`arXiv:2405.07252v1`, Section II-B).
+with log-loss (`arXiv:2405.07252v2`, Section II-B).
 
 ## Main declarations
 
@@ -42,10 +42,10 @@ with log-loss (`arXiv:2405.07252v1`, Section II-B).
 
 ## Source correspondence
 
-* Section II-B (`Basic definitions`, `main.tex:152-201`) in `arXiv:2405.07252v1`:
+* Section II-B (`Basic definitions`, `main.tex:152-201`) in `arXiv:2405.07252v2`:
   `batchRegret`, `minimaxBatchRegret`, `condCapacity`, `condKLDiv`, `condKLDivModel`,
   `condSetDiv`, `priorExpectation`, `priorExpectationReal`.
-* Theorem 1 (`\label{ThmFirst}`, `main.tex:208-223`) in `arXiv:2405.07252v1`:
+* Theorem 1 (`\label{ThmFirst}`, `main.tex:208-223`) in `arXiv:2405.07252v2`:
   `mixturePredictor`, `regretObjective`.
 
 ## Formalization Notes
@@ -291,7 +291,7 @@ lemma prefixBindKernel_modelCondKernel [Fintype Y] [Nonempty Y] {N : ℕ} (hN : 
       ENNReal.mul_div_cancel hu (PMF.apply_ne_top _ _)]
 
 /-- Conditional KL divergence $D_{c,N}(P_\phi \| Q) = D(P_\phi(Y_N \mid Y^{N-1}) \| Q(Y_N \mid
-Y^{N-1})) \in [0, \infty]$ (`arXiv:2405.07252v1`, eq. 4). -/
+Y^{N-1})) \in [0, \infty]$ (`arXiv:2405.07252v2`, eq. 4). -/
 @[expose] def condKLDiv {N : ℕ} (hN : 1 ≤ N) (P : PMF (Fin N → Y))
     (Q : (Fin (N - 1) → Y) → PMF Y) : ℝ≥0∞ :=
   @klDiv (Fin N → Y) ⊤ (@PMF.toMeasure (Fin N → Y) ⊤ P)
@@ -305,7 +305,7 @@ lemma condKLDiv_def {N : ℕ} (hN : 1 ≤ N) (P : PMF (Fin N → Y))
         (@PMF.toMeasure (Fin N → Y) ⊤ (prefixBindKernel hN P Q)) := rfl
 
 /-- Conditional KL divergence $D_{c,N}(P_\phi \| P_\theta)$ between two sequence models
-(`arXiv:2405.07252v1`, eq. 4). -/
+(`arXiv:2405.07252v2`, eq. 4). -/
 @[expose] def condKLDivModel [Fintype Y] [Nonempty Y] {N : ℕ} (hN : 1 ≤ N)
     (P_φ P_θ : PMF (Fin N → Y)) : ℝ≥0∞ :=
   condKLDiv hN P_φ (modelCondKernel hN P_θ)
@@ -496,7 +496,7 @@ lemma condKLDiv_le_log_card_uniform [Fintype Y] [Nonempty Y] {N : ℕ} (hN : 1 �
 
 /-- Conditional KL divergence $D_{c,N}(P_\phi \| \Theta) = \inf_{P_\theta \in \Theta}
 D_{c,N}(P_\phi \| P_\theta)$ between a distribution $P_\phi$ and a hypothesis set $\Theta$
-(`arXiv:2405.07252v1`, eq. 5). -/
+(`arXiv:2405.07252v2`, eq. 5). -/
 @[expose] def condSetDiv [Fintype Y] [Nonempty Y] {N : ℕ} (hN : 1 ≤ N)
     (P_φ : PMF (Fin N → Y)) (Θ : Set (PMF (Fin N → Y))) : ℝ≥0∞ :=
   ⨅ P_θ ∈ Θ, condKLDivModel hN P_φ P_θ
@@ -527,7 +527,7 @@ section RegretAndCapacity
 variable {Y : Type*}
 
 /-- Batch learning log-loss regret $R_N(P_\phi, P_\theta, Q) = D_{c,N}(P_\phi \| Q) -
-D_{c,N}(P_\phi \| P_\theta)$ (`arXiv:2405.07252v1`, eqs. 1 & 10). -/
+D_{c,N}(P_\phi \| P_\theta)$ (`arXiv:2405.07252v2`, eqs. 1 & 10). -/
 @[expose] def batchRegret [Fintype Y] [Nonempty Y] {N : ℕ} (hN : 1 ≤ N)
     (P_φ P_θ : PMF (Fin N → Y)) (Q : (Fin (N - 1) → Y) → PMF Y) : EReal :=
   (condKLDiv hN P_φ Q : EReal) - (condKLDivModel hN P_φ P_θ : EReal)
@@ -577,7 +577,7 @@ lemma batchRegret_eq_coe_sum [Fintype Y] [Nonempty Y] {N : ℕ} (hN : 1 ≤ N)
     ring
 
 /-- Min-max regret $R^*_N(\Theta, \Phi) = \inf_Q \sup_{P_\phi \in \Phi} \sup_{P_\theta \in \Theta}
-R_N(P_\phi, P_\theta, Q)$ (`arXiv:2405.07252v1`, eq. 2). -/
+R_N(P_\phi, P_\theta, Q)$ (`arXiv:2405.07252v2`, eq. 2). -/
 @[expose] def minimaxBatchRegret [Fintype Y] [Nonempty Y] {N : ℕ} (hN : 1 ≤ N)
     (Θ Φ : Set (PMF (Fin N → Y))) : EReal :=
   ⨅ Q : (Fin (N - 1) → Y) → PMF Y,
@@ -630,7 +630,7 @@ lemma isFinPriorOn_mix {α : Type*} {Φ : Set α} {a b : ℝ≥0} (hab : a + b =
     · exact h₁.2 ((PMF.mem_support_iff _ _).mpr h1x)
 
 /-- Prior expectation $E_{\pi}[f(\phi)] = \sum_\phi \pi(\phi) f(\phi) \in [0, \infty]$
-(`arXiv:2405.07252v1`, eq. 6). -/
+(`arXiv:2405.07252v2`, eq. 6). -/
 @[expose] def priorExpectation {α : Type*} (p : PMF α) (f : α → ℝ≥0∞) : ℝ≥0∞ :=
   ∑' a : α, p a * f a
 
@@ -676,7 +676,7 @@ lemma priorExpectationReal_eq_sum {α : Type*} (p : PMF α) (hfin : p.support.Fi
   simp [hzero]
 
 /-- Joint distribution $P(\Phi = P_\phi, Y^N = y^N) = \pi(P_\phi) P_\phi(y^N)$ induced by a prior
-`p` on sequence models (`arXiv:2405.07252v1`, Section II-B). -/
+`p` on sequence models (`arXiv:2405.07252v2`, Section II-B). -/
 @[expose] def priorJointPMF {N : ℕ} (p : PMF (PMF (Fin N → Y))) :
     PMF ((PMF (Fin N → Y)) × (Fin N → Y)) :=
   p.bind fun P ↦ P.map fun y ↦ (P, y)
@@ -708,7 +708,7 @@ lemma priorJointPMF_apply {N : ℕ} (p : PMF (PMF (Fin N → Y)))
     · simp
 
 /-- Mixture marginal distribution $Q_\pi(y^N) = \sum_\phi \pi(\phi) P_\phi(y^N)$
-(`arXiv:2405.07252v1`, eq. 22). -/
+(`arXiv:2405.07252v2`, eq. 22). -/
 @[expose] def mixtureJointPMF {N : ℕ} (p : PMF (PMF (Fin N → Y))) : PMF (Fin N → Y) :=
   (priorJointPMF p).map Prod.snd
 
@@ -740,7 +740,7 @@ lemma mixtureJointPMF_apply_eq_sum {N : ℕ} (p : PMF (PMF (Fin N → Y)))
 
 /-- Bayesian mixture universal predictor $Q_\pi(y_N \mid y^{N-1}) =
 \frac{\sum_\phi \pi(\phi) P_\phi(y^N)}{\sum_\phi \pi(\phi) P_\phi(y^{N-1})}$
-(`arXiv:2405.07252v1`, Theorem 1 & eq. 21). -/
+(`arXiv:2405.07252v2`, Theorem 1 & eq. 21). -/
 @[expose] def mixturePredictor [Fintype Y] [Nonempty Y] {N : ℕ} (hN : 1 ≤ N)
     (p : PMF (PMF (Fin N → Y))) :
     (Fin (N - 1) → Y) → PMF Y :=
@@ -841,7 +841,7 @@ lemma priorSupportJointPMF_apply {N : ℕ} (p : PMF (PMF (Fin N → Y))) (hp : p
     · simp
 
 /-- Conditional mutual information $I_\pi(Y_N; \Phi \mid Y^{N-1})$ under a finitely supported
-prior `p` (`arXiv:2405.07252v1`, eqs. 3 & 23), defined via `InformationTheory.condMutualInfoRV`. -/
+prior `p` (`arXiv:2405.07252v2`, eqs. 3 & 23), defined via `InformationTheory.condMutualInfoRV`. -/
 def priorCondMutualInfo [Fintype Y] [Nonempty Y] {N : ℕ} (hN : 1 ≤ N)
     (p : PMF (PMF (Fin N → Y))) : ℝ≥0∞ := by
   classical
@@ -877,7 +877,7 @@ lemma priorCondMutualInfo_of_finite [Fintype Y] [Nonempty Y] {N : ℕ} (hN : 1 �
   rw [priorCondMutualInfo, dite_eq_left hp]
 
 /-- Conditional capacity $C_{c,N}(\Phi) = \sup_{\pi} I_\pi(Y_N; \Phi \mid Y^{N-1})$ of a model
-family $\Phi$ (`arXiv:2405.07252v1`, eq. 3). -/
+family $\Phi$ (`arXiv:2405.07252v2`, eq. 3). -/
 @[expose] def condCapacity [Fintype Y] [Nonempty Y] {N : ℕ} (hN : 1 ≤ N)
     (Φ : Set (PMF (Fin N → Y))) : ℝ≥0∞ :=
   ⨆ (p : PMF (PMF (Fin N → Y))) (_ : IsFinPriorOn Φ p), priorCondMutualInfo hN p
@@ -895,7 +895,7 @@ lemma condCapacity_mono [Fintype Y] [Nonempty Y] {N : ℕ} (hN : 1 ≤ N)
   exact le_iSup₂_of_le p ⟨hp.1, hp.2.trans hsub⟩ le_rfl
 
 /-- Regret objective $J(\pi) = I_\pi(Y_N; \Phi \mid Y^{N-1}) - E_\pi[D_{c,N}(P_\phi \| \Theta)]$
-(`arXiv:2405.07252v1`, eq. 13 & Section III-B). -/
+(`arXiv:2405.07252v2`, eq. 13 & Section III-B). -/
 @[expose] def regretObjective [Fintype Y] [Nonempty Y] {N : ℕ} (hN : 1 ≤ N)
     (Θ : Set (PMF (Fin N → Y))) (p : PMF (PMF (Fin N → Y))) : EReal :=
   (priorCondMutualInfo hN p : EReal) -

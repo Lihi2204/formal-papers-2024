@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joshua Brakensiek, Venkatesan Guruswami,
-   "Redundancy Is All You Need (for CSP Sparsification)", arXiv:2411.03451 (v1),
+   "Redundancy Is All You Need (for CSP Sparsification)", arXiv:2411.03451 (v2),
    https://arxiv.org/abs/2411.03451. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -25,37 +25,36 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Main Weighted Code and CSP Sparsification Theorems (§8.2–§8.3 & Theorem 1.4)
+# Main Weighted Code and CSP Sparsification Theorems (§5 & Theorem 1.3)
 
-Formalization of the main weighted code and CSP sparsification bounds (`thm:wspr-code`,
-`thm:wspr-code-intro`, `thm:wspr-csp`, `cor:wspr-improved`, and `claim:NRD-CL-bound`) from
-§8.2–§8.3 of `arXiv:2411.03451v1` (*Redundancy Is All You Need (for CSP Sparsification)* by Joshua
-Brakensiek and Venkatesan Guruswami), proved under standard Lean axioms.
+Formalization of the main weighted code and CSP sparsification bounds (`thm:wspr-code` / Theorem
+5.4, `thm:wspr-code-intro` / Theorem 1.3, `thm:wspr-csp` / Theorem 5.5, `cor:wspr-improved` /
+Corollary 5.19, and `claim:NRD-CL-bound` / Claim 5.16) from §5 of `arXiv:2411.03451v2`
+(*Redundancy Is All You Need (for CSP Sparsification)* by Joshua Brakensiek and Venkatesan
+Guruswami), proved under standard Lean axioms.
 
-## Source note (§8.3, lines 1845–1866)
+## Source note (`arXiv:2411.03451v2`, §5.3, Remark 5.17, lines 1404–1480)
 
-In the proof of `thm:wspr-code`, line 1855 writes
-`⟨w̃, c⟩ = ⟨w̃_{t-1}, c|_{I_{t-1}}⟩ + ⟨w̃_t, c|_{I_t}⟩`,
-omitting the non-negative contribution of `i ∈ supp(c)` with `t(i) ≤ t - 2` when such coordinates
-belong to the support of lower buckets. Setting `w̃_k` zero outside `supp((C_k ∪ C_{k+1})|_{I_k})`
-via `exists_wspr_zero_outside_of_ratio` with parameter `ε / 4` (for `ε > 4 / m`) bounds each
-retained weight by `(1 + ε / 4) m · m^{3 t(i) + 3}` and bounds the `t(i) ≤ t - 2` tail by
-`(1 + ε / 4) / m · m^{3t} ≤ (5 / 16) ε · ⟨w, c⟩`, closing `thm:wspr-code` cleanly at
-`4_000_000_000 * CL(C) * log_2^7(4m) / ε^2`.
+In `v1`, the proof of `thm:wspr-code` omitted the non-negative contribution of `i ∈ supp(c)` with
+`t(i) ≤ t - 2`; `v2` explicitly tracks this tail error in Remark 5.17. Setting `w̃_k` zero outside
+`supp((C_k ∪ C_{k+1})|_{I_k})` via `exists_wspr_zero_outside_of_ratio` with parameter `ε / 4`
+(for `ε > 4 / m`) bounds each retained weight by `(1 + ε / 4) m · m^{3 t(i) + 3}` and bounds the
+`t(i) ≤ t - 2` tail by `(1 + ε / 4) / m · m^{3t} ≤ (5 / 16) ε · ⟨w, c⟩`, closing `thm:wspr-code`
+cleanly at `4_000_000_000 * CL(C) * log_2^7(4m) / ε^2`.
 
 ## Main declarations
 
-- `wsprCode_bounds` (§8.2 & §1, `thm:wspr-code`, `thm:wspr-code-intro`):
+- `wsprCode_bounds` (§5 & §1, `thm:wspr-code` / Theorem 5.4, `thm:wspr-code-intro` / Theorem 1.3):
   `CL(C) ≤ wSPR(C, ε) ≤ 4_000_000_000 * CL(C) * log_2^7(4m) / ε^2`.
 - `wsprCodeFixed_le_of_nonneg`: extends the `4_000_000_000 * CL(C) * log_2^7(4m) / ε^2` upper bound
   to arbitrary non-negative weight functions `w₀ : ι → ℝ_{≥ 0}`.
-- `wsprCodeFixed_le_log_ratio` (§8.3, `cor:wspr-improved`):
+- `wsprCodeFixed_le_log_ratio` (§5.3, `cor:wspr-improved` / Corollary 5.19):
   `wSPRFixed(C, w₀, ε) ≤ 4_000_000_000 * NRD(C) * log_2(4 m w_max / w_min) * log_2^6(4m) / ε^2`.
-- `wsprCSP_bounds` (§8.2, `thm:wspr-csp`):
+- `wsprCSP_bounds` (§5, `thm:wspr-csp` / Theorem 5.5):
   `CL(Rᶜ, n) - 1 ≤ wSPR(R, n, ε) ≤ 4_000_000_000 * CL(Rᶜ, n) * (r log_2(4n))^7 / ε^2`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_03451
 
@@ -548,9 +547,9 @@ private lemma exists_bucketed_wspr {ι : Type*} [Fintype ι]
     _ = 2000000000 * (∑ k ∈ T, (nrdCode (D k) : ℝ)) * (Real.logb 2 (4 * (m : ℝ))) ^ 7 / ε ^ 2 := by
         rw [← Finset.sum_div, ← Finset.sum_mul, ← Finset.mul_sum]
 
-/-- Main weighted non-linear code sparsification theorem (`thm:wspr-code`, `thm:wspr-code-intro`,
-§8.2 & §1): for every Boolean code `C : Finset (ι → Bool)` and `ε ∈ (0, 1)`,
-`CL(C) ≤ wSPR(C, ε) ≤ 4_000_000_000 * CL(C) * log_2^7(4m) / ε^2`. -/
+/-- Main weighted non-linear code sparsification theorem (`thm:wspr-code` / Theorem 5.4,
+`thm:wspr-code-intro` / Theorem 1.3, §5 & §1): for every Boolean code `C : Finset (ι → Bool)` and
+`ε ∈ (0, 1)`, `CL(C) ≤ wSPR(C, ε) ≤ 4_000_000_000 * CL(C) * log_2^7(4m) / ε^2`. -/
 theorem wsprCode_bounds {ι : Type*} [Fintype ι] (C : Finset (ι → Bool))
     {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1) :
     clCode C ≤ wsprCode C ε ∧
@@ -706,8 +705,8 @@ theorem wsprCodeFixed_le_of_nonneg {ι : Type*} [Fintype ι] (C : Finset (ι →
       · exact Real.logb_nonneg (by norm_num) (by exact_mod_cast (by omega : 1 ≤ 4 * Fintype.card ι))
     rw [h0, Nat.cast_zero]; positivity
 
-/-- Weight-ratio interpolation corollary (`cor:wspr-improved`, §8.3): if `0 < w_min ≤ w₀ i ≤ w_max`
-everywhere, then `C` has a `(w₀, ε)`-sparsifier of size at most
+/-- Weight-ratio interpolation corollary (`cor:wspr-improved` / Corollary 5.19, §5.3): if
+`0 < w_min ≤ w₀ i ≤ w_max` everywhere, then `C` has a `(w₀, ε)`-sparsifier of size at most
 `4_000_000_000 * NRD(C) * log_2(4 m w_max / w_min) * log_2^6(4m) / ε^2`. -/
 theorem wsprCodeFixed_le_log_ratio {ι : Type*} [Fintype ι] (C : Finset (ι → Bool))
     {w₀ : ι → ℝ} {w_min w_max : ℝ} (hwmin_pos : 0 < w_min) (hw_lo : ∀ i, w_min ≤ w₀ i)
@@ -840,7 +839,7 @@ theorem wsprCodeFixed_le_log_ratio {ι : Type*} [Fintype ι] (C : Finset (ι →
         _ = 4000000000 * (nrdCode C : ℝ) * Real.logb 2 (4 * (m : ℝ) * (w_max / w_min)) *
               (Real.logb 2 (4 * (m : ℝ))) ^ 6 := by ring
 
-/-- Main weighted CSP sparsification theorem (`thm:wspr-csp`, §8.2): for every relation
+/-- Main weighted CSP sparsification theorem (`thm:wspr-csp` / Theorem 5.5, §5): for every relation
 `R : Set (Fin r → D)` with `1 ≤ r`, `n ≥ 1`, and `ε ∈ (0, 1)`,
 `CL(Rᶜ, n) - 1 ≤ wSPR(R, n, ε) ≤ 4_000_000_000 * CL(Rᶜ, n) * (r * log_2(4n))^7 / ε^2`. -/
 theorem wsprCSP_bounds {r n : ℕ} {D : Type*} [Finite D] (R : Set (Fin r → D))

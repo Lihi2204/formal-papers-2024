@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 # Signed Acyclotopes and Zaslavsky's Signed Graphic Matroid Dictionary
 
 Formalization of Section 4 (*Acyclotopes for signed graphs*) of Eleon Bach, Matthias Beck, and
-Sophie Rehberg, *Acyclotopes and Tocyclotopes* (`arXiv:2409.15227v1`, lines 636–870) under
+Sophie Rehberg, *Acyclotopes and Tocyclotopes* (`arXiv:2409.15227v2`, lines 636–870) under
 standard Lean axioms:
 
 - **Subgraph incidence matrices, empty component counts, switching, and full-rank criterion**:
@@ -63,7 +63,7 @@ open SignedGraph
 section SubgraphsAndSwitching
 
 /-- The incidence matrix of the edge subgraph `Γ.restrictEdges R` equals the column submatrix of
-`Γ.incidenceMatrix τ` indexed by `R` (`arXiv:2409.15227v1`, line 703). -/
+`Γ.incidenceMatrix τ` indexed by `R` (`arXiv:2409.15227v2`, line 703). -/
 theorem incidenceMatrix_restrictEdges {V E : Type*} [DecidableEq V]
     (Γ : SignedBidirectedGraph V E) (τ : E → Bool) (R : Set E) :
     (Γ.restrictEdges R).incidenceMatrix (fun e ↦ τ e.1) =
@@ -102,14 +102,14 @@ private lemma empty_induceComponent_isSignedTree {V E : Type*} (Γ : SignedBidir
   · exact fun ⟨e, _⟩ ↦ False.elim (hE_empty.false e)
   · exact fun ⟨e, _⟩ ↦ False.elim (hE_empty.false e)
 
-/-- The empty edge subset always induces a signed pseudo-forest (`arXiv:2409.15227v1`, line 788).
+/-- The empty edge subset always induces a signed pseudo-forest (`arXiv:2409.15227v2`, line 788).
 -/
 theorem isSignedPseudoForest_restrictEdges_empty {V E : Type*} (Γ : SignedBidirectedGraph V E) :
     (Γ.restrictEdges (∅ : Set E)).IsSignedPseudoForest :=
   fun K ↦ Or.inl (empty_induceComponent_isSignedTree Γ K)
 
 /-- On an empty edge subset, every vertex is an isolated signed-tree component, so
-`tc(∅) = |V|` (`arXiv:2409.15227v1`, lines 788 and 846). -/
+`tc(∅) = |V|` (`arXiv:2409.15227v2`, lines 788 and 846). -/
 theorem treeCompCount_restrictEdges_empty {V E : Type*} [Fintype V]
     (Γ : SignedBidirectedGraph V E) :
     (Γ.restrictEdges (∅ : Set E)).treeCompCount = Fintype.card V := by
@@ -182,7 +182,7 @@ theorem halfedgeTreeCompCount_restrictEdges_empty {V E : Type*}
 
 /-- Switching vertices `S : Set V` multiplies the incidence matrix on the left by the signed
 diagonal involution `diagSignUnit S`, preserves balance, and preserves the bias matroid
-(`arXiv:2409.15227v1`, lines 793–803). -/
+(`arXiv:2409.15227v2`, lines 793–803). -/
 theorem signedGraph_switchVertices_summary {V E : Type*} [Fintype V] [DecidableEq V]
     (Γ : SignedBidirectedGraph V E) [IsLooplessLinks Γ]
     (S : Set V) (τ : E → Bool) :
@@ -194,7 +194,7 @@ theorem signedGraph_switchVertices_summary {V E : Type*} [Fintype V] [DecidableE
   ⟨Γ.incidenceMatrix_switchVertices S τ, Γ.isBalanced_switchVertices S,
     Γ.biasMatroid_switchVertices S τ⟩
 
-/-- **Full-Rank Criterion** (`arXiv:2409.15227v1`, line 795): the incidence matrix of a connected
+/-- **Full-Rank Criterion** (`arXiv:2409.15227v2`, line 795): the incidence matrix of a connected
 loopless-links signed graph has full row rank `|V|` if and only if the graph is not balanced. -/
 theorem signedGraph_fullRank_iff_not_isBalanced {V E : Type*} [Fintype V] [DecidableEq V]
     [Fintype E] (Γ : SignedBidirectedGraph V E) [IsLooplessLinks Γ]
@@ -209,7 +209,7 @@ end SubgraphsAndSwitching
 section SignedGraphicMatroidProp
 
 /-- Vertices lying outside `Γ.figureVertexSet C` are completely isolated in `Γ.restrictEdges C`
-(`arXiv:2409.15227v1`, line 809). -/
+(`arXiv:2409.15227v2`, line 809). -/
 theorem not_isIncident_restrictEdges_of_notMem_figureVertexSet {V E : Type*}
     (Γ : SignedBidirectedGraph V E) (C : Set E) {v : V} (hv : v ∉ Γ.figureVertexSet C)
     (e : C) : ¬ ((Γ.restrictEdges C).edge e).IsIncident v := fun hinc ↦
@@ -228,7 +228,7 @@ theorem signedMatroid_isCircuit_iff_balancedCircle_or_handcuff {V E : Type*} [De
     And.left⟩
 
 /-- **Signed Graphic Matroid Dictionary** (Proposition `\label{thm:signedindependence}`,
-Zaslavsky; `arXiv:2409.15227v1`, lines 804–812):
+Zaslavsky; `arXiv:2409.15227v2`, lines 804–812):
 1. `F` is independent in `M(Γ)` iff `Γ.restrictEdges F` is a signed pseudo-forest;
 2. `T` is a basis in `M(Γ)` iff `Γ.restrictEdges T` is an inclusion-maximal signed pseudo-forest;
 3. `C` is a circuit in `M(Γ)` iff `C` is a signed circuit (balanced circle or handcuff, with
@@ -247,7 +247,7 @@ theorem signedIndependence_prop {V E : Type*} [DecidableEq V]
     signedMatroid_isCircuit_iff_balancedCircle_or_handcuff Γ,
     Γ.signedMatroid_dep_iff_exists_isSignedCircuit⟩
 
-/-- Spanning-set and coloop characterizations for `Γ.signedMatroid` (`arXiv:2409.15227v1`, lines
+/-- Spanning-set and coloop characterizations for `Γ.signedMatroid` (`arXiv:2409.15227v2`, lines
 815–820). -/
 theorem signedMatroid_spanning_and_coloop {V E : Type*} [Finite V] [DecidableEq V]
     (Γ : SignedBidirectedGraph V E) [IsLooplessLinks Γ] :
@@ -264,7 +264,7 @@ end SignedGraphicMatroidProp
 section SignedAcyclotopeEhrhart
 
 /-- The **signed acyclotope** $\mathcal{Z}(\mathbf{A}_\Sigma) \subseteq \mathbb{R}^V$
-generated by the columns of `Γ.incidenceMatrix τ` (`arXiv:2409.15227v1`, lines 400–401 and
+generated by the columns of `Γ.incidenceMatrix τ` (`arXiv:2409.15227v2`, lines 400–401 and
 824–830). -/
 def signedAcyclotope {V E : Type*} [DecidableEq V] [Fintype E]
     (Γ : SignedBidirectedGraph V E) (τ : E → Bool) : Set (V → ℝ) :=
@@ -353,7 +353,7 @@ theorem signedAcyclotope_image_affineEquiv_orient {V E : Type*} [Fintype V] [Dec
       dsimp only [δ]
       by_cases hτ : τ' e = τ e <;> simp [hτ]; ring
 
-/-- Biorientation independence of `ehrCount (signedAcyclotope Γ τ) t` (`arXiv:2409.15227v1`,
+/-- Biorientation independence of `ehrCount (signedAcyclotope Γ τ) t` (`arXiv:2409.15227v2`,
 lines 391–393 and 826–830). -/
 theorem ehrCount_signedAcyclotope_eq_of_orient {V E : Type*} [Finite V] [DecidableEq V] [Fintype E]
     (Γ : SignedBidirectedGraph V E) (τ τ' : E → Bool) (t : ℕ) :
@@ -464,7 +464,7 @@ private lemma submatrixMinorGcd_incidenceMatrix_eq_pseudoForest {V E : Type*} [F
     exact hEq.symm
   rw [hsub, Matrix.minorGcd_submatrix_equiv]
 
-/-- **Lemma 4.3** (`\label{lem:relvolpi}`, `arXiv:2409.15227v1`, lines 850–859): if the columns
+/-- **Lemma 4.3** (`\label{lem:relvolpi}`, `arXiv:2409.15227v2`, lines 850–859): if the columns
 of `Γ.incidenceMatrix τ` indexed by `F : Finset E` are linearly independent over `ℝ`, then `F`
 induces a signed pseudo-forest, the relative volume / minor gcd equals `2 ^ (pc(F) + lc(F))`,
 and `|F| = |V| - tc(F)`. -/
@@ -485,7 +485,7 @@ theorem signedPseudoForest_relVol_and_card {V E : Type*} [Fintype V] [DecidableE
   rw [← submatrixMinorGcd_incidenceMatrix_eq_pseudoForest Γ τ eV eE F] at hmg
   exact ⟨hPF, hmg, Γ.card_eq_sub_treeCompCount F hPF⟩
 
-/-- The Ehrhart polynomial of the signed acyclotope of `Γ` (`arXiv:2409.15227v1`, line 837),
+/-- The Ehrhart polynomial of the signed acyclotope of `Γ` (`arXiv:2409.15227v2`, line 837),
 independent of biorientation `τ`. -/
 noncomputable def signedAcyclotopeEhrPoly {V E : Type*} [Fintype V] [Fintype E]
     (Γ : SignedBidirectedGraph V E) : ℝ[X] :=
@@ -505,7 +505,7 @@ theorem signedAcyclotopeEhrPoly_def {V E : Type*} [Fintype V] [Fintype E]
   unfold signedAcyclotopeEhrPoly; rfl
 
 /-- **Ehrhart Polynomial of the Signed Acyclotope** (Theorem `\label{thm:signedehrhart}`,
-`arXiv:2409.15227v1`, lines 834–841): for every biorientation `τ` and dilation `t : ℕ`,
+`arXiv:2409.15227v2`, lines 834–841): for every biorientation `τ` and dilation `t : ℕ`,
 $\mathrm{ehr}_{\mathcal{Z}(\mathbf{A}_\Gamma)}(t) = \sum_{F \text{ pseudo-forest}}
 2^{\mathrm{pc}(F) + \mathrm{lc}(F)}\, t^{|V| - \mathrm{tc}(F)}$. -/
 theorem ehrCount_signedAcyclotope {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E]

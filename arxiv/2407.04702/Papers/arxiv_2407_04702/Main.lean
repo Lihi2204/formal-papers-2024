@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhengyang Tang, Shuqiang Zhu, "On the
    Nonexistence of Centered Co-Circular Central Configurations With Three Unequal masses",
-   arXiv:2407.04702 (v1), https://arxiv.org/abs/2407.04702v1. Original paper copyright (c) 2024
+   arXiv:2407.04702 (v2), https://arxiv.org/abs/2407.04702v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 # Main Nonexistence Theorem for Three Special Masses (`thm:threeunequal`)
 
 Formalization of Theorem `\label{thm:threeunequal}` (L270–273 and L509–560) of
-`arXiv:2407.04702v1` (*On the Nonexistence of Centered Co-Circular Central Configurations With
+`arXiv:2407.04702v2` (*On the Nonexistence of Centered Co-Circular Central Configurations With
 Three Unequal masses*, Zhengyang Tang & Shuqiang Zhu), together with planar ordered-circle and
 unordered distinct-special-mass liftings, Newtonian specializations (`α = 1`), and concrete
 non-vacuity and sharpness witnesses on $n = 4$ and $n = 5$ systems.
@@ -46,7 +46,7 @@ non-vacuity and sharpness witnesses on $n = 4$ and $n = 5$ systems.
 
 ## Source correspondence
 
-From `n+3_20241009.tex` (`arXiv:2407.04702v1`):
+From `n+3_20241009.tex` (`arXiv:2407.04702v2`):
 - Section `\label{sec:main}` (L270–285, L506–560): `\label{thm:threeunequal}` and
   `\label{fig:symmetric}`.
 

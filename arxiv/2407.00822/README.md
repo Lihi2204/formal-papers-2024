@@ -1,10 +1,12 @@
-# ROM inversion of monostatic data lifted to full MIMO (`arXiv:2407.00822v1`)
+# ROM inversion of monostatic data lifted to full MIMO (`arXiv:2407.00822v3`)
 
-Formalization in Lean 4 of V. Druskin, S. Moskow, and M. Zaslavsky, *ROM inversion of monostatic data lifted to full MIMO*, `arXiv:2407.00822v1` (`math.NA`, June 30, 2024), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of V. Druskin, S. Moskow, and M. Zaslavsky, *ROM inversion of monostatic data lifted to full MIMO*, `arXiv:2407.00822v3` (`math.NA`, June 30, 2024), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Mathematical Scope
 
-This formalization covers the forward scattering model, reduced-order model (ROM) data completion, Lippmann–Schwinger–Lanczos (LSL) inversion steps, and iterative lifting loop developed in Sections 1–6 and Algorithm 1 of `arXiv:2407.00822v1`:
+This formalization covers the forward scattering model, reduced-order model (ROM) data completion, Lippmann–Schwinger–Lanczos (LSL) inversion steps, and iterative lifting loop developed in Sections 1–6 and Algorithm 1 of `arXiv:2407.00822v3`:
 
 - **Acoustic wave model & time-domain Lippmann–Schwinger equation (Sections 1–2)**: Spectral propagators $\cos(\sqrt{A}t)$ and $\int_0^t \cos(\sqrt{A}s)\,ds$ for the homogeneous Neumann Schrödinger operator $A = -\Delta_N + q$ ($q \ge 0$) on $L^2(\Omega)$, symmetry/reciprocity of the MIMO transfer function $F^{ij}(t) = \langle g_i, \cos(\sqrt{A}t)g_j\rangle$, monostatic (SISO) diagonal restriction $F^{ii}(t)$, and the time-domain Lippmann–Schwinger convolution identity.
 - **Step 1 — SISO LSL algorithm (Section 3)**: SISO mass matrices $M^{(j)}_{kl} = \frac{1}{2}(F^{jj}((k-l)\tau) + F^{jj}((k+l)\tau))$ from $2n - 1$ monostatic samples, canonical upper-triangular Cholesky factorization $M = U^\top U$ and uniqueness, sequential causal orthogonalization $\vec{v}^{(j)} = \vec{u}^{(j)}(U^{(j)})^{-1}$, data-generated internal snapshots $\vec{\mathbf{u}}^{(j)} = \vec{u}^{(j),0}(U^{(j),0})^{-1}U^{(j)}$, piecewise-linear time interpolation, Born reduction, quadratic-in-time residual defect bounds, and Tikhonov-regularized Galerkin inversion.
@@ -29,7 +31,7 @@ Section 7 presents finite-difference and quadrature numerical experiments on 2D 
 - **Title**: *ROM inversion of monostatic data lifted to full MIMO*
 - **Author(s)**: V. Druskin, S. Moskow, M. Zaslavsky
 - **Copyright**: Copyright © 2024 V. Druskin, S. Moskow, M. Zaslavsky (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2407.00822 (`arXiv:2407.00822v1`); arXiv math.NA (2024)
+- **Source**: https://arxiv.org/abs/2407.00822 (`arXiv:2407.00822v3`); arXiv math.NA (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

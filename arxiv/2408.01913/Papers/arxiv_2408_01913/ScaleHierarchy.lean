@@ -30,10 +30,10 @@ hierarchy from a single-step extension.
 
 ## Source correspondence
 
-Corresponds to `ShiWen-manuscript.tex` (`arXiv:2408.01913v1`), Section 4 (Statement `\ref{state}`,
+Corresponds to `ShiWen-manuscript.tex` (`arXiv:2408.01913v2`), Section 4 (Statement `\ref{state}`,
 `(\mathbf{a})_s`–`(\mathbf{f})_s`, and `s`-goodness, lines 634–785) of Yunfeng Shi and Li Wen,
 *Green's function estimates for quasi-periodic operators on `ℤ^d` with power-law long-range
-hopping* (`arXiv:2408.01913v1`).
+hopping* (`arXiv:2408.01913v2`).
 
 ## Formalization notes
 

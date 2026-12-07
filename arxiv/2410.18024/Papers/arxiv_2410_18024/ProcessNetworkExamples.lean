@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adittya Chaudhuri, Ralf Köhl, Olaf
    Wolkenhauer, "A mathematical framework to study organising principles in graphical
-   representations of biochemical processes", arXiv:2410.18024 (v1),
-   https://arxiv.org/abs/2410.18024v1. Original paper copyright (c) 2026 the author(s), licensed
+   representations of biochemical processes", arXiv:2410.18024 (v2),
+   https://arxiv.org/abs/2410.18024v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,7 +18,7 @@ public import Papers.arxiv_2410_18024.ProcessNetwork
 # Biochemical Process Network Examples and Petri Nets with Links
 
 This module formalizes the concrete biochemical process network examples from Section 3 and
-Subsection 4.1 of Chaudhuri, Köhl, and Wolkenhauer (`arXiv:2410.18024v1`), together with the
+Subsection 4.1 of Chaudhuri, Köhl, and Wolkenhauer (`arXiv:2410.18024v2`), together with the
 relation between `3`-legged process networks and Petri nets with links (Remark 4.6).
 
 ## Main declarations
@@ -61,7 +61,7 @@ relation between `3`-legged process networks and Petri nets with links (Remark 4
 
 ## Formalization Notes
 
-Remark 4.6 (`main.tex:1391`, `arXiv:2410.18024v1`) requires the global source maps
+Remark 4.6 (`main.tex:1391`, `arXiv:2410.18024v2`) requires the global source maps
 `P(src_I)`, `P(src_L)`, `P(src_O)` to be injective (with a minor domain typo `Input arc` for
 `Output arc` on `src_O`). Global injectivity fails whenever two distinct process species share an
 entity on the same leg (disproved on `fig9ProcessNetwork` in

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Siva Athreya, Frank den Hollander, Adrian
-   Röllin, "The Moran model with random resampling rates", arXiv:2402.01333 (v1),
+   Röllin, "The Moran model with random resampling rates", arXiv:2402.01333 (v2),
    https://arxiv.org/abs/2402.01333, DOI: https://doi.org/10.1214/25-aap2159. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,7 +23,7 @@ import TauCeti.Analysis.Calculus.Taylor.Basic
 # Drift-Aligned Martingale, Generator Taylor Approximation, and Dynkin Convergence
 
 This module formalizes the generator and martingale part of Section 3.5 of
-*The Moran model with random resampling rates* (`arXiv:2402.01333v1`) under standard Lean axioms:
+*The Moran model with random resampling rates* (`arXiv:2402.01333v2`) under standard Lean axioms:
 
 1. **Lemma 3.2 and initial-law sharpness**: Ethier–Kurtz generator-to-fidi convergence on
    `unitInterval` (`lemma_3_2_fidi_convergence` and `lemma_3_2_fidi_convergence_L1`, supplying the
@@ -63,7 +63,7 @@ This module formalizes the generator and martingale part of Section 3.5 of
 
 ## Formalization notes
 
-In `arXiv:2402.01333v1`, Lemma 3.2 (Section 3.5, lines 992–1009, citing Ethier–Kurtz Chapter 4,
+In `arXiv:2402.01333v2`, Lemma 3.2 (Section 3.5, lines 992–1009, citing Ethier–Kurtz Chapter 4,
 Corollary 8.4) omits weak convergence of the initial distributions `η_N(Y_N(0))` to `X(0)`.
 `exists_counterexample_lemma_3_2_missing_init` gives a genuine-carrier Moran counterexample
 (`D = 1`, all-type-`0` Moran configurations vs. `δ_1`-started Fisher–Wright diffusion) satisfying

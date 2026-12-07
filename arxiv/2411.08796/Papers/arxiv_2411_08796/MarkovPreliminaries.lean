@@ -29,11 +29,10 @@ Fabián Crocce and Ernesto Mordecki, *"Optimal stopping for Markov processes wit
 * `Papers.«arxiv-2411.08796».MarkovPreliminaries.Generator`: α-killed process `killedProcess`,
   extended domains `InExtendedDomain` (`𝒟`) and `InKilledExtendedDomain` (`𝒟_α`), inclusion
   `inKilledExtendedDomain_of_inExtendedDomain` (`𝒟 ⊆ 𝒟_α` with `A_α f = Af - α f`), and
-  resolvent–generator inversion `eq_integral_neg_killedGenerator_greenMeasure`
-  (`\eqref{eq:invExtended}`).
+  resolvent–generator inversion `eq_integral_neg_killedGenerator_greenMeasure` (`Eq. (7)`).
 * `Papers.«arxiv-2411.08796».MarkovPreliminaries.Dynkin`: strong Markov Green-measure splitting
   `lintegral_greenMeasure_eq_preTau_add_postTau`, Dynkin's formula for α-resolvents
-  `dynkin_formula_resolvent` (`\eqref{eq:dynFormMarkov}`), and `HasNoNegativeJumps` with closed,
+  `dynkin_formula_resolvent` (`Eq. (8)`), and `HasNoNegativeJumps` with closed,
   open, and singleton pathwise hitting identities.
 
 ## Source correspondence

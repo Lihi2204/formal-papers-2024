@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Siva Prasad Chakri Dhanakoti, "Stability of
-   Cantilever-like Structures with Applications to Soft Robot Arms", arXiv:2407.07601 (v1),
+   Cantilever-like Structures with Applications to Soft Robot Arms", arXiv:2407.07601 (v3),
    https://arxiv.org/abs/2407.07601, DOI: https://doi.org/10.1098/rspa.2024.0561. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -26,7 +26,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 Structural symmetries, dimensionless rescaling, symmetry-breaking obstructions, and closed-form
 equilibrium witnesses for the tip-loaded Kirchhoff cantilever system in S. P. C. Dhanakoti,
-*Stability of Cantilever-like Structures with Applications to Soft Robot Arms*, `arXiv:2407.07601v1`
+*Stability of Cantilever-like Structures with Applications to Soft Robot Arms*, `arXiv:2407.07601v3`
 (*Proc. R. Soc. A* **481**, 20240561, 2025).
 
 ## Main declarations
@@ -64,7 +64,7 @@ equilibrium witnesses for the tip-loaded Kirchhoff cantilever system in S. P. C.
 
 ## Source correspondence & notes
 
-Read against `Arxiv.tex` (`arXiv:2407.07601v1`), lines 299 and
+Read against `Arxiv.tex` (`arXiv:2407.07601v3`), lines 299 and
 557–702. In lines 607–608, the rescaled ODEs print `m_j` rather than
 `\tilde{m}_j` from `m_i = E I \hat{u}_1 \tilde{m}_i`, and line 615 prints `\tilde{m}_i(l)` at
 the free end `s̄ = φ = l \hat{u}_1`; `dimensionless_cantilever_odes_and_bcs` uses the exact

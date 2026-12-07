@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Felipe Taha Sant'Ana, Hui Liu, "Two-spinon
-   effects on the thermal Tonks-Girardeau gas", arXiv:2410.20929 (v1),
+   effects on the thermal Tonks-Girardeau gas", arXiv:2410.20929 (v4),
    https://arxiv.org/abs/2410.20929, DOI: https://doi.org/10.1088/1402-4896/ae24c1. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -34,18 +34,18 @@ import Mathlib.Tactic.Ring
 /-!
 # Tonks–Girardeau Wave Functions and Space-Time Form Factors
 
-Formalization of Section 4 (Eqs. 341–396) of Sant'Ana and Liu (`arXiv:2410.20929v1`):
+Formalization of Appendix A (`main.tex:604–705`) of Sant'Ana and Liu (`arXiv:2410.20929v4`):
 
-- Tonks–Girardeau $N$-body wave function $\varphi_N(x_1, \dots, x_N \mid \{\lambda\})$ (Eq. 346),
-  its Slater determinant factorization, bosonic exchange symmetry under spatial permutations,
-  and fermionic antisymmetry under rapidity permutations.
+- Tonks–Girardeau $N$-body wave function $\varphi_N(x_1, \dots, x_N \mid \{\lambda\})$
+  (`main.tex:642`), its Slater determinant factorization, bosonic exchange symmetry under spatial
+  permutations, and fermionic antisymmetry under rapidity permutations.
 - Abel-regularized spatial overlap integral `tgOverlapIntegralReg` bridging the $(N + 1)$-body
-  and $N$-body wave functions to $\mathcal{F}(x, 0)$ (Eqs. 341 and 351–361).
-- Combinatorial Cauchy-with-$\xi$ permutation-to-determinant identity (Eqs. 369–388) relating
+  and $N$-body wave functions to $\mathcal{F}(x, 0)$ (`main.tex:637, 646–656`).
+- Combinatorial Cauchy-with-$\xi$ permutation-to-determinant identity (`main.tex:663–685`) relating
   symmetrized $N \times (N + 1)$ rapidity sums to $(1 + \partial_\xi)\det_N(\mathcal{D})|_{\xi=0}$
   and the space-time form factor $\mathcal{F}(x, t)$, bilinear product
-  $\mathcal{F}(x, t)\mathcal{F}^*(0, 0)$ (Eqs. 395–396), and the exact $N = 1$ finite-$L$
-  correlator (Eqs. 231 and 395).
+  $\mathcal{F}(x, t)\mathcal{F}^*(0, 0)$ (`main.tex:691–693`), and the exact $N = 1$ finite-$L$
+  correlator (`main.tex:231, 691`).
 
 All declarations are proved using standard Lean axioms.
 -/
@@ -58,9 +58,9 @@ namespace Papers.arxiv_2410_20929
 
 open scoped BigOperators Matrix Nat
 
-/-! ### Tonks–Girardeau Eigenfunction and Bosonic Symmetry (Eq. 346) -/
+/-! ### Tonks–Girardeau Eigenfunction and Bosonic Symmetry (`main.tex:642`) -/
 
-/-- Tonks–Girardeau $N$-body wave function (Eq. 346):
+/-- Tonks–Girardeau $N$-body wave function (`main.tex:642`):
 $$
   \varphi_N(x_1, \dots, x_N \mid \{\lambda\})
   = \frac{1}{\sqrt{N!}} \prod_{j > \ell} \mathrm{sgn}(x_j - x_\ell)
@@ -323,10 +323,10 @@ theorem tgWavefunction_antisymm_lam {N : ℕ} (lam x : Fin N → ℝ) (τ : Equi
   ring
 
 
-/-! ### Cauchy-with-$\xi$ Permutation-to-Determinant Identity (Eqs. 369–388) -/
+/-! ### Cauchy-with-$\xi$ Permutation-to-Determinant Identity (`main.tex:663–685`) -/
 
 /-- Rank-1 row-shifted $N \times N$ matrix $M_{j,\ell}(\xi) = A_{j,\ell} - \xi A_{N+1,\ell}$
-appearing in Eqs. (371) and (384). -/
+appearing in `main.tex:667, 680`. -/
 def rankOneRowShiftMatrix {N : ℕ} (A : Fin (N + 1) → Fin N → ℂ) (ξ : ℂ) :
     Matrix (Fin N) (Fin N) ℂ :=
   Matrix.of fun j l ↦ A j.castSucc l - ξ * A (Fin.last N) l
@@ -457,7 +457,7 @@ private lemma insertLastPermEquiv_apply {N : ℕ} (p : Fin (N + 1) × Equiv.Perm
     rw [Equiv.Perm.decomposeFin'_symm]
     rfl
 
-/-- Permutation-to-determinant identity (Eqs. 369–371): for any `N : ℕ` and
+/-- Permutation-to-determinant identity (`main.tex:664–668`): for any `N : ℕ` and
 `A : Fin (N + 1) → Fin N → ℂ`,
 $$
   \frac{1}{N!} \sum_{\sigma_1 \in \mathcal{P}_N} \sum_{\sigma_2 \in \mathcal{P}_{N+1}}
@@ -827,7 +827,7 @@ theorem sum_perm_prod_eq_add_deriv_det {N : ℕ} (A : Fin (N + 1) → Fin N → 
     ring
 
 /-- Cauchy-with-$\xi$ matrix $\mathcal{D}_{j,\ell}(\xi) = (\mu_j - \lambda_\ell)^{-1} -
-\xi (\mu_{N+1} - \lambda_\ell)^{-1}$ from Eq. (384). -/
+\xi (\mu_{N+1} - \lambda_\ell)^{-1}$ from `main.tex:680`. -/
 def cauchyShiftMatrix {N : ℕ} (mu : Fin (N + 1) → ℂ) (lam : Fin N → ℂ) (ξ : ℂ) :
     Matrix (Fin N) (Fin N) ℂ :=
   rankOneRowShiftMatrix (Matrix.of fun j l ↦ (mu j - lam l)⁻¹) ξ
@@ -847,7 +847,7 @@ theorem cauchyShiftMatrix_apply {N : ℕ} (mu : Fin (N + 1) → ℂ) (lam : Fin 
   dsimp only [cauchyShiftMatrix, rankOneRowShiftMatrix]
   simp
 
-/-- Space-time Tonks–Girardeau form factor $\mathcal{F}(x, t)$ in Eq. (380):
+/-- Space-time Tonks–Girardeau form factor $\mathcal{F}(x, t)$ in `main.tex:676`:
 $$
   \mathcal{F}(x, t) = (2i)^N e^{it(E_\Lambda - E_{\mathcal{M}} - \eta)}
     e^{ix(\Lambda - \mathcal{M})}
@@ -898,7 +898,7 @@ theorem tgSpaceTimeFormFactor_apply (x t eta : ℝ) {N : ℕ} (mu : Fin (N + 1) 
             (cauchyShiftMatrix (fun j ↦ (mu j : ℂ)) (fun l ↦ (lam l : ℂ)) ξ).det) 0) := by
   simp [tgSpaceTimeFormFactor]
 
-/-- Permutation-sum expansion of `tgSpaceTimeFormFactor` (Eqs. 359 and 380). -/
+/-- Permutation-sum expansion of `tgSpaceTimeFormFactor` (`main.tex:655, 676`). -/
 theorem tgSpaceTimeFormFactor_eq_sum_perm (x t eta : ℝ) {N : ℕ} (mu : Fin (N + 1) → ℝ)
     (lam : Fin N → ℝ) :
     tgSpaceTimeFormFactor x t eta mu lam =
@@ -917,17 +917,17 @@ theorem tgSpaceTimeFormFactor_eq_sum_perm (x t eta : ℝ) {N : ℕ} (mu : Fin (N
   ring
 
 
-/-! ### Spatial Overlap Integral and Exact $N = 1$ Correlator (Eqs. 341, 351–361, 395–396) -/
+/-! ### Spatial Overlap Integral and Exact $N = 1$ Correlator (`main.tex:637, 646–656, 691–693`) -/
 
 open Filter MeasureTheory
 open scoped Topology
 
 /-- Abel-regularized spatial overlap integral ($\varepsilon > 0$) bridging the $(N + 1)$-body
-and $N$-body Tonks–Girardeau wave functions (Eqs. 341 and 351).
-Note: Eq. (341) of `main.tex` misprints $\sqrt{N - 1}$ and $N - 1$ integration variables; the
+and $N$-body Tonks–Girardeau wave functions (`main.tex:637, 646`).
+Note: `main.tex:637` misprints $\sqrt{N - 1}$ and $N - 1$ integration variables; the
 normalized $(N + 1)$- and $N$-body wave functions carry $1/\sqrt{(N + 1)!}$ and $1/\sqrt{N!}$,
 so the overlap normalization $\sqrt{N + 1}$ produces the exact $1 / N!$ prefactor in
-Eq. (351). -/
+`main.tex:646`. -/
 def tgOverlapIntegralReg (ε x : ℝ) {N : ℕ} (mu : Fin (N + 1) → ℝ)
     (lam : Fin N → ℝ) : ℂ :=
   (Real.sqrt ((N + 1 : ℕ) : ℝ) : ℂ) *
@@ -981,7 +981,7 @@ theorem volume_hyperplane_not_pairwise_zero (N : ℕ) :
   exact Measure.addHaar_submodule MeasureTheory.volume (LinearMap.ker lin) hne
 
 /-- Off the coordinate-equality hyperplanes, the product of the $(N + 1)$-body and $N$-body sign
-kernels at `Fin.snoc y x` collapses to $\prod_{j=1}^N \mathrm{sgn}(x - y_j)$ (Eq. 351). -/
+kernels at `Fin.snoc y x` collapses to $\prod_{j=1}^N \mathrm{sgn}(x - y_j)$ (`main.tex:646`). -/
 theorem sign_snoc_mul_sign_ae (N : ℕ) (x : ℝ) :
     ∀ᵐ y : Fin N → ℝ,
       (∏ j : Fin (N + 1), ∏ l ∈ Finset.Iio j,
@@ -1121,7 +1121,7 @@ private lemma integral_exp_neg_abs_mul_sign_mul_exp {ε : ℝ} (hε : 0 < ε) (x
   rw [hsq]; ring
 
 /-- Explicit permutation-sum evaluation of `tgOverlapIntegralReg` for $\varepsilon > 0$
-(Eqs. 351–359). -/
+(`main.tex:646–656`). -/
 theorem tgOverlapIntegralReg_eq {ε : ℝ} (hε : 0 < ε) (x : ℝ) {N : ℕ}
     (mu : Fin (N + 1) → ℝ) (lam : Fin N → ℝ) :
     tgOverlapIntegralReg ε x mu lam =
@@ -1306,7 +1306,7 @@ theorem tgOverlapIntegralReg_eq {ε : ℝ} (hε : 0 < ε) (x : ℝ) {N : ℕ}
 
 /-- As the Abel regulator $\varepsilon \to 0^+$, the regularized overlap integral converges to the
 equal-time space-time form factor $\mathcal{F}(x, 0)$ whenever the rapidity sets $\{\mu\}$ and
-$\{\lambda\}$ are disjoint (Eqs. 359–361 and 380). -/
+$\{\lambda\}$ are disjoint (`main.tex:655–656, 676`). -/
 theorem tendsto_tgOverlapIntegralReg (x eta : ℝ) {N : ℕ} {mu : Fin (N + 1) → ℝ}
     {lam : Fin N → ℝ} (hdisj : ∀ j l, mu j ≠ lam l) :
     Tendsto (fun ε : ℝ ↦ tgOverlapIntegralReg ε x mu lam) (𝓝[>] 0)
@@ -1346,7 +1346,7 @@ theorem tendsto_tgOverlapIntegralReg (x eta : ℝ) {N : ℕ} {mu : Fin (N + 1) �
   rw [← hG0]
   exact (hG_cont.mono_left nhdsWithin_le_nhds).congr' hev.symm
 
-/-- Bilinear form-factor product $\mathcal{F}(x, t)\mathcal{F}^*(0, 0)$ (Eqs. 395–396). -/
+/-- Bilinear form-factor product $\mathcal{F}(x, t)\mathcal{F}^*(0, 0)$ (`main.tex:691–693`). -/
 theorem tgSpaceTimeFormFactor_mul_star_zero (x t eta : ℝ) {N : ℕ}
     (mu : Fin (N + 1) → ℝ) (lam : Fin N → ℝ) :
     tgSpaceTimeFormFactor x t eta mu lam *
@@ -1394,7 +1394,7 @@ theorem tgSpaceTimeFormFactor_mul_star_zero (x t eta : ℝ) {N : ℕ}
     _ = _ := by rw [h4, hD]
 
 /-- Exact finite-$L$ Tonks–Girardeau field correlator for $N = 1$ particle in the rapidity
-eigenstate $\{\lambda_0\}$ (Eqs. 231 and 395). -/
+eigenstate $\{\lambda_0\}$ (`main.tex:230, 691`). -/
 def tgExactOneParticleCorrelator (L eta x t lam₀ : ℝ) : ℂ :=
   Complex.exp (Complex.I * (((eta - lam₀ ^ 2) * t + lam₀ * x : ℝ) : ℂ)) / (L : ℂ)
 
@@ -1412,7 +1412,7 @@ theorem tgExactOneParticleCorrelator_apply (L eta x t lam₀ : ℝ) :
   simp [tgExactOneParticleCorrelator]
 
 /-- Spectral-sum representation of `tgExactOneParticleCorrelator` and its equal-space equal-time
-normalization $1 / L$ (Eqs. 231 and 395). -/
+normalization $1 / L$ (`main.tex:230, 691`). -/
 theorem tgExactOneParticleCorrelator_eq_spectral (L eta x t lam₀ : ℝ) :
     (L : ℂ)⁻¹ *
         (Complex.exp (Complex.I * (((eta - lam₀ ^ 2) * t + lam₀ * x : ℝ) : ℂ)) *

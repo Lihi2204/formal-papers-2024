@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gary Shiu, Flavio Tonioni, Hung V. Tran,
-   "Analytic bounds on late-time axion-scalar cosmologies", arXiv:2406.17030 (v1),
+   "Analytic bounds on late-time axion-scalar cosmologies", arXiv:2406.17030 (v2),
    https://arxiv.org/abs/2406.17030. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -58,7 +58,7 @@ Formalizes Appendix A.1 (`main.tex:755-805`) and reusable ODE / integral asympto
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2406.17030v1`):
+* `main.tex` (`arXiv:2406.17030v2`):
   - Appendix A.1 (`General preliminary results`, lines 755–805).
   - Also encapsulates standard integrating-factor and Barbalat steps used in Appendix A.2
     (`main.tex:853-1120`).

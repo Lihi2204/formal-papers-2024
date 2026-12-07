@@ -1,9 +1,11 @@
-# Formalization of *Deformation localisation in stretched liquid crystal elastomers* (`arXiv:2406.05476v1`)
+# Formalization of *Deformation localisation in stretched liquid crystal elastomers* (`arXiv:2406.05476v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the analytical models, instability criteria, equilibrium branches,
 rank-one compatibility, and stripe-width scaling results from Rabin Poudel, Yasemin Şengül, and
 L. Angela Mihai, *Deformation localisation in stretched liquid crystal elastomers*
-(`arXiv:2406.05476v1`, Mechanics of Soft Materials 2024), proved under standard Lean axioms.
+(`arXiv:2406.05476v2`, Mechanics of Soft Materials 2024), proved under standard Lean axioms.
 
 ## Scope
 
@@ -70,12 +72,12 @@ L. Angela Mihai, *Deformation localisation in stretched liquid crystal elastomer
 
 The notes below record compiled mathematical discrepancies identified during the formalization of
 Rabin Poudel, Yasemin Şengül, and L. Angela Mihai, *Deformation localisation in stretched liquid
-crystal elastomers*, `arXiv:2406.05476v1` (`LCE-localisation-2024.tex`),
+crystal elastomers*, `arXiv:2406.05476v2` (`LCE-localisation-2024.tex`),
 verified under standard Lean axioms.
 
 ### 1. Typographical upper bound in the necking stretch interval for $\eta = 3$
 
-- **Source location**: `LCE-localisation-2024.tex` (`arXiv:2406.05476v1`),
+- **Source location**: `LCE-localisation-2024.tex` (`arXiv:2406.05476v2`),
   Section 2, line 165.
 - **Compiled statement**: For $\eta = \mu^{(1)} / \mu^{(2)} = 3$, the text states that $w''(\lambda)$
   changes sign from positive to negative at $\lambda_{*} \approx 1.28$ and from negative to positive
@@ -97,7 +99,7 @@ verified under standard Lean axioms.
 
 ### 2. Angular stationarity residual for the closed-form striped branch $(\pm\varepsilon_{0}, \pm\theta_{0})$
 
-- **Source location**: `LCE-localisation-2024.tex` (`arXiv:2406.05476v1`),
+- **Source location**: `LCE-localisation-2024.tex` (`arXiv:2406.05476v2`),
   Section 3, equations (19b) and (32)–(33) (lines 273–277, 322–326).
 - **Compiled statement**: For $a > 1$, $\eta = \mu^{(1)} / \mu^{(2)} \ge 0$, and $\lambda$ in the
   instability interval
@@ -139,7 +141,7 @@ verified under standard Lean axioms.
 - **Title**: *Deformation localisation in stretched liquid crystal elastomers*
 - **Author(s)**: Rabin Poudel, Yasemin Şengül, L. Angela Mihai
 - **Copyright**: Copyright © 2024 Rabin Poudel, Yasemin Şengül, L. Angela Mihai (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2406.05476 (`arXiv:2406.05476v1`); DOI: https://doi.org/10.1007/s42558-024-00063-2; Mechanics of Soft Materials 2024
+- **Source**: https://arxiv.org/abs/2406.05476 (`arXiv:2406.05476v2`); DOI: https://doi.org/10.1007/s42558-024-00063-2; Mechanics of Soft Materials 2024
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

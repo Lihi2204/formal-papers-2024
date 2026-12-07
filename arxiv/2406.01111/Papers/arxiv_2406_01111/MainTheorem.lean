@@ -20,10 +20,12 @@ public import PaperLib.NumberTheory.DiophantineApproximation.BakerWustholz
 This module completes the formalization of Tobias Hilgart, *"On split families of Thue equations
 with linear recurrence sequences as factors"* (`arXiv:2406.01111v1`):
 
-1. **Baker–Wüstholz lower bound & polynomial bound (`log_abs_y_poly_upper`, `main.tex:789`)**:
-   applying `Real.bakerWustholz_linearForm_log` to the $d$-term linear form $I_n \Lambda$ in the
-   splitting field of $f_n(X, 1)$ to obtain $\log|y| \le C n^{2d}$ for all sufficiently large $n$
-   and $|y| \ge 2$.
+1. **Theorem 10 (`baker_wustholz_thm`, `main.tex:718–729`) & Baker–Wüstholz polynomial bound
+   (`log_abs_y_poly_upper`, `main.tex:789`)**:
+   stating the Baker–Wüstholz lower bound (`baker_wustholz_thm`, proved via
+   `Real.bakerWustholz_linearForm_log`) and applying it to the $d$-term linear form $I_n \Lambda$
+   in the splitting field of $f_n(X, 1)$ to obtain $\log|y| \le C n^{2d}$ for all sufficiently large
+   $n$ and $|y| \ge 2$.
 2. **Unconditional fixed-index finiteness (`finite_thueSplitEval_solutions`)**:
    finiteness of solutions $(x, y) \in \mathbb{Z}^2$ for every fixed $n \in \mathbb{N}$ via
    factorization of $f_n(X, 1)$ over $\mathbb{Q}$, Siegel's identity, and
@@ -36,7 +38,7 @@ with linear recurrence sequences as factors"* (`arXiv:2406.01111v1`):
    `exampleSplitRecurrenceFamily`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Module NumberField NumberField.InfinitePlace NumberField.Units
 open Polynomial TauCeti TauCeti.GlobalNumberFields TauCeti.NumberField TauCeti.NumberField.Units

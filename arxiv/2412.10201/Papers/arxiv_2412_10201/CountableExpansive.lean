@@ -10,49 +10,49 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2412_10201.CantorBendixsonDegree
 public import Papers.arxiv_2412_10201.NonstandardExpansivity
 
+import Papers.arxiv_2412_10201.CantorBendixsonDegree
 import Papers.arxiv_2412_10201.UtzSchwartzman
 
 /-!
 # Doubly Asymptotic Points on Countable Compact Metric Spaces
 
-This module formalizes Section 5 (Theorem `\ref{thmCountable}`) and the countable-space corollary
+This module formalizes Section 5 (Theorem 5.1) and the countable-space corollary
 from Section 1 of Alfonso Artigue, Luis Ferrari, and Jorge Groisman, *Nonstandard analysis of
-asymptotic points of expansive systems* (`arXiv:2412.10201`, CC0 1.0):
+asymptotic points of expansive systems* (`arXiv:2412.10201v1`, CC0 1.0):
 
 1. **Nonperiodic points in `Xᵈ[β] \ Xᵈ[β + 1]`**:
    applying Utz's theorem (`exists_asymptotic_pts`) to `restrictIteratedDerivedSet f β` produces a
    nonperiodic point `x ∈ Xᵈ[β] \ Xᵈ[β + 1]`.
-2. **Accumulation into `Xᵈ[β + 1]` and doubly asymptotic pairs (`Theorem \ref{thmCountable}`)**:
+2. **Accumulation into `Xᵈ[β + 1]` and doubly asymptotic pairs (Theorem 5.1)**:
    every two-sided expansive homeomorphism on an infinite countable compact metric space admits
    distinct doubly asymptotic points (`hasDoublyAsymptoticPts_of_countable`) and therefore cannot
    be nonstandard expansive (`not_isNonstandardExpansive_of_countable`).
 
 ## Main declarations
 
-- `Papers.«arxiv-2412.10201».hasDoublyAsymptoticPts_of_countable`:
+- `Papers.arxiv_2412_10201.hasDoublyAsymptoticPts_of_countable`:
   existence of distinct doubly asymptotic points for any two-sided expansive homeomorphism on an
-  infinite countable compact metric space (`\ref{thmCountable}`).
-- `Papers.«arxiv-2412.10201».not_isNonstandardExpansive_of_countable`:
+  infinite countable compact metric space (Theorem 5.1).
+- `Papers.arxiv_2412_10201.not_isNonstandardExpansive_of_countable`:
   no homeomorphism on an infinite countable compact metric space is nonstandard expansive.
 
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2412.10201v1`):
-- §5 Theorem `\ref{thmCountable}` (lines 769–788) and §1 (line 215):
+- §5 Theorem 5.1 (lines 769–788) and §1 (line 215):
   `hasDoublyAsymptoticPts_of_countable`, `not_isNonstandardExpansive_of_countable`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2412_10201
 
 open Filter Set CantorBendixson Dynamics Hyperreal Metric
 open scoped CantorBendixson Topology
 
-/-! ### Main theorem on countable compact spaces (`Theorem \ref{thmCountable}`) -/
+/-! ### Main theorem on countable compact spaces (Theorem 5.1) -/
 
 section CountableTheorem
 
@@ -200,7 +200,7 @@ private lemma starZPow_stdPart_mem_succ {X : Type*} [MetricSpace X]
       exact mem_image_of_mem (f ^ fm i₂) hxβ
     exact ⟨(f ^ fm i₂) x, ⟨hr_sub hi₂_ball, hmem2⟩, fun heq2 ↦ hx_diff (heq1.trans heq2.symm)⟩
 
-/-- **Countable-space theorem (`\ref{thmCountable}`)**: every two-sided expansive homeomorphism on
+/-- **Countable-space theorem (Theorem 5.1)**: every two-sided expansive homeomorphism on
 an infinite countable compact metric space admits distinct doubly asymptotic points. -/
 theorem hasDoublyAsymptoticPts_of_countable
     {X : Type*} [MetricSpace X] [CompactSpace X] [Countable X] [Infinite X]

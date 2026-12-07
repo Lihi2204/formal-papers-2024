@@ -1,11 +1,11 @@
 module
 
-public import Mathlib.Order.Partition.Finpartition
 public import Papers.arxiv_2412_12413.ParsevalSymmetries
 
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Data.List.Sort
+import Mathlib.Order.Partition.Finpartition
 import Mathlib.Tactic.Positivity
 
 /- Source paper attribution (adapted work):
@@ -51,9 +51,8 @@ and continued in `Papers/arxiv_2412_12413/ParsevalCounting.lean` and
 
 - Source TeX (`arXiv:2412.12413v1`),
   `Suboptimality-projective-measurements-restricted-low-rank-subspaces.tex`:
-  - Appendix A.4 (`\label{secappendix:combinatorial}`, Definitions `\ref{def:frequency}` and
-    `\ref{def:domination}`, Lemma `\ref{lem:disjoint_union_frequencies}`,
-    Eqs. `\eqref{eqn:def_W_Delta}` and `\eqref{eqn:def_W_d_Delta}`): `Frequency`, `multFrequency`,
+  - Appendix A.4 (lines 2536–2700, Definitions 10 and 11 at lines 2551 and 2583, Lemma 15 at
+    line 2565, Eqs. (161)–(162) at line 2695): `Frequency`, `multFrequency`,
     `doubleOrbitFrequency`, `doubleOrbitFrequency_eq_iff`, `card_doubleOrbit_le_pow`,
     `DominatesFrequency`, `multSetOfDoubleOrbit`, `biUnion_multSetOfDoubleOrbit`,
     `diagCycleWeight`, `higherCycleWeight`.
@@ -63,7 +62,7 @@ and continued in `Papers/arxiv_2412_12413/ParsevalCounting.lean` and
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -207,7 +206,7 @@ instance (k : ℕ) : Fintype (Frequency k) :=
     fun _ _ h ↦ Frequency.ext (funext fun i ↦ congrArg Fin.val (congrFun h i))
 
 /-- Default frequency tuple $(k, 0, \dots, 0)$ used outside the $\sum \kappa_i = k$ locus. -/
-def defaultFrequency (k : ℕ) : Frequency k where
+@[expose] def defaultFrequency (k : ℕ) : Frequency k where
   val := fun i : Fin k ↦ if i.1 = 0 then k else 0
   antitone := fun i j hij ↦ by
     dsimp only
@@ -220,7 +219,7 @@ def defaultFrequency (k : ℕ) : Frequency k where
 
 /-- Nonincreasing list of strictly positive entries of
 $\kappa : \mathrm{Fin}\, m \to \mathbb{N}$. -/
-def sortedPosList {m : ℕ} (κ : Fin m → ℕ) : List ℕ :=
+@[expose] def sortedPosList {m : ℕ} (κ : Fin m → ℕ) : List ℕ :=
   ((Finset.univ.val.map κ).filter (0 < ·)).sort (· ≥ ·)
 
 private lemma sortedPosList_eq_sort_filter {m : ℕ} (κ : Fin m → ℕ) :
@@ -300,7 +299,7 @@ theorem multFrequency_sum_eq {m k : ℕ} (κ : Fin m → ℕ) (hsum : ∑ i : Fi
 
 /-- Canonical sorted nonincreasing frequency tuple $f(\kappa) \in \mathfrak{F}(k)$ associated to a
 multiplicity vector $\kappa : \mathrm{Fin}\, m \to \mathbb{N}$. -/
-def multFrequency {m k : ℕ} (κ : Fin m → ℕ) : Frequency k :=
+@[expose] def multFrequency {m k : ℕ} (κ : Fin m → ℕ) : Frequency k :=
   if hsum : ∑ i : Fin m, κ i = k then
     { val := fun j : Fin k ↦ (sortedPosList κ).getD j.1 0
       antitone := fun _ _ hij ↦ sortedPosList_antitone κ hij
@@ -526,7 +525,7 @@ theorem doubleOrbitFrequency_sound {T k : ℕ} (γ₁ γ₂ : PermOrbit T k)
 
 /-- Canonical frequency $f(\Delta) \in \mathfrak{F}(k)$ associated to a double orbit
 $\Delta \in G(k)$. -/
-def doubleOrbitFrequency {T k : ℕ} (Δ : DoubleOrbit T k) : Frequency k :=
+@[expose] def doubleOrbitFrequency {T k : ℕ} (Δ : DoubleOrbit T k) : Frequency k :=
   Quotient.liftOn' Δ
     (fun γ : PermOrbit T k ↦ Quotient.liftOn' γ (fun ℓ ↦ @multFrequency T k (expIndexMult ℓ))
       fun _ _ ⟨g, hg⟩ ↦ by
@@ -661,7 +660,7 @@ theorem card_doubleOrbit_le_pow {T k : ℕ} (hk : 1 ≤ k) :
 /-- Domination partial order $g \prec f$ on frequencies in $\mathfrak{F}(k)$: there exists a
 partition map $p : \mathrm{Fin}\, k \to \mathrm{Fin}\, k$ grouping the coordinates of $g$ so that
 $f_j = \sum_{i \in p^{-1}(j)} g_i$ for every $j \in \mathrm{Fin}\, k$. -/
-def DominatesFrequency {k : ℕ} (g f : Frequency k) : Prop :=
+@[expose] def DominatesFrequency {k : ℕ} (g f : Frequency k) : Prop :=
   ∃ p : Fin k → Fin k, ∀ j : Fin k,
     f.val j = ∑ i ∈ Finset.univ.filter fun i : Fin k ↦ p i = j, g.val i
 
@@ -779,7 +778,7 @@ theorem eq_of_dominatesFrequency_of_card_pos_eq {k : ℕ} {g f : Frequency k}
 /-- Multiplicity profile set $\mathcal{M}(k, d)[\Delta]$ of vectors $\kappa \in \mathcal{M}(k, d)$
 whose frequency matches $f(\Delta)$ when $d = n(\Delta)$ and is dominated by $f(\Delta)$ when
 $d > n(\Delta)$. -/
-def multSetOfDoubleOrbit (T r k d : ℕ) (Δ : DoubleOrbit T k) : Finset (Fin (T * r) → ℕ) :=
+@[expose] def multSetOfDoubleOrbit (T r k d : ℕ) (Δ : DoubleOrbit T k) : Finset (Fin (T * r) → ℕ) :=
   (multSet (T * r) k d).filter fun κ ↦
     DominatesFrequency (multFrequency κ) (doubleOrbitFrequency Δ)
 
@@ -999,7 +998,7 @@ section CycleCountingWeights
 
 /-- Diagonal cycle weight $W_\Delta(T) = \frac{r}{\binom{T r}{n(\Delta)}
 \binom{n(\Delta)}{\mathbf{z}(\Delta)}}$ for a double orbit $\Delta \in G(k)$. -/
-def diagCycleWeight (T r : ℕ) {k : ℕ} (Δ : DoubleOrbit T k) : ℝ :=
+@[expose] def diagCycleWeight (T r : ℕ) {k : ℕ} (Δ : DoubleOrbit T k) : ℝ :=
   (r : ℝ) / ((Nat.choose (T * r) (doubleOrbitNumDistinct Δ) : ℝ) *
     (doubleOrbitMetaMultinomial Δ : ℝ))
 
@@ -1016,7 +1015,7 @@ theorem diagCycleWeight_nonneg (T r : ℕ) {k : ℕ} (Δ : DoubleOrbit T k) :
 $W_{d, \Delta}(T) = \frac{n(\Delta)! \genfrac{\{}{\}}{0pt}{}{d}{n(\Delta)} r^{d - n(\Delta) + 1}}
 {\binom{T r}{d} d!}$
 for $d > n(\Delta)$ in a double orbit $\Delta \in G(k)$. -/
-def higherCycleWeight (T r d : ℕ) {k : ℕ} (Δ : DoubleOrbit T k) : ℝ :=
+@[expose] def higherCycleWeight (T r d : ℕ) {k : ℕ} (Δ : DoubleOrbit T k) : ℝ :=
   let l := doubleOrbitNumDistinct Δ
   ((l ! * Nat.stirlingSecond d l : ℕ) : ℝ) * (r : ℝ) ^ (d - l + 1) /
     ((Nat.choose (T * r) d : ℝ) * ((d !) : ℝ))

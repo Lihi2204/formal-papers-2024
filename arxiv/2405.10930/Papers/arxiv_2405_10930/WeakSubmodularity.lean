@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 Formalizes the misclassification-penalty information selection problems (MCIS and MPIS), the
 set-cover reformulation, and the weak-submodularity ratio bounds of Bhargav, Ghasemi, and
 Sundaram, *"Submodular Information Selection for Hypothesis Testing with Misclassification
-Penalties"* (`arXiv:2405.10930v1`), proved under standard Lean axioms (`propext`,
+Penalties"* (`arXiv:2405.10930v3`), proved under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
 ## Main declarations

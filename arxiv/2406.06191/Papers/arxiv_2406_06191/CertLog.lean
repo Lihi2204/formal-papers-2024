@@ -24,7 +24,7 @@ verifier (`CertDefs.lean`):
    `(M, N) = (Pell.minPellFourM b, Pell.minPellFourN b)`.
 -/
 
-@[expose] public section
+public section
 
 open Real
 

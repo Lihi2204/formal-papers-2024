@@ -37,8 +37,7 @@ induction on permutation inversions.
 ## Source correspondence
 
 - `main.tex`, `arXiv:2408.12066v1`, Sections III–IV (combinatorial
-  loop parity model for Lemma `\label{lem:grassmann_equals_winding}` and
-  `\label{lem:resolving_intersection}`).
+  loop parity model for Lemma 2 and Lemma 10).
 -/
 
 public section

@@ -44,7 +44,7 @@ Supports the geometric block-enlargement construction in Theorem `\ref{ge}` (`\e
 Section 4 (`(\mathbf{a})_s`, `(\mathbf{a1})_s`, `(\mathbf{a2})_s`, `(\mathbf{b})_s`,
 `(\mathbf{c})_s`, lines 673–721, 1666–1694, 1973–2002), and Sections 5–8 of Yunfeng Shi and Li Wen,
 *Green's function estimates for quasi-periodic operators on $\mathbb{Z}^d$ with power-law
-long-range hopping* (`arXiv:2408.01913v1`).
+long-range hopping* (`arXiv:2408.01913v2`).
 -/
 
 public section

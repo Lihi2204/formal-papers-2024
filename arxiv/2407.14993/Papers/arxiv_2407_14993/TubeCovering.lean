@@ -42,7 +42,7 @@ covering of `unitCube d` for single-pulse and multi-pulse ODE flows (`arXiv:2407
 
 ## Source correspondence
 
-* Lemma A.12 (`\label{lem:snake:lower:Covering}`, `sec_app_kernel.tex`) —
+* Lemma A.12 (`sec_app_kernel.tex`) —
   `pulseCoveringGrid`, `exists_grid_tube_covering`.
 * Multi-pulse trajectory additivity, projected-ball grid count, and multi-pulse tube covering
   (`sec_app_snake.tex`) — `odeFlow_pulse_eq_linear_of_notMem_ball`, `pulse_mem_ball_iff`,
@@ -571,7 +571,7 @@ def pulseGridEquiv (d N : ℕ) : Fin ((N + 1) ^ (d - 1)) ≃ (Fin (d - 1) → Fi
   (Fintype.equivFinOfCardEq (by simp)).symm
 
 /-- Uniform codimension-one grid of `(N + 1) ^ (d - 1)` initial conditions on
-`{-2} × [-2, 3]^{d - 1}` (`\label{lem:snake:lower:Covering}`, `sec_app_kernel.tex`). -/
+`{-2} × [-2, 3]^{d - 1}` (Lemma A.12, `sec_app_kernel.tex`). -/
 def pulseCoveringGrid (d N : ℕ) (j : Fin ((N + 1) ^ (d - 1))) : EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2 fun i : Fin d ↦
     if hi : i.1 = 0 then -2 else -2 + 5 * ((pulseGridEquiv d N j ⟨i.1 - 1, by omega⟩ : ℕ) : ℝ) / N
@@ -1075,7 +1075,7 @@ theorem exists_grid_tube_covering_pulseSum {d : ℕ} (hd : 2 ≤ d) {β : ℝ} (
             mul_le_mul_of_nonneg_right (by exact_mod_cast hcard_union) (by positivity)
         _ = (1 / 2) * ‖p₁ - p₂‖ := by ring
 
-/-- **Lemma A.12** (`\label{lem:snake:lower:Covering}`, `sec_app_kernel.tex`): for `2 ≤ d` and
+/-- **Lemma A.12** (`sec_app_kernel.tex`): for `2 ≤ d` and
 `0 < β`, there exists `C > 0` depending only on `(d, β)` such that for `C ≤ b * T` and
 `m = (⌈C * δ⁻¹⌉₊ + 1) ^ (d - 1)`, the uniform grid `xInit = pulseCoveringGrid d ⌈C * δ⁻¹⌉₊`
 covers `unitCube d` by `δ`-tubes of `pulseField` trajectories for every `z ∈ ℝ^d` and every

@@ -32,17 +32,17 @@ import Mathlib.Topology.Compactness.Compact
 Formalizes Section 2 of Ouyang and Yates, establishing the
 quadratic optimization characterization of the multiset partition problem, the polynomial-time
 reduction equivalence for nonnegative constrained $L_1 - \tau L_2$ minimization (`NCP`,
-`\eqref{eq:L1tauL2_nonneg}`) for all $\tau > 0$, the optimal solution set $X^*$ of the relaxed
+Eq. (NCP)) for all $\tau > 0$, the optimal solution set $X^*$ of the relaxed
 constrained $L_1 - \tau L_2$ problem for $\tau \in (0, \sqrt{2})$, and the reduction equivalence
-for constrained $L_1 - \tau L_2$ minimization (`CP`, `\eqref{eq:L1tauL2}`) for
+for constrained $L_1 - \tau L_2$ minimization (`CP`, Eq. (CP)) for
 $\tau \in (0, \sqrt{2})$.
 
 ## Main declarations
 
 - `partition_relaxed_lower_bound`, `partition_relaxed_eq_iff_mem_binarySupportSet`,
   `partition_opt_characterization`: Proposition 1, characterizing
-  partition solvability via the nonconvex quadratic program `\eqref{eq:opt_for_partition}` and its
-  relaxation `\eqref{eq:opt_for_partition_relaxed}`.
+  partition solvability via the nonconvex quadratic program Eq. (3) and its
+  relaxation Eq. (4).
 - `nonnegConstrained_lower_bound`, `nonnegConstrained_reduction_iff`: Theorem 1,
   equivalence between partition solvability and nonnegative constrained $L_1 - \tau L_2$
   minimization for all $\tau > 0$.
@@ -51,7 +51,7 @@ $\tau \in (0, \sqrt{2})$.
   `cp_sign_split_lower_bound`, `cp_relaxed_lower_bound`,
   `cp_relaxed_eq_iff_mem_binarySupportSet`, `cp_relaxed_optimal_set_eq`:
   Lemma 1, coordinate-sign reduction
-  `\eqref{eq:L1tauL2_for_partition_relaxed_analysis}`, coercivity and stationary-point analysis of
+  Eq. (8), coercivity and stationary-point analysis of
   $g(w)$, and exact characterization of the optimal set $X^*$ for $\tau \in (0, \sqrt{2})$.
 - `constrained_lower_bound`, `constrained_reduction_iff`: Theorem 2,
   equivalence between partition solvability and constrained $L_1 - \tau L_2$ minimization for
@@ -92,7 +92,7 @@ private lemma neg_sq_sub_sq_eq_neg_one_iff {x y : ℝ} (hxy : x + y = 1) (hx : 0
     · left; exact ⟨by linarith, hy0⟩
   · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) <;> norm_num
 
-/-- Lower bound `-m` for the relaxed quadratic program `\eqref{eq:opt_for_partition_relaxed}`
+/-- Lower bound `-m` for the relaxed quadratic program Eq. (4)
 in Proposition 1. -/
 theorem partition_relaxed_lower_bound {m : ℕ} (u v : EuclideanSpace ℝ (Fin m))
     (huv : ∀ i : Fin m, u i + v i = 1) (hu : ∀ i : Fin m, 0 ≤ u i)
@@ -104,8 +104,8 @@ theorem partition_relaxed_lower_bound {m : ℕ} (u v : EuclideanSpace ℝ (Fin m
       Finset.sum_le_sum fun i _ ↦ neg_sq_sub_sq_ge_neg_one (huv i) (hu i) (hv i)
 
 /-- Equality characterization for the relaxed quadratic program
-`\eqref{eq:opt_for_partition_relaxed}`: the objective achieves `-m` if and only if
-`(u, v) ∈ binarySupportSet m` (`\eqref{eq:Xstar_NCP}`). -/
+Eq. (4): the objective achieves `-m` if and only if
+`(u, v) ∈ binarySupportSet m` (Eq. (5)). -/
 theorem partition_relaxed_eq_iff_mem_binarySupportSet {m : ℕ} {u v : EuclideanSpace ℝ (Fin m)}
     (huv : ∀ i : Fin m, u i + v i = 1) (hu : ∀ i : Fin m, 0 ≤ u i)
     (hv : ∀ i : Fin m, 0 ≤ v i) :
@@ -122,7 +122,7 @@ theorem partition_relaxed_eq_iff_mem_binarySupportSet {m : ℕ} {u v : Euclidean
   exact (neg_sq_sub_sq_eq_neg_one_iff (huv i) (hu i) (hv i)).mpr (h i)
 
 /-- Proposition 1: solvability of the partition problem for `a` is
-equivalent to the quadratic optimization problem `\eqref{eq:opt_for_partition}` attaining `-m`. -/
+equivalent to the quadratic optimization problem Eq. (3) attaining `-m`. -/
 theorem partition_opt_characterization {m : ℕ} (a : Fin m → ℝ) :
     IsPartitionSolvable a ↔
       ∃ u v : EuclideanSpace ℝ (Fin m),
@@ -182,7 +182,7 @@ private lemma l1Norm_joinPair_eq_of_sum_one_nonneg {m : ℕ} {u v : EuclideanSpa
   simp [hterm]
 
 /-- Lower bound `m - τ * √m` for any feasible point of the nonnegative constrained $L_1 - \tau L_2$
-instance `\eqref{eq:L1tauL2_nonneg}` (`NCP`) in Theorem 1. -/
+instance Eq. (NCP) (`NCP`) in Theorem 1. -/
 theorem nonnegConstrained_lower_bound {m : ℕ} {τ : ℝ} (hτ : 0 < τ) (a : Fin m → ℝ)
     (x : EuclideanSpace ℝ (Fin (m + m)))
     (hAx : (partitionMatrix a).mulVec x.ofLp = partitionRhs m)
@@ -538,7 +538,7 @@ private lemma card_filter_val_lt {m k : ℕ} (hk : k ≤ m) :
   · intro i j _ _ h
     exact congrArg Fin.val h
 
-/-- Coordinate-sign reduction `\eqref{eq:L1tauL2_for_partition_relaxed_analysis}` in the proof of
+/-- Coordinate-sign reduction Eq. (8) in the proof of
 Lemma 1: when $u \ge 0$, $v_i \le 0$ for $i < k$, and $v_i \ge 0$ for
 $i \ge k$, the objective is bounded below by the reduced objective over $\{i < k\}$, with equality
 if and only if $(u_i, v_i) \in \{(1, 0), (0, 1)\}$ for all $i \ge k$. -/
@@ -819,7 +819,7 @@ private lemma cp_relaxed_nonneg_u_bound {m : ℕ} {τ : ℝ} (hτ0 : 0 < τ) (h�
     linarith
 
 /-- Lower bound `m - τ * √m` for the relaxed constrained $L_1 - \tau L_2$ problem
-`\eqref{eq:L1tauL2_for_partition_relaxed}` for any $\tau \in (0, \sqrt{2})$ in Lemma 1. -/
+Eq. (7) for any $\tau \in (0, \sqrt{2})$ in Lemma 1. -/
 theorem cp_relaxed_lower_bound {m : ℕ} {τ : ℝ} (hτ0 : 0 < τ) (hτ2 : τ < Real.sqrt 2)
     (u v : EuclideanSpace ℝ (Fin m)) (huv : ∀ i : Fin m, u i + v i = 1) :
     (m : ℝ) - τ * Real.sqrt m ≤ cpObjective τ (joinPair u v) := by
@@ -854,7 +854,7 @@ theorem cp_relaxed_lower_bound {m : ℕ} {τ : ℝ} (hτ0 : 0 < τ) (hτ2 : τ <
   exact (cp_relaxed_nonneg_u_bound hτ0 hτ2 u' v' huv' hu').1
 
 /-- Equality characterization for the relaxed constrained $L_1 - \tau L_2$ problem
-`\eqref{eq:L1tauL2_for_partition_relaxed}` for $\tau \in (0, \sqrt{2})$ in Lemma 1. -/
+Eq. (7) for $\tau \in (0, \sqrt{2})$ in Lemma 1. -/
 theorem cp_relaxed_eq_iff_mem_binarySupportSet {m : ℕ} {τ : ℝ} (hτ0 : 0 < τ)
     (hτ2 : τ < Real.sqrt 2) {u v : EuclideanSpace ℝ (Fin m)}
     (huv : ∀ i : Fin m, u i + v i = 1) :
@@ -898,7 +898,7 @@ theorem cp_relaxed_eq_iff_mem_binarySupportSet {m : ℕ} {τ : ℝ} (hτ0 : 0 < 
   exact (cp_relaxed_nonneg_u_bound hτ0 hτ2 u' v' huv' hu').2
 
 /-- Lemma 1: for any $\tau \in (0, \sqrt{2})$, the relaxed constrained
-$L_1 - \tau L_2$ problem `\eqref{eq:L1tauL2_for_partition_relaxed}` has minimum value
+$L_1 - \tau L_2$ problem Eq. (7) has minimum value
 $m - \tau\sqrt{m}$ and optimal solution set $X^* = \mathrm{binarySupportSet}\ m$. -/
 theorem cp_relaxed_optimal_set_eq {m : ℕ} {τ : ℝ} (hτ0 : 0 < τ) (hτ2 : τ < Real.sqrt 2)
     (u v : EuclideanSpace ℝ (Fin m)) (huv : ∀ i : Fin m, u i + v i = 1) :
@@ -911,7 +911,7 @@ theorem cp_relaxed_optimal_set_eq {m : ℕ} {τ : ℝ} (hτ0 : 0 < τ) (hτ2 : �
 /-! ### Theorem 2: Reduction Equivalence for Constrained $L_1 - \tau L_2$ (`CP`) -/
 
 /-- Lower bound `m - τ * √m` for any feasible point of the constrained $L_1 - \tau L_2$
-instance `\eqref{eq:L1tauL2}` (`CP`) when $\tau \in (0, \sqrt{2})$ in Theorem 2. -/
+instance Eq. (CP) (`CP`) when $\tau \in (0, \sqrt{2})$ in Theorem 2. -/
 theorem constrained_lower_bound {m : ℕ} {τ : ℝ} (hτ0 : 0 < τ) (hτ2 : τ < Real.sqrt 2)
     (a : Fin m → ℝ) (x : EuclideanSpace ℝ (Fin (m + m)))
     (hAx : (partitionMatrix a).mulVec x.ofLp = partitionRhs m) :

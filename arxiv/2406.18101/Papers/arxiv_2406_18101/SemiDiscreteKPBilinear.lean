@@ -29,11 +29,11 @@ import Mathlib.Tactic.Ring
 Formalization of the modified, Schwarzian, and bilinear semi-discrete KP systems from Section 2.1
 of `arXiv:2406.18101v1`:
 
-1. **D\Delta^2 pmKP equations (`\eqref{2pmKP-1}`)**: Both the `v = 1 - S^{(-1,0)}` and
+1. **D\Delta^2 pmKP equations (Eq. (2.11))**: Both the `v = 1 - S^{(-1,0)}` and
    `w = 1 - S^{(0,-1)}` modified semi-discrete KP equations.
-2. **D\Delta^2 SKP equation (`\eqref{2SKP}`)**: Schwarzian semi-discrete KP equation for
+2. **D\Delta^2 SKP equation (Eq. (2.12))**: Schwarzian semi-discrete KP equation for
    `z = S^{(-1,-1)} - n / p - m / q - h / r`.
-3. **Bilinear D\Delta^2 KP system (`\eqref{B-DKP-1}`, `\eqref{B-DKP}`)**: Tau-function identities
+3. **Bilinear D\Delta^2 KP system (Eq. (2.13), Eq. (2.14))**: Tau-function identities
    for `\tau = \det(I + M)` and Hirota bilinear equations (with missing `(p - q)\widetilde{\tau}
    \widehat{\tau}` term restored and recorded in `README.md#formalization-notes`).
 
@@ -48,10 +48,10 @@ of `arXiv:2406.18101v1`:
 
 ## Source correspondence
 
-Corresponds to Section 2.1 (`\eqref{2pmKP-1}`–`\eqref{B-DKP}`) of `arXiv:2406.18101v1`.
+Corresponds to Section 2.1 (Eq. (2.11)–Eq. (2.14)) of `arXiv:2406.18101v1`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2406_18101
 
@@ -97,6 +97,7 @@ private theorem trace_vecMulVec {N : ℕ} (u v : Fin N → ℂ) :
   refine Finset.sum_congr rfl fun i _ ↦ mul_comm (u i) (v i)
 
 /-- Tau function `\tau(n, m, x) = \det(I + M(n, m, x))`. -/
+@[expose]
 noncomputable def cauchyTau {N : ℕ} (M : ℤ → ℤ → ℝ → Matrix (Fin N) (Fin N) ℂ)
     (n m : ℤ) (x : ℝ) : ℂ :=
   (1 + M n m x).det
@@ -108,6 +109,7 @@ theorem cauchyTau_def {N : ℕ} (M : ℤ → ℤ → ℝ → Matrix (Fin N) (Fin
   rfl
 
 /-- Auxiliary scalar function `Y(a) = 1 - s^T (a I + L)^{-1} u^{(0)}`. -/
+@[expose]
 noncomputable def cauchyY {N : ℕ} (K L : Matrix (Fin N) (Fin N) ℂ)
     (M : ℤ → ℤ → ℝ → Matrix (Fin N) (Fin N) ℂ) (r s : ℤ → ℤ → ℝ → Fin N → ℂ)
     (a : ℂ) (n m : ℤ) (x : ℝ) : ℂ :=
@@ -124,6 +126,7 @@ theorem cauchyY_def {N : ℕ} (K L : Matrix (Fin N) (Fin N) ℂ)
   rfl
 
 /-- Auxiliary scalar function `V(a) = 1 - w^{(0)} (a I + K)^{-1} r`. -/
+@[expose]
 noncomputable def cauchyV {N : ℕ} (K L : Matrix (Fin N) (Fin N) ℂ)
     (M : ℤ → ℤ → ℝ → Matrix (Fin N) (Fin N) ℂ) (r s : ℤ → ℤ → ℝ → Fin N → ℂ)
     (a : ℂ) (n m : ℤ) (x : ℝ) : ℂ :=
@@ -219,7 +222,7 @@ private theorem semiDiscretePMKP_v_aux {N : ℕ} {K L : Matrix (Fin N) (Fin N) �
   refine ⟨hn_m1, hm_m1, ?_⟩
   linear_combination -hnm1 + hnm2
 
-/-- **D\Delta^2 pmKP equation (`\eqref{2pmKP-1}`, first form in `v = 1 - S^{(-1,0)}`)**:
+/-- **D\Delta^2 pmKP equation (Eq. (2.11), first form in `v = 1 - S^{(-1,0)}`)**:
 `\frac{p \widehat{v} - q \widetilde{v}}{\widehat{\widetilde{v}}} -
 \frac{\widetilde{v}_x + p v}{\widetilde{v}} + \frac{\widehat{v}_x + q v}{\widehat{v}} = 0`. -/
 theorem semiDiscretePMKP_v_eq {N : ℕ} {K L : Matrix (Fin N) (Fin N) ℂ}
@@ -339,7 +342,7 @@ private theorem semiDiscretePMKP_w_hasDerivAt_m {N : ℕ} {K L : Matrix (Fin N) 
   dsimp [u, w]
   linear_combination hwm_eq
 
-/-- **D\Delta^2 pmKP equation (`\eqref{2pmKP-1}`, second form in `w = 1 - S^{(0,-1)}`)**:
+/-- **D\Delta^2 pmKP equation (Eq. (2.11), second form in `w = 1 - S^{(0,-1)}`)**:
 `\frac{\widehat{w}_x}{\widehat{w}} - \frac{p \widetilde{w}_x - q \widehat{w}_x}
 {p \widetilde{w} - q \widehat{w}} + p\Bigl(\frac{\widetilde{w}}{w} -
 \frac{\widehat{\widetilde{w}}}{\widehat{w}}\Bigr) = 0`. -/
@@ -414,7 +417,7 @@ theorem semiDiscretePMKP_w_eq {N : ℕ} {K L : Matrix (Fin N) (Fin N) ℂ}
   field_simp [hwm', hw0]
   ring
 
-/-- **D\Delta^2 SKP equation (`\eqref{2SKP}`)**: for
+/-- **D\Delta^2 SKP equation (Eq. (2.12))**: for
 `z(n, m, x) = S^{(-1,-1)}(n, m, x) - n / p - m / q - h / r`,
 `\frac{1 - \widehat{z}_x}{1 - \widetilde{z}_x} =
 \frac{(z - \widehat{z})(\widehat{z} - \widehat{\widetilde{z}})}
@@ -527,7 +530,7 @@ theorem semiDiscreteSKP_eq {N : ℕ} {K L : Matrix (Fin N) (Fin N) ℂ}
 
 end SemiDiscretePMKPAndSKP
 
-/-! ### 3. Bilinear D\Delta^2 KP system (`\eqref{B-DKP-1}`, `\eqref{B-DKP}`) -/
+/-! ### 3. Bilinear D\Delta^2 KP system (Eq. (2.13), Eq. (2.14)) -/
 
 section BilinearSemiDiscreteKP
 
@@ -702,7 +705,7 @@ theorem hasDerivAt_cauchyTau {N : ℕ} {K L : Matrix (Fin N) (Fin N) ℂ}
   rw [Matrix.mul_vecMulVec, trace_vecMulVec, cauchyTau_def, cauchyScalar_def,
     zpow_zero, zpow_zero, Matrix.vecMul_one, Matrix.one_mulVec]
 
-/-- **Bilinear D\Delta^2 KP equation (`\eqref{B-DKP-1}`, repaired)**:
+/-- **Bilinear D\Delta^2 KP equation (Eq. (2.13), repaired)**:
 `(p - q)(\widehat{\widetilde{\tau}} \tau - \widetilde{\tau} \widehat{\tau}) +
 \widehat{\tau} \widetilde{\tau}_x - \widetilde{\tau} \widehat{\tau}_x = 0`. -/
 theorem bilinearSemiDiscreteKP_eq {N : ℕ} {K L : Matrix (Fin N) (Fin N) ℂ}
@@ -800,7 +803,7 @@ theorem bilinearSemiDiscreteKP_eq {N : ℕ} {K L : Matrix (Fin N) (Fin N) ℂ}
   dsimp [tau, u] at hpq_tau ⊢
   linear_combination hpq_tau
 
-/-- **Normalized Bilinear D\Delta^2 KP equation (`\eqref{B-DKP}`, repaired under polynomial
+/-- **Normalized Bilinear D\Delta^2 KP equation (Eq. (2.14), repaired under polynomial
 gauge)**: under `\tau_{\mathrm{norm}}(n, m, x) = (p - q)^{m n + m + n} \tau(n, m, x)` (`p \neq q`),
 `\widehat{\widetilde{\tau}}_{\mathrm{norm}} \tau_{\mathrm{norm}} -
 (p - q) \widetilde{\tau}_{\mathrm{norm}} \widehat{\tau}_{\mathrm{norm}} +
@@ -871,7 +874,7 @@ theorem bilinearSemiDiscreteKP_normalized_eq {N : ℕ} {K L : Matrix (Fin N) (Fi
         ring
     _ = 0 := by rw [hbilin, mul_zero]
 
-/-- **Gauge-Normalized Bilinear D\Delta^2 KP equation (`\eqref{B-DKP}`)**: under
+/-- **Gauge-Normalized Bilinear D\Delta^2 KP equation (Eq. (2.14))**: under
 `\tau_{\mathrm{gauge}}(n, m, x) = \exp((m - n)(p - q) x / 2) (p - q)^{m n + m + n} \tau(n, m, x)`,
 `\widehat{\widetilde{\tau}}_{\mathrm{gauge}} \tau_{\mathrm{gauge}} +
 \widehat{\tau}_{\mathrm{gauge}} \widetilde{\tau}_{\mathrm{gauge},x} -

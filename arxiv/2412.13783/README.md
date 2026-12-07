@@ -1,10 +1,12 @@
-# Minimum Nonlinearity for Pattern-Forming Turing Instability (`arXiv:2412.13783v1`)
+# Minimum Nonlinearity for Pattern-Forming Turing Instability (`arXiv:2412.13783v2`)
 
-Lean 4 formalization of Javier López-Pedrares, Marcos Suárez-Vázquez, Juan Pérez-Mercader, and Alberto P. Muñuzuri, *"Minimum nonlinearity for pattern-forming Turing instability in a mathematical autocatalytic model"* (`arXiv:2412.13783v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Javier López-Pedrares, Marcos Suárez-Vázquez, Juan Pérez-Mercader, and Alberto P. Muñuzuri, *"Minimum nonlinearity for pattern-forming Turing instability in a mathematical autocatalytic model"* (`arXiv:2412.13783v2`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-Formalization notes on formula and sign discrepancies in `main.tex` (`arXiv:2412.13783v1`, Javier López-Pedrares, Marcos Suárez-Vázquez, Juan Pérez-Mercader, and Alberto P. Muñuzuri, *Minimum nonlinearity for pattern-forming Turing instability in a mathematical autocatalytic model*). None of these affect the validity of the paper's main analytical conclusions, which are proved in full.
+Formalization notes on formula and sign discrepancies in `main.tex` (`arXiv:2412.13783v2`, Javier López-Pedrares, Marcos Suárez-Vázquez, Juan Pérez-Mercader, and Alberto P. Muñuzuri, *Minimum nonlinearity for pattern-forming Turing instability in a mathematical autocatalytic model*). None of these affect the validity of the paper's main analytical conclusions, which are proved in full.
 
 1. **Off-diagonal term omitted in Condition 3 (`main.tex:113`, Section 2.1)**
    - **Source statement**: Condition 3 is written as $\Delta(m^2) = (f_u(u_0, v_0) - m^2 D_u)(g_v(u_0, v_0) - m^2 D_v) < 0$, omitting the off-diagonal Jacobian term $-f_v(u_0, v_0) g_u(u_0, v_0)$ from $\det(A - m^2\,\mathrm{diag}(D_u, D_v))$.
@@ -27,14 +29,14 @@ Formalization notes on formula and sign discrepancies in `main.tex` (`arXiv:2412
 - **Title**: *Minimum nonlinearity for pattern-forming Turing instability in a mathematical autocatalytic model*
 - **Author(s)**: Javier López-Pedrares, Marcos Suárez-Vázquez, Juan Pérez-Mercader, Alberto P. Muñuzuri
 - **Copyright**: Copyright © 2024 Javier López-Pedrares, Marcos Suárez-Vázquez, Juan Pérez-Mercader, Alberto P. Muñuzuri (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2412.13783 (`arXiv:2412.13783v1`); arXiv nlin.PS (2024)
+- **Source**: https://arxiv.org/abs/2412.13783 (`arXiv:2412.13783v2`); arXiv nlin.PS (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-This formalization establishes the analytical results of `arXiv:2412.13783v1` under standard Lean axioms, building on `PaperLib.Analysis.PDE.TuringInstability` (`TauCeti.PDE`) and Mathlib calculus, matrix, and multivariate polynomial libraries:
+This formalization establishes the analytical results of `arXiv:2412.13783v2` under standard Lean axioms, building on `PaperLib.Analysis.PDE.TuringInstability` (`TauCeti.PDE`) and Mathlib calculus, matrix, and multivariate polynomial libraries:
 
 1. **General Turing instability and autocatalytic kinetics (`Defs.lean`)**: Formalizes the two-species reaction-diffusion Jacobian, Turing stability and diffusion-driven instability criteria (Conditions 1–3), equivalence with `TauCeti.PDE.IsTuringUnstable` under diffusion ratio `d = D_v / D_u`, mass-action autocatalytic reaction rates, Fréchet differentiability (`hasFDerivAt_autocatalytic`), and homogeneous steady-state equivalence with constant reaction-diffusion PDE solutions (`TauCeti.PDE.IsTwoSpeciesRDSol`).
 2. **Impossibility of Turing instability for sub-cubic nonlinearities (`SubcubicImpossibility.lean`)**:
@@ -47,7 +49,7 @@ This formalization establishes the analytical results of `arXiv:2412.13783v1` un
    - Formalizes state-dependent diffusion coefficients $D_i(u, v) = D_i^0 + D_{iu}^0 u + D_{iv}^0 v$, the Fréchet derivative and spatial Laplacian expansion $\Delta(D_u(u, v) u)$ on `EuclideanSpace ℝ (Fin N)`, the multivariate polynomial degree increase from $2$ to $3$ under the explicit Euler cross-diffusion coupling (`totalDegree_crossDiffCouplingPolyU_eq_three`), and an explicit example showing that cross-diffusion induces Turing instability in the quadratic $\beta = 1$ autocatalytic system (`exists_crossDiff_turingInstability_betaOne`).
 5. **Source discrepancy counterexamples (`ErrataCounterexamples.lean`)**: Mechanically verified counterexamples on genuine carriers for the four formula and sign discrepancies noted in `## Formalization Notes`.
 
-*(Note: Direct finite-difference PDE lattice plots in Figures 2 and 3 of `arXiv:2412.13783v1` are numerical visualizations supporting the analytical results formalized above.)*
+*(Note: Direct finite-difference PDE lattice plots in Figures 2 and 3 of `arXiv:2412.13783v2` are numerical visualizations supporting the analytical results formalized above.)*
 
 ## Module Map
 

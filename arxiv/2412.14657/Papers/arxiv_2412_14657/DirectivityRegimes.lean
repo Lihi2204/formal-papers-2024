@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shaohua Yue, Liang Liu, Boya Di,
    "Directivity-Aware Degrees of Freedom Analysis for Extremely Large-Scale MIMO",
-   arXiv:2412.14657 (v1), https://arxiv.org/abs/2412.14657. Original paper copyright (c) 2024
+   arXiv:2412.14657 (v2), https://arxiv.org/abs/2412.14657. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Measure.Haar.Unique
 This module formalizes Remark 1, Section III-B's uniqueness of uniform wavenumber coupling at
 $m = 1$, and the aperture scaling properties of the coupling coefficients (Fig. 3 and Section IV)
 from Shaohua Yue, Liang Liu, and Boya Di, *Directivity-Aware Degrees of Freedom Analysis for
-Extremely Large-Scale MIMO* (`arXiv:2412.14657v1`).
+Extremely Large-Scale MIMO* (`arXiv:2412.14657v2`).
 
 All results are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)
 at both the pointwise integrand level and the integrated coupling-coefficient level
@@ -57,7 +57,7 @@ cells $(0, 0), (-1, 0), (0, -1), (-1, -1)$ share the identical coupling value.
 ## Source correspondence
 
 * Remark 1, Figure 2, and Section III-B uniqueness of
-  uniform coupling, `main_final_v0.tex` (`arXiv:2412.14657v1`),
+  uniform coupling, `main_final_v0.tex` (`arXiv:2412.14657v2`),
   lines 228–280; Section IV aperture scaling.
 -/
 

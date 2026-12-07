@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: P.K. Ratnakumar, Joachim Toft, Jasson
    Vindas, "Non-isometric translation and modulation invariant Hilbert spaces",
-   arXiv:2407.08435, https://arxiv.org/abs/2407.08435v1, DOI:
+   arXiv:2407.08435, https://arxiv.org/abs/2407.08435v3, DOI:
    https://doi.org/10.1016/j.jmaa.2025.129530. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Set
 
 This module formalizes Lemma 1.3 from P. K. Ratnakumar,
 J. Toft, and J. Vindas, *Non-isometric translation and modulation invariant Hilbert spaces*
-(`arXiv:2407.08435v1`, Section 1), under standard Lean axioms (`propext`, `Classical.choice`,
+(`arXiv:2407.08435v3`, Section 1), under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
 
 Given a separable complex Hilbert space `H` continuously and injectively embedded via
@@ -50,7 +50,7 @@ translations and modulations.
 
 ## Formalization Notes
 
-* In `arXiv:2407.08435v1`, Section 1 (proof of Lemma 1.3, display after `\eqref{Eq:NormReform}`),
+* In `arXiv:2407.08435v3`, Section 1 (proof of Lemma 1.3, display after `\eqref{Eq:NormReform}`),
   squaring the operator bound `‖e^{i⟨·,η⟩} f(·-y)‖_H ≤ C₀ ‖f‖_H` inside the boundary integral
   over `Δ_R` prints `C₀` instead of `C₀²` in `|E_R(f)| ≤ C₀ |x_j| ‖f‖_H² / R`. Here we prove
   the sharp bound `|E_R(f)| ≤ C₀² |x_j| ‖f‖_H² / R`, which still tends to `0` as `R → ∞`.

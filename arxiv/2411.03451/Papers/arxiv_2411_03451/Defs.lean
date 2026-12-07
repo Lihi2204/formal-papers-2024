@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joshua Brakensiek, Venkatesan Guruswami,
-   "Redundancy Is All You Need (for CSP Sparsification)", arXiv:2411.03451 (v1),
+   "Redundancy Is All You Need (for CSP Sparsification)", arXiv:2411.03451 (v2),
    https://arxiv.org/abs/2411.03451. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -26,11 +26,11 @@ import Mathlib.Tactic.Ring
 /-!
 # CSPs, Non-Linear Boolean Codes, Weighted Sparsification, and Chain Length
 
-Foundational definitions, bridges, and structural inequalities for `arXiv:2411.03451v1` (*Redundancy
+Foundational definitions, bridges, and structural inequalities for `arXiv:2411.03451v2` (*Redundancy
 Is All You Need (for CSP Sparsification)* by Joshua Brakensiek and Venkatesan Guruswami), proved
 under standard Lean axioms.
 
-## Source correspondence (`redundancy-arxiv-v1.tex`)
+## Source correspondence (`arxiv-v2.tex`)
 
 - §2.1 (`def:NRD-CSP`, `def:SPR-CSP`, `prop:spr-lb`): `CSPPredicate`, `CSPInstance`,
   `satisfiesClause`, `satCSP`, `cspWeight`, `cspWeightedVal`, `IsNonRedundantCSP`,
@@ -39,25 +39,26 @@ under standard Lean axioms.
 - §2.2 (`def:NRD-code`, `def:SPR-code`): `BooleanCode`, `codewordSupp`, `hammingWeight`, `codeSupp`,
   `codeLe`, `punctureWord`, `punctureCode`, `reindexCode`, `IsNonRedundantCode`, `nrdCode`,
   `codeInner`, `IsCodeSparsifier`, `sprCode`.
-- §2.3 (`eq:build-code`, `prop:csp-to-code`, line 474): `satCodeword`, `satCode`,
+- §2.3 (`eq:build-code`, `prop:csp-to-code`, line 519): `satCodeword`, `satCode`,
   `sprCSPInstance_eq_sprCode_satCode`, `nrdCSPInstance_compl_eq_nrdCode_satCode`,
   `sprCSP_eq_sup_sprCode_satCode`, `nrdCSP_compl_eq_sup_nrdCode_satCode`,
   `sprCSP_bounds_of_sprCode_bound`.
-- §6.1 (`def:cond-nrd`, `prop:nrd-tri`): `IsCondNonRedundantCSP`, `condNrdCSP`,
+- §7.1 (`def:cond-nrd`, `prop:nrd-tri`): `IsCondNonRedundantCSP`, `condNrdCSP`,
   `condNrdCSP_univ_eq_nrdCSP`, `condNrdCSP_le_and_triangle`, `condNrdCSP_le_nrdCSP_and_add`.
-- §8 & §8.1–8.2 (`prop:wspr-code-csp`, `def:chain-code`, `prop:cl-ge-nrd`, `def:chain-csp`,
-  `prop:cl-code-csp`, `cor:chain-csp`, line 1769): `IsWeightedCodeSparsifier`, `wsprCodeFixed`,
+- §5 & §5.1–§5.2 (`prop:wspr-code-csp`, `def:chain-code`, `prop:cl-ge-nrd`, `def:chain-csp`,
+  `prop:cl-code-csp`, `cor:chain-csp`, line 1340): `IsWeightedCodeSparsifier`, `wsprCodeFixed`,
   `wsprCode`, `IsWeightedCSPSparsifier`, `wsprCSPInstance`, `wsprCSP`,
   `wsprCSP_eq_sup_wsprCode_satCode`, `IsCodeChain`, `clCode`, `nrdCode_le_clCode`, `IsCSPChain`,
   `clCSP`, `clCSP_compl_sub_one_eq_sup_clCode_satCode`, `add_one_le_clCSP_iff`,
   `wsprCSP_bounds_of_wsprCode_bounds`.
-- Errata note (§8, line 1615 of `arXiv:2411.03451v1`): unweighted `\mathrm{SPR}(C, ε)` can be
-  strictly below `\mathrm{NRD}(C)` on non-linear codes (`exists_code_sprCode_lt_nrdCode`), whereas
+- Note on §5 (`arxiv-v2.tex`, line 1195): `wSPR(R, n, ε) ≥ SPR(R, n, ε) ≥ NRD(Rᶜ, n)` holds for
+  CSPs, whereas for non-linear Boolean codes unweighted `\mathrm{SPR}(C, ε)` can be strictly below
+  `\mathrm{NRD}(C)` (`exists_code_sprCode_lt_nrdCode`), while
   `\mathrm{SPR}(C|_I, ε) = \mathrm{NRD}(C)` on a witnessing non-redundant coordinate set `I`
   (`exists_punctureCode_sprCode_eq_nrdCode`) and `sprCode_le_wsprCode` holds for all `C`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_03451
 
@@ -75,14 +76,15 @@ section CSP
 variable {r : ℕ} {D X X' : Type*}
 
 /-- Assignment `σ : X → D` satisfies clause `y : Fin r → X` with respect to `R`. -/
-def satisfiesClause (R : Set (Fin r → D)) (σ : X → D) (y : Fin r → X) : Prop := (σ ∘ y) ∈ R
+@[expose] def satisfiesClause (R : Set (Fin r → D)) (σ : X → D) (y : Fin r → X) : Prop :=
+  (σ ∘ y) ∈ R
 theorem satisfiesClause_def (R : Set (Fin r → D)) (σ : X → D) (y : Fin r → X) :
     satisfiesClause R σ y = ((σ ∘ y) ∈ R) := rfl
 @[simp, grind =] theorem satisfiesClause_iff {R : Set (Fin r → D)} {σ : X → D} {y : Fin r → X} :
     satisfiesClause R σ y ↔ (σ ∘ y) ∈ R := Iff.rfl
 
 /-- Set of assignments `σ : X → D` satisfying every clause in `Ψ` with respect to `R`. -/
-def satCSP (R : Set (Fin r → D)) (Ψ : Finset (Fin r → X)) : Set (X → D) :=
+@[expose] def satCSP (R : Set (Fin r → D)) (Ψ : Finset (Fin r → X)) : Set (X → D) :=
   {σ | ∀ y ∈ Ψ, (σ ∘ y) ∈ R}
 theorem satCSP_def (R : Set (Fin r → D)) (Ψ : Finset (Fin r → X)) :
     satCSP R Ψ = {σ | ∀ y ∈ Ψ, (σ ∘ y) ∈ R} := rfl
@@ -129,7 +131,7 @@ theorem cspWeightedVal_nonneg {R : Set (Fin r → D)} {Ψ : Finset (Fin r → X)
 
 /-- A CSP instance `Ψ` is non-redundant for `R` if every `y ∈ Ψ` has an assignment violating `y`
 and satisfying `Ψ \ {y}`. -/
-def IsNonRedundantCSP (R : Set (Fin r → D)) (Ψ : Finset (Fin r → X)) : Prop :=
+@[expose] def IsNonRedundantCSP (R : Set (Fin r → D)) (Ψ : Finset (Fin r → X)) : Prop :=
   ∀ y ∈ Ψ, ∃ σ : X → D, (σ ∘ y) ∉ R ∧ ∀ y' ∈ Ψ, y' ≠ y → (σ ∘ y') ∈ R
 theorem isNonRedundantCSP_def (R : Set (Fin r → D)) (Ψ : Finset (Fin r → X)) :
     IsNonRedundantCSP R Ψ =
@@ -178,7 +180,7 @@ noncomputable def reindexCSPInstance (e : X ≃ X') (Ψ : Finset (Fin r → X)) 
 
 /-- A CSP instance `Ψ` of `P` is `Q`-conditionally non-redundant if every `y ∈ Ψ` has an assignment
 `σ` with `σ ∘ y ∈ Q \ P` and `σ ∘ y' ∈ P` for all `y' ∈ Ψ \ {y}`. -/
-def IsCondNonRedundantCSP (P Q : Set (Fin r → D)) (Ψ : Finset (Fin r → X)) : Prop :=
+@[expose] def IsCondNonRedundantCSP (P Q : Set (Fin r → D)) (Ψ : Finset (Fin r → X)) : Prop :=
   ∀ y ∈ Ψ, ∃ σ : X → D, (σ ∘ y) ∈ Q \ P ∧ ∀ y' ∈ Ψ, y' ≠ y → (σ ∘ y') ∈ P
 theorem isCondNonRedundantCSP_def (P Q : Set (Fin r → D)) (Ψ : Finset (Fin r → X)) :
     IsCondNonRedundantCSP P Q Ψ =
@@ -247,14 +249,14 @@ theorem nrdCSPInstance_mono (R : Set (Fin r → D)) {Ψ₁ Ψ₂ : Finset (Fin r
     le_nrdCSPInstance_iff.mpr ⟨Y', hY'.trans h, hnr, le_rfl⟩
 
 /-- Non-redundancy `\mathrm{NRD}(R, n)` of a predicate `R` on `n` variables. -/
-noncomputable def nrdCSP (R : Set (Fin r → D)) (n : ℕ) : ℕ :=
+@[expose] noncomputable def nrdCSP (R : Set (Fin r → D)) (n : ℕ) : ℕ :=
   sSup {k : ℕ | ∃ Ψ : Finset (Fin r → Fin n), IsNonRedundantCSP R Ψ ∧ #Ψ = k}
 theorem nrdCSP_def (R : Set (Fin r → D)) (n : ℕ) :
     nrdCSP R n = sSup {k : ℕ | ∃ Ψ : Finset (Fin r → Fin n), IsNonRedundantCSP R Ψ ∧ #Ψ = k} := rfl
 
 /-- Conditional non-redundancy `\mathrm{NRD}(P \mid Q, n)` of `P` relative to `Q` on `n`
 variables. -/
-noncomputable def condNrdCSP (P Q : Set (Fin r → D)) (n : ℕ) : ℕ :=
+@[expose] noncomputable def condNrdCSP (P Q : Set (Fin r → D)) (n : ℕ) : ℕ :=
   sSup {k : ℕ | ∃ Ψ : Finset (Fin r → Fin n), IsCondNonRedundantCSP P Q Ψ ∧ #Ψ = k}
 theorem condNrdCSP_def (P Q : Set (Fin r → D)) (n : ℕ) : condNrdCSP P Q n =
     sSup {k : ℕ | ∃ Ψ : Finset (Fin r → Fin n), IsCondNonRedundantCSP P Q Ψ ∧ #Ψ = k} := rfl
@@ -380,7 +382,8 @@ section CSPSparsifier
 variable {r : ℕ} {D X : Type*}
 
 /-- `w : Ψ → ℝ` is an `ε`-sparsifier of CSP instance `Ψ` for predicate `R`. -/
-def IsCSPSparsifier (R : Set (Fin r → D)) (Ψ : Finset (Fin r → X)) (ε : ℝ) (w : Ψ → ℝ) : Prop :=
+@[expose] def IsCSPSparsifier (R : Set (Fin r → D)) (Ψ : Finset (Fin r → X)) (ε : ℝ)
+    (w : Ψ → ℝ) : Prop :=
   (∀ y, 0 ≤ w y) ∧ ∀ σ : X → D, (1 - ε) * (cspWeight R Ψ σ : ℝ) ≤ cspWeightedVal R Ψ w σ ∧
     cspWeightedVal R Ψ w σ ≤ (1 + ε) * (cspWeight R Ψ σ : ℝ)
 theorem isCSPSparsifier_def (R : Set (Fin r → D)) (Ψ : Finset (Fin r → X)) (ε : ℝ) (w : Ψ → ℝ) :
@@ -393,7 +396,8 @@ theorem isCSPSparsifier_one (R : Set (Fin r → D)) (Ψ : Finset (Fin r → X)) 
   have : (0 : ℝ) ≤ cspWeight R Ψ σ := Nat.cast_nonneg _; constructor <;> nlinarith
 
 /-- Minimum support size `\mathrm{SPR}(Ψ, ε)` of an `ε`-sparsifier of CSP instance `Ψ`. -/
-noncomputable def sprCSPInstance (R : Set (Fin r → D)) (Ψ : Finset (Fin r → X)) (ε : ℝ) : ℕ :=
+@[expose] noncomputable def sprCSPInstance (R : Set (Fin r → D)) (Ψ : Finset (Fin r → X))
+    (ε : ℝ) : ℕ :=
   sInf {k : ℕ | ∃ w : Ψ → ℝ, IsCSPSparsifier R Ψ ε w ∧ weightSuppCard w = k}
 theorem sprCSPInstance_def (R : Set (Fin r → D)) (Ψ : Finset (Fin r → X)) (ε : ℝ) :
     sprCSPInstance R Ψ ε =
@@ -411,7 +415,7 @@ theorem sprCSPInstance_le_card (R : Set (Fin r → D)) (Ψ : Finset (Fin r → X
   (sInf_weightSuppCard_le_card (IsCSPSparsifier R Ψ ε)).trans_eq (Fintype.card_coe Ψ)
 
 /-- Worst-case `ε`-sparsity `\mathrm{SPR}(R, n, ε)` of predicate `R` on `n` variables. -/
-noncomputable def sprCSP (R : Set (Fin r → D)) (n : ℕ) (ε : ℝ) : ℕ :=
+@[expose] noncomputable def sprCSP (R : Set (Fin r → D)) (n : ℕ) (ε : ℝ) : ℕ :=
   (Finset.univ : Finset (Finset (Fin r → Fin n))).sup fun Ψ ↦ sprCSPInstance R Ψ ε
 theorem sprCSP_def (R : Set (Fin r → D)) (n : ℕ) (ε : ℝ) : sprCSP R n ε =
     (Finset.univ : Finset (Finset (Fin r → Fin n))).sup fun Ψ ↦ sprCSPInstance R Ψ ε := rfl
@@ -451,14 +455,15 @@ section Codes
 variable {ι ι' : Type*}
 
 /-- Coordinate support `{i | c i = true}` of a Boolean word `c : ι → Bool`. -/
-def codewordSupp [Fintype ι] (c : ι → Bool) : Finset ι := Finset.univ.filter fun i ↦ c i = true
+@[expose] def codewordSupp [Fintype ι] (c : ι → Bool) : Finset ι :=
+  Finset.univ.filter fun i ↦ c i = true
 theorem codewordSupp_def [Fintype ι] (c : ι → Bool) :
     codewordSupp c = Finset.univ.filter fun i ↦ c i = true := rfl
 @[simp, grind =] theorem mem_codewordSupp [Fintype ι] {c : ι → Bool} {i : ι} :
     i ∈ codewordSupp c ↔ c i = true := by simp [codewordSupp_def]
 
 /-- Hamming weight `\mathrm{Ham}(c)` of a Boolean word `c : ι → Bool`. -/
-def hammingWeight [Fintype ι] (c : ι → Bool) : ℕ := #(codewordSupp c)
+@[expose] def hammingWeight [Fintype ι] (c : ι → Bool) : ℕ := #(codewordSupp c)
 theorem hammingWeight_def [Fintype ι] (c : ι → Bool) :
     hammingWeight c = #(Finset.univ.filter fun i ↦ c i = true) := rfl
 @[simp] theorem hammingWeight_zero [Fintype ι] : hammingWeight (fun _ : ι ↦ false) = 0 := by
@@ -491,7 +496,7 @@ theorem codeSupp_mono [Fintype ι] {C₁ C₂ : Finset (ι → Bool)} (h : C₁ 
   fun _ hi ↦ let ⟨c, hc, hci⟩ := mem_codeSupp.mp hi; mem_codeSupp.mpr ⟨c, h hc, hci⟩
 
 /-- Subcode `C_{≤ d}` of codewords in `C` having Hamming weight at most `d`. -/
-def codeLe [Fintype ι] (C : Finset (ι → Bool)) (d : ℕ) : Finset (ι → Bool) :=
+@[expose] def codeLe [Fintype ι] (C : Finset (ι → Bool)) (d : ℕ) : Finset (ι → Bool) :=
   C.filter fun c ↦ hammingWeight c ≤ d
 theorem codeLe_def [Fintype ι] (C : Finset (ι → Bool)) (d : ℕ) :
     codeLe C d = C.filter fun c ↦ hammingWeight c ≤ d := rfl
@@ -501,7 +506,7 @@ theorem codeLe_subset [Fintype ι] (C : Finset (ι → Bool)) (d : ℕ) : codeLe
   filter_subset _ _
 
 /-- Restriction `c|_S : S → Bool` of a Boolean word `c : ι → Bool` to `S : Finset ι`. -/
-def punctureWord (S : Finset ι) (c : ι → Bool) : S → Bool := fun i ↦ c i.1
+@[expose] def punctureWord (S : Finset ι) (c : ι → Bool) : S → Bool := fun i ↦ c i.1
 theorem punctureWord_def (S : Finset ι) (c : ι → Bool) : punctureWord S c = fun i ↦ c i.1 := rfl
 @[simp, grind =] theorem punctureWord_apply (S : Finset ι) (c : ι → Bool) (i : S) :
     punctureWord S c i = c i.1 := rfl
@@ -545,7 +550,7 @@ theorem reindexCode_symm_reindexCode (e : ι ≃ ι') (C : Finset (ι → Bool))
 
 /-- Coordinate subset `I` is non-redundant for code `C` if `C|_I` contains every unit basis vector
 on `I`. -/
-def IsNonRedundantCode (C : Finset (ι → Bool)) (I : Finset ι) : Prop :=
+@[expose] def IsNonRedundantCode (C : Finset (ι → Bool)) (I : Finset ι) : Prop :=
   ∀ i ∈ I, ∃ c ∈ C, ∀ i' ∈ I, (c i' = true ↔ i' = i)
 theorem isNonRedundantCode_def (C : Finset (ι → Bool)) (I : Finset ι) :
     IsNonRedundantCode C I = (∀ i ∈ I, ∃ c ∈ C, ∀ i' ∈ I, (c i' = true ↔ i' = i)) := rfl
@@ -635,7 +640,8 @@ private lemma nrdCode_reindexCode_le [Fintype ι] [Fintype ι'] (e : ι ≃ ι')
   simpa only [reindexCode_symm_reindexCode] using nrdCode_reindexCode_le e.symm (reindexCode e C)
 
 /-- Weighted coordinate sum `⟨w, c⟩ = ∑_{i : c_i = 1} w(i)` of a Boolean word `c`. -/
-def codeInner [Fintype ι] (w : ι → ℝ) (c : ι → Bool) : ℝ := ∑ i : ι, if c i then w i else 0
+@[expose] def codeInner [Fintype ι] (w : ι → ℝ) (c : ι → Bool) : ℝ :=
+  ∑ i : ι, if c i then w i else 0
 theorem codeInner_def [Fintype ι] (w : ι → ℝ) (c : ι → Bool) :
     codeInner w c = ∑ i : ι, if c i then w i else 0 := rfl
 @[simp] theorem codeInner_zero_left [Fintype ι] (c : ι → Bool) :
@@ -653,7 +659,7 @@ theorem codeInner_nonneg [Fintype ι] {w : ι → ℝ} (hw : ∀ i, 0 ≤ w i) (
     fun _ ↦ rfl
 
 /-- `w : ι → ℝ` is an `ε`-sparsifier of Boolean code `C`. -/
-def IsCodeSparsifier [Fintype ι] (C : Finset (ι → Bool)) (ε : ℝ) (w : ι → ℝ) : Prop :=
+@[expose] def IsCodeSparsifier [Fintype ι] (C : Finset (ι → Bool)) (ε : ℝ) (w : ι → ℝ) : Prop :=
   (∀ i, 0 ≤ w i) ∧ ∀ c ∈ C, (1 - ε) * (hammingWeight c : ℝ) ≤ codeInner w c ∧
     codeInner w c ≤ (1 + ε) * (hammingWeight c : ℝ)
 theorem isCodeSparsifier_def [Fintype ι] (C : Finset (ι → Bool)) (ε : ℝ) (w : ι → ℝ) :
@@ -669,10 +675,11 @@ theorem IsCodeSparsifier.anti_code [Fintype ι] {C₁ C₂ : Finset (ι → Bool
   ⟨h.1, fun c hc ↦ h.2 c (hC hc)⟩
 
 /-- Minimum support size `\mathrm{SPR}(C, ε)` of an `ε`-sparsifier of Boolean code `C`. -/
-noncomputable def sprCode [Fintype ι] (C : Finset (ι → Bool)) (ε : ℝ) : ℕ :=
+@[expose] noncomputable def sprCode [Fintype ι] (C : Finset (ι → Bool)) (ε : ℝ) : ℕ :=
   sInf {k : ℕ | ∃ w : ι → ℝ, IsCodeSparsifier C ε w ∧ weightSuppCard w = k}
 theorem sprCode_def [Fintype ι] (C : Finset (ι → Bool)) (ε : ℝ) :
     sprCode C ε = sInf {k : ℕ | ∃ w : ι → ℝ, IsCodeSparsifier C ε w ∧ weightSuppCard w = k} := rfl
+
 theorem sprCode_le_of_isCodeSparsifier [Fintype ι] {C : Finset (ι → Bool)} {ε : ℝ} {w : ι → ℝ}
     (hw : IsCodeSparsifier C ε w) : sprCode C ε ≤ weightSuppCard w := Nat.sInf_le ⟨w, hw, rfl⟩
 theorem exists_isCodeSparsifier_eq_sprCode [Fintype ι] (C : Finset (ι → Bool)) {ε : ℝ}
@@ -777,7 +784,7 @@ section BridgeAndWeighted
 variable {ι ι' : Type*} {r : ℕ} {D X : Type*}
 
 /-- `w : ι → ℝ` is a `(w₀, ε)`-sparsifier of Boolean code `C`. -/
-def IsWeightedCodeSparsifier [Fintype ι] (C : Finset (ι → Bool)) (w₀ : ι → ℝ) (ε : ℝ)
+@[expose] def IsWeightedCodeSparsifier [Fintype ι] (C : Finset (ι → Bool)) (w₀ : ι → ℝ) (ε : ℝ)
     (w : ι → ℝ) : Prop :=
   (∀ i, 0 ≤ w i) ∧ ∀ c ∈ C,
     (1 - ε) * codeInner w₀ c ≤ codeInner w c ∧ codeInner w c ≤ (1 + ε) * codeInner w₀ c
@@ -809,7 +816,8 @@ theorem isWeightedCodeSparsifier_self [Fintype ι] (C : Finset (ι → Bool)) {w
   simpa [Function.comp_def] using isWeightedCodeSparsifier_reindexCode_iff e C (fun _ ↦ 1) ε w'
 
 /-- Minimum support size of a `(w₀, ε)`-sparsifier of code `C` for a fixed weight `w₀`. -/
-noncomputable def wsprCodeFixed [Fintype ι] (C : Finset (ι → Bool)) (w₀ : ι → ℝ) (ε : ℝ) : ℕ :=
+@[expose] noncomputable def wsprCodeFixed [Fintype ι] (C : Finset (ι → Bool)) (w₀ : ι → ℝ)
+    (ε : ℝ) : ℕ :=
   sInf {k : ℕ | ∃ w : ι → ℝ, IsWeightedCodeSparsifier C w₀ ε w ∧ weightSuppCard w = k}
 theorem wsprCodeFixed_def [Fintype ι] (C : Finset (ι → Bool)) (w₀ : ι → ℝ) (ε : ℝ) :
     wsprCodeFixed C w₀ ε =
@@ -842,7 +850,7 @@ theorem wsprCodeFixed_le_card [Fintype ι] (C : Finset (ι → Bool)) (w₀ : ι
   simpa [Function.comp_def] using wsprCodeFixed_reindexCode e C (fun _ ↦ 1) ε
 
 /-- Worst-case weighted `ε`-sparsity `\mathrm{wSPR}(C, ε)` over all `w₀ : ι → ℝ_{> 0}`. -/
-noncomputable def wsprCode [Fintype ι] (C : Finset (ι → Bool)) (ε : ℝ) : ℕ :=
+@[expose] noncomputable def wsprCode [Fintype ι] (C : Finset (ι → Bool)) (ε : ℝ) : ℕ :=
   sSup {k : ℕ | ∃ w₀ : ι → ℝ, (∀ i, 0 < w₀ i) ∧ wsprCodeFixed C w₀ ε = k}
 theorem wsprCode_def [Fintype ι] (C : Finset (ι → Bool)) (ε : ℝ) :
     wsprCode C ε = sSup {k : ℕ | ∃ w₀ : ι → ℝ, (∀ i, 0 < w₀ i) ∧ wsprCodeFixed C w₀ ε = k} := rfl
@@ -969,7 +977,7 @@ theorem nrdCSP_compl_eq_sup_nrdCode_satCode [Fintype D] (R : Set (Fin r → D)) 
   exact sup_congr rfl fun Ψ _ ↦ nrdCSPInstance_compl_eq_nrdCode_satCode R Ψ
 
 /-- `w : Ψ → ℝ` is a `(w₀, ε)`-sparsifier of CSP instance `Ψ` for predicate `R`. -/
-def IsWeightedCSPSparsifier (R : Set (Fin r → D)) (Ψ : Finset (Fin r → X)) (w₀ : Ψ → ℝ)
+@[expose] def IsWeightedCSPSparsifier (R : Set (Fin r → D)) (Ψ : Finset (Fin r → X)) (w₀ : Ψ → ℝ)
     (ε : ℝ) (w : Ψ → ℝ) : Prop :=
   (∀ y, 0 ≤ w y) ∧ ∀ σ : X → D,
     (1 - ε) * cspWeightedVal R Ψ w₀ σ ≤ cspWeightedVal R Ψ w σ ∧
@@ -980,8 +988,8 @@ theorem isWeightedCSPSparsifier_def (R : Set (Fin r → D)) (Ψ : Finset (Fin r 
         cspWeightedVal R Ψ w σ ≤ (1 + ε) * cspWeightedVal R Ψ w₀ σ) := rfl
 
 /-- Minimum support size of a `(w₀, ε)`-sparsifier of weighted CSP instance `(Ψ, w₀)`. -/
-noncomputable def wsprCSPInstance (R : Set (Fin r → D)) (Ψ : Finset (Fin r → X)) (w₀ : Ψ → ℝ)
-    (ε : ℝ) : ℕ :=
+@[expose] noncomputable def wsprCSPInstance (R : Set (Fin r → D)) (Ψ : Finset (Fin r → X))
+    (w₀ : Ψ → ℝ) (ε : ℝ) : ℕ :=
   sInf {k : ℕ | ∃ w : Ψ → ℝ, IsWeightedCSPSparsifier R Ψ w₀ ε w ∧ weightSuppCard w = k}
 theorem wsprCSPInstance_def (R : Set (Fin r → D)) (Ψ : Finset (Fin r → X)) (w₀ : Ψ → ℝ) (ε : ℝ) :
     wsprCSPInstance R Ψ w₀ ε =
@@ -999,7 +1007,7 @@ theorem wsprCSPInstance_le_card (R : Set (Fin r → D)) (Ψ : Finset (Fin r → 
   (sInf_weightSuppCard_le_card (IsWeightedCSPSparsifier R Ψ w₀ ε)).trans_eq (Fintype.card_coe Ψ)
 
 /-- Worst-case weighted `ε`-sparsity `\mathrm{wSPR}(R, n, ε)` of predicate `R` on `n` variables. -/
-noncomputable def wsprCSP (R : Set (Fin r → D)) (n : ℕ) (ε : ℝ) : ℕ :=
+@[expose] noncomputable def wsprCSP (R : Set (Fin r → D)) (n : ℕ) (ε : ℝ) : ℕ :=
   sSup {k : ℕ | ∃ (Ψ : Finset (Fin r → Fin n)) (w₀ : Ψ → ℝ),
     (∀ y, 0 < w₀ y) ∧ wsprCSPInstance R Ψ w₀ ε = k}
 theorem wsprCSP_def (R : Set (Fin r → D)) (n : ℕ) (ε : ℝ) :
@@ -1038,7 +1046,8 @@ theorem wsprCSP_eq_sup_wsprCode_satCode [Fintype D] (R : Set (Fin r → D)) (n :
 
 /-- A chain of length `ℓ` in Boolean code `C` is a pair of injective maps `a : Fin ℓ → ι` and
 `c : Fin ℓ → ι → Bool` into `C` with `1`s on the diagonal and `0`s strictly below the diagonal. -/
-def IsCodeChain (C : Finset (ι → Bool)) (ℓ : ℕ) (a : Fin ℓ → ι) (c : Fin ℓ → ι → Bool) : Prop :=
+@[expose] def IsCodeChain (C : Finset (ι → Bool)) (ℓ : ℕ) (a : Fin ℓ → ι) (c : Fin ℓ → ι → Bool) :
+    Prop :=
   Function.Injective a ∧ Function.Injective c ∧ (∀ i, c i ∈ C) ∧
     (∀ i, c i (a i) = true) ∧ ∀ i j, i < j → c j (a i) = false
 theorem isCodeChain_def (C : Finset (ι → Bool)) (ℓ : ℕ) (a : Fin ℓ → ι) (c : Fin ℓ → ι → Bool) :
@@ -1056,7 +1065,7 @@ theorem isCodeChain_zero (C : Finset (ι → Bool)) : IsCodeChain C 0 Fin.elim0 
   ⟨fun i ↦ i.elim0, fun i ↦ i.elim0, fun i ↦ i.elim0, fun i ↦ i.elim0, fun i ↦ i.elim0⟩
 
 /-- Chain length `\mathrm{CL}(C)` of a Boolean code `C`. -/
-noncomputable def clCode (C : Finset (ι → Bool)) : ℕ :=
+@[expose] noncomputable def clCode (C : Finset (ι → Bool)) : ℕ :=
   sSup {ℓ : ℕ | ∃ (a : Fin ℓ → ι) (c : Fin ℓ → ι → Bool), IsCodeChain C ℓ a c}
 theorem clCode_def (C : Finset (ι → Bool)) :
     clCode C = sSup {ℓ : ℕ | ∃ (a : Fin ℓ → ι) (c : Fin ℓ → ι → Bool), IsCodeChain C ℓ a c} := rfl
@@ -1121,7 +1130,8 @@ theorem nrdCode_le_clCode [Fintype ι] (C : Finset (ι → Bool)) : nrdCode C �
   · exact absurd (e.injective (Subtype.ext ((hcw_iff (e j) (e i).1 (e i).2).mp hval))) hij.ne
 
 /-- A chain of length `ℓ` for CSP predicate `R` on variable type `X`. -/
-def IsCSPChain (R : Set (Fin r → D)) (X : Type*) (ℓ : ℕ) (Ψ : Fin ℓ → Finset (Fin r → X)) : Prop :=
+@[expose] def IsCSPChain (R : Set (Fin r → D)) (X : Type*) (ℓ : ℕ)
+    (Ψ : Fin ℓ → Finset (Fin r → X)) : Prop :=
   ∀ i j : Fin ℓ, i < j → satCSP R (Ψ i) ⊂ satCSP R (Ψ j)
 theorem isCSPChain_def (R : Set (Fin r → D)) (X : Type*) (ℓ : ℕ) (Ψ : Fin ℓ → Finset (Fin r → X)) :
     IsCSPChain R X ℓ Ψ = (∀ i j : Fin ℓ, i < j → satCSP R (Ψ i) ⊂ satCSP R (Ψ j)) := rfl
@@ -1129,7 +1139,7 @@ theorem isCSPChain_one (R : Set (Fin r → D)) : IsCSPChain R X 1 (fun _ ↦ ∅
   fun _ _ hij ↦ absurd hij (by omega)
 
 /-- Chain length `\mathrm{CL}(R, n)` of CSP predicate `R` on `n` variables. -/
-noncomputable def clCSP (R : Set (Fin r → D)) (n : ℕ) : ℕ :=
+@[expose] noncomputable def clCSP (R : Set (Fin r → D)) (n : ℕ) : ℕ :=
   sSup {ℓ : ℕ | ∃ Ψ : Fin ℓ → Finset (Fin r → Fin n), IsCSPChain R (Fin n) ℓ Ψ}
 theorem clCSP_def (R : Set (Fin r → D)) (n : ℕ) :
     clCSP R n = sSup {ℓ : ℕ | ∃ Ψ : Fin ℓ → Finset (Fin r → Fin n), IsCSPChain R (Fin n) ℓ Ψ} := rfl

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: L. L. Salcedo, "Reduction of unitary
-   operators, quantum graphs and quantum channels", arXiv:2407.19536 (v1),
-   https://arxiv.org/abs/2407.19536v1, DOI: https://doi.org/10.1088/1751-8121/ada2c8. Original
+   operators, quantum graphs and quantum channels", arXiv:2407.19536 (v2),
+   https://arxiv.org/abs/2407.19536v2, DOI: https://doi.org/10.1088/1751-8121/ada2c8. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -55,7 +55,7 @@ unitary matrices, and the 5-to-3 reduction example of Figure 3 (`FIG3.pdf`).
 
 * `paper.v2.tex` Section 3: Def. 3 (`df:3`, lines 1725-1735), order independence (1737-1740), `Ω`
   (1742-1786), Theorem 4 (`th:5`, lines 1790-1844), `FIG3.pdf` (1846-1856), and `(3.12)`
-  (`eq:2.12`, lines 1858-1888), `arXiv:2407.19536v1`.
+  (`eq:2.12`, lines 1858-1888), `arXiv:2407.19536v2`.
 
 ## Formalization Notes
 

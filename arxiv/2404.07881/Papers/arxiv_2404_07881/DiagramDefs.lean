@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chris Jones, Lucas Pesenti, "Fourier
-   Analysis of Iterative Algorithms", arXiv:2404.07881, https://arxiv.org/abs/2404.07881.
+   Analysis of Iterative Algorithms", arXiv:2404.07881v2, https://arxiv.org/abs/2404.07881.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import Mathlib.Tactic.Ring
 Formalizes the combinatorial objects and evaluation maps from Sections 3–4 (`diagram-calculus.tex`,
 `asymptotic-operations-new.tex`, `results-statement.tex`) and Appendices A–B (`app-fourier.tex`,
 `app-omitted-proofs.tex`, `app-scalars.tex`) of Jones and Pesenti, *"Fourier Analysis of Iterative
-Algorithms"* (`arXiv:2404.07881`).
+Algorithms"* (`arXiv:2404.07881v2`).
 
 ## Main definitions
 

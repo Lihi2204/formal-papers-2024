@@ -1,5 +1,7 @@
 # Completely Decomposable Rank-Metric Codes (`arXiv:2406.19026`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Paolo Santonastaso, *"Completely decomposable rank-metric codes"*, *Linear Algebra and its Applications* (2025), DOI `10.1016/j.laa.2025.07.037`, `arXiv:2406.19026` (`mainnew2.tex`; staged `NOTICE` omits a `vN` suffix).
 
 **Verification scope**: All compiled definitions, constructions, lemmas, propositions, theorems, corollaries, and concrete examples in `mainnew2.tex` are formalized under strictly **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and no additional axioms. Six local statement discrepancies in the compiled source (missing nondegeneracy, block-length, $e \ge 2$, $k \ge 2$, or $t < e$ hypotheses and one exponent typo) are documented under `## Formalization Notes` below, witnessed by explicit finite-field counterexamples in [`ErrataCounterexamples.lean`](Papers/arxiv_2406_19026/ErrataCounterexamples.lean), and paired with full proofs of the sharp repaired statements.
@@ -9,7 +11,7 @@ Lean 4 formalization of Paolo Santonastaso, *"Completely decomposable rank-metri
 - **Title**: *Completely decomposable rank-metric codes*
 - **Author(s)**: Paolo Santonastaso
 - **Copyright**: Copyright © 2025 Paolo Santonastaso (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2406.19026 (`arXiv:2406.19026`, no `vN` version suffix recorded in `NOTICE`); DOI: https://doi.org/10.1016/j.laa.2025.07.037; Linear Algebra and its Applications
+- **Source**: https://arxiv.org/abs/2406.19026 (`arXiv:2406.19026v1`, no `vN` version suffix recorded in `NOTICE`); DOI: https://doi.org/10.1016/j.laa.2025.07.037; Linear Algebra and its Applications
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

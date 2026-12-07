@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daiki Tsuzuki, Kentaro Ohki, "Low-rank
    approximated Kalman filter using Oja's principal component flow for discrete-time linear
-   systems", arXiv:2407.05675, https://arxiv.org/abs/2407.05675v1. Original paper copyright (c)
+   systems", arXiv:2407.05675, https://arxiv.org/abs/2407.05675v2. Original paper copyright (c)
    2024 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -34,7 +34,7 @@ import TauCeti.Topology.Instances.Matrix
 This module formalizes the Oja flow ODE, Stiefel manifold invariance, equilibrium set $\mathbb{S}$,
 right orthogonal gauge invariance, real spectral gap, and principal equilibrium set $\mathcal{U}$
 from Section 2.2 of Daiki Tsuzuki and Kentaro Ohki, *Low-rank approximated Kalman filter using Oja's
-principal component flow for discrete-time linear systems* (`arXiv:2407.05675v1`), proved under
+principal component flow for discrete-time linear systems* (`arXiv:2407.05675v2`), proved under
 standard Lean axioms. (Stability of $\mathcal{U}$, eigenvalue preservation, and the Section 5
 continuous-time reduced QR gauge relation are formalized in `OjaStability`, `OjaEigenvalues`,
 and `ContinuousQRGauge`.)
@@ -70,7 +70,7 @@ Corresponds to `SICE24.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_05675
 
@@ -145,6 +145,7 @@ private lemma hasDerivAt_matrix_transpose {a b : Type*} [Finite a] [Finite b]
 
 /-- The Oja flow vector field $\varepsilon^{-1} (I_n - U U^\top) A U$ on
 $M_{n \times r}(\mathbb{R})$. -/
+@[expose]
 noncomputable def ojaVecField [Fintype n] [DecidableEq n] [Fintype r]
     (A : Matrix n n ℝ) (ε : ℝ) (U : Matrix n r ℝ) : Matrix n r ℝ :=
   ε⁻¹ • ((1 - U * Uᵀ) * A * U)
@@ -230,6 +231,7 @@ theorem contDiff_ojaVecField [Fintype n] [DecidableEq n] [Fintype r]
   exact toPi.contDiff.comp hpi
 
 /-- Forward Oja flow solution predicate on `[0, ∞)` with initial value `U₀`. -/
+@[expose]
 def IsOjaSol [Fintype n] [DecidableEq n] [Fintype r]
     (A : Matrix n n ℝ) (ε : ℝ) (U₀ : Matrix n r ℝ) (U : ℝ → Matrix n r ℝ) : Prop :=
   ODE.IsGlobalForwardODESol (ojaVecField A ε) univ U₀ U
@@ -389,6 +391,7 @@ section EquilibriumAndSpectralGap
 
 /-- The Oja equilibrium set $\mathbb{S}(A, r) \subseteq \mathrm{St}(r, n)$ consisting of all
 Stiefel matrices $U$ satisfying $(I_n - U U^\top) A U = 0$. -/
+@[expose]
 def ojaEquilibriumSet {n r : Type*} [Fintype n] [DecidableEq n] [Fintype r] [DecidableEq r]
     (A : Matrix n n ℝ) : Set (Matrix n r ℝ) :=
   {U ∈ Matrix.stiefelMatrixSet n r | (1 - U * Uᵀ) * A * U = 0}
@@ -483,6 +486,7 @@ theorem isCompact_ojaEquilibriumSet {n r : Type*} [Fintype n] [DecidableEq n] [F
 $\theta \in \mathbb{R}$ strictly separating the $r$ dominant complex eigenvalues (counted with
 algebraic multiplicity in `(A.charpoly.map (algebraMap ℝ ℂ)).roots`) from the remaining $n - r$.
 Equivalently, $\Re(\lambda_r(A)) > \Re(\lambda_{r+1}(A))$ when $0 < r < n$. -/
+@[expose]
 def ojaSpectralGap {n : Type*} [Fintype n] [DecidableEq n]
     (A : Matrix n n ℝ) (r : ℕ) : Prop :=
   ∃ θ : ℝ, ((A.charpoly.map (algebraMap ℝ ℂ)).roots.filter (fun z : ℂ ↦ θ < z.re)).card = r
@@ -520,6 +524,7 @@ $U \in \mathbb{S}(A, r)$ whose reduced matrix $U^\top A U$ captures the $r$ domi
 eigenvalues of $A$ (for every threshold $\theta$ witnessing `ojaSpectralGap A r`, all complex
 eigenvalues of $U^\top A U$ have real part $> \theta$ while all remaining eigenvalues of $A$ not
 in $(U^\top A U)$ have real part $\le \theta$). When no spectral gap exists at $r$, this is `∅`. -/
+@[expose]
 def ojaPrincipalSet {n r : Type*} [Fintype n] [DecidableEq n] [Fintype r] [DecidableEq r]
     (A : Matrix n n ℝ) : Set (Matrix n r ℝ) :=
   {U ∈ ojaEquilibriumSet A |

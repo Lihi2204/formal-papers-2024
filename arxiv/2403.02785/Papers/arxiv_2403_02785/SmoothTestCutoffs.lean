@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuri Ashrafyan, Diogo Gomes, "A
-   Fully-discrete Semi-Lagrangian scheme for a price formation MFG model", arXiv:2403.02785 (v1),
+   Fully-discrete Semi-Lagrangian scheme for a price formation MFG model", arXiv:2403.02785 (v2),
    https://arxiv.org/abs/2403.02785. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Basic
 # Smooth Spatial Test Cutoffs and Sampled Relaxed-Control Convergence
 
 This module provides the smooth $C^2$ spatial cutoff and spline approximation infrastructure plus
-uniform optimal-control convergence on compact sets needed for Section 7.2 of `arXiv:2403.02785v1`
+uniform optimal-control convergence on compact sets needed for Section 7.2 of `arXiv:2403.02785v2`
 under standard Lean axioms:
 
 1. **Smooth quintic cutoff & $C^2$ spline approximation**: `smoothSpatialCutoff`,

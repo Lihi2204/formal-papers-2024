@@ -20,9 +20,8 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 /-!
 # Multiplicative Spherical Indicatrices in $\mathbb{E}_*^3$
 
-Formalizes Section 4.1 (`\label{sec2}`, Propositions 4.1, 4.3, 4.4 `\label{n2}`, 4.6 `\label{n1}`,
-4.7, 4.9 and Theorems 4.2, 4.5, 4.8) of Has & Yılmaz, *On non-Newtonian Helices in Multiplicative
-Euclidean Space*, `arXiv:2403.11282v1`.
+Formalizes Section 4.1 (Propositions 4.1, 4.3, 4.4, 4.6, 4.7, 4.9 and Theorems 4.2, 4.5, 4.8)
+of Has & Yılmaz, *On non-Newtonian Helices in Multiplicative Euclidean Space*, `arXiv:2403.11282v1`.
 
 ## Main declarations
 
@@ -36,17 +35,18 @@ Euclidean Space*, `arXiv:2403.11282v1`.
   `tangentIndicatrix_curvatures`: arc length, Frenet frame, curvature, and torsion of
   $\mathbf{x}_t$ (Proposition 4.1, Theorem 4.2, Proposition 4.3).
 - `Papers.arxiv_2403_11282.normalIndicatrix_arcLength`, `normalIndicatrix_frenet_vectors`,
-  `normalIndicatrix_curvatures`: arc length, Frenet frame, curvature, and torsion of
-  $\mathbf{x}_n$ (Proposition 4.4 `\label{n2}`, Theorem 4.5, Proposition 4.6 `\label{n1}`).
+  `normalIndicatrix_frenet_vectors_div_free`, `normalIndicatrix_curvatures`: arc length, Frenet
+  frame, curvature, and torsion of $\mathbf{x}_n$ (Proposition 4.4, Theorem 4.5, Proposition 4.6).
 - `Papers.arxiv_2403_11282.binormalIndicatrix_arcLength`, `binormalIndicatrix_frenet_vectors`,
   `binormalIndicatrix_curvatures`: arc length, Frenet frame, curvature, and torsion of
   $\mathbf{x}_b$ (Proposition 4.7, Theorem 4.8, Proposition 4.9).
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` for source sign and exponent typos in Section 4.1
-(Theorem 4.5 $B_n$ sign, Proposition 4.6 `\eqref{n1}` exponents in $\kappa_n, \tau_n, \Gamma$, and
-Proposition 4.9 $\tau_b$ argument $\log f(s)$).
+See `README.md#formalization-notes` for source sign and exponent notes in Section 4.1
+(Theorem 4.5 $B_n$ sign and $\sigma \neq 0_*$ guard, Proposition 4.6 Eq. (11) exponents in
+$\kappa_n, \tau_n, \Gamma$, Proposition 4.9 $\tau_b$ argument $\log f(s)$, and Proposition 4.1
+missing $\log$ in the exponential display).
 -/
 
 public section
@@ -118,7 +118,7 @@ theorem logStar_mulSlantRatio (x : RStar → EStar3) (s : RStar) :
           (1 + logStar (mulTorsionCurvatureRatio x s) ^ 2) ^ ((3 : ℝ) / 2)) := by
   simp [mulSlantRatio_def]
 
-/-- Equivalence of `mulSlantRatio` with the paper's slant-helix expression Eq. `\eqref{n3}`
+/-- Equivalence of `mulSlantRatio` with the paper's slant-helix expression Eq. (12)
 $\sigma(s) = [\kappa^{2*}(s) /_* (\kappa^{2*}(s) +_* \tau^{2*}(s))^{\frac{3}{2}*}] \cdot_*
 (\tau(s) /_* \kappa(s))^*$ when $\log_* \kappa(s) > 0$. -/
 theorem mulSlantRatio_eq_paper_formula {x : RStar → EStar3} {s : RStar}
@@ -237,99 +237,101 @@ section MovingFrameHelpers
 
 local notation "ℝ³" => EuclideanSpace ℝ (Fin 3)
 
-private lemma inner_eq_dot (u v : ℝ³) : ⟪u, v⟫ = ofLp u ⬝ᵥ ofLp v := by
-  rw [EuclideanSpace.inner_eq_star_dotProduct, star_trivial, dotProduct_comm]
-
-private lemma norm_sq_eq_dot_self (u : ℝ³) : ‖u‖ ^ 2 = ofLp u ⬝ᵥ ofLp u := by
-  rw [← real_inner_self_eq_norm_sq, inner_eq_dot]
-
 private lemma cross_orthonormal_triple {e₁ e₂ e₃ : ℝ³}
     (h1 : ‖e₁‖ = 1) (h2 : ‖e₂‖ = 1) (h12 : ⟪e₁, e₂⟫ = 0)
     (h3 : toLp 2 (ofLp e₁ ⨯₃ ofLp e₂) = e₃) :
     toLp 2 (ofLp e₂ ⨯₃ ofLp e₃) = e₁ ∧ toLp 2 (ofLp e₃ ⨯₃ ofLp e₁) = e₂ := by
-  have hd1 : ofLp e₁ ⬝ᵥ ofLp e₁ = 1 := by rw [← norm_sq_eq_dot_self, h1, one_pow]
-  have hd2 : ofLp e₂ ⬝ᵥ ofLp e₂ = 1 := by rw [← norm_sq_eq_dot_self, h2, one_pow]
-  have hd12 : ofLp e₁ ⬝ᵥ ofLp e₂ = 0 := by rw [← inner_eq_dot, h12]
+  have hd1 : ofLp e₁ ⬝ᵥ ofLp e₁ = 1 := by
+    have h := real_inner_self_eq_norm_sq e₁
+    rwa [h1, one_pow, EuclideanSpace.inner_eq_star_dotProduct, star_trivial] at h
+  have hd2 : ofLp e₂ ⬝ᵥ ofLp e₂ = 1 := by
+    have h := real_inner_self_eq_norm_sq e₂
+    rwa [h2, one_pow, EuclideanSpace.inner_eq_star_dotProduct, star_trivial] at h
+  have hd12 : ofLp e₁ ⬝ᵥ ofLp e₂ = 0 := by
+    simpa [EuclideanSpace.inner_eq_star_dotProduct, star_trivial, dotProduct_comm] using h12
   have hd21 : ofLp e₂ ⬝ᵥ ofLp e₁ = 0 := by rw [dotProduct_comm, hd12]
   refine ⟨?_, ?_⟩
   · ext i; rw [← h3, ofLp_toLp]
     have hcc := congrFun (cross_cross_eq_smul_sub_smul (ofLp e₁) (ofLp e₂) (ofLp e₂)) i
     have hanti : crossProduct (ofLp e₂) (crossProduct (ofLp e₁) (ofLp e₂)) i =
         -crossProduct (crossProduct (ofLp e₁) (ofLp e₂)) (ofLp e₂) i := by
-      simpa [Pi.neg_apply] using
-        (congrFun (cross_anticomm (crossProduct (ofLp e₁) (ofLp e₂)) (ofLp e₂)) i).symm
+      simpa [Pi.neg_apply] using (congrFun (cross_anticomm _ (ofLp e₂)) i).symm
     dsimp only [ofLp_toLp]; rw [hanti, hcc]; simp [hd2, hd12]
   · ext i; rw [← h3, ofLp_toLp]
     have hcc := congrFun (cross_cross_eq_smul_sub_smul (ofLp e₁) (ofLp e₂) (ofLp e₁)) i
     dsimp only [ofLp_toLp]; rw [hcc]; simp [hd1, hd21]
 
-/-- Derives the Euclidean Frenet frame, curvature, and torsion of a $C^3$ curve $\eta$ on an open
-set $U$ from a right-handed orthonormal moving frame $(E_1, E_2, E_3)$ satisfying
-$\eta' = v E_1$, $E_1' = v k_0 E_2$, and $E_2' = -v k_0 E_1 + v \tau_0 E_3$ ($v, k_0 > 0$). -/
-private lemma frenet_of_moving_frame {U : Set ℝ} (hU : IsOpen U) {η : ℝ → ℝ³}
-    (hη : ContDiffOn ℝ 3 η U) {E₁ E₂ E₃ : ℝ → ℝ³} {v k₀ τ₀ : ℝ → ℝ}
+private abbrev MovingFrameSpec (η E₁ E₂ E₃ : ℝ → ℝ³) (v k₀ : ℝ → ℝ) (u : ℝ) : Prop :=
+  ‖deriv η u‖ = v u ∧ deriv η u ≠ 0 ∧ InnerProductGeometry.curveNormalAccel η u ≠ 0 ∧
+  InnerProductGeometry.curveTangent η u = E₁ u ∧
+  InnerProductGeometry.principalNormal η u = E₂ u ∧
+  InnerProductGeometry.curveBinormal η u = E₃ u ∧
+  InnerProductGeometry.frenetCurvature η u = k₀ u
+
+/-- Derives the Euclidean Frenet frame and curvature of a curve $\eta$ on an open set $U$ from an
+orthonormal moving frame $(E_1, E_2, E_3)$ satisfying $\eta' = v E_1$ and $E_1' = v k_0 E_2$
+($v, k_0 > 0$). -/
+private lemma frenet_vectors_of_moving_frame {U : Set ℝ} (hU : IsOpen U) {η : ℝ → ℝ³}
+    {E₁ E₂ E₃ : ℝ → ℝ³} {v k₀ : ℝ → ℝ}
     (hv_pos : ∀ u ∈ U, 0 < v u) (hk_pos : ∀ u ∈ U, 0 < k₀ u)
     (hv_diff : ∀ u ∈ U, DifferentiableAt ℝ v u)
     (hE₁_diff : ∀ u ∈ U, DifferentiableAt ℝ E₁ u)
     (hη' : ∀ u ∈ U, deriv η u = v u • E₁ u)
     (hE₁' : ∀ u ∈ U, deriv E₁ u = (v u * k₀ u) • E₂ u)
-    (hE₂' : ∀ u ∈ U, deriv E₂ u = -(v u * k₀ u) • E₁ u + (v u * τ₀ u) • E₃ u)
     (hE₁_norm : ∀ u ∈ U, ‖E₁ u‖ = 1) (hE₂_norm : ∀ u ∈ U, ‖E₂ u‖ = 1)
-    (hE₃_norm : ∀ u ∈ U, ‖E₃ u‖ = 1)
-    (hE₁₂ : ∀ u ∈ U, ⟪E₁ u, E₂ u⟫ = 0) (hE₁₃ : ∀ u ∈ U, ⟪E₁ u, E₃ u⟫ = 0)
+    (hE₁₂ : ∀ u ∈ U, ⟪E₁ u, E₂ u⟫ = 0)
     (hE_cross : ∀ u ∈ U, toLp 2 (ofLp (E₁ u) ⨯₃ ofLp (E₂ u)) = E₃ u) :
-    ∀ t ∈ U,
-      InnerProductGeometry.curveTangent η t = E₁ t ∧
-      InnerProductGeometry.principalNormal η t = E₂ t ∧
-      InnerProductGeometry.curveBinormal η t = E₃ t ∧
-      InnerProductGeometry.frenetCurvature η t = k₀ t ∧
-      InnerProductGeometry.frenetTorsion η t = τ₀ t := by
-  have hpoint : ∀ u ∈ U,
-      ‖deriv η u‖ = v u ∧ deriv η u ≠ 0 ∧
-      InnerProductGeometry.curveNormalAccel η u ≠ 0 ∧
-      InnerProductGeometry.curveTangent η u = E₁ u ∧
-      InnerProductGeometry.principalNormal η u = E₂ u ∧
-      InnerProductGeometry.curveBinormal η u = E₃ u ∧
-      InnerProductGeometry.frenetCurvature η u = k₀ u := by
-    intro u hu
-    have hvu : 0 < v u := hv_pos u hu
-    have hku : 0 < k₀ u := hk_pos u hu
-    have hspeed : ‖deriv η u‖ = v u := by
-      rw [hη' u hu, norm_smul, Real.norm_eq_abs, abs_of_pos hvu, hE₁_norm u hu, mul_one]
-    have hreg : deriv η u ≠ 0 := by rw [← norm_ne_zero_iff, hspeed]; exact hvu.ne'
-    have hT : InnerProductGeometry.curveTangent η u = E₁ u := by
-      rw [InnerProductGeometry.curveTangent_def, hspeed, hη' u hu, smul_smul,
-        inv_mul_cancel₀ hvu.ne', one_smul]
-    have hev_η' : deriv η =ᶠ[nhds u] fun r ↦ v r • E₁ r :=
-      Filter.eventually_of_mem (hU.mem_nhds hu) hη'
-    have hdd_has : HasDerivAt (fun r ↦ v r • E₁ r)
-        (deriv v u • E₁ u + v u • ((v u * k₀ u) • E₂ u)) u := by
-      have h1 := (hv_diff u hu).hasDerivAt.smul (hE₁_diff u hu).hasDerivAt
-      rwa [hE₁' u hu, add_comm] at h1
-    have hdd : deriv (deriv η) u = deriv v u • E₁ u + (v u ^ 2 * k₀ u) • E₂ u := by
-      rw [hev_η'.deriv_eq, hdd_has.deriv, smul_smul]; ring_nf
-    have hE₂₁ : ⟪E₂ u, E₁ u⟫ = 0 := by rw [real_inner_comm, hE₁₂ u hu]
-    have hinner : ⟪deriv (deriv η) u, deriv η u⟫ = deriv v u * v u := by
-      rw [hdd, hη' u hu, inner_add_left, real_inner_smul_left, real_inner_smul_left,
-        real_inner_smul_right, real_inner_smul_right, real_inner_self_eq_norm_sq,
-        hE₁_norm u hu, hE₂₁]; ring
-    have hacc_eq : InnerProductGeometry.curveNormalAccel η u = (v u ^ 2 * k₀ u) • E₂ u := by
-      rw [InnerProductGeometry.curveNormalAccel_def, hinner, hdd, hspeed, hη' u hu, smul_smul,
-        smul_smul]
-      have hc : (v u ^ 2)⁻¹ * (deriv v u * v u) * v u = deriv v u := by field_simp [hvu.ne']
-      rw [hc, add_comm, add_sub_cancel_right]
-    have hacc_norm : ‖InnerProductGeometry.curveNormalAccel η u‖ = v u ^ 2 * k₀ u := by
-      rw [hacc_eq, norm_smul, Real.norm_eq_abs, abs_of_pos (by positivity), hE₂_norm u hu, mul_one]
-    have hacc : InnerProductGeometry.curveNormalAccel η u ≠ 0 := by
-      rw [← norm_ne_zero_iff, hacc_norm]; positivity
-    have hκ : InnerProductGeometry.frenetCurvature η u = k₀ u := by
-      rw [InnerProductGeometry.frenetCurvature_def, hspeed, hacc_norm]; field_simp [hvu.ne']
-    have hN : InnerProductGeometry.principalNormal η u = E₂ u := by
-      rw [InnerProductGeometry.principalNormal_def, hacc_norm, hacc_eq, smul_smul,
-        inv_mul_cancel₀ (by positivity), one_smul]
-    have hB : InnerProductGeometry.curveBinormal η u = E₃ u := by
-      rw [InnerProductGeometry.curveBinormal_def, hT, hN, hE_cross u hu]
-    exact ⟨hspeed, hreg, hacc, hT, hN, hB, hκ⟩
+    ∀ u ∈ U, MovingFrameSpec η E₁ E₂ E₃ v k₀ u := by
+  intro u hu
+  have hvu : 0 < v u := hv_pos u hu
+  have hku : 0 < k₀ u := hk_pos u hu
+  have hspeed : ‖deriv η u‖ = v u := by
+    rw [hη' u hu, norm_smul, Real.norm_eq_abs, abs_of_pos hvu, hE₁_norm u hu, mul_one]
+  have hreg : deriv η u ≠ 0 := by rw [← norm_ne_zero_iff, hspeed]; exact hvu.ne'
+  have hT : InnerProductGeometry.curveTangent η u = E₁ u := by
+    rw [InnerProductGeometry.curveTangent_def, hspeed, hη' u hu, smul_smul,
+      inv_mul_cancel₀ hvu.ne', one_smul]
+  have hev_η' : deriv η =ᶠ[nhds u] fun r ↦ v r • E₁ r :=
+    Filter.eventually_of_mem (hU.mem_nhds hu) hη'
+  have hdd_has : HasDerivAt (fun r ↦ v r • E₁ r)
+      (deriv v u • E₁ u + v u • ((v u * k₀ u) • E₂ u)) u := by
+    have h1 := (hv_diff u hu).hasDerivAt.smul (hE₁_diff u hu).hasDerivAt
+    rwa [hE₁' u hu, add_comm] at h1
+  have hdd : deriv (deriv η) u = deriv v u • E₁ u + (v u ^ 2 * k₀ u) • E₂ u := by
+    rw [hev_η'.deriv_eq, hdd_has.deriv, smul_smul]; ring_nf
+  have hE₂₁ : ⟪E₂ u, E₁ u⟫ = 0 := by rw [real_inner_comm, hE₁₂ u hu]
+  have hinner : ⟪deriv (deriv η) u, deriv η u⟫ = deriv v u * v u := by
+    rw [hdd, hη' u hu, inner_add_left, real_inner_smul_left, real_inner_smul_left,
+      real_inner_smul_right, real_inner_smul_right, real_inner_self_eq_norm_sq,
+      hE₁_norm u hu, hE₂₁]; ring
+  have hacc_eq : InnerProductGeometry.curveNormalAccel η u = (v u ^ 2 * k₀ u) • E₂ u := by
+    rw [InnerProductGeometry.curveNormalAccel_def, hinner, hdd, hspeed, hη' u hu, smul_smul,
+      smul_smul]
+    have hc : (v u ^ 2)⁻¹ * (deriv v u * v u) * v u = deriv v u := by field_simp [hvu.ne']
+    rw [hc, add_comm, add_sub_cancel_right]
+  have hacc_norm : ‖InnerProductGeometry.curveNormalAccel η u‖ = v u ^ 2 * k₀ u := by
+    rw [hacc_eq, norm_smul, Real.norm_eq_abs, abs_of_pos (by positivity), hE₂_norm u hu, mul_one]
+  have hacc : InnerProductGeometry.curveNormalAccel η u ≠ 0 := by
+    rw [← norm_ne_zero_iff, hacc_norm]; positivity
+  have hκ : InnerProductGeometry.frenetCurvature η u = k₀ u := by
+    rw [InnerProductGeometry.frenetCurvature_def, hspeed, hacc_norm]; field_simp [hvu.ne']
+  have hN : InnerProductGeometry.principalNormal η u = E₂ u := by
+    rw [InnerProductGeometry.principalNormal_def, hacc_norm, hacc_eq, smul_smul,
+      inv_mul_cancel₀ (by positivity), one_smul]
+  have hB : InnerProductGeometry.curveBinormal η u = E₃ u := by
+    rw [InnerProductGeometry.curveBinormal_def, hT, hN, hE_cross u hu]
+  exact ⟨hspeed, hreg, hacc, hT, hN, hB, hκ⟩
+
+/-- Derives the Euclidean torsion of a $C^3$ curve $\eta$ on an open set $U$ from an existing
+moving-frame identification and the second derivative equation
+$E_2' = -v k_0 E_1 + v \tau_0 E_3$. -/
+private lemma frenet_torsion_of_moving_frame {U : Set ℝ} (hU : IsOpen U) {η : ℝ → ℝ³}
+    (hη : ContDiffOn ℝ 3 η U) {E₁ E₂ E₃ : ℝ → ℝ³} {v k₀ τ₀ : ℝ → ℝ}
+    (hv_pos : ∀ u ∈ U, 0 < v u)
+    (hpoint : ∀ u ∈ U, MovingFrameSpec η E₁ E₂ E₃ v k₀ u)
+    (hE₂' : ∀ u ∈ U, deriv E₂ u = -(v u * k₀ u) • E₁ u + (v u * τ₀ u) • E₃ u)
+    (hE₃_norm : ∀ u ∈ U, ‖E₃ u‖ = 1) (hE₁₃ : ∀ u ∈ U, ⟪E₁ u, E₃ u⟫ = 0) :
+    ∀ t ∈ U, InnerProductGeometry.frenetTorsion η t = τ₀ t := by
   intro t ht
   obtain ⟨hspeed, hreg, hacc, hT, hN, hB, hκ⟩ := hpoint t ht
   have hev_N : InnerProductGeometry.principalNormal η =ᶠ[nhds t] E₂ :=
@@ -344,7 +346,8 @@ private lemma frenet_of_moving_frame {U : Set ℝ} (hU : IsOpen U) {η : ℝ →
   have hinner3 := congrArg (fun w ↦ ⟪w, E₃ t⟫) hN'_eq
   simp only [inner_add_left, real_inner_smul_left, hE₁₃ t ht, mul_zero, zero_add,
     real_inner_self_eq_norm_sq, hE₃_norm t ht, one_pow, mul_one] at hinner3
-  exact ⟨hT, hN, hB, hκ, mul_left_cancel₀ (hv_pos t ht).ne' hinner3⟩
+  exact mul_left_cancel₀ (hv_pos t ht).ne' hinner3
+
 
 private lemma hasDerivAt_sqrt_one_add_sq {g : ℝ → ℝ} {g' t : ℝ} (hg : HasDerivAt g g' t) :
     HasDerivAt (fun u ↦ Real.sqrt (1 + g u ^ 2))
@@ -485,6 +488,24 @@ private lemma orthonormal_rotated_frame {e₁ e₂ e₃ : ℝ³} (a : ℝ)
       smul_eq_mul] at hc hb ⊢
     rw [hc, hb]; ring
 
+private lemma frenet_rotated_frame (γ : ℝ → ℝ³) (u a : ℝ)
+    (hk : 0 < InnerProductGeometry.frenetCurvature γ u) :
+    let r := Real.sqrt (1 + a ^ 2)
+    let T := InnerProductGeometry.curveTangent γ u
+    let N := InnerProductGeometry.principalNormal γ u
+    let B := InnerProductGeometry.curveBinormal γ u
+    ‖N‖ = 1 ∧ ‖r⁻¹ • (-T + a • B)‖ = 1 ∧ ‖r⁻¹ • (a • T + B)‖ = 1 ∧
+    ⟪N, r⁻¹ • (-T + a • B)⟫ = 0 ∧ ⟪N, r⁻¹ • (a • T + B)⟫ = 0 ∧
+    toLp 2 (ofLp N ⨯₃ ofLp (r⁻¹ • (-T + a • B))) = r⁻¹ • (a • T + B) :=
+  let ⟨hreg, hacc⟩ := InnerProductGeometry.frenetCurvature_pos_iff.mp hk
+  orthonormal_rotated_frame a (InnerProductGeometry.norm_curveTangent hreg)
+    (InnerProductGeometry.norm_principalNormal hacc)
+    (InnerProductGeometry.norm_curveBinormal hreg hacc)
+    (InnerProductGeometry.inner_curveTangent_principalNormal γ u)
+    (InnerProductGeometry.inner_curveTangent_curveBinormal γ u)
+    (InnerProductGeometry.inner_principalNormal_curveBinormal γ u)
+    (InnerProductGeometry.curveBinormal_def γ u).symm
+
 private lemma deriv_rot_comb {U V : ℝ → ℝ³} {W : ℝ³} {g : ℝ → ℝ} {g' c₁ c₂ t : ℝ}
     (hU : HasDerivAt U (c₁ • W) t) (hV : HasDerivAt V (c₂ • W) t) (hg : HasDerivAt g g' t) :
     let r := Real.sqrt (1 + g t ^ 2)
@@ -572,144 +593,139 @@ private lemma log_frenet_bridge {n : ℕ} (hn : 3 ≤ n) {x : RStar → EStar3} 
       mulTorsion_eq_mulCurveTorsion hopen hsm3 hunit hr (hκ r hr), logStar_mulCurveTorsion,
       mulCurvature_eq_mulCurveCurvature hopen hsm2 hunit hr, logStar_mulCurveCurvature]
 
-private lemma tangent_frame_apparatus {x : RStar → EStar3} {I : Set RStar}
+private lemma mulSlantRatio_logPullback_eq {x : RStar → EStar3} {I : Set RStar}
     (hopen : IsOpen (logStar '' I)) (hsmooth : IsMulSmoothOn x I 4)
     (hunit : IsUnitSpeedMulCurve x I) (hκ : ∀ u ∈ I, mulCurvature x u ≠ zeroStar) :
-    ∀ t ∈ logStar '' I,
-      InnerProductGeometry.curveTangent (logCurve (tangentIndicatrix x)) t =
-        InnerProductGeometry.principalNormal (logCurve x) t ∧
-      InnerProductGeometry.principalNormal (logCurve (tangentIndicatrix x)) t =
-        (Real.sqrt (1 + (InnerProductGeometry.frenetTorsion (logCurve x) t /
-          InnerProductGeometry.frenetCurvature (logCurve x) t) ^ 2))⁻¹ •
-          (-InnerProductGeometry.curveTangent (logCurve x) t +
-            (InnerProductGeometry.frenetTorsion (logCurve x) t /
-              InnerProductGeometry.frenetCurvature (logCurve x) t) •
-              InnerProductGeometry.curveBinormal (logCurve x) t) ∧
-      InnerProductGeometry.curveBinormal (logCurve (tangentIndicatrix x)) t =
-        (Real.sqrt (1 + (InnerProductGeometry.frenetTorsion (logCurve x) t /
-          InnerProductGeometry.frenetCurvature (logCurve x) t) ^ 2))⁻¹ •
-          ((InnerProductGeometry.frenetTorsion (logCurve x) t /
-            InnerProductGeometry.frenetCurvature (logCurve x) t) •
-            InnerProductGeometry.curveTangent (logCurve x) t +
-            InnerProductGeometry.curveBinormal (logCurve x) t) ∧
-      InnerProductGeometry.frenetCurvature (logCurve (tangentIndicatrix x)) t =
-        Real.sqrt (1 + (InnerProductGeometry.frenetTorsion (logCurve x) t /
-          InnerProductGeometry.frenetCurvature (logCurve x) t) ^ 2) ∧
+    ∀ u ∈ logStar '' I, logPullback (mulSlantRatio x) u =
+      deriv (fun q ↦ InnerProductGeometry.frenetTorsion (logCurve x) q /
+        InnerProductGeometry.frenetCurvature (logCurve x) q) u /
+        (InnerProductGeometry.frenetCurvature (logCurve x) u *
+          Real.sqrt (1 + (InnerProductGeometry.frenetTorsion (logCurve x) u /
+            InnerProductGeometry.frenetCurvature (logCurve x) u) ^ 2) ^ 3) := by
+  set U := logStar '' I; set γ := logCurve x
+  set k := InnerProductGeometry.frenetCurvature γ; set τ := InnerProductGeometry.frenetTorsion γ
+  obtain ⟨hγ, hγ_unit, hk_pos, _, _, _, hκ_lp, _, hf_lp⟩ :=
+    log_frenet_bridge (by omega : 3 ≤ 4) hopen hsmooth hunit hκ
+  have hk_ne : ∀ u ∈ U, k u ≠ 0 := fun u hu ↦ (hk_pos u hu).ne'
+  obtain ⟨_, _, _, hk_cd, hτ_cd⟩ :=
+    contDiffOn_frenet_apparatus (by omega : 3 ≤ 4) hopen hγ hγ_unit hk_ne
+  set f₀ : ℝ → ℝ := fun u ↦ τ u / k u
+  set lam : ℝ → ℝ := fun u ↦ Real.sqrt (1 + f₀ u ^ 2)
+  have hf₀_cd : ContDiffOn ℝ 1 f₀ U := hτ_cd.div (hk_cd.of_le (by norm_num)) hk_ne
+  rintro u ⟨r, hr, rfl⟩
+  have hf_diff_r : MulDifferentiableAt (mulTorsionCurvatureRatio x) r := by
+    rw [mulDifferentiableAt_iff]
+    exact ((hf₀_cd.differentiableOn one_ne_zero (logStar r) ⟨r, hr, rfl⟩).differentiableAt
+      (hopen.mem_nhds ⟨r, hr, rfl⟩)).congr_of_eventuallyEq
+      (Filter.eventually_of_mem (hopen.mem_nhds ⟨r, hr, rfl⟩) fun t ht ↦ hf_lp ht)
+  have hev_f := Filter.eventually_of_mem (hopen.mem_nhds ⟨r, hr, rfl⟩) hf_lp
+  have hk_eq : logStar (mulCurvature x r) = k (logStar r) := by
+    simpa [logPullback_logStar] using hκ_lp ⟨r, hr, rfl⟩
+  have hf_eq : logStar (mulTorsionCurvatureRatio x r) = f₀ (logStar r) := by
+    simpa [logPullback_logStar] using hf_lp ⟨r, hr, rfl⟩
+  rw [logPullback_logStar, logStar_mulSlantRatio, logStar_mulStarDeriv hf_diff_r,
+    Filter.EventuallyEq.deriv_eq hev_f, hk_eq, hf_eq]
+  have hsq : lam (logStar r) ^ 2 = 1 + f₀ (logStar r) ^ 2 := Real.sq_sqrt (by positivity)
+  have hpos : 0 < 1 + f₀ (logStar r) ^ 2 := by positivity
+  have h32 : (1 + f₀ (logStar r) ^ 2) ^ ((3 : ℝ) / 2) = lam (logStar r) ^ 3 := by
+    rw [show ((3 : ℝ) / 2) = 1 + (1 / 2 : ℝ) by norm_num, Real.rpow_add hpos, Real.rpow_one,
+      ← Real.sqrt_eq_rpow]
+    change (1 + f₀ (logStar r) ^ 2) * lam (logStar r) = lam (logStar r) ^ 3; rw [← hsq]; ring
+  rw [h32]
+
+private lemma tangent_frame_apparatus {n : ℕ} (hn : 3 ≤ n) {x : RStar → EStar3}
+    {I : Set RStar} (hopen : IsOpen (logStar '' I)) (hsmooth : IsMulSmoothOn x I n)
+    (hunit : IsUnitSpeedMulCurve x I) (hκ : ∀ u ∈ I, mulCurvature x u ≠ zeroStar) :
+    (∀ t ∈ logStar '' I, MovingFrameSpec (logCurve (tangentIndicatrix x))
+      (InnerProductGeometry.principalNormal (logCurve x))
+      (fun u ↦ (Real.sqrt (1 + (InnerProductGeometry.frenetTorsion (logCurve x) u /
+        InnerProductGeometry.frenetCurvature (logCurve x) u) ^ 2))⁻¹ •
+        (-InnerProductGeometry.curveTangent (logCurve x) u +
+          (InnerProductGeometry.frenetTorsion (logCurve x) u /
+            InnerProductGeometry.frenetCurvature (logCurve x) u) •
+            InnerProductGeometry.curveBinormal (logCurve x) u))
+      (fun u ↦ (Real.sqrt (1 + (InnerProductGeometry.frenetTorsion (logCurve x) u /
+        InnerProductGeometry.frenetCurvature (logCurve x) u) ^ 2))⁻¹ •
+        ((InnerProductGeometry.frenetTorsion (logCurve x) u /
+          InnerProductGeometry.frenetCurvature (logCurve x) u) •
+          InnerProductGeometry.curveTangent (logCurve x) u +
+          InnerProductGeometry.curveBinormal (logCurve x) u))
+      (InnerProductGeometry.frenetCurvature (logCurve x))
+      (fun u ↦ Real.sqrt (1 + (InnerProductGeometry.frenetTorsion (logCurve x) u /
+        InnerProductGeometry.frenetCurvature (logCurve x) u) ^ 2)) t) ∧
+    (4 ≤ n → ∀ t ∈ logStar '' I,
       InnerProductGeometry.frenetTorsion (logCurve (tangentIndicatrix x)) t =
         logPullback (mulSlantRatio x) t *
           Real.sqrt (1 + (InnerProductGeometry.frenetTorsion (logCurve x) t /
-            InnerProductGeometry.frenetCurvature (logCurve x) t) ^ 2) := by
-  set U := logStar '' I
-  set γ := logCurve x
-  set T := InnerProductGeometry.curveTangent γ
-  set N := InnerProductGeometry.principalNormal γ
+            InnerProductGeometry.frenetCurvature (logCurve x) t) ^ 2)) := by
+  set U := logStar '' I; set γ := logCurve x
+  set T := InnerProductGeometry.curveTangent γ; set N := InnerProductGeometry.principalNormal γ
   set B := InnerProductGeometry.curveBinormal γ
-  set k := InnerProductGeometry.frenetCurvature γ
-  set τ := InnerProductGeometry.frenetTorsion γ
-  obtain ⟨hγ, hγ_unit, hk_pos, hηT, _, _, hκ_lp, _, hf_lp⟩ :=
-    log_frenet_bridge (by omega : 3 ≤ 4) hopen hsmooth hunit hκ
+  set k := InnerProductGeometry.frenetCurvature γ; set τ := InnerProductGeometry.frenetTorsion γ
+  have hsm3 : IsMulSmoothOn x I 3 := hsmooth.of_le (by exact_mod_cast hn)
+  obtain ⟨hγ, hγ_unit, hk_pos, hηT, _, _, _, _, _⟩ :=
+    log_frenet_bridge (le_refl 3) hopen hsm3 hunit hκ
   have hk_ne : ∀ u ∈ U, k u ≠ 0 := fun u hu ↦ (hk_pos u hu).ne'
-  obtain ⟨hT_cd, hN_cd, _, hk_cd, hτ_cd⟩ :=
-    contDiffOn_frenet_apparatus (by omega : 3 ≤ 4) hopen hγ hγ_unit hk_ne
+  obtain ⟨hT_cd, hN_cd, _, hk_cd, _⟩ :=
+    contDiffOn_frenet_apparatus (le_refl 3) hopen hγ hγ_unit hk_ne
   set f₀ : ℝ → ℝ := fun u ↦ τ u / k u
   set lam : ℝ → ℝ := fun u ↦ Real.sqrt (1 + f₀ u ^ 2)
   set E₂ : ℝ → ℝ³ := fun u ↦ (lam u)⁻¹ • (-T u + f₀ u • B u)
   set E₃ : ℝ → ℝ³ := fun u ↦ (lam u)⁻¹ • (f₀ u • T u + B u)
-  have hf₀_cd : ContDiffOn ℝ 1 f₀ U := hτ_cd.div (hk_cd.of_le (by norm_num)) hk_ne
   have hlam_pos : ∀ u ∈ U, 0 < lam u := fun u _ ↦ Real.sqrt_pos.mpr (by positivity)
-  have hη_cd : ContDiffOn ℝ 3 (logCurve (tangentIndicatrix x)) U := hT_cd.congr hηT
-  have hframe_orth : ∀ u ∈ U,
-      ‖N u‖ = 1 ∧ ‖E₂ u‖ = 1 ∧ ‖E₃ u‖ = 1 ∧ ⟪N u, E₂ u⟫ = 0 ∧ ⟪N u, E₃ u⟫ = 0 ∧
-      toLp 2 (ofLp (N u) ⨯₃ ofLp (E₂ u)) = E₃ u := fun u hu ↦ by
-    have hreg : deriv γ u ≠ 0 := by rw [← norm_ne_zero_iff, hγ_unit u hu]; exact one_ne_zero
-    have hacc : InnerProductGeometry.curveNormalAccel γ u ≠ 0 :=
-      (InnerProductGeometry.frenetCurvature_pos_iff.mp (hk_pos u hu)).2
-    exact orthonormal_rotated_frame (f₀ u) (InnerProductGeometry.norm_curveTangent hreg)
-      (InnerProductGeometry.norm_principalNormal hacc)
-      (InnerProductGeometry.norm_curveBinormal hreg hacc)
-      (InnerProductGeometry.inner_curveTangent_principalNormal γ u)
-      (InnerProductGeometry.inner_curveTangent_curveBinormal γ u)
-      (InnerProductGeometry.inner_principalNormal_curveBinormal γ u)
-      (InnerProductGeometry.curveBinormal_def γ u).symm
-  have hf_lp_eq : ∀ u ∈ U, logPullback (mulSlantRatio x) u = deriv f₀ u / (k u * lam u ^ 3) := by
-    rintro u ⟨r, hr, rfl⟩
-    have hf_diff_r : MulDifferentiableAt (mulTorsionCurvatureRatio x) r := by
-      rw [mulDifferentiableAt_iff]
-      exact ((hf₀_cd.differentiableOn one_ne_zero (logStar r) ⟨r, hr, rfl⟩).differentiableAt
-        (hopen.mem_nhds ⟨r, hr, rfl⟩)).congr_of_eventuallyEq
-        (Filter.eventually_of_mem (hopen.mem_nhds ⟨r, hr, rfl⟩) fun t ht ↦ hf_lp ht)
-    have hev_f : logPullback (mulTorsionCurvatureRatio x) =ᶠ[nhds (logStar r)] f₀ :=
-      Filter.eventually_of_mem (hopen.mem_nhds ⟨r, hr, rfl⟩) hf_lp
-    have hk_eq : logStar (mulCurvature x r) = k (logStar r) := by
-      simpa [logPullback_logStar] using hκ_lp ⟨r, hr, rfl⟩
-    have hf_eq : logStar (mulTorsionCurvatureRatio x r) = f₀ (logStar r) := by
-      simpa [logPullback_logStar] using hf_lp ⟨r, hr, rfl⟩
-    rw [logPullback_logStar, logStar_mulSlantRatio, logStar_mulStarDeriv hf_diff_r,
-      hev_f.deriv_eq, hk_eq, hf_eq]
-    have hsq : lam (logStar r) ^ 2 = 1 + f₀ (logStar r) ^ 2 := Real.sq_sqrt (by positivity)
-    have h32 : (1 + f₀ (logStar r) ^ 2) ^ ((3 : ℝ) / 2) = lam (logStar r) ^ 3 := by
-      have hpos : 0 < 1 + f₀ (logStar r) ^ 2 := by positivity
-      have hsplit : ((3 : ℝ) / 2) = 1 + (1 / 2 : ℝ) := by norm_num
-      rw [hsplit, Real.rpow_add hpos, Real.rpow_one, ← Real.sqrt_eq_rpow]
-      change (1 + f₀ (logStar r) ^ 2) * lam (logStar r) = lam (logStar r) ^ 3
-      rw [← hsq]; ring
-    rw [h32]
-  exact frenet_of_moving_frame (τ₀ := fun u ↦ logPullback (mulSlantRatio x) u * lam u) hopen hη_cd
-    hk_pos hlam_pos
-    (fun u hu ↦ (hk_cd.differentiableOn (by norm_num) u hu).differentiableAt (hopen.mem_nhds hu))
-    (fun u hu ↦ (hN_cd.differentiableOn (by norm_num) u hu).differentiableAt (hopen.mem_nhds hu))
+  have hrot_fn : ∀ u ∈ U, _ := fun u hu ↦ frenet_rotated_frame γ u (f₀ u) (hk_pos u hu)
+  have hvec := frenet_vectors_of_moving_frame hopen hk_pos hlam_pos
+    (fun u hu ↦ (hk_cd.differentiableOn one_ne_zero u hu).differentiableAt (hopen.mem_nhds hu))
+    (fun u hu ↦ (hN_cd.differentiableOn one_ne_zero u hu).differentiableAt (hopen.mem_nhds hu))
     (fun u hu ↦ by
       have hev : logCurve (tangentIndicatrix x) =ᶠ[nhds u] T :=
         Filter.eventually_of_mem (hopen.mem_nhds hu) hηT
-      have hreg : deriv γ u ≠ 0 := by rw [← norm_ne_zero_iff, hγ_unit u hu]; exact one_ne_zero
+      obtain ⟨hreg, _⟩ := InnerProductGeometry.frenetCurvature_pos_iff.mp (hk_pos u hu)
       rw [hev.deriv_eq, InnerProductGeometry.deriv_curveTangent
         ((hγ.of_le (by norm_num)).contDiffAt (hopen.mem_nhds hu)) hreg, hγ_unit u hu, one_mul])
     (fun u hu ↦ by
-      have hreg : deriv γ u ≠ 0 := by rw [← norm_ne_zero_iff, hγ_unit u hu]; exact one_ne_zero
-      have hacc : InnerProductGeometry.curveNormalAccel γ u ≠ 0 :=
-        (InnerProductGeometry.frenetCurvature_pos_iff.mp (hk_pos u hu)).2
+      obtain ⟨hreg, hacc⟩ := InnerProductGeometry.frenetCurvature_pos_iff.mp (hk_pos u hu)
       rw [InnerProductGeometry.deriv_principalNormal
-        ((hγ.of_le (by norm_num)).contDiffAt (hopen.mem_nhds hu)) hreg hacc, hγ_unit u hu,
-        one_mul, one_mul]
+        (hγ.contDiffAt (hopen.mem_nhds hu)) hreg hacc, hγ_unit u hu, one_mul, one_mul]
       have hτ_eq : τ u = k u * f₀ u := (mul_div_cancel₀ (τ u) (hk_pos u hu).ne').symm
       change -k u • T u + τ u • B u = (k u * lam u) • ((lam u)⁻¹ • (-T u + f₀ u • B u))
-      rw [hτ_eq]
-      ext i; simp only [PiLp.add_apply, PiLp.smul_apply, PiLp.neg_apply, smul_eq_mul]
+      rw [hτ_eq]; ext i; simp only [PiLp.add_apply, PiLp.smul_apply, PiLp.neg_apply, smul_eq_mul]
       field_simp [(hlam_pos u hu).ne'])
+    (fun u hu ↦ (hrot_fn u hu).1) (fun u hu ↦ (hrot_fn u hu).2.1)
+    (fun u hu ↦ (hrot_fn u hu).2.2.2.1) (fun u hu ↦ (hrot_fn u hu).2.2.2.2.2)
+  refine ⟨hvec, fun hn4 ↦ ?_⟩
+  have hsm4 : IsMulSmoothOn x I 4 := hsmooth.of_le (by exact_mod_cast hn4)
+  obtain ⟨hγ4, _, _, _, _, _, _, _, _⟩ :=
+    log_frenet_bridge (by omega : 3 ≤ 4) hopen hsm4 hunit hκ
+  obtain ⟨hT_cd4, _, _, hk_cd4, hτ_cd4⟩ :=
+    contDiffOn_frenet_apparatus (by omega : 3 ≤ 4) hopen hγ4 hγ_unit hk_ne
+  have hf₀_cd : ContDiffOn ℝ 1 f₀ U := hτ_cd4.div (hk_cd4.of_le (by norm_num)) hk_ne
+  have hf_lp_eq := mulSlantRatio_logPullback_eq hopen hsm4 hunit hκ
+  exact frenet_torsion_of_moving_frame hopen (hT_cd4.congr hηT) hk_pos hvec
     (fun u hu ↦ by
-      have hreg : deriv γ u ≠ 0 := by rw [← norm_ne_zero_iff, hγ_unit u hu]; exact one_ne_zero
-      have hacc : InnerProductGeometry.curveNormalAccel γ u ≠ 0 :=
-        (InnerProductGeometry.frenetCurvature_pos_iff.mp (hk_pos u hu)).2
+      obtain ⟨hreg, hacc⟩ := InnerProductGeometry.frenetCurvature_pos_iff.mp (hk_pos u hu)
       have hf_at : HasDerivAt f₀ (deriv f₀ u) u :=
         ((hf₀_cd.differentiableOn one_ne_zero u hu).differentiableAt (hopen.mem_nhds hu)).hasDerivAt
       have hT_at : HasDerivAt T (k u • N u) u := by
         simpa [hγ_unit u hu] using InnerProductGeometry.hasDerivAt_curveTangent
-          ((hγ.of_le (by norm_num)).contDiffAt (hopen.mem_nhds hu)) hreg
+          ((hγ4.of_le (by norm_num)).contDiffAt (hopen.mem_nhds hu)) hreg
       have hB_at : HasDerivAt B ((-τ u) • N u) u := by
         simpa [hγ_unit u hu, neg_smul] using InnerProductGeometry.hasDerivAt_curveBinormal
-          ((hγ.of_le (by norm_num)).contDiffAt (hopen.mem_nhds hu)) hreg hacc
+          ((hγ4.of_le (by norm_num)).contDiffAt (hopen.mem_nhds hu)) hreg hacc
       rw [deriv_rot_comb hT_at hB_at hf_at, hf_lp_eq u hu]
       have hlu : lam u ≠ 0 := (hlam_pos u hu).ne'
       have hku : k u ≠ 0 := (hk_pos u hu).ne'
       have hsq : lam u ^ 2 = 1 + f₀ u ^ 2 := Real.sq_sqrt (by positivity)
       have hτ_eq : τ u = k u * f₀ u := (mul_div_cancel₀ (τ u) hku).symm
-      change ((-k u + f₀ u * -τ u) / lam u) • N u +
-          (deriv f₀ u / lam u ^ 2) • E₃ u =
-        -(k u * lam u) • N u +
-          (k u * (deriv f₀ u / (k u * lam u ^ 3) * lam u)) • E₃ u
-      rw [hτ_eq]
-      congr 1
+      change ((-k u + f₀ u * -τ u) / lam u) • N u + (deriv f₀ u / lam u ^ 2) • E₃ u =
+        -(k u * lam u) • N u + (k u * (deriv f₀ u / (k u * lam u ^ 3) * lam u)) • E₃ u
+      rw [hτ_eq]; congr 1
       · congr 1
         have h1 : (-k u + f₀ u * -(k u * f₀ u)) / lam u = -(k u * (1 + f₀ u ^ 2)) / lam u := by
           ring
         rw [h1, ← hsq]; field_simp [hlu]
       · congr 1; field_simp [hku, hlu])
-    (fun u hu ↦ (hframe_orth u hu).1)
-    (fun u hu ↦ (hframe_orth u hu).2.1)
-    (fun u hu ↦ (hframe_orth u hu).2.2.1)
-    (fun u hu ↦ (hframe_orth u hu).2.2.2.1)
-    (fun u hu ↦ (hframe_orth u hu).2.2.2.2.1)
-    (fun u hu ↦ (hframe_orth u hu).2.2.2.2.2)
+    (fun u hu ↦ (hrot_fn u hu).2.2.1) (fun u hu ↦ (hrot_fn u hu).2.2.2.2.1)
 
 private lemma tangentIndicatrix_speed_and_regularity {x : RStar → EStar3} {I : Set RStar}
     (hopen : IsOpen (logStar '' I)) (hsmooth : IsMulSmoothOn x I 4)
@@ -726,35 +742,9 @@ private lemma tangentIndicatrix_speed_and_regularity {x : RStar → EStar3} {I :
     fun w hw ↦ (hk_pos w hw).ne'
   obtain ⟨hT_cd, _, _, _, _⟩ :=
     contDiffOn_frenet_apparatus (by omega : 3 ≤ 4) hopen hγ hγ_unit hk_ne
-  have htan_app := tangent_frame_apparatus hopen hsmooth hunit hκ
-  have hηt_cd : ContDiffOn ℝ 3 (logCurve (tangentIndicatrix x)) (logStar '' I) :=
-    (hT_cd.of_le (by norm_num)).congr hηT
-  have hacc : InnerProductGeometry.curveNormalAccel (logCurve x) u ≠ 0 :=
-    (InnerProductGeometry.frenetCurvature_pos_iff.mp (hk_pos u hu)).2
-  have hreg_t : deriv (logCurve (tangentIndicatrix x)) u ≠ 0 := by
-    have h1 := (htan_app u hu).1
-    intro h0
-    rw [InnerProductGeometry.curveTangent_def, h0, norm_zero, inv_zero, zero_smul] at h1
-    have hnorm := congrArg norm h1
-    rw [norm_zero, InnerProductGeometry.norm_principalNormal hacc] at hnorm
-    exact zero_ne_one hnorm
-  have hlam_pos : 0 < Real.sqrt (1 + (InnerProductGeometry.frenetTorsion (logCurve x) u /
-      InnerProductGeometry.frenetCurvature (logCurve x) u) ^ 2) := Real.sqrt_pos.mpr (by positivity)
-  have hacc_t : InnerProductGeometry.curveNormalAccel (logCurve (tangentIndicatrix x)) u ≠ 0 :=
-    (InnerProductGeometry.frenetCurvature_pos_iff.mp
-      (by rw [(htan_app u hu).2.2.2.1]; exact hlam_pos)).2
-  have hspeed_t : ‖deriv (logCurve (tangentIndicatrix x)) u‖ =
-      InnerProductGeometry.frenetCurvature (logCurve x) u := by
-    have hev : logCurve (tangentIndicatrix x) =ᶠ[nhds u]
-        InnerProductGeometry.curveTangent (logCurve x) :=
-      Filter.eventually_of_mem (hopen.mem_nhds hu) hηT
-    have hreg : deriv (logCurve x) u ≠ 0 := by
-      rw [← norm_ne_zero_iff, hγ_unit u hu]; exact one_ne_zero
-    rw [hev.deriv_eq, InnerProductGeometry.deriv_curveTangent
-      ((hγ.of_le (by norm_num)).contDiffAt (hopen.mem_nhds hu)) hreg, hγ_unit u hu, one_mul,
-      norm_smul, Real.norm_eq_abs, abs_of_pos (hk_pos u hu),
-      InnerProductGeometry.norm_principalNormal hacc, mul_one]
-  exact ⟨hηt_cd, hreg_t, hacc_t, hspeed_t⟩
+  obtain ⟨hsp, hrg, hac, _, _, _, _⟩ :=
+    (tangent_frame_apparatus (by norm_num) hopen hsmooth hunit hκ).1 u hu
+  exact ⟨(hT_cd.of_le (by norm_num)).congr hηT, hrg, hac, hsp⟩
 
 private lemma mulFrenet_toEuclidean_bridge {x : RStar → EStar3} {I : Set RStar}
     (hopen : IsOpen (logStar '' I)) (hsmooth : IsMulSmoothOn x I 3)
@@ -793,7 +783,7 @@ theorem tangentIndicatrix_arcLength (x : RStar → EStar3) (s₀ s : RStar) :
 /-- Theorem 4.2: Multiplicative Frenet vectors $\{T_t, N_t, B_t\}$ of the tangent indicatrix
 $\mathbf{x}_t = \mathbf{t}$. -/
 theorem tangentIndicatrix_frenet_vectors {x : RStar → EStar3} {I : Set RStar}
-    (hopen : IsOpen (logStar '' I)) (hsmooth : IsMulSmoothOn x I 4)
+    (hopen : IsOpen (logStar '' I)) (hsmooth : IsMulSmoothOn x I 3)
     (hunit : IsUnitSpeedMulCurve x I) (hκ : ∀ u ∈ I, mulCurvature x u ≠ zeroStar)
     {s : RStar} (hs : s ∈ I) :
     mulCurveTangent (tangentIndicatrix x) s = mulNormal x s ∧
@@ -809,10 +799,10 @@ theorem tangentIndicatrix_frenet_vectors {x : RStar → EStar3} {I : Set RStar}
             ((1 : ℝ) / 2)))
           (vecAddStar (smulStar (mulTorsionCurvatureRatio x s) (mulTangent x s))
             (mulBinormal x s)) := by
-  obtain ⟨hT, hN, hB, _, _⟩ :=
-    tangent_frame_apparatus hopen hsmooth hunit hκ (logStar s) ⟨s, hs, rfl⟩
+  obtain ⟨_, _, _, hT, hN, hB, _⟩ :=
+    (tangent_frame_apparatus (le_refl 3) hopen hsmooth hunit hκ).1 (logStar s) ⟨s, hs, rfl⟩
   obtain ⟨hT', hN', hB', _, _, hf'⟩ :=
-    mulFrenet_toEuclidean_bridge hopen (hsmooth.of_le (by norm_num)) hunit hκ hs
+    mulFrenet_toEuclidean_bridge hopen hsmooth hunit hκ hs
   refine ⟨toEuclidean.injective (by rw [toEuclidean_mulCurveTangent, hT, hN']),
     toEuclidean.injective ?_, toEuclidean.injective ?_⟩
   · simp only [toEuclidean_mulCurveNormal, hN, toEuclidean_smulStar, logStar_invStar,
@@ -834,8 +824,9 @@ theorem tangentIndicatrix_curvatures {x : RStar → EStar3} {I : Set RStar}
       mulStar (mulSlantRatio x s)
         (rpowStar (addStar oneStar (powStar (mulTorsionCurvatureRatio x s) 2))
           ((1 : ℝ) / 2)) := by
-  obtain ⟨_, _, _, hκt, hτt⟩ :=
-    tangent_frame_apparatus hopen hsmooth hunit hκ (logStar s) ⟨s, hs, rfl⟩
+  have htan := tangent_frame_apparatus (by norm_num : 3 ≤ 4) hopen hsmooth hunit hκ
+  obtain ⟨_, _, _, _, _, _, hκt⟩ := htan.1 (logStar s) ⟨s, hs, rfl⟩
+  have hτt := htan.2 (le_refl 4) (logStar s) ⟨s, hs, rfl⟩
   obtain ⟨_, _, _, _, _, hf'⟩ :=
     mulFrenet_toEuclidean_bridge hopen (hsmooth.of_le (by norm_num)) hunit hκ hs
   refine ⟨logStar_injective ?_, logStar_injective ?_⟩
@@ -863,10 +854,8 @@ theorem normalIndicatrix_arcLength {x : RStar → EStar3} {I : Set RStar}
         (fun u ↦ mulStar (mulCurvature x u)
           (rpowStar (addStar oneStar (powStar (mulTorsionCurvatureRatio x u) 2)) ((1 : ℝ) / 2)))
         s₀ s := by
-  set U := logStar '' I
-  set γ := logCurve x
-  set k := InnerProductGeometry.frenetCurvature γ
-  set τ := InnerProductGeometry.frenetTorsion γ
+  set U := logStar '' I; set γ := logCurve x
+  set k := InnerProductGeometry.frenetCurvature γ; set τ := InnerProductGeometry.frenetTorsion γ
   let g : ℝ → ℝ := fun t ↦ k t * Real.sqrt (1 + (τ t / k t) ^ 2)
   have hsm1 : IsMulSmoothOn x I 1 := hsmooth.of_le (by norm_num)
   have hsm2 : IsMulSmoothOn x I 2 := hsmooth.of_le (by norm_num)
@@ -891,12 +880,12 @@ theorem normalIndicatrix_arcLength {x : RStar → EStar3} {I : Set RStar}
       toEuclidean_mulCurveTangent, toEuclidean_mulCurveBinormal,
       mulCurvature_eq_mulCurveCurvature hopen hsm2 hunit hr, logStar_mulCurveCurvature,
       mulTorsion_eq_mulCurveTorsion hopen hsmooth hunit hr (hκ r hr), logStar_mulCurveTorsion]
-    have hreg : deriv γ (logStar r) ≠ 0 := by
-      rw [← norm_ne_zero_iff, hγ_unit (logStar r) ⟨r, hr, rfl⟩]; exact one_ne_zero
-    have hacc : InnerProductGeometry.curveNormalAccel γ (logStar r) ≠ 0 :=
-      (InnerProductGeometry.frenetCurvature_pos_iff.mp (hk_pos (logStar r) ⟨r, hr, rfl⟩)).2
-    have hTn := InnerProductGeometry.norm_curveTangent hreg
-    have hBn := InnerProductGeometry.norm_curveBinormal hreg hacc
+    obtain ⟨hreg, hacc⟩ :=
+      InnerProductGeometry.frenetCurvature_pos_iff.mp (hk_pos (logStar r) ⟨r, hr, rfl⟩)
+    have hTn : ‖InnerProductGeometry.curveTangent γ (logStar r)‖ = 1 :=
+      InnerProductGeometry.norm_curveTangent hreg
+    have hBn : ‖InnerProductGeometry.curveBinormal γ (logStar r)‖ = 1 :=
+      InnerProductGeometry.norm_curveBinormal hreg hacc
     have hTB := InnerProductGeometry.inner_curveTangent_curveBinormal γ (logStar r)
     have hBT : ⟪InnerProductGeometry.curveBinormal γ (logStar r),
         InnerProductGeometry.curveTangent γ (logStar r)⟫ = 0 := by rw [real_inner_comm, hTB]
@@ -934,45 +923,41 @@ theorem normalIndicatrix_arcLength {x : RStar → EStar3} {I : Set RStar}
     logStar_mulStarIntegral_eq_intervalIntegral hopen (hg_cont.congr h2_eq) hsub]
   exact intervalIntegral.integral_congr fun t ht ↦ (h1_eq (hsub ht)).trans (h2_eq (hsub ht)).symm
 
-private lemma normal_frame_apparatus {x : RStar → EStar3} {I : Set RStar}
-    (hopen : IsOpen (logStar '' I)) (hsmooth : IsMulSmoothOn x I 5)
+private lemma normal_frame_apparatus {n : ℕ} (hn : 4 ≤ n) {x : RStar → EStar3}
+    {I : Set RStar} (hopen : IsOpen (logStar '' I)) (hsmooth : IsMulSmoothOn x I n)
     (hunit : IsUnitSpeedMulCurve x I) (hκ : ∀ u ∈ I, mulCurvature x u ≠ zeroStar) :
-    ∀ t ∈ logStar '' I,
-      InnerProductGeometry.curveTangent (logCurve (normalIndicatrix x)) t =
-        (Real.sqrt (1 + (InnerProductGeometry.frenetTorsion (logCurve x) t /
-          InnerProductGeometry.frenetCurvature (logCurve x) t) ^ 2))⁻¹ •
-          (-InnerProductGeometry.curveTangent (logCurve x) t +
-            (InnerProductGeometry.frenetTorsion (logCurve x) t /
-              InnerProductGeometry.frenetCurvature (logCurve x) t) •
-              InnerProductGeometry.curveBinormal (logCurve x) t) ∧
-      InnerProductGeometry.principalNormal (logCurve (normalIndicatrix x)) t =
-        (Real.sqrt (1 + logPullback (mulSlantRatio x) t ^ 2))⁻¹ •
-          (-InnerProductGeometry.principalNormal (logCurve x) t +
-            logPullback (mulSlantRatio x) t •
-              InnerProductGeometry.curveBinormal (logCurve (tangentIndicatrix x)) t) ∧
-      InnerProductGeometry.curveBinormal (logCurve (normalIndicatrix x)) t =
-        (Real.sqrt (1 + logPullback (mulSlantRatio x) t ^ 2))⁻¹ •
-          (InnerProductGeometry.curveBinormal (logCurve (tangentIndicatrix x)) t +
-            logPullback (mulSlantRatio x) t •
-              InnerProductGeometry.principalNormal (logCurve x) t) ∧
-      InnerProductGeometry.frenetCurvature (logCurve (normalIndicatrix x)) t =
-        Real.sqrt (1 + logPullback (mulSlantRatio x) t ^ 2) ∧
+    (∀ t ∈ logStar '' I, MovingFrameSpec (logCurve (normalIndicatrix x))
+      (fun u ↦ (Real.sqrt (1 + (InnerProductGeometry.frenetTorsion (logCurve x) u /
+        InnerProductGeometry.frenetCurvature (logCurve x) u) ^ 2))⁻¹ •
+        (-InnerProductGeometry.curveTangent (logCurve x) u +
+          (InnerProductGeometry.frenetTorsion (logCurve x) u /
+            InnerProductGeometry.frenetCurvature (logCurve x) u) •
+            InnerProductGeometry.curveBinormal (logCurve x) u))
+      (fun u ↦ (Real.sqrt (1 + logPullback (mulSlantRatio x) u ^ 2))⁻¹ •
+        (-InnerProductGeometry.principalNormal (logCurve x) u +
+          logPullback (mulSlantRatio x) u •
+            InnerProductGeometry.curveBinormal (logCurve (tangentIndicatrix x)) u))
+      (fun u ↦ (Real.sqrt (1 + logPullback (mulSlantRatio x) u ^ 2))⁻¹ •
+        (InnerProductGeometry.curveBinormal (logCurve (tangentIndicatrix x)) u +
+          logPullback (mulSlantRatio x) u • InnerProductGeometry.principalNormal (logCurve x) u))
+      (fun u ↦ InnerProductGeometry.frenetCurvature (logCurve x) u *
+        Real.sqrt (1 + (InnerProductGeometry.frenetTorsion (logCurve x) u /
+          InnerProductGeometry.frenetCurvature (logCurve x) u) ^ 2))
+      (fun u ↦ Real.sqrt (1 + logPullback (mulSlantRatio x) u ^ 2)) t) ∧
+    (5 ≤ n → ∀ t ∈ logStar '' I,
       InnerProductGeometry.frenetTorsion (logCurve (normalIndicatrix x)) t =
         logPullback (mulCladRatio x) t *
-          Real.sqrt (1 + logPullback (mulSlantRatio x) t ^ 2) := by
-  set U := logStar '' I
-  set γ := logCurve x
-  set T := InnerProductGeometry.curveTangent γ
-  set N := InnerProductGeometry.principalNormal γ
+          Real.sqrt (1 + logPullback (mulSlantRatio x) t ^ 2)) := by
+  set U := logStar '' I; set γ := logCurve x
+  set T := InnerProductGeometry.curveTangent γ; set N := InnerProductGeometry.principalNormal γ
   set B := InnerProductGeometry.curveBinormal γ
-  set k := InnerProductGeometry.frenetCurvature γ
-  set τ := InnerProductGeometry.frenetTorsion γ
-  have hsm4 : IsMulSmoothOn x I 4 := hsmooth.of_le (by norm_num)
+  set k := InnerProductGeometry.frenetCurvature γ; set τ := InnerProductGeometry.frenetTorsion γ
+  have hsm4 : IsMulSmoothOn x I 4 := hsmooth.of_le (by exact_mod_cast hn)
   obtain ⟨hγ, hγ_unit, hk_pos, _, hηN, _, hκ_lp, _, hf_lp⟩ :=
-    log_frenet_bridge (by omega : 3 ≤ 5) hopen hsmooth hunit hκ
+    log_frenet_bridge (by omega : 3 ≤ 4) hopen hsm4 hunit hκ
   have hk_ne : ∀ u ∈ U, k u ≠ 0 := fun u hu ↦ (hk_pos u hu).ne'
   obtain ⟨hT_cd, hN_cd, hB_cd, hk_cd, hτ_cd⟩ :=
-    contDiffOn_frenet_apparatus (by omega : 3 ≤ 5) hopen hγ hγ_unit hk_ne
+    contDiffOn_frenet_apparatus (by omega : 3 ≤ 4) hopen hγ hγ_unit hk_ne
   set f₀ : ℝ → ℝ := fun u ↦ τ u / k u
   set lam : ℝ → ℝ := fun u ↦ Real.sqrt (1 + f₀ u ^ 2)
   set Nₜ : ℝ → ℝ³ := fun u ↦ (lam u)⁻¹ • (-T u + f₀ u • B u)
@@ -981,73 +966,110 @@ private lemma normal_frame_apparatus {x : RStar → EStar3} {I : Set RStar}
   set mu : ℝ → ℝ := fun u ↦ Real.sqrt (1 + σ₀ u ^ 2)
   set E₂ : ℝ → ℝ³ := fun u ↦ (mu u)⁻¹ • (-N u + σ₀ u • Bₜ u)
   set E₃ : ℝ → ℝ³ := fun u ↦ (mu u)⁻¹ • (σ₀ u • N u + Bₜ u)
-  have hf₀_cd : ContDiffOn ℝ 2 f₀ U := hτ_cd.div (hk_cd.of_le (by norm_num)) hk_ne
-  have hdf₀_cd : ContDiffOn ℝ 1 (deriv f₀) U := hf₀_cd.deriv_of_isOpen hopen (by norm_num)
-  have hlam_cd : ContDiffOn ℝ 2 lam U := contDiffOn_sqrt_one_add_sq hf₀_cd
+  have hf₀_cd : ContDiffOn ℝ 1 f₀ U := hτ_cd.div (hk_cd.of_le (by norm_num)) hk_ne
+  have hlam_cd : ContDiffOn ℝ 1 lam U := contDiffOn_sqrt_one_add_sq hf₀_cd
   have hlam_pos : ∀ u ∈ U, 0 < lam u := fun u _ ↦ Real.sqrt_pos.mpr (by positivity)
   have hmu_pos : ∀ u ∈ U, 0 < mu u := fun u _ ↦ Real.sqrt_pos.mpr (by positivity)
-  have hσ₀_cd : ContDiffOn ℝ 1 σ₀ U :=
-    hdf₀_cd.div ((hk_cd.of_le (by norm_num)).mul ((hlam_cd.of_le (by norm_num)).pow 3))
-      fun u hu ↦ mul_ne_zero (hk_ne u hu) (pow_ne_zero 3 (hlam_pos u hu).ne')
-  have htan_app := tangent_frame_apparatus hopen hsm4 hunit hκ
-  have hσ_lp : ∀ u ∈ U, logPullback (mulSlantRatio x) u = σ₀ u := by
-    rintro u ⟨r, hr, rfl⟩
-    have hf_diff_r : MulDifferentiableAt (mulTorsionCurvatureRatio x) r := by
-      rw [mulDifferentiableAt_iff]
-      exact ((hf₀_cd.differentiableOn (by norm_num) (logStar r) ⟨r, hr, rfl⟩).differentiableAt
-        (hopen.mem_nhds ⟨r, hr, rfl⟩)).congr_of_eventuallyEq
-        (Filter.eventually_of_mem (hopen.mem_nhds ⟨r, hr, rfl⟩) fun t ht ↦ hf_lp ht)
-    have hev_f := Filter.eventually_of_mem (hopen.mem_nhds ⟨r, hr, rfl⟩) hf_lp
-    have hk_eq : logStar (mulCurvature x r) = k (logStar r) := by
-      simpa [logPullback_logStar] using hκ_lp ⟨r, hr, rfl⟩
-    have hf_eq : logStar (mulTorsionCurvatureRatio x r) = f₀ (logStar r) := by
-      simpa [logPullback_logStar] using hf_lp ⟨r, hr, rfl⟩
-    rw [logPullback_logStar, logStar_mulSlantRatio, logStar_mulStarDeriv hf_diff_r,
-      Filter.EventuallyEq.deriv_eq hev_f, hk_eq, hf_eq]
-    have hsq : lam (logStar r) ^ 2 = 1 + f₀ (logStar r) ^ 2 := Real.sq_sqrt (by positivity)
-    have hpos : 0 < 1 + f₀ (logStar r) ^ 2 := by positivity
-    have h32 : (1 + f₀ (logStar r) ^ 2) ^ ((3 : ℝ) / 2) = lam (logStar r) ^ 3 := by
-      rw [show ((3 : ℝ) / 2) = 1 + (1 / 2 : ℝ) by norm_num, Real.rpow_add hpos, Real.rpow_one,
-        ← Real.sqrt_eq_rpow]
-      change (1 + f₀ (logStar r) ^ 2) * lam (logStar r) = lam (logStar r) ^ 3; rw [← hsq]; ring
-    rw [h32]
+  have htan := tangent_frame_apparatus (by norm_num : 3 ≤ 4) hopen hsm4 hunit hκ
+  have hσ_lp := mulSlantRatio_logPullback_eq hopen hsm4 hunit hκ
   have hBt_eq : ∀ u ∈ U,
       InnerProductGeometry.curveBinormal (logCurve (tangentIndicatrix x)) u = Bₜ u :=
-    fun u hu ↦ (htan_app u hu).2.2.1
-  have hNt_cd : ContDiffOn ℝ 2 Nₜ U :=
+    fun u hu ↦ (htan.1 u hu).2.2.2.2.2.1
+  have hNt_cd : ContDiffOn ℝ 1 Nₜ U :=
     ((hlam_cd.inv fun u hu ↦ (hlam_pos u hu).ne').smul
       ((hT_cd.of_le (by norm_num)).neg.add (hf₀_cd.smul (hB_cd.of_le (by norm_num)))))
-  have hη_cd : ContDiffOn ℝ 3 (logCurve (normalIndicatrix x)) U := hN_cd.congr hηN
   have hframe_orth : ∀ u ∈ U,
       ‖Nₜ u‖ = 1 ∧ ‖E₂ u‖ = 1 ∧ ‖E₃ u‖ = 1 ∧ ⟪Nₜ u, E₂ u⟫ = 0 ∧ ⟪Nₜ u, E₃ u⟫ = 0 ∧
       toLp 2 (ofLp (Nₜ u) ⨯₃ ofLp (E₂ u)) = E₃ u := fun u hu ↦ by
-    obtain ⟨_, hreg_t, _, _⟩ := tangentIndicatrix_speed_and_regularity hopen hsm4 hunit hκ hu
-    have hacc : InnerProductGeometry.curveNormalAccel γ u ≠ 0 :=
-      (InnerProductGeometry.frenetCurvature_pos_iff.mp (hk_pos u hu)).2
-    have hacc_t : InnerProductGeometry.curveNormalAccel (logCurve (tangentIndicatrix x)) u ≠ 0 :=
-      (InnerProductGeometry.frenetCurvature_pos_iff.mp
-        (by rw [(htan_app u hu).2.2.2.1]; exact hlam_pos u hu)).2
-    have hTt_eq : InnerProductGeometry.curveTangent (logCurve (tangentIndicatrix x)) u = N u :=
-      (htan_app u hu).1
-    have hNt_eq : InnerProductGeometry.principalNormal (logCurve (tangentIndicatrix x)) u = Nₜ u :=
-      (htan_app u hu).2.1
-    exact orthonormal_rotated_frame (σ₀ u)
-      (InnerProductGeometry.norm_principalNormal hacc)
-      (by rw [← hNt_eq]; exact InnerProductGeometry.norm_principalNormal hacc_t)
-      (by rw [← hBt_eq u hu]; exact InnerProductGeometry.norm_curveBinormal hreg_t hacc_t)
-      (by rw [← hTt_eq, ← hNt_eq]
-          exact InnerProductGeometry.inner_curveTangent_principalNormal _ _)
-      (by rw [← hTt_eq, ← hBt_eq u hu]
-          exact InnerProductGeometry.inner_curveTangent_curveBinormal _ _)
-      (by rw [← hNt_eq, ← hBt_eq u hu]
-          exact InnerProductGeometry.inner_principalNormal_curveBinormal _ _)
-      (by rw [← hTt_eq, ← hNt_eq, ← hBt_eq u hu, InnerProductGeometry.curveBinormal_def])
+    obtain ⟨hreg, hacc⟩ := InnerProductGeometry.frenetCurvature_pos_iff.mp (hk_pos u hu)
+    have htan_orth := frenet_rotated_frame γ u (f₀ u) (hk_pos u hu)
+    have hNtBt : ⟪Nₜ u, Bₜ u⟫ = 0 := by
+      have hTn : ‖T u‖ = 1 := InnerProductGeometry.norm_curveTangent hreg
+      have hBn : ‖B u‖ = 1 := InnerProductGeometry.norm_curveBinormal hreg hacc
+      have hTB : ⟪T u, B u⟫ = 0 := InnerProductGeometry.inner_curveTangent_curveBinormal γ u
+      have hBT : ⟪B u, T u⟫ = 0 := by rw [real_inner_comm, hTB]
+      dsimp only [Nₜ, Bₜ]
+      simp only [real_inner_smul_left, real_inner_smul_right, inner_add_left, inner_add_right,
+        inner_neg_left, real_inner_self_eq_norm_sq, hTn, hBn, hTB, hBT]
+      ring
+    have hrot := orthonormal_rotated_frame (σ₀ u) htan_orth.1 htan_orth.2.1 htan_orth.2.2.1
+      htan_orth.2.2.2.1 htan_orth.2.2.2.2.1 hNtBt htan_orth.2.2.2.2.2
+    exact ⟨hrot.1, hrot.2.1, hrot.2.2.1, hrot.2.2.2.1, hrot.2.2.2.2.1, hrot.2.2.2.2.2⟩
+  have hN_at : ∀ u ∈ U, HasDerivAt N ((k u * lam u) • Nₜ u) u := fun u hu ↦ by
+    obtain ⟨hreg, hacc⟩ := InnerProductGeometry.frenetCurvature_pos_iff.mp (hk_pos u hu)
+    refine (InnerProductGeometry.hasDerivAt_principalNormal
+      ((hγ.of_le (by norm_num)).contDiffAt (hopen.mem_nhds hu)) hreg hacc).congr_deriv ?_
+    rw [hγ_unit u hu, one_mul, one_mul]
+    have hτ_eq : τ u = k u * f₀ u := (mul_div_cancel₀ (τ u) (hk_pos u hu).ne').symm
+    change -k u • T u + τ u • B u = (k u * lam u) • ((lam u)⁻¹ • (-T u + f₀ u • B u))
+    rw [hτ_eq]; ext i; simp only [PiLp.add_apply, PiLp.smul_apply, PiLp.neg_apply, smul_eq_mul]
+    field_simp [(hlam_pos u hu).ne']
+  have hmain := frenet_vectors_of_moving_frame hopen
+    (fun u hu ↦ mul_pos (hk_pos u hu) (hlam_pos u hu)) hmu_pos
+    (fun u hu ↦ ((hk_cd.differentiableOn (by norm_num) u hu).differentiableAt
+      (hopen.mem_nhds hu)).mul ((hlam_cd.differentiableOn one_ne_zero u hu).differentiableAt
+      (hopen.mem_nhds hu)))
+    (fun u hu ↦ (hNt_cd.differentiableOn one_ne_zero u hu).differentiableAt (hopen.mem_nhds hu))
+    (fun u hu ↦ by
+      rw [Filter.EventuallyEq.deriv_eq (Filter.eventually_of_mem (hopen.mem_nhds hu) hηN),
+        (hN_at u hu).deriv])
+    (fun u hu ↦ by
+      obtain ⟨hreg, hacc⟩ := InnerProductGeometry.frenetCurvature_pos_iff.mp (hk_pos u hu)
+      have hT_at : HasDerivAt T (k u • N u) u := by
+        simpa [hγ_unit u hu] using InnerProductGeometry.hasDerivAt_curveTangent
+          ((hγ.of_le (by norm_num)).contDiffAt (hopen.mem_nhds hu)) hreg
+      have hB_at : HasDerivAt B ((-τ u) • N u) u := by
+        simpa [hγ_unit u hu, neg_smul] using InnerProductGeometry.hasDerivAt_curveBinormal
+          ((hγ.of_le (by norm_num)).contDiffAt (hopen.mem_nhds hu)) hreg hacc
+      have hf_at : HasDerivAt f₀ (deriv f₀ u) u :=
+        ((hf₀_cd.differentiableOn one_ne_zero u hu).differentiableAt (hopen.mem_nhds hu)).hasDerivAt
+      rw [show deriv Nₜ u = deriv (fun s ↦ (Real.sqrt (1 + f₀ s ^ 2))⁻¹ • (-T s + f₀ s • B s)) u
+        from rfl, deriv_rot_comb hT_at hB_at hf_at]
+      have hlu : lam u ≠ 0 := (hlam_pos u hu).ne'
+      have hku : k u ≠ 0 := (hk_pos u hu).ne'
+      have hmu : mu u ≠ 0 := (hmu_pos u hu).ne'
+      have hsq : lam u ^ 2 = 1 + f₀ u ^ 2 := Real.sq_sqrt (by positivity)
+      have hτ_eq : τ u = k u * f₀ u := (mul_div_cancel₀ (τ u) hku).symm
+      change ((-k u + f₀ u * -τ u) / lam u) • N u + (deriv f₀ u / lam u ^ 2) • Bₜ u =
+        (k u * lam u * mu u) • E₂ u
+      rw [hτ_eq]; ext i; dsimp only [E₂, σ₀]; simp only [PiLp.add_apply, PiLp.smul_apply,
+        PiLp.neg_apply, smul_eq_mul]
+      have h1 : (-k u + f₀ u * -(k u * f₀ u)) / lam u = -(k u * (1 + f₀ u ^ 2)) / lam u := by ring
+      rw [h1, ← hsq]; field_simp [hku, hlu, hmu])
+    (fun u hu ↦ (hframe_orth u hu).1) (fun u hu ↦ (hframe_orth u hu).2.1)
+    (fun u hu ↦ (hframe_orth u hu).2.2.2.1) (fun u hu ↦ (hframe_orth u hu).2.2.2.2.2)
+  have hvec : ∀ t ∈ U, MovingFrameSpec (logCurve (normalIndicatrix x)) Nₜ
+      (fun u ↦ (Real.sqrt (1 + logPullback (mulSlantRatio x) u ^ 2))⁻¹ •
+        (-N u + logPullback (mulSlantRatio x) u •
+          InnerProductGeometry.curveBinormal (logCurve (tangentIndicatrix x)) u))
+      (fun u ↦ (Real.sqrt (1 + logPullback (mulSlantRatio x) u ^ 2))⁻¹ •
+        (InnerProductGeometry.curveBinormal (logCurve (tangentIndicatrix x)) u +
+          logPullback (mulSlantRatio x) u • N u))
+      (fun u ↦ k u * lam u) (fun u ↦ Real.sqrt (1 + logPullback (mulSlantRatio x) u ^ 2)) t := by
+    intro t ht
+    obtain ⟨hsp, hrg, hac, h1, h2, h3, h4⟩ := hmain t ht
+    dsimp only [Nₜ, E₂, E₃, mu, σ₀] at h1 h2 h3 h4
+    rw [← hσ_lp t ht] at h2 h3 h4; rw [add_comm _ (Bₜ t), ← hBt_eq t ht] at h3
+    rw [← hBt_eq t ht] at h2
+    exact ⟨hsp, hrg, hac, h1, h2, h3, h4⟩
+  refine ⟨hvec, fun hn5 ↦ ?_⟩
+  have hsm5 : IsMulSmoothOn x I 5 := hsmooth.of_le (by exact_mod_cast hn5)
+  obtain ⟨hγ5, _, _, _, _, _, _, _, _⟩ :=
+    log_frenet_bridge (by omega : 3 ≤ 5) hopen hsm5 hunit hκ
+  obtain ⟨_, hN_cd5, _, hk_cd5, hτ_cd5⟩ :=
+    contDiffOn_frenet_apparatus (by omega : 3 ≤ 5) hopen hγ5 hγ_unit hk_ne
+  have hf₀_cd5 : ContDiffOn ℝ 2 f₀ U := hτ_cd5.div (hk_cd5.of_le (by norm_num)) hk_ne
+  have hdf₀_cd5 : ContDiffOn ℝ 1 (deriv f₀) U := hf₀_cd5.deriv_of_isOpen hopen (by norm_num)
+  have hlam_cd5 : ContDiffOn ℝ 2 lam U := contDiffOn_sqrt_one_add_sq hf₀_cd5
+  have hσ₀_cd5 : ContDiffOn ℝ 1 σ₀ U :=
+    hdf₀_cd5.div ((hk_cd5.of_le (by norm_num)).mul ((hlam_cd5.of_le (by norm_num)).pow 3))
+      fun u hu ↦ mul_ne_zero (hk_ne u hu) (pow_ne_zero 3 (hlam_pos u hu).ne')
   have hΓ_lp_eq : ∀ u ∈ U,
       logPullback (mulCladRatio x) u = deriv σ₀ u / (k u * lam u * mu u ^ 3) := by
     rintro u ⟨r, hr, rfl⟩
     have hσ_diff_r : MulDifferentiableAt (mulSlantRatio x) r := by
       rw [mulDifferentiableAt_iff]
-      exact ((hσ₀_cd.differentiableOn one_ne_zero (logStar r) ⟨r, hr, rfl⟩).differentiableAt
+      exact ((hσ₀_cd5.differentiableOn one_ne_zero (logStar r) ⟨r, hr, rfl⟩).differentiableAt
         (hopen.mem_nhds ⟨r, hr, rfl⟩)).congr_of_eventuallyEq
         (Filter.eventually_of_mem (hopen.mem_nhds ⟨r, hr, rfl⟩) fun t ht ↦ hσ_lp t ht)
     have hev_σ : logPullback (mulSlantRatio x) =ᶠ[nhds (logStar r)] σ₀ :=
@@ -1067,55 +1089,32 @@ private lemma normal_frame_apparatus {x : RStar → EStar3} {I : Set RStar}
       have hpos : 0 < 1 + σ₀ (logStar r) ^ 2 := by positivity
       rw [show ((3 : ℝ) / 2) = 1 + (1 / 2 : ℝ) by norm_num, Real.rpow_add hpos, Real.rpow_one,
         ← Real.sqrt_eq_rpow]
-      change (1 + σ₀ (logStar r) ^ 2) * mu (logStar r) = mu (logStar r) ^ 3
-      rw [← hsq]; ring
+      change (1 + σ₀ (logStar r) ^ 2) * mu (logStar r) = mu (logStar r) ^ 3; rw [← hsq]; ring
     rw [h12, h32]
-  have hN_at : ∀ u ∈ U, HasDerivAt N ((k u * lam u) • Nₜ u) u := fun u hu ↦ by
-    refine (InnerProductGeometry.hasDerivAt_principalNormal
-      ((hγ.of_le (by norm_num)).contDiffAt (hopen.mem_nhds hu))
-      (by rw [← norm_ne_zero_iff, hγ_unit u hu]; exact one_ne_zero)
-      (InnerProductGeometry.frenetCurvature_pos_iff.mp (hk_pos u hu)).2).congr_deriv ?_
-    rw [hγ_unit u hu, one_mul, one_mul]
-    have hτ_eq : τ u = k u * f₀ u := (mul_div_cancel₀ (τ u) (hk_pos u hu).ne').symm
-    change -k u • T u + τ u • B u = (k u * lam u) • ((lam u)⁻¹ • (-T u + f₀ u • B u))
-    rw [hτ_eq]; ext i; simp only [PiLp.add_apply, PiLp.smul_apply, PiLp.neg_apply, smul_eq_mul]
-    field_simp [(hlam_pos u hu).ne']
-  have hmain := frenet_of_moving_frame
-    (τ₀ := fun u ↦ logPullback (mulCladRatio x) u * mu u) hopen hη_cd
-    (fun u hu ↦ mul_pos (hk_pos u hu) (hlam_pos u hu)) hmu_pos
-    (fun u hu ↦ ((hk_cd.differentiableOn (by norm_num) u hu).differentiableAt
-      (hopen.mem_nhds hu)).mul ((hlam_cd.differentiableOn (by norm_num) u hu).differentiableAt
-      (hopen.mem_nhds hu)))
-    (fun u hu ↦ (hNt_cd.differentiableOn (by norm_num) u hu).differentiableAt (hopen.mem_nhds hu))
-    (fun u hu ↦ by
-      rw [Filter.EventuallyEq.deriv_eq (Filter.eventually_of_mem (hopen.mem_nhds hu) hηN),
-        (hN_at u hu).deriv])
-    (fun u hu ↦ by
-      have hev : InnerProductGeometry.principalNormal (logCurve (tangentIndicatrix x)) =ᶠ[nhds u]
-          Nₜ := Filter.eventually_of_mem (hopen.mem_nhds hu) fun r hr ↦ (htan_app r hr).2.1
-      obtain ⟨hηt_cd, hreg_t, hacc_t, hspeed_t⟩ :=
-        tangentIndicatrix_speed_and_regularity hopen hsm4 hunit hκ hu
-      have hfs_t := InnerProductGeometry.frenet_serret_equations
-        (hηt_cd.contDiffAt (hopen.mem_nhds hu)) hreg_t hacc_t
-      rw [← Filter.EventuallyEq.deriv_eq hev, hfs_t.2.1, (htan_app u hu).1,
-        (htan_app u hu).2.2.2.1, (htan_app u hu).2.2.2.2, hBt_eq u hu, hσ_lp u hu, hspeed_t]
-      ext i; dsimp only [E₂, lam, f₀]
-      simp only [PiLp.add_apply, PiLp.smul_apply, PiLp.neg_apply, smul_eq_mul]
-      field_simp [(hmu_pos u hu).ne']; ring)
+  have hpoint : ∀ u ∈ U, MovingFrameSpec (logCurve (normalIndicatrix x)) Nₜ E₂ E₃
+      (fun u ↦ k u * lam u) mu u := by
+    intro u hu
+    obtain ⟨hsp, hrg, hac, h1, h2, h3, h4⟩ := hvec u hu
+    dsimp only at h2 h3 h4
+    rw [hσ_lp u hu] at h2 h3 h4; rw [hBt_eq u hu] at h2 h3; rw [add_comm (Bₜ u) _] at h3
+    exact ⟨hsp, hrg, hac, h1, h2, h3, h4⟩
+  exact frenet_torsion_of_moving_frame hopen (hN_cd5.congr hηN)
+    (fun u hu ↦ mul_pos (hk_pos u hu) (hlam_pos u hu)) hpoint
     (fun u hu ↦ by
       obtain ⟨hηt_cd, hreg_t, hacc_t, hspeed_t⟩ :=
         tangentIndicatrix_speed_and_regularity hopen hsm4 hunit hκ hu
       have hσ_at : HasDerivAt σ₀ (deriv σ₀ u) u :=
-        ((hσ₀_cd.differentiableOn one_ne_zero u hu).differentiableAt (hopen.mem_nhds hu)).hasDerivAt
+        ((hσ₀_cd5.differentiableOn one_ne_zero u hu).differentiableAt
+          (hopen.mem_nhds hu)).hasDerivAt
       have hBt_at : HasDerivAt Bₜ ((-(k u * lam u * σ₀ u)) • Nₜ u) u := by
         have hev_Bt : InnerProductGeometry.curveBinormal (logCurve (tangentIndicatrix x)) =ᶠ[nhds u]
             Bₜ := Filter.eventually_of_mem (hopen.mem_nhds hu) hBt_eq
         refine ((InnerProductGeometry.hasDerivAt_curveBinormal
           (hηt_cd.contDiffAt (hopen.mem_nhds hu)) hreg_t hacc_t).congr_of_eventuallyEq
           hev_Bt.symm).congr_deriv ?_
-        rw [hspeed_t, (htan_app u hu).2.2.2.2, hσ_lp u hu, (htan_app u hu).2.1]
+        rw [hspeed_t, htan.2 (le_refl 4) u hu, hσ_lp u hu, (htan.1 u hu).2.2.2.2.1]
         ext i; dsimp only [lam, f₀, Nₜ]; simp only [PiLp.smul_apply, smul_eq_mul]; ring
-      rw [deriv_rot_comb (hN_at u hu) hBt_at hσ_at, hΓ_lp_eq u hu]
+      rw [deriv_rot_comb (hN_at u hu) hBt_at hσ_at, hΓ_lp_eq u hu, hσ_lp u hu]
       have hmu : mu u ≠ 0 := (hmu_pos u hu).ne'
       have hlu : lam u ≠ 0 := (hlam_pos u hu).ne'
       have hku : k u ≠ 0 := (hk_pos u hu).ne'
@@ -1130,16 +1129,7 @@ private lemma normal_frame_apparatus {x : RStar → EStar3} {I : Set RStar}
             -(k u * lam u * (1 + σ₀ u ^ 2)) / mu u := by ring
         rw [h1, ← hsq]; field_simp [hmu]
       · congr 1; field_simp [hku, hlu, hmu])
-    (fun u hu ↦ (hframe_orth u hu).1) (fun u hu ↦ (hframe_orth u hu).2.1)
-    (fun u hu ↦ (hframe_orth u hu).2.2.1) (fun u hu ↦ (hframe_orth u hu).2.2.2.1)
-    (fun u hu ↦ (hframe_orth u hu).2.2.2.2.1) (fun u hu ↦ (hframe_orth u hu).2.2.2.2.2)
-  intro t ht
-  obtain ⟨h1, h2, h3, h4, h5⟩ := hmain t ht
-  dsimp only [Nₜ, E₂, E₃, mu] at h1 h2 h3 h4 h5
-  rw [← hσ_lp t ht] at h2 h3 h4 h5
-  rw [add_comm _ (Bₜ t), ← hBt_eq t ht] at h3
-  rw [← hBt_eq t ht] at h2
-  exact ⟨h1, h2, h3, h4, h5⟩
+    (fun u hu ↦ (hframe_orth u hu).2.2.1) (fun u hu ↦ (hframe_orth u hu).2.2.2.2.1)
 
 /-- Algebraic equivalence between the division-by-$\sigma$ and division-free expressions for the
 principal normal $N_n$ of the normal indicatrix (Theorem 4.5). -/
@@ -1151,26 +1141,62 @@ theorem normalIndicatrix_normal_eq_div_free {x : RStar → EStar3} {s : RStar}
         (vecSubStar (mulCurveBinormal (tangentIndicatrix x) s)
           (smulStar (invStar (mulSlantRatio x s)) (mulNormal x s))) =
       smulStar
-        (invStar
-          (rpowStar (addStar oneStar (powStar (mulSlantRatio x s) 2)) ((1 : ℝ) / 2)))
+        (invStar (rpowStar (addStar oneStar (powStar (mulSlantRatio x s) 2)) ((1 : ℝ) / 2)))
         (vecAddStar (vecNegStar (mulNormal x s))
           (smulStar (mulSlantRatio x s) (mulCurveBinormal (tangentIndicatrix x) s))) := by
   have hσ0 : logStar (mulSlantRatio x s) ≠ 0 :=
     fun h ↦ hσ (logStar_eq_zero_iff.mp h)
-  apply toEuclidean.injective
-  ext i
+  apply toEuclidean.injective; ext i
   simp only [toEuclidean_smulStar, logStar_divStar, logStar_rpowStar, logStar_addStar,
     logStar_oneStar, logStar_powStar, toEuclidean_vecSubStar, logStar_invStar,
     toEuclidean_vecAddStar, toEuclidean_vecNegStar, PiLp.smul_apply, PiLp.sub_apply,
     PiLp.add_apply, PiLp.neg_apply, smul_eq_mul]
-  field_simp [hσ0]
-  ring
+  field_simp [hσ0]; ring
+
+/-- Division-free form of Theorem 4.5: Multiplicative Frenet vectors $\{T_n, N_n, B_n\}$ of the
+normal indicatrix $\mathbf{x}_n = \mathbf{n}$ without requiring $\sigma(s) \neq 0_*$ (with repaired
+$+_* \sigma \cdot_* \mathbf{n}$ sign in $B_n$). -/
+theorem normalIndicatrix_frenet_vectors_div_free {x : RStar → EStar3} {I : Set RStar}
+    (hopen : IsOpen (logStar '' I)) (hsmooth : IsMulSmoothOn x I 4)
+    (hunit : IsUnitSpeedMulCurve x I) (hκ : ∀ u ∈ I, mulCurvature x u ≠ zeroStar)
+    {s : RStar} (hs : s ∈ I) :
+    mulCurveTangent (normalIndicatrix x) s =
+        smulStar
+          (invStar (rpowStar (addStar oneStar (powStar (mulTorsionCurvatureRatio x s) 2))
+            ((1 : ℝ) / 2)))
+          (vecAddStar (vecNegStar (mulTangent x s))
+            (smulStar (mulTorsionCurvatureRatio x s) (mulBinormal x s))) ∧
+      mulCurveNormal (normalIndicatrix x) s =
+        smulStar
+          (invStar (rpowStar (addStar oneStar (powStar (mulSlantRatio x s) 2)) ((1 : ℝ) / 2)))
+          (vecAddStar (vecNegStar (mulNormal x s))
+            (smulStar (mulSlantRatio x s) (mulCurveBinormal (tangentIndicatrix x) s))) ∧
+      mulCurveBinormal (normalIndicatrix x) s =
+        smulStar
+          (invStar (rpowStar (addStar oneStar (powStar (mulSlantRatio x s) 2)) ((1 : ℝ) / 2)))
+          (vecAddStar (mulCurveBinormal (tangentIndicatrix x) s)
+            (smulStar (mulSlantRatio x s) (mulNormal x s))) := by
+  obtain ⟨_, _, _, hTn, hNn, hBn, _⟩ :=
+    (normal_frame_apparatus (le_refl 4) hopen hsmooth hunit hκ).1 (logStar s) ⟨s, hs, rfl⟩
+  obtain ⟨hT', hN', hB', _, _, hf'⟩ :=
+    mulFrenet_toEuclidean_bridge hopen (hsmooth.of_le (by norm_num)) hunit hκ hs
+  refine ⟨?_, ?_, ?_⟩ <;> apply toEuclidean.injective
+  · simp only [toEuclidean_mulCurveTangent, hTn, toEuclidean_smulStar, logStar_invStar,
+      logStar_rpowStar, logStar_addStar, logStar_oneStar, logStar_powStar, hf',
+      ← Real.sqrt_eq_rpow, toEuclidean_vecAddStar, toEuclidean_vecNegStar, hT', hB']
+  · simp only [toEuclidean_mulCurveNormal, hNn, toEuclidean_smulStar, logStar_invStar,
+      logStar_rpowStar, logStar_addStar, logStar_oneStar, logStar_powStar, logPullback_logStar,
+      ← Real.sqrt_eq_rpow, toEuclidean_vecAddStar, toEuclidean_vecNegStar, hN',
+      toEuclidean_mulCurveBinormal]
+  · simp only [toEuclidean_mulCurveBinormal, hBn, toEuclidean_smulStar, logStar_invStar,
+      logStar_rpowStar, logStar_addStar, logStar_oneStar, logStar_powStar, logPullback_logStar,
+      ← Real.sqrt_eq_rpow, toEuclidean_vecAddStar, hN', toEuclidean_mulCurveBinormal]
 
 /-- Theorem 4.5: Multiplicative Frenet vectors $\{T_n, N_n, B_n\}$ of the normal indicatrix
 $\mathbf{x}_n = \mathbf{n}$ when $\sigma(s) \neq 0_*$ (with repaired $+_* \sigma \cdot_* \mathbf{n}$
 sign in $B_n$). -/
 theorem normalIndicatrix_frenet_vectors {x : RStar → EStar3} {I : Set RStar}
-    (hopen : IsOpen (logStar '' I)) (hsmooth : IsMulSmoothOn x I 5)
+    (hopen : IsOpen (logStar '' I)) (hsmooth : IsMulSmoothOn x I 4)
     (hunit : IsUnitSpeedMulCurve x I) (hκ : ∀ u ∈ I, mulCurvature x u ≠ zeroStar)
     {s : RStar} (hs : s ∈ I) (hσ : mulSlantRatio x s ≠ zeroStar) :
     mulCurveTangent (normalIndicatrix x) s =
@@ -1187,29 +1213,11 @@ theorem normalIndicatrix_frenet_vectors {x : RStar → EStar3} {I : Set RStar}
             (smulStar (invStar (mulSlantRatio x s)) (mulNormal x s))) ∧
       mulCurveBinormal (normalIndicatrix x) s =
         smulStar
-          (invStar
-            (rpowStar (addStar oneStar (powStar (mulSlantRatio x s) 2)) ((1 : ℝ) / 2)))
+          (invStar (rpowStar (addStar oneStar (powStar (mulSlantRatio x s) 2)) ((1 : ℝ) / 2)))
           (vecAddStar (mulCurveBinormal (tangentIndicatrix x) s)
             (smulStar (mulSlantRatio x s) (mulNormal x s))) := by
-  obtain ⟨hTn, hNn, hBn, _, _⟩ :=
-    normal_frame_apparatus hopen hsmooth hunit hκ (logStar s) ⟨s, hs, rfl⟩
-  obtain ⟨hT', hN', hB', _, _, hf'⟩ :=
-    mulFrenet_toEuclidean_bridge hopen (hsmooth.of_le (by norm_num)) hunit hκ hs
-  refine ⟨?_, ?_, ?_⟩
-  · apply toEuclidean.injective
-    simp only [toEuclidean_mulCurveTangent, hTn, toEuclidean_smulStar, logStar_invStar,
-      logStar_rpowStar, logStar_addStar, logStar_oneStar, logStar_powStar, hf',
-      ← Real.sqrt_eq_rpow, toEuclidean_vecAddStar, toEuclidean_vecNegStar, hT', hB']
-  · rw [normalIndicatrix_normal_eq_div_free hσ]
-    apply toEuclidean.injective
-    simp only [toEuclidean_mulCurveNormal, hNn, toEuclidean_smulStar, logStar_invStar,
-      logStar_rpowStar, logStar_addStar, logStar_oneStar, logStar_powStar, logPullback_logStar,
-      ← Real.sqrt_eq_rpow, toEuclidean_vecAddStar, toEuclidean_vecNegStar, hN',
-      toEuclidean_mulCurveBinormal]
-  · apply toEuclidean.injective
-    simp only [toEuclidean_mulCurveBinormal, hBn, toEuclidean_smulStar, logStar_invStar,
-      logStar_rpowStar, logStar_addStar, logStar_oneStar, logStar_powStar, logPullback_logStar,
-      ← Real.sqrt_eq_rpow, toEuclidean_vecAddStar, hN', toEuclidean_mulCurveBinormal]
+  obtain ⟨hTn, hNn, hBn⟩ := normalIndicatrix_frenet_vectors_div_free hopen hsmooth hunit hκ hs
+  exact ⟨hTn, hNn.trans (normalIndicatrix_normal_eq_div_free hσ).symm, hBn⟩
 
 /-- Proposition 4.6: Multiplicative curvature $\kappa_n$ and torsion $\tau_n$ of
 the normal indicatrix $\mathbf{x}_n = \mathbf{n}$, and the identity $\tau_n /_* \kappa_n = \Gamma$.
@@ -1225,12 +1233,15 @@ theorem normalIndicatrix_curvatures {x : RStar → EStar3} {I : Set RStar}
           (rpowStar (addStar oneStar (powStar (mulSlantRatio x s) 2)) ((1 : ℝ) / 2)) ∧
       divStar (mulCurveTorsion (normalIndicatrix x) s)
         (mulCurveCurvature (normalIndicatrix x) s) = mulCladRatio x s := by
-  obtain ⟨_, _, _, hκn, hτn⟩ :=
-    normal_frame_apparatus hopen hsmooth hunit hκ (logStar s) ⟨s, hs, rfl⟩
+  have hnor := normal_frame_apparatus (by norm_num : 4 ≤ 5) hopen hsmooth hunit hκ
+  obtain ⟨_, _, _, _, _, _, hκn⟩ := hnor.1 (logStar s) ⟨s, hs, rfl⟩
+  have hτn := hnor.2 (le_refl 5) (logStar s) ⟨s, hs, rfl⟩
   have h1 : mulCurveCurvature (normalIndicatrix x) s =
       rpowStar (addStar oneStar (powStar (mulSlantRatio x s) 2)) ((1 : ℝ) / 2) :=
-    logStar_injective (by rw [logStar_mulCurveCurvature, hκn, logStar_rpowStar, logStar_addStar,
-      logStar_oneStar, logStar_powStar, logPullback_logStar, ← Real.sqrt_eq_rpow])
+    logStar_injective (by
+      dsimp only at hκn
+      rw [logStar_mulCurveCurvature, hκn, logStar_rpowStar, logStar_addStar,
+        logStar_oneStar, logStar_powStar, logPullback_logStar, ← Real.sqrt_eq_rpow])
   have h2 : mulCurveTorsion (normalIndicatrix x) s = mulStar (mulCladRatio x s)
       (rpowStar (addStar oneStar (powStar (mulSlantRatio x s) 2)) ((1 : ℝ) / 2)) :=
     logStar_injective (by simp only [logStar_mulCurveTorsion, hτn, logStar_mulStar,
@@ -1280,51 +1291,48 @@ theorem binormalIndicatrix_arcLength {x : RStar → EStar3} {I : Set RStar}
     logStar_mulStarIntegral_eq_intervalIntegral hopen (hτ_cd.continuousOn.congr hτ_lp) hsub]
   exact intervalIntegral.integral_congr fun t ht ↦ (h1_eq (hsub ht)).trans (hτ_lp (hsub ht)).symm
 
-private lemma binormal_frame_apparatus {x : RStar → EStar3} {I : Set RStar}
-    (hopen : IsOpen (logStar '' I)) (hsmooth : IsMulSmoothOn x I 5)
+private lemma binormal_frame_apparatus {n : ℕ} (hn : 4 ≤ n) {x : RStar → EStar3}
+    {I : Set RStar} (hopen : IsOpen (logStar '' I)) (hsmooth : IsMulSmoothOn x I n)
     (hunit : IsUnitSpeedMulCurve x I) (hκ : ∀ u ∈ I, mulCurvature x u ≠ zeroStar) :
-    ∀ t ∈ {u ∈ logStar '' I | 0 < InnerProductGeometry.frenetTorsion (logCurve x) u},
-      InnerProductGeometry.curveTangent (logCurve (binormalIndicatrix x)) t =
-        -InnerProductGeometry.principalNormal (logCurve x) t ∧
-      InnerProductGeometry.principalNormal (logCurve (binormalIndicatrix x)) t =
-        (Real.sqrt (1 + (InnerProductGeometry.frenetTorsion (logCurve x) t /
-          InnerProductGeometry.frenetCurvature (logCurve x) t) ^ 2))⁻¹ •
-          (InnerProductGeometry.curveTangent (logCurve x) t -
-            (InnerProductGeometry.frenetTorsion (logCurve x) t /
-              InnerProductGeometry.frenetCurvature (logCurve x) t) •
-              InnerProductGeometry.curveBinormal (logCurve x) t) ∧
-      InnerProductGeometry.curveBinormal (logCurve (binormalIndicatrix x)) t =
-        (Real.sqrt (1 + (InnerProductGeometry.frenetTorsion (logCurve x) t /
-          InnerProductGeometry.frenetCurvature (logCurve x) t) ^ 2))⁻¹ •
-          ((InnerProductGeometry.frenetTorsion (logCurve x) t /
-            InnerProductGeometry.frenetCurvature (logCurve x) t) •
-            InnerProductGeometry.curveTangent (logCurve x) t +
-            InnerProductGeometry.curveBinormal (logCurve x) t) ∧
-      InnerProductGeometry.frenetCurvature (logCurve (binormalIndicatrix x)) t =
-        Real.sqrt (1 + (InnerProductGeometry.frenetTorsion (logCurve x) t /
-          InnerProductGeometry.frenetCurvature (logCurve x) t) ^ 2) /
-          (InnerProductGeometry.frenetTorsion (logCurve x) t /
-            InnerProductGeometry.frenetCurvature (logCurve x) t) ∧
+    (∀ t ∈ {u ∈ logStar '' I | 0 < InnerProductGeometry.frenetTorsion (logCurve x) u},
+      MovingFrameSpec (logCurve (binormalIndicatrix x))
+        (fun u ↦ -InnerProductGeometry.principalNormal (logCurve x) u)
+        (fun u ↦ (Real.sqrt (1 + (InnerProductGeometry.frenetTorsion (logCurve x) u /
+          InnerProductGeometry.frenetCurvature (logCurve x) u) ^ 2))⁻¹ •
+          (InnerProductGeometry.curveTangent (logCurve x) u -
+            (InnerProductGeometry.frenetTorsion (logCurve x) u /
+              InnerProductGeometry.frenetCurvature (logCurve x) u) •
+              InnerProductGeometry.curveBinormal (logCurve x) u))
+        (fun u ↦ (Real.sqrt (1 + (InnerProductGeometry.frenetTorsion (logCurve x) u /
+          InnerProductGeometry.frenetCurvature (logCurve x) u) ^ 2))⁻¹ •
+          ((InnerProductGeometry.frenetTorsion (logCurve x) u /
+            InnerProductGeometry.frenetCurvature (logCurve x) u) •
+            InnerProductGeometry.curveTangent (logCurve x) u +
+            InnerProductGeometry.curveBinormal (logCurve x) u))
+        (InnerProductGeometry.frenetTorsion (logCurve x))
+        (fun u ↦ Real.sqrt (1 + (InnerProductGeometry.frenetTorsion (logCurve x) u /
+          InnerProductGeometry.frenetCurvature (logCurve x) u) ^ 2) /
+          (InnerProductGeometry.frenetTorsion (logCurve x) u /
+            InnerProductGeometry.frenetCurvature (logCurve x) u)) t) ∧
+    (5 ≤ n → ∀ t ∈ {u ∈ logStar '' I | 0 < InnerProductGeometry.frenetTorsion (logCurve x) u},
       InnerProductGeometry.frenetTorsion (logCurve (binormalIndicatrix x)) t =
         -(logPullback (mulSlantRatio x) t *
           Real.sqrt (1 + (InnerProductGeometry.frenetTorsion (logCurve x) t /
             InnerProductGeometry.frenetCurvature (logCurve x) t) ^ 2) /
           (InnerProductGeometry.frenetTorsion (logCurve x) t /
-            InnerProductGeometry.frenetCurvature (logCurve x) t)) := by
+            InnerProductGeometry.frenetCurvature (logCurve x) t))) := by
   set U := logStar '' I; set γ := logCurve x
   set T := InnerProductGeometry.curveTangent γ; set N := InnerProductGeometry.principalNormal γ
   set B := InnerProductGeometry.curveBinormal γ
-  set k := InnerProductGeometry.frenetCurvature γ
-  set τ := InnerProductGeometry.frenetTorsion γ
-  have hsm4 : IsMulSmoothOn x I 4 := hsmooth.of_le (by norm_num)
+  set k := InnerProductGeometry.frenetCurvature γ; set τ := InnerProductGeometry.frenetTorsion γ
+  have hsm4 : IsMulSmoothOn x I 4 := hsmooth.of_le (by exact_mod_cast hn)
   obtain ⟨hγ, hγ_unit, hk_pos, _, _, hηB, _, _, _⟩ :=
-    log_frenet_bridge (by omega : 3 ≤ 5) hopen hsmooth hunit hκ
+    log_frenet_bridge (by omega : 3 ≤ 4) hopen hsm4 hunit hκ
   have hk_ne : ∀ u ∈ U, k u ≠ 0 := fun u hu ↦ (hk_pos u hu).ne'
-  obtain ⟨_, hN_cd, hB_cd, hk_cd, hτ_cd⟩ :=
-    contDiffOn_frenet_apparatus (by omega : 3 ≤ 5) hopen hγ hγ_unit hk_ne
+  obtain ⟨_, hN_cd, _, _, hτ_cd⟩ :=
+    contDiffOn_frenet_apparatus (by omega : 3 ≤ 4) hopen hγ hγ_unit hk_ne
   set U₀ : Set ℝ := {u ∈ U | 0 < τ u}
-  have hU₀_open : IsOpen U₀ :=
-    hτ_cd.continuousOn.isOpen_inter_preimage hopen isOpen_Ioi
+  have hU₀_open : IsOpen U₀ := hτ_cd.continuousOn.isOpen_inter_preimage hopen isOpen_Ioi
   set f₀ : ℝ → ℝ := fun u ↦ τ u / k u
   set lam : ℝ → ℝ := fun u ↦ Real.sqrt (1 + f₀ u ^ 2)
   set E₁ : ℝ → ℝ³ := fun u ↦ -N u
@@ -1332,38 +1340,34 @@ private lemma binormal_frame_apparatus {x : RStar → EStar3} {I : Set RStar}
   set E₃ : ℝ → ℝ³ := fun u ↦ (lam u)⁻¹ • (f₀ u • T u + B u)
   have hf₀_pos : ∀ u ∈ U₀, 0 < f₀ u := fun u hu ↦ div_pos hu.2 (hk_pos u hu.1)
   have hlam_pos : ∀ u ∈ U₀, 0 < lam u := fun u _ ↦ Real.sqrt_pos.mpr (by positivity)
-  have htan_app := tangent_frame_apparatus hopen hsm4 hunit hκ
-  have hη_cd : ContDiffOn ℝ 3 (logCurve (binormalIndicatrix x)) U₀ :=
-    (hB_cd.mono fun _ (h : _ ∈ U₀) ↦ h.1).congr fun u hu ↦ hηB hu.1
-  have hE₁_eq : ∀ u ∈ U₀,
-      E₁ u = -InnerProductGeometry.curveTangent (logCurve (tangentIndicatrix x)) u :=
-    fun u hu ↦ by dsimp only [E₁]; rw [(htan_app u hu.1).1]
-  have hE₂_eq : ∀ u ∈ U₀,
-      E₂ u = -InnerProductGeometry.principalNormal (logCurve (tangentIndicatrix x)) u := by
-    intro u hu; rw [(htan_app u hu.1).2.1]; ext i; dsimp only [E₂]
-    simp only [PiLp.neg_apply, PiLp.smul_apply, PiLp.sub_apply, PiLp.add_apply, smul_eq_mul]; ring
-  have hE₃_eq : ∀ u ∈ U₀,
-      E₃ u = InnerProductGeometry.curveBinormal (logCurve (tangentIndicatrix x)) u :=
-    fun u hu ↦ ((htan_app u hu.1).2.2.1).symm
-  exact frenet_of_moving_frame
-    (k₀ := fun u ↦ lam u / f₀ u) (τ₀ := fun u ↦ -(logPullback (mulSlantRatio x) u * lam u / f₀ u))
-    hU₀_open hη_cd (fun _ hu ↦ hu.2) (fun u hu ↦ div_pos (hlam_pos u hu) (hf₀_pos u hu))
-    (fun u hu ↦ ((hτ_cd.of_le (by norm_num)).differentiableOn one_ne_zero u hu.1).differentiableAt
-      (hopen.mem_nhds hu.1))
-    (fun u hu ↦ (((hN_cd.of_le (by norm_num)).differentiableOn one_ne_zero u hu.1).differentiableAt
+  have hframe_orth : ∀ u ∈ U₀,
+      ‖E₁ u‖ = 1 ∧ ‖E₂ u‖ = 1 ∧ ⟪E₁ u, E₂ u⟫ = 0 ∧
+      toLp 2 (ofLp (E₁ u) ⨯₃ ofLp (E₂ u)) = E₃ u := fun u hu ↦ by
+    have hrot := frenet_rotated_frame γ u (f₀ u) (hk_pos u hu.1)
+    have hE₂_neg : E₂ u = -((lam u)⁻¹ • (-T u + f₀ u • B u)) := by
+      ext i; dsimp only [E₂]; simp only [PiLp.neg_apply, PiLp.smul_apply, PiLp.sub_apply,
+        PiLp.add_apply, smul_eq_mul]; ring
+    refine ⟨by rw [show E₁ u = -N u from rfl, norm_neg]; exact hrot.1,
+      by rw [hE₂_neg, norm_neg]; exact hrot.2.1,
+      by rw [show E₁ u = -N u from rfl, hE₂_neg, inner_neg_left, inner_neg_right, neg_neg]
+         exact hrot.2.2.2.1, ?_⟩
+    rw [show E₁ u = -N u from rfl, hE₂_neg]; ext i
+    simp only [ofLp_neg, map_neg, LinearMap.neg_apply, neg_neg]
+    exact congrFun (congrArg ofLp hrot.2.2.2.2.2) i
+  have hvec := frenet_vectors_of_moving_frame hU₀_open
+    (fun _ hu ↦ hu.2) (fun u hu ↦ div_pos (hlam_pos u hu) (hf₀_pos u hu))
+    (fun u hu ↦ (hτ_cd.differentiableOn one_ne_zero u hu.1).differentiableAt (hopen.mem_nhds hu.1))
+    (fun u hu ↦ ((hN_cd.differentiableOn (by norm_num) u hu.1).differentiableAt
       (hopen.mem_nhds hu.1)).neg)
     (fun u hu ↦ by
-      have hreg : deriv γ u ≠ 0 := by rw [← norm_ne_zero_iff, hγ_unit u hu.1]; exact one_ne_zero
-      have hacc : InnerProductGeometry.curveNormalAccel γ u ≠ 0 :=
-        (InnerProductGeometry.frenetCurvature_pos_iff.mp (hk_pos u hu.1)).2
+      obtain ⟨hreg, hacc⟩ := InnerProductGeometry.frenetCurvature_pos_iff.mp (hk_pos u hu.1)
       rw [Filter.EventuallyEq.deriv_eq (Filter.eventually_of_mem (hopen.mem_nhds hu.1) hηB),
         InnerProductGeometry.deriv_curveBinormal
           ((hγ.of_le (by norm_num)).contDiffAt (hopen.mem_nhds hu.1)) hreg hacc,
-        hγ_unit u hu.1, one_mul, neg_smul, smul_neg])
+        hγ_unit u hu.1, one_mul]
+      simp only [Pi.neg_apply, neg_smul, smul_neg]; rfl)
     (fun u hu ↦ by
-      have hreg : deriv γ u ≠ 0 := by rw [← norm_ne_zero_iff, hγ_unit u hu.1]; exact one_ne_zero
-      have hacc : InnerProductGeometry.curveNormalAccel γ u ≠ 0 :=
-        (InnerProductGeometry.frenetCurvature_pos_iff.mp (hk_pos u hu.1)).2
+      obtain ⟨hreg, hacc⟩ := InnerProductGeometry.frenetCurvature_pos_iff.mp (hk_pos u hu.1)
       have hN_at : HasDerivAt N (-k u • T u + τ u • B u) u := by
         simpa [hγ_unit u hu.1] using InnerProductGeometry.hasDerivAt_principalNormal
           ((hγ.of_le (by norm_num)).contDiffAt (hopen.mem_nhds hu.1)) hreg hacc
@@ -1373,6 +1377,25 @@ private lemma binormal_frame_apparatus {x : RStar → EStar3} {I : Set RStar}
       rw [hN_at.neg.deriv, hτ_eq]; ext i; dsimp only [E₂]
       simp only [PiLp.neg_apply, PiLp.add_apply, PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul]
       field_simp [hf0, (hlam_pos u hu).ne']; ring)
+    (fun u hu ↦ (hframe_orth u hu).1) (fun u hu ↦ (hframe_orth u hu).2.1)
+    (fun u hu ↦ (hframe_orth u hu).2.2.1) (fun u hu ↦ (hframe_orth u hu).2.2.2)
+  refine ⟨hvec, fun hn5 ↦ ?_⟩
+  have hsm5 : IsMulSmoothOn x I 5 := hsmooth.of_le (by exact_mod_cast hn5)
+  obtain ⟨hγ5, _, _, _, _, _, _, _, _⟩ :=
+    log_frenet_bridge (by omega : 3 ≤ 5) hopen hsm5 hunit hκ
+  obtain ⟨_, _, hB_cd5, _, _⟩ :=
+    contDiffOn_frenet_apparatus (by omega : 3 ≤ 5) hopen hγ5 hγ_unit hk_ne
+  have htan := tangent_frame_apparatus (by omega : 3 ≤ 4) hopen hsm4 hunit hκ
+  have hη_cd : ContDiffOn ℝ 3 (logCurve (binormalIndicatrix x)) U₀ :=
+    (hB_cd5.mono fun _ (h : _ ∈ U₀) ↦ h.1).congr fun u hu ↦ hηB hu.1
+  have hE₂_eq : ∀ u ∈ U₀,
+      E₂ u = -InnerProductGeometry.principalNormal (logCurve (tangentIndicatrix x)) u := by
+    intro u hu; rw [(htan.1 u hu.1).2.2.2.2.1]; ext i; dsimp only [E₂]
+    simp only [PiLp.neg_apply, PiLp.smul_apply, PiLp.sub_apply, PiLp.add_apply, smul_eq_mul]; ring
+  have hE₃_eq : ∀ u ∈ U₀,
+      E₃ u = InnerProductGeometry.curveBinormal (logCurve (tangentIndicatrix x)) u :=
+    fun u hu ↦ ((htan.1 u hu.1).2.2.2.2.2.1).symm
+  exact frenet_torsion_of_moving_frame hU₀_open hη_cd (fun _ hu ↦ hu.2) hvec
     (fun u hu ↦ by
       have hev_E₂ : E₂ =ᶠ[nhds u]
           -InnerProductGeometry.principalNormal (logCurve (tangentIndicatrix x)) :=
@@ -1381,8 +1404,8 @@ private lemma binormal_frame_apparatus {x : RStar → EStar3} {I : Set RStar}
         tangentIndicatrix_speed_and_regularity hopen hsm4 hunit hκ hu.1
       have hNt_at := InnerProductGeometry.hasDerivAt_principalNormal
         (hηt_cd.contDiffAt (hopen.mem_nhds hu.1)) hreg_t hacc_t
-      rw [Filter.EventuallyEq.deriv_eq hev_E₂, hNt_at.neg.deriv, (htan_app u hu.1).1,
-        (htan_app u hu.1).2.2.2.1, (htan_app u hu.1).2.2.2.2, ← hE₃_eq u hu, hspeed_t]
+      rw [Filter.EventuallyEq.deriv_eq hev_E₂, hNt_at.neg.deriv, (htan.1 u hu.1).2.2.2.1,
+        (htan.1 u hu.1).2.2.2.2.2.2, htan.2 (le_refl 4) u hu.1, ← hE₃_eq u hu, hspeed_t]
       have hf0 : f₀ u ≠ 0 := (hf₀_pos u hu).ne'
       have hτ_eq : τ u = k u * f₀ u := (mul_div_cancel₀ (τ u) (hk_pos u hu.1).ne').symm
       change -(-(k u * lam u) • N u +
@@ -1393,38 +1416,21 @@ private lemma binormal_frame_apparatus {x : RStar → EStar3} {I : Set RStar}
       simp only [PiLp.neg_apply, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
       field_simp [hf0]; ring)
     (fun u hu ↦ by
-      rw [norm_neg]
-      exact InnerProductGeometry.norm_principalNormal
-        (InnerProductGeometry.frenetCurvature_pos_iff.mp (hk_pos u hu.1)).2)
+      obtain ⟨_, hreg_t, hac_t, _⟩ := htan.1 u hu.1
+      rw [show ‖E₃ u‖ = ‖InnerProductGeometry.curveBinormal (logCurve (tangentIndicatrix x)) u‖
+        by rw [hE₃_eq u hu]]
+      exact InnerProductGeometry.norm_curveBinormal hreg_t hac_t)
     (fun u hu ↦ by
-      change ‖E₂ u‖ = 1; rw [hE₂_eq u hu, norm_neg]
-      exact InnerProductGeometry.norm_principalNormal
-        (InnerProductGeometry.frenetCurvature_pos_iff.mp
-          (by rw [(htan_app u hu.1).2.2.2.1]; exact hlam_pos u hu)).2)
-    (fun u hu ↦ by
-      obtain ⟨_, hreg_t, _, _⟩ :=
-        tangentIndicatrix_speed_and_regularity hopen hsm4 hunit hκ hu.1
-      change ‖E₃ u‖ = 1; rw [hE₃_eq u hu]
-      exact InnerProductGeometry.norm_curveBinormal hreg_t
-        (InnerProductGeometry.frenetCurvature_pos_iff.mp
-          (by rw [(htan_app u hu.1).2.2.2.1]; exact hlam_pos u hu)).2)
-    (fun u hu ↦ by
-      change ⟪E₁ u, E₂ u⟫ = 0
-      rw [hE₁_eq u hu, hE₂_eq u hu, inner_neg_left, inner_neg_right, neg_neg]
-      exact InnerProductGeometry.inner_curveTangent_principalNormal _ _)
-    (fun u hu ↦ by
-      change ⟪E₁ u, E₃ u⟫ = 0
-      rw [hE₁_eq u hu, hE₃_eq u hu, inner_neg_left,
-        InnerProductGeometry.inner_curveTangent_curveBinormal, neg_zero])
-    (fun u hu ↦ by
-      change toLp 2 (ofLp (E₁ u) ⨯₃ ofLp (E₂ u)) = E₃ u
-      rw [hE₁_eq u hu, hE₂_eq u hu, hE₃_eq u hu]
-      ext i; fin_cases i <;> simp [crossProduct, InnerProductGeometry.curveBinormal_def] <;> ring)
+      rw [show (-InnerProductGeometry.principalNormal (logCurve x)) u =
+          -InnerProductGeometry.curveTangent (logCurve (tangentIndicatrix x)) u by
+        simp only [Pi.neg_apply, (htan.1 u hu.1).2.2.2.1],
+        hE₃_eq u hu, inner_neg_left, InnerProductGeometry.inner_curveTangent_curveBinormal,
+        neg_zero])
 
 /-- Theorem 4.8: Multiplicative Frenet vectors $\{T_b, N_b, B_b\}$ of the binormal indicatrix
 $\mathbf{x}_b = \mathbf{b}$ when $\log_* \tau(s) > 0$. -/
 theorem binormalIndicatrix_frenet_vectors {x : RStar → EStar3} {I : Set RStar}
-    (hopen : IsOpen (logStar '' I)) (hsmooth : IsMulSmoothOn x I 5)
+    (hopen : IsOpen (logStar '' I)) (hsmooth : IsMulSmoothOn x I 4)
     (hunit : IsUnitSpeedMulCurve x I) (hκ : ∀ u ∈ I, mulCurvature x u ≠ zeroStar)
     {s : RStar} (hs : s ∈ I) (hτ : 0 < logStar (mulTorsion x s)) :
     mulCurveTangent (binormalIndicatrix x) s = vecNegStar (mulNormal x s) ∧
@@ -1442,8 +1448,9 @@ theorem binormalIndicatrix_frenet_vectors {x : RStar → EStar3} {I : Set RStar}
             (mulBinormal x s)) := by
   obtain ⟨hT', hN', hB', _, hτ', hf'⟩ :=
     mulFrenet_toEuclidean_bridge hopen (hsmooth.of_le (by norm_num)) hunit hκ hs
-  obtain ⟨hTb, hNb, hBb, _, _⟩ :=
-    binormal_frame_apparatus hopen hsmooth hunit hκ (logStar s) ⟨⟨s, hs, rfl⟩, hτ' ▸ hτ⟩
+  obtain ⟨_, _, _, hTb, hNb, hBb, _⟩ :=
+    (binormal_frame_apparatus (le_refl 4) hopen hsmooth hunit hκ).1
+      (logStar s) ⟨⟨s, hs, rfl⟩, hτ' ▸ hτ⟩
   refine ⟨toEuclidean.injective
       (by rw [toEuclidean_mulCurveTangent, hTb, toEuclidean_vecNegStar, hN']),
     toEuclidean.injective (by simp only [toEuclidean_mulCurveNormal, hNb, toEuclidean_smulStar,
@@ -1467,13 +1474,13 @@ theorem binormalIndicatrix_curvatures {x : RStar → EStar3} {I : Set RStar}
       mulCurveTorsion (binormalIndicatrix x) s =
         divStar
           (mulStar (negStar (mulSlantRatio x s))
-            (rpowStar (addStar oneStar (powStar (mulTorsionCurvatureRatio x s) 2))
-              ((1 : ℝ) / 2)))
+            (rpowStar (addStar oneStar (powStar (mulTorsionCurvatureRatio x s) 2)) ((1 : ℝ) / 2)))
           (mulTorsionCurvatureRatio x s) := by
   obtain ⟨_, _, _, _, hτ', hf'⟩ :=
     mulFrenet_toEuclidean_bridge hopen (hsmooth.of_le (by norm_num)) hunit hκ hs
-  obtain ⟨_, _, _, hκb, hτb⟩ :=
-    binormal_frame_apparatus hopen hsmooth hunit hκ (logStar s) ⟨⟨s, hs, rfl⟩, hτ' ▸ hτ⟩
+  have hbin := binormal_frame_apparatus (by norm_num : 4 ≤ 5) hopen hsmooth hunit hκ
+  obtain ⟨_, _, _, _, _, _, hκb⟩ := hbin.1 (logStar s) ⟨⟨s, hs, rfl⟩, hτ' ▸ hτ⟩
+  have hτb := hbin.2 (le_refl 5) (logStar s) ⟨⟨s, hs, rfl⟩, hτ' ▸ hτ⟩
   refine ⟨logStar_injective (by simp only [logStar_mulCurveCurvature, hκb, logStar_divStar,
       logStar_rpowStar, logStar_addStar, logStar_oneStar, logStar_powStar, hf',
       ← Real.sqrt_eq_rpow]),
@@ -1482,5 +1489,4 @@ theorem binormalIndicatrix_curvatures {x : RStar → EStar3} {I : Set RStar}
       logStar_powStar, hf', ← Real.sqrt_eq_rpow]; ring)⟩
 
 end BinormalIndicatrix
-
 end Papers.arxiv_2403_11282

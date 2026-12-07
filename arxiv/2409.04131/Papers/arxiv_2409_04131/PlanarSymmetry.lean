@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. S. Il'yn, A. V. Kopyev, V. A. Sirota, K.
-   P. Zybin, "Stochastic identities for random isotropic fields", arXiv:2409.04131 (v1),
+   P. Zybin, "Stochastic identities for random isotropic fields", arXiv:2409.04131 (v2),
    https://arxiv.org/abs/2409.04131, DOI: https://doi.org/10.1103/PhysRevFluids.10.L022602.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -29,7 +29,7 @@ import TauCeti.MeasureTheory.Measure.WithDensity
 # Symmetry Properties of Jacobi Coefficients for Isotropic Random Tensors
 
 Complete proof of Section 3 (`[SIKZ]`, Eqs. (4)–(6)) of A. S. Il'yn, A. V. Kopyev, V. A. Sirota,
-and K. P. Zybin, *Stochastic identities for random isotropic fields* (`arXiv:2409.04131v1`,
+and K. P. Zybin, *Stochastic identities for random isotropic fields* (`arXiv:2409.04131v2`,
 *Phys. Rev. Fluids* 10, L022602):
 
 1. Adjacent-pair permutation symmetry `m_p ↔ m_{p+1}` of the Jacobi correlator
@@ -61,7 +61,7 @@ and K. P. Zybin, *Stochastic identities for random isotropic fields* (`arXiv:240
 
 ## Source correspondence
 
-* `png-PRFluids-Let_2024_invariants_v-arx.tex` (`arXiv:2409.04131v1`):
+* `png-PRFluids-Let_2024_invariants_v-arx.tex` (`arXiv:2409.04131v2`):
   - Eq. (`\label{E:p-iso}`, L164–L173) -> `isPlaneRotationInvariant_withDensity_of_conj`
   - Eq. (`\label{E:correlator}`, L174–L180) -> `jacobiCorrelatorENN_swap_adj`,
     `jacobiCorrelator_swap_adj`

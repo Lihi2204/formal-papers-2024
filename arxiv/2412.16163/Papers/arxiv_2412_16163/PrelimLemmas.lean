@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Renyongkang Zhang, Ge Guo, Zeng-di Zhou,
    "Corrigendum to "Balance of Communication and Convergence: Predefined-time Distributed
-   Optimization Based on Zero-Gradient-Sum"", arXiv:2412.16163 (v1),
+   Optimization Based on Zero-Gradient-Sum"", arXiv:2412.16163 (v2),
    https://arxiv.org/abs/2412.16163, DOI: https://doi.org/10.1109/TCYB.2024.3498323. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -39,7 +39,7 @@ import Mathlib.Topology.Order.IntermediateValue
 
 Power-sum inequalities (Lemma 1), predefined-time Lyapunov criteria (Lemmas 2–3), AC scalar decay,
 sharp power-series bounds with `\kappa(E, p)` time-scale kernels, Hessian bounds/invertibility,
-global minimizer existence/uniqueness, and weighted graph estimates for `arXiv:2412.16163v1`.
+global minimizer existence/uniqueness, and weighted graph estimates for `arXiv:2412.16163v2`.
 -/
 
 public section

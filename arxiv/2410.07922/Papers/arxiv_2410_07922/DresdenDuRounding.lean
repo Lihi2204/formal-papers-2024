@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. R. Mane, "Solutions for $k$-generalized
-   Fibonacci numbers using Fuss-Catalan numbers", arXiv:2410.07922 (v1),
-   https://arxiv.org/abs/2410.07922v1. Original paper copyright (c) 2025 the author(s), licensed
+   Fibonacci numbers using Fuss-Catalan numbers", arXiv:2410.07922 (v4),
+   https://arxiv.org/abs/2410.07922v4. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,7 +16,7 @@ public import Papers.arxiv_2410_07922.Asymptotics
 # Dresden–Du Nearest-Integer Rounding for $k$-Generalized Fibonacci Numbers
 
 This module formalizes Remark 5.1 of S. R. Mane, *Solutions for
-$k$-generalized Fibonacci numbers using Fuss-Catalan numbers* (`arXiv:2410.07922v1`):
+$k$-generalized Fibonacci numbers using Fuss-Catalan numbers* (`arXiv:2410.07922v4`):
 * `Papers.arxiv_2410_07922.abs_principalTerm_sub_fibSeq_lt_half`:
   $|P_k(n) - F_k(n)| < \frac{1}{2}$ for every $k \ge 2$ and $n \in \mathbb{N}$ (Theorem 2 of
   Dresden–Du).
@@ -350,7 +350,7 @@ private lemma norm_secondary_term_lt_of_two_mul_le {k : ℕ} (hk : 2 ≤ k) {j :
   linarith [mul_le_mul_of_nonneg_left hpow_le
     (div_nonneg (norm_nonneg _) hden_pos.le : 0 ≤ ‖ζ - 1‖ / ‖(k + 1 : ℂ) * ζ - 2 * k‖)]
 
-/-- Dresden–Du error bound (Theorem 2 of Dresden–Du, Remark 5.1 of `arXiv:2410.07922v1`):
+/-- Dresden–Du error bound (Theorem 2 of Dresden–Du, Remark 5.1 of `arXiv:2410.07922v4`):
 for all $k \ge 2$ and $n \in \mathbb{N}$, $|P_k(n) - F_k(n)| < \frac{1}{2}$. -/
 theorem abs_principalTerm_sub_fibSeq_lt_half {k : ℕ} (hk : 2 ≤ k) (n : ℕ) :
     |principalTerm k n - fibSeq k ℝ n| < 1 / 2 := by
@@ -388,7 +388,7 @@ theorem abs_principalTerm_sub_fibSeq_lt_half {k : ℕ} (hk : 2 ≤ k) (n : ℕ) 
         field_simp [hk_sub_ne]
 
 /-- Dresden–Du nearest-integer rounding formula (`\label{eq:Fnk_prin_rnd}` of
-`arXiv:2410.07922v1`): for all $k \ge 2$ and $n \in \mathbb{N}$,
+`arXiv:2410.07922v4`): for all $k \ge 2$ and $n \in \mathbb{N}$,
 $F_k(n) = \lfloor P_k(n) + \frac{1}{2} \rfloor$. -/
 theorem fibSeq_eq_floor_principalTerm_add_half {k : ℕ} (hk : 2 ≤ k) (n : ℕ) :
     fibSeq k ℤ n = ⌊principalTerm k n + 1 / 2⌋ := by

@@ -23,6 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2405.06190"
     source_category: "arxiv"
     arxiv: "2405.06190"
+    arxiv_version: "v2"
     doi: "10.1017/fms.2025.10105"
     venue: "Forum of Mathematics, Sigma"
 

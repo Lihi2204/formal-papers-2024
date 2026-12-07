@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ahmad Y. Al-Dweik, Abdallah Sayyed-Ahmad,
    "Efficient tensor-based approach to solving linear systems involving Kronecker sum of
-   matrices", arXiv:2410.04026 (v1), https://arxiv.org/abs/2410.04026. Original paper copyright
+   matrices", arXiv:2410.04026 (v2), https://arxiv.org/abs/2410.04026. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Papers.arxiv_2410_04026.GeneralKroneckerSolver
 This module formalizes the two-dimensional steady-state convection–diffusion discretization and
 Schur tensor solver application from Ahmad Y. Al-Dweik and Abdallah Sayyed-Ahmad, *"Efficient
 tensor-based approach to solving linear systems involving Kronecker sum of matrices"*
-(`arXiv:2410.04026v1`).
+(`arXiv:2410.04026v2`).
 
 ## Main declarations
 
@@ -54,7 +54,7 @@ tensor-based approach to solving linear systems involving Kronecker sum of matri
 ## Source correspondence
 
 * Section 5.3, eqs. (5.44)–(5.48), Steps 1–7, and relative-error / convergence discussion
-  (`arXiv:2410.04026v1`, lines 585–642).
+  (`arXiv:2410.04026v2`, lines 585–642).
 -/
 
 public section
@@ -493,9 +493,11 @@ theorem convDiff2D_solve_of_schur (N : ℕ) {ν c₁ c₂ h : ℝ}
       (frommConvectionOp N ν c₁ h).map Complex.ofReal = U₁ * T₁ * U₁ᴴ ∧
       (frommConvectionOp N ν c₂ h).map Complex.ofReal = U₂ * T₂ * U₂ᴴ ∧
       (∀ i j, T₁ i i + T₂ j j ≠ 0) ∧
-      (∀ Y : Matrix (Fin N) (Fin N) ℂ, ∃! X : Matrix (Fin N) (Fin N) ℂ,
-        (convDiff2DOp N ν c₁ c₂ h).map Complex.ofReal *ᵥ X.vec = Y.vec ∧
-          X = convDiff2DStepX U₁ U₂ T₁ T₂ Y) := by
+      (∀ Y : Matrix (Fin N) (Fin N) ℂ,
+        (∃! X : Matrix (Fin N) (Fin N) ℂ,
+          (convDiff2DOp N ν c₁ c₂ h).map Complex.ofReal *ᵥ X.vec = Y.vec) ∧
+          (convDiff2DOp N ν c₁ c₂ h).map Complex.ofReal *ᵥ
+            (convDiff2DStepX U₁ U₂ T₁ T₂ Y).vec = Y.vec) := by
   let A₁ := (frommConvectionOp N ν c₁ h).map Complex.ofReal
   let A₂ := (frommConvectionOp N ν c₂ h).map Complex.ofReal
   have hmap : (convDiff2DOp N ν c₁ c₂ h).map Complex.ofReal = kroneckerSum A₂ A₁ := by

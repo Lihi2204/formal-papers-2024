@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ryu Sasaki, "Towards verifications of
-   Krylov complexity", arXiv:2403.06391 (v1), https://arxiv.org/abs/2403.06391v1, DOI:
+   Krylov complexity", arXiv:2403.06391 (v2), https://arxiv.org/abs/2403.06391v2, DOI:
    https://doi.org/10.1093/ptep/ptae073. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -18,7 +18,7 @@ public import Papers.arxiv_2403_06391.HeisenbergClosure
 
 Formalizes the general moment evaluation of Section 5 and Proposition
 `\label{prop:scale}` (`main.tex:714-933`) of Ryu Sasaki, *Towards verifications of Krylov
-complexity* (`arXiv:2403.06391v1`): matrix elements of `\eta` and `\eta \mathcal{L}\eta` from the
+complexity* (`arXiv:2403.06391v2`): matrix elements of `\eta` and `\eta \mathcal{L}\eta` from the
 three-term recurrence (`\eqref{etan}`--`\eqref{neta2n}`), automatic proof of the double-commutator
 relation (`\eqref{twocom}`) in the eigenbasis, Theorem `\label{theo:main}` (`\eqref{mainth}`),
 endomorphisms, end-to-end birth-death packaging, gauge invariance, and
@@ -42,7 +42,7 @@ Proposition `\label{prop:scale}` with its Case-1 `b_2 = 0` repair (`\mu_2 = \lam
 
 - `main.tex` `\label{sec:mu2m}` (`main.tex:714-933`), including `\label{normindep}`, equations
   `\eqref{etan}`--`\eqref{mainth}`, and
-  `\eqref{b30}` (`arXiv:2403.06391v1`).
+  `\eqref{b30}` (`arXiv:2403.06391v2`).
 
 ## Formalization Notes
 

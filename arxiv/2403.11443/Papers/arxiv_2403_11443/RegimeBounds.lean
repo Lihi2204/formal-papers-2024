@@ -27,7 +27,7 @@ import Mathlib.MeasureTheory.Function.Floor
 /-!
 # Off-Line Regime Regret Bounds, Main Constant-Regret Theorem, and Asymptotic Corollaries
 
-This module completes the two-class analysis of Banerjee, Erera, and Toriello (`arXiv:2403.11443v1`,
+This module completes the two-class analysis of Banerjee, Erera, and Toriello (`arXiv:2403.11443v2`,
 Sections 2, 2.3, 2.4, 2.5, and Appendices A.4–A.5), under standard Lean axioms:
 
 - **Uniform floor-horizon bound**: combining floor subadditivity
@@ -74,7 +74,7 @@ Sections 2, 2.3, 2.4, 2.5, and Appendices A.4–A.5), under standard Lean axioms
 
 ## Source correspondence
 
-- `_main.tex` (`arXiv:2403.11443v1`):
+- `_main.tex` (`arXiv:2403.11443v2`):
   - Section 2, Theorem `\ref{main}` (`_main.tex` lines 196–199, 417):
     `exists_uniform_regret_bound_horizon`, `exists_uniform_regret_bound`,
     `tendsto_div_regret_zero`.

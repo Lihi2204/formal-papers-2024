@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ziluo Zhang, Shurui Yuan, Shigeyuki Komura,
-   "Field Theory of Active Brownian Particles with Dry Friction", arXiv:2406.03817 (v1),
+   "Field Theory of Active Brownian Particles with Dry Friction", arXiv:2406.03817 (v2),
    https://arxiv.org/abs/2406.03817, DOI: https://doi.org/10.1088/1367-2630/ad748e. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -12,8 +12,11 @@ module
 -/
 
 public import Papers.arxiv_2406_03817.Model
+public import Papers.arxiv_2406_03817.TwoDimDiffusion
+public import Papers.arxiv_2406_03817.ActiveBrownian
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Algebra.Field.GeomSum
 import Mathlib.Analysis.SpecificLimits.Normed
@@ -25,15 +28,23 @@ Formalizes the Stokes–Einstein–Sutherland physical parameter equivalence and
 Section 6 (`sec:discussion`, `main.tex:1191-1241`) and the Euler–Maruyama numerical scheme,
 ensemble MSD diffusion estimator, zero-noise relaxation, and discrete-time free-diffusion limits
 from Appendix B (`app:Numerical`, `main.tex:1340-1356`) of Ziluo Zhang, Shurui Yuan, and Shigeyuki
-Komura, *Field Theory of Active Brownian Particles with Dry Friction* (`arXiv:2406.03817v1`).
+Komura, *Field Theory of Active Brownian Particles with Dry Friction* (`arXiv:2406.03817v2`).
 
 ## Main declarations
 
 - `dimensionlessFriction2D` and `stokesEinsteinBeta2D`: the 2D dimensionless dry-friction
-  parameter $\beta^{(2)}$ and its physical Stokes–Einstein–Sutherland representation.
-- `stokesEinstein_beta2D_eq` and `stokesEinstein_beta2D_strictAnti_radius`: exact identity
-  $\beta^{(2)} = \mathrm{e}^{-1/4}\frac{F}{6\pi\eta a}\sqrt{\frac{2m}{\pi k_{\mathrm{B}} T}}$
-  and strict radius monotonicity when $F = c m$ (`main.tex:1222-1227`).
+  parameter $\tilde{\beta} = \beta^{(2)}$ (defined in terms of `beta2D` from `TwoDimDiffusion`)
+  and its Stokes–Einstein–Sutherland representation.
+- `stokesEinstein_beta2D_eq`, `stokesEinstein_beta2D_strictAnti_radius`,
+  `stokesEinstein_beta2D_constantDensity_eq`, `stokesEinstein_beta2D_constantDensity_scaling`,
+  `stokesEinstein_beta2D_strictMono_radius`, `stokesEinstein_beta2D_fivefold_radius_scaling`,
+  `effDiffusion2D_strictAnti_of_le_two`, and `abpEffDiffusion_strictAnti_of_le_two`: exact
+  identity
+  $\beta^{(2)} = \mathrm{e}^{-1/4}\frac{F}{6\pi\eta a}\sqrt{\frac{2m}{\pi k_{\mathrm{B}} T}}$,
+  fixed-mass radius decrease (`~ 1/a`), constant-density colloidal scaling
+  $\beta^{(2)} \propto a^{7/2}$ ($m = \kappa a^3$, $F = c m$), strict increase with radius
+  $a > 0$, fivefold radius scaling $125\sqrt{5} \in (279, 280)$ mapping $5\times 10^{-4}$ to
+  $(0.1395, 0.14)$, and the resulting decrease of $D_{\mathrm{eff}}^{(2)}$ (`main.tex:1222-1227`).
 - `eulerMaruyamaStep`, `eulerMaruyamaTraj`, and `msdDiffusionEstimator`: single-step and
   $M$-step Euler–Maruyama updates (`main.tex:1345-1347`) and the $N$-particle ensemble MSD
   diffusion estimator (`main.tex:1353`).
@@ -46,12 +57,15 @@ Komura, *Field Theory of Active Brownian Particles with Dry Friction* (`arXiv:24
 
 ## Source correspondence
 
-- `eq:2d_dimensionless_para` (`main.tex:990`): `dimensionlessFriction2D`
-- Equation 55 (`main.tex:1222`): `stokesEinsteinBeta2D`, `stokesEinstein_beta2D_intermediate_eq`,
-  `stokesEinstein_beta2D_eq`
-- Colloidal radius scaling (`main.tex:1224-1227`): `stokesEinstein_beta2D_strictAnti_radius`
-- Equations 63a–c (`main.tex:1345-1347`): `eulerMaruyamaStep`, `eulerMaruyamaTraj`
-- Equation 64 (`main.tex:1353`): `msdDiffusionEstimator`
+- `eq:2d_dimensionless_para` (`main.tex:990`): `dimensionlessFriction2D`, `beta2D`
+- Equation 76 (`main.tex:1222`): `stokesEinsteinBeta2D`, `stokesEinstein_beta2D_intermediate_eq`,
+  `stokesEinstein_beta2D_eq`, `stokesEinstein_beta2D_strictAnti_radius`
+- Colloidal radius scaling (`main.tex:1224-1227`): `stokesEinstein_beta2D_constantDensity_eq`,
+  `stokesEinstein_beta2D_constantDensity_scaling`, `stokesEinstein_beta2D_strictMono_radius`,
+  `stokesEinstein_beta2D_fivefold_radius_scaling`, `effDiffusion2D_strictAnti_of_le_two`,
+  `abpEffDiffusion_strictAnti_of_le_two`
+- Equations 83a–c (`main.tex:1345-1347`): `eulerMaruyamaStep`, `eulerMaruyamaTraj`
+- Equation 84 (`main.tex:1353`): `msdDiffusionEstimator`
 
 All results are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 -/
@@ -65,14 +79,14 @@ open Filter Topology Finset
 /-! ### Stokes–Einstein–Sutherland physical parameter identity -/
 
 /-- Two-dimensional dimensionless dry-friction parameter
-$\beta^{(2)} = \mathrm{e}^{-1/4}\sqrt{2/\pi}\,\mu / (\Omega \gamma)$. -/
+$\beta^{(2)} = \mathrm{e}^{-1/4}\sqrt{2/\pi}\,\mu / (\Omega \gamma)$ (identical to `beta2D`). -/
 noncomputable def dimensionlessFriction2D (μ Ω γ : ℝ) : ℝ :=
-  Real.exp (-(1 / 4 : ℝ)) * (Real.sqrt (2 / Real.pi) * (μ / (Ω * γ)))
+  beta2D μ Ω γ
 
 theorem dimensionlessFriction2D_def (μ Ω γ : ℝ) :
     dimensionlessFriction2D μ Ω γ =
       Real.exp (-(1 / 4 : ℝ)) * (Real.sqrt (2 / Real.pi) * (μ / (Ω * γ))) := by
-  simp [dimensionlessFriction2D]
+  simp [dimensionlessFriction2D, beta2D_def]
 
 @[simp]
 theorem dimensionlessFriction2D_zero_friction (Ω γ : ℝ) :
@@ -97,14 +111,14 @@ theorem stokesEinsteinBeta2D_zero_force (η a m kB T : ℝ) :
     stokesEinsteinBeta2D 0 η a m kB T = 0 := by
   simp [stokesEinsteinBeta2D]
 
-/-- Intermediate physical form in Eq. 55 (`main.tex:1222`): substituting $\Gamma = m\gamma$,
+/-- Intermediate physical form in Eq. 76 (`main.tex:1222`): substituting $\Gamma = m\gamma$,
 $F = m\mu$, and $\Omega^2 = D\gamma$ rewrites $\beta^{(2)}$ in terms of $F$, $m$, $D$, and
 $\Gamma$. -/
 theorem stokesEinstein_beta2D_intermediate_eq {m η a kB T Ω Γ γ F μ D : ℝ}
     (hm : 0 < m) (hη : 0 < η) (ha : 0 < a) (hkB : 0 < kB) (hT : 0 < T) (hΩ : 0 < Ω)
     (hΓ : Γ = m * γ) (hF : F = m * μ) (hStokes : Γ = 6 * Real.pi * η * a)
     (hEin : D = kB * T / Γ) (hΩsq : Ω ^ 2 = D * γ) :
-    Real.exp (-(1 / 4 : ℝ)) * (Real.sqrt (2 / Real.pi) * (μ / (Ω * γ))) =
+    beta2D μ Ω γ =
       Real.exp (-(1 / 4 : ℝ)) * F * Real.sqrt ((2 * m) / (Real.pi * D * Γ ^ 3)) := by
   have hΓpos : 0 < Γ := by
     rw [hStokes]
@@ -130,30 +144,32 @@ theorem stokesEinstein_beta2D_intermediate_eq {m η a kB T Ω Γ γ F μ D : ℝ
     rw [hgm]
     ring
   calc
-    Real.exp (-(1 / 4 : ℝ)) * (Real.sqrt (2 / Real.pi) * (μ / (Ω * γ)))
-        = Real.exp (-(1 / 4 : ℝ)) * (m * μ) * (Real.sqrt (2 / Real.pi) / (Ω * (m * γ))) := by
+    beta2D μ Ω γ
+        = Real.exp (-(1 / 4 : ℝ)) * (Real.sqrt (2 / Real.pi) * (μ / (Ω * γ))) := by
+            rw [beta2D_def]
+    _ = Real.exp (-(1 / 4 : ℝ)) * (m * μ) * (Real.sqrt (2 / Real.pi) / (Ω * (m * γ))) := by
             field_simp [hm.ne', hγpos.ne', hΩ.ne']
     _ = Real.exp (-(1 / 4 : ℝ)) * F * (Real.sqrt (2 / Real.pi) / (Ω * Γ)) := by
           rw [← hF, ← hΓ]
     _ = Real.exp (-(1 / 4 : ℝ)) * F * Real.sqrt ((2 * m) / (Real.pi * D * Γ ^ 3)) := by
           rw [hsqrt]
 
-/-- Stokes–Einstein–Sutherland physical parameter identity (Eq. 55, `main.tex:1222`):
+/-- Stokes–Einstein–Sutherland physical parameter identity (Eq. 76, `main.tex:1222`):
 under $\Gamma = m\gamma$, $F = m\mu$, $\Gamma = 6\pi\eta a$, $D = k_{\mathrm{B}}T/\Gamma$,
-and $\Omega^2 = D\gamma$, the dimensionless parameter $\beta^{(2)}$ equals
-$\mathrm{e}^{-1/4} \frac{F}{6\pi\eta a} \sqrt{\frac{2m}{\pi k_{\mathrm{B}} T}}$. -/
+and $\Omega^2 = D\gamma$, the dimensionless parameter $\beta^{(2)}$ (`beta2D`) equals
+$\mathrm{e}^{-1/4} \frac{F}{6\pi\eta a} \sqrt{\frac{2m}{\pi k_{\mathrm{B}} T}}$
+(`stokesEinsteinBeta2D`). -/
 theorem stokesEinstein_beta2D_eq {m η a kB T Ω Γ γ F μ D : ℝ}
     (hm : 0 < m) (hη : 0 < η) (ha : 0 < a) (hkB : 0 < kB) (hT : 0 < T) (hΩ : 0 < Ω)
     (hΓ : Γ = m * γ) (hF : F = m * μ) (hStokes : Γ = 6 * Real.pi * η * a)
     (hEin : D = kB * T / Γ) (hΩsq : Ω ^ 2 = D * γ) :
-    Real.exp (-(1 / 4 : ℝ)) * (Real.sqrt (2 / Real.pi) * (μ / (Ω * γ))) =
-      Real.exp (-(1 / 4 : ℝ)) * (F / (6 * Real.pi * η * a)) *
-        Real.sqrt ((2 * m) / (Real.pi * kB * T)) := by
+    beta2D μ Ω γ = stokesEinsteinBeta2D F η a m kB T := by
   have hΓpos : 0 < Γ := by
     rw [hStokes]
     positivity
   have hpi : 0 < Real.pi := Real.pi_pos
-  rw [stokesEinstein_beta2D_intermediate_eq hm hη ha hkB hT hΩ hΓ hF hStokes hEin hΩsq]
+  rw [stokesEinstein_beta2D_intermediate_eq hm hη ha hkB hT hΩ hΓ hF hStokes hEin hΩsq,
+    stokesEinsteinBeta2D_def]
   have hrad :
       Real.sqrt ((2 * m) / (Real.pi * D * Γ ^ 3)) =
         (1 / Γ) * Real.sqrt ((2 * m) / (Real.pi * kB * T)) := by
@@ -166,15 +182,14 @@ theorem stokesEinstein_beta2D_eq {m η a kB T Ω Γ γ F μ D : ℝ}
   ring
 
 /-- For fixed particle mass $m > 0$ and gravitational dry friction $F = c m$ ($c > 0$), the
-Stokes–Einstein–Sutherland parameter $\beta^{(2)}$ is strictly decreasing in the particle
-radius $a > 0$ (`main.tex:1224-1227`). -/
+Stokes–Einstein–Sutherland parameter $\beta^{(2)}$ in Eq. 76 (`main.tex:1222`) is strictly
+decreasing in the particle radius $a > 0$ ($\propto 1/a$; see
+`stokesEinstein_beta2D_strictMono_radius` for the constant-density colloidal scaling
+$m = \kappa a^3$ in `main.tex:1224-1227`). -/
 theorem stokesEinstein_beta2D_strictAnti_radius {m η kB T c F a₁ a₂ : ℝ}
     (hm : 0 < m) (hη : 0 < η) (hkB : 0 < kB) (hT : 0 < T) (hc : 0 < c)
     (hF : F = c * m) (ha₁ : 0 < a₁) (ha₁₂ : a₁ < a₂) :
-    Real.exp (-(1 / 4 : ℝ)) * (F / (6 * Real.pi * η * a₂)) *
-      Real.sqrt ((2 * m) / (Real.pi * kB * T)) <
-    Real.exp (-(1 / 4 : ℝ)) * (F / (6 * Real.pi * η * a₁)) *
-      Real.sqrt ((2 * m) / (Real.pi * kB * T)) := by
+    stokesEinsteinBeta2D F η a₂ m kB T < stokesEinsteinBeta2D F η a₁ m kB T := by
   have hpi : 0 < Real.pi := Real.pi_pos
   have ha₂ : 0 < a₂ := ha₁.trans ha₁₂
   have hFpos : 0 < F := by
@@ -188,11 +203,189 @@ theorem stokesEinstein_beta2D_strictAnti_radius {m η kB T c F a₁ a₂ : ℝ}
   have hexp : 0 < Real.exp (-(1 / 4 : ℝ)) := Real.exp_pos _
   have hsqrt : 0 < Real.sqrt ((2 * m) / (Real.pi * kB * T)) :=
     Real.sqrt_pos.mpr (by positivity)
+  simp only [stokesEinsteinBeta2D_def]
   exact mul_lt_mul_of_pos_right (mul_lt_mul_of_pos_left hfrac hexp) hsqrt
+
+private lemma rpow_seven_halves_eq {a : ℝ} (ha : 0 < a) :
+    a ^ ((7 : ℝ) / 2) = a ^ 3 * Real.sqrt a := by
+  have hsplit : ((7 : ℝ) / 2) = ((3 : ℕ) : ℝ) + (1 / 2 : ℝ) := by norm_num
+  rw [hsplit, Real.rpow_add ha, Real.rpow_natCast, Real.sqrt_eq_rpow]
+
+/-- For a constant-density colloidal particle with mass $m = \kappa a^3$ ($\kappa > 0$) and
+gravitational dry friction $F = c m$, the Stokes–Einstein–Sutherland parameter $\beta^{(2)}$ scales
+with particle radius $a > 0$ as $a^{7/2}$ (`main.tex:1224-1227`). -/
+theorem stokesEinstein_beta2D_constantDensity_eq {κ η kB T c m F a : ℝ}
+    (hκ : 0 < κ) (hη : 0 < η) (hkB : 0 < kB) (hT : 0 < T)
+    (hm : m = κ * a ^ 3) (hF : F = c * m) (ha : 0 < a) :
+    stokesEinsteinBeta2D F η a m kB T =
+      (Real.exp (-(1 / 4 : ℝ)) * (c * κ / (6 * Real.pi * η)) *
+        Real.sqrt ((2 * κ) / (Real.pi * kB * T))) * a ^ ((7 : ℝ) / 2) := by
+  have hpi : 0 < Real.pi := Real.pi_pos
+  rw [stokesEinsteinBeta2D, hF, hm, rpow_seven_halves_eq ha]
+  have hfrac : c * (κ * a ^ 3) / (6 * Real.pi * η * a) = (c * κ / (6 * Real.pi * η)) * a ^ 2 := by
+    field_simp [ha.ne', hη.ne', hpi.ne']
+  have hrad :
+      Real.sqrt ((2 * (κ * a ^ 3)) / (Real.pi * kB * T)) =
+        Real.sqrt ((2 * κ) / (Real.pi * kB * T)) * (a * Real.sqrt a) := by
+    have heq : (2 * (κ * a ^ 3)) / (Real.pi * kB * T) =
+        ((2 * κ) / (Real.pi * kB * T)) * (a ^ 2 * a) := by
+      ring
+    rw [heq, Real.sqrt_mul (by positivity), Real.sqrt_mul (sq_nonneg a), Real.sqrt_sq ha.le]
+  rw [hfrac, hrad]
+  ring
+
+/-- Under constant particle density ($m_i = \kappa a_i^3$, $\kappa > 0$) and proportional dry
+friction ($F_i = c m_i$), changing the particle radius from $a_1 > 0$ to $a_2 > 0$ scales
+$\beta^{(2)}$ by $(a_2 / a_1)^{7/2}$ (`main.tex:1224-1227`). -/
+theorem stokesEinstein_beta2D_constantDensity_scaling
+    {κ η kB T c m₁ m₂ F₁ F₂ a₁ a₂ : ℝ}
+    (hκ : 0 < κ) (hη : 0 < η) (hkB : 0 < kB) (hT : 0 < T)
+    (hm₁ : m₁ = κ * a₁ ^ 3) (hm₂ : m₂ = κ * a₂ ^ 3)
+    (hF₁ : F₁ = c * m₁) (hF₂ : F₂ = c * m₂)
+    (ha₁ : 0 < a₁) (ha₂ : 0 < a₂) :
+    stokesEinsteinBeta2D F₂ η a₂ m₂ kB T =
+      (a₂ / a₁) ^ ((7 : ℝ) / 2) * stokesEinsteinBeta2D F₁ η a₁ m₁ kB T := by
+  rw [stokesEinstein_beta2D_constantDensity_eq hκ hη hkB hT hm₁ hF₁ ha₁,
+    stokesEinstein_beta2D_constantDensity_eq hκ hη hkB hT hm₂ hF₂ ha₂,
+    Real.div_rpow ha₂.le ha₁.le]
+  have hrpow_ne : a₁ ^ ((7 : ℝ) / 2) ≠ 0 := (Real.rpow_pos_of_pos ha₁ _).ne'
+  field_simp [hrpow_ne]
+
+/-- For a constant-density colloidal particle with mass $m(a) = \kappa a^3$ ($\kappa > 0$) and
+gravitational dry friction $F(a) = c m(a)$ ($c > 0$), the Stokes–Einstein–Sutherland parameter
+$\beta^{(2)}$ is strictly increasing in the particle radius $a > 0$ (`main.tex:1224-1227`). -/
+theorem stokesEinstein_beta2D_strictMono_radius
+    {κ η kB T c m₁ m₂ F₁ F₂ a₁ a₂ : ℝ}
+    (hκ : 0 < κ) (hη : 0 < η) (hkB : 0 < kB) (hT : 0 < T) (hc : 0 < c)
+    (hm₁ : m₁ = κ * a₁ ^ 3) (hm₂ : m₂ = κ * a₂ ^ 3)
+    (hF₁ : F₁ = c * m₁) (hF₂ : F₂ = c * m₂)
+    (ha₁ : 0 < a₁) (ha₁₂ : a₁ < a₂) :
+    stokesEinsteinBeta2D F₁ η a₁ m₁ kB T <
+      stokesEinsteinBeta2D F₂ η a₂ m₂ kB T := by
+  have ha₂ : 0 < a₂ := ha₁.trans ha₁₂
+  have hpi : 0 < Real.pi := Real.pi_pos
+  have hβ₁ : 0 < stokesEinsteinBeta2D F₁ η a₁ m₁ kB T := by
+    rw [stokesEinsteinBeta2D, hF₁, hm₁]
+    have h1 : 0 < c * (κ * a₁ ^ 3) / (6 * Real.pi * η * a₁) := by positivity
+    have h2 : 0 < Real.sqrt ((2 * (κ * a₁ ^ 3)) / (Real.pi * kB * T)) :=
+      Real.sqrt_pos.mpr (by positivity)
+    exact mul_pos (mul_pos (Real.exp_pos _) h1) h2
+  have hratio : 1 < (a₂ / a₁) ^ ((7 : ℝ) / 2) :=
+    Real.one_lt_rpow ((one_lt_div ha₁).mpr ha₁₂) (by norm_num)
+  rw [stokesEinstein_beta2D_constantDensity_scaling hκ hη hkB hT hm₁ hm₂ hF₁ hF₂ ha₁ ha₂]
+  exact lt_mul_of_one_lt_left hβ₁ hratio
+
+/-- Fivefold radius scaling of a constant-density colloidal particle ($a_2 = 5 a_1$, e.g. from
+$1\,\mu\mathrm{m}$ to $5\,\mu\mathrm{m}$ in `main.tex:1224-1227`): $\beta^{(2)}$ multiplies by
+$5^{7/2} = 125\sqrt{5} \in (279, 280)$, so $\beta^{(2)}(a_1) = 5\times 10^{-4}$ scales to
+$\beta^{(2)}(5 a_1) \in (0.1395, 0.14)$. -/
+theorem stokesEinstein_beta2D_fivefold_radius_scaling
+    {κ η kB T c m₁ m₂ F₁ F₂ a₁ a₂ : ℝ}
+    (hκ : 0 < κ) (hη : 0 < η) (hkB : 0 < kB) (hT : 0 < T)
+    (hm₁ : m₁ = κ * a₁ ^ 3) (hm₂ : m₂ = κ * a₂ ^ 3)
+    (hF₁ : F₁ = c * m₁) (hF₂ : F₂ = c * m₂)
+    (ha₁ : 0 < a₁) (ha₂ : a₂ = 5 * a₁) :
+    stokesEinsteinBeta2D F₂ η a₂ m₂ kB T =
+        (125 * Real.sqrt 5) * stokesEinsteinBeta2D F₁ η a₁ m₁ kB T ∧
+      279 < 125 * Real.sqrt 5 ∧ 125 * Real.sqrt 5 < 280 ∧
+      (stokesEinsteinBeta2D F₁ η a₁ m₁ kB T = 5e-4 →
+        0.1395 < stokesEinsteinBeta2D F₂ η a₂ m₂ kB T ∧
+          stokesEinsteinBeta2D F₂ η a₂ m₂ kB T < 0.14) := by
+  have ha₂pos : 0 < a₂ := by rw [ha₂]; positivity
+  have hscale :=
+    stokesEinstein_beta2D_constantDensity_scaling hκ hη hkB hT hm₁ hm₂ hF₁ hF₂ ha₁ ha₂pos
+  have hdiv : a₂ / a₁ = 5 := by rw [ha₂]; field_simp [ha₁.ne']
+  have hfive : (5 : ℝ) ^ ((7 : ℝ) / 2) = 125 * Real.sqrt 5 := by
+    rw [rpow_seven_halves_eq (by norm_num : (0 : ℝ) < 5)]
+    norm_num
+  have hlo : (279 : ℝ) < 125 * Real.sqrt 5 := by
+    rw [← Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 279)]
+    have hsq : 125 * Real.sqrt 5 = Real.sqrt (125 ^ 2 * 5) := by
+      rw [Real.sqrt_mul (by norm_num), Real.sqrt_sq (by norm_num)]
+    rw [hsq]
+    exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
+  have hhi : 125 * Real.sqrt 5 < (280 : ℝ) := by
+    rw [← Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 280)]
+    have hsq : 125 * Real.sqrt 5 = Real.sqrt (125 ^ 2 * 5) := by
+      rw [Real.sqrt_mul (by norm_num), Real.sqrt_sq (by norm_num)]
+    rw [hsq]
+    exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
+  rw [hdiv, hfive] at hscale
+  refine ⟨hscale, hlo, hhi, fun hbase => ?_⟩
+  rw [hscale, hbase]
+  constructor <;> linarith
+
+/-- Monotone decrease of the 2D effective diffusion coefficient `effDiffusion2D` with respect to
+$\tilde{\beta} \in [0, 2]$: increasing $\tilde{\beta}$ (such as from $5\times 10^{-4}$ to $0.14$
+in `main.tex:1227`) strictly decreases $D_{\mathrm{eff}}^{(2)}$. -/
+theorem effDiffusion2D_strictAnti_of_le_two {D β₁ β₂ : ℝ}
+    (hD : 0 < D) (hβ₁ : 0 ≤ β₁) (hβ₁₂ : β₁ < β₂) (hβ₂ : β₂ ≤ 2) :
+    effDiffusion2D D β₂ < effDiffusion2D D β₁ := by
+  have hden1 : 0 < 1 + β₁ := by linarith
+  have hden2 : 0 < 1 + β₂ := by linarith
+  have hhalf1 : 0 < 1 + β₁ / 2 := by linarith
+  have hhalf2 : 0 < 1 + β₂ / 2 := by linarith
+  have h21 : 2 + β₁ ≠ 0 := by linarith
+  have h22 : 2 + β₂ ≠ 0 := by linarith
+  have hdiff :
+      effDiffusion2D D β₁ - effDiffusion2D D β₂ =
+        D * (β₂ - β₁) * (8 + β₁ * (2 - β₂) + 2 * β₂) /
+          (4 * (1 + β₁) * (1 + β₁ / 2) * (1 + β₂) * (1 + β₂ / 2)) := by
+    simp only [effDiffusion2D_def]
+    field_simp [hden1.ne', hden2.ne', h21, h22]
+    ring
+  have hnum : 0 < D * (β₂ - β₁) * (8 + β₁ * (2 - β₂) + 2 * β₂) := by
+    have hsub : 0 < β₂ - β₁ := sub_pos.mpr hβ₁₂
+    have hquad : 0 < 8 + β₁ * (2 - β₂) + 2 * β₂ := by
+      have : 0 ≤ β₁ * (2 - β₂) := mul_nonneg hβ₁ (sub_nonneg.mpr hβ₂)
+      linarith
+    positivity
+  have hden : 0 < 4 * (1 + β₁) * (1 + β₁ / 2) * (1 + β₂) * (1 + β₂ / 2) := by positivity
+  exact sub_pos.mp (hdiff ▸ div_pos hnum hden)
+
+/-- Monotone decrease of the 2D active Brownian particle effective diffusion coefficient
+`abpEffDiffusion` with respect to $\tilde{\beta} \in [0, 2]$: increasing $\tilde{\beta}$ (such as
+from $5\times 10^{-4}$ to $0.14$ in `main.tex:1227`) strictly decreases $D_{\mathrm{eff}}^{(2)}$. -/
+theorem abpEffDiffusion_strictAnti_of_le_two {D w γ Dr β₁ β₂ : ℝ}
+    (hD : 0 < D) (hγ : 0 < γ) (hDr : 0 < Dr)
+    (hβ₁ : 0 ≤ β₁) (hβ₁₂ : β₁ < β₂) (hβ₂ : β₂ ≤ 2) :
+    abpEffDiffusion D w γ Dr β₂ < abpEffDiffusion D w γ Dr β₁ := by
+  have h1 : effDiffusion2D D β₂ < effDiffusion2D D β₁ :=
+    effDiffusion2D_strictAnti_of_le_two hD hβ₁ hβ₁₂ hβ₂
+  have hβ₂pos : 0 ≤ β₂ := hβ₁.trans hβ₁₂.le
+  have hdenA1 : 0 < 2 * (γ + Dr + γ * β₁) * (1 + β₁) * (1 + β₁ / 2) := by positivity
+  have hdenA_le :
+      2 * (γ + Dr + γ * β₁) * (1 + β₁) * (1 + β₁ / 2) ≤
+        2 * (γ + Dr + γ * β₂) * (1 + β₂) * (1 + β₂ / 2) := by
+    have ha : γ + Dr + γ * β₁ ≤ γ + Dr + γ * β₂ := by nlinarith
+    have hb : 1 + β₁ ≤ 1 + β₂ := by linarith
+    have hc : 1 + β₁ / 2 ≤ 1 + β₂ / 2 := by linarith
+    have h12 : 2 * (γ + Dr + γ * β₁) * (1 + β₁) ≤ 2 * (γ + Dr + γ * β₂) * (1 + β₂) :=
+      mul_le_mul (by linarith) hb (by positivity) (by positivity)
+    exact mul_le_mul h12 hc (by positivity) (by positivity)
+  have h2 :
+      w ^ 2 / (2 * (γ + Dr + γ * β₂) * (1 + β₂) * (1 + β₂ / 2)) ≤
+        w ^ 2 / (2 * (γ + Dr + γ * β₁) * (1 + β₁) * (1 + β₁ / 2)) :=
+    div_le_div_of_nonneg_left (sq_nonneg w) hdenA1 hdenA_le
+  have hdenB1 : 0 < 2 * Dr * (γ + Dr + γ * β₁) * (1 + β₁) := by positivity
+  have hdenB_le :
+      2 * Dr * (γ + Dr + γ * β₁) * (1 + β₁) ≤
+        2 * Dr * (γ + Dr + γ * β₂) * (1 + β₂) := by
+    have ha : γ + Dr + γ * β₁ ≤ γ + Dr + γ * β₂ := by nlinarith
+    have hb : 1 + β₁ ≤ 1 + β₂ := by linarith
+    have h12 : 2 * Dr * (γ + Dr + γ * β₁) ≤ 2 * Dr * (γ + Dr + γ * β₂) :=
+      mul_le_mul_of_nonneg_left ha (by positivity)
+    exact mul_le_mul h12 hb (by positivity) (by positivity)
+  have h3 :
+      w ^ 2 * γ / (2 * Dr * (γ + Dr + γ * β₂) * (1 + β₂)) ≤
+        w ^ 2 * γ / (2 * Dr * (γ + Dr + γ * β₁) * (1 + β₁)) :=
+    div_le_div_of_nonneg_left (mul_nonneg (sq_nonneg w) hγ.le) hdenB1 hdenB_le
+  rw [abpEffDiffusion_def, abpEffDiffusion_def, ← effDiffusion2D_def, ← effDiffusion2D_def]
+  linarith
 
 /-! ### Euler–Maruyama discrete-time scheme and ensemble MSD estimator -/
 
-/-- Single discrete Euler–Maruyama step (Eqs. 63a–c, `main.tex:1345-1347`) on state
+/-- Single discrete Euler–Maruyama step (Eqs. 83a–c, `main.tex:1345-1347`) on state
 $(\mathbf{v}, \theta, \mathbf{x}) \in \mathbb{R}^2 \times \mathbb{R} \times \mathbb{R}^2$
 driven by noise increment $(\boldsymbol{\xi}, \zeta)$ over time step $\Delta t$. -/
 noncomputable def eulerMaruyamaStep (D γ μ w Dr Δt : ℝ)
@@ -269,7 +462,7 @@ theorem eulerMaruyamaTraj_succ (D γ μ w Dr Δt : ℝ)
         (eulerMaruyamaTraj D γ μ w Dr Δt noises state₀ M) := by
   simp [eulerMaruyamaTraj]
 
-/-- $N$-particle ensemble mean-squared displacement diffusion estimator (Eq. 64,
+/-- $N$-particle ensemble mean-squared displacement diffusion estimator (Eq. 84,
 `main.tex:1353`):
 $D_{\mathrm{eff}}^{(2)} = \frac{1}{4 N M \Delta t} \sum_{i=1}^N
 \|\mathbf{x}_M^{(i)} - \mathbf{x}_0^{(i)}\|^2$. -/
@@ -573,9 +766,10 @@ theorem tendsto_freeVelocitySecondMoment {γ Δt : ℝ}
   field_simp [hpos.ne', hhalf, hΔt0]
   ring
 
-/-- Exact discrete-time 2D free-diffusion ensemble mean-squared displacement
-$\mathbb{E}[\|\mathbf{x}_M - \mathbf{x}_0\|^2]$ after $M$ Euler–Maruyama steps (`w = 0`,
-`μ = 0`) with initial velocity second moment $V_0 = \mathbb{E}[\|\mathbf{v}_0\|^2]$. -/
+/-- Closed-form algebraic formula for the discrete-time 2D free-diffusion ensemble
+mean-squared displacement $\mathbb{E}[\|\mathbf{x}_M - \mathbf{x}_0\|^2]$ after $M$ Euler–Maruyama
+steps (`w = 0`, `μ = 0`) with initial velocity second moment
+$V_0 = \mathbb{E}[\|\mathbf{v}_0\|^2]$. -/
 def freeDiffusionMsd (D γ Δt V₀ : ℝ) (M : ℕ) : ℝ :=
   (Δt * ∑ k ∈ range M, (1 - γ * Δt) ^ k) ^ 2 * V₀ +
     4 * D * Δt * ∑ j ∈ range M, (1 - (1 - γ * Δt) ^ (M - 1 - j)) ^ 2

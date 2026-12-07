@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Qianfan Wang, Yiwen Wang, Yixin Wang, Jifan
    Liang, Xiao Ma, "Random Staircase Generator Matrix Codes: Performance Analysis and
-   Construction", arXiv:2402.16245 (v1), https://arxiv.org/abs/2402.16245. Original paper
+   Construction", arXiv:2402.16245 (v2), https://arxiv.org/abs/2402.16245. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -59,7 +59,7 @@ algorithm and parallel Gaussian elimination (Algorithm 1) for staircase generato
 ## Source correspondence
 
 Corresponds to `Random_Staircase_Generator_Matrix_Code_Ensembles.tex`
-(`arXiv:2402.16245v1`), Section `\label{sec3}` Subsection A:
+(`arXiv:2402.16245v2`), Section `\label{sec3}` Subsection A:
 - LLR, hard-decision, reliability, and soft weight: Eqs. (20)–(24) (`channelLLR`, `hardDecision`,
   `softWeight`, `softWeight_eq_logb_dmcExtend`).
 - Representative basis permutation $\mathbf{\Pi}$ and lower-triangular $\mathbf{L}$: Eq. (20)

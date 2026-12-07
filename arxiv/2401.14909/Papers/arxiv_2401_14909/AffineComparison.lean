@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antoine Aspeel, Necmiye Ozay, "A Simulation
-   Preorder for Koopman-like Lifted Control Systems", arXiv:2401.14909 (v1),
+   Preorder for Koopman-like Lifted Control Systems", arXiv:2401.14909 (v2),
    https://arxiv.org/abs/2401.14909. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2401_14909.BlockDecomposition
 
 Formalizes the proof and characterization of Theorem 5 in Section 4.2
 of Antoine Aspeel and Necmiye Ozay, *A Simulation Preorder for Koopman-like Lifted Control Systems*
-(`arXiv:2401.14909v1`), together with the statement-discrepancy analysis for unbounded disturbance
+(`arXiv:2401.14909v2`), together with the statement-discrepancy analysis for unbounded disturbance
 polyhedra $W_{\mathcal{Z}}$ documented in `README.md#formalization-notes`:
 
 1. `affineRefinementMap_output_cond_iff`, `reducedAffineRefinementMap_psi_cond_iff`,
@@ -46,7 +46,7 @@ polyhedra $W_{\mathcal{Z}}$ documented in `README.md#formalization-notes`:
 
 ## Source correspondence
 
-In `arxiv_v2.tex` (`arXiv:2401.14909v1`):
+In `arxiv_v2.tex` (`arXiv:2401.14909v2`):
 - `\label{thm:order:affine}`, and `\label{eq:affine:inclusion:proof}` (lines 378–415):
   `affineRefinementMap_output_cond_iff`, `reducedAffineRefinementMap_psi_cond_iff`,
   `reducedAffineRefinementMap_dyn_cond_iff`,
@@ -57,7 +57,7 @@ In `arxiv_v2.tex` (`arXiv:2401.14909v1`):
 
 ## Formalization Notes
 
-In `arXiv:2401.14909v1`, Section 4.2, Theorem 5 (`\label{thm:order:affine}`, lines 378–415):
+In `arXiv:2401.14909v2`, Section 4.2, Theorem 5 (`\label{thm:order:affine}`, lines 378–415):
 Definition 5 (line 101) allows the disturbance set $W_{\mathcal{A}}$ of an affine lifted system to
 be a "(possibly unbounded) polyhedron", and Assumption 2 (line 360) states only that
 "The dynamics $f_{\mathcal{A}}$ is affine with full-dimensional $W_{\mathcal{A}}$" (whereas

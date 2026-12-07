@@ -59,10 +59,10 @@ branches `(H1)` and `(H2)`.
 
 ## Source correspondence (`arXiv:2403.11526v1`)
 
-* `\label{thm:micromacrointro}` (`main.tex` lines 439--466, 1775--2144):
+* Theorem 1.1 (`main.tex:439--466, 1775--2144`):
   `tendsto_eulerianDensity_lwr`, `tendsto_eulerianDensity_lwr_of_init_tv_bdd`,
   `tendsto_eulerianDensity_lwr_of_isVelocityV2`.
-* Remark following `\label{thm:stabilitytheoremintro}` (`main.tex` lines 561--598):
+* Remark 1.3 following Theorem 1.2 (`main.tex:561--598`):
   `tendstoWeakStarLInf_of_init_gap_diff`, `tendsto_eulerianDensity_lwr_pair_of_gap_diff`.
 * Full-sequence $W_1$ consequence:
   `tendsto_wasserstein1_empiricalMeasure_lwr`.

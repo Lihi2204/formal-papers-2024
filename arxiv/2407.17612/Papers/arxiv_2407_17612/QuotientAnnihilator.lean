@@ -99,7 +99,7 @@ counterexamples in this module:
    \top$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_17612
 
@@ -124,19 +124,19 @@ def idealQuotient {X : Type*} (I : Order.Ideal (Set X)) (J : Set (Set X)) :
 
 /-- Definitional equality unfolding the carrier of `idealQuotient`. -/
 lemma idealQuotient_def {X : Type*} (I : Order.Ideal (Set X)) (J : Set (Set X)) :
-    (idealQuotient I J : Set (Set X)) = {A : Set X | ∀ B ∈ J, A ∩ B ∈ I} :=
+    (idealQuotient I J : Set (Set X)) = {A : Set X | ∀ B ∈ J, A ∩ B ∈ I} := by
   rfl
 
 /-- Membership characterization for `idealQuotient`. -/
 @[simp, grind =]
 lemma mem_idealQuotient_iff {X : Type*} {I : Order.Ideal (Set X)} {J : Set (Set X)}
-    {A : Set X} : A ∈ idealQuotient I J ↔ ∀ B ∈ J, A ∩ B ∈ I :=
-  Iff.rfl
+    {A : Set X} : A ∈ idealQuotient I J ↔ ∀ B ∈ J, A ∩ B ∈ I := by
+  rfl
 
 /-- Every ideal $\mathcal{I}$ is contained in $(\mathcal{I} : \mathcal{J})$. -/
 theorem le_idealQuotient {X : Type*} (I : Order.Ideal (Set X)) (J : Set (Set X)) :
-    I ≤ idealQuotient I J :=
-  fun _ hA _ _ ↦ I.lower Set.inter_subset_left hA
+    I ≤ idealQuotient I J := by
+  exact fun _ hA _ _ ↦ I.lower Set.inter_subset_left hA
 
 /-- We have $\mathcal{J} \subseteq \mathcal{I}$ if and only if $(\mathcal{I} : \mathcal{J}) =
 \top$. -/
@@ -156,8 +156,8 @@ theorem subset_iff_idealQuotient_eq_top {X : Type*} {I : Order.Ideal (Set X)}
 /-- Antitonicity of the ideal quotient in its second argument: if $\mathcal{J} \subseteq
 \mathcal{J}'$, then $(\mathcal{I} : \mathcal{J}') \le (\mathcal{I} : \mathcal{J})$. -/
 theorem idealQuotient_antitone {X : Type*} {I : Order.Ideal (Set X)} {J J' : Set (Set X)}
-    (hJJ' : J ⊆ J') : idealQuotient I J' ≤ idealQuotient I J :=
-  fun _ hA B hB ↦ hA B (hJJ' hB)
+    (hJJ' : J ⊆ J') : idealQuotient I J' ≤ idealQuotient I J := by
+  exact fun _ hA B hB ↦ hA B (hJJ' hB)
 
 /-- If $\mathrm{Set.univ} \in \mathcal{J}$, then $(\mathcal{I} : \mathcal{J}) = \mathcal{I}$. -/
 theorem idealQuotient_eq_of_univ_mem {X : Type*} {I : Order.Ideal (Set X)} {J : Set (Set X)}
@@ -332,7 +332,7 @@ def annihilator {X : Type*} (J : Set (Set X)) : Order.Ideal (Set X) :=
 
 /-- Definitional equality unfolding `annihilator`. -/
 lemma annihilator_def {X : Type*} (J : Set (Set X)) :
-    annihilator J = idealQuotient ⊥ J :=
+    annihilator J = idealQuotient ⊥ J := by
   rfl
 
 private lemma mem_ideal_bot_iff {X : Type*} {A : Set X} :
@@ -353,7 +353,7 @@ def annihilatorSingleton {X : Type*} (A : Set X) : Order.Ideal (Set X) :=
 
 /-- Definitional equality unfolding `annihilatorSingleton`. -/
 lemma annihilatorSingleton_def {X : Type*} (A : Set X) :
-    annihilatorSingleton A = annihilator {A} :=
+    annihilatorSingleton A = annihilator {A} := by
   rfl
 
 /-- Membership characterization for `annihilatorSingleton`. -/
@@ -405,14 +405,14 @@ def IsFaithful {X : Type*} (J : Set (Set X)) : Prop :=
 
 /-- Definitional equality unfolding `IsFaithful`. -/
 lemma isFaithful_def {X : Type*} (J : Set (Set X)) :
-    IsFaithful J = (annihilator J = ⊥) :=
+    IsFaithful J = (annihilator J = ⊥) := by
   rfl
 
 /-- Unfolding iff characterization of `IsFaithful`. -/
 @[grind =]
 lemma isFaithful_iff {X : Type*} {J : Set (Set X)} :
-    IsFaithful J ↔ annihilator J = ⊥ :=
-  Iff.rfl
+    IsFaithful J ↔ annihilator J = ⊥ := by
+  rfl
 
 /-- A set family $\mathcal{J}$ on $X$ is faithful if and only if $\bigcup \mathcal{J} = X$. -/
 theorem isFaithful_iff_sUnion_eq_univ {X : Type*} {J : Set (Set X)} :

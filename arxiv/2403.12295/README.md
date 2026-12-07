@@ -1,18 +1,20 @@
-# Formalization of `arXiv:2403.12295v2` — *Selecting informative conformal prediction sets with false coverage rate control*
+# Formalization of `arXiv:2403.12295v3` — *Selecting informative conformal prediction sets with false coverage rate control*
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
 Statement discrepancies noted while formalizing `GHRM24_Rev.tex`
-(`arXiv:2403.12295v2`). Each item records the compiled source location, a mathematical explanation,
+(`arXiv:2403.12295v3`). Each item records the compiled source location, a mathematical explanation,
 a compiling Lean 4 counterexample on a probability model satisfying all standing and local
 assumptions of the paper, and the corresponding sharp amended theorem(s) in
 `namespace Papers.arxiv_2403_12295`.
 
 ---
 
-### 1. Truncation condition in the exact FCR formula for binary non-trivial classification (`arXiv:2403.12295v2`, Section 5.3, Proposition 5.1, lines 901--906, and Appendix F.4, line 1480)
+### 1. Truncation condition in the exact FCR formula for binary non-trivial classification (`arXiv:2403.12295v3`, Section 5.3, Proposition 5.1, lines 901--906, and Appendix F.4, line 1480)
 
-1. **Source location**: `GHRM24_Rev.tex` (`arXiv:2403.12295v2`), Section 5.3, Proposition 5.1 (lines 901--906), and Proof Appendix F.4 (line 1480).
+1. **Source location**: `GHRM24_Rev.tex` (`arXiv:2403.12295v3`), Section 5.3, Proposition 5.1 (lines 901--906), and Proof Appendix F.4 (line 1480).
 2. **Mathematical explanation**: Proposition 5.1 states that in the i.i.d. binary classification model ($K = 2$) with $\mathcal{I} = \{C \subset \{1, 2\} : |C| \le 1\}$, score functions $S_1(x) + S_2(x) = 1$, $S_k(x) \ge 0$, no ties a.s., $p_0 = \mathbb{P}(S_{Y_i}(X_i) = \max\{S_1(X_i), S_2(X_i)\})$, and $(n + 1)\alpha / m \in \mathbb{Z}$, the exact identity
    $$\mathrm{FCR}(\mathcal{R}_\alpha^{\mathrm{InfoSP}}(\overline{\mathbf{p}}), P_{X,Y}) = \alpha \bigl(1 - (1 - p_0)^{n+1}\bigr)$$
    holds. In the proof (line 1480), the conditional probability is written
@@ -35,9 +37,9 @@ assumptions of the paper, and the corresponding sharp amended theorem(s) in
 
 ---
 
-### 2. Score-comparison vs. $p$-value-comparison directional decision rule under class-conditional calibration (`arXiv:2403.12295v2`, Appendix B, Corollary B.1, line 1042)
+### 2. Score-comparison vs. $p$-value-comparison directional decision rule under class-conditional calibration (`arXiv:2403.12295v3`, Appendix B, Corollary B.1, line 1042)
 
-1. **Source location**: `GHRM24_Rev.tex` (`arXiv:2403.12295v2`), Appendix B, Corollary B.1, line 1042.
+1. **Source location**: `GHRM24_Rev.tex` (`arXiv:2403.12295v3`), Appendix B, Corollary B.1, line 1042.
 2. **Mathematical explanation**: Corollary B.1 states that in the 3-class class-conditional model, selecting $\mathcal{S} = \mathrm{BH}(\mathbf{q})$ with $q_i = \max(\tilde{p}_i^{(2)}, \min(\tilde{p}_i^{(1)}, \tilde{p}_i^{(3)}))$ and deciding
    $$\widehat{Y}_{n+i} = \mathbf{1}\{S_1(X_{n+i}) \ge S_3(X_{n+i})\} + 3\,\mathbf{1}\{S_3(X_{n+i}) > S_1(X_{n+i})\}$$
    controls directional FDR at level $\alpha$. Two separate issues arise in this rule:
@@ -59,9 +61,9 @@ assumptions of the paper, and the corresponding sharp amended theorem(s) in
 
 ---
 
-### 3. Strictly positive interval width $0 < b - a \le 2\lambda_0$ in length-restricted conformal regression (`arXiv:2403.12295v2`, Section 4.2, lines 765, 769, and CQR remark on lines 790--795)
+### 3. Strictly positive interval width $0 < b - a \le 2\lambda_0$ in length-restricted conformal regression (`arXiv:2403.12295v3`, Section 4.2, lines 765, 769, and CQR remark on lines 790--795)
 
-1. **Source location**: `GHRM24_Rev.tex` (`arXiv:2403.12295v2`), Section 4.2, lines 765, Corollary 4.2 (line 769), and the conformalized quantile regression (CQR) remark (lines 790--795), compared with Example 1.1(2) (line 303) and Section 7 (line 1515).
+1. **Source location**: `GHRM24_Rev.tex` (`arXiv:2403.12295v3`), Section 4.2, lines 765, Corollary 4.2 (line 769), and the conformalized quantile regression (CQR) remark (lines 790--795), compared with Example 1.1(2) (line 303) and Section 7 (line 1515).
 2. **Mathematical explanation**: Section 4.2 writes the length-restricted informative family as
    $$\mathcal{I}_{>0} = \{[a, b] \subset \mathbb{R} : 0 < b - a \le 2\lambda_0\}$$
    with strict inequality $0 < b - a$, rather than $\{I \text{ interval of } \mathbb{R} : |I| \le 2\lambda_0\}$ as in Example 1.1(2) and Section 7 (line 1515).
@@ -84,7 +86,7 @@ assumptions of the paper, and the corresponding sharp amended theorem(s) in
 - **Title**: *Selecting informative conformal prediction sets with false coverage rate control*
 - **Author(s)**: Ulysse Gazin, Ruth Heller, Ariane Marandon, Etienne Roquain
 - **Copyright**: Copyright © 2024 Ulysse Gazin, Ruth Heller, Ariane Marandon, Etienne Roquain (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2403.12295 (`arXiv:2403.12295v2`, `arXiv:2403.12295`, `GHRM24_Rev.tex`); DOI: https://doi.org/10.1093/jrsssb/qkae120
+- **Source**: https://arxiv.org/abs/2403.12295 (`arXiv:2403.12295v3`, `arXiv:2403.12295`, `GHRM24_Rev.tex`); DOI: https://doi.org/10.1093/jrsssb/qkae120
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -96,7 +98,7 @@ assumptions of the paper, and the corresponding sharp amended theorem(s) in
 - **Shared mathematical foundations**:
   - `PaperLib.Statistics.MultipleTesting.PRDS` — positive regression dependence on a subset (`Statistics.IsPRDSOn`), deterministic and conditional Blanchard--Roquain inverse-expectation bounds (`Statistics.integral_inv_le_of_superUniform_antitone`, `Statistics.integral_inv_le_of_superUniform_Icc_cond_monotoneOn`), exact Benjamini--Krieger--Yekutieli binomial inverse-moment identity (`Statistics.integral_binomial_inv_add_one`), step-up majorization stability (`Statistics.stepUpCount_eq_and_le_iff_of_majorized`, `Statistics.bhCount_eq_and_le_iff_of_majorized`), and Benjamini--Yekutieli FDR control under PRDS (`Statistics.fdr_bhRejectionSet_le_of_isPRDSOn`).
   - `PaperLib.Statistics.MultipleTesting.{StepUp,BenjaminiHochberg}`, `PaperLib.Probability.Exchangeability.Randomization`, and `Mathlib.Probability.*`.
-- **Scope**: Formalizes all mathematical definitions, propositions, lemmas, theorems, corollaries, and analytical remarks across Sections 2--5, Section 7, and Appendices B, C, D, F, G, H, and I of `GHRM24_Rev.tex` (`arXiv:2403.12295v2`); empirical simulation figures and benchmark tables (Sections 6 and Appendix E) have no separate theorem statements.
+- **Scope**: Formalizes all mathematical definitions, propositions, lemmas, theorems, corollaries, and analytical remarks across Sections 2--5, Section 7, and Appendices B, C, D, F, G, H, and I of `GHRM24_Rev.tex` (`arXiv:2403.12295v3`); empirical simulation figures and benchmark tables (Sections 6 and Appendix E) have no separate theorem statements.
 
 ## Mathematical Overview
 
@@ -120,7 +122,7 @@ assumptions of the paper, and the corresponding sharp amended theorem(s) in
 
 ## Source-to-Lean Correspondence
 
-| Paper Item (`GHRM24_Rev.tex`, `arXiv:2403.12295v2`) | Lean Module(s) | Key Declarations (`namespace Papers.arxiv_2403_12295`) |
+| Paper Item (`GHRM24_Rev.tex`, `arXiv:2403.12295v3`) | Lean Module(s) | Key Declarations (`namespace Papers.arxiv_2403_12295`) |
 |:--- |:--- |:--- |
 | Sec. 2 (Eqs. (4), (6), (9), Assumptions 1--2, Remarks 2.1, 2.4, Lemma 2.1) | `Defs.lean`, `ConformalSets.lean` | `conformalPredSet`, `marginal_coverage_of_superUniform`, `fullSelection_fcr_le`, `HasNoScoreTies`, `IsCadlagScore`, `conformalPredSet_fullCalibratedPValue_eq_setOf_le`, `adjustedPValue`, `measureReal_adjustedPValue_le_of_notMem_sUnion`, `informativeFDP_le_selectiveFCP` |
 | Sec. 2.3 & Sec. 7 (Examples 2.1--2.3, Remark 2.3) | `AdjustedPValues.lean` | `adjustedPValue_inter`, `adjustedPValue_excludeFinset`, `adjustedPValue_nontrivialClassif`, `adjustedPValue_cardLeClassif`, `adjustedPValue_excludeSet`, `adjustedPValue_excludeIcc_locallyWeighted`, `adjustedPValue_excludeIcc_cqr`, `adjustedPValue_length_locallyWeighted`, `adjustedPValue_length_cqr`, `adjustedPValue_localizing` |

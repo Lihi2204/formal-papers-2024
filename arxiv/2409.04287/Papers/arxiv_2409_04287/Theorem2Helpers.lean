@@ -37,7 +37,7 @@ frictional damping case $\sigma_1 = 0$:
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2409.04287v1`), Sections 2.1
+Corresponds to `main.tex` (`arXiv:2409.04287v2`), Sections 2.1
 and 3.4, formalized under standard Lean axioms.
 
 ## Formalization Notes

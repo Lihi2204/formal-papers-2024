@@ -1,5 +1,7 @@
 # Formalization of *The Period of Ducci Cycles on $\mathbb{Z}_{2^l}$ for Tuples of Length $2^k$*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Mark L. Lewis and Shannon M. Tefft, *The Period of Ducci Cycles on
 $\mathbb{Z}_{2^l}$ for Tuples of Length $2^k$* (`arXiv:2401.17502`).
 
@@ -106,7 +108,7 @@ alongside the corresponding sharp amended statement.
 - **Authors**: Mark L. Lewis, Shannon M. Tefft
 - **Copyright**: Copyright © 2024 Mark L. Lewis and Shannon M. Tefft (retained under the source
   license; no separate copyright notice was supplied in the source LaTeX)
-- **Source**: <https://arxiv.org/abs/2401.17502> (`arXiv:2401.17502`, submitted `2024-01-30`;
+- **Source**: <https://arxiv.org/abs/2401.17502> (`arXiv:2401.17502v2`, submitted `2024-01-30`;
   staged LaTeX source `main.tex` dated August 2024; `arXiv math.NT`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0),
   <https://creativecommons.org/licenses/by/4.0/> (legal code:

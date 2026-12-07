@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Jake A. Soloff, Rina Foygel Barber, Rebecca Willett, "Building a stable classifier with the
-inflated argmax", arXiv:2405.14064 (v1), https://arxiv.org/abs/2405.14064. Original paper
+inflated argmax", arXiv:2405.14064 (v2), https://arxiv.org/abs/2405.14064. Original paper
 copyright (c) 2025 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -21,7 +21,7 @@ public import Mathlib.Topology.MetricSpace.HausdorffDistance
 # Algorithmic Stability Framework for Multiclass Classification
 
 Formalizes the multiclass classification stability framework from Sections 1.1, 2, 3.2, 4, and
-Appendix B of Soloff, Barber, and Willett (`arXiv:2405.14064v1`).
+Appendix B of Soloff, Barber, and Willett (`arXiv:2405.14064v2`).
 
 ## Main declarations
 
@@ -37,35 +37,36 @@ Appendix B of Soloff, Barber, and Willett (`arXiv:2405.14064v1`).
 - `HasRandSelectionStability`, `HasRandTailStability`, `randTwoStageClassifier`,
   `biRandTwoStageClassifier`, `hasRandSelectionStability_randTwoStageClassifier`,
   `hasRandSelectionStability_biRandTwoStageClassifier`: randomized extensions.
-- `empiricalSubsampledConsistency`, `empiricalPrecision`, `empiricalSetSize`: evaluation metrics.
+- `empiricalSubsampledInstability`, `empiricalSubsampledConsistency`, `empiricalPrecision`,
+  `empiricalSetSize`: evaluation metrics.
 
 ## Source correspondence
 
-Source: `arXiv:2405.14064v1` (`src/body.tex`, `src/appendix.tex`).
+Source: `arXiv:2405.14064v2` (`src/body.tex`, `src/appendix.tex`).
 
 - Section 1.1 & Section 2 setup: `simplexToEuclidean`, `permuteSimplex`, `permuteEuclidean`,
   `dropIth`, `bagDataset`, `argmaxSet`, `twoStageClassifier`.
-- Definition 1: `HasSelectionStability`,
+- Definition 1 (`def:inflated-argmax`): `marginRegion`, `inflatedArgmax`.
+- Definition 2 (`def:selection-stability`): `HasSelectionStability`,
   `hasSelectionStability_def`.
-- Definition 2: `HasTailStability`, `hasTailStability_def`.
-- Definition 3: `IsEpsCompatible`, `isEpsCompatible_def`.
-- Proposition 4:
+- Definition 3 (`def:stability-weights`): `HasTailStability`, `hasTailStability_def`.
+- Definition 4 (`def:compatibility`): `IsEpsCompatible`, `isEpsCompatible_def`.
+- Proposition 5 (`prop:stability_plus_compatibility`):
   `hasSelectionStability_twoStageClassifier`.
-- Section 3.2 & Appendix D.1: `marginRegion`, `inflatedArgmax`, `fixedMarginRule`,
-  `IsPermInvariantRule`, `ContainsArgmax`.
+- Section 3.2 & Appendix D.1: `fixedMarginRule`, `IsPermInvariantRule`, `ContainsArgmax`.
 - Appendix B: `HasRandSelectionStability`, `HasRandTailStability`,
   `hasRandSelectionStability_const_iff`, `hasRandTailStability_const_iff`,
   `hasRandSelectionStability_randTwoStageClassifier`,
   `hasRandSelectionStability_biRandTwoStageClassifier`.
-- Section 4:
-  `empiricalSubsampledConsistency`, `empiricalPrecision`, `empiricalSetSize`.
+- Section 4: `empiricalSubsampledInstability`, `empiricalSubsampledConsistency`,
+  `empiricalPrecision`, `empiricalSetSize`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Finset
 open scoped BigOperators
@@ -80,7 +81,7 @@ variable {L : ℕ}
 
 /-- Embeds a probability vector `w : Convexity.StdSimplex ℝ (Fin L)` into Euclidean space
 `EuclideanSpace ℝ (Fin L)`. -/
-noncomputable def simplexToEuclidean (w : Convexity.StdSimplex ℝ (Fin L)) :
+@[expose] noncomputable def simplexToEuclidean (w : Convexity.StdSimplex ℝ (Fin L)) :
     EuclideanSpace ℝ (Fin L) :=
   WithLp.toLp 2 (w.weights : Fin L → ℝ)
 
@@ -132,7 +133,7 @@ theorem one_div_le_norm_sq_simplexToEuclidean [NeZero L]
 
 /-- Permutes the coordinates of a simplex point `w` by `σ : Equiv.Perm (Fin L)` so that the
 `j`-th coordinate becomes `w.weights (σ j)`. -/
-noncomputable def permuteSimplex (σ : Equiv.Perm (Fin L))
+@[expose] noncomputable def permuteSimplex (σ : Equiv.Perm (Fin L))
     (w : Convexity.StdSimplex ℝ (Fin L)) : Convexity.StdSimplex ℝ (Fin L) :=
   w.map σ.symm
 
@@ -150,7 +151,7 @@ theorem permuteSimplex_apply (σ : Equiv.Perm (Fin L))
     Finsupp.mapDomain_equiv_apply, Equiv.symm_symm]
 
 /-- Permutes the coordinates of a vector in `EuclideanSpace ℝ (Fin L)` by `σ`. -/
-noncomputable def permuteEuclidean (σ : Equiv.Perm (Fin L))
+@[expose] noncomputable def permuteEuclidean (σ : Equiv.Perm (Fin L))
     (w : EuclideanSpace ℝ (Fin L)) : EuclideanSpace ℝ (Fin L) :=
   WithLp.toLp 2 (fun j ↦ w (σ j))
 
@@ -189,7 +190,7 @@ end SimplexEmbedding
 section Datasets
 
 /-- Index embedding `Fin (n - 1) ↪ Fin n` skipping index `i : Fin n`. -/
-def dropIthEmb {n : ℕ} (i : Fin n) : Fin (n - 1) ↪ Fin n :=
+@[expose] def dropIthEmb {n : ℕ} (i : Fin n) : Fin (n - 1) ↪ Fin n :=
   have h : (n - 1) + 1 = n := Nat.sub_add_cancel (Nat.pos_of_ne_zero (Fin.pos i).ne')
   ((Fin.cast h.symm i).succAboveEmb).trans (Fin.castOrderIso h).toEmbedding
 
@@ -216,7 +217,7 @@ theorem exists_dropIthEmb_eq_of_ne {n : ℕ} {i j : Fin n} (hij : j ≠ i) :
 
 /-- Leave-one-out dataset $\mathcal{D}^{\setminus i}$ obtained by removing the $i$-th entry of
 $\mathcal{D}$. -/
-def dropIth {n : ℕ} {α : Type*} (D : Fin n → α) (i : Fin n) : Fin (n - 1) → α :=
+@[expose] def dropIth {n : ℕ} {α : Type*} (D : Fin n → α) (i : Fin n) : Fin (n - 1) → α :=
   fun k ↦ D (dropIthEmb i k)
 
 /-- Unfolding formula for `dropIth`. -/
@@ -238,7 +239,7 @@ theorem dropIth_succ_eq_removeNth {n : ℕ} {α : Type*} (D : Fin (n + 1) → α
 
 /-- Subsampled dataset $\mathcal{D}^r = ((X_{r_k}, Y_{r_k}))_{k \in [m]}$ determined by a bag
 index map $r : \mathrm{Fin}\, m \to \mathrm{Fin}\, n$. -/
-def bagDataset {n m : ℕ} {α : Type*} (D : Fin n → α) (r : Fin m → Fin n) : Fin m → α :=
+@[expose] def bagDataset {n m : ℕ} {α : Type*} (D : Fin n → α) (r : Fin m → Fin n) : Fin m → α :=
   fun k ↦ D (r k)
 
 /-- Unfolding formula for `bagDataset`. -/
@@ -270,7 +271,7 @@ variable {L : ℕ}
 
 /-- The set $\argmax(w) = \{j \in [L] : \forall \ell \in [L], w_\ell \le w_j\}$ of all maximizing
 indices of $w \in \mathbb{R}^L$. -/
-def argmaxSet (w : EuclideanSpace ℝ (Fin L)) : Set (Fin L) :=
+@[expose] def argmaxSet (w : EuclideanSpace ℝ (Fin L)) : Set (Fin L) :=
   {j | ∀ ℓ, w ℓ ≤ w j}
 
 /-- Unfolding formula for `argmaxSet`. -/
@@ -300,7 +301,7 @@ theorem permuteEuclidean_mem_argmaxSet_iff (σ : Equiv.Perm (Fin L))
 /-- The margin cone $R_j^\varepsilon = \{v \in \mathbb{R}^L : \forall \ell \neq j,
 v_j \ge v_\ell + \varepsilon / \sqrt{2}\}$ where coordinate $j$ leads all other coordinates by at
 least $\varepsilon / \sqrt{2}$. -/
-def marginRegion (ε : ℝ) (j : Fin L) : Set (EuclideanSpace ℝ (Fin L)) :=
+@[expose] def marginRegion (ε : ℝ) (j : Fin L) : Set (EuclideanSpace ℝ (Fin L)) :=
   {v | ∀ ℓ, ℓ ≠ j → v ℓ + ε / Real.sqrt 2 ≤ v j}
 
 /-- Unfolding formula for `marginRegion`. -/
@@ -363,7 +364,7 @@ theorem permuteEuclidean_mem_marginRegion_iff (ε : ℝ) (σ : Equiv.Perm (Fin L
 
 /-- The $\varepsilon$-inflated argmax selection rule
 $\argmax^\varepsilon(w) = \{j \in [L] : \mathrm{dist}(w, R_j^\varepsilon) < \varepsilon\}$. -/
-noncomputable def inflatedArgmax (ε : ℝ) (w : EuclideanSpace ℝ (Fin L)) : Set (Fin L) :=
+@[expose] noncomputable def inflatedArgmax (ε : ℝ) (w : EuclideanSpace ℝ (Fin L)) : Set (Fin L) :=
   {j | Metric.infDist w (marginRegion ε j) < ε}
 
 /-- Unfolding formula for `inflatedArgmax`. -/
@@ -383,7 +384,7 @@ $s_{\mathrm{margin}}^\varepsilon(w) =
 \{j \in [L] : w_j > \max_\ell w_\ell - \varepsilon/\sqrt{2}\}$,
 written without empty-supremum conventions as
 $\{j \in [L] : \forall \ell, w_\ell - \varepsilon/\sqrt{2} < w_j\}$. -/
-def fixedMarginRule (ε : ℝ) (w : EuclideanSpace ℝ (Fin L)) : Set (Fin L) :=
+@[expose] def fixedMarginRule (ε : ℝ) (w : EuclideanSpace ℝ (Fin L)) : Set (Fin L) :=
   {j | ∀ ℓ, w ℓ - ε / Real.sqrt 2 < w j}
 
 /-- Unfolding formula for `fixedMarginRule`. -/
@@ -488,7 +489,7 @@ theorem isEpsCompatible_def {L : ℕ} (s : Convexity.StdSimplex ℝ (Fin L) → 
 
 /-- Two-stage classification algorithm $(s \circ \mathcal{A})(\mathcal{D}, x) =
 s(\mathcal{A}(\mathcal{D})(x))$. -/
-def twoStageClassifier {𝒳 : Type*} {L : ℕ}
+@[expose] def twoStageClassifier {𝒳 : Type*} {L : ℕ}
     (s : Convexity.StdSimplex ℝ (Fin L) → Set (Fin L))
     (A : ∀ m : ℕ, (Fin m → 𝒳 × Fin L) → 𝒳 → Convexity.StdSimplex ℝ (Fin L))
     (m : ℕ) (D : Fin m → 𝒳 × Fin L) (x : 𝒳) : Set (Fin L) :=
@@ -623,7 +624,7 @@ theorem hasRandTailStability_const_iff {𝒳 Ω : Type*} [MeasurableSpace Ω] (P
 
 /-- Two-stage randomized classification algorithm combining a randomized learning algorithm
 $\mathcal{A}(\mathcal{D}; \xi)$ with a deterministic selection rule $s$. -/
-def randTwoStageClassifier {𝒳 Ω : Type*} {L : ℕ}
+@[expose] def randTwoStageClassifier {𝒳 Ω : Type*} {L : ℕ}
     (s : Convexity.StdSimplex ℝ (Fin L) → Set (Fin L))
     (A : ∀ m : ℕ, (Fin m → 𝒳 × Fin L) → 𝒳 → Ω → Convexity.StdSimplex ℝ (Fin L))
     (m : ℕ) (D : Fin m → 𝒳 × Fin L) (x : 𝒳) (ω : Ω) : Set (Fin L) :=
@@ -641,7 +642,7 @@ theorem randTwoStageClassifier_apply {𝒳 Ω : Type*} {L : ℕ}
 /-- Two-stage randomized classification algorithm with independent seeds $(\xi, \zeta)$ for
 a randomized learning algorithm $\mathcal{A}(\mathcal{D}; \xi)$ and a randomized selection rule
 $s(w; \zeta)$. -/
-def biRandTwoStageClassifier {𝒳 Ω₁ Ω₂ : Type*} {L : ℕ}
+@[expose] def biRandTwoStageClassifier {𝒳 Ω₁ Ω₂ : Type*} {L : ℕ}
     (s : Convexity.StdSimplex ℝ (Fin L) → Ω₂ → Set (Fin L))
     (A : ∀ m : ℕ, (Fin m → 𝒳 × Fin L) → 𝒳 → Ω₁ → Convexity.StdSimplex ℝ (Fin L))
     (m : ℕ) (D : Fin m → 𝒳 × Fin L) (x : 𝒳) (ω : Ω₁ × Ω₂) : Set (Fin L) :=
@@ -733,11 +734,58 @@ end StabilityDefinitions
 
 section EvaluationMetrics
 
-/-- Empirical subsampled leave-one-out consistency rate $\delta_j$ over sampled leave-one-out
-indices $i_1, \dots, i_K \in [n]$ at test point $\tilde{x}$:
+/-- Empirical subsampled leave-one-out instability $\delta_j$ (Eq. (4), `eqn:MNIST_delta_j`)
+over sampled leave-one-out indices $i_1, \dots, i_K \in [n]$ at test point $\tilde{x}$:
+$\frac{1}{K} \sum_{k=1}^K \mathbf{1}\{\mathcal{C}(\mathcal{D}, \tilde{x}) \cap
+\mathcal{C}(\mathcal{D}^{\setminus i_k}, \tilde{x}) = \varnothing\}$. -/
+@[expose] noncomputable def empiricalSubsampledInstability {𝒳 : Type*} {L n K : ℕ}
+    (C : ∀ m : ℕ, (Fin m → 𝒳 × Fin L) → 𝒳 → Set (Fin L))
+    (D : Fin n → 𝒳 × Fin L) (idx : Fin K → Fin n) (x : 𝒳) : ℝ :=
+  let _ : DecidablePred fun k : Fin K ↦
+      C n D x ∩ C (n - 1) (dropIth D (idx k)) x = ∅ :=
+    Classical.decPred _
+  (K : ℝ)⁻¹ * ∑ k : Fin K,
+    if C n D x ∩ C (n - 1) (dropIth D (idx k)) x = ∅ then (1 : ℝ) else 0
+
+/-- Unfolding formula for `empiricalSubsampledInstability`. -/
+theorem empiricalSubsampledInstability_def {𝒳 : Type*} {L n K : ℕ}
+    (C : ∀ m : ℕ, (Fin m → 𝒳 × Fin L) → 𝒳 → Set (Fin L))
+    (D : Fin n → 𝒳 × Fin L) (idx : Fin K → Fin n) (x : 𝒳) :
+    empiricalSubsampledInstability C D idx x =
+      let _ : DecidablePred fun k : Fin K ↦
+          C n D x ∩ C (n - 1) (dropIth D (idx k)) x = ∅ :=
+        Classical.decPred _
+      (K : ℝ)⁻¹ * ∑ k : Fin K,
+        if C n D x ∩ C (n - 1) (dropIth D (idx k)) x = ∅ then (1 : ℝ) else 0 :=
+  rfl
+
+/-- Empirical subsampled instability lies in `[0, 1]`. -/
+theorem empiricalSubsampledInstability_mem_Icc {𝒳 : Type*} {L n K : ℕ}
+    (C : ∀ m : ℕ, (Fin m → 𝒳 × Fin L) → 𝒳 → Set (Fin L))
+    (D : Fin n → 𝒳 × Fin L) (idx : Fin K → Fin n) (x : 𝒳) :
+    empiricalSubsampledInstability C D idx x ∈ Set.Icc (0 : ℝ) 1 := by
+  classical
+  refine ⟨?_, ?_⟩
+  · rw [empiricalSubsampledInstability_def]
+    exact mul_nonneg (by positivity)
+      (Finset.sum_nonneg fun k _ ↦ by split_ifs <;> norm_num)
+  · rw [empiricalSubsampledInstability_def]
+    by_cases hK : K = 0
+    · subst hK; simp
+    · have hpos : (0 : ℝ) < K := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hK)
+      rw [inv_mul_le_one₀ hpos]
+      calc
+        ∑ k : Fin K, (if C n D x ∩ C (n - 1) (dropIth D (idx k)) x = ∅
+            then (1 : ℝ) else 0)
+          ≤ ∑ _k : Fin K, (1 : ℝ) := Finset.sum_le_sum fun k _ ↦ by split_ifs <;> norm_num
+        _ = K := by simp
+
+/-- Empirical subsampled leave-one-out consistency rate $1 - \delta_j$ (complement of Eq. (4)
+instability $\delta_j$) over sampled leave-one-out indices $i_1, \dots, i_K \in [n]$ at test
+point $\tilde{x}$:
 $\frac{1}{K} \sum_{k=1}^K \mathbf{1}\{\mathcal{C}(\mathcal{D}, \tilde{x}) \cap
 \mathcal{C}(\mathcal{D}^{\setminus i_k}, \tilde{x}) \neq \varnothing\}$. -/
-noncomputable def empiricalSubsampledConsistency {𝒳 : Type*} {L n K : ℕ}
+@[expose] noncomputable def empiricalSubsampledConsistency {𝒳 : Type*} {L n K : ℕ}
     (C : ∀ m : ℕ, (Fin m → 𝒳 × Fin L) → 𝒳 → Set (Fin L))
     (D : Fin n → 𝒳 × Fin L) (idx : Fin K → Fin n) (x : 𝒳) : ℝ :=
   let _ : DecidablePred fun k : Fin K ↦
@@ -779,9 +827,42 @@ theorem empiricalSubsampledConsistency_mem_Icc {𝒳 : Type*} {L n K : ℕ}
           ≤ ∑ _k : Fin K, (1 : ℝ) := Finset.sum_le_sum fun k _ ↦ by split_ifs <;> norm_num
         _ = K := by simp
 
-/-- Average singleton precision $\beta_{\mathrm{prec}} = \frac{1}{N} \sum_{j=1}^N
-\mathbf{1}\{\hat{S}(\tilde{X}_j) = \{\tilde{Y}_j\}\}$ on a test sample of size $N$. -/
-noncomputable def empiricalPrecision {𝒳 : Type*} {L N : ℕ}
+/-- For `K ≥ 1`, empirical subsampled instability and consistency sum to `1`. -/
+theorem empiricalSubsampledInstability_add_consistency {𝒳 : Type*} {L n K : ℕ} [NeZero K]
+    (C : ∀ m : ℕ, (Fin m → 𝒳 × Fin L) → 𝒳 → Set (Fin L))
+    (D : Fin n → 𝒳 × Fin L) (idx : Fin K → Fin n) (x : 𝒳) :
+    empiricalSubsampledInstability C D idx x + empiricalSubsampledConsistency C D idx x = 1 := by
+  rw [empiricalSubsampledInstability_def, empiricalSubsampledConsistency_def, ← mul_add,
+    ← Finset.sum_add_distrib]
+  have hK : (K : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne K)
+  calc
+    (K : ℝ)⁻¹ * ∑ k : Fin K, _
+      = (K : ℝ)⁻¹ * ∑ _k : Fin K, (1 : ℝ) := by
+          congr 1
+          refine Finset.sum_congr rfl fun k _ ↦ ?_
+          by_cases h : (C n D x ∩ C (n - 1) (dropIth D (idx k)) x).Nonempty
+          · have hne : C n D x ∩ C (n - 1) (dropIth D (idx k)) x ≠ ∅ :=
+              Set.nonempty_iff_ne_empty.mp h
+            simp [hne, h]
+          · have he : C n D x ∩ C (n - 1) (dropIth D (idx k)) x = ∅ :=
+              Set.not_nonempty_iff_eq_empty.mp h
+            simp [he]
+    _ = (K : ℝ)⁻¹ * K := by simp
+    _ = 1 := inv_mul_cancel₀ hK
+
+/-- For `K ≥ 1`, empirical subsampled instability $\delta_j$ equals `1` minus empirical
+subsampled consistency. -/
+theorem empiricalSubsampledInstability_eq_one_sub_consistency {𝒳 : Type*} {L n K : ℕ} [NeZero K]
+    (C : ∀ m : ℕ, (Fin m → 𝒳 × Fin L) → 𝒳 → Set (Fin L))
+    (D : Fin n → 𝒳 × Fin L) (idx : Fin K → Fin n) (x : 𝒳) :
+    empiricalSubsampledInstability C D idx x =
+      1 - empiricalSubsampledConsistency C D idx x := by
+  linarith [empiricalSubsampledInstability_add_consistency C D idx x]
+
+/-- Average correct-singleton frequency $\beta_{\mathrm{correct\text{-}single}} =
+\frac{1}{N} \sum_{j=1}^N \mathbf{1}\{\hat{S}(\tilde{X}_j) = \{\tilde{Y}_j\}\}$ on a test
+sample of size $N$ (Eq. (6), `eq:metrics`). -/
+@[expose] noncomputable def empiricalPrecision {𝒳 : Type*} {L N : ℕ}
     (pred : 𝒳 → Set (Fin L)) (testData : Fin N → 𝒳 × Fin L) : ℝ :=
   let _ : DecidablePred fun j : Fin N ↦ pred (testData j).1 = {(testData j).2} :=
     Classical.decPred _
@@ -817,9 +898,10 @@ theorem empiricalPrecision_mem_Icc {𝒳 : Type*} {L N : ℕ}
           ≤ ∑ _j : Fin N, (1 : ℝ) := Finset.sum_le_sum fun j _ ↦ by split_ifs <;> norm_num
         _ = N := by simp
 
-/-- Average candidate set size $\beta_{\mathrm{size}} = \frac{1}{N} \sum_{j=1}^N
-|\hat{S}(\tilde{X}_j)|$ for a set-valued classifier on a test sample of size $N$. -/
-noncomputable def empiricalSetSize {𝒳 : Type*} {L N : ℕ}
+/-- Average candidate set size $\beta_{\mathrm{set\text{-}size}} = \frac{1}{N} \sum_{j=1}^N
+|\hat{S}(\tilde{X}_j)|$ for a set-valued classifier on a test sample of size $N$
+(Eq. (6), `eq:metrics`). -/
+@[expose] noncomputable def empiricalSetSize {𝒳 : Type*} {L N : ℕ}
     (pred : 𝒳 → Set (Fin L)) (testData : Fin N → 𝒳 × Fin L) : ℝ :=
   (N : ℝ)⁻¹ * ∑ j : Fin N,
     (let _ : DecidablePred fun ℓ : Fin L ↦ ℓ ∈ pred (testData j).1 := Classical.decPred _
@@ -835,7 +917,7 @@ theorem empiricalSetSize_def {𝒳 : Type*} {L N : ℕ}
   rfl
 
 /-- Whenever a set-valued classifier produces nonempty candidate sets and $N \ge 1$, its average
-set size $\beta_{\mathrm{size}}$ is at least `1`. -/
+set size $\beta_{\mathrm{set\text{-}size}}$ is at least `1`. -/
 theorem one_le_empiricalSetSize {𝒳 : Type*} {L N : ℕ} [NeZero N]
     (pred : 𝒳 → Set (Fin L)) (hNonempty : ∀ x, (pred x).Nonempty)
     (testData : Fin N → 𝒳 × Fin L) :

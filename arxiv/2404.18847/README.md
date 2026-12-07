@@ -1,14 +1,16 @@
-# Cyclic Measurements and Simplified Quantum State Tomography (`arXiv:2404.18847v1`)
+# Cyclic Measurements and Simplified Quantum State Tomography (`arXiv:2404.18847v4`)
 
-Lean 4 formalization of *Cyclic measurements and simplified quantum state tomography* (`arXiv:2404.18847v1`), verified entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). All paper-specific declarations live inside `namespace Papers.arxiv_2404_18847`, while the paper-independent finite-field / iterated-quadratic theory of Wiedemann's self-reciprocal polynomials over $\mathbb{F}_2$ lives in `PaperLib.FieldTheory.Finite.IteratedQuadratic`.
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *Cyclic measurements and simplified quantum state tomography* (`arXiv:2404.18847v4`), verified entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). All paper-specific declarations live inside `namespace Papers.arxiv_2404_18847`, while the paper-independent finite-field / iterated-quadratic theory of Wiedemann's self-reciprocal polynomials over $\mathbb{F}_2$ lives in `PaperLib.FieldTheory.Finite.IteratedQuadratic`.
 
 ## Formalization Notes
 
-This section records mathematical statement and formula discrepancies observed in the source preprint (`arXiv:2404.18847v1`, *Cyclic measurements and simplified quantum state tomography* by Victor Gonzalez Avella, Jakub Czartowski, Dardo Goyeneche, and Karol Życzkowski) together with compiling counterexamples and amended statements in `Papers.arxiv_2404_18847`.
+This section records mathematical statement and formula discrepancies observed in the source preprint (`arXiv:2404.18847v4`, *Cyclic measurements and simplified quantum state tomography* by Victor Gonzalez Avella, Jakub Czartowski, Dardo Goyeneche, and Karol Życzkowski) together with compiling counterexamples and amended statements in `Papers.arxiv_2404_18847`.
 
 ### 1. Construction 1 (Section 2) — Scaling Prefactor and Product Order
 
-- **Printed statement (`arXiv:2404.18847v1`, Section 2)**:
+- **Printed statement (`arXiv:2404.18847v4`, Section 2)**:
   For $n' = 2^n$ qubits ($d = 2^{2^n}$), Construction 1 defines
   $$U_{2^n} = 2^{\frac{n-1}{2}}\,\mathrm{diag}[U_{2^{n-1}}]\,\bigl(U_{2^{n-1}} \otimes U_{2^{n-1}}\bigr)$$
   recursively from the single-qubit cyclic MUB $U_1$ in Eq. (1).
@@ -23,7 +25,7 @@ This section records mathematical statement and formula discrepancies observed i
 
 ### 2. Lemma 1 (Section 2) — Bistochasticity Constraint and Unitary Lift
 
-- **Printed statement and proof (`arXiv:2404.18847v1`, Section 2)**:
+- **Printed statement and proof (`arXiv:2404.18847v4`, Section 2)**:
   For the two-valued circulant matrix $B_{\alpha\beta} = a(1 - \delta_{\alpha\beta}) + b\,\delta_{\alpha\beta}$ of order $d$, Lemma 1 writes $a, b \ge 0$ with $a^2 + b^2 = 1$, and its proof writes $U = \sqrt{a}\,\mathfrak{D} + \sqrt{b}\,(H - \mathfrak{D})$, where $\mathfrak{D}_{\alpha\alpha} = H_{\alpha\alpha}$.
 - **Discrepancies**:
   1. Each row and column of $B$ contains one diagonal entry $b$ and $d - 1$ off-diagonal entries $a$, so bistochasticity requires $(d - 1)a + b = 1$ rather than $a^2 + b^2 = 1$.
@@ -36,7 +38,7 @@ This section records mathematical statement and formula discrepancies observed i
 
 ### 3. Section 3.1 Canonical Two-Amplitude Family — Normalization
 
-- **Printed formula (`arXiv:2404.18847v1`, Section 3.1)**:
+- **Printed formula (`arXiv:2404.18847v4`, Section 3.1)**:
   After Theorem 9, the text displays
   $$\left\{a = \frac{-d + \sqrt{d+1} + 1}{d\sqrt{d+1}},\; b = \frac{1}{d - \sqrt{d+1} + 1}\right\}.$$
 - **Note**:
@@ -48,7 +50,7 @@ This section records mathematical statement and formula discrepancies observed i
 
 ### 4. Proposition 14 (Section 3.1, Eq. (14)) — Average Rényi-$2$ Uncertainty Bound
 
-- **Printed statement (`arXiv:2404.18847v1`, Section 3.1)**:
+- **Printed statement (`arXiv:2404.18847v4`, Section 3.1)**:
   For a unitary $U$ generating a cyclic $t$-design of $k + 1$ orthonormal bases, Eq. (14) writes
   $$\frac{1}{k+1}\sum_{j=1}^{k+1} H_j \ge \log_2(k + 1) - 1.$$
 - **Note**:
@@ -60,7 +62,7 @@ This section records mathematical statement and formula discrepancies observed i
 
 ### 5. Theorem 16 (Section 3.2, Eq. (18) & Appendix F) — Error Scaling Factor $\langle\varepsilon\rangle$
 
-- **Printed formula (`arXiv:2404.18847v1`, Section 3.2 & Appendix F)**:
+- **Printed formula (`arXiv:2404.18847v4`, Section 3.2 & Appendix F)**:
   Theorem 16 (Eq. (18)) and the concluding formula of Appendix F state $\langle\varepsilon\rangle = \frac{2(d - 1)}{k + 1}$.
 - **Note**:
   Appendix F derives the exact average frame potential
@@ -75,7 +77,7 @@ This section records mathematical statement and formula discrepancies observed i
 
 ### 6. Appendix B.1 — Cubic-Moment Cost Formula
 
-- **Printed formula (`arXiv:2404.18847v1`, Appendix B.1)**:
+- **Printed formula (`arXiv:2404.18847v4`, Appendix B.1)**:
   Appendix B.1 expresses the cubic-moment cost $F(\phi)$ on the parametric 3-point simplex $2$-design family in $\Delta_3$ as $\frac{\sin^2\phi}{46656} + \frac{\sqrt{6}\sin\phi}{19440} + \frac{59641}{1555200}$.
 - **Note**:
   Evaluating `baladramCost (dim3SimplexTwoDesignFamily φ)` gives the exact expression $\frac{100\cos^2(3\phi) + 280\cos(3\phi) + 187}{194400}$, which respects the $2\pi/3$ cyclic symmetry in $\phi$ and disagrees numerically with the printed right-hand side (e.g. at $\phi = 0$, $\frac{567}{194400} \ne \frac{59641}{1555200}$).
@@ -86,7 +88,7 @@ This section records mathematical statement and formula discrepancies observed i
 
 ### 7. Appendix D — Reduced Symmetry Equation Coefficient
 
-- **Printed equation (`arXiv:2404.18847v1`, Appendix D)**:
+- **Printed equation (`arXiv:2404.18847v4`, Appendix D)**:
   From the $\alpha = \beta$ symmetry-reduced equation for the fourth-moment matrix kernel, Appendix D prints $A_1 + \frac{(d - 1)(d + 2)}{3(d + 3)} A_2 = 0$.
 - **Note**:
   Substituting the exact degree-$4$ simplex moments via Eq. (5) yields diagonal entry $\frac{4(d + 5)}{d(d + 1)(d + 2)(d + 3)}$ on $A_1$ and $\frac{2(d - 1)(d + 4)}{d(d + 1)(d + 2)(d + 3)}$ on $A_2$, so dividing by the $A_1$ coefficient gives $A_1 + \frac{(d - 1)(d + 4)}{2(d + 5)} A_2 = 0$ rather than $A_1 + \frac{(d - 1)(d + 2)}{3(d + 3)} A_2 = 0$.
@@ -100,7 +102,7 @@ This section records mathematical statement and formula discrepancies observed i
 - **Title**: *Cyclic measurements and simplified quantum state tomography*
 - **Author(s)**: Victor Gonzalez Avella, Jakub Czartowski, Dardo Goyeneche, Karol Życzkowski
 - **Copyright**: Copyright © 2025 Victor Gonzalez Avella, Jakub Czartowski, Dardo Goyeneche, Karol Życzkowski (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2404.18847 (`arXiv:2404.18847v1`); DOI: https://doi.org/10.22331/q-2025-06-04-1763; Quantum 9, 1763 (2025)
+- **Source**: https://arxiv.org/abs/2404.18847 (`arXiv:2404.18847v4`); DOI: https://doi.org/10.22331/q-2025-06-04-1763; Quantum 9, 1763 (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -136,7 +138,7 @@ This section records mathematical statement and formula discrepancies observed i
 
 ## Source-to-Lean Correspondence Summary
 
-| Source item (`arXiv:2404.18847v1`) | Primary Lean declaration(s) |
+| Source item (`arXiv:2404.18847v4`) | Primary Lean declaration(s) |
 |:--- |:--- |
 | Section 2, Definitions 1–2 (MUBs and Cyclic MUB) | `IsUnbiasedBasisPair`, `IsMUB`, `IsCyclicMUB`, `qubitCyclicMUBMat_isCyclicMUB` |
 | Section 2, Construction 1 and Eq. (1) | `seyfarthRightUnitary`, `isCyclicMUB_seyfarthRightUnitary_iff`, `seyfarthRightUnitary_isCyclicMUB_of_le_four` (repaired; see `## Formalization Notes`) |

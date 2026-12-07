@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Projesh Kumar Roy, "Application of
-   Haldane's statistical correlation theory in classical systems", arXiv:2406.14327 (v1),
-   https://arxiv.org/abs/2406.14327v1. Original paper copyright (c) 2025 the author(s), licensed
+   Haldane's statistical correlation theory in classical systems", arXiv:2406.14327 (v3),
+   https://arxiv.org/abs/2406.14327v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -33,7 +33,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Basic
 
 Formalization of Section 3 (`sect:self_corr`, lines 118–178) of Projesh Kumar Roy,
 *Application of Haldane's statistical correlation theory in classical systems*
-(`arXiv:2406.14327v1`, `CFES_part2.tex`).
+(`arXiv:2406.14327v3`, `CFES_part2.tex`).
 
 ## Main declarations
 
@@ -84,7 +84,7 @@ Formalization of Section 3 (`sect:self_corr`, lines 118–178) of Projesh Kumar 
 
 All results correspond 1-to-1 to Section 3 (`sect:self_corr`, lines 118–178, equations
 `eqn:microstates_modified`, `eqn:maxent`, `eqn:CFES_modified`, `eqn:CFES`, `eqn:constraint_new`,
-and `eqn:max_occupancy`) of `CFES_part2.tex` (`arXiv:2406.14327v1`).
+and `eqn:max_occupancy`) of `CFES_part2.tex` (`arXiv:2406.14327v3`).
 
 ## Formalization Notes
 

@@ -50,16 +50,16 @@ $q$-deformed binomial coefficients of words*, `arXiv:2402.05657`).
 ## Source correspondence
 
 - `parikh.tex`, Section 4.1:
-  - Proposition on minors of $\mathcal{P}_z(u)$ (lines 1094–1102):
+  - Proposition 4.1 (lines 1094–1102):
     `isNonnegPoly_matrixMinor_parikhMatrixInt`, `exists_natPoly_matrixMinor_parikhMatrixInt`.
-  - Corollary on inverse entries of $\mathcal{P}_z(u)$ (lines 1106–1108):
+  - Corollary 4.2 (lines 1106–1108):
     `isNonnegPoly_sign_mul_inv_parikhMatrixInt`.
-  - Display `\label{eq:minor2}` and $q$-Cauchy inequality (lines 1110–1127):
+  - Display Eq. (11) and $q$-Cauchy inequality (lines 1110–1127):
     `qCauchyMinorPoly`, `qCauchyMinorPoly_eq_minor`, `isNonnegPoly_qCauchyMinorPoly`,
     `cauchy_qBinomialEval_one`.
-  - Concrete non-unimodality example $u = ababba, z = bba$ (lines 1130–1132):
+  - Example 4.4 ($u = ababba, z = bba$, lines 1130–1132):
     `qCauchyMinorPoly_ababba_bba`, `qCauchyMinorPoly_ababba_bba_coeffs`.
-  - Dual Cauchy Proposition (lines 1135–1150):
+  - Proposition 4.5 (lines 1135–1150):
     `isNonnegPoly_dualCauchy`, `dualCauchy_qBinomialEval_one`.
 
 ## Formalization Notes
@@ -67,7 +67,7 @@ $q$-deformed binomial coefficients of words*, `arXiv:2402.05657`).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2402_05657
 
@@ -80,10 +80,10 @@ section NonnegAndMinors
 /-- Predicate asserting that an integer polynomial has all coefficients $\ge 0$. -/
 def IsNonnegPoly (p : Polynomial ℤ) : Prop := ∀ d : ℕ, 0 ≤ p.coeff d
 
-lemma isNonnegPoly_def (p : Polynomial ℤ) : IsNonnegPoly p ↔ ∀ d : ℕ, 0 ≤ p.coeff d := Iff.rfl
+lemma isNonnegPoly_def (p : Polynomial ℤ) : IsNonnegPoly p ↔ ∀ d : ℕ, 0 ≤ p.coeff d := by rfl
 
 @[simp, grind =] lemma isNonnegPoly_iff (p : Polynomial ℤ) :
-    IsNonnegPoly p ↔ ∀ d : ℕ, 0 ≤ p.coeff d := Iff.rfl
+    IsNonnegPoly p ↔ ∀ d : ℕ, 0 ≤ p.coeff d := by rfl
 
 /-- The zero polynomial has nonnegative coefficients. -/
 lemma isNonnegPoly_zero : IsNonnegPoly 0 := fun _ ↦ by simp
@@ -156,10 +156,10 @@ lemma IsNonnegPoly.eval_nonneg {p : Polynomial ℤ} (hp : IsNonnegPoly p) {x : �
 def IsNonnegLaurent (f : LaurentPolynomial ℤ) : Prop := ∀ d : ℤ, 0 ≤ f.coeff d
 
 lemma isNonnegLaurent_def (f : LaurentPolynomial ℤ) :
-    IsNonnegLaurent f ↔ ∀ d : ℤ, 0 ≤ f.coeff d := Iff.rfl
+    IsNonnegLaurent f ↔ ∀ d : ℤ, 0 ≤ f.coeff d := by rfl
 
 @[simp, grind =] lemma isNonnegLaurent_iff (f : LaurentPolynomial ℤ) :
-    IsNonnegLaurent f ↔ ∀ d : ℤ, 0 ≤ f.coeff d := Iff.rfl
+    IsNonnegLaurent f ↔ ∀ d : ℤ, 0 ≤ f.coeff d := by rfl
 
 /-- The zero Laurent polynomial has nonnegative coefficients. -/
 lemma isNonnegLaurent_zero : IsNonnegLaurent 0 := fun _ ↦ by simp
@@ -235,7 +235,7 @@ def matrixMinor {m n k : ℕ} {R : Type*} [CommRing R] (M : Matrix (Fin m) (Fin 
 
 lemma matrixMinor_def {m n k : ℕ} {R : Type*} [CommRing R] (M : Matrix (Fin m) (Fin n) R)
     (r : Fin k ↪o Fin m) (c : Fin k ↪o Fin n) :
-    matrixMinor M r c = (M.submatrix r c).det := rfl
+    matrixMinor M r c = (M.submatrix r c).det := by rfl
 
 end NonnegAndMinors
 
@@ -471,7 +471,7 @@ lemma qCauchyMinorPoly_def {α : Type*} [DecidableEq α] (u v w x : List α) :
       Polynomial.X ^ (triNat ((v ++ w).length - 1) + triNat ((w ++ x).length - 1)) *
           qBinomialInt u (v ++ w) * qBinomialInt u (w ++ x) -
         Polynomial.X ^ (triNat (w.length - 1) + triNat ((v ++ w ++ x).length - 1)) *
-          qBinomialInt u w * qBinomialInt u (v ++ w ++ x) := rfl
+          qBinomialInt u w * qBinomialInt u (v ++ w ++ x) := by rfl
 
 private lemma list_slice_eq {α : Type*} (a b c : List α) :
     ((a ++ b ++ c).drop a.length).take b.length = b := by
@@ -571,9 +571,8 @@ theorem isNonnegPoly_qCauchyMinorPoly {α : Type*} [DecidableEq α] (u v w x : L
 
 private lemma qBinomialInt_eval_one {α : Type*} [DecidableEq α] (u v : List α) :
     (qBinomialInt u v).eval (1 : ℤ) = ((qBinomialEval (1 : ℕ) u v : ℕ) : ℤ) := by
-  rw [qBinomialInt_def, Polynomial.eval_map]
-  change qBinomialEval (1 : ℤ) u v = ((qBinomialEval (1 : ℕ) u v : ℕ) : ℤ)
-  rw [qBinomialEval_one_cast, qBinomialEval_one]
+  rw [qBinomialInt_def, Polynomial.eval_map, ← qBinomialEval_def, qBinomialEval_one_cast,
+    qBinomialEval_one]
 
 /-- Classical $q = 1$ Cauchy inequality for word binomial coefficients:
 $\binom{u}{w} \binom{u}{vwx} \le \binom{u}{vw} \binom{u}{wx}$. -/

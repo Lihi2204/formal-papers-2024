@@ -8,7 +8,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Umut Şimşekli, Mert Gürbüzbalaban, Sinan
    Yıldırım, Lingjiong Zhu, "Privacy of SGD under Gaussian or Heavy-Tailed Noise: Guarantees
-   without Gradient Clipping", arXiv:2403.02051 (v1), https://arxiv.org/abs/2403.02051. Original
+   without Gradient Clipping", arXiv:2403.02051 (v2), https://arxiv.org/abs/2403.02051. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ import TauCeti.Probability.Distributions.Gaussian.Density
 
 Proves small-$p$ Foster–Lyapunov contraction (Lemma 16), uniform small-set Doeblin minorization,
 and dataset-independent $V_p$-uniform ergodicity (Lemma 8, Lemma 18) for Gaussian and heavy-tailed
-noisy GD and minibatch SGD in `arXiv:2403.02051v1` (re-exporting `GDOneStep`).
+noisy GD and minibatch SGD in `arXiv:2403.02051v2` (re-exporting `GDOneStep`).
 
 ## Formalization notes
 
@@ -160,7 +160,7 @@ theorem gdKernel_lyapunovV_drift_small_p_of_ermGrad_eq_zero {X : Type*} [PseudoM
     (Finset.card_pos.mp (by simp; omega)) hf1 hf2 (by simpa using h0) hα0 hα2 hσ hp0 hp1 hpα hη0
     hη θ
 
-/-- **Lemma 16** of `arXiv:2403.02051v1`: small-$p$ Foster–Lyapunov
+/-- **Lemma 16** of `arXiv:2403.02051v2`: small-$p$ Foster–Lyapunov
 contraction $(P V_p)(\theta) \le (1 - \eta m p / 2) V_p(\theta) + H_p$. -/
 theorem lem_erg_new_p {X : Type*} [PseudoMetricSpace X] {n d : ℕ} (hd : 1 ≤ d) (hn : 1 ≤ n)
     {f : EuclideanSpace ℝ (Fin d) → X → ℝ} {K₁ K₂ B m K η σ α p : ℝ}
@@ -759,7 +759,7 @@ theorem minibatchMixture_ergodic {X : Type*} [PseudoMetricSpace X] {n d b : ℕ}
           (Finset.card_pos.mp (by rw [(Finset.mem_powersetCard.mp hΩ).2]; omega)) hf1 hf2
           (minibatchGrad_eq_zero_of_universalStablePoint hstar X_n Ω) hp0 hη0 hη hθ)
 
-/-- **Lemma 8** of `arXiv:2403.02051v1`: $V_p$-uniform ergodicity of GD. -/
+/-- **Lemma 8** of `arXiv:2403.02051v2`: $V_p$-uniform ergodicity of GD. -/
 theorem lem_erg {X : Type*} [PseudoMetricSpace X] {n d : ℕ} (hd : 1 ≤ d) (hn : 1 ≤ n)
     {f : EuclideanSpace ℝ (Fin d) → X → ℝ} {K₁ K₂ B m K η σ α p : ℝ}
     {θstar : EuclideanSpace ℝ (Fin d)} (hf1 : IsPseudoLipschitzGrad f K₁ K₂)

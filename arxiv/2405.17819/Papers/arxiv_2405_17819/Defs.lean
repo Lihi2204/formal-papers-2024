@@ -53,7 +53,7 @@ the `C₅`-free Berge/SPGT perfection bridge, `C₅` symmetries, and the special
   We prove `not_complP1PlusP3IsoDiamondGraph` and `complP1PlusP3ComplIsoDiamondGraph`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2405_17819
 
@@ -64,7 +64,7 @@ open SimpleGraph Function
 section ForbiddenGraphs
 
 /-- The 5-vertex graph `P₂ + P₃` on `Fin 2 ⊕ Fin 3`. -/
-def p2PlusP3Graph : SimpleGraph (Fin 2 ⊕ Fin 3) :=
+@[expose] def p2PlusP3Graph : SimpleGraph (Fin 2 ⊕ Fin 3) :=
   pathGraph 2 ⊕g pathGraph 3
 
 /-- Definitional expansion of `p2PlusP3Graph`. -/
@@ -104,7 +104,7 @@ lemma p2PlusP3Graph_adj {x y : Fin 2 ⊕ Fin 3} :
 
 /-- Construct an induced embedding `p2PlusP3Graph ↪g G` from an edge `u₁u₂` and an induced path
 `w₁w₂w₃` with no cross-edges between `{u₁, u₂}` and `{w₁, w₂, w₃}`. -/
-def p2PlusP3EmbeddingOfVertices {V : Type*} {G : SimpleGraph V}
+@[expose] def p2PlusP3EmbeddingOfVertices {V : Type*} {G : SimpleGraph V}
     (u₁ u₂ w₁ w₂ w₃ : V)
     (hw₁₃ : w₁ ≠ w₃)
     (hu₁₂ : G.Adj u₁ u₂)
@@ -177,7 +177,7 @@ variable {V : Type*} {G : SimpleGraph V}
 end P2PlusP3Simp
 
 /-- The 5-vertex gem graph `(P₁ + P₄)ᶜ` on `Fin 1 ⊕ Fin 4`. -/
-def gemGraph : SimpleGraph (Fin 1 ⊕ Fin 4) :=
+@[expose] def gemGraph : SimpleGraph (Fin 1 ⊕ Fin 4) :=
   (pathGraph 1 ⊕g pathGraph 4)ᶜ
 
 /-- Definitional expansion of `gemGraph`. -/
@@ -225,7 +225,7 @@ lemma gemGraph_adj {x y : Fin 1 ⊕ Fin 4} :
 induced path `a - b - c - d`.
 Note: in `Fin 1 ⊕ Fin 4`, the complement `(pathGraph 4)ᶜ` has path `2 - 0 - 3 - 1`, so we map
 `.inl 0 ↦ z`, `.inr 2 ↦ a`, `.inr 0 ↦ b`, `.inr 3 ↦ c`, `.inr 1 ↦ d`. -/
-def gemEmbeddingOfVertices {V : Type*} {G : SimpleGraph V}
+@[expose] def gemEmbeddingOfVertices {V : Type*} {G : SimpleGraph V}
     (z a b c d : V)
     (hac : a ≠ c) (had : a ≠ d) (hbd : b ≠ d)
     (hza : G.Adj z a) (hzb : G.Adj z b) (hzc : G.Adj z c) (hzd : G.Adj z d)
@@ -290,7 +290,7 @@ end GemSimp
 
 /-- Construct an induced embedding `diamondGraph ↪g G` from `{v₁, v₂, v₃, x}` with triangle
 `v₁v₂v₃` and `x` adjacent to `v₂, v₃` and nonadjacent to `v₁`. -/
-def diamondEmbeddingOfVertices {V : Type*} {G : SimpleGraph V}
+@[expose] def diamondEmbeddingOfVertices {V : Type*} {G : SimpleGraph V}
     (v₁ v₂ v₃ x : V) (hv₁x : v₁ ≠ x)
     (h12 : G.Adj v₁ v₂) (h23 : G.Adj v₂ v₃) (h13 : G.Adj v₁ v₃)
     (hx2 : G.Adj x v₂) (hx3 : G.Adj x v₃) (hn1x : ¬ G.Adj v₁ x) :
@@ -346,7 +346,7 @@ lemma diamondEmbeddingOfVertices_apply_three {V : Type*} {G : SimpleGraph V}
 /-- The diamond graph is isomorphic to `(P₁ + P₃ᶜ)ᶜ` (correcting the Section 1 prose typo
 `\overline{P_1+P_3}`): `Fin 1 ⊕ Fin 3` under `(pathGraph 1 ⊕g (pathGraph 3)ᶜ)ᶜ` is isomorphic
 to `SimpleGraph.diamondGraph`. -/
-def complP1PlusP3ComplIsoDiamondGraph :
+@[expose] def complP1PlusP3ComplIsoDiamondGraph :
     (pathGraph 1 ⊕g (pathGraph 3)ᶜ)ᶜ ≃g diamondGraph where
   toFun
     | .inl 0 => 1
@@ -387,7 +387,7 @@ theorem not_complP1PlusP3IsoDiamondGraph :
 
 /-- A simple graph `G` is **$(P_2+P_3, \mathrm{gem})$-free** if it contains neither `p2PlusP3Graph`
 nor `gemGraph` as an induced subgraph. -/
-def IsP2P3GemFree {V : Type*} (G : SimpleGraph V) : Prop :=
+@[expose] def IsP2P3GemFree {V : Type*} (G : SimpleGraph V) : Prop :=
   G.IsInducedSubgraphFree p2PlusP3Graph ∧ G.IsInducedSubgraphFree gemGraph
 
 lemma isP2P3GemFree_def {V : Type*} (G : SimpleGraph V) :

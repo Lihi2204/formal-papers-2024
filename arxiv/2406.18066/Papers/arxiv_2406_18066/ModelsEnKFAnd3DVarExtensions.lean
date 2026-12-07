@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eviatar Bach, Ricardo Baptista, Enoch Luk,
-   Andrew Stuart, "Learning Optimal Filters Using Variational Inference", arXiv:2406.18066 (v1),
+   Andrew Stuart, "Learning Optimal Filters Using Variational Inference", arXiv:2406.18066 (v3),
    https://arxiv.org/abs/2406.18066. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Analysis.ODE.ExistUnique
 # Extensions: Circle KS, Lorenz '96 ODE Flow, Random Linear Models, Localization, and Witnesses
 
 This module extends the formalization of Eviatar Bach, Ricardo Baptista, Enoch Luk, and Andrew
-Stuart, *"Learning Optimal Filters Using Variational Inference"* (`arXiv:2406.18066v1`), under
+Stuart, *"Learning Optimal Filters Using Variational Inference"* (`arXiv:2406.18066v3`), under
 standard Lean axioms:
 
 1. Kuramoto–Sivashinsky operator on `AddCircle L`, periodic mean and $L^2$ energy

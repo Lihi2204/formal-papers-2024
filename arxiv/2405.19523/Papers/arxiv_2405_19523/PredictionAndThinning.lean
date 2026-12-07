@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julia Jansson, Ottmar Cronie, "Comparison
    of Point Process Learning and its special case Takacs-Fiksel estimation", arXiv:2405.19523
-   (v1), https://arxiv.org/abs/2405.19523. Original paper copyright (c) 2024 the author(s),
+   (v3), https://arxiv.org/abs/2405.19523. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -17,7 +17,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 /-!
 # Point Process Distributional Properties, Thinning, Cross-Validation, and Losses
 
-This module proves the Section 2 structural results of Jansson and Cronie (`arXiv:2405.19523v1`),
+This module proves the Section 2 structural results of Jansson and Cronie (`arXiv:2405.19523v3`),
 including a concrete Poisson point process witness for `IsPapangelouGNZ`, thinning
 superposition and intensity identities, cross-validation split characterizations, the bias–variance
 MSE decomposition, innovation and Stoyan–Grabarnik identities, and the PPL loss inequalities.
@@ -48,7 +48,7 @@ MSE decomposition, innovation and Stoyan–Grabarnik identities, and the PPL los
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2405.19523v1`), Section 2
+- `main.tex` (`arXiv:2405.19523v3`), Section 2
   (`\label{sec:dist_char}`, `\label{s:Marking}`, `\label{s:CV}`, `\label{sec:PredErr}`,
   `\label{s:auto_innov_TF}`, `\label{e:L1_2}`, `\label{e:L3}`).
 

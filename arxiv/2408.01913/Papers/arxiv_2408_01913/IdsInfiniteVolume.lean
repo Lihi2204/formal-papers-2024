@@ -10,7 +10,7 @@ public import Papers.arxiv_2408_01913.IdsTraceAsymptotics
 This module defines the infinite-volume integrated density of states `integratedDensityOfStates`
 (`\mathscr{N}(E)`, `\eqref{ids}`) and proves its existence, phase independence, and global
 `(1/2 - μ)`-Hölder continuity (`HolderWith`) from the uniform finite-volume oscillation estimate
-via the Weyl–Weierstrass sandwich bridge (`arXiv:2408.01913v1`).
+via the Weyl–Weierstrass sandwich bridge (`arXiv:2408.01913v2`).
 
 ## Main declarations
 
@@ -25,7 +25,7 @@ via the Weyl–Weierstrass sandwich bridge (`arXiv:2408.01913v1`).
 
 ## Source correspondence
 
-Corresponds to `ShiWen-manuscript.tex` (`arXiv:2408.01913v1`), Section 1.1.2 (`\eqref{ids}`,
+Corresponds to `ShiWen-manuscript.tex` (`arXiv:2408.01913v2`), Section 1.1.2 (`\eqref{ids}`,
 Theorem `\ref{tids}`, lines 304–327) and Section 7.
 -/
 

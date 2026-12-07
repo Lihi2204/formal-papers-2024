@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hoang Phuc Hau Luu, Hanlin Yu, Bernardo
    Williams, Petrus Mikkola, Marcelo Hartmann, Kai Puolamäki, Arto Klami,
-   "Non-geodesically-convex optimization in the Wasserstein space", arXiv:2406.00502v1,
+   "Non-geodesically-convex optimization in the Wasserstein space", arXiv:2406.00502v3,
    https://arxiv.org/abs/2406.00502. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.MeasureTheory.OptimalTransport.Wasserstein.Pushforward
 
 This module constructs a 1D counterexample on $\mathcal{P}_2(\mathbb{R})$ demonstrating that
 the unshifted sublevel condition $\mathcal{F}(\mu_0) < r_0$ (printed in `\label{thm:objKL}` of
-`arXiv:2406.00502v1`) does not imply convergence when $\mathcal{F}^* < 0$: the shifted
+`arXiv:2406.00502v3`) does not imply convergence when $\mathcal{F}^* < 0$: the shifted
 sub-optimality gap condition $\mathcal{F}(\mu_0) - \mathcal{F}^* < r_0$ is sharp and necessary.
 
 ## Main declarations
@@ -30,7 +30,7 @@ sub-optimality gap condition $\mathcal{F}(\mu_0) - \mathcal{F}^* < r_0$ is sharp
 
 ## Source correspondence
 
-* `arXiv:2406.00502v1` (`plain.tex`, Section 4.3): `\label{assump:lojaciewicz}`,
+* `arXiv:2406.00502v3` (`plain.tex`, Section 4.3): `\label{assump:lojaciewicz}`,
   `\label{thm:objKL}`.
 
 ## Formalization notes

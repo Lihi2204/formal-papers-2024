@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Youngsik Hwang, Dong-Young Lim, "Dual Cone
-   Gradient Descent for Training Physics-Informed Neural Networks", arXiv:2409.18426 (v1),
+   Gradient Descent for Training Physics-Informed Neural Networks", arXiv:2409.18426 (v2),
    https://arxiv.org/abs/2409.18426. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -57,7 +57,7 @@ directions for Physics-Informed Neural Networks (PINNs) over complete real inner
 
 ## Source correspondence
 
-Anchored to `main_neurips.tex` (arXiv:2409.18426v1):
+Anchored to `main_neurips.tex` (arXiv:2409.18426v2):
 
 - Section 2: `pinnMeanSqLoss`, `pinnTotalLoss`,
   `gradient_pinnTotalLoss_unit`.

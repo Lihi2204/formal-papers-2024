@@ -67,7 +67,7 @@ Anchored to `03_03_other_methods.tex` (Section 3.3),
 `arXiv:2401.02012v1`.
 -/
 
-@[expose] public section
+public section
 
 open Optimization
 open scoped InnerProductSpace
@@ -83,7 +83,7 @@ variable {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
 
 /-- Euclidean closed-ball projection onto `{z : X | ‖z‖ ≤ r}`: returns `x` if `‖x‖ ≤ r` and
 radially scales `(r / ‖x‖) • x` onto the sphere of radius `r` otherwise. -/
-noncomputable def closedBallProj (r : ℝ) (x : X) : X :=
+@[expose] noncomputable def closedBallProj (r : ℝ) (x : X) : X :=
   if ‖x‖ ≤ r then x else (r / ‖x‖) • x
 
 /-- Definitional unfolding of `Optimization.closedBallProj`. -/
@@ -210,7 +210,7 @@ variable {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
 
 /-- Single inner Projected Gradient Descent (PGD) ascent step on the adversarial perturbation:
 `P(δ + α • gradLoss δ)` (`03_03_other_methods.tex`, line 12). -/
-noncomputable def pgdAdvStep (gradLoss : X → X) (r α : ℝ) (δ : X) : X :=
+@[expose] noncomputable def pgdAdvStep (gradLoss : X → X) (r α : ℝ) (δ : X) : X :=
   closedBallProj r (δ + α • gradLoss δ)
 
 /-- Definitional unfolding of `Optimization.pgdAdvStep`. -/
@@ -218,7 +218,7 @@ theorem pgdAdvStep_def (gradLoss : X → X) (r α : ℝ) (δ : X) :
     pgdAdvStep gradLoss r α δ = closedBallProj r (δ + α • gradLoss δ) := rfl
 
 /-- Multi-step PGD iteration sequence `δ^{(k)}` starting at `δ₀` with step-size schedule `α`. -/
-noncomputable def pgdAdvIter (gradLoss : X → X) (r : ℝ) (α : ℕ → ℝ) (δ₀ : X) : ℕ → X
+@[expose] noncomputable def pgdAdvIter (gradLoss : X → X) (r : ℝ) (α : ℕ → ℝ) (δ₀ : X) : ℕ → X
   | 0 => δ₀
   | k + 1 => pgdAdvStep gradLoss r (α k) (pgdAdvIter gradLoss r α δ₀ k)
 
@@ -331,7 +331,7 @@ theorem pgdAdvStep_eq_self_iff_projectedGradient_eq_zero [CompleteSpace X] {g : 
 /-- Sphere rescaling operator used in the Random Perturbation control (`03_03_other_methods.tex`,
 lines 4–7): maps a nonzero vector `u` to `(r / ‖u‖) • u` on the sphere of radius `r`, and `0`
 to `0`. -/
-noncomputable def rescaleToSphere (r : ℝ) (u : X) : X :=
+@[expose] noncomputable def rescaleToSphere (r : ℝ) (u : X) : X :=
   @ite X (u = 0) (Classical.propDecidable _) 0 ((r / ‖u‖) • u)
 
 /-- Definitional unfolding of `Optimization.rescaleToSphere`. -/
@@ -358,43 +358,44 @@ section EfficiencyBenchmarks
 
 /-- Perturbation radii `0.10, 0.12, 0.14, 0.16, 0.18, 0.20` tested in Table 1
 (`04_04_efficiency.tex`). -/
-def tableOneRadii : Fin 6 → ℝ := ![0.10, 0.12, 0.14, 0.16, 0.18, 0.20]
+@[expose] def tableOneRadii : Fin 6 → ℝ := ![0.10, 0.12, 0.14, 0.16, 0.18, 0.20]
 
 /-- Recorded average PGD epoch times (seconds) on the Synthetic dataset (`04_04_efficiency.tex`,
 Table 1). -/
-def syntheticPGDTimes : Fin 6 → ℝ := ![2.680, 3.597, 4.228, 4.486, 5.061, 5.080]
+@[expose] def syntheticPGDTimes : Fin 6 → ℝ := ![2.680, 3.597, 4.228, 4.486, 5.061, 5.080]
 
 /-- Recorded average TRS epoch times (seconds) on the Synthetic dataset (`04_04_efficiency.tex`,
 Table 1). -/
-def syntheticTRSTimes : Fin 6 → ℝ := ![1.945, 1.875, 1.806, 1.891, 1.742, 1.752]
+@[expose] def syntheticTRSTimes : Fin 6 → ℝ := ![1.945, 1.875, 1.806, 1.891, 1.742, 1.752]
 
 /-- Recorded average Random Perturbation epoch times (seconds) on the Synthetic dataset
 (`04_04_efficiency.tex`, Table 1). -/
-def syntheticRNDTimes : Fin 6 → ℝ := ![0.0387, 0.0366, 0.0387, 0.0389, 0.0387, 0.0375]
+@[expose] def syntheticRNDTimes : Fin 6 → ℝ := ![0.0387, 0.0366, 0.0387, 0.0389, 0.0387, 0.0375]
 
 /-- Recorded average PGD epoch times (seconds) on the Adult dataset (`04_04_efficiency.tex`,
 Table 1). -/
+@[expose]
 def adultPGDTimes : Fin 6 → ℝ := ![512.970, 593.173, 697.399, 1146.856, 1689.761, 1854.932]
 
 /-- Recorded average TRS epoch times (seconds) on the Adult dataset (`04_04_efficiency.tex`,
 Table 1). -/
-def adultTRSTimes : Fin 6 → ℝ := ![60.372, 61.557, 57.723, 58.707, 57.492, 59.061]
+@[expose] def adultTRSTimes : Fin 6 → ℝ := ![60.372, 61.557, 57.723, 58.707, 57.492, 59.061]
 
 /-- Recorded average Random Perturbation epoch times (seconds) on the Adult dataset
 (`04_04_efficiency.tex`, Table 1). -/
-def adultRNDTimes : Fin 6 → ℝ := ![0.0947, 0.101, 0.0972, 0.0919, 0.0974, 0.0939]
+@[expose] def adultRNDTimes : Fin 6 → ℝ := ![0.0947, 0.101, 0.0972, 0.0919, 0.0974, 0.0939]
 
 /-- Recorded average PGD epoch times (seconds) on the LSAT dataset (`04_04_efficiency.tex`,
 Table 1). -/
-def lsatPGDTimes : Fin 6 → ℝ := ![1.129, 1.559, 2.844, 3.575, 3.347, 2.752]
+@[expose] def lsatPGDTimes : Fin 6 → ℝ := ![1.129, 1.559, 2.844, 3.575, 3.347, 2.752]
 
 /-- Recorded average TRS epoch times (seconds) on the LSAT dataset (`04_04_efficiency.tex`,
 Table 1). -/
-def lsatTRSTimes : Fin 6 → ℝ := ![0.396, 0.396, 0.421, 0.371, 0.414, 0.385]
+@[expose] def lsatTRSTimes : Fin 6 → ℝ := ![0.396, 0.396, 0.421, 0.371, 0.414, 0.385]
 
 /-- Recorded average Random Perturbation epoch times (seconds) on the LSAT dataset
 (`04_04_efficiency.tex`, Table 1). -/
-def lsatRNDTimes : Fin 6 → ℝ := ![0.0107, 0.0123, 0.0154, 0.0122, 0.0162, 0.0104]
+@[expose] def lsatRNDTimes : Fin 6 → ℝ := ![0.0107, 0.0123, 0.0154, 0.0122, 0.0162, 0.0104]
 
 /-- Synthetic dataset epoch speedup bounds (`04_04_efficiency.tex`, line 40): across all 6 radii,
 `PGD / TRS` lies strictly between `1.37` and `2.91` (reported as `1.4` to `2.9` times faster). -/
@@ -466,47 +467,47 @@ section Synthetic2DFairness
 
 /-- Linear threshold classifier on `EuclideanSpace ℝ (Fin 2)` with normal vector `w` and
 threshold `τ`, predicting `true` iff `τ ≤ ⟪w, x⟫_ℝ`. -/
-noncomputable def linThresholdPred (w : EuclideanSpace ℝ (Fin 2)) (τ : ℝ)
+@[expose] noncomputable def linThresholdPred (w : EuclideanSpace ℝ (Fin 2)) (τ : ℝ)
     (x : EuclideanSpace ℝ (Fin 2)) : Bool :=
   decide (τ ≤ ⟪w, x⟫_ℝ)
 
 /-- Empirical conditional probability `P(event = true | cond = true)` over a finite sample of
 size `N`. -/
-noncomputable def empCondRate {N : ℕ} (event cond : Fin N → Bool) : ℝ :=
+@[expose] noncomputable def empCondRate {N : ℕ} (event cond : Fin N → Bool) : ℝ :=
   ((Finset.univ.filter fun i ↦ (event i && cond i) = true).card : ℝ) /
     ((Finset.univ.filter fun i ↦ cond i = true).card : ℝ)
 
 /-- Empirical Independence gap `|P(Ŷ = 1 | s = A) - P(Ŷ = 1 | s = B)|` (`02_03_fairness.tex`,
 eq. (2.6)), where `s i = false` denotes group `A` and `s i = true` denotes group `B`. -/
-noncomputable def empIndependenceGap {N : ℕ} (x : Fin N → EuclideanSpace ℝ (Fin 2))
+@[expose] noncomputable def empIndependenceGap {N : ℕ} (x : Fin N → EuclideanSpace ℝ (Fin 2))
     (s : Fin N → Bool) (w : EuclideanSpace ℝ (Fin 2)) (τ : ℝ) : ℝ :=
   |empCondRate (fun i ↦ linThresholdPred w τ (x i)) (fun i ↦ !s i) -
     empCondRate (fun i ↦ linThresholdPred w τ (x i)) s|
 
 /-- Empirical Separation gap `|P(Ŷ = 1 | Y = yVal, s = A) - P(Ŷ = 1 | Y = yVal, s = B)|`
 (`02_03_fairness.tex`, eq. (2.7)). -/
-noncomputable def empSeparationGap {N : ℕ} (x : Fin N → EuclideanSpace ℝ (Fin 2))
+@[expose] noncomputable def empSeparationGap {N : ℕ} (x : Fin N → EuclideanSpace ℝ (Fin 2))
     (s y : Fin N → Bool) (w : EuclideanSpace ℝ (Fin 2)) (τ : ℝ) (yVal : Bool) : ℝ :=
   |empCondRate (fun i ↦ linThresholdPred w τ (x i)) (fun i ↦ (y i == yVal) && !s i) -
     empCondRate (fun i ↦ linThresholdPred w τ (x i)) (fun i ↦ (y i == yVal) && s i)|
 
 /-- Empirical Sufficiency gap `|P(Y = 1 | Ŷ = yHat, s = A) - P(Y = 1 | Ŷ = yHat, s = B)|`
 (`02_03_fairness.tex`, eq. (2.8)). -/
-noncomputable def empSufficiencyGap {N : ℕ} (x : Fin N → EuclideanSpace ℝ (Fin 2))
+@[expose] noncomputable def empSufficiencyGap {N : ℕ} (x : Fin N → EuclideanSpace ℝ (Fin 2))
     (s y : Fin N → Bool) (w : EuclideanSpace ℝ (Fin 2)) (τ : ℝ) (yHat : Bool) : ℝ :=
   |empCondRate y (fun i ↦ (linThresholdPred w τ (x i) == yHat) && !s i) -
     empCondRate y (fun i ↦ (linThresholdPred w τ (x i) == yHat) && s i)|
 
 /-- Sensitive group membership for the 8-point synthetic 2D cohort (`false` = `A`, `true` = `B`). -/
-def synthGroup : Fin 8 → Bool := ![false, false, false, false, true, true, true, true]
+@[expose] def synthGroup : Fin 8 → Bool := ![false, false, false, false, true, true, true, true]
 
 /-- True binary qualification labels for the 8-point synthetic 2D cohort (`true` = `1`,
 `false` = `0`). -/
-def synthLabel : Fin 8 → Bool := ![true, true, false, false, true, true, false, false]
+@[expose] def synthLabel : Fin 8 → Bool := ![true, true, false, false, true, true, false, false]
 
 /-- Pre-shift 2D feature points in `EuclideanSpace ℝ (Fin 2)`, cleanly separated by the fair
 hyperplane `x₁ + x₂ = 1` (`04_01_synthetic_redone.tex`, Figure 1(a)). -/
-def synthPrePoints : Fin 8 → EuclideanSpace ℝ (Fin 2) :=
+@[expose] def synthPrePoints : Fin 8 → EuclideanSpace ℝ (Fin 2) :=
   ![ WithLp.toLp 2 ![0.80, 0.80],
      WithLp.toLp 2 ![0.55, 0.55],
      WithLp.toLp 2 ![0.40, 0.40],
@@ -519,7 +520,7 @@ def synthPrePoints : Fin 8 → EuclideanSpace ℝ (Fin 2) :=
 /-- Post-shift 2D feature points in `EuclideanSpace ℝ (Fin 2)`, obtained by shifting group `A`
 scores down by `(-0.15, -0.15)` and group `B` scores up by `(+0.10, +0.10)`
 (`04_01_synthetic_redone.tex`, lines 1 & 85). -/
-def synthPostPoints : Fin 8 → EuclideanSpace ℝ (Fin 2) := fun i ↦
+@[expose] def synthPostPoints : Fin 8 → EuclideanSpace ℝ (Fin 2) := fun i ↦
   synthPrePoints i +
     if synthGroup i then WithLp.toLp 2 ![0.10, 0.10] else WithLp.toLp 2 ![-0.15, -0.15]
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jannis Kurtz, "Bounding the Optimal Number
-   of Policies for Robust K-Adaptability", arXiv:2409.12630, https://arxiv.org/abs/2409.12630v2.
+   of Policies for Robust K-Adaptability", arXiv:2409.12630, https://arxiv.org/abs/2409.12630v3.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 
 Formalizes the `README.md#formalization-notes` counter-complexity result for `main.tex:840` of
 Jannis Kurtz, *"Bounding the Optimal Number of Policies for Robust K-Adaptability"*,
-`arXiv:2409.12630v2`: when the second-stage feasible set
+`arXiv:2409.12630v3`: when the second-stage feasible set
 `Y = {y ∈ {0, 1}^d | A y ≤ b}` is specified implicitly by a 0--1 integer linear program rather than
 an explicit finite table, deciding `k`-equivalence (`twoStageImplicitVal = kAdaptImplicitVal`) is
 $\mathrm{coNP}$-hard via a polynomial-time many-one reduction from `zeroOneILPLanguageᶜ`.
@@ -48,14 +48,14 @@ $\mathrm{coNP}$-hard via a polynomial-time many-one reduction from `zeroOneILPLa
 
 ## Source correspondence
 
-- Section 5.1 (`\label{thm:np-completeness}`, `main.tex:816-845`) and
+- Section 5.1 (Theorem 29, `main.tex:816-845`) and
   `README.md#formalization-notes`.
 
 ## Formalization Notes
 
-- `main.tex:840` (`thm:np-completeness`): implicit 0--1 ILP representation makes `k`-equivalence
+- `main.tex:840` (Theorem 29): implicit 0--1 ILP representation makes `k`-equivalence
   $\mathrm{coNP}$-hard (`forall_compl_inNP_reducible_kEquivImplicit`); `InNP` requires explicit
-  finite `X, Y, U` tables (`Papers.arxiv-2409.12630.FiniteUncertainty`).
+  finite `X, Y, U` tables (`Papers.arxiv_2409_12630.FiniteUncertainty`).
 -/
 
 public section
@@ -184,6 +184,7 @@ lemma implicitCell_def (inst : ImplicitILPKROInstance)
     (y : Fin inst.ilp.d → ℤ) (iξ : Fin inst.numScenarios) :
     implicitCell inst y iξ =
       ((-∑ j : Fin inst.ilp.d, (y j : ℝ) * (inst.scenarios iξ j : ℝ)) : EReal) := by
+  let _ := inst.ilp
   simp only [implicitCell]
 
 /-- Two-stage value `sup_{iξ} inf_{y ∈ Y} -⟪y, ξ_{iξ}⟫` for `ImplicitILPKROInstance`. -/
@@ -198,8 +199,9 @@ noncomputable def kAdaptImplicitVal (inst : ImplicitILPKROInstance) (k : ℕ) : 
 
 /-- Two-stage value never exceeds `k`-adaptability value on `ImplicitILPKROInstance`. -/
 theorem twoStageImplicitVal_le_kAdaptImplicitVal (inst : ImplicitILPKROInstance) (k : ℕ) :
-    twoStageImplicitVal inst ≤ kAdaptImplicitVal inst k :=
-  le_iInf fun ys ↦ le_iInf fun hys ↦ iSup_mono fun _ ↦
+    twoStageImplicitVal inst ≤ kAdaptImplicitVal inst k := by
+  let _ := inst.ilp
+  exact le_iInf fun ys ↦ le_iInf fun hys ↦ iSup_mono fun _ ↦
     le_iInf fun i ↦ (iInf_le _ (ys i)).trans (iInf_le _ (hys i))
 
 /-- Decision language for `k`-equivalence on implicit 0--1 ILP instances. -/
@@ -273,10 +275,12 @@ def scenarioEntries (inst : ImplicitILPKROInstance) : List ℤ :=
 lemma scenarioEntries_def (inst : ImplicitILPKROInstance) :
     inst.scenarioEntries = (List.finRange inst.numScenarios).flatMap fun iξ ↦
       (List.finRange inst.ilp.d).map fun j ↦ inst.scenarios iξ j := by
+  let _ := inst.numScenarios
   simp only [scenarioEntries]
 
 @[simp] lemma length_scenarioEntries (inst : ImplicitILPKROInstance) :
     inst.scenarioEntries.length = inst.numScenarios * inst.ilp.d := by
+  let _ := inst.numScenarios
   simp [scenarioEntries_def, List.length_flatMap, List.map_const']
 
 /-- Sign bits of `inst.scenarioEntries`. -/
@@ -285,20 +289,24 @@ def scenarioSigns (inst : ImplicitILPKROInstance) : List Bool :=
 
 lemma scenarioSigns_def (inst : ImplicitILPKROInstance) :
     inst.scenarioSigns = inst.scenarioEntries.map fun z ↦ decide (z < 0) := by
+  let _ := inst.numScenarios
   simp only [scenarioSigns]
 
 @[simp] lemma length_scenarioSigns (inst : ImplicitILPKROInstance) :
-    inst.scenarioSigns.length = inst.numScenarios * inst.ilp.d := by simp [scenarioSigns_def]
+    inst.scenarioSigns.length = inst.numScenarios * inst.ilp.d := by
+  let _ := inst.numScenarios; simp [scenarioSigns_def]
 
 /-- Natural-number magnitudes of `inst.scenarioEntries`. -/
 def scenarioMags (inst : ImplicitILPKROInstance) : List ℕ := inst.scenarioEntries.map Int.natAbs
 
 lemma scenarioMags_def (inst : ImplicitILPKROInstance) :
     inst.scenarioMags = inst.scenarioEntries.map Int.natAbs := by
+  let _ := inst.numScenarios
   simp only [scenarioMags]
 
 @[simp] lemma length_scenarioMags (inst : ImplicitILPKROInstance) :
-    inst.scenarioMags.length = inst.numScenarios * inst.ilp.d := by simp [scenarioMags_def]
+    inst.scenarioMags.length = inst.numScenarios * inst.ilp.d := by
+  let _ := inst.numScenarios; simp [scenarioMags_def]
 
 end ImplicitILPKROInstance
 
@@ -317,6 +325,7 @@ lemma encodeImplicitILPKRO_def (inst : ImplicitILPKROInstance) :
         (encodeProdList (id : List Bool → List Bool) (id : List Bool → List Bool))
         ((inst.ilp, inst.numScenarios),
           (inst.scenarioSigns, inst.scenarioMags.flatMap encodeUnaryNat)) := by
+  let _ := inst.ilp
   simp only [encodeImplicitILPKRO]
 
 /-- `encodeImplicitILPKRO` is injective on `ImplicitILPKROInstance`. -/

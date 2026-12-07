@@ -36,10 +36,10 @@ theorem, and the identification of identity-preconditioned FCG with standard Con
 ## Source correspondence
 
 - `main_parts/preconditioner.tex`:
-  - `\label{alg:algorithm_1}`: `fcgAlgorithm1`, `fcgAlgorithm1_eq`, `fcgAlgorithm1_eq_twenty`,
+  - Algorithm 1 (`alg:algorithm_1`): `fcgAlgorithm1`, `fcgAlgorithm1_eq`, `fcgAlgorithm1_eq_twenty`,
     `alg1Window_nesting`, `alg1Window_le_mMax`, `alg1Window_le_twenty`, `alg1Window_eq_self`,
     `alg1_orthogonality`, `alg1_energyNorm_antitone`.
-  - `\label{thm:theorem_1}`, `\label{eq:theorem}`: `theorem1_repaired_step`,
+  - Theorem 2.1 (`thm:theorem_1`), Eq. (4) (`eq:theorem`): `theorem1_repaired_step`,
     `theorem1_repaired_ratio`, `theorem1_repaired_ratio_of_div`, `theorem1_repaired_precondSymm`,
     `theorem1_repaired_sharp`, `fcg_multi_step_contraction`, `alg1_notay_step`,
     `alg1_notay_convergence`, `theorem1_exact_precond_step`.
@@ -56,7 +56,7 @@ theorem, and the identification of identity-preconditioned FCG with standard Con
   contraction inequality can fail (for example on a 3-by-3 diagonal SPD system with `m_2 = 2`,
   `m_1 = 0`). The repaired theorems here state the explicit hypotheses `m 0 = 0` and
   `∀ k, m (k + 1) ≤ m k + 1`, and prove that the cyclic window `min i (max 1 (i % (mMax + 1)))`
-  from `\label{alg:algorithm_1}` satisfies both conditions unconditionally.
+  from Algorithm 1 (`alg:algorithm_1`) satisfies both conditions unconditionally.
 -/
 
 public section

@@ -1,14 +1,16 @@
-# Unidirectional Pulses: Relatively Undistorted Quasi-Spherical Waves, Fourier–Bessel Integrals, and Plane-Wave Decompositions (`arXiv:2403.09694v1`)
+# Unidirectional Pulses: Relatively Undistorted Quasi-Spherical Waves, Fourier–Bessel Integrals, and Plane-Wave Decompositions (`arXiv:2403.09694v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-The following formalization notes and statement discrepancies pertain to the compiled LaTeX source `main.tex` of Alexandr B. Plachenov and Aleksei P. Kiselev, *Unidirectional pulses: relatively undistorted quasi-spherical waves, Fourier-Bessel integrals, and plane-waves decompositions* (`arXiv:2403.09694v1`). Each entry is accompanied by a machine-checked Lean 4 counterexample on genuine objects satisfying the source's standing assumptions, together with the corresponding sharp statement proved under standard Lean axioms.
+The following formalization notes and statement discrepancies pertain to the compiled LaTeX source `main.tex` of Alexandr B. Plachenov and Aleksei P. Kiselev, *Unidirectional pulses: relatively undistorted quasi-spherical waves, Fourier-Bessel integrals, and plane-waves decompositions* (`arXiv:2403.09694v3`). Each entry is accompanied by a machine-checked Lean 4 counterexample on genuine objects satisfying the source's standing assumptions, together with the corresponding sharp statement proved under standard Lean axioms.
 
 ---
 
 ### 1. Section 1, Lines 134–135: Sign Discrepancy in Identifying `\eqref{IS}` with `\eqref{RNDW}`
 
-- **Source location (`arXiv:2403.09694v1`)**: `main.tex`, Section 1, lines 134–135.
+- **Source location (`arXiv:2403.09694v3`)**: `main.tex`, Section 1, lines 134–135.
 - **Note**:
   Section 1 writes that the partial-fraction splash pulse `\eqref{IS}` ($u_{\mathrm{IS}} = \frac{1}{S(S - z_*)}$, line 81) is a special case of the quasi-spherical wave `\eqref{RNDW}` ($u = \frac{f(\theta)}{S}$, line 107) when $f(\theta) = -\frac{1}{\theta + i(b - \zeta)}$. Because $\theta = S - z - ib$ (`\eqref{thetaqsph}`, line 111) and $z_* = z + i\zeta$ (`\eqref{**}`, line 88), we have $\theta + i(b - \zeta) = S - z_*$, so substituting $f(\theta) = -\frac{1}{\theta + i(b - \zeta)}$ directly into `\eqref{RNDW}` yields
   $$\frac{f(\theta)}{S} = -\frac{1}{S(S - z_*)} = -u_{\mathrm{IS}}$$
@@ -23,7 +25,7 @@ The following formalization notes and statement discrepancies pertain to the com
 
 ### 2. Section 3.2, Equation `\eqref{Fourier3D}`: Axial Imaginary Shift $z + i\zeta$ vs. $z + ib$
 
-- **Source location (`arXiv:2403.09694v1`)**: `main.tex`, Section 3.2, equation `\eqref{Fourier3D}`, lines 315–319.
+- **Source location (`arXiv:2403.09694v3`)**: `main.tex`, Section 3.2, equation `\eqref{Fourier3D}`, lines 315–319.
 - **Note**:
   In Section 3.2, the spherical monochromatic integral `\eqref{uk}` (line 294) and the iterated Cartesian Fourier integral `\eqref{Fourier}` (line 307) both contain the axial phase factor $k_z (z + ib)$ with $b = c\tau > 0$:
   $$u = -\frac{i}{2\pi} \int_0^\infty \hat{f}(k_z)\, dk_z \int_{-\infty}^\infty dk_x \int_{-\infty}^\infty dk_y\, \frac{e^{i[k(ct + ib) - k_z(z + ib) - k_x x - k_y y]}}{k}.$$
@@ -40,7 +42,7 @@ The following formalization notes and statement discrepancies pertain to the com
 - **Title**: *Unidirectional pulses: relatively undistorted quasi-spherical waves, Fourier-Bessel integrals, and plane-waves decompositions*
 - **Author(s)**: Alexandr B. Plachenov, Aleksei. P. Kiselev
 - **Copyright**: Copyright © 2024 Alexandr B. Plachenov, Aleksei. P. Kiselev (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2403.09694 (`arXiv:2403.09694v1`); arXiv math.GM (2024)
+- **Source**: https://arxiv.org/abs/2403.09694 (`arXiv:2403.09694v3`); arXiv math.GM (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -48,7 +50,7 @@ The following formalization notes and statement discrepancies pertain to the com
 ## Overview & Scope
 
 - **Root umbrella**: `Papers/arxiv_2403_09694.lean` (`Papers.arxiv_2403_09694`)
-- **Axiom scope**: Complete, `sorry`-free formalization of Sections 1–4 of `arXiv:2403.09694v1` (`main.tex`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) over `Mathlib` and `PaperLib` (`PaperLib.Analysis.SpecialFunctions.Bessel`), with zero extra axioms and zero `sorry`s.
+- **Axiom scope**: Complete, `sorry`-free formalization of Sections 1–4 of `arXiv:2403.09694v3` (`main.tex`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) over `Mathlib` and `PaperLib` (`PaperLib.Analysis.SpecialFunctions.Bessel`), with zero extra axioms and zero `sorry`s.
 
 ## Mathematical Highlights
 
@@ -69,7 +71,7 @@ The following formalization notes and statement discrepancies pertain to the com
 
 ## Source-to-Lean Correspondence
 
-| Paper Item (`main.tex`, `arXiv:2403.09694v1`) | Lean Module | Key Declarations |
+| Paper Item (`main.tex`, `arXiv:2403.09694v3`) | Lean Module | Key Declarations |
 |:--- |:--- |:--- |
 | Sec. 1, `\eqref{we}` (lines 56–58) | `QuasiSphericalWave.lean` | `waveOperator` |
 | Sec. 1, `\eqref{IS}`–`\eqref{**}` (lines 80–95) | `QuasiSphericalWave.lean` | `quasiSphericalS`, `im_quasiSphericalS_ge`, `splashPulsePartialFraction`, `splashPulsePartialFraction_denom_ne_zero`, `splashPulsePartialFraction_eq_quasiSphericalWave` |

@@ -1,5 +1,7 @@
 # An End Degree for Digraphs (`arXiv:2412.01514v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Matthias Hamann and Karl Heuer, *"An end degree for digraphs"*
 (`arXiv:2412.01514v2`, `End-degree_arx_v2.tex`), covering every compiled definition, lemma,
 proposition, theorem, example, and open problem statement in the paper under standard Lean axioms.

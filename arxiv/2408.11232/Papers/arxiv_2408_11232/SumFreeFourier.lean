@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian Reiher and Sofia Zotova,
-   "Large sum-free sets in finite vector spaces I", arXiv:2408.11232 (v1),
+   "Large sum-free sets in finite vector spaces I", arXiv:2408.11232 (v2),
    https://arxiv.org/abs/2408.11232. Original paper copyright (c) 2024 Christian Reiher and
    Sofia Zotova, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -20,7 +20,7 @@ import Mathlib.Analysis.Fourier.FiniteAbelian.PontryaginDuality
 # Fourier Analysis of Large Sum-Free Subsets in Finite Vector Spaces
 
 This module formalizes Section 5 (`Fourier analysis`) of Reiher and Zotova,
-*Large sum-free sets in finite vector spaces I* (`arXiv:2408.11232v1`).
+*Large sum-free sets in finite vector spaces I* (`arXiv:2408.11232v2`).
 
 Given a finite additive abelian group $G$ and its Pontryagin dual $\widehat{G} =
 \mathrm{AddChar}(G, \mathbb{C})$, the discrete Fourier transform `AddChar.dft` sends each function

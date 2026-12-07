@@ -1,14 +1,16 @@
 # Jordan-Type Inequalities and Stratification
 
-Lean 4 formalization of **Miloš Mićović and Branko Malešević**, *"Jordan-Type Inequalities and Stratification"*, *Axioms* 13(4), 1–25 (2024), 262 (`arXiv:2403.19693v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Miloš Mićović and Branko Malešević**, *"Jordan-Type Inequalities and Stratification"*, *Axioms* 13(4), 1–25 (2024), 262 (`arXiv:2403.19693v2`).
 
 ## Formalization Notes
 
-Source: Miloš Mićović and Branko Malešević, *"Jordan-Type Inequalities and Stratification"*, *Axioms* 13(4), 1–25 (2024), 262 (`arXiv:2403.19693v1`).
+Source: Miloš Mićović and Branko Malešević, *"Jordan-Type Inequalities and Stratification"*, *Axioms* 13(4), 1–25 (2024), 262 (`arXiv:2403.19693v2`).
 
 ### 1. Statement 4(iv) — Right Endpoint $p = p_2 = 2/\pi^2$
 
-- **Source location**: Section 4.1, Statement 4(iv) (`\label{statement_T1}`, `arXiv:2403.19693v1`, `arXiv.TeX` line 1206).
+- **Source location**: Section 4.1, Statement 4(iv) (`\label{statement_T1}`, `arXiv:2403.19693v2`, `arXiv.TeX` line 1206).
 - **Compiled statement**: Asserts that for $p \in (p_1, p_2]$ with $p_1 = (\pi - 2)/\pi^2$ and $p_2 = 2/\pi^2$, each function $\varphi_{p, 1}(x) = \operatorname{sinc} x - \frac{2}{\pi} - p(\pi - 2x)$ has a unique maximum on $(0, \pi/2)$. (In the accompanying proof at `arXiv.TeX` line 1313, the authors analyze the open interval $p \in (p_1, p_2)$.)
 - **Note**: At the boundary value $p = p_2 = 2/\pi^2$, the derivative on $(0, \pi/2)$ is
   $$(\varphi_{p_2, 1})'(x) = \frac{x \cos x - \sin x}{x^2} + \frac{4}{\pi^2},$$
@@ -18,7 +20,7 @@ Source: Miloš Mićović and Branko Malešević, *"Jordan-Type Inequalities and 
 
 ### 2. Table 1, Row 1 — Sign of the Closed-Form Maximum Deviation
 
-- **Source location**: Section 4.2, Table 1, Row 1 (`\label{table_upper_bounds}`, `arXiv:2403.19693v1`, `arXiv.TeX` line 1896).
+- **Source location**: Section 4.2, Table 1, Row 1 (`\label{table_upper_bounds}`, `arXiv:2403.19693v2`, `arXiv.TeX` line 1896).
 - **Compiled statement**: Lists the maximum deviation of the upper bound $\frac{2}{\pi} + \frac{2}{\pi^2}(\pi - 2x)$ from $\operatorname{sinc} x$ on $(0, \pi/2)$ as $\frac{\pi - 4}{\pi} = 0.27323\ldots$.
 - **Note**: Since $\pi < 4$, the symbolic fraction $\frac{\pi - 4}{\pi} = 1 - \frac{4}{\pi} \approx -0.27323954$ is strictly negative (equal to the signed endpoint value $\varphi_{2/\pi^2, 1}(0)$ rather than $|\varphi_{2/\pi^2, 1}(0)|$). Flipping the sign gives $\frac{4 - \pi}{\pi} = 0.27323954\ldots$, matching the positive decimal value printed in the table.
 - **Formal counterexample**: `Papers.arxiv_2403_19693.table1_row1_erratum` in `Papers/arxiv_2403_19693/ApproximationErrors.lean`.
@@ -29,21 +31,21 @@ Source: Miloš Mićović and Branko Malešević, *"Jordan-Type Inequalities and 
 - **Title**: *Jordan-Type Inequalities and Stratification*
 - **Author(s)**: Milos Micovic, Branko Malesevic
 - **Copyright**: Copyright © 2024 Milos Micovic, Branko Malesevic (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2403.19693 (`arXiv:2403.19693v1`); DOI: https://doi.org/10.3390/axioms13040262; Axioms 13(4), 1-25 (2024), 262
+- **Source**: https://arxiv.org/abs/2403.19693 (`arXiv:2403.19693v2`); DOI: https://doi.org/10.3390/axioms13040262; Axioms 13(4), 1-25 (2024), 262
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This formalization covers all mathematical definitions, lemmas, statements, remarks, introductory theorems, minimax equioscillation characterizations, and numerical approximation tables in Sections 1–4 of `arXiv:2403.19693v1`:
+This formalization covers all mathematical definitions, lemmas, statements, remarks, introductory theorems, minimax equioscillation characterizations, and numerical approximation tables in Sections 1–4 of `arXiv:2403.19693v2`:
 
 - **Canonical carriers**: Stated directly on `Real.sinc` (`Mathlib.Analysis.SpecialFunctions.Trigonometric.Sinc`, `PaperLib.Analysis.SpecialFunctions.Sinc`) and monotone L'Hôpital quotients (`PaperLib.Analysis.MonotoneRatio.LHopital`) inside `namespace Papers.arxiv_2403_19693`.
 - **Certified numerical enclosures**: Every decimal constant and approximation error reported in Statements 1–7 and Tables 1–3 is formally verified from rational Maclaurin and `Real.pi` bounds.
 
 ## Section-to-Module Mapping
 
-| Paper Section / Result (`arXiv:2403.19693v1`) | Lean Module | Key Declarations |
+| Paper Section / Result (`arXiv:2403.19693v2`) | Lean Module | Key Declarations |
 |---|---|---|
 | Section 1, Theorems 1–6 (Jordan, Qi–Guo, Qi, Deng, Jiang–Yun, Li–Li) | `Papers/arxiv_2403_19693/DoubleJordan.lean` | `theorem_1_0` .. `theorem_1_5_part_2` |
 | Section 2, Definitions & Lemma 1 (stratified families, minimax approximants, monotone L'Hôpital rule) | `Papers/arxiv_2403_19693/Defs.lean` | `IncreasinglyStratifiedOn`, `DecreasinglyStratifiedOn`, `supAbsError`, `IsMinimaxApproximantOn`, `strictMonoOn_div_of_tendsto_left` |
@@ -61,4 +63,4 @@ This formalization covers all mathematical definitions, lemmas, statements, rema
 
 ## Source Notes
 
-Two minor boundary/sign discrepancies in `arXiv:2403.19693v1` (the right endpoint $p = p_2$ in Statement 4(iv) and the sign of $(\pi - 4)/\pi$ in Table 1, Row 1) are documented with formal counterexamples and sharp amended statements in `## Formalization Notes`.
+Two minor boundary/sign discrepancies in `arXiv:2403.19693v2` (the right endpoint $p = p_2$ in Statement 4(iv) and the sign of $(\pi - 4)/\pi$ in Table 1, Row 1) are documented with formal counterexamples and sharp amended statements in `## Formalization Notes`.

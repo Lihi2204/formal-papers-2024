@@ -1,13 +1,15 @@
 # Random Sampling and Polynomial-Free Interpolation by Generalized MultiQuadrics (`arXiv:2404.10117`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: A. Sommariva, M. Vianello
 - **Title**: *Random sampling and polynomial-free interpolation by Generalized MultiQuadrics*
-- **Source**: `arXiv:2404.10117v2` (*Journal of Approximation Theory*, March 2025, DOI [`10.1016/j.jat.2024.106119`](https://doi.org/10.1016/j.jat.2024.106119))
+- **Source**: `arXiv:2404.10117v1` (*Journal of Approximation Theory*, March 2025, DOI [`10.1016/j.jat.2024.106119`](https://doi.org/10.1016/j.jat.2024.106119))
 - **Compiled TeX scope**: `main.tex` (`lines 1–290`, ending strictly at `\end{document}`; uncompiled trailing material after `\end{document}` is excluded)
 
 ## Formalization Notes
 
-The notes below record four statement or proof-step adjustments identified while formalizing the compiled LaTeX source `main.tex` (`lines 1–290`, ending at `\end{document}`) of A. Sommariva and M. Vianello, *"Random sampling and polynomial-free interpolation by Generalized MultiQuadrics"* (`arXiv:2404.10117v2`, *Journal of Approximation Theory*, 2025, DOI `10.1016/j.jat.2024.106119`). Each item is paired with compiling Lean counterexamples and sharp amended theorems in [`Errata.lean`](Papers/arxiv_2404_10117/Errata.lean) (plus [`Kernel.lean`](Papers/arxiv_2404_10117/Kernel.lean), [`BranchPoint.lean`](Papers/arxiv_2404_10117/BranchPoint.lean), and [`AnalyticExtension.lean`](Papers/arxiv_2404_10117/AnalyticExtension.lean)).
+The notes below record four statement or proof-step adjustments identified while formalizing the compiled LaTeX source `main.tex` (`lines 1–290`, ending at `\end{document}`) of A. Sommariva and M. Vianello, *"Random sampling and polynomial-free interpolation by Generalized MultiQuadrics"* (`arXiv:2404.10117v1`, *Journal of Approximation Theory*, 2025, DOI `10.1016/j.jat.2024.106119`). Each item is paired with compiling Lean counterexamples and sharp amended theorems in [`Errata.lean`](Papers/arxiv_2404_10117/Errata.lean) (plus [`Kernel.lean`](Papers/arxiv_2404_10117/Kernel.lean), [`BranchPoint.lean`](Papers/arxiv_2404_10117/BranchPoint.lean), and [`AnalyticExtension.lean`](Papers/arxiv_2404_10117/AnalyticExtension.lean)).
 
 ### 1. Subalgebra Membership of $b(\mathbf{x})$ in Eq. (3) (`main.tex:120–122, 188`)
 
@@ -55,7 +57,7 @@ The notes below record four statement or proof-step adjustments identified while
 - **Title**: *Random sampling and polynomial-free interpolation by Generalized MultiQuadrics*
 - **Author(s)**: A. Sommariva, M. Vianello
 - **Copyright**: Copyright © 2024 A. Sommariva, M. Vianello (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2404.10117 (`arXiv:2404.10117v2`)
+- **Source**: https://arxiv.org/abs/2404.10117 (`arXiv:2404.10117v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

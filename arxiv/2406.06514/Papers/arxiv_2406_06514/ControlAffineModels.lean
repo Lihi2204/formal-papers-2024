@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kimia Kazemian, Yahya Sattar, Sarah Dean,
-   "Random Features Approximation for Control-Affine Systems", arXiv:2406.06514 (v1),
-   https://arxiv.org/abs/2406.06514v1. Original paper copyright (c) 2024 the author(s), licensed
+   "Random Features Approximation for Control-Affine Systems", arXiv:2406.06514 (v2),
+   https://arxiv.org/abs/2406.06514v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -15,7 +15,7 @@ public import Papers.arxiv_2406_06514.Defs
 /-!
 # Control-Affine Modelling Examples, Ridge Regression, and RKHS Realization
 
-Formalization of Section 2 and Section 3.1 of `arXiv:2406.06514v1` (*Random Features Approximation
+Formalization of Section 2 and Section 3.1 of `arXiv:2406.06514v2` (*Random Features Approximation
 for Control-Affine Systems*, Kazemian–Sattar–Dean, L4DC 2024) under standard Lean axioms:
 
 1. **Control-affineness of compound bases, kernel spans, and dynamical modelling tasks**:
@@ -69,7 +69,7 @@ for Control-Affine Systems*, Kazemian–Sattar–Dean, L4DC 2024) under standard
 
 ## Source correspondence
 
-* `root.tex` (`arXiv:2406.06514v1`), Sections 2, 2.1, 3.1, and
+* `root.tex` (`arXiv:2406.06514v2`), Sections 2, 2.1, 3.1, and
   Appendices C, D.1, and E.2 (`def:mainprob`, `eq:dynamics` / Eq. (1),
   `example_01`–`example_04`, `subsec:Bayesian Regression`, `prediction` / Eqs. (2)–(3),
   `lem:rkhs`, `u_analysis` / Eq. (13), `Cdot-expand` / Eq. (14), `sec:ccf_modeling`).

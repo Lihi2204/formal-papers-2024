@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Huiyuan Yu, Jia He, Maggie Cheng, "Fast
-   Orthogonal Matching Pursuit through Successive Regression", arXiv:2404.00146 (v1),
+   Orthogonal Matching Pursuit through Successive Regression", arXiv:2404.00146 (v3),
    https://arxiv.org/abs/2404.00146. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2404_00146.Defs
 
 Formalization of the greedy selection rules, subspace projection operators, canonical OMP / gOMP
 runners, and repaired Orthogonal Matching Pursuit through Successive Regression (`OMP-SR`) from
-`arXiv:2404.00146v1` under standard Lean axioms:
+`arXiv:2404.00146v3` under standard Lean axioms:
 
 - Subspace least-squares residuals `bsrResidual` and zero-extended estimates `bsrEstimate`,
   greedy single-atom (`IsOmpGreedyChoice`) and $c$-block (`IsBsrGreedyBlock`) selection
@@ -432,16 +432,16 @@ residual stopping threshold $\delta$. -/
 def IsGompThresholdTrace {N d : ℕ} (Φ : Matrix (Fin N) (Fin d) ℝ) (c : ℕ) (δ : ℝ)
     (y : EuclideanSpace ℝ (Fin N)) (T : ℕ) (Γ : ℕ → Finset (Fin d)) : Prop :=
   Γ 0 = ∅ ∧ ∀ t < T,
-    (‖bsrResidual Φ (Γ t) y‖ ≤ δ ∧ Γ (t + 1) = Γ t) ∨
-      (δ < ‖bsrResidual Φ (Γ t) y‖ ∧ (Γ t).card + c ≤ d ∧
+    (0 < t ∧ ‖bsrResidual Φ (Γ t) y‖ ≤ δ ∧ Γ (t + 1) = Γ t) ∨
+      ((t = 0 ∨ δ < ‖bsrResidual Φ (Γ t) y‖) ∧ (Γ t).card + c ≤ d ∧
         ∃ Ω, IsBsrGreedyBlock Φ c (Γ t) (bsrResidual Φ (Γ t) y) Ω ∧ Γ (t + 1) = Γ t ∪ Ω)
 
 /-- Definitional formula for `IsGompThresholdTrace`. -/
 theorem isGompThresholdTrace_def {N d : ℕ} (Φ : Matrix (Fin N) (Fin d) ℝ) (c : ℕ) (δ : ℝ)
     (y : EuclideanSpace ℝ (Fin N)) (T : ℕ) (Γ : ℕ → Finset (Fin d)) :
     IsGompThresholdTrace Φ c δ y T Γ ↔ Γ 0 = ∅ ∧ ∀ t < T,
-      (‖bsrResidual Φ (Γ t) y‖ ≤ δ ∧ Γ (t + 1) = Γ t) ∨
-        (δ < ‖bsrResidual Φ (Γ t) y‖ ∧ (Γ t).card + c ≤ d ∧
+      (0 < t ∧ ‖bsrResidual Φ (Γ t) y‖ ≤ δ ∧ Γ (t + 1) = Γ t) ∨
+        ((t = 0 ∨ δ < ‖bsrResidual Φ (Γ t) y‖) ∧ (Γ t).card + c ≤ d ∧
           ∃ Ω, IsBsrGreedyBlock Φ c (Γ t) (bsrResidual Φ (Γ t) y) Ω ∧
             Γ (t + 1) = Γ t ∪ Ω) := Iff.rfl
 
@@ -467,7 +467,7 @@ theorem isGompSupportTrace_def {N d : ℕ} (Φ : Matrix (Fin N) (Fin d) ℝ) (c 
 theorem IsGompThresholdTrace.to_isGompSupportTrace {N d : ℕ} {Φ : Matrix (Fin N) (Fin d) ℝ}
     {c : ℕ} {y : EuclideanSpace ℝ (Fin N)} {T : ℕ} {Γ : ℕ → Finset (Fin d)}
     (h : IsGompThresholdTrace Φ c 0 y T Γ) : IsGompSupportTrace Φ c y T Γ :=
-  ⟨h.1, fun t ht ↦ (h.2 t ht).imp (fun ⟨hle, heq⟩ ↦ ⟨norm_le_zero_iff.mp hle, heq⟩)
+  ⟨h.1, fun t ht ↦ (h.2 t ht).imp (fun ⟨_, hle, heq⟩ ↦ ⟨norm_le_zero_iff.mp hle, heq⟩)
     fun ⟨_, hc, Ω, hΩ, heq⟩ ↦ ⟨hc, Ω, hΩ, heq⟩⟩
 
 /-- Relational trace predicate for an OMP / OMP-SR single-atom support sequence. -/
@@ -505,7 +505,8 @@ noncomputable def gompSupportWithTol {N d : ℕ} (Φ : Matrix (Fin N) (Fin d) �
   | t + 1 =>
     let S := gompSupportWithTol Φ c δ y t
     let r := bsrResidual Φ S y
-    if ‖r‖ ≤ δ then S else if h : S.card + c ≤ d then S ∪ chooseBsrBlock Φ c S r h else S
+    if 0 < t ∧ ‖r‖ ≤ δ then S
+    else if h : S.card + c ≤ d then S ∪ chooseBsrBlock Φ c S r h else S
 
 /-- Initial support of `gompSupportWithTol` is empty. -/
 @[simp]
@@ -518,7 +519,7 @@ theorem gompSupportWithTol_succ {N d : ℕ} (Φ : Matrix (Fin N) (Fin d) ℝ) (c
     gompSupportWithTol Φ c δ y (t + 1) =
       let S := gompSupportWithTol Φ c δ y t
       let r := bsrResidual Φ S y
-      if ‖r‖ ≤ δ then S
+      if 0 < t ∧ ‖r‖ ≤ δ then S
       else if h : S.card + c ≤ d then S ∪ chooseBsrBlock Φ c S r h else S := by rfl
 
 /-- Cardinality bound `(gompSupportWithTol Φ c δ y t).card ≤ t * c` after $t$ steps. -/
@@ -546,17 +547,21 @@ theorem gompSupportWithTol_isGompThresholdTrace {N d : ℕ} (Φ : Matrix (Fin N)
   refine ⟨gompSupportWithTol_zero Φ c δ y, fun t ht ↦ ?_⟩
   let S := gompSupportWithTol Φ c δ y t
   let r := bsrResidual Φ S y
-  by_cases hle : ‖r‖ ≤ δ
-  · exact Or.inl ⟨hle, by rw [gompSupportWithTol_succ]; simp [S, r, hle]⟩
-  · have hcard : S.card + c ≤ d := by
+  by_cases hhalt : 0 < t ∧ ‖r‖ ≤ δ
+  · exact Or.inl ⟨hhalt.1, hhalt.2, by rw [gompSupportWithTol_succ]; simp [S, r, hhalt]⟩
+  · have hcond : t = 0 ∨ δ < ‖r‖ := by
+      rcases Nat.eq_zero_or_pos t with rfl | ht0
+      · exact Or.inl rfl
+      · exact Or.inr (lt_of_not_ge fun hle ↦ hhalt ⟨ht0, hle⟩)
+    have hcard : S.card + c ≤ d := by
       have h1 := card_gompSupportWithTol_le Φ c δ y t
       calc S.card + c ≤ t * c + c := Nat.add_le_add_right h1 c
         _ = (t + 1) * c := by ring
         _ ≤ T * c := Nat.mul_le_mul_right c (Nat.succ_le_of_lt ht)
         _ ≤ d := hTc
-    refine Or.inr ⟨lt_of_not_ge hle, hcard, chooseBsrBlock Φ c S r hcard,
+    refine Or.inr ⟨hcond, hcard, chooseBsrBlock Φ c S r hcard,
       chooseBsrBlock_isBsrGreedyBlock Φ c S r hcard, ?_⟩
-    rw [gompSupportWithTol_succ]; simp [S, r, hle, hcard]
+    rw [gompSupportWithTol_succ]; simp [S, r, hhalt, hcard]
 
 /-- Canonical executable noiseless gOMP support sequence ($\delta = 0$). -/
 noncomputable def gompSupport {N d : ℕ} (Φ : Matrix (Fin N) (Fin d) ℝ) (c : ℕ)
@@ -1030,25 +1035,27 @@ theorem ompSrRun_eq_bsrEstimate_and_ompRun {N d : ℕ} (Φ : Matrix (Fin N) (Fin
     · have hd0 : d = 0 := Nat.eq_zero_of_not_pos hd; subst hd0; ext i; exact Fin.elim0 i
   refine ⟨hfirst, hfirst.trans ?_⟩; rw [ompRun_def]
   have hrel : ∀ t : ℕ, (ompSupport Φ y t = ompFixedSupport Φ y t) ∨
-      (ompSupport Φ y t ⊆ ompFixedSupport Φ y t ∧ bsrResidual Φ (ompSupport Φ y t) y = 0) := by
+      (0 < t ∧ ompSupport Φ y t ⊆ ompFixedSupport Φ y t ∧
+        bsrResidual Φ (ompSupport Φ y t) y = 0) := by
     intro t; induction t with
     | zero => exact Or.inl rfl
     | succ m ih =>
       have hstep : ompSupport Φ y (m + 1) =
           let S := ompSupport Φ y m
           let r := bsrResidual Φ S y
-          if ‖r‖ ≤ 0 then S
+          if 0 < m ∧ ‖r‖ ≤ 0 then S
           else if h : S.card + 1 ≤ d then S ∪ chooseBsrBlock Φ 1 S r h else S := by
         rw [ompSupport_def, gompSupport_def, gompSupportWithTol_succ, ← gompSupport_def,
           ← ompSupport_def]
-      rcases ih with heq | ⟨hsub, hzero⟩
-      · by_cases hr0 : bsrResidual Φ (ompFixedSupport Φ y m) y = 0
-        · refine Or.inr ⟨?_, by rw [hstep]; simp [heq, hr0]⟩
-          rw [hstep, ompFixedSupport_succ]; simp only [heq, hr0, norm_zero, le_rfl, ↓reduceIte]
+      rcases ih with heq | ⟨hm_pos, hsub, hzero⟩
+      · by_cases hhalt : 0 < m ∧ bsrResidual Φ (ompFixedSupport Φ y m) y = 0
+        · refine Or.inr ⟨Nat.succ_pos m, ?_, by rw [hstep]; simp [heq, hhalt]⟩
+          rw [hstep, ompFixedSupport_succ]; simp only [heq, hhalt, norm_zero, le_rfl, and_self,
+            ↓reduceIte]
           split_ifs <;> simp [Finset.subset_insert]
         · refine Or.inl ?_
-          have hnr : ¬ ‖bsrResidual Φ (ompFixedSupport Φ y m) y‖ ≤ 0 := by
-            rw [norm_le_zero_iff]; exact hr0
+          have hnr : ¬ (0 < m ∧ ‖bsrResidual Φ (ompFixedSupport Φ y m) y‖ ≤ 0) := by
+            rintro ⟨hm, hle⟩; exact hhalt ⟨hm, norm_le_zero_iff.mp hle⟩
           rw [hstep, ompFixedSupport_succ]; simp only [heq, hnr, ↓reduceIte]
           by_cases hlt : (ompFixedSupport Φ y m).card < d
           · have hle : (ompFixedSupport Φ y m).card + 1 ≤ d := hlt
@@ -1056,10 +1063,11 @@ theorem ompSrRun_eq_bsrEstimate_and_ompRun {N d : ℕ} (Φ : Matrix (Fin N) (Fin
               Finset.union_comm, Finset.singleton_union]
           · have hnotle : ¬ (ompFixedSupport Φ y m).card + 1 ≤ d := hlt
             rw [dite_eq_right hnotle, dite_eq_right hlt]
-      · have hstay : ompSupport Φ y (m + 1) = ompSupport Φ y m := by rw [hstep]; simp [hzero]
-        refine Or.inr ⟨hstay ▸ hsub.trans ?_, hstay ▸ hzero⟩
+      · have hstay : ompSupport Φ y (m + 1) = ompSupport Φ y m := by
+          rw [hstep]; simp [hm_pos, hzero]
+        refine Or.inr ⟨Nat.succ_pos m, hstay ▸ hsub.trans ?_, hstay ▸ hzero⟩
         rw [ompFixedSupport_succ]; dsimp only; split_ifs <;> simp [Finset.subset_insert]
-  rcases hrel κ with heq | ⟨hsub, hzero⟩
+  rcases hrel κ with heq | ⟨_, hsub, hzero⟩
   · rw [heq]
   · symm
     refine eq_bsrEstimate_of_mulVec_injective hinj

@@ -1,10 +1,12 @@
 # Polynomial Selection in Spectral Graph Neural Networks: An Error-Sum of Function Slices Approach
 
-Lean 4 formalization of the mathematical definitions, error bounds, trigonometric graph filter analysis, and Taylor-based parameter decomposition in `arXiv:2404.15354v1`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical definitions, error bounds, trigonometric graph filter analysis, and Taylor-based parameter decomposition in `arXiv:2404.15354v2`.
 
 ## Formalization Notes
 
-All citations below refer to the compiled source of Guoming Li, Jian Yang, Shangsong Liang, and Dongsheng Luo, *Polynomial Selection in Spectral Graph Neural Networks: An Error-Sum of Function Slices Approach*, `arXiv:2404.15354v1` (`TFGNN.tex` and `appendix.tex`). Every counterexample referenced here satisfies all standing graph, smoothness, and matrix hypotheses on canonical `SimpleGraph`, `Matrix`, and `MeasureTheory.Lp` carriers and compiles under standard Lean axioms in [`ErrataCounterexamples.lean`](Papers/arxiv_2404_15354/ErrataCounterexamples.lean).
+All citations below refer to the compiled source of Guoming Li, Jian Yang, Shangsong Liang, and Dongsheng Luo, *Polynomial Selection in Spectral Graph Neural Networks: An Error-Sum of Function Slices Approach*, `arXiv:2404.15354v2` (`TFGNN.tex` and `appendix.tex`). Every counterexample referenced here satisfies all standing graph, smoothness, and matrix hypotheses on canonical `SimpleGraph`, `Matrix`, and `MeasureTheory.Lp` carriers and compiles under standard Lean axioms in [`ErrataCounterexamples.lean`](Papers/arxiv_2404_15354/ErrataCounterexamples.lean).
 
 ### 1. Closed-Interval Overlap and Uncovered Spectral Tail in Function Slices
 
@@ -40,7 +42,7 @@ All citations below refer to the compiled source of Guoming Li, Jian Yang, Shang
 - **Title**: *Polynomial Selection in Spectral Graph Neural Networks: An Error-Sum of Function Slices Approach*
 - **Author(s)**: Guoming Li, Jian Yang, Shangsong Liang, Dongsheng Luo
 - **Copyright**: © 2025
-- **Source**: https://arxiv.org/abs/2404.15354 (`arXiv:2404.15354v1`); DOI: https://doi.org/10.1145/3696410.3714760; arXiv eess.SP (2024)
+- **Source**: https://arxiv.org/abs/2404.15354 (`arXiv:2404.15354v2`); DOI: https://doi.org/10.1145/3696410.3714760; arXiv eess.SP (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

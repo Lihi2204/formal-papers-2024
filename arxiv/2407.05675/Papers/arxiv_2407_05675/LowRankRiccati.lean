@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daiki Tsuzuki, Kentaro Ohki, "Low-rank
    approximated Kalman filter using Oja's principal component flow for discrete-time linear
-   systems", arXiv:2407.05675, https://arxiv.org/abs/2407.05675v1. Original paper copyright (c)
+   systems", arXiv:2407.05675, https://arxiv.org/abs/2407.05675v2. Original paper copyright (c)
    2024 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ public import Papers.arxiv_2407_05675.OjaEigenvalues
 
 This module formalizes Lemma 4 and Propositions 4–5 from Section 3.2 of Daiki Tsuzuki and
 Kentaro Ohki, *Low-rank approximated Kalman filter using Oja's principal component flow for
-discrete-time linear systems* (`arXiv:2407.05675v1`), proved under standard Lean axioms.
+discrete-time linear systems* (`arXiv:2407.05675v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -126,12 +126,13 @@ end ReducedReachability
 
 section ReducedSteadyState
 
-@[expose] public section Defs
+section Defs
 variable {n p m r : Type*} [Fintype n] [Fintype p] [DecidableEq p]
   [Fintype m] [Fintype r] [DecidableEq r]
 
 /-- Steady-state reduced predicted error covariance $\tilde{R}_{\bar{U}} \in M_r(\mathbb{R})$,
 defined as the Loewner limit of the zero-initialized reduced Riccati iteration. -/
+@[expose]
 noncomputable def lowRankSteadyStateCov (Ad : Matrix n n ℝ) (Gd : Matrix n m ℝ)
     (C : Matrix p n ℝ) (M : Matrix p p ℝ) (Ubar : Matrix n r ℝ) : Matrix r r ℝ :=
   kalmanSteadyStateCov (reducedStateMat Ad Ubar) (reducedObsMat C Ubar)
@@ -155,6 +156,7 @@ theorem lowRankSteadyStateCov_apply (Ad : Matrix n n ℝ) (Gd : Matrix n m ℝ)
 /-- Steady-state reduced Kalman gain
 $\tilde{F}_{\bar{U}} = \tilde{R}_{\bar{U}} C_{\bar{U}}^\top
   (C_{\bar{U}} \tilde{R}_{\bar{U}} C_{\bar{U}}^\top + M)^{-1} \in M_{r \times p}(\mathbb{R})$. -/
+@[expose]
 noncomputable def lowRankSteadyStateGain (Ad : Matrix n n ℝ) (Gd : Matrix n m ℝ)
     (C : Matrix p n ℝ) (M : Matrix p p ℝ) (Ubar : Matrix n r ℝ) : Matrix r p ℝ :=
   lowRankKalmanGain C M Ubar (lowRankSteadyStateCov Ad Gd C M Ubar)

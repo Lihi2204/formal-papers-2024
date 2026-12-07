@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Clarissa Astuto, "High order multiscale
    methods for advection-diffusion equation in highly oscillatory regimes: application to
-   surfactant diffusion and generalization to arbitrary domains", arXiv:2401.12226 (v1),
+   surfactant diffusion and generalization to arbitrary domains", arXiv:2401.12226 (v2),
    https://arxiv.org/abs/2401.12226. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -25,7 +25,7 @@ import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 This module formalizes the physical surfactant adsorption potential and the uniform-grid
 second-order and fourth-order spatial discretizations for two-dimensional advection-diffusion
-equations under standard Lean axioms (`arXiv:2401.12226v1`).
+equations under standard Lean axioms (`arXiv:2401.12226v2`).
 
 ## Main declarations
 
@@ -50,7 +50,7 @@ equations under standard Lean axioms (`arXiv:2401.12226v1`).
 
 ## Source correspondence
 
-- Section 1, `\label{eq_V_expr}` and `\label{expr_M}` (`arXiv:2401.12226v1`, lines 165–182):
+- Section 1, `\label{eq_V_expr}` and `\label{expr_M}` (`arXiv:2401.12226v2`, lines 165–182):
   `lennardJonesPotential`, `rescaledPotential`, `adsorptionParam`, `adsorptionParam_pos`.
 - Section 2.1.1, `\label{eq_2nd_space}` and `\label{eq_Lh}` (lines 250–274):
   `secondOrderLaplacianStencil`, `secondOrderAdvectionStencil`, `secondOrderLaplacianOp`,
@@ -64,7 +64,7 @@ equations under standard Lean axioms (`arXiv:2401.12226v1`).
 
 ## Formalization Notes
 
-- In Section 2.1.2 (`arXiv:2401.12226v1`, lines 316 and 320), the displayed near-boundary
+- In Section 2.1.2 (`arXiv:2401.12226v2`, lines 316 and 320), the displayed near-boundary
   extrapolation formula swaps the coefficients on `x ± h` and `x ± 2h`, writing
   `(4 c(x + 2h) + 4 c(x - 2h) - c(x + h) - c(x - h)) / 6`. Eliminating `c'`, `c''`, and `c'''`
   from the Taylor expansions on lines 299–302 yields `fourthOrderExtrap1D` with weights `4` on

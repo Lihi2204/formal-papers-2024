@@ -1,10 +1,12 @@
-# Reduce, Reuse, Recycle: Categories for Compositional Reinforcement Learning (`arXiv:2408.13376v1`)
+# Reduce, Reuse, Recycle: Categories for Compositional Reinforcement Learning (`arXiv:2408.13376v3`)
 
-Lean 4 formalization of the mathematical theory in *Reduce, Reuse, Recycle: Categories for Compositional Reinforcement Learning* (`arXiv:2408.13376v1`), placing all declarations strictly inside `namespace Papers.arxiv_2408_13376`.
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical theory in *Reduce, Reuse, Recycle: Categories for Compositional Reinforcement Learning* (`arXiv:2408.13376v3`), placing all declarations strictly inside `namespace Papers.arxiv_2408_13376`.
 
 ## Formalization Notes
 
-All references below are to the compiled LaTeX source `manuscript.tex` of *Reduce, Reuse, Recycle: Categories for Compositional Reinforcement Learning* (`arXiv:2408.13376v1`, CC0 1.0). Every discrepancy below is formalized with both a compiling counterexample under the paper's standing definitions and a amended statement.
+All references below are to the compiled LaTeX source `manuscript.tex` of *Reduce, Reuse, Recycle: Categories for Compositional Reinforcement Learning* (`arXiv:2408.13376v3`, CC0 1.0). Every discrepancy below is formalized with both a compiling counterexample under the paper's standing definitions and a amended statement.
 
 ### 1. One-Point MDP and Terminality (Section 3, L253)
 
@@ -36,15 +38,15 @@ All references below are to the compiled LaTeX source `manuscript.tex` of *Reduc
 - **Title**: *Reduce, Reuse, Recycle: Categories for Compositional Reinforcement Learning*
 - **Author(s)**: Georgios Bakirtzis, Michail Savvas, Ruihan Zhao, Sandeep Chinchali, Ufuk Topcu
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2408.13376 (`arXiv:2408.13376v1`); DOI: https://doi.org/10.3233/faia240797; arXiv cs.AI (2025)
+- **Source**: https://arxiv.org/abs/2408.13376 (`arXiv:2408.13376v3`); DOI: https://doi.org/10.3233/faia240797; arXiv cs.AI (2025)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Verification status**: Complete, `sorry`-free formalization of all definitions, categorical constructions, propositions, and theorems in Sections 2, 3, and 4.1 of `manuscript.tex` (`arXiv:2408.13376v1`) under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
-- **Statement discrepancies**: Two literal claims in `arXiv:2408.13376v1`—that the one-point MDP is terminal under strict reward equality, and that literal monotonicity in zig-zag diagrams suffices for compositional optimality—do not hold as stated. Both are shown not to hold as stated via counterexample and accompanied by exact qualified/amended theorems; see `## Formalization Notes`.
+- **Verification status**: Complete, `sorry`-free formalization of all definitions, categorical constructions, propositions, and theorems in Sections 2, 3, and 4.1 of `manuscript.tex` (`arXiv:2408.13376v3`) under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
+- **Statement discrepancies**: Two literal claims in `arXiv:2408.13376v3`—that the one-point MDP is terminal under strict reward equality, and that literal monotonicity in zig-zag diagrams suffices for compositional optimality—do not hold as stated. Both are shown not to hold as stated via counterexample and accompanied by exact qualified/amended theorems; see `## Formalization Notes`.
 - **Experimental section**: Section 4.2 (`Experiments`) describes empirical `robosuite` simulation setups and learning curves without mathematical theorems and lies outside the scope of theorem formalization; a three-stage discrete zig-zag witness (`posDiagram`) verifies joint satisfiability of all hypotheses of the repaired compositional optimality theorem.
 
 ## Module Map

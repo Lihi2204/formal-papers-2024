@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roussel Desmond Nzoyem, David A. W. Barton,
    Tom Deakin, "Neural Context Flows for Meta-Learning of Dynamical Systems", arXiv:2405.02154
-   (v1), https://arxiv.org/abs/2405.02154v1. Original paper copyright (c) 2025 the author(s),
+   (v6), https://arxiv.org/abs/2405.02154v6. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -21,11 +21,11 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 /-!
-# Gen-Dynamics Uncertainty Metrics and Benchmark Dynamical Systems (`arXiv:2405.02154v1`)
+# Gen-Dynamics Uncertainty Metrics and Benchmark Dynamical Systems (`arXiv:2405.02154v6`)
 
 Properties of the `Gen-Dynamics` trajectory and ensemble uncertainty metrics and formalizations of
 the benchmark dynamical systems in Roussel Desmond Nzoyem, David A. W. Barton, and Tom Deakin,
-*"Neural Context Flows for Meta-Learning of Dynamical Systems"* (`arXiv:2405.02154v1`), under
+*"Neural Context Flows for Meta-Learning of Dynamical Systems"* (`arXiv:2405.02154v6`), under
 standard Lean axioms.
 
 ## Main declarations

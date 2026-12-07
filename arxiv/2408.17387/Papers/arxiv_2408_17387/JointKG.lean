@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jack M. Buckingham, Ivo Couckuyt, Juergen
    Branke, "Bayesian Optimization for Non-Convex Two-Stage Stochastic Optimization Problems",
-   arXiv:2408.17387 (v1), https://arxiv.org/abs/2408.17387. Original paper copyright (c) 2024
+   arXiv:2408.17387 (v2), https://arxiv.org/abs/2408.17387. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ import Mathlib.Topology.ContinuousMap.SecondCountableSpace
 /-!
 # Joint Knowledge Gradient, Residual Uncertainty, and Uniform Convergence to Zero
 
-Formalizes Section 3 and Appendices A.1–A.2 of `arXiv:2408.17387v1`: deterministic and stochastic
+Formalizes Section 3 and Appendices A.1–A.2 of `arXiv:2408.17387v2`: deterministic and stochastic
 joint knowledge gradient (`jointKGDet`, `jointKG`), cross-covariance (`twoStageCrossCov`), the
 advantage Markov bound (Claim L1258 / Prop. `thm:app-kbar-constant`), measurable bound attainment
 (Lemmas `thm:app-fbar-attains-bound`, `thm:app-mubar-attains-bound`), finite moments of $\sup |f|$

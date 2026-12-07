@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tom de Jong, Martín Hötzel Escardó,
-   "Continuous and algebraic domains in univalent foundations", arXiv:2407.06956,
+   "Continuous and algebraic domains in univalent foundations", arXiv:2407.06956v5,
    https://arxiv.org/abs/2407.06956, DOI: https://doi.org/10.1016/j.jpaa.2025.108072. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -17,10 +17,9 @@ public import Papers.arxiv_2407_06956.SmallBases
 /-!
 # Structurally Continuous and Algebraic Bilimits (Section 9.1)
 
-Formalization of Section 9.1 (`\label{sec:structurally-continuous-and-algebraic-bilimits}`,
-lines 4046–4226) of Tom de Jong and Martín Hötzel Escardó,
+Formalization of Section 9.1 (lines 4046–4226) of Tom de Jong and Martín Hötzel Escardó,
 *Continuous and algebraic domains in univalent foundations*
-(`submission.tex`, `arXiv:2407.06956`).
+(`submission.tex`, `arXiv:2407.06956v5`).
 
 ## Main declarations
 
@@ -30,36 +29,36 @@ lines 4046–4226) of Tom de Jong and Martín Hötzel Escardó,
 - **Directedness, approximation, and compactness in bilimits** (Sec. 9.1, ll. 4071–4143):
   `bilimitEmb_wayBelow_iff`, `bilimitEmb_isCompact_iff`, `bilimitApproxFam_isDirected`,
   `bilimitApproxFam_isSupremum`, `bilimitApproxFam_wayBelow`,
-  `bilimitApproxFam_directed_approximates` (`\label{infty-family-directed-sup}`),
-  `bilimitApproxFam_isCompact` (`\label{infty-family-compact}`).
+  `bilimitApproxFam_directed_approximates` (Lemma 9.1),
+  `bilimitApproxFam_isCompact` (Lemma 9.2).
 - **Continuity data, algebraicity data, and small bases of bilimits** (Sec. 9.1, ll. 4145–4226):
-  `bilimitDCPO_continuityData`, `bilimitDCPO_algebraicityData`
-  (`\label{structurally-continuous-bilimit}`), `bilimitDCPO_smallBasis`,
+  `bilimitDCPOContinuityData`, `bilimitDCPOAlgebraicityData`
+  (Theorem 9.3), `bilimitDCPOSmallBasis`,
   `bilimitDCPO_smallBasis_idx`, `bilimitDCPO_smallBasis_apply`,
-  `bilimitDCPO_smallCompactBasis`, `bilimitDCPO_smallCompactBasis_idx`,
-  `bilimitDCPO_smallCompactBasis_apply` (`\label{bilimit-has-small-basis}`).
+  `bilimitDCPOSmallCompactBasis`, `bilimitDCPO_smallCompactBasis_idx`,
+  `bilimitDCPO_smallCompactBasis_apply` (Theorem 9.4).
 - **Concrete non-vacuity benchmarks**: `omegaToPowersetTwoDiagram`,
-  `omegaToPowersetTwo_smallCompactBasis`, `omegaToPowersetTwo_smallBasis`,
-  `omegaToPowersetTwo_algebraicityData`, `omegaToPowersetTwo_continuityData`,
+  `omegaToPowersetTwoSmallCompactBasis`, `omegaToPowersetTwoSmallBasis`,
+  `omegaToPowersetTwoAlgebraicityData`, `omegaToPowersetTwoContinuityData`,
   `omegaToPowersetTwo_nontrivial_wayBelow`.
 
 ## Source correspondence
 
-- Section 9.1 (`\label{sec:structurally-continuous-and-algebraic-bilimits}`, ll. 4046–4226):
+- Section 9.1 (ll. 4046–4226):
   - `J_∞` and `α_∞` (ll. 4065–4069) -> `bilimitApproxIdx`, `bilimitApproxFam`, `bilimitIndFam`.
-  - `\label{infty-family-directed-sup}` (ll. 4071–4133) -> `bilimitApproxFam_isDirected`,
+  - Lemma 9.1 (ll. 4071–4133) -> `bilimitApproxFam_isDirected`,
     `bilimitApproxFam_isSupremum`, `bilimitApproxFam_wayBelow`,
     `bilimitApproxFam_directed_approximates`.
-  - `\label{infty-family-compact}` (ll. 4135–4143) -> `bilimitApproxFam_isCompact`.
-  - `\label{structurally-continuous-bilimit}` (ll. 4145–4157) ->
-    `bilimitDCPO_continuityData`, `bilimitDCPO_algebraicityData`.
-  - `\label{bilimit-has-small-basis}` (ll. 4164–4226) -> `bilimitDCPO_smallBasis`,
-    `bilimitDCPO_smallCompactBasis`.
+  - Lemma 9.2 (ll. 4135–4143) -> `bilimitApproxFam_isCompact`.
+  - Theorem 9.3 (ll. 4145–4157) ->
+    `bilimitDCPOContinuityData`, `bilimitDCPOAlgebraicityData`.
+  - Theorem 9.4 (ll. 4164–4226) -> `bilimitDCPOSmallBasis`,
+    `bilimitDCPOSmallCompactBasis`.
 -/
 
 namespace Papers.arxiv_2407_06956
 
-@[expose] public section
+public section
 
 universe v u t w
 
@@ -67,6 +66,7 @@ universe v u t w
 
 /-- Index type `J_∞ := Σ i : I, J_i` in `Type v` for a family of `Type v`-indices along
 `diagram : DirectedEPDiagram.{v, u, t, w}` (Sec. 9.1, l. 4066). -/
+@[expose]
 def bilimitApproxIdx (diagram : DirectedEPDiagram.{v, u, t, w})
     (J : diagram.I.carrier → Type v) : Type v :=
   Σ i : diagram.I.carrier, J i
@@ -79,6 +79,7 @@ theorem bilimitApproxIdx_def (diagram : DirectedEPDiagram.{v, u, t, w})
 
 /-- Family `α_∞ : J_∞ → D_∞` mapping `(i, j)` to `ε_{i, ∞}(α_i(j))` (Sec. 9.1, ll. 4067–4069).
 -/
+@[expose]
 noncomputable def bilimitApproxFam (diagram : DirectedEPDiagram.{v, u, t, w})
     {J : diagram.I.carrier → Type v}
     (α : ∀ i : diagram.I.carrier, J i → (diagram.D i).carrier) :
@@ -94,6 +95,7 @@ noncomputable def bilimitApproxFam (diagram : DirectedEPDiagram.{v, u, t, w})
 
 /-- Package `bilimitApproxFam` of directed families `α i` into an element of
 `IndFam.{v} (bilimitDCPO diagram).toPoset.toPreorder` given directedness in `bilimitDCPO`. -/
+@[expose]
 noncomputable def bilimitIndFam (diagram : DirectedEPDiagram.{v, u, t, w})
     (α : ∀ i : diagram.I.carrier, IndFam.{v} (diagram.D i).toPoset.toPreorder)
     (hdir : IsDirected (bilimitDCPO diagram).toPoset
@@ -117,7 +119,7 @@ noncomputable def bilimitIndFam (diagram : DirectedEPDiagram.{v, u, t, w})
       (bilimitEmb diagram p.1).toFun ((α p.1).family p.2) :=
   rfl
 
-/-! ### Lemma `\label{infty-family-directed-sup}` and `\label{infty-family-compact}` -/
+/-! ### Lemma 9.1 and Lemma 9.2 -/
 
 /-- Canonical embedding `bilimitEmb diagram i` preserves and reflects `WayBelow`. -/
 theorem bilimitEmb_wayBelow_iff (diagram : DirectedEPDiagram.{v, u, t, w})
@@ -138,7 +140,7 @@ theorem bilimitEmb_isCompact_iff (diagram : DirectedEPDiagram.{v, u, t, w})
     (fun z ↦ (bilimitEPPair diagram i).section_eq z)
     (fun σ ↦ (bilimitEPPair diagram i).emb_proj_le σ)
 
-/-- Monotonicity step in the proof of `\label{infty-family-directed-sup}` (ll. 4088–4103):
+/-- Monotonicity step in the proof of Lemma 9.1 (ll. 4088–4103):
 if `i ≤ i'` in `diagram.I`, then `ε_{i', ∞} ∘ α_{i'}` exceeds `ε_{i, ∞} ∘ α_i`. -/
 private theorem bilimitApproxFam_exceeds_of_le (diagram : DirectedEPDiagram.{v, u, t, w})
     (σ : (bilimitDCPO diagram).carrier) {J : diagram.I.carrier → Type v}
@@ -174,7 +176,7 @@ private theorem bilimitApproxFam_exceeds_of_le (diagram : DirectedEPDiagram.{v, 
   rw [← hcomp]
   exact (bilimitEmb diagram i').monotone hj'
 
-/-- Directedness part of Lemma `\label{infty-family-directed-sup}` (ll. 4071–4113) in unbundled
+/-- Directedness part of Lemma 9.1 (ll. 4071–4113) in unbundled
 form. -/
 theorem bilimitApproxFam_isDirected (diagram : DirectedEPDiagram.{v, u, t, w})
     (σ : (bilimitDCPO diagram).carrier) {J : diagram.I.carrier → Type v}
@@ -198,7 +200,7 @@ theorem bilimitApproxFam_isDirected (diagram : DirectedEPDiagram.{v, u, t, w})
   have hind := indSup_isDirected β hdir_β
   exact (isDirectedPreorder_toPreorder_iff (bilimitDCPO diagram).toPoset).mp hind
 
-/-- Supremum part of Lemma `\label{infty-family-directed-sup}` (ll. 4113–4124) in unbundled form.
+/-- Supremum part of Lemma 9.1 (ll. 4113–4124) in unbundled form.
 -/
 theorem bilimitApproxFam_isSupremum (diagram : DirectedEPDiagram.{v, u, t, w})
     (σ : (bilimitDCPO diagram).carrier) {J : diagram.I.carrier → Type v}
@@ -217,7 +219,7 @@ theorem bilimitApproxFam_isSupremum (diagram : DirectedEPDiagram.{v, u, t, w})
     rw [← hsup_eq] at hsc
     exact hsc.2 τ fun j ↦ hτ ⟨i, j⟩
 
-/-- Way-below part of Lemma `\label{infty-family-directed-sup}` (ll. 4126–4132) in unbundled form.
+/-- Way-below part of Lemma 9.1 (ll. 4126–4132) in unbundled form.
 -/
 theorem bilimitApproxFam_wayBelow (diagram : DirectedEPDiagram.{v, u, t, w})
     (σ : (bilimitDCPO diagram).carrier) {J : diagram.I.carrier → Type v}
@@ -229,7 +231,7 @@ theorem bilimitApproxFam_wayBelow (diagram : DirectedEPDiagram.{v, u, t, w})
     ((bilimitEmb_wayBelow_iff diagram p.1).mp (hwb p.1 p.2))
     ((bilimitEPPair diagram p.1).emb_proj_le σ)
 
-/-- Lemma `\label{infty-family-directed-sup}` (Sec. 9.1, ll. 4071–4133):
+/-- Lemma 9.1 (Sec. 9.1, ll. 4071–4133):
 if each `α i : IndFam.{v} (diagram.D i).toPoset.toPreorder` approximates `σ.val i`, then
 `bilimitApproxFam diagram (fun i ↦ (α i).family)` is directed and `bilimitIndFam diagram α`
 approximates `σ`. -/
@@ -257,7 +259,7 @@ theorem bilimitApproxFam_directed_approximates (diagram : DirectedEPDiagram.{v, 
   · exact bilimitApproxFam_wayBelow diagram σ (fun i ↦ (α i).family)
       (fun i j ↦ (happrox i).wayBelow j) p
 
-/-- Lemma `\label{infty-family-compact}` (Sec. 9.1, ll. 4135–4143):
+/-- Lemma 9.2 (Sec. 9.1, ll. 4135–4143):
 if `α i j` is compact in `diagram.D i` for all `i` and `j`, then every value of
 `bilimitApproxFam diagram α` is compact in `bilimitDCPO diagram`. -/
 theorem bilimitApproxFam_isCompact (diagram : DirectedEPDiagram.{v, u, t, w})
@@ -268,11 +270,12 @@ theorem bilimitApproxFam_isCompact (diagram : DirectedEPDiagram.{v, u, t, w})
     IsCompact (bilimitDCPO diagram) (bilimitApproxFam diagram α p) :=
   (bilimitEmb_isCompact_iff diagram p.1).mp (hcomp p.1 p.2)
 
-/-! ### Theorems `\label{structurally-continuous-bilimit}` and `\label{bilimit-has-small-basis}` -/
+/-! ### Theorems 9.3 and 9.4 -/
 
-/-- Theorem `\label{structurally-continuous-bilimit}` (Sec. 9.1, ll. 4145–4157), continuity part:
+/-- Theorem 9.3 (Sec. 9.1, ll. 4145–4157), continuity part:
 continuity data on each `diagram.D i` induces continuity data on `bilimitDCPO diagram`. -/
-noncomputable def bilimitDCPO_continuityData (diagram : DirectedEPDiagram.{v, u, t, w})
+@[expose]
+noncomputable def bilimitDCPOContinuityData (diagram : DirectedEPDiagram.{v, u, t, w})
     (C : ∀ i : diagram.I.carrier, ContinuityData (diagram.D i)) :
     ContinuityData (bilimitDCPO diagram) := fun σ ↦
   let α : ∀ i : diagram.I.carrier, IndFam.{v} (diagram.D i).toPoset.toPreorder :=
@@ -281,35 +284,37 @@ noncomputable def bilimitDCPO_continuityData (diagram : DirectedEPDiagram.{v, u,
     (fun i ↦ (C i).approximates (σ.val i))
   ⟨bilimitIndFam diagram α h.1, PLift.up (h.2 h.1)⟩
 
-/-- Theorem `\label{structurally-continuous-bilimit}` (Sec. 9.1, ll. 4145–4157), algebraicity part:
+/-- Theorem 9.3 (Sec. 9.1, ll. 4145–4157), algebraicity part:
 algebraicity data on each `diagram.D i` induces algebraicity data on `bilimitDCPO diagram`. -/
-noncomputable def bilimitDCPO_algebraicityData (diagram : DirectedEPDiagram.{v, u, t, w})
+@[expose]
+noncomputable def bilimitDCPOAlgebraicityData (diagram : DirectedEPDiagram.{v, u, t, w})
     (A : ∀ i : diagram.I.carrier, AlgebraicityData (diagram.D i)) :
     AlgebraicityData (bilimitDCPO diagram) := fun σ ↦
   let α : ∀ i : diagram.I.carrier, IndFam.{v} (diagram.D i).toPoset.toPreorder :=
     fun i ↦ (A i).approxFam (σ.val i)
   let h := bilimitApproxFam_directed_approximates diagram σ α
-    (fun i ↦ (algebraicData_to_continuityData (A i)).approximates (σ.val i))
+    (fun i ↦ (algebraicDataToContinuityData (A i)).approximates (σ.val i))
   ⟨bilimitIndFam diagram α h.1,
    PLift.up ⟨(h.2 h.1).sup_eq,
      fun p ↦ bilimitApproxFam_isCompact diagram (fun i ↦ (α i).family)
        (fun i j ↦ (A i).isCompact (σ.val i) j) p⟩⟩
 
-/-- Theorem `\label{bilimit-has-small-basis}` (Sec. 9.1, ll. 4164–4219), small-basis part:
+/-- Theorem 9.4 (Sec. 9.1, ll. 4164–4219), small-basis part:
 if each `diagram.D i` has a small basis `β i`, then `(i, b) ↦ ε_{i, ∞}(β_i(b))` is a small
 basis for `bilimitDCPO diagram`. -/
-noncomputable def bilimitDCPO_smallBasis (diagram : DirectedEPDiagram.{v, u, t, w})
+@[expose]
+noncomputable def bilimitDCPOSmallBasis (diagram : DirectedEPDiagram.{v, u, t, w})
     (β : ∀ i : diagram.I.carrier, SmallBasis (diagram.D i)) :
     SmallBasis (bilimitDCPO diagram) :=
   let B_inf : Type v := Σ i : diagram.I.carrier, (β i).idx
   let β_inf : B_inf → (bilimitDCPO diagram).carrier :=
     fun p ↦ (bilimitEmb diagram p.1).toFun ((β p.1).toFun p.2)
   let hloc : LocalSmall.{v, max u v w, max u t} (bilimitDCPO diagram) :=
-    locally_small_bilimit diagram (fun i ↦ (β i).toLocalSmall)
+    locallySmallBilimit diagram (fun i ↦ (β i).toLocalSmall)
   let C : ContinuityData (bilimitDCPO diagram) :=
-    bilimitDCPO_continuityData diagram (fun i ↦ (β i).toContinuityData)
+    bilimitDCPOContinuityData diagram (fun i ↦ (β i).toContinuityData)
   let hwb : WayBelowSmall (bilimitDCPO diagram) :=
-    localSmall_to_wayBelowSmall_of_continuityData C hloc
+    localSmallToWayBelowSmallOfContinuityData C hloc
   have hsub : ∀ σ : (bilimitDCPO diagram).carrier,
       IsDirected (bilimitDCPO diagram).toPoset
         (fun p : (Σ b : B_inf, PLift (WayBelow (bilimitDCPO diagram) (β_inf b) σ)) ↦
@@ -341,34 +346,35 @@ noncomputable def bilimitDCPO_smallBasis (diagram : DirectedEPDiagram.{v, u, t, 
 
 @[simp] theorem bilimitDCPO_smallBasis_idx (diagram : DirectedEPDiagram.{v, u, t, w})
     (β : ∀ i : diagram.I.carrier, SmallBasis (diagram.D i)) :
-    (bilimitDCPO_smallBasis diagram β).idx = Σ i : diagram.I.carrier, (β i).idx :=
+    (bilimitDCPOSmallBasis diagram β).idx = Σ i : diagram.I.carrier, (β i).idx :=
   rfl
 
 @[simp] theorem bilimitDCPO_smallBasis_apply (diagram : DirectedEPDiagram.{v, u, t, w})
     (β : ∀ i : diagram.I.carrier, SmallBasis (diagram.D i))
     (p : Σ i : diagram.I.carrier, (β i).idx) :
-    (bilimitDCPO_smallBasis diagram β).toFun p =
+    (bilimitDCPOSmallBasis diagram β).toFun p =
       (bilimitEmb diagram p.1).toFun ((β p.1).toFun p.2) :=
   rfl
 
-/-- Theorem `\label{bilimit-has-small-basis}` (Sec. 9.1, ll. 4172–4226), small-compact-basis
+/-- Theorem 9.4 (Sec. 9.1, ll. 4172–4226), small-compact-basis
 part: if each `diagram.D i` has a small compact basis `κ i`, then `(i, b) ↦ ε_{i, ∞}(κ_i(b))` is
 a small compact basis for `bilimitDCPO diagram`. -/
-noncomputable def bilimitDCPO_smallCompactBasis (diagram : DirectedEPDiagram.{v, u, t, w})
+@[expose]
+noncomputable def bilimitDCPOSmallCompactBasis (diagram : DirectedEPDiagram.{v, u, t, w})
     (κ : ∀ i : diagram.I.carrier, SmallCompactBasis (diagram.D i)) :
     SmallCompactBasis (bilimitDCPO diagram) :=
-  (bilimitDCPO_smallBasis diagram (fun i ↦ (κ i).toSmallBasis)).toSmallCompactBasis
+  (bilimitDCPOSmallBasis diagram (fun i ↦ (κ i).toSmallBasis)).toSmallCompactBasis
     (fun p ↦ (bilimitEmb_isCompact_iff diagram p.1).mp ((κ p.1).isCompact p.2))
 
 @[simp] theorem bilimitDCPO_smallCompactBasis_idx (diagram : DirectedEPDiagram.{v, u, t, w})
     (κ : ∀ i : diagram.I.carrier, SmallCompactBasis (diagram.D i)) :
-    (bilimitDCPO_smallCompactBasis diagram κ).idx = Σ i : diagram.I.carrier, (κ i).idx :=
+    (bilimitDCPOSmallCompactBasis diagram κ).idx = Σ i : diagram.I.carrier, (κ i).idx :=
   rfl
 
 @[simp] theorem bilimitDCPO_smallCompactBasis_apply (diagram : DirectedEPDiagram.{v, u, t, w})
     (κ : ∀ i : diagram.I.carrier, SmallCompactBasis (diagram.D i))
     (p : Σ i : diagram.I.carrier, (κ i).idx) :
-    (bilimitDCPO_smallCompactBasis diagram κ).toFun p =
+    (bilimitDCPOSmallCompactBasis diagram κ).toFun p =
       (bilimitEmb diagram p.1).toFun ((κ p.1).toFun p.2) :=
   rfl
 
@@ -376,11 +382,12 @@ noncomputable def bilimitDCPO_smallCompactBasis (diagram : DirectedEPDiagram.{v,
 
 /-- Concrete embedding-projection pair from `omegaDCPO.{0}` to `powersetDCPO.{0, 0} TwoU.{0}`
 sending `P ↦ (b ↦ if b = TwoU.zero then P else 0)` and `A ↦ A(TwoU.zero)`. -/
+@[expose]
 noncomputable def omegaToPowersetTwoEP :
     EPPair omegaDCPO.{0}.toDCPO (powersetDCPO.{0, 0} TwoU.{0}).toDCPO where
   embedding :=
     { toFun := fun P b ↦ match b with | (false, _) => P | (true, _) => Omega.zero.{0}
-      continuous' := PLift.up (fun α hdir ↦ by
+      continuous' := ULift.up (PLift.up (fun α hdir ↦ by
         have hsup : omegaDCPO.{0}.toDCPO.sup α hdir = Omega.exists α :=
           isSupremum_unique _ (omegaDCPO.{0}.toDCPO.isSup_sup α hdir) (omegaDCPO_hasAllSups α)
         rw [hsup]
@@ -392,10 +399,10 @@ noncomputable def omegaToPowersetTwoEP :
         · rcases TwoU.eq_zero_or_one b with rfl | rfl
           · rcases (Omega.holds_exists α).mp hb with ⟨i, hi⟩
             exact (powersetDCPO_le_iff _ _).mp (hB i) TwoU.zero hi
-          · exact False.elim (Omega.holds_zero hb)) }
+          · exact False.elim (Omega.holds_zero hb))) }
   projection :=
     { toFun := fun A ↦ A.eval TwoU.zero
-      continuous' := PLift.up (fun α hdir ↦ by
+      continuous' := ULift.up (PLift.up (fun α hdir ↦ by
         have hsup : (powersetDCPO.{0, 0} TwoU.{0}).toDCPO.sup α hdir = Powerset.iUnion α :=
           isSupremum_unique _ ((powersetDCPO.{0, 0} TwoU.{0}).toDCPO.isSup_sup α hdir)
             (powersetDCPO_hasAllSups α)
@@ -404,26 +411,34 @@ noncomputable def omegaToPowersetTwoEP :
             (Powerset.mem_iUnion α TwoU.zero).mpr ⟨i, h⟩,
           fun Q hQ ↦ (omegaDCPO_le_iff _ _).mpr fun h ↦ ?_⟩
         rcases (Powerset.mem_iUnion α TwoU.zero).mp h with ⟨i, hi⟩
-        exact (omegaDCPO_le_iff _ _).mp (hQ i) hi) }
+        exact (omegaDCPO_le_iff _ _).mp (hQ i) hi)) }
   sectionSpec _ := PLift.up rfl
   deflationSpec := PLift.up (fun A ↦ (powersetDCPO_le_iff _ _).mpr fun b hb ↦ by
     rcases TwoU.eq_zero_or_one b with rfl | rfl
     · exact hb
     · exact False.elim (Omega.holds_zero hb))
 
+/-- `twoPoset.toPreorder` is a constructively directed index preorder. -/
+@[expose]
+noncomputable def twoPosetIsDirectedTrunc :
+    IsDirectedIndexPreorderTrunc twoPoset.toPreorder :=
+  ⟨PropTrunc.mk false, fun a b ↦ ExistsTrunc.mk true
+    ⟨Omega.witnessOfHolds ((twoPoset_le_iff a true).mpr fun _ ↦ rfl),
+     Omega.witnessOfHolds ((twoPoset_le_iff b true).mpr fun _ ↦ rfl)⟩⟩
+
 /-- `twoPoset.toPreorder` is a directed index preorder. -/
 theorem twoPoset_isDirected : IsDirectedIndexPreorder twoPoset.toPreorder :=
-  ⟨⟨false⟩, fun a b ↦ ⟨true,
-    (twoPoset_le_iff a true).mpr fun _ ↦ rfl,
-    (twoPoset_le_iff b true).mpr fun _ ↦ rfl⟩⟩
+  isDirectedIndexPreorder_of_trunc twoPosetIsDirectedTrunc
 
 /-- Stages of the binary diagram (`false ↦ omegaDCPO.{0}`, `true ↦ powersetDCPO.{0, 0} TwoU.{0}`).
 -/
+@[expose]
 noncomputable def twoPosetStage : Bool → DCPO.{0, 1, 0}
   | false => omegaDCPO.{0}.toDCPO
   | true => (powersetDCPO.{0, 0} TwoU.{0}).toDCPO
 
 /-- Transition ep-pairs for `omegaToPowersetTwoDiagram`. -/
+@[expose]
 noncomputable def twoPosetEP :
     ∀ {a b : Bool}, twoPoset.toPreorder.LeWitness a b →
       EPPair (twoPosetStage a) (twoPosetStage b)
@@ -457,50 +472,55 @@ theorem twoPosetEP_comp :
 
 /-- Concrete non-constant binary ep-diagram from `omegaDCPO.{0}` to
 `powersetDCPO.{0, 0} TwoU.{0}` over `twoPoset`. -/
+@[expose]
 noncomputable def omegaToPowersetTwoDiagram : DirectedEPDiagram.{0, 1, 0, 0} where
   I := twoPoset.toPreorder
-  directed := PLift.up twoPoset_isDirected
+  directedTrunc := twoPosetIsDirectedTrunc
   D := twoPosetStage
   ep := fun h ↦ twoPosetEP h
   epId := fun h ↦ PLift.up (twoPosetEP_id h)
   epComp := fun hab hbc hac ↦ PLift.up (twoPosetEP_comp hab hbc hac)
 
 /-- Concrete `SmallCompactBasis` on `bilimitDCPO omegaToPowersetTwoDiagram`. -/
-noncomputable def omegaToPowersetTwo_smallCompactBasis :
+@[expose]
+noncomputable def omegaToPowersetTwoSmallCompactBasis :
     SmallCompactBasis (bilimitDCPO omegaToPowersetTwoDiagram) :=
-  bilimitDCPO_smallCompactBasis omegaToPowersetTwoDiagram fun a ↦
+  bilimitDCPOSmallCompactBasis omegaToPowersetTwoDiagram fun a ↦
     match a with
-    | false => omegaDCPO_smallCompactBasis.{0}
-    | true => powersetDCPO_smallCompactBasis TwoU.{0}
+    | false => omegaDCPOSmallCompactBasis.{0}
+    | true => powersetDCPOSmallCompactBasis TwoU.{0}
 
 /-- Concrete `SmallBasis` on `bilimitDCPO omegaToPowersetTwoDiagram`. -/
-noncomputable def omegaToPowersetTwo_smallBasis :
+@[expose]
+noncomputable def omegaToPowersetTwoSmallBasis :
     SmallBasis (bilimitDCPO omegaToPowersetTwoDiagram) :=
-  bilimitDCPO_smallBasis omegaToPowersetTwoDiagram fun a ↦
+  bilimitDCPOSmallBasis omegaToPowersetTwoDiagram fun a ↦
     match a with
-    | false => omegaDCPO_smallCompactBasis.{0}.toSmallBasis
-    | true => (powersetDCPO_smallCompactBasis TwoU.{0}).toSmallBasis
+    | false => omegaDCPOSmallCompactBasis.{0}.toSmallBasis
+    | true => (powersetDCPOSmallCompactBasis TwoU.{0}).toSmallBasis
 
 /-- Concrete `AlgebraicityData` on `bilimitDCPO omegaToPowersetTwoDiagram`. -/
-noncomputable def omegaToPowersetTwo_algebraicityData :
+@[expose]
+noncomputable def omegaToPowersetTwoAlgebraicityData :
     AlgebraicityData (bilimitDCPO omegaToPowersetTwoDiagram) :=
-  bilimitDCPO_algebraicityData omegaToPowersetTwoDiagram fun a ↦
+  bilimitDCPOAlgebraicityData omegaToPowersetTwoDiagram fun a ↦
     match a with
-    | false => omegaDCPO_algebraicityData.{0}
-    | true => (powersetDCPO_smallCompactBasis TwoU.{0}).toAlgebraicityData
+    | false => omegaDCPOAlgebraicityData.{0}
+    | true => (powersetDCPOSmallCompactBasis TwoU.{0}).toAlgebraicityData
 
 /-- Concrete `ContinuityData` on `bilimitDCPO omegaToPowersetTwoDiagram`. -/
-noncomputable def omegaToPowersetTwo_continuityData :
+@[expose]
+noncomputable def omegaToPowersetTwoContinuityData :
     ContinuityData (bilimitDCPO omegaToPowersetTwoDiagram) :=
-  bilimitDCPO_continuityData omegaToPowersetTwoDiagram fun a ↦
+  bilimitDCPOContinuityData omegaToPowersetTwoDiagram fun a ↦
     match a with
-    | false => omegaDCPO_continuityData.{0}
-    | true => (powersetDCPO_smallCompactBasis TwoU.{0}).toSmallBasis.toContinuityData
+    | false => omegaDCPOContinuityData.{0}
+    | true => (powersetDCPOSmallCompactBasis TwoU.{0}).toSmallBasis.toContinuityData
 
 /-- Non-vacuity benchmark on `omegaToPowersetTwoDiagram`: exhibits two distinct compact elements
-`e₀` and `e₁` (in the image of `omegaToPowersetTwo_smallCompactBasis`, with a `smallBasis` witness
-way below `e₁`, approximated by `omegaToPowersetTwo_algebraicityData` and
-`omegaToPowersetTwo_continuityData`) with `WayBelow (bilimitDCPO omegaToPowersetTwoDiagram) e₀ e₁`.
+`e₀` and `e₁` (in the image of `omegaToPowersetTwoSmallCompactBasis`, with a `smallBasis` witness
+way below `e₁`, approximated by `omegaToPowersetTwoAlgebraicityData` and
+`omegaToPowersetTwoContinuityData`) with `WayBelow (bilimitDCPO omegaToPowersetTwoDiagram) e₀ e₁`.
 -/
 theorem omegaToPowersetTwo_nontrivial_wayBelow :
     ∃ (e₀ e₁ : (bilimitDCPO omegaToPowersetTwoDiagram).carrier),
@@ -508,17 +528,17 @@ theorem omegaToPowersetTwo_nontrivial_wayBelow :
       WayBelow (bilimitDCPO omegaToPowersetTwoDiagram) e₀ e₁ ∧
       IsCompact (bilimitDCPO omegaToPowersetTwoDiagram) e₀ ∧
       IsCompact (bilimitDCPO omegaToPowersetTwoDiagram) e₁ ∧
-      (∃ p₀ : omegaToPowersetTwo_smallCompactBasis.idx,
-        omegaToPowersetTwo_smallCompactBasis.toFun p₀ = e₀) ∧
-      (∃ p₁ : omegaToPowersetTwo_smallCompactBasis.idx,
-        omegaToPowersetTwo_smallCompactBasis.toFun p₁ = e₁) ∧
-      (∃ q₁ : omegaToPowersetTwo_smallBasis.idx,
+      (∃ p₀ : omegaToPowersetTwoSmallCompactBasis.idx,
+        omegaToPowersetTwoSmallCompactBasis.toFun p₀ = e₀) ∧
+      (∃ p₁ : omegaToPowersetTwoSmallCompactBasis.idx,
+        omegaToPowersetTwoSmallCompactBasis.toFun p₁ = e₁) ∧
+      (∃ q₁ : omegaToPowersetTwoSmallBasis.idx,
         WayBelow (bilimitDCPO omegaToPowersetTwoDiagram)
-          (omegaToPowersetTwo_smallBasis.toFun q₁) e₁) ∧
+          (omegaToPowersetTwoSmallBasis.toFun q₁) e₁) ∧
       indSupMap (bilimitDCPO omegaToPowersetTwoDiagram)
-        (omegaToPowersetTwo_algebraicityData.approxFam e₁) = e₁ ∧
+        (omegaToPowersetTwoAlgebraicityData.approxFam e₁) = e₁ ∧
       Approximates (bilimitDCPO omegaToPowersetTwoDiagram) e₀
-        (omegaToPowersetTwo_continuityData.approxFam e₀) := by
+        (omegaToPowersetTwoContinuityData.approxFam e₀) := by
   let e₀ : (bilimitDCPO omegaToPowersetTwoDiagram).carrier :=
     (bilimitEmb omegaToPowersetTwoDiagram false).toFun Omega.one.{0}
   let s₁ : Powerset.{0, 0} TwoU.{0} :=
@@ -564,16 +584,16 @@ theorem omegaToPowersetTwo_nontrivial_wayBelow :
     exact Omega.holds_zero hmem'
   have hwb : WayBelow (bilimitDCPO omegaToPowersetTwoDiagram) e₀ e₁ :=
     (isCompact_wayBelow_iff_le hc₀).mpr hle
-  have hex₀ : ∃ p₀ : omegaToPowersetTwo_smallCompactBasis.idx,
-      omegaToPowersetTwo_smallCompactBasis.toFun p₀ = e₀ :=
+  have hex₀ : ∃ p₀ : omegaToPowersetTwoSmallCompactBasis.idx,
+      omegaToPowersetTwoSmallCompactBasis.toFun p₀ = e₀ :=
     ⟨⟨false, TwoU.one⟩, rfl⟩
-  have hex₁ : ∃ p₁ : omegaToPowersetTwo_smallCompactBasis.idx,
-      omegaToPowersetTwo_smallCompactBasis.toFun p₁ = e₁ :=
-    omegaToPowersetTwo_smallCompactBasis.exists_eq_of_isCompact hc₁
-  rcases (omegaToPowersetTwo_smallBasis.wayBelow_iff e₀ e₁).mp hwb with ⟨q₁, hq₁, _⟩
+  have hex₁ : ∃ p₁ : omegaToPowersetTwoSmallCompactBasis.idx,
+      omegaToPowersetTwoSmallCompactBasis.toFun p₁ = e₁ :=
+    omegaToPowersetTwoSmallCompactBasis.exists_eq_of_isCompact hc₁
+  rcases (omegaToPowersetTwoSmallBasis.wayBelow_iff e₀ e₁).mp hwb with ⟨q₁, hq₁, _⟩
   exact ⟨e₀, e₁, hne, hwb, hc₀, hc₁, hex₀, hex₁, ⟨q₁, hq₁⟩,
-    omegaToPowersetTwo_algebraicityData.sup_eq e₁,
-    omegaToPowersetTwo_continuityData.approximates e₀⟩
+    omegaToPowersetTwoAlgebraicityData.sup_eq e₁,
+    omegaToPowersetTwoContinuityData.approximates e₀⟩
 
 end
 end Papers.arxiv_2407_06956

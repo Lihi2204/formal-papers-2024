@@ -23,6 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2401.06615"
     source_category: "arxiv"
     arxiv: "2401.06615"
+    arxiv_version: "v2"
     venue: "New York Journal of Mathematics, volume 30, pages 513-520, 2024"
 
 related_formalizations:

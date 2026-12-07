@@ -22,7 +22,7 @@ import TauCeti.GroupTheory.SpecificGroups.Cyclic.PowMonoidHom
 # Section 2: Right $q^t$-Partial Scatteredness, Scatteredness Criteria, and Power Sets
 
 Formalizes Section 2 (`main.tex`, lines 266–493,
-`arXiv:2402.14742v1`): Theorem 2.2 (`isRightPartiallyScattered_quadrinomialMap`), Theorem 2.3
+`arXiv:2402.14742v5`): Theorem 2.2 (`isRightPartiallyScattered_quadrinomialMap`), Theorem 2.3
 (`isScattered_quadrinomialMap`), Proposition 2.4
 (`not_isScattered_quadrinomialMap_of_sigma_add_one_pow`), Proposition 2.5
 (`skewPowerSet_eq_pow_eq`, `skewPowerSet_*`, `ncard_skewPowerSet_*`), Corollary 2.6

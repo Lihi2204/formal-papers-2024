@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sarah Chehade, Andrea Delgado, Shuzhou
    Wang, Zhenhua Wang, "Error estimates and higher order Trotter product formulas in
-   Jordan-Banach algebras", arXiv:2412.20604, https://arxiv.org/abs/2412.20604, DOI:
-   https://doi.org/10.1016/j.laa.2025.10.032. Original paper copyright (c) 2026 the author(s),
+   Jordan-Banach algebras", arXiv:2412.20604v3, https://arxiv.org/abs/2412.20604, DOI:
+   https://doi.org/10.1016/j.laa.2025.10.032. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -21,7 +21,7 @@ import TauCeti.LinearAlgebra.Matrix.Pauli
 # Higher-Order Jordan–Trotter Product Formulas: Third Order and Beyond
 
 Formalization of Section 4 of Chehade, Delgado, S. Wang, and Z. Wang
-(`arXiv:2412.20604`), under standard Lean axioms:
+(`arXiv:2412.20604v3`), under standard Lean axioms:
 
 * **Theorem 4.1 & Corollary 4.2** (`norm_exp_add_sub_trotterQ3_le`,
   `exp_add_sub_trotterQ3_isBigO`, `assocQ3`, `norm_exp_add_sub_assocQ3_le`,
@@ -150,7 +150,7 @@ theorem sum_range_four_trotterS2TildeCoeff (a b : A) (z : 𝕜) :
     ∑ k ∈ range 4, z ^ k • trotterS2TildeCoeff 𝕜 a b k = trotterT3STilde 𝕜 a b z := by
   change ∑ k ∈ range 4, z ^ k • trotterS2PairCoeff 𝕜 b a k = _
   rw [sum_range_four_trotterS2PairCoeff, trotterT3STilde_eq_swap]
-/-- Remainder estimate `\label{inqt:T3o}` for `exp (z • (a + b)) - trotterT3O 𝕜 a b z`. -/
+/-- Remainder estimate Eq. (4.6) for `exp (z • (a + b)) - trotterT3O 𝕜 a b z`. -/
 theorem norm_exp_add_sub_trotterT3O_le (a b : A) (z : 𝕜) :
     ‖JordanBanach.exp 𝕜 (z • (a + b)) - trotterT3O 𝕜 a b z‖ ≤
       (‖z‖ ^ 4 * (‖a‖ + ‖b‖) ^ 4 / 24) * Real.exp (‖z‖ * (‖a‖ + ‖b‖)) := by
@@ -159,21 +159,21 @@ theorem norm_exp_add_sub_trotterT3O_le (a b : A) (z : 𝕜) :
   simp only [trotterTarget_def, sum_range_four_trotterTargetCoeff, Fin.sum_univ_two,
     Matrix.cons_val_zero, Matrix.cons_val_one, show (4 ! : ℝ) = 24 by norm_num, mul_pow,
     one_mul] at hrem; exact hrem.trans (by gcongr <;> exact norm_add_le a b)
-/-- Remainder estimate `\label{inqt:T3j}` for `trotterJ2Pair 𝕜 a b z - trotterT3J 𝕜 a b z`. -/
+/-- Remainder estimate Eq. (4.8) for `trotterJ2Pair 𝕜 a b z - trotterT3J 𝕜 a b z`. -/
 theorem norm_trotterJ2Pair_sub_trotterT3J_le (a b : A) (z : 𝕜) :
     ‖trotterJ2Pair 𝕜 a b z - trotterT3J 𝕜 a b z‖ ≤
       (‖z‖ ^ 4 * (‖a‖ + ‖b‖) ^ 4 / 24) * Real.exp (‖z‖ * (‖a‖ + ‖b‖)) := by
   simpa only [sum_range_four_trotterJ2PairCoeff, one_mul, mul_pow, show (4 ! : ℝ) = 24 by
     norm_num] using (isNormalizedExpMajorized_trotterJ2Pair 𝕜 a b).norm_sub_sum_le
     (hasEntireCoeffSeries_trotterJ2Pair 𝕜 a b) (N := 4) (by omega) z
-/-- Remainder estimate `\label{inqt:T3s}` for `trotterS2Pair 𝕜 a b z - trotterT3S 𝕜 a b z`. -/
+/-- Remainder estimate Eq. (4.9) for `trotterS2Pair 𝕜 a b z - trotterT3S 𝕜 a b z`. -/
 theorem norm_trotterS2Pair_sub_trotterT3S_le (a b : A) (z : 𝕜) :
     ‖trotterS2Pair 𝕜 a b z - trotterT3S 𝕜 a b z‖ ≤
       3 * (‖z‖ ^ 4 * (‖a‖ + ‖b‖) ^ 4 / 24) * Real.exp (‖z‖ * (‖a‖ + ‖b‖)) := by
   simpa only [sum_range_four_trotterS2PairCoeff, mul_pow, show (4 ! : ℝ) = 24 by norm_num] using
     (isNormalizedExpMajorized_trotterS2Pair 𝕜 a b).norm_sub_sum_le
       (hasEntireCoeffSeries_trotterS2Pair 𝕜 a b) (N := 4) (by omega) z
-/-- Remainder estimate `\label{inqt:tT3s}` for `trotterS2Tilde - trotterT3STilde`. -/
+/-- Remainder estimate Eq. (4.10) for `trotterS2Tilde - trotterT3STilde`. -/
 theorem norm_trotterS2Tilde_sub_trotterT3STilde_le (a b : A) (z : 𝕜) :
     ‖trotterS2Tilde 𝕜 a b z - trotterT3STilde 𝕜 a b z‖ ≤
       3 * (‖z‖ ^ 4 * (‖a‖ + ‖b‖) ^ 4 / 24) * Real.exp (‖z‖ * (‖a‖ + ‖b‖)) := by
@@ -200,7 +200,7 @@ theorem norm_exp_add_sub_trotterQ3_le (a b : A) (z : 𝕜) :
   rw [← sub_sub_sub_cancel_right _ (trotterQ3 𝕜 a b z) (trotterT3O 𝕜 a b z)]
   exact ((norm_sub_le _ _).trans (add_le_add (norm_exp_add_sub_trotterT3O_le 𝕜 a b z)
     h1)).trans_eq (by dsimp only [R]; ring)
-/-- Theorem 4.1 (`\label{eqt:3order:lc}` over `𝕜`): `exp (z • (a + b)) - trotterQ3 𝕜 a b z` is
+/-- Theorem 4.1 (Eq. (4.2) over `𝕜`): `exp (z • (a + b)) - trotterQ3 𝕜 a b z` is
 `O(z ^ 4)` as `z → 0` in `𝕜`. -/
 theorem exp_add_sub_trotterQ3_isBigO (a b : A) :
     (fun z : 𝕜 ↦ JordanBanach.exp 𝕜 (z • (a + b)) - trotterQ3 𝕜 a b z) =O[𝓝 (0 : 𝕜)]
@@ -211,7 +211,7 @@ theorem exp_add_sub_trotterQ3_isBigO (a b : A) :
   have hexp : Real.exp (‖z‖ * (‖a‖ + ‖b‖)) ≤ Real.exp (‖a‖ + ‖b‖) := Real.exp_le_exp.mpr <|
     mul_le_of_le_one_left (by positivity) (mem_ball_zero_iff.mp hz).le
   exact (mul_le_mul_of_nonneg_left hexp (by positivity)).trans_eq (by ring)
-/-- Theorem 4.1 (`\label{eqt:3order:lc}` along `ℝ → 𝕜`). -/
+/-- Theorem 4.1 (Eq. (4.2) along `ℝ → 𝕜`). -/
 theorem exp_add_sub_trotterQ3_isBigO_real (a b : A) :
     (fun t : ℝ ↦ JordanBanach.exp 𝕜 ((t : 𝕜) • (a + b)) - trotterQ3 𝕜 a b (t : 𝕜)) =O[𝓝 (0 : ℝ)]
       fun t : ℝ ↦ t ^ 4 := isBigO_real_of_field (exp_add_sub_trotterQ3_isBigO 𝕜 a b)
@@ -876,7 +876,7 @@ section SymmetryBoost
 section
 variable (𝕜 : Type*) {A : Type*} [RCLike 𝕜] [JordanBanachAlgebra 𝕜 A]
 
-/-- Parity boost (true core of Theorem 4.6 `\label{thm:Trotter:higher:symmetry:JordanBanach}`). -/
+/-- Parity boost (true core of Theorem 4.6). -/
 theorem isBigO_odd_of_isJordanInverse_neg {m l : ℕ} (hl : 1 ≤ l) (a : Fin m → A)
     {Q : 𝕜 → A} (hQ_an : AnalyticAt 𝕜 Q 0)
     (hinv : ∀ t : 𝕜, CommJordan.IsJordanInverse 𝕜 (Q t) (Q (-t)))

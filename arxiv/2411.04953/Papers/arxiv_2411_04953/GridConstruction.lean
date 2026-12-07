@@ -32,8 +32,10 @@ This module formalizes the `n × (m + 1)` Grid Circuit (`fig:nekomata_constructi
   size-`≤ n + 3 m` (`16 |S|^2 m ≤ 2^{2n}`) `QAC_S` circuit preparing an
   `(8 * |S| / 2^n)`-approximate `n`-nekomata.
 * **Sharpness and refutation of `O(|S|^2 2^{-2n})` (`theorem_grid_sharpness`,
-  `disproof_grid_quadratic_error`)**: every target-aligned `n`-nekomata has infidelity at least
-  `|S| / (4 * 2^n)` against the grid state, showing the proof's `O(|S| 2^{-n})` bound is tight.
+  `disproof_grid_quadratic_error`, `theorem_grid_sharpness_any_perm`,
+  `disproof_grid_quadratic_error_any_perm`)**: every `n`-nekomata (target-aligned or under any
+  qubit permutation) has infidelity at least `|S| / (4 * 2^n)` against the grid state, showing the
+  proof's `O(|S| 2^{-n})` bound is tight.
 
 ## Main definitions
 
@@ -43,8 +45,9 @@ This module formalizes the `n × (m + 1)` Grid Circuit (`fig:nekomata_constructi
 
 * `gridCircuit_eval_apply`, `gridCircuit_outcome_bounds`: exact amplitudes and target probabilities.
 * `theorem_grid`: repaired Theorem `GRID` (`main.tex:343-397`).
-* `theorem_grid_sharpness`, `disproof_grid_quadratic_error`: sharpness witness (`Ω(|S| 2^{-n})`)
-  refuting the literal `O(|S|^2 2^{-2n})` statement claim.
+* `theorem_grid_sharpness`, `disproof_grid_quadratic_error`, `theorem_grid_sharpness_any_perm`,
+  `disproof_grid_quadratic_error_any_perm`: sharpness witnesses (`Ω(|S| 2^{-n})`) refuting the
+  literal `O(|S|^2 2^{-2n})` statement claim.
 -/
 
 public section
@@ -1085,6 +1088,60 @@ theorem theorem_grid_sharpness {n : ℕ} (hn : 0 < n) {S : Finset (Fin n → Boo
       ← measureProb, measureProb_univ, hnormΨ, one_pow]
   linarith
 
+private theorem disproof_grid_quadratic_lt_r4 (C : ℝ) :
+    ∃ (n : ℕ), 0 < n ∧ ∃ (S : Finset (Fin n → Bool)),
+      IsParityRestricted S ∧ S.Nonempty ∧ 16 * S.card ≤ 2 ^ n ∧
+      C * ((S.card : ℝ) / (2 ^ n : ℝ)) ^ 2 < (S.card : ℝ) / (4 * (2 ^ n : ℝ)) := by
+  let k : ℕ := max 128 (Nat.ceil (max C 0) * 4 + 1) ^ 2
+  let n : ℕ := 2 * k
+  have hn : 0 < n := by dsimp only [n, k]; positivity
+  let S : Finset (Fin n → Bool) := exactWeightSet n k
+  have hcard_eq : S.card = k.centralBinom := by rw [card_exactWeightSet]; rfl
+  have hne : S.Nonempty := Finset.card_pos.mp (by rw [hcard_eq]; exact Nat.centralBinom_pos k)
+  have hub := Nat.centralBinom_mul_sqrt_le_four_pow k
+  have h4k : (4 : ℝ) ^ k = (2 ^ n : ℝ) := by dsimp only [n]; rw [pow_mul]; norm_num
+  have hr_le_inv_sqrt : (S.card : ℝ) / (2 ^ n : ℝ) ≤ 1 / Real.sqrt (2 * k + 1) := by
+    rw [hcard_eq, ← h4k, div_le_div_iff₀ (by positivity) (by positivity), one_mul]; exact hub
+  have h16 : 16 * S.card ≤ 2 ^ n := by
+    have hsq16 : (16 : ℝ) ≤ Real.sqrt (2 * k + 1) := by
+      rw [Real.le_sqrt (by norm_num) (by positivity)]
+      have hk128 : 128 ≤ k := by
+        calc 128 ≤ 128 ^ 2 := by norm_num
+          _ ≤ k := Nat.pow_le_pow_left (le_max_left _ _) 2
+      have : (128 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk128
+      linarith
+    have hreal : (16 : ℝ) * (S.card : ℝ) ≤ (2 ^ n : ℝ) := by
+      have h1 : (S.card : ℝ) * 16 ≤ (S.card : ℝ) * Real.sqrt (2 * k + 1) :=
+        mul_le_mul_of_nonneg_left hsq16 (Nat.cast_nonneg _)
+      rw [hcard_eq] at h1; rw [hcard_eq, ← h4k]; linarith
+    exact_mod_cast hreal
+  refine ⟨n, hn, S, isParityRestricted_exactWeightSet n k, hne, h16, ?_⟩
+  have hr_pos : 0 < (S.card : ℝ) / (2 ^ n : ℝ) := by
+    have : 0 < S.card := Finset.card_pos.mpr hne; positivity
+  have hC_lt : C * ((S.card : ℝ) / (2 ^ n : ℝ)) < 1 / 4 := by
+    have hC_le : C ≤ (Nat.ceil (max C 0) : ℝ) := (le_max_left C 0).trans (Nat.le_ceil _)
+    have hsqrt_gt : 4 * (Nat.ceil (max C 0) : ℝ) < Real.sqrt (2 * k + 1) := by
+      rw [Real.lt_sqrt (by positivity)]
+      have hk_ge : (Nat.ceil (max C 0) * 4 + 1) ^ 2 ≤ k :=
+        Nat.pow_le_pow_left (le_max_right _ _) 2
+      have hk_real : ((Nat.ceil (max C 0) : ℝ) * 4 + 1) ^ 2 ≤ (k : ℝ) := by exact_mod_cast hk_ge
+      nlinarith
+    have h1 : C * ((S.card : ℝ) / (2 ^ n : ℝ)) ≤
+        (Nat.ceil (max C 0) : ℝ) * (1 / Real.sqrt (2 * k + 1)) := by
+      calc C * ((S.card : ℝ) / (2 ^ n : ℝ))
+          ≤ (Nat.ceil (max C 0) : ℝ) * ((S.card : ℝ) / (2 ^ n : ℝ)) :=
+            mul_le_mul_of_nonneg_right hC_le hr_pos.le
+        _ ≤ (Nat.ceil (max C 0) : ℝ) * (1 / Real.sqrt (2 * k + 1)) :=
+            mul_le_mul_of_nonneg_left hr_le_inv_sqrt (Nat.cast_nonneg _)
+    have h2 : (Nat.ceil (max C 0) : ℝ) * (1 / Real.sqrt (2 * k + 1)) < 1 / 4 := by
+      rw [mul_one_div, div_lt_div_iff₀ (by positivity) (by norm_num)]; linarith
+    linarith
+  have h1 := mul_lt_mul_of_pos_right hC_lt hr_pos
+  have hrew1 : C * ((S.card : ℝ) / (2 ^ n : ℝ)) * ((S.card : ℝ) / (2 ^ n : ℝ)) =
+      C * ((S.card : ℝ) / (2 ^ n : ℝ)) ^ 2 := by ring
+  have hrew2 : 1 / 4 * ((S.card : ℝ) / (2 ^ n : ℝ)) = (S.card : ℝ) / (4 * (2 ^ n : ℝ)) := by ring
+  linarith
+
 /-- **Refutation of the literal `O(|S|^2 2^{-2n})` error claim in Theorem `GRID`
 (`main.tex:344`)**: for every constant `C : ℝ`, there exists an even `n ≥ 4` and a nonempty
 parity-restricted set `S = exactWeightSet n (n / 2)` with `16 * |S| ≤ 2^n` whose grid state has
@@ -1096,67 +1153,299 @@ theorem disproof_grid_quadratic_error (C : ℝ) :
         C * ((S.card : ℝ) / (2 ^ n : ℝ)) ^ 2 <
           1 - ‖inner ℂ (mkNekomata (n := n) ψ₀ ψ₁)
             ((gridCircuit hn S (gridColumns n S.card)).eval (ket fun _ => false))‖ ^ 2 := by
-  let k : ℕ := max 128 (Nat.ceil (max C 0) * 4 + 1) ^ 2
-  let n : ℕ := 2 * k
-  have hn : 0 < n := by dsimp only [n, k]; positivity
-  let S : Finset (Fin n → Bool) := exactWeightSet n k
-  have hcard_eq : S.card = k.centralBinom := by
-    rw [card_exactWeightSet]; rfl
-  have hne : S.Nonempty := Finset.card_pos.mp (by rw [hcard_eq]; exact Nat.centralBinom_pos k)
-  have hub := Nat.centralBinom_mul_sqrt_le_four_pow k
-  have h4k : (4 : ℝ) ^ k = (2 ^ n : ℝ) := by
-    dsimp only [n]; rw [pow_mul]; norm_num
-  have hr_le_inv_sqrt : (S.card : ℝ) / (2 ^ n : ℝ) ≤ 1 / Real.sqrt (2 * k + 1) := by
-    rw [hcard_eq, ← h4k, div_le_div_iff₀ (by positivity) (by positivity), one_mul]
-    exact hub
-  have h16 : 16 * S.card ≤ 2 ^ n := by
-    have hsq16 : (16 : ℝ) ≤ Real.sqrt (2 * k + 1) := by
-      rw [Real.le_sqrt (by norm_num) (by positivity)]
-      have hk128 : 128 ≤ k := by
-        dsimp only [k]
-        calc 128 ≤ 128 ^ 2 := by norm_num
-          _ ≤ max 128 (Nat.ceil (max C 0) * 4 + 1) ^ 2 :=
-            Nat.pow_le_pow_left (le_max_left _ _) 2
-      have : (128 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk128
+  obtain ⟨n, hn, S, hPR, hne, h16, hlt⟩ := disproof_grid_quadratic_lt_r4 C
+  refine ⟨n, hn, S, hPR, hne, h16, fun ψ₀ ψ₁ h₀ h₁ => ?_⟩
+  linarith [(theorem_grid_sharpness hn hPR hne h16).2 ψ₀ ψ₁ h₀ h₁]
+
+private theorem gridCircuit_colAllOneProb {n : ℕ} (hn : 0 < n) {S : Finset (Fin n → Bool)}
+    (hS : IsParityRestricted S) (m : ℕ) (j₀ : Fin m) :
+    let r : ℝ := (S.card : ℝ) / (2 ^ n : ℝ)
+    let γ₁ : ℝ := (2 * r) ^ 2
+    let p₁ : ℝ := (1 - 2 * γ₁) ^ 2
+    measureProb ((gridCircuit hn S m).eval (ket fun _ => false))
+        (Finset.univ.filter fun y : Fin (n + n * m) → Bool =>
+          ∀ i : Fin n, y (gridColEmb n m j₀ i) = true) = p₁ := by
+  intro r γ₁ p₁
+  let φ := (reflectPsiCircuit hn S).eval (ket fun _ => true)
+  obtain ⟨_, hp1⟩ := reflectPsiCircuit_probs hn hS
+  have hnormφ : (∑ w : Fin n → Bool, ‖φ.ofLp w‖ ^ 2) = 1 := by
+    rw [← EuclideanSpace.norm_sq_eq, (reflectPsiCircuit hn S).norm_eval, norm_ket, one_pow]
+  rw [measureProb]
+  have hterm (y : Fin (n + n * m) → Bool) :
+      ‖((gridCircuit hn S m).eval (ket fun _ => false)).ofLp y‖ ^ 2 =
+        if ∀ i : Fin n, y (Fin.castAdd (n * m) i) =
+            decide (∀ j : Fin m, y (gridColEmb n m j i) = true) then
+          ∏ j : Fin m, ‖φ.ofLp (fun i => y (gridColEmb n m j i))‖ ^ 2
+        else 0 := by
+    rw [gridCircuit_eval_apply]
+    by_cases h : ∀ i : Fin n, y (Fin.castAdd (n * m) i) =
+        decide (∀ j : Fin m, y (gridColEmb n m j i) = true)
+    · rw [ite_eq_left h, ite_eq_left h, one_mul, norm_prod, Finset.prod_pow]
+    · rw [ite_eq_right h, ite_eq_right h, zero_mul, norm_zero, zero_pow two_ne_zero]
+  rw [Finset.sum_congr rfl fun y _ => hterm y, ← Finset.sum_filter]
+  have hbij : (∑ y ∈ Finset.univ.filter (fun y : Fin (n + n * m) → Bool =>
+        (∀ i : Fin n, y (gridColEmb n m j₀ i) = true) ∧
+        (∀ i : Fin n, y (Fin.castAdd (n * m) i) =
+          decide (∀ j : Fin m, y (gridColEmb n m j i) = true))),
+        ∏ j : Fin m, ‖φ.ofLp (fun i => y (gridColEmb n m j i))‖ ^ 2) =
+      ∑ z ∈ Finset.univ.filter (fun z : Fin m → Fin n → Bool => z j₀ = fun _ => true),
+        ∏ j : Fin m, ‖φ.ofLp (z j)‖ ^ 2 := by
+    refine Finset.sum_bij (fun y _ => fun j i => y (gridColEmb n m j i)) ?_ ?_ ?_ ?_
+    · intro y hy
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hy ⊢; exact funext fun i => hy.1 i
+    · intro y₁ hy₁ y₂ hy₂ h
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hy₁ hy₂
+      apply (splitGrid n m).injective
+      refine Prod.ext (funext fun i => ?_) (funext fun j => funext fun i => ?_)
+      · simp only [splitGrid, Equiv.coe_fn_mk, hy₁.2 i, hy₂.2 i]
+        congr 1; exact propext ⟨fun hc j => by simpa [← congrFun (congrFun h j) i] using hc j,
+          fun hc j => by simpa [congrFun (congrFun h j) i] using hc j⟩
+      · exact congrFun (congrFun h j) i
+    · intro z hz
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hz
+      refine ⟨(splitGrid n m).symm (fun i => decide (∀ j : Fin m, z j i = true), z), ?_, ?_⟩
+      · simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+        have h1 : ∀ i, (splitGrid n m).symm (fun i => decide (∀ j : Fin m, z j i = true), z)
+            (Fin.castAdd (n * m) i) = decide (∀ j : Fin m, z j i = true) := fun i =>
+          congrFun (congrArg Prod.fst ((splitGrid n m).apply_symm_apply _)) i
+        have h2 : ∀ j i, (splitGrid n m).symm (fun i => decide (∀ j : Fin m, z j i = true), z)
+            (gridColEmb n m j i) = z j i := fun j i =>
+          congrFun (congrFun (congrArg Prod.snd ((splitGrid n m).apply_symm_apply _)) j) i
+        exact ⟨fun i => by rw [h2, hz], fun i => by simp [h1, h2]⟩
+      · funext j i
+        exact congrFun (congrFun (congrArg Prod.snd ((splitGrid n m).apply_symm_apply _)) j) i
+    · intro y _; rfl
+  rw [Finset.filter_filter, hbij]
+  have hpi : (Finset.univ.filter fun z : Fin m → Fin n → Bool => z j₀ = fun _ => true) =
+      Fintype.piFinset fun j : Fin m =>
+        if j = j₀ then ({fun _ => true} : Finset (Fin n → Bool)) else Finset.univ := by
+    ext z; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Fintype.mem_piFinset]
+    exact ⟨fun hz j => by
+      split_ifs with hj
+      · subst hj; simp [hz]
+      · exact Finset.mem_univ _,
+      fun hz => by simpa using hz j₀⟩
+  rw [hpi, ← Finset.prod_univ_sum (f := fun (j : Fin m) (w : Fin n → Bool) => ‖φ.ofLp w‖ ^ 2)]
+  have hprod : (∏ j : Fin m, ∑ w ∈ (if j = j₀ then ({fun _ => true} : Finset (Fin n → Bool))
+        else Finset.univ), ‖φ.ofLp w‖ ^ 2) = ∏ j : Fin m, if j = j₀ then p₁ else 1 := by
+    refine Finset.prod_congr rfl fun j _ => ?_
+    split_ifs with hj
+    · simpa [Finset.sum_singleton] using hp1
+    · exact hnormφ
+  rw [hprod, Finset.prod_ite_eq', ite_eq_left (Finset.mem_univ j₀)]
+
+/-- **Permutation-invariant sharpness of Theorem `GRID` (`main.tex:343-397`)**:
+for every nonempty parity-restricted `S ⊆ {0, 1}^n` (`n ≥ 1`, `16 * |S| ≤ 2^n`), the grid state
+`Ψ = (gridCircuit hn S (gridColumns n |S|)).eval |0⟩` has infidelity at least `|S| / (4 * 2^n)`
+against *every* `n`-nekomata `ν` (`IsNekomata n (n * m) ν`, under arbitrary qubit ordering `σ`). -/
+theorem theorem_grid_sharpness_any_perm {n : ℕ} (hn : 0 < n) {S : Finset (Fin n → Bool)}
+    (hS : IsParityRestricted S) (hne : S.Nonempty) (hcard : 16 * S.card ≤ 2 ^ n) :
+    let m := gridColumns n S.card
+    let Ψ := (gridCircuit hn S m).eval (ket fun _ => false)
+    ∀ ν : Qubits (n + n * m), IsNekomata n (n * m) ν →
+      (S.card : ℝ) / (4 * (2 ^ n : ℝ)) ≤ 1 - ‖inner ℂ ν Ψ‖ ^ 2 := by
+  intro m Ψ ν hν
+  obtain ⟨σ, ψ₀, ψ₁, hψ₀, hψ₁, hνeq⟩ := isNekomata_iff.mp hν
+  have hν_apply (y : Fin (n + n * m) → Bool) :
+      ν.ofLp y = (mkNekomata (n := n) ψ₀ ψ₁).ofLp (y ∘ σ.symm) := by
+    have := congrArg (fun φ : Qubits (n + n * m) => φ.ofLp (y ∘ σ.symm)) hνeq
+    have hsub : (y ∘ σ.symm) ∘ σ = y := funext fun q => by simp
+    rw [permuteQubits_apply, hsub] at this
+    exact this
+  let f : Fin n → Fin (n + n * m) := fun i => σ.symm (Fin.castAdd (n * m) i)
+  have hf_inj : Function.Injective f := fun _ _ h =>
+    Fin.castAdd_injective n (n * m) (σ.symm.injective h)
+  have hnormν : ‖ν‖ = 1 := by
+    rw [← (permuteQubits σ).norm_map ν, hνeq]; exact norm_mkNekomata hn hψ₀ hψ₁
+  have hnormΨ : ‖Ψ‖ = 1 := by dsimp only [Ψ]; rw [(gridCircuit hn S m).norm_eval, norm_ket]
+  by_cases hlt : ∀ i : Fin n, (f i).1 < n
+  · let g : Fin n → Fin n := fun i => ⟨(f i).1, hlt i⟩
+    have hg_surj : Function.Surjective g :=
+      ((Fintype.bijective_iff_injective_and_card g).mpr
+        ⟨fun a b h =>
+          hf_inj (Fin.ext (by have hv : (g a).1 = (g b).1 := congrArg Fin.val h; exact hv)),
+          rfl⟩).2
+    let Sgood : Finset (Fin (n + n * m) → Bool) := Finset.univ.filter fun y =>
+      (∀ i : Fin n, y (Fin.castAdd (n * m) i) = false) ∨
+      (∀ i : Fin n, y (Fin.castAdd (n * m) i) = true)
+    let Sbad : Finset (Fin (n + n * m) → Bool) := Finset.univ.filter fun y =>
+      ¬(∀ i : Fin n, y (Fin.castAdd (n * m) i) = false) ∧
+      ¬(∀ i : Fin n, y (Fin.castAdd (n * m) i) = true)
+    let Ψgood : Qubits (n + n * m) := WithLp.toLp 2 fun y => if y ∈ Sgood then Ψ.ofLp y else 0
+    have hsupp : ∀ y : Fin (n + n * m) → Bool, y ∉ Sgood → ν.ofLp y = 0 := by
+      intro y hy
+      simp only [Sgood, Finset.mem_filter, Finset.mem_univ, true_and, not_or] at hy
+      rw [hν_apply, mkNekomata_eq, WithLp.ofLp_smul, WithLp.ofLp_add, Pi.smul_apply, Pi.add_apply,
+        tensorQubits_apply, tensorQubits_apply, ket_apply, ket_apply]
+      have h0 : (fun i : Fin n => (y ∘ σ.symm) (Fin.castAdd (n * m) i)) ≠ fun _ => false := by
+        intro h; apply hy.1; intro j; obtain ⟨i, hi⟩ := hg_surj j
+        have hfeq : f i = Fin.castAdd (n * m) j :=
+          Fin.ext (by have hv : (g i).1 = j.1 := congrArg Fin.val hi; exact hv)
+        simpa [Function.comp_apply, f, hfeq] using congrFun h i
+      have h1 : (fun i : Fin n => (y ∘ σ.symm) (Fin.castAdd (n * m) i)) ≠ fun _ => true := by
+        intro h; apply hy.2; intro j; obtain ⟨i, hi⟩ := hg_surj j
+        have hfeq : f i = Fin.castAdd (n * m) j :=
+          Fin.ext (by have hv : (g i).1 = j.1 := congrArg Fin.val hi; exact hv)
+        simpa [Function.comp_apply, f, hfeq] using congrFun h i
+      rw [ite_eq_right h0, ite_eq_right h1]; simp
+    have hinner_eq : inner ℂ ν Ψ = inner ℂ ν Ψgood := by
+      simp only [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Pi.star_apply, Ψgood]
+      refine Finset.sum_congr rfl fun y _ => ?_
+      by_cases hy : y ∈ Sgood <;> simp [hy, hsupp]
+    have hcs := norm_inner_le_norm (𝕜 := ℂ) ν Ψgood
+    rw [hnormν, one_mul] at hcs
+    have hsq : ‖inner ℂ ν Ψ‖ ^ 2 ≤ ‖Ψgood‖ ^ 2 := by
+      rw [hinner_eq]; exact pow_le_pow_left₀ (norm_nonneg _) hcs 2
+    have hgood_sq : ‖Ψgood‖ ^ 2 = measureProb Ψ Sgood := by
+      rw [EuclideanSpace.norm_sq_eq, measureProb]
+      simp only [Ψgood, apply_ite (‖·‖ ^ 2), norm_zero, zero_pow two_ne_zero]
+      rw [Finset.sum_ite_mem, Finset.univ_inter]
+    have hcompl : Sgood = Finset.univ \ Sbad := by
+      ext y; simp only [Sgood, Sbad, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_sdiff]
+      tauto
+    have hsum : measureProb Ψ Sgood + measureProb Ψ Sbad = 1 := by
+      rw [hcompl, measureProb, measureProb, Finset.sum_sdiff (Finset.subset_univ _),
+        ← measureProb, measureProb_univ, hnormΨ, one_pow]
+    linarith [(theorem_grid_sharpness hn hS hne hcard).1]
+  · push Not at hlt; obtain ⟨i₀, hi₀⟩ := hlt
+    let q₀ := f i₀
+    have hm1 : 1 ≤ m := (gridColumns_spec (Finset.one_le_card.mpr hne) hcard).1
+    have hq₀_lt : q₀.1 - n < n * m := by have := q₀.isLt; omega
+    let j₀ : Fin m := ⟨(q₀.1 - n) / n, Nat.div_lt_of_lt_mul (by nlinarith [hq₀_lt])⟩
+    let r₀ : Fin n := ⟨(q₀.1 - n) % n, Nat.mod_lt _ hn⟩
+    have hq₀_eq : gridColEmb n m j₀ r₀ = q₀ := by
+      apply Fin.ext; simp only [gridColEmb_val, j₀, r₀]
+      have hdm := Nat.div_add_mod (q₀.1 - n) n; rw [mul_comm] at hdm; omega
+    let E : Finset (Fin (n + n * m) → Bool) := Finset.univ.filter fun y => y q₀ = false
+    let A : Finset (Fin (n + n * m) → Bool) :=
+      Finset.univ.filter fun y => ∀ i : Fin n, y (gridColEmb n m j₀ i) = true
+    have hdisj : Disjoint E A := Finset.disjoint_left.mpr fun y hyE hyA => by
+      simp only [E, A, Finset.mem_filter, Finset.mem_univ, true_and] at hyE hyA
+      have := hyA r₀; rw [hq₀_eq, hyE] at this; exact Bool.false_ne_true this
+    have hunivΨ : (∑ y : Fin (n + n * m) → Bool, ‖Ψ.ofLp y‖ ^ 2) = 1 := by
+      rw [← EuclideanSpace.norm_sq_eq, hnormΨ, one_pow]
+    have hprobE_le : measureProb Ψ E ≤ 1 - measureProb Ψ A := by
+      have hle := Finset.sum_le_sum_of_subset_of_nonneg
+        (Finset.subset_sdiff.mpr ⟨Finset.subset_univ E, hdisj⟩)
+        (f := fun y => ‖Ψ.ofLp y‖ ^ 2) (fun _ _ _ => sq_nonneg _)
+      have hs := Finset.sum_sdiff (Finset.subset_univ A) (f := fun y => ‖Ψ.ofLp y‖ ^ 2)
+      rw [measureProb, measureProb, hunivΨ] at *; linarith
+    have hprobA := gridCircuit_colAllOneProb hn hS m j₀
+    have hr_le : (S.card : ℝ) / (2 ^ n : ℝ) ≤ 1 / 16 := by
+      rw [div_le_div_iff₀ (by positivity) (by norm_num)]
+      exact_mod_cast (by linarith [hcard] : S.card * 16 ≤ 1 * 2 ^ n)
+    have hr_nn : 0 ≤ (S.card : ℝ) / (2 ^ n : ℝ) := by positivity
+    have hprobE_16 : measureProb Ψ E ≤ 1 / 16 := by
+      have hγ : (2 * ((S.card : ℝ) / (2 ^ n : ℝ))) ^ 2 ≤ 1 / 64 := by nlinarith
+      have hγ_nn : 0 ≤ (2 * ((S.card : ℝ) / (2 ^ n : ℝ))) ^ 2 := sq_nonneg _
+      nlinarith [sq_nonneg ((2 * ((S.card : ℝ) / (2 ^ n : ℝ))) ^ 2)]
+    have hprobE_compl : measureProb Ψ (Finset.univ \ E) ≤ 1 := by
+      have hle := Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ (Finset.univ \ E))
+        (f := fun y => ‖Ψ.ofLp y‖ ^ 2) (fun _ _ _ => sq_nonneg _)
+      dsimp only [measureProb] at hle ⊢; linarith
+    have hprob_ν_E : measureProb ν E = 1 / 2 := by
+      dsimp only [measureProb]
+      have hbij : (∑ y ∈ E, ‖ν.ofLp y‖ ^ 2) =
+          ∑ z ∈ Finset.univ.filter (fun z : Fin (n + n * m) → Bool =>
+            z (Fin.castAdd (n * m) i₀) = false),
+            ‖(mkNekomata (n := n) ψ₀ ψ₁).ofLp z‖ ^ 2 := by
+        refine Finset.sum_bij (fun y _ => y ∘ σ.symm) ?_ ?_ ?_ ?_
+        · intro y hy; simp only [E, Finset.mem_filter, Finset.mem_univ, true_and] at hy ⊢
+          simpa [Function.comp_apply, q₀, f] using hy
+        · intro y₁ _ y₂ _ h; funext q; simpa using congrFun h (σ q)
+        · intro z hz; refine ⟨z ∘ σ, ?_, funext fun q => by simp⟩
+          simp only [E, Finset.mem_filter, Finset.mem_univ, true_and] at hz ⊢
+          simpa [Function.comp_apply, q₀, f] using hz
+        · intro y _; rw [hν_apply]
+      rw [hbij, Finset.sum_equiv (splitFinAdd n (n * m))
+        (t := (Finset.univ.filter fun u : Fin n → Bool => u i₀ = false) ×ˢ Finset.univ)
+        (g := fun p => ‖(mkNekomata (n := n) ψ₀ ψ₁).ofLp ((splitFinAdd n (n * m)).symm p)‖ ^ 2)
+        (fun z => by simp [splitFinAdd_apply]) (fun _ _ => by simp), Finset.sum_product]
+      have hu_term (u : Fin n → Bool) (hu : u i₀ = false) :
+          (∑ v : Fin (n * m) → Bool,
+            ‖(mkNekomata (n := n) ψ₀ ψ₁).ofLp ((splitFinAdd n (n * m)).symm (u, v))‖ ^ 2) =
+          if u = fun _ => false then (1 / 2 : ℝ) else 0 := by
+        have hne1 : u ≠ fun _ => true := fun h => by
+          have := congrFun h i₀; rw [hu] at this; exact Bool.false_ne_true this
+        have hval (v : Fin (n * m) → Bool) :
+            (mkNekomata (n := n) ψ₀ ψ₁).ofLp ((splitFinAdd n (n * m)).symm (u, v)) =
+              (((Real.sqrt 2)⁻¹ : ℝ) : ℂ) *
+                ((if u = fun _ => false then (1 : ℂ) else 0) * ψ₀.ofLp v) := by
+          rw [mkNekomata_eq, WithLp.ofLp_smul, WithLp.ofLp_add, Pi.smul_apply, Pi.add_apply,
+            tensorQubits_apply, tensorQubits_apply, ket_apply, ket_apply]
+          have h1 : (fun i : Fin n => (splitFinAdd n (n * m)).symm (u, v) (Fin.castAdd (n * m) i)) =
+              u := funext fun i => by simp [splitFinAdd_symm_apply]
+          have h2 : (fun j : Fin (n * m) =>
+              (splitFinAdd n (n * m)).symm (u, v) (Fin.natAdd n j)) = v :=
+            funext fun j => by simp [splitFinAdd_symm_apply]
+          rw [h1, h2, ite_eq_right hne1, zero_mul, add_zero, smul_eq_mul]
+        simp_rw [hval, norm_mul, mul_pow]
+        by_cases hu0 : u = fun _ => false
+        · rw [ite_eq_left hu0, ite_eq_left hu0]
+          simp only [one_mul, norm_one, one_pow]
+          have hsq2 : ‖(((Real.sqrt 2)⁻¹ : ℝ) : ℂ)‖ ^ 2 = 1 / 2 := by
+            rw [Complex.norm_real, Real.norm_of_nonneg (by positivity), inv_pow,
+              Real.sq_sqrt (by norm_num)]; ring
+          rw [← Finset.mul_sum, ← EuclideanSpace.norm_sq_eq, hψ₀, one_pow, mul_one, hsq2]
+        · rw [ite_eq_right hu0, ite_eq_right hu0]
+          simp
+      rw [Finset.sum_congr rfl fun u hu => by
+        simpa using hu_term u (Finset.mem_filter.mp hu).2, Finset.sum_ite_eq',
+        ite_eq_left (by simp)]
+      norm_num
+    have hprob_ν_compl : measureProb ν (Finset.univ \ E) = 1 / 2 := by
+      have hs := Finset.sum_sdiff (Finset.subset_univ E) (f := fun y => ‖ν.ofLp y‖ ^ 2)
+      have huniv : (∑ y : Fin (n + n * m) → Bool, ‖ν.ofLp y‖ ^ 2) = 1 := by
+        rw [← EuclideanSpace.norm_sq_eq, hnormν, one_pow]
+      dsimp only [measureProb] at hprob_ν_E ⊢; linarith
+    have hsplit_inner : inner ℂ ν Ψ =
+        (∑ y ∈ E, star (ν.ofLp y) * Ψ.ofLp y) +
+        (∑ y ∈ Finset.univ \ E, star (ν.ofLp y) * Ψ.ofLp y) := by
+      simp only [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Pi.star_apply, mul_comm]
+      conv_rhs => rw [add_comm]
+      exact (Finset.sum_sdiff (Finset.subset_univ E)
+        (f := fun y => star (ν.ofLp y) * Ψ.ofLp y)).symm
+    have hcs_set (T : Finset (Fin (n + n * m) → Bool)) :
+        ‖∑ y ∈ T, star (ν.ofLp y) * Ψ.ofLp y‖ ≤
+          Real.sqrt (measureProb ν T) * Real.sqrt (measureProb Ψ T) := by
+      have htri := (norm_sum_le T fun y => star (ν.ofLp y) * Ψ.ofLp y).trans
+        (Finset.sum_le_sum fun y _ => by rw [norm_mul, norm_star])
+      simpa [measureProb] using htri.trans
+        (Real.sum_mul_le_sqrt_mul_sqrt T (fun y => ‖ν.ofLp y‖) (fun y => ‖Ψ.ofLp y‖))
+    have hb1 : ‖∑ y ∈ E, star (ν.ofLp y) * Ψ.ofLp y‖ ≤ Real.sqrt (1 / 2) * Real.sqrt (1 / 16) := by
+      refine (hcs_set E).trans ?_; rw [hprob_ν_E]
+      exact mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt hprobE_16) (Real.sqrt_nonneg _)
+    have hb2 : ‖∑ y ∈ Finset.univ \ E, star (ν.ofLp y) * Ψ.ofLp y‖ ≤ Real.sqrt (1 / 2) * 1 := by
+      refine (hcs_set (Finset.univ \ E)).trans ?_; rw [hprob_ν_compl]
+      exact mul_le_mul_of_nonneg_left (by simpa using Real.sqrt_le_sqrt hprobE_compl)
+        (Real.sqrt_nonneg _)
+    have hnorm_inner : ‖inner ℂ ν Ψ‖ ≤ 5 / 4 * Real.sqrt (1 / 2) := by
+      have hle := (norm_add_le _ _).trans (add_le_add hb1 hb2); rw [← hsplit_inner] at hle
+      have hsq16 : Real.sqrt (1 / 16 : ℝ) = 1 / 4 := by
+        rw [show (1 / 16 : ℝ) = (1 / 4) ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+      rw [hsq16] at hle
       linarith
-    have hreal : (16 : ℝ) * (S.card : ℝ) ≤ (2 ^ n : ℝ) := by
-      have h1 : (S.card : ℝ) * 16 ≤ (S.card : ℝ) * Real.sqrt (2 * k + 1) :=
-        mul_le_mul_of_nonneg_left hsq16 (Nat.cast_nonneg _)
-      rw [hcard_eq] at h1
-      rw [hcard_eq, ← h4k]; linarith
-    exact_mod_cast hreal
-  refine ⟨n, hn, S, isParityRestricted_exactWeightSet n k, hne, h16, fun ψ₀ ψ₁ h₀ h₁ => ?_⟩
-  have hsharp := (theorem_grid_sharpness hn (isParityRestricted_exactWeightSet n k) hne h16).2
-    ψ₀ ψ₁ h₀ h₁
-  have hr_pos : 0 < (S.card : ℝ) / (2 ^ n : ℝ) := by
-    have : 0 < S.card := Finset.card_pos.mpr hne; positivity
-  have hC_lt : C * ((S.card : ℝ) / (2 ^ n : ℝ)) < 1 / 4 := by
-    have hC_le : C ≤ (Nat.ceil (max C 0) : ℝ) := (le_max_left C 0).trans (Nat.le_ceil _)
-    have hsqrt_gt : 4 * (Nat.ceil (max C 0) : ℝ) < Real.sqrt (2 * k + 1) := by
-      rw [Real.lt_sqrt (by positivity)]
-      have hk_ge : (Nat.ceil (max C 0) * 4 + 1) ^ 2 ≤ k :=
-        Nat.pow_le_pow_left (le_max_right _ _) 2
-      have hk_real : ((Nat.ceil (max C 0) : ℝ) * 4 + 1) ^ 2 ≤ (k : ℝ) := by
-        exact_mod_cast hk_ge
-      nlinarith
-    have h1 : C * ((S.card : ℝ) / (2 ^ n : ℝ)) ≤
-        (Nat.ceil (max C 0) : ℝ) * (1 / Real.sqrt (2 * k + 1)) := by
-      calc
-        C * ((S.card : ℝ) / (2 ^ n : ℝ))
-            ≤ (Nat.ceil (max C 0) : ℝ) * ((S.card : ℝ) / (2 ^ n : ℝ)) :=
-              mul_le_mul_of_nonneg_right hC_le hr_pos.le
-        _ ≤ (Nat.ceil (max C 0) : ℝ) * (1 / Real.sqrt (2 * k + 1)) :=
-              mul_le_mul_of_nonneg_left hr_le_inv_sqrt (Nat.cast_nonneg _)
-    have h2 : (Nat.ceil (max C 0) : ℝ) * (1 / Real.sqrt (2 * k + 1)) < 1 / 4 := by
-      rw [mul_one_div, div_lt_div_iff₀ (by positivity) (by norm_num)]
+    have hsq_inner : ‖inner ℂ ν Ψ‖ ^ 2 ≤ 25 / 32 := by
+      have h1 : ‖inner ℂ ν Ψ‖ ^ 2 ≤ (5 / 4 * Real.sqrt (1 / 2)) ^ 2 :=
+        pow_le_pow_left₀ (norm_nonneg _) hnorm_inner 2
+      have h2 : (5 / 4 * Real.sqrt (1 / 2)) ^ 2 = 25 / 32 := by
+        rw [mul_pow, Real.sq_sqrt (by norm_num)]; norm_num
       linarith
+    have hq : (S.card : ℝ) / (4 * (2 ^ n : ℝ)) = 1 / 4 * ((S.card : ℝ) / (2 ^ n : ℝ)) := by ring
     linarith
-  have hmul : C * ((S.card : ℝ) / (2 ^ n : ℝ)) ^ 2 < (S.card : ℝ) / (4 * (2 ^ n : ℝ)) := by
-    have h1 := mul_lt_mul_of_pos_right hC_lt hr_pos
-    have hrew1 : C * ((S.card : ℝ) / (2 ^ n : ℝ)) * ((S.card : ℝ) / (2 ^ n : ℝ)) =
-        C * ((S.card : ℝ) / (2 ^ n : ℝ)) ^ 2 := by ring
-    have hrew2 : 1 / 4 * ((S.card : ℝ) / (2 ^ n : ℝ)) = (S.card : ℝ) / (4 * (2 ^ n : ℝ)) := by ring
-    linarith
-  linarith
+
+/-- **Permutation-invariant refutation of `O(|S|^2 2^{-2n})` in Theorem `GRID`
+(`main.tex:344`)**: for every constant `C : ℝ`, there exists an even `n ≥ 4` and a nonempty
+parity-restricted set `S = exactWeightSet n (n / 2)` with `16 * |S| ≤ 2^n` whose grid state is
+not an `(C * (|S| / 2^n)^2)`-approximate `n`-nekomata under any qubit ordering. -/
+theorem disproof_grid_quadratic_error_any_perm (C : ℝ) :
+    ∃ (n : ℕ) (hn : 0 < n) (S : Finset (Fin n → Bool)),
+      IsParityRestricted S ∧ S.Nonempty ∧ 16 * S.card ≤ 2 ^ n ∧
+      ¬IsApproxNekomata n (n * gridColumns n S.card) (C * ((S.card : ℝ) / (2 ^ n : ℝ)) ^ 2)
+        ((gridCircuit hn S (gridColumns n S.card)).eval (ket fun _ => false)) := by
+  obtain ⟨n, hn, S, hPR, hne, h16, hlt⟩ := disproof_grid_quadratic_lt_r4 C
+  refine ⟨n, hn, S, hPR, hne, h16, fun hNek => ?_⟩
+  obtain ⟨ν, hν, hfid⟩ := isApproxNekomata_iff.mp hNek
+  linarith [theorem_grid_sharpness_any_perm hn hPR hne h16 ν hν]
 
 end Papers.arxiv_2411_04953

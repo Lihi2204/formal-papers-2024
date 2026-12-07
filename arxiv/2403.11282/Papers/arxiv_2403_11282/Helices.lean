@@ -16,42 +16,34 @@ public import Papers.arxiv_2403_11282.SphericalIndicatrices
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Analysis.SpecialFunctions.Sqrt
+import TauCeti.Geometry.Euclidean.Angle.Unoriented.CrossProduct
 
 /-!
 # Multiplicative General, Slant, Clad, and g-Clad Helices in $\mathbb{E}_*^3$
 
-Formalizes Section 4.2 (`\label{sec2}`, Definitions 4.11, 4.14, 4.17 `\label{def1}`, 4.19
-`\label{def2}`, Theorems 4.12, 4.15 `\label{n3}`, 4.18 `\label{teo1}`, 4.20 `\label{teo2}`, and
-Conclusion 4.21) of Has & Yılmaz, *On non-Newtonian Helices in Multiplicative Euclidean Space*,
-`arXiv:2403.11282v1`.
+Formalizes Section 4.2 (Definitions 4.1–4.4, Theorems 4.11, 4.13, 4.15, 4.16, and Conclusion 1)
+of Has & Yılmaz, *On non-Newtonian Helices in Multiplicative Euclidean Space*, `arXiv:2403.11282v1`.
 
 ## Main declarations
 
 - `Papers.arxiv_2403_11282.IsMulGeneralHelix`,
   `Papers.arxiv_2403_11282.isMulGeneralHelix_iff_ratio_const`: multiplicative general helices
-  (Definition 4.11) and Lancret's characterization $\tau /_* \kappa = c$ (Theorem 4.12).
+  (Definition 4.1) and Lancret's characterization $\tau /_* \kappa = c$ (Theorem 4.11).
 - `Papers.arxiv_2403_11282.IsMulSlantHelix`,
   `Papers.arxiv_2403_11282.isMulSlantHelix_iff_mulSlantRatio_const`,
   `Papers.arxiv_2403_11282.mulSlantHelix_axis_decomposition`: multiplicative slant helices
-  (Definition 4.14), characterization $\sigma(s) = \text{const}$ (Theorem 4.15 `\label{n3}`), and
-  axis decomposition `\eqref{hel.14}`.
+  (Definition 4.2), characterization $\sigma(s) = \text{const}$ (Theorem 4.13, Eq. (12)), and
+  axis decomposition (Eq. (18)).
 - `Papers.arxiv_2403_11282.IsMulCladHelix`,
   `Papers.arxiv_2403_11282.isMulCladHelix_iff_mulCladRatio_const`: multiplicative clad helices
-  (Definition 4.17 `\label{def1}`) and characterization $\Gamma(s) = \text{const}$
-  (Theorem 4.18 `\label{teo1}`).
-- `Papers.arxiv_2403_11282.IsMulGCladHelix`,
-  `Papers.arxiv_2403_11282.isMulGCladHelix_iff_mulGCladRatio_const`: multiplicative g-clad helices
-  (Definition 4.19 `\label{def2}`) and characterization $\psi(s) = \text{const}$
-  (Theorem 4.20 `\label{teo2}`).
-- `Papers.arxiv_2403_11282.isMulGeneralHelix_iff_isMulSlantHelix_and_mulSlantRatio_eq_zeroStar`,
-  `Papers.arxiv_2403_11282.isMulSlantHelix_iff_isMulCladHelix_and_mulCladRatio_eq_zeroStar`,
-  `Papers.arxiv_2403_11282.isMulCladHelix_iff_isMulGCladHelix_and_mulGCladRatio_eq_zeroStar`:
-  the helix hierarchy and boundary characterizations (Conclusion 4.21).
+  (Definition 4.3) and characterization $\Gamma(s) = \text{const}$ (Theorem 4.15).
+- `Papers.arxiv_2403_11282.IsMulGCladHelix`: multiplicative g-clad helices (Definition 4.4);
+  see `GCladAndHierarchy.lean` for Theorem 4.16 and Conclusion 1.
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` for source notes on Theorem 4.18 (`\label{teo1}`
-exponent $1/2$ in $\Gamma$) and Examples 4.16 and 4.22.
+See `README.md#formalization-notes` for source notes on Theorem 4.15 (omitted $1/2$ exponent in
+$\Gamma$), the proof of Theorem 4.13, and Examples 4.12, 4.14, and 4.17.
 -/
 
 public section
@@ -65,14 +57,14 @@ open RStar
 
 section Definitions
 
-/-- Definition 4.11: A multiplicative curve $\mathbf{x} : I \subset \mathbb{R}_* \to \mathbb{E}_*^3$
+/-- Definition 4.1: A multiplicative curve $\mathbf{x} : I \subset \mathbb{R}_* \to \mathbb{E}_*^3$
 is a *multiplicative general helix* if its multiplicative tangent vector field makes a constant
 multiplicative angle (equivalently, constant multiplicative inner product) with a fixed
 multiplicative unit vector $\mathbf{v} \in \mathbb{E}_*^3$. -/
 def IsMulGeneralHelix (x : RStar → EStar3) (I : Set RStar) : Prop :=
   ∃ v : EStar3, IsUnitStar v ∧ ∃ c : RStar, ∀ s ∈ I, innerStar (mulTangent x s) v = c
 
-/-- Definition 4.14: A multiplicative curve $\mathbf{x} : I \subset \mathbb{R}_* \to \mathbb{E}_*^3$
+/-- Definition 4.2: A multiplicative curve $\mathbf{x} : I \subset \mathbb{R}_* \to \mathbb{E}_*^3$
 is a *multiplicative slant helix* if its multiplicative principal normal vector field makes a
 constant multiplicative angle (equivalently, constant multiplicative inner product) with a fixed
 multiplicative unit vector $\mathbf{v} \in \mathbb{E}_*^3$. -/
@@ -87,7 +79,7 @@ theorem isMulSlantHelix_iff (x : RStar → EStar3) (I : Set RStar) :
     IsMulSlantHelix x I ↔
       ∃ v : EStar3, IsUnitStar v ∧ ∃ c : RStar, ∀ s ∈ I, innerStar (mulNormal x s) v = c := by rfl
 
-/-- Definition 4.17: A regular multiplicative curve $\mathbf{x}$ with
+/-- Definition 4.3: A regular multiplicative curve $\mathbf{x}$ with
 $\kappa \neq 0_*$ is a *multiplicative clad helix* if $\kappa(s) \neq 0_*$ on $I$ and its
 multiplicative normal indicatrix $\mathbf{x}_n = \mathbf{n} : I \to \mathbb{S}_*^2$ is part of a
 multiplicative general (cylindrical) helix on $\mathbb{S}_*^2$. -/
@@ -102,7 +94,7 @@ theorem isMulCladHelix_iff (x : RStar → EStar3) (I : Set RStar) :
         ∃ v : EStar3, IsUnitStar v ∧ ∃ c : RStar,
           ∀ s ∈ I, innerStar (mulCurveTangent (normalIndicatrix x) s) v = c := by rfl
 
-/-- Definition 4.19: A regular multiplicative curve $\mathbf{x}$ with
+/-- Definition 4.4: A regular multiplicative curve $\mathbf{x}$ with
 $\kappa \neq 0_*$ is a *multiplicative g-clad helix* if $\kappa(s) \neq 0_*$ on $I$ and its
 multiplicative normal indicatrix $\mathbf{x}_n = \mathbf{n} : I \to \mathbb{S}_*^2$ is part of a
 multiplicative slant helix on $\mathbb{S}_*^2$. -/
@@ -158,33 +150,127 @@ private lemma mulConst_iff_logPullback_const {g : RStar → RStar} {I : Set RSta
     apply logStar_injective
     rw [logStar_ofReal, ← logPullback_logStar, hr (logStar s) ⟨s, hs, rfl⟩]
 
-private lemma const_of_hasDerivAt_zero_Ioo {f : ℝ → ℝ} {a b : ℝ}
-    (hf : ∀ t ∈ Set.Ioo a b, HasDerivAt f 0 t) {t₁ t₂ : ℝ}
-    (ht₁ : t₁ ∈ Set.Ioo a b) (ht₂ : t₂ ∈ Set.Ioo a b) : f t₁ = f t₂ := by
-  refine (convex_Ioo a b).is_const_of_fderivWithin_eq_zero
+private lemma apply_eq_of_hasDerivAt_zero_preconnected {G : Type*} [NormedAddCommGroup G]
+    [NormedSpace ℝ G] {U : Set ℝ} (hU : IsOpen U) (hconn : IsPreconnected U) {f : ℝ → G}
+    (hf : ∀ s ∈ U, HasDerivAt f 0 s) {t₁ t₂ : ℝ} (ht₁ : t₁ ∈ U) (ht₂ : t₂ ∈ U) :
+    f t₁ = f t₂ := by
+  refine hconn.ordConnected.convex.is_const_of_fderivWithin_eq_zero
     (fun t ht ↦ (hf t ht).differentiableAt.differentiableWithinAt) (fun t ht ↦ ?_) ht₁ ht₂
-  rw [fderivWithin_of_isOpen isOpen_Ioo ht]
+  rw [fderivWithin_of_isOpen hU ht]
   ext
   simp [(hf t ht).deriv]
 
-private lemma const_of_mulStarDeriv_eq_zeroStar_Ioo {g : RStar → RStar} {a b : RStar}
-    (hdiff : ∀ s ∈ mulIoo a b, MulDifferentiableAt g s)
-    (hderiv : ∀ s ∈ mulIoo a b, mulStarDeriv g s = zeroStar) :
-    ∀ s₁ ∈ mulIoo a b, ∀ s₂ ∈ mulIoo a b, g s₁ = g s₂ := by
-  have h0 : ∀ t ∈ Set.Ioo (logStar a) (logStar b), HasDerivAt (logPullback g) 0 t := by
-    intro t ht
-    have hs : ofReal t ∈ mulIoo a b := by rw [mem_mulIoo_iff, logStar_ofReal]; exact ht
-    have hd : DifferentiableAt ℝ (logPullback g) t := by
-      simpa [mulDifferentiableAt_iff, logStar_ofReal] using hdiff (ofReal t) hs
-    have hdv : deriv (logPullback g) t = 0 := by
-      have h1 := logStar_mulStarDeriv (hdiff (ofReal t) hs)
-      rw [hderiv (ofReal t) hs, logStar_zeroStar, logStar_ofReal] at h1
-      exact h1.symm
-    exact hdv ▸ hd.hasDerivAt
-  intro s₁ hs₁ s₂ hs₂
-  rw [mem_mulIoo_iff] at hs₁ hs₂
-  apply logStar_injective
-  simpa using const_of_hasDerivAt_zero_Ioo h0 hs₁ hs₂
+private lemma isGeneralizedHelixOn_iff_torsion_div_curvature_const {γ : ℝ → ℝ³} {U : Set ℝ}
+    (hU : IsOpen U) (hconn : IsPreconnected U) (hγ : ContDiffOn ℝ 3 γ U)
+    (hκ : ∀ t ∈ U, 0 < InnerProductGeometry.frenetCurvature γ t) :
+    InnerProductGeometry.IsGeneralizedHelixOn γ U ↔
+      ∃ r : ℝ, ∀ t ∈ U,
+        InnerProductGeometry.frenetTorsion γ t / InnerProductGeometry.frenetCurvature γ t = r := by
+  rw [InnerProductGeometry.isGeneralizedHelixOn_def]
+  rcases U.eq_empty_or_nonempty with rfl | ⟨t₀, ht₀⟩
+  · constructor
+    · intro _; exact ⟨0, fun _ h ↦ h.elim⟩
+    · intro _
+      refine ⟨toLp 2 ![1, 0, 0], ?_, 0, fun _ h ↦ h.elim⟩
+      simp [PiLp.norm_eq_of_L2, Fin.sum_univ_three]
+  · refine ⟨fun ⟨u, hu1, c, hc⟩ ↦ ?_, fun ⟨r, hr⟩ ↦ ?_⟩
+    · have hNu : ∀ s ∈ U, ⟪InnerProductGeometry.principalNormal γ s, u⟫ = 0 := fun s hs ↦ by
+        obtain ⟨hregs, _⟩ := InnerProductGeometry.frenetCurvature_pos_iff.mp (hκ s hs)
+        have hTs := InnerProductGeometry.hasDerivAt_curveTangent
+          ((hγ.contDiffAt (hU.mem_nhds hs)).of_le (by norm_num)) hregs
+        have hin : HasDerivAt (fun q ↦ ⟪InnerProductGeometry.curveTangent γ q, u⟫)
+            ((‖deriv γ s‖ * InnerProductGeometry.frenetCurvature γ s) *
+              ⟪InnerProductGeometry.principalNormal γ s, u⟫) s := by
+          simpa [real_inner_smul_left] using hTs.inner ℝ (hasDerivAt_const s u)
+        have h0 := hin.unique ((hasDerivAt_const s c).congr_of_eventuallyEq
+          (Filter.eventually_of_mem (hU.mem_nhds hs) hc))
+        exact (mul_eq_zero.mp h0).resolve_left
+          (mul_pos (norm_pos_iff.mpr hregs) (hκ s hs)).ne'
+      have hBu_has : ∀ s ∈ U,
+          HasDerivAt (fun q ↦ ⟪InnerProductGeometry.curveBinormal γ q, u⟫) 0 s := fun s hs ↦ by
+        obtain ⟨hregs, haccs⟩ := InnerProductGeometry.frenetCurvature_pos_iff.mp (hκ s hs)
+        have hBs := InnerProductGeometry.hasDerivAt_curveBinormal
+          (hγ.contDiffAt (hU.mem_nhds hs)) hregs haccs
+        simpa [real_inner_smul_left, hNu s hs] using hBs.inner ℝ (hasDerivAt_const s u)
+      let d : ℝ := ⟪InnerProductGeometry.curveBinormal γ t₀, u⟫
+      have hBu_const : ∀ s ∈ U, ⟪InnerProductGeometry.curveBinormal γ s, u⟫ = d := fun s hs ↦
+        apply_eq_of_hasDerivAt_zero_preconnected hU hconn hBu_has hs ht₀
+      have hrel : ∀ s ∈ U,
+          InnerProductGeometry.frenetTorsion γ s * d =
+            c * InnerProductGeometry.frenetCurvature γ s := fun s hs ↦ by
+        obtain ⟨hregs, haccs⟩ := InnerProductGeometry.frenetCurvature_pos_iff.mp (hκ s hs)
+        have hNs := InnerProductGeometry.hasDerivAt_principalNormal
+          (hγ.contDiffAt (hU.mem_nhds hs)) hregs haccs
+        have hin : HasDerivAt (fun q ↦ ⟪InnerProductGeometry.principalNormal γ q, u⟫)
+            (-(‖deriv γ s‖ * InnerProductGeometry.frenetCurvature γ s) *
+                ⟪InnerProductGeometry.curveTangent γ s, u⟫ +
+              (‖deriv γ s‖ * InnerProductGeometry.frenetTorsion γ s) *
+                ⟪InnerProductGeometry.curveBinormal γ s, u⟫) s := by
+          simpa [inner_add_left, real_inner_smul_left] using hNs.inner ℝ (hasDerivAt_const s u)
+        have h0 := hin.unique ((hasDerivAt_const s (0 : ℝ)).congr_of_eventuallyEq
+          (Filter.eventually_of_mem (hU.mem_nhds hs) hNu))
+        rw [hc s hs, hBu_const s hs] at h0
+        have hfactor : ‖deriv γ s‖ *
+            (InnerProductGeometry.frenetTorsion γ s * d -
+              c * InnerProductGeometry.frenetCurvature γ s) = 0 := by linarith
+        linarith [(mul_eq_zero.mp hfactor).resolve_left (norm_ne_zero_iff.mpr hregs)]
+      have hd_ne : d ≠ 0 := fun hd0 ↦ by
+        have hc0 : c = 0 := by
+          have h0 := hrel t₀ ht₀; rw [hd0, mul_zero] at h0
+          exact (mul_eq_zero.mp h0.symm).resolve_right (hκ t₀ ht₀).ne'
+        obtain ⟨hreg₀, hacc₀⟩ := InnerProductGeometry.frenetCurvature_pos_iff.mp (hκ t₀ ht₀)
+        have hb := ((TauCeti.cross_orthonormal (InnerProductGeometry.norm_curveTangent hreg₀)
+          (InnerProductGeometry.norm_principalNormal hacc₀)
+          (InnerProductGeometry.inner_curveTangent_principalNormal γ t₀)).2.2.2 u).mp
+          ((hc t₀ ht₀).trans hc0)
+        have hu0 : u = 0 := by
+          simpa [← InnerProductGeometry.curveBinormal_def, hNu t₀ ht₀,
+            show ⟪InnerProductGeometry.curveBinormal γ t₀, u⟫ = 0 from hd0] using hb
+        rw [hu0, norm_zero] at hu1; norm_num at hu1
+      refine ⟨c / d, fun t ht ↦ ?_⟩
+      have hκt : InnerProductGeometry.frenetCurvature γ t ≠ 0 := (hκ t ht).ne'
+      have ht_rel := hrel t ht
+      field_simp [hκt, hd_ne]; linarith
+    · let α : ℝ := (Real.sqrt (1 + r ^ 2))⁻¹
+      have h1r : 0 < 1 + r ^ 2 := by positivity
+      let V : ℝ → ℝ³ := fun s ↦
+        (α * r) • InnerProductGeometry.curveTangent γ s +
+          α • InnerProductGeometry.curveBinormal γ s
+      have hV_has : ∀ s ∈ U, HasDerivAt V 0 s := fun s hs ↦ by
+        obtain ⟨hregs, haccs⟩ := InnerProductGeometry.frenetCurvature_pos_iff.mp (hκ s hs)
+        have hγs := hγ.contDiffAt (hU.mem_nhds hs)
+        have hTs := (InnerProductGeometry.hasDerivAt_curveTangent
+          (hγs.of_le (by norm_num)) hregs).const_smul (α * r)
+        have hBs := (InnerProductGeometry.hasDerivAt_curveBinormal hγs hregs haccs).const_smul α
+        refine (hTs.add hBs).congr_deriv ?_
+        rw [smul_smul, smul_smul, ← add_smul,
+          (div_eq_iff (hκ s hs).ne').mp (hr s hs)]
+        have hcoeff : α * r * (‖deriv γ s‖ * InnerProductGeometry.frenetCurvature γ s) +
+            α * -(‖deriv γ s‖ * (r * InnerProductGeometry.frenetCurvature γ s)) = 0 := by
+          ring
+        rw [hcoeff, zero_smul]
+      have hV_const : ∀ s ∈ U, V s = V t₀ := fun s hs ↦
+        apply_eq_of_hasDerivAt_zero_preconnected hU hconn hV_has hs ht₀
+      obtain ⟨hreg₀, hacc₀⟩ := InnerProductGeometry.frenetCurvature_pos_iff.mp (hκ t₀ ht₀)
+      have hV_norm : ‖V t₀‖ = 1 := by
+        refine (sq_eq_sq₀ (norm_nonneg _) zero_le_one).mp ?_
+        rw [one_pow, ← real_inner_self_eq_norm_sq]
+        simp only [V, inner_add_left, inner_add_right, real_inner_smul_left,
+          real_inner_smul_right, InnerProductGeometry.inner_curveTangent_curveBinormal,
+          InnerProductGeometry.inner_curveBinormal_curveTangent]
+        rw [real_inner_self_eq_norm_sq, real_inner_self_eq_norm_sq,
+          InnerProductGeometry.norm_curveTangent hreg₀,
+          InnerProductGeometry.norm_curveBinormal hreg₀ hacc₀]
+        have hα2 : α ^ 2 * (1 + r ^ 2) = 1 := by
+          dsimp [α]; rw [inv_pow, Real.sq_sqrt h1r.le, inv_mul_cancel₀ h1r.ne']
+        linarith
+      refine ⟨V t₀, hV_norm, α * r, fun t ht ↦ ?_⟩
+      obtain ⟨hregt, _⟩ := InnerProductGeometry.frenetCurvature_pos_iff.mp (hκ t ht)
+      rw [← hV_const t ht]
+      simp only [V, inner_add_right, real_inner_smul_right, real_inner_self_eq_norm_sq,
+        InnerProductGeometry.norm_curveTangent hregt,
+        InnerProductGeometry.inner_curveTangent_curveBinormal]
+      ring
 
 private lemma isGeneralizedHelixOn_of_toEuclidean_eq {v₀ : RStar → EStar3} {η : ℝ → ℝ³}
     {I : Set RStar}
@@ -328,31 +414,26 @@ end Helpers
 
 section GeneralHelix
 
-/-- Theorem 4.12 (Multiplicative Lancret theorem): A multiplicative curve
+/-- Theorem 4.11 (Multiplicative Lancret theorem): A multiplicative curve
 $\mathbf{x} : I \subset \mathbb{R}_* \to \mathbb{E}_*^3$ with $\kappa \neq 0_*$ is a multiplicative
 general helix if and only if the ratio $f(s) = \tau(s) /_* \kappa(s)$ is constant. -/
-theorem isMulGeneralHelix_iff_ratio_const {x : RStar → EStar3} {a b : RStar}
-    (hab : logStar a < logStar b) (hsmooth : IsMulSmoothOn x (mulIoo a b) 3)
-    (hunit : IsUnitSpeedMulCurve x (mulIoo a b))
-    (hκ : ∀ s ∈ mulIoo a b, mulCurvature x s ≠ zeroStar) :
-    IsMulGeneralHelix x (mulIoo a b) ↔
-      ∃ c : RStar, ∀ s ∈ mulIoo a b, mulTorsionCurvatureRatio x s = c := by
-  set I := mulIoo a b
-  have hopen : IsOpen (logStar '' I) := isOpen_logStar_mulIoo a b
+theorem isMulGeneralHelix_iff_ratio_const {x : RStar → EStar3} {I : Set RStar}
+    (hopen : IsOpen (logStar '' I)) (hconn : IsPreconnected (logStar '' I))
+    (hsmooth : IsMulSmoothOn x I 3) (hunit : IsUnitSpeedMulCurve x I)
+    (hκ : ∀ s ∈ I, mulCurvature x s ≠ zeroStar) :
+    IsMulGeneralHelix x I ↔ ∃ c : RStar, ∀ s ∈ I, mulTorsionCurvatureRatio x s = c := by
   have hsm1 : IsMulSmoothOn x I 1 := hsmooth.of_le (by norm_num)
   have hsm2 : IsMulSmoothOn x I 2 := hsmooth.of_le (by norm_num)
   have hhel : IsMulGeneralHelix x I ↔
       InnerProductGeometry.IsGeneralizedHelixOn (logCurve x) (logStar '' I) :=
     isGeneralizedHelixOn_of_toEuclidean_eq fun s hs ↦ by
       rw [mulTangent_eq_mulCurveTangent hsm1 hopen hunit hs, toEuclidean_mulCurveTangent]
-  rw [hhel, logStar_image_mulIoo]
-  have hκ_pos : ∀ t ∈ Set.Ioo (logStar a) (logStar b),
-      0 < InnerProductGeometry.frenetCurvature (logCurve x) t := by
-    intro t ht; rw [← logStar_image_mulIoo] at ht
-    exact frenetCurvature_logCurve_pos hopen hsm2 hunit hκ t ht
-  rw [InnerProductGeometry.isGeneralizedHelixOn_Ioo_iff_torsion_div_curvature_const
-    hab (by rw [← logStar_image_mulIoo]; exact (isMulSmoothOn_iff x I 3).mp hsmooth) hκ_pos,
-    ← logStar_image_mulIoo, mulConst_iff_logPullback_const]
+  rw [hhel]
+  have hκ_pos : ∀ t ∈ logStar '' I, 0 < InnerProductGeometry.frenetCurvature (logCurve x) t :=
+    fun t ht ↦ frenetCurvature_logCurve_pos hopen hsm2 hunit hκ t ht
+  rw [isGeneralizedHelixOn_iff_torsion_div_curvature_const hopen hconn
+      ((isMulSmoothOn_iff x I 3).mp hsmooth) hκ_pos,
+    mulConst_iff_logPullback_const]
   constructor
   · rintro ⟨r, hr⟩
     refine ⟨r, ?_⟩
@@ -370,39 +451,41 @@ theorem isMulGeneralHelix_iff_ratio_const {x : RStar → EStar3} {a b : RStar}
       mulCurvature_eq_mulCurveCurvature hopen hsm2 hunit hs, logStar_mulCurveCurvature] at h1
     exact h1
 
-/-- Reciprocal form of Theorem 4.12 matching the paper's display $\kappa /_* \tau = c$ when
+/-- Reciprocal form of Theorem 4.11 matching the paper's display $\kappa /_* \tau = c$ when
 $\tau \neq 0_*$. -/
-theorem isMulGeneralHelix_iff_curvature_div_torsion_const {x : RStar → EStar3} {a b : RStar}
-    (hab : logStar a < logStar b) (hsmooth : IsMulSmoothOn x (mulIoo a b) 3)
-    (hunit : IsUnitSpeedMulCurve x (mulIoo a b))
-    (hκ : ∀ s ∈ mulIoo a b, mulCurvature x s ≠ zeroStar)
-    (hτ : ∀ s ∈ mulIoo a b, mulTorsion x s ≠ zeroStar) :
-    IsMulGeneralHelix x (mulIoo a b) ↔
+theorem isMulGeneralHelix_iff_curvature_div_torsion_const {x : RStar → EStar3} {I : Set RStar}
+    (hopen : IsOpen (logStar '' I)) (hconn : IsPreconnected (logStar '' I))
+    (hsmooth : IsMulSmoothOn x I 3) (hunit : IsUnitSpeedMulCurve x I)
+    (hκ : ∀ s ∈ I, mulCurvature x s ≠ zeroStar)
+    (hτ : ∀ s ∈ I, mulTorsion x s ≠ zeroStar) :
+    IsMulGeneralHelix x I ↔
       ∃ c : RStar, c ≠ zeroStar ∧
-        ∀ s ∈ mulIoo a b, divStar (mulCurvature x s) (mulTorsion x s) = c := by
-  rw [isMulGeneralHelix_iff_ratio_const hab hsmooth hunit hκ]
+        ∀ s ∈ I, divStar (mulCurvature x s) (mulTorsion x s) = c := by
+  rw [isMulGeneralHelix_iff_ratio_const hopen hconn hsmooth hunit hκ]
   constructor
   · rintro ⟨c, hc⟩
-    have hs₀ : ofReal ((logStar a + logStar b) / 2) ∈ mulIoo a b := by
-      rw [mem_mulIoo_iff, logStar_ofReal]
-      exact ⟨by linarith, by linarith⟩
-    have hc_ne : c ≠ zeroStar := by
-      rw [← hc _ hs₀]
-      intro h0
-      have hlog := congrArg logStar h0
-      rw [logStar_mulTorsionCurvatureRatio, logStar_zeroStar] at hlog
-      rcases div_eq_zero_iff.mp hlog with hτ0 | hκ0
-      · exact hτ _ hs₀ (logStar_eq_zero_iff.mp hτ0)
-      · exact hκ _ hs₀ (logStar_eq_zero_iff.mp hκ0)
-    refine ⟨invStar c, ?_, fun s hs ↦ ?_⟩
-    · intro hinv
-      have hlog := congrArg logStar hinv
-      rw [logStar_invStar, logStar_zeroStar, inv_eq_zero] at hlog
-      exact hc_ne (logStar_eq_zero_iff.mp hlog)
-    · have hcs := congrArg logStar (hc s hs)
-      rw [logStar_mulTorsionCurvatureRatio] at hcs
-      apply logStar_injective
-      rw [logStar_divStar, logStar_invStar, ← hcs, inv_div]
+    rcases I.eq_empty_or_nonempty with rfl | ⟨s₀, hs₀⟩
+    · refine ⟨oneStar, fun h ↦ ?_, fun _ h ↦ h.elim⟩
+      have hlog := congrArg logStar h
+      rw [logStar_oneStar, logStar_zeroStar] at hlog
+      exact one_ne_zero hlog
+    · have hc_ne : c ≠ zeroStar := by
+        rw [← hc s₀ hs₀]
+        intro h0
+        have hlog := congrArg logStar h0
+        rw [logStar_mulTorsionCurvatureRatio, logStar_zeroStar] at hlog
+        rcases div_eq_zero_iff.mp hlog with hτ0 | hκ0
+        · exact hτ s₀ hs₀ (logStar_eq_zero_iff.mp hτ0)
+        · exact hκ s₀ hs₀ (logStar_eq_zero_iff.mp hκ0)
+      refine ⟨invStar c, ?_, fun s hs ↦ ?_⟩
+      · intro hinv
+        have hlog := congrArg logStar hinv
+        rw [logStar_invStar, logStar_zeroStar, inv_eq_zero] at hlog
+        exact hc_ne (logStar_eq_zero_iff.mp hlog)
+      · have hcs := congrArg logStar (hc s hs)
+        rw [logStar_mulTorsionCurvatureRatio] at hcs
+        apply logStar_injective
+        rw [logStar_divStar, logStar_invStar, ← hcs, inv_div]
   · rintro ⟨c, _, hc⟩
     refine ⟨invStar c, fun s hs ↦ ?_⟩
     have hcs := congrArg logStar (hc s hs)
@@ -416,36 +499,32 @@ section SlantHelix
 
 local notation "ℝ³" => EuclideanSpace ℝ (Fin 3)
 
-/-- Theorem 4.15: A multiplicative curve $\mathbf{x} : I \subset \mathbb{R}_* \to
+/-- Theorem 4.13 (Eq. (12)): A multiplicative curve $\mathbf{x} : I \subset \mathbb{R}_* \to
 \mathbb{E}_*^3$ with $\kappa \neq 0_*$ is a multiplicative slant helix if and only if
 $\sigma(s) = [\kappa^{2*}(s) /_* (\kappa^{2*}(s) +_* \tau^{2*}(s))^{\frac{3}{2}*}] \cdot_*
 (\tau(s) /_* \kappa(s))^*$ is constant. -/
-theorem isMulSlantHelix_iff_mulSlantRatio_const {x : RStar → EStar3} {a b : RStar}
-    (hab : logStar a < logStar b) (hsmooth : IsMulSmoothOn x (mulIoo a b) 4)
-    (hunit : IsUnitSpeedMulCurve x (mulIoo a b))
-    (hκ : ∀ s ∈ mulIoo a b, mulCurvature x s ≠ zeroStar) :
-    IsMulSlantHelix x (mulIoo a b) ↔
-      ∃ c : RStar, ∀ s ∈ mulIoo a b, mulSlantRatio x s = c := by
-  set I := mulIoo a b
-  have hopen : IsOpen (logStar '' I) := isOpen_logStar_mulIoo a b
+theorem isMulSlantHelix_iff_mulSlantRatio_const {x : RStar → EStar3} {I : Set RStar}
+    (hopen : IsOpen (logStar '' I)) (hconn : IsPreconnected (logStar '' I))
+    (hsmooth : IsMulSmoothOn x I 4) (hunit : IsUnitSpeedMulCurve x I)
+    (hκ : ∀ s ∈ I, mulCurvature x s ≠ zeroStar) :
+    IsMulSlantHelix x I ↔ ∃ c : RStar, ∀ s ∈ I, mulSlantRatio x s = c := by
   set η := logCurve (tangentIndicatrix x)
+  have hsm3 : IsMulSmoothOn x I 3 := hsmooth.of_le (by norm_num)
   have hhel : IsMulSlantHelix x I ↔ InnerProductGeometry.IsGeneralizedHelixOn η (logStar '' I) :=
     isGeneralizedHelixOn_of_toEuclidean_eq fun s hs ↦ by
-      rw [← (tangentIndicatrix_frenet_vectors hopen hsmooth hunit hκ hs).1,
+      rw [← (tangentIndicatrix_frenet_vectors hopen hsm3 hunit hκ hs).1,
         toEuclidean_mulCurveTangent]
-  rw [hhel, logStar_image_mulIoo]
-  have hη_cd : ContDiffOn ℝ 3 η (Set.Ioo (logStar a) (logStar b)) := by
-    rw [← logStar_image_mulIoo]
-    exact tangentIndicatrix_logCurve_smooth hopen hsmooth hunit
-  have hκ_pos : ∀ t ∈ Set.Ioo (logStar a) (logStar b),
-      0 < InnerProductGeometry.frenetCurvature η t := by
-    intro t ht; rw [← logStar_image_mulIoo] at ht; rcases ht with ⟨s, hs, rfl⟩
+  rw [hhel]
+  have hη_cd : ContDiffOn ℝ 3 η (logStar '' I) :=
+    tangentIndicatrix_logCurve_smooth hopen hsmooth hunit
+  have hκ_pos : ∀ t ∈ logStar '' I, 0 < InnerProductGeometry.frenetCurvature η t := by
+    rintro _ ⟨s, hs, rfl⟩
     have h1 := congrArg logStar (tangentIndicatrix_curvatures hopen hsmooth hunit hκ hs).1
     rw [logStar_mulCurveCurvature, logStar_rpowStar, logStar_addStar, logStar_oneStar,
       logStar_powStar, ← Real.sqrt_eq_rpow] at h1
     rw [h1]; exact Real.sqrt_pos.mpr (by positivity)
-  rw [InnerProductGeometry.isGeneralizedHelixOn_Ioo_iff_torsion_div_curvature_const
-    hab hη_cd hκ_pos, ← logStar_image_mulIoo, mulConst_iff_logPullback_const]
+  rw [isGeneralizedHelixOn_iff_torsion_div_curvature_const hopen hconn hη_cd hκ_pos,
+    mulConst_iff_logPullback_const]
   have hratio : ∀ s ∈ I,
       InnerProductGeometry.frenetTorsion η (logStar s) /
         InnerProductGeometry.frenetCurvature η (logStar s) = logStar (mulSlantRatio x s) := by
@@ -471,23 +550,22 @@ theorem isMulSlantHelix_iff_mulSlantRatio_const {x : RStar → EStar3} {a b : RS
     rintro _ ⟨s, hs, rfl⟩
     rw [hratio s hs, ← logPullback_logStar]; exact hr (logStar s) ⟨s, hs, rfl⟩
 
-/-- Pointwise axis vector decomposition (corrected Equations (27)–(28) `\eqref{hel.14}` in the
-proof of Theorem 4.15): when the multiplicative principal normal $\mathbf{n}(s)$ of a unit-speed
-curve $\mathbf{x}$ makes a constant multiplicative angle $\theta$ ($\langle \mathbf{n}(s),
-\mathbf{v} \rangle_* = \cos_* \theta$) with a fixed multiplicative unit vector $\mathbf{v}$, the
-binormal component $c(s) = \langle \mathbf{b}(s), \mathbf{v} \rangle_*$ satisfies
+/-- Pointwise axis vector decomposition (corrected Eq. (18) in the proof of Theorem 4.13):
+when the multiplicative principal normal $\mathbf{n}(s)$ of a unit-speed curve $\mathbf{x}$ makes
+a constant multiplicative angle $\theta$ ($\langle \mathbf{n}(s), \mathbf{v} \rangle_* =
+\cos_* \theta$) with a fixed multiplicative unit vector $\mathbf{v}$, the binormal component
+$c(s) = \langle \mathbf{b}(s), \mathbf{v} \rangle_*$ satisfies
 $\langle \mathbf{t}(s), \mathbf{v} \rangle_* = (c(s) \cdot_* \tau(s)) /_* \kappa(s)$,
 $\mathbf{v} = ((c(s) \cdot_* \tau(s)) /_* \kappa(s)) \cdot_* \mathbf{t}(s) +_* \cos_* \theta
 \cdot_* \mathbf{n}(s) +_* c(s) \cdot_* \mathbf{b}(s)$, and
 $c(s)^{2*} = (\kappa(s)^{2*} /_* (\kappa(s)^{2*} +_* \tau(s)^{2*})) \cdot_* \sin_*^{2*} \theta$.
 Note that $c(s)$ varies with $s$ whenever $\cos_* \theta \neq 0_*$ and $\tau(s) \neq 0_*$. -/
-theorem mulSlantHelix_axis_decomposition {x : RStar → EStar3} {a b θ : RStar} {v : EStar3}
-    (hsmooth : IsMulSmoothOn x (mulIoo a b) 3)
-    (hunit : IsUnitSpeedMulCurve x (mulIoo a b))
-    (hκ : ∀ s ∈ mulIoo a b, mulCurvature x s ≠ zeroStar)
-    (hv : IsUnitStar v) (hangle : ∀ s ∈ mulIoo a b, innerStar (mulNormal x s) v = cosStar θ) :
+theorem mulSlantHelix_axis_decomposition {x : RStar → EStar3} {I : Set RStar} {θ : RStar}
+    {v : EStar3} (hopen : IsOpen (logStar '' I)) (hsmooth : IsMulSmoothOn x I 3)
+    (hunit : IsUnitSpeedMulCurve x I) (hκ : ∀ s ∈ I, mulCurvature x s ≠ zeroStar)
+    (hv : IsUnitStar v) (hangle : ∀ s ∈ I, innerStar (mulNormal x s) v = cosStar θ) :
     let c := fun s ↦ innerStar (mulBinormal x s) v
-    ∀ s ∈ mulIoo a b,
+    ∀ s ∈ I,
       innerStar (mulTangent x s) v =
         divStar (mulStar (c s) (mulTorsion x s)) (mulCurvature x s) ∧
       v = vecAddStar
@@ -500,28 +578,22 @@ theorem mulSlantHelix_axis_decomposition {x : RStar → EStar3} {a b θ : RStar}
           (addStar (powStar (mulCurvature x s) 2) (powStar (mulTorsion x s) 2)))
           (powStar (sinStar θ) 2) := by
   intro c
-  set I := mulIoo a b
-  have hopen : IsOpen (logStar '' I) := isOpen_logStar_mulIoo a b
   have hsm1 : IsMulSmoothOn x I 1 := hsmooth.of_le (by norm_num)
   have hsm2 : IsMulSmoothOn x I 2 := hsmooth.of_le (by norm_num)
-  set U := Set.Ioo (logStar a) (logStar b)
+  set U := logStar '' I
   set γ := logCurve x
   set u := toEuclidean v
-  have hmemU : ∀ s ∈ I, logStar s ∈ U := fun s hs ↦ by
-    dsimp only [U]; rw [← logStar_image_mulIoo]; exact ⟨s, hs, rfl⟩
-  have hγ : ContDiffOn ℝ 3 γ U := by
-    dsimp only [U]; rw [← logStar_image_mulIoo]; exact (isMulSmoothOn_iff x I 3).mp hsmooth
+  have hmemU : ∀ s ∈ I, logStar s ∈ U := fun s hs ↦ ⟨s, hs, rfl⟩
+  have hγ : ContDiffOn ℝ 3 γ U := (isMulSmoothOn_iff x I 3).mp hsmooth
   have hγ_unit : ∀ t ∈ U, ‖deriv γ t‖ = 1 := by
-    dsimp only [U]; rw [← logStar_image_mulIoo]
     refine (isUnitSpeedMulCurve_iff_logCurve fun r hr ↦ ?_).mp hunit
-    have hcd1 : ContDiffOn ℝ 1 γ (logStar '' I) := (isMulSmoothOn_iff x I 1).mp hsm1
+    have hcd1 : ContDiffOn ℝ 1 γ U := (isMulSmoothOn_iff x I 1).mp hsm1
     exact (hcd1.differentiableOn one_ne_zero (logStar r) ⟨r, hr, rfl⟩).differentiableAt
       (hopen.mem_nhds ⟨r, hr, rfl⟩)
-  have hk_pos : ∀ t ∈ U, 0 < InnerProductGeometry.frenetCurvature γ t := by
-    intro t ht; dsimp only [U] at ht; rw [← logStar_image_mulIoo] at ht
-    exact frenetCurvature_logCurve_pos hopen hsm2 hunit hκ t ht
+  have hk_pos : ∀ t ∈ U, 0 < InnerProductGeometry.frenetCurvature γ t := fun t ht ↦
+    frenetCurvature_logCurve_pos hopen hsm2 hunit hκ t ht
   have hNu : ∀ t ∈ U, ⟪InnerProductGeometry.principalNormal γ t, u⟫ = Real.cos (logStar θ) := by
-    intro t ht; dsimp only [U] at ht; rw [← logStar_image_mulIoo] at ht; rcases ht with ⟨r, hr, rfl⟩
+    rintro _ ⟨r, hr, rfl⟩
     have h1 := congrArg logStar (hangle r hr)
     rwa [logStar_innerStar_eq_inner, mulNormal_eq_mulCurveNormal hopen hsm2 hunit hr,
       toEuclidean_mulCurveNormal, logStar_cosStar] at h1
@@ -531,9 +603,9 @@ theorem mulSlantHelix_axis_decomposition {x : RStar → EStar3} {a b θ : RStar}
     have ht : logStar s ∈ U := hmemU s hs
     obtain ⟨hreg, hacc⟩ := InnerProductGeometry.frenetCurvature_pos_iff.mp (hk_pos (logStar s) ht)
     have hN_at := InnerProductGeometry.hasDerivAt_principalNormal
-      (hγ.contDiffAt (isOpen_Ioo.mem_nhds ht)) hreg hacc
+      (hγ.contDiffAt (hopen.mem_nhds ht)) hreg hacc
     have hconst_d := ((hasDerivAt_const (logStar s) (Real.cos (logStar θ))).congr_of_eventuallyEq
-      (Filter.eventually_of_mem (isOpen_Ioo.mem_nhds ht) hNu)).deriv
+      (Filter.eventually_of_mem (hopen.mem_nhds ht) hNu)).deriv
     have hN_d := (hN_at.inner ℝ (hasDerivAt_const (logStar s) u)).deriv
     rw [inner_zero_right, zero_add, hγ_unit (logStar s) ht, one_mul, one_mul, inner_add_left,
       neg_smul, inner_neg_left, real_inner_smul_left, real_inner_smul_left] at hN_d
@@ -686,43 +758,36 @@ end SlantHelix
 
 section CladAndGCladHelix
 
-/-- Theorem 4.18: A multiplicative naturally parametrized curve
+/-- Theorem 4.15: A multiplicative naturally parametrized curve
 $\mathbf{x} : I \subset \mathbb{R}_* \to \mathbb{E}_*^3$ with $\kappa \neq 0_*$ is a
 multiplicative clad helix if and only if
 $\Gamma(s) = \sigma^*(s) /_* (\kappa(s) \cdot_* (e +_* f^{2*}(s))^{\frac{1}{2}*} \cdot_*
 (e +_* \sigma^{2*}(s))^{\frac{3}{2}*})$ is constant. -/
-theorem isMulCladHelix_iff_mulCladRatio_const {x : RStar → EStar3} {a b : RStar}
-    (hab : logStar a < logStar b) (hsmooth : IsMulSmoothOn x (mulIoo a b) 5)
-    (hunit : IsUnitSpeedMulCurve x (mulIoo a b))
-    (hκ : ∀ s ∈ mulIoo a b, mulCurvature x s ≠ zeroStar) :
-    IsMulCladHelix x (mulIoo a b) ↔
-      ∃ c : RStar, ∀ s ∈ mulIoo a b, mulCladRatio x s = c := by
-  set I := mulIoo a b
-  have hopen : IsOpen (logStar '' I) := isOpen_logStar_mulIoo a b
+theorem isMulCladHelix_iff_mulCladRatio_const {x : RStar → EStar3} {I : Set RStar}
+    (hopen : IsOpen (logStar '' I)) (hconn : IsPreconnected (logStar '' I))
+    (hsmooth : IsMulSmoothOn x I 5) (hunit : IsUnitSpeedMulCurve x I)
+    (hκ : ∀ s ∈ I, mulCurvature x s ≠ zeroStar) :
+    IsMulCladHelix x I ↔ ∃ c : RStar, ∀ s ∈ I, mulCladRatio x s = c := by
   set η := logCurve (normalIndicatrix x)
   have hhel : IsMulCladHelix x I ↔ InnerProductGeometry.IsGeneralizedHelixOn η (logStar '' I) := by
     rw [isMulCladHelix_iff, and_iff_right hκ]
     exact isGeneralizedHelixOn_of_toEuclidean_eq fun s _ ↦ toEuclidean_mulCurveTangent _ _
-  rw [hhel, logStar_image_mulIoo]
-  have hη_cd : ContDiffOn ℝ 3 η (Set.Ioo (logStar a) (logStar b)) := by
-    dsimp only [η]; rw [← logStar_image_mulIoo]
-    exact normalIndicatrix_logCurve_smooth (by norm_num : 3 ≤ 5) hopen hsmooth hunit hκ
-  have hκ_pos : ∀ t ∈ Set.Ioo (logStar a) (logStar b),
-      0 < InnerProductGeometry.frenetCurvature η t := by
-    intro t ht; rw [← logStar_image_mulIoo] at ht; rcases ht with ⟨s, hs, rfl⟩
-    have h1 := congrArg logStar
-      (normalIndicatrix_curvatures hopen hsmooth hunit hκ hs).1
+  rw [hhel]
+  have hη_cd : ContDiffOn ℝ 3 η (logStar '' I) :=
+    normalIndicatrix_logCurve_smooth (by norm_num : 3 ≤ 5) hopen hsmooth hunit hκ
+  have hκ_pos : ∀ t ∈ logStar '' I, 0 < InnerProductGeometry.frenetCurvature η t := by
+    rintro _ ⟨s, hs, rfl⟩
+    have h1 := congrArg logStar (normalIndicatrix_curvatures hopen hsmooth hunit hκ hs).1
     rw [logStar_mulCurveCurvature, logStar_rpowStar, logStar_addStar, logStar_oneStar,
       logStar_powStar, ← Real.sqrt_eq_rpow] at h1
     rw [h1]; exact Real.sqrt_pos.mpr (by positivity)
-  rw [InnerProductGeometry.isGeneralizedHelixOn_Ioo_iff_torsion_div_curvature_const
-    hab hη_cd hκ_pos, ← logStar_image_mulIoo, mulConst_iff_logPullback_const]
+  rw [isGeneralizedHelixOn_iff_torsion_div_curvature_const hopen hconn hη_cd hκ_pos,
+    mulConst_iff_logPullback_const]
   have hratio : ∀ s ∈ I,
       InnerProductGeometry.frenetTorsion η (logStar s) /
         InnerProductGeometry.frenetCurvature η (logStar s) = logStar (mulCladRatio x s) := by
     intro s hs
-    have h1 := congrArg logStar
-      (normalIndicatrix_curvatures hopen hsmooth hunit hκ hs).2.2
+    have h1 := congrArg logStar (normalIndicatrix_curvatures hopen hsmooth hunit hκ hs).2.2
     rwa [logStar_divStar, logStar_mulCurveTorsion, logStar_mulCurveCurvature] at h1
   constructor
   · rintro ⟨r, hr⟩

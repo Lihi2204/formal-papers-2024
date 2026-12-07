@@ -1,11 +1,13 @@
 # The Modular Isomorphism Problem – the alternative perspective on counterexamples
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *The Modular Isomorphism Problem – the alternative perspective on counterexamples*
 - **Author(s)**: Czesław Bagiński, Kamil Zabielski
 - **Copyright**: Copyright © 2025 Czesław Bagiński, Kamil Zabielski (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2406.01810 (`arXiv:2406.01810v1`); DOI: https://doi.org/10.1016/j.jpaa.2024.107826; Journal of Pure and Applied Algebra
+- **Source**: https://arxiv.org/abs/2406.01810 (`arXiv:2406.01810v2`); DOI: https://doi.org/10.1016/j.jpaa.2024.107826; Journal of Pure and Applied Algebra
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -13,15 +15,15 @@
 ## Scope
 
 This formalization covers all compiled mathematical definitions, lemmas, theorems, propositions,
-constructions, and remarks of `arXiv:2406.01810v1` (`main.tex`,
+constructions, and remarks of `arXiv:2406.01810v2` (`main.tex`,
 Section 1 and Section 2) inside `namespace Papers.arxiv_2406_01810`. Four source discrepancies
-in `arXiv:2406.01810v1` are repaired with compiling counterexample witnesses and documented under
+in `arXiv:2406.01810v2` are repaired with compiling counterexample witnesses and documented under
 [Formalization Notes](#formalization-notes) below.
 
 ## Formalization Notes
 
 All citations below refer to the compiled source `main.tex`
-(`arXiv:2406.01810v1`). Every compiled theorem, lemma, and proposition of the paper holds and is
+(`arXiv:2406.01810v2`). Every compiled theorem, lemma, and proposition of the paper holds and is
 proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with sharp repairs
 and explicit counterexample witnesses for four printed statement and proof discrepancies:
 
@@ -102,7 +104,7 @@ and explicit counterexample witnesses for four printed statement and proof discr
 
 ## Module Map
 
-| Module | Contents | Source coverage (`arXiv:2406.01810v1`) |
+| Module | Contents | Source coverage (`arXiv:2406.01810v2`) |
 | :--- | :--- | :--- |
 | `Papers/arxiv-2406.01810.lean` | Top-level module re-exporting all 10 paper modules | Full paper (`main.tex`) |
 | `Papers/arxiv-2406.01810/GroupStructure.lean` | $P = K \times C \times D$, $G$, $H$, $M$, invariants, $G \not\cong H$ | Eqs. (1)–(2), Lemma 1(i)–(vii) |

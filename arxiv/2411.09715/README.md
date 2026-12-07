@@ -1,5 +1,7 @@
 # Two Colored Diagrams for Central Configurations of the Planar Five-Vortex Problem
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All core definitions, coloring rules, sub-diagram constraints, and the exhaustive 31-diagram
@@ -15,14 +17,16 @@ refinements were recorded during formalization:
      (W_{j2} - W_{j1})$ and the reciprocal constraint $W_{12} z_{12} = 1$, multiplying by $z_{12}$
      yields $\overline{\Lambda} z_{12} w_{12} = (\Gamma_1 + \Gamma_2) + \sum_{j \notin \{1, 2\}}
      \Gamma_j (W_{j2} - W_{j1}) z_{12} \to \Gamma_1 + \Gamma_2$ rather than
-     $\frac{1}{\Gamma_1 + \Gamma_2}$ (the reciprocal $\frac{1}{\Gamma_1 + \Gamma_2}$ is instead the
-     asymptotic value of $\Lambda Z_{12} W_{12} = (\overline{\Lambda} z_{12} w_{12})^{-1}$). On
-     Roberts' explicit rational five-vortex continuum with $\Gamma = (2, 2, -1, 2, 2)$ and
-     $\Lambda = 1$, vertices $1$ and $2$ satisfy all hypotheses of Proposition 4.1 with
-     $\Gamma_1 + \Gamma_2 = 4$ and $\overline{\Lambda} z_{12} w_{12} = 4 \neq \frac{1}{4}$.
+     $\frac{1}{\Gamma_1 + \Gamma_2}$ (equivalently, the reciprocal $\frac{1}{\Gamma_1 + \Gamma_2}$
+     is instead the asymptotic value of $\Lambda Z_{12} W_{12} = (\overline{\Lambda} z_{12}
+     w_{12})^{-1}$). On Roberts' explicit rational five-vortex singular sequence
+     `robertsSingularSequence` with $\Gamma = (2, 2, -1, 2, 2)$ and $\Lambda = 1$, vertices $1$ and
+     $2$ satisfy all hypotheses of Proposition 4.1 with $\Gamma_1 + \Gamma_2 = 4$ and
+     $\overline{\Lambda} z_{12} w_{12} = 4 \neq \frac{1}{4}$.
    - **Formal counterexample (proved under standard Lean axioms)**:
      `Papers.arxiv_2411_09715.not_prp_sumT12_reciprocal_literal`
-     (`Papers/arxiv_2411_09715/RobertsContinuum.lean`).
+     (`Papers/arxiv_2411_09715/RobertsContinuum.lean`) negates the literal printed reciprocal
+     formula.
    - **Amended theorem (proved under standard Lean axioms)**:
      `Papers.arxiv_2411_09715.SingularSequence.prp_sumT12`
      (`Papers/arxiv_2411_09715/SubdiagramConstraints.lean`), proving $\Gamma_1 + \Gamma_2 \neq 0$,
@@ -85,7 +89,7 @@ under namespace `Papers.arxiv_2411_09715`. All definitions, lemmas, propositions
 coloring rules, explicit candidate diagrams, impossibility proofs, and the main 31-diagram
 classification theorem are proved unconditionally under **standard Lean axioms** (`propext`,
 `Classical.choice`, `Quot.sound`), with zero `sorry`, zero custom axioms, zero `native_decide`,
-and zero external assumptions.
+and zero external assumptions (see [Formalization Notes](#formalization-notes)).
 
 The planar point-vortex velocity carrier `vortexVelocity` is explicitly bridged to
 `TauCeti.PDE.kirchhoffVelocity` via `I_mul_vortexVelocity_eq_two_pi_smul_kirchhoffVelocity`
@@ -136,19 +140,3 @@ elimination) is proved coordinate-freely via the subset virial identity in
 | Proposition 4.9 (lines 692–719) | `SingularSequence.prp_dumbbell`, `prp_dumbbell_five_false` |
 | Proposition 4.10 (lines 722–755) | `SingularSequence.prp_quadrilateral`, `prp_quadrilateral_uncircled_rest_false` |
 | Section 5 & Section 6 Classification (lines 768–1377) | `eightExcludedDiagrams`, `nineList1Diagrams`, `twentyTwoList2Diagrams`, `thirtyOnePossibleDiagrams`, `not_realizable_of_mem_eightExcludedDiagrams`, `robertsSingularSequence_diagramIso_figC2_2`, `thirtyOnePossibleDiagrams_pairwise_not_iso`, `thirtyOnePossibleDiagrams_count_by_C`, `five_vortex_singular_sequence_diagram_classification`, `five_vortex_diagram_in_list1_or_list2` |
-
-## Refuted Key Results
-
-- **Proposition 4.1 printed reciprocal formula (`finiteness_of_5-VCC-Diagram_by_hand_arxiv.tex:467`)**:
-  The displayed asymptotic equivalence in Proposition 4.1 is printed with a typographical reciprocal
-  as $\overline{\Lambda} z_{12} w_{12} \sim \frac{1}{\Gamma_1 + \Gamma_2}$ instead of
-  $\overline{\Lambda} z_{12} w_{12} \sim \Gamma_1 + \Gamma_2$ (equivalently,
-  $\Lambda Z_{12} W_{12} \sim \frac{1}{\Gamma_1 + \Gamma_2}$). We formally refute the literal
-  reciprocal formula under standard Lean axioms in
-  `Papers.arxiv_2411_09715.not_prp_sumT12_reciprocal_literal` using Roberts' explicit rational
-  five-vortex singular sequence `robertsSingularSequence`
-  ($\Gamma = (2, 2, -1, 2, 2)$, $\Lambda = 1$, where $\overline{\Lambda} z_{12} w_{12} = 4 =
-  \Gamma_1 + \Gamma_2 \neq \frac{1}{4}$), and prove the amended Proposition 4.1 in
-  `Papers.arxiv_2411_09715.SingularSequence.prp_sumT12`. All subsequent arguments in the paper
-  rely only on $\Gamma_1 + \Gamma_2 \neq 0$ and the absence of a $z$-stroke, and remain completely
-  unaffected (see [Formalization Notes](#formalization-notes)).

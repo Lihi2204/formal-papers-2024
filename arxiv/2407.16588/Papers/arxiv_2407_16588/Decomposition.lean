@@ -1036,4 +1036,461 @@ theorem dnbk_nonvacuity_witness :
   apply le_antisymm (Finset.card_le_univ Q)
   simpa using (isNontrivialMaxKDefectiveClique_iff.mp hQmax).2.2 Finset.univ hGcl
 
+section PolyTimedDnBk
+
+variable {V : Type*} [DecidableEq V]
+
+/-- Constructive smallest-last / minimum-degree greedy peeling (`main.tex:471`), repeatedly
+selecting a vertex of minimum induced degree in the remaining vertex set `S` and placing it first
+in the forward ordering, charging `|S|^2` steps per removal. -/
+noncomputable def greedyPeelList (G : SimpleGraph V) [DecidableRel G.Adj] :
+    ℕ → Finset V → TimeM ℝ (List V)
+  | 0, _ => ⟨[], 0⟩
+  | m + 1, S =>
+    if hS : S.Nonempty then
+      have hex : ∃ v ∈ S, ∀ w ∈ S, #(S.filter (G.Adj v)) ≤ #(S.filter (G.Adj w)) :=
+        Finset.exists_min_image S (fun v ↦ #(S.filter (G.Adj v))) hS
+      let v := Classical.choose hex
+      let rest := greedyPeelList G m (S.erase v)
+      ⟨v :: rest.ret, (S.card : ℝ) ^ 2 + rest.time⟩
+    else ⟨[], 0⟩
+
+private lemma greedyPeelList_time_le (G : SimpleGraph V) [DecidableRel G.Adj] (m : ℕ)
+    (S : Finset V) :
+    (greedyPeelList G m S).time ≤ (m : ℝ) * (S.card : ℝ) ^ 2 := by
+  induction m generalizing S with
+  | zero => simp [greedyPeelList]
+  | succ m ih =>
+    unfold greedyPeelList
+    split_ifs with hS
+    · dsimp only
+      let v := Classical.choose
+        (Finset.exists_min_image S (fun v ↦ #(S.filter (G.Adj v))) hS)
+      have hrest := ih (S.erase v)
+      have hcard_le : ((S.erase v).card : ℝ) ≤ (S.card : ℝ) := by
+        exact_mod_cast Finset.card_le_card (Finset.erase_subset v S)
+      have hsq : ((S.erase v).card : ℝ) ^ 2 ≤ (S.card : ℝ) ^ 2 :=
+        pow_le_pow_left₀ (by positivity) hcard_le 2
+      have hm_nn : (0 : ℝ) ≤ (m : ℝ) := Nat.cast_nonneg m
+      have hmul : (m : ℝ) * ((S.erase v).card : ℝ) ^ 2 ≤ (m : ℝ) * (S.card : ℝ) ^ 2 :=
+        mul_le_mul_of_nonneg_left hsq hm_nn
+      push_cast
+      linarith
+    · simp only [Nat.cast_add, Nat.cast_one]
+      positivity
+
+private lemma greedyPeelList_spec (G : SimpleGraph V) [DecidableRel G.Adj] {d : ℕ}
+    (hdeg : G.IsSubgraphDegenerate d) (m : ℕ) (S : Finset V) (hm : S.card = m) :
+    let L := (greedyPeelList G m S).ret
+    L.length = m ∧ L.Nodup ∧ (∀ x : V, x ∈ L ↔ x ∈ S) ∧
+      ∀ (i : ℕ) (hi : i < L.length),
+        #((L.drop (i + 1)).toFinset.filter (G.Adj L[i])) ≤ d := by
+  induction m generalizing S with
+  | zero =>
+    have hS0 : S = ∅ := Finset.card_eq_zero.mp hm
+    subst hS0
+    simp [greedyPeelList]
+  | succ m ih =>
+    have hS : S.Nonempty := Finset.card_pos.mp (by omega)
+    unfold greedyPeelList
+    simp only [hS, ↓reduceDIte]
+    have hex := Finset.exists_min_image S (fun v ↦ #(S.filter (G.Adj v))) hS
+    let v := Classical.choose hex
+    have hvSpec := Classical.choose_spec hex
+    have hvS : v ∈ S := hvSpec.1
+    have hcard_erase : (S.erase v).card = m := by
+      rw [Finset.card_erase_of_mem hvS, hm]
+      omega
+    obtain ⟨hlen, hnd, hmem, hfwd⟩ := ih (S.erase v) hcard_erase
+    refine ⟨by simpa using hlen, ?_, ?_, ?_⟩
+    · refine List.nodup_cons.mpr ⟨?_, hnd⟩
+      intro hv_mem
+      exact (Finset.notMem_erase v S) ((hmem v).mp hv_mem)
+    · intro x
+      rw [List.mem_cons, hmem, Finset.mem_erase]
+      constructor
+      · rintro (rfl | ⟨_, hxS⟩) <;> assumption
+      · intro hxS
+        by_cases hxv : x = v
+        · exact Or.inl hxv
+        · exact Or.inr ⟨hxv, hxS⟩
+    · intro i hi
+      cases i with
+      | zero =>
+        simp only [List.getElem_cons_zero, Nat.zero_add, List.drop_succ_cons, List.drop_zero]
+        have hto : (greedyPeelList G m (S.erase v)).ret.toFinset = S.erase v := by
+          ext x
+          simpa using hmem x
+        rw [hto]
+        obtain ⟨w, hwS, hwc⟩ := hdeg (S : Set V) S.finite_toSet hS
+        have hnc : {u ∈ (S : Set V) | G.Adj w u}.ncard = #(S.filter (G.Adj w)) := by
+          have hset : ({u ∈ (S : Set V) | G.Adj w u} : Set V) = ↑(S.filter (G.Adj w)) := by
+            ext u
+            simp
+          rw [hset, Set.ncard_coe_finset]
+        have hw_le : #(S.filter (G.Adj w)) ≤ d := hnc ▸ hwc
+        have hv_le : #(S.filter (G.Adj v)) ≤ #(S.filter (G.Adj w)) := hvSpec.2 w hwS
+        have hsub : (S.erase v).filter (G.Adj v) ⊆ S.filter (G.Adj v) :=
+          Finset.filter_subset_filter _ (Finset.erase_subset v S)
+        exact le_trans (Finset.card_le_card hsub) (le_trans hv_le hw_le)
+      | succ i' =>
+        have hi' : i' < (greedyPeelList G m (S.erase v)).ret.length := by
+          simpa using hi
+        simpa using hfwd i' hi'
+
+/-- Constructive greedy degeneracy-ordering computation in `TimeM ℝ`, returning an explicit
+forward degeneracy ordering achieving `G.degeneracy` in time at most `|V|^3` (`main.tex:471`). -/
+noncomputable def greedyDegeneracyOrderingTimed [Fintype V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] : TimeM ℝ (Fin (Fintype.card V) ≃ V) :=
+  let res := greedyPeelList G (Fintype.card V) Finset.univ
+  if hlen : res.ret.length = Fintype.card V then
+    let f : Fin (Fintype.card V) → V := fun i ↦ res.ret[i.val]'(by omega)
+    let ord : Fin (Fintype.card V) ≃ V :=
+      if hbij : Function.Bijective f then Equiv.ofBijective f hbij
+      else (Fintype.equivFin V).symm
+    ⟨ord, res.time⟩
+  else
+    ⟨(Fintype.equivFin V).symm, res.time⟩
+
+/-- `greedyDegeneracyOrderingTimed G` produces a valid `G.degeneracy`-forward degeneracy ordering
+in time at most `(Fintype.card V : ℝ) ^ 3`. -/
+theorem greedyDegeneracyOrderingTimed_spec [Fintype V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] :
+    IsForwardDegeneracyOrdering G G.degeneracy (greedyDegeneracyOrderingTimed G).ret ∧
+      (greedyDegeneracyOrderingTimed G).time ≤ (Fintype.card V : ℝ) ^ 3 := by
+  have hdeg : G.IsSubgraphDegenerate G.degeneracy :=
+    G.isSubgraphDegenerate_degeneracy_of_finite
+  obtain ⟨hlen, hnd, hmem, hfwd⟩ :=
+    greedyPeelList_spec G hdeg (Fintype.card V) Finset.univ Finset.card_univ
+  let res := greedyPeelList G (Fintype.card V) Finset.univ
+  have hlen' : res.ret.length = Fintype.card V := hlen
+  have htime_le : res.time ≤ (Fintype.card V : ℝ) ^ 3 := by
+    have ht := greedyPeelList_time_le G (Fintype.card V) Finset.univ
+    rw [Finset.card_univ] at ht
+    nlinarith [show (Fintype.card V : ℝ) ^ 3 = (Fintype.card V : ℝ) * (Fintype.card V : ℝ) ^ 2 by
+      ring]
+  let f : Fin (Fintype.card V) → V := fun i ↦ res.ret[i.val]'(by rw [hlen']; exact i.isLt)
+  have hfinj : Function.Injective f := by
+    intro i j hij
+    ext
+    exact (List.Nodup.getElem_inj_iff hnd).mp hij
+  have hfsurj : Function.Surjective f := by
+    intro v
+    have hv : v ∈ res.ret := (hmem v).mpr (Finset.mem_univ v)
+    obtain ⟨k, hk, hkv⟩ := List.mem_iff_getElem.mp hv
+    exact ⟨⟨k, by rw [← hlen']; exact hk⟩, hkv⟩
+  have hbij : Function.Bijective f := ⟨hfinj, hfsurj⟩
+  have hord_eq : (greedyDegeneracyOrderingTimed G).ret = Equiv.ofBijective f hbij := by
+    unfold greedyDegeneracyOrderingTimed
+    dsimp only
+    rw [dite_eq_left_of_eq_true (eq_true hlen')]
+    dsimp only
+    rw [dite_eq_left_of_eq_true (eq_true hbij)]
+  have htime_eq : (greedyDegeneracyOrderingTimed G).time = res.time := by
+    unfold greedyDegeneracyOrderingTimed
+    dsimp only
+    rw [dite_eq_left_of_eq_true (eq_true hlen')]
+  refine ⟨?_, htime_eq ▸ htime_le⟩
+  rw [hord_eq]
+  intro i
+  let ord := Equiv.ofBijective f hbij
+  have hi_lt : i.val < res.ret.length := by rw [hlen']; exact i.isLt
+  have hsub : forwardNeighbors G ord i ⊆
+      (res.ret.drop (i.val + 1)).toFinset.filter (G.Adj res.ret[i.val]) := by
+    intro u hu
+    rw [mem_forwardNeighbors] at hu
+    rcases hu with ⟨hlt, hadj⟩
+    have hj_lt : (ord.symm u).val < res.ret.length := by
+      rw [hlen']; exact (ord.symm u).isLt
+    have hu_eq : res.ret[(ord.symm u).val] = u := by
+      change f (ord.symm u) = u
+      exact ord.apply_symm_apply u
+    have hadj' : G.Adj res.ret[i.val] u := by
+      simpa [ord, f] using hadj
+    refine Finset.mem_filter.mpr ⟨?_, hadj'⟩
+    rw [List.mem_toFinset, ← hu_eq]
+    have hidx : (ord.symm u).val - (i.val + 1) < (res.ret.drop (i.val + 1)).length := by
+      rw [List.length_drop]
+      have : i < ord.symm u := hlt
+      omega
+    have hget : (res.ret.drop (i.val + 1))[(ord.symm u).val - (i.val + 1)]'hidx =
+        res.ret[(ord.symm u).val] := by
+      rw [List.getElem_drop]
+      congr 1
+      have : i < ord.symm u := hlt
+      omega
+    exact hget ▸ List.getElem_mem hidx
+  exact le_trans (Finset.card_le_card hsub) (hfwd i.val hi_lt)
+
+/-- One iteration `i` of Algorithm 2 (`DnBk`) with polynomial subgraph-construction and
+per-node branching costs tracked in `TimeM ℝ`. -/
+noncomputable def dnbkIterPolyTimed (mc : MaxCliqueSubroutine)
+    (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] (k : ℕ) {n : ℕ}
+    (ord : Fin n ≃ V) (i : Fin n) : TimeM ℝ (Option (Finset V)) :=
+  let buildCost : ℝ := ((Fintype.card V : ℝ) + 1) ^ 2
+  let S₁ := insert (ord i) (forwardNeighbors G ord i ∪ twoHopForwardNeighbors G ord i)
+  let r1 := branchingPolyTimed true mc (G.induce (S₁ : Set V)) k
+    (restrictFinset S₁ {ord i})
+    (restrictFinset S₁ (forwardNeighbors G ord i ∪ twoHopForwardNeighbors G ord i))
+  let S₂ := insert (ord i) (forwardNeighbors G ord i)
+  let r2 := branchingPolyTimed true mc (G.induce (S₂ : Set V)) k
+    (restrictFinset S₂ ∅)
+    (restrictFinset S₂ (forwardNeighbors G ord i))
+  ⟨pickLarger (liftOpt r1.ret) (liftOpt r2.ret), buildCost + r1.time + r2.time⟩
+
+/-- Fold over `i ∈ Fin n` executing polynomial-overhead-tracked `DnBk` along `ord`. -/
+noncomputable def dnbkWithOrderingPolyTimed (mc : MaxCliqueSubroutine)
+    (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] (k : ℕ) {n : ℕ}
+    (ord : Fin n ≃ V) : TimeM ℝ (Option (Finset V)) :=
+  (List.finRange n).foldl
+    (fun acc i ↦
+      let cur := dnbkIterPolyTimed mc G k ord i
+      ⟨pickLarger acc.ret cur.ret, acc.time + cur.time⟩)
+    ⟨none, 0⟩
+
+private lemma dnbkIterPolyTimed_spec (mc : MaxCliqueSubroutine)
+    (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] (k : ℕ) {n : ℕ}
+    (ord : Fin n ≃ V) (i : Fin n) :
+    (dnbkIterPolyTimed mc G k ord i).ret = (dnbkIter true mc G k ord i).ret ∧
+      (dnbkIterPolyTimed mc G k ord i).time ≤
+        ((Fintype.card V : ℝ) + 1) ^ 2 * (1 + (dnbkIter true mc G k ord i).time) := by
+  unfold dnbkIterPolyTimed dnbkIter
+  dsimp only
+  let S₁ := insert (ord i) (forwardNeighbors G ord i ∪ twoHopForwardNeighbors G ord i)
+  let P₁ := restrictFinset S₁ {ord i}
+  let R₁ := restrictFinset S₁ (forwardNeighbors G ord i ∪ twoHopForwardNeighbors G ord i)
+  let S₂ := insert (ord i) (forwardNeighbors G ord i)
+  let P₂ := restrictFinset S₂ ∅
+  let R₂ := restrictFinset S₂ (forwardNeighbors G ord i)
+  have hr1 := branchingPolyTimed_spec true mc (G.induce (S₁ : Set V)) k P₁ R₁
+  have hr2 := branchingPolyTimed_spec true mc (G.induce (S₂ : Set V)) k P₂ R₂
+  refine ⟨by rw [hr1.1, hr2.1], ?_⟩
+  have hS1 : ((Fintype.card (S₁ : Set V) : ℝ) + 1) ^ 2 ≤ ((Fintype.card V : ℝ) + 1) ^ 2 := by
+    refine pow_le_pow_left₀ (by positivity) ?_ 2
+    have hcard : Fintype.card (S₁ : Set V) ≤ Fintype.card V :=
+      Fintype.card_le_of_injective Subtype.val Subtype.coe_injective
+    have : (Fintype.card (S₁ : Set V) : ℝ) ≤ (Fintype.card V : ℝ) := by exact_mod_cast hcard
+    linarith
+  have hS2 : ((Fintype.card (S₂ : Set V) : ℝ) + 1) ^ 2 ≤ ((Fintype.card V : ℝ) + 1) ^ 2 := by
+    refine pow_le_pow_left₀ (by positivity) ?_ 2
+    have hcard : Fintype.card (S₂ : Set V) ≤ Fintype.card V :=
+      Fintype.card_le_of_injective Subtype.val Subtype.coe_injective
+    have : (Fintype.card (S₂ : Set V) : ℝ) ≤ (Fintype.card V : ℝ) := by exact_mod_cast hcard
+    linarith
+  have hnn1 := branchingAux_time_nonneg true mc (G.induce (S₁ : Set V)) k P₁ R₁
+  have hnn2 := branchingAux_time_nonneg true mc (G.induce (S₂ : Set V)) k P₂ R₂
+  have hm1 := mul_le_mul_of_nonneg_right hS1 hnn1
+  have hm2 := mul_le_mul_of_nonneg_right hS2 hnn2
+  nlinarith
+
+private lemma foldl_dnbkIterPolyTimed_spec (mc : MaxCliqueSubroutine)
+    (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] (k : ℕ) {n : ℕ}
+    (ord : Fin n ≃ V) (L : List (Fin n)) (init : TimeM ℝ (Option (Finset V)))
+    (t0 : ℝ) :
+    (L.foldl
+      (fun acc i ↦
+        let cur := dnbkIterPolyTimed mc G k ord i
+        ⟨pickLarger acc.ret cur.ret, acc.time + cur.time⟩)
+      init).ret =
+    (L.foldl
+      (fun acc i ↦
+        let cur := dnbkIter true mc G k ord i
+        ⟨pickLarger acc.ret cur.ret, acc.time + cur.time⟩)
+      (⟨init.ret, t0⟩ : TimeM ℝ (Option (Finset V)))).ret ∧
+    (L.foldl
+      (fun acc i ↦
+        let cur := dnbkIterPolyTimed mc G k ord i
+        ⟨pickLarger acc.ret cur.ret, acc.time + cur.time⟩)
+      init).time = init.time + (L.map fun i ↦ (dnbkIterPolyTimed mc G k ord i).time).sum := by
+  induction L generalizing init t0 with
+  | nil => simp
+  | cons a tl ih =>
+    dsimp only [List.foldl_cons]
+    have ha := (dnbkIterPolyTimed_spec mc G k ord a).1
+    let init' : TimeM ℝ (Option (Finset V)) :=
+      ⟨pickLarger init.ret (dnbkIterPolyTimed mc G k ord a).ret,
+        init.time + (dnbkIterPolyTimed mc G k ord a).time⟩
+    obtain ⟨hret, htime⟩ := ih init' (t0 + (dnbkIter true mc G k ord a).time)
+    refine ⟨?_, ?_⟩
+    · rw [hret]
+      simp only [init', ha]
+    · rw [htime]
+      simp only [List.map_cons, List.sum_cons, init']
+      ring
+
+private lemma list_sum_poly_le (mc : MaxCliqueSubroutine)
+    (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] (k : ℕ) {n : ℕ}
+    (ord : Fin n ≃ V) (L : List (Fin n)) :
+    (L.map fun i ↦ (dnbkIterPolyTimed mc G k ord i).time).sum ≤
+      ((Fintype.card V : ℝ) + 1) ^ 2 * ((L.length : ℝ) +
+        (L.map fun i ↦ (dnbkIter true mc G k ord i).time).sum) := by
+  induction L with
+  | nil => simp
+  | cons a tl ih =>
+    simp only [List.map_cons, List.sum_cons, List.length_cons, Nat.cast_add, Nat.cast_one]
+    have ha := (dnbkIterPolyTimed_spec mc G k ord a).2
+    linarith
+
+/-- Full `DnBk` algorithm (`alg: 2hop_branch_framework`, `main.tex:484-505`) including constructive
+degeneracy-ordering computation (`greedyDegeneracyOrderingTimed`), subinstance construction costs,
+and polynomial per-node branching overhead (`branchingPolyTimed`) in `TimeM ℝ`. -/
+noncomputable def dnbkPolyTimed (mc : MaxCliqueSubroutine) (G : SimpleGraph V)
+    [Fintype V] [DecidableRel G.Adj] (k : ℕ) : TimeM ℝ (Option (Finset V)) :=
+  let ordRes := greedyDegeneracyOrderingTimed G
+  let loopRes := dnbkWithOrderingPolyTimed mc G k ordRes.ret
+  ⟨loopRes.ret, ordRes.time + loopRes.time⟩
+
+/-- Theorem 1 (`main.tex:509-516`) for `dnbkPolyTimed`: exactness and $O^*(\gamma_c^{d(G)})$
+time complexity including constructive degeneracy-ordering preprocessing and polynomial per-node
+work inside `TimeM ℝ`. -/
+theorem dnbkPolyTimed_theorem.{u} (mc : MaxCliqueSubroutine.{u}) (k : ℕ) :
+    ∃ (C : ℝ) (D : ℕ), 0 < C ∧
+      ∀ {V : Type u} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj],
+        (∀ Q : Finset V, (dnbkPolyTimed mc G k).ret = some Q → IsKDefectiveClique G k Q) ∧
+        (HasNontrivialKDefectiveClique G k →
+          ∃ Q : Finset V, (dnbkPolyTimed mc G k).ret = some Q ∧
+            IsNontrivialMaxKDefectiveClique G k Q) ∧
+        (dnbkPolyTimed mc G k).time ≤
+          C * ((Fintype.card V : ℝ) + 1) ^ D * mc.gamma ^ G.degeneracy := by
+  let C : ℝ := 4 * (1 + mc.const * 2 ^ mc.polyDeg * mc.gamma)
+  let D : ℕ := 2 * k + mc.polyDeg + 3
+  have hCpos : 0 < C := by
+    have : 0 ≤ mc.const * 2 ^ mc.polyDeg * mc.gamma :=
+      mul_nonneg (mul_nonneg mc.const_nonneg (by positivity)) (by linarith [mc.gamma_ge_one])
+    dsimp [C]
+    linarith
+  refine ⟨C, D, hCpos, fun {V} _ _ G _ ↦ ?_⟩
+  let ordRes := greedyDegeneracyOrderingTimed G
+  obtain ⟨hord, hord_time⟩ := greedyDegeneracyOrderingTimed_spec G
+  have hfold := foldl_dnbkIterPolyTimed_spec mc G k ordRes.ret
+    (List.finRange (Fintype.card V)) ⟨none, 0⟩ 0
+  have hret_eq : (dnbkPolyTimed mc G k).ret =
+      (dnbkWithOrdering true mc G k ordRes.ret).ret := hfold.1
+  have hcorr := dnbkWithOrdering_correct true mc G k ordRes.ret
+  refine ⟨fun Q hQ ↦ hcorr.1 Q (hret_eq ▸ hQ), fun hnontriv ↦ ?_, ?_⟩
+  · obtain ⟨Q, hQret, hQmax⟩ := hcorr.2 hnontriv
+    exact ⟨Q, hret_eq.symm ▸ hQret, hQmax⟩
+  · let n : ℕ := Fintype.card V
+    have hfold_orig := foldl_dnbkIter_spec true mc G k ordRes.ret (List.finRange n) ⟨none, 0⟩
+    have hloop_le : (dnbkWithOrderingPolyTimed mc G k ordRes.ret).time ≤
+        ((n : ℝ) + 1) ^ 2 * ((n : ℝ) + (dnbkWithOrdering true mc G k ordRes.ret).time) := by
+      unfold dnbkWithOrderingPolyTimed dnbkWithOrdering
+      rw [hfold.2, zero_add, hfold_orig.2.1, zero_add]
+      have hcmp := list_sum_poly_le mc G k ordRes.ret (List.finRange n)
+      rwa [List.length_finRange] at hcmp
+    have horig_time := dnbkWithOrdering_time_le true mc G k G.degeneracy ordRes.ret hord
+    have hd_le_n : G.degeneracy ≤ n :=
+      le_trans G.degeneracy_le_card_sub_one_of_finite (by
+        rw [Nat.card_eq_fintype_card]; exact Nat.sub_le n 1)
+    have hd2_le : (G.degeneracy : ℝ) + 2 ≤ 2 * ((n : ℝ) + 1) := by
+      have : (G.degeneracy : ℝ) ≤ (n : ℝ) := by exact_mod_cast hd_le_n
+      linarith
+    have hd2_pow : ((G.degeneracy : ℝ) + 2) ^ mc.polyDeg ≤
+        2 ^ mc.polyDeg * ((n : ℝ) + 1) ^ mc.polyDeg := by
+      rw [← mul_pow]; exact pow_le_pow_left₀ (by positivity) hd2_le _
+    have hgamma_ge1 : (1 : ℝ) ≤ mc.gamma ^ G.degeneracy := one_le_pow₀ mc.gamma_ge_one
+    have hnpow_ge1 : (1 : ℝ) ≤ ((n : ℝ) + 1) ^ mc.polyDeg :=
+      one_le_pow₀ (by linarith [Nat.cast_nonneg (α := ℝ) n])
+    let C₀ : ℝ := 1 + mc.const * 2 ^ mc.polyDeg * mc.gamma
+    have hC₀_ge1 : 1 ≤ C₀ := by
+      have : 0 ≤ mc.const * 2 ^ mc.polyDeg * mc.gamma :=
+        mul_nonneg (mul_nonneg mc.const_nonneg (by positivity)) (by linarith [mc.gamma_ge_one])
+      dsimp [C₀]; linarith
+    have hinner :
+        1 + mc.const * ((G.degeneracy : ℝ) + 2) ^ mc.polyDeg * mc.gamma ^ (G.degeneracy + 1) ≤
+          C₀ * ((n : ℝ) + 1) ^ mc.polyDeg * mc.gamma ^ G.degeneracy := by
+      rw [pow_succ]
+      have hmul :
+          mc.const * ((G.degeneracy : ℝ) + 2) ^ mc.polyDeg * (mc.gamma ^ G.degeneracy * mc.gamma) ≤
+            mc.const * (2 ^ mc.polyDeg * ((n : ℝ) + 1) ^ mc.polyDeg) *
+              (mc.gamma ^ G.degeneracy * mc.gamma) := by
+        refine mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hd2_pow mc.const_nonneg) ?_
+        exact mul_nonneg (pow_nonneg (by linarith [mc.gamma_ge_one]) _)
+          (by linarith [mc.gamma_ge_one])
+      have h1le : (1 : ℝ) ≤ ((n : ℝ) + 1) ^ mc.polyDeg * mc.gamma ^ G.degeneracy :=
+        one_le_mul_of_one_le_of_one_le hnpow_ge1 hgamma_ge1
+      dsimp [C₀]; nlinarith
+    have horig_bound : (dnbkWithOrdering true mc G k ordRes.ret).time ≤
+        2 * C₀ * ((n : ℝ) + 1) ^ (2 * k + mc.polyDeg + 1) * mc.gamma ^ G.degeneracy := by
+      have hn_le : (n : ℝ) ≤ (n : ℝ) + 1 := by linarith
+      have h1 :
+          2 * (n : ℝ) * ((n : ℝ) + 1) ^ (2 * k) *
+            (1 + mc.const * ((G.degeneracy : ℝ) + 2) ^ mc.polyDeg *
+              mc.gamma ^ (G.degeneracy + 1)) ≤
+          2 * ((n : ℝ) + 1) * ((n : ℝ) + 1) ^ (2 * k) *
+            (C₀ * ((n : ℝ) + 1) ^ mc.polyDeg * mc.gamma ^ G.degeneracy) := by
+        refine mul_le_mul ?_ hinner ?_ (by positivity)
+        · exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hn_le (by norm_num))
+            (by positivity)
+        · have : 0 ≤ mc.const * ((G.degeneracy : ℝ) + 2) ^ mc.polyDeg *
+              mc.gamma ^ (G.degeneracy + 1) :=
+            mul_nonneg (mul_nonneg mc.const_nonneg (by positivity))
+              (pow_nonneg (by linarith [mc.gamma_ge_one]) _)
+          linarith
+      have hpow : ((n : ℝ) + 1) ^ (2 * k + mc.polyDeg + 1) =
+          ((n : ℝ) + 1) * ((n : ℝ) + 1) ^ (2 * k) * ((n : ℝ) + 1) ^ mc.polyDeg := by
+        rw [show 2 * k + mc.polyDeg + 1 = 1 + 2 * k + mc.polyDeg by omega,
+          pow_add, pow_add, pow_one]
+      rw [hpow]
+      have h2 : 2 * ((n : ℝ) + 1) * ((n : ℝ) + 1) ^ (2 * k) *
+          (C₀ * ((n : ℝ) + 1) ^ mc.polyDeg * mc.gamma ^ G.degeneracy) =
+          2 * C₀ * (((n : ℝ) + 1) * ((n : ℝ) + 1) ^ (2 * k) * ((n : ℝ) + 1) ^ mc.polyDeg) *
+            mc.gamma ^ G.degeneracy := by ring
+      linarith [le_trans horig_time h1]
+    have hn_le_main : (n : ℝ) ≤ C₀ * ((n : ℝ) + 1) ^ (2 * k + mc.polyDeg + 1) *
+        mc.gamma ^ G.degeneracy := by
+      have hn1 : (n : ℝ) ≤ ((n : ℝ) + 1) ^ (2 * k + mc.polyDeg + 1) := by
+        have h1 : (n : ℝ) ≤ (n : ℝ) + 1 := by linarith
+        have h2 : (n : ℝ) + 1 ≤ ((n : ℝ) + 1) ^ (2 * k + mc.polyDeg + 1) :=
+          le_self_pow₀ (by linarith [Nat.cast_nonneg (α := ℝ) n]) (by omega)
+        linarith
+      have hpow_nn : 0 ≤ ((n : ℝ) + 1) ^ (2 * k + mc.polyDeg + 1) := by positivity
+      calc
+        (n : ℝ) ≤ ((n : ℝ) + 1) ^ (2 * k + mc.polyDeg + 1) := hn1
+        _ ≤ ((n : ℝ) + 1) ^ (2 * k + mc.polyDeg + 1) * mc.gamma ^ G.degeneracy := by nlinarith
+        _ ≤ C₀ * (((n : ℝ) + 1) ^ (2 * k + mc.polyDeg + 1) * mc.gamma ^ G.degeneracy) :=
+          le_mul_of_one_le_left (by positivity) hC₀_ge1
+        _ = C₀ * ((n : ℝ) + 1) ^ (2 * k + mc.polyDeg + 1) * mc.gamma ^ G.degeneracy := by ring
+    have hpowD : ((n : ℝ) + 1) ^ 2 * ((n : ℝ) + 1) ^ (2 * k + mc.polyDeg + 1) =
+        ((n : ℝ) + 1) ^ D := by
+      dsimp [D]; rw [← pow_add]; congr 1; omega
+    have hloop_final : (dnbkWithOrderingPolyTimed mc G k ordRes.ret).time ≤
+        3 * C₀ * ((n : ℝ) + 1) ^ D * mc.gamma ^ G.degeneracy := by
+      have hsum3 : (n : ℝ) + (dnbkWithOrdering true mc G k ordRes.ret).time ≤
+          3 * C₀ * ((n : ℝ) + 1) ^ (2 * k + mc.polyDeg + 1) * mc.gamma ^ G.degeneracy := by
+        linarith
+      have hmul3 := mul_le_mul_of_nonneg_left hsum3
+        (by positivity : (0 : ℝ) ≤ ((n : ℝ) + 1) ^ 2)
+      calc
+        (dnbkWithOrderingPolyTimed mc G k ordRes.ret).time
+            ≤ ((n : ℝ) + 1) ^ 2 * ((n : ℝ) + (dnbkWithOrdering true mc G k ordRes.ret).time) :=
+          hloop_le
+        _ ≤ ((n : ℝ) + 1) ^ 2 *
+            (3 * C₀ * ((n : ℝ) + 1) ^ (2 * k + mc.polyDeg + 1) * mc.gamma ^ G.degeneracy) :=
+          hmul3
+        _ = 3 * C₀ * (((n : ℝ) + 1) ^ 2 * ((n : ℝ) + 1) ^ (2 * k + mc.polyDeg + 1)) *
+            mc.gamma ^ G.degeneracy := by ring
+        _ = 3 * C₀ * ((n : ℝ) + 1) ^ D * mc.gamma ^ G.degeneracy := by rw [hpowD]
+    have hord_final : ordRes.time ≤ C₀ * ((n : ℝ) + 1) ^ D * mc.gamma ^ G.degeneracy := by
+      have hn3 : (n : ℝ) ^ 3 ≤ ((n : ℝ) + 1) ^ 3 :=
+        pow_le_pow_left₀ (Nat.cast_nonneg n) (by linarith) 3
+      have h3D : ((n : ℝ) + 1) ^ 3 ≤ ((n : ℝ) + 1) ^ D :=
+        pow_le_pow_right₀ (by linarith [Nat.cast_nonneg (α := ℝ) n]) (by dsimp [D]; omega)
+      calc
+        ordRes.time ≤ (n : ℝ) ^ 3 := hord_time
+        _ ≤ ((n : ℝ) + 1) ^ 3 := hn3
+        _ ≤ ((n : ℝ) + 1) ^ D := h3D
+        _ ≤ ((n : ℝ) + 1) ^ D * mc.gamma ^ G.degeneracy :=
+          le_mul_of_one_le_right (by positivity) hgamma_ge1
+        _ ≤ C₀ * (((n : ℝ) + 1) ^ D * mc.gamma ^ G.degeneracy) :=
+          le_mul_of_one_le_left (by positivity) hC₀_ge1
+        _ = C₀ * ((n : ℝ) + 1) ^ D * mc.gamma ^ G.degeneracy := by ring
+    change ordRes.time + (dnbkWithOrderingPolyTimed mc G k ordRes.ret).time ≤
+      C * ((n : ℝ) + 1) ^ D * mc.gamma ^ G.degeneracy
+    have hC_eq : C = 4 * C₀ := rfl
+    rw [hC_eq]
+    linarith
+
+end PolyTimedDnBk
+
 end Papers.arxiv_2407_16588

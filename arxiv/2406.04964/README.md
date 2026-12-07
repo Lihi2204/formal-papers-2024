@@ -1,8 +1,10 @@
 # Neural Laplace for Learning Stochastic Differential Equations (`arXiv:2406.04964v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization under standard Lean axioms of *Neural Laplace for learning Stochastic Differential Equations* by Adrien Carrel (`arXiv:2406.04964v1`, `cs.LG`, 2024).
 
-> **Note on Theorem 2.3 Part 2**: The literal variance inequality in Theorem 2.3 Part 2 (`report.tex:244-247`, `arXiv:2406.04964v1`) is refuted under all standing and local paper hypotheses due to a sign discrepancy in `report.tex:267` (`-2\mu t` instead of `+2\mu t`); see **Refuted Key Results** below and `## Formalization Notes`. Both the refutation and repaired Cauchy–Schwarz and sharp Tonelli variance bounds are formalized under standard Lean axioms.
+> **Note on Theorem 2.3 Part 2**: The literal variance inequality in Theorem 2.3 Part 2 (`report.tex:244-247`, `arXiv:2406.04964v1`) is refuted under all standing and local paper hypotheses due to a sign discrepancy in `report.tex:267` (`-2\mu t` instead of `+2\mu t`); see `## Formalization Notes`. Both the refutation and repaired Cauchy–Schwarz and sharp Tonelli variance bounds are formalized under standard Lean axioms.
 
 ## Formalization Notes
 
@@ -38,6 +40,7 @@ The notes below record a statement discrepancy in the second part of Theorem 2.3
      $$\mathbb{V}\left[\|F(s)\|\right] \le \frac{X_0^2}{(\Re(s) - \mu)\left(\Re(s) - \mu - \frac{\sigma^2}{2}\right)} - \frac{X_0^2}{\|s - \mu\|^2} \le \frac{X_0^2}{(\Re(s) - \mu)\left(\Re(s) - \mu - \frac{\sigma^2}{2}\right)},$$
      with equality for real $s = r > \mu + \frac{\sigma^2}{2}$:
      $$\mathbb{E}\left[\|F(r)\|^2\right] = \frac{X_0^2}{(r - \mu)\left(r - \mu - \frac{\sigma^2}{2}\right)}, \qquad \mathbb{V}\left[\|F(r)\|\right] = \frac{X_0^2 \cdot \frac{\sigma^2}{2}}{(r - \mu)^2 \left(r - \mu - \frac{\sigma^2}{2}\right)}.$$
+- **Downstream results not formalized**: None — no subsequent numbered lemma, proposition, theorem, or corollary in `arXiv:2406.04964v1` depends on the literal inequality (Section 3's qualitative low-volatility concentration remark holds under the sharp amended bound and is formalized in `Papers.arxiv_2406_04964.tendsto_variance_norm_gbmLaplaceTransform_ofReal_zero_vol`; Section 4 reports empirical benchmark RMSE values in Table 1).
 
 ## Source & Attribution
 
@@ -48,14 +51,6 @@ The notes below record a statement discrepancy in the second part of Theorem 2.3
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-- **Theorem 2.3, Part 2 (`report.tex:244-247`, `arXiv:2406.04964v1`)**: The stated inequality
-  $$\mathbb{V}\left[\|F(s)\|\right] \le \frac{\|X_0\|^2}{4\Re(s)\left(\mu - \frac{\sigma^2}{2}\right)} \qquad \left(\sigma \ge 0,\; \Re(s) > \mu,\; \Re(s) > 0,\; \mu - \frac{\sigma^2}{2} > 0\right)$$
-  is **refuted** under standard Lean axioms on any standard Brownian motion (`Papers.arxiv_2406_04964.not_forall_literal_variance_bound_gbmLaplaceTransform`, `Papers.arxiv_2406_04964.not_literal_variance_bound_gbmLaplaceTransform`) and concretely on Wiener space with an explicit filtered Itô SDE witness (`Papers.arxiv_2406_04964.exists_counterexample_literal_theorem_gbm_variance`): at $X_0 = 1$, $\mu = 1$, $\sigma = 1$, and $s = 8/5$, $\|F(s)\| \in L^2(P)$ yet $\mathbb{V}[\|F(s)\|] = 125/9 > 5/16$. Moreover, on the strip $\mu < r \le \mu + \sigma^2 / 2$, $\|F(r)\| \notin L^2(P)$ (`Papers.arxiv_2406_04964.not_memLp_two_norm_gbmLaplaceTransform_ofReal`). See `## Formalization Notes` for full details and the repaired Cauchy–Schwarz and sharp Tonelli bounds.
-
-Downstream results not formalized (depend on refuted Theorem 2.3 Part 2): None — no subsequent numbered lemma, proposition, theorem, or corollary in `arXiv:2406.04964v1` depends on the refuted inequality (Section 3's qualitative low-volatility concentration remark holds under the sharp amended bound and is formalized in `Papers.arxiv_2406_04964.tendsto_variance_norm_gbmLaplaceTransform_ofReal_zero_vol`; Section 4 reports empirical benchmark RMSE values in Table 1).
 
 ## Scope & Foundations
 

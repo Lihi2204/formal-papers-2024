@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Nozomi Nakatsuyama, Masatomo Takahashi, "Bertrand types of regular curves and Bertrand framed
-curves in the Euclidean 3-space", arXiv:2403.19138 (v1), https://arxiv.org/abs/2403.19138v1.
+curves in the Euclidean 3-space", arXiv:2403.19138 (v2), https://arxiv.org/abs/2403.19138v2.
 Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 Formalization of the binormal $(\mathbf{b}, \overline{\mathbf{n}})$- and
 $(\mathbf{b}, \overline{\mathbf{b}})$-Bertrand types in Section 3 of Nakatsuyama and Takahashi
-(`arXiv:2403.19138v1`) under standard Lean axioms: characterization of
+(`arXiv:2403.19138v2`) under standard Lean axioms: characterization of
 $(\mathbf{b}, \overline{\mathbf{n}})$-Bertrand type curves via
 $A\tau'(s) = \kappa(s)(A^2\tau(s)^2 + 1)$ with $\tau(s) \neq 0$, curvature and torsion formulas
 for $(\mathbf{b}, \overline{\mathbf{n}})$-mates, characterization of
@@ -41,7 +41,7 @@ All declarations reside in `namespace Papers.arxiv_2403_19138`:
 
 ## Source correspondence
 
-Corresponds to `main.tex`, Section 3 (`arXiv:2403.19138v1`):
+Corresponds to `main.tex`, Section 3 (`arXiv:2403.19138v2`):
 - `\label{bn-Bertrand-type}` + unlabelled Proposition (`main.tex`, lines 1194–1199):
   `isRegularBertrandTypeOn_binormal_principalNormal_iff`,
   `frenetCurvature_torsion_of_binormal_principalNormal_mates`

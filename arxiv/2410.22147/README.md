@@ -1,5 +1,7 @@
 # Exact Decomposition Branching exploiting Lattice Structures (`arXiv:2410.22147v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`, module system) of Sections 1–4 of Katrin Halbig, Timm Oertel, and Dieter Weninger, *"Exact Decomposition Branching exploiting Lattice Structures"* (`arXiv:2410.22147v1`, October 2024).
 
 All definitions, intermediate lemmas, theorems, corollaries, examples, and algorithm exactness/termination proofs in Sections 1–4 are verified **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero custom axioms. One minor statement discrepancy in Remark 3.3 (Section 3.1, `section_misl.tex:125-135`) over `ℝ^{m × n}` without the `max{1, ·}` floor is documented in [Formalization Notes](#formalization-notes), proved false as literally stated by a concrete counterexample, and sharply repaired both over `ℝ^{m × n}` (with `max{1, ·}`) and for non-singular integer submatrices (without `max{1, ·}`), with all downstream Remark 3.3 results proved. Sections 5–6 of the preprint contain C++ / exact SCIP 10.0 / SoPlex 7.0 empirical benchmarks on 90 random MISL and 90 random CFL instances and qualitative conclusions / future directions (no formal mathematical theorems or lemmas).
@@ -22,6 +24,10 @@ Formalization notes for Katrin Halbig, Timm Oertel, and Dieter Weninger, *"Exact
   2. **Over $\mathbb{Z}^{m \times n}$ (non-singular submatrices)**: `Papers.arxiv_2410_22147.remark3_3_int_nonsingular_submatrix_det_bound` shows that for any integer matrix $A \in \mathbb{Z}^{m \times n}$ and any non-singular $w \times w$ submatrix $R$ ($0 < w$, $w \le n$, $\det(R) \neq 0$), at least one entry in the first selected row of $R$ is a nonzero integer, hence $\max_{i=1,\ldots,w} \|a_{r(i)}\|_2 \ge 1$ automatically and the original inequality $|\det(R)| \le (\max_{i=1,\ldots,w} \|a_{r(i)}\|_2)^n$ holds without inserting $\max\{1, \cdot\}$.
 - **Downstream preservation**: Using `maxRowNormGeOne` ($\max_i \max\{1, \|a_i\|_2\}$), `Papers.arxiv_2410_22147.remark3_3_submatrix_det_bound`, `Papers.arxiv_2410_22147.isDeltaRegular_nonsquareUpperBound`, `Papers.arxiv_2410_22147.minDeltaRegular_le_nonsquareUpperBound`, and the concrete $6 \times 2$ witness `Papers.arxiv_2410_22147.matrixA5_nonsquareUpperBound` ($\mathrm{nonsquareUpperBound}(A_5) = \mathrm{lcm}\{1,2,3,4\} = 12$) are all verified in full.
 
+### 2. Corollary 3.7 (Section 3.2, `section_misl.tex:327-329`, `arXiv:2410.22147v1`)
+
+- **Non-degeneracy guard (`0 < η`)**: Corollary 3.7 (`misl_isMinimalDeltaRegular`, `MISLProblem.toMixedIntegerProblem_A_isMinimalDeltaRegular` in [`LotSizing.lean`](Papers/arxiv_2410_22147/LotSizing.lean) and `cfl_isMinimalDeltaRegular`, `CFLProblem.toMixedIntegerProblem_A_isMinimalDeltaRegular` in [`FacilityLocation.lean`](Papers/arxiv_2410_22147/FacilityLocation.lean)) explicitly includes `hη : 0 < η`, matching the paper's index convention $[\eta] = \{1, \dots, \eta\}$ with at least one time period or potential facility (at $\eta = 0$, the constraint matrix has empty row or column index and is vacuously $1$-regular regardless of $a$).
+
 ## Source & Attribution
 
 - **Title**: *Exact Decomposition Branching exploiting Lattice Structures*
@@ -30,7 +36,7 @@ Formalization notes for Katrin Halbig, Timm Oertel, and Dieter Weninger, *"Exact
 - **Source**: https://arxiv.org/abs/2410.22147 (`arXiv:2410.22147v1`, `arXiv math.OC`, October 2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/ (legal text: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The original work and this adaptation are provided without warranties of any kind, per Section 5 of CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv_2410_22147/`, [`../arxiv_2410_22147.lean`](Papers/arxiv_2410_22147/), and the reusable library module [`../../PaperLib/Optimization/IntegerProgramming/DeltaRegularity.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Optimization/IntegerProgramming/DeltaRegularity.lean)) and documentation (`README.md`, `## Formalization Notes`) are an AI-generated adaptation translating and verifying the preprint's mathematical content in Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: This Lean 4 formalization ([`Papers/arxiv_2410_22147/`](Papers/arxiv_2410_22147/) and the reusable library module [`../../PaperLib/Optimization/IntegerProgramming/DeltaRegularity.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Optimization/IntegerProgramming/DeltaRegularity.lean)) and documentation (`README.md`, `## Formalization Notes`) are an AI-generated adaptation translating and verifying the preprint's mathematical content in Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Module Map
 

@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Saber Jafarpour, Zishun Liu, Yongxin Chen,
-   "Probabilistic Reachability Analysis of Stochastic Control Systems", arXiv:2407.12225 (v1),
-   https://arxiv.org/abs/2407.12225v1. Original paper copyright (c) 2024 the author(s), licensed
+   "Probabilistic Reachability Analysis of Stochastic Control Systems", arXiv:2407.12225 (v2),
+   https://arxiv.org/abs/2407.12225v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,10 +20,10 @@ import TauCeti.Probability.Process.Progressive
 import TauCeti.Probability.Process.TimeAverage
 
 /-!
-# Stochastic Inverted Pendulum Probabilistic Reachability (`arXiv:2407.12225v1`, Section VIII-B)
+# Stochastic Inverted Pendulum Probabilistic Reachability (`arXiv:2407.12225v2`, Section VIII-B)
 
 Formalizes the stochastic inverted pendulum case study (`\eqref{sys: SP}`,
-`\eqref{eq:ip-determine}`, `main.tex:887-961`) of Jafarpour, Liu, and Chen (`arXiv:2407.12225v1`):
+`\eqref{eq:ip-determine}`, `main.tex:887-961`) of Jafarpour, Liu, and Chen (`arXiv:2407.12225v2`):
 1. Regularity, global Lipschitz bound (`K = 51`), and equilibrium trajectory for `pendulumDrift`.
 2. Genuine strong continuous `IsStochTrajectory` witness on `MultiWienerSpace (Fin 1)` via
    additive-noise Picard reduction.
@@ -36,7 +36,7 @@ Formalizes the stochastic inverted pendulum case study (`\eqref{sys: SP}`,
 
 ## Source correspondence & errata
 
-* `main.tex` (`arXiv:2407.12225v1`, Section VIII-B, lines 887–961).
+* `main.tex` (`arXiv:2407.12225v2`, Section VIII-B, lines 887–961).
 * Uses `pendulum_transformed_init_subset_repaired` correcting the `1.04 * (π / 10)` vs
   `π / 10 + 1 / 25` erratum (`pendulum_transformed_init_counterexample`).
 -/

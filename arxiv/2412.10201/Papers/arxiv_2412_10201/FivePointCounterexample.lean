@@ -10,15 +10,19 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2412_10201.CountableExpansive
+public import Papers.arxiv_2412_10201.AsymptoticNSA
+public import PaperLib.Dynamics.Topological.Expansivity
+public import Mathlib.Topology.CantorBendixson
+
+import Papers.arxiv_2412_10201.CountableExpansive
 
 /-!
-# Five-Point Limit-Cycle Witness for Theorem `\ref{thmCountable}`
+# Five-Point Limit-Cycle Witness for Theorem 5.1
 
 This module constructs the explicit countable infinite compact metric system
 `(FivePointOrbitCarrier, fivePointOrbitShift)` illustrating Section 5 of Alfonso Artigue, Luis
 Ferrari, and Jorge Groisman, *Nonstandard analysis of asymptotic points of expansive systems*
-(`arXiv:2412.10201`, CC0 1.0):
+(`arXiv:2412.10201v1`, CC0 1.0):
 
 - `FivePointOrbitCarrier` is an infinite countable compact metric subspace of `ℝ × ℝ` whose first
   Cantor–Bendixson derivative `(Set.univ : Set FivePointOrbitCarrier)ᵈ[1]` has cardinality `n = 5`
@@ -28,21 +32,21 @@ Ferrari, and Jorge Groisman, *Nonstandard analysis of asymptotic points of expan
   concrete non-vacuity witness for `hasDoublyAsymptoticPts_of_countable`.
 - `exists_not_fixed_pow_five_fivePointOrbitShift` verifies that `fivePointOrbitShift ^ 5` fails to
   fix `(0, 0) ∈ Xᵈ[1]`, whereas `fivePointOrbitShift ^ (5!)` fixes every point of `Xᵈ[1]`,
-  witnessing why `f ^ (n!)` rather than `f ^ n` is required in the proof of `\ref{thmCountable}`.
+  witnessing why `f ^ (n!)` rather than `f ^ n` is required in the proof of Theorem 5.1.
 
 ## Main declarations
 
-- `Papers.«arxiv-2412.10201».zToReal`, `kRealSet`, `fiveIndexSet`, `FivePointOrbitCarrier`,
+- `Papers.arxiv_2412_10201.zToReal`, `kRealSet`, `fiveIndexSet`, `FivePointOrbitCarrier`,
   `compactSpace_fivePointOrbitCarrier`, `countable_fivePointOrbitCarrier`,
   `infinite_fivePointOrbitCarrier`, `fivePointOrbitShift`.
-- `Papers.«arxiv-2412.10201».isTwoSidedExpansive_fivePointOrbitShift`,
+- `Papers.arxiv_2412_10201.isTwoSidedExpansive_fivePointOrbitShift`,
   `exists_not_fixed_pow_five_fivePointOrbitShift`,
   `hasDoublyAsymptoticPts_fivePointOrbitShift`.
 
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2412.10201v1`):
-- §5 proof of Theorem `\ref{thmCountable}` (lines 777 and 785): non-vacuity witness and the
+- §5 proof of Theorem 5.1 (lines 777 and 785): non-vacuity witness and the
   `f ^ n` vs `f ^ (n!)` counterexample on `X^{(β + 1)}`.
 -/
 
@@ -705,7 +709,7 @@ theorem exists_not_fixed_pow_five_fivePointOrbitShift :
   exact ⟨hFeq, by rw [hFeq]; exact hncard, by rw [hFeq]; exact hnot5, by rw [hFeq]; exact hfix120⟩
 
 /-- Non-vacuity witness: `fivePointOrbitShift` on `FivePointOrbitCarrier` satisfies all
-hypotheses of `Theorem \ref{thmCountable}` and admits doubly asymptotic points. -/
+hypotheses of Theorem 5.1 and admits doubly asymptotic points. -/
 theorem hasDoublyAsymptoticPts_fivePointOrbitShift :
     HasDoublyAsymptoticPts fivePointOrbitShift :=
   hasDoublyAsymptoticPts_of_countable isTwoSidedExpansive_fivePointOrbitShift

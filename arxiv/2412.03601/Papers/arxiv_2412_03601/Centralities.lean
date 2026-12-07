@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mikhail Tuzhilin, "Relations between
-   average shortest path length and another centralities in graphs", arXiv:2412.03601 (v1),
+   average shortest path length and another centralities in graphs", arXiv:2412.03601 (v3),
    https://arxiv.org/abs/2412.03601, DOI: https://doi.org/10.31857/S0005231025050072. Public
    domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
@@ -19,12 +19,12 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Closeness Centrality, Radiality, and Clustering Bounds (`arXiv:2412.03601v1`)
+# Closeness Centrality, Radiality, and Clustering Bounds (`arXiv:2412.03601v3`)
 
 This module formalizes the Section 2 centrality boundedness remark (line `98`) and the
 closeness-centrality and radiality results from Section 3 (lines `195–241`) of Mikhail Tuzhilin,
 *"Relations between average shortest path length and another centralities in graphs"*
-(`arXiv:2412.03601v1`):
+(`arXiv:2412.03601v3`):
 
 * **Section 2 boundedness remark** (line `98`): nonnegativity of `L(G)`, `c_i`, `C_{WS}(G)`,
   `C(G)`, `Clo(v)`, `Rad(v)`, and `Str(i)`, together with `≤ 1` bounds for `c_i`, `C_{WS}(G)`,
@@ -44,7 +44,7 @@ closeness-centrality and radiality results from Section 3 (lines `195–241`) of
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2412.03601v1`), lines `98` and
+Corresponds to `main.tex` (`arXiv:2412.03601v3`), lines `98` and
 `195–241`. See `README.md#formalization-notes` for the `=` vs. `≤` step in the proof of
 Theorem 3.
 -/

@@ -1,5 +1,7 @@
 # Periodicity and Pure Periodicity in Alternate Base Systems (`arxiv-2402.01367`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 *Periodicity and pure periodicity in alternate base systems* by Zuzana Masáková and Edita Pelantová (`arXiv:2402.01367`, `DOI: 10.1007/s40993-024-00542-5`, `main.tex`).

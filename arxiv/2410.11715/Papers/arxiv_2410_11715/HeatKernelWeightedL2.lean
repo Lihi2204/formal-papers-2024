@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian Rose, "Gaussian upper heat kernel
    bounds and Faber-Krahn inequalities on graphs", arXiv:2410.11715,
-   https://arxiv.org/abs/2410.11715v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2410.11715v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,7 +16,7 @@ public import Papers.arxiv_2410_11715.MeanValueInequality
 # Faber-Krahn Weighted $\ell^2$-Heat Kernel Estimates and Davies-Pang Semigroup Splitting
 
 This module formalizes the conclusion of Section 5 and Subsection 6.1 of Christian Rose,
-*Gaussian upper heat kernel bounds and Faber-Krahn inequalities on graphs* (`arXiv:2410.11715v1`),
+*Gaussian upper heat kernel bounds and Faber-Krahn inequalities on graphs* (`arXiv:2410.11715v2`),
 combining the De Giorgi-Grigor'yan mean value inequality with the discrete integral maximum
 principle to establish truncated and full weighted $\ell^2$-heat kernel bounds together with
 Davies' semigroup Cauchy-Schwarz splitting estimate, under standard Lean axioms.
@@ -39,7 +39,7 @@ Davies' semigroup Cauchy-Schwarz splitting estimate, under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2410.11715v1`), end of Section 5
+Corresponds to `main.tex` (`arXiv:2410.11715v2`), end of Section 5
 (`main.tex:1880–1973`) and Section 6.1
 (`main.tex:1978–2086`).
 

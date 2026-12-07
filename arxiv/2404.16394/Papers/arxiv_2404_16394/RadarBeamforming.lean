@@ -39,11 +39,9 @@ Papazafeiropoulos, Kourtessis, and Chatzinotas (`arXiv:2404.16394v1`).
 
 ## Source correspondence
 
-- Section IV.B (`\label{ProblemFormulation3}`): Proposition 2 (`\label{Proposition1}`),
-  Remark 2, Proposition 3 (`\label{Proposition2}`, `\label{maxsinr1}`), and Algorithm 2
-  (`\label{Algoa3}`).
-- Appendix D (`\label{Prop1}`), Appendix E (`\label{Prop2}`): `\label{uvector}`,
-  `\label{Maximization6}`, `\label{Maximization7}`.
+- Section IV.B: Proposition 2, Remark 2, Proposition 3 (eq. (38)), and Algorithm 2.
+- Appendix D and Appendix E: decomposition eq. (69), interference monotonicity eq. (75), and
+  slackness eq. (76).
 -/
 
 public section
@@ -726,7 +724,7 @@ theorem radarInterfTerm_pos_of_posDef {Z Q : ℕ} {R : Matrix (Fin Q) (Fin Q) �
 
 /-! ### Section IV.B: Algorithm 2 — Joint STAR-RIS and Radar Alternating Step -/
 
-/-- **Algorithm 2 (`\label{Algoa3}`)**: one alternating optimization cycle updating STAR-RIS
+/-- **Algorithm 2**: one alternating optimization cycle updating STAR-RIS
 passive beamforming (`(\mathcal{P}2)`) followed by radar beamforming (`(\mathcal{P}3)`) yields a
 `(\mathcal{P}1)`-feasible iterate for `Arad₁` with nondecreasing downlink sum SE. -/
 theorem jointAlternatingStep_sumSE_ge {K M N Q Z L : ℕ} {τc : ℝ} (hτ : 0 < τc)

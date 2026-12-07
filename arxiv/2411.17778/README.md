@@ -1,5 +1,7 @@
 # BiSC: An algorithm for discovering generalized permutation patterns (`arXiv:2411.17778v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record statement discrepancies identified while formalizing Henning Ulfarsson, *"BiSC: An algorithm for discovering generalized permutation patterns"* (`arXiv:2411.17778v1`, submitted `2024-11-26`, source file `bisc_subm.tex`, corresponding to `arXiv:2411.17778v1`), together with Lean 4 counterexamples and amended theorems proved under standard Lean axioms inside `namespace Papers.arxiv_2411_17778`.

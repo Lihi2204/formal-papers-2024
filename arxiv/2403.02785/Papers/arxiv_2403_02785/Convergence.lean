@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuri Ashrafyan, Diogo Gomes, "A
-   Fully-discrete Semi-Lagrangian scheme for a price formation MFG model", arXiv:2403.02785 (v1),
+   Fully-discrete Semi-Lagrangian scheme for a price formation MFG model", arXiv:2403.02785 (v2),
    https://arxiv.org/abs/2403.02785. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 # Convergence of Discrete Weak Solutions (`Proposition 7.7` and `Remark 7.8`)
 
 This module formalizes Section 7.2 (`Proposition 7.7` `\label{prop:convergence}` and `Remark 7.8`,
-lines 1586–1666) of `arXiv:2403.02785v1` under standard Lean axioms:
+lines 1586–1666) of `arXiv:2403.02785v2` under standard Lean axioms:
 
 1. **Subsequential convergence (`prop_convergence_rescaled`, `prop_convergence_of_estimates`,
    `prop_convergence_rescaled_of_discreteMFGSolution`, `prop_convergence`)**: combining
@@ -56,7 +56,7 @@ lines 1586–1666) of `arXiv:2403.02785v1` under standard Lean axioms:
 
 ## Formalization Notes
 
-* See `README.md#formalization-notes` §7: in `arXiv:2403.02785v1`, Proposition 7.7
+* See `README.md#formalization-notes` §7: in `arXiv:2403.02785v2`, Proposition 7.7
   (lines 1586–1660) omits (i) control of the unconstrained boundary slice `u^n_{i,0}` on raw
   `IsDiscreteWeakMFGSolution`s (`prop_convergence_weak_boundary_blowup_counterexample`), (ii) the
   CFL hypothesis `ρ_n / h_n ≤ C₀` required by Lemma 5.5 (`prop_convergence_cfl_counterexample`), and
@@ -446,7 +446,7 @@ sequence of `IsDiscreteWeakMFGSolution`s satisfying uniform compact-support, mas
 Lipschitz, and local space-time regularity bounds along meshes `(ρ_n, h_n) → 0` with
 `ρ_n ^ 2 / h_n → 0` admits a convergent subsequence solving `IsContinuousWeakMFGSolution`. Because
 raw `IsDiscreteWeakMFGSolution`s leave `u_{i,0}` unconstrained and Proposition 7.7 in
-`arXiv:2403.02785v1` omits the CFL condition `ρ_n / h_n ≤ C₀` and discrete initial quadrature mass
+`arXiv:2403.02785v2` omits the CFL condition `ρ_n / h_n ≤ C₀` and discrete initial quadrature mass
 normalization (see `README.md#formalization-notes` §7), those uniform bounds do not follow for raw
 weak solutions
 without the repairs formalized in `prop_convergence`. -/
@@ -721,7 +721,7 @@ theorem prop_convergence_rescaled_of_discreteMFGSolution {l₀ V uBar mBar Q : �
   exact ⟨φ, R_lim, M_ϖ, μ, u, ϖ, hR_lim_pos, hMϖ0, hφ_mono, hμ_fin, hμ_supp, hμ_univ,
     hu_cont, hϖ_meas, hϖ_lim_bd, hmeas_int, hu_unif, hprice_int, hweak_sol⟩
 
-/-- **Proposition 7.7** of `arXiv:2403.02785v1` (repaired formulation):
+/-- **Proposition 7.7** of `arXiv:2403.02785v2` (repaired formulation):
 under the standing assumptions (`IsLegendreMFGHamiltonian`, `HasBoundedSecondDerivatives`,
 `HasLipschitzConvexData`, `IsC1SupplyOn`, `IsCompactlySupportedProbDensity`), the CFL condition
 `ρ_n / h_n ≤ C₀` (`README.md#formalization-notes` §7), and discrete initial quadrature mass

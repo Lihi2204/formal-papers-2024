@@ -1,8 +1,10 @@
 # FIARSE: Model-Heterogeneous Federated Learning via Importance-Aware Submodel Extraction
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-The notes below record mathematical discrepancies identified during the formalization of Feijie Wu, Xingchen Wang, Yaqing Wang, Tianci Liu, Lu Su, and Jing Gao, *"FIARSE: Model-Heterogeneous Federated Learning via Importance-Aware Submodel Extraction"* (`arXiv:2407.19389v1`). Each entry cites the compiled source location, describes the discrepancy and its repair, and references the formal counterexample and amended theorem in this directory.
+The notes below record mathematical discrepancies identified during the formalization of Feijie Wu, Xingchen Wang, Yaqing Wang, Tianci Liu, Lu Su, and Jing Gao, *"FIARSE: Model-Heterogeneous Federated Learning via Importance-Aware Submodel Extraction"* (`arXiv:2407.19389v3`). Each entry cites the compiled source location, describes the discrepancy and its repair, and references the formal counterexample and amended theorem in this directory.
 
 ---
 
@@ -55,16 +57,16 @@ The notes below record mathematical discrepancies identified during the formaliz
 - **Title**: *FIARSE: Model-Heterogeneous Federated Learning via Importance-Aware Submodel Extraction*
 - **Author(s)**: Feijie Wu, Xingchen Wang, Yaqing Wang, Tianci Liu, Lu Su, Jing Gao
 - **Copyright**: Copyright © 2024 Feijie Wu, Xingchen Wang, Yaqing Wang, Tianci Liu, Lu Su, Jing Gao (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2407.19389 (`arXiv:2407.19389v1`); arXiv cs.DC (2024)
+- **Source**: https://arxiv.org/abs/2407.19389 (`arXiv:2407.19389v3`); arXiv cs.DC (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Formalization Scope
 
-This directory contains a Lean 4 formalization of `arXiv:2407.19389v1` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This directory contains a Lean 4 formalization of `arXiv:2407.19389v3` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
-- **Covered mathematical content**: All definitions, algorithms, assumptions, lemmas, propositions, theorems, corollaries, and remarks in Sections 1–5 and Appendices A–D.1 of `arXiv:2407.19389v1`:
+- **Covered mathematical content**: All definitions, algorithms, assumptions, lemmas, propositions, theorems, corollaries, and remarks in Sections 1–5 and Appendices A–D.1 of `arXiv:2407.19389v3`:
   1. Problem formulation (`Section 3`, Eq. (1)), threshold-based and capacity-budgeted importance-aware submodel extraction masks (`Section 4.1`, Eq. (2)), and sharding-wise Top-$K$ threshold strategies (`Appendix D.1`).
   2. Straight-through estimator (STE) soft mask surrogate and calculus derivation (`Appendix B`, Eqs. (6)–(11)), threshold-controlled biased gradient `TCB-GD` (`Section 4.1`, Eq. (3)), and local update sequences (`Section 4.2`, Algorithm 1).
   3. Coordinate-wise and block-partitioned partial model aggregation (`Section 3`, `Appendix C.1`, Eq. (12)), hypergeometric without-replacement client sampling moments (Lemma C.1, Eqs. (13)–(17)), and binomial inclusion probability bounds (Lemma C.2, Eqs. (18)–(27)).

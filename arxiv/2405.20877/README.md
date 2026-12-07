@@ -1,10 +1,12 @@
-# Waveform Design for Over-the-Air Computing (`arXiv:2405.20877v1`)
+# Waveform Design for Over-the-Air Computing (`arXiv:2405.20877v2`)
 
-Lean 4 formalization of the mathematical definitions, analytical moment expansions, mean squared error (MSE) derivations, joint transceiver power allocation optimization problems, discrete Fourier waveform design constraints, and deep neural network (DNN) loss architecture from `arXiv:2405.20877v1`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical definitions, analytical moment expansions, mean squared error (MSE) derivations, joint transceiver power allocation optimization problems, discrete Fourier waveform design constraints, and deep neural network (DNN) loss architecture from `arXiv:2405.20877v2`.
 
 ## Formalization Notes
 
-The notes below record compiled mathematical statement and derivation discrepancies identified in `arXiv:2405.20877v1` (*"Waveform Design for Over-the-Air Computing"*, `Final.tex`), together with their amended Lean formulations and compiling counterexamples on genuine carriers under standard Lean axioms.
+The notes below record compiled mathematical statement and derivation discrepancies identified in `arXiv:2405.20877v2` (*"Waveform Design for Over-the-Air Computing"*, `Final.tex`), together with their amended Lean formulations and compiling counterexamples on genuine carriers under standard Lean axioms.
 
 ---
 
@@ -58,7 +60,7 @@ The notes below record compiled mathematical statement and derivation discrepanc
 - **Title**: *Waveform Design for Over-the-Air Computing*
 - **Author(s)**: Nikos G. Evgenidis, Nikos A. Mitsiou, Sotiris A. Tegos, Panagiotis D. Diamantoulakis, Panagiotis Sarigiannidis, Ioannis T. Rekanos, George K. Karagiannidis
 - **Copyright**: Copyright © 2025 Nikos G. Evgenidis, Nikos A. Mitsiou, Sotiris A. Tegos, Panagiotis D. Diamantoulakis, Panagiotis Sarigiannidis, Ioannis T. Rekanos, George K. Karagiannidis (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.20877 (`arXiv:2405.20877v1`); DOI: https://doi.org/10.1109/TWC.2025.3613838; arXiv cs.IT (2025)
+- **Source**: https://arxiv.org/abs/2405.20877 (`arXiv:2405.20877v2`); DOI: https://doi.org/10.1109/TWC.2025.3613838; arXiv cs.IT (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -79,7 +81,7 @@ All declarations reside inside `namespace Papers.arxiv_2405_20877` and are verif
   - Three-hidden-layer ReLU DNN architecture, custom MSE/bandwidth/energy/symmetry training loss functions, test-time dataset waveform averaging, constraint preservation under averaging (Section IV-B, Algorithm 1, Eqs. (41)–(42), (44)–(48)), and six-harmonic cosine-series waveform approximations with Table I parameters (Section V-B, Eq. (49)).
 - **Simulation boundary & statement discrepancies**:
   - Numerical Monte Carlo MSE curves, empirical Adam training trajectories, and imperfect-CSI simulation plots in Section V are empirical numerical experiments outside formal theorem scope.
-  - Statement discrepancies in `arXiv:2405.20877v1` (Proposition 2 / Appendix B constant term and grouping, Section III-B Eq. (32) / `\label{eq:lagrangeKKTISI}` complementary slackness factor, and the unnumbered intermediate line of the Eq. (61) `align` display in Appendix C) are documented with compiling genuine-carrier counterexamples in `## Formalization Notes`.
+  - Statement discrepancies in `arXiv:2405.20877v2` (Proposition 2 / Appendix B constant term and grouping, Section III-B Eq. (32) / `\label{eq:lagrangeKKTISI}` complementary slackness factor, and the unnumbered intermediate line of the Eq. (61) `align` display in Appendix C) are documented with compiling genuine-carrier counterexamples in `## Formalization Notes`.
 
 ## Module Map
 

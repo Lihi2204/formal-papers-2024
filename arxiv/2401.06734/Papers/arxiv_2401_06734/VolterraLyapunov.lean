@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Shuvojit Mondal and Nandadulal Bairagi,
 "On the stability of fractional order Leslie-Gower type model with non-monotone functional
-response of intermediate predator", arXiv:2401.06734 (v1), https://arxiv.org/abs/2401.06734.
+response of intermediate predator", arXiv:2401.06734 (v2), https://arxiv.org/abs/2401.06734.
 Original paper copyright (c) 2024 Shuvojit Mondal and Nandadulal Bairagi, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -23,7 +23,7 @@ Formalizes Lemma 6, the Volterra–Goh Lyapunov functions $V_w$ and $V$ with
 compactness and quadratic lower bounds on sublevel sets, the exact algebraic derivative pairing
 identity, the repaired box dissipation bounds, and the universal
 non-dissipativity theorem showing that `P.volterraLyapunovPairing` cannot remain nonpositive on
-any open neighborhood of an interior equilibrium (`arXiv:2401.06734v1`, Section 3).
+any open neighborhood of an interior equilibrium (`arXiv:2401.06734v2`, Section 3).
 
 ## Main declarations
 
@@ -45,7 +45,7 @@ any open neighborhood of an interior equilibrium (`arXiv:2401.06734v1`, Section 
 
 ## Source correspondence & errata
 
-- Source: `Paper_6_Arxiv_January_24.tex` (`arXiv:2401.06734v1`,
+- Source: `Paper_6_Arxiv_January_24.tex` (`arXiv:2401.06734v2`,
   Section 3, lines 525–596).
 - Errata resolved:
   (1) Cross-term denominator in line 572 cancels $({x^*}^2 + a)$ rather than $(x^2 + a)$,
@@ -901,7 +901,7 @@ lemma Params.lyapCoeffZBox_def (P : Params) (ustar : Fin 3 → ℝ) (Bz : ℝ) :
   Params.lyapCoeffZBox_def P ustar Bz
 
 /-- Verbatim printed sufficient conditions `(i)`, `(ii)`, `(iii)` of Theorem 5 in
-`arXiv:2401.06734v1`. -/
+`arXiv:2401.06734v2`. -/
 def Params.GlobalStabilityCondPaper (P : Params) (ustar : Fin 3 → ℝ) : Prop :=
   let term3 := P.q / (4 * P.b * P.r * P.α *
       (P.q - P.p * (P.β + P.β / (4 * P.b) + P.r))) -

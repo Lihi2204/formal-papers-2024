@@ -1,17 +1,19 @@
-# Calculating Spectra by Sequential High-Pass Filtering (`arXiv:2412.11891v1`)
+# Calculating Spectra by Sequential High-Pass Filtering (`arXiv:2412.11891v2`)
 
-This directory contains a complete Lean 4 formalization of the mathematical definitions, high-order filtering kernel constructions, asymptotic power-law scaling theorems, energy conservation laws, and 2nd-order structure function comparisons from `arXiv:2412.11891v1`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+This directory contains a complete Lean 4 formalization of the mathematical definitions, high-order filtering kernel constructions, asymptotic power-law scaling theorems, energy conservation laws, and 2nd-order structure function comparisons from `arXiv:2412.11891v2`.
 
 ## Formalization Notes
 
-The notes below record minor typographical and notational discrepancies identified between the compiled LaTeX source of **Dongxiao Zhao and Hussein Aluie, *"Calculating Spectra by Sequential High-Pass Filtering"*, `arXiv:2412.11891v1` (`ex_article.tex`)** and the exact mathematical identities proved in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+The notes below record minor typographical and notational discrepancies identified between the compiled LaTeX source of **Dongxiao Zhao and Hussein Aluie, *"Calculating Spectra by Sequential High-Pass Filtering"*, `arXiv:2412.11891v2` (`ex_article.tex`)** and the exact mathematical identities proved in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 1. Omitted Square on $x_0$ in the 3rd-Order Multi-Gaussian Kernel Formula (Eq. 17)
 
 - **Source location**: `ex_article.tex`, Section 3.2, line 198 (compiled Eq. 17, following Eq. 15 and the moment system at Eq. 16).
 - **Note**: For the 3rd-order multi-Gaussian kernel
   $$G^{\mathrm{p3}}_\ell(x) = c\,G_\ell(x) - c'\,G_{\ell'}(x - x_0) - c'\,G_{\ell'}(x + x_0),$$
-  eq. (17) in `arXiv:2412.11891v1` states
+  eq. (17) in `arXiv:2412.11891v2` states
   $$c' = \frac{c - 1}{2}, \qquad x_0 = \frac{c\,\ell^2}{12(c - 1)} - \frac{\ell'^2}{12},$$
   omitting the square on the left-hand side $x_0$.
 - **Derivation and figure confirmation**: Using the Gaussian variance $\int_{-\infty}^{\infty} x^2 G_\ell(x)\,\mathrm{d}x = \frac{\ell^2}{12}$ from eq. (14), translating $G_{\ell'}$ by $\pm x_0$ shifts its second moment to $\frac{\ell'^2}{12} + x_0^2$. Imposing $\int_{-\infty}^{\infty} x^2 G^{\mathrm{p3}}_\ell(x)\,\mathrm{d}x = 0$ (eq. 16) with $2c' = c - 1$ gives
@@ -23,7 +25,7 @@ The notes below record minor typographical and notational discrepancies identifi
 ### 2. Omitted $(-i)^n$ Factor in the Moments–Derivatives Identity (Eq. 10)
 
 - **Source location**: `ex_article.tex`, Section 3.1, line 155 (compiled Eq. 10).
-- **Note**: Eq. (10) in `arXiv:2412.11891v1` writes $\int_{-\infty}^{+\infty} \mathrm{d}x\, x^n G(x) = \widehat{G}^{(n)}(k)\big|_{k=0}$ without the Fourier differentiation factor $(-i)^n$ (or $(+i)^n$ under the conjugate sign convention). For the normalized Gaussian $G(x) = (2\pi)^{-1/2} e^{-x^2/2}$ (line 141) at $n = 2$, $\int_{-\infty}^{+\infty} x^2 G(x)\,\mathrm{d}x = 1 > 0$ whereas $\widehat{G}(k) = e^{-k^2/2}$ has $\widehat{G}^{(2)}(0) = -1 < 0$. Because $(-i)^n \neq 0$, all vanishing-moment and non-vanishing-moment equivalences in eqs. (11)–(13) remain unaffected.
+- **Note**: Eq. (10) in `arXiv:2412.11891v2` writes $\int_{-\infty}^{+\infty} \mathrm{d}x\, x^n G(x) = \widehat{G}^{(n)}(k)\big|_{k=0}$ without the Fourier differentiation factor $(-i)^n$ (or $(+i)^n$ under the conjugate sign convention). For the normalized Gaussian $G(x) = (2\pi)^{-1/2} e^{-x^2/2}$ (line 141) at $n = 2$, $\int_{-\infty}^{+\infty} x^2 G(x)\,\mathrm{d}x = 1 > 0$ whereas $\widehat{G}(k) = e^{-k^2/2}$ has $\widehat{G}^{(2)}(0) = -1 < 0$. Because $(-i)^n \neq 0$, all vanishing-moment and non-vanishing-moment equivalences in eqs. (11)–(13) remain unaffected.
 - **Amended formalization**: `Papers.arxiv_2412_11891.iteratedDeriv_kernelFourier1D_zero` in `Papers/arxiv_2412_11891/Kernels.lean`, proving $\widehat{G}^{(n)}(0) = (-i)^n \int_{-\infty}^{\infty} x^n G(x)\,\mathrm{d}x$.
 
 ### 3. Omitted $\mathrm{d}/\mathrm{d}k_\ell$ Operator in the First Display Line of Eq. (19) and Appendix A Eq. (26)
@@ -43,10 +45,10 @@ The notes below record minor typographical and notational discrepancies identifi
 - **Title**: *Calculating Spectra by Sequential High-Pass Filtering*
 - **Author(s)**: Dongxiao Zhao, Hussein Aluie
 - **Copyright**: Copyright © 2024 Dongxiao Zhao, Hussein Aluie (retained under CC BY 4.0)
-- **Source**: [https://arxiv.org/abs/2412.11891](https://arxiv.org/abs/2412.11891) (`arXiv:2412.11891v1`, arXiv `physics.flu-dyn`, 2024)
+- **Source**: [https://arxiv.org/abs/2412.11891](https://arxiv.org/abs/2412.11891) (`arXiv:2412.11891v2`, arXiv `physics.flu-dyn`, 2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`, [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/); full legal code at [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The original work is provided on an "as-is" basis without warranties or conditions of any kind, as set forth in Section 5 of the Creative Commons Attribution 4.0 International Public License ([https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
-- **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2412_11891/*.lean`) together with `README.md` constitute an AI-generated mathematical formalization adapted from `arXiv:2412.11891v1` by translating its mathematical definitions, equations, and theorems into formal Lean 4 statements and proofs. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2412_11891/*.lean`) together with `README.md` constitute an AI-generated mathematical formalization adapted from `arXiv:2412.11891v2` by translating its mathematical definitions, equations, and theorems into formal Lean 4 statements and proofs. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 

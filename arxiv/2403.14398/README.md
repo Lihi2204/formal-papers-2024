@@ -1,10 +1,12 @@
-# RAMDA and Inexact ProxGen (`arXiv:2403.14398v1`)
+# RAMDA and Inexact ProxGen (`arXiv:2403.14398v2`)
 
-Lean 4 formalization of the algorithms and theoretical results in *Regularized Adaptive Momentum Dual Averaging with an Efficient Inexact Subproblem Solver for Training Structured Neural Network* (`arXiv:2403.14398v1`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the algorithms and theoretical results in *Regularized Adaptive Momentum Dual Averaging with an Efficient Inexact Subproblem Solver for Training Structured Neural Network* (`arXiv:2403.14398v2`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-All discrepancies below occur in the compiled LaTeX source (`ramda.tex`, `arXiv:2403.14398v1`) and are minor, repairable slips: every sound definition, theorem, and downstream claim is proved faithfully under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) using the sharp amended hypotheses/algorithms, and each algebraic/algorithmic slip is accompanied by an explicit counterexample theorem under standard Lean axioms where applicable.
+All discrepancies below occur in the compiled LaTeX source (`ramda.tex`, `arXiv:2403.14398v2`) and are minor, repairable slips: every sound definition, theorem, and downstream claim is proved faithfully under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) using the sharp amended hypotheses/algorithms, and each algebraic/algorithmic slip is accompanied by an explicit counterexample theorem under standard Lean axioms where applicable.
 
 ---
 
@@ -59,14 +61,14 @@ All discrepancies below occur in the compiled LaTeX source (`ramda.tex`, `arXiv:
 - **Title**: *Regularized Adaptive Momentum Dual Averaging with an Efficient Inexact Subproblem Solver for Training Structured Neural Network*
 - **Author(s)**: Zih-Syuan Huang, Ching-pei Lee
 - **Copyright**: Copyright © 2024 Zih-Syuan Huang, Ching-pei Lee (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2403.14398 (`arXiv:2403.14398v1`); arXiv cs.LG (2024)
+- **Source**: https://arxiv.org/abs/2403.14398 (`arXiv:2403.14398v2`); arXiv cs.LG (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-Every formalizable compiled algorithmic definition, variational criterion, intermediate lemma, theorem, and Appendix E analytical formula in `ramda.tex` (`arXiv:2403.14398v1`) is formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with formalization repairs and counterexample theorems under standard Lean axioms documented in `## Formalization Notes`:
+Every formalizable compiled algorithmic definition, variational criterion, intermediate lemma, theorem, and Appendix E analytical formula in `ramda.tex` (`arXiv:2403.14398v2`) is formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with formalization repairs and counterexample theorems under standard Lean axioms documented in `## Formalization Notes`:
 
 - **Algorithms 1–3 and Problem (1)** (`Defs.lean`): expected composite objective `compositeObjective`, stationary point set `stationarySet`, RAMDA dual-averaging accumulators (`ramdaGradAccum`, `ramdaSqAccum`, `hadamardSq` backed by `Optimization.hadamardProd`), cubic-root diagonal preconditioner `ramdaPrecond`, momentum averaging `ramdaMomentumStep`, subproblem inexactness criterion `SatisfiesInexactSubproblem`, proximal-gradient subproblem solver `pgSolverIter` / `pgSolverRun`, ProxGen momentum `proxGenMomentum`, conditions `(C-1)`–`(C-5)`, partial smoothness / prox-regularity bridges, and Appendix E constant-rank manifold `fixedRankManifold` (paired with `Matrix.singularValueThreshold`).
 - **Subproblem solver complexity** (`SubproblemSolver.lean`): $O(\log(\varepsilon_t^{-1}))$ convex and $O(\varepsilon_t^{-2})$ nonconvex iteration complexity of `pgSolverRun` for both the RAMDA subproblem (with repaired tolerance `εTol / α`) and the ProxGen subproblem (with repaired step size `θ = 1 / ramdaMaxDiag (η⁻¹ • p)`).

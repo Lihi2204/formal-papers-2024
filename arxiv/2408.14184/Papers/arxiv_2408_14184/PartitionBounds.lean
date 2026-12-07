@@ -11,6 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2408_14184.Defs
+public import Mathlib.LinearAlgebra.UnitaryGroup
 
 /-!
 # Partition Function Bounds for the Continuous Random Field Ising Model
@@ -36,16 +37,15 @@ functions of the continuous random field Ising model"* (`arXiv:2408.14184v1`).
   $S_{\mathrm{L}}^{(k)} \le S_{\mathrm{eff}}^{(k)} \le S_{\mathrm{U}}^{(k)}$, their orthogonal
   diagonalization, and their $\mathbb{Z}_2 \times \mathcal{O}(k-1)$ invariance.
 - `integrable_exp_neg_latticeUpperAction`, `integrable_exp_neg_latticeLowerAction`,
-  `integrable_exp_neg_latticeEffectiveAction`, `latticeLowerPartition_le_effective`,
-  `effective_le_latticeUpperPartition`: Lebesgue integrability of the lattice Boltzmann weights
-  for positive semidefinite kinetic kernels and the partition function sandwich
+  `integrable_exp_neg_latticeEffectiveAction`, `latticeLowerPartition_pos`,
+  `latticeUpperPartition_pos`, `latticeLowerPartition_le_effective`,
+  `effective_le_latticeUpperPartition`: Lebesgue integrability and positivity of the lattice
+  Boltzmann weights for positive semidefinite kinetic kernels and the partition function sandwich
   $Z_{\mathrm{L}}^{(k)} \le \mathbb{E}[Z^k] \le Z_{\mathrm{U}}^{(k)}$.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2408.14184v1`): labels `eq:ok`, `eq:acbound`,
-  `eq:low`, `eq:up`, and unlabelled equations at lines 446, 455, 461, 476, 505, 514, 519–520,
-  524, and 538.
+- `main.tex` (`arXiv:2408.14184v1`): Eqs. (19)–(32) (`main.tex:445–544`).
 -/
 
 namespace Papers.arxiv_2408_14184
@@ -240,7 +240,7 @@ theorem continuumEffectiveAction_bounds (d : ℕ) {k : ℕ} (hk : 1 ≤ k) (m₀
         ∑ i : Fin k, φ i x * j i x)) :
     continuumLowerAction d k m₀ lam₀ σ φ j ≤ continuumEffectiveAction d k m₀ lam₀ σ φ j ∧
       continuumEffectiveAction d k m₀ lam₀ σ φ j ≤ continuumUpperAction d k m₀ lam₀ σ φ j := by
-  rw [continuumLowerAction_apply, continuumUpperAction_apply, continuumEffectiveAction_apply]
+  simp_rw [continuumLowerAction_apply, continuumUpperAction_apply, continuumEffectiveAction_apply]
   have hc : 0 ≤ lam₀ / 24 := by positivity
   constructor
   · refine MeasureTheory.integral_mono hL hEff fun x ↦ ?_
@@ -931,6 +931,34 @@ private theorem integrable_exp_neg_latticeEffectiveAction {Λ : Type*} [Fintype 
   rw [Real.norm_of_nonneg (Real.exp_nonneg _)]
   have hbd := (latticeEffectiveAction_bounds hk K hlam.le σ Φ j).1
   exact Real.exp_le_exp.mpr (neg_le_neg hbd)
+
+/-- Strict positivity $Z_{\mathrm{L},\Lambda}^{(k)}(j) > 0$ of the lattice lower bounding
+partition function for $K \succeq 0$ and $\lambda_0 > 0$. -/
+theorem latticeLowerPartition_pos {Λ : Type*} [Fintype Λ]
+    (k : ℕ) {K : Matrix Λ Λ ℝ} (hK : K.PosSemidef)
+    {lam₀ : ℝ} (hlam : 0 < lam₀) (σ : ℝ) (j : Λ → ℝ) :
+    0 < latticeLowerPartition k K lam₀ σ j := by
+  rw [latticeLowerPartition_apply]
+  refine integral_pos_of_integrable_nonneg_ne_zero (x := 0)
+    (Real.continuous_exp.comp (Continuous.neg ?_))
+    (integrable_exp_neg_latticeUpperAction k hK hlam σ j)
+    (fun _ ↦ Real.exp_nonneg _) (Real.exp_pos _).ne'
+  simp only [latticeUpperAction_apply]
+  continuity
+
+/-- Strict positivity $Z_{\mathrm{U},\Lambda}^{(k)}(j) > 0$ of the lattice upper bounding
+partition function for $k \ge 1$, $K \succeq 0$, and $\lambda_0 > 0$. -/
+theorem latticeUpperPartition_pos {Λ : Type*} [Fintype Λ]
+    {k : ℕ} (hk : 1 ≤ k) {K : Matrix Λ Λ ℝ} (hK : K.PosSemidef)
+    {lam₀ : ℝ} (hlam : 0 < lam₀) (σ : ℝ) (j : Λ → ℝ) :
+    0 < latticeUpperPartition k K lam₀ σ j := by
+  rw [latticeUpperPartition_apply]
+  refine integral_pos_of_integrable_nonneg_ne_zero (x := 0)
+    (Real.continuous_exp.comp (Continuous.neg ?_))
+    (integrable_exp_neg_latticeLowerAction hk hK hlam σ j)
+    (fun _ ↦ Real.exp_nonneg _) (Real.exp_pos _).ne'
+  simp only [latticeLowerAction_apply, latticeUpperAction_apply]
+  continuity
 
 /-- Lower partition function bound $Z_{\mathrm{L}}^{(k)} \le \mathbb{E}[Z^k]$:
 $\int \exp(-S_{\mathrm{U},\Lambda}^{(k)}(\Phi, j))\,d\Phi \le

@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matteo Nerini, Golsa Ghiaasi, Bruno
    Clerckx, "Localized and Distributed Beyond Diagonal Reconfigurable Intelligent Surfaces with
-   Lossy Interconnections: Modeling and Optimization", arXiv:2402.05881 (v1),
-   https://arxiv.org/abs/2402.05881v1. Original paper copyright (c) 2024 the author(s), licensed
+   Lossy Interconnections: Modeling and Optimization", arXiv:2402.05881 (v2),
+   https://arxiv.org/abs/2402.05881v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -28,7 +28,7 @@ import TauCeti.Analysis.InnerProductSpace.SingularValues
 This module formalizes the lossless susceptance reformulation and circuit-parameter recovery
 (Section VI-A), dominant singular-vector beamforming optimality (Sections VI-A-2 and VI-B-2), and
 Proposition 2 on average dissipated real power monotonicity (Section VI-B) of Nerini, Ghiaasi, and
-Clerckx (`arXiv:2402.05881v1`) under standard Lean axioms. The auxiliary-variable lossy
+Clerckx (`arXiv:2402.05881v2`) under standard Lean axioms. The auxiliary-variable lossy
 reformulation (`\eqref{eq:Anm}`–`\eqref{eq:p3-lossy-c}`) is in
 `Papers.arxiv_2402_05881.LossyOptimization`.
 
@@ -62,7 +62,7 @@ reformulation (`\eqref{eq:Anm}`–`\eqref{eq:p3-lossy-c}`) is in
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2402.05881v1`):
+- `main.tex` (`arXiv:2402.05881v2`):
   - Section VI-A (`\label{sec:optimization}`,
     `\eqref{eq:p1-lossless-obj}`–`\eqref{eq:p3-lossless-c}`):
     `receivedSignalPower_eq_reduced_channel`, `modelBLosslessSusceptance`,

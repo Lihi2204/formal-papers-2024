@@ -14,7 +14,6 @@ public import CslibFrontier.Probability.Entropy
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Papers.arxiv_2404_07026.BiasedIndexAlt
 public import Papers.arxiv_2404_07026.Model
-public import Papers.arxiv_2404_07026.Prelims
 import CslibFrontier.Probability.PMF.Bind
 import CslibFrontier.Probability.PMF.Coin
 import CslibFrontier.Probability.PMF.Map
@@ -27,12 +26,13 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2404_07026.Prelims
 
 /-!
 # Biased Index and Biased Augmented Index Entropy Lower Bounds (Section 3.2 & Section 3.3)
 
 This module completes the information-theoretic core for `biased-index(θ)` and
-`biased-aug-index(θ)`, proving **Claim 3.13** (`clm:bias-aug-ind`, `augchain.tex:49-53`) and
+`biased-aug-index(θ)`, proving **Claim 3.12** (`clm:bias-aug-ind`, `augchain.tex:49-53`) and
 **Lemma 3.6** (`lem:bias-ind`, `lb.tex:154-159`) for every even `n ≥ 2` and every real
 `θ ∈ [-1/2, 1/2]` via a two-integer convex mixture of `D'_{b₀}` and `D'_{b₁}` coupled with an
 elementary zero-calculus binary-entropy Jensen gap bound.
@@ -41,7 +41,7 @@ elementary zero-calculus binary-entropy Jensen gap bound.
 
 * `Papers.arxiv_2404_07026.biasedIndexAltDist_aug_lower_bound`: integer-`b` augmented-index
   entropy lower bound on `D'_b`.
-* `Papers.arxiv_2404_07026.biasedAugIndex_entropy_lower_bound`: **Claim 3.13**
+* `Papers.arxiv_2404_07026.biasedAugIndex_entropy_lower_bound`: **Claim 3.12**
   (`clm:bias-aug-ind`).
 * `Papers.arxiv_2404_07026.biasedIndex_entropy_lower_bound`: **Lemma 3.6** (`lem:bias-ind`).
 -/
@@ -709,9 +709,9 @@ private theorem mixed_stirling_jensen_bound {m b₀ b₁ : ℕ} (hm : 1 ≤ m)
     linarith
   linarith
 
-/-! ### Claim 3.13 (`clm:bias-aug-ind`) and Lemma 3.6 (`lem:bias-ind`) -/
+/-! ### Claim 3.12 (`clm:bias-aug-ind`) and Lemma 3.6 (`lem:bias-ind`) -/
 
-/-- Nonnegative-bias case (`0 ≤ θ ≤ 1 / 2`) of **Claim 3.13** (`clm:bias-aug-ind`), proved via
+/-- Nonnegative-bias case (`0 ≤ θ ≤ 1 / 2`) of **Claim 3.12** (`clm:bias-aug-ind`), proved via
 the exact two-integer convex mixture of `D'_{b₀}` and `D'_{b₁}`. -/
 private theorem biasedAugIndex_entropy_lower_bound_nonneg {n : ℕ} {β : Type*} [Finite β]
     (hn : 2 ≤ n) (heven : Even n) {θ : ℝ} (hθ0 : 0 ≤ θ) (hθ1 : θ ≤ 1 / 2)
@@ -970,7 +970,7 @@ private theorem biasedAugIndex_entropy_lower_bound_nonneg {n : ℕ} {β : Type*}
   rw [hrearr] at hmix_lb
   linarith
 
-/-- **Claim 3.13** (`clm:bias-aug-ind`, `augchain.tex:49-53`): for ALL even `n ≥ 2`, ALL
+/-- **Claim 3.12** (`clm:bias-aug-ind`, `augchain.tex:49-53`): for ALL even `n ≥ 2`, ALL
 `θ ∈ [-1/2, 1/2]`, and ANY deterministic message function `msg : (Fin n → Bool) → β`,
 `H(W | M, ρ, Y(< ρ)) ≥ H₂(1/2 + θ) - (2 / n) * (H(M) + log₂ n)`. -/
 theorem biasedAugIndex_entropy_lower_bound {n : ℕ} {β : Type*} [Finite β]

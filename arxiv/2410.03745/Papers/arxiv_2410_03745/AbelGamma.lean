@@ -19,8 +19,8 @@ import TauCeti.Analysis.Convex.Sequence.Basic
 /-!
 # Abel's Formula for $\gamma$, the Degree-13 Example, and the Riemann--Roch Genus Link
 
-Formalization of Theorem 5.6 (`\label{Abelgamma}`, Abel's formula (62) for the interior
-lattice-point count $\gamma$), Example 5.1 (`\label{AbelBaker}`, Abel and Baker's degree-13 curve
+Formalization of Theorem 5.6 (Equation (1.6), Abel's formula (62) for the interior
+lattice-point count $\gamma$), Example 5.1 (Abel and Baker's degree-13 curve
 with $\gamma = 38$), and Section 6.2 (`main.tex:1650-1664`, the high-degree Riemann--Roch identity
 $\mu - \alpha = g$) of David A. Cox, *Notes on Three Formulas of Abel* (`arXiv:2410.03745v1`),
 verified under standard Lean axioms.
@@ -42,10 +42,10 @@ verified under standard Lean axioms.
 
 ## Source correspondence
 
-- Theorem 5.6 (`\label{Abelgamma}`, `\eqref{Abel62}`, `main.tex:1510-1527`):
+- Theorem 5.6 (Equation (1.6), `main.tex:1510-1527`):
   `irreducible_over_algClosed_imp_nondeg`, `abel_gamma_formula`,
   `abel_gamma_formula_of_irreducible`.
-- Example 5.1 (`\label{AbelBaker}`, `Figure \ref{NewtonPolygonFig}`, `main.tex:1277-1342`):
+- Example 5.1 (Figure 5.1, `main.tex:1277-1342`):
   `abelBakerDegs`, `abel_baker_family`, `abelBakerPoly`, `abel_baker_example`.
 - Section 6.2 (`main.tex:1650-1664`): `riemann_roch_mu_sub_alpha_eq_genus`.
 -/

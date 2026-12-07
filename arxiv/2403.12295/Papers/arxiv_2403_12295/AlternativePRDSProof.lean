@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ulysse Gazin, Ruth Heller, Ariane Marandon,
    Etienne Roquain, "Selecting informative conformal prediction sets with false coverage rate
-   control", arXiv:2403.12295 (v2), https://arxiv.org/abs/2403.12295, DOI:
+   control", arXiv:2403.12295 (v3), https://arxiv.org/abs/2403.12295, DOI:
    https://doi.org/10.1093/jrsssb/qkae120. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ import Papers.arxiv_2403_12295.InfoSPResults
 Formalizes Appendix H (`\label{sec:alternativeproof}`, Theorem `\label{th:PRDS}` and the
 alternative PRDS proof of Theorem `\label{thm-gen-basic}`) of Gazin, Heller, Marandon, and
 Roquain, *Selecting informative conformal prediction sets with false coverage rate control*
-(`arXiv:2403.12295v2`, `GHRM24_Rev.tex`):
+(`arXiv:2403.12295v3`, `GHRM24_Rev.tex`):
 
 1. **Positive regression dependence on each single test coordinate**
    (`isPRDSOn_fullCalib_adjustedPValue`, `isPRDSOn_fullCalib_adjustedPValue_of_finite`,
@@ -42,7 +42,7 @@ Roquain, *Selecting informative conformal prediction sets with false coverage ra
 
 ## Source correspondence
 
-From `GHRM24_Rev.tex` (`arXiv:2403.12295v2`):
+From `GHRM24_Rev.tex` (`arXiv:2403.12295v3`):
 - `\label{th:PRDS}`: `isPRDSOn_fullCalib_adjustedPValue`,
   `isPRDSOn_fullCalib_adjustedPValue_of_finite`, `isPRDSOn_classCalib_adjustedPValue`,
   `isPRDSOn_classCalib_adjustedPValue_of_finite`.
